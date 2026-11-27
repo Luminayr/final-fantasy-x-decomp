@@ -693,7 +693,7 @@ typedef struct EvGameState {
     Pair32 pairs1A4[8];
     u8 pad1E4[0x1F0 - 0x1E4];
     float f1F0;
-    int w1F4;
+    u32 w1F4; /* counter, compared unsigned */
     int *a1F8;
     int *a1FC;
     u8 pad200[0x208 - 0x200];

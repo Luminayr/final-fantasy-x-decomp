@@ -587,10 +587,10 @@ void AtelDrawSemiTrans(void)
     if (!((((PadState *)MsGetSaveMenu())->flags >> 6) & 1)) {
         on = 0;
     }
-    if (*(u32 *)&gs->flags & 0x8000000) { /* DEBT(CAST) */
+    if (gs->flags.u & 0x8000000) {
         on = 1;
     }
-    if ((u32)gs->w1F4 < 3) { /* DEBT(TYPE): w1F4 is compared unsigned */
+    if (gs->w1F4 < 3) {
         on = 0;
     }
     func_0019CD38(on);
