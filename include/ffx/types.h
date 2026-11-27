@@ -512,6 +512,26 @@ typedef struct ScrBlobQ {
     int o30;
 } ScrBlobQ;
 
+typedef struct ActorState {
+    float x, y, z;
+    float f0C;
+    float px, py, pz;
+    float f1C;
+    float f20;
+    float f24;
+    u16 h28;
+    u8 pad2A[2];
+    float f2C;
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+    float f40;
+    float f44;
+    float f48;
+    float f4C;
+} ActorState;
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
@@ -540,9 +560,13 @@ typedef struct Actor {
     /* 0x0B0 */ u8 padB0[0xBC - 0xB0];
     /* 0x0BC */ u32 wBC;
     /* 0x0C0 */ u8 idC0; /* DEBT(NAME): name guessed; func_00144158 returns &idC0 and callers pass it to MsGetChr */
-    /* 0x0C1 */ u8 padC1[0x2E4 - 0xC1];
+    /* 0x0C1 */ u8 padC1[0x284 - 0xC1];
+    /* 0x284 */ ActorState st284; /* position work of type 5/6 actors (AtelGetPosWorkAdrs) */
+    /* 0x2D4 */ u8 pad2D4[0x2E4 - 0x2D4];
     /* 0x2E4 */ struct PoolEntQ *poolEntries;
-    /* 0x2E8 */ u8 pad2E8[0x5B8 - 0x2E8];
+    /* 0x2E8 */ u8 pad2E8[0x558 - 0x2E8];
+    /* 0x558 */ ActorState st558; /* position work of the other actor types */
+    /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
     /* 0x5B8 */ ActorSlot slot[9]; /* DEBT(TYPE): length 9 inferred from next array at 0x864 */
     /* 0x864 */ ActorSlotB slotB[9]; /* DEBT(TYPE): length 9 guessed from the gap up to 0xAC8 */
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
@@ -558,6 +582,7 @@ typedef struct Actor {
     /* 0xB10 */ u8 padB10[4];
     /* 0xB14 */ u16 hB14;
     /* 0xB16 */ s16 hB16;
+    /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
 } Actor;
 
 typedef struct BindInfo {
@@ -591,26 +616,6 @@ typedef struct ActorBind {
     ActorSlot *slotInfo44;
     BindInfo *info;
 } ActorBind;
-
-typedef struct ActorState {
-    float x, y, z;
-    float f0C;
-    float px, py, pz;
-    float f1C;
-    float f20;
-    float f24;
-    u16 h28;
-    u8 pad2A[2];
-    float f2C;
-    float f30;
-    float f34;
-    float f38;
-    float f3C;
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
-} ActorState;
 
 /* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
 typedef struct Effect {

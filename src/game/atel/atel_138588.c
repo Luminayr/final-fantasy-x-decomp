@@ -945,11 +945,11 @@ int func_00139FD8(int n) {
     return n << 1;
 }
 
-int func_00139FE0(int v) { /* DEBT(TYPE): funcs.h declares int, but no value is returned */
+void func_00139FE0(int v) {
     func_00124828()->control10.bytes[2] = v;
 }
 
-int func_0013A008(int v) { /* DEBT(TYPE): funcs.h declares int, but no value is returned */
+void func_0013A008(int v) {
     func_00124828()->control10.bytes[1] = v;
 }
 

@@ -416,7 +416,7 @@ void func_001463F0(int unused)
     n = AtelGetCtrlworkActorTotal((char *)AtelGetCurCtrlWork());
     for (i = 0; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
-        *(s32 *)&AR(a)->w34.w &= -5; /* DEBT(CAST): signed -5 mask emits li -5 */
+        a->flags34.w &= ~4;
         if (a->ptr9C != 0) {
             ((s8 *)a)[0xAC] = func_00110560(a->ptr9C);
             ((s8 *)a)[0xB0] = func_00110818(a->ptr9C);
@@ -430,16 +430,16 @@ void func_001463F0(int unused)
         Actor *a = AtelGetBasicWork(i);
         if (a->ptr9C != 0 && a->hA8 == 0x5001) {
             int j;
-            u8 *ep = (u8 *)a + 0xB18; /* DEBT(CAST): Actor effect table at +0xB18 */
-            for (j = 0; j < 4; j++, ep += 0x10) {
-                u32 id = *(u16 *)ep & 0xFFFF7FFF;
+            struct ActorFp *ep = a->fp;
+            for (j = 0; j < 4; j++, ep++) {
+                u32 id = ep->id & 0xFFFF7FFF;
                 if (id != 0) {
                     pppFpIDdispOff(id);
                 }
             }
         }
     }
-    *(u32 *)D_0058E3D8 |= 0x80000000; /* DEBT(CAST): D_0058E3D8 flag word */
+    D_0058E3D8->flags |= 0x80000000;
     AtelSetCurrentCtrl(saved);
     func_00145470();
     func_001394E0();

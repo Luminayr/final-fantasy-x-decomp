@@ -163,7 +163,7 @@ int func_00173190(void);
 Ent24 *func_0014CE18(int i);
 void func_001478A8(void);
 void func_001387D0(int, int, int);
-int TkSetVibrateMask(int);
+void TkSetVibrateMask(int);
 int MsEventEffectFree(void);
 int func_00138C78(int);
 void func_001449D0(int);

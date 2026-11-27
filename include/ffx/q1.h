@@ -616,7 +616,7 @@ int func_0013D410(Actor *a, int idx, int v);
 void func_0013D6D8(Actor *a, ScriptCtx *ctx, int idx);
 void *func_0013D120(Actor *a, int idx, int n);
 
-void func_0013DA08(); /* DEBT(TYPE): defined as (Actor *a); func_00140468 passes a second argument */
+void func_0013DA08(Actor *a, void *op); /* op is forwarded by func_00140468 and unused */
 
 void Ch_SetPos(Chr *chr, float x, float z);
 void AtelSetPos(Actor *a, int flag, float x, float z);

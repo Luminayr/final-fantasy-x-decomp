@@ -685,8 +685,7 @@ void func_00144938(int i) {
     r->w48 = 0;
 }
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-int func_00144968(int id)
+void func_00144968(int id)
 {
     ActorState *st;
     Sys3D8 *s;

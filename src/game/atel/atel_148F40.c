@@ -834,12 +834,12 @@ void AtelBindFp(Actor *a, int v, int c)
         int i = 0;
 
         for (; i < 4; i++) {
-            Actor *p = (Actor *)((u8 *)a + i * 0x10);
-            u16 h = *(u16 *)((u8 *)p + 0xB18);
+            Actor *p = (Actor *)((u8 *)a + i * 0x10); /* p->fp[0] is a->fp[i] */
+            u16 h = p->fp[0].id;
 
             if ((h & ~0x8000) == 0) {
-                *(u16 *)((u8 *)p + 0xB1A) = c;
-                *(u16 *)((u8 *)p + 0xB18) = h | v;
+                p->fp[0].h2 = c;
+                p->fp[0].id = h | v;
                 switch (a->stateAA) {
                 case 1:
                     if (a->ptr9C != 0) {
@@ -869,13 +869,13 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
         int i = 3;
 
         do {
-            u16 h = *(u16 *)((u8 *)p + 0xB18);
+            u16 h = p->fp[0].id;
 
             if ((h & mask) == id) {
-                *(float *)((u8 *)p + 0xB1C) = x;
-                *(float *)((u8 *)p + 0xB20) = y;
-                *(float *)((u8 *)p + 0xB24) = z;
-                *(u16 *)((u8 *)p + 0xB18) = h | 0x8000;
+                p->fp[0].x = x;
+                p->fp[0].y = y;
+                p->fp[0].z = z;
+                p->fp[0].id = h | 0x8000;
                 vec[0] = x;
                 vec[1] = y;
                 vec[2] = z;
@@ -1095,8 +1095,7 @@ void TkSetControlerActuatorMode(void)
     func_002D2768(0, 0, (p->flags >> 4) & 1);
 }
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-int TkRefreshSoundMode(void)
+void TkRefreshSoundMode(void)
 {
     s32 w = *(s32 *)MsGetSaveMenu();
     int k;
