@@ -780,7 +780,7 @@ void TkMenuAppearMainCmdWindow(int flag, int mode)
     TkMenuMainRegistWindow(t);
 }
 
-void func_0024B620(void) {
+void func_0024B620(int a, s32 *b, s32 *c, s32 *d, s32 *e) {
 }
 
 void func_0024B628(void) {

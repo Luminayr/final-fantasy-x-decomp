@@ -440,7 +440,7 @@ void TkMenuCtrlConfig(Task *t)
     }
 }
 
-void func_00235710(void) { func_002270F8(); }
+void func_00235710(int a, int b, int c) { func_002270F8(a, b, c); }
 
 typedef struct CfgItem235718 {
     s32 x00;
@@ -476,7 +476,7 @@ void func_00235718(int x, int y, int idx)
     sy = box.rect[1] + D_00693FB0[1];
     func_00226350(sx, sy, TkMenuConfigMes(cfg->title), 0);
     if (idx == (s8)D_00693F68) {
-        ((void (*)(int, int, int))func_00235710)(sx, sy, 0); /* DEBT(CAST): func_00235710 takes 0 args in this TU */
+        func_00235710(sx, sy, 0);
     }
     box.rect[0] += D_00693F98[0];
     box.rect[1] += D_00693F98[1];

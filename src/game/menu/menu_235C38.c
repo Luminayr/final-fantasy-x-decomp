@@ -172,7 +172,7 @@ void func_00236020(void)
 
 int func_00236040(int a0, int a1, int a2) { return func_00235F50(a0, a1, a2, 0); }
 
-int func_00236060(void) { return ((int (*)(void))func_00235F50)(); }
+int func_00236060(int a0, int a1, int a2, int a3) { return func_00235F50(a0, a1, a2, a3); }
 
 Task *func_00236080(void) {
     return D_0032602C;

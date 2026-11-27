@@ -1570,7 +1570,7 @@ int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
     return ret;
 }
 
-void func_001CB798(void) {
+void func_001CB798(int a) {
 }
 
 void *_m2c_func_001CB7A0_MsGetChr() __asm__("MsGetChr");

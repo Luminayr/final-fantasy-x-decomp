@@ -1750,7 +1750,7 @@ void MsOrderInit(void);
 void MsOrderRegist(int v);
 void func_001C98B8(void);
 void func_001CA998(void);
-void func_001CB798(); /* DEBT(TYPE): empty stub, called with one argument by func_0029CBD0 */
+void func_001CB798(int a);
 void MsDebugCameraSleepInit(void);
 void func_001CC798(void);
 int MsGetCommandFar(int a, Obj1A *p);
@@ -2531,12 +2531,12 @@ void func_002351A0(FlagRec *o);
 void func_002351F8(FlagRec *o);
 void func_00235230(FlagRec *o);
 void func_00235250(FlagRec *o);
-void func_00235710(void);
+void func_00235710(int a, int b, int c);
 void func_00235A60(int a0);
 void func_00235C30(void);
 int func_00235F48(void);
 int func_00236040(int a0, int a1, int a2);
-int func_00236060(void);
+int func_00236060(int a0, int a1, int a2, int a3);
 int func_00236558(void);
 int func_00236940(int a0, int a1, int a2);
 int func_00236960(int a0, int a1, int a2);
@@ -2685,7 +2685,7 @@ int func_00249878(int id);
 int func_002498D0(int id);
 int TkMenuGetCommandHelp(int id);
 int func_0024ACF8(void);
-void func_0024B620(); /* DEBT(TYPE): empty stub, called with five arguments by TkMenuCtrlAbility */
+void func_0024B620(int a, s32 *b, s32 *c, s32 *d, s32 *e);
 void func_0024B628(void);
 void func_0024B630(void);
 void func_0024B648(void);
@@ -2737,12 +2737,12 @@ int TOSeqStopScene(int a, const char *name);
 int TOSeqGetRect(int a, const char *name, s16 *b, s16 *c, s16 *d, s16 *e);
 int func_0020E2C8(u8 *s);
 void TOMenuDrawKickTmp(void);
-void func_002249E8(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_224910.c:24,c_224910.c:26 pass 0 */
+void func_002249E8(int mode, int arg1);
 int func_00225718(int a, int b, int c, int d, int e, int f);
 int func_00225800(int a, int b, int c, int d);
 int func_00225920(void);
 void func_00225A40(int a);
-void func_002270F8(); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_235710.c:4,c_231340.c:45,... pass 0 */
+void func_002270F8(int a, int b, int c);
 int func_00227EA8(void);
 int TkMn2GetStatusPos(void);
 void func_0022B9F8(void);
@@ -2754,7 +2754,7 @@ void func_002315E8(void);
 Pt16 *func_00232D30(void);
 FlagRec *func_00235320(int a0);
 int func_002359F8(); /* callee asm reads no argument register but C callers pass arguments: c_235710.c:15 pass 0 */
-int func_00235F50(); /* DEBT(TYPE): asm reads (int a, int b, int c, int d); C callers c_235710.c:38,c_235710.c:40 pass 0 */
+int func_00235F50(int a0, int a1, int a2, int a3);
 int func_00236560(int text, int a, int b, int c);
 int func_00236640(int a, int b, int c, int d);
 int func_00236720(int a, int b, int c, int d);
