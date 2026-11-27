@@ -9,64 +9,68 @@
 void func_002207E8(void) {
 }
 
+/* Fixed EE RAM regions handed out by the menu, as (base, size) getter pairs. The top of the 32 MB RAM is
+ * 0x1C80000 +1 MB | 0x1D80000 +512 KB (packet buffer, see TOMenuOpenPktBuffTmp) | 0x1E00000 +1 MB | 0x1F00000 +1 MB;
+ * 0x1C80000 and 0x1CA0000 are also handed out as two 128 KB halves, and 0x800000 +2 MB lies lower in RAM. */
+
 u32 func_002207F0(void)
 {
-    return 0x1C80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x1C80000; /* region base */
 }
 
 u32 func_002207F8(void)
 {
-    return 0x100000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x100000; /* region size */
 }
 
 u32 func_00220800(void)
 {
-    return 0x800000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x800000; /* region base */
 }
 
 u32 func_00220808(void)
 {
-    return 0x200000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x200000; /* region size */
 }
 
 u32 func_00220810(void)
 {
-    return 0x1D80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x1D80000; /* region base */
 }
 
 u32 func_00220818(void)
 {
-    return 0x80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x80000; /* region size */
 }
 
 u32 func_00220820(void)
 {
-    return 0x1E00000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x1E00000; /* region base */
 }
 
 u32 func_00220828(void)
 {
-    return 0x100000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x100000; /* region size */
 }
 
 u32 func_00220830(void)
 {
-    return 0x1F00000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x1F00000; /* region base */
 }
 
 u32 func_00220838(void)
 {
-    return 0x100000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x100000; /* region size */
 }
 
 u32 func_00220840(void)
 {
-    return 0x1C80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x1C80000; /* region base */
 }
 
 u32 func_00220848(void)
 {
-    return 0x20000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x20000; /* region size */
 }
 
 u32 func_00220850(void)
@@ -76,12 +80,12 @@ u32 func_00220850(void)
 
 u32 func_00220858(void)
 {
-    return 0x1CA0000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x1CA0000; /* region base */
 }
 
 u32 func_00220860(void)
 {
-    return 0x20000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return 0x20000; /* region size */
 }
 
 u32 func_00220868(void)
