@@ -688,7 +688,7 @@ int func_0011FD38(int *a, int *b, int *c);
 int func_00124648(void);
 int func_00124668(int v);
 int func_0012A7E0(Actor *a, void *op, ScriptCtx *ctx);
-int func_0012A8C0(Actor *a, void *op, ScriptCtx *ctx);
+int func_0012A8C0(Actor *a, OpArgs *op, ScriptCtx *ctx);
 int func_0012D8F8(Actor *a, OpArgs *op);
 int func_00138240(void);
 int func_00138C98(int v);

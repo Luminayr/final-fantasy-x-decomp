@@ -684,7 +684,10 @@ typedef struct EvGameState {
     void *p20;
     u8 pad24[8];
     int w2C;
-    u8 pad30[0x44 - 0x30];
+    u8 pad30[0x34 - 0x30];
+    char *p34; /* text tables (func_0013A820), also Sys3D8.p34/p38 */
+    char *p38;
+    u8 pad3C[0x44 - 0x3C];
     int w44;
     int w48;
     void *p4C;

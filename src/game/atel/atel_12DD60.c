@@ -82,10 +82,10 @@ int func_0012DED0(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012DFB0(Actor *a, void *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
-    s32 *e = AtelGetSnd3dWork(n); /* DEBT(TYPE): Q1F0Ent, first member */
+    U0Q1F0 *e = AtelGetSnd3dWork(n);
 
-    if (e[0]) {
-        SndSepStop(e[0]);
+    if (e->w0) {
+        SndSepStop(e->w0);
         func_00136520(n);
     }
     return 1;

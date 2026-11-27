@@ -265,9 +265,9 @@ int func_0012A7E0(Actor *a, void *op_, ScriptCtx *ctx)
     return r;
 }
 
-int func_0012A8C0(Actor *a, void *op, ScriptCtx *ctx)
+int func_0012A8C0(Actor *a, OpArgs *op, ScriptCtx *ctx)
 {
-    AtelPushStackInteger(a, ctx, *(s32 *)op); /* DEBT(TYPE): op layout unknown */
+    AtelPushStackInteger(a, ctx, op->v0); /* op was filled by func_0012A750 (same opcode record) */
     func_0012A3D0(a, op, ctx);
     return 0;
 }

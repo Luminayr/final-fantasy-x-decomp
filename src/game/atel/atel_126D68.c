@@ -172,10 +172,10 @@ s32 MsVoiceStanby(Actor *a, Pair32 *st)
     return r;
 }
 
-int func_001271F8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_001271F8(Actor *a, Pair32 *op, ScriptCtx *ctx) {
     int r;
 
-    AtelPushStackInteger(a, ctx, *(int *)op); /* DEBT(TYPE): op layout unknown */
+    AtelPushStackInteger(a, ctx, op->w0); /* op was filled by func_001270A8 (same opcode record) */
     r = func_00126F20(a, op, ctx);
     func_001386A0(a->id);
     return r;
