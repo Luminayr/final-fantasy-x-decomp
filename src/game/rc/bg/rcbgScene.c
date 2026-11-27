@@ -115,12 +115,12 @@ void func_001991D8(W3Pool *p, W3Item *o)
     p->objs[p->nobj - 1] = o;
 }
 
-int rcbgSceneAddObject(R2KeyList *l, int key) {
+int rcbgSceneAddObject(W3Pool *p, int key) {
     int i;
     int n = 0;
 
-    for (i = 0; i < l->count; i++) {
-        if (l->arr[i]->key == key) {
+    for (i = 0; i < p->nobj; i++) {
+        if (p->objs[i]->id == key) {
             n++;
         }
     }
@@ -166,7 +166,7 @@ void func_001992F8(W3Pool *p, W3Item *o) {
 }
 
 void func_001993E0(W3Pool *p, int id) {
-    while (rcbgSceneAddObject((R2KeyList *)p, id) > 0) { /* DEBT(CAST): the key list is the object list of the pool */
+    while (rcbgSceneAddObject(p, id) > 0) {
         func_001992F8(p, func_00199288(p, id, 0));
     }
 }

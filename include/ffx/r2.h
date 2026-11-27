@@ -34,9 +34,6 @@ extern float D_0056D3B0;
 extern float D_0065FD30;
 extern int D_00313724;
 
-/* record whose int at 0 is the key (searched by rcbgSceneAddObject) */
-typedef struct R2Key { int key; } R2Key;
-typedef struct R2KeyList { u8 pad0[0xC]; int count; R2Key **arr; } R2KeyList;
 
 
 typedef struct Obj1A89B0 { u8 pad0[0x8C]; int w8C; } Obj1A89B0;

@@ -1,6 +1,4 @@
 /* tu_167 0x19d688-0x19f190: medium; rcdtRsd2 (config/tu_map.tsv) */
-#define func_0019DFB8 _hdr_func_0019DFB8
-#define func_0019DF68 _hdr_func_0019DF68
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
@@ -8,8 +6,6 @@
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 #include "ffx/t2.h"
-#undef func_0019DF68
-#undef func_0019DFB8
 
 void func_0019D688(W3Reader *p)
 {
@@ -313,21 +309,17 @@ s64 func_0019DF10(W3Reader *r) {
     return *(s64 *)&w;
 }
 
-void _m2c_func_0019DF68_func_0019D878() __asm__("func_0019D878");
-/* DEBT(CAST) */
-u32 func_0019DF68(void *arg0) {
-    u32 temp_16 = *(*(u32 **)((u8 *)(arg0) + (4)));
-    _m2c_func_0019DF68_func_0019D878(arg0, 4);
+u32 func_0019DF68(W3Reader *r) {
+    u32 temp_16 = *(u32 *)r->cur;
+    func_0019D878(r, 4);
     return (temp_16 << 0x18) | ((temp_16 >> 0x18) | (((temp_16 >> 8) & 0xFF00) | ((temp_16 & 0xFF00) << 8)));
 }
 
-void _m2c_func_0019DFB8_func_0019D878() __asm__("func_0019D878");
-/* DEBT(CAST) */
-s32 func_0019DFB8(void *arg0) {
+s32 func_0019DFB8(W3Reader *r) {
     u16 temp_16;
 
-    temp_16 = *(*(u16 **)((u8 *)(arg0) + (4)));
-    _m2c_func_0019DFB8_func_0019D878(arg0, 2);
+    temp_16 = *(u16 *)r->cur;
+    func_0019D878(r, 2);
     return ((temp_16 >> 8) | (temp_16 << 8)) & 0xFFFF;
 }
 
@@ -384,12 +376,11 @@ void func_0019E128(void *p) {
     func_0018FC10(p);
 }
 
-void func_0019E150(W3Obj20 *p) {
+void func_0019E150(RsdData *p) {
     func_002EF0D0(p, 0, 0x20);
 }
 
-void func_0019E160(W3Obj20 *o) {
-    RsdData *d = (RsdData *)o; /* DEBT(CAST): declared with W3Obj20, only its size (0x20) is shared */
+void func_0019E160(RsdData *d) {
     int i;
 
     if (d->vtx != 0) {
