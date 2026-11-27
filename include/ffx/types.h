@@ -371,7 +371,7 @@ struct ParamTbl {
     s32 count;
 };
 
-typedef struct { s8 flag; u8 pad[15]; } Rec16; /* DEBT(NAME): 16-byte record, only the first byte known */
+typedef struct { s8 flag; u8 pad1[7]; s32 ra; s32 arg; } Rec16; /* DEBT(NAME): Ch function-history entry: 7-char tag (flag = first char), caller ra, D_00307F2C */
 
 typedef struct Handle { /* size 0x10 */
     s32 w0;

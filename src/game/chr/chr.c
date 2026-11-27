@@ -1615,8 +1615,8 @@ void func_00103878(s32 *a0)
         MIPS_STORE_RA(t7);
     }
     func_002F0C10((u8 *)&D_0057CE90[D_0057CE8C], (void *)a0[1], 7);
-    *(s32 *)((u8 *)&D_0057CE90[D_0057CE8C] + 8) = ra_save; /* DEBT(CAST): Rec16 fields at +8/+C */
-    *(s32 *)((u8 *)&D_0057CE90[D_0057CE8C] + 0xC) = D_00307F2C;
+    D_0057CE90[D_0057CE8C].ra = ra_save;
+    D_0057CE90[D_0057CE8C].arg = D_00307F2C;
     D_0057CE8C = (D_0057CE8C + 1) & 0x7F;
 }
 
