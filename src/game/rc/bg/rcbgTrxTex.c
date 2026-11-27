@@ -88,7 +88,7 @@ void func_0019A2E0(W3Img *img)
     func_002DBF78(ch, 0, 0);
 }
 
-u8 *func_0019A3F0(W3Img *img, int n)
+void *func_0019A3F0(W3Img *img, int n)
 {
     return img->buf + img->stride * n;
 }
@@ -102,7 +102,7 @@ void func_0019A420(W3Img *o) {
     R2Qw *q;
     u32 w;
     for (i = 0; i < o->i30; i++) {
-        q = (R2Qw *)func_0019A3F0(o, i); /* DEBT(CAST) */
+        q = func_0019A3F0(o, i);
         w = ((u32)(o->stride - 0x10) >> 4) | 0x8000;
         q->d.hi = 0;
         q->d.lo = w | ((u64)0x8000 << 44);

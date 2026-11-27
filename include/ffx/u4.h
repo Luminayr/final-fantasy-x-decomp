@@ -118,8 +118,8 @@ extern IntTab4 D_00573AB8;
 
 Chr *func_00102A60(void);
 
-double func_002E9290(double a); /* DEBT(NAME): soft-float double helper (unary) */
-double func_002EBC70(double a, double b); /* DEBT(NAME): __muldf3 guess */
+double func_002E9290(double a); /* newlib libm sqrt wrapper (w_sqrt.c, name "sqrt") */
+double func_002EBC70(double a, double b); /* libgcc fp-bit.c __muldf3 */
 
 extern char D_005723C0[];
 extern char D_005726C0[];

@@ -1334,7 +1334,7 @@ void func_00199F90(W3Img *img);
 void func_0019A1A0(W3Img *img, int v);
 int func_0019A1A8(W3Img *img);
 void rcbgTrxDraw(W3Img *img);
-u8 *func_0019A3F0(W3Img *img, int n);
+void *func_0019A3F0(W3Img *img, int n);
 void func_0019BC38(int idx);
 void func_0019BCA8(int idx);
 void func_0019BD10(int idx, int a, int b);
@@ -3685,9 +3685,9 @@ void func_002D6A28(s32 a); /* callee asm reads no argument register (unused para
 void func_002DCEC8(void *a, void *b);
 s32 func_002DDED8(s32 port, s32 slot, u8 *buf);
 s32 func_002DE448(s32 a, s32 b, s32 c, s32 d);
-float func_002E8648(float x); /* DEBT(NAME): cosf guess (newlib) */
-float func_002E89C0(float x); /* DEBT(NAME): sinf guess (newlib) */
-float func_002E8AB0(float x); /* DEBT(NAME): tanf guess (newlib) */
+float func_002E8648(float x); /* newlib libm cosf (sf_cos.c) */
+float func_002E89C0(float x); /* newlib libm sinf (sf_sin.c) */
+float func_002E8AB0(float x); /* newlib libm tanf (sf_tan.c) */
 s32 func_002E94A0(void); /* DEBT(TYPE): asm reads (float f12, float f13); C callers c_2D3F30.c:105 pass 0 */
 void func_002F81F0(s32 tid); /* DeleteThread */
 void func_002F8230(s32 tid); /* TerminateThread */
@@ -3791,41 +3791,41 @@ u8 *func_002D9A38(void);
 int func_002DA518(u8 *base, int side);
 int func_002DB640(u8 *base, int side);
 void func_002DB6A0(u8 *p, int n);
-double func_002E7C30(double x); /* DEBT(NAME): fabs guess */
-int func_002E7C68(double x); /* DEBT(NAME): finite guess */
-int func_002E7E60(double x); /* DEBT(NAME): isnan guess */
-float func_002E8618(float x, float y); /* DEBT(NAME): copysignf guess */
-float func_002E8730(float x); /* DEBT(NAME): fabsf guess */
-int func_002E8838(float x); /* DEBT(NAME): isnanf guess */
-double func_002EB7A0(fp_number_type *src);
-void func_002EB8D0(FLO_union_type *src, fp_number_type *dst); /* DEBT(NAME): unpack_d guess: libgcc fp-bit.c */
-fp_number_type *func_002EB970(fp_number_type *a, fp_number_type *b, fp_number_type *tmp); /* DEBT(NAME): _fpadd_parts guess */
-double func_002EBBB0(double arg_a, double arg_b); /* DEBT(NAME): __adddf3 guess */
-double func_002EBC08(double arg_a, double arg_b); /* DEBT(NAME): __subdf3 guess; DEBT(NAME): pack_d guess */
-double func_002EBF18(double arg_a, double arg_b); /* DEBT(NAME): __divdf3 guess; DEBT(NAME): __muldf3 guess */
-int func_002EC080(fp_number_type *a, fp_number_type *b);
-int func_002EC198(double arg_a, double arg_b); /* DEBT(NAME): __cmpdf2-like guess */
-double func_002EC1E8(int arg_a); /* DEBT(NAME): si_to_float guess (__floatsidf) */
-int func_002EC2A0(double arg_a); /* DEBT(NAME): __fixdfsi guess */
-unsigned int func_002EC338(double arg_a); /* DEBT(NAME): __fixunsdfsi guess */
-double func_002EC3D8(double arg_a); /* DEBT(NAME): __negdf2 guess */
-double func_002EC410(fp_class_type class, unsigned int sign, int exp, fractype frac); /* DEBT(NAME): __make_dp guess; DEBT(NAME): __fpcmp_parts guess */
-float func_002EC440(double arg_a); /* DEBT(NAME): __truncdfsf2 guess */
-float func_002EC498(fp_number_sf *src); /* DEBT(NAME): pack_f guess */
-void func_002EC5A8(float *src_f, fp_number_sf *dst); /* DEBT(NAME): unpack_f guess */
-fp_number_sf *func_002EC638(fp_number_sf *a, fp_number_sf *b, fp_number_sf *tmp); /* DEBT(NAME): _fpadd_parts (float) guess */
-float func_002EC870(float arg_a, float arg_b); /* DEBT(NAME): __addsf3 guess */
-float func_002EC8C8(float arg_a, float arg_b); /* DEBT(NAME): __subsf3 guess */
-float func_002EC930(float arg_a, float arg_b); /* DEBT(NAME): __mulsf3 guess */
-float func_002ECB28(float arg_a, float arg_b); /* DEBT(NAME): __divsf3 guess */
-int func_002ECC88(fp_number_sf *a, fp_number_sf *b); /* DEBT(NAME): __fpcmp_parts (float) guess */
-int func_002ECDA0(float arg_a, float arg_b); /* DEBT(NAME): cmp (float) guess */
-float func_002ECDF0(int arg_a); /* DEBT(NAME): si_to_float (float) guess */
-int func_002ECEA8(float arg_a); /* DEBT(NAME): __fixsfsi guess */
-unsigned int func_002ECF38(float arg_a); /* DEBT(NAME): __fixunssfsi guess */
-float func_002ECFD0(float arg_a); /* DEBT(NAME): __negsf2 guess */
-float func_002ED008(fp_class_type class, unsigned int sign, int exp, unsigned int frac); /* DEBT(NAME): __make_fp guess */
-double func_002ED038(float arg_a); /* DEBT(NAME): __extendsfdf2 guess */
+double func_002E7C30(double x); /* newlib libm fabs (s_fabs.c) */
+int func_002E7C68(double x); /* newlib libm finite (s_finite.c) */
+int func_002E7E60(double x); /* newlib libm isnan (s_isnan.c) */
+float func_002E8618(float x, float y); /* newlib libm copysignf (sf_copysign.c) */
+float func_002E8730(float x); /* newlib libm fabsf (sf_fabs.c) */
+int func_002E8838(float x); /* newlib libm isnanf (sf_isnan.c) */
+double func_002EB7A0(fp_number_type *src); /* libgcc fp-bit.c pack_d */
+void func_002EB8D0(FLO_union_type *src, fp_number_type *dst); /* libgcc fp-bit.c unpack_d */
+fp_number_type *func_002EB970(fp_number_type *a, fp_number_type *b, fp_number_type *tmp); /* libgcc fp-bit.c _fpadd_parts */
+double func_002EBBB0(double arg_a, double arg_b); /* libgcc fp-bit.c __adddf3 */
+double func_002EBC08(double arg_a, double arg_b); /* libgcc fp-bit.c __subdf3 */
+double func_002EBF18(double arg_a, double arg_b); /* libgcc fp-bit.c __divdf3 */
+int func_002EC080(fp_number_type *a, fp_number_type *b); /* libgcc fp-bit.c __fpcmp_parts_d */
+int func_002EC198(double arg_a, double arg_b); /* libgcc fp-bit.c __cmpdf2 */
+double func_002EC1E8(int arg_a); /* libgcc fp-bit.c __floatsidf (si_to_float) */
+int func_002EC2A0(double arg_a); /* libgcc fp-bit.c __fixdfsi */
+unsigned int func_002EC338(double arg_a); /* libgcc fp-bit.c __fixunsdfsi */
+double func_002EC3D8(double arg_a); /* libgcc fp-bit.c __negdf2 */
+double func_002EC410(fp_class_type class, unsigned int sign, int exp, fractype frac); /* libgcc fp-bit.c __make_dp */
+float func_002EC440(double arg_a); /* libgcc fp-bit.c __truncdfsf2 */
+float func_002EC498(fp_number_sf *src); /* libgcc fp-bit.c pack_f */
+void func_002EC5A8(float *src_f, fp_number_sf *dst); /* libgcc fp-bit.c unpack_f */
+fp_number_sf *func_002EC638(fp_number_sf *a, fp_number_sf *b, fp_number_sf *tmp); /* libgcc fp-bit.c _fpadd_parts (single) */
+float func_002EC870(float arg_a, float arg_b); /* libgcc fp-bit.c __addsf3 */
+float func_002EC8C8(float arg_a, float arg_b); /* libgcc fp-bit.c __subsf3 */
+float func_002EC930(float arg_a, float arg_b); /* libgcc fp-bit.c __mulsf3 */
+float func_002ECB28(float arg_a, float arg_b); /* libgcc fp-bit.c __divsf3 */
+int func_002ECC88(fp_number_sf *a, fp_number_sf *b); /* libgcc fp-bit.c __fpcmp_parts_f */
+int func_002ECDA0(float arg_a, float arg_b); /* libgcc fp-bit.c __cmpsf2 */
+float func_002ECDF0(int arg_a); /* libgcc fp-bit.c __floatsisf (si_to_float) */
+int func_002ECEA8(float arg_a); /* libgcc fp-bit.c __fixsfsi */
+unsigned int func_002ECF38(float arg_a); /* libgcc fp-bit.c __fixunssfsi */
+float func_002ECFD0(float arg_a); /* libgcc fp-bit.c __negsf2 */
+float func_002ED008(fp_class_type class, unsigned int sign, int exp, unsigned int frac); /* libgcc fp-bit.c __make_fp */
+double func_002ED038(float arg_a); /* libgcc fp-bit.c __extendsfdf2 */
 double func_002ED078(const char *s);
 int func_002ED098(const char *s);
 long func_002ED0C0(const char *s);

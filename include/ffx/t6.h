@@ -262,7 +262,7 @@ typedef struct T6_EvA {
 } T6_EvA;
 
 /* ---- func_002853C0 ---- */
-double func_002E76D0(double x); /* DEBT(NAME): atan guess */
+double func_002E76D0(double x); /* newlib libm atan (s_atan.c) */
 
 /* ---- pppKeLnsLpDraw ---- */
 /* DEBT(NAME): message of pppKeLnsLpDraw */
