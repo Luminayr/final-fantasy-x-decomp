@@ -1010,7 +1010,7 @@ void MsSetLimitParty(int id, BtlChr *c) {
     int i;
     c->f31C = 0;
     for (i = 0; i < 7; i++) {
-        u8 k = D_003192B5[i]; /* DEBT(TYPE): D_003192B5 is declared [3] but holds 7 ids */
+        u8 k = D_003192B5[i];
         if (k != 0xFF && k != id) {
             BtlChr *t = MsGetChr(k);
             t->fA80 = c->fA80;
@@ -1153,7 +1153,8 @@ u8 *MsGetTargetListWakka(int a, int *out1, int n, int *out2) {
         src = c->fA40;
         r = c->fA00;
         for (; i < n; i++) {
-            off += ((u8 *)func_001E4A30(i))[1]; /* DEBT(CAST): the records are read as bytes */
+            e = func_001E4A30(i);
+            off += e[1];
         }
         e = func_001E4A30(i);
         if (out1 != 0) {

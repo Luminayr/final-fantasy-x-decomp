@@ -120,7 +120,7 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
 
     if (_ent_D_00662CC8.f3 != 0 && (u32)a4 < 2) {
         if (a5 != 0) {
-            *((u8 *)&_ent_D_00662CC8 + 4) = *((u8 *)a5 + 4); /* DEBT(CAST): GsEnt48 byte +4 */
+            _ent_D_00662CC8.f4 = a5->f4;
             *a5 = _ent_D_00662CC8;
         } else if (a4 == 0) {
             MsSetBtlCommand(&_ent_D_00662CC8, 0, 0);

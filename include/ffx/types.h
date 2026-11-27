@@ -537,7 +537,9 @@ typedef struct ActorState {
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
-    /* 0x008 */ u8 pad8[0x2C - 8];
+    /* 0x008 */ u8 pad8[0x18 - 8];
+    /* 0x018 */ u16 h18; /* id passed to func_00142530 by func_00143DB8, 0xFFFF = none */
+    /* 0x01A */ u8 pad1A[0x2C - 0x1A];
     /* 0x02C */ u16 h2C;
     /* 0x02E */ u16 id;
     /* 0x030 */ u8 pad30[2];

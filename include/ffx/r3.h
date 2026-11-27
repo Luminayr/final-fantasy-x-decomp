@@ -8,7 +8,7 @@
 
 /* r3 area: globals/prototypes first needed by chunks c_1BB140..c_1ED130 */
 extern u8 D_0031D22B[];
-extern u8 D_0031D39C[];
+extern u16 D_0031D39C[]; /* 0x70 item type ids (MsSaveItemTypeBuffer) */
 extern u8 D_0031D59C[];
 int func_001E7D80(Actor *a, void *u, ScriptCtx *c, int flag);
 BtlChr *func_001ECB50(Actor *a, void *b, ScriptCtx *c, float f);

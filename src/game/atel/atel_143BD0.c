@@ -71,7 +71,7 @@ int func_00143D78(void) {
 }
 
 int func_00143DB8(Actor *a) {
-    int x = ((u16 *)a)[0x18 / 2]; /* DEBT(CAST): halfword at +0x18 */
+    int x = a->h18;
     int r = 0;
     int t;
 

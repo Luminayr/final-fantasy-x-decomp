@@ -94,7 +94,7 @@ extern s32 D_003188B0;
 extern u8 D_00318A41;
 extern u8 D_00318A42;
 extern s32 D_00318C6C;
-extern u8 D_003192B5[3];
+extern u8 D_003192B5[]; /* party order: 3 front slots first; MsSetLimitParty scans 7 entries, battle_1EA000 18 */
 extern u8 D_003192C3[17];
 extern s32 D_003192F0;
 extern s32 D_003192F8;
