@@ -12,9 +12,9 @@ extern s32 D_00662628;
 extern u8 D_00662CA0[];
 extern s32 ZanmatoSep;
 extern s32 D_00662E0C;
-extern s32 D_00662E10;
+extern void *D_00662E10; /* important-item text table (MsImportantRead) */
 extern s32 D_00662E14;
-extern s32 D_00662E18;
+extern void *D_00662E18; /* weapon-name text table (MsWeaponNameRead) */
 extern s32 D_00662EE4;
 extern s32 D_00662FE0;
 extern s32 D_00662FE4;

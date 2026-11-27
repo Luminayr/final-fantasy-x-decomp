@@ -20,22 +20,23 @@ void func_001B4100(void) {
 void MsBtlChrGetMem(void) {
     void *p = user_malloc(0x17DB0, 5, D_0056E370, -1);
 
-    D_00662570 = (s32)p; /* DEBT(TYPE): D_00662570 is declared s32 */
+    D_00662570 = p;
     D_00662574 = (BtlChr *)((u8 *)p + 0xF640);
-    D_00662578 = (s32)user_malloc(0x1360, 5, D_0056E378, -1); /* DEBT(TYPE): D_00662578 is declared s32 */
+    D_00662578 = user_malloc(0x1360, 5, D_0056E378, -1);
     MsBtlChrInit();
 }
 
-s32 MsGetChrTop(void) {
+u8 *MsGetChrTop(void) {
     return D_00662570;
 }
 
 void func_001B41A0(void) {
+    /* DEBT(TYPE): func_0011D590 takes the allocations as s32 handles */
     if (D_00662570 != 0) {
-        func_0011D590(D_00662570, 5);
+        func_0011D590((s32)D_00662570, 5);
     }
     if (D_00662578 != 0) {
-        func_0011D590(D_00662578, 5);
+        func_0011D590((s32)D_00662578, 5);
     }
     func_001B4100();
 }
@@ -45,7 +46,7 @@ void MsBtlChrInit(void) {
     int i = 0x1E;
 
     do {
-        MsStructClear((void *)(D_00662570 + off), 0xC50); /* DEBT(CAST): D_00662570 is declared s32 */
+        MsStructClear(D_00662570 + off, 0xC50);
         i--;
         off += 0xC50;
     } while (i >= 0);
@@ -53,7 +54,7 @@ void MsBtlChrInit(void) {
     off = 0;
     i = 0x3D;
     do {
-        MsStructClear((void *)(D_00662578 + off), 0x50); /* DEBT(CAST): D_00662578 is declared s32 */
+        MsStructClear(D_00662578 + off, 0x50);
         i--;
         off += 0x50;
     } while (i >= 0);
@@ -66,10 +67,10 @@ int MsBtlChrNumCheck(int id) {
 BtlChr *MsGetChr(int id) {
     id &= 0xFF;
     if (id < 0x1F) {
-        return (BtlChr *)((u8 *)D_00662570 + id * 0xC50);
+        return (BtlChr *)(D_00662570 + id * 0xC50);
     }
     if (id < 0x5D) {
-        return (BtlChr *)((u8 *)D_00662578 + (id * 0x50 - 0x9B0));
+        return (BtlChr *)(D_00662578 + (id * 0x50 - 0x9B0));
     }
     return (BtlChr *)D_00661920;
 }
@@ -82,9 +83,9 @@ BtlChr *MsGetWeapon(int id, int flag) {
     id &= 0xFF;
     if (id < 0x1F) {
         if (flag == 0) {
-            return (BtlChr *)((u8 *)D_00662578 + id * 0x50); /* DEBT(CAST): D_00662578 is a memory handle used as a table pointer */
+            return (BtlChr *)(D_00662578 + id * 0x50); /* DEBT(CAST): the 0x50-byte weapon records are handed out as BtlChr */
         }
-        return (BtlChr *)((u8 *)D_00662578 + (id * 0x50 + 0x9B0));
+        return (BtlChr *)(D_00662578 + (id * 0x50 + 0x9B0));
     }
     return 0;
 }

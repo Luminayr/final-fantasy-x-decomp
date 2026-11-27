@@ -1596,7 +1596,7 @@ void MsPushBtlPos(BtlChr *chr);
 void func_001B3B40(void);
 void MsPopBtlPos(BtlChr *chr);
 void func_001B4100(void);
-s32 MsGetChrTop(void);
+u8 *MsGetChrTop(void);
 void func_001B41A0(void);
 int MsBtlChrNumCheck(int id);
 BtlChr *MsGetMon(int id);
