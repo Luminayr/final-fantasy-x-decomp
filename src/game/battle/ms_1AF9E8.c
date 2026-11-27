@@ -1,10 +1,8 @@
 /* tu_180 0x1af9e8-0x1b15c8: low; ~Ms (config/tu_map.tsv) */
 #define func_001B0290 _hdr_func_001B0290
-#define func_001B0480 _hdr_func_001B0480
 #define func_001B0528 _hdr_func_001B0528
 #define func_001B0940 _hdr_func_001B0940
 #define MsBtlReadSetScene _hdr_MsBtlReadSetScene
-#define MsBtlReadMonsterProcess _hdr_MsBtlReadMonsterProcess
 #define MsGetChrEscapePos _hdr_MsGetChrEscapePos
 #include "common.h"
 #include "ffx/r2.h"
@@ -14,16 +12,13 @@
 #include "ffx/v2.h"
 #include "ffx/t2.h"
 #undef MsGetChrEscapePos
-#undef MsBtlReadMonsterProcess
 #undef MsBtlReadSetScene
 #undef func_001B0940
 #undef func_001B0528
-#undef func_001B0480
 #undef func_001B0290
 
 int func_001B0940(void);
 int func_001B0290(void);
-void func_001B0480();
 void func_001B0528(void);
 void func_001B1598(void);
 
@@ -420,7 +415,7 @@ int func_001B0290(void) {
 
     _gs_scene.f10 = 0xD;
     for (; i < 8; i++) {
-        BtlChr *m = S2_MsGetMon(i);
+        BtlChr *m = MsGetMon(i);
         if (m->fE != 0xFFFF) {
             int id;
             int sz;
@@ -431,7 +426,7 @@ int func_001B0290(void) {
                 void *buf = 0;
                 int j;
                 for (j = 0; j < i; j++) {
-                    BtlChr *m2 = S2_MsGetMon(j);
+                    BtlChr *m2 = MsGetMon(j);
                     void *p48;
                     if (m2->fE == m->fE && (p48 = m2->p48) != 0) {
                         m->f11 = 0;
@@ -465,68 +460,57 @@ void func_001B0460(Q4Link *p) {
     func_001B0290();
 }
 
-void *_m2c_func_001B0480_MsGetMon() __asm__("MsGetMon");
-s32 _m2c_func_001B0480_MsRegistSEdata(void *, void *, s8, void *, s32) __asm__("MsRegistSEdata");
-/* DEBT(CAST) */
-void func_001B0480(void) {
-    s32 temp_3;
-    s32 temp_8;
-    s8 temp_6;
-    void *temp_2;
-    void *temp_7;
+void func_001B0480(int id) {
+    BtlChr *c = MsGetMon(id);
+    R2Hdr0 *h = c->p48;
+    s8 se = c->f11;
+    int n = h->w0;
 
-    temp_2 = _m2c_func_001B0480_MsGetMon();
-    temp_7 = (*(void **)((u8 *)(temp_2) + (0x48)));
-    temp_6 = (*(s8 *)((u8 *)(temp_2) + (0x11)));
-    temp_8 = (*(s32 *)((u8 *)(temp_7) + (0)));
-    (*(void **)((u8 *)(temp_2) + (0xC38))) = (void *) (temp_7 + (*(s32 *)((u8 *)(temp_7) + (4))));
-    (*(u8 **)((u8 *)(temp_2) + (0xC3C))) = (u8 *) (temp_7 + (*(s32 *)((u8 *)(temp_7) + (8))));
-    (*(void **)((u8 *)(temp_2) + (0xC40))) = (void *) (temp_7 + (*(s32 *)((u8 *)(temp_7) + (0xC))));
-    (*(void **)((u8 *)(temp_2) + (0xC44))) = (void *) (temp_7 + (*(s32 *)((u8 *)(temp_7) + (0x1C))));
-    if (temp_6 != 0) {
-        temp_3 = (*(s32 *)((u8 *)(temp_7) + (0x18)));
-        if ((temp_8 >= 7) && (temp_3 != 0)) {
-            _m2c_func_001B0480_MsRegistSEdata(temp_2, temp_7 + temp_3, temp_6, temp_7, temp_8);
+    c->pC38 = (u8 *)h + h->w4;
+    c->pC3C = (u8 *)h + h->w8;
+    c->pC40 = (u8 *)h + h->wC;
+    c->pC44 = (u8 *)h + h->w1C;
+    if (se != 0) {
+        int off = h->w18;
+
+        if (n >= 7 && off != 0) {
+            MsRegistSEdata(c, (u8 *)h + off);
         }
     }
-    (*(u8 *)((u8 *)(temp_2) + (0xAB6))) = (u8) *(*(u8 **)((u8 *)(temp_2) + (0xC3C)));
-    (*(u8 *)((u8 *)(temp_2) + (0xAB5))) = (u8) D_0065FF70;
-    D_0065FF70 += 1;
+    c->fAB6 = *c->pC3C;
+    c->fAB5 = D_0065FF70;
+    D_0065FF70++;
 }
 
-void _m2c_func_001B0528_MsCheckStatus() __asm__("MsCheckStatus");
-void *_m2c_func_001B0528_MsGetMon(s32) __asm__("MsGetMon");
-void _m2c_func_001B0528_MsSetFirstCTB(s8) __asm__("MsSetFirstCTB");
-void _m2c_func_001B0528_MsSetRamMonData() __asm__("MsSetRamMonData");
-void _m2c_func_001B0528_func_001B05F8() __asm__("func_001B05F8");
-void _m2c_func_001B0528_func_002F0008(void *, s32 *, s32) __asm__("func_002F0008");
-extern s32 _m2c_func_001B0528_D_0056E240 __asm__("D_0056E240");
-/* DEBT(CAST) */
-void func_001B0528(void) {
-    u8 sp[0x10];
-    s32 var_17;
-    s32 var_18;
-    void *temp_2;
+extern char D_0056E240[];
+void MsCheckStatus(void);
+void MsSetRamMonData(void);
+void MsSetFirstCTB(s8 v);
+void func_001B05F8(void);
 
-    var_18 = 0;
-    var_17 = 0;
-    _m2c_func_001B0528_MsSetRamMonData();
+void func_001B0528(void) {
+    char name[0x10];
+    int n = 0;
+    int i = 0;
+
+    MsSetRamMonData();
     do {
-        temp_2 = _m2c_func_001B0528_MsGetMon(var_17);
-        if ((*(s32 *)((u8 *)(temp_2) + (0x48))) != 0) {
-            var_18 += 1;
-            _m2c_func_001B0528_func_002F0008(sp, &_m2c_func_001B0528_D_0056E240, (*(u16 *)((u8 *)(temp_2) + (0xE))) & 0x3FF);
-            MsAtelRegist(1, (s32) sp, (*(s32 *)((u8 *)(temp_2) + (0xC38))));
+        BtlChr *c = MsGetMon(i);
+
+        if (c->p48 != 0) {
+            n++;
+            func_002F0008(name, D_0056E240, c->fE & 0x3FF);
+            MsAtelRegist(1, (int)name, (int)c->pC38); /* DEBT(CAST): s2.h declares MsAtelRegist (int, int, int) */
         }
-        var_17 += 1;
-    } while (var_17 < 8);
-    if (var_18 > 0) {
-        D_003172F0.pad2108[3] = 1;
+        i++;
+    } while (i < 8);
+    if (n > 0) {
+        D_003172F0.f210B = 1;
         func_001B1700(1);
     }
-    _m2c_func_001B0528_func_001B05F8();
-    _m2c_func_001B0528_MsSetFirstCTB((s8) D_003172F0.pad2108[4]);
-    _m2c_func_001B0528_MsCheckStatus();
+    func_001B05F8();
+    MsSetFirstCTB(D_003172F0.f210C);
+    MsCheckStatus();
 }
 
 void func_001B05F8(void) {
@@ -753,7 +737,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
     }
 }
 
-void MsBtlReadMonsterProcess(int id) {
+void MsBtlReadMonsterProcess(int id, int mode) {
     BtlChr *c = MsGetChr(id);
     int f04 = c->f04;
     if (c->fE != 0xFFFF && (s8)c->pad24[0] != 0) {
@@ -939,7 +923,7 @@ void MsBtlReadCueManage(void)
                     break;
                 case 3:
                 case 7:
-                    ((void (*)(int, int))MsBtlReadMonsterProcess)(id, mode);
+                    MsBtlReadMonsterProcess(id, mode);
                     break;
                 case 4:
                     MsBtlWeaponRegist(q->b4, ((s8 *)c2)[0xABD], 0);

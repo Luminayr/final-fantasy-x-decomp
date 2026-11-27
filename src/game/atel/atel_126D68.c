@@ -71,7 +71,7 @@ int func_00126EC8(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 /* DEBT(TYPE): this caller passes the full unsigned byte to the legacy signed-byte interface. */
-s32 func_00126F20(Actor *actor, s32 kind, ScriptCtx *script)
+s32 func_00126F20(Actor *actor, void *op, ScriptCtx *script)
 {
     ActorState *state;
     Chr *chr;
@@ -80,7 +80,7 @@ s32 func_00126F20(Actor *actor, s32 kind, ScriptCtx *script)
 
     game = AtelGetCurCtrlWork();
     state = AtelGetPosWorkAdrs(actor);
-    func_00126EC8(actor, kind, script);
+    func_00126EC8(actor, op, script);
     resource = AtelPopStackInteger(actor, script);
     actor->ptr9C = TkCh_Allocate2(resource, actor->id);
     TkChSetBattleChrNum(actor);
@@ -117,9 +117,9 @@ s32 func_00126F20(Actor *actor, s32 kind, ScriptCtx *script)
     return 0;
 }
 
-s32 func_00127088(void)
+s32 func_00127088(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return CALL0_func_00126F20();
+    return func_00126F20(a, op, ctx);
 }
 
 void func_001270A8(Actor *a, Pair32 *out, ScriptCtx *ctx)
@@ -172,10 +172,10 @@ s32 MsVoiceStanby(Actor *a, Pair32 *st)
     return r;
 }
 
-int func_001271F8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_001271F8(Actor *a, Pair32 *op, ScriptCtx *ctx) {
     int r;
 
-    AtelPushStackInteger(a, ctx, *(int *)op); /* DEBT(TYPE): op layout unknown */
+    AtelPushStackInteger(a, ctx, op->w0); /* op was filled by func_001270A8 (same opcode record) */
     r = func_00126F20(a, op, ctx);
     func_001386A0(a->id);
     return r;
@@ -245,7 +245,7 @@ int func_001273D8(Actor *a, void *op, ScriptCtx *ctx)
     func_00126EC8(a, op, ctx);
     a->stateAA = 2;
     a->hA8 = m;
-    MsBindCamera((int)a, m, n); /* DEBT(CAST): declared (int, int, int) */
+    MsBindCamera(a, m, n);
     if (m == 1) {
         a->flags34.w |= 0x100000;
     } else {

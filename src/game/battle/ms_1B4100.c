@@ -20,22 +20,23 @@ void func_001B4100(void) {
 void MsBtlChrGetMem(void) {
     void *p = user_malloc(0x17DB0, 5, D_0056E370, -1);
 
-    D_00662570 = (s32)p; /* DEBT(TYPE): D_00662570 is declared s32 */
+    D_00662570 = p;
     D_00662574 = (BtlChr *)((u8 *)p + 0xF640);
-    D_00662578 = (s32)user_malloc(0x1360, 5, D_0056E378, -1); /* DEBT(TYPE): D_00662578 is declared s32 */
+    D_00662578 = user_malloc(0x1360, 5, D_0056E378, -1);
     MsBtlChrInit();
 }
 
-s32 MsGetChrTop(void) {
+u8 *MsGetChrTop(void) {
     return D_00662570;
 }
 
 void func_001B41A0(void) {
+    /* DEBT(TYPE): func_0011D590 takes the allocations as s32 handles */
     if (D_00662570 != 0) {
-        func_0011D590(D_00662570, 5);
+        func_0011D590((s32)D_00662570, 5);
     }
     if (D_00662578 != 0) {
-        func_0011D590(D_00662578, 5);
+        func_0011D590((s32)D_00662578, 5);
     }
     func_001B4100();
 }
@@ -45,7 +46,7 @@ void MsBtlChrInit(void) {
     int i = 0x1E;
 
     do {
-        MsStructClear((void *)(D_00662570 + off), 0xC50); /* DEBT(CAST): D_00662570 is declared s32 */
+        MsStructClear(D_00662570 + off, 0xC50);
         i--;
         off += 0xC50;
     } while (i >= 0);
@@ -53,7 +54,7 @@ void MsBtlChrInit(void) {
     off = 0;
     i = 0x3D;
     do {
-        MsStructClear((void *)(D_00662578 + off), 0x50); /* DEBT(CAST): D_00662578 is declared s32 */
+        MsStructClear(D_00662578 + off, 0x50);
         i--;
         off += 0x50;
     } while (i >= 0);
@@ -66,25 +67,25 @@ int MsBtlChrNumCheck(int id) {
 BtlChr *MsGetChr(int id) {
     id &= 0xFF;
     if (id < 0x1F) {
-        return (BtlChr *)((u8 *)D_00662570 + id * 0xC50);
+        return (BtlChr *)(D_00662570 + id * 0xC50);
     }
     if (id < 0x5D) {
-        return (BtlChr *)((u8 *)D_00662578 + (id * 0x50 - 0x9B0));
+        return (BtlChr *)(D_00662578 + (id * 0x50 - 0x9B0));
     }
     return (BtlChr *)D_00661920;
 }
 
-BtlChr *MsGetMon(u8 id) {
-    return &D_00662574[id];
+BtlChr *MsGetMon(int id) {
+    return &D_00662574[(u8)id];
 }
 
 BtlChr *MsGetWeapon(int id, int flag) {
     id &= 0xFF;
     if (id < 0x1F) {
         if (flag == 0) {
-            return (BtlChr *)((u8 *)D_00662578 + id * 0x50); /* DEBT(CAST): D_00662578 is a memory handle used as a table pointer */
+            return (BtlChr *)(D_00662578 + id * 0x50); /* DEBT(CAST): the 0x50-byte weapon records are handed out as BtlChr */
         }
-        return (BtlChr *)((u8 *)D_00662578 + (id * 0x50 + 0x9B0));
+        return (BtlChr *)(D_00662578 + (id * 0x50 + 0x9B0));
     }
     return 0;
 }
@@ -200,57 +201,18 @@ void MsBtlChrInfoFree(BtlChr *chr) {
 extern s8 D_003193FA;
 extern void func_001B4D48(Chr *chr, BtlChr *c);
 
-typedef struct {
-    Chr *chr;
-    u8 pad04[0x1A];
-    s8 f1E;
-    u8 f1F;
-    u8 pad20[0x2C];
-    s32 f4C;
-    u8 pad50[0x10];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-    u8 pad70[0x50];
-    u16 fC0;
-    u8 padC2[0x21];
-    u8 fE3;
-    u8 padE4[0x19];
-    s8 fFD;
-    u8 padFE[0xE];
-    s8 f10C;
-    s8 f10D;
-    u8 pad10E[0x6D];
-    u8 f17B;
-    u8 pad17C[0x20];
-    float f19C;
-    u8 pad1A0[4];
-    float f1A4;
-    float f1A8;
-    u8 pad1AC[0x1A];
-    s8 f1C6;
-    u8 pad1C7[0xA];
-    s8 f1D1;
-    u8 pad1D2[2];
-    float f1D4[8];
-    u8 pad1F4[0x89A];
-    s8 fA8E;
-    u8 padA8F[0x5D];
-    s32 fAEC;
-} BtlChrReg; /* DEBT(NAME): offset view of BtlChr for MsBtlChrRegist */
 
 Chr *MsBtlChrRegist(int a, s32 model)
 {
     u8 id = a;
     float pos[3];
     int created = 0;
-    BtlChrReg *c = (BtlChrReg *)MsGetChr(id); /* DEBT(CAST): offset view of BtlChr */
+    BtlChr *c = MsGetChr(id);
     Chr *chr;
     float weight;
     int show;
 
-    func_001B4538((BtlChr *)c);
+    func_001B4538(c);
     chr = c->chr;
     if (chr == 0) {
         created = 1;
@@ -283,11 +245,11 @@ Chr *MsBtlChrRegist(int a, s32 model)
     Ch_SetScale(chr, 7, c->f60, c->f64, c->f68);
     Ch_BindSetScale(chr, c->f6C);
     Ch_SetSp(chr, 0.0f);
-    func_00110540(chr, 0, 1.0f);
+    func_00110540(chr, 1.0f, 0);
     Ch_EffectSetEffectLevel(chr, c->fAEC);
     func_001B4900(c);
-    MsSetMotBinAddress((BtlChr *)c, c->f17B);
-    func_001B4D48(chr, (BtlChr *)c);
+    MsSetMotBinAddress(c, c->f17B);
+    func_001B4D48(chr, c);
     if (c->f4C == 0) {
         c->f4C = Ch_EffectGetResidentPtr(chr);
     }
@@ -452,8 +414,8 @@ void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
             func_00110738(hdl, 1);
             func_00110718(hdl, 1);
         } else if (created != 0) {
-            func_00110540(hdl, 0, 0.0f);
-            func_00110540(hdl, 8, 1.0f);
+            func_00110540(hdl, 0.0f, 0);
+            func_00110540(hdl, 1.0f, 8);
         }
         MsAttachWeapon(chr_id, slot);
         if (a1 == 0) {
@@ -593,7 +555,7 @@ void func_001B51A0(int id, int a) {
         if (MsGetChr(6)->f04 == 7) {
             p = MsGetChrHandle(6);
             if (p) {
-                graphicCharacterInstanceSetMeshSegmentAlpha((int)p, 1, a); /* DEBT(CAST): Chr pointer passed as int */
+                graphicCharacterInstanceSetMeshSegmentAlpha(p, 1, a);
             }
         }
     }

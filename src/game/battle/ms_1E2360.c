@@ -542,26 +542,23 @@ int func_001E3518(int arg, BtlChr *c) {
     return r;
 }
 
-s32 _m2c_func_001E35D8_func_001E3698(s32, BtlChr *, s32, s32) __asm__("func_001E3698");
-/* DEBT(CAST) */
-s32 func_001E35D8(s32 a, s32 b, float x, float y) {
-    BtlChr *temp_2;
-    s32 temp_16;
-    s32 var_18;
+int func_001E3698(int id, BtlChr *chr, int flag, int unused);
 
-    temp_16 = a & 0xFF;
-    temp_2 = MsGetChr(temp_16);
-    var_18 = 0;
-    if (temp_2->f9E4 != 0) {
-        temp_2->f9F0 = y;
-        temp_2->f9E4 = 0;
-        (*(s32 *)((u8 *)(temp_2) + (0x9E8))) = b;
-        var_18 = 1;
-        temp_2->f9EC = x;
-        _m2c_func_001E35D8_func_001E3698(temp_16, temp_2, b, (s32) x);
-        MsAtelRequestMagicCamera(0, temp_16, 0, 0x88, 0xFFFF, 0, 1, 0, 0);
+s32 func_001E35D8(s32 a, s32 b, float x, float y) {
+    s32 id = a & 0xFF;
+    BtlChr *c = MsGetChr(id);
+    s32 r = 0;
+
+    if (c->f9E4 != 0) {
+        c->f9F0 = y;
+        c->f9E4 = 0;
+        c->f9E8 = b;
+        r = 1;
+        c->f9EC = x;
+        func_001E3698(id, c, b, x);
+        MsAtelRequestMagicCamera(0, id, 0, 0x88, 0xFFFF, 0, 1, 0, 0);
     }
-    return var_18;
+    return r;
 }
 
 typedef struct {
@@ -616,7 +613,7 @@ extern int MsCalcDamage(int, void *, int, void *, void *, int, void *, int, int 
 extern u8 *MsGetTargetRandomList(int, int *, int);
 extern int MsCalcDrainResult(int, void *, void *, void *, int *, int);
 
-int func_001E3698(int id, BtlChr *chr, int flag)
+int func_001E3698(int id, BtlChr *chr, int flag, int unused)
 {
     s8 hits[31];
     s32 drain[4];
@@ -1010,7 +1007,7 @@ void MsSetLimitParty(int id, BtlChr *c) {
     int i;
     c->f31C = 0;
     for (i = 0; i < 7; i++) {
-        u8 k = D_003192B5[i]; /* DEBT(TYPE): D_003192B5 is declared [3] but holds 7 ids */
+        u8 k = D_003192B5[i];
         if (k != 0xFF && k != id) {
             BtlChr *t = MsGetChr(k);
             t->fA80 = c->fA80;
@@ -1153,7 +1150,8 @@ u8 *MsGetTargetListWakka(int a, int *out1, int n, int *out2) {
         src = c->fA40;
         r = c->fA00;
         for (; i < n; i++) {
-            off += ((u8 *)func_001E4A30(i))[1]; /* DEBT(CAST): the records are read as bytes */
+            e = func_001E4A30(i);
+            off += e[1];
         }
         e = func_001E4A30(i);
         if (out1 != 0) {
@@ -1328,27 +1326,23 @@ int MsSetHeadTarget(int id, int mask) {
     return r;
 }
 
-void _m2c_msResetHeadTarget_Ch_NeckSetEnable(s32, s32) __asm__("Ch_NeckSetEnable");
-void _m2c_msResetHeadTarget_func_0010A230(s32, float, float) __asm__("func_0010A230");
-/* DEBT(CAST) */
-s32 msResetHeadTarget(void *arg0) {
-    s32 temp_16;
-    s32 var_17;
+s32 msResetHeadTarget(BtlChr *c) {
+    s32 r = 0;
 
-    var_17 = 0;
-    if ((*(u8 *)((u8 *)(arg0) + (0xF8))) != 0xFF) {
-        var_17 = 1;
-        (*(u8 *)((u8 *)(arg0) + (0xF8))) = 0xFFU;
-        if ((*(s8 *)((u8 *)(arg0) + (0xA8E))) != 0) {
-            temp_16 = (*(s32 *)((u8 *)(arg0) + (0)));
-            (*(s8 *)((u8 *)(arg0) + (0xF9))) = 0;
-            if (temp_16 != 0) {
-                _m2c_msResetHeadTarget_func_0010A230(temp_16, 0, 0);
-                _m2c_msResetHeadTarget_Ch_NeckSetEnable(temp_16, 0);
+    if (c->fF8 != 0xFF) {
+        r = 1;
+        c->fF8 = 0xFF;
+        if (c->fA8E != 0) {
+            Chr *chr = c->chr;
+
+            c->fF9 = 0;
+            if (chr != 0) {
+                func_0010A230(chr, 0, 0);
+                Ch_NeckSetEnable(chr, 0);
             }
         } else {
-            (*(s8 *)((u8 *)(arg0) + (0xF9))) = 1;
+            c->fF9 = 1;
         }
     }
-    return var_17;
+    return r;
 }

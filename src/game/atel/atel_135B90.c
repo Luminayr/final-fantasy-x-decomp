@@ -43,28 +43,23 @@ void func_00135C80(int i, int (*fn)(int *arg)) {
     AtelRegistCallbackQue2(i, fn, D_0056A510);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE) */
 s32 AtelExecCallbackQue(s32 i) {
-    CbEnt *var_17;
-    s32 (*temp_2)(s32 *);
-    s32 temp_19;
-    s32 var_18;
-    CbEnt *var_16;
+    CbEnt *dst = D_0058CF48[i];
+    int n;
     register CbEnt *p __asm__("$2");
     register s32 fn_val __asm__("$3");
 
-    temp_19 = i << 8;
-    var_17 = D_0058CF48[i];
-    temp_2 = var_17->fn;
-    if (temp_2 != 0) {
-        if (temp_2((s32 *)(temp_19 + ((u8 *)&D_0058CF48[0][0].w4))) != 0) {
-            var_16 = (CbEnt *)(temp_19 + ((u8 *)&D_0058CF48[0][1]));
-            for (var_18 = 0; var_18 < 0xF; var_18++) {
-                var_17->fn = var_16->fn;
-                var_17->w4 = var_16->w4;
-                func_002F072C(var_17->name, var_16->name);
-                var_16++;
-                var_17++;
+    if (dst->fn != 0) {
+        if (dst->fn(&D_0058CF48[i][0].w4) != 0) {
+            CbEnt *src = &D_0058CF48[i][1];
+
+            for (n = 0; n < 0xF; n++) {
+                dst->fn = src->fn;
+                dst->w4 = src->w4;
+                func_002F072C(dst->name, src->name);
+                src++;
+                dst++;
             }
             D_0058CF48[i][0xF].fn = 0;
         }
@@ -95,7 +90,7 @@ char *func_00135DA0(int i) {
     return D_0056A518;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE) */
 s32 func_00135DD0(s32 arg0) {
     register CbEnt *var_4 __asm__("$4");
     register s32 var_3 __asm__("$3");
@@ -112,7 +107,7 @@ s32 func_00135DD0(s32 arg0) {
             if (var_3 >= 0x10) {
                 break;
             }
-            var_4 = (CbEnt *)((u8 *)var_4 + 0x10);
+            var_4++;
             if (var_4->fn == 0) {
                 break;
             }

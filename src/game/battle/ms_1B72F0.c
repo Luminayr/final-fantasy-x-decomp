@@ -18,54 +18,38 @@ void func_001ACB28(float *v, float f);
 int MsAtelChrInfo(int a, int b, float *out);
 int func_001B78B0(int id, int kind, int arg2, float f, float *out);
 
-s32 _m2c_MsGetChrBtlPos_MsBtlChrNumCheck(s32) __asm__("MsBtlChrNumCheck");
-void _m2c_MsGetChrBtlPos_MsBtlGetPos(s32, void *, s8, s8, s8, void *) __asm__("MsBtlGetPos");
-void *_m2c_MsGetChrBtlPos_MsGetChr(s32) __asm__("MsGetChr");
-void _m2c_MsGetChrBtlPos_func_001B6790(s32, void *) __asm__("func_001B6790");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-s32 MsGetChrBtlPos(s32 arg0, void *arg1) {
-    float temp_f20;
-    s32 temp_18;
-    register s32 var_2 __asm__("$2");
-    register s32 c2c8 __asm__("$3");
-    void *temp_2;
+s32 MsGetChrBtlPos(s32 id, float *pos) {
+    id &= 0xFF;
+    if (MsBtlChrNumCheck(id) != 0) {
+        BtlChr *c = MsGetChr(id);
 
-    temp_18 = arg0 & 0xFF;
-    if (_m2c_MsGetChrBtlPos_MsBtlChrNumCheck(temp_18) != 0) {
-        temp_2 = _m2c_MsGetChrBtlPos_MsGetChr(temp_18);
-        _m2c_MsGetChrBtlPos_MsBtlGetPos(0, temp_2, (*(s8 *)((u8 *)(temp_2) + (0x1BC))), (*(s8 *)((u8 *)(temp_2) + (0x1BD))), (*(s8 *)((u8 *)(temp_2) + (0x1BE))), arg1);
-        c2c8 = (*(u8 *)((u8 *)(temp_2) + (0x2C8)));
-        __asm__("" : "+r"(c2c8));
-        if (((c2c8 == 0) && (((*(s8 *)((u8 *)(temp_2) + (0xA8C))) == 0) || ((*(u8 *)((u8 *)(temp_2) + (0xAA7))) != 0))) || ((*(s8 *)((u8 *)(temp_2) + (0x1CD))) != 0)) {
-            (*(float *)((u8 *)(arg1) + (4))) = (float) ((*(float *)((u8 *)(arg1) + (4))) + (*(float *)((u8 *)(temp_2) + (0x1F4))));
+        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b, c->f1BC.c, pos);
+        if ((c->f2C8 == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+            pos[1] += c->f1F4;
         }
-        if ((*(u8 *)((u8 *)(temp_2) + (0x39D))) != 0) {
-            temp_f20 = (*(float *)((u8 *)(arg1) + (4)));
-            _m2c_MsGetChrBtlPos_func_001B6790(temp_18, arg1);
-            (*(float *)((u8 *)(arg1) + (4))) = temp_f20;
+        if (c->f39D != 0) {
+            float y = pos[1];
+
+            func_001B6790(id, pos);
+            pos[1] = y;
         }
-        var_2 = -1;
-    } else {
-        var_2 = 0;
+        return -1;
     }
-    __asm__ volatile("" : "+r"(var_2));
-    return var_2;
+    return 0;
 }
 
-s32 _m2c_MsGetChrBtlPosHeight_MsBtlChrNumCheck(s32) __asm__("MsBtlChrNumCheck");
-void *_m2c_MsGetChrBtlPosHeight_MsGetChr(s32) __asm__("MsGetChr");
-/* DEBT(CAST) */
-float MsGetChrBtlPosHeight(s32 arg0) {
-    float var_f0;
-    s32 temp_16;
-    void *temp_2;
+float MsGetChrBtlPosHeight(s32 id) {
+    float h = 0.0f;
 
-    temp_16 = arg0 & 0xFF;
-    var_f0 = 0.0f;
-    if ((_m2c_MsGetChrBtlPosHeight_MsBtlChrNumCheck(temp_16) != 0) && (((temp_2 = _m2c_MsGetChrBtlPosHeight_MsGetChr(temp_16), ((*(u8 *)((u8 *)(temp_2) + (0x2C8))) == 0)) && (((*(s8 *)((u8 *)(temp_2) + (0xA8C))) == 0) || ((*(u8 *)((u8 *)(temp_2) + (0xAA7))) != 0))) || (var_f0 = 0.0f, ((*(s8 *)((u8 *)(temp_2) + (0x1CD))) != 0)))) {
-        var_f0 = (*(float *)((u8 *)(temp_2) + (0x1F4)));
+    id &= 0xFF;
+    if (MsBtlChrNumCheck(id) != 0) {
+        BtlChr *c = MsGetChr(id);
+
+        if ((c->f2C8 == 0 && (c->fA8C == 0 || c->fAA7 != 0)) || c->f1CD != 0) {
+            h = c->f1F4;
+        }
     }
-    return var_f0;
+    return h;
 }
 
 float func_001B7448(int id) {
@@ -103,13 +87,11 @@ void func_001B7518(Chr **p, float v) {
 
 int MsGetChrEscapePos(int id, int v) {
     BtlChr *c;
-    S2ChrB *b;
 
     id &= 0xFF;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
-        b = (S2ChrB *)c;
-        MsBtlGetPos(0, c, b->a1BC, b->a1BD + 3, b->a1BE, v);
+        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b + 3, c->f1BC.c, v);
         return -1;
     }
     return 0;
@@ -641,7 +623,6 @@ void func_001B8728(void) {
     }
 }
 
-/* DEBT(CAST): explicit width views follow the existing shared interfaces. */
 void MsCommandReturnChrStatusAll(s32 reset)
 {
     BtlChr *chr;
@@ -659,12 +640,12 @@ void MsCommandReturnChrStatusAll(s32 reset)
             if (reset != 0)
             {
                 msResetHeadTarget(chr);
-                CALL_MsEffectEndMotion_INT(id, 0);
+                MsEffectEndMotion(id, 0);
                 model = chr->chr;
                 chr->f1D0 = 0;
                 if (model != 0)
                 {
-                    Ch_SetCalcNorm(model, (s32) chr->f33);
+                    Ch_SetCalcNorm(model, chr->f33);
                     Ch_SetOrgMatrix(model, 0);
                 }
                 chr->f3D9 = 1;
@@ -675,12 +656,12 @@ void MsCommandReturnChrStatusAll(s32 reset)
                 chr->fD4 = 0;
                 chr->fC4 = 0;
                 chr->fC5 = 0;
-                MsSetChrSpecular(id, 0x1E, chr->f44);
+                MsSetChrSpecular(id, chr->f44, 0x1E);
                 func_001B5860(id, 2, 1);
             }
-            if ((chr->fA8E != 0) && (chr->fA8F == 0) && (D_003172F0.f2117 == 0) && (MsCheckBtlPos(id, chr, (s32) chr->f34) != 0))
+            if ((chr->fA8E != 0) && (chr->fA8F == 0) && (D_003172F0.f2117 == 0) && (MsCheckBtlPos(id, chr, chr->f34) != 0))
             {
-                CALL_MsStoneMove_CHR(id, chr);
+                MsStoneMove(id, chr);
             }
         }
         id += 1;

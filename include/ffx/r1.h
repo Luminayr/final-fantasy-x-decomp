@@ -164,7 +164,7 @@ extern int D_0058E3E0;
 void func_0013A940();
 void AtelUpdateWindowStatus(void);
 void func_0014E800(void);
-void func_0013AC00(int id);
+void func_0013AC00(void);
 
 int func_00171680(int a, int b, int c, int d);
 

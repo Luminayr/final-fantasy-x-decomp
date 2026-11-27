@@ -15,20 +15,20 @@ int MsImportantRead(void) {
     D_00662E0C = MsGetFileSize(0xD, 7, 0x18);
     if (D_00662E10 == 0) {
         func_0011C348(0x40);
-        D_00662E10 = (s32)user_malloc(D_00662E0C, 5, D_0056F7D0, -1); /* DEBT(TYPE): handle/pointer kept as int */
-        MsMemCheckRegist((void *)D_00662E10, D_00662E0C); /* DEBT(TYPE): handle/pointer kept as int */
+        D_00662E10 = user_malloc(D_00662E0C, 5, D_0056F7D0, -1);
+        MsMemCheckRegist(D_00662E10, D_00662E0C);
     }
     GetCD()->f0(0x18, D_00662E10, 0, 0);
     return 0;
 }
 
 OfsTbl *MsImportantPtr(int a, s32 *pos) {
-    return MsGetExcelData(a & 0xFFF, (void *)D_00662E10, pos);
+    return MsGetExcelData(a & 0xFFF, D_00662E10, pos);
 }
 
 int MsImportantName(int a) {
     s32 pos;
-    u8 *t = MsGetExcelData(a & 0xFFF, (void *)D_00662E10, &pos);
+    u8 *t = MsGetExcelData(a & 0xFFF, D_00662E10, &pos);
     t += MsGetSaveConfigHiragana() * 4;
     return pos + *(u16 *)t;
 }
@@ -63,7 +63,7 @@ void func_001DD998(int i)
 
 int func_001DD9F0(void) {
     if (D_00662E10 != 0) {
-        func_0011D590(D_00662E10, 5);
+        func_0011D590((s32)D_00662E10, 5); /* DEBT(TYPE): func_0011D590 takes the allocation as an s32 handle */
         D_00662E10 = 0;
     }
     return 0;
@@ -74,10 +74,9 @@ void func_001DDA30(void) {
     D_00662E18 = 0;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 void MsWeaponNameRead(void)
 {
-    s32 value0;
+    void *value0;
 
     D_00662E14 = MsGetFileSize(0xD, 7, 0x1B);
     if (D_00662E18 == 0)
@@ -85,14 +84,14 @@ void MsWeaponNameRead(void)
         func_0011C348(0x40);
         value0 = user_malloc(D_00662E14, 5, D_0056F7E0, -1);
         D_00662E18 = value0;
-        MsMemCheckRegist((void *) value0, D_00662E14);
+        MsMemCheckRegist(value0, D_00662E14);
     }
     GetCD()->f0(0x1B, D_00662E18, 0, 0);
 }
 
 void MsWeaponNameFree(void) {
     if (D_00662E18 != 0) {
-        func_0011D590(D_00662E18, 5);
+        func_0011D590((s32)D_00662E18, 5); /* DEBT(TYPE): func_0011D590 takes the allocation as an s32 handle */
         D_00662E18 = 0;
     }
 }
@@ -120,7 +119,7 @@ int MsWeaponNameNum(W5Rec *r)
 int MsWeaponName(int a, int b, int alt, u16 *len) {
     s32 pos;
     u8 lang = b;
-    V3TxtEnt *t = MsGetExcelData(a & 0xFFF, (void *)D_00662E18, &pos); /* DEBT(TYPE): handle/pointer kept as int */
+    V3TxtEnt *t = MsGetExcelData(a & 0xFFF, D_00662E18, &pos);
     if (len != 0) {
         *len = t->n[lang];
     }

@@ -8,8 +8,6 @@
 #include "ffx/v2.h"
 #undef func_001B69D0
 
-/* DEBT(TYPE): q4.h declares func_00110540 (Chr *, int, float); this file was compiled against the (Chr *, float, int) order of q2.h */
-#define V2_SETF(chr, f, b) (((void (*)(Chr *, float, int))func_00110540)(chr, f, b))
 
 float MsGetChrHeight(int id) {
     u8 i = id;
@@ -250,7 +248,7 @@ float func_001B6AD0(int id, float a) {
     id &= 0xFF;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
-        if ((s8)c->f1D0 != 0) { /* DEBT(CAST): f1D0 is read as a signed byte here */
+        if (c->f1D0 != 0) {
             b = c->f1FC;
         } else {
             b = c->f15C;

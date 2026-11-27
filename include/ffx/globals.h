@@ -94,7 +94,7 @@ extern s32 D_003188B0;
 extern u8 D_00318A41;
 extern u8 D_00318A42;
 extern s32 D_00318C6C;
-extern u8 D_003192B5[3];
+extern u8 D_003192B5[]; /* party order: 3 front slots first; MsSetLimitParty scans 7 entries, battle_1EA000 18 */
 extern u8 D_003192C3[17];
 extern s32 D_003192F0;
 extern s32 D_003192F8;
@@ -369,9 +369,9 @@ extern s32 D_00661888;
 extern s8 D_00661910;
 extern s32 D_00661914;
 extern s32 D_00661918;
-extern s32 D_00662570;
+extern u8 *D_00662570; /* 31 BtlChr records (0xC50 each), allocated by MsBtlChrGetMem */
 extern BtlChr *D_00662574;
-extern s32 D_00662578;
+extern u8 *D_00662578; /* 0x50-byte weapon records (MsGetWeapon) */
 extern s32 D_006625E0;
 extern s32 D_006625E8;
 extern u8 D_006625F0[];

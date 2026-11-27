@@ -19,16 +19,16 @@ void func_00122A40(s32 a);
 void AtelDrawSemiTrans(void);
 void func_001258D0(s32 a);
 void func_00125E20(void);
-void func_0012EFA0(s32 a, s32 b, s32 c, s32 d);
-void func_0012F2F8(s32 a, s32 b, s32 c, s32 d);
+void func_0012EFA0(Actor *a, void *op, ScriptCtx *ctx, s32 d);
+void func_0012F2F8(Actor *a, void *op, ScriptCtx *ctx, s32 d);
 
 
-s32 func_00126F20(); /* DEBT(TYPE): opcode handler (Actor *, op, ScriptCtx *); some callers forward their registers */
+s32 func_00126F20(Actor *a, void *op, ScriptCtx *ctx);
 s32 func_001296B8(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
 s32 func_00129738(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
-s32 func_0012A5D8(void);
-s32 func_0012A6B0(); /* DEBT(TYPE): asm takes (Actor *, OpArgs *, ScriptCtx *); the stub callers pass their args through */
-s32 func_0012F208(); /* DEBT(TYPE): defined as (Actor *, OpArgs *, ScriptCtx *) in c_12EA30; the stub callers pass their args through */
+int func_0012A5D8(Actor *a, OpList *op);
+s32 func_0012A6B0(Actor *a, OpList *op, ScriptCtx *ctx);
+s32 func_0012F208(Actor *a, OpList *op, ScriptCtx *ctx);
 s32 func_00138520(void);
 s32 func_0014A190(void);
 s32 AtelPopMember(void);
@@ -233,9 +233,6 @@ extern char D_0056A0C0[];
 
 /* Format strings used by the debug memory dump writer. */
 extern char D_00569DF0[], D_00569DF8[], D_00569E00[], D_00569E10[];
-
-/* DEBT(TYPE): legacy opcode shim forwards the argument registers without a typed argument list. */
-#define CALL0_func_00126F20() ((s32 (*)())func_00126F20)()
 
 void Ch_TextureReMapping(Chr *chr);
 extern char D_005699E8[], D_005699F0[];

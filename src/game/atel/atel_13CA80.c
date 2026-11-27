@@ -589,9 +589,7 @@ void func_0013D9D0(int a, int *p, float f) {
     func_002D5448(a, p + 4, p[0], f);
 }
 
-/* old-style definition: callers in this file pass other argument counts (DEBT(TYPE)) */
-void func_0013DA08(a)
-    Actor *a;
+void func_0013DA08(Actor *a, void *op)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
     Sys3D8 *g;

@@ -269,7 +269,6 @@ int func_001EA980(Actor *a, void *unused, ScriptCtx *ctx) {
     return r;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_001EAA28(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
     BtlChr *value0;
@@ -285,12 +284,12 @@ s32 func_001EAA28(Actor *arg0, int unused1, ScriptCtx *arg2)
     if (value3 != 0xFF)
     {
         state0 = 1;
-        value0 = MsGetChr((s32) value3);
+        value0 = MsGetChr(value3);
         if (value0->fB9 != 0)
         {
-            func_001D2298((s32) value3, value0);
+            func_001D2298(value3, value0);
         }
-        MsActCommandAdd((s32) value3, value2, MsGetChrBit((s32) value3, value1, 0, 1), 1, 0x40);
+        MsActCommandAdd(value3, value2, MsGetChrBit(value3, value1, 0, 1), 1, 0x40);
     }
     return state0;
 }
@@ -551,7 +550,6 @@ int func_001EB7E8(Actor *a, void *unused, ScriptCtx *ctx)
 extern char D_0056FCB0[];
 extern char D_0056FCC8[];
 void Ch_SetShadeCol(void *, float, float, float, int);
-void _call_110540(void *, float, int) __asm__("func_00110540");
 
 int func_001EB898(Actor *a0, int mask, int a2)
 {
@@ -561,24 +559,24 @@ int func_001EB898(Actor *a0, int mask, int a2)
     for (i = 0; i < 31; i++) {
         if ((mask >> i) & 1) {
             BtlChr *c = MsGetChr(i);
-            u8 b282 = ((u8 *)c)[0x282]; /* DEBT(CAST): BtlChr fields */
-            u8 b283 = ((u8 *)c)[0x283];
+            u8 b282 = c->f282;
+            u8 b283 = c->f283;
             int ctb;
-            void *chr;
+            Chr *chr;
             int out;
 
             MsSetRamChr(0, i);
-            ((u8 *)c)[0x282] = b282;
-            ((u8 *)c)[0x283] = b283;
+            c->f282 = b282;
+            c->f283 = b283;
             MsRelife(i, c, 1);
-            ((u8 *)c)[0xFE] = 0;
-            ctb = MsGetRomCTBcount(((u8 *)c)[0x26C]) * 3;
-            ((u8 *)c)[0x31D] = ctb;
-            ((u8 *)c)[0x31C] = ctb;
-            chr = *(void **)c;
+            c->fFE = 0;
+            ctb = MsGetRomCTBcount(c->f26C) * 3;
+            c->f31D = ctb;
+            c->f31C = ctb;
+            chr = c->chr;
             if (chr != 0) {
                 Ch_SetShadeCol(chr, 1.0f, 1.0f, 1.0f, 0);
-                _call_110540(chr, 1.0f, 0);
+                func_00110540(chr, 1.0f, 0);
                 func_00110718(chr, 0);
                 if (a2 != 0) {
                     func_002EF240(D_0056FCB0, chr);
@@ -702,7 +700,7 @@ int func_001EBEB0(Actor *a, int unused, ScriptCtx *ctx) {
 }
 
 s32 _m2c_func_001EBF18_AtelPopStackInteger() __asm__("AtelPopStackInteger");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE) */
 void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp20;
     s32 temp_17;
@@ -711,7 +709,7 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_19;
     s32 temp_19_2;
     u8 temp_16;
-    void *temp_16_2;
+    OfsTbl *temp_16_2;
     register s32 v0 __asm__("$2");
     register s32 a0 __asm__("$4");
 
@@ -727,7 +725,7 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     __asm__ volatile("" : : : "$17", "memory");
     temp_16_2 = MsGetCommand(temp_18_2, 0, -1, 0, &sp20);
     temp_17 = MsGetChr(temp_18_2);
-    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), temp_16_2, (*(u8 *)((u8 *)(temp_16_2) + (0x28))), (*(u8 *)((u8 *)(temp_16_2) + (0x2A))), 0, (*(u8 *)((u8 *)(temp_16_2) + (0x23))), 0, 0, 0, 0);
+    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), temp_16_2, temp_16_2->b28, temp_16_2->b2A, 0, temp_16_2->pad23, 0, 0, 0, 0); /* DEBT(NAME): OfsTbl byte 0x23 is unnamed (its users span menu code) */
 }
 
 int func_001EC020(Actor *a)
@@ -771,9 +769,9 @@ int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no retu
     u8 id = *func_00144158(a);
     BtlChr *c = MsGetChr(id);
     s32 v = AtelPopStackInteger(a, ctx);
-    u8 *r = MsGetCommand(id, 0, -1, 0, &v);
+    OfsTbl *r = MsGetCommand(id, 0, -1, 0, &v);
 
-    c->fA80 = MsGetCommandTarget(id, v, ((*(u16 *)(r + 0x1A) >> 1) & 1) ^ 1, 1); /* DEBT(CAST): record type unknown */
+    c->fA80 = MsGetCommandTarget(id, v, ((r->h1A >> 1) & 1) ^ 1, 1);
 }
 
 int func_001EC1B8(int id, int a, int b)
@@ -970,7 +968,6 @@ int func_001ECA08(Actor *a) {
     return v;
 }
 
-/* DEBT(CAST): explicit width views follow the existing shared interfaces. */
 /* DEBT(ORDER): store the scalar before clearing the flag to retain the original schedule. */
 s32 func_001ECA38(Actor *actor, int unused, ScriptCtx *script)
 {
@@ -985,10 +982,10 @@ s32 func_001ECA38(Actor *actor, int unused, ScriptCtx *script)
     count = 0;
     id = 0;
     actor_id = *func_00144158(actor);
-    MsGetChr((s32) actor_id);
+    MsGetChr(actor_id);
     value = AtelPopStackFloat(actor, script);
     kind = AtelPopStackInteger(actor, script);
-    mask = MsGetChrBit((s32) actor_id, AtelPopStackInteger(actor, script), 0, 1);
+    mask = MsGetChrBit(actor_id, AtelPopStackInteger(actor, script), 0, 1);
     do
     {
         if ((mask >> id) & 1)
@@ -1217,7 +1214,6 @@ int func_001ED338(Actor *a, void *unused, ScriptCtx *ctx) {
     return 0;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_001ED3E8(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
     BtlChr *value0;
@@ -1230,12 +1226,12 @@ s32 func_001ED3E8(Actor *arg0, int unused1, ScriptCtx *arg2)
     value2 = AtelPopStackInteger(arg0, arg2);
     float_value0 = AtelPopStackFloat(arg0, arg2);
     value1 = AtelPopStackInteger(arg0, arg2);
-    func_001E0410((s32) value3);
-    value0 = MsGetChr((s32) value3);
-    value0->f11A = (u16) value1;
+    func_001E0410(value3);
+    value0 = MsGetChr(value3);
+    value0->f11A = value1;
     value0->f112 = 0;
     MsSetBallSpline(value3);
-    MsMoveSpline(2, (s32) value3, value1, float_value0, value2);
+    MsMoveSpline(2, value3, value1, float_value0, value2);
     value0->f112 = 1;
     return 0;
 }

@@ -320,8 +320,6 @@ void MsReturnCameraVisible(void) {
     }
 }
 
-/* DEBT(TYPE): q4.h declares func_00110540 (Chr *, int, float); this file was compiled against the (Chr *, float, int) order of q2.h */
-#define V2_SETF(chr, f, b) (((void (*)(Chr *, float, int))func_00110540)(chr, f, b))
 
 int MsSetChrTransparent(int id, float f, int b)
 {
@@ -335,7 +333,7 @@ int MsSetChrTransparent(int id, float f, int b)
     c = MsGetChr(id);
     c->f40 = f;
     if (c->chr != 0) {
-        V2_SETF(c->chr, f, b);
+        func_00110540(c->chr, f, b);
         r = 1;
     }
     for (i = 0; i < 2; i++) {
@@ -343,7 +341,7 @@ int MsSetChrTransparent(int id, float f, int b)
         if (s != 0) {
             s->f40 = f;
             if (s->chr != 0) {
-                V2_SETF(s->chr, f, b);
+                func_00110540(s->chr, f, b);
             }
         }
     }
@@ -374,16 +372,16 @@ int MsSetChrTransparentVisible(int id, float f1, float f2, int a, int flags)
         c->fE3 = 0;
         r = 1;
         func_001B57F0(id, 1);
-        V2_SETF(chr, f1, 0);
-        V2_SETF(chr, f2, a);
+        func_00110540(chr, f1, 0);
+        func_00110540(chr, f2, a);
         for (i = 0; i < 2; i++) {
             s = MsGetWeapon(id, i);
             if (s != 0) {
                 chr = s->chr;
                 s->f40 = f2;
                 if (chr != 0) {
-                    V2_SETF(chr, f1, 0);
-                    V2_SETF(chr, f2, a);
+                    func_00110540(chr, f1, 0);
+                    func_00110540(chr, f2, a);
                 }
             }
         }
@@ -398,7 +396,7 @@ int MsSetChrTransparentVisible(int id, float f1, float f2, int a, int flags)
     return r;
 }
 
-int MsSetChrSpecular(int id, int b, float f)
+int MsSetChrSpecular(int id, float f, int b)
 {
     BtlChr *c;
     BtlChr *s;
@@ -421,7 +419,7 @@ int MsSetChrSpecular(int id, int b, float f)
     if (c->f100 != 0) {
         for (i = 0; i < 0x1F; i++) {
             if (MsGetChr(i)->fFF == id) {
-                ((int (*)(int, float, int))MsSetChrSpecular)(i, f, b); /* DEBT(TYPE): recursion evaluated in the (id, f, b) order */
+                MsSetChrSpecular(i, f, b);
             }
         }
     }

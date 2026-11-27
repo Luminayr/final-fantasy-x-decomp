@@ -158,20 +158,19 @@ extern void func_0019ACF8(void *p);
 extern void func_0019B3F8(void *p);
 extern void func_0019B8C8(void *p);
 extern void func_0019E128(void *p);
-typedef struct S2ChrB { u8 pad0[0x1BC]; s8 a1BC, a1BD, a1BE; } S2ChrB; /* DEBT(CAST): signed view of the byte triple Trio f1BC */
-extern void MsBtlGetPos(int a, BtlChr *c, int b, int d, int e, int f);
+extern int MsBtlGetPos(int mode, BtlChr *chr, int a2, int type, int idx, float *out);
 extern float MsNearRag(float a, float b);
-#define S2_MsGetMon(i) (((BtlChr *(*)(int))MsGetMon)(i)) /* DEBT(CAST): funcs.h takes a u8, this caller passes the int unmasked */
+#define S2_MsGetMon(i) MsGetMon(i)
 extern char D_0056E370[], D_0056E378[];
 extern void MsBtlChrGetMem(void);
 extern void func_001B51A0(int id, int a);
-extern int graphicCharacterInstanceSetMeshSegmentAlpha(int, int, int);
+extern int graphicCharacterInstanceSetMeshSegmentAlpha(Chr *chr, s32 i, s32 v);
 extern int func_001B2330(int a, int b, int c, int v);
 extern int MsAtelRegist(int a, int b, int c);
 extern void func_001B3388(void);
 extern u8 *AtelGetBattleIdAdrs(int id);
-extern char *func_0013A468(char *p);
-extern int MsBindCamera(int a, int b, int c);
+extern int *func_0013A468(Actor *a);
+extern int MsBindCamera(Actor *a, int kind, int i);
 typedef struct S2Hdr { int w0; int off4; int off8; } S2Hdr;
 extern void func_001B1700(int a);
 extern void MsAtelActorWorkInit(int a, int b, int c);

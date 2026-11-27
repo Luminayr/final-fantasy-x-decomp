@@ -77,7 +77,7 @@ u32 MsAddLoveParam(int i, u32 add) {
     return v;
 }
 
-u8 *MsSaveItemTypeBuffer(int *n) {
+u16 *MsSaveItemTypeBuffer(int *n) {
     if (n != 0) {
         *n = 0x70;
     }
@@ -142,7 +142,7 @@ int MsSaveItemUse(int item, int delta) {
 
 void MsSetItemWindow(void) {
     int n;
-    u16 *list = (u16 *)MsSaveItemTypeBuffer(&n); /* DEBT(CAST): the table holds u16 ids */
+    u16 *list = MsSaveItemTypeBuffer(&n);
     int a = 0;
     int b = 0;
     int i;

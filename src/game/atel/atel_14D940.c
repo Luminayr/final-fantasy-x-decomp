@@ -401,7 +401,7 @@ void func_0014E1D8(void)
         ok = 0;
         D_0058F94C = 12;
     }
-    if (((int (*)(int))func_0014A500)(0) == 0) { /* DEBT(CAST): s1.h declares no parameter, the caller passes 0 */
+    if (func_0014A500(0) == 0) {
         AtelClearPauseFlag();
         ok = 0;
         D_0058F94C = 12;
@@ -468,7 +468,7 @@ void AtelExecSoftWareReset(void)
     if (MsBattleCheck() || (gs->flags.u & 0x3000000)) {
         ok = 0;
     }
-    if (((int (*)(int))func_0014A500)(0) == 0) { /* DEBT(CAST): s1.h declares no parameter, the caller passes 0 */
+    if (func_0014A500(0) == 0) {
         ok = 0;
     }
     if (gs->flags.u & 0x80000000) {
@@ -587,10 +587,10 @@ void AtelDrawSemiTrans(void)
     if (!((((PadState *)MsGetSaveMenu())->flags >> 6) & 1)) {
         on = 0;
     }
-    if (*(u32 *)&gs->flags & 0x8000000) { /* DEBT(CAST) */
+    if (gs->flags.u & 0x8000000) {
         on = 1;
     }
-    if ((u32)gs->w1F4 < 3) { /* DEBT(TYPE): w1F4 is compared unsigned */
+    if (gs->w1F4 < 3) {
         on = 0;
     }
     func_0019CD38(on);

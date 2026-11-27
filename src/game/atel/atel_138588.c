@@ -896,8 +896,8 @@ void func_00139E98(int a, int b) {
     func_00139D48(a, b, 0);
 }
 
-void func_00139EA0(void) {
-    int v = CALL0_AtelChangeCurrentCtrl();
+void func_00139EA0(int id) {
+    int v = AtelChangeCurrentCtrl(id);
 
     D_0058E3D8->w204 = 0;
     AtelSetCurrentCtrl(v);
@@ -945,11 +945,11 @@ int func_00139FD8(int n) {
     return n << 1;
 }
 
-int func_00139FE0(int v) { /* DEBT(TYPE): funcs.h declares int, but no value is returned */
+void func_00139FE0(int v) {
     func_00124828()->control10.bytes[2] = v;
 }
 
-int func_0013A008(int v) { /* DEBT(TYPE): funcs.h declares int, but no value is returned */
+void func_0013A008(int v) {
     func_00124828()->control10.bytes[1] = v;
 }
 
@@ -1080,17 +1080,17 @@ void func_0013A3B8(Actor *a, int b, int i, int v) {
     p[i] = v;
 }
 
-char *func_0013A468(char *p) {
-    return p + 0x3C;
+int *func_0013A468(Actor *a) {
+    return &a->w3C;
 }
 
-char *func_0013A470(void) {
-    return (char *)CALL0_AtelGetBasicWork() + 0x3C;
+int *func_0013A470(int id) {
+    return &AtelGetBasicWork(id)->w3C;
 }
 
 int func_0013A490(int id) {
     Actor *a = AtelGetBasicWork(id);
-    int v = (*(u32 *)&a->flags34 >> 10) & 7; /* DEBT(CAST): 3-bit field at bit 10 of the flag word */
+    int v = (a->flags34.u >> 10) & 7;
     int n;
 
     if (v >= 0) {

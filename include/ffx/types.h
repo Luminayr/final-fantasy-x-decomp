@@ -463,7 +463,8 @@ typedef struct ActorFlags {
     unsigned b22 : 1;
     unsigned b23 : 4;
     unsigned b27 : 1;
-    unsigned b28 : 3;
+    unsigned b28 : 1;
+    unsigned f29 : 2; /* motion groups present (AtelEventRemoveForBattle) */
     unsigned b31 : 1;
 } ActorFlags;
 
@@ -471,6 +472,7 @@ typedef union ActorFlagWord {
     ActorFlags b;
     float f; /* DEBT(FAKE): union member only so the type-based alias analysis keeps float stores before flag updates */
     s32 w; /* whole word, for updates of bits that have no single member (bit 7 lies inside b6) */
+    u32 u; /* whole word, for unsigned reads of sub-fields (bits 10..12 lie inside b6) */
 } ActorFlagWord;
 
 typedef union GameFlags {
@@ -512,10 +514,32 @@ typedef struct ScrBlobQ {
     int o30;
 } ScrBlobQ;
 
+typedef struct ActorState {
+    float x, y, z;
+    float f0C;
+    float px, py, pz;
+    float f1C;
+    float f20;
+    float f24;
+    u16 h28;
+    u8 pad2A[2];
+    float f2C;
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+    float f40;
+    float f44;
+    float f48;
+    float f4C;
+} ActorState;
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
-    /* 0x008 */ u8 pad8[0x2C - 8];
+    /* 0x008 */ u8 pad8[0x18 - 8];
+    /* 0x018 */ u16 h18; /* id passed to func_00142530 by func_00143DB8, 0xFFFF = none */
+    /* 0x01A */ u8 pad1A[0x2C - 0x1A];
     /* 0x02C */ u16 h2C;
     /* 0x02E */ u16 id;
     /* 0x030 */ u8 pad30[2];
@@ -530,7 +554,7 @@ typedef struct Actor {
     /* 0x090 */ struct ObjNodeR *node90; /* DEBT(NAME): list passed to func_001426F0/00142218. */
     /* 0x094 */ u8 pad94[8];
     /* 0x09C */ Chr *ptr9C;
-    /* 0x0A0 */ u8 padA0[4];
+    /* 0x0A0 */ s32 wA0; /* hide-event state saved by AtelEventRemoveForBattle */
     /* 0x0A4 */ s32 wA4; /* DEBT(NAME): argument passed to func_00102288. */
     /* 0x0A8 */ u16 hA8;
     /* 0x0AA */ u8 stateAA;
@@ -540,24 +564,27 @@ typedef struct Actor {
     /* 0x0B0 */ u8 padB0[0xBC - 0xB0];
     /* 0x0BC */ u32 wBC;
     /* 0x0C0 */ u8 idC0; /* DEBT(NAME): name guessed; func_00144158 returns &idC0 and callers pass it to MsGetChr */
-    /* 0x0C1 */ u8 padC1[0x2E4 - 0xC1];
+    /* 0x0C1 */ u8 padC1[0x284 - 0xC1];
+    /* 0x284 */ ActorState st284; /* position work of type 5/6 actors (AtelGetPosWorkAdrs) */
+    /* 0x2D4 */ u8 pad2D4[0x2E4 - 0x2D4];
     /* 0x2E4 */ struct PoolEntQ *poolEntries;
-    /* 0x2E8 */ u8 pad2E8[0x5B8 - 0x2E8];
+    /* 0x2E8 */ u8 pad2E8[0x558 - 0x2E8];
+    /* 0x558 */ ActorState st558; /* position work of the other actor types */
+    /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
     /* 0x5B8 */ ActorSlot slot[9]; /* DEBT(TYPE): length 9 inferred from next array at 0x864 */
     /* 0x864 */ ActorSlotB slotB[9]; /* DEBT(TYPE): length 9 guessed from the gap up to 0xAC8 */
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
-    /* 0xAF4 */ Chr *chrAF4; /* DEBT(TYPE): passed to the Ch_SoundSetId/Ch_EnClip family as a Chr */
-    /* 0xAF8 */ Chr *chrAF8;
+    /* 0xAF4 */ Chr *chrAF4[2]; /* characters bound by func_00127260, freed by func_0014B0B0 */
     /* 0xAFC */ int valueAFC[2]; /* DEBT(TYPE): indexed words, ending at hB04. */
-    /* 0xB04 */ u16 hB04;
-    /* 0xB06 */ u16 hB06;
+    /* 0xB04 */ u16 hB04[2]; /* data ids of chrAF4[] */
     /* 0xB08 */ u32 wB08;
     /* 0xB0C */ u32 wB0C;
-    /* 0xB10 */ u8 padB10[4];
+    /* 0xB10 */ s32 wB10;
     /* 0xB14 */ u16 hB14;
     /* 0xB16 */ s16 hB16;
+    /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
 } Actor;
 
 typedef struct BindInfo {
@@ -591,26 +618,6 @@ typedef struct ActorBind {
     ActorSlot *slotInfo44;
     BindInfo *info;
 } ActorBind;
-
-typedef struct ActorState {
-    float x, y, z;
-    float f0C;
-    float px, py, pz;
-    float f1C;
-    float f20;
-    float f24;
-    u16 h28;
-    u8 pad2A[2];
-    float f2C;
-    float f30;
-    float f34;
-    float f38;
-    float f3C;
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
-} ActorState;
 
 /* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
 typedef struct Effect {
@@ -677,7 +684,10 @@ typedef struct EvGameState {
     void *p20;
     u8 pad24[8];
     int w2C;
-    u8 pad30[0x44 - 0x30];
+    u8 pad30[0x34 - 0x30];
+    char *p34; /* text tables (func_0013A820), also Sys3D8.p34/p38 */
+    char *p38;
+    u8 pad3C[0x44 - 0x3C];
     int w44;
     int w48;
     void *p4C;
@@ -689,7 +699,7 @@ typedef struct EvGameState {
     Pair32 pairs1A4[8];
     u8 pad1E4[0x1F0 - 0x1E4];
     float f1F0;
-    int w1F4;
+    u32 w1F4; /* counter, compared unsigned */
     int *a1F8;
     int *a1FC;
     u8 pad200[0x208 - 0x200];
@@ -995,7 +1005,7 @@ typedef struct W3Sched {
 
 /* Battle/party character record, stride 0xC50, array at D_00662574 (see MsGetMon).
    Only members touched by decompiled code are named. */
-typedef struct Trio { u8 a, b, c; } Trio; /* DEBT(NAME): 3 byte record, usage unknown */
+typedef struct Trio { s8 a, b, c; } Trio; /* DEBT(NAME): 3 byte record, usage unknown (read signed by MsBtlGetPos callers) */
 
 
 /* ======== types from the 0x1D1DF8-0x1F9938 battle actor helpers and event-script opcodes (w5) ======== */
@@ -1034,7 +1044,8 @@ typedef struct BtlChr {
     s8 f16[4];
     u8 pad1A[0x1];
     u8 f1B;
-    u8 pad1C[0x3];
+    u8 pad1C[0x2];
+    s8 f1E; /* bind effect pending (MsBtlChrRegist) */
     u8 f1F;
     s8 f20;
     s8 f21;
@@ -1065,7 +1076,7 @@ typedef struct BtlChr {
     float f44;
     struct R2Hdr0 *p48;
     s32 f4C;
-    u8 pad50[0xC];
+    float f50[3]; /* battle position copied by func_001E0410 */
     s32 f5C;
     float f60;
     float f64;
@@ -1141,7 +1152,7 @@ typedef struct BtlChr {
     u8 fF8;
     u8 fF9;
     u8 padFA[3];
-    u8 fFD;
+    s8 fFD; /* display flags read by MsBtlChrRegist */
     u8 fFE;
     u8 fFF;
     u8 f100;
@@ -1153,8 +1164,8 @@ typedef struct BtlChr {
     u8 f109;
     s8 f10A;
     s8 f10B;
-    u8 f10C;
-    u8 pad10D[0x1];
+    s8 f10C;
+    s8 f10D;
     s8 f10E;
     u8 f10F;
     u8 f110;
@@ -1175,7 +1186,8 @@ typedef struct BtlChr {
     u8 pad170[0x5];
     u8 f175;
     u8 f176[2];
-    u8 pad178[0x4];
+    u8 pad178[0x3];
+    u8 f17B; /* motion bin index (MsSetMotBinAddress) */
     float f17C;
     float f180;
     float f184;
@@ -1187,7 +1199,8 @@ typedef struct BtlChr {
     float f19C;
     u8 pad1A0[0x4];
     float f1A4;
-    u8 pad1A8[0x8];
+    float f1A8;
+    u8 pad1AC[0x4];
     float f1B0;
     u8 pad1B4[0x4];
     void *f1B8;
@@ -1197,14 +1210,15 @@ typedef struct BtlChr {
     u8 pad1C3[0x1];
     u8 f1C4;
     s8 f1C5;
-    u8 pad1C6[0x2];
+    s8 f1C6;
+    u8 pad1C7[0x1];
     s8 f1C8;
     Trio f1C9;
     s8 f1CC;
     s8 f1CD;
     u8 f1CE;
     u8 f1CF;
-    u8 f1D0;
+    s8 f1D0;
     s8 f1D1;
     s8 f1D2;
     u8 pad1D3;
@@ -1342,7 +1356,8 @@ typedef struct BtlChr {
     u8 f9E4;
     u8 f9E5;
     u8 f9E6;
-    u8 pad9E7[0x5];
+    u8 pad9E7[0x1];
+    s32 f9E8;
     float f9EC;
     float f9F0;
     u8 pad9F4[0xC];
@@ -1352,7 +1367,8 @@ typedef struct BtlChr {
     s32 fA80;
     s32 fA84;
     s8 fA88;
-    u8 padA89[0x3];
+    u8 padA89[0x2];
+    s8 fA8B;
     s8 fA8C;
     s8 fA8D;
     s8 fA8E;
@@ -1362,10 +1378,13 @@ typedef struct BtlChr {
     u8 padA92[0x2];
     s8 fA94;
     s8 fA95;
-    u8 padA96[0x3];
+    u8 padA96[0x1];
+    s8 fA97;
+    u8 padA98[0x1];
     s8 fA99;
     s8 fA9A;
-    u8 padA9B[0x2];
+    s8 fA9B;
+    u8 padA9C[0x1];
     s8 fA9D;
     u16 fA9E;
     u8 padAA0[0x4];
@@ -1426,7 +1445,7 @@ typedef struct BtlChr {
     u16 fAE6;
     u8 padAE8[0x2];
     u16 fAEA;
-    u8 padAEC[0x4];
+    s32 fAEC; /* effect level (Ch_EffectSetEffectLevel) */
     s32 fAF0[24];
     s32 fB50[4];
     int fB60;
@@ -1434,7 +1453,7 @@ typedef struct BtlChr {
     int fB68; /* handle later passed to func_00297CE8 (int there; DEBT(TYPE) in that file) */
     s32 fB6C[32]; /* DEBT(NAME): resource handles released with SndSepClear */
     u8 fBEC;
-    u8 padBED[0x1];
+    u8 fBED; /* pending sound transfers of this character (MsSEPtransProcess) */
     u8 fBEE;
     u8 padBEF[0xD];
     s32 fBFC;
@@ -1456,7 +1475,7 @@ typedef struct BtlChr {
     u8 *pC40;
     u8 *pC44;
     u8 padC48[0x4];
-    s32 fC4C;
+    void *fC4C; /* effect object (U2Fx/EffStartCb/EffProcObj views) */
 } BtlChr;
 
 /* Party slot record, stride 0x94, array inside SaveData (+0x55CC == D_0031EA9C); also returned by MsGetSavePlayerPtr(id).
@@ -1782,14 +1801,17 @@ typedef struct GameState {
     s8 f30;
     u8 pad31[0x33 - 0x31];
     s8 f33;
-    u8 pad34[0x3B - 0x34];
+    u8 pad34[0x35 - 0x34];
+    s8 f35;
+    u8 pad36[0x3B - 0x36];
     s8 f3B; /* debug print switch (func_001ED990) */
     s8 f3C;
     u8 pad3D[0x4F - 0x3D];
     s8 f4F;
     u8 pad50[0x2];
     s8 f52;
-    u8 pad53[0x59 - 0x53];
+    u8 f53;
+    u8 pad54[0x59 - 0x54];
     u8 f59;
     u8 f5A;
     u8 pad5B[0x1];
@@ -1801,7 +1823,7 @@ typedef struct GameState {
     void *p70;
     void *p74;
     void *p78;
-    u8 pad7C[4];
+    void *p7C;
     void *p80;
     void *p84;
     void *p88;
@@ -1813,13 +1835,21 @@ typedef struct GameState {
     u8 pad9C[0x2];
     u16 h9E;
     u16 hA0;
-    u8 padA2[0xB4 - 0xA2];
+    u16 hA2; /* sizes of the resident tables (MsBattleInit) */
+    u16 hA4;
+    u16 hA6;
+    u16 hA8;
+    u16 hAA;
+    u8 padAC[0x2];
+    u16 hAE;
+    u16 hB0;
+    u8 padB2[0xB4 - 0xB2];
     Gs32 h32[2]; /* DEBT(TYPE): count guessed (indexed up to 2 elsewhere) */
     GsTbl *pF4;
     GsEnt14 *pF8;
     void *pFC;
     s16 h100;
-    u8 pad102[2];
+    s16 h102;
     u8 f104;
     s8 f105;
     u8 pad106[1];
@@ -1833,12 +1863,16 @@ typedef struct GameState {
     s16 *p120;
     u8 pad124[0x12C - 0x124];
     u8 *p12C;
-    struct { u8 id; u8 pad1; u16 val; } slot[32]; /* 0x130; DEBT(TYPE): length = distance to ent8 */
+    struct { s8 id; u8 pad1; s16 val; } slot[32]; /* 0x130 (MsGetCTBlist order, -1 = empty); DEBT(TYPE): length = distance to ent8 */
     GsEnt8 ent8[62];
     GsEnt48 ent48[62];
     s8 f1510;
     s8 f1511;
-    u8 pad1512[0x1520 - 0x1512];
+    u8 pad1512[0x1];
+    u8 f1513;
+    u8 pad1514[0x4];
+    float f1518;
+    u8 pad151C[0x1520 - 0x151C];
     GsEnt48 ent1520;
     u8 pad1568[0x15C0 - 0x1568];
     s32 f15C0;
@@ -1860,7 +1894,8 @@ typedef struct GameState {
     s32 f1980;
     u8 pad1984[0x1986 - 0x1984];
     s16 h1986;
-    u8 pad1988[0x198A - 0x1988];
+    s8 f1988; /* scene indices set by MsBattleLabelExe */
+    s8 f1989;
     char s198A[0x20]; /* DEBT(TYPE): text printed by MsBattleProcess, length unknown */
     u8 pad19AA[0x1DE6 - 0x19AA];
     u16 h1DE6[0x70]; /* DEBT(NAME): two id lists rebuilt by MsSetItemWindow */
@@ -1907,7 +1942,11 @@ typedef struct GameState {
     s8 f2105;
     s8 f2106;
     u8 f2107;
-    u8 pad2108[0x210E - 0x2108];
+    s8 f2108;
+    u8 pad2109[2];
+    s8 f210B; /* set by func_001B0528 when monsters were registered */
+    s8 f210C; /* passed to MsSetFirstCTB */
+    u8 pad210D[1];
     s8 f210E;
     u8 f210F;
     u8 f2110;
@@ -1944,7 +1983,7 @@ typedef struct GameState {
     s8 f213A;
     s8 f213B;
     s8 f213C;
-    u8 f213D;
+    s8 f213D; /* stone counter (MsStoneMove) */
     u8 pad213E[0x2140 - 0x213E];
     s8 f2140;
     u8 pad2141[0x2147 - 0x2141];
@@ -1978,7 +2017,7 @@ typedef struct W5Rec {
 
 typedef struct W5OffTbl { u16 count; u16 off[1]; } W5OffTbl;
 
-typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[8]; } W5Bits; /* w0/w4/b8: stat bonuses added by MsGetChrAbilityMap */
+typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[6]; } W5Bits; /* 0x1C bytes, array at D_00662EF0 */ /* w0/w4/b8: stat bonuses added by MsGetChrAbilityMap */
 
 typedef struct W5Ent16 { u8 pad0[2]; u8 b2; u8 b3; u8 b4; u8 b5; u8 pad6[0x10]; } W5Ent16; /* 0x16-byte entry */
 
