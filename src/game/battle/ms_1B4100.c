@@ -200,57 +200,18 @@ void MsBtlChrInfoFree(BtlChr *chr) {
 extern s8 D_003193FA;
 extern void func_001B4D48(Chr *chr, BtlChr *c);
 
-typedef struct {
-    Chr *chr;
-    u8 pad04[0x1A];
-    s8 f1E;
-    u8 f1F;
-    u8 pad20[0x2C];
-    s32 f4C;
-    u8 pad50[0x10];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-    u8 pad70[0x50];
-    u16 fC0;
-    u8 padC2[0x21];
-    u8 fE3;
-    u8 padE4[0x19];
-    s8 fFD;
-    u8 padFE[0xE];
-    s8 f10C;
-    s8 f10D;
-    u8 pad10E[0x6D];
-    u8 f17B;
-    u8 pad17C[0x20];
-    float f19C;
-    u8 pad1A0[4];
-    float f1A4;
-    float f1A8;
-    u8 pad1AC[0x1A];
-    s8 f1C6;
-    u8 pad1C7[0xA];
-    s8 f1D1;
-    u8 pad1D2[2];
-    float f1D4[8];
-    u8 pad1F4[0x89A];
-    s8 fA8E;
-    u8 padA8F[0x5D];
-    s32 fAEC;
-} BtlChrReg; /* DEBT(NAME): offset view of BtlChr for MsBtlChrRegist */
 
 Chr *MsBtlChrRegist(int a, s32 model)
 {
     u8 id = a;
     float pos[3];
     int created = 0;
-    BtlChrReg *c = (BtlChrReg *)MsGetChr(id); /* DEBT(CAST): offset view of BtlChr */
+    BtlChr *c = MsGetChr(id);
     Chr *chr;
     float weight;
     int show;
 
-    func_001B4538((BtlChr *)c);
+    func_001B4538(c);
     chr = c->chr;
     if (chr == 0) {
         created = 1;
@@ -286,8 +247,8 @@ Chr *MsBtlChrRegist(int a, s32 model)
     func_00110540(chr, 0, 1.0f);
     Ch_EffectSetEffectLevel(chr, c->fAEC);
     func_001B4900(c);
-    MsSetMotBinAddress((BtlChr *)c, c->f17B);
-    func_001B4D48(chr, (BtlChr *)c);
+    MsSetMotBinAddress(c, c->f17B);
+    func_001B4D48(chr, c);
     if (c->f4C == 0) {
         c->f4C = Ch_EffectGetResidentPtr(chr);
     }

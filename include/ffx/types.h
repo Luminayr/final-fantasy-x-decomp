@@ -1037,7 +1037,8 @@ typedef struct BtlChr {
     s8 f16[4];
     u8 pad1A[0x1];
     u8 f1B;
-    u8 pad1C[0x3];
+    u8 pad1C[0x2];
+    s8 f1E; /* bind effect pending (MsBtlChrRegist) */
     u8 f1F;
     s8 f20;
     s8 f21;
@@ -1144,7 +1145,7 @@ typedef struct BtlChr {
     u8 fF8;
     u8 fF9;
     u8 padFA[3];
-    u8 fFD;
+    s8 fFD; /* display flags read by MsBtlChrRegist */
     u8 fFE;
     u8 fFF;
     u8 f100;
@@ -1156,8 +1157,8 @@ typedef struct BtlChr {
     u8 f109;
     s8 f10A;
     s8 f10B;
-    u8 f10C;
-    u8 pad10D[0x1];
+    s8 f10C;
+    s8 f10D;
     s8 f10E;
     u8 f10F;
     u8 f110;
@@ -1178,7 +1179,8 @@ typedef struct BtlChr {
     u8 pad170[0x5];
     u8 f175;
     u8 f176[2];
-    u8 pad178[0x4];
+    u8 pad178[0x3];
+    u8 f17B; /* motion bin index (MsSetMotBinAddress) */
     float f17C;
     float f180;
     float f184;
@@ -1190,7 +1192,8 @@ typedef struct BtlChr {
     float f19C;
     u8 pad1A0[0x4];
     float f1A4;
-    u8 pad1A8[0x8];
+    float f1A8;
+    u8 pad1AC[0x4];
     float f1B0;
     u8 pad1B4[0x4];
     void *f1B8;
@@ -1200,7 +1203,8 @@ typedef struct BtlChr {
     u8 pad1C3[0x1];
     u8 f1C4;
     s8 f1C5;
-    u8 pad1C6[0x2];
+    s8 f1C6;
+    u8 pad1C7[0x1];
     s8 f1C8;
     Trio f1C9;
     s8 f1CC;
@@ -1355,7 +1359,8 @@ typedef struct BtlChr {
     s32 fA80;
     s32 fA84;
     s8 fA88;
-    u8 padA89[0x3];
+    u8 padA89[0x2];
+    s8 fA8B;
     s8 fA8C;
     s8 fA8D;
     s8 fA8E;
@@ -1365,10 +1370,13 @@ typedef struct BtlChr {
     u8 padA92[0x2];
     s8 fA94;
     s8 fA95;
-    u8 padA96[0x3];
+    u8 padA96[0x1];
+    s8 fA97;
+    u8 padA98[0x1];
     s8 fA99;
     s8 fA9A;
-    u8 padA9B[0x2];
+    s8 fA9B;
+    u8 padA9C[0x1];
     s8 fA9D;
     u16 fA9E;
     u8 padAA0[0x4];
@@ -1429,7 +1437,7 @@ typedef struct BtlChr {
     u16 fAE6;
     u8 padAE8[0x2];
     u16 fAEA;
-    u8 padAEC[0x4];
+    s32 fAEC; /* effect level (Ch_EffectSetEffectLevel) */
     s32 fAF0[24];
     s32 fB50[4];
     int fB60;
@@ -1785,14 +1793,17 @@ typedef struct GameState {
     s8 f30;
     u8 pad31[0x33 - 0x31];
     s8 f33;
-    u8 pad34[0x3B - 0x34];
+    u8 pad34[0x35 - 0x34];
+    s8 f35;
+    u8 pad36[0x3B - 0x36];
     s8 f3B; /* debug print switch (func_001ED990) */
     s8 f3C;
     u8 pad3D[0x4F - 0x3D];
     s8 f4F;
     u8 pad50[0x2];
     s8 f52;
-    u8 pad53[0x59 - 0x53];
+    u8 f53;
+    u8 pad54[0x59 - 0x54];
     u8 f59;
     u8 f5A;
     u8 pad5B[0x1];
@@ -1804,7 +1815,7 @@ typedef struct GameState {
     void *p70;
     void *p74;
     void *p78;
-    u8 pad7C[4];
+    void *p7C;
     void *p80;
     void *p84;
     void *p88;
@@ -1816,13 +1827,21 @@ typedef struct GameState {
     u8 pad9C[0x2];
     u16 h9E;
     u16 hA0;
-    u8 padA2[0xB4 - 0xA2];
+    u16 hA2; /* sizes of the resident tables (MsBattleInit) */
+    u16 hA4;
+    u16 hA6;
+    u16 hA8;
+    u16 hAA;
+    u8 padAC[0x2];
+    u16 hAE;
+    u16 hB0;
+    u8 padB2[0xB4 - 0xB2];
     Gs32 h32[2]; /* DEBT(TYPE): count guessed (indexed up to 2 elsewhere) */
     GsTbl *pF4;
     GsEnt14 *pF8;
     void *pFC;
     s16 h100;
-    u8 pad102[2];
+    s16 h102;
     u8 f104;
     s8 f105;
     u8 pad106[1];
@@ -1836,12 +1855,16 @@ typedef struct GameState {
     s16 *p120;
     u8 pad124[0x12C - 0x124];
     u8 *p12C;
-    struct { u8 id; u8 pad1; u16 val; } slot[32]; /* 0x130; DEBT(TYPE): length = distance to ent8 */
+    struct { s8 id; u8 pad1; s16 val; } slot[32]; /* 0x130 (MsGetCTBlist order, -1 = empty); DEBT(TYPE): length = distance to ent8 */
     GsEnt8 ent8[62];
     GsEnt48 ent48[62];
     s8 f1510;
     s8 f1511;
-    u8 pad1512[0x1520 - 0x1512];
+    u8 pad1512[0x1];
+    u8 f1513;
+    u8 pad1514[0x4];
+    float f1518;
+    u8 pad151C[0x1520 - 0x151C];
     GsEnt48 ent1520;
     u8 pad1568[0x15C0 - 0x1568];
     s32 f15C0;
@@ -1863,8 +1886,8 @@ typedef struct GameState {
     s32 f1980;
     u8 pad1984[0x1986 - 0x1984];
     s16 h1986;
-    u8 f1988; /* scene indices set by MsBattleLabelExe */
-    u8 f1989;
+    s8 f1988; /* scene indices set by MsBattleLabelExe */
+    s8 f1989;
     char s198A[0x20]; /* DEBT(TYPE): text printed by MsBattleProcess, length unknown */
     u8 pad19AA[0x1DE6 - 0x19AA];
     u16 h1DE6[0x70]; /* DEBT(NAME): two id lists rebuilt by MsSetItemWindow */

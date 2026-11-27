@@ -976,7 +976,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                     ((u8 *)d)[0xA90] = 0;
                     if ((d->f2C6 >> 1) & 1) {
                         ((u8 *)d)[0xAAD] = i;
-                        func_001C7DC0(i, d, val, val, 0, 1, ((s8 *)d)[0xA9B] != 0 ? 0x81 : 1);
+                        func_001C7DC0(i, d, val, val, 0, 1, d->fA9B != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (MsDamageCheckDeath(i, i, 0, 1) == 0) {
@@ -1068,7 +1068,7 @@ int MsCheckStatusAfterAction(int id, BtlChr *c)
             if (v > 0 && v < 0xFE) {
                 if ((e->v & 4) != 0) {
                     p[i] = v - 1;
-                    if ((e->v & 8) != 0 && ((s8 *)c)[0xA8B] == 0) { /* DEBT(TYPE): BtlChr+0xA8B inside padA89 */
+                    if ((e->v & 8) != 0 && c->fA8B == 0) {
                         MsStatusEffect(id, c, e, v - 1, c->fAF0);
                     }
                 }

@@ -1328,27 +1328,23 @@ int MsSetHeadTarget(int id, int mask) {
     return r;
 }
 
-void _m2c_msResetHeadTarget_Ch_NeckSetEnable(s32, s32) __asm__("Ch_NeckSetEnable");
-void _m2c_msResetHeadTarget_func_0010A230(s32, float, float) __asm__("func_0010A230");
-/* DEBT(CAST) */
-s32 msResetHeadTarget(void *arg0) {
-    s32 temp_16;
-    s32 var_17;
+s32 msResetHeadTarget(BtlChr *c) {
+    s32 r = 0;
 
-    var_17 = 0;
-    if ((*(u8 *)((u8 *)(arg0) + (0xF8))) != 0xFF) {
-        var_17 = 1;
-        (*(u8 *)((u8 *)(arg0) + (0xF8))) = 0xFFU;
-        if ((*(s8 *)((u8 *)(arg0) + (0xA8E))) != 0) {
-            temp_16 = (*(s32 *)((u8 *)(arg0) + (0)));
-            (*(s8 *)((u8 *)(arg0) + (0xF9))) = 0;
-            if (temp_16 != 0) {
-                _m2c_msResetHeadTarget_func_0010A230(temp_16, 0, 0);
-                _m2c_msResetHeadTarget_Ch_NeckSetEnable(temp_16, 0);
+    if (c->fF8 != 0xFF) {
+        r = 1;
+        c->fF8 = 0xFF;
+        if (c->fA8E != 0) {
+            Chr *chr = c->chr;
+
+            c->fF9 = 0;
+            if (chr != 0) {
+                func_0010A230(chr, 0, 0);
+                Ch_NeckSetEnable(chr, 0);
             }
         } else {
-            (*(s8 *)((u8 *)(arg0) + (0xF9))) = 1;
+            c->fF9 = 1;
         }
     }
-    return var_17;
+    return r;
 }
