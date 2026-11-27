@@ -9,6 +9,8 @@
 #undef func_001A4F20
 
 void func_001A4F20(void *arg0, s32 arg1);
+void func_001A4FC8();
+void func_001A50B8();
 
 void *rcfxNailNew(void) {
     void *p = _rcAlloc(0x38, D_0056DE40, 0x12);
@@ -27,8 +29,8 @@ void func_001A4E40(void *p) {
 
     o->id = 0x30004;
     o->p4 = func_001A4E18;
-    o->p10 = (u8 *)func_001A4F20 + 0xA8; /* DEBT(CAST) */
-    o->p14 = (u8 *)rcfxWindNew - 0x1B0; /* DEBT(CAST) */
+    o->p10 = func_001A4FC8;
+    o->p14 = func_001A50B8;
     o->w18 = 2;
     o->w8 = 0;
     o->wC = 0;

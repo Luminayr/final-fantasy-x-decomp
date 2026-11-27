@@ -173,6 +173,6 @@ int func_00150D10(Actor *a, void *op, ScriptCtx *ctx)
     if (c == 0) {
         return 0;
     }
-    ChN_DisposeSystemMGRP(*(u16 *)c, v); /* DEBT(CAST): first member of Chr read as u16 */
+    ChN_DisposeSystemMGRP(c->h00, v);
     return 0;
 }
