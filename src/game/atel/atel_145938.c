@@ -838,9 +838,9 @@ void func_00147048(Actor *a, s32 arg1) {
         }
         if (AR(a)->hA8 == 7 && a->ptr9C != 0) {
             if (AR(a)->hB14 & 1) {
-                graphicCharacterInstanceSetMeshSegmentAlpha((s32)a->ptr9C, 1, 1);
+                graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 1);
             } else {
-                graphicCharacterInstanceSetMeshSegmentAlpha((s32)a->ptr9C, 1, 0);
+                graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 0);
             }
         }
         if (AR(a)->hA8 == 0x5001) {

@@ -204,7 +204,7 @@ float Ch_SetClipZ(Chr *chr, float v);
 void ChN_DisposeSystemMGRP(int, int);
 int Ch_SetSequence(Chr *chr, int v);
 int func_001109F0(float);
-int graphicCharacterInstanceSetMeshSegmentAlpha(int, int, int);
+int graphicCharacterInstanceSetMeshSegmentAlpha(Chr *chr, s32 i, s32 v);
 int Ch_ModelGetHide(int, int);
 int ChN_ReadSystemMGRPstart(int, int);
 int func_00110B08(int);

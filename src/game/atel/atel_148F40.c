@@ -928,11 +928,11 @@ void TkChPatchM160(Chr *chr, int v)
 {
     if (chr != 0) {
         if (v != 0) {
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 1, 1);
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 2, 0);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 1, 1);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 2, 0);
         } else {
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 1, 0);
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 2, 1);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 1, 0);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 2, 1);
         }
     }
 }
@@ -1305,7 +1305,7 @@ void func_0014B0B0(Actor *actor, s32 index)
     if ((index == 0) && (actor->hA8 == 7)) {
         attached = actor->ptr9C;
         if (attached != 0) {
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)attached, 1, 0); /* DEBT(CAST): legacy integer character handle. */
+            graphicCharacterInstanceSetMeshSegmentAlpha(attached, 1, 0);
         }
     }
     actor->hB14 &= ~(1 << index);

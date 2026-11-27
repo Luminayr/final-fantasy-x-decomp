@@ -555,7 +555,7 @@ void func_001B51A0(int id, int a) {
         if (MsGetChr(6)->f04 == 7) {
             p = MsGetChrHandle(6);
             if (p) {
-                graphicCharacterInstanceSetMeshSegmentAlpha((int)p, 1, a); /* DEBT(CAST): Chr pointer passed as int */
+                graphicCharacterInstanceSetMeshSegmentAlpha(p, 1, a);
             }
         }
     }
