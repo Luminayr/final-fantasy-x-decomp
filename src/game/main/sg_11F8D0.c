@@ -70,7 +70,6 @@ extern s32 _m2c_Sg_Capture_D_00569E48 __asm__("D_00569E48");
 extern s32 _m2c_Sg_Capture_D_00569E70 __asm__("D_00569E70");
 extern s32 _m2c_Sg_Capture_D_00569EA0 __asm__("D_00569EA0");
 extern s32 _m2c_Sg_Capture_D_00569EE0 __asm__("D_00569EE0");
-/* DEBT(CAST) */
 s32 Sg_Capture(void) {
     u8 sp10[0x200];
 
@@ -85,9 +84,9 @@ s32 Sg_Capture(void) {
             func_202CF08(sp10, sp10);
             _m2c_Sg_Capture_D_00307FF4 = 0;
         }
-        func_002F0008(sp10, &_m2c_Sg_Capture_D_00569EA0, Sg_GetUserName(), D_00307FE8, (*(s8 *)((u8 *)(D_00580B10) + (0))), (*(s8 *)((u8 *)(D_00580B10) + (1))), (*(s8 *)((u8 *)(D_00580B10) + (2))), (*(s8 *)((u8 *)(D_00580B10) + (3))), (s32) (*(s8 *)((u8 *)(D_00580B10) + (4))), D_00307FF0);
+        func_002F0008(sp10, &_m2c_Sg_Capture_D_00569EA0, Sg_GetUserName(), D_00307FE8, D_00580B10[0], D_00580B10[1], D_00580B10[2], D_00580B10[3], (s32) D_00580B10[4], D_00307FF0);
     } else {
-        func_002F0008(sp10, &_m2c_Sg_Capture_D_00569EE0, D_00307FE8, (s32) (*(s8 *)((u8 *)(D_00580B10) + (0))), (*(s8 *)((u8 *)(D_00580B10) + (1))), (*(s8 *)((u8 *)(D_00580B10) + (2))), (*(s8 *)((u8 *)(D_00580B10) + (3))), (*(s8 *)((u8 *)(D_00580B10) + (4))), D_00307FF0);
+        func_002F0008(sp10, &_m2c_Sg_Capture_D_00569EE0, D_00307FE8, (s32) D_00580B10[0], D_00580B10[1], D_00580B10[2], D_00580B10[3], D_00580B10[4], D_00307FF0);
     }
     if (D_00307FEC != 0) {
         Sg_CaptureToFile(sp10);
