@@ -201,7 +201,7 @@ extern volatile u8 D_00567EB0;
 extern volatile u8 D_00567EB1;
 extern u8 D_00567EB2;
 extern volatile u8 D_00567EB3;
-extern W11Reent *D_005681A4; /* DEBT(NAME): _impure_ptr guess: newlib default reent pointer */
+extern W11Reent *D_005681A4; /* newlib _impure_ptr (_REENT): printf, strtod, strtol, fflush(NULL) all go through it */
 extern int D_00568E7C; /* kernel semaphore id stored from func_002F83E0 and passed to func_002F8420/func_002F8400 */
 extern s32 D_0056A3C8;
 extern s32 D_0056A408;
@@ -500,8 +500,8 @@ extern int D_0078BC10[];
 extern Unk78E498 D_0078E498;
 extern u8 *D_0078E4B8;
 extern s16 *D_0078E4C4;
-extern fp_number_type D_00791608; /* DEBT(NAME): __thenan_df guess: libgcc quiet NaN constant */
-extern fp_number_sf D_00791620; /* DEBT(NAME): __thenan_sf guess: libgcc quiet NaN constant */
+extern fp_number_type D_00791608; /* libgcc fp-bit.c __thenan_df (all-zero CLASS_SNAN), returned by nan() for inf-inf, 0*inf, 0/0, inf/inf */
+extern fp_number_sf D_00791620; /* libgcc fp-bit.c __thenan_sf, the single-precision counterpart */
 extern HwRegs2008250 D_2008250;
 
 /* DMA from scratchpad channel control register; hardware clears STR (bit 8). */
