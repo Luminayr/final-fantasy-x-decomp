@@ -420,7 +420,7 @@ int func_001B0290(void) {
 
     _gs_scene.f10 = 0xD;
     for (; i < 8; i++) {
-        BtlChr *m = S2_MsGetMon(i);
+        BtlChr *m = MsGetMon(i);
         if (m->fE != 0xFFFF) {
             int id;
             int sz;
@@ -431,7 +431,7 @@ int func_001B0290(void) {
                 void *buf = 0;
                 int j;
                 for (j = 0; j < i; j++) {
-                    BtlChr *m2 = S2_MsGetMon(j);
+                    BtlChr *m2 = MsGetMon(j);
                     void *p48;
                     if (m2->fE == m->fE && (p48 = m2->p48) != 0) {
                         m->f11 = 0;

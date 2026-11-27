@@ -68,7 +68,7 @@ void func_00145950(void)
     func_0014D9A0(0xFF);
     func_00138C78(0);
     func_00135BD0();
-    ((void (*)(void))func_0013AC00)(); /* DEBT(TYPE): header prototype has extra arg */
+    func_0013AC00();
     func_0014CB88();
     func_0014D8A8();
     AtelClearMenuOtakaraFlag();
@@ -107,7 +107,7 @@ void func_00145950(void)
     func_0014B8E8(8, D_00312F00);
     func_0014B8E8(13, D_00327058);
     for (i = 0; i < 7; i++) {
-        ((void (*)(int))func_00144938)(i); /* DEBT(TYPE): header prototype omits arg */
+        func_00144938(i);
         AtelChangeCurrentCtrl(i);
     }
     AtelChangeCurrentCtrl(0);

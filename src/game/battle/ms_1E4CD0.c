@@ -140,7 +140,7 @@ u8 *MsGetBattleList(int mode, int *out) {
         }
     case 11:
         for (i = 0; i < 8; i++) {
-            BtlChr *c = ((BtlChr *(*)(int))MsGetMon)(i);
+            BtlChr *c = MsGetMon(i);
             if (c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
                 res[count++] = i + 0x14;
             }
@@ -148,7 +148,7 @@ u8 *MsGetBattleList(int mode, int *out) {
         break;
     case 19:
         for (i = 0; i < 8; i++) {
-            BtlChr *c = ((BtlChr *(*)(int))MsGetMon)(i);
+            BtlChr *c = MsGetMon(i);
             if (c->fE != 0xFFFF && c->fA99 != 0) {
                 res[count++] = i + 0x14;
             }

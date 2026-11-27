@@ -142,7 +142,7 @@ extern int func_001CF6A8(int, int);
 extern int MsPayGIL(int);
 extern int func_001CF6D0(int, int);
 extern int MsLimitTypeDamageCheck(int, void *, int, void *, int, int, int);
-extern void MsSubMP(int, BtlChr *, int, int, int, int);
+extern void MsSubMP(int, BtlChr *, int, int, int, int, int);
 extern void MsSubCTB(int, BtlChr *, int, int, int, int);
 extern int MsLimitTypeStatusCheck(int, void *, int, void *, int, int);
 extern int func_001C7718(int, BtlChr *);
@@ -250,11 +250,11 @@ int func_001C6050(int a0, int a1, int id, int *out, int flags)
                         switch (j) {
                         case 0:
                             hp_dmg += val;
-                            ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(id, (BtlChr *)chr, val, sub->w20[1], st, b2, 0x81);
+                            func_001C7DC0(id, (BtlChr *)chr, val, sub->w20[1], st, b2, 0x81);
                             chr->wC20 -= val;
                             break;
                         case 1:
-                            ((void (*)(int, BtlChr *, int, int, int, int, int))MsSubMP)(id, (BtlChr *)chr, val, sub->w20[0], st, b2, 0x81);
+                            MsSubMP(id, (BtlChr *)chr, val, sub->w20[0], st, b2, 0x81);
                             break;
                         case 2:
                             MsSubCTB(id, (BtlChr *)chr, val, st, b2, 0x81);
@@ -1014,9 +1014,9 @@ int func_001C7D60(int id) {
     return r;
 }
 
-void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags) {
+void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags, int z) {
     if ((flags & 1) != 0) {
-        MsNumberRegist(a, 0, n, x, y, flags);
+        MsNumberRegist(a, 0, n, x, y, flags, z);
     }
     if (func_001C7D60(a) != 0) {
         c->f290 -= n;
@@ -1024,9 +1024,9 @@ void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags) {
     }
 }
 
-void MsSubMP(int a, BtlChr *c, int n, int x, int y, int flags) {
+void MsSubMP(int a, BtlChr *c, int n, int x, int y, int flags, int z) {
     if ((flags & 2) != 0) {
-        MsNumberRegist(a, 1, n, x, y, flags);
+        MsNumberRegist(a, 1, n, x, y, flags, z);
     }
     if (func_001C7D60(a) != 0) {
         c->f294 -= n;

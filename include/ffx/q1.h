@@ -705,10 +705,9 @@ void func_001436A8(int id, float x, float y, float z);
 void func_00143748(int id, int mode, float *a, float *b, float *c);
 void func_00143850(int id, int mode, float x, float y, float z);
 
-EvGameState *AtelGetCtrlWork_0(void) __asm__("AtelGetCtrlWork"); /* DEBT(CAST): the original caller passes no index */
 Effect *AtelGetMesWinWork_0(void) __asm__("AtelGetMesWinWork"); /* DEBT(CAST): the original caller passes no id */
 u8 *AtelGetBattleIdAdrs(int id);
-void func_00144938(void);
+void func_00144938(int i);
 void func_001449D0(int i);
 void func_00144A90(void);
 int func_00144AC8(void);

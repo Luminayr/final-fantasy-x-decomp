@@ -401,7 +401,7 @@ void func_0014E1D8(void)
         ok = 0;
         D_0058F94C = 12;
     }
-    if (((int (*)(int))func_0014A500)(0) == 0) { /* DEBT(CAST): s1.h declares no parameter, the caller passes 0 */
+    if (func_0014A500(0) == 0) {
         AtelClearPauseFlag();
         ok = 0;
         D_0058F94C = 12;
@@ -468,7 +468,7 @@ void AtelExecSoftWareReset(void)
     if (MsBattleCheck() || (gs->flags.u & 0x3000000)) {
         ok = 0;
     }
-    if (((int (*)(int))func_0014A500)(0) == 0) { /* DEBT(CAST): s1.h declares no parameter, the caller passes 0 */
+    if (func_0014A500(0) == 0) {
         ok = 0;
     }
     if (gs->flags.u & 0x80000000) {

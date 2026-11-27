@@ -810,7 +810,7 @@ int func_0014A498(int id)
     return r;
 }
 
-int func_0014A500(void)
+int func_0014A500(int id)
 {
     int r = 0;
 

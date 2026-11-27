@@ -57,7 +57,7 @@ int func_001B81E8(int id, int mask);
 
 /* c_1DAF08 */
 int MsDamageCheckDeath(int a, int b, int c, int d);
-void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags);
+void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags, int z);
 
 /* c_1CB4E0: debug overlay format strings */
 extern char D_0056E7B8[];

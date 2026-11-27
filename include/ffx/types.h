@@ -1858,7 +1858,8 @@ typedef struct GameState {
     s32 f1980;
     u8 pad1984[0x1986 - 0x1984];
     s16 h1986;
-    u8 pad1988[0x198A - 0x1988];
+    u8 f1988; /* scene indices set by MsBattleLabelExe */
+    u8 f1989;
     char s198A[0x20]; /* DEBT(TYPE): text printed by MsBattleProcess, length unknown */
     u8 pad19AA[0x1DE6 - 0x19AA];
     u16 h1DE6[0x70]; /* DEBT(NAME): two id lists rebuilt by MsSetItemWindow */

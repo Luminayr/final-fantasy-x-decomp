@@ -237,7 +237,7 @@ void MsEffectStart(void)
                 u8 k;
                 MsActionRequest(i, 0xFF, 7, 0, 2, 0);
                 MsSetVoiceCheck(i, 9, 1, 0, 0);
-                ((void (*)(int, int))MsMenuOpenTitleWindow)(_gs_eff_start.f2008, 0x3C);
+                MsMenuOpenTitleWindow(_gs_eff_start.f2008, 0x3C);
                 c->fABB = 2;
                 k = c->fAC0;
                 c->fB2 = 0xFF;
@@ -382,7 +382,7 @@ void func_001CD538(int a, BtlChr *c) {
     u8 k;
     MsActionRequest(a, 0xFF, 7, 0, 2, 0);
     MsPopBtlPos(c);
-    ((void (*)(int, int))MsMenuOpenTitleWindow)(D_003192F8, 0x3C); /* DEBT(TYPE): this caller passes the id as int */
+    MsMenuOpenTitleWindow(D_003192F8, 0x3C);
     k = c->fAC0;
     c->fB2 = 0xFF;
     MsSetMotion(a, k, 1, 1, 1, 0, 0);

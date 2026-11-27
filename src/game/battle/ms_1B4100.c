@@ -74,8 +74,8 @@ BtlChr *MsGetChr(int id) {
     return (BtlChr *)D_00661920;
 }
 
-BtlChr *MsGetMon(u8 id) {
-    return &D_00662574[id];
+BtlChr *MsGetMon(int id) {
+    return &D_00662574[(u8)id];
 }
 
 BtlChr *MsGetWeapon(int id, int flag) {

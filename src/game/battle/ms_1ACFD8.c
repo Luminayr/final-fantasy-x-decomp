@@ -1,7 +1,6 @@
 /* tu_179 0x1acfd8-0x1af9e8: low; ~Ms (config/tu_map.tsv) */
 #define MsBattleFree _hdr_MsBattleFree
 #define MsBtlListEncount _hdr_MsBtlListEncount
-#define MsFldGetScene _hdr_MsFldGetScene
 #define MsSetCountryName _hdr_MsSetCountryName
 #define func_002D9868 _hdr_func_002D9868
 #define func_002D9880 _hdr_func_002D9880
@@ -15,7 +14,6 @@
 #include "ffx/g2.h"
 #undef MsBattleFree
 #undef MsBtlListEncount
-#undef MsFldGetScene
 #undef MsSetCountryName
 #undef func_002D9868
 #undef func_002D9880
@@ -1112,11 +1110,11 @@ int MsBattleLabelExe(int a, int b, int c) {
     int b1;
     int b2;
 
-    if (MsBattleGetStatus() == 0 && MsFldGetScene(a, (int)&h, (int)&b1, (int)&b2) != 0) { /* DEBT(CAST): MsFldGetScene out-params declared as int */
+    if (MsBattleGetStatus() == 0 && MsFldGetScene(a, &h, &b1, &b2) != 0) {
         D_003172F0.f12 = 2;
         D_003172F0.h1986 = h;
-        D_003172F0.pad1988[0] = b1; /* DEBT(TYPE): Rec172F0 in types.h has pad1988[2] at 0x1988 */
-        D_003172F0.pad1988[1] = b2;
+        D_003172F0.f1988 = b1;
+        D_003172F0.f1989 = b2;
         D_003172F0.f104 = b;
         D_003172F0.f105 = c;
     }

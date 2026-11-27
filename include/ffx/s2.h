@@ -161,7 +161,7 @@ extern void func_0019E128(void *p);
 typedef struct S2ChrB { u8 pad0[0x1BC]; s8 a1BC, a1BD, a1BE; } S2ChrB; /* DEBT(CAST): signed view of the byte triple Trio f1BC */
 extern void MsBtlGetPos(int a, BtlChr *c, int b, int d, int e, int f);
 extern float MsNearRag(float a, float b);
-#define S2_MsGetMon(i) (((BtlChr *(*)(int))MsGetMon)(i)) /* DEBT(CAST): funcs.h takes a u8, this caller passes the int unmasked */
+#define S2_MsGetMon(i) MsGetMon(i)
 extern char D_0056E370[], D_0056E378[];
 extern void MsBtlChrGetMem(void);
 extern void func_001B51A0(int id, int a);

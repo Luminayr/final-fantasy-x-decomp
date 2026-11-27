@@ -104,14 +104,14 @@ int func_001D8CD0(int id) {
 
 int MsUseItem(int id, GsEnt48 *e, int v);
 
-int MsRegistCommandCue(int id, u8 *p, int a, int b, int c)
+int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c)
 {
     int n = D_003172F0.f1511;
     if (n < 0x3E) {
         BtlChr *ch = MsGetChr(id);
         GsEnt48 *e = &D_003172F0.ent48[n];
         ch->fAA7++;
-        *e = *(GsEnt48 *)p;
+        *e = *p;
         e->f7 = b;
         e->sub = c;
         e->f4 = 0;
@@ -119,7 +119,7 @@ int MsRegistCommandCue(int id, u8 *p, int a, int b, int c)
         e->pad5[0] = 0;
         e->pad5[1] = a;
         e->id = id;
-        MsUseItem(id, (GsEnt48 *)p, -1);
+        MsUseItem(id, p, -1);
         D_003172F0.f1511 = n + 1;
         return -1;
     }
@@ -976,7 +976,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                     ((u8 *)d)[0xA90] = 0;
                     if ((d->f2C6 >> 1) & 1) {
                         ((u8 *)d)[0xAAD] = i;
-                        ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(i, d, val, val, 0, 1, ((s8 *)d)[0xA9B] != 0 ? 0x81 : 1); /* DEBT(CAST): header prototype has fewer args */
+                        func_001C7DC0(i, d, val, val, 0, 1, ((s8 *)d)[0xA9B] != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (MsDamageCheckDeath(i, i, 0, 1) == 0) {
@@ -984,7 +984,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                         }
                     } else {
                         val = -val;
-                        ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(i, d, val, val, 0, 1, 3); /* DEBT(CAST): header prototype has fewer args */
+                        func_001C7DC0(i, d, val, val, 0, 1, 3);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (func_001DAF88(d, 2) != 0) {
@@ -1123,7 +1123,7 @@ void MsPoisonProcess(int id, BtlChr *c) {
         MsResetDirMove(c);
         c->fDC = 1;
         v = (u32)(c->f254 * c->f27A) / 100;
-        ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(id, c, v, v, 0, 1, 0x82); /* DEBT(CAST): called with a 7th argument */
+        func_001C7DC0(id, c, v, v, 0, 1, 0x82);
         MsActionRequest(id, id, 8, 0, 1, 0);
         MsSetChrWeak(id, -1);
         MsCheckAutoStatus(id, c);
