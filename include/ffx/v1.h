@@ -41,7 +41,7 @@ typedef struct SaTaskGroup {
 extern char D_0056C190[]; /* "sa_task.c" */
 
 /* ---- misc ---- */
-void func_001609A8(); /* DEBT(TYPE): defined as (void) in c_15FB30, func_00160BA8 passes (0x20, 0x4C, D_0056B950) */
+void func_001609A8(s32 x, s32 y, char *str); /* debug text print, stubbed out */
 
 /* c_1402F8 */
 float func_00138C88(void);
