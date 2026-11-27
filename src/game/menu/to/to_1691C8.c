@@ -1896,8 +1896,8 @@ int func_0016CB98(int a) {
     return func_001BFE30(a);
 }
 
-int func_0016CBB8(void) {
-    return MsImportantGet();
+int func_0016CBB8(int i) {
+    return MsImportantGet(i);
 }
 
 int func_0016CBD8(void) {
@@ -1924,8 +1924,8 @@ int func_0016CCB8(int i) {
     return MsGetMonsterCapture(i);
 }
 
-int func_0016CCD8(void) {
-    return hdd_rmode_get();
+int func_0016CCD8(int i) {
+    return hdd_rmode_get(i);
 }
 
 int func_0016CCF8(void) {

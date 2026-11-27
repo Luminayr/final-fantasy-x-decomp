@@ -12,9 +12,9 @@
 #endif
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 
-int func_001DC7A0(void)
+int func_001DC7A0(int id, int b)
 {
-    return func_001CE050();
+    return func_001CE050(id, b);
 }
 
 int func_001DC7C0(int v)

@@ -572,10 +572,10 @@ int func_0012AA80(Actor *a, void *op, ScriptCtx *ctx);
 int func_0012AAC8(Actor *a, void *op, ScriptCtx *ctx);
 int func_0012AC80(void);
 int func_0012ACA0(Actor *a, void *op, ScriptCtx *ctx);
-float func_0012AD18(void);
-float func_0012AD38(void);
-float func_0012AD58(void);
-float func_0012AD78(void);
+float func_0012AD18(Actor *a);
+float func_0012AD38(Actor *a);
+float func_0012AD58(Actor *a);
+float func_0012AD78(Actor *a);
 int func_0012AD98(void);
 int func_0012ADB8(void);
 int func_0012ADD8(void);
@@ -701,7 +701,7 @@ int func_0013A218(void);
 int func_0013A238(void);
 int func_0013A258(void);
 int func_0013A278(void);
-CamInfo *func_0013A358(void); /* DEBT(TYPE): asm reads (int a); C callers c_12A918.c:68,c_12A918.c:72,... pass 0 */
+CamInfo *func_0013A358(Actor *a);
 CamInfo *func_0013A378(Actor *a, int id);
 EvGameState *AtelGetCurCtrlWork(void);
 ActorState *AtelGetPosWorkAdrs(Actor *a);
@@ -824,12 +824,12 @@ int func_001691C8(void);
 PartySlot *func_0016CAC8(int id);
 int func_0016CB18(void);
 int func_0016CB98(int a);
-int func_0016CBB8(void);
+int func_0016CBB8(int i);
 int func_0016CBD8(void);
 int func_0016CC78(void);
 int func_0016CC98(void);
 int func_0016CCB8(int i);
-int func_0016CCD8(void);
+int func_0016CCD8(int i);
 int func_0016CD98(int chr);
 int func_0016CDB8(int chr);
 int func_0016CDD8(int chr);
@@ -1307,7 +1307,7 @@ Chr *AtelGetCharHandle(); /* DEBT(TYPE): asm is `lw v0,0x9C(a0)` (a0 = Actor *),
 u16 func_0014AC00(void);
 u16 func_0014AF20(void);
 void func_00154390(void);
-int hdd_rmode_get(); /* DEBT(TYPE): asm reads (void *a); C callers c_16CB98.c:35 pass 0 */
+int hdd_rmode_get(int i);
 int func_00165F70(); /* DEBT(TYPE): asm reads (int a); C callers c_16FBB8.c:289 pass 0 */
 int get_hdd_inst_info(void);
 void *func_0016F108(int text_id);
@@ -1320,7 +1320,7 @@ void yiRenderDisable(int n);
 float MsCameraGetScrDpt(void);
 int MsGetSaveCommand(int chr, int id); /* bit-flag test per character */
 int func_001BFE30(int a);
-int MsImportantGet(); /* DEBT(TYPE): asm reads (int a); C callers c_242258.c:28,c_16CB98.c:11 pass 0 */
+int MsImportantGet(int i);
 void func_002B39C0(int n);
 int func_002E0738(); /* DEBT(TYPE): asm reads (int a); C callers c_15ACC0.c:31 pass 0 */
 
@@ -1369,7 +1369,7 @@ void func_0019CCF8(void);
 void func_0019CD00(void);
 void func_0019CD08(void);
 void func_0019CD38(int a);
-void func_0019CD68(); /* DEBT(TYPE): the asm passes its a0 on to Yn_PreBgSetData */
+void func_0019CD68(void *a);
 void func_0019CD70(int a);
 void func_0019CDA0(int a);
 void func_0019CDD0(int a, int b);
@@ -1511,13 +1511,13 @@ void func_00198760(void *p, int a, float *v);
 void func_00198CA8(W3Blk *blk, int a);
 void rcbgSceneSetMatrix(W3Pool *pool);
 void func_0019A2E0(W3Img *img);
-void func_0019A5B0(); /* DEBT(TYPE): callers pass the object and a value in the registers they already hold */
+void func_0019A5B0(void *p, int v);
 int func_0019A5F0(void *o);
 void func_0019A6A8(void *o);
 W3Obj *func_0019AB50(int a, int b, int c); /* DEBT(TYPE): returns an object by (group, table, index); the W3Obj return type is a guess (groups 0x5A and 0x5B+n share one layout here) */
 void func_0019B810(void *p, int a, int b, int c);
 void func_0019B878(void *p);
-void Yn_PreBgSetData(); /* DEBT(TYPE): asm reads a pointer in a0; the C callers pass nothing */
+void Yn_PreBgSetData(void *a);
 int func_0019BC08(void);
 u8 *func_0019D7E8(W3Reader *r);
 void func_0019E150(W3Obj20 *o);
@@ -1782,7 +1782,7 @@ void MsEtEffectSet(void);
 void MsEtEffectFree(void);
 int func_001CF6A8(int a, int b);
 int func_001CF6D0(int a, int b);
-void func_001CF8A0(void);
+void func_001CF8A0(Chr *key);
 u8 MsCheckStat(int i);
 u8 func_001CF8C0(int i);
 u8 MsCheckStat2(int i);
@@ -1836,7 +1836,7 @@ void op_et_weapon_free(int id);
 void op_et_battle_effect_init(void);
 void op_et_battle_effect_free(void);
 void func_00299360(void *, int);
-void op_et_bindeff2(void); /* DEBT(TYPE): asm reads (int a); C callers c_1CF7D8.c:9 pass 0 */
+void op_et_bindeff2(Chr *key);
 
 /* ---- functions of the w5 chunks, 0x1D2258-0x1EF878 ---- */
 /* Prototypes below match the C definitions in src/ (the compiler checks them against the bodies). */
@@ -1891,7 +1891,7 @@ int MsMenuGetChrSkipCommand(int id);
 void MsMenuOpenTitleWindow(u16 a, int v);
 void func_001DC768(u8 v);
 int func_001DC778(int a, int b);
-int func_001DC7A0(void);
+int func_001DC7A0(int id, int b);
 int func_001DC7C0(int v);
 void func_001DC7F0(W5Buf *b, int n);
 void func_001DC850(void);
@@ -2049,7 +2049,7 @@ int MsGetDamageResult(int a, int b, int *c, int *d, int *e);
 void MsSetAutoStatus(BtlChr *c);
 void MsResetAutoStatus(BtlChr *c);
 int func_001C5E90(int id, int v, int z);
-int func_001CE050(void); /* DEBT(TYPE): asm reads (int a, int b); C callers c_1DC060.c:133 pass 0 */
+int func_001CE050(int id, int b);
 int MsStatusEffectClear(int id);
 int func_001CFDB0(int id, BtlChr *c);
 int func_001D2170(BtlChr *c);
@@ -2542,7 +2542,7 @@ int func_00236940(int a0, int a1, int a2);
 int func_00236960(int a0, int a1, int a2);
 int func_00236980(int a0, int a1, int a2);
 int func_002369A0(int a0, int a1, int a2);
-int func_002369C0(void);
+int func_002369C0(int text, int a, int b, int c);
 void func_00237398(void);
 int func_002373A0(Task *o);
 int func_002373C8(Task *o);
@@ -2600,7 +2600,7 @@ u8 TkMenuGetArmor(int idx);
 int func_00242468(int id);
 int func_00242488(int a0);
 int func_002424C8(void);
-int TkMsImportantGet(void);
+int TkMsImportantGet(int id);
 s32 TkMenuGetHP(int idx);
 void TkMenuSetHP(int idx, int v);
 s32 TkMenuGetMaxHP(int idx);
@@ -2632,7 +2632,7 @@ u32 func_00245468(void);
 void *func_00245470(int *p);
 u32 func_002454C0(void);
 int func_002454E0(u8 *s);
-int func_00245500(void);
+int func_00245500(u8 *s);
 int func_00245520(u8 *text, int font);
 void TkMenuDrawScissorClear(void);
 void func_00245CF8(void);
@@ -2735,7 +2735,7 @@ int TOMenuSetMacroCommandValue(int a, int b, int c);
 int TOSeqStartScene(int a, const char *name);
 int TOSeqStopScene(int a, const char *name);
 int TOSeqGetRect(int a, const char *name, s16 *b, s16 *c, s16 *d, s16 *e);
-int func_0020E2C8(); /* DEBT(TYPE): asm reads (int a); C callers c_244608.c:80 pass 0 */
+int func_0020E2C8(u8 *s);
 void TOMenuDrawKickTmp(void);
 void func_002249E8(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_224910.c:24,c_224910.c:26 pass 0 */
 int func_00225718(int a, int b, int c, int d, int e, int f);
@@ -2755,7 +2755,7 @@ Pt16 *func_00232D30(void);
 FlagRec *func_00235320(int a0);
 int func_002359F8(); /* callee asm reads no argument register but C callers pass arguments: c_235710.c:15 pass 0 */
 int func_00235F50(); /* DEBT(TYPE): asm reads (int a, int b, int c, int d); C callers c_235710.c:38,c_235710.c:40 pass 0 */
-int func_00236560(); /* DEBT(TYPE): asm reads (int a, int b, int c, int d); C callers c_236720.c:10,c_236720.c:18 pass 0 */
+int func_00236560(int text, int a, int b, int c);
 int func_00236640(int a, int b, int c, int d);
 int func_00236720(int a, int b, int c, int d);
 int func_00236808(int a, int b, int c, int d);
@@ -2772,7 +2772,7 @@ OfsTbl *TkMsGetRomItem(int id, s32 *out);
 int TkMenuGetPlayerFromIndex2(int a);
 int TkMenuGetCurrentPlayerPos(void);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
-int func_00242C58(); /* DEBT(TYPE): asm reads (int a); C callers c_2237B0.c:29 pass 0 */
+int func_00242C58(int id);
 int func_00242D00(int a);
 int func_00243088(); /* callee asm reads no argument register but C callers pass arguments: c_244608.c:56 pass 0 */
 int TkMenuMainRemoveMenu(int a);

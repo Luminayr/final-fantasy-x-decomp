@@ -336,8 +336,8 @@ void func_001A2B78(void) {
     _m2c_func_001A2B78_MsSetMove();
 }
 
-void func_001A2B80(void) {
-    func_001CE050();
+void func_001A2B80(int id, int b) {
+    func_001CE050(id, b);
 }
 
 void func_001A2B88(s32 arg0) {

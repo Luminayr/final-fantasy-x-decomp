@@ -11,9 +11,7 @@ INCLUDE_ASM("build/ee_asm/game/menu/to/to_2362B8", func_002362B8);
 
 int func_00236558(void) { return 1; }
 
-/* old-style definition: callers in this file pass other argument counts (DEBT(TYPE)) */
-int func_00236560(text, a, b, c)
-    int text, a, b, c;
+int func_00236560(int text, int a, int b, int c)
 {
     Task *t = func_00243400();
 
@@ -151,7 +149,7 @@ int func_00236980(int a0, int a1, int a2) { return func_00236720(a0, a1, a2, 0);
 
 int func_002369A0(int a0, int a1, int a2) { return func_00236808(a0, a1, a2, 0); }
 
-int func_002369C0(void) { return func_00236560(); }
+int func_002369C0(int text, int a, int b, int c) { return func_00236560(text, a, b, c); }
 
 Task *TOMenuGetYesNoWindow(void) {
     return D_00326038;

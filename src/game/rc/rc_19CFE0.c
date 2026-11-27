@@ -10,8 +10,8 @@ int func_0019CFE0(int a) {
     return func_00194B10(0x20006, a);
 }
 
-void func_0019D008(void) {
-    func_0019A5B0();
+void func_0019D008(void *p, int v) {
+    func_0019A5B0(p, v);
 }
 
 int func_0019D010(void *o) {

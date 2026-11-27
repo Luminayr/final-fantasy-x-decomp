@@ -22,7 +22,7 @@ int func_0017B360(struct Sys597F00 *s, int h);
 void pppSetFpTex(int h);
 void func_0017DC70(struct Q3Ent *p);
 void pppSetFpPdt(int h);
-void func_0019CFD8(); /* DEBT(TYPE): like func_0019CD68, passes a0 on to Yn_PreBgSetData */
+void func_0019CFD8(void *a);
 void yiAnimAttachDefault(struct Sys597F00 *s);
 extern int D_00658D20;
 extern int D_00658D24;

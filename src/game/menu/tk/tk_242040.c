@@ -88,7 +88,7 @@ int func_00242488(int a0) { return MsGetNextAP(a0) - func_001BE5C0(a0); }
 
 int func_002424C8(void) { return MsGetGIL(); }
 
-int TkMsImportantGet(void) { return MsImportantGet(); }
+int TkMsImportantGet(int id) { return MsImportantGet(id); }
 
 s32 TkMenuGetHP(int idx) { return MsGetSavePlayerPtr(idx)->v1C; }
 

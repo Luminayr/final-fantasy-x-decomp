@@ -1580,7 +1580,7 @@ int func_00223DC0(int v) {
     return 0;
 }
 
-int func_00223E28(int id) { return func_00242C58(); }
+int func_00223E28(int id) { return func_00242C58(id); }
 
 int func_00223E48(int a0, int a1) {
     return ((140 - a1 * 20) >> 1) + (a0 * 20 + 46);

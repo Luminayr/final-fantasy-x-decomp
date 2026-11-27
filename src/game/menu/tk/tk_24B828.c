@@ -1,5 +1,4 @@
 /* tu_273 0x24b828-0x250d00: low; ~Tk (config/tu_map.tsv) */
-#define TkMsImportantGet _hdr_TkMsImportantGet
 #define TkMenuGetArmor _hdr_TkMenuGetArmor
 #define TkMenuGetWeapon _hdr_TkMenuGetWeapon
 #define func_002346D8 _hdr_func_002346D8
@@ -17,9 +16,7 @@
 #undef func_002346D8
 #undef TkMenuGetWeapon
 #undef TkMenuGetArmor
-#undef TkMsImportantGet
 Task *func_002346D8(int a, int b);
-int TkMsImportantGet(int id);
 int TkMenuGetArmor(int idx);
 int TkMenuGetWeapon(int idx);
 void func_00237E28(int x, int y, void *w);

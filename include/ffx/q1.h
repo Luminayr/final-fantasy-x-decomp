@@ -330,7 +330,6 @@ extern int D_00326164;
 extern int D_0032631C;
 
 void func_002996E0(Chr *key);
-#define CALL_op_et_bindeff2(c) (((void (*)(Chr *))op_et_bindeff2)(c)) /* DEBT(CAST): funcs.h declares this without its argument */
 
 typedef struct ActorBits38 { unsigned lo : 5; unsigned b5 : 1; unsigned b6 : 1; unsigned b7 : 1; unsigned hi : 24; } ActorBits38; /* DEBT(CAST): bit view of the word at Actor+0x38 */
 #define ACTOR_BITS38(a) ((ActorBits38 *)&AQ(a)->w38)

@@ -377,20 +377,20 @@ int func_0012ACA0(Actor *a, void *op, ScriptCtx *ctx) {
     return 0;
 }
 
-float func_0012AD18(void) {
-    return func_0013A358()->f0C;
+float func_0012AD18(Actor *a) {
+    return func_0013A358(a)->f0C;
 }
 
-float func_0012AD38(void) {
-    return func_0013A358()->f10;
+float func_0012AD38(Actor *a) {
+    return func_0013A358(a)->f10;
 }
 
-float func_0012AD58(void) {
-    return func_0013A358()->f14;
+float func_0012AD58(Actor *a) {
+    return func_0013A358(a)->f14;
 }
 
-float func_0012AD78(void) {
-    return func_0013A358()->f08;
+float func_0012AD78(Actor *a) {
+    return func_0013A358(a)->f08;
 }
 
 int func_0012AD98(void) {

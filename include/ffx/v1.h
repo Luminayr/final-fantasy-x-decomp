@@ -173,7 +173,7 @@ extern s8 D_0030DE34;
 extern int D_0058FE68;
 extern int D_0058FE6C;
 extern int D_0030DE54;
-int hdd_rmode_get(); /* as in its other declaration: DEBT(TYPE) */
+int hdd_rmode_get(int i);
 void func_0020D468(void);
 /* DEBT(NAME): object behind D_0030D418, slot 1 is its shutdown hook */
 typedef struct MovIf { void (*f0)(void); void (*f4)(void); } MovIf;

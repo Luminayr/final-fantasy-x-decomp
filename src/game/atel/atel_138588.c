@@ -1,12 +1,10 @@
 /* tu_069 0x138588-0x13a5d8: low; ~Atel (config/tu_map.tsv) */
 #define func_00139440 _hdr_func_00139440
-#define func_0013A358 _hdr_func_0013A358
 #include "common.h"
 #include "ffx/q1.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
-#undef func_0013A358
 #undef func_00139440
 
 void func_00138588(void) {
@@ -113,7 +111,7 @@ void func_00138838(void) {
 }
 
 void AtelBindEff2On(Actor *a, int mode) {
-    CALL_op_et_bindeff2(AQ(a)->ptr9C);
+    op_et_bindeff2(AQ(a)->ptr9C);
     func_00299820(AQ(a)->ptr9C);
     switch (mode) {
     case 0:
@@ -1052,14 +1050,12 @@ char *func_0013A2E8(char *p, int k) {
     return r;
 }
 
-s32 _m2c_func_0013A358_func_0013A2E8(s32, s32) __asm__("func_0013A2E8");
-/* DEBT(CAST) */
-s32 func_0013A358(void *arg0) {
-    return _m2c_func_0013A358_func_0013A2E8((*(s32 *)((u8 *)(arg0) + (4))), -1);
+CamInfo *func_0013A358(Actor *a) {
+    return (CamInfo *)func_0013A2E8((char *)a->blob, -1);
 }
 
 CamInfo *func_0013A378(Actor *a, int id) {
-    return (CamInfo *)func_0013A2E8(*(char **)((char *)a + 4), id); /* DEBT(CAST): word at Actor+4 is the blob pointer */
+    return (CamInfo *)func_0013A2E8((char *)a->blob, id);
 }
 
 int func_0013A398(int id) { /* DEBT(TYPE): id is unused by the original too */
