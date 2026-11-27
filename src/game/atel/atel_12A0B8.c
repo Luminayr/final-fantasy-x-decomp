@@ -1,13 +1,11 @@
 /* tu_049 0x12a0b8-0x12af80: low; unk_12A0B8 (config/tu_map.tsv) */
 /* Field-script opcode handlers (module name unknown; no source-file string found). See ffx/w1.h. */
-#define func_0012A5D8 _hdr_func_0012A5D8
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/w1.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
-#undef func_0012A5D8
 
 int func_0012A0B8(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);

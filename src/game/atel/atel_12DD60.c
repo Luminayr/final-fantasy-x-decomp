@@ -131,7 +131,7 @@ int func_0012E0A0(Actor *a, void *op, ScriptCtx *ctx)
     return id;
 }
 
-s32 func_0012E140(Actor *a, s32 unused, ScriptCtx *ctx)
+s32 func_0012E140(Actor *a, void *op, ScriptCtx *ctx)
 {
     return func_00207A80(AtelPopStackInteger(a, ctx));
 }
@@ -553,8 +553,7 @@ s32 func_0012EF70(Actor *a, s32 unused, ScriptCtx *ctx)
     return MsGetGIL();
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
-void func_0012EFA0(s32 a, s32 b, s32 c, s32 d)
+void func_0012EFA0(Actor *a, void *b, ScriptCtx *c, s32 d)
 {
     s32 saved0;
     s32 saved1;
@@ -567,73 +566,73 @@ void func_0012EFA0(s32 a, s32 b, s32 c, s32 d)
     s32 value5;
 
     saved0 = d;
-    value2 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    value1 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    value0 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    saved1 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    value5 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    saved2 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    value3 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    value4 = AtelPopStackInteger((Actor *) a, (ScriptCtx *) c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value0);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value1);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value2);
-    func_00129F60((Actor *) a, (void *) b, (ScriptCtx *) c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, 0);
-    func_00129FF8((Actor *) a, (void *) b, (ScriptCtx *) c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value3);
-    func_00129D68((Actor *) a, (void *) b, (ScriptCtx *) c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, 0);
-    func_0012A058((Actor *) a, (void *) b, (ScriptCtx *) c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value5);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, saved1);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, saved2);
+    value2 = AtelPopStackInteger(a, c);
+    value1 = AtelPopStackInteger(a, c);
+    value0 = AtelPopStackInteger(a, c);
+    saved1 = AtelPopStackInteger(a, c);
+    value5 = AtelPopStackInteger(a, c);
+    saved2 = AtelPopStackInteger(a, c);
+    value3 = AtelPopStackInteger(a, c);
+    value4 = AtelPopStackInteger(a, c);
+    AtelPushStackInteger(a, c, value4);
+    AtelPushStackInteger(a, c, value0);
+    AtelPushStackInteger(a, c, value1);
+    AtelPushStackInteger(a, c, value2);
+    func_00129F60(a, b, c);
+    AtelPushStackInteger(a, c, value4);
+    AtelPushStackInteger(a, c, 0);
+    func_00129FF8(a, b, c);
+    AtelPushStackInteger(a, c, value4);
+    AtelPushStackInteger(a, c, value3);
+    func_00129D68(a, b, c);
+    AtelPushStackInteger(a, c, value4);
+    AtelPushStackInteger(a, c, 0);
+    func_0012A058(a, b, c);
+    AtelPushStackInteger(a, c, value4);
+    AtelPushStackInteger(a, c, value5);
+    AtelPushStackInteger(a, c, saved1);
+    AtelPushStackInteger(a, c, saved2);
     func_0012E0A0(a, b, c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, saved0 | 0x42);
-    func_0012A238((Actor *) a, (ScriptCtx *) b, c);
-    AtelPushStackInteger((Actor *) a, (ScriptCtx *) c, value4);
-    func_0012A4E8((Actor *) a, (OpList *) b, (ScriptCtx *) c);
+    AtelPushStackInteger(a, c, value4);
+    AtelPushStackInteger(a, c, saved0 | 0x42);
+    func_0012A238(a, b, c);
+    AtelPushStackInteger(a, c, value4);
+    func_0012A4E8(a, b, c);
 }
 
-s32 func_0012F208(Actor *a, OpArgs *op, ScriptCtx *ctx)
+s32 func_0012F208(Actor *a, OpList *op, ScriptCtx *ctx)
 {
     func_0012A6B0(a, op, ctx);
     AtelPushStackInteger(a, ctx, op->v0);
-    return func_0012E140(a, (s32)op, ctx); /* DEBT(CAST): func_0012E140 ignores its second argument */
+    return func_0012E140(a, op, ctx);
 }
 
-void func_0012F268(s32 a, s32 b, s32 c)
+void func_0012F268(Actor *a, void *b, ScriptCtx *c)
 {
     func_0012EFA0(a, b, c, 0);
 }
 
-s32 func_0012F270(void)
+s32 func_0012F270(Actor *a, OpList *op)
 {
-    return func_0012A5D8();
+    return func_0012A5D8(a, op);
 }
 
-s32 func_0012F290(Actor *a, OpArgs *op, ScriptCtx *ctx)
+s32 func_0012F290(Actor *a, OpList *op, ScriptCtx *ctx)
 {
     return func_0012F208(a, op, ctx);
 }
 
-void func_0012F2B0(s32 a, s32 b, s32 c)
+void func_0012F2B0(Actor *a, void *b, ScriptCtx *c)
 {
     func_0012EFA0(a, b, c, 8);
 }
 
-s32 func_0012F2B8(void)
+s32 func_0012F2B8(Actor *a, OpList *op)
 {
-    return func_0012A5D8();
+    return func_0012A5D8(a, op);
 }
 
-s32 func_0012F2D8(Actor *a, OpArgs *op, ScriptCtx *ctx)
+s32 func_0012F2D8(Actor *a, OpList *op, ScriptCtx *ctx)
 {
     return func_0012F208(a, op, ctx);
 }

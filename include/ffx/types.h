@@ -998,7 +998,7 @@ typedef struct W3Sched {
 
 /* Battle/party character record, stride 0xC50, array at D_00662574 (see MsGetMon).
    Only members touched by decompiled code are named. */
-typedef struct Trio { u8 a, b, c; } Trio; /* DEBT(NAME): 3 byte record, usage unknown */
+typedef struct Trio { s8 a, b, c; } Trio; /* DEBT(NAME): 3 byte record, usage unknown (read signed by MsBtlGetPos callers) */
 
 
 /* ======== types from the 0x1D1DF8-0x1F9938 battle actor helpers and event-script opcodes (w5) ======== */

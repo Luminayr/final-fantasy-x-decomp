@@ -141,10 +141,6 @@ u8 *MsSaveItemTypeBuffer(int *n);
 int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg);
 int func_001CC7E8(int r);
 
-/* DEBT(TYPE): this legacy caller supplies the battle character as an extra argument. */
-#define CALL_MsStoneMove_CHR ((int (*)(int, BtlChr *))MsStoneMove)
 void MsEffectEndMotion(int id, int value);
-/* DEBT(TYPE): preserve the legacy implicit-int call view in the reset loop. */
-#define CALL_MsEffectEndMotion_INT ((int (*)(int, int))MsEffectEndMotion)
 
 #endif

@@ -216,7 +216,7 @@ int func_0010A250(int, float);
 void func_00110478(Chr *chr, float v, s32 frames);
 int func_00117D58(int, int);
 int Ch_ClothEnableGrav(int, int);
-int func_00154218(void *a, int kind, int i);
+int func_00154218(Actor *a, int kind, int i);
 void func_001A6BE0(int, int);
 int MsCameraSetScrDpt(int, float);
 void func_001545F0(Actor *a, void *op, ScriptCtx *ctx, int which, int mode);

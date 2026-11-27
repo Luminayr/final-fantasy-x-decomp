@@ -6,8 +6,8 @@
 #include "ffx/u0.h"
 #undef AtelSetUpCtrlWork
 
-void func_00143BD0(void) {
-    int old = CALL0_AtelChangeCurrentCtrl();
+void func_00143BD0(int id) {
+    int old = AtelChangeCurrentCtrl(id);
     int i;
 
     for (i = 3; i >= 0; i--) {
@@ -1061,7 +1061,7 @@ AtelCtrlWorkView *AtelRequireCtrlWork(int a0, Actor *a1, s32 a2, s32 a3)
         r->h18 = 0;
         r->h16 = 0;
     }
-    ((void (*)(int))func_00143BD0)(a0);
+    func_00143BD0(a0);
     for (i = 0; i < 32; i++) {
         r->subA4[i].b0 = 0;
         r->subA4[i].b1 = 0;

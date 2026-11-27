@@ -269,7 +269,6 @@ int func_001EA980(Actor *a, void *unused, ScriptCtx *ctx) {
     return r;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_001EAA28(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
     BtlChr *value0;
@@ -285,12 +284,12 @@ s32 func_001EAA28(Actor *arg0, int unused1, ScriptCtx *arg2)
     if (value3 != 0xFF)
     {
         state0 = 1;
-        value0 = MsGetChr((s32) value3);
+        value0 = MsGetChr(value3);
         if (value0->fB9 != 0)
         {
-            func_001D2298((s32) value3, value0);
+            func_001D2298(value3, value0);
         }
-        MsActCommandAdd((s32) value3, value2, MsGetChrBit((s32) value3, value1, 0, 1), 1, 0x40);
+        MsActCommandAdd(value3, value2, MsGetChrBit(value3, value1, 0, 1), 1, 0x40);
     }
     return state0;
 }
@@ -970,7 +969,6 @@ int func_001ECA08(Actor *a) {
     return v;
 }
 
-/* DEBT(CAST): explicit width views follow the existing shared interfaces. */
 /* DEBT(ORDER): store the scalar before clearing the flag to retain the original schedule. */
 s32 func_001ECA38(Actor *actor, int unused, ScriptCtx *script)
 {
@@ -985,10 +983,10 @@ s32 func_001ECA38(Actor *actor, int unused, ScriptCtx *script)
     count = 0;
     id = 0;
     actor_id = *func_00144158(actor);
-    MsGetChr((s32) actor_id);
+    MsGetChr(actor_id);
     value = AtelPopStackFloat(actor, script);
     kind = AtelPopStackInteger(actor, script);
-    mask = MsGetChrBit((s32) actor_id, AtelPopStackInteger(actor, script), 0, 1);
+    mask = MsGetChrBit(actor_id, AtelPopStackInteger(actor, script), 0, 1);
     do
     {
         if ((mask >> id) & 1)
@@ -1217,7 +1215,6 @@ int func_001ED338(Actor *a, void *unused, ScriptCtx *ctx) {
     return 0;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_001ED3E8(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
     BtlChr *value0;
@@ -1230,12 +1227,12 @@ s32 func_001ED3E8(Actor *arg0, int unused1, ScriptCtx *arg2)
     value2 = AtelPopStackInteger(arg0, arg2);
     float_value0 = AtelPopStackFloat(arg0, arg2);
     value1 = AtelPopStackInteger(arg0, arg2);
-    func_001E0410((s32) value3);
-    value0 = MsGetChr((s32) value3);
-    value0->f11A = (u16) value1;
+    func_001E0410(value3);
+    value0 = MsGetChr(value3);
+    value0->f11A = value1;
     value0->f112 = 0;
     MsSetBallSpline(value3);
-    MsMoveSpline(2, (s32) value3, value1, float_value0, value2);
+    MsMoveSpline(2, value3, value1, float_value0, value2);
     value0->f112 = 1;
     return 0;
 }

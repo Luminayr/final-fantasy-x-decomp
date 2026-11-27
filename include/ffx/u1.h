@@ -125,7 +125,7 @@ int func_00145628(Actor *a);
 void func_001A9EF0(u32 id, int which, float *x, float *y, float *z);
 void func_001A9F50(u32 id, int which, float *x, float *y, float *z);
 void MsCameraSetRect(s32 h, s32 i, float *v);
-char *func_0013A468(char *p);
+int *func_0013A468(Actor *a);
 void func_0010A230(Chr *chr, float a, float b); /* same as r3.h */
 void func_001A6E90(int h, int which, float x, float y, float z);
 void func_001A76E0(int h, int which, float x, float y, float z);

@@ -377,13 +377,12 @@ int func_00124CA8(void);
 int TkGetNowEventJumpMapNo(void);
 int func_00124C88(void);
 void func_00139D48(int a, int b, int c);
-#define CALL0_AtelChangeCurrentCtrl() (((int (*)(void))AtelChangeCurrentCtrl)()) /* DEBT(CAST): funcs.h declares a parameter the original caller does not pass */
 
 void func_0013A510(u8 *d, const u8 *s);
 
 #define CALL0_AtelGetBasicWork() (((Actor *(*)(void))AtelGetBasicWork)()) /* DEBT(CAST): funcs.h declares an id parameter the original caller does not pass */
-char *func_0013A468(char *p);
-char *func_0013A470(void);
+int *func_0013A468(Actor *a);
+int *func_0013A470(int id);
 char *func_0013A7E0(char *p, int i);
 char *func_0013A7F8(char *p, int i);
 int func_0013A810(char *p, int i);
@@ -675,7 +674,7 @@ int func_00173690(void);
 int func_001432E0(void);
 
 int func_00143AF8(void);
-void func_00143BD0(void);
+void func_00143BD0(int id);
 int AtelGetMyWorkSize(int id);
 void func_00143C60(Actor *a);
 void func_00143CD8(int id, int v);

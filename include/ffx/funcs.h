@@ -1951,7 +1951,7 @@ int func_001E5CC0(void);
 void func_001E5CD0(int v);
 void MsStoneInit(void);
 int MsStoneEffectCheck(void);
-void MsStoneMove(int a);
+void MsStoneMove(int a, BtlChr *c); /* c is passed by MsCommandReturnChrStatusAll but unused */
 int func_001E6148(int *p);
 int func_001E61D8(Actor *ctx, void *unused, ScriptCtx *arg);
 int func_001E6200(Actor *ctx, void *unused, ScriptCtx *arg);

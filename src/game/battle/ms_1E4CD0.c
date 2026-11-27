@@ -580,7 +580,7 @@ int MsStoneEffectCheck(void)
     return D_003172F0.f213B + D_003172F0.f213C;
 }
 
-void MsStoneMove(int a)
+void MsStoneMove(int a, BtlChr *c)
 {
     D_003172F0.f213D++;
     MsSetMotion(a, 0x4F, 1, 0, 1, 0, 0);
