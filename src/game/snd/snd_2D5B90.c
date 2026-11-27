@@ -106,11 +106,11 @@ s32 func_002D5E10(void) {
 }
 
 s32 func_002D5E48(int v) {
-    return func_002524B8();
+    return func_002524B8(v);
 }
 
-s32 func_002D5E68(void) {
-    return func_00252AE8();
+s32 func_002D5E68(int v) {
+    return func_00252AE8(v);
 }
 
 s32 func_002D5E88(void) {

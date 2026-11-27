@@ -1503,7 +1503,7 @@ void func_00197BD0(struct W3Sub *sub, int a);
 void func_00197C40(struct W3Sub *sub, int a);
 void func_00197C58(struct W3Sub *sub, int a);
 void func_00197CA8(struct W3Sub *sub, float f);
-float func_00197CB0(struct W3Sub *sub); /* DEBT(TYPE): returns pool->count */
+float func_00197CB0(struct W3Sub *sub);
 void func_00197CD8(struct W3Sub *sub);
 void func_00197CE8(struct W3Sub *sub);
 void rcbgPSimInit(void *a);
@@ -3582,7 +3582,7 @@ void SndSepLock(s32 on);
 void func_002D5DB8(void);
 s32 func_002D5E10(void);
 s32 func_002D5E48(int v);
-s32 func_002D5E68(void);
+s32 func_002D5E68(int v);
 s32 func_002D5E88(void);
 s32 func_002D5E98(void);
 s32 func_002D5EA8(s32 wait);
@@ -3648,9 +3648,9 @@ void Ch_ClutDispose(void *p);
 s32 Ch_ClutGetSize(Chr *a, s32 i);
 void *func_00117C18(Chr *a, s32 i);
 void func_00173650(void *p);
-s32 func_002524B8(); /* DEBT(TYPE): takes (int a); c_2D5180.c calls it without an argument */
+s32 func_002524B8(int shift);
 int func_00252888(s32 a, s32 b, s32 c, s32 d);
-s32 func_00252AE8(); /* DEBT(TYPE): takes (int a); c_2D5180.c calls it without an argument */
+s32 func_00252AE8(int shift);
 u8 *func_002A3EC8(u8 *dst, void *src, s32 n);
 void func_002A7140(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void func_002AEFB8(W10Actor *a);
