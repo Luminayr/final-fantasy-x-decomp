@@ -55,7 +55,7 @@ void func_0017F790(Sys597F00 *s);
 /* names of the pixel storage modes, terminated by a NULL name */
 typedef struct YiPsmName { char *name; u32 psm; } YiPsmName;
 extern YiPsmName D_0030EC28[];
-int func_002EF240(char *fmt, ...); /* DEBT(NAME): printf */
+int func_002EF240(char *fmt, ...); /* newlib printf (vfprintf on _REENT->_stdout) */
 extern char D_0056CB48[]; /* "mode : '%s' BP:%04x" */
 extern char D_0056CB60[]; /* "    name : '%s'" */
 extern char D_0056CB78[]; /* "        (bx,by,w,h)(%03d,%03d,%03d,%03d)" */
@@ -87,7 +87,7 @@ extern char *D_003136D8[]; /* NULL-terminated chunk tag table */
 extern char D_0056D840[]; /* "rcbgMain.c" */
 extern char D_0056D850[]; /* "Error in %s, line %d: " */
 extern char D_0056D868[]; /* "Bin Data: Header Error" */
-int func_002F0A58(const char *a, const char *b, int n); /* DEBT(NAME): strncmp */
+int func_002F0A58(const char *a, const char *b, int n); /* newlib strncmp (as called by _findenv_r) */
 int func_00194F08(char *tag);
 void rcdtParseInit(W3Reader *cs);
 void rcdtParseSet(W3Reader *cs, W3Pair *p);
@@ -178,11 +178,11 @@ extern char D_0056DCF0[]; /* "Assertion failed : %s, file:%s, line:%d" */
 extern char D_0056DD18[]; /* "cnt == self->m_cntPolygon" */
 extern char D_0056DD88[];
 extern char D_0056DDB8[];
-int func_002F0278(const char *a, const char *b); /* DEBT(NAME): strcmp */
+int func_002F0278(const char *a, const char *b); /* newlib strcasecmp (tolower compare) */
 void func_0019E960(RsdData *d, char *file);
 void func_0019EEB0(RsdData *d, char *file);
 int rcdtChunkLoadFromFile(W3Pair *p, char *file);
-char *func_002F0DD0(char *s, int c); /* DEBT(NAME): strrchr */
+char *func_002F0DD0(char *s, int c); /* newlib strrchr */
 void func_0017A930(char *s);
 void func_0019E550(RsdData *d, char *file);
 void func_0019E8A8(RsdData *d, char *file);

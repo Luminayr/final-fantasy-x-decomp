@@ -1542,7 +1542,7 @@ void func_002DD128(void *w);
 void func_002DD948(void *dst, float *src);
 void *func_002EEF1C(void *dst, const void *src, int n); /* DEBT(NAME): memcpy */
 void *func_002EF0D0(void *dst, int c, int n);
-int func_002F0978(const char *a, const char *b, u32 n); /* DEBT(NAME): strncmp */
+int func_002F0978(const char *a, const char *b, u32 n); /* newlib strncasecmp (tolower compare) */
 void *func_002F0C10(void *dst, const void *src, int n); /* DEBT(NAME): strncpy */
 void func_2023C10(void);
 
@@ -3840,7 +3840,7 @@ void func_002EF190(W11Reent *ptr); /* __malloc_lock */
 void func_002EF198(W11Reent *ptr); /* __malloc_unlock */
 void func_002EFD68(u32 seed);
 int func_002EFD78(void);
-int func_002EFDA8(void);
+int func_002EFDA8(W11File *fp);
 int func_002F0258(W11File *fp);
 float func_002F1D50(const char *s, char **end);
 int func_002F20B0(W11Reent *ptr, int fd);
@@ -3848,7 +3848,7 @@ int func_002F4680(const char *fmt, void *ap);
 void func_002F5CB8(W11Reent *ptr); /* __env_lock */
 void func_002F5CC0(W11Reent *ptr); /* __env_unlock */
 W11Bigint *func_002F6878(W11Reent *r, int i);
-int func_002F7478(double x); /* DEBT(NAME): isinf guess */
+int func_002F7478(double x); /* newlib libm isinf (s_isinf.c) */
 int func_002F89F8(int a, int b, int c);
 int func_002F8B10(int a, int b);
 int func_002F8B38(void);
@@ -3900,11 +3900,11 @@ int func_002DF478(int a, int b, int c);
 int func_002DF5E0(int a, int b, int c);
 int func_002DF700(int a, int b, int c);
 int func_002E00D0(int a);
-int func_002ED230(); /* DEBT(TYPE): real signature unknown (FILE callback of _fwalk, called with no args by func_002EFDA8); DEBT(TYPE): guessed, a FILE callback of _fwalk */
-int func_002EE058(W11Reent *r, int (*function)()); /* DEBT(TYPE): callback prototype left open; DEBT(NAME): _fwalk guess (newlib) */
-char *func_002EE148(W11Reent *r, const char *name, int *offset); /* DEBT(NAME): _findenv_r guess (newlib) */
-double func_002F1D20(const char *s, char **end); /* DEBT(NAME): strtod guess */
-long func_002F2078(const char *s, char **end, int base); /* DEBT(NAME): strtol guess */
+int func_002ED230(W11File *fp); /* newlib fflush */
+int func_002EE058(W11Reent *r, int (*function)(W11File *)); /* newlib _fwalk */
+char *func_002EE148(W11Reent *r, const char *name, int *offset); /* newlib _findenv_r */
+double func_002F1D20(const char *s, char **end); /* newlib strtod: _strtod_r(_REENT, ...) */
+long func_002F2078(const char *s, char **end, int base); /* newlib strtol: _strtol_r(_REENT, ...) */
 int func_002F2250(W11File *fp, const char *fmt, void *ap);
 int func_002F4878(void *a, int b);
 W11Bigint *func_002F63F8(W11Reent *r, int k);
