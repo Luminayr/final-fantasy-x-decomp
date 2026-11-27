@@ -252,143 +252,143 @@ int func_00156AD0(int a, int *p)
     return r;
 }
 
-int func_00156B08(int a, int op, int ctx, int d, int e) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, d, e) */
+int func_00156B08(Actor *a, void *op, ScriptCtx *ctx, int d, int e)
 {
     int h = func_00154218(a, 0, 0);
-    int v1 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    int v2 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    int v3 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    float f = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    int v1 = AtelPopStackInteger(a, ctx);
+    int v2 = AtelPopStackInteger(a, ctx);
+    int v3 = AtelPopStackInteger(a, ctx);
+    float f = AtelPopStackFloat(a, ctx);
 
-    func_001AB568(h, d, AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx), e, f, v3, v2, v1);
+    func_001AB568(h, d, AtelPopStackInteger(a, ctx), e, f, v3, v2, v1);
     return h;
 }
 
-int func_00156BF8(int a, int b, int c)
+int func_00156BF8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 1);
+    return func_00156B08(a, op, ctx, 0, 1);
 }
 
-int func_00156C18(int a, int b, int c)
+int func_00156C18(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 1);
+    return func_00156B08(a, op, ctx, 1, 1);
 }
 
-int func_00156C38(int a, int b, int c)
+int func_00156C38(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 2);
+    return func_00156B08(a, op, ctx, 0, 2);
 }
 
-int func_00156C58(int a, int b, int c)
+int func_00156C58(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 2);
+    return func_00156B08(a, op, ctx, 1, 2);
 }
 
-int func_00156C78(int a, int b, int c)
+int func_00156C78(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 3);
+    return func_00156B08(a, op, ctx, 0, 3);
 }
 
-int func_00156C98(int a, int b, int c)
+int func_00156C98(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 3);
+    return func_00156B08(a, op, ctx, 1, 3);
 }
 
-int func_00156CB8(int a, int b, int c)
+int func_00156CB8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 4);
+    return func_00156B08(a, op, ctx, 0, 4);
 }
 
-int func_00156CD8(int a, int b, int c)
+int func_00156CD8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 4);
+    return func_00156B08(a, op, ctx, 1, 4);
 }
 
-int func_00156CF8(int a, int b, int c)
+int func_00156CF8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 5);
+    return func_00156B08(a, op, ctx, 0, 5);
 }
 
-int func_00156D18(int a, int b, int c)
+int func_00156D18(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 5);
+    return func_00156B08(a, op, ctx, 1, 5);
 }
 
-int func_00156D38(int a, int b, int c)
+int func_00156D38(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 6);
+    return func_00156B08(a, op, ctx, 0, 6);
 }
 
-int func_00156D58(int a, int b, int c)
+int func_00156D58(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 6);
+    return func_00156B08(a, op, ctx, 1, 6);
 }
 
-int func_00156D78(int a, int b, int c)
+int func_00156D78(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 7);
+    return func_00156B08(a, op, ctx, 0, 7);
 }
 
-int func_00156D98(int a, int b, int c)
+int func_00156D98(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 7);
+    return func_00156B08(a, op, ctx, 1, 7);
 }
 
-int func_00156DB8(int a, int b, int c)
+int func_00156DB8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 0, 8);
+    return func_00156B08(a, op, ctx, 0, 8);
 }
 
-int func_00156DD8(int a, int b, int c)
+int func_00156DD8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00156B08(a, b, c, 1, 8);
+    return func_00156B08(a, op, ctx, 1, 8);
 }
 
-int func_00156DF8(int a, int op, int ctx, int d) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, d) */
+int func_00156DF8(Actor *a, void *op, ScriptCtx *ctx, int d)
 {
-    int v1 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    int v2 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    int v3 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    float f = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    int v5 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
+    int v1 = AtelPopStackInteger(a, ctx);
+    int v2 = AtelPopStackInteger(a, ctx);
+    int v3 = AtelPopStackInteger(a, ctx);
+    float f = AtelPopStackFloat(a, ctx);
+    int v5 = AtelPopStackInteger(a, ctx);
 
-    func_001AB668(AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx), v5, d, f, v3, v2, v1);
+    func_001AB668(AtelPopStackInteger(a, ctx), v5, d, f, v3, v2, v1);
     return 0;
 }
 
-int func_00156ED8(int a, int b, int c)
+int func_00156ED8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    func_00156DF8(a, b, c, 1);
+    func_00156DF8(a, op, ctx, 1);
     return 0;
 }
 
-int func_00156EF8(int a, int b, int c)
+int func_00156EF8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    func_00156DF8(a, b, c, 2);
+    func_00156DF8(a, op, ctx, 2);
     return 0;
 }
 
-int func_00156F18(int a, int b, int c)
+int func_00156F18(Actor *a, void *op, ScriptCtx *ctx)
 {
-    func_00156DF8(a, b, c, 3);
+    func_00156DF8(a, op, ctx, 3);
     return 0;
 }
 
-int func_00156F38(int a, int b, int c)
+int func_00156F38(Actor *a, void *op, ScriptCtx *ctx)
 {
-    func_00156DF8(a, b, c, 4);
+    func_00156DF8(a, op, ctx, 4);
     return 0;
 }
 
-int func_00156F58(int a, int b, int c)
+int func_00156F58(Actor *a, void *op, ScriptCtx *ctx)
 {
-    func_00156DF8(a, b, c, 5);
+    func_00156DF8(a, op, ctx, 5);
     return 0;
 }
 
-int func_00156F78(int a, int b, int c)
+int func_00156F78(Actor *a, void *op, ScriptCtx *ctx)
 {
-    func_00156DF8(a, b, c, 6);
+    func_00156DF8(a, op, ctx, 6);
     return 0;
 }
 

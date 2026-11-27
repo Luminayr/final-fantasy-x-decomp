@@ -76,18 +76,18 @@ int func_00157208(int a, int i)
         }
         rec->n = D_0058F9E0[i];
     } else {
-        rec = (Rec58F9F0 *)AtelGetRealVarAdrs((Actor *)a, i); /* DEBT(CAST): AtelGetRealVarAdrs returns a variable address as int */
+        rec = (Rec58F9F0 *)AtelGetRealVarAdrs(a, i); /* DEBT(CAST): AtelGetRealVarAdrs returns a variable address as int */
     }
     return (int)rec; /* DEBT(CAST): q2.h declares an int result */
 }
 
-int func_00157278(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+int func_00157278(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
-    int n = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    float y = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float x = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    int v = func_00157208(a, AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx));
+    int n = AtelPopStackInteger(a, ctx);
+    float y = AtelPopStackFloat(a, ctx);
+    float x = AtelPopStackFloat(a, ctx);
+    int v = func_00157208(a, AtelPopStackInteger(a, ctx));
 
     if (v) {
         MsCameraSetSpline(h, which, v, x, y, n);
@@ -95,14 +95,14 @@ int func_00157278(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declare
     return h;
 }
 
-int func_00157350(int a, int b, int c)
+int func_00157350(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00157278(a, b, c, 1);
+    return func_00157278(a, op, ctx, 1);
 }
 
-int func_00157370(int a, int b, int c)
+int func_00157370(Actor *a, void *op, ScriptCtx *ctx)
 {
-    return func_00157278(a, b, c, 0);
+    return func_00157278(a, op, ctx, 0);
 }
 
 int func_00157390(int a)
