@@ -146,7 +146,6 @@ extern Pt16 D_00325C38[];
 
 int func_002982B0(Chr *key, int b);
 
-typedef struct U4Obj14 { u8 pad0[0x14]; void (*fn14)(struct U4Obj14 *o); } U4Obj14;
 extern int D_0036F204;
 extern char D_00573FB0[];
 extern char D_00574C88[];
@@ -259,7 +258,6 @@ void func_00231E68(int a, int x, int y, int i, int b);
 void func_00232560(int a, int x, int y, int i, int b);
 void func_00238440(Task *t);
 
-typedef struct U4Obj18 { u8 pad0[0x10]; void (*fn10)(struct U4Obj18 *o); u8 pad14[4]; s8 b18; u8 b19; } U4Obj18;
 
 extern u8 D_0069BC00[]; /* GS image transfer context */
 void func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g);

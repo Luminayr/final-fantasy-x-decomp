@@ -653,14 +653,14 @@ void func_002436D0(void)
 
 void TkMenuMainRemoveMenu(int i)
 {
-    U4Obj14 *o;
+    V5Proc *o;
     int j;
 
     j = i < 0 ? 0 : (i > 24 ? 24 : i);
-    o = (U4Obj14 *)D_0069A808[j]; /* DEBT(CAST): D_0069A808 is declared int[] in q6.h */
+    o = D_0069A808[j];
     D_0069A808[j] = 0;
-    if (o != 0 && o->fn14 != 0) {
-        o->fn14(o);
+    if (o != 0 && o->remove != 0) {
+        o->remove(o);
     }
     D_0069A86C &= ~(1 << j);
 }
@@ -847,14 +847,14 @@ void func_00243CB0(void) {
 
 void TkMenuMainSleepMenu(int i)
 {
-    U4Obj18 *o;
+    V5Proc *o;
     int j;
 
     j = i < 0 ? 0 : (i > 24 ? 24 : i);
-    o = (U4Obj18 *)D_0069A808[j]; /* DEBT(CAST): D_0069A808 is declared int[] in q6.h */
+    o = D_0069A808[j];
     if (o != 0) {
-        if (o->b18 == 1 && o->fn10 != 0) {
-            o->fn10(o);
+        if (o->b18 == 1 && o->sleep != 0) {
+            o->sleep(o);
         }
         o->b18 = 0;
         o->b19 = 0;
@@ -876,7 +876,7 @@ void func_00243D58(int i, V5Proc *p)
         j = 0;
     }
     p->w1C = 0;
-    D_0069A808[j] = (int)p; /* DEBT(CAST): D_0069A808 is declared int[] in q6.h */
+    D_0069A808[j] = p;
     p->b18 = 0;
     p->b19 = 0;
     if (p != 0 && p->fn8 != 0) {
@@ -884,31 +884,22 @@ void func_00243D58(int i, V5Proc *p)
     }
 }
 
-typedef struct ActiveProc {
-    void (*fn0)(struct ActiveProc *p);
-    u8 pad4[8];
-    void (*fnC)(struct ActiveProc *p, int b);
-    u8 pad10[8];
-    s8 b18;
-    s8 b19;
-} ActiveProc;
-
 int TkMenuMainActiveMenu(int i, int b)
 {
-    ActiveProc *p;
+    V5Proc *p;
 
     i = i < 0 ? 0 : (i > 24 ? 24 : i);
     if (i == 1 && (D_0069A87C & 0xFFFF0000) == 0x800000) {
         i = 0x16;
     }
-    p = (ActiveProc *)D_0069A808[i];
+    p = D_0069A808[i];
     if (p != 0) {
         if (p->b18 == 0) {
-            if (p->fnC != 0) {
-                p->fnC(p, b);
+            if (p->activate != 0) {
+                p->activate(p, b);
             }
-            if (p->fn0 != 0) {
-                p->fn0(p);
+            if (p->update != 0) {
+                p->update(p);
             }
         }
         p->b18 = 1;
@@ -917,12 +908,12 @@ int TkMenuMainActiveMenu(int i, int b)
     }
 }
 
-/* DEBT(CAST): the process table exposes object pointers as integer handles and flags as a byte view. */
+/* DEBT(CAST): the b18/b1A flags are tested through a word view. */
 void func_00243EA8(void)
 {
-    int (*update)(int);
-    int *entry;
-    int handle;
+    int (*update)();
+    V5Proc **entry;
+    V5Proc *handle;
     int index;
 
     index = 0;
@@ -930,8 +921,8 @@ void func_00243EA8(void)
     entry = D_0069A808;
     do {
         handle = *entry;
-        if (handle != 0 && !((D_0069A870 >> index) & 1) && (*(u32 *)&((V5Proc *)handle)->b18 & 0xFF00FF)) {
-            update = ((V5Proc *)handle)->update;
+        if (handle != 0 && !((D_0069A870 >> index) & 1) && (*(u32 *)&handle->b18 & 0xFF00FF)) {
+            update = handle->update;
             if (update != 0) {
                 update(handle);
             }
@@ -958,9 +949,9 @@ extern void TkMenuDrawScissorClear(void);
 
 void func_00243F90(void)
 {
-    int (*draw)(int);
-    int *entry;
-    int handle;
+    int (*draw)();
+    V5Proc **entry;
+    V5Proc *handle;
     int index;
     u32 c0;
     u32 c1;
@@ -981,8 +972,8 @@ void func_00243F90(void)
     entry = D_0069A808;
     do {
         handle = *entry;
-        if (handle != 0 && !((_tk_D_0069A870 >> index) & 1) && (*(u32 *)&((V5Proc *)handle)->b18 & 0xFF00FF00)) {
-            draw = *(int (**)(int))((V5Proc *)handle)->pad4;
+        if (handle != 0 && !((_tk_D_0069A870 >> index) & 1) && (*(u32 *)&handle->b18 & 0xFF00FF00)) { /* DEBT(CAST): flags tested through a word view */
+            draw = handle->draw;
             if (draw != 0) {
                 draw(handle);
             }

@@ -227,10 +227,11 @@ typedef struct U3NumFmt {
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_0022A768_INT ((int (*)(int, int, int, int, s32 *, s32 *, s32 *, s32 *, int))func_0022A768)
 
-/* Draw entries called by the battle menu (to_209460.c, to_214650.c). */
+/* Menu draw entries (defined in to_214650.c, to_21F9A8.c, to_212EA8.c, to_21D048.c, tk_224930.c). */
 void func_00214650(void);
 void TOBtlDrawActiveChrCursor(int character);
 void TOBtlDrawCtbWindow(int x, int y);
 void QuickConfigMenuDraw(void);
+void func_00226890(int id, int x, int y, int dim);
 
 #endif /* FFX_U3_H */

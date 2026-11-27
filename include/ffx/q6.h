@@ -168,7 +168,7 @@ u8 *func_002417D8();
 extern u8 D_005733A8[];
 extern u8 D_00573610[];
 extern void (*D_0030E078)(void);
-extern int D_0069A808[];
+extern struct V5Proc *D_0069A808[];
 extern int D_0069A870;
 extern int D_0069A874;
 

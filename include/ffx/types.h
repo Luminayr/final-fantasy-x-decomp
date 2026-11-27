@@ -2025,10 +2025,10 @@ typedef struct UiWidget {
     /* 0x2E */ s16 cur[4];
     /* 0x36 */ UiRgba col[1];
     /* 0x3A */ u8 pad3A[0x0E];
-    /* 0x48 */ s32 onOpen;
+    /* 0x48 */ s32 (*onOpen)();
     /* 0x4C */ u8 pad4C[4];
-    /* 0x50 */ s32 onClose;
-    /* 0x54 */ s32 result;
+    /* 0x50 */ s32 (*onClose)();
+    /* 0x54 */ s32 (*result)(); /* next step handler */
 } UiWidget;
 
 /* Table of byte offsets from the table start: count, then offset[count]. */
@@ -2106,7 +2106,7 @@ typedef struct FrameCounter {
     /* 0x0D */ u8 pad0D[2];
     /* 0x0F */ s8 frame;
     /* 0x10 */ u8 pad10[4];
-    /* 0x14 */ s32 value;
+    /* 0x14 */ s32 (*value)(); /* next step handler (same record as R4Walk, f14) */
 } FrameCounter;
 
 

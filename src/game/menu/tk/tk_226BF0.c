@@ -1,5 +1,4 @@
 /* tu_251 0x226bf0-0x227c88: low; ~Tk (config/tu_map.tsv) */
-#define func_00226890 _hdr_func_00226890
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -7,8 +6,6 @@
 #include "ffx/v5.h"
 #include "ffx/q5.h"
 #include "ffx/s5.h"
-#undef func_00226890
-extern void func_00226890(int, int, int, int);
 
 void func_00226BF0(int a, int b, int c, int d)
 {

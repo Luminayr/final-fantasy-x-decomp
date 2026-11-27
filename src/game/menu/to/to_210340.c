@@ -448,7 +448,6 @@ int func_00210D10(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00210D18(void)
 {
     TOSeqStartScene(2, D_00570C08);
@@ -618,7 +617,6 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
     }
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_002114A0(void)
 {
     TOSeqStartScene(2, D_00570C20);
@@ -798,7 +796,6 @@ int func_00211C30(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00211C38(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -980,7 +977,6 @@ void func_00212288(int p, int x, int y)
     TOBtlDrawParamPlate(p, x + D_0032436A, y + D_0032436C);
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212338(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -1043,7 +1039,6 @@ int func_002124F0(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_002124F8(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -1099,7 +1094,6 @@ int func_00212638(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212640(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -1177,7 +1171,6 @@ void func_00212888(int n)
     D_00325670 = 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212938(void)
 {
     TOSeqStartScene(2, D_00570C38);

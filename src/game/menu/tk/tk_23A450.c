@@ -432,7 +432,6 @@ int func_0023B238(int id)
 
 extern s16 D_003261DC;
 void func_00226E90(FlagRec *r);
-void func_00226890(int id, int x, int y, int f);
 
 void func_0023B298(Task *t, int x, int y, int i, int b, u16 *tbl)
 {
