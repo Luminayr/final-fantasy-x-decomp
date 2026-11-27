@@ -512,8 +512,8 @@ void func_00293160(void) {
 void func_00293168(void) {
 }
 
-int func_00293170(void) {
-    return (int)pppAlloc(); /* DEBT(CAST): returns the block pointer as int */
+void *func_00293170(HHead *h, int size) {
+    return pppAlloc(h, size);
 }
 
 void func_00293190(void) {

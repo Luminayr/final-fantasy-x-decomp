@@ -11,7 +11,7 @@ void SndSepClearAll(void)
     func_00252548(-1);
 }
 
-void func_002D7C28(void) {
+void func_002D7C28(int unused) {
 }
 
 void SndSepClear(int handle)

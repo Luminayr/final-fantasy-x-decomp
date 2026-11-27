@@ -3274,7 +3274,8 @@ void func_00293140(void);
 void func_00293158(void);
 void func_00293160(void);
 void func_00293168(void);
-int func_00293170(void); /* DEBT(TYPE): asm reads (int a, int b) */
+struct HHead;
+void *func_00293170(struct HHead *h, int size);
 void func_00293190(void);
 void func_00293198(void);
 void func_00293DA8(void);
@@ -3373,7 +3374,7 @@ u16 *func_002A1680(ScriptThread *th, u16 *pc);
 void MsDamageSetMotion(int a, int b, int c);
 void func_00266EB8(ObjTable *tbl, void *obj, void *cb, void *arg);
 void func_00266EE8(ObjTable *t, char *p);
-void *pppAlloc(); /* DEBT(TYPE): (HHead *h, int size); unprototyped because func_00293170 passes no arguments */
+void *pppAlloc(struct HHead *h, int size);
 /* per-frame callback: (script memory, event record, table entry, result out) */
 typedef void (*EvFrameCb)(char *base, void *ev, void *entry, int *out);
 int func_0027F180(char *base, void *ev, EvFrameCb cb, u16 *work, int a, int b, int c);
@@ -3725,7 +3726,7 @@ void SndSepVolumeTranslate(int handle, int a, int b);
 void func_002D7B28(int handle, int a);
 void func_002D7B80(int handle, int a, int b);
 void SndSepStop(int handle);
-void func_002D7C28(); /* DEBT(TYPE): callee takes 1 arg(s) per its callers */
+void func_002D7C28(int unused);
 void SndSepClear(int handle);
 int SndSyncTrans(int a);
 int SndSyncWaveTrans(int a);
@@ -4010,7 +4011,7 @@ void func_001921A8(void);
 
 void func_00175F58(void *p);
 
-s32 func_0011D718(); /* DEBT(TYPE): some callers pass no arguments */
+s32 func_0011D718(s32 a, s32 b);
 
 /* allocator taking (size, kind, source-file string, line) */
 void *user_malloc(int size, int kind, const char *file, int line);
