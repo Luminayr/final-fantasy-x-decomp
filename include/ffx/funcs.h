@@ -808,7 +808,7 @@ int func_001506B8(void);
 int func_00150700(void);
 int func_00150708(void);
 void func_00151100(void);
-int func_00151730(void);
+int func_00151730(Actor *a);
 int func_00153138(void);
 int func_00153198(void);
 int func_00153CA8(void);
@@ -1303,7 +1303,7 @@ void func_00111AC8(void);
 int func_00115F98(void);
 void func_00116388(void);
 void Sg_MemDump(); /* DEBT(TYPE): asm reads (int a); C callers c_14F628.c:120 pass 0 */
-Chr *AtelGetCharHandle(); /* DEBT(TYPE): asm is `lw v0,0x9C(a0)` (a0 = Actor *), but C wrapper func_00151730(void) forwards a0 unprototyped */
+Chr *AtelGetCharHandle(Actor *a);
 u16 func_0014AC00(void);
 u16 func_0014AF20(void);
 void func_00154390(void);

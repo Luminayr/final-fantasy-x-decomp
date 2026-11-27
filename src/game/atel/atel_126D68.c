@@ -290,9 +290,9 @@ float func_00127578(Actor *a, void *op, ScriptCtx *ctx)
     return v;
 }
 
-int func_001275C0(void)
+Chr *func_001275C0(Actor *a)
 {
-    return AtelGetCharHandle();
+    return AtelGetCharHandle(a);
 }
 
 u8 func_001275E0(Chr *chr)

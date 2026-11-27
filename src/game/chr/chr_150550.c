@@ -108,14 +108,14 @@ int func_00150838(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-void func_00150860(void)
+void func_00150860(Actor *a)
 {
-    AtelGetCharHandle();
+    AtelGetCharHandle(a);
 }
 
-int func_00150868(void)
+int func_00150868(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (c == 0) {
         return 0;

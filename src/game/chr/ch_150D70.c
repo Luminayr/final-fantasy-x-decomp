@@ -132,9 +132,9 @@ int func_00151108(Actor *a)
     return c->b742 ? 0 : 5;
 }
 
-int func_00151140(void)
+int func_00151140(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (c == 0) {
         return 0;
@@ -142,9 +142,9 @@ int func_00151140(void)
     return c->b742 != 0;
 }
 
-int func_00151170(void)
+int func_00151170(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (!c) {
         return 0;
@@ -337,8 +337,8 @@ int func_001516D0(Actor *a, void *op, ScriptCtx *ctx)
     return Ch_EnClip(chr, v1);
 }
 
-int func_00151730(void) {
-    AtelGetCharHandle();
+int func_00151730(Actor *a) {
+    AtelGetCharHandle(a);
     return 0;
 }
 
@@ -420,9 +420,9 @@ int func_00151968(Actor *a, void *op, ScriptCtx *ctx)
     return func_00121AA0(chr);
 }
 
-int func_001519B0(void)
+int func_001519B0(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (!c) {
         return 0;

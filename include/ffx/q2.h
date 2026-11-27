@@ -407,7 +407,7 @@ int func_00150710(Actor *a, void *op, ScriptCtx *ctx);
 int func_00150770(Actor *a, void *op, ScriptCtx *ctx);
 int func_00150810(Actor *a, void *op, ScriptCtx *ctx);
 int func_00150838(Actor *a, void *op, ScriptCtx *ctx);
-void func_00150860(void);
+void func_00150860(Actor *a);
 int func_00150A10(Actor *a, void *op, ScriptCtx *ctx);
 int func_00150BA0(Actor *a, void *op, ScriptCtx *ctx);
 int func_00150C50(Actor *a, void *op, ScriptCtx *ctx);

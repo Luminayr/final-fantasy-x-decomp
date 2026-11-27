@@ -6,9 +6,9 @@
 #include "ffx/s1.h"
 #include "ffx/u1.h"
 
-int func_001508A0(void)
+int func_001508A0(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (c == 0) {
         return 0;
@@ -16,9 +16,9 @@ int func_001508A0(void)
     return c->b742 != 0;
 }
 
-int func_001508D0(void)
+int func_001508D0(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (!c) {
         return 0;
