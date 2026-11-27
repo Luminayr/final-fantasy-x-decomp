@@ -190,18 +190,15 @@ void TODrawBtlWindow(void)
         TOBtlDrawCtbWindow(D_0032436E, D_00324370);
         for (i = 0; i < 8; i++) {
             if (D_003249C0[i].state >= 3) {
-                void (*fn)(R4Rec *) = *(void (**)(R4Rec *))((u8 *)&D_003249C0[i] + 0x80); /* DEBT(CAST): draw cb at R4Rec+0x80 */
+                void (*fn)(R4Rec *) = D_003249C0[i].f80;
                 if (fn != 0) {
                     fn(&D_003249C0[i]);
                 }
             }
         }
         func_00218330();
-        {
-            u8 *t = (u8 *)&toTarget; /* DEBT(CAST): toTarget+0x124 */
-            func_00218A78(*(u16 *)(t + 0x124), 0x14, 0x46);
-            TOBtlDrawInfoWinMes(*(u16 *)(t + 0x124));
-        }
+        func_00218A78(toTarget.h124, 0x14, 0x46);
+        TOBtlDrawInfoWinMes(toTarget.h124);
     }
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     TOSeqDraw(2, 1);
@@ -464,7 +461,7 @@ int TOBtlSetPrevAction(void)
     return 1;
 }
 
-void func_00215360() /* DEBT(TYPE): old-style definition; TOBtlFinishCommand passes an argument */
+void func_00215360(int unused)
 {
     D_00692038 = 0;
     func_002EF0D0(D_00690678, 0, 0x20);
@@ -693,20 +690,20 @@ void func_002159A8(int idx, int a1, int cmd)
     r->b2 = 0;
     switch (cmd) {
     case 0xFE:
-        ((u8 *)r)[0xB] = 0; /* DEBT(CAST): R4Rec fields at +6, +A, +B, +C, +94 */
-        ((u8 *)r)[0xA] = 1;
+        r->bB = 0;
+        r->bA = 1;
         __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): keep sb +0xB before sh +0x6 */
-        *(s16 *)((u8 *)r + 6) = 0;
+        r->h6 = 0;
         break;
     case 0xFFFE:
-        *(s16 *)((u8 *)r + 6) = 0xD;
-        ((u8 *)r)[0xA] = 1;
-        ((u8 *)r)[0xB] = 0;
+        r->h6 = 0xD;
+        r->bA = 1;
+        r->bB = 0;
         break;
     case 0xFFFF:
-        *(s16 *)((u8 *)r + 6) = 0xC;
-        ((u8 *)r)[0xA] = 1;
-        ((u8 *)r)[0xB] = 0;
+        r->h6 = 0xC;
+        r->bA = 1;
+        r->bB = 0;
         break;
     default:
         {
@@ -715,23 +712,23 @@ void func_002159A8(int idx, int a1, int cmd)
             R4Rec *r2 = &D_003249C0[idx];
             R4Rec *cur = &D_003249C0[D_00325020];
 
-            *(s16 *)((u8 *)r2 + 6) = com[0x17];
-            ((u8 *)r2)[0xB] = 0;
-            ((u8 *)r2)[0xA] = 1;
-            if (*(volatile u16 *)((u8 *)cur + 0xC) == 0x311E) { /* DEBT(ORDER): reload +0xC after +0xA store */
+            r2->h6 = com[0x17];
+            r2->bB = 0;
+            r2->bA = 1;
+            if (*(volatile u16 *)&cur->hC == 0x311E) { /* DEBT(ORDER): reload hC after the bA store */
                 D_003249A4 = 0x100;
-                ((u8 *)cur)[0xA] = 2;
+                cur->bA = 2;
             }
-            if (*(u16 *)((u8 *)cur + 0xC) == 0x3029) {
+            if (cur->hC == 0x3029) {
                 D_003249A4 = 0x10000;
-                *(s16 *)((u8 *)cur + 0x94) = 2;
+                cur->h94 = 2;
             }
         }
         break;
     }
     {
         R4Rec *r3 = &D_003249C0[idx];
-        func_00215B78((R4Wk *)r3, *(s16 *)((u8 *)r3 + 6));
+        func_00215B78((R4Wk *)r3, r3->h6);
         func_002105D0((R4Task *)r3);
         TOBtlSetCallback((R4Task *)r3);
     }
