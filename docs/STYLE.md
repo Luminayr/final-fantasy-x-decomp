@@ -18,6 +18,7 @@ When a byte match currently relies on a workaround, mark it on the same line or 
 |---|---|
 | `CAST` | Raw cast or offset arithmetic where the underlying struct type is not yet modeled |
 | `FAKE` | Temporary variable, parameter, or qualifier introduced solely to steer register allocation |
+| `REG` | Variable pinned to a hard register (`register T x __asm__("$N")`) to reproduce the original allocation |
 | `ORDER` | Statements or declarations ordered specifically to match instruction scheduling or register allocation |
 | `PADDING` | Dummy stack locals or struct fields needed only to match frame or struct size |
 | `GOTO` | `goto` used where structured control flow is likely the original form |
