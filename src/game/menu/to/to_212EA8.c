@@ -18,7 +18,6 @@ int func_00212EA8(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212EB0(void)
 {
     TOSeqStartScene(2, D_00570CC0);
@@ -472,13 +471,12 @@ s32 func_00213F70(R4Walk *o)
     return 0;
 }
 
-/* DEBT(CAST): value member holds a handler address */
 int func_00213FF0(FrameCounter *c)
 {
     c->frame++;
     if (c->frame >= 4) {
         c->frame = 0;
-        c->value = (s32)func_00214028;
+        c->value = func_00214028;
     }
     return 0;
 }

@@ -318,7 +318,7 @@ Task *func_0023DA90(int v) {
     D_0069A64C = t;
     t->ext[0] = v;
     t->cb = func_0023D990;
-    t->x0C = (s32)func_0023D748; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0023D748;
     t->x10 = (s32)func_0023D750;
     t->x14 = (s32)func_0023DA88;
     t->b3E = 1;
@@ -840,7 +840,7 @@ Task *func_0023E938(s32 arg0) {
     }
     temp_2->ext[0] = arg0;
     temp_2->cb = func_0023E928;
-    temp_2->x0C = (s32) TkMenuCtrlSelFileWindow;
+    temp_2->x0C = TkMenuCtrlSelFileWindow;
     temp_2->x10 = (s32) &_m2c_func_0023E938_func_0023E798;
     temp_2->x14 = (s32) func_0023E930;
     temp_2->x1C = (s32) &_m2c_func_0023E938_func_0023DB30;

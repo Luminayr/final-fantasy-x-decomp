@@ -199,7 +199,6 @@ void _func_001F3808(void *text, int x, int y, int color) __asm__("func_001F3808"
 void _func_001BFEA8(int a) __asm__("func_001BFEA8");
 int _func_001BFE30(int a) __asm__("func_001BFE30");
 void _MsSetBtlCommand(void *a, int b, int c) __asm__("MsSetBtlCommand");
-void _func_00215360(int a) __asm__("func_00215360");
 void _func_002184B8(void) __asm__("func_002184B8");
 void _func_0020DC78(int a) __asm__("func_0020DC78");
 
@@ -448,7 +447,6 @@ int func_00210D10(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00210D18(void)
 {
     TOSeqStartScene(2, D_00570C08);
@@ -540,7 +538,7 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
             _w_D_003250D8 = bit;
             _cmd_D_003252A8.w10 = bit;
             _MsSetBtlCommand(&_cmd_D_003252A8, 0, 0);
-            _func_00215360(_h_D_003252A4);
+            func_00215360(_h_D_003252A4);
             _func_002184B8();
             _func_0020DC78(2);
             _h_D_003252A4 = 0xFF;
@@ -618,7 +616,6 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
     }
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_002114A0(void)
 {
     TOSeqStartScene(2, D_00570C20);
@@ -710,7 +707,7 @@ void _TOBtlGetRightPad(MenuListLocal *o)
             _w_D_003250D8 = bit;
             _cmd_D_003252A8.w10 = bit;
             _MsSetBtlCommand(&_cmd_D_003252A8, 0, 0);
-            _func_00215360(_h_D_003252A4);
+            func_00215360(_h_D_003252A4);
             _func_002184B8();
             _func_0020DC78(2);
             _h_D_003252A4 = 0xFF;
@@ -798,7 +795,6 @@ int func_00211C30(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00211C38(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -980,7 +976,6 @@ void func_00212288(int p, int x, int y)
     TOBtlDrawParamPlate(p, x + D_0032436A, y + D_0032436C);
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212338(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -1043,7 +1038,6 @@ int func_002124F0(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_002124F8(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -1099,7 +1093,6 @@ int func_00212638(void)
     return 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212640(void)
 {
     TOSeqStartScene(2, D_00570C38);
@@ -1177,7 +1170,6 @@ void func_00212888(int n)
     D_00325670 = 0;
 }
 
-/* DEBT(CAST): message strings are passed to int parameters (prototype not yet typed) */
 int func_00212938(void)
 {
     TOSeqStartScene(2, D_00570C38);

@@ -148,7 +148,6 @@ extern u8 D_0066B5A0[];
 extern u8 D_0066BDA0[];
 extern u8 D_00323910[];
 extern s8 D_00323958;
-extern void _void_func_00214650(void) __asm__("func_00214650"); /* DEBT(TYPE): funcs.h declares as int */
 void func_0020B710(void);
 
 void TOInit(void)
@@ -215,7 +214,7 @@ void TOInit(void)
     }
     TODapsInit();
     TOMenuInit();
-    _void_func_00214650();
+    func_00214650();
     D_00323958 = 0;
 }
 
@@ -633,7 +632,7 @@ void func_0020A7B8(void)
 void func_0020A818(void) {
 }
 
-int TOInitMessageWindow(int i) /* DEBT(TYPE): declared int, no return value in the asm */
+void TOInitMessageWindow(int i)
 {
     func_002EF0D0(D_0068F0A8[i], 0, 0x1C);
     R4PT(i)->p10 = func_00209538(i);

@@ -763,7 +763,7 @@ void TkMenuAppearMainCmdWindow(int flag, int mode)
     }
     t = func_00243400();
     D_0069BCE0 = t;
-    t->x0C = (s32)func_0024AE90;
+    t->x0C = func_0024AE90;
     t->x10 = (s32)func_0024B140;
     t->b36 = 2;
     t->b3E = 7;

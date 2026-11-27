@@ -434,7 +434,7 @@ Task *func_002388A0(void)
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = (s32)func_00238440; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00238440;
     t->x10 = (s32)func_00238718;
     t->x14 = (s32)func_00238898;
     t->x30 = D_00693FF0;
@@ -584,7 +584,7 @@ void func_00238DF0(void)
     one = 1;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = (s32)func_00238968; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00238968;
     t->x10 = (s32)func_00238C48;
     t->x14 = (s32)func_00238DC8;
     t->x1C = (s32)func_00238DD0;
@@ -702,7 +702,7 @@ Task *func_002390D8(Task *src)
     Task *t = func_00243400();
     u16 *tbl = func_00228220(D_00694080, D_0069408C);
 
-    t->x0C = (s32)func_00238EC0; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00238EC0;
     t->x10 = (s32)func_00239070;
     t->b3E = 4;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
@@ -820,7 +820,7 @@ Task *func_002393D8(Task *src)
     func_00228220(D_00694080, D_0069408C);
     id = SYS_TBL[src->x48].h0;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x0C = (s32)func_002391C8; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_002391C8;
     t->x10 = (s32)func_00239370;
     t->x14 = (s32)func_002393D0;
     t->b3E = 4;
@@ -924,7 +924,7 @@ Task *func_002397D8(void) {
     Task *t = func_00243400();
 
     t->b3E = 1;
-    t->x0C = (s32)func_002396F0; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_002396F0;
     t->x10 = (s32)func_002396F8;
     t->x14 = (s32)func_002397A8;
     D_00693FE0 = t;

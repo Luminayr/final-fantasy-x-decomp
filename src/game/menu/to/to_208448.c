@@ -73,7 +73,7 @@ int func_00208618(UiWidget *w)
     w->cur[2] = w->target[0] + w->f06 * w->scale / 4096;
     if (w->cur[2] >= w->target[2]) {
         w->phase = 2;
-        w->result = (s32)func_002086A8; /* DEBT(CAST): result holds the next callback */
+        w->result = func_002086A8;
         return 1;
     }
     return 0;
@@ -93,7 +93,7 @@ int func_002086B0(UiWidget *w)
     w->cur[2] = w->target[0] + w->f06 * w->scale / 4096;
     if (w->cur[2] <= w->target[0]) {
         w->phase = 4;
-        w->result = (s32)func_00208730; /* DEBT(CAST): result holds the next callback */
+        w->result = func_00208730;
         return 1;
     }
     return 0;

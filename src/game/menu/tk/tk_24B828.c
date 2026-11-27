@@ -453,7 +453,7 @@ void func_0024C7D8(void)
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = (s32)func_0024C438; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0024C438;
     t->x10 = (s32)func_0024C670;
     t->x14 = (s32)func_0024C7D0;
     t->b3E = one;
@@ -1264,7 +1264,7 @@ void func_0024E1C0(s32 a, s32 b, s32 c) {
     }
     temp_2->ext[1] = b;
     temp_2->cb = func_0024DA50;
-    temp_2->x0C = (s32) &_m2c_func_0024E1C0_func_0024DA58;
+    temp_2->x0C = (void (*)())&_m2c_func_0024E1C0_func_0024DA58;
     temp_2->ext[2] = c;
     temp_2->ext[0] = a;
     temp_2->x10 = (s32) &_m2c_func_0024E1C0_func_0024DCD0;

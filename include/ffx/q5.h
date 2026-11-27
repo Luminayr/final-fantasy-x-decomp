@@ -443,7 +443,7 @@ void TOOpenWindow(int i);
 
 void TOOpenMessage(int i);
 
-extern u8 D_0068FA60[];
+extern char D_0068FA60[]; /* text with inline control codes (8 = locate), built by to_20E8A0.c */
 
 extern s16 D_00690262;
 
