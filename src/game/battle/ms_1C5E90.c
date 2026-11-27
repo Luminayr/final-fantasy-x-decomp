@@ -145,7 +145,7 @@ extern int MsLimitTypeDamageCheck(int, void *, int, void *, int, int, int);
 extern void MsSubMP(int, BtlChr *, int, int, int, int, int);
 extern void MsSubCTB(int, BtlChr *, int, int, int, int);
 extern int MsLimitTypeStatusCheck(int, void *, int, void *, int, int);
-extern int func_001C7718(int, BtlChr *);
+extern int func_001C7718(int, BtlChr *, int);
 extern int MsStoneProcess(int, BtlChr *);
 extern int func_001C88D8(int, BtlChr *, int, int, int, int, int);
 extern int func_001C87D8(int, BtlChr *, int);
@@ -283,7 +283,7 @@ int func_001C6050(int a0, int a1, int id, int *out, int flags)
                 }
                 chr->bA8E = (chr->h2C6 >> 2) & 1;
                 if ((chr->h2C6 & 1) != old_dead) {
-                    ((int (*)(int, BtlChr *, int))func_001C7718)(id, (BtlChr *)chr, a0);
+                    func_001C7718(id, (BtlChr *)chr, a0);
                 }
                 if (((chr->h2C6 >> 2) & 1) != old_stone) {
                     MsStoneProcess(id, (BtlChr *)chr);
@@ -832,7 +832,7 @@ int MsBlowProcess(int a, BtlChr *c) {
     return r;
 }
 
-int func_001C7718(int a, BtlChr *c) {
+int func_001C7718(int a, BtlChr *c, int unused) {
     int r;
     if ((c->f2C6 & 1) != 0) {
         c->f290 = 0;

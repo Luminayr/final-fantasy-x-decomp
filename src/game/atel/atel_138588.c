@@ -1090,7 +1090,7 @@ int *func_0013A470(int id) {
 
 int func_0013A490(int id) {
     Actor *a = AtelGetBasicWork(id);
-    int v = (*(u32 *)&a->flags34 >> 10) & 7; /* DEBT(CAST): 3-bit field at bit 10 of the flag word */
+    int v = (a->flags34.u >> 10) & 7;
     int n;
 
     if (v >= 0) {

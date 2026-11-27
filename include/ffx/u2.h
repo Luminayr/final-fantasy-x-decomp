@@ -17,7 +17,7 @@ float func_002E93A0(float a); /* DEBT(NAME): libm-like helper (atan?) */
 int func_001A65E0(int id);
 
 /* c_1E08F0 */
-void MsSystemMessageOpen(int a);
+int MsSystemMessageOpen(int a);
 
 /* c_1C7090 */
 void MsThreatProcess(int id, BtlChr *c);

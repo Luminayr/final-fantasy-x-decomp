@@ -3,7 +3,6 @@
 #define func_001B0528 _hdr_func_001B0528
 #define func_001B0940 _hdr_func_001B0940
 #define MsBtlReadSetScene _hdr_MsBtlReadSetScene
-#define MsBtlReadMonsterProcess _hdr_MsBtlReadMonsterProcess
 #define MsGetChrEscapePos _hdr_MsGetChrEscapePos
 #include "common.h"
 #include "ffx/r2.h"
@@ -13,7 +12,6 @@
 #include "ffx/v2.h"
 #include "ffx/t2.h"
 #undef MsGetChrEscapePos
-#undef MsBtlReadMonsterProcess
 #undef MsBtlReadSetScene
 #undef func_001B0940
 #undef func_001B0528
@@ -739,7 +737,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
     }
 }
 
-void MsBtlReadMonsterProcess(int id) {
+void MsBtlReadMonsterProcess(int id, int mode) {
     BtlChr *c = MsGetChr(id);
     int f04 = c->f04;
     if (c->fE != 0xFFFF && (s8)c->pad24[0] != 0) {
@@ -925,7 +923,7 @@ void MsBtlReadCueManage(void)
                     break;
                 case 3:
                 case 7:
-                    ((void (*)(int, int))MsBtlReadMonsterProcess)(id, mode);
+                    MsBtlReadMonsterProcess(id, mode);
                     break;
                 case 4:
                     MsBtlWeaponRegist(q->b4, ((s8 *)c2)[0xABD], 0);

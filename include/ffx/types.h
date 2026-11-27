@@ -463,7 +463,8 @@ typedef struct ActorFlags {
     unsigned b22 : 1;
     unsigned b23 : 4;
     unsigned b27 : 1;
-    unsigned b28 : 3;
+    unsigned b28 : 1;
+    unsigned f29 : 2; /* motion groups present (AtelEventRemoveForBattle) */
     unsigned b31 : 1;
 } ActorFlags;
 
@@ -471,6 +472,7 @@ typedef union ActorFlagWord {
     ActorFlags b;
     float f; /* DEBT(FAKE): union member only so the type-based alias analysis keeps float stores before flag updates */
     s32 w; /* whole word, for updates of bits that have no single member (bit 7 lies inside b6) */
+    u32 u; /* whole word, for unsigned reads of sub-fields (bits 10..12 lie inside b6) */
 } ActorFlagWord;
 
 typedef union GameFlags {
@@ -550,7 +552,7 @@ typedef struct Actor {
     /* 0x090 */ struct ObjNodeR *node90; /* DEBT(NAME): list passed to func_001426F0/00142218. */
     /* 0x094 */ u8 pad94[8];
     /* 0x09C */ Chr *ptr9C;
-    /* 0x0A0 */ u8 padA0[4];
+    /* 0x0A0 */ s32 wA0; /* hide-event state saved by AtelEventRemoveForBattle */
     /* 0x0A4 */ s32 wA4; /* DEBT(NAME): argument passed to func_00102288. */
     /* 0x0A8 */ u16 hA8;
     /* 0x0AA */ u8 stateAA;
@@ -574,11 +576,10 @@ typedef struct Actor {
     /* 0xAF0 */ int wAF0;
     /* 0xAF4 */ Chr *chrAF4[2]; /* characters bound by func_00127260, freed by func_0014B0B0 */
     /* 0xAFC */ int valueAFC[2]; /* DEBT(TYPE): indexed words, ending at hB04. */
-    /* 0xB04 */ u16 hB04;
-    /* 0xB06 */ u16 hB06;
+    /* 0xB04 */ u16 hB04[2]; /* data ids of chrAF4[] */
     /* 0xB08 */ u32 wB08;
     /* 0xB0C */ u32 wB0C;
-    /* 0xB10 */ u8 padB10[4];
+    /* 0xB10 */ s32 wB10;
     /* 0xB14 */ u16 hB14;
     /* 0xB16 */ s16 hB16;
     /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
