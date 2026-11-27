@@ -1354,7 +1354,8 @@ typedef struct BtlChr {
     u8 f9E4;
     u8 f9E5;
     u8 f9E6;
-    u8 pad9E7[0x5];
+    u8 pad9E7[0x1];
+    s32 f9E8;
     float f9EC;
     float f9F0;
     u8 pad9F4[0xC];

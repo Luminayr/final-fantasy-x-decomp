@@ -268,10 +268,10 @@ void func_0014D2F8(int a, int idx, int v0, int v1, int dur)
 
 void func_0014D3F0(int a, int b, int c)
 {
-    int v1;
-    int v2;
+    Ent24 *v1;
+    u8 *v2;
 
-    v1 = (int)func_0014CF88(a); /* DEBT(CAST): func_0014D0D8 takes the record as an int */
+    v1 = func_0014CF88(a);
     v2 = func_0014CFB8(b, 0, c);
     func_0014D0D8(v1, 1, func_0014CFB8(b, 1, c), v2);
 }

@@ -542,26 +542,23 @@ int func_001E3518(int arg, BtlChr *c) {
     return r;
 }
 
-s32 _m2c_func_001E35D8_func_001E3698(s32, BtlChr *, s32, s32) __asm__("func_001E3698");
-/* DEBT(CAST) */
-s32 func_001E35D8(s32 a, s32 b, float x, float y) {
-    BtlChr *temp_2;
-    s32 temp_16;
-    s32 var_18;
+int func_001E3698(int id, BtlChr *chr, int flag, int unused);
 
-    temp_16 = a & 0xFF;
-    temp_2 = MsGetChr(temp_16);
-    var_18 = 0;
-    if (temp_2->f9E4 != 0) {
-        temp_2->f9F0 = y;
-        temp_2->f9E4 = 0;
-        (*(s32 *)((u8 *)(temp_2) + (0x9E8))) = b;
-        var_18 = 1;
-        temp_2->f9EC = x;
-        _m2c_func_001E35D8_func_001E3698(temp_16, temp_2, b, (s32) x);
-        MsAtelRequestMagicCamera(0, temp_16, 0, 0x88, 0xFFFF, 0, 1, 0, 0);
+s32 func_001E35D8(s32 a, s32 b, float x, float y) {
+    s32 id = a & 0xFF;
+    BtlChr *c = MsGetChr(id);
+    s32 r = 0;
+
+    if (c->f9E4 != 0) {
+        c->f9F0 = y;
+        c->f9E4 = 0;
+        c->f9E8 = b;
+        r = 1;
+        c->f9EC = x;
+        func_001E3698(id, c, b, x);
+        MsAtelRequestMagicCamera(0, id, 0, 0x88, 0xFFFF, 0, 1, 0, 0);
     }
-    return var_18;
+    return r;
 }
 
 typedef struct {
@@ -616,7 +613,7 @@ extern int MsCalcDamage(int, void *, int, void *, void *, int, void *, int, int 
 extern u8 *MsGetTargetRandomList(int, int *, int);
 extern int MsCalcDrainResult(int, void *, void *, void *, int *, int);
 
-int func_001E3698(int id, BtlChr *chr, int flag)
+int func_001E3698(int id, BtlChr *chr, int flag, int unused)
 {
     s8 hits[31];
     s32 drain[4];
