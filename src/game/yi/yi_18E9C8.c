@@ -117,7 +117,7 @@ int func_0018EE58(Actor *a, void *op, ScriptCtx *ctx) {
     n2 = AtelPopStackInteger(a, ctx);
     n1 = AtelPopStackInteger(a, ctx);
     n0 = AtelPopStackInteger(a, ctx);
-    ((void (*)(int, int, int, int))func_0019D2D8)(n0, n1, n2, n3); /* DEBT(TYPE): called with four arguments, declared with three */
+    func_0019D2D8(n0, n1, n2, n3);
     return 1;
 }
 

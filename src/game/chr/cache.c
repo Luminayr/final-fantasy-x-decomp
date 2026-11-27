@@ -24,7 +24,7 @@ void func_00110D28(s32 v)
     D_0057F5E0 = v;
 }
 
-s32 func_00110D38(void *p) /* DEBT(TYPE): returns nothing */
+void func_00110D38(void *p)
 {
     Handle *h = p;
 

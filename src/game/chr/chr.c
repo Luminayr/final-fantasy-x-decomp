@@ -1591,8 +1591,7 @@ void func_001037E8(void)
     }
 }
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-int Ch_FunctionHistoryDump(void)
+void Ch_FunctionHistoryDump(void)
 {
     int idx = D_0057CE8C - 1;
     int i;

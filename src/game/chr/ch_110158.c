@@ -212,8 +212,7 @@ void func_00110568(Chr *chr, float v)
     chr->f178 = v;
 }
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-s32 Ch_EnMapID(Chr *chr, int v)
+void Ch_EnMapID(Chr *chr, int v)
 {
     FLAGS_SET(chr, 7, 1 - v);
     if (FLAGS_BIT(chr, 7)) {

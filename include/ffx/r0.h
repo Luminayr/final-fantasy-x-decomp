@@ -68,7 +68,7 @@ typedef struct R0Sort { u8 pad00[4]; s32 w04; u8 pad08[4]; u8 b0C; } R0Sort; /* 
 
 void func_002E9C18(int a);
 void func_0011BE48(void);
-void SgStrdupD(int a, int b);
+void SgStrdupD(int argc, char **argv);
 void Sg_MainInit(void);
 void Sg_MainLoop(void);
 /* the original caller passes a second argument that func_0011CB08 ignores */

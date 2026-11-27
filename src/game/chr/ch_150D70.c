@@ -321,7 +321,7 @@ int func_00151670(Actor *a, void *op, ScriptCtx *ctx)
     if (c == 0) {
         return 0;
     }
-    return ((int (*)(Chr *, int))func_001108B8)(c, v); /* DEBT(CAST): the original call passes v without narrowing it to s8 */
+    return func_001108B8(c, v);
 }
 
 int func_001516D0(Actor *a, void *op, ScriptCtx *ctx)
