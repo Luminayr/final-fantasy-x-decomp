@@ -296,8 +296,8 @@ extern s32 D_005803D0;
 extern s32 D_005803D4;
 extern s16 D_005803DE;
 extern s16 D_005803EE;
-extern u16 D_005803FC;
-extern u16 D_0058040C;
+extern u16 D_005803FC; /* D_005803F8.h4 (u16 counter written by Sg_Flash), declared separately */
+extern u16 D_0058040C; /* h4 of the filter FxSlot at D_00580408 (written by Sg_FilterAdd), declared separately */
 extern s16 D_0058041C;
 extern s32 D_00580444;
 extern s8 D_0058044E;
