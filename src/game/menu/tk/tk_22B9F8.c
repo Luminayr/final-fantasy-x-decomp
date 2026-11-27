@@ -166,7 +166,7 @@ void func_0022BF20(int a, int b)
     t->b3F = 2;
     t->b3E = 1;
     t->b42 = 1;
-    t->x0C = (s32)TkMenuCtrlSelFileWindow;
+    t->x0C = TkMenuCtrlSelFileWindow;
     t->x10 = (s32)func_0022BDB8;
     t->x14 = (s32)func_0022BF08;
     t->x1C = (s32)func_0022BF18;

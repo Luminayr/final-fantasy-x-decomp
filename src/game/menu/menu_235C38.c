@@ -141,7 +141,7 @@ s32 func_00235F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     temp_2 = func_00243400();
     D_0032602C = temp_2;
-    temp_2->x0C = (s32) &func_00235C38;
+    temp_2->x0C = func_00235C38;
     temp_2->x10 = (s32) &func_00235DC8;
     temp_2->x14 = (s32) func_00235F48;
     temp_2->cb = 0;

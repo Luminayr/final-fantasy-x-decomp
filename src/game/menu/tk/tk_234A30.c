@@ -508,11 +508,11 @@ void func_00235718(int x, int y, int idx)
     }
 }
 
-int func_002359F8() /* DEBT(TYPE): declared int (), no value returned; a caller passes an argument */
+void func_002359F8(int unused)
 {
     int i;
 
-    for (i = 0; i < *(int *)&D_00693F6C; i++) { /* DEBT(CAST): q6.h declares it u8, read as a word */
+    for (i = 0; i < D_00693F6C; i++) {
         func_00235718(0, 0, i);
         ((int (*)(void))graphicUiRemapY2)(); /* DEBT(CAST): the original call site sees an int-returning declaration */
     }

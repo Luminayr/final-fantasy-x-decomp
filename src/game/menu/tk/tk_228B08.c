@@ -634,7 +634,7 @@ Task * func_0022ADB0(void)
 {
     Task *t = func_00243400();
 
-    t->x0C = (s32)func_0022ACF0;
+    t->x0C = func_0022ACF0;
     t->x10 = (s32)func_0022ACF8;
     t->x14 = (s32)func_0022ADA8;
     t->b3E = 0x2;
@@ -997,7 +997,7 @@ Task *TkMenuOpenStatusPageWindow(int a, int idx, int c, int d)
     t->ext[3] = a;
     t->ext[4] = k;
     t->cb = cb;
-    t->x0C = (s32)func_0022AE20;
+    t->x0C = func_0022AE20;
     t->x10 = (s32)func_0022B598;
     t->x14 = (s32)func_0022B880;
     t->b3E = prio;

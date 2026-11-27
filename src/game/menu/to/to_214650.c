@@ -33,6 +33,7 @@ void func_00218928(void);
 void TOBtlInitInfoWinMes(void);
 void func_002180A0(void);
 void func_00216FA0(int a);
+extern void _void_func_0021A8F0(void) __asm__("func_0021A8F0"); /* DEBT(TYPE): defined int in to_218A78.c, the caller sees a void callee */
 void TOBtlInitLimitTimer(void);
 
 void func_00214650(void)
@@ -157,10 +158,6 @@ extern s16 D_003252A4;
 extern s16 D_0032436E;
 extern s16 D_00324370;
 
-extern void _void_func_0021A8F0(void) __asm__("func_0021A8F0"); /* DEBT(TYPE): funcs.h declares as int */
-extern void _void_TOBtlDrawActiveChrCursor(int) __asm__("TOBtlDrawActiveChrCursor"); /* DEBT(TYPE): funcs.h declares as int */
-extern void _void_TOBtlDrawCtbWindow(int, int) __asm__("TOBtlDrawCtbWindow"); /* DEBT(TYPE): funcs.h declares as int */
-extern void _void_QuickConfigMenuDraw(void) __asm__("QuickConfigMenuDraw"); /* DEBT(TYPE): funcs.h declares as int */
 
 void TODrawBtlWindow(void)
 {
@@ -189,8 +186,8 @@ void TODrawBtlWindow(void)
     func_0021B9C8();
     _void_func_0021A8F0();
     if (D_00692038 != 0) {
-        _void_TOBtlDrawActiveChrCursor(D_003252A4);
-        _void_TOBtlDrawCtbWindow(D_0032436E, D_00324370);
+        TOBtlDrawActiveChrCursor(D_003252A4);
+        TOBtlDrawCtbWindow(D_0032436E, D_00324370);
         for (i = 0; i < 8; i++) {
             if (D_003249C0[i].state >= 3) {
                 void (*fn)(R4Rec *) = *(void (**)(R4Rec *))((u8 *)&D_003249C0[i] + 0x80); /* DEBT(CAST): draw cb at R4Rec+0x80 */
@@ -208,7 +205,7 @@ void TODrawBtlWindow(void)
     }
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     TOSeqDraw(2, 1);
-    _void_QuickConfigMenuDraw();
+    QuickConfigMenuDraw();
 }
 
 void TOClearBtlWindow(void)

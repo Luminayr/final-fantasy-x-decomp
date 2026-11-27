@@ -18,7 +18,7 @@ int func_00236560(int text, int a, int b, int c)
     D_00326038 = t;
     t->cb = 0;
     t->x1C = 0;
-    t->x0C = (s32)func_00236090; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00236090;
     t->x10 = (s32)func_002362B8;
     t->x14 = (s32)func_00236558;
     t->x30 = 2;
@@ -48,7 +48,7 @@ int func_00236640(int text, int a, int b, int c)
     D_00326038 = t;
     t->cb = 0;
     t->x1C = 0;
-    t->x0C = (s32)func_00236090; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00236090;
     t->x10 = (s32)func_002362B8;
     t->x14 = (s32)func_00236558;
     t->x30 = 2;
@@ -77,7 +77,7 @@ int func_00236720(int text, int a, int b, int c)
     D_00326038 = t;
     t->cb = 0;
     t->x1C = 0;
-    t->x0C = (s32)func_00236090; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00236090;
     t->x10 = (s32)func_002362B8;
     t->x14 = (s32)func_00236558;
     t->x30 = 2;
@@ -107,7 +107,7 @@ int func_00236808(int text, int a, int b, int c)
     D_00326038 = t;
     t->cb = 0;
     t->x1C = 0;
-    t->x0C = (s32)func_00236090; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00236090;
     t->x10 = (s32)func_002362B8;
     t->x14 = (s32)func_00236558;
     t->x30 = 2;

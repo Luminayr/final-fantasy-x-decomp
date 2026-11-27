@@ -439,7 +439,7 @@ Task *TkMn2OpenSummonGrowWindow(void)
     t->x32 = 0;
     t->x34 = 0;
     t->cb = func_0022DDC8;
-    t->x0C = (s32)func_0022DB10; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0022DB10;
     t->x10 = (s32)func_0022D790;
     t->x14 = (s32)func_0022DB08;
     t->b3E = two;
@@ -695,7 +695,7 @@ Task *func_0022E7B8(void)
     t->x32 = 0;
     t->x34 = 0;
     t->cb = func_0022E7A0;
-    t->x0C = (s32)func_0022DF10;
+    t->x0C = func_0022DF10;
     t->x10 = (s32)func_0022E538;
     t->x14 = (s32)func_0022E7A8;
     t->b3E = two;
@@ -1329,7 +1329,7 @@ void func_0022FA48(void)
 
     t->cb = func_0022F9D8;
     D_00693B78 = t;
-    t->x0C = (s32)func_0022F3A8; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0022F3A8;
     t->x10 = (s32)func_0022F918;
     t->x14 = (s32)func_0022F9E0;
     t->x1C = (s32)func_0022F9E8;

@@ -602,7 +602,7 @@ void func_00243548(int owner)
             continue;
         }
         if (t->x0C != 0) {
-            ((void (*)(Task *))t->x0C)(t); /* DEBT(TYPE): Task callback slots are typed s32 */
+            t->x0C(t);
         }
         if (t->b41 == 0) {
             continue;
@@ -651,7 +651,7 @@ void func_002436D0(void)
     }
 }
 
-int TkMenuMainRemoveMenu(int i) /* DEBT(TYPE): declared int, no value returned */
+void TkMenuMainRemoveMenu(int i)
 {
     U4Obj14 *o;
     int j;

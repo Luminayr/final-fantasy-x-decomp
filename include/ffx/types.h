@@ -2121,7 +2121,7 @@ typedef struct Task {
     /* 0x00 */ s32 x00;
     /* 0x04 */ s32 x04;
     /* 0x08 */ void (*cb)();
-    /* 0x0C */ s32 x0C;
+    /* 0x0C */ void (*x0C)(); /* per-frame callback, called with the Task */
     /* 0x10 */ s32 x10;
     /* 0x14 */ s32 x14;
     /* 0x18 */ s32 x18;
