@@ -3698,8 +3698,8 @@ s32 func_002F82E0(s32 tid, ThreadParam *p); /* ReferThreadStatus */
 s32 func_002F83E0(SemaParam *p);
 void func_002F83F0(s32 sema); /* DeleteSema */
 void func_002F8400(s32 sema); /* SignalSema */
-void func_002F8410(s32 sema); /* WaitSema */
-s32 func_002F8420(s32 sema); /* DEBT(NAME): PollSema? (name from call pattern) */
+void func_002F8410(s32 sema); /* iSignalSema (EE syscall -0x43) */
+s32 func_002F8420(s32 sema); /* WaitSema (EE syscall 0x44); PollSema is func_002F8430 (0x45) */
 s32 func_002F8450(s32 sema, SemaParam *p); /* ReferSemaStatus */
 void func_20662E8(s32 a);
 void func_20663D0(s32 a);
