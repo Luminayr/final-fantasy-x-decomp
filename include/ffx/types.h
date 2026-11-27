@@ -1210,7 +1210,7 @@ typedef struct BtlChr {
     s8 f1CD;
     u8 f1CE;
     u8 f1CF;
-    u8 f1D0;
+    s8 f1D0;
     s8 f1D1;
     s8 f1D2;
     u8 pad1D3;
@@ -1974,7 +1974,7 @@ typedef struct GameState {
     s8 f213A;
     s8 f213B;
     s8 f213C;
-    u8 f213D;
+    s8 f213D; /* stone counter (MsStoneMove) */
     u8 pad213E[0x2140 - 0x213E];
     s8 f2140;
     u8 pad2141[0x2147 - 0x2141];

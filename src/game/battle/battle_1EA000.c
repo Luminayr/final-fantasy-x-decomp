@@ -550,7 +550,6 @@ int func_001EB7E8(Actor *a, void *unused, ScriptCtx *ctx)
 extern char D_0056FCB0[];
 extern char D_0056FCC8[];
 void Ch_SetShadeCol(void *, float, float, float, int);
-void _call_110540(void *, float, int) __asm__("func_00110540");
 
 int func_001EB898(Actor *a0, int mask, int a2)
 {
@@ -577,7 +576,7 @@ int func_001EB898(Actor *a0, int mask, int a2)
             chr = c->chr;
             if (chr != 0) {
                 Ch_SetShadeCol(chr, 1.0f, 1.0f, 1.0f, 0);
-                _call_110540(chr, 1.0f, 0);
+                func_00110540(chr, 1.0f, 0);
                 func_00110718(chr, 0);
                 if (a2 != 0) {
                     func_002EF240(D_0056FCB0, chr);

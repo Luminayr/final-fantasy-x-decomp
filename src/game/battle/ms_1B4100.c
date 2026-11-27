@@ -244,7 +244,7 @@ Chr *MsBtlChrRegist(int a, s32 model)
     Ch_SetScale(chr, 7, c->f60, c->f64, c->f68);
     Ch_BindSetScale(chr, c->f6C);
     Ch_SetSp(chr, 0.0f);
-    func_00110540(chr, 0, 1.0f);
+    func_00110540(chr, 1.0f, 0);
     Ch_EffectSetEffectLevel(chr, c->fAEC);
     func_001B4900(c);
     MsSetMotBinAddress(c, c->f17B);
@@ -413,8 +413,8 @@ void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
             func_00110738(hdl, 1);
             func_00110718(hdl, 1);
         } else if (created != 0) {
-            func_00110540(hdl, 0, 0.0f);
-            func_00110540(hdl, 8, 1.0f);
+            func_00110540(hdl, 0.0f, 0);
+            func_00110540(hdl, 1.0f, 8);
         }
         MsAttachWeapon(chr_id, slot);
         if (a1 == 0) {

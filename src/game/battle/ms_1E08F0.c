@@ -107,15 +107,15 @@ void func_001E0A40(int id, int slot, int item) {
 void func_001E0BF0(int id, int a, int b) {
     BtlChr *c = MsGetWeapon(id, a);
     if (c->chr != 0) {
-        func_00110540(c->chr, b, 0.0f);
+        func_00110540(c->chr, 0.0f, b);
     }
 }
 
 void func_001E0C30(int a, int b, int c) {
     Chr *w = MsGetWeapon(a, b)->chr;
     if (w != 0) {
-        func_00110540(w, 0, 0.0f);
-        func_00110540(w, c, 1.0f);
+        func_00110540(w, 0.0f, 0);
+        func_00110540(w, 1.0f, c);
     }
 }
 

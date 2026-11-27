@@ -49,7 +49,7 @@ typedef struct Q4Node { u8 b0; u8 b1; u8 b2; u8 b3; s16 h4; s16 h6; s32 key; str
 /* DEBT(NAME): battle-action style record seen through h14/h16/w1C/h20 by the c_1C3578 damage modifiers */
 typedef struct Q4Act { u8 pad0[0x7]; u8 b07; u8 pad8[0xC]; u16 h14; u16 h16; u8 pad18[2]; u16 h1A; u32 w1C; u16 h20; u8 pad22[5]; u8 b27; } Q4Act;
 typedef struct Q4Flags { u8 pad0[0xA]; u8 b0A; u8 b0B; u8 pad0C; u8 b0D; u8 b0E; u8 b0F; u8 b10; } Q4Flags; /* DEBT(NAME) */
-void func_00110540(Chr *chr, int b, float f);
+void func_00110540(Chr *chr, float v, s32 frames);
 
 typedef struct Q4Ent12 { s32 w0; s32 w4; u8 f8; u8 chr; u8 state; u8 padB; } Q4Ent12; /* sound transfer queue at D_00662E20 (MsSEPtransRegist): w0/w4 SndSepTrans args, f8 battle-wave flag, chr owner or 0xFF, state 0..2 */
 extern Q4Ent12 D_00662E20[];
@@ -89,7 +89,7 @@ int op_et_eff(int a, int b, int c, int d);
 void Ch_SetPos3(Chr *chr, float x, float y, float z);
 BtlChr *MsGetWeaponSpecial(int kind, int flag);
 extern float D_00318808;
-int MsSetChrSpecular(int id, int a, float f);
+int MsSetChrSpecular(int id, float f, int b);
 void func_001E2560(int id);
 void MsSetChrHeight(int id);
 float MsGetChrHeight(int id);

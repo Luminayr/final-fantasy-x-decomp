@@ -915,7 +915,7 @@ void MsSetChrMoveFlagAll(int flag) {
         BtlChr *c = MsGetChr(i);
         c->fD2 = flag;
         c->fC4 = 0;
-        MsSetChrSpecular(i, 0x1E, 0.0f);
+        MsSetChrSpecular(i, 0.0f, 0x1E);
         if (flag != 0) {
             msSetChrBodyHit(c, 2, 0);
         }

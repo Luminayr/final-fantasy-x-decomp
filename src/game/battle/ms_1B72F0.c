@@ -656,7 +656,7 @@ void MsCommandReturnChrStatusAll(s32 reset)
                 chr->fD4 = 0;
                 chr->fC4 = 0;
                 chr->fC5 = 0;
-                MsSetChrSpecular(id, 0x1E, chr->f44);
+                MsSetChrSpecular(id, chr->f44, 0x1E);
                 func_001B5860(id, 2, 1);
             }
             if ((chr->fA8E != 0) && (chr->fA8F == 0) && (D_003172F0.f2117 == 0) && (MsCheckBtlPos(id, chr, chr->f34) != 0))
