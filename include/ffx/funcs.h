@@ -3476,7 +3476,7 @@ void func_002B4460(s32 a);
 void func_002B44C0(s32 a);
 void func_002B4520(s32 a);
 void func_002B4580(s8 a);
-void op_oef2_set2(char *a);
+void op_oef2_set2(void *a);
 void op_oef2_set2_16(char *a);
 void op_md_tex0_change(s32 a, u64 b); /* packed coordinates, including bits 37..50 */
 s32 op_md_packet_size_check(void);

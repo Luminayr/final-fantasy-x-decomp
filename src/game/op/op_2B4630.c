@@ -26,79 +26,99 @@ typedef struct {
     } pC;
 } Oef2Ent6;
 
-/* DEBT(CAST): raw OEF2 header/table offsets */
+typedef struct {
+    u32 off[16];
+    u16 cnt[16];
+} Oef2Hdr;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 w10;
+    u32 p14;
+    u8 pad18[8];
+} Oef2Ent2;
+
+typedef struct {
+    u8 pad0[2];
+    u16 h2;
+    u32 p4;
+    u8 pad8[8];
+} Oef2Ent3;
+
 void op_oef2_set(void *a, void *b)
 {
-    u8 *dst = (u8 *)a;
-    u8 *src = (u8 *)b;
+    Oef2Hdr *dst = a;
+    Oef2Hdr *src = b;
     s32 i;
     u32 *sp;
-    u8 *dp;
+    u32 *dp;
+    Oef2Ent2 *e2;
+    Oef2Ent3 *e3;
 
     if (((u32)src & 0xF) != 0) {
         func_00120108(D_00575C50);
         func_002EA328(1);
     }
-    if (*(u16 *)(src + 0x40) != 0) {
+    if (src->cnt[0] != 0) {
         return;
     }
-    *(u16 *)(src + 0x40) = 1;
+    src->cnt[0] = 1;
 
-    if (*(u16 *)(src + 0x42) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 4) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 4) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x42); i++, sp++, dp += 4) {
+    if (src->cnt[1] != 0) {
+        sp = (u32 *)(src->off[1] + (u32)src);
+        dp = (u32 *)(dst->off[1] + (u32)dst);
+        for (i = 0; i < src->cnt[1]; i++, sp++, dp++) {
             if (*sp != 0) {
-                *(u32 *)dp = *sp + (u32)src;
+                *dp = *sp + (u32)src;
             }
         }
     }
-    if (*(u16 *)(src + 0x44) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 8) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 8) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x44); i++, dp += 0x20) {
+    if (src->cnt[2] != 0) {
+        sp = (u32 *)(src->off[2] + (u32)src);
+        e2 = (Oef2Ent2 *)(dst->off[2] + (u32)dst);
+        for (i = 0; i < src->cnt[2]; i++, e2++) {
             if (*sp != 0) {
-                *(u32 *)(dp + 0x14) = *sp + (u32)src;
-            }
-            sp++;
-        }
-    }
-    if (*(u16 *)(src + 0x46) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 0xC) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 0xC) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x46); i++, dp += 0x10) {
-            if (*sp != 0) {
-                *(u32 *)(dp + 4) = *sp + (u32)src;
+                e2->p14 = *sp + (u32)src;
             }
             sp++;
         }
     }
-    if (*(u16 *)(src + 0x48) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 0x10) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 0x10) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x48); i++, dp += 4) {
+    if (src->cnt[3] != 0) {
+        sp = (u32 *)(src->off[3] + (u32)src);
+        e3 = (Oef2Ent3 *)(dst->off[3] + (u32)dst);
+        for (i = 0; i < src->cnt[3]; i++, e3++) {
             if (*sp != 0) {
-                *(u32 *)dp = *sp + (u32)src;
+                e3->p4 = *sp + (u32)src;
             }
             sp++;
         }
     }
-    if (*(u16 *)(src + 0x4A) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 0x14) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 0x14) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x4A); i++, dp += 4) {
+    if (src->cnt[4] != 0) {
+        sp = (u32 *)(src->off[4] + (u32)src);
+        dp = (u32 *)(dst->off[4] + (u32)dst);
+        for (i = 0; i < src->cnt[4]; i++, dp++) {
             if (*sp != 0) {
-                *(u32 *)dp = *sp + (u32)src;
+                *dp = *sp + (u32)src;
             }
             sp++;
         }
     }
-    if (*(u16 *)(src + 0x4C) != 0) {
+    if (src->cnt[5] != 0) {
+        sp = (u32 *)(src->off[5] + (u32)src);
+        dp = (u32 *)(dst->off[5] + (u32)dst);
+        for (i = 0; i < src->cnt[5]; i++, dp++) {
+            if (*sp != 0) {
+                *dp = *sp + (u32)src;
+            }
+            sp++;
+        }
+    }
+    if (src->cnt[6] != 0) {
         Oef2Ent6 *base;
         Oef2Ent6 *ep;
-        sp = (u32 *)(*(u32 *)(src + 0x18) + (u32)src);
-        ep = (Oef2Ent6 *)(*(u32 *)(dst + 0x18) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x4C); i++, sp++, ep++) {
+        sp = (u32 *)(src->off[6] + (u32)src);
+        ep = (Oef2Ent6 *)(dst->off[6] + (u32)dst);
+        for (i = 0; i < src->cnt[6]; i++, sp++, ep++) {
             if (*sp != 0) {
                 s32 w8 = ep->p8.i;
                 if (w8 <= 0xFFFFF) {
@@ -115,51 +135,50 @@ void op_oef2_set(void *a, void *b)
                 }
             }
         }
-        base = (Oef2Ent6 *)(*(u32 *)(dst + 0x18) + (u32)dst);
+        base = (Oef2Ent6 *)(dst->off[6] + (u32)dst);
         ep = base;
-        for (i = 0; i < *(u16 *)(src + 0x4C); i++, ep++) {
+        for (i = 0; i < src->cnt[6]; i++, ep++) {
             if (ep->type == 1) {
                 s32 wC = ep->pC.i;
                 if (wC < 0 && wC != (s32)0x80000000) {
+                    /* DEBT(CAST): base[wC & 0xFF].pC swaps the addu operands */
                     ep->pC.i = *(s32 *)((u8 *)base + ((wC & 0xFF) << 4) + 0xC);
                 }
             }
         }
     }
-    if (*(u16 *)(src + 0x50) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 0x20) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 0x20) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x50); i++, sp++, dp += 4) {
+    if (src->cnt[8] != 0) {
+        sp = (u32 *)(src->off[8] + (u32)src);
+        dp = (u32 *)(dst->off[8] + (u32)dst);
+        for (i = 0; i < src->cnt[8]; i++, sp++, dp++) {
             if (*sp != 0) {
-                *(u32 *)dp = *sp + (u32)src;
+                *dp = *sp + (u32)src;
             }
         }
     }
-    if (*(u16 *)(src + 0x52) != 0) {
-        sp = (u32 *)(*(u32 *)(src + 0x24) + (u32)src);
-        dp = (u8 *)(*(u32 *)(dst + 0x24) + (u32)dst);
-        for (i = 0; i < *(u16 *)(src + 0x52); i++, dp += 4) {
+    if (src->cnt[9] != 0) {
+        sp = (u32 *)(src->off[9] + (u32)src);
+        dp = (u32 *)(dst->off[9] + (u32)dst);
+        for (i = 0; i < src->cnt[9]; i++, dp++) {
             if (*sp != 0) {
-                *(u32 *)dp = *sp + (u32)src;
+                *dp = *sp + (u32)src;
             }
             sp++;
         }
     }
 }
 
-void op_oef2_set2(char *a) {
-    op_oef2_set(a, a + *(s32 *)(a + 0x3C)); /* DEBT(CAST): header type unknown, offset word at +0x3C */
+void op_oef2_set2(void *a) {
+    Oef2Hdr *h = a;
+
+    op_oef2_set(h, (u8 *)h + h->off[15]);
 }
 
 void op_oef2_set2_16(char *a) {
     a += 0x10;
-    op_oef2_set(a, a + *(s32 *)(a + 0x3C)); /* DEBT(CAST): see op_oef2_set2 */
+    op_oef2_set(a, a + *(s32 *)(a + 0x3C)); /* DEBT(CAST): Oef2Hdr behind a 16-byte prefix; off[15] read raw */
 }
 
-typedef struct {
-    u32 off[16];
-    s16 cnt[16];
-} Oef2Hdr;
 
 /* DEBT(CAST): raw OEF2 table offsets */
 /* DEBT(FAKE): register pins for idx ($v1), off/p ($a0), default off ($v0) */
@@ -301,7 +320,7 @@ set: {
 }
 }
 
-void func_002B4BA8(u8 *base, u16 a1, u16 a2, u16 a3, u16 a4)
+void func_002B4BA8(Oef2Hdr *base, u16 a1, u16 a2, u16 a3, u16 a4)
 {
     int i;
     int j;
@@ -311,8 +330,7 @@ void func_002B4BA8(u8 *base, u16 a1, u16 a2, u16 a3, u16 a4)
     if (base == 0) {
         return;
     }
-    /* DEBT(CAST): raw offset access into OEF2 header */
-    for (i = 0; i < *(u16 *)(base + 0x50); i++) {
+    for (i = 0; i < base->cnt[8]; i++) {
         p = op_oef2_a_get((int)base, 8, i);
         if (p != 0) {
             for (j = 0; j < *(u16 *)(p + 8); j++) {
@@ -329,7 +347,7 @@ void func_002B4BA8(u8 *base, u16 a1, u16 a2, u16 a3, u16 a4)
             }
         }
     }
-    for (i = 0; i < *(u16 *)(base + 0x48); i++) {
+    for (i = 0; i < base->cnt[4]; i++) {
         u8 *r = op_oef2_a_get((int)base, 4, i);
         if (r != 0) {
             if (*(s8 *)r == 0x46) {
@@ -341,65 +359,65 @@ void func_002B4BA8(u8 *base, u16 a1, u16 a2, u16 a3, u16 a4)
     }
 }
 
-/* DEBT(CAST): raw OEF2 relocation offsets */
-void func_002B4D78(u8 *old_base, u8 *new_base)
+void func_002B4D78(Oef2Hdr *old_base, Oef2Hdr *new_base)
 {
-    u8 *hdr = new_base + *(s32 *)(new_base + 0x3C);
-    s32 diff = new_base - old_base;
+    Oef2Hdr *hdr = (Oef2Hdr *)((u8 *)new_base + new_base->off[15]);
+    s32 diff = (u32)new_base - (u32)old_base;
     s32 i;
     u32 *sp;
-    u8 *dp;
+    Oef2Ent2 *e2;
+    Oef2Ent3 *e3;
 
-    if (*(u16 *)(hdr + 0x40) == 0) {
+    if (hdr->cnt[0] == 0) {
         return;
     }
-    if (*(u16 *)(hdr + 0x42) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 4) + (u32)new_base);
-        for (i = 0; i < *(u16 *)(hdr + 0x42); i++, sp++) {
+    if (hdr->cnt[1] != 0) {
+        sp = (u32 *)(new_base->off[1] + (u32)new_base);
+        for (i = 0; i < hdr->cnt[1]; i++, sp++) {
             if (*sp != 0) {
                 *sp += diff;
             }
         }
     }
-    if (*(u16 *)(hdr + 0x44) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 8) + (u32)new_base);
-        dp = (u8 *)sp;
-        for (i = 0; i < *(u16 *)(hdr + 0x44); i++, dp += 0x20) {
+    if (hdr->cnt[2] != 0) {
+        sp = (u32 *)(new_base->off[2] + (u32)new_base);
+        e2 = (Oef2Ent2 *)sp;
+        for (i = 0; i < hdr->cnt[2]; i++, e2++) {
             if (*sp++ != 0) {
-                *(u32 *)(dp + 0x14) += diff;
+                e2->p14 += diff;
             }
         }
     }
-    if (*(u16 *)(hdr + 0x46) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 0xC) + (u32)new_base);
-        dp = (u8 *)sp;
-        for (i = 0; i < *(u16 *)(hdr + 0x46); i++, dp += 0x10) {
+    if (hdr->cnt[3] != 0) {
+        sp = (u32 *)(new_base->off[3] + (u32)new_base);
+        e3 = (Oef2Ent3 *)sp;
+        for (i = 0; i < hdr->cnt[3]; i++, e3++) {
             if (*sp++ != 0) {
-                *(u32 *)(dp + 4) += diff;
+                e3->p4 += diff;
             }
         }
     }
-    if (*(u16 *)(hdr + 0x48) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 0x10) + (u32)new_base);
-        for (i = 0; i < *(u16 *)(hdr + 0x48); i++, sp++) {
+    if (hdr->cnt[4] != 0) {
+        sp = (u32 *)(new_base->off[4] + (u32)new_base);
+        for (i = 0; i < hdr->cnt[4]; i++, sp++) {
             if (*sp != 0) {
                 *sp += diff;
             }
         }
     }
-    if (*(u16 *)(hdr + 0x4A) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 0x14) + (u32)new_base);
-        for (i = 0; i < *(u16 *)(hdr + 0x4A); i++, sp++) {
+    if (hdr->cnt[5] != 0) {
+        sp = (u32 *)(new_base->off[5] + (u32)new_base);
+        for (i = 0; i < hdr->cnt[5]; i++, sp++) {
             if (*sp != 0) {
                 *sp += diff;
             }
         }
     }
-    if (*(u16 *)(hdr + 0x4C) != 0) {
+    if (hdr->cnt[6] != 0) {
         Oef2Ent6 *ep;
-        sp = (u32 *)(*(u32 *)(new_base + 0x18) + (u32)new_base);
+        sp = (u32 *)(new_base->off[6] + (u32)new_base);
         ep = (Oef2Ent6 *)sp;
-        for (i = 0; i < *(u16 *)(hdr + 0x4C); i++, sp++, ep++) {
+        for (i = 0; i < hdr->cnt[6]; i++, sp++, ep++) {
             if (*sp != 0) {
                 if (ep->type == 1) {
                     s32 wC = ep->pC.i;
@@ -413,17 +431,17 @@ void func_002B4D78(u8 *old_base, u8 *new_base)
             }
         }
     }
-    if (*(u16 *)(hdr + 0x50) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 0x20) + (u32)new_base);
-        for (i = 0; i < *(u16 *)(hdr + 0x50); i++, sp++) {
+    if (hdr->cnt[8] != 0) {
+        sp = (u32 *)(new_base->off[8] + (u32)new_base);
+        for (i = 0; i < hdr->cnt[8]; i++, sp++) {
             if (*sp != 0) {
                 *sp += diff;
             }
         }
     }
-    if (*(u16 *)(hdr + 0x52) != 0) {
-        sp = (u32 *)(*(u32 *)(new_base + 0x24) + (u32)new_base);
-        for (i = 0; i < *(u16 *)(hdr + 0x52); i++, sp++) {
+    if (hdr->cnt[9] != 0) {
+        sp = (u32 *)(new_base->off[9] + (u32)new_base);
+        for (i = 0; i < hdr->cnt[9]; i++, sp++) {
             if (*sp != 0) {
                 *sp += diff;
             }
