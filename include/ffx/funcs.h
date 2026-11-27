@@ -297,7 +297,7 @@ void Sg_FadeReset(void);
 s16 func_00117FF8(void);
 s32 Sg_EnFocus(s32 v);
 s32 func_00118070(void);
-void func_00118A40(); /* DEBT(TYPE): callee ignores its argument but some callers still pass one */
+void func_00118A40(int unused);
 void func_00118A50(s8 v);
 void func_00118A60(s8 v);
 void func_00118A70(s8 v);
@@ -448,7 +448,7 @@ void func_001072F8(Chr *chr, int i, void *dst);
 void Ch_ElemGetAttr(Chr *a, int b, void *c, void *d); /* result unused by callers; void matches the tail call in Ch_BindToElem */
 void Ch_NeckSetEnable(void *a, int b);
 s32 func_0010D0A0(int a, int b, int c, int d);
-void ch_TextureLoad(int a, int b, int c); /* DEBT(TYPE): third argument read by the asm, void matches the tail calls in func_0010D4D8 */
+void ch_TextureLoad(int tbl, int cnt, int c);
 s32 func_0010D6E8(void);
 s32 func_0010E028(int a);
 s32 Ch_EnMapID(Chr *chr, int v);
@@ -687,7 +687,7 @@ int Sg_SetTkAntiXYB(int a, int b, int c);
 int func_0011FD38(int *a, int *b, int *c);
 int func_00124648(void);
 int func_00124668(int v);
-int func_0012A7E0(Actor *a, void *op, ScriptCtx *ctx); /* DEBT(TYPE): asm reads (int a, int b); C callers c_12A918.c:11 pass 3 */
+int func_0012A7E0(Actor *a, void *op, ScriptCtx *ctx);
 int func_0012A8C0(Actor *a, void *op, ScriptCtx *ctx);
 int func_0012D8F8(Actor *a, OpArgs *op);
 int func_00138240(void);
@@ -818,7 +818,7 @@ void func_001577F0(void);
 void func_00159B40(void);
 void func_0015A258(void);
 int func_0015A560(void);
-int func_0015B830(void);
+CdCallback func_0015B830(CdCallback cb);
 void func_0015C808(void);
 int func_001691C8(void);
 PartySlot *func_0016CAC8(int id);
@@ -1237,7 +1237,7 @@ char *func_00170848(int i);
 char *func_00170878(int i);
 char *func_001708A8(int i);
 char *func_001708D8(int i);
-int func_00170908(void);
+s64 func_00170908(s32 i);
 void func_00170A88(void);
 int func_00171CE8(void);
 int func_00171CF0(void);
@@ -1308,7 +1308,7 @@ u16 func_0014AC00(void);
 u16 func_0014AF20(void);
 void func_00154390(void);
 int hdd_rmode_get(int i);
-int func_00165F70(); /* DEBT(TYPE): asm reads (int a); C callers c_16FBB8.c:289 pass 0 */
+s64 func_00165F70(s32 arg0);
 int get_hdd_inst_info(void);
 void *func_0016F108(int text_id);
 char *func_0016F368(int text_id); /* DEBT(NAME): text/string lookup, 0 -> default */
@@ -1322,7 +1322,7 @@ int MsGetSaveCommand(int chr, int id); /* bit-flag test per character */
 int func_001BFE30(int a);
 int MsImportantGet(int i);
 void func_002B39C0(int n);
-int func_002E0738(); /* DEBT(TYPE): asm reads (int a); C callers c_15ACC0.c:31 pass 0 */
+CdCallback func_002E0738(CdCallback cb);
 
 /* ---- functions of the w3 chunks, 0x1999A0-0x1A2AB0 ---- */
 int func_001999A0(void);
@@ -2348,9 +2348,9 @@ void func_001EF978(void);
 void TODrawKick(void);
 int func_001EFA30(void);
 void TOSetPktBuffAdrs(int a, int b, int c);
-void func_001EFDF8(int x0, int y0, int x1, int y1, int w, int h, int u, int v); /* DEBT(TYPE): prototype guessed */
-void TOMakePktScissor(int x0, int y0, int x1, int y1); /* DEBT(TYPE): guessed */
-void *func_001F9548(void *p, int a, int b, int c); /* DEBT(TYPE): guessed */
+void func_001EFDF8(int x0, int y0, int x1, int y1, int r, int g, int b, int a);
+void TOMakePktScissor(int x0, int y0, int x1, int y1);
+void *func_001F9548(void *list, int x, int y, int idx);
 int func_001FD6F0(u32 id);
 int func_001FD718(u32 id);
 int func_001FD740(u32 id);

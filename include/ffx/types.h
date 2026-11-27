@@ -3345,4 +3345,6 @@ typedef struct R4Ptrs {
     SlotZ *p18;
 } R4Ptrs;
 
+typedef void (*CdCallback)(int); /* libcdvd completion handler (sceCdCallback) */
+
 #endif /* FFX_TYPES_H */

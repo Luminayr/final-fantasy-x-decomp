@@ -193,7 +193,7 @@ void func_002F8300(void);
 extern u32 *D_0078C028;
 extern u32 *D_0078C02C;
 extern u32 *D_0078C030;
-extern int D_0078D600;
+extern CdCallback D_0078D600;
 int func_002E11A0(int a);
 int func_00300280(void); /* DEBT(TYPE): DI wrapper, returns the old status */
 void func_003002C8(void);

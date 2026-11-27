@@ -59,7 +59,7 @@ void sa_cd_callback_init(int on)
 {
     func_00171648(on);
     func_002E08F0(0x1E, D_0058FE70, sizeof(D_0058FE70));
-    ((int (*)(void (*)(int)))func_0015B830)(func_0015B808); /* DEBT(CAST): q-header declares no parameter, the caller passes a callback */
+    func_0015B830(func_0015B808);
     if (FFXIsPC() == 1) {
         if (on == 0) {
             CdEnvInit(0);

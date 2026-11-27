@@ -467,8 +467,7 @@ void Sg_DebugFill(s32 a)
     Sg_GsEnd();
 }
 
-/* old-style definition: callers in this file pass other argument counts (DEBT(TYPE)) */
-void func_00118A40()
+void func_00118A40(int unused)
 {
     D_00307EAC = 0x1;
 }
