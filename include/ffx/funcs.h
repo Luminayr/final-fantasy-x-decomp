@@ -3982,7 +3982,7 @@ void func_002FC768(int a);
 
 int func_002FC8E8(int a, int b, int c);
 
-int func_0019A408(); /* DEBT(TYPE): C callers pass one or two args */
+u8 *func_0019A408(W3Img *o, int n);
 
 void func_00159650(void);
 

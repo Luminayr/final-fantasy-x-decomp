@@ -822,7 +822,9 @@ typedef struct W3Img {
 
 typedef struct W3Blk { /* DEBT(NAME): guess: 0x10-byte member handled by func_002DD948 */
     u32 flags;           /* bit0: hidden (func_00198908) */
-    u8 pad04[6];
+    u16 h04;
+    s16 h06;
+    s16 h08;
     u8 b0A, b0B;         /* read by rcbgLayerLoad */
     struct W3Img *img;   /* 0xC */
 } W3Blk;

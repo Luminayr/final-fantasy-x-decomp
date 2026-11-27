@@ -93,8 +93,8 @@ u8 *func_0019A3F0(W3Img *img, int n)
     return img->buf + img->stride * n;
 }
 
-int func_0019A408(W3Img *o, int n) {
-    return (int)(o->buf + o->stride * n + 0x10); /* DEBT(CAST): K&R prototype returns int */
+u8 *func_0019A408(W3Img *o, int n) {
+    return o->buf + o->stride * n + 0x10;
 }
 
 void func_0019A420(W3Img *o) {

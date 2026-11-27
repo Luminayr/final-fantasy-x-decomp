@@ -9,7 +9,7 @@
 #include "ffx/g2.h"
 #undef rcbgPreLoad
 
-int func_00193C80(W3Voice *v) {
+u8 *func_00193C80(W3Voice *v) {
     if (v->subB0.img != 0) {
         return func_0019A408(v->subB0.img, 0);
     }

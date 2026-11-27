@@ -285,16 +285,6 @@ typedef struct Q3Tab { /* DEBT(NAME): table of words indexed by a halfword at 6 
 
 extern char D_0056C6B0[]; /* DEBT(TYPE): source-file string handed to the allocator */
 
-typedef struct Q3Ctx2 { /* DEBT(NAME): guessed */
-    u8 pad_00[0x30];
-    int w30;
-} Q3Ctx2;
-
-typedef struct Q3Ctx { /* DEBT(NAME): guessed */
-    u8 pad_00[0xC];
-    Q3Ctx2 *sub;
-} Q3Ctx;
-
 extern u8 D_0030DE19;
 
 extern void (**D_00595F64)(void);

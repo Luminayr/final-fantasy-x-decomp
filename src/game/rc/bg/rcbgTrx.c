@@ -32,7 +32,7 @@ int func_00199E08(W3Pool *p, int idx, int x, int y)
         return 0;
     }
     pix = func_00199E00(p, idx, &size[0], &size[1]);
-    pal = (u8 *)func_00193C80(v); /* DEBT(TYPE): returns the palette address as int */
+    pal = func_00193C80(v);
     return pal[pix[dx + v->i24 + (dy + v->i28) * size[0]] * 4 + 3];
 }
 
