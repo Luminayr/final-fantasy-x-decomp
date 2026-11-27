@@ -1473,7 +1473,7 @@ typedef struct BtlChr {
     u8 *pC40;
     u8 *pC44;
     u8 padC48[0x4];
-    s32 fC4C;
+    void *fC4C; /* effect object (U2Fx/EffStartCb/EffProcObj views) */
 } BtlChr;
 
 /* Party slot record, stride 0x94, array inside SaveData (+0x55CC == D_0031EA9C); also returned by MsGetSavePlayerPtr(id).

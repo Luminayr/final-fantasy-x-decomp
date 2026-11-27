@@ -476,7 +476,11 @@ void MsEffectFree(int id) {
             if (c->fC4C != 0) {
                 g->f2C = g->f2D;
                 func_002F8660(0);
-                ((U2Fx *)c->fC4C)->f4(0); /* DEBT(CAST): fC4C holds an object pointer */
+                {
+                    U2Fx *fx = c->fC4C;
+
+                    fx->f4(0);
+                }
                 func_002F8660(0);
                 op_ovl_effect_free();
                 SndStopBattleStream();

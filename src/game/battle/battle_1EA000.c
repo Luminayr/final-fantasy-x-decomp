@@ -700,7 +700,7 @@ int func_001EBEB0(Actor *a, int unused, ScriptCtx *ctx) {
 }
 
 s32 _m2c_func_001EBF18_AtelPopStackInteger() __asm__("AtelPopStackInteger");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE) */
 void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp20;
     s32 temp_17;
@@ -709,7 +709,7 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_19;
     s32 temp_19_2;
     u8 temp_16;
-    void *temp_16_2;
+    OfsTbl *temp_16_2;
     register s32 v0 __asm__("$2");
     register s32 a0 __asm__("$4");
 
@@ -725,7 +725,7 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     __asm__ volatile("" : : : "$17", "memory");
     temp_16_2 = MsGetCommand(temp_18_2, 0, -1, 0, &sp20);
     temp_17 = MsGetChr(temp_18_2);
-    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), temp_16_2, (*(u8 *)((u8 *)(temp_16_2) + (0x28))), (*(u8 *)((u8 *)(temp_16_2) + (0x2A))), 0, (*(u8 *)((u8 *)(temp_16_2) + (0x23))), 0, 0, 0, 0);
+    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), temp_16_2, temp_16_2->b28, temp_16_2->b2A, 0, temp_16_2->pad23, 0, 0, 0, 0); /* DEBT(NAME): OfsTbl byte 0x23 is unnamed (its users span menu code) */
 }
 
 int func_001EC020(Actor *a)
