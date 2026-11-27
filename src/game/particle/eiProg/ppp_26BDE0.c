@@ -10,63 +10,68 @@
 
 #include "vu0.h"
 
-extern s32 eff_sin_t;
+extern float eff_sin_t[];
 
-/* DEBT(CAST) */
-void func_0026BDE0(void *arg0, u32 arg1) {
+/* eff_sin_t: 4096-entry sine table indexed by a 16-bit angle (0x10000 = full turn) */
+#define EFF_SIN(a) eff_sin_t[((u32)(a) >> 4) & 0xFFF]
+#define EFF_COS(a) eff_sin_t[((u32)((a) + 0x4000) >> 4) & 0xFFF]
+
+void func_0026BDE0(void *dst, u32 rot) {
+    float (*m)[4] = dst;
     float temp_f2;
     float temp_f3;
 
-    temp_f3 = *(float *)(((arg1 >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    temp_f2 = *(float *)((((u32)(arg1 + 0x4000) >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    MMI_SQ_ZERO(0, arg0);
-    MMI_SQ_ZERO(0x10, arg0);
-    MMI_SQ_ZERO(0x20, arg0);
-    MMI_SQ_ZERO(0x30, arg0);
-    (*(float *)((u8 *)(arg0) + (0))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x14))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (0x18))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (0x28))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (0x3C))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x24))) = (float)-temp_f3;
+    temp_f3 = EFF_SIN(rot);
+    temp_f2 = EFF_COS(rot);
+    MMI_SQ_ZERO(0, m);
+    MMI_SQ_ZERO(0x10, m);
+    MMI_SQ_ZERO(0x20, m);
+    MMI_SQ_ZERO(0x30, m);
+    m[0][0] = 1.0f;
+    m[1][1] = temp_f2;
+    m[1][2] = temp_f3;
+    m[2][2] = temp_f2;
+    m[3][3] = 1.0f;
+    m[2][1] = (float)-temp_f3;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026BE48(void *arg0, u32 arg1) {
+/* DEBT(FAKE) */
+void func_0026BE48(void *dst, u32 rot) {
+    float (*m)[4] = dst;
     register float temp_f3 __asm__("$f3");
     register float temp_f0 __asm__("$f0");
 
-    temp_f0 = *(float *)(((arg1 >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    temp_f3 = *(float *)((((u32)(arg1 + 0x4000) >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    MMI_SQ_ZERO(0, arg0);
-    MMI_SQ_ZERO(0x10, arg0);
-    MMI_SQ_ZERO(0x20, arg0);
-    MMI_SQ_ZERO(0x30, arg0);
-    (*(float *)((u8 *)(arg0) + (0))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (8))) = (float)-temp_f0;
-    (*(float *)((u8 *)(arg0) + (0x14))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x20))) = temp_f0;
-    (*(float *)((u8 *)(arg0) + (0x28))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (0x3C))) = 1.0f;
+    temp_f0 = EFF_SIN(rot);
+    temp_f3 = EFF_COS(rot);
+    MMI_SQ_ZERO(0, m);
+    MMI_SQ_ZERO(0x10, m);
+    MMI_SQ_ZERO(0x20, m);
+    MMI_SQ_ZERO(0x30, m);
+    m[0][0] = temp_f3;
+    m[0][2] = (float)-temp_f0;
+    m[1][1] = 1.0f;
+    m[2][0] = temp_f0;
+    m[2][2] = temp_f3;
+    m[3][3] = 1.0f;
 }
 
-/* DEBT(CAST) */
-void func_0026BEB0(void *arg0, u32 arg1) {
+void func_0026BEB0(void *dst, u32 rot) {
+    float (*m)[4] = dst;
     float temp_f2;
     float temp_f3;
 
-    temp_f3 = *(float *)(((arg1 >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    temp_f2 = *(float *)((((u32)(arg1 + 0x4000) >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    MMI_SQ_ZERO(0, arg0);
-    MMI_SQ_ZERO(0x10, arg0);
-    MMI_SQ_ZERO(0x20, arg0);
-    MMI_SQ_ZERO(0x30, arg0);
-    (*(float *)((u8 *)(arg0) + (0))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (4))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (0x28))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x14))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (0x3C))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x10))) = (float)-temp_f3;
+    temp_f3 = EFF_SIN(rot);
+    temp_f2 = EFF_COS(rot);
+    MMI_SQ_ZERO(0, m);
+    MMI_SQ_ZERO(0x10, m);
+    MMI_SQ_ZERO(0x20, m);
+    MMI_SQ_ZERO(0x30, m);
+    m[0][0] = temp_f2;
+    m[0][1] = temp_f3;
+    m[2][2] = 1.0f;
+    m[1][1] = temp_f2;
+    m[3][3] = 1.0f;
+    m[1][0] = (float)-temp_f3;
 }
 
 /* DEBT(FAKE) */
