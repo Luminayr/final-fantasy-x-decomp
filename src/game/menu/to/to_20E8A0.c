@@ -59,7 +59,7 @@ void TODapsMakePkt(void)
     int x = D_00690260;
     int y = D_00690262;
     s16 col = 0;
-    s8 *p;
+    char *p;
 
     func_001F56E8();
     if (Sg_GetDispMode() != 4) {
@@ -67,7 +67,7 @@ void TODapsMakePkt(void)
     } else {
         TOMakePktScissor(0, 0, 0x27F, 0x19F);
     }
-    p = (s8 *)D_0068FA60; /* DEBT(CAST): the buffer holds signed control bytes */
+    p = D_0068FA60;
     while (*p != 0) {
         switch (*p) {
         case 8:
