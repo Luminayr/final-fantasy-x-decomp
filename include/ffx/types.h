@@ -1068,7 +1068,7 @@ typedef struct BtlChr {
     float f44;
     struct R2Hdr0 *p48;
     s32 f4C;
-    u8 pad50[0xC];
+    float f50[3]; /* battle position copied by func_001E0410 */
     s32 f5C;
     float f60;
     float f64;
@@ -1437,7 +1437,7 @@ typedef struct BtlChr {
     int fB68; /* handle later passed to func_00297CE8 (int there; DEBT(TYPE) in that file) */
     s32 fB6C[32]; /* DEBT(NAME): resource handles released with SndSepClear */
     u8 fBEC;
-    u8 padBED[0x1];
+    u8 fBED; /* pending sound transfers of this character (MsSEPtransProcess) */
     u8 fBEE;
     u8 padBEF[0xD];
     s32 fBFC;
@@ -1911,7 +1911,11 @@ typedef struct GameState {
     s8 f2105;
     s8 f2106;
     u8 f2107;
-    u8 pad2108[0x210E - 0x2108];
+    s8 f2108;
+    u8 pad2109[2];
+    s8 f210B; /* set by func_001B0528 when monsters were registered */
+    s8 f210C; /* passed to MsSetFirstCTB */
+    u8 pad210D[1];
     s8 f210E;
     u8 f210F;
     u8 f2110;
@@ -1982,7 +1986,7 @@ typedef struct W5Rec {
 
 typedef struct W5OffTbl { u16 count; u16 off[1]; } W5OffTbl;
 
-typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[8]; } W5Bits; /* w0/w4/b8: stat bonuses added by MsGetChrAbilityMap */
+typedef struct W5Bits { s32 w0; s32 w4; u8 b8[8]; u16 bits[6]; } W5Bits; /* 0x1C bytes, array at D_00662EF0 */ /* w0/w4/b8: stat bonuses added by MsGetChrAbilityMap */
 
 typedef struct W5Ent16 { u8 pad0[2]; u8 b2; u8 b3; u8 b4; u8 b5; u8 pad6[0x10]; } W5Ent16; /* 0x16-byte entry */
 

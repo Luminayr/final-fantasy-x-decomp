@@ -51,7 +51,7 @@ typedef struct Q4Act { u8 pad0[0x7]; u8 b07; u8 pad8[0xC]; u16 h14; u16 h16; u8 
 typedef struct Q4Flags { u8 pad0[0xA]; u8 b0A; u8 b0B; u8 pad0C; u8 b0D; u8 b0E; u8 b0F; u8 b10; } Q4Flags; /* DEBT(NAME) */
 void func_00110540(Chr *chr, int b, float f);
 
-typedef struct Q4Ent12 { u8 pad0[8]; u8 f8; u8 pad9[3]; } Q4Ent12; /* DEBT(NAME): 12-byte records at D_00662E20 */
+typedef struct Q4Ent12 { s32 w0; s32 w4; u8 f8; u8 chr; u8 state; u8 padB; } Q4Ent12; /* sound transfer queue at D_00662E20 (MsSEPtransRegist): w0/w4 SndSepTrans args, f8 battle-wave flag, chr owner or 0xFF, state 0..2 */
 extern Q4Ent12 D_00662E20[];
 extern s32 D_00662EE0;
 extern u16 D_00663288[];
@@ -63,8 +63,7 @@ int MsDetachWeapon(int a, int b);
 void func_001B38E8(int a);
 typedef struct Q4Ev { u16 key; u16 v[2]; } Q4Ev; /* DEBT(NAME): 6-byte records at D_00662630 */
 extern Q4Ev D_00662630[];
-typedef struct Q4Rec1C { u8 pad[0x1C]; } Q4Rec1C; /* DEBT(NAME): 28-byte records at D_00662EF0 */
-extern Q4Rec1C D_00662EF0[];
+extern W5Bits D_00662EF0[];
 extern s16 D_0031D1DE;
 void MsSetRamChr(int a, int b);
 int func_001E8DF0(int a, int b, int c);
