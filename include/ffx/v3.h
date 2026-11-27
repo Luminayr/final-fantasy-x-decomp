@@ -8,7 +8,36 @@
 extern char D_0056FBA8[]; /* source file name string passed to user_malloc */
 
 extern s8 D_0031941C;
-typedef struct Blk662D28 { u8 pad0[0x810]; s32 f810; } Blk662D28; /* DEBT(NAME): block allocated for c_1D9F08 (matrix at 0x7C0, floats at 0x808/0x844) */
+typedef struct Blk662D28 { /* DEBT(NAME): 0x870-byte block allocated by c_1D9F08 (matrix at 0x7C0) */
+    u8 pad0[0x7C0];
+    float mat7C0[12];
+    float f7F0;
+    float f7F4;
+    float f7F8;
+    float f7FC;
+    float f800;
+    float f804;
+    float f808;
+    float f80C;
+    s32 f810;
+    float f814[3];
+    float f820;
+    float f824[3];
+    float f830;
+    float f834;
+    float f838;
+    float f83C;
+    float f840;
+    float f844;
+    float f848;
+    float f84C;
+    s32 f850;
+    s32 f854;
+    s32 f858;
+    s32 f85C;
+    s32 f860;
+    float f864;
+} Blk662D28;
 extern Blk662D28 *D_00662D28;
 void MsTransSpPos(int a, int b);
 void MsSetNormalUpVector(int a);

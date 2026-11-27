@@ -572,8 +572,7 @@ typedef struct Actor {
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
-    /* 0xAF4 */ Chr *chrAF4; /* DEBT(TYPE): passed to the Ch_SoundSetId/Ch_EnClip family as a Chr */
-    /* 0xAF8 */ Chr *chrAF8;
+    /* 0xAF4 */ Chr *chrAF4[2]; /* characters bound by func_00127260, freed by func_0014B0B0 */
     /* 0xAFC */ int valueAFC[2]; /* DEBT(TYPE): indexed words, ending at hB04. */
     /* 0xB04 */ u16 hB04;
     /* 0xB06 */ u16 hB06;

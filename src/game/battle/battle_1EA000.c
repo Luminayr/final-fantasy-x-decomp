@@ -560,21 +560,21 @@ int func_001EB898(Actor *a0, int mask, int a2)
     for (i = 0; i < 31; i++) {
         if ((mask >> i) & 1) {
             BtlChr *c = MsGetChr(i);
-            u8 b282 = ((u8 *)c)[0x282]; /* DEBT(CAST): BtlChr fields */
-            u8 b283 = ((u8 *)c)[0x283];
+            u8 b282 = c->f282;
+            u8 b283 = c->f283;
             int ctb;
-            void *chr;
+            Chr *chr;
             int out;
 
             MsSetRamChr(0, i);
-            ((u8 *)c)[0x282] = b282;
-            ((u8 *)c)[0x283] = b283;
+            c->f282 = b282;
+            c->f283 = b283;
             MsRelife(i, c, 1);
-            ((u8 *)c)[0xFE] = 0;
-            ctb = MsGetRomCTBcount(((u8 *)c)[0x26C]) * 3;
-            ((u8 *)c)[0x31D] = ctb;
-            ((u8 *)c)[0x31C] = ctb;
-            chr = *(void **)c;
+            c->fFE = 0;
+            ctb = MsGetRomCTBcount(c->f26C) * 3;
+            c->f31D = ctb;
+            c->f31C = ctb;
+            chr = c->chr;
             if (chr != 0) {
                 Ch_SetShadeCol(chr, 1.0f, 1.0f, 1.0f, 0);
                 _call_110540(chr, 1.0f, 0);
@@ -770,9 +770,9 @@ int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no retu
     u8 id = *func_00144158(a);
     BtlChr *c = MsGetChr(id);
     s32 v = AtelPopStackInteger(a, ctx);
-    u8 *r = MsGetCommand(id, 0, -1, 0, &v);
+    OfsTbl *r = MsGetCommand(id, 0, -1, 0, &v);
 
-    c->fA80 = MsGetCommandTarget(id, v, ((*(u16 *)(r + 0x1A) >> 1) & 1) ^ 1, 1); /* DEBT(CAST): record type unknown */
+    c->fA80 = MsGetCommandTarget(id, v, ((r->h1A >> 1) & 1) ^ 1, 1);
 }
 
 int func_001EC1B8(int id, int a, int b)
