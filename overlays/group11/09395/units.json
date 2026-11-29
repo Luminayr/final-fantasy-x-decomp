@@ -933,5 +933,21 @@
       "-O2",
       "-Btools/cc/ee-as-delay/"
     ]
+  },
+  {
+    "src": "ovl_09395_4540.c",
+    "containers": [
+      9395
+    ],
+    "text_start": "0x01B04540",
+    "text_end": "0x01B045C4",
+    "discovered_code_bytes": 132,
+    "functions": 1,
+    "syms": {},
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]
