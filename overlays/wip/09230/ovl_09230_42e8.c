@@ -1,0 +1,142 @@
+/* PAL 0x01B042E8, WIP. Motion update. Stack and register allocation still differ. */
+#include "common.h"
+
+typedef float Vector[4];
+typedef Vector Matrix[4];
+typedef struct Node Node;
+typedef struct Update Update;
+typedef struct {
+    void *unused[7];
+    void (*update)(Update *);
+} Methods;
+
+struct Node {
+    Methods *methods;
+    Node *prev, *next, *tail, *head, *parent;
+    u16 count;
+    u8 stamp, flags;
+    u32 pad1C;
+    Vector pos;
+};
+struct Update {
+    Node *node;
+    u8 dirty, stamp;
+    u8 pad06[10];
+};
+typedef struct {
+    Node base;
+    u8 pad30[0x30];
+    Matrix orientation, transform;
+    Vector unit[3];
+    int pad110[8];
+    Vector scale;
+    Node *position, *scaling, *rotation;
+    u8 rotation_type;
+    u8 pad14D[3];
+    Matrix local, world;
+    Vector origin;
+    float from, delta, value;
+    int actor, element, relative, channel, animating, elapsed, duration;
+} Motion;
+
+extern void (*D_01B022C8[])(Matrix, Vector);
+extern void func_00110C30(int, int, float);
+extern void func_002DD0B0(void *, void *);
+extern void func_002DD068(void *, void *, float);
+extern void func_002DCE08(void *, void *, void *);
+extern void func_002DCE38(void *, void *, void *);
+extern void func_002DCEC8(void *, void *);
+extern void *Ch_GetRootGlobalMatrix(int, int);
+extern void func_002DCF48(void *, void *);
+extern void func_00108DA0(int, int, void *);
+
+static __inline__ float tenth(void)
+{
+    register float scale __asm__("$f12") = 0.1f;
+    __asm__("" : "+f"(scale));
+    return scale;
+}
+static __inline__ void *dest4(void *p)
+{
+    void *q = p;
+    __asm__("" : "+r"(q));
+    return q;
+}
+static __inline__ void *dest5(void *p)
+{
+    void *q = p;
+    __asm__("" : "+r"(q));
+    return q;
+}
+
+void func_01B042E8(Update *ctx)
+{
+    Matrix temp, combined;
+    Vector scale;
+    Update pos, rotation, scaling;
+    Node *self = ctx->node;
+    if (self->stamp == ctx->stamp) {
+        ctx->dirty = 0;
+    } else {
+        Node *child = self->head;
+        while (child != self) {
+            ctx->node = child;
+            child = child->next;
+            ctx->node->methods->update(ctx);
+        }
+        ctx->node = self;
+        self->stamp = ctx->stamp;
+        ctx->dirty = 1;
+    }
+
+    if (ctx->dirty & 1) {
+        Motion *m = (Motion *)ctx->node;
+        pos.node = m->position;
+        pos.stamp = ctx->stamp;
+        pos.node->methods->update(&pos);
+        rotation.node = m->rotation;
+        rotation.stamp = ctx->stamp;
+        rotation.node->methods->update(&rotation);
+        scaling.node = m->scaling;
+        scaling.stamp = ctx->stamp;
+        scaling.node->methods->update(&scaling);
+        if (m->animating) {
+            int elapsed = m->elapsed++;
+            m->value = m->from + m->delta * elapsed / m->duration;
+            if (elapsed >= m->duration) {
+                m->animating = 0;
+                m->value = m->from + m->delta;
+            }
+            func_00110C30(m->actor, m->channel, m->value);
+        }
+        D_01B022C8[m->rotation_type](m->orientation, m->rotation->pos);
+        func_002DD0B0(m->scale, m->scaling->pos);
+        if (m->relative) {
+            func_002DD0B0(m->local[3], m->origin);
+            func_002DD068(temp[0], m->local[0], tenth());
+            func_002DD068(temp[1], m->local[1], tenth());
+            func_002DD068(temp[2], m->local[2], tenth());
+            func_002DD0B0(temp[3], m->local[3]);
+            func_002DCE08(m->local[3], temp, m->position->pos);
+        } else {
+            m->local[3][0] = m->position->pos[0];
+            m->local[3][1] = m->position->pos[1];
+            m->local[3][2] = m->position->pos[2];
+        }
+        func_002DCE38(dest4(combined), m->local, m->orientation);
+        func_002DD068(scale, m->scaling->pos, m->scaling->pos[3]);
+        func_002DCEC8(m->unit[0], dest5(combined[0]));
+        func_002DD068(m->transform[0], m->unit[0], scale[0]);
+        func_002DCEC8(m->unit[1], combined[1]);
+        func_002DD068(m->transform[1], m->unit[1], scale[1]);
+        func_002DCEC8(m->unit[2], combined[2]);
+        func_002DD068(m->transform[2], m->unit[2], scale[2]);
+        func_002DD0B0(m->transform[3], combined[3]);
+        func_002DCF48(temp, Ch_GetRootGlobalMatrix(m->actor, 0));
+        func_002DCE38(m->world, temp, combined);
+        m->world[3][0] *= 1000000.0f;
+        m->world[3][1] *= 1000000.0f;
+        m->world[3][2] *= 1000000.0f;
+        func_00108DA0(m->actor, m->element, m->world);
+    }
+}
