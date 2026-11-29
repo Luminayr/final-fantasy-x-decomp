@@ -798,5 +798,44 @@
         }
       }
     ]
+  },
+  {
+    "src": "ovl_09487_4898.c",
+    "containers": [
+      9487
+    ],
+    "text_start": "0x01B04898",
+    "text_end": "0x01B04ABC",
+    "discovered_code_bytes": 548,
+    "functions": 1,
+    "syms": {
+      "arena_base": "0x01B991E0",
+      "effect_set": "0x01B007C4",
+      "effect_set_data": "0x01B07CB0",
+      "effect_id": "0x01B007C0",
+      "arena_start": "0x01B007B0",
+      "sound_resource_0": "0x01B007C8",
+      "arena_third": "0x01B007B8",
+      "sound_resource_1": "0x01B007CC",
+      "arena_fourth": "0x01B007BC",
+      "arena_second": "0x01B007B4",
+      "particle_data": "0x01B007D0",
+      "particle_data_header": "0x01B00040",
+      "particle_environment": "0x01B007D8",
+      "targets": "0x01B00A9C",
+      "target_count": "0x01B00A98",
+      "character_id": "0x01B00A90",
+      "character_handle": "0x01B00A94",
+      "init_transform": "0x01B03700",
+      "effect_transform": "0x01B00A50",
+      "effect_group": "0x01B032F8",
+      "effect_group_data": "0x01B00660",
+      "init_group": "0x01B052A8"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]
