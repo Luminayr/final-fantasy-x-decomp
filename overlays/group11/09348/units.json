@@ -264,5 +264,32 @@
     "cflags": [
       "-O2"
     ]
+  },
+  {
+    "src": "ovl_09348_2328.c",
+    "containers": [
+      9348
+    ],
+    "text_start": "0x01B02328",
+    "text_end": "0x01B02698",
+    "discovered_code_bytes": 880,
+    "functions": 1,
+    "syms": {
+      "D_01B0AB88": "0x01B0AB88",
+      "D_01B01008": "0x01B01008",
+      "D_01B0A9C0": "0x01B0A9C0",
+      "func_01B062B0": "0x01B062B0",
+      "D_01B022B8": "0x01B022B8",
+      "D_01C00590": "0x01C00590",
+      "D_01B01028": "0x01B01028",
+      "func_01B05A38": "0x01B05A38",
+      "func_01B09D48": "0x01B09D48",
+      "func_01B09960": "0x01B09960",
+      "func_01B09A68": "0x01B09A68"
+    },
+    "cc": "tools/cc/ee-gcc2.9-991111-01/bin/ee-gcc",
+    "cflags": [
+      "-O2"
+    ]
   }
 ]
