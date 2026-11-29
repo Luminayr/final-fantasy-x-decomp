@@ -183,9 +183,71 @@ void func_0027C8B0(int *a) {
     func_00270C78(a);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027C8B8);
+#include "vu0.h"
+extern void op_rot_m_z(void *, void *, float);
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027C9C8);
+void func_0027C8B8(u8 *a0, u8 *a1, void *a2)
+{
+    *(s16 *)(a0 + 0x4) = 0;
+    *(s16 *)(a0 + 0x6) = 0;
+    *(s32 *)(a0 + 0x8) = 0;
+    *(u32 *)(a0 + 0x0) |= 1;
+    VU0_SQC2(0, 0, a0 + 0x10);
+    *(float *)(a0 + 0x20) = *(float *)(a1 + 0x40);
+    *(float *)(a0 + 0x24) = *(float *)(a1 + 0x44);
+    *(float *)(a0 + 0x28) = *(float *)(a1 + 0x48);
+    *(float *)(a0 + 0x2C) = 0.0f;
+    func_00270E40(a0 + 0x20, a1 + 0x50, 0);
+    *(float *)(a0 + 0x30) = *(float *)(a1 + 0x60);
+    *(float *)(a0 + 0x34) = *(float *)(a1 + 0x64);
+    *(float *)(a0 + 0x38) = *(float *)(a1 + 0x68);
+    *(float *)(a0 + 0x3C) = 0.0f;
+    func_00270EE8(a0 + 0x30, a1 + 0x70, 0);
+    *(float *)(a0 + 0x40) = *(float *)(a1 + 0x80);
+    *(float *)(a0 + 0x44) = *(float *)(a1 + 0x84);
+    *(float *)(a0 + 0x48) = *(float *)(a1 + 0x88);
+    *(float *)(a0 + 0x4C) = 0.0f;
+    VU0_SQC2(0, 0, a0 + 0x50);
+    func_00270E40(a0 + 0x50, a1 + 0xA0, 0);
+    func_002DD128(a0 + 0x60);
+    op_rot_m_z(a0 + 0x60, a0 + 0x60, *(float *)(a0 + 0x58) * 4096.0f / 360.0f);
+}
+
+void func_0027C9C8(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+{
+    u8 *a0 = (u8 *)o;
+    u8 *a1 = (u8 *)k;
+    u8 *a2 = (u8 *)ctx;
+    u8 *s1 = a0 + (**(u32 **)(a2 + 0xC) + 0xA0);
+    register int i __asm__("$19");
+
+    if (*(s32 *)(s1 + 0x48) == 0) {
+        i = 0;
+        if (a1[0xB0] != 0) {
+            do {
+                u8 *p = *(u8 **)(s1 + 0x40) + *(u32 *)(s1 + 0x4C) * 0xA0;
+                register u32 idx __asm__("$2");
+                func_0027C8B8(p, a1, s1);
+                VU0_SQC2(0, 0, p + 0x10);
+                func_00270E40(p + 0x10, a1 + 0x10, a1[0x20]);
+                idx = *(u32 *)(s1 + 0x4C) + 1;
+                *(u32 *)(s1 + 0x4C) = idx;
+                if (idx >= *(u32 *)(a1 + 0x8)) {
+                    *(u32 *)(s1 + 0x4C) = 0;
+                }
+                {
+                    register int lim __asm__("$2") = a1[0xB0];
+                    if (++i >= lim) {
+                        break;
+                    }
+                }
+            } while (1);
+        }
+        *(s32 *)(s1 + 0x48) = a1[0xB1] - 1;
+    } else {
+        (*(s32 *)(s1 + 0x48))--;
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027CAB0);
 
@@ -381,9 +443,80 @@ void func_0027DC40(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027DE20);
+void func_0027DE20(u8 *a0, u8 *a1, void *a2)
+{
+    *(s16 *)(a0 + 0x4) = 0;
+    *(s16 *)(a0 + 0x6) = 0;
+    *(s32 *)(a0 + 0x8) = 0;
+    *(u32 *)(a0 + 0x0) |= 1;
+    VU0_SQC2(0, 0, a0 + 0x10);
+    *(float *)(a0 + 0x20) = *(float *)(a1 + 0x40);
+    *(float *)(a0 + 0x24) = *(float *)(a1 + 0x44);
+    *(float *)(a0 + 0x28) = *(float *)(a1 + 0x48);
+    *(float *)(a0 + 0x2C) = 0.0f;
+    func_00270E40(a0 + 0x20, a1 + 0x50, 0);
+    *(float *)(a0 + 0x30) = *(float *)(a1 + 0x60);
+    *(float *)(a0 + 0x34) = *(float *)(a1 + 0x64);
+    *(float *)(a0 + 0x38) = *(float *)(a1 + 0x68);
+    *(float *)(a0 + 0x3C) = 0.0f;
+    *(float *)(a0 + 0x40) = *(float *)(a1 + 0x70);
+    *(float *)(a0 + 0x44) = *(float *)(a1 + 0x74);
+    *(float *)(a0 + 0x48) = *(float *)(a1 + 0x78);
+    *(float *)(a0 + 0x4C) = 0.0f;
+    func_00270EE8(a0 + 0x40, a1 + 0x80, 0);
+    *(float *)(a0 + 0x50) = *(float *)(a1 + 0x90);
+    *(float *)(a0 + 0x54) = *(float *)(a1 + 0x94);
+    *(float *)(a0 + 0x58) = *(float *)(a1 + 0x98);
+    *(float *)(a0 + 0x5C) = 0.0f;
+    VU0_SQC2(0, 0, a0 + 0x60);
+    func_00270E40(a0 + 0x60, a1 + 0xB0, 0);
+    func_002DD128(a0 + 0x70);
+    op_rot_m_z(a0 + 0x70, a0 + 0x70, *(float *)(a0 + 0x68) * 4096.0f / 360.0f);
+}
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027DF48);
+extern u8 D_006A3960[];
+
+void func_0027DF48(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+{
+    u8 *a0 = (u8 *)o;
+    u8 *a1 = (u8 *)k;
+    u8 *a2 = (u8 *)ctx;
+    u8 *s1 = a0 + (**(u32 **)(a2 + 0xC) + 0xA0);
+    float mat[4][4];
+    register int i __asm__("$19");
+
+    if (*(s32 *)(s1 + 0x44) == 0) {
+        func_002DD0C0(mat, &D_006A3930);
+        mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+        i = 0;
+        if (a1[0xC0] != 0) {
+            do {
+                u8 *p = *(u8 **)(s1 + 0x40) + *(u32 *)(s1 + 0x48) * 0xB0;
+                register u8 *q;
+                func_0027DE20(p, a1, s1);
+                q = p + 0x10;
+                __asm__("" : "+r"(q));
+                VU0_LQC2(31, 0, D_006A3960);
+                VU0_SQC2(31, 0, q);
+                func_00270E40(q, a1 + 0x10, a1[0x20]);
+                func_002DCE08(p + 0x20, mat, p + 0x20);
+                func_002DCE08(p + 0x30, mat, p + 0x30);
+                if (++(*(u32 *)(s1 + 0x48)) >= *(u32 *)(a1 + 0x8)) {
+                    *(u32 *)(s1 + 0x48) = 0;
+                }
+                {
+                    register int lim __asm__("$2") = a1[0xC0];
+                    if (++i >= lim) {
+                        break;
+                    }
+                }
+            } while (1);
+        }
+        *(s32 *)(s1 + 0x44) = a1[0xC1] - 1;
+    } else {
+        (*(s32 *)(s1 + 0x44))--;
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027E080);
 

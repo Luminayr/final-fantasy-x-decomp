@@ -90,5 +90,116 @@
       "func_01B04398": "0x01B04398",
       "func_01B043F8": "0x01B043F8"
     }
+  },
+  {
+    "src": "ovl_09629_01b03100.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B03100",
+    "text_end": "0x01B031B8",
+    "functions": 1,
+    "discovered_code_bytes": 184,
+    "syms": {
+      "g_tbl_0620": "0x01B00620",
+      "g_fn_d0f8": "0x01B0D0F8"
+    }
+  },
+  {
+    "src": "ovl_09629_01b03238.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B03238",
+    "text_end": "0x01B032E8",
+    "functions": 1,
+    "discovered_code_bytes": 176,
+    "syms": {
+      "g_fn_d0f8": "0x01B0D0F8"
+    }
+  },
+  {
+    "src": "ovl_09629_01b03a28.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B03A28",
+    "text_end": "0x01B03BF4",
+    "functions": 1,
+    "discovered_code_bytes": 460,
+    "syms": {
+      "g_fn_36e0": "0x01B036E0",
+      "g_sym_0a20": "0x01B00A20",
+      "func_01B0D050": "0x01B0D050",
+      "func_01B0D458": "0x01B0D458"
+    }
+  },
+  {
+    "src": "ovl_09629_01b03020.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B03020",
+    "text_end": "0x01B03100",
+    "functions": 1,
+    "discovered_code_bytes": 224,
+    "syms": {
+      "g_ptr_0618": "0x01B00618",
+      "g_sym_0a20": "0x01B00A20",
+      "g_sym_2a78": "0x01B02A78",
+      "func_01B0D050": "0x01B0D050",
+      "func_01B0D458": "0x01B0D458",
+      "func_01B05E20": "0x01B05E20"
+    }
+  },
+  {
+    "src": "ovl_09629_01b032e8.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B032E8",
+    "text_end": "0x01B033B8",
+    "functions": 1,
+    "discovered_code_bytes": 208,
+    "syms": {
+      "g_ptr_0618": "0x01B00618",
+      "g_sym_0780": "0x01B00780",
+      "g_sym_0810": "0x01B00810",
+      "g_sym_0a20": "0x01B00A20",
+      "g_sym_0a38": "0x01B00A38",
+      "g_sym_3238": "0x01B03238",
+      "func_01B0D050": "0x01B0D050",
+      "func_01B0D458": "0x01B0D458",
+      "func_01B0B830": "0x01B0B830",
+      "func_01B0B7F8": "0x01B0B7F8"
+    }
+  },
+  {
+    "src": "ovl_09629_01b033b8.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B033B8",
+    "text_end": "0x01B035A4",
+    "rodata_start": "0x01B0E440",
+    "functions": 1,
+    "discovered_code_bytes": 492,
+    "syms": {
+      "func_01B04748": "0x01B04748",
+      "func_01B0D0F8": "0x01B0D0F8"
+    }
+  },
+  {
+    "src": "ovl_09629_01b036e0.c",
+    "containers": [
+      9629
+    ],
+    "text_start": "0x01B036E0",
+    "text_end": "0x01B03A24",
+    "functions": 1,
+    "discovered_code_bytes": 836,
+    "syms": {
+      "g_fn_d0f8": "0x01B0D0F8"
+    }
   }
 ]

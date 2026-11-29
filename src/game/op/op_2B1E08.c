@@ -25,7 +25,55 @@ void func_002B2970(void);
 void func_002B29D8(void);
 void _call_func_002B2B30(void *, s32, s32, s32) __asm__("func_002B2B30");
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B1E08", func_002B1E30);
+extern s8 D_003F3820;
+extern u8 D_003F3A00[];
+extern s32 D_003F394C;
+extern u8 D_00704030[];
+extern s16 _op_D_00551C88[3] __asm__("D_00551C88");
+extern s16 D_00551C90[3];
+extern u32 *D_003F3954;
+extern u32 *D_003F3958;
+extern u32 *_op_D_003F395C __asm__("D_003F395C");
+extern u32 *D_003F3960;
+extern u32 *D_003F3964;
+extern u32 D_006F2E40;
+extern float D_006F2E50[4];
+
+void func_002B1E30(void)
+{
+    int i;
+
+    if (D_003F3820 != 0) {
+        return;
+    }
+    D_003F3820 = 1;
+    D_003F3940 = (int)D_003F3A00;
+    D_003F394C = 0x01D00000;
+    func_002DD128(D_00704030 + 0x00);
+    func_002DD128(D_00704030 + 0x40);
+    func_002DD128(D_00704030 + 0x80);
+    func_002DD128(D_00704030 + 0xC0);
+    D_00551C90[2] = 0;
+    D_00551C90[1] = 0;
+    D_00551C90[0] = 0;
+    _op_D_00551C88[2] = 0;
+    _op_D_00551C88[1] = 0;
+    _op_D_00551C88[0] = 0;
+    D_003F3954 = func_002DB6D8(0);
+    D_003F3958 = func_002DB6D8(1);
+    _op_D_003F395C = func_002DB6D8(2);
+    D_003F3960 = func_002DB6D8(8);
+    D_003F3964 = func_002DB6D8(9);
+    D_006F2E40 = 0x80808080;
+    D_006F2E50[3] = 1.0f;
+    D_006F2E50[2] = 1.0f;
+    D_006F2E50[1] = 1.0f;
+    D_006F2E50[0] = 1.0f;
+    for (i = 0; i < 0x80; i++) {
+        D_006F2F60[i] = -1;
+        D_006F2FE0[i].fn = 0;
+    }
+}
 
 void func_002B1F88(void) {
 }

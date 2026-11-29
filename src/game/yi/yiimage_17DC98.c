@@ -1,4 +1,5 @@
 /* tu_130 0x17dc98-0x180618: low; ~yiImage (config/tu_map.tsv) */
+#define yiImage_printusemem _hdr_yiImage_printusemem
 #define func_0017E5A8 _hdr_func_0017E5A8
 #define func_0017F790 _hdr_func_0017F790
 #define func_00180370 _hdr_func_00180370
@@ -9,6 +10,7 @@
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 #include "ffx/t2.h"
+#undef yiImage_printusemem
 #undef func_0017E5A8
 #undef func_0017F790
 #undef func_00180370
@@ -47,7 +49,43 @@ void yiImage_GSSInit(int a, int mode)
     D_0030ECE8 = 0xFFFFFFFF;
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yiimage_17DC98", yiImage_printusemem);
+u32 yiImage_printusemem(s32 size, s32 fmt)
+{
+    s32 n = (size + 0x3F) / 64;
+
+    size = n << 6;
+    if (D_0030ECD0 + size <= D_0030ECE0) {
+        u32 r = D_0030ECD0;
+        D_0030ECD0 = r + size;
+        return r >> 6;
+    }
+    if (D_0030ECD4 + size <= D_0030ECE4) {
+        u32 r = D_0030ECD4;
+        D_0030ECD4 = r + size;
+        return r >> 6;
+    }
+    switch (fmt) {
+    case 0x14:
+        size = n << 9;
+        break;
+    case 0x13:
+        size = n << 8;
+        break;
+    default:
+        return 0xFFFFFFFF;
+    }
+    if (D_0030ECCC + size <= D_0030ECDC) {
+        u32 r = D_0030ECCC;
+        D_0030ECCC = r + size;
+        return r >> 6;
+    }
+    if (D_0030ECC8 + size <= D_0030ECD8) {
+        u32 r = D_0030ECC8;
+        D_0030ECC8 = r + size;
+        return r >> 6;
+    }
+    return 0xFFFFFFFF;
+}
 
 /* DEBT(FAKE) */
 s32 func_0017DF50(void) {
@@ -839,11 +877,16 @@ typedef struct YiImgMgr {
 extern char D_0056CCE0[];
 extern char D_0056CCF8[];
 
+extern int _yi_func_0017EDC8(Sys597F00 *, YiImgRec *) __asm__("func_0017EDC8");
+extern int _yi_foecrentry(Sys597F00 *, YiImgRec *) __asm__("yiImageRman_foecrentry");
+extern void _yi_func_0017E788(Sys597F00 *, YiImgRec *, void *) __asm__("func_0017E788");
+extern int _yi_readonlyTIM1(YiImgMgr *, YiImgRec *) __asm__("yiImage_readonlyTIM1");
+
 int yiImage_readonlyTIM1(Sys597F00 *s, YiImgRec *img)
 {
     u8 buf[0x60];
 
-    if (!func_0017EDC8(s, (YiImage *)img)) { /* DEBT(CAST) */
+    if (!_yi_func_0017EDC8(s, img)) {
         img->flags |= 2;
         yiAssert(0, D_0056CCE0, D_0056CCF8);
         return -1;
@@ -852,7 +895,7 @@ int yiImage_readonlyTIM1(Sys597F00 *s, YiImgRec *img)
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DAC50(buf, (int)img->texData);
-    func_0017E788((S2Ctx *)s, (S2Disp *)img, img->clutData); /* DEBT(CAST) */
+    _yi_func_0017E788(s, img, img->clutData);
     func_002DA610(0, 0);
     func_0017EB28(s, img);
     img->flags |= 0x10;
@@ -863,7 +906,7 @@ int func_001801A0(Sys597F00 *s, YiImgRec *img)
 {
     u8 buf[0x60];
 
-    if (!yiImageRman_foecrentry(s, (YiImage *)img)) { /* DEBT(CAST) */
+    if (!_yi_foecrentry(s, img)) {
         img->flags |= 2;
         yiAssert(0, D_0056CCE0, D_0056CCF8);
         return -1;
@@ -872,7 +915,7 @@ int func_001801A0(Sys597F00 *s, YiImgRec *img)
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DAC50(buf, (int)img->texData);
-    func_0017E788((S2Ctx *)s, (S2Disp *)img, img->clutData); /* DEBT(CAST) */
+    _yi_func_0017E788(s, img, img->clutData);
     func_0017EB28(s, img);
     img->flags |= 0x10;
     return 0;
@@ -980,6 +1023,6 @@ int func_00180528(YiImgMgr *s)
         if (max_val == 0) {
             break;
         }
-        yiImage_readonlyTIM1((Sys597F00 *)s, &s->imgs9E7D4[best_idx]); /* DEBT(CAST) */
+        _yi_readonlyTIM1(s, &s->imgs9E7D4[best_idx]);
     }
 }

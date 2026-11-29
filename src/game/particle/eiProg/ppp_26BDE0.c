@@ -10,63 +10,83 @@
 
 #include "vu0.h"
 
-extern s32 eff_sin_t;
+extern float eff_sin_t[];
 
-/* DEBT(CAST) */
-void func_0026BDE0(void *arg0, u32 arg1) {
-    float temp_f2;
-    float temp_f3;
+typedef struct {
+    float m[4][4];
+} PppMtx44;
 
-    temp_f3 = *(float *)(((arg1 >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    temp_f2 = *(float *)((((u32)(arg1 + 0x4000) >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    MMI_SQ_ZERO(0, arg0);
-    MMI_SQ_ZERO(0x10, arg0);
-    MMI_SQ_ZERO(0x20, arg0);
-    MMI_SQ_ZERO(0x30, arg0);
-    (*(float *)((u8 *)(arg0) + (0))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x14))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (0x18))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (0x28))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (0x3C))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x24))) = (float)-temp_f3;
+typedef struct {
+    s64 xy;
+    float z;
+    float w;
+} PppPos3;
+
+typedef struct {
+    u8 pad00[0x10];
+    PppMtx44 mat;
+    u8 pad50[0x50];
+    u8 data[1];
+} PppWorkObj;
+
+typedef struct {
+    u8 pad00[0xC];
+    s32 *offsets;
+} PppCalcArg;
+
+void func_0026BDE0(PppMtx44 *mtx, u32 angle) {
+    float cos_v;
+    float sin_v;
+
+    sin_v = eff_sin_t[(angle >> 4) & 0xFFF];
+    cos_v = eff_sin_t[((u32)(angle + 0x4000) >> 4) & 0xFFF];
+    MMI_SQ_ZERO(0, mtx);
+    MMI_SQ_ZERO(0x10, mtx);
+    MMI_SQ_ZERO(0x20, mtx);
+    MMI_SQ_ZERO(0x30, mtx);
+    mtx->m[0][0] = 1.0f;
+    mtx->m[1][1] = cos_v;
+    mtx->m[1][2] = sin_v;
+    mtx->m[2][2] = cos_v;
+    mtx->m[3][3] = 1.0f;
+    mtx->m[2][1] = -sin_v;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026BE48(void *arg0, u32 arg1) {
-    register float temp_f3 __asm__("$f3");
-    register float temp_f0 __asm__("$f0");
+/* DEBT(FAKE) */
+void func_0026BE48(PppMtx44 *mtx, u32 angle) {
+    register float cos_v __asm__("$f3");
+    register float sin_v __asm__("$f0");
 
-    temp_f0 = *(float *)(((arg1 >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    temp_f3 = *(float *)((((u32)(arg1 + 0x4000) >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    MMI_SQ_ZERO(0, arg0);
-    MMI_SQ_ZERO(0x10, arg0);
-    MMI_SQ_ZERO(0x20, arg0);
-    MMI_SQ_ZERO(0x30, arg0);
-    (*(float *)((u8 *)(arg0) + (0))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (8))) = (float)-temp_f0;
-    (*(float *)((u8 *)(arg0) + (0x14))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x20))) = temp_f0;
-    (*(float *)((u8 *)(arg0) + (0x28))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (0x3C))) = 1.0f;
+    sin_v = eff_sin_t[(angle >> 4) & 0xFFF];
+    cos_v = eff_sin_t[((u32)(angle + 0x4000) >> 4) & 0xFFF];
+    MMI_SQ_ZERO(0, mtx);
+    MMI_SQ_ZERO(0x10, mtx);
+    MMI_SQ_ZERO(0x20, mtx);
+    MMI_SQ_ZERO(0x30, mtx);
+    mtx->m[0][0] = cos_v;
+    mtx->m[0][2] = -sin_v;
+    mtx->m[1][1] = 1.0f;
+    mtx->m[2][0] = sin_v;
+    mtx->m[2][2] = cos_v;
+    mtx->m[3][3] = 1.0f;
 }
 
-/* DEBT(CAST) */
-void func_0026BEB0(void *arg0, u32 arg1) {
-    float temp_f2;
-    float temp_f3;
+void func_0026BEB0(PppMtx44 *mtx, u32 angle) {
+    float cos_v;
+    float sin_v;
 
-    temp_f3 = *(float *)(((arg1 >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    temp_f2 = *(float *)((((u32)(arg1 + 0x4000) >> 2) & 0x3FFC) + (u8 *)&eff_sin_t);
-    MMI_SQ_ZERO(0, arg0);
-    MMI_SQ_ZERO(0x10, arg0);
-    MMI_SQ_ZERO(0x20, arg0);
-    MMI_SQ_ZERO(0x30, arg0);
-    (*(float *)((u8 *)(arg0) + (0))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (4))) = temp_f3;
-    (*(float *)((u8 *)(arg0) + (0x28))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x14))) = temp_f2;
-    (*(float *)((u8 *)(arg0) + (0x3C))) = 1.0f;
-    (*(float *)((u8 *)(arg0) + (0x10))) = (float)-temp_f3;
+    sin_v = eff_sin_t[(angle >> 4) & 0xFFF];
+    cos_v = eff_sin_t[((u32)(angle + 0x4000) >> 4) & 0xFFF];
+    MMI_SQ_ZERO(0, mtx);
+    MMI_SQ_ZERO(0x10, mtx);
+    MMI_SQ_ZERO(0x20, mtx);
+    MMI_SQ_ZERO(0x30, mtx);
+    mtx->m[0][0] = cos_v;
+    mtx->m[0][1] = sin_v;
+    mtx->m[2][2] = 1.0f;
+    mtx->m[1][1] = cos_v;
+    mtx->m[3][3] = 1.0f;
+    mtx->m[1][0] = -sin_v;
 }
 
 /* DEBT(FAKE) */
@@ -519,16 +539,16 @@ void func_0026C5A8(void *arg0, s32 *arg1) {
     VU0_SQC2(27, 0x30, arg0);
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C6F8(void *arg0, void *arg1, void *arg2) {
+/* DEBT(FAKE) */
+void func_0026C6F8(PppWorkObj *arg0, void *arg1, PppCalcArg *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
+    register PppMtx44 *s3 __asm__("$19");
     register s32 *v0 __asm__("$2");
     register s32 a1 __asm__("$5");
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
+    s3 = &arg0->mat;
+    v0 = arg2->offsets;
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
@@ -550,20 +570,20 @@ void func_0026C6F8(void *arg0, void *arg1, void *arg2) {
     VU0_SQC2(10, 0x0, s3);
     VU0_SQC2(11, 0x10, s3);
     VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    ((PppPos3 *)&arg0->mat.m[3][0])->xy = ((PppPos3 *)s0)->xy;
+    arg0->mat.m[3][2] = ((PppPos3 *)s0)->z;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C7A0(void *arg0, void *arg1, void *arg2) {
+/* DEBT(FAKE) */
+void func_0026C7A0(PppWorkObj *arg0, void *arg1, PppCalcArg *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
+    register PppMtx44 *s3 __asm__("$19");
     register s32 *v0 __asm__("$2");
     register s32 a1 __asm__("$5");
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
+    s3 = &arg0->mat;
+    v0 = arg2->offsets;
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
@@ -585,20 +605,20 @@ void func_0026C7A0(void *arg0, void *arg1, void *arg2) {
     VU0_SQC2(10, 0x0, s3);
     VU0_SQC2(11, 0x10, s3);
     VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    ((PppPos3 *)&arg0->mat.m[3][0])->xy = ((PppPos3 *)s0)->xy;
+    arg0->mat.m[3][2] = ((PppPos3 *)s0)->z;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C848(void *arg0, void *arg1, void *arg2) {
+/* DEBT(FAKE) */
+void func_0026C848(PppWorkObj *arg0, void *arg1, PppCalcArg *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
+    register PppMtx44 *s3 __asm__("$19");
     register s32 *v0 __asm__("$2");
     register s32 a1 __asm__("$5");
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
+    s3 = &arg0->mat;
+    v0 = arg2->offsets;
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
@@ -620,20 +640,20 @@ void func_0026C848(void *arg0, void *arg1, void *arg2) {
     VU0_SQC2(10, 0x0, s3);
     VU0_SQC2(11, 0x10, s3);
     VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    ((PppPos3 *)&arg0->mat.m[3][0])->xy = ((PppPos3 *)s0)->xy;
+    arg0->mat.m[3][2] = ((PppPos3 *)s0)->z;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C8F0(void *arg0, void *arg1, void *arg2) {
+/* DEBT(FAKE) */
+void func_0026C8F0(PppWorkObj *arg0, void *arg1, PppCalcArg *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
+    register PppMtx44 *s3 __asm__("$19");
     register s32 *v0 __asm__("$2");
     register s32 a1 __asm__("$5");
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
+    s3 = &arg0->mat;
+    v0 = arg2->offsets;
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
@@ -655,20 +675,20 @@ void func_0026C8F0(void *arg0, void *arg1, void *arg2) {
     VU0_SQC2(10, 0x0, s3);
     VU0_SQC2(11, 0x10, s3);
     VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    ((PppPos3 *)&arg0->mat.m[3][0])->xy = ((PppPos3 *)s0)->xy;
+    arg0->mat.m[3][2] = ((PppPos3 *)s0)->z;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026C998(void *arg0, void *arg1, void *arg2) {
+/* DEBT(FAKE) */
+void func_0026C998(PppWorkObj *arg0, void *arg1, PppCalcArg *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
+    register PppMtx44 *s3 __asm__("$19");
     register s32 *v0 __asm__("$2");
     register s32 a1 __asm__("$5");
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
+    s3 = &arg0->mat;
+    v0 = arg2->offsets;
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
@@ -690,20 +710,20 @@ void func_0026C998(void *arg0, void *arg1, void *arg2) {
     VU0_SQC2(10, 0x0, s3);
     VU0_SQC2(11, 0x10, s3);
     VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    ((PppPos3 *)&arg0->mat.m[3][0])->xy = ((PppPos3 *)s0)->xy;
+    arg0->mat.m[3][2] = ((PppPos3 *)s0)->z;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0026CA40(void *arg0, void *arg1, void *arg2) {
+/* DEBT(FAKE) */
+void func_0026CA40(PppWorkObj *arg0, void *arg1, PppCalcArg *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s3 __asm__("$19");
+    register PppMtx44 *s3 __asm__("$19");
     register s32 *v0 __asm__("$2");
     register s32 a1 __asm__("$5");
 
-    s3 = (u8 *)arg0 + 0x10;
-    v0 = *(s32 **)((u8 *)arg2 + 0xC);
+    s3 = &arg0->mat;
+    v0 = arg2->offsets;
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
@@ -725,8 +745,8 @@ void func_0026CA40(void *arg0, void *arg1, void *arg2) {
     VU0_SQC2(10, 0x0, s3);
     VU0_SQC2(11, 0x10, s3);
     VU0_SQC2(12, 0x20, s3);
-    *(s64 *)((u8 *)arg0 + 0x40) = *(s64 *)((u8 *)s0 + 0);
-    *(float *)((u8 *)arg0 + 0x48) = *(float *)((u8 *)s0 + 8);
+    ((PppPos3 *)&arg0->mat.m[3][0])->xy = ((PppPos3 *)s0)->xy;
+    arg0->mat.m[3][2] = ((PppPos3 *)s0)->z;
 }
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */

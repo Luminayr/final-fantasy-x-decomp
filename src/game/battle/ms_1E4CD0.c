@@ -777,6 +777,8 @@ int func_001E6718(Actor *ctx, void *unused, ScriptCtx *arg)
     return r;
 }
 
+extern void _ms_Ch_SetSysMotion(Chr *, int, int) __asm__("Ch_SetSysMotion");
+
 int func_001E6778(Actor *a, void *unused, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     u8 id = *func_00144158(a);
@@ -791,7 +793,7 @@ int func_001E6778(Actor *a, void *unused, ScriptCtx *ctx) {
             s8 s;
             Ch_ResetMotion(chr);
             s = c->f20;
-            Ch_SetSysMotion((int)chr, s, ms_motion_trans(c, 1)); /* DEBT(TYPE): funcs.h declares the model as int */
+            _ms_Ch_SetSysMotion(chr, s, ms_motion_trans(c, 1));
         }
         func_001B57F0(id, 0);
         if (v != 0) {
@@ -984,6 +986,10 @@ s32 func_001E6E08(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     return 0;
 }
 
+extern void _ms_Ch_SetSysMotion(Chr *, int, int) __asm__("Ch_SetSysMotion");
+extern void _ms_func_002176B0(int, u8 *) __asm__("func_002176B0");
+extern void _ms_func_002177B0(int, u8 *) __asm__("func_002177B0");
+
 int func_001E6F08(Actor *a, void *unused, ScriptCtx *ctx)
 {
     int x = AtelPopStackInteger(a, ctx);
@@ -994,7 +1000,7 @@ int func_001E6F08(Actor *a, void *unused, ScriptCtx *ctx)
     g->f1980 = x;
     p = (u8 *)g->h32[1].w14; /* DEBT(TYPE): text table pointer kept as int */
     if (p != 0) {
-        func_002176B0(y, (int)(p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs)); /* DEBT(TYPE): handle/pointer kept as int */
+        _ms_func_002176B0(y, p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }
@@ -1019,7 +1025,7 @@ int func_001E7000(Actor *a, void *unused, ScriptCtx *ctx)
     g->f1980 = x;
     p = (u8 *)g->h32[1].w14; /* DEBT(TYPE): text table pointer kept as int */
     if (p != 0) {
-        func_002177B0(y, (int)(p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs)); /* DEBT(TYPE): handle/pointer kept as int */
+        _ms_func_002177B0(y, p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }
@@ -1032,7 +1038,7 @@ int func_001E7098(Actor *a, void *unused, ScriptCtx *ctx) {
     g->f1980 = x;
     p = (u8 *)g->h32[0].w14; /* DEBT(TYPE): text table pointer kept as int */
     if (p != 0 && func_001BD320() != 0) {
-        func_002177B0(y, (int)(p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs)); /* DEBT(TYPE): handle/pointer kept as int */
+        _ms_func_002177B0(y, p + ((V3TxtOfs *)p)[x * 2 + MsGetSaveConfigHiragana()].ofs);
     }
     return 0;
 }

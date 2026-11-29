@@ -1,0 +1,164 @@
+#include "common.h"
+
+extern void func_002DD0B0(void *, void *);
+extern void func_001CE050(void *, s32);
+extern s32 func_001CE1A8(void *);
+extern void func_01B0D610(void *);
+extern void func_002DCE08(void *, void *, void *);
+extern void func_002DD020(void *, void *, void *);
+extern void func_01B0D920(void *);
+extern void func_001CE2F0(void *, s32);
+extern void func_01B16B40(void *);
+
+typedef struct {
+    void *p00;
+    u8 *p04;
+} Ctx6FB8;
+
+typedef struct {
+    void *a;
+    void *b;
+} Args2;
+
+void func_01B06FB8(Ctx6FB8 *a0) {
+    float vec[4];
+    Args2 arg;
+    void *tmp0;
+    void *tmp1;
+    u8 *s = a0->p04;
+
+retry:
+    switch (*(u32 *)(s + 0x28)) {
+        case 0:
+            func_002DD0B0(s, *(u8 **)(*(u8 **)(s + 0x4C) + 0x140) + 0x20);
+            *(s32 *)(s + 0x2C) = 30;
+            (*(u32 *)(s + 0x28))++;
+            /* fallthrough */
+        case 1:
+            if (*(s32 *)(s + 0x2C) <= 0) {
+                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE2);
+                {
+                    register u32 st __asm__("$3") = *(u32 *)(s + 0x28);
+                    *(u32 *)(s + 0x28) = st + 1;
+                }
+            }
+            break;
+        case 2:
+            if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
+                *(u32 *)(s + 0x28) = 30;
+                goto retry;
+            }
+            break;
+        case 30:
+            func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE3);
+            *(s32 *)(s + 0x2C) = 130;
+            (*(u32 *)(s + 0x28))++;
+            break;
+        case 31:
+            if (*(s32 *)(s + 0x2C) <= 0) {
+                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE4);
+                {
+                    register u32 st __asm__("$3") = *(u32 *)(s + 0x28);
+                    *(u32 *)(s + 0x28) = st + 1;
+                }
+            }
+            break;
+        case 32:
+            if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
+                Args2 *p = &arg;
+                arg.a = *(void **)(s + 0x48);
+                p->b = (void *)1;
+                func_01B0D610(p);
+                *(u32 *)(s + 0x28) = 10;
+                goto retry;
+            }
+            break;
+        case 10:
+            *(u32 *)(s + 0x28) = 11;
+            *(s32 *)(s + 0x2C) = 75;
+            /* fallthrough */
+        case 11:
+            if (*(s32 *)(s + 0x2C) <= 0) {
+                *(float *)(*(u8 **)(*(u8 **)(s + 0x4C) + 0x140) + 0x24) += 42.5f;
+                arg.a = *(void **)(s + 0x48);
+                arg.b = 0;
+                func_01B0D610(&arg);
+                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE5);
+                {
+                    register s32 a __asm__("$3") = -0xE00;
+                    register s32 b __asm__("$2") = 0x10000;
+                    *(s32 *)(s + 0x34) = a;
+                    *(s32 *)(s + 0x30) = b;
+                }
+                *(s32 *)(s + 0x38) = *(s32 *)(*(u8 **)(*(u8 **)(s + 0x4C) + 0x148) + 0x24);
+                *(float *)(s + 0x40) = 2000.0f;
+                *(float *)(s + 0x44) = 1000.0f;
+                *(s32 *)(s + 0x2C) = 40;
+                (*(u32 *)(s + 0x28))++;
+            }
+            break;
+        case 12:
+            if (*(s32 *)(s + 0x2C) <= 0) {
+                *(s32 *)(s + 0x30) += *(s32 *)(s + 0x34);
+                *(s32 *)(s + 0x34) = (s32)((float)*(s32 *)(s + 0x34) * 0.95f);
+                vec[0] = 0.0f;
+                vec[1] = *(float *)(s + 0x44);
+                vec[2] = *(float *)(s + 0x40);
+                vec[3] = 0.0f;
+                func_002DCE08(vec, *(u8 **)(s + 0x4C) + 0xA0, vec);
+                func_002DD020(*(u8 **)(*(u8 **)(s + 0x4C) + 0x140) + 0x20, *(u8 **)(*(u8 **)(s + 0x4C) + 0x140) + 0x20, vec);
+                *(float *)(s + 0x40) *= 0.7f;
+                *(float *)(s + 0x44) *= 0.7f;
+                if (*(s32 *)(s + 0x30) <= 0) {
+                    *(s32 *)(s + 0x2C) = 40;
+                    *(s32 *)(s + 0x34) = 40;
+                    *(s32 *)(s + 0x30) = 0;
+                    *(s32 *)(*(u8 **)(*(u8 **)(s + 0x4C) + 0x148) + 0x24) = *(s32 *)(s + 0x38);
+                    (*(u32 *)(s + 0x28))++;
+                }
+            }
+            break;
+        case 13:
+            *(s32 *)(s + 0x30) += 0x30000 / *(s32 *)(s + 0x34);
+            *(s32 *)(*(u8 **)(*(u8 **)(s + 0x4C) + 0x148) + 0x24) = *(s32 *)(s + 0x38) + *(s32 *)(s + 0x30);
+            if (*(s32 *)(s + 0x2C) <= 0) {
+                (*(u32 *)(s + 0x28))++;
+            }
+            break;
+        case 14:
+            if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
+                Args2 *p = &arg;
+                arg.a = *(void **)(s + 0x48);
+                p->b = (void *)1;
+                func_01B0D610(p);
+                *(u32 *)(s + 0x28) = 10000;
+                goto retry;
+            }
+            break;
+        case 10000:
+            func_002DD0B0(*(u8 **)(*(u8 **)(s + 0x4C) + 0x140) + 0x20, s);
+            *(s32 *)(s + 0x2C) = 0x104;
+            (*(u32 *)(s + 0x28))++;
+            break;
+        case 10001:
+            if (*(s32 *)(s + 0x2C) <= 0) {
+                func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE6);
+                {
+                    register u32 st __asm__("$3") = *(u32 *)(s + 0x28);
+                    *(u32 *)(s + 0x28) = st + 1;
+                }
+            }
+            break;
+        case 10002:
+            if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
+                tmp0 = *(void **)(s + 0x48);
+                func_01B0D920(&tmp0);
+                func_001CE2F0(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0);
+                tmp1 = a0->p00;
+                func_01B16B40(&tmp1);
+                *(u32 *)(s + 0x28) = 20000;
+            }
+            break;
+    }
+    (*(s32 *)(s + 0x2C))--;
+}

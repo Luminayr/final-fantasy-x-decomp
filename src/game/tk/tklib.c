@@ -923,7 +923,118 @@ void func_00125BB0(void)
     func_00125BA8();
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tklib", TkInitSaveWork);
+typedef struct SaveWork125BB8 {
+    u16 h00;
+    u16 h02;
+    u16 h04;
+    u16 h06;
+    u8 pad08[4];
+    u8 b0C;
+    u8 b0D;
+    u16 h0E;
+    u32 bf0 : 25;
+    u32 bf25 : 1;
+    u32 bf26 : 1;
+    u32 bf27 : 5;
+    s32 w14;
+    s32 w18;
+    s32 w1C;
+    u8 b20;
+    u8 b21;
+    u8 b22;
+    u8 b23;
+    s32 w24;
+    u8 b28;
+    u8 b29;
+    u8 b2A;
+    u8 b2B;
+    s32 a2C[8];
+    s32 a4C[20];
+    u8 pad9C[0x10];
+    u8 aAC[8];
+    s16 hB4;
+    s16 hB6;
+    s16 hB8;
+    s16 hBA;
+    u8 padBC[0x14];
+    u8 bD0;
+    u8 padD1;
+    u8 bD2;
+    u8 bD3;
+    s16 hD4;
+    u8 bD6;
+    u8 bD7;
+    u8 padD8[0x0C];
+    s32 wE4;
+    s16 hE8;
+    s16 hEA;
+    u8 bEC;
+    u8 padED[0x1F];
+    s32 a10C[0x38];
+} SaveWork125BB8;
+
+void func_00145C10(void);
+int func_00138220(void);
+
+void TkInitSaveWork(void)
+{
+    SaveWork125BB8 *s = (SaveWork125BB8 *)func_00124828();
+    int i;
+
+    s->h00 = 0;
+    s->b0C = 0;
+    s->h04 = 0xFFFF;
+    s->h02 = 0;
+    s->h06 = 0xFFFF;
+    s->b0D = 0;
+    s->h0E = 0;
+    s->bf27 = 0;
+    s->bf25 = 1;
+    s->bf26 = 0;
+    s->w14 = 0;
+    s->w18 = 0;
+    s->w1C = 0;
+    s->bD2 = 0;
+    s->bD3 = 0;
+    s->hD4 = 0;
+    s->bD6 = 0;
+    s->bD7 = 0;
+    for (i = 0; i < 0x38; i++) {
+        s->a10C[i] = 0;
+    }
+    for (i = 0; i < 8; i++) {
+        s->a2C[i] = 0;
+    }
+    for (i = 0; i < 20; i++) {
+        s->a4C[i] = 0;
+    }
+    for (i = 0; i < 8; i++) {
+        s->aAC[i] = i;
+    }
+    s->b2A = 0;
+    s->hB8 = 0;
+    s->hBA = 0;
+    s->hB4 = 0;
+    s->hB6 = 0;
+    s->b20 = 0;
+    s->b21 = 0xFF;
+    s->b22 = 0xFF;
+    s->b23 = 0xFF;
+    s->bD0 = 2;
+    s->w24 = 0;
+    s->b28 = 0;
+    s->b29 = 0;
+    s->b2B = 0;
+    s->wE4 = 0;
+    s->hE8 = 0;
+    s->hEA = 0;
+    s->bEC = 0;
+    func_00145C10();
+    TkRefreshSoundMode();
+    if (func_00138220() != 0) {
+        MsSetSaveConfigEnglish(1);
+    }
+}
 
 u16 func_00125D60(s32 i)
 {

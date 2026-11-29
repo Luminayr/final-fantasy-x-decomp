@@ -432,15 +432,18 @@ void func_00251F60(int a, int b, int c) {
     }
 }
 
+extern char *_sqs_arg_str __asm__("D_00327018");
+extern void _sqs_func_00251720(int, T6_Music *, int, int) __asm__("func_00251720");
+
 void SqsInitWaveInfoHdd(const char *a)
 {
-    func_002F072C((char *)D_00327018, a); /* DEBT(CAST): D_00327018 is an int argument block that also receives string arguments */
+    func_002F072C(_sqs_arg_str, a);
     func_00251178(6, 0);
 }
 
 void SqsInitMusicInfoHdd(const char *a)
 {
-    func_002F072C((char *)D_00327018, a); /* DEBT(CAST): see SqsInitWaveInfoHdd */
+    func_002F072C(_sqs_arg_str, a);
     func_00251178(7, 0);
 }
 
@@ -461,7 +464,7 @@ int SqsMusicDataSend(T6_Music *m)
         size = -1;
     } else if (size > 0 && size <= 0x10000) {
         func_002519A0();
-        func_00251720(1, (int)m, D_0069BFC0, size); /* DEBT(TYPE): s6.h declares the source as int */
+        _sqs_func_00251720(1, m, D_0069BFC0, size);
         func_00251360(0x14, 0, 0, 0, 0, 0, 0, 0);
         SqsIopCommandSend();
     } else if (D_00327008 & 1) {
@@ -1118,7 +1121,7 @@ int func_002538B0(int a)
 
 int SqsSetProjectBase(const char *a)
 {
-    func_002F072C((char *)D_00327018, a); /* DEBT(CAST): see SqsInitWaveInfoHdd */
+    func_002F072C(_sqs_arg_str, a);
     func_00251178(2, 1);
     return *D_00327020;
 }

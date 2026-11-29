@@ -619,6 +619,10 @@ extern u16 D_00327950;
 extern u16 D_00327954;
 extern u16 D_00327958;
 
+extern s32 D_0032792C;
+extern s32 D_00327930;
+extern s32 D_00327934;
+
 INCLUDE_ASM("build/ee_asm/game/abm/ei_258140", func_002598C8);
 
 EiPt50 *func_002599C0(int i)
@@ -784,7 +788,83 @@ int func_00259E08(float *a, float *b)
     return func_00259DB0(a[1], a[3], b[1], b[3]) != 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_258140", func_00259E98);
+typedef struct {
+    u8 pad00[0x11090];
+    struct {
+        u8 pad00[0x4E];
+        u8 b4E;
+        u8 pad4F;
+    } ents3[7];
+    u8 pad112C0[0x2AC];
+    u8 b1156C;
+} EiWork259E98;
+
+typedef struct {
+    u8 pad[0x110DE];
+    u8 b110DE;
+} EiOff110DE;
+
+void func_00259E98(void)
+{
+    float box[7][4];
+    int i;
+    int j;
+    int idx;
+
+    {
+        int off = 0;
+        for (i = 0; i < 7; i++, off += 0x50) {
+            ((EiOff110DE *)((u8 *)lpamng + off))->b110DE = 0;
+            func_002599C0(i);
+        }
+    }
+
+    idx = ((EiWork259E98 *)lpamng)->b1156C;
+    for (i = 0; i < 7; i++) {
+        u8 *ent = (u8 *)&((EiWork259E98 *)lpamng)->ents3[idx];
+        float *bi = box[i];
+        func_00259BA8(ent, bi);
+        while (1) {
+            for (j = 0; j < i; j++) {
+                if (func_00259E08(bi, box[j]) != 0) {
+                    ent[0x4E]++;
+                    func_002599C0(idx);
+                    func_00259BA8(ent, bi);
+                    break;
+                }
+            }
+            if (j >= i || ent[0x4E] >= 7) {
+                break;
+            }
+        }
+        idx++;
+        if (idx >= 7) {
+            idx = 0;
+        }
+    }
+
+    idx = ((EiWork259E98 *)lpamng)->b1156C;
+    for (i = 0; i < 7; i++) {
+        u8 *ent = (u8 *)&((EiWork259E98 *)lpamng)->ents3[idx];
+        float *bi = box[i];
+    retry2:
+        for (j = 0; j < 7; j++) {
+            if (i != j && func_00259E08(bi, box[j]) != 0) {
+                ent[0x4E]++;
+                func_002599C0(idx);
+                func_00259BA8(ent, bi);
+                if (ent[0x4E] < 7) {
+                    goto retry2;
+                }
+                break;
+            }
+        }
+        idx++;
+        if (idx >= 7) {
+            idx = 0;
+        }
+    }
+}
 
 S6Pt50 *func_0025A0C8(int i)
 {

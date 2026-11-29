@@ -224,11 +224,14 @@ void func_00162CD8(u8 v) {
     D_0030DE25 = v;
 }
 
+extern char _cd_file_name[] __asm__("D_0056BB20");
+extern SysVt _cd_sys_vt __asm__("D_0078E498");
+
 void func_00162CE8(void) {
     Rec595F6C **p = &D_00595F6C; /* DEBT(FAKE): local pointer so gcc keeps %hi(D_00595F6C) in s0 across the call */
 
     D_0030DE30 = 0;
-    *p = user_malloc(0x6800, 10, (char *)D_0056BB20, 0x203); /* DEBT(CAST): D_0056BB20 is u8[] in q3.h */
+    *p = user_malloc(0x6800, 10, _cd_file_name, 0x203);
     func_002EF0D0(*p, 0, 0x6800);
 }
 
@@ -263,7 +266,7 @@ void func_00162DE0(void) {
 }
 
 SysVt *GetCD(void) {
-    return (SysVt *)&D_0078E498; /* DEBT(CAST): same address, two views of it */
+    return &_cd_sys_vt;
 }
 
 void func_00162E00(int i)
@@ -1393,15 +1396,22 @@ void func_00165398(int v)
     }
 }
 
+typedef struct {
+    u8 pad0;
+    u8 mode;
+} CdWorkMode;
+
+extern CdWorkMode *_cd_func_0015B340(void) __asm__("func_0015B340");
+
 void func_001653C0(int v)
 {
     switch (v) {
     case 0:
     default:
-        ((u8 *)func_0015B340())[1] = 1; /* DEBT(CAST): record type of D_0030DCE0 unknown */
+        _cd_func_0015B340()->mode = 1;
         break;
     case 1:
-        ((u8 *)func_0015B340())[1] = 0; /* DEBT(CAST): record type of D_0030DCE0 unknown */
+        _cd_func_0015B340()->mode = 0;
         break;
     }
 }

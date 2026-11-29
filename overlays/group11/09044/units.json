@@ -24116,5 +24116,27 @@
       "func_01B00438": "0x01B00438",
       "func_01B00DE0": "0x01B00DE0"
     }
+  },
+  {
+    "src": "ovl_09044_1a60.c",
+    "containers": [
+      9044
+    ],
+    "text_start": "0x01B01A60",
+    "text_end": "0x01B01F60",
+    "functions": 1,
+    "discovered_code_bytes": 1280,
+    "syms": {}
+  },
+  {
+    "src": "ovl_09044_2280.c",
+    "containers": [
+      9044
+    ],
+    "text_start": "0x01B02280",
+    "text_end": "0x01B026F8",
+    "functions": 1,
+    "discovered_code_bytes": 1144,
+    "syms": {}
   }
 ]

@@ -189,8 +189,30 @@ void func_0022D3D8(void)
 
 int func_0022D4C0(void) { return 1; }
 
-void func_0022D4C8(void);
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_22CE70", func_0022D4C8);
+extern char D_00571B68[];
+extern char D_00571B70[];
+void TkMenuFlushSummonCommand(int);
+
+void func_0022D4C8(void)
+{
+    Task *t = (Task *)func_00243400();
+
+    D_00693B7C = t;
+    *(void **)((u8 *)t + 0x0C) = func_0022D008;
+    *(void **)((u8 *)t + 0x10) = func_0022D3D8;
+    *(void **)((u8 *)t + 0x14) = func_0022D4C0;
+    ((u8 *)t)[0x36] = 3;
+    ((u8 *)t)[0x45] = 0;
+    D_003258C8 = 0;
+    D_003258CC = func_00242970();
+    D_003258D0 = func_00242970();
+    D_003258D4 = func_00242970();
+    TkMenuMainRegistWindow(t);
+    TkMenuFlushSummonCommand(func_00242940());
+    TkMn2InitStatusBG();
+    func_00227490(D_00571B68);
+    func_00227480(D_00571B70);
+}
 
 void func_0022D588(void)
 {

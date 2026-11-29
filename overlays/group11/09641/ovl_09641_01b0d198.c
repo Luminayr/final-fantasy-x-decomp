@@ -1,0 +1,68 @@
+#include "common.h"
+
+typedef struct {
+    void *p0;
+    u8 b4;
+    u8 b5;
+} MsgD198;
+
+extern s32 D_01B00044;
+extern u8 g_sym_1a040[];
+extern void *D_006A3924;
+extern u8 D_01B00F6C;
+extern s32 D_01B1B0C0;
+extern s32 D_01B1B0C4;
+extern s32 D_01B0ACA0;
+extern u8 g_sym_0d30[];
+extern u8 g_sym_0f58[];
+extern u8 g_sym_0f70[];
+extern u8 g_sym_0fb0[];
+extern s32 D_01B00F50;
+extern void *D_01B00B80;
+
+extern void func_01B0B538(void);
+extern void func_01B14D30(void *msg);
+extern void func_01B190D8(void *msg);
+extern void func_01B0EC78(void *msg);
+extern void func_001CDDD8(void *a0);
+
+s32 ovl_09641_01b0d198(void)
+{
+    MsgD198 m0;
+    void *p10;
+
+    if (D_01B00044 < 4) {
+        return 0;
+    }
+
+    D_006A3924 = g_sym_1a040;
+    func_01B0B538();
+
+    D_01B0ACA0 = 0;
+    D_01B1B0C4 = D_01B1B0C0;
+
+    m0.p0 = g_sym_0d30;
+    m0.b5 = D_01B00F6C;
+    func_01B14D30(&m0);
+
+    p10 = g_sym_0f58;
+    func_01B190D8(&p10);
+
+    m0.p0 = g_sym_0f70;
+    m0.b5 = D_01B00F6C;
+    func_01B0EC78(&m0);
+
+    m0.p0 = g_sym_0fb0;
+    m0.b5 = D_01B00F6C;
+    func_01B0EC78(&m0);
+
+    {
+        s32 v = *(s32 *)(g_sym_0f58 + 16) & 1;
+        if (v & D_01B00F50) {
+            if (*(u16 *)(g_sym_0fb0 + 24) == 0) {
+                func_001CDDD8(D_01B00B80);
+            }
+        }
+    }
+    return 0;
+}

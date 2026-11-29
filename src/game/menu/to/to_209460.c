@@ -1177,20 +1177,19 @@ void TOSwapInternationalEnvInit(int a)
     D_003238B8 = 0;
 }
 
-/* DEBT(CAST): shared declarations retain untyped handles or buffers at these calls. */
 s32 TOSwapInternationalEnvExec(void)
 {
     D_003238B4 = 1;
-    func_0020CC20((s8 *) D_003238AC, 0xB, func_0020B8B0());
-    func_0020CC20((s8 *) D_003238AC, 0xA, func_0020B8C0());
-    func_0020CC20((s8 *) D_003238AC, 0xF, func_0020B8D0());
-    func_0020CC20((s8 *) D_003238AC, 0xE, func_0020B8E0());
-    func_0020CC20((s8 *) D_003238AC, 8, func_0020B8F0());
-    func_0020CC20((s8 *) D_003238AC, 6, D_00324140);
-    func_0020CC20((s8 *) D_003238AC, 5, TOGetFFXToAlbhedTblAdrs());
-    func_0020CC20((s8 *) D_003238AC, 7, D_00323960);
+    func_0020CC20(D_003238AC, 0xB, (void *)func_0020B8B0());
+    func_0020CC20(D_003238AC, 0xA, (void *)func_0020B8C0());
+    func_0020CC20(D_003238AC, 0xF, (void *)func_0020B8D0());
+    func_0020CC20(D_003238AC, 0xE, (void *)func_0020B8E0());
+    func_0020CC20(D_003238AC, 8, (void *)func_0020B8F0());
+    func_0020CC20(D_003238AC, 6, D_00324140);
+    func_0020CC20(D_003238AC, 5, (void *)TOGetFFXToAlbhedTblAdrs());
+    func_0020CC20(D_003238AC, 7, D_00323960);
     func_0020DC78(2);
-    func_0020CC20((s8 *) D_003238AC, 0x16, D_00670DA0);
+    func_0020CC20(D_003238AC, 0x16, D_00670DA0);
     TkMenuSetSceneDataAdrs(2, D_00670DA0);
     TOSeqInitParam();
     MsBattleReadData();

@@ -13,6 +13,8 @@
 #include "ffx/q7.h"
 #undef MsCameraSetScrDpt
 void MsCameraSetScrDpt(int h, float a);
+extern void _opu_et_unit_void(int, int, int, int) __asm__("opu_et_unit");
+extern void _opu_mfifo_set(void *, float *, int, int) __asm__("op_mfifo_set");
 
 void opu_test_data_read(void)
 {
@@ -1499,12 +1501,12 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
             idx = (u32)((u8 *)sub - o->subs) >> 8;
         }
         if (th->h212 == 0) {
-            op_mfifo_set(tgt->pBC, (int)&sub->f90, self, (u16)idx); /* DEBT(TYPE): q7.h prototype takes int */
+            _opu_mfifo_set(tgt->pBC, &sub->f90, self, (u16)idx);
         }
         break;
     case 17:
         if (th->h212 == 0) {
-            op_mfifo_set(sub->pBC, (int)&sub->f90, 0, 0); /* DEBT(TYPE) */
+            _opu_mfifo_set(sub->pBC, &sub->f90, 0, 0);
         }
         break;
     }

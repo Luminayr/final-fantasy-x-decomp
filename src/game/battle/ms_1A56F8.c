@@ -630,8 +630,7 @@ void func_001A76E0(int h, int which, float x, float y, float z)
         area = &rec->area[(h & 0xFF00) >> 8];
         area->b07 = 0;
         if (area->b00 == 0) {
-            /* DEBT(CAST): raw offset access into Unk317120Rec vector at +0x50 */
-            MsVectorRect2Polar((float *)((u8 *)rec + 0x50), rec->w8C, &area->v40[0], &area->v40[1], &area->v40[2]);
+            MsVectorRect2Polar(rec->v50, rec->w8C, &area->v40[0], &area->v40[1], &area->v40[2]);
         }
         area->b00 = 1;
         area->b02 = 7;
@@ -1524,17 +1523,16 @@ int func_001A9C98(int a, int which)
     state = &D_00314840[a & 0xFF];
     rec = &state->rec[which];
     area = &rec->area[func_001A65E0(a & 0xFF)];
-    /* DEBT(CAST): raw offset access into Unk314840/Unk317120Rec timer arrays */
     if (which == 1) {
         for (i = 0; i < 2; i++) {
-            if (*(s16 *)((u8 *)state + (i << 4) + 0xD8C) != 0) {
+            if (state->fadeD80[i].total != 0) {
                 ret = 1;
                 break;
             }
         }
     }
     for (i = 0; i < 3; i++) {
-        if (*(s16 *)((u8 *)rec + (i << 4) + 0x58C) != 0) {
+        if (rec->fade[i].total != 0) {
             ret = 1;
             break;
         }
@@ -1952,25 +1950,39 @@ void func_001AACA0(void *a0) {
     func_002DD0C0(a0, D_00314260);
 }
 
-/* DEBT(CAST) */
+typedef struct {
+    float f00;
+    float f04;
+    float f08;
+    float f0C;
+    float f10;
+    float f14;
+    float f18;
+    float f1C;
+    float f20;
+    float f24;
+    float f28;
+    u8 pad2C[0x194];
+} ScrProjParam;
+
 void MsSetScreen(s32 arg0, float fparg0, float fparg1, float fparg2, float fparg3, float fparg4, float fparg5, float fparg6, float fparg7, float arg_sp0) {
-    Rec142F0 *temp_2;
+    ScrProjParam *scr;
     float temp_f1;
 
     if (arg0 < 3) {
-        temp_2 = &ms_screen[arg0];
-        (*(float *)((u8 *)(temp_2) + (0))) = fparg5;
-        (*(float *)((u8 *)(temp_2) + (4))) = fparg6;
-        temp_2->f08 = fparg7;
+        scr = &((ScrProjParam *)ms_screen)[arg0];
+        scr->f00 = fparg5;
+        scr->f04 = fparg6;
+        scr->f08 = fparg7;
         temp_f1 = -fparg7 + arg_sp0;
-        (*(float *)((u8 *)(temp_2) + (0x28))) = (float) (((-fparg6 * fparg7) + (fparg5 * arg_sp0)) / temp_f1);
-        (*(float *)((u8 *)(temp_2) + (0x18))) = (float) ((arg_sp0 * fparg7 * (-fparg5 + fparg6)) / temp_f1);
-        temp_2->f1C = fparg0;
-        temp_2->f10 = fparg1;
-        temp_2->f14 = fparg2;
-        (*(float *)((u8 *)(temp_2) + (0x20))) = fparg3;
-        (*(float *)((u8 *)(temp_2) + (0x24))) = fparg4;
-        temp_2->f0C = arg_sp0;
+        scr->f28 = ((-fparg6 * fparg7) + (fparg5 * arg_sp0)) / temp_f1;
+        scr->f18 = (arg_sp0 * fparg7 * (-fparg5 + fparg6)) / temp_f1;
+        scr->f1C = fparg0;
+        scr->f10 = fparg1;
+        scr->f14 = fparg2;
+        scr->f20 = fparg3;
+        scr->f24 = fparg4;
+        scr->f0C = arg_sp0;
     }
 }
 

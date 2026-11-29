@@ -1,0 +1,65 @@
+#include "common.h"
+
+extern void func_01B05758(void);
+extern void func_01B16F40(void *);
+extern void func_01B12B98(void *);
+extern void func_01B0D000(void *);
+extern void func_001CDDD8(void *);
+
+extern s32 D_01B00044;
+extern void *D_01B00048;
+extern void *D_01B0004C;
+extern void *D_01B007B8;
+extern u8 D_01B00970[];
+extern u8 D_01B00B80[];
+extern u32 D_01B00BA8;
+extern u8 D_01B00BB0[];
+extern u8 D_01B00BF0[];
+extern u8 D_01B00CE0;
+extern u8 D_01B17E88[];
+extern void *D_006A3924;
+
+typedef struct {
+    void *a;
+    u8 pad04;
+    u8 b;
+} Args2B;
+
+s32 func_01B09EC8(void) {
+    Args2B arg;
+    void *p;
+
+    if (D_01B00044 < 4) {
+        return 0;
+    }
+
+    D_01B00CE0++;
+    D_006A3924 = D_01B17E88;
+    D_01B00048 = D_01B0004C;
+    func_01B05758();
+
+    p = D_01B00B80;
+    func_01B16F40(&p);
+
+    arg.a = D_01B00970;
+    arg.b = D_01B00CE0;
+    func_01B12B98(&arg);
+
+    arg.a = D_01B00BB0;
+    arg.b = D_01B00CE0;
+    func_01B0D000(&arg);
+
+    arg.a = D_01B00BF0;
+    arg.b = D_01B00CE0;
+    func_01B0D000(&arg);
+
+    {
+        u32 flag = *(u32 *)(D_01B00B80 + 0x10) & 1;
+        if (flag & D_01B00BA8) {
+            if (*(u16 *)(D_01B00BF0 + 0x18) == 0) {
+                func_001CDDD8(D_01B007B8);
+            }
+        }
+    }
+    return 0;
+}

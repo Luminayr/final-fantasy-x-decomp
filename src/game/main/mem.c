@@ -10,13 +10,15 @@
 
 void func_0011BFE0(s32 a);
 
+#define MEM_DEBUG_NAME_TABLE ((char (*)[0x20])0x05FB0000)
+
 void func_0011BA20(void)
 {
     s32 i;
     u8 *p;
 
     if (ffx_debugmode) {
-        p = (u8 *)0x5FBFFE0; /* DEBT(CAST): fixed address */
+        p = (u8 *)MEM_DEBUG_NAME_TABLE[0x7FF];
         for (i = 0x7FF; i >= 0; i--) {
             *p = 0;
             p -= 0x20;
@@ -24,18 +26,15 @@ void func_0011BA20(void)
     }
 }
 
-/* DEBT(CAST): frees the scratch address recorded in the header two slots back. */
-/* DEBT(CAST) */
 void func_0011BA60(void *p) {
-    u32 temp_3;
-    void *temp_5;
+    AllocHdr *hdr = (AllocHdr *)p - 1;
+    u32 w8;
 
-    temp_5 = p - 0x10;
     if ((ffx_debugmode != 0) && (p != 0)) {
-        temp_3 = (*(u32 *)((u8 *)(temp_5) + (8)));
-        if (temp_3 & 0x07FF0000) {
-            *(s8 *)(0x05FB0000 + ((temp_3 >> 0xB) & 0xFFE0)) = 0;
-            (*(u32 *)((u8 *)(temp_5) + (8))) = (u32) ((*(u32 *)((u8 *)(temp_5) + (8))) & 0xF800FFFF);
+        w8 = hdr->w8;
+        if (w8 & 0x07FF0000) {
+            ((u8 *)MEM_DEBUG_NAME_TABLE)[(w8 >> 11) & 0xFFE0] = 0;
+            hdr->w8 &= 0xF800FFFF;
         }
     }
 }
@@ -409,35 +408,34 @@ void func_0011C348(int a)
 INCLUDE_ASM("build/ee_asm/game/main/mem", Sg_MemGet);
 
 void _m2c_func_0011C6E0__Sg_MemCheckMCBerr() __asm__("_Sg_MemCheckMCBerr");
-/* DEBT(CAST) */
 s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
-    s32 temp_7_2;
-    u32 temp_16;
-    u32 temp_18;
-    void *temp_17;
-    void *temp_2;
+    R0Blk *end;
+    u32 aligned_sz;
+    u32 cur_sz;
+    R0Blk *hdr;
+    void *new_ptr;
 
     if (c == 0) {
         return Sg_MemGet(0, a, 0xE, d, 0);
     }
     __asm__ volatile("" : : : "memory");
-    temp_17 = c - 0x10;
+    hdr = (R0Blk *)c - 1;
     d += 0xF;
-    temp_16 = d & 0xFFFFFFF0;
-    _m2c_func_0011C6E0__Sg_MemCheckMCBerr(temp_17);
-    temp_7_2 = (*(s32 *)((u8 *)(c) + (-0x10)));
-    temp_18 = (((s32)((u8 *)(temp_7_2) - (u8 *)temp_17))) - 0x10;
-    if (temp_18 == temp_16) {
+    aligned_sz = d & 0xFFFFFFF0;
+    _m2c_func_0011C6E0__Sg_MemCheckMCBerr(hdr);
+    end = hdr->end;
+    cur_sz = ((u8 *)end - (u8 *)hdr) - 0x10;
+    if (cur_sz == aligned_sz) {
         return c;
     }
-    if (temp_16 < temp_18) {
-        func_0011C950(((u32) (*(u32 *)((u8 *)(temp_17) + (0xC))) >> 0x1B) & 3, temp_17 + (temp_16 + 0x10), temp_17, temp_7_2);
+    if (aligned_sz < cur_sz) {
+        func_0011C950((hdr->flags >> 27) & 3, (R0Blk *)((u8 *)hdr + (aligned_sz + 0x10)), hdr, end);
         return c;
     }
-    temp_2 = Sg_MemGet(0, a, (*(u32 *)((u8 *)(temp_17) + (0xC))) & 0xF, (s32) temp_16, 0);
-    func_002EEF1C(temp_2, (void *) c, (s32) temp_18);
-    func_0011CA28(c, (*(u32 *)((u8 *)(temp_17) + (0xC))) & 0xF);
-    return (s32) temp_2;
+    new_ptr = Sg_MemGet(0, a, hdr->flags & 0xF, (s32)aligned_sz, 0);
+    func_002EEF1C(new_ptr, (void *)c, (s32)cur_sz);
+    func_0011CA28(c, hdr->flags & 0xF);
+    return (s32)new_ptr;
 }
 
 void func_0011C7E8(u8 *p, int f)
@@ -447,7 +445,7 @@ void func_0011C7E8(u8 *p, int f)
 
     b->flags = (b->flags & ~0x4000000) | bit;
     if (f) {
-        *(u16 *)&b->w08 = func_0011C188(b); /* DEBT(CAST): checksum in the low half of w08 */
+        ((MemBlk *)b)->sum = func_0011C188(b);
     }
 }
 

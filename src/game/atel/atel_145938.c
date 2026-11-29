@@ -22,6 +22,10 @@
 #undef ChN_ReadSystemMGRPstart
 void Ch_SoundSetId(Chr *, int);
 void ChN_ReadSystemMGRPstart(int, int);
+extern void _atel_func_0013AC00(void) __asm__("func_0013AC00");
+extern void _atel_func_00144938(int) __asm__("func_00144938");
+extern u8 _atel_flag_fc __asm__("D_0058E3FC");
+extern u8 _atel_flag_f8 __asm__("D_0058E3F8");
 
 void func_00145938(void) {
     D_0058E3F8 = 0x10001;
@@ -68,7 +72,7 @@ void func_00145950(void)
     func_0014D9A0(0xFF);
     func_00138C78(0);
     func_00135BD0();
-    ((void (*)(void))func_0013AC00)(); /* DEBT(TYPE): header prototype has extra arg */
+    _atel_func_0013AC00();
     func_0014CB88();
     func_0014D8A8();
     AtelClearMenuOtakaraFlag();
@@ -107,7 +111,7 @@ void func_00145950(void)
     func_0014B8E8(8, D_00312F00);
     func_0014B8E8(13, D_00327058);
     for (i = 0; i < 7; i++) {
-        ((void (*)(int))func_00144938)(i); /* DEBT(TYPE): header prototype omits arg */
+        _atel_func_00144938(i);
         AtelChangeCurrentCtrl(i);
     }
     AtelChangeCurrentCtrl(0);
@@ -439,7 +443,7 @@ void func_001463F0(int unused)
             }
         }
     }
-    *(u32 *)D_0058E3D8 |= 0x80000000; /* DEBT(CAST): D_0058E3D8 flag word */
+    D_0058E3D8->flags |= 0x80000000;
     AtelSetCurrentCtrl(saved);
     func_00145470();
     func_001394E0();
@@ -1328,11 +1332,11 @@ int func_00147E00(void)
 }
 
 int func_00147E18(void) {
-    return *(u8 *)&D_0058E3FC == 0; /* DEBT(CAST): only the low byte is tested */
+    return _atel_flag_fc == 0;
 }
 
 int func_00147E28(void) {
-    return *(u8 *)&D_0058E3F8 == 0; /* DEBT(CAST): only the low byte is tested */
+    return _atel_flag_f8 == 0;
 }
 
 int func_00147E38(void)

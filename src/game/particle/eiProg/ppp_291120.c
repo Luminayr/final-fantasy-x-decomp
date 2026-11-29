@@ -472,23 +472,45 @@ void func_00292E70(float *a0, float *a1, u32 *a2) {
     }
 }
 
-/* DEBT(CAST) */
-void func_00293010(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u8 *s0;
-    u8 *s2;
+typedef struct {
+    u8 pad00[8];
+    u32 refs[4][2];
+    s32 idx;
+    s32 ofs;
+} Ppp3010Param;
+
+typedef struct {
+    float rot[4][4];
+    float pos[4][4];
+    s32 enabled;
+    u32 pad84;
+    u8 f88;
+    u8 f89;
+} Ppp3010Work;
+
+typedef struct {
+    u8 pad00[8];
+    float f08;
+    u8 pad0C[8];
+    float f14;
+} Ppp3010Src;
+
+void func_00293010(u8 *arg0, Ppp3010Param *arg1, ScriptCtx *arg2) {
+    Ppp3010Src *s0;
+    Ppp3010Work *s2;
     s32 idx;
 
-    idx = *(s32 *)(arg1 + 0x28);
+    idx = arg1->idx;
     if (idx != 0xFFFFFFFF) {
-        s2 = arg0 + (**(s32 **)(arg2 + 0xC) + 0xA0);
-        if (*(s32 *)(s2 + 0x80) != 0) {
-            s0 = *(u8 **)((idx << 4) + *(s32 *)((u8 *)ppvMng + 0x3C) + 4) + (*(s32 *)(arg1 + 0x2C) + 0xA0);
-            *(u8 *)(s2 + 0x88) = func_002EC338(func_002EBC70(func_002ED038(*(float *)(s0 + 8)), 128.0));
-            *(u8 *)(s2 + 0x89) = func_002EC338(func_002EBC70(func_002ED038(*(float *)(s0 + 0x14)), 128.0));
-            func_00292E70((void *)(s2 + 0x40), (void *)s2, (void *)(arg1 + 8));
-            func_00292E70((void *)(s2 + 0x50), (void *)(s2 + 0x10), (void *)(arg1 + 0x10));
-            func_00292E70((void *)(s2 + 0x60), (void *)(s2 + 0x20), (void *)(arg1 + 0x18));
-            func_00292E70((void *)(s2 + 0x70), (void *)(s2 + 0x30), (void *)(arg1 + 0x20));
+        s2 = SLOT_WORK(Ppp3010Work, arg0, arg2, 0);
+        if (s2->enabled != 0) {
+            s0 = (Ppp3010Src *)(ppvMng->p3C[idx].base + (arg1->ofs + 0xA0));
+            s2->f88 = func_002EC338(func_002EBC70(func_002ED038(s0->f08), 128.0));
+            s2->f89 = func_002EC338(func_002EBC70(func_002ED038(s0->f14), 128.0));
+            func_00292E70(s2->pos[0], s2->rot[0], arg1->refs[0]);
+            func_00292E70(s2->pos[1], s2->rot[1], arg1->refs[1]);
+            func_00292E70(s2->pos[2], s2->rot[2], arg1->refs[2]);
+            func_00292E70(s2->pos[3], s2->rot[3], arg1->refs[3]);
         }
     }
 }

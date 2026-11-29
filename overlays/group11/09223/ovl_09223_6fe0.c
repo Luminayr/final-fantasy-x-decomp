@@ -1,0 +1,58 @@
+#include "common.h"
+
+extern void func_01B07440(void *);
+extern void func_01B073C0(void *, void *, void *);
+extern float func_01B07360(void *);
+extern float func_01B0C600(void *);
+extern s32 func_01B0CE28(void *, float, float, float, float, float *, float *);
+extern void func_002DD128(void *);
+extern void func_002DD1C8(void *, void *, float);
+extern void func_002DD318(void *, void *, float);
+extern void func_002DCE08(void *, void *, void *);
+
+typedef struct {
+    u8 pad00[0x20];
+    float unk20[4];
+    float unk30;
+} Sub6FE0;
+
+typedef struct {
+    Sub6FE0 *unk00;
+    Sub6FE0 *unk04;
+    void *unk08;
+    float unk0C;
+    float unk10;
+    void *unk14;
+} Arg6FE0;
+
+void func_01B06FE0(register Arg6FE0 *a0) {
+    Sub6FE0 *p0;
+    Sub6FE0 *p1;
+    float m[16] __attribute__((aligned(16)));
+    float v0[4] __attribute__((aligned(16)));
+    float v1[4] __attribute__((aligned(16)));
+    s32 i;
+
+    p0 = a0->unk00;
+    p1 = a0->unk04;
+    func_01B07440(a0);
+    func_01B073C0(v0, a0->unk08, p1->unk20);
+    v0[3] = func_01B07360(v0);
+    v1[1] = -func_01B0C600(v0);
+    v0[0] = a0->unk0C;
+    for (i = 0; i < 32; i++) {
+        if (func_01B0CE28(a0->unk14, v0[3], v0[1], a0->unk10, v0[0], &v0[2], &v1[2])) {
+            break;
+        }
+        v0[0] += 9.0f;
+    }
+    if (i == 32) {
+    }
+    a0->unk0C = v0[0];
+    func_002DD128(m);
+    func_002DD1C8(m, m, v1[2]);
+    func_002DD318(m, m, v1[1]);
+    v0[1] = v0[2] = v0[3] = 0.0f;
+    func_002DCE08(p0->unk20, m, v0);
+    p0->unk30 = a0->unk10;
+}

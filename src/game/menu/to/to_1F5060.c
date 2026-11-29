@@ -1,4 +1,5 @@
 /* tu_221 0x1f5060-0x1f8418: low; ~TOAdpMenuIconWeaponName2 (config/tu_map.tsv) */
+#define func_001F7BC8 _hdr_func_001F7BC8
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/r4.h"
@@ -6,6 +7,8 @@
 #include "ffx/t4.h"
 #include "ffx/v4.h"
 #include "ffx/u3.h"
+#undef func_001F7BC8
+void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, int g, int b, int a);
 
 void *func_001F5060(void *list, int id, int x, int y, int d)
 {
@@ -253,12 +256,15 @@ void func_001F5E80(int a, int b, int c, int d)
     InvokedFromSelectCursor = func_001F5F50(InvokedFromSelectCursor, a, b, c, d);
 }
 
+extern void *_to_func_001F5FF0(void *, char *, int, int, int, int, int, int, int) __asm__("func_001F5FF0");
+extern void *_to_func_001F6628(void *, char *, int, int, int, int, int, int, int) __asm__("func_001F6628");
+
 void *func_001F5EC8(void *list, int n, int x, int y, int d)
 {
     char buf[32];
 
     func_002F0008(buf, D_0056FF90, n);
-    return func_001F5FF0(list, (int)buf, x, y, d, 0x80, 0x80, 0x80, 0x80); /* DEBT(CAST): 2nd parameter is the string */
+    return _to_func_001F5FF0(list, buf, x, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void *func_001F5F50(void *list, int n, int x, int y, int d)
@@ -267,7 +273,7 @@ void *func_001F5F50(void *list, int n, int x, int y, int d)
 
     func_002F0008(buf, D_0056FF90, n);
     x += 2;
-    return func_001F5FF0(list, (int)buf, x - func_002F0840(buf) * 12, y, d, 0x80, 0x80, 0x80, 0x80); /* DEBT(CAST): 2nd parameter is the string */
+    return _to_func_001F5FF0(list, buf, x - func_002F0840(buf) * 12, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void *func_001F5FF0(void *list, int str, int x, int y, int a, int b, int c, int d, int e)
@@ -330,7 +336,7 @@ void *func_001F6400(void *list, int n, int x, int y, int d)
 
     func_002F0008(buf, D_0056FF90, n);
     x += 2;
-    return func_001F6628(list, (int)buf, x - func_002F0840(buf) * 10, y, d, 0x80, 0x80, 0x80, 0x80); /* DEBT(CAST): 2nd parameter is the string */
+    return _to_func_001F6628(list, buf, x - func_002F0840(buf) * 10, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void func_001F64A0(int a, int b, int c)
@@ -764,7 +770,64 @@ void *func_001F7B98(void *list, int a, int b, int c, int d, int e, int f)
     return func_001F7BC8(list, a, b, c, d, e, 0x80, 0x80, 0x80, f);
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_1F5060", func_001F7BC8);
+u8 *func_00204CA8(u8 *s, R4CharInfo *glyph);
+void func_001F11E0(TextItem *it, R4CharInfo *glyph);
+void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
+void *TOAddPktChangeMacro(int a0, u8 *s, TextItem *it);
+
+void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, int g, int b, int a)
+{
+    TextItem *it = &D_00323918;
+    R4CharInfo *glyph = &D_00323930;
+
+    func_002EF0D0(glyph, 0, 0x20);
+    func_002EF0D0(it, 0, 0x14);
+    InvokedFromSelectCursor = list;
+    it->x = x;
+    it->y = y;
+    ((u8 *)it)[0] = r;
+    ((u8 *)it)[1] = g;
+    ((u8 *)it)[2] = b;
+    ((u8 *)it)[3] = a;
+    it->f12 = 0;
+    it->f13 = style;
+    while (*s != 0) {
+        switch (TOGetGroup(*s)) {
+        case 4:
+            func_00204CA8(s, glyph);
+            func_001F11E0(it, glyph);
+            func_001F0EC0(it, glyph);
+            it->x += glyph->h10 + 2;
+            break;
+        case 1:
+            it->x = x;
+            it->y += 0x14;
+            break;
+        case 2:
+            if (*s == 0x10 && (u32)(s[1] - 0x50) < 8) {
+                TOAddPktChangeMacro(a1, s, it);
+                break;
+            }
+            if (*s == 10) {
+                if ((s[1] & 0xF) != 0) {
+                    it->f13 = (it->f13 & 0xF0) | ((s[1] & 0xF) - 1);
+                }
+                if ((s[1] & 0xF0) >= 0x40) {
+                    it->f13 = (it->f13 & 0xF) | ((s[1] & 0xF0) - 0x40);
+                }
+            } else if (*s == 11) {
+                *(void *volatile *)&InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->x, it->y);
+                it->x += 0x16;
+            }
+            break;
+        case 3:
+            TOAddPktChangeMacro(a1, s, it);
+            break;
+        }
+        s = TOSkipCode(s);
+    }
+    return InvokedFromSelectCursor;
+}
 
 u8 *func_00204CA8(u8 *s, R4CharInfo *glyph);
 void func_001F1630(TextItem *it, R4CharInfo *glyph);

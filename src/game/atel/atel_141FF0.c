@@ -635,7 +635,7 @@ typedef struct {
     void *f0;
     void *f4;
     int (*f8)(int);
-} CdDrvView; /* DEBT(NAME): GetCD driver vtable view */
+} CdDriverVtable;
 
 extern int func_00145188(int);
 extern void MsBattleExeClear(void);
@@ -647,19 +647,22 @@ extern int func_002D6768(void);
 extern int func_0013A278(void);
 extern int func_0014AF40(int);
 extern void MsBattleEncountExe(int, int, float);
+extern AtelBtlWork *_atel_btl_work __asm__("D_0058E3D8");
+extern CdDriverVtable *_atel_GetCD(void) __asm__("GetCD");
+extern u32 *_atel_func_00124828(void) __asm__("func_00124828");
 
-#define BTL_W ((AtelBtlWork *)D_0058E3D8) /* DEBT(CAST): offset view */
+#define BTL_W _atel_btl_work
 
 void AtelUpdateBattleStatus(void)
 {
     int enc = 0;
     int walk = 0;
-    CdDrvView *cd = (CdDrvView *)GetCD(); /* DEBT(CAST): GetCD vtable view */
+    CdDriverVtable *cd = _atel_GetCD();
     float enc_dist = 0.0f;
 
     AtelChangeCurrentCtrl(0);
     if (func_00145188(0) != 0) {
-        u32 *rec = (u32 *)func_00124828(); /* DEBT(CAST): Rec124828 word view */
+        u32 *rec = _atel_func_00124828();
         float dist;
         if ((BTL_W->f210 >> 1) & 1) {
             MsBattleExeClear();

@@ -6,45 +6,41 @@
 #include "ffx/s1.h"
 #include "ffx/u1.h"
 
-void func_001543E0(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_001543E0(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float v[3];
 
-    v[2] = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    v[1] = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    v[0] = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    v[2] = AtelPopStackFloat(a, ctx);
+    v[1] = AtelPopStackFloat(a, ctx);
+    v[0] = AtelPopStackFloat(a, ctx);
     MsCameraSetRect(h, which, v);
 }
 
-void func_00154470(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_00154470(Actor *actor, void *op, ScriptCtx *sc, int which)
 {
-    Actor *actor = (Actor *)a;
-    ScriptCtx *sc = (ScriptCtx *)ctx;
     int z = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
     int y = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
     int x = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
 
-    func_001A9EF0(func_00154218(a, 0, 0), which, (float *)x, (float *)y, (float *)z); /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    func_001A9EF0(func_00154218(actor, 0, 0), which, (float *)x, (float *)y, (float *)z); /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
 }
 
-void func_00154530(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_00154530(Actor *actor, void *op, ScriptCtx *sc, int which)
 {
-    Actor *actor = (Actor *)a;
-    ScriptCtx *sc = (ScriptCtx *)ctx;
     int z = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
     int y = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
     int x = AtelGetRealVarAdrs(actor, AtelPopStackInteger(actor, sc));
 
-    func_001A9F50(func_00154218(a, 0, 0), which, (float *)x, (float *)y, (float *)z); /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+    func_001A9F50(func_00154218(actor, 0, 0), which, (float *)x, (float *)y, (float *)z); /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
 }
 
-void func_001545F0(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which, mode) */
+void func_001545F0(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
-    float z = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float y = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float x = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    float z = AtelPopStackFloat(a, ctx);
+    float y = AtelPopStackFloat(a, ctx);
+    float x = AtelPopStackFloat(a, ctx);
 
     y = y * 3.1415927f / 180.0f;
     x = x * 3.1415927f / 180.0f;
@@ -55,15 +51,15 @@ void func_001545F0(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q
     }
 }
 
-void func_00154708(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which, mode) */
+void func_00154708(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
-    float f6 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f5 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f4 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f3 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f2 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f1 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    float f6 = AtelPopStackFloat(a, ctx);
+    float f5 = AtelPopStackFloat(a, ctx);
+    float f4 = AtelPopStackFloat(a, ctx);
+    float f3 = AtelPopStackFloat(a, ctx);
+    float f2 = AtelPopStackFloat(a, ctx);
+    float f1 = AtelPopStackFloat(a, ctx);
 
     if (mode < 0) {
         func_001A7BC0(h, which, f1, f2, f3 * 3.1415927f / 180.0f, f4, f5, f6);
@@ -72,84 +68,84 @@ void func_00154708(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q
     }
 }
 
-void func_00154880(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_00154880(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
     float v[3];
     int n1;
 
     v[0] = 0.0f;
-    v[1] = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    v[1] = AtelPopStackFloat(a, ctx);
     v[2] = 0.0f;
-    n1 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    MsCameraSetAct(h, which, AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx), n1, v);
+    n1 = AtelPopStackInteger(a, ctx);
+    MsCameraSetAct(h, which, AtelPopStackInteger(a, ctx), n1, v);
 }
 
-void func_00154928(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_00154928(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
-    float f4 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f3 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f2 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx) * 3.1415927f / 180.0f;
-    float f1 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx) * 3.1415927f / 180.0f;
+    float f4 = AtelPopStackFloat(a, ctx);
+    float f3 = AtelPopStackFloat(a, ctx);
+    float f2 = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
+    float f1 = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
 
     func_001A6FA0(h, which, f1, f2, f3, f4);
 }
 
-void func_00154A20(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which, mode) */
+void func_00154A20(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
-    float f5 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f4 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f3 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f2 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    float f5 = AtelPopStackFloat(a, ctx);
+    float f4 = AtelPopStackFloat(a, ctx);
+    float f3 = AtelPopStackFloat(a, ctx);
+    float f2 = AtelPopStackFloat(a, ctx);
 
-    func_001A89F8(h, which, mode, AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx), f2, f3, f4, f5);
+    func_001A89F8(h, which, mode, AtelPopStackFloat(a, ctx), f2, f3, f4, f5);
 }
 
-void func_00154B08(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which, mode) */
+void func_00154B08(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
-    float f3 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f2 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    float f3 = AtelPopStackFloat(a, ctx);
+    float f2 = AtelPopStackFloat(a, ctx);
 
-    func_001A8B38(h, which, mode, AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx), f2, f3);
+    func_001A8B38(h, which, mode, AtelPopStackFloat(a, ctx), f2, f3);
 }
 
-void func_00154BB8(int a, int op, int ctx, int which, int mode, int total) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, ...) */
+void func_00154BB8(Actor *a, void *op, ScriptCtx *ctx, int which, int mode, int total)
 {
     int h = func_00154218(a, 0, 0);
 
-    func_001A9550(h, which, mode, AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx), total);
+    func_001A9550(h, which, mode, AtelPopStackInteger(a, ctx), total);
 }
 
-void func_00154C40(int a, int op, int ctx, int which, int mode) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which, mode) */
+void func_00154C40(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
 {
     int h = func_00154218(a, 0, 0);
-    int n4 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    int n3 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
-    int n2 = AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx);
+    int n4 = AtelPopStackInteger(a, ctx);
+    int n3 = AtelPopStackInteger(a, ctx);
+    int n2 = AtelPopStackInteger(a, ctx);
 
-    func_001A96A8(h, which, mode, AtelPopStackInteger((Actor *)a, (ScriptCtx *)ctx), n2, n3, n4);
+    func_001A96A8(h, which, mode, AtelPopStackInteger(a, ctx), n2, n3, n4);
 }
 
-void func_00154D10(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_00154D10(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
-    float f4 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f3 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f2 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    float f4 = AtelPopStackFloat(a, ctx);
+    float f3 = AtelPopStackFloat(a, ctx);
+    float f2 = AtelPopStackFloat(a, ctx);
 
-    func_001A9860(h, which, AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx), f2, f3, f4);
+    func_001A9860(h, which, AtelPopStackFloat(a, ctx), f2, f3, f4);
 }
 
-void func_00154DD0(int a, int op, int ctx, int which) /* DEBT(TYPE): q2.h declares ints for (Actor *, op, ScriptCtx *, which) */
+void func_00154DD0(Actor *a, void *op, ScriptCtx *ctx, int which)
 {
     int h = func_00154218(a, 0, 0);
-    float f3 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
-    float f2 = AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx);
+    float f3 = AtelPopStackFloat(a, ctx);
+    float f2 = AtelPopStackFloat(a, ctx);
 
-    func_001A99D0(h, which, AtelPopStackFloat((Actor *)a, (ScriptCtx *)ctx), f2, f3);
+    func_001A99D0(h, which, AtelPopStackFloat(a, ctx), f2, f3);
 }
 
 int func_00154E70(Actor *a, void *op, ScriptCtx *ctx)

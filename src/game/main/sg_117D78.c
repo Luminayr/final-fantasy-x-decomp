@@ -73,9 +73,12 @@ void Sg_Flash(int a, int b, int c, int d)
     D_005803F8.b3 = d;
 }
 
+extern FxSlot _sg_fx_slots[] __asm__("D_005803D8");
+extern FxSlotSigned _sg_fx_signed[] __asm__("D_005803D8");
+
 void func_00117DB0(int a, int b, int c)
 {
-    FxSlot *s = &((FxSlot *)D_005803D8)[4]; /* DEBT(CAST): D_005803D8 is declared as bytes */
+    FxSlot *s = &_sg_fx_slots[4];
 
     D_00580428 |= 0x10;
     if (b) {
@@ -133,10 +136,9 @@ s16 func_00117E98(void)
     return D_005803DE;
 }
 
-/* DEBT(CAST): screen-fade slot at D_005803D8 accessed through byte pointer */
 void Sg_AccSetAlpha(int a, int b)
 {
-    FxSlotSigned *s = (FxSlotSigned *)D_005803D8;
+    FxSlotSigned *s = _sg_fx_signed;
 
     s->kind = 0;
     D_00580428 |= 1;
@@ -562,15 +564,17 @@ void func_00118CD8(void)
     }
 }
 
-/* DEBT(CAST): shared declarations retain untyped handles or buffers at these calls. */
+extern Cmd16 *_sg_GetSpadPtr(void) __asm__("Sg_GetSpadPtr");
+extern void _sg_func_0010E028(void *) __asm__("func_0010E028");
+
 void func_00118DE0(void)
 {
-    s32 buffer;
+    Cmd16 *buffer;
 
-    buffer = Sg_GetSpadPtr();
+    buffer = _sg_GetSpadPtr();
     if (D_0058044F != 0)
     {
-        Sg_GsSetPacket((Cmd16 *) buffer);
+        Sg_GsSetPacket(buffer);
         func_0011D800();
         if (D_0058044F != 0)
         {
@@ -581,13 +585,13 @@ void func_00118DE0(void)
         {
             func_00118CD8();
         }
-        func_0010E028(Sg_GsEnd2());
+        _sg_func_0010E028(Sg_GsEnd2());
     }
 }
 
 void func_00118E70(void)
 {
-    Sg_GsSetPacket((Cmd16 *)Sg_GetSpadPtr()); /* DEBT(CAST): getter returns s32 */
+    Sg_GsSetPacket(_sg_GetSpadPtr());
     func_0011D800();
     if (D_00580450) {
         Sg_GsFRAME_16(0xD0, 0);
@@ -595,24 +599,23 @@ void func_00118E70(void)
     } else {
         func_00118CD8();
     }
-    func_0010E028((int)Sg_GsEnd2()); /* DEBT(CAST) */
+    _sg_func_0010E028(Sg_GsEnd2());
 }
 
-/* DEBT(CAST): shared declarations retain untyped handles or buffers at these calls. */
 void func_00118EE0(void)
 {
-    s32 buffer;
+    Cmd16 *buffer;
 
-    buffer = Sg_GetSpadPtr();
+    buffer = _sg_GetSpadPtr();
     if (D_0058044E != 0)
     {
-        Sg_GsSetPacket((Cmd16 *) buffer);
+        Sg_GsSetPacket(buffer);
         func_0011D800();
         func_0011DF70(0, 0, 0, 0, 0, 0, 1, 1);
         Sg_GsZBUF(1);
         func_00118A80(0x80);
         Sg_GsZBUF(0);
-        func_0010E028(Sg_GsEnd2());
+        _sg_func_0010E028(Sg_GsEnd2());
     }
 }
 

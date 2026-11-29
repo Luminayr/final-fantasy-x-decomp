@@ -1,0 +1,137 @@
+#include "common.h"
+
+extern void func_01B05680(void);
+extern void func_01B16DE8(void *);
+extern void func_01B0CF88(void *);
+extern void func_01B0DDB8(void *);
+extern void func_01B0B7D8(void *);
+extern void func_01B0A008(void *);
+extern void func_002B4980(void *);
+extern void *func_002B49A0(void *, s32, s32);
+extern void func_002678E0(void *, void *);
+extern void func_00267A68(void *, void *, void *, s32);
+extern void func_002D02E8(void *, s32, s32, s32);
+extern void func_002944B0(void *, s32, s32, s32);
+extern void func_00105018(s32, s32);
+extern void func_001134A8(s32);
+extern void func_01B06960(void *, void *, void *);
+extern void func_01B09A60(void *, void *, void *);
+
+extern void *D_01B0004C;
+extern u8 D_01B00050[];
+extern void *D_01B00708;
+extern void *D_01B0070C;
+extern void *D_01B007BC;
+extern u8 D_01B008E0[];
+extern u8 D_01B00970[];
+extern u8 D_01B00B80[];
+extern u8 D_01B00B98[];
+extern u8 D_01B00BB0[];
+extern u8 D_01B00BD0[];
+extern u8 D_01B00BF0[];
+extern u8 D_01B00C10[];
+extern u8 D_01B00C60[];
+extern u8 D_01B00D20[];
+extern u8 D_01B015B0[];
+extern u8 D_01B01650[];
+extern u8 D_01B17E88[];
+extern void *D_01B17EB4;
+extern u8 D_01DF2BE0[];
+extern u8 D_01CF2BE0[];
+
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+    void *d;
+} Args4;
+
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+    u8 d;
+} Args4B;
+
+s32 func_01B09AE0(void) {
+    union {
+        Args4 p;
+        Args4B pb;
+    } arg;
+    void *tmp0;
+    void *tmp1;
+
+    func_01B05680();
+    D_01B0004C = D_01DF2BE0;
+
+    tmp0 = D_01B00B80;
+    func_01B16DE8(&tmp0);
+
+    tmp1 = D_01B00B98;
+    func_01B16DE8(&tmp1);
+
+    arg.p.a = D_01B00BB0;
+    arg.p.b = 0;
+    func_01B0CF88(&arg.p);
+    *(u8 *)(D_01B00BB0 + 0x1B) = 1;
+
+    arg.p.a = D_01B00BD0;
+    arg.p.b = 0;
+    func_01B0CF88(&arg.p);
+    *(u8 *)(D_01B00BD0 + 0x1B) = 1;
+
+    arg.p.a = D_01B00BF0;
+    arg.p.b = 0;
+    func_01B0CF88(&arg.p);
+
+    arg.pb.a = D_01B015B0;
+    arg.pb.b = D_01B00BB0;
+    arg.pb.c = D_01B007BC;
+    arg.pb.d = 0;
+    func_01B0DDB8(&arg.pb);
+
+    arg.p.a = D_01B00C10;
+    arg.p.b = D_01B00BB0;
+    func_01B0B7D8(&arg.p);
+
+    arg.p.a = D_01B00C60;
+    arg.p.b = D_01B00BF0;
+    arg.p.c = D_01B008E0;
+    arg.p.d = D_01B00970;
+    func_01B0A008(&arg.p);
+
+    {
+        register float f0 __asm__("$f0") = 128.0f;
+        register float fz __asm__("$f1") = 0.0f;
+        register float f2 __asm__("$f2") = 1.0f;
+        __asm__("" : "+f"(f0), "+f"(fz), "+f"(f2));
+        *(volatile float *)(D_01B00C60 + 0x64) = f2;
+        *(volatile float *)(D_01B00C60 + 0x20) = f0;
+        *(volatile float *)(D_01B00C60 + 0x2C) = fz;
+        *(volatile float *)(D_01B00C60 + 0x38) = f0;
+        *(volatile float *)(D_01B00C60 + 0x34) = f0;
+        *(volatile float *)(D_01B00C60 + 0x30) = f0;
+        *(volatile float *)(D_01B00C60 + 0x28) = f0;
+        *(volatile float *)(D_01B00C60 + 0x24) = f0;
+        *(volatile float *)(D_01B00C60 + 0x3C) = fz;
+        __asm__("" : "+f"(f2) : "m"(*(float *)(D_01B00C60 + 0x3C)));
+        *(float *)(D_01B00C60 + 0x60) = f2;
+        func_002B4980(D_01B00708);
+    }
+
+    func_002B4980(D_01B0070C);
+    {
+        register u8 *s6 __asm__("$22") = (u8 *)0x01B10000;
+        void *p = func_002B49A0(D_01B00708, 8, 0);
+        *(void **)(s6 + 0x7EB4) = p;
+        func_002678E0(p, D_01B00050);
+        func_00267A68(D_01B17E88, *(void **)(s6 + 0x7EB4), D_01CF2BE0, 0x00100000);
+    }
+    func_002D02E8(D_01B0070C, 0, 10, 2);
+    func_002944B0(D_01B0070C, 0, 1000, 2);
+    func_00105018(0x301E, 1);
+    func_001134A8(0x301E);
+    func_01B06960(D_01B00D20, D_01B015B0, D_01B00C10);
+    func_01B09A60(D_01B01650, D_01B015B0, D_01B00C10);
+    return 0;
+}

@@ -11,18 +11,26 @@
 #undef MsBtlChrRegist
 #undef MsBtlWeaponRegist
 
+extern u8 *_ms_chr_top __asm__("D_00662570");
+extern u8 *_ms_wep_top __asm__("D_00662578");
+extern void _ms_free_ptr(void *, s32) __asm__("func_0011D590");
+extern void _ms_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
+extern void _ms_Ch_SetMotionSpeed(Chr *, int) __asm__("Ch_SetMotionSpeed");
+extern void _ms_func_0010C098(Chr *, int) __asm__("func_0010C098");
+extern void _ms_SetMeshSegAlpha(Chr *, int, int) __asm__("graphicCharacterInstanceSetMeshSegmentAlpha");
+
 void func_001B4100(void) {
-    D_00662570 = 0;
+    _ms_chr_top = 0;
     D_00662574 = 0;
-    D_00662578 = 0;
+    _ms_wep_top = 0;
 }
 
 void MsBtlChrGetMem(void) {
-    void *p = user_malloc(0x17DB0, 5, D_0056E370, -1);
+    u8 *p = user_malloc(0x17DB0, 5, D_0056E370, -1);
 
-    D_00662570 = (s32)p; /* DEBT(TYPE): D_00662570 is declared s32 */
-    D_00662574 = (BtlChr *)((u8 *)p + 0xF640);
-    D_00662578 = (s32)user_malloc(0x1360, 5, D_0056E378, -1); /* DEBT(TYPE): D_00662578 is declared s32 */
+    _ms_chr_top = p;
+    D_00662574 = (BtlChr *)(p + 0xF640);
+    _ms_wep_top = user_malloc(0x1360, 5, D_0056E378, -1);
     MsBtlChrInit();
 }
 
@@ -31,11 +39,11 @@ s32 MsGetChrTop(void) {
 }
 
 void func_001B41A0(void) {
-    if (D_00662570 != 0) {
-        func_0011D590(D_00662570, 5);
+    if (_ms_chr_top != 0) {
+        _ms_free_ptr(_ms_chr_top, 5);
     }
-    if (D_00662578 != 0) {
-        func_0011D590(D_00662578, 5);
+    if (_ms_wep_top != 0) {
+        _ms_free_ptr(_ms_wep_top, 5);
     }
     func_001B4100();
 }
@@ -45,7 +53,7 @@ void MsBtlChrInit(void) {
     int i = 0x1E;
 
     do {
-        MsStructClear((void *)(D_00662570 + off), 0xC50); /* DEBT(CAST): D_00662570 is declared s32 */
+        MsStructClear(_ms_chr_top + off, 0xC50);
         i--;
         off += 0xC50;
     } while (i >= 0);
@@ -53,7 +61,7 @@ void MsBtlChrInit(void) {
     off = 0;
     i = 0x3D;
     do {
-        MsStructClear((void *)(D_00662578 + off), 0x50); /* DEBT(CAST): D_00662578 is declared s32 */
+        MsStructClear(_ms_wep_top + off, 0x50);
         i--;
         off += 0x50;
     } while (i >= 0);
@@ -66,10 +74,10 @@ int MsBtlChrNumCheck(int id) {
 BtlChr *MsGetChr(int id) {
     id &= 0xFF;
     if (id < 0x1F) {
-        return (BtlChr *)((u8 *)D_00662570 + id * 0xC50);
+        return (BtlChr *)(_ms_chr_top + id * 0xC50);
     }
     if (id < 0x5D) {
-        return (BtlChr *)((u8 *)D_00662578 + (id * 0x50 - 0x9B0));
+        return (BtlChr *)(_ms_wep_top + (id * 0x50 - 0x9B0));
     }
     return (BtlChr *)D_00661920;
 }
@@ -82,9 +90,9 @@ BtlChr *MsGetWeapon(int id, int flag) {
     id &= 0xFF;
     if (id < 0x1F) {
         if (flag == 0) {
-            return (BtlChr *)((u8 *)D_00662578 + id * 0x50); /* DEBT(CAST): D_00662578 is a memory handle used as a table pointer */
+            return (BtlChr *)(_ms_wep_top + id * 0x50);
         }
-        return (BtlChr *)((u8 *)D_00662578 + (id * 0x50 + 0x9B0));
+        return (BtlChr *)(_ms_wep_top + (id * 0x50 + 0x9B0));
     }
     return 0;
 }
@@ -102,7 +110,7 @@ int func_001B4350(int id, BtlChr *p, int flags) {
             p->f3A = 1;
         }
         if (flags & 1) {
-            Ch_Dispose((int)chr); /* DEBT(CAST): prototype takes the character as int */
+            _ms_Ch_Dispose(chr);
             p->chr = 0;
         }
     }
@@ -120,7 +128,7 @@ int func_001B4350(int id, BtlChr *p, int flags) {
             ChN_DataDispose(m, 0);
         }
         if (p->p48 != 0) {
-            func_0011D590((s32)p->p48, 5); /* DEBT(CAST): p48 is a memory handle */
+            _ms_free_ptr(p->p48, 5);
             p->p48 = 0;
         }
         if (id < 31) {
@@ -139,7 +147,7 @@ void MsBtlChrFreeAll(void)
     for (i = 0; i < 0x5D; i++) {
         c = MsGetChr(i);
         if (c->chr != 0 && c->f12 == 0) {
-            Ch_Dispose((int)c->chr); /* DEBT(TYPE): s2.h takes the Chr as int */
+            _ms_Ch_Dispose(c->chr);
         }
     }
     for (i = 0; i < 0x5D; i++) {
@@ -203,42 +211,42 @@ extern void func_001B4D48(Chr *chr, BtlChr *c);
 typedef struct {
     Chr *chr;
     u8 pad04[0x1A];
-    s8 f1E;
-    u8 f1F;
+    s8 bindEffReq;
+    u8 bindEffActive;
     u8 pad20[0x2C];
-    s32 f4C;
+    s32 residentEffPtr;
     u8 pad50[0x10];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
+    float scaleX;
+    float scaleY;
+    float scaleZ;
+    float bindScale;
     u8 pad70[0x50];
-    u16 fC0;
+    u16 motionSpeed;
     u8 padC2[0x21];
-    u8 fE3;
+    u8 dispFlags;
     u8 padE4[0x19];
-    s8 fFD;
+    s8 initFlags;
     u8 padFE[0xE];
-    s8 f10C;
-    s8 f10D;
+    s8 hasCustomThick;
+    s8 hasCustomHeight;
     u8 pad10E[0x6D];
-    u8 f17B;
+    u8 motBinIdx;
     u8 pad17C[0x20];
-    float f19C;
+    float weight;
     u8 pad1A0[4];
-    float f1A4;
-    float f1A8;
+    float thickness;
+    float height;
     u8 pad1AC[0x1A];
-    s8 f1C6;
+    s8 forceResetPos;
     u8 pad1C7[0xA];
-    s8 f1D1;
+    s8 dirIdx;
     u8 pad1D2[2];
-    float f1D4[8];
+    float dirTable[8];
     u8 pad1F4[0x89A];
-    s8 fA8E;
+    s8 noWeight;
     u8 padA8F[0x5D];
-    s32 fAEC;
-} BtlChrReg; /* DEBT(NAME): offset view of BtlChr for MsBtlChrRegist */
+    s32 effectLevel;
+} BtlChrReg;
 
 Chr *MsBtlChrRegist(int a, s32 model)
 {
@@ -259,56 +267,56 @@ Chr *MsBtlChrRegist(int a, s32 model)
     }
     Ch_SetBattleChrNum(chr, id);
     MsSetChrHeight(id);
-    if (created != 0 || D_003193FA != 0 || c->f1C6 != 0) {
+    if (created != 0 || D_003193FA != 0 || c->forceResetPos != 0) {
         MsGetChrBtlPos(id, pos);
         Ch_SetPos3(chr, pos[0], pos[1], pos[2]);
         Ch_ClothReset(chr);
     } else {
         Ch_GetPos(chr, &pos[0], &pos[1], &pos[2]);
     }
-    if (c->f10C == 0) {
-        c->f1A4 = func_001109E0(chr);
+    if (c->hasCustomThick == 0) {
+        c->thickness = func_001109E0(chr);
     }
-    if (c->f10D == 0) {
-        c->f1A8 = (MsGetChrHeight(id) * 13.0f) / 14.0f;
+    if (c->hasCustomHeight == 0) {
+        c->height = (MsGetChrHeight(id) * 13.0f) / 14.0f;
     }
-    weight = c->f19C;
-    if (c->fA8E != 0) {
+    weight = c->weight;
+    if (c->noWeight != 0) {
         weight = -1.0f;
     }
-    ((void (*)(Chr *, int))Ch_SetMotionSpeed)(chr, c->fC0); /* DEBT(CAST): header takes s16, original passes u16 zero-extended */
-    Ch_SetThickness(chr, c->f1A4);
+    _ms_Ch_SetMotionSpeed(chr, c->motionSpeed);
+    Ch_SetThickness(chr, c->thickness);
     Ch_SetWeight(chr, weight);
-    Ch_SetDirF(chr, c->f1D4[c->f1D1]);
-    Ch_SetScale(chr, 7, c->f60, c->f64, c->f68);
-    Ch_BindSetScale(chr, c->f6C);
+    Ch_SetDirF(chr, c->dirTable[c->dirIdx]);
+    Ch_SetScale(chr, 7, c->scaleX, c->scaleY, c->scaleZ);
+    Ch_BindSetScale(chr, c->bindScale);
     Ch_SetSp(chr, 0.0f);
     func_00110540(chr, 0, 1.0f);
-    Ch_EffectSetEffectLevel(chr, c->fAEC);
+    Ch_EffectSetEffectLevel(chr, c->effectLevel);
     func_001B4900(c);
-    MsSetMotBinAddress((BtlChr *)c, c->f17B);
+    MsSetMotBinAddress((BtlChr *)c, c->motBinIdx);
     func_001B4D48(chr, (BtlChr *)c);
-    if (c->f4C == 0) {
-        c->f4C = Ch_EffectGetResidentPtr(chr);
+    if (c->residentEffPtr == 0) {
+        c->residentEffPtr = Ch_EffectGetResidentPtr(chr);
     }
     func_00298E30();
     show = 1;
     {
-        int fd = c->fFD;
+        int fd = c->initFlags;
         if (fd & 1) {
-            c->fE3 |= 1;
+            c->dispFlags |= 1;
             show = 0;
         }
         if (fd & 4) {
             show = 0;
         }
         if (created != 0 && (fd & 8)) {
-            c->fE3 |= 1;
+            c->dispFlags |= 1;
             show = 0;
         }
     }
-    if (c->f1E != 0) {
-        c->f1F = 1;
+    if (c->bindEffReq != 0) {
+        c->bindEffActive = 1;
         op_et_bindeff(chr);
     }
     func_001B57F0(id, show);
@@ -472,7 +480,7 @@ void func_001B4D48(Chr *chr, BtlChr *c)
     Ch_EnMapID(chr, (s8)c->f32);
     Ch_SetGravMode(chr, c->f34);
     Ch_SetCalcNorm(chr, c->f33);
-    ((void (*)(Chr *, int))func_0010C098)(chr, c->f23); /* DEBT(TYPE): funcs.h declares func_0010C098 (void) */
+    _ms_func_0010C098(chr, c->f23);
     Ch_EnClip(chr, 0);
     Ch_SetClipZ(chr, 5000.0f);
     msSetChrBodyHit(c, 2, 1);
@@ -593,7 +601,7 @@ void func_001B51A0(int id, int a) {
         if (MsGetChr(6)->f04 == 7) {
             p = MsGetChrHandle(6);
             if (p) {
-                graphicCharacterInstanceSetMeshSegmentAlpha((int)p, 1, a); /* DEBT(CAST): Chr pointer passed as int */
+                _ms_SetMeshSegAlpha(p, 1, a);
             }
         }
     }

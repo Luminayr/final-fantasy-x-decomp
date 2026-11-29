@@ -7,6 +7,10 @@
 #include "ffx/w9.h"
 #include "ffx/u4.h"
 
+#define KEY_WORK(T, base, ofs) ((T *)((char *)(base) + ((ofs) + 0xA0)))
+extern float _part_scratch_f32[] __asm__("D_006EA450");
+extern u8 _part_scratch_u8[] __asm__("D_006EA450");
+
 float func_0026FBF8(float a, float b) {
     return a * b;
 }
@@ -53,9 +57,9 @@ void func_0026FC68(ScriptWork *base, T6_FxKeyF *k, ScriptCtx *ctx)
             return;
         }
         if (k->dst != -1) {
-            dst = (float *)((char *)base + (k->dst + 0xA0)); /* DEBT(CAST): work area named by the key */
+            dst = KEY_WORK(float, base, k->dst);
         } else {
-            dst = (float *)D_006EA450; /* DEBT(CAST): scratch target */
+            dst = _part_scratch_f32;
         }
         dst[0] += func_0026FBF8(k->d[0], v[0]);
         dst[1] += func_0026FBF8(k->d[1], v[1]);
@@ -110,9 +114,9 @@ void func_0026FDE0(ScriptWork *base, T6_FxKeyF *k, ScriptCtx *ctx)
             return;
         }
         if (k->dst != -1) {
-            dst = (float *)((char *)base + (k->dst + 0xA0)); /* DEBT(CAST): work area named by the key */
+            dst = KEY_WORK(float, base, k->dst);
         } else {
-            dst = (float *)D_006EA450; /* DEBT(CAST): scratch target */
+            dst = _part_scratch_f32;
         }
         dst[0] += func_0026FD70(k->d[0], v[0]);
         dst[1] += func_0026FD70(k->d[1], v[1]);
@@ -165,9 +169,9 @@ void func_0026FF70(ScriptWork *base, T6_FxKeyB *k, ScriptCtx *ctx)
             v[2] = func_0026FF18(k->range);
             v[3] = func_0026FF18(k->range);
             if (k->dst != -1) {
-                dst = (u8 *)((char *)base + (k->dst + 0xA0)); /* DEBT(CAST): work area named by the key */
+                dst = KEY_WORK(u8, base, k->dst);
             } else {
-                dst = (u8 *)D_006EA450; /* DEBT(CAST): scratch target */
+                dst = _part_scratch_u8;
             }
             dst[0] += func_0026FEE8(k->d[0], v[0]);
             dst[1] += func_0026FEE8(k->d[1], v[1]);
@@ -219,9 +223,9 @@ void func_00270110(ScriptWork *base, T6_FxKeyB *k, ScriptCtx *ctx)
             v[2] = func_002700A8(k->range);
             v[3] = func_002700A8(k->range);
             if (k->dst != -1) {
-                dst = (u8 *)((char *)base + (k->dst + 0xA0)); /* DEBT(CAST): work area named by the key */
+                dst = KEY_WORK(u8, base, k->dst);
             } else {
-                dst = (u8 *)D_006EA450; /* DEBT(CAST): scratch target */
+                dst = _part_scratch_u8;
             }
             dst[0] += func_00270080(k->d[0], v[0]);
             dst[1] += func_00270080(k->d[1], v[1]);

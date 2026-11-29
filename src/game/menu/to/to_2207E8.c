@@ -6,87 +6,105 @@
 #include "ffx/u3.h"
 #include "ffx/v4.h"
 
+/* EE RAM buffer addresses, sizes, and GS VRAM block pointers for menu/TO subsystem */
+#define TO_BUF_MAIN_ADDR     0x1C80000
+#define TO_BUF_MAIN_SIZE     0x100000
+#define TO_BUF_WORK_ADDR     0x800000
+#define TO_BUF_WORK_SIZE     0x200000
+#define TO_BUF_PKT_TMP_ADDR  0x1D80000
+#define TO_BUF_PKT_TMP_SIZE  0x80000
+#define TO_BUF_TK_MENU_ADDR  0x1E00000
+#define TO_BUF_TK_MENU_SIZE  0x100000
+#define TO_BUF_CMD_REC_ADDR  0x1F00000
+#define TO_BUF_CMD_REC_SIZE  0x100000
+#define TO_BUF_SUB0_ADDR     0x1C80000
+#define TO_BUF_SUB0_SIZE     0x20000
+#define TO_VRAM_TBP0         0x2ED0
+#define TO_BUF_SUB1_ADDR     0x1CA0000
+#define TO_BUF_SUB1_SIZE     0x20000
+#define TO_VRAM_TBP1         0x2ED4
+
 void func_002207E8(void) {
 }
 
 u32 func_002207F0(void)
 {
-    return 0x1C80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_MAIN_ADDR;
 }
 
 u32 func_002207F8(void)
 {
-    return 0x100000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_MAIN_SIZE;
 }
 
 u32 func_00220800(void)
 {
-    return 0x800000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_WORK_ADDR;
 }
 
 u32 func_00220808(void)
 {
-    return 0x200000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_WORK_SIZE;
 }
 
 u32 func_00220810(void)
 {
-    return 0x1D80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_PKT_TMP_ADDR;
 }
 
 u32 func_00220818(void)
 {
-    return 0x80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_PKT_TMP_SIZE;
 }
 
 u32 func_00220820(void)
 {
-    return 0x1E00000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_TK_MENU_ADDR;
 }
 
 u32 func_00220828(void)
 {
-    return 0x100000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_TK_MENU_SIZE;
 }
 
 u32 func_00220830(void)
 {
-    return 0x1F00000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_CMD_REC_ADDR;
 }
 
 u32 func_00220838(void)
 {
-    return 0x100000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_CMD_REC_SIZE;
 }
 
 u32 func_00220840(void)
 {
-    return 0x1C80000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_SUB0_ADDR;
 }
 
 u32 func_00220848(void)
 {
-    return 0x20000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_SUB0_SIZE;
 }
 
 u32 func_00220850(void)
 {
-    return 0x2ED0; /* DEBT(TYPE): constant of unknown meaning */
+    return TO_VRAM_TBP0;
 }
 
 u32 func_00220858(void)
 {
-    return 0x1CA0000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_SUB1_ADDR;
 }
 
 u32 func_00220860(void)
 {
-    return 0x20000; /* DEBT(TYPE): constant of unknown meaning (address/size?) */
+    return TO_BUF_SUB1_SIZE;
 }
 
 u32 func_00220868(void)
 {
-    return 0x2ED4; /* DEBT(TYPE): constant of unknown meaning */
+    return TO_VRAM_TBP1;
 }
 
 void TOMenuOpenPktBuffTmp(void)

@@ -1,0 +1,59 @@
+#include "common.h"
+#include "vu0.h"
+
+extern void func_01B08D70(void *a0, float *a1, s32 a2);
+extern void func_01B09210(void *a0, s32 a1, void *a2, float *a3);
+extern u8 *func_01B0D958(s32 a0);
+extern void func_002DCE08(float *dst, void *mat, void *src);
+extern void func_01B0A440(float (*a0)[4], float (*a1)[4]);
+extern void func_002DCE38(float (*dst)[4], float (*a)[4], float (*b)[4]);
+extern void func_002DD900(s32 *dst, float (*mat)[4], float *src, s32 a3);
+
+void ovl_09478_01b10040(u8 *a0)
+{
+    float m0[4][4];
+    float m1[4][4];
+    float m2[4][4];
+    float vC0[4];
+    s32 out[4];
+    s32 flag = 0;
+
+    switch (*(s16 *)(a0 + 292)) {
+        case 0:
+            break;
+        case 1:
+            func_01B08D70(*(void **)(a0 + 284), vC0, *(s32 *)(a0 + 288));
+            flag = 1;
+            break;
+        case 2:
+            func_01B09210(*(void **)(a0 + 284), *(s32 *)(a0 + 288), 0, vC0);
+            flag = 1;
+            break;
+        case 3:
+            func_01B09210(*(void **)(a0 + 284), *(s32 *)(a0 + 288), a0 + 224, vC0);
+            flag = 1;
+            break;
+        case 4: {
+            u8 *p = func_01B0D958(*(s32 *)(a0 + 288));
+            if (*(s8 *)(p + 326) == 0) {
+                MMI_COPY_LQ_A3(vC0, p + 96);
+                MMI_COPY_SQ_A3(vC0);
+            } else {
+                func_002DCE08(vC0, p, p + 96);
+            }
+            flag = 1;
+            break;
+        }
+        case 5:
+            (*(void (*)(u8 *))(*(void **)(a0 + 244)))(a0);
+            break;
+    }
+
+    if (flag == 1) {
+        func_01B0A440(m1, m2);
+        func_002DCE38(m0, m1, m2);
+        func_002DD900(out, m0, vC0, 0);
+        *(s32 *)(a0 + 276) = (out[0] >> 4) - 1792;
+        *(s32 *)(a0 + 280) = (out[1] >> 4) - 1840;
+    }
+}

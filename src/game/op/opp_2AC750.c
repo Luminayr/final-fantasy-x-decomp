@@ -43,16 +43,58 @@ INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_dtt);
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anmm);
 INCLUDE_RODATA("build/ee_asm/game/op/opp_2AC750/rodata", jtbl_00575A70);
 
+typedef struct {
+    u16 op;
+    s16 arg;
+} OppCmd16;
+
+typedef struct {
+    u16 op;
+    u16 lo;
+    u16 hi;
+} OppCmdRgba;
+
+typedef struct {
+    u16 op;
+    u8 dst;
+    u8 src;
+} OppCmdCopy;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 tbl_off;
+} OppAnmBlk;
+
+typedef struct {
+    u8 pad0[0x18];
+    u8 chr_id;
+    u8 pad19[5];
+    u8 blk_idx;
+    u8 pad1F[0x94];
+    u8 bB3;
+    u8 padB4[0x4C];
+} OppSubRec;
+
+typedef struct {
+    u8 pad0[0xC0];
+    float scale[4];
+    u8 padD0[0x140];
+    u8 b210;
+    u8 pad211[9];
+    u16 h21A;
+    u8 pad21C[4];
+    OppSubRec *sub;
+} OppAnimCtx;
+
 s32 func_002AE200(u8 *a) {
     a[0x210] = 0xFF; /* DEBT(CAST): record type unknown, raw byte offset */
     return 0;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *func_002AE210(AnimCtx *o, int b, u8 *p)
+u16 *func_002AE210(AnimCtx *o, int b, u16 *p)
 {
     o->b210 = o->h21A >> 8;
-    return p + 2;
+    return p + 1;
 }
 
 char *func_002AE228(s32 a, s32 b, s16 *p) {
@@ -84,20 +126,19 @@ u8 *func_002AE238(AnimCtx *o, int b, u8 *p)
     return p + 2;
 }
 
-/* DEBT(CAST): bytecode stream and table offsets read as raw bytes */
-u8 *opp_anmm_anm(AnimCtx *o, G4AnimRes *r, u8 *p, G4AnimWork *w)
+OppCmd16 *opp_anmm_anm(AnimCtx *o, G4AnimRes *r, OppCmd16 *p, G4AnimWork *w)
 {
-    u8 *sub = r->p20 + (w->h4C << 8);
-    u8 *blk = r->p60[sub[0x1E]];
+    OppSubRec *sub = &((OppSubRec *)r->p20)[w->h4C];
+    OppAnmBlk *blk = (OppAnmBlk *)r->p60[sub->blk_idx];
 
-    w->w4 = ((int *)(*(int *)(blk + 0x10) + (int)blk))[*(s16 *)(p + 2)];
+    w->w4 = ((int *)(blk->tbl_off + (s32)blk))[p->arg];
     w->w8 = 0xFF010000;
-    *(u8 *)&w->w8 = sub[0xB3];
+    *(u8 *)&w->w8 = sub->bB3;
     w->wC = 0x100;
     w->w1C = 0x80808080;
     w->w2C = 0;
     w->w3C = 0;
-    return p + 4;
+    return p + 1;
 }
 
 u8 *opp_anmm_f(AnimCtx *o, int b, u8 *p, AnimWork *w)
@@ -115,32 +156,29 @@ INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE3E0);
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anmm_vr);
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *opp_anmm_scale(AnimCtx *o, int b, u8 *p, u8 *w)
+OppCmd16 *opp_anmm_scale(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
 {
-    u16 v = *(u16 *)(p + 2);
+    u16 v = p->arg;
 
     *(u16 *)(w + D_00373720[(o->h21A & 0x7000) >> 12]) = v;
-    return p + 4;
+    return p + 1;
 }
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE620);
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *opp_anmm_rgba(AnimCtx *o, int b, u8 *p, AnimWork *w)
+OppCmdRgba *opp_anmm_rgba(AnimCtx *o, int b, OppCmdRgba *p, AnimWork *w)
 {
     if (o->h21A & 0x1000) {
-        w->h2C = *(u16 *)(p + 2);
-        w->h2E = *(u16 *)(p + 4);
+        w->h2C = p->lo;
+        w->h2E = p->hi;
     } else {
-        w->h1C = *(u16 *)(p + 2);
-        w->h1E = *(u16 *)(p + 4);
+        w->h1C = p->lo;
+        w->h1E = p->hi;
     }
-    return p + 6;
+    return p + 1;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *opp_anmm_fin(AnimCtx *o, int b, u8 *p, AnimWork *w)
+u16 *opp_anmm_fin(AnimCtx *o, int b, u16 *p, AnimWork *w)
 {
     w->b4E = (s16)o->h21A >> 12;
     if (w->b4E == 2) {
@@ -148,21 +186,20 @@ u8 *opp_anmm_fin(AnimCtx *o, int b, u8 *p, AnimWork *w)
         w->f44 = w->f14;
         w->f48 = w->f18;
     }
-    return p + 2;
+    return p + 1;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *func_002AE728(AnimCtx *o, int b, u8 *p, AnimWork *w)
+u16 *func_002AE728(AnimCtx *o, int b, u16 *p, AnimWork *w)
 {
     u8 *q = (u8 *)&w->h1C;
     u16 mask = 0x1000;
     int i;
 
-    p += 2;
+    p++;
     for (i = 0; i < 4; i++) {
         if ((s16)o->h21A & mask) {
-            q[i] = *p;
-            p += 2;
+            q[i] = *(u8 *)p;
+            p++;
         }
         mask <<= 1;
     }
@@ -174,13 +211,12 @@ u8 *func_002AE770(s32 a, s32 b, u8 *p, u8 *q) {
     return p + 4;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *opp_anmm_jloop(AnimCtx *o, int b, u8 *p, AnimWork *w)
+u8 *opp_anmm_jloop(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
 {
     if (--w->b4F != 0) {
-        return p + *(s16 *)(p + 2);
+        return (u8 *)p + p->arg;
     }
-    return p + 4;
+    return (u8 *)(p + 1);
 }
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE7B0);
@@ -211,67 +247,62 @@ u8 *opp_anmm_rgba3(AnimCtx *o, int b, u8 *p, AnimWork *w)
     return p + 6;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *func_002AE930(AnimCtx *o, AnimRes *r, u8 *p, AnimWork *w)
+OppCmdCopy *func_002AE930(AnimCtx *o, AnimRes *r, OppCmdCopy *p, AnimWork *w)
 {
-    *(float *)((u8 *)w + p[2]) = *(float *)(r->p20 + (w->h4C << 8) + p[3]);
-    return p + 4;
+    *(float *)((u8 *)w + p->dst) = *(float *)(r->p20 + (w->h4C << 8) + p->src);
+    return p + 1;
 }
 
-/* DEBT(CAST) */
-void *func_002AE960(void *arg0, s32 arg1, void *arg2, s32 arg3) {
-    float *temp_3;
-    float var_f1;
-    u8 temp_18;
+OppCmdCopy *func_002AE960(OppAnimCtx *o, s32 arg1, OppCmdCopy *p, u8 *w) {
+    float *dst;
+    float scale;
+    u8 off = p->dst;
 
-    temp_18 = (*(u8 *)((u8 *)(arg2) + (2)));
-    MsGetChrScale((*(u8 *)((u8 *)((*(void **)((u8 *)(arg0) + (0x220)))) + (0x18))), arg0 + 0xC0);
-    var_f1 = (*(float *)((u8 *)(arg0) + (0xC4)));
-    if (var_f1 < 0.0f) {
-        var_f1 = -var_f1;
+    MsGetChrScale(o->sub->chr_id, o->scale);
+    scale = o->scale[1];
+    if (scale < 0.0f) {
+        scale = -scale;
     }
-    temp_3 = arg3 + temp_18;
-    *temp_3 *= var_f1;
-    return arg2 + 4;
+    dst = (float *)(w + off);
+    *dst *= scale;
+    return p + 1;
 }
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE9E0);
 
 int _m2c_opp_anmm_fin_en_bone5_func_002B3D68(int n) __asm__("func_002B3D68");
 float _m2c_opp_anmm_fin_en_bone5_func_002B3DF8(float range) __asm__("func_002B3DF8");
-/* DEBT(CAST) */
-void *opp_anmm_fin_en_bone5(s32 arg0, void *arg1, void *arg2, void *arg3) {
-    float temp_f0;
-    s16 *temp_20;
-    s16 temp_16;
-    s32 temp_2;
-    s16 var_4;
-    void *temp_18;
+OppCmd16 *opp_anmm_fin_en_bone5(s32 arg0, AnimRes *r, OppCmd16 *p, AnimWork *w) {
+    float parent_f;
+    s16 *tbl;
+    s16 count;
+    s32 parent;
+    s16 idx;
+    OppSubRec *sub;
 
-    temp_20 = arg2 + (*(s16 *)((u8 *)(arg2) + (2)));
-    temp_16 = *temp_20;
-    temp_18 = (*(s32 *)((u8 *)(arg1) + (0x20))) + ((*(u16 *)((u8 *)(arg3) + (0x4C))) << 8);
-    var_4 = _m2c_opp_anmm_fin_en_bone5_func_002B3D68((s32) temp_16);
-    if (var_4 >= temp_16) {
-        var_4 = temp_16 - 1;
+    tbl = (s16 *)((u8 *)p + p->arg);
+    count = *tbl;
+    sub = &((OppSubRec *)r->p20)[w->h4C];
+    idx = _m2c_opp_anmm_fin_en_bone5_func_002B3D68(count);
+    if (idx >= count) {
+        idx = count - 1;
     }
-    temp_16 = (*(s16 *)((u8 *)((((s16 *)((u8 *)((var_4 * 2)) + (s32)temp_20)))) + (2)));
-    temp_2 = (s16) (Ch_ElemGetParent(owu_chr_hd[(*(u8 *)((u8 *)(temp_18) + (0x18)))], (s32) temp_16));
-    temp_f0 = (float) ((temp_2 <= -1) ? 0 : temp_2);
-    (*(float *)((u8 *)(arg3) + (0x40))) = (float) temp_16;
-    (*(float *)((u8 *)(arg3) + (0x44))) = temp_f0;
+    count = tbl[idx + 1];
+    parent = (s16)Ch_ElemGetParent(owu_chr_hd[sub->chr_id], count);
+    parent_f = (float)((parent <= -1) ? 0 : parent);
+    w->f40 = (float)count;
+    w->f44 = parent_f;
     func_002B2298();
-    (*(float *)((u8 *)(arg3) + (0x48))) = _m2c_opp_anmm_fin_en_bone5_func_002B3DF8(1.0f);
-    (*(s8 *)((u8 *)(arg3) + (0x4E))) = 4;
-    return arg2 + 4;
+    w->f48 = _m2c_opp_anmm_fin_en_bone5_func_002B3DF8(1.0f);
+    w->b4E = 4;
+    return p + 1;
 }
 
-/* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *opp_anmm_fin_en_bone3x(AnimCtx *o, int b, u8 *p, AnimWork *w)
+OppCmd16 *opp_anmm_fin_en_bone3x(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
 {
-    w->f40 = *(s16 *)(p + 2);
+    w->f40 = p->arg;
     w->b4E = 5;
-    return p + 4;
+    return p + 1;
 }
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anmm_scale_cscale);

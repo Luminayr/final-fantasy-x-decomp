@@ -607,5 +607,164 @@
       "-O2",
       "-Btools/cc/ee-as-delay/"
     ]
+  },
+  {
+    "src": "ovl_09232_0e40.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B00E40",
+    "text_end": "0x01B00F7C",
+    "discovered_code_bytes": 316,
+    "functions": 1,
+    "syms": {},
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_0f80.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B00F80",
+    "text_end": "0x01B01038",
+    "discovered_code_bytes": 184,
+    "functions": 1,
+    "syms": {},
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_1228.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B01228",
+    "text_end": "0x01B013DC",
+    "discovered_code_bytes": 436,
+    "functions": 1,
+    "syms": {
+      "D_01B009D0": "0x01B009D0",
+      "D_01B009F0": "0x01B009F0",
+      "D_01B00A40": "0x01B00A40",
+      "D_01B00A48": "0x01B00A48",
+      "D_01B00A80": "0x01B00A80",
+      "func_01B00F80": "0x01B00F80",
+      "func_01B02798": "0x01B02798"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_1648.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B01648",
+    "text_end": "0x01B016FC",
+    "discovered_code_bytes": 180,
+    "functions": 1,
+    "syms": {
+      "D_01B007AC": "0x01B007AC",
+      "D_01B00808": "0x01B00808",
+      "D_01B009C4": "0x01B009C4"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_1730.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B01730",
+    "text_end": "0x01B01804",
+    "discovered_code_bytes": 212,
+    "functions": 1,
+    "syms": {
+      "D_01B00798": "0x01B00798",
+      "D_01B007A0": "0x01B007A0",
+      "D_01B007A4": "0x01B007A4",
+      "D_01B007F8": "0x01B007F8",
+      "D_01B00800": "0x01B00800",
+      "D_01B00808": "0x01B00808",
+      "D_01B009D0": "0x01B009D0"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_1808.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B01808",
+    "text_end": "0x01B0194C",
+    "discovered_code_bytes": 324,
+    "functions": 1,
+    "syms": {
+      "D_01B00798": "0x01B00798",
+      "D_01B007A0": "0x01B007A0",
+      "D_01B007A4": "0x01B007A4",
+      "D_01B00808": "0x01B00808",
+      "D_01B009D0": "0x01B009D0",
+      "D_01B00A50": "0x01B00A50",
+      "func_01B02610": "0x01B02610",
+      "func_01B026A0": "0x01B026A0"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_1bf8.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B01BF8",
+    "text_end": "0x01B01C7C",
+    "discovered_code_bytes": 132,
+    "functions": 1,
+    "syms": {
+      "D_01B00808": "0x01B00808"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
+  },
+  {
+    "src": "ovl_09232_3788.c",
+    "containers": [
+      9232
+    ],
+    "text_start": "0x01B03788",
+    "text_end": "0x01B037BC",
+    "discovered_code_bytes": 52,
+    "functions": 1,
+    "syms": {},
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]

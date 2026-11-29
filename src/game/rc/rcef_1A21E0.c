@@ -112,7 +112,7 @@ typedef struct RcefObj100 {
 
 void func_001A2400(void *arg0)
 {
-    RcefObj100 *obj = (RcefObj100 *)arg0; /* DEBT(CAST) */
+    RcefObj100 *obj = arg0;
     RcefSub10 *sub = &obj->sub;
 
     obj->w00 = 0;
@@ -136,17 +136,17 @@ void func_001A2400(void *arg0)
     func_002DD128(obj->mC0);
 }
 
-/* DEBT(CAST) */
-void func_001A24C8(void *obj) {
-    void *temp_6;
+void func_001A24C8(void *arg0) {
+    RcefObj100 *obj = arg0;
+    void *buf;
 
-    Ch_TextureSetImageBase((*(Chr **)((u8 *)(obj) + (4))), -1, -1);
-    Ch_TextureSetClutBase((*(Chr **)((u8 *)(obj) + (4))), -1, -1);
-    Ch_DrawEnEffect((*(Chr **)((u8 *)(obj) + (4))), 0);
-    temp_6 = (*(void **)((u8 *)(obj) + (8)));
-    if (temp_6 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, temp_6);
-        (*(void **)((u8 *)(obj) + (8))) = 0;
+    Ch_TextureSetImageBase(obj->chr, -1, -1);
+    Ch_TextureSetClutBase(obj->chr, -1, -1);
+    Ch_DrawEnEffect(obj->chr, 0);
+    buf = obj->buf;
+    if (buf != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, buf);
+        obj->buf = 0;
     }
 }
 
@@ -170,21 +170,18 @@ void func_001A2530(RcefObj100 *o, int id, int a2, int a3)
     Ch_DrawEnEffect(o->chr, 1);
 }
 
-int _m2c_func_001A2608_Ch_TextureLoadImage(int, int) __asm__("Ch_TextureLoadImage");
-s32 _m2c_func_001A2608_func_0010D4D8(s32, s32) __asm__("func_0010D4D8");
-s32 _m2c_func_001A2608_op1_mdc_draw(s32, void *, void *, s32, s32) __asm__("op1_mdc_draw");
-/* DEBT(CAST) */
-void func_001A2608(void *arg0) {
-    void *temp_17;
-    void *temp_18;
+int _m2c_func_001A2608_Ch_TextureLoadImage(Chr *, int) __asm__("Ch_TextureLoadImage");
+s32 _m2c_func_001A2608_func_0010D4D8(Chr *, s32) __asm__("func_0010D4D8");
+s32 _m2c_func_001A2608_op1_mdc_draw(void *, RcefSub10 *, float *, s32, s32) __asm__("op1_mdc_draw");
+void func_001A2608(RcefObj100 *obj) {
+    float *mC0 = obj->mC0;
+    float *m80 = obj->m80;
 
-    temp_18 = arg0 + 0xC0;
-    temp_17 = arg0 + 0x80;
-    func_002DCE38(temp_17, D_003142A0, temp_18);
-    func_002DCE38(temp_17, D_00314260, temp_17);
-    _m2c_func_001A2608_Ch_TextureLoadImage((*(s32 *)((u8 *)(arg0) + (4))), -1);
-    _m2c_func_001A2608_func_0010D4D8((*(s32 *)((u8 *)(arg0) + (4))), -1);
-    _m2c_func_001A2608_op1_mdc_draw((*(s32 *)((u8 *)(arg0) + (8))), arg0 + 0x10, temp_18, 0, 0);
+    func_002DCE38(m80, D_003142A0, mC0);
+    func_002DCE38(m80, D_00314260, m80);
+    _m2c_func_001A2608_Ch_TextureLoadImage(obj->chr, -1);
+    _m2c_func_001A2608_func_0010D4D8(obj->chr, -1);
+    _m2c_func_001A2608_op1_mdc_draw(obj->buf, &obj->sub, mC0, 0, 0);
 }
 
 INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A2698);
@@ -192,7 +189,11 @@ INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A2698);
 typedef struct RcefSlot30 {
     u16 flags;
     s16 timer;
-    u8 pad04[0x1C];
+    u8 pad04[4];
+    float f08;
+    float f0C;
+    float f10;
+    u8 pad14[0xC];
     float v20[4];
 } RcefSlot30;
 
@@ -259,10 +260,9 @@ void func_001A29F8(int v)
     D_00314232 = v;
 }
 
-/* DEBT(CAST) */
 float func_001A2A08(s32 arg0) {
-    u8 *_base_p = (u8 *)&D_00313F30;
-    return (*(float *)((u8 *)(((arg0 * 0x30) + _base_p)) + (8)));
+    RcefSlot30 *base = D_00313F30;
+    return base[arg0].f08;
 }
 
 float func_001A2A28(void)
@@ -270,16 +270,14 @@ float func_001A2A28(void)
     return D_00314234;
 }
 
-/* DEBT(CAST) */
 float func_001A2A38(s32 arg0) {
-    u8 *_base_p = (u8 *)&D_00313F30;
-    return (*(float *)((u8 *)(((arg0 * 0x30) + _base_p)) + (0xC)));
+    RcefSlot30 *base = D_00313F30;
+    return base[arg0].f0C;
 }
 
-/* DEBT(CAST) */
 float func_001A2A58(s32 arg0) {
-    u8 *_base_p = (u8 *)&D_00313F30;
-    return (*(float *)((u8 *)(((arg0 * 0x30) + _base_p)) + (0x10)));
+    RcefSlot30 *base = D_00313F30;
+    return base[arg0].f10;
 }
 
 void func_001A2A78(u32 a0)
@@ -344,37 +342,6 @@ void func_001A2B88(s32 arg0) {
     MsEffectEndMotion(arg0, 0);
 }
 
-extern s32 _m2c_func_001A2B90_D_00313CB0 __asm__("D_00313CB0");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_001A2B90(void) {
-    register s32 _cond __asm__("$6");
-    s32 *temp_4;
-    s32 *temp_5;
-    register s32 temp_17 __asm__("$17");
-    s32 temp_3;
-    s32 temp_hi;
-    register s32 var_16 __asm__("$16");
-    void *temp_18;
-    register u8 *base __asm__("$2");
-
-    base = (u8 *)&_m2c_func_001A2B90_D_00313CB0;
-    __asm__("" : "+r"(base));
-    temp_17 = (*(s32 *)((u8 *)(base) + (0x19C)));
-    var_16 = 0;
-    if (temp_17 > 0) {
-        temp_18 = base + 0x1A0;
-        do {
-            temp_hi = func_002EFD78() % (s32) (temp_17 - var_16);
-            temp_5 = temp_18 + (var_16 * 4);
-            var_16 += 1;
-            temp_3 = *temp_5;
-            temp_4 = temp_18 + (temp_hi * 4);
-            *temp_5 = *temp_4;
-            *temp_4 = temp_3;
-        } while ((_cond = (var_16 < temp_17)) != 0);
-    }
-}
-
 typedef struct RcefShuffleCtx {
     u8 pad0[0x19C];
     s32 count;
@@ -382,6 +349,19 @@ typedef struct RcefShuffleCtx {
 } RcefShuffleCtx;
 
 extern RcefShuffleCtx D_00313CB0_shuf __asm__("D_00313CB0");
+
+void func_001A2B90(void) {
+    RcefShuffleCtx *ctx = &D_00313CB0_shuf;
+    s32 count = ctx->count;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        s32 j = func_002EFD78() % (count - i);
+        s32 tmp = ctx->arr[i];
+        ctx->arr[i] = ctx->arr[j];
+        ctx->arr[j] = tmp;
+    }
+}
 
 void func_001A2C20(void)
 {
@@ -584,6 +564,10 @@ float func_001A31D0(int id) {
     return v;
 }
 
+extern double D_0056DE10;
+extern double D_0056DE18;
+double func_002E8D40(double, double);
+
 INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A3200);
 
 float func_001A32A0(float *v) {
@@ -646,15 +630,15 @@ void func_001A3438(s32 arg0, s32 arg1) {
     }
 }
 
-void func_001A3478(float *v)
+void func_001A3478(Vec4 *v)
 {
     do {
-        v[0] = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
-        v[1] = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
-        v[2] = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
-        v[3] = 0.0f;
-        rcVec3fNormalize((Vec4 *)v); /* DEBT(CAST) */
-    } while (v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f);
+        v->x = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
+        v->y = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
+        v->z = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
+        v->w = 0.0f;
+        rcVec3fNormalize(v);
+    } while (v->x == 0.0f && v->y == 0.0f && v->z == 0.0f);
 }
 
 typedef struct RcefCtx238 {
@@ -678,14 +662,14 @@ extern RcefCtx238 D_00313CB0;
 extern void func_001A01B0(void *ctx, float *c, int frames);
 extern void func_001A01E0(void *ctx, float *c0, float *c1, int frames);
 
-void func_001A3568(float *v)
+void func_001A3568(Vec4 *v)
 {
     do {
-        v[0] = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
-        v[2] = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
-        v[1] = v[3] = 0.0f;
-        rcVec3fNormalize((Vec4 *)v); /* DEBT(CAST) */
-    } while (v[0] == 0.0f && v[2] == 0.0f);
+        v->x = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
+        v->z = (float)func_002EFD78() * 4.656612873077393e-10f * 2.0f - 1.0f;
+        v->y = v->w = 0.0f;
+        rcVec3fNormalize(v);
+    } while (v->x == 0.0f && v->z == 0.0f);
 }
 
 float func_001A3620(float start, float end, float t, int mode)
@@ -829,9 +813,46 @@ void func_001A3BD8(int id, void *dst, float *in)
     op_rt_m_yxz(dst, m, a, b);
 }
 
+extern void func_001A2D98(float *m);
+
 INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A3C50);
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A3DC8);
+void func_001A3DC8(int id, int elem, float *dst, float *in)
+{
+    float v0[4];
+    float v1[4];
+    float m0[16];
+    float m1[16];
+    float m3[16];
+    register Chr *c __asm__("$20");
+    float k;
+    int ki;
+    register float *q __asm__("$3");
+    register float *p __asm__("$2");
+
+    c = rcefGetChrHandle(id);
+    func_002DD128(m3);
+    VU0_LQC2(31, 0, in);
+    VU0_SQC2(31, 0, v0);
+    func_001A2DD8(v0);
+    v1[0] = v1[1] = v1[2] = v1[3] = 0.0f;
+    op_rt_m_yxz(m0, m3, v0, v1);
+    func_002DD128(m1);
+    Ch_ElemGetBaseMatrix(c, elem, m3);
+    k = -0.001f;
+    __asm__("" : "+f"(k));
+    q = m1 + 12;
+    p = m3 + 12;
+    __asm__("" : "+r"(q), "+r"(p) : "f"(k));
+    MIPS_MFC1(ki, k);
+    VU0_LQC2(31, 0, p);
+    VU0_QMTC2_NI(30, ki);
+    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+    VU0_SQC2(31, 0, q);
+    func_001A2D98(dst);
+    func_002DCE38(dst, m1, dst);
+    func_002DCE38(dst, m0, dst);
+}
 
 INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A3ED8);
 
@@ -869,17 +890,36 @@ void func_001A4190(s32 arg0, s32 arg1, s32 arg2) {
     _m2c_func_001A4190_func_001A40E0(arg0, func_001A3080(arg0, arg1), arg2);
 }
 
-void func_001A41D0(int a, float *out)
+void func_001A41D0(int a, Vec4 *out)
 {
     float m[16];
 
     func_001A2E80(a, 0, m);
     VU0_LQC2(31, 0, m + 8);
     VU0_SQC2(31, 0, out);
-    rcVec3fNormalize((Vec4 *)out); /* DEBT(CAST) */
+    rcVec3fNormalize(out);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A4210);
+void func_001A4210(float *m, float *rot)
+{
+    float v0[4];
+    float v1[4];
+    register float k __asm__("$f1");
+    int ki;
+    register float *p __asm__("$6");
+
+    func_002DD128(m);
+    v0[0] = v0[1] = v0[2] = v0[3] = 0.0f;
+    p = v1;
+    k = 651.89862060546875f;
+    __asm__("" : "+r"(p), "+f"(k));
+    MIPS_MFC1(ki, k);
+    VU0_LQC2(31, 0, rot);
+    VU0_QMTC2_NI(30, ki);
+    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+    VU0_SQC2(31, 0, p);
+    op_rt_m_yxz(m, m, p, v0);
+}
 
 int *_m2c_func_001A4288_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
 s32 _m2c_func_001A4288_op_oef2_se_on(PtrHolder8 *, s32, s32) __asm__("op_oef2_se_on");

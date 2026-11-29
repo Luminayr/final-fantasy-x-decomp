@@ -239,32 +239,32 @@ void func_00293570(void)
 
 typedef struct OpDbuffQ16 { u64 q[16]; } OpDbuffQ16;
 
-typedef struct OpDbuffBlk {
+typedef struct OpDbuffState {
     u8 pad0[0x60];
-    OpDbuffQ16 a;
+    OpDbuffQ16 drawEnv0;
     u8 padE0[0x1D0 - 0xE0];
-    OpDbuffQ16 b;
-} OpDbuffBlk; /* DEBT(NAME): Sg_GetDBuffDC return block */
+    OpDbuffQ16 drawEnv1;
+} OpDbuffState;
 
-typedef struct OpDbuffLocal {
+typedef struct OpDbuffCopy {
     u8 pad0[0x60];
-    OpDbuffQ16 a;
+    OpDbuffQ16 drawEnv0;
     u8 padE0[0x150 - 0xE0];
-    OpDbuffQ16 b;
+    OpDbuffQ16 drawEnv1;
     u8 pad1D0[0x230 - 0x1D0];
-} OpDbuffLocal; /* DEBT(NAME): local copy of Sg_GetDBuffDC buffers */
+} OpDbuffCopy;
 
 void op_loop_ffx_after(void)
 {
-    OpDbuffLocal local;
+    OpDbuffCopy local;
     s32 dc;
-    OpDbuffBlk *blk;
+    OpDbuffState *blk;
 
     D_00551BD0++;
     D_00551BD4++;
-    blk = (OpDbuffBlk *)Sg_GetDBuffDC(&dc);
-    local.a = blk->a;
-    local.b = blk->b;
+    blk = (OpDbuffState *)Sg_GetDBuffDC(&dc);
+    local.drawEnv0 = blk->drawEnv0;
+    local.drawEnv1 = blk->drawEnv1;
     func_002B21E0(&local, dc & 1);
     op_pad_set(0, 0, TkGetControlerHist(0, 0, 0) & 0xFFFF);
     op_pad_set(1, 0, TkGetControlerHist(1, 0, 0) & 0xFFFF);
@@ -618,6 +618,9 @@ int func_00294188(R6W8 *o, int flags)
     return 1;
 }
 
+extern void *_op_oef2_a_get(void *, int, int) __asm__("op_oef2_a_get");
+extern void _op_func_002942B8(void *, int, int) __asm__("func_002942B8");
+
 void op_oef2_sep_wave_load_all(T6_ResHdr *res, int flags)
 {
     int n = res->count;
@@ -625,7 +628,7 @@ void op_oef2_sep_wave_load_all(T6_ResHdr *res, int flags)
     R6W8 *o;
 
     for (i = 0; i < n; i++) {
-        o = op_oef2_a_get((int)res, 6, i); /* DEBT(CAST): op_oef2_a_get takes the header as int */
+        o = _op_oef2_a_get(res, 6, i);
         if (o != 0) {
             func_00294188(o, flags);
         }
@@ -731,7 +734,7 @@ int op_oef2_sound_cue_multi(T6_ResHdr *res, u16 from, u16 to, int arg)
         end = res->count;
     }
     for (i = from; i < end; i++) {
-        p = op_oef2_a_get((int)res, 6, i); /* DEBT(CAST): op_oef2_a_get takes the header as int */
+        p = _op_oef2_a_get(res, 6, i);
         if (p != 0 && p->type == 1) {
             func_00294408(p, arg);
         }
@@ -824,14 +827,14 @@ void op_oef2_sound_cue_loop(void)
 check_slots:
     if (q->slot[0] != 0) {
         if (q->slot[0] != (void *)-1) {
-            ((void (*)(void *, int, int))func_002942B8)(q->slot[0], 0, 0); /* DEBT(CAST): caller passes an unused 3rd arg */
+            _op_func_002942B8(q->slot[0], 0, 0);
             q->slot[0] = (void *)-1;
         }
         return;
     }
     if (q->slot[1] != 0) {
         if (q->slot[1] != (void *)-1) {
-            ((void (*)(void *, int, int))func_002942B8)(q->slot[1], 1, 0); /* DEBT(CAST): caller passes an unused 3rd arg */
+            _op_func_002942B8(q->slot[1], 1, 0);
             q->slot[1] = (void *)-1;
         }
     }

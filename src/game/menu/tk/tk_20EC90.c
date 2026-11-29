@@ -467,6 +467,8 @@ int func_0020FA50(u8 *root, R4AnimGrp *grp, R4Anim *an, s32 *ofs)
     return ret;
 }
 
+extern R4AnimRoot *_tk_func_0020EC90(int) __asm__("func_0020EC90");
+
 int TkMenuExecScene(int a, int idx)
 {
     TblEntry *e = func_0020EE38(a, idx);
@@ -483,7 +485,7 @@ int TkMenuExecScene(int a, int idx)
     res = 0;
     D_00690288 = e->val0;
     D_0069028C = e->val1;
-    root = (R4AnimRoot *)func_0020EC90(a); /* DEBT(CAST): the bank is returned as a TblEntry pointer */
+    root = _tk_func_0020EC90(a);
     ofs = (s32 *)((u8 *)root + root->ofs);
     grp = (R4AnimGrp *)((u8 *)root + (e->flags & 0x3FFFFFFF));
     for (n = grp->count, an = grp->ent; n > 0; n--, an++) {
@@ -502,7 +504,7 @@ void func_0020FE48(int a, int g)
     s32 n;
 
     g = g < 0 ? 0 : (g < 16 ? g : 15);
-    root = (R4AnimRoot *)func_0020EC90(a); /* DEBT(CAST) */
+    root = _tk_func_0020EC90(a);
     if (root == 0 || root->group[g] == 0) {
         return;
     }
@@ -519,7 +521,7 @@ void TOMenuExecLayerHandle(int a, int g, int idx)
     s32 n;
 
     g = g < 0 ? 0 : (g < 16 ? g : 15);
-    root = (R4AnimRoot *)func_0020EC90(a); /* DEBT(CAST) */
+    root = _tk_func_0020EC90(a);
     if (root == 0 || root->group[g] == 0) {
         return;
     }

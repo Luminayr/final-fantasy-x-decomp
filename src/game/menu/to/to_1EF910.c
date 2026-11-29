@@ -13,10 +13,14 @@ void func_001EF910(void)
     D_006632B0 = func_002DB6D8(1);
 }
 
+extern u32 *_to_pkt_buf __asm__("D_006632B4");
+extern void _to_func_002DBA28(u32 *, u32 *) __asm__("func_002DBA28");
+extern Quad32 *_to_func_001FBB30(void *, int, int, int, int) __asm__("func_001FBB30");
+
 /* DEBT(TYPE): declared int without a return value; a void callee would be tail-called by func_001EFA30 */
 int func_001EF940(void)
 {
-    InvokedFromSelectCursor = (void *)D_006632B4; /* DEBT(CAST): D_006632B4 holds an address */
+    InvokedFromSelectCursor = _to_pkt_buf;
     GIF_CUR()->ul128 = 0;
     GIF_CUR()->ui32[0] = 0x70000000;
     GIF_NEXT();
@@ -26,7 +30,7 @@ int func_001EF940(void)
 
 void func_001EF978(void)
 {
-    u32 *buf = (u32 *)D_006632B4; /* DEBT(CAST): D_006632B4 holds an address */
+    u32 *buf = _to_pkt_buf;
     int n = ((char *)InvokedFromSelectCursor - (char *)buf) >> 4;
 
     buf[0] |= n - 1;
@@ -35,10 +39,10 @@ void func_001EF978(void)
 
 void TODrawKick(void)
 {
-    if ((((int)InvokedFromSelectCursor - D_006632B4) >> 4) >= 3) { /* DEBT(CAST): D_006632B4 holds an address */
+    if ((((char *)InvokedFromSelectCursor - (char *)_to_pkt_buf) >> 4) >= 3) {
         func_002F8660(0);
         func_002DA610_int(0, 0);
-        func_002DBA28(D_006632B0, D_006632B4);
+        _to_func_002DBA28(D_006632B0, _to_pkt_buf);
         func_002DA610(0, 0);
     }
 }
@@ -119,7 +123,7 @@ Quad32 *func_001EFCE0(GsAdPacket *p, int x0, int y0, int x1, int y1, int r, int 
     p->reg = 0x441EE;
     p = func_001FB918(p + 1, 0, 1, 0, 1, 0x80);
     p = func_001FB980(p, 1, 7, 0, 0, 0, 0, 0, 0);
-    q = func_001FBB30((Quad32 *)p, r, g, b, a); /* DEBT(CAST): the packet continues with vertex quads */
+    q = _to_func_001FBB30(p, r, g, b, a);
     q = func_001FBBB0(q, x0, y0);
     return func_001FBBB0(q, x1, y1);
 }

@@ -123,7 +123,45 @@ void TODrawMovieMessage(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_20D058", func_0020D468);
+typedef struct {
+    unsigned EN1 : 1;
+    unsigned EN2 : 1;
+    unsigned CRTMD : 3;
+    unsigned MMOD : 1;
+    unsigned AMOD : 1;
+    unsigned SLBG : 1;
+    unsigned ALP : 8;
+    unsigned p0 : 16;
+    unsigned int p1;
+} ToGsPmode;
+
+extern s8 _to_D_003238C8 __asm__("D_003238C8");
+extern s8 _to_D_003238C9 __asm__("D_003238C9");
+extern s8 _to_D_003238CA __asm__("D_003238CA");
+extern void *_to_D_0068F42C __asm__("D_0068F42C");
+
+void func_0020D468(void)
+{
+    ToGsPmode pmode;
+
+    func_0020A948(0);
+    _to_D_003238C8 = 0;
+    if (_to_D_003238C9 != 0) {
+        pmode.EN1 = 0;
+        pmode.EN2 = 1;
+        pmode.MMOD = 0;
+        pmode.AMOD = 1;
+        pmode.SLBG = 0;
+        pmode.ALP = 0x80;
+        *(volatile u64 *)0x12000000 = *(u64 *)&pmode;
+        if (_to_D_003238CA == 1) {
+            TOTransImageHL((s32)_to_D_0068F42C, 0x2100, 0x1B, 0, 0, 0x200, 0x80);
+        }
+        func_0020B6F0(0);
+        _to_D_003238C9 = 0;
+        _to_D_003238CA = 0;
+    }
+}
 
 void func_0020D530(void)
 {

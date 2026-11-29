@@ -269,11 +269,17 @@ void TOBtlCtrlInfoWinMes(void)
     D_006925B0 = n;
 }
 
+extern s32 *_to_MsGetSaveMenu(void) __asm__("MsGetSaveMenu");
+extern int _to_GetMessageWH(int, int, s16 *, s16 *, int, int) __asm__("_TOGetMessageWH");
+extern u8 *_to_MsGetMenuChrInfo(s32, s32) __asm__("MsGetMenuChrInfo");
+extern void _to_func_001F37C8(u8 *, int, int) __asm__("func_001F37C8");
+extern R4Fx _to_limit_timer __asm__("D_00692658");
+
 void TOBtlDrawInfoWinMes(void)
 {
     int i;
 
-    if (D_003249AD != 0 && (*(s32 *)MsGetSaveMenu() >> 10) & 1) { /* DEBT(CAST): flag word untyped */
+    if (D_003249AD != 0 && (*_to_MsGetSaveMenu() >> 10) & 1) {
         func_001F1D60(D_006925B6, D_006925B8, D_006925BA, D_006925BC);
         for (i = 0; i < 4; i++) {
             if (D_00692560[i].h0 != 0) {
@@ -335,7 +341,7 @@ void TOBtlSetInfoWinMes(int a)
 
     TOBtlInitInfoWinMes(a);
     text = MsGetMenuChrInfo(a, 1);
-    _TOGetMessageWH(0, (u8 *)text, &size[0], &size[1], 0, 0); /* DEBT(CAST): message text comes back as int */
+    _to_GetMessageWH(0, text, &size[0], &size[1], 0, 0);
     if (size[0] < D_00692560[0].h6) {
         D_00692560[0].h0 = 8;
     } else {
@@ -692,19 +698,18 @@ void _TOBtlDrawLibraRight(s32 a, s32 b)
     s32 heightDiff;
     u8 *text;
 
-    /* DEBT(CAST): legacy resource API exposes a text address as an int handle. */
-    text = (u8 *)MsGetMenuChrInfo((s32) D_006925C2, 2);
+    text = _to_MsGetMenuChrInfo((s32) D_006925C2, 2);
     _TOGetMessageWH(0, text, &dimensions[0], &dimensions[1], 0, 0);
     /* DEBT(ORDER): independent width/height differences retain original scheduling. */
     widthDiff = D_00692652 - dimensions[0];
     /* DEBT(CAST): unsigned halfword read followed by signed height conversion. */
     heightDiff = D_00692654 - (s16) (u16) dimensions[1];
-    func_001F37C8((s32) text, a + D_0069264E + widthDiff / 2, b + D_00692650 + heightDiff / 2);
+    _to_func_001F37C8(text, a + D_0069264E + widthDiff / 2, b + D_00692650 + heightDiff / 2);
 }
 
 void TOBtlInitLimitTimer(void)
 {
-    R4Fx *fx = (R4Fx *)&D_00692658; /* DEBT(CAST): FxState hides the words at +8/+C */
+    R4Fx *fx = &_to_limit_timer;
 
     fx->w8 = 0;
     fx->wC = 0;
@@ -923,7 +928,7 @@ void func_0021AD80(void)
             func_001FC770(D_00692678.w10[i], D_00692678.h2 + i * 30, D_00692678.h4);
         }
         id = MsGetRomBtlText(0x3011, 0);
-        _TOGetMessageWH(0, (u8 *)id, &size[0], &size[1], 0, 0); /* DEBT(CAST): message text comes back as int */
+        _to_GetMessageWH(0, id, &size[0], &size[1], 0, 0);
         func_001F3808(id, (0x200 - size[0]) / 2, D_00692656, 0);
         break;
     }
@@ -1091,7 +1096,7 @@ void func_0021B358(void)
         func_001F0328(D_00692690.h8, D_00692690.h4, D_00692690.hC, 9, D_00692690.w14, D_00692690.w14);
         TOMkpShapeXY(0x1DD, D_00692690.hE, D_00692690.h4);
         id = MsGetRomBtlText(0x3010, 0);
-        _TOGetMessageWH(0, (u8 *)id, &size[0], &size[1], 0, 0); /* DEBT(CAST): message text comes back as int */
+        _to_GetMessageWH(0, id, &size[0], &size[1], 0, 0);
         func_001F3808(id, (0x200 - size[0]) / 2, D_00692656, 0);
         break;
     }
@@ -1273,7 +1278,7 @@ void func_0021B9C8(void)
         func_001F0580(D_006926A8.h2, D_006926A8.h4, D_006926A8.h14, 9, D_006926A8.w8, D_006926A8.wC, D_006926A8.h6);
         func_00201B60(D_006926A8.h2, D_006926A8.h4, D_006926A8.h6);
         id = MsGetRomBtlText(0x3012, 0);
-        _TOGetMessageWH(0, (u8 *)id, &size[0], &size[1], 0, 0); /* DEBT(CAST): message text comes back as int */
+        _to_GetMessageWH(0, id, &size[0], &size[1], 0, 0);
         func_001F3808(id, (0x200 - size[0]) / 2, D_00692656, 0);
         break;
     }
@@ -1366,7 +1371,7 @@ void TOBtlDrawWakkaLimitWindow(void)
         TOSeqDraw(2, 4);
         if (TOSeqGetSceneStatus(2, D_00571138) == 3) {
             text = MsGetRomBtlText(0x3013, 0);
-            _TOGetMessageWH(0, (u8 *)text, &size[0], &size[1], 0, 0); /* DEBT(CAST): message text comes as int */
+            _to_GetMessageWH(0, text, &size[0], &size[1], 0, 0);
             func_001F3808(text, (0x200 - size[0]) / 2, D_00692656, 0);
         }
         func_001EF978();
@@ -1475,9 +1480,16 @@ void TOBtlInitStatusWin(void)
 
 typedef struct {
     u8 pad00[0xC];
-    u16 h0C;
+    u16 cmdId;
     u8 pad0E[0xCC - 0xE];
-} R4Rec_0C; /* DEBT(NAME): R4Rec offset +0xC view */
+} BtlMenuSlot;
+
+typedef struct {
+    u8 pad00[0x22];
+    u8 statusWinFlags;
+} BtlComData;
+
+extern BtlMenuSlot _to_btl_menu_slots[] __asm__("D_003249C0");
 
 void func_0021D038(s8 v);
 extern u8 func_0021F960(int, int);
@@ -1492,8 +1504,8 @@ void TOBtlCtrlStatusWin(void)
     if (D_003252A4 == 0xFF) {
         func_0021D038(3);
     } else {
-        u8 *com = (u8 *)MsGetComData(((R4Rec_0C *)D_003249C0)[D_00325020].h0C, &dummy); /* DEBT(CAST): com data byte view */
-        u8 b = com[0x22];
+        BtlComData *com = (BtlComData *)MsGetComData(((BtlMenuSlot *)D_003249C0)[D_00325020].cmdId, &dummy);
+        u8 b = com->statusWinFlags;
         if (b & 1) {
             int mode = (b >> 1) & 3;
             if (D_006928A0 != mode) {

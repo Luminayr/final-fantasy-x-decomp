@@ -1,0 +1,113 @@
+#include "common.h"
+
+extern s32 D_01B003FC;
+extern s32 D_01B00400;
+extern s32 D_01B00404;
+extern float D_01B00408;
+extern s32 D_01B00340;
+extern s32 D_01B00344;
+extern s32 D_01B0045C;
+extern s32 D_01B00460;
+extern u8 *D_01B00464;
+extern s32 D_01B00468;
+extern s32 D_01B00470[];
+extern s32 D_01B00338[];
+extern u8 D_01B0AFF8[];
+extern u8 D_01B0A780[];
+extern float D_01B0A790[];
+extern float D_01B0A7A0;
+extern float D_01B0A7A4;
+extern float D_01B0E8E0;
+
+extern s32 func_00116068(void);
+extern s32 func_0029B830(s32 a0);
+extern void func_001CDC58(s32 a0, s32 a1);
+extern s32 func_001CDAF8(s32 a0);
+extern s32 func_002B2E30(void *a0, s32 a1, s32 a2, s32 a3);
+extern void func_002B2C50(s32 a0);
+extern void func_0010C790(s32 a0, s32 a1);
+extern void func_001B6898(s32 a0, void *a1);
+extern float func_00110950(s32 a0);
+extern float func_001109B0(s32 a0);
+extern void func_00107378(s32 a0, float *a1);
+extern void func_002DD0B0(float *a0, float *a1);
+extern void func_002DCEC8(float *a0, float *a1);
+extern void func_002DD998(float *a0, float *a1, float a2);
+extern void func_01B0ACA0(s32 a0);
+extern u8 *func_001E55F0(s32 a0, s32 *a1);
+extern s32 func_001B5810(s32 a0, s32 a1);
+extern double sqrt(double x);
+
+s32 ovl_09064_01b0ba10(void)
+{
+    float mtx[24];
+    s32 cnt;
+    s32 i;
+    s32 j;
+    u8 *p;
+
+    if (func_00116068() == 0) {
+        return 0;
+    }
+
+    if (D_01B003FC == 0) {
+        if (func_0029B830(0x2000) != 0) {
+            return 1;
+        }
+        D_01B003FC++;
+    }
+
+    if (D_01B00400 == 0) {
+        D_01B00400 = 1;
+        func_001CDC58(D_01B0045C, 1);
+    }
+
+    if (D_01B00404 == 0) {
+        if (func_001CDAF8(D_01B0045C) > 0) {
+            D_01B00404++;
+        } else {
+            return 1;
+        }
+    }
+
+    if (D_01B00340 == 0) {
+        return 1;
+    }
+
+    if (D_01B00344 == 0) {
+        D_01B00460 = func_002B2E30(D_01B0AFF8, 0, 0, 0);
+        func_002B2C50(1);
+
+        for (i = 0; i < D_01B00468; i++) {
+            func_0010C790(D_01B00470[i], 1);
+        }
+
+        for (i = 0; i < 2; i++) {
+            if (D_01B00338[i] != 0) {
+                func_0010C790(D_01B00338[i], 1);
+            }
+        }
+
+        func_001B6898(*D_01B00464, D_01B0A780);
+        D_01B0A7A0 = func_00110950(D_01B00470[0]);
+        D_01B0A7A4 = func_001109B0(D_01B00470[0]);
+        func_00107378(D_01B00470[0], mtx);
+        func_002DD0B0(D_01B0A790, &mtx[8]);
+        func_002DCEC8(D_01B0A790, D_01B0A790);
+        func_002DD998(D_01B0A790, D_01B0A790, -1.0f);
+        func_01B0ACA0(0);
+
+        p = func_001E55F0(D_01B0045C, &cnt);
+        for (j = 0; j < cnt; j++) {
+            func_001B5810(p[j], 1);
+        }
+
+        D_01B00344++;
+    }
+
+    if (D_01B00344 != 0) {
+        D_01B0E8E0 = (float)sqrt(D_01B0A7A0 * D_01B0A7A0 + D_01B0A7A4 * D_01B0A7A4) * D_01B00408;
+    }
+
+    return 1;
+}

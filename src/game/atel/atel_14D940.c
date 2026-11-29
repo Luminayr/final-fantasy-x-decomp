@@ -5,6 +5,8 @@
 #include "ffx/s1.h"
 #include "ffx/u1.h"
 
+extern int _atel_func_0014A500(int) __asm__("func_0014A500");
+
 void AtelRegistMusicNumber(s32 v)
 {
     D_0058F940 = v;
@@ -401,7 +403,7 @@ void func_0014E1D8(void)
         ok = 0;
         D_0058F94C = 12;
     }
-    if (((int (*)(int))func_0014A500)(0) == 0) { /* DEBT(CAST): s1.h declares no parameter, the caller passes 0 */
+    if (_atel_func_0014A500(0) == 0) {
         AtelClearPauseFlag();
         ok = 0;
         D_0058F94C = 12;
@@ -468,7 +470,7 @@ void AtelExecSoftWareReset(void)
     if (MsBattleCheck() || (gs->flags.u & 0x3000000)) {
         ok = 0;
     }
-    if (((int (*)(int))func_0014A500)(0) == 0) { /* DEBT(CAST): s1.h declares no parameter, the caller passes 0 */
+    if (_atel_func_0014A500(0) == 0) {
         ok = 0;
     }
     if (gs->flags.u & 0x80000000) {
@@ -987,14 +989,17 @@ void func_0014F168(void)
     }
 }
 
+extern char *_atel_TkMn2GetCommandName(int) __asm__("TkMn2GetCommandName");
+extern char *_atel_MsGetSaveChrName(int) __asm__("MsGetSaveChrName");
+
 char *func_0014F1C0(int id)
 {
     char *s;
 
     if (id >= 15) {
-        s = (char *)TkMn2GetCommandName(0x30FF); /* DEBT(CAST): funcs.h declares an int result */
+        s = _atel_TkMn2GetCommandName(0x30FF);
     } else {
-        s = (char *)MsGetSaveChrName(id); /* DEBT(CAST): funcs.h declares a Rec14 result */
+        s = _atel_MsGetSaveChrName(id);
         if (func_00138240() == 0) {
             func_0014D718((u8 *)s, (u8 *)D_0058F950);
             s = D_0058F950;

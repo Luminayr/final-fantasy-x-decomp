@@ -1080,22 +1080,25 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
     }
 }
 
+extern int _opu_Ch_OptposGet(Chr *, int, Vec4 *) __asm__("Ch_OptposGet");
+extern void *_opu_func_00110840(Chr *) __asm__("func_00110840");
+
 int opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
 {
     Vec4 unused; /* DEBT(PADDING): the original frame has 16 more bytes */
 
     if (bone & 0x8000) {
-        return Ch_OptposGet((int)chr, bone & 0x7FFF, (int)v); /* DEBT(TYPE): q7.h prototype takes ints */
+        return _opu_Ch_OptposGet(chr, bone & 0x7FFF, v);
     }
     return func_00107428(chr, bone, 0, v);
 }
 
 void opus_chara_root_m_get(void *dst, Chr *chr)
 {
-    s32 v = func_00110840(chr);
+    void *v = _opu_func_00110840(chr);
 
     if (v != 0) {
-        op_m_copy(dst, (void *)v); /* DEBT(TYPE): func_00110840 really returns a pointer */
+        op_m_copy(dst, v);
     } else {
         Ch_GetRootGlobalMatrix(chr, dst);
     }

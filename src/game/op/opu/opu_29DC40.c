@@ -918,7 +918,79 @@ u16 *func_0029FF10(ScriptThread *th, u16 *pc)
     return pc + 2;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_29DC40", func_002A0010);
+extern void _opu_op_unit_m(void *m) __asm__("op_unit_m");
+extern float _opu_func_002B3DB0(float) __asm__("func_002B3DB0");
+extern float _opu_func_002B3E38(float, float) __asm__("func_002B3E38");
+extern void _opu_func_002B5348(void *, void *, void *, void *) __asm__("func_002B5348");
+extern void _opu_func_002B5880(void *, void *, void *) __asm__("func_002B5880");
+extern void _opu_func_002B6440(void *, void *, float) __asm__("func_002B6440");
+
+u16 *func_002A0010(ScriptThread *th, u16 *pc)
+{
+    ScriptSub *sub = th->sub;
+
+    switch ((s16)th->flags & 0xF000) {
+    case 0x0000: {
+        int idx;
+        float *v30;
+        _opu_op_unit_m(th->v00);
+        ((float *)th->m80)[0] = _opu_func_002B3DB0(4096.0f);
+        ((float *)th->m80)[1] = _opu_func_002B3DB0(4096.0f);
+        ((float *)th->m80)[2] = _opu_func_002B3DB0(4096.0f);
+        _opu_func_002B5348(th->v00, th->v00, th->m80, sub->v40);
+        idx = pc[1] & 0xF;
+        v30 = sub->v30;
+        __asm__("" : "+r"(idx), "+r"(v30));
+        MMI_SQ_ZERO(0x90, th);
+        *(float *)((char *)th + 0x98) = v30[idx];
+        pc += 2;
+        _opu_func_002B5880(sub->v40, th->v00, (char *)th + 0x90);
+        func_002B5978(&sub->f90, sub->v40, 0.0625f);
+        break;
+    }
+    case 0x1000:
+        th->v00[0] = _opu_func_002B3DB0(sub->v30[0]) + sub->v40[0];
+        pc += 1;
+        th->v00[1] = _opu_func_002B3DB0(sub->v30[1]) + sub->v40[1];
+        th->v00[2] = _opu_func_002B3DB0(sub->v30[2]) + sub->v40[2];
+        func_002B5978(&sub->f90, th->v00, 0.0625f);
+        break;
+    case 0x2000: {
+        float r0 = (float)(s16)pc[4] * 0.00390625f;
+        float r1 = (float)(s16)pc[5] * 0.00390625f;
+        float r2 = (float)(s16)pc[6] * 0.00390625f;
+        u64 v;
+        u32 v32;
+
+        th->v00[0] = _opu_func_002B3E38((float)(s16)pc[1], r0);
+        th->v00[1] = _opu_func_002B3E38((float)(s16)pc[2], r1);
+        th->v00[2] = _opu_func_002B3E38((float)(s16)pc[3], r2);
+        __asm__ volatile("" : : : "memory");
+        {
+            u16 ofs;
+            register void *a0 __asm__("$4") = th->v00;
+            register void *a1 __asm__("$5");
+            __asm__ volatile("" : "+r"(a0));
+            a1 = th->v00;
+            __asm__ volatile("" : "+r"(a1));
+            ofs = pc[7];
+            _opu_func_002B6440(a0, a1, *(float *)((char *)sub + ofs));
+        }
+        VU0_LQC2(31, 0x40, sub);
+        VU0_LQC2(30, 0, th);
+        VU0_OP("vadd.xyz $vf31, $vf30, $vf31");
+        VU0_QMFC2_NI(v, 31);
+        *(u64 *)sub->v40 = v;
+        __asm__ volatile("pexew %0, %1" : "=r"(v32) : "r"(v));
+        *(u32 *)&sub->v40[2] = v32;
+        __asm__ volatile("" : : : "memory");
+        func_002B5978(&sub->f90, sub->v40, 0.0625f);
+        pc += 8;
+        break;
+    }
+    }
+    return pc;
+}
 
 u16 *opu_length(ScriptThread *th, u16 *pc)
 {

@@ -1,0 +1,119 @@
+#include "common.h"
+
+extern void func_01B08050(void *);
+extern void func_01B11900(void *);
+extern void func_01B11D08(void *);
+extern void func_01B0D668(void *);
+extern void func_01B0A510(void *);
+extern void func_002DD020(void *, void *, void *);
+extern void func_002DD068(void *, void *, float);
+extern void func_01B0DB38(void *);
+extern void func_01B0A858(void *);
+extern void func_01B0E7F0(void *);
+extern void func_01B0E878(void *);
+extern void func_01B07EC8(void *, void *, void *);
+
+extern u8 D_01B009E0[];
+extern u8 D_01B009F8[];
+extern u8 D_01B007D0[];
+extern u8 D_01B00770[];
+extern u8 D_01B009F4;
+
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+    void *d;
+    void *e;
+    void *f;
+} Args6;
+
+typedef struct {
+    void *a;
+    u8 pad04;
+    u8 b;
+} Args2B;
+
+void func_01B08250(u8 *a0, u8 *a1) {
+    float v0[4];
+    float v1[4];
+    union {
+        Args6 p;
+        Args2B pb;
+        struct {
+            u8 pad[0x10];
+            Args6 q;
+        } u;
+    } arg;
+    Args6 *p = &arg.p;
+
+    p->b = (void *)func_01B08050;
+    arg.p.a = a0;
+    arg.p.c = a0;
+    func_01B11900(p);
+
+    arg.p.a = D_01B009E0;
+    arg.p.b = a0;
+    func_01B11D08(p);
+
+    arg.p.a = a0 + 0x30;
+    p->b = D_01B009F8;
+    func_01B0D668(p);
+
+    arg.p.a = a1;
+    arg.p.b = v0;
+    func_01B0A510(p);
+
+    arg.p.a = a1 + 0xA0;
+    p->b = v1;
+    func_01B0A510(p);
+    func_002DD020(v0, v0, v1);
+
+    arg.p.a = a1 + 0x140;
+    p->b = v1;
+    func_01B0A510(p);
+    func_002DD020(v0, v0, v1);
+
+    arg.p.a = a1 + 0x1E0;
+    p->b = v1;
+    func_01B0A510(p);
+    func_002DD020(v0, v0, v1);
+
+    func_002DD068(a0 + 0x50, v0, 0.25f);
+    *(float *)(a0 + 0x5C) = 1.0f;
+
+    arg.p.a = a0 + 0x60;
+    p->b = D_01B009F8;
+    func_01B0DB38(p);
+
+    arg.p.a = a1;
+    arg.p.b = a0 + 0x80;
+    func_01B0A858(p);
+
+    {
+        register void *c __asm__("$3") = D_01B007D0;
+        register void *f __asm__("$5") = D_01B00770;
+        Args6 *q = &arg.u.q;
+        *(void * volatile *)&arg.u.q.d = a0 + 0x30;
+        arg.u.q.a = a0 + 0x90;
+        q->b = D_01B009F8;
+        q->c = c;
+        *(void * volatile *)&arg.u.q.e = a0 + 0x60;
+        q->f = f;
+        func_01B0E7F0(q);
+    }
+
+    arg.pb.a = a0 + 0x90;
+    arg.pb.b = D_01B009F4;
+    func_01B0E878(p);
+
+    func_01B07EC8(a0 + 0x1080, a1, a0 + 0x90);
+    func_01B07EC8(a0 + 0x2130, a1 + 0xA0, a0 + 0x90);
+    func_01B07EC8(a0 + 0x31E0, a1 + 0x140, a0 + 0x90);
+    func_01B07EC8(a0 + 0x4290, a1 + 0x1E0, a0 + 0x90);
+
+    *(void **)(a0 + 0x1070) = a1;
+    *(float *)(a0 + 0x28) = *(float *)(a0 + 0x50);
+    *(float *)(a0 + 0x2C) = *(float *)(a0 + 0x58);
+    *(s32 *)(a0 + 0x18) = 0;
+}

@@ -1,0 +1,74 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad00[84];
+    void *obj;
+} Inner1a198;
+
+typedef struct {
+    u8 pad00[24];
+    s32 state;
+    u8 pad1c[24];
+    s32 timer;
+    u8 pad38[4];
+    Inner1a198 *sub;
+} Data1a198;
+
+typedef struct {
+    void *ctx0;
+    Data1a198 *data;
+} Arg1a198;
+
+extern s32 func_001CE050(void *a0, s32 a1);
+extern s32 func_001CE1A8(void *a0);
+extern void func_01B2CCF0(void **a0);
+
+void ovl_09431_01b1a198(Arg1a198 *arg)
+{
+    Data1a198 *data = arg->data;
+    Inner1a198 *sub = data->sub;
+
+loop:
+    switch (data->state) {
+    case 0:
+        func_001CE050(sub->obj, 186);
+        data->state++;
+        break;
+    case 1:
+        if (func_001CE1A8(sub->obj) != 0) {
+            func_001CE050(sub->obj, 187);
+            data->timer = 0;
+            data->state++;
+        }
+        break;
+    case 2:
+        if (data->timer < 89) {
+            break;
+        }
+        data->state = 10;
+        goto loop;
+    case 10:
+        func_001CE050(sub->obj, 188);
+        data->state++;
+        break;
+    case 11:
+        if (func_001CE1A8(sub->obj) != 0) {
+            data->state = 20;
+            goto loop;
+        }
+        break;
+    case 20:
+        func_001CE050(sub->obj, 190);
+        data->state++;
+        break;
+    case 21:
+        if (func_001CE1A8(sub->obj) != 0) {
+            void *tmp;
+            tmp = arg->ctx0;
+            func_01B2CCF0(&tmp);
+            data->state = 20000;
+        }
+        break;
+    }
+    data->timer++;
+}

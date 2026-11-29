@@ -136,5 +136,16 @@
       "func_01B03208": "0x01B03208",
       "func_01B03260": "0x01B03260"
     }
+  },
+  {
+    "src": "ovl_09230_3610.c",
+    "containers": [
+      9230
+    ],
+    "text_start": "0x01B03610",
+    "text_end": "0x01B03700",
+    "functions": 1,
+    "discovered_code_bytes": 240,
+    "syms": {}
   }
 ]

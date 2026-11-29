@@ -12,6 +12,11 @@
 #include "ffx/g2.h"
 #include "ffx/g3.h"
 
+extern void _ms_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
+extern void *_ms_buf_2FE4 __asm__("D_00662FE4");
+extern int _ms_GetMonsterCapture(int) __asm__("MsGetMonsterCapture");
+extern int _ms_SystemMessageOpen(int) __asm__("MsSystemMessageOpen");
+
 void MsWeaponDispose(int kind, int i, int flags, BtlChr *p) {
     BtlChr *q;
     Chr *chr;
@@ -26,7 +31,7 @@ void MsWeaponDispose(int kind, int i, int flags, BtlChr *p) {
             p->f3A = 1;
         }
         if (flags & 1) {
-            Ch_Dispose((int)chr); /* DEBT(CAST): prototype takes the character as int */
+            _ms_Ch_Dispose(chr);
             p->chr = 0;
         }
     }
@@ -585,7 +590,7 @@ int MsMonsterCapture(int a, int id) {
     int msg;
     if (id == 0xFF) {
         msg = 0x300C;
-    } else if (((int (*)(int))MsGetMonsterCapture)(id) >= 10) { /* DEBT(TYPE): this caller saw MsGetMonsterCapture as returning int */
+    } else if (_ms_GetMonsterCapture(id) >= 10) {
         msg = 0x300B;
     } else {
         r = 1;
@@ -681,7 +686,7 @@ int MsVoiceStart(void)
         }
         SndStartStream();
         if (D_003172F0.f2024 >= 0) {
-            ((int (*)(int))MsSystemMessageOpen)(D_003172F0.f2024); /* DEBT(CAST): u2.h declares void, returns int */
+            _ms_SystemMessageOpen(D_003172F0.f2024);
             D_003172F0.f2024 = -1;
         }
     }

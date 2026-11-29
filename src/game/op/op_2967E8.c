@@ -720,13 +720,16 @@ void op_et_battle_effect_free(void)
 void func_00297DA8(void) {
 }
 
+extern int _op_opus_clip_off_all(void) __asm__("opus_clip_off_all_in_battle");
+extern int _op_func_00299AD8(void) __asm__("func_00299AD8");
+
 void op_ovl_effect_init(void)
 {
     func_00120108(D_00574D08);
     op_oef2_tex_clut_ovl_clear(0xFFFF);
     op_oef2_sep_free_all(0xFFFF);
     op_mdc_mem_transfer_cue_free_all();
-    ((int (*)(void))opus_clip_off_all_in_battle)(); /* DEBT(CAST): the original call site sees an int-returning declaration */
+    _op_opus_clip_off_all();
     D_00703FF0.bA = 1;
     D_00703FF0.hC = 0;
     D_00703FF0.b23 = 0;
@@ -775,7 +778,7 @@ void op_event_effect_init(void) {
 void op_event_effect_free(void)
 {
     func_00120108((char *)D_00574DA8);
-    ((int (*)(void))func_00299AD8)(); /* DEBT(CAST): the original call site sees an int-returning declaration */
+    _op_func_00299AD8();
     D_00703FFB = 0;
 }
 
@@ -920,9 +923,11 @@ type2:
     return 1;
 }
 
+extern int _op_get_eff_status_idx_id(int, int, int) __asm__("opus_get_eff_status_index");
+
 int op_et_eff_off_signal(int id)
 {
-    int i = opus_get_eff_status_index((Chr *)id, 0, 0); /* DEBT(CAST): the key is an id here (see func_00299360) */
+    int i = _op_get_eff_status_idx_id(id, 0, 0);
 
     if (i >= 0) {
         SlotEntry *e = &owu_eff_status[i];
@@ -960,7 +965,7 @@ int func_002982B0(Chr *key, int b)
 
 int func_00298330(int id, int b)
 {
-    int i = opus_get_eff_status_index((Chr *)id, 0, 0); /* DEBT(CAST): the key is an id (see func_00299360) */
+    int i = _op_get_eff_status_idx_id(id, 0, 0);
 
     if (i >= 0) {
         SlotEntry *e = &owu_eff_status[i];
@@ -972,7 +977,7 @@ int func_00298330(int id, int b)
 
 int func_002983B0(int id, int b)
 {
-    int i = opus_get_eff_status_index((Chr *)id, 0, 0); /* DEBT(CAST): the key is an id (see func_00299360) */
+    int i = _op_get_eff_status_idx_id(id, 0, 0);
 
     if (i >= 0) {
         SlotEntry *e = &owu_eff_status[i];

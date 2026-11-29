@@ -271,5 +271,21 @@
         }
       }
     ]
+  },
+  {
+    "src": "ovl_09622_01b0bda8.c",
+    "containers": [
+      9622
+    ],
+    "text_start": "0x01B0BDA8",
+    "text_end": "0x01B0BF88",
+    "rodata_start": "0x01B189F0",
+    "functions": 1,
+    "discovered_code_bytes": 480,
+    "syms": {
+      "func_01B0CE90": "0x01B0CE90",
+      "func_01B0E820": "0x01B0E820",
+      "func_01B17580": "0x01B17580"
+    }
   }
 ]

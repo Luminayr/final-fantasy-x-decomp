@@ -28,13 +28,19 @@ void func_00266F48(R6Link *n) {
     }
 }
 
+typedef struct {
+    void *first;
+    void *last;
+} PppSubHeap;
+
 void *pppMemAlloc(void *heap, void *sub, int size)
 {
+    PppSubHeap *sh = sub;
     void *p = pppAlloc(heap, size);
 
     D_0036F204 = 0;
     if (p == 0) {
-        if (((int *)sub)[1] == 0 || (p = pppAlloc(sub, size)) == 0) { /* DEBT(CAST): sub heap header word 1 */
+        if (sh->last == 0 || (p = pppAlloc(sub, size)) == 0) {
             func_002EF240(D_00573FB0, size);
             D_0036F204 = 1;
             return 0;
@@ -45,8 +51,11 @@ void *pppMemAlloc(void *heap, void *sub, int size)
 
 int func_00267028(void *heap, void *sub, void *p)
 {
+    HHead *hh = heap;
+    HBlk *blk = p;
+
     if (p != 0) {
-        if ((HBlk *)p <= ((HHead *)heap)->last) { /* DEBT(CAST): heap header type of the prototype unknown */
+        if (blk <= hh->last) {
             return pppFree(heap, p);
         } else {
             return pppFree(sub, p);

@@ -91,7 +91,58 @@ void func_00195750(void)
 {
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", rcbgModelDraw);
+#include "vu0.h"
+extern float func_00195688(void *);
+
+void _rcbgModelDraw(u8 *o) __asm__("rcbgModelDraw");
+void _rcbgModelDraw(u8 *o)
+{
+    float m[16];
+    float v[4][4];
+    float inv;
+    int ki;
+
+    if ((*(u32 *)(o + 0x10) & 4) == 0) {
+        func_002DCE38(m, o + 0x100, o + 0xC0);
+        rcbgSetWorldMatrix(m);
+        func_0019A840();
+    }
+    if (*(u32 *)(o + 0x10) & 1) {
+        register u8 *p90 __asm__("$16") = o + 0x90;
+        register int ki __asm__("$4");
+        register float *v0p __asm__("$5");
+        register float *v1p __asm__("$3");
+        register u8 *pA0 __asm__("$2");
+        float sc = func_00195688(o);
+        v0p = v[0];
+        inv = 1.0f / sc;
+        MIPS_MFC1(ki, inv);
+        VU0_LQC2(31, 0, p90);
+        VU0_QMTC2_NI(30, ki);
+        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+        VU0_SQC2(31, 0, v0p);
+        v1p = v[1];
+        pA0 = o + 0xA0;
+        __asm__("" : "+r"(v1p), "+r"(pA0));
+        VU0_LQC2(31, 0, pA0);
+        VU0_QMTC2_NI(30, ki);
+        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+        VU0_SQC2(31, 0, v1p);
+        v[2][0] = v[0][0];
+        v[2][1] = v[0][1];
+        v[2][2] = v[1][2];
+        v[3][0] = v[1][0];
+        v[3][1] = v[1][1];
+        v[3][2] = v[0][2];
+        v[3][3] = v[2][3] = v[0][3] = v[1][3] = 1.0f;
+        if (func_0019A8A8(D_00313950, v0p, 4) != 0) {
+            return;
+        }
+    }
+    func_00195948((*(u32 *)(o + 0x10) & 2) ? 1 : 2);
+    op1_md_draw(*(void **)(o + 0x14), o + 0x20);
+    func_001927F8();
+}
 
 u8 *rcbgModelGetPrimHeader(R2Obj195b *o, int n) {
     u8 *p = (u8 *)o->f14 + o->f14->w4;

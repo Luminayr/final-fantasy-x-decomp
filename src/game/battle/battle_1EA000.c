@@ -269,30 +269,27 @@ int func_001EA980(Actor *a, void *unused, ScriptCtx *ctx) {
     return r;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_001EAA28(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
-    BtlChr *value0;
-    s32 value1;
-    s32 value2;
-    s32 state0;
-    u8 value3;
+    BtlChr *chr;
+    s32 target;
+    s32 cmd;
+    s32 ok;
+    u8 id;
 
-    state0 = 0;
-    value2 = AtelPopStackInteger(arg0, arg2);
-    value1 = AtelPopStackInteger(arg0, arg2);
-    value3 = *func_00144158(arg0);
-    if (value3 != 0xFF)
-    {
-        state0 = 1;
-        value0 = MsGetChr((s32) value3);
-        if (value0->fB9 != 0)
-        {
-            func_001D2298((s32) value3, value0);
+    ok = 0;
+    cmd = AtelPopStackInteger(arg0, arg2);
+    target = AtelPopStackInteger(arg0, arg2);
+    id = *func_00144158(arg0);
+    if (id != 0xFF) {
+        ok = 1;
+        chr = MsGetChr(id);
+        if (chr->fB9 != 0) {
+            func_001D2298(id, chr);
         }
-        MsActCommandAdd((s32) value3, value2, MsGetChrBit((s32) value3, value1, 0, 1), 1, 0x40);
+        MsActCommandAdd(id, cmd, MsGetChrBit(id, target, 0, 1), 1, 0x40);
     }
-    return state0;
+    return ok;
 }
 
 int func_001EAAF0(Actor *ctx, void *unused, ScriptCtx *arg)
@@ -553,6 +550,20 @@ extern char D_0056FCC8[];
 void Ch_SetShadeCol(void *, float, float, float, int);
 void _call_110540(void *, float, int) __asm__("func_00110540");
 
+typedef struct {
+    void *chr;
+    u8 pad04[0xFA];
+    u8 fFE;
+    u8 padFF[0x16D];
+    u8 f26C;
+    u8 pad26D[0x15];
+    u8 f282;
+    u8 f283;
+    u8 pad284[0x98];
+    u8 f31C;
+    u8 f31D;
+} BtlChrRelife;
+
 int func_001EB898(Actor *a0, int mask, int a2)
 {
     int ret = 0;
@@ -560,22 +571,22 @@ int func_001EB898(Actor *a0, int mask, int a2)
 
     for (i = 0; i < 31; i++) {
         if ((mask >> i) & 1) {
-            BtlChr *c = MsGetChr(i);
-            u8 b282 = ((u8 *)c)[0x282]; /* DEBT(CAST): BtlChr fields */
-            u8 b283 = ((u8 *)c)[0x283];
+            BtlChrRelife *c = (BtlChrRelife *)MsGetChr(i);
+            u8 b282 = c->f282;
+            u8 b283 = c->f283;
             int ctb;
             void *chr;
             int out;
 
             MsSetRamChr(0, i);
-            ((u8 *)c)[0x282] = b282;
-            ((u8 *)c)[0x283] = b283;
-            MsRelife(i, c, 1);
-            ((u8 *)c)[0xFE] = 0;
-            ctb = MsGetRomCTBcount(((u8 *)c)[0x26C]) * 3;
-            ((u8 *)c)[0x31D] = ctb;
-            ((u8 *)c)[0x31C] = ctb;
-            chr = *(void **)c;
+            c->f282 = b282;
+            c->f283 = b283;
+            MsRelife(i, (BtlChr *)c, 1);
+            c->fFE = 0;
+            ctb = MsGetRomCTBcount(c->f26C) * 3;
+            c->f31D = ctb;
+            c->f31C = ctb;
+            chr = c->chr;
             if (chr != 0) {
                 Ch_SetShadeCol(chr, 1.0f, 1.0f, 1.0f, 0);
                 _call_110540(chr, 1.0f, 0);
@@ -701,8 +712,19 @@ int func_001EBEB0(Actor *a, int unused, ScriptCtx *ctx) {
     return v;
 }
 
+typedef struct {
+    u8 pad00[0x1A];
+    u16 h1A;
+    u8 pad1C[7];
+    u8 b23;
+    u8 pad24[4];
+    u8 b28;
+    u8 pad29;
+    u8 b2A;
+} BtlCmdRec;
+
 s32 _m2c_func_001EBF18_AtelPopStackInteger() __asm__("AtelPopStackInteger");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE) */
 void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp20;
     s32 temp_17;
@@ -711,7 +733,7 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_19;
     s32 temp_19_2;
     u8 temp_16;
-    void *temp_16_2;
+    BtlCmdRec *cmd;
     register s32 v0 __asm__("$2");
     register s32 a0 __asm__("$4");
 
@@ -725,9 +747,9 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     temp_18_2 = func_001B8198(temp_16, temp_18, 0, 1);
     temp_19_2 = func_001B8198(temp_16, temp_19, 0, 1);
     __asm__ volatile("" : : : "$17", "memory");
-    temp_16_2 = MsGetCommand(temp_18_2, 0, -1, 0, &sp20);
+    cmd = (BtlCmdRec *)MsGetCommand(temp_18_2, 0, -1, 0, &sp20);
     temp_17 = MsGetChr(temp_18_2);
-    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), temp_16_2, (*(u8 *)((u8 *)(temp_16_2) + (0x28))), (*(u8 *)((u8 *)(temp_16_2) + (0x2A))), 0, (*(u8 *)((u8 *)(temp_16_2) + (0x23))), 0, 0, 0, 0);
+    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), cmd, cmd->b28, cmd->b2A, 0, cmd->b23, 0, 0, 0, 0);
 }
 
 int func_001EC020(Actor *a)
@@ -771,9 +793,9 @@ int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no retu
     u8 id = *func_00144158(a);
     BtlChr *c = MsGetChr(id);
     s32 v = AtelPopStackInteger(a, ctx);
-    u8 *r = MsGetCommand(id, 0, -1, 0, &v);
+    BtlCmdRec *r = (BtlCmdRec *)MsGetCommand(id, 0, -1, 0, &v);
 
-    c->fA80 = MsGetCommandTarget(id, v, ((*(u16 *)(r + 0x1A) >> 1) & 1) ^ 1, 1); /* DEBT(CAST): record type unknown */
+    c->fA80 = MsGetCommandTarget(id, v, ((r->h1A >> 1) & 1) ^ 1, 1);
 }
 
 int func_001EC1B8(int id, int a, int b)
@@ -816,12 +838,17 @@ int func_001EC350(Actor *a, int unused, ScriptCtx *ctx) {
     return MsSaveItemUse(y, x);
 }
 
+typedef struct {
+    u16 cmd[20];
+    u8 pad28[0x450];
+} BtlPlyWin;
+
 int func_001EC3A8(Actor *a) {
     u8 id = *func_00144158(a);
-    u16 *p = (u16 *)((u8 *)btl_ply_win + id * 0x478); /* DEBT(TYPE): btl_ply_win is a pointer to 0x478-byte records */
+    BtlPlyWin *win = &((BtlPlyWin *)btl_ply_win)[id];
     int i;
     for (i = 0; i < 20; i++) {
-        p[i] = 0xFF;
+        win->cmd[i] = 0xFF;
     }
     return 0;
 }
@@ -1217,26 +1244,25 @@ int func_001ED338(Actor *a, void *unused, ScriptCtx *ctx) {
     return 0;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 s32 func_001ED3E8(Actor *arg0, int unused1, ScriptCtx *arg2)
 {
-    BtlChr *value0;
-    float float_value0;
-    s32 value1;
-    s32 value2;
-    u8 value3;
+    BtlChr *chr;
+    float speed;
+    s32 frames;
+    s32 mode;
+    u8 id;
 
-    value3 = *func_00144158(arg0);
-    value2 = AtelPopStackInteger(arg0, arg2);
-    float_value0 = AtelPopStackFloat(arg0, arg2);
-    value1 = AtelPopStackInteger(arg0, arg2);
-    func_001E0410((s32) value3);
-    value0 = MsGetChr((s32) value3);
-    value0->f11A = (u16) value1;
-    value0->f112 = 0;
-    MsSetBallSpline(value3);
-    MsMoveSpline(2, (s32) value3, value1, float_value0, value2);
-    value0->f112 = 1;
+    id = *func_00144158(arg0);
+    mode = AtelPopStackInteger(arg0, arg2);
+    speed = AtelPopStackFloat(arg0, arg2);
+    frames = AtelPopStackInteger(arg0, arg2);
+    func_001E0410(id);
+    chr = MsGetChr(id);
+    chr->f11A = frames;
+    chr->f112 = 0;
+    MsSetBallSpline(id);
+    MsMoveSpline(2, id, frames, speed, mode);
+    chr->f112 = 1;
     return 0;
 }
 

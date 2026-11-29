@@ -90,5 +90,19 @@
       "D_01B05008": "0x01B05008",
       "func_01B07FB0": "0x01B07FB0"
     }
+  },
+  {
+    "src": "ovl_09115_8030.c",
+    "containers": [
+      9115
+    ],
+    "text_start": "0x01B08030",
+    "text_end": "0x01B0813C",
+    "functions": 1,
+    "discovered_code_bytes": 268,
+    "syms": {
+      "func_01B07E80": "0x01B07E80",
+      "func_01B07CE0": "0x01B07CE0"
+    }
   }
 ]

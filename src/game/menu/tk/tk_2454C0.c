@@ -59,17 +59,21 @@ int func_00245500(void) { return func_0020E2C8(); }
 
 int func_00245520(u8 *text, int font) { return func_00205E40(font, text); }
 
+extern u8 *_tk_Sg_PacketGetPtr(void) __asm__("Sg_PacketGetPtr");
+extern CmdRec *_tk_cmd_ptr __asm__("D_0069BCDC");
+extern void _tk_func_002DBA28(u32 *, u8 *) __asm__("func_002DBA28");
+
 void func_00245548(void)
 {
     func_00124F08();
-    D_0069BCD8 = D_0069BCDC = (u8 *)Sg_PacketGetPtr(); /* DEBT(CAST): getter returns s32 */
+    D_0069BCD8 = D_0069BCDC = _tk_Sg_PacketGetPtr();
 }
 
 void TkMenuDrawScissorClear(void) { func_00245978(0, 0, 0x1FF, 0x19F); }
 
 void func_00245598(void)
 {
-    CmdRec *p = (CmdRec *)D_0069BCDC; /* DEBT(CAST): D_0069BCDC is u8 * elsewhere */
+    CmdRec *p = _tk_cmd_ptr;
 
     p->b3 = 0x70;
     p->w0 = 0;
@@ -508,14 +512,14 @@ void func_002462C0(int a, int b, int c, int d)
 
 void func_00246348(char *s, int x, int y, int a)
 {
-    CmdRec *c = (CmdRec *)D_0069BCDC; /* DEBT(CAST): D_0069BCDC is u8 * elsewhere */
+    CmdRec *c = _tk_cmd_ptr;
     u8 *end;
     int n;
 
     if (func_002F0840(s) != 0) {
-        D_0069BCDC = (u8 *)(c + 1);
+        _tk_cmd_ptr = c + 1;
         end = func_001F41C0(c + 1, s, x, y, a);
-        D_0069BCDC = end;
+        _tk_cmd_ptr = (CmdRec *)end;
         n = (u32)(end - (u8 *)c + 15) / 16 - 1;
         c->b3 = 0x10;
         c->b2 = 0;
@@ -528,13 +532,13 @@ void func_00246348(char *s, int x, int y, int a)
 
 void func_00246408(u8 *s, int y, int a, int b)
 {
-    CmdRec *c = (CmdRec *)D_0069BCDC; /* DEBT(CAST): D_0069BCDC is u8 * elsewhere */
+    CmdRec *c = _tk_cmd_ptr;
     u8 *end;
     int n;
 
-    D_0069BCDC = (u8 *)(c + 1);
-    end = func_001F78C8(D_0069BCDC, s, y - func_002454E0(s), a, b);
-    D_0069BCDC = end;
+    _tk_cmd_ptr = c + 1;
+    end = func_001F78C8(_tk_cmd_ptr, s, y - func_002454E0(s), a, b);
+    _tk_cmd_ptr = (CmdRec *)end;
     n = (u32)(end - (u8 *)c + 15) / 16 - 1;
     c->b3 = 0x10;
     c->b2 = 0;
@@ -804,13 +808,13 @@ void func_00246CB8(int a, int b, int c)
 
 int func_00246D40(int x, int y, int w, int h)
 {
-    CmdRec *c = (CmdRec *)D_0069BCDC; /* DEBT(CAST): D_0069BCDC is u8 * elsewhere */
+    CmdRec *c = _tk_cmd_ptr;
     u8 *end;
     int n;
 
-    D_0069BCDC = (u8 *)(c + 1);
+    _tk_cmd_ptr = c + 1;
     end = func_001F6F88(c + 1, x, y, x + w - 1, y + h - 1);
-    D_0069BCDC = end;
+    _tk_cmd_ptr = (CmdRec *)end;
     n = (u32)(end - (u8 *)c + 15) / 16 - 1;
     c->b3 = 0x10;
     c->b2 = 0;
@@ -830,13 +834,13 @@ int func_00246D40(int x, int y, int w, int h)
 
 void func_00246E30(int x, int y, int w, int h)
 {
-    CmdRec *c = (CmdRec *)D_0069BCDC; /* DEBT(CAST): D_0069BCDC is u8 * elsewhere */
+    CmdRec *c = _tk_cmd_ptr;
     u8 *end;
     int n;
 
-    D_0069BCDC = (u8 *)(c + 1);
+    _tk_cmd_ptr = c + 1;
     end = func_001F6F88(c + 1, x, y, x + w - 1, y + h - 1);
-    D_0069BCDC = end;
+    _tk_cmd_ptr = (CmdRec *)end;
     n = (u32)(end - (u8 *)c + 15) / 16 - 1;
     c->b3 = 0x10;
     c->b2 = 0;
@@ -898,13 +902,13 @@ void func_00246FC8(int a, int b, int c)
 
 int func_00247050(int x, int y, int w, int h)
 {
-    CmdRec *c = (CmdRec *)D_0069BCDC; /* DEBT(CAST): D_0069BCDC is u8 * elsewhere */
+    CmdRec *c = _tk_cmd_ptr;
     u8 *end;
     int n;
 
-    D_0069BCDC = (u8 *)(c + 1);
+    _tk_cmd_ptr = c + 1;
     end = (u8 *)func_001F8860(c + 1, x, y, w, h);
-    D_0069BCDC = end;
+    _tk_cmd_ptr = (CmdRec *)end;
     n = (u32)(end - (u8 *)c + 15) / 16 - 1;
     c->b3 = 0x10;
     c->b2 = 0;
@@ -1726,7 +1730,7 @@ void func_002492A0(u8 *buf) /* DEBT(TYPE): argument unused, the global is reread
     *h |= 0x40;
     func_00124F08();
     func_002F8660(0);
-    func_002DBA28(h, (int)D_0069BCD8); /* DEBT(CAST): b is a buffer address */
+    _tk_func_002DBA28(h, D_0069BCD8);
 }
 
 void func_002492F0(void)

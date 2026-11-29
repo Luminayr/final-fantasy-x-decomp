@@ -457,6 +457,8 @@ typedef struct CfgItem235718 {
     } opt[1];
 } CfgItem235718;
 
+extern void _tk_func_00235710(int, int, int) __asm__("func_00235710");
+
 void func_00235718(int x, int y, int idx)
 {
     FlagRec box;
@@ -476,7 +478,7 @@ void func_00235718(int x, int y, int idx)
     sy = box.rect[1] + D_00693FB0[1];
     func_00226350(sx, sy, TkMenuConfigMes(cfg->title), 0);
     if (idx == (s8)D_00693F68) {
-        ((void (*)(int, int, int))func_00235710)(sx, sy, 0); /* DEBT(CAST): func_00235710 takes 0 args in this TU */
+        _tk_func_00235710(sx, sy, 0);
     }
     box.rect[0] += D_00693F98[0];
     box.rect[1] += D_00693F98[1];
@@ -508,13 +510,16 @@ void func_00235718(int x, int y, int idx)
     }
 }
 
+extern int _tk_D_00693F6C __asm__("D_00693F6C");
+extern int _tk_graphicUiRemapY2(void) __asm__("graphicUiRemapY2");
+
 int func_002359F8() /* DEBT(TYPE): declared int (), no value returned; a caller passes an argument */
 {
     int i;
 
-    for (i = 0; i < *(int *)&D_00693F6C; i++) { /* DEBT(CAST): q6.h declares it u8, read as a word */
+    for (i = 0; i < _tk_D_00693F6C; i++) {
         func_00235718(0, 0, i);
-        ((int (*)(void))graphicUiRemapY2)(); /* DEBT(CAST): the original call site sees an int-returning declaration */
+        _tk_graphicUiRemapY2();
     }
 }
 

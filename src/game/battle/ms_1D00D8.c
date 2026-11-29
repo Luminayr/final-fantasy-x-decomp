@@ -12,6 +12,9 @@
 #undef D_0031FA50
 #undef MsExchangeChr
 
+extern u8 _ms_btlgetdata[] __asm__("btlgetdata");
+extern u16 *_ms_btl_ply_win __asm__("btl_ply_win");
+
 typedef struct {
     u16 h0;
     u8 b2;
@@ -797,7 +800,7 @@ int MsExchangeChr(int a, int b, int mode, int arg3)
                 cb->f1E = 0;
                 cb->fFD = 4;
             } else {
-                ((u8 *)&btlgetdata)[b] = 1; /* DEBT(CAST): byte array at btlgetdata */
+                _ms_btlgetdata[b] = 1;
                 if (mode < 0) {
                     cb->fA8B = 0;
                     cb->f1A = 0;
@@ -1138,7 +1141,7 @@ int func_001D1BF0(int a, Sub1C *p) {
 }
 
 void MsSortCommand(u16 *p) {
-    u16 *s = (u16 *)btl_ply_win; /* DEBT(TYPE): btl_ply_win is declared s32 */
+    u16 *s = _ms_btl_ply_win;
     func_001D1CE0(p, s + 0x2838, 0x14);
     func_001D1CE0(p + 0x14, s + 0x284C, 8);
     func_001D1CE0(p + 0x1C, s + 0x2854, 8);

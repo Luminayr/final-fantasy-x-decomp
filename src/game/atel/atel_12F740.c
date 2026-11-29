@@ -18,13 +18,18 @@ int func_0012F740(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
+extern int _atel_func_0013A398(void) __asm__("func_0013A398");
+extern u32 *_atel_GetCurCtrlFlags(void) __asm__("AtelGetCurCtrlWork");
+extern int _atel_func_00130110(Actor *, void *, ScriptCtx *) __asm__("func_00130110");
+extern int _atel_func_00130140(Actor *, void *, ScriptCtx *) __asm__("func_00130140");
+
 u8 *func_0012F788(Actor *a, void *op, ScriptCtx *ctx)
 {
     int k = AtelPopStackInteger(a, ctx) * 2;
     int id = AtelPopStackInteger(a, ctx);
     u16 *t = (u16 *)func_00206EB0(id, func_00138240());
 
-    if (((int (*)(void))func_0013A398)()) { /* DEBT(CAST): declared with an id the callee never reads */
+    if (_atel_func_0013A398()) {
         k++;
     }
     return (u8 *)t + t[k];
@@ -194,7 +199,7 @@ int func_0012FC70(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012FCE0(Actor *a, void *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
-    u32 *w = (u32 *)AtelGetCurCtrlWork(); /* DEBT(CAST): flag word of the event state */
+    u32 *w = _atel_GetCurCtrlFlags();
 
     *w = (*w & ~0x800000) | (on << 23);
     return on;
@@ -366,7 +371,7 @@ int func_00130290(Actor *a, void *op, ScriptCtx *ctx)
     int v = AtelPopStackInteger(a, ctx);
 
     AtelPushStackInteger(a, ctx, v);
-    func_00130110(a, (s32)op, ctx); /* DEBT(CAST): declared with an unused s32 */
+    _atel_func_00130110(a, op, ctx);
     AtelPushStackInteger(a, ctx, v);
     func_001301E0(a, (s32)op, ctx);
     return 1;
@@ -384,7 +389,7 @@ int func_00130370(Actor *a, void *op, ScriptCtx *ctx)
     int v = AtelPopStackInteger(a, ctx);
 
     AtelPushStackInteger(a, ctx, v);
-    func_00130140(a, (s32)op, ctx); /* DEBT(CAST): declared with an unused s32 */
+    _atel_func_00130140(a, op, ctx);
     AtelPushStackInteger(a, ctx, v);
     func_00130210(a, (s32)op, ctx);
     return 1;
@@ -2035,11 +2040,15 @@ void func_001339B8(Actor *actor, void *op, ScriptCtx *ctx)
         AtelPushStackInteger(actor,ctx,value);
     }
 }
+extern void _atel_func_0014D3F0(int, int, s32 *) __asm__("func_0014D3F0");
+extern char *_atel_func_00133A50(int) __asm__("func_00133A50");
+extern char *_atel_MsGetSaveChrName(int) __asm__("MsGetSaveChrName");
+
 int func_00133A10(Actor *actor, void *op, ScriptCtx *ctx)
 {
     int value = AtelPopStackInteger(actor,ctx);
     s32 *handle = func_00124498();
-    func_0014D3F0(1, value, (int)handle); /* DEBT(TYPE): callee declares the work pointer as int. */
+    _atel_func_0014D3F0(1, value, handle);
     return 1;
 }
 
@@ -2049,13 +2058,13 @@ int func_00133A50(int x) {
 
 int func_00133A88(void) {
     char buf[256];
-    char *s = (char *)func_00133A50(0x202C); /* DEBT(TYPE): returns a string pointer, int in funcs.h */
+    char *s = _atel_func_00133A50(0x202C);
 
     if (func_00138240() == 0) {
         func_0014D610((int)s, buf);
         s = buf;
     }
-    func_002F072C((char *)MsGetSaveChrName(6), s); /* DEBT(CAST): Rec14 as char destination */
+    func_002F072C(_atel_MsGetSaveChrName(6), s);
     return 1;
 }
 

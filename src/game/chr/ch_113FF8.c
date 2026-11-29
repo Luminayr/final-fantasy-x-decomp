@@ -6,15 +6,6 @@
 #include "ffx/v0.h"
 #include "ffx/g0.h"
 
-typedef struct G0Slot16 {
-    s8 b0;
-    s8 b1;
-    s16 h2;
-    s32 w4;
-    void *p8;
-    s32 wC;
-} G0Slot16; /* DEBT(NAME) */
-
 typedef struct ClothSpring {
     s16 h0;
     s16 h2;
@@ -192,45 +183,56 @@ void func_00114600(ClothSpring *c, int n, ClothVec4 *verts)
     }
 }
 
-typedef struct ClothVec4A8 {
+typedef struct ClothVert {
     float x;
     float y;
     float z;
     float w;
-} __attribute__((aligned(8))) ClothVec4A8; /* DEBT(NAME) */
+} __attribute__((aligned(8))) ClothVert;
 
-typedef struct ClothSub24 {
+typedef struct ClothMeshGroup {
     s8 pad0[8];
-    u16 *p8;
+    u16 *indices;
     s8 padC[7];
-    s8 b13;
+    s8 fixed_count;
     s8 pad14[8];
-    s16 h1C;
+    s16 vert_count;
     s8 pad1E[6];
-} ClothSub24; /* DEBT(NAME) */
+} ClothMeshGroup;
 
-typedef struct ClothInfo {
+typedef struct ClothMeshInfo {
     s8 pad0[0x18];
-    u16 h18;
+    u16 group_count;
     s8 pad1A[2];
-    ClothSub24 *p1C;
-} ClothInfo; /* DEBT(NAME) */
+    ClothMeshGroup *groups;
+} ClothMeshInfo;
 
-typedef struct ClothSlot30 {
-    ClothInfo *p0;
+typedef struct ClothWork {
+    ClothMeshInfo *info;
     s8 pad4[4];
-    ClothVec4A8 *p8;
-    ClothVec4A8 *pC;
+    ClothVert *src_verts;
+    ClothVert *dst_verts;
     s8 pad10[0x20];
-} ClothSlot30; /* DEBT(NAME) */
+} ClothWork;
+
+typedef struct ClothModelHdr {
+    u8 pad0[6];
+    u16 cloth_count;
+} ClothModelHdr;
+
+typedef struct ChrClothView {
+    u8 pad0[0x1C8];
+    ClothWork *cloth_works;
+    ClothModelHdr *cloth_hdr;
+} ChrClothView;
 
 s32 Ch_ClothResetRelation(Chr *); /* DEBT(TYPE): non-void prevents sibling tail-call */
 
-/* DEBT(CAST): raw Chr cloth pointers at +0x1C8/+0x1CC */
 /* DEBT(PADDING): stack local padding to match original -0x40 frame */
 void Ch_ClothReset2(void *a)
 {
-    Chr *chr = (Chr *)a;
+    Chr *chr = a;
+    ChrClothView *cv = a;
     s32 pad;
     s32 i;
 
@@ -238,30 +240,30 @@ void Ch_ClothReset2(void *a)
         return;
     }
 
-    for (i = 0; i < *(u16 *)(*(u8 **)((u8 *)chr + 0x1CC) + 6); i++) {
-        ClothSlot30 *slot = &(*(ClothSlot30 **)((u8 *)chr + 0x1C8))[i];
-        ClothInfo *info = slot->p0;
-        ClothVec4A8 *dst;
+    for (i = 0; i < cv->cloth_hdr->cloth_count; i++) {
+        ClothWork *slot = &cv->cloth_works[i];
+        ClothMeshInfo *info = slot->info;
+        ClothVert *dst;
         s32 j;
 
-        if (info->h18 == 0) {
+        if (info->group_count == 0) {
             continue;
         }
-        dst = slot->pC;
+        dst = slot->dst_verts;
         if (dst == 0) {
             return;
         }
-        for (j = 0; j < info->h18; j++) {
-            ClothSub24 *sub = &info->p1C[j];
-            u16 *idx = sub->p8;
-            s32 total = sub->h1C + sub->b13;
+        for (j = 0; j < info->group_count; j++) {
+            ClothMeshGroup *sub = &info->groups[j];
+            u16 *idx = sub->indices;
+            s32 total = sub->vert_count + sub->fixed_count;
             s32 k;
 
-            for (k = 0; k < sub->h1C; k++) {
-                ClothVec4A8 *v = &dst[k + total];
-                dst[k] = slot->p8[*idx++];
+            for (k = 0; k < sub->vert_count; k++) {
+                ClothVert *v = &dst[k + total];
+                dst[k] = slot->src_verts[*idx++];
                 v->x = v->y = v->z = 0.0f;
-                *(ClothVec4A8 *)((u8 *)v + (total << 4)) = dst[k];
+                *(ClothVert *)((u8 *)v + (total << 4)) = dst[k];
             }
             dst += total * 3;
         }

@@ -651,14 +651,16 @@ void func_002436D0(void)
     }
 }
 
+extern void *_tk_menu_tbl[] __asm__("D_0069A808");
+
 int TkMenuMainRemoveMenu(int i) /* DEBT(TYPE): declared int, no value returned */
 {
     U4Obj14 *o;
     int j;
 
     j = i < 0 ? 0 : (i > 24 ? 24 : i);
-    o = (U4Obj14 *)D_0069A808[j]; /* DEBT(CAST): D_0069A808 is declared int[] in q6.h */
-    D_0069A808[j] = 0;
+    o = _tk_menu_tbl[j];
+    _tk_menu_tbl[j] = 0;
     if (o != 0 && o->fn14 != 0) {
         o->fn14(o);
     }
@@ -851,7 +853,7 @@ void TkMenuMainSleepMenu(int i)
     int j;
 
     j = i < 0 ? 0 : (i > 24 ? 24 : i);
-    o = (U4Obj18 *)D_0069A808[j]; /* DEBT(CAST): D_0069A808 is declared int[] in q6.h */
+    o = _tk_menu_tbl[j];
     if (o != 0) {
         if (o->b18 == 1 && o->fn10 != 0) {
             o->fn10(o);
@@ -876,7 +878,7 @@ void func_00243D58(int i, V5Proc *p)
         j = 0;
     }
     p->w1C = 0;
-    D_0069A808[j] = (int)p; /* DEBT(CAST): D_0069A808 is declared int[] in q6.h */
+    _tk_menu_tbl[j] = p;
     p->b18 = 0;
     p->b19 = 0;
     if (p != 0 && p->fn8 != 0) {

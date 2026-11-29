@@ -166,7 +166,80 @@ void func_0023D190(SaveDataBody *dst, u8 *src)
     *dst = *(SaveDataBody *)(src + 0x40);
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_23CBD0", func_0023D268);
+typedef struct {
+    u8 d[0x64B8];
+} TkSaveBlk64B8;
+
+typedef struct {
+    u32 cnt;
+    u8 arg2;
+    u8 party[7];
+    u8 pad0C[4];
+    s32 w10;
+    s32 w14;
+    s16 h18;
+    u16 h1A;
+    u8 b1C;
+    u8 b1D;
+    u8 b1E;
+    u8 b1F;
+    char name[0x20];
+    TkSaveBlk64B8 body;
+} TkSaveHdr23D268;
+
+void TkSetEvSaveStatus(void *p);
+int TkMenuGetPlayerListMax2(void);
+int TkMenuGetPlayerFromIndex2(int i);
+int func_002424C8(void);
+int func_0014ABB0(void);
+int func_001BD360(void);
+int func_002510A0(int size, void *p);
+
+int func_0023D268(void *dst_p, void *src_p, int arg2)
+{
+    TkSaveHdr23D268 *hdr = (TkSaveHdr23D268 *)dst_p;
+    u8 *body = hdr->body.d;
+    u32 cnt;
+    int max;
+    int i;
+    u32 crc;
+
+    func_002EF0D0(hdr, 0, 0x40);
+    hdr->body = *(TkSaveBlk64B8 *)src_p;
+    TkSetEvSaveStatus(&hdr->body);
+    {
+        register u32 old __asm__("$3") = D_0069A678;
+        u32 tmp = old;
+        __asm__("" : "+r"(tmp));
+        cnt = old + 1;
+        D_0069A678 = tmp + 1;
+    }
+    if (cnt > 0x80000000U) {
+        cnt = 0x80000000U;
+    }
+    hdr->cnt = cnt;
+    max = TkMenuGetPlayerListMax2();
+    for (i = 0; i < max; i++) {
+        hdr->party[i] = TkMenuGetPlayerFromIndex2(i);
+    }
+    for (; i < 7; i++) {
+        hdr->party[i] = 0xFF;
+    }
+    hdr->arg2 = arg2;
+    hdr->w10 = *(s32 *)(body + 0xBC);
+    hdr->w14 = func_002424C8();
+    hdr->h18 = func_001487D0();
+    hdr->b1C = 0;
+    hdr->b1D = 1;
+    hdr->b1E = func_0014ABB0();
+    hdr->b1F = func_001BD360();
+    func_002F072C(hdr->name, (char *)MsGetSaveChrName(0));
+    *(u32 *)(body + 0x64B4) = 0;
+    crc = func_002510A0(0x64B8, body) & 0xFFFF;
+    *(u32 *)(body + 0x64B4) = crc;
+    hdr->h1A = crc;
+    return hdr->w10;
+}
 
 typedef struct Blk40 { u8 d[0x40]; } Blk40;
 typedef struct Blk30 { u8 d[0x30]; } Blk30;

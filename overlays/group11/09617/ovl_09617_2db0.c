@@ -1,0 +1,77 @@
+#include "common.h"
+
+extern void func_01B02CD8(void *);
+extern void func_01B0E9E0(void *);
+extern void func_01B0EDE8(void *);
+extern void func_01B08CA8(void *);
+extern void func_01B0AA58(void *);
+extern void func_01B0DA30(void *);
+
+extern u8 D_01B00B00[];
+extern u8 D_01B00B18[];
+extern u8 D_01B008C0[];
+extern u8 D_01B00B38[];
+extern void *D_01B0FDFC;
+extern u8 D_01B0FDD0[];
+
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+    void *d;
+    void *e;
+    void *f;
+} Args6;
+
+void func_01B02DB0(u8 *a0, void *a1, void *a2) {
+    union {
+        Args6 p;
+        struct {
+            u8 pad[0x10];
+            Args6 q;
+        } u;
+    } arg;
+    u8 *s2 = a0 + 0x30;
+    u8 *s3 = a0 + 0x60;
+
+    arg.p.a = a0;
+    arg.p.b = (void *)func_01B02CD8;
+    arg.p.c = a0;
+    func_01B0E9E0(&arg.p);
+
+    arg.p.a = D_01B00B00;
+    arg.p.b = a0;
+    func_01B0EDE8(&arg.p);
+
+    arg.p.a = s2;
+    arg.p.b = D_01B00B18;
+    func_01B08CA8(&arg.p);
+
+    *(volatile s32 *)(a0 + 0x5C) = 0;
+    {
+        register void *e __asm__("$3") = D_01B008C0;
+        Args6 *q = &arg.u.q;
+        *(volatile float *)(a0 + 0x58) = 1.0f;
+        *(void * volatile *)&q->b = D_01B00B18;
+        *(void * volatile *)&arg.u.q.c = a1;
+        *(void * volatile *)&arg.u.q.d = a2;
+        *(void * volatile *)&q->e = e;
+        *(void * volatile *)&arg.u.q.f = s2;
+        *(volatile float *)(a0 + 0x50) = 1.0f;
+        *(volatile float *)(a0 + 0x54) = 1.0f;
+        arg.u.q.a = s3;
+        func_01B0AA58(q);
+    }
+
+    arg.p.a = a0 + 0x1B0;
+    arg.p.b = D_01B00B38;
+    arg.p.c = s3;
+    arg.p.d = D_01B0FDFC;
+    arg.p.e = D_01B0FDD0;
+    arg.p.f = 0;
+    func_01B0DA30(&arg.p);
+
+    *(volatile s32 *)(a0 + 0x18) = 0;
+    *(volatile s32 *)(a0 + 0x20) = 0;
+    *(volatile s32 *)(a0 + 0x1C) = 0;
+}

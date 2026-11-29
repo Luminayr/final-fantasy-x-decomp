@@ -77,13 +77,19 @@ void pppSetFpTex(int h)
     }
 }
 
+extern char *_fp_tex_buf __asm__("D_003708C8");
+extern void _fp_func_002D02E8(char *, int, int, int) __asm__("func_002D02E8");
+extern HeapMgr _fp_heap __asm__("D_006E7BD0");
+extern T6_Slot50 _fp_slot50[] __asm__("D_006E7C00");
+extern void _fp_func_0010DC38(Chr *, int) __asm__("func_0010DC38");
+
 void pppSetFpTex2(char *src, int n)
 {
-    if (D_003708C8 == 0 && n > 0) {
-        D_003708C8 = (int)user_malloc(n, 0xB, D_00573FF0, 0); /* DEBT(CAST): buffer address kept as int */
-        func_002EEF1C((void *)D_003708C8, src, n);
-        op_oef2_set2((char *)D_003708C8);
-        func_002D02E8(D_003708C8, 0, 10000, 0x40000000);
+    if (_fp_tex_buf == 0 && n > 0) {
+        _fp_tex_buf = user_malloc(n, 0xB, D_00573FF0, 0);
+        func_002EEF1C(_fp_tex_buf, src, n);
+        op_oef2_set2(_fp_tex_buf);
+        _fp_func_002D02E8(_fp_tex_buf, 0, 10000, 0x40000000);
     }
 }
 
@@ -102,19 +108,80 @@ void pppInitEnv(void *, void *, void *, s32);
 void func_00268BC8(int);
 void func_002DD128(void *);
 
-/* DEBT(CAST): raw byte/vector offsets on Ent50Tbl, Slot80, Slot50 */
-void pppSetFpPdt(Ent50Tbl *pdt)
+typedef struct {
+    u_long128 v00;
+    u_long128 v10;
+    u_long128 v20;
+    s32 f30;
+    u32 pad34;
+    float f38;
+    float f3C;
+    float f40;
+    u16 f44;
+    u16 f46;
+    u8 pad48[2];
+    u8 kind;
+    u8 pad4B[5];
+} FpPdtEnt;
+
+typedef struct {
+    u8 b0;
+    u8 heapPages;
+    u8 bufTier;
+    u8 pad3;
+    u16 count;
+    u8 pad6[0x20 - 6];
+    FpPdtEnt ents[1];
+} FpPdtTbl;
+
+typedef struct {
+    s32 f0;
+    u8 pad04[0x1C];
+    float f20;
+    float f24;
+    float f28;
+    u8 pad2C[0x04];
+    void *objs;
+    u8 pad34[8];
+    void *buf;
+    u_long128 v40;
+    u_long128 v50;
+    u_long128 v60;
+    u8 pad70[0x10];
+} FpSlot80;
+
+typedef struct {
+    u32 flags;
+    s32 id;
+    s32 idx;
+    u32 pad0C;
+    u8 mtx[0x40];
+} FpSlot50;
+
+typedef struct {
+    u32 flags;
+    Chr *chr;
+    s32 idx;
+    u32 pad0C;
+    u8 mtx[0x40];
+} FpStickSlot;
+
+extern FpPdtTbl *_fp_pdt_tbl __asm__("D_006E7BFC");
+extern FpSlot80 _fp_slot80[] __asm__("D_006E3BD0");
+extern FpSlot50 _fp_slot50_init[] __asm__("D_006E7C00");
+
+void pppSetFpPdt(FpPdtTbl *pdt)
 {
     s32 i;
 
     D_003708B8 = 1;
-    D_006E7BFC = pdt;
-    _pppInitData(pdt, D_0036F210);
-    pppInitEnv(&D_006E7BD0, D_006E7BFC, D_006A3BD0, 0x40000);
+    _fp_pdt_tbl = pdt;
+    _pppInitData((Ent50Tbl *)pdt, D_0036F210);
+    pppInitEnv(&D_006E7BD0, _fp_pdt_tbl, D_006A3BD0, 0x40000);
 
     if (D_003708EC == 0) {
-        if (((u8 *)D_006E7BFC)[1] != 0) {
-            s32 sz = ((u8 *)D_006E7BFC)[1] << 13;
+        if (_fp_pdt_tbl->heapPages != 0) {
+            s32 sz = _fp_pdt_tbl->heapPages << 13;
             D_003708EC = (s32)user_malloc(sz, 8, D_00574000, 0);
             _ppp_pppCreateHeap((u8 *)&D_006E7BD0 + 0x10, D_003708EC, sz);
         }
@@ -124,31 +191,31 @@ void pppSetFpPdt(Ent50Tbl *pdt)
     func_00268BC8((int)&D_006E7BD0);
     D_006EA400 = 0;
 
-    for (i = 0; i < D_006E7BFC->count; i++) {
-        Slot80 *dst = &D_006E3BD0[i];
-        u8 *src = (u8 *)&D_006E7BFC->ents[i];
-        Slot50 *s50 = &D_006E7C00[i];
+    for (i = 0; i < _fp_pdt_tbl->count; i++) {
+        FpSlot80 *dst = &_fp_slot80[i];
+        FpPdtEnt *src = &_fp_pdt_tbl->ents[i];
+        FpSlot50 *s50 = &_fp_slot50_init[i];
 
         dst->objs = 0;
         dst->buf = 0;
-        *(u_long128 *)((u8 *)dst + 0x40) = *(u_long128 *)(src + 0x00);
-        *(float *)((u8 *)dst + 0x20) = *(float *)(src + 0x38);
-        *(u_long128 *)((u8 *)dst + 0x50) = *(u_long128 *)(src + 0x10);
-        *(float *)((u8 *)dst + 0x24) = *(float *)(src + 0x3C);
-        *(u_long128 *)((u8 *)dst + 0x60) = *(u_long128 *)(src + 0x20);
-        dst->f0 = *(s32 *)(src + 0x30);
-        *(float *)((u8 *)dst + 0x28) = *(float *)(src + 0x40);
+        dst->v40 = src->v00;
+        dst->f20 = src->f38;
+        dst->v50 = src->v10;
+        dst->f24 = src->f3C;
+        dst->v60 = src->v20;
+        dst->f0 = src->f30;
+        dst->f28 = src->f40;
         s50->flags = 0;
-        *(s32 *)((u8 *)s50 + 0x04) = 0;
-        *(s32 *)((u8 *)s50 + 0x08) = 0;
-        func_002DD128((u8 *)s50 + 0x10);
-        if (src[0x4A] == 2) {
+        s50->id = 0;
+        s50->idx = 0;
+        func_002DD128(s50->mtx);
+        if (src->kind == 2) {
             D_006EA400 = 1;
         }
     }
 
     if (D_003708E8 == 0) {
-        switch (((u8 *)D_006E7BFC)[2]) {
+        switch (_fp_pdt_tbl->bufTier) {
         case 0:
             D_003708D4 = 0xC0000;
             break;
@@ -618,15 +685,14 @@ void pppFpLoop(void)
 extern s32 D_003708E8;
 extern s32 D_003708EC;
 
-/* DEBT(CAST) */
 void func_002697B8(void) {
     s32 i;
 
     op_fp_effect_free();
     if (D_006E7BFC != 0) {
-        D_006A3924 = (HeapMgr *)&D_006E7BD0;
+        D_006A3924 = &_fp_heap;
         for (i = 0; i < D_006E7BFC->count; i++) {
-            D_006A3924 = (HeapMgr *)&D_006E7BD0;
+            D_006A3924 = &_fp_heap;
             _pppAllFreePObject(&D_006E3BD0[i]);
         }
         D_006E7BFC = 0;
@@ -696,10 +762,10 @@ void func_00269978(u16 id)
         n = info->count;
         e = info->ents;
         s = D_006E3BD0;
-        D_006A3924 = (HeapMgr *)&D_006E7BD0; /* DEBT(CAST): D_006E7BD0 is declared as SizeInfo; used as the heap here */
+        D_006A3924 = &_fp_heap;
         while (--n != -1) {
             if (e->f44 == id) {
-                D_006A3924 = (HeapMgr *)&D_006E7BD0;
+                D_006A3924 = &_fp_heap;
                 _pppAllFreePObject(s);
                 s->f0 = -0x1000;
             }
@@ -856,7 +922,7 @@ void pppFpGetMngPtr(int id, Slot80 **ps, void *pe)
 
 void pppFpSetStickChr(int v, Chr *c, int b)
 {
-    T6_Slot50 *e;
+    FpStickSlot *e;
 
     if (Ch_CheckHandle((int)c) == -1) {
         return;
@@ -864,7 +930,7 @@ void pppFpSetStickChr(int v, Chr *c, int b)
     pppFpGetMngPtr(v, 0, &e);
     if (e != 0) {
         e->idx = b;
-        e->id = (u32)c; /* DEBT(CAST): the view names this word id; it holds the character */
+        e->chr = c;
         e->flags |= 1;
     }
 }
@@ -946,10 +1012,10 @@ void func_00269EC0(void)
         n = info->count;
         e = info->ents;
         s = D_006E3BD0;
-        D_006A3924 = (HeapMgr *)&D_006E7BD0; /* DEBT(CAST): SizeInfo doubles as the heap of this table */
+        D_006A3924 = &_fp_heap;
         while (--n != -1) {
             if (e->f44 != 0) {
-                D_006A3924 = (HeapMgr *)&D_006E7BD0;
+                D_006A3924 = &_fp_heap;
                 _pppAllFreePObject(s);
                 s->f0 = -0x1000;
             }
@@ -969,7 +1035,7 @@ void pppFpSaveStat(u8 *buf)
 
     if (buf != 0 && D_006E7BFC != 0) {
         out = buf;
-        w = (T6_Slot50 *)D_006E7C00; /* DEBT(CAST): see T6_Slot50 */
+        w = _fp_slot50;
         e = D_006E7BFC->ents;
         bit = 0;
         n = D_006E7BFC->count;
@@ -1004,7 +1070,7 @@ void pppFpLoadStat(u8 *buf)
     int bit;
 
     if (buf != 0 && D_006E7BFC != 0) {
-        w = (T6_Slot50 *)D_006E7C00; /* DEBT(CAST): see T6_Slot50 */
+        w = _fp_slot50;
         n = D_006E7BFC->count;
         e = D_006E7BFC->ents;
         in = buf;
@@ -1050,7 +1116,7 @@ void pppFpDispDebug(void)
         n = D_006E7BFC->count;
         s = D_006E3BD0;
         e = D_006E7BFC->ents;
-        w = (T6_Slot50 *)D_006E7C00; /* DEBT(CAST): see T6_Slot50 */
+        w = _fp_slot50;
         i = 0;
         while (--n != -1) {
             st = func_00269B78(s);
@@ -1127,7 +1193,7 @@ void func_0026A400(void)
     if (D_003708C0 > 0) {
         Ch_HandleRewind();
         while ((c = func_00102A60()) != 0) {
-            ((void (*)(Chr *, int))func_0010DC38)(c, D_003708C4); /* DEBT(CAST): second argument passed as int */
+            _fp_func_0010DC38(c, D_003708C4);
         }
     }
 }
@@ -1259,10 +1325,10 @@ void func_0026A770(u16 id)
         n = info->count;
         e = info->ents;
         s = D_006E3BD0;
-        D_006A3924 = (HeapMgr *)&D_006E7BD0; /* DEBT(CAST): D_006E7BD0 is declared as SizeInfo; used as the heap here */
+        D_006A3924 = &_fp_heap;
         while (--n != -1) {
             if (e->f46 == id) {
-                D_006A3924 = (HeapMgr *)&D_006E7BD0;
+                D_006A3924 = &_fp_heap;
                 _pppAllFreePObject(s);
                 s->f0 = -0x1000;
             }

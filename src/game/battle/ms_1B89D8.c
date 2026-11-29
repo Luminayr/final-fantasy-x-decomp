@@ -11,6 +11,10 @@
 #include "ffx/w4.h"
 #undef MsGetExcelData
 
+extern void *_ms_buf_25E0 __asm__("D_006625E0");
+extern void *_ms_btl_ply_win __asm__("btl_ply_win");
+extern S2BitChr *_ms_GetBitChr(int) __asm__("MsGetChr");
+
 float func_001B89D8(int a, int b) {
     float va[4];
     float vb[4];
@@ -413,7 +417,7 @@ void MsSetRamMonData(void) {
 }
 
 int func_001B93E8(int id, int n) {
-    S2BitChr *c = (S2BitChr *)MsGetChr(id); /* DEBT(CAST): character record viewed through its bit sets */
+    S2BitChr *c = _ms_GetBitChr(id);
     int r = 0;
     int i;
     int m;
@@ -431,7 +435,7 @@ int func_001B93E8(int id, int n) {
 }
 
 void func_001B9458(int id, int n, int on) {
-    S2BitChr *c = (S2BitChr *)MsGetChr(id); /* DEBT(CAST): character record viewed through its bit sets */
+    S2BitChr *c = _ms_GetBitChr(id);
     int i;
     int m;
 
@@ -446,7 +450,7 @@ void func_001B9458(int id, int n, int on) {
 }
 
 void func_001B94E8(int id, int n, int on) {
-    S2BitChr *c = (S2BitChr *)MsGetChr(id); /* DEBT(CAST): character record viewed through its bit sets */
+    S2BitChr *c = _ms_GetBitChr(id);
     int i;
     int m;
 

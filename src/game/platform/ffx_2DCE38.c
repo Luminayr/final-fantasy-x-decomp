@@ -375,7 +375,55 @@ void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, fl
     func_002DCE38(m, sp, m);
 }
 
-INCLUDE_ASM("build/ee_asm/game/platform/ffx_2DCE38", func_002DD718);
+void func_002DD718(float *out, float *p, int flag, float x, float y, float z)
+{
+    if (flag != 0) {
+        float px = p[0];
+        float py = p[1];
+        float pz = p[2];
+        float d = 1.0f - (x * px + y * py + z * pz);
+
+        out[0] = x * px + d;
+        out[4] = y * px;
+        out[8] = z * px;
+        out[12] = -px;
+        out[1] = x * py;
+        out[5] = y * py + d;
+        out[9] = z * py;
+        out[13] = -py;
+        out[2] = x * pz;
+        out[6] = y * pz;
+        out[10] = z * pz + d;
+        out[14] = -pz;
+        out[3] = x;
+        out[7] = y;
+        out[11] = z;
+        out[15] = d - 1.0f;
+    } else {
+        float px = p[0];
+        float py = p[1];
+        float pz = p[2];
+        float dot = x * px + y * py + z * pz;
+        float inv = -1.0f / dot;
+
+        out[0] = inv * (x * px - dot);
+        out[4] = inv * (y * px);
+        out[8] = inv * (z * px);
+        out[12] = inv * -px;
+        out[1] = inv * (x * py);
+        out[5] = inv * (y * py - dot);
+        out[9] = inv * (z * py);
+        out[13] = inv * -py;
+        out[2] = inv * (x * pz);
+        out[6] = inv * (y * pz);
+        out[10] = inv * (z * pz - dot);
+        out[14] = inv * -pz;
+        out[3] = 0.0f;
+        out[7] = 0.0f;
+        out[11] = 0.0f;
+        out[15] = inv * -dot;
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/platform/ffx_2DCE38", func_002DD8A8);
 

@@ -1285,6 +1285,9 @@ s32 func_0014B0A0(void)
     return D_0058E41C;
 }
 
+extern void _atel_TkCh_Dispose(Chr *) __asm__("TkCh_Dispose");
+extern void _atel_SetMeshSegAlpha(Chr *, int, int) __asm__("graphicCharacterInstanceSetMeshSegmentAlpha");
+
 void func_0014B0B0(Actor *actor, s32 index)
 {
     int offset;
@@ -1300,13 +1303,13 @@ void func_0014B0B0(Actor *actor, s32 index)
     entry = (Chr **)((u8 *)base + offset);
     chr = *entry;
     if (chr != 0) {
-        TkCh_Dispose((s32)chr); /* DEBT(CAST): legacy integer character handle. */
+        _atel_TkCh_Dispose(chr);
         *entry = 0;
     }
     if ((index == 0) && (actor->hA8 == 7)) {
         attached = actor->ptr9C;
         if (attached != 0) {
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)attached, 1, 0); /* DEBT(CAST): legacy integer character handle. */
+            _atel_SetMeshSegAlpha(attached, 1, 0);
         }
     }
     actor->hB14 &= ~(1 << index);

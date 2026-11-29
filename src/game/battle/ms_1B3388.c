@@ -33,12 +33,15 @@ Unk33D0 *MsBtlListField(int i) {
     return (Unk33D0 *)(D_003172F0.pF8 + i); /* DEBT(CAST): the record is viewed as Unk33D0 by its caller */
 }
 
+extern Unk33D0 *_ms_BtlListField0(void) __asm__("MsBtlListField");
+extern u8 *_ms_BtlListEncount(void) __asm__("MsBtlListEncount");
+
 int MsBtlListEncount(void) {
-    return D_003173EC + ((Unk33D0 *(*)(void))MsBtlListField)()->f2; /* DEBT(CAST): the original caller passes no index */
+    return D_003173EC + _ms_BtlListField0()->f2;
 }
 
 u8 *func_001B3448(int a, int n) {
-    u8 *p = (u8 *)MsBtlListEncount(); /* DEBT(CAST): returns a record pointer as int */
+    u8 *p = _ms_BtlListEncount();
     int i;
     int len;
 

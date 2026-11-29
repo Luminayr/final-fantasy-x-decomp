@@ -176,6 +176,8 @@ void opus_mdc_free(int res, Chr *chr, int addr)
     }
 }
 
+extern T6_Slot16 _opu_slot16[] __asm__("D_006F37E0");
+
 void func_002A7420(int id, int val)
 {
     T6_Slot16 *s;
@@ -184,13 +186,13 @@ void func_002A7420(int id, int val)
     if (val > 0x1EFFFFF) {
         return;
     }
-    s = (T6_Slot16 *)D_006F37E0; /* DEBT(CAST): see T6_Slot16 */
+    s = _opu_slot16;
     for (i = 0; i < 8; i++, s++) {
         if (s->id == id) {
             goto found;
         }
     }
-    s = (T6_Slot16 *)D_006F37E0;
+    s = _opu_slot16;
     for (i = 0; i < 8; i++, s++) {
         if (s->id == 0) {
             goto found;
@@ -664,27 +666,27 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             if (op_oef2_sound_cue_check(mask) == 0) {
                 pc += 1;
             } else {
-                *((u8 *)th + 0x210) = 1; /* DEBT(CAST): ScriptThread +0x210 byte */
+                th->f210 = 1;
             }
             break;
         case 0x4000:
             pc += 3;
-            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), (u8 *)sub + 0x90, 0x100); /* DEBT(CAST): ScriptSub +0x90 */
+            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), &sub->f90, 0x100);
             break;
         case 0x5000:
             pc += 3;
-            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), (u8 *)sub + 0x90, 0x100); /* DEBT(CAST): ScriptSub +0x90 */
+            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), &sub->f90, 0x100);
             break;
         case 0x6000:
             op_oef2_stream_cue(op_oef2_a_get(res, 6, pc1), pc[2], mask);
             pc += 3;
             break;
         case 0x7000:
-            MsChrSEfoot(*((u8 *)sub + 0x18), 1); /* DEBT(CAST): ScriptSub +0x18 */
+            MsChrSEfoot(sub->b18, 1);
             pc += 1;
             break;
         case 0x8000:
-            MsChrSEfoot(*((u8 *)sub + 0x18), 0); /* DEBT(CAST): ScriptSub +0x18 */
+            MsChrSEfoot(sub->b18, 0);
             pc += 1;
             break;
         case 0x9000:
@@ -720,6 +722,8 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     return pc;
 }
 
+extern void _opu_func_0014D3F0(int, int, int *) __asm__("func_0014D3F0");
+
 s16 *opu_vibration(ScriptThread *th, s16 *pc)
 {
     ScriptSub *sub = th->sub;
@@ -728,7 +732,7 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
     if (((s16)th->flags & 0xF000) == 0) {
         r = op_oef2_a_get(th->res[sub->b1E], 5, pc[1]);
         func_0014D468(7);
-        func_0014D3F0(7, pc[2], (int)r); /* DEBT(TYPE): prototype takes an int */
+        _opu_func_0014D3F0(7, pc[2], r);
         pc += 3;
     }
     return pc;
@@ -1501,33 +1505,48 @@ s16 *opu_file(void *a0, s16 *p)
     return p;
 }
 
-typedef struct MimicItem60 {
-    void *p0;
-    s16 h4;
-    s16 h6;
+typedef struct MimicPart {
+    ScriptSub *sub;
+    s16 modelIdx;
+    s16 boneIdx;
     u8 pad8[8];
-    u_long128 q10;
-    u8 pad20[0x40];
-} MimicItem60; /* DEBT(NAME) */
+    float pos[3];
+    s32 posW;
+    u8 mat[0x40];
+} MimicPart;
 
 typedef struct OpuMimicWork {
-    ResEntry *p0;
-    ResEntry *p4;
-    s32 p8;
-    s16 hC;
-    u16 hE;
-    s8 b10;
+    ResEntry *srcEntry;
+    ResEntry *dstEntry;
+    s32 mdcBuf;
+    s16 maxParts;
+    u16 numParts;
+    s8 state;
     u8 pad11[0xF];
-    s32 a20[32];
-    s32 aA0[32];
-    MimicItem60 items[1];
-} OpuMimicWork; /* DEBT(NAME) */
+    s32 texBases[32];
+    s32 clutBases[32];
+    MimicPart parts[1];
+} OpuMimicWork;
+
+typedef struct OpuMimicThread {
+    u8 pad00[0x214];
+    s16 drawId;
+    u8 pad216[4];
+    s16 flags;
+    u8 pad21C[4];
+    ScriptSub *sub;
+    u8 pad224[0xDC];
+    u8 obj300[0x28];
+    s32 vnWork;
+    u8 pad32C[0x7C];
+    s32 heapAddr;
+} OpuMimicThread;
 
 void *_opu_op_malloc(s32, s32) __asm__("op_malloc");
 s32 _opu_opus_get_chr_status_index_by_chrno(s32) __asm__("opus_get_chr_status_index_by_chrno");
 void _opu_opus_draw_on(void *, s32) __asm__("opus_draw_on");
-void *_opu_opus_no_get(void *, void *, s32) __asm__("opus_no_get");
-void *_opu_opus_get_osu_by_draw(s32, s32, s32, s32) __asm__("opus_get_osu_by_draw");
+ScriptSub *_opu_opus_no_get(void *, void *, s32) __asm__("opus_no_get");
+ScriptSub *_opu_opus_get_osu_by_draw(s32, s32, s32, s32) __asm__("opus_get_osu_by_draw");
 void _opu_Ch_TextureSetImageBase(Chr *, s32, s32) __asm__("Ch_TextureSetImageBase");
 void _opu_Ch_TextureSetClutBase(Chr *, s32, s32) __asm__("Ch_TextureSetClutBase");
 void *_opu_func_001E4F20(s32) __asm__("func_001E4F20");
@@ -1538,55 +1557,55 @@ extern s8 D_007649A0;
 extern char D_005759F8[];
 extern char D_00575A28[];
 
-/* DEBT(CAST): raw AnimCtx/AnimTgt offsets and 128-bit vector copy */
-s16 *opu_mimic(void *arg0, s16 *p)
+s16 *opu_mimic(OpuMimicThread *th, s16 *p)
 {
-    void *t = *(void **)((u8 *)arg0 + 0x220);
+    ScriptSub *t = th->sub;
     OpuMimicWork *m;
     s32 i;
 
-    switch (*(s16 *)((u8 *)arg0 + 0x21A) & 0xF000) {
+    switch (th->flags & 0xF000) {
     case 0: {
         i = p[1];
-        *(OpuMimicWork **)((u8 *)t + 0xBC) = (OpuMimicWork *)_opu_op_malloc(*(s32 *)((u8 *)arg0 + 0x3A8), i * 0x60 + 0x120);
-        m = *(OpuMimicWork **)((u8 *)t + 0xBC);
-        m->hC = i;
-        m->hE = 0;
-        m->b10 = 0;
-        m->p0 = &owu_chr_status[_opu_opus_get_chr_status_index_by_chrno(p[2])];
-        m->p4 = &owu_chr_status[_opu_opus_get_chr_status_index_by_chrno(p[3])];
+        t->pBC = _opu_op_malloc(th->heapAddr, i * 0x60 + 0x120);
+        m = (OpuMimicWork *)t->pBC;
+        m->maxParts = i;
+        m->numParts = 0;
+        m->state = 0;
+        m->srcEntry = &owu_chr_status[_opu_opus_get_chr_status_index_by_chrno(p[2])];
+        m->dstEntry = &owu_chr_status[_opu_opus_get_chr_status_index_by_chrno(p[3])];
         p += 4;
-        *(s8 *)((u8 *)t + 0xBB) = 0x12;
-        _opu_opus_draw_on((u8 *)arg0 + 0x300, *(s16 *)((u8 *)arg0 + 0x214));
+        t->bBB = 0x12;
+        _opu_opus_draw_on(th->obj300, th->drawId);
         break;
     }
     case 0x1000: {
-        MimicItem60 *items;
+        MimicPart *parts;
         s32 idx;
         u_long128 q;
 
-        m = *(OpuMimicWork **)((u8 *)_opu_opus_no_get((u8 *)arg0 + 0x300, t, p[1]) + 0xBC);
-        items = m->items;
-        idx = m->hE;
-        items[idx].h4 = (s32)*(float *)((u8 *)t + 0x40);
-        items[idx].h6 = (s32)*(float *)((u8 *)t + 0x4C);
-        items[idx].p0 = t;
+        m = (OpuMimicWork *)_opu_opus_no_get(th->obj300, t, p[1])->pBC;
+        parts = m->parts;
+        idx = m->numParts;
+        parts[idx].modelIdx = (s32)t->v40[0];
+        parts[idx].boneIdx = (s32)t->f4C;
+        parts[idx].sub = t;
         __asm__ volatile("lq %0, 0x30(%1)" : "=r"(q) : "r"(t));
-        __asm__ volatile("sq %0, 0x10(%1)" : : "r"(q), "r"(&items[idx]) : "memory");
-        *(s32 *)((u8 *)&items[idx] + 0x1C) = 0;
-        m->hE++;
+        __asm__ volatile("sq %0, 0x10(%1)" : : "r"(q), "r"(&parts[idx]) : "memory");
+        parts[idx].posW = 0;
+        m->numParts++;
         p += 2;
         break;
     }
     case 0x2000: {
         s32 buf;
         s32 nb;
+        Chr *chr;
 
-        m = *(OpuMimicWork **)((u8 *)_opu_opus_get_osu_by_draw(0, 0, 0x12, 1) + 0xBC);
-        t = *(void **)m->p4;
-        _opu_Ch_TextureSetImageBase((Chr *)t, -1, 0x3C00);
-        _opu_Ch_TextureSetClutBase((Chr *)t, -1, 0x2EE0);
-        if (op_mdc_size_get_main((int)t, 2, 1, 0) == 0) {
+        m = (OpuMimicWork *)_opu_opus_get_osu_by_draw(0, 0, 0x12, 1)->pBC;
+        chr = m->dstEntry->chr;
+        _opu_Ch_TextureSetImageBase(chr, -1, 0x3C00);
+        _opu_Ch_TextureSetClutBase(chr, -1, 0x2EE0);
+        if (op_mdc_size_get_main((int)chr, 2, 1, 0) == 0) {
             return p + 3;
         }
         buf = (s32)_opu_func_001E4F20(0);
@@ -1598,13 +1617,13 @@ s16 *opu_mimic(void *arg0, s16 *p)
             func_00120108(D_00575A28);
             buf = 0x01E80000;
         }
-        m->p8 = buf;
-        func_002A7140(buf, (s32)t, 2, 0, 0, *(s32 *)((u8 *)arg0 + 0x328));
-        _opu_op_mdc_mem_transfer_cue_free((Chr *)t);
-        nb = Ch_GetNbModel((Chr *)t);
+        m->mdcBuf = buf;
+        func_002A7140(buf, (s32)chr, 2, 0, 0, th->vnWork);
+        _opu_op_mdc_mem_transfer_cue_free(chr);
+        nb = Ch_GetNbModel(chr);
         for (i = 0; i < nb; i++) {
-            m->a20[i] = _opu_func_00110C18((Chr *)t, i);
-            m->aA0[i] = _opu_func_00110C00((Chr *)t, i);
+            m->texBases[i] = _opu_func_00110C18(chr, i);
+            m->clutBases[i] = _opu_func_00110C00(chr, i);
         }
         p += 1;
         break;

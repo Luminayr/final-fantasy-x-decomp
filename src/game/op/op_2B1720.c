@@ -31,6 +31,8 @@ void func_002B17C8(void) {
 
 extern s16 D_00551C98;
 
+#define EE_T0_COUNT (*(volatile u32 *)0x10000000)
+
 typedef struct {
     u8 pad0[2];
     s8 b2;
@@ -38,10 +40,13 @@ typedef struct {
     s16 h42;
 } D2008250View;
 
+extern D2008250View _op_d2008250 __asm__("D_2008250");
+extern HeapMgrV *_op_cur_heap __asm__("D_006A3924");
+
 void func_002B17D0(void)
 {
-    u16 t0 = *(volatile u32 *)0x10000000; /* DEBT(CAST): EE T0_COUNT hardware register */
-    D2008250View *v = (D2008250View *)&D_2008250; /* DEBT(CAST): D_2008250 layout */
+    u16 t0 = EE_T0_COUNT;
+    D2008250View *v = &_op_d2008250;
     R6Obj *o;
 
     if (D_007649A0 != 0 && v->b2 != 0) {
@@ -60,7 +65,7 @@ void func_002B17D0(void)
         D_003F3944 = o->w54;
     }
     {
-        volatile u32 *t0p = (volatile u32 *)0x10000000;
+        volatile u32 *t0p = &EE_T0_COUNT;
         __asm__ volatile("" : "+r"(t0p)); /* DEBT(ORDER): keep lui 0x1000 in bnez delay slot */
         D_003F3948 = 0;
         __asm__ volatile("" : "+r"(t0p)); /* DEBT(ORDER): keep D_003F3948=0 before T0_COUNT read */
@@ -74,14 +79,14 @@ extern s16 D_00551CA0;
 
 void op_effect_run_after(void)
 {
-    u16 t0 = *(volatile u32 *)0x10000000; /* DEBT(CAST): EE T0_COUNT hardware register */
+    u16 t0 = EE_T0_COUNT;
     D2008250View *v;
     R6Obj *o;
 
     func_002D0408();
     func_002D0698(0xFFFFFFFF);
     op_oef2_sound_cue_loop();
-    v = (D2008250View *)&D_2008250; /* DEBT(CAST): D_2008250 layout */
+    v = &_op_d2008250;
     if (D_007649A0 != 0 && v->b2 != 0) {
         func_002B4280(v->h42 << 8);
     }
@@ -133,7 +138,7 @@ void func_002B1A48(V6HeapOwner *o)
     m->w20 = c->w14;
     m->tbl = c->tbl;
     m->p28 = c->p1C;
-    D_006A3924 = (HeapMgr *)m; /* DEBT(CAST): HeapMgrV is the full view of HeapMgr */
+    _op_cur_heap = m;
     if (func_002A5488((char *)c) == 0) {
         _pppInitData(c, D_0036F210);
     }
@@ -144,22 +149,22 @@ void _pppStartPart(Slot80 *s, int a1, int a2, int a3);
 
 typedef struct OpPartOwner {
     u8 pad0[0x1A];
-    u16 h1A;
+    u16 partId;
     u8 pad1C[2];
-    u8 b1E;
+    u8 resIdx;
     u8 pad1F[0xBC - 0x1F];
     Slot80 *slot;
     u8 padC0[0x10];
     union {
         HeapCfg *p;
         u8 b[4];
-    } uD0;
-    u8 bD4;
-} OpPartOwner; /* DEBT(NAME) */
+    } cfg;
+    u8 subIdx;
+} OpPartOwner;
 
 void func_002B1AB8(OpPartOwner *o)
 {
-    HeapCfg *c = o->uD0.p;
+    HeapCfg *c = o->cfg.p;
     HeapMgrV *m = &D_006F2CB0;
     s16 i;
     int key;
@@ -167,11 +172,11 @@ void func_002B1AB8(OpPartOwner *o)
     m->w20 = c->w14;
     m->tbl = c->tbl;
     m->p28 = c->p1C;
-    D_006A3924 = (HeapMgr *)m; /* DEBT(CAST): HeapMgrV is the full view of HeapMgr */
-    key = (o->b1E << 16) + o->h1A;
+    _op_cur_heap = m;
+    key = (o->resIdx << 16) + o->partId;
     for (i = 0; i < 0x100; i++) {
         if ((int)D_006EA8B0[i] == key) {
-            D_006A3924 = (HeapMgr *)&D_006F2CB0;
+            _op_cur_heap = &D_006F2CB0;
             _pppAllFreePObject(&D_006EACB0[i]);
             goto found;
         }
@@ -184,10 +189,10 @@ void func_002B1AB8(OpPartOwner *o)
     func_00120108(D_00575AF0);
     func_002EA328(1);
 found:
-    D_006A3924 = (HeapMgr *)&D_006F2CB0;
+    _op_cur_heap = &D_006F2CB0;
     D_006EA8B0[i] = (void *)key;
     o->slot = &D_006EACB0[i];
-    _pppStartPart(&D_006EACB0[i], 0x1000, (*(int **)((u8 *)o->uD0.p + 0x10))[o->bD4], 1);
+    _pppStartPart(&D_006EACB0[i], 0x1000, (*(int **)((u8 *)o->cfg.p + 0x10))[o->subIdx], 1);
 }
 
 int op_part_run(V6HeapOwner *o)
@@ -197,13 +202,13 @@ int op_part_run(V6HeapOwner *o)
     HeapMgrV *m = &D_006F2CB0;
     int r;
 
-    D_006A3924 = (HeapMgr *)m; /* DEBT(CAST): HeapMgrV is the full view of HeapMgr */
+    _op_cur_heap = m;
     m->w20 = c->w14;
     m->tbl = c->tbl;
     m->p28 = c->p1C;
     r = _pppRunPart(s, 0x30);
     if (r != 0) {
-        D_006A3924 = (HeapMgr *)m;
+        _op_cur_heap = m;
         D_006EA8B0[s->h1E] = 0;
         _pppAllFreePObject(s);
     }

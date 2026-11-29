@@ -8,6 +8,8 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
+extern void _part_PLightSetAttenuation(int, double) __asm__("Sg_PLightSetAttenuation");
+
 void func_002781C8(void) {
 }
 
@@ -41,7 +43,7 @@ void func_002781D8(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
         if (size == 0.0f) {
             size = 2.0f;
         }
-        ((void (*)(int, double))Sg_PLightSetAttenuation)(D_003708BC, func_002ED038(size)); /* DEBT(CAST): called unprototyped in the original (float promoted to double) */
+        _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
     }
     D_003708C4 |= 1 << k->b8;
     D_003708BC++;
@@ -94,7 +96,7 @@ void func_00278308(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
             pz = pt[2] + z;
             if (D_003708BC < D_003708C0) {
                 Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
-                ((void (*)(int, double))Sg_PLightSetAttenuation)(D_003708BC, func_002ED038(size)); /* DEBT(CAST): called unprototyped in the original (float promoted to double) */
+                _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
         }
@@ -150,7 +152,7 @@ void func_00278538(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
             pz = pt[2] * scl[2] + z;
             if (D_003708BC < D_003708C0) {
                 Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
-                ((void (*)(int, double))Sg_PLightSetAttenuation)(D_003708BC, func_002ED038(size)); /* DEBT(CAST): called unprototyped in the original (float promoted to double) */
+                _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
         }
@@ -209,7 +211,7 @@ void func_00278788(ScriptWork *base, T6_LtKeyG *k, ScriptCtx *ctx)
             pz = pt->z + z;
             if (D_003708BC < D_003708C0) {
                 Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
-                ((void (*)(int, double))Sg_PLightSetAttenuation)(D_003708BC, func_002ED038(size)); /* DEBT(CAST): called unprototyped in the original (float promoted to double) */
+                _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
         }
@@ -269,7 +271,7 @@ void func_002789E0(ScriptWork *base, T6_LtKeyG *k, ScriptCtx *ctx)
             pz = pt->z * scl[2] + z;
             if (D_003708BC < D_003708C0) {
                 Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
-                ((void (*)(int, double))Sg_PLightSetAttenuation)(D_003708BC, func_002ED038(size)); /* DEBT(CAST): called unprototyped in the original (float promoted to double) */
+                _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
         }

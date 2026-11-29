@@ -1013,7 +1013,58 @@ void func_00192AD8(W3Voice *v)
 
 u64 func_002EA358(float x);
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgDebug", func_00192BC0);
+void func_00192E00(W3Voice *v, W3Pool *pool, float *rect);
+void func_00193110(W3Voice *v, W3Pool *pool, float *rect);
+
+void func_00192BC0(W3Voice *v, int mode)
+{
+    float rect[8];
+    W3Pool *pool;
+    s8 *off;
+
+    if (g_pMainWork != 0 && *(void **)g_pMainWork != 0) {
+        register void *p __asm__("$5") = *(void **)g_pMainWork;
+        pool = *(W3Pool **)((u8 *)p + 8);
+    } else {
+        pool = 0;
+    }
+    off = (s8 *)func_00191088(&v->sub90);
+    rect[0] = (float)v->i0C - (float)(*(int *)((u8 *)pool + 0x5C)) * (float)v->i2C * (1.0f / 256.0f);
+    rect[1] = (float)v->i10 - (float)(*(int *)((u8 *)pool + 0x60)) * (float)v->i30 * (1.0f / 256.0f);
+    rect[2] = (float)v->i04;
+    rect[3] = (float)v->i08;
+    rect[4] = (float)v->i24;
+    rect[5] = (float)v->i28;
+    rect[6] = (float)v->i04;
+    rect[7] = (float)v->i08;
+    if (off != 0) {
+        rect[0] += (float)off[2];
+        rect[1] += (float)off[3];
+    }
+    if (*(int *)((u8 *)pool + 0x100) == 0) {
+        rect[1] *= 2.0f;
+        rect[3] *= 2.0f;
+    }
+    rect[0] += pool->fC0;
+    rect[1] += pool->fC4 + (float)pool->i64 - 16.0f;
+    if (v->f44 != 1.0f) {
+        rect[6] /= v->f44;
+        rect[4] = v->f4C - rect[6] * 0.5f;
+    }
+    if (v->f48 != 1.0f) {
+        rect[7] /= v->f48;
+        rect[5] = v->f50 - rect[7] * 0.5f;
+    }
+    if (mode == 0) {
+        func_00192E00(v, pool, rect);
+    } else {
+        if (*(int *)((u8 *)v + 0x98) >= 2) {
+            rcbgTrxDraw(*(void **)((u8 *)v + 0xA0));
+        }
+        rcbgTrxDraw(*(void **)((u8 *)v + 0xBC));
+        func_00193110(v, pool, rect);
+    }
+}
 
 void func_002F8660(int a);
 

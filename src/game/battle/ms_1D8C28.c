@@ -58,6 +58,9 @@ typedef struct Blk662D28Full {
     float f864;
 } Blk662D28Full; /* DEBT(NAME): full layout of Blk662D28 (0x870 bytes) */
 extern Blk662D28Full *D_00662D28;
+extern Ent48Tbl _ms_ent48_tbl[] __asm__("D_00317690");
+extern void _ms_free_ptr(void *, s32) __asm__("func_0011D590");
+extern void _ms_func_001C7DC0(int, BtlChr *, int, int, int, int, int) __asm__("func_001C7DC0");
 
 int MsCheckCommandCue(int id, int sub)
 {
@@ -271,7 +274,7 @@ GsEnt48 *MsGetChrCommand2(int id)
 }
 
 int func_001D95C0(int id, int v) {
-    Ent48Tbl *t = (Ent48Tbl *)D_00317690; /* DEBT(CAST): D_00317690 is D_003172F0.ent48, n is GameState.f1511 */
+    Ent48Tbl *t = _ms_ent48_tbl;
     int r = 0;
     if (t->n > 0) {
         BtlChr *c = MsGetChr(id);
@@ -559,7 +562,7 @@ void func_001D9F58(int mode)
     case 1:
         func_0019D0B0();
         func_0019D0B8();
-        p = (Blk662D28Full *)user_malloc(0x870, 5, D_0056F6B0, -1); /* DEBT(CAST): Blk662D28Full view of Blk662D28 */
+        p = user_malloc(0x870, 5, D_0056F6B0, -1);
         D_00662D28 = p;
         p->f838 = 0.002f;
         p->f810 = 0;
@@ -609,19 +612,19 @@ void MsBattleSpecialFree(void) {
     case 1:
         MsScreenResetShake(0);
         MsSetNormalUpVector(D_00662D28->f810);
-        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
+        _ms_free_ptr(D_00662D28, 5);
         D_00662D28 = 0;
         break;
     case 2:
         Yn_SeaResetMatrix();
         MsSetNormalUpVector(D_00662D28->f810);
-        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
+        _ms_free_ptr(D_00662D28, 5);
         D_00662D28 = 0;
         break;
     case 3:
         Yn_SeaResetMatrix();
         MsSetNormalUpVector(D_00662D28->f810);
-        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
+        _ms_free_ptr(D_00662D28, 5);
         D_00662D28 = 0;
         break;
     }
@@ -976,7 +979,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                     ((u8 *)d)[0xA90] = 0;
                     if ((d->f2C6 >> 1) & 1) {
                         ((u8 *)d)[0xAAD] = i;
-                        ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(i, d, val, val, 0, 1, ((s8 *)d)[0xA9B] != 0 ? 0x81 : 1); /* DEBT(CAST): header prototype has fewer args */
+                        _ms_func_001C7DC0(i, d, val, val, 0, 1, ((s8 *)d)[0xA9B] != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (MsDamageCheckDeath(i, i, 0, 1) == 0) {
@@ -984,7 +987,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                         }
                     } else {
                         val = -val;
-                        ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(i, d, val, val, 0, 1, 3); /* DEBT(CAST): header prototype has fewer args */
+                        _ms_func_001C7DC0(i, d, val, val, 0, 1, 3);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (func_001DAF88(d, 2) != 0) {
@@ -1123,7 +1126,7 @@ void MsPoisonProcess(int id, BtlChr *c) {
         MsResetDirMove(c);
         c->fDC = 1;
         v = (u32)(c->f254 * c->f27A) / 100;
-        ((void (*)(int, BtlChr *, int, int, int, int, int))func_001C7DC0)(id, c, v, v, 0, 1, 0x82); /* DEBT(CAST): called with a 7th argument */
+        _ms_func_001C7DC0(id, c, v, v, 0, 1, 0x82);
         MsActionRequest(id, id, 8, 0, 1, 0);
         MsSetChrWeak(id, -1);
         MsCheckAutoStatus(id, c);

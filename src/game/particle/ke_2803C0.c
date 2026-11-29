@@ -36,80 +36,80 @@ INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", KeThBP_Update);
 typedef struct KeThBP {
     struct KeThBP *next;
     struct KeThBP **pprev;
-    u32 w8;
-    u32 wC;
-    struct KeThBP *p10;
-    u32 w14;
-    u32 w18;
-    u16 h1C;
-    u8 b1E;
+    u32 life;
+    u32 age;
+    struct KeThBP *self;
+    u32 curLen;
+    u32 prevLen;
+    u16 segCount;
+    u8 curIdx;
     u8 pad1F;
-    u16 h20;
+    u16 qwc;
     u8 pad22;
-    u8 b23;
+    u8 dmaTagId;
     u32 pad24;
-    u32 w28;
+    u32 vifCmd;
     u32 pad2C;
-    u32 w30;
-    u16 h34;
-    u8 b36;
-    u8 b37;
-    u16 h38;
+    u32 state;
+    u16 headIdx;
+    u8 tailIdx;
+    u8 maxSegs;
+    u16 activeTail;
     u16 pad3A;
-    u16 h3C;
-    u16 h3E;
+    u16 activeHead;
+    u16 flags;
     u8 pad40[0xC];
-    float f4C;
+    float scale;
     u8 pad50[8];
-    u32 w58;
-    u32 w5C;
-} KeThBP; /* DEBT(NAME): KeThBP node layout (0x40-byte header + N*0x30 entries) */
+    u32 param58;
+    u32 param5C;
+} KeThBP;
 
 typedef struct KeThBPInitArg {
-    KeThBP *p;
-    u8 n;
-} KeThBPInitArg; /* DEBT(NAME): argument struct for func_00281ED0 */
+    KeThBP *bp;
+    u8 maxSegs;
+} KeThBPInitArg;
 
 typedef struct KeThCp {
     KeThBP *head;
     u8 flags;
-} KeThCp; /* DEBT(NAME): KeThCp list header */
+} KeThCp;
 
 typedef struct KeThCpUpdateArg {
     KeThCp *cp;
-    void *w4;
-    void *w8;
+    void *texData;
+    void *sub;
     Pool *pool;
-    void *p10;
-    void *p14;
-} KeThCpUpdateArg; /* DEBT(NAME): argument struct for KeThCp_Update */
+    void *pos;
+    void *dir;
+} KeThCpUpdateArg;
 
 typedef struct KeThBPUpdateArg {
     u8 mat[0x40];
-    KeThBP *o;
-    void *w44;
-    Pool *w48;
-    void *w4C;
-} KeThBPUpdateArg; /* DEBT(NAME): stack argument struct for KeThBP_Update */
+    KeThBP *bp;
+    void *texData;
+    Pool *pool;
+    void *sub;
+} KeThBPUpdateArg;
 
 typedef struct KeThDrawArg {
-    void *w0;
-    KeThBP *o;
-    u8 *w8;
-    void *wC;
-    void *w10;
-    u64 *p14;
-    u64 q18;
-    u64 q20;
-    void *w28;
-} KeThDrawArg; /* DEBT(NAME): stack argument struct for func_00281010 */
+    void *camMtx;
+    KeThBP *bp;
+    u8 *pktPtr;
+    void *color;
+    void *scale;
+    u64 *gifTag;
+    u64 tex0;
+    u64 alpha;
+    void *texData;
+} KeThDrawArg;
 
 typedef struct KeTh4138Ev {
-    int id;
-    u32 idx;
-    int ofs;
-    u8 bC;
-} KeTh4138Ev; /* DEBT(NAME): event struct for func_00284138 */
+    int frameId;
+    u32 memIdx;
+    int memOfs;
+    u8 enable;
+} KeTh4138Ev;
 
 void KeThBP_Update(KeThBPUpdateArg *a);
 int func_00281010(KeThDrawArg *a);
@@ -121,30 +121,30 @@ typedef union {
 
 void func_00281ED0(KeThBPInitArg *a)
 {
-    KeThBP *o = a->p;
+    KeThBP *o = a->bp;
     KeThTailTag *tail;
 
-    o->h3E = 0;
-    o->p10 = o;
-    o->b37 = a->n;
-    o->f4C = 1.0f;
-    o->h20 = ((u32)o->b37 * 0x30 >> 4) + 2;
-    o->b23 = 0x70;
-    o->w28 = 0x040000B0;
-    o->h1C = 0;
-    o->w18 = 0;
-    o->h34 = 0;
-    o->b36 = 0;
-    o->h3C = 0;
-    o->h38 = 0;
-    o->b1E = 0;
-    o->w14 = 0;
+    o->flags = 0;
+    o->self = o;
+    o->maxSegs = a->maxSegs;
+    o->scale = 1.0f;
+    o->qwc = ((u32)o->maxSegs * 0x30 >> 4) + 2;
+    o->dmaTagId = 0x70;
+    o->vifCmd = 0x040000B0;
+    o->segCount = 0;
+    o->prevLen = 0;
+    o->headIdx = 0;
+    o->tailIdx = 0;
+    o->activeHead = 0;
+    o->activeTail = 0;
+    o->curIdx = 0;
+    o->curLen = 0;
     o->pprev = 0;
     o->next = 0;
-    o->wC = 0;
-    o->w8 = 0;
-    o->w58 = 0;
-    tail = (KeThTailTag *)((u8 *)o + (o->b37 * 0x30 + 0x40));
+    o->age = 0;
+    o->life = 0;
+    o->param58 = 0;
+    tail = (KeThTailTag *)((u8 *)o + (o->maxSegs * 0x30 + 0x40));
     tail->w[0] = 0;
     tail->w[1] = 0x11000000;
     tail->w[2] = 0x14000000;
@@ -226,12 +226,12 @@ void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
     if (o == 0) {
         return;
     }
-    init.p = o;
-    init.n = pool->size;
+    init.bp = o;
+    init.maxSegs = pool->size;
     flg = 0x100;
     func_00281ED0(&init);
-    o->w5C = 0;
-    o->w30 = 0;
+    o->param5C = 0;
+    o->state = 0;
     if (cp->flags & 4) {
         flg = 0x180;
     }
@@ -244,7 +244,7 @@ void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
     if (cp->flags & 0x20) {
         flg |= 0x1000;
     }
-    o->h3E |= flg;
+    o->flags |= flg;
     func_00282798((u8 *)o + 0x40, a2);
     func_00282798((u8 *)o + 0x60, a3);
     if (cp->head != 0) {
@@ -268,21 +268,21 @@ void KeThCp_Update(KeThCpUpdateArg *a)
         f = 0x20;
     }
     func_002DD128(&u);
-    u.w44 = a->w4;
-    u.w48 = a->pool;
-    u.w4C = a->w8;
+    u.texData = a->texData;
+    u.pool = a->pool;
+    u.sub = a->sub;
     o = cp->head;
     while (o != 0) {
-        if (o->h3E & 0x200) {
-            func_00282798((u8 *)o + (o->h34 * 0x30 + 0x40), a->p10);
-            func_00282798((u8 *)o + o->h34 * 0x30 + 0x60, a->p14);
+        if (o->flags & 0x200) {
+            func_00282798((u8 *)o + (o->headIdx * 0x30 + 0x40), a->pos);
+            func_00282798((u8 *)o + o->headIdx * 0x30 + 0x60, a->dir);
         }
-        if (o->h3E & 0x100) {
-            o->h3E |= f;
+        if (o->flags & 0x100) {
+            o->flags |= f;
         }
-        u.o = o;
+        u.bp = o;
         KeThBP_Update(&u);
-        if (o->h3E & 0x10) {
+        if (o->flags & 0x10) {
             KeThBP *cur = o;
             PoolNode *pn = (PoolNode *)cur;
             o = o->next;
@@ -306,28 +306,28 @@ void func_00282358(KeThCp *cp, void *a1, void *a2, void *a3, u8 **pbuf, u64 a5, 
     u8 *prev = cur;
     KeThBP *o = cp->head;
 
-    d.wC = a3;
-    d.w0 = a1;
-    d.w10 = a2;
-    d.q18 = a5;
-    d.q20 = a6;
-    d.w28 = a7;
-    d.w8 = cur + 0x10;
+    d.color = a3;
+    d.camMtx = a1;
+    d.scale = a2;
+    d.tex0 = a5;
+    d.alpha = a6;
+    d.texData = a7;
+    d.pktPtr = cur + 0x10;
     while (o != 0) {
-        d.o = o;
+        d.bp = o;
         if (func_00281010(&d) != 0) {
             prev = cur;
-            cur = d.w8;
+            cur = d.pktPtr;
             *(u_long128 *)prev = 0; /* DEBT(TYPE): 128-bit zero store via TI mode */
             prev[3] = 0x10;
             *(u16 *)prev = ((u32)(cur - prev) >> 4) - 1;
-            d.w8 += 0x10;
+            d.pktPtr += 0x10;
         }
         o = o->next;
     }
     if (cur != *pbuf) {
         u32 *ch = func_002DB6D8(2);
-        *d.p14 |= 0x8000;
+        *d.gifTag |= 0x8000;
         prev[3] = 0x70;
         func_002DA610(0, 0);
         func_002F8660(0);
@@ -975,11 +975,11 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
     sub->b10[5] = w->h70[13] >> 7;
     sub->b10[6] = w->h70[14] >> 7;
     sub->b10[7] = w->h70[15] >> 7;
-    upd.w8 = sub;
-    upd.p10 = &pos;
-    upd.p14 = &dir;
+    upd.sub = sub;
+    upd.pos = &pos;
+    upd.dir = &dir;
     upd.pool = w->p60;
-    upd.w4 = w->p64;
+    upd.texData = w->p64;
     upd.cp = &w->cp;
     KeThCp_Update(&upd);
 }
@@ -1255,8 +1255,8 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
     u8 *flag = SLOT_WORK(u8, frame, ctx, 1);
     KeThBP *o;
 
-    if (frame->idC == ev->id) {
-        if (ev->bC != 0) {
+    if (frame->idC == ev->frameId) {
+        if (ev->enable != 0) {
             *flag |= 2;
         } else {
             *flag &= ~2;
@@ -1265,14 +1265,14 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->idx == 0xFFFFFFFFU) {
+    if (ev->memIdx == 0xFFFFFFFFU) {
         return;
     }
     o = *SLOT_WORK(KeThBP *, frame, ctx, 0);
     if (*flag & 2) {
         while (o != 0) {
-            if (o->h3E & 0x800) {
-                T6_MemEnt *e = &ppvMng->p3C[ev->idx];
+            if (o->flags & 0x800) {
+                T6_MemEnt *e = &ppvMng->p3C[ev->memIdx];
                 T6_Mem *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -1283,14 +1283,14 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798((u8 *)m + (ev->ofs + 0xA0), (u8 *)o + (o->b36 * 0x30 + 0x40));
+                func_00282798((u8 *)m + (ev->memOfs + 0xA0), (u8 *)o + (o->tailIdx * 0x30 + 0x40));
             }
             o = o->next;
         }
     } else {
         while (o != 0) {
-            if ((*(u64 *)&o->h38 & 0x0840000000000000ULL) == 0x0800000000000000ULL) { /* DEBT(TYPE): 64-bit mask on h38..h3E (bits 0x0840 of h3E) */
-                T6_MemEnt *e = &ppvMng->p3C[ev->idx];
+            if ((*(u64 *)&o->activeTail & 0x0840000000000000ULL) == 0x0800000000000000ULL) { /* DEBT(TYPE): 64-bit mask on activeTail..flags (bits 0x0840 of flags) */
+                T6_MemEnt *e = &ppvMng->p3C[ev->memIdx];
                 T6_Mem *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -1301,7 +1301,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798((u8 *)m + (ev->ofs + 0xA0), (u8 *)o + (o->b36 * 0x30 + 0x40));
+                func_00282798((u8 *)m + (ev->memOfs + 0xA0), (u8 *)o + (o->tailIdx * 0x30 + 0x40));
             }
             o = o->next;
         }

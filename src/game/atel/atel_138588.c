@@ -479,45 +479,55 @@ char *func_001392C8(char *p) {
     return r;
 }
 
-s32 _m2c_func_00139308_func_00139298(s32 *, s32, s32) __asm__("func_00139298");
-s32 *_m2c_func_00139308_func_001392C8(s8 *) __asm__("func_001392C8");
-/* DEBT(CAST) */
+typedef struct {
+    u16 a;
+    u16 b;
+    u32 pad4;
+} Atel9308Ent;
+
+typedef struct {
+    s32 count;
+    Atel9308Ent ents[1];
+} Atel9308Tbl;
+
+s32 _m2c_func_00139308_func_00139298(Atel9308Tbl *, s32, s32) __asm__("func_00139298");
+Atel9308Tbl *_m2c_func_00139308_func_001392C8(s8 *) __asm__("func_001392C8");
 void func_00139308(s32 arg0, s32 arg1, s32 arg2) {
-    s32 *var_16;
-    s32 temp_19;
-    s32 var_4;
-    s32 var_5;
-    s8 *temp_4;
-    void *temp_2_2;
+    Atel9308Tbl *tbl;
+    s32 prevCtrl;
+    s32 idx;
+    s32 nextIdx;
+    s8 *data;
+    Atel9308Ent *ent;
     s32 cnt;
 
     if (MsBattleCheck() == 0) {
-        var_16 = 0;
-        temp_19 = AtelChangeCurrentCtrl(0);
-        temp_4 = D_0058E3D8->p48;
-        if (temp_4 != 0) {
-            var_16 = _m2c_func_00139308_func_001392C8(temp_4);
+        tbl = 0;
+        prevCtrl = AtelChangeCurrentCtrl(0);
+        data = D_0058E3D8->p48;
+        if (data != 0) {
+            tbl = _m2c_func_00139308_func_001392C8(data);
         }
-        if (var_16 != 0) {
-            var_4 = _m2c_func_00139308_func_00139298(var_16, arg1, arg2);
-            cnt = *var_16;
-            if (var_4 >= 0) {
-                var_5 = var_4 + 1;
+        if (tbl != 0) {
+            idx = _m2c_func_00139308_func_00139298(tbl, arg1, arg2);
+            cnt = tbl->count;
+            if (idx >= 0) {
+                nextIdx = idx + 1;
                 do {
-                    if (var_5 >= cnt) {
-                        var_4 = -1;
+                    if (nextIdx >= cnt) {
+                        idx = -1;
                     } else {
-                        temp_2_2 = ((s32 *)((u8 *)var_16 + (((var_5 * 8) + 4))));
-                        var_4 = -1;
-                        if ((*(u16 *)((u8 *)(temp_2_2) + (0))) == arg1) {
-                            var_4 = (((*(u16 *)((u8 *)(temp_2_2) + (2))) ^ arg2) == 0) ? var_5 : -1;
+                        ent = &tbl->ents[nextIdx];
+                        idx = -1;
+                        if (ent->a == arg1) {
+                            idx = ((ent->b ^ arg2) == 0) ? nextIdx : -1;
                         }
                     }
-                    var_5 = var_4 + 1;
-                } while (var_4 >= 0);
+                    nextIdx = idx + 1;
+                } while (idx >= 0);
             }
         }
-        AtelSetCurrentCtrl(temp_19);
+        AtelSetCurrentCtrl(prevCtrl);
     }
 }
 
@@ -532,26 +542,22 @@ char *func_00139400(char *p) {
     return D_0030B900;
 }
 
-s32 _m2c_func_00139440_AtelChangeCurrentCtrl(s32) __asm__("AtelChangeCurrentCtrl");
-void _m2c_func_00139440_AtelSetCurrentCtrl(s32) __asm__("AtelSetCurrentCtrl");
-u16 *_m2c_func_00139440_func_00139400(s32) __asm__("func_00139400");
-extern u16 _m2c_func_00139440_D_0030B900 __asm__("D_0030B900");
-extern void *_m2c_func_00139440_D_0058E3D8 __asm__("D_0058E3D8");
-/* DEBT(CAST) */
+u16 *_atel_func_00139400(char *) __asm__("func_00139400");
+extern u16 _atel_D_0030B900 __asm__("D_0030B900");
 u16 *func_00139440(s32 arg0) {
-    s32 temp_17;
-    s32 temp_4;
+    s32 prevCtrl;
+    char *data;
     u16 *var_16;
     s32 var_2;
 
-    temp_17 = _m2c_func_00139440_AtelChangeCurrentCtrl(0);
-    temp_4 = (*(s32 *)((u8 *)(_m2c_func_00139440_D_0058E3D8) + (0x48)));
-    if (temp_4 != 0) {
-        var_16 = _m2c_func_00139440_func_00139400(temp_4);
+    prevCtrl = AtelChangeCurrentCtrl(0);
+    data = D_0058E3D8->p48;
+    if (data != 0) {
+        var_16 = _atel_func_00139400(data);
     } else {
-        var_16 = &_m2c_func_00139440_D_0030B900;
+        var_16 = &_atel_D_0030B900;
     }
-    _m2c_func_00139440_AtelSetCurrentCtrl(temp_17);
+    AtelSetCurrentCtrl(prevCtrl);
     if (arg0 != 0) {
         var_2 = *var_16;
         if (var_2 != 0) {
@@ -1052,10 +1058,13 @@ char *func_0013A2E8(char *p, int k) {
     return r;
 }
 
-s32 _m2c_func_0013A358_func_0013A2E8(s32, s32) __asm__("func_0013A2E8");
-/* DEBT(CAST) */
-s32 func_0013A358(void *arg0) {
-    return _m2c_func_0013A358_func_0013A2E8((*(s32 *)((u8 *)(arg0) + (4))), -1);
+typedef struct {
+    u32 pad0;
+    char *blob;
+} AtelBlobHolder;
+
+s32 func_0013A358(AtelBlobHolder *arg0) {
+    return (s32)func_0013A2E8(arg0->blob, -1);
 }
 
 CamInfo *func_0013A378(Actor *a, int id) {
@@ -1138,8 +1147,10 @@ void func_0013A568(u8 *d, const u8 *s) {
     func_0013A510(d, s);
 }
 
+extern EvGameState *_atel_cur_ctrl __asm__("D_0058E3D8");
+
 EvGameState *AtelGetCurCtrlWork(void) {
-    return (EvGameState *)D_0058E3D8; /* DEBT(CAST): same block seen through Sys3D8 */
+    return _atel_cur_ctrl;
 }
 
 EvGameState *AtelGetCtrlWork(int i) {

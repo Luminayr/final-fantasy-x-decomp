@@ -107,12 +107,15 @@ void MsDebugInfoRead(void) {
     }
 }
 
+extern int _ms_SetCountryName(void *) __asm__("MsSetCountryName");
+extern int _ms_FldGetScene(int, int *, int *, int *) __asm__("MsFldGetScene");
+
 void MsEnvInit(void)
 {
     char buf[0x80];
 
     if (FFXIsDebug()) {
-        ((int (*)(void *))MsSetCountryName)(D_00319438); /* DEBT(TYPE): funcs.h declares MsSetCountryName void; it returns int */
+        _ms_SetCountryName(D_00319438);
         if (D_00317316 == 1) {
             func_002F0008(buf, D_0056E048, D_00319438);
             S2_PcFileTblSet(buf, 0xD);
@@ -1112,7 +1115,7 @@ int MsBattleLabelExe(int a, int b, int c) {
     int b1;
     int b2;
 
-    if (MsBattleGetStatus() == 0 && MsFldGetScene(a, (int)&h, (int)&b1, (int)&b2) != 0) { /* DEBT(CAST): MsFldGetScene out-params declared as int */
+    if (MsBattleGetStatus() == 0 && _ms_FldGetScene(a, &h, &b1, &b2) != 0) {
         D_003172F0.f12 = 2;
         D_003172F0.h1986 = h;
         D_003172F0.pad1988[0] = b1; /* DEBT(TYPE): Rec172F0 in types.h has pad1988[2] at 0x1988 */

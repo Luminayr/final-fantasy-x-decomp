@@ -1,0 +1,93 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Node10518 {
+    void **vtbl;              /* 0x00 */
+    struct Node10518 *prev;   /* 0x04 */
+    struct Node10518 *next;   /* 0x08 */
+    struct Node10518 *tail;   /* 0x0C */
+    struct Node10518 *head;   /* 0x10 */
+    struct Node10518 *parent; /* 0x14 */
+    u16 child_count;          /* 0x18 */
+    u8 visit_id;              /* 0x1A */
+    u8 pad1B[5];              /* 0x1B */
+    float v20[4];             /* 0x20 */
+    float v30[4];             /* 0x30 */
+    float v40[4];             /* 0x40 */
+    float v50[2];             /* 0x50 */
+    s32 w58;                  /* 0x58 */
+    u16 h5C;                  /* 0x5C */
+    u8 b5E;                   /* 0x5E */
+} Node10518;
+
+typedef struct VisitCtx10518 {
+    Node10518 *node;          /* 0x00 */
+    u8 visited;               /* 0x04 */
+    u8 visit_id;              /* 0x05 */
+} VisitCtx10518;
+
+extern void *g_ptr_0048;
+extern void func_002DD0B0(float *dst, float *src);
+extern void *func_002B2F30(void *a0, u32 a1, u32 a2, s32 a3);
+extern void g_fn_10750(void *msg);
+
+static inline void iter_children(VisitCtx10518 *it)
+{
+    Node10518 *root = it->node;
+    Node10518 *n;
+
+    if (root->visit_id == it->visit_id) {
+        it->visited = 0;
+        return;
+    }
+    n = root->head;
+    while (n != root) {
+        it->node = n;
+        n = n->next;
+        ((void (*)(VisitCtx10518 *))it->node->vtbl[7])(it);
+    }
+    it->node = root;
+    root->visit_id = it->visit_id;
+    it->visited = 1;
+}
+
+void ovl_09199_01b10518(VisitCtx10518 *ctx)
+{
+    s32 col[4];
+    Node10518 *msg[4];
+
+    iter_children(ctx);
+
+    if (ctx->visited & 1) {
+        Node10518 *n = ctx->node;
+        float *v20 = n->v20;
+        if (n->w58 != 0) {
+            VU0_LQC2_INPUTS(30, n->v40, v20, n->v50);
+            VU0_LQC2(31, 0, v20);
+            VU0_LQC2_INPUTS(29, n->v50, n->v40, n->v50);
+            VU0_OP("vmuly.xyzw $vf30xyzw, $vf30xyzw, $vf29y");
+            VU0_OP("vadd.xyzw $vf31xyzw, $vf31xyzw, $vf30xyzw");
+            VU0_SQC2(31, 0, v20);
+            VU0_OP("vftoi0.xyzw $vf31xyzw, $vf31xyzw");
+            VU0_SQC2(31, 0, col);
+            VU0_OP("vaddy.x $vf29x, $vf29x, $vf29y");
+            VU0_SQC2(29, 0, n->v50);
+
+            if (n->v50[0] >= 0.999f) {
+                func_002DD0B0(v20, n->v30);
+                n->v50[0] = 0.0f;
+                n->w58--;
+            }
+
+            g_ptr_0048 = func_002B2F30(
+                g_ptr_0048,
+                (u32)(col[0] | (col[1] << 8) | (col[2] << 16) | (col[3] << 24)),
+                n->b5E,
+                0x80
+            );
+        } else if (n->h5C & 1) {
+            msg[0] = n;
+            g_fn_10750(msg);
+        }
+    }
+}

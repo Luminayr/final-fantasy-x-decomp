@@ -1,0 +1,297 @@
+#include "common.h"
+
+extern void func_01B0A8C8(void *);
+extern s32 func_00110B78(void *);
+extern void func_00110B80(void *, s32);
+extern void func_01B089A0(void *, void *);
+extern void func_01B087E0(void *, void *);
+extern void func_01B08250(void *, void *);
+extern void func_01B09230(void *);
+extern void func_01B09488(void *);
+extern void func_01B0D668(void *);
+extern void func_01B0A708(void *);
+extern void func_002DCE08(void *, void *, void *);
+extern void func_01B100E0(void *);
+extern void func_01B100A8(void *);
+extern void func_01B0E7F0(void *);
+extern void func_01B10950(void *);
+extern void func_00117E08(s32);
+extern void func_01B10AA8(void *);
+extern void func_01B109A0(void *);
+extern void func_01B0A350(void *);
+extern void func_01B0AA70(void *);
+extern void func_01B0A968(void *);
+extern void func_01B119A8(void *);
+
+extern u8 D_01B009F8[];
+extern u8 D_01B00A18[];
+extern u8 D_01B007D0[];
+extern u8 D_01B007A0[];
+extern void *D_01B00618;
+extern u8 D_01B12CF8[];
+extern void *D_01B12D24;
+
+typedef struct {
+    void *p00;
+    u8 *p04;
+} Ctx8A20;
+
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+    void *d;
+    void *e;
+    void *f;
+} Args6;
+
+typedef struct {
+    void *a;
+    void *b;
+    s32 c;
+    u8 d;
+} Args4B;
+
+typedef struct {
+    void *a;
+    float b;
+    s32 c;
+} Args3F;
+
+void func_01B08A20(Ctx8A20 *a0) {
+    float mat[16];
+    float vec[4];
+    union {
+        Args6 p;
+        Args4B pb;
+        Args3F pf;
+        struct {
+            u8 pad[0x10];
+            Args6 q;
+        } u;
+    } arg;
+    void *tmp0, *tmp1, *tmp2, *tmp3, *tmp4;
+    u8 *s = a0->p04;
+
+retry:
+    switch (*(u32 *)(s + 0x18)) {
+        case 0: {
+            Args6 *p = &arg.p;
+            Args4B *pb = &arg.pb;
+            Args3F *pf = &arg.pf;
+            u8 *s2 = s + 0x5970;
+            u8 *s3 = s + 0x5A10;
+            u8 *s4 = s + 0x6670;
+            u8 *s6 = s + 0x5D80;
+            u8 *s7 = s + 0x66D0;
+            float fz;
+
+            pb->b = D_01B009F8;
+            pb->c = 0x14;
+            arg.pb.a = s2;
+            arg.pb.d = 0;
+            func_01B0A8C8(p);
+
+            pb->b = D_01B009F8;
+            pb->c = 0x15;
+            arg.pb.a = s3;
+            arg.pb.d = 0;
+            func_01B0A8C8(p);
+
+            pb->b = D_01B009F8;
+            pb->c = 0x16;
+            arg.pb.a = s + 0x5AB0;
+            arg.pb.d = 0;
+            func_01B0A8C8(pb);
+
+            pb->b = D_01B009F8;
+            pb->c = 0x17;
+            arg.pb.a = s + 0x5B50;
+            arg.pb.d = 0;
+            func_01B0A8C8(p);
+
+            pb->b = D_01B009F8;
+            pb->c = 0x18;
+            arg.pb.a = s + 0x5BF0;
+            arg.pb.d = 0;
+            func_01B0A8C8(p);
+
+            *(s32 *)(s + 0x59E0) = 1;
+            func_00110B80(*(void **)(s + 0x59C8), func_00110B78(*(void **)(s + 0x59C8)) & ~0x30);
+            func_01B089A0(s + 0x600, s2);
+            func_01B087E0(s + 0x20, s2);
+            func_01B08250(s + 0x630, s3);
+
+            arg.p.a = s4;
+            p->b = D_01B00A18;
+            func_01B09230(p);
+
+            {
+                fz = 0.0f;
+                __asm__ volatile("" : "+f"(fz));
+                *(volatile float *)(s + 0x6690) = 255.0f;
+                *(volatile float *)(s + 0x66AC) = 128.0f;
+                *(volatile float *)(s + 0x6698) = 255.0f;
+                *(volatile float *)(s + 0x6694) = 255.0f;
+                *(volatile float *)(s + 0x669C) = 128.0f;
+                *(volatile float *)(s + 0x66A8) = fz;
+                *(volatile float *)(s + 0x66A4) = fz;
+                *(volatile float *)(s + 0x66A0) = fz;
+
+                {
+                    register float f2 __asm__("$f2") = 0.025f;
+                    arg.pf.a = s4;
+                    pf->b = f2;
+                    pf->c = 1;
+                    func_01B09488(p);
+                }
+            }
+
+            arg.p.a = s6;
+            p->b = D_01B009F8;
+            func_01B0D668(p);
+
+            {
+                register float f1 __asm__("$f1") = -1000.0f;
+                register Args6 *a0p __asm__("$4") = p;
+                register float f0 __asm__("$f0") = 1.0f;
+                __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0));
+                *(volatile float *)&vec[1] = fz;
+                *(volatile float *)&vec[2] = f1;
+                *(volatile float *)&vec[3] = f0;
+                arg.p.a = s2;
+                *(volatile float *)&vec[0] = fz;
+                arg.p.b = mat;
+                func_01B0A708(a0p);
+                {
+                    register float *vp __asm__("$6") = vec;
+                    __asm__ volatile("" : "+r"(vp));
+                    func_002DCE08(s + 0x5DA0, mat, vp);
+                }
+            }
+
+            {
+                register void *e __asm__("$5") = D_01B00618;
+                register void *c __asm__("$3") = D_01B007D0;
+                Args6 *q;
+                __asm__ volatile("" : "+r"(e), "+r"(c));
+                q = &arg.u.q;
+                arg.u.q.d = s6;
+                q->b = D_01B009F8;
+                q->c = c;
+                arg.u.q.e = e;
+                arg.u.q.a = s7;
+                arg.u.q.f = 0;
+                func_01B100E0(q);
+            }
+
+            arg.p.a = s7;
+            arg.p.b = 0;
+            func_01B100A8(p);
+
+            *(s32 *)(s + 0x1C) = 30;
+            *(u32 *)(s + 0x18) = 20;
+            goto retry;
+        }
+        case 20:
+            if (*(s32 *)(s + 0x1C) <= 0) {
+                *(s32 *)(s + 0x1C) = 130;
+                *(u32 *)(s + 0x18) = 10;
+                goto retry;
+            }
+            break;
+        case 10:
+            if (*(s32 *)(s + 0x1C) <= 0) {
+                Args6 *p = &arg.p;
+                u8 *s2 = s + 0x5DB0;
+                u8 *s3 = s + 0x61D0;
+                arg.p.a = s2;
+                p->b = D_01B009F8;
+                func_01B0D668(p);
+
+                {
+                    register float f0 __asm__("$f0") = 1.0f;
+                    __asm__ volatile("" : "+f"(f0));
+                    {
+                        register void *c __asm__("$2") = D_01B007D0;
+                        register float f1 __asm__("$f1") = 0.3f;
+                        __asm__ volatile("" : "+f"(f1));
+                        *(void * volatile *)&arg.p.a = s3;
+                        {
+                            register void *d __asm__("$5") = s + 0x5D80;
+                            *(volatile float *)(s + 0x5DD8) = f0;
+                            {
+                                register void *e __asm__("$3") = D_01B007A0;
+                                *(volatile float *)(s + 0x5DDC) = f1;
+                                *(void * volatile *)&p->b = D_01B009F8;
+                                *(void * volatile *)&p->c = c;
+                                *(void * volatile *)&arg.p.d = d;
+                                *(void * volatile *)&p->e = e;
+                                *(void * volatile *)&arg.p.f = s2;
+                                *(float *)(s + 0x5DD4) = f0;
+                                *(float *)(s + 0x5DD0) = f0;
+                                func_01B0E7F0(p);
+                            }
+                        }
+                    }
+                }
+
+                {
+                    register void *d __asm__("$6") = D_01B12D24;
+                    *(void * volatile *)&p->b = D_01B00A18;
+                    *(void * volatile *)&arg.p.a = s + 0x6420;
+                    {
+                        register void *e __asm__("$5") = D_01B12CF8;
+                        arg.p.c = s3;
+                        arg.p.d = d;
+                        p->e = e;
+                        arg.p.f = 0;
+                        func_01B10950(p);
+                    }
+                }
+
+                *(s32 *)(s + 0x48) = 10000;
+                *(s32 *)(s + 0x1C) = 220;
+                (*(u32 *)(s + 0x18))++;
+                *(s32 *)(s + 0x618) = 10000;
+            }
+            break;
+        case 11:
+            if (*(s32 *)(s + 0x1C) == 0) {
+                func_00117E08(90);
+                func_00110B80(*(void **)(s + 0x59C8), 0);
+                *(s32 *)(s + 0x1C) = 60;
+                (*(u32 *)(s + 0x18))++;
+            }
+            break;
+        case 12:
+            if (*(s32 *)(s + 0x1C) == 0) {
+                if ((*(s32 *)(s + 0x6508) & 4) == 0) {
+                    u8 *s0 = s + 0x6420;
+                    tmp0 = s0;
+                    func_01B10AA8(&tmp0);
+                    tmp1 = s0;
+                    func_01B109A0(&tmp1);
+                }
+                *(u32 *)(s + 0x18) = 10000;
+                goto retry;
+            }
+            break;
+        case 10000: {
+            Args3F *pf = &arg.pf;
+            u8 *s0 = s + 0x5970;
+            pf->b = 1.0f;
+            arg.pf.a = s0;
+            arg.pf.c = 0;
+            func_01B0A350(pf);
+            tmp2 = s0;
+            func_01B0AA70(&tmp2);
+            tmp3 = s0;
+            func_01B0A968(&tmp3);
+            tmp4 = a0->p00;
+            func_01B119A8(&tmp4);
+            break;
+        }
+    }
+    (*(s32 *)(s + 0x1C))--;
+}

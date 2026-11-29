@@ -852,12 +852,15 @@ void func_002394F0(void) { func_002253E8(0x15); }
 
 INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_237888", func_002394F8);
 
+extern int _tk_RestartSelFileWindow(Task *) __asm__("TkMenuRestartSelFileWindow");
+extern void _tk_func_00225920(void) __asm__("func_00225920");
+
 void func_002395F8(void)
 {
     Task *t;
 
     if (D_00693FD0 != 0) {
-        ((int (*)(Task *))TkMenuRestartSelFileWindow)(D_00693FD0); /* DEBT(CAST): the original call site sees an int-returning declaration */
+        _tk_RestartSelFileWindow(D_00693FD0);
         t = D_00693FD0;
         t->state = 0;
         t->b45 = 0;
@@ -880,7 +883,7 @@ void func_00239638(void)
             }
         }
         D_00693FD4->x34 = D_00693FD4->x32;
-        ((int (*)(Task *))TkMenuRestartSelFileWindow)(D_00693FD4);
+        _tk_RestartSelFileWindow(D_00693FD4);
         D_00693FD4->state = 0;
         D_00693FD4->b45 = 0;
     }
@@ -896,7 +899,7 @@ void func_002396F8(void)
     func_002492F0();
     func_002492F0();
     func_00225A38();
-    ((void (*)(void))func_00225920)(); /* DEBT(CAST): the original call site sees a void declaration */
+    _tk_func_00225920();
     func_00226018(D_00326110.x, D_00326110.y, D_00694084);
     if (D_00693FD0 != 0) {
         func_00237F28(D_00693FD0, 1);

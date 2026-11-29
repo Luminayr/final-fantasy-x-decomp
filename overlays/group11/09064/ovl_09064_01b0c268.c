@@ -1,0 +1,39 @@
+#include "common.h"
+
+typedef struct Elem0630 {
+    u8 pad[0x140];
+} Elem0630;
+
+extern u8 D_01B05630[];
+extern float D_01B00410[4][4];
+extern u8 D_01B00630[];
+
+extern void func_01B0E250(void *a0);
+extern void func_01B0E490(void *a0, float f12, float f13, float f14, float f15, float f16);
+extern void func_00103788(s32 a0);
+extern void func_002B2730(s32 a0);
+
+void ovl_09064_01b0c268(s32 stop_idx, float alpha)
+{
+    s32 i;
+    float div = 2.0f;
+
+    func_01B0E250(D_01B05630);
+    for (i = 0; i < 8; i++) {
+        float scale = (float)(i / 4 + 1);
+        func_01B0E490(
+            D_01B00630 + i * 0x140,
+            alpha / div,
+            D_01B00410[i % 4][0] * 4.0f * scale + (-1.0f),
+            D_01B00410[i % 4][1] * 4.0f * scale + (-1.0f),
+            D_01B00410[i % 4][2] * 4.0f * scale + 1.0f,
+            D_01B00410[i % 4][3] * 4.0f * scale + 1.0f
+        );
+        div += 1.0f;
+        if (i == stop_idx) {
+            func_00103788(1);
+            func_002B2730(0);
+            func_01B0E250(D_01B05630);
+        }
+    }
+}

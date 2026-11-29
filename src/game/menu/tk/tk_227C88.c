@@ -8,11 +8,14 @@
 #include "ffx/r5.h"
 #include "ffx/u4.h"
 
+extern void _tk_TOSeqGetPoint(int, const char *, s32 *, s32 *) __asm__("TOSeqGetPoint");
+extern void _tk_func_00226FE0(FlagRec *) __asm__("func_00226FE0");
+
 void func_00227C88(int p, int x, int y)
 {
     s32 v[2];
 
-    TOSeqGetPoint(1, D_005713D0, (s16 *)&v[0], (s16 *)&v[1]); /* DEBT(CAST): filled as words here */
+    _tk_TOSeqGetPoint(1, D_005713D0, &v[0], &v[1]);
     func_00226E10(p + 0x60, x, 0xD5);
     func_00226E10(p + 0x60 + v[0], x, 0xD6);
     func_00226D00(p + D_00326278[0] - D_00326280[0] + 0x60, x + D_00326278[1] - D_00326280[1], y, 0x25);
@@ -195,7 +198,7 @@ void func_00228240(int x, int y, int item, int count, int max_count, int unit_pr
     plate = _tk_D_003261E8;
     plate.rect[0] = x;
     plate.rect[1] = y;
-    func_00226FE0((void *)&plate); /* DEBT(CAST): FlagRec* vs s16* */
+    _tk_func_00226FE0(&plate);
 
     plate = D_00326200;
     plate.rect[0] = D_00326200.rect[0] + x - _tk_D_003261E8.rect[0];
@@ -222,7 +225,7 @@ void func_00228240(int x, int y, int item, int count, int max_count, int unit_pr
     px = x + D_00326240[0] - _tk_D_003261E8.rect[0];
     py = y + D_00326240[1] - _tk_D_003261E8.rect[1];
     func_00226210(px, py, 0x14);
-    TOSeqGetPoint(1, D_005713D0, (s16 *)&pt0, (s16 *)&pt1); /* DEBT(CAST): filled as words here */
+    _tk_TOSeqGetPoint(1, D_005713D0, &pt0, &pt1);
     func_00226E10(px + D_00326248[0] + 0x60, py + D_00326248[1], 0xD5);
     func_00226E10(px + D_00326248[0] + 0x60 + pt0, py + D_00326248[1], 0xD6);
     func_00226E10(px + D_00326250[0] + 0x60, py + D_00326250[1], 0xD5);
@@ -254,7 +257,7 @@ void TkMn2WeaponBuySellWindow(int x, int y, int item, int price, int gil)
     plate = D_00326118;
     plate.rect[0] = x;
     plate.rect[1] = y;
-    func_00226FE0((void *)&plate); /* DEBT(CAST): FlagRec* vs s16* */
+    _tk_func_00226FE0(&plate);
 
     plate = D_00326130;
     plate.rect[0] = D_00326130.rect[0] + x - D_00326118.rect[0];
@@ -270,7 +273,7 @@ void TkMn2WeaponBuySellWindow(int x, int y, int item, int price, int gil)
     px = x + D_003260E8[0] - D_00326118.rect[0];
     py = y + D_003260E8[1] - D_00326118.rect[1];
     func_00226210(px, py, 0x14);
-    TOSeqGetPoint(1, D_005713D0, (s16 *)&pt0, (s16 *)&pt1); /* DEBT(CAST): filled as words here */
+    _tk_TOSeqGetPoint(1, D_005713D0, &pt0, &pt1);
     func_00226E10(px + D_003260D0[0] + 0x60, py + D_003260D0[1], 0xD5);
     func_00226E10(px + D_003260D0[0] + 0x60 + pt0, py + D_003260D0[1], 0xD6);
     func_00226E10(px + D_003260D8[0] + 0x60, py + D_003260D8[1], 0xD5);

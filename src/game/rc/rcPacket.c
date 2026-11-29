@@ -219,7 +219,62 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     pkt->cur = cur;
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcPacket", func_00190230);
+extern void func_002DCFD8(float *, float *, float);
+extern int func_002DD9B0(float *);
+
+void func_00190230(R2Pkt *pkt, float *verts, int n, float *col, float *mat)
+{
+    float m[16];
+    float v[4];
+    s32 itmp[4];
+    R2Qw *cur = pkt->cur;
+    int flag = 0;
+    int i;
+    u64 prim;
+
+    func_002DCE38(m, D_003142A0, mat);
+    func_002DCE38(m, D_00314260, m);
+    cur->d.lo = 0x1000000000000001UL;
+    cur->d.hi = 1;
+    cur++;
+    cur->w[0] = (s32)col[0];
+    cur->w[1] = (s32)col[1];
+    cur->w[2] = (s32)col[2];
+    cur->w[3] = (s32)col[3];
+    cur++;
+    {
+        register u64 p42 __asm__("$7") = 0x42;
+        prim = ((s32)col[3] != 0x80) ? p42 : 0xC2;
+        cur->d.hi = 5;
+        cur->d.lo = (u64)n | 0x0000400000000000UL | (prim << 47) | 0x1000000000000000UL;
+    }
+    cur++;
+    for (i = 0; i < n; i++) {
+        VU0_LQC2(31, 0, (float *)((i << 4) + (u32)verts));
+        VU0_SQC2(31, 0, v);
+        v[3] = 1.0f;
+        func_002DCE08(v, m, v);
+        flag <<= 1;
+        func_002DCFD8(v, v, v[3]);
+        flag |= func_002DD9B0(v);
+        flag &= 3;
+        if (flag == 0) {
+            register s32 *ip = itmp;
+            __asm__("" : "+r"(ip));
+            VU0_LQC2(31, 0, v);
+            VU0_OP("vftoi4.xyzw $vf31, $vf31");
+            VU0_SQC2(31, 0, ip);
+            cur->w[0] = itmp[0];
+            cur->w[1] = itmp[1];
+            cur->w[2] = 0;
+            cur->w[3] = 0;
+        } else {
+            cur->w[3] = 0x8000;
+        }
+        cur++;
+    }
+    pkt->cur = cur;
+}
 
 INCLUDE_ASM("build/ee_asm/game/rc/rcPacket", func_00190408);
 

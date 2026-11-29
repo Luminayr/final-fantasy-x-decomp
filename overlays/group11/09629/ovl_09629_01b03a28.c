@@ -1,0 +1,86 @@
+#include "common.h"
+
+typedef struct {
+    float v00[4];             /* 0x00 (0) */
+    float pad10[4];           /* 0x10 */
+    float v20[4];             /* 0x20 (32) */
+    float v30[4];             /* 0x30 (48) */
+    float v40[4];             /* 0x40 (64) */
+    float v50[4];             /* 0x50 (80) */
+    float v60[4];             /* 0x60 (96) */
+    float v70[4];             /* 0x70 (112) */
+    float v80[4];             /* 0x80 (128) */
+    float v90[4];             /* 0x90 (144) */
+    float vA0[4];             /* 0xA0 (160) */
+    s32 wB0;                  /* 0xB0 (176) */
+    s32 wB4;                  /* 0xB4 (180) */
+    u8 subB8[0x18];           /* 0xB8 (184) */
+    s32 wD0;                  /* 0xD0 (208) */
+} Obj3A28;
+
+extern u8 g_fn_36e0[];
+extern u8 g_sym_0a20[];
+
+extern void func_01B0D050(void *msg);
+extern void func_01B0D458(void *msg);
+extern void func_00106700(s32 idx, float *out);
+extern void func_002DD038(float *dst, float *a, float *b);
+extern void func_001065A8(s32 idx, float *out);
+extern void func_002DCEC8(float *dst, float *src);
+
+void ovl_09629_01b03a28(Obj3A28 *o)
+{
+    float tmp[4];             /* sp+0x00 */
+    void *msg[3];             /* sp+0x10 */
+    void **p = msg;
+
+    p[1] = g_fn_36e0;
+    msg[0] = o->subB8;
+    msg[2] = o;
+    func_01B0D050(p);
+
+    msg[0] = g_sym_0a20;
+    msg[1] = o->subB8;
+    func_01B0D458(p);
+
+    func_00106700(3, o->v00);
+    tmp[0] = 0.3f;
+    tmp[1] = 0.3f;
+    tmp[2] = 0.3f;
+    tmp[3] = 0.3f;
+    func_002DD038(o->v20, tmp, o->v00);
+
+    func_00106700(2, o->v30);
+    tmp[0] = 0.45f;
+    tmp[1] = 0.15f;
+    tmp[2] = 0.1f;
+    tmp[3] = 1.0f;
+    func_002DD038(o->v40, tmp, o->v30);
+
+    func_00106700(1, o->v90);
+    tmp[0] = 0.0f;
+    tmp[1] = 0.0f;
+    tmp[2] = 0.0f;
+    tmp[3] = 1.0f;
+    func_002DD038(o->vA0, tmp, o->v90);
+
+    func_00106700(0, o->v70);
+    tmp[0] = 0.0f;
+    tmp[1] = 0.0f;
+    tmp[2] = 0.0f;
+    tmp[3] = 1.0f;
+    func_002DD038(o->v80, tmp, o->v70);
+
+    func_001065A8(2, o->v50);
+    func_002DCEC8(o->v50, o->v50);
+
+    o->v60[0] = 0.5f;
+    o->v60[1] = -1.0f;
+    o->v60[2] = 0.0f;
+    o->v60[3] = 1.0f;
+    func_002DCEC8(o->v60, o->v60);
+
+    o->wB0 = 0;
+    o->wB4 = 0;
+    o->wD0 = 0;
+}

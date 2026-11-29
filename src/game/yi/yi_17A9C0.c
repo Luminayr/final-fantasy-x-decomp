@@ -77,7 +77,65 @@ int func_0017AAE8(Obj17A110 *o) {
     o->w50 = 0;
 }
 
-/* DEBT(CAST) */
+typedef struct {
+    u8 pad00[0x50];
+    float v50[4];
+    float v60[4];
+    float v70[4];
+    u16 h80;
+    u16 h82;
+    u16 h84;
+} YiSaveAB40;
+
+typedef struct {
+    u16 h00;
+    u16 h02;
+    u16 h04;
+    u8 pad06[0x4A];
+    float v50[4];
+    float v60[4];
+    float v70[4];
+} YiStateAB40;
+
+typedef struct {
+    float v00[4];
+    float v10[4];
+    float v20[4];
+    u16 h30;
+    u16 h32;
+    u16 pad34;
+    u16 h36;
+    float f38;
+    float f3C;
+    u8 pad40[8];
+    s32 w48;
+} YiSaveAC10;
+
+typedef struct {
+    u16 h00;
+    u16 h02;
+    s32 w04;
+    u8 pad08[8];
+    float v10[4];
+    float v20[4];
+    float v30[4];
+    float f40;
+    float f44;
+    u32 pad48;
+    s32 w4C;
+} YiStateAC10;
+
+typedef struct {
+    s32 w00;
+    s32 w04;
+    s32 w08;
+    s32 w0C;
+    s32 w10;
+    s32 w14;
+    u8 pad18[8];
+    s64 d20;
+} YiCopyAD78;
+
 void func_0017AB10(float *arg0, float *arg1) {
     float *var_4;
     float *var_5;
@@ -90,56 +148,64 @@ void func_0017AB10(float *arg0, float *arg1) {
     do {
         temp_f0 = *var_5;
         var_2 -= 1;
-        var_5 = (float *)((u8 *)var_5 + (4));
+        var_5++;
         *var_4 = temp_f0;
-        var_4 = (float *)((u8 *)var_4 + (4));
+        var_4++;
     } while (var_2 >= 0);
 }
 
-/* DEBT(CAST) */
 void func_0017AB40(void *arg0, void *arg1) {
-    (*(u16 *)((u8 *)(arg0) + (0x80))) = (u16) (*(u16 *)((u8 *)(arg1) + (0)));
-    (*(u16 *)((u8 *)(arg0) + (0x82))) = (u16) (*(u16 *)((u8 *)(arg1) + (2)));
-    (*(u16 *)((u8 *)(arg0) + (0x84))) = (u16) (*(u16 *)((u8 *)(arg1) + (4)));
-    func_0017AB10(arg0 + 0x50, arg1 + 0x50);
-    func_0017AB10(arg0 + 0x60, arg1 + 0x60);
-    func_0017AB10(arg0 + 0x70, arg1 + 0x70);
+    YiSaveAB40 *dst = arg0;
+    YiStateAB40 *src = arg1;
+
+    dst->h80 = src->h00;
+    dst->h82 = src->h02;
+    dst->h84 = src->h04;
+    func_0017AB10(dst->v50, src->v50);
+    func_0017AB10(dst->v60, src->v60);
+    func_0017AB10(dst->v70, src->v70);
 }
 
-/* DEBT(CAST) */
 void func_0017ABA8(void *arg0, void *arg1) {
-    (*(u16 *)((u8 *)(arg0) + (0))) = (u16) (*(u16 *)((u8 *)(arg1) + (0x80)));
-    (*(u16 *)((u8 *)(arg0) + (2))) = (u16) (*(u16 *)((u8 *)(arg1) + (0x82)));
-    (*(u16 *)((u8 *)(arg0) + (4))) = (u16) (*(u16 *)((u8 *)(arg1) + (0x84)));
-    func_0017AB10(arg0 + 0x50, arg1 + 0x50);
-    func_0017AB10(arg0 + 0x60, arg1 + 0x60);
-    func_0017AB10(arg0 + 0x70, arg1 + 0x70);
+    YiStateAB40 *dst = arg0;
+    YiSaveAB40 *src = arg1;
+
+    dst->h00 = src->h80;
+    dst->h02 = src->h82;
+    dst->h04 = src->h84;
+    func_0017AB10(dst->v50, src->v50);
+    func_0017AB10(dst->v60, src->v60);
+    func_0017AB10(dst->v70, src->v70);
 }
 
-/* DEBT(CAST) */
 void func_0017AC10(void *arg0, void *arg1) {
-    (*(u16 *)((u8 *)(arg0) + (0x30))) = (u16) (*(u16 *)((u8 *)(arg1) + (0)));
-    (*(u16 *)((u8 *)(arg0) + (0x32))) = (u16) (*(u16 *)((u8 *)(arg1) + (2)));
-    (*(u16 *)((u8 *)(arg0) + (0x36))) = (u16) (*(s32 *)((u8 *)(arg1) + (4)));
-    (*(float *)((u8 *)(arg0) + (0x38))) = (float) (*(float *)((u8 *)(arg1) + (0x40)));
-    (*(float *)((u8 *)(arg0) + (0x3C))) = (float) (*(float *)((u8 *)(arg1) + (0x44)));
-    (*(s32 *)((u8 *)(arg0) + (0x48))) = (s32) (*(s32 *)((u8 *)(arg1) + (0x4C)));
-    func_0017AB10(arg0, arg1 + 0x10);
-    func_0017AB10(arg0 + 0x10, arg1 + 0x20);
-    func_0017AB10(arg0 + 0x20, arg1 + 0x30);
+    YiSaveAC10 *dst = arg0;
+    YiStateAC10 *src = arg1;
+
+    dst->h30 = src->h00;
+    dst->h32 = src->h02;
+    dst->h36 = src->w04;
+    dst->f38 = src->f40;
+    dst->f3C = src->f44;
+    dst->w48 = src->w4C;
+    func_0017AB10(dst->v00, src->v10);
+    func_0017AB10(dst->v10, src->v20);
+    func_0017AB10(dst->v20, src->v30);
 }
 
-/* DEBT(CAST) */
 void func_0017AC88(void *arg0, void *arg1) {
-    (*(u16 *)((u8 *)(arg0) + (0))) = (u16) (*(u16 *)((u8 *)(arg1) + (0x30)));
-    (*(float *)((u8 *)(arg0) + (0x40))) = (float) (*(float *)((u8 *)(arg1) + (0x38)));
-    (*(u16 *)((u8 *)(arg0) + (2))) = (u16) (*(u16 *)((u8 *)(arg1) + (0x32)));
-    (*(float *)((u8 *)(arg0) + (0x44))) = (float) (*(float *)((u8 *)(arg1) + (0x3C)));
-    (*(s32 *)((u8 *)(arg0) + (4))) = (s32) (*(u16 *)((u8 *)(arg1) + (0x36)));
-    (*(s32 *)((u8 *)(arg0) + (0x4C))) = (s32) (*(s32 *)((u8 *)(arg1) + (0x48)));
-    func_0017AB10(arg0 + 0x10, arg1);
-    func_0017AB10(arg0 + 0x20, arg1 + 0x10);
-    func_0017AB10(arg0 + 0x30, arg1 + 0x20);
+    YiStateAC10 *dst = arg0;
+    YiSaveAC10 *src = arg1;
+
+    dst->h00 = src->h30;
+    dst->f40 = src->f38;
+    dst->h02 = src->h32;
+    dst->f44 = src->f3C;
+    dst->w04 = src->h36;
+    dst->w4C = src->w48;
+    func_0017AB10(dst->v10, src->v00);
+    func_0017AB10(dst->v20, src->v10);
+    func_0017AB10(dst->v30, src->v20);
 }
 
 typedef struct { u8 b[4]; } B4;
@@ -160,26 +226,30 @@ void func_0017AD00(u8 *a, u8 *b) {
     } while (i >= 0);
 }
 
-/* DEBT(CAST) */
 void func_0017AD78(void *arg0, void *arg1) {
-    (*(s32 *)((u8 *)(arg0) + (0))) = (s32) (*(s32 *)((u8 *)(arg1) + (0)));
-    (*(s64 *)((u8 *)(arg0) + (0x20))) = (s64) (*(s64 *)((u8 *)(arg1) + (0x20)));
-    (*(s32 *)((u8 *)(arg0) + (4))) = (s32) (*(s32 *)((u8 *)(arg1) + (4)));
-    (*(s32 *)((u8 *)(arg0) + (8))) = (s32) (*(s32 *)((u8 *)(arg1) + (8)));
-    (*(s32 *)((u8 *)(arg0) + (0xC))) = (s32) (*(s32 *)((u8 *)(arg1) + (0xC)));
-    (*(s32 *)((u8 *)(arg0) + (0x10))) = (s32) (*(s32 *)((u8 *)(arg1) + (0x10)));
-    (*(s32 *)((u8 *)(arg0) + (0x14))) = (s32) (*(s32 *)((u8 *)(arg1) + (0x14)));
+    YiCopyAD78 *dst = arg0;
+    YiCopyAD78 *src = arg1;
+
+    dst->w00 = src->w00;
+    dst->d20 = src->d20;
+    dst->w04 = src->w04;
+    dst->w08 = src->w08;
+    dst->w0C = src->w0C;
+    dst->w10 = src->w10;
+    dst->w14 = src->w14;
 }
 
-/* DEBT(CAST) */
 void func_0017ADB8(void *arg0, void *arg1) {
-    (*(s32 *)((u8 *)(arg0) + (0))) = (s32) (*(s32 *)((u8 *)(arg1) + (0)));
-    (*(s64 *)((u8 *)(arg0) + (0x20))) = (s64) (*(s64 *)((u8 *)(arg1) + (0x20)));
-    (*(s32 *)((u8 *)(arg0) + (4))) = (s32) (*(s32 *)((u8 *)(arg1) + (4)));
-    (*(s32 *)((u8 *)(arg0) + (8))) = (s32) (*(s32 *)((u8 *)(arg1) + (8)));
-    (*(s32 *)((u8 *)(arg0) + (0xC))) = (s32) (*(s32 *)((u8 *)(arg1) + (0xC)));
-    (*(s32 *)((u8 *)(arg0) + (0x10))) = (s32) (*(s32 *)((u8 *)(arg1) + (0x10)));
-    (*(s32 *)((u8 *)(arg0) + (0x14))) = (s32) (*(s32 *)((u8 *)(arg1) + (0x14)));
+    YiCopyAD78 *dst = arg0;
+    YiCopyAD78 *src = arg1;
+
+    dst->w00 = src->w00;
+    dst->d20 = src->d20;
+    dst->w04 = src->w04;
+    dst->w08 = src->w08;
+    dst->w0C = src->w0C;
+    dst->w10 = src->w10;
+    dst->w14 = src->w14;
 }
 
 void func_0017ADF8(V2Save17AE *save, V2State17AE *state) {

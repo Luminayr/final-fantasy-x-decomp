@@ -30,48 +30,70 @@ void _m2c_func_002CD590(void *, void *) __asm__("func_002CD590");
 void _m2c_func_002CEFE8(void *, void *) __asm__("func_002CEFE8");
 void func_002B52C0(void *, void *, void *);
 
-/* DEBT(CAST) */
+typedef struct {
+    u32 pad0[4];
+    void *mat4;
+    u32 pad14[2];
+    void *mat7;
+} OpDrawCtx;
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+    s32 w;
+} OpPos4;
+
+typedef struct {
+    u8 pad0[0x18];
+    u32 tblOff;
+} OpResHdr;
+
 void func_002CEC08(void *a0, void *a1, void *a2) {
     u_long128 q[4];
+    OpDrawCtx *ctx = a1;
+    OpPos4 *pos = a2;
     register s32 _one3 __asm__("$3");
 
     UNIT_MAT(q);
     _one3 = 0x3F800000;
-    ((s32 *)a2)[3] = _one3;
-    func_002DCE08(&q[3], &D_004F3FD0, a2);
+    pos->w = _one3;
+    func_002DCE08(&q[3], &D_004F3FD0, pos);
     func_002DCE38(q, &D_004F4010, q);
-    ((void **)a1)[7] = 0;
-    ((void **)a1)[4] = q;
-    _m2c_func_002CD590(a0, a1);
+    ctx->mat7 = 0;
+    ctx->mat4 = q;
+    _m2c_func_002CD590(a0, ctx);
 }
 
-/* DEBT(CAST) */
 void func_002CEC98(void *a0, void *a1, void *a2) {
     u_long128 q[4];
+    OpDrawCtx *ctx = a1;
+    OpPos4 *pos = a2;
     register s32 _one3 __asm__("$3");
 
     UNIT_MAT(q);
     _one3 = 0x3F800000;
-    ((s32 *)a2)[3] = _one3;
-    func_002DCE08(&q[3], &D_004F3FD0, a2);
+    pos->w = _one3;
+    func_002DCE08(&q[3], &D_004F3FD0, pos);
     func_002DCE38(q, &D_004F4010, q);
-    ((void **)a1)[4] = q;
-    ((void **)a1)[7] = q;
-    _m2c_func_002CEFE8(a0, a1);
+    ctx->mat4 = q;
+    ctx->mat7 = q;
+    _m2c_func_002CEFE8(a0, ctx);
 }
 
-/* DEBT(CAST) */
 void func_002CED28(void *a0, void *a1, void *a2, void *a3) {
     u_long128 q[4];
+    OpDrawCtx *ctx = a1;
+    OpPos4 *pos = a2;
 
     UNIT_MAT(q);
     func_002B52C0(q, q, a3);
-    ((s32 *)a2)[3] = 0x3F800000;
-    func_002DCE08(&q[3], &D_004F3FD0, a2);
+    pos->w = 0x3F800000;
+    func_002DCE08(&q[3], &D_004F3FD0, pos);
     func_002DCE38(q, &D_004F4010, q);
-    ((void **)a1)[4] = q;
-    ((void **)a1)[7] = q;
-    _m2c_func_002CEFE8(a0, a1);
+    ctx->mat4 = q;
+    ctx->mat7 = q;
+    _m2c_func_002CEFE8(a0, ctx);
 }
 
 void func_002CEDD8(int address, s64 value, int first, int last) {
@@ -113,26 +135,26 @@ void func_002CEED8(s32 a, s32 b) {
     func_002CEE60(a, b);
 }
 
-/* DEBT(CAST) */
 void func_002CEEE0(void *arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
-    s16 *var_11;
-    s32 var_10;
-    register u32 temp_2 __asm__("$2");
-    void *temp_9;
+    W10TextureTable *table = arg0;
+    s16 *entry;
+    s32 count;
+    register u32 word __asm__("$2");
+    W10TexturePacket *packet;
     u32 s2 = arg2 << 5;
     u32 s4 = arg4 << 5;
 
-    var_10 = M2C_FIELD(arg0, s16 *, 6);
-    var_11 = (s16 *)((u8 *)arg0 + 0x10);
-    for (; var_10 > 0; var_10--, var_11 += 4) {
-        temp_9 = (u8 *)arg0 + *var_11;
-        temp_2 = M2C_FIELD(temp_9, u32 *, 0x10);
-        if ((temp_2 & 0x3FFF) == arg1) {
-            M2C_FIELD(temp_9, u32 *, 0x10) = (temp_2 & 0xFFFFFC00) | arg3;
+    count = table->count;
+    entry = &table->entries[0][0];
+    for (; count > 0; count--, entry += 4) {
+        packet = (W10TexturePacket *)((u8 *)arg0 + *entry);
+        word = packet->tag.words[0];
+        if ((word & 0x3FFF) == arg1) {
+            packet->tag.words[0] = (word & 0xFFFFFC00) | arg3;
         }
-        temp_2 = M2C_FIELD(temp_9, u32 *, 0x14);
-        if ((temp_2 & 0x7FFE0) == s2) {
-            M2C_FIELD(temp_9, u32 *, 0x14) = (temp_2 & 0xFFF8001F) | s4;
+        word = packet->tag.words[1];
+        if ((word & 0x7FFE0) == s2) {
+            packet->tag.words[1] = (word & 0xFFF8001F) | s4;
         }
     }
 }
@@ -145,12 +167,12 @@ int func_002CEF70(W10SoundVoice *voice)
     return (multiplier * (s16)voice->header.half[1] + 7) * 16;
 }
 
-/* DEBT(CAST) */
 void *func_002CEF98(u8 *resource, int index) {
+    OpResHdr *hdr = (OpResHdr *)resource;
     u32 entryAddress;
     s32 value;
 
-    entryAddress = *(u32 *)(resource + 0x18);
+    entryAddress = hdr->tblOff;
     if (entryAddress > 0xFFFFF) {
         entryAddress += index * 4;
         value = *(s32 *)entryAddress;

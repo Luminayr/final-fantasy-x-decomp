@@ -316,5 +316,20 @@
         }
       }
     ]
+  },
+  {
+    "src": "ovl_09208_01b0c458.c",
+    "containers": [
+      9208
+    ],
+    "text_start": "0x01B0C458",
+    "text_end": "0x01B0C710",
+    "functions": 1,
+    "discovered_code_bytes": 696,
+    "syms": {
+      "func_01B137F8": "0x01B137F8",
+      "func_01B138D8": "0x01B138D8",
+      "func_01B1CFE0": "0x01B1CFE0"
+    }
   }
 ]

@@ -15,6 +15,10 @@ extern char D_00568F30[];
 extern char D_00568F38[];
 extern char D_00568F40[];
 void func_00100108(void *);
+extern void _chr_SgRealloc(void *, int) __asm__("SgRealloc");
+extern void _chr_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
+extern void _chr_SgRealloc(void *, int) __asm__("SgRealloc");
+extern void _chr_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
 
 typedef struct {
     u16 h00;
@@ -893,7 +897,7 @@ void Ch_ChrMemHeapSet(void)
 {
     void *h = user_malloc(0x1000, 6, D_00568F00, 0x31A);
 
-    SgRealloc((s32)h, 0); /* DEBT(TYPE): handle passed as int */
+    _chr_SgRealloc(h, 0);
     func_0011BB08(h, D_00569320, -1);
     Sg_MemSetMoveHeapStartAddr((s32)h);
 }
@@ -905,7 +909,7 @@ void Ch_DisposeAll(void)
     if (D_00300664 != 0) {
         for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
             if (p->active) {
-                Ch_Dispose((int)p); /* DEBT(CAST): prototype takes the character as int */
+                _chr_Ch_Dispose(p);
             }
         }
         func_0011D590((s32)D_00300664, 6);

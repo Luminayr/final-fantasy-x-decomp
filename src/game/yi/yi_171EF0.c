@@ -102,6 +102,12 @@ int func_00172188(char *path)
     return size;
 }
 
+extern int _yi_func_002FCB20(int, s32, int) __asm__("func_002FCB20");
+extern void _yi_func_0017B360(void *, struct Q3Ent *) __asm__("func_0017B360");
+extern void _yi_func_00180A88(u32, int, s32) __asm__("func_00180A88");
+extern void _yi_pppSetFpTex(struct Q3Ent *) __asm__("pppSetFpTex");
+extern void _yi_pppSetFpPdt(struct Q3Ent *) __asm__("pppSetFpPdt");
+
 int func_001721E8(char *path) {
     int fd;
     u32 size;
@@ -115,7 +121,7 @@ int func_001721E8(char *path) {
         BREAK();
     }
     func_002FC8E8(fd, 0, 0);
-    func_002FCB20(fd, (char *)D_00597F00.wBCB10, size); /* DEBT(CAST): wBCB10 is the buffer address */
+    _yi_func_002FCB20(fd, D_00597F00.wBCB10, size);
     func_002FC768(fd);
     return D_00597F00.wBCB10;
 }
@@ -137,14 +143,14 @@ void yiMapSetup(char *vpa, char *txa)
     func_002F0008(path, D_0056C1B8, dir, name);
     p = func_001720F8(path);
     if (p != 0) {
-        func_0017B360(&D_00597F00, (int)p); /* DEBT(CAST) */
+        _yi_func_0017B360(&D_00597F00, p);
         func_0017DC70(p);
     }
     func_0017A800(vpa, dir, name, ext);
     func_002F0008(path, D_0056C1C8, dir, name);
     p = func_001720F8(path);
     if (p != 0) {
-        func_0017B360(&D_00597F00, (int)p); /* DEBT(CAST) */
+        _yi_func_0017B360(&D_00597F00, p);
         D_00597F00.w67F20 |= 0x11;
         D_00597F00.p9F1EC = p;
         D_00597F00.w67F24 = 0xFFFFFFFF;
@@ -217,7 +223,7 @@ int func_001724C8(u32 group, int idx) {
     if (D_00597F00.wBCB1C < size >> 4) {
         BREAK();
     }
-    func_00180A88(group, idx, (char *)D_00597F00.wBCB10); /* DEBT(CAST): wBCB10 is the buffer address */
+    _yi_func_00180A88(group, idx, D_00597F00.wBCB10);
     return D_00597F00.wBCB10;
 }
 
@@ -1142,14 +1148,14 @@ void func_00174870(char *bin, char *pdt)
     r = func_001720F8(bin);
     func_00172188(bin);
     if (r != 0) {
-        pppSetFpTex((int)r); /* DEBT(CAST): pppSetFpTex takes the buffer as an int handle */
+        _yi_pppSetFpTex(r);
         func_0017DC70(r);
     }
     r = func_001720F8(pdt);
     if (r != 0) {
         D_00597F00.p9F1E8 = r;
         D_00597F00.w9F1E4 = (s32)r; /* DEBT(CAST): flag word holds the buffer */
-        pppSetFpPdt((int)r); /* DEBT(CAST) */
+        _yi_pppSetFpPdt(r);
     }
     func_00174A08(0);
 }

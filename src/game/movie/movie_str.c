@@ -852,9 +852,12 @@ int func_0015E1D0(void)
     return 0;
 }
 
+extern S58FE54 *_mov_s58fe54 __asm__("D_0030DDF0");
+extern void _mov_func_0015AF10(s16 *, u8 *, S58FE54 *) __asm__("func_0015AF10");
+
 void func_0015E858(void)
 {
-    S58FE54 *s = (S58FE54 *)D_0030DDF0; /* DEBT(CAST): D_0030DDF0 is declared as a byte pointer */
+    S58FE54 *s = _mov_s58fe54;
 
     switch (s->w506C8) {
     case 0:
@@ -868,14 +871,14 @@ void func_0015E858(void)
 
 void func_0015E8C0(void)
 {
-    S58FE54 *s = (S58FE54 *)D_0030DDF0; /* DEBT(CAST): D_0030DDF0 is declared as a byte pointer */
+    S58FE54 *s = _mov_s58fe54;
 
     switch (s->w506C8) {
     case 0:
-        func_0015AF10((s16 *)(s->p5059C + 0x10), 0, s);
+        _mov_func_0015AF10((s16 *)(s->p5059C + 0x10), 0, s);
         break;
     case 1:
-        func_0015AF10((s16 *)(s->p5059C + 0x10), (int)(s->p5059C + (s->w50758 + 0x10)), s); /* DEBT(CAST) */
+        _mov_func_0015AF10((s16 *)(s->p5059C + 0x10), s->p5059C + (s->w50758 + 0x10), s);
         break;
     }
 }

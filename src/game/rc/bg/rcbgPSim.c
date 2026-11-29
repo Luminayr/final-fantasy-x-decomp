@@ -72,7 +72,28 @@ void rcbgPSimAddDamp(R2Obj18 *o, float f) {
     rcfxParticleAddForce(o->f18, p);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgPSim", rcbgPSimAddGravity);
+#include "vu0.h"
+extern char D_0056DAA0[];
+extern char D_0056DAD0[];
+
+void rcbgPSimAddGravity(R2Obj18 *o, float *g)
+{
+    void *p;
+    register u8 *dst;
+
+    func_0018F5E8(D_0056DAA0, o, (double)g[0], (double)g[1], (double)g[2]);
+    g[0] = 0.0f;
+    g[1] = 1.0f;
+    g[2] = -0.1f;
+    g[3] = 0.0f;
+    func_0018F5E8(D_0056DAD0, (double)g[0], (double)g[1], (double)g[2]);
+    p = rcfxGravityNew();
+    dst = (u8 *)p + 0x20;
+    __asm__("" : "+r"(dst));
+    VU0_LQC2(31, 0, g);
+    VU0_SQC2(31, 0, dst);
+    rcfxParticleAddForce(o->f18, p);
+}
 
 void rcbgPSimAddWind(R2Obj18 *o, int a, int b, float f) {
     void *p = rcfxWindNew();

@@ -179,6 +179,8 @@ void func_001574F8(int h, int which) {
     }
 }
 
+extern void _ms_func_001A8C28(int, int, int, float, int) __asm__("func_001A8C28");
+
 int func_001575D8(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v1;
@@ -187,7 +189,7 @@ int func_001575D8(Actor *a, void *op, ScriptCtx *ctx)
     v1 = AtelPopStackInteger(a, ctx);
     v2 = func_00157208(a, AtelPopStackInteger(a, ctx));
     if (v2) {
-        func_001A8C28(func_00154218(a, 0, 0), 0, (R2AreaObj *)v2, 0.0f, v1); /* DEBT(CAST): v2 is a variable address returned as int */
+        _ms_func_001A8C28(func_00154218(a, 0, 0), 0, v2, 0.0f, v1);
     }
     return 0;
 }
@@ -202,7 +204,7 @@ int func_00157668(Actor *a, void *op, ScriptCtx *ctx)
     f = AtelPopStackFloat(a, ctx);
     v2 = func_00157208(a, AtelPopStackInteger(a, ctx));
     if (v2) {
-        func_001A8C28(func_00154218(a, 0, 0), 0, (R2AreaObj *)v2, f, v1); /* DEBT(CAST): v2 is a variable address returned as int */
+        _ms_func_001A8C28(func_00154218(a, 0, 0), 0, v2, f, v1);
     }
     return 0;
 }

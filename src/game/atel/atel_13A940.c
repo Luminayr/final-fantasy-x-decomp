@@ -844,17 +844,24 @@ typedef struct {
     union {
         u32 w;
         struct {
-            unsigned b0_22 : 23;
-            unsigned b23_24 : 2;
-            unsigned b25_26 : 2;
-            unsigned b27 : 1;
-            unsigned b28 : 1;
-            unsigned rest : 3;
+            unsigned unusedLow : 23;
+            unsigned activeCycles : 2;
+            unsigned queuedCycles : 2;
+            unsigned flag27 : 1;
+            unsigned clearableFlag : 1;
+            unsigned unusedHigh : 3;
         } bf;
     } f34;
-} ActorBF34; /* DEBT(NAME): Actor +0x34 bitfield view for func_0013C340 */
+} ActorExecFlags;
+
+typedef struct {
+    u8 pad0[8];
+    u8 state8;
+} CtrlState8;
 
 extern int _13C340_2D26C8(int, int, int) __asm__("func_002D26C8"); /* DEBT(TYPE): int return for u16 mask */
+extern s32 *_atel_func_00124828(void) __asm__("func_00124828");
+extern CtrlState8 *_atel_ctrl_st8 __asm__("D_0058E3D8");
 
 void func_0013C340(int *w_raw, int flag, int clear_flag)
 {
@@ -866,7 +873,7 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
     int i;
     u16 trig;
 
-    unk124 = (s32 *)func_00124828(); /* DEBT(CAST): func_00124828 return ptr */
+    unk124 = _atel_func_00124828();
     total = AtelGetCtrlworkActorTotal((char *)w);
     b8 = w->b08;
 
@@ -929,28 +936,28 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
         }
 
         for (i = 0; i < total; i++) {
-            ActorBF34 *a = (ActorBF34 *)AtelGetBasicWork(i); /* DEBT(CAST): Actor bitfield view */
+            ActorExecFlags *a = (ActorExecFlags *)AtelGetBasicWork(i); /* DEBT(CAST): Actor bitfield view */
             if (flag != 0) {
                 AtelDecodeSignal(i, -1);
-                a->f34.bf.b23_24 = a->f34.bf.b25_26;
-                a->f34.bf.b25_26 = 0;
+                a->f34.bf.activeCycles = a->f34.bf.queuedCycles;
+                a->f34.bf.queuedCycles = 0;
             } else {
                 if (a->f34.w & 0x06000000) {
-                    a->f34.bf.b23_24 = a->f34.bf.b25_26;
-                    a->f34.bf.b25_26 = 0;
+                    a->f34.bf.activeCycles = a->f34.bf.queuedCycles;
+                    a->f34.bf.queuedCycles = 0;
                 }
                 if (a->f34.w & 0x01800000) {
                     AtelDecodeSignal(i, -1);
-                    a->f34.bf.b23_24--;
+                    a->f34.bf.activeCycles--;
                 }
             }
             if (clear_flag != 0) {
-                a->f34.bf.b28 = 0;
+                a->f34.bf.clearableFlag = 0;
             }
         }
 
         if (res & 0x8000) {
-            *((u8 *)D_0058E3D8 + 8) = 3; /* DEBT(CAST): D_0058E3D8 byte +8 */
+            _atel_ctrl_st8->state8 = 3;
             res &= ~0x8000;
         }
         res &= ~0xC000;
