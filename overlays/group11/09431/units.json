@@ -355,5 +355,29 @@
       "g_sym_0b28": "0x01B00B28",
       "g_tbl_06a0": "0x01B006A0"
     }
+  },
+  {
+    "src": "ovl_09431_20740.c",
+    "containers": [
+      9431
+    ],
+    "text_start": "0x01B20740",
+    "text_end": "0x01B208C4",
+    "discovered_code_bytes": 388,
+    "functions": 1,
+    "syms": {}
+  },
+  {
+    "src": "ovl_09431_1f268.c",
+    "containers": [
+      9431
+    ],
+    "text_start": "0x01B1F268",
+    "text_end": "0x01B1F338",
+    "discovered_code_bytes": 208,
+    "functions": 1,
+    "syms": {
+      "D_01B199E0": "0x01B199E0"
+    }
   }
 ]
