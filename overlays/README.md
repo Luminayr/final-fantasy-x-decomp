@@ -1,8 +1,7 @@
 # Battle-effect overlays
 
 584 overlays from disc group `0x11`, loaded at `0x01B00000`.
-331 are complete and 253 have some matching C code. None are untouched.
-Overall overlay coverage is 80.91% of code bytes (95.69% of decompilable code, excluding handwritten VU0/MMI policy assembly).
+The [generated progress report](../docs/overlay-progress.json) tracks matching C, handwritten policy assembly and open code per container. The [project overview](../README.md) gives the current totals.
 
 ## Files
 
