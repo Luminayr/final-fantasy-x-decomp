@@ -568,7 +568,14 @@ extern double D_0056DE10;
 extern double D_0056DE18;
 double func_002E8D40(double, double);
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A3200);
+float func_001A3200(float angle) {
+    if (angle < 0.0f) {
+        angle = (float)((double)6.2831855f - func_002E8D40((double)(-angle), (double)6.2831855f));
+    } else if (angle > 6.2831855f) {
+        angle = (float)func_002E8D40((double)angle, (double)6.2831855f);
+    }
+    return angle;
+}
 
 float func_001A32A0(float *v) {
     float r = func_002E93A0(-v[2]);

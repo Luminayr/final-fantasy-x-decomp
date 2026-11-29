@@ -168,4 +168,40 @@ void func_00120958(void *arg0, void *arg1) {
 }
 
 extern double func_002E8B38(double);
-INCLUDE_ASM("build/ee_asm/game/main/sg_1201B0", Sg_QuaternionSlerp);
+extern double func_002E8278(double);
+
+void Sg_QuaternionSlerp(float *q0, float *q1, float *out, float t)
+{
+    float tmp[4];
+    float dot = q0[0] * q1[0] + q0[1] * q1[1] + q0[2] * q1[2] + q0[3] * q1[3];
+    float s0;
+    float s1;
+
+    if ((double)dot < 0.0) {
+        dot = -dot;
+        tmp[0] = -q1[0];
+        tmp[1] = -q1[1];
+        tmp[2] = -q1[2];
+        tmp[3] = -q1[3];
+    } else {
+        tmp[0] = q1[0];
+        tmp[1] = q1[1];
+        tmp[2] = q1[2];
+        tmp[3] = q1[3];
+    }
+
+    if ((double)(1.0f - dot) > 0.0001) {
+        float omega = func_002E8B38((double)dot);
+        float sinom = func_002E8278((double)omega);
+        s0 = func_002E8278((double)((1.0f - t) * omega)) / (double)sinom;
+        s1 = func_002E8278((double)(t * omega)) / (double)sinom;
+    } else {
+        s0 = 1.0f - t;
+        s1 = t;
+    }
+
+    out[0] = s0 * q0[0] + s1 * tmp[0];
+    out[1] = s0 * q0[1] + s1 * tmp[1];
+    out[2] = s0 * q0[2] + s1 * tmp[2];
+    out[3] = s0 * q0[3] + s1 * tmp[3];
+}

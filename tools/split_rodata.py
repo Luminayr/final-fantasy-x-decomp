@@ -49,11 +49,14 @@ for p in sorted(glob.glob("asm/nonmatchings/**/*.s", recursive=True)):
     for j in set(re.findall(r"jtbl_[0-9A-F]{8}", open(p).read())):
         users.setdefault(j, []).append(p)
 known_owners = {}
+piece_boundaries = set()
 if os.path.exists("config/rodata_layout.txt"):
     for l in open("config/rodata_layout.txt"):
         f = l.split()
         if len(f) >= 3 and f[0] == "jtbl":
             known_owners[f[1]] = f[2]
+        elif len(f) == 3 and f[0] == "piece":
+            piece_boundaries.add(int(f[2], 0))
 
 os.makedirs("asm/data/rodata", exist_ok=True)
 layout, run, run_start = [], [], None
@@ -75,6 +78,13 @@ def absolute(text, base):
     or drop it when no data follows inside the item (the gap is zero-filled by the next placement)."""
     out, ls = [], text.split("\n")
     for i, l in enumerate(ls):
+        # splat can emit zero alignment words after the preceding enddlabel.
+        # The linker already fills this gap before placing the current piece.
+        m = ADDR_RX.search(l)
+        if m and int(m[1], 16) < base:
+            if not re.search(r"\.word 0x00000000\s*$", l):
+                raise ValueError(f"unexpected data before {base:#x}: {l}")
+            continue
         if not l.startswith(".align"):
             out.append(l)
             continue
@@ -106,7 +116,7 @@ literal_boundaries = {address for item in literal_layout.values()
                       for address in (item["address"], item["address"] + item["size"])}
 func_tables = {}
 for name, text in items:
-    if addr_of(name) in literal_boundaries:
+    if addr_of(name) in piece_boundaries or addr_of(name) in literal_boundaries:
         flush()
     if not name.startswith("jtbl_"):
         if not run:
@@ -114,12 +124,16 @@ for name, text in items:
         run.append((name, text))
         continue
     flush()
-    if name in users:
-        (path,) = users[name]          # a table is used by exactly one function
-        chunk = os.path.relpath(os.path.dirname(path), "asm/nonmatchings")   # the unit name
-        func_tables.setdefault((chunk, os.path.basename(path)[:-2]), []).append(name)
-    else:
+    paths = users.get(name, [])
+    if name in known_owners:
+        # Ignore assembly in the old directory after a translation-unit split.
         chunk = known_owners[name]
+        owner = os.path.join("asm/nonmatchings", chunk)
+        paths = [p for p in paths if os.path.dirname(p) == owner]
+    if paths or name not in known_owners:
+        (path,) = paths
+        chunk = os.path.relpath(os.path.dirname(path), "asm/nonmatchings")
+        func_tables.setdefault((chunk, os.path.basename(path)[:-2]), []).append(name)
     d = f"asm/nonmatchings/{chunk}/rodata"
     os.makedirs(d, exist_ok=True)
     open(f"{d}/{name}.s", "w").write(absolute(text, addr_of(name)))

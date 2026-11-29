@@ -7,14 +7,14 @@ with compiled code that matches the original game.
 
 | Part | Files | Code in C | Decompilable C | Functions in C |
 |---|---:|---:|---:|---:|
-| Main ELF | 1 | 78.06% | 91.99% | 10,860 / 11,612 (93.52%) |
-| Completed overlays | 336 | 100% | 100% | 336 / 584 full (+189 100% C policy-only = 525 / 584) |
-| Partially decompiled overlays | 248 | 71.05% | 96.98% | 66.52% distinct bytes (83.35% decompilable distinct) |
+| Main ELF | 1 | 78.53% | 92.55% | 10,873 / 11,612 (93.64%) |
+| Completed overlays | 338 | 100% | 100% | 338 / 584 full (+205 with only policy assembly remaining = 543 / 584) |
+| Partially decompiled overlays | 246 | 71.61% | 97.96% | 70.63% distinct bytes across all overlays (88.50% decompilable distinct) |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 91.74% | 92.65% | 413 / 422 (97.87%) — 183 C89 units (`binutils 2.9.1`, zero `.s` shims); + 24 SDK IRX |
 | VU1 (`.vutext`) | 2 | 100% | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) |
 
-**About 82.89% of known EE code** (**97.81%** excluding handwritten policy assembly) by code size across Main ELF + 584 battle-effect overlays.
-All 584 overlays combined are **83.47%** matched in C (**98.51%** of decompilable overlay code, excluding 2.65 MB of handwritten VU0/MMI policy assembly; **525 / 584 = 89.9%** of containers have 0 open C bytes).
+**About 83.32% of known EE code** (**98.31%** excluding handwritten policy assembly) by code size across Main ELF + 584 battle-effect overlays.
+All 584 overlays combined are **83.89%** matched in C (**99.0032%** of decompilable overlay code, excluding 2.65 MB of handwritten VU0/MMI policy assembly). **543 / 584 = 93.0%** of containers have zero open C bytes.
 Overlay sizes and function counts are estimates; shared code counts in each overlay. See the [IOP & VU1 inventory](docs/IOP_VU_INVENTORY.md) and visual [code map](docs/codemap.svg).
 
 Every one of the 584 known overlays now has matching C code.

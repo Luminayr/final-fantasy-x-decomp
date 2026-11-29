@@ -20,8 +20,13 @@ _srcs = {os.path.relpath(c, "src")[:-2] for c in glob.glob("src/**/*.c", recursi
 if _srcs != set(chunks):
     raise SystemExit(f"configure.py: src/ and config/units.txt disagree: only in src {sorted(_srcs - set(chunks))[:5]}, "
                      f"only in units {sorted(set(chunks) - _srcs)[:5]}")
-text_objs = "\n".join(f"        build/{p}.o(.text)" for p in ["asm/text.s"] + [f"src/{c}.c" for c in chunks])
-
+text_inputs = ["        build/asm/text.s.o(.text)"]
+for chunk in chunks:
+    if chunk == "sdk/libgcc/libgcc_2E9828":
+        # The original archive leaves 12 zero bytes after sqrtf (ends at 0x2e981c).
+        text_inputs.append("        . = 0x2e9828 - 0x100000;")
+    text_inputs.append(f"        build/src/{chunk}.c.o(.text)")
+text_objs = "\n".join(text_inputs)
 
 # Explicit ownership of compiler-emitted literal blocks, verified by ccwrap.
 C_RODATA = json.load(open("config/c_rodata.json")) if os.path.exists("config/c_rodata.json") else {}
@@ -135,6 +140,7 @@ for c in sorted(glob.glob("src/**/*.c", recursive=True)):
     o = f"build/{c}.o"
     stem = os.path.relpath(c, "src")[:-2]          # unit name, the key of config/cflags.txt
     deps = ["include/ee_labels.inc", "include/asm_include.h", "include/common.h"] + glob.glob("include/ffx/*.h")
+    deps += glob.glob(os.path.join(os.path.dirname(c), "*.h"))
     # A split chunk may retain INCLUDE_ASM bodies in its original folder.
     folders = set(re.findall(r'INCLUDE_(?:ASM|RODATA)\("([^\"]+)"', open(c).read()))
     for folder in folders:

@@ -366,6 +366,7 @@ segments:
       - [0x1b1fc0, c, game/op/opf_2B0FC0]
       - [0x1b2720, c, game/op/op_2B1720]
       - [0x1b2e08, c, game/op/op_2B1E08]
+      - [0x1b3e70, c, game/op/op_2B2E70]
       - [0x1b43f8, c, game/op/op_2B33F8]
       - [0x1b5630, c, game/op/op_2B4630]
       - [0x1b5ff8, c, game/op/op_2B4FF8]

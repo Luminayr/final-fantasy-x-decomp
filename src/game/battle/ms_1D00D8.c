@@ -1183,7 +1183,50 @@ void func_001D1CE0(u16 *src, u16 *dst, int n) {
     } while (v);
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1D00D8", func_001D1DF8);
+float MsGetChrWidth(int id);
+void MsGetChrBtlPos(int id, float *pos);
+float func_001AC348(float *a, float *b);
+void MsGetMoveTargetPos(int id, BtlChr *c, int a, float *pos, int b);
+
+int func_001D1DF8(int id, BtlChr *c, int mask) {
+    float pos0[4];
+    float pos1[4];
+    int ret = 0;
+
+    if (c->flags & 0x1000) {
+        int cnt = 0;
+        float w0;
+        int i;
+
+        func_001B6790(id, pos0);
+        w0 = MsGetChrWidth(id);
+        for (i = 0; i < 0x1F; i++) {
+            if (!((mask >> i) & 1)) {
+                continue;
+            }
+            cnt++;
+            if (i == id && c->pad170[4] != 0) {
+                continue;
+            }
+            MsGetChrBtlPos(i, pos1);
+            if ((double)(func_001AC348(pos0, pos1) - w0 - MsGetChrWidth(i)) < 12.0) {
+                u8 saved;
+                MsGetChrBtlPos(i, pos0);
+                saved = c->padCC[0];
+                c->padCC[0] = c->padCC[1];
+                MsGetMoveTargetPos(id, c, 0xC, pos1, 0);
+                c->padCC[0] = saved;
+                if ((double)func_001AC348(pos0, pos1) < 0.2) {
+                    ret = 1;
+                }
+            }
+        }
+        if (cnt >= 2) {
+            ret = 0;
+        }
+    }
+    return ret;
+}
 
 void MsComBufInit(void) {
     D_00662628 = 0;

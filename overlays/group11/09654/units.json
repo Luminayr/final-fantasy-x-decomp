@@ -734,5 +734,88 @@
       "func_01B08D28": "0x01B08D28",
       "func_01B0CEC0": "0x01B0CEC0"
     }
+  },
+  {
+    "src": "ovl_09654_01b03df8.c",
+    "containers": [
+      9654
+    ],
+    "text_start": "0x01B03DF8",
+    "text_end": "0x01B03E1C",
+    "discovered_code_bytes": 36,
+    "functions": 1,
+    "syms": {
+      "func_01B07B68": "0x01B07B68"
+    }
+  },
+  {
+    "src": "ovl_09654_01b04160.c",
+    "containers": [
+      9654
+    ],
+    "text_start": "0x01B04160",
+    "text_end": "0x01B0424C",
+    "discovered_code_bytes": 236,
+    "functions": 1,
+    "syms": {
+      "g_state_ptr": "0x01B0DB20",
+      "g_flag_daf4": "0x01B0DAF4",
+      "g_flag_db14": "0x01B0DB14",
+      "g_fn_65a0": "0x01B065A0",
+      "g_fn_6478": "0x01B06478",
+      "g_fn_7810": "0x01B07810",
+      "g_fn_7d90": "0x01B07D90",
+      "g_fn_73a8": "0x01B073A8"
+    }
+  },
+  {
+    "src": "ovl_09654_01b00fa8.c",
+    "containers": [
+      9478,
+      9654
+    ],
+    "text_start": "0x01B00FA8",
+    "text_end": "0x01B02F8C",
+    "discovered_code_bytes": 8164,
+    "functions": 1,
+    "syms": {
+      "g_fn_2f90": "0x01B02F90",
+      "g_fn_34f0": "0x01B034F0",
+      "dpcmp": "0x002EC198",
+      "dpdiv": "0x002EBF18",
+      "dpsub": "0x002EBC08",
+      "fptodp": "0x002ED038",
+      "dptofp": "0x002EC440"
+    },
+    "container_layouts": [
+      {
+        "cid": 9478,
+        "text_start": "0x01B013E8",
+        "text_end": "0x01B033CC",
+        "syms": {
+          "g_fn_2f90": "0x01B033D0",
+          "g_fn_34f0": "0x01B03930",
+          "dpcmp": "0x002EC198",
+          "dpdiv": "0x002EBF18",
+          "dpsub": "0x002EBC08",
+          "fptodp": "0x002ED038",
+          "dptofp": "0x002EC440"
+        }
+      },
+      {
+        "cid": 9654,
+        "text_start": "0x01B00FA8",
+        "text_end": "0x01B02F8C",
+        "syms": {
+          "g_fn_2f90": "0x01B02F90",
+          "g_fn_34f0": "0x01B034F0",
+          "dpcmp": "0x002EC198",
+          "dpdiv": "0x002EBF18",
+          "dpsub": "0x002EBC08",
+          "fptodp": "0x002ED038",
+          "dptofp": "0x002EC440"
+        }
+      }
+    ]
   }
 ]

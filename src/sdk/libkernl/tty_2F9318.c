@@ -385,9 +385,9 @@ void func_002F9CB0(int c)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002F9CE8);
+INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002F9CE8);
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002F9D78);
+INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002F9D78);
 
 void func_002F9D78(double);
 long func_002E9C38(long, long);
@@ -659,7 +659,7 @@ u32 *func_002FA5A8(void)
     return D_00792398;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002FA5B8);
+INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FA5B8);
 
 void func_002FA838(void)
 {
@@ -711,7 +711,7 @@ void func_002FA8D0(u32 id)
     entry->w0 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002FA8F8);
+INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FA8F8);
 
 int func_002FAA30(int a, int b, int c, int d, int e, int f)
 {
@@ -723,6 +723,6 @@ int func_002FAA70(int a, int b, int c, int d, int e, int f)
     return func_002FA8F8(a, 1, b, c, d, e, f);
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002FAAB0);
+INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FAAB0);
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002FABD8);
+INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FABD8);

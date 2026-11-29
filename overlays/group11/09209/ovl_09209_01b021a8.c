@@ -1,0 +1,111 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x980];
+    u8 f980[0x40];
+    u8 f9C0[0x10];
+    u8 f9D0[0x10];
+    float f9E0[4];
+    float f9F0[4];
+    u8 padA00[0x5870];
+    s32 f6270;
+    s32 f6274;
+    float f6278;
+    s32 arr627C[12];
+    s32 f62AC;
+    s32 f62B0;
+} Ovl09209Work21a8;
+
+typedef struct {
+    int w00;
+    int count;
+} Ovl09209E48;
+
+typedef struct {
+    u8 pad00[0x14];
+    s32 f14;
+} Ovl09209BD38;
+
+extern Ovl09209Work21a8 *D_01B0BD58;
+extern s32 D_01B00720[];
+extern Ovl09209E48 D_01B00E48;
+extern Ovl09209BD38 D_01B0BD38;
+
+extern s32 func_001AF358(void);
+extern void func_01B04D28(s32, float *, s32);
+extern float func_01B04C00(s32);
+extern void func_01B05F98(s32, void *);
+extern void func_01B06518(s32, void *, float *);
+extern void func_01B05968(s32, s32);
+extern s32 func_01B05458(void *);
+extern float func_01B05178(s32);
+extern void func_01B05B30(s32);
+extern void func_01B024C0(void);
+extern s32 func_01B057D8(s32);
+
+void ovl_09209_01b021a8(void)
+{
+    Ovl09209Work21a8 *w = D_01B0BD58;
+    float v0[4];
+    float v1[4];
+    s32 s7;
+    s32 *tbl;
+    s32 found;
+    s32 ret;
+    s32 i;
+
+    s7 = func_001AF358();
+    found = 0;
+    for (tbl = D_01B00720; *tbl != -1; tbl++) {
+        if (*tbl == s7) {
+            found = 1;
+            break;
+        }
+    }
+    if (!found) {
+        w->f62AC = 0;
+    } else {
+        w->f62AC = 7;
+    }
+
+    func_01B04D28(-1, v0, 0);
+    {
+        register float *p9e0 __asm__("$20") = w->f9E0;
+        register u8 *p9c0 __asm__("$22") = w->f9C0;
+        register float *pv1 __asm__("$18") = v1;
+        register u8 *p9d0 __asm__("$19") = w->f9D0;
+        register u8 *p980 __asm__("$16") = w->f980;
+        register float *p9f0 __asm__("$21") = w->f9F0;
+
+        MMI_COPY_LQ_A3(p9e0, v0);
+        MMI_COPY_SQ_A3(p9e0);
+        v1[0] = 0.0f;
+        v1[1] = func_01B04C00(-1);
+        v1[2] = 0.0f;
+        v1[3] = 0.0f;
+        MMI_COPY_LQ_A3(p9c0, pv1);
+        MMI_COPY_SQ_A3(p9c0);
+        MMI_COPY_LQ_A3(p9d0, v0);
+        MMI_COPY_SQ_A3(p9d0);
+        func_01B05F98(-1, p980);
+        func_01B06518(-1, p980, pv1);
+        func_01B05968(-1, 0);
+        ret = func_01B05458(p9f0);
+    }
+    if (s7 == 0x018B0046) {
+        w->f9F0[1] = w->f9E0[1];
+    } else {
+        w->f9F0[1] = func_01B05178(ret);
+    }
+    w->f6278 = v1[1];
+    func_01B05B30(0);
+    func_01B024C0();
+    for (i = 0; i < D_01B00E48.count; i++) {
+        w->arr627C[i] = func_01B057D8(i);
+    }
+    w->f6270 = 0;
+    w->f6274 = 0;
+    w->f62B0 = 0;
+    D_01B0BD38.f14 = 1;
+}

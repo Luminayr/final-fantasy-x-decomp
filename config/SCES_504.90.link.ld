@@ -2,6 +2,28 @@
    interleaves text/data/rodata/vutext/lit4 at fixed addresses. */
 INCLUDE config/undefined_syms_auto.txt
 INCLUDE config/undefined_funcs_auto.txt
+/* DEBT(FAKE): alias names used by src/game/menu/tk/tk_242040.c to force per-access lui/addiu pairs */
+D_0069bbc0 = 0x0069BBC0;
+D_0069bba8 = 0x0069BBA8;
+D_0069bbb0 = 0x0069BBB0;
+D_0069Bbb0 = 0x0069BBB0;
+D_0069bbb8 = 0x0069BBB8;
+D_0069bba0 = 0x0069BBA0;
+D_0069a870 = 0x0069A870;
+D_0069a87c = 0x0069A87C;
+D_00326494 = 0x00326494;
+D_00326498 = 0x00326498;
+D_0032649c = 0x0032649C;
+D_0069bcd4 = 0x0069BCD4;
+D_0069bcd0 = 0x0069BCD0;
+D_0069Bbf8 = 0x0069BBF8;
+D_0069a804 = 0x0069A804;
+D_00326438 = 0x00326438;
+D_0069A870 = 0x0069A870;
+D_0069a7fc = 0x0069A7FC;
+D_0069a800 = 0x0069A800;
+D_0069a86c = 0x0069A86C;
+D_0069bbf8 = 0x0069BBF8;
 /* Projection work backing view starts inside an existing BSS allocation. */
 D_00600110 = 0x00600110;
 D_0069247A = 0x0069247a;
@@ -368,6 +390,7 @@ SECTIONS
         build/src/game/op/opf_2B0FC0.c.o(.text)
         build/src/game/op/op_2B1720.c.o(.text)
         build/src/game/op/op_2B1E08.c.o(.text)
+        build/src/game/op/op_2B2E70.c.o(.text)
         build/src/game/op/op_2B33F8.c.o(.text)
         build/src/game/op/op_2B4630.c.o(.text)
         build/src/game/op/op_2B4FF8.c.o(.text)
@@ -409,6 +432,7 @@ SECTIONS
         build/src/sdk/newlib/libm/libm_2E4250.c.o(.text)
         build/src/sdk/newlib/libm/libm_2E7C68.c.o(.text)
         build/src/sdk/newlib/libm/libm_2E7E60.c.o(.text)
+        . = 0x2e9828 - 0x100000;
         build/src/sdk/libgcc/libgcc_2E9828.c.o(.text)
         build/src/sdk/libgcc/fp_bit.c.o(.text)
         build/src/sdk/newlib/libc/libc_2ED078.c.o(.text)
@@ -482,6 +506,10 @@ SECTIONS
         build/src/game/main/mem.c.o(.rodata.cjt1)
         . = 0x569ce8 - 0x568f00;
         build/asm/data/rodata/piece_00569CE8.s.o(.rodata)
+        . = 0x569fc8 - 0x568f00;
+        build/src/game/main/sg_1201B0.c.o(.rodata)
+        . = 0x569fd0 - 0x568f00;
+        build/asm/data/rodata/piece_00569FD0.s.o(.rodata)
         . = 0x56a440 - 0x568f00;
         build/src/game/atel/atel_126D68.c.o(.rodata.cjt0)
         . = 0x56a460 - 0x568f00;
@@ -708,8 +736,8 @@ SECTIONS
         build/asm/data/rodata/piece_0056DD88.s.o(.rodata)
         . = 0x56de08 - 0x568f00;
         build/src/game/rc/rcef_1A21E0.c.o(.rodata)
-        . = 0x56de10 - 0x568f00;
-        build/asm/data/rodata/piece_0056DE10.s.o(.rodata)
+        . = 0x56de20 - 0x568f00;
+        build/asm/data/rodata/piece_0056DE20.s.o(.rodata)
         . = 0x56de80 - 0x568f00;
         build/src/game/battle/ms_1A56F8.c.o(.rodata.jtbl_0056DE80)
         . = 0x56ded0 - 0x568f00;
@@ -803,7 +831,7 @@ SECTIONS
         . = 0x56ea20 - 0x568f00;
         build/src/game/battle/ms_1D00D8.c.o(.rodata.cjt0)
         . = 0x56ea98 - 0x568f00;
-        build/asm/data/rodata/piece_0056EA98.s.o(.rodata)
+        build/src/game/battle/ms_1D00D8.c.o(.rodata)
         . = 0x56eaa0 - 0x568f00;
         build/src/game/battle/ms_1D00D8.c.o(.rodata.cjt1)
         . = 0x56eac0 - 0x568f00;
@@ -1323,6 +1351,10 @@ SECTIONS
         build/src/game/chr/ch_110158.c.o(.lit4)
         . = 0x57c88c - 0x57c680;
         build/build/lit4_gap_57c88c.s.o(.data)
+        . = 0x57c8bc - 0x57c680;
+        build/src/game/chr/ch_111B50.c.o(.lit4)
+        . = 0x57c8ec - 0x57c680;
+        build/build/lit4_gap_57c8ec.s.o(.data)
         . = 0x57c93c - 0x57c680;
         build/src/game/main/sg_1194E0.c.o(.lit4)
         . = 0x57c984 - 0x57c680;
@@ -1353,6 +1385,8 @@ D_0056EB00 = 0x56eb00;
 D_0056EB08 = 0x56eb08;
 D_0056EB10 = 0x56eb10;
 D_0056DE08 = 0x56de08;
+D_0056DE10 = 0x56de10;
+D_0056DE18 = 0x56de18;
 D_0056DF58 = 0x56df58;
 D_0056DF60 = 0x56df60;
 D_0056DF68 = 0x56df68;
@@ -1415,3 +1449,5 @@ D_00577C50 = 0x577c50;
 D_00577C58 = 0x577c58;
 D_00577C60 = 0x577c60;
 D_00577C68 = 0x577c68;
+D_00569FC8 = 0x569fc8;
+D_0056EA98 = 0x56ea98;

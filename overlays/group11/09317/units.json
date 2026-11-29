@@ -104,5 +104,20 @@
       "func_01B0C228": "0x01B0C228",
       "func_01B0DB28": "0x01B0DB28"
     }
+  },
+  {
+    "src": "ovl_09317_4eb8.c",
+    "containers": [
+      9317
+    ],
+    "text_start": "0x01B04EB8",
+    "text_end": "0x01B05330",
+    "discovered_code_bytes": 1144,
+    "functions": 1,
+    "syms": {
+      "D_01B00048": "0x01B00048",
+      "func_01B04EB0": "0x01B04EB0",
+      "func_01B05368": "0x01B05368"
+    }
   }
 ]

@@ -87,4 +87,4 @@ int func_002DC330(u8 *buf)
     return 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/platform/platform_2DC110", func_002DC410);
+INCLUDE_ASM("build/ee_asm/game/platform/platform_2DC2B0", func_002DC410);

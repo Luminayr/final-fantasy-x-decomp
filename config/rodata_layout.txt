@@ -22,6 +22,8 @@ piece piece_00569A48 0x569a48
 jtbl jtbl_00569C90 game/main/mem 0x569c90
 jtbl jtbl_00569CD0 game/main/mem 0x569cd0
 piece piece_00569CE8 0x569ce8
+piece piece_00569FC8 0x569fc8
+piece piece_00569FD0 0x569fd0
 jtbl jtbl_0056A440 game/atel/atel_126D68 0x56a440
 jtbl jtbl_0056A460 game/atel/atel_126D68 0x56a460
 jtbl jtbl_0056A480 game/atel/atel_12CE80 0x56a480
@@ -136,6 +138,7 @@ jtbl jtbl_0056DD40 game/rc/dt/rcdtRsd2 0x56dd40
 piece piece_0056DD88 0x56dd88
 piece piece_0056DE08 0x56de08
 piece piece_0056DE10 0x56de10
+piece piece_0056DE20 0x56de20
 jtbl jtbl_0056DE80 game/battle/ms_1A56F8 0x56de80
 jtbl jtbl_0056DED0 game/battle/ms_1A56F8 0x56ded0
 piece piece_0056DEE8 0x56dee8

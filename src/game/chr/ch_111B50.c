@@ -123,6 +123,22 @@ typedef struct MotionFcurveHdr {
     s32 w10;
 } MotionFcurveHdr;
 
+typedef struct ChrMotionBone {
+    u8 pad00[0xF0];
+    float fF0;
+    float fF4;
+    float fF8;
+    float fFC;
+    float f100;
+    float f104;
+    float f108;
+    float f10C;
+    float f110;
+    float f114;
+    float f118;
+    u8 pad11C[0x24];
+} ChrMotionBone;
+
 typedef struct ChrMotionExt {
     u16 h00;
     u8 pad002[0x19E];
@@ -135,21 +151,7 @@ typedef struct ChrMotionExt {
         float f38;
     } *p1D0;
     u8 pad1D4[0x14C];
-    struct {
-        u8 pad00[0xF0];
-        float fF0;
-        float fF4;
-        float fF8;
-        float fFC;
-        float f100;
-        float f104;
-        float f108;
-        float f10C;
-        float f110;
-        float f114;
-        float f118;
-        u8 pad11C[0x24];
-    } *p320;
+    ChrMotionBone *p320;
     u8 pad324[0x3FC];
     s32 w720;
     s32 w724;
@@ -449,7 +451,83 @@ s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y)
     vm->h1C = 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_111B50", Ch_AnimCopy2);
+static __inline__ float wrapMotionAngle(float radians)
+{
+    while (radians > 3.141592f) {
+        radians -= 3.141592f * 2.0f;
+    }
+    while (radians < -3.141592f) {
+        radians += 3.141592f * 2.0f;
+    }
+    return radians;
+}
+
+void Ch_AnimCopy2(Chr *chr)
+{
+    ChrMotionExt *ce = (ChrMotionExt *)chr;
+    float scale = ce->p1D0->f38;
+    s32 remap_cnt = 0;
+    ChrUpdateLinkView *p;
+    s32 i;
+
+    p = ce->p754;
+    if (ce->p764 != 0) {
+        remap_cnt = ce->p764[1];
+    }
+    for (i = 0; i < ce->hdr->h0A; i++, p += 9) {
+        ChrMotionBone *bone;
+
+        if (ce->p764 != 0) {
+            u32 idx;
+            if (i >= remap_cnt) {
+                break;
+            }
+            idx = ce->p764[i + 4];
+            if (idx == 0xFFFF) {
+                continue;
+            }
+            bone = &ce->p320[idx];
+        } else {
+            bone = &ce->p320[i];
+        }
+        if (p[0].b24 != 0) {
+            p[0].b24 = 0;
+            bone->fF0 = wrapMotionAngle((float)p[0].h1E * 3.141592f * (1.0f / 2048.0f));
+        }
+        if (p[1].b24 != 0) {
+            p[1].b24 = 0;
+            bone->fF4 = wrapMotionAngle((float)p[1].h1E * 3.141592f * (1.0f / 2048.0f));
+        }
+        if (p[2].b24 != 0) {
+            p[2].b24 = 0;
+            bone->fF8 = wrapMotionAngle((float)p[2].h1E * 3.141592f * (1.0f / 2048.0f));
+        }
+        if (p[3].b24 != 0) {
+            p[3].b24 = 0;
+            bone->f100 = (float)p[3].h1E * scale;
+        }
+        if (p[4].b24 != 0) {
+            p[4].b24 = 0;
+            bone->f104 = (float)p[4].h1E * scale;
+        }
+        if (p[5].b24 != 0) {
+            p[5].b24 = 0;
+            bone->f108 = (float)p[5].h1E * scale;
+        }
+        if (p[6].b24 != 0) {
+            p[6].b24 = 0;
+            bone->f110 = (float)p[6].h1E * (1.0f / 4096.0f);
+        }
+        if (p[7].b24 != 0) {
+            p[7].b24 = 0;
+            bone->f114 = (float)p[7].h1E * (1.0f / 4096.0f);
+        }
+        if (p[8].b24 != 0) {
+            p[8].b24 = 0;
+            bone->f118 = (float)p[8].h1E * (1.0f / 4096.0f);
+        }
+    }
+}
 
 s8 func_00112EE8(void)
 {

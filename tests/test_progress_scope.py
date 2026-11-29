@@ -25,7 +25,7 @@ class ProgressScopeTests(unittest.TestCase):
                 'build_status': {'matched_code_bytes': matched, 'matched_containers': int(matched>0)}}))
 
     def run_status(self, root, *extra):
-        result = subprocess.run([sys.executable, '-P', str(REPO/'tools/status.py'),
+        result = subprocess.run([sys.executable, '-I', str(REPO/'tools/status.py'),
                                  '--root', str(root), '--json', *extra],
                                 capture_output=True, text=True, check=True)
         return json.loads(result.stdout)

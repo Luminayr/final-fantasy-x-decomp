@@ -336,7 +336,8 @@ game/op/opp_2AC750	0x2ac750	0x2af1d0	tu	tu_323	low; ~opp
 game/op/opp_2AF1D0	0x2af1d0	0x2b0fc0	tu	tu_324	low; ~opp
 game/op/opf_2B0FC0	0x2b0fc0	0x2b1720	tu	tu_325	medium; ~opf
 game/op/op_2B1720	0x2b1720	0x2b1e08	tu	tu_326	low; ~op
-game/op/op_2B1E08	0x2b1e08	0x2b33f8	tu	tu_327	low; ~op
+game/op/op_2B1E08	0x2b1e08	0x2b2e70	tu	tu_327	low; ~op
+game/op/op_2B2E70	0x2b2e70	0x2b33f8	tu	tu_327	low; ~op
 game/op/op_2B33F8	0x2b33f8	0x2b4630	tu	tu_328	low; ~op
 game/op/op_2B4630	0x2b4630	0x2b4ff8	tu	tu_329	low; ~op
 game/op/op_2B4FF8	0x2b4ff8	0x2b6b50	tu	tu_330	low; ~op

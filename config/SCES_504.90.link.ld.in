@@ -2,6 +2,28 @@
    interleaves text/data/rodata/vutext/lit4 at fixed addresses. */
 INCLUDE config/undefined_syms_auto.txt
 INCLUDE config/undefined_funcs_auto.txt
+/* DEBT(FAKE): alias names used by src/game/menu/tk/tk_242040.c to force per-access lui/addiu pairs */
+D_0069bbc0 = 0x0069BBC0;
+D_0069bba8 = 0x0069BBA8;
+D_0069bbb0 = 0x0069BBB0;
+D_0069Bbb0 = 0x0069BBB0;
+D_0069bbb8 = 0x0069BBB8;
+D_0069bba0 = 0x0069BBA0;
+D_0069a870 = 0x0069A870;
+D_0069a87c = 0x0069A87C;
+D_00326494 = 0x00326494;
+D_00326498 = 0x00326498;
+D_0032649c = 0x0032649C;
+D_0069bcd4 = 0x0069BCD4;
+D_0069bcd0 = 0x0069BCD0;
+D_0069Bbf8 = 0x0069BBF8;
+D_0069a804 = 0x0069A804;
+D_00326438 = 0x00326438;
+D_0069A870 = 0x0069A870;
+D_0069a7fc = 0x0069A7FC;
+D_0069a800 = 0x0069A800;
+D_0069a86c = 0x0069A86C;
+D_0069bbf8 = 0x0069BBF8;
 /* Projection work backing view starts inside an existing BSS allocation. */
 D_00600110 = 0x00600110;
 D_0069247A = 0x0069247a;

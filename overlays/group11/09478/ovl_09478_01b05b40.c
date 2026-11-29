@@ -1,0 +1,88 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad00[4];
+    s32 count;
+    u8 pad08[12];
+    u8 arr[256];
+} Sym0ee8;
+
+typedef struct {
+    u8 pad00[44];
+    void *f2c;
+} Sym01A8;
+
+extern Sym0ee8 g_sym_0ee8;
+extern u8 g_buf_base[];
+extern u8 *g_ptr_1ec;
+extern s32 g_val_1e8;
+extern u8 *g_ptr_2fc;
+extern u8 *g_ptr_2f4;
+extern u8 *g_ptr_2f8;
+extern u8 *g_ptr_300;
+extern u8 *g_ptr_2f0;
+extern Sym01A8 g_sym_01a8;
+extern u8 g_sym_67a0[];
+extern u8 g_sym_0040[];
+extern u8 g_data_01f0[];
+extern u8 g_dat_0778[];
+extern u8 g_sym_0250[];
+extern u8 g_sym_0b30[];
+extern u8 g_sym_5d58[];
+extern u8 g_sym_5e28[];
+
+extern void *func_002B49A0(void *a0, s32 a1, s32 a2);
+extern void func_01B0B5B8(void *a0, void *a1, void *a2, s32 a3);
+extern void func_01B05E90(void);
+extern void func_01B0FC28(void *a0, s32 a1);
+extern void func_01B05F80(void);
+extern void func_01B0F180(void *a0, void *a1);
+extern void func_01B0ABA0(s32 a0);
+extern u8 *func_01B0B330(void *a0);
+extern void func_01B0B4F8(u8 *a0);
+extern void func_01B0F690(void *a0, s32 a1);
+
+s32 ovl_09478_01b05b40(void)
+{
+    s32 i;
+    u8 *p;
+    u8 *base = g_buf_base;
+    Sym0ee8 *sym = &g_sym_0ee8;
+
+    g_val_1e8 = 0;
+    g_ptr_1ec = base + 0x40000;
+    g_ptr_2fc = base + 0x130000;
+    g_ptr_2f4 = base + 0x150000;
+    g_ptr_2f8 = base + 0x190000;
+    g_ptr_300 = base + 0x210000;
+    g_ptr_2f0 = base + 0x22FD00;
+
+    for (i = sym->count - 1; i >= 0; i--) {
+        sym->arr[i + 1] = sym->arr[i];
+    }
+    sym->count++;
+
+    {
+        Sym01A8 *d1a8 = &g_sym_01a8;
+        *(void * volatile *)&d1a8->f2c = func_002B49A0(g_sym_67a0, 8, 0);
+        func_01B0B5B8(d1a8, g_sym_0040, base, 0x40000);
+    }
+    func_01B05E90();
+    func_01B0FC28(base + 0x228000, 100);
+    func_01B05F80();
+    func_01B0F180(g_data_01f0, g_dat_0778);
+    func_01B0F180(g_sym_0250, g_sym_0b30);
+    func_01B0ABA0(1);
+
+    p = func_01B0B330(g_sym_5d58);
+    p[24] = 1;
+    func_01B0B4F8(p);
+
+    func_01B0F690(base + 0x218000, 512);
+
+    p = func_01B0B330(g_sym_5e28);
+    p[24] = 2;
+    func_01B0B4F8(p);
+
+    return 0;
+}

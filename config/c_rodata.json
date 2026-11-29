@@ -29,11 +29,16 @@
     }
   },
   "game/rc/rcef_1A21E0": {
-    "piece": "piece_0056DE08",
+    "piece": [
+      "piece_0056DE08",
+      "piece_0056DE10"
+    ],
     "address": 5692936,
-    "size": 8,
+    "size": 24,
     "symbols": {
-      "D_0056DE08": 0
+      "D_0056DE08": 0,
+      "D_0056DE10": 8,
+      "D_0056DE18": 16
     }
   },
   "game/battle/ms_1A56F8": {
@@ -149,5 +154,21 @@
     "address": 5736752,
     "size": 56,
     "symbols": {}
+  },
+  "game/main/sg_1201B0": {
+    "piece": "piece_00569FC8",
+    "address": 5677000,
+    "size": 8,
+    "symbols": {
+      "D_00569FC8": 0
+    }
+  },
+  "game/battle/ms_1D00D8": {
+    "piece": "piece_0056EA98",
+    "address": 5696152,
+    "size": 8,
+    "symbols": {
+      "D_0056EA98": 0
+    }
   }
 }

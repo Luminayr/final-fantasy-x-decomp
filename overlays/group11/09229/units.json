@@ -113,5 +113,27 @@
       "func_01B00568": "0x01B00568",
       "func_01B00BA8": "0x01B00BA8"
     }
+  },
+  {
+    "src": "ovl_09229_0ba8.c",
+    "containers": [
+      9229
+    ],
+    "text_start": "0x01B00BA8",
+    "text_end": "0x01B00D28",
+    "functions": 1,
+    "discovered_code_bytes": 384,
+    "syms": {
+      "D_01D01EE0": "0x01D01EE0",
+      "D_01D0E180": "0x01D0E180",
+      "D_006A39B0": "0x006A39B0",
+      "D_006A3A70": "0x006A3A70",
+      "D_006A3BCC": "0x006A3BCC"
+    },
+    "cflags": [
+      "-O2",
+      "-fno-strength-reduce",
+      "-fno-sched-interblock"
+    ]
   }
 ]

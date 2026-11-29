@@ -174,5 +174,27 @@
     "cflags": [
       "-O2"
     ]
+  },
+  {
+    "src": "ovl_09228_04e0.c",
+    "containers": [
+      9228
+    ],
+    "text_start": "0x01B004E0",
+    "text_end": "0x01B00660",
+    "functions": 1,
+    "discovered_code_bytes": 384,
+    "syms": {
+      "D_01D01BC0": "0x01D01BC0",
+      "D_01D0C360": "0x01D0C360",
+      "D_006A39B0": "0x006A39B0",
+      "D_006A3A70": "0x006A3A70",
+      "D_006A3BCC": "0x006A3BCC"
+    },
+    "cflags": [
+      "-O2",
+      "-fno-strength-reduce",
+      "-fno-sched-interblock"
+    ]
   }
 ]

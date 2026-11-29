@@ -1244,6 +1244,96 @@ void yiGetLightInfo(void)
     func_002DD5A8(&D_005FFFD0[1], col[0], col[1], col[2], col[3]);
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_171EF0", func_00174C58);
+typedef struct {
+    u8 b[4];
+} YiColor4;
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_171EF0", func_00174E28);
+typedef struct {
+    u64 d[8];
+} YiMat64;
+
+typedef struct {
+    YiMat64 m00;
+    float f40[4];
+    float f50[4];
+    u8 pad60[0x28];
+    float f88;
+    u8 pad8C[0x34];
+} YiObjCur;
+
+typedef struct {
+    float f00;
+    u8 pad04[0xC];
+    float f10[4];
+    float f20[4];
+    YiMat64 m30;
+} YiObjSave;
+
+typedef struct {
+    u8 pad_00000[0x67F20];
+    u32 w67F20;
+    u8 pad_67F24[0x30C];
+    float f68230[4];
+    float f68240[4];
+    u8 pad_68250[0x120];
+    YiColor4 c68370;
+    float f68374;
+    float f68378;
+    float f6837C;
+    float f68380[4];
+    u8 pad_68390[0x440];
+    YiObjCur cur[128];
+    u8 pad_6E7D0[0x4E3B0];
+    u32 save_w67F20;
+    u8 pad_BCB84[0xC];
+    float save_f68230[4];
+    float save_f68240[4];
+    YiColor4 save_c68370;
+    float save_f68374;
+    float save_f68378;
+    float save_f6837C;
+    float save_f68380[4];
+    YiObjSave save[128];
+} YiSaveSys;
+
+extern YiSaveSys _yi_D_00597F00 __asm__("D_00597F00");
+
+void func_00174C58(void)
+{
+    int i;
+
+    _yi_D_00597F00.save_w67F20 = _yi_D_00597F00.w67F20;
+    _yi_D_00597F00.save_c68370 = _yi_D_00597F00.c68370;
+    _yi_D_00597F00.save_f68374 = _yi_D_00597F00.f68374;
+    _yi_D_00597F00.save_f68378 = _yi_D_00597F00.f68378;
+    _yi_D_00597F00.save_f6837C = _yi_D_00597F00.f6837C;
+    func_002DD0B0(_yi_D_00597F00.save_f68380, _yi_D_00597F00.f68380);
+    func_002DD0B0(_yi_D_00597F00.save_f68230, _yi_D_00597F00.f68230);
+    func_002DD0B0(_yi_D_00597F00.save_f68240, _yi_D_00597F00.f68240);
+    for (i = 0; i < 128; i++) {
+        _yi_D_00597F00.save[i].f00 = _yi_D_00597F00.cur[i].f88;
+        func_002DD0B0(_yi_D_00597F00.save[i].f10, _yi_D_00597F00.cur[i].f40);
+        func_002DD0B0(_yi_D_00597F00.save[i].f20, _yi_D_00597F00.cur[i].f50);
+        __builtin_memcpy(&_yi_D_00597F00.save[i].m30, &_yi_D_00597F00.cur[i].m00, 0x40);
+    }
+}
+
+int func_00174E28(void)
+{
+    int i;
+
+    _yi_D_00597F00.w67F20 = _yi_D_00597F00.save_w67F20;
+    _yi_D_00597F00.c68370 = _yi_D_00597F00.save_c68370;
+    _yi_D_00597F00.f68374 = _yi_D_00597F00.save_f68374;
+    _yi_D_00597F00.f68378 = _yi_D_00597F00.save_f68378;
+    _yi_D_00597F00.f6837C = _yi_D_00597F00.save_f6837C;
+    func_002DD0B0(_yi_D_00597F00.f68380, _yi_D_00597F00.save_f68380);
+    func_002DD0B0(_yi_D_00597F00.f68230, _yi_D_00597F00.save_f68230);
+    func_002DD0B0(_yi_D_00597F00.f68240, _yi_D_00597F00.save_f68240);
+    for (i = 0; i < 128; i++) {
+        _yi_D_00597F00.cur[i].f88 = _yi_D_00597F00.save[i].f00;
+        func_002DD0B0(_yi_D_00597F00.cur[i].f40, _yi_D_00597F00.save[i].f10);
+        func_002DD0B0(_yi_D_00597F00.cur[i].f50, _yi_D_00597F00.save[i].f20);
+        __builtin_memcpy(&_yi_D_00597F00.cur[i].m00, &_yi_D_00597F00.save[i].m30, 0x40);
+    }
+}

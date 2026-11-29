@@ -501,5 +501,28 @@
       "func_002DBA28": "0x002DBA28",
       "func_002DA610": "0x002DA610"
     }
+  },
+  {
+    "src": "ovl_09064_b498.c",
+    "containers": [
+      9064
+    ],
+    "text_start": "0x01B0B498",
+    "text_end": "0x01B0B6F4",
+    "discovered_code_bytes": 604,
+    "functions": 1,
+    "syms": {
+      "D_01B00530": "0x01B00530",
+      "D_01B003F8": "0x01B003F8",
+      "D_01B0A7C0": "0x01B0A7C0",
+      "D_01B003F0": "0x01B003F0",
+      "D_01B003F4": "0x01B003F4",
+      "D_01B004F8": "0x01B004F8"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]

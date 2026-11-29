@@ -399,7 +399,41 @@ int func_00282628(void) {
     return (int)(a * 32768.0f);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", KeVu0ItrsBallLine);
+float func_00282A58(float x);
+
+typedef struct BallLine {
+    Vec4 p;
+    Vec4 d;
+    float r;
+    float t;
+} BallLine;
+
+int KeVu0ItrsBallLine(BallLine *bl) {
+    float a;
+    float b;
+    float c;
+    float d;
+
+    a = bl->d.x * bl->d.x;
+    a += bl->d.y * bl->d.y;
+    a += bl->d.z * bl->d.z;
+    b = bl->d.x * bl->p.x;
+    b += bl->d.y * bl->p.y;
+    b += bl->d.z * bl->p.z;
+    b *= 2.0f;
+    c = bl->p.x * bl->p.x;
+    c += bl->p.y * bl->p.y;
+    c += bl->p.z * bl->p.z;
+    c -= bl->r * bl->r;
+    d = b * b - 4.0f * a * c;
+    c = -b;
+    b = 2.0f * a;
+    if (d < 0.0f) {
+        return 0;
+    }
+    bl->t = (c - func_00282A58(d)) / b;
+    return 1;
+}
 
 float func_00282758(float x, float y) {
     union {

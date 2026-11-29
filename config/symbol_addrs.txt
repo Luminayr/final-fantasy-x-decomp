@@ -11652,3 +11652,7 @@ ppvMng = 0x006a3920;
 
 // All 122 entries are addressed by func_00114A20.
 jtbl_005697E0 = 0x005697E0; // type:jtbl size:0x1e8
+
+// Boundaries between independently placed newlib literal pieces.
+D_00577030 = 0x00577030;
+D_00577468 = 0x00577468;

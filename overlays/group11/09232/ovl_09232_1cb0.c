@@ -1,0 +1,42 @@
+#include "common.h"
+
+extern s32 D_01B006A8;
+extern s32 D_01B00AB4;
+extern float D_01B00798;
+extern float D_01B009E0[4];
+extern float D_01B009F0[4];
+extern u8 D_01B00BC8[];
+extern u8 D_01B00758[];
+extern s32 D_01B00A4C;
+extern u8 D_01B00A80[];
+
+extern void func_00105050(s32, s32);
+extern s32 func_00102B98(s32);
+extern void func_00110550(s32, s32);
+extern void func_00110558(s32, s32);
+extern void func_00110810(s32, s32);
+extern void func_01B039E8(void *, void *, s32);
+extern void func_00108910(s32, s32, void *);
+
+s32 func_01B01CB0(void)
+{
+    D_01B00AB4 = 0;
+    if (D_01B006A8 == 0) {
+        func_00105050(0x3015, 1);
+        D_01B006A8 = func_00102B98(0x3015);
+        func_00110550(D_01B006A8, 1);
+        func_00110558(D_01B006A8, 1);
+        func_00110810(D_01B006A8, 0);
+    }
+    D_01B009F0[0] = D_01B00798;
+    D_01B009F0[1] = D_01B00798;
+    D_01B009F0[2] = D_01B00798;
+    D_01B009F0[3] = 1.0f;
+    D_01B009E0[0] = 0.0f;
+    D_01B009E0[1] = 0.0f;
+    D_01B009E0[2] = 0.0f;
+    D_01B009E0[3] = 0.0f;
+    func_01B039E8(D_01B00BC8, D_01B00758, D_01B006A8);
+    func_00108910(D_01B00A4C, 0x10, D_01B00A80);
+    return 1;
+}

@@ -25,7 +25,7 @@ defined = set()      # functions with a C body in src/ (a name may be merged int
 for p in src_files:
     # `name(...) {` or an old-style `name(a, b)  T a; T b; {`
     # (any identifier: func_XXXXXXXX or an applied real name such as _rcFree, config/names_applied.tsv)
-    defined.update(re.findall(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*(?:[^;{}()]*;\s*)*\{", open(p).read(), re.M))
+    defined.update(re.findall(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:[^;{}()]*;)*\s*\{", open(p).read(), re.M))
 # functions ee-gcc cannot produce from C (docs/ASM_POLICY.md): kept as asm, reported on their own
 hand = {}
 if os.path.exists(f"{root}/config/handwritten.txt"):
@@ -42,7 +42,7 @@ def _bodies():
     out = {}
     for p in src_files:
         t = open(p).read()
-        for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)\s*(?:[^;{}()]*;\s*)*\{", t, re.M):
+        for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:[^;{}()]*;)*\s*\{", t, re.M):
             depth, i = 1, m.end()
             while i < len(t) and depth:
                 depth += {"{": 1, "}": -1}.get(t[i], 0)

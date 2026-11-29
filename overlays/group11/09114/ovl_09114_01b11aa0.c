@@ -1,0 +1,131 @@
+#include "common.h"
+
+typedef struct Node11AA0 Node11AA0;
+struct Node11AA0 {
+    void (**vtbl)(void *);    /* 0x00 */
+    Node11AA0 *prev;          /* 0x04 */
+    Node11AA0 *next;          /* 0x08 */
+    Node11AA0 *tail;          /* 0x0C */
+    Node11AA0 *head;          /* 0x10 */
+    Node11AA0 *parent;        /* 0x14 */
+    u16 child_count;          /* 0x18 */
+    u8 visit_id;              /* 0x1A */
+    u8 pad1B[5];              /* 0x1B */
+    float f20[4];             /* 0x20 */
+    u8 data30[0x10];          /* 0x30 */
+    void *p40;                /* 0x40 */
+    u8 *p44;                  /* 0x44 */
+    u8 *p48;                  /* 0x48 */
+    u8 *p4C;                  /* 0x4C */
+    void *p50;                /* 0x50 */
+    u8 flag54;                /* 0x54 */
+};
+
+typedef struct Visit11AA0 {
+    Node11AA0 *node;          /* 0x00 */
+    u8 visited;               /* 0x04 */
+    u8 visit_id;              /* 0x05 */
+} Visit11AA0;
+
+typedef struct {
+    u32 a;
+    u32 b;
+    u32 c;
+    u32 d;
+    u32 e;
+    u32 f;
+} Params11AA0;
+
+typedef struct {
+    u32 a;
+    u32 b;
+    u32 c;
+} Msg11AA0;
+
+typedef struct {
+    float v[4];
+} Vec4F __attribute__((aligned(16)));
+
+typedef struct {
+    float v[2];
+} Vec2F;
+
+extern const Vec4F D_01B1FBE0;
+extern const Vec2F D_01B1FBF0;
+extern u8 g_sym_0f00[];
+extern u8 g_sym_0048[];
+
+extern void fn_ovl_119a8(void *);
+extern void func_002DCEC8(float *, void *);
+extern void KeThCp_Update(void *);
+extern void func_00282358(void *, void *, float *, void *, void *, int, unsigned long, float *);
+
+static inline void iter_children(Visit11AA0 *it)
+{
+    Node11AA0 *root = it->node;
+    Node11AA0 *n;
+
+    if (root->visit_id == it->visit_id) {
+        it->visited = 0;
+        return;
+    }
+    n = root->head;
+    while (n != root) {
+        it->node = n;
+        n = n->next;
+        it->node->vtbl[7](it);
+    }
+    it->node = root;
+    root->visit_id = it->visit_id;
+    it->visited = 1;
+}
+
+void func_01B11AA0(Visit11AA0 *ctx)
+{
+    u8 unused[0x40];
+    Vec4F vec = D_01B1FBE0;
+    Params11AA0 params;
+    Vec2F scale = D_01B1FBF0;
+    Msg11AA0 msg;
+    (void)unused;
+
+    iter_children(ctx);
+
+    if (ctx->visited & 1) {
+        Node11AA0 *n = ctx->node;
+        if (n->flag54 & 1) {
+            register Msg11AA0 *hp __asm__("$3") = &msg;
+            register u8 *p44 __asm__("$2");
+            u8 *pos;
+            __asm__("" : "+r"(hp));
+            p44 = n->p44;
+            __asm__("" : : "r"(vec.v));
+            msg.a = (u32)n;
+            __asm__("" : "+r"(p44) : "m"(msg.a));
+            pos = p44 + 0x20;
+            __asm__("" : "+r"(hp) : "r"(pos));
+            {
+                register Msg11AA0 *a0 __asm__("$4") = hp;
+                __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0));
+                msg.b = (u32)pos;
+                hp->c = (u32)vec.v;
+                fn_ovl_119a8(a0);
+            }
+            n->flag54 &= 0xFE;
+        }
+        {
+            register u8 *sp_p __asm__("$29") = unused;
+            __asm__("" : "+r"(sp_p));
+            func_002DCEC8((float *)(sp_p + 0x40), n->p48 + 0xA0);
+        }
+        vec.v[3] = 1.0f;
+        params.b = (u32)(n->p4C + 0x20);
+        params.d = (u32)n->p50;
+        params.c = (u32)n->p40;
+        params.e = (u32)(n->p44 + 0x20);
+        params.f = (u32)vec.v;
+        params.a = (u32)n->data30;
+        KeThCp_Update(&params);
+        func_00282358(n->data30, g_sym_0f00, scale.v, n->p40, g_sym_0048, 0x48, 0x51801UL, n->f20);
+    }
+}

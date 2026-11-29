@@ -147,5 +147,31 @@
     "functions": 1,
     "discovered_code_bytes": 240,
     "syms": {}
+  },
+  {
+    "src": "ovl_09230_4178.c",
+    "containers": [
+      9230
+    ],
+    "text_start": "0x01B04178",
+    "text_end": "0x01B042B8",
+    "discovered_code_bytes": 320,
+    "functions": 1,
+    "syms": {
+      "D_01B020E0": "0x01B020E0"
+    }
+  },
+  {
+    "src": "ovl_09230_4ae0.c",
+    "containers": [
+      9230
+    ],
+    "text_start": "0x01B04AE0",
+    "text_end": "0x01B04B8C",
+    "discovered_code_bytes": 172,
+    "functions": 1,
+    "syms": {
+      "D_01B02128": "0x01B02128"
+    }
   }
 ]
