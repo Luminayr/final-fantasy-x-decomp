@@ -432,5 +432,34 @@
       "func_01B2CC48": "0x01B2CC48",
       "func_01B2D050": "0x01B2D050"
     }
+  },
+  {
+    "src": "ovl_09431_1cfc0.c",
+    "containers": [
+      9431
+    ],
+    "text_start": "0x01B1CFC0",
+    "text_end": "0x01B1D1F0",
+    "discovered_code_bytes": 560,
+    "functions": 1,
+    "syms": {
+      "D_01B006C0": "0x01B006C0",
+      "D_01B008E0": "0x01B008E0",
+      "D_01B00AF0": "0x01B00AF0",
+      "D_01B00B08": "0x01B00B08",
+      "D_01B00B28": "0x01B00B28",
+      "D_01B2E0A8": "0x01B2E0A8",
+      "D_01B2E0D4": "0x01B2E0D4",
+      "func_01B1CD50": "0x01B1CD50",
+      "func_01B20BC8": "0x01B20BC8",
+      "func_01B20EC8": "0x01B20EC8",
+      "func_01B261F0": "0x01B261F0",
+      "func_01B271D8": "0x01B271D8",
+      "func_01B27870": "0x01B27870",
+      "func_01B28CC0": "0x01B28CC0",
+      "func_01B2BC98": "0x01B2BC98",
+      "func_01B2CC48": "0x01B2CC48",
+      "func_01B2D050": "0x01B2D050"
+    }
   }
 ]
