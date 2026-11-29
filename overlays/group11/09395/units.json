@@ -890,5 +890,48 @@
       "-O2",
       "-Btools/cc/ee-as-delay/"
     ]
+  },
+  {
+    "src": "ovl_09395_31d8.c",
+    "containers": [
+      9395
+    ],
+    "text_start": "0x01B031D8",
+    "text_end": "0x01B0355C",
+    "discovered_code_bytes": 900,
+    "functions": 1,
+    "syms": {
+      "D_01B00040": "0x01B00040",
+      "D_01B00790": "0x01B00790",
+      "D_01B009A0": "0x01B009A0",
+      "D_01B009A4": "0x01B009A4",
+      "D_01B009A8": "0x01B009A8",
+      "D_01B009AC": "0x01B009AC",
+      "D_01B009B0": "0x01B009B0",
+      "D_01B009B8": "0x01B009B8",
+      "D_01B009BC": "0x01B009BC",
+      "D_01B009C0": "0x01B009C0",
+      "D_01B009C4": "0x01B009C4",
+      "D_01B009C8": "0x01B009C8",
+      "D_01B009CC": "0x01B009CC",
+      "D_01B009D0": "0x01B009D0",
+      "D_01B009D8": "0x01B009D8",
+      "D_01B00ED0": "0x01B00ED0",
+      "D_01B00F54": "0x01B00F54",
+      "D_01B00F58": "0x01B00F58",
+      "D_01B00F60": "0x01B00F60",
+      "D_01B00F6C": "0x01B00F6C",
+      "D_01B00F70": "0x01B00F70",
+      "D_01B011EC": "0x01B011EC",
+      "D_01B011F8": "0x01B011F8",
+      "D_01B079B0": "0x01B079B0",
+      "D_01BCB380": "0x01BCB380",
+      "func_01B04608": "0x01B04608"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]
