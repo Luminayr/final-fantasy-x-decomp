@@ -66,7 +66,7 @@ extern void func_01B079B0(void *);
 extern void func_0014D3F0(s32, s32, s32);
 extern s32 func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
-extern s32 op_oef2_a_get(s32, s32, s32);
+extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DD0B0(void *, void *);
 void func_01B06060(Task *task)
 {
@@ -76,7 +76,7 @@ void func_01B06060(Task *task)
 again:
     switch (work->state) {
     case 0:
-        func_0014D3F0(7, 0, op_oef2_a_get(*(s32 *)D_01B00690, 5, 0));
+        func_0014D3F0(7, 0, (s32)op_oef2_a_get(*(void **)D_01B00690, 5, 0));
         packet[0].ptr = D_01B02C00;
         packet[1].ptr = D_01B00A88;
         packet[2].i = *(s32 *)D_01B006A8;
@@ -255,8 +255,8 @@ again:
             packet[15].h[0] = 0;
             packet[15].h[1] = 0;
             func_01B07048(&packet[12]);
-            FIELD(D_01B00B90, s32, 0x50) = op_oef2_a_get(*(s32 *)D_01B00690, 9, 0);
-            FIELD(D_01B00B90, s32, 0x54) = op_oef2_a_get(*(s32 *)D_01B00690, 9, 0);
+            FIELD(D_01B00B90, void *, 0x50) = op_oef2_a_get(*(void **)D_01B00690, 9, 0);
+            FIELD(D_01B00B90, void *, 0x54) = op_oef2_a_get(*(void **)D_01B00690, 9, 0);
             work->state = 0x3CU;
         }
         break;
