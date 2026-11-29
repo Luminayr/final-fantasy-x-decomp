@@ -200,7 +200,27 @@ void func_00116280(s32 a, float v)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/main/sg_115E70", Sg_PlayerSetDirFix);
+extern s8 D_0057F698;
+extern float D_0057F69C;
+
+static inline float player_direction_radians(float degrees)
+{
+    float radians = degrees * 3.141592f / 180.0f;
+
+    while (radians > 3.141592f) {
+        radians -= 3.141592f * 2.0f;
+    }
+    while (radians < -3.141592f) {
+        radians += 3.141592f * 2.0f;
+    }
+    return radians;
+}
+
+void Sg_PlayerSetDirFix(int enabled, float degrees)
+{
+    D_0057F698 = enabled;
+    D_0057F69C = player_direction_radians(degrees);
+}
 
 void func_00116388(void)
 {
@@ -213,7 +233,16 @@ void func_001163B8(s8 v)
     D_0057F6A0 = v;
 }
 
-INCLUDE_ASM("build/ee_asm/game/main/sg_115E70", func_001163C8);
+void func_001163C8(float degrees)
+{
+    float *out;
+    float radians;
+
+    D_0057F664 = func_00119810();
+    out = &D_003038F0;
+    radians = player_direction_radians(degrees);
+    *out = D_0057F670 + radians;
+}
 
 void Sg_PlayerInitAll(void)
 {

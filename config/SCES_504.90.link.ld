@@ -62,6 +62,7 @@ SECTIONS
         build/src/game/main/sg_106440.c.o(.text)
         build/src/game/chr/ch_106DC8.c.o(.text)
         build/src/game/chr/ch_1074A8.c.o(.text)
+        build/src/game/chr/ch_neck.c.o(.text)
         build/src/game/chr/ch_10AD70.c.o(.text)
         build/src/game/chr/ch_10D0A0.c.o(.text)
         build/src/game/main/sg_10D6D0.c.o(.text)
@@ -95,6 +96,8 @@ SECTIONS
         build/src/game/chr/ch_120CF8.c.o(.text)
         build/src/game/main/sg_1229D0.c.o(.text)
         build/src/game/main/sg_123844.c.o(.text)
+        build/src/game/main/sg_123890.c.o(.text)
+        build/src/game/main/sg_1238B0.c.o(.text)
         build/src/game/chr/chr_124058.c.o(.text)
         build/src/game/tk/tklib.c.o(.text)
         build/src/game/tk/tk_126108.c.o(.text)
@@ -160,6 +163,7 @@ SECTIONS
         build/src/game/movie/movie_15BBF8.c.o(.text)
         build/src/game/movie/movie_str.c.o(.text)
         build/src/game/chr/tex_anim.c.o(.text)
+        build/src/game/chr/tex_anim_161968.c.o(.text)
         build/src/game/chr/tex_anim_old.c.o(.text)
         build/src/game/libmscd.c.o(.text)
         build/src/game/hddcopy.c.o(.text)
@@ -483,7 +487,13 @@ SECTIONS
         . = 0x569570 - 0x568f00;
         build/src/game/chr/ch_106DC8.c.o(.rodata.cjt0)
         . = 0x5695b8 - 0x568f00;
-        build/asm/data/rodata/piece_005695B8.s.o(.rodata)
+        build/src/game/chr/ch_1074A8.c.o(.rodata)
+        . = 0x5695c0 - 0x568f00;
+        build/asm/data/rodata/piece_005695C0.s.o(.rodata)
+        . = 0x569610 - 0x568f00;
+        build/src/game/chr/ch_10AD70.c.o(.rodata)
+        . = 0x569618 - 0x568f00;
+        build/asm/data/rodata/piece_00569618.s.o(.rodata)
         . = 0x569720 - 0x568f00;
         build/src/game/chr/ch_111B50.c.o(.rodata.jtbl_00569720)
         . = 0x569748 - 0x568f00;
@@ -699,7 +709,7 @@ SECTIONS
         . = 0x56d0a0 - 0x568f00;
         build/src/game/yi/yi_184EA0.c.o(.rodata.cjt2)
         . = 0x56d100 - 0x568f00;
-        build/asm/data/rodata/piece_0056D100.s.o(.rodata)
+        build/src/game/yi/yi_187260.c.o(.rodata)
         . = 0x56d120 - 0x568f00;
         build/src/game/yi/yi_187260.c.o(.rodata.jtbl_0056D120)
         . = 0x56d140 - 0x568f00;
@@ -1347,6 +1357,16 @@ SECTIONS
         build/src/game/main/sg_106440.c.o(.lit4)
         . = 0x57c70c - 0x57c680;
         build/build/lit4_gap_57c70c.s.o(.data)
+        . = 0x57c72c - 0x57c680;
+        build/src/game/chr/ch_1074A8.c.o(.lit4)
+        . = 0x57c784 - 0x57c680;
+        build/build/lit4_gap_57c784.s.o(.data)
+        . = 0x57c824 - 0x57c680;
+        build/src/game/chr/ch_neck.c.o(.lit4)
+        . = 0x57c828 - 0x57c680;
+        build/build/lit4_gap_57c828.s.o(.data)
+        . = 0x57c870 - 0x57c680;
+        build/src/game/chr/ch_10AD70.c.o(.lit4)
         . = 0x57c878 - 0x57c680;
         build/src/game/chr/ch_110158.c.o(.lit4)
         . = 0x57c88c - 0x57c680;
@@ -1355,6 +1375,10 @@ SECTIONS
         build/src/game/chr/ch_111B50.c.o(.lit4)
         . = 0x57c8ec - 0x57c680;
         build/build/lit4_gap_57c8ec.s.o(.data)
+        . = 0x57c914 - 0x57c680;
+        build/src/game/main/sg_115E70.c.o(.lit4)
+        . = 0x57c934 - 0x57c680;
+        build/build/lit4_gap_57c934.s.o(.data)
         . = 0x57c93c - 0x57c680;
         build/src/game/main/sg_1194E0.c.o(.lit4)
         . = 0x57c984 - 0x57c680;
@@ -1451,3 +1475,8 @@ D_00577C60 = 0x577c60;
 D_00577C68 = 0x577c68;
 D_00569FC8 = 0x569fc8;
 D_0056EA98 = 0x56ea98;
+D_0056D100 = 0x56d100;
+D_0056D108 = 0x56d108;
+D_0056D110 = 0x56d110;
+D_005695B8 = 0x5695b8;
+D_00569610 = 0x569610;

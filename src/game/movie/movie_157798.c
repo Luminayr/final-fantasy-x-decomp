@@ -462,7 +462,30 @@ void func_00158768(void)
     D_0030D3E8 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/movie/movie_157798", func_00158868);
+int func_00158868(void)
+{
+    int result;
+
+    switch (D_0030D410) {
+    case 1:
+        if (D_0058FE50 && D_0030D3EC) {
+            return D_0058FE54->w505C0;
+        }
+        goto inactive;
+    case 2:
+        if (!D_0058FE58 || !D_0058FE5C) {
+        inactive:
+            return 0;
+        }
+        result = D_0058FE60->wF7140;
+        break;
+    default:
+        result = 0;
+        break;
+    }
+    __asm__("" : "+r"(result));
+    return result;
+}
 
 int func_001588F8(void)
 {

@@ -11,6 +11,9 @@ jtbl jtbl_00569510 game/chr/ch_104718 0x569510
 piece piece_00569530 0x569530
 jtbl jtbl_00569570 game/chr/ch_106DC8 0x569570
 piece piece_005695B8 0x5695b8
+piece piece_005695C0 0x5695c0
+piece piece_00569610 0x569610
+piece piece_00569618 0x569618
 jtbl jtbl_00569720 game/chr/ch_111B50 0x569720
 piece piece_00569748 0x569748
 jtbl jtbl_005697E0 game/chr/ch_113FF8 0x5697e0

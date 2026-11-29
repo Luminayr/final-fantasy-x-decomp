@@ -2686,5 +2686,37 @@
       "-g",
       "-Btools/cc/ee-as-delay/"
     ]
+  },
+  {
+    "src": "ovl_09473_0ad0.c",
+    "containers": [
+      9473
+    ],
+    "text_start": "0x01B00AD0",
+    "text_end": "0x01B00C44",
+    "functions": 1,
+    "discovered_code_bytes": 372,
+    "syms": {
+      "D_01B00040": "0x01B00040",
+      "D_01B00658": "0x01B00658",
+      "D_01B00694": "0x01B00694",
+      "D_01B00698": "0x01B00698",
+      "D_01B0069C": "0x01B0069C",
+      "D_01B006A0": "0x01B006A0",
+      "D_01B006A4": "0x01B006A4",
+      "D_01B006AC": "0x01B006AC",
+      "D_01B006B0": "0x01B006B0",
+      "D_01B00760": "0x01B00760",
+      "D_01B00764": "0x01B00764",
+      "D_01B00770": "0x01B00770",
+      "D_01B01CD0": "0x01B01CD0",
+      "D_01B6E300": "0x01B6E300",
+      "func_01B013D0": "0x01B013D0"
+    },
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]

@@ -77,7 +77,70 @@ float func_001074D8(float a, float b, float step)
     return res;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_1074A8", func_00107600);
+void func_00106E58(Chr *chr, s32 a);
+int Ch_SetSequence(Chr *, int);
+
+static inline float wrap_angle(float angle)
+{
+    while (angle > 3.141592f) {
+        angle -= 2.0f * 3.141592f;
+    }
+    while (angle < -3.141592f) {
+        angle += 2.0f * 3.141592f;
+    }
+    return angle;
+}
+
+#define SET_MOTION_OR_SEQUENCE(chr, mode, id) { \
+    int motion = (id); \
+    if ((motion & 0xFFFF) < 0x1000) { \
+        Ch_SetSysMotion((int)(chr), (mode), motion); \
+    } else { \
+        Ch_SetSequence((chr), motion); \
+    } \
+}
+
+void func_00107600(Chr *chr)
+{
+    if ((s32)((s64)((u64)chr->flags << 22) >> 32) & 1) {
+        float step;
+        float from, to;
+
+        if (chr->f160 > chr->f17C) {
+            step = 30.0f * 3.141592f / 180.0f;
+        } else if (chr->f160 != 0.0f) {
+            step = 20.0f * 3.141592f / 180.0f;
+        } else {
+            step = 18.0f * 3.141592f / 180.0f;
+        }
+
+        from = wrap_angle(chr->f164);
+        to = wrap_angle(chr->f174);
+        chr->f164 = func_001074D8(from, to, step);
+    }
+    if (chr->b742) {
+        chr->flags &= (s32)0xF7FFFFFF;
+        return;
+    }
+    if (chr->f160 > chr->f17C) {
+        SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[2]);
+        chr->b742 = 0;
+        chr->flags |= 0x8000000;
+    } else if (chr->f160 != 0.0f) {
+        SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[1]);
+        chr->b742 = 0;
+        chr->flags |= 0x8000000;
+    } else {
+        if ((s32)((s64)((u64)chr->flags << 5) >> 32) & 1) {
+            func_00106E58(chr, 5);
+        }
+        chr->flags &= (s32)0xF7FFFFFF;
+        SET_MOTION_OR_SEQUENCE(chr, 0, chr->w768[0]);
+        chr->b742 = 0;
+        chr->flags |= 0x4000000;
+    }
+    func_001127E0(chr, 0);
+}
 
 void func_00107888(float v)
 {
@@ -95,7 +158,46 @@ void func_001078B0(float v)
     D_0057E9D4 = v;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_1074A8", func_001078C0);
+void func_001078C0(Chr *chr)
+{
+    float speed = chr->f160;
+    register float held __asm__("$f2");
+
+    held = speed;
+    if ((s32)((s64)((u64)chr->flags << 22) >> 32) & 1) {
+        float step;
+        float from, to;
+
+        if (speed > chr->f17C) {
+            step = (30.0f * 3.141592f / 180.0f);
+        } else if (held != 0.0f) {
+            step = (20.0f * 3.141592f / 180.0f);
+        } else {
+            step = (18.0f * 3.141592f / 180.0f);
+        }
+        from = wrap_angle(chr->f164);
+        to = wrap_angle(chr->f174);
+        chr->f164 = func_001074D8(from, to, step);
+    }
+    if (chr->b742 == 0) {
+        if (chr->f160 != 0.0f) {
+            if (chr->f14 < D_0057E9D0 + 1.0f) {
+                SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[18]);
+            } else {
+                SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[19]);
+            }
+            chr->b742 = 0;
+            if (func_002EC198(func_002ED038(chr->f510), 1.0) < 0) {
+                chr->f510 = func_002EC440(func_002EBBB0(func_002ED038(chr->f510), 0.15));
+            }
+        } else {
+            SET_MOTION_OR_SEQUENCE(chr, 2, chr->w768[16]);
+            chr->b742 = 0;
+        }
+    }
+}
+
+#undef SET_MOTION_OR_SEQUENCE
 
 s8 func_00107B18(Chr *chr)
 {
@@ -832,7 +934,6 @@ typedef struct {
 } ChrMotEvView;
 
 s32 func_001E1020(s32 id, s32 a, s32 b);
-void func_00106E58(Chr *chr, s32 a);
 void tex_anim_no_set(s32 a, s32 b, s32 c);
 
 void Ch_MotEvent(Chr *chr)
@@ -1247,155 +1348,4 @@ void Ch_ElemCalcQuaternion(void *arg0) {
         (*(float *)((u8 *)(arg0) + (0xC4))) = temp_f21;
         (*(float *)((u8 *)(arg0) + (0xC8))) = temp_f20;
     }
-}
-
-typedef struct {
-    s8 b00;
-    s8 b01;
-    s8 b02;
-    u8 pad03[5];
-    float f08;
-    u8 pad0C[4];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float m20[4][4];
-    float m60[4][4];
-    float qA0[4];
-    float fB0;
-} ChrNeck;
-
-void Ch_NeckSetEnable(void *a, int v)
-{
-    ChrNeck *n = (ChrNeck *)((u8 *)a + 0x410);
-
-    n->b00 = v;
-    if (v != 0) {
-        n->f08 = 1.0f;
-        if (n->b02 != n->b01) {
-            _m2c_Ch_ElemCalcQuaternion_Sg_MatrixToQuaternion(n->m60, (s32 *)n->qA0);
-            n->fB0 = 1.0f;
-        }
-    } else {
-        n->f08 = 0.0f;
-    }
-    n->b02 = n->b01;
-}
-
-void Ch_NeckSetTarget(Chr *chr, s32 v)
-{
-    chr->u4D0.w4D0 = v;
-    chr->b411 = 2;
-    Ch_NeckSetEnable(chr, 1);
-}
-
-void func_0010A1F8(Chr *chr, Cmd16 *src)
-{
-    chr->b411 = 3;
-    chr->u4D0.cmd = *src;
-    Ch_NeckSetEnable(chr, 1);
-}
-
-void func_0010A220(Chr *chr)
-{
-    chr->b411 = 1;
-    Ch_NeckSetEnable(chr, 1);
-}
-
-void func_0010A230(Chr *chr, float a, float b)
-{
-    chr->b411 = 4;
-    chr->u4D0.f.f4D0 = a;
-    chr->u4D0.f.f4D4 = b;
-    Ch_NeckSetEnable(chr, 1);
-}
-
-void func_0010A250(Chr *chr, float v)
-{
-    if (v == 0.0f) {
-        v = 6.0f;
-    }
-    chr->f424 = v;
-}
-
-void func_0010A270(Chr *chr, float x, float y)
-{
-    chr->f428 = x;
-    chr->f42C = y;
-}
-
-INCLUDE_ASM("build/ee_asm/game/chr/ch_1074A8", Ch_NeckInit);
-
-INCLUDE_ASM("build/ee_asm/game/chr/ch_1074A8", Ch_Neck);
-
-Chr *Ch_TextureAnimGetHandle(s32 v)
-{
-    Chr *p;
-
-    for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
-        if (p->active && p->w70C == v) {
-            return p;
-        }
-    }
-    return 0;
-}
-
-void Ch_Mouth(Chr *chr);
-void Ch_Neck(Chr *chr);
-void Ch_CalcElement(Chr *chr);
-void Ch_OptposCalc(Chr *chr);
-void chr_texanim_main(s32 a);
-
-void Ch_CalcMiddle_Batch(void)
-{
-    u32 t0 = *(volatile u32 *)0x10000000;
-    s32 pass;
-    Chr *p;
-
-    for (pass = 0; pass < 2; pass++) {
-        for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
-            if (p->active) {
-                if (p->p1A8 != 0) {
-                    if (pass == 0) {
-                        continue;
-                    }
-                } else {
-                    if (pass != 0) {
-                        continue;
-                    }
-                }
-                if ((s32)((u64)p->flags >> 32) & 1) {
-                    func_002984F8(p);
-                    p->flags &= ~(1LL << 32);
-                }
-                if (p->b18C == 0 || p->b18D != 0) {
-                    if (Sg_GetPause() == 0) {
-                        Ch_Mouth(p);
-                        Ch_Neck(p);
-                        if (p->flags & 0x3000000) {
-                            Ch_CalcElement(p);
-                            Ch_OptposCalc(p);
-                        }
-                        Ch_IdShadeCalc(p);
-                        if (FLAGS_BIT(p, 24)) {
-                            Ch_MotEvent(p);
-                            p->flags &= ~0x1000;
-                        } else {
-                            p->flags |= 0x1000;
-                        }
-                        if (p->w708 != 0 && Sg_GuiGetTextureAnim() != 0) {
-                            chr_texanim_main(p->w70C);
-                        }
-                        {
-                            s32 is_player = ((Chr *)Sg_GetPlayer() == p);
-                            FLAGS_SET(p, 9, is_player);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    func_00107D60();
-    D_0057E9B0[2] = *(volatile u32 *)0x10000000 - t0;
 }

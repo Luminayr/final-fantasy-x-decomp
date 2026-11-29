@@ -483,7 +483,6 @@ void func_0017B390(void) {
 int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 void func_002DAC50(void *ctx, void *buf);
 void func_0017BC40(void *ctx, void *tex, void *p);
-void yiClutAlloc_makepacket(void *ctx, void *p, int n, int mode);
 void func_002DD270(void *dst, void *src, float a);
 void func_002DD318(void *dst, void *src, float a);
 void Sg_MFIFOSync(void);
@@ -704,15 +703,15 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
             goto clut_end;
         clut_2:
             ctx->mode67F38 = m;
-            yiClutAlloc_makepacket(ctx, data, 0x48, m);
+            yiClutAlloc_makepacket(ctx, (const R2Quad *)data, 0x48, m);
             goto clut_end;
         clut_3:
             ctx->mode67F38 = m;
-            yiClutAlloc_makepacket(ctx, data, 0x48, m);
+            yiClutAlloc_makepacket(ctx, (const R2Quad *)data, 0x48, m);
             goto clut_end;
         clut_4:
             ctx->mode67F38 = m;
-            yiClutAlloc_makepacket(ctx, data, 0x48, m);
+            yiClutAlloc_makepacket(ctx, (const R2Quad *)data, 0x48, m);
         clut_end:
             data += chunk[1];
             break;
@@ -818,10 +817,128 @@ typedef struct {
     u8 b[32];
 } YiBlk32;
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_17A9C0", func_0017BC40);
+int func_0017C470(int width, int height, u8 *src, u8 *dst);
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_17A9C0", func_0017BD90);
-int func_0017BD90(u8 *src, u8 *dst);
+void func_0017BC40(void *ctx, void *texture, void *pixels)
+{
+    YiLoadTex28 *tex = texture;
+    u32 (*src)[4] = pixels;
+    u32 (*dst)[4] = (void *)((u8 *)ctx + (((tex->w04 - 0x3C00) << 8) + 0x276B0));
+    int count;
+    const u32 format = tex->psm;
+    int minBlock = -1;
+
+    switch (format) {
+    case 0x14: { /* PSMT4 */
+        count = (s32)(tex->w * tex->h);
+        count = count / 32;
+        {
+            register int block __asm__("$8");
+            register int nextBlock __asm__("$4");
+
+            block = 0;
+            if (block < count) {
+                do {
+                    nextBlock = block + 1;
+                    {
+                        u32 *write = *dst;
+                        u32 *read = *src;
+                        register int word __asm__("$8");
+
+                        dst++;
+                        src++;
+                        for (word = 3; word >= 0; --word) {
+                            *write++ = *read++;
+                        }
+                    }
+                    block = nextBlock;
+                } while (block < count);
+            }
+        }
+        break;
+    }
+    case 0x13: { /* PSMT8 */
+        func_0017C470(tex->w, tex->h, (u8 *)src, (u8 *)dst);
+        break;
+    }
+    case 0: { /* PSMCT32 */
+        register u8 *out __asm__("$7") = (u8 *)dst;
+        register int height __asm__("$4") = tex->h;
+        int width = (s32)tex->w;
+        count = width * height;
+        count = count / 8;
+        {
+            register int block __asm__("$8");
+            register int nextBlock __asm__("$4");
+
+            block = 0;
+            if (block > minBlock && block < count) {
+                do {
+                    nextBlock = block + 1;
+                    {
+                        register int word __asm__("$8");
+                        u32 *write = (u32 *)out;
+                        register u32 *read __asm__("$3") = *src++;
+
+                        out += 16;
+                        for (word = 3; word >= 0; --word) {
+                            *write++ = *read++;
+                        }
+                    }
+                    block = nextBlock;
+                } while (block < count);
+            }
+        }
+        break;
+    }
+    }
+}
+
+extern u8 D_0030E9E8[];
+
+static inline int yi_unpack_nibble(int value, unsigned shift)
+{
+    return (value & (0xF << shift)) >> shift;
+}
+
+int func_0017BD90(u8 *src0, u8 *dst0)
+{
+    u8 *dst = dst0;
+    u8 *src = src0;
+    unsigned bank, row, pair;
+    int out = 0;
+    int index;
+    u32 pixel, shiftLo, shiftHi, byteIndex;
+    int byteLo, byteHi;
+    u32 packed;
+    u8 hi;
+
+    for (bank = 0; bank < 4; bank++) {
+        index = (bank & 1) << 7;
+        for (row = 0; row < 16; row++) {
+            for (pair = 0; pair < 4; pair++) {
+                pixel = D_0030E9E8[index];
+                shiftLo = (pixel & 1) << 2;
+                byteIndex = pixel >> 1;
+                byteLo = src[byteIndex];
+                packed = yi_unpack_nibble(byteLo, shiftLo);
+
+                pixel = D_0030E9E8[index + 1];
+                byteIndex = pixel >> 1;
+                byteHi = src[byteIndex];
+                shiftHi = (pixel & 1) << 2;
+                hi = yi_unpack_nibble(byteHi, shiftHi);
+                index += 2;
+
+                packed |= (hi << 4) & ~0xF;
+                dst[out] = packed;
+                out++;
+            }
+        }
+        src += 0x40;
+    }
+    return 0;
+}
 
 extern u8 D_0030EAE8[];
 extern u8 D_0030EB68[];

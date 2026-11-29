@@ -511,5 +511,30 @@
       "func_01B027D8": "0x01B027D8",
       "func_01B03110": "0x01B03110"
     }
+  },
+  {
+    "src": "ovl_09713_35c0.c",
+    "containers": [
+      9713
+    ],
+    "text_start": "0x01B035C0",
+    "text_end": "0x01B03AE4",
+    "functions": 1,
+    "discovered_code_bytes": 1316,
+    "syms": {
+      "D_01B04BA0": "0x01B04BA0",
+      "D_01B04BB0": "0x01B04BB0",
+      "D_01B04BB8": "0x01B04BB8",
+      "D_01B04BC0": "0x01B04BC0",
+      "D_01B04BC8": "0x01B04BC8",
+      "D_01B04BD0": "0x01B04BD0",
+      "D_01B04BD8": "0x01B04BD8",
+      "D_01B04BE0": "0x01B04BE0",
+      "D_01B04DD0": "0x01B04DD0",
+      "dpcmp": "0x002EC198",
+      "func_01B02830": "0x01B02830",
+      "func_01B03490": "0x01B03490"
+    },
+    "rodata_start": "0x01B04BA0"
   }
 ]

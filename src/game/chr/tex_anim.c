@@ -1,24 +1,22 @@
 /* tu_106 0x160780-0x161aa0: high; tex_anim (config/tu_map.tsv) */
 #define Sg_GetDBuffDC _hdr_Sg_GetDBuffDC
-#define func_00161968 _hdr_func_00161968
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
 #include "ffx/v1.h"
 #include "ffx/g1.h"
 #undef Sg_GetDBuffDC
-#undef func_00161968
 
 void func_00161A20(int a0, int a1, int a2, int a3);
 void Sg_GetDBuffDC(s32 *p);
 
-void tex_anim_pos_set(int a) {
+void tex_anim_pos_set(int a, int channel, int value) {
     switch (D_0078D898[a].b0D) {
     case 0:
-        func_00162500(a);
+        func_00162500(a, channel, value);
         break;
     case 1:
-        func_00161968(a);
+        func_00161968(a, channel, value);
         break;
     }
 }
@@ -669,31 +667,4 @@ int chr_texanim_draw_sub_new(int index, int value)
         Ch_GetName(Ch_TextureAnimGetHandle(index));
     }
     return value;
-}
-
-INCLUDE_ASM("build/ee_asm/game/chr/tex_anim", func_00161968);
-
-void func_00161A20(int a0, int a1, int a2, int a3) {
-    if (a1 == 4) {
-        Rec78D898 *r = &D_0078D898[a0];
-
-        if (r->p00 != 0) {
-            r->pad_0F[a2] = a3;
-            if (r->w08 == 0 || r->w08 != a2) {
-                G1Sub160BA8Ent *ent = ((G1Sub160BA8Hdr *)r->w04)->ent; /* DEBT(CAST): Rec78D898.w04 is s32 in q3.h */
-                int i;
-
-                r->w08 = a2;
-                for (i = 0; i < 64; i++, ent++) {
-                    ent->w04 = 0;
-                    ent->h14 = 0;
-                    ent->h16 = 0;
-                    ent->h18 = 0;
-                    ent->w2C = 0;
-                    ent->w30 = 0;
-                    ent->h1A = 0;
-                }
-            }
-        }
-    }
 }

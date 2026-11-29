@@ -2,8 +2,10 @@
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
+#include "ffx/r4.h"
 #include "ffx/v2.h"
 
+int func_002F4680(const char *fmt, void *ap);
 char *func_002F0458(char *s, int c);
 char *func_002F0DD0(char *s, int c);
 
@@ -133,7 +135,16 @@ void func_0017A398(void)
     func_00184EA0(pkt, 11);
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_17A1B8", func_0017A508);
+int func_0017A508(const char *fmt, ...)
+{
+    char *ap;
+
+    R4_VA_START(ap, fmt);
+    return func_002F4680(fmt, ap);
+}
+
+/* Padding before the embedded font bitmap. */
+__asm__(".text\n.space 0xC0");
 
 INCLUDE_ASM("build/ee_asm/game/yi/yi_17A1B8", func_0017A600);
 

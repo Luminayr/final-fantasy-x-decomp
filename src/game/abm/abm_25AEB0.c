@@ -498,7 +498,81 @@ INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025EFC0);
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F2A0);
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F770);
+extern u8 D_0033CA20[];
+extern u8 D_00355630[];
+void func_002DD128(void *);
+void func_002DCE38(void *, void *, void *);
+void op1_md_draw(void *, void *);
+
+typedef struct {
+    u32 f00;
+    u32 f04;
+    s16 f08;
+    u8 f0A;
+    u8 pad0B;
+    u32 f0C;
+    u64 f10;
+    u32 f18;
+    u32 f1C;
+    void *f20;
+    u32 f24;
+    u32 f28;
+    void *f2C;
+    u32 pad30;
+    u32 pad34;
+    u32 f38;
+    u32 f3C;
+    u32 f40;
+    void *f44;
+    u32 pad48[10];
+} Op1MdDrawParam;
+
+void func_0025F770(void)
+{
+    float modelMatrix[16] __attribute__((aligned(16)));
+    float viewMatrix[16] __attribute__((aligned(16)));
+    float placementMatrix[16] __attribute__((aligned(16)));
+    Op1MdDrawParam param;
+    float *view;
+    register float *placement __asm__("$6");
+    int flags;
+    GlobalWork **manager = &lpamng;
+    s32 *save = MsGetSaveMenu();
+
+    param.f00 = 0x34;
+    flags = 0x01F00000;
+    view = viewMatrix;
+    placement = placementMatrix;
+    param.f18 = 0x40808080;
+    param.f04 = flags;
+    param.f44 = placement;
+    param.f1C = 0;
+    param.f0A = 0;
+    param.f3C = 0;
+    param.f38 = 0;
+    param.f0C = 0;
+    param.f10 = 0;
+    param.f40 = 0;
+    param.f20 = view;
+    param.f28 = 0;
+    param.f24 = 0;
+    param.f2C = modelMatrix;
+    MMI_SQ_ZERO(0x0, placement);
+    MMI_SQ_ZERO(0x10, placement);
+    MMI_SQ_ZERO(0x20, placement);
+    MMI_SQ_ZERO(0x30, placement);
+    placementMatrix[14] = 16640.0f;
+    placementMatrix[15] = 1.0f;
+    func_002DD128(modelMatrix);
+    func_002DCE38(view, (u8 *)(*manager) + 0x113D0, modelMatrix);
+    if (((*save >> 14) & 3) != 2) {
+        param.f08 = 0x44;
+        op1_md_draw(D_0033CA20, &param);
+    } else {
+        param.f08 = 0x48;
+        op1_md_draw(D_00355630, &param);
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F898);
 

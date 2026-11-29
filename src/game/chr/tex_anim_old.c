@@ -1,11 +1,9 @@
 /* tu_107 0x161aa0-0x162618: high; tex_anim_old (config/tu_map.tsv) */
-#define func_00162500 _hdr_func_00162500
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
 #include "ffx/v1.h"
 #include "ffx/g1.h"
-#undef func_00162500
 
 typedef union {
     s32 w;

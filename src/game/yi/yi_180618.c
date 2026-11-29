@@ -39,7 +39,19 @@ typedef struct YiSys180618 {
     YiImgRec180618 *imgs9E7D4;
 } YiSys180618;
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_180618", func_00180618);
+void func_00180618(YiSys180618 *s)
+{
+    u32 i, j;
+
+    for (i = 0; i < s->n683B4; i++) {
+        for (j = 0; j < s->objs683B8[i]->count; j++) {
+            YiSub180618 *sub = &s->objs683B8[i]->subs[j];
+            if (sub->imgIdx != 0) {
+                s->imgs9E7D4[sub->imgIdx - 1].w110++;
+            }
+        }
+    }
+}
 
 int func_001806E0(YiSys180618 *s)
 {

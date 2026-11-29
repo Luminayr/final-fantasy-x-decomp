@@ -25,3 +25,7 @@
 0x20c040	flag split: message language swap requires -fno-strict-aliasing
 0x20c188	end of language swap; surrounding code keeps default alias analysis
 0x2b2e70	flag split: task removal requires the delay-slot assembler; the preceding DMA tag initializers use the native assembler
+0x123890	geometry table accessors use 16-byte function alignment and -fno-schedule-insns2
+0x1238b0	end of geometry table accessors
+0x161968	texture animation channel setters use the delay-slot assembler
+0x10a170	neck animation owns a separate run of small float literals

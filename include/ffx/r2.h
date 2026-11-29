@@ -45,6 +45,7 @@ typedef struct Out1A89B0 { u8 pad0[0x30]; float v30[4]; float v40[4]; float v50[
 
 /* ---- batch 6 ---- */
 typedef struct R2Quad { int a, b, c, d; } R2Quad;
+void yiClutAlloc_makepacket(void *ctx, const R2Quad *src, int count, u32 mode);
 typedef struct R2Rec460 { u8 pad0[0x60]; R2Quad q[64]; } R2Rec460; /* DEBT(NAME): guess, from func_0018B558 */
 typedef struct R2Sys460 { u8 pad0[0x10]; R2Rec460 rec[1]; } R2Sys460;
 typedef struct R2Buf { void *base; void *cur; u8 pad8[8]; } R2Buf;

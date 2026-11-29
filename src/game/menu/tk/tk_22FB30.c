@@ -553,7 +553,41 @@ void func_002253E8(int);
 void func_002308B8(int);
 void func_00230998(int);
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_22FB30", func_002308B8);
+void func_002308B8(int player)
+{
+    Task *task;
+    int windowId;
+    /* DEBT(CODEGEN): retain the active flag in s2 across both setup calls. */
+    register int active __asm__("$18") = 1;
+
+    task = func_00243400();
+
+    {
+        int kind = 2;
+        task->ext[0] = player;
+        task->x48 = 0;
+        task->x32 = 0;
+        task->x34 = 0;
+        task->ext[1] = active;
+        task->x0C = (s32)func_00230300;
+        task->x10 = (s32)func_00230700;
+        task->x14 = (s32)func_00230820;
+        task->b3E = 1;
+        task->b3F = kind;
+        task->b42 = 1;
+        task->b45 = -1;
+        task->cb = func_00230830;
+    }
+    windowId = func_00224998();
+    task->b37 = active;
+    task->x30 = (s16)windowId;
+    task->b36 = 3;
+    task->x3A = 7;
+    TkMenuMainRegistWindow(task);
+    D_00693C50 = task;
+    func_00227480(D_00571E00);
+    func_00227480(D_00571E08);
+}
 
 INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_22FB30", func_00230998);
 

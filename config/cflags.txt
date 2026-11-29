@@ -35,6 +35,8 @@ game/chr/chr_10EA50 -Btools/cc/ee-as-delay/ -Wa,-mips4
 
 # This assembly-origin unit uses 4-byte function alignment.
 game/main/sg_123844 -malign-functions=2
+game/main/sg_123890 -malign-functions=4 -fno-schedule-insns2
+game/main/sg_1238B0 -malign-functions=2
 
 # Preserve the existing assembler for surrounding VU/VIF functions.
 game/platform/ffx_2DC650 -Btools/cc/ee-as-delay/ -Wa,-mips4
@@ -49,6 +51,7 @@ game/battle/battle_1EED50 -Btools/cc/ee-as-delay/ -Wa,-mips4
 game/sa/sa_170BC4 -malign-functions=2
 
 game/chr/tex_anim -fno-strict-aliasing
+game/chr/tex_anim_161968 -fno-strict-aliasing -Btools/cc/ee-as-delay/ -Wa,-mips4
 
 game/menu/to/to_203FC0 -Btools/cc/ee-as-delay/ -Wa,-mips4
 
@@ -70,3 +73,10 @@ game/atel/atel_12F740 -Btools/cc/ee-as-delay-r5900/
 game/menu/to/to_218A78 -Btools/cc/ee-as-delay-r5900/
 game/op/op_2B2E70 -Btools/cc/ee-as-delay/
 game/chr/ch_111B50 -Wa,-G4
+game/chr/ch_10AD70 -Wa,-G4
+game/main/sg_115E70 -Wa,-G4
+game/chr/ch_1074A8 -Wa,-G4
+game/chr/ch_neck -Wa,-G4
+
+# Preserve delay-slot scheduling when signaling the background CD reader.
+game/sqs/read_debug -Btools/cc/ee-as-delay/

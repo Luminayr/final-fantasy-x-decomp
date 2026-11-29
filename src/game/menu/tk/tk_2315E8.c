@@ -504,7 +504,33 @@ void func_002324D0(int x, int y, int i)
     func_00226350(x + 0x1D, y + 1, buf[0], 0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_2315E8", func_00232560);
+void func_00232560(Task *task, int x, int y, int index, int page)
+{
+    if (page == 0) {
+        y -= task->x46 / 128;
+    }
+    if (index >= 0 && index < (u16)task->x30) {
+        SysEntry *entry = SYS_TBL;
+
+        entry += index;
+        func_00226D88(x, y, 0x10);
+        func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
+        if (entry->b3 != 0xFF) {
+            register int mode __asm__("$7");
+            int type = entry->b2;
+
+            mode = 1;
+            if (type >= 9) {
+                mode = 0;
+                if (type != 11) {
+                    mode = 1;
+                    __asm__("" : : "r"(mode));
+                }
+            }
+            func_00226800(entry->h0, x, y, mode);
+        }
+    }
+}
 
 void func_00232660(Task *o, int a1, int a2) { func_002270F8(a1, a2 + ((o->x48 - o->x32) << 5), 0); }
 
@@ -523,7 +549,7 @@ void func_00232688(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     var_6 = var_17;
     do {
         temp_7 = var_16 + arg2;
-        func_00232560(arg0, temp_19, var_6, temp_7, arg1);
+        func_00232560((Task *)arg0, temp_19, var_6, temp_7, arg1);
         var_16 += 1;
         var_17 += 0x20;
         graphicUiRemapY2();

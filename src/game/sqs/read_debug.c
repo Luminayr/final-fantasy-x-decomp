@@ -194,7 +194,239 @@ s32 func_00255100(s32 arg0, s32 *arg1) {
     return var_2;
 }
 
-INCLUDE_ASM("build/ee_asm/game/sqs/read_debug", func_00255238);
+typedef struct {
+    s32 size;
+    u8 *dst;
+    s32 file_id;
+    u8 pad0C[0x10];
+    s32 lsn;
+    s32 callback;
+    u8 pad24[4];
+    s32 file_type;
+    s32 stored_size;
+    u8 pad30;
+    s8 active;
+    s8 cancel;
+    s8 compressed;
+    u8 pad34[4];
+} PcReadRequest;
+
+typedef struct {
+    u8 pad00[0xC];
+    s32 offset;
+    s32 size;
+    u8 pad14[0x10];
+    char name[1];
+} PcFileEntry;
+
+extern PcReadRequest D_0078E530[];
+extern char D_0078F330[][0x80];
+extern char D_006A3410[];
+extern char D_00573868[];
+extern volatile u8 D_0030DE34;
+extern PcReadRequest *D_0057CB80;
+
+extern s32 func_00162D68(void);
+extern void func_00162E00(int);
+extern PcFileEntry *func_00165D20(int, int);
+extern int func_002FC4E0(const char *, int, ...);
+extern void func_0017135C(int);
+extern void func_002F8660(int);
+extern int func_002FCB20(int, void *, int);
+extern void func_002FC768(int);
+extern int Sa_CdRead_task(int, int, void *, void *, int);
+extern void TkSignalSemaBGThread(void);
+extern void cd_decode_data(s32);
+extern void func_00163958(void *);
+
+typedef struct {
+    u8 pad00[0x5C];
+    s32 fd;
+    u8 pad60[0x10];
+    s32 reading;
+    s32 request_index;
+} PcReadState;
+
+void func_00255238(void)
+{
+    u8 read_mode[0x10];
+    int status;
+    u8 *scratch_payload;
+    PcReadState *cd;
+    u8 *scratch;
+    int i;
+    int callback;
+
+    cd = (PcReadState *)GetCD();
+    scratch = (u8 *)func_00162D68();
+    scratch_payload = scratch + 5;
+    for (i = 0; i < 64; i++) {
+        PcReadRequest *req = &D_0078E530[i];
+        if (req->active == 0) {
+            continue;
+        }
+        if (req->cancel != 0) {
+            func_00162E00(i);
+            continue;
+        }
+        {
+            int one = 1;
+            cd->request_index = i;
+            cd->reading = one;
+        }
+        {
+            PcFileEntry *entry = func_00165D20(req->file_type, req->file_id);
+            if (entry != 0) {
+                int fd;
+                func_002F0008(D_006A3410, D_00573868, entry->name);
+                fd = func_002FC4E0(D_006A3410, 0x8001);
+                if (fd < 0) {
+                    BREAK();
+                }
+                while (1) {
+                    func_002FD050(fd, 1, &status);
+                    if (status == 0)
+                        break;
+                    func_0017135C(1);
+                }
+                func_002FC8E8(fd, entry->offset, 0);
+                while (1) {
+                    func_002FD050(fd, 1, &status);
+                    if (status == 0)
+                        break;
+                    func_0017135C(1);
+                }
+                func_002F8660(0);
+                func_002FCB20(fd, req->dst, entry->size);
+                while (1) {
+                    func_002FD050(fd, 1, &status);
+                    if (status == 0)
+                        break;
+                    func_0017135C(1);
+                }
+                func_002FC768(fd);
+                func_002F8660(0);
+                goto check_callback;
+            } else if (D_005661F4 != 0) {
+                int total;
+                int sectors;
+                int remainder;
+                if (req->compressed != 0 && (u32)req->size < (u32)req->stored_size) {
+                    total = req->size + 5;
+                    sectors = total / 0x800;
+                    if (sectors != 0 && total > 0) {
+                        remainder = sectors << 11;
+                        Sa_CdRead_task(req->lsn, total, req->dst, read_mode, req->file_type);
+                        total -= remainder;
+                        func_002F8660(0);
+                        func_002EEF1C(req->dst, req->dst + 5, remainder);
+                        Sa_CdRead_task(req->lsn + sectors, 0x800, scratch, read_mode,
+                                       req->file_type);
+                        func_002F8660(0);
+                        func_002EEF1C(req->dst + remainder, scratch, total - 5);
+                        goto check_callback;
+                    } else {
+                        Sa_CdRead_task(req->lsn, 0x800, scratch, read_mode, req->file_type);
+                        func_002F8660(0);
+                        func_002EEF1C(req->dst, scratch_payload, total - 5);
+                        goto check_callback;
+                    }
+                } else {
+                    total = req->stored_size;
+                    sectors = total / 0x800;
+                    if (sectors != 0) {
+                        Sa_CdRead_task(req->lsn, *(volatile int *)&req->stored_size, req->dst,
+                                       read_mode, req->file_type);
+                        remainder = total & 0x7FF;
+                        if (remainder != 0) {
+                            Sa_CdRead_task(req->lsn + sectors, 0x800, scratch, read_mode,
+                                           req->file_type);
+                        } else {
+                            func_002F8660(0);
+                            goto after_copy;
+                        }
+                    } else {
+                        int lsn = req->lsn;
+                        int bytes = 0x800;
+                        __asm__("" : "+r"(bytes) : "r"(lsn));
+                        Sa_CdRead_task(lsn, bytes, scratch, read_mode, req->file_type);
+                        __asm__("" : : : "$18");
+                        remainder = total & 0x7FF;
+                    }
+                    func_002F8660(0);
+                    func_002EEF1C(req->dst + total - remainder, scratch, remainder);
+                after_copy:
+                    if (req->compressed == 0) {
+                        goto sync_callback;
+                    }
+                    if (*((s8 *)TkGetFFXCofingAdrs() + 0x10) != 0) {
+                        while (D_0030DE34 != 0) {
+                            func_0017135C(1);
+                        }
+                        {
+                            register int decode_state __asm__("$3");
+                            D_0030DE34 = 1;
+                            __asm__("" : "+m"(D_0030DE34));
+                            D_0057CB80 = req;
+                            TkSignalSemaBGThread();
+                            decode_state = D_0030DE34;
+                            __asm__("" : "+r"(decode_state));
+                            if (decode_state) {
+                                do {
+                                    func_0017135C(1);
+                                } while (D_0030DE34);
+                                goto check_callback;
+                            }
+                        }
+                    } else {
+                        cd_decode_data((s32)req);
+                        __asm__("" : : "r"(i));
+                    }
+                }
+            } else {
+                if (req->lsn != 0) {
+                    char *path = D_0078F330[i];
+                    int fd = func_002FC4E0(path, 1);
+                    cd->fd = fd;
+                    _m2c_func_00255020_func_00254FF8(fd, (s32)path);
+                    func_002FC8E8(cd->fd, req->lsn << 11, 0);
+                    func_002F8660(0);
+                    func_002FCB20(cd->fd, req->dst, req->size);
+                    func_002FC768(cd->fd);
+                    func_002F8660(0);
+                    goto check_callback;
+                } else {
+                    char *path = D_0078F330[i];
+                    int fd = func_002FC4E0(path, 0x8001);
+                    cd->fd = fd;
+                    _m2c_func_00255020_func_00254FF8(fd, (s32)path);
+                    func_002F8660(0);
+                    func_002FCB20(cd->fd, req->dst, req->size);
+                    while (1) {
+                        func_002FD050(cd->fd, 1, &status);
+                        if (status == 0)
+                            break;
+                        func_0017135C(1);
+                    }
+                    func_002FC768(cd->fd);
+                    func_002F8660(0);
+                }
+            }
+        }
+    sync_callback:
+        /* Reload the callback on paths that can complete through the background reader. */
+        __asm__("" ::: "memory");
+    check_callback:
+        callback = req->callback;
+        if (callback != 0) {
+            func_00163958(req);
+        }
+        cd->reading = 0;
+        cd->request_index = -1;
+        cd->fd = -1;
+        req->active = 0;
+    }
+}
 
 void PcFileTblSet(int a)
 {
@@ -272,7 +504,7 @@ void PcReadFunc_set(void)
     T6_VT->f14 = (int (*)())CDfileSize_PC;
     T6_VT->f58 = (int (*)())CDfileName_PC;
     T6_VT->f54 = (int (*)())func_00255020;
-    T6_VT->f68 = (int (*)())func_00255238;
+    T6_VT->f68 = func_00255238;
     T6_VT->f60 = (int (*)())PcFileTblSet;
     T6_VT->f78 = (int (*)())func_00255960;
     T6_VT->f88 = (int (*)())func_00255980;

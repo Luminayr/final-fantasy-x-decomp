@@ -223,7 +223,135 @@ void func_0018AFE8(u8 *dst, int count, int mode)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_18AA10", yiClutAlloc_makepacket);
+typedef struct {
+    u64 tag[2];
+    R2Rec460 rec[0x48];
+} YiClutPacketBuffer;
+
+typedef struct {
+    YiClutPacketBuffer packet;
+    u32 packetQwc;
+    u8 pad13B14[0xC];
+    YiClutPacketBuffer copy;
+    u8 pad27630[0x676B0 - 0x27630];
+    u32 copyQwc;
+    u8 pad676B4[0x67F38 - 0x676B4];
+    u32 mode;
+} YiClutAlloc;
+
+enum { GS_BITBLTBUF = 0x50, GS_TRXPOS = 0x51, GS_TRXREG = 0x52, GS_TRXDIR = 0x53 };
+
+static inline void write_gs_register(u32 *q, u32 reg, u32 lo, u32 hi)
+{
+    q[0] = lo;
+    q[1] = hi;
+    q[2] = reg;
+    q[3] = 0;
+}
+
+void yiClutAlloc_makepacket(void *ctx, const R2Quad *src, int count, u32 mode)
+{
+    /* The drawing context holds the active mode. */
+    YiClutAlloc *o = ctx;
+    u32 addr;
+    u32 *tbl;
+    u32 sub;
+    int i, j;
+    u32 *p;
+
+    switch (o->mode) {
+    case 2:
+        addr = 0xB4000;
+        tbl = _yi_D_00312EA0;
+        D_0065FD24 = 0x20;
+        break;
+    case 3:
+        addr = 0x18000;
+        tbl = _yi_D_00312EB0;
+        D_0065FD24 = 0x20;
+        break;
+    case 4:
+        addr = 0x82000;
+        tbl = _yi_D_00312EB0;
+        D_0065FD24 = 0x10;
+        break;
+    default:
+        addr = 0xB4000;
+        tbl = _yi_D_00312EA0;
+        break;
+    }
+
+    p = (u32 *)o->packet.tag;
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = (count * 0x46) | 0x51000000;
+
+    sub = 0;
+    for (i = 0; i < 0x48; i++) {
+        u32 *qp;
+        u64 trxpos = GS_TRXPOS;
+
+        if ((u32)i == D_0065FD24) {
+            addr = 0xB8000;
+        }
+        qp = (u32 *)&o->packet.rec[i];
+        qp[0] = 4;
+        qp[1] = 0x10030000;
+        qp[2] = 0xE;
+        qp[3] = 0;
+        qp += 4;
+        if ((u32)i < D_0065FD24) {
+            u64 v = ((u64)((addr >> 6) + (tbl[sub++] >> 6)) << 32) | ((u64)1 << 48);
+            u32 *q = qp;
+            qp += 4;
+            write_gs_register(q, GS_BITBLTBUF, v, v >> 32);
+            if (sub >= 4) {
+                sub = 0;
+                addr += 0x800;
+            }
+        } else {
+            u64 v = ((u64)(addr >> 6) << 32) | ((u64)1 << 48);
+            u32 *q = qp;
+            qp += 4;
+            write_gs_register(q, GS_BITBLTBUF, v, v >> 32);
+            addr += 0x100;
+        }
+        {
+            u32 *q = qp;
+            qp += 4;
+            write_gs_register(q, trxpos, 0, 0);
+        }
+        {
+            u32 *q = qp;
+            qp += 4;
+            write_gs_register(q, GS_TRXREG, 0x10, 0x10);
+        }
+        {
+            u32 *q = qp;
+            qp += 4;
+            write_gs_register(q, GS_TRXDIR, 0, 0);
+        }
+        qp[0] = 0x8040;
+        qp[1] = 0x08000000;
+        qp[2] = 0;
+        qp[3] = 0;
+        qp += 4;
+        if (src != 0) {
+            for (j = 0; j < 64; j++) {
+                qp[0] = src->a;
+                qp[1] = src->b;
+                qp[2] = src->c;
+                qp[3] = src->d;
+                src++;
+                qp += 4;
+            }
+        }
+    }
+    o->packetQwc = count * 0x46 + 1;
+    o->copy = o->packet;
+    o->copyQwc = o->packetQwc;
+}
 
 void func_0018B558(R2Sys460 *o, R2Quad *src, int idx) {
     R2Quad *d = o->rec[idx].q;

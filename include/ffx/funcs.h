@@ -4077,9 +4077,9 @@ void func_00162488(int a, int b);
 
 void func_00160CB8(int a, int b);
 
-void func_00162500(int a);
+void func_00162500(int slot, int channel, int value);
 
-void func_00161968(int a);
+void func_00161968(int slot, int channel, int value);
 
 void chr_texanim_main_sub_old(int a);
 

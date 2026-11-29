@@ -574,7 +574,7 @@ extern int D_0069CD40;
 /* ---- PcReadFunc_set ---- */
 #define T6_VT (&D_0078E498)
 int CDfileSize_PC();
-int func_00255238();
+void func_00255238(void);
 
 /* ---- func_00256708 ---- */
 #ifndef GIF_CHCR

@@ -304,12 +304,13 @@ extern const float D_0056C314;
 void func_002DD610(void *, float, float, float, float, float, float, float, float, float);
 void func_00178520(V2Blk40 *, R2Qw *, int);
 void yiAnimInfo_init(void *);
+void yiRender_setupparamVU1(Sys597F00 *);
+void yiRender_setupparamGS(Sys597F00 *);
 void yiImage_GSSInit(int, int);
 void func_001765D0(Sys597F00 *);
 void func_00188E88(void *);
 void func_00188E98(void *);
 void func_0018AA10(u32);
-void yiClutAlloc_makepacket(void *, int, int, u32);
 
 void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
 {
@@ -543,7 +544,35 @@ void func_00175D88(Sys597F00 *s) {
     s->w67F4C = -1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yirender_174FF8", yiRender_resetobj);
+void yiRender_resetobj(Sys597F00 *sys)
+{
+    YiSys5468 *s = (YiSys5468 *)sys;
+    int i;
+
+    if (sys->p9F1EC != 0) {
+        func_0017DC70(sys->p9F1EC);
+        sys->p9F1EC = 0;
+    }
+    s->w687B8 = 0;
+    s->w6E7C0 = 0;
+    s->w67F24 = 0;
+    s->w67F20 = 0x10000;
+    s->pBCB14 = s->pBCB10;
+    s->pBCB24 = s->pBCB20;
+    s->f68230[0] = s->f68230[1] = s->f68230[2] = s->f68230[3] = 1.0f;
+    s->f68210[0] = s->f68210[1] = s->f68210[2] = s->f68210[3] = 1.0f;
+    for (i = 0; i < 3; i++) {
+        s->b683A8[i][0] = s->b683A8[i][1] = s->b683A8[i][2] = s->b683A8[i][3] = 0;
+    }
+    s->f68240[0] = s->f68240[1] = s->f68240[2] = s->f68240[3] = 0.0f;
+    s->f68230[0] = s->f68230[1] = s->f68230[2] = s->f68230[3] = 1.0f;
+    func_002DD128(&s->m68050);
+    yiRender_setupparamVU1(sys);
+    yiRender_setupparamGS(sys);
+    yiAnimInfo_init(s->anim9F1FC);
+    yiTexSwap_init(sys);
+    s->w67F48 = -1;
+}
 
 void yiRender_reset(Sys597F00 *p) {
     yiRender_resetobj(p);

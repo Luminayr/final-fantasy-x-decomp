@@ -54,7 +54,24 @@ void func_001873F0(float *a, float *b, float *out, float t) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_187260", func_00187430);
+void func_00187430(float *v)
+{
+    const double period = 6.283185307179586;
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        if (v[i] > 3.141592653589793) {
+            int count = (int)(v[i] / period) + 1;
+            register double current __asm__("$16") = v[i];
+            v[i] = current - (float)count * period;
+        }
+        if (v[i] < -3.141592653589793) {
+            int count = (int)(v[i] / period) + 1;
+            register double current __asm__("$16") = v[i];
+            v[i] = current + (float)count * period;
+        }
+    }
+}
 
 void func_00187578(Obj187260 *o) {
     o->h00 = 0;

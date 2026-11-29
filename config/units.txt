@@ -8,7 +8,8 @@ game/chr/ch_104718	0x104718	0x106380	tu	tu_004	low; ~Ch
 game/chr/chr_106380	0x106380	0x106440	tu	tu_005	medium; unk_106380
 game/main/sg_106440	0x106440	0x106dc8	tu	tu_006	medium; ~Sg
 game/chr/ch_106DC8	0x106dc8	0x1074a8	tu	tu_007	low; ~Ch
-game/chr/ch_1074A8	0x1074a8	0x10ad70	tu	tu_008	low; ~Ch
+game/chr/ch_1074A8	0x1074a8	0x10a170	tu	tu_008	low; ~Ch
+game/chr/ch_neck	0x10a170	0x10ad70	tu	tu_008	low; ~Ch
 game/chr/ch_10AD70	0x10ad70	0x10d0a0	tu	tu_009	low; ~Ch
 game/chr/ch_10D0A0	0x10d0a0	0x10d6d0	tu	tu_010	low; ~Ch
 game/main/sg_10D6D0	0x10d6d0	0x10de98	tu	tu_011	medium; ~Sg
@@ -41,7 +42,9 @@ game/main/sg_11FC58	0x11fc58	0x1201b0	tu	tu_037	low; ~Sg
 game/main/sg_1201B0	0x1201b0	0x120cf8	tu	tu_038	low; ~Sg
 game/chr/ch_120CF8	0x120cf8	0x1229d0	tu	tu_039	low; ~Ch
 game/main/sg_1229D0	0x1229d0	0x123844	tu	tu_040	low; ~Sg
-game/main/sg_123844	0x123844	0x124058	asm	tu_041	high; ~sg
+game/main/sg_123844	0x123844	0x123890	asm	tu_041	high; ~sg
+game/main/sg_123890	0x123890	0x1238b0	tu	tu_041	high; ~sg
+game/main/sg_1238B0	0x1238b0	0x124058	asm	tu_041	high; ~sg
 game/chr/chr_124058	0x124058	0x124440	tu	tu_042	medium; unk_124058
 game/tk/tklib	0x124440	0x126108	tu	tu_043	medium; tklib
 game/tk/tk_126108	0x126108	0x126768	tu	tu_044	medium; unk_126108
@@ -106,7 +109,8 @@ game/movie/audio_15A560	0x15a560	0x15b340	tu	tu_102	low; ~audio
 game/movie/movie_cd	0x15b340	0x15bbf8	tu	tu_103	low; movie_cd
 game/movie/movie_15BBF8	0x15bbf8	0x15c5a8	tu	tu_104	low; ~set
 game/movie/movie_str	0x15c5a8	0x160780	tu	tu_105	low; movie_str
-game/chr/tex_anim	0x160780	0x161aa0	tu	tu_106	high; tex_anim
+game/chr/tex_anim	0x160780	0x161968	tu	tu_106	high; tex_anim
+game/chr/tex_anim_161968	0x161968	0x161aa0	tu	tu_106	high; tex_anim
 game/chr/tex_anim_old	0x161aa0	0x162618	tu	tu_107	high; tex_anim_old
 game/libmscd	0x162618	0x165eb8	tu	tu_108	high; libmscd
 game/hddcopy	0x165eb8	0x1691c8	tu	tu_109	medium; hddcopy

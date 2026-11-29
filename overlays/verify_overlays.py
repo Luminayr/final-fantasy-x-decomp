@@ -75,6 +75,19 @@ def unit_stem(unit: dict) -> str:
     return Path(unit["src"]).stem
 
 
+def unit_layouts(unit):
+    return unit.get("container_layouts") or [
+        {
+            "cid": cid,
+            "text_start": unit["text_start"],
+            "text_end": unit["text_end"],
+            "rodata_start": unit.get("rodata_start"),
+            "syms": unit["syms"],
+        }
+        for cid in unit["containers"]
+    ]
+
+
 def parse_args(argv: list[str]):
     import argparse
     ap = argparse.ArgumentParser(description="Verify decompiled group 0x11 overlay units byte-for-byte.")
@@ -90,8 +103,9 @@ def parse_args(argv: list[str]):
 
 def list_units() -> int:
     for unit in OVERLAY_UNITS:
-        cids = unit["containers"]
-        span = unit["text_end"] - unit["text_start"]
+        layouts = unit_layouts(unit)
+        cids = [layout["cid"] for layout in layouts]
+        span = layouts[0]["text_end"] - layouts[0]["text_start"]
         more = f" (+{len(cids) - 3} more)" if len(cids) > 3 else ""
         print(f"{unit_stem(unit):18} {len(cids):4} containers  {span:6}B span  {unit['functions']:3} funcs  "
               f"{','.join(map(str, cids[:3]))}{more}")
@@ -129,7 +143,8 @@ def main(argv=None) -> int:
 
     units = [u for u in OVERLAY_UNITS if not args.unit or any(k in unit_stem(u) for k in args.unit)]
     if args.container:
-        units = [u for u in units if set(u["containers"]) & set(args.container)]
+        selected = set(args.container)
+        units = [u for u in units if any(layout["cid"] in selected for layout in unit_layouts(u))]
     if not units:
         print("no unit matches the given --unit/--container filter (see --list)")
         return 1
@@ -171,16 +186,7 @@ def main(argv=None) -> int:
             if addr is not None:
                 resident[name] = addr
 
-        layouts = unit.get("container_layouts") or [
-            {
-                "cid": cid,
-                "text_start": unit["text_start"],
-                "text_end": unit["text_end"],
-                "rodata_start": unit.get("rodata_start"),
-                "syms": unit["syms"],
-            }
-            for cid in unit["containers"]
-        ]
+        layouts = unit_layouts(unit)
         if args.container:
             layouts = [item for item in layouts if item["cid"] in args.container]
 

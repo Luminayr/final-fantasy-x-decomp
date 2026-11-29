@@ -279,7 +279,38 @@ s32 func_001293D0(Actor *a, void *op, ScriptCtx *ctx)
     return (func_0013AB28() >> bit) & 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_128A58", func_00129408);
+int func_00129408(Actor *a, void *op, ScriptCtx *ctx)
+{
+    ActorState *st = AtelGetPosWorkAdrs(a);
+    float x, y, ry, rz;
+    register float z __asm__("$f22");
+    float rx;
+
+    rz = AtelPopStackFloat(a, ctx);
+    ry = AtelPopStackFloat(a, ctx);
+    rx = AtelPopStackFloat(a, ctx);
+    z = AtelPopStackFloat(a, ctx);
+    y = AtelPopStackFloat(a, ctx);
+    x = AtelPopStackFloat(a, ctx);
+    {
+        register ActorHdr *hdr __asm__("$2") = a->hdr;
+        register int kind __asm__("$3") = hdr->type;
+        register int type2 __asm__("$2") = 2;
+
+        if (kind == type2 || kind == 5) {
+            st->x = x;
+            st->y = y;
+            st->z = z;
+            st->f30 = rx;
+            st->f34 = ry;
+            st->f38 = rz;
+            st->f1C = -1.0f;
+            a->flags34.w |= 0x10080;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 int func_00129528(Actor *a, void *op, ScriptCtx *ctx)
 {

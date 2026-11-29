@@ -372,9 +372,65 @@ void func_001907A8(int a, float cx, float cy, float r, float rot)
     func_00190408(0x42, &v[0][0], 4, a);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcPacket", func_001908B0);
+typedef struct {
+    int a[4];
+} RcAng4;
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcPacket", func_00190A00);
+extern RcAng4 D_0056D610;
+extern RcAng4 D_0056D620;
+
+void func_001908B0(float cx, float cy, float r, float rot, int color)
+{
+    RcAng4 ang = D_0056D610;
+    float v[4][4];
+    int i;
+    int base_ang = (int)(rot * 65536.0f / 6.2831855f);
+    int *ap;
+    float *p;
+
+    for (i = 0, p = &v[0][0], ap = ang.a; i < 4; i++, ap++, p += 4) {
+        unsigned int cur = base_ang + *ap;
+        p[0] = eff_sin_t[(cur >> 4) & 0xFFF] * r;
+        p[1] = eff_sin_t[((cur + 0x4000) >> 4) & 0xFFF] * r * (7.0f / 6.0f);
+        if (i == 1 || i == 2) {
+            p[0] *= 0.5f;
+            p[1] *= 0.5f;
+            p[2] = 240.0f;
+        } else {
+            p[2] = 256.0f;
+        }
+        p[0] += cx;
+        p[1] += cy;
+    }
+    func_00190408(0x4C, &v[0][0], 4, color);
+}
+
+void func_00190A00(float cx, float cy, float r, float rot, int color)
+{
+    RcAng4 ang = D_0056D620;
+    float v[5][4];
+    int i;
+    int base_ang = (int)(rot * 65536.0f / 6.2831855f);
+    int *ap;
+    float *p;
+    float *closing_vertex;
+
+    for (i = 0, closing_vertex = &v[4][0], ap = ang.a, p = &v[0][0]; i < 4; i++, ap++, p += 4) {
+        unsigned int cur = base_ang + *ap;
+        p[0] = eff_sin_t[(cur >> 4) & 0xFFF] * r;
+        p[1] = eff_sin_t[((cur + 0x4000) >> 4) & 0xFFF] * r * (7.0f / 6.0f);
+        p[2] = 256.0f;
+        if (i & 1) {
+            p[0] *= 0.5f;
+            p[1] *= 0.5f;
+        }
+        p[0] += cx;
+        p[1] += cy;
+    }
+    VU0_LQC2(31, 0, &v[0][0]);
+    VU0_SQC2(31, 0, closing_vertex);
+    func_00190408(0x42, &v[0][0], 5, color);
+}
 
 void func_00190B40(int a, float cx, float cy, float r) {
     float v[18][4];

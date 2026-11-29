@@ -81,15 +81,28 @@ void func_0010AEC8(void)
     D_00303690 = ((u8)D_00303690 + 1) & 1; /* DEBT(TYPE): read as unsigned here, signed elsewhere */
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010AEE0);
+extern float D_0057EA50[];
+extern float D_0057EA88[];
+extern float func_002E8648(float);
+extern float func_002E89C0(float);
+
+void func_0010AEE0(void)
+{
+    int i;
+    float a;
+
+    for (i = 0; i < 13; i++) {
+        a = (float)i * (3.141592f * 2.0f) / 12.0f;
+        D_0057EA50[i] = func_002E8648(a);
+        D_0057EA88[i] = func_002E89C0(a);
+    }
+}
 
 void func_0010AF88(Chr *chr, float v)
 {
     chr->f188 = v;
 }
 
-extern float D_0057EA50[];
-extern float D_0057EA88[];
 extern void *D_0057EA0C;
 void func_002DD900(void *out, void *m, void *v, s32 w);
 
@@ -201,7 +214,33 @@ ShadowPkt *func_0010AF90(void *mat, ShadowPkt *pkt, float r, float alpha, float 
     return pkt;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010B230);
+extern float D_0057EA10[4][4];
+double func_002EBC70(double, double);
+
+void *func_0010B230(Chr *chr, void *unused, void *pkt)
+{
+    struct {
+        u8 pad00[0x10];
+        float matrix[4][4];
+        u8 pad50[0xC0];
+    } frame;
+    float radius;
+    float (*matrix)[4] = chr->matrix120;
+
+    func_002DD128(frame.matrix);
+    frame.matrix[0][1] = *(float *)&chr->w80;
+    frame.matrix[1][1] = chr->f84;
+    frame.matrix[2][1] = *(float *)&chr->w88;
+    frame.matrix[3][0] = ((float *)&chr->v6A0)[0];
+    frame.matrix[3][1] = chr->f178;
+    frame.matrix[3][2] = ((float *)&chr->v6A0)[2];
+    func_002DCE38(matrix, D_0057EA10, frame.matrix);
+    radius = func_002EC440(func_002EBC70(func_002ED038(chr->f4F0), 1.3));
+    if (chr->h00 == 7 || chr->h00 == 0x6B) {
+        radius = 3.9f;
+    }
+    return func_0010AF90(matrix, pkt, radius, chr->t34C.cur, chr->f188);
+}
 
 void func_0010B318(s32 v)
 {
@@ -294,7 +333,6 @@ s32 func_0010B358(Chr *chr, void *m)
 
 s32 func_0010B358(Chr *chr, void *m);
 void func_002DD900(void *out, void *m, void *v, s32 w);
-extern float D_0057EA10[4][4];
 
 s32 func_0010B558(Chr *chr)
 {
@@ -790,7 +828,6 @@ typedef union {
 } DmaQword;
 
 s32 func_0010D648(Chr *chr);
-void *func_0010B230(Chr *chr, void *mat, void *pkt);
 
 void func_0010C798(s32 use_spad)
 {

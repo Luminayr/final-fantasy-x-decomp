@@ -190,7 +190,8 @@ struct Chr {
     u8 padCC[0x44];
     s32 w110;
     float f114;
-    u8 pad118[0x48];
+    u8 pad118[8];
+    float matrix120[4][4];
     float f160;
     float f164;
     u8 pad168[0xC];
@@ -309,8 +310,8 @@ struct Chr {
     s32 w758; /* Offset before relocation; ChrUpdateLink pointer afterwards. */
     s16 h75C;
     u8 pad75E[0xA];
-    s32 w768[1];
-    u8 pad76C[0x7E8 - 0x76C];
+    s32 w768[20];
+    u8 pad7B8[0x7E8 - 0x7B8];
     s32 w7E8;
     u8 pad7EC[8];
     s32 w7F4;
@@ -348,7 +349,9 @@ struct ChrSlot { /* size 0x140 */
     s32 wD4;
     u8 padD8[0x10];
     float fE8;
-    u8 padEC[0x54];
+    u8 padEC[4];
+    float rotation[3];
+    u8 padFC[0x44];
 };
 
 struct ChrEnt { /* size 0x30 */

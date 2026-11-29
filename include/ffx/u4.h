@@ -256,7 +256,7 @@ void func_00234A30(void);
 
 extern struct Pt16s D_00693D88; /* list origin x, y (Pt16s, q6.h) */
 void func_00231E68(int a, int x, int y, int i, int b);
-void func_00232560(int a, int x, int y, int i, int b);
+void func_00232560(Task *task, int x, int y, int index, int page);
 void func_00238440(Task *t);
 
 typedef struct U4Obj18 { u8 pad0[0x10]; void (*fn10)(struct U4Obj18 *o); u8 pad14[4]; s8 b18; u8 b19; } U4Obj18;

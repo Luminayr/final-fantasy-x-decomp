@@ -170,5 +170,31 @@
     "symbols": {
       "D_0056EA98": 0
     }
+  },
+  "game/yi/yi_187260": {
+    "piece": "piece_0056D100",
+    "address": 5689600,
+    "size": 24,
+    "symbols": {
+      "D_0056D100": 0,
+      "D_0056D108": 8,
+      "D_0056D110": 16
+    }
+  },
+  "game/chr/ch_1074A8": {
+    "piece": "piece_005695B8",
+    "address": 5674424,
+    "size": 8,
+    "symbols": {
+      "D_005695B8": 0
+    }
+  },
+  "game/chr/ch_10AD70": {
+    "piece": "piece_00569610",
+    "address": 5674512,
+    "size": 8,
+    "symbols": {
+      "D_00569610": 0
+    }
   }
 }

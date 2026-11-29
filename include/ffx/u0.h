@@ -15,7 +15,8 @@ void func_0011BF50(struct R0Heap *h);
 void Sg_MemCheckHeap(struct R0Heap *h, void *b, s32 c);
 void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g);
 extern float D_0057F664;
-extern s32 D_003038F0;
+extern float D_003038F0;
+extern float D_0057F670;
 float func_00119810(void);
 typedef struct U0Rec70 { u8 pad00[0x60]; s32 w60; u8 pad64[0xC]; } U0Rec70; /* DEBT(NAME): 0x70-byte records behind Chr.w6F0 */
 extern u8 D_0058E9A0;
