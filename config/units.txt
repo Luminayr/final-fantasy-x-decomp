@@ -393,7 +393,8 @@ sdk/newlib/libc/libc_2F032C	0x2f032c	0x2f0840	asm	tu_365	high; unk_2F032C
 sdk/newlib/libc/libc_2F0840	0x2f0840	0x2f2150	tu	tu_366	medium; unk_2F0840
 sdk/newlib/libc/vfprintf	0x2f2150	0x2f3a70	tu	tu_367	medium; newlib/vfprintf
 sdk/newlib/libc/libc_2F3A70	0x2f3a70	0x2f5cb8	tu	tu_368	low; newlib/strtod; split at 0x2f5cb8: flag split: 0x2F5CB8-0x2F6D58 (newlib Bigint helpers) needs -fno-strict-aliasing, func_002F3A70 and func_002F48D0 do not
-sdk/newlib/libc/libc_2F3A70_2F5CB8	0x2f5cb8	0x2f8000	tu	tu_368	low; newlib/strtod; split at 0x2f5cb8: flag split: 0x2F5CB8-0x2F6D58 (newlib Bigint helpers) needs -fno-strict-aliasing, func_002F3A70 and func_002F48D0 do not
+sdk/newlib/libc/libc_2F3A70_2F5CB8	0x2f5cb8	0x2f7a50	tu	tu_368	low; newlib/strtod; split at 0x2f5cb8: flag split: 0x2F5CB8-0x2F6D58 (newlib Bigint helpers) needs -fno-strict-aliasing, func_002F3A70 and func_002F48D0 do not
+sdk/newlib/libc/libc_2F7A50	0x2f7a50	0x2f8000	tu	tu_368	newlib/realloc; flag split from libc_2F3A70_2F5CB8: _realloc_r needs the default strict aliasing
 sdk/libkernl/tty	0x2f8000	0x2f9090	tu	tu_369	libkernl/tty; queue worker split
 sdk/libkernl/tty_2F9090	0x2f9090	0x2f9168	tu	tu_369	kernel patch initialization; typed syscall interfaces
 sdk/libkernl/tty_2F9168	0x2f9168	0x2f9318	tu	tu_369	libkernl/tty; queue worker split
