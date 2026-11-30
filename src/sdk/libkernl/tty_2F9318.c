@@ -385,7 +385,34 @@ void func_002F9CB0(int c)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002F9CE8);
+/* double to int for the printf code: 2-bit rounding of the shifted mantissa, 9999 when too large */
+int func_002F9CE8(unsigned long x)
+{
+    long e;
+
+    e = (x << 1) >> 53;
+    e -= 0x433;
+    if (e < -53) {
+        return 0;
+    }
+    if (e >= 13) {
+        return 9999;
+    }
+    x = (x << 12) >> 12;
+    x |= 1UL << 52;
+    if (e < 0) {
+        e = -e;
+        x >>= e - 2;
+        if ((x & 3) == 3) {
+            x = (x >> 2) + 1;
+        } else {
+            x >>= 2;
+        }
+    } else {
+        x <<= e;
+    }
+    return x;
+}
 
 INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002F9D78);
 
