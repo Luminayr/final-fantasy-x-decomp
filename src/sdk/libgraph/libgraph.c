@@ -316,8 +316,6 @@ extern char D_00576598[];
 extern char D_005765B0[];
 
 #define GS_REG(a) (*(volatile u32 *)(a))
-/* DEBT(TYPE): printf is called through a prototype-less view (K&R argument evaluation) */
-#define GS_PRINTF ((int (*)())func_002EF240)
 
 /* sceGsSyncPath: wait for (mode 0) or report (mode != 0) the PATH1/2/3 transfers */
 int func_002DA610(int mode, int timeout)
@@ -372,17 +370,17 @@ int func_002DA610(int mode, int timeout)
     timeout5:
         msg = D_00576650;
     dump:
-        GS_PRINTF(msg);
-        GS_PRINTF(D_00576518, GS_REG(0x10009000));
-        GS_PRINTF(D_00576528, GS_REG(0x10009030));
-        GS_PRINTF(D_00576538, GS_REG(0x10009010));
-        GS_PRINTF(D_00576548, GS_REG(0x10009020));
-        GS_PRINTF(D_00576558, GS_REG(0x1000A000));
-        GS_PRINTF(D_00576568, GS_REG(0x1000A030));
-        GS_PRINTF(D_00576578, GS_REG(0x1000A010));
-        GS_PRINTF(D_00576588, GS_REG(0x1000A020));
-        GS_PRINTF(D_00576598, GS_REG(0x10003C00));
-        GS_PRINTF(D_005765B0, GS_REG(0x10003020));
+        func_002EF240(msg);
+        func_002EF240(D_00576518, GS_REG(0x10009000));
+        func_002EF240(D_00576528, GS_REG(0x10009030));
+        func_002EF240(D_00576538, GS_REG(0x10009010));
+        func_002EF240(D_00576548, GS_REG(0x10009020));
+        func_002EF240(D_00576558, GS_REG(0x1000A000));
+        func_002EF240(D_00576568, GS_REG(0x1000A030));
+        func_002EF240(D_00576578, GS_REG(0x1000A010));
+        func_002EF240(D_00576588, GS_REG(0x1000A020));
+        func_002EF240(D_00576598, GS_REG(0x10003C00));
+        func_002EF240(D_005765B0, GS_REG(0x10003020));
         return -1;
     }
     ret = 0;
