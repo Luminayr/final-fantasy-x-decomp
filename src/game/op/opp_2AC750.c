@@ -82,7 +82,9 @@ typedef struct {
     u8 b210;
     u8 pad211[9];
     u16 h21A;
-    u8 pad21C[4];
+    u8 pad21C[2];
+    s8 b21E;
+    u8 pad21F;
     OppSubRec *sub;
 } OppAnimCtx;
 
@@ -305,7 +307,45 @@ OppCmd16 *opp_anmm_fin_en_bone3x(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
     return p + 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anmm_scale_cscale);
+float opus_cscale_get(int id, int flag);
+float opus_cwidth_scale_get(int id, int v);
+
+float opus_cscale_get(int id, int flag);
+float opus_cwidth_scale_get(int id, int v);
+
+s16 *opp_anmm_scale_cscale(OppAnimCtx *o, AnimRes *r, s16 *p, AnimWork *w)
+{
+    OppSubRec *sub = &((OppSubRec *)r->p20)[w->h4C];
+    int mode = o->h21A & 0xE00;
+    s16 *dst = (s16 *)((u8 *)w + D_00373720[(o->h21A & 0x7000) >> 12]);
+    s16 v = *dst;
+    float f = v;
+
+    switch (mode) {
+    case 0:
+        f *= opus_cscale_get(sub->chr_id, o->b21E);
+        break;
+    case 0x400:
+        f *= opus_cwidth_scale_get(sub->chr_id, o->b21E);
+        break;
+    case 0x800:
+        MsGetChrScale(sub->chr_id, o->scale);
+        f *= o->scale[1];
+        if (f < 0.0f) {
+            f = -f;
+        }
+        break;
+    }
+    v = f;
+    if (v < p[1]) {
+        v = p[1];
+    }
+    if (p[2] < v) {
+        v = p[2];
+    }
+    *dst = v;
+    return p + 3;
+}
 
 u8 *func_002AECB8(AnimCtx *o, R6Obj *r, u8 *p, AnimWork *w)
 {
