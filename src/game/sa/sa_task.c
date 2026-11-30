@@ -225,7 +225,72 @@ int sa_task_buff_size_get(int n)
     return (n * 0x1310 + (n << 5) + 0x607) & 0xFFFFFFC0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/sa/sa_task", sa_task_init2);
+extern char D_0056C178[]; /* "i!=TASK_GRUPE_MAX" */
+extern s32 D_0030E8C8[]; /* group call functions */
+extern s32 D_0030E8E8[]; /* group enter functions */
+extern s32 D_0030E908[]; /* group leave functions */
+void func_00170FBC(void);
+
+typedef struct {
+    s32 enter;
+    s32 leave;
+    s32 call;
+    s32 stack;
+    s32 work;
+    s32 work2;
+    s32 n;
+    s32 count;
+    s32 group;
+    s32 owned;
+} SaTaskGroupW; /* DEBT(CAST): word view of SaTaskGroup; the record is filled as plain words */
+
+SaTaskGroup *sa_task_init2(int n, SaTaskGroup *grp, int owned)
+{
+    SaTaskGroupW *t = (SaTaskGroupW *)grp;
+    int size = n * 0x1310;
+    s32 save98 = D_0057CB98;
+    s32 saveA0 = D_0057CBA0;
+    s32 stack;
+    u32 align;
+    int i;
+
+    stack = (s32)t + 0x28;
+    align = stack & 0xF;
+    if (align != 0) {
+        align -= 0x10;
+        stack -= align;
+        t->stack = stack;
+    } else {
+        t->stack = stack; /* DEBT(ORDER): stored in both branches to keep the early store before the slot scan */
+    }
+    for (i = 0; i < 8; i++) {
+        if (D_00597E38[i] == 0) {
+            break;
+        }
+    }
+    if (i == 8) {
+        func_001577A8(D_0056C178, D_0056C190, 0xFE);
+    }
+    ((s32 *)D_00597E38)[i] = (s32)t; /* DEBT(CAST) */
+    t->group = i;
+    t->stack = stack;
+    D_0057CBA4 = stack;
+    t->work = stack + size;
+    D_0057CB98 = t->work;
+    t->work2 = t->work + 0x370;
+    D_0057CBA8 = t->work2;
+    t->n = n;
+    D_0057CBA0 = n;
+    t->call = D_0030E8C8[i];
+    t->enter = D_0030E8E8[i];
+    t->leave = D_0030E908[i];
+    t->owned = owned;
+    t->count = 0;
+    func_00170FBC();
+    D_0057CB98 = save98;
+    D_0057CBA0 = saveA0;
+    return grp;
+}
 
 SaTaskGroup *sa_task_init(int n)
 {
