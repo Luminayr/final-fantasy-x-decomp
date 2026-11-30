@@ -62,7 +62,30 @@ void func_002E9B10(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libgcc/libgcc_2E9828", func_002E9B68);
+extern void (*D_0057CBB0[])(void); /* __CTOR_LIST__ */
+
+/* __do_global_ctors */
+extern void (*D_0057CBB0[])(void); /* __CTOR_LIST__ */
+
+/* __do_global_ctors */
+extern void (*D_0057CBB0[])(void); /* __CTOR_LIST__ */
+
+/* __do_global_ctors (DO_GLOBAL_CTORS_BODY from gbl-ctors.h) */
+void func_002E9B68(void)
+{
+    do {
+        unsigned long nptrs = (unsigned long)D_0057CBB0[0];
+        unsigned i;
+
+        if (nptrs == (unsigned long)-1) {
+            for (nptrs = 0; D_0057CBB0[nptrs + 1] != 0; nptrs++) {
+            }
+        }
+        for (i = nptrs; i >= 1; i--) {
+            D_0057CBB0[i]();
+        }
+    } while (0);
+}
 
 void func_002E9C18(void)
 {
