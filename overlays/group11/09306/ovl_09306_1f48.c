@@ -1,4 +1,4 @@
-/* PAL 0x01B01F48, WIP. Only the order of two adjacent address calculations differs. */
+/* PAL 0x01B01F48: effect state machine (particle setup, fades, target messages). */
 #include "common.h"
 
 typedef struct Obj1F48 {
@@ -282,38 +282,28 @@ void func_01B01F48(Arg1F48 *a0)
 
     case_20:
         {
-            void *f68 = D_01B00F68;
-            register u8 *s4 __asm__("$20") = D_01B01230;
-            register u8 *s6 __asm__("$22") = D_01B00988;
-            register void *f15 __asm__("$2") = (void *)0xF;
+            register u8 *s4 __asm__("$20");
+            register u8 *s6 __asm__("$22");
             register Sub1340 *s0 __asm__("$16");
             register u8 *s3 __asm__("$19");
             register Sub14F0 *s7 __asm__("$23");
             register Sub0FF0 *s1 __asm__("$17");
             register Sub1040 *s5 __asm__("$21");
             register s32 one __asm__("$18");
-            register void **a0m __asm__("$4");
 
-            __asm__ volatile("" : "+r"(s4), "+r"(s6), "+r"(f15));
+            s4 = D_01B01230;
+            s6 = D_01B00988;
             s0 = &D_01B01340;
             s3 = D_01B01270;
             s7 = &D_01B014F0;
             s1 = &D_01B00FF0;
             s5 = &D_01B01040;
-            __asm__("" : : "r"(s3));
-            __asm__("" : : "r"(s0));
-
-            msg0[2] = f68;
-            __asm__("" : : "r"(s7));
-            msg0[3] = f15;
-            __asm__ volatile("" : : : "memory");
-            a0m = msg0;
+            msg0[2] = D_01B00F68;
+            msg0[3] = (void *)0xF;
             msg0[0] = s4;
-            __asm__ volatile("" : "+r"(a0m) : : "memory");
-            one = 1;
-            __asm__ volatile("" : "+r"(one), "+r"(a0m) : : "memory");
             msg0[1] = s6;
-            func_01B080C8(a0m);
+            one = 1;
+            func_01B080C8(msg0);
 
             func_002DD0B0(s0->sub30, s3 + 0x20);
 
@@ -322,9 +312,8 @@ void func_01B01F48(Arg1F48 *a0)
             func_01B02D68(msg0);
 
             {
-                register float z __asm__("$f2") = 0.0f;
-                register void **a0m2 __asm__("$4") = msg0;
-                __asm__ volatile("" : "+f"(z), "+r"(a0m2));
+                float z = 0.0f;
+                void **a0m2 = msg0;
                 s0->f50 = z;
                 s0->f48 = 0.4f;
                 s0->f4C = z;
