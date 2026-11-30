@@ -265,7 +265,63 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg)
     ce->w7E8 = 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_111B50", Ch_MotionCalcHokan);
+static inline int _ch_HokanAngle(int cur, int tgt, int n)
+{
+    int d;
+
+    cur &= 0xFFF;
+    d = (cur - tgt) & 0xFFF;
+    if (d != 0) {
+        if (d < 0x800) {
+            cur -= d / n;
+        } else {
+            cur += (0x1000 - d) / n;
+        }
+    }
+    return cur;
+}
+
+#define HOKAN_LIN(q, n)                         \
+    {                                           \
+        int d_ = (q)->h1C - (q)->h1E;           \
+        if (d_ != 0) {                          \
+            (q)->h1E += d_ / (n);               \
+        }                                       \
+    }
+
+void Ch_MotionCalcHokan(Chr *chr, int n)
+{
+    ChrMotionExt *ce = (ChrMotionExt *)chr;
+    ChrUpdateLinkView *p;
+    int i;
+
+    if ((int)(ce->flags >> 16) & 1) {
+        for (p = ce->p758; p != 0; p = p->next) {
+            if (p->b05 != 0) {
+                p->h1E = _ch_HokanAngle(p->h1E, p->h1C, n);
+            } else {
+                HOKAN_LIN(p, n);
+            }
+            p->b24 = 1;
+        }
+    } else {
+        for (i = 0, p = ce->p754; i < ce->hdr->h0A; i++, p += 9) {
+            p[0].h1E = _ch_HokanAngle(p[0].h1E, p[0].h1C, n);
+            p[1].h1E = _ch_HokanAngle(p[1].h1E, p[1].h1C, n);
+            p[2].h1E = _ch_HokanAngle(p[2].h1E, p[2].h1C, n);
+            HOKAN_LIN(&p[3], n);
+            HOKAN_LIN(&p[4], n);
+            HOKAN_LIN(&p[5], n);
+            HOKAN_LIN(&p[6], n);
+            HOKAN_LIN(&p[7], n);
+            HOKAN_LIN(&p[8], n);
+            p[0].b24 = p[1].b24 = p[2].b24 = p[3].b24 = p[4].b24 = p[5].b24 = p[6].b24 = p[7].b24 = p[8].b24 = 1;
+        }
+        if (n == 1) {
+            ce->flags |= 0x10000;
+        }
+    }
+}
 
 void func_001127E0(Chr *chr, s16 v)
 {
