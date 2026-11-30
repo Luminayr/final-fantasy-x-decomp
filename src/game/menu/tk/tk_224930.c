@@ -800,7 +800,39 @@ void func_00225C70(int a, int x, int y, int v)
     p->wC = 0x50000000 | (n - 1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_224930", func_00225CF8);
+static inline GsAdPacket *_tk_PutTexAlpha(GsAdPacket *cur, u64 tex, u32 col)
+{
+    cur[0].data = 0x1000000000000001UL;
+    cur[0].reg = 0xE;
+    cur[1].data = 1;
+    cur[1].reg = 0x14;
+    cur += 2;
+    cur[0].data = 0x2400000000008001UL;
+    cur[0].reg = 0x16;
+    cur[1].data = tex;
+    cur[1].reg = col;
+    cur += 2;
+    return cur;
+}
+
+GsAdPacket *func_00225CF8(GsAdPacket *cur, int x, int y, int alpha, int gray)
+{
+    u32 col;
+
+    gray |= (gray << 16) | (gray << 8);
+    col = gray | (alpha << 24);
+    x += 0x7000;
+    y += 0x7300;
+    cur = _tk_PutTexAlpha(cur, 0x1E4901A00UL, col);
+    cur[0].data = 0x6400000000008001UL;
+    cur[0].reg = 0xF53530UL;
+    cur[1].data = 0x156;
+    cur[1].reg = 0;
+    cur[2].data = x | ((u64)y << 16);
+    cur[2].reg = 0x2002000;
+    cur[3].data = (x + 0x2000) | ((u64)(y + 0x200) << 16);
+    return cur + 4;
+}
 
 void func_00225DE0(int a, int b, int c, int d)
 {
@@ -808,7 +840,7 @@ void func_00225DE0(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00225CF8(p + 1, a, b, c, d);
+    D_0069384C = (CmdRec *)func_00225CF8((GsAdPacket *)(p + 1), a, b, c, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

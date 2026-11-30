@@ -38,7 +38,28 @@ void TkMsSetSaveParam(int idx) {
 
 void TkMsSetSaveParamAll(void) { func_001BE878(); }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_227C88", func_00227DE8);
+void func_00227DE8(void)
+{
+    u8 *p;
+    s32 n;
+
+    if (D_003257E0 == 0) {
+        p = (u8 *)TkMn2GetSummonGrow(); /* DEBT(CAST): summon grow entry (8 bytes) not modeled */
+        MsGetRomSummonGrow(&n);
+        if (n == 0) return;
+        if (p[7] != 0) return;
+        /* DEBT(ORDER): first iteration peeled by hand; the loop body is not rotated in the target */
+        D_003257E0++;
+        p += 8;
+        for (;;) {
+            n--;
+            if (n == 0) return;
+            if (p[7] != 0) return;
+            D_003257E0++;
+            p += 8;
+        }
+    }
+}
 
 int TkMn2GetSummonGrow(void) {
     s32 buf;

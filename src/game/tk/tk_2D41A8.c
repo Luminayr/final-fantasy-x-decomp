@@ -483,7 +483,38 @@ float func_002D56C0(float angle)
     return func_002D4338(angle * 0.01745329238474369f);
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D41A8", func_002D56E8);
+/* DEBT(NAME): quaternion-to-matrix shape; the fourth component reads q[2] again in the target */
+void func_002D56E8(float m[4][4], float *q)
+{
+    float w = q[0];
+    float x = q[1];
+    float y = q[2];
+    float z = q[2];
+    float ww = w * w;
+    float xx = x * x;
+    float yy = y * y;
+    float zz = z * z;
+    float xy = x * y;
+    float xw = x * w;
+    float zw = z * w;
+
+    m[0][0] = ww + xx - yy - zz;
+    m[0][1] = xy * 2.0f - zw * 2.0f;
+    m[0][2] = xy * 2.0f + zw * 2.0f;
+    m[0][3] = 0.0f;
+    m[1][0] = xy * 2.0f + zw * 2.0f;
+    m[1][1] = ww - xx + yy - zz;
+    m[1][2] = y * z * 2.0f - xw * 2.0f;
+    m[1][3] = 0.0f;
+    m[2][0] = xy * 2.0f - zw * 2.0f;
+    m[2][1] = y * z * 2.0f + xw * 2.0f;
+    m[2][2] = ww - xx - yy + zz;
+    m[2][3] = 0.0f;
+    m[3][0] = 0.0f;
+    m[3][1] = 0.0f;
+    m[3][2] = 0.0f;
+    m[3][3] = ww + xx + yy + zz;
+}
 
 INCLUDE_ASM("build/ee_asm/game/tk/tk_2D41A8", func_002D5798);
 
