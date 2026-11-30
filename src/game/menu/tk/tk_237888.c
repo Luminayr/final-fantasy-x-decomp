@@ -850,7 +850,38 @@ void func_002394E8(void) { func_002253E8(0x13); }
 
 void func_002394F0(void) { func_002253E8(0x15); }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_237888", func_002394F8);
+extern s32 _tk_D_00693FF0 __asm__("D_00693FF0"); /* DEBT(TYPE): stored as a word here, read as u16 elsewhere */
+
+void func_002394F8(void)
+{
+    U4IdList *list = func_00228220(D_00694080, D_0069408C);
+    s32 count;
+    s32 buf;
+    u16 *ids;
+    int i;
+
+    ids = MsGetSaveWeaponList(-1, -1, 0, &count);
+    D_00693FF4 = 0;
+    for (i = 0; i < count; i++, ids++) {
+        if (MsGetSaveWeapon(*ids, &buf)->b2 == 0) {
+            D_00693FF4 = 1;
+            break;
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        int id = list->ids[i];
+
+        if (id != 0) {
+            WeaponRec *w = func_00237E00(id);
+
+            w->b6 = 0xFF;
+            MsSetWeaponName((W5Rec *)w); /* DEBT(CAST): WeaponRec and W5Rec describe the same record */
+        } else {
+            break;
+        }
+    }
+    _tk_D_00693FF0 = i;
+}
 
 extern int _tk_RestartSelFileWindow(Task *) __asm__("TkMenuRestartSelFileWindow");
 extern void _tk_func_00225920(void) __asm__("func_00225920");
