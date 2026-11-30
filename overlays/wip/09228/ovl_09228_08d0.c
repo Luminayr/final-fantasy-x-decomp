@@ -134,22 +134,27 @@ int func_01B008D0(int eff_id)
     float a[4];
     float b[4];
     u8 buf[16];
-    float one = 1.0f;
+    float one;
     float d, t, mm, n12, n13, n14;
     float z;
     int zi = 0;
     register float *c __asm__("$20");
 
-    __asm__ volatile("" :: "m"(D_01D02420[0]), "m"(D_006A3924), "m"(D_01D023D0), "m"(D_01D02600), "m"(D_01B01940));
+    __asm__ volatile("" :: "m"(D_01D02420[0]), "m"(D_006A3924), "m"(D_01D023D0), "m"(D_01D02600), "m"(D_01D023CC), "m"(D_01B01940));
     {int q = eff_id; __asm__ volatile("" : "+r"(q)); D_01B01940 = q;}
     c = D_01D02420;
 
-    D_01D023C4 = func_001CE048(eff_id);
+    {int e = func_001CE048(eff_id); one = 1.0f; D_01D023C4 = e;}
     D_01D023C8 = *func_001E53D0(D_01B01940, buf);
-    D_01D023CC = func_001B4E58(D_01D023C4);
+    {void *p; int c8;
+    p = func_001B4E58(D_01D023C4);
     __asm__ volatile("" :: "r"(0.5));
-    D_01D023D0 = func_001B4E58(D_01D023C8);
-    func_001B6790(D_01D023C8, D_01D023F0);
+    c8 = D_01D023C8;
+    D_01D023CC = p;
+    p = func_001B4E58(c8);
+    c8 = D_01D023C8;
+    D_01D023D0 = p;
+    func_001B6790(c8, D_01D023F0);}
     D_01D02600 = func_001B63B8(D_01D023C8) * DK(D_01B01910);
     D_01D023D4 = -1;
     D_01D023DC = 0;
@@ -171,8 +176,9 @@ int func_01B008D0(int eff_id)
     c[3] = one;
     }
     func_002DD128(D_01D024C0);
+    {register u_long128 lq __asm__("$2") = *(u_long128 *)D_01D02420;
     D_01D024C0[15] = one;
-    *(u_long128 *)&D_01D024C0[12] = *(u_long128 *)D_01D02420;
+    *(u_long128 *)&D_01D024C0[12] = lq;}
     func_0026BDE0(m, 0);
     func_002DCE38(D_01D02580, D_01D025C0, m);
     mm = D_01D02600 * 100.0f;
@@ -207,10 +213,10 @@ int func_01B008D0(int eff_id)
     _pppStartPart(&D_01B01A60, 0x1000, D_01D02620.pdt[2], 1);
     D_006A3924 = &D_01B01B60;
     _pppStartPart(&D_01B01AE0, 0x1000, D_01D02620.pdt[3], 1);
-    D_01B01960.enabled = 1;
     D_01B01AE0.enabled = 1;
     D_01B01A60.enabled = 1;
     D_01B019E0.enabled = 1;
+    D_01B01960.enabled = 1;
     func_01B00468();
     func_002EF240(D_01B018F8, D_01B01908, 0x142);
     return 0;

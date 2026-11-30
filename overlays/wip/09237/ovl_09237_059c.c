@@ -58,18 +58,18 @@ void func_01B005A0(W3Task *t)
     int caster = D_00313CB0.caster;
     register int n __asm__("$16");
     register int i __asm__("$18");
-    float inv;
-    float a0;
-    float tmp[4];
-    float fn;
-    float k;
-    register int ki __asm__("$4");
-    register int ki2 __asm__("$2");
-    register int len __asm__("$2");
-    register int h __asm__("$3");
-    register float *sv __asm__("$3");
-    register float *pa __asm__("$5");
     register float *pb __asm__("$4");
+    float a0;
+    float inv;
+    register float *sv __asm__("$3");
+    float k;
+    register int len __asm__("$2");
+    register float *pa __asm__("$5");
+    register int h __asm__("$3");
+    register int ki __asm__("$4");
+    float fn;
+    register int ki2 __asm__("$2");
+    float tmp[4];
     float z;
     float fl;
     register float *p14 __asm__("$2");
@@ -104,8 +104,9 @@ void func_01B005A0(W3Task *t)
     if (D_01B013A0 < 1.0f) {
         D_01B013A0 = 1.0f;
     }
-    __asm__ volatile("div.s %0, %1, %2" : "=&f"(inv) : "f"(1.0f), "f"(fl));
+    __asm__ volatile("nop\n\tnop\n\tdiv.s %0, %1, %2" : "=&f"(inv) : "f"(1.0f), "f"(fl));
     a0 = D_01B013A0;
+    __asm__ volatile("" : "+f"(a0));
     D_01B013A4 = a0 + a0;
     pa = D_01B013D0;
     __asm__ volatile("" : : "f"(fl));

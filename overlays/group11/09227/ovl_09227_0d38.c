@@ -75,6 +75,7 @@ int func_01B00D38(void)
     float tb2;
     float z;
     float one;
+    register u_long128 zz __asm__("$3");
     register int tmp __asm__("$4");
     OefHeapMgr *hm;
     int ia;
@@ -101,7 +102,7 @@ int func_01B00D38(void)
         func_002DD068(&w[0], &w[0], 100.0f);
         func_002DD068(&w[4], &w[4], 100.0f);
         func_002DD068(&w[8], &w[8], 100.0f);
-        *(u_long128 *)&w[12] = 0;
+        __asm__("por %0,$0,$0" : "=r"(zz)); *(u_long128 *)&w[12] = zz;
         w[15] = 1.0f;
         func_0026BEB0(r, 0x4000);
         func_002DCE38(m, w, r);
