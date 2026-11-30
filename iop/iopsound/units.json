@@ -201,6 +201,12 @@
     "text_end": "0x0038b8"
   },
   {
+    "name": "iop_dbt_0038b8",
+    "src": "iop_dbt_0038b8.c",
+    "text_start": "0x0038b8",
+    "text_end": "0x003944"
+  },
+  {
     "name": "iop_s1_003944",
     "src": "iop_s1_003944.c",
     "text_start": "0x003944",
