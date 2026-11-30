@@ -82,3 +82,5 @@ game/chr/ch_neck -Wa,-G4
 game/sqs/read_debug -Btools/cc/ee-as-delay/
 # Period assembler fills the jr $ra delay slot after the double-to-int conversion.
 sdk/libkernl/tty_2F9318 -Btools/cc/ee-as-delay/
+# Period assembler: sceGsSyncPath (func_002DA610) has its register-dump loads in the printf delay slots.
+sdk/libgraph/libgraph -Btools/cc/ee-as-delay/ -Wa,-mips4

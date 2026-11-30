@@ -299,7 +299,111 @@ int func_002DA578(void)
     return 1;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libgraph/libgraph", func_002DA610);
+extern char D_005764E8[]; /* timeout messages and register dump formats */
+extern char D_005765C8[];
+extern char D_005765F8[];
+extern char D_00576628[];
+extern char D_00576650[];
+extern char D_00576518[];
+extern char D_00576528[];
+extern char D_00576538[];
+extern char D_00576548[];
+extern char D_00576558[];
+extern char D_00576568[];
+extern char D_00576578[];
+extern char D_00576588[];
+extern char D_00576598[];
+extern char D_005765B0[];
+
+#define GS_REG(a) (*(volatile u32 *)(a))
+/* DEBT(TYPE): printf is called through a prototype-less view (K&R argument evaluation) */
+#define GS_PRINTF ((int (*)())func_002EF240)
+
+/* sceGsSyncPath: wait for (mode 0) or report (mode != 0) the PATH1/2/3 transfers */
+int func_002DA610(int mode, int timeout)
+{
+    u32 cnt = 0;
+    u32 st;
+    int ret;
+    register char *msg __asm__("$4"); /* DEBT(FAKE): the message address is built directly in the argument register */
+
+    if (mode == 0) {
+        while (GS_REG(0x10009000) & 0x100) {
+            if (cnt++ > 0x1000000) {
+                goto timeout1;
+            }
+        }
+        while (GS_REG(0x1000A000) & 0x100) {
+            if (cnt++ > 0x1000000) {
+                goto timeout2;
+            }
+        }
+        while (GS_REG(0x10003C00) & 0x1F000003) {
+            if (cnt++ > 0x1000000) {
+                goto timeout3;
+            }
+        }
+        VU0_CFC2_NI(st, 29);
+        while (st & 0x100) {
+            if (cnt++ > 0x1000000) {
+                goto timeout4;
+            }
+            VU0_CFC2_NI(st, 29);
+        }
+        while (GS_REG(0x10003020) & 0xC00) {
+            if (cnt++ > 0x1000000) {
+                goto timeout5;
+            }
+        }
+        return 0;
+    /* DEBT(GOTO): per-channel timeout messages share one register dump */
+    timeout1:
+        msg = D_005764E8;
+        goto dump;
+    timeout2:
+        msg = D_005765C8;
+        goto dump;
+    timeout3:
+        msg = D_005765F8;
+        goto dump;
+    timeout4:
+        msg = D_00576628;
+        goto dump;
+    timeout5:
+        msg = D_00576650;
+    dump:
+        GS_PRINTF(msg);
+        GS_PRINTF(D_00576518, GS_REG(0x10009000));
+        GS_PRINTF(D_00576528, GS_REG(0x10009030));
+        GS_PRINTF(D_00576538, GS_REG(0x10009010));
+        GS_PRINTF(D_00576548, GS_REG(0x10009020));
+        GS_PRINTF(D_00576558, GS_REG(0x1000A000));
+        GS_PRINTF(D_00576568, GS_REG(0x1000A030));
+        GS_PRINTF(D_00576578, GS_REG(0x1000A010));
+        GS_PRINTF(D_00576588, GS_REG(0x1000A020));
+        GS_PRINTF(D_00576598, GS_REG(0x10003C00));
+        GS_PRINTF(D_005765B0, GS_REG(0x10003020));
+        return -1;
+    }
+    ret = 0;
+    if (GS_REG(0x10009000) & 0x100) {
+        ret |= 1;
+    }
+    if (GS_REG(0x1000A000) & 0x100) {
+        ret |= 2;
+    }
+    if (GS_REG(0x10003C00) & 0x1F000003) {
+        ret |= 4;
+    }
+    VU0_CFC2_NI(st, 29);
+    if (st & 0x100) {
+        ret |= 8;
+    }
+    if (GS_REG(0x10003020) & 0xC00) {
+        ret |= 0x10;
+    }
+    return ret;
+}
 
 extern char D_00576680[];
 
