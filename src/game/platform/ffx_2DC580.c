@@ -6,7 +6,20 @@
 #include "ffx/w11.h"
 #include "ffx/v7.h"
 
-INCLUDE_ASM("build/ee_asm/game/platform/ffx_2DC580", func_002DC580);
+/* VPU-STAT (vi29): 1 when VU0 is busy or VU1 reports state 1 in bits 8..11 */
+int func_002DC580(void)
+{
+    u32 st;
+
+    VU0_CFC2_NI(st, 29);
+    if ((st & 0xF) == 1) {
+        return 1;
+    }
+    if ((st & 0xF00) == 0x100) {
+        return 1;
+    }
+    return 0;
+}
 
 void func_002DC5B0(u16 addr, V7VuQword *p)
 {
