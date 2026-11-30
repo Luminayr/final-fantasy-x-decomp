@@ -1,4 +1,9 @@
-/* PAL 0x01B03BF8, WIP. Recovered Antigravity effect dispatcher. */
+/* PAL 0x01B03BF8, WIP. Recovered Antigravity effect dispatcher.
+ * ee-gcc2.9-991111-01 -O2: same size (0x7A0), ~150 diff lines left. Fixed: spill-slot order (loop
+ * counter in inner block), F40 arg order (s3/s4/s5 allocation), int returns of MsSetChrVisible /
+ * Ch_SetCalcNorm / func_001CE050 (keeps v0 busy so loop tests use v1). Remaining: reload register
+ * round-robin phase (v0/v1 swaps from the case-0 B7F8 call onward) and local-alloc order of the
+ * case-11 B830/C0A0 argument blocks. */
 #include "common.h"
 
 typedef struct Sub0D0 {
@@ -101,10 +106,10 @@ extern u8 D_01B0E470[];
 extern void *D_01B0E49C;
 extern u8 D_01B0E4A0[];
 
-extern void Ch_SetCalcNorm(s32 a0, s32 a1);
+extern s32 Ch_SetCalcNorm(s32 a0, s32 a1);
 extern s32 MsGetChrHandle(s32 a0);
-extern void MsSetChrVisible(s32 a0, s32 a1);
-extern void func_001CE050(s32 a0, s32 a1);
+extern s32 MsSetChrVisible(s32 a0, s32 a1);
+extern s32 func_001CE050(s32 a0, s32 a1);
 extern s32 MsEffectCheckMotion(s32 a0);
 extern u8 *MsGetBattleList(s32 a0, s32 *a1);
 
@@ -270,8 +275,6 @@ retry:
     switch (fp->state) {
     case 0: {
         void **s0 = st.a.m10.w;
-        u8 *p;
-        s32 i;
 
         ((Msg6018 *)s0)->p04 = D_01B00A38;
         st.a.m10.m6018.w08 = D_01B00664;
@@ -307,11 +310,11 @@ retry:
         {
             void **v0 = st.m20.w;
             st.m20.w[0] = fp->sub1F0;
+            v0[2] = D_01B00810;
             st.m20.w[3] = &fp->sub0D0;
-            st.m20.w[4] = &fp->sub190;
             st.m20.w[5] = &fp->sub100;
             v0[1] = D_01B00A38;
-            v0[2] = D_01B00810;
+            st.m20.w[4] = &fp->sub190;
             func_01B09F40(v0);
         }
 
@@ -339,8 +342,8 @@ retry:
         fp->sub160.f2C = 8.0f;
 
         s0[2] = D_01B00810;
-        s0[3] = D_01B00780;
         st.a.m10.w[4] = D_01B00618;
+        s0[3] = D_01B00780;
         st.a.m10.w[0] = &fp->sub590;
         s0[1] = D_01B00A38;
         st.a.m10.w[5] = 0;
@@ -359,9 +362,13 @@ retry:
         st.a.m10.w[5] = &fp->sub160;
         func_01B09F40(s0);
 
-        p = MsGetBattleList(11, &cnt0);
-        for (i = 0; i < cnt0; i++) {
-            Ch_SetCalcNorm(MsGetChrHandle(*p++), 1);
+        {
+            u8 *p;
+            s32 i;
+            p = MsGetBattleList(11, &cnt0);
+            for (i = 0; i < cnt0; i++) {
+                Ch_SetCalcNorm(MsGetChrHandle(*p++), 1);
+            }
         }
 
         fp->state = 40;
@@ -459,24 +466,24 @@ retry:
     case 11:
         if (fp->cnt <= 0) {
             void **s0 = st.a.m10.w;
-            s0[1] = D_01B00A38;
             s0[3] = D_01B00780;
-            s0[4] = D_01B00618;
+            s0[1] = D_01B00A38;
+            st.a.m10.w[4] = D_01B00618;
             s0[5] = (void *)2;
-            s0[0] = fp->sub5C8;
-            s0[2] = fp->sub340;
+            st.a.m10.w[0] = fp->sub5C8;
+            st.a.m10.w[2] = fp->sub340;
             func_01B0B830(s0);
 
-            s0[0] = fp->sub5C8;
-            s0[1] = 0;
+            st.a.m10.w[0] = fp->sub5C8;
+            st.a.m10.w[1] = 0;
             func_01B0B7F8(s0);
 
             s0[1] = D_01B00A58;
-            s0[0] = fp->sub490;
-            s0[2] = fp->sub340;
-            s0[3] = D_01B0E49C;
+            st.a.m10.w[0] = fp->sub490;
+            st.a.m10.w[2] = fp->sub340;
+            st.a.m10.w[3] = D_01B0E49C;
             s0[4] = D_01B0E470;
-            s0[5] = 0;
+            st.a.m10.w[5] = 0;
             func_01B0C0A0(s0);
 
             func_01B03020(fp->sub600, fp->sub030);
