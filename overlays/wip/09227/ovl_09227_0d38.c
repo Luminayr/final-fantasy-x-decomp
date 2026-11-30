@@ -75,6 +75,8 @@ int func_01B00D38(void)
     float tb2;
     float z;
     float one;
+    register int tmp __asm__("$4");
+    OefHeapMgr *hm;
     int ia;
     int ib;
 
@@ -124,14 +126,15 @@ int func_01B00D38(void)
             q = dx * dx + dz * dz;
             D_01D01514 = q;
             __asm__ volatile("" : : : "memory");
-            __asm__ volatile("mfc1 $4, %1\n\tqmtc2 $4, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2 $4, $vf2\n\tmtc1 $4, %0"
-                             : "=f"(q) : "f"(q) : "$4");
+            __asm__ volatile("mfc1 %1, %2\n\tqmtc2 %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2 %1, $vf2\n\tmtc1 %1, %0"
+                             : "=f"(q), "=&r"(tmp) : "f"(q));
             D_01D01514 = q;
         }
-        D_01B013D0.w20 = D_01D01550.w14;
-        D_01B013D0.tbl = D_01D01550.tbl;
-        D_01B013D0.p28 = D_01D01550.p1C;
-        D_006A3924 = &D_01B013D0;
+        hm = &D_01B013D0;
+        hm->w20 = D_01D01550.w14;
+        hm->tbl = D_01D01550.tbl;
+        hm->p28 = D_01D01550.p1C;
+        D_006A3924 = hm;
         func_001AACA0(D_006A3A70);
         func_001A9EE0(D_006A3970);
         D_006A3BCC = D_01C01400;

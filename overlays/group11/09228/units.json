@@ -196,5 +196,21 @@
       "-fno-strength-reduce",
       "-fno-sched-interblock"
     ]
+  },
+  {
+    "src": "ovl_09228_0660.c",
+    "containers": [
+      9228
+    ],
+    "text_start": "0x01B00660",
+    "text_end": "0x01B00800",
+    "functions": 1,
+    "discovered_code_bytes": 416,
+    "syms": {
+      "func_01B004A8": "0x01B004A8"
+    },
+    "cflags": [
+      "-O2"
+    ]
   }
 ]

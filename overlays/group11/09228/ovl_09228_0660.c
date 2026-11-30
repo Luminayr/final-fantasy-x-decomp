@@ -132,7 +132,14 @@ void func_01B00660(float *base, int n, float k0, float k1)
 {
     int c = n - 1;
     Prt *p;
-    float r, r1, r2, r3;
+    register float r __asm__("$f2");
+    register float r1 __asm__("$f2");
+    register float r2 __asm__("$f2");
+    float r3;
+    float b0, b1, b2;
+    register float ta __asm__("$f1");
+    register float tb __asm__("$f1");
+    register float tc __asm__("$f0");
 
     if (n == 0) {
         return;
@@ -143,11 +150,11 @@ void func_01B00660(float *base, int n, float k0, float k1)
             return;
         }
         RAND01(r);
-        p->p[0] = base[0] + (r - 0.5f) * k0;
+        b0 = base[0]; __asm__ volatile("" : "+f"(b0)); r = r - 0.5f; ta = r * k0; p->p[0] = b0 + ta;
         RAND01(r1);
-        p->p[1] = base[1] - r1 * k0;
+        b1 = base[1]; __asm__ volatile("" : "+f"(b1)); tb = r1 * k0; p->p[1] = b1 - tb;
         RAND01(r2);
-        p->p[2] = base[2] + (r2 - 0.5f) * k0;
+        b2 = base[2]; __asm__ volatile("" : "+f"(b2)); r2 = r2 - 0.5f; tc = r2 * k0; p->p[2] = b2 + tc;
         p->p[3] = 1.0f;
         RAND01(r3);
         p->s = (float)(((double)r3 + 1.0) * (double)k1);

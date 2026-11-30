@@ -195,7 +195,7 @@ int func_01B00740(int eff_id)
     v[3] = 1.0f;
     func_002DCE08(w, &D_01D01DD0, v);
     func_002DD020(&D_01D01E90.f[12], &D_01D01DC0, w);
-    D_01D01E90.f[15] = 1.0f;
+    (&D_01D01E90.f[12])[3] = 1.0f;
     D_01D01C00 = 0;
     func_01B00468(D_01D0E790);
     _pppInitData(&D_01D02EF0, D_01B00040);

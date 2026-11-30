@@ -71,6 +71,8 @@ void func_01B005A0(W3Task *t)
     register float *pa __asm__("$5");
     register float *pb __asm__("$4");
     float z;
+    float fl;
+    register float *p14 __asm__("$2");
 
     func_001A2F00(caster, 0x119, D_01B013B0);
     func_001A2E80(caster, 0, D_01B01400);
@@ -86,9 +88,9 @@ void func_01B005A0(W3Task *t)
     VEC3_SCALE(sv, sv, ki);
     k = -100.0f;
     __asm__ volatile("" : : "f"(k));
-    __asm__ volatile("" : : "r"(tmp), "r"(D_01B01420));
+    p14 = D_01B01420;
     MIPS_MFC1(ki, k);
-    VEC3_SCALE(tmp, D_01B01420, ki);
+    VEC3_SCALE(tmp, p14, ki);
     VEC3_ADD(D_01B013C0, D_01B013C0, tmp);
     VEC3_SUB(tmp, D_01B013C0, D_01B013B0);
     len = (int)(rcVec3fLength((Vec4 *)tmp) / 1.8f);
@@ -97,15 +99,16 @@ void func_01B005A0(W3Task *t)
     D_01B01398 = len;
     D_01B0139C = h;
     D_01B01394 = h * 3;
-    D_01B013A0 = (float)len / 6.0f;
+    fl = (float)len;
+    D_01B013A0 = fl / 6.0f;
     if (D_01B013A0 < 1.0f) {
         D_01B013A0 = 1.0f;
     }
+    __asm__ volatile("div.s %0, %1, %2" : "=&f"(inv) : "f"(1.0f), "f"(fl));
     a0 = D_01B013A0;
-    inv = 1.0f / (float)len;
-    __asm__("" : "+f"(inv));
-    pa = D_01B013D0;
     D_01B013A4 = a0 + a0;
+    pa = D_01B013D0;
+    __asm__ volatile("" : : "f"(fl));
     MIPS_MFC1(ki, inv);
     VEC3_SCALE(pa, tmp, ki);
     pb = D_01B013E0;
