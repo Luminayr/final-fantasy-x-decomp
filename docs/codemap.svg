@@ -25,9 +25,9 @@
 <rect x="32" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="32" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
 <text x="48" y="110" class="kpi-lbl">Main ELF (SCES_504.90)</text>
-<text x="48" y="142" class="kpi-val" style="fill:#22c55e">93.98%</text>
-<text x="48" y="162" class="kpi-sub">decompilable C (79.84% raw)</text>
-<text x="48" y="178" class="tiny muted">10,973 / 11,612 funcs  |  103.3 KB open</text>
+<text x="48" y="142" class="kpi-val" style="fill:#22c55e">94.08%</text>
+<text x="48" y="162" class="kpi-sub">decompilable C (79.92% raw)</text>
+<text x="48" y="178" class="tiny muted">10,980 / 11,612 funcs  |  101.7 KB open</text>
 <rect x="370" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="370" y="84" width="322" height="4" rx="2" fill="#06b6d4"/>
 <text x="386" y="110" class="kpi-lbl">584 EE Overlays</text>
@@ -37,8 +37,8 @@
 <rect x="708" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="708" y="84" width="322" height="4" rx="2" fill="#38bdf8"/>
 <text x="724" y="110" class="kpi-lbl">Combined Known EE</text>
-<text x="724" y="142" class="kpi-val" style="fill:#38bdf8">~98.63%</text>
-<text x="724" y="162" class="kpi-sub">decompilable C (~83.61% raw)</text>
+<text x="724" y="142" class="kpi-val" style="fill:#38bdf8">~98.64%</text>
+<text x="724" y="162" class="kpi-sub">decompilable C (~83.62% raw)</text>
 <text x="724" y="178" class="tiny muted">15.59 MB matched / 19.41 MB total EE</text>
 <rect x="1046" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="1046" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
@@ -373,8 +373,7 @@
 <rect x="1103.60" y="278" width="5.65" height="13" fill="#ef4444"><title>func_0010F1A0 | chr | 0x10F1A0 (356 B) | OPEN</title></rect>
 <rect x="1109.31" y="278" width="5.59" height="13" fill="#22c55e"><title>func_0010F308 | chr | 0x10F308 (352 B) | C</title></rect>
 <rect x="1114.90" y="278" width="10.73" height="13" fill="#475569"><title>func_0010F468 | chr | 0x10F468 (676 B) | POLICY</title></rect>
-<rect x="1125.69" y="278" width="4.19" height="13" fill="#ef4444"><title>Sg_VectorToMatrix | chr | 0x10F710 (264 B) | OPEN</title></rect>
-<rect x="1129.88" y="278" width="7.17" height="13" fill="#22c55e"><title>func_0010F818 | chr | 0x10F818 (452 B) | C</title></rect>
+<rect x="1125.69" y="278" width="11.36" height="13" fill="#22c55e"><title>Sg_VectorToMatrix (+1 more) | chr | 0x10F710 (716 B) | C</title></rect>
 <rect x="1137.12" y="278" width="0.80" height="13" fill="#22c55e"><title>func_0010F9E0 | chr | 0x10F9E0 (12 B) | C</title></rect>
 <rect x="1137.37" y="278" width="24.63" height="13" fill="#475569"><title>Ch_CreateVu1Packet | chr | 0x10F9F0 (1,552 B) | POLICY</title></rect>
 <rect x="122.00" y="293" width="5.40" height="13" fill="#475569"><title>Ch_CreateVu1Packet | chr | 0x110000 (340 B) | POLICY</title></rect>
@@ -1102,9 +1101,7 @@
 <rect x="235.12" y="323" width="1.59" height="13" fill="#22c55e"><title>func_00131BD8 | atel | 0x131BD8 (100 B) | C</title></rect>
 <rect x="236.77" y="323" width="1.84" height="13" fill="#22c55e"><title>func_00131C40 | atel | 0x131C40 (116 B) | C</title></rect>
 <rect x="238.67" y="323" width="1.46" height="13" fill="#22c55e"><title>func_00131CB8 | atel | 0x131CB8 (92 B) | C</title></rect>
-<rect x="240.19" y="323" width="5.21" height="13" fill="#22c55e"><title>func_00131D18 | atel | 0x131D18 (328 B) | C</title></rect>
-<rect x="245.40" y="323" width="3.68" height="13" fill="#ef4444"><title>func_00131E60 | atel | 0x131E60 (232 B) | OPEN</title></rect>
-<rect x="249.08" y="323" width="2.48" height="13" fill="#22c55e"><title>func_00131F48 (+1 more) | atel | 0x131F48 (156 B) | C</title></rect>
+<rect x="240.19" y="323" width="11.36" height="13" fill="#22c55e"><title>func_00131D18 (+3 more) | atel | 0x131D18 (716 B) | C</title></rect>
 <rect x="251.62" y="323" width="2.35" height="13" fill="#22c55e"><title>func_00131FE8 (+3 more) | atel | 0x131FE8 (148 B) | C</title></rect>
 <rect x="254.03" y="323" width="0.80" height="13" fill="#22c55e"><title>func_00132080 | atel | 0x132080 (36 B) | C</title></rect>
 <rect x="254.67" y="323" width="5.27" height="13" fill="#22c55e"><title>func_001320A8 (+5 more) | atel | 0x1320A8 (332 B) | C</title></rect>
@@ -2957,8 +2954,7 @@
 <rect x="332.49" y="443" width="1.08" height="13" fill="#22c55e"><title>MsBtlListField | battle | 0x1B33D0 (68 B) | C</title></rect>
 <rect x="333.63" y="443" width="0.80" height="13" fill="#22c55e"><title>MsBtlListEncount | battle | 0x1B3418 (44 B) | C</title></rect>
 <rect x="334.39" y="443" width="5.65" height="13" fill="#22c55e"><title>func_001B3448 (+1 more) | battle | 0x1B3448 (356 B) | C</title></rect>
-<rect x="340.11" y="443" width="16.12" height="13" fill="#22c55e"><title>MsBtlListFieldNum (+2 more) | battle | 0x1B35B0 (1,016 B) | C</title></rect>
-<rect x="356.23" y="443" width="3.36" height="13" fill="#ef4444"><title>func_001B39A8 | battle | 0x1B39A8 (212 B) | OPEN</title></rect>
+<rect x="340.11" y="443" width="19.49" height="13" fill="#22c55e"><title>MsBtlListFieldNum (+3 more) | battle | 0x1B35B0 (1,228 B) | C</title></rect>
 <rect x="359.66" y="443" width="1.21" height="13" fill="#22c55e"><title>func_001B3A80 | battle | 0x1B3A80 (76 B) | C</title></rect>
 <rect x="360.93" y="443" width="1.21" height="13" fill="#22c55e"><title>func_001B3AD0 (+1 more) | battle | 0x1B3AD0 (76 B) | C</title></rect>
 <rect x="362.20" y="443" width="0.80" height="13" fill="#22c55e"><title>MsPushBtlPos | battle | 0x1B3B20 (28 B) | C</title></rect>
@@ -5281,9 +5277,7 @@
 <rect x="372.48" y="653" width="3.11" height="13" fill="#22c55e"><title>func_00293DA8 (+3 more) | op | 0x293DA8 (196 B) | C</title></rect>
 <rect x="375.65" y="653" width="2.48" height="13" fill="#22c55e"><title>func_00293E70 | op | 0x293E70 (156 B) | C</title></rect>
 <rect x="378.19" y="653" width="3.11" height="13" fill="#22c55e"><title>op_et_tex_load_triger (+1 more) | op | 0x293F10 (196 B) | C</title></rect>
-<rect x="381.37" y="653" width="1.52" height="13" fill="#22c55e"><title>func_00293FD8 (+1 more) | op | 0x293FD8 (96 B) | C</title></rect>
-<rect x="382.89" y="653" width="3.94" height="13" fill="#ef4444"><title>func_00294038 | op | 0x294038 (248 B) | OPEN</title></rect>
-<rect x="386.82" y="653" width="7.93" height="13" fill="#22c55e"><title>func_00294130 (+4 more) | op | 0x294130 (500 B) | C</title></rect>
+<rect x="381.37" y="653" width="13.39" height="13" fill="#22c55e"><title>func_00293FD8 (+7 more) | op | 0x293FD8 (844 B) | C</title></rect>
 <rect x="394.82" y="653" width="2.22" height="13" fill="#22c55e"><title>op_oef2_sep_free_all | op | 0x294328 (140 B) | C</title></rect>
 <rect x="397.11" y="653" width="0.80" height="13" fill="#22c55e"><title>func_002943B8 | op | 0x2943B8 (36 B) | C</title></rect>
 <rect x="397.74" y="653" width="0.80" height="13" fill="#22c55e"><title>func_002943E0 | op | 0x2943E0 (36 B) | C</title></rect>
@@ -5752,9 +5746,7 @@
 <rect x="440.14" y="713" width="12.95" height="13" fill="#475569"><title>func_002D4E50 | tk | 0x2D4E50 (816 B) | POLICY</title></rect>
 <rect x="453.09" y="713" width="0.80" height="13" fill="#22c55e"><title>TkMtCalcSpline (+1 more) | tk | 0x2D5180 (16 B) | C</title></rect>
 <rect x="453.35" y="713" width="11.04" height="13" fill="#475569"><title>func_002D5190 | tk | 0x2D5190 (696 B) | POLICY</title></rect>
-<rect x="464.39" y="713" width="3.94" height="13" fill="#22c55e"><title>func_002D5448 (+2 more) | tk | 0x2D5448 (248 B) | C</title></rect>
-<rect x="468.33" y="713" width="3.68" height="13" fill="#ef4444"><title>func_002D5540 | tk | 0x2D5540 (232 B) | OPEN</title></rect>
-<rect x="472.01" y="713" width="5.84" height="13" fill="#22c55e"><title>func_002D5628 (+2 more) | tk | 0x2D5628 (368 B) | C</title></rect>
+<rect x="464.39" y="713" width="13.46" height="13" fill="#22c55e"><title>func_002D5448 (+6 more) | tk | 0x2D5448 (848 B) | C</title></rect>
 <rect x="477.85" y="713" width="10.79" height="13" fill="#ef4444"><title>func_002D5798 | tk | 0x2D5798 (680 B) | OPEN</title></rect>
 <rect x="488.64" y="713" width="4.51" height="13" fill="#22c55e"><title>func_002D5A40 (+1 more) | tk | 0x2D5A40 (284 B) | C</title></rect>
 <rect x="493.21" y="713" width="0.80" height="13" fill="#22c55e"><title>func_002D5B60 | tk | 0x2D5B60 (48 B) | C</title></rect>
@@ -5937,9 +5929,7 @@
 <rect x="1006.36" y="713" width="2.67" height="13" fill="#22c55e"><title>func_002DD9B0 (+1 more) | platform | 0x2DD9B0 (168 B) | C</title></rect>
 <rect x="1009.02" y="713" width="2.22" height="13" fill="#475569"><title>func_002DDA58 | platform | 0x2DDA58 (140 B) | POLICY</title></rect>
 <rect x="1011.31" y="713" width="1.46" height="13" fill="#475569"><title>func_002DDAE8 | platform | 0x2DDAE8 (92 B) | POLICY</title></rect>
-<rect x="1012.83" y="713" width="4.82" height="13" fill="#22c55e"><title>func_002DDB48 | sdk/libpad | 0x2DDB48 (304 B) | C</title></rect>
-<rect x="1017.65" y="713" width="5.08" height="13" fill="#ef4444"><title>func_002DDC78 | sdk/libpad | 0x2DDC78 (320 B) | OPEN</title></rect>
-<rect x="1022.73" y="713" width="2.48" height="13" fill="#22c55e"><title>func_002DDDB8 | sdk/libpad | 0x2DDDB8 (156 B) | C</title></rect>
+<rect x="1012.83" y="713" width="12.38" height="13" fill="#22c55e"><title>func_002DDB48 (+2 more) | sdk/libpad | 0x2DDB48 (780 B) | C</title></rect>
 <rect x="1025.27" y="713" width="2.03" height="13" fill="#22c55e"><title>func_002DDE58 | sdk/libpad | 0x2DDE58 (128 B) | C</title></rect>
 <rect x="1027.30" y="713" width="7.68" height="13" fill="#ef4444"><title>func_002DDED8 | sdk/libpad | 0x2DDED8 (484 B) | OPEN</title></rect>
 <rect x="1035.05" y="713" width="7.68" height="13" fill="#22c55e"><title>func_002DE0C0 (+3 more) | sdk/libpad | 0x2DE0C0 (484 B) | C</title></rect>
@@ -5975,8 +5965,7 @@
 <rect x="149.68" y="728" width="2.98" height="13" fill="#22c55e"><title>func_002E06D0 (+1 more) | sdk/libcdvd | 0x2E06D0 (188 B) | C</title></rect>
 <rect x="152.72" y="728" width="5.52" height="13" fill="#22c55e"><title>func_002E0790 (+1 more) | sdk/libcdvd | 0x2E0790 (348 B) | C</title></rect>
 <rect x="158.31" y="728" width="3.36" height="13" fill="#22c55e"><title>func_002E08F0 | sdk/libcdvd | 0x2E08F0 (212 B) | C</title></rect>
-<rect x="161.74" y="728" width="2.54" height="13" fill="#22c55e"><title>func_002E09C8 | sdk/libcdvd | 0x2E09C8 (160 B) | C</title></rect>
-<rect x="164.28" y="728" width="2.35" height="13" fill="#ef4444"><title>func_002E0A68 | sdk/libcdvd | 0x2E0A68 (148 B) | OPEN</title></rect>
+<rect x="161.74" y="728" width="4.89" height="13" fill="#22c55e"><title>func_002E09C8 (+1 more) | sdk/libcdvd | 0x2E09C8 (308 B) | C</title></rect>
 <rect x="166.69" y="728" width="3.75" height="13" fill="#22c55e"><title>func_002E0B00 (+1 more) | sdk/libcdvd | 0x2E0B00 (236 B) | C</title></rect>
 <rect x="170.50" y="728" width="0.95" height="13" fill="#22c55e"><title>func_002E0BF0 | sdk/libcdvd | 0x2E0BF0 (60 B) | C</title></rect>
 <rect x="171.51" y="728" width="1.59" height="13" fill="#22c55e"><title>func_002E0C30 | sdk/libcdvd | 0x2E0C30 (100 B) | C</title></rect>
@@ -6209,16 +6198,16 @@
 <text x="48" y="850" class="small muted">Sorted by total code size. Percentage shown is decompilable C coverage (excl. policy-asm).</text>
 <text x="168" y="884" text-anchor="end" class="small mono">battle</text>
 <rect x="178" y="872" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="872" width="321.86" height="15" fill="#22c55e"/>
-<rect x="499.86" y="872" width="4.37" height="15" fill="#ef4444"/>
+<rect x="178" y="872" width="322.09" height="15" fill="#22c55e"/>
+<rect x="500.09" y="872" width="4.14" height="15" fill="#ef4444"/>
 <rect x="504.23" y="872" width="13.77" height="15" fill="#475569"/>
-<text x="528" y="884" class="tiny mono muted"> 98.7%  ( 3.9 KB open / 307.4 KB)</text>
+<text x="528" y="884" class="tiny mono muted"> 98.7%  ( 3.7 KB open / 307.4 KB)</text>
 <text x="168" y="911" text-anchor="end" class="small mono">op</text>
 <rect x="178" y="899" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="899" width="140.78" height="15" fill="#22c55e"/>
-<rect x="318.78" y="899" width="16.87" height="15" fill="#ef4444"/>
+<rect x="178" y="899" width="141.11" height="15" fill="#22c55e"/>
+<rect x="319.11" y="899" width="16.54" height="15" fill="#ef4444"/>
 <rect x="335.64" y="899" width="182.36" height="15" fill="#475569"/>
-<text x="528" y="911" class="tiny mono muted"> 89.3%  (12.4 KB open / 249.6 KB)</text>
+<text x="528" y="911" class="tiny mono muted"> 89.5%  (12.1 KB open / 249.6 KB)</text>
 <text x="168" y="938" text-anchor="end" class="small mono">menu/to</text>
 <rect x="178" y="926" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="926" width="330.81" height="15" fill="#22c55e"/>
@@ -6237,10 +6226,10 @@
 <text x="528" y="992" class="tiny mono muted"> 95.1%  ( 5.0 KB open / 176.3 KB)</text>
 <text x="168" y="1019" text-anchor="end" class="small mono">atel</text>
 <rect x="178" y="1007" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="1007" width="332.32" height="15" fill="#22c55e"/>
-<rect x="510.32" y="1007" width="4.28" height="15" fill="#ef4444"/>
+<rect x="178" y="1007" width="332.81" height="15" fill="#22c55e"/>
+<rect x="510.81" y="1007" width="3.79" height="15" fill="#ef4444"/>
 <rect x="514.60" y="1007" width="3.40" height="15" fill="#475569"/>
-<text x="528" y="1019" class="tiny mono muted"> 98.7%  ( 2.0 KB open / 158.6 KB)</text>
+<text x="528" y="1019" class="tiny mono muted"> 98.9%  ( 1.8 KB open / 158.6 KB)</text>
 <text x="168" y="1046" text-anchor="end" class="small mono">yi</text>
 <rect x="178" y="1034" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="1034" width="221.87" height="15" fill="#22c55e"/>
@@ -6249,10 +6238,10 @@
 <text x="528" y="1046" class="tiny mono muted"> 79.1%  (19.5 KB open / 113.1 KB)</text>
 <text x="168" y="1073" text-anchor="end" class="small mono">chr</text>
 <rect x="178" y="1061" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="1061" width="268.04" height="15" fill="#22c55e"/>
-<rect x="446.04" y="1061" width="40.56" height="15" fill="#ef4444"/>
+<rect x="178" y="1061" width="268.81" height="15" fill="#22c55e"/>
+<rect x="446.81" y="1061" width="39.78" height="15" fill="#ef4444"/>
 <rect x="486.60" y="1061" width="31.40" height="15" fill="#475569"/>
-<text x="528" y="1073" class="tiny mono muted"> 86.9%  (13.5 KB open / 113.0 KB)</text>
+<text x="528" y="1073" class="tiny mono muted"> 87.1%  (13.2 KB open / 113.0 KB)</text>
 <text x="168" y="1100" text-anchor="end" class="small mono">rc</text>
 <rect x="178" y="1088" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="1088" width="272.47" height="15" fill="#22c55e"/>
@@ -6289,10 +6278,10 @@
 <text x="528" y="1235" class="tiny mono muted"> 92.5%  ( 2.3 KB open /  32.8 KB)</text>
 <text x="168" y="1262" text-anchor="end" class="small mono">tk</text>
 <rect x="178" y="1250" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="1250" width="295.18" height="15" fill="#22c55e"/>
-<rect x="473.18" y="1250" width="27.25" height="15" fill="#ef4444"/>
+<rect x="178" y="1250" width="297.87" height="15" fill="#22c55e"/>
+<rect x="475.87" y="1250" width="24.55" height="15" fill="#ef4444"/>
 <rect x="500.42" y="1250" width="17.58" height="15" fill="#475569"/>
-<text x="528" y="1262" class="tiny mono muted"> 91.5%  ( 2.3 KB open /  28.6 KB)</text>
+<text x="528" y="1262" class="tiny mono muted"> 92.4%  ( 2.1 KB open /  28.6 KB)</text>
 <text x="168" y="1289" text-anchor="end" class="small mono">menu</text>
 <rect x="178" y="1277" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="1277" width="340.00" height="15" fill="#22c55e"/>
@@ -6930,8 +6919,8 @@
 <text x="48" y="1550" class="small muted">Proportional view of all known executable code across EE, deduplicated battle-effect overlays, IOP IRX modules, and VU1 microcode.</text>
 <text x="238" y="1594" text-anchor="end" class="small" style="font-weight:600">Main ELF (.text)</text>
 <rect x="250" y="1578" width="760.00" height="24" rx="3" fill="#0b0f14"/>
-<rect x="250" y="1578" width="606.81" height="24" fill="#22c55e"/>
-<rect x="856.81" y="1578" width="38.84" height="24" fill="#ef4444"/>
+<rect x="250" y="1578" width="607.42" height="24" fill="#22c55e"/>
+<rect x="857.42" y="1578" width="38.23" height="24" fill="#ef4444"/>
 <rect x="895.65" y="1578" width="114.35" height="24" fill="#475569"/>
 <text x="1022.0" y="1594" class="small mono muted">2,022.4 KB — EE Resident Executable</text>
 <text x="238" y="1642" text-anchor="end" class="small" style="font-weight:600">EE Overlays (distinct)</text>
