@@ -168,7 +168,68 @@ void func_0019F6F8(Tim2Img *t, int bp) {
 
 INCLUDE_ASM("build/ee_asm/game/rc/dt/rcdtTm2", func_0019F880);
 
-INCLUDE_ASM("build/ee_asm/game/rc/dt/rcdtTm2", func_0019F9E8);
+void func_0019F9E8(Tim2Img *t, int *px, int *py, int *pw, int *ph)
+{
+    int tbl[256];
+    u32 *clut = t->clut;
+    Tim2Pic *pic;
+    u8 *image;
+    u8 *src;
+    int x;
+    int y;
+    int minx;
+    int maxx;
+    int miny;
+    int maxy;
+    int sx;
+    int sw;
+    int sh;
+
+    func_002EF0D0(tbl, 0, sizeof(tbl));
+    for (y = 0; y < 256; y++) {
+        if (clut[y] & 0xFF000000) {
+            tbl[y] = 1;
+        }
+    }
+    pic = &t->pic;
+    image = t->image;
+    src = image;
+    minx = pic->width - 1;
+    maxx = 0;
+    miny = pic->height - 1;
+    maxy = 0;
+    for (y = 0; y < pic->height; y++) {
+        for (x = 0; x < pic->width; x++) {
+            if (tbl[*src] != 0) {
+                if (x < minx) {
+                    minx = x;
+                }
+                if (x > maxx) {
+                    maxx = x;
+                }
+                if (y < miny) {
+                    miny = y;
+                }
+                if (y > maxy) {
+                    maxy = y;
+                }
+            }
+            src++;
+        }
+    }
+    sx = minx;
+    sw = maxx - sx + 1;
+    sh = maxy - miny + 1;
+    if (sx & 1) {
+        sw++;
+        sx--;
+    }
+    *px = sx;
+    *py = miny;
+    sw += sw & 1;
+    *pw = sw;
+    *ph = sh;
+}
 
 int func_0019FB60(Obj19FB60 *o) {
     int v = 0;
