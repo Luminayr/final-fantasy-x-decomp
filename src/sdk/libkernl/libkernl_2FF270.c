@@ -7,7 +7,38 @@
 #include "ffx/r7.h"
 #include "ffx/u5.h"
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/libkernl_2FF270", func_002FF270);
+typedef struct {
+    u8 b[4];
+} B4;
+
+int func_002FB2F8(void *cd, int id, int mode);
+
+int func_002FF270(void)
+{
+    int i;
+
+    if (D_00568E8C < 0) {
+        while (1) {
+            if (func_002FB2F8(&D_795340, 0x80000006, 0) < 0) {
+                return -1;
+            }
+            if (D_795340.serve != 0) {
+                D_00568E8C = 0;
+                if (func_002FB4C8(&D_795340, 0xFF, 0, 0, 0, &D_00795140, 4, 0, 0) < 0) {
+                    return -0x10001;
+                }
+                /* DEBT(CAST): D_795368 is declared int (v7.h) but is copied as 4 unaligned bytes */
+                *(B4 *)&D_795368 = *(B4 *)&D_00795140;
+                return 0;
+            }
+            i = 0x100000;
+            do {
+                i--;
+            } while (i != -1);
+        }
+    }
+    return 0;
+}
 
 int func_002FF370(void)
 {
