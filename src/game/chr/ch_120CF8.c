@@ -387,7 +387,55 @@ check_next:
     return func_00121428(chr, pos, next_idx);
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_120CF8", func_001218B0);
+void func_002DCE08(void *out, void *m, void *in);
+void func_002DCF48(void *dst, void *src);
+
+void func_001218B0(float *pos, float *out)
+{
+    float pad00[8]; /* DEBT(PADDING): unused 32-byte frame area in the original */
+    float dir[4];
+    float d[4];
+    float n[4];
+    float v[4];
+    float w[4];
+    float pad70[4]; /* DEBT(PADDING): unused 16-byte frame slot in the original */
+    float m[4][4];
+    float inv[4][4];
+    float zero = 0.0f;
+    s16 *e0;
+    s16 *e1;
+
+    e0 = D_00580B8C;
+    e1 = D_00580B90;
+    dir[0] = (float)(e1[0] - e0[0]);
+    dir[2] = (float)(e1[2] - e0[2]);
+    dir[1] = zero;
+    d[0] = out[0] - pos[0];
+    d[2] = out[2] - pos[2];
+    d[1] = zero;
+    func_002DCEC8(n, dir);
+    func_002DD128(m);
+    m[1][2] = zero;
+    m[2][1] = zero;
+    m[0][1] = zero;
+    m[1][0] = zero;
+    m[1][1] = 1.0f;
+    m[2][2] = n[0];
+    m[0][0] = n[0];
+    m[2][0] = n[2];
+    m[0][2] = -n[2];
+    func_002DCE08(v, m, d);
+    func_002DCF48(inv, m);
+    v[2] = zero;
+next:
+    func_002DCE08(w, inv, v);
+    if (-n[2] * w[0] + n[0] * w[2] > 0.0f) {
+        v[2] -= 1.0f;
+        goto next; /* DEBT(GOTO): a structured loop hoists the float constants out of it */
+    }
+    out[0] = pos[0] + w[0];
+    out[2] = pos[2] + w[2];
+}
 
 s32 func_00121A58(Chr *chr)
 {
