@@ -427,7 +427,39 @@ s32 func_0010F308(QwPkt *pkt, s32 mode)
 
 INCLUDE_ASM("build/ee_asm/game/chr/chr_10EA50", func_0010F468);
 
-INCLUDE_ASM("build/ee_asm/game/chr/chr_10EA50", Sg_VectorToMatrix);
+void func_002DCE80(void *a, void *b, void *c);
+
+void Sg_VectorToMatrix(float (*m)[4], float *v, int axes)
+{
+    float a[4];
+    float b[4];
+    float c[4];
+    float d[4];
+    float up[4];
+    int r;
+
+    up[2] = 1.0f;
+    up[0] = 0.0f;
+    up[1] = 0.0f;
+    func_002DCEC8(c, v);
+    func_002DCE80(a, up, c);
+    func_002DCEC8(b, a);
+    func_002DCE80(a, b, c);
+    func_002DCEC8(d, a);
+    func_002DD128(m);
+    r = (axes >> 8) & 0xF;
+    m[r][0] = b[0];
+    m[r][1] = b[1];
+    m[r][2] = b[2];
+    r = (axes >> 4) & 0xF;
+    m[r][0] = d[0];
+    m[r][1] = d[1];
+    m[r][2] = d[2];
+    r = axes & 0xF;
+    m[r][0] = c[0];
+    m[r][1] = c[1];
+    m[r][2] = c[2];
+}
 
 typedef union QwVec4 {
     float f[4];
