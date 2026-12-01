@@ -32,6 +32,8 @@ game/op/opus_294CD8 -Btools/cc/ee-as-delay/ -Wa,-mips4
 game/yi/yi_171EF0 -Btools/cc/ee-as-delay/ -Wa,-mips4
 game/chr/tex_anim_old -Btools/cc/ee-as-delay/ -Wa,-mips4
 game/chr/chr_10EA50 -Btools/cc/ee-as-delay/ -Wa,-mips4
+# Period assembler: fills call delay slots with the volatile semaphore-id stores (func_002E0A68).
+sdk/libcdvd/libcdvd -Btools/cc/ee-as-delay/ -Wa,-mips4
 
 # This assembly-origin unit uses 4-byte function alignment.
 game/main/sg_123844 -malign-functions=2
