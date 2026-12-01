@@ -1,4 +1,4 @@
-/* PAL 0x01B042E8, WIP. Motion update. Stack and register allocation still differ. */
+/* PAL 0x01B042E8, WIP (18 diff lines). Remaining: sp+64 (combined) is CSEd into s0 for the final func_002DCE38 call and the relative-branch argument order differs. */
 #include "common.h"
 
 typedef float Vector[4];
@@ -101,7 +101,8 @@ void func_01B042E8(Update *ctx)
         scaling.stamp = ctx->stamp;
         scaling.node->methods->update(&scaling);
         if (m->animating) {
-            int elapsed = m->elapsed++;
+            int elapsed = m->elapsed;
+            m->elapsed = elapsed + 1;
             m->value = m->from + m->delta * elapsed / m->duration;
             if (elapsed >= m->duration) {
                 m->animating = 0;
