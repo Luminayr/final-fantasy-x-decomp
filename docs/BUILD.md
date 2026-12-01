@@ -1,6 +1,6 @@
 # Building
 
-Requires Python 3, Docker and a PAL game ISO (`SCES_504.90`).
+Requires Python 3.11 or later (the tools are started with `python -P`), Docker and a PAL game ISO (`SCES_504.90`).
 Download `ee-gcc2.9-991111-01` from
 [decompme/compilers](https://github.com/decompme/compilers/releases) and unpack it into
 `tools/cc/ee-gcc2.9-991111-01/`.
@@ -11,7 +11,7 @@ Run from the repository root:
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 mkdir -p baserom
-.venv/bin/python tools/extract_iso.py "/path/to/Final Fantasy X.iso"
+.venv/bin/python -P tools/extract_iso.py "/path/to/Final Fantasy X.iso"
 make image
 make build
 ```

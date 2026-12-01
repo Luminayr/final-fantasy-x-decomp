@@ -10,7 +10,14 @@
       9310,
       9314,
       9347,
-      9606
+      9606,
+      9411,
+      9215,
+      9286,
+      9695,
+      9698,
+      9699,
+      9701
     ],
     "text_start": "0x01B056E8",
     "text_end": "0x01B05A0C",
@@ -130,6 +137,90 @@
           "D_01B0AFF8": "0x01B0CE88",
           "D_01B0AFFC": "0x01B0CE8C",
           "func_01B02930": "0x01B03E78"
+        }
+      },
+      {
+        "cid": 9411,
+        "text_start": "0x01B076E8",
+        "text_end": "0x01B07A0C",
+        "syms": {
+          "D_01B00670": "0x01B00800",
+          "D_01B0AFF0": "0x01B0D080",
+          "D_01B0AFF8": "0x01B0D088",
+          "D_01B0AFFC": "0x01B0D08C",
+          "func_01B02930": "0x01B02CB8"
+        }
+      },
+      {
+        "cid": 9215,
+        "text_start": "0x01B05DC8",
+        "text_end": "0x01B060EC",
+        "syms": {
+          "D_01B00670": "0x01B007D0",
+          "D_01B0AFF0": "0x01B0E050",
+          "D_01B0AFF8": "0x01B0E058",
+          "D_01B0AFFC": "0x01B0E05C",
+          "func_01B02930": "0x01B02CF8"
+        }
+      },
+      {
+        "cid": 9286,
+        "text_start": "0x01B05718",
+        "text_end": "0x01B05A3C",
+        "syms": {
+          "D_01B00670": "0x01B00730",
+          "D_01B0AFF0": "0x01B0AA30",
+          "D_01B0AFF8": "0x01B0AA38",
+          "D_01B0AFFC": "0x01B0AA3C",
+          "func_01B02930": "0x01B02960"
+        }
+      },
+      {
+        "cid": 9695,
+        "text_start": "0x01B05718",
+        "text_end": "0x01B05A3C",
+        "syms": {
+          "D_01B00670": "0x01B00730",
+          "D_01B0AFF0": "0x01B0AA30",
+          "D_01B0AFF8": "0x01B0AA38",
+          "D_01B0AFFC": "0x01B0AA3C",
+          "func_01B02930": "0x01B02960"
+        }
+      },
+      {
+        "cid": 9698,
+        "text_start": "0x01B05718",
+        "text_end": "0x01B05A3C",
+        "syms": {
+          "D_01B00670": "0x01B00730",
+          "D_01B0AFF0": "0x01B0AA30",
+          "D_01B0AFF8": "0x01B0AA38",
+          "D_01B0AFFC": "0x01B0AA3C",
+          "func_01B02930": "0x01B02960"
+        }
+      },
+      {
+        "cid": 9699,
+        "text_start": "0x01B05718",
+        "text_end": "0x01B05A3C",
+        "syms": {
+          "D_01B00670": "0x01B00730",
+          "D_01B0AFF0": "0x01B0AA30",
+          "D_01B0AFF8": "0x01B0AA38",
+          "D_01B0AFFC": "0x01B0AA3C",
+          "func_01B02930": "0x01B02960"
+        }
+      },
+      {
+        "cid": 9701,
+        "text_start": "0x01B05718",
+        "text_end": "0x01B05A3C",
+        "syms": {
+          "D_01B00670": "0x01B00730",
+          "D_01B0AFF0": "0x01B0AA30",
+          "D_01B0AFF8": "0x01B0AA38",
+          "D_01B0AFFC": "0x01B0AA3C",
+          "func_01B02930": "0x01B02960"
         }
       }
     ]
