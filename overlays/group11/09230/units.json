@@ -173,5 +173,21 @@
     "syms": {
       "D_01B02128": "0x01B02128"
     }
+  },
+  {
+    "src": "ovl_09230_42e8.c",
+    "containers": [
+      9230
+    ],
+    "text_start": "0x01B042E8",
+    "text_end": "0x01B0464C",
+    "discovered_code_bytes": 868,
+    "functions": 1,
+    "syms": {
+      "D_01B022C8": "0x01B022C8"
+    },
+    "cflags": [
+      "-O2"
+    ]
   }
 ]
