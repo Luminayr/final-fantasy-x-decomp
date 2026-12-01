@@ -172,7 +172,31 @@ void func_002D21A8(ThreadParam *p) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D1D68", func_002D2210);
+extern ThreadParam D_0078AC20[];
+extern u8 D_00789C20[];
+extern SemaParam D_0078AC68[];
+
+void func_002D2210(void)
+{
+    ThreadParam *th;
+    s32 i;
+
+    for (i = 0; i < 1; i++) {
+        D_0078AC68[i].initCount = 0;
+        D_0078AC68[i].maxCount = 0x10000;
+        D_0078AC68[i].option = i;
+        D_0078AC58[i] = func_002F83E0(&D_0078AC68[i]);
+        th = &D_0078AC20[i];
+        th->entry = (void (*)(void *))func_002D21A8;
+        th->stack = &D_00789C20[i * 0x1000];
+        th->stackSize = 0x1000;
+        th->gpReg = D_00584670;
+        th->initPriority = 0x21;
+        th->option = i;
+        D_0078AC50[i] = func_002F81E0(th);
+        func_002F8200(D_0078AC50[i], th);
+    }
+}
 
 void func_002D2330(void) {
     D_0078AC88.maxCount = 0x10000;
@@ -181,7 +205,42 @@ void func_002D2330(void) {
     D_0078AC80 = func_002F83E0(&D_0078AC88);
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D1D68", func_002D2370);
+extern ThreadParam D_00788B30[];
+extern u8 D_00785B30[];
+extern SemaParam D_00788BD0[];
+
+void func_002D2370(void)
+{
+    ThreadParam *th;
+    s32 i;
+    s32 j;
+
+    func_002D3F80();
+    D_0078ACAC = -1;
+    for (j = 0; j >= 0; j--) {
+        D_0078AC60[j] = 0;
+    }
+    func_002D1E70();
+    for (i = 0; i < 3; i++) {
+        D_00788BD0[i].initCount = 0;
+        D_00788BD0[i].maxCount = 0x10000;
+        D_00788BD0[i].option = i;
+        D_00788BC0[i] = func_002F83E0(&D_00788BD0[i]);
+        th = &D_00788B30[i];
+        th->entry = (void (*)(void *))func_002D2060;
+        th->stack = &D_00785B30[i * 0x1000];
+        th->stackSize = 0x1000;
+        th->gpReg = D_00584670;
+        th->initPriority = 0x1F;
+        th->option = i;
+        D_0078ACA0[i] = func_002F81E0(th);
+        func_002F8200(D_0078ACA0[i], th);
+    }
+    func_002D2210();
+    func_002D2330();
+    func_002D3FB0();
+    func_002D20D0(func_002D3E78);
+}
 
 s32 _m2c_func_002D24F8_func_002F83F0() __asm__("func_002F83F0");
 extern s32 _m2c_func_002D24F8_D_00788BC0[] __asm__("D_00788BC0");
