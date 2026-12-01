@@ -59,6 +59,7 @@ typedef struct {
     float f20;
 } FadeObj58F0;
 
+extern u8 D_01B00000[];
 extern float D_01B00670[];
 extern void *D_01B00680;
 extern float D_01B00688;
@@ -227,17 +228,21 @@ retry:
             register float offset __asm__("$f1") = -12.0f;
             register u8 *resource __asm__("$5") = D_01B00B60;
             register int state __asm__("$7") = D_01B01574;
+            register int w204 __asm__("$8");
+            register u8 *base9 __asm__("$9");
 
             cam->b264 = flags;
             cam->w200 = 0x1c78;
-            cam->w204 = 0x400;
-            cam->f1A4 = offset;
-            cam->f238 = invScale * -90000.0f;
-            cam->p15C = resource;
+            w204 = 0x400;
+            cam->w204 = w204;
             state++;
             cam->f1DC = height;
+            cam->f1A4 = offset;
+            cam->f238 = invScale * -90000.0f;
+            base9 = D_01B00000;
+            *(s32 *)(base9 + 0x1578) = 0;
+            cam->p15C = resource;
             u20.m2.p0 = D_01B012E0;
-            D_01B01578 = 0;
             D_01B01574 = state;
             p->p4 = &u10.m;
             func_01B0C6C0(p);

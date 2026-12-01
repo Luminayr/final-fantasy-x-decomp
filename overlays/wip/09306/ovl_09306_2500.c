@@ -210,10 +210,10 @@ case_0:
         s32 w08 = D_01B005A8;
         Sub1080 *s2 = &D_01B01080;
         u8 *s1 = D_01B00988;
+        Sub1310 *s0 = &D_01B01310;
         Sub0FB0 *s4 = &D_01B00FB0;
         Sub1040 *s5 = &D_01B01040;
         u8 *s3 = D_01B01270;
-        Sub1310 *s0 = &D_01B01310;
         void **s7;
 
         msg0.m48a8.w08 = w08;
@@ -361,15 +361,15 @@ case_11:
         func_01B07648(s1);
 
         {
-            register void *d760 __asm__("$2");
+            register void *d760 __asm__("$2") = D_01B00760;
             register float f0 __asm__("$f0");
             register void **q __asm__("$3");
             register float f1 __asm__("$f1");
             register void **a0m __asm__("$4");
             msg3[0] = s4;
             f0 = 1.0f;
+            __asm__("" : "+f"(f0) : : "memory");
             q = msg3;
-            d760 = D_01B00760;
             f1 = 0.15f;
             __asm__ volatile("" : "+f"(f1), "+r"(q), "+r"(d760) : : "memory");
             q[2] = d760;
@@ -423,6 +423,7 @@ case_11:
             register void *d988 __asm__("$2");
             register void **a0m __asm__("$4");
 
+            __asm__("" : "+r"(p0) : "r"(a0p));
             msg2.w[0] = p0;
             __asm__ volatile("" : "+r"(a0p) : : "memory");
             d6d0 = D_01B006D0;
@@ -431,7 +432,7 @@ case_11:
             d988 = D_01B00988_d;
             a0m = s1;
             __asm__ volatile("" : "+r"(d988), "+r"(a0m));
-            p1 = &D_01B01740[1];
+            p1 = p0 + 1;
             __asm__ volatile("" : "+r"(d988), "+r"(p1), "+r"(a0m));
             s1[1] = d988;
             msg2.w[2] = s4;

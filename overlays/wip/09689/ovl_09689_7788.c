@@ -106,24 +106,33 @@ loop:
             goto loop;
         }
         {
-            int i = st->count;
+            register int i __asm__("$20") = st->count;
             register int end __asm__("$23") = i + 1;
+            __asm__("" : "+r"(end));
             st->count = end;
             while (i < end) {
                 u8 *p;
+                u8 *patmp;
                 PartAnim *pa;
                 float r;
                 register int idx __asm__("$21");
                 register int next __asm__("$16");
                 next = i + 1;
-                idx = i % 96;
+                {
+                    register int rem __asm__("$3") = i % 96;
+                    __asm__("" : "+r"(rem));
+                    idx = rem;
+                }
                 __asm__("" : "+r"(next));
                 i = next;
 
-                p = (u8 *)st + idx * 16;
-                pa = &st->anim[idx];
-                pa->timer = 0;
+                patmp = (u8 *)((u32)(idx * 4) + (u32)st);
+                pa = (PartAnim *)(patmp + 0xCD0);
+                __asm__("" : "+r"(pa));
                 pa->frame = 0;
+                __asm__("" : "+r"(patmp));
+                p = (u8 *)st + idx * 16;
+                pa->timer = 0;
                 r = func_001ACED8() - 0.99f;
                 st->anim[idx].timer = func_001ACEA0();
                 vec[0] = (0.5f - (func_001ACED8() - 0.99f)) * 8.0f * 1000.0f;
@@ -135,15 +144,19 @@ loop:
                 *(float *)(p + 0x614) = 0.5f - (func_001ACED8() - 0.99f);
                 *(float *)(p + 0x618) = 0.5f - (func_001ACED8() - 0.99f);
                 st->unkC10[idx] = st->anim[idx].timer;
-                *(float *)(p + 0x61C) = (r * 0.75f + 0.15f) * 1.6f * 0.5f;
+                {
+                    float w = r * 0.75f;
+                    __asm__("" : "+f"(w) : "r"(idx));
+                    *(float *)(p + 0x61C) = (w + 0.15f) * 1.6f * 0.5f;
+                }
             }
         }
         /* fallthrough */
 
     case 11:
         {
-            int n;
-            int i;
+            register int n __asm__("$21");
+            register int i __asm__("$20");
             param.b18 = 0;
             param.h02 = 0x80;
             param.p10 = m1;
@@ -162,30 +175,47 @@ loop:
             param.w04 = 0x00808080;
             ((u8 *)&param.w04)[3] = (u8)st->alpha;
 
-            n = 96;
-            if (st->count <= 95) {
-                n = st->count;
+            {
+                register int lim __asm__("$5") = 95;
+                int cnt;
+                n = 96;
+                __asm__("" : "+r"(n));
+                cnt = st->count;
+                if (cnt <= lim) {
+                    n = cnt;
+                }
             }
             for (i = 0; i < n; i++) {
                 int off = i * 16;
+                int off2;
                 float sc;
                 AnimHdr *hdr;
                 PartAnim *pa;
                 u16 fr;
                 func_002DCE08(m0[3], D_01B00920, (float *)((u8 *)st + (off + 0x10)));
-                sc = *(float *)((u8 *)st + off + 0x61C);
-                m0[0][0] = sc;
+                off2 = off;
+                sc = *(float *)((u8 *)st + off2 + 0x61C);
                 m0[2][2] = sc;
                 m0[1][1] = sc;
+                m0[0][0] = sc;
                 func_002DCE38(m1, D_01B00960, m0);
                 func_002DD0C0(m2, m0);
                 m2[3][2] -= 20.0f;
                 func_002DCE38(m2, D_01B00960, m2);
 
-                hdr = st->hdrE50;
-                pa = &st->anim[i];
-                fr = pa->frame;
-                if (fr < hdr->count) {
+                {
+                    register int off4 __asm__("$2") = i * 4;
+                    register AnimHdr *hdr2 __asm__("$3") = st->hdrE50;
+                    register u8 *patmp __asm__("$17") = (u8 *)((u32)off4 + (u32)st);
+                    s16 hcnt;
+                    __asm__("" : "+r"(patmp));
+                    pa = (PartAnim *)(patmp + 0xCD0);
+                    __asm__ volatile("" : "+r"(pa));
+                    hdr = hdr2;
+                    hcnt = hdr->count;
+                    __asm__ volatile("" : "+r"(hcnt));
+                    fr = pa->frame;
+                    if (fr < hcnt) {
                     AnimFrame *af = (AnimFrame *)((u8 *)hdr + 0x10 + fr * 8);
                     param.p14 = func_002CD590((u8 *)hdr + af->off, &param);
                     pa->timer += 0x100;
@@ -194,12 +224,16 @@ loop:
                         pa->frame++;
                     }
                 }
+                }
                 {
-                    u8 *p = (u8 *)st + off;
+                    u8 *p = (u8 *)st + off2;
                     float vy = *(float *)(p + 0x614);
+                    float px = *(float *)(p + 0x10);
+                    float py = *(float *)(p + 0x14);
+                    float vx = *(float *)(p + 0x610);
                     *(float *)(p + 0x614) = vy - 0.05f;
-                    *(float *)(p + 0x14) += vy;
-                    *(float *)(p + 0x10) += *(float *)(p + 0x610);
+                    *(float *)(p + 0x14) = py + vy;
+                    *(float *)(p + 0x10) = px + vx;
                 }
             }
             D_01B00048 = param.p14;
