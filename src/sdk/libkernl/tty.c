@@ -1212,9 +1212,33 @@ void func_002F8850(void)
     D_00568630 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002F8860);
+void func_002F8860(void)
+{
+    volatile u32 *p;
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty", func_002F88A0);
+    p = (volatile u32 *)0x1000F000;
+    *p = 4;
+    while (!(*p & 4)) {
+    }
+    *p = 4;
+}
+
+long func_002F88A0(void)
+{
+    volatile u32 *p;
+    volatile int flag;
+    volatile long val;
+
+    flag = 0;
+    /* DEBT(CAST): the syscall stub is defined as void(void) */
+    ((void (*)(volatile int *, volatile long *))func_002F8750)(&flag, &val);
+    p = (volatile u32 *)0x1000F000;
+    *p = 4;
+    while (!(*p & 4) && flag == 0) {
+    }
+    *p = 4;
+    return val;
+}
 
 /* write(): only stdout/stderr */
 int func_002F8900(int fd, int buf, int n) /* DEBT(TYPE): q7.h prototype takes ints */
