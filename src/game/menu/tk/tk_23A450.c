@@ -11,7 +11,7 @@
 #include "ffx/v5.h"
 #undef func_0023C4B8
 
-int TkMn2GetIShopPos(void) /* DEBT(TYPE): declared int in funcs.h, no value returned */
+void TkMn2GetIShopPos(void)
 {
     func_002273A0(D_00572790, D_00326288);
     func_002273A0(D_005727A0, D_00326170);
@@ -238,7 +238,7 @@ Task *func_0023AD40(Task *src)
     t->b3E = 4;
     t->b36 = 3;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x0C = (s32)func_0023AA90; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0023AA90;
     t->x10 = (s32)func_0023ACD0;
     t->x14 = (s32)func_0023AD38;
     tbl += src->x48;
@@ -384,7 +384,7 @@ Task *func_0023B0B8(Task *src)
     t->b3E = 4;
     t->b36 = 3;
     t->ext[0] = (s32)src; /* DEBT(CAST): ext slots are typed s32 */
-    t->x0C = (s32)func_0023AE38; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0023AE38;
     t->x10 = (s32)func_0023B040;
     t->x14 = (s32)func_0023B0B0;
     t->ext[1] = e->h0;
@@ -432,7 +432,6 @@ int func_0023B238(int id)
 
 extern s16 D_003261DC;
 void func_00226E90(FlagRec *r);
-void func_00226890(int id, int x, int y, int f);
 
 void func_0023B298(Task *t, int x, int y, int i, int b, u16 *tbl)
 {
@@ -542,7 +541,7 @@ Task *func_0023B708(void) {
     temp_2->x48 = 0;
     temp_2->x32 = 0;
     temp_2->x34 = 0;
-    temp_2->x0C = (s32) func_0023B1C0;
+    temp_2->x0C = func_0023B1C0;
     temp_2->x10 = (s32) func_0023B4C8;
     temp_2->x14 = (s32) func_0023B700;
     temp_2->x30 = (s16) D_00694114;
@@ -681,7 +680,7 @@ Task *func_0023BC48(void)
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = (s32)func_0023B810; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0023B810;
     t->x10 = (s32)func_0023BAA0;
     t->x14 = (s32)func_0023BC28;
     t->x1C = (s32)func_0023BC30;
@@ -738,7 +737,7 @@ Task * func_0023BDD0(void)
 {
     Task *t = func_00243400();
 
-    t->x0C = (s32)func_0023BD60;
+    t->x0C = func_0023BD60;
     t->x10 = (s32)func_0023BD68;
     t->x14 = (s32)func_0023BDC8;
     t->b3E = 0x2;

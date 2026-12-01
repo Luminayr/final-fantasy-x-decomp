@@ -197,13 +197,11 @@ void Sg_FilterSub(int a, int b, int c, int d)
     D_00580408 = 8;
 }
 
-/* DEBT(TYPE): global type guessed from the access width only */
 void func_00117FC8(void)
 {
     D_005803FC = 0;
 }
 
-/* DEBT(TYPE): global type guessed from the access width only */
 void Sg_FilterReset(void)
 {
     D_0058040C = 0;
@@ -469,8 +467,7 @@ void Sg_DebugFill(s32 a)
     Sg_GsEnd();
 }
 
-/* old-style definition: callers in this file pass other argument counts (DEBT(TYPE)) */
-void func_00118A40()
+void func_00118A40(int unused)
 {
     D_00307EAC = 0x1;
 }

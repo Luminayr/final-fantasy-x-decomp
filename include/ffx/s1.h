@@ -2,7 +2,7 @@
 #define FFX_S1_H
 
 void MsEventEffectStart(int v);
-int func_0014A500(void);
+int func_0014A500(int id); /* id is unused, like func_0014A498 it takes an effect id */
 
 void func_0014DD38(int v);
 

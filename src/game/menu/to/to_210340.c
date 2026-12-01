@@ -199,7 +199,6 @@ void _func_001F3808(void *text, int x, int y, int color) __asm__("func_001F3808"
 void _func_001BFEA8(int a) __asm__("func_001BFEA8");
 int _func_001BFE30(int a) __asm__("func_001BFE30");
 void _MsSetBtlCommand(void *a, int b, int c) __asm__("MsSetBtlCommand");
-void _func_00215360(int a) __asm__("func_00215360");
 void _func_002184B8(void) __asm__("func_002184B8");
 void _func_0020DC78(int a) __asm__("func_0020DC78");
 
@@ -539,7 +538,7 @@ void _TOBtlGetLeftPad(MenuListLocal *o)
             _w_D_003250D8 = bit;
             _cmd_D_003252A8.w10 = bit;
             _MsSetBtlCommand(&_cmd_D_003252A8, 0, 0);
-            _func_00215360(_h_D_003252A4);
+            func_00215360(_h_D_003252A4);
             _func_002184B8();
             _func_0020DC78(2);
             _h_D_003252A4 = 0xFF;
@@ -708,7 +707,7 @@ void _TOBtlGetRightPad(MenuListLocal *o)
             _w_D_003250D8 = bit;
             _cmd_D_003252A8.w10 = bit;
             _MsSetBtlCommand(&_cmd_D_003252A8, 0, 0);
-            _func_00215360(_h_D_003252A4);
+            func_00215360(_h_D_003252A4);
             _func_002184B8();
             _func_0020DC78(2);
             _h_D_003252A4 = 0xFF;

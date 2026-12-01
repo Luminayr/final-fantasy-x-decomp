@@ -18,9 +18,9 @@ void func_002E06D0(u16 ms)
     func_002F83F0(id);
 }
 
-int func_002E0738(int cb)
+CdCallback func_002E0738(CdCallback cb)
 {
-    int old;
+    CdCallback old;
 
     if (func_002E11A0(1) != 0) {
         return 0;
@@ -66,7 +66,7 @@ void func_002E0830(void *arg)
         }
         if (D_0078D600 != 0) {
             if (D_00566418 != 0) {
-                ((void (*)(int))D_0078D600)(*(int *)&D_00566418);
+                D_0078D600(*(int *)&D_00566418);
             }
         }
         __asm__ volatile("" : : : "memory");

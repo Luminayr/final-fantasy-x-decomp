@@ -300,7 +300,7 @@ void *func_001F66E8(void *list, int a, int b, int c, int d, int e, int f, int g,
 void func_00219DA0(int v);
 void TOBtlDrawChangeSeqAnm0(int a, int b, int c);
 void *func_001F7FC0(void *list, void *p, int a, int b, int c);
-int func_0020E508(int a, void *out);
+void func_0020E508(const char *s, u8 *d);
 extern char D_00570090[];
 typedef struct R4Rgb3 {
     s8 c[3];
@@ -324,14 +324,23 @@ typedef struct R4Rec {
     u8 pad00;
     s8 state;
     s8 b2;
-    u8 pad03[0x42 - 0x03];
+    u8 pad03[0x06 - 0x03];
+    s16 h6; /* command window kind (0xC/0xD, or the command record byte 0x17) */
+    u8 pad08[0x0A - 0x08];
+    u8 bA;
+    u8 bB;
+    u16 hC; /* command id */
+    u8 pad0E[0x20 - 0x0E];
+    s16 *p20; /* window entry list (TOGetSaveWindow) */
+    u8 pad24[0x42 - 0x24];
     s16 h42;
-    u8 pad44[0x84 - 0x44];
+    u8 pad44[0x80 - 0x44];
+    void (*f80)(struct R4Rec *); /* draw */
     int (*f84)(struct R4Rec *);
     int (*f88)(struct R4Rec *);
     int (*f8C)(struct R4Rec *);
     int (*f90)(struct R4Rec *);
-    u8 pad94[0x96 - 0x94];
+    s16 h94;
     u16 h96;
     u8 pad98[0xC8 - 0x98];
     s32 wC8;
@@ -356,7 +365,7 @@ typedef struct R4Init {
     u8 padAE[0xB0 - 0xAE];
     s32 wB0;
     u8 padB4[0x124 - 0xB4];
-    s16 h124;
+    u16 h124;
     s16 h126;
     s32 *p128;
     u16 h12C;

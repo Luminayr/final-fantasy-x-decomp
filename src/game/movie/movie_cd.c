@@ -79,8 +79,8 @@ void func_0015B808(int a) {
     D_00591EC4 = func_002E1E68();
 }
 
-int func_0015B830(void) {
-    return func_002E0738();
+CdCallback func_0015B830(CdCallback cb) {
+    return func_002E0738(cb);
 }
 
 int func_0015B850(void) {

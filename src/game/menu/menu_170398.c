@@ -121,8 +121,8 @@ char *func_001708D8(int i) {
     return func_0016F368(D_0030E0C0[i].hB2[111]);
 }
 
-int func_00170908(void) {
-    return func_00165F70();
+s64 func_00170908(s32 i) {
+    return func_00165F70(i);
 }
 
 void func_00170928(int i, int v) {

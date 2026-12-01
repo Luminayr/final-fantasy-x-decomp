@@ -140,7 +140,7 @@ u8 *MsGetBattleList(int mode, int *out) {
         }
     case 11:
         for (i = 0; i < 8; i++) {
-            BtlChr *c = ((BtlChr *(*)(int))MsGetMon)(i);
+            BtlChr *c = MsGetMon(i);
             if (c->f10 != 0 && c->fA8D == 0 && (*(u32 *)&c->fA88 & 0xFF00FF) != 0) {
                 res[count++] = i + 0x14;
             }
@@ -148,7 +148,7 @@ u8 *MsGetBattleList(int mode, int *out) {
         break;
     case 19:
         for (i = 0; i < 8; i++) {
-            BtlChr *c = ((BtlChr *(*)(int))MsGetMon)(i);
+            BtlChr *c = MsGetMon(i);
             if (c->fE != 0xFFFF && c->fA99 != 0) {
                 res[count++] = i + 0x14;
             }
@@ -580,7 +580,7 @@ int MsStoneEffectCheck(void)
     return D_003172F0.f213B + D_003172F0.f213C;
 }
 
-void MsStoneMove(int a)
+void MsStoneMove(int a, BtlChr *c)
 {
     D_003172F0.f213D++;
     MsSetMotion(a, 0x4F, 1, 0, 1, 0, 0);
@@ -868,12 +868,12 @@ int func_001E6A40(void) {
     if (D_003172F0.f14 != 0 && D_003172F0.f15 == 1) {
         D_003172F0.f15 = 0;
     }
-    if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || (s8)D_003172F0.pad2108[0] != 0 || D_003172F0.f1511 != 0 || D_003172F0.f2074 != 0) {
+    if (D_003172F0.f2114 >= 0 || D_003172F0.f2100 != 0 || D_003172F0.f2108 != 0 || D_003172F0.f1511 != 0 || D_003172F0.f2074 != 0) {
         D_003172F0.f2138 = -1;
         ret = 0;
         D_003172F0.f2139 = 0xDE;
         if (D_003172F0.f3B != 0) {
-            func_002EF240(D_0056FAD0, D_003172F0.f2114, D_003172F0.f2100, (s8)D_003172F0.pad2108[0], D_003172F0.f1511);
+            func_002EF240(D_0056FAD0, D_003172F0.f2114, D_003172F0.f2100, D_003172F0.f2108, D_003172F0.f1511);
         }
     } else {
         for (i = 0; i < 0x1F; i++) {

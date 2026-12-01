@@ -1,13 +1,11 @@
 /* tu_049 0x12a0b8-0x12af80: low; unk_12A0B8 (config/tu_map.tsv) */
 /* Field-script opcode handlers (module name unknown; no source-file string found). See ffx/w1.h. */
-#define func_0012A5D8 _hdr_func_0012A5D8
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/w1.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
-#undef func_0012A5D8
 
 int func_0012A0B8(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
@@ -267,9 +265,9 @@ int func_0012A7E0(Actor *a, void *op_, ScriptCtx *ctx)
     return r;
 }
 
-int func_0012A8C0(Actor *a, void *op, ScriptCtx *ctx)
+int func_0012A8C0(Actor *a, OpArgs *op, ScriptCtx *ctx)
 {
-    AtelPushStackInteger(a, ctx, *(s32 *)op); /* DEBT(TYPE): op layout unknown */
+    AtelPushStackInteger(a, ctx, op->v0); /* op was filled by func_0012A750 (same opcode record) */
     func_0012A3D0(a, op, ctx);
     return 0;
 }
@@ -377,20 +375,20 @@ int func_0012ACA0(Actor *a, void *op, ScriptCtx *ctx) {
     return 0;
 }
 
-float func_0012AD18(void) {
-    return func_0013A358()->f0C;
+float func_0012AD18(Actor *a) {
+    return func_0013A358(a)->f0C;
 }
 
-float func_0012AD38(void) {
-    return func_0013A358()->f10;
+float func_0012AD38(Actor *a) {
+    return func_0013A358(a)->f10;
 }
 
-float func_0012AD58(void) {
-    return func_0013A358()->f14;
+float func_0012AD58(Actor *a) {
+    return func_0013A358(a)->f14;
 }
 
-float func_0012AD78(void) {
-    return func_0013A358()->f08;
+float func_0012AD78(Actor *a) {
+    return func_0013A358(a)->f08;
 }
 
 int func_0012AD98(void) {

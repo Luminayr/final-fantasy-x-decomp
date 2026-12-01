@@ -97,7 +97,7 @@ int func_0012C138(Actor *a, void *op, ScriptCtx *ctx)
 }
 
 int func_0012C188(Actor *a, void *op, ScriptCtx *ctx) {
-    s32 *w = (s32 *)AtelGetCurCtrlWork(); /* DEBT(CAST): flag word of the event state */
+    s32 *w = &AtelGetCurCtrlWork()->flags.w;
     int on = AtelPopStackInteger(a, ctx) != 0;
 
     *w = (*w & ~0x80) | (on << 7);

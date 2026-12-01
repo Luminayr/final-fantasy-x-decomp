@@ -5,6 +5,7 @@
 #include "ffx/w3.h"
 #include "ffx/s2.h"
 #include "ffx/v2.h"
+#include "ffx/t2.h"
 
 void func_0019D3C0(void)
 {
@@ -14,7 +15,7 @@ void func_0019D3C0(void)
 void func_0019D3C8(void)
 {
     W3Obj50 a;
-    W3Obj20 b;
+    RsdData b;
     W3Obj20 d;
     Vec4 c;
     W3ObjBig e;

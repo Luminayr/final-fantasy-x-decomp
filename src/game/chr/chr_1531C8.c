@@ -209,9 +209,9 @@ int func_00153730(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_001537B0(void)
+int func_001537B0(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (!c) {
         return 0;
@@ -361,9 +361,9 @@ int func_00153C28(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00153C78(void)
+int func_00153C78(Actor *a)
 {
-    Chr *c = AtelGetCharHandle();
+    Chr *c = AtelGetCharHandle(a);
 
     if (!c) {
         return 0;

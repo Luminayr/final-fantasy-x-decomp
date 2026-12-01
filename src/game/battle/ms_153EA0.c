@@ -114,9 +114,9 @@ void func_001540C0(int kind)
     }
 }
 
-int func_00154218(void *a, int kind, int i)
+int func_00154218(Actor *a, int kind, int i)
 {
-    int *h = (int *)func_0013A468((char *)a); /* DEBT(CAST): per-actor effect handle */
+    int *h = func_0013A468(a);
 
     if (*h == 0) {
         if (kind == 0) {
@@ -127,7 +127,7 @@ int func_00154218(void *a, int kind, int i)
     return *h;
 }
 
-int MsBindCamera(void *a, int kind, int i)
+int MsBindCamera(Actor *a, int kind, int i)
 {
     int r = 0;
 
@@ -144,7 +144,7 @@ int MsBindCamera(void *a, int kind, int i)
 
 void MsBindOffCamera(Actor *a)
 {
-    int *w = (int *)func_0013A468((char *)a); /* DEBT(CAST): per-actor effect handle */
+    int *w = func_0013A468(a);
     int h = *w;
     int i;
 

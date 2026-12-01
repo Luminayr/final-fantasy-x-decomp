@@ -330,7 +330,6 @@ extern int D_00326164;
 extern int D_0032631C;
 
 void func_002996E0(Chr *key);
-#define CALL_op_et_bindeff2(c) (((void (*)(Chr *))op_et_bindeff2)(c)) /* DEBT(CAST): funcs.h declares this without its argument */
 
 typedef struct ActorBits38 { unsigned lo : 5; unsigned b5 : 1; unsigned b6 : 1; unsigned b7 : 1; unsigned hi : 24; } ActorBits38; /* DEBT(CAST): bit view of the word at Actor+0x38 */
 #define ACTOR_BITS38(a) ((ActorBits38 *)&AQ(a)->w38)
@@ -378,13 +377,12 @@ int func_00124CA8(void);
 int TkGetNowEventJumpMapNo(void);
 int func_00124C88(void);
 void func_00139D48(int a, int b, int c);
-#define CALL0_AtelChangeCurrentCtrl() (((int (*)(void))AtelChangeCurrentCtrl)()) /* DEBT(CAST): funcs.h declares a parameter the original caller does not pass */
 
 void func_0013A510(u8 *d, const u8 *s);
 
 #define CALL0_AtelGetBasicWork() (((Actor *(*)(void))AtelGetBasicWork)()) /* DEBT(CAST): funcs.h declares an id parameter the original caller does not pass */
-char *func_0013A468(char *p);
-char *func_0013A470(void);
+int *func_0013A468(Actor *a);
+int *func_0013A470(int id);
 char *func_0013A7E0(char *p, int i);
 char *func_0013A7F8(char *p, int i);
 int func_0013A810(char *p, int i);
@@ -617,7 +615,7 @@ int func_0013D410(Actor *a, int idx, int v);
 void func_0013D6D8(Actor *a, ScriptCtx *ctx, int idx);
 void *func_0013D120(Actor *a, int idx, int n);
 
-void func_0013DA08(); /* DEBT(TYPE): defined as (Actor *a); func_00140468 passes a second argument */
+void func_0013DA08(Actor *a, void *op); /* op is forwarded by func_00140468 and unused */
 
 void Ch_SetPos(Chr *chr, float x, float z);
 void AtelSetPos(Actor *a, int flag, float x, float z);
@@ -676,7 +674,7 @@ int func_00173690(void);
 int func_001432E0(void);
 
 int func_00143AF8(void);
-void func_00143BD0(void);
+void func_00143BD0(int id);
 int AtelGetMyWorkSize(int id);
 void func_00143C60(Actor *a);
 void func_00143CD8(int id, int v);
@@ -706,10 +704,9 @@ void func_001436A8(int id, float x, float y, float z);
 void func_00143748(int id, int mode, float *a, float *b, float *c);
 void func_00143850(int id, int mode, float x, float y, float z);
 
-EvGameState *AtelGetCtrlWork_0(void) __asm__("AtelGetCtrlWork"); /* DEBT(CAST): the original caller passes no index */
 Effect *AtelGetMesWinWork_0(void) __asm__("AtelGetMesWinWork"); /* DEBT(CAST): the original caller passes no id */
 u8 *AtelGetBattleIdAdrs(int id);
-void func_00144938(void);
+void func_00144938(int i);
 void func_001449D0(int i);
 void func_00144A90(void);
 int func_00144AC8(void);

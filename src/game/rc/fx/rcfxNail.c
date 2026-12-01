@@ -9,6 +9,8 @@
 #undef func_001A4F20
 
 void func_001A4F20(void *arg0, s32 arg1);
+void func_001A4FC8();
+void func_001A50B8();
 
 void *rcfxNailNew(void) {
     void *p = _rcAlloc(0x38, D_0056DE40, 0x12);
@@ -27,8 +29,8 @@ void func_001A4E40(void *p) {
 
     o->id = 0x30004;
     o->p4 = func_001A4E18;
-    o->p10 = (u8 *)func_001A4F20 + 0xA8; /* DEBT(CAST) */
-    o->p14 = (u8 *)rcfxWindNew - 0x1B0; /* DEBT(CAST) */
+    o->p10 = func_001A4FC8;
+    o->p14 = func_001A50B8;
     o->w18 = 2;
     o->w8 = 0;
     o->wC = 0;
@@ -61,14 +63,14 @@ void func_001A4EA0(S2Four *p) {
 }
 
 s32 _m2c_func_001A4F20__rcRealloc(s32, s32, s8 *, s32) __asm__("_rcRealloc");
-/* DEBT(CAST) */
 void func_001A4F20(void *arg0, s32 arg1) {
+    R2Obj1A4E *o = arg0;
     s32 temp_17;
 
-    (*(s32 *)((u8 *)(arg0) + (0x1C))) = arg1;
-    (*(s32 *)((u8 *)(arg0) + (0x20))) = _m2c_func_001A4F20__rcRealloc((*(s32 *)((u8 *)(arg0) + (0x20))), arg1 * 4, D_0056DE40, 0x3D);
+    o->w1C = arg1;
+    o->w20 = _m2c_func_001A4F20__rcRealloc(o->w20, arg1 * 4, D_0056DE40, 0x3D);
     temp_17 = arg1 * 0x10;
-    (*(s32 *)((u8 *)(arg0) + (0x24))) = _m2c_func_001A4F20__rcRealloc((*(s32 *)((u8 *)(arg0) + (0x24))), temp_17, D_0056DE40, 0x3E);
-    (*(s32 *)((u8 *)(arg0) + (0x28))) = _m2c_func_001A4F20__rcRealloc((*(s32 *)((u8 *)(arg0) + (0x28))), temp_17, D_0056DE40, 0x3F);
-    (*(s32 *)((u8 *)(arg0) + (0x2C))) = _m2c_func_001A4F20__rcRealloc((*(s32 *)((u8 *)(arg0) + (0x2C))), temp_17, D_0056DE40, 0x40);
+    o->w24 = _m2c_func_001A4F20__rcRealloc(o->w24, temp_17, D_0056DE40, 0x3E);
+    o->w28 = _m2c_func_001A4F20__rcRealloc(o->w28, temp_17, D_0056DE40, 0x3F);
+    o->w2C = _m2c_func_001A4F20__rcRealloc(o->w2C, temp_17, D_0056DE40, 0x40);
 }

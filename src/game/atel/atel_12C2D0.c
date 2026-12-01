@@ -1,13 +1,11 @@
 /* tu_054 0x12c2d0-0x12c788: low; unk_12C2D0 (config/tu_map.tsv) */
 /* Field-script opcode handlers (module name unknown; no source-file string found). See ffx/w1.h. */
-#define func_0012C3B0 _hdr_func_0012C3B0
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/w1.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
-#undef func_0012C3B0
 
 int func_0012C2D0(Actor *a) {
     return (func_0013C9C8(a, a->slotIdx)->info->flags & 0x1F) != 0;
@@ -30,48 +28,33 @@ int func_0012C320(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-float _m2c_func_0012C3B0_func_0014D7E0(void) __asm__("func_0014D7E0");
-/* DEBT(CAST) */
-s32 func_0012C3B0(void *arg0) {
-    float var_f20;
-    s32 temp_5;
-    s32 var_16;
+float func_0014D7E0(void);
 
-    temp_5 = (*(u8 *)((u8 *)(arg0) + (0x32))) * 0x44;
-    var_f20 = (*(float *)((u8 *)((((void *)((u8 *)(temp_5) + (s32)arg0)))) + (0x890)));
-    var_16 = 0;
-    if (var_f20 > 0.0f) {
-        var_16 = 1;
+s32 func_0012C3B0(Actor *a) {
+    float f = a->slotB[a->slotIdx].f2C;
+    s32 r = 0;
+
+    if (f > 0.0f) {
+        r = 1;
     }
-    if (var_f20 < 0.0f) {
-        var_f20 = -var_f20;
+    if (f < 0.0f) {
+        f = -f;
     }
-    if (((_m2c_func_0012C3B0_func_0014D7E0() * 3.1415927f) / 180.0f) <= var_f20) {
-        var_16 |= 2;
+    if ((func_0014D7E0() * 3.1415927f) / 180.0f <= f) {
+        r |= 2;
     }
-    return var_16;
+    return r;
 }
 
 int func_0012C450(Actor *a, void *op, ScriptCtx *ctx) {
     return a->arrAE0[AtelPopStackInteger(a, ctx)];
 }
 
-typedef struct {
-    u8 pad0[0x20];
-    float f20;
-    u8 pad24[0x44 - 0x24];
-} Slot12C488;
-
-typedef struct {
-    u8 pad0[0x864];
-    Slot12C488 slotB[9];
-} Actor12C488;
-
 float fabsf(float x);
 
 int func_0012C488(Actor *a, void *op, ScriptCtx *ctx) {
     ActorState *s = AtelGetPosWorkAdrs(a);
-    Slot12C488 *slot = &((Actor12C488 *)a)->slotB[a->slotIdx];
+    ActorSlotB *slot = &a->slotB[a->slotIdx];
     int p1 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int flags = AtelPopStackInteger(a, ctx);

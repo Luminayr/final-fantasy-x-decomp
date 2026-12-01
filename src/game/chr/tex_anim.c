@@ -93,8 +93,7 @@ void func_00160978(void)
     }
 }
 
-/* old-style definition: callers in this file pass other argument counts (DEBT(TYPE)) */
-void func_001609A8() {
+void func_001609A8(s32 x, s32 y, char *str) {
 }
 
 void func_0015A568(s32 a0, s32 a1);

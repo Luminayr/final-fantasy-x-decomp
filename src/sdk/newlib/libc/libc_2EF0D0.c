@@ -206,9 +206,9 @@ int func_002EFD78(void)
     return r->_rand_next & 0x7fffffff;
 }
 
-int func_002EFDA8(void)
+int func_002EFDA8(W11File *fp)
 {
-    return func_002ED230();
+    return func_002ED230(fp);
 }
 
 int func_002EFDC8(W11File *fp)

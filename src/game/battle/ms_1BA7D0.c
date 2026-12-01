@@ -248,14 +248,6 @@ extern u8 *MsOrderCalc(s32 *);
 extern u8 D_00318810[];
 extern u8 D_00317420[];
 
-typedef struct {
-    u8 pad00[0x130];
-    struct { s8 id; u8 pad1; s16 val; } slot[32];
-    u8 pad1B0[0x1520 - 0x1B0];
-    u8 f1520[0x2116 - 0x1520];
-    s8 f2116;
-} CtbGsView; /* DEBT(NAME): GameState offset view for MsGetCTBlist */
-
 void *MsGetCTBlist(s32 *out_cnt)
 {
     s32 ctb[0x20];
@@ -267,18 +259,18 @@ void *MsGetCTBlist(s32 *out_cnt)
     int i, slot;
     register int ord_idx __asm__("$17"); /* DEBT(REG): pin ord_idx to $s1 */
     register u8 *ord_list __asm__("$18"); /* DEBT(REG): pin ord_list to $s2 */
-    CtbGsView *gs = (CtbGsView *)&D_003172F0; /* DEBT(CAST): GameState view */
+    GameState *gs = &D_003172F0;
 
     if (gs->f2116 != 0) {
-        act_id = gs->f1520[0];
-        cost = MsCalcCostCTB(gs->f1520);
+        act_id = gs->ent1520.id;
+        cost = MsCalcCostCTB(&gs->ent1520);
     }
 
     for (slot = 0; slot < 0x1F; slot++) {
         BtlChr *c = MsGetChr(slot);
         spd[slot] = c->f2D3;
         slw[slot] = c->f2D4;
-        if (c->fA88 != 0 && *((s8 *)c + 0xA97) != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1)) { /* DEBT(CAST): BtlChr +0xA97 */
+        if (c->fA88 != 0 && c->fA97 != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1)) {
             ctb[slot] = c->f31C;
         } else {
             ctb[slot] = -1;
@@ -326,8 +318,8 @@ void *MsGetCTBlist(s32 *out_cnt)
     }
 
     for (; slot < 0x20; slot++) {
-        ((CtbGsView *)&D_003172F0)->slot[slot].id = -1; /* DEBT(CAST): GameState slot view */
-        ((CtbGsView *)&D_003172F0)->slot[slot].val = 0;
+        D_003172F0.slot[slot].id = -1;
+        D_003172F0.slot[slot].val = 0;
     }
     if (out_cnt != 0) {
         *out_cnt = 0x20;

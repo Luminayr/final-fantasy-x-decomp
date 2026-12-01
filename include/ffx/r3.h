@@ -8,7 +8,7 @@
 
 /* r3 area: globals/prototypes first needed by chunks c_1BB140..c_1ED130 */
 extern u8 D_0031D22B[];
-extern u8 D_0031D39C[];
+extern u16 D_0031D39C[]; /* 0x70 item type ids (MsSaveItemTypeBuffer) */
 extern u8 D_0031D59C[];
 int func_001E7D80(Actor *a, void *u, ScriptCtx *c, int flag);
 BtlChr *func_001ECB50(Actor *a, void *b, ScriptCtx *c, float f);
@@ -18,7 +18,7 @@ extern s8 D_00317319;
 void MsGetChrBtlPos(int id, float *v);
 int MsSetChrPosReset(int id, float *v);
 void func_00104EA8(void);
-void MsNumberRegist(); /* DEBT(TYPE): callers pass 6 or 7 arguments */
+int MsNumberRegist(int chr, int kind, int val, int flag, int unused, int a5, int a6);
 extern u8 D_00662CC8[];
 extern s32 D_00662CC0;
 extern s32 D_00662CBC;
@@ -109,8 +109,8 @@ void MsMoveSpline(int a, int b, int c, float f, int d);
 extern s8 D_0031732B;
 extern char D_0056FB38[];
 extern char D_0056FB88[];
-int MsRegistCommandCue(int id, u8 *p, int a, int b, int c);
-int MsSetBtlCommand(u8 *p, int a, int b);
+int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c);
+int MsSetBtlCommand(GsEnt48 *p, int a, int b);
 void MsGetMoveTargetPos(int id, BtlChr *c, int a, float *out, int b);
 int func_001EB048(int id, int a, int b, int c, int d, int e);
 void MsCameraFree(int h);

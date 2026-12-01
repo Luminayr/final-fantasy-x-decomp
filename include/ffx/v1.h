@@ -41,7 +41,7 @@ typedef struct SaTaskGroup {
 extern char D_0056C190[]; /* "sa_task.c" */
 
 /* ---- misc ---- */
-void func_001609A8(); /* DEBT(TYPE): defined as (void) in c_15FB30, func_00160BA8 passes (0x20, 0x4C, D_0056B950) */
+void func_001609A8(s32 x, s32 y, char *str); /* debug text print, stubbed out */
 
 /* c_1402F8 */
 float func_00138C88(void);
@@ -173,7 +173,7 @@ extern s8 D_0030DE34;
 extern int D_0058FE68;
 extern int D_0058FE6C;
 extern int D_0030DE54;
-int hdd_rmode_get(); /* as in its other declaration: DEBT(TYPE) */
+int hdd_rmode_get(int i);
 void func_0020D468(void);
 /* DEBT(NAME): object behind D_0030D418, slot 1 is its shutdown hook */
 typedef struct MovIf { void (*f0)(void); void (*f4)(void); } MovIf;

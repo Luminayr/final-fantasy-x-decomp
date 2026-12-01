@@ -1,11 +1,9 @@
 /* tu_202 0x1d8078-0x1d8c28: low; ~Ms (config/tu_map.tsv) */
-#define MsNumberRegist _hdr_MsNumberRegist
 #include "common.h"
 #include "ffx/s3.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/v3.h"
-#undef MsNumberRegist
 
 extern s8 D_0031FB70[];
 extern s8 D_0031FB78[];

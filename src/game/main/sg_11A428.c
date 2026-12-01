@@ -31,13 +31,13 @@ char *func_0011A480(void)
     return func_0011A460() ? D_00569AD0 : (char *)D_00307F08; /* DEBT(TYPE): D_00307F08 is declared s32 but holds a string pointer */
 }
 
-void SgStrdupD(int a, int b)
+void SgStrdupD(int argc, char **argv)
 {
     ((int (*)(s32))func_00116000)(0); /* DEBT(CAST): caller expects int return */
     D_00580822 = -1;
     D_00580821 = 0;
     D_00580820 = 0;
-    if (ffx_debugmode != 0 && a >= 2) {
-        func_0011A438(((const char **)b)[1]); /* DEBT(CAST): b is char **argv */
+    if (ffx_debugmode != 0 && argc >= 2) {
+        func_0011A438(argv[1]);
     }
 }

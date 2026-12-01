@@ -19,9 +19,7 @@ void Yn_BgEnd(void) {
     }
 }
 
-/* old-style definition: callers in this file pass other argument counts (DEBT(TYPE)) */
-void Yn_PreBgSetData(a)
-    void *a;
+void Yn_PreBgSetData(void *a)
 {
     if (g_pMainWork != 0) {
         if (a != 0) {
@@ -697,9 +695,9 @@ void func_0019CD38(int a)
     }
 }
 
-void func_0019CD68(void)
+void func_0019CD68(void *a)
 {
-    Yn_PreBgSetData();
+    Yn_PreBgSetData(a);
 }
 
 void func_0019CD70(int a)
@@ -798,6 +796,6 @@ int Yn_GuideMapGetMapNo(void)
     return n;
 }
 
-void func_0019CFD8(void) {
-    Yn_PreBgSetData();
+void func_0019CFD8(void *a) {
+    Yn_PreBgSetData(a);
 }

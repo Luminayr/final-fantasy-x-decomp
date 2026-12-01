@@ -11,13 +11,13 @@
 /* c_1A2D58 */
 int func_001B6E48(int id, float *out); /* DEBT(TYPE): defined with u8 id in c_1B6B40.c; callers here pass int unmasked */
 float func_001A3200(float a);
-float func_002E93A0(float a); /* DEBT(NAME): libm-like helper (atan?) */
+float func_002E93A0(float a); /* newlib libm acosf wrapper (wf_acos.c, name "acosf") */
 
 /* c_1A65E0 */
 int func_001A65E0(int id);
 
 /* c_1E08F0 */
-void MsSystemMessageOpen(int a);
+int MsSystemMessageOpen(int a);
 
 /* c_1C7090 */
 void MsThreatProcess(int id, BtlChr *c);
@@ -57,7 +57,7 @@ int func_001B81E8(int id, int mask);
 
 /* c_1DAF08 */
 int MsDamageCheckDeath(int a, int b, int c, int d);
-void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags);
+void func_001C7DC0(int a, BtlChr *c, int n, int x, int y, int flags, int z);
 
 /* c_1CB4E0: debug overlay format strings */
 extern char D_0056E7B8[];
@@ -137,14 +137,10 @@ void func_001B07A8();
 void *func_001E4A30(u32 i);
 
 /* c_1BF2B8, c_1CB4E0 */
-u8 *MsSaveItemTypeBuffer(int *n);
+u16 *MsSaveItemTypeBuffer(int *n);
 int MsGetCursorTarget(int id, int kind, OfsTbl *t, int k, int arg);
 int func_001CC7E8(int r);
 
-/* DEBT(TYPE): this legacy caller supplies the battle character as an extra argument. */
-#define CALL_MsStoneMove_CHR ((int (*)(int, BtlChr *))MsStoneMove)
 void MsEffectEndMotion(int id, int value);
-/* DEBT(TYPE): preserve the legacy implicit-int call view in the reset loop. */
-#define CALL_MsEffectEndMotion_INT ((int (*)(int, int))MsEffectEndMotion)
 
 #endif

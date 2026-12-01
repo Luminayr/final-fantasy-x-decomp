@@ -55,7 +55,7 @@ void *func_002454D0(void) {
 
 int func_002454E0(u8 *s) { return func_00205DF0(s); }
 
-int func_00245500(void) { return func_0020E2C8(); }
+int func_00245500(u8 *s) { return func_0020E2C8(s); }
 
 int func_00245520(u8 *text, int font) { return func_00205E40(font, text); }
 
@@ -672,7 +672,7 @@ void func_002468A8(int a, int b, int c)
     u8 *p;
     CmdRec *tag;
     u32 n;
-    u16 w = ((int (*)(int))func_00245500)(a);
+    u16 w = func_00245500((u8 *)a);
 
     p = D_0069BCDC;
     tag = (CmdRec *)p;

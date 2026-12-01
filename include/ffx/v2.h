@@ -150,7 +150,7 @@ void func_002DD0E8(void *out, void *in);
 void func_00199FD8(void *o, short a, short b, short c, short d, short e, short f, short g, int x);
 void func_00198888(W3Blk *b, int n);
 
-int func_00193C80(W3Voice *v);
+u8 *func_00193C80(W3Voice *v);
 
 /* GS TEX0 register (sceGsTex0 layout) */
 typedef struct V2Tex0 {

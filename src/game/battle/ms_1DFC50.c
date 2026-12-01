@@ -1,6 +1,4 @@
 /* tu_208 0x1dfc50-0x1e08f0: low; ~Ms (config/tu_map.tsv) */
-#define func_001E0410 _hdr_func_001E0410
-#define MsChrSEplayMotion _hdr_MsChrSEplayMotion
 #define MsGetMoveTargetPos _hdr_MsGetMoveTargetPos
 #include "common.h"
 #include "ffx/q4.h"
@@ -8,8 +6,6 @@
 #include "ffx/u2.h"
 #include "ffx/v3.h"
 #undef MsGetMoveTargetPos
-#undef MsChrSEplayMotion
-#undef func_001E0410
 
 int MsMusicSync(int a)
 {
@@ -272,7 +268,7 @@ W5Bits *func_001E0378(int i) {
     if ((u32)i >= 8) {
         return 0;
     }
-    return (W5Bits *)&D_00662EF0[i]; /* DEBT(CAST): D_00662EF0 records are W5Bits */
+    return &D_00662EF0[i];
 }
 
 void func_001E03A0(int a, int v)
@@ -286,38 +282,23 @@ void func_001E03A0(int a, int v)
     }
 }
 
-void *_m2c_func_001E0410_MsGetChr() __asm__("MsGetChr");
-s32 _m2c_func_001E0410_MsGetChrInfo(s32, s32, s32, s32 *) __asm__("MsGetChrInfo");
-s32 _m2c_func_001E0410_func_001B6790(s32, float *) __asm__("func_001B6790");
-extern s32 _m2c_func_001E0410_D_00662FD0 __asm__("D_00662FD0");
-/* DEBT(CAST) */
-void func_001E0410(s32 arg0) {
-    u8 sp[0x10];
-    float *var_2;
-    float *var_3;
-    float temp_f0;
-    s32 var_4;
-    void *temp_17;
+extern float D_00662FD0[];
 
-    temp_17 = _m2c_func_001E0410_MsGetChr();
-    _m2c_func_001E0410_func_001B6790(arg0, sp);
-    var_3 = temp_17 + 0x50;
-    var_2 = sp;
-    var_4 = 2;
-    do {
-        temp_f0 = *var_2;
-        var_4 -= 1;
-        var_2 = (float *)((u8 *)var_2 + (4));
-        *var_3 = temp_f0;
-        var_3 = (float *)((u8 *)var_3 + (4));
-    } while (var_4 >= 0);
-    _m2c_func_001E0410_MsGetChrInfo(0xD, (*(s32 *)((u8 *)(temp_17) + (0xA80))), 0x10, &_m2c_func_001E0410_D_00662FD0);
+void func_001E0410(s32 id) {
+    float pos[4];
+    BtlChr *c = MsGetChr(id);
+    int i;
+
+    func_001B6790(id, pos);
+    for (i = 0; i < 3; i++) {
+        c->f50[i] = pos[i];
+    }
+    MsGetChrInfo(0xD, c->fA80, 0x10, D_00662FD0);
 }
 
 extern double D_0056F7E8;
 extern double D_0056F7F0;
 double func_002ED038(float);
-extern float D_00662FD0[];
 void MsMoveSplineSet(int v);
 float MsGetMoveTargetPos(int id, void *c, int a, float *out, int b);
 void func_001AC750(float *pos, int w, float x, float y, float z);

@@ -138,7 +138,7 @@ void func_0011DAA8(int zmsk);
 extern s32 D_00580924;    /* index of the open GIF tag in D_00580928 */
 extern Cmd16 *D_0058092C; /* the open GIF tag (NLOOP patched when the list is closed) */
 
-s32 func_0012E140(Actor *a, s32 unused, ScriptCtx *ctx);
+s32 func_0012E140(Actor *a, void *op, ScriptCtx *ctx);
 
 s32 func_00101528(int kind);
 

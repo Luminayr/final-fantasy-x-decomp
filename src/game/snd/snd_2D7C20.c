@@ -11,7 +11,7 @@ void SndSepClearAll(void)
     func_00252548(-1);
 }
 
-void func_002D7C28(void) {
+void func_002D7C28(int unused) {
 }
 
 void SndSepClear(int handle)
@@ -201,14 +201,13 @@ int func_002D8110(void)
     return D_0078BBA8;
 }
 
-/* DEBT(CAST): integer-width views follow the existing shared interfaces. */
 void SndMusicRead(u32 id)
 {
     u32 pending;
 
     if (id < 0x100U)
     {
-        func_002D6260((s32) id);
+        func_002D6260(id);
         if ((D_0078BA10 | D_0078BA0C) != 0)
         {
             do
@@ -217,7 +216,7 @@ void SndMusicRead(u32 id)
                 CALL_func_002D3FF0_INT(0);
             } while ((D_0078BA10 | D_0078BA0C) != 0);
         }
-        SqsMusicDataRead((s32) id);
+        SqsMusicDataRead(id);
         pending = D_0078BB70.pend | 1;
         D_0078BB70.pend = pending;
         D_0078BA1C |= pending;

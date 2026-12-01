@@ -1,14 +1,12 @@
 /* tu_203 0x1d8c28-0x1dbb50: low; ~Ms (config/tu_map.tsv) */
 #define MsInsertInputCue _hdr_MsInsertInputCue
 #define MsInsertCommandCue _hdr_MsInsertCommandCue
-#define D_00662D28 _hdr_D_00662D28
 #include "common.h"
 #include "ffx/s3.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/v3.h"
 #include "ffx/u2.h"
-#undef D_00662D28
 #undef MsInsertCommandCue
 #undef MsInsertInputCue
 
@@ -32,35 +30,6 @@ int MsCheckStatusAfterAction(int id, BtlChr *c);
 void MsDefenseEndProcess(void);
 void func_001DAB90(float *rot, float unused);
 
-typedef struct Blk662D28Full {
-    u8 pad0[0x800];
-    float f800;
-    float f804;
-    float f808;
-    float f80C;
-    s32 f810;
-    float f814[3];
-    float f820;
-    float f824[3];
-    float f830;
-    float f834;
-    float f838;
-    float f83C;
-    float f840;
-    float f844;
-    float f848;
-    float f84C;
-    s32 f850;
-    s32 f854;
-    s32 f858;
-    s32 f85C;
-    s32 f860;
-    float f864;
-} Blk662D28Full; /* DEBT(NAME): full layout of Blk662D28 (0x870 bytes) */
-extern Blk662D28Full *D_00662D28;
-extern Ent48Tbl _ms_ent48_tbl[] __asm__("D_00317690");
-extern void _ms_free_ptr(void *, s32) __asm__("func_0011D590");
-extern void _ms_func_001C7DC0(int, BtlChr *, int, int, int, int, int) __asm__("func_001C7DC0");
 
 int MsCheckCommandCue(int id, int sub)
 {
@@ -107,14 +76,14 @@ int func_001D8CD0(int id) {
 
 int MsUseItem(int id, GsEnt48 *e, int v);
 
-int MsRegistCommandCue(int id, u8 *p, int a, int b, int c)
+int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c)
 {
     int n = D_003172F0.f1511;
     if (n < 0x3E) {
         BtlChr *ch = MsGetChr(id);
         GsEnt48 *e = &D_003172F0.ent48[n];
         ch->fAA7++;
-        *e = *(GsEnt48 *)p;
+        *e = *p;
         e->f7 = b;
         e->sub = c;
         e->f4 = 0;
@@ -122,7 +91,7 @@ int MsRegistCommandCue(int id, u8 *p, int a, int b, int c)
         e->pad5[0] = 0;
         e->pad5[1] = a;
         e->id = id;
-        MsUseItem(id, (GsEnt48 *)p, -1);
+        MsUseItem(id, p, -1);
         D_003172F0.f1511 = n + 1;
         return -1;
     }
@@ -274,7 +243,7 @@ GsEnt48 *MsGetChrCommand2(int id)
 }
 
 int func_001D95C0(int id, int v) {
-    Ent48Tbl *t = _ms_ent48_tbl;
+    Ent48Tbl *t = (Ent48Tbl *)D_00317690; /* DEBT(CAST): D_00317690 is D_003172F0.ent48, n is GameState.f1511 */
     int r = 0;
     if (t->n > 0) {
         BtlChr *c = MsGetChr(id);
@@ -554,7 +523,7 @@ void MsBattleSpecialCameraFree(void)
 
 void func_001D9F58(int mode)
 {
-    Blk662D28Full *p;
+    Blk662D28 *p;
     int i;
 
     D_00662D28 = 0;
@@ -589,13 +558,13 @@ void func_001D9F58(int mode)
         }
         break;
     case 2:
-        p = (Blk662D28Full *)user_malloc(0x870, 5, D_0056F6B0, -1);
+        p = user_malloc(0x870, 5, D_0056F6B0, -1);
         D_00662D28 = p;
         p->f810 = 0;
         p->f844 = 0;
         break;
     case 3:
-        p = (Blk662D28Full *)user_malloc(0x870, 5, D_0056F6B0, -1);
+        p = user_malloc(0x870, 5, D_0056F6B0, -1);
         D_00662D28 = p;
         p->f810 = 0;
         p->f844 = 0;
@@ -612,19 +581,19 @@ void MsBattleSpecialFree(void) {
     case 1:
         MsScreenResetShake(0);
         MsSetNormalUpVector(D_00662D28->f810);
-        _ms_free_ptr(D_00662D28, 5);
+        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     case 2:
         Yn_SeaResetMatrix();
         MsSetNormalUpVector(D_00662D28->f810);
-        _ms_free_ptr(D_00662D28, 5);
+        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     case 3:
         Yn_SeaResetMatrix();
         MsSetNormalUpVector(D_00662D28->f810);
-        _ms_free_ptr(D_00662D28, 5);
+        func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     }
@@ -699,11 +668,11 @@ void MsBattleSpecial(void)
         SP->f834 = MsNearRag(0.0f, (float)(SP->f834 + 0.0004));
         SP->f848 += 0.04;
         {
-            Blk662D28Full *q = SP;
+            Blk662D28 *q = SP;
             q->f844 = (func_002E89C0(q->f848) + 1.0) * 3.0;
         }
         {
-            Blk662D28Full *q = SP;
+            Blk662D28 *q = SP;
             if (q->f85C > 0) {
                 double tmp;
                 q->f85C--;
@@ -860,20 +829,6 @@ void func_001DAB90(float *rot, float unused)
     }
 }
 
-typedef struct Blk662D28_Sp {
-    u8 pad0[0x7C0];
-    float mat7C0[12];
-    float f7F0;
-    float f7F4;
-    float f7F8;
-    float f7FC;
-    float f800;
-    float f804;
-    float f808;
-    u8 pad80C[0x844 - 0x80C];
-    float f844;
-} Blk662D28_Sp;
-
 void MsTransSpPos(int a, int b) {
     float mat[16];
     float *pos = (float *)b;
@@ -881,22 +836,22 @@ void MsTransSpPos(int a, int b) {
     switch (D_00317306) {
     case 1:
         func_002DD128(mat);
-        pos[1] -= ((Blk662D28_Sp *)D_00662D28)->f844;
+        pos[1] -= D_00662D28->f844;
         if (a != 0) {
-            func_001AC528(mat, mat, -((Blk662D28_Sp *)D_00662D28)->f800);
-            func_001AC698(mat, mat, -((Blk662D28_Sp *)D_00662D28)->f808);
+            func_001AC528(mat, mat, -D_00662D28->f800);
+            func_001AC698(mat, mat, -D_00662D28->f808);
         } else {
-            func_001AC698(mat, mat, ((Blk662D28_Sp *)D_00662D28)->f808);
-            func_001AC528(mat, mat, ((Blk662D28_Sp *)D_00662D28)->f800);
+            func_001AC698(mat, mat, D_00662D28->f808);
+            func_001AC528(mat, mat, D_00662D28->f800);
         }
         func_001AC200(pos, mat, pos);
         break;
     case 2:
     case 3:
-        ((Blk662D28_Sp *)D_00662D28)->f7F0 = 0.0f;
-        ((Blk662D28_Sp *)D_00662D28)->f7F4 = 0.0f;
-        ((Blk662D28_Sp *)D_00662D28)->f7F8 = 0.0f;
-        func_001AC200(pos, ((Blk662D28_Sp *)D_00662D28)->mat7C0, pos);
+        D_00662D28->f7F0 = 0.0f;
+        D_00662D28->f7F4 = 0.0f;
+        D_00662D28->f7F8 = 0.0f;
+        func_001AC200(pos, D_00662D28->mat7C0, pos);
         break;
     }
 }
@@ -979,7 +934,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                     ((u8 *)d)[0xA90] = 0;
                     if ((d->f2C6 >> 1) & 1) {
                         ((u8 *)d)[0xAAD] = i;
-                        _ms_func_001C7DC0(i, d, val, val, 0, 1, ((s8 *)d)[0xA9B] != 0 ? 0x81 : 1);
+                        func_001C7DC0(i, d, val, val, 0, 1, d->fA9B != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (MsDamageCheckDeath(i, i, 0, 1) == 0) {
@@ -987,7 +942,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                         }
                     } else {
                         val = -val;
-                        _ms_func_001C7DC0(i, d, val, val, 0, 1, 3);
+                        func_001C7DC0(i, d, val, val, 0, 1, 3);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
                         if (func_001DAF88(d, 2) != 0) {
@@ -1071,7 +1026,7 @@ int MsCheckStatusAfterAction(int id, BtlChr *c)
             if (v > 0 && v < 0xFE) {
                 if ((e->v & 4) != 0) {
                     p[i] = v - 1;
-                    if ((e->v & 8) != 0 && ((s8 *)c)[0xA8B] == 0) { /* DEBT(TYPE): BtlChr+0xA8B inside padA89 */
+                    if ((e->v & 8) != 0 && c->fA8B == 0) {
                         MsStatusEffect(id, c, e, v - 1, c->fAF0);
                     }
                 }
@@ -1126,7 +1081,7 @@ void MsPoisonProcess(int id, BtlChr *c) {
         MsResetDirMove(c);
         c->fDC = 1;
         v = (u32)(c->f254 * c->f27A) / 100;
-        _ms_func_001C7DC0(id, c, v, v, 0, 1, 0x82);
+        func_001C7DC0(id, c, v, v, 0, 1, 0x82);
         MsActionRequest(id, id, 8, 0, 1, 0);
         MsSetChrWeak(id, -1);
         MsCheckAutoStatus(id, c);

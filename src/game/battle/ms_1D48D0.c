@@ -120,7 +120,7 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
 
     if (_ent_D_00662CC8.f3 != 0 && (u32)a4 < 2) {
         if (a5 != 0) {
-            *((u8 *)&_ent_D_00662CC8 + 4) = *((u8 *)a5 + 4); /* DEBT(CAST): GsEnt48 byte +4 */
+            _ent_D_00662CC8.f4 = a5->f4;
             *a5 = _ent_D_00662CC8;
         } else if (a4 == 0) {
             MsSetBtlCommand(&_ent_D_00662CC8, 0, 0);
@@ -128,7 +128,7 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
             BtlChr *chr = 0;
             if (a1 != 0xFF && D_00662CBC == 0) {
                 chr = MsGetChr(a1);
-                if (chr != 0 && *((s8 *)chr + 0xAB1) == 0) { /* DEBT(CAST): BtlChr +0xAB1 */
+                if (chr != 0 && chr->fAB1 == 0) {
                     if (MsCheckCommandCue(id, 1) != 0) {
                         chr = 0;
                     }

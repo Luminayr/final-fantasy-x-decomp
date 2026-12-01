@@ -159,7 +159,7 @@ s32 func_00104B58(int mode, int b, int c)
     RelTop *p = (RelTop *)func_00104948(mode, b, c);
     Chr *chr;
     s32 i;
-    char buf[256]; /* DEBT(PAD): unused 256-byte frame slot kept for the original stack layout */
+    char buf[256]; /* DEBT(PADDING): unused 256-byte frame slot kept for the original stack layout */
 
     if (p != 0) {
         for (i = 0; i < p->count; i++) {

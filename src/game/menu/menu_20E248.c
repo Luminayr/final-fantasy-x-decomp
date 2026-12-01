@@ -1,5 +1,4 @@
 /* tu_235 0x20e248-0x20e8a0: low; unk_20E248 (config/tu_map.tsv) */
-#define func_0020E508 _hdr_func_0020E508
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
@@ -7,7 +6,6 @@
 #include "ffx/t4.h"
 #include "ffx/u3.h"
 #include "ffx/v4.h"
-#undef func_0020E508
 
 void func_0020E248(s8 *s, u8 *d)
 {
@@ -106,7 +104,7 @@ int func_0020E468(u8 *s, R4CharInfo *out)
     return (int)s;
 }
 
-void func_0020E508(s8 *s, u8 *d)
+void func_0020E508(const char *s, u8 *d)
 {
     V4Rgba4 rep = D_00570A60;
 
@@ -143,7 +141,7 @@ void func_0020E5F0(void)
     TOMakePktScissor(0, 0, 0x1FF, 0x19F);
     for (i = 0; i < D_0068F8C0; i++) {
         func_002F0008(buf, D_00570A68, D_0068F740[i].w8);
-        func_0020E508((int)buf, work); /* DEBT(CAST): text passed as int */
+        func_0020E508(buf, work);
         func_001F64A0((int)work, D_0068F740[i].h4, D_0068F740[i].h6); /* DEBT(CAST) */
     }
     func_0020E340();

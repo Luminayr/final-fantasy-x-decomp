@@ -28,11 +28,11 @@ ActorState *AtelGetPosWorkAdrs(Actor *a) {
     switch (a->hdr->type) {
     case 5:
     case 6:
-        return (ActorState *)((u8 *)a + 0x284); /* DEBT(CAST): state block offsets inside Actor padding */
+        return &a->st284;
     case 4:
         return 0;
     default:
-        return (ActorState *)((u8 *)a + 0x558); /* DEBT(CAST) */
+        return &a->st558;
     }
 }
 

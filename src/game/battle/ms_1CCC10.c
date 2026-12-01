@@ -237,7 +237,7 @@ void MsEffectStart(void)
                 u8 k;
                 MsActionRequest(i, 0xFF, 7, 0, 2, 0);
                 MsSetVoiceCheck(i, 9, 1, 0, 0);
-                ((void (*)(int, int))MsMenuOpenTitleWindow)(_gs_eff_start.f2008, 0x3C);
+                MsMenuOpenTitleWindow(_gs_eff_start.f2008, 0x3C);
                 c->fABB = 2;
                 k = c->fAC0;
                 c->fB2 = 0xFF;
@@ -382,7 +382,7 @@ void func_001CD538(int a, BtlChr *c) {
     u8 k;
     MsActionRequest(a, 0xFF, 7, 0, 2, 0);
     MsPopBtlPos(c);
-    ((void (*)(int, int))MsMenuOpenTitleWindow)(D_003192F8, 0x3C); /* DEBT(TYPE): this caller passes the id as int */
+    MsMenuOpenTitleWindow(D_003192F8, 0x3C);
     k = c->fAC0;
     c->fB2 = 0xFF;
     MsSetMotion(a, k, 1, 1, 1, 0, 0);
@@ -476,7 +476,11 @@ void MsEffectFree(int id) {
             if (c->fC4C != 0) {
                 g->f2C = g->f2D;
                 func_002F8660(0);
-                ((U2Fx *)c->fC4C)->f4(0); /* DEBT(CAST): fC4C holds an object pointer */
+                {
+                    U2Fx *fx = c->fC4C;
+
+                    fx->f4(0);
+                }
                 func_002F8660(0);
                 op_ovl_effect_free();
                 SndStopBattleStream();
@@ -915,7 +919,7 @@ void MsSetChrMoveFlagAll(int flag) {
         BtlChr *c = MsGetChr(i);
         c->fD2 = flag;
         c->fC4 = 0;
-        MsSetChrSpecular(i, 0x1E, 0.0f);
+        MsSetChrSpecular(i, 0.0f, 0x1E);
         if (flag != 0) {
             msSetChrBodyHit(c, 2, 0);
         }

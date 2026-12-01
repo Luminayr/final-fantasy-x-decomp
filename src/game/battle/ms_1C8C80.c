@@ -329,11 +329,11 @@ void func_001C94C0(GsEnt48 *e) {
     D_003172F0.ent1520 = *e;
 }
 
-int MsSetBtlCommand(u8 *p, int a, int b) { /* DEBT(CAST): p is a 0x48-byte action record, byte 0 = character id */
+int MsSetBtlCommand(GsEnt48 *p, int a, int b) {
     int r = -1;
     D_003172F0.f2127 = 0;
     if (p != 0) {
-        int id = p[0];
+        int id = p->id;
         BtlChr *c = MsGetChr(id);
         D_003172F0.f15C0 = a;
         if (MsBtlChrNumCheck(id) != 0 && (u32)b < 2) {
@@ -362,7 +362,6 @@ int MsInsertBtlCommand(GsEnt48 *e, int a, int b, int c) {
     return -1;
 }
 
-BtlChr *_ms_MsGetMon(int id) __asm__("MsGetMon"); /* DEBT(TYPE): u2.h declares u8 parameter; orig passes int without 0xff mask */
 
 /* DEBT(CAST): 0xA8C/0xA8E paired status bytes tested via 32-bit mask 0x00FF00FF */
 int MsGetEndBattleStatus(int unused) {
@@ -390,7 +389,7 @@ int MsGetEndBattleStatus(int unused) {
     } else {
         int allDead = 1;
         for (i = 0; i < 8; i++) {
-            BtlChr *m = _ms_MsGetMon(i);
+            BtlChr *m = MsGetMon(i);
             if (m->fA88 != 0 && (s8)m->padA92[0] != 0 && (*(u32 *)&m->fA8C & 0x00FF00FF) == 0) {
                 allDead = 0;
             }
@@ -1570,7 +1569,7 @@ int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
     return ret;
 }
 
-void func_001CB798(void) {
+void func_001CB798(int a) {
 }
 
 void *_m2c_func_001CB7A0_MsGetChr() __asm__("MsGetChr");
@@ -1651,88 +1650,58 @@ int SndGetStreamState(void);
 int func_002D87A0(void);
 int func_002D87D8(void);
 
-typedef struct {
-    u8 pad0[0x10];
-    s8 f10;
-    u8 pad11[3];
-    s8 f14;
-    s8 f15;
-    u8 pad16[0x197C - 0x16];
-    s32 f197C;
-    s32 f1980;
-    u8 pad1984[6];
-    char f198A[0x200C - 0x198A];
-    s32 f200C;
-    u8 pad2010[0x201C - 0x2010];
-    s32 f201C;
-    u8 pad2020[0x202C - 0x2020];
-    s32 f202C;
-    u8 pad2030[0x2106 - 0x2030];
-    s8 f2106;
-    u8 pad2107[0x2110 - 0x2107];
-    u8 f2110;
-    u8 pad2111[0x2117 - 0x2111];
-    s8 f2117;
-    u8 pad2118[0x2131 - 0x2118];
-    s8 f2131;
-    u8 pad2132[0x2138 - 0x2132];
-    s8 f2138;
-    u8 f2139;
-} GsBtlProc;
-extern GsBtlProc _gs_bp __asm__("D_003172F0"); /* DEBT(TYPE): local view of D_003172F0 */
-
-extern void _void_TODapsString(char *) __asm__("TODapsString"); /* DEBT(TYPE): funcs.h declares int */
+void TODapsString(char *s); /* r4.h */
 
 void MsBattleProcess(void)
 {
     char buf[0x40];
     int line = 0;
 
-    func_002F0008(buf, D_0056E7B8, _gs_bp.f10, MsBtlReadCueLevel(), GetCD()->f8(1), MsSEPtransCheckWave(), TkSndReportStatus(), MsGetEndBattleStatus(0));
+    func_002F0008(buf, D_0056E7B8, D_003172F0.f10, MsBtlReadCueLevel(), GetCD()->f8(1), MsSEPtransCheckWave(), TkSndReportStatus(), MsGetEndBattleStatus(0));
     TODapsSetPos(0xBC, line * 13 + 8);
-    _void_TODapsString(buf);
+    TODapsString(buf);
     TODapsSetPos(0x188, line++ * 13 + 8);
-    _void_TODapsString(_gs_bp.f198A);
-    func_002F0008(buf, D_0056E7D8, func_002D87A0(), func_002D87D8(), _gs_bp.f2131);
+    TODapsString(D_003172F0.s198A);
+    func_002F0008(buf, D_0056E7D8, func_002D87A0(), func_002D87D8(), D_003172F0.f2131);
     TODapsSetPos(0xEC, line++ * 13 + 8);
-    _void_TODapsString(buf);
-    func_002F0008(buf, D_0056E7F0, _gs_bp.f197C, _gs_bp.f1980);
+    TODapsString(buf);
+    func_002F0008(buf, D_0056E7F0, D_003172F0.f197C, D_003172F0.f1980);
     TODapsSetPos(0x140, line++ * 13 + 8);
-    _void_TODapsString(buf);
-    if (_gs_bp.f2117 != 0) {
+    TODapsString(buf);
+    if (D_003172F0.f2117 != 0) {
         func_002F0008(buf, D_0056E800, MsGetYoujinbouCom(), MsGetSummonEnergy(0xF), MsGetSummonEnergy(0x10), MsGetSummonEnergy(0x11));
         TODapsSetPos(0x110, line++ * 13 + 8);
-        _void_TODapsString(buf);
+        TODapsString(buf);
     }
-    if (_gs_bp.f200C != 0xFF) {
-        u8 c = _gs_bp.f2110;
-        func_002F0008(buf, D_0056E818, c, _gs_bp.f200C, MsGetMotionNum(c));
+    if (D_003172F0.f200C != 0xFF) {
+        u8 c = D_003172F0.f2110;
+        func_002F0008(buf, D_0056E818, c, D_003172F0.f200C, MsGetMotionNum(c));
         TODapsSetPos(0xC8, line * 13 + 8);
-        _void_TODapsString(buf);
+        TODapsString(buf);
     }
-    func_002F0008(buf, D_0056E830, _gs_bp.f14, _gs_bp.f15, _gs_bp.f2138, _gs_bp.f2139);
+    func_002F0008(buf, D_0056E830, D_003172F0.f14, D_003172F0.f15, D_003172F0.f2138, D_003172F0.f2139);
     TODapsSetPos(0x164, line++ * 13 + 8);
-    _void_TODapsString(buf);
-    if (_gs_bp.f201C >= 0) {
-        BtlChr *c = MsGetChr(_gs_bp.f2110);
+    TODapsString(buf);
+    if (D_003172F0.f201C >= 0) {
+        BtlChr *c = MsGetChr(D_003172F0.f2110);
         int y;
 
-        func_002F0008(buf, D_0056E848, c->fABB, _gs_bp.f201C);
+        func_002F0008(buf, D_0056E848, c->fABB, D_003172F0.f201C);
         y = line++ * 13 + 8;
         TODapsSetPos(0x104, y);
-        _void_TODapsString(buf);
+        TODapsString(buf);
         func_002F0008(buf, D_0056E858, MsCheckChrMotionAll(0), c->f1C8, c->fF6, c->fF2, ((u8 *)c)[0xD2]);
         TODapsSetPos(0x158, y);
-        _void_TODapsString(buf);
-        func_002F0008(buf, D_0056E870, c->fABD, MsCheckStartEffect(((u8 *)c)[0xC], *(s32 *)((u8 *)c + 0xA80)), _gs_bp.f2106, func_002D6730(), SndGetStreamState());
+        TODapsString(buf);
+        func_002F0008(buf, D_0056E870, c->fABD, MsCheckStartEffect(((u8 *)c)[0xC], *(s32 *)((u8 *)c + 0xA80)), D_003172F0.f2106, func_002D6730(), SndGetStreamState());
         TODapsSetPos(0x110, line++ * 13 + 8);
-        _void_TODapsString(buf);
+        TODapsString(buf);
     }
-    if (_gs_bp.f202C >= 0) {
-        _gs_bp.f202C++;
-        func_002F0008(buf, D_0056E890, _gs_bp.f202C);
+    if (D_003172F0.f202C >= 0) {
+        D_003172F0.f202C++;
+        func_002F0008(buf, D_0056E890, D_003172F0.f202C);
         TODapsSetPos(0x1C4, line * 13 + 8);
-        _void_TODapsString(buf);
+        TODapsString(buf);
     }
 }
 
@@ -1925,7 +1894,7 @@ int MsSetDeathSentence(int id, BtlChr *c, GsEnt48 *e, int arg) {
                 e->f8[0].targets = 1 << id;
                 e->id = id;
                 e->f3 = 1;
-                MsSetBtlCommand((u8 *)e, 0, arg); /* DEBT(CAST): see MsSetBtlCommand */
+                MsSetBtlCommand(e, 0, arg);
             }
         }
     }

@@ -39,6 +39,6 @@ void func_0017DC70(s32 h) {
     func_0011D590(h, 0xC);
 }
 
-int func_0017DC78(void) {
-    return func_0011D718();
+int func_0017DC78(s32 a, s32 b) {
+    return func_0011D718(a, b);
 }

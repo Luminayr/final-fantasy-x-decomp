@@ -5,8 +5,7 @@
 #include "ffx/s1.h"
 #include "ffx/u0.h"
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-int TkSetVibrateMask(int v)
+void TkSetVibrateMask(int v)
 {
     func_0014CED0(1, v);
     func_0014CED0(2, v);

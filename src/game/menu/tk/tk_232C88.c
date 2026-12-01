@@ -168,7 +168,7 @@ Task *func_00233280(int a)
     Task *t = func_00243400();
 
     t->cb = func_00233198;
-    t->x0C = (s32)func_002331A0; /* DEBT(TYPE): Task callback slots are typed s32 */
+    t->x0C = func_002331A0;
     t->x10 = (s32)func_002331A8;
     t->x14 = (s32)func_00233278;
     t->b3E = 3;
@@ -273,7 +273,7 @@ Task *func_00233560(void) {
     Task *t = func_00243400();
 
     t->cb = func_00233318;
-    t->x0C = (s32)func_00233320; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_00233320;
     t->x10 = (s32)func_00233398;
     t->x14 = (s32)func_00233518;
     t->x1C = (s32)func_00233520;
@@ -836,7 +836,7 @@ Task *func_002346D8(int a0, int a1)
     t->ext[0] = a0;
     t->ext[1] = a1;
     t->cb = func_002335D8;
-    t->x0C = (s32)func_002338D0;
+    t->x0C = func_002338D0;
     t->x10 = (s32)func_00234628;
     t->x14 = (s32)func_002346D0;
     t->b3E = 4;

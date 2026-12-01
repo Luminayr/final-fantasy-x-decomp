@@ -20,10 +20,8 @@ int func_0013A810(char *p, int i) {
     return e->h2;
 }
 
-extern Sys3D8 *_atel_GetCurCtrlWork(void) __asm__("AtelGetCurCtrlWork");
-
 char *func_0013A820(int idx, int mode, int which) {
-    Sys3D8 *g = _atel_GetCurCtrlWork();
+    EvGameState *g = AtelGetCurCtrlWork();
     char *t = which ? g->p38 : g->p34;
 
     if (t != 0) {
@@ -47,7 +45,7 @@ int func_0013A8E0(int a) {
 }
 
 int func_0013A900(int i, int unused) { /* DEBT(TYPE): funcs.h declares (v, w) */
-    Sys3D8 *g = _atel_GetCurCtrlWork();
+    EvGameState *g = AtelGetCurCtrlWork();
 
     return g->p34 ? func_0013A810(g->p34, i) : 0;
 }

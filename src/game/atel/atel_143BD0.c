@@ -6,8 +6,8 @@
 #include "ffx/u0.h"
 #undef AtelSetUpCtrlWork
 
-void func_00143BD0(void) {
-    int old = CALL0_AtelChangeCurrentCtrl();
+void func_00143BD0(int id) {
+    int old = AtelChangeCurrentCtrl(id);
     int i;
 
     for (i = 3; i >= 0; i--) {
@@ -71,7 +71,7 @@ int func_00143D78(void) {
 }
 
 int func_00143DB8(Actor *a) {
-    int x = ((u16 *)a)[0x18 / 2]; /* DEBT(CAST): halfword at +0x18 */
+    int x = a->h18;
     int r = 0;
     int t;
 
@@ -678,15 +678,14 @@ void AtelInitSourceCodeDebugWork(int id, SrcDebug *src)
     }
 }
 
-void func_00144938(void) {
-    EvGameState *r = AtelGetCtrlWork_0();
+void func_00144938(int i) {
+    EvGameState *r = AtelGetCtrlWork(i);
 
     r->flags.w &= ~1;
     r->w48 = 0;
 }
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-int func_00144968(int id)
+void func_00144968(int id)
 {
     ActorState *st;
     Sys3D8 *s;
@@ -1062,7 +1061,7 @@ AtelCtrlWorkView *AtelRequireCtrlWork(int a0, Actor *a1, s32 a2, s32 a3)
         r->h18 = 0;
         r->h16 = 0;
     }
-    ((void (*)(int))func_00143BD0)(a0);
+    func_00143BD0(a0);
     for (i = 0; i < 32; i++) {
         r->subA4[i].b0 = 0;
         r->subA4[i].b1 = 0;
@@ -1070,7 +1069,7 @@ AtelCtrlWorkView *AtelRequireCtrlWork(int a0, Actor *a1, s32 a2, s32 a3)
     for (i = 7; i >= 0; i--) {
         r->sub1A4[i].w0 = 0;
     }
-    ((void (*)(void))func_0013AC00)();
+    func_0013AC00();
     return r;
 }
 
@@ -1115,7 +1114,7 @@ void func_00145148(int id)
 {
     EvGameState *r;
 
-    func_0013AC00(id);
+    func_0013AC00();
     r = AtelGetCtrlWork(id);
     r->w1F4 = 0;
     r->flags.w &= ~1;

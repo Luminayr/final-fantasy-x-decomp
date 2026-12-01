@@ -810,7 +810,7 @@ int func_0014A498(int id)
     return r;
 }
 
-int func_0014A500(void)
+int func_0014A500(int id)
 {
     int r = 0;
 
@@ -834,12 +834,12 @@ void AtelBindFp(Actor *a, int v, int c)
         int i = 0;
 
         for (; i < 4; i++) {
-            Actor *p = (Actor *)((u8 *)a + i * 0x10);
-            u16 h = *(u16 *)((u8 *)p + 0xB18);
+            Actor *p = (Actor *)((u8 *)a + i * 0x10); /* p->fp[0] is a->fp[i] */
+            u16 h = p->fp[0].id;
 
             if ((h & ~0x8000) == 0) {
-                *(u16 *)((u8 *)p + 0xB1A) = c;
-                *(u16 *)((u8 *)p + 0xB18) = h | v;
+                p->fp[0].h2 = c;
+                p->fp[0].id = h | v;
                 switch (a->stateAA) {
                 case 1:
                     if (a->ptr9C != 0) {
@@ -869,13 +869,13 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
         int i = 3;
 
         do {
-            u16 h = *(u16 *)((u8 *)p + 0xB18);
+            u16 h = p->fp[0].id;
 
             if ((h & mask) == id) {
-                *(float *)((u8 *)p + 0xB1C) = x;
-                *(float *)((u8 *)p + 0xB20) = y;
-                *(float *)((u8 *)p + 0xB24) = z;
-                *(u16 *)((u8 *)p + 0xB18) = h | 0x8000;
+                p->fp[0].x = x;
+                p->fp[0].y = y;
+                p->fp[0].z = z;
+                p->fp[0].id = h | 0x8000;
                 vec[0] = x;
                 vec[1] = y;
                 vec[2] = z;
@@ -928,11 +928,11 @@ void TkChPatchM160(Chr *chr, int v)
 {
     if (chr != 0) {
         if (v != 0) {
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 1, 1);
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 2, 0);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 1, 1);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 2, 0);
         } else {
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 1, 0);
-            graphicCharacterInstanceSetMeshSegmentAlpha((s32)chr, 2, 1);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 1, 0);
+            graphicCharacterInstanceSetMeshSegmentAlpha(chr, 2, 1);
         }
     }
 }
@@ -1095,8 +1095,7 @@ void TkSetControlerActuatorMode(void)
     func_002D2768(0, 0, (p->flags >> 4) & 1);
 }
 
-/* DEBT(TYPE): declared with a return type (shared header) but no value is returned; callers ignore it */
-int TkRefreshSoundMode(void)
+void TkRefreshSoundMode(void)
 {
     s32 w = *(s32 *)MsGetSaveMenu();
     int k;
@@ -1285,9 +1284,6 @@ s32 func_0014B0A0(void)
     return D_0058E41C;
 }
 
-extern void _atel_TkCh_Dispose(Chr *) __asm__("TkCh_Dispose");
-extern void _atel_SetMeshSegAlpha(Chr *, int, int) __asm__("graphicCharacterInstanceSetMeshSegmentAlpha");
-
 void func_0014B0B0(Actor *actor, s32 index)
 {
     int offset;
@@ -1298,18 +1294,18 @@ void func_0014B0B0(Actor *actor, s32 index)
 
     /* DEBT(ORDER): calculate the slot displacement before resolving its base. */
     offset = index * sizeof(Chr *);
-    base = &actor->chrAF4;
-    /* DEBT(CAST): the indexed slots still have separate fields in Actor. */
+    base = actor->chrAF4;
+    /* DEBT(CAST): byte displacement; indexing base[index] schedules the address add differently. */
     entry = (Chr **)((u8 *)base + offset);
     chr = *entry;
     if (chr != 0) {
-        _atel_TkCh_Dispose(chr);
+        TkCh_Dispose((s32)chr); /* DEBT(CAST): legacy integer character handle. */
         *entry = 0;
     }
     if ((index == 0) && (actor->hA8 == 7)) {
         attached = actor->ptr9C;
         if (attached != 0) {
-            _atel_SetMeshSegAlpha(attached, 1, 0);
+            graphicCharacterInstanceSetMeshSegmentAlpha(attached, 1, 0);
         }
     }
     actor->hB14 &= ~(1 << index);

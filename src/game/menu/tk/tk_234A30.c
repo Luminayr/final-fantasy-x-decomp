@@ -440,7 +440,7 @@ void TkMenuCtrlConfig(Task *t)
     }
 }
 
-void func_00235710(void) { func_002270F8(); }
+void func_00235710(int a, int b, int c) { func_002270F8(a, b, c); }
 
 typedef struct CfgItem235718 {
     s32 x00;
@@ -456,8 +456,6 @@ typedef struct CfgItem235718 {
         u16 pad;
     } opt[1];
 } CfgItem235718;
-
-extern void _tk_func_00235710(int, int, int) __asm__("func_00235710");
 
 void func_00235718(int x, int y, int idx)
 {
@@ -478,7 +476,7 @@ void func_00235718(int x, int y, int idx)
     sy = box.rect[1] + D_00693FB0[1];
     func_00226350(sx, sy, TkMenuConfigMes(cfg->title), 0);
     if (idx == (s8)D_00693F68) {
-        _tk_func_00235710(sx, sy, 0);
+        func_00235710(sx, sy, 0);
     }
     box.rect[0] += D_00693F98[0];
     box.rect[1] += D_00693F98[1];
@@ -510,16 +508,13 @@ void func_00235718(int x, int y, int idx)
     }
 }
 
-extern int _tk_D_00693F6C __asm__("D_00693F6C");
-extern int _tk_graphicUiRemapY2(void) __asm__("graphicUiRemapY2");
-
-int func_002359F8() /* DEBT(TYPE): declared int (), no value returned; a caller passes an argument */
+void func_002359F8(int unused)
 {
     int i;
 
-    for (i = 0; i < _tk_D_00693F6C; i++) {
+    for (i = 0; i < D_00693F6C; i++) {
         func_00235718(0, 0, i);
-        _tk_graphicUiRemapY2();
+        ((int (*)(void))graphicUiRemapY2)(); /* DEBT(CAST): the original call site sees an int-returning declaration */
     }
 }
 

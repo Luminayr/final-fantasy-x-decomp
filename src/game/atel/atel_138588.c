@@ -1,12 +1,10 @@
 /* tu_069 0x138588-0x13a5d8: low; ~Atel (config/tu_map.tsv) */
 #define func_00139440 _hdr_func_00139440
-#define func_0013A358 _hdr_func_0013A358
 #include "common.h"
 #include "ffx/q1.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
-#undef func_0013A358
 #undef func_00139440
 
 void func_00138588(void) {
@@ -113,7 +111,7 @@ void func_00138838(void) {
 }
 
 void AtelBindEff2On(Actor *a, int mode) {
-    CALL_op_et_bindeff2(AQ(a)->ptr9C);
+    op_et_bindeff2(AQ(a)->ptr9C);
     func_00299820(AQ(a)->ptr9C);
     switch (mode) {
     case 0:
@@ -479,55 +477,45 @@ char *func_001392C8(char *p) {
     return r;
 }
 
-typedef struct {
-    u16 a;
-    u16 b;
-    u32 pad4;
-} Atel9308Ent;
-
-typedef struct {
-    s32 count;
-    Atel9308Ent ents[1];
-} Atel9308Tbl;
-
-s32 _m2c_func_00139308_func_00139298(Atel9308Tbl *, s32, s32) __asm__("func_00139298");
-Atel9308Tbl *_m2c_func_00139308_func_001392C8(s8 *) __asm__("func_001392C8");
+s32 _m2c_func_00139308_func_00139298(s32 *, s32, s32) __asm__("func_00139298");
+s32 *_m2c_func_00139308_func_001392C8(s8 *) __asm__("func_001392C8");
+/* DEBT(CAST) */
 void func_00139308(s32 arg0, s32 arg1, s32 arg2) {
-    Atel9308Tbl *tbl;
-    s32 prevCtrl;
-    s32 idx;
-    s32 nextIdx;
-    s8 *data;
-    Atel9308Ent *ent;
+    s32 *var_16;
+    s32 temp_19;
+    s32 var_4;
+    s32 var_5;
+    s8 *temp_4;
+    void *temp_2_2;
     s32 cnt;
 
     if (MsBattleCheck() == 0) {
-        tbl = 0;
-        prevCtrl = AtelChangeCurrentCtrl(0);
-        data = D_0058E3D8->p48;
-        if (data != 0) {
-            tbl = _m2c_func_00139308_func_001392C8(data);
+        var_16 = 0;
+        temp_19 = AtelChangeCurrentCtrl(0);
+        temp_4 = D_0058E3D8->p48;
+        if (temp_4 != 0) {
+            var_16 = _m2c_func_00139308_func_001392C8(temp_4);
         }
-        if (tbl != 0) {
-            idx = _m2c_func_00139308_func_00139298(tbl, arg1, arg2);
-            cnt = tbl->count;
-            if (idx >= 0) {
-                nextIdx = idx + 1;
+        if (var_16 != 0) {
+            var_4 = _m2c_func_00139308_func_00139298(var_16, arg1, arg2);
+            cnt = *var_16;
+            if (var_4 >= 0) {
+                var_5 = var_4 + 1;
                 do {
-                    if (nextIdx >= cnt) {
-                        idx = -1;
+                    if (var_5 >= cnt) {
+                        var_4 = -1;
                     } else {
-                        ent = &tbl->ents[nextIdx];
-                        idx = -1;
-                        if (ent->a == arg1) {
-                            idx = ((ent->b ^ arg2) == 0) ? nextIdx : -1;
+                        temp_2_2 = ((s32 *)((u8 *)var_16 + (((var_5 * 8) + 4))));
+                        var_4 = -1;
+                        if ((*(u16 *)((u8 *)(temp_2_2) + (0))) == arg1) {
+                            var_4 = (((*(u16 *)((u8 *)(temp_2_2) + (2))) ^ arg2) == 0) ? var_5 : -1;
                         }
                     }
-                    nextIdx = idx + 1;
-                } while (idx >= 0);
+                    var_5 = var_4 + 1;
+                } while (var_4 >= 0);
             }
         }
-        AtelSetCurrentCtrl(prevCtrl);
+        AtelSetCurrentCtrl(temp_19);
     }
 }
 
@@ -542,22 +530,26 @@ char *func_00139400(char *p) {
     return D_0030B900;
 }
 
-u16 *_atel_func_00139400(char *) __asm__("func_00139400");
-extern u16 _atel_D_0030B900 __asm__("D_0030B900");
+s32 _m2c_func_00139440_AtelChangeCurrentCtrl(s32) __asm__("AtelChangeCurrentCtrl");
+void _m2c_func_00139440_AtelSetCurrentCtrl(s32) __asm__("AtelSetCurrentCtrl");
+u16 *_m2c_func_00139440_func_00139400(s32) __asm__("func_00139400");
+extern u16 _m2c_func_00139440_D_0030B900 __asm__("D_0030B900");
+extern void *_m2c_func_00139440_D_0058E3D8 __asm__("D_0058E3D8");
+/* DEBT(CAST) */
 u16 *func_00139440(s32 arg0) {
-    s32 prevCtrl;
-    char *data;
+    s32 temp_17;
+    s32 temp_4;
     u16 *var_16;
     s32 var_2;
 
-    prevCtrl = AtelChangeCurrentCtrl(0);
-    data = D_0058E3D8->p48;
-    if (data != 0) {
-        var_16 = _atel_func_00139400(data);
+    temp_17 = _m2c_func_00139440_AtelChangeCurrentCtrl(0);
+    temp_4 = (*(s32 *)((u8 *)(_m2c_func_00139440_D_0058E3D8) + (0x48)));
+    if (temp_4 != 0) {
+        var_16 = _m2c_func_00139440_func_00139400(temp_4);
     } else {
-        var_16 = &_atel_D_0030B900;
+        var_16 = &_m2c_func_00139440_D_0030B900;
     }
-    AtelSetCurrentCtrl(prevCtrl);
+    _m2c_func_00139440_AtelSetCurrentCtrl(temp_17);
     if (arg0 != 0) {
         var_2 = *var_16;
         if (var_2 != 0) {
@@ -904,8 +896,8 @@ void func_00139E98(int a, int b) {
     func_00139D48(a, b, 0);
 }
 
-void func_00139EA0(void) {
-    int v = CALL0_AtelChangeCurrentCtrl();
+void func_00139EA0(int id) {
+    int v = AtelChangeCurrentCtrl(id);
 
     D_0058E3D8->w204 = 0;
     AtelSetCurrentCtrl(v);
@@ -953,11 +945,11 @@ int func_00139FD8(int n) {
     return n << 1;
 }
 
-int func_00139FE0(int v) { /* DEBT(TYPE): funcs.h declares int, but no value is returned */
+void func_00139FE0(int v) {
     func_00124828()->control10.bytes[2] = v;
 }
 
-int func_0013A008(int v) { /* DEBT(TYPE): funcs.h declares int, but no value is returned */
+void func_0013A008(int v) {
     func_00124828()->control10.bytes[1] = v;
 }
 
@@ -1058,17 +1050,12 @@ char *func_0013A2E8(char *p, int k) {
     return r;
 }
 
-typedef struct {
-    u32 pad0;
-    char *blob;
-} AtelBlobHolder;
-
-s32 func_0013A358(AtelBlobHolder *arg0) {
-    return (s32)func_0013A2E8(arg0->blob, -1);
+CamInfo *func_0013A358(Actor *a) {
+    return (CamInfo *)func_0013A2E8((char *)a->blob, -1);
 }
 
 CamInfo *func_0013A378(Actor *a, int id) {
-    return (CamInfo *)func_0013A2E8(*(char **)((char *)a + 4), id); /* DEBT(CAST): word at Actor+4 is the blob pointer */
+    return (CamInfo *)func_0013A2E8((char *)a->blob, id);
 }
 
 int func_0013A398(int id) { /* DEBT(TYPE): id is unused by the original too */
@@ -1093,17 +1080,17 @@ void func_0013A3B8(Actor *a, int b, int i, int v) {
     p[i] = v;
 }
 
-char *func_0013A468(char *p) {
-    return p + 0x3C;
+int *func_0013A468(Actor *a) {
+    return &a->w3C;
 }
 
-char *func_0013A470(void) {
-    return (char *)CALL0_AtelGetBasicWork() + 0x3C;
+int *func_0013A470(int id) {
+    return &AtelGetBasicWork(id)->w3C;
 }
 
 int func_0013A490(int id) {
     Actor *a = AtelGetBasicWork(id);
-    int v = (*(u32 *)&a->flags34 >> 10) & 7; /* DEBT(CAST): 3-bit field at bit 10 of the flag word */
+    int v = (a->flags34.u >> 10) & 7;
     int n;
 
     if (v >= 0) {
@@ -1147,10 +1134,8 @@ void func_0013A568(u8 *d, const u8 *s) {
     func_0013A510(d, s);
 }
 
-extern EvGameState *_atel_cur_ctrl __asm__("D_0058E3D8");
-
 EvGameState *AtelGetCurCtrlWork(void) {
-    return _atel_cur_ctrl;
+    return (EvGameState *)D_0058E3D8; /* DEBT(CAST): same block seen through Sys3D8 */
 }
 
 EvGameState *AtelGetCtrlWork(int i) {

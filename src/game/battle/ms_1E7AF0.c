@@ -20,11 +20,11 @@ int func_001E7B40(Actor *a) {
     u8 id = *func_00144158(a);
     if (id != 0xFF) {
         MsGetChr(id);
-        if ((s8)D_003172F0.f213D > 0) { /* DEBT(TYPE): f213D is signed here, u8 elsewhere */
+        if (D_003172F0.f213D > 0) {
             D_003172F0.f213D--;
         }
     }
-    return (s8)D_003172F0.f213D;
+    return D_003172F0.f213D;
 }
 
 int func_001E7B98(Actor *a) {

@@ -75,13 +75,16 @@ extern char D_00571390[], D_00571398[], D_005713A0[], D_005713A8[], D_005713B0[]
 void func_00225F30(int x, int y, int k);
 void func_00229D58(int x, int y, int k);
 
-/* entries of the D_0069A808 process table (TkMenuMainRemoveMenu, func_00243D58) */
+/* entries of the D_0069A808 process table (func_00243D58 registers, TkMenuMainActiveMenu / TkMenuMainSleepMenu /
+ * TkMenuMainRemoveMenu switch state, func_00243EA8 / func_00243F90 run the update / draw passes) */
 typedef struct V5Proc {
-    /* 0x00 */ int (*update)(int);
-    /* 0x04 */ u8 pad4[4];
+    /* 0x00 */ int (*update)();
+    /* 0x04 */ int (*draw)();
     /* 0x08 */ void (*fn8)(struct V5Proc *p, int arg);
-    /* 0x0C */ u8 padC[0x18 - 0xC];
-    /* 0x18 */ u8 b18;
+    /* 0x0C */ void (*activate)(struct V5Proc *p, int arg);
+    /* 0x10 */ void (*sleep)(struct V5Proc *p);
+    /* 0x14 */ void (*remove)(struct V5Proc *p);
+    /* 0x18 */ s8 b18; /* 1 = active */
     /* 0x19 */ u8 b19;
     /* 0x1A */ u8 pad1A[2];
     /* 0x1C */ int w1C;

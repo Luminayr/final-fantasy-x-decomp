@@ -155,7 +155,7 @@ void func_0019D2D0(void)
 {
 }
 
-void func_0019D2D8(int a, int b, int c)
+void func_0019D2D8(int a, int b, int c, int unused)
 {
     void *p;
 

@@ -160,7 +160,7 @@ float func_00110888(Chr *chr, float v)
     return old;
 }
 
-s8 func_001108B8(Chr *chr, s8 v)
+s8 func_001108B8(Chr *chr, int v)
 {
     s8 old = chr->b18F;
 

@@ -451,8 +451,8 @@ int func_001CF840(int a) {
     return sum;
 }
 
-void func_001CF8A0(void) {
-    op_et_bindeff2();
+void func_001CF8A0(Chr *key) {
+    op_et_bindeff2(key);
 }
 
 u8 MsCheckStat(int i) {

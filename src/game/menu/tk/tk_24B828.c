@@ -1,5 +1,4 @@
 /* tu_273 0x24b828-0x250d00: low; ~Tk (config/tu_map.tsv) */
-#define TkMsImportantGet _hdr_TkMsImportantGet
 #define TkMenuGetArmor _hdr_TkMenuGetArmor
 #define TkMenuGetWeapon _hdr_TkMenuGetWeapon
 #define func_002346D8 _hdr_func_002346D8
@@ -17,9 +16,7 @@
 #undef func_002346D8
 #undef TkMenuGetWeapon
 #undef TkMenuGetArmor
-#undef TkMsImportantGet
 Task *func_002346D8(int a, int b);
-int TkMsImportantGet(int id);
 int TkMenuGetArmor(int idx);
 int TkMenuGetWeapon(int idx);
 void func_00237E28(int x, int y, void *w);
@@ -456,7 +453,7 @@ void func_0024C7D8(void)
     t->x48 = 0;
     t->x32 = 0;
     t->x34 = 0;
-    t->x0C = (s32)func_0024C438; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x0C = func_0024C438;
     t->x10 = (s32)func_0024C670;
     t->x14 = (s32)func_0024C7D0;
     t->b3E = one;
@@ -1267,7 +1264,7 @@ void func_0024E1C0(s32 a, s32 b, s32 c) {
     }
     temp_2->ext[1] = b;
     temp_2->cb = func_0024DA50;
-    temp_2->x0C = (s32) &_m2c_func_0024E1C0_func_0024DA58;
+    temp_2->x0C = (void (*)())&_m2c_func_0024E1C0_func_0024DA58;
     temp_2->ext[2] = c;
     temp_2->ext[0] = a;
     temp_2->x10 = (s32) &_m2c_func_0024E1C0_func_0024DCD0;

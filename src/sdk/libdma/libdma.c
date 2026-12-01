@@ -25,7 +25,7 @@ s32 func_002DBA00(s32 arg0) {
 }
 
 void func_002DBA28(void *address, int memory) {
-    volatile u32 *channel = address;
+    volatile V7DmaChan *channel = address;
     int timeout = 0x1000000;
     union {
         int word;
@@ -41,35 +41,35 @@ void func_002DBA28(void *address, int memory) {
     DmaControl updated;
     DmaControl current;
 
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): convert the first member back to its union. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
-    if (channel[12] != 0xffffffffU) {
-        channel[12] = memory;
+    if (channel->tadr != 0xffffffffU) {
+        channel->tadr = memory;
     }
-    control.word = *channel;
-    channel[8] = 0;
+    control.word = channel->chcr;
+    channel->qwc = 0;
     control.bits.mode = 1;
     control.bits.direction = 1;
     control.bits.start = 1;
-    *channel = control.word;
+    channel->chcr = control.word;
 }
 
-void func_002DBB00(S2DmaCtl *address, int memory, int count) {
-    /* DEBT(CAST): view the DMA channel as volatile hardware registers. */
-    volatile u32 *channel = (volatile u32 *)address;
+void func_002DBB00(void *address, int memory, int count) {
+    volatile V7DmaChan *channel = address;
     int timeout = 0x1000000;
     union {
         int word;
@@ -85,33 +85,35 @@ void func_002DBB00(S2DmaCtl *address, int memory, int count) {
     DmaControl updated;
     DmaControl current;
 
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): convert the first member back to its union. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
-    if (channel[4] != 0xffffffffU) {
-        channel[4] = memory;
+    if (channel->madr != 0xffffffffU) {
+        channel->madr = memory;
     }
-    control.word = *channel;
-    channel[8] = count;
+    control.word = channel->chcr;
+    channel->qwc = count;
     control.bits.mode = 0;
     control.bits.direction = 1;
     control.bits.start = 1;
-    *channel = control.word;
+    channel->chcr = control.word;
 }
 
-void func_002DBBE8(volatile u32 *channel, int memory, int count) {
+void func_002DBBE8(void *address, int memory, int count) {
+    volatile V7DmaChan *channel = address;
     int timeout = 0x1000000;
     union {
         int word;
@@ -127,33 +129,35 @@ void func_002DBBE8(volatile u32 *channel, int memory, int count) {
     DmaControl updated;
     DmaControl current;
 
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): convert the first member back to its union. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
-    if (channel[4] != 0xffffffffU) {
-        channel[4] = memory;
+    if (channel->madr != 0xffffffffU) {
+        channel->madr = memory;
     }
-    control.word = *channel;
-    channel[8] = count;
+    control.word = channel->chcr;
+    channel->qwc = count;
     control.bits.mode = 2;
     control.bits.direction = 1;
     control.bits.start = 1;
-    *channel = control.word;
+    channel->chcr = control.word;
 }
 
-void func_002DBCD0(volatile u32 *channel) {
+void func_002DBCD0(void *address) {
+    volatile V7DmaChan *channel = address;
     int timeout = 0x1000000;
     union {
         int word;
@@ -169,30 +173,32 @@ void func_002DBCD0(volatile u32 *channel) {
     DmaControl updated;
     DmaControl current;
 
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): convert the first member back to its union. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
-    control.word = *channel;
-    channel[8] = 0;
+    control.word = channel->chcr;
+    channel->qwc = 0;
     control.bits.mode = 1;
     control.bits.direction = 0;
     control.bits.start = 1;
-    *channel = control.word;
+    channel->chcr = control.word;
 }
 
-void func_002DBD98(volatile u32 *channel, int memory, int count) {
+void func_002DBD98(void *address, int memory, int count) {
+    volatile V7DmaChan *channel = address;
     int timeout = 0x1000000;
     union {
         int word;
@@ -208,33 +214,35 @@ void func_002DBD98(volatile u32 *channel, int memory, int count) {
     DmaControl updated;
     DmaControl current;
 
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): convert the first member back to its union. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
-    if (channel[4] != 0xffffffffU) {
-        channel[4] = memory;
+    if (channel->madr != 0xffffffffU) {
+        channel->madr = memory;
     }
-    control.word = *channel;
-    channel[8] = count;
+    control.word = channel->chcr;
+    channel->qwc = count;
     control.bits.mode = 0;
     control.bits.direction = 0;
     control.bits.start = 1;
-    *channel = control.word;
+    channel->chcr = control.word;
 }
 
-void func_002DBE88(volatile u32 *channel, int memory, int count) {
+void func_002DBE88(void *address, int memory, int count) {
+    volatile V7DmaChan *channel = address;
     int timeout = 0x1000000;
     union {
         int word;
@@ -250,56 +258,59 @@ void func_002DBE88(volatile u32 *channel, int memory, int count) {
     DmaControl updated;
     DmaControl current;
 
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): convert the first member back to its union. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
-    if (channel[4] != 0xffffffffU) {
-        channel[4] = memory;
+    if (channel->madr != 0xffffffffU) {
+        channel->madr = memory;
     }
-    control.word = *channel;
-    channel[8] = count;
+    control.word = channel->chcr;
+    channel->qwc = count;
     control.bits.mode = 2;
     control.bits.direction = 0;
     control.bits.start = 1;
-    *channel = control.word;
+    channel->chcr = control.word;
 }
 
 int func_002DBF78(int address, int mode, int timeout) {
     /* DEBT(CAST): callers pass the DMA register address as an integer. */
-    volatile u32 *channel = (volatile u32 *)address;
+    volatile V7DmaChan *channel = (volatile V7DmaChan *)address;
     DmaControl updated;
     DmaControl current;
 
     if (mode == 1) {
-        return (*channel >> 8) & 1;
+        return (channel->chcr >> 8) & 1;
     }
     if (timeout == 0) {
         timeout = 0x1000000;
     }
-    while (*channel & 0x100) {
+    while (channel->chcr & 0x100) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): the first union member converts back to its
+                     * containing union; retain the original bit-field access. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }
@@ -307,28 +318,31 @@ int func_002DBF78(int address, int mode, int timeout) {
 }
 
 int func_002EF240(char *, ...);
-int func_002DC040(volatile u32 *channel, unsigned int end, int mode, int timeout) {
+int func_002DC040(void *address, unsigned int end, int mode, int timeout) {
+    volatile V7DmaChan *channel = address;
     DmaControl updated;
     DmaControl current;
 
     if (mode == 1) {
-        return channel[4] < end;
+        return channel->madr < end;
     }
     if (timeout == 0) {
         timeout = 0x1000000;
     }
-    while (channel[4] < end) {
+    while (channel->madr < end) {
         timeout--;
         if (timeout < 0) {
             func_002EF240(D_005769B0);
-            current.word = *channel;
+            current.word = channel->chcr;
             if ((current.word >> 8) & 1) {
                 do {
                     updated.word = current.word;
                     updated.bits.start = 0;
                     current.word = updated.word;
-                } while ((&current)->bits.start);
-                *channel = current.word;
+                    /* DEBT(CAST): the first union member converts back to its
+                     * containing union; retain the original bit-field access. */
+                } while (((DmaControl *)&current.word)->bits.start);
+                channel->chcr = current.word;
             }
         }
     }

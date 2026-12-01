@@ -448,7 +448,7 @@ int MsMenuGetChrSkipCommand(int id)
     return r;
 }
 
-void MsMenuOpenTitleWindow(u16 a, int v)
+void MsMenuOpenTitleWindow(int a, int v)
 {
     if (TOBtlOpenSignWindow(a)) {
         D_003172F0.f2101 = v;

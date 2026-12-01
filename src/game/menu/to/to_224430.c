@@ -92,7 +92,7 @@ Task * func_00224608(void)
     t->x1C = 0;
     t->ext[3] = 0;
     t->cb = func_002246B8;
-    t->x0C = (s32)func_002246C0;
+    t->x0C = func_002246C0;
     t->x10 = (s32)TOMenuDrawWorldMapWindow;
     t->b3E = 0x7;
     t->ext[0] = 0x80;

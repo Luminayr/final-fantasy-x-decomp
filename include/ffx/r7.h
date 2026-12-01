@@ -150,11 +150,11 @@ extern int D_0078BF80[];
 extern int D_0078BC40[];
 
 
-float func_002E6888(float x, float y); /* DEBT(NAME): __kernel_cosf guess (fdlibm) */
-float func_002E7330(float x, float y, int iy); /* DEBT(NAME): __kernel_sinf guess (fdlibm) */
-int func_002E53E0(float x, float *y); /* DEBT(NAME): __ieee754_rem_pio2f guess (fdlibm) */
+float func_002E6888(float x, float y); /* fdlibm __kernel_cosf (kf_cos.c) */
+float func_002E7330(float x, float y, int iy); /* fdlibm __kernel_sinf (kf_sin.c) */
+int func_002E53E0(float x, float *y); /* fdlibm __ieee754_rem_pio2f (ef_rem_pio2.c) */
 
-int func_002E69E0(float *x, float *y, int e0, int nx, int prec, const int *ipio2); /* DEBT(NAME): __kernel_rem_pio2f guess (fdlibm) */
+int func_002E69E0(float *x, float *y, int e0, int nx, int prec, const int *ipio2); /* fdlibm __kernel_rem_pio2f (kf_rem_pio2.c) */
 extern int D_005777F8[]; /* npio2_hw */
 extern int D_005774E0[]; /* two_over_pi */
 
@@ -165,8 +165,8 @@ extern double D_005778F8; /* C3 */
 extern double D_00577900; /* C2 */
 extern double D_00577908; /* C1 */
 
-float func_002E8750(float x); /* DEBT(NAME): floorf guess (newlib) */
-float func_002E8860(float x, int n); /* DEBT(NAME): scalbnf guess (newlib) */
+float func_002E8750(float x); /* newlib libm floorf (sf_floor.c) */
+float func_002E8860(float x, int n); /* newlib libm scalbnf (sf_scalbn.c) */
 extern int D_00577A10[]; /* init_jk */
 extern float D_00577A20[]; /* PIo2 */
 

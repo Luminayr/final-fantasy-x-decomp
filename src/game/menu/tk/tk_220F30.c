@@ -1129,7 +1129,6 @@ void func_00222D30(void)
 }
 
 s32 _m2c_func_00222DB0_func_001F5580() __asm__("func_001F5580");
-/* DEBT(CAST) */
 void func_00222DB0(s32 arg0) {
     s32 temp_20;
     s32 var_17;
@@ -1144,15 +1143,15 @@ void func_00222DB0(s32 arg0) {
     TOMenuDrawKickTmp();
     func_002243C0(0xB, arg0 + 0x1C, 0x2D);
     TOMenuOpenPktBuffTmp();
-    if ((s8) btlgetdata.padC8[8] > 0) {
+    if (btlgetdata.bD0 > 0) {
         do {
             func_001F4EB0(temp_20, var_18, 0xA);
-            _m2c_func_00222DB0_func_001F5580((((struct { u8 _pad[0xD4]; u16 a[1]; } *)(&btlgetdata))->a[var_17]), temp_20, var_18, 0);
-            temp_4 = (*(u8 *)((u8 *)(&btlgetdata.pad0[var_17]) + (0xE4)));
+            _m2c_func_00222DB0_func_001F5580(btlgetdata.hD4[var_17], temp_20, var_18, 0);
+            temp_4 = btlgetdata.bE4[var_17];
             var_17 += 1;
             func_001F5E80(temp_4, arg0 + 0xF1, var_18 + 6, 0);
             var_18 += 0x20;
-        } while (var_17 < (s8) btlgetdata.padC8[8]);
+        } while (var_17 < btlgetdata.bD0);
     }
     TOMenuDrawKickTmp();
 }
@@ -1220,26 +1219,24 @@ void func_00223078(void)
     }
 }
 
-void *_m2c_func_00223140_MsGetSaveWeapon(u16, void *) __asm__("MsGetSaveWeapon");
 void _m2c_func_00223140_func_001F4EB0(s32, s32, s32) __asm__("func_001F4EB0");
 void _m2c_func_00223140_func_001F55C8(u16, s32, s32, s32) __asm__("func_001F55C8");
 extern s32 _m2c_func_00223140_D_00693320 __asm__("D_00693320");
 extern s32 _m2c_func_00223140_D_00693324 __asm__("D_00693324");
-/* DEBT(CAST) */
 void func_00223140(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 sp[0x10];
+    s32 sp[4];
     u16 temp_17;
-    void *temp_2;
+    Unk1BFED8 *temp_2;
 
     if ((arg0 < _m2c_func_00223140_D_00693320) && (arg0 >= 0)) {
         temp_17 = D_003257B4[arg0];
         if (arg3 == 0) {
             arg2 += ((s32)_m2c_func_00223140_D_00693324 / 128);
         }
-        temp_2 = _m2c_func_00223140_MsGetSaveWeapon(temp_17, sp);
-        if ((*(u8 *)((u8 *)(temp_2) + (2))) != 0) {
+        temp_2 = MsGetSaveWeapon(temp_17, sp);
+        if (temp_2->b2 != 0) {
             _m2c_func_00223140_func_001F4EB0(arg1, arg2, 1);
-            if ((*(u8 *)((u8 *)(temp_2) + (6))) != 0xFF) {
+            if (temp_2->b6 != 0xFF) {
                 _m2c_func_00223140_func_001F55C8(temp_17, arg1, arg2, 1);
                 return;
             }
@@ -1580,7 +1577,7 @@ int func_00223DC0(int v) {
     return 0;
 }
 
-int func_00223E28(int id) { return func_00242C58(); }
+int func_00223E28(int id) { return func_00242C58(id); }
 
 int func_00223E48(int a0, int a1) {
     return ((140 - a1 * 20) >> 1) + (a0 * 20 + 46);
