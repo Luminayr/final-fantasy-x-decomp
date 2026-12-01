@@ -589,7 +589,37 @@ void func_002308B8(int player)
     func_00227480(D_00571E08);
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_22FB30", func_00230998);
+void func_00230998(int a)
+{
+    int two;
+    Task *t = func_00243400();
+
+    func_002253E8(1);
+    t->x1C = 0;
+    two = 2; /* DEBT(FAKE): early constant load */
+    t->ext[0] = a;
+    t->b3E = 1;
+    t->x48 = 0;
+    t->x32 = 0;
+    t->x34 = 0;
+    t->ext[1] = 0;
+    t->x0C = (s32)func_00230300; /* DEBT(CAST): Task callbacks are typed s32 */
+    t->x10 = (s32)func_00230700;
+    t->x14 = (s32)func_00230820;
+    t->b3F = two;
+    t->b42 = 1;
+    t->b45 = -1;
+    t->cb = func_00230830;
+    t->x30 = func_00224998();
+    t->b36 = 3;
+    t->x3A = 7;
+    t->b37 = 0;
+    t->x32 = ((u32 *)D_00693CD8)[a];
+    t->x34 = ((u32 *)D_00693CD8)[a];
+    t->x48 = ((u32 *)D_00693D18)[a];
+    TkMenuMainRegistWindow(t);
+    D_00693C54 = t;
+}
 
 extern Task *D_00326030;
 extern s32 D_00693C58[16];
