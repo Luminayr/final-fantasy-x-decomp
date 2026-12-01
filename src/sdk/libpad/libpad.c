@@ -61,7 +61,48 @@ void func_002DDB48(int port, int slot)
     D_0078BC90[port][slot].w0C = id;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libpad/libpad", func_002DDC78);
+extern s32 D_00566340;
+s32 func_002DDDB8(void);
+extern char D_00576A50[];
+extern char D_00576A78[];
+int func_002FB2F8(SifClientData *cd, u32 sid, int mode);
+int func_002DEE20(void);
+extern SifClientData D_0078BC40_cd[2] __asm__("D_0078BC40"); /* DEBT(TYPE): r7.h declares the client array as int[] */
+
+int func_002DDC78(int mode)
+{
+    int i;
+    int ver;
+
+    D_00566340 = 1;
+    while (1) {
+        func_002FB2F8(&D_0078BC40_cd[0], 0x80000100, 0);
+        if (D_0078BC40_cd[0].serve != 0) {
+            break;
+        }
+        i = 0x10000;
+        while (i-- != 0) {
+        }
+    }
+    while (1) {
+        func_002FB2F8(&D_0078BC40_cd[1], 0x80000101, 0);
+        if (D_0078BC40_cd[1].serve != 0) {
+            break;
+        }
+        i = 0x10000;
+        while (i-- != 0) {
+        }
+    }
+    ver = func_002DEE20();
+    if ((ver >> 8) != 4) {
+        if (D_00566344 != 0) {
+            func_002EF240(D_00576A50);
+            func_002EF240(D_00576A78, 4, 0, ver >> 8, ver & 0xFF);
+        }
+        return 0;
+    }
+    return ((s32 (*)(int))func_002DDDB8)(mode); /* DEBT(TYPE): func_002DDDB8 is matched as (void) */
+}
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 s32 func_002DDDB8(void) {
@@ -93,8 +134,6 @@ s32 func_002DDDB8(void) {
     }
     return (*(s32 *)((u8 *)(D_0078BF80) + (0xC)));
 }
-
-extern s32 D_00566340;
 
 /* DEBT(CAST) */
 s32 func_002DDE58(void) {

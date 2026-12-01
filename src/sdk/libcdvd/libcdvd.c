@@ -116,7 +116,21 @@ void func_002E09C8(void *data)
     func_002E0790(&D_00566414);
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libcdvd/libcdvd", func_002E0A68);
+void func_002E0A68(void)
+{
+    SemaParam sema;
+
+    if (*(volatile int *)&D_005663E8 == -1 || *(volatile int *)&D_005663EC == -1) {
+        sema.initCount = 1;
+        sema.maxCount = 1;
+        sema.option = 0;
+        *(volatile int *)&D_005663E8 = func_002F83E0(&sema);
+        *(volatile int *)&D_005663EC = func_002F83E0(&sema);
+        sema.initCount = 0;
+        *(volatile int *)&D_005663E0 = func_002F83E0(&sema);
+        *(volatile int *)&D_005663F0 = 0;
+    }
+}
 
 extern s32 _m2c_func_002E0B00_D_005663D4 __asm__("D_005663D4");
 extern s32 _m2c_func_002E0B00_D_005663E0 __asm__("D_005663E0");

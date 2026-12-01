@@ -291,7 +291,62 @@ void func_001B38E8(int arg0)
     func_001B39A8(((Bw1B38E8 *)&D_003172F0)->pC0, ((Bw1B38E8 *)&D_003172F0)->pE0, idx);
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1B3388", func_001B39A8);
+/* DEBT(NAME): offset-table headers; layout from the copy loop below */
+typedef struct {
+    u8 b0;
+    s8 n;
+    u8 pad2[2];
+    s8 cnt;
+    u8 pad5[0xB];
+    s32 ofs;
+    u8 pad14[0xC];
+} MsOfsSetHdr;
+
+typedef struct {
+    u8 b0;
+    s8 n;
+    u8 pad2[2];
+    s8 cnt;
+    u8 pad5[0xB];
+    s32 ofs;
+    u8 pad14[0x1C];
+    float pos[3];
+    u8 pad3C[0x24];
+} MsOfsDstHdr;
+
+void func_001B39A8(u8 *src_base, u8 *dst_base, int idx)
+{
+    MsOfsSetHdr *s = (MsOfsSetHdr *)src_base;
+    MsOfsDstHdr *d;
+    float *in;
+    float *out;
+    int i;
+    int j;
+    int n;
+    int cnt;
+
+    if (idx >= 0 && idx < s->n) {
+        d = (MsOfsDstHdr *)dst_base;
+        s += idx;
+        cnt = d->n;
+        for (i = 0; i < cnt; i++) {
+            in = (float *)(src_base + s->ofs);
+            n = s->cnt;
+            if (d->cnt < n) {
+                n = d->cnt;
+            }
+            out = (float *)(dst_base + d->ofs);
+            for (j = 0; j < n; j++) {
+                out[0] = in[0] + d->pos[0];
+                out[1] = in[1] + d->pos[1];
+                out[2] = in[2] + d->pos[2];
+                in += 4;
+                out += 4;
+            }
+            d++;
+        }
+    }
+}
 
 void func_001B3A80(void) {
     s8 *p;

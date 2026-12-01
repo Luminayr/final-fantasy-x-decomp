@@ -460,7 +460,41 @@ int func_002D5458(Vec4 *p0, Vec4 *p1, Vec4 *p2, Vec4 *p3)
     return 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D41A8", func_002D5540);
+float func_002D5540(Vec4 *p0, Vec4 *p1, Vec4 *p2, Vec4 *p3)
+{
+    float x0 = p0->x;
+    float z0 = p0->z;
+    float x2 = p2->x;
+    float z2 = p2->z;
+    float dx1 = p1->x;
+    float dz1 = p1->z;
+    float dx2 = p3->x;
+    float dz2 = p3->z;
+    float t;
+    float s;
+    float ret;
+
+    dx1 -= x0;
+    dz1 -= z0;
+    dx2 -= x2;
+    dz2 -= z2;
+    t = dx1 * dz2 - dx2 * dz1;
+    x2 -= x0;
+    z2 -= z0;
+    if (t != 0.0f) {
+        t = (x2 * dz1 - (ret = dx1 * z2)) / t; /* DEBT(FAKE): ret doubles as the product temporary */
+        if (dx1 != 0.0f) {
+            s = (dx2 * t + x2) / dx1;
+        } else {
+            s = (dz2 * t + z2) / dz1;
+        }
+        ret = (p3->y - p2->y) * t + p2->y; /* DEBT(ORDER): the first height is staged in ret */
+        ret = fabsf(ret - ((p1->y - p0->y) * s + p0->y));
+    } else {
+        ret = -1.0f;
+    }
+    return ret;
+}
 
 void func_002D5628(float fparg0) {
     float var_f0;
