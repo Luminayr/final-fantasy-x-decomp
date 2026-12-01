@@ -568,7 +568,63 @@ void op_dvd_debug_print2(int a)
     func_0014D7B8(buf);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2931B0", func_00294038);
+typedef struct {
+    float f00;
+    float f04;
+    float f08;
+    float f0C;
+    float f10;
+    float f14;
+    float f18;
+    float f1C;
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+} Op3dSoundParam;
+
+extern Op3dSoundParam D_006EA750;
+
+extern R6Ent8 D_006EA650[32];
+
+void func_00294038(void)
+{
+    PtrSlots *q = &D_006EA790;
+    Op3dSoundParam *s;
+    R6Ent8 *e0 = D_006EA550;
+    R6Ent8 *e1 = D_006EA650;
+    int i;
+
+    for (i = 0; i < 32; i++) {
+        e0->w4 = 0;
+        e0->w0 = 0;
+        e1->w4 = 0;
+        e1->w0 = 0;
+        e0++;
+        e1++;
+        q->objs[i] = 0;
+        q->args[i] = 0;
+    }
+    s = &D_006EA750;
+    q->head = 0;
+    q->count = 0;
+    q->slot[1] = 0;
+    q->slot[0] = 0;
+    q->pad104[0] = 0;
+    /* DEBT(ORDER): f0C/f10 stores placed early to match the original store schedule */
+    s->f00 = 32.0f;
+    s->f0C = 96.0f;
+    s->f10 = 64.0f;
+    s->f04 = 512.0f;
+    s->f08 = 127.0f;
+    s->f14 = 768.0f;
+    s->f18 = 96.0f;
+    s->f1C = 32.0f;
+    s->f28 = 64.0f;
+    s->f24 = -0.06458333134651184f;
+    s->f20 = 129.06666564941406f;
+    s->f2C = 1.0f / 24.0f;
+}
 
 int func_00294130(R6W8 *o) {
     int i;
@@ -840,22 +896,6 @@ check_slots:
     }
 }
 
-typedef struct {
-    float f00;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-} Op3dSoundParam;
-
-extern Op3dSoundParam D_006EA750;
 extern float D_004F3FD0[];
 void func_002B5880(float *, float *, int);
 float op_length_get(float *, float *);
