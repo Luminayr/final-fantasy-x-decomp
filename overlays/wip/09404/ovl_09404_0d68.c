@@ -32,8 +32,6 @@ void func_001A3740(int a0, int a1, int a2, int a3, int t0, int t1, int t2, int t
 
 void func_01B01048(W3Task *t);
 void func_01B00BE8(W3Task *t);
-void func_01B00BE8_b(W3Task *t) __asm__("func_01B00BE8");
-
 void func_01B00D68(W3Task *t)
 {
     RcefObj *o = (RcefObj *)t;
@@ -68,10 +66,10 @@ void func_01B00D68(W3Task *t)
     VEC3_SCALE(tmp, m + 4, ki);
     VEC3_ADD(p, p, tmp);
     z = 0.0f;
-    c[0] = z;
     c[3] = z;
     c[2] = z;
     c[1] = z;
+    c[0] = z;
     for (i = 0; i < D_00313CB0.target_count; i++) {
         func_001A3000(D_00313CB0.targets[i], 0, tmp);
         VEC3_ADD(c, c, tmp);
@@ -89,7 +87,6 @@ void func_01B00D68(W3Task *t)
     g[1] = h;
     g[2] = 0;
     g[3] = 0;
-    __asm__ volatile("" : : "r"(0));
     func_0019FF90(&D_00313CB0, func_01B01048);
     o->pos[0] = p[0];
     o->pos[1] = p[1];
@@ -108,7 +105,7 @@ void func_01B00D68(W3Task *t)
     o->scale[1] = 0.26f;
     o->scale[2] = 0.26f;
     rcefMainKickPar(&D_00313CB0, o, 0, 2);
-    func_001A1D08(t, func_01B00BE8_b);
+    func_001A1D08(t, func_01B00BE8);
     func_001A1DF0(t, 54);
 }
 

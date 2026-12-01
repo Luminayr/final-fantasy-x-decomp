@@ -1,4 +1,4 @@
-/* PAL 0x01B02500, WIP (22 diff lines). Case 0 is natural C and its prologue address order now matches; remaining differences: store order in the func_01B0C330 message, func_01B09B40 message, and address scheduling in case 11 (barrier-heavy). */
+/* PAL 0x01B02500, WIP (18 diff lines). Case 0 is natural C and its prologue address order now matches; remaining differences: store order in the func_01B0C330 message, func_01B09B40 message, and address scheduling in case 11 (barrier-heavy). */
 #include "common.h"
 
 typedef struct Obj2500 {
@@ -208,10 +208,10 @@ case_0:
     {
         Sub0F10 *s6 = &D_01B00F10;
         s32 w08 = D_01B005A8;
-        u8 *s1 = D_01B00988;
         Sub1080 *s2 = &D_01B01080;
-        Sub1040 *s5 = &D_01B01040;
+        u8 *s1 = D_01B00988;
         Sub0FB0 *s4 = &D_01B00FB0;
+        Sub1040 *s5 = &D_01B01040;
         u8 *s3 = D_01B01270;
         Sub1310 *s0 = &D_01B01310;
         void **s7;
@@ -228,7 +228,7 @@ case_0:
             register void *a1 __asm__("$5") = D_01B00700;
             s7 = msg1.w;
             s7[1] = s1;
-            __asm__("" : "+r"(v0), "+r"(v1), "+r"(a1));
+            __asm__ volatile("" : : : "memory");
             s7[2] = v0;
             s7[3] = v1;
             s7[4] = a1;
@@ -276,10 +276,10 @@ case_0:
         msg0.w[1] = s1;
         func_01B092D8(&msg0);
 
-        msg0.w[2] = s5;
         s5->b34 = *(u8 *)&D_01B005A8;
         msg0.w[0] = s4;
         msg0.w[1] = s1;
+        msg0.w[2] = s5;
         func_01B09B40(&msg0);
 
         s4->w30 = 0x1555;
