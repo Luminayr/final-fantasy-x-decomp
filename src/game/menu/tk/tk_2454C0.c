@@ -1147,7 +1147,40 @@ void func_00247750(void *a, int b, int c, int d, int e)
     tag->wC = 0x50000000 | (n - 1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_2454C0", func_002477E0);
+static inline u8 *_tk_PutTex0(u8 *p, u64 tex, u32 col)
+{
+    GsAdPacket *cur = (GsAdPacket *)p;
+
+    cur[0].data = 0x1000000000000001UL;
+    cur[0].reg = 0xE;
+    cur[1].data = 1;
+    cur[1].reg = 0x14;
+    cur += 2;
+    cur[0].data = 0x2400000000008001UL;
+    cur[0].reg = 0x16;
+    cur[1].data = tex;
+    cur[1].reg = col;
+    cur += 2;
+    return (u8 *)cur;
+}
+
+void func_002477E0(u64 tex, u32 col)
+{
+    u8 *p = D_0069BCDC;
+    CmdRec *tag = (CmdRec *)p;
+    u32 n;
+
+    D_0069BCDC = p + 0x10;
+    D_0069BCDC = _tk_PutTex0(0x10 + p, tex, col);
+    n = (u32)(D_0069BCDC - p);
+    n = (n + 15) >> 4;
+    tag->b3 = 0x10;
+    tag->b2 = 0;
+    tag->w0 = n - 1;
+    tag->w4 = 0;
+    tag->w8 = 0;
+    tag->wC = 0x50000000 | (n - 1);
+}
 
 void func_00247880(int a, int b, int c)
 {

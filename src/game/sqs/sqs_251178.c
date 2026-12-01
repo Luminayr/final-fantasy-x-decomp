@@ -790,7 +790,67 @@ extern SqsAdpcmCoeff D_00327030[];
 extern s32 D_006A3180[];
 extern s32 D_006A3188[];
 
-INCLUDE_ASM("build/ee_asm/game/sqs/sqs_251178", func_00252D00);
+void func_00252D00(u8 *src, s16 *dst)
+{
+    s16 *start = dst;
+    s16 *blk;
+    s32 *st;
+    SqsAdpcmCoeff *k;
+    int c;
+    int shift;
+    int i;
+    int v;
+    int x;
+
+    do {
+        st = D_006A3180;
+        blk = dst + 0x100;
+        do {
+            c = *src++;
+            shift = c & 0xF;
+            c >>= 4;
+            k = &D_00327030[c];
+            i = 8;
+            do {
+                x = ((*src << 28) >> 16) >> shift;
+                v = x + ((st[0] * k->c0 + st[1] * k->c1) >> 6);
+                st[1] = st[0];
+                st[0] = v;
+                *dst++ = v;
+                v = (((*src & 0xF0) << 24) >> 16) >> shift;
+                x = st[0];
+                v += (x * k->c0 + st[1] * k->c1) >> 6;
+                src++;
+                st[1] = st[0];
+                st[0] = v;
+                *dst++ = v;
+            } while (--i != 0);
+        } while (dst < blk);
+        st = D_006A3188;
+        blk = dst + 0x100;
+        do {
+            c = *src++;
+            shift = c & 0xF;
+            c >>= 4;
+            k = &D_00327030[c];
+            i = 8;
+            do {
+                x = ((*src << 28) >> 16) >> shift;
+                v = x + ((st[0] * k->c0 + st[1] * k->c1) >> 6);
+                st[1] = st[0];
+                st[0] = v;
+                *dst++ = v;
+                v = (((*src & 0xF0) << 24) >> 16) >> shift;
+                x = st[0];
+                v += (x * k->c0 + st[1] * k->c1) >> 6;
+                src++;
+                st[1] = st[0];
+                st[0] = v;
+                *dst++ = v;
+            } while (--i != 0);
+        } while (dst < blk);
+    } while (dst < start + 0x3200);
+}
 
 void func_00252EF0(int a, int b) {
     D_00327018[0] = a;

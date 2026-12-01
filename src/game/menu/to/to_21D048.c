@@ -39,14 +39,14 @@ typedef struct {
     s32 wC;
     s32 w10;
     s32 pad14[0x1C];
-    s32 w84;
+    u32 w84;
     s32 w88;
     s32 w8C;
-    s32 w90;
-    s32 w94;
-    s32 w98;
-    s32 w9C;
-    s32 wA0;
+    u32 w90;
+    u32 w94;
+    u32 w98;
+    u32 w9C;
+    u32 wA0;
     s32 wA4;
     s32 wA8;
     s16 hAC;
@@ -356,7 +356,35 @@ void TOBtlMakeTargetChrStatusBit(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_21D048", func_0021DBF0);
+void func_0021DBF0(void)
+{
+    int buf;
+    u8 *com = (u8 *)MsGetComData(toTarget.h2, &buf);
+    u64 f = *(u16 *)(com + 0x1A); /* DEBT(TYPE): command flag word; u64 keeps the 64-bit dsrl of the last test. */
+    int one; /* DEBT(FAKE): permuter-found temp; forces the original register allocation. */
+
+    if (((u16)f >> 6) & 1) {
+        toTarget.w98 = 0xFFFFFFFF;
+    }
+    toTarget.w9C = 0xFFFFFFFF;
+    if (((u16)f >> 11) & 1) {
+        toTarget.wA0 |= toTarget.w88;
+    }
+    if (((u16)f >> 10) & 1) {
+        toTarget.wA0 |= toTarget.w8C;
+    }
+    one = 1;
+    if (((u16)f >> 1) & 1) {
+        toTarget.w90 = 0xFFF00000;
+    } else {
+        toTarget.w90 = 0xFFFFF;
+    }
+    if ((f >> 5) & one) {
+        toTarget.w94 = 0xFFFFFFFF;
+    } else {
+        toTarget.w94 = 0;
+    }
+}
 
 typedef struct {
     u16 v[4][4];

@@ -493,7 +493,27 @@ void func_001A6FA0(int h, int which, float x, float y, float z)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1A56F8", func_001A70F0);
+void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other)
+{
+    u16 *ids = (u16 *)other->pad_0C; /* DEBT(CAST): two actor ids at 0x0C, see MsCameraSetAct */
+    float sum = 0.0f;
+    int n = 0;
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        if (ids[i] != 0xFFFF) {
+            n++;
+            sum += S2_func_0013B7B8(ids[i]);
+        }
+    }
+    if (n > 0) {
+        sum /= n;
+    }
+    *(float *)rec->pad6C = 0.0f; /* DEBT(CAST): 0x6C is cleared as a float here (int elsewhere) */
+    rec->v60[0] = area->v40[0] + sum;
+    rec->v60[1] = area->v40[1];
+    rec->v60[2] = area->v40[2];
+}
 
 /* DEBT(CAST): the area object is supplied through the existing integer-address interface. */
 void MsCameraSetSpline(s32 h, s32 which, s32 var, float x, float y, s32 n)

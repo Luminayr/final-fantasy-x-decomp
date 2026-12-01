@@ -448,6 +448,7 @@ SECTIONS
         build/src/sdk/newlib/libc/vfprintf.c.o(.text)
         build/src/sdk/newlib/libc/libc_2F3A70.c.o(.text)
         build/src/sdk/newlib/libc/libc_2F3A70_2F5CB8.c.o(.text)
+        build/src/sdk/newlib/libc/libc_2F7A50.c.o(.text)
         build/src/sdk/libkernl/tty.c.o(.text)
         build/src/sdk/libkernl/tty_2F9090.c.o(.text)
         build/src/sdk/libkernl/tty_2F9168.c.o(.text)

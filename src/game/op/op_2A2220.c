@@ -610,7 +610,73 @@ void func_002A3D88(u32 *dst, u32 *src, int count, int a3, int t0, int t1, int t2
     func_002B39C0(0x800);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2A2220", func_002A3EC8);
+typedef struct OpHsv {
+    s16 h;
+    s16 s;
+    s16 v;
+    s16 a;
+} OpHsv;
+
+u8 *func_002A3EC8(u8 *dst, void *src, s32 n)
+{
+    OpHsv *out = (OpHsv *)dst;
+    u8 *in = src;
+    int r, g, b;
+    int max, min, d;
+    int h, s;
+    long i; /* DEBT(TYPE): the counter is decremented as a 64-bit value */
+
+    for (i = n; i > 0; i--) {
+        if (*(u32 *)in == 0) {
+            *(u64 *)out = 0;
+        } else {
+            r = in[0];
+            g = in[1];
+            b = in[2];
+            if (r >= g) {
+                max = r;
+            } else {
+                max = g;
+            }
+            if (r <= g) {
+                min = r;
+            } else {
+                min = g;
+            }
+            if (max < b) {
+                max = b;
+            }
+            if (b < min) {
+                min = b;
+            }
+            d = max - min;
+            if (d == 0) {
+                s = 0;
+                h = 0;
+            } else {
+                if (max == 0) {
+                    s = 0;
+                } else {
+                    s = (d << 8) / max;
+                }
+                if (r == max) {
+                    h = ((g - b) << 7) / d;
+                } else if (g == max) {
+                    h = ((b - r) << 7) / d + 0x100;
+                } else {
+                    h = ((r - g) << 7) / d + 0x200;
+                }
+            }
+            out->h = h;
+            out->s = s;
+            out->v = max;
+            out->a = in[3];
+        }
+        in += 4;
+        out++;
+    }
+    return (u8 *)out;
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/op_2A2220", op_hsv_to_rgba);
 
