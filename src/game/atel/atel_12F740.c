@@ -1117,7 +1117,39 @@ out:
     return 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_12F740", func_00131E60);
+void func_00131E60(Actor *a, BtlGetState *st, ScriptCtx *ctx)
+{
+    s32 buf[2];
+    u16 wpn = 0;
+    s32 f = 0;
+
+    func_001DD578(AtelPopStackInteger(a, ctx));
+    if (BTLGET->bD0 != 0) {
+        MsSaveItemUse(BTLGET->hD4[0], BTLGET->bE4[0]);
+    }
+    if (BTLGET->bD1 != 0) {
+        TkMsImportantSet(BTLGET->hEC);
+    }
+    if (BTLGET->bD2 != 0) {
+        wpn = BTLGET->hEE[0];
+        /* DEBT(FAKE): reusing f for the result keeps the branchy 0/1 assignment */
+        f = func_001C0598(MsGetSaveWeapon(wpn, &buf[0]));
+        if (f != 0) {
+            f = 0;
+        } else {
+            f = 1;
+        }
+    }
+    if (BTLGET->gil != 0) {
+        MsPayGIL(-BTLGET->gil);
+    }
+    st->wC = wpn;
+    st->hA = 0;
+    st->h8 = f;
+    if (f == 0) {
+        MsBtlGetInit();
+    }
+}
 
 int func_00131F48(Actor *a, OpBlkH *op) {
     int r = 0;
