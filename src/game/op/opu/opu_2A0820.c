@@ -118,7 +118,25 @@ u16 *opu_unit_ex(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A0820", opu_task);
+u16 *opu_task(ScriptThread *th, u16 *pc)
+{
+    ScriptSub *sub = th->sub; /* DEBT(ORDER): read before flag/i for register allocation */
+    u32 flag = (u32)((s16)th->flags & 0x8000) << 16;
+    u8 i = (th->flags & 0x3000) >> 12;
+
+    if (i == 0) {
+        for (i = 1; i < 4; i++) {
+            if (sub->reg[i] == 0) {
+                goto found; /* DEBT(GOTO): free slot shares the store with the explicit-slot path */
+            }
+        }
+    } else {
+found:
+        sub->reg[i] = (int)((u8 *)pc + (s16)pc[1]) | flag;
+        sub->b10[i] = 0;
+    }
+    return pc + 2;
+}
 
 u16 *func_002A0C58(ScriptThread *th, u16 *pc) {
     u16 idx = th->flags >> 12;
