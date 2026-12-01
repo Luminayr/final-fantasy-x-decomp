@@ -25,20 +25,20 @@
 <rect x="32" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="32" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
 <text x="48" y="110" class="kpi-lbl">Main ELF (SCES_504.90)</text>
-<text x="48" y="142" class="kpi-val" style="fill:#22c55e">94.08%</text>
-<text x="48" y="162" class="kpi-sub">decompilable C (79.92% raw)</text>
-<text x="48" y="178" class="tiny muted">10,980 / 11,612 funcs  |  101.7 KB open</text>
+<text x="48" y="142" class="kpi-val" style="fill:#22c55e">94.15%</text>
+<text x="48" y="162" class="kpi-sub">decompilable C (79.98% raw)</text>
+<text x="48" y="178" class="tiny muted">10,986 / 11,612 funcs  |  100.5 KB open</text>
 <rect x="370" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="370" y="84" width="322" height="4" rx="2" fill="#06b6d4"/>
 <text x="386" y="110" class="kpi-lbl">584 EE Overlays</text>
-<text x="386" y="142" class="kpi-val" style="fill:#06b6d4">99.19%</text>
-<text x="386" y="162" class="kpi-sub">decompilable C (84.06% raw)</text>
+<text x="386" y="142" class="kpi-val" style="fill:#06b6d4">99.20%</text>
+<text x="386" y="162" class="kpi-sub">decompilable C (84.08% raw)</text>
 <text x="386" y="178" class="tiny muted">342 / 584 full containers (58.6%)</text>
 <rect x="708" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="708" y="84" width="322" height="4" rx="2" fill="#38bdf8"/>
 <text x="724" y="110" class="kpi-lbl">Combined Known EE</text>
-<text x="724" y="142" class="kpi-val" style="fill:#38bdf8">~98.64%</text>
-<text x="724" y="162" class="kpi-sub">decompilable C (~83.62% raw)</text>
+<text x="724" y="142" class="kpi-val" style="fill:#38bdf8">~98.66%</text>
+<text x="724" y="162" class="kpi-sub">decompilable C (~83.64% raw)</text>
 <text x="724" y="178" class="tiny muted">15.59 MB matched / 19.41 MB total EE</text>
 <rect x="1046" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="1046" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
@@ -4218,7 +4218,7 @@
 <rect x="133.81" y="563" width="0.83" height="13" fill="#22c55e"><title>func_002302E8 (+1 more) | menu/tk | 0x2302E8 (52 B) | C</title></rect>
 <rect x="134.70" y="563" width="15.68" height="13" fill="#22c55e"><title>func_00230320 (+3 more) | menu/tk | 0x230320 (988 B) | C</title></rect>
 <rect x="150.44" y="563" width="10.47" height="13" fill="#22c55e"><title>func_00230700 (+8 more) | menu/tk | 0x230700 (660 B) | C</title></rect>
-<rect x="160.97" y="563" width="4.00" height="13" fill="#ef4444"><title>func_00230998 | menu/tk | 0x230998 (252 B) | OPEN</title></rect>
+<rect x="160.97" y="563" width="4.00" height="13" fill="#22c55e"><title>func_00230998 | menu/tk | 0x230998 (252 B) | C</title></rect>
 <rect x="165.04" y="563" width="33.20" height="13" fill="#22c55e"><title>TkMenuCtrlLimit | menu/tk | 0x230A98 (2,092 B) | C</title></rect>
 <rect x="198.30" y="563" width="1.84" height="13" fill="#22c55e"><title>func_002312C8 | menu/tk | 0x2312C8 (116 B) | C</title></rect>
 <rect x="200.20" y="563" width="16.19" height="13" fill="#22c55e"><title>func_00231340 (+4 more) | menu/tk | 0x231340 (1,020 B) | C</title></rect>
@@ -5422,7 +5422,7 @@
 <rect x="155.01" y="668" width="2.73" height="13" fill="#22c55e"><title>func_002A0820 | op | 0x2A0820 (172 B) | C</title></rect>
 <rect x="157.80" y="668" width="8.70" height="13" fill="#22c55e"><title>func_002A08D0 (+2 more) | op | 0x2A08D0 (548 B) | C</title></rect>
 <rect x="166.56" y="668" width="3.36" height="13" fill="#22c55e"><title>opu_unit_ex | op | 0x2A0AF8 (212 B) | C</title></rect>
-<rect x="169.99" y="668" width="2.09" height="13" fill="#ef4444"><title>opu_task | op | 0x2A0BD0 (132 B) | OPEN</title></rect>
+<rect x="169.99" y="668" width="2.09" height="13" fill="#22c55e"><title>opu_task | op | 0x2A0BD0 (132 B) | C</title></rect>
 <rect x="172.15" y="668" width="0.83" height="13" fill="#22c55e"><title>func_002A0C58 | op | 0x2A0C58 (52 B) | C</title></rect>
 <rect x="173.04" y="668" width="2.60" height="13" fill="#22c55e"><title>opu_et_eff | op | 0x2A0C90 (164 B) | C</title></rect>
 <rect x="175.70" y="668" width="10.98" height="13" fill="#22c55e"><title>opu_unit_etc | op | 0x2A0D38 (692 B) | C</title></rect>
@@ -5689,10 +5689,8 @@
 <rect x="252.00" y="713" width="0.80" height="13" fill="#22c55e"><title>func_002D2000 | tk | 0x2D2000 (12 B) | C</title></rect>
 <rect x="252.25" y="713" width="1.21" height="13" fill="#22c55e"><title>func_002D2010 (+1 more) | tk | 0x2D2010 (76 B) | C</title></rect>
 <rect x="253.52" y="713" width="4.38" height="13" fill="#22c55e"><title>func_002D2060 (+2 more) | tk | 0x2D2060 (276 B) | C</title></rect>
-<rect x="257.97" y="713" width="2.41" height="13" fill="#22c55e"><title>func_002D2178 (+2 more) | tk | 0x2D2178 (152 B) | C</title></rect>
-<rect x="260.38" y="713" width="4.57" height="13" fill="#ef4444"><title>func_002D2210 | tk | 0x2D2210 (288 B) | OPEN</title></rect>
-<rect x="264.95" y="713" width="0.95" height="13" fill="#22c55e"><title>func_002D2330 | tk | 0x2D2330 (60 B) | C</title></rect>
-<rect x="265.96" y="713" width="6.16" height="13" fill="#ef4444"><title>func_002D2370 | tk | 0x2D2370 (388 B) | OPEN</title></rect>
+<rect x="257.97" y="713" width="7.93" height="13" fill="#22c55e"><title>func_002D2178 (+4 more) | tk | 0x2D2178 (500 B) | C</title></rect>
+<rect x="265.96" y="713" width="6.16" height="13" fill="#22c55e"><title>func_002D2370 | tk | 0x2D2370 (388 B) | C</title></rect>
 <rect x="272.19" y="713" width="3.24" height="13" fill="#22c55e"><title>func_002D24F8 | tk | 0x2D24F8 (204 B) | C</title></rect>
 <rect x="275.49" y="713" width="0.80" height="13" fill="#22c55e"><title>func_002D25C8 | tk | 0x2D25C8 (36 B) | C</title></rect>
 <rect x="276.12" y="713" width="5.01" height="13" fill="#22c55e"><title>func_002D25F0 (+2 more) | tk | 0x2D25F0 (316 B) | C</title></rect>
@@ -6100,8 +6098,7 @@
 <rect x="672.47" y="743" width="0.80" height="13" fill="#22c55e"><title>func_002F8780 | sdk/libkernl | 0x2F8780 (16 B) | C</title></rect>
 <rect x="672.72" y="743" width="3.05" height="13" fill="#475569"><title>func_002F8790 (+11 more) | sdk/libkernl | 0x2F8790 (192 B) | POLICY</title></rect>
 <rect x="675.77" y="743" width="0.80" height="13" fill="#22c55e"><title>func_002F8850 | sdk/libkernl | 0x2F8850 (12 B) | C</title></rect>
-<rect x="676.02" y="743" width="2.54" height="13" fill="#ef4444"><title>func_002F8860 (+1 more) | sdk/libkernl | 0x2F8860 (160 B) | OPEN</title></rect>
-<rect x="678.56" y="743" width="1.97" height="13" fill="#22c55e"><title>func_002F8900 | sdk/libkernl | 0x2F8900 (124 B) | C</title></rect>
+<rect x="676.02" y="743" width="4.51" height="13" fill="#22c55e"><title>func_002F8860 (+2 more) | sdk/libkernl | 0x2F8860 (284 B) | C</title></rect>
 <rect x="680.59" y="743" width="1.84" height="13" fill="#22c55e"><title>func_002F8980 | sdk/libkernl | 0x2F8980 (116 B) | C</title></rect>
 <rect x="682.50" y="743" width="3.75" height="13" fill="#22c55e"><title>func_002F89F8 (+4 more) | sdk/libkernl | 0x2F89F8 (236 B) | C</title></rect>
 <rect x="686.31" y="743" width="0.80" height="13" fill="#22c55e"><title>func_002F8AE8 (+1 more) | sdk/libkernl | 0x2F8AE8 (28 B) | C</title></rect>
@@ -6204,10 +6201,10 @@
 <text x="528" y="884" class="tiny mono muted"> 98.7%  ( 3.7 KB open / 307.4 KB)</text>
 <text x="168" y="911" text-anchor="end" class="small mono">op</text>
 <rect x="178" y="899" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="899" width="141.11" height="15" fill="#22c55e"/>
-<rect x="319.11" y="899" width="16.54" height="15" fill="#ef4444"/>
+<rect x="178" y="899" width="141.28" height="15" fill="#22c55e"/>
+<rect x="319.28" y="899" width="16.36" height="15" fill="#ef4444"/>
 <rect x="335.64" y="899" width="182.36" height="15" fill="#475569"/>
-<text x="528" y="911" class="tiny mono muted"> 89.5%  (12.1 KB open / 249.6 KB)</text>
+<text x="528" y="911" class="tiny mono muted"> 89.6%  (12.0 KB open / 249.6 KB)</text>
 <text x="168" y="938" text-anchor="end" class="small mono">menu/to</text>
 <rect x="178" y="926" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="926" width="330.81" height="15" fill="#22c55e"/>
@@ -6215,9 +6212,9 @@
 <text x="528" y="938" class="tiny mono muted"> 97.3%  ( 5.4 KB open / 200.7 KB)</text>
 <text x="168" y="965" text-anchor="end" class="small mono">menu/tk</text>
 <rect x="178" y="953" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="953" width="323.72" height="15" fill="#22c55e"/>
-<rect x="501.72" y="953" width="16.28" height="15" fill="#ef4444"/>
-<text x="528" y="965" class="tiny mono muted"> 95.2%  ( 9.0 KB open / 187.2 KB)</text>
+<rect x="178" y="953" width="324.17" height="15" fill="#22c55e"/>
+<rect x="502.17" y="953" width="15.83" height="15" fill="#ef4444"/>
+<text x="528" y="965" class="tiny mono muted"> 95.3%  ( 8.7 KB open / 187.2 KB)</text>
 <text x="168" y="992" text-anchor="end" class="small mono">particle</text>
 <rect x="178" y="980" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="980" width="186.28" height="15" fill="#22c55e"/>
@@ -6272,16 +6269,16 @@
 <text x="528" y="1208" class="tiny mono muted"> 77.7%  ( 8.0 KB open /  35.7 KB)</text>
 <text x="168" y="1235" text-anchor="end" class="small mono">sdk/libkernl</text>
 <rect x="178" y="1223" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="1223" width="289.43" height="15" fill="#22c55e"/>
-<rect x="467.43" y="1223" width="23.42" height="15" fill="#ef4444"/>
+<rect x="178" y="1223" width="291.05" height="15" fill="#22c55e"/>
+<rect x="469.05" y="1223" width="21.81" height="15" fill="#ef4444"/>
 <rect x="490.85" y="1223" width="27.15" height="15" fill="#475569"/>
-<text x="528" y="1235" class="tiny mono muted"> 92.5%  ( 2.3 KB open /  32.8 KB)</text>
+<text x="528" y="1235" class="tiny mono muted"> 93.0%  ( 2.1 KB open /  32.8 KB)</text>
 <text x="168" y="1262" text-anchor="end" class="small mono">tk</text>
 <rect x="178" y="1250" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="1250" width="297.87" height="15" fill="#22c55e"/>
-<rect x="475.87" y="1250" width="24.55" height="15" fill="#ef4444"/>
+<rect x="178" y="1250" width="305.73" height="15" fill="#22c55e"/>
+<rect x="483.73" y="1250" width="16.69" height="15" fill="#ef4444"/>
 <rect x="500.42" y="1250" width="17.58" height="15" fill="#475569"/>
-<text x="528" y="1262" class="tiny mono muted"> 92.4%  ( 2.1 KB open /  28.6 KB)</text>
+<text x="528" y="1262" class="tiny mono muted"> 94.8%  ( 1.4 KB open /  28.6 KB)</text>
 <text x="168" y="1289" text-anchor="end" class="small mono">menu</text>
 <rect x="178" y="1277" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="1277" width="340.00" height="15" fill="#22c55e"/>
@@ -6891,23 +6888,23 @@
 <rect x="922" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09689 | PARTIAL | 97.3% decomp | matched 45,060B / open 1,628B (policy 388B)</title></rect>
 <rect x="947" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09142 | PARTIAL | 97.0% decomp | matched 12,980B / open 1,004B (policy 600B)</title></rect>
 <rect x="972" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09307 | PARTIAL | 96.7% decomp | matched 54,608B / open 2,180B (policy 304B)</title></rect>
-<rect x="997" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09316 | PARTIAL | 96.5% decomp | matched 46,516B / open 2,036B (policy 332B)</title></rect>
-<rect x="1022" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09341 | PARTIAL | 96.4% decomp | matched 44,560B / open 5,584B (policy 3,904B)</title></rect>
-<rect x="1047" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09693 | PARTIAL | 96.3% decomp | matched 51,320B / open 1,952B (policy 0B)</title></rect>
-<rect x="1072" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09217 | PARTIAL | 96.2% decomp | matched 48,224B / open 1,912B (policy 0B)</title></rect>
-<rect x="1097" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09317 | PARTIAL | 96.1% decomp | matched 44,596B / open 4,656B (policy 2,864B)</title></rect>
-<rect x="1122" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09431 | PARTIAL | 96.1% decomp | matched 72,160B / open 9,348B (policy 6,440B)</title></rect>
-<rect x="1147" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09556 | PARTIAL | 95.9% decomp | matched 52,268B / open 4,804B (policy 2,572B)</title></rect>
-<rect x="1172" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09629 | PARTIAL | 95.8% decomp | matched 44,392B / open 3,400B (policy 1,448B)</title></rect>
-<rect x="1197" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09230 | PARTIAL | 95.4% decomp | matched 53,828B / open 3,288B (policy 680B)</title></rect>
-<rect x="1222" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09246 | PARTIAL | 95.3% decomp | matched 40,508B / open 2,340B (policy 332B)</title></rect>
-<rect x="1247" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09251 | PARTIAL | 95.3% decomp | matched 53,668B / open 2,676B (policy 0B)</title></rect>
-<rect x="1272" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09245 | PARTIAL | 95.1% decomp | matched 44,552B / open 2,624B (policy 332B)</title></rect>
-<rect x="1297" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09647 | PARTIAL | 94.7% decomp | matched 62,408B / open 12,616B (policy 9,116B)</title></rect>
+<rect x="997" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09647 | PARTIAL | 96.7% decomp | matched 63,704B / open 11,320B (policy 9,116B)</title></rect>
+<rect x="1022" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09316 | PARTIAL | 96.5% decomp | matched 46,516B / open 2,036B (policy 332B)</title></rect>
+<rect x="1047" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09341 | PARTIAL | 96.4% decomp | matched 44,560B / open 5,584B (policy 3,904B)</title></rect>
+<rect x="1072" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09693 | PARTIAL | 96.3% decomp | matched 51,320B / open 1,952B (policy 0B)</title></rect>
+<rect x="1097" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09217 | PARTIAL | 96.2% decomp | matched 48,224B / open 1,912B (policy 0B)</title></rect>
+<rect x="1122" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09317 | PARTIAL | 96.1% decomp | matched 44,596B / open 4,656B (policy 2,864B)</title></rect>
+<rect x="1147" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09431 | PARTIAL | 96.1% decomp | matched 72,160B / open 9,348B (policy 6,440B)</title></rect>
+<rect x="1172" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09556 | PARTIAL | 95.9% decomp | matched 52,268B / open 4,804B (policy 2,572B)</title></rect>
+<rect x="1197" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09629 | PARTIAL | 95.8% decomp | matched 44,392B / open 3,400B (policy 1,448B)</title></rect>
+<rect x="1222" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09230 | PARTIAL | 95.4% decomp | matched 53,828B / open 3,288B (policy 680B)</title></rect>
+<rect x="1247" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09246 | PARTIAL | 95.3% decomp | matched 40,508B / open 2,340B (policy 332B)</title></rect>
+<rect x="1272" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09251 | PARTIAL | 95.3% decomp | matched 53,668B / open 2,676B (policy 0B)</title></rect>
+<rect x="1297" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09245 | PARTIAL | 95.1% decomp | matched 44,552B / open 2,624B (policy 332B)</title></rect>
 <rect x="1322" y="1436" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09361 | PARTIAL | 94.3% decomp | matched 43,736B / open 3,000B (policy 332B)</title></rect>
 <rect x="722" y="1461" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09115 | PARTIAL | 92.5% decomp | matched 52,000B / open 6,616B (policy 2,392B)</title></rect>
-<rect x="747" y="1461" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09641 | PARTIAL | 90.9% decomp | matched 52,740B / open 7,332B (policy 2,024B)</title></rect>
-<rect x="772" y="1461" width="21" height="21" rx="3" fill="#f59e0b" opacity="0.92"><title>file09194 | PARTIAL | 89.2% decomp | matched 60,084B / open 16,408B (policy 9,104B)</title></rect>
+<rect x="747" y="1461" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09194 | PARTIAL | 91.1% decomp | matched 61,380B / open 15,112B (policy 9,104B)</title></rect>
+<rect x="772" y="1461" width="21" height="21" rx="3" fill="#06b6d4" opacity="0.92"><title>file09641 | PARTIAL | 90.9% decomp | matched 52,740B / open 7,332B (policy 2,024B)</title></rect>
 <rect x="797" y="1461" width="21" height="21" rx="3" fill="#f59e0b" opacity="0.92"><title>file09653 | PARTIAL | 89.1% decomp | matched 59,664B / open 10,160B (policy 2,828B)</title></rect>
 <rect x="822" y="1461" width="21" height="21" rx="3" fill="#f59e0b" opacity="0.92"><title>file09657 | PARTIAL | 88.2% decomp | matched 58,516B / open 11,004B (policy 3,200B)</title></rect>
 <rect x="847" y="1461" width="21" height="21" rx="3" fill="#f59e0b" opacity="0.92"><title>file09199 | PARTIAL | 85.8% decomp | matched 59,800B / open 12,652B (policy 2,772B)</title></rect>
@@ -6919,14 +6916,14 @@
 <text x="48" y="1550" class="small muted">Proportional view of all known executable code across EE, deduplicated battle-effect overlays, IOP IRX modules, and VU1 microcode.</text>
 <text x="238" y="1594" text-anchor="end" class="small" style="font-weight:600">Main ELF (.text)</text>
 <rect x="250" y="1578" width="760.00" height="24" rx="3" fill="#0b0f14"/>
-<rect x="250" y="1578" width="607.42" height="24" fill="#22c55e"/>
-<rect x="857.42" y="1578" width="38.23" height="24" fill="#ef4444"/>
+<rect x="250" y="1578" width="607.87" height="24" fill="#22c55e"/>
+<rect x="857.87" y="1578" width="37.78" height="24" fill="#ef4444"/>
 <rect x="895.65" y="1578" width="114.35" height="24" fill="#475569"/>
 <text x="1022.0" y="1594" class="small mono muted">2,022.4 KB — EE Resident Executable</text>
 <text x="238" y="1642" text-anchor="end" class="small" style="font-weight:600">EE Overlays (distinct)</text>
 <rect x="250" y="1626" width="578.66" height="24" rx="3" fill="#0b0f14"/>
-<rect x="250" y="1626" width="419.49" height="24" fill="#22c55e"/>
-<rect x="669.49" y="1626" width="43.38" height="24" fill="#ef4444"/>
+<rect x="250" y="1626" width="419.97" height="24" fill="#22c55e"/>
+<rect x="669.97" y="1626" width="42.90" height="24" fill="#ef4444"/>
 <rect x="712.87" y="1626" width="115.78" height="24" fill="#475569"/>
 <text x="840.6564477374394" y="1642" class="small mono muted">1,539.8 KB — 4,220 unique functions across 584 containers</text>
 <text x="238" y="1690" text-anchor="end" class="small" style="font-weight:600">IOP Game (IOPSOUND.IRX)</text>

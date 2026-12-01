@@ -21,11 +21,22 @@ for l in open(f"{root}/config/funcs.txt"):
         funcs[n] = int(s, 16)
 total = sum(funcs.values())
 src_files = sorted(glob.glob(f"{root}/src/**/*.c", recursive=True))
+aliases = {}         # symbol -> C name of a body defined under an __asm__ alias
 defined = set()      # functions with a C body in src/ (a name may be merged into its neighbour's INCLUDE_ASM otherwise)
 for p in src_files:
     # `name(...) {` or an old-style `name(a, b)  T a; T b; {`
     # (any identifier: func_XXXXXXXX or an applied real name such as _rcFree, config/names_applied.tsv)
-    defined.update(re.findall(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:[^;{}()]*;)*\s*\{", open(p).read(), re.M))
+    # a trailing comment between `)` and `{` (e.g. `void f(int a) /* DEBT(TYPE): ... */`) is allowed
+    text = open(p).read()
+    names = set(re.findall(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:\s*/\*(?:[^*]|\*(?!/))*\*/)*(?:[^;{}()]*;)*\s*\{", text, re.M))
+    # functions returning a function pointer: `void (*name(args))(void) {`
+    names.update(re.findall(r"^[A-Za-z_][\w \*]*?\(\s*\*\s*([A-Za-z_]\w*)\s*\((?:[^()]|\([^()]*\))*\)\s*\)\s*\([^;{]*\)\s*\{", text, re.M))
+    # a body defined under a C alias of the symbol: `T name_(...) __asm__("func_XXXXXXXX");`
+    for alias, symbol in re.findall(r"^[^\n;{]*?\b([A-Za-z_]\w*)\s*\([^;{\n]*\)\s*__asm__\s*\(\s*\"(\w+)\"\s*\)\s*;", text, re.M):
+        if alias in names and symbol not in names:
+            names.add(symbol)
+            aliases[symbol] = alias
+    defined.update(names)
 # functions ee-gcc cannot produce from C (docs/ASM_POLICY.md): kept as asm, reported on their own
 hand = {}
 if os.path.exists(f"{root}/config/handwritten.txt"):
@@ -42,7 +53,7 @@ def _bodies():
     out = {}
     for p in src_files:
         t = open(p).read()
-        for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:[^;{}()]*;)*\s*\{", t, re.M):
+        for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:\s*/\*(?:[^*]|\*(?!/))*\*/)*(?:[^;{}()]*;)*\s*\{", t, re.M):
             depth, i = 1, m.end()
             while i < len(t) and depth:
                 depth += {"{": 1, "}": -1}.get(t[i], 0)
@@ -52,6 +63,8 @@ def _bodies():
 _b = _bodies() if hand else {}
 def _is_wrapper(name):
     body = _b.get(name)
+    if body is None:
+        body = _b.get(aliases.get(name))
     if body is None:
         return False
     rest = re.sub(r'__asm__\s+volatile\s*\((?:[^;]|"(?:\\.|[^"\\])*")*\)\s*;', "", body, flags=re.S)
