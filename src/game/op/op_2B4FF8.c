@@ -590,7 +590,7 @@ double func_002E9290(double);
 
 INCLUDE_ASM("build/ee_asm/game/op/op_2B4FF8", op_spline_xyz_table);
 
-float func_002B5EC0(float *y, float *x, float *m, int n, float t)
+float func_002B5EC0(float t, float *y, float *x, float *m, int n)
 {
     int lo;
     int hi;
@@ -626,7 +626,56 @@ float func_002B5EC0(float *y, float *x, float *m, int n, float t)
     return y[lo];
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B4FF8", op_spline_xyz);
+void op_spline_xyz(float *dst, float *pts, float *tbl, int n, float t)
+{
+    s32 idx;
+    float *buf;
+    float *mx;
+    float *my;
+    float *mz;
+    int i;
+    s32 top;
+    float *q;
+    s32 nxt;
+    float *p;
+
+    idx = *(s8 *)&D_004F3F80; /* DEBT(TYPE): read and written as signed here, declared u8 */
+    nxt = idx + 1;
+    buf = (float *)(&D_00703F20)[idx];
+    (&D_00703F20)[nxt] = (u32)(buf + ((n + 3) & 0xFC));
+    *(s8 *)&D_004F3F80 = nxt;
+    mx = tbl + n;
+    my = mx + n;
+    mz = my + n;
+    p = pts;
+    q = buf;
+    for (i = 0; i < n; i++) {
+        *q = *p;
+        q++;
+        p += 4;
+    }
+    dst[0] = func_002B5EC0(t, buf, tbl, mx, n);
+    p = pts;
+    p += 1; /* DEBT(ORDER): set in two steps; p = pts + 1 is hoisted above the first loop */
+    q = buf;
+    for (i = 0; i < n; i++) {
+        *q = *p;
+        q++;
+        p += 4;
+    }
+    dst[1] = func_002B5EC0(t, buf, tbl, my, n);
+    p = pts;
+    p += 2; /* DEBT(ORDER): as above */
+    q = buf;
+    for (i = 0; i < n; i++) {
+        *q = *p;
+        q++;
+        p += 4;
+    }
+    dst[2] = func_002B5EC0(t, buf, tbl, mz, n);
+    top = *(s8 *)&D_004F3F80;
+    *(s8 *)&D_004F3F80 = top - 1;
+}
 
 double func_002E9290(double);
 double func_002E8C28(double, double);
