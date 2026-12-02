@@ -25,7 +25,40 @@ void func_002CEFF0(void)
     D_00764430.h302 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2CEFF0", func_002CF040);
+extern u64 D_006F2E80[];
+
+void func_002CF040(s16 *v, int src)
+{
+    u16 dbp;
+    u16 w;
+    int i;
+    s16 *strip;
+    u32 lines;
+
+    strip = v; /* DEBT(FAKE): a second pointer keeps the size check's loads out of the strip loop */
+    if (v[5] * v[6] <= 0x3FFFF) {
+        func_002DA928(D_006F2E80, v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
+        func_002F8660(0);
+        func_002DA610(0, 0);
+        func_002DAC50(D_006F2E80, src);
+        func_002DA610(0, 0);
+        return;
+    }
+    /* Too large for one transfer: upload 256 lines at a time. */
+    dbp = strip[0];
+    w = strip[5];
+    lines = 0x100;
+    for (i = 0; i < strip[6]; i += 0x100) {
+        func_002DA928(D_006F2E80, (s16)dbp, strip[1], strip[2], strip[3], 0, strip[5],
+                      (lines << 16) >> 16); /* DEBT(FAKE): the two shifts reproduce the hoisted lui/srl pair */
+        func_002F8660(0);
+        func_002DA610(0, 0);
+        func_002DAC50(D_006F2E80, src);
+        src += w << 8;
+        func_002DA610(0, 0);
+        dbp += w;
+    }
+}
 
 void func_002CF1D0(s16 *values, int destination)
 {

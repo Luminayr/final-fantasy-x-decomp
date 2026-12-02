@@ -27,3 +27,10 @@ See the [build instructions](docs/BUILD.md).
 
 For contributors: [source layout](docs/LAYOUT.md), [coding style](docs/STYLE.md)
 and [overlay guide](overlays/README.md).
+
+## License
+
+Project-authored source is released under the [MIT License](LICENSE).
+
+This repository contains no game data, proprietary SDK files or compiler binaries.
+Final Fantasy X and related trademarks and copyrights belong to Square Enix.
