@@ -392,7 +392,43 @@ int func_002D30E0(int port, int slot, int state, u8 *info)
     return state;
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D25C8", func_002D3180);
+int func_002D3180(int port, int slot)
+{
+    int a;
+    register int b __asm__("$22");
+    int n;
+    int i;
+    int m;
+    int j;
+    int id;
+    int r;
+
+    r = func_002DE448(port, slot, -1, 0);
+    a = 0xFF;
+    b = 0xFF;
+    if (r != 0) {
+        n = func_002DE568(port, slot, -1, 0);
+        for (i = 0; i < n; i++) {
+            m = func_002DE568(port, slot, i, -1);
+            a = 0xFF;
+            b = 0xFF;
+            for (j = 0; j < m; j++) {
+                id = func_002DE568(port, slot, i, j);
+                r = func_002DE448(port, slot, id, 2);
+                if (r == 1) {
+                    a = id;
+                }
+                if (r == 2) {
+                    b = id;
+                }
+            }
+            if ((a | b) != 0xFF) {
+                break;
+            }
+        }
+    }
+    return a | (b << 8);
+}
 
 void func_002D32B8(W10Pad *o) {
     s32 r0, r1;
