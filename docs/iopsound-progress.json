@@ -4,12 +4,12 @@
   "total_text_bytes": 90240,
   "code_bytes": 89360,
   "import_stub_bytes": 880,
-  "matched_bytes": 84020,
-  "matched_functions": 415,
+  "matched_bytes": 87744,
+  "matched_functions": 418,
   "total_functions": 422,
   "import_stubs": 67,
-  "matched_percent": 93.1073,
-  "decompilable_matched_percent": 94.0242,
+  "matched_percent": 97.234,
+  "decompilable_matched_percent": 98.1916,
   "units": [
     {
       "name": "iop_w3a_000000",
@@ -544,6 +544,13 @@
       "bytes": 776
     },
     {
+      "name": "iop_w3_00aaa8",
+      "src": "iop/iopsound/iop_w3_00aaa8.c",
+      "text_start": "0x00aaa8",
+      "text_end": "0x00b160",
+      "bytes": 1720
+    },
+    {
       "name": "iop_s3_00b160",
       "src": "iop/iopsound/iop_s3_00b160.c",
       "text_start": "0x00b160",
@@ -661,6 +668,13 @@
       "text_start": "0x00cfb4",
       "text_end": "0x00d014",
       "bytes": 96
+    },
+    {
+      "name": "iop_w3_00d014",
+      "src": "iop/iopsound/iop_w3_00d014.c",
+      "text_start": "0x00d014",
+      "text_end": "0x00d3a0",
+      "bytes": 908
     },
     {
       "name": "iop_s4_00d3a0",
@@ -1151,6 +1165,13 @@
       "text_start": "0x012b14",
       "text_end": "0x012b70",
       "bytes": 92
+    },
+    {
+      "name": "iop_w3_012b70",
+      "src": "iop/iopsound/iop_w3_012b70.c",
+      "text_start": "0x012b70",
+      "text_end": "0x012fb8",
+      "bytes": 1096
     },
     {
       "name": "iop_s5_012fb8",

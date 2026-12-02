@@ -646,6 +646,12 @@
     ]
   },
   {
+    "name": "iop_w3_00aaa8",
+    "src": "iop_w3_00aaa8.c",
+    "text_start": "0x00aaa8",
+    "text_end": "0x00b160"
+  },
+  {
     "name": "iop_s3_00b160",
     "src": "iop_s3_00b160.c",
     "text_start": "0x00b160",
@@ -810,6 +816,12 @@
       "-O2",
       "-G0"
     ]
+  },
+  {
+    "name": "iop_w3_00d014",
+    "src": "iop_w3_00d014.c",
+    "text_start": "0x00d014",
+    "text_end": "0x00d3a0"
   },
   {
     "name": "iop_s4_00d3a0",
@@ -1406,6 +1418,12 @@
       "-O2",
       "-G0"
     ]
+  },
+  {
+    "name": "iop_w3_012b70",
+    "src": "iop_w3_012b70.c",
+    "text_start": "0x012b70",
+    "text_end": "0x012fb8"
   },
   {
     "name": "iop_s5_012fb8",
