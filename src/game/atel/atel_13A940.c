@@ -99,7 +99,60 @@ void func_0013AC00(void) {
     D_0058E99C = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_13A940", AtelGetBasicWork);
+extern s16 D_0058E998;
+extern s16 D_0058E99A;
+
+Actor *AtelGetBasicWork(int id) {
+    u8 *base;
+    u8 *res;
+    int n14, n16, n18, n0;
+
+    if (D_0058E99C != 0 && D_0058E3D8->h1A == D_0058E998 && id == D_0058E99A) {
+        return (Actor *)D_0058E99C;
+    }
+    D_0058E998 = D_0058E3D8->h1A;
+    base = *(u8 **)((u8 *)D_0058E3D8 + 0x1C);
+    D_0058E99A = id;
+    if (id < 0) {
+        id = 0;
+        func_0013AB38(0, 9);
+    }
+    if (id >= *(u16 *)((u8 *)D_0058E3D8 + 0x10)) {
+        id = 0;
+        func_0013AB38(0, 10);
+    }
+    n14 = D_0058E3D8->h14;
+    n18 = D_0058E3D8->h18;
+    n16 = D_0058E3D8->h16;
+    n0 = D_0058E3D8->hC - (n14 + n18 + n16);
+    if (id < n0) {
+        res = base + id * 0xB58;
+    } else {
+        id -= n0;
+        res = base + n0 * 0xB58;
+        if (id < n16) {
+            res += id * 0x558;
+        } else {
+            id -= n16;
+            res += n16 * 0x558;
+            if (id < n14) {
+                res += id * 0x5B8;
+            } else {
+                id -= n14;
+                res += n14 * 0x5B8;
+                if (id < n18) {
+                    res += id * 0x2E8;
+                } else {
+                    id -= n18;
+                    res += n18 * 0x2E8;
+                    res += id * 0x30;
+                }
+            }
+        }
+    }
+    D_0058E99C = (int)res;
+    return (Actor *)res;
+}
 
 int AtelGetRealVarAdrs(Actor *a, int var) {
     char *res = 0;
