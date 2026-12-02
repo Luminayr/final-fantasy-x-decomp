@@ -534,4 +534,19 @@ int func_002DD9F8(void *a, void *b, void *c)
 
 INCLUDE_ASM("build/ee_asm/game/platform/ffx_2DCE38", func_002DDA58);
 
-INCLUDE_ASM("build/ee_asm/game/platform/ffx_2DCE38", func_002DDAE8);
+extern u_long128 _ffx_D_00566310[2] __asm__("D_00566310");
+
+void func_002DDAE8(void)
+{
+    register u32 t0 __asm__("$8");
+
+    *(volatile u32 *)0x10003830 = 0;
+    *(volatile u32 *)0x10003820 = 0;
+    *(volatile u32 *)0x10003810 = 1;
+    VU0_CFC2_NI(t0, 28);
+    t0 |= 2;
+    VU0_CTC2_NI(28, t0);
+    SYNC_P();
+    *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[0];
+    *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[1];
+}

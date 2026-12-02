@@ -70,7 +70,57 @@ void func_002D70F8(u32 a, char *buf)
     func_002F032C(buf, D_00576190);
 }
 
-INCLUDE_ASM("build/ee_asm/game/snd/snd_2D7090", func_002D71C0);
+extern u16 *D_00308938;
+
+u32 func_002D71C0(u32 a0)
+{
+    u32 x = a0 >> 12;
+    u32 mid = (x / 100) % 100;
+    u32 lo = x % 100;
+    u32 hi = (x / 10000) % 100;
+    u16 *base;
+    u16 *p;
+    u32 res;
+    u32 next;
+    int i;
+
+    D_0078BA20 = 0;
+    base = D_00308938;
+    if (base != 0) {
+        p = base;
+        if (hi >= p[0]) {
+            return 0xFFFFFFFF;
+        }
+        p = (u16 *)((u8 *)p + p[hi + 1]);
+        if (mid >= p[0]) {
+            return 0xFFFFFFFF;
+        }
+        p = (u16 *)((u8 *)base + p[mid + 1]);
+        if (lo >= p[0]) {
+            return 0xFFFFFFFF;
+        }
+        res = p[lo + 1];
+        if (res == 0xFFFF) {
+            return 0xFFFFFFFF;
+        }
+        res &= 0xFFFF;
+        res |= (hi << 16);
+        i = 1;
+        next = p[lo + 2];
+        while (next == 0xFFFF) {
+            i++;
+            next = ((u16 *)((u8 *)p + (lo * 2)))[1 + i];
+        }
+        if (next > (res & 0xFFFF)) {
+            next -= (res & 0xFFFF);
+        } else {
+            next = 0;
+        }
+        D_0078BA20 = next;
+        return res;
+    }
+    return 0xFFFFFFFF;
+}
 
 /* Module: sound driver wrappers (calls into the 0x25xxxx sound library; handle = bit31 flag + 31 bit id) */
 

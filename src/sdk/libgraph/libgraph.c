@@ -66,7 +66,23 @@ u8 *func_002D9A38(void)
     return D_00566210;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libgraph/libgraph", func_002D9A48);
+extern u_long128 _lg_D_00566220[2] __asm__("D_00566220");
+
+void func_002D9A48(void)
+{
+    register u32 a0 __asm__("$4") = 0;
+
+    *(volatile u32 *)0x10003C10 = 1;
+    *(volatile u32 *)0x10003C20 = 2;
+    SYNC();
+    __asm__ volatile("cfc2.ni %0, $vi28" : "+r"(a0));
+    a0 |= 0x200;
+    VU0_CTC2_NI(28, a0);
+    SYNC_P();
+    *(volatile u_long128 *)0x10005000 = _lg_D_00566220[0];
+    *(volatile u_long128 *)0x10005000 = _lg_D_00566220[1];
+    *(volatile u32 *)0x10003000 = 1;
+}
 
 INCLUDE_ASM("build/ee_asm/sdk/libgraph/libgraph", func_002D9AB0);
 
