@@ -6,6 +6,16 @@
     "text_end": "0x0003dc"
   },
   {
+    "name": "iop_w5_0003e0",
+    "src": "iop_w5_0003e0.c",
+    "text_start": "0x0003e0",
+    "text_end": "0x000824",
+    "cflags": [
+      "-O2",
+      "-G0"
+    ]
+  },
+  {
     "name": "iop_s1_000824",
     "src": "iop_s1_000824.c",
     "text_start": "0x000824",
