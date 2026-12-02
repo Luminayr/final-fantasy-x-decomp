@@ -185,6 +185,7 @@ func_00255A08 convention handwritten MIPS LZSS decompressor (uses $at as live va
 func_00255B80 convention handwritten MIPS LZSS decompressor (uses $at as live var, custom $t4)
 func_00255CF8 convention handwritten MIPS LZSS decompressor (uses $at as live var, custom $t4)
 func_00255EA4 convention returns state in a0/t0; no v0 result or memory effect; nonstandard live-out registers
+func_00255EC8 convention handwritten MIPS LZSS decompressor (uses $at as live var, custom $t4)
 func_00256074 convention returns state in a0/t0; no v0 result or memory effect; nonstandard live-out registers
 func_00256A90 cop2
 func_00258C48 cop2
