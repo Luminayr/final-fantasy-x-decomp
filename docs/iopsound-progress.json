@@ -4,12 +4,12 @@
   "total_text_bytes": 90240,
   "code_bytes": 89360,
   "import_stub_bytes": 880,
-  "matched_bytes": 82928,
-  "matched_functions": 414,
+  "matched_bytes": 84020,
+  "matched_functions": 415,
   "total_functions": 422,
   "import_stubs": 67,
-  "matched_percent": 91.8972,
-  "decompilable_matched_percent": 92.8021,
+  "matched_percent": 93.1073,
+  "decompilable_matched_percent": 94.0242,
   "units": [
     {
       "name": "iop_w3a_000000",
@@ -17,6 +17,13 @@
       "text_start": "0x000000",
       "text_end": "0x0003dc",
       "bytes": 988
+    },
+    {
+      "name": "iop_w5_0003e0",
+      "src": "iop/iopsound/iop_w5_0003e0.c",
+      "text_start": "0x0003e0",
+      "text_end": "0x000824",
+      "bytes": 1092
     },
     {
       "name": "iop_s1_000824",
