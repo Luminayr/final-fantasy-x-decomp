@@ -355,9 +355,12 @@ case_11:
         register u8 *s2 __asm__("$18") = D_01B011E0;
         register Sub0FB0 *s3 __asm__("$19") = &D_01B00FB0;
         void **s1 = msg2.w;
+        void *v0;
 
         msg2.w[0] = s0;
-        s1[1] = D_01B00988_b;
+        v0 = D_01B00988_b;
+        __asm__("" : "+r"(v0) : "r"(s1) : "memory");
+        s1[1] = v0;
         func_01B07648(s1);
 
         {
