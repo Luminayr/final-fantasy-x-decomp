@@ -410,7 +410,33 @@ void func_00195FF8(GuideMap *g) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_001960D0);
+int func_001960D0(float *p0, float *p1, float *q0, float *q1, float *out)
+{
+    int ret = 0;
+    float dx1 = p1[0] - p0[0];
+    float dy1 = p1[1] - p0[1];
+    float dx2 = q1[0] - q0[0];
+    float dy2 = q1[1] - q0[1];
+    register float det __asm__("$f2") = dx2 * dy1 - dy2 * dx1;
+    float t;
+    float s;
+
+    if (det > 1e-5f || det < -1e-5f) {
+        t = (dx1 * (q0[1] - p0[1]) - dy1 * (q0[0] - p0[0])) / det;
+        if (t >= 0.0f && t <= 1.0f) {
+            float dx3 = p0[0] - q0[0];
+            float dy3 = p0[1] - q0[1];
+            s = (dx2 * dy3 - dy2 * dx3) / (dy2 * dx1 - dx2 * dy1);
+            if (s >= 0.0f && s <= 1.0f) {
+                float u = 1.0f - s;
+                ret = 1;
+                out[0] = p0[0] * u + p1[0] * s;
+                out[1] = p0[1] * u + p1[1] * s;
+            }
+        }
+    }
+    return ret;
+}
 
 INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_001961F8);
 
