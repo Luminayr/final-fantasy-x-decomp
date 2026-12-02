@@ -1,4 +1,4 @@
-/* Unmatched work in progress. ee-gcc2.9-991111-01 -O2 -Btools/cc/ee-as-delay/. Original 1240 B, compiled 1228 B. */
+/* PAL 0x01B07788: particle effect update state machine (1,240 B). */
 #include "common.h"
 
 typedef struct {
@@ -80,11 +80,13 @@ void func_01B07788(Ovl9689Ctx *a0)
     void *arg134;
     register Ovl9689State *st __asm__("$19") = a0->st;
     register void **pmsg __asm__("$3") = msg;
-    __asm__("" : "+r"(pmsg));
+    register void **a0m __asm__("$4");
 
     pmsg[1] = m1;
+    a0m = pmsg;
+    __asm__("" : : "r"(pmsg));
     msg[0] = st->pE80;
-    func_01B0A708(pmsg);
+    func_01B0A708(a0m);
 
 loop:
     switch (st->state) {
@@ -108,31 +110,35 @@ loop:
         {
             register int i __asm__("$20") = st->count;
             register int end __asm__("$23") = i + 1;
+            register int next __asm__("$16");
             __asm__("" : "+r"(end));
+            next = end;
             st->count = end;
-            while (i < end) {
+            if (i < end) {
+                goto loop_body;
+            loop_top:
+                next = i + 1;
+            loop_body:
+                {
                 u8 *p;
                 u8 *patmp;
                 PartAnim *pa;
                 float r;
                 register int idx __asm__("$21");
-                register int next __asm__("$16");
-                next = i + 1;
                 {
                     register int rem __asm__("$3") = i % 96;
                     __asm__("" : "+r"(rem));
                     idx = rem;
                 }
-                __asm__("" : "+r"(next));
                 i = next;
 
                 patmp = (u8 *)((u32)(idx * 4) + (u32)st);
                 pa = (PartAnim *)(patmp + 0xCD0);
+                pa->timer = 0;
                 __asm__("" : "+r"(pa));
                 pa->frame = 0;
                 __asm__("" : "+r"(patmp));
                 p = (u8 *)st + idx * 16;
-                pa->timer = 0;
                 r = func_001ACED8() - 0.99f;
                 st->anim[idx].timer = func_001ACEA0();
                 vec[0] = (0.5f - (func_001ACED8() - 0.99f)) * 8.0f * 1000.0f;
@@ -146,8 +152,15 @@ loop:
                 st->unkC10[idx] = st->anim[idx].timer;
                 {
                     float w = r * 0.75f;
+                    register int cont __asm__("$4") = (i < end);
                     __asm__("" : "+f"(w) : "r"(idx));
+                    __asm__("" : "+f"(w));
+                    __asm__("" : "+f"(w));
+                    __asm__("" : "+f"(w));
+                    __asm__("" : "+r"(cont));
                     *(float *)(p + 0x61C) = (w + 0.15f) * 1.6f * 0.5f;
+                    if (cont) goto loop_top;
+                }
                 }
             }
         }
