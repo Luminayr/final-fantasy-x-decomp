@@ -797,7 +797,68 @@ void Ch_SeqFrame(Chr *chr)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_104718", Ch_MotionGetName);
+extern char D_00569548[];
+extern char D_00569550[];
+extern char D_00569568[];
+extern char D_0057E828[];
+extern char D_0057E868[];
+char *func_00104CC0(int id);
+
+char *Ch_MotionGetName(int id)
+{
+    char buf[0x40];
+    int hi = id >> 16;
+    u16 cid = (u16)hi;
+    G0Ent16 *found;
+    G0Ent16 *empty;
+    int i;
+
+    func_002F0008(D_0057E868, D_00569548, ch_create_name(cid), id);
+    if (ffx_debugmode == 0) {
+        return D_0057E868;
+    }
+    id &= 0xFFFF;
+    if ((hi & 0xF000) == 0xF000) {
+        return D_0057E868;
+    }
+    found = 0;
+    empty = 0;
+    for (i = 0; i < 50; i++) {
+        if (D_0057E508[i].w4 == 0) {
+            if (empty == 0) {
+                empty = &D_0057E508[i];
+            }
+        } else if (D_0057E508[i].wC == cid) {
+            found = &D_0057E508[i];
+        }
+    }
+    if (empty == 0) {
+        return D_0057E868;
+    }
+    if (found == 0) {
+        func_002F0008(buf, D_00569550, func_00104CC0(cid));
+        empty->w0 = Sg_PcReadD((s32)buf);
+        empty->wC = cid;
+        if (empty->w0 != 0) {
+            empty->w8 = (u32)(Sg_PcReadGetLen() - 0x10) >> 6;
+        }
+        found = empty;
+        found->w4 = 1;
+    }
+    if (found->w0 == 0) {
+        return D_0057E868;
+    }
+    {
+        u8 *rec = (u8 *)found->w0 + 0x10;
+        for (i = 0; i < found->w8; i++, rec += 0x40) {
+            if (*(u16 *)rec == id) {
+                func_002F0008(D_0057E828, D_00569568, ch_create_name(cid), rec + 0x20);
+                return D_0057E828;
+            }
+        }
+    }
+    return D_0057E868;
+}
 
 void func_00105E08(Chr *chr)
 {
