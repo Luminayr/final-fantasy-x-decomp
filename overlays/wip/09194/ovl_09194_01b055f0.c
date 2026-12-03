@@ -101,7 +101,10 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
 {
     Frame55F0 f;
     MsgU55F0 *p = &f.u;
-    s32 flag = 1;
+    register s32 flag1 __asm__("$21") = 1;
+    s32 flag;
+    register void *p29e0 __asm__("$20") = s1->x29E0;
+    register void *p830 __asm__("$22");
     void *p9;
     void *p4;
 
@@ -113,7 +116,7 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
     f.u.a.p4 = s1->x400;
     func_01B16AD0(p);
 
-    s1->w2C8C = 1;
+    s1->w2C8C = flag1;
 
     f.u.a.p0 = s1->x418;
     p->a.p4 = (void *)func_01B05460;
@@ -121,6 +124,7 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
     func_01B166C8(p);
     f.u.a.p0 = D_01B00A60;
     f.u.a.p4 = s1->x418;
+    flag = flag1;
     func_01B16AD0(p);
 
     s1->w2C90 = 0;
@@ -140,9 +144,10 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
 
     {
         Msg12740 *m = &f.u.m30.m;
-        f.u.m30.m.p0 = s1->x29E0;
+        p830 = D_01B00830;
+        f.u.m30.m.p0 = p29e0;
         m->p4 = D_01B00A78;
-        m->p8 = D_01B00830;
+        m->p8 = p830;
         m->pC = D_01B011B0;
         f.u.m30.m.p10 = s1->x29B0;
         f.u.m30.m.p14 = s1->x2980;
@@ -154,7 +159,7 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
     f.u.ad28.p8 = s1;
     f.u.ad28.hC = 0x40;
     f.u.ad28.hE = 0x10;
-    f.u.ad28.p10 = s1->x29E0;
+    f.u.ad28.p10 = p29e0;
     f.u.ad28.p14 = a1;
     p->ad28.p18 = D_01B01380;
     f.u.ad28.p1C = D_01B00A40;
@@ -171,7 +176,7 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
 
     f.u.a078.p0 = s1->x540;
     p->a078.p4 = D_01B00AB8;
-    p->a078.p8 = D_01B00830;
+    p->a078.p8 = p830;
     f.u.a078.pC = s1->x430;
     f.u.a078.p10 = a1;
     f.u.a078.p14 = p9;
@@ -182,7 +187,7 @@ void func_01B055F0(Obj55F0 *s1, void *a1)
     s1->drot[0] = ((func_001ACEA0() % 20) << 14) / 90;
     s1->drot[1] = ((func_001ACEA0() % 20) << 14) / 90;
     s1->drot[2] = ((func_001ACEA0() % 20) << 14) / 90;
-    s1->w2C98 = 0;
-    s1->f2C9C = 1.6f;
     s1->w2CA0 = 0;
+    s1->f2C9C = 1.6f;
+    s1->w2C98 = 0;
 }

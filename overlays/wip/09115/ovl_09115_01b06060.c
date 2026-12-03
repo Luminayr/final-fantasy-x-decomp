@@ -145,7 +145,7 @@ typedef union {
 void func_01B06060(Task *task)
 {
     Word a[24];
-    Work *work;
+    register Work *work __asm__("$30");
     Obj30 *o0;
     Obj30 *o1;
     Obj30 *o2;
@@ -177,9 +177,6 @@ again:
         work->state = 10;
         /* fall through */
     case 10:
-        o0 = &D_01B02DF0[0];
-        o1 = &D_01B02DF0[1];
-        o2 = &D_01B02DF0[2];
         D_01B00AD0.f30 = 0.5f;
         a[0].p = &D_01B00AD0;
         a[2].f = 0.03f;
@@ -191,6 +188,9 @@ again:
         D_01B00AD0.f34 = 0.5f;
         a[1].i = 0;
         func_01B0C418(a);
+        o0 = &D_01B02DF0[0];
+        o1 = &D_01B02DF0[1];
+        o2 = &D_01B02DF0[2];
         a[1].p = D_01B00A88;
         a[0].p = o0;
         func_01B0CFA0(a);
@@ -256,8 +256,8 @@ again:
         a[4].p = D_01B13B30;
         a[5].i = 6;
         func_01B11798(a);
-        work->state++;
         work->ticks = 0;
+        work->state++;
         break;
     case 11:
         if (work->ticks >= 40) {
@@ -269,11 +269,12 @@ again:
         break;
     case 20:
         if (work->ticks >= 20) {
+            Obj50 *d = &D_01B02D40;
+            a[4].p = &D_01B02C00[1];
+            a[5].p = a;
+            func_01B09270(&a[4]);
+            func_01B05FC0(D_01B04EB0, d->v20, a);
             p = &a[4];
-            p[0].p = &D_01B02C00[1];
-            p[1].p = a;
-            func_01B09270(p);
-            func_01B05FC0(D_01B04EB0, D_01B02D40.v20, a);
             D_01B02D90.f30 = 96.0f;
             D_01B02D90.f2C = 64.0f;
             D_01B02D90.f38 = 200.0f;
@@ -289,7 +290,7 @@ again:
             p[0].p = &D_01B02E80[0];
             p[1].p = D_01B00A88;
             func_01B0CFA0(p);
-            func_002DD0B0(&D_01B02E80[0].f20, D_01B02D40.v20);
+            func_002DD0B0(&D_01B02E80[0].f20, d->v20);
             D_01B02E80[0].f2C = 1.0f;
             p[0].p = &D_01B02E80[1];
             p[1].p = D_01B00A88;

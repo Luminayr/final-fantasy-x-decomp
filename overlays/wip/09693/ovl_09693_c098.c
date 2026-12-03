@@ -160,14 +160,18 @@ again:
 
         if (target_id == 0x10AE) {
             u32 id = *p;
-            mp[1] = (u32)D_01B00978;
+            register u32 ha0 __asm__("$4") = 0x01B00000;
+            __asm__("" : "+r"(ha0));
+            mp[1] = ha0 + 0x0978;
             msg.w[2] = id;
             msg.w[0] = (u32)obj->sub170;
             msg.b[12] = 0;
             func_01B0EFC8(mp);
         } else {
             u32 id = *p;
-            mp[1] = (u32)D_01B00978;
+            register u32 ha1 __asm__("$5") = 0x01B00000;
+            __asm__("" : "+r"(ha1));
+            mp[1] = ha1 + 0x0978;
             msg.w[2] = id;
             msg.w[0] = (u32)obj->subD0;
             msg.b[12] = 0;
@@ -234,8 +238,8 @@ again:
         func_01B0E6D0(mp);
 
         msg.w[0] = (u32)obj->sub570;
-        mp[1] = (u32)D_01B00978;
         mp[2] = (u32)D_01B00750;
+        mp[1] = (u32)D_01B00978;
         msg.w[3] = (u32)obj->sub2D0;
         msg.w[4] = (u32)obj->sub3C0;
         msg.w[5] = (u32)obj->sub330;
@@ -267,8 +271,8 @@ again:
         func_01B0E6D0(mp);
 
         msg.w[0] = (u32)obj->sub6C0;
-        mp[1] = (u32)D_01B00978;
         mp[2] = (u32)D_01B00750;
+        mp[1] = (u32)D_01B00978;
         msg.w[3] = (u32)obj->sub300;
         msg.w[4] = (u32)obj->sub3F0;
         msg.w[5] = (u32)obj->sub360;
@@ -323,21 +327,40 @@ again:
         msg.w[0] = (u32)obj->sub810;
         func_01B0CB98(mp);
         {
-            float fz = 0.0f;
+            register float fz __asm__("$f1") = 0.0f;
+            register void *a0p __asm__("$4");
+            register float f255 __asm__("$f0");
+            register float f64 __asm__("$f2");
+            register float f05 __asm__("$f3");
             __asm__ volatile("" : "+f"(fz));
-            obj->f830 = 255.0f;
-            obj->f83C = 64.0f;
+            a0p = mp;
+            f255 = 255.0f;
+            f64 = 64.0f;
+            __asm__ volatile("" : "+r"(a0p), "+f"(f255), "+f"(f64));
+            obj->f830 = f255;
+            __asm__ volatile("" : : "m"(obj->f830));
+            obj->f83C = f64;
+            __asm__ volatile("" : : "m"(obj->f83C));
             obj->f84C = fz;
-            obj->f838 = 255.0f;
-            obj->f834 = 255.0f;
+            __asm__ volatile("" : : "m"(obj->f84C));
+            obj->f838 = f255;
+            __asm__ volatile("" : : "m"(obj->f838));
+            obj->f834 = f255;
+            __asm__ volatile("" : : "m"(obj->f834));
             obj->f848 = fz;
+            __asm__ volatile("" : : "m"(obj->f848));
             obj->f844 = fz;
+            __asm__ volatile("" : : "m"(obj->f844));
             obj->f840 = fz;
+            __asm__ volatile("" : : "m"(obj->f840));
+            f05 = 0.05f;
+            __asm__ volatile("" : "+f"(f05));
+            msg.w[0] = (u32)obj->sub810;
+            ((float *)mp)[1] = f05;
+            __asm__ volatile("" : : "m"(((float *)mp)[1]));
+            mp[2] = 1;
+            func_01B0CDF0(a0p);
         }
-        msg.w[0] = (u32)obj->sub810;
-        ((float *)mp)[1] = 0.05f;
-        mp[2] = 1;
-        func_01B0CDF0(mp);
         obj->state = 10;
         goto again;
     }
@@ -374,10 +397,17 @@ again:
         goto again;
 
     case 10000: {
-        u32 flags = obj->w888 & 0x4E20;
-        flags &= obj->w14A8;
-        flags &= obj->wE98;
-        flags &= obj->w58F8;
+        register u32 v1_888 __asm__("$3") = obj->w888;
+        register u32 flags __asm__("$17");
+        register u32 v0_tmp __asm__("$2") = obj->w14A8;
+        register u32 a0_e98 __asm__("$4");
+        register u32 v1_58f8 __asm__("$3");
+        flags = v1_888 & 0x4E20;
+        v0_tmp = flags & v0_tmp;
+        a0_e98 = obj->wE98;
+        v0_tmp &= a0_e98;
+        v1_58f8 = obj->w58F8;
+        flags = v0_tmp & v1_58f8;
         if (flags != 0) {
             m1 = obj->subD0;
             func_01B0F170(&m1);

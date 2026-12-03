@@ -77,31 +77,31 @@ void func_01B054A0(Obj54A0 *s1, void *a1)
     void **q;
     s32 one;
     s32 flag;
-    u8 *sub418;
-    u8 *sub430;
+    register u8 *sub29e0 __asm__("$20");
+    register u8 *p830 __asm__("$22");
     void *r9;
     void *r4;
 
     p = &u.m;
+    one = 1;
+    __asm__("" : "+r"(one));
     u.m.p00 = s1->sub400;
     p->p04 = D_01B04EB8;
     u.m.p08 = s1;
-    sub418 = s1->sub418;
+    sub29e0 = s1->sub29E0;
     func_01B15FB8(p);
     u.m.p00 = D_01B00A60;
     u.m.p04 = s1->sub400;
     func_01B163C0(p);
-    one = 1;
     s1->w2B3C = one;
 
-    u.m.p00 = sub418;
+    u.m.p00 = s1->sub418;
     p->p04 = D_01B05310;
     u.m.p08 = s1;
-    sub430 = s1->sub430;
     func_01B15FB8(p);
     flag = one;
     u.m.p00 = D_01B00A60;
-    u.m.p04 = sub418;
+    u.m.p04 = s1->sub418;
     func_01B163C0(p);
     s1->w2B40 = 0;
 
@@ -118,22 +118,23 @@ void func_01B054A0(Obj54A0 *s1, void *a1)
     func_01B107A0(p);
 
     q = u.b.w;
-    u.b.w[0] = s1->sub29E0;
+    u.b.w[0] = sub29e0;
     q[3] = D_01B011B0;
     u.b.w[4] = s1->sub29B0;
     u.b.w[5] = s1->sub2980;
     q[1] = D_01B00A78;
-    q[2] = D_01B00830;
+    p830 = D_01B00830;
+    q[2] = p830;
     func_01B12030(q);
 
     p->p04 = D_01B00A78;
     u.m.u0C.h.h0 = 64;
-    u.m.p10 = s1->sub29E0;
+    u.m.p10 = sub29e0;
     u.m.u0C.h.h2 = 16;
     p->p18 = D_01B01380;
     u.m.p08 = s1;
     u.m.p1C = D_01B00A40;
-    u.m.p00 = sub430;
+    u.m.p00 = s1->sub430;
     u.m.p14 = a1;
     func_01B0A618(p);
 
@@ -144,11 +145,11 @@ void func_01B054A0(Obj54A0 *s1, void *a1)
     }
     r9 = func_002B49A0(D_01B00668, 9, 0);
     r4 = func_002B49A0(D_01B00668, 4, 0);
-    p->p08 = D_01B00830;
+    p->p08 = p830;
     u.m.p00 = s1->sub540;
     p->p04 = D_01B00AB8;
     u.m.p18 = r4;
-    u.m.u0C.p = sub430;
+    u.m.u0C.p = s1->sub430;
     u.m.p1C = (void *)flag;
     u.m.p14 = r9;
     u.m.p10 = a1;

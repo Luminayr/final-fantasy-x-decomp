@@ -122,19 +122,19 @@ void func_01B09360(Node9360 *s2)
     }
 
     {
+        s32 m;
         TrailObj9360 *s0 = s2->p924;
         mE0.p0 = s0;
         func_01B0B508(&mE0);
-        n = s0->h26;
+        m = s0->h26;
+        if (m >= 16) {
+            m = 16;
+        } else if (m < 2) {
+            return;
+        }
+        fn = (float)m;
+        n = m - 1;
     }
-    if (n >= 16) {
-        n = 16;
-    } else if (n < 2) {
-        return;
-    }
-
-    fn = (float)n;
-    n--;
     func_002DD0B0(v50, s2->p928 + 0xD0);
     func_002DCE38(mat60, D_01B00A00, s2->p920 + 0xA0);
     func_002DCE38(matA0, D_01B00980, s2->p920 + 0xA0);
@@ -185,6 +185,9 @@ void func_01B09360(Node9360 *s2)
     func_002DD0B0(vtx_base, v50);
 
     {
+        s32 next_idx;
+        u16 *cnts = mE0.cnt;
+        float (**ptrs)[4] = mE0.ptr;
         float (**ptr_p)[4] = &mE0.ptr[1];
         u16 *cnt_p = &mE0.cnt[1];
         for (i = 1; i >= 0; i--, ptr_p--, cnt_p--) {
@@ -203,51 +206,54 @@ void func_01B09360(Node9360 *s2)
                 prev1 = t0 | t1;
                 src = (*ptr_p) + cnt - 1;
                 i--;
-                idx = 0;
+                next_idx = 1;
                 goto first_copy;
             }
         }
-    }
-    goto finish;
+        goto finish;
 
-    while (i >= 0) {
-        cnt = mE0.cnt[i];
-        src = mE0.ptr[i] + cnt - 1;
-        if (cnt <= 0) {
-            i--;
-            continue;
-        }
-        i--;
-        while (cnt > 0 && n > 0) {
-            u32 t0, t1;
-            n--;
-            strip->col0 = prev0;
-            strip->col1 = prev1;
-            t0 = (u32)(c0[0] + dc0[0] * fn);
-            t0 |= (u32)(c0[3] + dc0[3] * fn * alpha) << 24;
-            t1 = (u32)(c0[2] + dc0[2] * fn) << 16;
-            t1 |= (u32)(c0[1] + dc0[1] * fn) << 8;
-            prev0 = t0 | t1;
-            t0 = (u32)(c1[0] + dc1[0] * fn);
-            t0 |= (u32)(c1[3] + dc1[3] * fn * alpha) << 24;
-            t1 = (u32)(c1[2] + dc1[2] * fn) << 16;
-            t1 |= (u32)(c1[1] + dc1[1] * fn) << 8;
-            prev1 = t0 | t1;
-            strip->col2 = prev0;
-            strip->col3 = prev1;
-            strip->h10 = 0;
-            strip->h12 = idx;
-            strip->h14 = 0;
-            strip->h16 = idx + 1;
-            strip++;
+        while (i >= 0) {
+            cnt = cnts[i];
+            src = ptrs[i] + cnt - 1;
+            if (cnt > 0) {
+                i--;
+                while (n > 0) {
+                    u32 t0, t1;
+                    n--;
+                    strip->col0 = prev0;
+                    strip->col1 = prev1;
+                    t0 = (u32)(c0[0] + dc0[0] * fn);
+                    t0 |= (u32)(c0[3] + dc0[3] * fn * alpha) << 24;
+                    t1 = (u32)(c0[2] + dc0[2] * fn) << 16;
+                    t1 |= (u32)(c0[1] + dc0[1] * fn) << 8;
+                    prev0 = t0 | t1;
+                    t0 = (u32)(c1[0] + dc1[0] * fn);
+                    t0 |= (u32)(c1[3] + dc1[3] * fn * alpha) << 24;
+                    t1 = (u32)(c1[2] + dc1[2] * fn) << 16;
+                    t1 |= (u32)(c1[1] + dc1[1] * fn) << 8;
+                    prev1 = t0 | t1;
+                    strip->col2 = prev0;
+                    strip->col3 = prev1;
+                    strip->h10 = 0;
+                    strip->h12 = idx;
+                    strip->h14 = 0;
+                    next_idx = idx + 1;
+                    strip->h16 = next_idx;
+                    strip++;
 first_copy:
-            vtx += 4;
-            idx++;
-            func_002DD0B0(vtx, src);
-            src--;
-            vtx[3] = 1.0f;
-            cnt--;
-            fn -= 1.0f;
+                    vtx += 4;
+                    idx = next_idx;
+                    func_002DD0B0(vtx, src);
+                    src--;
+                    vtx[3] = 1.0f;
+                    fn -= 1.0f;
+                    if (--cnt <= 0) {
+                        break;
+                    }
+                }
+            } else {
+                i--;
+            }
         }
     }
 

@@ -239,8 +239,7 @@ retry:
             cam->f1DC = height;
             cam->f1A4 = offset;
             cam->f238 = invScale * -90000.0f;
-            base9 = D_01B00000;
-            *(s32 *)(base9 + 0x1578) = 0;
+            D_01B01578 = 0;
             cam->p15C = resource;
             u20.m2.p0 = D_01B012E0;
             D_01B01574 = state;

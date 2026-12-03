@@ -52,25 +52,25 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     void *msg[10]; /* sp+0x10 */
                    /* sp+0x20 */
     void **p0;
-    void **p1;
-    u8 *volatile sub350 = s0->sub350;
+    register float f20 __asm__("$f20");
 
     p0 = msg;
-    msg[0] = s0;
     p0[1] = D_01B04FB0;
+    msg[0] = s0;
     msg[2] = s0;
 
     func_01B108C0(p0);
 
+    f20 = 1.0f;
     msg[0] = D_01B008D0;
     msg[1] = s0;
     func_01B10CC8(p0);
 
-    msg[0] = sub350;
+    msg[0] = s0->sub350;
     p0[1] = D_01B008E8;
     func_01B0B7B0(p0);
 
-    tmp[3] = 1.0f;
+    tmp[3] = f20;
     tmp[0] = (float)(1 - (s6 << 1)) * 1500.0f;
     tmp[1] = 0.0f;
     tmp[2] = -1500.0f;
@@ -88,23 +88,53 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     p0[1] = D_01B008E8;
     func_01B0B7B0(p0);
 
-    s0->v340[3] = 1.0f;
-    s0->v340[1] = 0.4f;
-    s0->v340[2] = -0.5f;
-    s0->v340[0] = (1.0f - (float)s6 * 2.0f) * 0.82f;
+    {
+        register float f0 __asm__("$f0") = (float)s6;
+        register float f1 __asm__("$f1");
+        register float f2 __asm__("$f2");
+        register float f3 __asm__("$f3");
+        register void *v0 __asm__("$2");
+        register void **v1 __asm__("$3");
+        register void **a0p __asm__("$4");
+        __asm__ volatile("" : "+f"(f20), "+f"(f0));
+        s0->v340[3] = f20;
+        f1 = 0.4f;
+        __asm__ volatile("" : "+f"(f1) : "m"(s0->v340[3]));
+        v0 = s0->sub30;
+        __asm__ volatile("" : "+r"(v0));
+        f2 = -0.5f;
+        __asm__ volatile("" : "+f"(f2));
+        v1 = msg + 4;
+        __asm__ volatile("" : "+r"(v1));
+        f0 = f0 + f0;
+        __asm__ volatile("" : "+f"(f0));
+        f3 = 0.82f;
+        __asm__ volatile("" : "+f"(f3));
+        s0->v340[1] = f1;
+        a0p = v1;
+        __asm__ volatile("" : "+r"(a0p) : "m"(s0->v340[1]));
+        s0->v340[2] = f2;
+        f20 = f20 - f0;
+        __asm__ volatile("" : "+f"(f20) : "m"(s0->v340[2]));
+        msg[6] = s0->sub2F0;
+        __asm__ volatile("" : : "m"(msg[6]));
+        msg[4] = v0;
+        __asm__ volatile("" : : "m"(msg[4]));
+        v1[1] = D_01B008E8;
+        __asm__ volatile("" : : "m"(v1[1]));
+        f20 = f20 * f3;
+        __asm__ volatile("" : "+f"(f20));
+        msg[7] = s0->sub320;
+        msg[8] = s7;
+        msg[9] = 0;
+        __asm__ volatile("" : "+f"(f20) : "m"(msg[9]));
+        s0->v340[0] = f20;
+        func_01B06338(a0p);
+    }
 
-    p1 = msg + 4;
-    msg[4] = s0->sub30;
-    p1[1] = D_01B008E8;
-    msg[6] = s0->sub2F0;
-    msg[7] = s0->sub320;
-    msg[8] = s7;
-    msg[9] = 0;
-    func_01B06338(p1);
-
-    msg[0] = s0->sub190;
     p0[1] = D_01B008E8;
-    msg[2] = sub350;
+    msg[0] = s0->sub190;
+    msg[2] = s0->sub350;
     msg[3] = s0->sub320;
     msg[4] = s7;
     p0[5] = (void *)1;
