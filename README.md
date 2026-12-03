@@ -7,14 +7,14 @@ with compiled code that matches the original game.
 
 | Part | Files | Code in C | Decompilable C | Functions in C |
 |---|---:|---:|---:|---:|
-| Main ELF | 1 | 80.04% | 94.23% | 10,986 / 11,612 (94.61%) |
-| Completed overlays | 342 | 100% | 100% | 342 / 584 full (+214 with only policy assembly remaining = 556 / 584) |
-| Partially decompiled overlays | 242 | 71.87% | 98.39% | 72.65% distinct bytes across all overlays (90.83% decompilable distinct) |
-| IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 93.11% | 94.02% | 415 / 422 (98.34%) — 185 C89 units (`binutils 2.9.1`, zero `.s` shims); + 24 SDK IRX |
+| Main ELF | 1 | 80.33% | 94.52% | 11,000 / 11,612 (94.73%) |
+| Completed overlays | 343 | 100% | 100% | 343 / 584 full (+218 with only policy assembly remaining = 561 / 584) |
+| Partially decompiled overlays | 241 | 71.76% | 98.45% | 73.02% distinct bytes across all overlays (91.28% decompilable distinct) |
+| IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 97.23% | 98.19% | 418 / 422 (99.05%) — 188 C89 units (`binutils 2.9.1`, zero `.s` shims); + 24 SDK IRX |
 | VU1 (`.vutext`) | 2 | 100% | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) |
 
-**About 83.65% of known EE code** (**98.68%** excluding handwritten policy assembly) by code size across Main ELF + 584 battle-effect overlays.
-All 584 overlays combined are **84.08%** matched in C (**99.2130%** of decompilable overlay code, excluding 2.64 MB of handwritten VU0/MMI policy assembly). **556 / 584 = 95.2%** of containers have zero open C bytes.
+**About 83.71% of known EE code** (**98.75%** excluding handwritten policy assembly) by code size across Main ELF + 584 battle-effect overlays.
+All 584 overlays combined are **84.12%** matched in C (**99.2518%** of decompilable overlay code, excluding 2.64 MB of handwritten VU0/MMI policy assembly). **561 / 584 = 96.1%** of containers have zero open C bytes.
 Overlay sizes and function counts are estimates; shared code counts in each overlay. See the [IOP & VU1 inventory](docs/IOP_VU_INVENTORY.md) and visual [code map](docs/codemap.svg).
 
 Every one of the 584 known overlays now has matching C code.
