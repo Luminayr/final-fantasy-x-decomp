@@ -1314,7 +1314,228 @@ void func_00109BF8(void *arg0) {
     (*(float *)((u8 *)(arg0) + (0x4E4))) = (float) (*(float *)((u8 *)(saved_reg_gp) + (-0x7E90)));
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_1074A8", Ch_Mouth);
+typedef struct {
+    s8 b00;
+    u8 pad01[7];
+    s16 h08;
+    s16 h0A;
+    u8 pad0C;
+    u8 b0D;
+    u8 pad0E;
+    u8 b0F;
+} MouthWork;
+
+typedef struct {
+    u8 pad00[0x42];
+    s8 b42;
+    s8 b43;
+    float f44;
+    float f48;
+    float f4C;
+} MouthInfo;
+
+typedef struct {
+    u8 pad00[0xF0];
+    float fF0;
+    float fF4;
+    float fF8;
+    u8 padFC[0x44];
+} MouthElem;
+
+extern u8 D_00303640[];
+
+void Ch_Mouth(Chr *chr)
+{
+    MouthWork *m = (MouthWork *)((u8 *)chr + 0x4E0);
+    s32 elem_idx;
+
+    switch (D_00303636) {
+    case 1:
+    case 3:
+        break;
+    case 2:
+        goto close_mouth;
+    default:
+        if (m->b00 == 0) {
+            goto close_mouth;
+        }
+        break;
+    }
+
+    if (m->b0D == 0) {
+        m->h0A = func_002EFD78() >> 5;
+        if (m->h0A < 0) {
+            m->h0A = -m->h0A;
+        }
+        m->h0A = (m->h0A % 100) - 30;
+        if (m->h0A < 0) {
+            m->h0A = 0;
+        }
+        goto pick_rand;
+    close_mouth:
+        if (m->h08 == m->h0A && m->h08 == 0) {
+            return;
+        }
+        m->h0A = 0;
+    pick_rand:
+        m->b0D = ((func_002EFD78() >> 5) & 3) + 1;
+        {
+            register u32 r __asm__("$4") = (u8)(func_002EFD78() >> 5);
+            m->b0F = (r % 20) + 1;
+        }
+    }
+
+    if (D_00303636 == 1) {
+        m->h0A = D_00303640[D_00303637];
+    }
+    m->b0D--;
+
+    if (m->h08 != m->h0A) {
+        if (m->h08 > m->h0A) {
+            m->h08 -= m->b0F;
+            if (m->h08 < m->h0A) {
+                m->h08 = m->h0A;
+            }
+        } else {
+            m->h08 += m->b0F;
+            if (m->h08 > m->h0A) {
+                m->h08 = m->h0A;
+            }
+        }
+    }
+
+    elem_idx = Ch_OptposGetElement(chr, 0xD, 0);
+    if (elem_idx != 0) {
+        register u8 *gp __asm__("$28");
+        register float pi __asm__("$f3");
+        register float ang2 __asm__("$f2");
+        MouthElem *elem = *(MouthElem **)((u8 *)chr + 0x320) + elem_idx;
+        MouthInfo *info = *(MouthInfo **)((u8 *)chr + 0x1D0);
+        register float f44 __asm__("$f4");
+        register float f48 __asm__("$f0");
+        register float f4C __asm__("$f1");
+        register float neg_pi __asm__("$f0");
+        float ang;
+
+        {
+            register float deg __asm__("$f2");
+            register float a __asm__("$f1");
+            register float prod __asm__("$f0");
+            deg = (float)m->h08;
+            deg /= 10.0f;
+            if (info->b43 != 0) {
+                deg = -deg;
+            }
+            pi = *(float *)(gp - 0x7E8C);
+            prod = deg * pi;
+            a = prod / 180.0f;
+            if (a > pi) {
+                do {
+                    a -= *(volatile float *)(gp - 0x7E88);
+                } while (a > pi);
+            }
+            __asm__ volatile("" : "+r"(gp), "+r"(info));
+            neg_pi = *(float *)(gp - 0x7E84);
+            if (a < neg_pi) {
+                register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E80);
+                do {
+                    a += two_pi;
+                } while (a < neg_pi);
+            }
+            ang = a;
+        }
+
+        f44 = info->f44;
+        ang2 = ang;
+        elem->fF0 = f44;
+        f48 = info->f48;
+        elem->fF4 = f48;
+        f4C = info->f4C;
+        elem->fF8 = f4C;
+        switch (info->b42) {
+        case 0:
+            {
+                register float tmp __asm__("$f1");
+                register float sum __asm__("$f0") = f44 + ang2;
+                __asm__ volatile("" : "+r"(gp));
+                pi = *(float *)(gp - 0x7E7C);
+                tmp = ang2;
+                elem->fF0 = sum;
+                if (tmp > pi) {
+                    float two_pi = *(float *)(gp - 0x7E78);
+                    do {
+                        tmp -= two_pi;
+                    } while (tmp > pi);
+                }
+                __asm__ volatile("" : "+r"(gp));
+                neg_pi = *(float *)(gp - 0x7E74);
+                if (tmp < neg_pi) {
+                    register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E70);
+                    do {
+                        tmp += two_pi;
+                    } while (tmp < neg_pi);
+                }
+            }
+            break;
+        case 1:
+            {
+                register float tmp __asm__("$f1");
+                register float sum __asm__("$f0");
+                pi = *(float *)(gp - 0x7E6C);
+                sum = f48 + ang2;
+                __asm__ volatile("" : "+f"(sum));
+                tmp = ang2;
+                elem->fF4 = sum;
+                if (tmp > pi) {
+                    float two_pi = *(float *)(gp - 0x7E68);
+                    do {
+                        tmp -= two_pi;
+                    } while (tmp > pi);
+                }
+                __asm__ volatile("" : "+r"(gp));
+                neg_pi = *(float *)(gp - 0x7E64);
+                if (tmp < neg_pi) {
+                    register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E60);
+                    do {
+                        tmp += two_pi;
+                    } while (tmp < neg_pi);
+                }
+            }
+            break;
+        case 2:
+            {
+                register float tmp __asm__("$f1");
+                register float sum __asm__("$f0") = f4C + ang2;
+                pi = *(float *)(gp - 0x7E5C);
+                tmp = ang2;
+                elem->fF8 = sum;
+                if (tmp > pi) {
+                    float two_pi = *(float *)(gp - 0x7E58);
+                    do {
+                        tmp -= two_pi;
+                    } while (tmp > pi);
+                }
+                __asm__ volatile("" : "+r"(gp));
+                neg_pi = *(float *)(gp - 0x7E54);
+                if (tmp < neg_pi) {
+                    register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E50);
+                    do {
+                        tmp += two_pi;
+                    } while (tmp < neg_pi);
+                }
+            }
+            break;
+        }
+    }
+
+    if (*(s32 *)((u8 *)chr + 0x708) != 0) {
+        if (m->h08 > D_00303638) {
+            tex_anim_pos_set(*(s32 *)((u8 *)chr + 0x70C), 1, 0);
+        } else {
+            tex_anim_pos_set(*(s32 *)((u8 *)chr + 0x70C), 1, 1);
+        }
+    }
+}
 
 void _m2c_Ch_ElemCalcQuaternion_Sg_MatrixToQuaternion(void *, s32 *) __asm__("Sg_MatrixToQuaternion");
 void _m2c_Ch_ElemCalcQuaternion_Sg_QuaternionSlerp(s32 *, s32 *, s32 *, float) __asm__("Sg_QuaternionSlerp");
