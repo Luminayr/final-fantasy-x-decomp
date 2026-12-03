@@ -1,4 +1,3 @@
-/* Unmatched work in progress. ee-gcc2.96 -O2 -Btools/cc/ee-as-delay/. Original 404 B, compiled 404 B. */
 #include "common.h"
 
 extern float D_01B04680[4][4], D_01B046C0[4][4];
@@ -56,19 +55,19 @@ void func_01B01700(float f20)
     D_01B00E90.b19 = 0x1E;
     D_01B00E90.b1A = 0x32;
     D_01B00E90.b1B = (u8)(u32)(f20 * 128.0f);
-    D_01B00E90.p24 = D_01B046C0;
-    D_01B00E90.b4C = 0x80;
-    D_01B00E90.b08 = 0x44;
     D_01B00E90.b1F = 0;
     D_01B00E90.b1E = 0;
     D_01B00E90.b1D = 0;
     D_01B00E90.b1C = 0;
     D_01B00E90.p28 = D_01B046C0;
+    D_01B00E90.p24 = D_01B046C0;
+    D_01B00E90.b4C = 0x80;
+    D_01B00E90.b08 = 0x44;
     D_01B00E90.b4D = 0;
     D_01B00E90.b09 = 0;
     D_01B00E90.p04 = D_01B00854;
-    D_01B00E90.w10 = D_01B00F00;
     D_01B00E90.w14 = D_01B00F04;
-    D_01B00F00 = D_01B00F00 + D_01B00F08 + D_01B00F0C;
+    D_01B00E90.w10 = D_01B00F00;
+    *(volatile int *)&D_01B00F00 = D_01B00F00 + D_01B00F08 + D_01B00F0C;
     func_002B7CE8(D_01B00828, &D_01B00E90, D_01B00AF0, 0, 0, s1, D_01B04680, 0.0f);
 }
