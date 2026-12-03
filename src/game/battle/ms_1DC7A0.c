@@ -111,7 +111,130 @@ int func_001DCAA0(int id)
     return -1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1DC7A0", func_001DCAD8);
+typedef struct {
+    u8 pad0[0x2D];
+    u8 b2D;
+    u8 b2E;
+    u8 b2F;
+    u8 b30;
+    u8 b31;
+    u16 h32[7][2][8];
+} W5DropTbl;
+
+typedef struct {
+    u16 h0;
+    u8 b2;
+    u8 b3;
+    u8 b4;
+    u8 b5;
+    u8 b6;
+    u8 b7;
+    u8 b8;
+    u8 b9;
+    u8 bA;
+    u8 bB;
+    u16 h0C;
+    u16 h0E[4];
+} W5RecFull;
+
+int func_001DCAD8(int chr_id, W5DropTbl *tbl, BtlChr *c)
+{
+    int n = func_001DCA38(c);
+
+    if (n >= 0) {
+        int joined = 0;
+        int i;
+        int owner;
+        int rnd;
+        int cnt;
+        int r1;
+        int r2;
+        int num_abil;
+        int slots;
+        u16 a;
+        W5RecFull *r = (W5RecFull *)((u8 *)c + (n * 0x16 + 0xFE));
+        u16 *abil_base;
+        u16 *abil_tbl;
+        int is_ply;
+
+        r->b2 = 1;
+        r->b3 = 0;
+        i = 0;
+        is_ply = chr_id < 7;
+        abil_base = &tbl->h32[0][0][0];
+        for (; i < 7; i++) {
+            if (MsGetSavePlyJoined(i)) {
+                joined++;
+            }
+        }
+        if (is_ply) {
+            joined += 3;
+            owner = chr_id;
+        } else {
+            owner = 0;
+        }
+        rnd = brnd(12) % joined;
+        cnt = 0;
+        for (i = 0; i < 7; i++) {
+            if (MsGetSavePlyJoined(i)) {
+                cnt++;
+                if (cnt > rnd) {
+                    owner = i;
+                    break;
+                }
+            }
+        }
+        r->b4 = owner;
+        r->b5 = brnd(12) & 1;
+        r->b6 = 0xFF;
+        r->b8 = tbl->b2E;
+        r->b9 = tbl->b30;
+        r->bA = tbl->b2F;
+        r1 = (brnd(12) & 7) + 1;
+        r2 = (brnd(12) & 7) + 1;
+        r->bB = MsCheckRange((tbl->b2D + r1 - 5) / 4, 1, 4);
+        abil_tbl = abil_base + ((r->b4 << 4) + (r->b5 << 3));
+        num_abil = (tbl->b31 + r2 - 5) / 8;
+        slots = 0;
+        a = abil_tbl[0];
+        if (slots < r->bB) {
+            if (a != 0) {
+                r->h0E[0] = a;
+                slots = 1;
+            }
+        }
+        for (; num_abil > 0; num_abil--) {
+            int idx;
+
+            if (slots < r->bB) {
+                idx = (brnd(13) % 7) + 1;
+                a = abil_tbl[idx];
+                if (a != 0) {
+                    int g = func_001DCAA0(a);
+
+                    for (i = 0; i < slots; i++) {
+                        if (func_001DCAA0(r->h0E[i]) == g) {
+                            a = 0;
+                            break;
+                        }
+                    }
+                    if (a != 0) {
+                        r->h0E[slots++] = a;
+                    }
+                }
+            } else {
+                break;
+            }
+        }
+        for (; slots < 4; slots++) {
+            r->h0E[slots] = 0xFF;
+        }
+        r->h0 = MsWeaponNameNum((W5Rec *)r);
+        MsWeaponName(r->h0, r->b4, 0, &r->h0C);
+        return 0;
+    }
+    return -1;
+}
 
 void MsSetWeaponName(W5Rec *r)
 {
