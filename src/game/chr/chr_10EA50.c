@@ -425,7 +425,95 @@ s32 func_0010F308(QwPkt *pkt, s32 mode)
     return ret;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/chr_10EA50", func_0010F468);
+typedef struct {
+    u64 NLOOP : 15;
+    u64 EOP : 1;
+    u64 id : 14;
+    u64 pad1 : 16;
+    u64 PRE : 1;
+    u64 PRIM : 11;
+    u64 FLG : 2;
+    u64 NREG : 4;
+    u64 REGS0 : 4;
+    u64 REGS1 : 4;
+    u64 REGS2 : 4;
+    u64 REGS3 : 4;
+    u64 REGS4 : 4;
+    u64 REGS5 : 4;
+    u64 REGS6 : 4;
+    u64 REGS7 : 4;
+    u64 REGS8 : 4;
+    u64 REGS9 : 4;
+    u64 REGS10 : 4;
+    u64 REGS11 : 4;
+    u64 REGS12 : 4;
+    u64 REGS13 : 4;
+    u64 REGS14 : 4;
+    u64 REGS15 : 4;
+} ChrGifTag;
+
+void func_0010F468(u8 *dst)
+{
+    ChrGifTag tag0;
+    ChrGifTag tag1;
+    ChrGifTag tag2;
+    ChrGifTag tag3;
+    u32 rgba[4];
+    u32 reg[4];
+    s32 flag;
+
+    *(u_long128 *)&tag0 = 0;
+    tag0.NLOOP = 1;
+    tag0.EOP = 0;
+    tag0.PRE = 0;
+    tag0.FLG = 0;
+    tag0.NREG = 2;
+    tag0.REGS0 = 1;
+    tag0.REGS1 = 0xE;
+
+    *(u_long128 *)&tag2 = 0;
+    *(u_long128 *)&tag1 = 0;
+
+    rgba[0] = *(u8 *)&D_0057EB46;
+    rgba[1] = *(u8 *)&D_0057EB47;
+    rgba[2] = *(u8 *)&D_0057EB48;
+    rgba[3] = 0xFF;
+
+    reg[0] = ((u8)D_0057EB49 != 0) ? 2 : 0;
+    reg[2] = 0x22;
+
+    flag = D_0057EB43;
+    if (*(u8 *)&D_0057EB46 != 0 || *(u8 *)&D_0057EB47 != 0 || *(u8 *)&D_0057EB48 != 0) {
+        flag = 0;
+    }
+
+    tag2.NLOOP = 0;
+    tag2.EOP = 0;
+    tag2.PRE = 1;
+    tag2.PRIM = (flag != 0) ? 0x350 : 0x200;
+    tag2.FLG = 0;
+    tag2.NREG = 2;
+    tag2.REGS0 = 3;
+    tag2.REGS1 = 4;
+
+    tag3 = tag2;
+    tag2.PRIM |= 0xC;
+    tag3.PRIM |= 0xB;
+
+    tag1.NLOOP = 1;
+    tag1.EOP = 1;
+    tag1.PRE = 0;
+    tag1.FLG = 0;
+    tag1.NREG = 1;
+    tag1.REGS0 = 0xE;
+
+    *(u_long128 *)(dst + 0x170) = *(u_long128 *)&tag0;
+    *(u_long128 *)(dst + 0x180) = *(u_long128 *)rgba;
+    *(u_long128 *)(dst + 0x190) = *(u_long128 *)reg;
+    *(u_long128 *)(dst + 0x1A0) = *(u_long128 *)&tag1;
+    *(u_long128 *)(dst + 0x1B0) = *(u_long128 *)&tag2;
+    *(u_long128 *)(dst + 0x1C0) = *(u_long128 *)&tag3;
+}
 
 void func_002DCE80(void *a, void *b, void *c);
 
