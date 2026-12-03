@@ -6,6 +6,41 @@
 #undef D_0078BC90
 #include "ffx/u5.h"
 
+/*
+ * Adapted from the ICO decompilation (third-party code; notice below).
+ *
+ * func_002DDED8 (scePadPortOpen) is adapted from the ICO decompilation's
+ * sce/libpad/libpad.c: renamed to this project's names and written with this
+ * unit's existing types.
+ * The notice applies to these parts only; it does not relicense the rest of
+ * this file or the repository.
+ *
+ * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
+ * LICENSE sha256 5863dd400e983ed3da8f00cca4ed44da13df942968a806a6d7834d2f7ca3547a
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 the ico decompilation contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 typedef struct SndSlotFull {
     SndVoice *v;
     s32 *p04;
@@ -150,7 +185,60 @@ s32 func_002DDE58(void) {
     return a3;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libpad/libpad", func_002DDED8);
+extern char D_00576AA0[];
+extern char D_00576AD0[];
+extern int D_0078BD80[2][4][16];
+
+s32 func_002DDED8(s32 port, s32 slot, u8 *buf)
+{
+    int ret;
+    int val;
+    int i;
+    char *p;
+    int *q;
+
+    if (((unsigned int)buf & 0x3F) != 0) {
+        if (D_00566344 != 0) {
+            func_002EF240(D_00576AA0, buf);
+        }
+        return 0;
+    }
+    if (D_0078BC90[port][slot].w10 == 1) {
+        if (D_00566344 != 0) {
+            func_002EF240(D_00576AD0, port, slot);
+        }
+        return 0;
+    }
+    p = (char *)buf;
+    for (i = 0; i < 2; i++) {
+        *(int *)(p + 0x58) = 0;
+        p[0x70] = 5;
+        p[0x71] = 2;
+        p[0x67] = 0;
+        func_002EF0D0(p, 0xFF, 0x20);
+        *(int *)(p + 0x60) = 0;
+        p += 0x80;
+    }
+    D_0078BF80[0] = 1;
+    D_0078BF80[1] = port;
+    D_0078BF80[2] = slot;
+    D_0078BF80[4] = (int)buf;
+    ret = func_002FB4C8(D_0078BC40, 1, 0, D_0078BF80, 0x80, D_0078BF80, 0x80, 0, 0);
+    if (ret < 0) {
+        return 0;
+    }
+    q = D_0078BD80[port][slot];
+    /* DEBT(TYPE): reply word 5 and the slot's w08 hold the IOP-side buffer address. They are read and stored as
+     * pointers: an int store here would alias the int stores below and fix a different store order. */
+    val = (int)*(void **)&D_0078BF80[5];
+    D_0078BC90[port][slot].w10 = 1;
+    *(s32 **)&D_0078BC90[port][slot].w08 = (s32 *)val;
+    D_0078BC90[port][slot].v = (SndVoice *)buf;
+    D_0078BC90[port][slot].p04 = q;
+    q[0] = 0;
+    D_0078BC90[port][slot].w0C = 0;
+    return D_0078BF80[3];
+}
 
 int func_002DE0C0(int a, int b)
 {
