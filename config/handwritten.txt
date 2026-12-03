@@ -82,6 +82,8 @@ func_00171004 mmi
 func_00171090 mmi
 func_001710D4 mmi,sdk
 func_0017135C mmi,sdk
+func_00171530 convention handwritten stack-switching call (sets $sp with lw/addu, uses $s0 without saving it, $at as live var)
+func_00171568 convention handwritten (uses $at as live var)
 func_00175270 mmi
 func_00176778 cop2
 func_0017BE90 mmi
