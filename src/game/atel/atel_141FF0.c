@@ -130,7 +130,103 @@ typedef struct ObjNodeR_Bits2 {
     u16 h14;
 } ObjNodeR_Bits2;
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_141FF0", func_001422A0);
+int func_001422A0(Req142 *r, int x)
+{
+    int w4 = r->w4;
+    int w0 = r->w0;
+    int w8 = r->w8;
+    int w10 = r->w10;
+    int wC = r->wC;
+    Actor *a;
+    ObjNodeR_Bits2 *n;
+    int h14;
+    int h12;
+    int h10;
+    int type;
+
+    (void)x;
+    if (w4 == 0xFFFF) {
+        return 0;
+    }
+    a = AtelGetBasicWork(w4);
+    type = *(u8 *)*(void **)a;
+    if (type < 7) {
+        if (type >= 5) {
+            if (wC >= 2) {
+                wC = 1;
+            }
+        }
+    }
+    n = (ObjNodeR_Bits2 *)OBJR(a)->p88;
+    if (n == 0) {
+        func_0013AB38((int)a, 3);
+        return 0;
+    }
+    func_001421F8((NodeQ *)n);
+    if (((EvGameState *)D_0058E3D8)->a1F8 != 0) {
+        h14 = ((int *)r)[5];
+        h12 = ((int *)r)[6];
+        h10 = ((int *)r)[7];
+    } else {
+        ActorBind *s = func_0013C9C8(a, 0);
+
+        h14 = s->h40;
+        h12 = s->h3E;
+        h10 = s->h3C;
+    }
+    n->u0C.b.level = wC;
+    n->u0C.b.h0C = w4;
+    n->u0C.b.b0F = w8;
+    n->h08 = w10;
+    n->h14 = h14;
+    n->h12 = h12;
+    n->h10 = h10;
+    n->h0A = w0;
+    n->u0C.b.kind = 1;
+    n->u0C.b.flag = 1;
+    if (w8 == 3) {
+        func_001421B0((NodeQ *)&OBJR(a)->head80, (NodeQ *)n);
+    } else {
+        int lv = (n->u0C.w0C >> 16) & 0xF;
+        ObjNodeR_Bits2 *cur = (ObjNodeR_Bits2 *)OBJR(a)->head80;
+
+        if (cur == 0) {
+            ObjNodeR_Bits2 *head = (ObjNodeR_Bits2 *)&OBJR(a)->head80;
+
+            head->next = n;
+            n->prev = head;
+            n->next = 0;
+        } else {
+            for (; cur != 0; ) {
+                ObjNodeR_Bits2 *next = cur->next;
+
+                if (cur->u0C.b.b0F == 3) {
+                    func_00142190((NodeQ *)cur, (NodeQ *)n);
+                    break;
+                }
+                if (cur->u0C.b.level < lv) {
+                    func_00142190((NodeQ *)cur, (NodeQ *)n);
+                    break;
+                }
+                if (next == 0) {
+                    cur->next = n;
+                    n->prev = cur;
+                    n->next = 0;
+                    break;
+                }
+                cur = next;
+            }
+        }
+    }
+    if (((EvGameState *)D_0058E3D8)->h1A == 0 && w0 != 0xFFFF) {
+        Actor *src = AtelGetBasicWork(w0);
+
+        if (src->flags34.w & 0x10000000) {
+            a->flags34.w = (a->flags34.w & 0xF9FFFFFF) | 0x02000000;
+        }
+    }
+    return 1;
+}
 
 int AtelRegistSignal2(Req142 *r) {
     if (r->w4 == 0xFFFF) {
