@@ -78,7 +78,70 @@ int func_00300138(void)
     return 0;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/iopreset", func_00300170);
+/*
+ * Adapted from the ICO decompilation (third-party code; notice below).
+ *
+ * func_00300170 (sceSifRebootIop) is adapted from the ICO decompilation's
+ * sce/libkernl/iopreset.c: renamed to this project's names. The notice
+ * applies to this function only; it does not relicense the rest of this
+ * file or the repository.
+ *
+ * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
+ * LICENSE sha256 5863dd400e983ed3da8f00cca4ed44da13df942968a806a6d7834d2f7ca3547a
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 the ico decompilation contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+extern char D_00578D70[];
+extern char D_00578D80[];
+void func_002FAC88(int);
+void func_002FAE28(void);
+
+int func_00300170(const char *img)
+{
+    char buf[0x50];
+    char *s = D_00578D70;
+    char *q;
+    char *p;
+
+    for (p = (char *)img; *p != 0; p++) {
+    }
+    if ((u32)(p + 11 - (char *)img) > 0x50) {
+        func_002EF240(D_00578D80, img);
+        return 0;
+    }
+    func_002FAC88(0);
+    func_002FAE28();
+    q = buf;
+    while (*s != 0) {
+        *q++ = *s++;
+    }
+    while (*img != 0) {
+        *q++ = *img++;
+    }
+    *q = 0;
+    return func_002FFFD0(buf, 0);
+}
 
 INCLUDE_ASM("build/ee_asm/sdk/libkernl/iopreset", func_00300280);
 
