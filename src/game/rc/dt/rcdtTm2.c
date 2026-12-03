@@ -166,7 +166,61 @@ void func_0019F6F8(Tim2Img *t, int bp) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/dt/rcdtTm2", func_0019F880);
+void func_0019F880(Tim2Img *t, int *px, int *py, int *pw, int *ph)
+{
+    int tbl[256];
+    u32 *clut = t->clut;
+    Tim2Pic *pic;
+    u8 *image;
+    u8 *src;
+    int x;
+    int y;
+    int minx;
+    int maxx;
+    int miny;
+    int maxy;
+
+    func_002EF0D0(tbl, 0, sizeof(tbl));
+    for (y = 0; y < 256; y++) {
+        if ((clut[y] & 0x00FFFFFF) == 0) {
+            tbl[y] = 1;
+        }
+    }
+    pic = &t->pic;
+    image = t->image;
+    src = image;
+    minx = pic->width - 1;
+    maxx = 0;
+    miny = pic->height - 1;
+    maxy = 0;
+    for (y = 0; y < pic->height; y++) {
+        for (x = 0; x < pic->width; x++) {
+            if (tbl[*src] != 0) {
+                if (x < minx) {
+                    minx = x;
+                }
+                if (x > maxx) {
+                    maxx = x;
+                }
+                if (y < miny) {
+                    miny = y;
+                }
+                if (y > maxy) {
+                    maxy = y;
+                }
+            }
+            src++;
+        }
+    }
+    {
+        int sw = maxx - minx + 1;
+        int sh = maxy - miny + 1;
+        *px = minx;
+        *py = miny;
+        *pw = sw;
+        *ph = sh;
+    }
+}
 
 void func_0019F9E8(Tim2Img *t, int *px, int *py, int *pw, int *ph)
 {
