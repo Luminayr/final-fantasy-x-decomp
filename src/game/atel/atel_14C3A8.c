@@ -445,7 +445,23 @@ void func_0014CC98(char *p, int n, int from, int to)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_14C3A8", func_0014CCC8);
+void func_0014CCC8(char *str, int max, int ch)
+{
+    char *p = str;
+    char *q = str;
+    int i;
+
+    for (i = 0; i < max; i++) {
+        p = q;
+        if (*q++ != ch) {
+            break;
+        }
+    }
+    while (*p != 0) {
+        *str++ = *p++;
+    }
+    *str = 0;
+}
 
 int func_0014CD50(char *s)
 {
