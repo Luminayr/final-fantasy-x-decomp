@@ -253,9 +253,82 @@ void func_0015AF10(s16 *buf, int n, S58FE54 *s)
     audioDma(buf, n, s);
 }
 
-INCLUDE_ASM("build/ee_asm/game/movie/audio_15A560", func_0015AF88);
+int func_002EF240(char *fmt, ...); /* newlib printf, as declared in ffx/t2.h */
 
-INCLUDE_ASM("build/ee_asm/game/movie/audio_15A560", func_0015B008);
+/* Sign-extends the 7-bit value of a delta byte.
+   DEBT(ORDER): the do/while (0) is needed. Its loop notes keep the index increment behind the shifts in the
+   scheduler; written as a plain statement the two change places. */
+#define DELTA7(d, v) do { (d) = ((v) << 25) >> 25; } while (0) /* DEBT(NAME): guess */
+
+void func_0015AF88(u8 *src, s16 *buf, int len, int n, S58FE54 *s)
+{
+    int prev;
+    s16 cur;
+    int i;
+    int j;
+    int v;
+    int d;
+
+    i = 0;
+    j = 0;
+    prev = 0;
+    while (i < len) {
+        v = src[i];
+        if (v & 0x80) {
+            DELTA7(d, v);
+            i += 1;
+        } else {
+            DELTA7(d, v);
+            d = src[i + 1] | (d << 8);
+            i += 2;
+        }
+        cur = d + prev;
+        buf[j++] = cur;
+        prev = cur;
+    }
+    if (0) {
+        /* DEBT(PADDING): the original keeps 16 unused bytes of outgoing-argument space and still ends in a
+           tail call. A call with a ninth argument that is compiled and then dropped as unreachable leaves
+           exactly that (a local would cost the tail call). Which call it was is not known. */
+        func_002EF240(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+    func_0015AF10(buf, n, s);
+}
+
+void func_0015B008(u8 *in, s16 *out, int n, int sub, S58FE54 *s)
+{
+    u8 *buf = s->buf2DDC0 + 0x7800;
+    int prev;
+    s16 cur;
+    int i;
+    int j;
+    int v;
+    int d;
+
+    sa_decode((int)buf, in); /* DEBT(CAST): sa_decode takes the output address as int */
+    i = 0;
+    j = 0;
+    prev = 0;
+    while (i < n) {
+        v = buf[i];
+        if (v & 0x80) {
+            DELTA7(d, v);
+            i += 1;
+        } else {
+            DELTA7(d, v);
+            d = buf[i + 1] | (d << 8);
+            i += 2;
+        }
+        cur = d + prev;
+        out[j++] = cur;
+        prev = cur;
+    }
+    if (0) {
+        /* DEBT(PADDING): 16 unused bytes of outgoing-argument space, as in func_0015AF88. */
+        func_002EF240(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+    func_0015AF10(out, sub, s);
+}
 
 typedef struct {
     u8 b[0x700];
