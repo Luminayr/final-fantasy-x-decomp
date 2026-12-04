@@ -443,7 +443,37 @@ found_blk:
     return j;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opus_294CD8", func_00295E28);
+int func_00295E28(T6_BlkPool *pool, s16 id, int key)
+{
+    OpusPool *o = (OpusPool *)pool;
+    u16 max = o->count - 1;
+    s16 *list = o->lists[key];
+    s16 *p;
+    s16 i;
+    s16 j;
+
+    for (i = 0; i < max; i++) {
+        /* DEBT(FAKE): this value is never read (p is set again at found_slot). It gives the element address a
+           second use inside the loop; with it the compiler walks one pointer and copies it at the top of the
+           loop, as the original does. Without it the loop gets two walking pointers. */
+        p = &list[i];
+        if (list[i] < 0) {
+            goto found_slot; /* DEBT(GOTO): the structured forms tried put the tail inside the loop */
+        }
+    }
+    return -1;
+found_slot:
+    p = &list[i];
+    *p = id;
+    o->cur_used++;
+    if (o->max_used < o->cur_used) {
+        o->max_used = o->cur_used;
+    }
+    /* DEBT(FAKE): j is never assigned. On this path the original returns whatever $t2 happens to hold, so the
+       result has no defined value. Returning an unassigned local reproduces that code, but in C it is undefined
+       behaviour: it matches the bytes, it does not define a result, and a native build must not rely on it. */
+    return j;
+}
 
 void func_00295EB8(void *obj300, s16 id, ScriptSub *sub_arg, u16 *pc)
 {
