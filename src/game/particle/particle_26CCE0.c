@@ -297,7 +297,70 @@ void func_0026D640(char *base, ScriptCtx *ctx)
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26CCE0", func_0026D670);
+typedef struct {
+    float u;
+    float vu;
+    float au;
+    float v;
+    float vv;
+    float av;
+} WkUv6;
+
+void func_0026D670(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    MdDrawParam26C draw;
+    s32 *slot = ctx->info->slot;
+    WkUv6 *w = (WkUv6 *)(base + (slot[2] + 0xA0));
+    u8 *mdl;
+
+    if (D_006A3BC4 == 0) {
+        w->vu += w->au;
+        w->u += w->vu;
+        w->vv += w->av;
+        w->v += w->vv;
+        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
+            w->u += *(float *)(param + 0x8);
+            w->vu += *(float *)(param + 0xC);
+            w->au += *(float *)(param + 0x10);
+            w->v += *(float *)(param + 0x14);
+            w->vv += *(float *)(param + 0x18);
+            w->av += *(float *)(param + 0x1C);
+        }
+    }
+    if (*(u32 *)(param + 4) == 0xFFFF) {
+        return;
+    }
+    PPP_MUL_COL(draw.col, base + (slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
+    if (*(u32 *)mdl & 1) {
+        draw.flags = 0x80;
+    } else {
+        draw.flags = 0xC;
+    }
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x0A = 0;
+    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x04 = D_00303550;
+    draw.x20 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = base + 0x10;
+    draw.x34 = D_006A3BCC;
+    draw.x0C = 0;
+    draw.x10.w.a = (s32)(w->u * 65536.0f);
+    draw.x10.w.b = (s32)(w->v * 65536.0f);
+    draw.x40 = 0;
+    draw.x44 = 0;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 void func_0026D890(char *base, ScriptCtx *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
