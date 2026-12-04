@@ -1092,7 +1092,53 @@ void func_001A1A00(void *b)
 {
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_19FC00", func_001A1A08);
+extern Vec4 D_006A3B30[4];
+extern Vec4 D_006A3B70[4];
+
+/* Draw request filled here and handed to op1_md_draw by func_001A1AB0.
+   DEBT(NAME): guesses. DEBT(TYPE): the field types are chosen by what is stored in them, and they matter for the
+   bytes: each pointer type is its own alias class, and the order of the stores follows from those classes. With
+   p04 as an int (D_00303550 is declared s32), or with the object's pointers as void *, the order changes. */
+typedef struct RcefDrawReq {
+    int w00;
+    void *p04; /* buffer address (D_00303550) */
+    u8 b08;
+    u8 pad09[0x17];
+    void *p20;
+    void *p24;
+    void *p28;
+    void *p2C;
+    u8 pad30[0x40];
+} RcefDrawReq;
+
+/* The 0xD0-byte block cleared by func_001A19F0. DEBT(NAME): guesses. */
+typedef struct RcefDrawObj {
+    int w00;
+    int *p04;   /* model, as op_oef2_a_get returns it */
+    u8 pad08[8];
+    RcefDrawReq req;
+    float *p80; /* matrix */
+    float *p84; /* four colour factors */
+    u8 pad88[8];
+    float m90[16];
+} RcefDrawObj;
+
+void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col)
+{
+    RcefDrawReq *req = &o->req;
+
+    o->w00 = 1;
+    o->p04 = mdl;
+    o->p80 = mtx;
+    o->p84 = col;
+    req->w00 = 0x1C;
+    req->p04 = (void *)D_00303550; /* DEBT(CAST) */
+    req->b08 = 0x44;
+    req->p20 = o->m90;
+    req->p24 = D_006A3B70;
+    req->p28 = D_006A3B30;
+    req->p2C = mtx;
+}
 
 s32 _m2c_func_001A1A68_func_001A1AB0() __asm__("func_001A1AB0");
 s32 _m2c_func_001A1A68_func_001A1BE8(s32 *) __asm__("func_001A1BE8");
