@@ -371,7 +371,65 @@ void func_002D2C98(W10Pad *p, u8 *buf, u16 buttons)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D25C8", func_002D2F20);
+static inline W10PadEnt *_tk_pad_ring(W10Pad *p, u8 idx)
+{
+    return &p->ring[idx & 3];
+}
+
+void func_002D2F20(s32 port, s32 slot, W10PadInfo *info)
+{
+    W10Pad *p = &D_0078ACC8[port][slot];
+    u8 old_head = p->head;
+    W10PadEnt *prev;
+    W10PadEnt *cur;
+    u16 b0;
+    u16 b1;
+    u8 st0;
+    u8 st1;
+
+    st0 = p->stat[0];
+    st1 = p->stat[1];
+    b0 = *(u16 *)(p->pad94 + 4);
+    p->head = (old_head + 1) & 3;
+    b1 = *(u16 *)(p->pad94 + 6);
+    prev = _tk_pad_ring(p, old_head);
+    cur = _tk_pad_ring(p, p->head);
+    cur->kind = st0;
+    cur->id1 = p->stat[2];
+    switch (st1) {
+    case 0:
+        break;
+    case 1:
+        {
+            u16 p_w2;
+            u16 p_w1E;
+            s32 i;
+            cur->w2 = b0;
+            cur->w4 = b0;
+            cur->w1E = b1;
+            p_w2 = prev->w2;
+            p_w1E = prev->w1E;
+            cur->w6 = b0 & (p_w2 ^ b0);
+            cur->w8 = p_w2 & (p_w2 ^ b0);
+            for (i = 0; i < 16; i++) {
+                cur->axes[i] = p->axes[i];
+            }
+            cur->wA = func_002D2C00(p, (s32)cur, b0, p_w2, 0);
+            cur->w1C = func_002D2C00(p, (s32)cur, b1, p_w1E, 1);
+        }
+        break;
+    case 2:
+        *cur = *prev;
+        cur->w6 = 0;
+        cur->w8 = 0;
+        cur->wA = 0;
+        cur->w1C = 0;
+        break;
+    }
+    if (p->pad9E == 0) {
+        func_002D2B30(cur);
+    }
+}
 
 int func_002DEB70(int, int);
 int func_002DEBD0(int, int);
