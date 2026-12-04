@@ -200,7 +200,35 @@ void audioDma(s16 *buf, int sub, S58FE54 *s0)
     SndDataSendSync(1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/movie/audio_15A560", func_0015ACC0);
+typedef struct {
+    u8 pad0[0x505B0];
+    s32 w505B0[2][2]; /* two decoder state words per channel, taken from the block header */
+} AudioDecCtx; /* DEBT(NAME): guess */
+
+void func_0015ADB8(u8 *src, u8 *dst, s32 *state); /* DEBT(TYPE): still asm; types as passed here */
+
+void func_0015ACC0(u8 *a, u8 *b, u8 *c, S58FE54 *s0)
+{
+    AudioDecCtx *s = (AudioDecCtx *)s0;
+    s32 *hdr = (s32 *)a;
+    u8 *out = b;
+    int i;
+
+    s->w505B0[0][0] = hdr[0];
+    s->w505B0[0][1] = hdr[1];
+    s->w505B0[1][0] = hdr[2];
+    s->w505B0[1][1] = hdr[3];
+    a += 0x10;
+    for (i = 0; i < 25; i++) {
+        func_0015ADB8(a, b, s->w505B0[0]);
+        a += 0x90;
+        b += 0x200;
+        func_0015ADB8(a, b, s->w505B0[1]);
+        a += 0x90;
+        b += 0x200;
+    }
+    audioDma((s16 *)out, (int)c, s0);
+}
 
 INCLUDE_ASM("build/ee_asm/game/movie/audio_15A560", func_0015ADB8);
 
