@@ -401,7 +401,59 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/ppp_266F10", _pppInitPdt);
+typedef struct PppPdtItem {
+    s32 w00;
+    s32 w04;
+    s32 w08;
+    s32 w0C;
+} PppPdtItem;
+
+typedef struct PppPdtNode {
+    struct PppPdtNode *next;
+    u8 pad04[0x22];
+    s16 count;
+    PppPdtItem items[1];
+} PppPdtNode;
+
+void _pppInitPdt(void *arg0, void *arg1)
+{
+    s32 base = (s32)arg0;
+    s32 tbl = (s32)arg1;
+    PppPdtNode *node = (PppPdtNode *)(base + 0x10);
+    s32 *p1 = (s32 *)(base + *(s32 *)(base + 0x08));
+    s32 *p2 = (s32 *)(base + *(s32 *)(base + 0x0C));
+    s32 n1 = *p1++;
+    s32 n2 = *p2++;
+    s32 i, j;
+
+    if (node->next == 0) {
+        return;
+    }
+
+    for (;;) {
+        PppPdtNode *next;
+        node->next = (PppPdtNode *)(base + (s32)node->next);
+        for (i = 0; i < node->count; i++) {
+            PppPdtItem *item = &node->items[i];
+            item->w08 = base + item->w08;
+            item->w00 = item->w00 * 0x28 + tbl;
+            item->w0C = base + item->w0C;
+        }
+        next = node->next;
+        if (next->next == 0) {
+            break;
+        }
+        node = next;
+    }
+    node->next = 0;
+
+    for (j = 0; j < n1; j++) {
+        p1[j] = p1[j] * 0x28 + tbl;
+    }
+    for (j = 0; j < n2; j++) {
+        p2[j] = p2[j] + base;
+    }
+}
 
 typedef struct PppDataSub1 {
     u8 pad0[0x14];
