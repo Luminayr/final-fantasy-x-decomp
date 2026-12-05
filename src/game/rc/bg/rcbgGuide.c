@@ -462,7 +462,81 @@ int func_001960D0(float *p0, float *p1, float *q0, float *q1, float *out)
     return ret;
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_001961F8);
+extern float D_00313750[];
+extern float func_002E93A0(float a);
+extern void func_00190698(float *col, float x, float y, float size, float ang);
+extern void func_00190BF0(float *col, float x, float y, float size);
+
+void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unused, float alpha)
+{
+    float c0[4];
+    float c1[4];
+    float c2[4];
+    float c3[4];
+    float hit[4];
+    float dir[4];
+    float col[4];
+    float ang;
+    float t;
+    float *base;
+
+    c0[0] = rect[0];
+    c0[1] = rect[1];
+    c0[2] = 0.0f;
+    c0[3] = 0.0f;
+    c1[0] = rect[2];
+    c1[1] = rect[1];
+    c1[2] = 0.0f;
+    c1[3] = 0.0f;
+    c2[0] = rect[0];
+    c2[1] = rect[3];
+    c2[2] = 0.0f;
+    c2[3] = 0.0f;
+    c3[0] = rect[2];
+    c3[1] = rect[3];
+    c3[2] = 0.0f;
+    c3[3] = 0.0f;
+
+    {
+        int r;
+        if (func_001960D0(p0, p1, c0, c1, hit)) {
+            r = 1;
+        } else if (func_001960D0(p0, p1, c2, c3, hit)) {
+            r = 1;
+        } else if (func_001960D0(p0, p1, c0, c2, hit)) {
+            r = 1;
+        } else {
+            r = (func_001960D0(p0, p1, c1, c3, hit) != 0);
+        }
+        if (!r) {
+            VU0_LQC2(31, 0, p1);
+            VU0_SQC2(31, 0, hit);
+        }
+    }
+
+    dir[0] = p1[0] - p0[0];
+    dir[1] = p1[1] - p0[1];
+    dir[2] = dir[3] = 0.0f;
+    rcVec3fNormalize((R2Vec4 *)dir);
+    ang = func_002E93A0(dir[0]);
+    if (dir[1] > 0.0f) {
+        ang = 6.2831854820251465f - ang;
+    }
+
+    t = (float)(*(s32 *)((u8 *)obj + 0x74) & 0xF) / 15.0f;
+    base = D_00313750;
+    col[0] = (base[4] - 204.0f) * t + 204.0f;
+    col[1] = (base[5] - 96.0f) * t + 96.0f;
+    col[2] = (base[6] - 32.0f) * t + 32.0f;
+    col[3] = alpha * 128.0f;
+    func_00190698(col, hit[0], hit[1], 6.0f, ang);
+
+    t *= 10.0f;
+    VU0_LQC2(31, 0, (u8 *)base + 0x50);
+    VU0_SQC2(31, 0, col);
+    col[3] *= alpha;
+    func_00190BF0(col, hit[0], hit[1], t);
+}
 
 extern s32 D_00313734;
 extern s32 D_00313738;
