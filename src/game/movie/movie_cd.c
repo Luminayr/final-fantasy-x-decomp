@@ -56,7 +56,67 @@ int func_0015B418(int a)
     return 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/movie/movie_cd", func_0015B4B0);
+extern s32 D_00591EB4;
+extern s32 D_00591EB8;
+extern s32 D_00591EBC;
+extern char D_0056B800[];
+extern char D_0056B810[];
+void hd_file_read_no_wait(int, int, int, int, int);
+int func_002E19C0(int, int, int, void *);
+void func_002E1FB8(void);
+
+void func_0015B4B0(int lsn, int sectors, int buf, u8 *mode, S58FE54 *s)
+{
+    D_00591EB4 = buf;
+    D_00591EBC = (int)mode;
+    D_00591EA0 = lsn;
+    D_00591EA8 = sectors;
+    if (D_00591EB0 == 0) {
+        if (lsn == D_00591EA4 + D_00591EAC - 1) {
+            func_002F8660(0);
+            __builtin_memcpy((void *)buf, (void *)D_00591EB8, 0x800);
+            buf += 0x800;
+            sectors -= 1;
+            lsn++;
+        }
+    }
+    D_00591EAC = sectors;
+    D_00591EB0 = 1;
+    D_00591EA4 = lsn;
+    if (s->b5075D != 0) {
+        D_00591EB8 = buf + ((sectors - 1) << 11);
+        if (s->w50544 < 0) {
+            func_001577A8(D_0056B800, D_0056B810, 0xC2);
+        }
+        hd_file_read_no_wait(lsn, buf, sectors << 11, s->b50764, s->w50544);
+    } else {
+        int cnt;
+
+        func_001631E0(0);
+        for (;;) {
+            for (cnt = 0; cnt < 60; cnt++) {
+                if (func_002E1700(1) == 2) {
+                    func_0015B350();
+                    D_00591EB8 = buf + ((sectors - 1) << 11);
+                    D_00591EC0 = 0;
+                    if (D_00591EC4 == 0) {
+                        func_002F8660(0);
+                        if (func_002E19C0(lsn, sectors, buf, mode) == 1) {
+                            return;
+                        }
+                    }
+                    func_001631E0(2);
+                }
+                func_0015B368(s);
+                func_0015C808();
+                func_0015DDB8();
+            }
+            func_002E1FB8();
+            func_0015C808();
+            func_0015DDB8();
+        }
+    }
+}
 
 int func_0015B798(int a, int size, int c, S58FE54 *s)
 {
