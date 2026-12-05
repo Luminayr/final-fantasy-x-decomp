@@ -102,7 +102,7 @@ void func_00184AA8(struct Sys597F00 *s, int a, int b, int c, int d, int e, int f
 extern s8 D_0030D438[];
 /* DEBT(NAME): 0x68-byte record passed by value to the stub handlers func_00159BC0 & co. */
 typedef struct Arg68 { u32 w[0x1A]; } Arg68;
-void func_00186C00(void); /* DEBT(TYPE): actually font bitmap data (0x10 bytes per glyph from ' ') */
+extern const u8 func_00186C00[0x660]; /* 8x16 ASCII bitmap font (102 glyphs x 16 bytes, in .text) */
 void func_00158568(int v);
 void SndSetStraightStreamVolumeDirect(int a);
 void func_002D76B8(int a, int b, int c, int d);

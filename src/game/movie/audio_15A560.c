@@ -11,7 +11,7 @@ int func_0015A560(void) {
 
 void func_0015A568(u8 *out, int ch)
 {
-    u8 *src = (u8 *)func_00186C00 + (ch - 0x20) * 16; /* DEBT(CAST): 8x16 font bitmap, mis-labelled as a function */
+    const u8 *src = func_00186C00 + (ch - 0x20) * 16;
     int off = 0;
     int y;
     int x;
