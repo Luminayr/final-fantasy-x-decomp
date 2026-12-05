@@ -1,5 +1,6 @@
 /* tu_132 0x180b70-0x184ea0: medium; ~yi (config/tu_map.tsv) */
 #define func_001812C0 _hdr_func_001812C0
+#define yiPacketConvToOMD _hdr_yiPacketConvToOMD
 #include "common.h"
 #include "vu0.h"
 #include "ffx/r2.h"
@@ -8,6 +9,7 @@
 #include "ffx/t2.h"
 #include "ffx/v2.h"
 #undef func_001812C0
+#undef yiPacketConvToOMD
 
 void func_00180B70(R2Big4000 *o) {
     int i;
@@ -322,7 +324,133 @@ void func_00181428(YiOmdHdr *o) {
     s->w14 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_180B70", yiPacketConvToOMD);
+typedef struct { u8 b00; s8 b01; u16 h02; u32 w04; u32 w08; u32 w0C; u32 w10; u32 w14; u64 q18; } YiOmdSub2;
+typedef struct { u8 rgba[3][4]; u16 idx[3]; u16 pad12; u16 uv[3][2]; } YiOmdTexTri;
+typedef struct { u8 rgba[3][4]; u16 idx[3]; u16 pad12; } YiOmdColTri;
+typedef struct { u8 pad0[0x7B8]; u32 cnt; u8 pad1[0xAC]; u8 *head; } YiConvOff;
+
+u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
+{
+    YiVifCtx *ctx; u32 *vptr; int has_tex; u8 *vbuf; u8 *node; register u32 total_qwc __asm__("$3");
+    u8 *p; YiOmdSub2 *sub; u8 *vout; u32 i; int j; u32 rem;
+    YiConvOff *ent;
+
+    if (idx >= ((YiConvOff *)(arg0 + 0x68000))->cnt) return 0;
+    ent = (YiConvOff *)((arg0 + idx * 0xC0) + 0x68000);
+    if (ent->head == 0) return 0;
+    __asm__("" :: "r"(ent), "r"(ent), "r"(ent), "r"(ent));
+
+    ctx = (YiVifCtx *)func_0017DBA0(0x4090);
+    func_00180B70((R2Big4000 *)ctx);
+
+    total_qwc = 0;
+    for (node = ent->head; node != 0; node = *(u8 **)(node + 0x4C))
+        total_qwc += *(u32 *)(node + 0x48);
+
+    __asm__("" : "+r"(dst), "+r"(idx));
+    {
+        register u32 c192 __asm__("$2") = 0xC0;
+        register u32 off __asm__("$5");
+        register u32 c68 __asm__("$4");
+        register u32 c32 __asm__("$6");
+        register u8 *ep __asm__("$2");
+        total_qwc <<= 4;
+        __asm__("" : "+r"(total_qwc), "+r"(c192));
+        off = idx * c192;
+        vout = (u8 *)dst + total_qwc;
+        __asm__("" : "+r"(off), "+r"(vout));
+        c68 = 0x68000;
+        __asm__("" : "+r"(c68));
+        c32 = 0x20;
+        ep = (u8 *)(off + (u32)arg0);
+        __asm__("" : "+r"(ep), "+r"(c32));
+        {
+            register u32 c1024 __asm__("$5") = 0x400;
+            ep += c68;
+            __asm__("" : "+r"(ep), "+r"(c1024));
+            dst->w00 = c1024;
+            __asm__("" : "+r"(dst), "+r"(vout) : "m"(dst->w00));
+            p = (u8 *)dst + 0x20;
+            vbuf = vout;
+            __asm__("" : "+r"(c32) : "r"(p), "g"(vbuf));
+            dst->w04 = c32;
+            __asm__("" : "+r"(ep) : "m"(dst->w04));
+            node = ((YiConvOff *)ep)->head;
+            __asm__("" : "+r"(dst) : "r"(node));
+            dst->w0C = 0; dst->w08 = 0;
+            dst->h14 = 0; dst->h12 = 0; dst->h10 = 0; dst->w1C = 0;
+        }
+    }
+
+    for (; node != 0; node = *(u8 **)(node + 0x4C)) {
+        u32 n;
+        vptr = (u32 *)(*(u8 **)(node + 0x44) + 0x10);
+        rem = *(u32 *)(node + 0x48) * 4;
+        sub = (YiOmdSub2 *)p;
+        n = yiExecVIFpacket((YiVifCtx *)&ctx, (u32 *)&_m2c_func_00181378_D_0030EE00, 4);
+        p += 0x20; vptr += n; dst->h10++; rem -= n;
+        sub->b01 = 0x20; has_tex = 0; sub->b00 = 0; sub->h02 = 0;
+        sub->w08 = 0; sub->w0C = 0; sub->w10 = 0; sub->w14 = 0;
+
+        while (rem != 0) {
+            YiVuQ *vu; u32 col_idx; u32 uv_idx; u32 pos_idx;
+            n = yiExecVIFpacket((YiVifCtx *)&ctx, vptr, rem);
+            rem -= n; vptr += n;
+            vu = &ctx->vu[ctx->top];
+            if (vu[2].w[0] != 0) {
+                dst->h10++; sub = (YiOmdSub2 *)p;
+                p += 0x20;
+                sub->b01 = 0x22; sub->b00 = 0; sub->h02 = 0;
+                sub->w08 = vu[3].w[0]; sub->w0C = vu[3].w[1];
+                if (vu[4].w[2] == 0) { sub->w10 = vu[3].w[0]; sub->w14 = vu[3].w[1]; }
+                else { sub->w10 = vu[4].w[0]; sub->w14 = vu[4].w[1]; }
+                has_tex = 1;
+                sub->q18 = vu[5].w[0] | ((u64)vu[5].w[1] << 32);
+            }
+            col_idx = 0xA; uv_idx = vu[0].w[0] * 3 + 0xA; pos_idx = vu[0].w[0] * 6 + 0xA;
+            if (vu[0].w[0] >= 0x16) BREAK();
+            if (has_tex != 0) {
+                for (i = 0; i < vu[0].w[0]; i++) {
+                    YiOmdTexTri *tri = (YiOmdTexTri *)p; p += 0x20;
+                    dst->h10++; sub->h02++; tri->pad12 = 0;
+                    tri->rgba[0][0] = vu[col_idx].w[0]; tri->rgba[0][1] = vu[col_idx].w[1]; tri->rgba[0][2] = vu[col_idx].w[2]; tri->rgba[0][3] = vu[col_idx].w[3]; col_idx++;
+                    tri->rgba[1][0] = vu[col_idx].w[0]; tri->rgba[1][1] = vu[col_idx].w[1]; tri->rgba[1][2] = vu[col_idx].w[2]; tri->rgba[1][3] = vu[col_idx].w[3]; col_idx++;
+                    tri->rgba[2][0] = vu[col_idx].w[0]; tri->rgba[2][1] = vu[col_idx].w[1]; tri->rgba[2][2] = vu[col_idx].w[2]; tri->rgba[2][3] = vu[col_idx].w[3]; col_idx++;
+                    tri->uv[0][0] = vu[uv_idx].w[0]; tri->uv[0][1] = vu[uv_idx].w[1]; uv_idx++;
+                    tri->uv[1][0] = vu[uv_idx].w[0]; tri->uv[1][1] = vu[uv_idx].w[1]; uv_idx++;
+                    tri->uv[2][0] = vu[uv_idx].w[0]; tri->uv[2][1] = vu[uv_idx].w[1]; uv_idx++;
+                    tri->idx[0] = dst->h12++; tri->idx[1] = dst->h12++; tri->idx[2] = dst->h12++;
+                    for (j = 0; j < 3; j++) {
+                        ((u32 *)vout)[0] = vu[pos_idx].w[0]; ((u32 *)vout)[1] = vu[pos_idx].w[1]; ((u32 *)vout)[2] = vu[pos_idx].w[2];
+                        pos_idx++; vout += 0x10;
+                    }
+                }
+            } else {
+                for (i = 0; i < vu[0].w[0]; i++) {
+                    YiOmdColTri *tri = (YiOmdColTri *)p; p += 0x14;
+                    dst->h10++; sub->h02++; tri->pad12 = 0;
+                    tri->rgba[0][0] = vu[col_idx].w[0]; tri->rgba[0][1] = vu[col_idx].w[1]; tri->rgba[0][2] = vu[col_idx].w[2]; tri->rgba[0][3] = vu[col_idx].w[3]; col_idx++;
+                    tri->rgba[1][0] = vu[col_idx].w[0]; tri->rgba[1][1] = vu[col_idx].w[1]; tri->rgba[1][2] = vu[col_idx].w[2]; tri->rgba[1][3] = vu[col_idx].w[3]; col_idx++;
+                    tri->rgba[2][0] = vu[col_idx].w[0]; tri->rgba[2][1] = vu[col_idx].w[1]; tri->rgba[2][2] = vu[col_idx].w[2]; tri->rgba[2][3] = vu[col_idx].w[3]; col_idx++;
+                    tri->idx[0] = dst->h12++; tri->idx[1] = dst->h12++; tri->idx[2] = dst->h12++;
+                    for (j = 0; j < 3; j++) {
+                        ((u32 *)vout)[0] = vu[pos_idx].w[0]; ((u32 *)vout)[1] = vu[pos_idx].w[1]; ((u32 *)vout)[2] = vu[pos_idx].w[2];
+                        pos_idx++; vout += 0x10;
+                    }
+                }
+            }
+        }
+        __asm__("" :: "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub));
+    }
+    sub = (YiOmdSub2 *)p; p += 0x20;
+    sub->b01 = -1; sub->h02 = 0; sub->w08 = 0; sub->w0C = 0; sub->w10 = 0; sub->w14 = 0;
+    dst->h10++; dst->w08 = (((s32)(p - (u8 *)dst)) >> 2) << 2; vout = p;
+    for (i = 0; (int)i < (s16)dst->h12; i++) {
+        ((u32 *)vout)[0] = ((u32 *)vbuf)[0]; ((u32 *)vout)[1] = ((u32 *)vbuf)[1]; ((u32 *)vout)[2] = ((u32 *)vbuf)[2]; ((u32 *)vout)[3] = 0x3F800000;
+        vbuf += 0x10; vout += 0x10;
+    }
+    rem = (u32)(vout - (u8 *)dst); func_0017DC70(ctx); return rem;
+}
 
 void func_00181B48(float *p, int n)
 {
