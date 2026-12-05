@@ -1008,7 +1008,51 @@ void func_001A3BD8(int id, void *dst, float *in)
 
 extern void func_001A2D98(float *m);
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A3C50);
+void func_001A3C50(int id, int elem, float *dst, float *in)
+{
+    register int elem_r __asm__("$22") = elem;
+    float v0[4];
+    float v1[4];
+    float m0[16];
+    float m1[16];
+    float m2[16];
+    float m3[16];
+    Chr *c;
+    float k;
+    int ki;
+    register float *q __asm__("$3");
+    register float *p __asm__("$2");
+
+    c = rcefGetChrHandle(id);
+    func_002DD128(m3);
+    VU0_LQC2(31, 0, in);
+    VU0_SQC2(31, 0, v0);
+    func_001A2DD8(v0);
+    v1[0] = v1[1] = v1[2] = v1[3] = 0.0f;
+    op_rt_m_yxz(m0, m3, v0, v1);
+    func_002DD128(m1);
+    Ch_ElemGetBaseMatrix(c, elem_r, m3);
+    k = -0.001f;
+    __asm__("" : "+f"(k));
+    q = m1 + 12;
+    p = m3 + 12;
+    __asm__("" : "+r"(q), "+r"(p) : "f"(k));
+    MIPS_MFC1(ki, k);
+    VU0_LQC2(31, 0, p);
+    VU0_QMTC2_NI(30, ki);
+    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+    VU0_SQC2(31, 0, q);
+    func_002DD128(m2);
+    func_001B6790(id, m2 + 12);
+    func_001A2D98(dst);
+    func_002DCE38(dst, m1, dst);
+    func_002DCE38(dst, m0, dst);
+    m1[12] = -m1[12];
+    m1[13] = -m1[13];
+    m1[14] = -m1[14];
+    func_002DCE38(dst, m1, dst);
+    func_002DCE38(dst, m2, dst);
+}
 
 void func_001A3DC8(int id, int elem, float *dst, float *in)
 {
