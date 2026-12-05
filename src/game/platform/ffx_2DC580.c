@@ -39,4 +39,23 @@ void func_002DC5B0(u16 addr, V7VuQword *p)
     VU0_QMTC2_NI(1, vf1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/platform/ffx_2DC580", func_002DC5F0);
+#define VU0_CFC2_NI_NV(v, vi) __asm__("cfc2.ni %0, $vi" #vi : "=r"(v))
+#define VU0_QMFC2_NI_NV(v, vf) __asm__("qmfc2.ni %0, $vf" #vf : "=r"(v))
+
+V7VuQword func_002DC5F0(u16 addr)
+{
+    V7VuQword val;
+    int vi1;
+    u_long128 vf1;
+    u_long128 res;
+
+    VU0_CFC2_NI_NV(vi1, 1);
+    VU0_QMFC2_NI_NV(vf1, 1);
+    VU0_CTC2_NI(1, addr);
+    VU0_OP("vlqi.xyzw $vf1, ($vi1++)");
+    VU0_QMFC2_NI(res, 1);
+    VU0_CTC2_NI(1, vi1);
+    VU0_QMTC2_NI(1, vf1);
+    *(u_long128 *)&val = res;
+    return val;
+}
