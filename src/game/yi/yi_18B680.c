@@ -519,7 +519,131 @@ int func_0018C9D0(void *dst_p, void *src_p, int n, float scale)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_18B680", func_0018CB90);
+typedef struct {
+    u8 hdr[0x60];
+    u32 px[0x100];
+} YiCB90Row;
+
+typedef struct {
+    u8 pad0[0x10];
+    YiCB90Row src[0x48];
+    u8 pad1[0x20];
+    YiCB90Row dst[0x48];
+    u8 pad_end[0xBCB5C - (0x13B30 + 0x48 * 0x460)];
+    float mul[3];
+    float add[3];
+} YiCB90Sys;
+
+void func_0018CB90(void *arg0)
+{
+    s32 buf[4][4];
+    u8 pad_sp[0x10];
+    volatile float mul[4];
+    volatile float add[4];
+    YiMat48 m1 = D_0056D1D0;
+    YiMat48 m2 = D_0056D200;
+    float clamp[4];
+    YiCB90Sys *sys = (YiCB90Sys *)arg0;
+    int y;
+    int x;
+    int k;
+
+    func_002EF0D0(clamp, 0, 0x10);
+    clamp[1] = 255.0f;
+
+    mul[0] = sys->mul[0];
+    mul[1] = sys->mul[1];
+    mul[2] = sys->mul[2];
+    add[0] = sys->add[0];
+    add[1] = sys->add[1];
+    add[2] = sys->add[2];
+
+    VU0_LQC2(4, 0x0, &m1);
+    VU0_LQC2(5, 0x10, &m1);
+    VU0_LQC2(6, 0x20, &m1);
+    VU0_LQC2(8, 0x0, &m2);
+    VU0_LQC2(9, 0x10, &m2);
+    VU0_LQC2(10, 0x20, &m2);
+    VU0_LQC2(12, 0x0, clamp);
+    VU0_LQC2(13, 0x0, mul);
+    VU0_LQC2(14, 0x0, add);
+
+    for (y = 0; y < 0x48; y++) {
+        volatile u32 *src = sys->src[y].px;
+        u32 *dst = sys->dst[y].px;
+        for (x = 0; x < 0x40; x++) {
+            volatile s32 *q = buf[0];
+            for (k = 0; k < 4; k++, q += 4) {
+                q[0] = *src & 0xFF;
+                q[1] = (*src >> 8) & 0xFF;
+                q[2] = (*src >> 16) & 0xFF;
+                q[3] = *src++ >> 24;
+            }
+            /* DEBT(REG): boost src priority over k for t0/t1 global-alloc tie */
+            __asm__("" :: "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src), "r"(src));
+            VU0_LQC2(16, 0x0, buf);
+            VU0_LQC2(17, 0x10, buf);
+            VU0_LQC2(18, 0x20, buf);
+            VU0_LQC2(19, 0x30, buf);
+            VU0_OP("vitof0.xyz $vf16, $vf16");
+            VU0_OP("vitof0.xyz $vf17, $vf17");
+            VU0_OP("vitof0.xyz $vf18, $vf18");
+            VU0_OP("vitof0.xyz $vf19, $vf19");
+            VU0_OP("vmulax.xyz ACC, $vf4, $vf16x");
+            VU0_OP("vmadday.xyz ACC, $vf5, $vf16y");
+            VU0_OP("vmaddz.xyz $vf16, $vf6, $vf16z");
+            VU0_OP("vmulax.xyz ACC, $vf4, $vf17x");
+            VU0_OP("vmadday.xyz ACC, $vf5, $vf17y");
+            VU0_OP("vmaddz.xyz $vf17, $vf6, $vf17z");
+            VU0_OP("vmulax.xyz ACC, $vf4, $vf18x");
+            VU0_OP("vmadday.xyz ACC, $vf5, $vf18y");
+            VU0_OP("vmaddz.xyz $vf18, $vf6, $vf18z");
+            VU0_OP("vmulax.xyz ACC, $vf4, $vf19x");
+            VU0_OP("vmadday.xyz ACC, $vf5, $vf19y");
+            VU0_OP("vmaddz.xyz $vf19, $vf6, $vf19z");
+            VU0_OP("vmul.xyz $vf16, $vf16, $vf13");
+            VU0_OP("vmul.xyz $vf17, $vf17, $vf13");
+            VU0_OP("vmul.xyz $vf18, $vf18, $vf13");
+            VU0_OP("vmul.xyz $vf19, $vf19, $vf13");
+            VU0_OP("vadd.xyz $vf16, $vf16, $vf14");
+            VU0_OP("vadd.xyz $vf17, $vf17, $vf14");
+            VU0_OP("vadd.xyz $vf18, $vf18, $vf14");
+            VU0_OP("vadd.xyz $vf19, $vf19, $vf14");
+            VU0_OP("vmulax.xyz ACC, $vf8, $vf16x");
+            VU0_OP("vmadday.xyz ACC, $vf9, $vf16y");
+            VU0_OP("vmaddz.xyz $vf16, $vf10, $vf16z");
+            VU0_OP("vmulax.xyz ACC, $vf8, $vf17x");
+            VU0_OP("vmadday.xyz ACC, $vf9, $vf17y");
+            VU0_OP("vmaddz.xyz $vf17, $vf10, $vf17z");
+            VU0_OP("vmulax.xyz ACC, $vf8, $vf18x");
+            VU0_OP("vmadday.xyz ACC, $vf9, $vf18y");
+            VU0_OP("vmaddz.xyz $vf18, $vf10, $vf18z");
+            VU0_OP("vmulax.xyz ACC, $vf8, $vf19x");
+            VU0_OP("vmadday.xyz ACC, $vf9, $vf19y");
+            VU0_OP("vmaddz.xyz $vf19, $vf10, $vf19z");
+            VU0_OP("vmaxx.xyz $vf16, $vf16, $vf0x");
+            VU0_OP("vmaxx.xyz $vf17, $vf17, $vf0x");
+            VU0_OP("vmaxx.xyz $vf18, $vf18, $vf0x");
+            VU0_OP("vmaxx.xyz $vf19, $vf19, $vf0x");
+            VU0_OP("vminiy.xyz $vf16, $vf16, $vf12y");
+            VU0_OP("vminiy.xyz $vf17, $vf17, $vf12y");
+            VU0_OP("vminiy.xyz $vf18, $vf18, $vf12y");
+            VU0_OP("vminiy.xyz $vf19, $vf19, $vf12y");
+            VU0_OP("vftoi0.xyz $vf16, $vf16");
+            VU0_OP("vftoi0.xyz $vf17, $vf17");
+            VU0_OP("vftoi0.xyz $vf18, $vf18");
+            VU0_OP("vftoi0.xyz $vf19, $vf19");
+            VU0_SQC2(16, 0x0, buf);
+            VU0_SQC2(17, 0x10, buf);
+            VU0_SQC2(18, 0x20, buf);
+            VU0_SQC2(19, 0x30, buf);
+            for (k = 0; k < 4; k++) {
+                volatile s32 *q = buf[k];
+                *dst++ = (q[0] & 0xFF) | ((q[3] << 24) & 0xFF000000) | (((q[2] << 16) & 0xFF0000) | ((q[1] << 8) & 0xFF00));
+            }
+        }
+    }
+}
 
 typedef struct {
     u8 pad0[0x10C];
