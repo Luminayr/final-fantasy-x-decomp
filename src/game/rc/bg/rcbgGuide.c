@@ -31,7 +31,86 @@ void func_00195378(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_001950B0(arg0, sp10);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_001953B8);
+void func_001953B8(u8 *o, s32 n, float size)
+{
+    float fv[4];
+    s32 iv[4];
+    float half;
+    float sc;
+    float inv;
+    u8 *p;
+    u8 *omd;
+    s16 *vtx;
+    float *bbox;
+    s32 y;
+    s32 x;
+
+    half = size * 0.5f;
+    func_00195378(o, 6, n * n, (n + 1) * (n + 1), 0);
+    p = func_001958F0((R2Obj195b *)o, 0);
+    for (y = 0; y < n; y++) {
+        for (x = 0; x < n; x++) {
+            s32 v0 = y * (n + 1) + x;
+            s32 v1 = (y + 1) * (n + 1) + x;
+
+            p[0] = 0x80;
+            p[1] = 0x80;
+            p[2] = 0x80;
+            p[3] = 0x80;
+            p[4] = 0x80;
+            p[5] = 0x80;
+            p[6] = 0x80;
+            p[7] = 0x80;
+            p[8] = 0x80;
+            p[9] = 0x80;
+            p[10] = 0x80;
+            p[11] = 0x80;
+            p[12] = 0x80;
+            p[13] = 0x80;
+            p[14] = 0x80;
+            p[15] = 0x80;
+            *(s16 *)(p + 0x10) = v0;
+            *(s16 *)(p + 0x12) = v0 + 1;
+            *(s16 *)(p + 0x14) = v1;
+            *(s16 *)(p + 0x16) = v1 + 1;
+            *(s16 *)(p + 0x18) = 0;
+            *(s16 *)(p + 0x1A) = 0;
+            *(s16 *)(p + 0x1C) = 0x1000;
+            *(s16 *)(p + 0x1E) = 0;
+            *(s16 *)(p + 0x20) = 0;
+            *(s16 *)(p + 0x22) = 0x1000;
+            *(s16 *)(p + 0x24) = 0x1000;
+            *(s16 *)(p + 0x26) = 0x1000;
+            p += 0x28;
+        }
+    }
+
+    bbox = (float *)(o + 0x90);
+    bbox[0] = bbox[2] = -half;
+    bbox[4] = bbox[6] = half;
+    bbox[1] = bbox[5] = 0.0f;
+    sc = func_0018F458((W3Obj20 *)bbox);
+
+    inv = 1.0f / sc;
+    omd = *(u8 **)(o + 0x14);
+    vtx = (s16 *)(omd + *(s32 *)(omd + 8));
+    fv[1] = fv[3] = 0.0f;
+    for (y = 0; y <= n; y++) {
+        for (x = 0; x <= n; x++) {
+            float *fvp = fv;
+            fv[0] = (size * (float)x / (float)n - half) * inv;
+            fv[2] = -((size * (float)y / (float)n - half) * inv);
+            VU0_LQC2(31, 0, fvp);
+            VU0_OP("vftoi0.xyzw $vf31, $vf31");
+            VU0_SQC2(31, 0, iv);
+            vtx[0] = iv[0];
+            vtx[1] = iv[1];
+            vtx[2] = iv[2];
+            vtx += 3;
+        }
+    }
+    rcbgModelSetScale(o, sc);
+}
 
 void rcbgModelCreateFromOMD(int *p, int v) {
     p[5] = v;
