@@ -716,7 +716,119 @@ u32 *func_002FA5A8(void)
     return D_00792398;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FA5B8);
+/*
+ * Adapted from the ICO decompilation (third-party code).
+ *
+ * func_002FA5B8 (sceSifInitCmd) and the two view types declared with it are
+ * adapted from the ICO decompilation's sce/libkernl/sifcmd.c: renamed to this
+ * project's names, using this unit's data declarations, and with the two
+ * system handlers registered in this game's order.
+ *
+ * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
+ * LICENSE sha256 5863dd400e983ed3da8f00cca4ed44da13df942968a806a6d7834d2f7ca3547a (MIT License,
+ * Copyright (c) 2026 the ico decompilation contributors).
+ *
+ * The licence notice is retained verbatim further down in this file, at
+ * func_002FA8F8, which is adapted from the same source. That notice applies to
+ * these parts as well; it does not relicense the rest of this file or the
+ * repository.
+ */
+/* DEBT(TYPE): unit-local views of the SIF command state. q7.h declares the state D_00792398 as u32[]; the handler
+ * table, the two buffers and the init packet have no declarations yet. The field types follow the SDK layout and
+ * decide the order of the stores: with the table pointers and the handler typed as pointers, their stores do not
+ * alias the int stores. */
+typedef struct SifCmdSlot {
+    void (*fn)();
+    void *data;
+} SifCmdSlot;
+
+typedef struct SifCmdState {
+    int sendbuf;
+    int ackbuf;
+    int iopbuf;
+    SifCmdSlot *systbl;
+    int nsys;
+    SifCmdSlot *usrtbl;
+    int nusr;
+    int *sreg;
+} SifCmdState;
+
+extern int D_007922C0[];        /* send buffer */
+extern int D_00792340[];        /* acknowledge buffer */
+extern int D_00792380[];        /* init packet */
+extern SifCmdSlot D_007923C0[]; /* system handler table */
+void func_002F87C0(void);
+int func_002F80F0(int ch, void *handler, int next);
+int func_002F8F40(int ch);
+/* DEBT(TYPE): declared here with the SDK routine's return value; other units declare it void. The return value is
+ * not used, but the declaration matters: a call that returns a value sets $v0, and the compiler then keeps the next
+ * temporary out of $v0. Declared void, $v0 and $v1 come out exchanged after the second call. */
+int func_002F87E0(u32 reg, u32 val);
+void func_002FAAB0(void);
+int func_002FAA30(int a, int b, int c, int d, int e, int f);
+
+/* DEBT(TYPE): r7.h declares func_002F87F0 with int; the SDK routine takes and returns unsigned, and the code after
+ * the first call depends on that. */
+#define CALL_func_002F87F0_U32 ((u32 (*)(u32))func_002F87F0)
+
+void func_002FA5B8(void)
+{
+    SifCmdSlot *h;
+    int i;
+
+    func_00300280();
+    if (D_00568DEC != 0) {
+        func_003002C8();
+        return;
+    }
+    D_00568DEC = 1;
+    ((SifCmdState *)D_00792398)->sendbuf = (int)D_007922C0 | 0x20000000;
+    ((SifCmdState *)D_00792398)->ackbuf = (int)D_00792340 | 0x20000000;
+    ((SifCmdState *)D_00792398)->iopbuf = 0;
+    ((SifCmdState *)D_00792398)->systbl = D_007923C0;
+    ((SifCmdState *)D_00792398)->nsys = 0x20;
+    ((SifCmdState *)D_00792398)->usrtbl = 0;
+    ((SifCmdState *)D_00792398)->nusr = 0;
+    ((SifCmdState *)D_00792398)->sreg = D_007924C0;
+    /* Both loops count with the one i, which ends at 32. */
+    h = D_007923C0;
+    for (i = 0; i < 32; i++) {
+        h->fn = 0;
+        h->data = 0;
+        h++;
+    }
+    for (i = 0; i < 32; i++) {
+        D_007924C0[i] = 0;
+    }
+    D_007923C0[0].fn = func_002FA560;
+    D_007923C0[0].data = D_00792398;
+    D_007923C0[1].fn = func_002FA540;
+    D_007923C0[1].data = D_00792398;
+    func_003002C8();
+    func_002F8660(0);
+    if (*(volatile u32 *)0x1000E010 & 0x20) {
+        *(volatile u32 *)0x1000E010 = 0x20;
+    }
+    if ((*(volatile u32 *)0x1000C000 & 0x100) == 0) {
+        func_002F87C0();
+    }
+    D_00792394 = func_002F80F0(5, func_002FAAB0, 0);
+    func_002F8F40(5);
+    ((SifCmdState *)D_00792398)->iopbuf = CALL_func_002F87F0_U32(0x80000000);
+    if (((SifCmdState *)D_00792398)->iopbuf != 0) {
+        D_00792380[4] = (int)D_007922C0;
+        func_002FAA30(0x80000000, (int)D_00792380, 0x14, 0, 0, 0);
+        return;
+    }
+    while ((CALL_func_002F87F0_U32(4) & 0x20000) == 0) {
+    }
+    ((SifCmdState *)D_00792398)->iopbuf = CALL_func_002F87F0_U32(2);
+    func_002F87E0(0x80000000, ((SifCmdState *)D_00792398)->iopbuf);
+    func_002F87E0(0x80000001, (u32)D_00792398);
+    D_00792380[4] = (int)D_007922C0;
+    D_00792380[3] = 0;
+    func_002FAA30(0x80000002, (int)D_00792380, 0x14, 0, 0, 0);
+}
 
 void func_002FA838(void)
 {
@@ -775,8 +887,9 @@ void func_002FA8D0(u32 id)
  * are adapted from the ICO decompilation's sce/libkernl/sifcmd.c, sifcmd.h
  * and sifrpc.h: renamed to this project's names, keeping this unit's all-int
  * prototype.
- * The notice applies to these parts only; it does not relicense the rest of
- * this file or the repository.
+ * The notice applies to these parts and to func_002FA5B8 (sceSifInitCmd) and
+ * its two view types above, which are adapted from the same source; it does
+ * not relicense the rest of this file or the repository.
  *
  * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
  * LICENSE sha256 5863dd400e983ed3da8f00cca4ed44da13df942968a806a6d7834d2f7ca3547a
