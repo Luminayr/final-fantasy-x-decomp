@@ -137,7 +137,65 @@ void func_001A47F0(R2Obj1A44 *o) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/fx/rcfxParticle", rcfxParticleCalcForce);
+#include "vu0.h"
+
+typedef struct RcfxForce2 {
+    u8 pad0[0x14];
+    void (*fn14)(struct RcfxForce2 *, R2Obj1A44 *);
+} RcfxForce2;
+
+void rcfxParticleCalcForce(R2Obj1A44 *o)
+{
+    int i;
+    int n = o->w10;
+    R2Vec4 *force = (R2Vec4 *)o->p24;
+    R2Vec4 *pos = (R2Vec4 *)o->p18;
+    R2Vec4 *vel = o->p20;
+    register float mass __asm__("$f0") = o->f14;
+    register float dt __asm__("$f20") = o->f4;
+    register float dt_mass __asm__("$f21");
+    float tmp[4];
+
+    for (i = 0; i < n; i++) {
+        force[i].x = force[i].y = force[i].z = force[i].w = 0.0f;
+    }
+    dt_mass = dt / mass;
+    for (i = 0; i < o->w28; i++) {
+        RcfxForce2 *f = (RcfxForce2 *)o->p2C[i];
+        if (f->fn14 != 0) {
+            f->fn14(f, o);
+        }
+    }
+    {
+        register int k_dm __asm__("$6");
+        MIPS_MFC1(k_dm, dt_mass);
+        for (i = 0; i < n; i++) {
+            register float *t __asm__("$2") = tmp;
+            register int k_dt __asm__("$7");
+            VU0_LQC2(31, 0, &force[i]);
+            VU0_QMTC2_NI(30, k_dm);
+            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+            VU0_SQC2(31, 0, t);
+
+            VU0_LQC2(31, 0, &vel[i]);
+            VU0_LQC2(30, 0, t);
+            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0, &vel[i]);
+
+            MIPS_MFC1(k_dt, dt);
+            VU0_LQC2(31, 0, &vel[i]);
+            VU0_QMTC2_NI(30, k_dt);
+            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+            VU0_SQC2(31, 0, t);
+
+            VU0_LQC2(31, 0, &pos[i]);
+            VU0_LQC2(30, 0, t);
+            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0, &pos[i]);
+        }
+    }
+    o->f4 = dt;
+}
 
 typedef struct {
     float t;
