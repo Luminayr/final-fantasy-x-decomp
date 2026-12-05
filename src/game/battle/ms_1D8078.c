@@ -42,7 +42,95 @@ void func_001D8128(int a, int b, int *outa, int *outb)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1D8078", MsCalcCursorPos);
+#include "vu0.h"
+
+void func_001AC188(void *dst, void *a, void *b);
+float func_001AC458(void *screen, void *matrix, void *vertex, int mode);
+void func_001B69D0(int id, void *pos);
+int Ch_OptposGet(Chr *chr, int idx, void *pos);
+
+static inline void _ms_clamp_min(int lo, int *p)
+{
+    if (*p < lo) {
+        *p = lo;
+    }
+}
+
+static inline void _ms_clamp_max(int hi, int *p)
+{
+    register int v __asm__("$4") = hi;
+    if (*p > v) {
+        *p = v;
+    }
+}
+
+void MsCalcCursorPos(void)
+{
+    float mat[16];
+    float pos40[4];
+    float pos50[4];
+    s32 out60[4];
+    int x;
+    int y;
+    int i;
+    void *scr;
+    void *cam;
+
+    scr = MsGetScreenMatrix();
+    cam = func_001A9ED0();
+    func_001AC188(mat, scr, cam);
+    for (i = 0; i < 0x1F; i++) {
+        BtlChr *c = MsGetChr(i);
+        Chr *chr;
+        float w;
+
+        if (*((s8 *)c + 0x10) == 0) {
+            continue;
+        }
+        chr = c->chr;
+        if (chr != 0) {
+            Ch_OptposGet(chr, *((s8 *)c + 0xAB9), pos50);
+        } else {
+            MsGetChrCenterPos(i, pos50);
+        }
+        w = func_001AC458(out60, mat, pos50, 1);
+        *(s32 *)((u8 *)c + 0xBF4) = out60[0];
+        *(s32 *)((u8 *)c + 0xBF8) = out60[1];
+        func_001D8128(out60[0], out60[1], &x, &y);
+        if (w <= 0.0f) {
+            x = -0x200;
+        }
+        *(s32 *)((u8 *)c + 0xBFC) = x;
+        *(s32 *)((u8 *)c + 0xC00) = y;
+        {
+            u8 opt = *((u8 *)c + 0x102);
+            if (opt == 0xFF || chr == 0) {
+                func_001B69D0(i, pos40);
+            } else {
+                Ch_OptposGet(chr, opt, pos40);
+            }
+        }
+        {
+            float h = *(float *)((u8 *)c + 0x1A8);
+            MMI_COPY_LQ_T0(pos50, pos40);
+            MMI_COPY_SQ_T0(pos50);
+            pos50[1] -= h;
+        }
+        w = func_001AC458(out60, mat, pos50, 1);
+        func_001D8128(out60[0], out60[1], &x, &y);
+        if (w <= 0.0f) {
+            x = -0x200;
+        }
+        *(s32 *)((u8 *)c + 0xC04) = x;
+        *(s32 *)((u8 *)c + 0xC08) = y;
+        _ms_clamp_min(0x24, &x);
+        _ms_clamp_max(0x1DC, &x);
+        _ms_clamp_min(0x22, &y);
+        _ms_clamp_max(0x188, &y);
+        *(s32 *)((u8 *)c + 0xC0C) = x;
+        *(s32 *)((u8 *)c + 0xC10) = y;
+    }
+}
 
 int func_001D83C8(int v, u8 **out) {
     int n = 0;
