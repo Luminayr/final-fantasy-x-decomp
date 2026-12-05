@@ -87,4 +87,67 @@ int func_002DC330(u8 *buf)
     return 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/platform/platform_2DC2B0", func_002DC410);
+int func_002DC410(u8 *buf)
+{
+    u8 *p = buf;
+    int v;
+
+    if (func_002DC170() != 0) {
+        return 0;
+    }
+    VU0_SQC2(0, 0x0, p);
+    VU0_SQC2(1, 0x10, p);
+    VU0_SQC2(2, 0x20, p);
+    VU0_SQC2(3, 0x30, p);
+    VU0_SQC2(4, 0x40, p);
+    VU0_SQC2(5, 0x50, p);
+    VU0_SQC2(6, 0x60, p);
+    VU0_SQC2(7, 0x70, p);
+    VU0_SQC2(8, 0x80, p);
+    VU0_SQC2(9, 0x90, p);
+    VU0_SQC2(10, 0xA0, p);
+    VU0_SQC2(11, 0xB0, p);
+    VU0_SQC2(12, 0xC0, p);
+    VU0_SQC2(13, 0xD0, p);
+    VU0_SQC2(14, 0xE0, p);
+    VU0_SQC2(15, 0xF0, p);
+    VU0_SQC2(16, 0x100, p);
+    VU0_SQC2(17, 0x110, p);
+    VU0_SQC2(18, 0x120, p);
+    VU0_SQC2(19, 0x130, p);
+    VU0_SQC2(20, 0x140, p);
+    VU0_SQC2(21, 0x150, p);
+    VU0_SQC2(22, 0x160, p);
+    VU0_SQC2(23, 0x170, p);
+    VU0_SQC2(24, 0x180, p);
+    VU0_SQC2(25, 0x190, p);
+    VU0_SQC2(26, 0x1A0, p);
+    VU0_SQC2(27, 0x1B0, p);
+    VU0_SQC2(28, 0x1C0, p);
+    VU0_SQC2(29, 0x1D0, p);
+    VU0_SQC2(30, 0x1E0, p);
+    VU0_SQC2(31, 0x1F0, p);
+    v = *(u32 *)(buf + 0x200); VU0_CTC2_NI(16, v);
+    v = *(u32 *)(buf + 0x204); VU0_CTC2_NI(17, v);
+    v = *(u32 *)(buf + 0x208); VU0_CTC2_NI(18, v);
+    v = *(u32 *)(buf + 0x20C); VU0_CTC2_NI(20, v);
+    v = *(u32 *)(buf + 0x210); VU0_CTC2_NI(21, v);
+    v = *(u32 *)(buf + 0x214); VU0_CTC2_NI(22, v);
+    v = *(u16 *)(buf + 0x218); VU0_CTC2_NI(0, v);
+    v = *(u16 *)(buf + 0x21A); VU0_CTC2_NI(1, v);
+    v = *(u16 *)(buf + 0x21C); VU0_CTC2_NI(2, v);
+    v = *(u16 *)(buf + 0x21E); VU0_CTC2_NI(3, v);
+    v = *(u16 *)(buf + 0x220); VU0_CTC2_NI(4, v);
+    v = *(u16 *)(buf + 0x222); VU0_CTC2_NI(5, v);
+    v = *(u16 *)(buf + 0x224); VU0_CTC2_NI(6, v);
+    v = *(u16 *)(buf + 0x226); VU0_CTC2_NI(7, v);
+    v = *(u16 *)(buf + 0x228); VU0_CTC2_NI(8, v);
+    v = *(u16 *)(buf + 0x22A); VU0_CTC2_NI(9, v);
+    v = *(u16 *)(buf + 0x22C); VU0_CTC2_NI(10, v);
+    v = *(u16 *)(buf + 0x22E); VU0_CTC2_NI(11, v);
+    v = *(u16 *)(buf + 0x230); VU0_CTC2_NI(12, v);
+    v = *(u16 *)(buf + 0x232); VU0_CTC2_NI(13, v);
+    v = *(u16 *)(buf + 0x234); VU0_CTC2_NI(14, v);
+    v = *(u16 *)(buf + 0x236); VU0_CTC2_NI(15, v);
+    return 1;
+}
