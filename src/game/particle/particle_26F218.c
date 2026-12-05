@@ -11,7 +11,63 @@ s8 func_0026F218(s8 a, float s) {
     return a * s - a;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26F218", func_0026F248);
+typedef struct {
+    s32 key;
+    s32 dst;
+    s8 d[4];
+    u8 range;
+} FxKeyB;
+
+typedef struct {
+    s32 key;
+    s32 dst;
+    s16 d[4];
+    u8 range;
+} FxKeyH;
+
+static inline float rand_01(void) {
+    float a;
+    register int t __asm__("$8");
+
+    MIPS_ADDI0(t, -1);
+    VU0_QMTC2_NI(2, t);
+    VU0_OP("vrxor R, $vf2x");
+    VU0_OP("vitof0.x $vf2, $vf2");
+    VU0_OP("vrnext.x $vf1, R");
+    VU0_OP("vadd.x $vf1, $vf1, $vf2");
+    VU0_QMFC2_NI(a, 1);
+    return a;
+}
+
+void func_0026F248(ScriptWork *base, FxKeyB *k, ScriptCtx *ctx)
+{
+    register FxKeyB *kp __asm__("$17") = k;
+    u8 *dst;
+    float *v;
+
+    if (D_006A3BC4 == 0) {
+        __asm__("" : "+r"(kp), "+r"(base));
+        if (kp->key == base->owner) {
+            float a = rand_01();
+            if (kp->range != 0) {
+                a += rand_01();
+            } else {
+                a += a;
+            }
+            v = SLOT_WORK(float, base, ctx, 0);
+            *v = a;
+            if (kp->dst != -1) {
+                dst = (u8 *)((char *)base + (kp->dst + 0xA0));
+            } else {
+                dst = (u8 *)D_006EA450;
+            }
+            dst[0] += func_0026F218(kp->d[0], *v);
+            dst[1] += func_0026F218(kp->d[1], *v);
+            dst[2] += func_0026F218(kp->d[2], *v);
+            dst[3] += func_0026F218(kp->d[3], *v);
+        }
+    }
+}
 
 s8 func_0026F380(s8 a, float s) {
     return a * s;
@@ -29,7 +85,35 @@ s16 func_0026F650(s16 a, float s) {
     return a * s - a;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26F218", func_0026F680);
+void func_0026F680(ScriptWork *base, FxKeyH *k, ScriptCtx *ctx)
+{
+    register FxKeyH *kp __asm__("$17") = k;
+    u16 *dst;
+    float *v;
+
+    if (D_006A3BC4 == 0) {
+        __asm__("" : "+r"(kp), "+r"(base));
+        if (kp->key == base->owner) {
+            float a = rand_01();
+            if (kp->range != 0) {
+                a += rand_01();
+            } else {
+                a += a;
+            }
+            v = SLOT_WORK(float, base, ctx, 0);
+            *v = a;
+            if (kp->dst != -1) {
+                dst = (u16 *)((char *)base + (kp->dst + 0xA0));
+            } else {
+                dst = (u16 *)D_006EA450;
+            }
+            dst[0] += func_0026F650(kp->d[0], *v);
+            dst[1] += func_0026F650(kp->d[1], *v);
+            dst[2] += func_0026F650(kp->d[2], *v);
+            dst[3] += func_0026F650(kp->d[3], *v);
+        }
+    }
+}
 
 s16 func_0026F7B8(s16 a, float s) {
     return a * s;
