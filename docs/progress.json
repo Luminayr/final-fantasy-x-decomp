@@ -2,14 +2,14 @@
   "metric": "C-body byte coverage; full-game completion is not yet measurable",
   "resident_elf": {
     "catalogued_functions": 11612,
-    "c_functions": 11082,
+    "c_functions": 11083,
     "catalogued_function_bytes": 2070928,
-    "c_function_bytes": 1701040,
-    "coverage_percent": 82.13902173325195,
+    "c_function_bytes": 1701288,
+    "coverage_percent": 82.1509970409401,
     "policy_assembly_bytes": 286288,
     "inline_asm_wrapper_functions": 219,
     "inline_asm_wrapper_bytes": 7360,
-    "decompilable_coverage_percent": 95.31558185404339
+    "decompilable_coverage_percent": 95.3294782140936
   },
   "ee_overlays": {
     "containers": 584,
@@ -33,11 +33,11 @@
     "inventory_is_heuristic": true
   },
   "known_ee_estimate": {
-    "c_or_matched_bytes": 16301084,
+    "c_or_matched_bytes": 16301332,
     "estimated_total_bytes": 19413600,
-    "coverage_percent": 83.96734248155931,
-    "decompilable_coverage_percent": 98.89739767894143,
-    "span_scenario_percent": 83.18431233907712,
+    "coverage_percent": 83.96861993653933,
+    "decompilable_coverage_percent": 98.89890227548386,
+    "span_scenario_percent": 83.18557788126193,
     "span_scenario_is_confidence_interval": false,
     "basis": "Resident catalogued function bytes plus overlay function bytes, with repeated code counted in both scopes. Span scenario also counts gaps/data within identified code spans; neither is an exact whole-game percentage.",
     "excluded_scopes": [
@@ -50,12 +50,12 @@
   "other_scopes": {
     "IOP": {
       "status": "in progress (iop/verify_iopsound.py)",
-      "coverage_percent": 97.23,
-      "decompilable_game_coverage_percent": 98.19,
-      "matched_bytes": 87744,
-      "matched_functions": 418,
+      "coverage_percent": 99.01,
+      "decompilable_game_coverage_percent": 99.99,
+      "matched_bytes": 89348,
+      "matched_functions": 421,
       "total_game_functions": 422,
-      "matched_units": 188,
+      "matched_units": 191,
       "total_modules": 25,
       "game_modules": 1,
       "sdk_modules": 24,
@@ -81,13 +81,13 @@
   "debt_markers": {
     "CAST": 580,
     "CODEGEN": 1,
-    "FAKE": 174,
+    "FAKE": 176,
     "GOTO": 38,
     "NAME": 481,
     "ORDER": 82,
     "PADDING": 43,
     "REG": 58,
-    "TYPE": 441
+    "TYPE": 443
   },
   "rom_verified": true
 }

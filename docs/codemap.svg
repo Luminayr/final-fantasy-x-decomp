@@ -25,9 +25,9 @@
 <rect x="32" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="32" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
 <text x="48" y="110" class="kpi-lbl">Main ELF (SCES_504.90)</text>
-<text x="48" y="142" class="kpi-val" style="fill:#22c55e">95.32%</text>
-<text x="48" y="162" class="kpi-sub">decompilable C (82.15% raw)</text>
-<text x="48" y="178" class="tiny muted">11,086 / 11,612 funcs  |  81.6 KB open</text>
+<text x="48" y="142" class="kpi-val" style="fill:#22c55e">95.33%</text>
+<text x="48" y="162" class="kpi-sub">decompilable C (82.16% raw)</text>
+<text x="48" y="178" class="tiny muted">11,087 / 11,612 funcs  |  81.4 KB open</text>
 <rect x="370" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="370" y="84" width="322" height="4" rx="2" fill="#06b6d4"/>
 <text x="386" y="110" class="kpi-lbl">584 EE Overlays</text>
@@ -43,9 +43,9 @@
 <rect x="1046" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="1046" y="84" width="322" height="4" rx="2" fill="#22c55e"/>
 <text x="1062" y="110" class="kpi-lbl">IOP &amp; VU1</text>
-<text x="1062" y="142" class="kpi-val" style="fill:#22c55e">VU1 100% · IOP 98.2%</text>
-<text x="1062" y="162" class="kpi-sub">VU1: 1,788 insns | IOP: 418/422 funcs</text>
-<text x="1062" y="178" class="tiny muted">IOPSOUND 85.7/87.3 KB C89  |  + 24 SDK IRX</text>
+<text x="1062" y="142" class="kpi-val" style="fill:#22c55e">VU1 100% · IOP 100.0%</text>
+<text x="1062" y="162" class="kpi-sub">VU1: 1,788 insns | IOP: 421/422 funcs</text>
+<text x="1062" y="178" class="tiny muted">IOPSOUND 87.3/87.3 KB C89  |  + 24 SDK IRX</text>
 <rect x="32" y="216" width="1336" height="568" rx="8" fill="#161b22" stroke="#30363d"/>
 <text x="48" y="244" class="h2">1. Main ELF .text Memory Map (0x00100000 – 0x0030049C, 64 KB per row)</text>
 <text x="48" y="262" class="small muted">Every colored block is drawn at its exact byte address and length. Hover any block in a browser to see function name, address, and size.</text>
@@ -4705,8 +4705,7 @@
 <rect x="701.41" y="593" width="4.38" height="13" fill="#475569"><title>func_00258EA0 | abm | 0x258EA0 (276 B) | POLICY</title></rect>
 <rect x="705.86" y="593" width="21.65" height="13" fill="#475569"><title>func_00258FB8 | abm | 0x258FB8 (1,364 B) | POLICY</title></rect>
 <rect x="727.57" y="593" width="15.04" height="13" fill="#22c55e"><title>func_00259510 (+5 more) | abm | 0x259510 (948 B) | C</title></rect>
-<rect x="742.67" y="593" width="3.94" height="13" fill="#ef4444"><title>func_002598C8 | abm | 0x2598C8 (248 B) | OPEN</title></rect>
-<rect x="746.61" y="593" width="7.68" height="13" fill="#22c55e"><title>func_002599C0 | abm | 0x2599C0 (484 B) | C</title></rect>
+<rect x="742.67" y="593" width="11.62" height="13" fill="#22c55e"><title>func_002598C8 (+1 more) | abm | 0x2598C8 (732 B) | C</title></rect>
 <rect x="754.35" y="593" width="8.19" height="13" fill="#22c55e"><title>func_00259BA8 | abm | 0x259BA8 (516 B) | C</title></rect>
 <rect x="762.61" y="593" width="3.62" height="13" fill="#22c55e"><title>func_00259DB0 (+1 more) | abm | 0x259DB0 (228 B) | C</title></rect>
 <rect x="766.29" y="593" width="8.82" height="13" fill="#22c55e"><title>func_00259E98 | abm | 0x259E98 (556 B) | C</title></rect>
@@ -6188,10 +6187,10 @@
 <text x="528" y="1127" class="tiny mono muted">100.0%  ( 0.0 KB open /  71.6 KB)</text>
 <text x="168" y="1154" text-anchor="end" class="small mono">abm</text>
 <rect x="178" y="1142" width="340" height="15" rx="2" fill="#0b0f14"/>
-<rect x="178" y="1142" width="212.51" height="15" fill="#22c55e"/>
-<rect x="390.51" y="1142" width="14.30" height="15" fill="#ef4444"/>
+<rect x="178" y="1142" width="213.76" height="15" fill="#22c55e"/>
+<rect x="391.76" y="1142" width="13.05" height="15" fill="#ef4444"/>
 <rect x="404.81" y="1142" width="113.19" height="15" fill="#475569"/>
-<text x="528" y="1154" class="tiny mono muted"> 93.7%  ( 2.8 KB open /  65.9 KB)</text>
+<text x="528" y="1154" class="tiny mono muted"> 94.2%  ( 2.5 KB open /  65.9 KB)</text>
 <text x="168" y="1181" text-anchor="end" class="small mono">main</text>
 <rect x="178" y="1169" width="340" height="15" rx="2" fill="#0b0f14"/>
 <rect x="178" y="1169" width="293.22" height="15" fill="#22c55e"/>
@@ -6848,8 +6847,8 @@
 <text x="48" y="1550" class="small muted">Proportional view of all known executable code across EE, deduplicated battle-effect overlays, IOP IRX modules, and VU1 microcode.</text>
 <text x="238" y="1594" text-anchor="end" class="small" style="font-weight:600">Main ELF (.text)</text>
 <rect x="250" y="1578" width="760.00" height="24" rx="3" fill="#0b0f14"/>
-<rect x="250" y="1578" width="624.32" height="24" fill="#22c55e"/>
-<rect x="874.32" y="1578" width="30.68" height="24" fill="#ef4444"/>
+<rect x="250" y="1578" width="624.41" height="24" fill="#22c55e"/>
+<rect x="874.41" y="1578" width="30.59" height="24" fill="#ef4444"/>
 <rect x="905.00" y="1578" width="105.00" height="24" fill="#475569"/>
 <text x="1022.0" y="1594" class="small mono muted">2,022.4 KB — EE Resident Executable</text>
 <text x="238" y="1642" text-anchor="end" class="small" style="font-weight:600">EE Overlays (distinct)</text>
@@ -6860,10 +6859,10 @@
 <text x="840.6564477374394" y="1642" class="small mono muted">1,539.8 KB — 4,220 unique functions across 584 containers</text>
 <text x="238" y="1690" text-anchor="end" class="small" style="font-weight:600">IOP Game (IOPSOUND.IRX)</text>
 <rect x="250" y="1674" width="33.12" height="24" rx="3" fill="#0b0f14"/>
-<rect x="250" y="1674" width="32.20" height="24" fill="#22c55e"/>
-<rect x="282.20" y="1674" width="0.59" height="24" fill="#a855f7"/>
+<rect x="250" y="1674" width="32.79" height="24" fill="#22c55e"/>
+<rect x="282.79" y="1674" width="0.00" height="24" fill="#a855f7"/>
 <rect x="282.79" y="1674" width="0.32" height="24" fill="#475569"/>
-<text x="295.116747660952" y="1690" class="small mono muted">88.1 KB — IopSoundDriver v2.20 (98.2% C89, 418/422 funcs)</text>
+<text x="295.116747660952" y="1690" class="small mono muted">88.1 KB — IopSoundDriver v2.20 (100.0% C89, 421/422 funcs)</text>
 <text x="238" y="1738" text-anchor="end" class="small" style="font-weight:600">IOP Sony SDK (24 IRX)</text>
 <rect x="250" y="1722" width="128.13" height="24" rx="3" fill="#0b0f14"/>
 <rect x="250.00" y="1722" width="128.13" height="24" fill="#475569"/>

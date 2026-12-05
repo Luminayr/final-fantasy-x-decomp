@@ -77,6 +77,16 @@
     "text_end": "0x0014b4"
   },
   {
+    "name": "iop_0014b4",
+    "src": "iop_0014b4.c",
+    "text_start": "0x0014b4",
+    "text_end": "0x001810",
+    "cflags": [
+      "-O2",
+      "-G0"
+    ]
+  },
+  {
     "name": "iop_w2a_001810",
     "src": "iop_w2a_001810.c",
     "text_start": "0x001810",
@@ -802,6 +812,26 @@
     "src": "iop_s3_00cbb4.c",
     "text_start": "0x00cbb4",
     "text_end": "0x00cccc",
+    "cflags": [
+      "-O2",
+      "-G0"
+    ]
+  },
+  {
+    "name": "iop_00cccc",
+    "src": "iop_00cccc.c",
+    "text_start": "0x00cccc",
+    "text_end": "0x00cdfc",
+    "cflags": [
+      "-O2",
+      "-G0"
+    ]
+  },
+  {
+    "name": "iop_00cdfc",
+    "src": "iop_00cdfc.c",
+    "text_start": "0x00cdfc",
+    "text_end": "0x00cfb4",
     "cflags": [
       "-O2",
       "-G0"
