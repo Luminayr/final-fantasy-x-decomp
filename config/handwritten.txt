@@ -740,6 +740,7 @@ func_002F9318 sdk,syscall
 func_002F9430 sdk,syscall
 func_002FAAB0 cop0,mmi,sdk
 func_002FABD8 cop0,sdk
+func_002FAC84 convention lone jr $ra (4 bytes): its delay slot is the first instruction of func_002FAC88; not referenced
 func_002FC220 cop0,sdk
 func_00300280 cop0,sdk
 func_003002C8 cop0,sdk
