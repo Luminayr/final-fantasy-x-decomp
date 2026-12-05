@@ -442,7 +442,109 @@ void func_001AC750(float *dst, float *org, float a, float b, float r)
     VU0_SQC2(7, 0, dst);
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1AC0B8", MsVectorRect2Polar);
+extern char D_0056DF80[];
+extern float _ms_atanf(float x) __asm__("func_002E8370");
+extern int _ms_printf(const char *, ...) __asm__("func_002EF240");
+
+void MsVectorRect2Polar(void *src, void *org, int yaw_i, int pitch_i, int dist_i)
+{
+    float v[4];
+    float len[4];
+    float *yaw = (float *)yaw_i;
+    float *pitch = (float *)pitch_i;
+    float *dist = (float *)dist_i;
+    register float *plen __asm__("$2") = len;
+
+    __asm__("" : "+r"(plen));
+    VU0_LQC2(6, 0, src);
+    if (org != 0) {
+        VU0_LQC2(5, 0, org);
+        VU0_OP("vsub.xyzw $vf6, $vf6, $vf5");
+    }
+    VU0_SQC2(6, 0, v);
+    VU0_OP("vmul.xyz $vf7, $vf6, $vf6");
+    VU0_OP("vmove.xz $vf8, $vf7");
+    VU0_OP("vaddy.x $vf7, $vf7, $vf7y");
+    VU0_OP("vaddz.x $vf7, $vf7, $vf7z");
+    VU0_OP("vsqrt Q, $vf7x");
+    VU0_OP("vaddz.x $vf8, $vf8, $vf8z");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.x $vf9, $vf0, Q");
+    VU0_OP("vsqrt Q, $vf8x");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.y $vf9, $vf0, Q");
+    VU0_SQC2(9, 0, plen);
+
+    if (yaw != 0) {
+        register float ratio __asm__("$f20") = v[2] / v[0];
+        register float ratio2 __asm__("$f21");
+        register u32 bits __asm__("$3");
+        register u32 mask __asm__("$2") = 0x7F800000;
+        register u32 exp __asm__("$20");
+        __asm__("" : "+r"(mask));
+        MIPS_MFC1(bits, ratio);
+        __asm__("" : "+r"(bits));
+        exp = bits;
+        __asm__("" : "+r"(exp));
+        exp &= mask;
+        __asm__("" : "+f"(ratio) : "r"(exp));
+        ratio2 = ratio;
+        if (exp == mask) {
+            if ((double)v[2] >= 0.0) {
+                *yaw = 1.5707963705062866f;
+            } else {
+                *yaw = -1.5707963705062866f;
+            }
+        } else {
+            if ((double)v[0] > 0.0) {
+                *yaw = _ms_atanf(ratio);
+            } else {
+                *yaw = _ms_atanf(ratio) - 3.1415927410125732f;
+            }
+        }
+        if (*yaw < -62.83185577392578f || *yaw > 62.83185577392578f) {
+            __asm__("" : "+f"(ratio2));
+            _ms_printf(D_0056DF80, (double)*yaw, (double)v[2], (double)v[0], (double)ratio2, exp);
+        }
+    }
+
+    if (pitch != 0) {
+        register float ratio __asm__("$f20") = v[1] / len[1];
+        register u32 bits __asm__("$3");
+        register u32 mask __asm__("$2") = 0x7F800000;
+        register u32 exp __asm__("$20");
+        __asm__("" : "+r"(mask));
+        MIPS_MFC1(bits, ratio);
+        __asm__("" : "+r"(bits));
+        exp = bits;
+        __asm__("" : "+r"(exp));
+        exp &= mask;
+        if (exp == mask) {
+            if ((double)v[1] >= 0.0) {
+                *pitch = 1.5707963705062866f;
+            } else {
+                *pitch = -1.5707963705062866f;
+            }
+        } else {
+            if ((double)len[1] > 0.0) {
+                *pitch = _ms_atanf(ratio);
+            } else {
+                *pitch = _ms_atanf(ratio) - 3.1415927410125732f;
+            }
+        }
+    }
+
+    if (dist != 0) {
+        if (len[0] >= 0.0f) {
+            *dist = len[0];
+        } else {
+            *dist = -len[0];
+            if (pitch != 0) {
+                *pitch = -*pitch;
+            }
+        }
+    }
+}
 
 void func_001ACAE8(float *a, float *b, float *c)
 {
