@@ -33,7 +33,120 @@ void func_0027A150(char *base, ScriptCtx *ctx) {
     w->b1 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_279F40", func_0027A178);
+extern void func_00279F40(void *, void *, void *);
+extern u8 *op1_md_draw(void *, void *);
+extern u8 *D_006A3BCC;
+extern s32 D_00303550;
+extern Vec4 D_006A3B30[4];
+extern Vec4 D_006A3B70[4];
+
+typedef struct {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 x04;
+    /* 0x08 */ u16 x08;
+    /* 0x0A */ u8 x0A;
+    /* 0x0B */ u8 pad0B;
+    /* 0x0C */ u32 x0C;
+    /* 0x10 */ u64 x10;
+    /* 0x18 */ u8 col[4];
+    /* 0x1C */ u32 x1C;
+    /* 0x20 */ void *x20;
+    /* 0x24 */ void *x24;
+    /* 0x28 */ void *x28;
+    /* 0x2C */ void *x2C;
+    /* 0x30 */ void *x30;
+    /* 0x34 */ u8 *x34;
+    /* 0x38 */ u32 x38;
+    /* 0x3C */ u32 x3C;
+    /* 0x40 */ u32 x40;
+    /* 0x44 */ void *x44;
+    /* 0x48 */ u32 pad48[10];
+} Draw27A178;
+
+#define MUL_COL_27A178(dst_p, src_p, mng_p) { \
+        void *_s = (src_p); \
+        void *_m = (mng_p); \
+        void *_d = (dst_p); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
+    }
+
+void func_0027A178(char *base, T6_RKey *k, ScriptCtx *ctx)
+{
+    Draw27A178 draw;
+    float mat[16] __attribute__((aligned(16)));
+    u8 *w;
+    u8 *mdl;
+
+    w = (u8 *)(base + (ctx->info->slot[5] + 0xA0));
+    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+        return;
+    }
+    if (*w == 0) {
+        func_0027A078(k, (Wkb0b1b2b3 *)w);
+    }
+    MUL_COL_27A178(draw.col, base + (ctx->info->slot[3] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)((u8 *)k + 4) << 5) + 0x1C);
+    func_00279F40(base, k, ctx);
+    draw.flags = 0;
+    if (*(u8 *)((u8 *)k + 8) & 2) {
+        draw.flags = 4;
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags |= 8;
+        }
+    } else {
+        if (*(u8 *)((u8 *)k + 8) & 1) {
+            draw.flags = 0x80;
+        }
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags |= 8;
+        }
+    }
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    if (*(u8 *)((u8 *)k + 9) != 0) {
+        draw.flags |= 0x200;
+    }
+    if (*(u8 *)((u8 *)k + 0xB) != 0) {
+        draw.flags |= 0x100;
+    }
+    if (*(u8 *)((u8 *)k + 0xA) != 0) {
+        draw.flags |= 0x2000;
+        draw.x30 = mat;
+        func_002DCE38(mat, D_006A39B0, base + 0x10);
+    }
+    if (*(u8 *)((u8 *)k + 0xC) != 0) {
+        draw.x44 = base + (ctx->info->slot[4] + 0xA0);
+    } else {
+        draw.x44 = 0;
+    }
+    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x0A = 0;
+    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x04 = D_00303550;
+    draw.x20 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = base + 0x10;
+    draw.x34 = D_006A3BCC;
+    draw.x0C = 0;
+    draw.x10 = 0;
+    draw.x40 = 0;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input)
 {
