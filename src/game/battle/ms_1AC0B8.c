@@ -272,7 +272,36 @@ INCLUDE_ASM("build/ee_asm/game/battle/ms_1AC0B8", func_001AC5E0);
 
 INCLUDE_ASM("build/ee_asm/game/battle/ms_1AC0B8", func_001AC698);
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1AC0B8", func_001AC750);
+float func_002E8648(float);
+float func_002E89C0(float);
+
+void func_001AC750(float *dst, float *org, float a, float b, float r)
+{
+    float v0[4];
+    float v1[4];
+    register float *p1 __asm__("$2");
+    int ri;
+
+    v0[0] = func_002E8648(b);
+    v0[1] = func_002E89C0(b);
+    v1[0] = func_002E8648(a);
+    v1[2] = func_002E89C0(a);
+    p1 = v1;
+    __asm__ volatile("" : "+r"(p1));
+    MIPS_MFC1(ri, r);
+    VU0_LQC2(4, 0, v0);
+    VU0_OP("vsub.zw $vf4, $vf4, $vf4");
+    VU0_LQC2(5, 0, p1);
+    VU0_OP("vmulx.xz $vf6, $vf5, $vf4x");
+    VU0_OP("vmove.yw $vf6, $vf4");
+    VU0_QMTC2_NI(8, ri);
+    VU0_OP("vmulx.xyzw $vf7, $vf6, $vf8x");
+    if (org != 0) {
+        VU0_LQC2(8, 0, org);
+        VU0_OP("vadd.xyz $vf7, $vf7, $vf8");
+    }
+    VU0_SQC2(7, 0, dst);
+}
 
 INCLUDE_ASM("build/ee_asm/game/battle/ms_1AC0B8", MsVectorRect2Polar);
 
