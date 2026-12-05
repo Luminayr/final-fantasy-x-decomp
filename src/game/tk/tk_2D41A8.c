@@ -412,7 +412,123 @@ void func_002D4D58(float *out, float a, float b, float c)
     out[2] = (float) (func_002D4218(angleB) * a);
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D41A8", func_002D4E50);
+void func_002D4E50(s32 a, void *b, s32 n, s32 mode, float t)
+{
+    Vec4 *pts = (Vec4 *)b;
+    float w[4] __attribute__((aligned(16)));
+    float tt;
+    float step;
+    float u;
+    s32 idx;
+    Vec4 *p;
+
+    if (t < 0.0f) {
+        tt = 0.0f;
+    } else if (t > 1.0f) {
+        tt = 1.0f;
+    } else {
+        tt = t;
+    }
+
+    if (mode != 0) {
+        switch (n) {
+        case 0:
+        case 1:
+            return;
+        case 2:
+            if (tt == 0.0f) {
+                return;
+            }
+            if (tt == 1.0f) {
+                return;
+            }
+            {
+                float s = 1.0f - tt;
+                ((Vec4 *)a)->x = s * pts[0].x + tt + pts[1].x;
+                ((Vec4 *)a)->y = s * pts[0].y + tt + pts[1].y;
+                ((Vec4 *)a)->z = s * pts[0].z + tt + pts[1].z;
+                ((Vec4 *)a)->w = s * pts[0].w + tt + pts[1].w;
+            }
+            return;
+        }
+    } else {
+        switch (n) {
+        case 0:
+        case 1:
+            ((Vec4 *)a)->y = 0.0f;
+            ((Vec4 *)a)->x = 1.0f;
+            ((Vec4 *)a)->z = 0.0f;
+            ((Vec4 *)a)->w = 1.0f;
+            return;
+        case 2:
+            ((Vec4 *)a)->x = pts[1].x - pts[0].x;
+            ((Vec4 *)a)->y = pts[1].y - pts[0].y;
+            ((Vec4 *)a)->z = pts[1].z - pts[0].z;
+            ((Vec4 *)a)->w = 0.0f;
+            func_002D42C8((Vec4 *)a);
+            ((Vec4 *)a)->w = 1.0f;
+            return;
+        }
+    }
+
+    n -= 2;
+    step = 1.0f / (float)n;
+    idx = (s32)(tt / step);
+    u = (tt - (float)idx * step) * (float)n;
+    while (u < 0.0f) {
+        u += 1.0f;
+        idx--;
+    }
+    while (u > 1.0f) {
+        u -= 1.0f;
+        idx++;
+    }
+    if (idx < 0) {
+        u = 0.0f;
+        idx = 0;
+    }
+    if (idx >= n) {
+        u = 1.0f;
+        idx = n - 1;
+    }
+
+    p = pts;
+    if (mode != 0) {
+        float om = 1.0f - u;
+        w[2] = u * u * 0.5f;
+        w[1] = u * om + 0.5f;
+        w[0] = om * om * 0.5f;
+        p += idx;
+        VU0_LQC2(4, 0x0, w);
+        VU0_LQC2(1, 0x0, p);
+        VU0_LQC2(2, 0x10, p);
+        VU0_LQC2(3, 0x20, p);
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf4x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf4y");
+        VU0_OP("vmaddz.xyzw $vf5, $vf3, $vf4z");
+        VU0_SQC2(5, 0x0, a);
+    } else {
+        w[2] = u;
+        w[0] = u - 1.0f;
+        w[1] = 1.0f - (u + u);
+        p += idx;
+        VU0_LQC2(4, 0x0, w);
+        VU0_LQC2(1, 0x0, p);
+        VU0_LQC2(2, 0x10, p);
+        VU0_LQC2(3, 0x20, p);
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf4x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf4y");
+        VU0_OP("vmaddz.xyzw $vf5, $vf3, $vf4z");
+        VU0_OP("vmul.xyzw $vf6, $vf5, $vf5");
+        VU0_OP("vaddy.x $vf6, $vf6, $vf6y");
+        VU0_OP("vaddz.x $vf6, $vf6, $vf6z");
+        VU0_OP("vrsqrt Q, $vf0w, $vf6x");
+        VU0_OP("vwaitq");
+        VU0_OP("vmulq.xyz $vf6, $vf5, Q");
+        VU0_OP("vaddx.w $vf6, $vf0, $vf0x");
+        VU0_SQC2(6, 0x0, a);
+    }
+}
 
 void TkMtCalcSpline(s32 a, void *b, s32 c, float f) {
     func_002D4E50(a, b, c, 1, f);
@@ -422,7 +538,101 @@ void func_002D5188(s32 a, void *b, s32 c, float f) {
     func_002D4E50(a, b, c, 0, f);
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D41A8", func_002D5190);
+void func_002D5190(s32 a, void *b, s32 n, s32 mode, float t)
+{
+    Vec4 *pts = (Vec4 *)b;
+    float w[4] __attribute__((aligned(16)));
+    float tt;
+    float step;
+    float u;
+    s32 idx;
+    Vec4 *p;
+
+    if (t < 0.0f) {
+        tt = 0.0f;
+    } else if (t > 1.0f) {
+        tt = 1.0f;
+    } else {
+        tt = t;
+    }
+
+    switch (n) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        func_002D4E50(a, b, n, mode, tt);
+        return;
+    }
+
+    n -= 3;
+    step = 1.0f / (float)n;
+    idx = (s32)(tt / step);
+    u = (tt - (float)idx * step) * (float)n;
+    while (u < 0.0f) {
+        u += 1.0f;
+        idx--;
+    }
+    while (u > 1.0f) {
+        u -= 1.0f;
+        idx++;
+    }
+    if (idx < 0) {
+        u = 0.0f;
+        idx = 0;
+    }
+    if (idx >= n) {
+        u = 1.0f;
+        idx = n - 1;
+    }
+
+    p = pts;
+    if (mode != 0) {
+        float u2 = u * u;
+        float uh = u * 0.5f;
+        float u3h = u2 * uh;
+        w[1] = u3h - u2 + (2.0f / 3.0f);
+        w[2] = -u3h + u2 * 0.5f + uh + (1.0f / 6.0f);
+        u = 1.0f - u;
+        u = (u * u * u) / 6.0f;
+        w[0] = u;
+        w[3] = u3h / 3.0f;
+        p += idx;
+        VU0_LQC2(5, 0x0, w);
+        VU0_LQC2(1, 0x0, p);
+        VU0_LQC2(2, 0x10, p);
+        VU0_LQC2(3, 0x20, p);
+        VU0_LQC2(4, 0x30, p);
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf5x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf5y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf5z");
+        VU0_OP("vmaddw.xyzw $vf6, $vf4, $vf5w");
+        VU0_SQC2(6, 0x0, a);
+    } else {
+        w[0] = u * -0.5f * u + u - 0.5f;
+        w[1] = u * 1.5f * u - (u + u);
+        w[2] = u * -1.5f * u + u + 0.5f;
+        w[3] = u * 0.5f * u;
+        p += idx;
+        VU0_LQC2(5, 0x0, w);
+        VU0_LQC2(1, 0x0, p);
+        VU0_LQC2(2, 0x10, p);
+        VU0_LQC2(3, 0x20, p);
+        VU0_LQC2(4, 0x30, p);
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf5x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf5y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf5z");
+        VU0_OP("vmaddw.xyzw $vf6, $vf4, $vf5w");
+        VU0_OP("vmul.xyzw $vf7, $vf6, $vf6");
+        VU0_OP("vaddy.x $vf7, $vf7, $vf7y");
+        VU0_OP("vaddz.x $vf7, $vf7, $vf7z");
+        VU0_OP("vrsqrt Q, $vf0w, $vf7x");
+        VU0_OP("vwaitq");
+        VU0_OP("vmulq.xyz $vf7, $vf6, Q");
+        VU0_OP("vaddx.w $vf7, $vf0, $vf0x");
+        VU0_SQC2(7, 0x0, a);
+    }
+}
 
 void func_002D5448(s32 a, void *b, s32 c, float f) {
     func_002D5190(a, b, c, 1, f);
