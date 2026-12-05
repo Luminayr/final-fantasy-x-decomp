@@ -1345,6 +1345,8 @@ SECTIONS
         build/src/sdk/newlib/libc/libc_2F3A70.c.o(.rodata.cjt4)
         . = 0x578988 - 0x568f00;
         build/asm/data/rodata/piece_00578988.s.o(.rodata)
+        . = 0x578ba8 - 0x568f00;
+        build/src/sdk/libkernl/tty_2F9318.c.o(.rodata)
         . = 0x578bc0 - 0x568f00;
         build/src/sdk/libkernl/tty_2F9318.c.o(.rodata.cjt0)
         . = 0x578cf0 - 0x568f00;
@@ -1487,3 +1489,6 @@ D_005695B8 = 0x5695b8;
 D_00569610 = 0x569610;
 D_00571168 = 0x571168;
 D_00571170 = 0x571170;
+D_00578BA8 = 0x578ba8;
+D_00578BB0 = 0x578bb0;
+D_00578BB8 = 0x578bb8;

@@ -414,9 +414,39 @@ int func_002F9CE8(unsigned long x)
     return x;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002F9D78);
+extern char D_00578B90[];
+extern char D_00578B98[];
+extern char D_00578BA0[];
+unsigned long func_003003B0(double);
 
-void func_002F9D78(double);
+void func_002F9D78(double x)
+{
+    int exp = 0;
+    int d;
+
+    if (x < 0.0) {
+        x = 0.0 - x;
+        ((void (*)(int))D_00568DE8)('-');
+    }
+    if (x < 0.1) {
+        while (x < 0.1) {
+            x *= 10.0;
+            exp--;
+        }
+    } else if (x >= 1.0) {
+        while (x >= 1.0) {
+            x /= 10.0;
+            exp++;
+        }
+    }
+    d = func_002F9CE8(func_003003B0(x * 1000000.0));
+    func_002FA4A8(D_00578B90, d);
+    if (exp >= 0) {
+        func_002FA4A8(D_00578B98, exp);
+    } else {
+        func_002FA4A8(D_00578BA0, exp);
+    }
+}
 long func_002E9C38(long, long);
 long func_002EA5C8(long, long);
 unsigned long func_002EAC90(unsigned long, unsigned long);
