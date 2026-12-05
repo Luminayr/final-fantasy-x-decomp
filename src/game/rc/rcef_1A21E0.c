@@ -503,7 +503,24 @@ void func_001A2F00(int a, int b, float *c)
     VU0_SQC2(31, 0, c);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A2F50);
+void func_001A2F50(int a, int b, float *c, float *d)
+{
+    float m[16];
+    float k;
+    int ki;
+    register float one __asm__("$f1");
+
+    func_001072F8(rcefGetChrHandle(a), b, m);
+    k = 1000.0f;
+    MIPS_MFC1(ki, k);
+    VU0_LQC2(31, 0, c);
+    VU0_QMTC2_NI(30, ki);
+    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+    VU0_SQC2(31, 0, c);
+    one = 1.0f;
+    c[3] = one;
+    func_002DCE08(d, m, c);
+}
 
 void func_001A2FD8(int a, int b, float *c)
 {
