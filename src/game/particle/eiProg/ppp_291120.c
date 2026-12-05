@@ -443,7 +443,55 @@ void func_00292880(char *base, ScriptCtx *ctx) {
     w->h0 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/ppp_291120", func_002928A0);
+void func_002928A0(u8 *base, u32 *param, float *out)
+{
+    float pos[4] __attribute__((aligned(16)));
+    u8 *b40;
+    register u8 *src __asm__("$4");
+    float *p;
+    s16 *col;
+    register float dist __asm__("$f5");
+    float r;
+
+    if (param[0] == 0xFFFFFFFF) {
+        return;
+    }
+    {
+        register T6_ColMgr *mng __asm__("$4") = ppvMng;
+        __asm__("" : "+r"(mng));
+        src = mng->p3C[param[0]].base + (param[1] + 0xA0);
+    }
+    b40 = base + 0x40;
+    p = *(float **)(src + 0xC);
+    col = *(s16 **)(src + 0x10);
+    pos[0] = p[0];
+    pos[1] = p[1];
+    pos[2] = p[2];
+    __asm__("" : "+r"(b40), "+r"(src));
+    VU0_LQC2(9, 0, pos);
+    VU0_LQC2(10, 0, b40);
+    VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
+    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
+    VU0_OP("vaddy.x $vf10, $vf10, $vf10y");
+    VU0_OP("vaddz.x $vf10, $vf10, $vf10z");
+    VU0_OP("vsqrt Q, $vf10x");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.x $vf10, $vf0, Q");
+    VU0_QMFC2_NI(dist, 10);
+    r = *(float *)(src + 8);
+    if (r < dist) {
+        dist = (r / dist) * (1.0 / 64.0);
+        out[0] += (float)col[0] * dist;
+        out[1] += (float)col[1] * dist;
+        out[2] += (float)col[2] * dist;
+        out[3] += (float)col[3] * dist;
+    } else {
+        out[0] += (float)col[0] * (1.0 / 64.0);
+        out[1] += (float)col[1] * (1.0 / 64.0);
+        out[2] += (float)col[2] * (1.0 / 64.0);
+        out[3] += (float)col[3] * (1.0 / 64.0);
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/eiProg/ppp_291120", func_00292B20);
 
