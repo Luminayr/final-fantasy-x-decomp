@@ -31,7 +31,86 @@ void func_00195378(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_001950B0(arg0, sp10);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_001953B8);
+void func_001953B8(u8 *o, s32 n, float size)
+{
+    float fv[4];
+    s32 iv[4];
+    float half;
+    float sc;
+    float inv;
+    u8 *p;
+    u8 *omd;
+    s16 *vtx;
+    float *bbox;
+    s32 y;
+    s32 x;
+
+    half = size * 0.5f;
+    func_00195378(o, 6, n * n, (n + 1) * (n + 1), 0);
+    p = func_001958F0((R2Obj195b *)o, 0);
+    for (y = 0; y < n; y++) {
+        for (x = 0; x < n; x++) {
+            s32 v0 = y * (n + 1) + x;
+            s32 v1 = (y + 1) * (n + 1) + x;
+
+            p[0] = 0x80;
+            p[1] = 0x80;
+            p[2] = 0x80;
+            p[3] = 0x80;
+            p[4] = 0x80;
+            p[5] = 0x80;
+            p[6] = 0x80;
+            p[7] = 0x80;
+            p[8] = 0x80;
+            p[9] = 0x80;
+            p[10] = 0x80;
+            p[11] = 0x80;
+            p[12] = 0x80;
+            p[13] = 0x80;
+            p[14] = 0x80;
+            p[15] = 0x80;
+            *(s16 *)(p + 0x10) = v0;
+            *(s16 *)(p + 0x12) = v0 + 1;
+            *(s16 *)(p + 0x14) = v1;
+            *(s16 *)(p + 0x16) = v1 + 1;
+            *(s16 *)(p + 0x18) = 0;
+            *(s16 *)(p + 0x1A) = 0;
+            *(s16 *)(p + 0x1C) = 0x1000;
+            *(s16 *)(p + 0x1E) = 0;
+            *(s16 *)(p + 0x20) = 0;
+            *(s16 *)(p + 0x22) = 0x1000;
+            *(s16 *)(p + 0x24) = 0x1000;
+            *(s16 *)(p + 0x26) = 0x1000;
+            p += 0x28;
+        }
+    }
+
+    bbox = (float *)(o + 0x90);
+    bbox[0] = bbox[2] = -half;
+    bbox[4] = bbox[6] = half;
+    bbox[1] = bbox[5] = 0.0f;
+    sc = func_0018F458((W3Obj20 *)bbox);
+
+    inv = 1.0f / sc;
+    omd = *(u8 **)(o + 0x14);
+    vtx = (s16 *)(omd + *(s32 *)(omd + 8));
+    fv[1] = fv[3] = 0.0f;
+    for (y = 0; y <= n; y++) {
+        for (x = 0; x <= n; x++) {
+            float *fvp = fv;
+            fv[0] = (size * (float)x / (float)n - half) * inv;
+            fv[2] = -((size * (float)y / (float)n - half) * inv);
+            VU0_LQC2(31, 0, fvp);
+            VU0_OP("vftoi0.xyzw $vf31, $vf31");
+            VU0_SQC2(31, 0, iv);
+            vtx[0] = iv[0];
+            vtx[1] = iv[1];
+            vtx[2] = iv[2];
+            vtx += 3;
+        }
+    }
+    rcbgModelSetScale(o, sc);
+}
 
 void rcbgModelCreateFromOMD(int *p, int v) {
     p[5] = v;
@@ -178,7 +257,31 @@ void func_00195948(int a) {
     func_00192708(regs);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", rcbgModelFToS0);
+void rcbgModelFToS0(void *dst, Vec4 *src, int n, float scale)
+{
+    float fv[4];
+    int iv[4];
+    float inv;
+    int ki;
+    int i;
+
+    inv = 1.0f / scale;
+    MIPS_MFC1(ki, inv);
+    for (i = 0; i < n; i++) {
+        VU0_LQC2(31, 0, src);
+        VU0_QMTC2_NI(30, ki);
+        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+        VU0_SQC2(31, 0, fv);
+        VU0_LQC2(31, 0, fv);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_SQC2(31, 0, iv);
+        ((s16 *)dst)[0] = iv[0];
+        ((s16 *)dst)[1] = iv[1];
+        ((s16 *)dst)[2] = iv[2];
+        src++;
+        dst = (s16 *)dst + 3;
+    }
+}
 
 void rcbgModelDump(float *dst, s16 *src, int n, float scale)
 {
@@ -438,7 +541,81 @@ int func_001960D0(float *p0, float *p1, float *q0, float *q1, float *out)
     return ret;
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_001961F8);
+extern float D_00313750[];
+extern float func_002E93A0(float a);
+extern void func_00190698(float *col, float x, float y, float size, float ang);
+extern void func_00190BF0(float *col, float x, float y, float size);
+
+void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unused, float alpha)
+{
+    float c0[4];
+    float c1[4];
+    float c2[4];
+    float c3[4];
+    float hit[4];
+    float dir[4];
+    float col[4];
+    float ang;
+    float t;
+    float *base;
+
+    c0[0] = rect[0];
+    c0[1] = rect[1];
+    c0[2] = 0.0f;
+    c0[3] = 0.0f;
+    c1[0] = rect[2];
+    c1[1] = rect[1];
+    c1[2] = 0.0f;
+    c1[3] = 0.0f;
+    c2[0] = rect[0];
+    c2[1] = rect[3];
+    c2[2] = 0.0f;
+    c2[3] = 0.0f;
+    c3[0] = rect[2];
+    c3[1] = rect[3];
+    c3[2] = 0.0f;
+    c3[3] = 0.0f;
+
+    {
+        int r;
+        if (func_001960D0(p0, p1, c0, c1, hit)) {
+            r = 1;
+        } else if (func_001960D0(p0, p1, c2, c3, hit)) {
+            r = 1;
+        } else if (func_001960D0(p0, p1, c0, c2, hit)) {
+            r = 1;
+        } else {
+            r = (func_001960D0(p0, p1, c1, c3, hit) != 0);
+        }
+        if (!r) {
+            VU0_LQC2(31, 0, p1);
+            VU0_SQC2(31, 0, hit);
+        }
+    }
+
+    dir[0] = p1[0] - p0[0];
+    dir[1] = p1[1] - p0[1];
+    dir[2] = dir[3] = 0.0f;
+    rcVec3fNormalize((R2Vec4 *)dir);
+    ang = func_002E93A0(dir[0]);
+    if (dir[1] > 0.0f) {
+        ang = 6.2831854820251465f - ang;
+    }
+
+    t = (float)(*(s32 *)((u8 *)obj + 0x74) & 0xF) / 15.0f;
+    base = D_00313750;
+    col[0] = (base[4] - 204.0f) * t + 204.0f;
+    col[1] = (base[5] - 96.0f) * t + 96.0f;
+    col[2] = (base[6] - 32.0f) * t + 32.0f;
+    col[3] = alpha * 128.0f;
+    func_00190698(col, hit[0], hit[1], 6.0f, ang);
+
+    t *= 10.0f;
+    VU0_LQC2(31, 0, (u8 *)base + 0x50);
+    VU0_SQC2(31, 0, col);
+    col[3] *= alpha;
+    func_00190BF0(col, hit[0], hit[1], t);
+}
 
 extern s32 D_00313734;
 extern s32 D_00313738;

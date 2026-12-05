@@ -6,7 +6,42 @@
 #include "ffx/v2.h"
 #include "ffx/g2.h"
 
-INCLUDE_ASM("build/ee_asm/game/rc/fx/rcfxWind", func_001A4FC8);
+#include "vu0.h"
+
+typedef struct {
+    float x, y, z, w;
+} WindVec;
+
+void func_001A4FC8(void *arg0, void *arg1)
+{
+    u8 *a = (u8 *)arg0;
+    u8 *b = (u8 *)arg1;
+    s32 i;
+    u32 b18 = *(u32 *)(b + 0x18);
+
+    for (i = 0; i < *(s32 *)(a + 0x1C); i++) {
+        u32 src = ((*(s32 **)(a + 0x20))[i] << 4) + b18;
+        u32 dst = (i * 16) + *(u32 *)(a + 0x24);
+        VU0_LQC2(31, 0, src);
+        VU0_SQC2(31, 0, dst);
+        if (*(s32 *)(a + 0x34) != 0) {
+            func_0018F038(&(*(WindVec **)(a + 0x28))[i], &(*(WindVec **)(a + 0x24))[i], *(void **)(a + 0x34));
+        } else {
+            u32 d2 = (i * 16) + *(u32 *)(a + 0x28);
+            u32 s2 = (i * 16) + *(u32 *)(a + 0x24);
+            VU0_LQC2(31, 0, s2);
+            VU0_SQC2(31, 0, d2);
+        }
+        {
+            u32 d3 = (i * 16) + *(u32 *)(a + 0x2C);
+            u32 s3 = (i * 16) + *(u32 *)(a + 0x28);
+            VU0_LQC2(31, 0, s3);
+            VU0_SQC2(31, 0, d3);
+            __asm__ volatile("" : : "r"(d3), "r"(s3));
+        }
+    }
+    *(float *)(a + 0x30) = *(float *)b;
+}
 
 INCLUDE_ASM("build/ee_asm/game/rc/fx/rcfxWind", func_001A50B8);
 

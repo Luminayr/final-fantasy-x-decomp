@@ -223,7 +223,45 @@ u8 *opp_anmm_jloop(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE7B0);
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE840);
+#include "vu0.h"
+
+u8 *func_002AE840(AnimCtx *o, int b, u8 *p, AnimWork *w)
+{
+    register s32 n256 __asm__("$7") = 0x100;
+    register u32 c2 __asm__("$3");
+    register u32 c3 __asm__("$4");
+    register u32 c4 __asm__("$5");
+    register s64 r __asm__("$6");
+    register s32 lim __asm__("$8");
+    s32 rv;
+    register int off __asm__("$2");
+
+    VU0_QMTC2_NI(30, n256);
+    c2 = 0x40000000;
+    __asm__ volatile("" : "+r"(c2));
+    c3 = 0x40400000;
+    __asm__ volatile("" : "+r"(c3));
+    c4 = 0x3FF19120;
+    VU0_OP("vrnext.xyzw $vf31, R");
+    VU0_OP("vitof0.xyzw $vf30, $vf30");
+    VU0_QMTC2_NI(29, c2);
+    VU0_QMTC2_NI(28, c3);
+    VU0_QMTC2_NI(27, c4);
+    VU0_OP("vmul.x $vf31, $vf31, $vf29");
+    VU0_OP("vsubx.w $vf25, $vf31, $vf27x");
+    VU0_OP("vsub.x $vf31, $vf31, $vf28");
+    VU0_OP("vmul.x $vf30, $vf31, $vf30");
+    VU0_OP("vftoi0.x $vf30, $vf30");
+    VU0_QMFC2_NI(r, 30);
+    VU0_OP("vrinit R, $vf25w");
+    rv = r;
+    lim = *(s16 *)(p + 2);
+    off = 6;
+    if ((s16)rv < lim) {
+        off = *(u16 *)(p + 4);
+    }
+    return p + off;
+}
 
 u8 *opp_anmm_rgba3(AnimCtx *o, int b, u8 *p, AnimWork *w)
 {

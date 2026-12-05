@@ -70,9 +70,73 @@ void opp_dbg_draw_spl(AnimCtx *o, int b)
     op_spline_draw_path3(*(int *)(spl + 8), *(int *)(spl + 0xC), *(s16 *)spl, o, *(int *)(b + 0x28));
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002AF368);
+extern u_long128 D_006F2CE0[];
+extern void func_002B2A80(void *, s32, s32, s32);
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002AF4B8);
+void func_002AF368(AnimCtx *o, int b)
+{
+    u8 *bptr = (u8 *)b;
+    u8 *pkt = *(u8 **)(bptr + 0x54);
+    u8 *t = (u8 *)o->p220;
+    u8 *p = *(u8 **)(t + 0xA8);
+    u16 *src = (u16 *)(p + *(s16 *)(p + 2));
+
+    *(u64 *)(pkt + 0x10) = 0x800B400000008001ULL;
+    *(u64 *)(pkt + 0x18) = 0x00000000E42412EEULL;
+    *(u16 *)(pkt + 0x20) = src[0];
+    *(u16 *)(pkt + 0x22) = src[1];
+    *(u16 *)(pkt + 0x24) = src[2];
+    *(u16 *)(pkt + 0x26) = src[3];
+    *(u64 *)(pkt + 0x28) = 6ULL;
+    *(u64 *)(pkt + 0x30) = 1ULL;
+    *(u64 *)(pkt + 0x38) = 0x14ULL;
+    *(u_long128 *)(pkt + 0x40) = (u_long128)0x000000003F8000000000000000000000;
+    *(u_long128 *)(pkt + 0x50) = (u_long128)0x00000080000000800000008000000080;
+    *(u_long128 *)(pkt + 0x60) = (u_long128)0x00000000FFFFFFFE0000780000007200;
+    *(u_long128 *)(pkt + 0x70) = (u_long128)0x000000003F8000003F8000003F800000;
+    *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
+    {
+        register u_long128 *gs __asm__("$6") = D_006F2CE0;
+        *(u_long128 *)(pkt + 0x90) = gs[7];
+    }
+    func_002B2A80(pkt, 0xA, 0, 0);
+    *(u8 **)(bptr + 0x54) = pkt + 0xA0;
+}
+
+#include "vu0.h"
+
+extern void *D_003F395C;
+
+void func_002AF4B8(u16 *src)
+{
+    u_long128 q[16];
+    u8 *pkt = (u8 *)q;
+
+    *(u64 *)(pkt + 0x10) = 0x900B400000008001ULL;
+    *(u64 *)(pkt + 0x18) = 0x0000000E42412EEEULL;
+    *(u16 *)(pkt + 0x20) = src[0];
+    *(u16 *)(pkt + 0x22) = src[1];
+    *(u16 *)(pkt + 0x24) = src[2];
+    *(u16 *)(pkt + 0x26) = src[3];
+    *(u64 *)(pkt + 0x28) = 6ULL;
+    *(u64 *)(pkt + 0x30) = 1ULL;
+    *(u64 *)(pkt + 0x38) = 0x14ULL;
+    *(u32 *)(pkt + 0x40) = 0xC8;
+    *(u32 *)(pkt + 0x44) = 0x80;
+    *(u64 *)(pkt + 0x48) = 0x42ULL;
+    *(u_long128 *)(pkt + 0x50) = (u_long128)0x000000003F8000000000000000000000;
+    *(u_long128 *)(pkt + 0x60) = (u_long128)0x00000080000000800000008000000080;
+    *(u_long128 *)(pkt + 0x70) = (u_long128)0x00000000FFFFFFFE0000780000007200;
+    *(u_long128 *)(pkt + 0x80) = (u_long128)0x000000003F8000003F8000003F800000;
+    *(u_long128 *)(pkt + 0x90) = (u_long128)0x00000000FFFFFFFE0000880000008000;
+    *(u_long128 *)(pkt + 0xA0) = D_006F2CE0[7];
+    MMI_SQ_ZERO(0x0, pkt);
+    *(u32 *)(pkt + 0x0) = 0x7000000A;
+    func_002F8660(0);
+    func_002DA610(0, 0);
+    func_002DBA28(D_003F395C, (int)pkt);
+    func_002DA610(0, 0);
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002AF648);
 

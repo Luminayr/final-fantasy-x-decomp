@@ -27,9 +27,118 @@ void func_002B5348(void *dst, void *m, void *rot, void *pos);
 void func_002B5880(void *dst, void *m, void *src);
 void func_002B5978(float *dst, float *src, float s);
 
-INCLUDE_ASM("build/ee_asm/game/op/opf_2B0FC0", func_002B0FE8);
+int func_002B0FE8(ScriptThread *th, int a1)
+{
+    ScriptSub *sub = th->sub;
+    register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
+    register u32 ang __asm__("$6");
+    register float *sin_tbl __asm__("$4");
+    register float f1 __asm__("$f1");
+    register float f2 __asm__("$f2");
+    register float sc __asm__("$f3");
+    register float f4 __asm__("$f4");
+    register float f5 __asm__("$f5");
+    register float f0 __asm__("$f0");
+    register u8 *other __asm__("$5");
+    register u32 ang2 __asm__("$2");
 
-INCLUDE_ASM("build/ee_asm/game/op/opf_2B0FC0", func_002B10B0);
+    ang = *(u32 *)((u8 *)sub + 0x48);
+    VU0_QMTC2_NI(31, ang);
+    VU0_OP("vftoi0.xyzw $vf31, $vf31");
+    VU0_QMFC2_NI(ang, 31);
+    sin_tbl = eff_sin_t;
+    ang &= 0xFFF;
+    {
+        register float *p3 __asm__("$3") = &sin_tbl[ang];
+        f1 = *(float *)((u8 *)sub + 0x40);
+        sc = 0.0625f;
+        __asm__ volatile("" : "+r"(p3), "+f"(sc));
+        f5 = *p3;
+    }
+    __asm__ volatile("" : "+r"(other_v0), "+f"(f5));
+    other = other_v0;
+    f4 = *(float *)(other + 0x90);
+    __asm__ volatile("" : "+f"(f4));
+    ang2 = ang + 0x400;
+    f0 = f5 * f1;
+    __asm__ volatile("" : "+f"(f0));
+    ang = ang2 & 0xFFF;
+    {
+        register u32 off __asm__("$3") = ang << 2;
+        register float *p3 __asm__("$3");
+        register int ret __asm__("$2");
+        __asm__ volatile("" : "+r"(off));
+        f2 = *(float *)((u8 *)sub + 0x44);
+        __asm__ volatile("" : "+f"(f2));
+        p3 = (float *)((u8 *)sin_tbl + off);
+        __asm__ volatile("" : "+r"(p3));
+        ret = a1;
+        __asm__ volatile("" : "+r"(ret));
+        *(float *)((u8 *)sub + 0x90) = f0 * sc + f4;
+        f5 = *p3;
+        *(float *)((u8 *)sub + 0x98) = f5 * f1 * sc + *(float *)(other + 0x98);
+        *(float *)((u8 *)sub + 0x94) = *(float *)(other + 0x94) + f2 * sc;
+        return ret;
+    }
+}
+
+int func_002B10B0(ScriptThread *th, int a1)
+{
+    ScriptSub *sub = th->sub;
+    register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
+    register u32 ang __asm__("$6");
+    register float *sin_tbl __asm__("$4");
+    register float f1 __asm__("$f1");
+    register float f2 __asm__("$f2");
+    register float sc __asm__("$f3");
+    register float f4 __asm__("$f4");
+    register float f5 __asm__("$f5");
+    register float f0 __asm__("$f0");
+    register u8 *other __asm__("$5");
+    register u32 ang2 __asm__("$2");
+
+    ang = *(u32 *)((u8 *)sub + 0x48);
+    VU0_QMTC2_NI(31, ang);
+    VU0_OP("vftoi0.xyzw $vf31, $vf31");
+    VU0_QMFC2_NI(ang, 31);
+    sin_tbl = eff_sin_t;
+    ang &= 0xFFF;
+    {
+        register float *p3 __asm__("$3") = &sin_tbl[ang];
+        f1 = *(float *)((u8 *)sub + 0x40);
+        sc = 0.0625f;
+        __asm__ volatile("" : "+r"(p3), "+f"(sc));
+        f5 = *p3;
+    }
+    __asm__ volatile("" : "+r"(other_v0), "+f"(f5));
+    other = other_v0;
+    f4 = *(float *)(other + 0x90);
+    __asm__ volatile("" : "+f"(f4));
+    ang2 = ang + 0x400;
+    f0 = f5 * f1;
+    __asm__ volatile("" : "+f"(f0));
+    ang = ang2 & 0xFFF;
+    {
+        register u32 off __asm__("$3") = ang << 2;
+        register float *p3 __asm__("$3");
+        register int ret __asm__("$2");
+        __asm__ volatile("" : "+r"(off));
+        f2 = *(float *)((u8 *)sub + 0x44);
+        __asm__ volatile("" : "+f"(f2));
+        p3 = (float *)((u8 *)sin_tbl + off);
+        __asm__ volatile("" : "+r"(p3));
+        ret = a1;
+        __asm__ volatile("" : "+r"(ret));
+        *(float *)((u8 *)sub + 0x90) = f0 * sc + f4;
+        f5 = *p3;
+        f2 = f2 * sc;
+        f0 = *(float *)(other + 0x98);
+        f1 = f5 * f1;
+        *(float *)((u8 *)sub + 0x94) = f2;
+        *(float *)((u8 *)sub + 0x98) = f1 * sc + f0;
+        return ret;
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/opf_2B0FC0", func_002B1170);
 
