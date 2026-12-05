@@ -53,7 +53,34 @@ void func_001FA440(int x0, int y0, int w, int h)
     func_001EFA30();
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_1FA0E8", func_001FA548);
+void func_001FDD78(int, int, int, int, int, int, int);
+
+void func_001FA548(int x, int y, int w, int h)
+{
+    register int rx __asm__("$21") = x;
+    TexRect *t = TEX_RECT(0xC8);
+
+    if (w < 16) {
+        register int xx __asm__("$18") = rx;
+        register int ww __asm__("$16") = w;
+        t = TEX_RECT(0xC8);
+        __asm__("" : "+r"(xx));
+        func_001FDD78(0xC8, xx, y, ww, t->h, D_003241C4, D_003241C4);
+        func_001FDD78(0xCA, xx, y + t->h, ww, h - t->h, D_003241C4, D_003241C4);
+    } else {
+        register int xx __asm__("$18") = rx;
+        register int c8 __asm__("$4");
+        __asm__("" : "+r"(xx), "=r"(c8));
+        func_001FE298(c8, xx, y, 0, 0, D_003241C4, D_003241C4);
+        {
+            register int tw __asm__("$7") = t->w;
+            func_001FE298(0xC9, xx + tw, y, w - tw, 0, D_003241C4, D_003241C8);
+        }
+        func_001FE298(0xCA, xx, y + t->h, 0, h - t->h, D_003241C4, D_003241C4);
+        func_001FE298(0xCB, xx + t->w, y + t->h, w - t->w, h - t->h, D_003241C4, D_003241C8);
+    }
+    func_001EFA30();
+}
 
 void func_001FA6C0(int x, int y, int w, int h, int c0, int c1)
 {
