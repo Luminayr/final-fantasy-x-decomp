@@ -50,12 +50,12 @@
   "other_scopes": {
     "IOP": {
       "status": "in progress (iop/verify_iopsound.py)",
-      "coverage_percent": 99.01,
-      "decompilable_game_coverage_percent": 99.99,
-      "matched_bytes": 89348,
-      "matched_functions": 421,
+      "coverage_percent": 99.02,
+      "decompilable_game_coverage_percent": 100.0,
+      "matched_bytes": 89360,
+      "matched_functions": 422,
       "total_game_functions": 422,
-      "matched_units": 191,
+      "matched_units": 192,
       "total_modules": 25,
       "game_modules": 1,
       "sdk_modules": 24,

@@ -12,6 +12,10 @@ typedef unsigned int u32;
 #define NULL ((void *)0)
 #endif
 
+/* Tier-1 single-instruction IOP hardware primitives (docs/ASM_POLICY.md). */
+#define IOP_GET_SP(dst) __asm__ volatile("ori %0, $sp, 0" : "=r"(dst))
+#define IOP_NOP()       __asm__ volatile("nop")
+
 /* IOPSOUND.IRX imported library stubs (12 libraries, 67 stubs) */
 
 /* libsd 1.4 */

@@ -10,7 +10,7 @@ with compiled code that matches the original game.
 | Main ELF | 1 | 82.15% | 95.33% | 11,083 / 11,612 (95.44%) |
 | Completed overlays | 344 | 100% | 100% | 344 / 584 full (+221 with only policy assembly remaining = 565 / 584) |
 | Partially decompiled overlays | 240 | 71.72% | 98.61% | 73.77% distinct bytes across all overlays (92.22% decompilable distinct) |
-| IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 99.01% | 99.99% | 421 / 422 (99.76%) — 191 C89 units (`binutils 2.9.1`, zero `.s` shims; only 12 B handwritten `get_sp` remains); + 24 SDK IRX |
+| IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 99.02% | 100% | 422 / 422 (100%) — 192 C89 units (`binutils 2.9.1`, zero `.s` shims); + 24 SDK IRX |
 | VU1 (`.vutext`) | 2 | 100% | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) |
 
 **About 83.97% of known EE code** (**98.90%** excluding handwritten policy assembly) by code size across Main ELF + 584 battle-effect overlays.

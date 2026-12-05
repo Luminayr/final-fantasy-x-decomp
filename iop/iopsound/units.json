@@ -1025,6 +1025,16 @@
     ]
   },
   {
+    "name": "iop_00efb0",
+    "src": "iop_00efb0.c",
+    "text_start": "0x00efb0",
+    "text_end": "0x00efbc",
+    "cflags": [
+      "-O2",
+      "-G0"
+    ]
+  },
+  {
     "name": "iop_w3c_00efbc",
     "src": "iop_w3c_00efbc.c",
     "text_start": "0x00efbc",
