@@ -23,8 +23,6 @@ int func_00119F30(R0Sort *a, R0Sort *b)
     return b->w04 - a->w04;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/chr_119F30", func_00119F90);
-
 typedef struct {
     s32 w0;
     u32 w4;
@@ -32,11 +30,146 @@ typedef struct {
     s32 wC;
 } Rec16_119F30;
 
+typedef struct {
+    u8 e_ident[16];
+    u16 e_type;
+    u16 e_machine;
+    u32 e_version;
+    u32 e_entry;
+    u32 e_phoff;
+    u32 e_shoff;
+    u32 e_flags;
+    u16 e_ehsize;
+    u16 e_phentsize;
+    u16 e_phnum;
+    u16 e_shentsize;
+    u16 e_shnum;
+    u16 e_shstrndx;
+} Elf32Ehdr_119F30;
+
+typedef struct {
+    u32 sh_name;
+    u32 sh_type;
+    u32 sh_flags;
+    u32 sh_addr;
+    u32 sh_offset;
+    u32 sh_size;
+    u32 sh_link;
+    u32 sh_info;
+    u32 sh_addralign;
+    u32 sh_entsize;
+} Elf32Shdr_119F30;
+
+extern char D_00569A48[];
+extern char D_00569A68[];
+extern char D_00569A80[];
+extern char D_00569A98[];
+extern char D_00569AB0[];
 extern char D_00569AC0[];
 extern s32 D_005804D4;
 extern s32 D_005804D8;
 extern Rec16_119F30 *D_005804DC;
 extern char *D_005804E0;
+
+void *func_0011D598(s32);
+void func_0011D5E8(void *);
+void func_002EF340(void *, s32, s32, int (*)(R0Sort *, R0Sort *));
+
+void func_00119F90(char *filename)
+{
+    Elf32Ehdr_119F30 ehdr;
+    Elf32Ehdr_119F30 *eh;
+    void *phdr;
+    /* DEBT(REG): pin shdr/addr to $s4/$s1 to match callee-saved register allocation. */
+    register Elf32Shdr_119F30 *shdr __asm__("$20");
+    register u8 *addr __asm__("$17") = (u8 *)0x05F01000;
+    Elf32Shdr_119F30 *str_shdr = 0;
+    s32 num_syms;
+    s32 i;
+
+    D_005804E4 = 0;
+    eh = &ehdr;
+    func_002EF240(D_00569A48, filename);
+    Sg_PcReadL(filename, eh, 0, sizeof(Elf32Ehdr_119F30));
+    phdr = func_0011D598(eh->e_phentsize * eh->e_phnum);
+    shdr = func_0011D598(eh->e_shentsize * eh->e_shnum);
+    Sg_PcReadL(filename, phdr, eh->e_phoff, eh->e_phentsize * eh->e_phnum);
+    Sg_PcReadL(filename, shdr, eh->e_shoff, eh->e_shentsize * eh->e_shnum);
+
+    D_005804DC = 0;
+    D_005804E0 = 0;
+
+    for (i = 0; i < eh->e_shnum; i++) {
+        if (shdr[i].sh_type == 3) {
+            str_shdr = &shdr[i];
+        }
+    }
+
+    if (str_shdr != 0) {
+        D_005804E0 = (char *)addr;
+        Sg_PcReadL(filename, (void *)0x05F01000, str_shdr->sh_offset, str_shdr->sh_size);
+        addr += str_shdr->sh_size;
+        while ((u32)addr & 0xF) {
+            addr++;
+        }
+    }
+
+    if (D_005804E0 == 0) {
+        return;
+    }
+
+    num_syms = 0;
+    for (i = 0; i < eh->e_shnum; i++) {
+        if (shdr[i].sh_type == 2) {
+            num_syms = shdr[i].sh_size / shdr[i].sh_entsize;
+            D_005804DC = (Rec16_119F30 *)addr;
+            Sg_PcReadL(filename, addr, shdr[i].sh_offset, shdr[i].sh_size);
+            addr += shdr[i].sh_size;
+            while ((u32)addr & 0xF) {
+                addr++;
+            }
+            break;
+        }
+    }
+
+    func_002EF240(D_00569A68, D_005804E0);
+    func_002EF240(D_00569A80, D_005804DC);
+    func_002EF240(D_00569A98, addr);
+
+    if (D_005804DC != 0 && D_005804E0 != 0) {
+        func_002EF340(D_005804DC, num_syms, 0x10, func_00119F30);
+        D_005804D8 = 0;
+        D_005804D4 = 0;
+        for (i = 0; i < num_syms; i++) {
+            if (((R0Sort *)D_005804DC)[i].b0C == 2 || ((R0Sort *)D_005804DC)[i].b0C == 0x12) {
+                D_005804D4 = i;
+                break;
+            }
+        }
+        i = D_005804D4;
+        if (i < num_syms) {
+            do {
+                u8 info = ((R0Sort *)D_005804DC)[i].b0C;
+                if (info == 2 || info == 0x12) {
+                    D_005804D8++;
+                } else {
+                    break;
+                }
+                i++;
+            } while (i < num_syms);
+        }
+        func_002EF240(D_00569AB0, D_005804D4, D_005804D8);
+        {
+            s32 cnt = D_005804D8;
+            if (cnt != 0) {
+                D_005804E4 = 1;
+            }
+        }
+    }
+
+    func_0011D5E8(shdr);
+    func_0011D5E8(phdr);
+}
 
 char *func_0011A330(u32 a)
 {
