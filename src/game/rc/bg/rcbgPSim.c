@@ -63,7 +63,70 @@ void func_00198318(void *a) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgPSim", rcbgPSimAddNail);
+#include "vu0.h"
+
+extern void _nail_set_count(void *, int) __asm__("func_001A4F20");
+
+void rcbgPSimAddNail(void *arg0, int which, s32 *indices, int count)
+{
+    u8 *o = (u8 *)arg0;
+    u8 *nail;
+    float center[4];
+    u32 pos;
+    register int i __asm__("$5");
+    int j;
+    float inv;
+    int kinv;
+
+    nail = (u8 *)rcfxNailNew();
+    pos = *(u32 *)(*(u8 **)(o + 0x18) + 0x18);
+    center[0] = center[1] = center[2] = center[3] = 0.0f;
+    for (i = 0; i < count; i++) {
+        u32 p = (indices[i] << 4) + pos;
+        VU0_LQC2(31, 0, center);
+        VU0_LQC2(30, 0, p);
+        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+        VU0_SQC2(31, 0, center);
+    }
+    inv = 1.0f / (float)count;
+    MIPS_MFC1(kinv, inv);
+    VU0_LQC2(31, 0, center);
+    VU0_QMTC2_NI(30, kinv);
+    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+    VU0_SQC2(31, 0, center);
+
+    _nail_set_count(nail, count);
+    {
+        R2Vec4 *dst = *(R2Vec4 **)(nail + 0x24);
+        for (j = 0; j < count; j++) {
+            register u32 p __asm__("$2") = (indices[j] << 4) + pos;
+            float *c = center;
+            VU0_LQC2(31, 0, p);
+            VU0_LQC2(30, 0, c);
+            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0, p);
+            {
+                register u32 p2 __asm__("$3") = (indices[j] << 4) + pos;
+                VU0_LQC2(31, 0, p2);
+                VU0_SQC2(31, 0, &dst[j]);
+            }
+        }
+    }
+    func_002EEF1C(*(void **)(nail + 0x20), indices, count * 4);
+    if (which != 0) {
+        *(void **)(nail + 0x34) = o + 0x60;
+    } else {
+        *(void **)(nail + 0x34) = o + 0x20;
+    }
+    func_002DD128(*(void **)(nail + 0x34));
+    {
+        float *m = *(float **)(nail + 0x34);
+        m[12] = center[0];
+        m[13] = center[1];
+        m[14] = center[2];
+    }
+    rcfxParticleAddForce(*(void **)(o + 0x18), nail);
+}
 
 void rcbgPSimAddDamp(R2Obj18 *o, float f) {
     R2F1C *p = rcfxDampNew();
@@ -72,7 +135,6 @@ void rcbgPSimAddDamp(R2Obj18 *o, float f) {
     rcfxParticleAddForce(o->f18, p);
 }
 
-#include "vu0.h"
 extern char D_0056DAA0[];
 extern char D_0056DAD0[];
 
