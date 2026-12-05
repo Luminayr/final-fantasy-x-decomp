@@ -389,8 +389,10 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         u8 *s0 = D_01B08240 + j * 0x30;
                         u8 *s1 = D_01B086C0 + j * 0x150;
                         u8 *s2 = D_01B080A0 + j * 0x50;
-                        register u32 v1_ad8_0 __asm__("$3") = (u32)D_01B00AD8;
-                        p1[1] = v1_ad8_0;
+                        {
+                            register u32 tmp __asm__("$3") = (u32)D_01B00AD8;
+                            p1[1] = tmp;
+                        }
                         msg.s.m1[0] = (u32)s0;
                         func_01B0EC58(p1);
 

@@ -122,18 +122,17 @@ void func_01B09360(Node9360 *s2)
     }
 
     {
-        s32 m;
         TrailObj9360 *s0 = s2->p924;
         mE0.p0 = s0;
         func_01B0B508(&mE0);
-        m = s0->h26;
-        if (m >= 16) {
-            m = 16;
-        } else if (m < 2) {
+        n = s0->h26;
+        if (n >= 16) {
+            n = 16;
+        } else if (n < 2) {
             return;
         }
-        fn = (float)m;
-        n = m - 1;
+        fn = (float)n;
+        n--;
     }
     func_002DD0B0(v50, s2->p928 + 0xD0);
     func_002DCE38(mat60, D_01B00A00, s2->p920 + 0xA0);
@@ -234,9 +233,9 @@ void func_01B09360(Node9360 *s2)
                     prev1 = t0 | t1;
                     strip->col2 = prev0;
                     strip->col3 = prev1;
+                    strip->h14 = 0;
                     strip->h10 = 0;
                     strip->h12 = idx;
-                    strip->h14 = 0;
                     next_idx = idx + 1;
                     strip->h16 = next_idx;
                     strip++;
