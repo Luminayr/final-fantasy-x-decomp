@@ -178,7 +178,31 @@ void func_00195948(int a) {
     func_00192708(regs);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", rcbgModelFToS0);
+void rcbgModelFToS0(void *dst, Vec4 *src, int n, float scale)
+{
+    float fv[4];
+    int iv[4];
+    float inv;
+    int ki;
+    int i;
+
+    inv = 1.0f / scale;
+    MIPS_MFC1(ki, inv);
+    for (i = 0; i < n; i++) {
+        VU0_LQC2(31, 0, src);
+        VU0_QMTC2_NI(30, ki);
+        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+        VU0_SQC2(31, 0, fv);
+        VU0_LQC2(31, 0, fv);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_SQC2(31, 0, iv);
+        ((s16 *)dst)[0] = iv[0];
+        ((s16 *)dst)[1] = iv[1];
+        ((s16 *)dst)[2] = iv[2];
+        src++;
+        dst = (s16 *)dst + 3;
+    }
+}
 
 void rcbgModelDump(float *dst, s16 *src, int n, float scale)
 {
