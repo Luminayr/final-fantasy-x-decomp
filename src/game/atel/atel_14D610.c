@@ -5,7 +5,40 @@
 #include "ffx/s1.h"
 #include "ffx/u1.h"
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_14D610", func_0014D610);
+void func_0014D610(u8 *src, u8 *dst)
+{
+    u16 c;
+    u16 *p;
+    u16 start;
+    u16 count;
+    u16 code;
+
+    if (FFXGetLang() == 0) {
+        do {
+            c = *src++;
+            if (c >= 6 && c < 0x30) {
+                c <<= 8;
+                c |= *src++;
+            }
+            p = D_0030BAD8;
+            start = *p;
+            while (count = *++p, p++, start != 0) {
+                if ((u32)c >= start && c < start + count) {
+                    code = p[c - start];
+                    if (code >= 0x100) {
+                        *dst++ = code >> 8;
+                    }
+                    *dst++ = code;
+                }
+                p += count;
+                start = *p;
+            }
+        } while (c != 0);
+        *dst++ = 0;
+    } else {
+        func_002F072C((char *)dst, (char *)src);
+    }
+}
 
 void func_0014D718(u8 *src, u8 *dst)
 {
