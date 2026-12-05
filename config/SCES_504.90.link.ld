@@ -995,6 +995,10 @@ SECTIONS
         build/src/game/menu/to/to_218A78.c.o(.rodata.cjt7)
         . = 0x571138 - 0x568f00;
         build/asm/data/rodata/piece_00571138.s.o(.rodata)
+        . = 0x571168 - 0x568f00;
+        build/src/game/menu/to/to_21D048.c.o(.rodata)
+        . = 0x571178 - 0x568f00;
+        build/asm/data/rodata/piece_00571178.s.o(.rodata)
         . = 0x5711a0 - 0x568f00;
         build/src/game/menu/tk/tk_220F30.c.o(.rodata.cjt0)
         . = 0x5711b8 - 0x568f00;
@@ -1481,3 +1485,5 @@ D_0056D108 = 0x56d108;
 D_0056D110 = 0x56d110;
 D_005695B8 = 0x5695b8;
 D_00569610 = 0x569610;
+D_00571168 = 0x571168;
+D_00571170 = 0x571170;

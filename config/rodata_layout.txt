@@ -265,6 +265,8 @@ piece piece_00571090 0x571090
 jtbl jtbl_005710E0 game/menu/to/to_218A78 0x5710e0
 jtbl jtbl_00571110 game/menu/to/to_218A78 0x571110
 piece piece_00571138 0x571138
+piece piece_00571168 0x571168
+piece piece_00571178 0x571178
 jtbl jtbl_005711A0 game/menu/tk/tk_220F30 0x5711a0
 piece piece_005711B8 0x5711b8
 jtbl jtbl_005711D0 game/menu/tk/tk_220F30 0x5711d0

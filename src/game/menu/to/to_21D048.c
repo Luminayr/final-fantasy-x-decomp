@@ -582,7 +582,163 @@ void _TOBtlGetTargetPad(s16 *arg)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_21D048", TOBtlSearchRevNearTarget);
+extern double func_002E9290(double);
+extern double func_002E8B38(double);
+
+int TOBtlSearchRevNearTarget(void)
+{
+    s32 bits[20];
+    float cur_pos[3];
+    float tmp_pos[3];
+    float ally_center[3];
+    float enemy_center[3];
+    float dir[3];
+    s32 start_id;
+    s32 best_idx;
+    s32 end_id;
+    s32 cnt;
+    s32 near_cnt;
+    s32 i, j;
+    float min_dist;
+    float best_score;
+
+    func_002EF0D0(ally_center, 0, sizeof(ally_center));
+    for (i = 0; i < toTarget.hAC; i++) {
+        for (j = 0; j < 0x14; j++) {
+            if ((toTarget.ally_bits[i] >> j) & 1) {
+                MsGetChrBtlPos(j, cur_pos);
+                ally_center[0] += cur_pos[0];
+                ally_center[1] = 0.0f;
+                ally_center[2] += cur_pos[2];
+            }
+        }
+    }
+    ally_center[0] /= (float)toTarget.hAC;
+    ally_center[1] /= (float)toTarget.hAC;
+    ally_center[2] /= (float)toTarget.hAC;
+
+    near_cnt = 0;
+    for (i = 0; i < toTarget.h100; i++) {
+        for (j = 0x14; j < 0x1C; j++) {
+            if ((toTarget.enemy_bits[i] >> j) & 1) {
+                if (MsGetChrDist(j) == 0) {
+                    near_cnt++;
+                }
+            }
+        }
+    }
+
+    func_002EF0D0(enemy_center, 0, sizeof(enemy_center));
+    for (i = 0; i < toTarget.h100; i++) {
+        for (j = 0x14; j < 0x1C; j++) {
+            if ((toTarget.enemy_bits[i] >> j) & 1) {
+                if (near_cnt > 0 && MsGetChrDist(j) != 0) {
+                    continue;
+                }
+                MsGetChrBtlPos(j, cur_pos);
+                enemy_center[0] += cur_pos[0];
+                enemy_center[1] = 0.0f;
+                enemy_center[2] += cur_pos[2];
+            }
+        }
+    }
+    if (near_cnt == 0) {
+        near_cnt = toTarget.h100;
+    }
+    enemy_center[0] /= (float)near_cnt;
+    enemy_center[1] /= (float)near_cnt;
+    enemy_center[2] /= (float)near_cnt;
+
+    MsGetChrBtlPos((u16)toTarget.h124, cur_pos);
+    if ((u16)toTarget.h124 < 0x14) {
+        dir[0] = enemy_center[0] - ally_center[0];
+        dir[1] = enemy_center[1] - ally_center[1];
+        dir[2] = enemy_center[2] - ally_center[2];
+        start_id = 0x14;
+        end_id = 0x1C;
+        cnt = toTarget.h100;
+        __builtin_memcpy(bits, toTarget.enemy_bits, 32);
+        for (i = 0; i < toTarget.h100; i++) {
+            for (j = 0x14; j < 0x1C; j++) {
+                if ((toTarget.enemy_bits[i] >> j) & 1) {
+                    float d;
+                    MsGetChrBtlPos(j, tmp_pos);
+                    tmp_pos[0] -= cur_pos[0];
+                    tmp_pos[1] -= cur_pos[1];
+                    tmp_pos[2] -= cur_pos[2];
+                    d = (float)func_002E9290((double)(tmp_pos[0] * tmp_pos[0] + tmp_pos[1] * tmp_pos[1] + tmp_pos[2] * tmp_pos[2]));
+                    if (i == 0) {
+                        min_dist = d;
+                    } else if (d < min_dist) {
+                        min_dist = d;
+                    }
+                }
+            }
+        }
+    } else {
+        dir[0] = ally_center[0] - enemy_center[0];
+        dir[1] = ally_center[1] - enemy_center[1];
+        dir[2] = ally_center[2] - enemy_center[2];
+        start_id = 0;
+        end_id = 0x14;
+        cnt = toTarget.hAC;
+        {
+            typedef struct { u64 d[10]; } Copy80;
+            *(Copy80 *)bits = *(Copy80 *)toTarget.ally_bits;
+        }
+        for (i = 0; i < toTarget.hAC; i++) {
+            for (j = 0; j < 0x14; j++) {
+                if ((toTarget.ally_bits[i] >> j) & 1) {
+                    float d;
+                    MsGetChrBtlPos(j, tmp_pos);
+                    tmp_pos[0] -= cur_pos[0];
+                    tmp_pos[1] -= cur_pos[1];
+                    tmp_pos[2] -= cur_pos[2];
+                    d = (float)func_002E9290((double)(tmp_pos[0] * tmp_pos[0] + tmp_pos[1] * tmp_pos[1] + tmp_pos[2] * tmp_pos[2]));
+                    if (i == 0) {
+                        min_dist = d;
+                    } else if (d < min_dist) {
+                        min_dist = d;
+                    }
+                }
+            }
+        }
+    }
+
+    if ((double)min_dist < 1.0) {
+        min_dist = 1.0f;
+    }
+
+    for (i = 0; i < cnt; i++) {
+        for (j = start_id; j < end_id; j++) {
+            if ((bits[i] >> j) & 1) {
+                float dot, len_dir, len_v, cos_v, score;
+                MsGetChrBtlPos(j, tmp_pos);
+                tmp_pos[0] -= cur_pos[0];
+                tmp_pos[1] -= cur_pos[1];
+                tmp_pos[2] -= cur_pos[2];
+                dot = dir[0] * tmp_pos[0] + dir[1] * tmp_pos[1] + dir[2] * tmp_pos[2];
+                len_dir = (float)func_002E9290((double)(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]));
+                len_v = (float)func_002E9290((double)(tmp_pos[0] * tmp_pos[0] + tmp_pos[1] * tmp_pos[1] + tmp_pos[2] * tmp_pos[2]));
+                if (len_dir == 0.0 || len_v == 0.0 || dot == 0.0) {
+                    cos_v = 1.0f;
+                } else {
+                    cos_v = dot / (len_dir * len_v);
+                }
+                len_v /= min_dist;
+                score = (float)(func_002E8B38((double)cos_v) * 180.0 / (double)3.1415927f) * len_v;
+                if (i == 0) {
+                    best_score = score;
+                    best_idx = 0;
+                } else if (score < best_score) {
+                    best_score = score;
+                    best_idx = (s16)i;
+                }
+            }
+        }
+    }
+    return best_idx;
+}
 
 typedef struct {
     s16 h00;
