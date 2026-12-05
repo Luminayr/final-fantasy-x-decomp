@@ -1,5 +1,6 @@
 /* tu_258 0x232c88-0x234910: low; ~Tk (config/tu_map.tsv) */
 #define func_00225E70 _hdr_func_00225E70
+#define func_002341E8 _hdr_func_002341E8
 #define func_002346D8 _hdr_func_002346D8
 #include "common.h"
 #include "ffx/r5.h"
@@ -9,6 +10,7 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #undef func_00225E70
+#undef func_002341E8
 #undef func_002346D8
 
 extern U4Id4 D_00325BA8;
@@ -725,7 +727,44 @@ void func_00234100(int unused, int a1, int a2)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_232C88", func_002341E8);
+void func_002341E8(void)
+{
+    FlagRec box;
+    u16 *info;
+    int off;
+    int x;
+    int y;
+    int y2;
+    int i;
+
+    info = (u16 *)func_00232C88();
+    box = D_00693F48;
+    __asm__("" : "+m"(box));
+    func_00226FE0((DrawArgs *)&box);
+    off = ((10 - info[1]) * D_00693EEC) / 2;
+    __asm__("" : "+r"(off));
+    x = off + (D_00693EE8[0] + box.rect[0]);
+    y = box.rect[1] + D_00693EE8[1];
+    for (i = 0; i < info[1]; i++) {
+        char *s = (char *)&D_00693E48[i];
+        if (*s == 0) {
+            break;
+        }
+        func_00226350(x, y, s, 0);
+        x += D_00693EEC;
+    }
+    x = off + (D_00693EE0[0] + box.rect[0]);
+    y = box.rect[1] + D_00693EE0[1];
+    y2 = box.rect[1] + D_00693EE8[1];
+    for (i = 0; i < info[1]; i++) {
+        func_00225718(x, y, D_00693ED8[2], D_00693ED8[3], D_00693EE4, D_00693EE4);
+        if (D_00693E48[i].on != 0 && D_00693E48[i + 1].on == 0) {
+            func_00225C70(1, x, y2, D_00693ED8[2]);
+        }
+        x += D_00693EEC;
+        __asm__("" : "+r"(y));
+    }
+}
 
 void func_00234428(int unused)
 {
@@ -802,7 +841,7 @@ void func_00234628(int a)
     ((void (*)(void))func_00225920)(); /* DEBT(CAST): the original call site sees a void declaration */
     box = D_00693F30;
     func_00226FE0(&box);
-    func_002341E8(a);
+    ((void (*)(int))func_002341E8)(a);
     func_00234428(a);
     func_00234100(a, 0, 0);
     func_00225B00();
