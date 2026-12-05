@@ -39,7 +39,40 @@ void func_0028D7D0(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028D888);
+void func_0028D888(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
+{
+    s32 *slot = ctx->info->slot;
+    float *pos = (float *)((char *)base + (slot[0] + 0xA0));
+    float *rot = (float *)((char *)base + (slot[1] + 0xA0));
+    float *scl = (float *)((char *)base + (slot[2] + 0xA0));
+    float *m = (float *)((char *)base + (slot[3] + 0xA0));
+    float *r1;
+    float *r2;
+
+    func_0026C5A8(m, rot);
+    VU0_QMTC2_NI(9, scl[0]);
+    VU0_LQC2(10, 0, m);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_SQC2(10, 0, m);
+    r1 = m + 4;
+    VU0_QMTC2_NI(9, scl[1]);
+    VU0_LQC2(10, 0, r1);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_SQC2(10, 0, r1);
+    r2 = m + 8;
+    VU0_QMTC2_NI(9, scl[2]);
+    VU0_LQC2(10, 0, r2);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_SQC2(10, 0, r2);
+    m[12] = pos[0];
+    m[13] = pos[1];
+    m[14] = pos[2];
+    func_002DD128(base->a);
+    base->a[0][0] = scl[0];
+    base->a[1][1] = scl[1];
+    base->a[2][2] = scl[2];
+    func_002DD0B0(base->a[3], m + 12);
+}
 
 void func_0028D990(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
 {
