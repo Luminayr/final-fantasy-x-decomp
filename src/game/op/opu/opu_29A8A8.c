@@ -1782,7 +1782,43 @@ u16 *func_0029D8B8(ScriptThread *th, u16 *pc) {
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_29A8A8", func_0029D9C0);
+extern void *D_003F395C;
+
+void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
+{
+    u8 *pkt = (u8 *)th;
+
+    {
+        register u64 tag0 __asm__("$13") = 0x70000009ULL;
+        *(u64 *)(pkt + 0x00) = tag0;
+    }
+    *(u64 *)(pkt + 0x10) = 0x800B400000008001ULL;
+    *(u64 *)(pkt + 0x18) = 0x00000000E42412EEULL;
+    *(u16 *)(pkt + 0x20) = target[0];
+    *(u16 *)(pkt + 0x22) = target[1];
+    *(u16 *)(pkt + 0x24) = target[2];
+    *(u16 *)(pkt + 0x26) = target[3];
+    *(u64 *)(pkt + 0x28) = 6ULL;
+    *(u64 *)(pkt + 0x30) = 1ULL;
+    *(u64 *)(pkt + 0x38) = 0x14ULL;
+    *(u_long128 *)(pkt + 0x40) = (u_long128)0x000000003F8000000000000000000000;
+    *(u_long128 *)(pkt + 0x50) = (u_long128)0x00000080000000800000008000000080;
+    *(u_long128 *)(pkt + 0x60) = (u_long128)0x00000000FFFFFFFE0000780000007200;
+    *(u_long128 *)(pkt + 0x70) = (u_long128)0x000000003F8000003F8000003F800000;
+    *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
+    {
+        register u_long128 *gs __asm__("$5") = (u_long128 *)&D_006F2CE0;
+        *(u_long128 *)(pkt + 0x90) = gs[7];
+    }
+    func_002DA610(0, 0);
+    {
+        void *ch = D_003F395C;
+        u32 mask = 0x80000000U;
+        __asm__("" : "+r"(mask));
+        func_002DBA28(ch, (u32)pkt - mask);
+    }
+    func_002DA610(0, 0);
+}
 
 void func_001AF2E8(float *out);
 int op_point_get_line_circle(float *out1, float *out2, float cx, float cz, float r, float x0, float z0, float x1, float z1);
