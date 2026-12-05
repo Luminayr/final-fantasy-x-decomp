@@ -7,7 +7,88 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_2362B8", func_002362B8);
+extern char D_005723C0[];
+extern void func_001FA548(int x, int y, int w, int h);
+extern void func_001F3910(int a, int b, int c, int d);
+extern int _func_001F37C8(int a, int b, int c) __asm__("func_001F37C8");
+extern void func_001FE7F8(int a, int b, int c);
+extern void func_0020DF10(int a, char *b, int c, int d);
+
+void func_002362B8(Task *t)
+{
+    s16 w;
+    s16 h;
+    int h0;
+    register int icon_dx __asm__("$17") = 0; /* DEBT(REG): pin icon_dx to $s1 */
+    int icon_dy = 0;
+    int max_w = 0;
+    int text_dx;
+    int text_dy;
+    int wx;
+    int wy;
+    int ty;
+
+    func_00124F08();
+    TOMenuOpenPktBuffTmp();
+    _TOGetMessageWH(0, (void *)t->x24, &w, &h, 0, 0);
+    h0 = h;
+    if (t->ext[0] != 0) {
+        u16 w0;
+        s16 w1;
+        h += 0x30;
+        w0 = func_00245520((void *)t->ext[0], 0);
+        w1 = func_00245520((void *)t->ext[1], 0);
+        max_w = w1;
+        if (w1 < w0) {
+            max_w = (s16)w0;
+        }
+    }
+    text_dx = 8;
+    text_dy = 8;
+    w += 0x10;
+    h += 0x10;
+    if (t->ext[15] != 0) {
+        w += 0x24;
+        icon_dx = 8;
+        icon_dy = 8;
+        text_dx = 0x2C;
+        text_dy = 0xD;
+        h += 0xA;
+        if (h < 0x1E) {
+            h = 0x1E;
+        }
+    }
+    wx = (0x200 - w) / 2;
+    wy = (0x1A0 - h) / 2 + t->ext[2];
+    func_001FA548(wx, wy, w, h);
+    icon_dx = wx + icon_dx;
+    ty = wy + icon_dy;
+    if (t->ext[15] == 1) {
+        TOMkpShapeXY(0xF3, icon_dx, ty);
+    }
+    if (t->ext[15] == 2) {
+        TOSeqStartScene(1, D_005723C0);
+        func_0020DF10(1, D_005723C0, wx, wy);
+    }
+    ty = wy + text_dy;
+    func_001F3910(0, t->x24, wx + text_dx, ty);
+    if (t->ext[0] != 0) {
+        int ox = (0x200 - max_w) / 2;
+        wy = ty + h0;
+        ty = wy + 8;
+        _func_001F37C8(t->ext[0], ox, ty);
+        if (t->x48 == 0) {
+            func_001FE7F8(0, ox, ty);
+        }
+        ty = wy + 0x1A;
+        _func_001F37C8(t->ext[1], ox, ty);
+        if (t->x48 != 0) {
+            func_001FE7F8(0, ox, ty);
+        }
+    }
+    TOMenuDrawKickTmp();
+    func_00124F08();
+}
 
 int func_00236558(void) { return 1; }
 
