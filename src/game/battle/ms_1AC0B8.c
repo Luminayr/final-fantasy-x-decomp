@@ -482,7 +482,87 @@ void func_001ACB28(u32 a0, float f12)
         :  : "r"(a0) : "$2");
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1AC0B8", func_001ACB48);
+void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll)
+{
+    register float *p_dst __asm__("$19") = dst;
+    register float *p_eye __asm__("$18") = eye;
+    register float *p_at __asm__("$17") = at;
+    register float *p_up __asm__("$16") = up;
+    float v0[4];
+    float v1[4];
+    register float *p1 __asm__("$2");
+    float s, ns, c;
+
+    v0[0] = func_002E8648(roll);
+    s = func_002E89C0(roll);
+    ns = -s;
+    c = v0[0];
+    v0[1] = s;
+    p1 = v1;
+    __asm__ volatile("" : "+r"(p1));
+    v1[1] = c;
+    v1[0] = ns;
+    VU0_LQC2(4, 0x0, p_eye);
+    VU0_LQC2(5, 0x0, p_at);
+    VU0_LQC2(8, 0x0, p_up);
+    VU0_OP("vsub.xyz $vf6, $vf5, $vf4");
+    VU0_OP("vmul.xyz $vf7, $vf6, $vf6");
+    VU0_OP("vaddy.x $vf7, $vf7, $vf7y");
+    VU0_OP("vaddz.x $vf7, $vf7, $vf7z");
+    VU0_OP("vrsqrt Q, $vf0w, $vf7x");
+    VU0_OP("vwaitq");
+    VU0_OP("vmulq.xyz $vf6, $vf6, Q");
+    VU0_OP("vopmula.xyz ACC, $vf6, $vf8");
+    VU0_OP("vopmsub.xyz $vf9, $vf8, $vf6");
+    VU0_OP("vmul.xyz $vf7, $vf9, $vf9");
+    VU0_OP("vaddy.x $vf7, $vf7, $vf7y");
+    VU0_OP("vaddz.x $vf7, $vf7, $vf7z");
+    VU0_OP("vrsqrt Q, $vf0w, $vf7x");
+    VU0_OP("vwaitq");
+    VU0_OP("vmulq.xyz $vf9, $vf9, Q");
+    VU0_OP("vopmula.xyz ACC, $vf6, $vf9");
+    VU0_OP("vopmsub.xyz $vf10, $vf9, $vf6");
+    VU0_OP("vmul.xyz $vf7, $vf10, $vf10");
+    VU0_OP("vaddy.x $vf7, $vf7, $vf7y");
+    VU0_OP("vaddz.x $vf7, $vf7, $vf7z");
+    VU0_OP("vrsqrt Q, $vf0w, $vf7x");
+    VU0_OP("vwaitq");
+    VU0_OP("vmulq.xyz $vf10, $vf10, Q");
+    VU0_OP("vsub.w $vf6, $vf6, $vf6");
+    VU0_OP("vsub.w $vf9, $vf9, $vf9");
+    VU0_OP("vsub.w $vf10, $vf10, $vf10");
+    VU0_OP("vmove.xyzw $vf7, $vf9");
+    VU0_OP("vmove.xyzw $vf8, $vf10");
+    VU0_OP("vaddx.y $vf9, $vf0, $vf10x");
+    VU0_OP("vaddx.z $vf9, $vf0, $vf6x");
+    VU0_OP("vaddy.x $vf10, $vf0, $vf7y");
+    VU0_OP("vaddy.z $vf10, $vf0, $vf6y");
+    VU0_OP("vaddz.x $vf6, $vf0, $vf7z");
+    VU0_OP("vaddz.y $vf6, $vf0, $vf8z");
+    VU0_OP("vmulax.xyzw ACC, $vf9, $vf4x");
+    VU0_OP("vmadday.xyzw ACC, $vf10, $vf4y");
+    VU0_OP("vmaddz.xyzw $vf11, $vf6, $vf4z");
+    VU0_OP("vsub.xyz $vf12, $vf0, $vf11");
+    VU0_OP("vmove.w $vf12, $vf0");
+    VU0_LQC2(4, 0x0, v0);
+    VU0_LQC2(5, 0x0, p1);
+    VU0_OP("vmulax.xy ACC, $vf4, $vf9x");
+    VU0_OP("vmaddy.xy $vf8, $vf5, $vf9y");
+    VU0_OP("vmove.zw $vf8, $vf9");
+    VU0_SQC2(8, 0x0, p_dst);
+    VU0_OP("vmulax.xy ACC, $vf4, $vf10x");
+    VU0_OP("vmaddy.xy $vf9, $vf5, $vf10y");
+    VU0_OP("vmove.zw $vf9, $vf10");
+    VU0_SQC2(9, 0x10, p_dst);
+    VU0_OP("vmulax.xy ACC, $vf4, $vf6x");
+    VU0_OP("vmaddy.xy $vf10, $vf5, $vf6y");
+    VU0_OP("vmove.zw $vf10, $vf6");
+    VU0_SQC2(10, 0x20, p_dst);
+    VU0_OP("vmulax.xy ACC, $vf4, $vf12x");
+    VU0_OP("vmaddy.xy $vf11, $vf5, $vf12y");
+    VU0_OP("vmove.zw $vf11, $vf12");
+    VU0_SQC2(11, 0x30, p_dst);
+}
 
 void func_001ACCB0(u32 a0, u32 a1)
 {
