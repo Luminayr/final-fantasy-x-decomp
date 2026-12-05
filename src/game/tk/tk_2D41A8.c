@@ -550,7 +550,58 @@ void func_002D56E8(float m[4][4], float *q)
     m[3][3] = ww + xx + yy + zz;
 }
 
-INCLUDE_ASM("build/ee_asm/game/tk/tk_2D41A8", func_002D5798);
+float func_002E93A0(float);
+float func_002E89C0(float);
+
+void func_002D5798(float *out, float *q0, float *q1, float t)
+{
+    float n0[4];
+    float n1[4];
+    float len0;
+    float len1;
+    float omega;
+    float sin_o;
+    float u;
+    int i;
+    int same = 1;
+
+    for (i = 0; i < 4; i++) {
+        if (q0[i] != q1[i]) {
+            same = 0;
+        }
+    }
+    u = 0.0f;
+    if (t < 0.0f) {
+        if (same == 1) {
+            return;
+        }
+    } else {
+        if (same == 1) {
+            return;
+        }
+    }
+
+    len0 = sqrtf(q0[0] * q0[0] + q0[1] * q0[1] + q0[2] * q0[2] + q0[3] * q0[3]);
+    for (i = 0; i < 4; i++) {
+        n0[i] = q0[i] / len0;
+    }
+
+    len1 = sqrtf(q1[0] * q1[0] + q1[1] * q1[1] + q1[2] * q1[2] + q1[3] * q1[3]);
+    for (i = 0; i < 4; i++) {
+        n1[i] = q1[i] / len1;
+    }
+
+    omega = func_002E93A0(n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] + n0[3] * n1[3]);
+    sin_o = func_002E89C0(omega);
+    if (sin_o == 0.0f) {
+        return;
+    }
+
+    for (i = 0; i < 4; i++) {
+        float a = q0[i] * func_002E89C0(omega * (1.0f - u)) / sin_o;
+        out[i] = a + q1[i] * func_002E89C0(omega * u) / sin_o;
+    }
+}
 
 float func_002D5A40(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2)
 {
