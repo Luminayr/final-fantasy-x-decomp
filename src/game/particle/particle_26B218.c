@@ -1,5 +1,6 @@
 /* tu_291 0x26b218-0x26bde0: low; unk_26B218 (config/tu_map.tsv) */
 #include "common.h"
+#include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/w8.h"
@@ -75,7 +76,79 @@ void func_0026B338(ScriptWork *base, V6EvRefC *ev, T6_LtPt *pt)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26B218", func_0026B430);
+typedef struct {
+    u16 h0;
+    u16 h2;
+} Wku16_26B;
+
+typedef struct {
+    s32 w0;
+    s16 grp;
+    u8 count;
+    u8 wait;
+    u8 mode;
+    u8 pad9[3];
+    s32 idx;
+    s32 ofs;
+} EvSpawn26B;
+
+static inline float rand_01(void) {
+    float a;
+    register int t __asm__("$8");
+
+    MIPS_ADDI0(t, -1);
+    VU0_QMTC2_NI(2, t);
+    VU0_OP("vrxor R, $vf2x");
+    VU0_OP("vitof0.x $vf2, $vf2");
+    VU0_OP("vrnext.x $vf1, R");
+    VU0_OP("vadd.x $vf1, $vf1, $vf2");
+    VU0_QMFC2_NI(a, 1);
+    return a;
+}
+
+void func_0026B430(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
+{
+    Wku16_26B *w = SLOT_WORK(Wku16_26B, base, ctx, 0);
+    T6_LtGrp *grp;
+    T6_LtPt *pts;
+    T6_LtPt pt;
+    int i;
+
+    if (D_006A3BC4 != 0) {
+        return;
+    }
+    if (ev->grp < 0) {
+        return;
+    }
+    if (w->h2 == 0) {
+        grp = &D_006A3924->grp[ev->grp];
+        pts = *(T6_LtPt **)((char *)base + 0x90);
+        if (pts == 0) {
+            pts = D_006A3924->res[grp->res].pts;
+        }
+        i = ev->count;
+        switch (ev->mode) {
+        case 0:
+            while (i-- != 0) {
+                if (w->h0 >= grp->n) {
+                    w->h0 = 0;
+                }
+                pt = pts[grp->idx[w->h0++]];
+                func_0026B338(base, (V6EvRefC *)ev, &pt);
+            }
+            break;
+        case 1:
+            while (i-- != 0) {
+                register float r __asm__("$f1") = rand_01();
+                pt = pts[grp->idx[(int)(r * (float)grp->n)]];
+                func_0026B338(base, (V6EvRefC *)ev, &pt);
+            }
+            break;
+        }
+        w->h2 = ev->wait;
+    }
+    w->h2--;
+}
 
 void func_0026B648(void) {
 }
@@ -118,7 +191,49 @@ block_4:
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26B218", func_0026B730);
+void func_0026B730(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
+{
+    Wku16_26B *w = SLOT_WORK(Wku16_26B, base, ctx, 0);
+    T6_LtGrp *grp;
+    T6_LtPt *pts;
+    T6_LtPt pt;
+    int i;
+
+    if (D_006A3BC4 != 0) {
+        return;
+    }
+    if (ev->grp < 0) {
+        return;
+    }
+    if (w->h2 == 0) {
+        grp = &D_006A3924->grp[ev->grp];
+        pts = *(T6_LtPt **)((char *)base + 0x90);
+        if (pts == 0) {
+            pts = D_006A3924->res[grp->res].pts;
+        }
+        i = ev->count;
+        switch (ev->mode) {
+        case 0:
+            while (i-- != 0) {
+                if (w->h0 >= grp->n) {
+                    w->h0 = 0;
+                }
+                pt = pts[grp->idx[w->h0++]];
+                func_0026B678(base, (V6EvRefC *)ev, &pt);
+            }
+            break;
+        case 1:
+            while (i-- != 0) {
+                register float r __asm__("$f1") = rand_01();
+                pt = pts[grp->idx[(int)(r * (float)grp->n)]];
+                func_0026B678(base, (V6EvRefC *)ev, &pt);
+            }
+            break;
+        }
+        w->h2 = ev->wait;
+    }
+    w->h2--;
+}
 
 void func_0026B948(char *base, ScriptCtx *ctx) {
     Wkh0h2 *w = SLOT_WORK(Wkh0h2, base, ctx, 0);
@@ -146,7 +261,41 @@ void func_0026B968(ScriptWork *base, V6EvRefC *ev, u16 h)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26B218", func_0026B9F8);
+void func_0026B9F8(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
+{
+    Wku16_26B *w = SLOT_WORK(Wku16_26B, base, ctx, 0);
+    T6_LtGrp *grp;
+    int i;
+
+    if (D_006A3BC4 != 0) {
+        return;
+    }
+    if (ev->grp < 0) {
+        return;
+    }
+    if (w->h2 == 0) {
+        grp = &D_006A3924->grp[ev->grp];
+        i = ev->count;
+        switch (ev->mode) {
+        case 0:
+            while (i-- != 0) {
+                if (w->h0 >= grp->n) {
+                    w->h0 = 0;
+                }
+                func_0026B968(base, (V6EvRefC *)ev, w->h0++);
+            }
+            break;
+        case 1:
+            while (i-- != 0) {
+                u16 r = (int)(rand_01() * (float)grp->n);
+                func_0026B968(base, (V6EvRefC *)ev, r);
+            }
+            break;
+        }
+        w->h2 = ev->wait;
+    }
+    w->h2--;
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/particle_26B218", func_0026BB78);
 
