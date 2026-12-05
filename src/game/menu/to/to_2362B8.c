@@ -530,7 +530,79 @@ int func_002373A0(Task *o) {
 
 int func_002373C8(Task *o) { return o->x46 < 1; }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_2362B8", func_002373D8);
+Task *func_002373D8(s32 cb, s32 *arg1, s32 *arg2, s32 cnt, s32 width, s32 arg5)
+{
+    Task *o;
+    s32 i;
+    s32 total;
+    s32 w;
+
+    total = 0;
+    o = (Task *)func_00243400();
+    o->cb = func_00237398;
+    o->x0C = func_00236A28;
+    o->x10 = (s32)func_00236E60;
+    o->x14 = (s32)func_002373A0;
+    o->x1C = cb;
+    o->x4E = width;
+    o->x46 = 0x1000;
+    o->b3E = 2;
+    o->b36 = 3;
+    o->b44 = arg5;
+    o->x30 = cnt;
+    o->x48 = 0;
+    o->b42 = 1;
+    o->b37 = 1;
+    o->x38 = 0;
+
+    for (i = 0; i < cnt; i++) {
+        s32 a = *arg1++;
+        s32 b = *arg2++;
+        s32 tw = func_00226AD0(a);
+        total += tw;
+        o->ext[i * 3] = a;
+        o->ext[i * 3 + 1] = b;
+        o->ext[i * 3 + 2] = tw;
+    }
+
+    o->ext[14] = 0;
+    o->x3A = total;
+    w = (cnt - 1) * 0x20 + 0x60;
+    if (o->x4E < total + w) {
+        o->x4E = total + w;
+        if (o->x4E > 0x1F0) {
+            o->x4E = 0x1F0;
+        }
+    }
+
+    if (cnt >= 2) {
+        register s32 x4e __asm__("$2") = o->x4E;
+        register s32 s __asm__("$3") = total + 0x60;
+        register s32 g __asm__("$3");
+        x4e -= s;
+        g = x4e / (cnt - 1);
+        *(u16 *)o->pad3C = g;
+        if ((u16)g >= 0x20) {
+            if ((u16)g > 0x80) {
+                goto set80;
+            }
+            __asm__("" :: "r"(g));
+            goto reg;
+        }
+        g = 0x20;
+        goto store;
+    set80:
+        g = 0x80;
+    store:
+        __asm__("" : "+r"(g));
+        *(u16 *)o->pad3C = g;
+    } else {
+        *(u16 *)o->pad3C = 0;
+    }
+reg:
+    TkMenuMainRegistWindow(o);
+    return o;
+}
 
 void func_002375F8(int a, int b, int c, int d, int e)
 {
