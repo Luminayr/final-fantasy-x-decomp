@@ -101,7 +101,110 @@ void func_0027A5D8(char *base, ScriptCtx *ctx) {
     w->h2 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_279F40", func_0027A600);
+extern u8 *D_006A3BCC;
+extern s32 D_006A3BC4;
+
+typedef struct {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ u8 col[4];
+    /* 0x08 */ u64 unk08;
+    /* 0x10 */ void *mtx;
+    /* 0x14 */ u8 *pkt;
+    /* 0x18 */ u8 unk18;
+    /* 0x1C */ void *unk1C;
+    /* 0x20 */ u32 pad20[2];
+} Pkt27A600;
+
+typedef struct {
+    /* 0x00 */ s16 ofs;
+    /* 0x02 */ s16 dur;
+    /* 0x04 */ s8 flag;
+    /* 0x05 */ u8 pad[3];
+} Frame27A600;
+
+typedef struct {
+    /* 0x00 */ u8 b0;
+    /* 0x01 */ u8 b1;
+    /* 0x02 */ u16 h2;
+    /* 0x04 */ u16 h4;
+} Work27A600;
+
+#define MUL_COL_27A600(dst_p, src_p, mng_p) { \
+        register void *_m __asm__("$2") = (mng_p); \
+        void *_d = (dst_p); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(src_p), "r"(_m), "r"(_d) : "$8", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(src_p) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(src_p), "r"(_m) : "memory"); \
+    }
+
+void func_0027A600(char *base, T6_RKey *k, ScriptCtx *ctx)
+{
+    Pkt27A600 pkt;
+    u8 *col_src;
+    Work27A600 *w;
+    u8 **entry;
+    u8 *data;
+    Frame27A600 *frame;
+    s32 ofs;
+
+    w = SLOT_WORK(Work27A600, base, ctx, 0);
+    col_src = SLOT_WORK(u8, base, ctx, 3);
+    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+        return;
+    }
+    if (w->b0 == 0) {
+        func_0027A520(k, (Wkb0b1h2h4 *)w);
+    }
+    func_0027A3F0((T6TransformFrame *)base, (int)k, (T6TransformInput *)ctx);
+    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)((u8 *)k + 4);
+    pkt.flags = 0x80;
+    if (*(u8 *)((u8 *)k + 0xC) != 0) {
+        pkt.flags = 0x880;
+    }
+    if (*(u8 *)((u8 *)k + 0xD) != 0) {
+        pkt.flags |= 0x400;
+    }
+    if (*(u8 *)((u8 *)k + 0xE) != 0) {
+        pkt.unk1C = base + (ctx->info->slot[4] + 0xA0);
+    } else {
+        pkt.unk1C = 0;
+    }
+    pkt.mtx = base + 0x50;
+    pkt.unk08 = 0;
+    pkt.unk18 = 0;
+    MUL_COL_27A600(pkt.col, col_src, (u8 *)ppvMng + 0x70);
+    data = *entry;
+    frame = (Frame27A600 *)(data + ((w->h4 << 3) + 0x10));
+    ofs = frame->ofs;
+    pkt.pkt = D_006A3BCC;
+    D_006A3BCC = (u8 *)func_002CD590(data + ofs, &pkt);
+    if (D_006A3BC4 == 0) {
+        __asm__("" : : "r"(k));
+        w->h2 += *(u16 *)((u8 *)k + 8);
+        if (w->h2 >= frame->dur) {
+            u16 old_h4 = w->h4;
+            w->h2 -= (u16)frame->dur;
+            w->h4 = old_h4 + 1;
+            if (w->h4 >= *(s16 *)(data + 6)) {
+                if (frame->flag & 0x80) {
+                    w->h2 = 0;
+                    __asm__("" : : : "memory");
+                    w->h4 = 0;
+                } else {
+                    w->h4 = old_h4;
+                    w->h2 = 0;
+                }
+            }
+        }
+    }
+}
 
 int func_0027A7F0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
 {
