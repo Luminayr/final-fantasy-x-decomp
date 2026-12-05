@@ -843,7 +843,118 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
     func_002B39C0(0x20);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00282E68);
+extern Vec4 D_006A3B30[4];
+extern Vec4 D_006A3B70[4];
+extern u8 D_006A39B0[];
+extern u8 *op1_md_draw(void *, void *);
+
+typedef struct {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 x04;
+    /* 0x08 */ u16 x08;
+    /* 0x0A */ u8 x0A;
+    /* 0x0B */ u8 pad0B;
+    /* 0x0C */ u16 x0C;
+    /* 0x0E */ u16 x0E;
+    /* 0x10 */ s32 x10;
+    /* 0x14 */ s32 x14;
+    /* 0x18 */ u8 col[4];
+    /* 0x1C */ s32 x1C;
+    /* 0x20 */ void *x20;
+    /* 0x24 */ void *x24;
+    /* 0x28 */ void *x28;
+    /* 0x2C */ void *x2C;
+    /* 0x30 */ void *x30;
+    /* 0x34 */ u8 *x34;
+    /* 0x38 */ u32 x38;
+    /* 0x3C */ u32 x3C;
+    /* 0x40 */ u32 x40;
+    /* 0x44 */ void *x44;
+    /* 0x48 */ u8 pad48[0x20];
+} MdDrawParam282E;
+
+#define KE_MUL_COL(dst_p, src_p, mng_p) { \
+        void *_s = (src_p); \
+        register void *_m __asm__("$4") = (mng_p); \
+        register void *_d __asm__("$2") = (dst_p); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
+    }
+
+void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags_in, void *arg7, u16 *arg8, s32 arg9)
+{
+    float mat[4][4];
+    MdDrawParam282E draw;
+    u8 *mdl;
+
+    (void)arg8;
+    KE_MUL_COL(draw.col, col_src, (u8 *)ppvMng + 0x70);
+    {
+        register int alpha __asm__("$3") = draw.col[3];
+        __asm__("" : "+r"(alpha));
+        if (alpha == 0) {
+            return;
+        }
+    }
+    draw.flags = 0;
+    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (mdl_idx << 5) + 0x1C);
+    if (flags_in & 2) {
+        draw.flags = 4;
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags = 0xC;
+        }
+    } else {
+        if (flags_in & 1) {
+            draw.flags = 0x80;
+        }
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags |= 8;
+        }
+    }
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    if (flags_in & 4) {
+        draw.flags |= 0x200;
+    }
+    if (flags_in & 8) {
+        draw.flags |= 0x100;
+    }
+    if (flags_in & 0x10) {
+        draw.flags |= 0x2000;
+        draw.x30 = mat;
+        func_002DCE38(mat, D_006A39B0, base + 0x10);
+    }
+    if (flags_in & 0x20) {
+        draw.x44 = arg7;
+    } else {
+        draw.x44 = 0;
+    }
+    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x1C = arg9;
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x04 = D_00303550;
+    draw.x0E = arg3;
+    draw.x10 = u_off << 16;
+    draw.x14 = v_off << 16;
+    draw.x20 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = base + 0x10;
+    draw.x34 = D_006A3BCC;
+    draw.x0C = 0;
+    draw.x40 = 0;
+    draw.x0A = 0;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_002830A0);
 
