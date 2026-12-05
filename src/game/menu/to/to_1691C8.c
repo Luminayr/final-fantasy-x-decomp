@@ -1835,7 +1835,80 @@ typedef union {
 
 INCLUDE_ASM("build/ee_asm/game/menu/to/to_1691C8", func_0016C328);
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_1691C8", func_0016C688);
+void func_0016C688(u8 *pkt, s32 tbp, s32 cbp, int x, int y, int w, int h)
+{
+    ToGifQword *p = (ToGifQword *)pkt;
+    int tw;
+    int th;
+
+    tw = 1;
+    if (w > 16) tw = 5;
+    if (w > 32) tw = 6;
+    if (w > 64) tw = 7;
+    if (w > 128) tw = 8;
+    if (w > 256) tw = 9;
+    if (w > 512) tw = 10;
+
+    th = 1;
+    if (h > 16) th = 5;
+    if (h > 32) th = 6;
+    if (h > 64) th = 7;
+    if (h > 128) th = 8;
+    if (h > 256) th = 9;
+    if (h > 512) th = 10;
+
+    p[0].q = 0;
+    SET_AD(&p[1], 0x1000000000000006UL, 0xE);
+    SET_AD(&p[2], 0, 0x3F);
+    SET_AD(&p[3], ((u64)tbp | ((u64)tw << 26) | ((u64)0x13 << 20) |
+            ((u64)(w / 64) << 14) | ((u64)th << 30) | (1ULL << 34) |
+            ((u64)cbp << 37) | (1ULL << 61)), 0x6);
+    {
+        register u64 r44 __asm__("$12") = 0x44;
+        register u64 r42 __asm__("$15") = 0x42;
+        register u64 r5001d __asm__("$18") = 0x5001D;
+        register u64 r47 __asm__("$19") = 0x47;
+        register u64 r49 __asm__("$20") = 0x49;
+        register u64 r14 __asm__("$21") = 0x14;
+        register u64 r60 __asm__("$22") = 0x60AB400000008001UL;
+        register u64 r413 __asm__("$23") = 0x413413;
+        SET_AD(&p[4], r44, r42);
+        SET_AD(&p[5], r5001d, r47);
+        SET_AD(&p[6], 0, r49);
+        SET_AD(&p[7], 0, r14);
+        SET_AD(&p[8], r60, r413);
+    }
+    p[0].w.w0 = 0x1000000E;
+
+    x += 0x700;
+    y += 0x730;
+
+    {
+        register u32 rff __asm__("$14") = 0xFFFFFF;
+        p[9].w.w0 = 8;
+        p[9].w.w1 = 8;
+        {
+            ToGifQword *_q = &p[9];
+            _q->w.w2 = 0x3F800000;
+            _q->w.w3 = 0;
+        }
+        SET_W4(&p[10], 0x80, 0x80, 0x80, 0x80);
+        SET_W4(&p[11], x << 4, y << 4, rff, 0);
+        p[12].w.w0 = (w << 4) + 8;
+        p[12].w.w1 = (h << 4) + 8;
+        {
+            ToGifQword *_q = &p[12];
+            _q->w.w2 = 0x3F800000;
+            _q->w.w3 = 0;
+        }
+        SET_W4(&p[13], 0x80, 0x80, 0x80, 0x80);
+        SET_W4(&p[14], (x + w) << 4, (y + h) << 4, rff, 0);
+    }
+
+    p[0].w.w0 = 0x1000000E;
+    p[15].q = 0;
+    p[15].w.w0 = 0x70000000;
+}
 
 void func_0016C920(ToGifQword *p, int x, int y, int w, int h)
 {
