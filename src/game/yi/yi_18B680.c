@@ -308,7 +308,65 @@ void func_0018C248(void *dst_p, void *src_p, int n)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_18B680", func_0018C468);
+typedef struct {
+    float m[3][4];
+} __attribute__((aligned(16))) YiMat48;
+
+extern const YiMat48 D_0056D1D0;
+extern const YiMat48 D_0056D200;
+extern const YiMat48 D_0056D230;
+extern const YiMat48 D_0056D260;
+
+int func_0018C468(void *dst_p, void *src_p, void *mul_p, void *add_p, int n)
+{
+    volatile s32 tmp[4];
+    u8 pad10[0x10];
+    YiMat48 m1 = D_0056D1D0;
+    YiMat48 m2 = D_0056D200;
+    YiMat48 m3 = D_0056D230;
+    YiMat48 m4 = D_0056D260;
+    float v[4];
+    u32 *dst;
+    volatile u32 *src;
+    int i;
+
+    func_002EF0D0(v, 0, 0x10);
+    v[1] = 255.0f;
+    VU0_LQC2(4, 0, &m1);
+    VU0_LQC2(5, 0x10, &m1);
+    VU0_LQC2(6, 0x20, &m1);
+    VU0_LQC2(8, 0, &m2);
+    VU0_LQC2(9, 0x10, &m2);
+    VU0_LQC2(10, 0x20, &m2);
+    VU0_LQC2(12, 0, v);
+    VU0_LQC2(13, 0, mul_p);
+    VU0_LQC2(14, 0, add_p);
+    src = (volatile u32 *)src_p;
+    dst = (u32 *)dst_p;
+    for (i = 0; i < n; i++) {
+        tmp[0] = *src & 0xFF;
+        tmp[1] = (*src >> 8) & 0xFF;
+        tmp[2] = (*src >> 16) & 0xFF;
+        tmp[3] = 0;
+        VU0_LQC2(16, 0, tmp);
+        VU0_OP("vitof0.xyz $vf16, $vf16");
+        VU0_OP("vmulax.xyz ACC, $vf4, $vf16x");
+        VU0_OP("vmadday.xyz ACC, $vf5, $vf16y");
+        VU0_OP("vmaddz.xyz $vf16, $vf6, $vf16z");
+        VU0_OP("vmul.xyz $vf16, $vf16, $vf13");
+        VU0_OP("vadd.xyz $vf16, $vf16, $vf14");
+        VU0_OP("vmulax.xyz ACC, $vf8, $vf16x");
+        VU0_OP("vmadday.xyz ACC, $vf9, $vf16y");
+        VU0_OP("vmaddz.xyz $vf16, $vf10, $vf16z");
+        VU0_OP("vmaxx.xyz $vf16, $vf16, $vf0x");
+        VU0_OP("vminiy.xyz $vf16, $vf16, $vf12y");
+        VU0_OP("vftoi0.xyzw $vf16, $vf16");
+        VU0_SQC2(16, 0, tmp);
+        *dst = (tmp[0] & 0xFF) | (*src & 0xFF000000) | (((tmp[2] << 16) & 0xFF0000) | ((tmp[1] << 8) & 0xFF00));
+        src++;
+        dst++;
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/yi/yi_18B680", func_0018C6D8);
 
