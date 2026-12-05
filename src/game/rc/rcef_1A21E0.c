@@ -184,12 +184,10 @@ void func_001A2608(RcefObj100 *obj) {
     _m2c_func_001A2608_op1_mdc_draw(obj->buf, &obj->sub, mC0, 0, 0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_1A21E0", func_001A2698);
-
 typedef struct RcefSlot30 {
     u16 flags;
     s16 timer;
-    u8 pad04[4];
+    s32 id;
     float f08;
     float f0C;
     float f10;
@@ -201,6 +199,9 @@ typedef struct RcefWork3F30 {
     RcefSlot30 slots[16];
     s16 count;
     s16 init_timer;
+    float f304;
+    u8 pad308[8];
+    float v310[4];
 } RcefWork3F30;
 
 extern RcefSlot30 D_00313F30[16];
@@ -208,6 +209,92 @@ extern RcefWork3F30 D_00313F30_work __asm__("D_00313F30");
 extern s16 D_00314230;
 extern s16 D_00314232;
 extern float D_00314234;
+extern float D_00314240[4];
+
+extern float func_001A31D0(int id);
+extern float func_001A3348(float a);
+extern void func_001A3000(int a, int b, float *c);
+extern float func_001A32A0(float *v);
+
+typedef struct RcefCb0 {
+    u8 pad0[0x198];
+    s32 w198;
+    s16 h19C;
+    s16 pad19E;
+    s32 w1A0[16];
+} RcefCb0;
+
+extern RcefCb0 D_00313CB0_cb0 __asm__("D_00313CB0");
+
+void func_001A2698(int a, int b, int c, int d)
+{
+    float v0[4];
+    float v1[4];
+    int i;
+    RcefSlot30 *slot;
+    RcefCb0 *cb;
+
+    func_002EF0D0(&D_00313F30_work, 0, 0x320);
+    cb = &D_00313CB0_cb0;
+    D_00313F30_work.count = cb->h19C;
+    if (D_00313F30_work.count > 16) {
+        D_00313F30_work.count = 16;
+    }
+    D_00313F30_work.f304 = func_001A3348(func_001A31D0(cb->w198));
+    {
+        s32 main_id = cb->w198;
+        if (b != 0) {
+            func_001A3000(main_id, a, v0);
+        } else {
+            func_001A2F00(main_id, a, v0);
+        }
+    }
+
+    slot = D_00313F30_work.slots;
+    for (i = 0; i < D_00313F30_work.count; i++, slot++) {
+        s32 id = D_00313CB0_cb0.w1A0[i];
+        float *v20;
+        slot->id = id;
+        if (d != 0) {
+            func_001A3000(id, c, v1);
+        } else {
+            func_001A2F00(id, c, v1);
+        }
+        VU0_LQC2(31, 0, D_00313F30_work.v310);
+        VU0_LQC2(30, 0, v1);
+        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+        VU0_SQC2(31, 0, D_00313F30_work.v310);
+
+        v20 = slot->v20;
+        __asm__("" : "+r"(v20));
+        VU0_LQC2(31, 0, v1);
+        VU0_LQC2(30, 0, v0);
+        VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
+        VU0_SQC2(31, 0, v20);
+
+        slot->f10 = slot->v20[1];
+        slot->v20[1] = slot->v20[3] = 0.0f;
+        slot->f08 = rcVec3fLength(v20);
+        rcVec3fNormalize(v20);
+        slot->f0C = func_001A32A0(v20);
+    }
+
+    {
+        RcefWork3F30 *w = &D_00313F30_work;
+        register float one __asm__("$f1") = 1.0f;
+        float cnt = (float)w->count;
+        register float *p310 __asm__("$2") = w->v310;
+        register int ki __asm__("$3");
+        float inv;
+        __asm__("" : "+r"(p310) : "f"(one));
+        inv = one / cnt;
+        MIPS_MFC1(ki, inv);
+        VU0_LQC2(31, 0, p310);
+        VU0_QMTC2_NI(30, ki);
+        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+        VU0_SQC2(31, 0, p310);
+    }
+}
 extern double D_0056DE08;
 float func_0018F0E8(float *a, float *b);
 void func_001A32F8(float *out, float a);
