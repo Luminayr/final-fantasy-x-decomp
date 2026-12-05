@@ -739,7 +739,44 @@ void func_002626D0(int a, int b)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", func_00262740);
+void func_00262740(void)
+{
+    __typeof__(lpamng) mng = lpamng;
+    u16 target = mng->ents3[7].h0;
+    u8 *p;
+    int i;
+    float t;
+    float val;
+
+    mng->f115D0 += 0.125f;
+    if (mng->f115D0 >= 1.0f) {
+        p = (u8 *)mng + 0x11090;
+        for (i = 7; i >= 0; i--, p += 0x50) {
+            if (*(float *)(p + 0x3C) > 0.0f && *(u16 *)(p + 0x44) == target) {
+                *(float *)(p + 0x3C) = mng->f115DC;
+            }
+        }
+        lpamng->f11577 = 1;
+        lpamng->cb_a = lpamng->next_a;
+        lpamng->next_a = 0;
+    } else {
+        VU0_QMTC2_NI(2, mng->f115D0);
+        VU0_OP("vsqrt Q, $vf2x");
+        VU0_OP("vwaitq");
+        VU0_OP("vaddq.x $vf2, $vf0, Q");
+        __asm__ volatile("" : : : "memory");
+        VU0_QMFC2_NI(t, 2);
+        mng = lpamng;
+        t = (mng->f115DC - mng->f115D8) * t + mng->f115D8;
+        p = (u8 *)mng + 0x11090;
+        for (i = 7; i >= 0; i--, p += 0x50) {
+            if (*(float *)(p + 0x3C) > 0.0f && *(u16 *)(p + 0x44) == target) {
+                *(float *)(p + 0x3C) = t;
+            }
+        }
+        lpamng->f11577 = 1;
+    }
+}
 
 void func_00262880(void)
 {

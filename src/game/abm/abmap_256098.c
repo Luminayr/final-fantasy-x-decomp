@@ -304,7 +304,60 @@ void func_00256970(int x0, int y0, int x1, int y1, u64 c0, u64 c1, u64 c2, u64 c
     func_002B2AD8(q, 11, 0, 0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abmap_256098", func_00256A90);
+typedef struct {
+    u16 x00;
+    u16 x02;
+    union {
+        u32 w;
+        u8 b[4];
+    } col;
+    u64 x08;
+    void *x10;
+    void *x14;
+    u8 x18;
+    u8 pad19[3];
+    void *x1C;
+    u8 pad20[0x10];
+} Draw256A90;
+
+void func_00256A90(u8 *arg0, float x, float y, float z)
+{
+    float mats[3][4][4] __attribute__((aligned(16)));
+    Draw256A90 draw;
+    register float (*mat)[4] __asm__("$6") = mats[1];
+    register float (*m2)[4] __asm__("$3") = mats[2];
+
+    draw.x02 = 0x90;
+    draw.col.w = 0x80808080;
+    draw.col.b[3] = *((u8 *)lpamng + 0x11569);
+    draw.x10 = mat;
+    draw.x1C = m2;
+    draw.x08 = 0;
+    draw.x18 = 0;
+    MMI_SQ_ZERO(0, m2);
+    MMI_SQ_ZERO(0x10, m2);
+    MMI_SQ_ZERO(0x20, m2);
+    MMI_SQ_ZERO(0x30, m2);
+    mats[2][3][2] = z;
+    mats[2][3][3] = 1.0f;
+    VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
+    VU0_OP("vadd.w $vf4, $vf4, $vf0");
+    VU0_OP("vmr32.xyzw $vf5, $vf4");
+    VU0_OP("vmr32.xyzw $vf6, $vf5");
+    VU0_OP("vmr32.xyzw $vf7, $vf6");
+    VU0_SQC2(4, 0x30, mat);
+    VU0_SQC2(5, 0x20, mat);
+    VU0_SQC2(6, 0x10, mat);
+    VU0_SQC2(7, 0, mat);
+    mats[1][3][0] = x + 1792.0f;
+    mats[1][3][1] = y + 1840.0f;
+    {
+        register u8 *q __asm__("$3") = D_006A3BCC;
+        __asm__("" : "+r"(q));
+        draw.x14 = q;
+    }
+    D_006A3BCC = (u8 *)func_002CD590(arg0 + *(s16 *)(arg0 + 0x10), &draw);
+}
 
 INCLUDE_ASM("build/ee_asm/game/abm/abmap_256098", func_00256B78);
 

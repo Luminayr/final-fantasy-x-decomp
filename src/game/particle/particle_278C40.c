@@ -1,6 +1,7 @@
 /* tu_301 0x278c40-0x279f40: medium; unk_278C40 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -339,4 +340,76 @@ void func_00279C10(ScriptWork *base, V6EvRefC *ev, T6_LtPt *pt)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_278C40", func_00279D28);
+typedef struct {
+    u16 h0;
+    u16 h2;
+} Wku16_278;
+
+typedef struct {
+    s32 w0;
+    s16 grp;
+    u8 count;
+    u8 wait;
+    u8 mode;
+    u8 pad9[3];
+    s32 idx;
+    s32 ofs;
+} EvSpawn278;
+
+static inline float rand_01(void) {
+    float a;
+    register int t __asm__("$8");
+
+    MIPS_ADDI0(t, -1);
+    VU0_QMTC2_NI(2, t);
+    VU0_OP("vrxor R, $vf2x");
+    VU0_OP("vitof0.x $vf2, $vf2");
+    VU0_OP("vrnext.x $vf1, R");
+    VU0_OP("vadd.x $vf1, $vf1, $vf2");
+    VU0_QMFC2_NI(a, 1);
+    return a;
+}
+
+void func_00279D28(ScriptWork *base, EvSpawn278 *ev, ScriptCtx *ctx)
+{
+    Wku16_278 *w = SLOT_WORK(Wku16_278, base, ctx, 0);
+    T6_LtGrp *grp;
+    T6_LtPt *pts;
+    T6_LtPt pt;
+    int i;
+
+    if (D_006A3BC4 != 0) {
+        return;
+    }
+    if (ev->grp < 0) {
+        return;
+    }
+    if (w->h2 == 0) {
+        grp = &D_006A3924->grp[ev->grp];
+        pts = *(T6_LtPt **)((char *)base + 0x90);
+        if (pts == 0) {
+            pts = D_006A3924->res[grp->res].pts;
+        }
+        i = ev->count;
+        switch (ev->mode) {
+        case 0:
+            while (i-- != 0) {
+                if (w->h0 >= grp->n) {
+                    w->h0 = 0;
+                }
+                pt = pts[grp->idx[w->h0++]];
+                func_00279C10(base, (V6EvRefC *)ev, &pt);
+            }
+            break;
+        case 1:
+            while (i-- != 0) {
+                register float r __asm__("$f1") = rand_01();
+                pt = pts[grp->idx[(int)(r * (float)grp->n)]];
+                func_00279C10(base, (V6EvRefC *)ev, &pt);
+            }
+            break;
+        }
+        w->h2 = ev->wait;
+    }
+    w->h2--;
+}
