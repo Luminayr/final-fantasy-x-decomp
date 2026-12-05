@@ -84,7 +84,147 @@ void func_002D9A48(void)
     *(volatile u32 *)0x10003000 = 1;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libgraph/libgraph", func_002D9AB0);
+/*
+ * Adapted from the ICO decompilation (third-party code; notice below).
+ *
+ * func_002D9AB0 (sceGsSetDefDispEnv) and the view type GsDispEnvWords declared
+ * with it are adapted from the ICO decompilation's sce/libgraph/graph003.c and
+ * sce/libgraph/libgraph.h: renamed to this project's names, using this unit's
+ * GsGParam view and data declarations, and with the two interlaced dy terms
+ * written as plain statements instead of statement expressions.
+ * The notice applies to these parts; it does not relicense the rest of this
+ * file or the repository.
+ *
+ * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
+ * LICENSE sha256 5863dd400e983ed3da8f00cca4ed44da13df942968a806a6d7834d2f7ca3547a
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 the ico decompilation contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+/* DEBT(TYPE): the 64-bit values go through a typedef of long long, as in the source. With plain long long,
+ * or with s64 (a typedef of long), this compiler groups the OR chains differently and the arms grow by four or
+ * eight instructions. */
+typedef long long GsLong;
+
+/* PMODE, SMODE2, DISPFB, DISPLAY and BGCOLOR, one 64-bit word each: GsDispEnv below, with DISPFB as a plain word. */
+typedef struct GsDispEnvWords {
+    GsLong pmode;
+    GsLong smode2;
+    GsLong dispfb;
+    GsLong display;
+    GsLong bgcolor;
+} GsDispEnvWords;
+
+extern char D_00576480[]; /* "sceGsDefDispEnv:Not support displaymode for %d!!\n" */
+
+void func_002D9AB0(GsDispEnvWords *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy)
+{
+    GsGParam *gp = (GsGParam *)func_002D9A38();
+
+    disp->pmode = 0x66;
+    if (gp->interlace != 0) {
+        if (gp->ffmode != 0) {
+            disp->smode2 = 3;
+        } else {
+            disp->smode2 = 1;
+        }
+    } else {
+        disp->smode2 = 2;
+    }
+    disp->dispfb = ((GsLong)(psm & 0xF) << 15) | ((GsLong)(((w + 0x3F) >> 6) & 0x3F) << 9);
+
+    if (gp->omode == 2) {
+        if (gp->interlace == 1) {
+            int e;
+            GsLong ddy;
+            int q;
+            GsLong magh;
+            GsLong ddx;
+            GsLong dw;
+            GsLong display;
+
+            e = dy + 0x32;
+            /* DEBT(ORDER): the empty asm stands in for unknown original text (presumably a plain
+             * `(dy + 0x32) & 0xFFF`). It places this arm's divide-by-zero trap ahead of the shift, as in the
+             * original; without it six words differ. */
+            __asm__("" : "+r"(e));
+            ddy = (GsLong)(e & 0xFFF) << 12;
+            q = (w + 0x9FF) / w;
+            magh = (GsLong)(q - 1) << 23;
+            ddx = ((GsLong)(dx * q) + 0x27C) & 0xFFF;
+            dw = (GsLong)(q * w - 1) << 32;
+
+            if (gp->ffmode) {
+                display = magh | dw | (ddx | (GsLong)(h * 2 - 1) << 44) | ddy;
+            } else {
+                display = magh | dw | (ddx | (GsLong)(h - 1) << 44) | ddy;
+            }
+            disp->display = display;
+        } else {
+            int q = (w + 0x9FF) / w;
+            GsLong dh = (GsLong)(h - 1) << 44;
+
+            disp->display = (GsLong)(q - 1) << 23 | (GsLong)(q * w - 1) << 32 |
+                            ((((GsLong)(dx * q) + 0x27C) & 0xFFF) | dh) |
+                            (GsLong)((dy + 0x19) & 0xFFF) << 12;
+        }
+    } else if (gp->omode == 3) {
+        if (gp->interlace == 1) {
+            int e;
+            GsLong ddy;
+            int q;
+            GsLong magh;
+            GsLong ddx;
+            GsLong dw;
+            GsLong display;
+
+            e = dy + 0x48;
+            /* DEBT(ORDER): as in the omode 2 arm (presumably a plain `(dy + 0x48) & 0xFFF`). */
+            __asm__("" : "+r"(e));
+            ddy = (GsLong)(e & 0xFFF) << 12;
+            q = (w + 0x9FF) / w;
+            magh = (GsLong)(q - 1) << 23;
+            ddx = ((GsLong)(dx * q) + 0x290) & 0xFFF;
+            dw = (GsLong)(q * w - 1) << 32;
+
+            if (gp->ffmode) {
+                display = magh | dw | (ddx | (GsLong)(h * 2 - 1) << 44) | ddy;
+            } else {
+                display = magh | dw | (ddx | (GsLong)(h - 1) << 44) | ddy;
+            }
+            disp->display = display;
+        } else {
+            int q = (w + 0x9FF) / w;
+            GsLong dh = (GsLong)(h - 1) << 44;
+
+            disp->display = (GsLong)(q - 1) << 23 | (GsLong)(q * w - 1) << 32 |
+                            ((((GsLong)(dx * q) + 0x290) & 0xFFF) | dh) |
+                            (GsLong)((dy + 0x24) & 0xFFF) << 12;
+        }
+    } else {
+        func_002EF240(D_00576480, gp->omode);
+    }
+    disp->bgcolor = 0;
+}
 
 void func_002D9D20(void *data) {
     /* DEBT(CAST): buffer and MMIO registers use 64-bit GS words. */
@@ -250,8 +390,8 @@ void func_002DA280(GsDBuff *db, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm, s16 
     u8 *gp = func_002D9A38();
     s16 fbp;
 
-    func_002D9AB0((unsigned long *)&db->disp[0], psm, w, h, 0, 0);
-    func_002D9AB0((unsigned long *)&db->disp[1], psm, w, h, 0, 0);
+    func_002D9AB0((GsDispEnvWords *)&db->disp[0], psm, w, h, 0, 0);
+    func_002D9AB0((GsDispEnvWords *)&db->disp[1], psm, w, h, 0, 0);
     func_002D9EA8((unsigned long *)&db->frame1_0, psm, w, h, ztest, zpsm);
     func_002D9EA8(db->draw1, psm, w, h, ztest, zpsm);
     if (clear) {
