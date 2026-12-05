@@ -368,7 +368,72 @@ int func_0018C468(void *dst_p, void *src_p, void *mul_p, void *add_p, int n)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_18B680", func_0018C6D8);
+float sqrtf(float x);
+
+void func_0018C6D8(void *dst_p, void *src_p, int n, float gamma)
+{
+    volatile s32 tmp[4];
+    u8 pad10[0x10];
+    YiMat48 m1 = D_0056D1D0;
+    YiMat48 m2 = D_0056D200;
+    YiMat48 m3 = D_0056D230;
+    YiMat48 m4 = D_0056D260;
+    float v[4];
+    u32 *dst;
+    volatile u32 *src;
+    int i;
+    float *lut;
+
+    register YiMat48 *p1 __asm__("$17");
+    register YiMat48 *p2 __asm__("$16");
+
+    func_002EF0D0(v, 0, 0x10);
+    v[1] = 255.0f;
+    p1 = &m1;
+    p2 = &m2;
+    lut = (float *)0x11004000;
+    for (i = 0; i < 0x100; i++) {
+        float f = (float)i;
+        *lut = f + (sqrtf(f) - f) * (-gamma);
+        lut += 4;
+    }
+    func_002F8660(0);
+    SYNC();
+    SYNC_P();
+    VU0_LQC2(4, 0, p1);
+    VU0_LQC2(5, 0x10, p1);
+    VU0_LQC2(6, 0x20, p1);
+    VU0_LQC2(8, 0, p2);
+    VU0_LQC2(9, 0x10, p2);
+    VU0_LQC2(10, 0x20, p2);
+    VU0_LQC2(12, 0, v);
+    src = (volatile u32 *)src_p;
+    dst = (u32 *)dst_p;
+    for (i = 0; i < n; i++) {
+        tmp[0] = *src & 0xFF;
+        tmp[1] = (*src >> 8) & 0xFF;
+        tmp[2] = (*src >> 16) & 0xFF;
+        tmp[3] = 0;
+        VU0_LQC2(16, 0, tmp);
+        VU0_OP("vitof0.xyz $vf16, $vf16");
+        VU0_OP("vmulax.xyz ACC, $vf4, $vf16x");
+        VU0_OP("vmadday.xyz ACC, $vf5, $vf16y");
+        VU0_OP("vmaddz.xyz $vf16, $vf6, $vf16z");
+        VU0_OP("vftoi0.x $vf17, $vf16");
+        VU0_OP("vmtir $vi1, $vf17x");
+        VU0_OP("vlqi.x $vf16, ($vi1++)");
+        VU0_OP("vmulax.xyz ACC, $vf8, $vf16x");
+        VU0_OP("vmadday.xyz ACC, $vf9, $vf16y");
+        VU0_OP("vmaddz.xyz $vf16, $vf10, $vf16z");
+        VU0_OP("vmaxx.xyz $vf16, $vf16, $vf0x");
+        VU0_OP("vminiy.xyz $vf16, $vf16, $vf12y");
+        VU0_OP("vftoi0.xyzw $vf16, $vf16");
+        VU0_SQC2(16, 0, tmp);
+        *dst = (tmp[0] & 0xFF) | (*src & 0xFF000000) | (((tmp[2] << 16) & 0xFF0000) | ((tmp[1] << 8) & 0xFF00));
+        src++;
+        dst++;
+    }
+}
 
 typedef struct {
     u64 a;
