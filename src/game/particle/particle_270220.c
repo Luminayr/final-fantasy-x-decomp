@@ -240,6 +240,62 @@ void func_00270898(char *base, ScriptCtx *ctx)
     w->f1C = w->f20 = w->f24 = w->f10;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_270220", func_002708C8);
+typedef struct {
+    u64 a;
+    u64 b;
+} Copy16;
+
+typedef struct {
+    s32 key;
+    u8 pad4[0xC];
+    Copy16 c10;
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+    float f30;
+} FxKey2708C8;
+
+typedef struct {
+    Copy16 c00;
+    float f10;
+    float f14;
+    float f18;
+    float f1C;
+    float f20;
+    float f24;
+} Wk2708C8;
+
+void func_002708C8(ScriptWork *base, FxKey2708C8 *k, ScriptCtx *ctx)
+{
+    Wk2708C8 *w = SLOT_WORK(Wk2708C8, base, ctx, 0);
+
+    if (D_006A3BC4 == 0) {
+        w->f20 += w->f24;
+        w->f1C += w->f20;
+    }
+    if (k->key == base->owner) {
+        float r2, r;
+        int bits;
+
+        w->c00 = k->c10;
+        w->f10 = k->f20;
+        w->f14 = k->f24;
+        r2 = w->f10 * w->f10 + w->f14 * w->f14;
+        MIPS_MFC1(bits, r2);
+        VU0_QMTC2_NI(2, bits);
+        VU0_OP("vsqrt Q, $vf2x");
+        VU0_OP("vwaitq");
+        VU0_OP("vaddq.x $vf2, $vf0, Q");
+        VU0_QMFC2_NI(bits, 2);
+        __asm__ volatile("mtc1 %1, %0" : "=f"(r) : "r"(bits) : "memory");
+        w->f18 = w->f10 / r;
+        if (D_006A3BC4 == 0) {
+            w->f1C += k->f28;
+            w->f20 += k->f2C;
+            w->f24 += k->f30;
+        }
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/particle_270220", func_002709B0);
