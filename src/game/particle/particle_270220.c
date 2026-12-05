@@ -298,4 +298,56 @@ void func_002708C8(ScriptWork *base, FxKey2708C8 *k, ScriptCtx *ctx)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_270220", func_002709B0);
+extern float func_002DCEA0(void *, void *);
+
+void func_002709B0(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    float vec[4] __attribute__((aligned(16)));
+    float *p0 = (float *)(base + (ctx->info->slot[0] + 0xA0));
+    float *src1;
+    float *src2;
+    int bits;
+    float dist;
+    float dot;
+
+    if (*(u32 *)(param + 4) != 0xFFFFFFFF) {
+        src1 = (float *)(ppvMng->p3C[*(u32 *)(param + 4)].base + (*(s32 *)(param + 8) + 0xA0));
+    } else {
+        src1 = (float *)D_006EA450;
+    }
+    if (*(u32 *)(param + 0xC) != 0xFFFFFFFF) {
+        src2 = (float *)(ppvMng->p3C[*(u32 *)(param + 0xC)].base + (*(s32 *)(param + 0x10) + 0xA0));
+    } else {
+        src2 = (float *)D_006EA450;
+    }
+    vec[0] = p0[0] - src2[0];
+    vec[1] = p0[1] - src2[1];
+    vec[2] = p0[2] - src2[2];
+    VU0_LQC2(10, 0, vec);
+    VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
+    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
+    VU0_OP("vmove.xyz $vf9, $vf10");
+    VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
+    VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
+    VU0_OP("vsqrt Q, $vf9z");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.x $vf10, $vf0, Q");
+    VU0_QMFC2_NI(bits, 10);
+    VU0_OP("vdiv Q, $vf0w, $vf10x");
+    VU0_OP("vwaitq");
+    VU0_OP("vmulq.xyz $vf9, $vf8, Q");
+    VU0_SQC2(9, 0, vec);
+    __asm__ volatile("mtc1 %1, %0" : "=f"(dist) : "r"(bits));
+    if (dist < src1[4]) {
+        dot = func_002DCEA0(src1, vec);
+        if (dot > src1[6]) {
+            float t1 = (dot - src1[6]) / (1.0f - src1[6]);
+            float t2 = (src1[4] - dist) / src1[4];
+            float *dst = (float *)(base + (ctx->info->slot[1] + 0xA0));
+            float f = ((src1[7] * t1) * t2) / *(float *)(param + 0x14);
+            dst[0] += vec[0] * f;
+            dst[1] += vec[1] * f;
+            dst[2] += vec[2] * f;
+        }
+    }
+}
