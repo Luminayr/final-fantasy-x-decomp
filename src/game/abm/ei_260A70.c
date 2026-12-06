@@ -1056,8 +1056,78 @@ void func_00262ED8(int a, int b, int sel, int ok) /* DEBT(NAME): argument meanin
     }
 }
 
-int func_00262F88(float *out);
-INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", func_00262F88);
+int func_00262F88(float *out) __attribute__((register_precision(s3, 128)));
+int func_00262F88(float *out)
+{
+    s8 x, y;
+    int dx = 0;
+    int dy = 0;
+
+    out[0] = out[1] = 0.0f;
+    x = (u32)func_00220468(0, 0, 2, -1) + 0x80;
+    y = (u32)func_00220468(0, 0, 3, -1) + 0x80;
+
+    if (x >= -63 && x <= 63 && y <= 63 && y >= -63) {
+        if (LPV->f11620 & 0x8000) {
+            out[0] = -1.0f;
+            dx = 1;
+        } else if (LPV->f11620 & 0x2000) {
+            out[0] = 1.0f;
+            dx = 1;
+        }
+        if (LPV->f11620 & 0x1000) {
+            out[1] = -1.0f;
+            dy = 1;
+        } else if (LPV->f11620 & 0x4000) {
+            out[1] = 1.0f;
+            dy = 1;
+        }
+        if ((dx | dy) == 0) {
+            LPV->f1157A = 0;
+        } else if (dx != dy) {
+            if (++LPV->f1157A < 2) {
+                out[0] = out[1] = 0.0f;
+            } else {
+                LPV->f1157A = 2;
+            }
+        }
+        out[2] = 0.0f;
+        out[3] = 1.0f;
+        return 0;
+    }
+
+    if (x * x + y * y > 14400) {
+        LPV->f11594 = (double)LPV->f11594 + 0.1;
+        if ((double)LPV->f11594 > 2.0) {
+            LPV->f11594 = 2.0f;
+        }
+    } else {
+        LPV->f11594 = (double)LPV->f11594 - 0.1;
+        if ((double)LPV->f11594 < 1.0) {
+            LPV->f11594 = 1.0f;
+        }
+    }
+
+    if (x > 64) {
+        x -= 64;
+    } else if (x < -64) {
+        x += 64;
+    } else {
+        x = 0;
+    }
+
+    if (y > 64) {
+        y -= 64;
+    } else if (y < -64) {
+        y += 64;
+    } else {
+        y = 0;
+    }
+
+    out[0] = (float)x * 0.125f * LPV->f11594;
+    out[1] = (float)y * 0.125f * LPV->f11594;
+    return 1;
+}
 
 void func_002632D8(int cb) __attribute__((register_precision(s3, 128)));
 void func_002632D8(int cb)

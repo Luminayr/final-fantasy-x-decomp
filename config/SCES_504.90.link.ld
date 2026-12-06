@@ -1169,6 +1169,8 @@ SECTIONS
         build/src/game/abm/abm_25AEB0.c.o(.rodata.cjt0)
         . = 0x573a24 - 0x568f00;
         build/asm/data/rodata/piece_00573A24.s.o(.rodata)
+        . = 0x573a28 - 0x568f00;
+        build/src/game/abm/ei_260A70.c.o(.rodata)
         . = 0x573a40 - 0x568f00;
         build/src/game/abm/ei_260A70.c.o(.rodata.cjt0)
         . = 0x573a60 - 0x568f00;
@@ -1490,3 +1492,5 @@ D_00571170 = 0x571170;
 D_00578BA8 = 0x578ba8;
 D_00578BB0 = 0x578bb0;
 D_00578BB8 = 0x578bb8;
+D_00573A28 = 0x573a28;
+D_00573A30 = 0x573a30;
