@@ -6,6 +6,7 @@
 #define func_0027FF18 _hdr_func_0027FF18
 #define func_00280180 _hdr_func_00280180
 #include "common.h"
+#include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -60,7 +61,156 @@ void func_0027F3A0(G4PtPlayer *p)
     D_006A3BCC = (u8 *)func_002CD590((int)((char *)*anim + key->ofs), (int)&p->sub); /* DEBT(CAST): byte offset from anim base */
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_27F2E8", KeLnsLp_Update);
+typedef unsigned int u128_27F __attribute__((mode(TI)));
+extern float D_006A39B0[];
+extern float D_006A39E8;
+extern void func_002DD0C0(void *, void *);
+extern void func_002DD0B0(void *, void *);
+extern void func_002DD068(void *, void *, float);
+extern void func_002DCE38(void *, void *, void *);
+extern void func_002DCEC8(void *, void *);
+extern float func_002DCEA0(void *, void *);
+extern float KeVu0VecLenXY(void *);
+
+void KeLnsLp_Update(void **arg)
+{
+    float mat0[16] __attribute__((aligned(16)));
+    float mat1[16] __attribute__((aligned(16)));
+    float v0[4] __attribute__((aligned(16)));
+    float v1[4] __attribute__((aligned(16)));
+    float v2[4] __attribute__((aligned(16)));
+    u8 *w;
+    float len;
+
+    w = (u8 *)arg[0];
+    func_002DD0C0(mat1, arg[2]);
+    if (w[0x8F] != 0) {
+        func_002DD0C0(mat0, mat1);
+        mat0[12] = 0.0f;
+        mat0[13] = 0.0f;
+        mat0[14] = 0.0f;
+        func_002DCE08(v0, mat0, arg[1]);
+        func_002DD068(v1, &mat1[12], -1.0f);
+        func_002DD038(v2, v1, v0);
+    } else {
+        *(u128_27F *)v0 = 0;
+        *(u128_27F *)v1 = 0;
+        v0[3] = 1.0f;
+        v1[3] = 1.0f;
+        func_002DD128(mat0);
+        mat0[12] = D_006A39B0[12] + *(float *)(w + 0x80);
+        mat0[13] = D_006A39B0[13] + *(float *)(w + 0x84);
+        mat0[14] = D_006A39B0[14] + *(float *)(w + 0x88);
+        func_002DCE38(mat0, D_006A3A70, mat0);
+        func_002DCE08(v0, mat0, v0);
+        func_002DD068(v0, v0, 1.0f / v0[3]);
+        func_002DD128(mat0);
+        func_002DD0B0(&mat0[12], &D_006A39B0[12]);
+        func_002DCE38(mat0, D_006A3A70, mat0);
+        func_002DCE08(v1, mat0, v1);
+        func_002DD068(v1, v1, 1.0f / v1[3]);
+        func_002DD038(v2, v1, v0);
+        v2[1] *= 0.9230768680572509765625f;
+        v2[2] = 512.0f;
+    }
+
+    func_002DD128(w);
+    func_002DCE08(w + 0x30, mat1, arg[1]);
+    if (v2[0] == 0.0f && v2[1] == 0.0f) {
+        func_002DD0B0(w + 0x70, w + 0x30);
+    } else {
+        u8 *m40 = w + 0x40;
+        VU0_LQC2(18, 0, v2);
+        VU0_OP("vmul.xy $vf26, $vf18, $vf18");
+        VU0_OP("vaddy.x $vf26, $vf26, $vf26y");
+        VU0_OP("vsqrt Q, $vf26x");
+        VU0_OP("vsub.zw $vf22, $vf0, $vf0");
+        VU0_OP("vsub.w $vf21, $vf0, $vf0");
+        VU0_OP("vsub.xyw $vf20, $vf0, $vf0");
+        VU0_OP("vaddw.z $vf20, $vf0, $vf0w");
+        VU0_SQC2(20, 0x20, m40);
+        VU0_OP("vwaitq");
+        VU0_OP("vaddq.x $vf26, $vf0, Q");
+        VU0_OP("vdiv Q, $vf0w, $vf26x");
+        VU0_LQC2(17, 0, w + 0x30);
+        VU0_SQC2(17, 0x30, m40);
+        VU0_OP("vwaitq");
+        VU0_OP("vmulq.xy $vf22, $vf18, Q");
+        VU0_SQC2(22, 0, m40);
+        VU0_OP("vopmula.xyz ACC, $vf22, $vf20");
+        VU0_OP("vopmsub.xyz $vf21, $vf20, $vf22");
+        VU0_SQC2(21, 0x10, m40);
+    }
+
+    if (w[0x8F] != 0) {
+        *(float *)(w + 0x78) = *(float *)(w + 0x38) * 0.001953125f;
+    } else {
+        *(float *)(w + 0x78) = (D_006A39E8 + *(float *)(w + 0x88)) * 0.001953125f;
+    }
+    func_002DCEC8(v2, v2);
+    *(float *)(w + 0x70) = v2[0] * *(float *)(w + 0x78);
+    *(float *)(w + 0x74) = v2[1] * *(float *)(w + 0x78);
+    func_002DD038(v1, v1, v0);
+    len = KeVu0VecLen(v1);
+    *(float *)(w + 0xA4) = KeVu0VecLenXY(v1);
+    func_002DCEC8(v0, v1);
+
+    if (w[0x8F] != 0) {
+        float val;
+        v1[0] = 0.0f;
+        v1[1] = 0.0f;
+        v1[2] = 1.0f;
+        v1[0] = (1.0f - (1.0f - func_002DCEA0(v1, v0)) * 0.5f) / 0.3f;
+        if (v1[0] > 1.0f) {
+            val = 0.0f;
+        } else {
+            val = 1.0f - v1[0];
+        }
+        *(float *)(w + 0x7C) = val;
+        if (*(float *)(w + 0x9C) >= 0.0f) {
+            func_002DD0C0(mat0, mat1);
+            mat0[12] = 0.0f;
+            mat0[13] = 0.0f;
+            mat0[14] = 0.0f;
+            func_002DCE08(v1, mat0, v1);
+            v1[0] = (1.0f - func_002DCEA0(w + 0x90, v0)) * 0.5f;
+            v1[0] /= *(float *)(w + 0x9C);
+            if (v1[0] > 1.0f) {
+                val = 0.0f;
+            } else {
+                val = 1.0f - v1[0];
+            }
+            v1[0] = val;
+            *(float *)(w + 0x7C) *= val;
+        }
+        v0[0] = *(float *)(w + 0xA8) - (float)w[0x8E];
+        if (v0[0] > 0.0f) {
+            v0[0] = len / v0[0];
+            if (v0[0] >= 1.0f) {
+                len = 0.0f;
+            } else {
+                len = 1.0f - v0[0];
+            }
+            *(float *)(w + 0x7C) *= len;
+        } else {
+            *(float *)(w + 0x7C) = 0.0f;
+        }
+    } else {
+        if (*(float *)(w + 0xA8) > 0.0f) {
+            float r = *(float *)(w + 0xA4) / *(float *)(w + 0xA8);
+            float val;
+            *(float *)(w + 0x7C) = r;
+            if (r > 1.0f) {
+                val = 0.0f;
+            } else {
+                val = 1.0f - r;
+            }
+            *(float *)(w + 0x7C) = val;
+        } else {
+            *(float *)(w + 0x7C) = 0.0f;
+        }
+    }
+}
 
 void func_0027F928(void *p)
 {
