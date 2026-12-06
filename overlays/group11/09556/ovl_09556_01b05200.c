@@ -1,0 +1,163 @@
+/* PAL overlay 09556 at 0x01B05200. */
+#include "common.h"
+
+typedef struct 
+{
+  u8 pad00[0xA0];
+  float mA0[16];
+  u8 padE0[0x00];
+} Arg5200_A1;
+typedef struct 
+{
+  u8 pad00[0xD4];
+  float fD4;
+} Arg5200_A1_D4;
+typedef struct 
+{
+  u8 pad00[0x24];
+  float f24;
+} Arg5200_A2;
+typedef struct 
+{
+  u8 pad00[0x18];
+  s32 state;
+  s32 w1C;
+  s32 timer;
+  s32 w24;
+  float f28;
+  u32 pad2C;
+  u8 sub30[0x160];
+  u8 sub190[0x160];
+  u8 sub2F0[0x20];
+  float v310[4];
+  u8 sub320[0x20];
+  float v340[4];
+  u8 sub350[0x20];
+  float v370[4];
+} Obj5200;
+extern u8 D_01B04FB0[];
+extern u8 D_01B008D0[];
+extern u8 D_01B008E8[];
+extern void func_01B108C0(void *m);
+extern void func_01B10CC8(void *m);
+extern void func_01B0B7B0(void *m);
+extern void func_002DCE08(float *dst, float *mtx, float *vec);
+extern void func_002DD0B0(float *dst, float *src);
+extern void func_01B06338(void *m);
+void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
+{
+  float tmp[4];
+  void *(*new_var)[10];
+  void *msg[10];
+  void **p0;
+  register float *p370 __asm__("$21");
+  float f20;
+  p0 = *(new_var = &msg);
+  p370 = s0->v370;
+  p0[1] = D_01B04FB0;
+  msg[0] = s0;
+  msg[2] = s0;
+  f20 = 1.0f;
+  func_01B108C0(p0);
+  msg[0] = D_01B008D0;
+  msg[1] = s0;
+  func_01B10CC8(*(new_var = &msg));
+  msg[0] = s0->sub350;
+  (*(new_var = &msg))[1] = D_01B008E8;
+  func_01B0B7B0(*(new_var = &msg));
+
+  {
+    register float f2 asm("$f2") = 1500.0f;
+    register float f1 asm("$f1") = -1500.0f;
+    register float f0 asm("$f0") = (float)(1 - (s6 << 1));
+    register float *a0p asm("$4");
+    register u8 *va1 asm("$2");
+    register float *a2p asm("$6");
+    register float *a1p asm("$5");
+    asm("" : "+f"(f2), "+f"(f1), "+f"(f0));
+    a0p = p370;
+    asm("" : "+r"(a0p) : "f"(f0), "f"(f1), "f"(f2));
+    va1 = a1;
+    asm("" : "+r"(va1) : "r"(a0p));
+    a2p = tmp;
+    asm("" : "+r"(a2p) : "r"(va1));
+    asm("" : "+f"(f20) : "r"(a2p));
+    *(volatile float *)&tmp[3] = f20;
+    asm("" : "+f"(f0) : "r"(a2p));
+    f0 = f0 * f2;
+    asm("" : "+f"(f0) : "m"(tmp[3]));
+    *(volatile float *)&tmp[1] = 0.0f;
+    asm("" : "+f"(f1) : "m"(tmp[1]), "f"(f0));
+    tmp[2] = f1;
+    asm("" : "+r"(va1) : "m"(tmp[2]));
+    a1p = (float *) (va1 + 0xA0);
+    asm("" : "+r"(a1p), "+f"(f0));
+    tmp[0] = f0;
+    func_002DCE08(a0p, a1p, a2p);
+  }
+
+  s0->v310[1] -= 0.2f;
+  msg[0] = s0->sub2F0;
+  p0[1] = D_01B008E8;
+  func_01B0B7B0(p0);
+  func_002DD0B0(s0->v310, p370);
+  s0->v310[1] -= ((float) t0) * 10.0f;
+  msg[0] = s0->sub320;
+  p0[1] = D_01B008E8;
+  func_01B0B7B0(p0);
+  {
+    register float f0 asm("$f0") = (float) s6;
+    register float f1 asm("$f1");
+    register float f2 asm("$f2");
+    register float f3 asm("$f3");
+    register void *v0 asm("$2");
+    register void **v1 asm("$3");
+    register void **a0p asm("$4");
+    asm volatile("" : "+f"(f20), "+f"(f0));
+    s0->v340[3] = f20;
+    f1 = 0.4f;
+    asm volatile("" : "+f"(f1) : "m"(s0->v340[3]));
+    v0 = s0->sub30;
+    asm volatile("" : "+r"(v0));
+    f2 = -0.5f;
+    asm volatile("" : "+f"(f2));
+    v1 = msg + 4;
+    asm volatile("" : "+r"(v1));
+    f0 = f0 + f0;
+    asm volatile("" : "+f"(f0));
+    f3 = 0.82f;
+    asm volatile("" : "+f"(f3));
+    s0->v340[1] = f1;
+    a0p = v1;
+    asm volatile("" : "+r"(a0p) : "m"(s0->v340[1]));
+    s0->v340[2] = f2;
+    f20 = f20 - f0;
+    asm volatile("" : "+f"(f20) : "m"(s0->v340[2]));
+    msg[6] = s0->sub2F0;
+    asm volatile("" : : "m"(msg[6]));
+    msg[4] = v0;
+    asm volatile("" : : "m"(msg[4]));
+    v1[1] = D_01B008E8;
+    asm volatile("" : : "m"(v1[1]));
+    f20 = f20 * f3;
+    asm volatile("" : "+f"(f20));
+    msg[7] = s0->sub320;
+    msg[8] = s7;
+    msg[9] = 0;
+    asm volatile("" : "+f"(f20) : "m"(msg[9]));
+    s0->v340[0] = f20;
+    func_01B06338(a0p);
+  }
+  p0[1] = D_01B008E8;
+  msg[0] = s0->sub190;
+  msg[2] = s0->sub350;
+  msg[3] = s0->sub320;
+  msg[4] = s7;
+  p0[5] = (void *) 1;
+  func_01B06338(p0);
+  s0->state = 0;
+  s0->w1C = t0;
+  s0->w24 = (1 - s6) * 10;
+  s0->timer = ((1 - s6) * 11) + 10;
+  s0->f28 = s7->f24 - (*((float *) (a1 + 0xD4)));
+}
