@@ -31,7 +31,458 @@ INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00280FD0);
 
 INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00281010);
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", KeThBP_Update);
+/*
+ * Adapted from the kh1 decompilation (third-party code; notice below).
+ *
+ * KeThBP_Update is adapted from the kh1 decompilation's src/ppp/keth.nostrict.c
+ * (func_001a7c50): renamed to this project's names and written with this unit's
+ * declarations, with FFX's own flag 0x2000 and jitter scale.
+ * The notice applies to these parts only; it does not relicense the rest of
+ * this file or the repository.
+ *
+ * Source: https://github.com/ShayVD/kh1-decomp.git, commit 0f7498619c3832aced0e7526da4934f95fa99658,
+ * LICENSE sha256 35c985989e3712042671e4a12e0070e83100e7f076527329b3fa749afbbfa0ad
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 kh1-decomp contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+struct KeThBPUpdateArg;
+struct KeThBPInitArg;
+void func_00281ED0(struct KeThBPInitArg *a);
+void func_002DCFF8(Vec4 *dst, Vec4 *a, Vec4 *b, float t); /* DEBT(NAME): sceVu0InterVector in kh1 */
+/* DEBT(NAME): {sceVu0RotMatrixX, sceVu0RotMatrixY, sceVu0RotMatrixZ, 0} in kh1; the layout fits, the identities
+ * are not confirmed here */
+extern void (*D_00373000[])(Vec4 *dst, void *src, float angle);
+
+/*
+ * DEBT(NAME): local views for KeThBP_Update. Offsets follow its accesses; field names describe that use and
+ * are provisional. The unit's KeThBP and KeThBPUpdateArg typedefs (defined below the function) type
+ * 0x08-0x0F, 0x14, 0x18 and 0x30 of the node, and 0x44 and 0x4C of the argument, differently; where offset
+ * and type agree, their names are used here.
+ */
+typedef struct KeThPath {
+    float pos[3];
+    float k;                    /* 0x0C */
+    float r1;                   /* 0x10 */
+    float dw;                   /* 0x14 */
+    float r0;                   /* 0x18 */
+    struct KeThPath *next;      /* 0x1C */
+} KeThPath;
+
+struct KeThNode;
+
+typedef struct KeThVtx {
+    float pos[3];
+    float w;                    /* 0x0C */
+    u8 pad10[8];
+    struct KeThNode *chain;     /* 0x18 */
+    float f1c;                  /* 0x1C */
+    Vec4 dir;                   /* 0x20 */
+} KeThVtx;
+
+typedef struct KeThLink {
+    struct KeThNode *next;
+    struct KeThNode **pprev;
+} KeThLink;
+
+typedef struct KeThNode {
+    struct KeThNode *next;      /* 0x00 */
+    struct KeThNode **pprev;    /* 0x04 */
+    KeThLink link;              /* 0x08: chain link (next/pprev in V6LinkObj) */
+    u8 pad10[4];
+    KeThPath *path;             /* 0x14 */
+    float t;                    /* 0x18 */
+    u16 pos;                    /* 0x1C */
+    u8 depth;                   /* 0x1E */
+    u8 pad1F[0x11];
+    float f30;                  /* 0x30 */
+    u16 headIdx;                /* 0x34 */
+    u8 tailIdx;                 /* 0x36 */
+    u8 maxSegs;                 /* 0x37 */
+    u16 activeTail;             /* 0x38 */
+    u16 pad3A;
+    u16 activeHead;             /* 0x3C */
+    u16 flags;                  /* 0x3E */
+    KeThVtx v[1];               /* 0x40 */
+} KeThNode;
+
+typedef struct KeThCfg {
+    u8 pad0[0x20];
+    float scl;                  /* 0x20 */
+    float lerp;                 /* 0x24 */
+    float angle;                /* 0x28 */
+    float w0;                   /* 0x2C */
+    u8 pad30[4];
+    float speed;                /* 0x34 */
+    u8 pad38[4];
+    float jitter;               /* 0x3C */
+    u8 depthMax;                /* 0x40 */
+    u8 mask;                    /* 0x41 */
+    u8 limit;                   /* 0x42 */
+} KeThCfg;
+
+typedef struct KeThArg {
+    u8 mat[0x40];
+    KeThNode *bp;               /* 0x40 */
+    KeThPath *paths;            /* 0x44 */
+    Pool *pool;                 /* 0x48 */
+    KeThCfg *cfg;               /* 0x4C */
+} KeThArg;
+
+typedef struct KeThMsg {
+    KeThNode *bp;
+    u8 maxSegs;
+} KeThMsg;
+
+typedef struct KeThQ {
+    float scl;
+    float dist;
+    float w;
+    float w0;
+    float r1;
+    float r0;
+    float dw;
+    float k;
+} KeThQ;
+
+void KeThBP_Update(struct KeThBPUpdateArg *arg)
+{
+    KeThArg *a = (KeThArg *)arg; /* DEBT(CAST): KeThBPUpdateArg is defined below; see the view note */
+    Vec4 m[4];
+    Vec4 d;
+    Vec4 dir;
+    Vec4 cur;
+    Vec4 tgt;
+    KeThQ q;
+    Vec4 sA0;
+    Vec4 sB0;
+    Vec4 sC0;
+    KeThMsg msg;
+    KeThNode *o;
+    int fl;
+    KeThVtx *base;
+    int pos;
+    int ti;
+    int extra; /* DEBT(ORDER): declared after ti: stack slots follow declaration order */
+    int rem;
+    int lim2;
+    int size;
+    int lim;
+    int ok;
+    int nrm;
+    float t;
+    float nt;
+    KeThCfg *cfg;
+    int ni;
+    int k;
+    int adv;
+    int s0;
+    KeThPath *p;
+    int head;
+    KeThVtx *v;
+    KeThVtx *prev;
+    int i;
+    int r;
+    float f;
+    KeThNode *no;
+    KeThNode *ch;
+    KeThVtx *cv;
+
+    o = a->bp;
+    fl = o->flags;
+    if (fl & 0x800) {
+        fl |= 0x40;
+        fl &= 0xF7FF;
+    }
+    if (fl & 8) {
+        if (!(fl & 0x20)) {
+            fl |= 0x10;
+            o->flags = fl;
+            return;
+        }
+        fl &= ~8;
+        fl |= 0x100;
+    }
+    base = o->v;
+    t = o->t;
+    cfg = a->cfg;
+    ti = t;
+    ok = 0;
+    lim = cfg->mask;
+    pos = o->pos;
+    size = o->maxSegs;
+    if (lim != 255) {
+        ok = o->depth < cfg->depthMax;
+    }
+    nt = t + cfg->speed;
+    nrm = (u16)(o->flags & 0x400);
+    ni = nt;
+    i = ni - ti;
+    adv = i;
+    if (!(fl & 2)) {
+        t = nt;
+        if (!(fl & 4)) {
+            k = cfg->limit;
+            if (ni >= k) {
+                if (fl & 0x80) {
+                    fl |= 0x20;
+                }
+                if (!(fl & 0x20)) {
+                    adv = ni - k;
+                    t = k;
+                    i -= adv;
+                } else {
+                    adv = ni - k;
+                    fl |= 4;
+                    fl &= ~0x200;
+                }
+            }
+        }
+        extra = i;
+    } else {
+        extra = 0;
+    }
+    s0 = fl & 0x20;
+    if (!s0) {
+        adv = 0;
+        if (fl & 0x100) {
+            p = a->paths;
+            o->path = p;
+        } else {
+            p = o->path;
+        }
+    } else {
+        p = o->path;
+        pos += adv;
+        if (!p) {
+            o->flags |= 0x10;
+            return;
+        }
+        if (pos >= ti) {
+            o->flags |= 0x10;
+            return;
+        }
+    }
+    head = o->headIdx;
+    v = base + head;
+    for (i = adv; i > 0; i--) {
+        func_002803C0((LinkOwner *)v, s0); /* DEBT(CAST): a vertex starts with the LinkOwner layout */
+        if (++head == size) {
+            head = 0;
+            v = base;
+        } else {
+            v++;
+        }
+    }
+    o->headIdx = head;
+    o->f30 += (float)adv;
+    i = 0;
+    q.scl = a->cfg->scl;
+    q.w0 = a->cfg->w0;
+    q.r1 = p->r1;
+    q.r0 = p->r0;
+    q.dw = p->dw;
+    q.k = p->k;
+    func_002DD0B0(&tgt, p->pos);
+    func_00282798(&dir, &v->dir);
+    dir.w = 0.0f;
+    func_002DD0B0(&cur, v->pos);
+    /* DEBT(ORDER): after the three vector copies; this order fixes reload's round-robin choice of spill regs */
+    rem = ti - pos;
+    lim2 = rem + extra;
+    if ((fl & 0x120) == 0x100) {
+        func_002DD038(&d, &tgt, &cur);
+        q.dist = KeVu0VecLen(&d);
+        q.w = q.w0;
+        if (q.dist < q.r1) {
+            q.w = q.w0 + (q.dw - q.dw * (q.dist - q.r0) / (q.r1 - q.r0));
+        }
+        func_002DCEC8(&d, &d);
+        func_002DCFF8(&dir, &d, &dir, q.w);
+        if (nrm) {
+            func_002DCEC8(&dir, &dir);
+        }
+        r = func_00282628();
+        D_00373000[r % 3](m, a->mat, a->cfg->angle * (float)(r % 1001 - 500) / 500.0f);
+        func_002DCE08(&dir, m, &dir);
+        func_002DCFF8(&dir, &dir, &v->dir, a->cfg->lerp);
+        if (nrm) {
+            func_002DCEC8(&dir, &dir);
+        }
+    }
+    for (;;) {
+        func_002DD038(&d, &tgt, &cur);
+        q.dist = KeVu0VecLen(&d);
+        if ((q.k != 0.0f && p->r0 < q.dist) || (q.k == 0.0f && q.dist < p->r0)) {
+            if (!p->next) {
+                t = pos + i;
+                i++;
+                fl |= 0x800;
+                o->tailIdx = head; /* DEBT(ORDER): after the flag update, for the schedule */
+                for (; i <= rem; i++) {
+                    if (++head == size) {
+                        head = 0;
+                        v = base;
+                    } else {
+                        v++;
+                    }
+                    func_002803C0((LinkOwner *)v, fl & 0x20); /* DEBT(CAST): as above */
+                }
+                if (fl & 0x80) {
+                    fl |= 0x20;
+                }
+                /* DEBT(GOTO): a break here makes ee-gcc rotate the loop (stmt.c expand_end_loop) */
+                goto done;
+            }
+            p = p->next;
+            func_002DD0B0(&tgt, p->pos);
+            if (i == 0) {
+                o->path = p;
+            }
+            q.r1 = p->r1;
+            q.r0 = p->r0;
+            q.dw = p->dw;
+            q.k = p->k;
+        }
+        i++;
+        if (lim2 < i) {
+            o->tailIdx = head;
+            /* DEBT(GOTO): as above */
+            goto done;
+        }
+        prev = v;
+        if (++head == size) {
+            head = 0;
+            v = base;
+        } else {
+            v++;
+        }
+        func_002DD0B0(&sB0, &cur);
+        func_00282798(&sA0, &dir);
+        func_002DD068(&sC0, &dir, q.scl);
+        func_002DD020(&cur, &cur, &sC0);
+        func_00282798(v->pos, &cur);
+        q.w = q.w0;
+        if (q.dist < q.r1) {
+            q.w = q.w0 + (q.dw - q.dw * (q.dist - q.r0) / (q.r1 - q.r0));
+            fl |= 0x2000;
+        } else {
+            fl &= ~0x2000;
+        }
+        func_002DCEC8(&d, &d);
+        func_002DCFF8(&dir, &d, &dir, q.w);
+        if (nrm) {
+            func_002DCEC8(&dir, &dir);
+        }
+        r = func_00282628();
+        D_00373000[r % 3](m, a->mat, a->cfg->angle * (float)(r % 1001 - 500) / 500.0f);
+        func_002DCE08(&dir, m, &dir);
+        if (i <= rem) {
+            func_002DCFF8(&dir, &dir, &v->dir, a->cfg->lerp);
+            if (nrm) {
+                func_002DCEC8(&dir, &dir);
+            }
+            f = (2.0f * ((float)r * (1.0f / 32768.0f)) + -1.0f) * a->cfg->jitter;
+            f += prev->f1c;
+            if (f > 1.0f) {
+                f = 1.0f;
+            } else if (f < 0.0f) {
+                f = 0.0f;
+            }
+            v->f1c += (f - v->f1c) * a->cfg->lerp;
+            for (ch = v->chain; ch; ch = ch->link.next) {
+                cv = &ch->v[ch->headIdx];
+                func_00282798(cv->pos, &sB0);
+                func_00282798(&cv->dir, &sA0);
+                cv->f1c = v->f1c;
+                ch->path = p;
+            }
+        } else {
+            v->chain = 0;
+            v->w = 1.0f;
+            f = (2.0f * ((float)r * (1.0f / 32768.0f)) + -1.0f) * a->cfg->jitter;
+            f += prev->f1c;
+            if (f > 1.0f) {
+                f = 1.0f;
+            } else if (f < 0.0f) {
+                f = 0.0f;
+            }
+            v->f1c = f;
+            if (ok && !(r & lim)) {
+                no = func_00282040(a->pool);
+                if (no) {
+                    o->depth++;
+                    msg.bp = no;
+                    msg.maxSegs = a->pool->size;
+                    func_00281ED0((struct KeThBPInitArg *)&msg); /* DEBT(CAST): KeThMsg has KeThBPInitArg's layout */
+                    no->flags |= o->flags & 0x1400;
+                    no->path = p;
+                    no->depth = o->depth;
+                    no->f30 = o->f30 + (float)ti + (float)i - (float)rem;
+                    func_00282798(no->v[0].pos, &sB0);
+                    func_00282798(&no->v[0].dir, &sA0);
+                    no->v[0].f1c = prev->f1c;
+                    if (o->next) {
+                        o->next->pprev = &no->next;
+                    }
+                    no->next = o->next;
+                    no->pprev = &o->next;
+                    o->next = no;
+                    {
+                        KeThLink *ln = &no->link;
+                        if (v->chain) {
+                            v->chain->link.pprev = &ln->next;
+                        }
+                        ln->next = v->chain;
+                        ln->pprev = &v->chain;
+                    }
+                    v->chain = no;
+                } else {
+                    ok = 0;
+                }
+                if (o->depth >= a->cfg->depthMax) {
+                    ok = 0;
+                }
+            }
+        }
+        func_00282798(&v->dir, &dir);
+    }
+done:
+    i = o->headIdx;
+    head = o->tailIdx;
+    if (i < head) {
+        o->activeHead = 0;
+        o->activeTail = head - i + 1;
+    } else if (head < i) {
+        o->activeHead = head + 1;
+        o->activeTail = o->maxSegs - i;
+    } else {
+        o->activeTail = 0;
+        o->activeHead = 0;
+    }
+    o->t = t;
+    o->pos = pos;
+    o->flags = fl;
+}
 
 typedef struct KeThBP {
     struct KeThBP *next;
