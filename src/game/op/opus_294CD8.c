@@ -322,7 +322,73 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
 
 INCLUDE_ASM("build/ee_asm/game/op/opus_294CD8", func_00295890);
 
-INCLUDE_ASM("build/ee_asm/game/op/opus_294CD8", opu_gw_etc);
+s32 _opu_MsGetDamageInfo(s32, s32, void *, void *, void *) __asm__("MsGetDamageInfo");
+
+u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
+{
+    ScriptSub *sub = th->sub;
+    s32 op = (s16)th->flags & 0xF000;
+    register SlotEntry *es __asm__("$3") = &owu_eff_status[sub->h14];
+    register u32 off __asm__("$6") = ((u8 *)pc)[2];
+    float *dp = (float *)((u8 *)sub + off);
+    s32 val;
+
+    switch (op) {
+    case 0x0000: {
+        register s32 b __asm__("$6") = ((u8 *)es)[8];
+        pc += 2;
+        *dp = (float)b;
+        break;
+    }
+    case 0x1000: {
+        register float s __asm__("$f12") = 0.00390625f;
+        float v = (float)(s16)pc[2];
+        pc += 3;
+        *dp += func_002B3DB0(v * s);
+        break;
+    }
+    case 0x2000:
+        val = _opu_MsGetDamageInfo(*(s32 *)es, ((u8 *)sub)[0x18], 0, 0, 0);
+        pc += 2;
+        goto set_int;
+    case 0x3000: {
+        u8 *tbl = (u8 *)pc + (s16)pc[2];
+        s16 n = *(s16 *)tbl;
+        s16 r = func_002B3D68(n);
+        if (r >= n) {
+            r = n - 1;
+        }
+        pc += 3;
+        tbl += (r + 1) * 2;
+        val = *(s16 *)tbl;
+    set_int:
+        *dp = (float)val;
+        break;
+    }
+    case 0x4000: {
+        register s32 lo_i __asm__("$3") = (s16)pc[2];
+        register float cur __asm__("$f1") = *(volatile float *)dp;
+        register float lo __asm__("$f2") = (float)lo_i;
+        register s32 hi_i __asm__("$2");
+        register float hi __asm__("$f0");
+        __asm__ volatile("" : "+f"(lo), "+f"(cur));
+        hi_i = (s16)pc[3];
+        hi = (float)hi_i;
+        __asm__(".set mips3");
+        if (cur < lo) {
+            cur = lo;
+        }
+        if (cur > hi) {
+            cur = hi;
+        }
+        __asm__(".set mips4");
+        *dp = cur;
+        pc += 4;
+        break;
+    }
+    }
+    return pc;
+}
 
 void func_00295C00(u16 i, u16 n) {
     u_long128 *p = D_0054D5E8[i]->p20;
