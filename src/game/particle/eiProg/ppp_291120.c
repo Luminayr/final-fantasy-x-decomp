@@ -493,7 +493,139 @@ void func_002928A0(u8 *base, u32 *param, float *out)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/ppp_291120", func_00292B20);
+typedef struct {
+    u16 time;
+    u16 frame;
+} Wk292B20;
+
+typedef struct {
+    s16 ofs;
+    s16 dur;
+    s8 flags;
+    u8 pad5[3];
+} ShpKey292B20;
+
+typedef struct {
+    u8 pad0[6];
+    s16 frames;
+    u8 pad8[8];
+    ShpKey292B20 keys[1];
+} ShpHdr292B20;
+
+typedef struct {
+    u16 pad0;
+    u16 flags;
+    u8 col[4];
+    u64 x08;
+    void *matA;
+    void *pkt;
+    u8 x18;
+    u8 pad19[3];
+    void *matB;
+    u8 pad20[0x10];
+} ShpDraw292B20;
+
+#define MUL_COL_292B20(dst, src, mng) \
+    { \
+        u8 *_s = (src); \
+        u8 *_m = (mng); \
+        u8 *_d = (dst); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "$9", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d) : "memory"); \
+    }
+
+void func_00292B20(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    ShpDraw292B20 draw;
+    union {
+        float f[4];
+        u_long128 q;
+    } col;
+    s32 *info = ctx->info->slot;
+    Wk292B20 *w = (Wk292B20 *)(base + (info[0] + 0xA0));
+    s16 *colSrc = (s16 *)(base + (info[1] + 0xA0));
+    ShpHdr292B20 *hdr;
+    ShpKey292B20 *key;
+
+    if (*(u32 *)(param + 4) == 0xFFFF) {
+        return;
+    }
+
+    {
+        register u32 idx __asm__("$3") = *(u32 *)(param + 0x2C);
+        if (idx != 0xFFFFFFFFU) {
+            register u8 *mng0 __asm__("$4") = (u8 *)ppvMng;
+            register u32 tbl __asm__("$5") = *(u32 *)(mng0 + 0x3C);
+            u8 *ref = *(u8 **)((idx << 4) + tbl + 4) + (*(s32 *)(param + 0x30) + 0xA0);
+        u32 a0 = (u8)(u32)(*(float *)(ref + 8) * 128.0);
+        u32 a1 = (u8)(u32)(*(float *)(ref + 0x14) * 128.0);
+        s32 c;
+        u8 *mng;
+
+        col.q = 0;
+        func_002928A0(base, (u32 *)(param + 0xC), col.f);
+        func_002928A0(base, (u32 *)(param + 0x14), col.f);
+        func_002928A0(base, (u32 *)(param + 0x1C), col.f);
+        func_002928A0(base, (u32 *)(param + 0x24), col.f);
+
+        mng = (u8 *)ppvMng;
+        c = ((colSrc[0] * (s32)a1) >> 7) + (s32)col.f[0] * (s32)a0;
+        if (c > 0x7FFF) c = 0x7FFF;
+        draw.col[0] = (c * *(u16 *)(mng + 0x70)) >> 19;
+        c = ((colSrc[1] * (s32)a1) >> 7) + (s32)col.f[1] * (s32)a0;
+        if (c > 0x7FFF) c = 0x7FFF;
+        draw.col[1] = (c * *(u16 *)(mng + 0x72)) >> 19;
+        c = ((colSrc[2] * (s32)a1) >> 7) + (s32)col.f[2] * (s32)a0;
+        if (c > 0x7FFF) c = 0x7FFF;
+        draw.col[2] = (c * *(u16 *)(mng + 0x74)) >> 19;
+        c = ((colSrc[3] * (s32)a1) >> 7) + (s32)col.f[3] * (s32)a0;
+        if (c > 0x7FFF) c = 0x7FFF;
+        draw.col[3] = (c * *(u16 *)(mng + 0x76)) >> 19;
+    } else {
+        MUL_COL_292B20(draw.col, (u8 *)colSrc, (u8 *)ppvMng + 0x70);
+    }
+    }
+
+    {
+        u8 **entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(param + 4);
+        s32 ofs;
+        draw.x18 = 0;
+        draw.x08 = 0;
+        draw.matA = draw.matB = base + 0x50;
+        draw.flags = 0x80;
+        hdr = (ShpHdr292B20 *)*entry;
+        key = &hdr->keys[w->frame];
+        ofs = key->ofs;
+        draw.pkt = D_006A3BCC;
+        D_006A3BCC = (void *)func_002CD590((u8 *)hdr + ofs, &draw);
+    }
+    if (D_006A3BC4 == 0) {
+        w->time += *(u16 *)(param + 8);
+        if (w->time >= key->dur) {
+            u16 prev;
+            w->time -= key->dur;
+            prev = w->frame;
+            w->frame++;
+            if (w->frame >= hdr->frames) {
+                if (key->flags & 0x80) {
+                    w->time = 0;
+                    __asm__("" : : : "memory");
+                    w->frame = 0;
+                } else {
+                    w->frame = prev;
+                    w->time = 0;
+                }
+            }
+        }
+    }
+}
 
 void func_00292E70(float *a0, float *a1, u32 *a2) {
     u32 idx = a2[0];
