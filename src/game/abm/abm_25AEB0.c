@@ -604,7 +604,99 @@ INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025DFD0);
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025E950);
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025EDA0);
+void func_0025EDA0(void)
+{
+    float v0[4] __attribute__((aligned(16)));
+    float v1[4] __attribute__((aligned(16)));
+    u8 clip[18 * 21];
+    u8 *dst;
+    register u8 *cp __asm__("$5");
+    u8 *clip0;
+    u8 *out;
+    register float *v1p __asm__("$4");
+    register float z0 __asm__("$f3");
+    int y;
+    int x;
+
+    v0[2] = 0.0f;
+    v0[3] = 1.0f;
+    z0 = *(volatile float *)&v0[2];
+    dst = (u8 *)lpamng + 0x11660;
+    cp = clip;
+    clip0 = cp;
+    v1p = v1;
+    for (v0[1] = -2336.0f; v0[1] <= 2080.0f; v0[1] += 256.0f) {
+        for (v0[0] = -2560.0f; v0[0] <= 2560.0f; v0[0] += 256.0f) {
+            u8 *mtx = (u8 *)lpamng + 0x113D0;
+            VU0_LQC2(27, 0x0, v0);
+            VU0_LQC2(28, 0x0, mtx);
+            VU0_LQC2(29, 0x10, mtx);
+            VU0_LQC2(30, 0x20, mtx);
+            VU0_LQC2(31, 0x30, mtx);
+            VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
+            VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
+            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
+            VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
+            VU0_SQC2(26, 0x0, v1p);
+            if (v1[3] > z0) {
+                u32 bits;
+                u32 qbits;
+                u32 cflag;
+                float qf;
+                register u64 c1 __asm__("$2");
+                register u64 c2 __asm__("$2");
+
+                MIPS_MFC1(bits, v1[3]);
+                VU0_LQC2(4, 0x0, v1p);
+                VU0_QMTC2_NI(5, bits);
+                VU0_OP("vdiv Q, $vf0w, $vf5x");
+                VU0_OP("vwaitq");
+                VU0_OP("vmulq.xyzw $vf4, $vf4, Q");
+                VU0_OP("vaddq.x $vf10, $vf0, Q");
+                __asm__ volatile("qmfc2.ni %0, $vf10" : "=r"(qbits));
+                VU0_SQC2(4, 0x0, v1p);
+                __asm__("mtc1 %1, %0" : "=f"(qf) : "r"(qbits));
+                c1 = 0x44E0000044D80000ULL;
+                VU0_QMTC2_NI(4, c1);
+                c2 = 0x4510000045140000ULL;
+                VU0_LQC2(7, 0x0, v1p);
+                VU0_QMTC2_NI(5, c2);
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xy $vf6, $vf7, $vf4");
+                VU0_OP("vsub.xy $vf6, $vf5, $vf7");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(cflag, 16);
+                *cp++ = cflag & 0xC0;
+                VU0_LQC2(8, 0x0, v1p);
+                VU0_OP("vftoi4.xy $vf7, $vf8");
+                VU0_OP("vftoi0.zw $vf7, $vf8");
+                VU0_SQC2(7, 0x0, dst);
+                *(float *)(dst + 0xC) = qf;
+            } else {
+                *cp++ = 0xFF;
+            }
+            dst += 0x10;
+        }
+    }
+    out = (u8 *)lpamng + 0x12E00;
+    cp = clip0;
+    for (y = 0; y < 17; y++) {
+        u8 *p = cp;
+        cp = p + 21;
+        __asm__("" : "+r"(p));
+        for (x = 0; x < 20; x++, out++, p++) {
+            if (p[0] == 0 || p[1] == 0 || p[21] == 0 || p[22] == 0) {
+                *out = 1;
+            } else {
+                *out = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025EFC0);
 
