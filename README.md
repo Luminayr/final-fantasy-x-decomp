@@ -26,7 +26,7 @@ You'll need Python 3, Docker and your own PAL game ISO.
 See the [build instructions](docs/BUILD.md).
 
 For contributors: [source layout](docs/LAYOUT.md), [coding style](docs/STYLE.md)
-and [overlay guide](overlays/README.md).
+and [overlay guide](overlays/README.md). Join the project [Discord](https://discord.gg/arQfTWVf95) to coordinate work and chat.
 
 ## License
 
