@@ -11,9 +11,6 @@ s32 func_00111B50(Chr *chr)
     return chr->w74C;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_111B50", func_00111B58);
-INCLUDE_RODATA("build/ee_asm/game/chr/ch_111B50/rodata", jtbl_00569720);
-
 typedef struct ChrUpdateLinkView {
     struct ChrUpdateLinkView *next;
     s8 b04;
@@ -32,6 +29,256 @@ typedef struct ChrUpdateLinkView {
     s8 b24;
     u8 pad25[3];
 } ChrUpdateLinkView;
+
+typedef struct ChrBoneS16Vec {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} ChrBoneS16Vec;
+
+typedef struct ChrBoneRaw120 {
+    ChrBoneS16Vec rot;
+    ChrBoneS16Vec pos;
+    ChrBoneS16Vec scl;
+} ChrBoneRaw120;
+
+typedef struct ChrMotionBone {
+    u8 pad00[0xF0];
+    float fF0;
+    float fF4;
+    float fF8;
+    float fFC;
+    float f100;
+    float f104;
+    float f108;
+    float f10C;
+    float f110;
+    float f114;
+    float f118;
+    u8 pad11C[4];
+    ChrBoneRaw120 raw120;
+    u8 pad138[8];
+} ChrMotionBone;
+
+typedef struct ChrMotionExt {
+    u16 h00;
+    u8 pad002[0x19E];
+    s64 flags;
+    struct ChrMotionExt *p1A8;
+    u8 pad1AC[0x20];
+    ChrHdr *hdr;
+    struct {
+        u8 pad00[0x38];
+        float f38;
+    } *p1D0;
+    u8 pad1D4[0x14C];
+    ChrMotionBone *p320;
+    u8 pad324[0x3FC];
+    s32 w720;
+    s32 w724;
+    s32 w728;
+    s32 w72C;
+    s16 h730;
+    s16 h732;
+    s16 h734;
+    u8 pad736[0x16];
+    s32 w74C;
+    s32 w750;
+    ChrUpdateLinkView *p754;
+    ChrUpdateLinkView *p758;
+    s16 h75C;
+    s16 h75E;
+    s16 h760;
+    s16 h762;
+    u16 *p764;
+    u8 pad768[0x80];
+    s32 w7E8;
+    s32 w7EC;
+    u8 pad7F0[8];
+    s8 b7F8;
+    u8 pad7F9[3];
+    u16 h7FC;
+    u16 pad7FE;
+    void *p800;
+    u8 pad804[8];
+    struct {
+        s16 h00;
+        s16 pad02;
+        void *p04;
+    } *p80C;
+} ChrMotionExt;
+
+static __inline__ float wrapMotionAngle(float radians)
+{
+    while (radians > 3.141592f) {
+        radians -= 3.141592f * 2.0f;
+    }
+    while (radians < -3.141592f) {
+        radians += 3.141592f * 2.0f;
+    }
+    return radians;
+}
+
+void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
+{
+    ChrMotionExt *ce = (ChrMotionExt *)chr;
+    register s16 *base __asm__("$10");
+    s16 *f1;
+    register s16 *f0 __asm__("$7");
+    register s32 stride __asm__("$6");
+    s32 bones;
+    s32 i;
+    s32 j;
+    u8 unused[0x80];
+
+    if (arg1 == 0) {
+        return;
+    }
+    bones = arg1[1];
+    base = arg1 + 8;
+    {
+        register s32 sh3 __asm__("$2") = arg3 >> 8;
+        register u32 h0a __asm__("$4") = ce->hdr->h0A;
+        sh3 <<= 1;
+        __asm__ volatile("" : "+r"(sh3), "+r"(base), "+r"(h0a) : "r"(bones));
+        {
+            register s32 sh2 __asm__("$3") = arg2 >> 8;
+            stride = arg1[0];
+            sh2 <<= 1;
+            f1 = (s16 *)((u8 *)base + sh3);
+            arg1 = (s16 *)((u8 *)base + sh2);
+        }
+        __asm__("" : "+r"(arg1));
+        f0 = arg1;
+        if ((s32)h0a < bones) {
+            bones = h0a;
+        }
+    }
+    __asm__ volatile("");
+    for (i = 0; i < bones; i++) {
+        register s32 si __asm__("$3") = stride * i;
+        register s16 *p0 __asm__("$5") = f0 + si * 9;
+        register s16 *p1 __asm__("$10") = f1 + si * 9;
+        ChrMotionBone *bone;
+        if (ce->p764 != 0) {
+            u32 idx = ce->p764[i + 4];
+            if (idx == 0xFFFF) {
+                continue;
+            }
+            bone = &ce->p320[idx];
+        } else {
+            bone = &ce->p320[i];
+        }
+        j = 0;
+        {
+            register s32 frac __asm__("$12") = arg2 & 0xFF;
+            for (; j < 9; j++, p0 += stride, p1 += stride) {
+                s32 val;
+                if (frac != 0) {
+                if (j < 3 ? j >= 0 : 0) {
+                    s32 a = *p0;
+                    s32 b = *p1;
+                    s32 d;
+
+                    a &= 0xFFF;
+                    b &= 0xFFF;
+                    d = b - a;
+                    if (d >= 0x800) {
+                        a += 0x1000;
+                        d = b - a;
+                    }
+                    if (d < -0x7FF) {
+                        b += 0x1000;
+                        d = b - a;
+                    }
+                    val = a + ((d * frac) >> 8);
+                } else {
+                    val = *p0 + (((*p1 - *p0) * frac) >> 8);
+                }
+            } else {
+                val = *p0;
+            }
+            switch (j) {
+            case 0:
+                bone->raw120.rot.x = val;
+                break;
+            case 1:
+                bone->raw120.rot.y = val;
+                break;
+            case 2:
+                bone->raw120.rot.z = val;
+                break;
+            case 3:
+                bone->raw120.pos.x = val;
+                break;
+            case 4:
+                bone->raw120.pos.y = val;
+                break;
+            case 5:
+                bone->raw120.pos.z = val;
+                break;
+            case 6:
+                bone->raw120.scl.x = val;
+                break;
+            case 7:
+                bone->raw120.scl.y = val;
+                break;
+            case 8:
+                bone->raw120.scl.z = val;
+                break;
+            }
+            }
+        }
+    }
+    switch (ce->b7F8) {
+    case 1: {
+        ChrMotionBone *b = ce->p320;
+        ChrMotionBone *b2;
+        b[25].raw120.rot = b[24].raw120.rot;
+        b[25].raw120.pos = b[24].raw120.pos;
+        b[25].raw120.scl = b[24].raw120.scl;
+        b2 = ce->p320;
+        b2[26].raw120.rot = b[24].raw120.rot;
+        b2[26].raw120.pos = b[24].raw120.pos;
+        b2[26].raw120.scl = b[24].raw120.scl;
+        break;
+    }
+    case 2: {
+        ChrMotionBone *b = ce->p320;
+        b[43].raw120.rot = b[42].raw120.rot;
+        b[43].raw120.pos = b[42].raw120.pos;
+        b[43].raw120.scl = b[42].raw120.scl;
+        break;
+    }
+    case 3: {
+        ChrMotionBone *b = ce->p320;
+        ChrMotionBone *b2;
+        b[43].raw120.rot = b[42].raw120.rot;
+        b[43].raw120.pos = b[42].raw120.pos;
+        b[43].raw120.scl = b[42].raw120.scl;
+        b2 = ce->p320;
+        b2[44].raw120.rot = b[42].raw120.rot;
+        b2[44].raw120.pos = b[42].raw120.pos;
+        b2[44].raw120.scl = b[42].raw120.scl;
+        break;
+    }
+    }
+    {
+        float scale = ce->p1D0->f38;
+        for (i = 0; i < ce->hdr->h0A; i++) {
+            ce->p320[i].fF0 = wrapMotionAngle((float)ce->p320[i].raw120.rot.x * 3.141592f * (1.0f / 2048.0f));
+            ce->p320[i].fF4 = wrapMotionAngle((float)ce->p320[i].raw120.rot.y * 3.141592f * (1.0f / 2048.0f));
+            ce->p320[i].fF8 = wrapMotionAngle((float)ce->p320[i].raw120.rot.z * 3.141592f * (1.0f / 2048.0f));
+            ce->p320[i].f100 = (float)ce->p320[i].raw120.pos.x * scale;
+            ce->p320[i].f104 = (float)ce->p320[i].raw120.pos.y * scale;
+            ce->p320[i].f108 = (float)ce->p320[i].raw120.pos.z * scale;
+            ce->p320[i].f110 = (float)ce->p320[i].raw120.scl.x * (1.0f / 4096.0f);
+            ce->p320[i].f114 = (float)ce->p320[i].raw120.scl.y * (1.0f / 4096.0f);
+            ce->p320[i].f118 = (float)ce->p320[i].raw120.scl.z * (1.0f / 4096.0f);
+        }
+    }
+}
 
 void func_00112100(Chr *chr, int mode)
 {
@@ -122,68 +369,6 @@ typedef struct MotionFcurveHdr {
     s32 w0C;
     s32 w10;
 } MotionFcurveHdr;
-
-typedef struct ChrMotionBone {
-    u8 pad00[0xF0];
-    float fF0;
-    float fF4;
-    float fF8;
-    float fFC;
-    float f100;
-    float f104;
-    float f108;
-    float f10C;
-    float f110;
-    float f114;
-    float f118;
-    u8 pad11C[0x24];
-} ChrMotionBone;
-
-typedef struct ChrMotionExt {
-    u16 h00;
-    u8 pad002[0x19E];
-    s64 flags;
-    struct ChrMotionExt *p1A8;
-    u8 pad1AC[0x20];
-    ChrHdr *hdr;
-    struct {
-        u8 pad00[0x38];
-        float f38;
-    } *p1D0;
-    u8 pad1D4[0x14C];
-    ChrMotionBone *p320;
-    u8 pad324[0x3FC];
-    s32 w720;
-    s32 w724;
-    s32 w728;
-    s32 w72C;
-    s16 h730;
-    s16 h732;
-    s16 h734;
-    u8 pad736[0x16];
-    s32 w74C;
-    s32 w750;
-    ChrUpdateLinkView *p754;
-    ChrUpdateLinkView *p758;
-    s16 h75C;
-    s16 h75E;
-    s16 h760;
-    s16 h762;
-    u16 *p764;
-    u8 pad768[0x80];
-    s32 w7E8;
-    s32 w7EC;
-    u8 pad7F0[0xC];
-    u16 h7FC;
-    u16 pad7FE;
-    void *p800;
-    u8 pad804[8];
-    struct {
-        s16 h00;
-        s16 pad02;
-        void *p04;
-    } *p80C;
-} ChrMotionExt;
 
 void Ch_MotionSetupFcurve(Chr *chr, void *arg)
 {
@@ -505,17 +690,6 @@ s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y)
     }
     fv->u1A0.flags &= ~0x10000L;
     vm->h1C = 1;
-}
-
-static __inline__ float wrapMotionAngle(float radians)
-{
-    while (radians > 3.141592f) {
-        radians -= 3.141592f * 2.0f;
-    }
-    while (radians < -3.141592f) {
-        radians += 3.141592f * 2.0f;
-    }
-    return radians;
 }
 
 void Ch_AnimCopy2(Chr *chr)
