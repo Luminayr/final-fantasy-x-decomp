@@ -1,0 +1,89 @@
+#include "vu0.h"
+
+typedef unsigned long u64;
+
+typedef struct {
+    s32 f00;
+    s32 f04;
+    u16 f08;
+    u8 f0A;
+    u8 pad0B;
+    s32 f0C;
+    u64 f10;
+    u8 pad18[3];
+    u8 f1B;
+    s32 f1C;
+    void *f20;
+    s32 f24;
+    s32 f28;
+    s32 f2C;
+    s32 pad30[2];
+    s32 f38;
+    s32 f3C;
+    s32 f40;
+    s32 f44;
+    s32 pad48[10];
+} DrawParam7190;
+
+typedef struct {
+    char pad00[0x16];
+    u16 h16;
+} Model7190;
+
+typedef struct {
+    char pad00[0x8FC];
+    Model7190 *mdl;
+} Sub7190;
+
+typedef struct {
+    char pad00[0x20];
+    Sub7190 *sub;
+} Env7190;
+
+extern Env7190 *D_006A3924;
+extern float D_01B0D210[3];
+extern float D_006A3970[16];
+extern float D_006A3A70[16];
+extern s32 D_00303550;
+extern void func_002DCE38(float *dst, float *a, float *b);
+extern void op1_md_draw(Model7190 *mdl, DrawParam7190 *param);
+
+void ovl_09559_01b07190(void)
+{
+    DrawParam7190 param;
+    float mtx[4][4];
+    Model7190 *mdl;
+
+    mdl = D_006A3924->sub->mdl;
+    MMI_SQ_ZERO(0, mtx);
+    MMI_SQ_ZERO(16, mtx);
+    MMI_SQ_ZERO(32, mtx);
+    MMI_SQ_ZERO(48, mtx);
+    mtx[3][0] = D_01B0D210[0];
+    mtx[3][1] = D_01B0D210[1] + 0.2f;
+    mtx[3][2] = D_01B0D210[2];
+    mtx[2][2] = 1.0f;
+    mtx[1][1] = 1.0f;
+    mtx[0][0] = 1.0f;
+    mtx[3][3] = 1.0f;
+    func_002DCE38(&mtx[0][0], D_006A3970, &mtx[0][0]);
+    func_002DCE38(&mtx[0][0], D_006A3A70, &mtx[0][0]);
+
+    param.f1B = 0;
+    param.f00 = 12;
+    param.f08 = mdl->h16;
+    param.f04 = D_00303550;
+    param.f0A = 0;
+    param.f1C = 0;
+    param.f20 = mtx;
+    param.f3C = 0;
+    param.f38 = 0;
+    param.f0C = 0;
+    param.f10 = 0;
+    param.f40 = 0;
+    param.f44 = 0;
+    param.f2C = 0;
+    param.f28 = 0;
+    param.f24 = 0;
+    op1_md_draw(mdl, &param);
+}
