@@ -628,7 +628,7 @@ SECTIONS
         . = 0x56b9c0 - 0x568f00;
         build/src/game/chr/tex_anim_old.c.o(.rodata.cjt0)
         . = 0x56b9e0 - 0x568f00;
-        build/src/game/chr/tex_anim_old.c.o(.rodata.jtbl_0056B9E0)
+        build/src/game/chr/tex_anim_old.c.o(.rodata.cjt1)
         . = 0x56ba00 - 0x568f00;
         build/src/game/libmscd.c.o(.rodata.cjt0)
         . = 0x56ba20 - 0x568f00;
