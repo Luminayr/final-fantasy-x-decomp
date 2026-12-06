@@ -653,7 +653,78 @@ W5OffTbl *MsSetMotBinAddress(BtlChr *c, int idx)
 void func_001E1C68(void) {
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1E08F0", func_001E1C70);
+int func_001E1C70(int arg0, BtlChr *chr, int key, int val)
+{
+    register int ret __asm__("$12") = 0;
+    register u8 *p0 __asm__("$2") = (u8 *)chr->f1B8;
+    if (p0 != 0) {
+        register u8 *base __asm__("$13") = p0;
+        register int lo __asm__("$8") = 0;
+        register u16 *tbl __asm__("$5") = (u16 *)(base + 2);
+        register int cnt __asm__("$2") = *(u16 *)base;
+        register int hi __asm__("$10") = cnt - 1;
+        u16 *found = 0;
+        if (hi >= 0) {
+            register int s __asm__("$2") = hi + ((u32)hi >> 31);
+            int mid;
+            u16 *ent;
+            goto loop_mid;
+            for (;;) {
+                if (key < ent[0]) {
+                    hi = mid - 1;
+                } else {
+                    lo = mid + 1;
+                }
+                if (lo > hi) {
+                    break;
+                }
+                s = lo + hi;
+                s = s + ((u32)s >> 31);
+            loop_mid:
+                mid = s >> 1;
+                {
+                    register u32 off __asm__("$3") = (u32)mid * 4;
+                    ent = (u16 *)(off + (u32)tbl);
+                }
+                if (ent[0] == key) {
+                    found = ent;
+                    break;
+                }
+            }
+        }
+        if (found != 0) {
+            register int count __asm__("$10");
+            register int i __asm__("$11");
+            found = (u16 *)(base + found[1]);
+            base = (u8 *)found;
+            count = *(u16 *)base;
+            found++;
+            for (i = 0; i < count; i++, found++) {
+                u8 *rec = base + *found;
+                u16 *p = (u16 *)(rec + 4);
+                int j;
+                for (j = 0; j < rec[1]; j++) {
+                    u16 v = *p++;
+                    if (v == 0xFFFF || v == val) {
+                        ret = rec[0];
+                        break;
+                    }
+                }
+                for (j = 0; j < rec[2]; j++) {
+                    u16 v = *p++;
+                    if (v == 0xFFFF || v == val) {
+                        ret = 0;
+                        break;
+                    }
+                }
+                if (ret != 0) {
+                    break;
+                }
+            }
+        }
+    }
+    return ret;
+}
 
 int msVoiceCheckStanby(int a)
 {
