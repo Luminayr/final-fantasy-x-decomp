@@ -1793,7 +1793,158 @@ void func_00264988(void)
     lpamng->f1156A = lpamng->f1156B = 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", func_00264B20);
+extern s32 D_00327910;
+extern s32 D_006A3600;
+extern int FFXGetLang(void);
+extern int func_001BD360(void);
+extern void func_0025AD00(void);
+extern void func_0025A4B0(void);
+extern void func_001FFDC0(void);
+extern int MsGetSavePlyJoined(int);
+extern void func_00259708(int, int, float, int, int, int);
+extern void func_0025A730(void);
+extern void func_00260F60(void);
+extern void func_00259678(void);
+extern void func_00256478(void);
+extern void func_002622D0(void);
+extern void pppInitEnv(void *, void *, void *, int);
+extern void func_0025AEF0(int, int, int, int, int, int, int, int, void *, void *);
+extern void func_0025AFA0(int);
+
+typedef struct LpaInitView {
+    u8 pad0[0x11090];
+    struct {
+        u8 pad00[0x3C];
+        float f3C;
+        u8 pad40[4];
+        u16 h44;
+        u8 pad46[0xA];
+    } pts[7];
+    u8 pad112C0[0x1156C - 0x112C0];
+    u8 b1156C;
+    u8 pad1156D[0xA];
+    u8 b11577;
+    u8 pad11578;
+    u8 b11579;
+} LpaInitView;
+
+#define LPI ((LpaInitView *)lpamng)
+
+void func_00264B20(void) __attribute__((register_precision(s3, 128)));
+void func_00264B20(void)
+{
+    int lang;
+    int i;
+
+    D_00327910 = 0;
+    lang = FFXGetLang();
+    if (lang >= 0) {
+        if (lang < 2) {
+            D_006A3600 = 0;
+        } else if (lang < 7) {
+            D_006A3600 = 1;
+        }
+    }
+    func_00264988();
+    func_0025AD00();
+    func_0025A4B0();
+    func_001FFDC0();
+    LPI->b11579 = 0;
+    for (i = 0; i < 7; i++) {
+        int joined = MsGetSavePlyJoined(i);
+        if (joined == 1) {
+            LPI->b11579 |= joined << i;
+            func_00259708(i, 0, 2.0f, 0x80404040, 0x80404040, 0x80808080);
+        }
+    }
+    func_0025A730();
+    for (i = 0; i < 7; i++) {
+        u8 *p = (u8 *)lpamng;
+        p += i * 0x50;
+        if (((LpaInitView *)p)->pts[0].f3C > 0.0f) {
+            func_0025A0C8(i);
+            func_002599C0(i);
+        }
+    }
+    LPI->b11577 = 1;
+    func_00259708(7, LPI->pts[LPI->b1156C].h44, 2.0f, 0x80808080, 0x80808080, 0x80FFFFFF);
+    func_00260F60();
+    func_00259678();
+    func_00256478();
+    func_002622D0();
+    pppInitEnv(&D_006A3690, &D_00327970, (void *)0x1E81000, 0x7D000);
+    func_0025AEF0(0, 0x12, 0, 0x1E, 1, 1, 0, 0, func_002645A8, func_002645D8);
+    func_0025AFA0(0);
+    if (D_006A3600 != 0) {
+        func_0025AEF0(7, 0xA, 0x118, 4, 2, 1, 1, 2, func_002645A8, func_002645D8);
+    } else {
+        func_0025AEF0(7, 0xA, 0x118, 2, 2, 1, 1, 2, func_002645A8, func_002645D8);
+    }
+    func_0025B050(7, func_00256FA0(0x1F), 0x1F);
+    func_0025B050(7, func_00256FA0(0x1E), 0x1E);
+    func_0025AEF0(8, 0xA, 0x118, 0xC, 4, 1, 1, 0, func_002645F8, func_00264708);
+    func_00264400();
+    if (D_006A3600 != 0) {
+        func_0025AEF0(6, 0x1A, 0x18C, 0xC, 1, 1, 0, 0, func_00264748, 0);
+    } else {
+        func_0025AEF0(6, 0x1A, 0x18C, 9, 1, 1, 0, 0, func_00264748, 0);
+    }
+    func_0025B050(6, func_00256FA0(0x23), 0x23);
+    func_0025AEF0(1, 0x1A, 0x13C, 0x1D, 5, 2, 0, 0x20, func_00264780, 0);
+    func_0025B050(1, func_00257010(0), 0);
+    func_0025B050(1, func_00257010(1), 1);
+    func_0025B050(1, func_00257010(7), 2);
+    func_0025B050(1, func_00257010(0xB), 3);
+    func_0025B050(1, func_00257010(8), 4);
+    func_0025B050(1, func_00257010(0xC), 5);
+    func_0025B050(1, func_00257010(9), 6);
+    func_0025B050(1, func_00257010(0xD), 7);
+    func_0025B050(1, func_00257010(0xA), 8);
+    func_0025B050(1, func_00257010(0xE), 9);
+    if (FFXGetLang() == 0) {
+        func_0025AEF0(3, 0x1A, 0x100, 0x1D, 8, 3, 0, 0x20, func_002648C0, 0);
+    } else {
+        func_0025AEF0(3, 0x1A, 0x100, 0x1D, 8, 3, 0, 0x20, func_002648C0, 0);
+    }
+    func_00264418(3, 0x40);
+    if (FFXGetLang() == 0) {
+        if (FFXGetLang() == 0 && func_001BD360() == 0) {
+            func_0025AEF0(2, 0x1A, 0x128, 0x1D, 6, 4, 0, 0x20, func_002648E8, 0);
+        } else if (FFXGetLang() == 0) {
+            func_0025AEF0(2, 0x1A, 0x100, 0x1D, 8, 3, 0, 0x20, func_002648C0, 0);
+        } else {
+            func_0025AEF0(2, 0x1A, 0x128, 0x1D, 6, 4, 0, 0x20, func_00264938, 0);
+        }
+    } else {
+        func_0025AEF0(2, 0x1A, 0x100, 0x1D, 8, 3, 0, 0x20, func_002648C0, 0);
+    }
+    func_00264418(2, 0x41);
+    func_0025AEF0(4, 0x1A, 0x128, 0x1D, 6, 4, 0, 0x20, func_002648C0, 0);
+    func_00264418(4, 0x45);
+    func_0025AEF0(5, 0x1A, 0x13C, 0x1D, 5, 4, 0, 0x20, func_002648C0, 0);
+    func_00264418(5, 0x44);
+    if (D_006A3600 != 0) {
+        func_0025AEF0(9, 0x1E, 0x118, 0xD, 1, 1, 0, 4, func_002646E0, 0);
+    } else {
+        func_0025AEF0(9, 0x1E, 0x118, 8, 1, 1, 0, 4, func_002646E0, 0);
+    }
+    func_0025B050(9, func_00256FA0(0x2B), 0x2B);
+    if (FFXGetLang() == 0 && func_001BD360() == 0) {
+        func_0025AEF0(0xA, 0x1E, 0x118, 0xA, 1, 1, 0, 2, func_002646E0, 0);
+    } else if (D_006A3600 != 0) {
+        func_0025AEF0(0xA, 0x1E, 0x118, 0xB, 1, 1, 0, 2, func_002646E0, 0);
+    } else {
+        func_0025AEF0(0xA, 0x1E, 0x118, 7, 1, 1, 0, 2, func_002646E0, 0);
+    }
+    func_0025B050(0xA, func_00256FA0(0x2E), 0x2E);
+    if (D_006A3600 != 0) {
+        func_0025AEF0(0xB, 0xA, 0x154, 2, 2, 1, 1, 0, func_002645A8, 0);
+    } else {
+        func_0025AEF0(0xB, 0xA, 0x154, 2, 2, 1, 1, 0, func_002645A8, 0);
+    }
+    func_0025B050(0xB, func_00256FA0(0x2C), 0x2C);
+    func_0025B050(0xB, func_00256FA0(0x2D), 0x2D);
+}
 
 void func_002653D8(void) {
 }
