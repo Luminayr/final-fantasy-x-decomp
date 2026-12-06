@@ -85,13 +85,24 @@ typedef struct LpaView {
     float f1158C;
     float f11590;
     float f11594;
-    u8 pad11598[0x115BC - 0x11598];
+    u8 pad11598[0x115A8 - 0x11598];
+    void *p115A8;
+    u8 pad115AC[0x115BC - 0x115AC];
     float f115BC;
     float f115C0;
     float f115C4;
     float f115C8;
     int f115CC;
-    u8 pad115D0[0x115F0 - 0x115D0];
+    float f115D0;
+    float f115D4;
+    float f115D8;
+    float f115DC;
+    u16 f115E0;
+    u16 f115E2;
+    u16 f115E4;
+    u16 f115E6;
+    u8 f115E8;
+    u8 pad115E9[0x115F0 - 0x115E9];
     float f115F0[4];
     union {
         u16 h11600;
@@ -724,7 +735,115 @@ void func_002622D0(void)
     func_00262258();
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", func_00262360);
+typedef struct {
+    u16 h0;
+    u16 h2;
+    u16 h4;
+    u8 pad6[6];
+    u8 bC;
+    u8 bD;
+    u8 bE;
+} Ent2_262360;
+
+extern u16 func_00258698(int start, int cur, Ent2_262360 **out);
+extern void func_00258C48(float *out, float *p0, float *p1, float *center, float t);
+
+void func_00262360(void) __attribute__((register_precision(s3, 128)));
+void func_00262360(void)
+{
+    float v0[4] __attribute__((aligned(16)));
+    float v1[4] __attribute__((aligned(16)));
+    float v2[4] __attribute__((aligned(16)));
+    Ent2_262360 *ent2;
+    EiPt50 *pt;
+
+    LPV->f115D0 += LPV->f115D4;
+    pt = (EiPt50 *)((u8 *)lpamng + (LPV->f115E8 * 0x50 + 0x11090));
+loop:
+    {
+        register int cur __asm__("$6") = LPV->f115E2;
+        register int off __asm__("$2");
+        register WorkEnt *e0 __asm__("$4");
+        register int ex __asm__("$3");
+        __asm__("" : "+r"(cur));
+        off = cur * 0x28 + 0x808;
+        e0 = (WorkEnt *)((u8 *)lpamng + off);
+        __asm__("" : "+r"(e0));
+        ex = e0->x;
+        v0[0] = ex;
+        v0[1] = e0->y;
+        v0[2] = 0.0f;
+        v0[3] = 1.0f;
+        if (LPV->f115D0 >= 1.0f) {
+            LPV->p115A8 = 0;
+            if (LPV->f115E2 == LPV->f115E4) {
+finish:
+                *(u_long128 *)pt = *(u_long128 *)v0;
+                LPV->f11577 = 1;
+                lpamng->cb_a = lpamng->next_a;
+                lpamng->next_a = 0;
+                return;
+            }
+            LPV->f115E2 = func_00258698(cur, LPV->f115E4, &ent2);
+            if (LPV->f115E2 == 0xFFFF) {
+                goto finish;
+            }
+            LPV->f115E6 = ent2->h4;
+            if (!((ent2->bC >> LPV->f115E8) & 1)) {
+                ent2->bC |= (1 << LPV->f115E8);
+                ent2->bE |= 8;
+                LPV->p115A8 = ent2;
+            }
+            {
+                LpaView *v = LPV;
+                *(u_long128 *)v->f115F0 = *(u_long128 *)pt;
+                pt->h44 = v->f115E2;
+            }
+            {
+                register WorkEnt *e1 __asm__("$4") = &lpamng->ents[LPV->f115E2];
+                v0[0] = e1->x;
+                v0[1] = e1->y;
+            }
+            {
+                float dist;
+                VU0_LQC2(9, 0, LPV->f115F0);
+                VU0_LQC2(10, 0, v0);
+                VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
+                VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
+                VU0_OP("vaddy.x $vf10, $vf10, $vf10y");
+                VU0_OP("vaddz.x $vf10, $vf10, $vf10z");
+                VU0_OP("vsqrt Q, $vf10x");
+                VU0_OP("vwaitq");
+                VU0_OP("vaddq.x $vf10, $vf0, Q");
+                VU0_QMFC2_NI(dist, 10);
+                if (dist > 0.0f) {
+                    LPV->f115D4 = 8.0f / dist;
+                } else {
+                    LPV->f115D4 = 8.0f / 15.0f;
+                }
+            }
+            LPV->f115D0 -= 1.0f;
+            LPV->f115D8 = pt->f3C;
+            LPV->f115DC = func_002596D8(pt->h44);
+            goto loop;
+        }
+    }
+    if (LPV->f115E6 == 0xFFFF) {
+        func_002DD968(v1, v0, LPV->f115F0, LPV->f115D0);
+        ((float *)pt)[0] = v1[0];
+        ((float *)pt)[1] = v1[1];
+    } else {
+        WorkEnt *e2 = &lpamng->ents[LPV->f115E6];
+        v2[0] = e2->x;
+        v2[1] = e2->y;
+        v2[2] = 0.0f;
+        v2[3] = 1.0f;
+        func_00258C48((float *)pt, LPV->f115F0, v0, v2, LPV->f115D0);
+    }
+    pt->f3C = (LPV->f115DC - LPV->f115D8) * LPV->f115D0 + LPV->f115D8;
+    LPV->f11577 = 1;
+    func_002622D0();
+}
 
 void func_002626D0(int a, int b)
 {
