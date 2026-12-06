@@ -354,10 +354,101 @@ void *func_0010F0D8(QwPkt *pkt, s32 idx)
     return pkt + 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/chr_10EA50", func_0010F1A0);
-
 extern s32 D_0057EB70;
 extern s32 D_0057EB78;
+
+QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
+{
+    u8 *base = (u8 *)D_003036A8;
+    u8 *ent;
+
+    if (base == 0) {
+        return pkt;
+    }
+    ent = base + (idx << 5);
+    D_0057EB78 = (s32)ent;
+    if (D_0057EB70 == 2) {
+        pkt->q = 0x10000007U;
+    } else {
+        pkt->q = 0x10000009U;
+    }
+    pkt++;
+    {
+        register u32 w3 __asm__("$2") = 0x51000004;
+        register u32 w2 __asm__("$3");
+        __asm__("" : "+r"(w3));
+        pkt->q = 0;
+        w2 = 0x10000000;
+        __asm__("" : "+r"(w2) : "r"(w3));
+        pkt->w[3] = w3;
+        __asm__ volatile("" : : : "memory");
+        pkt->w[2] = w2;
+        __asm__ volatile("" : : : "memory");
+    }
+    {
+        register u64 gif __asm__("$4") = 0x3000000000008001UL;
+        register u64 v_eee __asm__("$3");
+        register u64 v_3f __asm__("$2");
+        register u64 v_7 __asm__("$5");
+        register u64 v_43 __asm__("$6");
+        s32 mode;
+        register s32 two __asm__("$4");
+
+        __asm__ volatile("" : "+r"(gif));
+        pkt++;
+        v_eee = 0xEEE;
+        pkt->d[0] = gif;
+        v_3f = 0x3F;
+        __asm__ volatile("" : "+r"(v_3f) : : "memory");
+        pkt->d[1] = v_eee;
+        v_7 = 7;
+        __asm__ volatile("" : "+r"(v_7) : : "$6", "memory");
+        mode = D_0057EB70;
+        __asm__ volatile("" : "+r"(mode) : : "memory");
+        pkt++;
+        pkt->d[1] = v_3f;
+        __asm__ volatile("" : : : "memory");
+        v_43 = 0x43;
+        __asm__ volatile("" : "+r"(v_43) : : "memory");
+        pkt++;
+        two = 2;
+        __asm__ volatile("" : "+r"(two) : : "memory");
+        pkt->d[0] = *(u64 *)(ent + 0x18);
+        pkt->d[1] = v_7;
+        pkt++;
+        pkt->w[0] = *(s8 *)(ent + 0x11);
+        pkt->w[1] = *(s8 *)(ent + 0x12);
+        pkt->d[1] = v_43;
+        pkt++;
+        if (mode == two) {
+        u64 tex;
+        pkt->q = 0;
+        pkt->w[3] = 0x6C010027;
+        pkt++;
+        tex = *(u64 *)(ent + 0x18);
+        pkt->d[1] = 0x17;
+        pkt->d[0] = tex;
+        pkt++;
+    } else {
+        u64 tex;
+        pkt->q = 0;
+        pkt->w[3] = 0x6C0100DF;
+        pkt++;
+        tex = *(u64 *)(ent + 0x18);
+        pkt->d[1] = 0x17;
+        pkt->d[0] = tex;
+        pkt++;
+        pkt->q = 0;
+        pkt->w[3] = 0x6C0102CB;
+        pkt++;
+        tex = *(u64 *)(ent + 0x18);
+        pkt->d[1] = 0x17;
+        pkt->d[0] = tex;
+        pkt++;
+    }
+    }
+    return pkt;
+}
 
 s32 func_0010F308(QwPkt *pkt, s32 mode)
 {
