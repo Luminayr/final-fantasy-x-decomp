@@ -274,7 +274,136 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     return cur + 0x10;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2CEFF0", func_002CFE38);
+extern u8 D_004F45D0[];
+
+typedef struct EvSlotsFull {
+    u16 h00;
+    u8 pad02[0xE];
+    u32 w10[64];
+    u8 b110[64];
+    void *p150[64];
+} EvSlotsFull;
+
+int func_002CFE38(void *arg0, int mask, int kind)
+{
+    EvSlotsFull *slots = (EvSlotsFull *)&D_00764740;
+    u8 *p = (u8 *)arg0;
+    int tbp0, x0, y0, bw0, w0, h0, psm0;
+    int x0_end, y0_end, tbp0_end;
+    int i;
+    int dst;
+    int found;
+
+    if (kind == 0) {
+        register int v0_tmp __asm__("$2");
+        register int v1_tmp __asm__("$3");
+        register int a1_tmp __asm__("$5");
+        register int a0_tmp __asm__("$4");
+        v0_tmp = p[8];
+        v1_tmp = p[9];
+        a1_tmp = *(u16 *)(p + 0xC);
+        __asm__ volatile("" : "+r"(v0_tmp), "+r"(v1_tmp), "+r"(a1_tmp));
+        x0 = v0_tmp << 4;
+        y0 = v1_tmp << 4;
+        a0_tmp = p[0xA];
+        v0_tmp = *(u16 *)(p + 0xE);
+        __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp), "+r"(v0_tmp));
+        w0 = a1_tmp - 1;
+        v1_tmp = *(u32 *)p;
+        bw0 = a0_tmp << 4;
+        h0 = v0_tmp - 1;
+        psm0 = p[0x18];
+        __asm__ volatile("" : "+r"(psm0));
+        tbp0 = v1_tmp & 0x3FFF;
+    } else {
+        psm0 = p[8];
+        x0 = 0;
+        y0 = 0;
+        tbp0 = *(u16 *)p;
+        bw0 = 16;
+        w0 = 15;
+        h0 = 15;
+    }
+
+    x0_end = x0 + w0;
+    y0_end = y0 + h0;
+    tbp0_end = tbp0 + ((bw0 * h0 * D_004F45D0[psm0]) / 4096) - 1;
+
+    for (i = 0; i < 64; i++) {
+        if (slots->w10[i] & mask) {
+            int tbp1, x1, y1, bw1, w1, h1, psm1;
+            int tbp1_end;
+
+            if (slots->b110[i] == 0) {
+                u8 *q = (u8 *)slots->p150[i];
+                tbp1 = *(u32 *)q & 0x3FFF;
+                x1 = q[8] << 4;
+                y1 = q[9] << 4;
+                bw1 = q[0xA] << 4;
+                w1 = *(u16 *)(q + 0xC) - 1;
+                h1 = *(u16 *)(q + 0xE) - 1;
+                psm1 = q[0x18];
+            } else {
+                u8 *q = (u8 *)slots->p150[i];
+                x1 = 0;
+                y1 = 0;
+                bw1 = 16;
+                tbp1 = *(u16 *)q;
+                __asm__("" : "+r"(q));
+                w1 = 15;
+                psm1 = q[8];
+                __asm__ volatile("" : "+r"(psm1));
+                h1 = 15;
+            }
+
+            tbp1_end = tbp1 + ((bw1 * h1 * D_004F45D0[psm1]) / 4096) - 1;
+            if ((tbp1 >= tbp0 && tbp0_end >= tbp1) || (tbp1 < tbp0 && tbp1_end >= tbp0)) {
+                if (tbp0 == tbp1 && bw0 == bw1) {
+                    if (x1 >= x0 ? (x0_end < x1) : (x1 + w1 < x0)) {
+                        continue;
+                    }
+                    if (y1 >= y0 ? (y0_end < y1) : (y1 + h1 < y0)) {
+                        continue;
+                    }
+                }
+                slots->w10[i] = 0;
+            }
+        }
+    }
+
+    found = 0;
+    dst = 0;
+    for (i = 0; i < 64; i++) {
+        if (slots->w10[i] != 0) {
+            slots->w10[dst] = slots->w10[i];
+            slots->b110[dst] = slots->b110[i];
+            slots->p150[dst] = slots->p150[i];
+            dst++;
+            if (slots->p150[i] == p) {
+                found++;
+            }
+        }
+    }
+
+    for (i = dst; i < 64; i++) {
+        slots->w10[i] = 0;
+        slots->b110[i] = 0;
+        slots->p150[i] = 0;
+    }
+
+    if (found != 0) {
+        return -1;
+    }
+    if (dst >= 64) {
+        return -1;
+    }
+
+    slots->w10[dst] = mask;
+    slots->b110[dst] = kind;
+    slots->p150[dst] = p;
+    slots->h00 = dst + 1;
+    return dst;
+}
 
 typedef struct Oef2Tex {
     u32 w0;
@@ -290,15 +419,6 @@ typedef struct Oef2Hdr {
     u16 h44;
     u16 h46;
 } Oef2Hdr;
-
-int func_002CFE38(void *p, int mask, int kind);
-typedef struct EvSlotsFull {
-    u16 h00;
-    u8 pad02[0xE];
-    u32 w10[64];
-    u8 b110[64];
-    void *p150[64];
-} EvSlotsFull;
 
 void op_oef2_texture_load(void *p, int a);
 
