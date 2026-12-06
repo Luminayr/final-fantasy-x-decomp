@@ -883,7 +883,178 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A43D8", opu_mdc);
+void opus_mdc_free(void *, Chr *, void *);
+int func_002A7120(Chr *, int, int);
+void *op_malloc(void *, int);
+int opus_get_chr_status_index(Chr *, int, int);
+void *rcefChrDraw(void *, void *, void *, void *, int);
+void *opps_mdc_init_notc(void *, void *, void *, void *, int);
+void func_002B0DC8(void *, void *, void *, void *, void *);
+int op1_mdc_draw(void *, void *, void *, void *, void *);
+void func_002C9B78(void *, void *);
+
+u16 *opu_mdc(ScriptThread *th, u16 *pc)
+{
+    u8 *s300 = (u8 *)th + 0x300;
+    ScriptSub *sub = th->sub;
+    void *slot = *(void **)((u8 *)th + (((u8 *)sub)[0x1E] << 2) + 0x360);
+    Chr *chr = owu_chr_hd[sub->b18];
+    void *m80;
+    void *mC0;
+    u32 *m100;
+    void *loc;
+    void *mdc;
+
+    switch ((s16)th->flags & 0xF000) {
+    case 0x0000:
+        {
+            s16 idx;
+            int size;
+            void *mem;
+            s16 id;
+            int st;
+
+            opus_mdc_free(slot, chr, *(void **)((u8 *)th + 0x3A8));
+            idx = (s16)pc[2];
+            Ch_TextureSetImageBase(chr, -1, 0x3C00);
+            Ch_TextureSetClutBase(chr, -1, 0x2EE0);
+            size = func_002A7120(chr, idx, 1);
+            if (size == 0) {
+                return pc + 3;
+            }
+            mem = op_malloc(*(void **)((u8 *)th + 0x3A8), size);
+            id = (s16)pc[1];
+            op_oef2_a_set(slot, 4, id, mem);
+            if (th->flags & 0x800) {
+                func_002A72F8(mem, chr, idx, *(void **)(s300 + 0x28));
+            } else {
+                func_002A7308(mem, chr, idx, *(void **)(s300 + 0x28));
+            }
+            st = opus_get_chr_status_index(chr, 0, 0);
+            {
+                u8 *entry = (u8 *)&owu_chr_status[st];
+                if ((th->flags & 0x400) == 0) {
+                    if ((u32)sub <= 0x1AFFFFFU) {
+                        entry[0x14] = id;
+                    } else {
+                        entry[0x15] = id;
+                    }
+                }
+            }
+            pc += 3;
+            break;
+        }
+    case 0x1000:
+        opus_mdc_free(slot, chr, *(void **)((u8 *)th + 0x3A8));
+        pc += 2;
+        break;
+    case 0x2000:
+        slot = (u8 *)th + 0x80;
+        mC0 = (u8 *)th + 0xC0;
+        m100 = (u32 *)((u8 *)th + 0x100);
+        __asm__ volatile("");
+        *(u_long128 *)th = *(u_long128 *)((u8 *)sub + 0x30);
+        *(u32 *)th = 0;
+        __asm__ volatile("");
+        {
+            register void *_a0 __asm__("$4") = slot;
+            register int _t0 __asm__("$8") = *(s8 *)((u8 *)th + 0x21E);
+            register void *_a2 __asm__("$6") = th;
+            register int _a1 __asm__("$5");
+            register void *_a3 __asm__("$7");
+            register float _f12 __asm__("$f12");
+            __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2));
+            _a1 = sub->b18;
+            _a3 = (u8 *)sub + 0x90;
+            _f12 = *(float *)((u8 *)sub + 0x3C);
+            __asm__ volatile("" : "+r"(_a1), "+r"(_a3), "+f"(_f12));
+            opus_rt_m_chara(_a0, _a1, _f12, _a2, _a3, _t0);
+        }
+        loc = opus_local_get(th, sub);
+        func_002B56D8(mC0, loc, slot);
+        func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
+        mdc = rcefChrDraw(m100, th, s300, sub, (s16)pc[1]);
+        *(u32 *)((u8 *)th + 0x100) |= 0x40;
+        func_002B0DC8(m100, th, s300, sub, pc + 1);
+        pc += 6;
+        *(int *)(s300 + 0x54) = op1_mdc_draw(mdc, m100, slot, (u8 *)th + 0x280, (u8 *)th + 0x2C0);
+        break;
+    case 0x3000:
+        break;
+    case 0x4000:
+        Ch_TextureSetImageBase(chr, -1, -1);
+        pc += 1;
+        Ch_TextureSetClutBase(chr, -1, -1);
+        Ch_ClutDispose(chr);
+        break;
+    case 0x5000:
+        Ch_TextureLoadImage(chr, -1);
+        pc += 1;
+        func_0010D4D8(chr, -1);
+        break;
+    case 0x6000:
+        {
+            u32 *ent;
+            int ofs;
+            float *fp;
+            u_long128 tmp;
+
+            slot = (u8 *)th + 0x80;
+            mC0 = (u8 *)th + 0xC0;
+            m100 = (u32 *)((u8 *)th + 0x100);
+            __asm__ volatile("");
+            tmp = *(u_long128 *)((u8 *)sub + 0x30);
+            *(u_long128 *)th = tmp;
+            __asm__ volatile("" : : "r"(tmp));
+            if ((th->flags & 0x200) == 0) {
+                *(u32 *)th = 0;
+            } else {
+                *(float *)th = *(float *)((u8 *)sub + 0xCC);
+            }
+            opus_rt_m_chara(slot, sub->b18, *(float *)((u8 *)sub + 0x3C), th, (u8 *)sub + 0x90, *(s8 *)((u8 *)th + 0x21E));
+            loc = opus_local_get(th, sub);
+            func_002B56D8(mC0, loc, slot);
+            func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
+            if ((th->flags & 0x200) == 0) {
+                mdc = rcefChrDraw(m100, th, s300, sub, (s16)pc[1]);
+            } else {
+                mdc = opps_mdc_init_notc(m100, th, s300, sub, (s16)pc[1]);
+            }
+            m100[0] |= 0x40;
+            {
+                register u16 *_t0 __asm__("$8") = pc + 1;
+                register void *_a1 __asm__("$5") = th;
+                register void *_a2 __asm__("$6") = s300;
+                register void *_a0 __asm__("$4") = m100;
+                __asm__("" : "+r"(_a1) : "r"(_t0));
+                __asm__("" : "+r"(_a2) : "r"(_a1));
+                __asm__("" : "+r"(_a0) : "r"(_a2));
+                func_002B0DC8(_a0, _a1, _a2, sub, _t0);
+            }
+            {
+                register float *fp_v1 __asm__("$3") = (float *)((u8 *)sub + (s16)pc[6]);
+                float fv, fv2;
+                m100[8] = (u32)mC0;
+                __asm__("" : "+r"(m100) : "r"(fp_v1));
+                m100[11] = (u32)slot;
+                fv = *fp_v1;
+                __asm__("" : "+r"(pc) : "f"(fv));
+                pc += 7;
+                fv2 = fv;
+                __asm__("" : "+f"(fv2) : "r"(pc));
+                ofs = ((int)fv2 << 4) + 0x10;
+            }
+            __asm__("" : "+r"(ofs));
+            ent = (u32 *)((u8 *)mdc + ofs);
+            func_002B56D8(slot, slot, (void *)ent[1]);
+            func_002B56D8(mC0, loc, slot);
+            func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
+            func_002C9B78((void *)ent[0], m100);
+            break;
+        }
+    }
+    return pc;
+}
 
 u16 *func_002A6758(ScriptThread *th, u16 *pc)
 {
