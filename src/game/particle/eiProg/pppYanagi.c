@@ -806,7 +806,142 @@ int func_00274340(void)
     return D_00372FF4;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppYanagi", func_00274350);
+extern void *func_00197CF8(void);
+extern void rcbgPSimCreateFromOMD(void *, void *, float);
+extern void func_00198820(void *, s32);
+extern void rcbgPSimAddNail(void *, s32, void *, s32);
+extern void rcbgPSimAddDamp(void *, float);
+extern void rcbgPSimAddGravity(void *, void *);
+extern void rcbgPSimAddWind(void *, void *, void *, float);
+extern void *func_00198860(void *);
+extern void _274350_free(void *, void *, void *) __asm__("func_00267028");
+
+typedef struct {
+    u8 pad00[0x1C];
+    void *mdl;
+} Res274350;
+
+typedef struct {
+    void *p00;
+    float f04;
+    float f08;
+    float f0C;
+    float f10;
+    float f14;
+    float f18;
+    void *p1C;
+} Work274350;
+
+s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
+{
+    float v0[4] __attribute__((aligned(16)));
+    float v1[4] __attribute__((aligned(16)));
+    float v2[4] __attribute__((aligned(16)));
+    s32 id = *(s32 *)(key + 4);
+    void *mdl;
+    register void *sim __asm__("$4");
+    s32 n;
+    s32 i;
+    s32 *drawFlags;
+
+    if (id == 0xFFFF) {
+        return;
+    }
+    mdl = ((Res274350 *)D_006A3924->res)[id].mdl;
+    if (mdl == 0) {
+        return;
+    }
+    sim = func_00197CF8();
+    w->p00 = sim;
+    {
+        register void *r0 __asm__("$3") = base + 0x10;
+        VU0_LQC2(10, 0, r0);
+        VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
+        VU0_OP("vmove.xyz $vf9, $vf10");
+        VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
+        VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
+        VU0_OP("vsqrt Q, $vf9z");
+        VU0_OP("vwaitq");
+        VU0_OP("vaddq.x $vf10, $vf0, Q");
+        VU0_SQC2(10, 0, v0);
+    }
+    rcbgPSimCreateFromOMD(sim, mdl, v0[0]);
+    n = key[0x22];
+    if (n >= 5) {
+        n = 4;
+    }
+    func_00198820(w->p00, n);
+    for (i = 0; i < n; i++) {
+        T6_LtGrp *grp = 0;
+        u32 *buf;
+        s32 j;
+
+        switch (i) {
+        case 0:
+            grp = &D_006A3924->grp[*(s16 *)(key + 0x7A)];
+            break;
+        case 1:
+            grp = &D_006A3924->grp[*(s16 *)(key + 0x7C)];
+            break;
+        case 2:
+            grp = &D_006A3924->grp[*(s16 *)(key + 0x7E)];
+            break;
+        case 3:
+            grp = &D_006A3924->grp[*(s16 *)(key + 0x80)];
+            break;
+        }
+        buf = (u32 *)pppMemAlloc(D_006A3924, D_006A3924->sub, grp->n * 4);
+        if (buf == 0) {
+            return 0;
+        }
+        for (j = 0; j < grp->n; j++) {
+            buf[j] = grp->idx[j];
+        }
+        rcbgPSimAddNail(w->p00, i, buf, grp->n);
+        _274350_free(D_006A3924, D_006A3924->sub, buf);
+    }
+    if (key[0x23] != 0) {
+        rcbgPSimAddDamp(w->p00, *(float *)(key + 0x24));
+    }
+    if (key[0x28] != 0) {
+        v0[0] = *(float *)(key + 0x30);
+        v0[1] = *(float *)(key + 0x34);
+        v0[2] = *(float *)(key + 0x38);
+        *(u32 *)&v0[3] = 0;
+        rcbgPSimAddGravity(w->p00, v0);
+    }
+    if (key[0x40] != 0) {
+        v1[0] = *(float *)(key + 0x50);
+        v1[1] = *(float *)(key + 0x54);
+        v1[2] = *(float *)(key + 0x58);
+        *(u32 *)&v1[3] = 0;
+        v2[0] = *(float *)(key + 0x60);
+        v2[1] = *(float *)(key + 0x64);
+        v2[2] = *(float *)(key + 0x68);
+        *(u32 *)&v2[3] = 0;
+        rcbgPSimAddWind(w->p00, v1, v2, *(float *)(key + 0x70));
+    }
+    drawFlags = (s32 *)func_00198860(w->p00);
+    *drawFlags = 4;
+    if (key[0x74] != 0) {
+        *drawFlags = 0x14;
+    }
+    if (key[0x75] != 0) {
+        *drawFlags = (*drawFlags & ~0x10) | 0x2000;
+    }
+    if (key[0x76] != 0) {
+        *drawFlags |= 0x200;
+    }
+    if (key[0x77] != 0) {
+        *drawFlags |= 8;
+    }
+    if (key[0x78] == 0) {
+        *drawFlags |= 0x20;
+    }
+    w->p1C = key;
+    w->f04 = w->f08 = w->f0C = w->f10 = w->f14 = w->f18 = 0.0f;
+    return 1;
+}
 
 void func_002746A8(char *base, ScriptCtx *ctx) {
     R6Wkw0w1C *w = SLOT_WORK(R6Wkw0w1C, base, ctx, 2);
