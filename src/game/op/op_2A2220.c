@@ -438,7 +438,236 @@ void func_002A2C68(void) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2A2220", opu_tc_load);
+typedef struct {
+    u16 h00;
+    u8 pad02[0x1D];
+    s8 b1F;
+} TcTexHdr;
+
+typedef struct {
+    u8 pad00[0x60];
+    s8 used[8];
+    u8 pad68[0x18];
+    void *tex[16];
+    void *clut[16];
+} TcPool;
+
+extern TcPool _tc_D_00703E20 __asm__("D_00703E20");
+extern s8 D_00373680[];
+extern char D_005755E8[];
+extern char D_00575618[];
+
+void _tc_func_002D02E8(int src, int a, int b) __asm__("func_002D02E8");
+int func_002963E0(int idx);
+int func_00296430(int idx);
+int func_002CF880(void *tex, int a);
+int func_002CF8D0(void *clut, int a);
+void func_002B4BA8(int src, int tex_id, int clut_id, int a, int b);
+void func_002EA328(int code);
+void op_oef2_texture_load(void *tex, int flag);
+void op_oef2_clut_load(void *clut, int flag);
+void op_oef2_tex_clut_ovl_clear(u32 mask);
+
+s16 *opu_tc_load(AnimCtx *o, s16 *p)
+{
+    int arg = p[1];
+    u8 *t = o->p220;
+    u16 flags = *(u16 *)((u8 *)o + 0x21A);
+    register int c8 __asm__("$5") = 8;
+    register u32 mask __asm__("$7") = 0x80000000U;
+    int src = *(int *)((u8 *)o + (t[0x1E] << 2) + 0x360);
+    register int idx __asm__("$19");
+
+    if (flags & 0x800) {
+        mask = c8;
+    }
+
+    switch (flags & 0xF000) {
+    case 0x0000:
+        {
+            register u32 a1_ __asm__("$5") = (u16)arg;
+            register u32 a2_ __asm__("$6") = a1_;
+            __asm__("" : "+r"(a2_) : "r"(p));
+            _tc_func_002D02E8(src, a1_, a2_);
+        }
+        p += 2;
+        __asm__("" : "+r"(p));
+        break;
+    case 0x1000:
+        if (D_00764990.mirror != 0 && (D_2008250.h40 & 2) && (u32)p <= 0x01FFFFFFU) {
+            p += 2;
+            break;
+        }
+        idx = func_00296390(src);
+        if (idx < 0) {
+            goto err;
+        }
+        if (_tc_D_00703E20.used[idx] != 0) {
+            p += 2;
+            break;
+        }
+        {
+            s8 used_mask = 0;
+            s8 bit;
+            register int i __asm__("$4");
+
+            for (i = 0; i < 8; i++) {
+                used_mask |= _tc_D_00703E20.used[i];
+            }
+            bit = D_00373680[arg];
+            for (i = 0; i < 2; i++) {
+                if ((used_mask & bit) == 0) {
+                    goto found_slot;
+                }
+                bit <<= 1;
+            }
+            goto err;
+        found_slot:
+            {
+                register u8 *base __asm__("$2") = (u8 *)&_tc_D_00703E20;
+                register int off0 __asm__("$4") = idx * 8;
+                register u8 *clut_b __asm__("$5") = base + 0xC0;
+                register u8 *tex_b __asm__("$6") = base + 0x80;
+                __asm__("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
+                base = base + idx;
+                __asm__ volatile("");
+                {
+                    register int off0_c __asm__("$3") = off0;
+                    __asm__("" : "+r"(base), "+r"(off0_c));
+                    *(s8 *)(base + 0x60) = bit;
+                    __asm__ volatile("");
+                    {
+                        register int off1 __asm__("$4") = off0 | 4;
+                        register void **c0 __asm__("$2");
+                        register void **c1 __asm__("$5");
+                        register void **t0 __asm__("$3");
+                        __asm__ volatile("" : "+r"(off1));
+                        c0 = (void **)((u32)off0_c + (u32)clut_b);
+                        c1 = (void **)((u32)off1 + (u32)clut_b);
+                        __asm__ volatile("" : "+r"(c0), "+r"(c1));
+                        t0 = (void **)((u32)off0_c + (u32)tex_b);
+                        __asm__("" : "+r"(t0));
+                        *t0 = 0;
+                        __asm__ volatile("");
+                        {
+                            register void **t1 __asm__("$4") = (void **)((u32)off1 + (u32)tex_b);
+                            __asm__("" : "+r"(t1));
+                            *c0 = 0;
+                            *t1 = 0;
+                            *c1 = 0;
+                        }
+                    }
+                }
+            }
+            __asm__("" : : "r"(idx));
+            p += 2;
+            break;
+        }
+    case 0x2000:
+        {
+            register s16 *p_next __asm__("$5");
+            if (D_00764990.mirror != 0 && (D_2008250.h40 & 2) && (u32)p <= 0x01FFFFFFU) {
+                p_next = p + 2;
+                goto adv2;
+            }
+            idx = func_00296390(src);
+            if (idx < 0) {
+                goto err;
+            }
+            if ((_tc_D_00703E20.used[idx] & 0x80) == 0) {
+                int t0 = func_002963E0(idx);
+                int t1;
+                TcTexHdr *tex;
+                TcTexHdr *clut;
+
+                if (t0 == 0) {
+                    goto err;
+                }
+                t1 = func_00296430(idx);
+                if (t1 == 0) {
+                    goto err;
+                }
+                tex = (TcTexHdr *)op_oef2_a_get(src, 2, arg);
+                clut = (TcTexHdr *)op_oef2_a_get(src, 3, arg);
+                if (tex->b1F == 0) {
+                    u32 tex_id = tex->h00 & 0x3FFF;
+                    int a = func_002CF880(tex, t0);
+                    u32 clut_id = clut->h00;
+                    int b = func_002CF8D0(clut, t1);
+                    func_002B4BA8(src, tex_id, clut_id, a, b);
+                }
+                {
+                    register u8 *pool __asm__("$10") = (u8 *)&_tc_D_00703E20;
+                    register int off __asm__("$3");
+                    register u8 *tex_p __asm__("$2");
+                    register void **tp __asm__("$7");
+                    register int ii __asm__("$4");
+                    register void **tp_cur __asm__("$9");
+                    __asm__("" : "+r"(pool));
+                    off = idx * 8;
+                    tex_p = pool + 0x80;
+                    __asm__ volatile("" : "+r"(tex_p));
+                    p_next = p + 2;
+                    __asm__ volatile("" : "+r"(p_next));
+                    tp = (void **)((u32)off + (u32)tex_p);
+                    __asm__ volatile("" : "+r"(tp));
+                    ii = 0;
+                    tp_cur = tp;
+                    do {
+                        register int off_s __asm__("$8") = off;
+                        register void **tp_s __asm__("$6") = tp_cur;
+                        if (*tp == 0) {
+                            register u8 *cptr __asm__("$2") = pool + off;
+                            __asm__("" : "+r"(cptr));
+                            *tp_cur = tex;
+                            *(void **)(cptr + 0xC0) = clut;
+                            break;
+                        }
+                        ii++;
+                        tp_cur = tp_s + 1;
+                        off = off_s + 4;
+                        tp++;
+                    } while (ii < 2);
+                }
+            } else {
+                p_next = p + 2;
+            }
+        adv2:
+            p = p_next;
+            break;
+        err:
+            if (D_00764990.mirror != 0) {
+                func_00120108(D_005755E8);
+                p_next = p + 2;
+                goto adv2;
+            } else {
+                func_00120108(D_00575618);
+                func_002EA328(1);
+            }
+        }
+    case 0x3000:
+        if (func_002D0570(mask) != 0) {
+            *((u8 *)o + 0x210) = 1;
+        } else {
+            p += 1;
+        }
+        break;
+    case 0x4000:
+        _tc_func_002D02E8(src, (u16)arg, (u16)p[2]);
+        p += 3;
+        break;
+    case 0x5000:
+        p += 2;
+        op_oef2_texture_load(op_oef2_a_get(src, 2, arg), 1);
+        op_oef2_clut_load(op_oef2_a_get(src, 3, arg), 1);
+        break;
+    case 0x6000:
+        op_oef2_tex_clut_ovl_clear(mask);
+        p += 1;
+        break;
+    }
+    return p;
+}
 
 void Ch_ClutCreate(Chr *chr);
 void *func_001175D8(Chr *chr, int idx, int *n);
