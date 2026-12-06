@@ -277,9 +277,228 @@ void func_00123010(void)
     D_00308914 = (D_00308914 + 1) & 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/main/sg_1229D0", func_00123028);
+typedef struct {
+    s32 r, g, b, a;
+} IdRgba;
 
-INCLUDE_ASM("build/ee_asm/game/main/sg_1229D0", func_00123368);
+typedef union {
+    u_long128 q;
+    u32 w[4];
+    s32 s[4];
+    u64 d[2];
+} PktQ;
+
+extern s32 D_00580DE4;
+extern Cmd16 *D_00580DE8;
+
+typedef struct {
+    u64 NLOOP : 15;
+    u64 pad15 : 49;
+    u64 regs;
+} IdGifTag;
+
+typedef struct {
+    s16 idx[3];
+    s16 pad6;
+    s32 w8;
+    u32 shade;
+} IdTri;
+
+typedef struct {
+    s16 x, y, z, pad;
+} IdVtx;
+
+typedef struct {
+    u8 pad0[8];
+    s16 count;
+    s16 padA;
+    IdTri *tris;
+} IdMapEnt;
+
+void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
+{
+    float v[3][4];
+    s32 rgba[4];
+    Cmd16 *giftag;
+    IdTri *tri;
+    s32 i;
+    s32 count;
+    Cmd16 *pkt = (Cmd16 *)a3;
+
+    D_00580DE8 = pkt;
+    D_00580DE4 = 1;
+    *(u_long128 *)&D_00580DE8[D_00580DE4] = 0;
+    D_00580DE8[D_00580DE4].q.raw = 0x1000000000000001ULL;
+    D_00580DE8[D_00580DE4].id.d = 0x0000000000EEEEEEULL;
+    D_00580DE4++;
+    *(u_long128 *)&D_00580DE8[D_00580DE4] = 0;
+    D_00580DE8[D_00580DE4].q.raw = 0x00000000000707FAULL;
+    D_00580DE8[D_00580DE4].id.d = 0x0000000000000047ULL;
+    D_00580DE4++;
+    giftag = &D_00580DE8[D_00580DE4];
+    D_00580DE8[D_00580DE4].q.raw = 0x6005C00000008000ULL;
+    giftag->id.d = 0x0000000000414141ULL;
+    D_00580DE4++;
+    tri = ((IdMapEnt *)a1)->tris;
+    rgba[3] = 0x80;
+    v[2][3] = 1.0f;
+    v[1][3] = 1.0f;
+    v[0][3] = 1.0f;
+    count = 0;
+    for (i = 0; i < ((IdMapEnt *)a1)->count; i++, tri++) {
+        {
+            IdVtx *p = (IdVtx *)((tri->idx[0] << 3) + a0);
+            float x = p->x;
+            float y = p->y;
+            float z = p->z;
+            v[0][0] = x;
+            v[0][1] = y;
+            v[0][2] = z;
+        }
+        if (func_00122F78((Quad *)&D_00580DE8[D_00580DE4 + 1], v[0], a2) != 0) {
+            continue;
+        }
+        {
+            IdVtx *p = (IdVtx *)((tri->idx[1] << 3) + a0);
+            float x = p->x;
+            float y = p->y;
+            float z = p->z;
+            v[1][0] = x;
+            v[1][1] = y;
+            v[1][2] = z;
+        }
+        if (func_00122F78((Quad *)&D_00580DE8[D_00580DE4 + 3], v[1], a2) != 0) {
+            continue;
+        }
+        {
+            IdVtx *p = (IdVtx *)((tri->idx[2] << 3) + a0);
+            float x = p->x;
+            float y = p->y;
+            float z = p->z;
+            v[2][0] = x;
+            v[2][1] = y;
+            v[2][2] = z;
+        }
+        if (func_00122F78((Quad *)&D_00580DE8[D_00580DE4 + 5], v[2], a2) != 0) {
+            continue;
+        }
+        {
+            s32 col = func_001229D0(tri->shade);
+            s32 idx = D_00580DE4;
+            IdRgba *q = (IdRgba *)((idx << 4) + (u32)D_00580DE8);
+            IdRgba *q2 = q + 2;
+            IdRgba *q4 = q + 4;
+            count++;
+            q[0].r = q[0].g = q[0].b = (col << 3) & 0xF8;
+            q[0].a = 0x80;
+            q[2].r = q2->g = q2->b = (col >> 2) & 0xF8;
+            q2->a = 0x80;
+            q[4].r = q4->g = q4->b = (col >> 7) & 0xF8;
+            q4->a = 0x80;
+            D_00580DE4 = idx + 6;
+        }
+    }
+    ((IdGifTag *)giftag)->NLOOP = count;
+    ((PktQ *)D_00580DE8)[0].q = 0;
+    ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
+}
+
+void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
+{
+    float v[3][4];
+    s32 rgba[4];
+    Cmd16 *giftag;
+    IdTri *tri;
+    s32 i;
+    s32 count;
+    Cmd16 *pkt = (Cmd16 *)a3;
+
+    D_00308914 = 0;
+    switch (D_0030890C) {
+    case 1:
+        break;
+    case 2:
+        D_00308914 = 1;
+        break;
+    case 3:
+        if (Sg_IdExistShade() != 0) {
+            func_00123028(a0, a1, a2, a3, a4);
+            return;
+        }
+        break;
+    }
+    D_00580DE4 = 1;
+    D_00580DE8 = pkt;
+    *(u_long128 *)&D_00580DE8[D_00580DE4] = 0;
+    D_00580DE8[D_00580DE4].q.raw = 0x1000000000000001ULL;
+    D_00580DE8[D_00580DE4].id.d = 0x0000000000EEEEEEULL;
+    D_00580DE4++;
+    *(u_long128 *)&D_00580DE8[D_00580DE4] = 0;
+    D_00580DE8[D_00580DE4].q.raw = 0x00000000000707FAULL;
+    D_00580DE8[D_00580DE4].id.d = 0x0000000000000047ULL;
+    D_00580DE4++;
+    giftag = &D_00580DE8[D_00580DE4];
+    D_00580DE8[D_00580DE4].q.raw = 0x4001C00000008000ULL;
+    giftag->id.d = 0x0000000000004441ULL;
+    D_00580DE4++;
+    tri = ((IdMapEnt *)a1)->tris;
+    rgba[3] = 0x80;
+    v[2][3] = 1.0f;
+    v[1][3] = 1.0f;
+    v[0][3] = 1.0f;
+    count = 0;
+    for (i = 0; i < ((IdMapEnt *)a1)->count; i++, tri++) {
+        {
+            IdVtx *p = (IdVtx *)((tri->idx[0] << 3) + a0);
+            float x = p->x;
+            float y = p->y;
+            float z = p->z;
+            v[0][0] = x;
+            v[0][1] = y;
+            v[0][2] = z;
+        }
+        if (func_00122F78((Quad *)&D_00580DE8[D_00580DE4 + 1], v[0], a2) != 0) {
+            continue;
+        }
+        {
+            IdVtx *p = (IdVtx *)((tri->idx[1] << 3) + a0);
+            float x = p->x;
+            float y = p->y;
+            float z = p->z;
+            v[1][0] = x;
+            v[1][1] = y;
+            v[1][2] = z;
+        }
+        if (func_00122F78((Quad *)&D_00580DE8[D_00580DE4 + 2], v[1], a2) != 0) {
+            continue;
+        }
+        {
+            IdVtx *p = (IdVtx *)((tri->idx[2] << 3) + a0);
+            float x = p->x;
+            float y = p->y;
+            float z = p->z;
+            v[2][0] = x;
+            v[2][1] = y;
+            v[2][2] = z;
+        }
+        if (func_00122F78((Quad *)&D_00580DE8[D_00580DE4 + 3], v[2], a2) != 0) {
+            continue;
+        }
+        {
+            u32 c = (D_00308914 != 0) ? (tri->shade & 0x3F) : (i & 0x3F);
+            PktQ *q = (PktQ *)((D_00580DE4 << 4) + (u32)D_00580DE8);
+            q[0].s[0] = (c & 3) << 6;
+            q[0].s[1] = (c << 4) & 0xC0;
+            q[0].s[2] = (c >> 4) << 6;
+            q[0].s[3] = 0x80;
+            D_00580DE4 += 4;
+            count++;
+        }
+    }
+    ((IdGifTag *)giftag)->NLOOP = count;
+    ((PktQ *)D_00580DE8)[0].q = 0;
+    ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
+}
 
 void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4);
 
