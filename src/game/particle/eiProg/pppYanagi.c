@@ -578,7 +578,165 @@ void func_002729C0(char *base, ScriptCtx *ctx)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppYanagi", func_00272A28);
+extern double func_002E8D40(double, double);
+extern u8 *op1_md_draw(void *, void *);
+extern u8 *D_006A3BCC;
+extern s32 D_00303550;
+extern Vec4 D_006A3B30[4];
+extern Vec4 D_006A3B70[4];
+extern float eff_sin_t[];
+
+typedef struct {
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ s32 x04;
+    /* 0x08 */ u16 x08;
+    /* 0x0A */ u8 x0A;
+    /* 0x0B */ u8 pad0B;
+    /* 0x0C */ u32 x0C;
+    /* 0x10 */ s32 x10;
+    /* 0x14 */ s32 x14;
+    /* 0x18 */ u8 col[4];
+    /* 0x1C */ u32 x1C;
+    /* 0x20 */ void *x20;
+    /* 0x24 */ void *x24;
+    /* 0x28 */ void *x28;
+    /* 0x2C */ void *x2C;
+    /* 0x30 */ void *x30;
+    /* 0x34 */ u8 *x34;
+    /* 0x38 */ u32 x38;
+    /* 0x3C */ u32 x3C;
+    /* 0x40 */ u32 x40;
+    /* 0x44 */ void *x44;
+    /* 0x48 */ u32 pad48[10];
+} Draw272A28;
+
+#define MUL_COL_272A28(dst_p, src_p, mng_p) { \
+        register void *_d __asm__("$16") = (dst_p); \
+        void *_s = (src_p); \
+        void *_m = (mng_p); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
+    }
+
+void func_00272A28(char *base, void *k, ScriptCtx *ctx)
+{
+    Draw272A28 draw;
+    float mat[16] __attribute__((aligned(16)));
+    u8 *w;
+    u8 *mdl;
+    u8 *mdl2;
+
+    w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
+    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+        return;
+    }
+    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    if (*(u32 *)(w + 0x70) == 0) {
+        if (func_00272780(k, w) == 0) {
+            return;
+        }
+    }
+    if (D_006A3BC4 == 0) {
+        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
+            *(float *)(w + 0x50) += *(float *)((u8 *)k + 0x08);
+            *(float *)(w + 0x54) += *(float *)((u8 *)k + 0x0C);
+            *(float *)(w + 0x58) += *(float *)((u8 *)k + 0x10);
+            *(float *)(w + 0x5C) += *(float *)((u8 *)k + 0x14);
+            *(float *)(w + 0x60) += *(float *)((u8 *)k + 0x18);
+            *(float *)(w + 0x64) += *(float *)((u8 *)k + 0x1C);
+        }
+        *(float *)(w + 0x54) += *(float *)(w + 0x58);
+        *(float *)(w + 0x50) += *(float *)(w + 0x54);
+        *(float *)(w + 0x60) += *(float *)(w + 0x64);
+        *(float *)(w + 0x5C) += *(float *)(w + 0x60);
+        *(float *)(w + 0x50) = (float)func_002E8D40((double)*(float *)(w + 0x50), 32768.0);
+        *(float *)(w + 0x5C) = (float)func_002E8D40((double)*(float *)(w + 0x5C), 32768.0);
+        if (w[0x77] != 0) {
+            s16 *dst = (s16 *)(mdl + *(u32 *)(mdl + 8));
+            s16 *src = *(s16 **)(w + 0x68);
+            u8 *flag = *(u8 **)(w + 0x6C);
+            int i;
+            for (i = 0; i < *(s16 *)(mdl + 0x12); i++, src += 3, dst += 3, flag++) {
+                if (*flag != 0) {
+                    float t = (float)(src[0] + src[2]);
+                    u32 ix = (s32)((t + *(float *)(w + 0x40)) * *(float *)((u8 *)k + 0x40));
+                    u32 iy = (s32)((t + *(float *)(w + 0x44)) * *(float *)((u8 *)k + 0x44));
+                    u32 iz = (s32)((t + *(float *)(w + 0x48)) * *(float *)((u8 *)k + 0x48));
+                    dst[0] = src[0] + (s32)(eff_sin_t[(ix >> 4) & 0xFFF] * *(float *)((u8 *)k + 0x20));
+                    dst[1] = src[1] + (s32)(eff_sin_t[(iy >> 4) & 0xFFF] * *(float *)((u8 *)k + 0x24));
+                    dst[2] = src[2] + (s32)(eff_sin_t[(iz >> 4) & 0xFFF] * *(float *)((u8 *)k + 0x28));
+                }
+            }
+            *(float *)(w + 0x40) += *(float *)((u8 *)k + 0x30);
+            *(float *)(w + 0x44) += *(float *)((u8 *)k + 0x34);
+            *(float *)(w + 0x48) += *(float *)((u8 *)k + 0x38);
+        }
+        if (((u8 *)k)[0x51] != 0) {
+            w[0x74]++;
+            if (w[0x74] >= ((u8 *)k)[0x51]) {
+                int anim = func_0019CFE0(((u8 *)k)[0x50]);
+                if (anim != 0) {
+                    w[0x75]++;
+                    if (w[0x75] >= w[0x76]) {
+                        w[0x75] = 0;
+                    }
+                    func_0019D008(anim, w[0x75]);
+                }
+                w[0x74] = 0;
+            }
+        }
+    }
+    MUL_COL_272A28(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    mdl2 = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    draw.flags = 4;
+    if (((u8 *)k)[0x54] != 0) {
+        draw.flags |= 0x10;
+    }
+    if (((u8 *)k)[0x55] != 0) {
+        draw.flags = (draw.flags & ~0x10) | 0x2000;
+        draw.x30 = mat;
+        func_002DCE38(mat, D_006A39B0, base + 0x10);
+    } else {
+        draw.x30 = 0;
+    }
+    if (((u8 *)k)[0x56] != 0) {
+        draw.flags |= 0x200;
+    }
+    if (((u8 *)k)[0x57] != 0) {
+        draw.flags |= 0x8;
+    }
+    draw.x04 = D_00303550;
+    if (((u8 *)k)[0x52] == 0xFF) {
+        draw.x08 = *(u16 *)(mdl2 + 0x16);
+    } else {
+        draw.x08 = *(u16 *)((u8 *)k + 0x52);
+    }
+    draw.x20 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x10 = (s32)(*(float *)(w + 0x50) * 65536.0f);
+    draw.x2C = base + 0x10;
+    draw.x14 = (s32)(*(float *)(w + 0x5C) * 65536.0f);
+    draw.x34 = D_006A3BCC;
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x0A = 0;
+    draw.x0C = 0;
+    draw.x1C = 0;
+    draw.x44 = 0;
+    draw.x40 = 0;
+    D_006A3BCC = op1_md_draw(mdl2, &draw);
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppYanagi", func_00272F80);
 
