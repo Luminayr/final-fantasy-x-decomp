@@ -1,5 +1,7 @@
 # Final Fantasy X decompilation
 
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/arQfTWVf95)
+
 Recreating Final Fantasy X for PS2 (PAL, `SCES_504.90`) in C,
 with compiled code that matches the original game.
 
