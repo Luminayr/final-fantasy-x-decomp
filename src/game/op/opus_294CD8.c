@@ -320,7 +320,97 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opus_294CD8", func_00295890);
+u8 *func_00295890(ScriptThread *th, u8 *pc)
+{
+    register u8 *p __asm__("$16") = pc;
+    register u16 flags __asm__("$5") = th->flags;
+    u8 *orig_pc = p;
+    ScriptSub *sub;
+    s32 step;
+    float a;
+    float b;
+
+    if (flags & 0x400) {
+        register s32 no __asm__("$6");
+        register void *_a0 __asm__("$4");
+        __asm__("" : "+r"(p));
+        no = *(s16 *)(p + 4);
+        __asm__("" : "+r"(th) : "r"(no));
+        _a0 = th->obj300;
+        __asm__("" : "+r"(th) : "r"(_a0));
+        __asm__("" : "+r"(p) : "r"(th));
+        sub = opus_no_get(_a0, th->sub, no);
+        p += 2;
+        flags = th->flags;
+    } else {
+        sub = th->sub;
+    }
+    if (flags & 0x800) {
+        step = 6;
+        a = *(float *)((u8 *)sub + p[4]);
+        b = *(float *)((u8 *)sub + p[5]);
+    } else {
+        step = 8;
+        b = (float)*(s16 *)(p + 6);
+        a = *(float *)((u8 *)sub + *(u16 *)(p + 4));
+    }
+    switch (flags & 0xF000) {
+    case 0x0000: {
+        register u8 *ret __asm__("$2");
+        __asm__(".set mips3");
+        if (a != b) {
+            break;
+        }
+        ret = p + step;
+        __asm__(".set mips4");
+        return ret;
+    }
+    case 0x1000:
+        if (a == b) {
+            break;
+        }
+        __asm__ volatile("");
+        return p + step;
+    case 0x2000:
+        __asm__(".set mips3");
+        if (a <= b) {
+            break;
+        }
+        __asm__(".set mips4");
+        return p + step;
+    case 0x3000:
+        if (a < b) {
+            break;
+        }
+        __asm__ volatile("");
+        return p + step;
+    case 0x4000:
+        __asm__(".set mips3");
+        if (a >= b) {
+            break;
+        }
+        __asm__(".set mips4");
+        return p + step;
+    case 0x5000:
+        __asm__(".set mips3");
+        if (!(a > b)) {
+            return p + step;
+        }
+        __asm__(".set mips4");
+        break;
+    }
+    {
+        register u32 f400 __asm__("$3") = flags & 0x400;
+        if (flags & 0x200) {
+            ((u8 *)th)[0x210] = 1;
+            if (f400) {
+                return p - 2;
+            }
+            return p;
+        }
+    }
+    return orig_pc + *(s16 *)(orig_pc + 2);
+}
 
 s32 _opu_MsGetDamageInfo(s32, s32, void *, void *, void *) __asm__("MsGetDamageInfo");
 
