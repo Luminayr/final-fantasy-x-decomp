@@ -210,5 +210,19 @@
     "syms": {
       "D_01B08C30": "0x01B08C30"
     }
+  },
+  {
+    "src": "ovl_09197_01b0c680.c",
+    "containers": [
+      9197
+    ],
+    "text_start": "0x01B0C680",
+    "text_end": "0x01B0C71C",
+    "discovered_code_bytes": 156,
+    "functions": 1,
+    "syms": {},
+    "cflags": [
+      "-O0"
+    ]
   }
 ]
