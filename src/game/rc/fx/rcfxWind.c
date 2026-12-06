@@ -43,7 +43,93 @@ void func_001A4FC8(void *arg0, void *arg1)
     *(float *)(a + 0x30) = *(float *)b;
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/fx/rcfxWind", func_001A50B8);
+void func_001A50B8(void *arg0, void *arg1)
+{
+    u8 *a = (u8 *)arg0;
+    u8 *b = (u8 *)arg1;
+    WindVec tmp0;
+    WindVec tmp1;
+    u32 p28 = *(u32 *)(a + 0x28);
+    u32 p2C = *(u32 *)(a + 0x2C);
+    u32 p24 = *(u32 *)(a + 0x24);
+    void *p34 = *(void **)(a + 0x34);
+    s32 cnt = *(s32 *)(a + 0x1C);
+    u32 b24 = *(u32 *)(b + 0x24);
+    u32 b18 = *(u32 *)(b + 0x18);
+    s32 i;
+    float t;
+    u32 ti;
+
+    if (p34 != 0) {
+        for (i = 0; i < cnt; i++) {
+            func_0018F038((void *)(p28 + (i << 4)), (void *)(p24 + (i << 4)), *(void **)(a + 0x34));
+        }
+    } else if (cnt > 0) {
+        u32 src = p24;
+        u32 dst = p28;
+        i = cnt;
+        do {
+            VU0_LQC2(31, 0, src);
+            VU0_SQC2(31, 0, dst);
+            src += 16;
+            dst += 16;
+            i--;
+            VU0_OP("nop");
+        } while (i != 0);
+    }
+
+    {
+        register float prev __asm__("$f1") = *(float *)(a + 0x30);
+        register float denom __asm__("$f0");
+        register float b0 __asm__("$f2");
+        i = 0;
+        denom = *(float *)(b + 8) - prev;
+        b0 = *(float *)b;
+        __asm__("" : "+f"(denom) : "f"(prev), "f"(b0));
+        prev = b0 - prev;
+        prev = prev / denom;
+        MIPS_MFC1(ti, prev);
+        *(float *)(a + 0x30) = b0;
+    }
+
+    if (cnt > 0) {
+        do {
+            s32 idx = (*(s32 **)(a + 0x20))[i];
+            u32 v1 = (i * 16) + p28;
+            u32 v0 = (i * 16) + p2C;
+            u32 dst18;
+            WindVec *dst24;
+            float z;
+
+            VU0_LQC2(31, 0, v1);
+            VU0_LQC2(30, 0, v0);
+            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0, &tmp0);
+
+            VU0_LQC2(31, 0, &tmp0);
+            VU0_QMTC2_NI(30, ti);
+            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+            VU0_SQC2(31, 0, &tmp1);
+
+            VU0_LQC2(31, 0, v0);
+            VU0_LQC2(30, 0, &tmp1);
+            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0, v0);
+
+            dst18 = (idx << 4) + b18;
+            VU0_LQC2(31, 0, v0);
+            VU0_SQC2(31, 0, dst18);
+
+            dst24 = (WindVec *)((idx << 4) + b24);
+            z = 0.0f;
+            dst24->w = z;
+            dst24->z = z;
+            dst24->y = z;
+            dst24->x = z;
+            i++;
+        } while (i < cnt);
+    }
+}
 
 void *rcfxWindNew(void) {
     void *p = _rcAlloc(0x60, D_0056DE50, 0x15);
