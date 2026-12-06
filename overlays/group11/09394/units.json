@@ -104,5 +104,24 @@
       "func_01B00E58": "0x01B00E58",
       "func_01B00D68": "0x01B00D68"
     }
+  },
+  {
+    "src": "ovl_09394_01b01d80.c",
+    "containers": [
+      9394
+    ],
+    "text_start": "0x01B01D80",
+    "text_end": "0x01B0210C",
+    "discovered_code_bytes": 908,
+    "functions": 1,
+    "syms": {
+      "D_01B006A8": "0x01B006A8",
+      "D_01B096E0": "0x01B096E0",
+      "D_01B097A8": "0x01B097A8",
+      "func_01B02B18": "0x01B02B18",
+      "func_01B05528": "0x01B05528",
+      "func_01B06360": "0x01B06360",
+      "func_01B08BF8": "0x01B08BF8"
+    }
   }
 ]
