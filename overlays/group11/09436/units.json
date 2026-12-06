@@ -1,7 +1,9 @@
 [
   {
     "src": "ovl_09436_1150.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01150",
     "text_end": "0x01B0115C",
     "discovered_code_bytes": 12,
@@ -12,7 +14,9 @@
   },
   {
     "src": "ovl_09436_18c8.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B018C8",
     "text_end": "0x01B01994",
     "discovered_code_bytes": 204,
@@ -23,7 +27,9 @@
   },
   {
     "src": "ovl_09436_1c48.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01C48",
     "text_end": "0x01B01C9C",
     "discovered_code_bytes": 84,
@@ -35,7 +41,9 @@
   },
   {
     "src": "ovl_09436_0ec8.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B00EC8",
     "text_end": "0x01B00FC4",
     "discovered_code_bytes": 252,
@@ -63,7 +71,9 @@
   },
   {
     "src": "ovl_09436_0fc8.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01078",
     "text_end": "0x01B01150",
     "discovered_code_bytes": 212,
@@ -81,7 +91,9 @@
   },
   {
     "src": "ovl_09436_15a0.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B015A0",
     "text_end": "0x01B0179C",
     "discovered_code_bytes": 508,
@@ -100,7 +112,9 @@
   },
   {
     "src": "ovl_09436_1288.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01288",
     "text_end": "0x01B01364",
     "discovered_code_bytes": 220,
@@ -115,7 +129,9 @@
   },
   {
     "src": "ovl_09436_1998.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01998",
     "text_end": "0x01B01A4C",
     "discovered_code_bytes": 180,
@@ -133,7 +149,9 @@
   },
   {
     "src": "ovl_09436_0fc8_func.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B00FC8",
     "text_end": "0x01B01074",
     "discovered_code_bytes": 172,
@@ -153,7 +171,9 @@
   },
   {
     "src": "ovl_09436_1450.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01450",
     "text_end": "0x01B015A0",
     "discovered_code_bytes": 336,
@@ -171,7 +191,9 @@
   },
   {
     "src": "ovl_09436_1160.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01160",
     "text_end": "0x01B01284",
     "discovered_code_bytes": 292,
@@ -186,7 +208,9 @@
   },
   {
     "src": "ovl_09436_1ca0.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01CA0",
     "text_end": "0x01B01EB8",
     "discovered_code_bytes": 536,
@@ -202,7 +226,9 @@
   },
   {
     "src": "ovl_09436_24c8.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B024C8",
     "text_end": "0x01B02868",
     "discovered_code_bytes": 928,
@@ -231,7 +257,9 @@
   },
   {
     "src": "ovl_09436_0de0.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B00DE0",
     "text_end": "0x01B00EC8",
     "discovered_code_bytes": 232,
@@ -250,7 +278,9 @@
   },
   {
     "src": "ovl_09436_1a50.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B01A50",
     "text_end": "0x01B01C44",
     "discovered_code_bytes": 500,
@@ -265,7 +295,9 @@
   },
   {
     "src": "ovl_09436_2258.c",
-    "containers": [9436],
+    "containers": [
+      9436
+    ],
     "text_start": "0x01B02258",
     "text_end": "0x01B024C4",
     "discovered_code_bytes": 620,
@@ -276,6 +308,21 @@
       "func_01B029D8": "0x01B029D8",
       "func_01B03E98": "0x01B03E98",
       "func_01B03F88": "0x01B03F88"
+    }
+  },
+  {
+    "src": "ovl_09436_01b01368.c",
+    "containers": [
+      9436
+    ],
+    "text_start": "0x01B01368",
+    "text_end": "0x01B01450",
+    "discovered_code_bytes": 232,
+    "functions": 1,
+    "syms": {
+      "D_01B09358": "0x01B09358",
+      "func_01B03128": "0x01B03128",
+      "func_01B06420": "0x01B06420"
     }
   }
 ]

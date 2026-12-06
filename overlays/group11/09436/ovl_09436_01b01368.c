@@ -1,0 +1,53 @@
+#include "vu0.h"
+
+typedef struct {
+    char pad00[0xF80];
+    float vF80[4];
+    float vF90[4];
+    char padFA0[0x30];
+    float vFD0[4];
+    char padFE0[0x44C4];
+    s32 i54A4;
+    char pad54A8[8];
+    s32 i54B0;
+} Work1368;
+
+extern Work1368 *D_01B09358;
+extern void func_01B03128(s32, s32, float *);
+extern float func_01B06420(float *, float *);
+
+void ovl_09436_01b01368(void)
+{
+    Work1368 *s0 = D_01B09358;
+    float *s2 = s0->vF80;
+    float *s1 = s0->vF90;
+    float *a1;
+    register s32 n __asm__("$2");
+    float inv;
+    s32 bits;
+
+    func_01B03128(s0->i54A4, 1, s1);
+    s0->vF90[1] += 5.0f;
+    n = (s32)(func_01B06420(s2, s1) * 0.5f);
+    if (n <= 8) {
+        n = 9;
+    }
+    if (n >= 16) {
+        n = 15;
+    }
+    a1 = s0->vFD0;
+    VU0_LQC2(1, 0, s1);
+    VU0_LQC2(2, 0, s2);
+    VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
+    VU0_SQC2(1, 0, a1);
+
+    inv = 1.0f / (float)n;
+    MIPS_MFC1(bits, inv);
+    VU0_LQC2(1, 0, a1);
+    VU0_QMTC2(2, bits);
+    VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
+    VU0_SQC2(1, 0, a1);
+
+    s0->i54B0 = n;
+    s0->vFD0[3] = 0.0f;
+}
