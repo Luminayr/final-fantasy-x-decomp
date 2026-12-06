@@ -1,0 +1,98 @@
+#include "vu0.h"
+
+typedef struct {
+    char pad00[0x2B04];
+    float ang;
+    char pad2B08[8];
+    float v2B10[4];
+    char pad2B20[0x60];
+    float v2B80[4];
+    float v2B90[4];
+} Work1718;
+
+extern Work1718 *D_01B0BC98;
+extern s32 D_01B0BC9C;
+extern void func_01B08128(float *, float *, float *);
+extern void func_002DD128(float *);
+extern void func_002DD3C0(float *, float *, float *);
+extern void func_002DCF48(float *, float *);
+extern void func_00173B90(s32, s32, s32, s32, float *, float *, float *, s32);
+
+void ovl_09607_01b01718(void)
+{
+    float m0[4][4];
+    float m1[4][4];
+    float v0[4];
+    float rot[4];
+    float off[4];
+    float pmin[4];
+    float pmax[4];
+    Work1718 *s3;
+    float a;
+    s32 bits;
+
+    off[0] = 31.433401107788086f;
+    off[1] = 0.0f;
+    off[2] = 0.4188059866428375f;
+    off[3] = 1.0f;
+    s3 = D_01B0BC98;
+
+    rot[0] = 0.0f;
+    a = s3->ang - 1.22173059f;
+    if (a > 3.14159274f) {
+        a -= 6.28318548f;
+    } else if (a < -3.14159274f) {
+        a += 6.28318548f;
+    }
+    rot[1] = a;
+    rot[2] = 0.0f;
+    rot[3] = 0.0f;
+
+    MMI_COPY_LQ_A3(v0, s3->v2B10);
+    MMI_COPY_SQ_A3(v0);
+    func_01B08128(rot, v0, off);
+
+    a = s3->ang - 1.74532926f;
+    if (a > 3.14159274f) {
+        a -= 6.28318548f;
+    } else if (a < -3.14159274f) {
+        a += 6.28318548f;
+    }
+    rot[1] = a;
+
+    func_002DD128(&m0[0][0]);
+    func_002DD3C0(&m0[0][0], &m0[0][0], rot);
+
+    {
+        float sc = 0.100000001f;
+        float *dst;
+        __asm__ volatile("" : "+f"(sc));
+        dst = m0[3];
+        __asm__ volatile("" : "+r"(dst));
+        MIPS_MFC1(bits, sc);
+        VU0_LQC2(1, 0, v0);
+        VU0_QMTC2(2, bits);
+        VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
+        VU0_SQC2(1, 0, dst);
+    }
+
+    func_002DCF48(&m1[0][0], &m0[0][0]);
+
+    pmin[0] = -4.9000001f;
+    pmin[1] = 0.0f;
+    pmin[2] = -4.9000001f;
+    pmin[3] = 1.0f;
+    pmax[0] = 4.80000019f;
+    pmax[1] = 0.0f;
+    pmax[2] = 4.80000019f;
+    pmax[3] = 1.0f;
+    func_00173B90(D_01B0BC9C, 0x80000, 0, 0, &m1[0][0], pmin, pmax, 1);
+
+    {
+        register float *p2b80 __asm__("$3") = s3->v2B80;
+        MMI_COPY_LQ_A3(p2b80, pmin);
+        MMI_COPY_SQ_A3(p2b80);
+    }
+    MMI_COPY_LQ_A3(s3->v2B90, pmax);
+    MMI_COPY_SQ_A3(s3->v2B90);
+}
