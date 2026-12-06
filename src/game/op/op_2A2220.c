@@ -817,7 +817,108 @@ u8 *func_002A3EC8(u8 *dst, void *src, s32 n)
     return (u8 *)out;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2A2220", op_hsv_to_rgba);
+u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, int arg5, int arg6) __asm__("op_hsv_to_rgba");
+u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, int arg5, int arg6)
+{
+    OpHsv *src = (OpHsv *)src_p;
+    long r, g, b;
+    long s_ofs = arg4;
+    long v_ofs = arg5;
+    long blend = arg6;
+    long target_h = (int)((float)hue_deg / (16.0f / 3.0f)) % 0x300;
+
+    if (blend > 0x100) {
+        blend = 0x100;
+    } else if (blend < 0) {
+        blend = 0;
+    }
+
+    for (; n > 0; n--, dst += 4, src++) {
+        if (*(u64 *)src == 0) {
+            *(u32 *)dst = 0;
+        } else {
+            long h = src->h;
+            long s;
+            long v;
+            long hi;
+            long f;
+            long p;
+            long q;
+            long t;
+
+            if (h < target_h) {
+                p = target_h - h;
+                if (p >= 0x180) {
+                    h += 0x300;
+                }
+            } else {
+                p = h - target_h;
+                if (p >= 0x180) {
+                    target_h += 0x300;
+                }
+            }
+
+            h += ((target_h - h) * blend) / 256;
+            if (h >= 0x300) {
+                h -= 0x300;
+            } else if (h < 0) {
+                h += 0x300;
+            }
+
+            s = src->s + s_ofs;
+            if (s > 0x100) {
+                s = 0x100;
+            } else if (s < 0) {
+                s = 0;
+            }
+
+            v = src->v + v_ofs;
+            if (v >= 0x100) {
+                v = 0xFF;
+            } else if (v < 0) {
+                v = 0;
+            }
+
+            hi = h / 128;
+            f = h - (hi << 7);
+            p = (v * (0x100 - s)) / 256;
+            q = (v * (0x8000 - s * f)) / 32768;
+            t = (v * (0x8000 - s * (0x80 - f))) / 32768;
+
+            if (hi == 0) {
+                r = v;
+                g = t;
+                b = p;
+            } else if (hi == 1) {
+                r = q;
+                g = v;
+                b = p;
+            } else if (hi == 2) {
+                r = p;
+                g = v;
+                b = t;
+            } else if (hi == 3) {
+                r = p;
+                g = q;
+                b = v;
+            } else if (hi == 4) {
+                r = t;
+                g = p;
+                b = v;
+            } else if (hi == 5) {
+                r = v;
+                g = p;
+                b = q;
+            }
+
+            dst[0] = r;
+            dst[1] = g;
+            dst[2] = b;
+            dst[3] = src->a;
+        }
+    }
+    return (u8 *)src;
+}
 
 void func_002A4318(s32 a, s16 b) {
     func_002D07A0(a, b);
