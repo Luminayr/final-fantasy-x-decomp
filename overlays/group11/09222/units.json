@@ -389,5 +389,17 @@
     "cflags": [
       "-O0"
     ]
+  },
+  {
+    "src": "ovl_09222_01b01db8.c",
+    "containers": [
+      9222,
+      9464
+    ],
+    "text_start": "0x01B01DB8",
+    "text_end": "0x01B01EF4",
+    "discovered_code_bytes": 316,
+    "functions": 1,
+    "syms": {}
   }
 ]

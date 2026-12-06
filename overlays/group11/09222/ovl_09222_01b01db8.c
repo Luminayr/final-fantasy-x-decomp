@@ -1,0 +1,72 @@
+#include "common.h"
+#include "vu0.h"
+
+s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
+{
+    float tmp[4];
+    register float f05 __asm__("$f1") = 0.5f;
+    register float f40 __asm__("$f0") = 4.0f;
+    register float halfA __asm__("$f2") = a * f05;
+    float disc = b * b - (halfA * f40) * (-c);
+    register float sd __asm__("$f3");
+    register float inv2a __asm__("$f0");
+    register float t1 __asm__("$f4");
+    register float t2 __asm__("$f1");
+
+    if (disc < 0.0f) {
+        return 0;
+    }
+
+    tmp[1] = disc;
+    VU0_LQC2(10, 0, tmp);
+    VU0_OP("vsqrt Q, $vf10y");
+    VU0_OP("vwaitq");
+    {
+        u32 q;
+        VU0_CFC2(q, 22);
+        __asm__ volatile("mtc1 %1, %0" : "=f"(sd) : "r"(q));
+    }
+
+    inv2a = 1.0f / (halfA + halfA);
+    t2 = (-b + sd) * inv2a;
+    t1 = (-b - sd) * inv2a;
+
+    if (pickMax != 0) {
+        if (t1 < t2) {
+            if (t2 > 0.0f) {
+                *out = t2;
+            } else if (t1 > 0.0f) {
+                *out = t1;
+            } else {
+                return 0;
+            }
+        } else {
+            if (t1 > 0.0f) {
+                *out = t1;
+            } else if (t2 > 0.0f) {
+                *out = t2;
+            } else {
+                return 0;
+            }
+        }
+    } else {
+        if (t2 < t1) {
+            if (t2 > 0.0f) {
+                *out = t2;
+            } else if (t1 > 0.0f) {
+                *out = t1;
+            } else {
+                return 0;
+            }
+        } else {
+            if (t1 > 0.0f) {
+                *out = t1;
+            } else if (t2 > 0.0f) {
+                *out = t2;
+            } else {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
