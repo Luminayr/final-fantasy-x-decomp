@@ -7,7 +7,146 @@
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2A2220", func_002A2220);
+void func_002A2558(Chr *a0, int a1, s32 a2);
+void func_002A26B0(Chr *a0, int a1, s32 a2);
+void opus_chara_status_rgb_set(Chr *, s32);
+void func_00110C30(Chr *, s32, float);
+void _op2_Ch_DrawCalcShade(Chr *, float *, float *, float *) __asm__("Ch_DrawCalcShade");
+float _op2_Ch_DrawGetModelAlpha(Chr *, s32) __asm__("Ch_DrawGetModelAlpha");
+
+#define OP_CLAMP_RGBA(out, base, off) \
+    { \
+        register u32 _c255 __asm__("$2"); \
+        VU0_LQC2(31, off, base); \
+        _c255 = 0x437F0000U; \
+        __asm__ volatile("" : "+r"(_c255)); \
+        VU0_CTC2_NI(21, _c255); \
+        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0"); \
+        VU0_OP("vminii.xyzw $vf31, $vf31, I"); \
+        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30"); \
+        VU0_OP("vftoi0.xyzw $vf31, $vf31"); \
+        VU0_QMFC2_NI(out, 31); \
+        MMI_OP2Z("ppach", out, out); \
+        MMI_OP2Z("ppacb", out, out); \
+    }
+
+s16 *func_002A2220(ScriptThread *th, s16 *pc)
+{
+    register ScriptSub *sub __asm__("$18") = th->sub;
+    register u32 lim __asm__("$2") = 0x01AFFFFFU;
+    register u16 flags __asm__("$8") = th->flags;
+    register u32 is_hi __asm__("$9") = (u32)sub > lim;
+    register Chr **hd __asm__("$4") = owu_chr_hd;
+    Chr *chr = hd[sub->b18];
+    s32 a1;
+    float f;
+
+    switch (flags & 0xF000) {
+    case 0x0000:
+        {
+            register u32 b800 __asm__("$2") = flags & 0x800;
+            if (b800 == 0 && !is_hi) {
+                goto set_rgb10;
+            }
+        }
+        {
+            register u32 rgba __asm__("$7");
+            OP_CLAMP_RGBA(rgba, sub, 0x40);
+            __asm__("" : "+r"(rgba));
+            pc += 1;
+            func_002A2558(chr, rgba, *(s8 *)((u8 *)th + 0x21E));
+        }
+        break;
+    case 0x3000:
+        {
+            register u32 rgba __asm__("$2");
+            register s32 idx __asm__("$2") = opus_get_chr_status_index(chr, 0, 0);
+            register u8 *st __asm__("$4") = (u8 *)owu_chr_status;
+            idx <<= 5;
+            st = (u8 *)((u32)idx + (u32)st);
+            OP_CLAMP_RGBA(rgba, sub, 0x40);
+            *(u32 *)(st + 0x18) = rgba;
+            __asm__ volatile("" ::: "memory");
+            a1 = *(s8 *)((u8 *)th + 0x21E);
+            goto call_rgb_set;
+        }
+    set_rgb10:
+        {
+            register u32 rgba __asm__("$2");
+            register s32 idx __asm__("$2");
+            register u8 *st __asm__("$4");
+            __asm__("" : "+r"(is_hi));
+            idx = opus_get_chr_status_index(chr, 0, 0);
+            st = (u8 *)owu_chr_status;
+            idx <<= 5;
+            st = (u8 *)((u32)idx + (u32)st);
+            OP_CLAMP_RGBA(rgba, sub, 0x40);
+            *(u32 *)(st + 0x10) = rgba;
+            a1 = *(s8 *)((u8 *)th + 0x21E);
+        }
+    call_rgb_set:
+        opus_chara_status_rgb_set(chr, a1);
+        pc += 1;
+        break;
+    case 0x5000:
+        {
+            register s32 o1 __asm__("$2") = pc[1];
+            register s32 o2 __asm__("$3") = pc[2];
+            register float *p1 __asm__("$2") = (float *)((u8 *)sub + o1);
+            register float *p2 __asm__("$3");
+            a1 = (s32)*p1;
+            p2 = (float *)((u8 *)sub + o2);
+            __asm__("" : "+r"(p2));
+            f = *p2;
+        }
+        goto set_alpha;
+    case 0x1000:
+        f = (float)pc[2];
+        a1 = pc[1];
+        goto set_alpha;
+    case 0x2000:
+        {
+            register s32 o2 __asm__("$2") = pc[2];
+            register float *p2 __asm__("$2") = (float *)((u8 *)sub + o2);
+            __asm__("" : "+r"(p2));
+            f = *p2;
+            __asm__("" : "+r"(pc) : "f"(f));
+            a1 = pc[1];
+        }
+    set_alpha:
+        f *= 0.0078125f;
+        if (f < 0.0f) {
+            f = 0.0f;
+        }
+        if (f > 1.99f) {
+            f = 1.99f;
+        }
+        pc += 3;
+        func_00110C30(chr, a1, f);
+        break;
+    case 0x4000:
+        {
+            register u32 rgba __asm__("$2");
+            _op2_Ch_DrawCalcShade(chr, (float *)th, (float *)((u8 *)th + 4), (float *)((u8 *)th + 8));
+            *(float *)((u8 *)th + 0x0C) = _op2_Ch_DrawGetModelAlpha(chr, 0);
+            func_002B5978((float *)th, (float *)th, 256.0f);
+            OP_CLAMP_RGBA(rgba, th, 0);
+            *(u32 *)((u8 *)sub + 0xC8) = rgba;
+            pc += 1;
+        }
+        break;
+    case 0x6000:
+        {
+            register u32 rgba __asm__("$7");
+            OP_CLAMP_RGBA(rgba, sub, 0x40);
+            __asm__("" : "+r"(rgba));
+            pc += 1;
+            func_002A26B0(chr, rgba, *(s8 *)((u8 *)th + 0x21E));
+        }
+        break;
+    }
+    return pc;
+}
 
 void Ch_SetShadeCol(Chr *, int, float, float, float);
 void func_00110540(Chr *, int, float);
