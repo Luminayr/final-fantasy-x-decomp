@@ -184,7 +184,102 @@ void func_0027C070(char *base, ScriptCtx *ctx) {
 void func_0027C098(void) {
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_27BC40", func_0027C0A0);
+extern u8 D_006A3960[];
+
+void func_0027C0A0(char *base, R6Src *k, ScriptCtx *ctx)
+{
+    Draw27BCB8 draw;
+    float mat0[16] __attribute__((aligned(16)));
+    float mat1[16] __attribute__((aligned(16)));
+    float mat2[16] __attribute__((aligned(16)));
+    float mat3[16] __attribute__((aligned(16)));
+    R6Dst *w;
+    u8 *mdl;
+
+    w = SLOT_WORK(R6Dst, base, ctx, 2);
+    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+        return;
+    }
+    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    if (w->src == 0) {
+        func_0027C028(k, w);
+    }
+    if (D_006A3BC4 == 0) {
+        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
+            w->f8 += *(float *)((u8 *)k + 0xC);
+            w->fC += *(float *)((u8 *)k + 0x10);
+            w->f14 += *(float *)((u8 *)k + 0x18);
+            w->f18 += *(float *)((u8 *)k + 0x1C);
+        }
+        w->f8 += w->fC;
+        w->f4 += w->f8;
+        w->f14 += w->f18;
+        w->f10 += w->f14;
+        w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
+        w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+    }
+    MUL_COL_27BCB8(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    func_002DD128(mat2);
+    func_002DD0B0(&mat2[12], D_006A3960);
+    mat2[12] = -mat2[12];
+    mat2[13] = -mat2[13];
+    mat2[14] = -mat2[14];
+    func_002DCE38(mat0, mat2, base + 0x10);
+    func_002DCE38(mat1, D_006A3AB0, mat0);
+    draw.flags = 0;
+    if (*(u8 *)((u8 *)k + 0x22) & 2) {
+        draw.flags = 4;
+    } else if (*(u8 *)((u8 *)k + 0x22) & 1) {
+        draw.flags = 0x80;
+    }
+    if (!(*(u32 *)mdl & 1)) {
+        draw.flags |= 8;
+    }
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    if (*(u8 *)((u8 *)k + 0x23) != 0) {
+        draw.flags |= 0x200;
+    }
+    if (*(u8 *)((u8 *)k + 0x24) != 0) {
+        draw.flags |= 0x100;
+    }
+    if (*(u8 *)((u8 *)k + 0x25) != 0) {
+        draw.flags = (draw.flags & ~0x10) | 0x2000;
+        draw.x30 = mat3;
+        func_002DCE38(mat3, D_006A39B0, mat0);
+    } else {
+        draw.x30 = 0;
+    }
+    draw.x04 = D_00303550;
+    if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
+        draw.x08 = *(u16 *)(mdl + 0x16);
+    } else {
+        draw.x08 = *(u16 *)((u8 *)k + 0x20);
+    }
+    draw.x0A = 0;
+    draw.x0C = 0;
+    draw.x10 = (s32)(w->f4 * 65536.0f);
+    draw.x14 = (s32)(w->f10 * 65536.0f);
+    if (*(u8 *)((u8 *)k + 0x26) != 0) {
+        draw.x44 = base + (ctx->info->slot[3] + 0xA0);
+    } else {
+        draw.x44 = 0;
+    }
+    draw.x20 = mat1;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = mat0;
+    draw.x34 = D_006A3BCC;
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x1C = 0;
+    draw.x40 = 0;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 int func_0027C478(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
 {
