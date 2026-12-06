@@ -1798,7 +1798,220 @@ INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", func_00264B20);
 void func_002653D8(void) {
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", eiAbmCalc);
+extern s32 D_00327910;
+extern void func_0025AFA0(int);
+extern void func_00257A78(int, void *);
+extern void func_00260C08(void);
+extern void func_00260DD8(void);
+extern void func_00264108(void);
+extern void func_00263580(void);
+extern void func_00261288(void);
+extern void func_0025B160(void);
+extern void func_0025B108(void);
+extern void func_00262258(void);
+extern void func_00259E98(void);
+
+typedef void (*FnVoid265)(void);
+
+typedef struct LpaCalcView {
+    u8 pad0[0x11310];
+    u_long128 q11310;
+    u_long128 q11320;
+    u8 pad11330[0x10];
+    float f11340;
+    u8 pad11344[0xC];
+    u8 m11350[0x30];
+    float f11380;
+    float f11384;
+    float f11388;
+    float f1138C;
+    u8 m11390[0x40];
+    u8 m113D0[0x40];
+    u8 m11410[0x40];
+    u8 m11450[0x40];
+    u8 m11490[0xC8];
+    FnVoid265 fn11558;
+    u8 pad1155C[0xC];
+    u8 b11568;
+    u8 b11569;
+    u8 b1156A;
+    u8 pad1156B[5];
+    u8 b11570;
+    u8 b11571;
+    u8 b11572;
+    u8 pad11573[4];
+    u8 b11577;
+    u8 pad11578[6];
+    s16 h1157E;
+    s16 h11580;
+    u8 pad11582[0x16];
+    float f11598;
+    float f1159C;
+    float f115A0;
+    float f115A4;
+    u8 pad115A8[4];
+    float f115AC;
+    float f115B0;
+    float f115B4;
+    float f115B8;
+    u8 pad115BC[0x64];
+    u8 pad11620[0x2C];
+    s32 w1164C;
+    s32 w11650;
+    s32 w11654;
+} LpaCalcView;
+
+#define LPC ((LpaCalcView *)lpamng)
+
+void eiAbmCalc(void) __attribute__((register_precision(s3, 128)));
+void eiAbmCalc(void)
+{
+    Vec4 v0;
+    Vec4 v1;
+
+    D_00327910 = 1;
+    LPA(u_long128, 0x11320) = LPA(u_long128, 0x11310);
+    if (LPC->b11568 == 0) {
+        func_0025AFA0(6);
+    }
+    if (LPC->b11568 < 0x15) {
+        LpaCalcView *p = LPC;
+        s32 t = p->b11568;
+        if (t <= 0) {
+            p->f11598 = 0.0f;
+        } else if (t < 0xF) {
+            p->f11598 = (float)t / 15.0f;
+        } else {
+            p->f11598 = 1.0f;
+        }
+        p = LPC;
+        {
+            float f = p->f11598;
+            p->f115A0 = f;
+            p->f1159C = f;
+        }
+        t = p->b11568 - 10;
+        if (t <= 0) {
+            p->f115A4 = 0.0f;
+            p->b11569 = 0;
+        } else if (t < 10) {
+            float f = (float)t / 10.0f;
+            p->f115A4 = f;
+            p->b11569 = (u8)(s32)(f * 128.0f);
+        } else {
+            p->b11569 = 0x80;
+            p->f115A4 = 1.0f;
+        }
+        LPC->b11568++;
+    } else {
+        func_00257A78(0, LPC->pad11620);
+        if (D_006A391C[12].a.req.id < 0 || LPC->h11580 > 0) {
+            func_00260C08();
+        }
+        if (D_006A391C[12].a.req.id < 0 || LPC->h1157E > 0) {
+            func_00260DD8();
+        }
+        if (D_006A391C[12].a.req.id < 0) {
+            func_00264108();
+        } else {
+            if (D_006A391C[12].a.req.id == 7) {
+                func_00263580();
+                if (LPC->fn11558 == func_00261288) {
+                    LPC->fn11558();
+                    goto after_25B160;
+                }
+            }
+            func_0025B160();
+        }
+after_25B160:
+        func_0025B108();
+    }
+    func_00262258();
+    LPC->w1164C++;
+    LPC->w11650++;
+    LPC->w11654++;
+    if (LPC->w11654 >= 0x65) {
+        LPC->w11654 = 0x64;
+    }
+    func_002DD0B0(&v0, &LPC->q11310);
+    v1.x = 256.0f;
+    v1.y = 208.0f;
+    v1.z = 0.0f;
+    v1.w = 1.0f;
+    func_002DD068(&v1, &v1, 1.0f / LPC->f11340);
+    if (v0.x < LPC->f115AC + 128.0f + v1.x) {
+        if (LPC->b11570 != 1) {
+            LPC->b11570 = 1;
+            if (LPC->b1156A == 0) {
+                LPC->b11572 = 1;
+            }
+        }
+    } else if (LPC->f115B4 - 128.0f - v1.x < v0.x) {
+        if (LPC->b11570 != 0) {
+            LPC->b11570 = 0;
+            if (LPC->b1156A == 0) {
+                LPC->b11572 = 1;
+            }
+        }
+    }
+    v1.x = 256.0f;
+    v1.y = 208.0f;
+    v1.z = 96.0f;
+    v1.w = 1.0f;
+    func_002DD068(&v1, &v1, 1.0f / LPC->f11340);
+    v1.x -= v1.z;
+    v1.y -= v1.z;
+    {
+        float minX = LPC->f115AC + v1.x;
+        float maxX = LPC->f115B4 - v1.x;
+        if (maxX < minX) {
+            v0.x = 0.0f;
+        } else if (v0.x < minX) {
+            v0.x = minX;
+        } else if (maxX < v0.x) {
+            v0.x = maxX;
+        }
+    }
+    {
+        float minY = LPC->f115B0 + v1.y;
+        float maxY = LPC->f115B8 - v1.y;
+        if (maxY < minY) {
+            v0.y = 0.0f;
+        } else if (v0.y < minY) {
+            v0.y = minY;
+        } else if (maxY < v0.y) {
+            v0.y = maxY;
+        }
+    }
+    pppGetRotMatrixXYZ(LPC->m11350, LPC->pad11330);
+    func_002DD0C0(LPC->m11410, LPC->m11350);
+    func_002DCE38(LPC->m11490, LPC->m11450, LPC->m11410);
+    {
+        u8 *m = LPC->m11350;
+        float *s = &LPC->f11340;
+        VU0_LQC2(9, 0x0, s);
+        VU0_LQC2(10, 0x0, m);
+        VU0_LQC2(11, 0x10, m);
+        VU0_LQC2(12, 0x20, m);
+        VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+        VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
+        VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
+        VU0_SQC2(10, 0x0, m);
+        VU0_SQC2(11, 0x10, m);
+        VU0_SQC2(12, 0x20, m);
+    }
+    v0.w = 1.0f;
+    func_002DCE08(&LPC->f11380, LPC->m11350, &v0);
+    LPC->f11380 = -LPC->f11380;
+    LPC->f11384 = -LPC->f11384;
+    LPC->f11388 = -LPC->f11388 + 512.0f;
+    func_002DCE38(LPC->m113D0, LPC->m11390, LPC->m11350);
+    if (LPC->b11577 != 0) {
+        func_00259E98();
+        LPC->b11577 = 0;
+    }
+    LPC->b1156A = 0;
+}
 
 int func_002659F8(void) /* DEBT(TYPE): funcs.h says int; nothing is returned */
 {
