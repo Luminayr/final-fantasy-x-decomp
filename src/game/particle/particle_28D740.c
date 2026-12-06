@@ -116,7 +116,109 @@ void func_0028DEB8(char *base, ScriptCtx *ctx)
 
 INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028DEE8);
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028E148);
+#define VU0_MUL_MAT4(m_ptr, src_m, dst_m) do { \
+        VU0_LQC2(28, 0, (m_ptr)); \
+        VU0_LQC2(29, 0x10, (m_ptr)); \
+        VU0_LQC2(30, 0x20, (m_ptr)); \
+        VU0_LQC2(31, 0x30, (m_ptr)); \
+        VU0_LQC2(24, 0, (src_m)); \
+        VU0_LQC2(25, 0x10, (src_m)); \
+        VU0_LQC2(26, 0x20, (src_m)); \
+        VU0_LQC2(27, 0x30, (src_m)); \
+        VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x"); \
+        VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y"); \
+        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z"); \
+        VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w"); \
+        VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x"); \
+        VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y"); \
+        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z"); \
+        VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w"); \
+        VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x"); \
+        VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y"); \
+        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z"); \
+        VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w"); \
+        VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
+        VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
+        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
+        VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w"); \
+        VU0_SQC2(24, 0, (dst_m)); \
+        VU0_SQC2(25, 0x10, (dst_m)); \
+        VU0_SQC2(26, 0x20, (dst_m)); \
+        VU0_SQC2(27, 0x30, (dst_m)); \
+    } while (0)
+
+void func_0028E148(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    Vec4 mat[4];
+    register s32 slot0 __asm__("$2") = ctx->info->slot[0];
+    register u8 *p20 __asm__("$6") = param + 0x20;
+    register u8 *mng __asm__("$7") = (u8 *)ppvMng;
+    register u8 *b10 __asm__("$5") = base + 0x10;
+    register u8 *dst __asm__("$9") = base + (slot0 + 0xA0);
+
+    __asm__ volatile("" : "+r"(p20), "+r"(b10), "+r"(dst));
+    VU0_LQC2(9, 0, p20);
+    VU0_LQC2(10, 0, b10);
+    VU0_LQC2(11, 0x10, b10);
+    VU0_LQC2(12, 0x20, b10);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
+    VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
+    VU0_SQC2(10, 0, mat);
+    VU0_SQC2(11, 0x10, mat);
+    VU0_SQC2(12, 0x20, mat);
+    *(u_long128 *)&mat[3] = *(u_long128 *)(base + 0x40);
+
+    switch (*(u8 *)(param + 0x30)) {
+    case 0:
+        {
+            register u8 *p10 __asm__("$4") = param + 0x10;
+            register Vec4 *m3 __asm__("$3") = &mat[3];
+            __asm__ volatile("" : "+r"(p10), "+r"(m3));
+            VU0_LQC2(10, 0, m3);
+            VU0_LQC2(11, 0, p10);
+            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
+            VU0_SQC2(10, 0, m3);
+            VU0_MUL_MAT4(D_006A39B0, mat, mat);
+        }
+        break;
+    case 1:
+        {
+            register u8 *p10 __asm__("$3");
+            register Vec4 *m3 __asm__("$2");
+            VU0_MUL_MAT4(D_006A39B0, mat, mat);
+            p10 = param + 0x10;
+            m3 = &mat[3];
+            __asm__ volatile("" : "+r"(p10), "+r"(m3));
+            VU0_LQC2(10, 0, m3);
+            VU0_LQC2(11, 0, p10);
+            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
+            VU0_SQC2(10, 0, m3);
+        }
+        break;
+    case 2:
+        {
+            register u8 *p10 __asm__("$5");
+            register u8 *mng60 __asm__("$4");
+            register Vec4 *m3 __asm__("$3");
+            VU0_MUL_MAT4(D_006A3930, mat, mat);
+            p10 = param + 0x10;
+            mng60 = mng + 0x60;
+            m3 = &mat[3];
+            __asm__ volatile("" : "+r"(p10), "+r"(mng60), "+r"(m3));
+            VU0_LQC2(10, 0, p10);
+            VU0_LQC2(11, 0, mng60);
+            VU0_LQC2(12, 0, mng60);
+            VU0_OP("vmul.xyz $vf10, $vf10, $vf11");
+            VU0_OP("vadd.xyz $vf12, $vf12, $vf10");
+            VU0_SQC2(12, 0, m3);
+            VU0_MUL_MAT4(D_006A3970, mat, mat);
+        }
+        break;
+    }
+
+    VU0_MUL_MAT4(D_006A3A70, mat, dst);
+}
 
 void func_0028E4A0(u8 *base, u8 *param, ScriptCtx *ctx)
 {
