@@ -200,7 +200,53 @@ int opf_sph(void *a0, int a1)
     return a1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opf_2B0FC0", func_002B1500);
+int func_002B1500(void *a0, int a1)
+{
+    register u8 *s0 __asm__("$16") = *(u8 **)((u8 *)a0 + 0x220);
+    u8 *s1 = (u8 *)a0 + 0x300;
+    u8 *t1;
+    u8 *t2;
+    register u8 *dst __asm__("$5");
+    register u8 *p1 __asm__("$18");
+    register u8 *p2 __asm__("$4");
+    register u64 q __asm__("$2");
+    register u32 z __asm__("$2");
+
+    {
+        s16 idx1 = *(s16 *)(s0 + 0xA0);
+        register u8 *r5 __asm__("$5") = s0;
+        __asm__("" : "+r"(r5) : "r"(idx1));
+        t1 = (u8 *)opus_no_get(s1, r5, idx1);
+    }
+    {
+        register int idx2 __asm__("$6") = *(s16 *)(s0 + 0xA2);
+        register u8 *r5 __asm__("$5");
+        __asm__("" : "+r"(t1) : "r"(idx2));
+        r5 = s0;
+        __asm__("" : "+r"(r5) : "r"(t1));
+        t2 = (u8 *)opus_no_get(s1, r5, idx2);
+    }
+    dst = s0 + 0x90;
+    __asm__ volatile("" : "+r"(dst));
+    p1 = t1 + 0x90;
+    p2 = t2 + 0x90;
+    s0 += 0x40;
+    __asm__ volatile("" : "+r"(p1), "+r"(p2), "+r"(s0));
+    q = 0x3B800000;
+    VU0_LQC2(20, 0, s0);
+    VU0_LQC2(22, 0, p1);
+    VU0_LQC2(23, 0, p2);
+    VU0_QMTC2_NI(31, q);
+    VU0_OP("vsub.xyz $vf30, $vf23, $vf22");
+    VU0_OP("vmulx.xyz $vf30, $vf30, $vf20x");
+    VU0_OP("vmulx.xyz $vf30, $vf30, $vf31x");
+    VU0_OP("vadd.xyz $vf30, $vf30, $vf22");
+    VU0_QMFC2_NI(q, 30);
+    *(u64 *)dst = q;
+    MMI_OP2Z("pextuw", z, q);
+    *(u32 *)(dst + 8) = z;
+    return a1;
+}
 
 int func_002B15B0(void *a0, int a1)
 {

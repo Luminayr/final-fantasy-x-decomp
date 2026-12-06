@@ -166,7 +166,57 @@ OppCmd16 *opp_anmm_scale(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
     return p + 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE620);
+OppCmd16 *func_002AE620(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
+{
+    register u32 idx __asm__("$9") = o->h21A & 0x7000;
+    register s16 *tbl __asm__("$10") = D_00373720;
+    register s32 arg __asm__("$11") = p->arg;
+    register u32 c2 __asm__("$3");
+    register u32 c3 __asm__("$4");
+    register u32 c4 __asm__("$5");
+    register s64 r __asm__("$8");
+    register s32 rv __asm__("$8");
+    u16 *dst;
+
+    __asm__("" : "+r"(idx), "+r"(tbl), "+r"(arg));
+    VU0_QMTC2_NI(30, arg);
+    c2 = 0x40000000;
+    __asm__ volatile("" : "+r"(c2));
+    c3 = 0x40400000;
+    __asm__ volatile("" : "+r"(c3));
+    c4 = 0x3FF19120;
+    __asm__ volatile("" : "+r"(c4));
+    VU0_OP("vrnext.xyzw $vf31, R");
+    VU0_OP("vitof0.xyzw $vf30, $vf30");
+    VU0_QMTC2_NI(29, c2);
+    VU0_QMTC2_NI(28, c3);
+    VU0_QMTC2_NI(27, c4);
+    VU0_OP("vmul.x $vf31, $vf31, $vf29");
+    VU0_OP("vsubx.w $vf25, $vf31, $vf27x");
+    VU0_OP("vsub.x $vf31, $vf31, $vf28");
+    VU0_OP("vmul.x $vf30, $vf31, $vf30");
+    VU0_OP("vftoi0.x $vf30, $vf30");
+    VU0_QMFC2_NI(r, 30);
+    VU0_OP("vrinit R, $vf25w");
+    rv = r;
+    __asm__("" : "+r"(idx) : "r"(rv));
+    idx >>= 11;
+    rv = (s16)rv;
+    {
+        register s32 off __asm__("$4");
+        register OppCmd16 *p6 __asm__("$6") = p;
+        register OppCmd16 *ret __asm__("$2");
+        idx += (u32)tbl;
+        off = *(s16 *)idx;
+        __asm__("" : "+r"(p6) : "r"(off));
+        ret = p6 + 1;
+        __asm__("" : "+r"(off) : "r"(ret));
+        dst = (u16 *)(w + off);
+        rv += *dst;
+        *dst = rv;
+        return ret;
+    }
+}
 
 OppCmdRgba *opp_anmm_rgba(AnimCtx *o, int b, OppCmdRgba *p, AnimWork *w)
 {
@@ -221,7 +271,57 @@ u8 *opp_anmm_jloop(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
     return (u8 *)(p + 1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE7B0);
+OppCmd16 *func_002AE7B0(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
+{
+    register u32 idx __asm__("$9") = o->h21A & 0x7000;
+    register s16 *tbl __asm__("$10") = D_00373720;
+    register s32 arg __asm__("$11") = p->arg;
+    register u32 c2 __asm__("$3");
+    register u32 c3 __asm__("$4");
+    register u32 c4 __asm__("$5");
+    register s64 r __asm__("$8");
+    register s32 rv __asm__("$8");
+    u16 *dst;
+
+    __asm__("" : "+r"(idx), "+r"(tbl), "+r"(arg));
+    VU0_QMTC2_NI(30, arg);
+    c2 = 0x40000000;
+    __asm__ volatile("" : "+r"(c2));
+    c3 = 0x40400000;
+    __asm__ volatile("" : "+r"(c3));
+    c4 = 0x3FF19120;
+    __asm__ volatile("" : "+r"(c4));
+    VU0_OP("vrnext.xyzw $vf31, R");
+    VU0_OP("vitof0.xyzw $vf30, $vf30");
+    VU0_QMTC2_NI(29, c2);
+    VU0_QMTC2_NI(28, c3);
+    VU0_QMTC2_NI(27, c4);
+    VU0_OP("vmul.x $vf31, $vf31, $vf29");
+    VU0_OP("vsubx.w $vf25, $vf31, $vf27x");
+    VU0_OP("vsub.x $vf31, $vf31, $vf28");
+    VU0_OP("vmul.x $vf30, $vf31, $vf30");
+    VU0_OP("vftoi0.x $vf30, $vf30");
+    VU0_QMFC2_NI(r, 30);
+    VU0_OP("vrinit R, $vf25w");
+    rv = r;
+    __asm__("" : "+r"(idx) : "r"(rv));
+    idx >>= 11;
+    rv = (s16)rv;
+    {
+        register s32 off __asm__("$4");
+        register OppCmd16 *p6 __asm__("$6") = p;
+        register OppCmd16 *ret __asm__("$2");
+        idx += (u32)tbl;
+        off = *(s16 *)idx;
+        __asm__("" : "+r"(p6) : "r"(off));
+        ret = p6 + 1;
+        __asm__("" : "+r"(off) : "r"(ret));
+        dst = (u16 *)(w + off);
+        rv += *dst;
+        *dst = rv;
+        return ret;
+    }
+}
 
 #include "vu0.h"
 
@@ -308,7 +408,63 @@ OppCmdCopy *func_002AE960(OppAnimCtx *o, s32 arg1, OppCmdCopy *p, u8 *w) {
     return p + 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AE9E0);
+s16 *func_002AE9E0(void *o, void *r, s16 *p, u8 *w)
+{
+    register s16 *t0 __asm__("$8") = p;
+    register u8 *a3 __asm__("$7") = w;
+    register int cnt __asm__("$6");
+    register int base __asm__("$9");
+    register u8 *p4 __asm__("$3");
+
+    __asm__("" : "+r"(t0));
+    cnt = t0[2];
+    __asm__("" : "+r"(t0) : "r"(cnt));
+    base = t0[1];
+    __asm__("" : "+r"(a3) : "r"(base));
+    p4 = *(u8 **)(a3 + 4);
+    if (cnt == -1) {
+        register int n __asm__("$2") = *(u16 *)(p4 + 4);
+        n -= base;
+        cnt = (s16)n;
+    }
+    if (cnt != 0) {
+        register u32 c1 __asm__("$3");
+        register u32 c2 __asm__("$5");
+        register s32 res __asm__("$10");
+        VU0_QMTC2_NI(30, cnt);
+        c1 = 0x3F800000;
+        __asm__ volatile("" : "+r"(c1));
+        c2 = 0x3FF19120;
+        __asm__ volatile("" : "+r"(c2));
+        VU0_OP("vrnext.xyzw $vf31, R");
+        VU0_OP("vitof0.x $vf30, $vf30");
+        VU0_QMTC2_NI(29, c1);
+        VU0_QMTC2_NI(27, c2);
+        VU0_OP("vsub.x $vf31, $vf31, $vf29");
+        VU0_OP("vsubx.w $vf25, $vf31, $vf27x");
+        VU0_OP("vmul.x $vf30, $vf31, $vf30");
+        VU0_OP("vftoi0.x $vf30, $vf30");
+        VU0_QMFC2_NI(res, 30);
+        VU0_OP("vrinit R, $vf25w");
+        cnt = res;
+        __asm__("" : "+r"(cnt));
+        cnt = (s16)cnt;
+    }
+    {
+        register int one __asm__("$2") = 1;
+        register int sum __asm__("$3");
+        __asm__("" : "+r"(one));
+        sum = base + cnt;
+        a3[0xA] = one;
+        __asm__("" : "+r"(sum) : "r"(one));
+        {
+            register s16 *ret __asm__("$2") = t0 + 3;
+            __asm__("" : "+r"(a3) : "r"(ret));
+            a3[0xB] = sum;
+            return ret;
+        }
+    }
+}
 
 int _m2c_opp_anmm_fin_en_bone5_func_002B3D68(int n) __asm__("func_002B3D68");
 float _m2c_opp_anmm_fin_en_bone5_func_002B3DF8(float range) __asm__("func_002B3DF8");
