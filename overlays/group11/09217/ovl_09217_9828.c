@@ -1,4 +1,4 @@
-/* PAL 0x01B09828, WIP. Recovered Antigravity effect dispatcher. */
+/* PAL 0x01B09828, container 09217. Antigravity effect dispatcher. */
 #include "common.h"
 
 typedef struct {
@@ -386,8 +386,9 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                     msg.w[0] = (u32)(D_01B07910 + j * 0x60);
                     func_01B0A550(&msg);
                     if (msg.w[1] != 0) {
+                        u8 *s1_tmp;
                         u8 *s0 = D_01B08240 + j * 0x30;
-                        u8 *s1 = D_01B086C0 + j * 0x150;
+                        u8 *s1 = s1_tmp = D_01B086C0 + j * 0x150;
                         u8 *s2 = D_01B080A0 + j * 0x50;
                         {
                             register u32 tmp __asm__("$3") = (u32)D_01B00AD8;

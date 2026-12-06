@@ -114,11 +114,17 @@ again:
             ((u8 *)&args)[4] = 255;
             func_01B04258(&args);
         }
-        args.node = D_01B00E80;
-        args.parent = D_01B00928;
-        args.pC = (void *)0xFF;
-        args.p8 = p950;
-        func_01B034C8(&args);
+        {
+            register void *a0p __asm__("$4");
+            args.node = D_01B00E80;
+            args.parent = D_01B00928;
+            a0p = &args;
+            __asm__ volatile("" : "+r"(a0p));
+            args.pC = (void *)0xFF;
+            __asm__ volatile("" : : "m"(args.pC));
+            args.p8 = p950;
+            func_01B034C8(a0p);
+        }
         args.p8 = st->node;
         args.node = p1460;
         args.parent = D_01B00908;

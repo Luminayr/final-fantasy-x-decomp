@@ -220,8 +220,8 @@ static __inline__ void update_particles(Visit *ctx)
                 }
                 func_002DD0B0(&vec192, sample);
                 scale = p->pos[0].w;
-                mat[1][1] = scale;
                 mat[2][2] = scale;
+                mat[1][1] = scale;
                 mat[0][0] = scale;
                 func_002DD020(&vec176, &vec192, &node->pos[i]);
                 vec176.w = 1.0f;
@@ -229,7 +229,7 @@ static __inline__ void update_particles(Visit *ctx)
                 mat[3][2] -= 10.0f;
                 func_002DCE38(dst_mat, D_01B00A70, mat);
                 sprite.out = func_002CD590((u8 *)sheet + entry->offset, &sprite);
-                __asm__("" : "+r"(step_flag));
+                __asm__("" : "+r"(step_flag) : "m"(mat[3][2]));
                 anim->timer += step_flag << 9;
                 if (anim->timer >= entry->duration) {
                     anim->timer -= entry->duration;
