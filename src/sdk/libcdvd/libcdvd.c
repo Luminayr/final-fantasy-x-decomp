@@ -442,7 +442,122 @@ int func_002E12B0(int cmd)
     return 1;
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libcdvd/libcdvd", func_002E1420);
+/*
+ * Adapted from the ICO decompilation (third-party code; notice below).
+ *
+ * func_002E1420 (sceCdInit) is adapted from the ICO decompilation's
+ * sce/libcdvd/cdvd000.c: renamed to this project's names and written with this
+ * unit's existing declarations.
+ * The notice applies to these parts only; it does not relicense the rest of
+ * this file or the repository.
+ *
+ * Source: https://github.com/nathanialf/ico.git, commit 5ebb9a4bd285ff63dac17ad5689a41c1a8663442,
+ * LICENSE sha256 5863dd400e983ed3da8f00cca4ed44da13df942968a806a6d7834d2f7ca3547a
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 the ico decompilation contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+int func_002E1420(int mode)
+{
+    int *p;
+    int ver;
+    int r;
+    int w;
+    int type;
+    int v1;
+    int v2;
+
+    if (func_002E1240(1) != 0) {
+        return 0;
+    }
+    func_002FAC88(0);
+    D_0078D610 = func_002F82D0();
+    *(volatile int *)&D_005663E4 = 1;
+    /* DEBT(ORDER): D_005663FC is reset after D_0056640C to match the original's store schedule */
+    D_00566400 = -1;
+    D_005663F8 = -1;
+    D_00566408 = -1;
+    D_00566404 = -1;
+    D_0056640C = -1;
+    D_005663FC = -1;
+    /* DEBT(FAKE): volatile only so that this store keeps its place in the first scheduling pass */
+    *(volatile int *)&D_005663F4 = 0;
+    D_00566410++;
+    while (1) {
+        r = func_002FB2F8(D_0078D828, 0x80000592, 0);
+        if (r < 0) {
+            if (D_005663D0 > 0) {
+                func_002FA4E0(D_00576D00, r, D_00566410);
+            }
+            w = 0x100000;
+            while (w--) {
+            }
+            continue;
+        }
+        if (D_0078D828[9] != 0) {
+            D_0078D880[0] = mode;
+            D_0056640C = 0;
+            func_002FABD8(D_0078D880, 4);
+            p = D_005675C0;
+            if (func_002FB4C8(D_0078D828, 0, 0, D_0078D880, 4, p, 16, 0, 0) < 0) {
+                *(volatile int *)&D_005663E4 = 0;
+                return 0;
+            }
+            break;
+        }
+        w = 0x100000;
+        while (w--) {
+        }
+    }
+    v1 = *(int *)((int)(p + 1) | 0x20000000);
+    v2 = *(int *)((int)(p + 2) | 0x20000000);
+    type = *(int *)((int)(p + 3) | 0x20000000);
+    ver = 1;
+    if (type == 0xFF) {
+    } else if (type == 0xFE) {
+        D_005663D0 = 1;
+    } else if (v1 / 256 < 2 || v2 / 256 < 2) {
+        ver = 2;
+    }
+    *(volatile int *)&D_005663E4 = 0;
+    switch (mode) {
+    case 5:
+        if (D_005663D0 > 0) {
+            func_002FA4E0(D_00576D20);
+        }
+        func_002E0B00();
+        *(volatile int *)&D_005663E8 = -1;
+        *(volatile int *)&D_005663EC = -1;
+        *(volatile int *)&D_005663E0 = -1;
+        break;
+    case 0:
+    case 1:
+    default:
+        func_002E0A68();
+        func_002E0C30();
+        break;
+    }
+    return ver;
+}
 
 int func_002E1700(int mode)
 {
