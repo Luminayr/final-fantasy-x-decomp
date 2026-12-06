@@ -259,7 +259,68 @@ void func_0028DEB8(char *base, ScriptCtx *ctx)
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028DEE8);
+void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    MdDrawParam28D draw;
+    float *work = (float *)(base + (ctx->info->slot[2] + 0xA0));
+    u8 *mdl;
+
+    if (D_006A3BC4 == 0) {
+        work[1] += work[2];
+        work[4] += work[5];
+        work[0] += work[1];
+        work[3] += work[4];
+        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
+            work[0] += *(float *)(param + 0x8);
+            work[1] += *(float *)(param + 0xC);
+            work[2] += *(float *)(param + 0x10);
+            work[3] += *(float *)(param + 0x14);
+            work[4] += *(float *)(param + 0x18);
+            work[5] += *(float *)(param + 0x1C);
+        }
+    }
+    if (*(u32 *)(param + 4) == 0xFFFF) {
+        return;
+    }
+    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
+    draw.flags = 0;
+    if (param[0x20] & 2) {
+        draw.flags = 4;
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags = 0xC;
+        }
+    } else {
+        if (param[0x20] & 1) {
+            draw.flags = 0x80;
+        }
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags |= 8;
+        }
+    }
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x0A = 0;
+    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x10.w.a = (s32)(work[0] * 65536.0f);
+    draw.x10.w.b = (s32)(work[3] * 65536.0f);
+    draw.x04 = D_00303550;
+    draw.x0C = 0;
+    draw.x40 = 0;
+    draw.x20 = draw.x44 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = base + 0x10;
+    draw.x34 = D_006A3BCC;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 #define VU0_MUL_MAT4(m_ptr, src_m, dst_m) do { \
         VU0_LQC2(28, 0, (m_ptr)); \
