@@ -794,7 +794,152 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_29DC40", opu_v_etc);
+extern void func_001AF2E8(void *);
+extern float func_002965F8(s32, s32);
+extern void func_00296640(s32, s32);
+extern void *jtbl_00373518[];
+extern void op_unit_m(void *);
+extern void op_rt_m_6(void *, void *, void *, void *, s32);
+extern void func_002B5880(void *, void *, void *);
+extern float _opu_MsGetChrBtlPosHeight(s32) __asm__("MsGetChrBtlPosHeight");
+extern float Sg_GetSuimen(void);
+extern void func_002A06A0(s32, void *);
+
+u16 *opu_v_etc(ScriptThread *th, u16 *pc)
+{
+    ScriptSub *sub = th->sub;
+    float y;
+
+    switch ((s16)th->flags & 0xF000) {
+    case 0x0000:
+        func_002967E8(th, pc);
+        pc += 1;
+        func_001AF2E8(th);
+        *(float *)((u8 *)sub + 0x44) = *(float *)((u8 *)th + 4) * 16.0f;
+        *(float *)((u8 *)sub + 0x94) = *(float *)((u8 *)th + 4);
+        break;
+    case 0x1000:
+        {
+            u8 *base = (u8 *)sub + 0x30;
+            float *dst;
+            __asm__("" : "+r"(base));
+            dst = (float *)(base + ((s16)pc[1] << 2));
+            y = func_002965F8(sub->b18, *(s8 *)((u8 *)th + 0x21E));
+            func_00296640(sub->b18, *(s8 *)((u8 *)th + 0x21E));
+            y *= (float)pc[2];
+            y *= 0.0625f;
+            pc += 3;
+            *dst = y;
+        }
+        break;
+    case 0x2000:
+        ((void (*)(ScriptThread *, u16 *))jtbl_00373518[*(u8 *)((u8 *)sub + 0xBA)])(th, pc);
+        pc += 1;
+        break;
+    case 0x3000:
+        {
+            u8 *bpc = (u8 *)pc;
+            void *m40;
+            float *p0 = (float *)((u8 *)sub + (s8)bpc[10]);
+            float *p1 = (float *)((u8 *)sub + (s8)bpc[11]);
+            float *p2 = (float *)((u8 *)sub + (s8)bpc[12]);
+            float *q0, *q1, *q2;
+            s16 s0, s1, s2;
+            *(float *)((u8 *)th + 0) = *p0;
+            *(float *)((u8 *)th + 4) = *p1;
+            *(float *)((u8 *)th + 8) = *p2;
+            MMI_SQ_ZERO(0x10, th);
+            m40 = (u8 *)th + 0x40;
+            op_unit_m(m40);
+            op_rt_m_6(m40, m40, th, (u8 *)th + 0x10, (s16)pc[1]);
+            s0 = (s16)pc[2];
+            s1 = (s16)pc[3];
+            s2 = (s16)pc[4];
+            *(float *)((u8 *)th + 0x20) = (float)s0;
+            *(float *)((u8 *)th + 0x24) = (float)s1;
+            *(float *)((u8 *)th + 0x28) = (float)s2;
+            func_002B5880((u8 *)th + 0x30, m40, (u8 *)th + 0x20);
+            q0 = (float *)((u8 *)sub + (s8)bpc[13]);
+            q1 = (float *)((u8 *)sub + (s8)bpc[14]);
+            q2 = (float *)((u8 *)sub + (s8)bpc[15]);
+            *q0 += *(float *)((u8 *)th + 0x30);
+            *q1 += *(float *)((u8 *)th + 0x34);
+            *q2 += *(float *)((u8 *)th + 0x38);
+            pc += 8;
+            func_002B5978((u8 *)sub + 0x90, (u8 *)sub + 0x40, 0.0625f);
+        }
+        break;
+    case 0x4000:
+        func_002967E8(th, pc);
+        pc += 1;
+        y = _opu_MsGetChrBtlPosHeight(sub->b18);
+        *(float *)((u8 *)sub + 0x94) = y;
+        *(float *)((u8 *)sub + 0x44) = y * 16.0f;
+        break;
+    case 0x5000:
+        {
+            register u8 *pBC __asm__("$2") = *(u8 **)((u8 *)sub + 0xBC);
+            register u8 *base __asm__("$6") = pBC + 0x10;
+            register s32 n1 __asm__("$5") = (s32)*(u16 *)(pBC + 6) - 1;
+            register s32 n2 __asm__("$3") = (s32)*(u16 *)(pBC + 4);
+            register s32 idx __asm__("$4") = n1 % n2;
+            register u8 *entry __asm__("$6");
+            register u32 f16 __asm__("$2");
+            __asm__("" : "+r"(idx));
+            entry = base + (idx << 4);
+            __asm__ volatile("" : "+r"(entry));
+            f16 = 0x41800000;
+            VU0_QMTC2_NI(28, f16);
+            VU0_LQC2(31, 0, entry);
+            VU0_LQC2(30, 0x90, sub);
+            VU0_LQC2(29, 0x60, sub);
+            VU0_OP("vsub.xyz $vf29, $vf30, $vf31");
+            VU0_OP("vmulx.xyz $vf29, $vf29, $vf28x");
+            VU0_SQC2(29, 0x60, sub);
+            pc += 2;
+        }
+        break;
+    case 0x6000:
+        {
+            register u64 v __asm__("$2");
+            register u32 w __asm__("$2");
+            func_002967E8(th, pc);
+            func_001AF2E8(th);
+            VU0_LQC2(31, 0, th);
+            VU0_QMFC2_NI(v, 31);
+            *(u64 *)((u8 *)sub + 0x90) = v;
+            __asm__ volatile("" ::: "memory");
+            MMI_OP2("pexew", w, v);
+            *(u32 *)((u8 *)sub + 0x98) = w;
+            __asm__ volatile("" ::: "memory");
+            pc += 1;
+            func_002B5978((u8 *)sub + 0x40, th, 16.0f);
+        }
+        break;
+    case 0x7000:
+        pc += 1;
+        y = Sg_GetSuimen();
+        *(float *)((u8 *)sub + 0x94) = y;
+        *(float *)((u8 *)sub + 0x44) = y * 16.0f;
+        break;
+    case 0x8000:
+        {
+            u8 *eff = (u8 *)owu_eff_status + (*(u16 *)((u8 *)sub + 0x14) << 5);
+            register s32 n __asm__("$3");
+            func_002A06A0(eff[0x10], th);
+            n = (s16)pc[1];
+            y = (float)n;
+            y *= 0.0625f;
+            if (op_length_get((u8 *)sub + 0x90, th) >= y) {
+                pc = (u16 *)((u8 *)pc + (s16)pc[2]);
+            } else {
+                pc += 3;
+            }
+        }
+        break;
+    }
+    return pc;
+}
 
 u16 *func_0029FAC0(ScriptThread *th, u16 *pc)
 {
