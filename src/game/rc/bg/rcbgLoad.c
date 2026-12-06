@@ -94,7 +94,85 @@ void rcbgSceneChkLayer(S2Table *t) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgLoad", rcbgSceneChkSortLayer);
+void rcCalcTex0Prm(int w, int h, int a, int b, u32 *out);
+
+void rcbgSceneChkSortLayer(S2Table *t) {
+    register int overflow __asm__("$7") = 0;
+    int addr = 0;
+    S2TableEnt *e = t->ent;
+    int n = t->count;
+    S2TableEnt *e0 = e;
+    int i;
+
+    for (i = 0; i < n; i++, e++) {
+        if (e->w0 & 0x10) {
+            register int w0 __asm__("$4");
+            register int neg1 __asm__("$6");
+            int w;
+            register int h __asm__("$2");
+            int sz;
+            int tmp;
+            register int cond __asm__("$5");
+            __asm__ volatile("");
+            w0 = *(int *)((u8 *)e + 4);
+            __asm__ volatile("" : "+r"(w0));
+            neg1 = -1;
+            __asm__("" : "+r"(neg1));
+            h = *(volatile int *)&e->w8;
+            __asm__ volatile("" : "+r"(h));
+            tmp = addr + 63;
+            __asm__("" : "+r"(neg1) : "r"(tmp));
+            cond = (addr > neg1);
+            __asm__("" : "+r"(w0) : "r"(cond));
+            w0 += 0x7F;
+            __asm__("" : "+r"(h) : "r"(w0));
+            h += 0x3F;
+            __asm__("" : "+r"(cond) : "r"(h));
+            if (cond) {
+                tmp = addr;
+            }
+            __asm__("" : "+r"(w0) : "r"(tmp));
+            w = w0 & ~0x7F;
+            __asm__("" : "+r"(h) : "r"(w));
+            h &= ~0x3F;
+            __asm__("" : "+r"(tmp) : "r"(h));
+            tmp >>= 6;
+            __asm__("" : "+r"(w) : "r"(tmp));
+            sz = w * h;
+            __asm__("" : "+r"(tmp) : "r"(sz));
+            *(s16 *)((u8 *)e + 0x34) = tmp;
+            if (overflow != 0) {
+                __asm__("");
+                sz >>= 2;
+            }
+            addr += sz;
+            if (overflow == 0 && addr > 0x67FFF) {
+                addr = 0xBC000;
+                *(s16 *)((u8 *)e + 0x34) = 0x2F00;
+                overflow = 1;
+            }
+        }
+    }
+    if (overflow == 0) {
+        addr = 0xBC000;
+    }
+    for (i = 0, e = e0; i < n; i++, e++) {
+        if (e->w0 & 0x10) {
+            s32 prm;
+            W3Img *pA0 = *(W3Img **)((u8 *)e + 0xA0);
+            W3Img *pBC = *(W3Img **)((u8 *)e + 0xBC);
+            *(s16 *)((u8 *)e + 0x36) = addr / 64;
+            rcCalcTex0Prm(*(int *)((u8 *)e + 4), e->w8, 0, 0, (u32 *)&prm);
+            addr += 0x100;
+            *(u64 *)((u8 *)pA0 + 0x18) = ((u64)*(u16 *)((u8 *)e + 0x34) << 32) | ((u64)(s64)prm << 48) | 0x1B00000000000000ULL;
+            *(u64 *)((u8 *)pBC + 0x18) = ((u64)*(u16 *)((u8 *)e + 0x36) << 32) | 0x0001000000000000ULL;
+            func_0019A1A0(pA0, 0);
+            func_00198CA8((W3Blk *)((u8 *)e + 0xB0), 0);
+            rcbgTrxDraw(pA0);
+            rcbgTrxDraw(pBC);
+        }
+    }
+}
 
 void rcbgSceneModelLoad(void *owner, W3Reader *r) {
     void *o = rcbgModelNew();
