@@ -802,7 +802,162 @@ void func_0028F3E8(char *base, ScriptCtx *ctx) {
     w->h0 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028F408);
+typedef struct {
+    u16 f00;
+    u16 flags;
+    u32 col;
+    u64 f08;
+    void *matA;
+    void *pkt;
+    u8 f18;
+    u8 pad19[3];
+    void *matB;
+    u32 pad20[4];
+} Draw28F408;
+
+typedef struct {
+    u16 time;
+    u16 frame;
+} Wk28F408;
+
+typedef struct {
+    s16 ofs;
+    s16 dur;
+    s8 flags;
+    u8 pad5[3];
+} ShpKey28F408;
+
+typedef struct {
+    u8 pad0[6];
+    s16 frames;
+    u8 pad8[8];
+    ShpKey28F408 keys[1];
+} ShpHdr28F408;
+
+typedef struct P28Node {
+    struct P28Node *next;
+    u8 pad4[8];
+    s32 wC;
+} P28Node;
+
+typedef struct P28List {
+    u8 pad0[4];
+    P28Node *head;
+    u8 pad8[4];
+    u16 count;
+} P28List;
+
+typedef struct P28Arg1 {
+    u8 pad0[0xC];
+    int b0 : 1;
+    u8 pad10[0x10];
+    s32 ofs20;
+} P28Arg1;
+
+typedef struct P28Arg2 {
+    u8 pad0[4];
+    u16 step4;
+    u8 pad6[6];
+    s32 *info;
+} P28Arg2;
+
+#define MUL_COL_28F408(dst_p, src_p, mng_p) { \
+        register void *_m __asm__("$2") = (mng_p); \
+        register void *_d __asm__("$3"); \
+        __asm__ volatile("" : : "r"(_m), "r"(src_p) : "memory"); \
+        _d = (dst_p); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(src_p), "r"(_m), "r"(_d) : "$8", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d) : "memory"); \
+    }
+
+void func_0028F408(P28List *a0, P28Arg1 *a1, P28Arg2 *a2, s32 a3)
+{
+    Draw28F408 draw;
+    P28Node *node;
+    s32 count;
+
+    node = a0->head;
+    switch (a1->b0) {
+    case 0:
+        count = a0->count;
+        {
+            u32 *colPtr = &draw.col;
+            do {
+                u8 **slot = (u8 **)((u8 *)node + a1->ofs20 + a3 * 4);
+                register u8 *p __asm__("$17") = *slot;
+                u8 *next = p + a2->step4;
+                s32 *info;
+                Wk28F408 *w;
+                u8 *colSrc;
+
+                if (*(s32 *)next == node->wC) {
+                    p = next;
+                    *slot = p;
+                }
+                info = a2->info;
+                w = (Wk28F408 *)((u8 *)node + (info[0] + 0xA0));
+                colSrc = (u8 *)node + (info[1] + 0xA0);
+                if (*(u32 *)(p + 4) != 0xFFFF) {
+                    u8 **entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(p + 4);
+                    ShpHdr28F408 *hdr;
+                    ShpKey28F408 *key;
+                    s32 ofs;
+
+                    draw.flags = 0x80;
+                    if (p[0xC] != 0) {
+                        draw.flags = 0x880;
+                    }
+                    if (p[0xD] != 0) {
+                        draw.flags |= 0x400;
+                    }
+                    if (p[0xE] != 0) {
+                        draw.matB = (u8 *)node + (info[3] + 0xA0);
+                    } else {
+                        draw.matB = 0;
+                    }
+                    draw.matA = (u8 *)node + 0x50;
+                    draw.f08 = 0;
+                    draw.f18 = 0;
+                    MUL_COL_28F408(colPtr, colSrc, (u8 *)ppvMng + 0x70);
+                    hdr = (ShpHdr28F408 *)*entry;
+                    key = &hdr->keys[w->frame];
+                    ofs = key->ofs;
+                    draw.pkt = D_006A3BCC;
+                    D_006A3BCC = (void *)func_002CD590((u8 *)hdr + ofs, &draw);
+                    if (D_006A3BC4 == 0) {
+                        w->time += *(u16 *)(p + 8);
+                        if (w->time >= key->dur) {
+                            u16 prev;
+                            w->time -= key->dur;
+                            prev = w->frame;
+                            w->frame++;
+                            if (w->frame >= hdr->frames) {
+                                if (key->flags & 0x80) {
+                                    w->time = 0;
+                                    __asm__("" : : : "memory");
+                                    w->frame = 0;
+                                } else {
+                                    w->frame = prev;
+                                    w->time = 0;
+                                }
+                            }
+                        }
+                    }
+                }
+                count--;
+                node = node->next;
+            } while (count != 0);
+        }
+        break;
+    }
+}
 
 void func_0028F650(ScriptWork *base, void *ev, ScriptCtx *ctx)
 {
