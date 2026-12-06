@@ -148,8 +148,213 @@ void func_00161B00(int idx, int a1, ChrParamSub *sub)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/tex_anim_old", chr_texanim_main_sub_old);
-INCLUDE_RODATA("build/ee_asm/game/chr/tex_anim_old/rodata", jtbl_0056B9E0);
+typedef struct {
+    s16 dur;
+    u8 img_idx;
+    u8 rand_dur;
+} TaOldKey;
+
+typedef struct {
+    s16 h00;
+    s16 h02;
+    s16 w;
+    s16 h;
+    s32 ofs;
+} TaOldTex;
+
+typedef struct {
+    s32 ofs;
+    s16 cnt;
+    s16 pad;
+} TaOldAnim;
+
+typedef struct {
+    float f00;
+    float f04;
+    s16 h08;
+    s16 h0A;
+    s16 h0C;
+    s16 h0E;
+    TaOldAnim anim[16];
+} TaOldData;
+
+typedef struct {
+    s32 w00;
+    s32 w04;
+    s16 h08, h0A, h0C, h0E, h10, h12;
+    s16 h14, h16, h18, h1A, h1C, h1E;
+    s16 h20, h22;
+    float f24, f28, f2C, f30;
+} TaOldEntF;
+
+void chr_texanim_main_sub_old(int idx)
+{
+    Rec78D898 *r;
+    u8 *hdr;
+    TexAnimWorkOldFull *w;
+    TaOldTex *tex_tbl;
+    int anim;
+    int i;
+    int cnt;
+    TaOldKey *keys;
+    TaOldKey *key;
+    TaOldTex *tex;
+
+    r = &D_0078D898[idx];
+    hdr = (u8 *)r->p00;
+    if (hdr == 0) {
+        return;
+    }
+    switch (*(s8 *)hdr) {
+    case 1:
+        break;
+    case 2:
+        w = (TexAnimWorkOldFull *)r->w04;
+        tex_tbl = (TaOldTex *)(hdr + *(s32 *)(hdr + 4));
+        anim = r->w08;
+        for (i = 0; i < w->w400.w; i++) {
+            register int mv __asm__("$16") = w->map.b[i];
+            if (mv != -1) {
+                TaOldData *dat = (TaOldData *)(hdr + *(s32 *)(hdr + 8));
+                TaOldEntF *ent = (TaOldEntF *)&w->ent[i];
+                dat += i;
+
+                switch (ent->h1C) {
+                case 0:
+                case 5:
+                default:
+                    cnt = dat->anim[anim].cnt;
+                    if (cnt != 0) {
+                        keys = (TaOldKey *)(hdr + dat->anim[anim].ofs);
+                        key = &keys[ent->w04];
+                        if (key->dur >= 0) {
+                            ent->h14++;
+                            if (ent->h14 > key->dur + ent->h16) {
+                                ent->h14 = 0;
+                                ent->w04++;
+                                if (ent->w04 >= cnt) {
+                                    ent->w04 = 0;
+                                    key = keys;
+                                }
+                                ent->h16 = ((func_002EFD78() & 0xFF) * key->rand_dur) / 256;
+                            }
+                        }
+                    }
+                    break;
+                case 1:
+                case 4:
+                    cnt = dat->anim[anim].cnt;
+                    if (cnt != 0) {
+                        keys = (TaOldKey *)(hdr + dat->anim[anim].ofs);
+                        key = &keys[ent->w04];
+                    }
+                    break;
+                case 2:
+                    cnt = dat->anim[anim].cnt;
+                    if (cnt != 0) {
+                        keys = (TaOldKey *)(hdr + dat->anim[anim].ofs);
+                        switch (ent->h1A) {
+                        case 0:
+                            ent->h18 = func_002EFD78() % 90 + 60;
+                            ent->h1A = 1;
+                            ent->w04 = 0;
+                            break;
+                        case 1:
+                            ent->h18--;
+                            if (ent->h18 < 0) {
+                                ent->h1A = 2;
+                                ent->h18 = 4;
+                            }
+                            break;
+                        case 2:
+                            ent->h18--;
+                            if (ent->h18 < 0) {
+                                ent->w04++;
+                                if (ent->w04 < cnt) {
+                                    ent->h18 = 1;
+                                } else {
+                                    ent->w04--;
+                                    ent->h18 = 0;
+                                    ent->h1A = 0;
+                                }
+                            }
+                            break;
+                        }
+                        key = &keys[ent->w04];
+                    }
+                    break;
+                case 3:
+                    cnt = dat->anim[anim].cnt;
+                    if (cnt != 0) {
+                        keys = (TaOldKey *)(hdr + dat->anim[anim].ofs);
+                        key = &keys[ent->w04];
+                        if (key->dur >= 0) {
+                            ent->h14++;
+                            if (ent->h14 > key->dur + ent->h16) {
+                                ent->h14 = 0;
+                                ent->w04++;
+                                if (ent->w04 >= cnt) {
+                                    ent->w04 = 0;
+                                    key = keys;
+                                }
+                                ent->h16 = ((func_002EFD78() & 0xFF) * key->rand_dur) / 256;
+                            }
+                        }
+                        ent->f2C += ent->f24;
+                        ent->f30 += ent->f28;
+                        tex = &tex_tbl[key->img_idx];
+                        if (ent->f2C < 0.0f) {
+                            ent->f2C += tex->w;
+                        }
+                        if (ent->f30 < 0.0f) {
+                            ent->f30 += tex->h;
+                        }
+                        if (ent->f2C >= tex->w) {
+                            ent->f2C -= tex->w;
+                        }
+                        if (ent->f30 >= tex->h) {
+                            ent->f30 -= tex->h;
+                        }
+                    }
+                    break;
+                }
+                if (cnt != 0) {
+                    u16 x;
+                    u8 *img;
+
+                    ent->h1E = 0;
+                    tex = &tex_tbl[key->img_idx];
+                    img = hdr + tex->ofs;
+                    x = dat->h08;
+                    ent->h08 = x;
+                    ent->h0A = dat->h0A;
+                    ent->h20 = dat->h0C;
+                    ent->h0C = tex->w;
+                    ent->h0E = tex->h;
+                    ent->h10 = tex->h00;
+                    ent->h12 = tex->h02;
+                    ent->w00 = (s32)img;
+                    if (ent->h1C == 3) {
+                        u8 *src = img + 0x20;
+                        u8 *dst = (u8 *)w->w5B8[dat->h0C].w;
+                        int pitch = (s16)w->h5C8[dat->h0C].h;
+                        int y0 = (int)ent->f30;
+                        int y;
+
+                        dst += (s16)x;
+                        for (y = 0; y < tex->h; y++) {
+                            int sy = (y + y0) % ent->h0E;
+                            func_002EEF1C(dst + pitch * (y + ent->h0A), src + ent->h0C * sy, ent->h0C);
+                        }
+                    }
+                } else {
+                    ent->h1E = 1;
+                }
+            }
+        }
+        break;
+    }
+}
 
 typedef struct {
     s32 w00;

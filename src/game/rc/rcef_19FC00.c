@@ -822,7 +822,77 @@ void func_001A0F58(S2Obj1A *o)
     func_002DCE38(o->m1F0, o->m230, o->m1B0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_19FC00", rcefObjCalcParentMatrix);
+extern void func_001A2E10(int, int, float *);
+extern void yiGetMatrixDObj(int, float *);
+
+void rcefObjCalcParentMatrix(S2Obj1A *o, float *m)
+{
+    float v0[4];
+    float v1[4];
+    float v2[4];
+
+    if ((o->flagsBC & 6) == 0) {
+        if (o->pC0 != 0) {
+            func_002DD0C0(m, o->pC0->m1F0);
+        } else {
+            func_002DD128(m);
+        }
+    } else if (o->flagsBC & 2) {
+        func_001A2E10(o->f270, o->f274, m);
+    } else {
+        yiGetMatrixDObj(o->f270, m);
+    }
+    if (o->flagsBC & 0x20) {
+        float *m2 = m + 8;
+        VU0_LQC2(31, 0, m2);
+        VU0_SQC2(31, 0, v0);
+        v0[1] = 0.0f;
+        rcVec3fNormalize(v0);
+        if (v0[0] != 0.0f || v0[1] != 0.0f || v0[2] != 0.0f) {
+            VU0_LQC2(31, 0, v0);
+            VU0_SQC2(31, 0, m2);
+            v1[0] = 0.0f;
+            v1[1] = 1.0f;
+            v1[2] = 0.0f;
+            v1[3] = 0.0f;
+            rcVec3fMul(m, v0, v1);
+            rcVec3fMul(m + 4, m, m2);
+        } else {
+            func_002DD128(m);
+        }
+    }
+    if (o->flagsBC & 0x10) {
+        float *p1 = v1;
+        float *m3;
+        __asm__ volatile("" : "+r"(p1));
+        m3 = m + 12;
+        VU0_LQC2(31, 0, m3);
+        VU0_SQC2(31, 0, p1);
+        v2[0] = v2[1] = v2[2] = v2[3] = 0.0f;
+        v2[1] = -func_00110288(rcefGetChrHandle(o->f270)) * 651.89862060546875f - 1024.0f;
+        func_002DD128(m);
+        op_rt_m_yxz(m, m, v2, p1);
+    }
+    if (o->flagsBC & 0x40) {
+        m[0] = 1.0f;
+        m[1] = 0.0f;
+        m[2] = 0.0f;
+        m[3] = 0.0f;
+        m[4] = 0.0f;
+        m[5] = 1.0f;
+        m[6] = 0.0f;
+        m[7] = 0.0f;
+        m[8] = 0.0f;
+        m[9] = 0.0f;
+        m[10] = 1.0f;
+        m[11] = 0.0f;
+    }
+    if (!(o->flagsBC & 0x80)) {
+        rcVec3fNormalize(m);
+        rcVec3fNormalize(m + 4);
+        rcVec3fNormalize(m + 8);
+    }
+}
 
 void func_001A11F0(S2Obj1A *arg0, S2Obj1A *arg1) {
     S2Obj1A *temp_4;

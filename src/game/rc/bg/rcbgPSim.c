@@ -45,7 +45,192 @@ void rcbgPSimCreate(void *p) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgPSim", func_00197E10);
+#include "vu0.h"
+
+typedef struct {
+    u8 b[8];
+} PSimStrideTbl;
+
+extern const PSimStrideTbl D_0056DA98;
+
+typedef struct {
+    u8 pad00[0x8];
+    s32 vert_off;
+    u8 pad0C[0x6];
+    s16 num_verts;
+} PSimModelHdr;
+
+typedef struct {
+    u8 pad00[0x14];
+    PSimModelHdr *hdr;
+} PSimModel;
+
+typedef struct {
+    u8 pad00[0x18];
+    Vec4 *pos;
+} PSimPart;
+
+typedef struct {
+    u8 pad00[0x14];
+    PSimModel *model;
+    PSimPart *part;
+} PSimObj;
+
+typedef struct {
+    u8 b00;
+    s8 type;
+    s16 count;
+} PSimPrimHdr;
+
+typedef struct {
+    s32 a;
+    s32 b;
+} PSimEdge;
+
+typedef struct {
+    u8 pad00[0x20];
+    PSimEdge *idx;
+    float *len;
+} PSimSpring;
+
+void *func_001A43B8(void);
+void func_001A4508(void *o, int n);
+void rcbgModelDump(void *dst, void *src, int n, float scale);
+void *func_001A4A38(void);
+void *rcbgModelGetPrimHeader(void *o, int n);
+extern void _psim_spring_alloc(void *s, int n) __asm__("func_001A4B60");
+
+void func_00197E10(void *arg0, void *arg1)
+{
+    PSimObj *o = (PSimObj *)arg0;
+    PSimModel *model = (PSimModel *)arg1;
+    PSimPart *part;
+    PSimModelHdr *hdr;
+    PSimSpring *spring;
+    PSimStrideTbl tbl;
+    PSimPrimHdr *p;
+    PSimEdge *edges;
+    PSimEdge *dst;
+    s32 *dup;
+    int n_edges = 0;
+    int n_unique;
+    int i, j;
+    register Vec4 *pos __asm__("$22"); /* DEBT(FAKE): register pin steers s5/s6 allocation */
+    float *sp_len;
+    Vec4 diff;
+
+    o->model = model;
+    part = (PSimPart *)func_001A43B8();
+    o->part = part;
+    hdr = model->hdr;
+    func_001A4508(part, hdr->num_verts);
+    pos = o->part->pos;
+    {
+        float sc = func_00195688(model);
+        PSimModelHdr *h = model->hdr;
+        rcbgModelDump(pos, (u8 *)h + h->vert_off, hdr->num_verts, sc);
+    }
+    spring = (PSimSpring *)func_001A4A38();
+    tbl = D_0056DA98;
+
+    p = (PSimPrimHdr *)rcbgModelGetPrimHeader(model, 0);
+    while (p->type != -1) {
+        if (p->type < 4) {
+            n_edges += p->count * 3;
+        } else {
+            n_edges += p->count * 4;
+        }
+        p = (PSimPrimHdr *)((u8 *)p + (tbl.b[p->type] * p->count + 0x10));
+    }
+
+    edges = (PSimEdge *)_rcAlloc(n_edges * 8, D_0056DA88, 0x7E);
+    dst = edges;
+    p = (PSimPrimHdr *)rcbgModelGetPrimHeader(model, 0);
+    while (p->type != -1) {
+        u8 *q = (u8 *)p + 0x10;
+        if (p->type < 4) {
+            for (i = 0; i < p->count; i++) {
+                dst->a = *(u16 *)(q + 0xC);
+                dst->b = *(u16 *)(q + 0xE);
+                dst++;
+                dst->a = *(u16 *)(q + 0xE);
+                dst->b = *(u16 *)(q + 0x10);
+                dst++;
+                dst->a = *(u16 *)(q + 0x10);
+                dst->b = *(u16 *)(q + 0xC);
+                dst++;
+                q += tbl.b[p->type];
+            }
+        } else {
+            for (i = 0; i < p->count; i++) {
+                dst->a = *(u16 *)(q + 0x10);
+                dst->b = *(u16 *)(q + 0x12);
+                dst++;
+                dst->a = *(u16 *)(q + 0x12);
+                dst->b = *(u16 *)(q + 0x16);
+                dst++;
+                dst->a = *(u16 *)(q + 0x16);
+                dst->b = *(u16 *)(q + 0x14);
+                dst++;
+                dst->a = *(u16 *)(q + 0x14);
+                dst->b = *(u16 *)(q + 0x10);
+                dst++;
+                q += tbl.b[p->type];
+            }
+        }
+        p = (PSimPrimHdr *)q;
+    }
+
+    dup = (s32 *)_rcAlloc(n_edges * 4, D_0056DA88, 0xAD);
+    func_002EF0D0(dup, 0, n_edges * 4);
+    for (i = 0; i < n_edges - 1; i++) {
+        for (j = i + 1; j < n_edges; j++) {
+            if ((edges[j].a == edges[i].a || edges[j].a == edges[i].b) &&
+                (edges[j].b == edges[i].a || edges[j].b == edges[i].b)) {
+                dup[j] = 1;
+                break;
+            }
+        }
+    }
+
+    n_unique = 0;
+    for (i = 0; i < n_edges; i++) {
+        if (dup[i] == 0) {
+            n_unique++;
+        }
+    }
+
+    _psim_spring_alloc(spring, n_unique);
+    pos = o->part->pos;
+    dst = spring->idx;
+    sp_len = spring->len;
+    for (i = 0; i < n_edges; i++) {
+        if (dup[i] == 0) {
+            register int a __asm__("$3") = edges[i].a;
+            register int b __asm__("$5") = edges[i].b;
+            register Vec4 *pa __asm__("$4") = &pos[a];
+            register Vec4 *pb __asm__("$2") = &pos[b];
+            dst->a = a;
+            dst->b = b;
+            VU0_LQC2_INPUTS(31, pa, pb, pa);
+            VU0_LQC2(30, 0, pb);
+            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0, &diff);
+            *sp_len = rcVec3fLength(&diff);
+            dst++;
+            sp_len++;
+        }
+    }
+
+    if (dup != 0) {
+        func_0018FC10(dup);
+    }
+    if (edges != 0) {
+        func_0018FC10(edges);
+    }
+    rcfxParticleAddForce(o->part, spring);
+    rcfxParticleResetForce((struct R2Obj1A44 *)o->part);
+}
 
 void rcbgPSimCreateFromOMD(void *o, int n, float f) {
     void *t = rcbgModelNew();

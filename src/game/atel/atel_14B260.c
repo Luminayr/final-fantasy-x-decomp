@@ -331,12 +331,25 @@ typedef struct {
 } AtelDbgWork;
 
 typedef struct {
-    u8 pad0[0x34];
+    u8 pad0[0xC];
+    s16 hC;
+    s16 hE;
+    s16 h10;
+    s16 h12;
+    s16 h14;
+    s16 h16;
+    s16 h18;
+    u8 pad1A[0x30 - 0x1A];
+    int x30;
     int x34;
     int x38;
     u8 pad3C[0x4C - 0x3C];
     void *x4C;
     int x50;
+    void *x54;
+    u8 pad58[0x1F8 - 0x58];
+    void **x1F8;
+    void **x1FC;
 } AtelCtrlWorkLocal;
 
 typedef struct {
@@ -512,7 +525,105 @@ u8 *func_0014BF70(U0Args *p, int off)
     return (u8 *)p->wB8 + off; /* DEBT(CAST) */
 }
 
-INCLUDE_ASM("build/ee_asm/game/atel/atel_14B260", AtelBattleSetUp);
+int AtelGetLineNumber(void *bin);
+int AtelGetELineNumber(void *bin);
+int AtelGetBgNumber(void *bin);
+void func_00143CD8(int idx, int work_ptr);
+int AtelGetMyWorkSize(int idx);
+void MsAtelChrInit(int ctrl_id);
+
+void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr, int arg5, int ctrl_id, void *arg7)
+{
+    AtelBasicInitInfo info;
+    AtelCtrlWorkLocal *ctrl;
+    register int r_arg3 __asm__("$21") = arg3;
+    register int r_work __asm__("$23") = work_ptr;
+    register int total_actors __asm__("$20") = 0;
+    int total_lines = 0;
+    int total_bgs;
+    int total_elines;
+    register int total_ns __asm__("$22") = 0;
+    register int actor_num __asm__("$20");
+    register int ns_num __asm__("$22");
+    int i;
+    int j;
+    void *bin;
+    void *sub;
+
+    ctrl = AtelRequireCtrlWork(ctrl_id, 0, arg5, -1);
+    *(volatile int *)&ctrl->x34 = 0;
+    *(void *volatile *)&ctrl->x54 = func_0014BF70;
+    total_elines = 0;
+    total_bgs = 0;
+    for (i = 0; i < count; i++) {
+        bin = bins[i];
+
+        total_actors += AtelGetActorNumber(bin);
+        total_lines += AtelGetLineNumber(bin);
+        total_elines += AtelGetELineNumber(bin);
+        total_bgs += AtelGetBgNumber(bin);
+        total_ns += AtelGetNamespaceNumber(bin);
+    }
+    ctrl->x30 = r_arg3;
+    ctrl->hC = total_actors;
+    ctrl->h14 = total_lines;
+    ctrl->h16 = total_bgs;
+    ctrl->h18 = total_elines;
+    ctrl->h10 = total_ns;
+    ctrl->x4C = arg7;
+    ctrl->x1F8 = bins;
+    ctrl->x1FC = arg1;
+    AtelSetUpCtrlWork(ctrl_id);
+    AtelChangeCurrentCtrl(ctrl_id);
+
+    r_arg3 = 0;
+    info.x0 = 1;
+    info.x8 = ctrl_id;
+    for (i = 0; i < count; i++) {
+        bin = bins[i];
+        sub = arg1 ? arg1[i] : 0;
+        actor_num = AtelGetActorNumber(bin);
+        ns_num = AtelGetNamespaceNumber(bin);
+        info.x1C = (int)sub;
+        info.xC = i;
+        info.x18 = bin;
+        for (j = 0; j < actor_num; j++) {
+            void *idx_work = AtelGetIndexWork(bin, j);
+
+            info.x4 = r_arg3;
+            info.x10 = j;
+            info.x14 = idx_work;
+            AtelInitBasicWork(&info, 0);
+            func_00143CD8(r_arg3, r_work);
+            r_work += AtelGetMyWorkSize(r_arg3);
+            r_arg3++;
+        }
+    }
+
+    info.x0 = 0;
+    for (i = 0; i < count; i++) {
+        bin = bins[i];
+        sub = arg1 ? arg1[i] : 0;
+        actor_num = AtelGetActorNumber(bin);
+        ns_num = AtelGetNamespaceNumber(bin);
+        info.x1C = (int)sub;
+        info.xC = i;
+        info.x18 = bin;
+        for (j = actor_num; j < ns_num; j++) {
+            void *idx_work = AtelGetIndexWork(bin, j);
+
+            info.x4 = r_arg3;
+            info.x10 = j;
+            info.x14 = idx_work;
+            AtelInitBasicWork(&info, 0);
+            r_arg3++;
+        }
+    }
+
+    MsAtelChrInit(ctrl_id);
+    AtelInitActor();
+    AtelChangeCurrentCtrl(0);
+}
 
 void AtelSetUpCtrlWork(int a);
 void TkCh_Dispose(int v);

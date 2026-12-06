@@ -750,7 +750,130 @@ float Ch_DrawGetModelAlpha(Chr *chr, s32 i)
     return chr->ents[i].f14 * chr->t34C.cur;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010C278);
+extern s32 D_0057EAF0;
+extern s32 D_0057EAF4;
+extern float D_00303720[4][4];
+extern float D_00303760[4][4];
+extern float D_003037A0[4][4];
+extern float D_003037E0[4][4];
+extern float D_00303820[4][4];
+
+s32 func_0010EA60(s32);
+s32 func_0010EA70(s32);
+s32 func_0010EA80(s32);
+s32 func_0010EA90(s32);
+s32 func_0010EAA0(s32, s32, s32);
+s32 func_0010EAC0(s32);
+s32 func_0010EAD0(s32);
+void func_0010EAE0(s32);
+void func_0010EAF0(float);
+void func_0010EB00(float);
+void func_0010EB10(s32, s32, s32, s32);
+void func_0010EB60(s32);
+void func_0010EB70(float);
+void func_0010EB90(float, float, float);
+void func_00106810(Chr *);
+s32 func_0010D648(Chr *);
+void func_0010B6D0(Chr *);
+void Sg_CalcViewClipMatrix(void *, u64);
+void func_001201B0(float *, float, float);
+void func_002DD718(void *, void *, float, float, float, s32);
+void Ch_CreateVu1Packet(ChrEnt *);
+
+void func_0010C278(Chr *chr)
+{
+    float mat0[4][4];
+    float mat40[4][4];
+    float mat80[4][4];
+    float padC0[4][4];
+    float pad100[4][4];
+    float mat140[4][4];
+    float mat180[4][4];
+    float vec1C0[4];
+    float pad1D0[4];
+    float shadeX;
+    float shadeY;
+    float shadeZ;
+    void *camMat;
+    s32 mode;
+    s32 i;
+    float alpha;
+
+    if (D_0057EAEA != 0) {
+        mode = D_0057EAEA - 1;
+    } else {
+        mode = chr->b18F;
+    }
+    if (func_0010D648(chr) != 0) {
+        mode = 3;
+    }
+    func_0010B6D0(chr);
+    func_0010EA60((s32)(chr->flags >> 19) & 1);
+    func_0010EA70(func_0010AEA0());
+    if (mode == 2 || mode == 3) {
+        func_0010EA80(1);
+        func_0010EAC0(((u8 *)chr->param)[0x65]);
+        func_0010EAA0(D_0057EAEC, D_0057EAED, D_0057EAEE);
+        func_0010EA90(D_0057EAEB);
+    } else {
+        func_0010EA80(0);
+    }
+    func_0010EAD0(D_003036A6);
+    func_0010EAE0(D_003036A7 == 0);
+    if (D_003036A5 == 0) {
+        float f = chr->t370.cur;
+        if (f == 0.0f) {
+            func_0010EAD0(0);
+            func_0010EAE0(0);
+        } else {
+            func_0010EAF0(*(float *)((u8 *)chr->param + 0x58));
+            func_0010EB00(*(float *)((u8 *)chr->param + 0x5C));
+            func_0010EB10(
+                (s32)((float)((u8 *)chr->param)[0x60] * f),
+                (s32)((float)((u8 *)chr->param)[0x61] * f),
+                (s32)((float)((u8 *)chr->param)[0x62] * f),
+                ((u8 *)chr->param)[0x63]
+            );
+        }
+    }
+    func_00106810(chr);
+    camMat = func_00106450();
+    Ch_DrawCalcShade(chr, &shadeX, &shadeY, &shadeZ);
+    func_0010EB90(shadeX, shadeY, shadeZ);
+    func_0010EB60(((s32 *)chr->hdr)[6]);
+    Sg_CalcViewClipMatrix(mat180, ((u64)chr->flags >> 35) & 1);
+    func_002DCE38(mat140, mat180, func_00106420());
+    if (mode == 2 || mode == 3) {
+        if (mode == 2) {
+            float z = 0.0f;
+            vec1C0[2] = z;
+            vec1C0[1] = -1.0f;
+            vec1C0[0] = z;
+        } else {
+            func_001201B0(vec1C0, (float)(chr->w6E4 != 0 ? chr->w6E4 : D_0057EAF0), (float)D_0057EAF4);
+        }
+        vec1C0[3] = 1.0f;
+        func_002DD718(mat80, vec1C0, 0.0f, -3.0f, 0.0f, 0);
+    }
+    alpha = chr->t34C.cur;
+    for (i = 0; i < chr->hdr->h06; i++) {
+        ChrEnt *ent = &chr->ents[i];
+        if (ent->b18 == 0 && ent->f14 != 0.0f) {
+            func_0010EB70(ent->f14 * alpha);
+            func_002DCE38(mat0, chr->u230, chr->slots[*(u16 *)ent->data].u90);
+            func_002DCE38(&D_003036B0, camMat, mat0);
+            func_002DCE38(D_00303760, chr->u1F0, chr->slots[*(u16 *)ent->data].u90);
+            func_002DCE38(D_003037A0, mat140, D_00303760);
+            func_002DCE38(D_00303720, D_0057EA10, D_00303760);
+            if ((u32)(mode - 2) < 2) {
+                func_002DCE38(mat40, mat80, D_00303760);
+                func_002DCE38(D_00303820, D_0057EA10, mat40);
+                func_002DCE38(D_003037E0, mat140, mat40);
+            }
+            Ch_CreateVu1Packet(ent);
+        }
+    }
+}
 
 void func_0011EA68(s32 a);
 void func_0011E490(void *a);
@@ -918,30 +1041,3 @@ void func_0010C798(s32 use_spad)
 }
 
 INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010CA88);
-
-extern char D_00569618[];
-extern void func_0011EDA8(int addr, int size, void *p);
-extern void func_00123C6C(void);
-
-int func_0010D008(void)
-{
-    func_0011EDA8(0x1100C000, 0x4000, D_00569618);
-    SYNC();
-    EI();
-    func_00123C6C();
-    return 0;
-}
-
-extern volatile int D_003036F4;
-extern void func_0011ACD8(void);
-
-int func_0010D048(void)
-{
-    if ((*(volatile u32 *)0x10009000 & 0xFFFF0000) == 0xF0000000) {
-        D_003036F4++;
-        func_0011ACD8();
-    }
-    SYNC();
-    EI();
-    return 0;
-}
