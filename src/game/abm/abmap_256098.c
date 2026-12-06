@@ -359,7 +359,53 @@ void func_00256A90(u8 *arg0, float x, float y, float z)
     D_006A3BCC = (u8 *)func_002CD590(arg0 + *(s16 *)(arg0 + 0x10), &draw);
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abmap_256098", func_00256B78);
+extern u8 D_0033ADB0[];
+extern u8 D_0033AE90[];
+extern u8 D_0033AFE0[];
+extern u8 D_0033B7C0[];
+extern u8 D_0033AE20[];
+extern u8 D_0033B750[];
+extern u8 D_0033AF00[];
+extern u8 D_0033AF70[];
+void func_00257090(int, int, int, int);
+
+void func_00256B78(int x0, int y0, int x1, int y1)
+{
+    int ny;
+    int nx;
+    int w;
+    int h;
+    int i;
+    float fx;
+    float fy;
+    float curx;
+
+    ny = (y1 - y0 + 19) / 20;
+    nx = (x1 - x0 + 15) / 16;
+    w = nx * 16 + 1;
+    h = ny * 20;
+    fx = (float)x0;
+    fy = (float)y0;
+    func_00257090(x0 - 3, y0 - 7, x1 + 4, y1 + 8);
+    h += 1;
+    func_00256A90(D_0033ADB0, fx - 4.0f, fy - 8.0f, 29440.0f);
+    func_00256A90(D_0033AE90, fx + w + 3.0f, fy - 8.0f, 29440.0f);
+    func_00256A90(D_0033AFE0, fx - 4.0f, fy + h + 7.0f, 29440.0f);
+    func_00256A90(D_0033B7C0, fx + w + 3.0f, fy + h + 7.0f, 29440.0f);
+    curx = fx;
+    i = nx;
+    while (i--) {
+        func_00256A90(D_0033AE20, curx, fy - 8.0f, 29440.0f);
+        func_00256A90(D_0033B750, curx, fy + h + 7.0f, 29440.0f);
+        curx += 16.0f;
+    }
+    i = ny;
+    while (i--) {
+        func_00256A90(D_0033AF00, fx - 4.0f, fy, 29440.0f);
+        func_00256A90(D_0033AF70, fx + w + 3.0f, fy, 29440.0f);
+        fy += 20.0f;
+    }
+}
 
 void func_00256E00(int a, u8 *p, int n)
 {
