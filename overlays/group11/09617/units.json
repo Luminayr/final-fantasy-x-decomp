@@ -187,5 +187,19 @@
       "D_01B0FDFC": "0x01B0FDFC",
       "D_01B0FDD0": "0x01B0FDD0"
     }
+  },
+  {
+    "src": "ovl_09617_01b047e8.c",
+    "containers": [
+      9617
+    ],
+    "text_start": "0x01B047E8",
+    "text_end": "0x01B04AFC",
+    "discovered_code_bytes": 788,
+    "functions": 1,
+    "syms": {
+      "D_01B027C0": "0x01B027C0",
+      "func_01B055D8": "0x01B055D8"
+    }
   }
 ]
