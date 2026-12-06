@@ -1,14 +1,5 @@
-#ifndef PERMUTER
-#define PERM_RANDOMIZE(x) x
-#endif
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef unsigned int u32;
-typedef signed int s32;
-asm(".include \"include/ee_labels.inc\"\n");
-typedef unsigned int u_long128;
+#include "common.h"
+
 typedef struct 
 {
   u8 pad00[0x26];
@@ -154,23 +145,41 @@ void func_01B09360(Node9360 *s2_arg)
       {
         return;
       }
-      fn = (float) n0;
-      PERM_RANDOMIZE(
       {
-        register s32 nm1 asm("$17") = n0 - 1;
+        u8 *p928 = s2->p928;
+        register s32 nm1 asm("$17");
+        register float *a0_v50 asm("$4");
+        register u8 *a1_d0 asm("$5");
+        asm volatile("" : "+r"(p928));
+        fn = (float) n0;
+        nm1 = n0 - 1;
         asm("" : "+r"(nm1));
+        a0_v50 = v50;
+        asm volatile("" : "+r"(a0_v50));
+        a1_d0 = p928 + 0xD0;
+        asm("" : "+r"(a1_d0));
         n = nm1;
+        asm("" : : : "$17");
+        i = 1;
+        func_002DD0B0(a0_v50, a1_d0);
       }
-      )
     }
-    PERM_RANDOMIZE(
-    i = 1;
-    func_002DD0B0(v50, s2->p928 + 0xD0);
     p_mat60 = mat60;
     func_002DCE38(p_mat60, D_01B00A00, s2->p920 + 0xA0);
-    p_matA0 = matA0;
-    func_002DCE38(p_matA0, D_01B00980, s2->p920 + 0xA0);
-    )
+    {
+      register u32 d2 asm("$2");
+      register u32 d4 asm("$4");
+      register u32 d7 asm("$7");
+      register void *a0_mA0 asm("$4");
+      register void *a1_980 asm("$5");
+      asm volatile("" : "=r"(d2), "=r"(d4));
+      p_matA0 = matA0;
+      asm("" : "=r"(d7) : "r"(d2), "r"(d4));
+      a1_980 = D_01B00980;
+      a0_mA0 = p_matA0;
+      asm("" : "+r"(a0_mA0), "+r"(a1_980) : "r"(d7) : "memory");
+      func_002DCE38(a0_mA0, a1_980, s2->p920 + 0xA0);
+    }
   }
   new_var2 = &D_01B17B90;
   {
@@ -179,6 +188,7 @@ void func_01B09360(Node9360 *s2_arg)
     register PrimHdr9360 *prim_v1 asm("$3");
     register u32 w08_val asm("$7");
     register u32 w04_val asm("$6");
+    PktHdr9360 *pkt_a0;
     PktHdr9360 *pkt_v0;
     PktHdr9360 *pkt_t1;
     register u16 h12_val asm("$5");
@@ -190,10 +200,10 @@ void func_01B09360(Node9360 *s2_arg)
     register u8 t1_4 asm("$9");
     register s32 n_a2 asm("$6");
 
-    PERM_RANDOMIZE(
-    vtx_tmp = (float *) ((((u32) new_var2) + 0x2F) & 0xFFFFFFF0U);
+    pkt_a0 = new_var2;
+    vtx_tmp = (float *) ((((u32) pkt_a0) + 0x2F) & 0xFFFFFFF0U);
     pkt_t1 = new_var2;
-    asm volatile("" : "+r"(vtx_tmp) : "r"(pkt_t1));
+    asm volatile("" : "+r"(vtx_tmp), "+r"(pkt_t1));
     h12_val = 17;
     asm volatile("" : "+r"(h12_val));
     *((float * volatile *) (&vtx_base)) = vtx_tmp;
@@ -206,9 +216,8 @@ void func_01B09360(Node9360 *s2_arg)
     vtx_a2 = vtx_tmp;
     asm volatile("" : "+r"(vtx_a2));
     pkt_v0 = new_var2;
-    w08_val = ((u32) vtx_a2) - ((u32) new_var2);
+    w08_val = ((u32) vtx_a2) - ((u32) pkt_a0);
     asm volatile("" : "+r"(w08_val), "+r"(pkt_v0));
-    )
     f2_div = 64.0f;
     asm volatile("" : "+f"(f2_div));
     *((volatile u16 *) (&pkt_v0->h12)) = h12_val;
@@ -225,8 +234,12 @@ void func_01B09360(Node9360 *s2_arg)
     a0_vtx = *((float * volatile *) (&vtx_base));
     asm volatile("" : "+r"(a0_vtx));
     *((volatile u32 *) (&D_01B17B90.w00)) = 0;
-    w04_val = ((u32) prim_v1) - ((u32) pkt_t1);
-    asm volatile("" : "+r"(w04_val));
+    {
+      register u32 d8 asm("$8");
+      asm volatile("" : "=r"(d8));
+      w04_val = ((u32) prim_v1) - ((u32) pkt_t1);
+      asm volatile("" : "+r"(w04_val) : "r"(d8));
+    }
     *((volatile u8 *) (&pkt_v0->b17)) = 0;
     t1_4 = 4;
     asm volatile("" : "+r"(t1_4));
@@ -271,22 +284,24 @@ void func_01B09360(Node9360 *s2_arg)
   }
   {
     s32 next_idx;
-    float (**ptr_p)[4] = &mE0.ptr[1];
+    float (**ptr_p)[4];
     register float (**r_ptrs)[4] asm("$16");
     register u16 *cnt_p asm("$2");
-    PERM_RANDOMIZE(
     {
       register DrawParam9360 *r_pf0 asm("$2") = &pF0;
       register u16 *r_cnts asm("$9") = mE0.cnt;
-      asm("" : "+r"(r_pf0), "+r"(r_cnts));
+      asm volatile("" : "+r"(r_pf0), "+r"(r_cnts));
       p_pF0 = r_pf0;
+      asm volatile("" : : "r"(r_pf0));
       r_ptrs = mE0.ptr;
-      asm("" : "+r"(r_ptrs));
+      asm volatile("" : "+r"(r_ptrs));
       cnts = r_cnts;
+      asm volatile("" : : "r"(r_cnts));
     }
+    ptr_p = &mE0.ptr[1];
+    asm volatile("" : "+r"(ptr_p));
     cnt_p = &mE0.cnt[1];
     asm("" : "+r"(cnt_p));
-    )
     for (; i >= 0; ptr_p--, i--, cnt_p--)
     {
       cnt = *cnt_p;
@@ -315,14 +330,34 @@ void func_01B09360(Node9360 *s2_arg)
     goto finish;
     while (i >= 0)
     {
-      PERM_RANDOMIZE(
       {
-        float (**pp)[4] = (float (**)[4]) (((u8 *) ptrs) + (i << 2));
-        s32 c = *((u16 *) (((u8 *) cnts) + (i << 1)));
-        src = ((*pp) + c) - 1;
-        cnt = c;
+        register u16 *p_cnts asm("$4") = cnts;
+        register u16 *c_ptr asm("$2");
+        register float (**pp)[4] asm("$3");
+        register s32 c asm("$5");
+        register float (*base_a0)[4] asm("$4");
+        asm("" : "+r"(p_cnts));
+        c_ptr = (u16 *) (((u8 *) p_cnts) + (i << 1));
+        {
+          register float (**p_a1)[4] asm("$5") = ptrs;
+          asm("" : "+r"(p_a1));
+          pp = (float (**)[4]) (((u8 *) p_a1) + (i << 2));
+        }
+        asm("" : "+r"(c_ptr), "+r"(pp));
+        c = *c_ptr;
+        asm("" : "+r"(c));
+        base_a0 = *pp;
+        asm("" : "+r"(base_a0));
+        {
+          register u32 off_v0 asm("$2") = ((u32) c) << 4;
+          asm volatile("" : "+r"(off_v0));
+          cnt = c;
+          asm volatile("" : "+r"(cnt));
+          base_a0 = (float (*)[4]) (((u8 *) base_a0) + off_v0);
+          asm("" : "+r"(base_a0));
+          src = base_a0 - 1;
+        }
       }
-      )
       if (cnt > 0)
       {
         asm("" : : "r"(i), "r"(i), "r"(i), "r"(i));
