@@ -103,7 +103,104 @@ void func_0028DA50(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028DB58);
+extern Vec4 D_006A3B30[4];
+extern Vec4 D_006A3B70[4];
+extern u8 *op1_md_draw(void *, void *);
+extern void func_002CBCC0(void *, void *, s32, u32);
+
+typedef struct {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 x04;
+    /* 0x08 */ u16 x08;
+    /* 0x0A */ u8 x0A;
+    /* 0x0B */ u8 pad0B;
+    /* 0x0C */ u32 x0C;
+    /* 0x10 */ union {
+        u64 d;
+        struct { s32 a, b; } w;
+    } x10;
+    /* 0x18 */ u8 col[4];
+    /* 0x1C */ u32 x1C;
+    /* 0x20 */ void *x20;
+    /* 0x24 */ void *x24;
+    /* 0x28 */ void *x28;
+    /* 0x2C */ void *x2C;
+    /* 0x30 */ void *x30;
+    /* 0x34 */ u8 *x34;
+    /* 0x38 */ u32 x38;
+    /* 0x3C */ u32 x3C;
+    /* 0x40 */ u32 x40;
+    /* 0x44 */ void *x44;
+    /* 0x48 */ u32 x48;
+    /* 0x4C */ u8 x4C;
+    /* 0x4D */ u8 x4D;
+    /* 0x4E */ u8 pad4E[0x1A];
+} MdDrawParam28D;
+
+#define PPP_MUL_COL(dst_p, src_p, mng_p) { \
+        void *_s = (src_p); \
+        void *_m = (mng_p); \
+        void *_d = (dst_p); \
+        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
+        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
+        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
+        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
+        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
+        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
+        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
+    }
+
+void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    MdDrawParam28D draw;
+    u8 *mdl;
+
+    if (*(u32 *)(param + 4) == 0xFFFF) {
+        return;
+    }
+    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
+    draw.flags = 0;
+    if (param[8] & 2) {
+        draw.flags = 4;
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags = 0xC;
+        }
+    } else {
+        if (param[8] & 1) {
+            draw.flags = 0x80;
+        }
+        if (!(*(u32 *)mdl & 1)) {
+            draw.flags |= 8;
+        }
+    }
+    if (param[8] == 4) {
+        draw.flags = 8;
+    }
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x0A = 0;
+    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x04 = D_00303550;
+    draw.x0C = 0;
+    draw.x10.d = 0;
+    draw.x40 = 0;
+    draw.x20 = draw.x44 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = base + 0x10;
+    draw.x34 = D_006A3BCC;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 INCLUDE_ASM("build/ee_asm/game/particle/particle_28D740", func_0028DD08);
 
@@ -369,40 +466,6 @@ void func_0028E4A0(u8 *base, u8 *param, ScriptCtx *ctx)
     VU0_SQC2(27, 0x30, dst);
 }
 
-extern Vec4 D_006A3B30[4];
-extern Vec4 D_006A3B70[4];
-extern u8 *op1_md_draw(void *, void *);
-extern void func_002CBCC0(void *, void *, s32, u32);
-
-typedef struct {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ union {
-        u64 d;
-        struct { s32 a, b; } w;
-    } x10;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 x48;
-    /* 0x4C */ u8 x4C;
-    /* 0x4D */ u8 x4D;
-    /* 0x4E */ u8 pad4E[0x1A];
-} MdDrawParam28D;
-
 typedef struct {
     float u;
     float vu;
@@ -411,21 +474,6 @@ typedef struct {
     float vv;
     float av;
 } WkUv6_28D;
-
-#define PPP_MUL_COL(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
 
 void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
 {
