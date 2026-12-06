@@ -1260,6 +1260,54 @@ void func_001689C8(void)
     func_00170B10();
 }
 
-INCLUDE_ASM("build/ee_asm/game/hddcopy", func_00168A60);
+void func_00168A60(void)
+{
+    int cnt = D_0030DE54;
+
+    for (;;) {
+        u32 *pkt;
+        void *ch;
+        int i;
+
+        if (D_005979E8 == 0) {
+            return;
+        }
+        pkt = (u32 *)Sg_PacketGetPtr();
+        ch = (void *)func_002DB6D8(2);
+        func_0016C920(pkt, 0, 0, 0x200, 0x1A0);
+        func_002F8660(0);
+        func_002DBA28(ch, (int)pkt);
+        func_002DA610(0, 0);
+        i = 0;
+        if (cnt > 0) {
+            do {
+                register s8 *p __asm__("$2");
+                register int dummy __asm__("$4");
+                register u32 off __asm__("$3");
+                __asm__ volatile("" : : : "memory");
+                p = D_005979E8;
+                off = i * 16;
+                p = (s8 *)(off + (u32)p);
+                dummy = *p;
+                __asm__ volatile("" : : "r"(dummy));
+            } while (++i < cnt);
+            __asm__ volatile("");
+        }
+        if (*D_005979EC != 0) {
+            int n = D_005979F0;
+            if (n >= 0) {
+                i = n + 1;
+                do {
+                    i--;
+                    __asm__ volatile("nop");
+                    __asm__ volatile("nop");
+                    __asm__ volatile("nop");
+                    __asm__ volatile("nop");
+                } while (i != 0);
+            }
+        }
+        func_0017135C(1);
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/hddcopy", func_00168B88);
