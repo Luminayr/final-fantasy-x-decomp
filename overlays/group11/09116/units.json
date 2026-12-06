@@ -2977,5 +2977,27 @@
       "D_01B06D2C": "0x01B06D2C",
       "D_01B06D30": "0x01B06D30"
     }
+  },
+  {
+    "src": "ovl_09116_01b00db8.c",
+    "containers": [
+      9116
+    ],
+    "text_start": "0x01B00DB8",
+    "text_end": "0x01B0131C",
+    "discovered_code_bytes": 1380,
+    "functions": 1,
+    "syms": {
+      "D_01B06D14": "0x01B06D14",
+      "D_01B06D18": "0x01B06D18",
+      "D_01B06D1C": "0x01B06D1C",
+      "D_01B06D20": "0x01B06D20",
+      "D_01B06D38": "0x01B06D38",
+      "D_01B0C730": "0x01B0C730",
+      "func_01B013B8": "0x01B013B8",
+      "func_01B022B8": "0x01B022B8",
+      "func_01B04BA8": "0x01B04BA8",
+      "func_01B059E0": "0x01B059E0"
+    }
   }
 ]
