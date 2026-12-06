@@ -138,8 +138,6 @@ void func_002AF4B8(u16 *src)
     func_002DA610(0, 0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002AF648);
-
 #include "vu0.h"
 
 typedef union U64Alias0 {
@@ -147,10 +145,101 @@ typedef union U64Alias0 {
     u8 b[8];
 } U64Alias0;
 
+void func_002B5978(void *, void *, float);
+void opus_chara_root_m_get(void *, void *);
+void opus_get_bone_matrix(void *, void *, int);
+void func_002B5880(void *, void *, void *);
 void func_002B58B0(void *, void *, void *);
 void func_002B2AD8(void *, s32, s32, s32);
 void _opp_func_002B56D8(void *, void *, void *) __asm__("func_002B56D8");
 void *_opp_opus_local_get(void *, void *) __asm__("opus_local_get");
+
+void func_002AF648(AnimCtx *o, int b)
+{
+    volatile int b_slot;
+    register u8 *arg0 __asm__("$16") = (u8 *)o;
+    u8 *t = (u8 *)o->p220;
+    register u8 *s0 __asm__("$18");
+    register void *chr __asm__("$17");
+    int bone;
+    float sc;
+    register u8 *pC0 __asm__("$23") = arg0 + 0xC0;
+    register u8 *p40 __asm__("$21") = arg0 + 0x40;
+    register u8 *p90 __asm__("$22") = arg0 + 0x90;
+    register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0 + 0x80);
+    register u_long128 *p30 __asm__("$3");
+    void *loc;
+    u_long128 c;
+
+    __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80));
+    __asm__("" : "+r"(b) : "r"(t));
+    b_slot = b;
+    {
+        register u32 idx __asm__("$2") = *(u8 *)(t + 0x18);
+        float f40;
+        __asm__("" : "+r"(idx));
+        f40 = *(float *)(t + 0x40);
+        __asm__("" : "+f"(f40) : "r"(idx));
+        idx <<= 2;
+        __asm__("" : "+r"(idx) : "f"(f40));
+        __asm__("" : "+r"(b) : "r"(idx));
+        s0 = *(u8 **)((u8 *)b + 0x54);
+        __asm__("" : "+r"(s0) : "r"(idx));
+        {
+            register u8 *ptr __asm__("$2") = (u8 *)owu_chr_hd + idx;
+            __asm__("" : "+r"(ptr) : "r"(s0));
+            chr = *(void **)ptr;
+        }
+        __asm__("" : "+f"(f40) : "r"(chr));
+        bone = (int)f40;
+    }
+    sc = 10.0f / func_00110AF0((Chr *)chr);
+    func_002B5978(pC0, t + 0x30, sc);
+    opus_chara_root_m_get(arg0, chr);
+    opus_get_bone_matrix(p40, chr, bone);
+    _opp_func_002B56D8(arg0, arg0, p40);
+    p30 = (u_long128 *)(arg0 + 0x30);
+    __asm__("" : "+r"(p30));
+    *p80 = *p30;
+    __asm__ volatile("" : : : "memory");
+    func_002B5880(p90, arg0, pC0);
+    loc = _opp_opus_local_get(arg0, t);
+    _opp_func_002B56D8(arg0, arg0 + 0x2C0, loc);
+    *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
+    *(u64 *)(s0 + 0x18) = 0x4141EULL;
+    *(s8 *)(s0 + 0x20) = -0x78;
+    ((U64Alias0 *)(s0 + 0x28))->q = 0x42ULL;
+    s0[0x34] = 0;
+    {
+        u32 w = 0xF0F0F0F0;
+        MMI_OP2Z("pextlb", c, w);
+        MMI_OP2Z("pextlh", c, c);
+    }
+    *(u_long128 *)(s0 + 0x30) = c;
+    {
+        register void *a2 __asm__("$6") = p80;
+        register void *a0 __asm__("$4");
+        __asm__ volatile("" : "+r"(a2) : : "memory");
+        a0 = s0 + 0x40;
+        __asm__ volatile("" : "+r"(a0) : "r"(a2));
+        func_002B58B0(a0, arg0, a2);
+    }
+    {
+        u32 w = 0xF00000F0;
+        MMI_OP2Z("pextlb", c, w);
+        MMI_OP2Z("pextlh", c, c);
+    }
+    *(u_long128 *)(s0 + 0x50) = c;
+    func_002B58B0(s0 + 0x60, arg0, p90);
+    s0 += 0x70;
+    {
+        register u8 *bp __asm__("$2") = (u8 *)b_slot;
+        register u8 *bp3 __asm__("$3");
+        func_002B2AD8(*(void **)(bp + 0x54), (s32)(s0 - *(u8 **)(bp + 0x54)) / 16, 0, 0);
+        bp3 = (u8 *)b_slot;
+        *(u8 **)(bp3 + 0x54) = s0;
+    }
+}
 
 void func_002AF828(AnimCtx *o, int b)
 {
