@@ -404,7 +404,218 @@ typedef struct {
 
 #define GS_EX ((GameStateEx *)&D_003172F0)
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1B89D8", MsSetRamChrData);
+extern u8 _ram_D_00662580[] __asm__("D_00662580");
+extern u8 _ram_D_0031D228[] __asm__("D_0031D228");
+extern u8 _ram_D_003192B5[] __asm__("D_003192B5");
+extern u8 _ram_D_003192C3[] __asm__("D_003192C3");
+extern u8 _ram_D_003194D0[] __asm__("D_003194D0");
+
+void MsSetRamChrData(void)
+{
+    int i;
+    int j;
+    BtlChrEx *c;
+    BtlChrEx *w;
+
+    MsStructClear(_ram_D_00662580, 0x60);
+    for (i = 0; i < 0x5D; i++) {
+        int a;
+        int b;
+
+        c = (BtlChrEx *)MsGetChr(i);
+        c->b0C = i;
+        c->b14 = i;
+        c->b13 = 0xFF;
+        c->b11 = 1;
+        c->b24 = 1;
+        c->b37 = 1;
+        if (GS_EX->b20FE != 0) {
+            a = (i <= 0x11) ? 3 : 1;
+            b = 0;
+        } else {
+            a = 1;
+            b = 1;
+        }
+        c->b2C = 3;
+        c->b21 = 1;
+        c->b22 = 1;
+        c->b25 = b;
+        c->b27 = -1;
+        c->b28 = -1;
+        c->b2A = 0;
+        c->b2B = 1;
+        c->b26 = b;
+        c->b20 = a;
+    }
+    for (i = 0; i < 0x1F; i++) {
+        c = (BtlChrEx *)MsGetChr(i);
+        func_001B98A8(c);
+        c->bA92 = 1;
+        c->bA93 = 1;
+        c->bA94 = 1;
+        c->hA9E = 0xFF;
+        c->f40 = 1.0f;
+        c->f44 = 1.0f;
+        c->b15 = 1;
+        c->b1B = 1;
+        c->b1C = 0;
+        c->b1D = 1;
+        for (j = 0; j < 4; j++) {
+            c->b16[j] = 1;
+        }
+        c->b2D = 1;
+        for (j = 0; j < 4; j++) {
+            c->b2E[j] = 1;
+        }
+        c->b23 = 1;
+        c->bE2 = i;
+        c->bAB9 = 1;
+        c->bAA4 = 0xFF;
+        c->bAA5 = 0xFF;
+        c->bACE = 8;
+        c->bACF = 1;
+        c->wAEC = 1;
+        c->bAD5 = 1;
+        c->bB1 = 0x10;
+        MsMagicEffectSet(i, c);
+        c->hBC = 0x100;
+        c->hC0 = 0x100;
+        c->bC6 = 8;
+        c->f17C = 40.0f;
+        c->bFB = 1;
+        c->bDD = 1;
+        c->bFF = 0xFF;
+        c->b102 = 0xFF;
+        c->bB2 = 0xFF;
+        c->b10F = 0;
+        c->bC8 = 0;
+        c->bC9 = 0;
+        c->bCF = 1;
+        c->bF8 = 0xFF;
+        c->bC34 = 0xFF;
+        c->bC35 = 0xFF;
+        c->f60 = 1.0f;
+        c->f64 = 1.0f;
+        c->f68 = 1.0f;
+        c->f6C = 1.0f;
+        c->bB0 = 0xFF;
+        c->w180 = 0;
+        c->w184 = 0;
+        c->f194 = 3.0f;
+        c->f198 = 3.0f;
+        c->f190 = 0.4f;
+        c->h170 = 6;
+        c->h172 = 6;
+        c->b178 = j;
+        c->b179 = 0x20;
+        c->b17A = 0x20;
+        c->f19C = 50.0f;
+        c->f1B0 = 0.2f;
+        c->b32 = 1;
+        c->w1F4 = 0;
+        c->b1CC = 1;
+        c->s200.b194 = 0xFF;
+        if (GS_EX->b20FE != 0) {
+            c->b34 = 0;
+        } else {
+            c->b34 = 1;
+        }
+        w = (BtlChrEx *)MsGetWeapon(i, 0);
+        w->h0E = i + 0x5000;
+        w->b0D = 0xE;
+        w = (BtlChrEx *)MsGetWeapon(i, 1);
+        w->h0E = i + 0x5100;
+        w->b0D = 0xF;
+    }
+    for (i = 0; i < 3; i++) {
+        u8 id = _ram_D_0031D228[i];
+        if (id != 0xFF) {
+            c = (BtlChrEx *)MsGetChr(id);
+            c->b1BE = i;
+            c->b10 = 1;
+            c->bA88 = 1;
+            if (i == 1) {
+                c->bB8 = i;
+            }
+        }
+        _ram_D_003192B5[i] = id;
+    }
+    for (; i < 7; i++) {
+        _ram_D_003192B5[i] = 0xFF;
+    }
+    for (i = 0; i < 0x11; i++) {
+        _ram_D_003192C3[i] = _ram_D_003194D0[0x3D5B + i];
+    }
+    for (i = 0; i < 0x12; i++) {
+        c = (BtlChrEx *)MsGetChr(i);
+        if (MsGetSavePlyJoin(i) == 1 || c->b10 != 0) {
+            c->b10 = 1;
+            c->bA96 = 1;
+            c->bA9A = 1;
+            c->bA97 = 1;
+            c->bA98 = 1;
+            c->bA99 = 1;
+        }
+    }
+    for (i = 0; i < 0x12; i++) {
+        c = (BtlChrEx *)MsGetChr(i);
+        c->bA95 = 1;
+        c->h0E = i;
+        MsGetChrID(c);
+        MsSetRamChr(0, i);
+        for (j = 0; j < 2; j++) {
+            w = (BtlChrEx *)MsGetWeapon(i, j);
+            w->w04 = MsGetSaveWeaponModel(c->s200.b52[j]);
+        }
+    }
+    for (i = 0; i < 0x1F; i++) {
+        c = (BtlChrEx *)MsGetChr(i);
+        if (MsGetRamChrMonster(i) != 0) {
+            c->bB5 = 3;
+            c->bB6 = 3;
+            c->bFD = 3;
+            c->b1BD = 5;
+        } else {
+            c->bB5 = 0;
+            c->bB6 = 0;
+            if (MsGetRamChrSummon(i) != 0) {
+                c->b1BE = i - 8;
+                c->b1BD = 4;
+                c->b1E = 1;
+                c->bFD = 8;
+                c->bB9 = 1;
+                c->bAD5 = 0;
+                if (i == 0x10) {
+                    c->bB8 = 1;
+                }
+            } else {
+                c->b1BD = 3;
+                c->bFD = 8;
+                c->bF7 = 1;
+            }
+        }
+    }
+    j = 0;
+    for (i = 0; i < 8; i++) {
+        c = (BtlChrEx *)MsGetMon(i);
+        c->h0E = *(u16 *)((u8 *)GS_EX->pF0 + (i << 1) + 12);
+        MsGetChrID(c);
+        if (c->h0E != 0xFFFF) {
+            MsSetMonsterCheck(c->h0E, MsGetSaveMonsterMeet());
+            c->b1BE = j++;
+            c->bAB3 = 1;
+            c->b10 = 1;
+            c->b39 = 1;
+            c->bA96 = 1;
+            c->bA9A = 1;
+            c->bA97 = 1;
+            c->bA98 = 1;
+            c->bA99 = 1;
+            c->bA88 = 1;
+            c->b107 = 3;
+        }
+    }
+}
 
 void MsSetRamMonData(void) {
     int i;
