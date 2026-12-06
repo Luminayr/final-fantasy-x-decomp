@@ -332,7 +332,106 @@ void opp_md_point4(void *arg0, void *arg1)
     *(s32 *)((u8 *)arg1 + 0x54) = op1_md_draw(ret, p100);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002B0178);
+typedef struct {
+    u32 x00;
+    u32 x04;
+    u16 x08;
+    u16 pad0A;
+    u32 x0C;
+    u64 x10;
+    union {
+        u32 w;
+        u8 b[4];
+    } x18;
+    union {
+        u32 w;
+        u8 b[4];
+    } x1C;
+    void *x20;
+    void *x24;
+    void *x28;
+    void *x2C;
+    u32 x30;
+    u32 x34;
+    u64 x38;
+    u32 x40;
+    u32 x44;
+    u32 x48;
+    u8 x4C;
+    u8 x4D;
+} OppsMdcDraw;
+
+typedef struct {
+    u8 pad00[0x28];
+    u32 x28;
+    u8 pad2C[0x28];
+    u32 x54;
+    u8 pad58[0x08];
+    s32 x60[8];
+} OppArg2;
+
+typedef struct {
+    u8 pad00[0x18];
+    u8 x18;
+    u8 pad19[0x05];
+    u8 x1E;
+    u8 pad1F[0xA1];
+    u16 xC0;
+    u16 xC2;
+    u32 xC4;
+    union {
+        u32 w;
+        u8 b[4];
+    } xC8;
+} OppArg3;
+
+void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
+{
+    OppsMdcDraw *d = (OppsMdcDraw *)arg0;
+    u8 *p1 = (u8 *)arg1;
+    OppArg2 *p2 = (OppArg2 *)arg2;
+    OppArg3 *p3 = (OppArg3 *)arg3;
+    register u32 c80 __asm__("$6") = 0x80;
+    register void *pC0 __asm__("$10") = p1 + 0xC0;
+    register void *p40 __asm__("$9") = p1 + 0x40;
+    register void *p80 __asm__("$7") = p1 + 0x80;
+    register u32 v0 __asm__("$2");
+    register u32 v1 __asm__("$3");
+
+    __asm__("" : "+r"(pC0) : "r"(c80));
+    v0 = p3->xC8.w;
+    *(volatile u32 *)&d->x1C.w = 0;
+    __asm__("" : "+r"(c80), "+r"(pC0), "+r"(p40), "+r"(p80));
+    *(volatile u32 *)&d->x18.w = v0;
+    *(volatile u64 *)&d->x10 = 0;
+    v0 = p2->x28;
+    v1 = p3->xC0;
+    __asm__("" : "+r"(v0), "+r"(v1));
+    *(volatile u8 *)&d->x4D = c80;
+    *(volatile u8 *)&d->x4C = c80;
+    *(volatile u32 *)&d->x04 = v0;
+    *(volatile u32 *)&d->x00 = v1;
+    v0 = *(volatile u32 *)&p2->x54;
+    v1 = *(volatile u16 *)&p3->xC2;
+    __asm__("" : "+r"(v0), "+r"(v1));
+    *(volatile u32 *)&d->x34 = v0;
+    *(volatile u16 *)&d->x08 = v1;
+    __asm__ volatile("" : : : "memory");
+    *(volatile void **)&d->x28 = p40;
+    *(volatile void **)&d->x2C = p80;
+    *(volatile void **)&d->x20 = pC0;
+    __asm__ volatile("" : : : "memory");
+    *(volatile u32 *)&d->x44 = 0;
+    *(volatile u32 *)&d->x0C = 0;
+    *(volatile u32 *)&d->x40 = 0;
+    *(volatile u64 *)&d->x38 = 0;
+    __asm__ volatile("" : : : "memory");
+    d->x24 = p1;
+    if (arg4 >= 0) {
+        return op_oef2_a_get(p2->x60[p3->x1E], 4, arg4);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002B0228);
 
@@ -565,35 +664,6 @@ void opp_mdc_point4(void *arg0, void *arg1)
 }
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", rcefChrDraw);
-
-typedef struct {
-    u32 x00;
-    u32 x04;
-    u16 x08;
-    u16 pad0A;
-    u32 x0C;
-    u64 x10;
-    union {
-        u32 w;
-        u8 b[4];
-    } x18;
-    union {
-        u32 w;
-        u8 b[4];
-    } x1C;
-    void *x20;
-    void *x24;
-    void *x28;
-    void *x2C;
-    u32 x30;
-    u32 x34;
-    u64 x38;
-    u32 x40;
-    u32 x44;
-    u32 x48;
-    u8 x4C;
-    u8 x4D;
-} OppsMdcDraw;
 
 void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
 {
