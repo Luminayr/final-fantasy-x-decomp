@@ -154,7 +154,65 @@ typedef struct {
     GsTex0Bits tex0;
 } TexInfo7B0;
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_116CB8", func_00117140);
+typedef struct {
+    u8 b0;
+    u8 b1;
+    u16 h2;
+    u16 w;
+    u16 h;
+    u16 h8;
+} TexSrc117140;
+
+typedef struct {
+    u16 h0;
+    u16 h2;
+    u16 h4;
+    u16 h6;
+    u16 h8;
+    u16 hA;
+    u16 hC;
+    u16 hE;
+    u8 b10;
+    u8 b11;
+    u8 b12;
+    u8 pad13[5];
+    GsTex0Bits tex0;
+} TexDst117140;
+
+void func_00117140(void *arg0, void *arg1)
+{
+    TexSrc117140 *src = (TexSrc117140 *)arg0;
+    TexDst117140 *dst = (TexDst117140 *)arg1;
+    s32 th = 0;
+    s32 tw = 0;
+
+    dst->h0 = src->b1;
+    dst->h2 = src->b0;
+    *(volatile u16 *)&dst->hC = src->w;
+    dst->hE = src->h;
+    dst->b11 = src->h8 & 0xFF;
+    dst->b12 = src->h8 >> 8;
+    dst->hA = 1;
+    dst->h8 = 1;
+    while (dst->hA < src->h) {
+        dst->hA <<= 1;
+        th++;
+    }
+    while (dst->h8 < src->w) {
+        dst->h8 <<= 1;
+        tw++;
+    }
+    dst->tex0.TBW = (u64)dst->hC >> 6;
+    dst->tex0.TW = tw;
+    dst->tex0.TH = th;
+    dst->tex0.PSM = src->h2;
+    dst->tex0.TCC = 1;
+    dst->tex0.TFX = 0;
+    dst->tex0.CPSM = 0;
+    dst->tex0.CSM = 0;
+    dst->tex0.CSA = 0;
+    dst->tex0.CLD = 1;
+}
 
 s32 func_00117330(void)
 {
