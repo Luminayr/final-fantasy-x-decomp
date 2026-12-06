@@ -154,6 +154,9 @@ retry:
         register void *sub670 __asm__("$18");
         void *sub6a0;
         void *sub80;
+        float *v6c0_tmp;
+        u8 (*sub6d0_p1)[0x20];
+        u8 (*sub6d0_p2)[0x20];
         float *v6c0;
         void *sub6d0;
         void *subc90;
@@ -163,7 +166,6 @@ retry:
         {
             s32 r = func_002B49A0(D_01B00500, 5, 0);
             sub640 = o->sub640;
-            __asm__("" : "+r"(sub640));
             v660 = o->v660;
             func_0014D3F0(7, 0, r);
         }
@@ -174,24 +176,25 @@ retry:
         p1 = u.m1;
         *(void *volatile *)&p1[1] = s08e8;
         sub6a0 = o->sub6A0;
+        sub80 = o->sub80;
+        v6c0_tmp = o->v6C0;
+        sub6d0_p1 = &o->sub6D0;
         u.m7d58.p08 = D_01B00508;
         u.m7d58.p00 = sub5a0;
         v20 = o->v20;
         u.m7d58.b0C = 0;
         func_01B07D58(p1);
 
-        sub80 = o->sub80;
         {
             Msg67A8 *p2 = &u.s2.m2;
-            __asm__("" : "+r"(p2) : "r"(sub80));
             p2->p04 = s08e8;
-            u.s2.m2.p08 = D_01B00508;
             u.s2.m2.p00 = o->sub60;
-            sub6d0 = o->sub6D0;
-            v6c0 = o->v6C0;
+            u.s2.m2.p08 = D_01B00508;
+            sub6d0_p2 = sub6d0_p1;
+            v6c0 = v6c0_tmp;
+            sub6d0 = *sub6d0_p2;
             u.s2.m2.p0C = 0;
             u.s2.m2.b10 = 0;
-            __asm__("" : "+r"(p2) : "r"(sub6d0), "r"(v6c0));
             func_01B067A8(p2);
         }
 
