@@ -444,7 +444,87 @@ void func_001D34A0(BtlChr *c)
     c->fD8 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1D27C0", func_001D34B0);
+int func_001D34B0(void *arg0, int frame, float *target, float *out, float offset)
+{
+    float vec[4];
+    float pos[4];
+    u8 *chr = (u8 *)arg0;
+    int orig_frame = frame;
+    int ret = 0;
+    float dist;
+    float rem;
+    float total_dist;
+
+    func_001B6790(chr[0xC], pos);
+    func_001AC3E8(vec, target, pos);
+    if (*(s8 *)(chr + 0x34) == 0) {
+        dist = func_001AC2D0(vec);
+    } else {
+        dist = func_001AC310(vec);
+        vec[1] = 0.0f;
+    }
+    rem = *(float *)(chr + 0x164) - *(float *)(chr + 0x160);
+    if ((double)rem == 0.0) {
+        total_dist = 0.0f;
+    } else {
+        total_dist = (dist * *(float *)(chr + 0x164)) / rem;
+    }
+    func_001AC230(vec, vec);
+    func_001ACB10(vec, total_dist);
+    func_001AC3E8(pos, target, vec);
+    if ((double)total_dist != 0.0) {
+        float move_dist = total_dist - offset;
+        float a0;
+        float d;
+        float a2;
+        float v1;
+        float s0;
+        float s1;
+        int i;
+
+        a0 = (move_dist * 2.0f - (float)(*(u16 *)(chr + 0x118) + (*(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116)) * 2) * *(float *)(chr + 0x11C))
+             / (float)((*(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116) * 2 + *(u16 *)(chr + 0x118)) * *(u16 *)(chr + 0x114));
+        if (frame < *(u16 *)(chr + 0x114)) {
+            d = *(float *)(chr + 0x11C) * (float)frame + a0 * (float)frame * (float)frame * 0.5f;
+        } else {
+            a2 = 0.0f;
+            if (*(u16 *)(chr + 0x114) != 0) {
+                float ft0 = (float)*(u16 *)(chr + 0x114);
+                s0 = *(float *)(chr + 0x11C) * ft0 + a0 * ft0 * ft0 * 0.5f;
+                v1 = *(float *)(chr + 0x11C) + a0 * ft0;
+                a2 = -v1 / (float)*(u16 *)(chr + 0x118);
+                s1 = v1 * (float)*(u16 *)(chr + 0x116);
+            } else if (*(u16 *)(chr + 0x118) != 0) {
+                s0 = 0.0f;
+                a2 = (move_dist * 2.0f) / (float)(*(u16 *)(chr + 0x118) * -(*(u16 *)(chr + 0x116) * 2) - *(u16 *)(chr + 0x118) * *(u16 *)(chr + 0x118));
+                v1 = -a2 * (float)*(u16 *)(chr + 0x118);
+                s1 = v1 * (float)*(u16 *)(chr + 0x116);
+            } else {
+                s0 = 0.0f;
+                v1 = move_dist / (float)*(u16 *)(chr + 0x116);
+                s1 = v1 * (float)*(u16 *)(chr + 0x116);
+            }
+            if (frame < *(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116)) {
+                frame -= *(u16 *)(chr + 0x114);
+                d = s0 + v1 * (float)frame;
+            } else {
+                frame -= (*(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116));
+                d = s0 + s1 + v1 * (float)frame + a2 * (float)frame * (float)frame * 0.5f;
+            }
+        }
+        if (orig_frame >= *(u16 *)(chr + 0x11A)) {
+            d = move_dist;
+        }
+        for (i = 0; i < 3; i++) {
+            vec[i] = (vec[i] * d) / total_dist;
+        }
+        func_001AC3D0(out, pos, vec);
+        *(float *)(chr + 0x160) = d;
+        *(float *)(chr + 0x164) = total_dist;
+        ret = 1;
+    }
+    return ret;
+}
 
 /* DEBT(CAST): signed/width views follow the existing shared interfaces. */
 s32 MsSetMotion(s32 a, s32 b, s32 c, s32 d, s32 e, Actor *f, s32 *g)
