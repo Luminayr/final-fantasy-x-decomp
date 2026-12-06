@@ -288,7 +288,39 @@ void func_0026D3A8(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26CCE0", func_0026D500);
+void func_0026D500(u8 *base, u8 *param, ScriptCtx *ctx)
+{
+    MdDrawParam26C draw;
+    u8 *mdl;
+
+    if (*(u32 *)(param + 4) == 0xFFFF) {
+        return;
+    }
+    PPP_MUL_COL(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw.col[3] == 0) {
+        return;
+    }
+    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
+    draw.flags = 0x80;
+    if (!(*(u32 *)mdl & 2)) {
+        draw.flags |= 0x10;
+    }
+    draw.x0A = 0;
+    draw.x08 = *(u16 *)(param + 8);
+    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
+    draw.x38 = *(u32 *)(base + 0x90);
+    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x04 = D_00303550;
+    draw.x0C = 0;
+    draw.x10.d = 0;
+    draw.x40 = 0;
+    draw.x44 = draw.x20 = base + 0x50;
+    draw.x24 = D_006A3B70;
+    draw.x28 = D_006A3B30;
+    draw.x2C = base + 0x10;
+    draw.x34 = D_006A3BCC;
+    D_006A3BCC = op1_md_draw(mdl, &draw);
+}
 
 void func_0026D640(char *base, ScriptCtx *ctx)
 {

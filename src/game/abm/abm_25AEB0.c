@@ -463,7 +463,119 @@ void func_0025C318(void)
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025C350);
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025CB68);
+extern u32 D_00327800[];
+extern u8 D_00338260[];
+extern u8 D_0033CA20[];
+extern u8 D_00355630[];
+void func_002DD128(void *);
+void func_002DCE38(void *, void *, void *);
+void op1_md_draw(void *, void *);
+
+typedef struct {
+    u32 f00;
+    u32 f04;
+    s16 f08;
+    u8 f0A;
+    u8 pad0B;
+    u32 f0C;
+    u64 f10;
+    u32 f18;
+    u32 f1C;
+    void *f20;
+    u32 f24;
+    u32 f28;
+    void *f2C;
+    u32 pad30;
+    u32 pad34;
+    u32 f38;
+    u32 f3C;
+    u32 f40;
+    void *f44;
+    u32 pad48[10];
+} Op1MdDrawParam;
+
+void func_0025CB68(void)
+{
+    float modelMatrix[16] __attribute__((aligned(16)));
+    float viewMatrix[16] __attribute__((aligned(16)));
+    float placementMatrix[16] __attribute__((aligned(16)));
+    Op1MdDrawParam param;
+    u8 *base = (u8 *)lpamng;
+    register u8 *mdl __asm__("$4") = D_00338260;
+    register float *view __asm__("$11");
+    register float *placement __asm__("$9");
+    register u8 *mat __asm__("$3");
+    float s;
+
+    param.f00 = 4;
+    param.f18 = D_00327800[*(u8 *)(base + 0x1156C)];
+    ((u8 *)&param.f18)[3] = *(u8 *)(base + 0x11575) >> 1;
+    param.f08 = 0x48;
+    param.f04 = 0x01F00000;
+    view = viewMatrix;
+    placement = placementMatrix;
+    param.f1C = 0;
+    param.f0A = 0;
+    param.f3C = 0;
+    param.f38 = 0;
+    param.f0C = 0;
+    param.f10 = 0;
+    param.f40 = 0;
+    param.f20 = view;
+    param.f44 = placement;
+    param.f2C = 0;
+    param.f28 = 0;
+    param.f24 = 0;
+    MMI_SQ_ZERO(0x0, placement);
+    MMI_SQ_ZERO(0x10, placement);
+    MMI_SQ_ZERO(0x20, placement);
+    MMI_SQ_ZERO(0x30, placement);
+    placementMatrix[14] = 12800.0f;
+    placementMatrix[15] = 1.0f;
+    MMI_SQ_ZERO(0x0, modelMatrix);
+    MMI_SQ_ZERO(0x10, modelMatrix);
+    MMI_SQ_ZERO(0x20, modelMatrix);
+    MMI_SQ_ZERO(0x30, modelMatrix);
+    {
+        u8 *b2 = (u8 *)lpamng;
+        register u32 off __asm__("$2") = 0x113D0;
+        s = (*(float *)(b2 + 0x11554) * 3.0f + 125.0f) * 0.00078125f;
+        *(u64 *)&modelMatrix[12] = *(u64 *)(b2 + 0x114D0);
+        mat = b2 + off;
+    }
+    modelMatrix[14] = 0.0f;
+    modelMatrix[15] = 1.0f;
+    modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = s;
+    VU0_LQC2(28, 0, mat);
+    VU0_LQC2(29, 0x10, mat);
+    VU0_LQC2(30, 0x20, mat);
+    VU0_LQC2(31, 0x30, mat);
+    VU0_LQC2(24, 0, modelMatrix);
+    VU0_LQC2(25, 0x10, modelMatrix);
+    VU0_LQC2(26, 0x20, modelMatrix);
+    VU0_LQC2(27, 0x30, modelMatrix);
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
+    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
+    VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
+    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
+    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
+    VU0_SQC2(24, 0, view);
+    VU0_SQC2(25, 0x10, view);
+    VU0_SQC2(26, 0x20, view);
+    VU0_SQC2(27, 0x30, view);
+    op1_md_draw(mdl, &param);
+}
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025CD18);
 
@@ -497,35 +609,6 @@ INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025EDA0);
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025EFC0);
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F2A0);
-
-extern u8 D_0033CA20[];
-extern u8 D_00355630[];
-void func_002DD128(void *);
-void func_002DCE38(void *, void *, void *);
-void op1_md_draw(void *, void *);
-
-typedef struct {
-    u32 f00;
-    u32 f04;
-    s16 f08;
-    u8 f0A;
-    u8 pad0B;
-    u32 f0C;
-    u64 f10;
-    u32 f18;
-    u32 f1C;
-    void *f20;
-    u32 f24;
-    u32 f28;
-    void *f2C;
-    u32 pad30;
-    u32 pad34;
-    u32 f38;
-    u32 f3C;
-    u32 f40;
-    void *f44;
-    u32 pad48[10];
-} Op1MdDrawParam;
 
 void func_0025F770(void)
 {

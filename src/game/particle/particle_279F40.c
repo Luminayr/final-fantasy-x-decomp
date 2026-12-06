@@ -1,6 +1,7 @@
 /* tu_302 0x279f40-0x27bc40: medium; unk_279F40 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -8,7 +9,89 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_279F40", func_00279F40);
+typedef struct {
+    u8 b0;
+    u8 b1;
+    u8 b2;
+    u8 b3;
+} Fl279F40;
+
+void func_00279F40(void *base_v, void *arg1, void *ctx_v)
+{
+    u8 *base = (u8 *)base_v;
+    ScriptCtx *ctx = (ScriptCtx *)ctx_v;
+    float s[4];
+    register u8 *mat __asm__("$20") = base + 0x10;
+    register s32 *ofs __asm__("$3") = (s32 *)ctx->info;
+    register s32 o2 __asm__("$7") = ofs[2];
+    register s32 o5 __asm__("$2") = ofs[5];
+    register s32 o0 __asm__("$6") = ofs[0];
+    register s32 o1 __asm__("$5");
+    register Fl279F40 *fl __asm__("$18");
+    register float *sc __asm__("$17");
+    register float *pos __asm__("$19");
+    void *rot;
+    u8 *row1;
+    u8 *row2;
+
+    __asm__("" : "+r"(o2), "+r"(o5), "+r"(o0) : "r"(ofs));
+    o2 += 0xA0;
+    __asm__("" : "+r"(o2), "+r"(ofs) : "r"(o5), "r"(o0));
+    o1 = ofs[1];
+    __asm__("" : "+r"(o1), "+r"(o5), "+r"(o0));
+    o5 += 0xA0;
+    o0 += 0xA0;
+    fl = (Fl279F40 *)(base + o5);
+    __asm__("" : "+r"(fl), "+r"(o1), "+r"(o2), "+r"(o0));
+    o1 += 0xA0;
+    sc = (float *)(base + o2);
+    pos = (float *)(base + o0);
+    rot = base + o1;
+    pppGetRotMatrixXYZ(mat, rot);
+    {
+        register u32 f1 __asm__("$2") = fl->b1;
+        float t0 = sc[0];
+        u32 f2;
+        float t1;
+        u32 f3;
+        float t2;
+        if (f1 != 0) t0 = -t0;
+        f2 = fl->b2;
+        s[0] = t0;
+        t1 = sc[1];
+        if (f2 != 0) t1 = -t1;
+        f3 = fl->b3;
+        s[1] = t1;
+        t2 = sc[2];
+        if (f3 != 0) t2 = -t2;
+        s[2] = t2;
+    }
+
+    VU0_QMTC2_NI(9, s[0]);
+    VU0_LQC2(10, 0, mat);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_SQC2(10, 0, mat);
+
+    row1 = base + 0x20;
+    VU0_QMTC2_NI(9, s[1]);
+    VU0_LQC2(10, 0, row1);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_SQC2(10, 0, row1);
+
+    row2 = base + 0x30;
+    VU0_QMTC2_NI(9, s[2]);
+    VU0_LQC2(10, 0, row2);
+    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
+    VU0_SQC2(10, 0, row2);
+
+    {
+        register float p0 __asm__("$f1") = pos[0];
+        *(float *)(base + 0x40) = p0;
+    }
+    *(float *)(base + 0x44) = pos[1];
+    *(float *)(base + 0x48) = pos[2];
+    func_002DCE38(base + 0x50, D_006A3AB0, mat);
+}
 
 void func_0027A078(T6_RKey *k, Wkb0b1b2b3 *w)
 {

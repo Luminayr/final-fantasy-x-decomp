@@ -469,7 +469,56 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     out[3] = 1.0f;
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_258140", func_00258EA0);
+int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p)
+{
+    float diff[4];
+    int tmp;
+    float nx, ny, nnx, nny;
+
+    *p = 2;
+    diff[0] = v1[0] - v0[0];
+    diff[1] = v1[1] - v0[1];
+    diff[2] = 0.0f;
+    diff[3] = 1.0f;
+    VU0_LQC2(10, 0, diff);
+    VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
+    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
+    VU0_OP("vmove.xyz $vf9, $vf10");
+    VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
+    VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
+    VU0_OP("vsqrt Q, $vf9z");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.x $vf10, $vf0, Q");
+    VU0_QMFC2_NI(tmp, 10);
+    VU0_OP("vdiv Q, $vf0w, $vf10x");
+    VU0_OP("vwaitq");
+    VU0_OP("vmulq.xyz $vf9, $vf8, Q");
+    VU0_SQC2(9, 0, diff);
+
+    nx = diff[0];
+    ny = diff[1];
+    v0[0] += nx * r0;
+    v0[1] += ny * r0;
+    v1[0] -= nx * r1;
+    v1[1] -= ny * r1;
+
+    nnx = -nx;
+    nny = -ny;
+    ((float *)seed)[0] = v0[0];
+    ((float *)seed)[1] = v0[1];
+    ((float *)seed)[2] = ny;
+    ((float *)seed)[3] = nnx;
+    ((float *)seed)[4] = nny;
+    ((float *)seed)[5] = nx;
+    seed += 0x18;
+    ((float *)seed)[0] = v1[0];
+    ((float *)seed)[1] = v1[1];
+    ((float *)seed)[2] = ny;
+    ((float *)seed)[3] = nnx;
+    ((float *)seed)[4] = nny;
+    ((float *)seed)[5] = nx;
+    return seed + 0x18;
+}
 
 INCLUDE_ASM("build/ee_asm/game/abm/ei_258140", func_00258FB8);
 
