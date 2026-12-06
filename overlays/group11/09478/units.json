@@ -654,5 +654,24 @@
       "func_01B0B4F8": "0x01B0B4F8",
       "func_01B0F690": "0x01B0F690"
     }
+  },
+  {
+    "src": "ovl_09478_01b04f78.c",
+    "containers": [
+      9478
+    ],
+    "text_start": "0x01B04F78",
+    "text_end": "0x01B0504C",
+    "discovered_code_bytes": 212,
+    "functions": 1,
+    "syms": {},
+    "container_layouts": [
+      {
+        "cid": 9478,
+        "text_start": "0x01B04F78",
+        "text_end": "0x01B0504C",
+        "syms": {}
+      }
+    ]
   }
 ]

@@ -157,5 +157,59 @@
       "func_01B06060": "0x01B06060",
       "func_01B06768": "0x01B06768"
     }
+  },
+  {
+    "src": "ovl_09310_01b00920.c",
+    "containers": [
+      9310,
+      9392,
+      9394,
+      9397,
+      9478,
+      9716
+    ],
+    "text_start": "0x01B00920",
+    "text_end": "0x01B009FC",
+    "discovered_code_bytes": 220,
+    "functions": 1,
+    "syms": {},
+    "container_layouts": [
+      {
+        "cid": 9310,
+        "text_start": "0x01B00920",
+        "text_end": "0x01B009FC",
+        "syms": {}
+      },
+      {
+        "cid": 9392,
+        "text_start": "0x01B00C50",
+        "text_end": "0x01B00D2C",
+        "syms": {}
+      },
+      {
+        "cid": 9394,
+        "text_start": "0x01B00C88",
+        "text_end": "0x01B00D64",
+        "syms": {}
+      },
+      {
+        "cid": 9397,
+        "text_start": "0x01B00CB0",
+        "text_end": "0x01B00D8C",
+        "syms": {}
+      },
+      {
+        "cid": 9478,
+        "text_start": "0x01B04190",
+        "text_end": "0x01B0426C",
+        "syms": {}
+      },
+      {
+        "cid": 9716,
+        "text_start": "0x01B00AD0",
+        "text_end": "0x01B00BAC",
+        "syms": {}
+      }
+    ]
   }
 ]

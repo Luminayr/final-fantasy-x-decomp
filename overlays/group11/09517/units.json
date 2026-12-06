@@ -97,5 +97,24 @@
       "func_01B08338": "0x01B08338",
       "func_01B08368": "0x01B08368"
     }
+  },
+  {
+    "src": "ovl_09517_01b00b78.c",
+    "containers": [
+      9517
+    ],
+    "text_start": "0x01B00B78",
+    "text_end": "0x01B00C48",
+    "discovered_code_bytes": 208,
+    "functions": 1,
+    "syms": {},
+    "container_layouts": [
+      {
+        "cid": 9517,
+        "text_start": "0x01B00B78",
+        "text_end": "0x01B00C48",
+        "syms": {}
+      }
+    ]
   }
 ]
