@@ -477,7 +477,108 @@ void opp_mdc_point4(void *arg0, void *arg1)
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", rcefChrDraw);
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", opps_mdc_init_notc);
+typedef struct {
+    u32 x00;
+    u32 x04;
+    u16 x08;
+    u16 pad0A;
+    u32 x0C;
+    u64 x10;
+    union {
+        u32 w;
+        u8 b[4];
+    } x18;
+    union {
+        u32 w;
+        u8 b[4];
+    } x1C;
+    void *x20;
+    void *x24;
+    void *x28;
+    void *x2C;
+    u32 x30;
+    u32 x34;
+    u64 x38;
+    u32 x40;
+    u32 x44;
+    u32 x48;
+    u8 x4C;
+    u8 x4D;
+} OppsMdcDraw;
+
+void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
+{
+    register u8 *r_a3 __asm__("$12") = a3;
+    register u32 c808080 __asm__("$2");
+    register u8 *r_a2 __asm__("$13");
+    register u32 v3 __asm__("$3");
+    register u32 c80 __asm__("$7");
+    register u8 *pC0 __asm__("$11");
+    register u8 *p40 __asm__("$9");
+    register u8 *p80 __asm__("$10");
+    register int r_a4 __asm__("$14");
+    register int neg1 __asm__("$8");
+    register u32 v6 __asm__("$6");
+
+    __asm__ volatile("" : "+r"(r_a3));
+    c808080 = 0x808080;
+    __asm__ volatile("" : "+r"(c808080));
+    r_a2 = a2;
+    v3 = *(u32 *)(r_a3 + 0xC8);
+    c80 = 0x80;
+    __asm__ volatile("" : "+r"(r_a2), "+r"(v3), "+r"(c80));
+    a0->x18.w = c808080;
+    pC0 = a1 + 0xC0;
+    __asm__ volatile("" : "+r"(pC0) : : "memory");
+    a0->x1C.w = v3;
+    p40 = a1 + 0x40;
+    __asm__ volatile("" : "+r"(p40) : : "memory");
+    a0->x1C.b[3] = 0;
+    p80 = a1 + 0x80;
+    __asm__ volatile("" : "+r"(p80) : : "memory");
+    r_a4 = a4;
+    v3 = *(u8 *)(r_a3 + 0xCB);
+    __asm__ volatile("" : "+r"(r_a4), "+r"(v3));
+    neg1 = -1;
+    __asm__ volatile("" : "+r"(neg1) : : "memory");
+    a0->x10 = 0;
+    __asm__ volatile("" : : : "memory");
+    a0->x18.b[3] = v3;
+    c808080 = *(u16 *)(r_a3 + 0xC0);
+    __asm__ volatile("" : "+r"(c808080) : : "memory");
+    a0->x0C = 0;
+    __asm__ volatile("" : : : "memory");
+    a0->x00 = c808080;
+    v3 = *(u32 *)(r_a2 + 0x28);
+    v6 = *(u32 *)(r_a3 + 0xC4);
+    __asm__ volatile("" : "+r"(v3), "+r"(v6) : : "memory");
+    a0->x4D = c80;
+    __asm__ volatile("" : : : "memory");
+    a0->x04 = v3;
+    __asm__ volatile("" : : : "memory");
+    a0->x4C = c80;
+    __asm__ volatile("" : : : "memory");
+    a0->x40 = v6;
+    c808080 = *(u32 *)(r_a2 + 0x54);
+    __asm__ volatile("" : "+r"(c808080) : : "memory");
+    v3 = *(u16 *)(r_a3 + 0xC2);
+    __asm__ volatile("" : "+r"(v3) : : "memory");
+    a0->x34 = c808080;
+    a0->x08 = v3;
+    a0->x28 = p40;
+    a0->x2C = p80;
+    a0->x20 = pC0;
+    a0->x44 = 0;
+    a0->x38 = 0;
+    __asm__ volatile("" : : : "memory");
+    a0->x24 = a1;
+    if (r_a4 != neg1) {
+        register u8 *p2 __asm__("$2") = r_a2 + (*(u8 *)(r_a3 + 0x1E) << 2);
+        __asm__("" : "+r"(p2));
+        return (void *)op_oef2_a_get(*(s32 *)(p2 + 0x60), 4, r_a4);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002B0BF0);
 
