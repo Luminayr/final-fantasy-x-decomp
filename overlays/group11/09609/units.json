@@ -5908,5 +5908,19 @@
     "cflags": [
       "-O2"
     ]
+  },
+  {
+    "src": "ovl_09609_01b0b6b8.c",
+    "containers": [
+      9609
+    ],
+    "text_start": "0x01B0B6B8",
+    "text_end": "0x01B0BAC4",
+    "discovered_code_bytes": 1036,
+    "functions": 1,
+    "syms": {
+      "D_01B01240": "0x01B01240",
+      "func_01B08CC8": "0x01B08CC8"
+    }
   }
 ]

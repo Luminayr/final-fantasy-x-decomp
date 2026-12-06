@@ -1,128 +1,126 @@
 #include "common.h"
 #include "vu0.h"
 
-typedef struct {
+typedef struct Ovl09493Cfg {
     s32 unk00;
     s32 count;
-} Cfg1F20;
+} Ovl09493Cfg;
 
-typedef struct {
+typedef struct Ovl09493Obj {
     u8 pad00[0xC4];
-    float fC4;      /* 0xC4 (196) */
-    u8 padC8[0x08];
-    float pos[4];   /* 0xD0 (208): pos[1] at 212 */
+    float unkC4;
+    u8 padC8[8];
+    float pos[4];
     u8 padE0[0x30];
-    void *p110;     /* 0x110 (272) */
-    u8 pad114[0x1C]; /* total 0x130 = 304 */
-} Sub1F20;
+    void *unk110;
+    u8 pad114[0x1C];
+} Ovl09493Obj;
 
-typedef struct {
+typedef struct Ovl09493Fade {
     u8 pad00[0x80];
-    u8 rgba0[4]; /* 0x80..0x83 (128..131) */
-    u8 rgba1[4]; /* 0x84..0x87 (132..135) */
-    s32 unk88;   /* 0x88 (136) */
-    u8 pad8C[0x0C];
-    u8 b98;      /* 0x98 (152) */
-    u8 b99;      /* 0x99 (153) */
-    u8 pad9A[0x06]; /* 0xA0 */
-} Fade1F20;
+    u8 r0, g0, b0, a0;
+    u8 r1, g1, b1, a1;
+    s32 dur;
+    u8 pad8C[0xC];
+    u8 unk98;
+    u8 unk99;
+    u8 pad9A[6];
+} Ovl09493Fade;
 
-typedef struct {
-    u8 pad00[4];
-    float f04; /* 0x04 */
-    float f08; /* 0x08 */
-    float f0C; /* 0x0C */
-    float f10; /* 0x10 */
-    float f14; /* 0x14 */
-    float f18; /* 0x18 */
+typedef struct Ovl09493Sub1130 {
+    s32 unk00;
+    s32 unk04;
+    float unk08;
+    s32 unk0C;
+    float unk10;
+    float unk14;
+    s32 unk18;
     u8 pad1C[0x10];
-    u16 flags; /* 0x2C (44) */
-} Trail1F20;
+    u16 unk2C;
+    u16 pad2E;
+} Ovl09493Sub1130;
 
-typedef struct {
-    float mat0[4][4]; /* 0x00 (0) */
-    float mat1[4][4]; /* 0x40 (64), row 3 at 0x70 (112) */
-    float rot[4];     /* 0x80 (128) */
-    float rotVel[4];  /* 0x90 (144) */
-    float pos[4];     /* 0xA0 (160) */
-    float vel[4];     /* 0xB0 (176) */
-    float acc[4];     /* 0xC0 (192) */
-    s32 timer;        /* 0xD0 (208) */
-    s32 maxTimer;     /* 0xD4 (212) */
-    s32 flag;         /* 0xD8 (216) */
-    s32 state;        /* 0xDC (220) */
-} Elem1F20; /* total 0xE0 = 224 */
+typedef struct Ovl09493Item {
+    float mat00[16];
+    float mat40[12];
+    float v70[4];
+    s32 v80[4];
+    float v90[4];
+    float vA0[4];
+    float vB0[4];
+    float vC0[4];
+    s32 unkD0;
+    s32 unkD4;
+    s32 unkD8;
+    s32 unkDC;
+} Ovl09493Item;
 
-typedef struct {
-    Sub1F20 subs[10]; /* 0x0000 .. 0x0BE0 */
-    u8 pad0BE0[0x3D4];
-    float fFB4;       /* 0x0FB4 (4020) */
-    u8 pad0FB8[0x08];
-    float basePos[4]; /* 0x0FC0 (4032) */
-    u8 pad0FD0[0xC0];
-    Fade1F20 fade;    /* 0x1090 (4240) */
-    Trail1F20 trail;  /* 0x1130 (4400) */
+typedef struct Ovl09493Work {
+    Ovl09493Obj objs[10];
+    u8 padBE0[0x3D4];
+    float unkFB4;
+    u8 padFB8[8];
+    float vecFC0[4];
+    u8 padFD0[0xC0];
+    Ovl09493Fade fade;
+    Ovl09493Sub1130 sub1130;
     u8 pad1160[0xB0];
-    float unk1210[1]; /* 0x1210 (4624) */
+    float unk1210;
     u8 pad1214[0x3D3C];
-    Elem1F20 elems[1]; /* 0x4F50 (20304) */
-    u8 pad5030[0x6A0];
-    u8 unk56D0[0x58]; /* 0x56D0 (22224) */
-    s32 soundId;      /* 0x5728 (22312) */
-    s32 mode;         /* 0x572C (22316) */
-} Work1F20;
+    Ovl09493Item items[8];
+    u8 pad5650[0x80];
+    u8 unk56D0[0x58];
+    s32 unk5728;
+    s32 unk572C;
+} Ovl09493Work;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task1F20;
-
-extern Work1F20 *D_01B08E28;
 extern u8 D_01B00778[];
 extern u8 D_01B00790[];
-extern u8 D_01B08D60[];
-extern u8 D_01B0F3A0[];
-extern Cfg1F20 D_01B00880;
+extern Ovl09493Cfg D_01B00880;
 extern void D_01B01C90(void);
+extern u8 D_01B08D60[];
+extern Ovl09493Work *D_01B08E28;
+extern u8 D_01B0F3A0[];
 
-extern void func_01B05018(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B047A0(void *, void *, void *);
-extern void func_01B086C8(void *, s32);
-extern void func_01B08838(void *, s32);
-extern void func_01B02C48(s32, float *);
-extern void func_01B03968(s32, float *);
-extern s32 func_01B030A8(s32, s32);
-extern void func_01B05D48(float *, float *, float *);
-extern float func_01B02A68(s32);
-extern float func_01B02A20(s32);
-extern Task1F20 *func_01B04CB8(void (*)(void));
-extern void func_01B04E80(Task1F20 *);
-extern void func_01B08B18(void *, s32, s32, float, float);
-
+extern void func_00297CE8(s32);
+extern float func_002B3DB0(float);
+extern void func_002DCE08(float *, float *, float *);
+extern void func_002DD0C0(float *, float *);
 extern void func_002DD128(float *);
 extern void func_002DD270(float *, float *, float);
 extern void func_002DD318(float *, float *, float);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD0C0(float *, float *);
 extern s32 func_002EFD78(void);
-extern float func_002B3DB0(float);
-extern void func_00297CE8(s32);
 
-void ovl_09493_01b01f20(void)
-{
-    float mat0[4][4];
-    float mat1[4][4];
-    float vec[4];
-    float ang[4];
-    Work1F20 *w = D_01B08E28;
-    Sub1F20 *sub;
-    void *tbl;
+extern float func_01B02A20(s32);
+extern float func_01B02A68(s32);
+extern void func_01B02C48(s32, float *);
+extern s32 func_01B030A8(s32, s32);
+extern void func_01B03968(s32, float *);
+extern void func_01B047A0(void *, void *, void *);
+extern u8 *func_01B04CB8(void (*)(void));
+extern void func_01B04E80(u8 *);
+extern void func_01B05018(void *, void *, s32, s32, s32, s32, float);
+extern void func_01B05D48(float *, float *, float *);
+extern void func_01B086C8(Ovl09493Fade *, s32);
+extern void func_01B08838(Ovl09493Sub1130 *, s32);
+extern void func_01B08B18(float *, s32, s32, float, float);
+
+void func_01B01F20(void) {
+    float mat0[16];
+    float mat40[16];
+    float vec80[4];
+    float ang90[4];
+    Ovl09493Work *work = D_01B08E28;
+    u8 *tbl;
     s32 idx;
-    Elem1F20 *e;
+    Ovl09493Obj *obj;
+    Ovl09493Fade *fade;
+    Ovl09493Sub1130 *sub1130;
+    Ovl09493Item *item;
     s32 i;
-    Task1F20 *task;
+    u8 *p;
 
-    if (w->mode != 0) {
+    if (work->unk572C != 0) {
         idx = 0;
         tbl = D_01B00778;
     } else {
@@ -130,113 +128,107 @@ void ovl_09493_01b01f20(void)
         tbl = D_01B00790;
     }
 
-    sub = &w->subs[idx];
-    func_01B05018(D_01B08D60, sub, idx, 0, 0, 0, 0.3f);
-    sub->fC4 = w->fFB4;
-    MMI_COPY_LQ_A3(sub->pos, w->basePos);
-    MMI_COPY_SQ_A3(sub->pos);
-    sub->pos[1] -= 0.5f;
+    obj = &work->objs[idx];
+    func_01B05018(D_01B08D60, obj, idx, 0, 0, 0, 0.3f);
+    obj->unkC4 = work->unkFB4;
+    MMI_COPY_LQ_A3(obj->pos, work->vecFC0);
+    MMI_COPY_SQ_A3(obj->pos);
+    obj->pos[1] -= 0.5f;
 
-    func_01B047A0(w->unk56D0, D_01B0F3A0, tbl);
-    sub->p110 = w->unk56D0;
+    func_01B047A0(work->unk56D0, D_01B0F3A0, tbl);
+    obj->unk110 = work->unk56D0;
 
+    fade = &work->fade;
     {
-        Fade1F20 *fade = &w->fade;
-        fade->rgba0[0] = fade->rgba0[1] = fade->rgba0[2] = fade->rgba0[3] = 128;
-        fade->rgba1[0] = 128;
-        fade->rgba1[1] = 128;
-        fade->rgba1[2] = 128;
-        fade->rgba1[3] = 0;
-        fade->unk88 = 0;
-        fade->b98 = 72;
-        fade->b99 = 0;
-        func_01B086C8(fade, 20);
+        register u8 c48 __asm__("$5") = 0x48;
+        fade->unk98 = c48;
     }
+    fade->a0 = 0x80;
+    fade->b0 = 0x80;
+    fade->g0 = 0x80;
+    fade->r0 = 0x80;
+    fade->r1 = 0x80;
+    fade->g1 = 0x80;
+    fade->b1 = 0x80;
+    fade->a1 = 0;
+    fade->dur = 0;
+    fade->unk99 = 0;
+    func_01B086C8(fade, 20);
 
-    {
-        Trail1F20 *trail = &w->trail;
-        func_01B08838(trail, 50);
-        trail->f04 = 0.0f;
-        trail->f08 = 0.2f;
-        trail->f0C = 0.0f;
-        trail->f10 = 3.0f;
-        trail->f14 = 1.5f;
-        trail->f18 = 0.0f;
-        trail->flags |= 3;
-    }
+    sub1130 = &work->sub1130;
+    func_01B08838(sub1130, 50);
+    sub1130->unk08 = 0.2f;
+    sub1130->unk10 = 3.0f;
+    sub1130->unk14 = 1.5f;
+    sub1130->unk04 = 0;
+    sub1130->unk0C = 0;
+    sub1130->unk18 = 0;
+    sub1130->unk2C |= 3;
 
-    vec[0] = 0.0f;
-    vec[1] = 0.0f;
-    vec[3] = 1.0f;
-    func_002DD128(&mat0[0][0]);
+    vec80[3] = 1.0f;
+    *(s32 *)&vec80[0] = 0;
+    *(s32 *)&vec80[1] = 0;
+    func_002DD128(mat0);
 
-    e = w->elems;
-    for (i = 0; i < D_01B00880.count; i++, e++) {
-        s32 t;
-
-        func_01B02C48(i, &e->mat1[0][0]);
-        MMI_COPY_LQ_A3(e->pos, e->mat1[3]);
-        MMI_COPY_SQ_A3(e->pos);
-        func_01B03968(i, &e->mat1[0][0]);
-
-        {
-            register s32 t __asm__("$5") = func_002EFD78() % 6 + 45;
-            e->timer = t;
-            e->maxTimer = t;
-            e->state = func_01B030A8(i, t);
-        }
-
-        if (e->state == 1) {
-            s32 bits;
-            float a;
-            float b;
-
-            func_01B05D48(ang, e->pos, w->basePos);
-            vec[2] = 1.2f;
-            func_002DD270(&mat1[0][0], &mat0[0][0], ang[0]);
-            func_002DD318(&mat1[0][0], &mat1[0][0], ang[1]);
-            func_002DCE08(e->vel, &mat1[0][0], vec);
-
+    item = work->items;
+    for (i = 0; i < D_01B00880.count; i++, item++) {
+        register s32 dur __asm__("$5");
+        func_01B02C48(i, item->mat40);
+        MMI_COPY_LQ_A3(item->vA0, item->v70);
+        MMI_COPY_SQ_A3(item->vA0);
+        func_01B03968(i, item->mat40);
+        dur = func_002EFD78() % 6 + 45;
+        item->unkD0 = dur;
+        item->unkD4 = dur;
+        item->unkDC = func_01B030A8(i, dur);
+        if (item->unkDC == 1) {
+            float a, b;
+            func_01B05D48(ang90, item->vA0, work->vecFC0);
+            vec80[2] = 1.2f;
+            func_002DD270(mat40, mat0, ang90[0]);
+            func_002DD318(mat40, mat40, ang90[1]);
+            func_002DCE08(item->vB0, mat40, vec80);
             {
-                register float *acc __asm__("$2") = e->acc;
-                MIPS_MFC1(bits, -(float)e->timer);
-                VU0_LQC2(1, 0, e->vel);
-                VU0_QMTC2(2, bits);
+                register float *pC0 __asm__("$2") = item->vC0;
+                float neg_d = -(float)item->unkD0;
+                register u32 raw __asm__("$3");
+                __asm__("" : "+r"(pC0));
+                MIPS_MFC1(raw, neg_d);
+                VU0_LQC2(1, 0, item->vB0);
+                VU0_QMTC2_NI(2, raw);
                 VU0_OP("vdiv Q, $vf0w, $vf2x");
                 VU0_OP("vwaitq");
                 VU0_OP("vmulq.xyz $vf1, $vf1, Q");
-                VU0_SQC2(1, 0, acc);
+                VU0_SQC2(1, 0, pC0);
             }
-
-            func_002DD0C0(&e->mat0[0][0], &e->mat1[0][0]);
-            e->rot[0] = 0.0f;
-            e->rot[1] = 0.0f;
-            e->rot[2] = 0.0f;
+            func_002DD0C0(item->mat00, item->mat40);
+            item->v80[0] = 0;
+            item->v80[1] = 0;
+            item->v80[2] = 0;
             if ((func_002EFD78() & 1) == 0) {
-                e->rotVel[0] = 6.2831855f;
+                item->v90[0] = 6.2831854820251465f;
             } else {
-                e->rotVel[0] = -6.2831855f;
+                item->v90[0] = -6.2831854820251465f;
             }
-            e->rotVel[1] = func_002B3DB0(0.31415927f);
-            e->rotVel[2] = func_002B3DB0(1.5707964f);
-
+            item->v90[1] = func_002B3DB0(0.3141592741012573f);
+            item->v90[2] = func_002B3DB0(1.5707963705062866f);
             a = func_01B02A68(i);
             b = func_01B02A20(i);
             if (a <= 13.0f && b <= 26.0f) {
-                e->flag = 1;
+                item->unkD8 = 1;
             } else {
-                e->flag = 0;
+                item->unkD8 = 0;
             }
         } else {
-            e->timer = 4;
+            item->unkD0 = 4;
         }
     }
 
-    task = func_01B04CB8(D_01B01C90);
-    task->b18 = 1;
-    func_01B04E80(task);
-    func_01B08B18(w->unk1210, 30, 50, 0.5f, 1.0f);
-    w->unk1210[0] = 0.6f;
-    func_00297CE8(w->soundId);
-    w->soundId = -1;
+    p = func_01B04CB8(D_01B01C90);
+    p[0x18] = 1;
+    func_01B04E80(p);
+    func_01B08B18(&work->unk1210, 30, 50, 0.5f, 1.0f);
+    work->unk1210 = 0.6f;
+    func_00297CE8(work->unk5728);
+    work->unk5728 = -1;
 }

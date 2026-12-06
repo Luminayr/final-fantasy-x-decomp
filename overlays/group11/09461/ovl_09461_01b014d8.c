@@ -1,209 +1,211 @@
 #include "common.h"
 #include "vu0.h"
 
+typedef float Vec4[4] __attribute__((aligned(16)));
+
 typedef struct {
-    s16 off;     /* 0x00 */
-    u16 dur;     /* 0x02 */
-    s8 flags;    /* 0x04 */
-    u8 pad05[3]; /* stride 8 */
-} TexFrame14D8;
+    s16 h00;
+    u16 h02;
+    s8 b04;
+    u8 pad05[3];
+} Ovl09461Frame; /* size 8 */
 
 typedef struct {
     u8 pad00[6];
-    s16 numFrames;         /* 0x06 */
+    s16 frame_count;
     u8 pad08[8];
-    TexFrame14D8 frames[1]; /* 0x10 */
-} TexHdr14D8;
+    Ovl09461Frame frames[1];
+} Ovl09461Anim;
 
 typedef struct {
-    TexHdr14D8 *tex; /* 0x00 */
-    s32 animOn;      /* 0x04 */
-    s16 frameIdx;    /* 0x08 */
-    s16 frameTimer;  /* 0x0A */
+    Ovl09461Anim *anim;
+    s32 playing;
+    s16 cur_frame;
+    u16 timer;
     u8 pad0C[4];
-    float pos[4];    /* 0x10 */
-    float vel[4];    /* 0x20 */
-    float acc[4];    /* 0x30 */
+    Vec4 v10;
+    Vec4 v20;
+    Vec4 v30;
     union {
         u32 w;
         u8 b[4];
-    } rgba0;         /* 0x40 */
+    } c40;
     union {
         u32 w;
         u8 b[4];
-    } rgba1;         /* 0x44 */
-    float life;      /* 0x48 */
+    } c44;
+    float f48;
     u8 pad4C[4];
-    float scale;     /* 0x50 */
-    float scale0;    /* 0x54 */
-    float scale1;    /* 0x58 */
-    float zOff;      /* 0x5C */
-    float floorY;    /* 0x60 */
-    s32 delay;       /* 0x64 */
-    s32 fadeMax;     /* 0x68 */
-    s32 fadeCur;     /* 0x6C */
-    s32 scaleMax;    /* 0x70 */
-    s32 scaleCur;    /* 0x74 */
-    s32 killOnEnd;   /* 0x78 */
-    s32 alive;       /* 0x7C */
-} Part14D8;          /* stride 0x80 */
+    float f50;
+    float f54;
+    float f58;
+    float f5C;
+    float f60;
+    s32 w64;
+    s32 w68;
+    s32 w6C;
+    s32 w70;
+    s32 w74;
+    s32 w78;
+    s32 w7C;
+} Ovl09461Elem; /* size 0x80 */
 
 typedef struct {
-    u32 u00;
+    u32 w00;
     union {
         u32 w;
         u8 b[4];
-    } rgba;          /* 0x04 */
-    u32 u08;
-    u32 u0C;
-    void *p10;       /* 0x10 */
-    void *p14;       /* 0x14 */
-    u32 u18;
-    void *p1C;       /* 0x1C */
-} DrawPkt14D8;
+    } col;
+    u8 pad08[8];
+    void *p10;
+    void *p14;
+    u8 pad18[4];
+    void *p1C;
+} Ovl09461Draw;
 
-extern Part14D8 *D_01B06D68;
-extern DrawPkt14D8 D_01B00720;
+extern Ovl09461Draw D_01B00720;
+extern Ovl09461Elem *D_01B06D68;
 extern s32 D_01B06D70;
 extern s32 D_01B06D74;
 
-extern void func_01B03408(float *, float *);
-extern void func_002DD128(float *);
-extern float func_002B3DF8(float);
-extern void func_002DD1C8(float *, float *, float);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD0C0(float *, float *);
-extern void func_002DCE38(float *, float *, float *);
-extern void *func_002CD590(void *, void *);
+void func_01B03408(float *, float *);
+void func_002DD128(float *);
+float func_002B3DF8(float);
+void func_002DD1C8(float *, float *, float);
+void func_002DCE08(Vec4, float *, Vec4);
+void func_002DD0C0(float *, float *);
+void func_002DCE38(float *, float *, float *);
+void *func_002CD590(void *, void *);
 
-void ovl_09461_01b014d8(void)
-{
-    float mat0[4][4];
-    float mat1[4][4];
-    float mat2[4][4];
-    float mat3[4][4];
-    float mat4[4][4];
-    Part14D8 *p = D_01B06D68;
-    DrawPkt14D8 *pkt;
-    s32 drawn = 0;
+void ovl_09461_01b014d8(void) {
+    float mat00[16];
+    float mat40[16];
+    float mat80[16];
+    float matC0[16];
+    float mat100[16];
+    Ovl09461Elem *e;
+    Ovl09461Draw *draw;
     s32 i;
+    s32 active = 0;
 
-    func_01B03408(&mat1[0][0], &mat2[0][0]);
-    pkt = &D_01B00720;
-    __asm__("" : "+r"(pkt));
-    pkt->p10 = &mat3[0][0];
-    pkt->p1C = &mat4[0][0];
-    func_002DD128(&mat0[0][0]);
+    e = D_01B06D68;
+    func_01B03408(mat40, mat80);
+    draw = &D_01B00720;
+    __asm__("" : "+r"(draw));
+    draw->p10 = matC0;
+    draw->p1C = mat100;
+    func_002DD128(mat00);
 
-    for (i = 0; i < D_01B06D70; i++, p++) {
-        TexHdr14D8 *hdr;
-        TexFrame14D8 *fr;
-        float *vel;
-        float *acc;
-        register float *pos __asm__("$17");
+    for (i = 0; i < D_01B06D70; i++, e++) {
         float s;
-        u16 prev;
-
-        if (p->alive == 0) {
+        register float *v10 __asm__("$17");
+        if (e->w7C == 0) {
             continue;
         }
-        if (p->delay > 0) {
-            p->delay--;
+        if (e->w64 > 0) {
+            e->w64--;
             continue;
         }
 
-        vel = p->vel;
-        acc = p->acc;
-        __asm__("" : "+r"(vel), "+r"(acc));
-        VU0_LQC2(1, 0, vel);
-        VU0_LQC2(2, 0, acc);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, vel);
+        {
+            register float *v20 __asm__("$2") = e->v20;
+            register float *v30 __asm__("$3") = e->v30;
+            __asm__("" : "+r"(v20));
+            __asm__("" : "+r"(v30) : "r"(v20));
+            VU0_LQC2(1, 0, v20);
+            VU0_LQC2(2, 0, v30);
+            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
+            VU0_SQC2(1, 0, v20);
 
-        pos = p->pos;
-        VU0_LQC2(1, 0, pos);
-        VU0_LQC2(2, 0, vel);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, pos);
+            v10 = e->v10;
+            VU0_LQC2(1, 0, v10);
+            VU0_LQC2(2, 0, v20);
+            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
+            VU0_SQC2(1, 0, v10);
+        }
 
-        if (p->life > 0.0f) {
-            float nl = p->life - 1.0f;
-            pkt->rgba.w = p->rgba0.w;
-            p->life = nl;
-        } else if (p->fadeMax > 0) {
-            s32 t = p->fadeCur;
+        if (e->f48 > 0.0f) {
+            float f = e->f48 - 1.0f;
+            draw->col.w = e->c40.w;
+            e->f48 = f;
+        } else if (e->w68 > 0) {
+            s32 t = e->w6C;
             if (t < 0) {
                 t = -t;
             }
-            pkt->rgba.b[0] = (p->rgba1.b[0] * t + p->rgba0.b[0] * (p->fadeMax - t)) / p->fadeMax;
-            pkt->rgba.b[1] = (p->rgba1.b[1] * t + p->rgba0.b[1] * (p->fadeMax - t)) / p->fadeMax;
-            pkt->rgba.b[2] = (p->rgba1.b[2] * t + p->rgba0.b[2] * (p->fadeMax - t)) / p->fadeMax;
-            pkt->rgba.b[3] = (p->rgba1.b[3] * t + p->rgba0.b[3] * (p->fadeMax - t)) / p->fadeMax;
-            p->fadeCur++;
-            if (p->fadeCur > p->fadeMax) {
-                p->fadeMax = 0;
+            draw->col.b[0] = (e->c44.b[0] * t + e->c40.b[0] * (e->w68 - t)) / e->w68;
+            draw->col.b[1] = (e->c44.b[1] * t + e->c40.b[1] * (e->w68 - t)) / e->w68;
+            draw->col.b[2] = (e->c44.b[2] * t + e->c40.b[2] * (e->w68 - t)) / e->w68;
+            draw->col.b[3] = (e->c44.b[3] * t + e->c40.b[3] * (e->w68 - t)) / e->w68;
+            e->w6C++;
+            if (e->w6C > e->w68) {
+                e->w68 = 0;
             }
         } else {
-            pkt->rgba.w = p->rgba1.w;
-            p->alive = 0;
+            draw->col.w = e->c44.w;
+            e->w7C = 0;
         }
 
-        if (p->pos[1] > p->floorY) {
-            p->pos[1] = p->floorY;
-            p->vel[1] = 0.0f;
-            p->acc[1] = 0.0f;
-            p->fadeMax *= 2;
-            p->vel[0] *= func_002B3DF8(0.5f) + 1.0f;
-            p->vel[2] *= func_002B3DF8(0.5f) + 1.0f;
+        if (e->v10[1] > e->f60) {
+            e->v10[1] = e->f60;
+            e->v20[1] = 0.0f;
+            e->v30[1] = 0.0f;
+            e->w68 <<= 1;
+            e->v20[0] *= func_002B3DF8(0.5f) + 1.0f;
+            e->v20[2] *= func_002B3DF8(0.5f) + 1.0f;
         }
 
-        s = p->scale;
-        if (p->scaleMax > 0) {
-            float t = (float)p->scaleCur / (float)p->scaleMax;
-            s *= p->scale0 * (1.0f - t) + p->scale1 * t;
-            p->scaleCur++;
-            if (p->scaleCur > p->scaleMax) {
-                p->scaleMax = 0;
+        s = e->f50;
+        if (e->w70 > 0) {
+            float ratio = (float)e->w74 / (float)e->w70;
+            s *= (e->f54 * (1.0f - ratio) + e->f58 * ratio);
+            e->w74++;
+            if (e->w74 > e->w70) {
+                e->w70 = 0;
             }
         } else {
-            s *= p->scale1;
+            s *= e->f58;
         }
 
-        mat0[0][0] = mat0[1][1] = mat0[2][2] = s;
-        func_002DD1C8(&mat3[0][0], &mat0[0][0], p->vel[3]);
-        func_002DCE08(mat3[3], &mat2[0][0], pos);
-        func_002DD0C0(&mat4[0][0], &mat3[0][0]);
-        mat4[3][2] += p->zOff;
-        func_002DCE38(&mat4[0][0], &mat1[0][0], &mat4[0][0]);
-        func_002DCE38(&mat3[0][0], &mat1[0][0], &mat3[0][0]);
+        *(volatile float *)&mat00[0] = s;
+        *(volatile float *)&mat00[10] = s;
+        *(volatile float *)&mat00[5] = s;
+        func_002DD1C8(matC0, mat00, e->v20[3]);
+        func_002DCE08(&matC0[12], mat80, v10);
+        func_002DD0C0(mat100, matC0);
+        mat100[14] += e->f5C;
+        func_002DCE38(mat100, mat40, mat100);
+        func_002DCE38(matC0, mat40, matC0);
 
-        hdr = p->tex;
-        fr = &hdr->frames[p->frameIdx];
-        prev = p->frameIdx;
-        if (p->animOn != 0) {
-            p->frameTimer -= 512;
-            if (p->frameTimer <= 0) {
-                p->frameIdx = prev + 1;
-                if (p->frameIdx >= hdr->numFrames) {
-                    if (fr->flags & 0x80) {
-                        p->frameIdx = 0;
-                    } else {
-                        p->frameIdx = prev;
-                        p->animOn = 0;
-                        goto draw;
+        {
+            Ovl09461Anim *anim = e->anim;
+            Ovl09461Frame *fr = &anim->frames[e->cur_frame];
+            u16 old = e->cur_frame;
+            if (e->playing != 0) {
+                e->timer -= 0x200;
+                if ((s16)e->timer <= 0) {
+                    e->cur_frame = old + 1;
+                    if (e->cur_frame >= anim->frame_count) {
+                        if (fr->b04 & 0x80) {
+                            e->cur_frame = 0;
+                        } else {
+                            e->cur_frame = old;
+                            e->playing = 0;
+                            goto skip_fr;
+                        }
                     }
+                    fr = &anim->frames[e->cur_frame];
+                    e->timer = fr->h02;
                 }
-                fr = &hdr->frames[p->frameIdx];
-                p->frameTimer = fr->dur;
             }
+        skip_fr:
+            if (e->w78 == 1 && e->playing == 0) {
+                e->w7C = 0;
+            }
+            draw->p14 = func_002CD590((u8 *)anim + fr->h00, draw);
         }
-    draw:
-        if (p->killOnEnd == 1 && p->animOn == 0) {
-            p->alive = 0;
-        }
-        pkt->p14 = func_002CD590((u8 *)hdr + fr->off, pkt);
-        drawn++;
+        active++;
     }
 
-    D_01B06D74 = drawn;
+    D_01B06D74 = active;
 }

@@ -627,5 +627,18 @@
     "syms": {
       "D_01B052F0": "0x01B052F0"
     }
+  },
+  {
+    "src": "ovl_09621_01b0ad38.c",
+    "containers": [
+      9621
+    ],
+    "text_start": "0x01B0AD38",
+    "text_end": "0x01B0B100",
+    "discovered_code_bytes": 968,
+    "functions": 1,
+    "syms": {
+      "func_01B0ACB0": "0x01B0ACB0"
+    }
   }
 ]

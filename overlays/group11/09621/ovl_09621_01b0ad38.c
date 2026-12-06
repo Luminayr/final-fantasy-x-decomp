@@ -1,0 +1,196 @@
+#include "common.h"
+#include "vu0.h"
+
+struct Ovl9621Node;
+struct Ovl9621Ctx;
+
+typedef struct {
+    u8 pad00[0x1C];
+    void (*fn1C)(struct Ovl9621Ctx *);
+} Ovl9621Vtbl;
+
+typedef struct Ovl9621Node {
+    Ovl9621Vtbl *vtbl;      /* 0x00 */
+    u8 pad04[4];
+    struct Ovl9621Node *next; /* 0x08 */
+    u8 pad0C[4];
+    struct Ovl9621Node *head; /* 0x10 */
+    u8 pad14[6];
+    u8 b1A;                 /* 0x1A */
+    u8 pad1B[5];
+    float v20[4];           /* 0x20 */
+    float v30[4];           /* 0x30 */
+    float v40[4];           /* 0x40 */
+    float v50[4];           /* 0x50 */
+    float v60[4];           /* 0x60 */
+    float v70[4];           /* 0x70 */
+    float v80[4];           /* 0x80 */
+    float v90[4];           /* 0x90 */
+    float vA0[4];           /* 0xA0 */
+    u8 padB0[0x10];
+    int iC0[4];             /* 0xC0 */
+    float vD0[2];           /* 0xD0..0xD7 */
+    float fD8;              /* 0xD8 */
+    float fDC;              /* 0xDC */
+    float fE0;              /* 0xE0 */
+    float fE4;              /* 0xE4 */
+    u32 flags;              /* 0xE8 */
+} Ovl9621Node;
+
+typedef struct Ovl9621Ctx {
+    Ovl9621Node *node;      /* 0x00 */
+    u8 b04;                 /* 0x04 */
+    u8 b05;                 /* 0x05 */
+} Ovl9621Ctx;
+
+extern void func_00173650(int *a0);
+extern void func_00173720(float *a0);
+extern void func_00173A38(int *a0);
+extern void yiRenderEnable(int a0);
+extern void yiRenderDisable(int a0);
+extern void func_01B0ACB0(void *a0);
+
+void func_01B0AD38(Ovl9621Ctx *ctx) {
+    int tmp[4];
+    void *p10;
+    Ovl9621Node *node = ctx->node;
+
+    if (node->b1A == ctx->b05) {
+        ctx->b04 = 0;
+    } else {
+        Ovl9621Node *cur = node->head;
+        while (cur != node) {
+            ctx->node = cur;
+            cur = cur->next;
+            ctx->node->vtbl->fn1C(ctx);
+        }
+        ctx->node = node;
+        node->b1A = ctx->b05;
+        ctx->b04 = 1;
+    }
+
+    if (ctx->b04 & 1) {
+        Ovl9621Node *n = ctx->node;
+        register float *v20 __asm__("$5");
+        float *v50;
+
+        if (n->flags & 1) {
+            register float *v30 __asm__("$4");
+            register float *vD0 __asm__("$3");
+            register float *v60 __asm__("$2");
+            v20 = n->v20;
+            v30 = n->v30;
+            vD0 = n->vD0;
+            v50 = n->v50;
+            v60 = n->v60;
+            __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(vD0), "+r"(v50), "+r"(v60));
+            VU0_LQC2(31, 0x0, v20);
+            VU0_LQC2(30, 0x0, v30);
+            VU0_LQC2(29, 0x0, vD0);
+            VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
+            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
+            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0x0, v20);
+
+            VU0_LQC2(31, 0x0, v50);
+            VU0_LQC2(30, 0x0, v60);
+            VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
+            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
+            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
+            VU0_SQC2(31, 0x0, v50);
+
+            VU0_OP("vsuby.w $vf31, $vf0, $vf29y");
+            VU0_OP("vmulw.x $vf31, $vf29, $vf31w");
+            VU0_OP("vaddx.y $vf29, $vf29, $vf31x");
+            VU0_SQC2(29, 0x0, vD0);
+            __asm__ volatile("nop");
+        } else {
+            n->vD0[1] += n->vD0[0];
+            if (n->vD0[1] >= 1.0f) {
+                register float *v30 __asm__("$3");
+                register float *v60 __asm__("$2");
+                n->vD0[1] = 1.0f;
+                v20 = n->v20;
+                v30 = n->v30;
+                v50 = n->v50;
+                v60 = n->v60;
+                __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(v50), "+r"(v60));
+                VU0_LQC2(31, 0x0, v30);
+                VU0_LQC2(30, 0x0, v60);
+                VU0_SQC2(31, 0x0, v20);
+                VU0_SQC2(30, 0x0, v50);
+                __asm__ volatile("nop");
+            } else {
+                register float *v40 __asm__("$4");
+                register float *vD0 __asm__("$3");
+                register float *v70 __asm__("$2");
+                v20 = n->v20;
+                v40 = n->v40;
+                vD0 = n->vD0;
+                v50 = n->v50;
+                v70 = n->v70;
+                __asm__ volatile("" : "+r"(v20), "+r"(v40), "+r"(vD0), "+r"(v50), "+r"(v70));
+                VU0_LQC2(31, 0x0, v20);
+                VU0_LQC2(30, 0x0, v40);
+                VU0_LQC2(29, 0x0, vD0);
+                VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
+                VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
+                VU0_SQC2(31, 0x0, v20);
+
+                VU0_LQC2(31, 0x0, v50);
+                VU0_LQC2(30, 0x0, v70);
+                VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
+                VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
+                VU0_SQC2(31, 0x0, v50);
+            }
+        }
+
+        func_00173720(v20);
+
+        tmp[0] = (int)((float)n->iC0[0] * n->v20[0]);
+        tmp[1] = (int)((float)n->iC0[1] * n->v20[1]);
+        tmp[2] = (int)((float)n->iC0[2] * n->v20[2]);
+        tmp[3] = (int)((float)n->iC0[3] * n->v20[3]);
+        func_00173650(tmp);
+
+        VU0_LQC2_INPUTS(31, v50, n->v80, v50);
+        VU0_LQC2(30, 0x0, n->v80);
+        VU0_OP("vmul.xyzw $vf31, $vf31, $vf30");
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_SQC2(31, 0x0, tmp);
+        func_00173A38(tmp);
+
+        if (n->flags & 8) {
+            float t = n->fE0 + n->fE4;
+            if (t >= 1.0f) {
+                t = 1.0f;
+                if (n->flags & 0x10) {
+                    n->flags &= ~8;
+                }
+            }
+            n->fE0 = t;
+            tmp[0] = (int)(n->v90[0] + n->vA0[0] * t);
+            tmp[1] = (int)(n->v90[1] + n->vA0[1] * t);
+            tmp[2] = (int)(n->v90[2] + n->vA0[2] * t);
+            tmp[3] = (int)(n->v90[3] + n->vA0[3] * t);
+            func_00173650(tmp);
+        }
+
+        if (n->flags & 2) {
+            if (n->v20[0] < n->fDC && n->v20[1] < n->fDC && n->v20[2] < n->fDC) {
+                yiRenderDisable(1);
+                n->flags &= ~2;
+            }
+        } else {
+            if (n->v20[0] >= n->fDC && n->v20[1] >= n->fDC && n->v20[2] >= n->fDC) {
+                yiRenderEnable(1);
+                n->flags |= 2;
+            }
+        }
+
+        if ((n->flags & 4) && n->vD0[1] >= n->fD8) {
+            p10 = n;
+            func_01B0ACB0(&p10);
+        }
+    }
+}

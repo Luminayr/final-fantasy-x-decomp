@@ -210,5 +210,88 @@
       "-O2",
       "-Btools/cc/ee-as-delay/"
     ]
+  },
+  {
+    "src": "ovl_09574_01b01ec8.c",
+    "containers": [
+      9574,
+      9575
+    ],
+    "text_start": "0x01B01EC8",
+    "text_end": "0x01B023F8",
+    "rodata_start": "0x01B02E58",
+    "discovered_code_bytes": 1328,
+    "functions": 1,
+    "syms": {
+      "D_01B00B50": "0x01B00B50",
+      "D_01B00B52": "0x01B00B52",
+      "D_01B00B54": "0x01B00B54",
+      "D_01B00B56": "0x01B00B56",
+      "D_01B02DE0": "0x01B02DE0",
+      "D_01B02DF0": "0x01B02DF0",
+      "D_01B02E00": "0x01B02E00",
+      "D_01B02E10": "0x01B02E10",
+      "D_01B02E28": "0x01B02E28",
+      "D_01B02E40": "0x01B02E40",
+      "fptodp": "0x002ED038",
+      "dptofp": "0x002EC440",
+      "dpmul": "0x002EBC70",
+      "dpadd": "0x002EBC08",
+      "dpsub": "0x002EBBB0"
+    },
+    "container_layouts": [
+      {
+        "cid": 9574,
+        "text_start": "0x01B01EC8",
+        "text_end": "0x01B023F8",
+        "rodata_start": "0x01B02E58",
+        "syms": {
+          "D_01B00B50": "0x01B00B50",
+          "D_01B00B52": "0x01B00B52",
+          "D_01B00B54": "0x01B00B54",
+          "D_01B00B56": "0x01B00B56",
+          "D_01B02DE0": "0x01B02DE0",
+          "D_01B02DF0": "0x01B02DF0",
+          "D_01B02E00": "0x01B02E00",
+          "D_01B02E10": "0x01B02E10",
+          "D_01B02E28": "0x01B02E28",
+          "D_01B02E40": "0x01B02E40",
+          "fptodp": "0x002ED038",
+          "dptofp": "0x002EC440",
+          "dpmul": "0x002EBC70",
+          "dpadd": "0x002EBC08",
+          "dpsub": "0x002EBBB0"
+        }
+      },
+      {
+        "cid": 9575,
+        "text_start": "0x01B01E68",
+        "text_end": "0x01B02398",
+        "rodata_start": "0x01B02DF8",
+        "syms": {
+          "D_01B00B50": "0x01B00AF0",
+          "D_01B00B52": "0x01B00AF2",
+          "D_01B00B54": "0x01B00AF4",
+          "D_01B00B56": "0x01B00AF6",
+          "D_01B02DE0": "0x01B02D80",
+          "D_01B02DF0": "0x01B02D90",
+          "D_01B02E00": "0x01B02DA0",
+          "D_01B02E10": "0x01B02DB0",
+          "D_01B02E28": "0x01B02DC8",
+          "D_01B02E40": "0x01B02DE0",
+          "fptodp": "0x002ED038",
+          "dptofp": "0x002EC440",
+          "dpmul": "0x002EBC70",
+          "dpadd": "0x002EBC08",
+          "dpsub": "0x002EBBB0"
+        }
+      }
+    ],
+    "cc": "tools/cc/ee-gcc2.96/bin/ee-gcc",
+    "cflags": [
+      "-O2",
+      "-g",
+      "-Btools/cc/ee-as-delay/"
+    ]
   }
 ]
