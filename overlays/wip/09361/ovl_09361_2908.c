@@ -1,359 +1,623 @@
-/* PAL 0x01B02908, WIP. Target effect dispatcher with paired instances and timed color transitions. */
-#include "common.h"
+/* EE Battle-Effect Overlay: group 0x11, file 09361
+ * .text: 0x01B02908..0x01B03378 (1 function, 2668B).
+ */
+#include "p6_overlay.h"
 
-typedef float Vector[4];
 typedef struct {
     u8 pad00[0x18];
-    u32 state;
+    unsigned int state;     /* 0x18 */
     u8 pad1C[0x0C];
-    int frame, timer;
-    int pending[8];
-} Effect;
+    int w28;                /* 0x28 */
+    int frame;              /* 0x2C */
+    int flags[8];           /* 0x30 */
+} Ovl9361Ctx;
+
 typedef struct {
-    void *node;
-    Effect *effect;
-} Task;
+    u8 pad00[0x20];
+    u8 obj[0x54];           /* 0x20 */
+    void *p74;              /* 0x74 */
+    u8 pad78[0x28];
+} Ovl9361Item;
+
 typedef struct {
-    u8 header[0x20];
-    Vector value;
-} VectorNode;
-typedef struct {
-    u8 header[0x20];
-    s32 angles[4];
-} RotationNode;
-typedef struct {
-    u8 header[0x14C];
-    u8 enabled, pad14D[3];
-} Transform;
-typedef struct {
-    u8 header[0x54];
-    int actor;
-    u8 pad58[0x48];
-} Target;
-typedef struct {
-    u8 header[0x20];
-    Target targets[8];
-    int count;
-} TargetPool;
-typedef union {
-    void *ptr;
-    float scalar;
-    int value;
-    u8 byte[4];
-} Word;
-typedef struct {
-    Word words[6];
-} Packet;
-extern int D_01B004D8, D_01B004DC, D_01B004E0;
-extern u8 D_01B00600[], D_01B00630[], D_01B00660[], D_01B00690[];
-extern u8 D_01B008B8[], D_01B008D8[], D_01B02160[], D_01B00F90[];
-extern TargetPool D_01B00900;
-extern RotationNode D_01B00E40, D_01B00E70, D_01B00F00[];
-extern VectorNode D_01B01060, D_01B01090[], D_01B01150[], D_01B011E0[];
-extern Vector D_01B01080, D_01B01310;
-extern Transform D_01B01270, D_01B013C0, D_01B01510[], D_01B017B0[];
-extern u8 D_01B01BA0[][0x100], D_01B01DA0[][0x100], D_01B0DEB0[];
-extern void *D_01B0DEDC;
-extern void func_002DD038(Vector, Vector, Vector);
-extern void func_002DCEC8(Vector, Vector);
-extern float func_002DCEA0(Vector, Vector);
-extern void func_001C5E90(int, int, int);
-extern void func_01B03820(Packet *);
-extern void func_01B04890(Packet *);
-extern void func_01B04970(Packet *);
-extern void func_01B04C48(Packet *);
-extern void func_01B04D60(Packet *);
-extern void func_01B04D98(Packet *);
-extern void func_01B04DD0(Packet *);
-extern void func_01B08828(Packet *);
-extern void func_01B08CF8(Packet *);
-extern void func_01B099B0(Packet *);
-extern void func_01B0B268(Packet *);
-extern void func_01B0B2A0(Packet *);
-extern void func_01B0BB10(Packet *);
-extern void func_01B04F78(void **);
-extern void func_01B04E70(void **);
-extern void func_01B0CB68(void **);
+    Ovl9361Item items[8];   /* 0x000 */
+    u8 pad500[0x20];        /* 0x500 */
+    int count;              /* 0x520 */
+} Ovl9361B00;
 
 typedef struct {
     u8 pad00[0x30];
-    Vector first;
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
     u8 pad40[0x20];
-    Vector second;
-} ColorNode;
-extern ColorNode D_01B020A0;
-extern VectorNode D_01B01030;
-extern RotationNode D_01B00EA0[];
-extern u8 D_01B02198[], D_01B021D0[][0x38];
-extern void func_01B07B70(Packet *);
-extern void func_01B07CA0(Packet *);
-extern void func_01B07D80(Packet *);
-extern void func_01B04A18(Packet *);
-extern void func_01B04AC0(Packet *);
+    float f60;
+    float f64;
+    float f68;
+    float f6C;
+} Ovl9361Fade;
 
-void func_01B02908(Task *task)
+typedef struct {
+    void *a0;
+} Msg1;
+
+typedef struct {
+    void *a0;
+    void *a1;
+} Msg2;
+
+typedef struct {
+    void *a0;
+    int a1;
+} Msg2I;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+} Msg3;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    float a2;
+} Msg3F;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+    u8 a3;
+} Msg4B;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    float a2;
+    float a3;
+} Msg4F;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+    void *a3;
+    u8 a4;
+} Msg5B;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+    void *a3;
+    void *a4;
+    void *a5;
+} Msg6;
+
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+    void *a3;
+    void *a4;
+    int a5;
+} Msg6I;
+
+extern void *D_01B004D8;
+extern void *D_01B004DC;
+extern void *D_01B004E0;
+extern u8 D_01B00600[];
+extern u8 D_01B00630[];
+extern u8 D_01B00690[];
+extern u8 D_01B008B8[];
+extern u8 D_01B008D8[];
+extern Ovl9361B00 D_01B00900;
+extern P6RotNode30 D_01B00E40;
+extern P6RotNode30 D_01B00E70;
+extern P6RotNode30 D_01B00EA0[2];
+extern P6RotNode30 D_01B00EA0_a[2];
+extern P6RotNode30 D_01B00EA0_b[2];
+extern P6RotNode30 D_01B00EA0_c[2];
+extern P6RotNode30 D_01B00F00[3];
+extern u8 D_01B00F90[];
+extern P6Node30 D_01B01030[2];
+extern P6Node30 D_01B01090[2][2];
+extern P6Node30 D_01B01150[3];
+extern P6Node30 D_01B011E0[3];
+extern P6Obj150 D_01B01270[2];
+extern P6Obj150 D_01B01510[2];
+extern P6Obj150 D_01B017B0[3];
+extern u8 D_01B01BA0[2][0x100];
+extern u8 D_01B01DA0[3][0x100];
+extern Ovl9361Fade D_01B020A0;
+extern P6SeObj D_01B02160;
+extern P6SeObj D_01B02198;
+extern P6SeObj D_01B021D0[2];
+extern u8 D_01B0DEB0[];
+extern void *D_01B0DEDC;
+
+extern void func_001C5E90(void *, void *, int);
+extern float func_002DCEA0(float *, float *);
+extern void func_002DCEC8(float *, float *);
+extern void func_002DD038(float *, float *, float *);
+
+extern void func_01B03820(void *);
+extern void func_01B04890(void *);
+extern void func_01B04970(void *);
+extern void func_01B04A18(void *);
+extern void func_01B04AC0(void *);
+extern void func_01B04C48(void *);
+extern void func_01B04D60(void *);
+extern void func_01B04D98(void *);
+extern void func_01B04DD0(void *);
+extern void func_01B04E70(void *);
+extern void func_01B04F78(void *);
+extern void func_01B07B70(void *);
+extern void func_01B07CA0(void *);
+extern void func_01B07D80(void *);
+extern void func_01B08828(void *);
+extern void func_01B08CF8(void *);
+extern void func_01B099B0(void *);
+extern void func_01B0B268(void *);
+extern void func_01B0B2A0(void *);
+extern void func_01B0BB10(void *);
+extern void func_01B0CB68(void *);
+
+static __inline__ void call_3820(void *a0, void *a1, void *a2, void *a3, u8 a4) {
+    Msg5B m;
+    m.a1 = a1;
+    m.a0 = a0;
+    m.a2 = a2;
+    m.a4 = a4;
+    m.a3 = a3;
+    func_01B03820(&m);
+}
+
+static __inline__ void call_4dd0(void *a0, void *a1, void *a2, u8 a3) {
+    Msg4B m;
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a0 = a0;
+    m.a3 = a3;
+    func_01B04DD0(&m);
+}
+
+static __inline__ void call_7b70(void *a0, void *a1) {
+    Msg2 m;
+    m.a1 = a1;
+    m.a0 = a0;
+    func_01B07B70(&m);
+}
+
+static __inline__ void call_8828(void *a0, void *a1) {
+    Msg2 m;
+    m.a1 = a1;
+    m.a0 = a0;
+    func_01B08828(&m);
+}
+
+static __inline__ void call_8828_01(void *a0, void *a1) {
+    Msg2 m;
+    m.a0 = a0;
+    m.a1 = a1;
+    func_01B08828(&m);
+}
+
+static __inline__ void call_4c48_0(void *a0, void *a1) {
+    Msg2 m;
+    void *t1 = a1;
+    do {} while (0);
+    m.a0 = a0;
+    m.a1 = t1;
+    func_01B04C48(&m);
+}
+
+static __inline__ void call_4c48(void *a0, void *a1) {
+    Msg2 m;
+    m.a0 = a0;
+    m.a1 = a1;
+    func_01B04C48(&m);
+}
+
+static __inline__ void call_8cf8(void *a0, void *a1) {
+    Msg2 m;
+    m.a0 = a0;
+    m.a1 = a1;
+    func_01B08CF8(&m);
+}
+
+static __inline__ void call_4d60(void *a0, void *a1) {
+    Msg2 m;
+    void *t1 = a1;
+    do {} while (0);
+    m.a0 = a0;
+    m.a1 = t1;
+    func_01B04D60(&m);
+}
+
+static __inline__ void call_99b0_0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6 m;
+    register Msg6 *a0r __asm__("$4");
+    m.a0 = a0;
+    a0r = &m;
+    __asm__("" : "+r"(a0r) : "r"(a2), "r"(a5));
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a3 = a3;
+    m.a4 = a4;
+    m.a5 = a5;
+    func_01B099B0(a0r);
+}
+
+static __inline__ void call_99b0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6 m;
+    m.a0 = a0;
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a3 = a3;
+    m.a4 = a4;
+    m.a5 = a5;
+    func_01B099B0(&m);
+}
+
+static __inline__ void call_99b0_zero(void *a0, void *a1, void *a2, void *a3, P6RotNode30 *a4, void *a5) {
+    Msg6 m;
+    m.a0 = a0;
+    m.a3 = a3;
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a4 = a4;
+    m.a5 = a5;
+    a4->v.x = 0;
+    a4->v.y = 0;
+    a4->v.z = 0;
+    func_01B099B0(&m);
+}
+
+static __inline__ void call_7ca0(void *a0, void *a1, float a2) {
+    Msg3F m;
+    m.a0 = a0;
+    m.a2 = a2;
+    m.a1 = a1;
+    func_01B07CA0(&m);
+}
+
+static __inline__ void call_4970(void *a0, int a1) {
+    Msg2I m;
+    m.a1 = a1;
+    m.a0 = a0;
+    func_01B04970(&m);
+}
+
+static __inline__ void call_4a18(void *a0, void *a1) {
+    Msg2 m;
+    void *t1 = a1;
+    do {} while (0);
+    m.a0 = a0;
+    m.a1 = t1;
+    func_01B04A18(&m);
+}
+
+static __inline__ void call_b2a0_10(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
+    Msg6I m;
+    register Msg6I *mp __asm__("$16") = &m;
+    register Msg6I *a0r __asm__("$4");
+    mp->a1 = a1;
+    a0r = mp;
+    __asm__("" : "+r"(a0r) : "m"(m));
+    mp->a2 = a2;
+    mp->a3 = a3;
+    m.a0 = a0;
+    m.a5 = a5;
+    m.a4 = a4;
+    func_01B0B2A0(a0r);
+}
+
+static __inline__ void call_b2a0(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
+    Msg6I m;
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a3 = a3;
+    m.a4 = a4;
+    m.a0 = a0;
+    m.a5 = a5;
+    func_01B0B2A0(&m);
+}
+
+static __inline__ void call_b2a0_11(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
+    Msg6I m;
+    register void *r4 __asm__("$7") = a4;
+    register void *r1 __asm__("$3") = a1;
+    register void *r3 __asm__("$5") = a3;
+    register void *r2 __asm__("$2");
+    register Msg6I *mp __asm__("$16");
+    register int r5 __asm__("$6");
+    register Msg6I *a0r __asm__("$4");
+    __asm__("" : "+r"(r4) : : "$2");
+    r2 = a2;
+    mp = &m;
+    mp->a1 = r1;
+    mp->a2 = r2;
+    r5 = a5;
+    __asm__("" : "+r"(r5) : "r"(r2));
+    mp->a3 = r3;
+    m.a4 = r4;
+    mp->a5 = r5;
+    m.a0 = a0;
+    func_01B0B2A0(mp);
+}
+
+static __inline__ void call_b268(void *a0, int a1) {
+    Msg2I m;
+    m.a0 = a0;
+    m.a1 = a1;
+    func_01B0B268(&m);
+}
+
+static __inline__ void call_bb10(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
+    Msg6I m;
+    m.a0 = a0;
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a3 = a3;
+    m.a4 = a4;
+    m.a5 = a5;
+    func_01B0BB10(&m);
+}
+
+static __inline__ void call_4d98(void *a0, void *a1, void *a2) {
+    Msg3 m;
+    m.a2 = a2;
+    m.a0 = a0;
+    m.a1 = a1;
+    func_01B04D98(&m);
+}
+
+static __inline__ void call_4ac0(void *a0, void *a1) {
+    Msg2 m;
+    m.a1 = a1;
+    m.a0 = a0;
+    func_01B04AC0(&m);
+}
+
+static __inline__ void call_7d80(void *a0, void *a1, float a2, float a3) {
+    Msg4F m;
+    m.a0 = a0;
+    m.a2 = a2;
+    m.a3 = a3;
+    m.a1 = a1;
+    func_01B07D80(&m);
+}
+
+static __inline__ int call_4890(void *a0) {
+    Msg2I m;
+    m.a0 = a0;
+    func_01B04890(&m);
+    return m.a1;
+}
+
+static __inline__ void call_4f78(void *a0) {
+    void *m = a0;
+    func_01B04F78(&m);
+}
+
+static __inline__ void call_4e70(void *a0) {
+    void *m = a0;
+    func_01B04E70(&m);
+}
+
+static __inline__ void call_cb68(void *a0) {
+    void *m = a0;
+    func_01B0CB68(&m);
+}
+
+void func_01B02908(void **arg)
 {
-    Vector direction, reference;
-    Packet p;
-    Effect *effect = task->effect;
-    int i, any_pending;
+    Ovl9361Ctx *ctx = (Ovl9361Ctx *)arg[1];
+    Ovl9361B00 *b00 = &D_01B00900;
+    P6RotNode30 *f00 = D_01B00F00;
+    P6Node30 *p1150 = D_01B01150;
+    P6Node30 *p11e0 = D_01B011E0;
+    P6Obj150 *o17b0 = D_01B017B0;
+    u8 (*p1da0)[0x100] = D_01B01DA0;
+    float *mA0 = (float *)&D_01B01270[0].mA0[0];
+    float v0[4];
+    float v1[4];
+    int i;
 
-retry:
-    switch (effect->state) {
-    case 0:
-        p.words[0].ptr = &D_01B00900;
-        p.words[1].ptr = D_01B008B8;
-        p.words[2].value = D_01B004DC;
-        p.words[3].value = 0;
-        p.words[4].byte[0] = 1;
-        func_01B03820(&p);
-        p.words[0].ptr = D_01B00F90;
-        p.words[1].ptr = D_01B008B8;
-        p.words[2].value = D_01B004E0;
-        p.words[3].byte[0] = 0;
-        func_01B04DD0(&p);
-        p.words[0].ptr = &D_01B020A0;
-        p.words[1].ptr = D_01B008D8;
-        func_01B07B70(&p);
-        p.words[0].ptr = &D_01B01060;
-        p.words[1].ptr = D_01B008B8;
-        func_01B08828(&p);
-        p.words[0].ptr = D_01B00F90;
-        p.words[1].ptr = D_01B01060.value;
-        func_01B04C48(&p);
-        D_01B01060.value[3] = 1.0f;
-        D_01B01060.value[1] -= 0.2f;
-        p.words[0].ptr = &D_01B00E70;
-        p.words[1].ptr = D_01B008B8;
-        func_01B08CF8(&p);
-        p.words[0].ptr = D_01B00F90;
-        p.words[1].ptr = D_01B00E70.angles;
-        func_01B04D60(&p);
-        p.words[0].ptr = &D_01B013C0;
-        p.words[1].ptr = D_01B008B8;
-        p.words[2].ptr = D_01B00690;
-        p.words[3].ptr = &D_01B01060;
-        p.words[4].ptr = &D_01B00E70;
-        p.words[5].ptr = D_01B00630;
-        func_01B099B0(&p);
-        D_01B020A0.first[3] = 1.0f;
-        D_01B020A0.second[3] = 1.0f;
-        D_01B020A0.first[0] = D_01B020A0.first[1] = D_01B020A0.first[2] = 0.5f;
-        D_01B020A0.second[0] = D_01B020A0.second[1] = D_01B020A0.second[2] = 0.5f;
-        p.words[0].ptr = &D_01B020A0;
-        p.words[1].value = 0;
-        p.words[2].scalar = 0.03f;
-        func_01B07CA0(&p);
-        effect->state = 10;
+top:
+    switch (ctx->state) {
+    case 0: {
+        float one = 1.0f;
+        call_3820(&D_01B00900, D_01B008B8, D_01B004DC, 0, 1);
+        call_4dd0(D_01B00F90, D_01B008B8, D_01B004E0, 0);
+        call_7b70(&D_01B020A0, D_01B008D8);
+        call_8828(&D_01B01030[1], D_01B008B8);
+        call_4c48_0(D_01B00F90, &D_01B01030[1].v);
+        D_01B01030[1].v.y -= 0.2f;
+        D_01B01030[1].v.w = one;
+        call_8cf8(&D_01B00E70, D_01B008B8);
+        call_4d60(D_01B00F90, &D_01B00E70.v);
+        call_99b0_0(&D_01B01270[1], D_01B008B8, D_01B00690, &D_01B01030[1], &D_01B00E70, D_01B00630);
+        D_01B020A0.f60 = D_01B020A0.f34 = D_01B020A0.f38 = D_01B020A0.f64 = D_01B020A0.f68 = 0.5f;
+        D_01B020A0.f30 = 0.5f;
+        D_01B020A0.f3C = D_01B020A0.f6C = one;
+        call_7ca0(&D_01B020A0, 0, 0.03f);
+        ctx->state = 10;
         break;
-    case 10:
-        p.words[0].ptr = D_01B00F90;
-        p.words[1].value = 0xB2;
-        func_01B04970(&p);
-        p.words[0].ptr = &D_01B01030;
-        p.words[1].ptr = D_01B008B8;
-        func_01B08828(&p);
-        p.words[0].ptr = D_01B00F90;
-        p.words[1].ptr = D_01B01030.value;
-        func_01B04A18(&p);
-        D_01B01030.value[3] = 1.0f;
-        p.words[0].ptr = D_01B02160;
-        p.words[1].ptr = D_01B008B8;
-        p.words[2].ptr = D_01B00690;
-        p.words[3].ptr = &D_01B01030;
-        p.words[4].value = D_01B004D8;
-        p.words[5].value = 0;
-        func_01B0B2A0(&p);
-        p.words[0].ptr = D_01B02160;
-        p.words[1].value = 0;
-        func_01B0B268(&p);
-        effect->timer = 0;
-        effect->state++;
+    }
+
+    case 10: {
+        P6SeObj *se10;
+        call_4970(D_01B00F90, 0xB2);
+        se10 = &D_01B02160;
+        call_8828_01(&D_01B01030[0], D_01B008B8);
+        call_4a18(D_01B00F90, &D_01B01030[0].v);
+        {
+            void *p4d8 = D_01B004D8;
+            u8 *p690 = D_01B00690;
+            D_01B01030[0].v.w = 1.0f;
+            __asm__("" : "+r"(p690) : "r"(&D_01B01030[0]));
+            do {} while (0);
+            call_b2a0_10(se10, D_01B008B8, p690, &D_01B01030[0], p4d8, 0);
+        }
+        call_b268(se10, 0);
+        ctx->frame = 0;
+        ctx->state++;
         break;
+    }
+
     case 11:
-        if (effect->timer >= 190) {
-            p.words[0].ptr = D_01B02198;
-            p.words[1].ptr = D_01B008B8;
-            p.words[2].ptr = D_01B00690;
-            p.words[3].ptr = D_01B00600;
-            p.words[4].value = D_01B004D8;
-            p.words[5].value = 1;
-            func_01B0B2A0(&p);
-            p.words[0].ptr = D_01B02198;
-            p.words[1].value = 0;
-            func_01B0B268(&p);
-            effect->state++;
-        }
-        break;
-    case 12:
-        if (effect->timer < 200)
+        if (ctx->frame < 190) {
             break;
-        for (i = 0; i < 2; i++) {
-            VectorNode *position = &D_01B01090[i];
-            VectorNode *scale = &D_01B01090[i + 2];
-            RotationNode *rotation = &D_01B00EA0[i];
-            Transform *transform = &D_01B01510[i];
-            p.words[0].ptr = position;
-            p.words[1].ptr = D_01B008B8;
-            func_01B08828(&p);
-            position->value[0] = 50.0f - (float)i * 100.0f;
-            position->value[1] = -5.0f;
-            position->value[2] = -50.0f;
-            position->value[3] = 1.0f;
-            p.words[0].ptr = scale;
-            p.words[1].ptr = D_01B008B8;
-            func_01B08828(&p);
-            scale->value[0] = 1.0f;
-            scale->value[1] = 1.0f;
-            scale->value[2] = -1.0f;
-            scale->value[3] = 0.15f;
-            p.words[0].ptr = rotation;
-            p.words[1].ptr = D_01B008B8;
-            func_01B08CF8(&p);
-            rotation->angles[0] = 0;
-            rotation->angles[1] = 0x4000;
-            rotation->angles[2] = 0;
-            p.words[0].ptr = transform;
-            p.words[1].ptr = D_01B008B8;
-            p.words[2].ptr = &D_01B013C0;
-            p.words[3].ptr = position;
-            p.words[4].ptr = rotation;
-            p.words[5].ptr = scale;
-            func_01B099B0(&p);
-            transform->enabled = 1;
-            p.words[0].ptr = D_01B01BA0[i];
-            p.words[1].ptr = D_01B008D8;
-            p.words[2].ptr = transform;
-            p.words[3].ptr = D_01B0DEDC;
-            p.words[4].ptr = D_01B0DEB0;
-            p.words[5].value = 1;
-            func_01B0BB10(&p);
-            p.words[0].ptr = D_01B021D0[i];
-            p.words[1].ptr = D_01B008B8;
-            p.words[2].ptr = transform;
-            p.words[3].ptr = D_01B00600;
-            p.words[4].value = D_01B004D8;
-            p.words[5].value = 2;
-            func_01B0B2A0(&p);
-            p.words[0].ptr = D_01B021D0[i];
-            p.words[1].value = 0;
-            func_01B0B268(&p);
         }
-        D_01B00EA0[0].angles[1] += 0x2000;
-        D_01B00EA0[1].angles[1] -= 0x2000;
-        for (i = 0; i < D_01B00900.count; i++)
-            effect->pending[i] = 1;
-        p.words[0].ptr = &D_01B00E40;
-        p.words[1].ptr = D_01B008B8;
-        func_01B08CF8(&p);
-        D_01B00E40.angles[0] = 0;
-        D_01B00E40.angles[1] = 0;
-        D_01B00E40.angles[2] = 0;
-        p.words[0].ptr = &D_01B01270;
-        p.words[1].ptr = D_01B008B8;
-        p.words[2].ptr = &D_01B013C0;
-        p.words[3].ptr = D_01B00600;
-        p.words[4].ptr = &D_01B00E40;
-        p.words[5].ptr = D_01B00630;
-        func_01B099B0(&p);
-        D_01B01270.enabled = 1;
-        effect->timer = 0;
-        effect->state++;
+        call_b2a0_11(&D_01B02198, D_01B008B8, D_01B00690, D_01B00600, D_01B004D8, 1);
+        call_b268(&D_01B02198, 0);
+        ctx->state++;
         break;
-    case 13:
-        if (effect->timer >= 10) {
-            effect->frame = 0;
-            effect->state++;
-            effect->timer = 0;
+
+    case 12:
+        if (ctx->frame < 200) {
+            break;
         }
-        break;
-    case 14:
-        any_pending = 0;
-        for (i = 0; i < D_01B00900.count; i++) {
-            Target *target = &D_01B00900.targets[i];
-            p.words[0].ptr = target;
-            p.words[1].ptr = direction;
-            func_01B04C48(&p);
-            func_002DD038(direction, direction, D_01B01080);
-            func_002DCEC8(direction, direction);
-            func_002DCEC8(reference, D_01B01310);
-            if (effect->pending[i] && func_002DCEA0(direction, reference) <= -0.9f) {
-                RotationNode *rotation = &D_01B00F00[i];
-                VectorNode *position = &D_01B01150[i];
-                VectorNode *scale = &D_01B011E0[i];
-                p.words[0].ptr = rotation;
-                p.words[1].ptr = D_01B008B8;
-                func_01B08CF8(&p);
-                p.words[0].ptr = target;
-                p.words[1].ptr = rotation->angles;
-                p.words[2].ptr = D_01B01080;
-                func_01B04D98(&p);
-                rotation->angles[1] -= 0x2000;
-                p.words[0].ptr = position;
-                p.words[1].ptr = D_01B008B8;
-                func_01B08828(&p);
-                p.words[0].ptr = target;
-                p.words[1].ptr = position->value;
-                func_01B04AC0(&p);
-                position->value[3] = 1.0f;
-                p.words[0].ptr = scale;
-                p.words[1].ptr = D_01B008B8;
-                func_01B08828(&p);
-                scale->value[0] = 1.0f;
-                scale->value[1] = 1.0f;
-                scale->value[2] = 1.0f;
-                scale->value[3] = 0.1f;
-                p.words[0].ptr = &D_01B017B0[i];
-                p.words[1].ptr = D_01B008B8;
-                p.words[2].ptr = D_01B00690;
-                p.words[3].ptr = position;
-                p.words[4].ptr = rotation;
-                p.words[5].ptr = scale;
-                func_01B099B0(&p);
-                D_01B017B0[i].enabled = 1;
-                p.words[0].ptr = D_01B01DA0[i];
-                p.words[1].ptr = D_01B008D8;
-                p.words[2].ptr = &D_01B017B0[i];
-                p.words[3].ptr = D_01B0DEDC;
-                p.words[4].ptr = D_01B0DEB0;
-                p.words[5].value = 0;
-                func_01B0BB10(&p);
-                func_001C5E90(D_01B004E0, target->actor, 0);
-                effect->pending[i] = 0;
+        {
+            P6Node30 (*p1090)[2] = D_01B01090;
+            P6RotNode30 *r = D_01B00EA0;
+            P6Obj150 *o_t = D_01B01510;
+            P6Obj150 *o;
+            u8 (*p1ba0)[0x100] = D_01B01BA0;
+            o = o_t;
+            __asm__ volatile("" : "+r"(o_t));
+            for (i = 0; i < 2; i++, r++, o++) {
+                P6SeObj *se;
+                call_8828(&p1090[0][i], D_01B008B8);
+                p1090[0][i].v.x = 50.0f - (float)i * 100.0f;
+                p1090[0][i].v.y = -5.0f;
+                p1090[0][i].v.z = -50.0f;
+                p1090[0][i].v.w = 1.0f;
+                call_8828(&p1090[1][i], D_01B008B8);
+                p1090[1][i].v.x = 1.0f;
+                p1090[1][i].v.y = 1.0f;
+                p1090[1][i].v.z = -1.0f;
+                p1090[1][i].v.w = 0.15f;
+                call_8cf8(r, D_01B008B8);
+                r->v.x = 0;
+                r->v.y = 0x4000;
+                r->v.z = 0;
+                call_99b0(o, D_01B008B8, &D_01B01270[1], &p1090[0][i], r, &p1090[1][i]);
+                o->order = 1;
+                call_bb10(p1ba0[i], D_01B008D8, o, D_01B0DEDC, D_01B0DEB0, 1);
+                se = &D_01B021D0[i];
+                call_b2a0(se, D_01B008B8, o, D_01B00600, D_01B004D8, 2);
+                call_b268(se, 0);
             }
-            any_pending |= effect->pending[i];
         }
-        if (!any_pending || effect->timer >= 30) {
-            D_01B020A0.first[0] = D_01B020A0.first[1] = D_01B020A0.first[2] = 1.0f;
-            D_01B020A0.second[0] = D_01B020A0.second[1] = D_01B020A0.second[2] = 1.0f;
-            p.words[0].ptr = &D_01B020A0;
-            p.words[1].value = 0;
-            p.words[2].scalar = 0.02f;
-            p.words[3].scalar = 1.0f;
-            func_01B07D80(&p);
-            effect->state++;
+        {
+            register P6RotNode30 *ea0_a __asm__("$3") = D_01B00EA0_a;
+            register int y0 __asm__("$2") = ea0_a[0].v.y;
+            register P6RotNode30 *ea0_b __asm__("$4") = D_01B00EA0_b;
+            register int y1 __asm__("$3") = ea0_b[1].v.y;
+            register int cnt12 __asm__("$4") = b00->count;
+            register P6RotNode30 *ea0_c __asm__("$6") = D_01B00EA0_c;
+            __asm__("" : "+r"(ea0_c) : "r"(cnt12));
+            do {
+                y0 += 0x2000;
+                y1 -= 0x2000;
+                i = 0;
+                ea0_c[0].v.y = y0;
+                __asm__("" : "+r"(y1) : "r"(y0));
+                ea0_c[1].v.y = y1;
+            } while (0);
+            if (cnt12 > 0) {
+                do {
+                    do { ctx->flags[i] = 1; i++; } while (0);
+                } while (i < b00->count);
+            }
         }
-        D_01B00E40.angles[1] -= 0x1000;
+        call_8cf8(&D_01B00E40, D_01B008B8);
+        D_01B00E40.v.x = 0;
+        D_01B00E40.v.y = 0;
+        D_01B00E40.v.z = 0;
+        call_99b0(&D_01B01270[0], D_01B008B8, &D_01B01270[1], D_01B00600, &D_01B00E40, D_01B00630);
+        D_01B01270[0].order = 1;
+        ctx->frame = 0;
+        ctx->state++;
         break;
+
+    case 13:
+        if (ctx->frame < 10) {
+            break;
+        }
+        ctx->w28 = 0;
+        ctx->state++;
+        ctx->frame = 0;
+        break;
+
+    case 14: {
+        int any_alive = 0;
+        {
+            register Ovl9361B00 *b14 __asm__("$2") = b00;
+            register int cnt14 __asm__("$3") = b14->count;
+            i = 0;
+            if (cnt14 > 0) {
+                do {
+                    call_4c48(b00->items[i].obj, v0);
+                    func_002DD038(v0, v0, (float *)&D_01B01030[1].v);
+                    func_002DCEC8(v0, v0);
+                    func_002DCEC8(v1, mA0);
+                    if (ctx->flags[i] != 0) {
+                        if (func_002DCEA0(v0, v1) <= -0.9f) {
+                            call_8cf8(&f00[i], D_01B008B8);
+                            call_4d98(b00->items[i].obj, &f00[i].v, &D_01B01030[1].v);
+                            f00[i].v.y -= 0x2000;
+                            call_8828(&p1150[i], D_01B008B8);
+                            call_4ac0(b00->items[i].obj, &p1150[i].v);
+                            p1150[i].v.w = 1.0f;
+                            call_8828_01(&p11e0[i], D_01B008B8);
+                            p11e0[i].v.x = 1.0f;
+                            p11e0[i].v.y = 1.0f;
+                            p11e0[i].v.z = 1.0f;
+                            p11e0[i].v.w = 0.1f;
+                            call_99b0(&o17b0[i], D_01B008B8, D_01B00690, &p1150[i], &f00[i], &p11e0[i]);
+                            o17b0[i].order = 1;
+                            call_bb10(p1da0[i], D_01B008D8, &o17b0[i], D_01B0DEDC, D_01B0DEB0, 0);
+                            func_001C5E90(D_01B004E0, b00->items[i].p74, 0);
+                            ctx->flags[i] = 0;
+                        }
+                    }
+                    any_alive |= ctx->flags[i];
+                    i++;
+                } while (i < b00->count);
+            }
+        }
+        if (any_alive == 0 || ctx->frame >= 30) {
+            D_01B020A0.f68 = 1.0f;
+            D_01B020A0.f64 = 1.0f;
+            D_01B020A0.f60 = 1.0f;
+            D_01B020A0.f38 = 1.0f;
+            D_01B020A0.f34 = 1.0f;
+            D_01B020A0.f30 = 1.0f;
+            call_7d80(&D_01B020A0, 0, 0.02f, 1.0f);
+            ctx->state++;
+        }
+        D_01B00E40.v.y -= 0x1000;
+        break;
+    }
+
     case 15:
-        p.words[0].ptr = D_01B00F90;
-        func_01B04890(&p);
-        if (p.words[1].value) {
-            effect->state = 10000;
-            goto retry;
+        if (call_4890(D_01B00F90) != 0) {
+            ctx->state = 10000;
+            goto top;
         }
         break;
-    case 10000: {
-        void *first = D_01B00F90;
-        void *second;
-        void *node;
-        func_01B04F78(&first);
-        second = D_01B00F90;
-        func_01B04E70(&second);
-        node = task->node;
-        func_01B0CB68(&node);
+
+    case 10000:
+        call_4f78(D_01B00F90);
+        call_4e70(D_01B00F90);
+        call_cb68(arg[0]);
         break;
     }
-    }
-    effect->timer++;
+
+    ctx->frame++;
 }
