@@ -171,7 +171,123 @@ int func_00178800(const u8 *str, int x0, int y0, int center, const u8 *rgba)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_1787E8", func_00178C08);
+extern const u8 func_00186C00[];
+
+void func_00178C08(const u8 *str, int x0, int y0, u32 max_cols, u32 max_rows, int center, const u8 *rgba)
+{
+    s32 dbuf_idx;
+    u32 bg_color;
+    int x;
+    int y;
+    u32 cur_col;
+    u32 cur_row;
+
+    D_0030E9E0 = (int)Sg_GetDBuffDC(&dbuf_idx);
+    x = x0;
+    y = y0;
+    cur_col = 0;
+    cur_row = 0;
+    bg_color = rgba[0] | ((rgba[3] << 24) | ((rgba[2] << 16) | (rgba[1] << 8)));
+    if (center != 0) {
+        x -= func_002F0840(str) * 4;
+    }
+
+    while (*str != 0) {
+        if (*str == '\n' || cur_col >= max_cols) {
+            if (*str == '\n') {
+                str++;
+            }
+            x = x0;
+            y += 16;
+            cur_row++;
+            cur_col = 0;
+            if (cur_row >= max_rows) {
+                return;
+            }
+        } else {
+            const u8 *glyph = func_00186C00;
+            int i;
+            R2Qw *pkt;
+            R2Qw *p;
+
+            if (*str >= 0x20 && *str < 0x7E) {
+                glyph += (*str - 0x20) * 16;
+            }
+
+            for (i = 0; i < 16; i++) {
+                u8 bits = *glyph++;
+                int j;
+                for (j = 0; j < 8; j++) {
+                    if (bits & 0x80) {
+                        D_0065F550[i][j / 4].w[j % 4] = 0xFFFFFFFF;
+                    } else {
+                        D_0065F550[i][j / 4].w[j % 4] = bg_color;
+                    }
+                    bits <<= 1;
+                }
+            }
+
+            pkt = D_0065B550;
+            pkt->w[0] = 0;
+            pkt->w[1] = 0x10030000;
+            pkt->w[2] = 0x0E;
+            pkt->w[3] = 0;
+            p = pkt + 1;
+
+            {
+                u32 fbp;
+                u32 fbw;
+                u32 psm;
+
+                if (dbuf_idx & 1) {
+                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x38);
+                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x38) & 0x1FF;
+                    fbw = (int)(d >> 9) & 0x3F;
+                    psm = (int)(d >> 15) & 0x1F;
+                } else {
+                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x10);
+                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x10) & 0x1FF;
+                    fbw = (int)(d >> 9) & 0x3F;
+                    psm = (int)(d >> 15) & 0x1F;
+                }
+                if (psm == 1) {
+                    psm = 0;
+                }
+
+                yi_set_gs_reg(p++, ((u64)fbp << 37) | ((u64)fbw << 48) | ((u64)psm << 56), 0x50);
+                yi_set_gs_reg(p++, 0x20000, 0x47);
+                yi_set_gs_reg(p++, ((u64)x << 32) | ((u64)y << 48), 0x51);
+                yi_set_gs_reg(p++, 8 | ((u64)16 << 32), 0x52);
+                yi_set_gs_reg(p++, 0, 0x53);
+            }
+
+            pkt->w[0] |= (p - pkt) - 1;
+
+            p->w[1] = 0x08000000;
+            p->w[0] = 0x8020;
+            p->w[2] = 0;
+            p->w[3] = 0;
+            p++;
+
+            for (i = 0; i < 32; i++, p++) {
+                int j;
+                for (j = 0; j < 4; j++) {
+                    p->w[j] = D_0065F550[i / 2][i % 2].w[j];
+                }
+            }
+
+            func_002F8660(0);
+            func_002DBF78((int)func_002DB6D8(2), 0, 0x100);
+            func_002DA610(0, 0);
+            func_002DBB00(func_002DB6D8(2), (int)pkt, p - pkt);
+            func_002DA610(0, 0);
+            func_002DBF78((int)func_002DB6D8(2), 0, 0x1000);
+            str++;
+            x += 8;
+            cur_col++;
+        }
+    }
+}
 
 extern const YiColor D_0056C338;
 extern const YiColor D_0056C340;
@@ -192,7 +308,6 @@ extern const YiColor D_0056C3E0;
 extern int func_002F46B0(char *buf, const char *fmt, char *ap);
 extern void func_002D9A48(void);
 extern int func_002DE228(int port, int slot, u8 *buf);
-extern void func_00178C08(const char *str, int x, int y, int max_w, int max_h, int center, YiColor *col);
 extern void func_002EA328(int status) __attribute__((noreturn));
 
 #define YI_VA_START(ap, last) \
