@@ -240,8 +240,9 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
     void *mB4;
     void *mB8;
     s32 cntBC;
+/*PERM{*/
     Obj4C80 *p4d70 = &D_01B04D70;
-    register Node30 *p5060 __asm__("$19") = &D_01B05060;
+    Node30 *p5060 = &D_01B05060;
     Obj4A90 *p4a90 = &D_01B04A90;
     Obj4330 *p4330 = &D_01B04330;
     Obj4C80 *p4cd0 = p4d70 - 2;
@@ -253,6 +254,7 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
     Obj4C80 *p4d20 = &D_01B04D20;
     Obj150 *p5600 = &D_01B05600;
     register ObjB6F8 *s __asm__("$23") = arg->obj;
+/*}PERM*/
 
     switch (s->state) {
     case 0:

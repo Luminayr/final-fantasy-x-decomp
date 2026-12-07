@@ -253,10 +253,12 @@ void func_01B0B098(ArgB098 *s0)
         u8 *d10 = D_01B00D10;
         u8 *list;
         s32 i;
+/*R{a*/
         m->c1.p4 = d10;
         m70.c1.w8 = D_01B00904;
         m70.c1.p0 = p7090;
         m70.c1.bC = 0;
+        /*}R*/
         func_01B11B20(m);
         __asm__("" : : "g"(p7420b));
         func_01B0A898(D_01B09DC0, p7090);
@@ -266,9 +268,11 @@ void func_01B0B098(ArgB098 *s0)
         m70.p.p0 = p7090;
         m70.p.p4 = (u8 *)p7420 - 0xD0;
         func_01B11998(m);
+/*R{b*/
         p7330->f2C = 1.0f;
         m->p.p4 = d10;
         m70.p.p0 = p7750;
+        /*}R*/
         func_01B160E0(m);
         m70.p.p0 = p7090;
         m70.p.p4 = &p7750->w20;
@@ -283,8 +287,10 @@ void func_01B0B098(ArgB098 *s0)
             m80[5] = D_01B00A50;
             func_01B16D98(m80);
         }
+/*R{c*/
         m70.w1.p0 = p7090;
         m->w1.w4 = 0xB8;
+        /*}R*/
         func_01B116C0(m);
         {
             register void *p54 __asm__("$5") = p5440;
@@ -945,7 +951,11 @@ next_chr:
         register float *f80 __asm__("$16");
         m70.p.p0 = p5300;
         m70.p.p4 = 0;
-        func_01B0EAE0(&m70);
+        {
+            Msg70 *a = &m70;
+            __asm__("" : "+r"(a));
+            func_01B0EAE0(a);
+        }
         f80 = p71d0->sub50.f30;
         func_002DD0B0(f80, p6df0 + 0x20);
         {
