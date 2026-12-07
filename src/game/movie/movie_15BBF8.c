@@ -5,7 +5,141 @@
 #include "ffx/r1.h"
 #include "ffx/v1.h"
 
-INCLUDE_ASM("build/ee_asm/game/movie/movie_15BBF8", func_0015BBF8);
+void func_0015BF00(u64 *p, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f);
+void func_0015BF50(void *arg0, s64 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+void func_0015BFD0(int *packet, u32 b, u32 c, u32 d, int flag);
+void func_0015C020(int *p, u32 b, u32 c, u32 d);
+void func_0015C040(int *p, u32 b, u32 c);
+void func_0015C058(int *p, u32 b);
+void func_001715D8(u32, int);
+
+void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, int tbp, int step_y, int psm_mode, int flag)
+{
+    register u32 data __asm__("$22") = data_arg;
+    int mbw = w >> 4;
+    int mbh = h >> 4;
+    int qwc;
+    u32 stride;
+    register int tbw __asm__("$17");
+    register int psm __asm__("$16");
+    u8 *p;
+    u8 *p2;
+    int y;
+    int x;
+    int eop;
+    int cur_y;
+    int pad;
+
+    __asm__("" : "+r"(data));
+    func_002F8660(0);
+    stride = 0x200;
+    if (psm_mode == 0) {
+        stride = 0x400;
+    }
+    if (flag == 0) {
+        func_001715D8(data, w * h);
+        stride = 0x300;
+    }
+    {
+        register int bw_adj __asm__("$3") = (bw >= 0) ? bw : (bw + 63);
+        register u32 st __asm__("$2");
+        __asm__ volatile("" : "+r"(bw_adj));
+        st = stride;
+        __asm__("" : "+r"(st));
+        tbw = bw_adj >> 6;
+        __asm__("" : "+r"(tbw));
+        qwc = st >> 4;
+    }
+    __asm__("" : "=g"(pad));
+    if (psm_mode == 0) {
+        if (flag == 0) {
+            psm = 1;
+        } else {
+            psm = 0;
+        }
+    } else {
+        psm = 2;
+    }
+    p = (u8 *)(tag | 0x20000000);
+    func_0015BF00((u64 *)p, 0, 0, 0, 1, 0, 3);
+    p += 0x10;
+    cur_y = y0;
+    func_0015BF50(p, 0xE, 1, 0, 0, 0, 0, 2);
+    p += 0x10;
+    {
+        register int t0_f __asm__("$8") = flag;
+        register int *a0_p __asm__("$4");
+        register u32 a1_t __asm__("$5");
+        register u32 a2_w __asm__("$6");
+        register u32 a3_m __asm__("$7");
+        __asm__ volatile("" : "+r"(t0_f));
+        a0_p = (int *)p;
+        __asm__ volatile("" : "+r"(a0_p));
+        a1_t = tbp;
+        __asm__ volatile("" : "+r"(a1_t));
+        a2_w = tbw;
+        __asm__ volatile("" : "+r"(a2_w));
+        a3_m = psm;
+        __asm__ volatile("" : "+r"(a3_m));
+        func_0015BFD0(a0_p, a1_t, a2_w, a3_m, t0_f);
+    }
+    p += 0x10;
+    y = 0;
+    __asm__ volatile("" : "+r"(y));
+    func_0015C040((int *)p, 16, 16);
+    p += 0x10;
+    p2 = p + 0x10;
+    if (mbh > 0) {
+        register int cond __asm__("$2");
+        do {
+            for (x = 0; x < mbw; ) {
+                eop = 0;
+                if (y == mbh - 1) {
+                    eop = (x == mbw - 1);
+                }
+                func_0015BF00((u64 *)p, 0, 0, 0, 1, 0, 4);
+                p = p2 + 0x50;
+                func_0015BF50(p2, 0xE, 1, 0, 0, 0, 0, 2);
+                func_0015C020((int *)(p2 + 0x10), 0, x0 + (x << 4), cur_y + (y << 4));
+                x++;
+                func_0015C058((int *)(p2 + 0x20), 0);
+                func_0015BF50(p2 + 0x30, 0, 0, 2, 0, 0, eop, qwc);
+                {
+                    register u32 a2_d __asm__("$6") = data;
+                    register int t2_q __asm__("$10") = qwc;
+                    register u64 *a0_p __asm__("$4") = (u64 *)(p2 + 0x40);
+                    register u32 a1_z __asm__("$5");
+                    register u32 a3_z __asm__("$7");
+                    register u32 t0_3 __asm__("$8");
+                    register u32 t1_z __asm__("$9");
+                    __asm__("" : "+r"(a2_d), "+r"(t2_q), "+r"(a0_p));
+                    a1_z = 0;
+                    a3_z = 0;
+                    t0_3 = 3;
+                    t1_z = 0;
+                    __asm__("" : "+r"(a1_z), "+r"(a3_z), "+r"(t0_3), "+r"(t1_z));
+                    func_0015BF00(a0_p, a1_z, a2_d, a3_z, t0_3, t1_z, t2_q);
+                    data += stride;
+                }
+                __asm__ volatile("" : "+r"(p2));
+                p2 += 0x60;
+            }
+            {
+                register int sy __asm__("$2") = step_y;
+                __asm__("" : "+r"(sy));
+                if (sy != 0) {
+                    cur_y += 16;
+                }
+                y++;
+                cond = (y < mbh);
+                __asm__("" : "+r"(cond));
+            }
+        } while (cond);
+    }
+    __asm__("" : : "g"(pad));
+    func_0015BF00((u64 *)p, 0, 0, 0, 7, 0, 0);
+    func_002F8660(0);
+}
 
 void func_0015BF00(u64 *p, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
 {
