@@ -241,19 +241,19 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
     void *mB8;
     s32 cntBC;
 /*PERM{*/
+    Obj4C80 *p4d20 = &D_01B04D20;
+    Rot30 *p51e0 = &D_01B051E0;
     Obj4C80 *p4d70 = &D_01B04D70;
     Node30 *p5060 = &D_01B05060;
-    Obj4A90 *p4a90 = &D_01B04A90;
-    Obj4330 *p4330 = &D_01B04330;
-    Obj4C80 *p4cd0 = p4d70 - 2;
-    Obj43B0 *p43b0 = &D_01B043B0;
     u8 *p4af0 = D_01B04AF0;
-    Obj150 *p5b40 = &D_01B05B40;
-    Rot30 *p51e0 = &D_01B051E0;
+    Obj4A90 *p4a90 = &D_01B04A90;
     Obj4280 *p4280 = &D_01B04280;
-    Obj4C80 *p4d20 = &D_01B04D20;
-    Obj150 *p5600 = &D_01B05600;
+    Obj150 *p5b40 = &D_01B05B40;
+    Obj4C80 *p4cd0 = p4d70 - 2;
     register ObjB6F8 *s __asm__("$23") = arg->obj;
+    Obj43B0 *p43b0 = &D_01B043B0;
+    Obj4330 *p4330 = &D_01B04330;
+    Obj150 *p5600 = &D_01B05600;
 /*}PERM*/
 
     switch (s->state) {
