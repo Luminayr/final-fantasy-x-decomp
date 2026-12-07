@@ -245,6 +245,7 @@ void ovl_09114_b778(ArgB778 *update)
     void *mB0;
     void *mB4;
     void *mB8;
+/*PERM{*/
     Obj4D70 *p4d70 = &D_01B04D70;
     Obj51E0 *p51e0 = &D_01B051E0;
     Obj5B40 *p5b40 = &D_01B05B40;
@@ -258,6 +259,7 @@ void ovl_09114_b778(ArgB778 *update)
     u8 *p4c80 = D_01B04C80;
     u8 *p5600 = D_01B05600;
     Obj4AF0 *p4af0 = &D_01B04AF0;
+/*}PERM*/
     __asm__("" : "+r"(p51e0));
 
     switch (s6->state) {

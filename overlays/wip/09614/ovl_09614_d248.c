@@ -349,6 +349,7 @@ void ovl_09614_d248(ArgD248 *arg)
     void *mD0;
     void *mD4;
     void *mD8;
+/*PERM{*/
     ObjD248 *s = arg->obj;
     u8 *p62d0 = D_01B062D0;
     u8 *p44f0 = D_01B044F0;
@@ -358,6 +359,7 @@ void ovl_09614_d248(ArgD248 *arg)
     Obj4B90 *p4af0 = &D_01B04AF0;
     Obj4B90 *p4b90 = &D_01B04B90;
     u8 *p68d0 = D_01B068D0;
+/*}PERM*/
 
 retry:
     switch (s->state) {
