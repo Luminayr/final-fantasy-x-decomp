@@ -708,9 +708,270 @@ void func_00167358(void)
 
 extern int D_0030DE88;
 extern void *dvd_hdd_copy_system_cnf_buff;
+extern Rec597490 _D_00597498[] __asm__("D_00597490+8");
 int _hdd_open3(const char *path, int flags, int mode) __asm__("func_002FC4E0");
 
-INCLUDE_ASM("build/ee_asm/game/hddcopy", func_00167488);
+int func_00167488(void)
+{
+    char path[0x40];
+    char *fname;
+    void *buf1;
+    void *buf2;
+    int n;
+    int file_retry;
+    int write_retry;
+    register int i __asm__("$23");
+    int j;
+    register int fd __asm__("$18");
+    int ret;
+    register s64 rem __asm__("$22");
+    register s64 lba __asm__("$20");
+    register s32 lba32 __asm__("$19");
+    register Rec597490 *rec_base __asm__("$19");
+    s32 prog;
+    register s32 chunk __asm__("$20");
+    register s32 chunk2 __asm__("$21");
+    register s64 max_chunk __asm__("$17");
+    register int off __asm__("$17");
+    s32 stride = 24;
+
+    func_002F0008(path, D_0056BD70, func_001672C0(), D_0030DE68);
+    {
+        n = D_0030DE54;
+        for (i = 0; i < n; i++) {
+            if (hdd_rmode_get(i) != 0) {
+                register int k24 __asm__("$5") = stride;
+                register int prod __asm__("$5");
+                register u8 *base __asm__("$3");
+                register s64 sum __asm__("$4");
+                prod = i * k24;
+                base = (u8 *)D_00597490;
+                __asm__("" : "+r"(base) : "r"(prod));
+                sum = D_00597978;
+                base = (u8 *)((u32)base + (u32)prod);
+                sum += ((Rec597490 *)base)->q08;
+                D_00597978 = sum;
+            }
+        }
+    }
+    if (0) {
+    err_break:
+        BREAK();
+        return 0;
+    }
+    {
+        register void *b2 __asm__("$16") = (void *)D_0030DE88;
+        buf2 = b2;
+        buf1 = (void *)D_0030DE84;
+    }
+
+    i = 0;
+    goto loop_test;
+
+    do {
+        {
+            register s32 d2 __asm__("$2");
+            __asm__("" : "=r"(d2));
+            if (func_002EEE88((void *)D_0030DE84, dvd_hdd_copy_system_cnf_buff, 0x20) != 0) {
+                i = 0;
+                goto restart_file;
+            }
+        }
+        {
+            register char *fn __asm__("$2") = get_hdd_name(i);
+            fname = fn;
+            fd = _hdd_open3(fn, 0x603, 0x1FF);
+        }
+        if (fd < 0) {
+            goto err_break;
+        }
+        {
+            Rec597490 *rp = (Rec597490 *)(off + (u32)rec_base);
+            lba = rp->q00;
+            __asm__("" : "+r"(fd) : "r"(off), "r"(rec_base), "r"(lba));
+        }
+        prog = 0;
+        write_retry = 0;
+        {
+            u8 *base = (u8 *)_D_00597498;
+            for (j = 0; j < i; j++) {
+                s64 sz = *(s64 *)(base + j * stride);
+                if (sz != 0 && hdd_rmode_get(j) != 0) {
+                    prog += (s32)sz;
+                }
+            }
+        }
+        lba32 = (s32)lba;
+        max_chunk = 0x100000;
+        goto chunk_check;
+
+        do {
+            {
+                register s32 neg_c2 __asm__("$17") = -chunk2;
+                ret = func_002FC8E8(fd, neg_c2, 1);
+                if (ret < 0) {
+                    goto close_and_check;
+                }
+                ret = func_002FCB20(fd, buf2, chunk2);
+                if (ret != rem) {
+                    goto close_and_check;
+                }
+                if (func_002EEE88(buf1, buf2, chunk2) == 0) {
+                    goto close_and_check;
+                }
+                ret = func_002FC8E8(fd, neg_c2, 1);
+                if (ret < 0) {
+                    goto close_and_check;
+                }
+            }
+            {
+                int wr = write_retry + 1;
+                write_retry = wr;
+                if (wr < 4) {
+                    goto small_chunk_write;
+                }
+            }
+            func_002FC768(fd);
+            __asm__("" : : "r"(ret), "r"(prog));
+            goto unlink_and_retry;
+
+        big_chunk:
+            prog += 0x100000;
+            __asm__("" : "+r"(prog));
+            if (D_00597980 < prog) {
+                D_00597980 += max_chunk;
+            }
+            *(volatile s32 *)&D_005979DC = lba32;
+            *(volatile s32 *)&D_005979E0 = 0x100000;
+            {
+                register s32 d3 __asm__("$3");
+                register s32 one __asm__("$3");
+                __asm__("" : "=r"(d3) : "m"(*(volatile s32 *)&D_005979E0));
+                one = 1;
+                D_005979D8 = one;
+            }
+            func_002D1FF0();
+        big_chunk_write:
+            ret = func_002FCD90(fd, buf1, 0x100000);
+            if (ret < 0) {
+                goto close_and_check;
+            }
+            ret = func_002FC8E8(fd, -0x100000, 1);
+            if (ret < 0) {
+                goto close_and_check;
+            }
+            ret = func_002FCB20(fd, buf2, 0x100000);
+            if (ret != max_chunk) {
+                goto close_and_check;
+            }
+            if (func_002EEE88(buf1, buf2, 0x100000) == 0) {
+                goto big_chunk_done;
+            }
+            ret = func_002FC8E8(fd, -0x100000, 1);
+            if (ret < 0) {
+                goto close_and_check;
+            }
+            {
+                register int wr __asm__("$2") = write_retry;
+                __asm__("" : "+r"(wr));
+                wr = wr + 1;
+                write_retry = wr;
+                if (wr < 4) {
+                    goto big_chunk_write;
+                }
+            }
+            func_002FC768(fd);
+            goto unlink_and_retry;
+
+        big_chunk_done:
+            rem -= 0x100000;
+            lba += 0x200;
+            if (rem <= 0) {
+                goto close_and_check;
+            }
+            lba32 = (s32)lba;
+
+        chunk_check:
+            __asm__("" : : "r"(chunk2));
+            if (rem > max_chunk) {
+                goto big_chunk;
+            }
+            chunk = (s32)rem;
+            chunk2 = chunk;
+            if (D_00597980 < prog + chunk) {
+                D_00597980 += rem;
+            }
+            *(volatile s32 *)&D_005979DC = lba32;
+            *(volatile s8 *)&D_005979D8 = 1;
+            {
+                register s32 d2 __asm__("$2");
+                __asm__("" : "=r"(d2) : "m"(*(volatile s8 *)&D_005979D8));
+                D_005979E0 = chunk;
+                __asm__("" : "+r"(fd) : "r"(d2));
+            }
+            func_002D1FF0();
+        small_chunk_write:
+            ret = func_002FCD90(fd, buf1, chunk);
+        } while (ret >= 0);
+
+    close_and_check:
+        func_002FC768(fd);
+        func_002FE638(path, 0);
+        if (ret == 0) {
+            goto next_file;
+        }
+        __asm__("" : "+r"(ret));
+        if (ret >= 0) {
+            goto next_file;
+        }
+        {
+            int fr = file_retry + 1;
+            file_retry = fr;
+            fr = (fr < 3);
+            if (!fr) {
+                return 1;
+            }
+        }
+    unlink_and_retry:
+        if (func_002FD720(fname) != 0) {
+            return 1;
+        }
+        goto retry_file;
+
+    next_file:
+        i++;
+    loop_test:
+        {
+            register int nv __asm__("$3") = n;
+            register int c __asm__("$2") = (i < nv);
+            if (!c) {
+                return 0;
+            }
+        }
+    restart_file:
+        file_retry = 0;
+    retry_file:
+        {
+            register int k24 __asm__("$2") = stride;
+            off = i * k24;
+            rec_base = D_00597490;
+            __asm__("" : "+r"(rec_base) : "r"(off));
+            __asm__("" : "+r"(off) : "r"(rec_base));
+            rem = *(s64 *)((u8 *)_D_00597498 + off);
+        }
+        if (rem == 0) {
+            goto next_file;
+        }
+        if (hdd_rmode_get(i) == 0) {
+            goto next_file;
+        }
+        D_005979D8 = 2;
+        func_002D1FF0();
+    } while (dvd_hdd_copy_system_cnf_buff != 0);
+    BREAK();
+    return 0;
+}
+
 
 int func_00167920(void)
 {
