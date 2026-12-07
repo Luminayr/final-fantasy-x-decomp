@@ -1235,9 +1235,110 @@ void func_0025AA20(int a)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_258140", func_0025AAB8);
+typedef struct {
+    s16 x;
+    s16 y;
+} EiPt16;
 
-void func_0025AAB8(void);
+typedef struct {
+    u8 pad00[0x10];
+    s16 off10;
+    u8 pad12[0x0E];
+    s16 v20[8];
+} EiIconTex;
+
+typedef struct {
+    EiIconTex *p00;
+    void *p04;
+    void *p08;
+    s16 h0C;
+    s16 h0E;
+    float f10;
+    EiPt16 pts[7];
+} EiNodeIcon;
+
+typedef struct {
+    u8 pad00[0x10];
+    u16 h10;
+    u8 pad12[4];
+    u8 b16;
+} EiParaInfo;
+
+extern EiIconTex *D_003276E0[];
+extern EiIconTex *D_00327730[];
+extern EiIconTex D_0033B910;
+extern EiIconTex D_0033B8A0;
+extern EiIconTex D_0033B830;
+
+void func_0025AAB8(void)
+{
+    int i;
+    int j;
+    int out;
+    register int c16 __asm__("$18") = 0x10;
+
+    for (i = 0; i < 0x82; i++) {
+        EiNodeIcon *dst = (EiNodeIcon *)((u8 *)lpamng + 0xF828 + i * 0x30);
+        register EiParaInfo *p __asm__("$7") = (EiParaInfo *)func_00256F08(i, &out);
+        register EiIconTex *hdr __asm__("$4");
+        register EiIconTex *tex __asm__("$5");
+        register int off __asm__("$3");
+        register void *tmp __asm__("$2");
+        register int wshift __asm__("$6");
+        register u32 flags __asm__("$5");
+        register int wcmp __asm__("$4");
+        register u32 w __asm__("$3");
+
+        hdr = D_003276E0[p->b16];
+        off = hdr->off10;
+        tmp = (u8 *)hdr + off;
+        dst->p00 = (EiIconTex *)tmp;
+        tex = (EiIconTex *)tmp;
+        hdr = D_00327730[p->b16];
+        off = hdr->off10;
+        tmp = (u8 *)hdr + off;
+        dst->p04 = tmp;
+        if (tex != 0) {
+            s16 *v = (s16 *)((u8 *)tex + 0x20);
+            dst->h0C = (v[6] - v[0]) >> 4;
+            dst->h0E = (v[7] - v[1]) >> 4;
+        } else {
+            dst->h0C = c16;
+            dst->h0E = c16;
+        }
+        wcmp = dst->h0C;
+        w = *(u16 *)&dst->h0C;
+        if (wcmp < 0x18) {
+            hdr = &D_0033B910;
+        } else if ((tmp = (void *)(wcmp < 0x20)) != 0) {
+            hdr = &D_0033B8A0;
+        } else {
+            hdr = &D_0033B830;
+        }
+        wshift = w << 16;
+        off = hdr->off10;
+        flags = p->h10;
+        tmp = (u8 *)hdr + off;
+        dst->p08 = tmp;
+        dst->f10 = (float)(wshift >> 16) * 0.000078125f;
+        if (flags == 0 || ((tmp = (void *)(flags & 0x8000)) != 0)) {
+            dst->pts[0].x = 0x1000;
+        } else {
+            register int half __asm__("$3") = wshift >> 17;
+            EiPt16 *q = dst->pts;
+            float rad = (float)half + 3.0f;
+            float ang = 0.0f;
+            j = 7;
+            do {
+                int idx = (int)ang;
+                ang += 65536.0f / 7.0f;
+                q->x = (int)(eff_sin_t[((u16)idx) >> 4] * rad);
+                q->y = -(int)(eff_sin_t[((u16)(idx + 0x4000)) >> 4] * rad);
+                q++;
+            } while (--j != 0);
+        }
+    }
+}
 
 void func_0025AD00(void)
 {
