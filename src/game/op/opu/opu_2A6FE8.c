@@ -1454,7 +1454,112 @@ void func_002AB3F8(u8 *a0, float *a1)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002AB678);
+extern s32 D_003F395C;
+void func_002F8660(int);
+
+void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, int addr, void *pos_arg, int w328)
+{
+    u8 *th = (u8 *)th_arg;
+    u8 *pkt = (u8 *)w328;
+    u8 *p = (u8 *)addr + 0x20;
+    u8 *out = pkt + 0x80;
+    u8 *s_sub = (u8 *)sub;
+    s8 *col = (s8 *)s_sub + 0xC8;
+    float *pos = (float *)pos_arg;
+    float px = pos[0];
+    float py = pos[1];
+    s32 a0_alpha;
+    s32 a1_alpha;
+    s32 i;
+
+    *(u64 *)(pkt + 0x10) = 0x5000000000000001ULL;
+    *(u64 *)(pkt + 0x18) = 0xEEEEEULL;
+    *(u64 *)(pkt + 0x30) = *(u8 *)(s_sub + 0xCB);
+    *(u64 *)(pkt + 0x38) = 0x3BULL;
+    *(u64 *)(pkt + 0x40) = 0x5ULL;
+    *(u64 *)(pkt + 0x48) = 0x8ULL;
+    *(u64 *)(pkt + 0x20) = 0x7000DULL;
+    *(u64 *)(pkt + 0x28) = 0x47ULL;
+    *(u32 *)(pkt + 0x60) = *(u8 *)(s_sub + 0xC2);
+    *(u32 *)(pkt + 0x64) = *(u8 *)(s_sub + 0xC3);
+    *(u32 *)(pkt + 0x68) = 0x42;
+    *(u64 *)(pkt + 0x50) = 0x264A21A00ULL;
+    *(u64 *)(pkt + 0x58) = 0x6ULL;
+
+    a0_alpha = (s32)*(float *)(s_sub + 0x48);
+    a1_alpha = (s32)*(float *)(s_sub + 0x4C);
+
+    for (i = 0; i < 0x740; i++, p += 0x58, out += 0x60) {
+        if (*(s16 *)(th + 0x212) == 0) {
+            *(float *)(p + 0x48) += *(float *)(p + 0x4C);
+            if (*(float *)(p + 0x48) >= 1.0f) {
+                *(float *)(p + 0x48) = 1.0f;
+            }
+            *(float *)(p + 0x50) += *(float *)(p + 0x54);
+        }
+        if (*(float *)(p + 0x50) >= 0.3f) {
+            s32 v = (s32)((*(float *)(p + 0x50) - 0.3f) / *(float *)(p + 0x54));
+            if (v >= 0x10) {
+                *(float *)(p + 0x50) = 0.0f;
+                p[0x2F] = 0;
+            } else {
+                p[0x2F] = 0x80 - v * 8;
+            }
+        } else {
+            s32 v = (s32)(*(float *)(p + 0x50) / *(float *)(p + 0x54));
+            if (v >= 0x10) {
+                p[0x2F] = 0x80;
+            } else {
+                p[0x2F] = v * 8;
+            }
+        }
+
+        *(float *)(out + 0x00) = (*(float *)(p + 0x38) - *(float *)(p + 0x30)) * *(float *)(p + 0x48) + *(float *)(p + 0x30);
+        *(float *)(out + 0x04) = (*(float *)(p + 0x3C) - *(float *)(p + 0x34)) * *(float *)(p + 0x48) + *(float *)(p + 0x34);
+        *(float *)(out + 0x08) = 1.0f;
+        *(s32 *)(out + 0x20) = (s32)(*(float *)(p + 0x00) + px) << 4;
+        *(s32 *)(out + 0x24) = (s32)(*(float *)(p + 0x04) + py) << 4;
+        *(u32 *)(out + 0x28) = 0xFFFFFF;
+        *(u32 *)(out + 0x2C) = 0;
+        *(s32 *)(out + 0x10) = ((s8 *)s_sub)[0xC8];
+        *(s32 *)(out + 0x14) = col[1];
+        *(s32 *)(out + 0x18) = col[2];
+        *(s32 *)(out + 0x1C) = (a0_alpha * (s32)p[0x2F]) / 128;
+
+        *(float *)(out + 0x30) = *(float *)(p + 0x38) - (*(float *)(p + 0x38) - *(float *)(p + 0x30)) * *(float *)(p + 0x50);
+        *(float *)(out + 0x34) = *(float *)(p + 0x3C) - (*(float *)(p + 0x3C) - *(float *)(p + 0x34)) * *(float *)(p + 0x50);
+        *(float *)(out + 0x38) = 1.0f;
+        *(s32 *)(out + 0x50) = (s32)*(float *)(p + 0x10) << 4;
+        {
+            register s32 y1 __asm__("$3") = (s32)*(float *)(p + 0x14);
+            *(s32 *)(out + 0x54) = y1 << 4;
+        }
+        *(u32 *)(out + 0x58) = 0xFFFFFF;
+        *(u32 *)(out + 0x5C) = 0;
+        *(s32 *)(out + 0x40) = ((s8 *)s_sub)[0xC8];
+        *(s32 *)(out + 0x44) = col[1];
+        *(s32 *)(out + 0x48) = col[2];
+        *(s32 *)(out + 0x4C) = (a1_alpha * (s32)p[0x2F]) / 128;
+    }
+
+    {
+        register s32 qwc __asm__("$7") = out - pkt;
+        register s32 n __asm__("$3");
+        qwc = (qwc >> 4) + 0x6FFFFFFF;
+        *(s64 *)(pkt + 0x00) = qwc;
+        qwc &= 0xFFFF;
+        qwc -= 7;
+        n = 6;
+        n = qwc / n;
+        __asm__("" : "+r"(n));
+        *(u64 *)(pkt + 0x70) = (u64)(n | 0x8000) | 0x602CC00000000000ULL;
+        *(u64 *)(pkt + 0x78) = 0x412412ULL;
+    }
+    func_002DA610(0, 0);
+    func_002F8660(0);
+    func_002DBA28((void *)D_003F395C, (int)pkt);
+    func_002DA610(0, 0);
+}
 
 s16 *opu_dvd(ScriptThread *th, s16 *pc)
 {
