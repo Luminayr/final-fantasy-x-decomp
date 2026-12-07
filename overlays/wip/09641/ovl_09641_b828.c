@@ -1,0 +1,616 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;
+    float f1C;
+    u8 pad20[0x14];
+    s32 w34;
+    s32 w38;
+} WorkB828;
+
+typedef struct {
+    void *p0;
+    WorkB828 *work;
+} ArgB828;
+
+typedef struct {
+    u8 pad00[0x20];
+    float x;
+    float y;
+    float z;
+    float w;
+} VecObj;
+
+typedef struct {
+    u8 pad00[0x20];
+    s32 x;
+    s32 y;
+    s32 z;
+} RotObj;
+
+typedef struct {
+    u8 pad00[0x30];
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+    u8 pad40[0x20];
+    float f60;
+    float f64;
+    float f68;
+    float f6C;
+} LightObj;
+
+typedef struct {
+    u8 pad00[0x58];
+    void *p58;
+} CharObj;
+
+typedef struct {
+    u8 pad00[0x3C];
+    s32 w3C;
+} FadeObj;
+
+typedef struct {
+    u8 pad00[0xA0];
+    u8 mtx[0xAC];
+    u8 b14C;
+    u8 pad14D[0x3F3];
+} NodeObj;
+
+typedef struct {
+    u8 pad00[0x30];
+    s32 x;
+    s32 y;
+    float z;
+    float w;
+} CamTargetObj;
+
+extern s32 D_01B00B84;
+extern u8 D_01B00B90;
+extern u8 D_01B00CD0[];
+extern u8 D_01B00D30[];
+extern u8 D_01B00F6C;
+extern u8 D_01B00F90[];
+extern u8 D_01B00FD0[];
+extern VecObj D_01B00FF0;
+extern VecObj D_01B01020;
+extern RotObj D_01B01050;
+extern u8 D_01B01080[];
+extern FadeObj D_01B04330;
+extern u8 D_01B043B0[];
+extern LightObj D_01B04970;
+extern CharObj D_01B04AF0;
+extern CamTargetObj D_01B04D70;
+extern VecObj D_01B05060;
+extern RotObj D_01B05120;
+extern RotObj D_01B051E0;
+extern NodeObj D_01B05600;
+extern NodeObj D_01B05B40;
+
+extern void func_00110A88(void *, s32);
+extern void func_001AF2E8(float *);
+extern s32 func_001AF358(void);
+extern void func_001B5810(u32, s32);
+extern void func_001CE050(u32, s32);
+extern u8 *func_001E4F58(s32, s32 *);
+extern void func_002DCE08(float *, void *, float *);
+
+extern void func_01B0D2D8(void *);
+extern void func_01B0D370(void *);
+extern void func_01B0D518(void *);
+extern void func_01B0D588(void *);
+extern void func_01B0D648(void *);
+extern void func_01B0D6A8(void *);
+extern void func_01B0D738(void *);
+extern void func_01B0D848(void *);
+extern void func_01B0DE48(void *);
+extern void func_01B0E640(void *);
+extern void func_01B0F0C8(void *);
+extern void func_01B0F138(void *);
+extern void func_01B0F330(void *);
+extern void func_01B0F560(void *);
+extern void func_01B0F8A8(void *);
+extern void func_01B0F988(void *);
+extern void func_01B0F9C0(void *);
+extern void func_01B0FA30(void *);
+extern void func_01B0FB08(void *);
+extern void func_01B127D0(void *);
+extern void func_01B12900(void *);
+extern void func_01B13488(void *);
+extern void func_01B13958(void *);
+extern void func_01B13FF0(void *);
+extern void func_01B14CA8(void *);
+extern void func_01B14D30(void *);
+extern void func_01B18CD8(void *);
+
+#define DEF_P1(fn) static inline void call_##fn(void *a0) { void *m = a0; fn(&m); }
+#define DEF_PP(fn) static inline void call_##fn(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a0 = a0; m.a1 = a1; fn(&m); }
+#define DEF_PP_R(fn) static inline void call_##fn(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a1 = a1; m.a0 = a0; fn(&m); }
+#define DEF_PI(fn) static inline void call_##fn(void *a0, s32 a1) { struct { void *a0; s32 a1; } m; m.a0 = a0; m.a1 = a1; fn(&m); }
+#define DEF_PB1(fn) static inline void call_##fn(void *a0, u8 b1) { struct { void *a0; u8 b0; u8 b1; } m; m.a0 = a0; m.b1 = b1; fn(&m); }
+#define DEF_PPI_B(fn) static inline void call_##fn(void *a0, void *a1, s32 a2, u8 a3) { struct { void *a0; void *a1; s32 a2; u8 a3; } m; m.a1 = a1; m.a2 = a2; m.a0 = a0; m.a3 = a3; fn(&m); }
+#define DEF_PPF(fn) static inline void call_##fn(void *a0, void *a1, float a2) { struct { void *a0; void *a1; float a2; } m; m.a0 = a0; m.a1 = a1; m.a2 = a2; fn(&m); }
+#define DEF_PPF_021(fn) static inline void call_##fn(void *a0, void *a1, float a2) { struct { void *a0; void *a1; float a2; } m; m.a0 = a0; m.a2 = a2; m.a1 = a1; fn(&m); }
+#define DEF_PIF(fn) static inline void call_##fn(void *a0, s32 a1, float a2) { struct { void *a0; s32 a1; float a2; } m; m.a0 = a0; m.a2 = a2; m.a1 = a1; fn(&m); }
+#define DEF_PPP(fn) static inline void call_##fn(void *a0, void *a1, void *a2) { struct { void *a0; void *a1; void *a2; } m; m.a1 = a1; m.a2 = a2; m.a0 = a0; fn(&m); }
+#define DEF_PPPI(fn) static inline void call_##fn(void *a0, void *a1, void *a2, s32 a3) { struct { void *a0; void *a1; void *a2; s32 a3; } m; m.a1 = a1; m.a2 = a2; m.a0 = a0; m.a3 = a3; fn(&m); }
+#define DEF_PFII(fn) static inline void call_##fn(void *a0, float a1, s32 a2, s32 a3) { struct { void *a0; float a1; s32 a2; s32 a3; } m; m.a1 = a1; m.a0 = a0; m.a2 = a2; m.a3 = a3; fn(&m); }
+#define DEF_PIFF(fn) static inline void call_##fn(void *a0, s32 a1, float a2, float a3) { struct { void *a0; s32 a1; float a2; float a3; } m; m.a0 = a0; m.a2 = a2; m.a3 = a3; m.a1 = a1; fn(&m); }
+#define DEF_PPPPPP(fn) static inline void call_##fn(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) { struct { void *a0; void *a1; void *a2; void *a3; void *a4; void *a5; } m; m.a3 = a3; m.a4 = a4; m.a5 = a5; m.a0 = a0; m.a1 = a1; m.a2 = a2; fn(&m); }
+
+DEF_PP(func_01B0D2D8)
+DEF_PI(func_01B0D370)
+DEF_PI(func_01B0D518)
+DEF_PPPI(func_01B0D588)
+DEF_PPF(func_01B0D648)
+DEF_PFII(func_01B0D6A8)
+DEF_PPF_021(func_01B0D738)
+DEF_P1(func_01B0D848)
+DEF_P1(func_01B0DE48)
+DEF_PIFF(func_01B0E640)
+DEF_P1(func_01B0F0C8)
+typedef struct { void *a0; void *a1; } MsgPP;
+static inline void call_f138_p(void *a0, void *a1) {
+    MsgPP m;
+    MsgPP *p = &m;
+    __asm__("" : : "r"(a1));
+    m.a0 = a0;
+    __asm__("" : : "m"(m.a0));
+    *(void * volatile *)&p->a1 = a1;
+    func_01B0F138(p);
+}
+DEF_PP_R(func_01B0F330)
+DEF_PP_R(func_01B0F560)
+DEF_PP(func_01B0F8A8)
+DEF_PI(func_01B0F988)
+DEF_PP(func_01B0F9C0)
+DEF_PPI_B(func_01B0FA30)
+DEF_PB1(func_01B0FB08)
+DEF_PP_R(func_01B127D0)
+DEF_PIF(func_01B12900)
+DEF_PP(func_01B13FF0)
+DEF_PP_R(func_01B13488)
+DEF_PPP(func_01B13958)
+static inline void call_func_01B13488_01(void *a0, void *a1) { struct { void *a0; void *a1; } m; *(void * volatile *)&m.a0 = a0; m.a1 = a1; func_01B13488(&m); }
+static inline void call_func_01B13FF0_v(void *a0, void *a1) { struct { void *a0; void *a1; } m; *(void * volatile *)&m.a0 = a0; m.a1 = a1; func_01B13FF0(&m); }
+static inline void call_func_01B13FF0_10(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a1 = a1; m.a0 = a0; func_01B13FF0(&m); }
+DEF_PPPPPP(func_01B14CA8)
+DEF_PB1(func_01B14D30)
+DEF_P1(func_01B18CD8)
+
+#define call_p1(fn, a0) call_##fn(a0)
+#define call_pp(fn, a0, a1) call_##fn(a0, a1)
+#define call_pi(fn, a0, a1) call_##fn(a0, a1)
+#define call_pb1(fn, a0, a1) call_##fn(a0, a1)
+#define call_ppi_b(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
+#define call_ppf(fn, a0, a1, a2) call_##fn(a0, a1, a2)
+#define call_pif(fn, a0, a1, a2) call_##fn(a0, a1, a2)
+#define call_ppp(fn, a0, a1, a2) call_##fn(a0, a1, a2)
+#define call_pppi(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
+#define call_pfii(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
+#define call_piff(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
+#define call_pppppp(fn, a0, a1, a2, a3, a4, a5) call_##fn(a0, a1, a2, a3, a4, a5)
+
+typedef struct { void *a0; void *a1; void *a2; void *a3; void *a4; void *a5; } Msg6;
+
+static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6 m;
+    m.a3 = a3;
+    m.a0 = a0;
+    m.a2 = a2;
+    m.a4 = a4;
+    m.a1 = a1;
+    m.a5 = a5;
+    func_01B14CA8(&m);
+}
+
+static inline void call_14ca8_2(RotObj *s0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6 m;
+    Msg6 *p = &m;
+    *(void * volatile *)&p->a4 = a4;
+    *(void * volatile *)&p->a5 = a5;
+    *(volatile s32 *)&s0->x = 0;
+    *(volatile s32 *)&s0->y = 0;
+    *(volatile s32 *)&s0->z = 0;
+    m.a0 = a0;
+    *(void * volatile *)&p->a1 = a1;
+    m.a2 = a2;
+    p->a3 = a3;
+    func_01B14CA8(p);
+}
+
+static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6 m;
+    m.a3 = a3;
+    m.a5 = a5;
+    *(volatile s32 *)&p51E0->x = 0;
+    *(volatile s32 *)&p51E0->y = 0;
+    *(volatile s32 *)&p51E0->z = 0;
+    m.a0 = a0;
+    m.a1 = a1;
+    m.a2 = a2;
+    m.a4 = a4;
+    func_01B14CA8(&m);
+}
+
+static inline void call_d738_p(void *a0, void *a1, float a2) {
+    struct { void *a0; void *a1; float a2; } m;
+    *(void * volatile *)&m.a0 = a0;
+    m.a2 = a2;
+    m.a1 = a1;
+    func_01B0D738(&m);
+}
+
+static inline void call_d648_p(void *a0, void *a1, float a2) {
+    struct { void *a0; void *a1; float a2; } m;
+    m.a0 = a0;
+    m.a2 = a2;
+    m.a1 = a1;
+    func_01B0D648(&m);
+}
+
+static inline void call_13488_p(void *a0, void *a1) {
+    MsgPP m;
+    MsgPP *p = &m;
+    register MsgPP *a0r __asm__("$4") = p;
+    __asm__("" : "+r"(a0r));
+    *(void * volatile *)&m.a0 = a0;
+    p->a1 = a1;
+    func_01B13488(a0r);
+}
+
+static inline void call_13488_v2(void *a0, void *a1) {
+    MsgPP m;
+    MsgPP *p = &m;
+    register MsgPP *a0r __asm__("$4");
+    m.a0 = a0;
+    a0r = p;
+    __asm__("" : "+r"(a0r) : "m"(m.a0));
+    p->a1 = a1;
+    func_01B13488(a0r);
+}
+
+static inline void call_13ff0_p(void *a0, void *a1) {
+    MsgPP m;
+    MsgPP *p = &m;
+    m.a0 = a0;
+    p->a1 = a1;
+    func_01B13FF0(p);
+}
+
+typedef struct { void *a0; void *a1; float a2; } MsgPPF;
+static inline void call_func_01B0D648_r(void *a0, void *a1, float a2) {
+    MsgPPF m;
+    MsgPPF *p = &m;
+    *(void * volatile *)&p->a1 = a1;
+    p->a2 = a2;
+    m.a0 = a0;
+    func_01B0D648(p);
+}
+
+typedef struct { void *a0; float a1; s32 a2; s32 a3; } Msg902;
+
+static inline void set_902_cam(VecObj *p5060, RotObj *p51E0, CamTargetObj *p4D70, void *p43B0, float one, float m70) {
+    Msg902 m;
+    Msg902 *p = &m;
+    register float f0 __asm__("$f0") = 800.0f;
+    register float f1 __asm__("$f1");
+    register float f2 __asm__("$f2");
+    register s32 c __asm__("$2");
+    register VecObj *r5060 __asm__("$3");
+    register CamTargetObj *r4D70 __asm__("$3");
+    register RotObj *r51E0 __asm__("$3");
+    register CamTargetObj *r4D70b __asm__("$2");
+    register RotObj *r51E0b __asm__("$2");
+    register void *r43B0 __asm__("$2");
+    __asm__ volatile("" : "+f"(f0));
+    r5060 = p5060;
+    f1 = -5.0f;
+    __asm__ volatile("" : "+f"(f1), "+r"(r5060));
+    *(volatile float *)&p->a1 = f0;
+    c = 0x4400;
+    r5060->z = m70;
+    {
+        register Msg902 *a0r __asm__("$4") = p;
+        __asm__ volatile("" : "+r"(a0r), "+r"(c));
+        r4D70 = p4D70;
+        f2 = 35.0f;
+        r4D70->w = one;
+        __asm__ volatile("" : "+f"(f2), "+r"(a0r));
+        r5060 = p5060;
+        __asm__ volatile("" : "+r"(r5060), "+r"(a0r));
+        r5060->y = f1;
+        __asm__ volatile("" : "+r"(a0r) : "m"(r5060->y));
+        r51E0 = p51E0;
+        __asm__ volatile("" : "+r"(r51E0), "+r"(a0r));
+        r51E0->y = c;
+        r4D70b = p4D70;
+        r51E0->z = 0;
+        r5060 = p5060;
+        r4D70b->z = f2;
+        r51E0b = p51E0;
+        r5060->w = one;
+        r5060->x = 0.0f;
+        r51E0b->x = 0;
+        r4D70 = p4D70;
+        r43B0 = p43B0;
+        r4D70->y = 0;
+        r4D70->x = 0;
+        m.a0 = r43B0;
+        m.a2 = 0;
+        m.a3 = 0;
+        func_01B0D6A8(a0r);
+    }
+}
+
+void func_01B0B828(ArgB828 *arg)
+{
+    u8 pad10[0x40];
+    float vec1[4];
+    float vec2[4];
+    u8 pad60[0x10];
+    s32 count;
+    WorkB828 *w = arg->work;
+    CharObj *p4AF0 = &D_01B04AF0;
+    FadeObj *p4330 = &D_01B04330;
+    RotObj *p5120 = &D_01B05120;
+    u8 *p43B0 = D_01B043B0;
+    CamTargetObj *p4D70 = &D_01B04D70;
+    VecObj *p5060 = &D_01B05060;
+    RotObj *p51E0 = &D_01B051E0;
+    NodeObj *p5600 = &D_01B05600;
+    NodeObj *p5B40 = &D_01B05B40;
+
+    (void)pad10;
+    (void)pad60;
+
+    switch (w->state) {
+    case 0:
+        w->state++;
+        break;
+    case 1:
+        break;
+    case 900:
+    {
+        VecObj *obj0 = (VecObj *)((u8 *)p5060 - 0x1B0);
+        RotObj *obj1 = p5120;
+
+        call_ppi_b(func_01B0FA30, p4AF0, D_01B00F90, D_01B00B90, 0);
+
+        func_001AF2E8(vec1);
+        switch (func_001AF358()) {
+        case 0x02350000:
+        case 0x02360000:
+            vec1[0] -= 40.0f;
+            vec1[2] += 60.0f;
+            break;
+        case 0x02370000:
+            vec1[2] -= 135.0f;
+            break;
+        case 0x018B0046:
+        case 0x02380000:
+            vec1[0] -= 40.0f;
+            break;
+        }
+
+        call_pp(func_01B0F560, p4AF0, vec1);
+        call_pi(func_01B0F988, p4AF0, 0);
+        call_pb1(func_01B0FB08, p4AF0, D_01B00F6C);
+
+        call_func_01B13488_01(obj0, D_01B00F90);
+        call_pp(func_01B0F8A8, p4AF0, &obj0->x);
+        {
+            register float one900 __asm__("$f21") = 1.0f;
+            *(volatile float *)&obj0->w = one900;
+
+            call_func_01B13FF0_v(obj1, D_01B00F90);
+            call_pp(func_01B0F9C0, p4AF0, &obj1->x);
+
+            if (func_001AF358() == 0x02370000) {
+                obj1->y -= 0x4000;
+            }
+
+            call_14ca8_1(p5600, D_01B00F90, D_01B00D30, obj0, obj1, D_01B00CD0);
+            {
+                register float m70_900 __asm__("$f20") = -70.0f;
+                __asm__ volatile("" : "+f"(m70_900));
+                call_pb1(func_01B14D30, p5600, D_01B00F6C);
+
+                call_pp(func_01B13488, &D_01B00FF0, D_01B00F90);
+                {
+                    VecObj *p1020 = &D_01B01020;
+                    *(volatile float *)&D_01B00FF0.x = 0.0f;
+                    *(volatile float *)&D_01B00FF0.y = 0.0f;
+                    *(volatile float *)&D_01B00FF0.z = 0.0f;
+                    *(volatile float *)&D_01B00FF0.w = one900;
+                    call_13488_p(p1020, D_01B00F90);
+                    call_f138_p(p4AF0, &p1020->x);
+                    call_func_01B13FF0_10(&D_01B01050, D_01B00F90);
+                    call_14ca8_2(&D_01B01050, D_01B01080, D_01B00F90, p5600, &D_01B00FF0, &D_01B01050, p1020);
+                }
+                call_pp(func_01B0F330, p4AF0, D_01B01080);
+                call_p1(func_01B0F0C8, p4AF0);
+
+                D_01B00FF0.x = 0.0f;
+                D_01B00FF0.y = 0.0f;
+                D_01B00FF0.z = 30.0f;
+                func_001CE050(D_01B00B90, 0xDF);
+                func_00110A88(p4AF0->p58, 0);
+
+                call_d738_p(p43B0, D_01B00F90, 700.0f);
+
+                {
+                    register float f0 __asm__("$f0") = -2.0f;
+                    register float f1 __asm__("$f1");
+                    register NodeObj *r5600 __asm__("$2");
+                    register float *a0 __asm__("$4");
+                    register void *a1 __asm__("$5");
+                    register float *a2 __asm__("$6");
+                    f1 = -20.0f;
+                    __asm__("" : "+f"(f1) : "f"(f0));
+                    r5600 = p5600;
+                    __asm__("" : "+r"(r5600) : "f"(f1));
+                    a0 = vec1;
+                    __asm__("" : "+r"(a0) : "r"(r5600));
+                    a1 = r5600->mtx;
+                    __asm__("" : "+r"(a1) : "r"(a0));
+                    __asm__("" : "+f"(f0) : "r"(a1));
+                    vec1[0] = f0;
+                    __asm__ volatile("" : "+f"(f1) : "m"(vec1[0]));
+                    a2 = vec1;
+                    __asm__("" : "+f"(f1) : "r"(a2));
+                    vec1[1] = f1;
+                    __asm__("" : "+f"(m70_900) : "m"(vec1[1]));
+                    vec1[2] = m70_900;
+                    __asm__("" : "+f"(one900) : "m"(vec1[2]));
+                    vec1[3] = one900;
+                    func_002DCE08(a0, a1, a2);
+                }
+
+                call_d648_p(p43B0, vec1, 0.01f);
+
+                {
+                    u8 *f90 = D_01B00F90;
+                    call_13488_v2(p5060, D_01B00F90);
+                    p5060->x = -7.0f;
+                    p5060->y = -10.0f;
+                    p5060->z = m70_900;
+                    call_13ff0_p(p51E0, f90);
+                }
+            }
+            call_14ca8_3(p51E0, p5B40, D_01B00F90, p5600, p5060, p51E0, D_01B00CD0);
+            p5B40->b14C = 2;
+
+            call_ppp(func_01B13958, p4D70, D_01B00F90, p5B40);
+            p4D70->x = 0;
+            p4D70->y = 0;
+            p4D70->z = 130.0f;
+            p4D70->w = one900;
+
+            call_pi(func_01B0D370, p43B0, 0);
+            call_pp(func_01B0D2D8, p43B0, p4D70);
+
+            vec1[0] = 0.0f;
+            vec1[1] = 0.0f;
+            vec2[0] = 0.0f;
+            vec2[1] = 0.0f;
+            call_pppi(func_01B0D588, p43B0, vec1, vec2, 0);
+            call_pfii(func_01B0D6A8, p43B0, 400.0f, 0, 0);
+
+            if (func_001AF358() != 0x02370000) {
+                u8 *p = func_001E4F58(16, &count);
+                s32 i;
+                for (i = 0; i < count; i++, p++) {
+                    if (*p != D_01B00B90 && *p != D_01B00B84 && *p != 0xFF) {
+                        func_001B5810(*p, 0);
+                    }
+                }
+            }
+
+            call_pp(func_01B127D0, &D_01B04970, D_01B00FD0);
+            D_01B04970.f6C = 0.5f;
+            D_01B04970.f68 = 0.5f;
+            D_01B04970.f64 = 0.5f;
+            D_01B04970.f60 = 0.5f;
+            D_01B04970.f38 = 0.5f;
+            D_01B04970.f34 = 0.5f;
+            D_01B04970.f30 = 0.5f;
+
+            call_pif(func_01B12900, &D_01B04970, 0, 1.0f);
+        }
+
+        w->w38 = 0;
+        w->state++;
+    }
+    /* fallthrough */
+    case 901:
+        w->w38 = 0;
+        w->state++;
+    /* fallthrough */
+    case 902:
+        p4D70->z -= 1.2f;
+        if (w->w38 >= 70) {
+            register float one __asm__("$f20") = 1.0f;
+            register float m70 __asm__("$f21") = -70.0f;
+            register float *s1p __asm__("$17");
+            register float f1 __asm__("$f1");
+            register float f0 __asm__("$f0");
+            register void *a1 __asm__("$5");
+            register float *a0 __asm__("$4");
+            register float *a2 __asm__("$6");
+            __asm__("" : "+f"(m70) : "f"(one));
+            f1 = -12.0f;
+            s1p = vec1;
+            __asm__("" : "+f"(f1) : "f"(m70));
+            f0 = -25.0f;
+            __asm__("" : "+f"(f0) : "f"(f1), "r"(s1p));
+            a0 = s1p;
+            a1 = p5600->mtx;
+            __asm__("" : "+r"(a1) : "f"(f0));
+            __asm__("" : "+r"(a0) : "r"(a1));
+            a2 = s1p;
+            __asm__("" : "+r"(a2) : "r"(a0));
+            __asm__("" : "+f"(f1) : "r"(a2));
+            vec1[0] = f1;
+            __asm__("" : "+f"(f0) : "m"(vec1[0]));
+            vec1[1] = f0;
+            __asm__("" : "+f"(m70) : "m"(vec1[1]));
+            vec1[2] = m70;
+            __asm__("" : "+f"(one) : "m"(vec1[2]));
+            vec1[3] = one;
+            func_002DCE08(a0, a1, a2);
+
+            call_func_01B0D648_r(p43B0, s1p, 0.01f);
+            set_902_cam(p5060, p51E0, p4D70, p43B0, one, m70);
+            call_pi(func_01B0D518, p43B0, -2048);
+
+            w->f1C = 0.0f;
+            w->w38 = 0;
+            w->state++;
+        }
+        break;
+    case 903:
+        p4D70->z += w->f1C;
+        w->f1C += 0.1f;
+        if (w->w38 >= 20) {
+            vec1[0] = -7.0f;
+            vec1[1] = -40.0f;
+            vec1[2] = -70.0f;
+            vec1[3] = 1.0f;
+            func_002DCE08(vec1, (u8 *)p5B40 - 0x4A0, vec1);
+
+            call_ppf(func_01B0D648, p43B0, vec1, 1.0f);
+
+            w->state++;
+        }
+        break;
+    case 904:
+        if (w->w38 >= 65) {
+            vec1[0] = -7.0f;
+            vec1[1] = -20.0f;
+            vec1[2] = -70.0f;
+            vec1[3] = 1.0f;
+            func_002DCE08(vec1, (u8 *)p5B40 - 0x4A0, vec1);
+
+            call_ppf(func_01B0D648, p43B0, vec1, 0.4f);
+
+            p4330->w3C = 0;
+            call_piff(func_01B0E640, p4330, 0, 0.05f, 1.0f);
+
+            w->state++;
+        }
+        break;
+    case 905:
+        break;
+    case 10000:
+        call_p1(func_01B0DE48, p43B0);
+        call_p1(func_01B0D848, p43B0);
+        call_p1(func_01B18CD8, arg->p0);
+        break;
+    }
+
+    w->w38++;
+    w->w34++;
+}
