@@ -351,12 +351,12 @@ void ovl_09614_d248(ArgD248 *arg)
     void *mD8;
 /*PERM{*/
     ObjD248 *s = arg->obj;
-    u8 *p62d0 = D_01B062D0;
+    Obj4B90 *p4af0 = &D_01B04AF0;
     u8 *p44f0 = D_01B044F0;
+    u8 *p62d0 = D_01B062D0;
     Obj4A30 *p4a30 = &D_01B04A30;
     Obj4C80 *p4cd0 = &D_01B04CD0;
     Node30 *p4f70 = &D_01B04F70;
-    Obj4B90 *p4af0 = &D_01B04AF0;
     Obj4B90 *p4b90 = &D_01B04B90;
     u8 *p68d0 = D_01B068D0;
 /*}PERM*/
