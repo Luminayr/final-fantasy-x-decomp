@@ -415,13 +415,10 @@ next_chr:
     }
     case 102:
         if (s1->w38 >= 16) {
-            u32 st = s1->state;
-            float z = p71d0->f38;
-            float f10 = 10.0f;
-            *(float volatile *)&s1->f1C = z;
-            *(float volatile *)&s1->f20 = f10;
-            *(u32 volatile *)&s1->state = st + 1;
-            *(float volatile *)&s1->f24 = f10;
+            s1->f1C = p71d0->f38;
+            s1->f24 = 10.0f;
+            s1->f20 = 10.0f;
+            s1->state++;
             s1->w38 = 0;
         }
         break;
@@ -488,9 +485,11 @@ next_chr:
                 __asm__("" : "+r"(k1000) : "m"(p7420->f20));
                 fm10 = -10.0f;
                 __asm__("" : "+f"(fm10) : "r"(k1000));
+                p53 = (void *)0x01B00000;
+                __asm__ volatile("" : "+r"(p53) : "f"(fm10));
                 z = *(float volatile *)&p7420->f20;
-                p53 = p5300;
-                __asm__("" : "+r"(p53) : "f"(fm10));
+                p53 = (u8 *)p53 + 0x5300;
+                __asm__ volatile("" : "+r"(p53) : "f"(z));
                 fm1 = -1.0f;
                 __asm__("" : "+f"(fm1) : "r"(p53), "f"(z));
                 vp = vec40;
@@ -540,18 +539,21 @@ next_chr:
             register Msg70 *m __asm__("$2");
             register float *vp __asm__("$3");
             register Msg70 *a0 __asm__("$4");
-            __asm__("" : "+f"(f99));
-            p53 = p5300;
+            __asm__ volatile("" : "+f"(f99));
+            p53 = (void *)0x01B00000;
+            __asm__ volatile("" : "+r"(p53));
             f10 = 10.0f;
-            __asm__("" : "+f"(f10) : "f"(f99));
-            __asm__("" : "+r"(p53) : "f"(f99));
+            __asm__ volatile("" : "+f"(f10));
+            p53 = (u8 *)p53 + 0x5300;
+            __asm__ volatile("" : "+r"(p53));
             t = t - f99;
-            __asm__("" : "+f"(t) : "r"(p53));
+            __asm__ volatile("" : "+f"(t));
             f20 = s1->f20;
-            __asm__("" : "+f"(f20) : "f"(t));
+            __asm__ volatile("" : "+f"(f20));
             f1c = *(float volatile *)&s1->f1C;
+            __asm__ volatile("" : "+f"(f1c));
             m = &m70;
-            __asm__ volatile("" : "+r"(m) : "f"(f1c));
+            __asm__ volatile("" : "+r"(m));
             vp = vec40;
             __asm__ volatile("" : "+r"(vp) : "r"(m));
             *(void *volatile *)&m70.p.p0 = p53;
@@ -711,9 +713,13 @@ next_chr:
             a0 = m;
             __asm__ volatile("" : "+r"(a0));
             *(float volatile *)&s1->f1C = f200;
+            __asm__ volatile("");
+            p53 = (void *)0x01B00000;
+            __asm__ volatile("" : "+r"(p53));
             *(float volatile *)&s1->f20 = f40;
-            p53 = p5300;
-            __asm__("" : "+r"(p53));
+            __asm__ volatile("");
+            p53 = (u8 *)p53 + 0x5300;
+            __asm__ volatile("" : "+r"(p53));
             *(float volatile *)&vec40[1] = f100;
             *(void *volatile *)&m->p.p4 = vp;
             *(float volatile *)&vec40[0] = 0.0f;
