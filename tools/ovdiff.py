@@ -7,7 +7,8 @@ Compiles with the project flags inside the ffx-decomp image (re-execs through do
 on non-Linux hosts), links at text_start with the same symbol rules as
 overlays/verify_overlays.py and prints a disassembly diff against
 build/overlay-audit/overlay-group11-file<container>.bin. In the diff '-' lines are
-the original, '+' lines are the build. Exit status 0 means byte-identical.
+the original, '+' lines are the build. Exit status 0 means byte-identical. The last
+line is `LEV n`: Levenshtein distance over instruction words, relocation targets masked.
 """
 import difflib
 import os
@@ -18,6 +19,35 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 0x01B00000
+
+
+# opcodes whose low 16 bits are relocation targets (lui, addiu, loads/stores incl. lwc1/swc1)
+RELOC_LO16 = {15, 9, 35, 43, 49, 57, 32, 36, 33, 37, 40, 41}
+
+
+def words(data):
+    """Instruction words with relocation targets masked (j/jal target, %hi/%lo immediates), as build/t/fc.py."""
+    res = []
+    for i in range(0, len(data) - 3, 4):
+        v = int.from_bytes(data[i:i + 4], "little")
+        op = v >> 26
+        if op in (2, 3):
+            v &= 0xFC000000
+        elif op in RELOC_LO16:
+            v &= 0xFFFF0000
+        res.append(v)
+    return res
+
+
+def lev(a, b):
+    """Levenshtein distance over instruction words (the matching-progress metric)."""
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, y in enumerate(b, 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y))
+        prev = cur
+    return prev[-1]
 
 
 def main(argv):
@@ -90,6 +120,7 @@ def main(argv):
         print(f"built {len(built):#x} bytes, expected {len(orig):#x}")
         if built == orig:
             print("IDENTICAL")
+            print("LEV 0")
             return 0
 
         def dis(data, name):
@@ -115,6 +146,7 @@ def main(argv):
             if n > 400:
                 print("... truncated")
                 break
+        print(f"LEV {lev(words(orig), words(built))}")
         return 1
     finally:
         shutil.rmtree(out, True)
