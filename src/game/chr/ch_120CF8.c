@@ -574,7 +574,89 @@ void func_00121CC0(void)
     Sg_IdSetEffectTableIndex(0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_120CF8", func_00121D20);
+void func_00121D20(Chr *chr)
+{
+    ChrColView *cv = (ChrColView *)chr;
+    float pos[4];
+    float scale;
+    s32 flag;
+    s16 saved_idx;
+    s32 i;
+
+    if (D_00308900 == 0) {
+        cv->f10 += cv->f50;
+        cv->f18 += cv->f58;
+        cv->w830 = 0xFFFE0000;
+        cv->f80 = 0.0f;
+        cv->f84 = -1.0f;
+        cv->f88 = 0.0f;
+        cv->f178 = 0.0f;
+        return;
+    }
+    scale = D_00580B30;
+    flag = 0;
+    {
+        register float x __asm__("$f1") = cv->f10 * scale;
+        register float y __asm__("$f2") = cv->f14 * scale;
+        pos[0] = x;
+        pos[1] = y;
+        pos[2] = cv->f18 * scale;
+        D_00580B94 = D_00308904 * scale;
+        cv->f40 = x;
+        cv->f44 = y;
+        __asm__ volatile("" : : "f"(x), "f"(y), "f"(pos[2]));
+        cv->f48 = pos[2];
+    }
+    if (func_001160B0() != 0 && cv->flg.bf.b9 != 0) {
+        flag = 1;
+        cv->h82E = -1;
+    }
+    if (cv->h82E == -1) {
+        cv->h82E = func_00121038(pos);
+    }
+    saved_idx = cv->h82E;
+    pos[0] += cv->f50 * scale;
+    pos[1] = 0.0f;
+    pos[2] += cv->f58 * scale;
+    if (saved_idx == -1) {
+        if (flag != 0) {
+            cv->f10 += cv->f50;
+            cv->f18 += cv->f58;
+        } else {
+            cv->f10 += cv->f50 * 10.0f;
+            cv->f18 += cv->f58 * 10.0f;
+        }
+        return;
+    }
+    if (flag == 0) {
+        for (i = 0; ; i++) {
+            if (i >= 4) {
+                return;
+            }
+            D_00580B88 = 0;
+            if (func_00121428(chr, pos, cv->h82E) == 0) {
+                goto done;
+            }
+            if (func_001160B0() != 0 && cv->flg.bf.b9 != 0) {
+                goto done;
+            }
+            if (cv->h82E != -1) {
+                func_001218B0(&cv->f40, pos);
+            }
+            cv->h82E = saved_idx;
+        }
+    }
+done:
+    if (cv->h82E != -1 && D_00308900 != 0) {
+        cv->w830 = ((MapPoly16 *)D_00308900)[cv->h82E].w0C;
+    } else {
+        cv->w830 = 0xFFFE0000;
+    }
+    func_00120EB8((int)&cv->f80, cv->h82E);
+    cv->f178 = func_00120F28(pos, cv->h82E) / scale;
+    cv->f10 = pos[0] / scale;
+    cv->f18 = pos[2] / scale;
+}
 
 float func_00121FE8(float *a, float *b)
 {
