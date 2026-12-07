@@ -1,8 +1,4 @@
-/* WIP PAL 0x01B06060 (1880 B): effect script state machine (task->work->state).
- * Logic/control flow/stack layout reproduced; ~431 diff lines remain (untruncated diff):
- * work should be in s8 (gets s6), callee-saved reg assignment and sched1 order of
- * address materialisation differ; arg-array stores mix sp/ptr-relative addressing
- * (original seems to write some elements through a pointer to the array). */
+/* PAL 0x01B06060 (1880 B): effect script state machine (task->work->state). */
 #include "common.h"
 
 typedef struct {
@@ -144,14 +140,16 @@ typedef union {
 
 void func_01B06060(Task *task)
 {
-    Word a[24];
-    register Work *work __asm__("$30");
+    Word a[20];
+    void *t0;
+    void *t1;
+    void *t2;
+    Work *work;
     Obj30 *o0;
     Obj30 *o1;
     Obj30 *o2;
     Word *p;
 
-    a[23].p = task;
     work = task->work;
 
 again:
@@ -177,15 +175,23 @@ again:
         work->state = 10;
         /* fall through */
     case 10:
-        D_01B00AD0.f30 = 0.5f;
-        a[0].p = &D_01B00AD0;
-        a[2].f = 0.03f;
+    {
+        Obj158 *p30c0 = &D_01B030C0;
+        ObjA0 *p2c00 = &D_01B02C00[0];
+        Obj50 *p2d40;
+        Obj150 *p3280;
+        void *p40f0;
+        register u8 *p830 __asm__("$22");
+
         D_01B00AD0.f6C = 0.5f;
         D_01B00AD0.f68 = 0.5f;
         D_01B00AD0.f64 = 0.5f;
         D_01B00AD0.f60 = 0.5f;
         D_01B00AD0.f38 = 0.5f;
         D_01B00AD0.f34 = 0.5f;
+        D_01B00AD0.f30 = 0.5f;
+        a[0].p = &D_01B00AD0;
+        a[2].f = 0.03f;
         a[1].i = 0;
         func_01B0C418(a);
         o0 = &D_01B02DF0[0];
@@ -201,57 +207,74 @@ again:
         a[0].p = o1;
         a[1].p = D_01B00A88;
         func_01B0CFA0(a);
-        o1->f2C = 0.2f;
-        a[8].p = o1;
-        o1->f20 = 1.0f;
-        o1->f24 = 1.0f;
-        o1->f28 = 1.0f;
         {
-            Word *q = &a[4];
-            a[4].p = &D_01B030C0;
+            float f02 = 0.2f;
+            Word *q;
+            register Word *a0 __asm__("$4");
+            __asm__ volatile("" : "+f"(f02));
+            q = &a[4];
+            __asm__ volatile("" : "+r"(q) : "f"(f02));
+            p830 = (u8 *)0x01B00000;
+            __asm__ volatile("" : "+r"(p830));
+            a0 = q;
+            __asm__ volatile("" : "+r"(a0));
+            o1->f2C = f02;
+            p830 += 0x830;
+            o1->f20 = 1.0f;
+            o1->f24 = 1.0f;
+            o1->f28 = 1.0f;
+            a[8].p = o1;
+            a[4].p = p30c0;
             q[1].p = D_01B00A88;
             a[6].p = o0;
-            q[3].p = D_01B00830;
-            func_01B10078(q);
+            q[3].p = p830;
+            func_01B10078(a0);
         }
-        D_01B030C0.w150 = D_01B02C00[0].w58;
-        D_01B030C0.w154 = 0x72;
-        a[0].p = D_01B04E40;
-        a[3].p = D_01B007D0;
-        a[4].p = D_01B00690;
-        a[1].p = D_01B00A88;
-        a[2].p = &D_01B030C0;
-        a[5].i = 0;
-        func_01B10F28(a);
+        {
+            void *d690;
+            p30c0->w150 = p2c00->w58;
+            p30c0->w154 = 0x72;
+            d690 = D_01B00690;
+            a[0].p = D_01B04E40;
+            a[3].p = D_01B007D0;
+            a[4].p = d690;
+            a[1].p = D_01B00A88;
+            a[2].p = p30c0;
+            a[5].i = 0;
+            func_01B10F28(a);
+        }
         a[0].p = D_01B04E40;
         a[1].i = 0;
         func_01B10EF0(a);
-        a[2].p = &D_01B030C0;
-        a[0].p = &D_01B02D40;
+        p2d40 = &D_01B02D40;
+        p3280 = &D_01B03280[0];
+        p40f0 = D_01B040F0;
+        a[2].p = p30c0;
+        a[0].p = p2d40;
         a[1].p = D_01B00A88;
         func_01B0D470(a);
-        D_01B02D40.w30 = 0;
-        D_01B02D40.w34 = 0;
-        D_01B02D40.w38 = 0;
-        D_01B02D40.f3C = 1.0f;
+        p2d40->w30 = 0;
+        p2d40->w34 = 0;
+        p2d40->w38 = 0;
+        p2d40->f3C = 1.0f;
         a[0].p = o2;
         a[1].p = D_01B00A88;
         func_01B0CFA0(a);
+        o2->f20 = 1.0f;
+        o2->f24 = 1.0f;
         o2->f28 = 1.0f;
         o2->f2C = 0.9f;
         a[1].p = D_01B00A88;
         a[2].p = D_01B00860;
-        a[3].p = &D_01B02D40;
-        a[4].p = D_01B00830;
+        a[3].p = p2d40;
+        a[4].p = p830;
         a[5].p = o2;
-        o2->f20 = 1.0f;
-        o2->f24 = 1.0f;
-        a[0].p = &D_01B03280[0];
+        a[0].p = p3280;
         func_01B0E7C0(a);
-        D_01B03280[0].b14C = 1;
-        a[0].p = D_01B040F0;
+        p3280->b14C = 1;
+        a[0].p = p40f0;
         a[1].p = D_01B00AA8;
-        a[2].p = &D_01B03280[0];
+        a[2].p = p3280;
         a[3].i = D_01B13B5C;
         a[4].p = D_01B13B30;
         a[5].i = 6;
@@ -259,6 +282,7 @@ again:
         work->ticks = 0;
         work->state++;
         break;
+    }
     case 11:
         if (work->ticks >= 40) {
             func_001CE050(D_01B006A8, 0x58);
@@ -269,54 +293,74 @@ again:
         break;
     case 20:
         if (work->ticks >= 20) {
-            Obj50 *d = &D_01B02D40;
-            a[4].p = &D_01B02C00[1];
-            a[5].p = a;
-            func_01B09270(&a[4]);
-            func_01B05FC0(D_01B04EB0, d->v20, a);
-            p = &a[4];
-            D_01B02D90.f30 = 96.0f;
-            D_01B02D90.f2C = 64.0f;
-            D_01B02D90.f38 = 200.0f;
-            p[0].p = &D_01B02D90;
-            D_01B02D90.f24 = 96.0f;
-            D_01B02D90.f20 = 96.0f;
-            D_01B02D90.f28 = 200.0f;
-            D_01B02D90.f34 = 96.0f;
-            D_01B02D90.w3C = 0;
-            p[1].f = 0.1f;
-            p[2].i = 1;
-            func_01B07C08(p);
-            p[0].p = &D_01B02E80[0];
-            p[1].p = D_01B00A88;
-            func_01B0CFA0(p);
-            func_002DD0B0(&D_01B02E80[0].f20, d->v20);
-            D_01B02E80[0].f2C = 1.0f;
-            p[0].p = &D_01B02E80[1];
-            p[1].p = D_01B00A88;
-            func_01B0CFA0(p);
-            D_01B02E80[1].f2C = 0.1f;
-            p[1].p = D_01B00A88;
-            p[2].p = D_01B00860;
-            p[3].p = &D_01B02E80[0];
-            p[4].p = D_01B00830;
-            p[5].p = &D_01B02E80[1];
-            D_01B02E80[1].f20 = 1.0f;
-            D_01B02E80[1].f24 = 1.0f;
-            D_01B02E80[1].f28 = 1.0f;
-            p[0].p = &D_01B03280[1];
-            func_01B0E7C0(p);
-            D_01B03280[1].b14C = 1;
-            p[0].p = D_01B041F0;
-            p[1].p = D_01B00AA8;
-            p[2].p = &D_01B03280[1];
-            p[3].i = D_01B13B5C;
-            p[4].p = D_01B13B30;
-            p[5].i = 0;
-            func_01B11798(p);
-            p[3].f = 1.0f;
-            p[0].p = &D_01B00AD0;
-            p[2].f = 0.02f;
+            register Obj50 *d __asm__("$20");
+            float f01;
+            {
+                Word *q;
+                void *c1 = &D_01B02C00[1];
+                d = &D_01B02D40;
+                a[4].p = c1;
+                q = &a[4];
+                __asm__ volatile("" : "+r"(q) : "r"(c1));
+                a[5].p = a;
+                func_01B09270(q);
+            }
+            {
+                float *v20 = d->v20;
+                f01 = 0.1f;
+                __asm__ volatile("" : "+f"(f01) : "r"(v20));
+                func_01B05FC0(D_01B04EB0, v20, a);
+            }
+            {
+                s32 one = 1;
+                __asm__ volatile("" : "+r"(one));
+                p = &a[4];
+                D_01B02D90.f2C = 64.0f;
+                a[4].p = &D_01B02D90;
+                D_01B02D90.f24 = 96.0f;
+                D_01B02D90.f20 = 96.0f;
+                D_01B02D90.f28 = 200.0f;
+                D_01B02D90.f34 = 96.0f;
+                D_01B02D90.w3C = 0;
+                D_01B02D90.f38 = 200.0f;
+                D_01B02D90.f30 = 96.0f;
+                p[1].f = f01;
+                p[2].i = one;
+                func_01B07C08(p);
+                {
+                    Obj30 *e0 = &D_01B02E80[0];
+                    Obj30 *e1 = &D_01B02E80[1];
+                    Obj150 *p33d0 = &D_01B03280[1];
+                    void *p41f0 = D_01B041F0;
+                    a[4].p = e0;
+                    p[1].p = D_01B00A88;
+                    func_01B0CFA0(p);
+                    func_002DD0B0(&e0->f20, d->v20);
+                    e0->f2C = 1.0f;
+                    a[4].p = e1;
+                    p[1].p = D_01B00A88;
+                    func_01B0CFA0(p);
+                    e1->f2C = f01;
+                    p[1].p = D_01B00A88;
+                    p[2].p = D_01B00860;
+                    a[7].p = e0;
+                    p[4].p = D_01B00830;
+                    e1->f20 = 1.0f;
+                    e1->f24 = 1.0f;
+                    e1->f28 = 1.0f;
+                    a[9].p = e1;
+                    a[4].p = p33d0;
+                    func_01B0E7C0(p);
+                    p33d0->b14C = one;
+                    a[4].p = p41f0;
+                    p[1].p = D_01B00AA8;
+                    a[6].p = p33d0;
+                    a[7].i = D_01B13B5C;
+                    p[4].p = D_01B13B30;
+                    a[9].i = 0;
+                    func_01B11798(p);
+                }
+            }
             D_01B00AD0.f6C = 1.0f;
             D_01B00AD0.f68 = 1.0f;
             D_01B00AD0.f64 = 1.0f;
@@ -324,7 +368,10 @@ again:
             D_01B00AD0.f38 = 1.0f;
             D_01B00AD0.f34 = 1.0f;
             D_01B00AD0.f30 = 1.0f;
-            p[1].i = 0;
+            a[4].p = &D_01B00AD0;
+            p[2].f = 0.02f;
+            p[3].f = 1.0f;
+            a[5].i = 0;
             func_01B0C4F8(p);
             work->state++;
             goto again;
@@ -332,11 +379,15 @@ again:
         break;
     case 21:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
+            ObjB90 *pB90;
             func_001CE050(D_01B006A8, 0x59);
+            pB90 = &D_01B00B90;
             {
-                Word *q = &a[8];
-                q[0].p = &D_01B02C00[0];
-                q[1].i = 0x122;
+                register Word *q __asm__("$2") = &a[8];
+                register void *p2c __asm__("$3") = &D_01B02C00[0];
+                register s32 c __asm__("$4") = 0x122;
+                a[8].p = p2c;
+                q[1].i = c;
                 q[2].p = &a[4];
                 func_01B09040(q);
             }
@@ -344,37 +395,41 @@ again:
                 Word *q = &a[12];
                 q[4].p = &a[4];
                 q[1].p = D_01B00AA8;
-                a[12].p = &D_01B00B90;
+                a[12].p = pB90;
                 a[14].i = 0;
                 a[15].h[0] = 0;
                 a[15].h[1] = 0;
                 func_01B07048(q);
             }
-            D_01B00B90.p50 = op_oef2_a_get(D_01B00690, 9, 0);
-            D_01B00B90.p54 = op_oef2_a_get(D_01B00690, 9, 0);
+            pB90->p50 = op_oef2_a_get(D_01B00690, 9, 0);
+            pB90->p54 = op_oef2_a_get(D_01B00690, 9, 0);
             work->state = 60;
         }
         break;
     case 60:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
+            register u32 st __asm__("$3");
             func_001CE050(D_01B006A8, 0x5A);
-            work->state++;
+            st = work->state;
+            work->state = st + 1;
         }
         break;
     case 61:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
+            register u32 st __asm__("$3");
             func_001CE050(D_01B006A8, 0x5B);
-            work->state = 10000;
+            st = 10000;
+            work->state = st;
         }
         break;
     case 10000:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
-            a[20].p = &D_01B02C00[0];
-            func_01B096F0(&a[20]);
-            a[21].p = &D_01B02C00[0];
-            func_01B095E8(&a[21]);
-            a[22].p = ((Task *)a[23].p)->self;
-            func_01B127F0(&a[22]);
+            t0 = &D_01B02C00[0];
+            func_01B096F0(&t0);
+            t1 = &D_01B02C00[0];
+            func_01B095E8(&t1);
+            t2 = task->self;
+            func_01B127F0(&t2);
         }
         break;
     }
