@@ -719,7 +719,115 @@ u8 *_mscd_func_002558E0(void) __asm__("func_002558E0");
 s32 _mscd_func_00255920(void) __asm__("func_00255920");
 Rec595F6C *func_00165D20(int type, int id);
 
-INCLUDE_ASM("build/ee_asm/game/libmscd", func_00163970);
+void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
+{
+    Vt78E498View *vcd = (Vt78E498View *)cd;
+    Rec78E530View *vrec = (Rec78E530View *)rec;
+    int start_tick;
+    int len;
+    Rec595F6C *hdd;
+
+    if (vcd->w70 != 0) {
+        return;
+    }
+    vcd->w74 = idx;
+    vcd->w70 = 1;
+    vcd->w5C = 0;
+    start_tick = *(s32 *)(D_0057CB9C + 0x1C);
+    len = vrec->w2C;
+    hdd = func_00165D20(vrec->w28, vrec->w08);
+    if (hdd != 0) {
+        func_002F0008(D_00595F70, D_0056BB68, (u8 *)hdd + 0x24);
+        func_001667B8(D_00595F70, (void *)vrec->w04, hdd->value, *(s32 *)((u8 *)hdd + 0xC));
+        if (get_hdd_err() == 0) {
+            goto done;
+        }
+        _mscd_D_005661F4 = 0;
+        TkRefreshHDDMode();
+    }
+    if (vrec->b33 != 0 && (u32)vrec->w00 < (u32)len) {
+        int s4;
+
+        len = vrec->w00 + 5;
+        s4 = len / 2048;
+        if (s4 != 0 && len > 0) {
+            Sa_CdRead_task(vrec->w1C, len, (void *)vrec->w04, &_mscd_D_0030DE18_v, vrec->w28);
+            func_002F8660(0);
+            if (*(s8 *)vrec->w04 == 0) {
+                register int aligned __asm__("$17") = s4 << 11;
+
+                func_002EEF1C((void *)vrec->w04, (u8 *)vrec->w04 + 5, aligned);
+                len -= aligned;
+                Sa_CdRead_task(vrec->w1C + s4, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+                func_002F8660(0);
+                func_002EEF1C((u8 *)vrec->w04 + aligned, (void *)D_00595F50, len - 5);
+                goto done;
+            }
+            goto read_rem;
+        } else {
+            Sa_CdRead_task(vrec->w1C, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+            func_002F8660(0);
+            if (*(s8 *)D_00595F50 == 0) {
+                func_002EEF1C((void *)vrec->w04, (u8 *)D_00595F50 + 5, len - 5);
+                goto done;
+            }
+            goto copy_rem;
+        }
+    }
+    if (len / 2048 != 0) {
+        do {
+            Sa_CdRead_task(vrec->w1C, vrec->w2C, (void *)vrec->w04, &_mscd_D_0030DE18_v, vrec->w28);
+        read_rem:
+            if ((len & 0x7FF) != 0) {
+                Sa_CdRead_task(vrec->w1C + len / 2048, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+                goto copy_rem;
+            }
+        } while (0);
+        func_002F8660(0);
+    } else {
+        Sa_CdRead_task(vrec->w1C, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
+    copy_rem:
+        {
+            register int rem0 __asm__("$16") = len & 0x7FF;
+            register int rem __asm__("$17");
+            register int a2 __asm__("$6");
+            func_002F8660(0);
+            __asm__("" : "+r"(rem0));
+            rem = rem0;
+            __asm__("" : "+r"(rem));
+            a2 = rem;
+            __asm__("" : "+r"(a2));
+            func_002EEF1C((u8 *)vrec->w04 + len - rem, (void *)D_00595F50, a2);
+        }
+    }
+    if (vrec->b33 != 0) {
+        if (((s8 *)TkGetFFXCofingAdrs())[0x10] != 0) {
+            while (_mscd_D_0030DE34_nv != 0) {
+                func_0017135C(1);
+            }
+            D_0057CB80.w00 = (s32)rec;
+            _mscd_D_0030DE34_nv = 1;
+            TkSignalSemaBGThread();
+            while (_mscd_D_0030DE34_nv != 0) {
+                func_0017135C(1);
+            }
+        } else {
+            cd_decode_data((s32)rec);
+        }
+    }
+done:
+    start_tick = *(s32 *)(D_0057CB9C + 0x1C) - start_tick;
+    D_0030DE00 = start_tick;
+    D_0030DE04 = D_00595F58;
+    if (vrec->w20 != 0) {
+        func_00163958((Q3Obj20 *)rec);
+    }
+    vcd->w70 = 0;
+    vcd->w74 = -1;
+    vcd->w5C = -1;
+    vrec->used = 0;
+    vrec->id = 0;
+}
 
 extern G1Rec78E530 _mscd_D_0078E530[] __asm__("D_0078E530.NON_MATCHING");
 
