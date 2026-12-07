@@ -14,7 +14,7 @@ typedef struct {
     s8 b02;
     u8 pad03[5];
     float f08;
-    u8 pad0C[4];
+    float f0C;
     float f10;
     float f14;
     float f18;
@@ -23,6 +23,15 @@ typedef struct {
     float m60[4][4];
     float qA0[4];
     float fB0;
+    u8 padB4[0xC];
+    union {
+        struct {
+            float f0;
+            float f4;
+        } f;
+        s32 w0;
+        Cmd16 cmd;
+    } uC0;
 } ChrNeck;
 
 void Ch_NeckSetEnable(void *a, int v)
@@ -105,7 +114,189 @@ void Ch_NeckInit(Chr *chr)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_neck", Ch_Neck);
+#define NECK_PI 3.141592f
+
+int Ch_CheckHandle(s32 h);
+int Ch_OptposGet(void *chr, int idx, float *out);
+void func_00119548(float *out);
+int func_001088E0(Chr *chr, int idx);
+double func_002E8C28(double y, double x);
+float func_002E89C0(float x);
+float func_002E8648(float x);
+float sqrtf(float x);
+void Sg_VectorToMatrix2(float (*m)[4], float *v);
+void Sg_QuaternionSlerp(float *dst, float *q0, float *q1, float t);
+void func_00120958(float *q, float (*m)[4]);
+
+void Ch_Neck(Chr *chr)
+{
+    float dir[4];
+    float p13[4];
+    float p14[4];
+    float vec[4];
+    float target[4];
+    float mat[4][4];
+    float quat[4];
+    ChrNeck *neck;
+    int elem;
+    int is_angle_mode;
+    float base_deg;
+    float deg;
+    float prev;
+    float diff;
+    float rad;
+    float horiz;
+
+    elem = Ch_OptposGetElement(chr, 9, 0);
+    if (elem == 0) {
+        return;
+    }
+    neck = (ChrNeck *)((u8 *)chr + 0x410);
+    neck->f0C += (neck->f08 - neck->f0C) / chr->f424;
+    if (neck->f0C > 0.99f) {
+        neck->f0C = 1.0f;
+    }
+    if (neck->f0C <= 0.01f) {
+        neck->f0C = 0.0f;
+    }
+    if (neck->f0C == 0.0f) {
+        func_00108DB8(chr, elem, 0.0f, 0);
+        return;
+    }
+
+    is_angle_mode = 0;
+    switch (neck->b01) {
+    case 2:
+        if (Ch_CheckHandle(neck->uC0.w0) != 0) {
+            func_00108DB8(chr, elem, 0.0f, 0);
+            return;
+        }
+        Ch_OptposGet((void *)neck->uC0.w0, 9, target);
+        break;
+    case 3:
+        *(Cmd16 *)target = neck->uC0.cmd;
+        break;
+    case 1:
+        func_00119548(target);
+        break;
+    case 4:
+        is_angle_mode = 1;
+        func_002DD128(mat);
+        func_002DD1C8(mat, mat, neck->uC0.f.f4);
+        func_002DD318((u8 *)chr + 0x470, mat, neck->uC0.f.f0);
+        break;
+    }
+
+    if (!is_angle_mode) {
+        base_deg = 0.0f;
+        if (func_001088E0(chr, 0x13) != 0 && func_001088E0(chr, 0x14) != 0) {
+            float ang;
+            Ch_OptposGet(chr, 0x13, p13);
+            Ch_OptposGet(chr, 0x14, p14);
+            p13[0] -= p14[0];
+            p13[1] -= p14[1];
+            p13[2] -= p14[2];
+            {
+                double a0 = func_002E8C28(p13[2], p13[0]);
+                double hd;
+                __asm__ volatile("");
+                __asm__("" : : "r"(neck->m60));
+                {
+                    float half = NECK_PI / 2.0f;
+                    __asm__("" : : "r"(vec));
+                    hd = (double)half;
+                }
+                __asm__("" : : "r"(neck->m20));
+                ang = (float)(a0 + hd - chr->f164);
+            }
+            while (ang > NECK_PI) {
+                ang -= NECK_PI * 2.0f;
+            }
+            while (ang < -NECK_PI) {
+                ang += NECK_PI * 2.0f;
+            }
+            base_deg = (ang * 180.0f) / NECK_PI;
+            __asm__("" : : "f"(base_deg));
+        }
+
+        Ch_OptposGet(chr, 9, dir);
+        dir[0] -= target[0];
+        dir[1] -= target[1];
+        dir[2] -= target[2];
+        func_002DCEC8(dir, dir);
+        {
+            double a = func_002E8C28(dir[2], dir[0]);
+            float dx, dz, f10;
+            double hd;
+            float ang;
+            __asm__ volatile("");
+            dx = dir[0];
+            __asm__("" : : "f"(dx));
+            {
+                float half = NECK_PI / 2.0f;
+                dz = dir[2];
+                hd = (double)half;
+            }
+            __asm__("" : : "f"(dz));
+            ang = (float)((a - hd) - (f10 = neck->f10, chr->f164));
+            while (ang > NECK_PI) {
+                ang -= NECK_PI * 2.0f;
+            }
+            __asm__("" : : "f"(f10));
+            while (ang < -NECK_PI) {
+                ang += NECK_PI * 2.0f;
+            }
+            deg = (ang * 180.0f) / NECK_PI;
+
+            if (deg > base_deg + -90.0f && deg < neck->f18 + base_deg) {
+                deg = neck->f18 + base_deg;
+            } else if (deg <= base_deg + -90.0f || deg > neck->f1C + base_deg) {
+                deg = neck->f1C + base_deg;
+            }
+
+            if (deg < -90.0f) {
+                deg += 360.0f;
+            }
+
+            if (((deg - neck->f10) < 0.0f ? -(deg - neck->f10) : (deg - neck->f10)) > 90.0f) {
+                neck->f10 += (deg - neck->f10) * 0.25f;
+            } else {
+                neck->f10 = (float)(neck->f10 + (deg - neck->f10) / 1.5);
+            }
+
+            {
+                float pi = NECK_PI;
+                rad = neck->f10;
+                rad = (rad * pi) / 180.0f;
+            }
+            while (rad > NECK_PI) {
+                rad -= NECK_PI * 2.0f;
+            }
+            while (rad < -NECK_PI) {
+                rad += NECK_PI * 2.0f;
+            }
+
+            horiz = sqrtf(dir[0] * dir[0] + dir[2] * dir[2]);
+        }
+        vec[0] = func_002E89C0(rad);
+        vec[2] = func_002E8648(rad);
+        vec[1] = func_002E89C0((float)func_002E8C28(dir[1], horiz));
+        if (*((s8 *)chr->param + 0x40) == 1) {
+            vec[1] = -vec[1];
+            vec[2] = -vec[2];
+        }
+        Sg_VectorToMatrix2(neck->m60, vec);
+    }
+
+    func_002DCE38(neck->m60, neck->m20, neck->m60);
+    if (neck->fB0 != 0.0f) {
+        Sg_MatrixToQuaternion(neck->m60, quat);
+        Sg_QuaternionSlerp(quat, neck->qA0, quat, neck->fB0);
+        func_00120958(quat, neck->m60);
+        neck->fB0 -= 0.25f;
+    }
+    func_00108DB8(chr, elem, *(float *)((u8 *)chr + 0x41C), (s32)neck->m60);
+}
 
 Chr *Ch_TextureAnimGetHandle(s32 v)
 {

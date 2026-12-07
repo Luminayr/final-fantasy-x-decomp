@@ -1372,8 +1372,6 @@ SECTIONS
         build/build/lit4_gap_57c784.s.o(.data)
         . = 0x57c824 - 0x57c680;
         build/src/game/chr/ch_neck.c.o(.lit4)
-        . = 0x57c828 - 0x57c680;
-        build/build/lit4_gap_57c828.s.o(.data)
         . = 0x57c870 - 0x57c680;
         build/src/game/chr/ch_10AD70.c.o(.lit4)
         . = 0x57c878 - 0x57c680;
