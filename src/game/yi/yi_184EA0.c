@@ -36,7 +36,110 @@ typedef struct {
     u64 pad3 : 5;
 } YiScissorBits;
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_184EA0", func_00184F50);
+typedef struct {
+    u32 w[4];
+} YiQw;
+
+typedef struct {
+    u64 fbp : 9;
+    u64 pad0 : 7;
+    u64 fbw : 6;
+    u64 pad1 : 2;
+    u64 psm : 6;
+    u64 pad2 : 2;
+    u64 fbmsk : 32;
+} YiGsFrame;
+
+static inline void yi_qw_reg(YiQw *p, u64 val, int reg)
+{
+    p->w[0] = (u32)(val & 0xFFFFFFFFULL);
+    p->w[1] = (u32)(val >> 32);
+    p->w[2] = reg;
+    p->w[3] = 0;
+}
+static inline void yi_qw_scissor(YiQw *p, u64 val)
+{
+    p->w[0] = (u32)(val & 0xFFFFFFFFULL);
+    p->w[1] = (u32)(val >> 32);
+    p->w[2] = 0x40;
+    p->w[3] = 0;
+}
+
+void func_00184F50(u64 frame, u64 scissor, int w, int h)
+{
+    YiQw buf[32];
+    YiQw *p;
+    YiScissorBits *sb;
+    YiQw *pkt;
+    YiQw *start;
+    int ox, oy;
+    int ex, ey;
+    int tx, ty;
+
+    start = buf;
+    pkt = buf;
+    p = buf;
+    p->w[0] = 0x8000;
+    p->w[1] = 0x10000000;
+    p->w[2] = 0xE;
+    p->w[3] = 0;
+    p++;
+    yi_qw_reg(p++, 0x8000 | ((u64)0x8000 << 32), 0x18);
+    yi_qw_reg(p++, 0x01080108, 0x4C);
+    yi_qw_reg(p++, 0x31000108 | ((u64)1 << 32), 0x4E);
+    yi_qw_reg(p++, 0x30000, 0x47);
+    yi_qw_reg(p++, 6, 0);
+    yi_qw_reg(p++, (u64)1 << 32, 1);
+    yi_qw_reg(p++, 0x73007000, 5);
+    yi_qw_reg(p++, 0x8D009000, 5);
+    if (frame != 0) {
+        ((YiGsFrame *)&frame)->fbmsk = 0;
+        yi_qw_reg(p++, frame, 0x4C);
+    } else {
+        yi_qw_reg(p++, 0x020800D0, 0x4C);
+    }
+    if (scissor != 0) {
+        register int k asm("$4") = 0x800; /* DEBT(REG): 0x800 must be materialised in a0 */
+        sb = (YiScissorBits *)&scissor;
+        w = sb->x1 - sb->x0 + 1;
+        h = sb->y1 - sb->y0 + 1;
+        ty = sb->y1 + 1;
+        tx = sb->x1 + 1;
+        ty >>= 1;
+        tx >>= 1;
+        oy = k - ty;
+        ox = k - tx;
+        yi_qw_scissor(p++, scissor);
+        yi_qw_reg(p++, (ox << 4) | ((u64)(u32)(oy << 4) << 32), 0x18);
+        ox += sb->x0;
+        oy += sb->y0;
+        ex = ox + w;
+        ey = oy + h;
+    } else {
+        oy = 0x800 - h / 2;
+        ox = 0x800 - w / 2;
+        yi_qw_reg(p++, (ox << 4) | ((u64)(u32)(oy << 4) << 32), 0x18);
+        ex = ox + w;
+        ey = oy + h;
+    }
+    yi_qw_reg(p++, 0x31000108, 0x4E);
+    yi_qw_reg(p++, 0x30000, 0x47);
+    yi_qw_reg(p++, 6, 0);
+    yi_qw_reg(p++, 0xFF000000 | ((u64)1 << 32), 1);
+    yi_qw_reg(p++, (ox << 4) | ((u64)(oy << 4) << 16), 0xD);
+    yi_qw_reg(p++, (ex << 4) | ((u64)(ey << 4) << 16), 5);
+    yi_qw_reg(p++, 0x70000, 0x47);
+    yi_qw_reg(p++, 0, 0x3F);
+    if (frame != 0) {
+        ((YiGsFrame *)&frame)->fbmsk = 0xFF000000;
+        yi_qw_reg(p++, frame, 0x4C);
+    } else {
+        yi_qw_reg(p++, 0xFF000000020800D0ULL, 0x4C);
+    }
+    pkt->w[0] |= (p - pkt) - 1;
+    func_00184EA0((s32)start, p - start);
+}
+
 
 void Sg_GetDBuffDC(void *p);
 
