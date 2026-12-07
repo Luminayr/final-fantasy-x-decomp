@@ -6,7 +6,7 @@
   "game/chr/ch_10AD70": {"address": 5752944, "size": 8},
   "game/chr/ch_110158": {"address": 5752952, "size": 20},
   "game/chr/ch_111B50": {"address": 5752972, "size": 96},
-  "game/main/sg_115E70": {"address": 5753108, "size": 32},
+  "game/main/sg_115E70": {"address": 5753108, "size": 40},
   "game/main/sg_1194E0": {"address": 5753148, "size": 72},
   "game/main/sg_11E2C8": {"address": 5753220, "size": 4},
   "game/main/sg_1201B0": {"address": 5753224, "size": 80}

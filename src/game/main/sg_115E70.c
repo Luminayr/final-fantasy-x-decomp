@@ -258,4 +258,245 @@ void func_001164B0(void)
     func_00116280(0x12, 20.0f);
 }
 
-INCLUDE_ASM("build/ee_asm/game/main/sg_115E70", Sg_ControlPlayer);
+extern s32 D_0057F668;
+extern s32 D_0057F66C;
+extern float D_0057F674;
+extern s32 D_0057F678;
+extern s32 D_0057F67C;
+
+float sqrtf(float);
+double func_002E8C28(double y, double x);
+
+#define FABS_M(x) ((x) < 0.0f ? -(x) : (x))
+
+void Sg_ControlPlayer(void)
+{
+    float unused[16];
+    float fx;
+    float fy;
+    register float len __asm__("$f22");
+    s32 ay;
+    s32 pad;
+    register Chr *player __asm__("$18");
+    register s32 moving __asm__("$21");
+
+    fy = D_003038FE;
+    ay = D_003038FF;
+    if (fy < 168.0f && fy > 88.0f) {
+        fy = 128.0f;
+    }
+    if (ay < 168 && ay > 88) {
+        ay = 128;
+    }
+    D_0057F678 = (s32)fy;
+    D_0057F67C = ay;
+    pad = D_003038F4;
+    player = (Chr *)D_0057F650;
+    if (player == 0) {
+        return;
+    }
+    Ch_EnRotHokan(player, 1);
+    if (pad & 0xF000) {
+        if (pad & 0x1000) {
+            D_0057F654 += 0x20;
+            if (D_0057F654 > 0x100) {
+                D_0057F654 = 0x100;
+            }
+        } else {
+            D_0057F654 -= 0x20;
+            if (D_0057F654 < 0) {
+                D_0057F654 = 0;
+            }
+        }
+        if (pad & 0x4000) {
+            D_0057F658 += 0x20;
+            if (D_0057F658 > 0x100) {
+                D_0057F658 = 0x100;
+            }
+        } else {
+            D_0057F658 -= 0x20;
+            if (D_0057F658 < 0) {
+                D_0057F658 = 0;
+            }
+        }
+        if (pad & 0x2000) {
+            D_0057F65C += 0x20;
+            if (D_0057F65C > 0x100) {
+                D_0057F65C = 0x100;
+            }
+        } else {
+            D_0057F65C -= 0x20;
+            if (D_0057F65C < 0) {
+                D_0057F65C = 0;
+            }
+        }
+        if (pad & 0x8000) {
+            D_0057F660 += 0x20;
+            if (D_0057F660 > 0x100) {
+                D_0057F660 = 0x100;
+            }
+        } else {
+            D_0057F660 -= 0x20;
+            if (D_0057F660 < 0) {
+                D_0057F660 = 0;
+            }
+        }
+    } else {
+        __asm__("" : "=r"(moving));
+        fx = (D_0057F67C - 0x80) * 2;
+        fy = (0x80 - D_0057F678) * 2;
+        if (fx < 96.0f && fx > -96.0f) {
+            fx = 0.0f;
+        }
+        if (fy < 96.0f && fy > -96.0f) {
+            fy = 0.0f;
+        }
+        __asm__("" : : "r"(moving));
+        if (fx < 0.0f) {
+            D_0057F654 += 0x20;
+            if (D_0057F654 > FABS_M(fx)) {
+                D_0057F654 = FABS_M(fx);
+            }
+        } else {
+            D_0057F654 -= 0x20;
+            if (D_0057F654 < 0) {
+                D_0057F654 = 0;
+            }
+        }
+        if (fx > 0.0f) {
+            D_0057F658 += 0x20;
+            if (D_0057F658 > fx) {
+                D_0057F658 = fx;
+            }
+        } else {
+            D_0057F658 -= 0x20;
+            if (D_0057F658 < 0) {
+                D_0057F658 = 0;
+            }
+        }
+        if (fy < 0.0f) {
+            D_0057F65C += 0x20;
+            if (D_0057F65C > FABS_M(fy)) {
+                D_0057F65C = FABS_M(fy);
+            }
+        } else {
+            D_0057F65C -= 0x20;
+            if (D_0057F65C < 0) {
+                D_0057F65C = 0;
+            }
+        }
+        if (fy > 0.0f) {
+            D_0057F660 += 0x20;
+            if (D_0057F660 > fy) {
+                D_0057F660 = fy;
+            }
+        } else {
+            D_0057F660 -= 0x20;
+            if (D_0057F660 < 0) {
+                D_0057F660 = 0;
+            }
+        }
+    }
+    fy = D_0057F65C - D_0057F660;
+    fx = D_0057F654 - D_0057F658;
+    len = 0.0f;
+    moving = 0;
+    if (fy != len || fx != len) {
+        moving = 1;
+    }
+    if (moving) {
+        len = sqrtf(fx * fx + fy * fy);
+        if (len > 256.0f) {
+            len = 256.0f;
+        }
+        if (len < 48.0f) {
+            len = 0.0f;
+        }
+    }
+    if (func_00107B18(player) == 2 && (pad & 0x40) && D_0057F6A0 != 0) {
+        if (func_00110158(player) < 2.0) {
+            func_00110160(player, 0.2f);
+        }
+    }
+    {
+        register float fzero __asm__("$f23");
+        D_0057F670 = func_002E8C28(fy, ({
+            double _b;
+            __asm__("" : : "m"(D_0057F664));
+            _b = (double)fx;
+            __asm__ volatile("" : "+r"(_b));
+            fzero = 0.0f;
+            __asm__ volatile("" : "+f"(fzero));
+            _b;
+        }));
+        {
+            register s32 c3 __asm__("$4") = 3;
+            if (D_003038E4 == c3) {
+            D_0057F670 = func_002E8C28(fy, fx);
+            D_0057F668 = pad & 0xF000;
+            if (D_0057F668 != 0) {
+                if (D_0057F668 != D_0057F66C) {
+                    D_0057F664 = func_00119810();
+                    D_0057F66C = D_0057F668;
+                }
+            } else {
+                if (moving) {
+                    if (len != fzero) {
+                        float thresh = 20.0f * 3.141592f / 180.0f;
+                        float d;
+                        __asm__("" : : "m"(D_003038F0) : "memory");
+                        d = D_0057F670 - D_0057F674;
+                        if (d < 0.0f) {
+                            d = -d;
+                            if (d > thresh) {
+                                goto update_cam;
+                            }
+                            __asm__ volatile("");
+                        } else {
+                            if (!(d > thresh)) {
+                                goto after_cam;
+                            }
+                            goto update_cam;
+                        }
+                    }
+                } else {
+                    __asm__("" : : "m"(D_0057F674));
+                    __asm__("" : : "m"(D_003038F0));
+                update_cam:
+                    D_0057F664 = func_00119810();
+                    D_0057F674 = D_0057F670;
+                    if (moving) {
+                        D_003038F0 = 0;
+                    }
+                }
+            }
+        } else {
+            D_0057F664 = func_00119810();
+            if (moving) {
+                D_003038F0 = fzero;
+            }
+        }
+        }
+    }
+after_cam:
+    if (moving) {
+        if (func_00107B18(player) == 2) {
+            Ch_SetSp(player, (D_0057F690 * len) / 256.0);
+        } else {
+            u8 *base = (u8 *)&D_0057F688;
+            s32 off = 4;
+            if (pad & 0x40) {
+                off = 0;
+            }
+            Ch_SetSp(player, (*(float *)(off + base) * len) / 256.0);
+        }
+        {
+            float ang = D_0057F670 - D_003038F0;
+            ang -= (D_0057F698 ? D_0057F69C : D_0057F664);
+            func_00110308(player, -ang);
+        }
+    } else {
+        D_003038F0 = 0.0f;
+        Ch_SetSp(player, D_003038F0);
+    }
+}
