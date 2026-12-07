@@ -1205,7 +1205,130 @@ typedef struct {
     u8 pad48[0x28];
 } Enc4DrawCtx;
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002A9A70);
+void *_enc_op1_md_draw_ret(void *, void *) __asm__("op1_md_draw");
+
+typedef struct Sub2A9A70 {
+    u8 pad00[0x3C];
+    float f3C;
+    u8 pad40[0x0C];
+    float f4C;
+    float rx;
+    float ry;
+    float rz;
+    u8 pad5C[4];
+    float dx;
+    float dy;
+    float dz;
+    u8 pad6C[0x54];
+    u16 hC0;
+    u16 hC2;
+    u32 wC4;
+    u8 padC8[8];
+    u32 wD0;
+} Sub2A9A70;
+
+void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
+{
+    u8 *th = (u8 *)th_arg;
+    Sub2A9A70 *sub = (Sub2A9A70 *)sub_arg;
+    register u8 *w __asm__("$22") = (u8 *)p_arg;
+    u8 *obj300 = th + 0x300;
+    u8 *mC0;
+    u8 *m40;
+    Enc4DrawCtx *ctx = (Enc4DrawCtx *)(th + 0x100);
+    float *p = (float *)(w + 0x30);
+    float dx = sub->dx;
+    float dy = sub->dy;
+    float dz = sub->dz;
+    register float rx __asm__("$f22") = sub->rx;
+    register float ry __asm__("$f21") = sub->ry;
+    float rz;
+    s32 s1;
+    s32 s7;
+    s32 i;
+
+    {
+        register float k_sc __asm__("$f12") = 1.0f / 2097152.0f;
+        register u16 h8 __asm__("$3");
+        float sc;
+        register u32 p4 __asm__("$3");
+        ((Enc4Rgba *)&ctx->w18)->w = 0x80808080;
+        mC0 = th + 0xC0;
+        m40 = th + 0x40;
+        h8 = sub->hC2;
+        *(volatile u16 *)&ctx->h8 = h8;
+        *(volatile u64 *)&ctx->u10.q = 0;
+        sc = *(volatile float *)&sub->f3C * k_sc;
+        ctx->w0 = *(volatile u16 *)&sub->hC0;
+        rz = *(volatile float *)&sub->rz;
+        {
+            register u32 wC __asm__("$2") = sub->wD0;
+            p4 = *(u32 *)(obj300 + 0x28);
+            *(volatile u32 *)&ctx->w1C = 0;
+            *(volatile u32 *)&ctx->wC = wC;
+        }
+        *(volatile u64 *)&ctx->u38.q = 0;
+        *(volatile u32 *)&((u32 *)ctx)[17] = 0;
+        {
+            register u32 w40 __asm__("$2") = sub->wC4;
+            __asm__("" : "+r"(w40));
+            ctx->w40 = w40;
+            ((u32 *)ctx)[8] = (u32)mC0;
+            __asm__("" : "+r"(p4) : "r"(w40));
+            ((u32 *)ctx)[1] = p4;
+        }
+        op_unit_m_scale(m40, sc);
+    }
+    *(volatile float *)(th + 0x54) *= sub->f4C * (1.0f / 256.0f);
+    __asm__("" : "+r"(w) : "m"(*(volatile float *)(th + 0x54)));
+
+    s1 = *(u16 *)(w + 2) << 6;
+    s7 = (u32)s1 >> 1;
+    for (i = 0; i < *(u16 *)(w + 2) * *(u16 *)(w + 4) * *(u16 *)(w + 6); i++, p += 8) {
+        s32 t;
+        if (*(s16 *)(th + 0x212) == 0) {
+            p[0] += dx;
+            p[1] += dy;
+            p[2] += dz;
+            p[4] += rx;
+            p[5] += ry;
+            p[6] += rz;
+        }
+        {
+            register s32 x __asm__("$9") = (s32)p[0];
+            register s32 r __asm__("$2") = x % s1;
+            __asm__("" : "+r"(r));
+            x = (r >= 0) ? r : r + s1;
+            ((float *)th)[0] = (float)(x - s7);
+            x = (s32)p[1];
+            r = x % s1;
+            __asm__("" : "+r"(r));
+            x = (r >= 0) ? r : r + s1;
+            ((float *)th)[1] = (float)(x - s7);
+            x = (s32)p[2];
+            r = x % s1;
+            __asm__("" : "+r"(r));
+            x = (r >= 0) ? r : r + s1;
+            ((float *)th)[2] = (float)(x - s7);
+            ((float *)th)[3] = 1.0f;
+        }
+
+        func_002B5348(th + 0x80, m40, p + 4, th);
+        func_002B56D8(th + 0x80, opus_local_get(th_arg, sub_arg), th + 0x80);
+        func_002B56D8(mC0, th + 0x2C0, th + 0x80);
+        {
+            typedef struct { u8 pad[0x28]; void *p28; u8 pad2[0x28]; void *p54; } Obj300;
+            typedef struct { u8 pad[8]; void *p8; } Work8;
+            void *p54;
+            void *mdl;
+            ((u32 *)ctx)[12] = (u32)(th + 0x80);
+            p54 = *(void *volatile *)&((Obj300 *)obj300)->p54;
+            mdl = *(void *volatile *)&((Work8 *)w)->p8;
+            ctx->p34 = p54;
+            ((Obj300 *)obj300)->p54 = _enc_op1_md_draw_ret(mdl, ctx);
+        }
+    }
+}
 
 void *func_002B3888(int);
 void func_002B39C0(int);
