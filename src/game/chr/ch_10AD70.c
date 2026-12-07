@@ -558,7 +558,148 @@ Pkt16 *func_00116E50(Pkt16 *pkt, V0TexUpload *t);
 Pkt16 *chr_texanim_draw(s32 a, Pkt16 *pkt, s32 b);
 Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt);
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010BA90);
+Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
+{
+    V0TexUpload *t;
+    s32 i;
+    s32 first;
+    s32 last_end;
+    s32 prev_end;
+    s32 prev_start;
+    s32 need_flush;
+
+    if (!D_0057EA08) {
+        D_003036A8 = 0;
+        return pkt;
+    }
+    D_003036A8 = chr->w6EC;
+    if (D_003036A8 != 0) {
+        t = (V0TexUpload *)chr->w6F0;
+        first = -1;
+        prev_start = D_0057EAE0;
+        need_flush = 1;
+        prev_end = D_0057EAE4;
+        last_end = 0;
+        for (i = 0; i < chr->h6F4; i++, t++) {
+            if ((s16)t->h68 == -1) {
+                u16 size = t->h66;
+                if (D_0057EAD4 + size > D_0057EAD8) {
+                    D_0057EAD4 = D_0057EADC;
+                }
+                if (func_0010BA08(prev_start, prev_end, D_0057EAD4, D_0057EAD4 + size) != 0) {
+                    if (need_flush != 0) {
+                        pkt = func_0010F0A8(pkt);
+                        need_flush = 0;
+                    }
+                }
+                if (first == -1) {
+                    first = D_0057EAD4;
+                }
+                {
+                    register s32 cur __asm__("$2") = D_0057EAD4;
+                    register V0TexUpload *tp __asm__("$4");
+                    register u16 sz __asm__("$3");
+                    register u16 tbp __asm__("$5");
+                    __asm__("" : "+r"(t) : "r"(cur));
+                    tp = t;
+                    __asm__("" : "+r"(t) : "r"(tp));
+                    sz = *(volatile u16 *)&t->h66;
+                    tbp = *(volatile u16 *)&D_0057EAD4;
+                    __asm__("" : "+r"(pkt) : "m"(D_0057EAD4), "m"(D_0057EAD4));
+                    cur = cur + (s32)sz;
+                    __asm__("" : "+r"(tbp) : "r"(cur));
+                    t->tbp = tbp;
+                    __asm__("" : "+r"(cur) : "m"(t->tbp));
+                    D_0057EAD4 = cur;
+                    Sg_GsloadSetBase(tp);
+                }
+                pkt = func_00116E50(pkt, t);
+                {
+                    TexDataHdr *h = (TexDataHdr *)(t->data - 0x8000);
+                    h->vif1 = (u16)h->vif1 | 0x51000000;
+                    pkt->s.w0 = ((h->gif & 0x7FFF) + 2) | 0x30000000;
+                    pkt->s.w4 = t->data - 0x20;
+                    pkt->s.q8 = 0;
+                    pkt++;
+                }
+            }
+        }
+        i = 0;
+        D_0057EAE0 = first;
+        D_0057EAE4 = D_0057EAD4;
+
+        need_flush = 1;
+        t = (V0TexUpload *)chr->w6F8;
+        prev_start = D_0057EACC;
+        first = -1;
+        prev_end = D_0057EAD0;
+        for (; i < chr->h6FC; i++, t++) {
+            register s32 h68 __asm__("$2") = (s16)t->h68;
+            if (h68 == -1) {
+                u16 size = t->h66;
+                if (D_0057EAC0 + size > D_0057EAC4) {
+                    D_0057EAC0 = D_0057EAC8;
+                }
+                if (func_0010BA08(prev_start, prev_end, D_0057EAC0, D_0057EAC0 + size) != 0) {
+                    if (need_flush != 0) {
+                        pkt = func_0010F0A8(pkt);
+                        need_flush = 0;
+                    }
+                }
+                {
+                    register s32 sz __asm__("$2") = t->h66;
+                    register s32 neg1 __asm__("$4") = -1;
+                    register s32 cur __asm__("$3") = D_0057EAC0;
+                    register s32 cond __asm__("$6");
+                    register u16 tbp __asm__("$7");
+                    register s32 sz2 __asm__("$5");
+                    register s32 nxt __asm__("$2");
+                    register s32 le __asm__("$3");
+                    __asm__("" : "+r"(neg1) : "r"(sz));
+                    cond = first ^ neg1;
+                    tbp = D_0057EAC0;
+                    __asm__("" : "+r"(tbp) : "r"(cond));
+                    sz2 = sz;
+                    __asm__("" : "+r"(sz2) : "r"(tbp));
+                    nxt = cur + sz;
+                    __asm__("" : "+r"(cond) : "r"(nxt));
+                    if (cond == 0) {
+                        first = cur;
+                    }
+                    __asm__("" : "+r"(tbp) : "r"(cond));
+                    t->tbp = tbp;
+                    __asm__("" : "+r"(sz2) : "m"(t->tbp));
+                    le = cur + sz2;
+                    __asm__("" : "+r"(le));
+                    last_end = le;
+                    __asm__("" : "+r"(nxt) : "r"(le));
+                    D_0057EAC0 = nxt;
+                    __asm__("" : "+r"(t) : "m"(t->tbp));
+                    Sg_GsloadSetBase(t);
+                }
+                if (t->data != 0) {
+                    pkt = func_00116E50(pkt, t);
+                    {
+                        TexDataHdr *h = (TexDataHdr *)(t->data - 0x8000);
+                        h->vif1 = (u16)h->vif1 | 0x51000000;
+                        pkt->s.w0 = ((h->gif & 0x7FFF) + 2) | 0x30000000;
+                        pkt->s.w4 = t->data - 0x20;
+                        pkt->s.q8 = 0;
+                        pkt++;
+                    }
+                }
+            }
+        }
+        D_0057EAD0 = last_end;
+        D_0057EACC = first;
+        if (chr->w708 != 0 && ((s32)((u64)chr->flags >> 40) & 1) && D_0057EAE8 != 0) {
+            pkt = chr_texanim_draw(chr->w70C, pkt, first);
+        }
+        func_002F8660(0);
+        __asm__("" : : "r"(i));
+    }
+    return pkt;
+}
 
 s8 func_0010BE28(void)
 {
