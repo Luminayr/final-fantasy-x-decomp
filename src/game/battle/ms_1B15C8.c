@@ -154,10 +154,77 @@ void MsAtelRequestAdd(int a, int b, int c, int d) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1B15C8", func_001B1BD8);
+typedef struct {
+    u8 b0;
+    u8 b1;
+    s16 off;
+} AtelEnt1BD8;
+
+void *func_001B1BD8(void *p, int idx, int *out) {
+    register u8 *base __asm__("$7") = (u8 *)p;
+    register u8 *tbl __asm__("$2") = base + 2;
+
+    if (base != 0) {
+        register int val __asm__("$9") = *out;
+        register u8 *ent_p __asm__("$8");
+        register u32 ent_idx __asm__("$3");
+
+        __asm__("" : "+r"(base), "+r"(tbl) : "r"(val));
+        ent_p = tbl + idx;
+        __asm__("" : "+r"(ent_p));
+        ent_idx = *ent_p;
+        {
+            register u32 ff __asm__("$2");
+            register u32 cnt __asm__("$4");
+            __asm__("" : "+r"(base), "+r"(ent_idx) : "r"(tbl));
+            ff = 0xFF;
+            cnt = base[1];
+            if (ent_idx != ff && idx < (int)cnt) {
+            register u8 *aligned __asm__("$2") = base + ((cnt + 1) & ~1);
+            register int ent_off __asm__("$4") = ent_idx;
+            register u8 *ent_base __asm__("$5");
+            AtelEnt1BD8 *ent;
+            register s32 off __asm__("$3");
+            register u16 *sub __asm__("$3");
+            register int n __asm__("$2");
+            register int r __asm__("$3");
+
+            __asm__("" : "+r"(aligned), "+r"(ent_off));
+            ent_off <<= 2;
+            __asm__("" : "+r"(ent_off));
+            ent_base = aligned + 2;
+            ent = (AtelEnt1BD8 *)(ent_base + ent_off);
+            off = ent->off;
+            __asm__("" : "+r"(off));
+            sub = (u16 *)(base + off);
+            n = *sub++;
+            __asm__("" : "+r"(n));
+            if (val < n) {
+                register u8 *byte_off __asm__("$2") = (u8 *)(val << 1);
+                register int ffff __asm__("$4") = 0xFFFF;
+                __asm__("" : "+r"(byte_off), "+r"(ffff));
+                r = *(u16 *)(byte_off + (u32)sub);
+                if (r == ffff) {
+                    goto set_neg1;
+                }
+store:
+                {
+                    register void *ret __asm__("$2") = ent;
+                    __asm__("" : "+r"(r) : "r"(ret));
+                    *out = r;
+                    return ret;
+                }
+            }
+set_neg1:
+            r = -1;
+            goto store;
+        }
+        }
+    }
+    return 0;
+}
 
 extern u8 D_003193FB;
-void *func_001B1BD8(void *p, int idx, int *out);
 
 typedef struct {
     u8 pad0[0xB4];
