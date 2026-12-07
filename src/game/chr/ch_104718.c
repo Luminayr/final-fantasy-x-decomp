@@ -877,7 +877,230 @@ s32 func_00105E48(Chr *chr)
     return chr->w738;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_104718", Ch_SetSequence);
+typedef struct SeqModel {
+    s32 w0;
+    u8 pad04[0x6C];
+    s32 w70;
+    u8 pad74[0x10C - 0x74];
+    MotionTblOld2 *p10C;
+    s16 h110;
+    s16 h112;
+    s16 **p114;
+} SeqModel;
+
+typedef struct SeqEntry {
+    u16 h0;
+    u8 pad02[0xA];
+    s8 *pc;
+} SeqEntry;
+
+typedef struct SeqRelObj {
+    s32 w0;
+    u16 h4;
+    u16 h6;
+    s16 h8;
+    u16 hA;
+    SeqEntry *entries;
+    s32 w10;
+} SeqRelObj;
+
+typedef struct ChrSeqVm {
+    SeqEntry *hdr;
+    SeqRelObj *res;
+    s8 *pc;
+    u8 pad0C[0xE];
+    s16 h1A;
+    s16 h1C;
+    s16 h1E;
+    u32 w20;
+    s32 w24;
+    u8 pad28[2];
+    s8 b2A;
+    s8 b2B;
+    s8 b2C;
+    u8 pad2D;
+    s16 h2E;
+    s16 h30;
+    s8 b32;
+} ChrSeqVm;
+
+typedef struct ChrSeqView {
+    u16 h0;
+    u8 pad02[0x19E];
+    u64 d1A0;
+    u8 pad1A8[0x28];
+    SeqModel *p1D0;
+    u8 pad1D4[0x718 - 0x1D4];
+    ChrSeqVm vm;
+    u8 pad74C[0x764 - 0x74C];
+    s32 p764;
+    u8 pad768[0x7F0 - 0x768];
+    s32 w7F0;
+    s32 w7F4;
+    u8 pad7F8;
+    s8 b7F9;
+    s8 b7FA;
+    u8 pad7FB[0x828 - 0x7FB];
+    u64 d828;
+} ChrSeqView;
+
+void Ch_ClothSetAtariJimenCheck(Chr *chr);
+
+int Ch_SetSequence(Chr *chr_arg, u32 seq)
+{
+    char buf[0x80]; /* DEBT(PADDING): unused 0x80-byte frame slot in the original */
+    ChrSeqView *chr = (ChrSeqView *)chr_arg;
+    ChrSeqVm *vm = &chr->vm;
+    u32 grp = seq >> 16;
+    HdlRec *hdl;
+    register SeqModel *m __asm__("$3");
+
+    chr->p764 = 0;
+    m = chr->p1D0;
+    if (chr->h0 != grp) {
+        if (m->w70 & 1) {
+            s16 **arr = m->p114;
+            if (arr != 0) {
+                register s32 v __asm__("$2") = m->h110;
+                register s32 i __asm__("$5") = 0;
+                if (v > 0) {
+                    register s32 n __asm__("$6") = v;
+                    __asm__("" : "+r"(i), "+r"(n));
+                    do {
+                        if (**arr == (s32)grp) {
+                            chr->p764 = (s32)*arr;
+                            break;
+                        }
+                        i++;
+                        arr++;
+                    } while (i < n);
+                }
+            }
+        } else {
+            register MotionTblOld2 *old __asm__("$4") = m->p10C;
+            register MotionTblOld2 *old2 __asm__("$6") = old;
+            if (old != 0) {
+                register s32 i __asm__("$5") = 0;
+                if (old->count > 0) {
+                    s16 *p0 = (s16 *)old->ptrs[0];
+                    __asm__("" : "+r"(old2), "+r"(i));
+                    if (*p0 == (s32)grp) {
+                        chr->p764 = (s32)p0;
+                    } else {
+                        register s32 hv __asm__("$3");
+                        register s16 *pi __asm__("$2");
+                        do {
+                            register s32 cnt __asm__("$2") = old2->count;
+                            i++;
+                            if (i >= cnt) {
+                                goto done_old;
+                            }
+                            {
+                                register u32 addr __asm__("$2") = (u32)old + (i << 2);
+                                __asm__("" : "+r"(addr));
+                                pi = *(s16 **)(addr + 16);
+                            }
+                            hv = *pi;
+                            __asm__("" : : : "memory");
+                        } while (hv != (s32)grp);
+                        chr->p764 = (s32)pi;
+                    done_old:;
+                    }
+                }
+            }
+        }
+        if (chr->p764 == 0) {
+            vm->b2A = 0;
+            vm->h1C = 1;
+            return 1;
+        }
+    }
+    if (vm->w20 == seq && vm->w24 == 0) {
+        return 1;
+    }
+    {
+        u64 d = chr->d828 | 0x200000000ULL;
+        u16 h0 = chr->h0;
+        chr->d828 = d;
+        __asm__("" : : : "memory");
+        vm->w24 = 0;
+        if ((h0 & 0xF000) == 0) {
+            if ((vm->w20 & 0xFFFF0000) != (seq & 0xFFFF0000)) {
+                vm->h30 = 1;
+            }
+        }
+    }
+    vm->w20 = seq;
+    Ch_ClothSetAtariJimenCheck(chr_arg);
+    seq &= 0xFFFF;
+    {
+        register int dummy __asm__("$2");
+        __asm__("" : "=r"(dummy));
+        hdl = D_0057E2A8;
+        __asm__("" : : "r"(dummy));
+        for (; hdl != 0; hdl = hdl->link) {
+            if (hdl->h4 == (s32)grp) {
+                break;
+            }
+        }
+    }
+    if (hdl != 0) {
+        register s32 c_neg1 __asm__("$18") = -1;
+        register s32 c_1 __asm__("$12") = 1;
+        register s32 c_m1a __asm__("$10") = -1;
+        register s32 c_m1b __asm__("$11") = -1;
+        __asm__("" : "+r"(c_neg1), "+r"(c_1), "+r"(c_m1a), "+r"(c_m1b));
+        for (; hdl != 0; hdl = hdl->next) {
+            SeqRelObj *obj = (SeqRelObj *)hdl->w0;
+            s32 i;
+            for (i = 0; i < obj->h8; i++) {
+                SeqEntry *ent = (SeqEntry *)((i << 4) + (u32)obj->entries);
+                if (ent->h0 == seq) {
+                    register u64 d1a0 __asm__("$3");
+                    register s32 w10 __asm__("$4");
+                    vm->pc = ent->pc;
+                    vm->res = obj;
+                    vm->b2B = c_m1a;
+                    vm->h1A = c_m1b;
+                    __asm__("" : "+r"(ent));
+                    vm->hdr = ent;
+                    vm->b2C = 0;
+                    vm->h1E = 0;
+                    vm->h1C = 0;
+                    vm->b2A = c_1;
+                    if (vm->h30 != 0) {
+                        vm->h2E = vm->h30;
+                        vm->h30 = 0;
+                        __asm__("" : : : "memory");
+                        chr->d828 |= 0x400000000ULL;
+                    } else {
+                        vm->h2E = 4;
+                    }
+                    {
+                        register s32 ret __asm__("$2");
+                        d1a0 = chr->d1A0 | 0x1000000;
+                        ret = 0;
+                        w10 = hdl->w10;
+                        __asm__("" : "+r"(d1a0), "+r"(w10), "+r"(ret));
+                        chr->w7F0 = c_neg1;
+                        chr->w7F4 = w10;
+                        chr->d1A0 = d1a0;
+                        __asm__("" : : : "memory");
+                        chr->b7FA = 0;
+                        __asm__("" : : : "memory");
+                        chr->b7F9 = 0;
+                        vm->b32 = c_1;
+                        return ret;
+                    }
+                }
+            }
+        }
+    }
+    chr->b7F9 = 1;
+    vm->h1C = 1;
+    vm->b2A = 0;
+    return 1;
+}
 
 typedef struct ChrRelLink {
     struct ChrRelLink *next;
