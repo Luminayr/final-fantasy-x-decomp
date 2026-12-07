@@ -245,19 +245,21 @@ void ovl_09114_b778(ArgB778 *update)
     void *mB0;
     void *mB4;
     void *mB8;
+/*PERM{*/
     Obj4D70 *p4d70 = &D_01B04D70;
-    Obj51E0 *p51e0 = &D_01B051E0;
-    Obj5B40 *p5b40 = &D_01B05B40;
-    Obj4A90 *p4a90 = &D_01B04A90;
     Obj5060 *p5060 = &D_01B05060;
-    Obj4330 *p4330 = &D_01B04330;
-    register ObjB778 *s6 __asm__("$22") = update->obj;
-    void *p4cd0 = (u8 *)p4d70 - 0xA0;
-    Obj43B0 *p43b0 = &D_01B043B0;
-    Obj4280 *p4280 = &D_01B04280;
-    u8 *p4c80 = D_01B04C80;
     u8 *p5600 = D_01B05600;
+    Obj4A90 *p4a90 = &D_01B04A90;
+    Obj5B40 *p5b40 = &D_01B05B40;
+    Obj51E0 *p51e0 = &D_01B051E0;
+    Obj4280 *p4280 = &D_01B04280;
+    void *p4cd0 = (u8 *)p4d70 - 0xA0;
     Obj4AF0 *p4af0 = &D_01B04AF0;
+    Obj43B0 *p43b0 = &D_01B043B0;
+    Obj4330 *p4330 = &D_01B04330;
+    u8 *p4c80 = D_01B04C80;
+    register ObjB778 *s6 __asm__("$22") = update->obj;
+/*}PERM*/
     __asm__("" : "+r"(p51e0));
 
     switch (s6->state) {
