@@ -230,7 +230,56 @@ void func_0015ACC0(u8 *a, u8 *b, u8 *c, S58FE54 *s0)
     audioDma((s16 *)out, (int)c, s0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/movie/audio_15A560", func_0015ADB8);
+extern s32 D_0030D5B8[][2];
+
+void func_0015ADB8(u8 *src, u8 *dst, s32 *state)
+{
+    s16 *out = (s16 *)dst;
+    s32 s1 = state[0];
+    s32 s2 = state[1];
+    int i;
+    int mask;
+    int j;
+
+    mask = 0xFFFF0000;
+    for (i = 0; i < 16; i++) {
+        u8 hdr = *src++;
+        int shift = hdr & 0xF;
+        int filter = (s8)hdr >> 4;
+        s32 f0 = D_0030D5B8[filter][0];
+        s32 f1 = D_0030D5B8[filter][1];
+
+        s16 *p = out + 1;
+
+        for (j = 7; j >= 0; j--) {
+            s8 b = *src++;
+            s32 d;
+            s32 sample;
+
+            d = (b & 0xF) << 12;
+            if (d & 0x8000) {
+                d |= mask;
+            }
+            sample = (d >> shift) + (s1 * f0 + s2 * f1) / 64;
+            s2 = s1;
+            s1 = sample;
+            p[-1] = sample;
+
+            d = (b & 0xF0) << 8;
+            if (d & 0x8000) {
+                d |= mask;
+            }
+            sample = (d >> shift) + (s1 * f0 + s2 * f1) / 64;
+            s2 = s1;
+            s1 = sample;
+            p[0] = sample;
+            p += 2;
+            out += 2;
+        }
+    }
+    state[0] = s1;
+    state[1] = s2;
+}
 
 void func_0015AF10(s16 *buf, int n, S58FE54 *s)
 {
