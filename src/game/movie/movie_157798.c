@@ -786,7 +786,75 @@ typedef struct {
     char *(*f58)(int);
 } MovCdObj;
 
-INCLUDE_ASM("build/ee_asm/game/movie/movie_157798", func_00159148);
+extern char D_0056B790[];
+
+void func_00159148(char *a0, char *a1, int arg2)
+{
+    register int a2 __asm__("$22") = arg2;
+    S58FE54 *new_var;
+    int new_var2;
+    s32 s0;
+
+    {
+        register int d50 __asm__("$2") = D_0058FE50;
+        if (d50 != 0) {
+            func_001577A8(D_0056B778, D_0056B5C0, 0x564);
+        }
+    }
+    new_var2 = 0x15;
+    if (((MovCdObj *)&D_0078E498)->w18 != 0) {
+        func_001577A8(D_0056B790, D_0056B5C0, 0x565);
+    }
+    if (_mov_D_0030D3E8 != 0) {
+        func_001577A8(D_0056B7B0, D_0056B5C0, 0x566);
+    }
+    D_0030D405 = 0;
+    D_0030D407 = 0;
+    D_0030D404 = 1;
+    D_0030D406 = 0;
+    s0 = sa_task_buff_size_get(1);
+    {
+        register void *t __asm__("$2") = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
+        void (*f10)(int) = *(void (*volatile *)(int))&((MovCdObj *)&D_0078E498)->f10;
+        register u8 *p68 __asm__("$5");
+        register u8 *p6c __asm__("$3");
+        register u8 *p50 __asm__("$2");
+        __asm__("" : "+r"(f10));
+        s0 += 0x1B00000;
+        *(void *volatile *)&D_0030D418 = t;
+        __asm__("" : "+r"(s0) : "r"(f10), "r"(t));
+        p68 = (u8 *)0x590000;
+        p6c = (u8 *)0x590000;
+        __asm__("" : "+r"(p68), "+r"(p6c) : "r"(s0));
+        p50 = (u8 *)0x590000;
+        __asm__("" : "+r"(p50) : "r"(p6c));
+        *(void *volatile *)&D_0058FE54 = (void *)s0;
+        *(volatile s32 *)(p50 - 0x1B0) = s0;
+        *(s32 *)(p68 - 0x198) = 0;
+        *(s32 *)(p6c - 0x194) = 0;
+        f10(new_var2);
+    }
+    ((MovWork58FE54 *)D_0058FE54)->b50764 = 0x15;
+    {
+        int d400 = *(volatile s32 *)&D_0030D400;
+        func_0015C5B8(a1, a0, D_0058FE54, d400);
+    }
+    new_var = D_0058FE54;
+    {
+        register int m __asm__("$2") = a2 & 0x12000;
+        ((MovWork58FE54 *)D_0058FE54)->w505C0 |= m;
+    }
+    ((MovWork58FE54 *)new_var)->b5075F = D_0030D400;
+    ((MovWork58FE54 *)D_0058FE54)->b50760 = -1;
+    ((MovWork58FE54 *)D_0058FE54)->b50761 = 0;
+    ((MovWork58FE54 *)D_0058FE54)->b5076C = 1;
+    ((MovWork58FE54 *)D_0058FE54)->b5076E = (a2 >> 11) & 1;
+    ((void (*)(void (*)(void), int, int, void *))((void **)D_0030D418)[2])(func_0015CAE0, 1, 0, D_0030D418);
+    __asm__("" : : "r"(a2));
+    func_00158508(0x100);
+    D_0030D3EC = 1;
+    D_0030D410 = 1;
+}
 
 extern char D_0056B7C0[];
 extern char D_0056B7E0[];
