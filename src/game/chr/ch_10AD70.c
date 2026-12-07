@@ -534,13 +534,6 @@ typedef struct {
     u32 gif;
 } TexDataHdr;
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010BA90);
-
-s8 func_0010BE28(void)
-{
-    return D_0057EAE9;
-}
-
 typedef union {
     struct {
         u32 w0;
@@ -549,6 +542,28 @@ typedef union {
     } s;
     s16 h[8];
 } Pkt16;
+
+extern s32 D_0057EAC0;
+extern s32 D_0057EAC4;
+extern s32 D_0057EAC8;
+extern s32 D_0057EACC;
+extern s32 D_0057EAD0;
+extern s32 D_0057EAD4;
+extern s32 D_0057EAD8;
+extern s32 D_0057EADC;
+extern s32 D_0057EAE0;
+extern s32 D_0057EAE4;
+Pkt16 *func_0010F0A8(Pkt16 *pkt);
+Pkt16 *func_00116E50(Pkt16 *pkt, V0TexUpload *t);
+Pkt16 *chr_texanim_draw(s32 a, Pkt16 *pkt, s32 b);
+Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt);
+
+INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010BA90);
+
+s8 func_0010BE28(void)
+{
+    return D_0057EAE9;
+}
 
 Pkt16 *func_0010BE38(Chr *chr, Pkt16 *pkt)
 {
@@ -1040,4 +1055,173 @@ void func_0010C798(s32 use_spad)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_10AD70", func_0010CA88);
+void func_00107EC8(Chr *chr);
+void func_00114BA0(Chr *chr);
+void func_0010DC60(Chr *chr);
+void func_00107D80(void);
+void *func_0010F060(void *p);
+void *func_00117700(void *p);
+void func_002EF340(void *base, s32 nmemb, s32 size, s32 (*compar)(Chr **, Chr **));
+
+void func_0010CA88(void)
+{
+    u32 timer;
+    Chr *p;
+    s32 count;
+    register s32 sum __asm__("$19");
+    void **list;
+    s32 i;
+    void *pkt;
+
+    timer = 0;
+    count = 0;
+    func_002DCE38(D_0057EA10, func_00106430(), func_00106420());
+    D_0057EAE9 = 0;
+
+    for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
+        if (!p->active) {
+            continue;
+        }
+        p->flags &= ~(1ULL << 38);
+        if ((s32)((u64)p->flags >> 37) & 1) {
+            continue;
+        }
+        p->flags &= ~(1ULL << 36);
+        if (func_0010B558(p) != 0) {
+            continue;
+        }
+        if (p->t34C.cur != 0.0f) {
+            count++;
+        }
+    }
+
+    if (count == 0) {
+        goto end;
+    }
+
+    timer = *(volatile u32 *)0x10000000;
+    for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
+        if (!p->active) {
+            continue;
+        }
+        if (p->b18C != 0) {
+            continue;
+        }
+        if (FLAGS_BIT(p, 12)) {
+            continue;
+        }
+        if (p->t34C.cur == 0.0f) {
+            continue;
+        }
+        if ((s32)((u64)p->flags >> 37) & 1) {
+            continue;
+        }
+        p->flags |= 0x1000;
+        func_00107EC8(p);
+        func_00114BA0(p);
+        func_0010DC60(p);
+        if (!FLAGS_BIT(p, 32)) {
+            p->flags |= (1ULL << 32);
+            func_002984D8(p);
+        }
+    }
+    func_001074C0(3, *(volatile u32 *)0x10000000 - timer);
+
+    for (p = D_00300664; p != D_00300664 + ({ register s32 _n __asm__("$3") = D_00300668; _n; }); p++) {
+        if (!p->active) {
+            continue;
+        }
+        if (p->b18C != 0) {
+            continue;
+        }
+        func_0010C6B0(p);
+        *(U0Vec *)&p->f30 = *(U0Vec *)&p->f10;
+    }
+
+    list = (void **)0x70000000;
+    sum = 0;
+    count = 0;
+    for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
+        if (!p->active) {
+            continue;
+        }
+        if (p->b18C != 0) {
+            continue;
+        }
+        if ((s32)((u64)p->flags >> 37) & 1) {
+            continue;
+        }
+        if (FLAGS_BIT(p, 13)) {
+            continue;
+        }
+        if (p->t34C.cur == 0.0f) {
+            continue;
+        }
+        if (p->b193 != D_0057EAF8) {
+            continue;
+        }
+        ((void * volatile *)list)[count++] = p;
+        {
+            u8 *param = (u8 *)p->param;
+            register u64 fl __asm__("$3") = *(volatile u64 *)&p->flags;
+            register u32 b64 __asm__("$4");
+            fl |= (1ULL << 36);
+            fl |= (1ULL << 38);
+            p->flags = fl;
+            b64 = param[0x64];
+            sum += b64;
+        }
+    }
+
+    if (count == 0) {
+        goto end;
+    }
+
+    func_002EF340(list, count, 4, func_0010C768);
+    for (i = 0; i < count - 1; i++) {
+        *(Chr **)((u8 *)list[i] + 8) = list[i + 1];
+    }
+    p = list[0];
+    *(Chr **)((u8 *)list[count - 1] + 8) = 0;
+
+    func_00107D80();
+    {
+        register volatile u32 *treg __asm__("$3") = (volatile u32 *)0x10000000;
+        *treg = 0;
+        timer = *treg;
+    }
+    pkt = func_0010F060((void *)Sg_GetSpadPtr());
+    if (sum != 0 || D_003036A6 != 0) {
+        pkt = func_00117700(pkt);
+    }
+    func_0010E028((s32)pkt);
+    {
+        register s32 _s1 __asm__("$17");
+        __asm__("" : "=r"(_s1));
+        D_0057EAC8 = D_0057EAC0 = 0x3C00;
+        D_0057EAC4 = 0x4000;
+        D_0057EAD4 = 0x2EE0;
+        D_0057EADC = 0x2EE0;
+        D_0057EAD8 = (D_0057EACC = (D_0057EAD0 = 0x4000) - 1, 0x2EF8);
+        D_0057EAE0 = (D_0057EAE4 = 0x2EF8) - 1;
+        __asm__("" : "+r"(p) : "r"(_s1));
+    }
+
+    for (; p != 0; p = *(Chr **)((u8 *)p + 8)) {
+        pkt = func_0010B978((s32)p, (R0Pkt *)Sg_GetSpadPtr());
+        pkt = func_0010BA90(p, (Pkt16 *)pkt);
+        if ((s32)((u64)p->flags >> 39) & 1) {
+            pkt = func_0010BE38(p, (Pkt16 *)pkt);
+        }
+        pkt = (void *)func_0010E028((s32)pkt);
+        func_0010F9E0(0);
+        ((void (*)(Chr *, void *))func_0010C278)(p, pkt);
+    }
+
+    if (func_0010EB38() == 0) {
+        func_0010C798(1);
+    }
+
+end:
+    func_001074C0(4, *(volatile u32 *)0x10000000 - timer);
+}
