@@ -405,7 +405,204 @@ void func_0011C348(int a)
     D_005808C0 = a - 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/main/mem", Sg_MemGet);
+void *Sg_MemGet(s32 from_tail, s32 heap_id, s32 kind, s32 size, void *name)
+{
+    MemHeap *h;
+    MemBlk *blk;
+    MemBlk *new_blk;
+    u32 aligned_sz;
+    s32 rem;
+    register int min_rem __asm__("$23");
+
+retry:
+    h = (MemHeap *)&D_005808C8[heap_id];
+    min_rem = 0x10;
+    __asm__("" : "+r"(min_rem));
+    if (name == 0) {
+        name = D_00569B58;
+    }
+    if (h->b00 != 0) {
+        func_0011BF50((R0Heap *)h);
+    }
+    aligned_sz = (size + 0xF) & 0xFFFFFFF0;
+    if (from_tail != 0) {
+        blk = h->last;
+        for (;;) {
+            while (blk->kind != 0) {
+                blk = blk->next;
+                if (blk == 0) {
+                    goto not_found;
+                }
+            }
+            {
+                register s32 diff __asm__("$2") = (u8 *)blk->end - (u8 *)blk;
+                register s32 free_sz __asm__("$3") = diff - 0x10;
+                rem = free_sz - aligned_sz;
+            }
+            if (rem == min_rem) {
+                goto alloc_found;
+            }
+            if (rem > min_rem) {
+                MemBlk *end;
+                new_blk = (MemBlk *)((u8 *)blk + rem);
+                func_002EF0D0(new_blk, 0, 0x10);
+                end = blk->end;
+                new_blk->end = end;
+                end->next = new_blk;
+                new_blk->next = blk;
+                blk->end = new_blk;
+                blk = new_blk;
+                goto alloc_found;
+            }
+            blk = blk->next;
+        }
+    } else {
+        u32 total_sz = aligned_sz + 0x10;
+        blk = h->free_min;
+        for (;;) {
+            MemBlk *end;
+            s32 free_sz;
+            register u32 pad __asm__("$5");
+
+            while (blk->kind != 0) {
+                blk = blk->end;
+                if (blk == 0) {
+                    goto not_found;
+                }
+            }
+            end = blk->end;
+            {
+                register u32 align __asm__("$4") = D_005808C0;
+                pad = 0;
+                free_sz = (u8 *)end - (u8 *)blk - 0x10;
+                if (align != 0) {
+                    u32 mis = ((u32)blk + 0x10) & align;
+                    if (mis != 0) {
+                        mis--;
+                        pad = align - mis;
+                    }
+                }
+            }
+            rem = free_sz - (aligned_sz + pad);
+            if (rem >= 0x10) {
+                if (pad != 0) {
+                    new_blk = (MemBlk *)((u8 *)blk + pad);
+                    {
+                        register int sz __asm__("$6") = 0x10;
+                        register int z __asm__("$5") = 0;
+                        __asm__ volatile("" : "+r"(sz));
+                        __asm__ volatile("" : "+r"(z));
+                        func_002EF0D0(new_blk, z, sz);
+                    }
+                    blk->end->next = new_blk;
+                    new_blk->end = blk->end;
+                    new_blk->next = blk;
+                    blk->end = new_blk;
+                    blk = new_blk;
+                }
+                if (rem == min_rem) {
+                    goto alloc_found;
+                }
+                new_blk = (MemBlk *)((u8 *)blk + total_sz);
+                func_002EF0D0(new_blk, 0, 0x10);
+                if (blk == h->free_min) {
+                    h->free_min = new_blk;
+                }
+                {
+                    register MemBlk *e __asm__("$2") = blk->end;
+                    register u32 mask __asm__("$3");
+                    register s32 kmask __asm__("$4");
+                    __asm__ volatile("" : "+r"(e));
+                    mask = 0xE7FFFFFFU;
+                    __asm__ volatile("" : "+r"(mask));
+                    kmask = -16;
+                    __asm__ volatile("" : "+r"(kmask));
+                    e->next = new_blk;
+                    new_blk->end = blk->end;
+                    new_blk->next = blk;
+                    blk->end = new_blk;
+                    __asm__("" : "+r"(new_blk) : "m"(blk->end));
+                    ((R0Blk *)new_blk)->flags = ((((R0Blk *)new_blk)->flags & mask) | ((heap_id & 3) << 27)) & kmask;
+                }
+                goto alloc_found;
+            }
+            blk = end;
+        }
+    }
+not_found:
+    if (D_00307F58 != 0) {
+        D_00307F58 = 0;
+        D_005808C0 = 0;
+        __asm__ volatile("" : : : "memory");
+        return 0;
+    }
+    if (heap_id == 0) {
+        if (Ch_MemMove_Over() != 0) {
+            goto retry;
+        }
+        if (Cache_OverFlow() == 0) {
+            goto retry;
+        }
+    }
+    func_00120108(
+        D_00569BE8,
+        (heap_id != 0) ? D_00569C28 : D_00569B58,
+        name,
+        func_0011A330(D_00580910 << 2),
+        (D_00580910 << 2) - func_0011A3C8(),
+        aligned_sz,
+        aligned_sz
+    );
+    BREAK();
+    goto retry;
+
+alloc_found:
+    __asm__ volatile("" : : : "memory");
+    {
+        register u32 hid __asm__("$7") = heap_id & 3;
+        register s32 f __asm__("$5") = (s32)((R0Blk *)blk)->flags;
+        register s32 km __asm__("$3") = -16;
+        register u32 pc __asm__("$4");
+        register u32 k __asm__("$6");
+        register u32 v1 __asm__("$3");
+        f &= km;
+        pc = D_00580910;
+        __asm__("" : "+r"(f));
+        __asm__ volatile("" : "+r"(pc));
+        k = kind & 0xF;
+        pc &= 0x3FFFFFU;
+        f |= k;
+        pc <<= 4;
+        {
+            register u32 mpc __asm__("$3") = 0xFC00000FU;
+            v1 = (f & mpc) | pc;
+        }
+        {
+            register u32 hs __asm__("$6");
+            register u32 cmask __asm__("$4");
+            v1 &= 0xE7FFFFFFU;
+            __asm__ volatile("" : "+r"(v1));
+            hs = hid << 27;
+            __asm__ volatile("" : "+r"(hs));
+            cmask = 0xFBFF0000U;
+            __asm__ volatile("" : "+r"(cmask));
+            v1 |= hs;
+            cmask |= 0xFFFFU;
+            D_005808C0 = 0;
+            __asm__ volatile("" : : : "memory");
+            v1 &= cmask;
+            ((R0Blk *)blk)->flags = v1;
+        }
+    }
+    {
+        void *ret;
+        __asm__ volatile("" : : : "memory");
+        ret = blk + 1;
+        __asm__ volatile("" : "+r"(ret));
+        D_00307F58 = 0;
+        return ret;
+    }
+}
 
 void _m2c_func_0011C6E0__Sg_MemCheckMCBerr() __asm__("_Sg_MemCheckMCBerr");
 s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
