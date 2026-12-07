@@ -182,10 +182,12 @@ void func_01B0CE38(EffectUpdate *update)
     Obj9230 *p9230 = &D_01B09230;
     Obj8FE0 *p8fe0 = &D_01B08FE0[0];
     u8 *p8ea0 = D_01B08EA0;
+    u8 *sp3 = D_01B00A50;
     u8 *p8cc0 = D_01B08CC0;
     Table7240 *p7240 = &D_01B07240;
     u8 *p70c0 = D_01B070C0;
     Obj9560 *p9590 = p9560 + 1;
+    Obj9230 *p9230b = p9230 + 1;
     ObjCE38 *obj = update->obj;
     Obj8FE0 *p9030 = p8fe0 + 1;
 
@@ -246,6 +248,7 @@ void func_01B0CE38(EffectUpdate *update)
         R50(p8fe0); R50(p8fe0); R50(p8fe0); R50(p8fe0); R50(p8fe0);
         R50(p9230); R50(p9230); R10(p9230); R10(p9230);
         R50(p9030); R50(p9030);
+        __asm__("" : : "g"(p9230b), "g"(sp3));
 
         {
             register u8 *ta1 __asm__("$5") = (u8 *)0x01B10000;
