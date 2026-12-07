@@ -1,36 +1,268 @@
-/* Group 11 effect 09114. State controller at 0x01B0D258.
- * WIP: the outer dispatch has 39 explicit state values. Call signatures,
- * local variable lifetimes and compiler scheduling still need verification.
- */
 #include "common.h"
 
-typedef float f32;
-typedef double f64;
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;      /* 0x18 */
+    u8 pad1C[4];
+    float f20;      /* 0x20 */
+    float f24;      /* 0x24 */
+    u8 pad28[4];
+    s32 w2C;        /* 0x2C */
+    s32 w30;        /* 0x30 */
+} ObjD258;
+
 typedef struct {
     void *node;
-    void *object;
-} EffectUpdate;
-#define FIELD(base, type, offset) (*(type)((u8 *)(base) + (offset)))
+    ObjD258 *obj;
+} ArgD258;
 
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
+typedef struct {
+    u8 pad00[0x20];
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+} ObjVec20;
 
-extern void func_00110A88(int, int);
-extern void func_0014D3F0(int, int, void *);
-extern void *func_001B4EA8(unsigned int, int);
-extern int func_001CE050(int, int);
-extern int func_001CE1A8(int);
-extern void func_00282060(void *, int, int);
-extern void func_00298F38(int);
-extern void *func_002B49A0(int, int, int);
-extern void func_002D02E8(int, int, int, int);
-extern int func_002D0570(int);
-extern int func_002DCE08(void *, void *, void *);
+typedef struct {
+    u8 pad00[0x20];
+    s32 w20;
+    s32 w24;
+    s32 w28;
+} ObjRot20;
+
+typedef struct {
+    u8 pad00[0x30];
+    float f30;
+    float f34;
+    float f38;
+} ObjPos30;
+
+typedef struct {
+    u8 pad00[0x20];
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+    u8 pad40[0x20];
+    float f60;
+    float f64;
+    float f68;
+    float f6C;
+} ObjColor;
+
+typedef struct {
+    u8 pad00[0x58];
+    s32 w58;
+    u8 pad5C[0x10];
+    s32 w6C;
+} ObjChr;
+
+typedef struct {
+    u8 pad00[0x140];
+    void *p140;
+    ObjVec20 *p144;
+    void *p148;
+    s8 b14C;
+} ObjNode;
+
+typedef struct {
+    u8 pad00[0x150];
+    s32 w150;
+    s32 w154;
+} Obj4810;
+
+typedef union {
+    struct {
+        void *p0;
+        void *p4;
+        void *p8;
+        void *pC;
+        void *p10;
+        void *p14;
+        void *p18;
+    } p;
+    struct {
+        void *p0;
+        void *p4;
+        void *p8;
+        void *pC;
+        s32 w10;
+        s32 w14;
+    } pw;
+    struct {
+        void *p0;
+        void *p4;
+        void *p8;
+        s32 wC;
+        void *p10;
+        s32 w14;
+    } pwp;
+    struct {
+        void *p0;
+        void *p4;
+        void *p8;
+        u16 hC;
+        u16 hE;
+        void *p10;
+        void *p14;
+    } h;
+    struct {
+        void *p0;
+        s32 w4;
+        s32 w8;
+    } w;
+    struct {
+        void *p0;
+        s32 w4;
+        void *p8;
+    } wp;
+    struct {
+        void *p0;
+        float f4;
+        s32 w8;
+    } fw;
+    struct {
+        void *p0;
+        void *p4;
+        float f8;
+        float fC;
+    } pf;
+    struct {
+        void *p0;
+        u8 b4;
+        u8 b5;
+    } b;
+    struct {
+        u8 pad00[0x10];
+        void *p0;
+        void *p4;
+        void *p8;
+        void *pC;
+        void *p10;
+        void *p14;
+    } m70;
+    struct {
+        u8 pad00[0x10];
+        void *p0;
+        void *p4;
+        void *p8;
+        void *pC;
+        s32 w10;
+        void *p14;
+    } m70w;
+    struct {
+        u8 pad00[0x10];
+        void *p0;
+        void *p4;
+        s32 w8;
+        u8 bC;
+    } m70c;
+    struct {
+        u8 pad00[0x10];
+        void *p0;
+        s32 w4;
+    } m70w1;
+    struct {
+        u8 pad00[0x10];
+        void *p0;
+        u8 b4;
+    } m70b;
+} Msg60;
+
+extern s32 D_01B00044;
+extern s32 D_01B00960;
+extern u8 D_01B00964;
+extern u8 D_01B00970[];
+extern u8 D_01B009C0[];
+extern s32 D_01B00B78[];
+extern s32 D_01B00B84;
+extern u8 D_01B00B90;
+extern u8 D_01B00CA0[];
+extern u8 D_01B00CC0[];
+extern u8 D_01B00CD0[];
+extern u8 D_01B00D00[];
+extern u8 D_01B00D30[];
+extern u8 D_01B00F70[];
+extern u8 D_01B00FB0[];
+extern ObjVec20 D_01B00FF0;
+extern u8 D_01B011D0[];
+extern ObjColor D_01B042B0;
+extern u8 D_01B044F0[];
+extern u8 D_01B04510[];
+extern u8 D_01B04570[];
+extern u8 D_01B04610[];
+extern u8 D_01B04630[];
+extern u8 D_01B04650[];
+extern float D_01B04694;
+extern Obj4810 D_01B046B0;
+extern Obj4810 D_01B04810;
+extern ObjColor D_01B04970;
+extern ObjColor D_01B04A30;
+extern ObjChr D_01B04AF0;
+extern ObjChr D_01B04B90;
+extern ObjPos30 D_01B04C30;
+extern ObjPos30 D_01B04C80;
+extern ObjPos30 D_01B04CD0;
+extern u8 D_01B04DC0[];
+extern ObjVec20 D_01B04DF0;
+extern ObjVec20 D_01B04E20;
+extern ObjVec20 D_01B04EE0;
+extern ObjVec20 D_01B04F10;
+extern ObjVec20 D_01B04F40;
+extern ObjVec20 D_01B04F70;
+extern ObjRot20 D_01B05120;
+extern ObjRot20 D_01B05150;
+extern ObjRot20 D_01B05180;
+extern ObjRot20 D_01B051B0;
+extern ObjNode D_01B05210;
+extern ObjNode D_01B05360;
+extern ObjNode D_01B054B0;
+extern u8 D_01B05600[];
+extern u8 D_01B05750[];
+extern ObjNode D_01B058A0;
+extern ObjNode D_01B059F0;
+extern u8 D_01B05C90[];
+extern ObjNode D_01B06080;
+extern u8 D_01B061D0[];
+extern u8 D_01B062D0[];
+extern u8 D_01B063D0[];
+extern u8 D_01B064D0[];
+extern u8 D_01B065D0[];
+extern u8 D_01B066D0[];
+extern u8 D_01B068D0[];
+extern u8 D_01B069D0[];
+extern u8 D_01B06AD0[];
+extern u8 D_01B0AB50[];
+extern u8 D_01B0AB88[];
+extern u8 D_01B0ABC0[];
+extern u8 D_01B0ABF8[];
+extern u8 D_01B0AC30[];
+extern u8 D_01B0AC68[];
+extern s32 D_01B0ACC0;
+extern u8 D_01B1EB50[];
+extern s32 D_01B1EB7C;
+
+extern void func_00110A88(s32, s32);
+extern void func_0014D3F0(s32, s32, void *);
+extern void *func_001B4EA8(s32, s32);
+extern s32 func_001CE050(s32, s32);
+extern s32 func_001CE1A8(s32);
+extern void func_00282060(void *, s32, s32);
+extern void func_00298F38(s32);
+extern void *func_002B49A0(s32, s32, s32);
+extern void func_002D02E8(s32, s32, s32, s32);
+extern s32 func_002D0570(s32);
+extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD0B0(void *, void *);
 extern void func_002DD0C0(void *, void *);
+
 extern void func_01B0F810(void *);
-extern void func_01B0F878(void);
+extern void func_01B0F878(void *);
 extern void func_01B0F960(void *);
 extern void func_01B0FEF8(void *);
 extern void func_01B119D8(void *);
@@ -80,1097 +312,1013 @@ extern void func_01B1C790(void *);
 extern void func_01B1C7E0(void *);
 extern void func_01B1C8E8(void *);
 extern void func_01B1D7E8(void *);
-extern int D_01B00044;
-extern unsigned char D_01B04F70[];
-extern unsigned char D_01B05600[];
-extern unsigned char D_01B062D0[];
-extern unsigned char D_01B04A30[];
-extern int D_01B00960;
-extern unsigned char D_01B00F70[];
-extern unsigned char D_01B04C80[];
-extern unsigned char D_01B00D30[];
-extern unsigned char D_01B00CA0[];
-extern unsigned char D_01B0AB50[];
-extern unsigned char D_01B04970[];
-extern unsigned char D_01B00FB0[];
-extern unsigned char D_01B00B90;
-extern unsigned char D_01B05750[];
-extern unsigned char D_01B051B0[];
-extern int D_01B00B84;
-extern unsigned char D_01B04B90[];
-extern unsigned char D_01B061D0[];
-extern unsigned char D_01B04AF0[];
-extern unsigned char D_01B00CC0[];
-extern unsigned char D_01B05210[];
-extern unsigned char D_01B05120[];
-extern int D_01B1EB7C;
-extern unsigned char D_01B1EB50[];
-extern unsigned char D_01B04E20[];
-extern unsigned char D_01B05360[];
-extern int D_01B0ACC0;
-extern unsigned char D_01B0AB88[];
-extern unsigned char D_01B04DC0[];
-extern unsigned char D_01B042B0[];
-extern unsigned char D_01B00D00[];
-extern unsigned char D_01B06080[];
-extern unsigned char D_01B069D0[];
-extern unsigned char D_01B04610[];
-extern unsigned char D_01B04DF0[];
-extern unsigned char D_01B054B0[];
-extern unsigned char D_01B05180[];
-extern unsigned char D_01B063D0[];
-extern unsigned char D_01B059F0[];
-extern unsigned char D_01B065D0[];
-extern unsigned char D_01B04650[];
-extern unsigned char D_01B044F0[];
-extern unsigned char D_01B04EE0[];
-extern unsigned char D_01B05150[];
-extern unsigned char D_01B04F10[];
-extern unsigned char D_01B058A0[];
-extern unsigned char D_01B009C0[];
-extern unsigned char D_01B00CD0[];
-extern unsigned char D_01B046B0[];
-extern unsigned char D_01B04570[];
-extern unsigned char D_01B04510[];
-extern unsigned char D_01B011D0[];
-extern unsigned char D_01B00970[];
-extern float D_01B04694;
-extern unsigned char D_01B04810[];
-extern unsigned char D_01B04CD0[];
-extern unsigned char D_01B04C30[];
-extern unsigned char D_01B00964;
-extern unsigned char D_01B0ABC0[];
-extern unsigned char D_01B068D0[];
-extern unsigned char D_01B064D0[];
-extern unsigned char D_01B00FF0[];
-extern unsigned char D_01B06AD0[];
-extern unsigned char D_01B0ABF8[];
-extern unsigned char D_01B04F40[];
-extern unsigned char D_01B00B78[];
-extern unsigned char D_01B066D0[];
-extern unsigned char D_01B05C90[];
-extern unsigned char D_01B0AC68[];
-extern unsigned char D_01B0AC30[];
 
-extern unsigned char D_01B00000[];
-extern unsigned char D_01B04630[];
-
-void ovl_09114_d258(EffectUpdate *update)
+void ovl_09114_d258(ArgD258 *update)
 {
-    u8 frame[0x100] __attribute__((aligned(16)));
-    f32 temp_f1;
-    s32 var_23;
-    s32 var_3;
-    s32 var_4;
-    s32 var_5;
-    u32 state;
-    u32 var_2;
-    u32 var_2_2;
-    u8 *temp_17;
-    u8 *temp_18;
-    u8 *temp_18_2;
-    u8 *temp_19;
-    u8 *temp_19_2;
-    u8 *temp_19_3;
-    u8 *temp_19_4;
-    u8 *temp_20;
-    u8 *temp_22;
-    u8 *temp_23;
-    u8 *temp_23_2;
-    u8 *temp_23_3;
-    u8 *var_17;
-    u8 *var_18;
-    u8 *var_19;
-    u8 *var_21;
-    u8 *var_22;
-    u8 *var_3_2;
-    u8 var_4_2;
-    void *object;
+    float mat00[16];
+    float vec40[4];
+    float vec50[4];
+    Msg60 m60;
+    void *m90;
+    void *m94;
+    void *m98;
+    void *m9C;
+    void *mA0;
+    void *mA4;
+    void *mA8;
+    void *mAC;
+    void *mB0;
+    void *mB4;
+    void *mB8;
+    void *mBC;
+    void *mC0;
+    void *mC4;
+    void *mC8;
+    void *mCC;
+    void *mD0;
+    void *mD4;
+    void *mD8;
+    void *mDC;
+    void *mE0;
+    void *mE4;
+    void *mE8;
+    void *mEC;
+    void *mF0;
+    ObjVec20 *p4f70;
+    ObjVec20 *p5090;
+    ObjVec20 *p50c0;
+    ObjVec20 *p50f0;
+    ObjColor *p4a30;
+    u8 *p62d0;
+    ObjNode *p5f30;
+    ObjD258 *s8;
+    u8 *p5600;
+    u8 *p44f0;
+    ObjChr *p4af0;
+    ObjChr *p4b90;
+    ObjPos30 *p4c80;
+    ObjPos30 *p4cd0;
+    ObjRot20 *p5120;
+    ObjRot20 *p51b0;
+    ObjNode *p5210;
+    ObjNode *p5360;
 
-    *(void **)&frame[0xF4] = update;
-    if (D_01B00044 >= 4) {
-        object = update->object;
-        temp_23 = D_01B04F70 + 0x120;
-        temp_18 = D_01B04F70 + 0x150;
-        temp_19 = D_01B04F70 + 0x180;
-        temp_22 = D_01B05600 + 0x930;
-    loop_2:
-        state = FIELD(object, u32 *, 0x18);
-        switch (state) {
-        default:
-            var_4 = FIELD(object, s32 *, 0x30);
-            break;
-        case 0x0:
-            func_0014D3F0(7, 0, func_002B49A0(D_01B00960, 5, 0));
-            FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-            *(void **)&frame[0x68] = D_01B05600;
-            *(void **)&frame[0x60] = D_01B04C80;
-            func_01B18468(&frame[0x60]);
-            FIELD(D_01B04C80, f32 *, 0x38) = 70.0f;
-            FIELD(D_01B04C80, f32 *, 0x34) = -50.0f;
-            FIELD(&frame[0x70], u8 **, 4) = D_01B00F70;
-            FIELD(&frame[0x70], u8 **, 8) = D_01B00D30;
-            FIELD(&frame[0x70], u8 **, 0xC) = D_01B00CA0;
-            *(u32 *)&frame[0x80] = (u32)D_01B00960;
-            FIELD(D_01B04C80, s32 *, 0x30) = 0;
-            *(void **)&frame[0x70] = D_01B0AB50;
-            *(void **)&frame[0x84] = NULL;
-            func_01B1BF20(&frame[0x70]);
-            *(void **)&frame[0x60] = D_01B0AB50;
-            *(void **)&frame[0x64] = NULL;
-            FIELD(D_01B0AB50, s32 *, 0x2C) = (s32)(FIELD(D_01B0AB50, s32 *, 0x2C) | 6);
-            func_01B1BEE8(&frame[0x60]);
-            *(void **)&frame[0x60] = D_01B04970;
-            FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-            func_01B16D50(&frame[0x60]);
-            FIELD(object, u32 *, 0x18) = 0xAU;
-        block_46:
-            FIELD(D_01B04970, f32 *, 0x30) = 0.5f;
-            FIELD(D_01B04970, f32 *, 0x6C) = 0.5f;
-            FIELD(D_01B04970, f32 *, 0x68) = 0.5f;
-            FIELD(D_01B04970, f32 *, 0x64) = 0.5f;
-            FIELD(D_01B04970, f32 *, 0x60) = 0.5f;
-            FIELD(D_01B04970, f32 *, 0x38) = 0.5f;
-            FIELD(D_01B04970, f32 *, 0x34) = 0.5f;
-            *(void **)&frame[0x60] = D_01B04970;
-            FIELD(&frame[0x60], f32 *, 8) = 0.02f;
-            *(void **)&frame[0x64] = NULL;
-            func_01B16E80(&frame[0x60]);
-        block_122:
-            var_4 = FIELD(object, s32 *, 0x30);
-        block_123:
-            FIELD(object, u32 *, 0x18) = (u32)(FIELD(object, u32 *, 0x18) + 1);
-            break;
-        case 0xA:
-            goto block_46;
-        case 0xB:
-            var_2 = 0xC;
-        block_125:
-            var_4 = FIELD(object, s32 *, 0x30);
-            FIELD(object, u32 *, 0x18) = var_2;
-            break;
-        case 0xC:
-            if (func_001CE1A8((s32)D_01B00B90) != 0) {
-                func_001CE050((s32)D_01B00B90, 0xD9);
-                *(void **)&frame[0x70] = D_01B04F70;
-                FIELD(&frame[0x70], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x70]);
-                FIELD(D_01B04F70, f32 *, 0x2C) = 1.0f;
-                FIELD(D_01B04F70, s32 *, 0x20) = (s32)FIELD(D_01B04C80, s32 *, 0x30);
-                temp_23_2 = D_01B04F70 + 0x30;
-                FIELD(D_01B04F70, f32 *, 0x24) = (f32)(FIELD(D_01B04C80, f32 *, 0x34) + 5.0f);
-                temp_20 = D_01B04F70 - 0x1B0;
-                FIELD(D_01B04F70, f32 *, 0x28) = (f32)(FIELD(D_01B04C80, f32 *, 0x38) + 45.0f);
-                temp_17 = D_01B04F70 - 0x180;
-                *(void **)&frame[0x70] = D_01B051B0;
-                FIELD(&frame[0x70], u8 **, 4) = D_01B00F70;
-                func_01B18B00(&frame[0x70]);
-                FIELD(D_01B051B0, s32 *, 0x24) = 0;
-                FIELD(D_01B051B0, s32 *, 0x20) = -0x1800;
-                FIELD(D_01B051B0, s32 *, 0x28) = 0;
-                *(void **)&frame[0x70] = temp_23_2;
-                FIELD(&frame[0x70], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x70]);
-                *(void **)&frame[0x80] = D_01B051B0;
-                *(void **)&frame[0x84] = temp_23_2;
-                *(void **)&frame[0x70] = D_01B05750;
-                FIELD(&frame[0x70], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x7C] = D_01B04F70;
-                *(void **)&frame[0x78] = D_01B05600;
-                func_01B197B8(&frame[0x70]);
-                FIELD(&frame[0x70], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x70] = D_01B04B90;
-                *(u32 *)&frame[0x78] = (u32)D_01B00B84;
-                *(u8 *)&frame[0x7C] = 0;
-                func_01B13FB0(&frame[0x70]);
-                *(void **)&frame[0x74] = D_01B05750;
-                *(void **)&frame[0x70] = D_01B04B90;
-                func_01B138B0(&frame[0x70]);
-                *(void **)&frame[0x70] = D_01B04B90;
-                *(u8 *)&frame[0x74] = 0xFF;
-                func_01B137D0(&frame[0x70]);
-                *(void **)&frame[0x74] = NULL;
-                *(void **)&frame[0x70] = D_01B04B90;
-                func_01B13728(&frame[0x70]);
-                *(void **)&frame[0x70] = D_01B04B90;
-                FIELD(&frame[0x70], u8 **, 4) = (u8 *)0xB0;
-                func_01B13B50(&frame[0x70]);
-                *(void **)&frame[0x70] = D_01B04B90;
-                *(void **)&frame[0x74] = D_01B04F70 + 0x50;
-                func_01B136B8(&frame[0x70]);
-                *(void **)&frame[0x60] = temp_20;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                *(void **)&frame[0x64] = D_01B04F70 - 0x190;
-                *(void **)&frame[0x60] = D_01B04AF0;
-                func_01B13CA0(&frame[0x60]);
-                FIELD(temp_20, f32 *, 0x2C) = 1.0f;
-                *(float *)&frame[0x40] = -0.5f;
-                *(u32 *)&frame[0x44] = 0;
-                FIELD(temp_20, f32 *, 0x24) = (f32)(FIELD(temp_20, f32 *, 0x24) - 5.0f);
-                *(float *)&frame[0x48] = 0.0f;
-                *(float *)&frame[0x4C] = 1.0f;
-                func_002DD0C0(frame, D_01B05600 + 0xA0);
-                func_002DD0B0(&frame[0x30], D_01B00CC0);
-                func_002DCE08(&frame[0x40], frame, &frame[0x40]);
-                *(void **)&frame[0x60] = temp_17;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(temp_20, f32 *, 0x20) =
-                    (f32)(FIELD(temp_20, f32 *, 0x20) + (*((f32 *)&frame[0x40])));
-                FIELD(temp_20, f32 *, 0x28) =
-                    (f32)(FIELD(temp_20, f32 *, 0x28) + (*((f32 *)&frame[0x48])));
-                func_01B17A08(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B05210;
-                FIELD(temp_17, f32 *, 0x28) = 1.0f;
-                FIELD(temp_17, f32 *, 0x2C) = 0.175f;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                *(void **)&frame[0x6C] = temp_20;
-                *(void **)&frame[0x70] = D_01B05120;
-                *(void **)&frame[0x74] = temp_17;
-                FIELD(temp_17, f32 *, 0x20) = 1.0f;
-                FIELD(temp_17, f32 *, 0x24) = 1.0f;
-                func_01B197B8(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B061D0;
-                FIELD(D_01B05210, s8 *, 0x14C) = 1;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(void **)&frame[0x68] = D_01B05210;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                *(void **)&frame[0x74] = NULL;
-                func_01B1C790(&frame[0x60]);
-                var_2_2 = 0x1E;
-            block_89:
-                FIELD(object, s32 *, 0x30) = 0;
-                FIELD(object, u32 *, 0x18) = var_2_2;
-                var_4 = 0;
-            } else {
-            block_126:
-                var_4 = FIELD(object, s32 *, 0x30);
-            }
-            break;
-        case 0x14:
-            *(void **)&frame[0x60] = D_01B04AF0;
-            FIELD(&frame[0x60], u8 **, 4) = (u8 *)0xDE;
-            func_01B13B50(&frame[0x60]);
-            D_01B0ACC0 = 0xAA;
-            var_4 = 0;
-            FIELD(object, s32 *, 0x30) = 0;
-            goto block_123;
-        case 0x15:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 2) {
-                *(void **)&frame[0x60] = D_01B062D0;
-                *(void **)&frame[0x64] = NULL;
-                func_01B1C6E8(&frame[0x60]);
-                *(void **)&frame[0x64] = NULL;
-                *(void **)&frame[0x60] = D_01B064D0;
-                func_01B1C6E8(&frame[0x60]);
-                goto block_122;
-            }
-            break;
-        case 0x16:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x59) {
-                D_01B0ACC0 = 0x3E8;
-                FIELD(object, u32 *, 0x18) = 0x64U;
-                goto block_126;
-            }
-            break;
-        case 0x1E:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x50) {
-                *(void **)&frame[0x60] = D_01B04E20;
-                D_01B0ACC0 = 0xA0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                *(void **)&frame[0x64] = D_01B04E20 + 0x20;
-                *(void **)&frame[0x60] = D_01B04AF0;
-                func_01B13BF8(&frame[0x60]);
-                temp_18_2 = D_01B04E20 + 0x30;
-                FIELD(D_01B04E20, f32 *, 0x2C) = 1.0f;
-                *(void **)&frame[0x60] = temp_18_2;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(D_01B04E20, f32 *, 0x24) = (f32)(FIELD(D_01B04E20, f32 *, 0x24) - 3.0f);
-                func_01B17A08(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B05360;
-                FIELD(temp_18_2, f32 *, 0x20) = 1.0f;
-                FIELD(temp_18_2, f32 *, 0x2C) = 0.35f;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                *(void **)&frame[0x6C] = D_01B04E20;
-                *(void **)&frame[0x70] = D_01B05120;
-                *(void **)&frame[0x74] = temp_18_2;
-                FIELD(temp_18_2, f32 *, 0x28) = 1.0f;
-                FIELD(temp_18_2, f32 *, 0x24) = 1.0f;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B197B8(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B062D0;
-                FIELD(D_01B05360, s8 *, 0x14C) = 1;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                *(void **)&frame[0x68] = D_01B05360;
-                FIELD(&frame[0x60], s32 *, 0x14) = 1;
-                func_01B1C790(&frame[0x60]);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x68] = D_01B05360;
-                FIELD(&frame[0x60], u8 **, 0xC) = D_01B00CA0;
-                *(u32 *)&frame[0x70] = (u32)D_01B00960;
-                FIELD(&frame[0x60], s32 *, 0x14) = 1;
-                *(void **)&frame[0x60] = D_01B0AB88;
-                func_01B1BF20(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B0AB88;
-                *(void **)&frame[0x64] = NULL;
-                func_01B1BEE8(&frame[0x60]);
-                var_4 = 0;
-                FIELD(object, s32 *, 0x30) = 0;
-                goto block_123;
-            }
-            break;
-        case 0x1F:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x50) {
-                var_5 = 0xDA;
-                var_4_2 = D_01B00B90;
-            block_92:
-                func_001CE050((s32)var_4_2, var_5);
-                var_4 = FIELD(object, s32 *, 0x30);
-            block_93:
-                FIELD(object, u32 *, 0x18) = (u32)(FIELD(object, u32 *, 0x18) + 1);
-            }
-            break;
-        case 0x20:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x5A) {
-                *(void **)&frame[0x68] = D_01B04DC0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                FIELD(&frame[0x60], u8 **, 0xC) = D_01B00D30;
-                *(void **)&frame[0x60] = D_01B042B0;
-                func_01B121D0(&frame[0x60]);
-                FIELD(D_01B042B0, f32 *, 0x30) = 128.0f;
-                FIELD(D_01B042B0, f32 *, 0x3C) = 64.0f;
-                FIELD(D_01B042B0, f32 *, 0x60) = 1.0f;
-                FIELD(D_01B042B0, f32 *, 0x64) = 0.9f;
-                *(void **)&frame[0x60] = D_01B042B0;
-                FIELD(&frame[0x60], u8 **, 0xC) = (u8 *)0x3D4CCCCD;
-                FIELD(D_01B042B0, f32 *, 0x28) = 64.0f;
-                FIELD(D_01B042B0, f32 *, 0x24) = 64.0f;
-                FIELD(D_01B042B0, f32 *, 0x20) = 64.0f;
-                FIELD(D_01B042B0, s32 *, 0x2C) = 0;
-                FIELD(D_01B042B0, f32 *, 0x38) = 128.0f;
-                FIELD(D_01B042B0, f32 *, 0x34) = 128.0f;
-                *(void **)&frame[0x64] = NULL;
-                FIELD(&frame[0x60], u8 **, 8) = (u8 *)0x3D4CCCCD;
-                func_01B12890(&frame[0x60]);
-                var_2 = 0x3C;
-                goto block_125;
-            }
-            break;
-        case 0x28:
-            if (func_002D0570(2) == 0) {
-                if (D_01B04694 >= 1.0f) {
-                    *(void **)&frame[0x9C] = D_01B061D0;
-                    func_01B1C8E8(&frame[0x9C]);
-                    *(void **)&frame[0xA0] = D_01B061D0;
-                    func_01B1C7E0(&frame[0xA0]);
-                    *(void **)&frame[0x60] = D_01B04810;
-                    FIELD(&frame[0x60], u8 **, 8) = D_01B00CA0;
-                    FIELD(&frame[0x60], u8 **, 0xC) = D_01B00D00;
-                    FIELD(&frame[0x60], u8 **, 0x10) = D_01B00CD0;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                    func_01B1B070(&frame[0x60]);
-                    FIELD(D_01B04810, s32 *, 0x154) = 0x72;
-                    FIELD(D_01B04810, s32 *, 0x150) = (s32)FIELD(D_01B04B90, s32 *, 0x58);
-                    *(void **)&frame[0x60] = D_01B04CD0;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                    *(void **)&frame[0x68] = D_01B04810;
-                    func_01B18468(&frame[0x60]);
-                    FIELD(D_01B04CD0, f32 *, 0x34) = 5.0f;
-                    *(void **)&frame[0x68] = D_01B04810 - 0x160;
-                    FIELD(D_01B04CD0, f32 *, 0x30) = 0.5f;
-                    FIELD(D_01B04CD0, s32 *, 0x38) = 0;
-                    *(void **)&frame[0x60] = D_01B04C30;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                    temp_19_2 = D_01B04570 + 0x50;
-                    func_01B18468(&frame[0x60]);
-                    FIELD(D_01B04C30, s32 *, 0x34) = 0;
-                    FIELD(D_01B04C30, f32 *, 0x30) = 50.0f;
-                    FIELD(D_01B04C30, s32 *, 0x38) = 0;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                    *(void **)&frame[0x68] = D_01B04C30;
-                    *(void **)&frame[0x60] = temp_19_2;
-                    *(void **)&frame[0x6C] = D_01B04570;
-                    func_01B11CE0(&frame[0x60]);
-                    FIELD(temp_19_2, f32 *, 0x30) = 120.0f;
-                    FIELD(temp_19_2, f32 *, 0x34) = 0.5f;
-                    FIELD(temp_19_2, f32 *, 0x38) = 60.0f;
-                    FIELD(FIELD(D_01B05360, void **, 0x144), f32 *, 0x2C) = 0.126f;
-                    FIELD(D_01B04510, u8 **, 0x4C) = temp_19_2;
-                    FIELD(D_01B05360, u8 **, 0x140) = (u8 *)(D_01B04C30 + 0x50);
-                    FIELD(D_01B05360, u8 **, 0x148) = D_01B05120;
-                    FIELD(D_01B04570, u8 **, 0x40) = D_01B04CD0;
-                    *(u8 *)&frame[0x65] = D_01B00964;
-                    *(void **)&frame[0x60] = D_01B05360;
-                    func_01B19840(&frame[0x60]);
-                    *(void **)&frame[0x60] = D_01B061D0 + 0x100;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                    *(void **)&frame[0x68] = D_01B05360;
-                    *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                    FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                    FIELD(&frame[0x60], s32 *, 0x14) = 4;
-                    func_01B1C790(&frame[0x60]);
-                    goto block_122;
-                }
-                goto block_126;
-            }
-            goto block_126;
-        case 0x29:
-            if (func_001CE1A8((s32)D_01B00B90) != 0) {
-                func_001CE050((s32)D_01B00B90, 0xDD);
-                FIELD(object, s32 *, 0x30) = 0;
-                FIELD(object, u32 *, 0x18) = 0x46U;
-                var_4 = 0;
-            } else {
-                goto block_126;
-            }
-            break;
-        case 0x32:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x14) {
-                var_3 = 0x19A;
-            block_121:
-                D_01B0ACC0 = var_3;
-                goto block_122;
-            }
-            break;
-        case 0x33:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x1E) {
-                func_002D02E8(D_01B00960, 0xA, 0xB, 2);
-                func_001CE050((s32)D_01B00B90, 0xDC);
-                var_4 = 0;
-                FIELD(object, s32 *, 0x30) = 0;
-                goto block_93;
-            }
-            break;
-        case 0x34:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x21) {
-                temp_19_3 = D_01B04DC0 + 0xC0;
-                func_002DD0B0(D_01B04DC0 + 0x20, (void *)D_01B04630);
-                *(void **)&frame[0x60] = temp_19_3;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                temp_23_3 = D_01B04DC0 + 0x210;
-                func_01B17A08(&frame[0x60]);
-                FIELD(temp_19_3, f32 *, 0x20) = 1.0f;
-                FIELD(temp_19_3, f32 *, 0x24) = 1.0f;
-                FIELD(temp_19_3, f32 *, 0x28) = 1.0f;
-                FIELD(temp_19_3, f32 *, 0x2C) = 0.06f;
-                *(void **)&frame[0x60] = D_01B05180;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B18B00(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B054B0;
-                FIELD(D_01B05180, s32 *, 0x20) = (s32)FIELD(D_01B05120, s32 *, 0x20);
-                FIELD(D_01B05180, s32 *, 0x24) = (s32)(FIELD(D_01B05120, s32 *, 0x24) + 0x8000);
-                FIELD(D_01B05180, s32 *, 0x28) = (s32)FIELD(D_01B05120, s32 *, 0x28);
-                *(void **)&frame[0x74] = temp_19_3;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                temp_19_4 = D_01B063D0 + 0x100;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x6C] = D_01B04DC0;
-                *(void **)&frame[0x70] = D_01B05180;
-                func_01B197B8(&frame[0x60]);
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], s32 *, 0x14) = 6;
-                FIELD(D_01B054B0, s8 *, 0x14C) = 1;
-                *(void **)&frame[0x60] = D_01B063D0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(void **)&frame[0x68] = D_01B054B0;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                func_01B1C790(&frame[0x60]);
-                *(void **)&frame[0x60] = temp_23_3;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B059F0;
-                FIELD(temp_23_3, f32 *, 0x2C) = 0.06f;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                *(void **)&frame[0x74] = temp_23_3;
-                FIELD(temp_23_3, f32 *, 0x20) = 1.0f;
-                FIELD(temp_23_3, f32 *, 0x24) = 1.0f;
-                FIELD(temp_23_3, f32 *, 0x28) = 1.0f;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x6C] = D_01B04610;
-                FIELD(&frame[0x60], u8 **, 0x10) = (u8 *)D_01B00D00;
-                func_01B197B8(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B065D0;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                *(void **)&frame[0x68] = D_01B059F0;
-                FIELD(&frame[0x60], s32 *, 0x14) = 3;
-                FIELD(D_01B059F0, s8 *, 0x14C) = 1;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                func_01B1C790(&frame[0x60]);
-                *(void **)&frame[0x68] = D_01B04C80;
-                *(void **)&frame[0x60] = D_01B04650;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B11F30(&frame[0x60]);
-                func_002DD0B0(D_01B04650 + 0x30, D_01B054B0 - 0x1D0);
-                FIELD(D_01B05210, u8 **, 0x140) = D_01B04650;
-                FIELD(D_01B04650, f32 *, 0x48) = 0.35f;
-                *(void **)&frame[0x60] = D_01B044F0;
-                FIELD(&frame[0x60], u8 **, 8) = (u8 *)0xFF;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                func_01B0F810(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B04EE0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                FIELD(D_01B04EE0, s32 *, 0x20) = 0;
-                FIELD(D_01B04EE0, f32 *, 0x28) = 5.0f;
-                FIELD(D_01B04EE0, s32 *, 0x24) = 0;
-                FIELD(D_01B04EE0, f32 *, 0x2C) = 1.0f;
-                *(void **)&frame[0x60] = D_01B05150;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B18B00(&frame[0x60]);
-                FIELD(D_01B05150, s32 *, 0x20) = 0x4000;
-                FIELD(D_01B05150, s32 *, 0x24) = 0;
-                FIELD(D_01B05150, s32 *, 0x28) = 0;
-                *(void **)&frame[0x60] = D_01B04F10;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                *(void **)&frame[0x68] = D_01B05360;
-                FIELD(D_01B04F10, f32 *, 0x2C) = 1.08f;
-                *(void **)&frame[0x6C] = D_01B04EE0;
-                *(void **)&frame[0x70] = D_01B05150;
-                *(void **)&frame[0x74] = D_01B04F10;
-                FIELD(D_01B04F10, f32 *, 0x20) = 1.0f;
-                FIELD(D_01B04F10, f32 *, 0x24) = 1.0f;
-                FIELD(D_01B04F10, f32 *, 0x28) = 1.0f;
-                *(void **)&frame[0x60] = D_01B058A0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B197B8(&frame[0x60]);
-                FIELD(D_01B058A0, s8 *, 0x14C) = 1;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                *(void **)&frame[0x68] = D_01B058A0;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                FIELD(&frame[0x60], s32 *, 0x14) = 7;
-                *(void **)&frame[0x60] = temp_19_4;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                func_01B1C790(&frame[0x60]);
-                *(void **)&frame[0x60] = temp_19_4;
-                FIELD(temp_19_4, u8 **, 0xE0) = D_01B009C0;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)0x21;
-                func_01B1C6B0(&frame[0x60]);
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00CA0;
-                FIELD(&frame[0x60], u8 **, 0xC) = D_01B00D00;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B00CD0;
-                *(void **)&frame[0x60] = D_01B046B0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B1B070(&frame[0x60]);
-                FIELD(D_01B046B0, void **, 0x150) = func_001B4EA8((u32)D_01B00B90, 0);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x68] = D_01B04650;
-                FIELD(D_01B046B0, s32 *, 0x154) = 0;
-                *(void **)&frame[0x60] = D_01B04570;
-                *(void **)&frame[0x6C] = NULL;
-                func_01B11CE0(&frame[0x60]);
-                FIELD(D_01B04570, f32 *, 0x30) = 30.0f;
-                FIELD(D_01B04570, f32 *, 0x34) = 1.0f;
-                FIELD(D_01B04570, f32 *, 0x38) = 2.0f;
-                func_00282060(D_01B011D0, 2, 0x80);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(void **)&frame[0x68] = D_01B04570;
-                *(void **)&frame[0x6C] = D_01B04610;
-                *(void **)&frame[0x70] = D_01B011D0;
-                *(void **)&frame[0x74] = D_01B00970;
-                *(void **)&frame[0x78] = D_01B046B0;
-                *(void **)&frame[0x60] = D_01B04510;
-                func_01B119D8(&frame[0x60]);
-                D_01B0ACC0 = 0x190;
-                FIELD(D_01B04510, u8 *, 0x34) = (u8)(FIELD(D_01B04510, u8 *, 0x34) | 0x18);
-                FIELD(D_01B04510, u8 *, 0x54) = (u8)(FIELD(D_01B04510, u8 *, 0x54) | 1);
-                FIELD(object, u32 *, 0x18) = 0x28U;
-                goto block_126;
-            }
-            break;
-        case 0x3C:
-            if (FIELD(object, s32 *, 0x30) >= 0x75) {
-                *(void **)&frame[0x60] = D_01B04A30;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                func_01B12918(&frame[0x60]);
-                FIELD(D_01B04A30, f32 *, 0x20) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x30) = 255.0f;
-                FIELD(D_01B04A30, f32 *, 0x3C) = 128.0f;
-                *(void **)&frame[0x60] = D_01B04A30;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)0x3E000000;
-                FIELD(&frame[0x60], u8 **, 8) = (u8 *)1;
-                FIELD(D_01B04A30, f32 *, 0x28) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x24) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x2C) = 128.0f;
-                FIELD(D_01B04A30, f32 *, 0x38) = 255.0f;
-                FIELD(D_01B04A30, f32 *, 0x34) = 255.0f;
-                func_01B12B20(&frame[0x60]);
-                FIELD(object, s32 *, 0x30) = 0;
-                FIELD(object, u32 *, 0x18) = (u32)(FIELD(object, u32 *, 0x18) + 1);
-            block_58:
-            }
-            var_4_2 = D_01B00B90;
-            if (func_001CE1A8((s32)D_01B00B90) != 0) {
-                var_5 = 0xDB;
-                goto block_92;
-            }
-            goto block_126;
-        case 0x3D:
-            goto block_58;
-        case 0x3E:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 8) {
-                FIELD(D_01B04A30, f32 *, 0x20) = 255.0f;
-                FIELD(D_01B04A30, f32 *, 0x3C) = 128.0f;
-                *(void **)&frame[0x60] = D_01B04A30;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)0x3D638E39;
-                D_01B0ACC0 = 0xB4;
-                FIELD(D_01B04A30, f32 *, 0x28) = 255.0f;
-                FIELD(D_01B04A30, f32 *, 0x24) = 255.0f;
-                FIELD(D_01B04A30, f32 *, 0x2C) = 128.0f;
-                FIELD(D_01B04A30, f32 *, 0x38) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x34) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x30) = 0.0f;
-                FIELD(&frame[0x60], u8 **, 8) = (u8 *)1;
-                func_01B12B20(&frame[0x60]);
-                *(void **)&frame[0x90] = D_01B042B0;
-                func_01B121B0(&frame[0x90]);
-                *(void **)&frame[0x60] = temp_18;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                FIELD(temp_18, f32 *, 0x24) = 0.0f;
-                FIELD(temp_18, f32 *, 0x28) = -5.0f;
-                FIELD(temp_18, f32 *, 0x20) = 0.0f;
-                FIELD(temp_18, f32 *, 0x2C) = 1.0f;
-                *(void **)&frame[0x60] = temp_19;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                FIELD(temp_19, f32 *, 0x28) = 1.0f;
-                FIELD(temp_19, f32 *, 0x2C) = 0.05f;
-                *(void **)&frame[0x6C] = temp_18;
-                *(void **)&frame[0x68] = D_01B05600;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B00D00;
-                *(void **)&frame[0x74] = temp_19;
-                FIELD(temp_19, f32 *, 0x20) = 1.0f;
-                FIELD(temp_19, f32 *, 0x24) = 1.0f;
-                *(void **)&frame[0x60] = D_01B06080;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B197B8(&frame[0x60]);
-                FIELD(D_01B06080, s8 *, 0x14C) = 1;
-                *(void **)&frame[0x60] = D_01B069D0;
-                *(void **)&frame[0x68] = D_01B06080;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], s32 *, 0x14) = 0xA;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                func_01B1C790(&frame[0x60]);
-                *(void **)&frame[0x68] = func_001B4EA8((u32)D_01B00B90, 0);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(&frame[0x60], u8 **, 0xC) = (u8 *)0xE;
-                *(void **)&frame[0x60] = D_01B04610;
-                func_01B17ED8(&frame[0x60]);
-                *(void **)&frame[0x94] = D_01B061D0;
-                func_01B1C8E8(&frame[0x94]);
-                *(void **)&frame[0x98] = D_01B061D0;
-                func_01B1C7E0(&frame[0x98]);
-                FIELD(D_01B05210, u8 **, 0x140) = D_01B04610;
-                FIELD(D_01B04DF0, f32 *, 0x2C) = 0.025f;
-                *(void **)&frame[0x60] = D_01B061D0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(void **)&frame[0x68] = D_01B05210;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                FIELD(&frame[0x60], s32 *, 0x14) = 2;
-                func_01B1C790(&frame[0x60]);
-                var_2_2 = 0x32;
-                goto block_89;
-            }
-            break;
-        case 0x46:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x28) {
-                D_01B0ACC0 = 0x2BC;
-                func_00298F38(FIELD(D_01B04B90, s32 *, 0x58));
-                func_0014D3F0(7, 1, func_002B49A0(D_01B00960, 5, 0));
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                *(void **)&frame[0x6C] = D_01B04C80;
-                *(u32 *)&frame[0x70] = (u32)D_01B00960;
-                FIELD(&frame[0x60], s32 *, 0x14) = 2;
-                *(void **)&frame[0x60] = D_01B0ABC0;
-                func_01B1BF20(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B0ABC0;
-                *(void **)&frame[0x64] = NULL;
-                func_01B1BEE8(&frame[0x60]);
-                goto block_122;
-            }
-            break;
-        case 0x47:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x36) {
-                *(void **)&frame[0x64] = NULL;
-                *(void **)&frame[0x60] = D_01B04B90;
-                func_01B13808(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B04B90;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)1;
-                func_01B13728(&frame[0x60]);
-                *(void **)&frame[0x60] = temp_23;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(temp_23, f32 *, 0x2C) = 0.060000002f;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                *(void **)&frame[0x6C] = D_01B04CD0;
-                *(void **)&frame[0x70] = D_01B05120;
-                *(void **)&frame[0x74] = temp_23;
-                FIELD(temp_23, f32 *, 0x20) = 1.0f;
-                FIELD(temp_23, f32 *, 0x24) = 1.0f;
-                FIELD(temp_23, f32 *, 0x28) = 1.0f;
-                *(void **)&frame[0x60] = temp_22;
-                func_01B197B8(&frame[0x60]);
-                FIELD(temp_22, s8 *, 0x14C) = 1;
-                *(void **)&frame[0x60] = D_01B068D0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(void **)&frame[0x68] = temp_22;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                FIELD(&frame[0x60], s32 *, 0x14) = 9;
-                func_01B1C790(&frame[0x60]);
-                FIELD(object, f32 *, 0x20) = 1.0f;
-                FIELD(object, f32 *, 0x24) = 0.01f;
-                FIELD(object, u32 *, 0x18) = (u32)(FIELD(object, u32 *, 0x18) + 1);
-                goto block_126;
-            }
-            break;
-        case 0x48:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x70) {
-                FIELD(object, u32 *, 0x18) = (u32)(state + 1);
-            }
-        block_81:
-            temp_f1 = FIELD(object, f32 *, 0x20) * 0.95f;
-            FIELD(object, f32 *, 0x20) = temp_f1;
-            FIELD(D_01B04F70, f32 *, 0x28) = (f32)(FIELD(D_01B04F70, f32 *, 0x28) - temp_f1);
-            if (var_4 >= 0x74) {
-                var_2_2 = 0x14;
-                goto block_89;
-            }
-            break;
-        case 0x49:
-            var_4 = FIELD(object, s32 *, 0x30);
-            goto block_81;
-        case 0x50:
-            *(void **)&frame[0x64] = D_01B04F70 + 0x20;
-            *(void **)&frame[0x60] = D_01B04AF0;
-            func_01B13E28(&frame[0x60]);
-            D_01B0ACC0 = 0x320;
-            FIELD(D_01B051B0, s32 *, 0x20) = 0;
-            var_4 = 0;
-            FIELD(object, s32 *, 0x30) = 0;
-            FIELD(D_01B04F70, f32 *, 0x24) = (f32)(FIELD(D_01B04F70, f32 *, 0x24) - 60.0f);
-            FIELD(D_01B04F70, f32 *, 0x28) = (f32)(FIELD(D_01B04F70, f32 *, 0x28) + 160.0f);
-            FIELD(object, u32 *, 0x18) = (u32)(FIELD(object, u32 *, 0x18) + 1);
-            break;
-        case 0x51:
-            FIELD(D_01B04F70, f32 *, 0x28) = (f32)(FIELD(D_01B04F70, f32 *, 0x28) - 6.0f);
-            if (func_001CE1A8((s32)D_01B00B90) != 0) {
-                FIELD(object, u32 *, 0x18) = 0x5AU;
-            }
-            goto block_126;
-        case 0x5A:
-            D_01B0ACC0 = 0x384;
-            func_0014D3F0(7, 2, func_002B49A0(D_01B00960, 5, 0));
-            goto block_122;
-        case 0x5B:
-            *(void **)&frame[0xA4] = D_01B062D0;
-            func_01B1C8E8(&frame[0xA4]);
-            *(void **)&frame[0xA8] = D_01B062D0;
-            func_01B1C7E0(&frame[0xA8]);
-            *(void **)&frame[0xAC] = D_01B068D0;
-            func_01B1C8E8(&frame[0xAC]);
-            *(void **)&frame[0xB0] = D_01B068D0;
-            func_01B1C7E0(&frame[0xB0]);
-            *(void **)&frame[0xB4] = D_01B065D0;
-            func_01B1C8E8(&frame[0xB4]);
-            *(void **)&frame[0xB8] = D_01B065D0;
-            func_01B1C7E0(&frame[0xB8]);
-            *(void **)&frame[0xBC] = D_01B04510;
-            func_01B11C78(&frame[0xBC]);
-            *(void **)&frame[0xC0] = D_01B04510;
-            func_01B11A98(&frame[0xC0]);
-            FIELD(D_01B00FF0, f32 *, 0x28) = 30.0f;
-            FIELD(D_01B00FF0, s32 *, 0x20) = 0;
-            FIELD(D_01B00FF0, s32 *, 0x24) = 0;
-            func_001CE050((s32)D_01B00B90, 0xDF);
-            func_00110A88(FIELD(D_01B04AF0, s32 *, 0x58), 0);
-            *(void **)&frame[0xC4] = D_01B04AF0;
-            func_01B13648(&frame[0xC4]);
-            FIELD(D_01B04F70, f32 *, 0x2C) = 1.0f;
-            FIELD(D_01B04F70, s32 *, 0x20) = 0xC1200000;
-            FIELD(D_01B04F70, f32 *, 0x28) = -60.0f;
-            FIELD(D_01B051B0, s32 *, 0x20) = 0;
-            FIELD(D_01B04F70, f32 *, 0x24) = 0.0f;
-            func_001CE050(D_01B00B84, 0xB3);
-            func_00110A88(FIELD(D_01B04B90, s32 *, 0x58), 0);
-            var_4 = 0;
-            FIELD(object, s32 *, 0x30) = 0;
-            goto block_123;
-        case 0x5C:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x20) {
-                *(void **)&frame[0x60] = D_01B04F40;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                func_01B17A08(&frame[0x60]);
-                var_23 = 0;
-                FIELD(D_01B04F40, f32 *, 0x28) = 1.0f;
-                FIELD(D_01B04F40, f32 *, 0x2C) = 0.05f;
-                FIELD(D_01B04F40, f32 *, 0x24) = 1.0f;
-                var_22 = D_01B00B78;
-                FIELD(D_01B04F40, f32 *, 0x20) = 1.0f;
-                var_21 = D_01B066D0;
-                var_17 = D_01B05C90;
-                var_19 = D_01B04F40 + 0xE0;
-                var_18 = D_01B04F40 + 0xC0;
-                var_3_2 = D_01B00F70;
-                do {
-                    *(void **)&frame[0x60] = var_18;
-                    FIELD(&frame[0x60], u8 **, 4) = var_3_2;
-                    var_23 += 1;
-                    func_01B17A08(&frame[0x60]);
-                    *(void **)&frame[0x68] = var_19;
-                    *(u32 *)&frame[0x64] = *var_22;
-                    *(void **)&frame[0x60] = D_01B04B90;
-                    var_22 += 4;
-                    func_01B13AA8(&frame[0x60]);
-                    FIELD(var_19, f32 *, 0xC) = 1.0f;
-                    *(void **)&frame[0x60] = var_17;
-                    *(void **)&frame[0x6C] = var_18;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                    FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                    FIELD(&frame[0x60], u8 **, 0x10) = D_01B00D00;
-                    var_19 += 0x30;
-                    *(void **)&frame[0x74] = D_01B04F40;
-                    var_18 += 0x30;
-                    func_01B197B8(&frame[0x60]);
-                    FIELD(var_17, s8 *, 0x14C) = 1;
-                    *(void **)&frame[0x60] = var_21;
-                    *(void **)&frame[0x68] = var_17;
-                    *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                    FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                    FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                    var_21 += 0x100;
-                    FIELD(&frame[0x60], s32 *, 0x14) = 5;
-                    var_17 += 0x150;
-                    func_01B1C790(&frame[0x60]);
-                    var_3_2 = (u8 *)D_01B00000;
-                } while (var_23 < 2);
-                var_4 = 0;
-                FIELD(object, s32 *, 0x30) = 0;
-                goto block_123;
-            }
-            break;
-        case 0x5D:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x35) {
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x68] = D_01B05210;
-                FIELD(&frame[0x60], u8 **, 0xC) = D_01B00CA0;
-                *(u32 *)&frame[0x70] = (u32)D_01B00960;
-                FIELD(&frame[0x60], s32 *, 0x14) = 5;
-                *(void **)&frame[0x60] = D_01B0AC68;
-                func_01B1BF20(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B0AC68;
-                *(void **)&frame[0x64] = NULL;
-                func_01B1BEE8(&frame[0x60]);
-                goto block_122;
-            }
-            break;
-        case 0x5E:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x3C) {
-                FIELD(D_01B04CD0, f32 *, 0x34) = 2.5f;
-                FIELD(D_01B04DF0, f32 *, 0x2C) = 0.122499995f;
-                FIELD(D_01B04DF0, f32 *, 0x28) = 1.0f;
-                *(void **)&frame[0x60] = D_01B061D0;
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(u32 *)&frame[0x6C] = (u32)D_01B1EB7C;
-                FIELD(&frame[0x60], u8 **, 0x10) = D_01B1EB50;
-                FIELD(&frame[0x60], s32 *, 0x14) = 8;
-                FIELD(D_01B05210, u8 **, 0x140) = D_01B04CD0;
-                FIELD(D_01B04DF0, f32 *, 0x20) = 1.0f;
-                FIELD(D_01B04DF0, f32 *, 0x24) = 1.0f;
-                *(void **)&frame[0x68] = D_01B05210;
-                func_01B1C790(&frame[0x60]);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                *(void **)&frame[0x68] = D_01B05210;
-                FIELD(&frame[0x60], u8 **, 0xC) = D_01B00CA0;
-                *(u32 *)&frame[0x70] = (u32)D_01B00960;
-                FIELD(&frame[0x60], s32 *, 0x14) = 4;
-                *(void **)&frame[0x60] = D_01B0AC30;
-                func_01B1BF20(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B0AC30;
-                *(void **)&frame[0x64] = NULL;
-                func_01B1BEE8(&frame[0x60]);
-                goto block_122;
-            }
-            break;
-        case 0x5F:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x64) {
-                *(void **)&frame[0x60] = D_01B04970;
-                FIELD(&frame[0x60], u8 **, 8) = (u8 *)0x3D4CCCCD;
-                FIELD(&frame[0x60], u8 **, 0xC) = (u8 *)0x3F800000;
-                FIELD(D_01B04970, f32 *, 0x6C) = 1.0f;
-                FIELD(D_01B04970, f32 *, 0x68) = 1.0f;
-                FIELD(D_01B04970, f32 *, 0x64) = 1.0f;
-                FIELD(D_01B04970, f32 *, 0x60) = 1.0f;
-                FIELD(D_01B04970, f32 *, 0x38) = 1.0f;
-                FIELD(D_01B04970, f32 *, 0x34) = 1.0f;
-                FIELD(D_01B04970, f32 *, 0x30) = 1.0f;
-                *(void **)&frame[0x64] = NULL;
-                func_01B16F60(&frame[0x60]);
-                goto block_122;
-            }
-            break;
-        case 0x60:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0x7D) {
-                FIELD(object, u32 *, 0x18) = 0x2710U;
-                goto loop_2;
-            }
-            break;
-        case 0x64:
-            var_2_2 = 0x65;
-            goto block_89;
-        case 0x65:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 > 0) {
-                FIELD(D_01B00FF0, f32 *, 0x28) = -50.0f;
-                FIELD(D_01B00FF0, s32 *, 0x20) = 0;
-                FIELD(D_01B00FF0, s32 *, 0x24) = 0xC2480000;
-                func_001CE050((s32)D_01B00B90, 0xDF);
-                *(void **)&frame[0x60] = D_01B062D0;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)1;
-                func_01B1C6E8(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B064D0;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)1;
-                func_01B1C6E8(&frame[0x60]);
-                var_5 = 0xB1;
-                var_4_2 = (u8)D_01B00B84;
-                goto block_92;
-            }
-            break;
-        case 0x66:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0xC) {
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00FB0;
-                *(void **)&frame[0x60] = D_01B06AD0;
-                *(void **)&frame[0x70] = D_01B04C80 + 0x20;
-                *(void **)&frame[0x74] = D_01B05600 + 0xC0;
-                *(void **)&frame[0x68] = NULL;
-                *(u16 *)&frame[0x6C] = 0;
-                *(u16 *)&frame[0x6E] = 0;
-                func_01B0FEF8(&frame[0x60]);
-                FIELD(D_01B06AD0, void **, 0x60) = func_002B49A0(D_01B00960, 9, 0);
-                FIELD(D_01B06AD0, void **, 0x64) = func_002B49A0(D_01B00960, 9, 0);
-                FIELD(D_01B04A30, f32 *, 0x20) = 180.0f;
-                FIELD(D_01B04A30, f32 *, 0x30) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x3C) = 128.0f;
-                *(void **)&frame[0x60] = D_01B04A30;
-                FIELD(&frame[0x60], u8 **, 4) = (u8 *)0x3D088889;
-                FIELD(&frame[0x60], u8 **, 8) = (u8 *)1;
-                FIELD(D_01B04A30, f32 *, 0x28) = 180.0f;
-                FIELD(D_01B04A30, f32 *, 0x24) = 180.0f;
-                FIELD(D_01B04A30, f32 *, 0x2C) = 128.0f;
-                FIELD(D_01B04A30, f32 *, 0x38) = 0.0f;
-                FIELD(D_01B04A30, f32 *, 0x34) = 0.0f;
-                func_01B12B70(&frame[0x60]);
-                FIELD(&frame[0x60], u8 **, 4) = D_01B00F70;
-                FIELD(&frame[0x60], u8 **, 8) = D_01B00D30;
-                *(void **)&frame[0x6C] = D_01B04C80;
-                *(u32 *)&frame[0x70] = (u32)D_01B00960;
-                FIELD(&frame[0x60], s32 *, 0x14) = 3;
-                *(void **)&frame[0x60] = D_01B0ABF8;
-                func_01B1BF20(&frame[0x60]);
-                *(void **)&frame[0x60] = D_01B0ABF8;
-                *(void **)&frame[0x64] = NULL;
-                func_01B1BEE8(&frame[0x60]);
-                goto block_122;
-            }
-            break;
-        case 0x67:
-            var_4 = FIELD(object, s32 *, 0x30);
-            if (var_4 >= 0xC) {
-                var_4 = 0;
-                FIELD(object, f32 *, 0x20) = 2.0f;
-                FIELD(object, f32 *, 0x24) = -0.5f;
-                FIELD(object, u32 *, 0x18) = 0x68U;
-                FIELD(object, s32 *, 0x30) = 0;
-            }
-            break;
-        case 0x68:
-            var_4 = FIELD(object, s32 *, 0x30);
-            FIELD(D_01B04F70, f32 *, 0x24) =
-                (f32)(FIELD(D_01B04F70, f32 *, 0x24) + FIELD(object, f32 *, 0x24));
-            FIELD(D_01B04F70, f32 *, 0x28) =
-                (f32)(FIELD(D_01B04F70, f32 *, 0x28) - FIELD(object, f32 *, 0x20));
-            if (var_4 >= 0x1E) {
-                FIELD(object, u32 *, 0x18) = 0x5AU;
-                goto loop_2;
-            }
-            break;
-        case 0x2710:
-            FIELD(object, s32 *, 0x30) = 0;
-            FIELD(object, u32 *, 0x18) = 0x2711U;
-        block_120:
-            var_3 = 0x2710;
-            goto block_121;
-        case 0x2711:
-            goto block_120;
-        case 0x2712:
-            *(void **)&frame[0xC8] = D_01B061D0;
-            func_01B1C8E8(&frame[0xC8]);
-            *(void **)&frame[0xCC] = D_01B061D0;
-            func_01B1C7E0(&frame[0xCC]);
-            *(void **)&frame[0xD0] = D_01B044F0;
-            func_01B0F960(&frame[0xD0]);
-            *(void **)&frame[0xD4] = D_01B044F0;
-            func_01B0F878();
-            *(void **)&frame[0xD8] = D_01B042B0;
-            func_01B12828(&frame[0xD8]);
-            *(void **)&frame[0xDC] = D_01B042B0;
-            func_01B12258(&frame[0xDC]);
-            *(void **)&frame[0x60] = D_01B04AF0;
-            FIELD(&frame[0x60], u8 **, 4) = (u8 *)&frame[0x40];
-            func_01B13D80(&frame[0x60]);
-            *(void **)&frame[0x60] = D_01B04AF0;
-            FIELD(&frame[0x60], u8 **, 4) = (u8 *)&frame[0x40];
-            func_01B13AE0(&frame[0x60]);
-            *(void **)&frame[0xE0] = D_01B04AF0;
-            func_01B14158(&frame[0xE0]);
-            *(void **)&frame[0xE4] = D_01B04AF0;
-            func_01B14050(&frame[0xE4]);
-            *(void **)&frame[0x60] = D_01B04B90;
-            FIELD(&frame[0x60], u8 **, 4) = (u8 *)&frame[0x40];
-            func_01B13D80(&frame[0x60]);
-            FIELD(&frame[0x60], u8 **, 4) = (u8 *)&frame[0x40];
-            *(void **)&frame[0x60] = D_01B04B90;
-            func_01B13AE0(&frame[0x60]);
-            FIELD(D_01B04B90, s32 *, 0x6C) = 0;
-            *(void **)&frame[0xE8] = D_01B04B90;
-            func_01B14158(&frame[0xE8]);
-            *(void **)&frame[0xEC] = D_01B04B90;
-            func_01B14050(&frame[0xEC]);
-            *(u32 *)&frame[0xF0] = *(*((s32 **)&frame[0xF4]));
-            func_01B1D7E8(&frame[0xF0]);
-            var_2 = 0x4E20;
-            goto block_125;
-        }
-        FIELD(object, s32 *, 0x30) = (s32)(var_4 + 1);
-        FIELD(object, s32 *, 0x2C) = (s32)(FIELD(object, s32 *, 0x2C) + 1);
+    if (D_01B00044 < 4) {
+        return;
     }
+
+    p4f70 = &D_01B04F70;
+    s8 = update->obj;
+    p5090 = (ObjVec20 *)((u8 *)p4f70 + 0x120);
+    p62d0 = D_01B062D0;
+    p50c0 = (ObjVec20 *)((u8 *)p4f70 + 0x150);
+    p50f0 = (ObjVec20 *)((u8 *)p4f70 + 0x180);
+    p5600 = D_01B05600;
+    p5f30 = (ObjNode *)(p5600 + 0x930);
+    p4a30 = &D_01B04A30;
+    p44f0 = D_01B044F0;
+    p4af0 = &D_01B04AF0;
+    p4b90 = &D_01B04B90;
+    p4c80 = &D_01B04C80;
+    p4cd0 = &D_01B04CD0;
+    p5120 = &D_01B05120;
+    p51b0 = &D_01B051B0;
+    p5210 = &D_01B05210;
+    p5360 = &D_01B05360;
+    __asm__("" : "+r"(p62d0), "+r"(p50f0));
+
+retry:
+    switch (s8->state) {
+    case 0:
+        func_0014D3F0(7, 0, func_002B49A0(D_01B00960, 5, 0));
+        m60.p.p4 = D_01B00F70;
+        m60.p.p8 = p5600;
+        m60.p.p0 = p4c80;
+        func_01B18468(&m60);
+        p4c80->f38 = 70.0f;
+        p4c80->f34 = -50.0f;
+        m60.m70w.p4 = D_01B00F70;
+        m60.m70w.p8 = D_01B00D30;
+        m60.m70w.pC = D_01B00CA0;
+        m60.m70w.w10 = D_01B00960;
+        p4c80->f30 = 0.0f;
+        m60.m70w.p0 = D_01B0AB50;
+        m60.m70w.p14 = 0;
+        func_01B1BF20(&m60.m70.p0);
+        m60.p.p0 = D_01B0AB50;
+        m60.p.p4 = 0;
+        *(s32 *)(D_01B0AB50 + 0x2C) |= 6;
+        func_01B1BEE8(&m60);
+        m60.p.p0 = &D_01B04970;
+        m60.p.p4 = D_01B00FB0;
+        func_01B16D50(&m60);
+        s8->state = 10;
+    case 10:
+        D_01B04970.f30 = 0.5f;
+        D_01B04970.f6C = 0.5f;
+        D_01B04970.f68 = 0.5f;
+        D_01B04970.f64 = 0.5f;
+        D_01B04970.f60 = 0.5f;
+        D_01B04970.f38 = 0.5f;
+        D_01B04970.f34 = 0.5f;
+        m60.pf.p0 = &D_01B04970;
+        m60.pf.f8 = 0.02f;
+        m60.pf.p4 = 0;
+        func_01B16E80(&m60);
+        s8->state++;
+        break;
+
+    case 11:
+        s8->state = 12;
+        break;
+
+    case 12:
+        if (func_001CE1A8(D_01B00B90) != 0) {
+            u8 *t23 = (u8 *)p4f70 + 0x30;
+            ObjVec20 *t20 = (ObjVec20 *)((u8 *)p4f70 - 0x1B0);
+            ObjVec20 *t17 = (ObjVec20 *)((u8 *)p4f70 - 0x180);
+            func_001CE050(D_01B00B90, 0xD9);
+            m60.m70.p0 = p4f70;
+            m60.m70.p4 = D_01B00F70;
+            func_01B17A08(&m60.m70.p0);
+            p4f70->f2C = 1.0f;
+            p4f70->f20 = p4c80->f30;
+            p4f70->f24 = p4c80->f34 + 5.0f;
+            p4f70->f28 = p4c80->f38 + 45.0f;
+            m60.m70.p0 = p51b0;
+            m60.m70.p4 = D_01B00F70;
+            func_01B18B00(&m60.m70.p0);
+            p51b0->w24 = 0;
+            p51b0->w20 = -0x1800;
+            p51b0->w28 = 0;
+            m60.m70.p0 = t23;
+            m60.m70.p4 = D_01B00F70;
+            func_01B17A08(&m60.m70.p0);
+            m60.m70.p10 = p51b0;
+            m60.m70.p14 = t23;
+            m60.m70.p0 = D_01B05750;
+            m60.m70.p4 = D_01B00F70;
+            m60.m70.pC = p4f70;
+            m60.m70.p8 = p5600;
+            func_01B197B8(&m60.m70.p0);
+            m60.m70c.p4 = D_01B00F70;
+            m60.m70c.p0 = p4b90;
+            m60.m70c.w8 = D_01B00B84;
+            m60.m70c.bC = 0;
+            func_01B13FB0(&m60.m70.p0);
+            m60.m70.p4 = D_01B05750;
+            m60.m70.p0 = p4b90;
+            func_01B138B0(&m60.m70.p0);
+            m60.m70b.p0 = p4b90;
+            m60.m70b.b4 = 0xFF;
+            func_01B137D0(&m60.m70.p0);
+            m60.m70.p4 = 0;
+            m60.m70.p0 = p4b90;
+            func_01B13728(&m60.m70.p0);
+            m60.m70w1.p0 = p4b90;
+            m60.m70w1.w4 = 0xB0;
+            func_01B13B50(&m60.m70.p0);
+            m60.m70.p0 = p4b90;
+            m60.m70.p4 = (u8 *)p4f70 + 0x50;
+            func_01B136B8(&m60.m70.p0);
+            m60.p.p0 = t20;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            m60.p.p4 = (u8 *)p4f70 - 0x190;
+            m60.p.p0 = p4af0;
+            func_01B13CA0(&m60);
+            t20->f2C = 1.0f;
+            vec40[0] = -0.5f;
+            vec40[1] = 0.0f;
+            t20->f24 -= 5.0f;
+            vec40[2] = 0.0f;
+            vec40[3] = 1.0f;
+            func_002DD0C0(mat00, p5600 + 0xA0);
+            func_002DD0B0(&mat00[12], D_01B00CC0);
+            func_002DCE08(vec40, mat00, vec40);
+            m60.p.p0 = t17;
+            m60.p.p4 = D_01B00F70;
+            t20->f20 += vec40[0];
+            t20->f28 += vec40[2];
+            func_01B17A08(&m60);
+            m60.p.p0 = p5210;
+            t17->f28 = 1.0f;
+            t17->f2C = 0.175f;
+            m60.p.p4 = D_01B00F70;
+            m60.p.p8 = D_01B00D30;
+            m60.p.pC = t20;
+            m60.p.p10 = p5120;
+            m60.p.p14 = t17;
+            t17->f20 = 1.0f;
+            t17->f24 = 1.0f;
+            func_01B197B8(&m60);
+            m60.pwp.p0 = D_01B061D0;
+            p5210->b14C = 1;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.p8 = p5210;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.w14 = 0;
+            func_01B1C790(&m60);
+            s8->w30 = 0;
+            s8->state = 30;
+        }
+        break;
+
+    case 30:
+        if (s8->w30 >= 80) {
+            ObjVec20 *t18 = (ObjVec20 *)((u8 *)&D_01B04E20 + 0x30);
+            m60.p.p0 = &D_01B04E20;
+            D_01B0ACC0 = 160;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            m60.p.p4 = &D_01B04E20.f20;
+            m60.p.p0 = p4af0;
+            func_01B13BF8(&m60);
+            D_01B04E20.f2C = 1.0f;
+            m60.p.p0 = t18;
+            m60.p.p4 = D_01B00F70;
+            D_01B04E20.f24 -= 3.0f;
+            func_01B17A08(&m60);
+            m60.p.p0 = p5360;
+            t18->f20 = 1.0f;
+            t18->f2C = 0.35f;
+            m60.p.p8 = D_01B00D30;
+            m60.p.pC = &D_01B04E20;
+            m60.p.p10 = p5120;
+            m60.p.p14 = t18;
+            t18->f28 = 1.0f;
+            t18->f24 = 1.0f;
+            m60.p.p4 = D_01B00F70;
+            func_01B197B8(&m60);
+            m60.pwp.p0 = p62d0;
+            p5360->b14C = 1;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.p8 = p5360;
+            m60.pwp.w14 = 1;
+            func_01B1C790(&m60);
+            m60.pw.p4 = D_01B00F70;
+            m60.pw.p8 = p5360;
+            m60.pw.pC = D_01B00CA0;
+            m60.pw.w10 = D_01B00960;
+            m60.pw.w14 = 1;
+            m60.pw.p0 = D_01B0AB88;
+            func_01B1BF20(&m60);
+            m60.p.p0 = D_01B0AB88;
+            m60.p.p4 = 0;
+            func_01B1BEE8(&m60);
+            s8->w30 = 0;
+            s8->state++;
+        }
+        break;
+
+    case 31:
+        if (s8->w30 >= 80) {
+            func_001CE050(D_01B00B90, 0xDA);
+            s8->state++;
+        }
+        break;
+
+    case 32:
+        if (s8->w30 >= 90) {
+            m60.p.p8 = D_01B04DC0;
+            m60.p.p4 = D_01B00FB0;
+            m60.p.pC = D_01B00D30;
+            m60.p.p0 = &D_01B042B0;
+            func_01B121D0(&m60);
+            D_01B042B0.f30 = 128.0f;
+            D_01B042B0.f3C = 64.0f;
+            D_01B042B0.f60 = 1.0f;
+            D_01B042B0.f64 = 0.9f;
+            m60.pf.p0 = &D_01B042B0;
+            m60.pf.fC = 0.05f;
+            D_01B042B0.f28 = 64.0f;
+            D_01B042B0.f24 = 64.0f;
+            D_01B042B0.f20 = 64.0f;
+            D_01B042B0.f2C = 0.0f;
+            D_01B042B0.f38 = 128.0f;
+            D_01B042B0.f34 = 128.0f;
+            m60.pf.p4 = 0;
+            m60.pf.f8 = 0.05f;
+            func_01B12890(&m60);
+            s8->state = 60;
+        }
+        break;
+
+    case 60:
+        if (s8->w30 >= 117) {
+            m60.p.p0 = p4a30;
+            m60.p.p4 = D_01B00FB0;
+            func_01B12918(&m60);
+            p4a30->f20 = 0.0f;
+            p4a30->f30 = 255.0f;
+            p4a30->f3C = 128.0f;
+            m60.fw.p0 = p4a30;
+            m60.fw.f4 = 0.125f;
+            m60.fw.w8 = 1;
+            p4a30->f28 = 0.0f;
+            p4a30->f24 = 0.0f;
+            p4a30->f2C = 128.0f;
+            p4a30->f38 = 255.0f;
+            p4a30->f34 = 255.0f;
+            func_01B12B20(&m60);
+            s8->w30 = 0;
+            s8->state++;
+        }
+    case 61:
+        if (func_001CE1A8(D_01B00B90) != 0) {
+            func_001CE050(D_01B00B90, 0xDB);
+            s8->state++;
+        }
+        break;
+
+    case 62:
+        if (s8->w30 >= 8) {
+            p4a30->f20 = 255.0f;
+            p4a30->f3C = 128.0f;
+            m60.fw.p0 = p4a30;
+            m60.fw.f4 = 1.0f / 18.0f;
+            D_01B0ACC0 = 180;
+            p4a30->f28 = 255.0f;
+            p4a30->f24 = 255.0f;
+            p4a30->f2C = 128.0f;
+            p4a30->f38 = 0.0f;
+            p4a30->f34 = 0.0f;
+            p4a30->f30 = 0.0f;
+            m60.fw.w8 = 1;
+            func_01B12B20(&m60);
+            m90 = &D_01B042B0;
+            func_01B121B0(&m90);
+            m60.p.p0 = p50c0;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            p50c0->f24 = 0.0f;
+            p50c0->f28 = -5.0f;
+            p50c0->f20 = 0.0f;
+            p50c0->f2C = 1.0f;
+            m60.p.p0 = p50f0;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            p50f0->f28 = 1.0f;
+            p50f0->f2C = 0.05f;
+            m60.p.pC = p50c0;
+            m60.p.p8 = p5600;
+            m60.p.p10 = D_01B00D00;
+            m60.p.p14 = p50f0;
+            p50f0->f20 = 1.0f;
+            p50f0->f24 = 1.0f;
+            m60.p.p0 = &D_01B06080;
+            m60.p.p4 = D_01B00F70;
+            func_01B197B8(&m60);
+            D_01B06080.b14C = 1;
+            m60.pwp.p0 = D_01B069D0;
+            m60.pwp.p8 = &D_01B06080;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.w14 = 10;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.p10 = D_01B1EB50;
+            func_01B1C790(&m60);
+            m60.pwp.p8 = func_001B4EA8(D_01B00B90, 0);
+            m60.pwp.p4 = D_01B00F70;
+            m60.pwp.wC = 14;
+            m60.pwp.p0 = D_01B04610;
+            func_01B17ED8(&m60);
+            m94 = D_01B061D0;
+            func_01B1C8E8(&m94);
+            m98 = D_01B061D0;
+            func_01B1C7E0(&m98);
+            p5210->p140 = D_01B04610;
+            D_01B04DF0.f2C = 0.025f;
+            m60.pwp.p0 = D_01B061D0;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.p8 = p5210;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.w14 = 2;
+            func_01B1C790(&m60);
+            s8->w30 = 0;
+            s8->state = 50;
+        }
+        break;
+
+    case 50:
+        if (s8->w30 >= 20) {
+            D_01B0ACC0 = 410;
+            s8->state++;
+        }
+        break;
+
+    case 51:
+        if (s8->w30 >= 30) {
+            func_002D02E8(D_01B00960, 10, 11, 2);
+            func_001CE050(D_01B00B90, 0xDC);
+            s8->w30 = 0;
+            s8->state++;
+        }
+        break;
+
+    case 52:
+        if (s8->w30 >= 33) {
+            ObjVec20 *t19 = (ObjVec20 *)(D_01B04DC0 + 0xC0);
+            ObjVec20 *t23 = (ObjVec20 *)(D_01B04DC0 + 0x210);
+            u8 *t19_4 = D_01B063D0 + 0x100;
+            func_002DD0B0(D_01B04DC0 + 0x20, D_01B04630);
+            m60.p.p0 = t19;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            t19->f20 = 1.0f;
+            t19->f24 = 1.0f;
+            t19->f28 = 1.0f;
+            t19->f2C = 0.06f;
+            m60.p.p0 = &D_01B05180;
+            m60.p.p4 = D_01B00F70;
+            func_01B18B00(&m60);
+            m60.p.p0 = &D_01B054B0;
+            D_01B05180.w20 = p5120->w20;
+            D_01B05180.w24 = p5120->w24 + 0x8000;
+            D_01B05180.w28 = p5120->w28;
+            m60.p.p14 = t19;
+            m60.p.p8 = D_01B00D30;
+            m60.p.p4 = D_01B00F70;
+            m60.p.pC = D_01B04DC0;
+            m60.p.p10 = &D_01B05180;
+            func_01B197B8(&m60);
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.w14 = 6;
+            D_01B054B0.b14C = 1;
+            m60.pwp.p0 = D_01B063D0;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.p8 = &D_01B054B0;
+            m60.pwp.p10 = D_01B1EB50;
+            func_01B1C790(&m60);
+            m60.p.p0 = t23;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            m60.p.p0 = &D_01B059F0;
+            t23->f2C = 0.06f;
+            m60.p.p8 = D_01B00D30;
+            m60.p.p14 = t23;
+            t23->f20 = 1.0f;
+            t23->f24 = 1.0f;
+            t23->f28 = 1.0f;
+            m60.p.p4 = D_01B00F70;
+            m60.p.pC = D_01B04610;
+            m60.p.p10 = D_01B00D00;
+            func_01B197B8(&m60);
+            m60.pwp.p0 = D_01B065D0;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p8 = &D_01B059F0;
+            m60.pwp.w14 = 3;
+            D_01B059F0.b14C = 1;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.p4 = D_01B00FB0;
+            func_01B1C790(&m60);
+            m60.p.p8 = p4c80;
+            m60.p.p0 = D_01B04650;
+            m60.p.p4 = D_01B00F70;
+            func_01B11F30(&m60);
+            func_002DD0B0(D_01B04650 + 0x30, (u8 *)&D_01B054B0 - 0x1D0);
+            p5210->p140 = D_01B04650;
+            *(float *)(D_01B04650 + 0x48) = 0.35f;
+            m60.w.p0 = p44f0;
+            m60.w.w8 = 0xFF;
+            m60.p.p4 = D_01B00FB0;
+            func_01B0F810(&m60);
+            m60.p.p0 = &D_01B04EE0;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            D_01B04EE0.f20 = 0.0f;
+            D_01B04EE0.f28 = 5.0f;
+            D_01B04EE0.f24 = 0.0f;
+            D_01B04EE0.f2C = 1.0f;
+            m60.p.p0 = &D_01B05150;
+            m60.p.p4 = D_01B00F70;
+            func_01B18B00(&m60);
+            D_01B05150.w20 = 0x4000;
+            D_01B05150.w24 = 0;
+            D_01B05150.w28 = 0;
+            m60.p.p0 = &D_01B04F10;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            m60.p.p8 = p5360;
+            D_01B04F10.f2C = 1.08f;
+            m60.p.pC = &D_01B04EE0;
+            m60.p.p10 = &D_01B05150;
+            m60.p.p14 = &D_01B04F10;
+            D_01B04F10.f20 = 1.0f;
+            D_01B04F10.f24 = 1.0f;
+            D_01B04F10.f28 = 1.0f;
+            m60.p.p0 = &D_01B058A0;
+            m60.p.p4 = D_01B00F70;
+            func_01B197B8(&m60);
+            D_01B058A0.b14C = 1;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p8 = &D_01B058A0;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.w14 = 7;
+            m60.pwp.p0 = t19_4;
+            m60.pwp.p4 = D_01B00FB0;
+            func_01B1C790(&m60);
+            m60.w.p0 = t19_4;
+            *(void **)(t19_4 + 0xE0) = D_01B009C0;
+            m60.w.w4 = 0x21;
+            func_01B1C6B0(&m60);
+            m60.p.p8 = D_01B00CA0;
+            m60.p.pC = D_01B00D00;
+            m60.p.p10 = D_01B00CD0;
+            m60.p.p0 = &D_01B046B0;
+            m60.p.p4 = D_01B00F70;
+            func_01B1B070(&m60);
+            D_01B046B0.w150 = (s32)func_001B4EA8(D_01B00B90, 0);
+            m60.p.p4 = D_01B00F70;
+            m60.p.p8 = D_01B04650;
+            D_01B046B0.w154 = 0;
+            m60.p.p0 = D_01B04570;
+            m60.p.pC = 0;
+            func_01B11CE0(&m60);
+            ((ObjPos30 *)D_01B04570)->f30 = 30.0f;
+            ((ObjPos30 *)D_01B04570)->f34 = 1.0f;
+            ((ObjPos30 *)D_01B04570)->f38 = 2.0f;
+            func_00282060(D_01B011D0, 2, 0x80);
+            m60.p.p4 = D_01B00FB0;
+            m60.p.p8 = D_01B04570;
+            m60.p.pC = D_01B04610;
+            m60.p.p10 = D_01B011D0;
+            m60.p.p14 = D_01B00970;
+            m60.p.p18 = &D_01B046B0;
+            m60.p.p0 = D_01B04510;
+            func_01B119D8(&m60);
+            D_01B0ACC0 = 400;
+            D_01B04510[0x34] |= 0x18;
+            D_01B04510[0x54] |= 1;
+            s8->state = 40;
+        }
+        break;
+
+    case 40:
+        if (func_002D0570(2) == 0 && D_01B04694 >= 1.0f) {
+            ObjPos30 *t19 = (ObjPos30 *)(D_01B04570 + 0x50);
+            m9C = D_01B061D0;
+            func_01B1C8E8(&m9C);
+            mA0 = D_01B061D0;
+            func_01B1C7E0(&mA0);
+            m60.p.p0 = &D_01B04810;
+            m60.p.p8 = D_01B00CA0;
+            m60.p.pC = D_01B00D00;
+            m60.p.p10 = D_01B00CD0;
+            m60.p.p4 = D_01B00F70;
+            func_01B1B070(&m60);
+            D_01B04810.w154 = 0x72;
+            D_01B04810.w150 = p4b90->w58;
+            m60.p.p0 = p4cd0;
+            m60.p.p4 = D_01B00F70;
+            m60.p.p8 = &D_01B04810;
+            func_01B18468(&m60);
+            p4cd0->f34 = 5.0f;
+            m60.p.p8 = (u8 *)&D_01B04810 - 0x160;
+            p4cd0->f30 = 0.5f;
+            p4cd0->f38 = 0.0f;
+            m60.p.p0 = &D_01B04C30;
+            m60.p.p4 = D_01B00F70;
+            func_01B18468(&m60);
+            D_01B04C30.f34 = 0.0f;
+            D_01B04C30.f30 = 50.0f;
+            D_01B04C30.f38 = 0.0f;
+            m60.p.p4 = D_01B00F70;
+            m60.p.p8 = &D_01B04C30;
+            m60.p.p0 = t19;
+            m60.p.pC = D_01B04570;
+            func_01B11CE0(&m60);
+            t19->f30 = 120.0f;
+            t19->f34 = 0.5f;
+            t19->f38 = 60.0f;
+            p5360->p144->f2C = 0.126f;
+            *(void **)(D_01B04510 + 0x4C) = t19;
+            p5360->p140 = (u8 *)&D_01B04C30 + 0x50;
+            p5360->p148 = p5120;
+            *(void **)(D_01B04570 + 0x40) = p4cd0;
+            m60.b.b5 = D_01B00964;
+            m60.b.p0 = p5360;
+            func_01B19840(&m60);
+            m60.pwp.p0 = D_01B061D0 + 0x100;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.p8 = p5360;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.w14 = 4;
+            func_01B1C790(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 41:
+        if (func_001CE1A8(D_01B00B90) != 0) {
+            func_001CE050(D_01B00B90, 0xDD);
+            s8->w30 = 0;
+            s8->state = 70;
+        }
+        break;
+
+    case 70:
+        if (s8->w30 >= 40) {
+            D_01B0ACC0 = 700;
+            func_00298F38(p4b90->w58);
+            func_0014D3F0(7, 1, func_002B49A0(D_01B00960, 5, 0));
+            m60.pw.p4 = D_01B00F70;
+            m60.pw.p8 = D_01B00D30;
+            m60.pw.pC = p4c80;
+            m60.pw.w10 = D_01B00960;
+            m60.pw.w14 = 2;
+            m60.pw.p0 = D_01B0ABC0;
+            func_01B1BF20(&m60);
+            m60.p.p0 = D_01B0ABC0;
+            m60.p.p4 = 0;
+            func_01B1BEE8(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 71:
+        if (s8->w30 >= 54) {
+            m60.p.p4 = 0;
+            m60.p.p0 = p4b90;
+            func_01B13808(&m60);
+            m60.w.p0 = p4b90;
+            m60.w.w4 = 1;
+            func_01B13728(&m60);
+            m60.p.p0 = p5090;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            m60.p.p4 = D_01B00F70;
+            p5090->f2C = 0.060000002f;
+            m60.p.p8 = D_01B00D30;
+            m60.p.pC = p4cd0;
+            m60.p.p10 = p5120;
+            m60.p.p14 = p5090;
+            p5090->f20 = 1.0f;
+            p5090->f24 = 1.0f;
+            p5090->f28 = 1.0f;
+            m60.p.p0 = p5f30;
+            func_01B197B8(&m60);
+            p5f30->b14C = 1;
+            m60.pwp.p0 = D_01B068D0;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.p8 = p5f30;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.w14 = 9;
+            func_01B1C790(&m60);
+            s8->f20 = 1.0f;
+            s8->f24 = 0.01f;
+            s8->state++;
+        }
+        break;
+
+    case 72:
+        if (s8->w30 >= 112) {
+            s8->state++;
+        }
+    case 73:
+        s8->f20 *= 0.95f;
+        p4f70->f28 -= s8->f20;
+        if (s8->w30 >= 116) {
+            s8->w30 = 0;
+            s8->state = 20;
+        }
+        break;
+
+    case 20:
+        m60.w.p0 = p4af0;
+        m60.w.w4 = 0xDE;
+        func_01B13B50(&m60);
+        D_01B0ACC0 = 170;
+        s8->w30 = 0;
+        s8->state++;
+        break;
+
+    case 21:
+        if (s8->w30 >= 2) {
+            m60.p.p0 = p62d0;
+            m60.p.p4 = 0;
+            func_01B1C6E8(&m60);
+            m60.p.p4 = 0;
+            m60.p.p0 = D_01B064D0;
+            func_01B1C6E8(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 22:
+        if (s8->w30 >= 89) {
+            D_01B0ACC0 = 1000;
+            s8->state = 100;
+        }
+        break;
+
+    case 100:
+        s8->w30 = 0;
+        s8->state = 101;
+        break;
+
+    case 101:
+        if (s8->w30 > 0) {
+            D_01B00FF0.f28 = -50.0f;
+            D_01B00FF0.f20 = 0.0f;
+            D_01B00FF0.f24 = -50.0f;
+            func_001CE050(D_01B00B90, 0xDF);
+            m60.w.p0 = p62d0;
+            m60.w.w4 = 1;
+            func_01B1C6E8(&m60);
+            m60.w.p0 = D_01B064D0;
+            m60.w.w4 = 1;
+            func_01B1C6E8(&m60);
+            func_001CE050((u8)D_01B00B84, 0xB1);
+            s8->state++;
+        }
+        break;
+
+    case 102:
+        if (s8->w30 >= 12) {
+            m60.h.p4 = D_01B00FB0;
+            m60.h.p0 = D_01B06AD0;
+            m60.h.p10 = (u8 *)p4c80 + 0x20;
+            m60.h.p14 = p5600 + 0xC0;
+            m60.h.p8 = 0;
+            m60.h.hC = 0;
+            m60.h.hE = 0;
+            func_01B0FEF8(&m60);
+            *(void **)(D_01B06AD0 + 0x60) = func_002B49A0(D_01B00960, 9, 0);
+            *(void **)(D_01B06AD0 + 0x64) = func_002B49A0(D_01B00960, 9, 0);
+            p4a30->f20 = 180.0f;
+            p4a30->f30 = 0.0f;
+            p4a30->f3C = 128.0f;
+            m60.fw.p0 = p4a30;
+            m60.fw.f4 = 1.0f / 30.0f;
+            m60.fw.w8 = 1;
+            p4a30->f28 = 180.0f;
+            p4a30->f24 = 180.0f;
+            p4a30->f2C = 128.0f;
+            p4a30->f38 = 0.0f;
+            p4a30->f34 = 0.0f;
+            func_01B12B70(&m60);
+            m60.pw.p4 = D_01B00F70;
+            m60.pw.p8 = D_01B00D30;
+            m60.pw.pC = p4c80;
+            m60.pw.w10 = D_01B00960;
+            m60.pw.w14 = 3;
+            m60.pw.p0 = D_01B0ABF8;
+            func_01B1BF20(&m60);
+            m60.p.p0 = D_01B0ABF8;
+            m60.p.p4 = 0;
+            func_01B1BEE8(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 103:
+        if (s8->w30 >= 12) {
+            s8->f20 = 2.0f;
+            s8->f24 = -0.5f;
+            s8->state = 104;
+            s8->w30 = 0;
+        }
+        break;
+
+    case 104:
+        p4f70->f24 += s8->f24;
+        p4f70->f28 -= s8->f20;
+        if (s8->w30 >= 30) {
+            s8->state = 90;
+            goto retry;
+        }
+        break;
+
+    case 80:
+        m60.p.p4 = &p4f70->f20;
+        m60.p.p0 = p4af0;
+        func_01B13E28(&m60);
+        D_01B0ACC0 = 800;
+        p51b0->w20 = 0;
+        s8->w30 = 0;
+        p4f70->f24 -= 60.0f;
+        p4f70->f28 += 160.0f;
+        s8->state++;
+        break;
+
+    case 81:
+        p4f70->f28 -= 6.0f;
+        if (func_001CE1A8(D_01B00B90) != 0) {
+            s8->state = 90;
+        }
+        break;
+
+    case 90:
+        D_01B0ACC0 = 900;
+        func_0014D3F0(7, 2, func_002B49A0(D_01B00960, 5, 0));
+        s8->state++;
+        break;
+
+    case 91:
+        mA4 = p62d0;
+        func_01B1C8E8(&mA4);
+        mA8 = p62d0;
+        func_01B1C7E0(&mA8);
+        mAC = D_01B068D0;
+        func_01B1C8E8(&mAC);
+        mB0 = D_01B068D0;
+        func_01B1C7E0(&mB0);
+        mB4 = D_01B065D0;
+        func_01B1C8E8(&mB4);
+        mB8 = D_01B065D0;
+        func_01B1C7E0(&mB8);
+        mBC = D_01B04510;
+        func_01B11C78(&mBC);
+        mC0 = D_01B04510;
+        func_01B11A98(&mC0);
+        D_01B00FF0.f28 = 30.0f;
+        D_01B00FF0.f20 = 0.0f;
+        D_01B00FF0.f24 = 0.0f;
+        func_001CE050(D_01B00B90, 0xDF);
+        func_00110A88(p4af0->w58, 0);
+        mC4 = p4af0;
+        func_01B13648(&mC4);
+        p4f70->f2C = 1.0f;
+        p4f70->f20 = -10.0f;
+        p4f70->f28 = -60.0f;
+        p51b0->w20 = 0;
+        p4f70->f24 = 0.0f;
+        func_001CE050(D_01B00B84, 0xB3);
+        func_00110A88(p4b90->w58, 0);
+        s8->w30 = 0;
+        s8->state++;
+        break;
+
+    case 92:
+        if (s8->w30 >= 32) {
+            s32 i;
+            s32 *b78 = D_01B00B78;
+            u8 *p66d0 = D_01B066D0;
+            u8 *p5c90 = D_01B05C90;
+            ObjVec20 *p4f40 = &D_01B04F40;
+            u8 *v18 = (u8 *)p4f40 + 0xC0;
+            u8 *v19 = (u8 *)p4f40 + 0xE0;
+            m60.p.p0 = p4f40;
+            m60.p.p4 = D_01B00F70;
+            func_01B17A08(&m60);
+            p4f40->f28 = 1.0f;
+            p4f40->f2C = 0.05f;
+            p4f40->f24 = 1.0f;
+            p4f40->f20 = 1.0f;
+            for (i = 0; i < 2; i++, b78++, v19 += 0x30, v18 += 0x30, p66d0 += 0x100, p5c90 += 0x150) {
+                m60.p.p0 = v18;
+                m60.p.p4 = D_01B00F70;
+                func_01B17A08(&m60);
+                m60.wp.p8 = v19;
+                m60.wp.w4 = *b78;
+                m60.wp.p0 = p4b90;
+                func_01B13AA8(&m60);
+                *(float *)(v19 + 0xC) = 1.0f;
+                m60.p.p0 = p5c90;
+                m60.p.pC = v18;
+                m60.p.p4 = D_01B00F70;
+                m60.p.p8 = D_01B00D30;
+                m60.p.p10 = D_01B00D00;
+                m60.p.p14 = p4f40;
+                func_01B197B8(&m60);
+                ((ObjNode *)p5c90)->b14C = 1;
+                m60.pwp.p0 = p66d0;
+                m60.pwp.p8 = p5c90;
+                m60.pwp.wC = D_01B1EB7C;
+                m60.pwp.p4 = D_01B00FB0;
+                m60.pwp.p10 = D_01B1EB50;
+                m60.pwp.w14 = 5;
+                func_01B1C790(&m60);
+            }
+            s8->w30 = 0;
+            s8->state++;
+        }
+        break;
+
+    case 93:
+        if (s8->w30 >= 53) {
+            m60.pw.p4 = D_01B00F70;
+            m60.pw.p8 = p5210;
+            m60.pw.pC = D_01B00CA0;
+            m60.pw.w10 = D_01B00960;
+            m60.pw.w14 = 5;
+            m60.pw.p0 = D_01B0AC68;
+            func_01B1BF20(&m60);
+            m60.p.p0 = D_01B0AC68;
+            m60.p.p4 = 0;
+            func_01B1BEE8(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 94:
+        if (s8->w30 >= 60) {
+            p4cd0->f34 = 2.5f;
+            D_01B04DF0.f2C = 0.122499995f;
+            D_01B04DF0.f28 = 1.0f;
+            m60.pwp.p0 = D_01B061D0;
+            m60.pwp.p4 = D_01B00FB0;
+            m60.pwp.wC = D_01B1EB7C;
+            m60.pwp.p10 = D_01B1EB50;
+            m60.pwp.w14 = 8;
+            p5210->p140 = p4cd0;
+            D_01B04DF0.f20 = 1.0f;
+            D_01B04DF0.f24 = 1.0f;
+            m60.pwp.p8 = p5210;
+            func_01B1C790(&m60);
+            m60.pw.p4 = D_01B00F70;
+            m60.pw.p8 = p5210;
+            m60.pw.pC = D_01B00CA0;
+            m60.pw.w10 = D_01B00960;
+            m60.pw.w14 = 4;
+            m60.pw.p0 = D_01B0AC30;
+            func_01B1BF20(&m60);
+            m60.p.p0 = D_01B0AC30;
+            m60.p.p4 = 0;
+            func_01B1BEE8(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 95:
+        if (s8->w30 >= 100) {
+            m60.pf.p0 = &D_01B04970;
+            m60.pf.f8 = 0.05f;
+            m60.pf.fC = 1.0f;
+            D_01B04970.f6C = 1.0f;
+            D_01B04970.f68 = 1.0f;
+            D_01B04970.f64 = 1.0f;
+            D_01B04970.f60 = 1.0f;
+            D_01B04970.f38 = 1.0f;
+            D_01B04970.f34 = 1.0f;
+            D_01B04970.f30 = 1.0f;
+            m60.pf.p4 = 0;
+            func_01B16F60(&m60);
+            s8->state++;
+        }
+        break;
+
+    case 96:
+        if (s8->w30 >= 125) {
+            s8->state = 10000;
+            goto retry;
+        }
+        break;
+
+    case 10000:
+        s8->w30 = 0;
+        s8->state = 10001;
+    case 10001:
+        D_01B0ACC0 = 10000;
+        s8->state++;
+        break;
+
+    case 10002:
+        mC8 = D_01B061D0;
+        func_01B1C8E8(&mC8);
+        mCC = D_01B061D0;
+        func_01B1C7E0(&mCC);
+        mD0 = p44f0;
+        func_01B0F960(&mD0);
+        mD4 = p44f0;
+        func_01B0F878(&mD4);
+        mD8 = &D_01B042B0;
+        func_01B12828(&mD8);
+        mDC = &D_01B042B0;
+        func_01B12258(&mDC);
+        m60.p.p0 = p4af0;
+        m60.p.p4 = vec40;
+        func_01B13D80(&m60);
+        m60.p.p0 = p4af0;
+        m60.p.p4 = vec40;
+        func_01B13AE0(&m60);
+        mE0 = p4af0;
+        func_01B14158(&mE0);
+        mE4 = p4af0;
+        func_01B14050(&mE4);
+        m60.p.p0 = p4b90;
+        m60.p.p4 = vec40;
+        func_01B13D80(&m60);
+        m60.p.p4 = vec40;
+        m60.p.p0 = p4b90;
+        func_01B13AE0(&m60);
+        p4b90->w6C = 0;
+        mE8 = p4b90;
+        func_01B14158(&mE8);
+        mEC = p4b90;
+        func_01B14050(&mEC);
+        mF0 = update->node;
+        func_01B1D7E8(&mF0);
+        s8->state = 20000;
+        break;
+    }
+
+    s8->w30++;
+    s8->w2C++;
 }
