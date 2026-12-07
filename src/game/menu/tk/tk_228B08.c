@@ -408,7 +408,51 @@ void func_00229CE8(int dx, int dy, U3Box *dst, U3Box *src, int size)
 
 extern u16 D_00693A78[];
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_228B08", func_00229D58);
+extern void func_00226E90(DrawArgs *);
+extern void func_00226F28(DrawArgs *);
+extern void func_00227070(int, int, int, int);
+
+void func_00229D58(int x, int y, int chr)
+{
+    FlagRec box;
+    int off = 0;
+    int dx = x - D_006938E8.rect[0];
+    int dy = y - D_006938E8.rect[1];
+    int px, py;
+
+    if (chr < 8) {
+        func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_00693930, 0);
+        func_00226FC0((DrawArgs *)&box);
+        func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_00693918, 0);
+        func_00226FC0((DrawArgs *)&box);
+        func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_006938E8, 0);
+        func_00226E90((DrawArgs *)&box);
+        func_00226E10(D_00693918.rect[0] + D_00693A08[0] + dx,
+                      D_00693918.rect[1] + D_00693A08[1] + dy, 0x109);
+        {
+            int tx = dx + 0x10;
+            px = D_006938E8.rect[0] + D_00693A18[0] + tx;
+            py = D_006938E8.rect[1] + D_00693A18[1] + dy;
+        }
+    } else {
+        off = 0xF;
+        func_00229CE8(dx, dy, (U3Box *)&box, (U3Box *)&D_006938E8, 1);
+        box.x08 = ((FlagRec *)&D_00693900)->x0C;
+        func_00226E90((DrawArgs *)&box);
+        {
+            int tx = dx + 0x10;
+            px = D_006938E8.rect[0] + D_00693A20[0] + tx;
+            py = D_006938E8.rect[1] + D_00693A20[1] + dy;
+        }
+    }
+    func_00226E10(px, py, 0x108);
+    func_00229820(D_00693A30[0] + dx + off, D_00693A30[1] + dy, func_00242578(chr), func_00242598(chr));
+    if (chr < 8) {
+        px = D_00693930.rect[0] + D_006938D0[0] + dx;
+        py = D_00693930.rect[1] + D_006938D0[1] + dy;
+        func_00226350(px, py, TkMenuMenu1Mes(TkMn2GetOverDriveId(chr) + 0x1033), 0);
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_228B08", func_00229F98);
 
