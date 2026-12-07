@@ -1208,7 +1208,184 @@ void func_0024DA58(Task *o)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_24B828", func_0024DCD0);
+typedef struct {
+    s16 x;
+    s16 y;
+} TkPt24DCD0;
+
+extern char D_00573428[];
+extern char D_00573438[];
+extern char D_00573448[];
+extern char D_00573458[];
+extern char D_00573468[];
+extern char D_00573478[];
+extern char D_00573488[];
+extern char D_00573498[];
+extern char D_005734A8[];
+extern u32 D_00324298;
+extern u32 D_0032429C;
+extern u32 D_003242A0;
+extern u32 D_003242A4;
+extern u32 D_003242B0;
+extern u32 D_003242B4;
+void func_00124F08(void);
+void TOMenuOpenPktBuffTmp(void);
+void TOMenuDrawKickTmp(void);
+int func_002292B8(int a, int b);
+void TOSeqGetPoint(int a, const char *name, s16 *out0, s16 *out1);
+void func_001F0328(int x, int y, int w, int h, u32 c0, u32 c1);
+void TOMkpShapeXY(int id, int x, int y);
+void func_001F63B8(int val, int x, int y, int a3);
+int func_00242040(void);
+void func_001F3808(void *id, int x, int y, int z);
+void func_001FE7F8(int kind, int x, int y);
+int func_00242C58(int chr);
+
+void func_0024DCD0(Task *t)
+{
+    u8 unused[0x20];
+    TkPt24DCD0 iconPt;
+    TkPt24DCD0 pts[4];
+    int count;
+    int dx;
+    int x0;
+    int x1;
+    int x2;
+    int w0;
+    int w1;
+    int w2;
+    register int y __asm__("$21");
+    int i;
+
+    func_00124F08();
+    TOMenuOpenPktBuffTmp();
+    if (t->ext[0] == 0) {
+        count = func_00242818();
+    } else {
+        count = TkMenuGetSummonListMax();
+    }
+    dx = 0;
+    if (t->x54 >= 0) {
+        dx = func_002292B8(t->x52, t->x54) / 16;
+    }
+    if (t->ext[2] == 1) {
+        x0 = 5;
+        w0 = 0xFE;
+        x1 = 0;
+        w1 = 0xFE;
+        x2 = 0;
+        w2 = 0xB7;
+        dx = -dx;
+        TOSeqGetPoint(1, D_00573428, &pts[0].x, &pts[0].y);
+        TOSeqGetPoint(1, D_00573438, &pts[1].x, &pts[1].y);
+        TOSeqGetPoint(1, D_00573448, &pts[2].x, &pts[2].y);
+        TOSeqGetPoint(1, D_00573458, &pts[3].x, &pts[3].y);
+        iconPt = *(TkPt24DCD0 *)D_0069BEC8;
+    } else {
+        x0 = 0x11E;
+        w0 = 0xE7;
+        x1 = 0x119;
+        w1 = 0xE7;
+        x2 = 0x119;
+        w2 = 0x91;
+        TOSeqGetPoint(1, D_00573468, &pts[0].x, &pts[0].y);
+        TOSeqGetPoint(1, D_00573478, &pts[1].x, &pts[1].y);
+        TOSeqGetPoint(1, D_00573488, &pts[2].x, &pts[2].y);
+        TOSeqGetPoint(1, D_00573498, &pts[3].x, &pts[3].y);
+        iconPt = *(TkPt24DCD0 *)D_0069BED0;
+    }
+    if (count >= 9) {
+        register int c9 __asm__("$2") = count - 9;
+        register int base_y __asm__("$4") = 0x32;
+        register int d __asm__("$3") = c9 * 31;
+        y = base_y - d;
+    } else {
+        y = 0x32;
+    }
+    for (i = 0; i < count; i++, y += 0x1F) {
+        int blink = 1;
+        int chr;
+        void *name;
+        int shapeId;
+        int cur;
+        int max;
+        register int sel __asm__("$19");
+        int col;
+        int yofs;
+
+        if (t->ext[0] == 0) {
+            chr = TkMenuGetPlayerFromIndex(i);
+        } else {
+            chr = func_00242798(i);
+        }
+        yofs = 0x55;
+        name = TOGetSaveChrName(chr);
+        if (t->ext[1] == 1) {
+            shapeId = 0x22;
+            cur = TkMenuGetMP(chr);
+            max = TkMenuGetMaxMP(chr);
+        } else {
+            shapeId = 0x21;
+            cur = TkMenuGetHP(chr);
+            max = TkMenuGetMaxHP(chr);
+            func_00242C58(chr);
+        }
+        func_001F0328(dx + x0, y + 0x5B, w0, 0x1D, D_00324298, D_0032429C);
+        func_001F0328(dx + x1, y + yofs, w1, 0x1D, D_003242A0, D_003242A4);
+        {
+            int ty = iconPt.y + 0x55;
+            TOMkpShapeXY(0x52, dx + x2 + iconPt.x, ty + y);
+        }
+        TODrawMenuPlateXYWC2_Rfix(0xE5, 0xE6, dx + x2, y + 0x55, w2, D_003242B0, D_003242B4);
+        {
+            int ty = pts[1].y + 0x55;
+            TOMkpShapeXY(shapeId, dx + x2 + pts[1].x, ty + y);
+        }
+        {
+            int ty = pts[2].y + 0x55;
+            func_001F63B8(cur, dx + x2 + pts[2].x, ty + y, 0x25);
+        }
+        {
+            int ty = pts[3].y + 0x55;
+            func_001F63B8(max, dx + x2 + pts[3].x, ty + y, 0x25);
+        }
+        {
+            int tx = dx + x2 + pts[3].x - 0x3C;
+            int ty = pts[3].y + 0x55;
+            func_001F64F8(D_005734A8, tx, ty + y, 0x25);
+        }
+        {
+            register int mode __asm__("$3") = D_0069BE6C;
+            if (mode == 1) {
+                sel = mode;
+                __asm__("" : "+r"(sel));
+                if (i != t->x48) {
+                    sel = 0;
+                }
+            } else {
+                sel = 1;
+                if (((func_00242040() / 2) + i) & 1) {
+                    blink = 0;
+                }
+            }
+        }
+        if ((D_0069BE68 >> i) & 1) {
+            col = func_00242C58(chr);
+        } else {
+            col = 1;
+        }
+        {
+            int y2 = y + 0x55;
+            func_001F3808(name, dx + x2 + pts[0].x, y2 + pts[0].y, col);
+        }
+        if (t->x52 == 0x1000 && sel != 0 && blink != 0) {
+            int y2 = y + 0x55;
+            func_001FE7F8(0, dx + x2 + pts[0].x - 4, y2 + pts[0].y);
+        }
+    }
+    TOMenuDrawKickTmp();
+    func_00124F08();
+}
 
 int func_0024E1B0(void)
 {
