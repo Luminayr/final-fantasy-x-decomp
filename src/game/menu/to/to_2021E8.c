@@ -82,7 +82,70 @@ void *TOGetFFXToAlbhedTblAdrs(void)
     return &D_006673D8;
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_2021E8", func_002021F8);
+typedef struct AlbhedTbl {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+} AlbhedTbl;
+
+extern AlbhedTbl _albhed_D_006673D8[] __asm__("D_006673D8");
+
+s32 func_002021F8(u8 *src, u8 *dst)
+{
+    s32 ret;
+    int c;
+
+    if (func_0020B850() == 0 && func_001BD360() == 0) {
+        c = *src;
+        __asm__("" : : : "memory");
+        if ((u8)c >= 0xAF) {
+            dst[0] = c;
+            dst[1] = 0;
+            return 0;
+        } else if ((u32)(c - 0x5F) < 0x50) {
+            if ((D_0031D1E0 >> _albhed_D_006673D8[*src - 0x5F].f2) & 1) {
+                *dst++ = *src;
+                ret = 2;
+            } else {
+                *dst++ = _albhed_D_006673D8[*src - 0x5F].f1;
+                ret = 1;
+            }
+            *dst = 0;
+            goto done;
+        } else {
+            if ((u8)c < 0x30) {
+                *dst++ = c;
+                c = src[1];
+            }
+            *dst = c;
+        }
+    } else {
+        c = *src;
+        __asm__("" : : : "memory");
+        if ((c >= 0x50 && c < 0x6A) || (c >= 0x70 && c < 0x8A)) {
+            if ((D_0031D1E0 >> _albhed_D_006673D8[*src - 0x50].f2) & 1) {
+                *dst++ = *src;
+                ret = 2;
+            } else {
+                *dst++ = _albhed_D_006673D8[*src - 0x50].f1;
+                ret = 1;
+            }
+            *dst = 0;
+            goto done;
+        } else {
+            *dst = c;
+        }
+    }
+    {
+        u8 *d = dst;
+        __asm__("" : "+r"(d));
+        d[1] = 0;
+    }
+    ret = (D_0031D1E0 == 0x3FFFFFF) ? 2 : 0;
+done:
+    return ret;
+}
 
 void TOSetAlbhedFlg(int v)
 {
