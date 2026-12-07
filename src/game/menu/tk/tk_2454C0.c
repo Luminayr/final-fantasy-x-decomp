@@ -1374,7 +1374,80 @@ void *func_00247F48(u32 i, int *tbl) {
     return (u8 *)tbl + p[1];
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_2454C0", func_00247F70);
+GsAdPacket *func_00247F70(GsAdPacket *q, int unused, int x, int y, int id, int offx, int offy, int alpha)
+{
+    TkSpr *spr;
+    TkSprPart *e;
+    u64 tex;
+    u32 i;
+    int u0;
+    int v0;
+    int x0;
+    int y0;
+    int vb;
+    int u1;
+    int x1;
+    int y1;
+    int d;
+    GsAdPacket *p2;
+
+    x <<= 4;
+    y <<= 4;
+    spr = func_00247F48(id, D_003264A0);
+    x += 0x7000;
+    y += 0x7300;
+    tex = func_001F6EA0();
+    q[0].data = 0x1000000000000001UL;
+    {
+        register u64 r14 asm("$3") = 0xE; /* DEBT(REG) */
+        q[0].reg = r14;
+    }
+    q[1].data = 1;
+    q[1].reg = 0x14;
+    q[2].data = 0x2400000000008001UL;
+    p2 = q + 2;
+    q += 4;
+    p2[0].reg = 0x16;
+    p2[1].data = tex;
+    /* DEBT(FAKE): the always-zero (tex >> 32) >> 32 term is a second use of tex that keeps the call-result
+       copy alive through combine (folded to 0 afterwards); it only changes the store schedule. */
+    p2[1].reg = (u32)((alpha << 24) | 0x808080) | ((tex >> 32) >> 32);
+    if (spr != 0) {
+        e = spr->parts;
+        for (i = 0; i < spr->count; i++) {
+            u0 = e->u << 4;
+            u0 += 8;
+            v0 = e->v << 4;
+            v0 += 8;
+            x0 = e->dx << 4;
+            x0 += x;
+            x0 += offx;
+            y0 = e->dy << 4;
+            y0 += y;
+            y0 += offy;
+            u1 = u0 + (e->tw << 4);
+            vb = v0 + (e->th << 4);
+            x1 = x0 + (e->w << 4);
+            y1 = y0 + (e->h << 4);
+            if (u1 > 0xFF0) {
+                d = u1 - 0xFF0;
+                x1 -= d;
+                u1 = 0xFF0;
+            }
+            q[1].reg = u0 | ((u64)v0 << 16);
+            q[2].data = x0 | ((u64)y0 << 16);
+            q[2].reg = u1 | ((u64)vb << 16);
+            q[3].data = x1 | ((u64)y1 << 16);
+            e++;
+            q[0].data = 0x6400000000008001UL;
+            q[0].reg = 0xF53530UL;
+            q[1].data = 0x156;
+            q += 4;
+        }
+    }
+    return q;
+}
+
 
 GsAdPacket *func_00248168(GsAdPacket *q, int unused, int x, int y, int id, int offx, int offy, int alpha)
 {
