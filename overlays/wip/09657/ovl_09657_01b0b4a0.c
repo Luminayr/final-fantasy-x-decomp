@@ -1,0 +1,897 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad00[0x18];
+    u32 state;      /* 0x18 */
+    u8 pad1C[0x0C];
+    s32 w28;        /* 0x28 */
+    s32 w2C;        /* 0x2C */
+    float vec30[4]; /* 0x30 */
+    float vec40[4]; /* 0x40 */
+} ObjB4A0;
+
+typedef struct {
+    void *p0;
+    ObjB4A0 *obj;
+} ArgB4A0;
+
+typedef struct {
+    u8 pad00[0x16B0];
+    float vec16B0[4];
+} Table5450;
+
+typedef struct {
+    u8 pad00[0x20];
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+    u8 pad40[0x20];
+    float f60;
+    float f64;
+} Obj6E50;
+
+typedef struct {
+    u8 pad00[0x20];
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+} Obj6F50;
+
+typedef struct {
+    u8 pad00[0x30];
+    float f30;
+    float f34;
+    float f38;
+    u8 pad3C[0x24];
+    float f60;
+    float f64;
+    float f68;
+    float f6C;
+} Fog6D50;
+
+typedef struct {
+    u8 pad00[0x20];
+    float f20;
+    float f24;
+    float f28;
+    float f2C;
+} Node30;
+
+typedef struct {
+    u8 pad00[0x20];
+    float f20[4];
+    float f30[3];
+} Obj7150;
+
+typedef struct {
+    u8 pad00[0x150];
+    s32 w150;
+    s32 w154;
+} Obj6BF0;
+
+typedef struct {
+    u8 pad00[0x54];
+    s32 w54;
+    s32 w58;
+} Obj70B0;
+
+typedef struct {
+    u8 pad00[0x20];
+    float f20[4];
+    u8 pad30[0x08];
+    s32 w38;
+} Obj5290;
+
+typedef struct {
+    u8 pad00[0x140];
+    void *p140;
+} Obj150;
+
+extern void *D_01B00848;
+extern s32 D_01B00850[2];
+extern u8 D_01B00860[];
+extern u8 D_01B008B0[];
+extern s32 D_01B00908;
+extern u8 D_01B00918;
+extern u8 D_01B00A30[];
+extern u8 D_01B00A60[];
+extern u8 D_01B00AC0[];
+extern u8 D_01B00D00[];
+extern u8 D_01B00D20[];
+extern u8 D_01B00D40[];
+extern u8 D_01B00D80[];
+extern u8 D_01B01FE0[];
+extern u8 D_01B05130[];
+extern u8 D_01B05190[];
+extern u8 D_01B051F0[];
+extern u8 D_01B05240[];
+extern Obj5290 D_01B05290;
+extern u8 D_01B052D0[];
+extern Table5450 D_01B05450;
+extern Obj6BF0 D_01B06BF0;
+extern Fog6D50 D_01B06D50;
+extern u8 D_01B06E10[];
+extern Obj6E50 D_01B06E50;
+extern Obj6F50 D_01B06F50;
+extern u8 D_01B07010[];
+extern Obj70B0 D_01B070B0;
+extern Obj7150 D_01B07150;
+extern u8 D_01B071A0[];
+extern Node30 D_01B07290;
+extern Node30 D_01B072C0;
+extern Node30 D_01B072F0;
+extern Node30 D_01B07320;
+extern Node30 D_01B07380;
+extern Node30 D_01B073B0;
+extern Node30 D_01B07410;
+extern u8 D_01B07770[];
+extern u8 D_01B077D0[];
+extern u8 D_01B07920[];
+extern u8 D_01B07A70[];
+extern Obj150 D_01B07BC0;
+extern Obj150 D_01B07D10;
+extern u8 D_01B07E60[];
+extern u8 D_01B08CD0[];
+extern u8 D_01B08ED0[];
+extern u8 D_01B08FD0[];
+extern u8 D_01B090D0[];
+extern u8 D_01B091D0[];
+extern u8 D_01B09B40[];
+extern u8 D_01B09B78[];
+extern u8 D_01B09BB0[];
+extern s32 D_01B09C00;
+extern u8 D_01B09C20[];
+extern s32 D_01B09C38;
+extern s32 D_01B09C80;
+extern u8 D_01B1B400[];
+extern void *D_01B1B42C;
+
+extern void func_0014D3F0(s32, s32, s32);
+extern s32 func_001AF358(void);
+extern void func_001B6790(u8, float *);
+extern void func_001B6BB0(u8, void *);
+extern void func_001C5E90(s32, s32, s32);
+extern void func_001CE2F0(s32, s32);
+extern s32 func_001CE940(s32);
+extern void func_00282060(void *, s32, s32);
+extern s32 func_002B49A0(void *, s32, s32);
+extern void func_002DD020(void *, void *, void *);
+extern void func_002DD0B0(void *, void *);
+
+extern void func_01B0A910(void *, void *, void *, void *, void *, void *);
+extern void func_01B0CD80(void *);
+extern void func_01B0CE00(void *);
+extern void func_01B0CF28(void *);
+extern void func_01B0EAC8(void *);
+extern void func_01B0EB88(void *);
+extern void func_01B0ED70(void *);
+extern void func_01B0EDD8(void *);
+extern void func_01B0EE48(void *);
+extern void func_01B0EF98(void *);
+extern void func_01B0F020(void *);
+extern void func_01B0F0A8(void *);
+extern void func_01B0F678(void *);
+extern void func_01B0F6E0(void *);
+extern void func_01B0F768(void *);
+extern void func_01B0F9B0(void *);
+extern void func_01B108E8(void *);
+extern void func_01B10DF0(void *);
+extern void func_01B10E90(void *);
+extern void func_01B10F98(void *);
+extern void func_01B13DA0(void *);
+extern void func_01B14848(void *);
+extern void func_01B14D18(void *);
+extern void func_01B16068(void *);
+extern void func_01B160B8(void *);
+extern void func_01B160F0(void *);
+extern void func_01B16160(void *);
+extern void func_01B17920(void *);
+extern void func_01B18798(void *);
+extern void func_01B187D0(void *);
+extern void func_01B19040(void *);
+extern void func_01B19090(void *);
+extern void func_01B19198(void *);
+extern void func_01B1A098(void *);
+
+typedef union {
+    struct {
+        void *p0;
+        void *p4;
+        void *p8;
+        void *pC;
+        void *p10;
+        void *p14;
+        void *p18;
+    } p;
+    struct {
+        void *p0;
+        void *p4;
+        s32 w8;
+        u8 bC;
+    } c1;
+    struct {
+        void *p0;
+        s32 w4;
+        void *p8;
+    } be0;
+    struct {
+        void *p0;
+        u8 pad4;
+        u8 b5;
+    } e8;
+    struct {
+        void *p0;
+        float f4;
+        s32 w8;
+    } ca8;
+    struct {
+        void *p0;
+        s32 w4;
+        float f8;
+        float fC;
+    } d8;
+    struct {
+        void *p0;
+        void *p4;
+        void *p8;
+        void *pC;
+        void *p10;
+        s32 w14;
+    } i6;
+    struct {
+        float v0[4];
+        float v10[4];
+    } v;
+} Msg50;
+
+void func_01B0B4A0(ArgB4A0 *arg)
+{
+    u8 pad00[0x50];
+    Msg50 m50;
+    void *m70;
+    void *m74;
+    void *m78;
+    void *m7C;
+    void *m80;
+    void *m84;
+    void *m88;
+    void *m8C;
+    void *m90;
+    void *m94;
+    void *m98;
+    void *m9C;
+    void *mA0;
+    void *mA4;
+    void *mA8;
+    void *mAC;
+    void *mB0;
+    void *mB4;
+    void *mB8;
+    void *mBC;
+    void *mC0;
+    void *mC4;
+    void *mC8;
+    void *mCC;
+    void *mD0;
+    void *mD4;
+    void *mD8;
+    void *mDC;
+    void *mE0;
+    Node30 *p7290 = &D_01B07290;
+    Node30 *p73e0 = (Node30 *)((u8 *)p7290 + 0x150);
+    Obj6F50 *p6f50 = &D_01B06F50;
+    Table5450 *p5450 = &D_01B05450;
+    Obj6BF0 *p6bf0 = &D_01B06BF0;
+    Fog6D50 *p6d50 = &D_01B06D50;
+    Obj6E50 *p6e50 = &D_01B06E50;
+    Obj70B0 *p70b0 = &D_01B070B0;
+    Obj7150 *p7150 = &D_01B07150;
+    Obj5290 *p5290 = &D_01B05290;
+    Node30 *p72c0 = &D_01B072C0;
+    Node30 *p72f0 = &D_01B072F0;
+    Node30 *p7320 = &D_01B07320;
+    Node30 *p7380 = &D_01B07380;
+    Node30 *p73b0 = &D_01B073B0;
+    Node30 *p7410 = &D_01B07410;
+    Obj150 *p7bc0 = &D_01B07BC0;
+    Obj150 *p7d10 = &D_01B07D10;
+    u8 *p0d80 = D_01B00D80;
+    u8 *p1fe0 = D_01B01FE0;
+    u8 *p5130 = D_01B05130;
+    u8 *p5190 = D_01B05190;
+    u8 *p51f0 = D_01B051F0;
+    u8 *p5240 = D_01B05240;
+    u8 *p52d0 = D_01B052D0;
+    u8 *p7010 = D_01B07010;
+    u8 *p7a70 = D_01B07A70;
+    u8 *p7e60 = D_01B07E60;
+    u8 *p8ed0 = D_01B08ED0;
+    u8 *p8fd0 = D_01B08FD0;
+    u8 *p90d0 = D_01B090D0;
+    u8 *p91d0 = D_01B091D0;
+    ObjB4A0 *s4 = arg->obj;
+
+retry:
+    switch (s4->state) {
+        case 0:
+            if (func_001CE940(D_01B00908) == 0xFF) {
+                Msg50 *m = &m50;
+                m->c1.p4 = D_01B00D00;
+                m->c1.w8 = 1;
+                m50.c1.p0 = p7010;
+                m50.c1.bC = 0;
+                func_01B10DF0(m);
+            } else {
+                s32 v = func_001CE940(D_01B00908);
+                Msg50 *m = &m50;
+                m->c1.p4 = D_01B00D00;
+                m50.c1.w8 = v;
+                m50.c1.bC = 0;
+                m50.c1.p0 = p7010;
+                func_01B10DF0(m);
+            }
+            {
+                Msg50 *m = &m50;
+                m50.v.v10[0] = 0.0f;
+                m50.v.v10[1] = 0.0f;
+                m50.v.v10[2] = 0.0f;
+                m50.v.v10[3] = 0.0f;
+                func_001B6790(D_01B00918, s4->vec30);
+                func_002DD0B0(s4->vec40, p5450->vec16B0);
+                if (func_001AF358() == 0x01590000) {
+                    m50.v.v10[2] += 80.0f;
+                    func_002DD020(m, s4->vec30, m50.v.v10);
+                    func_001B6BB0(D_01B00918, m);
+                    func_002DD020(p5450->vec16B0, p5450->vec16B0, m50.v.v10);
+                }
+            }
+            s4->state = 10;
+            /* fallthrough */
+        case 10: {
+            Msg50 *m = &m50;
+            m->p.p8 = D_01B00A30;
+            m->p.p4 = D_01B00D20;
+            m->p.p10 = D_01B00A60;
+            m50.p.p0 = p6bf0;
+            m50.p.pC = D_01B07770;
+            func_01B17920(m);
+            p6bf0->w150 = p70b0->w58;
+            p6bf0->w154 = 114;
+            m->p.p4 = D_01B00D20;
+            m50.p.p0 = p7150;
+            m50.p.p8 = p6bf0;
+            func_01B14D18(m);
+            m->p.p4 = D_01B00D00;
+            p7150->f30[0] = -0.25f;
+            p7150->f30[1] = 4.0f;
+            p7150->f30[2] = -0.1f;
+            m50.p.p0 = p51f0;
+            m50.p.p8 = D_01B06E10;
+            m50.p.pC = 0;
+            func_01B0EDD8(m);
+            m->p.p4 = D_01B00D00;
+            m50.p.p0 = p5240;
+            m50.p.p8 = D_01B071A0;
+            m50.p.pC = p51f0;
+            func_01B0EDD8(m);
+            func_00282060(p0d80, 1, 96);
+            func_00282060(p1fe0, 4, 64);
+            m50.p.p8 = p5240;
+            m50.p.p0 = p5130;
+            m->p.p4 = D_01B00D40;
+            m50.p.pC = p7150;
+            m50.p.p10 = p0d80;
+            m50.p.p14 = D_01B00860;
+            m50.p.p18 = p6bf0;
+            func_01B0EAC8(m);
+            m->p.p4 = D_01B00D40;
+            m50.p.p0 = p5190;
+            m50.p.p8 = p5240;
+            m50.p.pC = p7150;
+            m50.p.p10 = p1fe0;
+            m50.p.p14 = D_01B008B0;
+            m50.p.p18 = p6bf0;
+            func_01B0EAC8(m);
+            m->p.p4 = D_01B00D40;
+            m50.p.p0 = p5290;
+            m50.p.p8 = p5130;
+            func_01B0CD80(m);
+            m->p.p4 = D_01B00D40;
+            m50.p.p0 = p52d0;
+            m50.p.p8 = p5130;
+            func_01B0CD80(m);
+            func_01B0A910(D_01B09C20, p5130, p5190, p51f0, p5240, p5290);
+            s4->w2C = 0;
+            s4->state++;
+            /* fallthrough */
+        }
+        case 11: {
+            Msg50 *m = &m50;
+            m50.p.p0 = p7290;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            m->p.p4 = D_01B00D00;
+            m50.p.p0 = D_01B077D0;
+            m->p.p8 = D_01B00AC0;
+            p7290->f20 = 1.0f;
+            p7290->f24 = 1.0f;
+            p7290->f28 = 1.0f;
+            p7290->f2C = 0.08000000566244125f;
+            m50.p.pC = &D_01B07150;
+            m50.p.p10 = D_01B07770;
+            m50.p.p14 = p7290;
+            func_01B16068(m);
+            s4->state++;
+            /* fallthrough */
+        }
+        case 12: {
+            Msg50 *m = &m50;
+            m50.p.p0 = p73e0;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            p73e0->f20 = 1.0f;
+            p73e0->f24 = 1.0f;
+            p73e0->f28 = 1.0f;
+            p73e0->f2C = 0.05f;
+            m50.p.p0 = p73b0;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            m50.be0.p0 = p70b0;
+            m50.be0.w4 = D_01B00850[1];
+            m50.be0.p8 = &p73b0->f20;
+            func_01B108E8(m);
+            m->p.p4 = D_01B00D00;
+            m50.p.p0 = p7d10;
+            {
+                Node30 *t = &D_01B073B0;
+                t->f2C = 1.0f;
+                m->p.p8 = D_01B00AC0;
+                m50.p.pC = t;
+            }
+            m50.p.p10 = D_01B07770;
+            m50.p.p14 = p73e0;
+            func_01B16068(m);
+            s4->state++;
+            /* fallthrough */
+        }
+        case 13: {
+            Msg50 *m = &m50;
+            m50.p.p0 = p7380;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            m50.be0.p0 = p70b0;
+            m50.be0.w4 = D_01B00850[0];
+            m50.be0.p8 = &p7380->f20;
+            func_01B108E8(m);
+            m->p.p4 = D_01B00D00;
+            m50.p.p0 = p7bc0;
+            {
+                Node30 *t = &D_01B07380;
+                t->f2C = 1.0f;
+                m->p.p8 = D_01B00AC0;
+                m50.p.pC = t;
+            }
+            m50.p.p10 = D_01B07770;
+            m50.p.p14 = p73e0;
+            func_01B16068(m);
+            s4->state = 20;
+            goto retry;
+        }
+        case 20:
+            s4->w2C = 0;
+            s4->state = 21;
+            /* fallthrough */
+        case 21:
+            s4->state++;
+            /* fallthrough */
+        case 22: {
+            Msg50 *m = &m50;
+            m50.p.p0 = p72c0;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            m50.p.p0 = D_01B07920;
+            m->p.p4 = D_01B00D00;
+            m->p.p8 = D_01B00AC0;
+            p72c0->f20 = 1.0f;
+            p72c0->f24 = 1.0f;
+            p72c0->f28 = 1.0f;
+            p72c0->f2C = 0.03f;
+            m50.p.pC = &D_01B07150;
+            m50.p.p10 = D_01B07770;
+            m50.p.p14 = p72c0;
+            func_01B16068(m);
+            s4->w2C = 0;
+            s4->state++;
+            /* fallthrough */
+        }
+        case 23:
+            s4->state++;
+            /* fallthrough */
+        case 24:
+            s4->state = 30;
+            goto retry;
+        case 30:
+            s4->state = 31;
+            s4->w2C = 0;
+            /* fallthrough */
+        case 31:
+            s4->w2C = 0;
+            s4->state++;
+            /* fallthrough */
+        case 32: {
+            Msg50 *m = &m50;
+            m50.p.p0 = p6f50;
+            m->p.p4 = D_01B00D40;
+            func_01B0F768(m);
+            p6f50->f20 = 255.0f;
+            p6f50->f24 = 255.0f;
+            p6f50->f28 = 255.0f;
+            p6f50->f2C = 128.0f;
+            p6f50->f30 = 255.0f;
+            p6f50->f34 = 255.0f;
+            p6f50->f38 = 255.0f;
+            p6f50->f3C = 0.0f;
+            m50.p.p0 = p72f0;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            func_002DD0B0(&p72f0->f20, p7150->f20);
+            m50.p.p0 = p7320;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            m50.p.p0 = p7a70;
+            m->p.p4 = D_01B00D00;
+            m->p.p8 = D_01B00AC0;
+            p7320->f20 = 1.0f;
+            p7320->f24 = 1.0f;
+            p7320->f28 = 1.0f;
+            p7320->f2C = 0.048f;
+            m50.p.pC = &D_01B07150;
+            m50.p.p10 = D_01B07770;
+            m50.p.p14 = p7320;
+            func_01B16068(m);
+            m50.i6.p0 = p8ed0;
+            m->i6.p4 = D_01B00D40;
+            m50.i6.p8 = p7a70;
+            m50.i6.pC = D_01B1B42C;
+            m->i6.p10 = D_01B1B400;
+            m->i6.w14 = 10;
+            func_01B19040(m);
+            D_01B09C38 = 10;
+            p73e0->f20 = 1.0f;
+            p73e0->f24 = 1.0f;
+            p73e0->f28 = 1.0f;
+            p73e0->f2C = 0.4f;
+            p7bc0->p140 = &D_01B07150;
+            s4->state++;
+            s4->w2C = 0;
+            /* fallthrough */
+        }
+        case 33:
+            s4->state = 40;
+            goto retry;
+        case 40: {
+            Msg50 *m = &m50;
+            m50.p.p0 = p7410;
+            m->p.p4 = D_01B00D00;
+            func_01B14848(m);
+            m50.p.p0 = p7e60;
+            m->p.p8 = D_01B00AC0;
+            p7410->f20 = 1.0f;
+            p7410->f24 = 1.0f;
+            p7410->f28 = 1.0f;
+            p7410->f2C = 0.12f;
+            m->p.p4 = D_01B00D00;
+            m50.p.pC = D_01B06E10;
+            m50.p.p10 = D_01B07770;
+            m50.p.p14 = p7410;
+            func_01B16068(m);
+            m50.e8.p0 = p7e60;
+            m50.e8.b5 = 0xFF;
+            func_01B160F0(m);
+            m50.i6.p0 = p91d0;
+            m->i6.p4 = D_01B00D40;
+            m50.i6.p8 = p7e60;
+            m50.i6.pC = D_01B1B42C;
+            m->i6.p10 = D_01B1B400;
+            m->i6.w14 = 3;
+            func_01B19040(m);
+            D_01B09C00 = 50;
+            s4->w2C = 0;
+            s4->state++;
+            /* fallthrough */
+        }
+        case 41:
+            s4->state++;
+            /* fallthrough */
+        case 42:
+            s4->state++;
+            /* fallthrough */
+        case 43:
+            s4->w2C = 0;
+            s4->state++;
+            /* fallthrough */
+        case 44:
+            s4->state = 50;
+            goto retry;
+        case 50:
+            s4->state = 51;
+            /* fallthrough */
+        case 51: {
+            Msg50 *m = &m50;
+            func_0014D3F0(7, 1, func_002B49A0(D_01B00848, 5, 0));
+            p7290->f20 = 1.0f;
+            p7290->f24 = 1.0f;
+            p7290->f28 = 1.0f;
+            p7290->f2C = 0.0385f;
+            m50.i6.p0 = D_01B08CD0;
+            m->i6.p4 = D_01B00D40;
+            m50.i6.p8 = D_01B077D0;
+            m50.i6.pC = D_01B1B42C;
+            m->i6.p10 = D_01B1B400;
+            m->i6.w14 = 4;
+            func_01B19040(m);
+            m50.i6.p0 = D_01B09B40;
+            m->i6.p4 = D_01B00D00;
+            m->i6.p8 = D_01B00AC0;
+            m50.i6.pC = &D_01B07150;
+            m50.i6.p10 = D_01B00848;
+            m->i6.w14 = 2;
+            func_01B187D0(m);
+            m50.p.p0 = D_01B09B40;
+            m50.p.p4 = 0;
+            func_01B18798(m);
+            s4->w2C = 0;
+            s4->state++;
+            break;
+        }
+        case 52:
+            if (p7320->f2C > 0.03f) {
+                p7320->f2C -= 0.001f;
+            }
+            if (s4->w2C >= 67) {
+                Msg50 *m = &m50;
+                D_01B09C00 = 60;
+                D_01B09C38 = 30;
+                p73e0->f20 = 1.0f;
+                p73e0->f24 = 1.0f;
+                p73e0->f28 = 1.0f;
+                p73e0->f2C = 0.044999998062849045f;
+                p7d10->p140 = p5290;
+                D_01B09C80 = 400;
+                m70 = p90d0;
+                func_01B19090(&m70);
+                m50.i6.p0 = p90d0;
+                m->i6.p4 = D_01B00D40;
+                m50.i6.p8 = p7d10;
+                m50.i6.pC = D_01B1B42C;
+                m->i6.p10 = D_01B1B400;
+                m->i6.w14 = 6;
+                func_01B19040(m);
+                m50.i6.p0 = D_01B09BB0;
+                m->i6.p4 = D_01B00D00;
+                m->i6.p8 = D_01B00AC0;
+                m50.i6.pC = p5290;
+                m50.i6.p10 = D_01B00848;
+                m->i6.w14 = 5;
+                func_01B187D0(m);
+                m50.p.p0 = D_01B09BB0;
+                m50.p.p4 = 0;
+                func_01B18798(m);
+                s4->state++;
+            }
+            break;
+        case 53:
+            if (p5290->w38 & 1) {
+                m74 = p90d0;
+                func_01B19198(&m74);
+                m78 = p90d0;
+                func_01B19090(&m78);
+                m7C = p7d10;
+                func_01B16160(&m7C);
+                m80 = p7d10;
+                func_01B160B8(&m80);
+                s4->state = 60;
+                goto retry;
+            }
+            break;
+        case 60:
+            s4->state = 61;
+            /* fallthrough */
+        case 61: {
+            Msg50 *m = &m50;
+            p73e0->f20 = 1.0f;
+            p73e0->f24 = 1.0f;
+            p73e0->f28 = 1.0f;
+            p73e0->f2C = 0.28f;
+            func_002DD0B0(&p7380->f20, p5290->f20);
+            p7bc0->p140 = p7380;
+            m84 = p8fd0;
+            func_01B19090(&m84);
+            m50.i6.p0 = p8fd0;
+            m->i6.p4 = D_01B00D40;
+            m50.i6.p8 = p7bc0;
+            m50.i6.pC = D_01B1B42C;
+            m->i6.p10 = D_01B1B400;
+            m50.i6.w14 = 0;
+            func_01B19040(m);
+            m50.i6.p0 = D_01B09B78;
+            m->i6.p4 = D_01B00D00;
+            m50.i6.p8 = p7bc0;
+            m->i6.pC = D_01B00A30;
+            m50.i6.p10 = D_01B00848;
+            m->i6.w14 = 3;
+            func_01B187D0(m);
+            m50.p.p0 = D_01B09B78;
+            m50.p.p4 = 0;
+            func_01B18798(m);
+            s4->w2C = 0;
+            s4->state++;
+            break;
+        }
+        case 62:
+            if (s4->w2C >= 8) {
+                Msg50 *m = &m50;
+                m50.p.p0 = &D_01B06E50;
+                m->p.p4 = D_01B00D40;
+                m50.p.p8 = p7380;
+                m->p.pC = D_01B00AC0;
+                func_01B0F020(m);
+                D_01B06E50.f20 = 64.0f;
+                D_01B06E50.f24 = 64.0f;
+                D_01B06E50.f28 = 64.0f;
+                D_01B06E50.f2C = 0.0f;
+                D_01B06E50.f30 = 128.0f;
+                D_01B06E50.f34 = 128.0f;
+                D_01B06E50.f38 = 128.0f;
+                D_01B06E50.f3C = 64.0f;
+                D_01B06E50.f60 = 1.0f;
+                D_01B06E50.f64 = 0.9f;
+                m50.d8.p0 = &D_01B06E50;
+                m50.d8.w4 = 0;
+                m->d8.f8 = 1.0f / 29.0f;
+                m->d8.fC = 1.0f / 29.0f;
+                func_01B0F6E0(m);
+                s4->w2C = 0;
+                s4->state++;
+            }
+            /* fallthrough */
+        case 63:
+            if (s4->w2C >= 30) {
+                Msg50 *m = &m50;
+                p6f50->f20 = 255.0f;
+                p6f50->f24 = 255.0f;
+                p6f50->f28 = 255.0f;
+                p6f50->f2C = 0.0f;
+                p6f50->f30 = 255.0f;
+                p6f50->f34 = 255.0f;
+                p6f50->f38 = 255.0f;
+                p6f50->f3C = 128.0f;
+                m50.ca8.p0 = p6f50;
+                m->ca8.f4 = 1.0f / 30.0f;
+                m->ca8.w8 = 1;
+                func_01B0F9B0(m);
+                s4->state++;
+            }
+            break;
+        case 64:
+            if (s4->w2C >= 58) {
+                func_001B6BB0(D_01B00918, s4->vec30);
+                func_002DD0B0(p5450->vec16B0, s4->vec40);
+                m88 = p8ed0;
+                func_01B19198(&m88);
+                m8C = p8ed0;
+                func_01B19090(&m8C);
+                s4->state = 70;
+                goto retry;
+            }
+            break;
+        case 70:
+            func_001CE2F0(p70b0->w54, 0);
+            D_01B09C80 = 700;
+            s4->w2C = 0;
+            s4->state++;
+            break;
+        case 71:
+            if (s4->w2C > 0) {
+                m90 = p6e50;
+                func_01B0F678(&m90);
+                m94 = p6e50;
+                func_01B0F0A8(&m94);
+                m98 = p91d0;
+                func_01B19198(&m98);
+                m9C = p91d0;
+                func_01B19090(&m9C);
+                mA0 = p8fd0;
+                func_01B19198(&mA0);
+                mA4 = p8fd0;
+                func_01B19090(&mA4);
+                mA8 = p5290;
+                func_01B0CF28(&mA8);
+                mAC = p5290;
+                func_01B0CE00(&mAC);
+                mB0 = p52d0;
+                func_01B0CF28(&mB0);
+                mB4 = p52d0;
+                func_01B0CE00(&mB4);
+                mB8 = p5130;
+                func_01B0ED70(&mB8);
+                mBC = p5130;
+                func_01B0EB88(&mBC);
+                mC0 = p5190;
+                func_01B0ED70(&mC0);
+                mC4 = p5190;
+                func_01B0EB88(&mC4);
+                mC8 = p51f0;
+                func_01B0EF98(&mC8);
+                mCC = p51f0;
+                func_01B0EE48(&mCC);
+                mD0 = p5240;
+                func_01B0EF98(&mD0);
+                mD4 = p5240;
+                func_01B0EE48(&mD4);
+                s4->state++;
+            }
+            break;
+        case 72:
+            if (s4->w2C >= 2) {
+                Msg50 *m = &m50;
+                p6f50->f20 = 255.0f;
+                p6f50->f24 = 255.0f;
+                p6f50->f28 = 255.0f;
+                p6f50->f2C = 128.0f;
+                p6f50->f30 = 255.0f;
+                p6f50->f34 = 255.0f;
+                p6f50->f38 = 255.0f;
+                p6f50->f3C = 0.0f;
+                m50.ca8.p0 = p6f50;
+                m->ca8.f4 = 0.1f;
+                m->ca8.w8 = 1;
+                func_01B0F9B0(m);
+                func_001C5E90(D_01B00908, -5, 0);
+                p6d50->f6C = 1.0f;
+                p6d50->f68 = 1.0f;
+                p6d50->f64 = 1.0f;
+                p6d50->f60 = 1.0f;
+                p6d50->f38 = 1.0f;
+                p6d50->f34 = 1.0f;
+                p6d50->f30 = 1.0f;
+                m50.d8.p0 = p6d50;
+                m50.d8.w4 = 0;
+                m->d8.f8 = 0.02f;
+                m->d8.fC = 1.0f;
+                func_01B13DA0(m);
+                s4->state++;
+            }
+            break;
+        case 73:
+            if (s4->w2C >= 50) {
+                s4->state = 10000;
+                goto retry;
+            }
+            break;
+        case 10000:
+            D_01B09C00 = 10000;
+            D_01B09C80 = 10000;
+            D_01B09C38 = 10000;
+            mD8 = p7010;
+            func_01B10F98(&mD8);
+            mDC = p7010;
+            func_01B10E90(&mDC);
+            mE0 = arg->p0;
+            func_01B1A098(&mE0);
+            break;
+    }
+
+    s4->w2C++;
+    s4->w28++;
+}
