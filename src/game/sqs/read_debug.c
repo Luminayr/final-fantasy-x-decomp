@@ -64,7 +64,67 @@ int func_00254B90(void)
     return ((int *)GetCD())[12]; /* DEBT(CAST): word 0x30 of the SysVt block */
 }
 
-INCLUDE_ASM("build/ee_asm/game/sqs/read_debug", func_00254BB0);
+extern char D_006A3210[];
+extern char *func_0011A480(void);
+
+int func_00254BB0(int idx)
+{
+    s32 *tbl = (s32 *)func_00254B90();
+    char *src = 0;
+
+    if (tbl != 0 && idx < tbl[0]) {
+        s32 ofs = tbl[idx + 1];
+        s32 next_ofs = tbl[idx + 2];
+        if (next_ofs - ofs > 0) {
+            src = (char *)tbl + ofs;
+        }
+    }
+    if (src != 0) {
+        char *user = func_0011A480();
+        s32 k;
+        s32 dst_i = 0;
+        s32 src_i = 0;
+        s32 j;
+        s32 m;
+
+        for (; D_006A3210[dst_i] = src[src_i], src[src_i] != '\0'; src_i++, dst_i++) {
+            if (src[src_i] == '$' && src[src_i + 1] == 'U' && src[src_i + 2] == 'S' &&
+                src[src_i + 3] == 'E' && src[src_i + 4] == 'R' && src[src_i + 5] == '$') {
+                if (user != 0) {
+                    for (k = 0; ; k++) {
+                        D_006A3210[dst_i++] = user[k];
+                        if (user[k] == '\0') {
+                            break;
+                        }
+                    }
+                    src_i += 5;
+                    dst_i -= 2;
+                }
+            } else {
+                for (j = 0; j < 16; j++) {
+                    if (D_006A3190[j] != 0) {
+                        char *pat = (char *)D_006A3190[j];
+                        for (k = 0; src[src_i + k] != '\0' && pat[k] != '\0' && src[src_i + k] == pat[k]; k++) {
+                        }
+                        if (pat[k] == '\0') {
+                            pat = (char *)D_006A31D0[j];
+                            for (m = 0; ; m++) {
+                                D_006A3210[dst_i++] = pat[m];
+                                if (pat[m] == '\0') {
+                                    break;
+                                }
+                            }
+                            src_i += k - 1;
+                            dst_i -= 2;
+                        }
+                    }
+                }
+            }
+        }
+        src = D_006A3210;
+    }
+    return (int)src;
+}
 
 int CDfileName_PC(int a)
 {
