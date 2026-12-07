@@ -371,7 +371,50 @@ int func_00187D40(void *arg0, int grpIdx, int animIdx, int loop)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_187260", func_00187EA0);
+int func_00187EA0(void *arg0, int id, int a, int b)
+{
+    YiAnimSysFull *s = (YiAnimSysFull *)arg0;
+    u32 t;
+    int i;
+
+    if ((u32)id >= s->w687B8) {
+        BREAK();
+        return 0;
+    }
+    for (i = 0; i < 0x40; i++) {
+        if ((s->ent[i].h0 & 1) && s->ent[i].h6 == id) {
+            return 0;
+        }
+    }
+    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+        t = yiGetFCount();
+    } else {
+        t = yiGetVCount();
+    }
+    for (i = 0; i < 0x40; i++) {
+        if ((s->ent[i].h0 & 1) == 0) {
+            s->dobj[i].h86 = s->dobj[i].h86; /* DEBT(FAKE): no-op self-store, shapes scheduling */
+            s->ent[i].h0 = 5;
+            s->ent[i].w0C = a;
+            s->ent[i].h2 = 0;
+            s->ent[i].h6 = id;
+            s->ent[i].w10 = b;
+            s->ent[i].h8 = 0;
+            s->ent[i].h4 = 4;
+            s->ent[i].w14 = t;
+            s->ent[i].w18 = t;
+            s->ent[i].hA = 0;
+            s->ent[i].p24 = s->ent[i].p24; /* DEBT(FAKE): no-op self-store */
+            s->ent[i].p24 = 0;
+            s->cnt++;
+            break;
+        }
+    }
+    if (i >= 0x40) {
+        BREAK();
+        return 0;
+    }
+}
 
 int func_00188020(void *p, int id, int unused) { /* DEBT(TYPE): funcs.h declares int and a third argument the body ignores */
     R2ResTbl *t = p;
