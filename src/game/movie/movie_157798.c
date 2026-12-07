@@ -303,7 +303,143 @@ typedef union {
         (q_elem).w.w3 = 0; \
     }
 
-INCLUDE_ASM("build/ee_asm/game/movie/movie_157798", func_00157BE8);
+void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm)
+{
+    u32 trig;
+    u32 hist;
+    int sw;
+    int sh;
+
+    trig = TkGetControlerTrigHist(1, 0, 0);
+    hist = TkGetControlerHist(1, 0, 0);
+    if (trig & 0x40) {
+        D_0030D41C ^= 1;
+    }
+    if (hist & 0x80) {
+        if (hist & 0x2000) {
+            D_0030D428++;
+        }
+        if (hist & 0x8000) {
+            D_0030D428--;
+        }
+        if (hist & 0x1000) {
+            D_0030D42C--;
+        }
+        if (hist & 0x4000) {
+            D_0030D42C++;
+        }
+    } else {
+        if (hist & 0x2000) {
+            D_0030D424++;
+        }
+        if (hist & 0x8000) {
+            D_0030D424--;
+        }
+    }
+    if (D_0030D424 < 1) {
+        D_0030D424 = 1;
+    }
+    if (D_0030D424 > 0x400) {
+        D_0030D424 = 0x400;
+    }
+    {
+        int cx = x + 0x780;
+        int cy = y + 0x7C0;
+        sw = (w * D_0030D424) / 256;
+        sh = (h * D_0030D424) / 512;
+        x = cx + D_0030D428;
+        y = cy + D_0030D42C;
+    }
+
+    if (D_0030D41C == 0) {
+        register u64 tex0 __asm__("$6");
+        register int tw __asm__("$7");
+
+        if (!(hist & 0x80)) {
+            if (hist & 0x1000) {
+                D_0030D420++;
+            }
+            if (hist & 0x4000) {
+                D_0030D420--;
+            }
+            if (D_0030D420 < 0) {
+                D_0030D420 = 0;
+            }
+            if (D_0030D420 > 0xFF) {
+                D_0030D420 = 0xFF;
+            }
+        }
+        {
+            register int cond1 __asm__("$3") = (w <= 0x10);
+            register int c1 __asm__("$4");
+            register int cond2 __asm__("$2");
+            register int c2 __asm__("$5");
+            __asm__ volatile("" : "+r"(cond1));
+            c1 = 5;
+            tw = 1;
+            __asm__ volatile("" : "+r"(tw));
+            cond2 = (w <= 0x20);
+            __asm__ volatile("" : "+r"(cond2));
+            if (!cond1) tw = c1;
+            __asm__ volatile("" : "+r"(tw));
+            c2 = 6;
+            if (!cond2) tw = c2;
+        }
+        __asm__ volatile("" : "+r"(tw));
+        { register int cond __asm__("$3") = (w <= 0x40); register int c __asm__("$4"); __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
+        { register int c __asm__("$5") = 8; if (w > 0x80) tw = c; }
+        { register int c __asm__("$4") = 9; if (w > 0x100) tw = c; }
+        { register int c __asm__("$5") = 10; if (w > 0x200) tw = c; }
+
+        tex0 = SCE_GS_SET_TEX0_MOV(tbp0, w / 64, psm, tw, tw, 0, 0, 0, 0, 0, 0, 0);
+        p[0].q = 0;
+        p[0].w.w0 = 0x1000000E;
+        SET_AD(p[1], 0x1000000000000006UL, 0xE);
+        SET_AD(p[2], 0, 0x3F);
+        SET_AD(p[3], tex0, 6);
+        SET_AD(p[4], ((u64)D_0030D420 << 32) | 0x64, 0x42);
+        SET_AD(p[5], 0x20403, 0x47);
+        SET_AD(p[6], 1, 0x49);
+        SET_AD(p[7], 0x60, 0x14);
+        SET_AD(p[8], 0x60AB400000008001UL, 0x413413);
+        SET_UV(p[9], 1, 1);
+        SET_W4(p[10], 0x80, 0x80, 0x80, 0x80);
+        SET_W4(p[11], (x - sw) << 4, (y - sh) << 4, 0xFFFFFF, 0);
+        SET_UV(p[12], w, h);
+        SET_W4(p[13], 0x80, 0x80, 0x80, 0x80);
+        SET_W4(p[14], (sw + x) << 4, (sh + y) << 4, 0xFFFFFF, 0);
+        p[15].q = 0;
+        p[15].w.w0 = 0x70000000;
+    } else {
+        register int tw __asm__("$7");
+
+        int c9 = 9;
+
+        tw = 1;
+        { register int c __asm__("$4") = 5; if (w > 0x10) tw = c; }
+        { register int c __asm__("$5") = 6; tw = (w > 0x20) ? c : tw; }
+        { register int c __asm__("$3") = 7; if (w > 0x40) tw = c; }
+        { register int c __asm__("$4") = 8; if (w > 0x80) tw = c; }
+        if (w > 0x100) tw = c9;
+        if (w > 0x200) tw = 10;
+
+        p[0].q = 0;
+        p[0].w.w0 = 0x1000000B;
+        SET_AD(p[1], 0x1000000000000003UL, 0xE);
+        SET_AD(p[2], 0, 0x3F);
+        SET_AD(p[3], SCE_GS_SET_TEX0_MOV(tbp0, w / 64, psm, tw, tw, 0, 0, 0, 0, 0, 0, 0), 6);
+        SET_AD(p[4], 0x60, 0x14);
+        SET_AD(p[5], 0x608B400000008001UL, 0x413413);
+        SET_UV(p[6], 1, 1);
+        SET_W4(p[7], 0x80, 0x80, 0x80, 0x80);
+        SET_W4(p[8], ((x - sw) + x) << 4, ((y - sh) + y) << 4, 0xFFFFFF, 0);
+        SET_UV(p[9], w, h);
+        SET_W4(p[10], 0x80, 0x80, 0x80, 0x80);
+        SET_W4(p[11], (x + sw) << 4, (y + sh) << 4, 0xFFFFFF, 0);
+        p[12].q = 0;
+        p[12].w.w0 = 0x70000000;
+    }
+}
 
 void func_00158200(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm)
 {
