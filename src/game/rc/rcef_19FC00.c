@@ -1030,7 +1030,108 @@ void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, int a, int b, int c) {
     o->f98 = c;
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/rcef_19FC00", rcefParProc);
+typedef struct RcefParTbl {
+    u8 pad00[0x10];
+    s32 *ids;
+    struct T6_LtRes *res;
+    DataRef **tbl;
+    struct T6_LtGrp *grp;
+} RcefParTbl; /* DEBT(NAME) */
+
+typedef struct RcefPart {
+    u8 pad00[0x60];
+    float len[3];
+    u8 pad6C[4];
+    s16 col[4];
+    u8 pad78[8];
+} RcefPart; /* DEBT(NAME) */
+
+typedef struct RcefPar {
+    u32 flags;
+    RcefParTbl *tbl;
+    s32 idx;
+    void *fC;
+    RcefPart part;
+    void *mtx;
+    float *scale;
+    float *rgba;
+    u8 pad9C[4];
+    float sx, sy, sz;
+} RcefPar; /* DEBT(NAME) */
+
+/* DEBT(TYPE): local views; the shared headers declare these with conflicting element/argument types */
+extern float D_006A3930_m[16] __asm__("D_006A3930");
+extern float D_006A39B0_m[16] __asm__("D_006A39B0");
+extern float D_006A3AB0_m[16] __asm__("D_006A3AB0");
+extern float D_006A3BB0_v[4] __asm__("D_006A3BB0");
+void _pppStartPart_(void *, int, int, int) __asm__("_pppStartPart");
+void pppSetMatrix_(void *) __asm__("pppSetMatrix");
+int _pppRunPart_(void *, int) __asm__("_pppRunPart");
+void _pppAllFreePObject_(void *) __asm__("_pppAllFreePObject");
+float rcVec3fLength_(void *) __asm__("rcVec3fLength");
+
+void rcefParProc(void *b)
+{
+    RcefPar *o = b;
+    HeapMgr *h;
+    RcefParTbl *t;
+    float *s;
+    float *c;
+    int i;
+    RcefPart *pp;
+    struct T6_LtRes *res;
+    DataRef **tbl;
+    struct T6_LtGrp *grp;
+
+    if (o->flags & 1) {
+        t = o->tbl;
+        pp = &o->part;
+        h = D_006A3924;
+        res = t->res;
+        tbl = t->tbl;
+        grp = t->grp;
+        h->res = res;
+        h->tbl = tbl;
+        h->grp = grp;
+        if (!(o->flags & 2)) {
+            D_006A3924 = h;
+            _pppStartPart_(pp, 0x1000, t->ids[o->idx], 1);
+            o->flags |= 2;
+        }
+        pppSetMatrix_(pp);
+        if (o->mtx != 0) {
+            func_002DD0C0(D_006A3930_m, o->mtx);
+        }
+        if ((s = o->scale) != 0) {
+            D_006A3BB0_v[0] = s[0] * o->sx;
+            D_006A3BB0_v[1] = s[1] * o->sy;
+            D_006A3BB0_v[2] = s[2] * o->sz;
+        }
+        if ((c = o->rgba) != 0) {
+            for (i = 0; i < 4; i++) {
+                if (c[i] < 0.0f) {
+                    pp->col[i] = 0;
+                } else {
+                    pp->col[i] = c[i] * 4096.0f;
+                }
+            }
+        }
+        pp->len[0] = rcVec3fLength_(D_006A3930_m);
+        pp->len[1] = rcVec3fLength_(D_006A3930_m + 4);
+        pp->len[2] = rcVec3fLength_(D_006A3930_m + 8);
+        func_002DCE38(D_006A39B0_m, D_006A3970, D_006A3930_m);
+        func_002DCE38(D_006A3AB0_m, D_006A3A70, D_006A39B0_m);
+        /* Self-stores of the heap pointer (likely a heap-select macro): reload deletes them, but the %hi base and its
+           copy stay allocated across the calls (s4/s8 in the frame). */
+        D_006A3924 = D_006A3924;
+        if (_pppRunPart_(pp, 0x30)) {
+            D_006A3924 = D_006A3924;
+            _pppAllFreePObject_(pp);
+            o->flags = 0;
+        }
+    }
+}
+
 
 void rcefAnimeInit(Obj1A1740 *o) {
     func_002EF0D0(o, 0, 0x90);
