@@ -438,9 +438,117 @@ u8 *op_heap_init(u8 *buf, int size)
     return end;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2931B0", op_malloc);
+extern char D_00574590[];
+extern char D_005745B8[];
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2931B0", op_free);
+void *op_malloc(void *a, int size)
+{
+    u8 *heap = (u8 *)a;
+    OpHeapSeg *seg;
+    OpHeapSeg *next_seg;
+    int next;
+    int prev_idx;
+    u8 *start;
+    OpHeapSeg *cur;
+    u8 *end;
+    int i;
+
+    size = (size + 0xF) & 0x0FFFFFF0;
+    seg = (OpHeapSeg *)(heap - 0x10);
+    do {
+        cur = seg;
+        next = cur->u.s.next;
+        if (next != 0) {
+            u8 *cur_end = cur->end;
+            next_seg = (OpHeapSeg *)(heap - (next << 4));
+            if (next_seg->start - cur_end >= size) {
+                prev_idx = (heap - (u8 *)seg) / 16;
+                start = cur_end;
+                end = start + size;
+                goto alloc;
+            }
+            seg = next_seg;
+        } else {
+            prev_idx = (heap - (u8 *)seg) / 16;
+            start = seg->end;
+            if (start + size >= heap) {
+                func_00120108(D_00574590);
+                *(int *)0 = 0;
+            }
+            goto alloc;
+        }
+    } while (1);
+alloc:
+    for (i = 2; ; i++) {
+        seg = (OpHeapSeg *)(heap - (i << 4));
+        if (seg->u.s.prev == 0) {
+            seg->u.s.next = next;
+            seg->end = start + size;
+            seg->u.s.prev = prev_idx;
+            seg->start = start;
+            seg = (OpHeapSeg *)(heap - (prev_idx << 4));
+            seg->u.s.next = i;
+            if (next != 0) {
+                seg = (OpHeapSeg *)(heap - (next << 4));
+                seg->u.s.prev = i;
+            }
+            if (((OpHeapSeg *)heap)[-1].max_idx < i) {
+                ((OpHeapSeg *)heap)[-1].max_idx = i;
+            }
+            ((OpHeapSeg *)heap)[-1].count++;
+            return start;
+        }
+    }
+}
+
+typedef struct OpHeapHdr {
+    u8 *start;
+    u8 *end;
+    s16 prev;
+    s16 next;
+    s16 max_idx;
+    u16 count;
+} OpHeapHdr;
+
+void op_free(void *a, void *ptr)
+{
+    u8 *heap = (u8 *)a;
+    int max_idx;
+    int i;
+    u8 *p;
+    OpHeapSeg *seg;
+    u8 *base;
+    int prev;
+
+    if (ptr == 0) {
+        return;
+    }
+    base = heap;
+    max_idx = ((OpHeapHdr *)base)[-1].max_idx;
+    for (i = 2; i <= max_idx; i++) {
+        seg = (OpHeapSeg *)(base - (i << 4));
+        p = (u8 *)ptr;
+        if (seg->u.link != 0 && seg->start == p) {
+            if (i >= max_idx) {
+                ((OpHeapHdr *)base)[-1].max_idx = max_idx - 1;
+            }
+            prev = seg->u.s.prev;
+            i = seg->u.s.next;
+            ((OpHeapSeg *)(base - (prev << 4)))->u.s.next = i;
+            if (i != 0) {
+                ((OpHeapSeg *)(base - (i << 4)))->u.s.prev = prev;
+            }
+            {
+                u16 cnt = ((OpHeapHdr *)base)[-1].count;
+                seg->u.link = 0;
+                ((OpHeapHdr *)base)[-1].count = cnt - 1;
+            }
+            return;
+        }
+    }
+    func_00120108(D_005745B8);
+    *(void **)0 = ptr;
+}
 
 int func_00293CD8(u8 *p)
 {
