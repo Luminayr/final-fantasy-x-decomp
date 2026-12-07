@@ -454,7 +454,97 @@ void func_00229D58(int x, int y, int chr)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_228B08", func_00229F98);
+extern FlagRec _fr_D_00693960 __asm__("D_00693960");
+extern FlagRec _fr_D_00693978 __asm__("D_00693978");
+extern FlagRec _fr_D_006939A8 __asm__("D_006939A8");
+extern FlagRec _fr_D_006939C0 __asm__("D_006939C0");
+extern s16 _s16_D_006938B8[2] __asm__("D_006938B8");
+
+void func_00229F98(int chr, int x)
+{
+    FlagRec r;
+    register int px __asm__("$16");
+    register int py __asm__("$17");
+    int w;
+    int a;
+
+    r = D_00693948;
+    r.rect[0] += x;
+    func_00226FE0((DrawArgs *)&r);
+
+    r = _fr_D_00693960;
+    r.rect[0] += x;
+    func_00226E90((DrawArgs *)&r);
+
+    r = _fr_D_00693978;
+    r.rect[0] += x;
+    func_00226FC0((DrawArgs *)&r);
+
+    r = D_00693990;
+    r.rect[0] += x;
+    func_00226FE0((DrawArgs *)&r);
+
+    r = _fr_D_006939A8;
+    r.rect[0] += x;
+    func_00226E90((DrawArgs *)&r);
+
+    r = _fr_D_006939C0;
+    r.rect[0] += x;
+    func_00226FC0((DrawArgs *)&r);
+
+    r = D_006939D8;
+    r.rect[0] += x;
+    func_00226F28((DrawArgs *)&r);
+
+    r = D_006939F0;
+    r.rect[0] += x;
+    func_00226F28((DrawArgs *)&r);
+
+    {
+        register int cy __asm__("t0");
+        register int cx __asm__("a1");
+        int msg;
+        func_00226E10(x + _fr_D_00693978.rect[0] + 0x58, _fr_D_00693978.rect[1], 0xD7);
+        func_00226E10(x + _fr_D_006939C0.rect[0] + 0x58, _fr_D_006939C0.rect[1], 0xD7);
+        cy = _fr_D_00693960.rect[1];
+        cx = _fr_D_00693960.rect[0];
+        px = x + cx;
+        px += _s16_D_006938B8[0];
+        py = cy + _s16_D_006938B8[1];
+        msg = func_00220A78(5);
+        {
+            register int a0_arg __asm__("a0") = px;
+            __asm__("" : "+r"(a0_arg) : "r"(msg));
+            func_00226350(a0_arg, py, msg, 0);
+        }
+        cy = _fr_D_006939A8.rect[1];
+        cx = _fr_D_006939A8.rect[0];
+        px = x + cx;
+        px += _s16_D_006938B8[0];
+        py = cy + _s16_D_006938B8[1];
+        func_00226350(px, py, func_00220A78(6), 0);
+        w = TkMenuGetWeapon(chr);
+        cx = _fr_D_00693978.rect[0];
+        cy = _fr_D_00693978.rect[1];
+        {
+            register int wx __asm__("a0") = x + cx;
+            wx += D_006938C0[0];
+            func_00227070(wx, cy + D_006938C0[1], w, 0);
+        }
+        a = TkMenuGetArmor(chr);
+        cx = _fr_D_006939C0.rect[0];
+        cy = _fr_D_006939C0.rect[1];
+        if (a != 0xFF) {
+            func_00227070(x + cx + D_006938C0[0], cy + D_006938C0[1], a, 0);
+        } else {
+            register int ex __asm__("s1") = x + cx;
+            register int ey __asm__("s0") = D_006938C8[1];
+            ex += D_006938C8[0];
+            ey = cy + ey;
+            func_00226350(ex, ey, func_00220A78(0x17), 0);
+        }
+    }
+}
 
 extern s16 _s16_D_006938B8[2] __asm__("D_006938B8");
 extern s16 _s16_D_00693960[2] __asm__("D_00693960");
