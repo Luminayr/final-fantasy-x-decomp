@@ -9,7 +9,178 @@
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/ppp_291120", pppKeOfsPt);
+void func_002DCFD8(Vec4 *dst, Vec4 *src, float k); /* DEBT(NAME): DivVectorXYZ (vdiv reciprocal, xyz only) */
+
+/* DEBT(NAME): local views of include/ffx/t2.h's OmdH / OmdPrimH (t2.h conflicts with this unit's headers) */
+typedef struct OfsPtOmdH { s32 flag; s32 pa, va, na; s16 pc; } OfsPtOmdH;
+typedef struct OfsPtPrimH { s8 flag; s8 ptype; s16 pc; u8 pad4[0xC]; } OfsPtPrimH;
+
+/* DEBT(NAME): OMD primitive records after an OmdPrimH; colour words, then u16 vertex indices */
+typedef struct OmdG3 { u32 col[3]; u16 v[3]; u16 pad; } OmdG3;              /* 0x14 */
+typedef struct OmdGT3 { u32 col[3]; u16 v[3]; u16 pad; u32 uv[3]; } OmdGT3; /* 0x20 */
+typedef struct OmdG4 { u32 col[4]; u16 v[4]; } OmdG4;                       /* 0x18 */
+typedef struct OmdGT4 { u32 col[4]; u16 v[4]; u32 uv[4]; } OmdGT4;          /* 0x28 */
+typedef struct OmdVtx { s16 x, y, z; } OmdVtx;
+
+/* DEBT(NAME): key and work views of pppKeOfsPt */
+typedef struct KeOfsPtKey {
+    int owner;                  /* 0x00 */
+    u8 pad4[0xC];
+    float ofs[3];               /* 0x10 */
+    u8 pad1C[4];
+    float f20[3];               /* 0x20 */
+    u32 id;                     /* 0x2C */
+} KeOfsPtKey;
+
+typedef struct KeOfsPtWork {
+    float ofs[3];               /* 0x00 */
+    float padC;
+    Vec4 center;                /* 0x10 */
+    float f20[3];               /* 0x20 */
+    float f2C;                  /* 0x2C: zeroed by the constructor; not read here */
+} KeOfsPtWork;
+
+/* DEBT(NAME): mean face centre of an OMD model; one caller */
+static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
+{
+    Vec4 sum;
+    Vec4 c;
+    OfsPtPrimH *g;
+    OfsPtPrimH *next;
+    OmdVtx *vb;
+    int left;
+    int i;
+
+    c.w = 0.0f;
+    sum.x = sum.y = sum.z = sum.w = 0.0f;
+    g = (OfsPtPrimH *)((u8 *)h + h->pa);
+    vb = (OmdVtx *)((u8 *)h + h->va);
+    left = h->pc;
+    if (left > 0) {
+        do {
+            next = g + 1;
+            switch (g->ptype) {
+            case 0: {
+                OmdG3 *p = (OmdG3 *)(g + 1);
+
+                for (i = 0; i < g->pc; i++, p++) {
+                    c.x = (float)vb[p->v[0]].x;
+                    c.y = (float)vb[p->v[0]].y;
+                    c.z = (float)vb[p->v[0]].z;
+                    c.x += (float)vb[p->v[1]].x;
+                    c.y += (float)vb[p->v[1]].y;
+                    c.z += (float)vb[p->v[1]].z;
+                    c.x += (float)vb[p->v[2]].x;
+                    c.y += (float)vb[p->v[2]].y;
+                    c.z += (float)vb[p->v[2]].z;
+                    func_002DCFD8(&c, &c, 3.0f);
+                    func_002DD020(&sum, &sum, &c);
+                }
+                next = (OfsPtPrimH *)p;
+                break;
+            }
+            case 2: {
+                OmdGT3 *p = (OmdGT3 *)(g + 1);
+
+                for (i = 0; i < g->pc; i++, p++) {
+                    c.x = (float)vb[p->v[0]].x;
+                    c.y = (float)vb[p->v[0]].y;
+                    c.z = (float)vb[p->v[0]].z;
+                    c.x += (float)vb[p->v[1]].x;
+                    c.y += (float)vb[p->v[1]].y;
+                    c.z += (float)vb[p->v[1]].z;
+                    c.x += (float)vb[p->v[2]].x;
+                    c.y += (float)vb[p->v[2]].y;
+                    c.z += (float)vb[p->v[2]].z;
+                    func_002DCFD8(&c, &c, 3.0f);
+                    func_002DD020(&sum, &sum, &c);
+                }
+                next = (OfsPtPrimH *)p;
+                break;
+            }
+            case 4: {
+                OmdG4 *p = (OmdG4 *)(g + 1);
+
+                for (i = 0; i < g->pc; i++, p++) {
+                    c.x = (float)vb[p->v[0]].x;
+                    c.y = (float)vb[p->v[0]].y;
+                    c.z = (float)vb[p->v[0]].z;
+                    c.x += (float)vb[p->v[1]].x;
+                    c.y += (float)vb[p->v[1]].y;
+                    c.z += (float)vb[p->v[1]].z;
+                    c.x += (float)vb[p->v[2]].x;
+                    c.y += (float)vb[p->v[2]].y;
+                    c.z += (float)vb[p->v[2]].z;
+                    c.x += (float)vb[p->v[3]].x;
+                    c.y += (float)vb[p->v[3]].y;
+                    c.z += (float)vb[p->v[3]].z;
+                    func_002DCFD8(&c, &c, 4.0f);
+                    func_002DD020(&sum, &sum, &c);
+                }
+                next = (OfsPtPrimH *)p;
+                break;
+            }
+            case 6: {
+                OmdGT4 *p = (OmdGT4 *)(g + 1);
+
+                for (i = 0; i < g->pc; i++, p++) {
+                    c.x = (float)vb[p->v[0]].x;
+                    c.y = (float)vb[p->v[0]].y;
+                    c.z = (float)vb[p->v[0]].z;
+                    c.x += (float)vb[p->v[1]].x;
+                    c.y += (float)vb[p->v[1]].y;
+                    c.z += (float)vb[p->v[1]].z;
+                    c.x += (float)vb[p->v[2]].x;
+                    c.y += (float)vb[p->v[2]].y;
+                    c.z += (float)vb[p->v[2]].z;
+                    c.x += (float)vb[p->v[3]].x;
+                    c.y += (float)vb[p->v[3]].y;
+                    c.z += (float)vb[p->v[3]].z;
+                    func_002DCFD8(&c, &c, 4.0f);
+                    func_002DD020(&sum, &sum, &c);
+                }
+                next = (OfsPtPrimH *)p;
+                break;
+            }
+            default:
+                break;
+            }
+            left -= g->pc;
+            g = next;
+        } while (left > 0);
+    }
+    if (h->pc > 0) {
+        func_002DCFD8(&sum, &sum, h->pc);
+    }
+    sum.w = 1.0f;
+    func_002DD0B0(out, &sum);
+}
+
+void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, ScriptCtx *ctx)
+{
+    KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
+    OfsPtOmdH *h;
+
+    if (D_006A3BC4 != 0) {
+        return;
+    }
+    if (base->owner != key->owner) {
+        return;
+    }
+    if (base->owner == 0) {
+        if (key->id == 0xFFFF) {
+            return;
+        }
+        h = (OfsPtOmdH *)D_006A3924->res[key->id].shape; /* DEBT(CAST): the shape is an OMD model */
+        KeOfsPtCenter(&w->center, h);
+    }
+    w->ofs[0] += key->ofs[0];
+    w->ofs[1] += key->ofs[1];
+    w->ofs[2] += key->ofs[2];
+    w->f20[0] = key->f20[0];
+    w->f20[1] = key->f20[1];
+    w->f20[2] = key->f20[2];
+}
 
 void func_002918F0(char *base, ScriptCtx *ctx) {
     Wkf0f4f8f2C *w = SLOT_WORK(Wkf0f4f8f2C, base, ctx, 0);
