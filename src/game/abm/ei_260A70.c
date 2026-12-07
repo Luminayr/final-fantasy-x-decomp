@@ -998,7 +998,33 @@ void func_00262C40(int i, int a, int b, int c, int d) {
     w->f32 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_260A70", func_00262C90);
+void func_00262C90(ChrWork *w)
+{
+    int t;
+    int d;
+
+    if (++w->f32 >= 4) {
+        w->rect1[0] = w->a.rect[0];
+        w->rect1[1] = w->a.rect[1];
+        w->rect1[2] = w->a.rect[2];
+        w->rect1[3] = w->a.rect[3];
+        w->f14 = w->f10;
+        w->f16 = w->f12;
+        w->f34 = 0;
+    } else {
+        t = ((3 - w->f32) << 16) / 4;
+        d = (s16)w->rect2[0] - (s16)w->a.rect[0];
+        w->rect1[0] = w->a.rect[0] + ((d * t) >> 16);
+        d = (s16)w->rect2[1] - (s16)w->a.rect[1];
+        w->rect1[1] = w->a.rect[1] + ((d * t) >> 16);
+        d = (s16)w->rect2[2] - (s16)w->a.rect[2];
+        w->rect1[2] = w->a.rect[2] + ((d * t) >> 16);
+        d = (s16)w->rect2[3] - (s16)w->a.rect[3];
+        w->rect1[3] = w->a.rect[3] + ((d * t) >> 16);
+        w->f14 = ((s16)w->rect1[2] + 15) / 16;
+        w->f16 = ((s16)w->rect1[3] + 15) / 20;
+    }
+}
 
 void func_00262DC8(int slot)
 {
