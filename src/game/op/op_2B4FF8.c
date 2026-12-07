@@ -588,7 +588,69 @@ void func_002B59B8(float *m, float *x, float *y, int n)
 
 double func_002E9290(double);
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B4FF8", op_spline_xyz_table);
+void op_spline_xyz_table(float *tbl, float *pts, int n)
+{
+    int sz;
+    float *buf;
+    float *mx;
+    float *my;
+    float *mz;
+    float *p;
+    float *q;
+    int i;
+
+    sz = ((n + 3) & 0xFC) * 4;
+    mx = tbl + n;
+    my = mx + n;
+    mz = my + n;
+    buf = func_002B3888(sz);
+    tbl[0] = 0.0f;
+    p = pts;
+    for (i = 1; i < n; i++) {
+        float dx = p[4] - p[0];
+        float dy = p[5] - p[1];
+        float dz = p[6] - p[2];
+        double prev = tbl[i - 1];
+        p += 4;
+        tbl[i] = prev + func_002E9290(dx * dx + dy * dy + dz * dz);
+    }
+    if (tbl[n - 1] != 0.0f) {
+        for (i = 1; i < n; i++) {
+            tbl[i] /= tbl[n - 1];
+        }
+    } else {
+        for (i = 1; i < n; i++) {
+            tbl[i] = 0.0f;
+        }
+    }
+    p = pts;
+    q = buf;
+    for (i = 0; i < n; i++) {
+        *q = *p;
+        q++;
+        p += 4;
+    }
+    func_002B59B8(mx, tbl, buf, n);
+    p = pts;
+    p += 1;
+    q = buf;
+    for (i = 0; i < n; i++) {
+        *q = *p;
+        q++;
+        p += 4;
+    }
+    func_002B59B8(my, tbl, buf, n);
+    p = pts;
+    p += 2;
+    q = buf;
+    for (i = 0; i < n; i++) {
+        *q = *p;
+        q++;
+        p += 4;
+    }
+    func_002B59B8(mz, tbl, buf, n);
+    func_002B39C0(sz);
+}
 
 float func_002B5EC0(float t, float *y, float *x, float *m, int n)
 {
