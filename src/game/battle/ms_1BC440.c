@@ -230,7 +230,81 @@ void MsDebugFullCommand(void) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1BC440", func_001BCE30);
+void func_001BCE30(void) {
+    register int dummy_a1 __asm__("$5");
+    register int i __asm__("$9") = 0;
+    SaveData *s = &D_003194D0;
+    register int c99 __asm__("$11") = 99;
+    register u8 *b_arr __asm__("$13") = s->b40CC;
+    register u16 *h_arr __asm__("$24") = s->h3ECC;
+    register SaveData *s2 __asm__("$15") = s;
+    register int j __asm__("$6");
+    register int next_i __asm__("$10");
+
+    __asm__("" : "=r"(dummy_a1));
+    __asm__("" : "+r"(i), "+r"(s), "+r"(c99) : "r"(dummy_a1));
+    __asm__("" : "+r"(b_arr), "+r"(h_arr), "+r"(s2));
+    do {
+        register u32 h0 __asm__("$2") = s->h3ECC[0];
+        register int id __asm__("$8") = 0x2000 + i;
+        __asm__("" : "+r"(h0), "+r"(id));
+        if (h0 == (u32)id) {
+            s->b40CC[0] = c99;
+            __asm__("" : "+r"(i));
+            next_i = i + 1;
+        } else {
+            register u16 *h_arr2 __asm__("$4");
+            j = 0;
+            next_i = i + 1;
+            __asm__("" : "+r"(next_i), "+r"(j));
+            j++;
+            __asm__("" : "+r"(j), "+r"(s2));
+            h_arr2 = s2->h3ECC;
+            __asm__("" : "+r"(h_arr2));
+            {
+inner_loop:
+                {
+                    register int tmp __asm__("$2") = j << 1;
+                    register int off __asm__("$7");
+                    register int cond __asm__("$2");
+                    register u16 *p __asm__("$3");
+                    register u32 val __asm__("$2");
+                    __asm__("" : "+r"(tmp));
+                    off = tmp;
+                    __asm__("" : "+r"(off));
+                    cond = (j < 0x70);
+                    if (!cond) {
+                        goto after_inner;
+                    }
+                    p = (u16 *)((u8 *)off + (u32)h_arr2);
+                    __asm__("" : "+r"(p));
+                    val = *p;
+                    if (val != (u32)id) {
+                        goto inner_cont;
+                    }
+                }
+                {
+                    register u8 *q __asm__("$2") = (u8 *)j + (u32)b_arr;
+                    __asm__("" : "+r"(q));
+                    *q = c99;
+                    goto after_inner;
+                }
+inner_cont:
+                j++;
+                goto inner_loop;
+            }
+        }
+after_inner:
+        if (i >= 0) {
+            register u8 *bp __asm__("$3") = (u8 *)i + (u32)b_arr;
+            register u16 *hp __asm__("$2") = (u16 *)((u8 *)(i << 1) + (u32)h_arr);
+            __asm__("" : "+r"(bp), "+r"(hp));
+            *hp = id;
+            *bp = c99;
+        }
+        i = next_i;
+    } while (i < 0x70);
+}
 
 void func_001BCED0(void) {
     int i;
