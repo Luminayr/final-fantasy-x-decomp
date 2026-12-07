@@ -221,7 +221,7 @@ void func_01B0C300(ArgC300 *arg)
 {
     u8 pad10[0x40];
     float vec1[4];
-    u8 pad50[0x20];
+    u8 pad50[0x10];
     WorkC300 *w = arg->work;
     CharObj *p4AF0 = &D_01B04AF0;
     FadeObj *p4330 = &D_01B04330;
@@ -253,35 +253,39 @@ loop:
 
         func_0014D3F0(7, 2, func_002B49A0(D_01B00960, 5, 0));
 
-        v0 = &D_01B04F70;
-        v1 = v0 + 1;
-        ct = &D_01B04C80;
-
-        call_func_01B13488(v0, D_01B00F70);
-        v0->x = ct->x;
-        v0->y = ct->y + 5.0f;
-        v0->z = ct->z + 45.0f;
-        v0->w = 1.0f;
-
-        call_func_01B13FF0(p51B0, D_01B00F70);
-        p51B0->x = -6144;
-        p51B0->y = 0;
-        p51B0->z = 0;
-
-        call_func_01B13488(v1, D_01B00F70);
-        call_func_01B14CA8(D_01B05750, D_01B00F70, D_01B05600, v0, p51B0, v1);
-
-        call_func_01B0FA30(&D_01B04B90_0, D_01B00F70, D_01B00B84, 0);
-        call_func_01B0F330(&D_01B04B90_1, D_01B05750);
-        call_func_01B0F5D0(&D_01B04B90_2, 176);
-        call_func_01B0F138(&D_01B04B90_3, &v1->x);
-        call_func_01B0F288(&D_01B04B90_4, 0);
         {
-            s32 c1 = 1;
-            __asm__("" : "+r"(c1));
-            call_func_01B0F1A8(&D_01B04B90_5, c1);
+            u8 pad90[0x10];
+            (void)pad90;
+            v0 = &D_01B04F70;
+            v1 = v0 + 1;
+            ct = &D_01B04C80;
+
+            call_func_01B13488(v0, D_01B00F70);
+            v0->x = ct->x;
+            v0->y = ct->y + 5.0f;
+            v0->z = ct->z + 45.0f;
+            v0->w = 1.0f;
+
+            call_func_01B13FF0(p51B0, D_01B00F70);
+            p51B0->x = -6144;
+            p51B0->y = 0;
+            p51B0->z = 0;
+
+            call_func_01B13488(v1, D_01B00F70);
+            call_func_01B14CA8(D_01B05750, D_01B00F70, D_01B05600, v0, p51B0, v1);
+
+            call_func_01B0FA30(&D_01B04B90_0, D_01B00F70, D_01B00B84, 0);
+            call_func_01B0F330(&D_01B04B90_1, D_01B05750);
+            call_func_01B0F5D0(&D_01B04B90_2, 176);
+            call_func_01B0F138(&D_01B04B90_3, &v1->x);
+            call_func_01B0F288(&D_01B04B90_4, 0);
+            {
+                s32 c1 = 1;
+                __asm__("" : "+r"(c1));
+                call_func_01B0F1A8(&D_01B04B90_5, c1);
+            }
+            func_00298F38(ptr_char(&D_01B04B90_6)->p58);
         }
-        func_00298F38(ptr_char(&D_01B04B90_6)->p58);
 
         call_func_01B16560(&D_01B04810, D_01B00F70, D_01B00CA0, D_01B00D00, D_01B00CD0);
         D_01B04810.p150 = ptr_char(&D_01B04B90_7)->p58;
