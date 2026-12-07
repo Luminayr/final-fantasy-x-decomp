@@ -450,7 +450,7 @@ void Ch_ModelCreateEffectPacket(Chr *chr, s32 index, s32 value)
 
     entry = &chr->ents[index];
     CALL_func_00123878_INT(entry->w08, entry->w04);
-    D_003036A8 = D_0057EA08 ? chr->w6EC : 0;
+    D_003036A8 = D_0057EA08 ? (s32)chr->w6EC : 0;
     func_0010B6D0(chr);
     Ch_EffectPacketSetPtr(value);
     Ch_EffectPacketCreateMain(entry);
@@ -572,7 +572,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
         D_003036A8 = 0;
         return pkt;
     }
-    D_003036A8 = chr->w6EC;
+    D_003036A8 = (s32)chr->w6EC;
     if (D_003036A8 != 0) {
         t = (V0TexUpload *)chr->w6F0;
         first = -1;
@@ -715,7 +715,7 @@ Pkt16 *func_0010BE38(Chr *chr, Pkt16 *pkt)
         D_003036A8 = 0;
         return pkt;
     }
-    D_003036A8 = chr->w6EC;
+    D_003036A8 = (s32)chr->w6EC;
     if (D_003036A8 != 0) {
         Ch_TextureSetImageBase(chr, 1, 0x3400);
         D_0057EAE9 = 1;

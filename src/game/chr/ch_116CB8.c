@@ -226,7 +226,7 @@ s32 func_00117340(void)
 
 s32 func_00117350(void)
 {
-    return D_0057F6B0;
+    return (s32)D_0057F6B0;
 }
 
 s32 func_00117360(void)
@@ -239,7 +239,57 @@ s32 func_00117370(void)
     return D_0057F6C0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_116CB8", Ch_TextureReMapping);
+void Ch_ClutEnable(Chr *chr, int v);
+
+/* DEBT(CAST): ChrParamSub only models part of the block, TexSubHdr is the full layout */
+void Ch_TextureReMapping(Chr *chr)
+{
+    TexSubHdr *s = (TexSubHdr *)chr->param->sub14;
+    u8 *work;
+    s32 i;
+    s32 n;
+    u16 ntex;
+
+    if (s == 0 || s->h10 < 0x1029) {
+        return;
+    }
+    work = chr->work6E8;
+    if (work == 0) {
+        return;
+    }
+    i = s->h04 * 32;
+    n = (u16)(s16)s->h08 * 0x70; /* DEBT(FAKE): (u16)chr->h6F4 * 0x70 read back before the stores */
+    chr->w6F0 = (s32)(work + i);
+    chr->h6F4 = s->h08;
+    chr->h6FC = s->h0C;
+    ntex = s->h04;
+    D_0057F6B4 = chr->w6F0;
+    chr->w6EC = work;
+    D_0057F6B0 = (void *)(n + chr->w6F0);
+    chr->w6F8 = (s32)D_0057F6B0;
+    chr->w700 = ntex;
+    n = 0;
+    for (i = 0; i < s->h08; i++) {
+        func_001170E8((int *)&s->pairs[i], (V0TexUpload *)D_0057F6B4 + i);
+        n += ((V0TexUpload *)D_0057F6B4)[i].h66;
+    }
+    chr->h6F6 = n;
+    n = 0;
+    for (i = 0; i < s->h0C; i++) {
+        func_001170A8(&s->ents[i], (V0TexUpload *)D_0057F6B0 + i);
+        n += ((V0TexUpload *)D_0057F6B0)[i].h66;
+    }
+    chr->h6FE = n;
+    for (i = 0; i < s->h04; i++) {
+        func_00117140((u8 *)s->w14 + i * 16, work + i * 0x20);
+    }
+    if (chr->b714) {
+        Ch_ClutEnable(chr, 1);
+    }
+    if (s->h10 >= 0x1126) {
+        chr->w708 = s->w20;
+    }
+}
 
 u16 Ch_TextureGetNbImage(Chr *chr)
 {

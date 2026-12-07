@@ -276,13 +276,15 @@ struct Chr {
     s32 w6E0;
     s32 w6E4;
     u8 *work6E8; /* DEBT(NAME): allocation used by Ch_TextureReMapping. */
-    s32 w6EC; /* DEBT(NAME): optional state copied to D_003036A8. */
+    u8 *w6EC; /* DEBT(NAME): optional state copied to D_003036A8. */
     s32 w6F0;
     s16 h6F4;
-    u8 pad6F6[0x2];
+    s16 h6F6;
     s32 w6F8;
     s16 h6FC;
-    u8 pad6FE[0xA];
+    s16 h6FE;
+    s32 w700;
+    u8 pad704[0x4];
     s32 w708;
     s32 w70C;
     R0Rec16 *p710;

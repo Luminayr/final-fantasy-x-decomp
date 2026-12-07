@@ -286,7 +286,7 @@ extern s8 D_0057F680;
 extern s8 D_0057F682;
 extern s8 D_0057F683;
 extern s8 D_0057F6A0;
-extern s32 D_0057F6B0;
+extern void *D_0057F6B0;
 extern s32 D_0057F6B4;
 extern s32 D_0057F6B8;
 extern s32 D_0057F6BC;
