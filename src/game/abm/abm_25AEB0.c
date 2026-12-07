@@ -435,7 +435,131 @@ void func_0025B6E8(ChrWork *w, int ofs)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025BE90);
+typedef void (*AbmChrCbFn)(ChrWork *w, ChrSub *sub, int idx);
+
+/* DEBT(CAST): lpamng bytes 0x11570-0x11572 (fade state) are not modeled in GlobalWork */
+#define LPAM_U8(ofs) (((u8 *)lpamng)[ofs])
+
+void func_0025BE90(void)
+{
+    int n143; /* DEBT(FAKE): 0x8F in a variable so 0x8F / 5 is not folded */
+    ChrWork *w = D_006A391C;
+    int t0;
+    int t1;
+    int t2;
+    int t3;
+    int wrap0;
+    int wrap1;
+    int i;
+    int v;
+    int x;
+    int y;
+
+    if (D_006A3600 != 0) {
+        t0 = 0x52;
+        t1 = 0x76;
+        t2 = 0xFD;
+        t3 = 0x119;
+    } else {
+        t0 = 0x3F;
+        t1 = 0x5F;
+        t2 = 0x14E;
+        t3 = 0x15A;
+    }
+    x = t0;
+    n143 = 0x8F;
+    y = t1;
+    wrap0 = (0x200 - x) - x;
+    wrap1 = (0x200 - y) - y;
+    for (i = 0; i < 12; i++, w++) {
+        if (w->f23 == 0) {
+            continue;
+        }
+        if (i == 7) {
+            if (LPAM_U8(0x11572) != 0) {
+                if (LPAM_U8(0x11570) == 0) {
+                    v = (LPAM_U8(0x11571) * x) / 4 + x / 5;
+                } else {
+                    v = ((3 - LPAM_U8(0x11571)) * x) / 4 + x / 5;
+                }
+            } else {
+                v = t0;
+                if (LPAM_U8(0x11570) != 0) v = 0;
+            }
+            if (v > 0) {
+                func_0025B6E8(w, v - t0);
+            }
+            if (v < t0) {
+                func_0025B6E8(w, wrap0 + v);
+            }
+        } else if (i == 8) {
+            if (LPAM_U8(0x11572) != 0) {
+                if (LPAM_U8(0x11570) == 0) {
+                    v = (LPAM_U8(0x11571) * 0x8F) / 4 + n143 / 5;
+                } else {
+                    v = ((3 - LPAM_U8(0x11571)) * 0x8F) / 4 + n143 / 5;
+                }
+            } else {
+                v = (LPAM_U8(0x11570) != 0) ? 0 : 0x8F;
+            }
+            if (v > 0) {
+                func_0025B6E8(w, v - 0x8F);
+            }
+            if (v < 0x8F) {
+                func_0025B6E8(w, v + 0xE2);
+            }
+        } else if (i == 6) {
+            if (LPAM_U8(0x11572) != 0) {
+                if (LPAM_U8(0x11570) == 0) {
+                    v = (LPAM_U8(0x11571) * y) / 4 + y / 5;
+                } else {
+                    v = ((3 - LPAM_U8(0x11571)) * y) / 4 + y / 5;
+                }
+            } else {
+                v = t1;
+                if (LPAM_U8(0x11570) != 0) v = 0;
+            }
+            if (v > 0) {
+                func_0025B6E8(w, v - t1);
+            }
+            if (v < t1) {
+                func_0025B6E8(w, wrap1 + v);
+            }
+        } else if (i == 9) {
+            func_0025B6E8(w, (LPAM_U8(0x11570) != 0) ? t2 : 0);
+        } else if (i == 10) {
+            v = 0;
+            if (LPAM_U8(0x11570) != 0) {
+                if (FFXGetLang() == 0 && func_001BD360() == 0) {
+                    v = 0x129;
+                } else {
+                    v = t3;
+                }
+            }
+            func_0025B6E8(w, v);
+        } else if (i == 11) {
+            v = 0x177;
+            func_0025B6E8(w, (LPAM_U8(0x11570) != 0) ? v : 0);
+        } else {
+            func_0025B6E8(w, 0);
+        }
+    }
+
+    {
+        ChrWork *base = D_006A391C;
+        int id = base[12].a.req.id;
+
+        if (id >= 0) {
+            ChrWork *c = &base[id];
+            ChrSub *sub = &c->sub[c->f18];
+
+            if (c->f3C != 0) {
+                ((AbmChrCbFn)c->f3C)(c, sub, c->f18);
+            }
+        }
+    }
+}
+
 
 void func_0025C2B0(void) {
     int out;
