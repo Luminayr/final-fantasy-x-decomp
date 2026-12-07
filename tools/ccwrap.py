@@ -14,10 +14,11 @@ by any amount of other rodata.
 Any other .rdata block (string literal, float constant, non-table data) is left in plain `.rodata`;
 configure.py cannot place it, so this wrapper fails the build with a clear message instead.
 """
-import os, re, subprocess, sys, tempfile, json, struct
+import atexit, os, re, shutil, subprocess, sys, tempfile, json, struct
 
 cc, src, out, *flags = sys.argv[1:]
 tmp = tempfile.mkdtemp()
+atexit.register(shutil.rmtree, tmp, True)   # the permuter calls this thousands of times a minute
 s = os.path.join(tmp, "x.s")
 subprocess.run([cc, "-S", *flags, src, "-o", s], check=True)
 lines = open(s).read().split("\n")
