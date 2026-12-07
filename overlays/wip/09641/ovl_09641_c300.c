@@ -350,6 +350,7 @@ loop:
             e = D_01B066D0;
             id = D_01B00B78;
             for (i = 0; i < 2; i++, vi++, vx += 12, n++, e++, id++) {
+                __asm__("" : : "r"(i));
                 call_func_01B13488(vi, D_01B00F70);
                 call_func_01B0F528(&D_01B04B90_9, *id, vx);
                 vx[3] = 1.0f;
