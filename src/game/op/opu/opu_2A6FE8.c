@@ -1427,7 +1427,287 @@ int func_002AA6C8(int res, int start, int n)
     return total * 16 + (0x110 + n * 0x70);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", opus_encount4_init);
+float func_002B3E38(float, float);
+
+void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *pc)
+{
+    u8 *w = (u8 *)p_arg;
+    u8 *p = w + 0x110;
+    float *vbuf;
+    register int i __asm__("$21");
+    int idx;
+
+    *(s32 *)(w + 0x0) = pc[4];
+    *(u16 *)(w + 0x4) = pc[2];
+    *(u16 *)(w + 0x6) = pc[3];
+    *(float *)(w + 0xE8) = -65536.0f;
+    *(float *)(w + 0xE4) = -65536.0f;
+    *(float *)(w + 0xE0) = -65536.0f;
+    *(float *)(w + 0xF8) = 65536.0f;
+    *(float *)(w + 0xF4) = 65536.0f;
+    *(float *)(w + 0xF0) = 65536.0f;
+    *(void **)(w + 0x10) = p324;
+    *(void **)(w + 0x14) = sub;
+    *(float *)(w + 0x100) = 0.0f;
+
+    vbuf = (float *)(p + *(u16 *)(w + 6) * 0x70);
+    idx = *(u16 *)(w + 4);
+    i = 0;
+    if (*(u16 *)(w + 6) != 0) {
+        register u32 lim __asm__("$2");
+        do {
+        register u8 *mdl __asm__("$18");
+        register u32 nv1_u __asm__("$8");
+        register s16 *vp __asm__("$6");
+        register float sx __asm__("$f2");
+        register float sy __asm__("$f5");
+        register float sz __asm__("$f3");
+        float cx, cy, cz;
+        register int j __asm__("$7");
+        register int i_next __asm__("$23");
+
+        p[0] = 1;
+        p[1] = 0;
+        *(u16 *)(p + 2) = 0;
+        mdl = op_oef2_a_get(res, 4, idx);
+
+        {
+            register u32 voff __asm__("$2");
+            register s32 nv1_sh __asm__("$3");
+            sz = 0.0f;
+            nv1_u = *(u16 *)(mdl + 0x12);
+            j = 0;
+            voff = *(u32 *)(mdl + 8);
+            sy = sz;
+            __asm__("" : "+r"(voff));
+            nv1_sh = (s32)nv1_u << 16;
+            __asm__("" : "+r"(nv1_sh), "+r"(voff));
+            *(u8 **)(p + 4) = mdl;
+            vp = (s16 *)(mdl + voff);
+            __asm__("" : "+r"(vp), "+r"(nv1_sh), "+f"(sz));
+            sx = sz;
+            if (nv1_sh > 0) {
+                i_next = i + 1;
+                do {
+                    register s32 tmp __asm__("$5");
+                    register float f0 __asm__("$f0");
+                    register float f1 __asm__("$f1");
+                    register s32 lim __asm__("$2");
+                    register s32 cond __asm__("$2");
+                    tmp = vp[0];
+                    __asm__("" : "+r"(tmp), "+r"(j));
+                    j++;
+                    __asm__("" : "+r"(j), "+r"(nv1_sh));
+                    lim = nv1_sh >> 16;
+                    __asm__("" : "+r"(lim), "+r"(tmp));
+                    f0 = (float)tmp;
+                    __asm__("" : "+f"(f0), "+r"(j));
+                    cond = (j < lim);
+                    __asm__("" : "+r"(cond), "+r"(vp));
+                    tmp = vp[1];
+                    __asm__("" : "+r"(tmp));
+                    f1 = (float)tmp;
+                    __asm__("" : "+f"(f1), "+f"(f0));
+                    tmp = vp[2];
+                    __asm__("" : "+r"(tmp), "+f"(f0));
+                    sx += f0;
+                    __asm__("" : "+f"(sx), "+f"(sy), "+r"(vp));
+                    vp += 3;
+                    __asm__("" : "+r"(vp), "+r"(tmp));
+                    f0 = (float)tmp;
+                    __asm__("" : "+f"(f0), "+f"(f1));
+                    sy += f1;
+                    sz += f0;
+                    if (!cond) {
+                        break;
+                    }
+                } while (1);
+                __asm__("" : "+r"(nv1_u));
+            } else {
+                i_next = i + 1;
+                __asm__("" : "+r"(nv1_u));
+            }
+        }
+        {
+            register s32 nv1_s __asm__("$2");
+            nv1_s = (s16)nv1_u;
+            __asm__("" : "+r"(nv1_s));
+            cx = sx / (float)nv1_s;
+            cy = sy / (float)nv1_s;
+            cz = sz / (float)nv1_s;
+        }
+        *(float *)(p + 0x10) = cx;
+        *(float *)(p + 0x68) = cy;
+        *(float *)(p + 0x18) = cz;
+        *(float *)(p + 0x14) = cy;
+
+        if (*(float *)(w + 0xE0) < cx) {
+            *(float *)(w + 0xE0) = cx;
+        }
+        if (*(float *)(w + 0xE0) < cy) {
+            *(float *)(w + 0xE4) = cy;
+        }
+        if (*(float *)(w + 0xE0) < cz) {
+            *(float *)(w + 0xE8) = cz;
+        }
+        if (*(float *)(w + 0xF0) > cx) {
+            *(float *)(w + 0xF0) = cx;
+        }
+        if (*(float *)(w + 0xF0) > cy) {
+            *(float *)(w + 0xF4) = cy;
+        }
+        if (*(float *)(w + 0xF0) > cz) {
+            *(float *)(w + 0xF8) = cz;
+        }
+
+        *(float *)(p + 0x64) = op_deg_get((float *)(p + 0x60), 0.0f, 0.0f, cx, cz);
+        if (*(float *)(w + 0x100) < *(float *)(p + 0x60)) {
+            *(float *)(w + 0x100) = *(float *)(p + 0x60);
+        }
+
+        {
+            register u32 voff2 __asm__("$2") = *(u32 *)(mdl + 8);
+            register s32 nv2_sh __asm__("$3") = *(u16 *)(mdl + 0x12);
+            register u32 noff __asm__("$8");
+            register u32 nn_raw __asm__("$4");
+            __asm__("" : "+r"(voff2));
+            vp = (s16 *)(mdl + voff2);
+            nv2_sh <<= 16;
+            j = 0;
+            *(void **)(p + 8) = vbuf;
+            if (nv2_sh > 0) {
+                noff = *(u32 *)(mdl + 0xC);
+                __asm__("" : "+r"(noff));
+                nn_raw = *(u16 *)(mdl + 0x14);
+                do {
+                    register s32 tmp __asm__("$5");
+                    register float fx __asm__("$f2");
+                    register float fy __asm__("$f5");
+                    register float fz __asm__("$f3");
+                    register float f1 __asm__("$f1");
+                    register float f0 __asm__("$f0");
+                    register s32 lim __asm__("$2");
+                    register s32 cond __asm__("$2");
+                    tmp = vp[0];
+                    __asm__("" : "+r"(tmp), "+r"(j));
+                    j++;
+                    __asm__ volatile("" : "+r"(j));
+                    f0 = 1.0f;
+                    __asm__("" : "+f"(f0), "+r"(j), "+r"(nv2_sh));
+                    lim = nv2_sh >> 16;
+                    __asm__("" : "+r"(lim), "+r"(tmp));
+                    fx = (float)tmp;
+                    __asm__("" : "+f"(fx), "+r"(j));
+                    cond = (j < lim);
+                    __asm__("" : "+r"(cond), "+r"(vp));
+                    tmp = vp[1];
+                    __asm__("" : "+r"(tmp));
+                    fy = (float)tmp;
+                    __asm__("" : "+f"(fy), "+f"(fx));
+                    tmp = vp[2];
+                    __asm__("" : "+r"(tmp), "+f"(fx));
+                    fx = fx - cx;
+                    __asm__ volatile("" : "+f"(fx));
+                    *(volatile float *)(vbuf + 3) = f0;
+                    __asm__ volatile("" : "+r"(vp));
+                    vp += 3;
+                    __asm__("" : "+r"(vp), "+r"(tmp));
+                    fz = (float)tmp;
+                    __asm__("" : "+f"(fz), "+f"(fy), "+f"(fx));
+                    f1 = fy - cy;
+                    __asm__("" : "+f"(f1), "+f"(fx));
+                    *(volatile float *)(vbuf + 0) = fx;
+                    __asm__ volatile("" : "+f"(fz));
+                    f0 = fz - cz;
+                    __asm__("" : "+f"(f0), "+f"(f1));
+                    vbuf[1] = f1;
+                    vbuf[2] = f0;
+                    vbuf += 4;
+                    if (!cond) {
+                        break;
+                    }
+                } while (1);
+                __asm__("" : "+r"(nn_raw));
+            } else {
+                noff = *(u32 *)(mdl + 0xC);
+                __asm__("" : "+r"(noff));
+                nn_raw = *(u16 *)(mdl + 0x14);
+                __asm__("" : "+r"(nn_raw));
+            }
+
+            {
+                register s32 nn_sh __asm__("$2");
+                register float *dst __asm__("$3");
+                register s32 nn_s __asm__("$4");
+                nn_sh = (s32)(nn_raw << 16);
+                dst = vbuf;
+                nn_s = nn_sh >> 16;
+                __asm__("" : "+r"(dst), "+r"(nn_s));
+                *(void **)(p + 0xC) = dst;
+                __asm__("" : "+r"(nn_s) : : "memory");
+                if (nn_s > 0) {
+                    register s16 *vp3 __asm__("$2") = (s16 *)(mdl + noff);
+                    register float scale __asm__("$f4") = 1.0f / 4096.0f;
+                    register s32 cnt __asm__("$7");
+                    register float one __asm__("$f6");
+                    __asm__("" : "+r"(vp3), "+f"(scale), "+r"(nn_s));
+                    cnt = nn_s;
+                    __asm__ volatile("" : "+r"(cnt), "+f"(scale));
+                    one = 1.0f;
+                    __asm__("" : "+r"(cnt), "+f"(one));
+                    do {
+                        register s32 tmp __asm__("$5");
+                        register float fx __asm__("$f2");
+                        register float fy __asm__("$f5");
+                        register float fz __asm__("$f3");
+                        register float f1 __asm__("$f1");
+                        register float f0 __asm__("$f0");
+                        tmp = vp3[0];
+                        __asm__("" : "+r"(tmp), "+r"(cnt));
+                        cnt--;
+                        __asm__("" : "+r"(cnt), "+r"(tmp));
+                        fx = (float)tmp;
+                        tmp = vp3[1];
+                        __asm__("" : "+r"(tmp));
+                        fy = (float)tmp;
+                        tmp = vp3[2];
+                        __asm__("" : "+r"(tmp));
+                        fx = fx * scale;
+                        __asm__ volatile("" : "+f"(fx));
+                        *(volatile float *)(dst + 3) = one;
+                        __asm__ volatile("" : "+r"(vp3));
+                        vp3 += 3;
+                        __asm__("" : "+r"(vp3), "+r"(tmp), "+r"(dst));
+                        fz = (float)tmp;
+                        __asm__("" : "+f"(fz), "+f"(fy), "+f"(fx));
+                        f1 = fy * scale;
+                        __asm__("" : "+f"(f1), "+f"(fx));
+                        *(volatile float *)(dst + 0) = fx;
+                        __asm__ volatile("" : "+f"(fz));
+                        f0 = fz * scale;
+                        __asm__("" : "+f"(f0), "+f"(f1));
+                        dst[1] = f1;
+                        dst[2] = f0;
+                        dst += 4;
+                    } while (cnt != 0);
+                }
+                vbuf = dst;
+            }
+        }
+
+        MMI_SQ_ZERO(0, p + 0x20);
+        MMI_SQ_ZERO(0, p + 0x30);
+        MMI_SQ_ZERO(0, p + 0x40);
+        *(float *)(p + 0x50) = func_002B3E38(16.0f, 0.5f);
+        i = i_next;
+        *(float *)(p + 0x54) = func_002B3E38(16.0f, 0.5f);
+        *(float *)(p + 0x58) = func_002B3E38(16.0f, 0.5f);
+        p += 0x70;
+        idx++;
+        lim = *(u16 *)(w + 6);
+        } while (i < (int)lim);
+    }
+}
 
 extern float func_002B3DB0(float);
 extern float eff_sin_t[];
