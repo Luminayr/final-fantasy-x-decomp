@@ -60,12 +60,11 @@ typedef struct {
     float f28;
     float f2C;
     u8 pad30[0xC0];
-    /* 0xF0 = 0x7430 */
     u8 padF0[0x20];
-    float f110;     /* 0x7430 + 0x20 */
-    float f114;     /* 0x7430 + 0x24 */
-    float f118;     /* 0x7430 + 0x28 */
-    float f11C;     /* 0x7430 + 0x2C */
+    float f110;
+    float f114;
+    float f118;
+    float f11C;
 } Obj7340;
 
 typedef struct {
@@ -82,7 +81,6 @@ typedef struct {
     float f34;
     float f38;
     u8 pad3C[0x44];
-    /* 0x80 = 0x7260 = 0x7230 + 0x30 */
     float f80[4];
 } Obj71E0;
 
@@ -150,69 +148,227 @@ extern void func_01B16360(void *);
 extern void func_01B1A390(void *);
 
 typedef union {
-    struct {
-        void *p0;
-        void *p4;
-        void *p8;
-        void *pC;
-        void *p10;
-        void *p14;
-    } p;
-    struct {
-        void *p0;
-        void *p4;
-        s32 w8;
-        u8 bC;
-    } c1;
-    struct {
-        void *p0;
-        void *p4;
-        float f8;
-    } f1;
-    struct {
-        void *p0;
-        float f4;
-        s32 w8;
-        s32 wC;
-    } f2;
-    struct {
-        void *p0;
-        void *p4;
-        s32 w8;
-        s32 wC;
-        u8 b10;
-        u8 pad11[3];
-        float f14;
-    } d728;
-    struct {
-        u8 pad00[0x10];
-        void *p0;
-        void *p4;
-        void *p8;
-        void *pC;
-        void *p10;
-        void *p14;
-    } m80;
-} Msg70;
+    struct { void *p0; void *p4; } p;
+    float f[2];
+} Msg2;
+typedef union {
+    struct { void *p0; void *p4; void *p8; } p;
+    float f[3];
+} Msg3;
+typedef union {
+    struct { void *volatile p0; void *p4; void *volatile p8; } p;
+    float f[3];
+} Msg3V;
+typedef union {
+    struct { void *p0; void *p4; void *p8; void *pC; void *p10; void *p14; } p;
+    s32 w[6];
+} Msg6;
+typedef struct { void *p0; void *p4; void *p8; void *pC; void *p10; void *p14; } Msg6_80;
+typedef struct { void *p0; void *p4; s32 w8; u8 bC; } MsgC1;
+typedef struct { void *p0; void *p4; float f8; } MsgF1;
+typedef struct { void *p0; float f4; s32 w8; s32 wC; } MsgF2;
+typedef struct { void *p0; void *p4; s32 w8; s32 wC; u8 b10; u8 pad[3]; float f14; } MsgD728;
+
+static inline void call_110e8(void *p0, void *p4, s32 w8, u8 bC) {
+    MsgC1 m; MsgC1 *mp = &m;
+    register void *ra0 __asm__("$4");
+    mp->p4 = p4; __asm__ volatile("");
+    ra0 = mp; __asm__("" : "+r"(ra0)); __asm__ volatile("");
+    m.p0 = p0; __asm__ volatile("");
+    m.w8 = w8;
+    m.bC = bC;
+    func_01B110E8(ra0);
+}
+static inline void call_14b40(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m; m.p.p0 = p0; mp->p.p4 = p4; func_01B14B40(mp);
+}
+static inline void call_14b40_v(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m; *(void *volatile *)&m.p.p0 = p0; mp->p.p4 = p4; func_01B14B40(mp);
+}
+static inline void call_10f60(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m;
+    register void *rv0 __asm__("$2") = p4;
+    register void *ra0 __asm__("$4");
+    __asm__("" : "+r"(rv0)); __asm__ volatile("");
+    m.p.p0 = p0; __asm__ volatile("");
+    ra0 = mp; __asm__("" : "+r"(ra0)); __asm__ volatile("");
+    m.p.p4 = rv0;
+    func_01B10F60(ra0);
+}
+static inline void call_10f60_p(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m; m.p.p0 = p0; mp->p.p4 = p4; func_01B10F60(mp);
+}
+static inline void call_156a8_v(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m; *(void *volatile *)&m.p.p0 = p0; mp->p.p4 = p4; func_01B156A8(mp);
+}
+static inline void call_15010_v(void *p0, void *p4, void *p8) {
+    Msg3 m; Msg3 *mp = &m; *(void *volatile *)&m.p.p0 = p0; *(void *volatile *)&mp->p.p4 = p4; m.p.p8 = p8; func_01B15010(mp);
+}
+static inline void call_11078(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m; m.p.p0 = p0; m.p.p4 = p4; func_01B11078(mp);
+}
+static inline void call_16360_80(void *p0, void *p4, void *p8, void *pC, void *p10, void *p14) {
+    Msg6_80 m;
+    register void **m80 __asm__("$2") = &m.p0;
+    register void *r3 __asm__("$3") = p8;
+    m.pC = pC; m.p0 = p0; m80[2] = r3; m.p10 = p10; m80[1] = p4; m80[5] = p14;
+    func_01B16360(m80);
+}
+static inline void call_16360_7790(Obj7760Elem *p7790, void *p4, void *pC, void *p10, void *p14) {
+    Msg6 m; Msg6 *mp = &m;
+    register s32 rv0 __asm__("$2");
+    register u8 *rv1 __asm__("$3");
+    register u8 *ra1 __asm__("$5");
+    register void *ra0 __asm__("$4");
+    m.p.pC = pC; __asm__ volatile("");
+    rv0 = -0x2000; __asm__("" : "+r"(rv0)); __asm__ volatile("");
+    rv1 = (u8 *)0x01B10000; __asm__("" : "+r"(rv1)); __asm__ volatile("");
+    mp->p.p14 = p14; __asm__ volatile("");
+    p7790->w24 = rv0; __asm__ volatile("");
+    rv1 -= 0x7F10; __asm__("" : "+r"(rv1)); __asm__ volatile("");
+    p7790->w20 = 0; __asm__ volatile("");
+    ra1 = (u8 *)0x01B00000; __asm__("" : "+r"(ra1)); __asm__ volatile("");
+    p7790->w28 = 0; __asm__ volatile("");
+    ra1 += 0x7FA0; __asm__("" : "+r"(ra1)); __asm__ volatile("");
+    m.p.p0 = rv1; __asm__ volatile("");
+    ra0 = mp; __asm__("" : "+r"(ra0)); __asm__ volatile("");
+    mp->p.p4 = p4;
+    m.p.p8 = ra1;
+    m.p.p10 = p10;
+    func_01B16360(ra0);
+}
+static inline void call_13e88(void *p0, void *p4) {
+    Msg2 m; Msg2 *mp = &m; m.p.p0 = p0; mp->p.p4 = p4; func_01B13E88(mp);
+}
+static inline void call_13fb8(void *p0, void *p4, float f8) {
+    MsgF1 m; MsgF1 *mp = &m;
+    register void *ra0 __asm__("$4") = mp;
+    __asm__("" : "+r"(ra0));
+    m.p0 = p0;
+    m.p4 = p4; __asm__ volatile("");
+    mp->f8 = f8;
+    func_01B13FB8(ra0);
+}
+static inline void call_0d728(void *p0, void *p4, s32 w8, s32 wC, u8 b10, float f14) {
+    MsgD728 m; MsgD728 *mp = &m;
+    register float ff __asm__("$f0") = f14;
+    register s32 rv0 __asm__("$2") = w8;
+    register void *ra0 __asm__("$4");
+    __asm__("" : "+f"(ff), "+r"(rv0)); __asm__ volatile("");
+    ra0 = mp; __asm__("" : "+r"(ra0)); __asm__ volatile("");
+    mp->p4 = p4;
+    m.w8 = rv0;
+    m.b10 = b10; __asm__ volatile("");
+    *(float volatile *)&mp->f14 = ff;
+    m.p0 = p0; __asm__ volatile("");
+    m.wC = wC;
+    func_01B0D728(ra0);
+}
+static inline void call_0d3c0(void *p0, void *p4, void *p8) {
+    Msg3 m; Msg3 *mp = &m; m.p.p0 = p0; mp->p.p4 = p4; m.p.p8 = p8; func_01B0D3C0(mp);
+}
+static inline void call_15010_a(void) {
+    Msg3 m; Msg3 *mp = &m;
+    register u8 *ra2 __asm__("$6");
+    register u8 *ra3 __asm__("$7");
+    register u8 *rv0 __asm__("$2");
+    ra2 = (u8 *)0x01B00000; __asm__("" : "+r"(ra2)); __asm__ volatile("");
+    ra3 = (u8 *)0x01B00000; __asm__("" : "+r"(ra3)); __asm__ volatile("");
+    ra2 += 0x6BE0; __asm__("" : "+r"(ra2)); __asm__ volatile("");
+    ra3 += 0x7190; __asm__("" : "+r"(ra3)); __asm__ volatile("");
+    rv0 = (u8 *)0x01B00000; __asm__("" : "+r"(rv0)); __asm__ volatile("");
+    m.p.p8 = ra2; __asm__ volatile("");
+    rv0 += 0x0D00; __asm__("" : "+r"(rv0)); __asm__ volatile("");
+    m.p.p0 = ra3; __asm__ volatile("");
+    *(void *volatile *)&mp->p.p4 = rv0; __asm__ volatile("");
+    func_01B15010(mp);
+}
+static inline void call_15010(void *p0, void *p4, void *p8) {
+    Msg3 m; Msg3 *mp = &m; m.p.p0 = p0; mp->p.p4 = p4; m.p.p8 = p8; func_01B15010(mp);
+}
+static inline void call_0e4c0(void *p0, void *p4, float f8) {
+    MsgF1 m; MsgF1 *mp = &m; mp->p4 = p4; mp->f8 = f8; m.p0 = p0; func_01B0E4C0(mp);
+}
+static inline void call_0e090(void *p0, void *p4) {
+    Msg2 m; m.p.p0 = p0; m.p.p4 = p4; func_01B0E090(&m);
+}
+static inline void call_0dff0(void *p0, void *p4) {
+    Msg2 m; m.p.p0 = p0; m.p.p4 = p4; func_01B0DFF0(&m);
+}
+static inline void call_0e010(void *p0, void *p4) {
+    Msg2 m; m.p.p0 = p0; m.p.p4 = p4; func_01B0E010(&m);
+}
+static inline void do_400_init(Obj71E0 *p71e0, u8 *p7430, Obj7760Elem *p7790, u8 *p5310, Obj52D0 *p52d0, float *vec40) {
+    MsgF2 m;
+    register float f0 __asm__("$f0");
+    register void *ms0 __asm__("$16");
+    register float f1 __asm__("$f1");
+    register float *ra1 __asm__("$5");
+    register s32 rv0 __asm__("$2");
+    register s32 rv1 __asm__("$3");
+    register void *ra0 __asm__("$4");
+    f0 = -80.0f; __asm__("" : "+f"(f0)); __asm__ volatile("");
+    ms0 = &m; __asm__("" : "+r"(ms0)); __asm__ volatile("");
+    f1 = -14.0f; __asm__("" : "+f"(f1)); __asm__ volatile("");
+    ra1 = vec40; __asm__("" : "+r"(ra1)); __asm__ volatile("");
+    p71e0->f38 = f0; __asm__ volatile("");
+    rv0 = -0x3000; __asm__("" : "+r"(rv0)); __asm__ volatile("");
+    *(float *)(p7430 + 0x24) = f1; __asm__ volatile("");
+    rv1 = 0x1000; __asm__("" : "+r"(rv1)); __asm__ volatile("");
+    *(float *)(p7430 + 0x28) = 0.0f; __asm__ volatile("");
+    ra0 = ms0; __asm__("" : "+r"(ra0)); __asm__ volatile("");
+    *(float *)(p7430 + 0x20) = 0.0f; __asm__ volatile("");
+    p7790->w20 = rv0; __asm__ volatile("");
+    p7790->w24 = rv1; __asm__ volatile("");
+    p7790->w28 = 0; __asm__ volatile("");
+    ((Msg2 *)ms0)->p.p4 = ra1; __asm__ volatile("");
+    p71e0->f30 = 0.0f; __asm__ volatile("");
+    p71e0->f34 = 0.0f; __asm__ volatile("");
+    vec40[0] = 0.0f; __asm__ volatile("");
+    vec40[1] = 0.0f; __asm__ volatile("");
+    vec40[2] = 0.0f; __asm__ volatile("");
+    m.p0 = p5310;
+    func_01B0E2E0(ra0);
+    m.p0 = p5310;
+    ((MsgF2 *)ms0)->f4 = 786.0f;
+    m.w8 = 0;
+    m.wC = 0;
+    func_01B0E430(ms0);
+    m.p0 = p5310;
+    ((Msg2 *)&m)->p.p4 = 0;
+    func_01B0E250(ms0);
+    __asm__("" : : "r"(p71e0), "r"(p71e0), "r"(p71e0), "r"(p71e0), "r"(p71e0), "r"(p71e0));
+    __asm__("" : : "r"(p7790), "r"(p7790), "r"(p7790), "r"(p5310), "r"(p5310));
+    m.p0 = p5310;
+    ((Msg2 *)&m)->p.p4 = p52d0;
+    func_01B0DFF0(ms0);
+}
+static inline void call_0e430(void *p0, float f4, s32 w8, s32 wC) {
+    MsgF2 m; MsgF2 *mp = &m; m.p0 = p0; mp->f4 = f4; m.w8 = w8; m.wC = wC; func_01B0E430(mp);
+}
+static inline void call_0e250(void *p0, void *p4) {
+    Msg2 m; m.p.p0 = p0; m.p.p4 = p4; func_01B0E250(&m);
+}
+static inline void call_0e0a8_f(void *p0, float f4) {
+    MsgF2 m; MsgF2 *mp = &m; m.p0 = p0; mp->f4 = f4; func_01B0E0A8(mp);
+}
+static inline void call_0e0a8(void *p0, void *p4) {
+    Msg2 m; m.p.p0 = p0; m.p.p4 = p4; func_01B0E0A8(&m);
+}
 
 void func_01B0B008(ArgB008 *s0)
 {
     float mat00[16];
     float vec40[4];
     u8 pad50[0x20];
-    Msg70 m70;
-    s32 cntA0;
-    void *mA4;
-    void *mA8;
-    void *mAC;
-    Obj71E0 *p71e0 = &D_01B071E0;
     u8 *p7430 = D_01B07430;
-    u8 *p70a0 = D_01B070A0;
+    Obj71E0 *p71e0 = &D_01B071E0;
     Fog6D40 *p6d40 = &D_01B06D40;
+    u8 *p70a0 = D_01B070A0;
+    Obj52D0 *p52d0 = &D_01B052D0;
     u8 *p5310 = D_01B05310;
     Obj7760Elem *p7760 = &D_01B07760[0];
     Obj7760Elem *p7790 = p7760 + 1;
-    Obj52D0 *p52d0 = &D_01B052D0;
     Obj7340 *p7340 = &D_01B07340;
     Obj7230 *p7190 = &D_01B07190;
     Obj80F0 *p80f0 = &D_01B080F0;
@@ -230,155 +386,133 @@ void func_01B0B008(ArgB008 *s0)
         break;
 
     case 410: {
-        Msg70 *m = &m70;
         u8 *list;
         s32 i;
-        m->c1.p4 = D_01B00D20;
-        m70.c1.p0 = p70a0;
-        m70.c1.w8 = D_01B0090C;
-        m70.c1.bC = 0;
-        func_01B110E8(m);
-        func_01B0A880(D_01B09DD0, p70a0);
-        m70.p.p0 = p7340;
-        m->p.p4 = D_01B00D20;
-        func_01B14B40(m);
-        m70.p.p0 = p70a0;
-        m70.p.p4 = p7430 - 0xD0;
-        func_01B10F60(m);
-        p7340->f2C = 1.0f;
-        m70.p.p0 = p7760;
-        m->p.p4 = D_01B00D20;
-        func_01B156A8(m);
-        m70.p.p0 = p70a0;
-        m70.p.p4 = &p7760->w20;
-        func_01B11078(m);
+        register float f1_0 __asm__("$f20");
+        register float m40 __asm__("$f21");
         {
-            void **m80 = &m70.m80.p0;
-            m70.m80.pC = p7340;
-            m70.m80.p0 = p7fa0;
-            m80[2] = D_01B00AC0;
-            m70.m80.p10 = p7760;
-            m80[1] = D_01B00D20;
-            m80[5] = D_01B00A60;
-            func_01B16360(m80);
+            register s32 dummy_v1 __asm__("$3");
+            s32 w90c;
+            __asm__ volatile("" : "=r"(dummy_v1));
+            w90c = D_01B0090C;
+            __asm__ volatile("" : : "r"(dummy_v1));
+            call_110e8(p70a0, D_01B00D20, w90c, 0);
         }
-        m70.p.p0 = p6d40;
-        m->p.p4 = D_01B00D60;
-        func_01B13E88(m);
-        p6d40->f30 = 0.5f;
-        p6d40->f6C = 0.5f;
-        p6d40->f68 = 0.5f;
-        p6d40->f64 = 0.5f;
-        p6d40->f60 = 0.5f;
-        p6d40->f38 = 0.5f;
-        p6d40->f34 = 0.5f;
-        m70.f1.p0 = p6d40;
-        m70.f1.p4 = 0;
-        m->f1.f8 = 1.0f;
-        func_01B13FB8(m);
-        m->d728.p4 = D_01B00D20;
-        m70.d728.w8 = D_01B0090C;
-        m70.d728.b10 = 0;
-        m->d728.f14 = -112.0f;
-        m70.d728.p0 = p5450;
-        m70.d728.wC = 0;
-        func_01B0D728(m);
+        f1_0 = 1.0f;
+        m40 = -40.0f;
+        func_01B0A880(D_01B09DD0, p70a0);
+        call_14b40(p7340, D_01B00D20);
+        call_10f60(p70a0, p7430 - 0xD0);
+        *(float volatile *)&p7340->f2C = f1_0;
+        call_156a8_v(p7760, D_01B00D20);
+        call_11078(p70a0, &p7760->w20);
+        call_16360_80(p7fa0, D_01B00D20, D_01B00AC0, p7340, p7760, D_01B00A60);
+        call_13e88(p6d40, D_01B00D60);
+        *(float volatile *)&p6d40->f30 = 0.5f;
+        *(float volatile *)&p6d40->f6C = 0.5f;
+        *(float volatile *)&p6d40->f68 = 0.5f;
+        *(float volatile *)&p6d40->f64 = 0.5f;
+        *(float volatile *)&p6d40->f60 = 0.5f;
+        *(float volatile *)&p6d40->f38 = 0.5f;
+        *(float volatile *)&p6d40->f34 = 0.5f;
+        call_13fb8(p6d40, 0, f1_0);
+        call_0d728(p5450, D_01B00D20, D_01B0090C, 0, 0, -112.0f);
         func_01B0ACA8(D_01B09BD8, p5450);
-        m70.p.p0 = p6e00;
-        m->p.p4 = D_01B00D20;
-        m70.p.p8 = p5450;
-        func_01B0D3C0(m);
-        m70.p.p8 = D_01B06BE0;
-        m70.p.p0 = p7190;
-        m->p.p4 = D_01B00D00;
-        func_01B15010(m);
-        p7190->f30[0] = -0.55f;
-        p7190->f30[2] = -0.1f;
-        p7190->f30[1] = 15.0f;
-        m70.p.p0 = p7430;
-        m->p.p4 = D_01B00D20;
-        func_01B14B40(m);
-        *(float *)(p7430 + 0x20) = -10.0f;
-        *(float *)(p7430 + 0x24) = -18.0f;
-        *(float *)(p7430 + 0x28) = D_01B1B6E8;
-        *(float *)(p7430 + 0x2C) = 1.0f;
-        m70.p.p0 = p7790;
-        m->p.p4 = D_01B00D20;
-        func_01B156A8(m);
-        m70.p.pC = p7430;
-        m->p.p14 = D_01B00A60;
-        p7790->w24 = -0x2000;
-        p7790->w20 = 0;
-        p7790->w28 = 0;
-        m70.p.p0 = p80f0;
-        m->p.p4 = D_01B00D20;
-        m70.p.p8 = p7fa0;
-        m70.p.p10 = p7790;
-        func_01B16360(m);
-        m70.p.p0 = p7230;
-        m->p.p4 = D_01B00D20;
-        m70.p.p8 = p7fa0;
-        func_01B15010(m);
-        p7230->f30[0] = *(float *)(p7430 + 0x20);
-        p7230->f30[1] = *(float *)(p7430 + 0x24);
-        p7230->f30[2] = *(float *)(p7430 + 0x28);
-        m70.p.p0 = p71e0;
-        m->p.p4 = D_01B00D20;
-        m70.p.p8 = p80f0;
-        func_01B15010(m);
-        m->f1.p4 = D_01B00D20;
-        m->f1.f8 = 786.0f;
+        call_0d3c0(p6e00, D_01B00D20, p5450);
+        call_15010_a();
+        {
+            register float f1 __asm__("$f1") = -0.55f;
+            register u8 *q7190 __asm__("$2");
+            register float f2 __asm__("$f2");
+            register float f0 __asm__("$f0");
+            __asm__("" : "+f"(f1)); __asm__ volatile("");
+            q7190 = (u8 *)0x01B00000; __asm__("" : "+r"(q7190)); __asm__ volatile("");
+            f2 = 15.0f; __asm__("" : "+f"(f2)); __asm__ volatile("");
+            q7190 += 0x7190; __asm__("" : "+r"(q7190)); __asm__ volatile("");
+            f0 = -0.1f; __asm__("" : "+f"(f0));
+            *(float volatile *)&((Obj7230 *)q7190)->f30[0] = f1;
+            *(float volatile *)&((Obj7230 *)q7190)->f30[2] = f0;
+            *(float volatile *)&((Obj7230 *)q7190)->f30[1] = f2;
+        }
+        call_14b40_v(p7430, D_01B00D20);
+        {
+            float f28 = D_01B1B6E8;
+            register float f1 __asm__("$f1") = -10.0f;
+            register float f0 __asm__("$f0") = -18.0f;
+            __asm__("" : "+f"(f1), "+f"(f0), "+f"(f28));
+            *(float volatile *)(p7430 + 0x20) = f1;
+            *(float volatile *)(p7430 + 0x24) = f0;
+            *(float volatile *)(p7430 + 0x28) = f28;
+            *(float volatile *)(p7430 + 0x2C) = f1_0;
+        }
+        call_156a8_v(p7790, D_01B00D20);
+        call_16360_7790(p7790, D_01B00D20, p7430, p7790, D_01B00A60);
+        call_15010(p7230, D_01B00D20, p7fa0);
+        {
+            register float f2 __asm__("$f2") = *(float volatile *)(p7430 + 0x20);
+            register float f0 __asm__("$f0") = *(float volatile *)(p7430 + 0x24);
+            register float f1 __asm__("$f1") = *(float volatile *)(p7430 + 0x28);
+            *(float volatile *)&p7230->f30[0] = f2;
+            *(float volatile *)&p7230->f30[1] = f0;
+            *(float volatile *)&p7230->f30[2] = f1;
+        }
+        call_15010_v(p71e0, D_01B00D20, p80f0);
         p71e0->f30 = 0.0f;
         p71e0->f34 = 0.0f;
-        p71e0->f38 = -40.0f;
-        m70.f1.p0 = p5310;
-        func_01B0E4C0(m);
-        m70.p.p0 = p5310;
-        m70.p.p4 = 0;
-        func_01B0E090(m);
-        m70.p.p0 = p5310;
-        m70.p.p4 = p7230;
-        func_01B0DFF0(m);
-        m70.p.p0 = p5310;
-        m70.p.p4 = p71e0;
-        func_01B0E010(m);
-        p7230->f30[2] = 11.155029296875f;
-        p7230->f30[0] = -2.04531002044677734375f;
-        p7230->f30[1] = -35.2983856201171875f;
-        p7230->p40 = p7fa0;
-        p80f0->b14C = 0;
-        *(float *)(p7430 + 0x24) = -14.0f;
-        *(float *)(p7430 + 0x28) = 0.0f;
-        p71e0->f38 = -40.0f;
-        *(float *)(p7430 + 0x20) = 0.0f;
+        p71e0->f38 = m40;
+        call_0e4c0(p5310, D_01B00D20, 786.0f);
+        call_0e090(p5310, 0);
+        call_0dff0(p5310, p7230);
+        call_0e010(p5310, p71e0);
+        {
+            register float f0 __asm__("$f0") = 11.155029296875f;
+            register float f3 __asm__("$f3");
+            register float f1 __asm__("$f1");
+            register float f2 __asm__("$f2");
+            *(float volatile *)&p7230->f30[2] = f0;
+            f3 = -2.04531002044677734375f;
+            f1 = -35.2983856201171875f;
+            *(u8 volatile *)&p80f0->b14C = 0;
+            f2 = -14.0f;
+            p7230->f30[0] = f3;
+            p7230->f30[1] = f1;
+            *(float *)(p7430 + 0x20) = 0.0f;
+            *(float *)(p7430 + 0x24) = f2;
+            *(float *)(p7430 + 0x28) = 0.0f;
+            p71e0->f38 = m40;
+            *(void *volatile *)&p7230->p40 = p7fa0;
+        }
         p7790->w20 = -0x3000;
         p7790->w24 = 0x1000;
         p7790->w28 = 0;
         p71e0->f30 = 0.0f;
         p71e0->f34 = 0.0f;
-        list = func_001E4F58(0x10, &cntA0);
-        for (i = 0; i < cntA0; list++, i++) {
-            s32 id = *list;
-            if (id != D_01B0090C) {
-                s32 n = p5450->count;
-                s32 j;
-                for (j = 0; j < n; j++) {
-                    if (id == ((Elem5450 *)((u8 *)p5450 + j * 0x290))->w104) {
-                        goto next_chr;
+        {
+            s32 cntA0;
+            list = func_001E4F58(0x10, &cntA0);
+            for (i = 0; i < cntA0; list++, i++) {
+                s32 id = *list;
+                if (id != D_01B0090C) {
+                    s32 n = p5450->count;
+                    s32 j;
+                    for (j = 0; j < n; j++) {
+                        if (id == ((Elem5450 *)((u8 *)p5450 + j * 0x290))->w104) {
+                            goto next_chr;
+                        }
+                    }
+                    switch (func_001B4E18(id)) {
+                    case 0x106A:
+                    case 0x10F8:
+                    case 0x10FA:
+                        break;
+                    default:
+                        func_001B5810(*list, 0);
+                        break;
                     }
                 }
-                switch (func_001B4E18(id)) {
-                case 0x106A:
-                case 0x10F8:
-                case 0x10FA:
-                    break;
-                default:
-                    func_001B5810(*list, 0);
-                    break;
-                }
-            }
 next_chr:
-            ;
+                ;
+            }
         }
         s3->state++;
         /* fallthrough */
@@ -397,56 +531,21 @@ next_chr:
     case 413:
         break;
 
-    case 400: {
-        Msg70 *m = &m70;
-        p71e0->f38 = -80.0f;
-        *(float *)(p7430 + 0x24) = -14.0f;
-        *(float *)(p7430 + 0x28) = 0.0f;
-        *(float *)(p7430 + 0x20) = 0.0f;
-        p7790->w20 = -0x3000;
-        p7790->w24 = 0x1000;
-        p7790->w28 = 0;
-        p71e0->f30 = 0.0f;
-        p71e0->f34 = 0.0f;
-        vec40[0] = 0.0f;
-        vec40[1] = 0.0f;
-        vec40[2] = 0.0f;
-        m->p.p4 = vec40;
-        m70.p.p0 = p5310;
-        func_01B0E2E0(m);
-        m70.f2.p0 = p5310;
-        m->f2.f4 = 786.0f;
-        m70.f2.w8 = 0;
-        m70.f2.wC = 0;
-        func_01B0E430(m);
-        m70.p.p0 = p5310;
-        m70.p.p4 = 0;
-        func_01B0E250(m);
-        __asm__("" : : "r"(p71e0), "r"(p71e0), "r"(p71e0), "r"(p71e0), "r"(p71e0), "r"(p71e0));
-        __asm__("" : : "r"(p7790), "r"(p7790), "r"(p7790), "r"(p5310), "r"(p5310));
-        m70.p.p0 = p5310;
-        m70.p.p4 = p52d0;
-        func_01B0DFF0(m);
+    case 400:
+        do_400_init(p71e0, p7430, p7790, p5310, p52d0, vec40);
         s3->state++;
         break;
-    }
 
-    case 401: {
-        Msg70 *m = &m70;
-        m70.f2.p0 = p5310;
-        m->f2.f4 = 0.9f;
-        func_01B0E0A8(m);
+    case 401:
+        call_0e0a8_f(p5310, 0.9f);
         s3->state++;
         /* fallthrough */
-    }
     case 402:
         p52d0->f34 += 7.0f;
         if (p52d0->w38 & 1) {
             p7230->p40 = D_01B00AC0;
             func_002DD0B0(p7230->f30, p52d0->f20);
-            m70.p.p0 = p5310;
-            m70.p.p4 = p7230;
-            func_01B0DFF0(&m70);
+            call_0dff0(p5310, p7230);
             s3->state++;
         }
         break;
@@ -455,17 +554,10 @@ next_chr:
 
     case 700: {
         register float *f80 __asm__("$16");
-        m70.p.p0 = p5310;
-        m70.p.p4 = 0;
-        func_01B0E0A8(&m70);
+        call_0e0a8(p5310, 0);
         f80 = p71e0->f80;
         func_002DD0B0(f80, p6e00 + 0x20);
-        {
-            register Msg70 *m __asm__("$2") = &m70;
-            m70.p.p0 = p70a0;
-            m->p.p4 = vec40;
-            func_01B10F60(m);
-        }
+        call_10f60_p(p70a0, vec40);
         p7230->f30[1] = vec40[1] - 20.0f;
         func_002DCF48(mat00, (u8 *)p80f0 - 0xB0);
         func_002DCE08(p7430 + 0x20, mat00, f80);
@@ -482,14 +574,17 @@ next_chr:
     case 701:
         break;
 
-    case 10000:
-        mA4 = p5310;
+    case 10000: {
+        void *mA4 = p5310;
+        void *mA8;
+        void *mAC;
         func_01B0EBD0(&mA4);
         mA8 = p5310;
         func_01B0E5D0(&mA8);
         mAC = s0->p0;
         func_01B1A390(&mAC);
         break;
+    }
     }
 
     s3->w38++;

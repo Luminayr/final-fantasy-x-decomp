@@ -345,10 +345,10 @@ retry:
                 m60[4] = D_01B00A60;
                 func_01B17C18(m60);
             }
+            m->p.p4 = D_01B00D20;
             p6be0->w150 = p70a0->w58;
             p6be0->w154 = 114;
             m50.p.p0 = p7140;
-            m->p.p4 = D_01B00D20;
             m50.p.p8 = p6be0;
             func_01B15010(m);
             p7140->f30[0] = -0.25f;
@@ -415,7 +415,7 @@ retry:
             /* fallthrough */
         }
         case 12: {
-            register Msg50 *m __asm__("$19") = &m50;
+            Msg50 *m = &m50;
             m50.p.p0 = p73d0;
             m->p.p4 = D_01B00D00;
             func_01B14B40(m);
@@ -430,10 +430,10 @@ retry:
             m50.be0.w4 = D_01B00850[1];
             m50.be0.p8 = &p73a0->f20;
             func_01B10BE0(m);
-            p73a0->f2C = 1.0f;
             m50.p.p0 = p7d00;
             m->p.p4 = D_01B00D00;
             m->p.p8 = D_01B00AC0;
+            p73a0->f2C = 1.0f;
             m50.p.pC = p73a0;
             m50.p.p10 = D_01B07760;
             m50.p.p14 = p73d0;
@@ -442,7 +442,7 @@ retry:
             /* fallthrough */
         }
         case 13: {
-            register Msg50 *m __asm__("$19") = &m50;
+            Msg50 *m = &m50;
             m50.p.p0 = p7370;
             m->p.p4 = D_01B00D00;
             func_01B14B40(m);
@@ -450,10 +450,10 @@ retry:
             m50.be0.w4 = D_01B00850[0];
             m50.be0.p8 = &p7370->f20;
             func_01B10BE0(m);
-            p7370->f2C = 1.0f;
             m50.p.p0 = p7bb0;
             m->p.p4 = D_01B00D00;
             m->p.p8 = D_01B00AC0;
+            p7370->f2C = 1.0f;
             m50.p.pC = p7370;
             m50.p.p10 = D_01B07760;
             m50.p.p14 = p73d0;
@@ -469,17 +469,17 @@ retry:
             s4->state++;
             /* fallthrough */
         case 22: {
-            register Msg50 *m __asm__("$19") = &m50;
+            Msg50 *m = &m50;
             m50.p.p0 = p72b0;
             m->p.p4 = D_01B00D00;
             func_01B14B40(m);
-            p72b0->f20 = 1.0f;
-            p72b0->f24 = 1.0f;
-            p72b0->f28 = 1.0f;
-            p72b0->f2C = 0.03f;
             m50.p.p0 = D_01B07910;
             m->p.p4 = D_01B00D00;
             m->p.p8 = D_01B00AC0;
+            p72b0->f2C = 0.03f;
+            p72b0->f20 = 1.0f;
+            p72b0->f24 = 1.0f;
+            p72b0->f28 = 1.0f;
             m50.p.pC = p7140;
             m50.p.p10 = D_01B07760;
             m50.p.p14 = p72b0;
@@ -503,7 +503,7 @@ retry:
             s4->state++;
             /* fallthrough */
         case 32: {
-            register Msg50 *m __asm__("$19") = &m50;
+            Msg50 *m = &m50;
             m50.p.p0 = p6f40;
             m->p.p4 = D_01B00D40;
             func_01B0FA60(m);
@@ -522,13 +522,13 @@ retry:
             m50.p.p0 = p7310;
             m->p.p4 = D_01B00D00;
             func_01B14B40(m);
-            p7310->f20 = 1.0f;
-            p7310->f24 = 1.0f;
-            p7310->f28 = 1.0f;
-            p7310->f2C = 0.048f;
             m50.p.p0 = p7a60;
             m->p.p4 = D_01B00D00;
             m->p.p8 = D_01B00AC0;
+            p7310->f2C = 0.048f;
+            p7310->f20 = 1.0f;
+            p7310->f24 = 1.0f;
+            p7310->f28 = 1.0f;
             m50.p.pC = p7140;
             m50.p.p10 = D_01B07760;
             m50.p.p14 = p7310;
