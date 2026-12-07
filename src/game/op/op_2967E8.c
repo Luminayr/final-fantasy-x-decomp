@@ -5,6 +5,8 @@
 #define func_00295EB8 _hdr_func_00295EB8
 #define func_002967E8 _hdr_func_002967E8
 #define opu_et_unit _hdr_opu_et_unit
+#define MsEffectGetLastMagicNum2 _hdr_MsEffectGetLastMagicNum2
+#define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "common.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -14,11 +16,18 @@
 #include "ffx/g4.h"
 #include "ffx/v6.h"
 #include "ffx/u5.h"
+#undef MsGetEff2Chr
+#undef MsEffectGetLastMagicNum2
 #undef opu_et_unit
 #undef func_002967E8
 #undef func_00295EB8
 #undef op_et_bindeff2
 #undef op_et_weapon_afterimage
+
+int MsEffectGetLastMagicNum2(int id);
+u8 *MsGetTargetRandomList(int id, u8 *cnt, int mode);
+u8 *MsGetTargetList(int id, u8 *cnt);
+u8 MsGetEff2Chr(int id);
 
 void func_00295EB8(void *o, int idx);
 
@@ -1163,7 +1172,72 @@ void func_00298740(s32 i) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2967E8", opus_get_chr_status_index);
+int opus_get_chr_status_index(Chr *chr, int key, int add)
+{
+    int i;
+    int j;
+    s32 res;
+    OpHw2008250 *hw;
+
+    if (chr == 0) {
+        return -1;
+    }
+    for (i = 0; i < 0xF0; i++) {
+        if (owu_chr_status[i].chr == chr) {
+            return i;
+        }
+    }
+    if (add != 0) {
+        if (D_007649A0 != 0) {
+            hw = (OpHw2008250 *)&D_2008250;
+            if (hw->h40 & 2) {
+                res = hw->w88;
+            } else {
+                res = Ch_EffectGetResidentPtr(chr);
+            }
+        } else {
+            res = Ch_EffectGetResidentPtr(chr);
+        }
+        for (i = 0; i < 0xF0; i++) {
+            if (owu_chr_status[i].chr == 0) {
+                for (j = 0; j < 0xF0; j++) {
+                    if (owu_chr_hd[j] == chr) {
+                        goto found;
+                    }
+                }
+                if (res != 0) {
+                    for (j = 0x20; j < 0xF0; j++) {
+                        if (owu_chr_hd[j] == 0) {
+                            goto found;
+                        }
+                    }
+                    return -1;
+                } else {
+                    for (j = 0xEF; j >= 0x20; j--) {
+                        if (owu_chr_hd[j] == 0) {
+                            goto found;
+                        }
+                    }
+                    return -1;
+                }
+            }
+        }
+    }
+    return -1;
+found:
+    {
+        ResEntry *e = &owu_chr_status[i];
+        owu_chr_hd[j] = chr;
+        *(Chr **)&e->key = (Chr *)key;
+        e->flags = 0;
+        e->hE = j;
+        owu_chr_drawoff_back[j] = 0;
+        owu_chr_drawoff[j] = 0;
+        e->chr = chr;
+        e->w8 = res;
+    }
+    return i;
+}
 
 int func_002989C8(u32 id) {
     ResEntry *e;
