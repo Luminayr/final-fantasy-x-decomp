@@ -663,7 +663,63 @@ void opp_mdc_point4(void *arg0, void *arg1)
     *(s32 *)((u8 *)arg1 + 0x54) = _m2c_func_002B06B0_op1_mdc_draw(ret, p100, p80, (u8 *)arg0 + 0x280, (u8 *)arg0 + 0x2C0);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", rcefChrDraw);
+void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
+{
+    register u32 v0 __asm__("$2");
+    register u32 c80 __asm__("$10");
+    register u8 *r_a1 __asm__("$7");
+    register u8 *pC0 __asm__("$13");
+    register u8 *p40 __asm__("$11");
+    register u32 v1 __asm__("$3");
+    register u8 *p80 __asm__("$12");
+    register u32 v6 __asm__("$6");
+    register s32 neg1 __asm__("$5");
+    void *hd;
+
+    v0 = 0x808080;
+    c80 = 0x80;
+    r_a1 = a1;
+    pC0 = r_a1 + 0xC0;
+    p40 = r_a1 + 0x40;
+    v1 = *(u32 *)(a3 + 0xC8);
+    p80 = r_a1 + 0x80;
+    *(volatile u32 *)&a0->x18.w = v0;
+    *(volatile u32 *)&a0->x1C.w = v1;
+    *(volatile u8 *)&a0->x1C.b[3] = 0;
+    neg1 = -1;
+    v0 = *(u8 *)(a3 + 0xCB);
+    *(volatile u64 *)&a0->x10 = 0;
+    *(volatile u8 *)&a0->x18.b[3] = v0;
+    v0 = *(u16 *)(a3 + 0xC0);
+    *(volatile u32 *)&a0->x0C = 0;
+    *(volatile u32 *)&a0->x00 = v0;
+    v1 = *(u32 *)(a2 + 0x28);
+    v6 = *(u32 *)(a3 + 0xC4);
+    *(volatile u8 *)&a0->x4D = c80;
+    *(volatile u8 *)&a0->x4C = c80;
+    *(volatile u32 *)&a0->x04 = v1;
+    v1 = *(u16 *)(a3 + 0xC2);
+    v0 = *(u32 *)(a2 + 0x54);
+    *(volatile u32 *)&a0->x40 = v6;
+    *(volatile u32 *)&a0->x34 = v0;
+    *(volatile u16 *)&a0->x08 = v1;
+    __asm__("" : "+r"(a0));
+    *(volatile void **)&a0->x28 = p40;
+    *(volatile void **)&a0->x2C = p80;
+    *(volatile void **)&a0->x20 = pC0;
+    __asm__("" : "+r"(a0));
+    *(volatile u32 *)&a0->x44 = 0;
+    *(volatile u64 *)&a0->x38 = 0;
+    __asm__("" : "+r"(a0));
+    *(volatile void **)&a0->x24 = r_a1;
+    hd = (void *)owu_chr_hd[*(u8 *)(a3 + 0x18)];
+    Ch_TextureLoadImage(hd, neg1);
+    func_0010D4D8(hd, -1);
+    if (a4 != -1) {
+        return (void *)op_oef2_a_get(*(s32 *)(a2 + (*(u8 *)(a3 + 0x1E) << 2) + 0x60), 4, a4);
+    }
+    return 0;
+}
 
 void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
 {
