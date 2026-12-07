@@ -126,6 +126,7 @@ extern Obj6F50 D_01B06F50;
 extern u8 D_01B07010[];
 extern Obj70B0 D_01B070B0;
 extern Obj7150 D_01B07150;
+extern Obj7150 D_01B07150_b;
 extern u8 D_01B071A0[];
 extern Node30 D_01B07290;
 extern Node30 D_01B072C0;
@@ -287,9 +288,9 @@ void func_01B0B4A0(ArgB4A0 *arg)
     void *mD8;
     void *mDC;
     void *mE0;
+    Obj6F50 *p6f50 = &D_01B06F50;
     Node30 *p7290 = &D_01B07290;
     Node30 *p73e0 = (Node30 *)((u8 *)p7290 + 0x150);
-    Obj6F50 *p6f50 = &D_01B06F50;
     Table5450 *p5450 = &D_01B05450;
     Obj6BF0 *p6bf0 = &D_01B06BF0;
     Fog6D50 *p6d50 = &D_01B06D50;
@@ -312,9 +313,14 @@ void func_01B0B4A0(ArgB4A0 *arg)
     u8 *p51f0 = D_01B051F0;
     u8 *p5240 = D_01B05240;
     u8 *p52d0 = D_01B052D0;
+    u8 *p6e10 = D_01B06E10;
     u8 *p7010 = D_01B07010;
+    u8 *p71a0 = D_01B071A0;
+    u8 *p7770 = D_01B07770;
+    u8 *p77d0 = D_01B077D0;
     u8 *p7a70 = D_01B07A70;
     u8 *p7e60 = D_01B07E60;
+    u8 *p8cd0 = D_01B08CD0;
     u8 *p8ed0 = D_01B08ED0;
     u8 *p8fd0 = D_01B08FD0;
     u8 *p90d0 = D_01B090D0;
@@ -363,7 +369,7 @@ retry:
             m->p.p4 = D_01B00D20;
             m->p.p10 = D_01B00A60;
             m50.p.p0 = p6bf0;
-            m50.p.pC = D_01B07770;
+            m50.p.pC = p7770;
             func_01B17920(m);
             p6bf0->w150 = p70b0->w58;
             p6bf0->w154 = 114;
@@ -376,12 +382,12 @@ retry:
             p7150->f30[1] = 4.0f;
             p7150->f30[2] = -0.1f;
             m50.p.p0 = p51f0;
-            m50.p.p8 = D_01B06E10;
+            m50.p.p8 = p6e10;
             m50.p.pC = 0;
             func_01B0EDD8(m);
             m->p.p4 = D_01B00D00;
             m50.p.p0 = p5240;
-            m50.p.p8 = D_01B071A0;
+            m50.p.p8 = p71a0;
             m50.p.pC = p51f0;
             func_01B0EDD8(m);
             func_00282060(p0d80, 1, 96);
@@ -421,14 +427,14 @@ retry:
             m->p.p4 = D_01B00D00;
             func_01B14848(m);
             m->p.p4 = D_01B00D00;
-            m50.p.p0 = D_01B077D0;
+            m50.p.p0 = p77d0;
             m->p.p8 = D_01B00AC0;
             p7290->f20 = 1.0f;
             p7290->f24 = 1.0f;
             p7290->f28 = 1.0f;
             p7290->f2C = 0.08000000566244125f;
-            m50.p.pC = &D_01B07150;
-            m50.p.p10 = D_01B07770;
+            m50.p.pC = p7150;
+            m50.p.p10 = p7770;
             m50.p.p14 = p7290;
             func_01B16068(m);
             s4->state++;
@@ -439,26 +445,26 @@ retry:
             m50.p.p0 = p73e0;
             m->p.p4 = D_01B00D00;
             func_01B14848(m);
+            m->p.p4 = D_01B00D00;
             p73e0->f20 = 1.0f;
             p73e0->f24 = 1.0f;
             p73e0->f28 = 1.0f;
             p73e0->f2C = 0.05f;
             m50.p.p0 = p73b0;
-            m->p.p4 = D_01B00D00;
             func_01B14848(m);
             m50.be0.p0 = p70b0;
             m50.be0.w4 = D_01B00850[1];
             m50.be0.p8 = &p73b0->f20;
             func_01B108E8(m);
-            m->p.p4 = D_01B00D00;
             m50.p.p0 = p7d10;
+            m->p.p4 = D_01B00D00;
+            m->p.p8 = D_01B00AC0;
             {
                 Node30 *t = &D_01B073B0;
                 t->f2C = 1.0f;
-                m->p.p8 = D_01B00AC0;
                 m50.p.pC = t;
             }
-            m50.p.p10 = D_01B07770;
+            m50.p.p10 = p7770;
             m50.p.p14 = p73e0;
             func_01B16068(m);
             s4->state++;
@@ -469,19 +475,19 @@ retry:
             m50.p.p0 = p7380;
             m->p.p4 = D_01B00D00;
             func_01B14848(m);
-            m50.be0.p0 = p70b0;
             m50.be0.w4 = D_01B00850[0];
             m50.be0.p8 = &p7380->f20;
+            m50.be0.p0 = p70b0;
             func_01B108E8(m);
-            m->p.p4 = D_01B00D00;
             m50.p.p0 = p7bc0;
+            m->p.p4 = D_01B00D00;
+            m->p.p8 = D_01B00AC0;
             {
                 Node30 *t = &D_01B07380;
                 t->f2C = 1.0f;
-                m->p.p8 = D_01B00AC0;
                 m50.p.pC = t;
             }
-            m50.p.p10 = D_01B07770;
+            m50.p.p10 = p7770;
             m50.p.p14 = p73e0;
             func_01B16068(m);
             s4->state = 20;
@@ -499,15 +505,15 @@ retry:
             m50.p.p0 = p72c0;
             m->p.p4 = D_01B00D00;
             func_01B14848(m);
-            m50.p.p0 = D_01B07920;
             m->p.p4 = D_01B00D00;
+            m50.p.p0 = D_01B07920;
             m->p.p8 = D_01B00AC0;
             p72c0->f20 = 1.0f;
             p72c0->f24 = 1.0f;
             p72c0->f28 = 1.0f;
             p72c0->f2C = 0.03f;
-            m50.p.pC = &D_01B07150;
-            m50.p.p10 = D_01B07770;
+            m50.p.pC = p7150;
+            m50.p.p10 = p7770;
             m50.p.p14 = p72c0;
             func_01B16068(m);
             s4->w2C = 0;
@@ -555,8 +561,8 @@ retry:
             p7320->f24 = 1.0f;
             p7320->f28 = 1.0f;
             p7320->f2C = 0.048f;
-            m50.p.pC = &D_01B07150;
-            m50.p.p10 = D_01B07770;
+            m50.p.pC = &D_01B07150_b;
+            m50.p.p10 = p7770;
             m50.p.p14 = p7320;
             func_01B16068(m);
             m50.i6.p0 = p8ed0;
@@ -591,8 +597,8 @@ retry:
             p7410->f28 = 1.0f;
             p7410->f2C = 0.12f;
             m->p.p4 = D_01B00D00;
-            m50.p.pC = D_01B06E10;
-            m50.p.p10 = D_01B07770;
+            m50.p.pC = p6e10;
+            m50.p.p10 = p7770;
             m50.p.p14 = p7410;
             func_01B16068(m);
             m50.e8.p0 = p7e60;
@@ -606,6 +612,7 @@ retry:
             m->i6.w14 = 3;
             func_01B19040(m);
             D_01B09C00 = 50;
+            __asm__("" : : : "memory");
             s4->w2C = 0;
             s4->state++;
             /* fallthrough */
@@ -627,15 +634,16 @@ retry:
             s4->state = 51;
             /* fallthrough */
         case 51: {
-            Msg50 *m = &m50;
             func_0014D3F0(7, 1, func_002B49A0(D_01B00848, 5, 0));
+            {
+            Msg50 *m = &m50;
             p7290->f20 = 1.0f;
             p7290->f24 = 1.0f;
             p7290->f28 = 1.0f;
             p7290->f2C = 0.0385f;
-            m50.i6.p0 = D_01B08CD0;
+            m50.i6.p0 = p8cd0;
             m->i6.p4 = D_01B00D40;
-            m50.i6.p8 = D_01B077D0;
+            m50.i6.p8 = p77d0;
             m50.i6.pC = D_01B1B42C;
             m->i6.p10 = D_01B1B400;
             m->i6.w14 = 4;
@@ -643,7 +651,7 @@ retry:
             m50.i6.p0 = D_01B09B40;
             m->i6.p4 = D_01B00D00;
             m->i6.p8 = D_01B00AC0;
-            m50.i6.pC = &D_01B07150;
+            m50.i6.pC = p7150;
             m50.i6.p10 = D_01B00848;
             m->i6.w14 = 2;
             func_01B187D0(m);
@@ -652,14 +660,18 @@ retry:
             func_01B18798(m);
             s4->w2C = 0;
             s4->state++;
+            }
             break;
         }
-        case 52:
-            if (p7320->f2C > 0.03f) {
-                p7320->f2C -= 0.001f;
+        case 52: {
+            register u8 *t7320 __asm__("$2") = (u8 *)0x01B00000;
+            __asm__("" : "+r"(t7320));
+            t7320 += 0x7320;
+            __asm__("" : "+r"(t7320));
+            if (((Node30 *)t7320)->f2C > 0.03f) {
+                ((Node30 *)t7320)->f2C -= 0.001f;
             }
             if (s4->w2C >= 67) {
-                Msg50 *m = &m50;
                 D_01B09C00 = 60;
                 D_01B09C38 = 30;
                 p73e0->f20 = 1.0f;
@@ -670,6 +682,8 @@ retry:
                 D_01B09C80 = 400;
                 m70 = p90d0;
                 func_01B19090(&m70);
+                {
+                Msg50 *m = &m50;
                 m50.i6.p0 = p90d0;
                 m->i6.p4 = D_01B00D40;
                 m50.i6.p8 = p7d10;
@@ -687,9 +701,11 @@ retry:
                 m50.p.p0 = D_01B09BB0;
                 m50.p.p4 = 0;
                 func_01B18798(m);
+                }
                 s4->state++;
             }
             break;
+        }
         case 53:
             if (p5290->w38 & 1) {
                 m74 = p90d0;
@@ -708,7 +724,6 @@ retry:
             s4->state = 61;
             /* fallthrough */
         case 61: {
-            Msg50 *m = &m50;
             p73e0->f20 = 1.0f;
             p73e0->f24 = 1.0f;
             p73e0->f28 = 1.0f;
@@ -717,6 +732,8 @@ retry:
             p7bc0->p140 = p7380;
             m84 = p8fd0;
             func_01B19090(&m84);
+            {
+            Msg50 *m = &m50;
             m50.i6.p0 = p8fd0;
             m->i6.p4 = D_01B00D40;
             m50.i6.p8 = p7bc0;
@@ -734,6 +751,7 @@ retry:
             m50.p.p0 = D_01B09B78;
             m50.p.p4 = 0;
             func_01B18798(m);
+            }
             s4->w2C = 0;
             s4->state++;
             break;
@@ -741,7 +759,7 @@ retry:
         case 62:
             if (s4->w2C >= 8) {
                 Msg50 *m = &m50;
-                m50.p.p0 = &D_01B06E50;
+                m50.p.p0 = p6e50;
                 m->p.p4 = D_01B00D40;
                 m50.p.p8 = p7380;
                 m->p.pC = D_01B00AC0;
@@ -798,6 +816,7 @@ retry:
         case 70:
             func_001CE2F0(p70b0->w54, 0);
             D_01B09C80 = 700;
+            __asm__("" : : : "memory");
             s4->w2C = 0;
             s4->state++;
             break;
@@ -879,17 +898,24 @@ retry:
                 goto retry;
             }
             break;
-        case 10000:
-            D_01B09C00 = 10000;
-            D_01B09C80 = 10000;
-            D_01B09C38 = 10000;
+        case 10000: {
+            register u8 *h1 __asm__("$3") = (u8 *)0x01B10000;
+            register u8 *h2 __asm__("$5") = (u8 *)0x01B10000;
+            register u8 *h3 __asm__("$2") = (u8 *)0x01B10000;
+            register void **pa0 __asm__("$4") = &mD8;
+            __asm__ volatile("" : "+r"(h1), "+r"(h2), "+r"(h3), "+r"(pa0));
             mD8 = p7010;
-            func_01B10F98(&mD8);
+            __asm__ volatile("" : "+r"(h1), "+r"(h2), "+r"(h3), "+r"(pa0));
+            *(s32 *)(h1 - 0x6400) = 10000;
+            *(s32 *)(h3 - 0x6380) = 10000;
+            *(s32 *)(h2 - 0x63C8) = 10000;
+            func_01B10F98(pa0);
             mDC = p7010;
             func_01B10E90(&mDC);
             mE0 = arg->p0;
             func_01B1A098(&mE0);
             break;
+        }
     }
 
     s4->w2C++;
