@@ -1372,4 +1372,196 @@ R2Qw *func_001933D0(R2Qw *q, float *rect, float *zp, float ang, float sx, float 
     return q;
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgDebug", func_00193728);
+R2Qw *func_00193728(R2Qw *q, float *rect, float *zp, float ang, float sx, float sy)
+{
+    float fv[4];
+    int iv[4];
+    float x0;
+    float u0;
+    float s_xy;
+    float s_yx;
+    float dx;
+    float dy;
+    float vt;
+    float du;
+    float dv;
+    float dza;
+    float dzb;
+    float dzt;
+    float dzu;
+    float fnx;
+    float zb1;
+    float y0s;
+    float y0c;
+    float c;
+    float s;
+    float fny;
+    float x;
+    float y;
+    float yt;
+    float u;
+    float v;
+    float v0;
+    float za;
+    float zb;
+    float za1;
+    float zt;
+    float zu;
+    float xc;
+    float xs;
+    float xc0;
+    float xs0;
+    float y1c;
+    float y1s;
+    int nx;
+    int ny;
+    int i;
+    int j;
+    u32 z;
+
+    fv[2] = fv[3] = 0.0f;
+    iv[3] = 0;
+    iv[2] = 0;
+    c = func_002E8648(ang);
+    s = func_002E89C0(ang);
+    {
+        float r2 = sx / sy;
+        float r1 = sy / sx;
+        s_xy = s * r2;
+        s_yx = s * r1;
+    }
+    ny = rect[3] * 0.0625f;
+    nx = rect[2] * 0.0625f;
+    if (ny == 0) {
+        ny = 1;
+    }
+    if (nx == 0) {
+        nx = 1;
+    }
+    fny = ny;
+    fnx = nx;
+    x0 = rect[0] - 256.0f;
+    y = rect[1] - 208.0f;
+    u0 = rect[4];
+    v0 = rect[5];
+    dx = rect[2] / fnx;
+    dy = rect[3] / fny;
+    du = rect[6] / fnx;
+    dv = rect[7] / fny;
+    dza = (zp[2] - zp[0]) / fny;
+    dzb = (zp[3] - zp[1]) / fny;
+    {
+        int n = ny * 2;
+        q->d.lo = (u64)((nx + 1) * n) | ((u64)0x82A9 << 46);
+        q->d.hi = 0x53;
+    }
+    q++;
+    v = v0;
+    za = zp[0];
+    zb = zp[1];
+    for (i = 0; i < ny; i++) {
+        vt = v;
+        v += dv;
+        zt = za;
+        za1 = za + dza;
+        zb1 = zb + dzb;
+        zu = za1;
+        dzt = (zb - za) / fnx;
+        dzu = (zb1 - za1) / fnx;
+        x = x0;
+        u = u0;
+        yt = y;
+        y += dy;
+        y0s = yt * s_xy;
+        y0c = yt * c;
+        xc0 = x * c;
+        xs0 = x * s_yx;
+
+        z = func_00192458(zt);
+        fv[0] = u;
+        fv[1] = vt;
+        func_002DD0E8(iv, fv);
+        q->w[0] = iv[0];
+        q->w[1] = iv[1];
+        q++;
+        fv[0] = xc0 - y0s;
+        fv[1] = y0c + xs0;
+        y1s = y * s_xy;
+        y1c = y * c;
+        func_002DD0E8(iv, fv);
+        iv[0] += 0x7FF8;
+        iv[1] += 0x7FF8;
+        q->w[0] = iv[0];
+        q->w[1] = iv[1];
+        q->w[2] = z;
+        q->w[3] = 0;
+        q++;
+
+        z = func_00192458(zu);
+        fv[0] = u;
+        fv[1] = v;
+        func_002DD0E8(iv, fv);
+        q->w[0] = iv[0];
+        q->w[1] = iv[1];
+        q++;
+        fv[0] = xc0 - y1s;
+        fv[1] = y1c + xs0;
+        func_002DD0E8(iv, fv);
+        iv[0] += 0x7FF8;
+        iv[1] += 0x7FF8;
+        q->w[0] = iv[0];
+        q->w[1] = iv[1];
+        q->w[2] = z;
+        q->w[3] = 0;
+        q++;
+
+        for (j = 0; j < nx; j++) {
+            zt += dzt;
+            x += dx;
+            u += du;
+            zu += dzu;
+
+            z = func_00192458(zt);
+            xc = x * c;
+            xs = x * s_yx;
+            fv[0] = u;
+            fv[1] = vt;
+            func_002DD0E8(iv, fv);
+            q->w[0] = iv[0];
+            q->w[1] = iv[1];
+            q++;
+            fv[0] = xc - yt * s_xy;
+            fv[1] = yt * c + xs;
+            func_002DD0E8(iv, fv);
+            iv[0] += 0x7FF8;
+            iv[1] += 0x7FF8;
+            q->w[0] = iv[0];
+            q->w[1] = iv[1];
+            q->w[2] = z;
+            q->w[3] = 0;
+            q++;
+
+            z = func_00192458(zu);
+            fv[0] = u;
+            fv[1] = v;
+            func_002DD0E8(iv, fv);
+            q->w[0] = iv[0];
+            q->w[1] = iv[1];
+            q++;
+            fv[0] = xc - y1s;
+            fv[1] = y1c + xs;
+            func_002DD0E8(iv, fv);
+            iv[0] += 0x7FF8;
+            iv[1] += 0x7FF8;
+            q->w[0] = iv[0];
+            q->w[1] = iv[1];
+            q->w[2] = z;
+            q->w[3] = 0;
+            q++;
+        }
+        za = za1;
+        zb = zb1;
+    }
+    return q;
+}
+
