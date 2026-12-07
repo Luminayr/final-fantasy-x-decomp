@@ -145,13 +145,14 @@ static __inline__ void update_particles(Visit *ctx)
 
         prev = node->prev_count;
         if (prev < (int)node->count && node->count < 48) {
-            int diff;
             if (node->count > 48) {
                 node->count = 48;
             }
-            diff = node->count - prev;
-            anim = &node->anim[prev];
-            for (i = 0; i < diff; i++) {
+            step_flag = prev;
+            __asm__("" : "+r"(step_flag));
+            limit = node->count - step_flag;
+            anim = &node->anim[step_flag];
+            for (i = 0; i < limit; i++) {
                 Node200D8 *p;
                 float r = func_001ACED8();
                 p = (Node200D8 *)((u8 *)node + ((prev + i) << 4));
@@ -160,16 +161,12 @@ static __inline__ void update_particles(Visit *ctx)
                 p->pos[0].z = func_001ACED8() * 6.0f + -9.0f;
                 p->pos[0].w = func_001ACED8() * 0.15f + 0.08999999f;
                 anim->frame = 0;
-                anim->timer = (512 / diff) * i;
+                anim->timer = (512 / limit) * i;
                 anim++;
             }
             node->prev_count = node->count;
         }
 
-        sprite.unk02 = 0x80;
-        sprite.mat0 = dst_mat;
-        sprite.rgba = 0x80808080;
-        anim = node->anim;
         mat[0][1] = 0.0f;
         mat[0][2] = 0.0f;
         mat[0][3] = 0.0f;
@@ -179,12 +176,16 @@ static __inline__ void update_particles(Visit *ctx)
         mat[2][0] = 0.0f;
         mat[2][1] = 0.0f;
         mat[2][3] = 0.0f;
+        sprite.unk02 = 0x80;
         sprite.mat1 = dst_mat;
+        sprite.mat0 = dst_mat;
+        sprite.rgba = 0x80808080;
         sprite.unk08 = 0;
         sprite.unk18 = 0;
         sprite.out = D_01B00048;
 
         step_flag = (D_01B00040 == 0);
+        anim = node->anim;
         if (node->count < req.count) {
             limit = node->count;
         } else {
@@ -194,17 +195,16 @@ static __inline__ void update_particles(Visit *ctx)
 
         for (i = 0; i < limit; i++) {
             SpriteSheet *sheet = node->sheet;
+            __asm__("" : "+r"(sheet));
             if (anim->frame < sheet->num_frames) {
                 SheetEntry *entry;
                 Vec4 *sample;
                 Node200D8 *p;
                 float scale;
                 if (i + 1 == req.count) {
-                    sample = &req.samples[i];
-                    func_002DD038(&dir, sample - 1, sample);
+                    func_002DD038(&dir, &req.samples[i] - 1, &req.samples[i]);
                 } else {
-                    sample = &req.samples[i];
-                    func_002DD038(&dir, sample, sample + 1);
+                    func_002DD038(&dir, &req.samples[i], &req.samples[i] + 1);
                 }
                 p = (Node200D8 *)((u8 *)node + (i << 4));
                 func_002DCEC8(&dir, &dir);
@@ -213,7 +213,7 @@ static __inline__ void update_particles(Visit *ctx)
                 p->pos[0].y += dir.y;
                 p->pos[0].z += dir.z;
                 entry = &sheet->entries[anim->frame];
-                sample = (Vec4 *)((i << 4) + (u8 *)req.samples);
+                sample = (Vec4 *)((int)(i << 4) + (int)req.samples);
                 sample->w -= 0.2f;
                 if (sample->w <= 0.0f) {
                     sample->w = 0.0f;
@@ -229,7 +229,7 @@ static __inline__ void update_particles(Visit *ctx)
                 mat[3][2] -= 10.0f;
                 func_002DCE38(dst_mat, D_01B00A70, mat);
                 sprite.out = func_002CD590((u8 *)sheet + entry->offset, &sprite);
-                __asm__("" : "+r"(step_flag) : "m"(mat[3][2]));
+                __asm__("" : "+r"(sheet) : "m"(mat[3][2]));
                 anim->timer += step_flag << 9;
                 if (anim->timer >= entry->duration) {
                     anim->timer -= entry->duration;
