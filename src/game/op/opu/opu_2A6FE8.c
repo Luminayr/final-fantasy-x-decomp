@@ -1506,7 +1506,93 @@ void func_002AAF30(void *p_arg, s16 *pc)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002AB178);
+void func_002CA930(void *, void *, void *, float);
+
+void func_002AB178(void *p_arg, s16 *pc)
+{
+    float scale[4];
+    u8 mat_cam[0x40];
+    u8 mat_50[0x40];
+    u8 mat_90[0x40];
+    u8 mat_d0[0x40];
+    u8 mat_110[0x40];
+    Enc4DrawCtx draw_ctx;
+    float vec_rot[4];
+    float vec_pos[4];
+    u8 *a0 = (u8 *)p_arg;
+    u8 *p = a0 + 0x110;
+    u8 *s1 = *(u8 **)(a0 + 0x10);
+    u8 *s2 = *(u8 **)(a0 + 0x14);
+    u8 *no;
+    void *tex;
+    int i = 0;
+    float sc = 1.0f / 512.0f;
+    Enc4DrawCtx *ctx;
+    u8 *m_110;
+    u8 *m_d0;
+    s16 *pc_arg4;
+
+    no = (u8 *)opus_no_get(s1, (ScriptSub *)s2, pc[2]);
+    func_002A4A38(mat_cam);
+
+    {
+        draw_ctx.w0 = 0x45C;
+        ctx = &draw_ctx;
+        ctx->p4 = *(void **)(s1 + 0x28);
+        ctx->h8 = *(u16 *)(no + 0xC2);
+        ctx->wC = 0;
+        ((s32 *)ctx)[4] = (s32)(*(float *)(no + 0x30) * 65536.0f);
+        ((s32 *)ctx)[5] = (s32)(*(float *)(no + 0x34) * 65536.0f);
+        ctx->w18 = ((Enc4Rgba *)(no + 0xC8))->w;
+        ctx->w1C = 0;
+        m_d0 = mat_d0;
+        m_110 = mat_110;
+        ctx->p24 = mat_50;
+        ctx->p28 = mat_90;
+        ctx->p20 = m_110;
+        ctx->p2C = m_d0;
+        ctx->w44 = 0;
+    }
+    pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
+    _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
+
+    {
+        register u32 idx __asm__("$3") = *(u8 *)(s2 + 0x1E);
+        s1 += idx * 4;
+        tex = op_oef2_a_get(*(int *)(s1 + 0x60), 2, 1);
+    }
+
+    {
+        register u32 n __asm__("$3") = *(u16 *)(a0 + 6);
+        if (n != 0) {
+            do {
+                if (*p != 0) {
+                    u32 w8;
+                    u32 wC;
+                    func_002B5978(vec_pos, (float *)(p + 0x10), 1.0f / 512.0f);
+                    func_002B5978(vec_rot, (float *)(p + 0x50),
+                                  (*(float *)(no + 0x3C) - 4096.0f) * (1.0f / 64.0f) + (float)*(u16 *)(p + 2) * 4.0f);
+                    scale[0] = sc;
+                    scale[1] = sc * 0.5f;
+                    scale[2] = sc;
+                    op_unit_m_scale2(m_d0, scale);
+                    func_002B5348(m_d0, m_d0, vec_rot, vec_pos);
+                    _enc_func_002B56D8(m_110, mat_cam, a0 + 0x60);
+                    _enc_func_002B56D8(m_110, m_110, m_d0);
+                    {
+                        float f = *(float *)(no + 0x4C) * 16.0f;
+                        ctx->u38.s.w38 = *(u32 *)(p + 0x8);
+                        ctx->u38.s.w3C = *(u32 *)(p + 0xC);
+                        func_002CA930(*(void **)(p + 0x4), ctx, tex, f);
+                    }
+                    n = *(u16 *)(a0 + 6);
+                }
+                i++;
+                p += 0x70;
+            } while (i < (s32)n);
+        }
+    }
+}
 
 float func_002B3DF8(float a);
 
