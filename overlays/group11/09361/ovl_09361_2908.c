@@ -116,17 +116,13 @@ extern Ovl9361B00 D_01B00900;
 extern P6RotNode30 D_01B00E40;
 extern P6RotNode30 D_01B00E70;
 extern P6RotNode30 D_01B00EA0[2];
-extern P6RotNode30 D_01B00EA0_a[2];
-extern P6RotNode30 D_01B00EA0_b[2];
-extern P6RotNode30 D_01B00EA0_c[2];
 extern P6RotNode30 D_01B00F00[3];
 extern u8 D_01B00F90[];
 extern P6Node30 D_01B01030[2];
 extern P6Node30 D_01B01090[2][2];
 extern P6Node30 D_01B01150[3];
 extern P6Node30 D_01B011E0[3];
-extern P6Obj150 D_01B01270[2];
-extern P6Obj150 D_01B01510[2];
+extern P6Obj150 D_01B01270[4];
 extern P6Obj150 D_01B017B0[3];
 extern u8 D_01B01BA0[2][0x100];
 extern u8 D_01B01DA0[3][0x100];
@@ -261,20 +257,6 @@ static __inline__ void call_99b0(void *a0, void *a1, void *a2, void *a3, void *a
     func_01B099B0(&m);
 }
 
-static __inline__ void call_99b0_zero(void *a0, void *a1, void *a2, void *a3, P6RotNode30 *a4, void *a5) {
-    Msg6 m;
-    m.a0 = a0;
-    m.a3 = a3;
-    m.a1 = a1;
-    m.a2 = a2;
-    m.a4 = a4;
-    m.a5 = a5;
-    a4->v.x = 0;
-    a4->v.y = 0;
-    a4->v.z = 0;
-    func_01B099B0(&m);
-}
-
 static __inline__ void call_7ca0(void *a0, void *a1, float a2) {
     Msg3F m;
     m.a0 = a0;
@@ -333,15 +315,16 @@ static __inline__ void call_b2a0_11(void *a0, void *a1, void *a2, void *a3, void
     register void *r2 __asm__("$2");
     register Msg6I *mp __asm__("$16");
     register int r5 __asm__("$6");
-    register Msg6I *a0r __asm__("$4");
-    __asm__("" : "+r"(r4) : : "$2");
+    __asm__("" : "+r"(r4) : : "$4", "$6");
     r2 = a2;
     mp = &m;
+    __asm__("" : "+r"(r3) : "r"(r1));
     mp->a1 = r1;
     mp->a2 = r2;
     r5 = a5;
-    __asm__("" : "+r"(r5) : "r"(r2));
+    __asm__("" : "+r"(r5) : "m"(mp->a1), "m"(mp->a2));
     mp->a3 = r3;
+    __asm__("" : "+r"(r4) : "r"(r3));
     m.a4 = r4;
     mp->a5 = r5;
     m.a0 = a0;
@@ -482,14 +465,11 @@ top:
             break;
         }
         {
+            u8 (*p1ba0)[0x100] = D_01B01BA0;
+            P6Obj150 *o1510 = &D_01B01270[2];
             P6Node30 (*p1090)[2] = D_01B01090;
             P6RotNode30 *r = D_01B00EA0;
-            P6Obj150 *o_t = D_01B01510;
-            P6Obj150 *o;
-            u8 (*p1ba0)[0x100] = D_01B01BA0;
-            o = o_t;
-            __asm__ volatile("" : "+r"(o_t));
-            for (i = 0; i < 2; i++, r++, o++) {
+            for (i = 0; i < 2; i++) {
                 P6SeObj *se;
                 call_8828(&p1090[0][i], D_01B008B8);
                 p1090[0][i].v.x = 50.0f - (float)i * 100.0f;
@@ -501,38 +481,21 @@ top:
                 p1090[1][i].v.y = 1.0f;
                 p1090[1][i].v.z = -1.0f;
                 p1090[1][i].v.w = 0.15f;
-                call_8cf8(r, D_01B008B8);
-                r->v.x = 0;
-                r->v.y = 0x4000;
-                r->v.z = 0;
-                call_99b0(o, D_01B008B8, &D_01B01270[1], &p1090[0][i], r, &p1090[1][i]);
-                o->order = 1;
-                call_bb10(p1ba0[i], D_01B008D8, o, D_01B0DEDC, D_01B0DEB0, 1);
+                call_8cf8(&r[i], D_01B008B8);
+                r[i].v.x = 0;
+                r[i].v.y = 0x4000;
+                r[i].v.z = 0;
+                call_99b0(&o1510[i], D_01B008B8, &D_01B01270[1], &p1090[0][i], &r[i], &p1090[1][i]);
+                o1510[i].order = 1;
+                call_bb10(p1ba0[i], D_01B008D8, &o1510[i], D_01B0DEDC, D_01B0DEB0, 1);
                 se = &D_01B021D0[i];
-                call_b2a0(se, D_01B008B8, o, D_01B00600, D_01B004D8, 2);
+                call_b2a0(se, D_01B008B8, &o1510[i], D_01B00600, D_01B004D8, 2);
                 call_b268(se, 0);
             }
-        }
-        {
-            register P6RotNode30 *ea0_a __asm__("$3") = D_01B00EA0_a;
-            register int y0 __asm__("$2") = ea0_a[0].v.y;
-            register P6RotNode30 *ea0_b __asm__("$4") = D_01B00EA0_b;
-            register int y1 __asm__("$3") = ea0_b[1].v.y;
-            register int cnt12 __asm__("$4") = b00->count;
-            register P6RotNode30 *ea0_c __asm__("$6") = D_01B00EA0_c;
-            __asm__("" : "+r"(ea0_c) : "r"(cnt12));
-            do {
-                y0 += 0x2000;
-                y1 -= 0x2000;
-                i = 0;
-                ea0_c[0].v.y = y0;
-                __asm__("" : "+r"(y1) : "r"(y0));
-                ea0_c[1].v.y = y1;
-            } while (0);
-            if (cnt12 > 0) {
-                do {
-                    do { ctx->flags[i] = 1; i++; } while (0);
-                } while (i < b00->count);
+            r[0].v.y += 0x2000;
+            r[1].v.y -= 0x2000;
+            for (i = 0; i < b00->count; i++) {
+                ctx->flags[i] = 1;
             }
         }
         call_8cf8(&D_01B00E40, D_01B008B8);
@@ -601,7 +564,14 @@ top:
             call_7d80(&D_01B020A0, 0, 0.02f, 1.0f);
             ctx->state++;
         }
-        D_01B00E40.v.y -= 0x1000;
+        {
+            register u8 *h __asm__("$3") = (u8 *)0x01B00000;
+            register P6RotNode30 *p __asm__("$3");
+            __asm__("" : "+r"(h));
+            p = (P6RotNode30 *)(h + 0x0E40);
+            __asm__("" : "+r"(p));
+            p->v.y -= 0x1000;
+        }
         break;
     }
 
