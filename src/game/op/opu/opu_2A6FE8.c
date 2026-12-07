@@ -961,10 +961,10 @@ int func_001AE5D8(void);
 int func_002AA6C8(int res, int start, int n);
 void opus_encount4_init(void *p, int res, void *p324, ScriptSub *sub, s16 *pc);
 int opus_encount4_calc(void *p, ScriptThread *th, void *obj300, ScriptSub *sub, void *no, s16 *pc);
-void func_002AAF30(void *p);
-void func_002AB178(void *p);
+void func_002AAF30(void *p, s16 *pc);
+void func_002AB178(void *p, s16 *pc);
 void func_002B2E10(void (*fn)(void *), void *arg, int a, int b);
-void func_002B2E50(void (*fn)(void *), void *arg, s16 *pc, int b);
+void func_002B2E50(void (*fn)(void *, s16 *), void *arg, s16 *pc, int b);
 void func_002AB3F8(u8 *a0, float *a1);
 void func_002AB678(ScriptThread *th, ScriptSub *sub, int addr, void *pos, int w328);
 
@@ -1169,6 +1169,41 @@ void func_002A9960(void *p_arg)
         f7 -= step;
     }
 }
+
+typedef union {
+    u32 w;
+    u8 b[4];
+} Enc4Rgba;
+
+typedef struct {
+    u32 w0;
+    void *p4;
+    u16 h8;
+    u16 hA;
+    u32 wC;
+    union {
+        u64 q;
+        s32 w[2];
+    } u10;
+    u32 w18;
+    u32 w1C;
+    void *p20;
+    void *p24;
+    void *p28;
+    void *p2C;
+    void *p30;
+    void *p34;
+    union {
+        u64 q;
+        struct {
+            u32 w38;
+            u32 w3C;
+        } s;
+    } u38;
+    u32 w40;
+    u32 w44;
+    u8 pad48[0x28];
+} Enc4DrawCtx;
 
 INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002A9A70);
 
@@ -1392,7 +1427,84 @@ int opus_encount4_calc(void *p_arg, ScriptThread *th, void *obj300, ScriptSub *s
     return ret;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002AAF30);
+void func_002A4A38(void *);
+void op_unit_m_scale2(void *, void *);
+
+void func_002AAF30(void *p_arg, s16 *pc)
+{
+    float scale[4];
+    u8 mat_cam[0x40];
+    u8 mat_50[0x40];
+    u8 mat_90[0x40];
+    u8 mat_d0[0x40];
+    u8 mat_110[0x40];
+    Enc4DrawCtx draw_ctx;
+    float vec_rot[4];
+    float vec_pos[4];
+    u8 *a0 = (u8 *)p_arg;
+    u8 *p = a0 + 0x110;
+    u8 *s1 = *(u8 **)(a0 + 0x10);
+    u8 *s2 = *(u8 **)(a0 + 0x14);
+    u8 *no;
+    int i = 0;
+    float sc = 1.0f / 512.0f;
+    Enc4DrawCtx *ctx;
+    u8 *m_110;
+    u8 *m_d0;
+    s16 *pc_arg4;
+
+    __asm__("" : "+r"(i));
+    no = (u8 *)opus_no_get(s1, (ScriptSub *)s2, pc[2]);
+    func_002A4A38(mat_cam);
+
+    draw_ctx.w0 = 0x45C;
+    ctx = &draw_ctx;
+    ctx->p4 = *(void **)(s1 + 0x28);
+    ctx->h8 = *(u16 *)(no + 0xC2);
+    ctx->wC = 0;
+    ctx->u10.q = 0;
+    ctx->w18 = 0x80808080;
+    ctx->w1C = ((Enc4Rgba *)(no + 0xC8))->w;
+    m_d0 = mat_d0;
+    m_110 = mat_110;
+    ctx->p24 = mat_50;
+    ctx->p28 = mat_90;
+    ctx->p20 = m_110;
+    ctx->p2C = m_d0;
+    ctx->w44 = 0;
+    pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
+    _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
+
+    {
+        register u32 n __asm__("$3") = *(u16 *)(a0 + 6);
+        if (n != 0) {
+            do {
+                if (*p != 0) {
+                    u32 w8;
+                    u32 wC;
+                    func_002B5978(vec_pos, (float *)(p + 0x10), 1.0f / 512.0f);
+                    func_002B5978(vec_rot, (float *)(p + 0x50),
+                                  (*(float *)(no + 0x3C) - 4096.0f) * (1.0f / 64.0f) + (float)*(u16 *)(p + 2) * 4.0f);
+                    scale[0] = sc;
+                    scale[1] = sc * 0.5f;
+                    scale[2] = sc;
+                    op_unit_m_scale2(m_d0, scale);
+                    func_002B5348(m_d0, m_d0, vec_rot, vec_pos);
+                    _enc_func_002B56D8(m_110, mat_cam, a0 + 0x60);
+                    _enc_func_002B56D8(m_110, m_110, m_d0);
+                    w8 = *(u32 *)(p + 0x8);
+                    wC = *(u32 *)(p + 0xC);
+                    ctx->u38.s.w38 = w8;
+                    ctx->u38.s.w3C = wC;
+                    _enc_op1_md_draw(*(void **)(p + 0x4), ctx);
+                    n = *(u16 *)(a0 + 6);
+                }
+                i++;
+                p += 0x70;
+            } while (i < (s32)n);
+        }
+    }
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002AB178);
 
