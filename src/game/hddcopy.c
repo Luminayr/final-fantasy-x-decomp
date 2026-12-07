@@ -1,5 +1,6 @@
 /* tu_109 0x165eb8-0x1691c8: medium; hddcopy (config/tu_map.tsv) */
 #define func_002FC768 _hdr_func_002FC768
+#define func_00168B88 _hdr_func_00168B88
 #define D_005661F4 _hdr_D_005661F4
 #define D_0030E0BC _hdr_D_0030E0BC
 #include "common.h"
@@ -12,9 +13,11 @@
 #include "ffx/w2.h"
 #undef D_0030E0BC
 #undef D_005661F4
+#undef func_00168B88
 #undef func_002FC768
 
 int func_002FC768(int fd);
+int func_00168B88(void);
 
 extern s8 D_005661F4;
 extern s8 D_0030DDFE;
@@ -703,6 +706,10 @@ void func_00167358(void)
     }
 }
 
+extern int D_0030DE88;
+extern void *dvd_hdd_copy_system_cnf_buff;
+int _hdd_open3(const char *path, int flags, int mode) __asm__("func_002FC4E0");
+
 INCLUDE_ASM("build/ee_asm/game/hddcopy", func_00167488);
 
 int func_00167920(void)
@@ -1310,4 +1317,206 @@ void func_00168A60(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/hddcopy", func_00168B88);
+typedef struct {
+    s8 b0;
+    s8 b1;
+    s8 b2;
+    s8 b3;
+    s8 b4;
+    u8 pad[3];
+    s32 w8;
+    s32 wC;
+} HddVerifyEnt;
+
+int func_00168B88(void)
+{
+    int n;
+    register s64 lba __asm__("$18");
+    int i;
+    int fd;
+    int err;
+    void *buf_dvd;
+    void *buf_hdd;
+    int pos;
+    int col;
+
+    func_001663A0();
+    n = D_0030DE54;
+    D_005979E8 = user_malloc(n << 4, 10, D_0056BE08, 0xAA2);
+    for (i = 0; i < n; i++) {
+        ((HddVerifyEnt *)D_005979E8)[i].b0 = 0;
+        ((HddVerifyEnt *)D_005979E8)[i].b1 = 0;
+        ((HddVerifyEnt *)D_005979E8)[i].b2 = 0;
+        ((HddVerifyEnt *)D_005979E8)[i].b3 = 0;
+        ((HddVerifyEnt *)D_005979E8)[i].b4 = 0;
+    }
+    func_0011C348(0x40);
+    buf_dvd = user_malloc(0x100800, 10, D_0056BE08, 0xAAD);
+    func_0011C348(0x40);
+    buf_hdd = user_malloc(0x100800, 10, D_0056BE08, 0xAAF);
+    D_005979EC = user_malloc(0x1000, 10, D_0056BE08, 0xAB0);
+    *D_005979EC = 0;
+    D_005979F0 = 0;
+    func_00171A88((int)func_00168A60, 0, 0);
+
+    for (i = 0; i < n; i++) {
+        s64 rem;
+        s64 fsize;
+
+        col = 0;
+        *D_005979EC = 0;
+        D_005979F0 = 0;
+        pos = 0;
+        rem = D_00597490[i].q08;
+        if (rem == 0) {
+            continue;
+        }
+        if (hdd_rmode_get(i) == 0) {
+            continue;
+        }
+        lba = D_00597490[i].q00;
+        fd = func_002FC4E0(get_hdd_name(i), 1);
+        fsize = func_002FEA60(fd, 0, 2);
+        func_002FC8E8(fd, 0, 0);
+        if (rem != fsize) {
+            ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
+            ((HddVerifyEnt *)D_005979E8)[i].b4 = 1;
+        }
+        while (1) {
+            s32 r;
+            register s32 lba_cur __asm__("$19");
+            err = 0;
+            if (rem <= 0x100000) {
+                s32 chunk = (s32)rem;
+                r = func_002FCB20(fd, buf_hdd, chunk);
+                if (r == 0 || ({ __asm__("" : : "r"(r)); r < 0; })) {
+                    if (r == 0) {
+                        break;
+                    }
+                    goto read_err;
+                }
+                {
+                    register s32 lba_cur_s __asm__("$18") = (s32)lba;
+                    {
+                        register int (*fn)(int, int, int, int, int) __asm__("$2") = ((HddBgOps *)&D_0078E498)->f78;
+                        fn(lba_cur_s, (int)buf_dvd, chunk, 0, 0);
+                    }
+                    while (((HddBgOps *)&D_0078E498)->f08(1) != 0) {
+                        func_0017135C(1);
+                    }
+                    func_002F8660(0);
+                    if (func_002EEE88(buf_dvd, buf_hdd, chunk) != 0) {
+                        ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
+                        ((HddVerifyEnt *)D_005979E8)[i].b3 = 1;
+                        ((HddVerifyEnt *)D_005979E8)[i].wC = lba_cur_s;
+                        err = 1;
+                        D_005979EC[pos] = 'c';
+                        D_005979EC[pos + 1] = 0;
+                        pos++;
+                        col++;
+                        if (col >= 41) {
+                            col = 0;
+                            D_005979EC[pos] = 0;
+                            D_005979EC[pos + 1] = 0;
+                            pos++;
+                            D_005979F0++;
+                        }
+                    }
+                    if (err == 0) {
+                        D_005979EC[pos] = 'o';
+                        D_005979EC[pos + 1] = 0;
+                        pos++;
+                        col++;
+                        if (col >= 41) {
+                            D_005979EC[pos] = 0;
+                            D_005979EC[pos + 1] = 0;
+                            D_005979F0++;
+                        }
+                    }
+                }
+                break;
+            } else {
+                r = func_002FCB20(fd, buf_hdd, 0x100000);
+                if (r == 0) {
+                    break;
+                }
+                if (r < 0) {
+                    goto read_err;
+                }
+                lba_cur = (s32)lba;
+                {
+                    register HddBgOps *ops1 __asm__("$3") = (HddBgOps *)&D_0078E498;
+                    register int (*fn)(int, int, int, int, int) __asm__("$2");
+                    int dummy_ret;
+                    fn = (int (*)(int, int, int, int, int))ops1->f78;
+                    dummy_ret = fn(lba_cur, (int)buf_dvd, 0x100000, 0, 0);
+                    __asm__("" : "+r"(lba) : "r"(dummy_ret));
+                }
+                lba += 0x200;
+                while (({
+                    HddBgOps *ops2 = (HddBgOps *)&D_0078E498;
+                    __asm__ volatile("" : "+r"(ops2));
+                    ops2->f08(1);
+                }) != 0) {
+                    func_0017135C(1);
+                }
+                func_002F8660(0);
+                if (func_002EEE88(buf_dvd, buf_hdd, 0x100000) != 0) {
+                    ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
+                    ((HddVerifyEnt *)D_005979E8)[i].b3 = 1;
+                    ((HddVerifyEnt *)D_005979E8)[i].wC = lba_cur;
+                    err = 1;
+                    D_005979EC[pos] = 'c';
+                    D_005979EC[pos + 1] = 0;
+                    pos++;
+                    col++;
+                    if (col >= 41) {
+                        col = 0;
+                        D_005979EC[pos] = 0;
+                        D_005979EC[pos + 1] = 0;
+                        pos++;
+                        D_005979F0++;
+                    }
+                }
+                rem -= 0x100000;
+                if (err == 0) {
+                    D_005979EC[pos] = 'o';
+                    D_005979EC[pos + 1] = 0;
+                    pos++;
+                    col++;
+                    if (col >= 41) {
+                        col = 0;
+                        D_005979EC[pos] = 0;
+                        D_005979EC[pos + 1] = 0;
+                        pos++;
+                        D_005979F0++;
+                    }
+                }
+            }
+        }
+        if (0) {
+        read_err:
+            {
+                register s32 lba32 __asm__("$5") = (s32)lba;
+                __asm__("" : "+r"(lba32));
+                ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
+                ((HddVerifyEnt *)D_005979E8)[i].b2 = 1;
+                ((HddVerifyEnt *)D_005979E8)[i].w8 = lba32;
+            }
+        }
+        func_002FC768(fd);
+        ((HddVerifyEnt *)D_005979E8)[i].b0 = 1;
+        func_0017135C(1);
+    }
+
+    *D_005979EC = 0;
+    while ((TkGetControlerTrigHist(0, 0, 0) & 0x40) == 0) {
+        func_0017135C(1);
+    }
+    func_0011D590((int)D_005979EC, 10);
+    func_0011D590((int)buf_hdd, 10);
+    func_0011D590((int)buf_dvd, 10);
+    func_0011D590((int)D_005979E8, 10);
+    D_005979E8 = 0;
+    return 0;
+}
