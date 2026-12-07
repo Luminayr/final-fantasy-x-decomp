@@ -1952,7 +1952,80 @@ void func_00299EE0(char *base, int key) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2967E8", opus_get_eff_status_index);
+int opus_get_eff_status_index(Chr *key_arg, int b1c_arg, int add)
+{
+    int key = (int)key_arg;
+    u8 b1c = b1c_arg;
+    int i;
+    int j;
+    u8 cnt;
+    u8 *list;
+
+    for (i = 0; i < 0x200; i++) {
+        if (owu_eff_status[i].key == key) {
+            return i;
+        }
+    }
+    if (add == 0) {
+        return -1;
+    }
+    if (key == -1) {
+        return 0;
+    }
+    for (i = 1; i < 0x200; i++) {
+        if (owu_eff_status[i].key == -1) {
+            SlotEntry *e = &owu_eff_status[i];
+            owu_eff_status[i].b1C = b1c;
+            owu_eff_status[i].key = key;
+            owu_eff_status[i].b1D = 0;
+            owu_eff_status[i].wC = 0;
+            if (MsBattleGetStatus() != 0) {
+                if (key >= 0) {
+                    if ((key & 0xF0000000) == 0) {
+                        int m = MsEffectGetLastMagicNum2(key);
+                        if ((u32)(m - 0x88) < 8) {
+                            list = MsGetTargetRandomList(key, &cnt, 0);
+                        } else {
+                            list = MsGetTargetList(key, &cnt);
+                        }
+                        owu_eff_status[i].b8 = cnt;
+                        for (j = 0; j < e->b8; j++) {
+                            e->list[j] = list[j];
+                        }
+                        e->b18 = MsGetEff2Chr(key);
+                        e->b9 = 1;
+                    } else {
+                        int ci = func_002989C8(key);
+                        register ResEntry *c __asm__("$5");
+                        e->b8 = 1;
+                        c = &owu_chr_status[ci];
+                        __asm__ volatile("" : "+r"(c));
+                        e->list[0] = c->hE;
+                        e->b9 = 1;
+                        e->b18 = c->hE;
+                    }
+                } else {
+                    e->b8 = 1;
+                    e->list[0] = 0;
+                    e->b9 = 1;
+                    e->b18 = 0;
+                }
+                return i;
+            } else {
+                int ci = func_002989C8(key);
+                register ResEntry *c __asm__("$5");
+                e->b8 = 1;
+                c = &owu_chr_status[ci];
+                __asm__ volatile("" : "+r"(c));
+                e->list[0] = c->hE;
+                e->b9 = 1;
+                e->b18 = c->hE;
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 int func_0029A110(int key) {
     int i;
