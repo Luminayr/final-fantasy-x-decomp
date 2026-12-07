@@ -1172,7 +1172,89 @@ void func_002A9960(void *p_arg)
 
 INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002A9A70);
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", op_ota_encount1_draw);
+void *func_002B3888(int);
+void func_002B39C0(int);
+void _enc_func_002D07A0(int, int, void *) __asm__("func_002D07A0");
+void func_002A9F10(void *, void *, void *, void *, void *);
+void _enc_func_002B0178(void *, void *, void *, void *, int) __asm__("func_002B0178");
+void _enc_func_002B0400(void *, void *, void *, void *, void *) __asm__("func_002B0400");
+void _enc_op_m_copy(void *, void *) __asm__("op_m_copy");
+void _enc_func_002B56D8(void *, void *, void *) __asm__("func_002B56D8");
+void _enc_func_002B2730(int) __asm__("func_002B2730");
+void _enc_op1_md_draw(void *, void *) __asm__("op1_md_draw");
+
+void op_ota_encount1_draw(void *arg0)
+{
+    EncWork *w = (EncWork *)arg0;
+    u8 buf[0x20];
+    void *mdl;
+    register u8 *mem __asm__("$19") = (u8 *)func_002B3888(0x400);
+    register s16 *p10 __asm__("$22") = w->p10;
+    u8 *p100 = mem + 0x100;
+    register u8 *p4 __asm__("$21") = (u8 *)w->p4;
+    register u8 *p80 __asm__("$23") = mem + 0x80;
+    register u8 *p0 __asm__("$20") = (u8 *)w->p0;
+    u8 *pC0 = mem + 0xC0;
+    register void *p8 __asm__("$16") = w->p8;
+
+    _enc_func_002D07A0(w->wC, p10[3], buf);
+    mdl = *(void **)(p0 + 0x28);
+    {
+        register void *_a1 __asm__("$5") = p8;
+        register void *_a0 __asm__("$4") = p4;
+        register void *_t0 __asm__("$8") = w;
+        register void *_a2 __asm__("$6") = buf;
+        void *m = mdl;
+        __asm__("" : "+r"(_a1) : "r"(mdl), "r"(p8));
+        __asm__("" : "+r"(_a0) : "r"(_a1));
+        __asm__("" : "+r"(_t0) : "r"(_a0));
+        __asm__("" : "+r"(_a2) : "r"(_t0));
+        __asm__("" : "+r"(m) : "r"(_a2));
+        func_002A9F10(_a0, _a1, _a2, m, _t0);
+    }
+    {
+        register void *_a0 __asm__("$4") = p100;
+        register void *_a1 __asm__("$5") = mem;
+        register void *_a2 __asm__("$6") = p0;
+        register void *_a3 __asm__("$7") = p4;
+        __asm__("" : "+r"(_a1) : "r"(_a0));
+        __asm__("" : "+r"(_a2) : "r"(_a1));
+        __asm__("" : "+r"(_a3) : "r"(_a2));
+        _enc_func_002B0178(_a0, _a1, _a2, _a3, -1);
+    }
+    {
+        register u32 c44c __asm__("$3") = 0x44C;
+        register u32 c1f8 __asm__("$2") = 0x01F80000;
+        __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0));
+        *(volatile u32 *)(mem + 0x100) = c44c;
+        *(volatile u32 *)(p100 + 0x1C) = 0;
+        *(volatile u32 *)(p100 + 0x4) = c1f8;
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(*(u32 *)(p100 + 4)));
+        __asm__("" : "+r"(p4) : "r"(mem));
+        _enc_func_002B0400(p100, mem, p0, p4, p10 + 4);
+    }
+    {
+        register s16 c511 __asm__("$3") = 0x1FF;
+        register s16 c1 __asm__("$6") = 1;
+        float f4C;
+        *(volatile u8 *)(p100 + 0x4C) = (s32)(*(float *)(p4 + 0x3C) * 0.5f);
+        f4C = *(volatile float *)(p4 + 0x4C);
+        *(volatile s16 *)(p100 + 0x52) = c511;
+        f4C *= 0.5f;
+        __asm__("" : "+r"(c1) : "f"(f4C));
+        *(volatile s16 *)(p100 + 0x54) = c1;
+        *(volatile s16 *)(p100 + 0x56) = 0x19F;
+        *(volatile s16 *)(p100 + 0x50) = c1;
+        __asm__("" : "+f"(f4C) : "m"(*(s16 *)(p100 + 0x50)));
+        p100[0x4D] = (s32)f4C;
+    }
+    _enc_op_m_copy(p80, (u8 *)w + 0x20);
+    _enc_func_002B56D8(pC0, (u8 *)w + 0x60, p80);
+    _enc_func_002B56D8(pC0, (u8 *)w + 0xA0, pC0);
+    _enc_func_002B2730(0);
+    _enc_op1_md_draw(mdl, p100);
+    func_002B39C0(0x400);
+}
 
 INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002A9F10);
 
