@@ -13,10 +13,6 @@ void func_001787E8(int a, int b) {
     D_0030E9E4 = b;
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_1787E8", func_00178800);
-
-INCLUDE_ASM("build/ee_asm/game/yi/yi_1787E8", func_00178C08);
-
 typedef struct {
     u8 r;
     u8 g;
@@ -29,13 +25,13 @@ typedef struct {
 } YiSmode2;
 
 typedef struct {
-    unsigned int FBP : 9;
-    unsigned int FBW : 6;
-    unsigned int PSM : 5;
-    unsigned int p0 : 12;
-    unsigned int DBX : 11;
-    unsigned int DBY : 11;
-    unsigned int p1 : 10;
+    u64 FBP : 9;
+    u64 FBW : 6;
+    u64 PSM : 5;
+    u64 p0 : 12;
+    u64 DBX : 11;
+    u64 DBY : 11;
+    u64 p1 : 10;
 } YiDispfb;
 
 typedef struct {
@@ -60,6 +56,122 @@ typedef struct {
 typedef struct {
     YiDispEnv disp[2];
 } YiDBuff;
+
+static inline void yi_set_gs_reg(R2Qw *p, u64 val, int reg)
+{
+    p->w[0] = (u32)(val & 0xFFFFFFFFULL);
+    p->w[1] = (u32)(val >> 32);
+    p->w[2] = reg;
+    p->w[3] = 0;
+}
+
+extern const u8 func_0017A600[];
+extern R2Qw D_0065F550[16][2];
+extern R2Qw D_0065B550[];
+
+int func_00178800(const u8 *str, int x0, int y0, int center, const u8 *rgba)
+{
+    s32 dbuf_idx;
+    u32 bg_color;
+    int x;
+    int y;
+
+    D_0030E9E0 = (int)Sg_GetDBuffDC(&dbuf_idx);
+    x = x0;
+    y = y0;
+    bg_color = rgba[0] | ((rgba[3] << 24) | ((rgba[2] << 16) | (rgba[1] << 8)));
+    if (center != 0) {
+        x -= func_002F0840(str) * 4;
+    }
+
+    while (*str != 0) {
+        if (*str == '\n') {
+            x = x0;
+            y += 8;
+            str++;
+        } else {
+            const u8 *glyph = func_0017A600;
+            int i;
+            R2Qw *pkt;
+            R2Qw *p;
+
+            glyph += (*str - 0x20) * 8;
+
+            for (i = 0; i < 8; i++) {
+                u8 bits = *glyph++;
+                int j;
+                for (j = 0; j < 8; j++) {
+                    if (bits & 0x80) {
+                        D_0065F550[i][j / 4].w[j % 4] = 0xFFFFFFFF;
+                    } else {
+                        D_0065F550[i][j / 4].w[j % 4] = bg_color;
+                    }
+                    bits <<= 1;
+                }
+            }
+
+            pkt = D_0065B550;
+            pkt->w[0] = 0;
+            pkt->w[1] = 0x10030000;
+            pkt->w[2] = 0x0E;
+            pkt->w[3] = 0;
+            p = pkt + 1;
+
+            {
+                u32 fbp;
+                u32 fbw;
+                u32 psm;
+
+                if (dbuf_idx & 1) {
+                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x38);
+                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x38) & 0x1FF;
+                    fbw = (int)(d >> 9) & 0x3F;
+                    psm = (int)(d >> 15) & 0x1F;
+                } else {
+                    u64 d = *(u64 *)((u8 *)D_0030E9E0 + 0x10);
+                    fbp = *(u32 *)((u8 *)D_0030E9E0 + 0x10) & 0x1FF;
+                    fbw = (int)(d >> 9) & 0x3F;
+                    psm = (int)(d >> 15) & 0x1F;
+                }
+                if (psm == 1) {
+                    psm = 0;
+                }
+
+                yi_set_gs_reg(p++, ((u64)fbp << 37) | ((u64)fbw << 48) | ((u64)psm << 56), 0x50);
+                yi_set_gs_reg(p++, 0x20000, 0x47);
+                yi_set_gs_reg(p++, ((u64)x << 32) | ((u64)y << 48), 0x51);
+                yi_set_gs_reg(p++, 8 | ((u64)8 << 32), 0x52);
+                yi_set_gs_reg(p++, 0, 0x53);
+            }
+
+            pkt->w[0] |= (p - pkt) - 1;
+
+            p->w[1] = 0x08000000;
+            p->w[0] = 0x8010;
+            p->w[2] = 0;
+            p->w[3] = 0;
+            p++;
+
+            for (i = 0; i < 16; i++, p++) {
+                int j;
+                for (j = 0; j < 4; j++) {
+                    p->w[j] = D_0065F550[i / 2][i % 2].w[j];
+                }
+            }
+
+            func_002F8660(0);
+            func_002DBF78((int)func_002DB6D8(2), 0, 0x100);
+            func_002DA610(0, 0);
+            func_002DBB00(func_002DB6D8(2), (int)pkt, p - pkt);
+            func_002DA610(0, 0);
+            func_002DBF78((int)func_002DB6D8(2), 0, 0x1000);
+            str++;
+            x += 8;
+        }
+    }
+}
+
+INCLUDE_ASM("build/ee_asm/game/yi/yi_1787E8", func_00178C08);
 
 extern const YiColor D_0056C338;
 extern const YiColor D_0056C340;
@@ -113,14 +225,6 @@ static inline void yi_set_gs_reg32(R2Qw *p, u32 lo, u32 hi, int reg)
 {
     p->w[0] = lo;
     p->w[1] = hi;
-    p->w[2] = reg;
-    p->w[3] = 0;
-}
-
-static inline void yi_set_gs_reg(R2Qw *p, u64 val, int reg)
-{
-    p->w[0] = (u32)(val & 0xFFFFFFFFULL);
-    p->w[1] = (u32)(val >> 32);
     p->w[2] = reg;
     p->w[3] = 0;
 }
