@@ -90,3 +90,5 @@ sdk/libgraph/libgraph -Btools/cc/ee-as-delay/ -Wa,-mips4
 # Period assembler fills the jr $ra delay slot with the tail of a constant-address store (func_002F8860).
 sdk/libkernl/tty -Btools/cc/ee-as-delay-r5900/
 game/main/mem -Btools/cc/ee-as-delay/ -Wa,-mips4
+# Period assembler: fills the float-convert branch delay slot in the keyframe update.
+game/yi/yi_187260 -Btools/cc/ee-as-delay-r5900/

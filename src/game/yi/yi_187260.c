@@ -38,7 +38,7 @@ float func_001873A0(float t, float a, float b) {
     return (b - a) * t + a;
 }
 
-void func_001873B0(float *a, float *b, float *out, float t) {
+void func_001873B0(float t, float *a, float *b, float *out) {
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -217,7 +217,8 @@ typedef struct {
 typedef struct {
     s32 w00;
     u32 w04;
-    u8 pad08[0x18];
+    float rot[3];
+    float pos[3];
 } YiAnimKey;
 
 typedef struct {
@@ -246,8 +247,6 @@ typedef struct {
     u32 aA0008[0x40];
     u32 wA0108;
 } YiAnimSys;
-
-INCLUDE_ASM("build/ee_asm/game/yi/yi_187260", yiKeyFrame_attachDObj);
 
 typedef union {
     float f[16];
@@ -329,6 +328,8 @@ typedef struct {
 
 u32 yiGetFCount(void);
 u32 yiGetVCount(void);
+
+INCLUDE_ASM("build/ee_asm/game/yi/yi_187260", yiKeyFrame_attachDObj);
 
 int func_00187D40(void *arg0, int grpIdx, int animIdx, int loop)
 {
@@ -514,5 +515,162 @@ void yiKeyFrame_main(YiAnimSys *s, YiAnimEnt *e, u32 t)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_187260", func_00188450);
-INCLUDE_RODATA("build/ee_asm/game/yi/yi_187260/rodata", jtbl_0056D120);
+void func_002DD080(void *d, void *a, void *b);
+
+void func_00188450(void *arg0)
+{
+    YiAnimSysFull *s = arg0;
+    YiMat64 m0;
+    float m40[16];
+    YiMat64 m80;
+    float vC0[4];
+    YiMat64 mD0;
+    float v110[4];
+    YiMat64 m120;
+    float v160[4];
+    YiMat64 m170;
+    float v1B0[4];
+    volatile int dm; /* DEBT(FAKE): unused stack slot filler; keeps the 0x1C0 frame layout */
+    YiAnimEntFull *e;
+    YiAnimKey *key;
+    u32 t;
+    int i;
+    int j;
+    float r;
+    float f;
+    int flag;
+
+    s->wBCB24 = s->wBCB20;
+    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+        t = yiGetFCount();
+    } else {
+        t = yiGetVCount();
+    }
+    i = 0;
+    if (s->w687B8 != 0) {
+        do {
+            s->dobj[i].h86 = s->dobj[i].h86;
+            i++;
+        } while (i < s->w687B8);
+        flag = 0;
+    }
+    for (i = 0; i < 0x40; i++) {
+        e = &s->ent[i];
+        if (!(e->h0 & 1)) {
+            continue;
+        }
+        if (e->p24 != 0) {
+            r = (float)(e->w18 - e->w14) / (float)e->p24->w04;
+            if (r > 1.0f) {
+                r = 1.0f;
+            }
+        }
+        if (e->h4 == 3) { s->dobj[e->h6].h86 = s->dobj[e->h6].h86; s->w687B8 = s->w687B8; }
+        switch (e->h4) {
+        case 4:
+            func_001072F8((void *)e->w0C, e->w10, &m0);
+            func_002DD128(m40);
+            f = 1.0f / func_00110AF0((void *)e->w0C) * 100.0f;
+            m40[0] = m40[5] = m40[10] = f;
+            func_002DCE38(&m0, &m0, m40);
+            *(YiMat64 *)&s->dobj[e->h6].m10 = m0;
+            break;
+        case 5:
+            if (e->h6 < s->w687B8) {
+                key = &s->p9FD08[e->h8][e->hA];
+                func_002DD128(&m80);
+                vC0[3] = 1.0f;
+                for (j = 0; j < 3; j++) {
+                    vC0[j] = key->rot[j];
+                }
+                yiRotMatrixSeq(&m80, vC0, s->dobj[e->h6].h86);
+                for (j = 0; j < 3; j++) {
+                    vC0[j] = key->pos[j] + s->dobj[e->h6].v60[j];
+                }
+                func_002DD080(&m80, &m80, vC0);
+                *(YiMat64 *)&s->dobj[e->h6].m10 = m80;
+                yiKeyFrame_main((YiAnimSys *)s, (YiAnimEnt *)e, t);
+            }
+            break;
+        case 0:
+            if (e->h6 < s->w687B8) {
+                switch (e->p24->h02) {
+                case 0:
+                    func_001873B0(r, e->p24->f30, e->p24->f40, v110);
+                    break;
+                case 1:
+                    func_00187260(r, e->p24->f30, e->p24->f40, e->p24->f10, e->p24->f20, v110);
+                    break;
+                case 2:
+                    func_002DD0B0(v110, e->p24->f40);
+                    break;
+                }
+                v110[3] = 1.0f;
+                func_002DD0B0(s->dobj[e->h6].v60, v110);
+                func_002DD128(&mD0);
+                yiRotMatrixSeq(&mD0, s->dobj[e->h6].v50, s->dobj[e->h6].h86);
+                func_002DD080(&mD0, &mD0, s->dobj[e->h6].v60);
+                *(YiMat64 *)&s->dobj[e->h6].m10 = mD0;
+                func_00188138(s, e, t);
+            }
+            break;
+        case 1:
+            if (e->h6 < s->w687B8) {
+                switch (e->p24->h02) {
+                case 0:
+                    func_001873B0(r, e->p24->f30, e->p24->f40, v160);
+                    break;
+                case 1:
+                    func_00187260(r, e->p24->f30, e->p24->f40, e->p24->f10, e->p24->f20, v160);
+                    break;
+                case 2:
+                    func_002DD0B0(v160, e->p24->f40);
+                    break;
+                }
+                v160[3] = 1.0f;
+                func_002DD0B0(s->dobj[e->h6].v50, v160);
+                func_00187430(s->dobj[e->h6].v50);
+                func_002DD128(&m120);
+                yiRotMatrixSeq(&m120, s->dobj[e->h6].v50, s->dobj[e->h6].h86);
+                func_002DD080(&m120, &m120, s->dobj[e->h6].v60);
+                *(YiMat64 *)&s->dobj[e->h6].m10 = m120;
+                func_00188138(s, e, t);
+            }
+            break;
+        case 2:
+            if (e->h6 < s->w687B8) {
+                switch (e->p24->h02) {
+                case 0:
+                    func_001873F0(e->p24->f30, e->p24->f40, v1B0, r);
+                    break;
+                case 1:
+                    func_00187300(r, e->p24->f30, e->p24->f40, e->p24->f10, e->p24->f20, v1B0);
+                    break;
+                case 2:
+                    func_002DD0B0(v1B0, e->p24->f40);
+                    break;
+                }
+                s->dobj[e->h6].f98 = v1B0[0];
+                s->dobj[e->h6].f9C = v1B0[1];
+                func_00188138(s, e, t);
+            }
+            break;
+        case 3:
+            if (e->h6 < s->wA0108) {
+                if (flag == 0) {
+                    int idx = e->p24->f40[0];
+                    if (s->grp[e->h6].sub[idx].w08 != 0) {
+                        s->grp[e->h6].flags |= 1;
+                        s->grp[e->h6].cur = idx;
+                    }
+                }
+                func_00188138(s, e, t);
+            }
+            break;
+        default:
+            BREAK();
+            break;
+        }
+    }
+}
+
