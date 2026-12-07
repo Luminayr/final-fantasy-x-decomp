@@ -580,12 +580,11 @@ next_chr:
         /* fallthrough */
     case 151: {
         Msg70 *m = &m70;
-        register float fm20 __asm__("$f2");
-        register float f15 __asm__("$f3");
+        float fm20;
+        float f15;
         p80e0->b14C = 1;
         fm20 = -20.0f;
         f15 = 15.0f;
-        __asm__("" : "+f"(f15));
         p7220->f30[1] = fm20;
         p7220->f30[2] = 0.0f;
         p7420->f20 = f15;
