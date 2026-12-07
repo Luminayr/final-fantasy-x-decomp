@@ -222,21 +222,24 @@ void func_01B0B098(ArgB098 *s0)
     void *mAC;
     void *mB0;
     void *mB4;
+/*PERM{*/
     Obj71D0 *p71d0 = &D_01B071D0;
-    Obj7750Elem *p7750 = &D_01B07750[0];
-    Obj7750Elem *p7780 = p7750 + 1;
-    u8 *p7090 = D_01B07090;
-    Obj6EB0 *p6eb0 = &D_01B06EB0;
-    register ObjB098 *s1 __asm__("$17") = s0->obj;
-    Obj52C0 *p52c0 = &D_01B052C0;
     Obj7420 *p7420 = &D_01B07420;
-    Obj7220 *p7220 = &p71d0->sub50;
-    u8 *p5300 = D_01B05300;
     Obj5440 *p5440 = &D_01B05440;
-    Obj7330 *p7330 = &D_01B07330;
+    Obj7420 *p7420b = p7420 + 1;
     u8 *p7f90 = D_01B07F90;
-    Obj80E0 *p80e0 = &D_01B080E0;
+    Obj7750Elem *p7750 = &D_01B07750[0];
+    u8 *p7090 = D_01B07090;
+    u8 *p5300 = D_01B05300;
+    register ObjB098 *s1 __asm__("$17") = s0->obj;
+    Obj6EB0 *p6eb0 = &D_01B06EB0;
     u8 *p6df0 = D_01B06DF0;
+    Obj7220 *p7220 = &p71d0->sub50;
+    Obj7330 *p7330 = &D_01B07330;
+    Obj80E0 *p80e0 = &D_01B080E0;
+    Obj52C0 *p52c0 = &D_01B052C0;
+    Obj7750Elem *p7780 = p7750 + 1;
+/*}PERM*/
 
     switch (s1->state) {
     case 0:
@@ -255,14 +258,11 @@ void func_01B0B098(ArgB098 *s0)
         m70.c1.p0 = p7090;
         m70.c1.bC = 0;
         func_01B11B20(m);
+        __asm__("" : : "g"(p7420b));
         func_01B0A898(D_01B09DC0, p7090);
-        {
-            register void *p73 __asm__("$5") = p7330;
-            m->p.p4 = d10;
-            __asm__("" : "+r"(p73));
-            m70.p.p0 = p73;
-            func_01B15578(m);
-        }
+        m->p.p4 = d10;
+        m70.p.p0 = p7330;
+        func_01B15578(m);
         m70.p.p0 = p7090;
         m70.p.p4 = (u8 *)p7420 - 0xD0;
         func_01B11998(m);
