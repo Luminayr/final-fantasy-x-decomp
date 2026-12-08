@@ -333,23 +333,23 @@ void func_002ACD20(u8 *th_, u8 *b_)
     AcdSpill sp;
     /* DEBT(REG): long-lived values pinned to the registers of the original */
     register u8 *th __asm__("$17") = th_;
-    register u8 *sub __asm__("$20");
-    register u8 *res __asm__("$22");
+    u8 *sub;
+    u8 *res;
     register u8 *w __asm__("$19");
     register s32 n0 __asm__("$16");
     register u8 *m100 __asm__("$16");
     register u8 *m2C0 __asm__("$18");
     register u32 idx __asm__("$21");
-    register s32 s7 __asm__("$23");
+    s32 s7;
     u8 *pkt; /* not pinned: $30 (frame pointer) liveness is not tracked for explicit register variables */
-    register float t __asm__("$f20");
-    register float dt __asm__("$f21");
-    register u8 *other __asm__("$7");
+    float t;
+    float dt;
+    u8 *other;
     register s32 a2 __asm__("$6");
     register s32 a1 __asm__("$5");
-    register float f3 __asm__("$f3");
-    register u32 cnt __asm__("$4");
-    register u8 *rv __asm__("$2");
+    float f3;
+    u32 cnt;
+    u8 *rv;
 
     sub = *(u8 **)(th + 0x220);
     sp.b = b_;
@@ -365,23 +365,18 @@ void func_002ACD20(u8 *th_, u8 *b_)
     }
     res = *(u8 **)(sub + 0xBC);
     {
-        register u32 k __asm__("$2");
+        u32 k;
         register u8 *bb __asm__("$4");
         register u8 *bs __asm__("$5");
-        register u8 *o __asm__("$3");
-        register u32 h __asm__("$2");
+        u8 *o;
+        u32 h;
         k = 0x70000000;
-        ACD_SEQ();
         sp.k = k;
         ACD_MEM();
         bb = sp.b;
-        ACD_SEQ();
         bs = res + 0x10;
-        ACD_SEQ();
         k |= 0x3F00;
-        ACD_SEQ();
         o = *(u8 **)(bb + 0x20);
-        ACD_SEQ();
         sp.base = bs;
         sp.k = k;
         h = *(u16 *)(res + 0xA);
@@ -401,7 +396,7 @@ void func_002ACD20(u8 *th_, u8 *b_)
     }
     a1 = (s32)*(float *)(sub + 0x4C);
     {
-        register s32 nv __asm__("$2") = a2 - a1;
+        s32 nv = a2 - a1;
         sp.n = nv;
         n0 = nv;
         if (nv <= 0) {
@@ -409,19 +404,19 @@ void func_002ACD20(u8 *th_, u8 *b_)
         }
     }
     {
-        register u32 x __asm__("$2");
+        u32 x;
         register u32 dv __asm__("$3");
-        register float s __asm__("$f1");
-        register float k __asm__("$f0");
+        float s;
+        float k;
         register float zero __asm__("$f4");
         register float f2 __asm__("$f2");
         register u32 r __asm__("$4");
         register u8 *bp __asm__("$4");
         register u8 *p __asm__("$3");
-        register float f1 __asm__("$f1");
-        register float fa __asm__("$f2");
+        float f1;
+        float fa;
         register float f0 __asm__("$f0");
-        register u32 e4 __asm__("$2");
+        u32 e4;
 
         x = *(u16 *)(res + 6);
         w = th + 0x140;
@@ -437,7 +432,6 @@ void func_002ACD20(u8 *th_, u8 *b_)
         zero = 0.0f;
         t = dt * f3;
         x = r << 4;
-        __asm__("" : "+r"(x));
         __asm__("lw %0, %1" : "=r"(bp) : "m"(sp.base)); /* DEBT(FAKE): reload of the spilled base pointer */
         p = bp + x;
         __asm__("" : "+r"(p));
@@ -450,35 +444,24 @@ void func_002ACD20(u8 *th_, u8 *b_)
             dt = zero;
         }
         f1 = *(float *)(other + 0x3C);
-        ACD_SEQ();
         fa = (float)a1;
-        ACD_SEQ();
         f0 = *(float *)(sub + 0x3C);
         e4 = *(u32 *)(sub + 0xE4);
-        ACD_SEQ();
         f1 -= f0;
-        ACD_SEQ();
         *(u32 *)(w + 8) = e4;
-        ACD_SEQ();
         f1 /= f3;
-        ACD_SEQ();
         *(float *)(w + 4) = f1;
-        ACD_SEQ();
         f1 *= fa;
-        ACD_SEQ();
         f0 = *(float *)(other + 0x3C);
-        ACD_SEQ();
         f0 -= f1;
-        ACD_SEQ();
         *(float *)(w + 0) = f0;
     }
     {
-        register u32 c0 __asm__("$2");
+        u32 c0;
         register u32 c1 __asm__("$3");
         ACD_SEQ();
         c0 = *(u32 *)(other + 0xC8);
         c1 = *(u32 *)(sub + 0xC8);
-        ACD_SEQ();
         *(u32 *)(w + 0x10) = c0;
         MMI_OP2Z("pextlb", c0, c0);
         MMI_OP2Z("pextlh", c0, c0);
@@ -504,16 +487,15 @@ void func_002ACD20(u8 *th_, u8 *b_)
     sp.dst = th;
     t = 0.0f;
     {
-        register void *l __asm__("$2");
-        register u32 c80 __asm__("$2");
-        register u8 *m80 __asm__("$3");
+        void *l;
+        u32 c80;
+        u8 *m80;
         register u32 c4 __asm__("$2");
         register u8 *bb __asm__("$5");
         l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
-        ACD_SEQ();
         sp.l = l;
         {
-            register u8 *m40 __asm__("$4") = th + 0x40;
+            u8 *m40 = th + 0x40;
             __asm__ volatile("" : "+r"(m40));
             sp.i = 0;
             ACD_SEQ();
@@ -523,33 +505,25 @@ void func_002ACD20(u8 *th_, u8 *b_)
         *(u32 *)(th + 8) = 0;
         ACD_SEQ();
         c80 = 0x80;
-        ACD_SEQ();
         *(u16 *)(th + 2) = c80;
         ACD_SEQ();
         m80 = th + 0x80;
-        __asm__ volatile("" : "+r"(m80));
         c4 = *(u32 *)(sub + 0xC4);
         ACD_SEQ();
         th[0x18] = 0;
-        ACD_SEQ();
         *(u8 **)(th + 0x10) = m80;
-        ACD_SEQ();
         *(u32 *)(th + 0xC) = c4;
-        ACD_SEQ();
         idx = *(u16 *)(res + 6);
-        ACD_SEQ();
         bb = ACD_V(u8 *, sp.b);
-        ACD_SEQ();
         pkt = *(u8 **)(bb + 0x54);
     }
     if (n0 > 0) {
-        register u32 d __asm__("$5");
+        u32 d;
         register u32 a0 __asm__("$4");
-        register u8 *base __asm__("$3");
-        register u8 *q __asm__("$6");
+        u8 *base;
+        u8 *q;
 
         d = *(u16 *)(res + 4);
-        ACD_SEQ();
         s7 = idx - 1;
         goto top;
     next:
@@ -561,9 +535,8 @@ void func_002ACD20(u8 *th_, u8 *b_)
         __asm__ volatile("" : "+r"(s7));
         a0 = s7 & 0xFFFF;
         {
-            register u32 r __asm__("$2") = a0 % d;
+            u32 r = a0 % d;
             base = ACD_V(u8 *, sp.base);
-            ACD_SEQ();
             r <<= 4;
             q = base + r;
         }
@@ -575,10 +548,9 @@ void func_002ACD20(u8 *th_, u8 *b_)
         }
         {
             register u32 r __asm__("$2") = idx % d;
-            register u32 kk __asm__("$4") = ACD_V(u32, sp.k);
+            u32 kk = ACD_V(u32, sp.k);
             register u8 *p __asm__("$3");
-            register long z __asm__("$2");
-            ACD_SEQ();
+            long z;
             r <<= 4;
             p = base + r;
             VU0_LQC2_IN3(31, 0, p, q, kk);
@@ -615,9 +587,8 @@ void func_002ACD20(u8 *th_, u8 *b_)
         op_unit_m_scale(m100, *(float *)w * 0.000244140625f);
         _acd_func_002B5880(th + 0x130, ACD_V(void *, sp.l), th + 0xF0);
         {
-            register u8 *m80a __asm__("$4") = th;
+            u8 *m80a = th;
             m80a += 0x80;
-            __asm__ volatile("" : "+r"(m80a));
             _acd_func_002B56D8(m80a, m2C0, m100);
         }
         {
@@ -629,19 +600,16 @@ void func_002ACD20(u8 *th_, u8 *b_)
                 ((AcdAny *)(th + 0x1C))->p = m100;
                 {
                     register u8 *a1m __asm__("$5");
-                    register u8 *a2m __asm__("$6");
-                    register s32 h __asm__("$2");
-                    register float f1v __asm__("$f1");
+                    u8 *a2m;
+                    s32 h;
+                    float f1v;
                     k16 = 0.0625f;
                     __asm__ volatile("" : "+f"(k16));
                     a1m = m2C0;
                     ACD_SEQ();
                     h = ((AcdAny *)(sub + 0xC6))->h;
-                    ACD_SEQ();
                     a2m = a0m;
-                    __asm__ volatile("" : "+r"(a2m));
                     f1v = *(float *)(th + 0x138);
-                    __asm__ volatile("" : "+f"(f1v));
                     cv = (float)h;
                     *(float *)(th + 0x138) = f1v + cv * k16;
                     _acd_func_002B56D8(a0m, a1m, a2m);
@@ -653,14 +621,14 @@ void func_002ACD20(u8 *th_, u8 *b_)
         *(u8 **)(th + 0x14) = pkt;
         ACD_SEQ();
         {
-            register u32 md __asm__("$3");
+            u32 md;
             register u8 *dst __asm__("$4");
-            register u32 c __asm__("$2");
+            u32 c;
             {
-                register u32 fr __asm__("$2") = *(u32 *)(w + 8);
-                register u32 dv __asm__("$3") = *(u16 *)(sub + 0xE8);
+                u32 fr = *(u32 *)(w + 8);
+                u32 dv = *(u16 *)(sub + 0xE8);
                 register u32 *tbl __asm__("$3");
-                register u32 r __asm__("$4");
+                u32 r;
                 fr >>= 8;
                 r = fr % dv;
                 tbl = *(u32 **)(sub + 0xE0);
@@ -678,23 +646,20 @@ void func_002ACD20(u8 *th_, u8 *b_)
             MIPS_ASM_SW(c, 4, dst);
             VU0_SQC2(28, 0x10, w);
             {
-                register u32 a0p __asm__("$4") = md;
-                __asm__ volatile("" : "+r"(a0p));
+                u32 a0p = md;
                 rv = _acd_func_002CD590(a0p, th);
             }
         }
-        ACD_SEQ();
         t += dt;
-        ACD_SEQ();
         {
             register s32 i __asm__("$5");
             register s32 nn __asm__("$6");
             register float f2 __asm__("$f2");
-            register float f0 __asm__("$f0");
+            float f0;
             register float f1 __asm__("$f1");
             register float f3t __asm__("$f3");
-            register s32 sh __asm__("$2");
-            register u32 e __asm__("$3");
+            s32 sh;
+            u32 e;
             register s32 lt __asm__("$4");
             i = ACD_V(s32, sp.i);
             pkt = rv;
@@ -724,12 +689,10 @@ void func_002ACD20(u8 *th_, u8 *b_)
     other_path:
         {
             register u32 j __asm__("$2") = sp.j;
-            register u32 j1 __asm__("$3");
+            u32 j1;
             register u32 lim __asm__("$2");
             idx = a0;
-            ACD_SEQ();
             j1 = j + 1;
-            ACD_SEQ();
             lim = *(u16 *)(res + 8);
             ACD_SEQ();
             j1 &= 0xFFFF;
