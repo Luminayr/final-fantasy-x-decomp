@@ -145,54 +145,48 @@ void func_002B2788(void);
 
 void func_002CF388(int addr, int n_, int tbp_, int flag)
 {
-    register int n __asm__("$20") = n_; /* DEBT(REG) */
+    int n = n_; /* DEBT(REG) */
     u16 tbp = tbp_;
     u_long128 unused[12];
     u8 *buf;
     /* DEBT(REG): the original builds the packet through fixed scratch registers (constants are reloaded in the loop) */
-    register u8 *p __asm__("$16");
-    register u32 k __asm__("$2");
+    u8 *p;
+    u32 k;
 
     if (n < 0x11) {
         buf = func_002B3888(0x800);
         {
-            register int a1 __asm__("$5") = (s16)tbp;
+            int a1 = (s16)tbp;
             func_002DA928(buf, a1, 1, 0, 0, 0, 0x10, 0x10);
         }
         p = buf + 0x100;
         __asm__ volatile("" : "+r"(p));
         k = 0x30000005;
         ((u32 *)p)[0] = k;
-        __asm__ volatile("" : "+r"(p));
         k = 0x80000000;
         k = (u32)buf - k;
         ((u32 *)p)[1] = k;
-        __asm__ volatile("" : "+r"(p));
         p = buf + 0x110;
         __asm__ volatile("" : "+r"(p));
         func_002DA610(0, 0);
         {
-            register u64 c_e __asm__("$3");
+            u64 c_e;
             register u64 c_tag __asm__("$4");
-            register int i __asm__("$5");
+            int i;
             c_e = 0xE;
             if (n > 0) {
                 i = n;
                 c_tag = 0x1000000000008001;
                 do {
-                    register u_long128 q __asm__("$2");
+                    u_long128 q;
                     MMI_SQ_ZERO(0, p);
                     k = 0x10000003;
                     ((u32 *)p)[0] = k;
                     ORD(p);
                     q = ((u_long128 *)buf)[1];
-                    ORD(p);
                     ((u64 *)p)[2] = c_tag;
-                    ORD(p);
                     ((u_long128 *)p)[2] = q;
-                    ORD(p);
                     ((u64 *)p)[3] = c_e;
-                    ORD(p);
                     *(u16 *)(p + 0x24) = tbp;
                     ORD(p);
                     q = ((u_long128 *)buf)[5];
@@ -213,8 +207,8 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
         k = 0x70000000;
         ((u32 *)p)[0] = k;
         {
-            register volatile u32 *r __asm__("$2");
-            register u32 v __asm__("$3");
+            volatile u32 *r;
+            u32 v;
         wait:
             r = (volatile u32 *)0x1000A000;
             v = *r;
@@ -225,15 +219,14 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
             }
         }
         {
-            register u32 tadr __asm__("$5");
-            register volatile u32 *d __asm__("$2");
+            u32 tadr;
+            volatile u32 *d;
             register u32 four __asm__("$3");
             register u32 chcr __asm__("$4");
             tadr = 0x80000100;
             tadr = (u32)buf + tadr;
             ORD(tadr);
             d = (volatile u32 *)0x10008000;
-            ORD(d);
             MIPS_ADDIU0(four, 4);
             chcr = 0x105;
             ORD(chcr);
