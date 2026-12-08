@@ -701,7 +701,182 @@ void func_0025CB68(void)
     op1_md_draw(mdl, &param);
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025CD18);
+/* draw parameter block of func_002CD590 (same layout as Draw256A90 in abmap_256098.c) */
+typedef struct {
+    u16 x00;
+    u16 x02;
+    u32 col;
+    u64 x08;
+    void *x10;
+    void *x14;
+    u8 x18;
+    u8 pad19[3];
+    void *x1C;
+    u8 pad20[0x10];
+} Draw25CD18;
+
+typedef struct { u32 w0; u32 w4; u32 w8; u8 padC[0x24]; } Ent25CD18; /* DEBT(NAME): 0x30-byte records at lpamng+0xF828 */
+typedef struct { u32 w0; u32 w4; u8 pad8[0xC]; } Tbl327820;
+extern Tbl327820 D_00327820[];
+extern float eff_sin_t[];
+
+void func_0025CD18(void)
+{
+    float modelMatrix[16] __attribute__((aligned(16)));
+    float viewMatrix[16] __attribute__((aligned(16)));
+    float placementMatrix[16] __attribute__((aligned(16)));
+    Draw25CD18 draw;
+    u8 *base = (u8 *)lpamng;
+    int mask;
+    int flag;
+    u8 *vis;
+    Ent25CD18 *tbl;
+    Ent25CD18 *e;
+    float *view;
+    float *placement;
+    float *trans;
+    int col;
+    /* DEBT(REG): the loop constants and the counter are pinned to the saved registers of the original */
+    register u32 off __asm__("$22");
+    register u32 c1 __asm__("$21");
+    register u32 c2 __asm__("$20");
+    register int n __asm__("$19");
+    int cnt;
+    int sel;
+    u32 c;
+    u8 *ent;
+    int ang;
+
+    ang = *(s32 *)(base + 0x11650) << 11;
+    sel = *(u8 *)(base + 0x1156C);
+    flag = *(u8 *)(base + 0x11573) == 1;
+    cnt = *(s32 *)(base + 0x11654);
+    mask = (1 << sel) & 0xFF;
+    vis = base + 0x12E00;
+    ent = base + 0x808;
+    tbl = (Ent25CD18 *)(base + 0xF828);
+    col = (eff_sin_t[((ang - 0x4000) & 0xFFFF) >> 4] + 1.0f) * 24.0f + 128.0f;
+    n = *(s16 *)(base + 2);
+    if (cnt < 16) {
+        col = col * cnt / 16;
+    }
+    c = D_00327820[sel].w4;
+    __asm__ volatile(""); /* DEBT(ORDER): keep the table load ahead of the MMI colour scaling */
+    /* col = (rgba of c) * col >> 7, per byte */
+    MMI_OP3("pextlw", col, col, col);
+    MMI_OP3("pextlw", col, col, col);
+    MMI_OP2Z("pextlb", c, c);
+    MMI_OP2Z("pextlb", c, c);
+    MMI_OP3("pmulth", col, c, col);
+    MMI_OPI("psrlw", col, col, 7);
+    MMI_OP2Z("ppacb", col, col);
+    MMI_OP2Z("ppacb", col, col);
+    view = viewMatrix;
+    placement = placementMatrix;
+    draw.x08 = 0;
+    draw.x18 = 0;
+    draw.x10 = view;
+    draw.x1C = placement;
+    MMI_SQ_ZERO(0x0, placement);
+    MMI_SQ_ZERO(0x10, placement);
+    MMI_SQ_ZERO(0x20, placement);
+    MMI_SQ_ZERO(0x30, placement);
+    draw.x02 = 0x14;
+    placementMatrix[14] = 16384.0f;
+    placementMatrix[15] = 1.0f;
+    if (n-- != 0) {
+        trans = &modelMatrix[12];
+        off = 0x113D0;
+        c1 = 0x80606060;
+        c2 = 0x80252424;
+        do {
+            u32 none = 0xFFFF;
+
+            if (*(u16 *)(ent + 6) != none && vis[*(u16 *)(ent + 0xA)] != 0) {
+                u8 *mat;
+                u32 a0;
+
+                MMI_SQ_ZERO(0x0, modelMatrix);
+                MMI_SQ_ZERO(0x10, modelMatrix);
+                MMI_SQ_ZERO(0x20, modelMatrix);
+                MMI_SQ_ZERO(0x30, modelMatrix);
+                modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = 1.0f;
+                {
+                    /* DEBT(REG): temporaries of the original (x, y, z, 1) packing sequence */
+                    register float *tr __asm__("$2");
+                    register int t3 __asm__("$11");
+                    register int t0 __asm__("$8");
+                    register int t1 __asm__("$9");
+                    register int t2 __asm__("$10");
+
+                    __asm__ volatile(""); /* DEBT(ORDER) */
+                    tr = trans;
+                    t3 = 1;
+                    t0 = *(s16 *)(ent + 0);
+                    t1 = *(s16 *)(ent + 2);
+                    __asm__ volatile(""); /* DEBT(ORDER) */
+                    t2 = *(s16 *)(ent + 4);
+                    MMI_OP3("pextlw", t0, t2, t0);
+                    MMI_OP3("pextlw", t2, t3, t1);
+                    MMI_OP3("pextlw", t0, t2, t0);
+                    VU0_QMTC2_NI(4, t0);
+                    VU0_OP("vitof0.xyzw $vf4, $vf4");
+                    VU0_SQC2(4, 0, tr);
+                }
+                mat = (u8 *)lpamng + off;
+                /* view = lpamng matrix (0x113D0) * model */
+                VU0_LQC2(28, 0, mat);
+                VU0_LQC2(29, 0x10, mat);
+                VU0_LQC2(30, 0x20, mat);
+                VU0_LQC2(31, 0x30, mat);
+                VU0_LQC2(24, 0, modelMatrix);
+                VU0_LQC2(25, 0x10, modelMatrix);
+                VU0_LQC2(26, 0x20, modelMatrix);
+                VU0_LQC2(27, 0x30, modelMatrix);
+                VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
+                VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
+                VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
+                VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
+                VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
+                VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
+                VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
+                VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
+                VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
+                VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
+                VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
+                VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
+                VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
+                VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
+                VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
+                VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
+                VU0_SQC2(24, 0, view);
+                VU0_SQC2(25, 0x10, view);
+                VU0_SQC2(26, 0x20, view);
+                VU0_SQC2(27, 0x30, view);
+                {
+                    int k = sizeof(Ent25CD18); /* DEBT(FAKE): size loaded before the index (register order) */
+
+                    e = (Ent25CD18 *)((u8 *)tbl + *(u16 *)(ent + 6) * k);
+                }
+                if (ent[0x21] & mask) {
+                    draw.col = c1;
+                    a0 = e->w0;
+                } else {
+                    draw.col = c2;
+                    a0 = e->w4;
+                }
+                func_002CD590(a0, &draw);
+                if (flag && (ent[0x22] & 2)) {
+                    a0 = e->w8;
+                    draw.col = col;
+                    func_002CD590(a0, &draw);
+                }
+            }
+            ent += 0x28;
+        } while (n-- != 0);
+    }
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025D050);
 
