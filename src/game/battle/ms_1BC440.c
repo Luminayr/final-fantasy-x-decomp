@@ -1077,7 +1077,177 @@ void func_001BE878(void) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1BC440", MsSetSaveParam);
+/* DEBT(NAME): views of the tables read by MsSetSaveParam, members named by offset */
+typedef struct { u8 pad0[0x18]; u8 b18[0x12]; } SspRate; /* D_003172F0.p68 entry: growth rates (multiplier/divisor pairs) */
+typedef struct { u16 h0; u16 h2; u8 b4[7]; } SspMin;     /* D_003172F0.p78 entry: minimum stats per battle-count rank */
+typedef struct { u8 pad0[0x55]; u8 b55; u16 h56; u8 pad58[0xA]; u16 h62[3]; } SspAbil; /* D_003172F0.p74 entry (auto ability) */
+typedef struct { u8 b[4]; } SspPct;                      /* D_0031F988 entry */
+typedef struct { s32 w0; s32 w4; s32 count; } SspMenu;   /* D_0031D1DC; count is D_0031D1E4 (MsGetSaveBattleCount) */
+
+/* DEBT(TYPE): the stat block is 14 ints here (U2Stats names the first 10) */
+typedef union { U2Stats s; int v[14]; } SspStats;
+
+W5Bits *MsGetChrAbilityMap(int i, U2Stats *out);
+
+/* DEBT(FAKE): MsGetSaveMenu() is defined after MsSetSaveParam in this unit, so it cannot be inlined from there; the
+ * original read the battle count through an inlined accessor of this shape (the %hi part of the address is kept in
+ * a spilled register instead of being rematerialised). */
+static inline void *MsGetSaveMenuInl(void) { return &D_0031D1DC; }
+
+void MsSetSaveParam(int id)
+{
+    SspStats a;
+    int pct[14];
+    SspStats st;
+    PartySlot *p = &D_0031EA9C[id];
+    int i = 0, j = 0, k = 0; /* DEBT(FAKE): dead initialisers; they only size the gcse hash table (spill slot order) */
+    int max;
+
+    for (i = 0; i < 14; i++) {
+        a.v[i] = 0;
+        pct[i] = 0;
+    }
+    if (id >= 8) {
+        SspRate *e = MsGetExcelData(id, D_003172F0.p68, 0);
+        int sum;
+        int n;
+
+        MsGetChrAbilityMap(1, &st.s);
+        st.s.w20 = MsCheckRange(st.s.w20, 0, 9999);
+        st.s.w24 = MsCheckRange(st.s.w24, 0, 999);
+        st.s.b[0] = MsCheckRange(st.s.b[0], 1, 255);
+        st.s.b[1] = MsCheckRange(st.s.b[1], 1, 255);
+        st.s.b[2] = MsCheckRange(st.s.b[2], 1, 255);
+        st.s.b[3] = MsCheckRange(st.s.b[3], 1, 255);
+        st.s.b[4] = MsCheckRange(st.s.b[4], 1, 255);
+        st.s.b[5] = MsCheckRange(st.s.b[5], 1, 255);
+        st.s.b[6] = MsCheckRange(st.s.b[6], 0, 255);
+        st.s.b[7] = MsCheckRange(st.s.b[7], 1, 255);
+        sum = st.s.b[0] + st.s.b[1] + st.s.b[2] + st.s.b[3] + st.s.b[4] + st.s.b[6] + st.s.b[7] + st.s.w20 / 100 + st.s.w24 / 10;
+        a.v[8] = sum * e->b18[0] + st.s.w20 * e->b18[1] / 100;
+        a.v[9] = sum * e->b18[2] / 10 + st.s.w24 * e->b18[3] / 100;
+        a.v[0] = sum / e->b18[4] + st.s.b[0] * e->b18[5] / 10;
+        a.v[1] = sum / e->b18[6] + st.s.b[1] * e->b18[7] / 10;
+        a.v[2] = sum / e->b18[8] + st.s.b[2] * e->b18[9] / 10;
+        a.v[3] = sum / e->b18[10] + st.s.b[3] * e->b18[11] / 10;
+        a.v[4] = sum / e->b18[12] + st.s.b[4] * e->b18[13] / 10;
+        a.v[5] = st.s.b[5];
+        a.v[6] = sum / e->b18[14] + st.s.b[6] * e->b18[15] / 10;
+        a.v[7] = sum / e->b18[16] + st.s.b[7] * e->b18[17] / 10;
+        n = (u32)((SspMenu *)MsGetSaveMenuInl())->count / 30;
+        if (n > 0) {
+            SspMin *q;
+
+            if (n > 20) {
+                n = 20;
+            }
+            q = MsGetExcelData((n - 1) * 10 + id - 8, D_003172F0.p78, 0);
+            if (a.v[8] < q->h0) a.v[8] = q->h0;
+            if (a.v[9] < q->h2) a.v[9] = q->h2;
+            if (a.v[0] < q->b4[0]) a.v[0] = q->b4[0];
+            if (a.v[1] < q->b4[1]) a.v[1] = q->b4[1];
+            if (a.v[2] < q->b4[2]) a.v[2] = q->b4[2];
+            if (a.v[3] < q->b4[3]) a.v[3] = q->b4[3];
+            if (a.v[7] < q->b4[4]) a.v[7] = q->b4[4];
+            if (a.v[6] < q->b4[5]) a.v[6] = q->b4[5];
+            if (a.v[4] < q->b4[6]) a.v[4] = q->b4[6];
+        }
+        a.v[8] += p->f04;
+        a.v[9] += p->f08;
+        a.v[0] += p->f0C[0];
+        a.v[1] += p->f0C[1];
+        a.v[2] += p->f0C[2];
+        a.v[3] += p->f0C[3];
+        a.v[4] += p->f0C[4];
+        a.v[5] += p->f0C[5];
+        a.v[6] += p->f0C[6];
+        a.v[7] += p->f0C[7];
+    } else {
+        W5Bits *w = MsGetChrAbilityMap(id, &a.s);
+
+        if (w != 0) {
+            for (i = 0; i < 6; i++) {
+                p->h3E[i] |= w->bits[i];
+            }
+        }
+    }
+    if (id == 5) {
+        for (i = 0x3041; i < 0x3054; i++) {
+            if (MsGetSaveCommand(id, i) != 0) {
+                MsSetSaveCommand(id, i + 0x37, 1);
+            }
+        }
+    }
+    {
+        u16 *d = &p->h4A;
+
+        for (k = 2; k >= 0; k--) {
+            d[k] = 0;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        Unk1BFED8 *w = MsGetSaveWeapon(i == 0 ? p->f2D : p->f2E, 0);
+
+        if (w != 0) {
+            for (j = 0; j < 4; j++) {
+                int ab = w->fE[j];
+
+                if (ab != 0 && ab != 0xFF) {
+                    SspAbil *g = MsGetExcelData(ab & 0xFFF, D_003172F0.p74, 0);
+                    int bits, v;
+
+                    {
+                        u16 *d = &p->h4A;
+
+                        for (k = 0; k < 3; k++) {
+                            d[k] |= g->h62[k];
+                        }
+                    }
+                    bits = g->h56;
+                    v = g->b55;
+                    for (k = 0; k < 14; k++) {
+                        if ((bits >> k) & 1) {
+                            pct[k] += v;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (k = 0; k < 14; k++) {
+        if (pct[k] != 0) {
+            a.v[k] += a.v[k] * pct[k] / 100;
+        }
+    }
+    ((SspPct *)D_0031F988)[id].b[0] = pct[10];
+    ((SspPct *)D_0031F988)[id].b[1] = pct[11];
+    ((SspPct *)D_0031F988)[id].b[2] = pct[12];
+    ((SspPct *)D_0031F988)[id].b[3] = pct[13];
+    max = 9999;
+    if ((p->h4C >> 9) & 1) {
+        max = 99999;
+    }
+    p->v24 = MsCheckRange(a.v[8], 0, max);
+    max = 999;
+    if ((p->h4C >> 10) & 1) {
+        max = 9999;
+    }
+    p->v28 = MsCheckRange(a.v[9], 0, max);
+    ((u8 *)p)[0x2F] = MsCheckRange(a.v[0], 1, 255);
+    ((u8 *)p)[0x30] = MsCheckRange(a.v[1], 1, 255);
+    ((u8 *)p)[0x31] = MsCheckRange(a.v[2], 1, 255);
+    ((u8 *)p)[0x32] = MsCheckRange(a.v[3], 1, 255);
+    ((u8 *)p)[0x33] = MsCheckRange(a.v[4], 1, 255);
+    ((u8 *)p)[0x34] = MsCheckRange(a.v[5], 1, 255);
+    ((u8 *)p)[0x35] = MsCheckRange(a.v[6], 0, 255);
+    ((u8 *)p)[0x36] = MsCheckRange(a.v[7], 1, 255);
+    p->v1C = MsCheckRange(p->v1C, 0, p->v24);
+    p->v20 = MsCheckRange(p->v20, 0, p->v28);
+    if (MsGetSavePlyJoin(id) != 0 && ((p->h4E >> 1) & 1)) {
+        D_003173F7 = 0;
+    }
+}
+
 
 W5Bits *MsGetChrAbilityMap(int i, U2Stats *out) {
     PartySlot *p = &D_0031EA9C[i];
