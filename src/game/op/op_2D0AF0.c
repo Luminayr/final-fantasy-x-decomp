@@ -383,7 +383,290 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
 #undef ORD_0F58
 
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2D0AF0", func_002D10D8);
+#include "vu0.h"
+
+extern u_long128 _func_002D10D8_env[] __asm__("D_00703FA0");
+
+/* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
+ * the optimizer (OPQ); they emit no code */
+#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define OPQ(x) __asm__ volatile("" : "+r"(x))
+
+void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
+{
+    u_long128 unused[16];
+    register u8 *q1 __asm__("$20");
+    register u8 *q0 __asm__("$19");
+    register u8 *q2 __asm__("$18");
+    register u32 envp __asm__("$3");
+    /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
+     * names is pinned */
+    register u64 v0 __asm__("$2");
+    register u64 v1 __asm__("$3");
+    register u64 a0 __asm__("$4");
+    register u32 a1 __asm__("$5");
+    register u32 a2 __asm__("$6");
+    register u32 a3 __asm__("$7");
+    register u32 t0 __asm__("$8");
+    register u32 t1 __asm__("$9");
+    register u32 t2 __asm__("$10");
+    register u32 t3 __asm__("$11");
+    register u32 t4 __asm__("$12");
+    register u32 t5 __asm__("$13");
+    register u32 t6 __asm__("$14");
+    register u32 t7 __asm__("$15");
+    register u32 s0 __asm__("$16");
+    register u32 s1 __asm__("$17");
+
+    /* DEBT(REG): argument registers; the (non-volatile) empty asm hides the copies from CSE */
+    q1 = p1;
+    q0 = p0;
+    q2 = p2;
+    __asm__("" : "+r"(q1), "+r"(q0), "+r"(q2));
+    s1 = *(u32 *)(q2 + 0x390);
+    s0 = s1 + 0xC0;
+    func_002B7208((u8 *)(s1 + 0x80), (u8 *)s0, (u32 *)(s1 + 0x100));
+    func_002D0AF0(s0, s0, *(u32 *)(q1 + 0x2C));
+    envp = (u32)_func_002D10D8_env; OPQ(envp);
+    MMI_ASM_LQ(2, 0x10, envp);
+    MMI_ASM_SQ(2, 0x280, q2);
+    MMI_ASM_LQ(2, 0x40, envp);
+    MMI_ASM_SQ(2, 0x290, q2);
+    s0 = *(u32 *)(q0 + 0x1C); OPQ(s0);
+    s0 = s0 + (u32)q0; OPQ(s0);
+    s0 += 0x10; OPQ(s0);
+    v0 = *(u8 *)(q1 + 0x4C); OPQ(v0);
+    v1 = *(u8 *)(q1 + 0x4D); OPQ(v1);
+    a0 = 0xFF; OPQ(a0);
+    a0 = a0 << 32; OPQ(a0); /* dsll32 */
+    v1 = v1 | a0; OPQ(v1);
+    MMI_OP3V("pextlw", v0, v1, v0);
+    v1 = (s32)0x3C000000; OPQ(v1);
+    VU0_QMTC2_NI(3, v0);
+    VU0_QMTC2_NI(31, v1);
+    VU0_OP("vitof0.xyzw $vf3, $vf3");
+    VU0_OP("vmulx.xy $vf3, $vf3, $vf31x");
+    VU0_OP("vsub.xyzw $vf2, $vf2, $vf2");
+    v0 = *(s32 *)(q1 + 0x20); OPQ(v0);
+    VU0_LQC2(16, 0x0, v0);
+    VU0_LQC2(17, 0x10, v0);
+    VU0_LQC2(18, 0x20, v0);
+    VU0_LQC2(19, 0x30, v0);
+    VU0_SQC2(16, 0x240, q2);
+    VU0_SQC2(17, 0x250, q2);
+    VU0_SQC2(18, 0x260, q2);
+    VU0_SQC2(19, 0x270, q2);
+    v0 = *(s32 *)(q1 + 0x24); OPQ(v0);
+    VU0_LQC2(20, 0x0, v0);
+    VU0_LQC2(21, 0x10, v0);
+    VU0_LQC2(22, 0x20, v0);
+    VU0_LQC2(23, 0x30, v0);
+    v0 = *(s32 *)(q1 + 0x28); OPQ(v0);
+    VU0_LQC2(24, 0x0, v0);
+    VU0_LQC2(25, 0x10, v0);
+    VU0_LQC2(26, 0x20, v0);
+    VU0_LQC2(27, 0x30, v0);
+    v0 = *(s32 *)(q1 + 0x2C); OPQ(v0);
+    VU0_LQC2(28, 0x0, v0);
+    VU0_LQC2(29, 0x10, v0);
+    VU0_LQC2(30, 0x20, v0);
+    VU0_LQC2(31, 0x30, v0);
+    VU0_LQC2(4, 0x80, s1);
+    VU0_LQC2(5, 0x90, s1);
+    VU0_LQC2(6, 0xA0, s1);
+    VU0_LQC2(7, 0xB0, s1);
+    VU0_LQC2(8, 0xC0, s1);
+    VU0_LQC2(9, 0xD0, s1);
+    VU0_LQC2(10, 0xE0, s1);
+    VU0_LQC2(11, 0xF0, s1);
+    VU0_OP("vmul.xyz $vf1, $vf28, $vf28");
+    VU0_OP("vaddy.x $vf1, $vf1, $vf1y");
+    VU0_OP("vaddz.x $vf1, $vf1, $vf1z");
+    VU0_OP(".word 0x4A0103BD"); /* vsqrt      Q, $vf1x */
+    VU0_OP("vwaitq ");
+    VU0_OP("vaddq.x $vf1, $vf0, Q");
+    VU0_OP("vdiv Q, $vf0w, $vf1x");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf12, $vf28, Q");
+    VU0_OP("vmul.xyz $vf1, $vf29, $vf29");
+    VU0_OP("vaddy.x $vf1, $vf1, $vf1y");
+    VU0_OP("vaddz.x $vf1, $vf1, $vf1z");
+    VU0_OP(".word 0x4A0103BD"); /* vsqrt      Q, $vf1x */
+    VU0_OP("vwaitq ");
+    VU0_OP("vaddq.x $vf1, $vf0, Q");
+    VU0_OP("vdiv Q, $vf0w, $vf1x");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf13, $vf29, Q");
+    VU0_OP("vmul.xyz $vf1, $vf30, $vf30");
+    VU0_OP("vaddy.x $vf1, $vf1, $vf1y");
+    VU0_OP("vaddz.x $vf1, $vf1, $vf1z");
+    VU0_OP(".word 0x4A0103BD"); /* vsqrt      Q, $vf1x */
+    VU0_OP("vwaitq ");
+    VU0_OP("vaddq.x $vf1, $vf0, Q");
+    VU0_OP("vdiv Q, $vf0w, $vf1x");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf14, $vf30, Q");
+    VU0_SQC2(12, 0x200, q2);
+    VU0_SQC2(13, 0x210, q2);
+    VU0_SQC2(14, 0x220, q2);
+    t3 = *(u16 *)(q0 + 0x12); OPQ(t3);
+    t4 = *(u32 *)(q1 + 0x3C); OPQ(t4);
+    t5 = *(u32 *)(q2 + 0x390); OPQ(t5);
+    t6 = *(u32 *)(q1 + 0x38); OPQ(t6);
+    t7 = *(u32 *)(q2 + 0x394); OPQ(t7);
+L_002D1288:
+    if ((s32)t3 <= 0) {
+        goto L_002D14B4;
+    }
+    MIPS_ADDI(t3, -0x1);
+    VU0_LQC2(1, 0x0, t6);
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf31, $vf1w");
+    VU0_OP("vsub.xyz $vf16, $vf24, $vf1");
+    VU0_OP("vsub.xyz $vf17, $vf25, $vf1");
+    VU0_OP("vsub.xyz $vf18, $vf26, $vf1");
+    VU0_OP("vsub.xyz $vf19, $vf27, $vf1");
+    VU0_OP("vmul.xyz $vf12, $vf16, $vf16");
+    VU0_OP("vmul.xyz $vf13, $vf17, $vf17");
+    VU0_OP("vmul.xyz $vf14, $vf18, $vf18");
+    VU0_OP("vmul.xyz $vf15, $vf19, $vf19");
+    VU0_OP("vaddy.x $vf12, $vf12, $vf12y");
+    VU0_OP("vaddy.x $vf13, $vf13, $vf13y");
+    VU0_OP("vaddy.x $vf14, $vf14, $vf14y");
+    VU0_OP("vaddy.x $vf15, $vf15, $vf15y");
+    VU0_OP("vaddz.x $vf12, $vf12, $vf12z");
+    VU0_OP("vaddz.x $vf13, $vf13, $vf13z");
+    VU0_OP("vaddz.x $vf14, $vf14, $vf14z");
+    VU0_OP("vaddz.x $vf15, $vf15, $vf15z");
+    VU0_OP("vdiv Q, $vf0w, $vf12x");
+    VU0_OP("vmulw.xyz $vf16, $vf16, $vf24w");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf16, $vf16, Q");
+    VU0_OP("vdiv Q, $vf0w, $vf13x");
+    VU0_OP("vmulw.xyz $vf17, $vf17, $vf25w");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf17, $vf17, Q");
+    VU0_OP("vdiv Q, $vf0w, $vf14x");
+    VU0_OP("vmulw.xyz $vf18, $vf18, $vf26w");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf18, $vf18, Q");
+    VU0_OP("vdiv Q, $vf0w, $vf15x");
+    VU0_OP("vmulw.xyz $vf19, $vf19, $vf27w");
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf19, $vf19, Q");
+    VU0_OP("vmove.w $vf16, $vf2");
+    VU0_OP("vmove.w $vf17, $vf2");
+    VU0_OP("vmove.w $vf18, $vf2");
+    VU0_OP("vmove.w $vf19, $vf2");
+    VU0_QMFC2_NI(v0, 16);
+    VU0_QMFC2_NI(v1, 17);
+    VU0_QMFC2_NI(a0, 18);
+    VU0_QMFC2_NI(a1, 19);
+    MMI_OP3V("pextlw", a2, v1, v0);
+    MMI_OP3V("pextuw", a3, v1, v0);
+    MMI_OP3V("pextlw", t0, a1, a0);
+    MMI_OP3V("pextuw", t1, a1, a0);
+    MMI_OP3V("pcpyld", v0, t0, a2);
+    MMI_OP3V("pcpyud", v1, a2, t0);
+    MMI_OP3V("pcpyld", a0, t1, a3);
+    MMI_OP3V("pcpyud", a1, a3, t1);
+    VU0_QMTC2_NI(16, v0);
+    VU0_QMTC2_NI(17, v1);
+    VU0_QMTC2_NI(18, a0);
+    VU0_QMTC2_NI(19, a1);
+    VU0_LQC2(1, 0x0, t6);
+    VU0_LQC2(12, 0x240, q2);
+    VU0_LQC2(13, 0x250, q2);
+    VU0_LQC2(14, 0x260, q2);
+    VU0_LQC2(15, 0x270, q2);
+    VU0_OP("vmulax.xyzw ACC, $vf12, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf13, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf14, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf15, $vf1w");
+    VU0_OP("vdiv Q, $vf0w, $vf1w");
+    VU0_LQC2(12, 0x280, q2);
+    VU0_OP("vmulx.w $vf14, $vf1, $vf12x");
+    VU0_OP("vadd.w $vf14, $vf14, $vf12");
+    VU0_OP("vminiw.w $vf14, $vf14, $vf12w");
+    VU0_OP("vmaxy.w $vf14, $vf14, $vf12y");
+    VU0_OP("vsub.w $vf14, $vf3, $vf14");
+    VU0_OP("vmulx.w $vf14, $vf14, $vf3x");
+    VU0_OP("vsub.w $vf14, $vf3, $vf14");
+    VU0_OP("vftoi4.xyzw $vf14, $vf14");
+    VU0_SQC2(14, 0x10, t7);
+    VU0_OP("vwaitq ");
+    VU0_OP("vmulq.xyz $vf1, $vf1, Q");
+    VU0_OP("vmulq.w $vf1, $vf0, Q");
+    VU0_SQC2(1, 0x0, t7);
+    VU0_LQC2(12, 0x200, q2);
+    VU0_LQC2(13, 0x210, q2);
+    VU0_LQC2(14, 0x220, q2);
+    VU0_OP("vmulax.xyzw ACC, $vf16, $vf12x");
+    VU0_OP("vmadday.xyzw ACC, $vf17, $vf12y");
+    VU0_OP("vmaddz.xyzw $vf12, $vf18, $vf12z");
+    VU0_OP("vmulax.xyzw ACC, $vf16, $vf13x");
+    VU0_OP("vmadday.xyzw ACC, $vf17, $vf13y");
+    VU0_OP("vmaddz.xyzw $vf13, $vf18, $vf13z");
+    VU0_OP("vmulax.xyzw ACC, $vf16, $vf14x");
+    VU0_OP("vmadday.xyzw ACC, $vf17, $vf14y");
+    VU0_OP("vmaddz.xyzw $vf14, $vf18, $vf14z");
+    t2 = *(u16 *)((u8 *)s0 + 0x0); OPQ(t2);
+    s0 += 0x2; /* delay slot */
+    if (t2 == 0) {
+        goto L_002D14A4;
+    }
+L_002D1414:
+    v0 = *(u16 *)((u8 *)s0 + 0x0); OPQ(v0);
+    v0 = v0 << 4; OPQ(v0); /* dsll */
+    MIPS_ADD(v1, v0, t4);
+    VU0_LQC2(1, 0x0, v1);
+    VU0_OP("vmove.w $vf1, $vf0");
+    VU0_OP("vmulax.xyzw ACC, $vf12, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf13, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf14, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf11, $vf1w");
+    VU0_OP("vmax.xyzw $vf1, $vf1, $vf2");
+    VU0_OP("vmulax.xyzw ACC, $vf20, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf21, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf22, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf23, $vf1w");
+    VU0_OP("vmax.xyzw $vf16, $vf1, $vf2");
+    VU0_LQC2(1, 0x0, v1);
+    VU0_OP("vsub.xyz $vf1, $vf0, $vf1");
+    VU0_OP("vmove.w $vf1, $vf0");
+    VU0_OP("vmulax.xyzw ACC, $vf8, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf9, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf10, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf11, $vf1w");
+    VU0_OP("vmax.xyzw $vf1, $vf1, $vf2");
+    VU0_OP("vmulax.xyzw ACC, $vf4, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf5, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf7, $vf1w");
+    VU0_OP("vmax.xyzw $vf17, $vf1, $vf2");
+    VU0_OP("vmuly.xyzw $vf16, $vf16, $vf3y");
+    VU0_OP("vmulx.xyzw $vf17, $vf17, $vf3x");
+    VU0_OP("vadd.xyzw $vf1, $vf16, $vf17");
+    MIPS_ADD(v0, v0, t5);
+    MIPS_ADDI(t2, -0x1);
+    VU0_SQC2(1, 0x0, v0);
+    s0 += 0x2; /* delay slot */
+    if ((s32)t2 > 0) {
+        goto L_002D1414;
+    }
+L_002D14A4:
+    /* asm, so that the compiler does not duplicate these two in front of the inner loop */
+    MIPS_ASM_ADDIU(t6, 0x10);
+    MIPS_ASM_ADDIU(t7, 0x20);
+    goto L_002D1288;
+L_002D14B4:
+    ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
+}
+#undef ORD
+#undef OPQ
+
 
 #include "vu0.h"
 
