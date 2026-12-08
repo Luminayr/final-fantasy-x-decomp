@@ -54,8 +54,8 @@ void func_00294CD8(int id_, int chr_)
     u16 id = id_;
     u8 chr = chr_;
     /* DEBT(REG): callee-saved registers pinned (the per-instruction copy macros change the allocation priorities) */
-    register u8 *th __asm__("$18") = _o4_func_002B3888(0x400);
-    register u8 *res __asm__("$20");
+    u8 *th = _o4_func_002B3888(0x400);
+    u8 *res;
     register u8 *pool __asm__("$21");
     u8 *sub;
     register s16 *pc __asm__("$19");
@@ -66,12 +66,12 @@ void func_00294CD8(int id_, int chr_)
     s32 n;
     s32 n0;
     /* DEBT(REG): byte temporaries of the original live in $4 */
-    register s32 c __asm__("$4");
+    s32 c;
 
     {
         /* DEBT(REG): scratch pointers of the copy blocks */
         register u8 *s __asm__("$8");
-        register u8 *d __asm__("$7");
+        u8 *d;
         /* DEBT(REG): table base in $2, so that it is formed after the call result is taken */
         register u8 *tab __asm__("$2");
         u8 **slot;
@@ -87,8 +87,8 @@ void func_00294CD8(int id_, int chr_)
     }
     {
         /* DEBT(ORDER): address halves written apart to keep the original instruction order */
-        register u8 *d __asm__("$7");
-        register u8 *s __asm__("$6");
+        u8 *d;
+        u8 *s;
         MIPS_LUI_HI(s, D_004F4010);
         d = th + 0x2C0;
         MIPS_ADDIU_LO(s, s, D_004F4010);
@@ -107,7 +107,7 @@ void func_00294CD8(int id_, int chr_)
     th[0x21C] = chr;
     {
         /* DEBT(REG) */
-        register s32 e __asm__("$2") = chr << 2;
+        s32 e = chr << 2;
         *(s16 **)(th + 0x224) = *(s16 **)(th + e + 0x310);
     }
     if (_o4_MsBattleChrStart()) {
@@ -179,7 +179,7 @@ vu:
         /* DEBT(REG): registers of the original hand-written VU0 block */
         register u8 *a3 __asm__("$7");
         register u8 *pb __asm__("$5");
-        register u32 b __asm__("$3");
+        u32 b;
         register u32 k __asm__("$2");
         register u32 c __asm__("$4");
         u32 t;
@@ -234,7 +234,7 @@ vu:
                 __asm__ volatile("" : "+r"(i));
                 {
                     /* DEBT(ORDER): the first argument is set before the handler pointer is loaded */
-                    register u8 *a0 __asm__("$4") = th;
+                    u8 *a0 = th;
                     __asm__ volatile("" : "+r"(a0));
                     (*(void (**)(u8 *, s16 *))i)(a0, pc);
                 }
@@ -250,11 +250,11 @@ run:
     cnt = sub + 0x10;
     {
         /* DEBT(REG): byte pointer in $3 */
-        register u8 *p __asm__("$3") = cnt + (s16)n0;
+        u8 *p = cnt + (s16)n0;
         c = *p;
         if (c != 0) {
             /* DEBT(REG): the decremented count is formed in $2 */
-            register s32 m __asm__("$2") = c - 1;
+            s32 m = c - 1;
             *p = m;
             flag = th[0x21D];
             n = *(u16 *)(th + 0x216);
@@ -278,7 +278,7 @@ op_loop:
         s32 i = *(s16 *)(th + 0x216);
         /* DEBT(REG): scratch registers of the counter update */
         register u8 *q __asm__("$2");
-        register s32 v __asm__("$3");
+        s32 v;
         c = th[0x210];
         q = cnt + i;
         /* DEBT(REG): the byte pointer stays in $2 (otherwise it is merged into the pinned counter base) */
