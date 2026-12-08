@@ -392,28 +392,28 @@ extern u_long128 _func_002D10D8_env[] __asm__("D_00703FA0");
 void func_002D10D8(u8 *p0, u8 *p1, u8 *p2)
 {
     u_long128 unused[16];
-    register u8 *q1 __asm__("$20");
+    u8 *q1;
     register u8 *q0 __asm__("$19");
     register u8 *q2 __asm__("$18");
-    register u32 envp __asm__("$3");
+    u32 envp;
     /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
      * names is pinned */
-    register u64 v0 __asm__("$2");
+    u64 v0;
     register u64 v1 __asm__("$3");
-    register u64 a0 __asm__("$4");
-    register u32 a1 __asm__("$5");
+    u64 a0;
+    u32 a1;
     register u32 a2 __asm__("$6");
     register u32 a3 __asm__("$7");
     register u32 t0 __asm__("$8");
     register u32 t1 __asm__("$9");
     register u32 t2 __asm__("$10");
-    register u32 t3 __asm__("$11");
-    register u32 t4 __asm__("$12");
+    u32 t3;
+    u32 t4;
     register u32 t5 __asm__("$13");
     register u32 t6 __asm__("$14");
     register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
-    register u32 s1 __asm__("$17");
+    u32 s1;
 
     /* DEBT(REG): argument registers; the (non-volatile) empty asm hides the copies from CSE */
     q1 = p1;
