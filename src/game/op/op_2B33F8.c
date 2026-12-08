@@ -21,7 +21,199 @@
 #undef func_002B40E8
 #undef func_002B3EA8
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B33F8", op_spline_draw_path3);
+extern u32 D_00551BD0;
+extern double D_00575B48;
+extern void *D_003F395C;
+double func_002EBC70(double, double);
+void op_spline_xyz(float *out, void *spl, int a, int n, float t);
+
+typedef union SplQuad {
+    u_long128 q;
+    s32 w[4];
+} SplQuad; /* DEBT(NAME) */
+
+typedef struct SplVtx {
+    s32 rgba[4];
+    SplQuad a;
+    SplQuad b;
+} SplVtx; /* DEBT(NAME) */
+
+void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
+{
+    float v[4];
+    u8 *head = pkt;
+    SplVtx *p;
+    float ph;
+    int c;
+    int i;
+    register float *pv __asm__("$19"); /* DEBT(REG) */
+
+    *(u64 *)(pkt + 0x10) = (u64)((n + 0x32) | 0x8000) | 0x3003400000000000ULL;
+    *(u64 *)(pkt + 0x18) = 0x441;
+    p = (SplVtx *)(pkt + 0x20);
+    ph = (float)(D_00551BD0 & 0xF);
+    ph = ph * 0.0625f / 50.0f;
+    c = D_00551BD0 & 0x1F;
+    pv = v;
+    if (c >= 0x10) {
+        c = (0x1F - c) << 3;
+    } else {
+        c <<= 3;
+    }
+    for (i = 0;;) {
+        {
+            double d;
+            double e;
+            register double k __asm__("$5");
+            float tt;
+            d = func_002ED038((float)i++);
+            /* DEBT(FAKE): the original loads the literal 0.02 from its constant pool through $at (compare
+             * func_002B6768 in op_2B4FF8.c); one instruction per statement */
+            __asm__ volatile(".set noat\n\tlui $1, %%hi(D_00575B48)\n\t.set at" : : : "$1");
+            __asm__ volatile(".set noat\n\tld %0, %%lo(D_00575B48)($1)\n\t.set at" : "=r"(k));
+            e = func_002EBC70(d, k);
+            tt = func_002EC440(func_002EBBB0(e, func_002ED038(ph)));
+            {
+                /* DEBT(REG)/DEBT(ORDER): integer argument registers loaded before the float one */
+                register int r6 __asm__("$6") = a;
+                register float *r4 __asm__("$4") = pv;
+                register u8 *r5 __asm__("$5") = spl;
+                register int r7 __asm__("$7") = n;
+                __asm__ volatile("" : : "r"(r4), "r"(r5), "r"(r6), "r"(r7));
+                op_spline_xyz(r4, r5, r6, r7, tt);
+            }
+        }
+        {
+            /* DEBT(REG): constants reloaded on every pass (the original loop is too large for invariant motion) */
+            register float one __asm__("$f0") = 1.0f;
+            pv[3] = one;
+        }
+        func_002DD900(&p->a, mtx, pv, 0);
+        {
+            register u_long128 qt __asm__("$2") = p->a.q;
+            p->b.q = qt;
+        }
+        {
+            /* DEBT(REG)/DEBT(ORDER): scratch registers and statement order of the original pinned */
+            register int more __asm__("$2");
+            register s32 c80 __asm__("$7");
+            register s32 cc __asm__("$6");
+            register s32 x0 __asm__("$4");
+            register s32 y0 __asm__("$5");
+            register s32 x1 __asm__("$2");
+            register s32 y1 __asm__("$3");
+            __asm__ volatile("" : : : "memory");
+            x0 = p->a.w[0];
+            c80 = 0x80;
+            __asm__ volatile("" : "+r"(x0), "+r"(c80));
+            y0 = p->a.w[1];
+            cc = c80 - c;
+            __asm__ volatile("" : "+r"(y0), "+r"(cc));
+            x1 = p->b.w[0];
+            x0 -= 8;
+            __asm__ volatile("" : "+r"(x1), "+r"(x0));
+            y1 = p->b.w[1];
+            y0 -= 8;
+            __asm__ volatile("" : "+r"(y1), "+r"(y0));
+            x1 += 8;
+            __asm__ volatile("" : "+r"(x1));
+            p->a.w[0] = x0;
+            y1 += 8;
+            __asm__ volatile("" : "+r"(y1) : : "memory");
+            p->b.w[0] = x1;
+            __asm__ volatile("" : : : "memory");
+            p->a.w[1] = y0;
+            __asm__ volatile("" : : : "memory");
+            p->b.w[1] = y1;
+            more = i < 0x32;
+            __asm__ volatile("" : "+r"(more) : : "memory");
+            p->rgba[2] = cc;
+            __asm__ volatile("" : : : "memory");
+            p->rgba[3] = c80;
+            __asm__ volatile("" : : : "memory");
+            p->rgba[0] = cc;
+            __asm__ volatile("" : : : "memory");
+            p->rgba[1] = cc;
+            p++;
+            if (!more) {
+                break;
+            }
+        }
+    }
+    c = D_00551BD0 & 0x1F;
+    pv = (float *)spl;
+    if (c >= 0x10) {
+        c = (0x1F - c) << 3;
+    } else {
+        c <<= 3;
+    }
+    if (n > 0) {
+        register int c80 __asm__("$22") = 0x80; /* DEBT(REG) */
+        int cc = c80 - c;
+        i = n;
+        do {
+            pv[3] = 1.0f;
+            {
+                register void *r4 __asm__("$4") = &p->a;
+                register void *r5 __asm__("$5") = mtx;
+                register void *r6 __asm__("$6") = pv;
+                __asm__ volatile("" : : "r"(r4), "r"(r5), "r"(r6));
+                func_002DD900(r4, r5, r6, 0);
+            }
+            {
+                register u_long128 qt __asm__("$2") = p->a.q;
+                p->b.q = qt;
+            }
+            {
+                register s32 x0 __asm__("$4");
+                register s32 y0 __asm__("$5");
+                register s32 x1 __asm__("$3");
+                register s32 y1 __asm__("$2");
+                __asm__ volatile("" : : : "memory");
+                x0 = p->a.w[0];
+                pv += 4;
+                __asm__ volatile("" : "+r"(x0), "+r"(pv));
+                y0 = p->a.w[1];
+                i--;
+                __asm__ volatile("" : "+r"(y0), "+r"(i));
+                x1 = p->b.w[0];
+                x0 -= 0x30;
+                __asm__ volatile("" : "+r"(x1), "+r"(x0));
+                y1 = p->b.w[1];
+                y0 -= 0x18;
+                __asm__ volatile("" : "+r"(y1), "+r"(y0));
+                x1 += 0x30;
+                __asm__ volatile("" : "+r"(x1));
+                p->a.w[0] = x0;
+                y1 += 0x18;
+                __asm__ volatile("" : "+r"(y1) : : "memory");
+                p->a.w[1] = y0;
+                __asm__ volatile("" : : : "memory");
+                p->b.w[0] = x1;
+                __asm__ volatile("" : : : "memory");
+                p->b.w[1] = y1;
+                __asm__ volatile("" : : : "memory");
+            }
+            p->rgba[0] = cc;
+            p->rgba[1] = cc;
+            p->rgba[2] = cc;
+            p->rgba[3] = c80;
+            p++;
+        } while (i != 0);
+    }
+    i = (u8 *)p - pkt;
+    {
+        register int q __asm__("$3") = i / 16;
+        i = q - 1;
+    }
+    MMI_SQ_ZERO(0x0, head);
+    *(u32 *)pkt = i + 0x70000000;
+    func_002F8660(0);
+    ((void (*)(int, int))func_002DA610)(0, 0);
+    func_002DBA28(D_003F395C, pkt);
+    ((void (*)(int, int))func_002DA610)(0, 0);
+}
+
 
 void func_002B3708(void)
 {
