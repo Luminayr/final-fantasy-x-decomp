@@ -123,8 +123,6 @@
 #define MMI_ASM_LQ_IN2(r, off, n, a, b) \
     __asm__ volatile("lq $" #r ", " #off "(%" #n ")" : : "r"(a), "r"(b) : "$" #r, "memory")
 #define MMI_ASM_SQ(r, off, p) __asm__ volatile("sq $" #r ", " #off "(%0)" : : "r"(p) : "memory")
-/* MMI_OP3 as a volatile statement: keeps its place in a sequence of MMI instructions on pinned registers */
-#define MMI_OP3V(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
 /* add d, a, b (trapping add, never emitted by the compiler) */
 #define MIPS_ADD(d, a, b) __asm__ volatile("add %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
 /* More single MMI instructions as volatile statements: two-operand form (`prot3w d, a`), HI/LO producers without
