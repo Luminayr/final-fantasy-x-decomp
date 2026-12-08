@@ -450,7 +450,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
     /* DEBT(REG): byte sizes pinned to their registers */
     register u32 bw __asm__("$21");
     register u32 bh __asm__("$22");
-    register u64 km __asm__("$9");
+    u64 km;
     int w;
     int h;
     u64 r;
@@ -468,16 +468,16 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
         /* DEBT(REG)/DEBT(ORDER): the GS register values are formed in fixed registers before the first store */
         register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
-        register u64 k10 __asm__("$3");
+        u64 k10;
         register u64 k18 __asm__("$6");
-        register u64 k28 __asm__("$7");
-        register u64 k38 __asm__("$8");
+        u64 k28;
+        u64 k38;
         register u64 k48 __asm__("$9");
         register u64 k50 __asm__("$10");
         register u64 k58 __asm__("$11");
         register u64 k68 __asm__("$12");
         register u64 k78 __asm__("$13");
-        register u64 k88 __asm__("$3");
+        u64 k88;
         /* DEBT(REG): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
         __asm__ volatile("" : : "r"(r20), "r"(r30), "r"(tex));
         k10 = 0xC02B400000000001; OPQ(k10);
@@ -495,7 +495,6 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
         *(u64 *)(pkt + 0x20) = r20;
         k88 = 6; OPQ(k88);
         *(u64 *)(pkt + 0x28) = k28;
-        __asm__ volatile("");
         *(u64 *)(pkt + 0x30) = r30;
         *(u64 *)(pkt + 0x38) = k38;
         *(u64 *)(pkt + 0x48) = k48;
@@ -517,7 +516,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
     }
     {
         /* DEBT(REG): the colour is expanded in $v0 */
-        register u_long128 cc __asm__("$2");
+        u_long128 cc;
         register int ci __asm__("$2");
         ci = col; OPQ(ci);
         MMI_OP2Z("pextlb", cc, ci);
@@ -548,13 +547,13 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
     }
     {
         /* DEBT(REG)/DEBT(ORDER): the tail of the packet and the argument set-up of the call, in original order */
-        register u64 ke0 __asm__("$3");
-        register u64 ke8 __asm__("$8");
+        u64 ke0;
+        u64 ke8;
         register u_long128 c __asm__("$2");
-        register u8 *a0 __asm__("$4");
-        register int a1 __asm__("$5");
+        u8 *a0;
+        int a1;
         register int a2 __asm__("$6");
-        register int a3 __asm__("$7");
+        int a3;
         ke0 = 0x4000000000008001; OPQ(ke0);
         ke8 = 0xEEEE; OPQ(ke8);
         c = *(u_long128 *)(env + 0x50); OPQ(c);
@@ -562,22 +561,16 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
         a2 = prio; OPQ(a2);
         a1 = 0x13; OPQ(a1);
         *(u_long128 *)(pkt + 0x100) = c;
-        __asm__ volatile("");
         a3 = 0; OPQ(a3);
         *(int *)(pkt + 0xD0) = x;
-        __asm__ volatile("");
         c = *(u_long128 *)(env + 0x60); OPQ(c);
         *(int *)(pkt + 0xD4) = y;
-        __asm__ volatile("");
         *(u_long128 *)(pkt + 0x110) = c;
         __asm__ volatile("");
         *(u64 *)(pkt + 0xD8) = km;
-        __asm__ volatile("");
         c = *(u_long128 *)(env + 0x70); OPQ(c);
         *(u64 *)(pkt + 0xE0) = ke0;
-        __asm__ volatile("");
         *(u64 *)(pkt + 0xE8) = ke8;
-        __asm__ volatile("");
         *(u_long128 *)(pkt + 0x120) = c;
         _cfa_func_002B2A28(a0, a1, a2, a3);
     }
