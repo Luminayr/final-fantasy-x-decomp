@@ -229,7 +229,167 @@ void func_002967E8(int a0, u16 *b)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2967E8", opu_init);
+#include "vu0.h"
+extern int _oi_D_007649C4 __asm__("D_007649C4");
+extern int _oi_D_00704014 __asm__("D_00704014");
+extern char _oi_D_00574A80[] __asm__("D_00574A80");
+extern ScriptSub *_oi_D_00551F00 __asm__("D_00551F00");
+void _oi_func_00295C00(int a, int b) __asm__("func_00295C00");
+void _oi_printf2(char *, int) __asm__("func_00120108");
+
+R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
+{
+    u16 kind = a0;
+    u8 *obj = a3;
+    u16 n = a4;
+    /* DEBT(REG): temporaries of the table set-up pinned to the registers of the original */
+    register u8 *p __asm__("$2");
+    register u8 *q0 __asm__("$11");
+    register u8 *q1 __asm__("$8");
+    register u8 *q2 __asm__("$7");
+    register u8 *q3 __asm__("$3");
+    register u32 half __asm__("$9");
+    register u32 sh __asm__("$3");
+    register u32 cnt __asm__("$10");
+    register int i __asm__("$4");
+    register u_long128 ones __asm__("$12");
+    int idx;
+    u8 *sub;
+
+    D_0054D5E8[kind] = (R6Obj *)obj;
+    if (a6 >= 0) {
+        _oi_D_007649C4 = a6;
+    }
+    if (kind == 1) {
+        _oi_D_00704014 = a6;
+    }
+    p = obj;
+    __asm__ volatile("" : "+r"(p));
+    q0 = obj + 0x100;
+    __asm__ volatile("" : "+r"(q0));
+    half = n << 1;
+    __asm__ volatile("" : "+r"(half));
+    sh = n >> 3;
+    __asm__ volatile("" : "+r"(sh));
+    for (i = 15; i >= 0; i--) {
+        *(u_long128 *)p = 0;
+        p += 0x10;
+    }
+    /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
+    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh));
+    q1 = q0 + half;
+    __asm__ volatile("" : "+r"(q1));
+    cnt = sh & 0xFFFF;
+    __asm__ volatile("" : "+r"(cnt));
+    q2 = q1 + half;
+    *(u8 **)(obj + 0x10) = q0;
+    __asm__ volatile("" : "+r"(q2));
+    q3 = q2 + half;
+    *(u8 **)(obj + 0x14) = q1;
+    __asm__ volatile("" : "+r"(q3));
+    p = q3 + half;
+    *(u8 **)(obj + 0x18) = q2;
+    *(u8 **)(obj + 0x20) = p;
+    ones = -1;
+    __asm__ volatile("" : "+r"(ones));
+    *(u8 **)(obj + 0x1C) = q3;
+    i = 0;
+    if (cnt != 0) {
+        register u8 *q __asm__("$9");
+        long c;
+        q = q0;
+        do {
+            MMI_SQV(ones, 0, q);
+            MMI_SQV(ones, 0, q1);
+            MMI_SQV(ones, 0, q2);
+            MMI_SQV(ones, 0, q3);
+            MIPS_ADDI(q, 0x10);
+            MIPS_ADDI(q1, 0x10);
+            MIPS_ADDI(q2, 0x10);
+            MIPS_ADDI(q3, 0x10);
+            i++;
+            c = i < (int)cnt;
+            MIPS_NOP();
+            MIPS_NOP_B();
+        } while (c);
+    }
+    {
+        register int one __asm__("$7");
+        register int m __asm__("$3");
+        register u_long128 k __asm__("$2");
+        register u8 *c0 __asm__("$4");
+        register int c2 __asm__("$6");
+        one = 1;
+        m = -0x8000;
+        __asm__ volatile("" : "+r"(one), "+r"(m));
+        *(u16 *)(obj + 0x34) = n;
+        k = 0x3F8000003F8000003F8000003F800000;
+        __asm__ volatile("" : "+r"(k));
+        *(u8 **)(obj + 0x24) = obj;
+        c0 = obj;
+        __asm__ volatile("" : "+r"(c0));
+        *(u16 *)(obj + 0) = kind;
+        c2 = 1;
+        __asm__ volatile("" : "+r"(c2));
+        *(u16 *)(obj + 0x36) = one;
+        __asm__ volatile("");
+        *(s16 *)(obj + 2) = m;
+        *(void **)(obj + 8) = a1;
+        *(u_long128 *)(obj + 0x40) = k;
+        *(u16 *)(obj + 0x38) = one;
+        idx = func_00299E68((void *)c0, (int)a2, c2);
+    }
+    **(u16 **)(obj + 0x10) = 0;
+    _oi_func_00295C00(kind, n);
+    sub = *(u8 **)(obj + 0x20);
+    func_00295C50((void *)sub);
+    {
+        register u32 w __asm__("$2");
+        register u32 hi __asm__("$3");
+        register u8 *base __asm__("$2");
+        register u32 ff __asm__("$4");
+        register int st_i __asm__("$4");
+        register u8 *st __asm__("$3");
+        register u32 b __asm__("$2");
+        /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->8 between the two halves of the store */
+        MIPS_LUI_HI(hi, D_00551F00);
+        w = *(u32 *)(obj + 8);
+        __asm__ volatile("" : "+r"(w));
+        MIPS_SW_LO(sub, hi, D_00551F00);
+        {
+            register int c1 __asm__("$5");
+            register int c0 __asm__("$4");
+            register int c2 __asm__("$6");
+            c1 = idx & 0xFF;
+            __asm__ volatile("" : "+r"(c1));
+            *(u16 *)(sub + 0x1A) = 0;
+            c0 = a6;
+            __asm__ volatile("" : "+r"(c0));
+            sub[0x1E] = idx;
+            c2 = 1;
+            __asm__ volatile("" : "+r"(c2));
+            *(u32 *)sub = w;
+            st_i = opus_get_eff_status_index((void *)c0, c1, c2);
+        }
+        *(s16 *)(sub + 0x14) = st_i;
+        base = (u8 *)owu_eff_status;
+        st = (u8 *)(st_i << 5);
+        __asm__ volatile("" : "+r"(st));
+        st += (u32)base;
+        ff = 0xFF;
+        __asm__ volatile("" : "+r"(st), "+r"(ff));
+        b = st[0x10];
+        *(u8 **)(st + 4) = sub;
+        if (b != ff) {
+        } else {
+            b = st[0x18];
+        }
+        sub[0x18] = b;
+    }
+    _oi_printf2(_oi_D_00574A80, a6);
+    return (R6Obj *)obj;
+}
+
 
 extern ScriptSub *D_00551F00;
 extern s16 D_00764B30[];
