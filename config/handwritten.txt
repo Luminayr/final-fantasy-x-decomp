@@ -361,12 +361,6 @@ func_0027CAB0 cop2,mmi
 func_0027DE20 cop2
 func_0027DF48 cop2
 func_0027E080 cop2,mmi
-func_002803F8 cop2,mmi,sdk
-func_00280860 cop2,mmi,sdk
-func_00280D28 cop2,mmi
-func_00280F90 cop2
-func_00280FD0 cop2
-func_00281010 cop2,mmi
 func_00282628 cop2,sdk
 func_00282758 cop2
 func_00282780 cop2

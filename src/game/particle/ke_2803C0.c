@@ -19,17 +19,1071 @@ void func_002803C0(LinkOwner *owner, int flags) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_002803F8);
+typedef struct KeThBP {
+    struct KeThBP *next;
+    struct KeThBP **pprev;
+    u32 life;
+    u32 age;
+    struct KeThBP *self;
+    u32 curLen;
+    u32 prevLen;
+    u16 segCount;
+    u8 curIdx;
+    u8 pad1F;
+    u16 qwc;
+    u8 pad22;
+    u8 dmaTagId;
+    u32 pad24;
+    u32 vifCmd;
+    u32 pad2C;
+    u32 state;
+    u16 headIdx;
+    u8 tailIdx;
+    u8 maxSegs;
+    u16 activeTail;
+    u16 pad3A;
+    u16 activeHead;
+    u16 flags;
+    u8 pad40[0xC];
+    float scale;
+    u8 pad50[8];
+    u32 param58;
+    u32 param5C;
+} KeThBP;
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00280860);
+typedef struct KeThBPInitArg {
+    KeThBP *bp;
+    u8 maxSegs;
+} KeThBPInitArg;
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00280D28);
+typedef struct KeThCp {
+    KeThBP *head;
+    u8 flags;
+} KeThCp;
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00280F90);
+typedef struct KeThCpUpdateArg {
+    KeThCp *cp;
+    void *texData;
+    void *sub;
+    Pool *pool;
+    void *pos;
+    void *dir;
+} KeThCpUpdateArg;
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00280FD0);
+typedef struct KeThBPUpdateArg {
+    u8 mat[0x40];
+    KeThBP *bp;
+    void *texData;
+    Pool *pool;
+    void *sub;
+} KeThBPUpdateArg;
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_00281010);
+typedef struct KeThDrawArg {
+    void *camMtx;
+    KeThBP *bp;
+    u8 *pktPtr;
+    void *color;
+    void *scale;
+    u64 *gifTag;
+    u64 alpha1;     /* 0x18: goes out with GS register 0x42 (ALPHA_1) */
+    u64 test1;      /* 0x20: goes out with GS register 0x47 (TEST_1) */
+    void *texData;
+} KeThDrawArg;
+
+/* One GS packet qword as two doublewords (data, register) or four words */
+typedef union KeQw {
+    u64 d[2];
+    u32 w[4];
+} KeQw;
+
+extern KeQw D_00373010[3];      /* GIF tags: [0] setup, [1] strip body, [2] strip start / end */
+extern u_long128 D_00373040;
+extern u_long128 D_006F2D40;
+
+/* Strip state shared by func_00281010 and its stages (0x40 bytes of scratch from func_002B3888) */
+typedef struct KeStrip {
+    KeQw *pkt;      /* 0x00: packet write pointer */
+    u8 *cur;        /* 0x04: current segment (0x30 bytes each) */
+    u8 pad8[0xC];
+    s32 stride;     /* 0x14: 0x30, or -0x30 for a trail drawn backwards */
+    u8 *start;      /* 0x18: packet pointer at entry */
+    s32 left;       /* 0x1C: segments left in the current run */
+    KeQw *tagAt;    /* 0x20 */
+    s32 pad24;
+    s32 count0;     /* 0x28: first run (up to the end of the ring) */
+    s32 count1;     /* 0x2C: second run (from the other end of the ring) */
+    u8 *src0;       /* 0x30 */
+    u8 *src1;       /* 0x34 */
+    s32 clip;       /* 0x38: clip flags of the last three points */
+} KeStrip;
+
+/*
+ * Draws one trail as a triangle strip.  The five stages below are GNU C nested functions: each is entered with the
+ * static chain in $v0 (`daddu $v0, $sp, $zero` in front of every call) and reaches the strip state `st`, which lives
+ * in the frame of func_00281010, through it.  They also share the VU0 registers set up here ($vf1-$vf4 camera matrix,
+ * $vf5/$vf6 colours and $vf8/$vf9 their steps, $vf7/$vf10 scale and clip constants, $vf11-$vf13 the last three points).
+ *
+ * DEBT(REG): in the original every stage body (and the setup block here) is one asm block with its registers named
+ * outright.  Here it is one macro per instruction, with the variables bound to those registers by
+ * `register ... __asm__`; integer instructions the compiler would move or widen (dsll/dsrl, the trapping addi/add, a
+ * load or store that must keep its place) use the single-instruction macros of include/vu0.h.
+ */
+int func_00281010(KeThDrawArg *a)
+{
+    KeStrip *st;
+    KeStrip *s;
+    KeThBP *bp;
+    u8 *start;
+    u8 *p;
+
+    /* first triangle of the strip: projects the points in $vf11/$vf12, loads the third */
+    void func_002803F8(void)
+    {
+        register KeQw *tags __asm__("$4") = D_00373010;
+        register KeStrip *s __asm__("$11") = st;
+        register u32 f __asm__("$2");
+        register u32 clip __asm__("$3");
+        register s32 stride __asm__("$5");
+        register u8 *src __asm__("$7");
+        register u8 *pkt __asm__("$8");
+        register u_long128 tag __asm__("$9");
+        register s32 n __asm__("$10");
+
+        f = 0x8000;
+        VU0_CTC2_NI(5, f);
+        stride = s->stride;
+        src = s->cur;
+        pkt = (u8 *)s->pkt;
+        MMI_LQV(tag, 0x20, tags); /* DEBT(ORDER): a C load of the tag is scheduled in front of the other loads */
+        VU0_LQC2(31, 0x10, src);
+        VU0_OP("vmulz.w $vf31, $vf31, $vf10z");
+        VU0_OP("vsubw.w $vf21, $vf0, $vf31w");
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf11x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf11y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf11z");
+        VU0_OP("vmaddw.xyzw $vf11, $vf4, $vf11w");
+        VU0_OP("vdiv Q, $vf0w, $vf11w");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xyz $vf11, $vf11, Q");
+        VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+        VU0_OP("vftoi4.xy $vf31, $vf11");
+        VU0_OP("vftoi0.zw $vf31, $vf11");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf11, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf11");
+        MMI_SQV(tag, 0x0, pkt);
+        VU0_OP("vftoi0.xyz $vf26, $vf18");
+        VU0_OP("vnop");
+        VU0_SQC2(26, 0x10, pkt);
+        VU0_OP("vnop");
+        VU0_CFC2_NI(clip, 16);
+        f = clip & 0xC0;
+        if (f != 0) {
+            MIPS_ASM_DSLL_TO(clip, f, 4);
+        }
+        VU0_SQC2(31, 0x20, pkt);
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf12x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf12y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf12z");
+        VU0_OP("vmaddw.xyzw $vf12, $vf4, $vf12w");
+        VU0_OP("vdiv Q, $vf0w, $vf12w");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xyz $vf12, $vf12, Q");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf12, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf12");
+        VU0_OP("vnop");
+        VU0_OP("vaddq.y $vf21, $vf0, Q");
+        VU0_OP("vnop");
+        VU0_OP("vmove.xyzw $vf20, $vf12");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        VU0_OP("vsub.xy $vf31, $vf12, $vf11");
+        VU0_OP("vmul.xy $vf30, $vf31, $vf31");
+        VU0_OP("vaddy.x $vf30, $vf30, $vf30y");
+        VU0_OP("vsqrt Q, $vf30x");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vaddq.x $vf30, $vf0, Q");
+        VU0_OP("vdiv Q, $vf0w, $vf30x");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xy $vf14, $vf31, Q");
+        VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+        VU0_OP("vftoi0.xyzw $vf25, $vf18");
+        VU0_OP("vadd.xyzw $vf31, $vf6, $vf9");
+        VU0_OP("vmaxx.xyzw $vf31, $vf31, $vf0x");
+        VU0_OP("vminiz.xyzw $vf6, $vf31, $vf7z");
+        VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+        VU0_OP("vftoi0.xyzw $vf24, $vf18");
+        VU0_LQC2(31, 0x0, src);
+        VU0_OP("vmulax.xyzw ACC, $vf1, $vf31x");
+        VU0_OP("vmadday.xyzw ACC, $vf2, $vf31y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf31z");
+        VU0_OP("vmaddw.xyzw $vf13, $vf4, $vf31w");
+        VU0_OP("vdiv Q, $vf0w, $vf13w");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xyz $vf13, $vf13, Q");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf13, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf13");
+        VU0_OP("vnop");
+        VU0_OP("vaddq.z $vf21, $vf0, Q");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        MIPS_ASM_DSRL(f, 4);
+        clip |= f;
+        VU0_OP("vsub.xy $vf31, $vf13, $vf12");
+        VU0_OP("vmul.xy $vf23, $vf31, $vf31");
+        VU0_OP("vaddy.x $vf23, $vf23, $vf23y");
+        VU0_OP("vsqrt Q, $vf23x");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vaddq.x $vf23, $vf0, Q");
+        VU0_OP("vdiv Q, $vf0w, $vf23x");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xy $vf29, $vf31, Q");
+        VU0_OP("vaddw.x $vf31, $vf21, $vf16w");
+        VU0_OP("vmaxx.x $vf21, $vf31, $vf0x");
+        VU0_OP("vadd.xy $vf31, $vf14, $vf29");
+        VU0_OP("vmul.xy $vf23, $vf31, $vf31");
+        VU0_OP("vaddy.x $vf23, $vf23, $vf23y");
+        VU0_OP("vsqrt Q, $vf23x");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vaddq.x $vf23, $vf0, Q");
+        VU0_OP("vdiv Q, $vf0w, $vf23x");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xy $vf31, $vf31, Q");
+        VU0_OP("vmr32.xyzw $vf30, $vf31");
+        VU0_OP("vmulx.y $vf30, $vf16, $vf31x");
+        VU0_OP("vmulx.xy $vf30, $vf30, $vf21x");
+        VU0_OP("vmulw.xy $vf30, $vf30, $vf21w");
+        VU0_OP("vmuly.xy $vf30, $vf30, $vf21y");
+        VU0_OP("vmulx.x $vf30, $vf30, $vf7x");
+        VU0_OP("vmuly.y $vf30, $vf30, $vf7y");
+        VU0_OP("vmove.xy $vf14, $vf29");
+        VU0_OP("vaddz.y $vf21, $vf0, $vf21z");
+        VU0_OP("vadd.xy $vf20, $vf12, $vf30");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_OP("vnop");
+        VU0_OP("vmove.xyz $vf26, $vf24");
+        VU0_SQC2(26, 0x30, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x40, pkt);
+        VU0_OP("vmove.xy $vf15, $vf30");
+        VU0_OP("vmulw.xy $vf27, $vf30, $vf7w");
+        VU0_OP("vadd.xy $vf20, $vf12, $vf27");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_SQC2(24, 0x50, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x60, pkt);
+        VU0_OP("vadd.xyzw $vf31, $vf5, $vf8");
+        VU0_OP("vmaxx.xyzw $vf31, $vf31, $vf0x");
+        VU0_OP("vminiz.xyzw $vf5, $vf31, $vf7z");
+        VU0_OP("vmul.xyzw $vf18, $vf5, $vf17");
+        VU0_OP("vftoi0.xyzw $vf29, $vf18");
+        VU0_OP("vftoi4.xy $vf31, $vf12");
+        VU0_OP("vftoi0.zw $vf31, $vf12");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf12, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf12");
+        VU0_SQC2(29, 0x70, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x80, pkt);
+        VU0_OP("vmuly.xyzw $vf27, $vf30, $vf16y");
+        VU0_OP("vmulw.xyzw $vf29, $vf27, $vf7w");
+        VU0_OP("vadd.xy $vf20, $vf12, $vf29");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_SQC2(24, 0x90, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0xA0, pkt);
+        VU0_OP("vadd.xy $vf20, $vf12, $vf27");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_OP("vmove.xyz $vf26, $vf24");
+        VU0_SQC2(26, 0xB0, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0xC0, pkt);
+        VU0_OP("vmove.xyzw $vf11, $vf12");
+        VU0_OP("vmove.xyzw $vf12, $vf13");
+        MIPS_ADDI(pkt, 0xD0);
+        MIPS_ADD(src, src, stride);
+        s->clip = clip;
+        s->cur = src;
+        s->pkt = (KeQw *)pkt;
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the count is read after the stores */
+        n = s->left;
+        n--;
+        s->left = n;
+    }
+    /* strip body: one segment (two vertices) per pass */
+    void func_00280860(void)
+    {
+        register KeQw *tags __asm__("$4") = D_00373010;
+        register KeStrip *s __asm__("$10") = st;
+        register u32 f __asm__("$2");
+        register u32 clip __asm__("$3");
+        register s32 stride __asm__("$5");
+        register s32 n __asm__("$6");
+        register u8 *src __asm__("$7");
+        register u8 *pkt __asm__("$8");
+        register u_long128 tag __asm__("$9");
+
+        f = 0x8000;
+        VU0_CTC2_NI(5, f);
+        stride = s->stride;
+        src = s->cur;
+        MMI_LQV(tag, 0x10, tags);
+        pkt = (u8 *)s->pkt;
+        clip = s->clip;
+        MIPS_ASM_LW(n, 0x1C, s); /* DEBT(ORDER): last of the loads, with the delay slot of the test left empty */
+        if (n > 0) {
+            /* DEBT(FAKE): a goto loop; the top of a loop statement is aligned to 8 bytes, which puts a nop here */
+        next:
+            {
+                VU0_OP("vmove.xyzw $vf19, $vf11");
+                VU0_OP("vmove.xyzw $vf20, $vf12");
+                clip &= 0xCCC;
+                MIPS_ASM_DSLL(clip, 4);
+                VU0_LQC2(31, 0x10, src);
+                VU0_OP("vmulz.w $vf31, $vf31, $vf10z");
+                VU0_OP("vsubw.w $vf21, $vf0, $vf31w");
+                VU0_LQC2(13, 0x0, src);
+                VU0_OP("vmulax.xyzw ACC, $vf1, $vf13x");
+                VU0_OP("vmadday.xyzw ACC, $vf2, $vf13y");
+                VU0_OP("vmaddaz.xyzw ACC, $vf3, $vf13z");
+                VU0_OP("vmaddw.xyzw $vf13, $vf4, $vf13w");
+                VU0_OP("vdiv Q, $vf0w, $vf13w");
+                VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+                VU0_OP("vftoi0.xyzw $vf25, $vf18");
+                VU0_OP("vadd.xyzw $vf31, $vf6, $vf9");
+                VU0_OP("vmaxx.xyzw $vf31, $vf31, $vf0x");
+                VU0_OP("vminiz.xyzw $vf6, $vf31, $vf7z");
+                MMI_SQV(tag, 0x0, pkt);
+                VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+                VU0_OP("vftoi0.xyzw $vf24, $vf18");
+                VU0_OP("vmulq.xyz $vf13, $vf13, Q");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf13, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf13");
+                VU0_OP("vaddq.z $vf21, $vf0, Q");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                MIPS_ASM_DSRL(f, 4);
+                clip |= f;
+                VU0_OP("vsub.xy $vf31, $vf13, $vf12");
+                VU0_OP("vmul.xy $vf23, $vf31, $vf31");
+                VU0_OP("vaddy.x $vf23, $vf23, $vf23y");
+                VU0_OP("vsqrt Q, $vf23x");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vaddq.x $vf23, $vf0, Q");
+                VU0_OP("vdiv Q, $vf0w, $vf23x");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vmulq.xy $vf29, $vf31, Q");
+                VU0_OP("vadd.xy $vf31, $vf14, $vf29");
+                VU0_OP("vmul.xy $vf23, $vf31, $vf31");
+                VU0_OP("vaddy.x $vf23, $vf23, $vf23y");
+                VU0_OP("vsqrt Q, $vf23x");
+                VU0_OP("vmove.xy $vf14, $vf29");
+                VU0_OP("vnop");
+                VU0_OP("vmulx.xy $vf29, $vf7, $vf21x");
+                VU0_OP("vnop");
+                VU0_OP("vmulw.xy $vf29, $vf29, $vf21w");
+                VU0_OP("vnop");
+                VU0_OP("vaddq.x $vf23, $vf0, Q");
+                VU0_OP("vdiv Q, $vf0w, $vf23x");
+                VU0_OP("vmuly.xy $vf29, $vf29, $vf21y");
+                VU0_OP("vaddz.y $vf21, $vf0, $vf21z");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vmulq.xy $vf31, $vf31, Q");
+                VU0_OP("vmr32.xyzw $vf30, $vf31");
+                VU0_OP("vmulx.y $vf30, $vf16, $vf31x");
+                VU0_OP("vmul.xy $vf30, $vf30, $vf29");
+                VU0_OP("vadd.xy $vf19, $vf11, $vf15");
+                VU0_OP("vftoi4.xy $vf31, $vf19");
+                VU0_OP("vftoi0.zw $vf31, $vf19");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf19, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf19");
+                VU0_OP("vnop");
+                VU0_OP("vmove.xyz $vf26, $vf25");
+                VU0_OP("vnop");
+                VU0_SQC2(26, 0x10, pkt);
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x20, pkt);
+                VU0_OP("vadd.xy $vf20, $vf12, $vf30");
+                VU0_OP("vftoi4.xy $vf31, $vf20");
+                VU0_OP("vftoi0.zw $vf31, $vf20");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+                VU0_OP("vnop");
+                VU0_OP("vmove.xyz $vf26, $vf24");
+                VU0_OP("vnop");
+                VU0_SQC2(26, 0x30, pkt);
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x40, pkt);
+                VU0_OP("vmulw.xy $vf29, $vf15, $vf7w");
+                VU0_OP("vmuly.xy $vf28, $vf15, $vf16y");
+                VU0_OP("vmove.xy $vf15, $vf30");
+                VU0_OP("vmulw.xy $vf27, $vf30, $vf7w");
+                VU0_OP("vadd.xy $vf19, $vf11, $vf29");
+                VU0_OP("vftoi4.xy $vf31, $vf19");
+                VU0_OP("vftoi0.zw $vf31, $vf19");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf19, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf19");
+                VU0_OP("vnop");
+                VU0_SQC2(25, 0x50, pkt);
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x60, pkt);
+                VU0_OP("vadd.xy $vf20, $vf12, $vf27");
+                VU0_OP("vftoi4.xy $vf31, $vf20");
+                VU0_OP("vftoi0.zw $vf31, $vf20");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+                VU0_OP("vnop");
+                VU0_SQC2(24, 0x70, pkt);
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x80, pkt);
+                VU0_OP("vmul.xyzw $vf18, $vf5, $vf17");
+                VU0_OP("vftoi0.xyzw $vf27, $vf18");
+                VU0_OP("vadd.xyzw $vf31, $vf5, $vf8");
+                VU0_OP("vmaxx.xyzw $vf29, $vf31, $vf0x");
+                VU0_OP("vminiz.xyzw $vf5, $vf29, $vf7z");
+                VU0_OP("vmul.xyzw $vf18, $vf5, $vf17");
+                VU0_OP("vftoi0.xyzw $vf29, $vf18");
+                VU0_OP("vftoi4.xy $vf31, $vf11");
+                VU0_OP("vftoi0.zw $vf31, $vf11");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf11, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf11");
+                VU0_OP("vnop");
+                VU0_SQC2(27, 0x90, pkt);
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0xA0, pkt);
+                VU0_OP("vftoi4.xy $vf31, $vf12");
+                VU0_OP("vftoi0.zw $vf31, $vf12");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf12, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf12");
+                VU0_OP("vnop");
+                VU0_SQC2(29, 0xB0, pkt);
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0xC0, pkt);
+                VU0_OP("vmuly.xy $vf27, $vf30, $vf16y");
+                VU0_OP("vmulw.xy $vf30, $vf28, $vf7w");
+                VU0_OP("vmulw.xy $vf29, $vf27, $vf7w");
+                VU0_OP("vadd.xy $vf19, $vf11, $vf30");
+                VU0_OP("vftoi4.xy $vf31, $vf19");
+                VU0_OP("vftoi0.zw $vf31, $vf19");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf19, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf19");
+                VU0_OP("vnop");
+                VU0_SQC2(25, 0xD0, pkt);
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0xE0, pkt);
+                VU0_OP("vadd.xy $vf20, $vf12, $vf29");
+                VU0_OP("vftoi4.xy $vf31, $vf20");
+                VU0_OP("vftoi0.zw $vf31, $vf20");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+                VU0_OP("vnop");
+                VU0_SQC2(24, 0xF0, pkt);
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x100, pkt);
+                VU0_OP("vadd.xy $vf19, $vf11, $vf28");
+                VU0_OP("vftoi4.xy $vf31, $vf19");
+                VU0_OP("vftoi0.zw $vf31, $vf19");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf19, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf19");
+                VU0_OP("vnop");
+                VU0_OP("vmove.xyz $vf26, $vf25");
+                VU0_OP("vnop");
+                VU0_SQC2(26, 0x110, pkt);
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x120, pkt);
+                VU0_OP("vadd.xy $vf20, $vf12, $vf27");
+                VU0_OP("vftoi4.xy $vf31, $vf20");
+                VU0_OP("vftoi0.zw $vf31, $vf20");
+                VU0_CTC2_NI_ZERO(16);
+                VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+                VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+                VU0_OP("vnop");
+                VU0_OP("vmove.xyz $vf26, $vf24");
+                VU0_OP("vnop");
+                VU0_SQC2(26, 0x130, pkt);
+                VU0_OP("vnop");
+                VU0_CFC2_NI(f, 16);
+                f &= 0xC0;
+                clip |= f;
+                if (clip != 0) {
+                    VU0_OP("vnop");
+                    VU0_OP("vmfir.w $vf31, $vi5");
+                }
+                VU0_SQC2(31, 0x140, pkt);
+                VU0_OP("vmove.xyzw $vf11, $vf12");
+                VU0_OP("vmove.xyzw $vf12, $vf13");
+                MIPS_ADDI(pkt, 0x150);
+                MIPS_ADD(src, src, stride);
+                MIPS_ADDI(n, -0x1);
+            }
+            if (n > 0) {
+                goto next;
+            }
+            VU0_OP("vnop");
+        }
+        MIPS_ASM_SW(clip, 0x38, s); /* DEBT(ORDER): first of the stores (a C store would move into the delay slot above) */
+        s->left = n;
+        s->cur = src;
+        s->pkt = (KeQw *)pkt;
+    }
+    /* strip end */
+    void func_00280D28(void)
+    {
+        register KeQw *tags __asm__("$11") = D_00373010;
+        register KeStrip *s __asm__("$10");
+        register u32 f __asm__("$2");
+        register u32 clip __asm__("$3");
+        register u8 *end __asm__("$4");
+        register s32 stride __asm__("$5");
+        register u8 *src __asm__("$7");
+        register u8 *pkt __asm__("$8");
+        register u_long128 tag __asm__("$9");
+
+        st->tagAt = st->pkt;
+        s = st;
+        MIPS_ORI0_OUT(f, 0x8000); /* DEBT(ORDER): after the two reads of st (a C constant is hoisted above them) */
+        VU0_CTC2_NI(5, f);
+        MIPS_ASM_LW(stride, 0x14, s); /* not used by this strip end; the load is part of the block */
+        src = s->cur;
+        pkt = (u8 *)s->pkt;
+        MMI_LQV(tag, 0x20, tags);
+        clip = s->clip;
+        VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+        VU0_OP("vftoi4.xy $vf31, $vf12");
+        VU0_OP("vftoi0.zw $vf31, $vf12");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf12, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf12");
+        MMI_SQV(tag, 0x0, pkt);
+        VU0_OP("vftoi0.xyz $vf26, $vf18");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_SQC2(26, 0x10, pkt);
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        MIPS_ASM_OR_NR(clip, f);
+        if (f != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x20, pkt);
+        VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+        VU0_OP("vftoi0.xyzw $vf25, $vf18");
+        VU0_OP("vadd.xyzw $vf31, $vf6, $vf9");
+        VU0_OP("vmaxx.xyzw $vf31, $vf31, $vf0x");
+        VU0_OP("vminiz.xyzw $vf6, $vf31, $vf7z");
+        VU0_OP("vmul.xyzw $vf18, $vf6, $vf17");
+        VU0_OP("vftoi0.xyzw $vf24, $vf18");
+        VU0_OP("vaddw.x $vf31, $vf21, $vf16w");
+        VU0_OP("vmaxx.x $vf21, $vf31, $vf0x");
+        VU0_OP("vmove.xy $vf14, $vf29");
+        VU0_OP("vaddz.y $vf21, $vf0, $vf21z");
+        VU0_OP("vadd.xy $vf20, $vf11, $vf15");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_OP("vnop");
+        VU0_OP("vmove.xyz $vf26, $vf24");
+        VU0_OP("vnop");
+        VU0_SQC2(26, 0x30, pkt);
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x40, pkt);
+        VU0_OP("vmulw.xy $vf27, $vf15, $vf7w");
+        VU0_OP("vadd.xy $vf20, $vf11, $vf27");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_SQC2(24, 0x50, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x60, pkt);
+        VU0_OP("vadd.xyzw $vf31, $vf5, $vf8");
+        VU0_OP("vmaxx.xyzw $vf31, $vf31, $vf0x");
+        VU0_OP("vminiz.xyzw $vf5, $vf31, $vf7z");
+        VU0_OP("vmul.xyzw $vf18, $vf5, $vf17");
+        VU0_OP("vftoi0.xyzw $vf29, $vf18");
+        VU0_OP("vftoi4.xy $vf31, $vf11");
+        VU0_OP("vftoi0.zw $vf31, $vf11");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf11, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf11");
+        VU0_SQC2(29, 0x70, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0x80, pkt);
+        VU0_OP("vmuly.xy $vf27, $vf15, $vf16y");
+        VU0_OP("vmulw.xy $vf29, $vf27, $vf7w");
+        VU0_OP("vadd.xy $vf20, $vf11, $vf29");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_SQC2(24, 0x90, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0xA0, pkt);
+        VU0_OP("vadd.xy $vf20, $vf11, $vf27");
+        VU0_OP("vftoi4.xy $vf31, $vf20");
+        VU0_OP("vftoi0.zw $vf31, $vf20");
+        VU0_CTC2_NI_ZERO(16);
+        VU0_OP("vsub.xyw $vf0, $vf20, $vf0");
+        VU0_OP("vsub.xy $vf0, $vf10, $vf20");
+        VU0_OP("vmove.xyz $vf26, $vf24");
+        VU0_SQC2(26, 0xB0, pkt);
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(f, 16);
+        f &= 0xC0;
+        clip |= f;
+        if (clip != 0) {
+            VU0_OP("vnop");
+            VU0_OP("vmfir.w $vf31, $vi5");
+        }
+        VU0_SQC2(31, 0xC0, pkt);
+        s->cur = src;
+        s->pkt = (KeQw *)pkt;
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the packet pointer is read back after the stores */
+        end = (u8 *)s->pkt;
+        end += 0xD0;
+        s->pkt = (KeQw *)end;
+    }
+    /* next segment position into $vf11 */
+    void func_00280F90(void)
+    {
+        KeStrip *s = st;
+        u8 *cur = s->cur;
+
+        VU0_LQC2(11, 0, cur);
+        s->cur = cur + s->stride;
+        st->left--;
+    }
+    /* next segment position into $vf12 */
+    void func_00280FD0(void)
+    {
+        KeStrip *s = st;
+        u8 *cur = s->cur;
+
+        VU0_LQC2(12, 0, cur);
+        s->cur = cur + s->stride;
+        st->left--;
+    }
+
+    if (a->bp->activeTail + a->bp->activeHead < 3) {
+        return 0;
+    }
+    st = func_002B3888(0x40);
+    s = st;
+    start = a->pktPtr;
+    s->start = start;
+    s->pkt = (KeQw *)start;
+    s->stride = 0x30;
+    {
+        register u32 w __asm__("$2");
+        register void *tex __asm__("$3");
+        register u32 *scl __asm__("$4");
+        register u32 *col __asm__("$5");
+        register void *cam __asm__("$6");
+        /* DEBT(FAKE): the tag table is an operand of the original block that the block does not use */
+        register void *tags __asm__("$7") = D_00373010;
+
+        cam = a->camMtx;
+        col = a->color;
+        scl = a->scale;
+        tex = a->texData;
+
+        VU0_LQC2_IN1(1, cam, tags);
+        VU0_LQC2(2, 0x10, cam);
+        VU0_LQC2(3, 0x20, cam);
+        VU0_LQC2(4, 0x30, cam);
+        VU0_OP("vsubw.w $vf26, $vf0, $vf0w");
+        VU0_OP("vsubw.y $vf16, $vf0, $vf0w");
+        w = 0x437F0000;
+        VU0_QMTC2_NI(31, w);
+        VU0_OP("vaddx.z $vf7, $vf0, $vf31x");
+        w = 0x45800000;
+        VU0_QMTC2_NI(31, w);
+        VU0_OP("vaddx.xy $vf10, $vf0, $vf31x");
+        w = 0x80000000;
+        VU0_QMTC2_NI(31, w);
+        VU0_OP("vaddx.w $vf10, $vf26, $vf31x");
+        VU0_LQC2(31, 0x0, col);
+        VU0_OP("vaddw.x $vf21, $vf0, $vf31w");
+        w = col[0];
+        MMI_OP2Z("pextlb", w, w);
+        MMI_OP2Z("pextlh", w, w);
+        VU0_QMTC2_NI(5, w);
+        VU0_OP("vitof0.xyzw $vf5, $vf5");
+        w = col[1];
+        MMI_OP2Z("pextlb", w, w);
+        MMI_OP2Z("pextlh", w, w);
+        VU0_QMTC2_NI(6, w);
+        VU0_OP("vitof0.xyzw $vf6, $vf6");
+        VU0_LQC2(31, 0x10, col);
+        VU0_OP("vaddw.w $vf16, $vf26, $vf31w");
+        w = col[4];
+        MMI_OP3_Z2("pextlb", w, w);
+        MMI_OP3_Z2("pextlh", w, w);
+        MMI_OPI("psraw", w, w, 24);
+        VU0_QMTC2_NI(8, w);
+        VU0_OP("vitof0.xyzw $vf8, $vf8");
+        w = col[5];
+        MMI_OP3_Z2("pextlb", w, w);
+        MMI_OP3_Z2("pextlh", w, w);
+        MMI_OPI("psraw", w, w, 24);
+        VU0_QMTC2_NI(9, w);
+        VU0_OP("vitof0.xyzw $vf9, $vf9");
+        VU0_LQC2(31, 0x30, col);
+        VU0_OP("vaddx.w $vf7, $vf26, $vf31x");
+        VU0_OP("vaddz.z $vf10, $vf0, $vf31z");
+        MIPS_ASM_LW(w, 0x0, scl);
+        VU0_QMTC2_NI(31, w);
+        VU0_OP("vaddx.x $vf7, $vf0, $vf31x");
+        MIPS_ASM_LW(w, 0x4, scl);
+        VU0_QMTC2_NI(31, w);
+        VU0_OP("vaddx.y $vf7, $vf0, $vf31x");
+        VU0_LQC2(17, 0x0, tex);
+        VU0_OP("vminiw.xyzw $vf17, $vf17, $vf0w");
+        VU0_OP("vmaxx.xyzw $vf17, $vf17, $vf0x");
+    }
+    bp = a->bp;
+    if (!(bp->flags & 0x1000)) {
+        VU0_LQC2(31, 0x30, bp);
+        VU0_OP("vmulx.xyzw $vf30, $vf8, $vf31x");
+        VU0_OP("vadd.xyzw $vf30, $vf30, $vf5");
+        VU0_OP("vminiz.xyzw $vf30, $vf30, $vf7z");
+        VU0_OP("vmaxx.xyzw $vf5, $vf30, $vf0x");
+        VU0_OP("vmulx.xyzw $vf30, $vf9, $vf31x");
+        VU0_OP("vadd.xyzw $vf30, $vf30, $vf6");
+        VU0_OP("vminiz.xyzw $vf30, $vf30, $vf7z");
+        VU0_OP("vmaxx.xyzw $vf6, $vf30, $vf0x");
+        VU0_OP("vmulx.w $vf30, $vf16, $vf31x");
+        VU0_OP("vaddw.x $vf30, $vf21, $vf30w");
+        VU0_OP("vmaxx.x $vf21, $vf30, $vf0x");
+        s->src1 = (u8 *)bp + 0x40;
+        s->count0 = bp->activeTail;
+        s->count1 = bp->activeHead;
+        s->src0 = (u8 *)bp + (bp->headIdx * 0x30 + 0x40);
+    } else {
+        s->stride = -0x30;
+        s->count1 = bp->activeTail;
+        s->src0 = (u8 *)bp + bp->activeHead * 0x30 + 0x10;
+        /* DEBT(CAST): index product first, then the base (operand order of the original sum) */
+        s->src1 = (u8 *)(bp->headIdx * 0x30 + (u32)((u8 *)bp + bp->activeTail * 0x30)) + 0x10;
+        s->count0 = bp->activeHead;
+    }
+    st->tagAt = st->pkt;
+    *st->pkt = D_00373010[0];
+    st->pkt++;
+    st->pkt->d[0] = a->test1;
+    st->pkt->d[1] = 0x47;
+    st->pkt++;
+    st->pkt->d[0] = a->alpha1;
+    st->pkt->d[1] = 0x42;
+    st->pkt++;
+    if (st->count0 != 0) {
+        st->left = st->count0;
+        st->cur = st->src0;
+        func_00280F90();
+        if (st->left == 0) {
+            st->cur = st->src1;
+            st->left = st->count1;
+            goto second;
+        }
+        func_00280FD0();
+        if (st->left == 0) {
+            st->cur = st->src1;
+            st->left = st->count1;
+            goto third;
+        }
+        func_002803F8();
+        st->count0--;
+        func_00280860();
+        if (st->count1 == 0) {
+            func_00280D28();
+            goto done;
+        }
+        st->left = st->count1;
+        st->cur = st->src1;
+        goto rest;
+    } else {
+        st->cur = st->src1;
+        st->left = st->count1;
+        func_00280F90();
+    second:
+        func_00280FD0();
+    third:
+        func_002803F8();
+    rest:
+        func_00280860();
+        func_00280D28();
+    }
+done:
+    p = (u8 *)st->pkt;
+    *(u_long128 *)p = D_00373040;
+    a->pktPtr = p + 0x20;
+    a->gifTag = (u64 *)p;
+    *(u_long128 *)(p + 0x10) = D_006F2D40;
+    func_002B39C0(0x40);
+    return 1;
+}
 
 /*
  * Adapted from the kh1 decompilation (third-party code; notice below).
@@ -484,77 +1538,6 @@ done:
     o->flags = fl;
 }
 
-typedef struct KeThBP {
-    struct KeThBP *next;
-    struct KeThBP **pprev;
-    u32 life;
-    u32 age;
-    struct KeThBP *self;
-    u32 curLen;
-    u32 prevLen;
-    u16 segCount;
-    u8 curIdx;
-    u8 pad1F;
-    u16 qwc;
-    u8 pad22;
-    u8 dmaTagId;
-    u32 pad24;
-    u32 vifCmd;
-    u32 pad2C;
-    u32 state;
-    u16 headIdx;
-    u8 tailIdx;
-    u8 maxSegs;
-    u16 activeTail;
-    u16 pad3A;
-    u16 activeHead;
-    u16 flags;
-    u8 pad40[0xC];
-    float scale;
-    u8 pad50[8];
-    u32 param58;
-    u32 param5C;
-} KeThBP;
-
-typedef struct KeThBPInitArg {
-    KeThBP *bp;
-    u8 maxSegs;
-} KeThBPInitArg;
-
-typedef struct KeThCp {
-    KeThBP *head;
-    u8 flags;
-} KeThCp;
-
-typedef struct KeThCpUpdateArg {
-    KeThCp *cp;
-    void *texData;
-    void *sub;
-    Pool *pool;
-    void *pos;
-    void *dir;
-} KeThCpUpdateArg;
-
-typedef struct KeThBPUpdateArg {
-    u8 mat[0x40];
-    KeThBP *bp;
-    void *texData;
-    Pool *pool;
-    void *sub;
-} KeThBPUpdateArg;
-
-typedef struct KeThDrawArg {
-    void *camMtx;
-    KeThBP *bp;
-    u8 *pktPtr;
-    void *color;
-    void *scale;
-    u64 *gifTag;
-    u64 tex0;
-    u64 alpha;
-    void *texData;
-} KeThDrawArg;
-
 typedef struct KeTh4138Ev {
     int frameId;
     u32 memIdx;
@@ -760,8 +1743,8 @@ void func_00282358(KeThCp *cp, void *a1, void *a2, void *a3, u8 **pbuf, u64 a5, 
     d.color = a3;
     d.camMtx = a1;
     d.scale = a2;
-    d.tex0 = a5;
-    d.alpha = a6;
+    d.alpha1 = a5;
+    d.test1 = a6;
     d.texData = a7;
     d.pktPtr = cur + 0x10;
     while (o != 0) {

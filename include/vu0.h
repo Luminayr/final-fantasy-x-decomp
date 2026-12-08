@@ -37,6 +37,8 @@
 #define MIPS_ADDIU0(d, imm) __asm__ volatile("addiu %0, $0, " #imm : "=r"(d))
 /* ori d, $0, imm with d also an input (keeps a preceding write to d alive) */
 #define MIPS_ORI0(d, imm) __asm__ volatile("ori %0, $0, " #imm : "+r"(d))
+/* ori d, $0, imm as an instruction of its own: a constant load that stays where it is written */
+#define MIPS_ORI0_OUT(d, imm) __asm__ volatile("ori %0, $0, " #imm : "=r"(d))
 /* FPU -> GPR raw bit move (mfc1): lets the float constant be moved to a GPR before the first VU0 macro, as in the original code */
 #define MIPS_MFC1(v, f) __asm__ volatile("mfc1 %0, %1" : "=r"(v) : "f"(f))
 /* same with $zero as the first source: MMI_OP3Z("pextlh", d, b) is `pextlh d, $0, b` */
@@ -109,6 +111,9 @@
 #define MIPS_ASM_SB(v, off, p) __asm__ volatile("sb %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
 #define MIPS_ASM_ADDIU(v, imm) __asm__ volatile("addiu %0, %0, " #imm : "+r"(v))
 #define MIPS_ASM_DSLL(v, sa) __asm__ volatile("dsll %0, %0, " #sa : "+r"(v))
+/* dsll d, s, sa as an instruction of its own (a C shift would be moved into the delay slot of the branch before it) */
+#define MIPS_ASM_DSLL_TO(d, s, sa) __asm__ volatile("dsll %0, %1, " #sa : "=r"(d) : "r"(s))
+#define MIPS_ASM_DSRL(v, sa) __asm__ volatile("dsrl %0, %0, " #sa : "+r"(v))
 /* DEBT(FAKE): the two halves of a symbol address as separate instructions (`lui d, %hi(sym)` / `addiu d, s, %lo(sym)`),
  * for places where the original keeps the high part in another register than the compiler would choose.
  * Not volatile: the scheduler may place other instructions between them, as in the original. */
@@ -133,6 +138,8 @@
 /* `sq v, off(p)` of a 128-bit register value as a volatile statement (one instruction; stays in place between other
  * asm statements and out of branch delay slots) */
 #define MMI_SQV(v, off, p) __asm__ volatile("sq %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+/* lq d, off(p) as an instruction of its own, the load counterpart of MMI_SQV */
+#define MMI_LQV(d, off, p) __asm__ volatile("lq %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
 /* second explicit `nop` of a pair (same encoding, spelled `sll $0, $0, 0`): the compiler folds two adjacent identical
  * `asm volatile("nop")` statements into one */
 #define MIPS_NOP_B() __asm__ volatile("sll $0, $0, 0")
@@ -181,6 +188,8 @@
 #define VU0_SQC2_NR(vf, off, p) \
     __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
 #define VU0_OP_NR(s) __asm__ volatile(".set noreorder\n\t" s "\n\t.set reorder")
+/* or d, d, v kept in front of the branch that follows it (the same reason as VU0_OP_NR) */
+#define MIPS_ASM_OR_NR(d, v) __asm__ volatile(".set noreorder\n\tor %0, %0, %1\n\t.set reorder" : "+r"(d) : "r"(v))
 
 /* Tier 1.5 (docs/ASM_POLICY.md): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
  * Straight-line; the three pointers are compiler-chosen registers. */
