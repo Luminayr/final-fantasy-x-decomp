@@ -585,7 +585,357 @@ void func_0025C318(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025C350);
+extern u8 *D_003276C0[];
+void func_00256650(s64 a, s64 b);
+typedef union { struct { int r, g, b, a; } c; u_long128 q; } Col25C350;
+typedef struct { s64 tag[2]; s64 tex0; s64 reg; struct { float st[4]; u_long128 rgba; int x, y, z, f; } v[4]; } Pkt25C350;
+
+
+
+#define XF_25C350(src, dstp) \
+    MIPS_LH(t0, 0, src); \
+    MIPS_LH(t1, 2, src); \
+    MMI_OP3("pextlw", t0, t1, t0); \
+    VU0_QMTC2_NI(4, t0); \
+    VU0_OP("vitof4.xy $vf4, $vf4"); \
+    VU0_OP("vmove.zw $vf4, $vf0"); \
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf4x"); \
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf4y"); \
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf4z"); \
+    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf0w"); \
+    VU0_SQC2(27, 0x0, dstp)
+
+#define DIV_25C350(w, p, q) \
+    MIPS_MFC1(bits, w); \
+    VU0_LQC2(4, 0x0, p); \
+    VU0_QMTC2_NI(5, bits); \
+    VU0_OP("vdiv Q, $vf0w, $vf5x"); \
+    VU0_OP("vwaitq"); \
+    VU0_OP("vmulq.xyzw $vf4, $vf4, Q"); \
+    VU0_OP("vaddq.x $vf10, $vf0, Q"); \
+    VU0_QMFC2_NI(q, 10); \
+    VU0_SQC2(4, 0x0, p)
+
+#define CLIP_25C350(p) \
+    c1 = 0x44E0000044D80000ULL; \
+    VU0_QMTC2_NI(4, c1); \
+    c2 = 0x4510000045140000ULL; \
+    VU0_LQC2(7, 0x0, p); \
+    VU0_QMTC2_NI(5, c2); \
+    VU0_CTC2_NI_ZERO(16); \
+    VU0_OP("vsub.xy $vf6, $vf7, $vf4"); \
+    VU0_OP("vsub.xy $vf6, $vf5, $vf7"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_CFC2_NI(cflag, 16)
+
+/* Draws the map marker quads: each entry is transformed, perspective-divided, clip-tested and sent as one GS quad over GIF DMA. */
+void func_0025C350(void)
+{
+    float model[16] __attribute__((aligned(16)));
+    float pad40[16] __attribute__((aligned(16))); /* DEBT(PADDING): unused 0x40 bytes of the original frame */
+    float v[4][4] __attribute__((aligned(16)));
+    float uv[4][4] __attribute__((aligned(16)));
+    float lo[4] __attribute__((aligned(16)));
+    float hi[4] __attribute__((aligned(16)));
+    Col25C350 col;
+    u8 *ent;
+    int n;
+    float z;
+    s64 tag;
+
+    z = 0.0f;
+    tag = 0xD00A400000008001LL;
+    ent = (u8 *)lpamng + 8;
+    n = *(s16 *)lpamng;
+    col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
+    lo[0] = 1728.0f; lo[1] = 1792.0f; lo[2] = lo[3] = z;
+    hi[0] = 2368.0f; hi[1] = 2304.0f; hi[2] = hi[3] = z;
+    func_002565C8();
+    func_00256650(0x31000108, 0x4E);
+    func_00256650(0x3000D, 0x47);
+    func_00256650(0x8000000044, 0x42);
+    while (n-- != 0) {
+        u8 *tex;
+        u8 *hd;
+        u8 *vt;
+        float *p1, *p2, *p3;
+        float *q1, *q2, *q3;
+        u32 bits;
+        /* DEBT(REG): 1/w of the four vertices, in the registers of the original */
+        register u32 qa __asm__("$24");
+        register u32 qb __asm__("$25");
+        register u32 qc __asm__("$18");
+        register u32 qd __asm__("$19");
+        u32 cflag;
+        u8 *mat;
+        int *d1, *d2, *d3;
+        float *d4;
+        float *uv0, *uv3;
+        Pkt25C350 *pkt;
+        u_long128 c;
+        int qwc;
+
+        tex = D_003276C0[*(u16 *)(ent + 6)];
+        hd = tex + *(s16 *)(tex + 0x10);
+        vt = hd + 0x20;
+        /* DEBT(REG): empty asm (no instruction): extra references that restore the allocation priority of hd and n.
+         * The one-instruction macros count a reference per instruction where the original asm block counted one
+         * per operand, which otherwise ranks the vertex pointers above hd (t4) and ent above n (s0). */
+        __asm__("" : : "r"(hd));
+        __asm__("" : : "r"(hd));
+        __asm__("" : : "r"(n));
+        __asm__("" : : "r"(n));
+        MMI_SQ_ZERO(0x0, model);
+        MMI_SQ_ZERO(0x10, model);
+        MMI_SQ_ZERO(0x20, model);
+        MMI_SQ_ZERO(0x30, model);
+        model[0] = model[5] = model[10] = 1.0f;
+        {
+            /* DEBT(REG): temporaries of the original (x, y, z, 1) packing sequence */
+            register int t3 __asm__("$11");
+            register int t0 __asm__("$8");
+            register int t1 __asm__("$9");
+            register int t2 __asm__("$10");
+
+            MIPS_ADDIU0(t3, 1);
+            MIPS_LH(t0, 0, ent);
+            MIPS_LH(t1, 2, ent);
+            MIPS_LH(t2, 4, ent);
+            MMI_OP3("pextlw", t0, t2, t0);
+            MMI_OP3("pextlw", t2, t3, t1);
+            MMI_OP3("pextlw", t0, t2, t0);
+            VU0_QMTC2_NI(4, t0);
+            VU0_OP("vitof0.xyzw $vf4, $vf4");
+            VU0_SQC2(4, 0, &model[12]);
+        }
+        mat = (u8 *)lpamng + 0x113D0;
+        VU0_LQC2(24, 0, mat);
+        VU0_LQC2(25, 0x10, mat);
+        VU0_LQC2(26, 0x20, mat);
+        VU0_LQC2(27, 0x30, mat);
+        VU0_LQC2(28, 0, model);
+        VU0_LQC2(29, 0x10, model);
+        VU0_LQC2(30, 0x20, model);
+        VU0_LQC2(31, 0x30, model);
+        VU0_OP("vmulax.xyzw ACC, $vf24, $vf28x");
+        VU0_OP("vmadday.xyzw ACC, $vf25, $vf28y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf28z");
+        VU0_OP("vmaddw.xyzw $vf28, $vf27, $vf28w");
+        VU0_OP("vmulax.xyzw ACC, $vf24, $vf29x");
+        VU0_OP("vmadday.xyzw ACC, $vf25, $vf29y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf29z");
+        VU0_OP("vmaddw.xyzw $vf29, $vf27, $vf29w");
+        VU0_OP("vmulax.xyzw ACC, $vf24, $vf30x");
+        VU0_OP("vmadday.xyzw ACC, $vf25, $vf30y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf30z");
+        VU0_OP("vmaddw.xyzw $vf30, $vf27, $vf30w");
+        VU0_OP("vmulax.xyzw ACC, $vf24, $vf31x");
+        VU0_OP("vmadday.xyzw ACC, $vf25, $vf31y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf31z");
+        VU0_OP("vmaddw.xyzw $vf31, $vf27, $vf31w");
+        {
+            register int t0 __asm__("$8");
+            register int t1 __asm__("$9");
+            u8 *s;
+
+            XF_25C350(vt, v[0]);
+            if (v[0][3] <= 0.0f) goto next;
+            q1 = v[1];
+            s = hd + 0x24;
+            p1 = q1;
+            XF_25C350(s, p1);
+            if (v[1][3] <= 0.0f) goto next;
+            q2 = v[2];
+            s = hd + 0x28;
+            p2 = q2;
+            XF_25C350(s, p2);
+            if (v[2][3] <= 0.0f) goto next;
+            q3 = v[3];
+            s = hd + 0x2C;
+            p3 = q3;
+            XF_25C350(s, p3);
+            if (v[3][3] <= 0.0f) goto next;
+        }
+        DIV_25C350(v[0][3], v[0], qa);
+        {
+            register float w __asm__("$f1") = v[1][3]; /* DEBT(REG) */
+            DIV_25C350(w, q1, qb);
+        }
+        DIV_25C350(v[2][3], q2, qc);
+        {
+            register float w __asm__("$f1") = v[3][3]; /* DEBT(REG) */
+            DIV_25C350(w, q3, qd);
+        }
+        {
+            register u64 c1 __asm__("$2");
+            register u64 c2 __asm__("$2");
+
+            {
+                register float *plo __asm__("$3") = lo; /* DEBT(REG) */
+                register float *phi __asm__("$2") = hi; /* DEBT(REG) */
+                VU0_LQC2(4, 0x0, plo);
+                VU0_LQC2(5, 0x0, phi);
+            }
+            CLIP_25C350(v[0]);
+            if (cflag & 0xC0) {
+                CLIP_25C350(q1);
+                if (cflag & 0xC0) {
+                    CLIP_25C350(q2);
+                    if (cflag & 0xC0) {
+                        CLIP_25C350(q3);
+                        if (cflag & 0xC0) goto next;
+                    }
+                }
+            }
+            VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
+            c1 = 0x4580000045800000ULL;
+            VU0_LQC2(7, 0x0, v[0]);
+            VU0_LQC2(8, 0x0, p1);
+            VU0_LQC2(9, 0x0, p2);
+            VU0_LQC2(10, 0x0, p3);
+            VU0_QMTC2_NI(5, c1);
+            VU0_CTC2_NI_ZERO(16);
+            VU0_OP("vsub.xy $vf6, $vf7, $vf4");
+            VU0_OP("vsub.xy $vf6, $vf5, $vf7");
+            VU0_OP("vsub.xy $vf6, $vf8, $vf4");
+            VU0_OP("vsub.xy $vf6, $vf5, $vf8");
+            VU0_OP("vsub.xy $vf6, $vf9, $vf4");
+            VU0_OP("vsub.xy $vf6, $vf5, $vf9");
+            VU0_OP("vsub.xy $vf6, $vf10, $vf4");
+            VU0_OP("vsub.xy $vf6, $vf5, $vf10");
+            VU0_OP("vnop");
+            VU0_OP("vnop");
+            VU0_OP("vnop");
+            VU0_OP("vnop");
+            VU0_OP("vnop");
+            VU0_CFC2_NI(cflag, 16);
+            if (cflag & 0xC0) goto next;
+        }
+        {
+            register int t0 __asm__("$8");
+            register int t1 __asm__("$9");
+            register u8 *s __asm__("$2"); /* DEBT(REG) */
+            register u8 *s2 __asm__("$3"); /* DEBT(REG) */
+
+            uv0 = uv[0];
+            s = vt + 0x10;
+            MIPS_LH_INPUTS(t0, 0, s, uv0);
+            MIPS_LH(t1, 2, s);
+            MMI_OP3("pextlw", t0, t1, t0);
+            VU0_QMTC2_NI(4, t0);
+            VU0_OP("vitof12.xy $vf4, $vf4");
+            VU0_OP("vmove.zw $vf4, $vf0");
+            VU0_SQC2(4, 0x0, uv0);
+            s2 = vt + 0x14;
+            uv3 = uv[3];
+            MIPS_LH_INPUTS(t0, 0, s2, uv3);
+            MIPS_LH(t1, 2, s2);
+            MMI_OP3("pextlw", t0, t1, t0);
+            VU0_QMTC2_NI(4, t0);
+            VU0_OP("vitof12.xy $vf4, $vf4");
+            VU0_OP("vmove.zw $vf4, $vf0");
+            VU0_SQC2(4, 0x0, uv3);
+        }
+        D_00327914 ^= 1;
+        pkt = D_006A3900[D_00327914];
+        pkt->tag[1] = 0x000512512512512ELL;
+        pkt->tag[0] = tag;
+        uv[0][2] = uv[1][2] = uv[2][2] = uv[3][2] = 1.0f;
+        uv[0][3] = uv[1][3] = uv[2][3] = uv[3][3] = 0.0f;
+        uv[3][0] += uv[0][0];
+        uv[3][1] += uv[0][1];
+        uv[1][0] = uv[3][0];
+        uv[1][1] = uv[0][1];
+        uv[2][0] = uv[0][0];
+        uv[2][1] = uv[3][1];
+        pkt->tex0 = *(s64 *)(hd + 0x10);
+        pkt->reg = 6;
+        {
+            int *d = &pkt->v[0].x;
+            VU0_LQC2(8, 0x0, v[0]);
+            VU0_OP("vftoi4.xy $vf7, $vf8");
+            VU0_SQC2(7, 0x0, d);
+        }
+        pkt->v[0].z = 0x3000;
+        d1 = &pkt->v[1].x;
+        pkt->v[0].f = 0x8000;
+        {
+            VU0_LQC2_INPUTS(8, q1, d1, d1);
+            VU0_OP("vftoi4.xy $vf7, $vf8");
+            VU0_SQC2(7, 0x0, d1);
+        }
+        pkt->v[1].z = 0x3000;
+        d2 = &pkt->v[2].x;
+        pkt->v[1].f = 0;
+        {
+            VU0_LQC2_INPUTS(8, q2, d2, d2);
+            VU0_OP("vftoi4.xy $vf7, $vf8");
+            VU0_SQC2(7, 0x0, d2);
+        }
+        pkt->v[2].z = 0x3000;
+        d3 = &pkt->v[3].x;
+        pkt->v[2].f = 0;
+        {
+            VU0_LQC2_INPUTS(8, q3, d3, d3);
+            VU0_OP("vftoi4.xy $vf7, $vf8");
+            VU0_SQC2(7, 0x0, d3);
+        }
+        pkt->v[3].z = 0x3000;
+        d4 = pkt->v[0].st;
+        pkt->v[3].f = 0;
+        {
+            VU0_LQC2_INPUTS(4, uv0, d4, d4);
+            VU0_QMTC2_NI(5, qa);
+            VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+            VU0_SQC2(4, 0x0, d4);
+        }
+        {
+            float *d = pkt->v[1].st;
+            float *u = uv[1];
+            VU0_LQC2(4, 0x0, u);
+            VU0_QMTC2_NI(5, qb);
+            VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+            VU0_SQC2(4, 0x0, d);
+        }
+        {
+            float *d = pkt->v[2].st;
+            float *u = uv[2];
+            VU0_LQC2(4, 0x0, u);
+            VU0_QMTC2_NI(5, qc);
+            VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+            VU0_SQC2(4, 0x0, d);
+        }
+        {
+            register float *d __asm__("$3") = pkt->v[3].st; /* DEBT(REG) */
+            VU0_LQC2(4, 0x0, uv3);
+            VU0_QMTC2_NI(5, qd);
+            VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+            VU0_SQC2(4, 0x0, d);
+        }
+        c = col.q;
+        pkt->v[3].rgba = c;
+        pkt->v[2].rgba = c;
+        pkt->v[1].rgba = c;
+        pkt->v[0].rgba = c;
+        qwc = 14;
+        while (GIF_CHCR & 0x100) {
+        }
+        *(volatile u32 *)0x1000E010 = 4;
+        *(volatile u32 *)0x1000A010 = (u32)pkt | 0x80000000;
+        *(volatile u32 *)0x1000A020 = qwc;
+        GIF_CHCR = 0x100;
+    next:
+        ent += 0x10;
+    }
+    func_00256608();
+}
+#undef XF_25C350
+#undef DIV_25C350
+#undef CLIP_25C350
 
 extern u32 D_00327800[];
 extern u8 D_00338260[];

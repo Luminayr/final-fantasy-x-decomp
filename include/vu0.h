@@ -79,4 +79,9 @@
 /* DEBT(ORDER): same instruction with a second value kept as an input, so that both operands are loaded before the move */
 #define MIPS_MOVE_IN(d, s, e) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s), "r"(e))
 
+/* lh d, off(p): one halfword load that keeps its own address register (not folded into a base+offset) */
+#define MIPS_LH(d, off, p) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p))
+/* DEBT(ORDER): same load, with the other address of the inline VU operation prepared together */
+#define MIPS_LH_INPUTS(d, off, p, p1) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p), "r"(p1))
+
 #endif /* VU0_H */
