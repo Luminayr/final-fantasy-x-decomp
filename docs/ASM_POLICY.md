@@ -72,6 +72,22 @@ A function written this way counts as C (and leaves `config/handwritten.txt`).
 Not allowed under tier 1: one `asm` statement that carries several instructions, branches or labels, or that moves the
 function's real work into text.
 
+### Tier 1.5: one named VU0 operation, one macro
+
+The game's own code evidently used inline VU0 helpers that emit a whole fixed operation as one `asm` block (the
+`sceVu0MulMatrix` / `sceVu0ApplyMatrix` style: a 4x4 matrix product, a vector transform, a perspective divide). Splitting
+such a block into one macro per instruction changes reference counts and RTL length, and with that register allocation,
+so some functions cannot match under tier 1 alone. For these, a **multi-instruction asm block is allowed** when:
+
+1. it is a named macro or `static inline` function in `include/vu0.h` (or at the top of the unit) that performs **one
+   well-defined VU0/MMI operation** (e.g. `VU0_MUL_MATRIX(dst, a, b)`), with a comment saying which operation;
+2. it is **straight-line**: no branches, labels, `.set noreorder` tricks or delay-slot games;
+3. its operands are C values (pointers/registers chosen by the compiler), not hard-wired registers, except where the
+   instruction set requires it (`ACC`, `$vf0`);
+4. control flow, integer work, calls and everything that C can express stay in C.
+
+A function written this way counts as C, like tier 1.
+
 ## 5. Tier 2: whole-function inline asm (library code only)
 
 Some functions are a single asm block by construction: the Sony `libvu0` leaf routines (`sceVu0ApplyMatrix`,
