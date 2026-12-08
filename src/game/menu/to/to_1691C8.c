@@ -1833,7 +1833,110 @@ typedef union {
         _q->w.w3 = (d); \
     }
 
-INCLUDE_ASM("build/ee_asm/game/menu/to/to_1691C8", func_0016C328);
+typedef struct {
+    s16 u0;
+    s16 u1;
+    s16 v0;
+    s16 v1;
+    s16 tex;
+    s16 pad0A;
+} ToSprRect;
+
+typedef struct {
+    s32 psm;
+    s16 w;
+    s16 h;
+    s32 cbp;
+    s32 tbp;
+} ToSprTex;
+
+/* DEBT(CAST): byte colour at 0x2C..0x2F of the entry is not in To16AC00Ent */
+void func_0016C328(u8 *pkt, To16AC00Ent *ent, int x, int y)
+{
+    ToGifQword *p = (ToGifQword *)pkt;
+    ToSprRect *r;
+    ToSprTex *t;
+    int ofs;
+    int w;
+    int h;
+    int tw;
+    int th;
+    int psm;
+    int tbp;
+    int cbp;
+    int sw;
+    int sh;
+
+    ofs = 0;
+    if (ent->h18 >= 0) {
+        ofs = _to_D_00597E30[ent->h18].w;
+    }
+    r = (ToSprRect *)D_0030E0AC;
+    r += ent->h16;
+    r += ofs;
+    t = (ToSprTex *)&_to_D_00597A30[r->tex];
+    psm = t->psm;
+    w = t->w;
+    h = t->h;
+
+    tw = 1;
+    if (w > 16) tw = 5;
+    if (w > 32) tw = 6;
+    if (w > 64) tw = 7;
+    if (w > 128) tw = 8;
+    if (w > 256) tw = 9;
+    if (w > 512) tw = 10;
+    th = 1;
+    if (h > 16) th = 5;
+    if (h > 32) th = 6;
+    if (h > 64) th = 7;
+    if (h > 128) th = 8;
+    if (h > 256) th = 9;
+    if (h > 512) th = 10;
+
+    tbp = _to_D_00597A30[r->tex].s.tbp;
+    cbp = _to_D_00597A30[r->tex].s.cbp;
+    sw = ent->h08;
+    sh = ent->h0A;
+    p[0].q = 0;
+    p[0].w.w0 = 0x1000000E;
+    SET_AD(&p[1], 0x1000000000000006UL, 0xE);
+    SET_AD(&p[2], 0, 0x3F);
+    SET_AD(&p[3], ((u64)(tbp) | ((u64)(w / 64) << 14) | ((u64)(psm) << 20) | ((u64)(tw) << 26) | ((u64)(th) << 30) | ((u64)(1) << 34) | ((u64)(cbp) << 37) | ((u64)(1) << 61)), 0x6);
+    SET_AD(&p[4], 0x44, 0x42);
+    SET_AD(&p[5], 0x5001D, 0x47);
+    SET_AD(&p[6], 0, 0x49);
+    SET_AD(&p[7], 0, 0x14);
+    SET_AD(&p[8], 0x60AB400000008001UL, 0x413413);
+    x += 0x700;
+    y += 0x730;
+
+    {
+        u32 fone = 0x3F800000;
+        p[9].w.w0 = (r->u0 << 4) + 8;
+        p[9].w.w1 = (r->v0 << 4) + 8;
+        {
+            ToGifQword *_q = &p[9];
+            _q->w.w2 = fone;
+            _q->w.w3 = 0;
+        }
+        SET_W4(&p[10], ((u8 *)ent)[0x2C], ((u8 *)ent)[0x2D], ((u8 *)ent)[0x2E], ((u8 *)ent)[0x2F]);
+        SET_W4(&p[11], x << 4, y << 4, 0xFFFFFF, 0);
+        p[12].w.w0 = (r->u1 << 4) + 8;
+        p[12].w.w1 = (r->v1 << 4) + 8;
+        {
+            ToGifQword *_q = &p[12];
+            _q->w.w2 = fone;
+            _q->w.w3 = 0;
+        }
+        SET_W4(&p[13], ((u8 *)ent)[0x2C], ((u8 *)ent)[0x2D], ((u8 *)ent)[0x2E], ((u8 *)ent)[0x2F]);
+        SET_W4(&p[14], (x + sw) << 4, (y + sh) << 4, 0xFFFFFF, 0);
+    }
+
+    p[0].w.w0 = 0x1000000E;
+    p[15].q = 0;
+    p[15].w.w0 = 0x70000000;
+}
 
 void func_0016C688(u8 *pkt, s32 tbp, s32 cbp, int x, int y, int w, int h)
 {
