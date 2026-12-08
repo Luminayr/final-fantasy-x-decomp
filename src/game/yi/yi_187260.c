@@ -458,7 +458,7 @@ int func_00187EA0(void *arg0, int id, int a, int b)
     }
     for (i = 0; i < 0x40; i++) {
         if ((s->ent[i].h0 & 1) == 0) {
-            s->dobj[i].h86 = s->dobj[i].h86; /* DEBT(FAKE): no-op self-store, shapes scheduling */
+            s->dobj[id].h86 &= ~0x10000; /* bit 16 of a u16: no-op in the original too (see func_00188450) */
             s->ent[i].h0 = 5;
             s->ent[i].w0C = a;
             s->ent[i].h2 = 0;
@@ -469,7 +469,6 @@ int func_00187EA0(void *arg0, int id, int a, int b)
             s->ent[i].w14 = t;
             s->ent[i].w18 = t;
             s->ent[i].hA = 0;
-            s->ent[i].p24 = s->ent[i].p24; /* DEBT(FAKE): no-op self-store */
             s->ent[i].p24 = 0;
             s->cnt++;
             break;
@@ -638,7 +637,6 @@ void func_00188450(void *arg0)
     float v160[4];
     YiMat64 m170;
     float v1B0[4];
-    volatile int dm; /* DEBT(FAKE): unused stack slot filler; keeps the 0x1C0 frame layout */
     YiAnimEntFull *e;
     YiAnimKey *key;
     u32 t;
@@ -646,7 +644,6 @@ void func_00188450(void *arg0)
     int j;
     float r;
     float f;
-    int flag;
 
     s->wBCB24 = s->wBCB20;
     if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
@@ -654,13 +651,11 @@ void func_00188450(void *arg0)
     } else {
         t = yiGetVCount();
     }
-    i = 0;
-    if (s->w687B8 != 0) {
-        do {
-            s->dobj[i].h86 = s->dobj[i].h86;
-            i++;
-        } while (i < s->w687B8);
-        flag = 0;
+    /* The original masks bit 16 on u16 fields here and below (0x10000): the stores and the test fold to
+       no-ops late (combine/reload), leaving the empty loop, the dead h4 == 3 compare and the
+       constant-zero test in case 3. */
+    for (i = 0; i < s->w687B8; i++) {
+        s->dobj[i].h86 &= ~0x10000;
     }
     for (i = 0; i < 0x40; i++) {
         e = &s->ent[i];
@@ -673,7 +668,9 @@ void func_00188450(void *arg0)
                 r = 1.0f;
             }
         }
-        if (e->h4 == 3) { s->dobj[e->h6].h86 = s->dobj[e->h6].h86; s->w687B8 = s->w687B8; }
+        if (e->h4 == 3) {
+            s->dobj[e->h6].h86 &= ~0x10000;
+        }
         switch (e->h4) {
         case 4:
             func_001072F8((void *)e->w0C, e->w10, &m0);
@@ -765,7 +762,7 @@ void func_00188450(void *arg0)
             break;
         case 3:
             if (e->h6 < s->wA0108) {
-                if (flag == 0) {
+                if ((e->h0 & 0x10000) == 0) {
                     int idx = e->p24->f40[0];
                     if (s->grp[e->h6].sub[idx].w08 != 0) {
                         s->grp[e->h6].flags |= 1;

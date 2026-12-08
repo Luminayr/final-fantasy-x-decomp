@@ -411,7 +411,7 @@ void yiAssert(int cont, char *file, char *fmt, ...)
     func_002DA578(0);
   }
 
-  asm volatile("break 0");
+  BREAK();
   D_0030E9E0 = (int) Sg_GetDBuffDC(&dbuf);
   YI_VA_START(ap, fmt);
   func_002EF240(D_0056C348);
@@ -533,7 +533,7 @@ void yiAssert(int cont, char *file, char *fmt, ...)
     func_002DA578(0);
   }
 
-  asm volatile("break 0");
+  BREAK();
   func_002EA328(1);
 }
 
