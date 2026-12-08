@@ -695,7 +695,132 @@ void func_00196638(struct W3Sub *sub) {
 
 INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_00196640);
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", rcbgGuideUpdateWalk);
+void func_002DCFD8(void *, void *, float);
+
+void rcbgGuideUpdateWalk(void *arg0, void *mtx, float *pos)
+{
+    R2Pkt pkt;
+    float va[4];
+    float vb[4];
+    float vc[4];
+    float vd[4];
+    int vi[4];
+    float *m;
+    R2Qw *q;
+    R2Qw *next;
+    float hi;
+    float lo;
+    int i;
+    int j;
+    int in;
+    u8 *bits;
+    int mask;
+    int byte;
+    u32 col;
+    float neg = -40.0f;
+    float step = 40.0f;
+
+    m = (float *)func_00197C90(arg0);
+    va[0] = (m[0x24] - 2.0f) * 10.0f;
+    va[1] = 0.0f;
+    va[2] = (m[0x2A] + 2.0f) * 10.0f;
+    va[3] = 1.0f;
+    func_0018FCE0(&pkt);
+    func_0018FD88(&pkt, (void *)D_00303550);
+    q = pkt.cur;
+    q->d.lo = 3 | ((u64)1 << 60);
+    q->d.hi = 0xE;
+    q++;
+    q->d.lo = 0x30000;
+    q->d.hi = 0x47;
+    q++;
+    q->d.hi = 1;
+    q->d.lo = 0;
+    q++;
+    q->d.lo = 0x31000108;
+    q->d.hi = 0x4E;
+    q++;
+    next = q + 1;
+    lo = pos[1] + neg;
+    hi = pos[3] - neg;
+    for (i = 0; i < 0x40; i++) {
+        RC_VEC4_COPY(vb, va);
+        RC_VEC4_COPY(vc, va);
+        vb[2] = vb[2] + neg * (float)i;
+        vc[2] = vb[2] + neg;
+        func_002DCE08(vd, mtx, vc);
+        func_002DCFD8(vd, vd, vd[3]);
+        if (hi < vd[1]) {
+            continue;
+        }
+        func_002DCE08(vd, mtx, vb);
+        func_002DCFD8(vd, vd, vd[3]);
+        if (vd[1] < lo) {
+            continue;
+        }
+        bits = *(u8 **)((u8 *)arg0 + 0x70) + i * 8;
+        mask = 1;
+        byte = *bits++;
+        q->d.lo = 0x40 | ((u64)0x40224000 << 32);
+        q->d.hi = 0x5555;
+        q = next;
+        for (j = 0; j < 0x40; j++) {
+            col = (byte & mask) ? 0 : 0xFFFFFFFF;
+            func_002DCE08(vd, mtx, vb);
+            func_002DCFD8(vd, vd, vd[3]);
+            RC_VEC4_FTOI4(vi, vd);
+            q->w[0] = vi[0];
+            q->w[1] = vi[1];
+            q->w[2] = col;
+            q->w[3] = 0;
+            q++;
+            func_002DCE08(vd, mtx, vc);
+            func_002DCFD8(vd, vd, vd[3]);
+            RC_VEC4_FTOI4(vi, vd);
+            q->w[0] = vi[0];
+            q->w[1] = vi[1];
+            q->w[2] = col;
+            q->w[3] = 0;
+            q++;
+            vb[0] += step;
+            vc[0] += step;
+            func_002DCE08(vd, mtx, vb);
+            func_002DCFD8(vd, vd, vd[3]);
+            RC_VEC4_FTOI4(vi, vd);
+            q->w[0] = vi[0];
+            q->w[1] = vi[1];
+            q->w[2] = col;
+            q->w[3] = 0;
+            q++;
+            func_002DCE08(vd, mtx, vc);
+            func_002DCFD8(vd, vd, vd[3]);
+            RC_VEC4_FTOI4(vi, vd);
+            q->w[0] = vi[0];
+            q->w[1] = vi[1];
+            q->w[2] = col;
+            q->w[3] = 0;
+            q++;
+            mask <<= 1;
+            if (mask == 0x100) {
+                byte = *bits++;
+                mask = 1;
+            }
+        }
+        next = q + 1;
+    }
+    q->d.lo = 2 | ((u64)1 << 60);
+    q->d.hi = 0xE;
+    q = next;
+    q->d.lo = 0x50000;
+    q->d.hi = 0x47;
+    q++;
+    q->d.lo = 0x31000108 | ((u64)1 << 32);
+    q->d.hi = 0x4E;
+    q++;
+    pkt.cur = q;
+    func_0018FDD0(&pkt);
+    func_0018FE28(&pkt);
+}
 
 typedef struct GuideOff13 {
     s8 b[13];
