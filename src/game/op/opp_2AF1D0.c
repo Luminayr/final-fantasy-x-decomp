@@ -279,7 +279,346 @@ void func_002AF828(AnimCtx *o, int b)
     *(u8 **)((u8 *)b + 0x54) = s0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", opp_dbg_draw_line_circle);
+extern u32 D_00551BD0;
+void func_002B64B0(void *, void *, void *, float);
+s32 op_point_get_line_circle(void *, void *, float, float, float, float, float, float, float);
+
+void opp_dbg_draw_line_circle(AnimCtx *o, int b)
+{
+#define arg0 ((u8 *)o)
+    /* DEBT(REG): register layout of the original pinned */
+    register u8 *t __asm__("$16") = (u8 *)o->p220;
+    s16 *pA8 = *(s16 **)(t + 0xA8);
+    s16 idx2 = pA8[2];
+    s16 idx3 = pA8[3];
+    u8 *tg[3];
+    u8 *t390;
+    register u8 *t3 __asm__("$20");
+    void *loc;
+    register u8 *s0 __asm__("$16");
+    u_long128 c;
+    float ang;
+    register u8 *p100 __asm__("$21");
+    register u8 *pt __asm__("$18");
+    register int i __asm__("$17");
+    register int n __asm__("$20");
+    register int col __asm__("$23");
+
+    tg[0] = (u8 *)opus_no_get(b, (AnimTgt *)t, pA8[1]);
+    __asm__ volatile(""); /* DEBT(ORDER) */
+    {
+        /* DEBT(REG): second argument register loaded first */
+        register u8 *a1 __asm__("$5") = t;
+        register int a2 __asm__("$6");
+        __asm__ volatile("" : "+r"(a1));
+        a2 = idx2;
+        tg[1] = (u8 *)opus_no_get(b, (AnimTgt *)a1, a2);
+    }
+    __asm__ volatile(""); /* DEBT(ORDER) */
+    {
+        register u8 *a1 __asm__("$5") = t;
+        register int a2 __asm__("$6");
+        register u8 *r __asm__("$2");
+        __asm__ volatile("" : "+r"(a1));
+        a2 = idx3;
+        r = (u8 *)opus_no_get(b, (AnimTgt *)a1, a2);
+        a1 = t;
+        t3 = r;
+        loc = _opp_opus_local_get(arg0, a1);
+    }
+    _opp_func_002B56D8(arg0, arg0 + 0x2C0, loc);
+    s0 = *(u8 **)((u8 *)b + 0x54);
+    *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
+    *(u64 *)(s0 + 0x18) = 0x4141EULL;
+    *(s8 *)(s0 + 0x20) = -0x78;
+    ((U64Alias0 *)(s0 + 0x28))->q = 0x42ULL;
+    s0[0x34] = 0;
+    {
+        u32 w = 0xF0F0F0F0;
+        MMI_OP2Z("pextlb", c, w);
+        MMI_OP2Z("pextlh", c, c);
+    }
+    *(u_long128 *)(s0 + 0x30) = c;
+    __asm__ volatile(""); /* DEBT(ORDER) */
+    {
+        register u8 *g __asm__("$2") = tg[0]; /* DEBT(REG) */
+        func_002B58B0(s0 + 0x40, arg0, g + 0x90);
+    }
+    {
+        u32 w = 0xF00000F0;
+        MMI_OP2Z("pextlb", c, w);
+        MMI_OP2Z("pextlh", c, c);
+    }
+    *(u_long128 *)(s0 + 0x50) = c;
+    __asm__ volatile(""); /* DEBT(ORDER) */
+    {
+        register u8 *g __asm__("$2") = tg[1]; /* DEBT(REG) */
+        func_002B58B0(s0 + 0x60, arg0, g + 0x90);
+    }
+    s0 += 0x70;
+    func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
+    {
+        /* DEBT(FAKE)/DEBT(ORDER): the high half of &D_00551BD0 is loaded before the store and reused by both reads */
+        register u32 *hi __asm__("$4");
+        register u32 dv __asm__("$2");
+        register float four __asm__("$f0");
+        float tf;
+        MIPS_LUI_HI(hi, D_00551BD0);
+        __asm__ volatile("" : "+r"(hi));
+        *(u8 **)((u8 *)b + 0x54) = s0;
+        __asm__ volatile("");
+        MIPS_ASM_LW(dv, %%lo(D_00551BD0), hi);
+        tf = (float)dv;
+        MIPS_ASM_LW(dv, %%lo(D_00551BD0), hi);
+        four = 4.0f;
+        __asm__ volatile("" : "+f"(four));
+        dv &= 0x1F;
+        __asm__ volatile("" : "+r"(dv));
+        ang = tf * four;
+        __asm__ volatile("" : "+f"(ang));
+        {
+            /* DEBT(FAKE): the original computes this blink condition and then uses the same colour either way */
+            register int blink __asm__("$2") = (s32)dv < 0x10;
+            __asm__("" : : "r"(blink));
+        }
+    }
+    s0 = *(u8 **)((u8 *)b + 0x54);
+    {
+        /* DEBT(REG)/DEBT(ORDER): loop set-up in the original's registers and order */
+        register u8 *a __asm__("$4") = arg0 + 0x110;
+        register u64 k __asm__("$2");
+        register u64 k2 __asm__("$3");
+        register float sc __asm__("$f22");
+        register float step __asm__("$f21");
+        tg[2] = a;
+        __asm__ volatile("");
+        k = 0x4003400000008040ULL;
+        __asm__ volatile("" : "+r"(k));
+        *(u64 *)(s0 + 0x10) = k;
+        __asm__ volatile("");
+        k2 = 0x441EULL;
+        __asm__ volatile("" : "+r"(k2));
+        sc = 0.0625f;
+        __asm__ volatile("" : "+f"(sc));
+        t390 = t3 + 0x90;
+        __asm__ volatile("" : "+r"(t390));
+        pt = *(u8 *volatile *)&tg[2];
+        __asm__ volatile("" : "+r"(pt));
+        p100 = arg0 + 0x100;
+        __asm__ volatile("" : "+r"(p100));
+        *(u64 *)(s0 + 0x18) = k2;
+        __asm__ volatile("");
+        col = 0x40;
+        __asm__ volatile("" : "+r"(col));
+        step = 64.0f;
+        __asm__ volatile("" : "+f"(step));
+        s0 += 0x20;
+        __asm__ volatile("" : "+r"(s0));
+        i = 0x3F;
+        do {
+            MMI_SQ_ZERO(0x100, arg0);
+            *(float *)(arg0 + 0x100) = *(float *)(t3 + 0x90);
+            *(u32 *)(arg0 + 0x104) = 0;
+            *(float *)(arg0 + 0x108) = *(float *)(t3 + 0x98) + *(float *)(t3 + 0x3C) * sc;
+            func_002B37A0();
+            {
+                register u8 *x0 __asm__("$4") = pt;
+                register u8 *x1 __asm__("$5") = t390;
+                register u8 *x2 __asm__("$6") = p100;
+                func_002B64B0(x0, x1, x2, ang);
+            }
+            __asm__ volatile("");
+            i--;
+            func_002B37A8();
+            {
+                register s32 kk __asm__("$2");
+                register u64 kq __asm__("$2");
+                register u8 *x0 __asm__("$4");
+                register u8 *x1 __asm__("$5");
+                register u8 *x2 __asm__("$6");
+                kk = -0x78;
+                __asm__ volatile("" : "+r"(kk));
+                s0[0x34] = 0;
+                __asm__ volatile("");
+                *(s8 *)(s0 + 0x0) = kk;
+                __asm__ volatile("");
+                x0 = s0 + 0x20;
+                __asm__ volatile("" : "+r"(x0));
+                kq = 0x42;
+                __asm__ volatile("" : "+r"(kq));
+                s0[0x14] = col;
+                __asm__ volatile("");
+                *(u64 *)(s0 + 0x8) = kq;
+                __asm__ volatile("");
+                x1 = arg0;
+                __asm__ volatile("" : "+r"(x1));
+                kk = -0x80;
+                __asm__ volatile("" : "+r"(kk));
+                s0[0x18] = col;
+                __asm__ volatile("");
+                *(s8 *)(s0 + 0x10) = kk;
+                __asm__ volatile("");
+                x2 = pt;
+                __asm__ volatile("" : "+r"(x2));
+                s0[0x1C] = col;
+                func_002B58B0(x0, x1, x2);
+            }
+            *(u_long128 *)(s0 + 0x30) = *(u_long128 *)(s0 + 0x20);
+            __asm__ volatile("");
+            {
+                register s32 x __asm__("$3");
+                register s32 y __asm__("$2");
+                register s32 xm __asm__("$4");
+                register s32 ym __asm__("$5");
+                x = *(s32 *)(s0 + 0x20);
+                __asm__ volatile("" : "+r"(x));
+                ang += step;
+                __asm__ volatile("" : "+f"(ang));
+                y = *(s32 *)(s0 + 0x24);
+                __asm__ volatile("" : "+r"(y));
+                xm = x - 0x10;
+                __asm__ volatile("" : "+r"(xm));
+                ym = y - 0x10;
+                __asm__ volatile("" : "+r"(ym));
+                x += 0x10;
+                __asm__ volatile("" : "+r"(x));
+                y += 0x10;
+                __asm__ volatile("" : "+r"(y));
+                *(s32 *)(s0 + 0x30) = x;
+                *(s32 *)(s0 + 0x20) = xm;
+                *(s32 *)(s0 + 0x34) = y;
+                *(s32 *)(s0 + 0x24) = ym;
+            }
+            s0 += 0x40;
+        } while (i >= 0);
+    }
+    func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
+    pt = p100;
+    __asm__ volatile("" : "+r"(pt) : "r"(t390)); /* DEBT(REG): also keeps t390 allocated behind `b` ($22) */
+    {
+        /* DEBT(REG)/DEBT(ORDER): argument preparation order of the original */
+        register u8 *a1 __asm__("$5") = *(u8 *volatile *)&tg[2];
+        register u8 *a0 __asm__("$4");
+        register u8 *g __asm__("$2");
+        register float f0v __asm__("$f0");
+        register float f12v __asm__("$f12");
+        register float f13v __asm__("$f13");
+        register float f14v __asm__("$f14");
+        register float f15v __asm__("$f15");
+        register float f16v __asm__("$f16");
+        register float f17v __asm__("$f17");
+        register float f18v __asm__("$f18");
+        __asm__ volatile("" : "+r"(a1));
+        a0 = p100;
+        __asm__ volatile("" : "+r"(a0));
+        *(u8 **)((u8 *)b + 0x54) = s0;
+        f0v = *(float *)(t3 + 0x3C);
+        __asm__ volatile("" : "+f"(f0v));
+        g = tg[0];
+        __asm__ volatile("" : "+r"(g));
+        f14v = 0.0625f;
+        __asm__ volatile("" : "+f"(f14v));
+        f16v = *(float *)(g + 0x98);
+        __asm__ volatile("" : "+f"(f16v));
+        g = tg[1];
+        __asm__ volatile("" : "+r"(g));
+        f14v = f0v * f14v;
+        __asm__ volatile("" : "+f"(f14v));
+        f13v = *(float *)(t3 + 0x98);
+        __asm__ volatile("" : "+f"(f13v));
+        f18v = *(float *)(g + 0x98);
+        __asm__ volatile("" : "+f"(f18v));
+        g = tg[0];
+        __asm__ volatile("" : "+r"(g));
+        f12v = *(float *)(t3 + 0x90);
+        __asm__ volatile("" : "+f"(f12v));
+        f15v = *(float *)(g + 0x90);
+        __asm__ volatile("" : "+f"(f15v));
+        g = tg[1];
+        __asm__ volatile("" : "+r"(g));
+        f17v = *(float *)(g + 0x90);
+        n = op_point_get_line_circle(a0, a1, f12v, f13v, f14v, f15v, f16v, f17v, f18v);
+    }
+    s0 = *(u8 **)((u8 *)b + 0x54);
+    *(u64 *)(s0 + 0x10) = (u64)(n | 0x8000) | 0x4003400000000000ULL;
+    *(u64 *)(s0 + 0x18) = 0x441EULL;
+    s0 += 0x20;
+    if (n > 0) {
+        /* DEBT(REG)/DEBT(ORDER): second loop in the original's registers and order */
+        u64 k42;
+        register s32 m80 __asm__("$23");
+        register s32 m10 __asm__("$21");
+        __asm__ volatile("" : : "r"(t390)); /* DEBT(REG): keeps t390 allocated behind `b` ($22) */
+        k42 = 0x42ULL;
+        __asm__ volatile("" : "+r"(k42));
+        m80 = -0x80;
+        __asm__ volatile("" : "+r"(m80));
+        m10 = -0x10;
+        __asm__ volatile("" : "+r"(m10));
+        i = n;
+        do {
+            {
+                register s32 m78 __asm__("$4") = -0x78;
+                __asm__ volatile("" : "+r"(m78));
+                s0[0x34] = 0;
+                __asm__ volatile("");
+                *(s8 *)(s0 + 0x0) = m78;
+                __asm__ volatile("");
+            }
+            {
+                register u8 *x1 __asm__("$5") = arg0;
+                register u8 *x0 __asm__("$4");
+                register u8 *x2 __asm__("$6");
+                __asm__ volatile("" : "+r"(x1));
+                *(u64 *)(s0 + 0x8) = k42;
+                x0 = s0 + 0x20;
+                __asm__ volatile("" : "+r"(x0));
+                *(s8 *)(s0 + 0x10) = m80;
+                x2 = pt;
+                __asm__ volatile("" : "+r"(x2));
+                *(s8 *)(s0 + 0x14) = m80;
+                *(s8 *)(s0 + 0x18) = m10;
+                *(s8 *)(s0 + 0x1C) = m10;
+                func_002B58B0(x0, x1, x2);
+            }
+            *(u_long128 *)(s0 + 0x30) = *(u_long128 *)(s0 + 0x20);
+            __asm__ volatile("");
+            {
+                register s32 x __asm__("$3");
+                register s32 y __asm__("$2");
+                register s32 xm __asm__("$4");
+                register s32 ym __asm__("$5");
+                x = *(s32 *)(s0 + 0x20);
+                __asm__ volatile("" : "+r"(x));
+                pt += 0x10;
+                __asm__ volatile("" : "+r"(pt));
+                y = *(s32 *)(s0 + 0x24);
+                __asm__ volatile("" : "+r"(y));
+                i--;
+                __asm__ volatile("" : "+r"(i));
+                xm = x - 0x40;
+                __asm__ volatile("" : "+r"(xm));
+                ym = y - 0x40;
+                __asm__ volatile("" : "+r"(ym));
+                x += 0x40;
+                __asm__ volatile("" : "+r"(x));
+                y += 0x40;
+                __asm__ volatile("" : "+r"(y));
+                *(s32 *)(s0 + 0x30) = x;
+                *(s32 *)(s0 + 0x20) = xm;
+                *(s32 *)(s0 + 0x34) = y;
+                *(s32 *)(s0 + 0x24) = ym;
+            }
+            s0 += 0x40;
+        } while (i != 0);
+    }
+    if (n != 0) {
+        func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
+        *(u8 **)((u8 *)b + 0x54) = s0;
+    }
+#undef arg0
+}
+
 
 #include "vu0.h"
 
