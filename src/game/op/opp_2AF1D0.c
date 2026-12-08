@@ -433,7 +433,127 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     return 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002B0228);
+void func_002B0228(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
+{
+    /* DEBT(REG): same register layout idiom as func_002B0400 (the original is one asm block with these operands) */
+    register void *fp __asm__("$30") = arg1;
+    register void *s7 __asm__("$23") = arg2;
+    register void *s6 __asm__("$22") = arg0;
+    register void *s5 __asm__("$21") = arg3;
+    register s16 *p __asm__("$19") = (s16 *)arg4 + 1;
+    register u8 *s0 __asm__("$16") = *(u8 **)((u8 *)s6 + 0x24);
+    register u8 *s1 __asm__("$17") = *(u8 **)((u8 *)s6 + 0x28);
+    register u32 s2 __asm__("$18");
+    register s32 i __asm__("$20");
+
+    MMI_SQ_ZERO(0x0, s0);
+    MMI_SQ_ZERO(0x10, s0);
+    MMI_SQ_ZERO(0x20, s0);
+    MMI_SQ_ZERO(0x30, s0);
+    MMI_SQ_ZERO(0x0, s1);
+    MMI_SQ_ZERO(0x10, s1);
+    MMI_SQ_ZERO(0x20, s1);
+    MMI_SQ_ZERO(0x30, s1);
+    s2 = 0x70003F00;
+    i = 3;
+    __asm__ volatile("" : "+r"(s2), "+r"(fp));
+    do {
+        if (*p != 0) {
+            register u8 *t __asm__("$4") = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
+            register u32 v0 __asm__("$2");
+            register u_long128 q __asm__("$2");
+            register s32 zero __asm__("$0");
+
+            VU0_LQC2(31, 0x90, s5);
+            VU0_LQC2(30, 0x90, t);
+            VU0_OP("vsub.xyzw $vf29, $vf30, $vf31");
+            VU0_SQC2(29, 0x0, s1);
+            v0 = *(u32 *)(t + 0x4C);
+            if (v0 == 0) {
+                MIPS_NOP();
+                v0 = 0x3F800000;
+                VU0_QMTC2_NI(28, v0);
+                /* DEBT(FAKE): the original asm block has an explicit (dead) nop after its `b`; an always-taken
+                 * branch on $zero (same encoding as `b`) keeps the nop reachable for the compiler */
+                if (zero == 0) {
+                    goto join;
+                }
+                MIPS_NOP();
+            }
+            {
+                VU0_OP("vmul.xyz $vf28, $vf29, $vf29");
+                VU0_OP("vaddy.x $vf28, $vf28, $vf28y");
+                VU0_OP("vaddz.x $vf28, $vf28, $vf28z");
+                VU0_OP("vsqrt Q, $vf28x");
+                VU0_QMTC2_NI(27, v0);
+                VU0_OP("vwaitq");
+                VU0_OP("vaddq.x $vf28, $vf0, Q");
+                VU0_OP("vdiv Q, $vf27x, $vf28x");
+                VU0_OP("vwaitq");
+                VU0_OP("vaddq.x $vf28, $vf0, Q");
+            }
+        join:
+            __asm__ volatile("");
+            v0 = 0x3B800000;
+            VU0_QMTC2_NI(26, v0);
+            v0 = *(u32 *)(t + 0x3C);
+            VU0_QMTC2_NI(25, v0);
+            VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
+            VU0_OP("vmulx.x $vf28, $vf28, $vf25x");
+            VU0_QMFC2_NI(v0, 28);
+            *(u32 *)(s1 + 0xC) = v0;
+            v0 = *(u32 *)(t + 0xC8);
+            MMI_OP2Z("pextlb", q, v0);
+            MMI_OP2Z("pextlh", q, q);
+            VU0_QMTC2_NI(31, q);
+            VU0_OP("vitof0.xyzw $vf31, $vf31");
+            v0 = 0x3C800000;
+            VU0_QMTC2_NI(30, v0);
+            VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
+            VU0_SQC2(31, 0x0, s0);
+        }
+        s0 += 0x10;
+        s1 += 0x10;
+        p++;
+    } while (--i >= 0);
+    __asm__ volatile("" : : "r"(s2), "r"(fp));
+    {
+        register s32 c80 __asm__("$6") = 0x80;
+        register s32 cm1 __asm__("$5") = -1;
+        {
+            register s32 t __asm__("$7") = (s32)(*(float *)((u8 *)s5 + 0x30));
+            register s32 v __asm__("$2") = (u32)t >> 31;
+            register s32 r __asm__("$7");
+            v = (t + v) >> 1;
+            if (v >= 0x80) {
+                r = c80;
+            } else {
+                r = v;
+            }
+            if (r <= cm1) {
+                r = 0;
+            }
+            __asm__("" : "+r"(r) : "r"(v));
+            ((u8 *)s6)[0x4C] = r;
+        }
+        {
+            register s32 t __asm__("$7") = (s32)(*(float *)((u8 *)s5 + 0x4C));
+            register s32 v __asm__("$2") = (u32)t >> 31;
+            register s32 r __asm__("$7");
+            v = (t + v) >> 1;
+            if (v >= 0x80) {
+                r = c80;
+            } else {
+                r = v;
+            }
+            if (r <= cm1) {
+                r = 0;
+            }
+            ((u8 *)s6)[0x4D] = r;
+        }
+    }
+}
+
 
 void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 {
