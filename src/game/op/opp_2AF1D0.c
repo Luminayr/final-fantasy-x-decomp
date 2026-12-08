@@ -865,14 +865,14 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
 void func_002B0228(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 {
     /* DEBT(REG): same register layout idiom as func_002B0400 (the original is one asm block with these operands) */
-    register void *fp __asm__("$30") = arg1;
+    void *fp = arg1;
     register void *s7 __asm__("$23") = arg2;
     register void *s6 __asm__("$22") = arg0;
     register void *s5 __asm__("$21") = arg3;
-    register s16 *p __asm__("$19") = (s16 *)arg4 + 1;
-    register u8 *s0 __asm__("$16") = *(u8 **)((u8 *)s6 + 0x24);
+    s16 *p = (s16 *)arg4 + 1;
+    u8 *s0 = *(u8 **)((u8 *)s6 + 0x24);
     register u8 *s1 __asm__("$17") = *(u8 **)((u8 *)s6 + 0x28);
-    register u32 s2 __asm__("$18");
+    u32 s2;
     register s32 i __asm__("$20");
 
     MMI_SQ_ZERO(0x0, s0);
@@ -889,8 +889,8 @@ void func_002B0228(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     do {
         if (*p != 0) {
             register u8 *t __asm__("$4") = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
-            register u32 v0 __asm__("$2");
-            register u_long128 q __asm__("$2");
+            u32 v0;
+            u_long128 q;
             register s32 zero __asm__("$0");
 
             VU0_LQC2(31, 0x90, s5);
@@ -947,8 +947,8 @@ void func_002B0228(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     } while (--i >= 0);
     __asm__ volatile("" : : "r"(s2), "r"(fp));
     {
-        register s32 c80 __asm__("$6") = 0x80;
-        register s32 cm1 __asm__("$5") = -1;
+        s32 c80 = 0x80;
+        s32 cm1 = -1;
         {
             register s32 t __asm__("$7") = (s32)(*(float *)((u8 *)s5 + 0x30));
             register s32 v __asm__("$2") = (u32)t >> 31;
