@@ -890,7 +890,259 @@ s16 *func_002A3678(AnimCtx *o, s16 *p)
     return p;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2A2220", func_002A38A0);
+extern u8 _a38_gsenv[] __asm__("D_006F2CE0");
+extern void *_a38_D_003F395C __asm__("D_003F395C");
+
+/* DEBT(ORDER)/DEBT(REG): the original builds this GS packet with every value in a fixed register and the stores
+ * interleaved by hand-scheduled constants; B() pins a value and keeps the statement order (it emits nothing). */
+#define A38_B(x) __asm__ volatile("" : "+r"(x))
+#define A38_S() __asm__ volatile("")
+#define A38_FTOI(r, off) \
+    r = *(u32 *)(t + off); \
+    VU0_QMTC2_NI(31, r); \
+    VU0_OP("vftoi0.xyzw $vf31, $vf31"); \
+    VU0_QMFC2_NI(r, 31)
+#define A38_Q(off) (*(u64 *)((u8 *)p + (off)))
+#define A38_W(off) (*(u32 *)((u8 *)p + (off)))
+#define A38_F(off) (*(float *)((u8 *)p + (off)))
+#define A38_T(off) (*(u_long128 *)((u8 *)p + (off)))
+
+void func_002A38A0(AnimCtx *p, u8 *t, int flag)
+{
+    u8 *g = _a38_gsenv;
+    u16 fba;
+    register u64 q2 __asm__("$2");
+    register s32 r2 __asm__("$2");
+    register s32 r3 __asm__("$3");
+    register u64 q4 __asm__("$4");
+    register s32 r4 __asm__("$4");
+    register s32 r5 __asm__("$5");
+    register s32 r6 __asm__("$6");
+    register u64 q7 __asm__("$7");
+    register s32 r8 __asm__("$8");
+    register s32 r9 __asm__("$9");
+    register u64 q10 __asm__("$10");
+    register s32 r11 __asm__("$11");
+    register s32 r12 __asm__("$12");
+    register s32 r13 __asm__("$13");
+    register s32 r14 __asm__("$14");
+    register s32 r15 __asm__("$15");
+    register u64 e __asm__("$16");
+    register float f0 __asm__("$f0");
+    register float f1 __asm__("$f1");
+    register u_long128 t2 __asm__("$2");
+    register u_long128 t3 __asm__("$3");
+
+    fba = *(u64 *)(g + 0x20) & 0x1FF;
+    if (flag == 0) {
+        if (fba != 0) {
+            fba = 0xD00;
+        }
+    } else {
+        if (fba != 0) {
+            fba = 0;
+        } else {
+            fba = 0xD00;
+        }
+    }
+    q2 = 0x9000000000000001UL;
+    A38_B(q2);
+    q4 = 0x264020000UL;
+    A38_B(q4);
+    A38_Q(0x10) = q2;
+    A38_S();
+    q4 = fba | q4;
+    A38_B(q4);
+    r5 = 5;
+    A38_B(r5);
+    r2 = 0xD;
+    A38_B(r2);
+    A38_FTOI(r6, 0x34);
+    A38_Q(0x30) = r5;
+    A38_S();
+    A38_Q(0x60) = q4;
+    A38_S();
+    r6 = r6 * r2;
+    A38_B(r6);
+    r3 = 0x3F;
+    A38_B(r3);
+    q7 = 8;
+    A38_B(q7);
+    r8 = 0x30003;
+    A38_B(r8);
+    r9 = 0x47;
+    A38_B(r9);
+    q10 = 0xA0800D0;
+    A38_B(q10);
+    r11 = 0x4C;
+    A38_B(r11);
+    r12 = 6;
+    A38_B(r12);
+    e = 0xEEEEEEEEEEUL;
+    A38_B(e);
+    A38_Q(0x28) = r3;
+    A38_S();
+    r2 = 0x8000;
+    A38_B(r2);
+    A38_Q(0x38) = q7;
+    A38_S();
+    A38_FTOI(r5, 0x90);
+    A38_Q(0x40) = r8;
+    A38_S();
+    A38_FTOI(r4, 0x94);
+    A38_Q(0x48) = r9;
+    A38_S();
+    r5 += r2;
+    A38_B(r5);
+    A38_Q(0x50) = q10;
+    A38_S();
+    r4 += r2;
+    A38_B(r4);
+    A38_Q(0x58) = r11;
+    A38_S();
+    r14 = 0x3B;
+    A38_B(r14);
+    A38_Q(0x68) = r12;
+    A38_S();
+    A38_FTOI(r3, 0x30);
+    A38_Q(0x18) = e;
+    A38_S();
+    r3 <<= 4;
+    A38_B(r3);
+    A38_Q(0x20) = 0;
+    A38_S();
+    r15 = r5 - r3;
+    A38_B(r15);
+    f0 = 1.0f;
+    __asm__ volatile("" : "+f"(f0));
+    r12 = 0x42;
+    A38_B(r12);
+    r2 = t[0xCB];
+    A38_B(r2);
+    r13 = 1;
+    A38_B(r13);
+    A38_Q(0x78) = r14;
+    A38_S();
+    r11 = 0x14;
+    A38_B(r11);
+    A38_Q(0x70) = r2;
+    A38_S();
+    q10 = 0x019F000001FF0000UL;
+    A38_B(q10);
+    f1 = 0.8125f;
+    __asm__ volatile("" : "+f"(f1));
+    r9 = 0x40;
+    A38_B(r9);
+    r2 = t[0xC2];
+    A38_B(r2);
+    q7 = 0x502B400000000001UL;
+    A38_B(q7);
+    r8 = 0x42412;
+    A38_B(r8);
+    r14 = r4 - r6;
+    A38_B(r14);
+    A38_W(0x80) = r2;
+    A38_S();
+    r5 += r3;
+    A38_B(r5);
+    r4 += r6;
+    A38_B(r4);
+    r3 = 1;
+    A38_B(r3);
+    r2 = t[0xC3];
+    A38_B(r2);
+    A38_W(0x88) = r12;
+    A38_S();
+    A38_W(0x84) = r2;
+    A38_S();
+    A38_Q(0x90) = r13;
+    A38_S();
+    A38_Q(0x98) = r11;
+    A38_S();
+    A38_Q(0xA0) = q10;
+    A38_S();
+    A38_Q(0xA8) = r9;
+    A38_S();
+    A38_Q(0xB0) = q7;
+    A38_S();
+    A38_Q(0xB8) = r8;
+    A38_S();
+    A38_F(0xF4) = f1;
+    A38_S();
+    A38_F(0xF8) = f0;
+    A38_S();
+    A38_W(0xE0) = r15;
+    A38_S();
+    A38_F(0xC8) = f0;
+    A38_S();
+    A38_F(0xF0) = f0;
+    A38_S();
+    A38_W(0xC0) = 0;
+    A38_S();
+    A38_W(0xC4) = 0;
+    A38_S();
+    A38_W(0xE4) = r14;
+    A38_S();
+    A38_W(0x100) = r5;
+    A38_S();
+    A38_W(0x104) = r4;
+    A38_S();
+    A38_W(0x108) = r3;
+    A38_S();
+    A38_W(0xE8) = r3;
+    A38_S();
+    A38_W(0xEC) = 0;
+    A38_S();
+    A38_W(0x10C) = 0;
+    A38_S();
+    r2 = *(u32 *)(t + 0xC8);
+    MMI_OP2Z("pextlb", r2, r2);
+    MMI_OP2Z("pextlh", r2, r2);
+    MMI_ASM_SQ(2, 0xD0, p);
+    t3 = *(u_long128 *)(g + 0x20);
+    A38_B(t3);
+    q2 = 0x5000000000008001UL;
+    A38_B(q2);
+    A38_Q(0x110) = q2;
+    A38_S();
+    r6 = 0x70000016;
+    A38_B(r6);
+    A38_T(0x130) = t3;
+    A38_S();
+    {
+        register int z0 __asm__("$4");
+        register int z1 __asm__("$5");
+        z0 = 0;
+        A38_B(z0);
+        A38_Q(8) = 0;
+        A38_S();
+        z1 = 0;
+        A38_B(z1);
+        t2 = *(u_long128 *)(g + 0x60);
+        A38_B(t2);
+        A38_Q(0x118) = e;
+        A38_S();
+        A38_T(0x120) = t2;
+        A38_S();
+        A38_Q(0) = r6;
+        A38_S();
+        t2 = *(u_long128 *)(g + 0x70);
+        A38_B(t2);
+        A38_T(0x140) = t2;
+        A38_S();
+        t3 = *(u_long128 *)(g + 0x50);
+        A38_B(t3);
+        A38_T(0x150) = t3;
+        A38_S();
+        t2 = *(u_long128 *)(g + 0x80);
+        A38_B(t2);
+        A38_T(0x160) = t2;
+        func_002DA610(z0, z1);
+    }
+    func_002DBA28(_a38_D_003F395C, (s32)p - (s32)0x80000000);
+    func_002DA610(0, 0);
+}
+
 
 void func_002A3B38(void) {
     func_002B2748(0, 0);
