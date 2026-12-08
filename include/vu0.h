@@ -71,5 +71,37 @@
     __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
 #define VU0_LQC2_IN3(vf, n, a, b, c) \
     __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c) : "memory")
+/* explicit `nop` written inside an original VU0 asm sequence (one instruction) */
+#define MIPS_NOP() __asm__ volatile("nop")
+/* Integer load/store/shift instructions that the original wrote inside a VU0 asm sequence (one instruction each;
+ * written as asm so that they keep their place between the VU0 instructions, e.g. out of branch delay slots) */
+#define MIPS_ASM_LW(d, off, p) __asm__ volatile("lw %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
+#define MIPS_ASM_SW(v, off, p) __asm__ volatile("sw %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+#define MIPS_ASM_SB(v, off, p) __asm__ volatile("sb %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+#define MIPS_ASM_ADDIU(v, imm) __asm__ volatile("addiu %0, %0, " #imm : "+r"(v))
+#define MIPS_ASM_DSLL(v, sa) __asm__ volatile("dsll %0, %0, " #sa : "+r"(v))
+/* DEBT(FAKE): the two halves of a symbol address as separate instructions (`lui d, %hi(sym)` / `addiu d, s, %lo(sym)`),
+ * for places where the original keeps the high part in another register than the compiler would choose.
+ * Not volatile: the scheduler may place other instructions between them, as in the original. */
+#define MIPS_LUI_HI(d, sym) __asm__("lui %0, %%hi(" #sym ")" : "=r"(d))
+#define MIPS_ADDIU_LO(d, s, sym) __asm__("addiu %0, %1, %%lo(" #sym ")" : "=r"(d) : "r"(s))
+/* `sw $reg, off(p)` with a literal register number: one line of an original debug register-dump sequence */
+#define MIPS_SW_REG(reg, off, p) __asm__ volatile("sw $" #reg ", " #off "(%0)" : : "r"(p) : "memory")
+/* DEBT(REG): 128-bit copy instructions of an original asm block that names its scratch registers ($2..$5).
+ * One instruction each: MMI_ASM_LQ(2, 0x10, p) is `lq $2, 0x10(p)`, MMI_ASM_SQ(2, 0x10, p) is `sq $2, 0x10(p)`.
+ * MMI_ASM_LQ_IN2(r, off, n, a, b) is the lq from operand n (0 = a, 1 = b) with both pointers prepared before it. */
+#define MMI_ASM_LQ(r, off, p) __asm__ volatile("lq $" #r ", " #off "(%0)" : : "r"(p) : "$" #r, "memory")
+#define MMI_ASM_LQ_IN2(r, off, n, a, b) \
+    __asm__ volatile("lq $" #r ", " #off "(%" #n ")" : : "r"(a), "r"(b) : "$" #r, "memory")
+#define MMI_ASM_SQ(r, off, p) __asm__ volatile("sq $" #r ", " #off "(%0)" : : "r"(p) : "memory")
+/* MMI_OP3 as a volatile statement: keeps its place in a sequence of MMI instructions on pinned registers */
+#define MMI_OP3V(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
+/* add d, a, b (trapping add, never emitted by the compiler) */
+#define MIPS_ADD(d, a, b) __asm__ volatile("add %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
+/* More single MMI instructions as volatile statements: two-operand form (`prot3w d, a`), HI/LO producers without
+ * destination (`pdivw a, b`) and HI/LO readers (`pmflo d`, `pmfhi d`) */
+#define MMI_OP2V(name, d, a) __asm__ volatile("" name " %0, %1" : "=r"(d) : "r"(a))
+#define MMI_IN2V(name, a, b) __asm__ volatile("" name " %0, %1" : : "r"(a), "r"(b))
+#define MMI_OUT1V(name, d) __asm__ volatile("" name " %0" : "=r"(d))
 
 #endif /* VU0_H */

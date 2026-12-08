@@ -38,7 +38,191 @@ void func_002AD890(AnimCtx *o, void *b)
     *(int *)((u8 *)b + 0x54) = func_002B2F30(*(int *)((u8 *)b + 0x54), rgba, t[0xA8], t[0xA9]);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_dtt);
+extern u8 _dtt_drawoff[] __asm__("owu_chr_drawoff_back");
+extern u8 _dtt_gsenv[] __asm__("D_006F2CE0");
+void _dtt_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
+void _dtt_op_unit_m(void *m) __asm__("op_unit_m");
+void _dtt_func_002B52C0(void *a, void *b, void *c) __asm__("func_002B52C0");
+void _dtt_func_002830A0(void *a) __asm__("func_002830A0");
+int _dtt_func_002832F0(void *a) __asm__("func_002832F0");
+void _dtt_func_002B2AD8(void *p, s32 n, s32 a, s32 b) __asm__("func_002B2AD8");
+
+/* DEBT(ORDER): empty asm statement, a scheduling barrier */
+#define DTT_SEQ() __asm__ volatile("")
+
+void opp_dtt(u8 *th, u8 *b)
+{
+    u8 *sub = *(u8 **)(th + 0x220);
+    u16 *tp;
+    u8 *g;
+    u8 *w;
+    u8 *m80;
+    register u8 *m40 __asm__("$16");
+    u8 *pkt;
+    float one;
+    float k;
+    float fx, fy;
+    s32 fl;
+    register u32 c __asm__("$2");
+    u_long128 q;
+
+    if (_dtt_drawoff[sub[0x18]] & sub[0xB3]) {
+        return;
+    }
+    tp = *(u16 **)(sub + 0xA8);
+    g = _dtt_gsenv;
+    w = th + 0x100;
+    MMI_SQ_ZERO(0, w);
+    one = 1.0f;
+    {
+        /* DEBT(REG)/DEBT(ORDER): both operands of the original asm block are prepared before the store */
+        register u8 *dst __asm__("$5") = th + 0x110;
+        register u8 *src __asm__("$4") = sub + 0xC8;
+        __asm__ volatile("" : : "r"(dst), "r"(src));
+        *(float *)(w + 0xC) = one;
+        MIPS_ASM_LW(c, 0, src);
+        MMI_OP2Z("pextlb", c, c);
+        MMI_OP2Z("pextlh", c, c);
+        VU0_QMTC2_NI(31, c);
+        VU0_OP("vitof0.xyzw $vf31, $vf31");
+        VU0_SQC2(31, 0, dst);
+    }
+    k = 0.0625f;
+    m80 = th + 0x80;
+    op_unit_m_scale(m80, k);
+    *(u_long128 *)(th + 0x40) = *(u_long128 *)(sub + 0x90);
+    DTT_SEQ();
+    {
+        void *l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        m40 = th + 0x40;
+        _dtt_func_002B5880(th + 0xB0, l, m40);
+    }
+    q = *(u_long128 *)(th + 0xB0);
+    *(float *)(w + 0xC) = one;
+    *(u_long128 *)(th + 0x100) = q;
+    _dtt_op_unit_m(th);
+    _dtt_func_002B52C0(th, th, sub + 0x30);
+    MMI_SQ_ZERO(0x40, th);
+    *(float *)(th + 0x48) = *(float *)(sub + 0x4C) * k;
+    _dtt_func_002B5880(m40, th, m40);
+    MMI_SQ_ZERO(0xB0, th);
+    _dtt_func_002B5880(th, m80, m40);
+    {
+        /* DEBT(REG)/DEBT(ORDER): this block follows the original instruction order with pinned temporaries */
+        register u8 *v0p __asm__("$2");
+        register u64 v0q __asm__("$2");
+        register u32 v1 __asm__("$3");
+        register float f0 __asm__("$f0");
+        register float f1 __asm__("$f1");
+        register float f2 __asm__("$f2");
+        register float f3 __asm__("$f3");
+        register float f4 __asm__("$f4");
+
+        v0p = th + 0x2C0;
+        DTT_SEQ();
+        v1 = tp[1];
+        DTT_SEQ();
+        *(u8 **)(w + 0x28) = v0p;
+        DTT_SEQ();
+        *(u8 **)(w + 0x20) = v0p;
+        DTT_SEQ();
+        f2 = (float)(s32)v1;
+        DTT_SEQ();
+        f4 = 0.00390625f;
+        DTT_SEQ();
+        f0 = *(float *)(th + 0);
+        DTT_SEQ();
+        f2 *= k;
+        DTT_SEQ();
+        v1 = tp[2];
+        DTT_SEQ();
+        *(float *)(w + 0x30) = f0;
+        DTT_SEQ();
+        f1 = (float)(s32)v1;
+        DTT_SEQ();
+        v0q = *(u64 *)(g + 0x20);
+        DTT_SEQ();
+        f0 = *(float *)(th + 4);
+        DTT_SEQ();
+        v0q &= 0x1FF;
+        DTT_SEQ();
+        v1 = tp[0];
+        DTT_SEQ();
+        *(float *)(w + 0x34) = f0;
+        DTT_SEQ();
+        f1 *= k;
+        DTT_SEQ();
+        fl = (s32)v0q;
+        __asm__ volatile("" : "+r"(fl));
+        f3 = *(float *)(th + 8);
+        DTT_SEQ();
+        *(u32 *)(w + 0x3C) = 0;
+        DTT_SEQ();
+        *(float *)(w + 0x38) = f3;
+        DTT_SEQ();
+        f0 = *(float *)(sub + 0x3C);
+        DTT_SEQ();
+        f2 *= f0;
+        DTT_SEQ();
+        f2 *= f4;
+        DTT_SEQ();
+        *(float *)(w + 0x58) = f2;
+        DTT_SEQ();
+        f0 = *(float *)(sub + 0x3C);
+        DTT_SEQ();
+        f1 *= f0;
+        DTT_SEQ();
+        f1 *= f4;
+        DTT_SEQ();
+        *(float *)(w + 0x5C) = f1;
+        if (v1 != 0) {
+            if (fl == 0) {
+                fl = 0xD00;
+            } else {
+                fl = 0;
+            }
+        } else {
+            if (fl != 0) {
+                fl = 0xD00;
+            }
+        }
+    }
+    {
+        register u64 bits __asm__("$2") = 0x24020000;
+        register u64 hi __asm__("$5") = 0x200000000ULL;
+        bits = fl | bits;
+        pkt = *(u8 **)(b + 0x54);
+        {
+            register u8 *wa __asm__("$4") = w;
+            register u8 *e __asm__("$3");
+            register u64 q50 __asm__("$2");
+            register u64 q40 __asm__("$3");
+            __asm__ volatile("" : "+r"(wa));
+            bits |= hi;
+            DTT_SEQ();
+            e = pkt + 0x10;
+            DTT_SEQ();
+            *(u64 *)(w + 0x40) = bits;
+            DTT_SEQ();
+            *(u8 **)(w + 0x24) = e;
+            DTT_SEQ();
+            q50 = *(u64 *)(g + 0x50);
+            DTT_SEQ();
+            *(u64 *)(w + 0x48) = q50;
+            DTT_SEQ();
+            q40 = *(u64 *)(g + 0x40);
+            __asm__ volatile("" : "+r"(q40));
+            *(u64 *)(w + 0x50) = q40;
+            _dtt_func_002830A0(wa);
+        }
+    }
+    if (_dtt_func_002832F0(w)) {
+        u8 *e = *(u8 **)(w + 0x24);
+        *(u8 **)(b + 0x54) = e;
+        _dtt_func_002B2AD8(pkt, (s32)(e - pkt) >> 4, *(s32 *)(w + 0x2C) / 0x3000, 0);
+    }
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anmm);
 INCLUDE_RODATA("build/ee_asm/game/op/opp_2AC750/rodata", jtbl_00575A70);
