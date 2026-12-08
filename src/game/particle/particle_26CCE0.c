@@ -400,7 +400,77 @@ void func_0026D890(char *base, ScriptCtx *ctx) {
     w->h0 = w->h2 = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26CCE0", func_0026D8B0);
+typedef struct {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ u8 col[4];
+    /* 0x08 */ u64 unk08;
+    /* 0x10 */ void *mtx;
+    /* 0x14 */ u8 *pkt;
+    /* 0x18 */ u8 unk18;
+    /* 0x1C */ void *unk1C;
+    /* 0x20 */ u32 pad20[2];
+} Pkt26D8B0;
+
+typedef struct {
+    /* 0x00 */ s16 ofs;
+    /* 0x02 */ s16 dur;
+    /* 0x04 */ s8 flag;
+    /* 0x05 */ u8 pad[3];
+} Frame26D8B0;
+
+typedef struct {
+    /* 0x00 */ u16 h0;
+    /* 0x02 */ u16 h2;
+} Work26D8B0;
+
+void func_0026D8B0(u8 *base, u8 *k, ScriptCtx *ctx)
+{
+    Pkt26D8B0 pkt;
+    u8 *col_src;
+    Work26D8B0 *w;
+    u8 **entry;
+    u8 *data;
+    Frame26D8B0 *frame;
+    s32 ofs;
+
+    w = SLOT_WORK(Work26D8B0, base, ctx, 0);
+    col_src = SLOT_WORK(u8, base, ctx, 1);
+    if (*(u32 *)(k + 4) == 0xFFFF) {
+        return;
+    }
+    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(k + 4);
+    pkt.unk1C = base + 0x50;
+    pkt.mtx = base + 0x50;
+    pkt.flags = 0x80;
+    pkt.unk08 = 0;
+    pkt.unk18 = 0;
+    MMI_MUL_COLOR(pkt.col, col_src, (u8 *)ppvMng + 0x70);
+    data = *entry;
+    frame = (Frame26D8B0 *)(data + ((w->h2 << 3) + 0x10));
+    ofs = frame->ofs;
+    pkt.pkt = D_006A3BCC;
+    D_006A3BCC = (u8 *)func_002CD590(data + ofs, &pkt);
+    if (D_006A3BC4 == 0) {
+        w->h0 += *(u16 *)(k + 8);
+        if (w->h0 >= frame->dur) {
+            u16 old = w->h2;
+            w->h0 -= (u16)frame->dur;
+            w->h2 = old + 1;
+            if (w->h2 >= *(s16 *)(data + 6)) {
+                if (frame->flag & 0x80) {
+                    w->h0 = 0;
+                    __asm__("" : : : "memory");
+                    w->h2 = 0;
+                } else {
+                    w->h2 = old;
+                    w->h0 = 0;
+                }
+            }
+        }
+    }
+}
+
 
 typedef struct P26Node {
     struct P26Node *next;
@@ -427,7 +497,6 @@ typedef struct P26Arg2 {
     u16 step4;
 } P26Arg2;
 
-extern void func_0026D8B0(P26Node *a, int *b, P26Arg2 *c);
 
 void func_0026DA30(P26List *a0, P26Arg1 *a1, P26Arg2 *a2, int a3)
 {
@@ -449,7 +518,7 @@ void func_0026DA30(P26List *a0, P26Arg1 *a1, P26Arg2 *a2, int a3)
                 p = next;
                 *slot = p;
             }
-            func_0026D8B0(s0, p, a2);
+            func_0026D8B0((u8 *)s0, (u8 *)p, (ScriptCtx *)a2);
             s1--;
             s0 = s0->next;
         } while (s1 != 0);
