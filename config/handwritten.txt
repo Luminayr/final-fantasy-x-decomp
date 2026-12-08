@@ -269,7 +269,6 @@ func_0026B190 mmi
 func_0026B430 cop2,sdk
 func_0026B730 cop2,sdk
 func_0026B9F8 cop2,sdk
-func_0026BB78 cop2,mmi,sdk
 func_0026C068 cop2
 func_0026C1B8 cop2
 func_0026C308 cop2

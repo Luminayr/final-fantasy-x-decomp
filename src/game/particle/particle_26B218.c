@@ -297,7 +297,69 @@ void func_0026B9F8(ScriptWork *base, EvSpawn26B *ev, ScriptCtx *ctx)
     w->h2--;
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26B218", func_0026BB78);
+/* Morph between two s16 point lists: out[i] = a[i] + (b[i] - a[i]) * t, one inline VU0 block per point. */
+void func_0026BB78(char *base, u8 *k, ScriptCtx *ctx)
+{
+    float *w = (float *)(base + (ctx->info->slot[0] + 0xA0));
+    T6_LtRes *res;
+    u32 ia;
+    u32 ib;
+    T6_LtRes *ra;
+    T6_LtRes *rb;
+    s16 *a;
+    s16 *b;
+    s16 *dst;
+    s16 *out;
+    int n;
+    float t;
+
+    if (D_006A3BC4 == 0) {
+        w[1] += w[2];
+        w[0] += w[1];
+        if (*(s32 *)k == *(s32 *)(base + 0xC)) {
+            w[0] += *(float *)(k + 0xC);
+            w[1] += *(float *)(k + 0x10);
+            w[2] += *(float *)(k + 0x14);
+        }
+    }
+    ia = *(u32 *)(k + 4);
+    if (ia == 0xFFFF && *(u32 *)(k + 8) == ia) {
+        return;
+    }
+    ib = *(u32 *)(k + 8);
+    res = D_006A3924->res;
+    /* DEBT(CAST): index first, base second (the operand order of the original address sums) */
+    ra = (T6_LtRes *)((ia << 5) + (u32)res);
+    rb = (T6_LtRes *)((ib << 5) + (u32)res);
+    t = w[0];
+    b = (s16 *)rb->pts;
+    a = (s16 *)ra->pts;
+    n = *(s32 *)ra;
+    dst = *(s16 **)&w[3];
+    if (dst == 0) {
+        s16 *p = pppMemAlloc(D_006A3924, (u8 *)D_006A3924 + 0x10, n << 3);
+        *(s16 **)&w[3] = p;
+        if (p == 0) {
+            return;
+        }
+        dst = p;
+    }
+    out = dst;
+    VU0_QMTC2_NI(6, t);
+    /* the per-point block ends in the original with the count step and three padding nops before the loop branch */
+    n--;
+    if (n != -1) {
+        do {
+            VU0_MORPH_S16_POINT(out, a, b);
+            n--;
+            MIPS_NOP();
+            MIPS_NOP_B();
+            VU0_OP_NR("nop");
+        } while (n != -1);
+    }
+    *(s16 **)(base + 0x90) = dst;
+}
+
 
 void func_0026BD48(char *base, ScriptCtx *ctx)
 {

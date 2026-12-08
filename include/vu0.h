@@ -250,4 +250,44 @@
 #define RC_VEC4_FTOI4(d, a) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tvftoi4.xyzw $vf31, $vf31\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
+/* Tier 1.5: one step of the s16 point-list morph, out[0..2] = a + (b - a) * t with t in $vf6x (set by the caller);
+ * advances the three pointers by one point (6 bytes).  Straight-line; the pointers are compiler-chosen.
+ * DEBT(FAKE): as in the original block, the pointers are listed as inputs although the block advances them (as in/out
+ * operands they count as loop-modified registers and get other callee-saved registers).  They must be variables that
+ * hold nothing else and are only used by this block inside the loop.
+ * DEBT(REG): scratch registers are $t0..$t2 as in the original block, whose second pextlw of each triple also reads $t3
+ * as it happens to be (its result is not used). */
+#define VU0_MORPH_S16_POINT(out, a, b) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n" \
+        "lh $9, 2(%1)\n" \
+        "lh $10, 4(%1)\n" \
+        "pextlw $8, $10, $8\n" \
+        "pextlw $10, $11, $9\n" \
+        "pextlw $8, $9, $8\n" \
+        "qmtc2.ni $8, $vf4\n" \
+        "vitof0.xyz $vf4, $vf4\n" \
+        "lh $8, 0(%2)\n" \
+        "lh $9, 2(%2)\n" \
+        "lh $10, 4(%2)\n" \
+        "pextlw $8, $10, $8\n" \
+        "pextlw $10, $11, $9\n" \
+        "pextlw $8, $9, $8\n" \
+        "qmtc2.ni $8, $vf5\n" \
+        "vitof0.xyz $vf5, $vf5\n" \
+        "vsub.xyz $vf5, $vf5, $vf4\n" \
+        "vmulx.xyz $vf5, $vf5, $vf6x\n" \
+        "addi %1, %1, 6\n" \
+        "addi %2, %2, 6\n" \
+        "vadd.xyz $vf5, $vf5, $vf4\n" \
+        "vftoi0.xyz $vf5, $vf5\n" \
+        "qmfc2.ni $8, $vf5\n" \
+        "sh $8, 0(%0)\n" \
+        "prot3w $8, $8\n" \
+        "sh $8, 2(%0)\n" \
+        "prot3w $8, $8\n" \
+        "sh $8, 4(%0)\n" \
+        "addi %0, %0, 6" \
+        : : "r"(out), "r"(a), "r"(b) : "$8", "$9", "$10", "memory")
+
 #endif /* VU0_H */
