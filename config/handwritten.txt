@@ -374,13 +374,9 @@ func_002829F8 cop2
 func_00282A58 cop2
 func_00282B88 mmi
 func_00282E68 mmi
-func_002830A0 cop2
 func_00286940 cop2,mmi,sdk
 func_00287058 cop2
 func_00288570 mmi
-func_002889F0 cop2,mmi
-func_00289160 cop2,mmi
-func_00289B68 cop2,mmi
 func_0028B148 mmi
 func_0028BD28 mmi
 func_0028D188 mmi
@@ -395,9 +391,6 @@ func_0028E6B0 mmi
 func_0028E938 mmi
 func_0028EBB0 mmi
 func_0028F408 mmi
-func_0028F730 cop2,mmi
-func_0028FEB8 cop2,mmi
-func_002908D0 cop2,mmi
 func_00291DA8 mmi
 func_00292170 mmi
 func_00292558 mmi
