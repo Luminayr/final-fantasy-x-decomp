@@ -138,5 +138,7 @@
 #define MIPS_ASM_MTC1(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v))
 #define MIPS_ASM_MTC1_ZERO(f) __asm__ volatile("mtc1 $0, %0" : "=f"(f))
 #define MIPS_ASM_FPU_OP3(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=f"(d) : "f"(a), "f"(b))
+/* `mtc1 v, $fN` with a literal FPU register number: a GPR value parked in an FPU register that C never reads */
+#define MIPS_MTC1_FREG(freg, v) __asm__ volatile("mtc1 %0, $f" #freg : : "r"(v) : "$f" #freg)
 
 #endif /* VU0_H */

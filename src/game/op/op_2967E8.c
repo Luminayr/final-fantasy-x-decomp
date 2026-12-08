@@ -2323,7 +2323,85 @@ int func_0029A3D8(OpuEndHost *h)
     return 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2967E8", opus_end_all_sub);
+#include "vu0.h"
+extern char _oeas_D_005752E0[] __asm__("D_005752E0");
+extern char _oeas_D_00575300[] __asm__("D_00575300");
+void _oeas_printf3(char *, int, void *) __asm__("func_00120108");
+
+int opus_end_all_sub(int a)
+{
+    /* DEBT(REG): the fill loop runs on the registers of the original; `i = 0` sits behind an empty asm statement
+     * because the original tests `i < n` before the first pass (DEBT(FAKE)) */
+    register u8 *o __asm__("$5") = *(u8 **)((u8 *)D_0054D5E8 + 4);
+    SlotEntry *e;
+    u32 key;
+
+    if (o != 0) {
+        register long i __asm__("$10");
+        register u_long128 ones __asm__("$11");
+        register u32 n __asm__("$3");
+        n = *(u16 *)(o + 0x34);
+        i = 0;
+        __asm__ volatile("" : "+r"(i));
+        ones = -1;
+        __asm__ volatile("" : "+r"(ones));
+        n >>= 3;
+        if (i < n) {
+            register u8 *p3 __asm__("$9") = *(u8 **)(o + 0x1C);
+            register u8 *p0 __asm__("$8") = *(u8 **)(o + 0x10);
+            register u8 *p1 __asm__("$7") = *(u8 **)(o + 0x14);
+            register u8 *p2 __asm__("$5") = *(u8 **)(o + 0x18);
+            long c;
+            do {
+                MMI_SQV(ones, 0, p0);
+                MMI_SQV(ones, 0, p1);
+                MMI_SQV(ones, 0, p2);
+                MMI_SQV(ones, 0, p3);
+                MIPS_ADDI(p0, 0x10);
+                MIPS_ADDI(p1, 0x10);
+                MIPS_ADDI(p2, 0x10);
+                MIPS_ADDI(p3, 0x10);
+                i++;
+                c = i < n;
+                MIPS_NOP();
+                MIPS_NOP_B();
+            } while (c);
+        }
+    }
+    if (a >= 0) {
+        e = &owu_eff_status[a];
+        key = *(u32 *)((u8 *)e + 4);
+    } else {
+        long j;
+        e = owu_eff_status;
+        for (j = 0; j < 0x200; j++, e++) {
+            if (*(u32 *)e != 0) {
+                key = *(u32 *)((u8 *)e + 4);
+                if (key >= 0x1B00000) {
+                    goto found;
+                }
+            }
+        }
+        func_00120108(_oeas_D_005752E0);
+        return;
+    }
+found:
+    if (key >= 0x1B00000 && key <= 0x1F00000) {
+        int h = *(int *)e;
+        opus_free_eff_status(h);
+        {
+            /* DEBT(ORDER)/DEBT(FAKE): the original loads the arguments as `lui a0; move a2; move a1; jal; addiu a0,%lo`
+             * (the %lo add in the delay slot).  The empty asm statement emits no instruction: it ties the third
+             * argument to a 64-bit copy of `e` and names the format string as a memory operand, which only changes
+             * the scheduler's ranking of the argument moves against the %lo add. */
+            long e2 = (long)e;
+            __asm__("" : "+r"(e2) : "m"(_oeas_D_00575300[0]));
+            func_00120108(_oeas_D_00575300, h, e2);
+        }
+        MsEffectTerminate(h);
+    }
+}
+
 
 extern ScriptSub *D_00551F00;
 extern char D_00575338[];
