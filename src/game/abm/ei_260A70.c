@@ -960,7 +960,6 @@ void func_00262A40(void)
 void func_00262B28(ChrWork *w)
 {
     int t;
-    s16 r[4]; /* DEBT(PADDING): unused, only reproduces the 16-byte frame */
     int d;
 
     if (++w->f32 >= 4) {
@@ -970,7 +969,7 @@ void func_00262B28(ChrWork *w)
         w->rect1[3] = w->rect2[3];
         w->f34 = 0;
     } else {
-        t = w->f32 << 14;
+        t = (w->f32 << 16) / 4;
         d = (s16)w->rect2[0] - (s16)w->a.rect[0];
         w->rect1[0] = w->a.rect[0] + ((d * t) >> 16);
         d = (s16)w->rect2[1] - (s16)w->a.rect[1];
