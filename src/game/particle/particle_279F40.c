@@ -578,7 +578,140 @@ void func_0027AD60(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_279F40", func_0027AE48);
+typedef struct {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ u8 col[4];
+    /* 0x08 */ u64 unk08;
+    /* 0x10 */ void *mtx;
+    /* 0x14 */ u8 *pkt;
+    /* 0x18 */ u8 unk18;
+    /* 0x1C */ void *mtx2;
+    /* 0x20 */ u32 pad20[4];
+} Pkt27AE48;
+
+#define k ((u8 *)k_)
+void func_0027AE48(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s_)
+{
+    Pkt27AE48 pkt;
+    float m30[4][4] __attribute__((aligned(16)));
+    float m70[4][4] __attribute__((aligned(16)));
+    float mB0[4][4] __attribute__((aligned(16)));
+    float mF0[4][4] __attribute__((aligned(16)));
+    float m130[4][4] __attribute__((aligned(16)));
+    float m170[4][4] __attribute__((aligned(16)));
+    float m1B0[4][4] __attribute__((aligned(16)));
+    float m1F0[4][4] __attribute__((aligned(16)));
+    u8 *s = (u8 *)s_;
+    u8 **entry;
+    u8 *shape;
+    u8 *data;
+    u8 *part;
+    float *w;
+    s32 n;
+    s32 i;
+    float zero;
+
+    if (*(u32 *)(k + 4) == 0xFFFF) {
+        return;
+    }
+    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(k + 4);
+    pkt.flags = 0;
+    if (k[0xC2] != 0) {
+        pkt.flags = 0x800;
+    }
+    if (k[0xC3] != 0) {
+        pkt.flags |= 0x400;
+    }
+    if (k[0xC4] != 0) {
+        pkt.mtx2 = m70;
+    } else {
+        pkt.mtx2 = 0;
+    }
+    pkt.unk18 = 0;
+    data = *entry;
+    zero = 0.0f;
+    pkt.unk08 = 0;
+    pkt.mtx = m30;
+    func_002DD0C0(mF0, D_006A3970);
+    mF0[3][2] = zero;
+    mF0[3][1] = zero;
+    mF0[3][0] = zero;
+    func_002DCF48(mF0, mF0);
+    func_002DD0C0(m170, D_006A3930);
+    func_002DCEC8(m170[0], m170[0]);
+    func_002DCEC8(m170[1], m170[1]);
+    func_002DCEC8(m170[2], m170[2]);
+    m170[3][2] = zero;
+    m170[3][1] = zero;
+    m170[3][0] = zero;
+    func_002DCF48(m170, m170);
+    func_002DCE38(mF0, m170, mF0);
+    func_002DD128(m170);
+    if (*(float *)(k + 0xE0) != zero || *(float *)(k + 0xE4) != zero || *(float *)(k + 0xE8) != zero) {
+        m170[0][0] = *(float *)(k + 0xE0);
+        m170[1][1] = *(float *)(k + 0xE4);
+        m170[2][2] = *(float *)(k + 0xE8);
+    } else {
+        m170[2][2] = 1.0f;
+        m170[1][1] = 1.0f;
+        m170[0][0] = 1.0f;
+    }
+    m170[3][0] = *(float *)(k + 0xD0);
+    m170[3][1] = *(float *)(k + 0xD4);
+    m170[3][2] = *(float *)(k + 0xD8);
+    func_002DD128(m130);
+    VU0_MUL_MATRIX(m1B0, D_006A3A70, D_006A3970);
+    VU0_MUL_MATRIX(m1F0, m1B0, D_006A3930);
+    part = *(u8 **)(s + 0x40);
+    w = (float *)((u8 *)o + (ctx->info->slot[2] + 0xA0));
+    n = *(s32 *)(k + 8);
+    for (i = 0; i < n; i++, part += 0xA0) {
+        if (*(u32 *)part & 1) {
+            /* DEBT(CAST): keys[h6].ofs of the shape header at +0x10; the integer sum keeps the index first */
+            shape = data + *(s16 *)(((*(u16 *)(part + 6) << 3) + (s32)data) + 0x10);
+            MMI_MUL_COLOR(pkt.col, *(u8 **)(s + 0x50) + (*(s32 *)(part + 8) << 3), (u8 *)ppvMng + 0x70);
+            func_002DD128(mB0);
+            mB0[0][0] = *(float *)(part + 0x30);
+            mB0[1][1] = *(float *)(part + 0x34);
+            mB0[2][2] = *(float *)(part + 0x38);
+            VU0_MUL_MATRIX(mB0, part + 0x60, mB0);
+            m130[3][0] = *(float *)(part + 0x10) + w[0];
+            m130[3][1] = *(float *)(part + 0x14) + w[1];
+            m130[3][2] = *(float *)(part + 0x18) + w[2];
+            VU0_MUL_MATRIX(m30, mF0, mB0);
+            VU0_MUL_MATRIX(m30, m130, m30);
+            VU0_MUL_MATRIX(m30, m1F0, m30);
+            if (k[0xC4] != 0) {
+                VU0_MUL_MATRIX(m70, mF0, mB0);
+                switch (k[0xF0]) {
+                case 0:
+                    VU0_MUL_MATRIX(m70, m170, m70);
+                    VU0_MUL_MATRIX(m70, m130, m70);
+                    VU0_MUL_MATRIX(m70, m1F0, m70);
+                    break;
+                case 1:
+                    VU0_MUL_MATRIX(m70, m130, m70);
+                    VU0_MUL_MATRIX(m70, D_006A3930, m70);
+                    VU0_MUL_MATRIX(m70, D_006A3970, m70);
+                    VU0_MUL_MATRIX(m70, m170, m70);
+                    VU0_MUL_MATRIX(m70, D_006A3A70, m70);
+                    break;
+                case 2:
+                    VU0_MUL_MATRIX(m70, m130, m70);
+                    VU0_MUL_MATRIX(m70, D_006A3930, m70);
+                    VU0_MUL_MATRIX(m70, m170, m70);
+                    VU0_MUL_MATRIX(m70, m1B0, m70);
+                    break;
+                }
+            }
+            pkt.pkt = D_006A3BCC;
+            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+        }
+    }
+}
+#undef k
+
 
 void func_0027BA78(PtEmitter *e, PtOwner *o)
 {
