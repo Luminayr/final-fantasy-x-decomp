@@ -696,15 +696,11 @@ void func_002AFDC0(AnimCtx *o, int b)
     v0 = *(u32 *)(t + 0xC4);
     __asm__ volatile("" : "+r"(v0) : : "memory");
     v1 = *(u32 *)((u8 *)b + 0x54);
-    __asm__ volatile("" : "+r"(v0), "+r"(v1) : : "memory");
     *(u32 *)(arg0 + 0x40) = v0;
-    __asm__ volatile("" : : : "memory");
     *(u8 **)(arg0 + 0x20) = pC0;
-    __asm__ volatile("" : : : "memory");
     *(u8 **)(arg0 + 0x30) = p80;
     __asm__ volatile("" : : : "memory");
     *(u32 *)(arg0 + 0x34) = v1;
-    __asm__ volatile("" : : : "memory");
     *(u64 *)(arg0 + 0x38) = 0;
     __asm__ volatile("" : : : "memory");
     *(u32 *)(arg0 + 0x44) = 0;
