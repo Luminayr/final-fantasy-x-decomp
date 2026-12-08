@@ -1249,7 +1249,325 @@ void func_0025D7C8(void) {
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025D7E8);
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025DFD0);
+/* Draws a strip of textured quads between consecutive point triples (3 x u64 xy pairs each), one GIF packet per segment.
+ * DEBT(NAME): work-area member names are guesses. */
+typedef union { struct { int r, g, b, a; } c; u_long128 q; } IVec25DFD0;
+typedef struct {
+    float v[3][4];
+    float o[3][4];
+    IVec25DFD0 a[7];
+    IVec25DFD0 b[7];
+    int tex[7];
+    u8 pad15C[0x1E0 - 0x15C];
+    int w1E0;
+    int w1E4;
+    int w1E8;
+} Work25DFD0;
+
+typedef struct { s64 tex; s64 one; s64 xy; int z; int f; s64 xy2; int z2; int f2; } AbmStripVtx;
+typedef struct { s64 tag[2]; AbmStripVtx v[7]; } AbmStripPkt;
+
+/* out = matrix * (x, y, z, 1); the multi-input lqc2/sqc2 forms (DEBT(ORDER)/DEBT(REG)) stand in for the original single inline-asm
+ * statements: they keep all operands of one VU operation live together, which sets register priorities as in the original */
+#define XFORM1_25DFD0(src, mat, dst) \
+    VU0_LQC2_IN1(27, src, mat); \
+    VU0_LQC2(28, 0x0, mat); \
+    VU0_LQC2(29, 0x10, mat); \
+    VU0_LQC2(30, 0x20, mat); \
+    VU0_LQC2(31, 0x30, mat); \
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
+    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w"); \
+    VU0_SQC2(26, 0x0, dst)
+#define XFORM3_25DFD0(src, mat, dst) \
+    VU0_LQC2_INPUTS(27, src, mat, dst); \
+    VU0_LQC2(28, 0x0, mat); \
+    VU0_LQC2(29, 0x10, mat); \
+    VU0_LQC2(30, 0x20, mat); \
+    VU0_LQC2(31, 0x30, mat); \
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
+    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w"); \
+    VU0_SQC2(26, 0x0, dst)
+#define XFORM2_25DFD0(src, mat, dst) \
+    VU0_LQC2_INPUTS(27, src, mat, dst); \
+    VU0_LQC2(28, 0x0, mat); \
+    VU0_LQC2(29, 0x10, mat); \
+    VU0_LQC2(30, 0x20, mat); \
+    VU0_LQC2(31, 0x30, mat); \
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
+    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w"); \
+    VU0_SQC2_IN1(26, dst, src)
+#define PDIV_25DFD0(qv, p, R) { \
+    register float q_ __asm__(R) = (qv); /* DEBT(REG): w kept in an FPU register, moved to a GPR for qmtc2 as in the original */ \
+    VU0_LQC2_IN1(4, p, q_); \
+    VU0_QMTC2_NI(5, q_); \
+    VU0_OP("vdiv Q, $vf0w, $vf5x"); \
+    VU0_OP("vwaitq"); \
+    VU0_OP("vmulq.xyz $vf4, $vf4, Q"); \
+    VU0_SQC2(4, 0x0, p); }
+#define CLIP_25DFD0(c, p, flag) \
+    VU0_OP("vsub.xyzw $vf4, $vf0, $vf0"); \
+    c = 0x4580000045800000ULL; \
+    VU0_LQC2(7, 0x0, p); \
+    VU0_QMTC2_NI(6, c); \
+    VU0_CTC2_NI_ZERO(16); \
+    VU0_OP("vsub.xyw $vf5, $vf7, $vf4"); \
+    VU0_OP("vsub.xy $vf5, $vf6, $vf7"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_OP("vnop"); \
+    VU0_CFC2_NI(flag, 16)
+#define FTOI_25DFD0(src, dst) \
+    VU0_LQC2_IN1(8, src, dst); \
+    VU0_OP("vftoi4.xy $vf7, $vf8"); \
+    VU0_SQC2(7, 0x0, dst)
+
+#define STEP_25DFD0(o, d, base) \
+    (o)[0] += (o)[0]; (d).c.r += (base).c.r; (d).c.g += (base).c.g; (o)[1] += (o)[1]
+
+void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
+{
+    float *o0 = w->o[0];
+    float *o0b = o0;
+    float *o1, *o2, *v1, *v2;
+    float z;
+    float qa, qb;
+    float one = 1.0f;
+    u32 flag;
+    u64 c;
+    AbmStripPkt *p;
+    register int i __asm__("$18"); /* DEBT(REG): setup pass counter, then the DMA QWC */
+    int cnt;
+    s64 e;
+    int x, r, g, r6, g6, r0, g0;
+    u_long128 t0, t5, t6, t1, t2, t3, t4; /* DEBT(REG): declaration order fixes the register order of the quad copies */
+    u64 *s;
+
+    *(u64 *)w->v[0] = src[0];
+    w->v[0][2] = 0.0f;
+    w->v[0][3] = one;
+    {
+        register u32 off __asm__("$2") = 0x113D0; /* DEBT(REG): as in func_0025CB68 */
+        u8 *mat = (u8 *)lpamng + off;
+        XFORM1_25DFD0(w, mat, o0b);
+    }
+    qa = w->o[0][3];
+    z = 0.0f;
+    if (qa <= z) {
+        return;
+    }
+    PDIV_25DFD0(qa, o0, "$f0")
+    CLIP_25DFD0(c, o0, flag);
+    if (flag & 0xC0) {
+        return;
+    }
+    *(u64 *)w->v[1] = src[1];
+    w->v[1][2] = z;
+    w->v[1][3] = one;
+    o1 = w->o[1];
+    v1 = w->v[1];
+    {
+        u8 *mat = (u8 *)lpamng + 0x11490;
+        XFORM2_25DFD0(v1, mat, o1);
+    }
+    PDIV_25DFD0(w->o[0][3], o1, "$f0")
+    *(u64 *)w->v[2] = src[2];
+    o2 = w->o[2];
+    v2 = w->v[2];
+    w->v[2][2] = z;
+    w->v[2][3] = one;
+    {
+        u8 *mat = (u8 *)lpamng + 0x11490;
+        XFORM2_25DFD0(v2, mat, o2);
+    }
+    PDIV_25DFD0(w->o[0][3], o2, "$f0")
+    FTOI_25DFD0(o0, &w->a[0]);
+    FTOI_25DFD0(o1, &w->a[1]);
+    STEP_25DFD0(w->o[1], w->a[1], w->a[0]);
+    FTOI_25DFD0(o1, &w->a[3]);
+    STEP_25DFD0(w->o[1], w->a[3], w->a[0]);
+    FTOI_25DFD0(o1, &w->a[5]);
+    w->a[5].c.r += w->a[0].c.r;
+    w->a[5].c.g += w->a[0].c.g;
+    FTOI_25DFD0(o2, &w->a[2]);
+    STEP_25DFD0(w->o[2], w->a[2], w->a[0]);
+    FTOI_25DFD0(o2, &w->a[4]);
+    STEP_25DFD0(w->o[2], w->a[4], w->a[0]);
+    FTOI_25DFD0(o2, &w->a[6]);
+    w->a[6].c.r += w->a[0].c.r;
+    w->a[6].c.g += w->a[0].c.g;
+    cnt = n - 1;
+    s = src + 3;
+    while (GIF_CHCR & 0x100) {
+    }
+    for (i = 2; i != 0; ) {
+        D_00327914 ^= 1;
+        p = (AbmStripPkt *)D_006A3900[D_00327914];
+        i--;
+        p->tag[0] = ((s64)w->w1E0 << 47) | 0x3000400000008007;
+        p->tag[1] = 0x55E;
+        p->v[0].tex = w->tex[0];
+        p->v[1].tex = w->tex[1];
+        p->v[2].tex = w->tex[2];
+        p->v[3].tex = w->tex[3];
+        p->v[4].tex = w->tex[4];
+        p->v[5].tex = w->tex[5];
+        p->v[6].tex = w->tex[6];
+        p->v[0].one = 1;
+        p->v[1].one = 1;
+        p->v[2].one = 1;
+        p->v[3].one = 1;
+        p->v[4].one = 1;
+        p->v[5].one = 1;
+        p->v[6].one = 1;
+        p->v[0].z = w->w1E4;
+        p->v[0].f = 0x8000;
+        p->v[0].z2 = w->w1E4;
+        p->v[0].f2 = 0;
+        p->v[1].z = w->w1E4;
+        p->v[1].f = 0;
+        p->v[1].z2 = w->w1E4;
+        p->v[1].f2 = 0;
+        p->v[2].z = w->w1E8;
+        p->v[2].f = 0;
+        p->v[2].z2 = w->w1E8;
+        p->v[2].f2 = 0;
+        p->v[3].z = w->w1E8;
+        p->v[3].f = 0;
+        p->v[3].z2 = w->w1E8;
+        p->v[3].f2 = 0;
+        p->v[4].z = w->w1E8;
+        p->v[4].f = 0;
+        p->v[4].z2 = w->w1E8;
+        p->v[4].f2 = 0;
+        p->v[5].z = w->w1E8;
+        p->v[5].f = 0;
+        p->v[5].z2 = w->w1E8;
+        p->v[5].f2 = 0;
+        p->v[6].z = w->w1E4;
+        p->v[6].f = 0;
+        p->v[6].z2 = w->w1E4;
+        p->v[6].f2 = 0;
+    }
+    goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */
+    do {
+        s += 3;
+    enter:
+        *(u64 *)w->v[0] = s[0];
+        {
+            u8 *mat = (u8 *)lpamng + 0x113D0;
+            XFORM1_25DFD0(w, mat, o0b);
+        }
+        qb = w->o[0][3];
+        if (qb <= 0.0f) {
+            return;
+        }
+        PDIV_25DFD0(qb, o0, "$f1")
+        CLIP_25DFD0(c, o0b, flag);
+        if (flag & 0xC0) {
+            return;
+        }
+        *(u64 *)w->v[1] = s[1];
+        {
+            u8 *mat = (u8 *)lpamng + 0x11490;
+            XFORM3_25DFD0(v1, mat, o1);
+        }
+        PDIV_25DFD0(w->o[0][3], o1, "$f0")
+        *(u64 *)w->v[2] = s[2];
+        {
+            u8 *mat = (u8 *)lpamng + 0x11490;
+            XFORM3_25DFD0(v2, mat, o2);
+        }
+        PDIV_25DFD0(w->o[0][3], o2, "$f0")
+        FTOI_25DFD0(o0, &w->b[0]);
+        FTOI_25DFD0(o1, &w->b[1]);
+        STEP_25DFD0(w->o[1], w->b[1], w->b[0]);
+        FTOI_25DFD0(o1, &w->b[3]);
+        STEP_25DFD0(w->o[1], w->b[3], w->b[0]);
+        FTOI_25DFD0(o1, &w->b[5]);
+        w->b[5].c.r += w->b[0].c.r;
+        w->b[5].c.g += w->b[0].c.g;
+        FTOI_25DFD0(o2, &w->b[2]);
+        STEP_25DFD0(w->o[2], w->b[2], w->b[0]);
+        FTOI_25DFD0(o2, &w->b[4]);
+        STEP_25DFD0(w->o[2], w->b[4], w->b[0]);
+        {
+            register IVec25DFD0 *d6 __asm__("$6") = &w->b[6]; /* DEBT(REG): local allocation of the last destination pointer */
+            FTOI_25DFD0(o2, d6);
+        }
+        /* DEBT(ORDER): the packet index store and the last vertex add are split around the first packet stores, as scheduled in the original */
+        x = D_00327914 ^ 1;
+        p = (AbmStripPkt *)D_006A3900[x];
+        i = 0x16;
+        g6 = w->b[6].c.g;
+        r6 = w->b[6].c.r;
+        r0 = w->b[0].c.r;
+        g0 = w->b[0].c.g;
+        r = r6 + r0;
+        g = g6 + g0;
+        p->v[0].xy = *(s64 *)&w->a[1];
+        cnt--;
+        w->b[6].c.r = r;
+        w->b[6].c.g = g;
+        p->v[0].xy2 = *(s64 *)&w->b[1];
+        D_00327914 = x;
+        p->v[1].xy = *(s64 *)&w->a[2];
+        p->v[1].xy2 = *(s64 *)&w->b[2];
+        p->v[2].xy = *(s64 *)&w->a[3];
+        p->v[2].xy2 = *(s64 *)&w->b[3];
+        p->v[3].xy = *(s64 *)&w->a[4];
+        p->v[3].xy2 = *(s64 *)&w->b[4];
+        p->v[4].xy = *(s64 *)&w->a[5];
+        p->v[4].xy2 = *(s64 *)&w->b[5];
+        p->v[5].xy = *(s64 *)&w->a[6];
+        p->v[5].xy2 = *(s64 *)&w->b[6];
+        p->v[6].xy = *(s64 *)&w->a[0];
+        t0 = w->b[0].q;
+        t1 = w->b[1].q;
+        t2 = w->b[2].q;
+        t3 = w->b[3].q;
+        t4 = w->b[4].q;
+        t5 = w->b[5].q;
+        t6 = w->b[6].q;
+        e = *(s64 *)&w->b[0];
+        p->v[6].xy2 = e;
+        /* DEBT(FAKE): empty asm (no instruction); gives the QWC constant a dependent so it is scheduled ahead of the hoisted GIF_CHCR address */
+        __asm__("" : "+r"(i) : "r"(e));
+        {
+            while (GIF_CHCR & 0x100) {
+            }
+            *(volatile u32 *)0x1000E010 = 4;
+            *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
+            *(volatile u32 *)0x1000A020 = i;
+            {
+                register int k __asm__("$2") = 0x100; /* DEBT(REG): keeps the first quad store behind the constant load */
+
+                w->a[0].q = t0;
+                GIF_CHCR = k;
+            }
+            w->a[1].q = t1;
+            w->a[2].q = t2;
+            w->a[3].q = t3;
+            w->a[4].q = t4;
+            w->a[5].q = t5;
+            w->a[6].q = t6;
+        }
+    } while (cnt != 0);
+}
+#undef XFORM1_25DFD0
+#undef XFORM2_25DFD0
+#undef XFORM3_25DFD0
+#undef PDIV_25DFD0
+#undef CLIP_25DFD0
+#undef STEP_25DFD0
+#undef FTOI_25DFD0
 
 typedef union { int w[4]; u_long128 q; } Abm950Q;
 typedef struct {
@@ -1270,7 +1588,6 @@ typedef struct { u8 pad0[8]; u16 h8; u16 hA; u8 bC; u8 bD; u8 padE[2]; int w10; 
 typedef struct { u32 w0; u32 w4; u32 w8; u32 wC; u32 w10; } Abm950Tbl;
 extern Abm950Tbl _abm950_tbl[] __asm__("D_00327820");
 void func_00256650(s64 a, s64 b);
-void func_0025DFD0(void *w, int a, int b);
 void func_0025D7E8(void *w, int a, int b);
 
 
@@ -1377,12 +1694,12 @@ void func_0025E950(void)
                         ABM950_LERP(x, y);
                         w->out[1].w[2] = x;
                     }
-                    func_0025DFD0(w, ent->w10, ent->bD);
+                    func_0025DFD0((Work25DFD0 *)w, (u64 *)ent->w10, ent->bD);
                     w->abe = 1;
                 } else {
                     w->out[0].q = w->cB[0].q;
                     w->out[1].q = w->cB[1].q;
-                    func_0025DFD0(w, ent->w10, ent->bD);
+                    func_0025DFD0((Work25DFD0 *)w, (u64 *)ent->w10, ent->bD);
                 }
             } else {
                 w->out[0].q = w->cA[0].q;

@@ -84,4 +84,8 @@
 /* DEBT(ORDER): same load, with the other address of the inline VU operation prepared together */
 #define MIPS_LH_INPUTS(d, off, p, p1) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p), "r"(p1))
 
+/* DEBT(ORDER): lqc2 that also names the other operand of the inline VU operation it starts, so both are prepared together */
+#define VU0_LQC2_IN1(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
+#define VU0_SQC2_IN1(vf, p, p1) __asm__ volatile("sqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
+
 #endif /* VU0_H */
