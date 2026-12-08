@@ -334,7 +334,6 @@ func_00272A28 mmi
 func_00272F80 cop2
 func_002735F8 cop2,mmi
 func_00274350 cop2
-func_00274740 mmi
 func_00274A30 cop2
 func_00274D80 cop2
 func_00274FB0 cop2
