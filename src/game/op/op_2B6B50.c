@@ -65,7 +65,85 @@ void op_md_copy(u_long128 *src, u_long128 *dst)
 
 extern s32 D_004F4140[];
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B6B50", op_md_tex0_change_limit);
+/* DEBT(FAKE): tex0 split via a real-instruction asm. Every C form of the TBP/CBP
+ * extraction either truncates the u64 (dsll32/dsra32 or andi 0xffff) before the
+ * s16 subtraction or ties tbp to a1; the target does andi/dsrl32/andi straight on a1. */
+void op_md_tex0_change_limit(s32 a, u64 tex0, s32 c, s32 e)
+{
+    u16 lo = c;
+    u16 hi = e;
+    u8 *p;
+    u8 *start;
+    int tbp;
+    int cbp;
+    s16 d;
+    s16 tmin;
+    s16 cmin;
+    u8 flag;
+    u8 flag2;
+    s32 k;
+    s32 n;
+
+    __asm__ volatile("andi %0,%2,0x3fff\n\tdsrl32 %1,%2,5\n\tandi %1,%1,0x3fff"
+                     : "=&r"(tbp), "=&r"(cbp) : "r"(tex0));
+    p = (u8 *)a + 0x20;
+    start = p;
+    cmin = 0x3FFF;
+    tmin = 0x3FFF;
+    while (1) {
+        flag = p[1];
+        switch (*(s8 *)(p + 1)) {
+        case -1:
+            goto done1;
+        }
+        if (flag & 2) {
+            d = *(u16 *)(p + 8) & 0x3FFF;
+            d -= tbp;
+            if (d < tmin) {
+                tmin = d;
+            }
+            d = (*(u32 *)(p + 0xC) >> 5) & 0x3FFF;
+            d -= cbp;
+            if (d < cmin) {
+                cmin = d;
+            }
+        }
+        k = D_004F4140[flag & 7];
+        n = *(s16 *)(p + 2);
+        p = k * n + p;
+        p += 0x10;
+    }
+
+done1:
+    p = start;
+    while (1) {
+        flag2 = p[1];
+        switch (*(s8 *)(p + 1)) {
+        case -1:
+            return;
+        }
+        if (flag2 & 2) {
+            d = *(u16 *)(p + 8) & 0x3FFF;
+            if (d >= lo && d <= hi) {
+                d = d - tmin;
+                if (d < 0) {
+                    d = 0;
+                }
+                *(u32 *)(p + 8) = (*(u32 *)(p + 8) & 0xFFFFC000) | d;
+                d = (*(u32 *)(p + 0xC) >> 5) & 0x3FFF;
+                d = d - cmin;
+                if (d < 0) {
+                    d = 0;
+                }
+                *(u32 *)(p + 0xC) = (*(u32 *)(p + 0xC) & 0xFFF8001F) | (d << 5);
+            }
+        }
+        k = D_004F4140[flag2 & 7];
+        n = *(s16 *)(p + 2);
+        p = k * n + p;
+        p += 0x10;
+    }
+}
 
 void op_md_tex0_change(s32 a, u64 b) {
     op_md_tex0_change_limit(a, b, 0, 0x4000);
