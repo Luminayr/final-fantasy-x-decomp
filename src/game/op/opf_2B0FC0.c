@@ -140,7 +140,96 @@ int func_002B10B0(ScriptThread *th, int a1)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opf_2B0FC0", func_002B1170);
+int func_002B1170(ScriptThread *th, int a1)
+{
+    ScriptSub *sub = th->sub;
+    u8 *s1;
+    u8 *s2;
+    /* DEBT(REG): temporaries pinned to the registers of the original; the empty asm statements keep its
+     * instruction order (DEBT(ORDER)) */
+    register u32 ang __asm__("$4");
+    register float *sin_tbl __asm__("$5");
+    register float *p3 __asm__("$3");
+    register u32 off __asm__("$3");
+    register float f0 __asm__("$f0");
+    register float f1 __asm__("$f1");
+    register float f2 __asm__("$f2");
+    register float f3 __asm__("$f3");
+    register float sc __asm__("$f4");
+    register float r __asm__("$f5");
+    register u32 bits __asm__("$2");
+    register float d __asm__("$f20");
+
+    s1 = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
+    s2 = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA2));
+    ang = *(u32 *)((u8 *)sub + 0x48);
+    VU0_QMTC2_NI(31, ang);
+    VU0_OP("vftoi0.xyzw $vf31, $vf31");
+    VU0_QMFC2_NI(ang, 31);
+    sin_tbl = eff_sin_t;
+    ang &= 0xFFF;
+    off = ang << 2;
+    __asm__ volatile("" : "+r"(off));
+    r = *(float *)((u8 *)sub + 0x40);
+    __asm__ volatile("" : "+f"(r));
+    p3 = (float *)((u8 *)sin_tbl + off);
+    sc = 0.0625f;
+    __asm__ volatile("" : "+r"(p3), "+f"(sc), "+f"(r));
+    f0 = *p3;
+    ang += 0x400;
+    f1 = *(float *)(s1 + 0x90);
+    __asm__ volatile("" : "+f"(f0), "+f"(f1), "+r"(ang));
+    ang &= 0xFFF;
+    f0 *= r;
+    off = ang << 2;
+    p3 = (float *)((u8 *)sin_tbl + off);
+    __asm__ volatile("" : "+r"(p3));
+    f2 = *(float *)((u8 *)sub + 0x44);
+    __asm__ volatile("" : "+f"(f0), "+f"(f2), "+r"(p3));
+    f0 *= sc;
+    f2 *= sc;
+    f0 += f1;
+    *(float *)((u8 *)sub + 0x90) = f0;
+    f0 = *p3;
+    f1 = *(float *)(s1 + 0x98);
+    f0 *= r;
+    f0 *= sc;
+    f0 += f1;
+    *(float *)((u8 *)sub + 0x98) = f0;
+    f1 = *(float *)(s1 + 0x94);
+    f1 += f2;
+    *(float *)((u8 *)sub + 0x94) = f1;
+    __asm__ volatile("");
+    f2 = *(float *)(s2 + 0x98);
+    f3 = *(float *)(s1 + 0x98);
+    __asm__ volatile("" : "+f"(f2), "+f"(f3));
+    f0 = *(float *)(s2 + 0x90);
+    f1 = *(float *)(s1 + 0x90);
+    __asm__ volatile("" : "+f"(f0), "+f"(f1), "+f"(f2), "+f"(f3));
+    f2 -= f3;
+    f0 -= f1;
+    f2 *= f2;
+    f0 *= f0;
+    f0 += f2;
+    MIPS_MFC1(bits, f0);
+    VU0_QMTC2_NI(31, bits);
+    VU0_OP("vsqrt Q, $vf31x");
+    VU0_OP("vwaitq");
+    VU0_OP("vaddq.x $vf31, $vf0, Q");
+    VU0_QMFC2_NI(bits, 31);
+    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits));
+    f1 = *(float *)((u8 *)sub + 0x30);
+    r *= sc;
+    f1 *= sc;
+    f0 = d + f1;
+    if (r < f0) {
+        *(u16 *)((u8 *)sub + 0xB0) &= 0xDFFF;
+    } else {
+        *(u16 *)((u8 *)sub + 0xB0) |= 0x2000;
+    }
+    return a1;
+}
+
 
 int func_002B12D8(void *a0, int a1)
 {

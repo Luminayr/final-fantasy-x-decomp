@@ -16,7 +16,7 @@ game/atel/atel_13CA80 -fno-strength-reduce
 game/particle/particle_266A48_266EB8 -fno-schedule-insns -fno-schedule-insns2
 # Period assembler: fills the jr $ra delay slot of whole-function VU0/MMI inline-asm blocks (tools/vu0lift.py).
 game/rc/rcef_19FC00 -Btools/cc/ee-as-delay-r5900/
-game/op/opf_2B0FC0 -Btools/cc/ee-as-delay/ -Wa,-mips4
+game/op/opf_2B0FC0 -Btools/cc/ee-as-delay/
 game/op/op_2B33F8 -Btools/cc/ee-as-delay/ -Wa,-mips4
 game/op/op_2B4FF8 -Btools/cc/ee-as-delay/
 game/rc/fx/rcfxWind -Btools/cc/ee-as-delay/ -Wa,-mips4
@@ -96,3 +96,5 @@ game/yi/yi_187260 -Btools/cc/ee-as-delay-r5900/
 game/op/opu/opu_2A6FE8 -Btools/cc/ee-as-delay-r5900/
 # Period assembler: bnez; dsra32 delay slot in func_002D07A0.
 game/op/op_2CEFF0 -Btools/cc/ee-as-delay/
+# Period assembler: delay-slot fills of the asm-internal branches in opp_dbg_draw_line_circle.
+game/op/opp_2AF1D0 -Btools/cc/ee-as-delay-r5900/
