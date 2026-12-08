@@ -1491,18 +1491,18 @@ void opp_anmm(u8 *th_, u8 *b_)
 {
     AmmSpill sp;
     /* DEBT(REG): long-lived values pinned to the registers of the original */
-    register u8 *th __asm__("$21") = th_;
+    u8 *th = th_;
     register u8 *hd __asm__("$22");
-    register u8 *e __asm__("$20");
-    register u8 *r __asm__("$23");
+    u8 *e;
+    u8 *r;
     u8 *next; /* not pinned: $30 liveness is not tracked for explicit register variables */
-    register u8 *m100 __asm__("$16");
-    register u8 *mC0 __asm__("$17");
-    register u8 *m140 __asm__("$18");
-    register u8 *chr __asm__("$19");
-    register s32 n __asm__("$5");
-    register u32 cnt __asm__("$4");
-    register u8 *pc __asm__("$6");
+    u8 *m100;
+    u8 *mC0;
+    u8 *m140;
+    u8 *chr;
+    s32 n;
+    u32 cnt;
+    u8 *pc;
     register float *sin3 __asm__("$11");
 
     /* DEBT(ORDER): two empty statements (no instruction): the first "sets" e at function entry and the second lists
@@ -1519,41 +1519,33 @@ void opp_anmm(u8 *th_, u8 *b_)
         e = hd + 0x20;
         {
             /* DEBT(ORDER): pinned argument, set before the other one as in the original */
-            register void *lm __asm__("$5") = opus_local_get((ScriptThread *)th_, (ScriptSub *)sub);
+            void *lm = opus_local_get((ScriptThread *)th_, (ScriptSub *)sub);
             __asm__ volatile("" : "+r"(lm));
             _amm_op_m_copy(th + 0x40, lm);
         }
     }
     {
-        register u32 c80 __asm__("$2");
-        register u8 *m80 __asm__("$3");
+        u32 c80;
+        u8 *m80;
         register u32 h4 __asm__("$2");
         register u8 *bb __asm__("$2");
         register u8 *pk __asm__("$2");
         *(u32 *)(th + 8) = 0;
         AMM_SEQ();
         c80 = 0x80;
-        AMM_SEQ();
         *(u16 *)(th + 2) = c80;
         AMM_SEQ();
         m80 = th + 0x80;
-        __asm__ volatile("" : "+r"(m80));
         h4 = *(u32 *)(hd + 4);
-        AMM_SEQ();
         n = 0;
         __asm__ volatile("" : "+r"(n));
         th[0x18] = 0;
-        AMM_SEQ();
         *(u8 **)(th + 0x1C) = m80;
         AMM_SEQ();
         *(u8 **)(th + 0x10) = m80;
-        AMM_SEQ();
         *(u32 *)(th + 0xC) = h4;
-        AMM_SEQ();
         bb = AMM_V(u8 *, sp.b);
-        AMM_SEQ();
         cnt = *(u16 *)(hd + 0);
-        AMM_SEQ();
         pk = *(u8 **)(bb + 0x54);
         sp.pkt = pk;
     }
@@ -1571,17 +1563,15 @@ top:
             goto empty;
         }
         {
-            register u32 h __asm__("$2") = *(u16 *)(e + 0x4C);
-            register u8 *o __asm__("$4");
-            register s32 f212 __asm__("$3");
-            AMM_SEQ();
+            u32 h = *(u16 *)(e + 0x4C);
+            u8 *o;
+            s32 f212;
             o = *(u8 **)(bb + 0x20);
-            AMM_SEQ();
             h <<= 8;
             f212 = *(s16 *)(th + 0x212);
             r = o + h;
             if (f212 != 0) {
-                register u32 c __asm__("$2") = *(u32 *)(e + 0x1C);
+                u32 c = *(u32 *)(e + 0x1C);
                 *(u32 *)(th + 4) = c;
                 VU0_LQC2(16, 0x10, e);
                 n += 1;
@@ -1599,18 +1589,18 @@ top:
         e[9] = c;
         if (c8 == 0) {
             /* DEBT(REG): the `lui` half of the callback table address, kept in $s0 across the loop as in the original */
-            register u8 *tblhi __asm__("$16");
+            u8 *tblhi;
             n += 1;
             MIPS_LUI_HI(tblhi, D_00373728);
             sp.n = n;
             next = e + 0x50;
         again:
             {
-                register u32 op __asm__("$2") = *(u16 *)pc;
+                u32 op = *(u16 *)pc;
                 register u8 *tbl __asm__("$7");
-                register u8 *slot __asm__("$3");
-                register u8 *bb __asm__("$5");
-                register u8 *a0v __asm__("$4");
+                u8 *slot;
+                u8 *bb;
+                u8 *a0v;
                 MIPS_ADDIU_LO(tbl, tblhi, D_00373728);
                 a0v = th;
                 __asm__ volatile("" : "+r"(a0v));
@@ -1622,11 +1612,10 @@ top:
                 slot += (u32)tbl;
                 __asm__ volatile("" : "+r"(slot));
                 bb = AMM_V(u8 *, sp.b);
-                __asm__ volatile("" : "+r"(bb));
                 pc = (*(u8 *(**)(u8 *, u8 *, u8 *, u8 *))slot)(a0v, bb, pc, e);
             }
             {
-                register u32 fl __asm__("$3") = th[0x210];
+                u32 fl = th[0x210];
                 if (fl == 0) {
                     goto again;
                 }
@@ -1644,13 +1633,12 @@ top:
         }
     }
     {
-        register s32 h0 __asm__("$2");
-        register s32 h1 __asm__("$3");
+        s32 h0;
+        s32 h1;
         register u32 w0 __asm__("$4");
-        register u32 w1 __asm__("$5");
+        u32 w1;
         register s32 g0 __asm__("$6");
         register s32 g1 __asm__("$7");
-        AMM_SEQ();
         VU0_LQC2(16, 0x10, e);
         VU0_LQC2(17, 0x20, e);
         VU0_LQC2(18, 0x30, e);
@@ -1677,7 +1665,7 @@ dispatch:
     switch (e[0x4E]) {
     case 0:
         {
-            register u32 k __asm__("$2") = 0x3D800000;
+            u32 k = 0x3D800000;
             VU0_QMTC2_NI(31, k);
             VU0_OP("vmulx.xyzw $vf16, $vf16, $vf31x");
         }
@@ -1686,11 +1674,11 @@ dispatch:
     case 2:
         {
             register u32 a __asm__("$3");
-            register u32 k __asm__("$2");
+            u32 k;
             float *tb;
             register u32 ix __asm__("$2");
             register float f0 __asm__("$f0");
-            register float f1 __asm__("$f1");
+            float f1;
             MIPS_ASM_LW(a, 0x18, e);
             VU0_QMTC2_NI(31, a);
             VU0_OP("vftoi0.xyzw $vf31, $vf31");
@@ -1700,25 +1688,17 @@ dispatch:
             __asm__("" : "+r"(tb));
             a &= 0xFFF;
             ix = a << 2;
-            AMM_SEQ();
             f0 = *(float *)(e + 0x10);
-            AMM_SEQ();
             ix += (u32)tb;
-            AMM_SEQ();
             a += 0x400;
-            AMM_SEQ();
             f1 = *(float *)ix;
             AMM_SEQ();
             a &= 0xFFF;
-            AMM_SEQ();
             ix = a << 2;
             AMM_SEQ();
             f0 = f1 * f0;
-            AMM_SEQ();
             ix += (u32)tb;
-            AMM_SEQ();
             *(float *)(th + 0xC0) = f0;
-            AMM_SEQ();
             f1 = *(float *)ix;
             AMM_SEQ();
             f0 = *(float *)(e + 0x10);
@@ -1739,11 +1719,11 @@ dispatch:
     case 3:
         {
             register u32 a __asm__("$3");
-            register u32 k __asm__("$2");
+            u32 k;
             float *tb;
             register u32 ix __asm__("$2");
             register float f0 __asm__("$f0");
-            register float f1 __asm__("$f1");
+            float f1;
             MIPS_ASM_LW(a, 0x18, e);
             VU0_QMTC2_NI(31, a);
             VU0_OP("vftoi0.xyzw $vf31, $vf31");
@@ -1753,25 +1733,17 @@ dispatch:
             __asm__("" : "+r"(tb));
             a &= 0xFFF;
             ix = a << 2;
-            AMM_SEQ();
             f0 = *(float *)(e + 0x10);
-            AMM_SEQ();
             ix += (u32)tb;
-            AMM_SEQ();
             a += 0x400;
-            AMM_SEQ();
             f1 = *(float *)ix;
             AMM_SEQ();
             a &= 0xFFF;
-            AMM_SEQ();
             ix = a << 2;
             AMM_SEQ();
             f0 = f1 * f0;
-            AMM_SEQ();
             ix += (u32)tb;
-            AMM_SEQ();
             *(float *)(th + 0xC0) = f0;
-            AMM_SEQ();
             f1 = *(float *)ix;
             AMM_SEQ();
             f0 = *(float *)(e + 0x10);
@@ -1832,12 +1804,12 @@ dispatch:
         break;
     }
     {
-        register u32 v0 __asm__("$2");
-        register u32 v1 __asm__("$3");
+        u32 v0;
+        u32 v1;
         register u32 a0 __asm__("$4");
         register u32 a1 __asm__("$5");
         register s32 a2 __asm__("$6");
-        register u32 a3 __asm__("$7");
+        u32 a3;
         register u32 t0 __asm__("$8");
         register u32 t1 __asm__("$9");
         register long t2 __asm__("$10");
@@ -1845,7 +1817,6 @@ dispatch:
         register float f14 __asm__("$f14");
         MMI_OP3ZZ("paddw", v0);
         v0 = 0x3F800000;
-        __asm__ volatile("" : "+r"(v0));
         MMI_OP3_Z2("pextlw", v1, v0);
         MMI_OP2Z("pextlw", a0, v1);
         MMI_OP3_Z2("pextlw", a1, v1);
@@ -1869,7 +1840,6 @@ dispatch:
         MMI_OP3V("pextlw", v1, t1, t0);
         MIPS_ASM_LH(a2, 0xC, e);
         a3 = 0x39800000;
-        __asm__ volatile("" : "+r"(a3));
         VU0_QMTC2_NI(26, a2);
         VU0_QMTC2_NI(27, a3);
         VU0_QMTC2_NI(20, v0);
@@ -1920,7 +1890,6 @@ dispatch:
         register u8 *tha __asm__("$5");
         if (f212 == 0) {
             /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
-            __asm__ volatile("" : "+r"(f212));
             an = *(u8 **)(e + 4);
             if (an == 0) {
                 goto cont_reload;
@@ -1928,8 +1897,8 @@ dispatch:
             {
                 /* DEBT(REG): temporaries pinned to the registers of the original */
                 register u32 c __asm__("$2");
-                register u32 kb __asm__("$3");
-                register u8 *q __asm__("$2");
+                u32 kb;
+                u8 *q;
                 register s32 t __asm__("$2");
                 c = e[0xA];
                 c -= 1;
@@ -1949,7 +1918,6 @@ dispatch:
                         kb = c & 0xFF;
                         kb <<= 3;
                         q = (u8 *)(kb + (u32)an);
-                        __asm__ volatile("" : "+r"(q));
                         t = *(s8 *)(q + 0x14);
                         t &= 0x80;
                         if (t != 0) {
@@ -1972,7 +1940,7 @@ dispatch:
                     q = (u8 *)(kb << 3);
                     q += (u32)an;
                     {
-                        register s32 d __asm__("$3") = *(s16 *)(q + 0x12);
+                        s32 d = *(s16 *)(q + 0x12);
                         e[0xA] = d / 512;
                     }
                 }
@@ -1987,12 +1955,11 @@ dispatch:
             goto cont_reload;
         }
         {
-            register u8 *a __asm__("$4");
-            register u8 *pk __asm__("$2");
+            u8 *a;
+            u8 *pk;
             a = (u8 *)(s32) * (s16 *)(an + e[0xB] * 8 + 0x10);
             __asm__ volatile("" : "+r"(a));
             pk = AMM_V(u8 *, sp.pkt);
-            __asm__ volatile("" : "+r"(pk));
             a = (u8 *)((s32)a + (s32)an);
             *(u8 **)(th + 0x14) = pk;
             sp.pkt = _amm_func_002CD590(a, tha);
@@ -2014,8 +1981,8 @@ cont:
     }
 out:
     {
-        register u8 *pk __asm__("$2") = AMM_V(u8 *, sp.pkt);
-        register u8 *bb __asm__("$3");
+        u8 *pk = AMM_V(u8 *, sp.pkt);
+        u8 *bb;
         __asm__ volatile("" : "+r"(pk));
         bb = AMM_V(u8 *, sp.b);
         *(u8 **)(bb + 0x54) = pk;
