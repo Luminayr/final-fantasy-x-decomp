@@ -108,7 +108,102 @@ void func_0018B950(u8 *p)
     *(volatile int *)0x10000000;
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_18B680", func_0018BA08);
+extern float D_00312EC0[4];
+extern u64 D_00312ED0;
+
+/* RGBA8 -> (hue, saturation, lightness, alpha) floats, n pixels. Tier 1: the VU0 block is one macro per instruction
+ * with its branches written as C control flow. */
+void func_0018BA08(float *dst, u32 *src, int n)
+{
+    float v[4];
+    float s[4];
+    float l[4];
+    float h[4];
+    int i;
+    register u32 t0 __asm__("$8"); /* DEBT(REG): scratch registers named by the original VU0 block */
+    register u32 t1 __asm__("$9"); /* DEBT(REG): as above */
+    /* DEBT(FAKE): $0 as a variable. The original block's hand-written branches are `bne $zero, $tN` (zero first) and
+     * unconditional `b`; `zero != tN` gives the operand order, and `if (zero == 0) goto` gives a `b` that keeps the
+     * dead nop after it reachable for the compiler (the assembler moves the preceding VU0 instruction into the delay
+     * slot, as in the original). */
+    register s32 zero __asm__("$0");
+
+    VU0_LOAD_VF1_I(D_00312EC0, &D_00312ED0);
+    for (i = 0; i < n; i++) {
+        u32 w = *src;
+        u32 c = w;
+
+        v[0] = (c << 4) & 0xFF0;
+        v[1] = (c >> 4) & 0xFF0;
+        v[2] = (c >> 12) & 0xFF0;
+        VU0_LQC2(4, 0, v);
+        VU0_OP("vitof12.xyz $vf4, $vf4");
+        VU0_OP("vmaxy.x $vf8, $vf4, $vf4y");
+        VU0_OP("vminiy.x $vf9, $vf4, $vf4y");
+        VU0_OP("vmaxz.x $vf8, $vf8, $vf4z");
+        VU0_OP("vminiz.x $vf9, $vf9, $vf4z");
+        VU0_OP("vadd.x $vf16, $vf8, $vf9");
+        VU0_OP("vmuly.x $vf16, $vf16, $vf1y");
+        VU0_SQC2(16, 0, l);
+        VU0_OP("vsub.x $vf11, $vf8, $vf9");
+        VU0_OP("vadd.x $vf12, $vf8, $vf9");
+        VU0_OP("vdiv Q, $vf11x, $vf12x");
+        VU0_OP("vmulx.xyz $vf13, $vf4, $vf1x");
+        VU0_OP("vaddx.xyz $vf13, $vf13, $vf8x");
+        VU0_OP("vwaitq");
+        VU0_OP("vaddq.xyzw $vf14, $vf0, Q");
+        VU0_SQC2(14, 0, s);
+        VU0_OP("vdiv Q, $vf0w, $vf11x");
+        VU0_OP("vsubx.x $vf0, $vf8, $vf4x");
+        VU0_OP("vsuby.x $vf0, $vf8, $vf4y");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_OP("vnop");
+        VU0_CFC2_NI(t0, 16);
+        VU0_CFC2_NI(t1, 16);
+        VU0_OP("vmulq.xyz $vf13, $vf13, Q");
+        MIPS_ASM_ANDI(t0, 0x1);
+        if (zero != t0) {
+            goto case_g;
+        }
+        MIPS_ASM_ANDI(t1, 0x1);
+        if (zero != t1) {
+            goto case_b;
+        }
+        MIPS_NOP();
+        VU0_OP("vsubx.y $vf15, $vf13, $vf13x");
+        VU0_OP("vaddz.y $vf15, $vf13, $vf0z");
+        VU0_OP("vaddy.x $vf15, $vf0, $vf15y");
+        if (zero == 0) {
+            goto join;
+        }
+        MIPS_NOP();
+    case_g:
+        VU0_OP("vsuby.z $vf15, $vf13, $vf13y");
+        VU0_OP("vaddz.x $vf15, $vf0, $vf15z");
+        if (zero == 0) {
+            goto join;
+        }
+        MIPS_NOP();
+    case_b:
+        VU0_OP("vsubz.x $vf15, $vf13, $vf13z");
+        VU0_OP("vaddz.x $vf15, $vf13, $vf0z");
+    join:
+        VU0_OP("vmuli.x $vf15, $vf15, I");
+        VU0_SQC2(15, 0, h);
+        dst[0] = h[0];
+        dst[1] = s[0];
+        dst[2] = l[0];
+        /* DEBT(FAKE): redundant re-copy; it makes the compiler keep both w ($v1) and c ($a3) and split the
+         * alpha conversion's two shifts between them like the original */
+        c = w;
+        dst[3] = c >> 24;
+        src++;
+        dst += 4;
+    }
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/yi/yi_18B680", func_0018BC00);
 

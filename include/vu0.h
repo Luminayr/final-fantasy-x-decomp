@@ -312,4 +312,9 @@
         "qmtc2.ni %1, $vf31\n\t.word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tqmfc2.ni %0, $vf31" \
         : "=r"(r) : "0"(x))
 
+/* Tier 1.5: load a constant vector into $vf1 and the 64-bit word at *pi into the VU0 I register ($vi21). Goes through
+ * $t0, the scratch register the original blocks name. */
+#define VU0_LOAD_VF1_I(pk, pi) \
+    __asm__ volatile("lqc2 $vf1, 0(%0)\n\tld $8, 0(%1)\n\tctc2.ni $8, $vi21" : : "r"(pk), "r"(pi) : "$8", "memory")
+
 #endif /* VU0_H */
