@@ -182,4 +182,54 @@
     __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
 #define VU0_OP_NR(s) __asm__ volatile(".set noreorder\n\t" s "\n\t.set reorder")
 
+/* Tier 1.5 (docs/ASM_POLICY.md): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
+ * Straight-line; the three pointers are compiler-chosen registers. */
+#define VU0_MUL_MATRIX(dst, a, b) \
+    __asm__ volatile( \
+        "lqc2 $vf27, 0x00(%1)\n" \
+        "lqc2 $vf28, 0x10(%1)\n" \
+        "lqc2 $vf29, 0x20(%1)\n" \
+        "lqc2 $vf30, 0x30(%1)\n" \
+        "lqc2 $vf31, 0x00(%2)\n" \
+        "vmulax.xyzw ACC, $vf27, $vf31x\n" \
+        "vmadday.xyzw ACC, $vf28, $vf31y\n" \
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n" \
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n" \
+        "sqc2 $vf26, 0x00(%0)\n" \
+        "lqc2 $vf31, 0x10(%2)\n" \
+        "vmulax.xyzw ACC, $vf27, $vf31x\n" \
+        "vmadday.xyzw ACC, $vf28, $vf31y\n" \
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n" \
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n" \
+        "sqc2 $vf26, 0x10(%0)\n" \
+        "lqc2 $vf31, 0x20(%2)\n" \
+        "vmulax.xyzw ACC, $vf27, $vf31x\n" \
+        "vmadday.xyzw ACC, $vf28, $vf31y\n" \
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n" \
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n" \
+        "sqc2 $vf26, 0x20(%0)\n" \
+        "lqc2 $vf31, 0x30(%2)\n" \
+        "vmulax.xyzw ACC, $vf27, $vf31x\n" \
+        "vmadday.xyzw ACC, $vf28, $vf31y\n" \
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n" \
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n" \
+        "sqc2 $vf26, 0x30(%0)" \
+        : : "r"(dst), "r"(a), "r"(b) : "memory")
+
+/* Tier 1.5: dst[0..3] = (src[i] * mul[i]) >> 7 for four colour bytes (one MMI block: pextlh/pmulth/psrlw/ppach/ppacb).
+ * Straight-line; the pointers are compiler-chosen. DEBT(REG): the scratch pair is $t0/$t1 as in the original block
+ * (compiler-chosen scratch operands pick $v0/$v1 and change the surrounding allocation). */
+#define MMI_MUL_COLOR(dst, src, mul) \
+    __asm__ volatile( \
+        "ld $8, 0(%1)\n" \
+        "ld $9, 0(%2)\n" \
+        "pextlh $8, $0, $8\n" \
+        "pextlh $9, $0, $9\n" \
+        "pmulth $8, $8, $9\n" \
+        "psrlw $8, $8, 19\n" \
+        "ppach $8, $0, $8\n" \
+        "ppacb $8, $0, $8\n" \
+        "sw $8, 0(%0)" \
+        : : "r"(dst), "r"(src), "r"(mul) : "$8", "$9", "memory")
+
 #endif /* VU0_H */
