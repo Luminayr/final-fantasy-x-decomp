@@ -98,7 +98,72 @@ void func_0026DC70(int base, ScriptCtx *ctx)
     VU0_OP("vadd.x $vf1, $vf1, $vf2"); \
     VU0_QMFC2_NI(out, 1)
 
-INCLUDE_ASM("build/ee_asm/game/particle/particle_26DAD8", func_0026DC88);
+typedef struct Dc88Key {
+    int w0;
+    float r;
+    float sp;
+    u32 idx;
+    int pos;
+    int pad14;
+    int vel;
+    u8 cnt;
+} Dc88Key;
+
+#define DC88_SIN(a) (*(float *)((u8 *)eff_sin_t + (((u32)(a) >> 2) & 0x3FFC)))
+#define DC88_COS(a) (*(float *)((u8 *)eff_sin_t + (((u32)((a) + 0x4000) >> 2) & 0x3FFC)))
+
+void func_0026DC88(ScriptWork *base, Dc88Key *k, ScriptCtx *ctx)
+{
+    Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
+    float *w0;
+    T6_MemEnt *ent;
+    T6_Mem *mem;
+    float *pos;
+    float *vel;
+    float ra, rc;
+    float y, h, x, z;
+    int ang;
+
+    if (D_006A3BC4 != 0) {
+        return;
+    }
+    if (w1->b1 == 0) {
+        w0 = SLOT_WORK(float, base, ctx, 0);
+        if (k->idx == 0xFFFFFFFF) {
+            return;
+        }
+        ent = &ppvMng->p3C[k->idx];
+        if (ent == 0) {
+            mem = 0;
+        } else {
+            mem = func_00267320(ppvMng, ent);
+            if (mem == 0) {
+                return;
+            }
+            mem->user = base;
+        }
+        VU0_RAND_UNIT(ra);
+        ang = ra * 32768.0f - 16384.0f;
+        y = DC88_SIN(ang) * k->r;
+        h = DC88_COS(ang) * k->r;
+        VU0_RAND_UNIT(ra); /* the same variable takes both random numbers */
+        rc = ra * 32768.0f;
+        ang = rc + rc;
+        pos = (float *)((char *)mem + (k->pos + 0xA0));
+        vel = (float *)((char *)mem + (k->vel + 0xA0));
+        x = DC88_SIN(ang) * h;
+        z = h * DC88_COS(ang);
+        pos[0] = w0[0] + x;
+        pos[1] = w0[1] + y;
+        pos[2] = w0[2] + z;
+        vel[0] = x * k->sp;
+        vel[1] = y * k->sp;
+        vel[2] = z * k->sp;
+        w1->b1 = k->cnt;
+    }
+    w1->b1--;
+}
+
 
 typedef struct FxKey1F { int key; int dst; float d; u8 range; } FxKey1F;
 typedef struct FxKey1B { int key; int dst; u8 d; u8 range; } FxKey1B;

@@ -289,7 +289,6 @@ func_0026D3A8 mmi
 func_0026D500 mmi
 func_0026D670 mmi
 func_0026D8B0 mmi
-func_0026DC88 cop2,sdk
 func_0026DE80 cop2,sdk
 func_0026DF60 cop2,sdk
 func_0026E048 cop2,sdk

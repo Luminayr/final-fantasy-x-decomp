@@ -290,4 +290,17 @@
         "addi %0, %0, 6" \
         : : "r"(out), "r"(a), "r"(b) : "$8", "$9", "$10", "memory")
 
+/* Tier 1.5: one pseudo-random float from the VU0 random number generator: R ^= -1 (reseed step), then
+ * out = next(R) + (float)-1, i.e. [1, 2) - 1 = [0, 1).  Straight-line; scratch $t0 as in the original block. */
+#define VU0_RAND_UNIT(out) \
+    __asm__ volatile( \
+        "addi $8, $0, -1\n" \
+        "qmtc2.ni $8, $vf2\n" \
+        "vrxor R, $vf2x\n" \
+        "vitof0.x $vf2, $vf2\n" \
+        "vrnext.x $vf1, R\n" \
+        "vadd.x $vf1, $vf1, $vf2\n" \
+        "qmfc2.ni %0, $vf1" \
+        : "=r"(out) : : "$8")
+
 #endif /* VU0_H */
