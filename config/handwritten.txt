@@ -391,7 +391,6 @@ func_0028E6B0 mmi
 func_0028E938 mmi
 func_0028EBB0 mmi
 func_0028F408 mmi
-func_002908D0 cop2,mmi
 func_00291DA8 mmi
 func_00292170 mmi
 func_00292558 mmi

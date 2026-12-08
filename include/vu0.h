@@ -547,7 +547,8 @@
         : : "r"(dst), "r"(m), "r"(v) : "memory")
 
 
-/* Tier 1.5: the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c),
+/* Tier 1.5: the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c,
+ * func_002908D0 in particle_28FDD8.c),
  * one straight-line block per operation; pointers are compiler-chosen registers.
  * vf10-13 view matrix, vf14-17 projection matrix, vf6/vf7 scaled x/y axes, vf29 current point, vf28 previous ring
  * point, vf26 next ring point, vf27 = next - previous; vf2-vf5 the matrix being built for the draw call. */
@@ -563,8 +564,10 @@
                      "vmulx.xyz $vf28, $vf30, $vf31x\n\tvmuly.xyz $vf27, $vf29, $vf31y\n\t" \
                      "sqc2 $vf28, 0x80(%0)\n\tsqc2 $vf27, 0x90(%0)\n\t" VU0_TAIL_LOAD_STATE_INSNS \
                      : : "r"(buf), "r"(m), "r"(s) : "memory")
-/* reloads the registers that do not survive a call */
-#define VU0_TAIL_LOAD_STATE(buf) __asm__ volatile(VU0_TAIL_LOAD_STATE_INSNS : : "r"(buf) : "memory")
+/* reloads the registers that do not survive a call.  Assembled under `.set noreorder` like the original blocks (see
+ * VU0_SQC2_NR): in func_002908D0 a compiler `b` follows and gas must not move the last lqc2 into its delay slot. */
+#define VU0_TAIL_LOAD_STATE(buf) \
+    __asm__ volatile(".set noreorder\n\t" VU0_TAIL_LOAD_STATE_INSNS "\n\t.set reorder" : : "r"(buf) : "memory")
 /* ring state: current point, previous point, segment and next point */
 #define VU0_TAIL_LOAD_RING(cur, prev, diff, next) \
     __asm__ volatile("lqc2 $vf29, 0(%0)\n\tlqc2 $vf28, 0(%1)\n\tlqc2 $vf27, 0(%2)\n\tlqc2 $vf26, 0(%3)" \
