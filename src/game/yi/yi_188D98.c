@@ -168,6 +168,7 @@ void func_00189040(Sys597F00 *s)
     register int c680 asm("$4"); /* DEBT(FAKE): pinned a0 so the clamp w1 (0x680) is loaded late like the target */
     register int eight asm("$11"); /* DEBT(FAKE): pinned t3 so the clamp w2 (8) is loaded early, after the lw t3 reuse */
     R2Qw *p;
+    u32 sv; /* DEBT(FAKE): copy of s, only there to build z */
     u32 z; /* DEBT(FAKE): zero for packet 2's tag w0; see the assignment below */
     register u32 k1 asm("$5"); /* DEBT(REG): packet 2 tag w1 const pinned to a1 */
     register u32 k2 asm("$6"); /* DEBT(REG): packet 2 tag w2 const pinned to a2 */
@@ -190,17 +191,12 @@ void func_00189040(Sys597F00 *s)
     float tt;
     float ss;
 
+    sv = (u32)s;
     spr = (u8 *)0x70000000;
     Sg_MFIFOSync();
     func_002DA610(0, 0);
     fbp = 0x30000;
     if (s->wC0DE0 & 1) {
-        /* DEBT(FAKE): z is only assigned on this path, so gcse cannot propagate the constant and the
-           packet 2 tag w0 store keeps a dying pseudo through sched1 (it then ties with the FRAME store
-           and goes first). local-alloc replaces the single use with const 0 and deletes this set, so
-           the emitted code stores $zero on both paths; in C terms z is read unassigned when
-           !(s->wC0DE0 & 1). */
-        z = 0;
         off = func_00188F48(s);
     } else {
         fbp = 0x30000; /* DEBT(FAKE): redundant else keeps cse from skipping the block */
@@ -227,6 +223,13 @@ void func_00189040(Sys597F00 *s)
     yi_gs_ad(p++, 0x6800080000ALL, 8);
     yi_gs_ad(p++, 0x8000000080LL, 0x3B);
     yi_gs_ad(p++, 0x200, 0x14);
+    /* DEBT(FAKE): z is always 0 (s ^ s), but only cse2 can see that: sv is copied in an earlier block,
+       gcse copy-propagates it to `s ^ s`, cse2 folds it to `z = 0` with a REG_EQUAL note, after gcse's
+       constant propagation has run. The packet 2 tag w0 store therefore keeps a dying pseudo through
+       sched1 (it ties with the FRAME store and goes first); local-alloc then replaces the single use
+       with const 0 and deletes this set, so the tag store is `sw zero`. A plain `z = 0` is
+       propagated by gcse and loses the order. */
+    z = (u32)s ^ sv;
     if (s->wC0E10 > 0) {
         yi_gs_ad(p++, YI_TEX0_HI | 0x24A21A00, 6);
         yi_gs_ad(p++, 0x116, 0);
@@ -481,7 +484,6 @@ void func_00189040(Sys597F00 *s)
     s->fC0DEC += s->fC0DF8;
     *(u8 *)func_002DB6D8(2) &= 0xBF;
 }
-
 
 void func_0018A4E8(void)
 {
