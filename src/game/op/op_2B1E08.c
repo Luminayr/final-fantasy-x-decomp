@@ -342,7 +342,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
 {
     u_long128 pad[12]; /* DEBT(FAKE): unused 0xC0-byte local area of the original frame */
     u8 *buf = (u8 *)func_002B3888(0xC00);
-    register u32 *p __asm__("$4");
+    u32 *p;
     u8 *tex;
     s32 c;
     s32 end;
@@ -354,18 +354,16 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
     func_002DA928(buf, (s16)x, 1, (s16)y, 0, 0, 0x10, 0x10);
     {
         /* DEBT(REG)/DEBT(ORDER): the two constants are built interleaved in $3/$2 */
-        register u32 k1 __asm__("$3");
-        register u32 k0 __asm__("$2");
+        u32 k1;
+        u32 k0;
         k1 = 0x80000000;
         __asm__ volatile("" : "+r"(k1));
         k0 = 0x30000000;
         __asm__ volatile("" : "+r"(k0));
         k1 |= 0x800;
-        __asm__ volatile("" : "+r"(k1));
         p = (u32 *)(buf + 0x100);
         __asm__ volatile("" : "+r"(p));
         tex = buf + k1;
-        __asm__ volatile("" : : "r"(tex));
         k0 |= 5;
         __asm__ volatile("" : "+r"(k0));
         p[0] = k0;
@@ -396,8 +394,8 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         do {
         u8 *q;
         register s32 j __asm__("$3"); /* DEBT(REG) */
-        register u64 tag __asm__("$6"); /* DEBT(REG): constants rebuilt on every pass, not hoisted */
-        register u64 regs __asm__("$5");
+        u64 tag; /* DEBT(REG): constants rebuilt on every pass, not hoisted */
+        u64 regs;
         func_002DA610(0, 0);
         next = i + 1;
         tag = 0x2000000000000001ULL;
@@ -407,10 +405,9 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         q = buf + 0x110;
         for (j = 7; j >= 0; j--) {
             /* DEBT(REG): the tag words are rebuilt in $2 on every iteration (not hoisted) */
-            register u32 k __asm__("$2");
+            u32 k;
             MMI_SQ_ZERO(0, q);
             k = 0x10000004;
-            __asm__ volatile("" : "+r"(k));
             *(u32 *)q = k;
             __asm__ volatile(""); /* DEBT(ORDER) */
             *(u_long128 *)(q + 0x20) = *(u_long128 *)(buf + 0x10);
@@ -434,13 +431,12 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         {
             /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
              * including its unused `li $3, 4` */
-            register u32 k __asm__("$2");
+            u32 k;
             register u32 addr __asm__("$5");
-            register volatile u32 *d __asm__("$2");
+            volatile u32 *d;
             register u32 four __asm__("$3");
-            register u32 chcr __asm__("$4");
+            u32 chcr;
             k = 0x70000000;
-            __asm__ volatile("" : "+r"(k));
             *(u32 *)q = k;
             __asm__ volatile("");
             addr = 0x80000100;
@@ -459,7 +455,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             {
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
                 register s32 ge __asm__("$6");
-                register s32 l __asm__("$2");
+                s32 l;
                 __asm__ volatile("");
                 ge = -1;
                 __asm__ volatile("" : "+r"(ge));
