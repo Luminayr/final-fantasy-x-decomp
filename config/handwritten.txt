@@ -445,7 +445,6 @@ func_002A4B40 mmi
 func_002A6878 cop2,sdk
 func_002A7BA8 cop2,mmi,sdk
 func_002A88F8 mmi
-func_002A9F10 cop2
 func_002AC750 mmi
 func_002ACD20 cop2,mmi
 func_002AD890 cop2,mmi

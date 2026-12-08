@@ -1964,7 +1964,480 @@ void op_ota_encount1_draw(void *arg0)
     func_002B39C0(0x400);
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002A9F10);
+/* func_002A9F10 (tier-1 VU0: one vsqrt sequence).
+ * DEBT(REG): `register ... __asm__("$N")` variables pin temporaries to the registers of the original.
+ * DEBT(ORDER): every empty `__asm__ volatile("" ...)` / `__asm__("" ...)` statement is a code-free scheduling
+ * barrier or allocation hint; none of them emits an instruction. */
+float _a9f_op_deg_get(void *v, float x0, float z0, float x1, float z1) __asm__("op_deg_get");
+void _a9f_func_002B56D8(void *dst, void *a, void *b) __asm__("func_002B56D8");
+void _a9f_func_002B58B0(void *dst, void *mat, void *src) __asm__("func_002B58B0");
+extern float _a9f_sin[] __asm__("eff_sin_t");
+
+typedef struct {
+    s32 w0;
+    s32 w4;
+    s32 offA;
+    s32 offB;
+    u16 h10;
+    u16 h12;
+    s16 h14;
+} A9fHdr;
+
+typedef struct {
+    u64 c0 : 32;
+    u64 c1 : 32;
+    u64 c2 : 32;
+    u64 c3 : 32;
+} A9fCol;
+
+void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th) __asm__("func_002A9F10");
+
+void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
+{
+    float mtx[16];
+    s32 scr[4];
+    float vec[4];
+    u8 *m20;
+    u8 *m60;
+    u8 *mA0;
+    u8 *pkt;
+    u8 *sub;
+    int i;
+    register int j __asm__("$11"); /* DEBT(REG) */
+    float *r;
+    register s32 offA __asm__("$13"); /* DEBT(REG) */
+    float f8, f9;
+    float acc;
+    register float *q __asm__("$7"); /* DEBT(REG) */
+    float c;
+    s32 n;
+    float x1;
+    u64 q64;
+
+    /* DEBT(REG): constants of the entry block pinned to the temporaries of the original */
+    register s32 k1A9 __asm__("$11") = 0x1A9;
+    register s32 k20 __asm__("$13") = 0x20;
+    register s32 k7 __asm__("$10") = 7;
+
+    pkt = (u8 *)out + 0x30;
+    sub = (u8 *)out + 0x20;
+    out->h10 = 0x180;
+    out->offA = 0x4840;
+    out->offB = 0x62D0;
+    out->h12 = k1A9;
+    out->w0 = 0x10;
+    out->h14 = k1A9;
+    out->w4 = k20;
+    m60 = th + 0x60;
+    m20 = th + 0x20;
+    mA0 = th + 0xA0;
+    sub[1] = k7;
+    *(u16 *)(sub + 2) = out->h10;
+    /* DEBT(REG): q64 gets a second, code-free definition and use in the last loop (see there), which makes it a
+     * function-wide pseudo: the header copy below is then allocated to $a1 instead of $a0. */
+    q64 = *src;
+    *(u64 *)(sub + 8) = q64;
+    {
+    register float *pa __asm__("$7"); /* DEBT(REG) */
+    r = (float *)((u8 *)out + out->offB);
+    {
+        register s32 tA __asm__("$3") = out->offA; /* DEBT(REG) */
+        pa = (float *)((u8 *)out + tA);
+        offA = tA;
+    }
+    for (i = 0; i < 0x11; i++) {
+        /* DEBT(REG)/DEBT(ORDER): table pointers in the temporaries of the original, computed in its order
+         * (empty asm statements are scheduling barriers) */
+        register s32 a8 __asm__("$3") = i << 8;
+        register u32 po __asm__("$5");
+        register u32 t __asm__("$2");
+        register u32 a4 __asm__("$4");
+        register float *ps __asm__("$5");
+        register float *pc __asm__("$2");
+        __asm__("" : "+r"(a8)); /* DEBT(FAKE): hides the known-zero low bits so the 0xFFF mask is kept */
+        po = i << 10;
+        __asm__ volatile("" : "+r"(po));
+        t = a8 + 0x400;
+        __asm__ volatile("" : "+r"(t));
+        f9 = 0.0f;
+        __asm__ volatile("" : "+f"(f9));
+        a4 = t & 0xFFF;
+        __asm__ volatile("" : "+r"(a4));
+        f8 = *(float *)(A + 0x30);
+        __asm__ volatile("" : "+f"(f8));
+        a4 <<= 2;
+        __asm__ volatile("" : "+r"(a4));
+        ps = (float *)((u8 *)_a9f_sin + po);
+        __asm__ volatile("" : "+r"(ps));
+        pc = (float *)((u8 *)_a9f_sin + a4);
+        __asm__ volatile("" : "+r"(pc));
+        for (j = 0x18; j >= 0; j--) {
+            r[0] = *pc;
+            r[1] = *ps;
+            r += 4;
+            {
+                float tc = *pc;
+                float ts = *ps;
+                tc = tc * f9;
+                c = ts * f9;
+                pa[0] = tc;
+                pa[1] = c;
+            }
+            pa += 4;
+            f8 += *(float *)(A + 0x34);
+            f9 += f8;
+        }
+    }
+    }
+    {
+        register float g4 __asm__("$f4"); /* DEBT(REG) */
+        register float g3 __asm__("$f3"); /* DEBT(REG) */
+        /* DEBT(REG): loop invariants and temporaries in the registers of the original */
+        register float *sinb __asm__("$4");
+        register u8 *base __asm__("$5");
+        register u32 hi __asm__("$2");
+        /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
+        /* DEBT(ORDER): empty asm statements keep the statement order of the original */
+        MIPS_LUI_HI(hi, eff_sin_t);
+        __asm__ volatile("" : "+r"(hi));
+        f9 = *(float *)(B + 0x40);
+        __asm__ volatile("" : "+f"(f9));
+        f8 = *(float *)(B + 0x44);
+        __asm__ volatile("" : "+f"(f8));
+        MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
+        __asm__ volatile("" : "+r"(sinb));
+        g3 = *(float *)(B + 0x30);
+        __asm__ volatile("" : "+f"(g3));
+        i = 0;
+        __asm__ volatile("" : : "r"(i));
+        g4 = *(float *)(B + 0x34);
+        __asm__ volatile("" : "+f"(g4));
+        __asm__("" : "+r"(offA)); /* DEBT(FAKE): keeps out + offA from being shared across the sections */
+        base = (u8 *)out + offA;
+        __asm__ volatile("" : "+r"(base));
+        for (; i < 0x19; i++) {
+            register s32 a __asm__("$6") = (s32)g3 & 0xFFF;
+            float y = sinb[a] * f9;
+            float c2, one;
+            register u32 bits __asm__("$2"); /* DEBT(REG) */
+            {
+                register u32 o __asm__("$2") = i << 4; /* DEBT(REG) */
+                q = (float *)(base + o);
+            }
+            if (a < 0x800) {
+                n = a / 2;
+            } else {
+                n = a - 0x800;
+                n = n / 2;
+            }
+            n += 0x200;
+            __asm__("" : "+r"(n)); /* DEBT(REG): extra reference so n is allocated before the other temporaries */
+            __asm__("" : "+r"(n)); /* DEBT(REG): as above */
+            c = sinb[n];
+            c2 = c * c;
+            MIPS_MFC1(bits, c2);
+            VU0_QMTC2_NI(31, bits);
+            VU0_OP(".word 0x4A1F03BD"); /* vsqrt Q, $vf31x */
+            VU0_OP("vwaitq");
+            VU0_OP("vaddq.x $vf31, $vf0, Q");
+            VU0_QMFC2_NI(bits, 31);
+            /* DEBT(FAKE): the square root is moved to $f5 and never read; one instruction, no C equivalent */
+            MIPS_MTC1_FREG(5, bits);
+            one = 1.0f;
+            for (j = 0x10; j >= 0; j--) {
+                q[2] = y;
+                q[3] = one;
+                q += 100;
+            }
+            f8 += *(float *)(B + 0x48);
+            g4 += *(float *)(B + 0x38);
+            f9 += f8;
+            g3 += g4;
+        }
+    }
+    {
+        float deg;
+        s32 prev;
+        s32 cur;
+        register s32 off __asm__("$18"); /* DEBT(REG) */
+        __asm__("" : "+r"(offA)); /* DEBT(FAKE): keeps out + offA from being shared across the sections */
+        q = (float *)((u8 *)out + offA);
+        __asm__ volatile("" : "+r"(q)); /* DEBT(REG) */
+        {
+            /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
+            register void *z __asm__("$4") = 0;
+            register float a15 __asm__("$f15");
+            __asm__ volatile("" : "+r"(z));
+            a15 = q[6];
+            __asm__ volatile("" : "+f"(a15));
+            i = 0;
+            __asm__ volatile("" : : "r"(i));
+            {
+                register float a12 __asm__("$f12") = q[0];
+                register float a13 __asm__("$f13");
+                __asm__ volatile("" : "+f"(a12));
+                a13 = q[2];
+                __asm__ volatile("" : "+f"(a13));
+                deg = _a9f_op_deg_get(z, a12, a13, q[4], a15);
+            }
+        }
+        prev = (s32)deg;
+        prev = (prev - 0x400) & 0xFFF;
+        for (; i < 0x19; i++) {
+            s32 sum;
+            /* DEBT(FAKE): one extra (code-free) statement keeps this loop above the loop pass's size threshold, so
+             * the constant 0x18 stays inside the loop as in the original */
+            __asm__("" : : "r"(i));
+            if (i == 0) {
+                cur = prev;
+                off = 0;
+            } else {
+                if (i == 0x18) {
+                    off = 0x180;
+                } else {
+                    register u8 *bq __asm__("$2") = (u8 *)out + out->offA; /* DEBT(REG) */
+                    off = i << 4;
+                    q = (float *)(bq + off);
+                    __asm__("" : "+r"(q)); /* DEBT(REG) */
+                    deg = _a9f_op_deg_get(0, q[0], q[2], q[4], q[6]);
+                }
+                cur = (s32)deg;
+                cur = (cur - 0x400) & 0xFFF;
+            }
+            if (!(cur < 0x800)) {
+                cur -= 0x1000;
+            }
+            if (!(prev < 0x800)) {
+                prev -= 0x1000;
+            }
+            sum = cur + prev;
+            r = (float *)((u8 *)out + out->offB + off);
+            prev = (sum / 2) & 0xFFF;
+            x1 = _a9f_sin[prev];
+            c = _a9f_sin[(prev + 0x400) & 0xFFF];
+            for (j = 0x10; j >= 0; j--) {
+                r[0] *= x1;
+                r[1] *= x1;
+                r[2] = c;
+                r += 100;
+            }
+        }
+    }
+    acc = 0.0f;
+    {
+        f8 = *(float *)(A + 0x30);
+        for (i = 0x18; i >= 0; i--) {
+            f8 += *(float *)(A + 0x34);
+            acc += f8;
+        }
+    }
+    __asm__("" : : "r"(m20)); /* DEBT(REG): extra reference so m20 wins $fp */
+    _a9f_func_002B56D8(mtx, m60, m20);
+    _a9f_func_002B56D8(mtx, mA0, mtx);
+    {
+        float k;
+        float nacc;
+        float cx, cy, x2, y1, y2;
+        float sy, sx;
+        MMI_SQ_ZERO(0, vec);
+        k = 0.0001220703125f;
+        _a9f_func_002B58B0(scr, mtx, vec);
+        nacc = -acc;
+        vec[0] = acc;
+        cx = (float)(scr[0] - 0x7000) * k;
+        cy = (float)(scr[1] - 0x7300) * k;
+        _a9f_func_002B58B0(scr, mtx, vec);
+        vec[0] = nacc;
+        x2 = (float)(scr[0] - 0x7000) * k;
+        _a9f_func_002B58B0(scr, mtx, vec);
+        x1 = (float)(scr[0] - 0x7000) * k;
+        MMI_SQ_ZERO(0, vec);
+        vec[1] = acc;
+        _a9f_func_002B58B0(scr, mtx, vec);
+        x2 = x2 - cx;
+        vec[1] = nacc;
+        y1 = (float)(scr[1] - 0x7300) * k;
+        _a9f_func_002B58B0(scr, mtx, vec);
+        y2 = (float)(scr[1] - 0x7300) * k;
+        if (x2 < 0.0f) {
+            x2 = 0.0f - x2;
+        }
+        x1 = x1 - cx;
+        if (x1 < 0.0f) {
+            x1 = 0.0f - x1;
+        }
+        y1 = y1 - cy;
+        if (y1 < 0.0f) {
+            y1 = 0.0f - y1;
+        }
+        y2 = y2 - cy;
+        if (y2 < 0.0f) {
+            y2 = 0.0f - y2;
+        }
+        {
+            register float ta __asm__("$f1"); /* DEBT(REG) */
+            register float tb __asm__("$f2"); /* DEBT(REG) */
+            float den;
+            ta = y1 + y2;
+            den = acc + acc;
+            tb = x2 + x1;
+            y1 = ta / den;
+            x2 = tb / den;
+        }
+        sy = y1;
+        sx = x2;
+        {
+            float s = *(float *)(A + 0x30);
+            float d = *(float *)(A + 0x34);
+            u8 *p = pkt;
+            register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
+            for (i = 0; i < 0x10; i = inext) {
+                /* DEBT(REG): table indices and pointers in the temporaries of the original */
+                register s32 a8 __asm__("$3") = i << 8;
+                register u32 po __asm__("$5");
+                register u32 t __asm__("$2");
+                register u32 ia __asm__("$4");
+                register u32 ib __asm__("$3");
+                register u32 ic __asm__("$2");
+                register float *pc0 __asm__("$4");
+                register float *ps0 __asm__("$5");
+                register float *pc1 __asm__("$2");
+                register float *ps1 __asm__("$3");
+                register float c0 __asm__("$f14");
+                register float s0 __asm__("$f13");
+                register float c1 __asm__("$f12");
+                register float s1 __asm__("$f11");
+                s32 k25 = 0x19; /* DEBT(FAKE): set early and used late so the loop pass still hoists the constant */
+                __asm__("" : "+r"(a8)); /* DEBT(FAKE): hides the known-zero low bits so the 0xFFF masks are kept */
+                /* DEBT(ORDER): empty asm statements keep the statement order of the original */
+                po = i << 10;
+                __asm__ volatile("" : "+r"(po));
+                t = a8 + 0x400;
+                __asm__ volatile("" : "+r"(t));
+                n = i * k25;
+                __asm__ volatile("" : "+r"(n));
+                ia = t & 0xFFF;
+                __asm__ volatile("" : "+r"(ia));
+                ib = a8 + 0x100;
+                __asm__ volatile("" : "+r"(ib));
+                ic = ia + 0x100;
+                __asm__ volatile("" : "+r"(ic));
+                ib &= 0xFFF;
+                __asm__ volatile("" : "+r"(ib));
+                ic &= 0xFFF;
+                __asm__ volatile("" : "+r"(ic));
+                ib <<= 2;
+                __asm__ volatile("" : "+r"(ib));
+                ia <<= 2;
+                __asm__ volatile("" : "+r"(ia));
+                ic <<= 2;
+                __asm__ volatile("" : "+r"(ic));
+                pc0 = (float *)((u8 *)_a9f_sin + ia);
+                __asm__ volatile("" : "+r"(pc0));
+                ps0 = (float *)((u8 *)_a9f_sin + po);
+                __asm__ volatile("" : "+r"(ps0));
+                pc1 = (float *)((u8 *)_a9f_sin + ic);
+                __asm__ volatile("" : "+r"(pc1));
+                ps1 = (float *)((u8 *)_a9f_sin + ib);
+                __asm__ volatile("" : "+r"(ps1));
+                c0 = *pc0;
+                __asm__ volatile("" : "+f"(c0));
+                inext = i + 1;
+                __asm__ volatile("" : "+r"(inext));
+                s0 = *ps0;
+                __asm__ volatile("" : "+f"(s0));
+                f8 = s;
+                __asm__ volatile("" : "+f"(f8));
+                c1 = *pc1;
+                __asm__ volatile("" : "+f"(c1));
+                j = 0;
+                __asm__ volatile("" : : "r"(j));
+                s1 = *ps1;
+                __asm__ volatile("" : "+f"(s1));
+                f9 = 0.0f;
+                for (; j < 0x18; j++) {
+                    /* DEBT(REG): temporaries in the registers of the original */
+                    register s32 sh7 __asm__("$4");
+                    register s32 idx __asm__("$6");
+                    register s32 i26 __asm__("$5");
+                    register s32 i1 __asm__("$2");
+                    register s32 i25 __asm__("$3");
+                    register u64 col __asm__("$2");
+                    register u64 al __asm__("$6");
+                    float ax, ay, bx, by, dy;
+                    register float cx2 __asm__("$f1");
+                    register float cy2 __asm__("$f3");
+                    register float dx __asm__("$f0");
+                    register float x __asm__("$f0");
+                    float y;
+                    __asm__("" : "+r"(j)); /* DEBT(FAKE): keeps idx from being strength-reduced */
+                    idx = n + j;
+                    i26 = idx + 0x1A;
+                    i1 = idx + 1;
+                    i25 = idx + 0x19;
+                    *(s16 *)(p + 0x10) = idx;
+                    *(s16 *)(p + 0x28) = idx;
+                    *(s16 *)(p + 0x2A) = i1;
+                    *(s16 *)(p + 0x2C) = i25;
+                    *(s16 *)(p + 0x2E) = i26;
+                    *(s16 *)(p + 0x12) = i1;
+                    *(s16 *)(p + 0x14) = i25;
+                    *(s16 *)(p + 0x16) = i26;
+                    sh7 = j << 7;
+                    sh7 = sh7 / 0x18;
+                    {
+                        register s32 dd __asm__("$6") = 0x80 - sh7; /* DEBT(REG) */
+                        /* DEBT(FAKE): q64 is named as an output of the first empty statement and as an input of
+                         * the second (no instruction writes or reads it); see the header copy at the top */
+                        __asm__ volatile("" : "+r"(dd), "=r"(q64)); /* DEBT(ORDER) */
+                        dd &= 0xFF;
+                        __asm__ volatile("" : "+r"(dd) : "r"(q64)); /* DEBT(ORDER) */
+                        al = (u64)dd << 24;
+                    }
+                    __asm__ volatile("" : "+r"(al)); /* DEBT(ORDER) */
+                    col = 0x808080;
+                    __asm__ volatile("" : "+r"(col)); /* DEBT(ORDER) */
+                    col |= al;
+                    /* DEBT(FAKE): stored with one-instruction macros: plain C narrows col once (dsll32/dsra32) first */
+                    MIPS_ASM_SW(col, 0, p);
+                    MIPS_ASM_SW(col, 4, p);
+                    MIPS_ASM_SW(col, 8, p);
+                    MIPS_ASM_SW(col, 12, p);
+                    __asm__ volatile("" : "+f"(f9)); /* DEBT(ORDER): stores before the float block */
+                    x = c0 * f9;
+                    y = s0 * f9;
+                    f8 += d;
+                    ax = x * sx;
+                    ay = y * sy;
+                    x = c1 * f9;
+                    y = s1 * f9;
+                    f9 += f8;
+                    bx = x * sx;
+                    by = y * sy;
+                    x = c0 * f9;
+                    y = s0 * f9;
+                    cx2 = x * sx;
+                    cy2 = y * sy;
+                    x = c1 * f9;
+                    y = s1 * f9;
+                    dx = x * sx;
+                    dy = y * sy;
+                    *(s16 *)(p + 0x18) = (s32)((ax + cx) * 4096.0f);
+                    *(s16 *)(p + 0x1A) = (s32)((ay + cy) * 4096.0f);
+                    *(s16 *)(p + 0x20) = (s32)((bx + cx) * 4096.0f);
+                    *(s16 *)(p + 0x22) = (s32)((by + cy) * 4096.0f);
+                    *(s16 *)(p + 0x1C) = (s32)((cx2 + cx) * 4096.0f);
+                    *(s16 *)(p + 0x1E) = (s32)((cy2 + cy) * 4096.0f);
+                    *(s16 *)(p + 0x24) = (s32)((dx + cx) * 4096.0f);
+                    *(s16 *)(p + 0x26) = (s32)((dy + cy) * 4096.0f);
+                    p += 0x30;
+                }
+            }
+            *(s8 *)(p + 1) = -1;
+        }
+    }
+    return (u8 *)out + out->offB + (out->h14 << 4);
+}
 
 int func_002AA6C8(int res, int start, int n)
 {
