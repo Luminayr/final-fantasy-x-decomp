@@ -311,5 +311,115 @@
     __asm__ volatile( \
         "qmtc2.ni %1, $vf31\n\t.word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tqmfc2.ni %0, $vf31" \
         : "=r"(r) : "0"(x))
+/* Tier 1.5 (docs/ASM_POLICY.md): inline VU0 helpers of the abm world-map code, one straight-line block per operation,
+ * pointers chosen by the compiler.
+ *   VU0_ABM_APPLY_POINT(dst, m, v)  dst = m * (v.xyz, 1)   (4x4 matrix times point)
+ *   VU0_ABM_PERSP_DIV(p, bits)      p.xyz /= w             (w given as raw float bits in a GPR)
+ *   VU0_ABM_FTOI4XY(dst, src)       dst.xy = 28.4 fixed point of src.xy, dst.zw = (int)src.zw */
+#define VU0_ABM_APPLY_POINT(dst, m, v) \
+    __asm__ volatile( \
+        "lqc2 $vf27, 0x0(%2)\n" \
+        "lqc2 $vf28, 0x0(%1)\n" \
+        "lqc2 $vf29, 0x10(%1)\n" \
+        "lqc2 $vf30, 0x20(%1)\n" \
+        "lqc2 $vf31, 0x30(%1)\n" \
+        "vmulax.xyzw ACC, $vf28, $vf27x\n" \
+        "vmadday.xyzw ACC, $vf29, $vf27y\n" \
+        "vmaddaz.xyzw ACC, $vf30, $vf27z\n" \
+        "vmaddw.xyzw $vf26, $vf31, $vf0w\n" \
+        "sqc2 $vf26, 0x0(%0)" \
+        : : "r"(dst), "r"(m), "r"(v) : "memory")
+#define VU0_ABM_PERSP_DIV(p, bits) \
+    __asm__ volatile( \
+        "lqc2 $vf4, 0x0(%0)\n" \
+        "qmtc2.ni %1, $vf5\n" \
+        "vdiv Q, $vf0w, $vf5x\n" \
+        "vwaitq\n" \
+        "vmulq.xyz $vf4, $vf4, Q\n" \
+        "sqc2 $vf4, 0x0(%0)" \
+        : : "r"(p), "r"(bits) : "memory")
+#define VU0_ABM_FTOI4XY(dst, src) \
+    __asm__ volatile( \
+        "lqc2 $vf8, 0x0(%1)\n" \
+        "vftoi4.xy $vf7, $vf8\n" \
+        "vftoi0.zw $vf7, $vf8\n" \
+        "sqc2 $vf7, 0x0(%0)" \
+        : : "r"(dst), "r"(src) : "memory")
+
+/*   VU0_ABM_MUL_MATRIX(dst, m, a)      dst = m * a, 4x4 (all rows of a loaded first, results stored at the end)
+ *   MMI_ABM_COLOR_SCALE(c, p, k)       c = four colour bytes of *p, each (byte * k[i]) >> 7 (k is a 128-bit value)
+ *   VU0_ABM_PACK_XYZ1(dst, rec)        dst = (float)(rec->x, rec->y, rec->z, 1) from three s16
+ *   VU0_ABM_PACK_XY_OFS(dst, rec, o)   dst = ((float)(rec->x + o->x), (float)(rec->y + o->y), 0, 1) from s16 pairs
+ *   VU0_ABM_DIST2(out, a, b)           out = raw float bits of |b - a|^2 (xyz)
+ *   VU0_ABM_SQRT(out, in)              out = raw float bits of sqrt(in) (.word = vsqrt Q, $vf2x)
+ *   VU0_ABM_FTOI0(out, in)             out = (int)in, in a float (its bits go through $v1 for qmtc2)
+ * DEBT(REG): the two PACK blocks use $t0-$t3 as scratch and FTOI0 uses $v1, as the original blocks do. */
+#define VU0_ABM_MUL_MATRIX(dst, m, a) \
+    __asm__ volatile( \
+        "lqc2 $vf28, 0x0(%1)\n\tlqc2 $vf29, 0x10(%1)\n\tlqc2 $vf30, 0x20(%1)\n\tlqc2 $vf31, 0x30(%1)\n\t" \
+        "lqc2 $vf24, 0x0(%2)\n\tlqc2 $vf25, 0x10(%2)\n\tlqc2 $vf26, 0x20(%2)\n\tlqc2 $vf27, 0x30(%2)\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf24x\n\tvmadday.xyzw ACC, $vf29, $vf24y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf24z\n\tvmaddw.xyzw $vf24, $vf31, $vf24w\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf25x\n\tvmadday.xyzw ACC, $vf29, $vf25y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf25z\n\tvmaddw.xyzw $vf25, $vf31, $vf25w\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf26x\n\tvmadday.xyzw ACC, $vf29, $vf26y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf26z\n\tvmaddw.xyzw $vf26, $vf31, $vf26w\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf27x\n\tvmadday.xyzw ACC, $vf29, $vf27y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf27z\n\tvmaddw.xyzw $vf27, $vf31, $vf27w\n\t" \
+        "sqc2 $vf24, 0x0(%0)\n\tsqc2 $vf25, 0x10(%0)\n\tsqc2 $vf26, 0x20(%0)\n\tsqc2 $vf27, 0x30(%0)" \
+        : : "r"(dst), "r"(m), "r"(a) : "memory")
+#define MMI_ABM_COLOR_SCALE(c, p, k) \
+    __asm__ volatile( \
+        "lw %0, 0(%1)\n\tpextlb %0, $0, %0\n\tpextlb %0, $0, %0\n\tpmulth %0, %0, %2\n\t" \
+        "psrlw %0, %0, 7\n\tppacb %0, $0, %0\n\tppacb %0, $0, %0" \
+        : "=&r"(c) : "r"(p), "r"(k) : "memory")
+#define VU0_ABM_PACK_XYZ1(dst, rec) \
+    __asm__ volatile( \
+        "addiu $11, $0, 1\n\tlh $8, 0(%1)\n\tlh $9, 2(%1)\n\tlh $10, 4(%1)\n\t" \
+        "pextlw $8, $10, $8\n\tpextlw $10, $11, $9\n\tpextlw $8, $10, $8\n\t" \
+        "qmtc2.ni $8, $vf4\n\tvitof0.xyzw $vf4, $vf4\n\tsqc2 $vf4, 0(%0)" \
+        : : "r"(dst), "r"(rec) : "$8", "$9", "$10", "$11", "memory")
+#define VU0_ABM_PACK_XY_OFS(dst, rec, ofs) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tlh $10, 0(%2)\n\tlh $11, 2(%2)\n\t" \
+        "pextlw $8, $9, $8\n\tpextlw $10, $11, $10\n\tpaddw $8, $8, $10\n\t" \
+        "qmtc2.ni $8, $vf4\n\tvitof0.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\tsqc2 $vf4, 0(%0)" \
+        : : "r"(dst), "r"(rec), "r"(ofs) : "$8", "$9", "$10", "$11", "memory")
+#define VU0_ABM_DIST2(out, a, b) \
+    __asm__ volatile( \
+        "lqc2 $vf9, 0(%1)\n\tlqc2 $vf10, 0(%2)\n\tvsub.xyz $vf10, $vf10, $vf9\n\tvmul.xyz $vf10, $vf10, $vf10\n\t" \
+        "vaddy.x $vf10, $vf10, $vf10y\n\tvaddz.x $vf10, $vf10, $vf10z\n\tqmfc2.ni %0, $vf10" \
+        : "=r"(out) : "r"(a), "r"(b) : "memory")
+#define VU0_ABM_SQRT(out, in) \
+    __asm__ volatile( \
+        "qmtc2.ni %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2.ni %0, $vf2" \
+        : "=r"(out) : "r"(in))
+#define VU0_ABM_FTOI0(out, in) \
+    __asm__ volatile("mfc1 $3, %1\n\tqmtc2.ni $3, $vf4\n\tvftoi0.x $vf4, $vf4\n\tqmfc2.ni %0, $vf4" \
+                     : "=r"(out) : "f"(in) : "$3")
+/*   VU0_ABM_XFORM_XY4(dst, src)        dst = M * ((float)src->x / 16, (float)src->y / 16, 0, 1), src two s16, M the
+ *                                      matrix already loaded in $vf28-$vf31
+ *   VU0_ABM_PACK_XY_FIX12(dst, src)    dst = ((float)src->x / 4096, (float)src->y / 4096, 0, 1), src two s16
+ * DEBT(REG): $t0/$t1 are the scratch registers of the original blocks. */
+#define VU0_ABM_XFORM_XY4(dst, src) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
+        "vitof4.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf4x\n\tvmadday.xyzw ACC, $vf29, $vf4y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf4z\n\tvmaddw.xyzw $vf27, $vf31, $vf0w\n\tsqc2 $vf27, 0(%0)" \
+        : : "r"(dst), "r"(src) : "$8", "$9", "memory")
+#define VU0_ABM_PACK_XY_FIX12(dst, src) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
+        "vitof12.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\tsqc2 $vf4, 0(%0)" \
+        : : "r"(dst), "r"(src) : "$8", "$9", "memory")
+/* Tier 1.5: x = x + (((y - x) * fac) >> 7) on each of four colour bytes (one MMI block; fac is a 128-bit value holding
+ * the 0..128 blend weight in each halfword). DEBT(REG): $t0/$t1 are the scratch registers of the original block. */
+#define MMI_ABM_LERP_COLOR(x, y, fac) \
+    __asm__ volatile( \
+        "move $8, %1\n\tmove $9, %2\n\tpextlb $8, $0, $8\n\tpextlb $8, $0, $8\n\tpextlb $9, $0, $9\n\tpextlb $9, $0, $9\n\t" \
+        "psubsw %0, $9, $8\n\tpmulth %0, %0, %3\n\tpsrlw %0, %0, 7\n\tpaddsw %0, %0, $8\n\t" \
+        "ppacb %0, $0, %0\n\tppacb %0, $0, %0" \
+        : "=r"(x) : "0"(x), "r"(y), "r"(fac) : "$8", "$9")
 
 #endif /* VU0_H */
