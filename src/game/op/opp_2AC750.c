@@ -301,7 +301,465 @@ void opp_anm(u8 *th, u8 *b)
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002ACD20);
+extern u8 _acd_drawoff[] __asm__("owu_chr_drawoff_back");
+void _acd_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
+void _acd_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
+void _acd_op_m_copy(void *a, void *b) __asm__("op_m_copy");
+u8 *_acd_func_002CD590(u32 a, void *b) __asm__("func_002CD590");
+
+/* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use.
+ * Not volatile: the epilogue sharing of the early returns depends on plain memory accesses. */
+typedef struct {
+    u8 *b;
+    u8 *dst;
+    u8 *base;
+    void *l;
+    s32 i;
+    s32 j;
+    u32 k;
+    s32 n;
+} AcdSpill;
+/* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
+#define ACD_MEM() __asm__ volatile("" : : : "memory")
+/* DEBT(FAKE): one union type for the type-punned accesses the original does not disambiguate */
+typedef union {
+    s16 h;
+    u8 *p;
+} AcdAny;
+/* DEBT(FAKE): volatile read of a spill slot (reload at this use) */
+#define ACD_V(T, x) (*(T volatile *)&(x))
+/* DEBT(ORDER): empty asm statement, a scheduling barrier */
+#define ACD_SEQ() __asm__ volatile("")
+/* DEBT(FAKE): assembler directives only (no instruction). The original asm block was written in noreorder mode and
+ * its `b` has the `vdiv` of the other path in the delay slot (so vdiv also runs, harmlessly, on the zero path). */
+#define ACD_NOREORDER() __asm__ volatile(".set noreorder")
+#define ACD_REORDER() __asm__ volatile(".set reorder")
+
+void func_002ACD20(u8 *th_, u8 *b_)
+{
+    AcdSpill sp;
+    /* DEBT(REG): long-lived values pinned to the registers of the original */
+    register u8 *th __asm__("$17") = th_;
+    register u8 *sub __asm__("$20");
+    register u8 *res __asm__("$22");
+    register u8 *w __asm__("$19");
+    register s32 n0 __asm__("$16");
+    register u8 *m100 __asm__("$16");
+    register u8 *m2C0 __asm__("$18");
+    register u32 idx __asm__("$21");
+    register s32 s7 __asm__("$23");
+    u8 *pkt; /* not pinned: $30 (frame pointer) liveness is not tracked for explicit register variables */
+    register float t __asm__("$f20");
+    register float dt __asm__("$f21");
+    register u8 *other __asm__("$7");
+    register s32 a2 __asm__("$6");
+    register s32 a1 __asm__("$5");
+    register float f3 __asm__("$f3");
+    register u32 cnt __asm__("$4");
+    register u8 *rv __asm__("$2");
+
+    sub = *(u8 **)(th + 0x220);
+    sp.b = b_;
+    {
+        register u32 m __asm__("$5") = sub[0xB3];
+        register u32 ix __asm__("$3") = sub[0x18];
+        register u8 *tb __asm__("$4");
+        MIPS_LUI_HI(tb, owu_chr_drawoff_back);
+        MIPS_ADDIU_LO(tb, tb, owu_chr_drawoff_back);
+        if (*(u8 *)(ix + (u32)tb) & m) {
+            return;
+        }
+    }
+    res = *(u8 **)(sub + 0xBC);
+    {
+        register u32 k __asm__("$2");
+        register u8 *bb __asm__("$4");
+        register u8 *bs __asm__("$5");
+        register u8 *o __asm__("$3");
+        register u32 h __asm__("$2");
+        k = 0x70000000;
+        ACD_SEQ();
+        sp.k = k;
+        ACD_MEM();
+        bb = sp.b;
+        ACD_SEQ();
+        bs = res + 0x10;
+        ACD_SEQ();
+        k |= 0x3F00;
+        ACD_SEQ();
+        o = *(u8 **)(bb + 0x20);
+        ACD_SEQ();
+        sp.base = bs;
+        sp.k = k;
+        h = *(u16 *)(res + 0xA);
+        ACD_SEQ();
+        cnt = *(u16 *)(res + 8);
+        ACD_SEQ();
+        h <<= 8;
+        other = o + h;
+    }
+    if (cnt == 0) {
+        return;
+    }
+    f3 = *(float *)(sub + 0x30);
+    a2 = (s32)f3;
+    if (a2 <= 0) {
+        return;
+    }
+    a1 = (s32)*(float *)(sub + 0x4C);
+    {
+        register s32 nv __asm__("$2") = a2 - a1;
+        sp.n = nv;
+        n0 = nv;
+        if (nv <= 0) {
+            return;
+        }
+    }
+    {
+        register u32 x __asm__("$2");
+        register u32 dv __asm__("$3");
+        register float s __asm__("$f1");
+        register float k __asm__("$f0");
+        register float zero __asm__("$f4");
+        register float f2 __asm__("$f2");
+        register u32 r __asm__("$4");
+        register u8 *bp __asm__("$4");
+        register u8 *p __asm__("$3");
+        register float f1 __asm__("$f1");
+        register float fa __asm__("$f2");
+        register float f0 __asm__("$f0");
+        register u32 e4 __asm__("$2");
+
+        x = *(u16 *)(res + 6);
+        w = th + 0x140;
+        dv = *(u16 *)(res + 4);
+        x -= cnt;
+        s = *(float *)(sub + 0x34);
+        x += 1;
+        k = 0.00390625f;
+        x &= 0xFFFF;
+        r = x % dv;
+        __asm__("" : "+r"(r)); /* DEBT(REG): non-volatile empty asm, keeps the value in its pinned register */
+        dt = s * k;
+        zero = 0.0f;
+        t = dt * f3;
+        x = r << 4;
+        __asm__("" : "+r"(x));
+        __asm__("lw %0, %1" : "=r"(bp) : "m"(sp.base)); /* DEBT(FAKE): reload of the spilled base pointer */
+        p = bp + x;
+        __asm__("" : "+r"(p));
+        f2 = *(float *)(p + 0xC);
+        if (zero < dt) {
+            if (f2 < t) {
+                dt = f2 / f3;
+            }
+        } else {
+            dt = zero;
+        }
+        f1 = *(float *)(other + 0x3C);
+        ACD_SEQ();
+        fa = (float)a1;
+        ACD_SEQ();
+        f0 = *(float *)(sub + 0x3C);
+        e4 = *(u32 *)(sub + 0xE4);
+        ACD_SEQ();
+        f1 -= f0;
+        ACD_SEQ();
+        *(u32 *)(w + 8) = e4;
+        ACD_SEQ();
+        f1 /= f3;
+        ACD_SEQ();
+        *(float *)(w + 4) = f1;
+        ACD_SEQ();
+        f1 *= fa;
+        ACD_SEQ();
+        f0 = *(float *)(other + 0x3C);
+        ACD_SEQ();
+        f0 -= f1;
+        ACD_SEQ();
+        *(float *)(w + 0) = f0;
+    }
+    {
+        register u32 c0 __asm__("$2");
+        register u32 c1 __asm__("$3");
+        ACD_SEQ();
+        c0 = *(u32 *)(other + 0xC8);
+        c1 = *(u32 *)(sub + 0xC8);
+        ACD_SEQ();
+        *(u32 *)(w + 0x10) = c0;
+        MMI_OP2Z("pextlb", c0, c0);
+        MMI_OP2Z("pextlh", c0, c0);
+        MMI_OP2Z("pextlb", c1, c1);
+        MMI_OP2Z("pextlh", c1, c1);
+        VU0_QMTC2_NI(29, a2);
+        VU0_QMTC2_NI(30, c1);
+        VU0_QMTC2_NI(31, c0);
+        VU0_OP("vitof0.xyzw $vf29, $vf29");
+        VU0_OP("vitof0.xyzw $vf30, $vf30");
+        VU0_OP("vitof0.xyzw $vf31, $vf31");
+        VU0_OP("vdiv Q, $vf0w, $vf29x");
+        VU0_OP("vsub.xyzw $vf28, $vf30, $vf31");
+        VU0_QMTC2_NI(27, a1);
+        VU0_OP("vitof0.xyzw $vf27, $vf27");
+        VU0_OP("vwaitq");
+        VU0_OP("vmulq.xyzw $vf28, $vf28, Q");
+        VU0_SQC2(28, 0x20, w);
+        VU0_OP("vmulx.xyzw $vf28, $vf28, $vf27x");
+        VU0_OP("vadd.xyzw $vf31, $vf31, $vf28");
+        VU0_SQC2(31, 0x10, w);
+    }
+    sp.dst = th;
+    t = 0.0f;
+    {
+        register void *l __asm__("$2");
+        register u32 c80 __asm__("$2");
+        register u8 *m80 __asm__("$3");
+        register u32 c4 __asm__("$2");
+        register u8 *bb __asm__("$5");
+        l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        ACD_SEQ();
+        sp.l = l;
+        {
+            register u8 *m40 __asm__("$4") = th + 0x40;
+            __asm__ volatile("" : "+r"(m40));
+            sp.i = 0;
+            ACD_SEQ();
+            sp.j = 0;
+            _acd_op_m_copy(m40, l);
+        }
+        *(u32 *)(th + 8) = 0;
+        ACD_SEQ();
+        c80 = 0x80;
+        ACD_SEQ();
+        *(u16 *)(th + 2) = c80;
+        ACD_SEQ();
+        m80 = th + 0x80;
+        __asm__ volatile("" : "+r"(m80));
+        c4 = *(u32 *)(sub + 0xC4);
+        ACD_SEQ();
+        th[0x18] = 0;
+        ACD_SEQ();
+        *(u8 **)(th + 0x10) = m80;
+        ACD_SEQ();
+        *(u32 *)(th + 0xC) = c4;
+        ACD_SEQ();
+        idx = *(u16 *)(res + 6);
+        ACD_SEQ();
+        bb = ACD_V(u8 *, sp.b);
+        ACD_SEQ();
+        pkt = *(u8 **)(bb + 0x54);
+    }
+    if (n0 > 0) {
+        register u32 d __asm__("$5");
+        register u32 a0 __asm__("$4");
+        register u8 *base __asm__("$3");
+        register u8 *q __asm__("$6");
+
+        d = *(u16 *)(res + 4);
+        ACD_SEQ();
+        s7 = idx - 1;
+        goto top;
+    next:
+        d = *(u16 *)(res + 4);
+        goto top;
+    skip:
+        s7 = a0 - 1;
+    top:
+        __asm__ volatile("" : "+r"(s7));
+        a0 = s7 & 0xFFFF;
+        {
+            register u32 r __asm__("$2") = a0 % d;
+            base = ACD_V(u8 *, sp.base);
+            ACD_SEQ();
+            r <<= 4;
+            q = base + r;
+        }
+        {
+            register float fq __asm__("$f2") = *(float *)(q + 0xC);
+            if (!(t <= fq)) {
+                goto other_path;
+            }
+        }
+        {
+            register u32 r __asm__("$2") = idx % d;
+            register u32 kk __asm__("$4") = ACD_V(u32, sp.k);
+            register u8 *p __asm__("$3");
+            register long z __asm__("$2");
+            ACD_SEQ();
+            r <<= 4;
+            p = base + r;
+            VU0_LQC2_IN3(31, 0, p, q, kk);
+            VU0_LQC2(30, 0, q);
+            MIPS_MFC1(z, t);
+            VU0_QMTC2_NI(28, z);
+            VU0_OP("vsub.xyz $vf26, $vf30, $vf31");
+            VU0_OP("vmul.xyz $vf29, $vf26, $vf26");
+            VU0_OP("vaddy.x $vf29, $vf29, $vf29y");
+            VU0_OP("vaddz.x $vf29, $vf29, $vf29z");
+            VU0_OP("vsqrt Q, $vf29x");
+            VU0_OP("vsubw.x $vf27, $vf28, $vf31w");
+            VU0_OP("vwaitq");
+            VU0_OP("vaddq.x $vf29, $vf0, Q");
+            VU0_QMFC2_NI(z, 29);
+            if ((s32)z != 0) {
+                goto nz;
+            }
+            VU0_OP("vmove.xyzw $vf26, $vf0");
+            ACD_NOREORDER();
+            goto join;
+        nz:
+            VU0_OP("vdiv Q, $vf27x, $vf29x");
+            ACD_REORDER();
+            VU0_OP("vwaitq");
+            VU0_OP("vmulq.xyz $vf26, $vf26, Q");
+        join:
+            VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
+            VU0_SQC2(26, 0xF0, th);
+            MIPS_NOP();
+        }
+        m100 = th + 0x100;
+        m2C0 = th + 0x2C0;
+        op_unit_m_scale(m100, *(float *)w * 0.000244140625f);
+        _acd_func_002B5880(th + 0x130, ACD_V(void *, sp.l), th + 0xF0);
+        {
+            register u8 *m80a __asm__("$4") = th;
+            m80a += 0x80;
+            __asm__ volatile("" : "+r"(m80a));
+            _acd_func_002B56D8(m80a, m2C0, m100);
+        }
+        {
+            register u8 *a0m __asm__("$4") = m100;
+            if (((AcdAny *)(sub + 0xC6))->h != 0) {
+                register float k16 __asm__("$f0");
+                register float cv __asm__("$f2");
+                __asm__ volatile("" : "+r"(a0m));
+                ((AcdAny *)(th + 0x1C))->p = m100;
+                {
+                    register u8 *a1m __asm__("$5");
+                    register u8 *a2m __asm__("$6");
+                    register s32 h __asm__("$2");
+                    register float f1v __asm__("$f1");
+                    k16 = 0.0625f;
+                    __asm__ volatile("" : "+f"(k16));
+                    a1m = m2C0;
+                    ACD_SEQ();
+                    h = ((AcdAny *)(sub + 0xC6))->h;
+                    ACD_SEQ();
+                    a2m = a0m;
+                    __asm__ volatile("" : "+r"(a2m));
+                    f1v = *(float *)(th + 0x138);
+                    __asm__ volatile("" : "+f"(f1v));
+                    cv = (float)h;
+                    *(float *)(th + 0x138) = f1v + cv * k16;
+                    _acd_func_002B56D8(a0m, a1m, a2m);
+                }
+            } else {
+                *(u8 **)(th + 0x1C) = 0;
+            }
+        }
+        *(u8 **)(th + 0x14) = pkt;
+        ACD_SEQ();
+        {
+            register u32 md __asm__("$3");
+            register u8 *dst __asm__("$4");
+            register u32 c __asm__("$2");
+            {
+                register u32 fr __asm__("$2") = *(u32 *)(w + 8);
+                register u32 dv __asm__("$3") = *(u16 *)(sub + 0xE8);
+                register u32 *tbl __asm__("$3");
+                register u32 r __asm__("$4");
+                fr >>= 8;
+                r = fr % dv;
+                tbl = *(u32 **)(sub + 0xE0);
+                md = *(u32 *)((r << 2) + (u32)tbl);
+            }
+            ACD_SEQ();
+            dst = ACD_V(u8 *, sp.dst);
+            VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md);
+            VU0_LQC2(30, 0x20, w);
+            VU0_OP("vftoi0.xyzw $vf29, $vf31");
+            VU0_OP("vadd.xyzw $vf28, $vf31, $vf30");
+            VU0_QMFC2_NI(c, 29);
+            MMI_OP2Z("ppach", c, c);
+            MMI_OP2Z("ppacb", c, c);
+            MIPS_ASM_SW(c, 4, dst);
+            VU0_SQC2(28, 0x10, w);
+            {
+                register u32 a0p __asm__("$4") = md;
+                __asm__ volatile("" : "+r"(a0p));
+                rv = _acd_func_002CD590(a0p, th);
+            }
+        }
+        ACD_SEQ();
+        t += dt;
+        ACD_SEQ();
+        {
+            register s32 i __asm__("$5");
+            register s32 nn __asm__("$6");
+            register float f2 __asm__("$f2");
+            register float f0 __asm__("$f0");
+            register float f1 __asm__("$f1");
+            register float f3t __asm__("$f3");
+            register s32 sh __asm__("$2");
+            register u32 e __asm__("$3");
+            register s32 lt __asm__("$4");
+            i = ACD_V(s32, sp.i);
+            pkt = rv;
+            i += 1;
+            sp.i = i;
+            ACD_SEQ();
+            f2 = *(float *)(sub + 0x38);
+            f0 = *(float *)(w + 0);
+            MIPS_CVT_W_S(f3t, f2);
+            MIPS_MFC1(sh, f3t);
+            f1 = *(float *)(w + 4);
+            e = *(u32 *)(w + 8);
+            f0 -= f1;
+            ACD_SEQ();
+            nn = ACD_V(s32, sp.n);
+            sh <<= 1;
+            e -= sh;
+            lt = i < nn;
+            ACD_SEQ();
+            *(u32 *)(w + 8) = e;
+            *(float *)(w + 0) = f0;
+            if (lt) {
+                goto next;
+            }
+        }
+        goto done;
+    other_path:
+        {
+            register u32 j __asm__("$2") = sp.j;
+            register u32 j1 __asm__("$3");
+            register u32 lim __asm__("$2");
+            idx = a0;
+            ACD_SEQ();
+            j1 = j + 1;
+            ACD_SEQ();
+            lim = *(u16 *)(res + 8);
+            ACD_SEQ();
+            j1 &= 0xFFFF;
+            sp.j = j1;
+            if (j1 < lim) {
+                goto skip;
+            }
+        }
+    }
+done:
+    {
+        register s32 f __asm__("$2") = *(u16 *)(sub + 0xC0) & 0x4000;
+        *(u16 *)(sub + 0xC0) = f;
+        if (f == 0) {
+            *(u32 *)(sub + 0xE4) += 0x200;
+        }
+    }
+    {
+        register u8 *bb __asm__("$3") = ACD_V(u8 *, sp.b);
+        *(u8 **)(bb + 0x54) = pkt;
+    }
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anm_yodare);
 
