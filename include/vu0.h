@@ -250,4 +250,39 @@
 #define RC_VEC4_FTOI4(d, a) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tvftoi4.xyzw $vf31, $vf31\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
+/* Tier 1.5 (docs/ASM_POLICY.md): inline VU0 helpers of the abm world-map code, one straight-line block per operation,
+ * pointers chosen by the compiler.
+ *   VU0_ABM_APPLY_POINT(dst, m, v)  dst = m * (v.xyz, 1)   (4x4 matrix times point)
+ *   VU0_ABM_PERSP_DIV(p, bits)      p.xyz /= w             (w given as raw float bits in a GPR)
+ *   VU0_ABM_FTOI4XY(dst, src)       dst.xy = 28.4 fixed point of src.xy, dst.zw = (int)src.zw */
+#define VU0_ABM_APPLY_POINT(dst, m, v) \
+    __asm__ volatile( \
+        "lqc2 $vf27, 0x0(%2)\n" \
+        "lqc2 $vf28, 0x0(%1)\n" \
+        "lqc2 $vf29, 0x10(%1)\n" \
+        "lqc2 $vf30, 0x20(%1)\n" \
+        "lqc2 $vf31, 0x30(%1)\n" \
+        "vmulax.xyzw ACC, $vf28, $vf27x\n" \
+        "vmadday.xyzw ACC, $vf29, $vf27y\n" \
+        "vmaddaz.xyzw ACC, $vf30, $vf27z\n" \
+        "vmaddw.xyzw $vf26, $vf31, $vf0w\n" \
+        "sqc2 $vf26, 0x0(%0)" \
+        : : "r"(dst), "r"(m), "r"(v) : "memory")
+#define VU0_ABM_PERSP_DIV(p, bits) \
+    __asm__ volatile( \
+        "lqc2 $vf4, 0x0(%0)\n" \
+        "qmtc2.ni %1, $vf5\n" \
+        "vdiv Q, $vf0w, $vf5x\n" \
+        "vwaitq\n" \
+        "vmulq.xyz $vf4, $vf4, Q\n" \
+        "sqc2 $vf4, 0x0(%0)" \
+        : : "r"(p), "r"(bits) : "memory")
+#define VU0_ABM_FTOI4XY(dst, src) \
+    __asm__ volatile( \
+        "lqc2 $vf8, 0x0(%1)\n" \
+        "vftoi4.xy $vf7, $vf8\n" \
+        "vftoi0.zw $vf7, $vf8\n" \
+        "sqc2 $vf7, 0x0(%0)" \
+        : : "r"(dst), "r"(src) : "memory")
+
 #endif /* VU0_H */

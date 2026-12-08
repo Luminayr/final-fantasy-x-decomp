@@ -2149,7 +2149,331 @@ void func_0025F770(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F898);
+typedef struct { /* DEBT(NAME): 0x50-byte records at lpamng+0x11090 */
+    u64 pos;
+    u8 pad08[8];
+    float v10[4];
+    u8 pad20[0xC];
+    int w2C;
+    s16 h30;
+    s16 h32;
+    s16 h34;
+    s16 h36;
+    s16 h38;
+    s16 h3A;
+    float f3C;
+    u8 pad40[4];
+    u16 h44;
+    s16 h46;
+    s16 h48;
+    s16 h4A;
+    s16 h4C;
+    u8 b4E;
+    u8 b4F;
+} Ent25F898;
+typedef struct { u8 pad[0x11090]; Ent25F898 ent[8]; } Lp25F898; /* view of lpamng */
+typedef struct { int x, y, pad, valid; } Pos25F898;
+typedef struct { s64 tag[2]; int v[8][4]; } Pkt25F898;
+extern u32 D_003278F0[];
+extern u8 D_003389D0[];
+int func_001BD360(void);
+void func_002575A0(int, int, int);
+void func_00257630(int, int, int);
+
+#define QUAD(A0, A1, R0, R1) \
+    p->v[3][0] = (A0); \
+    p->v[3][1] = y0; \
+    p->v[5][0] = (R0); \
+    p->v[5][1] = (A1); \
+    p->v[7][0] = (R1); \
+    p->v[7][1] = (A1); \
+
+void func_0025F898(void) __attribute__((register_precision(s3, 128)));
+void func_0025F898(void)
+{
+    Pos25F898 pos[8];
+    float modelMatrix[16] __attribute__((aligned(16)));
+    float viewMatrix[16] __attribute__((aligned(16)));
+    float placementMatrix[16] __attribute__((aligned(16)));
+    Op1MdDrawParam param;
+    u8 pad[0x80];
+    u8 *w;
+    u8 *base;
+    Ent25F898 *e;
+    Pos25F898 *pp;
+    register float *view __asm__("$23"); /* DEBT(REG) */
+    register float *model __asm__("$21"); /* DEBT(REG) */
+    float *placement;
+    int key;
+    float *vp;
+    u32 *tblp;
+    u32 ang;
+    u32 ang0;
+    register int flags __asm__("$6"); /* DEBT(REG) */
+    register int k __asm__("$8"); /* DEBT(REG) */
+    int i, n;
+    float z;
+    float z4;
+    register u32 hi16 __asm__("$22"); /* DEBT(REG) */
+    int alpha;
+
+    w = (u8 *)func_0025D750(0xC1, 0x7000);
+    base = (u8 *)lpamng;
+    k = sizeof(Ent25F898);
+    key = ((Lp25F898 *)(base + base[0x1156C] * k))->ent[0].h44;
+    flags = 0x01F00000;
+    param.f04 = flags;
+    param.f1C = 0;
+    ang0 = (*(u16 *)(base + 0x1164C) << 11) & 0xFFFF;
+    e = ((Lp25F898 *)base)->ent;
+    param.f3C = 0;
+    view = viewMatrix;
+    param.f08 = 0x48;
+    placement = placementMatrix;
+    param.f0A = 0;
+    param.f38 = 0;
+    param.f0C = 0;
+    param.f10 = 0;
+    param.f40 = 0;
+    param.f20 = view;
+    param.f44 = placement;
+    param.f2C = 0;
+    param.f28 = 0;
+    param.f24 = 0;
+    MMI_SQ_ZERO(0x0, placement);
+    MMI_SQ_ZERO(0x10, placement);
+    MMI_SQ_ZERO(0x20, placement);
+    MMI_SQ_ZERO(0x30, placement);
+    placementMatrix[14] = 28672.0f;
+    placementMatrix[15] = 1.0f;
+    model = modelMatrix;
+    MMI_SQ_ZERO(0x0, model);
+    MMI_SQ_ZERO(0x10, model);
+    MMI_SQ_ZERO(0x20, model);
+    MMI_SQ_ZERO(0x30, model);
+    modelMatrix[14] = 0.0f;
+    {
+        register float *x __asm__("$2"); /* DEBT(REG) */
+        register int c __asm__("$3"); /* DEBT(REG) */
+        u32 thi;
+
+        x = (float *)(w + 0x30);
+        c = 0x24;
+        __asm__("" : : "r"(x), "r"(c)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
+        /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
+        MIPS_LUI_HI(thi, D_003278F0);
+        __asm__("" : : "r"(c)); /* DEBT(ORDER): no instruction */
+        vp = x;
+        z = *(volatile float *)&modelMatrix[14]; /* DEBT(FAKE): the original reloads the zero it just stored */
+        hi16 = 0x10000;
+        param.f00 = c;
+        ang = ang0;
+        modelMatrix[15] = 1.0f;
+        MIPS_ADDIU_LO(tblp, thi, D_003278F0);
+    }
+    for (n = 0; n < 8; n++, e++, ang += 0x2000, tblp++) {
+        __asm__("" : : "r"(ang)); /* DEBT(REG): no instruction */
+        if (e->f3C > z) {
+            u8 *mat;
+            float s;
+            int a;
+            float f;
+
+            if (key == e->h44) {
+                register int last __asm__("$4") = 7; /* DEBT(REG) */
+
+                if (n != ((u8 *)lpamng + hi16)[0x156C] && n != last) {
+                    continue;
+                }
+            }
+            param.f18 = *tblp;
+            a = (int)((eff_sin_t[(ang >> 4) & 0xFFF] + 1.0f) * 16.0f) + 0x60;
+            ((u8 *)&param.f18)[3] = a;
+            f = *(float *)((u8 *)lpamng + hi16 + 0x15A4);
+            if (f < 1.0f) {
+                ((u8 *)&param.f18)[3] = (int)((float)(a & 0xFF) * f);
+            }
+            s = e->f3C * 0.00125f;
+            mat = (u8 *)lpamng + 0x113D0;
+            *(u64 *)&modelMatrix[12] = e->pos;
+            modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = s;
+            VU0_LQC2(28, 0, mat);
+            VU0_LQC2(29, 0x10, mat);
+            VU0_LQC2(30, 0x20, mat);
+            VU0_LQC2(31, 0x30, mat);
+            VU0_LQC2(24, 0, model);
+            VU0_LQC2(25, 0x10, model);
+            VU0_LQC2(26, 0x20, model);
+            VU0_LQC2(27, 0x30, model);
+            VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
+            VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
+            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
+            VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf24w");
+            VU0_OP("vmulax.xyzw ACC, $vf28, $vf25x");
+            VU0_OP("vmadday.xyzw ACC, $vf29, $vf25y");
+            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf25z");
+            VU0_OP("vmaddw.xyzw $vf25, $vf31, $vf25w");
+            VU0_OP("vmulax.xyzw ACC, $vf28, $vf26x");
+            VU0_OP("vmadday.xyzw ACC, $vf29, $vf26y");
+            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf26z");
+            VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf26w");
+            VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
+            VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
+            VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
+            VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf27w");
+            VU0_SQC2(24, 0, view);
+            VU0_SQC2(25, 0x10, view);
+            VU0_SQC2(26, 0x20, view);
+            VU0_SQC2(27, 0x30, view);
+            op1_md_draw(D_003389D0, &param);
+        }
+    }
+    func_00256650(0x3F80000080FFFFFF, 1);
+    {
+
+        float *v2;
+
+        pp = pos;
+        v2 = vp;
+        e = (Ent25F898 *)((u8 *)lpamng + 0x11090);
+        for (n = 7; n != 0; pp++, e++, n--) {
+            u8 *mat = (u8 *)lpamng + 0x113D0;
+            float *v = e->v10;
+            float f;
+
+            __asm__("" : : "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w)); /* DEBT(REG): no instruction */
+            VU0_ABM_APPLY_POINT(v2, mat, v);
+            f = e->f3C;
+            pp->valid = 0;
+            if (f > 0.0f) {
+                if (*(float *)(w + 0x3C) > 0.0f) {
+                    register u32 bits __asm__("$3");
+                    u32 cflag;
+                    register u64 c1 __asm__("$2");
+                    register u64 c2 __asm__("$2");
+
+                    MIPS_MFC1(bits, *(float *)(w + 0x3C));
+                    VU0_ABM_PERSP_DIV(v2, bits);
+                    c1 = 0x44E0000044D80000ULL;
+                    VU0_QMTC2_NI(4, c1);
+                    c2 = 0x4510000045140000ULL;
+                    VU0_LQC2(7, 0x0, v2);
+                    VU0_QMTC2_NI(5, c2);
+                    VU0_CTC2_NI_ZERO(16);
+                    VU0_OP("vsub.xy $vf6, $vf7, $vf4");
+                    VU0_OP("vsub.xy $vf6, $vf5, $vf7");
+                    VU0_OP("vnop");
+                    VU0_OP("vnop");
+                    VU0_OP("vnop");
+                    VU0_OP("vnop");
+                    VU0_OP("vnop");
+                    VU0_CFC2_NI(cflag, 16);
+                    if ((cflag & 0xC0) == 0) {
+                        VU0_ABM_FTOI4XY(w + 0x60, v2);
+                        pp->x = (*(int *)(w + 0x60) + e->h46) >> 4;
+                        pp->y = (*(int *)(w + 0x64) + e->h48) >> 4;
+                        pp->valid = 1;
+                    }
+                }
+            }
+        }
+    }
+    alpha = (int)(*(float *)((u8 *)lpamng + 0x115A4) * 128.0f) & 0xFF;
+    e = (Ent25F898 *)((u8 *)lpamng + 0x11090);
+    pp = pos;
+    n = 7;
+    i = 0;
+    func_00256650(0x8000000044, 0x42);
+    for (; n != 0; pp++, e++, i++, n--) {
+        if (e->f3C > 0.0f && pp->valid != 0) {
+            Pkt25F898 *p;
+            int x, y, x0, y0, dx, dw, dh;
+            u8 *q;
+            u8 *b2;
+            volatile u32 *madr;
+            int qwc;
+
+            p = D_006A3900[D_00327914 ^= 1];
+            p->tag[0] = 0x2026400000008004;
+            p->tag[1] = 0x51;
+            q = (u8 *)p->v[1];
+            VU0_ABM_FTOI4XY(q, vp);
+            x = p->v[1][0];
+            y = p->v[1][1];
+            p->v[3][0] = x + e->h46;
+            b2 = (u8 *)lpamng;
+            p->v[3][1] = y + e->h48;
+            p->v[5][0] = x;
+            p->v[5][1] = y + 0x10;
+            p->v[7][0] = x + e->h46;
+            p->v[7][1] = y + e->h48 + 0x10;
+            p->v[1][2] = p->v[3][2] = p->v[5][2] = p->v[7][2] = 0x7000;
+            p->v[1][3] = p->v[3][3] = p->v[5][3] = p->v[7][3] = 0;
+            p->v[0][3] = p->v[2][3] = p->v[4][3] = p->v[6][3] = alpha;
+            if (i == b2[0x1156C]) {
+                p->v[0][0] = p->v[4][0] = 0xA0;
+                p->v[0][1] = p->v[4][1] = 0x50;
+                p->v[0][2] = p->v[4][2] = 0;
+                p->v[2][0] = p->v[6][0] = 0x28;
+                p->v[2][1] = p->v[6][1] = 0x14;
+                p->v[2][2] = p->v[6][2] = 0;
+            } else {
+                p->v[0][0] = p->v[4][0] = 0x28;
+                p->v[0][1] = p->v[4][1] = 0;
+                p->v[0][2] = p->v[4][2] = 0xA0;
+                p->v[2][0] = p->v[6][0] = 0x14;
+                p->v[2][1] = p->v[6][1] = 0;
+                p->v[2][2] = p->v[6][2] = 0x28;
+            }
+            x0 = pp->x << 4;
+            dx = (e->h30 + e->h38) << 4;
+            dw = e->h34 << 4;
+            dh = e->h36 << 4;
+            p->v[1][0] = x0;
+            y0 = pp->y << 4;
+            p->v[1][1] = y0;
+            switch (e->b4E & 3) {
+            case 0:
+                QUAD(x0 + dx, y0 - dh, x0 + dw, x0 + dx + dw);
+                break;
+            case 1:
+                QUAD(x0 - dx, y0 - dh, x0 - dw, x0 - dx - dw);
+                break;
+            case 2:
+                QUAD(x0 - dx, y0 + dh, x0 - dw, x0 - dx - dw);
+                break;
+            case 3:
+                QUAD(x0 + dx, y0 + dh, x0 + dw, x0 + dx + dw);
+                break;
+            }
+            qwc = 9;
+            while (GIF_CHCR & 0x100) {
+            }
+            madr = (volatile u32 *)0x1000A010;
+            *(volatile u32 *)0x1000E010 = 4;
+            *madr = (u32)p | 0x80000000;
+            *(volatile u32 *)0x1000A020 = qwc;
+            GIF_CHCR = 0x100;
+        }
+    }
+    e = (Ent25F898 *)((u8 *)lpamng + 0x11090);
+    z4 = 0.0f;
+    n = 7;
+    pp = pos;
+    for (; n != 0; pp++, e++, n--) {
+        if (e->f3C > z4 && pp->valid != 0) {
+            if (FFXGetLang() == 0 && func_001BD360() == 0) {
+                func_002575A0(e->w2C, pp->x + e->h4A - 0x700, pp->y + e->h4C - 0x730);
+            } else {
+                func_00257630(e->w2C, pp->x + e->h4A - 0x700, pp->y + e->h4C - 0x730);
+            }
+        }
+    }
+    func_0025D7C8();
+}
+
+#undef QUAD
+
 
 extern u64 D_006F2D30;
 extern u8 D_0033B050[];

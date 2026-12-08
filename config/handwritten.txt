@@ -212,7 +212,6 @@ func_0025E950 mmi
 func_0025EDA0 cop2
 func_0025EFC0 mmi
 func_0025F2A0 cop2,mmi
-func_0025F898 cop2,mmi
 func_002600F8 mmi
 func_00260370 mmi
 func_00260A70 mmi
