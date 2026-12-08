@@ -88,4 +88,7 @@
 #define VU0_LQC2_IN1(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
 #define VU0_SQC2_IN1(vf, p, p1) __asm__ volatile("sqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
 
+/* GPR -> FPU raw bit move (mtc1) */
+#define MIPS_MTC1(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v))
+
 #endif /* VU0_H */

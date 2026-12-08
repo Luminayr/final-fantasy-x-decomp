@@ -1,5 +1,6 @@
 /* tu_021 0x113ff8-0x115e70: low; ~Ch (config/tu_map.tsv) */
 #include "common.h"
+#include "vu0.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -308,11 +309,9 @@ void func_00114910(float *x, float *y, float *z)
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_00114948(void) {
-    register u8 *saved_reg_gp __asm__("$28");
-    float f = (*(float *)((u8 *)(saved_reg_gp) + (-0x7D84)));
     D_0057F638 = 0.0f;
     D_0057F63C = 0.0f;
-    D_0057F634 = f;
+    D_0057F634 = 0.01f;
 }
 
 void func_00114968(Chr *chr, s32 v)
@@ -416,8 +415,514 @@ void Ch_ClothEnableGrav(Chr *chr, int v)
     *w = (*w & ~(1L << 32)) | ((u64)(v & 1) << 32);
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_113FF8", func_00114BA0);
-INCLUDE_RODATA("build/ee_asm/game/chr/ch_113FF8/rodata", jtbl_005699D0);
+/* Cloth VU0 helpers: one macro per instruction, no memory clobber (the original inline asm had none).
+ * DEBT(ORDER): the first instruction of each helper names every operand so they are all ready before it. */
+#define CL_LQC2_3(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2))
+#define CL_LQC2_2(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1))
+#define CL_LQC2_2V0(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "$2")
+#define CL_LQC2_2F(vf, p, p1, f) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "f"(f) : "$8")
+#define CL_LQC2(vf, p) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p))
+#define CL_SQC2(vf, p) __asm__ volatile("sqc2 $vf" #vf ", 0(%0)" : : "r"(p))
+
+static __inline__ void t1_add(void *dst, void *a, void *b)
+{
+    CL_LQC2_3(4, a, b, dst);
+    CL_LQC2(5, b);
+    VU0_OP("vadd.xyz $vf6, $vf4, $vf5");
+    CL_SQC2(6, dst);
+}
+
+static __inline__ void t1_sub(void *dst, void *a, void *b)
+{
+    CL_LQC2_3(4, a, b, dst);
+    CL_LQC2(5, b);
+    VU0_OP("vsub.xyz $vf6, $vf4, $vf5");
+    CL_SQC2(6, dst);
+}
+
+static __inline__ float t1_dot(void *a, void *b)
+{
+    register int r __asm__("$2"); /* DEBT(REG) */
+    float ret;
+
+    CL_LQC2_2V0(4, a, b);
+    CL_LQC2(5, b);
+    VU0_OP("vmul.xyz $vf5, $vf4, $vf5");
+    VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
+    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
+    VU0_QMFC2_NI(r, 5);
+    MIPS_MTC1(ret, r);
+    return ret;
+}
+
+static __inline__ void t1_scale(void *dst, void *src, float s)
+{
+    register int bits __asm__("$8"); /* DEBT(REG) */
+
+    CL_LQC2_2F(4, src, dst, s);
+    MIPS_MFC1(bits, s);
+    VU0_QMTC2_NI(5, bits);
+    VU0_OP("vmulx.xyz $vf6, $vf4, $vf5x");
+    CL_SQC2(6, dst);
+}
+
+
+/* DEBT(REG): dot product whose result register may not be $f0 (first use: the square root result takes $f0) */
+#define MIPS_MTC1_NF0(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v) : "$f0")
+static __inline__ float t1_dot_nf0(void *a, void *b)
+{
+    register int r __asm__("$2"); /* DEBT(REG) */
+    float ret;
+
+    CL_LQC2_2V0(4, a, b);
+    CL_LQC2(5, b);
+    VU0_OP("vmul.xyz $vf5, $vf4, $vf5");
+    VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
+    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
+    VU0_QMFC2_NI(r, 5);
+    MIPS_MTC1_NF0(ret, r);
+    return ret;
+}
+
+typedef struct ClothGrp {
+    s16 h0;
+    s16 h2;
+    float f4;
+    u16 *idx;
+    s16 *springs;
+    u8 pad10[2];
+    s8 b12;
+    s8 b13;
+    s16 *p14;
+    float f18;
+    s16 h1C;
+    s16 h1E;
+    struct { u8 pad0[0x10]; s16 h10; u8 pad12[0xE]; } *p20;
+} ClothGrp;
+
+typedef struct ClothInfoB {
+    u16 h0;
+    u8 pad2[0x16];
+    u16 group_count;
+    u8 pad1A[2];
+    ClothGrp *groups;
+} ClothInfoB;
+
+typedef struct ClothWorkB {
+    ClothInfoB *info;
+    s8 pad4[4];
+    ClothVert *src_verts;
+    ClothVert *dst_verts;
+    s8 pad10[0x10];
+    float f20, f24, f28;
+    u8 pad2C[4];
+} ClothWorkB;
+
+typedef struct ClothCol {
+    float f0;
+    float f4;
+    s16 h8;
+    s16 hA;
+    float fC;
+    u8 pad10[0x30];
+} ClothCol;
+
+typedef struct ClothHdrB {
+    u8 pad0[6];
+    u16 cloth_count;
+    u8 pad8[0x24];
+    u16 h2C;
+    u8 pad2E[2];
+    ClothCol *cols;
+} ClothHdrB;
+
+void func_001201B0(void *out, float a, float b);
+void func_002DCF00(void *a, void *b);
+void func_002DCF48(void *a, void *b);
+void func_002DCE08(void *out, void *m, void *in);
+
+#define CF(off, T) (*(T *)((u8 *)chr + (off)))
+#define SPR ((ClothVec4 *)0x70000000)
+#define BONE(n) ((u8 *)CF(0x320, u8 *) + (n) * 0x140 + 0x90)
+
+/* DEBT(TYPE): non-void (no value is produced): v0 stays live at the exit, which keeps the first flag test out of the delay slot */
+s32 func_00114BA0(Chr *chr)
+{
+    float m0[16];
+    float m1[16];
+    float m2[16];
+    float m3[16];
+    ClothVert v100;
+    ClothVert pad110;
+    ClothVert v120;
+    ClothVert pad130[2];
+    ClothVec4 v150;
+    ClothVec4 v160;
+    ClothVec4 v170;
+    ClothVec4 v180;
+    float pad190[16];
+    float scale, wind, f27, f25, f23, dist, f28, f24, f20, damp, len;
+    ClothWorkB *work;
+    ClothInfoB *info;
+    int repeat;
+    int soft;
+    int reset;
+    int total;
+    int has_plane;
+    ClothVert *wp;
+    int i, j, k, c;
+    ClothCol *col;
+    ClothVec4 *cw;
+    ClothVert *v;
+    /* DEBT(FAKE): three aliases of the scratchpad pointer, so that none is used often enough to be kept in a register
+     * (the address is rebuilt at each VU0 operation, as in the original) */
+    ClothVec4 *spa = (ClothVec4 *)0x70000000;
+    ClothVec4 *spb = (ClothVec4 *)0x70000000;
+    ClothVec4 *spc = (ClothVec4 *)0x70000000;
+    ClothVec4 *spd = (ClothVec4 *)0x70000000;
+    ClothVec4 *spe = (ClothVec4 *)0x70000000;
+    ClothVec4 *spf = (ClothVec4 *)0x70000000;
+
+    if (!((s32)(((s64)chr->flags << 11) >> 32) & 1)) {
+        return;
+    }
+    if (!((s32)(((s64)chr->flags << 10) >> 32) & 1)) {
+        return;
+    }
+    scale = *(float *)(CF(0x1D0, u8 *) + 0x3C);
+    if ((u32)(chr->u828.flags2 >> 35) & 1) {
+        chr->u828.flags2 &= ~(1UL << 34);
+    }
+    has_plane = (u32)(chr->u828.flags2 >> 35) & 1;
+    if ((u32)((u64)chr->flags >> 33) & 1) {
+        wind = chr->f818 * scale;
+        func_001201B0(&v120, chr->f810, chr->f814);
+    } else {
+        wind = D_0057F634 * scale;
+        func_001201B0(&v120, D_0057F638, D_0057F63C);
+    }
+    f27 = CF(0x820, float);
+    wp = &v100;
+    f25 = CF(0x824, float);
+    t1_sub(wp, &CF(0x690, float), &CF(0x6A0, float));
+    {
+        register float a __asm__("$f2") = CF(0x14, float); /* DEBT(REG) */
+
+        f23 = a - CF(0x24, float);
+    }
+    dist = sqrtf(t1_dot_nf0(wp, wp));
+    f28 = 0.0f;
+    if (func_001AEB80() != 0) {
+        chr->u828.flags2 &= ~(1UL << 34);
+        dist = 0.0f;
+        f24 = 17.0f;
+        f23 = 0.0f;
+        if (CF(0, u16) == 3 && (u32)(CF(0x738, s32) - 0x310B0) < 2) {
+            f25 = 0.0f;
+            f27 = 0.0f;
+        }
+        if (chr->u828.s.f828 != 0.0f) {
+            f28 = chr->u828.s.f828;
+        }
+    } else {
+        int far = (0.1f < dist) ? 1 : 0;
+        if (far) {
+            f24 = 3.4f;
+            if ((u32)(chr->u828.flags2 >> 33) & 1) {
+                f24 = 1.7f;
+            }
+        } else {
+            f24 = 0.3f;
+            if ((u32)(chr->u828.flags2 >> 33) & 1) {
+                f24 = 0.15f;
+            }
+        }
+    }
+    f20 = scale * scale;
+    chr->u828.flags2 &= ~(1UL << 33);
+    repeat = 0;
+    f23 *= f20;
+    reset = 0;
+    if (chr->h81C != 0 || f24 < dist || ((u32)(chr->u828.flags2 >> 34) & 1)) {
+        reset = 1;
+        repeat = chr->h81E;
+    }
+    chr->u828.flags2 &= ~(1UL << 34);
+    if (has_plane) {
+        CF(0x1C, float) = 1.0f;
+        v170.x = 0.0f;
+        v170.y = 0.0f;
+        v170.z = 0.0f;
+        v170.w = 1.0f;
+        func_002DCF00(m3, &CF(0x230, float));
+        {
+            ClothVec4 *p170;
+
+            func_001149F8((p170 = &v170, (u32)&v180), (u32)m3, (u32)&CF(0x80, float));
+            func_002DCE08(&v160, &CF(0x1F0, float), p170);
+        }
+    }
+    do {
+        for (i = 0; i < CF(0x1CC, ClothHdrB *)->cloth_count; i++) {
+            ClothVert *verts;
+
+            work = &CF(0x1C8, ClothWorkB *)[i];
+            info = work->info;
+            if (info->group_count == 0) {
+                continue;
+            }
+            func_002DCE38(m1, &CF(0x1F0, float), BONE(info->h0));
+            soft = chr->h81C == 0;
+            if ((s32)(((s64)chr->flags << 9) >> 32) & 1) {
+                v150.x = v150.y = v150.z = 0.0f;
+            } else {
+                v150.x = work->f20 - m1[12];
+                v150.y = work->f24 - m1[13];
+                v150.z = work->f28 - m1[14];
+                len = t1_dot(&v150, &v150);
+                len = sqrtf(len);
+                if (f24 < len) {
+                    soft = 0;
+                    reset = 1;
+                    repeat = chr->h81E;
+                    v150.x = v150.y = v150.z = 0.0f;
+                } else {
+                    len = len / 1.7f;
+                    v150.x *= f20;
+                    v150.y *= f20;
+                    v150.z *= f20;
+                    len = len * len;
+                    if (f28 != 0.0f) {
+                        if (chr->u828.s.f828 < len) {
+                            len = chr->u828.s.f828;
+                        }
+                    }
+                    if ((s32)(chr->u828.flags2 >> 32) & 1) {
+                        v150.y = (v150.y + f23) * f27;
+                    } else {
+                        v150.y = 0.0f;
+                    }
+                    {
+                        float t = f25 * len;
+
+                        v150.x *= t;
+                        v150.z *= t;
+                    }
+                }
+            }
+            work->f20 = m1[12];
+            work->f24 = m1[13];
+            work->f28 = m1[14];
+            func_002DCF48(m0, m1);
+            for (c = 0; c < CF(0x1CC, ClothHdrB *)->h2C; c++) {
+                col = &CF(0x1CC, ClothHdrB *)->cols[c];
+                cw = (ClothVec4 *)(CF(0x324, u8 *) + c * 0x60);
+
+                func_002DCE38(m2, &CF(0x1F0, float), BONE(col->hA));
+                if ((u32)((u16)col->h8 - 1) < 2) {
+                    func_001149F8((u32)(cw + 1), (u32)BONE(col->hA), (u32)((u8 *)col + 0x20));
+                }
+                func_002DCE08(SPR, m2, (u8 *)col + 0x10);
+                func_002DCE08(cw, m0, SPR);
+                cw->x *= f20;
+                cw->y *= f20;
+                cw->z *= f20;
+            }
+            if (has_plane) {
+                func_002DCE08(&v170, m0, &v160);
+                v170.x *= f20;
+                v170.y *= f20;
+                v170.z *= f20;
+            }
+            func_002DCF48(m3, BONE(info->h0));
+            verts = work->dst_verts;
+            for (j = 0; j < info->group_count; j++) {
+                ClothGrp *grp = &info->groups[j];
+                u16 *idx;
+                s16 *sp;
+                int type;
+
+                damp = 0.0f;
+                if (soft) {
+                    damp = grp->f18;
+                }
+                {
+                    int r = func_002EFD78() % 1000;
+
+                    v100 = v120;
+                    len = (float)r * wind;
+                    v100.x = v100.x * len + v150.x;
+                    v100.y = v100.y * len + v150.y;
+                    v100.z = v100.z * len + v150.z;
+                }
+                if (reset) {
+                    v100.y = scale * 100.0f * 1000.0f;
+                } else {
+                    v100.y = v100.y + grp->f4 * scale;
+                }
+                v100.y = v100.y + grp->f4 * scale;
+                k = 0;
+                func_001149F8((u32)wp, (u32)m0, (u32)wp);
+                for (; k < grp->b13; k++) {
+                    func_002DCE38(m2, m3, BONE(grp->p20[k].h10));
+                    func_002DCE08(&verts[grp->h1C + k], m2, &grp->p20[k]);
+                }
+                total = grp->h1C + grp->b13;
+                idx = grp->idx;
+                for (k = 0; k < grp->h0; k++) {
+                    verts[k] = work->src_verts[*idx++];
+                }
+                if (soft) {
+                    for (k = grp->h0; k < grp->h1C; k++) {
+                        verts[k].x += v100.x + verts[k + total].x;
+                        verts[k].y += v100.y + verts[k + total].y;
+                        verts[k].z += v100.z + verts[k + total].z;
+                    }
+                } else {
+                    for (k = grp->h0; k < grp->h1C; k++) {
+                        verts[k].x += v100.x;
+                        verts[k].y += v100.y;
+                        verts[k].z += v100.z;
+                    }
+                }
+                sp = grp->springs;
+                while ((type = *sp) != 0) {
+                    int n = sp[1];
+
+                    sp += 6;
+
+                    switch (type) {
+                    case 1:
+                        func_00113FF8((ClothSpring *)sp, n, (ClothVec4 *)verts);
+                        break;
+                    case 2:
+                        func_00114120((ClothSpring *)sp, n, (ClothVec4 *)verts);
+                        break;
+                    case 3:
+                        func_00114270((ClothSpring *)sp, n, (ClothVec4 *)verts);
+                        break;
+                    case 4:
+                        func_00114398((ClothSpring *)sp, n, (ClothVec4 *)verts);
+                        break;
+                    case 5:
+                        func_001144E8((ClothSpring *)sp, n, (ClothVec4 *)verts);
+                        break;
+                    case 6:
+                        func_00114600((ClothSpring *)sp, n, (ClothVec4 *)verts);
+                        break;
+                    }
+                    sp = (s16 *)((ClothSpring *)sp + n);
+                }
+                for (k = grp->h0; k < grp->h1C - grp->h1E; k++) {
+                    ClothVert *vel, *prev;
+
+                    v = &verts[k];
+
+                    for (c = 0; c < grp->b12; c++) {
+                        int ci = grp->p14[c];
+
+                        col = &CF(0x1CC, ClothHdrB *)->cols[ci];
+                        cw = (ClothVec4 *)(CF(0x324, u8 *) + ci * 0x60);
+
+                        if (col->h8 == 0) {
+                            t1_sub(spa, v, cw);
+                            len = t1_dot(spa, spa);
+                            if (len < col->f4) {
+                                len = sqrtf(len);
+                                spd->x /= len;
+                                spd->y /= len;
+                                spd->z /= len;
+                                spd->x *= col->f0 - len;
+                                spd->y *= col->f0 - len;
+                                spd->z *= col->f0 - len;
+                                v->x += spd->x;
+                                v->y += spd->y;
+                                v->z += spd->z;
+                            }
+                        } else if (col->h8 == 2) {
+                            ClothVec4 v1D0;
+                            register float d __asm__("$f0"); /* DEBT(REG) */
+                            float e;
+
+                            t1_sub(&v1D0, v, cw);
+                            d = t1_dot(&v1D0, cw + 1);
+                            t1_scale(spb, cw + 1, d);
+                            t1_sub(spb, &v1D0, spb);
+                            e = t1_dot(spb, spb);
+                            d = d * col->fC;
+                            len = e + d * d;
+                            if (len < col->f4) {
+                                len = col->f0 / sqrtf(len);
+                                t1_scale(spb, &v1D0, len);
+                                t1_add(v, cw, spb);
+                            }
+                        } else if (col->h8 == 1) {
+                            t1_sub(spc, v, cw);
+                            len = t1_dot(spc, cw + 1);
+                            if (len < 0.0f) {
+                                len = len * 1.2f;
+                                t1_scale(spc, cw + 1, len);
+                                t1_sub(v, v, spc);
+                            }
+                        }
+                    }
+                    if (has_plane) {
+                        spe->x = v->x - v170.x;
+                        spe->y = v->y - v170.y;
+                        spe->z = v->z - v170.z;
+                        len = spe->x * v180.x + spe->y * v180.y + spe->z * v180.z;
+                        if (len < 0.0f) {
+                            len *= 1.2f;
+                            v->x -= len * v180.x;
+                            v->y -= len * v180.y;
+                            v->z -= len * v180.z;
+                        }
+                    }
+                    vel = v + total;
+                    prev = vel + total;
+                    v->w = 1.0f;
+                    work->src_verts[*idx] = *v;
+                    vel->x = (v->x - prev->x) * damp;
+                    vel->y = (v->y - prev->y) * damp;
+                    vel->z = (v->z - prev->z) * damp;
+                    *prev = *v;
+                    idx++;
+                }
+                for (; k < grp->h1C; k++) {
+                    ClothVert *vel, *prev;
+
+                    v = &verts[k];
+
+                    if (has_plane) {
+                        spf->x = v->x - v170.x;
+                        spf->y = v->y - v170.y;
+                        spf->z = v->z - v170.z;
+                        len = spf->x * v180.x + spf->y * v180.y + spf->z * v180.z;
+                        if (len < 0.0f) {
+                            len *= 1.2f;
+                            v->x -= len * v180.x;
+                            v->y -= len * v180.y;
+                            v->z -= len * v180.z;
+                        }
+                    }
+                    vel = v + total;
+                    prev = vel + total;
+                    v->w = 1.0f;
+                    work->src_verts[*idx] = *v;
+                    vel->x = (v->x - prev->x) * damp;
+                    vel->y = (v->y - prev->y) * damp;
+                    vel->z = (v->z - prev->z) * damp;
+                    *prev = *v;
+                    idx++;
+                }
+                verts += total * 3;
+            }
+        }
+        reset = 0;
+    } while (repeat-- != 0);
+    chr->h81C = 0;
+    chr->flags &= ~0x800000;
+}
 
 void func_00115DF0(u32 a0, u32 a1, u32 a2)
 {
