@@ -336,10 +336,10 @@ void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128
     e = out + 0x30;
     ent = mdc + 0x10;
     for (i = 0; i < *(u16 *)(mdc + 4); i++, ent += 0x10) {
-        register u8 *obj __asm__("$2");
-        register s32 w8 __asm__("$3");
+        u8 *obj;
+        s32 w8;
         /* DEBT(REG): record type byte, loaded ahead of the loop branches */
-        register u8 c __asm__("$3");
+        u8 c;
         u8 *vtx;
         u8 *h;
         u8 *t;
@@ -353,8 +353,8 @@ void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128
         w8 = *(s32 *)(obj + 8);
         h = obj + 0x20;
         {
-            register s32 b __asm__("$4") = *(s8 *)(h + 1);
-            register s32 term __asm__("$2");
+            s32 b = *(s8 *)(h + 1);
+            s32 term;
             vtx = (u8 *)w8 + (s32)obj;
             term = -1;
             c = *(u8 *)(h + 1);
@@ -366,7 +366,7 @@ void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128
             int n;
             int tot;
             int j;
-            register s32 sc __asm__("$2");
+            s32 sc;
 
             sc = (s8)c;
             if (sc != 0x10) {
@@ -401,14 +401,14 @@ void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128
                     VU0_SQC2(30, 0x50, e);
                     {
                         /* DEBT(REG): float registers of the centroid computation */
-                        register float x0 __asm__("$f6"), y0 __asm__("$f7"), z0 __asm__("$f11");
-                        register float x1 __asm__("$f8"), y1 __asm__("$f9"), z1 __asm__("$f10");
-                        register float x2 __asm__("$f4"), y2 __asm__("$f5"), z2 __asm__("$f3");
-                        register float cx __asm__("$f0"), cy __asm__("$f1"), cz __asm__("$f2");
+                        float x0, y0, z0;
+                        float x1, y1, z1;
+                        float x2, y2, z2;
+                        register float cx, cy, cz __asm__("$f2");
                         float *p;
                         register int i0 __asm__("$5");
-                        register int i1 __asm__("$2");
-                        register int i2 __asm__("$3");
+                        int i1;
+                        int i2;
 
                         i0 = *(s16 *)(t + 0);
                         i1 = *(s16 *)(t + 2);
@@ -511,8 +511,8 @@ void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128
             }
             h = t;
             {
-                register s32 term __asm__("$4") = -1;
-                register s32 b __asm__("$2") = *(s8 *)(h + 1);
+                s32 term = -1;
+                s32 b = *(s8 *)(h + 1);
                 c = *(u8 *)(h + 1);
                 if (b != term) {
                     goto top;
