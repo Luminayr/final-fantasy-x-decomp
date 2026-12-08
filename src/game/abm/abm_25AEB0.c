@@ -1284,15 +1284,14 @@ void func_0025D050(void)
                     VU0_ABM_DIST2(bits, pos, c);
                 }
                 if (*(float *)&bits < r2) {
-                    register int q __asm__("$2"); /* DEBT(REG) */
-                    register int q2 __asm__("$3"); /* DEBT(REG) */
+                    int q;
                     float l;
+
                     param.f00 = 0x44;
                     VU0_ABM_SQRT(q, bits);
-                    MIPS_MTC1(l, q);
+                    l = *(float *)&q;
                     l *= rinv;
-                    MIPS_MFC1(q2, l);
-                    VU0_ABM_FTOI0(d, q2);
+                    VU0_ABM_FTOI0(d, l);
                     if (d < 0x4000) {
                         register int k14 __asm__("$2") = 0x14000; /* DEBT(REG) */
                         d = k14 - (d << 2);

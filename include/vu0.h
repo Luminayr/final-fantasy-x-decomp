@@ -291,8 +291,8 @@
  *   VU0_ABM_PACK_XY_OFS(dst, rec, o)   dst = ((float)(rec->x + o->x), (float)(rec->y + o->y), 0, 1) from s16 pairs
  *   VU0_ABM_DIST2(out, a, b)           out = raw float bits of |b - a|^2 (xyz)
  *   VU0_ABM_SQRT(out, in)              out = raw float bits of sqrt(in) (.word = vsqrt Q, $vf2x)
- *   VU0_ABM_FTOI0(out, in)             out = (int)in, in given as raw float bits
- * DEBT(REG): the two PACK blocks use $t0-$t3 as scratch, as the original blocks do. */
+ *   VU0_ABM_FTOI0(out, in)             out = (int)in, in a float (its bits go through $v1 for qmtc2)
+ * DEBT(REG): the two PACK blocks use $t0-$t3 as scratch and FTOI0 uses $v1, as the original blocks do. */
 #define VU0_ABM_MUL_MATRIX(dst, m, a) \
     __asm__ volatile( \
         "lqc2 $vf28, 0x0(%1)\n\tlqc2 $vf29, 0x10(%1)\n\tlqc2 $vf30, 0x20(%1)\n\tlqc2 $vf31, 0x30(%1)\n\t" \
@@ -334,7 +334,8 @@
         "qmtc2.ni %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2.ni %0, $vf2" \
         : "=r"(out) : "r"(in))
 #define VU0_ABM_FTOI0(out, in) \
-    __asm__ volatile("qmtc2.ni %1, $vf4\n\tvftoi0.x $vf4, $vf4\n\tqmfc2.ni %0, $vf4" : "=r"(out) : "r"(in))
+    __asm__ volatile("mfc1 $3, %1\n\tqmtc2.ni $3, $vf4\n\tvftoi0.x $vf4, $vf4\n\tqmfc2.ni %0, $vf4" \
+                     : "=r"(out) : "f"(in) : "$3")
 /*   VU0_ABM_XFORM_XY4(dst, src)        dst = M * ((float)src->x / 16, (float)src->y / 16, 0, 1), src two s16, M the
  *                                      matrix already loaded in $vf28-$vf31
  *   VU0_ABM_PACK_XY_FIX12(dst, src)    dst = ((float)src->x / 4096, (float)src->y / 4096, 0, 1), src two s16
