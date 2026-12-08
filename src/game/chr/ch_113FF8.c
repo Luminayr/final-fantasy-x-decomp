@@ -415,74 +415,8 @@ void Ch_ClothEnableGrav(Chr *chr, int v)
     *w = (*w & ~(1L << 32)) | ((u64)(v & 1) << 32);
 }
 
-/* Cloth VU0 helpers: one macro per instruction, no memory clobber (the original inline asm had none).
- * DEBT(ORDER): the first instruction of each helper names every operand so they are all ready before it. */
-#define CL_LQC2_3(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2))
-#define CL_LQC2_2(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1))
-#define CL_LQC2_2V0(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "$2")
-#define CL_LQC2_2F(vf, p, p1, f) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "f"(f) : "$8")
-#define CL_LQC2(vf, p) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p))
-#define CL_SQC2(vf, p) __asm__ volatile("sqc2 $vf" #vf ", 0(%0)" : : "r"(p))
-
-static __inline__ void t1_add(void *dst, void *a, void *b)
-{
-    CL_LQC2_3(4, a, b, dst);
-    CL_LQC2(5, b);
-    VU0_OP("vadd.xyz $vf6, $vf4, $vf5");
-    CL_SQC2(6, dst);
-}
-
-static __inline__ void t1_sub(void *dst, void *a, void *b)
-{
-    CL_LQC2_3(4, a, b, dst);
-    CL_LQC2(5, b);
-    VU0_OP("vsub.xyz $vf6, $vf4, $vf5");
-    CL_SQC2(6, dst);
-}
-
-static __inline__ float t1_dot(void *a, void *b)
-{
-    register int r __asm__("$2"); /* DEBT(REG) */
-    float ret;
-
-    CL_LQC2_2V0(4, a, b);
-    CL_LQC2(5, b);
-    VU0_OP("vmul.xyz $vf5, $vf4, $vf5");
-    VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
-    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
-    VU0_QMFC2_NI(r, 5);
-    MIPS_MTC1(ret, r);
-    return ret;
-}
-
-static __inline__ void t1_scale(void *dst, void *src, float s)
-{
-    register int bits __asm__("$8"); /* DEBT(REG) */
-
-    CL_LQC2_2F(4, src, dst, s);
-    MIPS_MFC1(bits, s);
-    VU0_QMTC2_NI(5, bits);
-    VU0_OP("vmulx.xyz $vf6, $vf4, $vf5x");
-    CL_SQC2(6, dst);
-}
 
 
-/* DEBT(REG): dot product whose result register may not be $f0 (first use: the square root result takes $f0) */
-#define MIPS_MTC1_NF0(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v) : "$f0")
-static __inline__ float t1_dot_nf0(void *a, void *b)
-{
-    register int r __asm__("$2"); /* DEBT(REG) */
-    float ret;
-
-    CL_LQC2_2V0(4, a, b);
-    CL_LQC2(5, b);
-    VU0_OP("vmul.xyz $vf5, $vf4, $vf5");
-    VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
-    VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
-    VU0_QMFC2_NI(r, 5);
-    MIPS_MTC1_NF0(ret, r);
-    return ret;
-}
 
 typedef struct ClothGrp {
     s16 h0;
@@ -574,14 +508,7 @@ s32 func_00114BA0(Chr *chr)
     ClothCol *col;
     ClothVec4 *cw;
     ClothVert *v;
-    /* DEBT(FAKE): three aliases of the scratchpad pointer, so that none is used often enough to be kept in a register
-     * (the address is rebuilt at each VU0 operation, as in the original) */
-    ClothVec4 *spa = (ClothVec4 *)0x70000000;
-    ClothVec4 *spb = (ClothVec4 *)0x70000000;
-    ClothVec4 *spc = (ClothVec4 *)0x70000000;
-    ClothVec4 *spd = (ClothVec4 *)0x70000000;
-    ClothVec4 *spe = (ClothVec4 *)0x70000000;
-    ClothVec4 *spf = (ClothVec4 *)0x70000000;
+    ClothVec4 *spr = (ClothVec4 *)0x70000000;
 
     if (!((s32)(((s64)chr->flags << 11) >> 32) & 1)) {
         return;
@@ -604,13 +531,9 @@ s32 func_00114BA0(Chr *chr)
     f27 = CF(0x820, float);
     wp = &v100;
     f25 = CF(0x824, float);
-    t1_sub(wp, &CF(0x690, float), &CF(0x6A0, float));
-    {
-        register float a __asm__("$f2") = CF(0x14, float); /* DEBT(REG) */
-
-        f23 = a - CF(0x24, float);
-    }
-    dist = sqrtf(t1_dot_nf0(wp, wp));
+    vu0_sub(wp, &CF(0x690, float), &CF(0x6A0, float));
+    f23 = CF(0x14, float) - CF(0x24, float);
+    dist = sqrtf(vu0_dot(wp, wp));
     f28 = 0.0f;
     if (func_001AEB80() != 0) {
         chr->u828.flags2 &= ~(1UL << 34);
@@ -679,7 +602,7 @@ s32 func_00114BA0(Chr *chr)
                 v150.x = work->f20 - m1[12];
                 v150.y = work->f24 - m1[13];
                 v150.z = work->f28 - m1[14];
-                len = t1_dot(&v150, &v150);
+                len = vu0_dot(&v150, &v150);
                 len = sqrtf(len);
                 if (f24 < len) {
                     soft = 0;
@@ -825,52 +748,52 @@ s32 func_00114BA0(Chr *chr)
                         cw = (ClothVec4 *)(CF(0x324, u8 *) + ci * 0x60);
 
                         if (col->h8 == 0) {
-                            t1_sub(spa, v, cw);
-                            len = t1_dot(spa, spa);
+                            vu0_sub(spr, v, cw);
+                            len = vu0_dot(spr, spr);
                             if (len < col->f4) {
                                 len = sqrtf(len);
-                                spd->x /= len;
-                                spd->y /= len;
-                                spd->z /= len;
-                                spd->x *= col->f0 - len;
-                                spd->y *= col->f0 - len;
-                                spd->z *= col->f0 - len;
-                                v->x += spd->x;
-                                v->y += spd->y;
-                                v->z += spd->z;
+                                spr->x /= len;
+                                spr->y /= len;
+                                spr->z /= len;
+                                spr->x *= col->f0 - len;
+                                spr->y *= col->f0 - len;
+                                spr->z *= col->f0 - len;
+                                v->x += spr->x;
+                                v->y += spr->y;
+                                v->z += spr->z;
                             }
                         } else if (col->h8 == 2) {
                             ClothVec4 v1D0;
-                            register float d __asm__("$f0"); /* DEBT(REG) */
+                            float d;
                             float e;
 
-                            t1_sub(&v1D0, v, cw);
-                            d = t1_dot(&v1D0, cw + 1);
-                            t1_scale(spb, cw + 1, d);
-                            t1_sub(spb, &v1D0, spb);
-                            e = t1_dot(spb, spb);
+                            vu0_sub(&v1D0, v, cw);
+                            d = vu0_dot(&v1D0, cw + 1);
+                            vu0_scale(spr, cw + 1, d);
+                            vu0_sub(spr, &v1D0, spr);
+                            e = vu0_dot(spr, spr);
                             d = d * col->fC;
                             len = e + d * d;
                             if (len < col->f4) {
                                 len = col->f0 / sqrtf(len);
-                                t1_scale(spb, &v1D0, len);
-                                t1_add(v, cw, spb);
+                                vu0_scale(spr, &v1D0, len);
+                                vu0_add(v, cw, spr);
                             }
                         } else if (col->h8 == 1) {
-                            t1_sub(spc, v, cw);
-                            len = t1_dot(spc, cw + 1);
+                            vu0_sub(spr, v, cw);
+                            len = vu0_dot(spr, cw + 1);
                             if (len < 0.0f) {
                                 len = len * 1.2f;
-                                t1_scale(spc, cw + 1, len);
-                                t1_sub(v, v, spc);
+                                vu0_scale(spr, cw + 1, len);
+                                vu0_sub(v, v, spr);
                             }
                         }
                     }
                     if (has_plane) {
-                        spe->x = v->x - v170.x;
-                        spe->y = v->y - v170.y;
-                        spe->z = v->z - v170.z;
-                        len = spe->x * v180.x + spe->y * v180.y + spe->z * v180.z;
+                        spr->x = v->x - v170.x;
+                        spr->y = v->y - v170.y;
+                        spr->z = v->z - v170.z;
+                        len = spr->x * v180.x + spr->y * v180.y + spr->z * v180.z;
                         if (len < 0.0f) {
                             len *= 1.2f;
                             v->x -= len * v180.x;
@@ -894,10 +817,10 @@ s32 func_00114BA0(Chr *chr)
                     v = &verts[k];
 
                     if (has_plane) {
-                        spf->x = v->x - v170.x;
-                        spf->y = v->y - v170.y;
-                        spf->z = v->z - v170.z;
-                        len = spf->x * v180.x + spf->y * v180.y + spf->z * v180.z;
+                        spr->x = v->x - v170.x;
+                        spr->y = v->y - v170.y;
+                        spr->z = v->z - v170.z;
+                        len = spr->x * v180.x + spr->y * v180.y + spr->z * v180.z;
                         if (len < 0.0f) {
                             len *= 1.2f;
                             v->x -= len * v180.x;
