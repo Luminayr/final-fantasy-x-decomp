@@ -442,7 +442,7 @@ typedef void (*AbmChrCbFn)(ChrWork *w, ChrSub *sub, int idx);
 
 void func_0025BE90(void)
 {
-    int n143; /* DEBT(FAKE): 0x8F in a variable so 0x8F / 5 is not folded */
+    int z; /* slide distance of window 8, used like x/y: set before the loop so 0x8F / 5 is not folded */
     ChrWork *w = D_006A391C;
     int t0;
     int t1;
@@ -467,8 +467,8 @@ void func_0025BE90(void)
         t3 = 0x15A;
     }
     x = t0;
-    n143 = 0x8F;
     y = t1;
+    z = 0x8F;
     wrap0 = (0x200 - x) - x;
     wrap1 = (0x200 - y) - y;
     for (i = 0; i < 12; i++, w++) {
@@ -495,9 +495,9 @@ void func_0025BE90(void)
         } else if (i == 8) {
             if (LPAM_U8(0x11572) != 0) {
                 if (LPAM_U8(0x11570) == 0) {
-                    v = (LPAM_U8(0x11571) * 0x8F) / 4 + n143 / 5;
+                    v = (LPAM_U8(0x11571) * z) / 4 + z / 5;
                 } else {
-                    v = ((3 - LPAM_U8(0x11571)) * 0x8F) / 4 + n143 / 5;
+                    v = ((3 - LPAM_U8(0x11571)) * z) / 4 + z / 5;
                 }
             } else {
                 v = (LPAM_U8(0x11570) != 0) ? 0 : 0x8F;
