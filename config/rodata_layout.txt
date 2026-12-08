@@ -124,6 +124,8 @@ jtbl jtbl_0056D0A0 game/yi/yi_184EA0 0x56d0a0
 piece piece_0056D100 0x56d100
 jtbl jtbl_0056D120 game/yi/yi_187260 0x56d120
 piece piece_0056D140 0x56d140
+piece piece_0056D150 0x56d150
+piece piece_0056D190 0x56d190
 jtbl jtbl_0056D1B0 game/yi/yi_18B680 0x56d1b0
 piece piece_0056D1D0 0x56d1d0
 jtbl jtbl_0056D2A0 game/yi/yi_18B680 0x56d2a0
