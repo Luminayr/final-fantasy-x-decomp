@@ -281,7 +281,7 @@ void op_oef2_texture_load(void *p, int flag)
 
     if (t->w14 == 0) {
         /* debug register dump to the scratchpad (one instruction per macro) */
-        register u32 *dump __asm__("$2") = (u32 *)0x70003F00;
+        u32 *dump = (u32 *)0x70003F00;
         MIPS_SW_REG(0, 0x0, dump);
         MIPS_SW_REG(2, 0x8, dump);
         MIPS_SW_REG(3, 0xC, dump);
