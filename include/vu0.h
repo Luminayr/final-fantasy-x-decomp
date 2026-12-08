@@ -250,4 +250,25 @@
 #define RC_VEC4_FTOI4(d, a) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tvftoi4.xyzw $vf31, $vf31\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
+/* Tier 1.5: dst.xyz = a.xyz + (b.xyz - a.xyz) * t.x * (1/256), one straight-line block.
+ * The 12 result bytes are stored through a GPR (qmfc2 + sd, pextuw + sw), as in the original.
+ * DEBT(REG): the scratch GPR (constant, then result) is $v0 as in the original block, which also declares $v1 as
+ * scratch (clobber list); the pointers are compiler-chosen. */
+#define VU0_LERP3_256(dst, a, b, t) \
+    __asm__ volatile( \
+        "lui $2, 0x3B80\n" \
+        "lqc2 $vf20, 0(%3)\n" \
+        "lqc2 $vf22, 0(%1)\n" \
+        "lqc2 $vf23, 0(%2)\n" \
+        "qmtc2.ni $2, $vf31\n" \
+        "vsub.xyz $vf30, $vf23, $vf22\n" \
+        "vmulx.xyz $vf30, $vf30, $vf20x\n" \
+        "vmulx.xyz $vf30, $vf30, $vf31x\n" \
+        "vadd.xyz $vf30, $vf30, $vf22\n" \
+        "qmfc2.ni $2, $vf30\n" \
+        "sd $2, 0(%0)\n" \
+        "pextuw $2, $0, $2\n" \
+        "sw $2, 8(%0)" \
+        : : "r"(dst), "r"(a), "r"(b), "r"(t) : "$2", "$3", "memory")
+
 #endif /* VU0_H */
