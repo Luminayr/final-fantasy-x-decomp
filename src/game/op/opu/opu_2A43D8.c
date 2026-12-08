@@ -431,7 +431,116 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A43D8", opu_part_run);
+#include "vu0.h"
+
+extern int D_003F3950;
+extern float D_006A3BB0_f[4] __asm__("D_006A3BB0");
+void pppSetMatrix_p(void *) __asm__("pppSetMatrix");
+
+/* inlined op_m_copy: four quads loaded, then stored */
+#define OPU_PART_M_COPY(d, s) \
+    { \
+        u_long128 q0, q1, q2, q3; \
+        q0 = ((volatile u_long128 *)(s))[0]; \
+        q1 = ((volatile u_long128 *)(s))[1]; \
+        q2 = ((volatile u_long128 *)(s))[2]; \
+        q3 = ((volatile u_long128 *)(s))[3]; \
+        ((volatile u_long128 *)(d))[0] = q0; \
+        ((volatile u_long128 *)(d))[1] = q1; \
+        ((volatile u_long128 *)(d))[2] = q2; \
+        ((volatile u_long128 *)(d))[3] = q3; \
+    }
+
+u16 *opu_part_run(ScriptThread *th, u16 *pc)
+{
+    u8 *sub = (u8 *)th->sub;
+    u8 *p;
+    u8 *e;
+    float *f = (float *)th;
+    s8 r;
+    void *loc;
+    register u8 *base __asm__("$3"); /* DEBT(REG) */
+
+    if (sub[0xBB] == 3) {
+        if (*(s16 *)((u8 *)th + 0x212) != 0) {
+            D_006A3BC4 = -1;
+        } else {
+            D_006A3BC4 = 0;
+        }
+        D_006A3BB0_f[0] = 1.0f;
+        D_006A3BB0_f[1] = 1.0f;
+        D_006A3BB0_f[2] = 1.0f;
+        D_006A3BB0_f[3] = 1.0f;
+        p = *(u8 **)(sub + 0xBC);
+        if (owu_chr_drawoff_back[sub[0x18]] & sub[0xB3]) {
+            *(u16 *)(p + 0x70) = 0;
+            *(u16 *)(p + 0x72) = 0;
+            *(u16 *)(p + 0x74) = 0;
+            *(u16 *)(p + 0x76) = 0;
+        } else {
+            u8 *c = sub + 0xC8;
+            *(u16 *)(p + 0x70) = c[0] << 5;
+            *(u16 *)(p + 0x72) = c[1] << 5;
+            *(u16 *)(p + 0x74) = c[2] << 5;
+            *(u16 *)(p + 0x76) = c[3] << 5;
+        }
+        base = *(u8 **)(sub + 0xD0);
+        e = base + (sub[0xD4] * 16 + 0x20);
+        *(float *)(p + 0x40) = *(float *)(sub + 0x90);
+        *(float *)(p + 0x44) = *(float *)(sub + 0x94);
+        *(float *)(p + 0x48) = *(float *)(sub + 0x98);
+        *(float *)(p + 0x4C) = 1.0f;
+        f[0] = *(float *)(sub + 0x30) * 16.0f;
+        f[1] = *(float *)(sub + 0x34) * 16.0f;
+        f[2] = *(float *)(sub + 0x38) * 16.0f;
+        f[3] = 1.0f;
+        {
+            register u8 *q __asm__("$3") = p + 0x50; /* DEBT(REG) */
+            if (*(u16 *)(sub + 0xC0) & 1) {
+                f[1] = -f[1];
+            }
+            VU0_LQC2(31, 0, th);
+            VU0_OP("vftoi0.xyzw $vf31, $vf31");
+            VU0_SQC2(31, 0, q);
+        }
+        func_002DD068(p + 0x60, e, *(float *)(sub + 0xDC) * *(float *)(sub + 0x3C) * 0.00390625f);
+        pppSetMatrix_p(p);
+        loc = opus_local_get(th, (ScriptSub *)sub);
+        op_m_copy(D_006A3970, loc);
+        if (sub[0x19] & 0x80) {
+            /* DEBT(REG): pointer registers of the inlined 4-quad copy */
+            register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050;
+            register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70;
+            __asm__ volatile("" : : "r"(cp), "r"(cq));
+            OPU_PART_M_COPY(cq, cp);
+        } else {
+            register u_long128 *cq __asm__("$7") = (u_long128 *)((u8 *)th + 0x2C0);
+            register u_long128 *cp __asm__("$6") = (u_long128 *)D_006A3A70;
+            __asm__ volatile("" : "+r"(cq) : "r"(cp));
+            OPU_PART_M_COPY(cp, cq);
+        }
+        func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
+        func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
+        if (sub[0xB2] & 1) {
+            D_006A3BCC = (u8 *)D_003F3950;
+        } else {
+            D_006A3BCC = *(u8 **)((u8 *)th + 0x354);
+        }
+        r = (*(int (**)(void *))(*(u8 **)((u8 *)th + 0x350) + 0x48))(th->sub);
+        if (sub[0xB2] & 1) {
+            D_003F3950 = (int)D_006A3BCC;
+        } else {
+            *(u8 **)((u8 *)th + 0x354) = D_006A3BCC;
+        }
+        if (r == 0) {
+            goto next;
+        }
+    }
+    return (u16 *)((u8 *)pc + (s16)pc[1]);
+next:
+    return pc + 2;
+}
+
 
 int opu_part_kill(V6Obj *o, int b)
 {
