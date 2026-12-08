@@ -761,7 +761,634 @@ done:
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anm_yodare);
+extern u8 _yod_drawoff[] __asm__("owu_chr_drawoff_back");
+void _yod_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
+void _yod_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
+void _yod_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
+void _yod_op_m_copy(void *a, void *b) __asm__("op_m_copy");
+u8 *_yod_func_002CD590(u32 a, void *b) __asm__("func_002CD590");
+u8 *_yod_opus_no_get(void *o, void *sub, s32 id) __asm__("opus_no_get");
+float _yod_MsGetChrGround(s32 id) __asm__("MsGetChrGround");
+
+/* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use */
+typedef struct {
+    u8 *b;
+    u8 *other;
+    u8 *dst;
+    u8 *pkt;
+    void *l;
+    s32 j;
+    u8 *m40;
+    s32 n;
+    s32 s7;
+} YodSpill;
+/* DEBT(FAKE): volatile read of a spill slot (reload at this use) */
+#define YOD_V(T, x) (*(T volatile *)&(x))
+/* DEBT(ORDER): empty asm statement, a scheduling barrier */
+#define YOD_SEQ() __asm__ volatile("")
+/* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
+#define YOD_MEM() __asm__ volatile("" : : : "memory")
+/* DEBT(FAKE): assembler directives only (no instruction). The original asm blocks were written in noreorder mode:
+ * no nop between an FPU compare and its branch, and a `b` with the `vdiv` of the other path in its delay slot. */
+#define YOD_NOREORDER() __asm__ volatile(".set noreorder")
+#define YOD_REORDER() __asm__ volatile(".set reorder")
+/* DEBT(FAKE): one union type for the type-punned accesses the original does not disambiguate */
+typedef union {
+    s16 h;
+    u8 *p;
+} YodAny;
+
+void opp_anm_yodare(u8 *th_, u8 *b_)
+{
+    YodSpill sp;
+    /* DEBT(REG): long-lived values pinned to the registers of the original */
+    register u8 *th __asm__("$17") = th_;
+    register u8 *sub __asm__("$21");
+    register u8 *res __asm__("$23");
+    register u8 *s3 __asm__("$19");
+    register u8 *base __asm__("$16");
+    register u8 *m100 __asm__("$16");
+    register u8 *w __asm__("$18");
+    register s32 n0 __asm__("$20");
+    register u8 *m2C0 __asm__("$20");
+    register u32 idx __asm__("$22");
+    s32 i; /* not pinned: $30 liveness is not tracked for explicit register variables */
+    register float lim __asm__("$f20");
+    register float t __asm__("$f21");
+    register float dt __asm__("$f22");
+    register float f3 __asm__("$f3");
+    register u32 a2 __asm__("$6");
+    register u32 a1 __asm__("$5");
+    register u8 *pB0 __asm__("$4");
+    register u8 *rv __asm__("$2");
+    register float big __asm__("$f0");
+
+    sub = *(u8 **)(th + 0x220);
+    sp.b = b_;
+    {
+        register u32 m __asm__("$5") = sub[0xB3];
+        register u32 ix __asm__("$3") = sub[0x18];
+        register u8 *tb __asm__("$4");
+        MIPS_LUI_HI(tb, owu_chr_drawoff_back);
+        MIPS_ADDIU_LO(tb, tb, owu_chr_drawoff_back);
+        if (*(u8 *)(ix + (u32)tb) & m) {
+            return;
+        }
+    }
+    YOD_MEM();
+    {
+        register s32 id __asm__("$6") = *(s16 *)(sub + 0xA8);
+        register u8 *a1v __asm__("$5");
+        __asm__ volatile("" : "+r"(id));
+        a1v = sub;
+        __asm__ volatile("" : "+r"(a1v));
+        sp.other = _yod_opus_no_get(sp.b, a1v, id);
+    }
+    {
+        register s32 h __asm__("$2") = *(s16 *)(sub + 0xAA);
+        __asm__ volatile("" : "+r"(h));
+        big = 10000.0f;
+        __asm__ volatile("" : "+f"(big));
+        lim = (float)h;
+    }
+    res = *(u8 **)(sub + 0xBC);
+    if (big <= lim) {
+        lim = 65536.0f;
+    } else {
+        register float g __asm__("$f0") = _yod_MsGetChrGround(sub[0x18]);
+        register float pr __asm__("$f1") = lim * 0.0625f;
+        lim = g + pr;
+    }
+    {
+        register u32 c __asm__("$2") = *(u16 *)(res + 4);
+        register u8 *m40 __asm__("$3");
+        register u8 *a0 __asm__("$4");
+        register u8 *o __asm__("$6");
+        register u8 *o40 __asm__("$5");
+        register float f1 __asm__("$f1");
+        register float f2 __asm__("$f2");
+        register float f0 __asm__("$f0");
+        register float f12 __asm__("$f12");
+        __asm__ volatile("" : "+r"(c));
+        m40 = th + 0x40;
+        YOD_SEQ();
+        sp.m40 = m40;
+        YOD_SEQ();
+        a0 = m40;
+        YOD_SEQ();
+        f1 = (float)(s32)c;
+        f2 = 0.0625f;
+        YOD_SEQ();
+        f0 = *(float *)(sub + 0x4C);
+        YOD_SEQ();
+        c <<= 5;
+        YOD_SEQ();
+        o = YOD_V(u8 *, sp.other);
+        YOD_SEQ();
+        s3 = res + c;
+        __asm__ volatile("" : "+r"(s3));
+        f0 /= f1;
+        f12 = 0.00390625f;
+        YOD_SEQ();
+        idx = *(u16 *)(res + 6);
+        YOD_SEQ();
+        o40 = o + 0x40;
+        YOD_SEQ();
+        base = res + 0x10;
+        YOD_SEQ();
+        t = 0.0f;
+        __asm__ volatile("" : "+f"(t));
+        dt = f0 * f2;
+        _yod_func_002B5978(a0, o40, f12);
+    }
+    *(u32 *)(th + 0x50) = 0;
+    YOD_SEQ();
+    a2 = *(u16 *)(res + 4);
+    {
+        register u32 r __asm__("$2");
+        register u32 ro __asm__("$5");
+        register u8 *pp __asm__("$3");
+        r = idx % a2;
+        __asm__("" : "+r"(r)); /* DEBT(REG): non-volatile empty asm, keeps the value in its pinned register */
+        ro = r << 4;
+        __asm__("" : "+r"(ro));
+        pp = base + ro;
+        __asm__("" : "+r"(pp));
+        *(u_long128 *)s3 = *(u_long128 *)pp;
+    }
+    YOD_MEM();
+    {
+        float y = *(float *)(s3 + 4);
+        *(float *)(s3 + 0xC) = t;
+        if (lim <= y) {
+            *(float *)(s3 + 4) = lim;
+            YOD_SEQ();
+            *(u32 *)(th + 0x50) += 1;
+            YOD_SEQ();
+            a2 = *(u16 *)(res + 4);
+        }
+    }
+    YOD_MEM();
+    i = 1;
+    s3 -= 0x10;
+    t = dt + t;
+    if (i < (s32)a2) {
+        {
+            register u8 *o __asm__("$2") = YOD_V(u8 *, sp.other);
+            pB0 = sub + 0xB0;
+            a1 = *(u16 *)(res + 4);
+            __asm__("" : "+r"(a1)); /* DEBT(REG) */
+            f3 = *(float *)(o + 0x30);
+        }
+        do {
+            register u32 v __asm__("$2");
+            register float f12 __asm__("$f12");
+            VU0_LQC2(16, 0x10, s3);
+            VU0_LQC2(17, 0, s3);
+            VU0_LQC2(18, 0x40, th);
+            VU0_OP("vadd.xyzw $vf31, $vf17, $vf18");
+            VU0_OP("vsub.xyzw $vf31, $vf31, $vf16");
+            VU0_OP("vmul.xyz $vf30, $vf31, $vf31");
+            VU0_OP("vaddy.x $vf30, $vf30, $vf30y");
+            VU0_OP("vaddz.x $vf30, $vf30, $vf30z");
+            VU0_OP("vsqrt Q, $vf30x");
+            VU0_OP("vwaitq");
+            VU0_OP("vaddq.x $vf30, $vf0, Q");
+            VU0_OP("vdiv Q, $vf0w, $vf30x");
+            VU0_OP("vwaitq");
+            VU0_OP("vmulq.xyz $vf29, $vf31, Q");
+            MIPS_MFC1(v, dt);
+            VU0_QMTC2_NI(31, v);
+            VU0_OP("vmulx.xyz $vf29, $vf29, $vf31x");
+            VU0_OP("vadd.xyz $vf29, $vf29, $vf16");
+            VU0_SQC2(29, 0, s3);
+            MIPS_ASM_SWC1(t, 0xC, s3);
+            MIPS_ASM_LWC1(f12, 4, s3);
+            YOD_NOREORDER();
+            if (!(lim <= f12)) {
+                goto no_hit;
+            }
+            MIPS_NOP();
+            YOD_REORDER();
+            MIPS_ASM_SWC1(lim, 4, s3);
+            MIPS_ASM_LWU(v, 0x50, th);
+            MIPS_ASM_ADDIU(v, 0x1);
+            MIPS_ASM_SW(v, 0x50, th);
+        no_hit:
+            MIPS_ASM_ADDIU(i, 0x1);
+            t += dt;
+            MIPS_ASM_ADDIU(s3, -0x10);
+        } while (i < (s32)a2);
+    } else {
+        register u8 *o __asm__("$3") = YOD_V(u8 *, sp.other);
+        pB0 = sub + 0xB0;
+        a1 = *(u16 *)(res + 4);
+        __asm__("" : "+r"(a1)); /* DEBT(REG) */
+        f3 = *(float *)(o + 0x30);
+    }
+    {
+        register u32 v __asm__("$2");
+        register s32 fl __asm__("$3");
+        YOD_SEQ();
+        MIPS_ASM_LW(v, 0x50, th);
+        if (v != a1) {
+            goto no_flag;
+        }
+        MIPS_ASM_LH(fl, 0, pB0);
+        MIPS_ASM_ORI(fl, 0x1);
+        MIPS_ASM_SH(fl, 0, pB0);
+    no_flag:
+        YOD_MEM();
+    }
+    {
+        register s32 c1 __asm__("$5");
+        register s32 c0 __asm__("$4");
+        c1 = (s32)f3;
+        if (c1 <= 0) {
+            return;
+        }
+        c0 = (s32)*(float *)(sp.other + 0x4C);
+        {
+            register s32 nv __asm__("$2") = c1 - c0;
+            sp.n = nv;
+            n0 = nv;
+            if (nv <= 0) {
+                return;
+            }
+        }
+        {
+            register u8 *o __asm__("$3");
+            register u32 x __asm__("$2");
+            register float k __asm__("$f1");
+            register float f0 __asm__("$f0");
+            register float zero __asm__("$f2");
+            register float lim2 __asm__("$f20");
+            register float tt __asm__("$f21");
+            register u8 *o2 __asm__("$6");
+            register float fa __asm__("$f2");
+            register float f1 __asm__("$f1");
+            register u32 e4 __asm__("$2");
+
+            o = YOD_V(u8 *, sp.other);
+            YOD_SEQ();
+            x = a2 << 4;
+            YOD_SEQ();
+            k = 0.0625f;
+            __asm__ volatile("" : "+f"(k));
+            s3 = base + x;
+            __asm__ volatile("" : "+r"(s3));
+            f0 = *(float *)(o + 0x34);
+            YOD_SEQ();
+            w = th + 0x140;
+            YOD_SEQ();
+            zero = 0.0f;
+            __asm__ volatile("" : "+f"(zero));
+            f0 /= f3;
+            YOD_SEQ();
+            lim2 = *(float *)(s3 + 0xC);
+            __asm__ volatile("" : "+f"(lim2));
+            dt = f0 * k;
+            tt = dt * f3;
+            if (zero < dt) {
+                if (lim2 < tt) {
+                    dt = lim2 / f3;
+                }
+            } else {
+                dt = zero;
+            }
+            o2 = sp.other;
+            __asm__ volatile("" : "+r"(o2));
+            fa = (float)c0;
+            YOD_SEQ();
+            f1 = *(float *)(sub + 0x3C);
+            f0 = *(float *)(o2 + 0x3C);
+            e4 = *(u32 *)(sub + 0xE4);
+            YOD_SEQ();
+            f1 -= f0;
+            YOD_SEQ();
+            *(u32 *)(w + 8) = e4;
+            YOD_SEQ();
+            f1 /= f3;
+            YOD_SEQ();
+            *(float *)(w + 4) = f1;
+            YOD_SEQ();
+            f1 *= fa;
+            YOD_SEQ();
+            f0 = *(float *)(sub + 0x3C);
+            YOD_SEQ();
+            f0 -= f1;
+            YOD_SEQ();
+            *(float *)(w + 0) = f0;
+            {
+                register u32 q0 __asm__("$2");
+                register u32 q1 __asm__("$3");
+                YOD_SEQ();
+                q0 = *(u32 *)(sub + 0xC8);
+                q1 = *(u32 *)(o2 + 0xC8);
+                YOD_SEQ();
+                *(u32 *)(w + 0x10) = q0;
+                MMI_OP2Z("pextlb", q0, q0);
+                MMI_OP2Z("pextlh", q0, q0);
+                MMI_OP2Z("pextlb", q1, q1);
+                MMI_OP2Z("pextlh", q1, q1);
+                VU0_QMTC2_NI(29, c1);
+                VU0_QMTC2_NI(30, q1);
+                VU0_QMTC2_NI(31, q0);
+                VU0_OP("vitof0.xyzw $vf29, $vf29");
+                VU0_OP("vitof0.xyzw $vf30, $vf30");
+                VU0_OP("vitof0.xyzw $vf31, $vf31");
+                VU0_OP("vdiv Q, $vf0w, $vf29x");
+                VU0_OP("vsub.xyzw $vf28, $vf30, $vf31");
+                VU0_QMTC2_NI(27, c0);
+                VU0_OP("vitof0.xyzw $vf27, $vf27");
+                VU0_OP("vwaitq");
+                VU0_OP("vmulq.xyzw $vf28, $vf28, Q");
+                VU0_SQC2(28, 0x20, w);
+                VU0_OP("vmulx.xyzw $vf28, $vf28, $vf27x");
+                VU0_OP("vadd.xyzw $vf31, $vf31, $vf28");
+                VU0_SQC2(31, 0x10, w);
+            }
+        }
+    }
+    sp.dst = th;
+    t = 0.0f;
+    {
+        register void *l __asm__("$2");
+        register u32 c80 __asm__("$3");
+        register u8 *m80 __asm__("$2");
+        register u32 c4 __asm__("$3");
+        register u32 x __asm__("$2");
+        register u8 *bb __asm__("$2");
+        register u8 *pk __asm__("$2");
+        l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        i = 0;
+        YOD_SEQ();
+        sp.l = l;
+        YOD_SEQ();
+        {
+            register u8 *m40 __asm__("$4") = YOD_V(u8 *, sp.m40);
+            YOD_SEQ();
+            sp.j = 0;
+            _yod_op_m_copy(m40, l);
+        }
+        c80 = 0x80;
+        YOD_SEQ();
+        th[0x18] = 0;
+        YOD_SEQ();
+        *(u16 *)(th + 2) = c80;
+        YOD_SEQ();
+        m80 = th + 0x80;
+        __asm__ volatile("" : "+r"(m80));
+        *(u8 **)(th + 0x10) = m80;
+        YOD_SEQ();
+        c4 = *(u16 *)(res + 4);
+        __asm__("" : "+r"(c4)); /* DEBT(FAKE): hides the zero-extension, the original masks the value again */
+        YOD_SEQ();
+        *(u32 *)(th + 8) = 0;
+        YOD_SEQ();
+        a2 = c4 & 0xFFFF;
+        YOD_SEQ();
+        *(u32 *)(th + 0xC) = 0;
+        YOD_SEQ();
+        x = a2 << 4;
+        YOD_SEQ();
+        c4 -= 1;
+        YOD_SEQ();
+        s3 = base + x;
+        YOD_SEQ();
+        idx = c4 & 0xFFFF;
+        YOD_SEQ();
+        bb = YOD_V(u8 *, sp.b);
+        YOD_SEQ();
+        pk = *(u8 **)(bb + 0x54);
+        sp.pkt = pk;
+    }
+    if (n0 > 0) {
+        register u32 a0 __asm__("$4");
+        register u8 *q __asm__("$7");
+
+        {
+            register s32 s7i __asm__("$3") = idx - 1;
+            sp.s7 = s7i;
+        }
+        goto top;
+        /* DEBT(FAKE): an empty loop construct in front of the label gives it the 8-byte loop alignment of the
+         * original (which was a real loop statement) */
+        do {
+        } while (0);
+        for (;;) {
+        next:
+            a2 = *(u16 *)(res + 4);
+            goto top;
+        skip:
+            a0 -= 1;
+            sp.s7 = a0;
+        top:
+            {
+                register u32 sv __asm__("$2") = YOD_V(s32, sp.s7);
+                register u32 r __asm__("$2");
+                a0 = sv & 0xFFFF;
+                r = a0 % a2;
+                r <<= 4;
+                q = s3 + r;
+            }
+            lim = *(float *)(q + 0xC);
+            if (!(t <= lim)) {
+                goto other_path;
+            }
+            {
+                register u32 kk __asm__("$2");
+                register u32 r __asm__("$3");
+                register u32 ro __asm__("$5");
+                register u8 *p __asm__("$3");
+                register long z __asm__("$2");
+                kk = 0x70003F00;
+                r = idx % a2;
+                __asm__("" : "+r"(r)); /* DEBT(REG) */
+                ro = r << 4;
+                __asm__("" : "+r"(ro));
+                p = s3 + ro;
+                VU0_LQC2_IN3(31, 0, p, q, kk);
+                VU0_LQC2(30, 0, q);
+                MIPS_MFC1(z, t);
+                VU0_QMTC2_NI(28, z);
+                VU0_OP("vsub.xyz $vf26, $vf30, $vf31");
+                VU0_OP("vmul.xyz $vf29, $vf26, $vf26");
+                VU0_OP("vaddy.x $vf29, $vf29, $vf29y");
+                VU0_OP("vaddz.x $vf29, $vf29, $vf29z");
+                VU0_OP("vsqrt Q, $vf29x");
+                VU0_OP("vsubw.x $vf27, $vf28, $vf31w");
+                VU0_OP("vwaitq");
+                VU0_OP("vaddq.x $vf29, $vf0, Q");
+                VU0_QMFC2_NI(z, 29);
+                if ((s32)z != 0) {
+                    goto nz;
+                }
+                VU0_OP("vmove.xyzw $vf26, $vf0");
+                YOD_NOREORDER();
+                goto join;
+            nz:
+                VU0_OP("vdiv Q, $vf27x, $vf29x");
+                YOD_REORDER();
+                VU0_OP("vwaitq");
+                VU0_OP("vmulq.xyz $vf26, $vf26, Q");
+            join:
+                VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
+                VU0_SQC2(26, 0xF0, th);
+                MIPS_NOP();
+            }
+            m100 = th + 0x100;
+            m2C0 = th + 0x2C0;
+            op_unit_m_scale(m100, *(float *)w * 0.000244140625f);
+            _yod_func_002B5880(th + 0x130, YOD_V(void *, sp.l), th + 0xF0);
+            {
+                register u8 *m80a __asm__("$4") = th;
+                m80a += 0x80;
+                __asm__ volatile("" : "+r"(m80a));
+                _yod_func_002B56D8(m80a, m2C0, m100);
+            }
+            {
+                register u8 *a0m __asm__("$4") = m100;
+                if (((YodAny *)(sub + 0xC6))->h != 0) {
+                    register float k16 __asm__("$f0");
+                    register float cv __asm__("$f20");
+                    register u8 *a1m __asm__("$5");
+                    register u8 *a2m __asm__("$6");
+                    register s32 h __asm__("$2");
+                    register float f1v __asm__("$f1");
+                    __asm__ volatile("" : "+r"(a0m));
+                    ((YodAny *)(th + 0x1C))->p = m100;
+                    k16 = 0.0625f;
+                    __asm__ volatile("" : "+f"(k16));
+                    a1m = m2C0;
+                    YOD_SEQ();
+                    h = ((YodAny *)(sub + 0xC6))->h;
+                    YOD_SEQ();
+                    a2m = a0m;
+                    __asm__ volatile("" : "+r"(a2m));
+                    f1v = *(float *)(th + 0x138);
+                    __asm__ volatile("" : "+f"(f1v));
+                    cv = (float)h;
+                    *(float *)(th + 0x138) = f1v + cv * k16;
+                    _yod_func_002B56D8(a0m, a1m, a2m);
+                } else {
+                    *(u8 **)(th + 0x1C) = 0;
+                }
+            }
+            *(u8 **)(th + 0x14) = sp.pkt;
+            YOD_SEQ();
+            {
+                register u32 md __asm__("$3");
+                register u8 *dst __asm__("$4");
+                register u32 c __asm__("$2");
+                {
+                    register u32 fr __asm__("$2") = *(u32 *)(w + 8);
+                    register u32 dv __asm__("$3") = *(u16 *)(sub + 0xE8);
+                    register u32 *tbl __asm__("$3");
+                    register u32 r __asm__("$4");
+                    fr >>= 8;
+                    r = fr % dv;
+                    tbl = *(u32 **)(sub + 0xE0);
+                    md = *(u32 *)((r << 2) + (u32)tbl);
+                }
+                YOD_SEQ();
+                dst = YOD_V(u8 *, sp.dst);
+                VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md);
+                VU0_LQC2(30, 0x20, w);
+                VU0_OP("vftoi0.xyzw $vf29, $vf31");
+                VU0_OP("vadd.xyzw $vf28, $vf31, $vf30");
+                VU0_QMFC2_NI(c, 29);
+                MMI_OP2Z("ppach", c, c);
+                MMI_OP2Z("ppacb", c, c);
+                MIPS_ASM_SW(c, 4, dst);
+                VU0_SQC2(28, 0x10, w);
+                {
+                    register u32 a0p __asm__("$4") = md;
+                    __asm__ volatile("" : "+r"(a0p));
+                    rv = _yod_func_002CD590(a0p, th);
+                }
+            }
+            YOD_SEQ();
+            i += 1;
+            {
+                register u8 *o __asm__("$6");
+                register float f2 __asm__("$f2");
+                register float f0 __asm__("$f0");
+                register float f1 __asm__("$f1");
+                register float f3t __asm__("$f3");
+                register s32 sh __asm__("$5");
+                register s32 nn __asm__("$2");
+                register u32 e __asm__("$3");
+                register s32 lt __asm__("$4");
+                register s32 sh2 __asm__("$2");
+                o = YOD_V(u8 *, sp.other);
+                YOD_SEQ();
+                t += dt;
+                YOD_SEQ();
+                f2 = *(float *)(o + 0x38);
+                YOD_SEQ();
+                sp.pkt = rv;
+                YOD_SEQ();
+                MIPS_CVT_W_S(f3t, f2);
+                MIPS_MFC1(sh, f3t);
+                nn = YOD_V(s32, sp.n);
+                YOD_SEQ();
+                f0 = *(float *)(w + 0);
+                f1 = *(float *)(w + 4);
+                YOD_SEQ();
+                lt = i < nn;
+                YOD_SEQ();
+                e = *(u32 *)(w + 8);
+                YOD_SEQ();
+                sh2 = sh << 1;
+                YOD_SEQ();
+                f0 -= f1;
+                YOD_SEQ();
+                e -= sh2;
+                YOD_SEQ();
+                *(u32 *)(w + 8) = e;
+                *(float *)(w + 0) = f0;
+                if (lt) {
+                    goto next;
+                }
+            }
+            goto done;
+        other_path:
+            {
+                register u32 j __asm__("$2") = sp.j;
+                register u32 j1 __asm__("$3");
+                register u32 lm __asm__("$2");
+                idx = a0;
+                YOD_SEQ();
+                j1 = j + 1;
+                YOD_SEQ();
+                lm = *(u16 *)(res + 8);
+                YOD_SEQ();
+                j1 &= 0xFFFF;
+                sp.j = j1;
+                if (j1 < lm) {
+                    goto skip;
+                }
+            }
+            break;
+        }
+    }
+done:
+    {
+        register s32 f __asm__("$2") = *(u16 *)(sub + 0xC0) & 0x4000;
+        *(u16 *)(sub + 0xC0) = f;
+        if (f == 0) {
+            register u8 *o __asm__("$3") = YOD_V(u8 *, sp.other);
+            *(u32 *)(o + 0xE4) += 0x200;
+        }
+    }
+    {
+        register u8 *pk __asm__("$6") = YOD_V(u8 *, sp.pkt);
+        register u8 *bb __asm__("$4") = YOD_V(u8 *, sp.b);
+        *(u8 **)(bb + 0x54) = pk;
+    }
+}
+
 
 int func_002B2F30(int, int, u8, u8);
 
