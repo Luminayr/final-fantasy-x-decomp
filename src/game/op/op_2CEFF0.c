@@ -251,7 +251,130 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
 #undef ORD
 
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2CEFF0", op_oef2_texture_load);
+typedef struct Oef2TexLoad {
+    u16 h0;
+    u8 pad2[6];
+    u8 b8;
+    u8 b9;
+    u8 bA;
+    u8 bB;
+    u16 hC;
+    u16 hE;
+    u8 pad10[4];
+    int w14;
+    u8 b18;
+} Oef2TexLoad;
+
+extern char D_00575F40[];
+extern char D_00575F68[];
+extern char D_00575F78[];
+extern char D_00575F88[];
+extern char D_00575F98[];
+extern char D_00575FA8[];
+void func_002B2788(void);
+void func_002EA328(int) __attribute__((noreturn));
+
+void op_oef2_texture_load(void *p, int flag)
+{
+    Oef2TexLoad *t = p;
+    u_long128 li[6];
+    /* the declaration order of these locals (and of src/dbp below) decides register and spill-slot numbering */
+    int x;
+    int y;
+    int h;
+    u16 tbp;
+    int bw;
+    int w;
+
+    if (t->w14 == 0) {
+        /* debug register dump to the scratchpad (one instruction per macro) */
+        register u32 *dump __asm__("$2") = (u32 *)0x70003F00;
+        MIPS_SW_REG(0, 0x0, dump);
+        MIPS_SW_REG(2, 0x8, dump);
+        MIPS_SW_REG(3, 0xC, dump);
+        MIPS_SW_REG(4, 0x10, dump);
+        MIPS_SW_REG(5, 0x14, dump);
+        MIPS_SW_REG(6, 0x18, dump);
+        MIPS_SW_REG(7, 0x1C, dump);
+        MIPS_SW_REG(8, 0x20, dump);
+        MIPS_SW_REG(9, 0x24, dump);
+        MIPS_SW_REG(10, 0x28, dump);
+        MIPS_SW_REG(11, 0x2C, dump);
+        MIPS_SW_REG(12, 0x30, dump);
+        MIPS_SW_REG(13, 0x34, dump);
+        MIPS_SW_REG(14, 0x38, dump);
+        MIPS_SW_REG(15, 0x3C, dump);
+        MIPS_SW_REG(16, 0x40, dump);
+        MIPS_SW_REG(17, 0x44, dump);
+        MIPS_SW_REG(18, 0x48, dump);
+        MIPS_SW_REG(19, 0x4C, dump);
+        MIPS_SW_REG(20, 0x50, dump);
+        MIPS_SW_REG(21, 0x54, dump);
+        MIPS_SW_REG(22, 0x58, dump);
+        MIPS_SW_REG(23, 0x5C, dump);
+        MIPS_SW_REG(24, 0x60, dump);
+        MIPS_SW_REG(25, 0x64, dump);
+        MIPS_SW_REG(26, 0x68, dump);
+        MIPS_SW_REG(27, 0x6C, dump);
+        MIPS_SW_REG(28, 0x70, dump);
+        MIPS_SW_REG(29, 0x74, dump);
+        MIPS_SW_REG(30, 0x78, dump);
+        MIPS_SW_REG(31, 0x7C, dump);
+        MIPS_NOP();
+        MIPS_NOP();
+        MIPS_NOP();
+        func_00120108(D_00575F40);
+        func_002B41A8((s32)&D_00764740, (s32)D_00575F68);
+        func_002B4190((s32)&D_00764740 + 0x10, (s32)D_00575F78);
+        func_002B41A0((s32)&D_00764740 + 0x110, (s32)D_00575F88);
+        func_002B4190((s32)&D_00764740 + 0x150, (s32)D_00575F98);
+        func_002B4198(0x70003F00, (s32)D_00575FA8);
+        func_002EA328(1);
+    }
+    w = t->hC;
+    h = t->hE;
+    tbp = t->h0 & 0x3FFF;
+    bw = t->bA << 4;
+    x = t->b8;
+    y = t->b9;
+    if (w * h <= 0x3FFFF) {
+        func_002DA928(li, tbp, bw / 64, t->b18, x << 4, y << 4, (s16)w, (s16)h);
+        func_002F8660(0);
+        func_002DA610(0, 0);
+        func_002DAC50(li, t->w14);
+    } else {
+        int src;
+        u16 dbp;
+        u16 ww;
+        int i;
+        int next;
+        int lines;
+
+        dbp = tbp;
+        src = t->w14;
+        ww = w;
+
+        for (i = 0; i < h; i = next) {
+            next = i + 0x100;
+            lines = h - i;
+            if (h >= next) {
+                lines = 0x100;
+            }
+            func_002DA928(li, (s16)dbp, bw / 64, t->b18, (u32)(x << 20) >> 16, 0, (s16)w, (s16)lines);
+            func_002F8660(0);
+            func_002DA610(0, 0);
+            func_002DAC50(li, src);
+            src += ww << 8;
+            func_002DA610(0, 0);
+            dbp += ww;
+        }
+    }
+    if (flag != 0) {
+        func_002DA610(0, 0);
+        func_002B2788();
+    }
+}
+
 
 typedef struct Oef2Clut {
     u16 h0;
