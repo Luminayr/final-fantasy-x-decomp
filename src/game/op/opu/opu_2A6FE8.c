@@ -679,17 +679,17 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
         u_long128 *buf = (u_long128 *)func_002B3888(size);
         int n;
         float *tbl;
-        register int k __asm__("$5");
-        register int idx __asm__("$6");
-        register u_long128 *dst __asm__("$7");
+        int k;
+        int idx;
+        u_long128 *dst;
         register int i __asm__("$17");
         float t, dt;
         u8 *out;
         /* DEBT(REG): everything below is pinned to the original registers; volatile empty asm statements fix the
          * statement order where the scheduler would otherwise choose another one */
-        register u32 u2 __asm__("$6");
+        u32 u2;
         register u32 u0 __asm__("$9");
-        register u32 w0 __asm__("$5");
+        u32 w0;
         u16 u4, u6;
         int c0, c2, c6;
 
@@ -711,10 +711,9 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                 n = c2;
             }
             if (!lt6) {
-                register int r __asm__("$2");
+                int r;
                 __asm__ volatile("" : "+r"(lt6));
                 r = c0 % c6;
-                NV(r);
                 k = r + 1;
             } else {
                 k = 1;
@@ -723,14 +722,12 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
         {
             /* DEBT(REG): the count lives in $t0 and is narrowed again at every use (the empty asm statement in the
              * loop keeps the compiler from hoisting the narrowing) */
-            register u32 cnt __asm__("$8") = u2;
+            u32 cnt = u2;
             register int prod __asm__("$4");
             register int tt __asm__("$2");
             register int pos __asm__("$3");
             register int et __asm__("$5");
-            __asm__ volatile("" : "+r"(cnt));
             prod = S4;
-            __asm__ volatile("" : "+r"(prod));
             tt = u0 - cnt;
             pos = -1;
             __asm__ volatile("" : "+r"(pos), "+r"(prod), "+r"(tt));
@@ -742,9 +739,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             dst = buf;
             __asm__ volatile("" : "+r"(dst));
             idx = tt >> 16;
-            __asm__ volatile("" : "+r"(idx));
             et = cnt << 16;
-            __asm__ volatile("" : "+r"(idx), "+r"(prod), "+r"(et));
             pos = pos < idx;
             i = 0;
             __asm__ volatile("" : "+r"(pos), "+r"(i));
@@ -759,7 +754,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                     __asm__ volatile("" : "+r"(cnt));
                     sc = (s16)cnt;
                     {
-                        register int t2 __asm__("$2") = (idx % sc) << 16;
+                        int t2 = (idx % sc) << 16;
                         idx = t2 >> 16;
                     }
                     {
@@ -781,18 +776,17 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
         }
         _o2p_spline_xyz_table(tbl, buf, n);
         {
-            register int d6 __asm__("$2");
-            register int d0 __asm__("$3");
-            register u8 *base __asm__("$3");
+            int d6;
+            int d0;
+            u8 *base;
             register int rem2 __asm__("$6");
             register int rem __asm__("$4");
-            register int c4 __asm__("$7");
+            int c4;
             register int pr __asm__("$2");
 
             d6 = S6;
             d0 = S0;
             rem = d0 % d6;
-            NV(rem);
             t = tbl[n - 2];
             c4 = S4;
             dt = 1.0f - t;
@@ -800,9 +794,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             w0 = s->n0;
             rem <<= 16;
             rem2 = rem >> 16;
-            NV(rem2);
             pr = rem2 * c4;
-            NV(pr);
             pr <<= 5;
             out = base + pr;
             if (dt == 0.0f) {
@@ -826,19 +818,17 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
         }
         {
             register u32 cnt __asm__("$8") = s->n2;
-            register int pos __asm__("$2");
-            register int tt __asm__("$3");
-            register int et __asm__("$4");
+            int pos;
+            int tt;
+            int et;
             pos = -1;
             dst = buf;
             i = 0;
             tt = w0 - cnt;
             et = cnt << 16;
-            __asm__ volatile("" : "+r"(et), "+r"(tt), "+r"(pos));
             tt += 1;
             tt <<= 16;
             idx = tt >> 16;
-            __asm__ volatile("" : "+r"(idx));
             pos = pos < idx;
             if (!pos) {
                 idx = 0;
@@ -849,7 +839,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                     __asm__ volatile("" : "+r"(cnt));
                     sc = (s16)cnt;
                     {
-                        register int t2 __asm__("$2") = (idx % sc) << 16;
+                        int t2 = (idx % sc) << 16;
                         idx = t2 >> 16;
                     }
                     {
@@ -871,44 +861,32 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
         }
         _o2p_spline_xyz_table(tbl, buf, n);
         {
-            register int d6 __asm__("$2");
-            register int d0 __asm__("$3");
-            register u8 *base __asm__("$3");
+            int d6;
+            int d0;
+            u8 *base;
             register int rem2 __asm__("$6");
             register int rem __asm__("$4");
-            register int c4 __asm__("$7");
+            int c4;
             register int pr __asm__("$2");
-            register u32 w6 __asm__("$9");
-            register u32 w4 __asm__("$8");
+            u32 w6;
+            u32 w4;
             int more; /* loop exit flag */
 
             d6 = S6;
             d0 = S0;
             rem = d0 % d6;
-            NV(rem);
             /* DEBT(ORDER): the repeated NV() statements only lengthen the dependency chains of these loads so that the
              * scheduler issues them in the original order (lh n4 before the table load; n0/n6 before the compare) */
             c4 = S4;
-            NV(c4);
-            NV(c4);
-            NV(c4);
             t = tbl[n - 2];
             dt = 1.0f - t;
             base = s->p1C;
             w0 = s->n0;
-            NV(w0);
-            NV(w0);
-            NV(w0);
             w6 = s->n6;
-            NV(w6);
-            NV(w6);
-            NV(w6);
             w4 = s->n4;
             rem <<= 16;
             rem2 = rem >> 16;
-            NV(rem2);
             pr = rem2 * c4;
-            NV(pr);
             pr <<= 5;
             out = base + pr;
             out += 0x10;
@@ -935,19 +913,15 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             }
             {
                 register int q __asm__("$2");
-                register int x6 __asm__("$3");
+                int x6;
                 register int x0 __asm__("$4");
-                register int kk __asm__("$5");
+                int kk;
                 q = w0 << 16;
-                NV(q);
                 x6 = w6 << 16;
-                NV(x6);
                 x0 = q >> 16;
-                NV(x0);
                 x6 >>= 16;
-                NV(x6);
                 {
-                    register int lt __asm__("$2") = x0 < x6;
+                    int lt = x0 < x6;
                     NV(lt);
                     kk = x0;
                     if (!lt) {
@@ -959,11 +933,8 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
                 __asm__ volatile("");
                 {
                     register int x4 __asm__("$2") = w4 << 16;
-                    NV(x4);
                     x4 >>= 16;
-                    NV(x4);
                     x4 = kk * x4;
-                    NV(x4);
                     s->n8 = x4;
                 }
             }
