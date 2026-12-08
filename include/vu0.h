@@ -245,6 +245,9 @@
 #define RC_VEC3_SCALE(d, a, f) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tqmtc2.ni %2, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)" \
                      : : "r"(d), "r"(a), "r"(f) : "memory")
+/*   RC_VEC4_SCALE_VF31(a, f) $vf31 = a.xyzw * f; the caller stores $vf31 (VU0_SQC2 / VU0_SQC2_NR) */
+#define RC_VEC4_SCALE_VF31(a, f) \
+    __asm__ volatile("lqc2 $vf31, 0(%0)\n\tqmtc2.ni %1, $vf30\n\tvmulx.xyzw $vf31, $vf31, $vf30x" : : "r"(a), "r"(f) : "memory")
 #define RC_VEC4_COPY(d, a) __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 /*   RC_VEC4_FTOI4(d, a)     d = (int, 28.4 fixed point)a */
 #define RC_VEC4_FTOI4(d, a) \

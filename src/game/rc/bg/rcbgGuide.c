@@ -693,7 +693,334 @@ void func_00196638(struct W3Sub *sub) {
     func_00196640(sub, 1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgGuide", func_00196640);
+typedef struct G640Info {
+    int id;
+    int flags;
+    float x;
+    float y;
+    float z;
+    float dir;
+    int pad[2];
+} G640Info;
+typedef struct G640Model {
+    u8 pad0[0x20];
+    s32 w20;
+} G640Model;
+extern float D_00313780[];
+extern s32 _g640_D_00313720 __asm__("D_00313720");
+extern s32 _g640_D_00313748 __asm__("D_00313748");
+float _g640_func_001496F0(int) __asm__("func_001496F0");
+int _g640_func_001499A8(int, G640Info *) __asm__("func_001499A8");
+void _g640_func_00197A00(void *, float *, float *) __asm__("func_00197A00");
+void _g640_rcbgSetViewMatrix(float *, float *, float *, float *, float) __asm__("rcbgSetViewMatrix");
+float _g640_rcbgSetProjectionMatrixSub(float *, int, float *, float, float, float) __asm__("rcbgSetProjectionMatrixSub");
+void _g640_rcMat4fSetTranslate(void *, float, float, float) __asm__("rcMat4fSetTranslate");
+void _g640_func_0018F250(void *, float *) __asm__("func_0018F250");
+void _g640_func_001AC5E0(float *, float *, float) __asm__("func_001AC5E0");
+void _g640_func_00190588(float, float, float, float, float *) __asm__("func_00190588");
+void _g640_func_00190DE8(float, float, float, float, float *) __asm__("func_00190DE8");
+void _g640_func_00190C98(float *, float, float, float) __asm__("func_00190C98");
+void _g640_func_002DCFD8(void *, void *, float) __asm__("func_002DCFD8");
+void _g640_rcbgGuideUpdateWalk(void *, void *, float *) __asm__("rcbgGuideUpdateWalk");
+void _g640_rcbgModelDraw(void *) __asm__("rcbgModelDraw");
+void _g640_AtelGetActorStartPos(int, float *, float *, float *) __asm__("AtelGetActorStartPos");
+void _g640_AtelGetActorEndPos(int, float *, float *, float *) __asm__("AtelGetActorEndPos");
+void _g640_func_00197868(void *, float, float) __asm__("func_00197868");
+void _g640_func_001927F8(void) __asm__("func_001927F8");
+/* GS SCISSOR_1 register value (the libgraph SCE_GS_SET_SCISSOR form). */
+#define G640_SCISSOR(a, b, c, d) ((u64)(a) | ((u64)(b) << 16) | ((u64)(c) << 32) | ((u64)(d) << 48))
+
+void func_00196640(struct W3Sub *sub, int a)
+{
+    /* GS register lists (value, register); the compiler emits both initialisers and the pooled
+     * constant for (float)gh into this unit's .rodata (config/c_rodata.json). */
+    u64 gs0[8] = { 0, 0x47, 0, 0x4E, 0, 0x42, 0, -1 };
+    u64 gs1[4] = { 0, 0x40, 0, -1 };
+    float mvp[16];
+    float proj[16];
+    float view[16];
+    float up[4];
+    float tgt[4];
+    float v[4];
+    float cur[4];
+    float rect[4];
+    float pos[4];
+    float col[4];
+    G640Info info;
+    float mt[16];
+    float ms[16];
+    float mr[16];
+    float sv[4];
+    float ps[4];
+    float pe[4];
+    float scale;
+    u8 *m;
+    int flag;
+    int idx;
+    int i;
+    int n;
+    int flags;
+    int x0, ye, y0, xe, x1, y1;
+    int gx, gy;
+    float alpha;
+    float zoom;
+    float rot;
+    float w, h;
+    float cx, cy, bx, fy0;
+    int gw, gh, ox, oy;
+    float fy1, fx1;
+    float fx, fy;
+    float dir;
+    float blink;
+    float ca;
+    W3Pool *pool;
+    u8 *p;
+
+    m = (u8 *)_rcbgGuide_func_00197C90((u8 *)sub);
+    if (m == 0) {
+        return;
+    }
+    if (!(_g640_D_00313720 & 1)) {
+        rcbgGuideUpdateEx();
+        return;
+    }
+    func_00196498(a);
+    if (_g640_D_00313748 == 0) {
+        return;
+    }
+    alpha = (float)_g640_D_00313748 * (1.0f / 128.0f);
+    p = m + 0x20;
+    p[8] = 0x48;
+    p[0x18] = 0x20;
+    p[0x19] = 0x20;
+    p[0x1A] = 0x40;
+    p[0x1B] = (_g640_D_00313748 * 0x60) / 128;
+    ((G640Model *)m)->w20 &= ~8;
+    pool = (W3_CORE() != 0) ? W3_CORE()->pool : 0;
+    zoom = pool->fFC;
+    rot = _g640_func_001496F0(pool->curItem);
+    _g640_func_00197A00((u8 *)sub, &scale, pos);
+    up[0] = 0.0f;
+    up[2] = 1.0f;
+    up[1] = 0.0f;
+    up[3] = 0.0f;
+    RC_VEC4_COPY(v, (u8 *)sub + 0x50);
+    RC_VEC4_COPY(tgt, (u8 *)sub + 0x50);
+    v[1] -= *(float *)((u8 *)sub + 0x60) * 4.0f / scale;
+    if (v[1] < -*(float *)((u8 *)sub + 0x6C)) {
+        v[1] = -*(float *)((u8 *)sub + 0x6C);
+        n = func_001497E0();
+        for (i = 0; i < n; i++) {
+            if (_g640_func_001499A8(i, &info) && (info.flags & 0x800)) {
+                tgt[0] = info.x;
+                tgt[2] = info.z;
+                tgt[1] = 0.0f;
+                tgt[3] = 1.0f;
+                RC_VEC4_SCALE_VF31(tgt, 1.0f / zoom);
+                VU0_SQC2_NR(31, 0, tgt);
+                break;
+            }
+        }
+    }
+    _g640_rcbgSetViewMatrix(view, v, tgt, up, 0.0f);
+    _g640_rcbgSetProjectionMatrixSub(proj, 0, 0, 45.0f, pos[0], pos[1]);
+    RC_VEC3_SCALE(sv, tgt, 10.0f);
+    gw = 32;
+    gh = 34;
+    func_002DD128(mt);
+    _g640_rcMat4fSetTranslate(mt, -sv[0], -sv[1], -sv[2]);
+    func_002DD128(ms);
+    _g640_func_0018F250(ms, sv);
+    func_002DD128(mr);
+    _g640_func_001AC5E0(mr, mr, rot);
+    func_002DCE38(m + 0x100, mr, mt);
+    func_002DCE38(m + 0x100, ms, m + 0x100);
+    func_002DCE38((u8 *)sub + 0x10, m + 0x100, m + 0xC0);
+    func_002DCE38((u8 *)sub + 0x10, view, (u8 *)sub + 0x10);
+    func_002DCE38((u8 *)sub + 0x10, proj, (u8 *)sub + 0x10);
+    func_002DCE38(mvp, view, m + 0x100);
+    func_002DCE38(mvp, proj, mvp);
+    gs0[0] = 0x30000;
+    gs0[2] = 0x131000108;
+    gs0[4] = 0x44;
+    func_00192708(gs0);
+
+    w = scale * 256.0f;
+    cx = pos[0];
+    cy = pos[1];
+    bx = cx + 2048.0f;
+    h = w * 0.8125f;
+    x0 = (int)(cx - w * 0.5f + 256.0f);
+    y0 = (int)(cy - h * 0.5f + 208.0f);
+    cy += 2048.0f;
+    x1 = x0 + (int)w;
+    y1 = y0 + (int)h;
+    xe = x1 - 1;
+    ye = y1 - 1;
+    fy0 = (float)(y0 + 0x730);
+    rect[0] = (float)(x0 + 0x700);
+    rect[1] = fy0;
+    rect[2] = (float)(xe + 0x700);
+    rect[3] = (float)(ye + 0x730);
+    gs1[0] = G640_SCISSOR(x0, xe, y0, ye);
+    func_00192708(gs1);
+    col[0] = 0.0f;
+    col[1] = 30.0f;
+    col[2] = 20.0f;
+    ca = alpha * 80.0f;
+    col[3] = ca;
+    _g640_func_00190588(bx, cy, w, h, col);
+    {
+        /* The result is unused; the compiler deleted the division and kept its divide-by-zero trap. */
+        int dead = x0 / 0x600;
+    }
+    col[0] = 60.0f;
+    col[1] = 100.0f;
+    col[2] = 80.0f;
+    ca = alpha * 48.0f;
+    col[3] = ca;
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 1.0f;
+    v[3] = 1.0f;
+    func_002DCE08(v, mvp, v);
+    _g640_func_002DCFD8(v, v, v[3]);
+    ox = x0 - 256;
+    oy = y0 - 208;
+    fy1 = (float)(y1 + 0x730);
+    gx = ((int)(v[0] + 0.5f - 2048.0f) - ox) % gw;
+    gy = ((int)(v[1] + 0.5f - 2048.0f) - oy) % gh;
+    n = (int)(w / (float)gw + 1.0f);
+    fx = (float)(x0 + gx + 0x700);
+    for (i = 0; i < n; i++) {
+        _g640_func_00190DE8(fx, fy0, fx, fy1, col);
+        fx += (float)gw;
+    }
+    n = (int)(h / (float)gh + 1.0f);
+    fx = (float)(x0 + 0x700);
+    fy = (float)(y0 + gy + 0x730);
+    fx1 = (float)(x1 + 0x700);
+    for (i = 0; i < n; i++) {
+        _g640_func_00190DE8(fx, fy, fx1, fy, col);
+        fy += (float)gh;
+    }
+    if (*(int *)((u8 *)sub + 0x70) != 0) {
+        gs0[4] = 0x48;
+        func_00192708(&gs0[4]);
+        _g640_rcbgGuideUpdateWalk((u8 *)sub, mvp, rect);
+        gs0[4] = 0x44;
+    }
+    if (_g640_D_00313720 & 0x100) {
+        _g640_rcbgModelDraw(m);
+    }
+    idx = -1;
+    func_00192708(gs0);
+    flag = 0;
+    n = *(int *)((u8 *)sub + 0x74) % 30;
+    if (n >= 16) {
+        n = 30 - n;
+    }
+    blink = (float)n * 128.0f / 15.0f * alpha;
+    n = func_001497E0();
+    for (i = 0; i < n; i++) {
+        int kind;
+        int k2;
+        if (!_g640_func_001499A8(i, &info)) {
+            continue;
+        }
+        flags = info.flags;
+        if (flags == 0) {
+            continue;
+        }
+        if (flags & 0x2000) {
+            flag = 1;
+            continue;
+        }
+        k2 = (flags & 0xF0) >> 4;
+        dir = info.dir + rot;
+        v[0] = info.x;
+        kind = flags & 0xF;
+        v[2] = info.z;
+        v[3] = 1.0f;
+        v[1] = 0.0f;
+        func_002DCE08(v, mvp, v);
+        _g640_func_002DCFD8(v, v, v[3]);
+        if (flags & 0x800) {
+            idx = i;
+            RC_VEC4_COPY(cur, v);
+            continue;
+        }
+        RC_VEC4_COPY(col, &D_00313750[kind * 4]);
+        if (flags & 0x1000) {
+            col[3] = blink;
+        } else {
+            col[3] = col[3] * alpha;
+        }
+        switch (flags & 0xF0300) {
+        case 0x100:
+            _g640_func_00190588(v[0], v[1], 6.0f, 7.0f, col);
+            break;
+        case 0x200:
+            func_00190698(col, v[0], v[1], 6.0f, dir);
+            break;
+        case 0x10000: {
+            int type = AtelGetActorType(info.id);
+            if (type == 2 || type == 5) {
+                _g640_AtelGetActorStartPos(info.id, &ps[0], &ps[1], &ps[2]);
+                _g640_AtelGetActorEndPos(info.id, &pe[0], &pe[1], &pe[2]);
+                pe[3] = 1.0f;
+                ps[3] = 1.0f;
+                func_002DCE08(ps, mvp, ps);
+                _g640_func_002DCFD8(ps, ps, ps[3]);
+                func_002DCE08(pe, mvp, pe);
+                _g640_func_002DCFD8(pe, pe, pe[3]);
+                _g640_func_00190DE8(ps[0], ps[1], pe[0], pe[1], col);
+            }
+            break;
+        }
+        case 0x20000:
+            _g640_func_00190C98(col, v[0], v[1], 8.0f);
+            break;
+        }
+        if (flags & 0x400) {
+            func_00190BF0(&D_00313750[k2 * 4], v[0], v[1], 10.0f);
+        }
+    }
+    if (flag) {
+        gs1[0] = G640_SCISSOR(0, 511, 0, 415);
+        func_00192708(gs1);
+        for (i = 0; i < n; i++) {
+            if (_g640_func_001499A8(i, &info) && (info.flags & 0x2000)) {
+                v[0] = info.x;
+                v[2] = info.z;
+                v[3] = 1.0f;
+                v[1] = 0.0f;
+                func_002DCE08(v, mvp, v);
+                _g640_func_002DCFD8(v, v, v[3]);
+                func_001961F8((u8 *)sub, cur, v, rect, rot, alpha);
+            }
+        }
+        gs1[0] = G640_SCISSOR(x0, xe, y0, ye);
+        func_00192708(gs1);
+    }
+    if (idx != -1 && _g640_func_001499A8(idx, &info)) {
+        float *c = D_00313780;
+        dir = info.dir + rot;
+        RC_VEC4_COPY(col, c);
+        col[3] *= alpha;
+        func_00190698(col, cur[0], cur[1], 6.0f, dir);
+        RC_VEC4_COPY(col, c + 8);
+        col[3] *= alpha;
+        func_00190BF0(col, cur[0], cur[1], 10.0f);
+        if (*(int *)((u8 *)sub + 0x70) != 0) {
+            _g640_func_00197868((u8 *)sub, info.x, info.z);
+        }
+    }
+    gs1[0] = G640_SCISSOR(0, 511, 0, 415);
+    func_00192708(gs1);
+    _g640_func_001927F8();
+    (*(int *)((u8 *)sub + 0x74))++;
+}
 
 void func_002DCFD8(void *, void *, float);
 

@@ -121,7 +121,6 @@ func_00191A78 cop2
 func_00192618 cop2
 func_001953B8 cop2
 func_001961F8 cop2
-func_00196640 cop2
 func_00197E10 cop2
 func_0019A8A8 cop2,sdk
 func_0019A910 cop2

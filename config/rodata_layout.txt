@@ -133,6 +133,8 @@ jtbl jtbl_0056D310 game/yi/yi_18B680 0x56d310
 piece piece_0056D378 0x56d378
 jtbl jtbl_0056D8A0 game/rc/bg/rcbgMain 0x56d8a0
 piece piece_0056D8D0 0x56d8d0
+piece piece_0056D9E0 0x56d9e0
+piece piece_0056DA48 0x56da48
 jtbl jtbl_0056DA70 game/rc/bg/rcbgGuide 0x56da70
 piece piece_0056DA88 0x56da88
 jtbl jtbl_0056DB80 game/rc/bg/rcbgFP 0x56db80
