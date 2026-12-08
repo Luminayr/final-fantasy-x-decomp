@@ -335,5 +335,21 @@
         : "=r"(out) : "r"(in))
 #define VU0_ABM_FTOI0(out, in) \
     __asm__ volatile("qmtc2.ni %1, $vf4\n\tvftoi0.x $vf4, $vf4\n\tqmfc2.ni %0, $vf4" : "=r"(out) : "r"(in))
+/*   VU0_ABM_XFORM_XY4(dst, src)        dst = M * ((float)src->x / 16, (float)src->y / 16, 0, 1), src two s16, M the
+ *                                      matrix already loaded in $vf28-$vf31
+ *   VU0_ABM_PACK_XY_FIX12(dst, src)    dst = ((float)src->x / 4096, (float)src->y / 4096, 0, 1), src two s16
+ * DEBT(REG): $t0/$t1 are the scratch registers of the original blocks. */
+#define VU0_ABM_XFORM_XY4(dst, src) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
+        "vitof4.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf4x\n\tvmadday.xyzw ACC, $vf29, $vf4y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf4z\n\tvmaddw.xyzw $vf27, $vf31, $vf0w\n\tsqc2 $vf27, 0(%0)" \
+        : : "r"(dst), "r"(src) : "$8", "$9", "memory")
+#define VU0_ABM_PACK_XY_FIX12(dst, src) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
+        "vitof12.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\tsqc2 $vf4, 0(%0)" \
+        : : "r"(dst), "r"(src) : "$8", "$9", "memory")
 
 #endif /* VU0_H */

@@ -592,18 +592,7 @@ typedef struct { s64 tag[2]; s64 tex0; s64 reg; struct { float st[4]; u_long128 
 
 
 
-#define XF_25C350(src, dstp) \
-    MIPS_LH(t0, 0, src); \
-    MIPS_LH(t1, 2, src); \
-    MMI_OP3("pextlw", t0, t1, t0); \
-    VU0_QMTC2_NI(4, t0); \
-    VU0_OP("vitof4.xy $vf4, $vf4"); \
-    VU0_OP("vmove.zw $vf4, $vf0"); \
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf4x"); \
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf4y"); \
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf4z"); \
-    VU0_OP("vmaddw.xyzw $vf27, $vf31, $vf0w"); \
-    VU0_SQC2(27, 0x0, dstp)
+#define XF_25C350(src, dstp) VU0_ABM_XFORM_XY4(dstp, src)
 
 #define DIV_25C350(w, p, q) \
     MIPS_MFC1(bits, w); \
@@ -694,24 +683,7 @@ void func_0025C350(void)
         MMI_SQ_ZERO(0x20, model);
         MMI_SQ_ZERO(0x30, model);
         model[0] = model[5] = model[10] = 1.0f;
-        {
-            /* DEBT(REG): temporaries of the original (x, y, z, 1) packing sequence */
-            register int t3 __asm__("$11");
-            register int t0 __asm__("$8");
-            register int t1 __asm__("$9");
-            register int t2 __asm__("$10");
-
-            MIPS_ADDIU0(t3, 1);
-            MIPS_LH(t0, 0, ent);
-            MIPS_LH(t1, 2, ent);
-            MIPS_LH(t2, 4, ent);
-            MMI_OP3("pextlw", t0, t2, t0);
-            MMI_OP3("pextlw", t2, t3, t1);
-            MMI_OP3("pextlw", t0, t2, t0);
-            VU0_QMTC2_NI(4, t0);
-            VU0_OP("vitof0.xyzw $vf4, $vf4");
-            VU0_SQC2(4, 0, &model[12]);
-        }
+        VU0_ABM_PACK_XYZ1(&model[12], ent);
         mat = (u8 *)lpamng + 0x113D0;
         VU0_LQC2(24, 0, mat);
         VU0_LQC2(25, 0x10, mat);
@@ -738,8 +710,6 @@ void func_0025C350(void)
         VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf31z");
         VU0_OP("vmaddw.xyzw $vf31, $vf27, $vf31w");
         {
-            register int t0 __asm__("$8");
-            register int t1 __asm__("$9");
             u8 *s;
 
             XF_25C350(vt, v[0]);
@@ -816,29 +786,15 @@ void func_0025C350(void)
             if (cflag & 0xC0) goto next;
         }
         {
-            register int t0 __asm__("$8");
-            register int t1 __asm__("$9");
-            register u8 *s __asm__("$2"); /* DEBT(REG) */
-            register u8 *s2 __asm__("$3"); /* DEBT(REG) */
+            u8 *s;
+            u8 *s2;
 
             uv0 = uv[0];
             s = vt + 0x10;
-            MIPS_LH_INPUTS(t0, 0, s, uv0);
-            MIPS_LH(t1, 2, s);
-            MMI_OP3("pextlw", t0, t1, t0);
-            VU0_QMTC2_NI(4, t0);
-            VU0_OP("vitof12.xy $vf4, $vf4");
-            VU0_OP("vmove.zw $vf4, $vf0");
-            VU0_SQC2(4, 0x0, uv0);
+            VU0_ABM_PACK_XY_FIX12(uv0, s);
             s2 = vt + 0x14;
             uv3 = uv[3];
-            MIPS_LH_INPUTS(t0, 0, s2, uv3);
-            MIPS_LH(t1, 2, s2);
-            MMI_OP3("pextlw", t0, t1, t0);
-            VU0_QMTC2_NI(4, t0);
-            VU0_OP("vitof12.xy $vf4, $vf4");
-            VU0_OP("vmove.zw $vf4, $vf0");
-            VU0_SQC2(4, 0x0, uv3);
+            VU0_ABM_PACK_XY_FIX12(uv3, s2);
         }
         D_00327914 ^= 1;
         pkt = D_006A3900[D_00327914];
