@@ -156,21 +156,21 @@ s32 _anm_func_002CD590(void *a, void *b) __asm__("func_002CD590");
 void opp_anm(u8 *th, u8 *b)
 {
     /* DEBT(REG): callee-saved registers pinned as in the original */
-    register u8 *sub __asm__("$17") = *(u8 **)(th + 0x220);
+    u8 *sub = *(u8 **)(th + 0x220);
     /* DEBT(REG): destination operand of the original asm blocks, prepared at function entry */
-    register u8 *dst __asm__("$5") = th;
-    register s8 *t __asm__("$16");
+    u8 *dst = th;
+    s8 *t;
     float f0;
-    register s32 c __asm__("$4"); /* DEBT(REG) */
+    s32 c; /* DEBT(REG) */
     float rot;
     register u8 *m80 __asm__("$19");
     register u8 *m80b __asm__("$22");
     register u8 *p __asm__("$16");
-    register u8 *m2C0 __asm__("$20");
+    u8 *m2C0;
 
     *(u32 *)(th + 4) = *(u32 *)(sub + 0xC8);
     {
-        register s32 h __asm__("$2") = *(s16 *)(sub + 0xF2);
+        s32 h = *(s16 *)(sub + 0xF2);
         t = (s8 *)(sub + 0xA8);
         c = t[0];
         f0 = (float)h;
@@ -195,8 +195,8 @@ void opp_anm(u8 *th, u8 *b)
     }
     m80 = th + 0x80;
     {
-        register u32 c0 __asm__("$3") = *(u16 *)(sub + 0xC0); /* DEBT(REG) */
-        register u32 d0 __asm__("$2") = *(u32 *)(sub + 0xD0);
+        u32 c0 = *(u16 *)(sub + 0xC0); /* DEBT(REG) */
+        u32 d0 = *(u32 *)(sub + 0xD0);
         *(u16 *)(th + 2) = c0;
         *(u32 *)(th + 8) = d0;
     }
@@ -211,7 +211,7 @@ void opp_anm(u8 *th, u8 *b)
     MMI_ASM_SQ(2, 0x40, th);
     {
         /* DEBT(REG): the result is moved to its argument register first */
-        register void *l __asm__("$5") = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        void *l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
         __asm__ volatile("" : "+r"(l));
         _anm_func_002B5880(th + 0xB0, l, th + 0x40);
     }
@@ -229,7 +229,7 @@ void opp_anm(u8 *th, u8 *b)
     m2C0 = th + 0x2C0;
     {
         /* DEBT(REG): third argument loaded first */
-        register u8 *a2 __asm__("$6") = m80b;
+        u8 *a2 = m80b;
         __asm__ volatile("" : "+r"(a2));
         _anm_func_002B56D8(p, m2C0, a2);
     }
@@ -241,7 +241,7 @@ void opp_anm(u8 *th, u8 *b)
     p = th + 0x100;
     if (*(s16 *)(sub + 0xC6) != 0) {
         {
-            register u8 *a1 __asm__("$5") = m80; /* DEBT(REG): second argument loaded first */
+            u8 *a1 = m80; /* DEBT(REG): second argument loaded first */
             __asm__ volatile("" : "+r"(a1));
             *(u8 **)(th + 0x1C) = p;
             _anm_op_m_copy(p, a1);
