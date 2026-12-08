@@ -64,4 +64,8 @@
 /* MMI shift by immediate: MMI_OPI("psrlw", d, a, 7) is `psrlw d, a, 7` */
 #define MMI_OPI(name, d, a, n) __asm__("" name " %0, %1, " #n : "=r"(d) : "r"(a))
 
+/* DEBT(ORDER): quad copy through t0, one instruction per macro; the store keeps the source address live as in the original code */
+#define MMI_LQ_T0(src) __asm__ volatile("lq $8, 0(%0)" : : "r"(src) : "$8", "memory")
+#define MMI_COPY_SQ_T0_SRC(dst, src) __asm__ volatile("sq $8, 0(%0)" : : "r"(dst), "r"(src) : "memory")
+
 #endif /* VU0_H */
