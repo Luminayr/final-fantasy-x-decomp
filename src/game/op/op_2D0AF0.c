@@ -1114,7 +1114,7 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
      * names is pinned */
     register int zero __asm__("$0");
-    register u64 v0 __asm__("$2");
+    u64 v0;
     register u64 v1 __asm__("$3");
     register u32 a0 __asm__("$4");
     register u32 t0 __asm__("$8");
@@ -1127,15 +1127,14 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
     register u32 s1 __asm__("$17");
-    register float f __asm__("$f0");
+    float f;
 
     {
         /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
          * delay slot); the empty asm statements keep that order and the prologue order */
-        register void *a1 __asm__("$5");
+        void *a1;
         __asm__ volatile("");
         a1 = *(void **)(p1 + 0x2C);
-        __asm__ volatile("" : : "r"(a1));
         s0 = (u32)p3 + 0x40;
         func_002DCEC8(p3, a1);
     }
@@ -1146,7 +1145,6 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     __asm__ volatile(""); /* DEBT(ORDER): the copy below stays after the calls */
     /* DEBT(REG): the asm block of the original works on its own copy of these arguments */
     s1 = (u32)p3;
-    OPQ(s1); /* hides the copy from CSE so that the argument itself dies here */
     f = 1048576.0f;
     __asm__ volatile("" : "+f"(f));
     s0 = 0x70003F00; OPQ(s0);
@@ -1154,7 +1152,6 @@ void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
     *(float *)((u8 *)s1 + 0x74) = f;
     /* DEBT(FAKE): keep the unused third argument in a register (it is an input of the original asm block) and
      * steer the allocation order of the fifth */
-    ORD(p4);
     VU0_LQC2(28, 0x0, s1);
     VU0_LQC2(29, 0x10, s1);
     VU0_LQC2(30, 0x20, s1);
