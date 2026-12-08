@@ -1101,4 +1101,198 @@ L_002D1AA4:
 #undef OPQ
 
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2D0AF0", func_002D1AB8);
+#include "vu0.h"
+
+void func_002DCEC8(void *a, void *b);
+void op_unit_m_scale(void *m, float a);
+void func_002B56D8(void *a, void *b, void *c);
+
+/* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
+ * the optimizer (OPQ); they emit no code */
+#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define OPQ(x) __asm__ volatile("" : "+r"(x))
+
+void func_002D1AB8(u8 *p0, u8 *p1, u8 *p2, u8 *p3, int p4, u32 p5, u32 p6)
+{
+    /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
+     * names is pinned */
+    register int zero __asm__("$0");
+    register u64 v0 __asm__("$2");
+    register u64 v1 __asm__("$3");
+    register u32 a0 __asm__("$4");
+    register u32 t0 __asm__("$8");
+    register u32 t1 __asm__("$9");
+    register u32 t2 __asm__("$10");
+    register u32 t3 __asm__("$11");
+    register u32 t4 __asm__("$12");
+    register u32 t5 __asm__("$13");
+    register u32 t6 __asm__("$14");
+    register u32 t7 __asm__("$15");
+    register u32 s0 __asm__("$16");
+    register u32 s1 __asm__("$17");
+    register float f __asm__("$f0");
+
+    {
+        /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
+         * delay slot); the empty asm statements keep that order and the prologue order */
+        register void *a1 __asm__("$5");
+        __asm__ volatile("");
+        a1 = *(void **)(p1 + 0x2C);
+        __asm__ volatile("" : : "r"(a1));
+        s0 = (u32)p3 + 0x40;
+        func_002DCEC8(p3, a1);
+    }
+    func_002DCEC8(p3 + 0x10, *(u8 **)(p1 + 0x2C) + 0x10);
+    func_002DCEC8(p3 + 0x20, *(u8 **)(p1 + 0x2C) + 0x20);
+    op_unit_m_scale((void *)s0, (float)p4 * 0.000244140625f);
+    func_002B56D8((void *)s0, p3, (void *)s0);
+    __asm__ volatile(""); /* DEBT(ORDER): the copy below stays after the calls */
+    /* DEBT(REG): the asm block of the original works on its own copy of these arguments */
+    s1 = (u32)p3;
+    OPQ(s1); /* hides the copy from CSE so that the argument itself dies here */
+    f = 1048576.0f;
+    __asm__ volatile("" : "+f"(f));
+    s0 = 0x70003F00; OPQ(s0);
+    *(float *)((u8 *)s1 + 0x70) = f;
+    *(float *)((u8 *)s1 + 0x74) = f;
+    /* DEBT(FAKE): keep the unused third argument in a register (it is an input of the original asm block) and
+     * steer the allocation order of the fifth */
+    ORD(p4);
+    VU0_LQC2(28, 0x0, s1);
+    VU0_LQC2(29, 0x10, s1);
+    VU0_LQC2(30, 0x20, s1);
+    VU0_LQC2(31, 0x30, s1);
+    VU0_LQC2(24, 0x40, s1);
+    VU0_LQC2(25, 0x50, s1);
+    VU0_LQC2(26, 0x60, s1);
+    VU0_LQC2(27, 0x70, s1);
+    v0 = (s32)0x40400000; OPQ(v0);
+    v1 = (s32)0x3F000000; OPQ(v1);
+    MMI_OP3V("pextlw", v0, v1, v0);
+    VU0_QMTC2_NI(18, v0);
+    MMI_OP3V("pextlw", v0, p6, p5);
+    VU0_QMTC2_NI(19, v0);
+    VU0_OP("vitof0.xyzw $vf19, $vf19");
+    MMI_OP3V("pcpyld", t6, p6, p5);
+    ORD(p2);
+    v0 = 0x1000; OPQ(v0);
+    MMI_OP3V("pextlw", v0, v0, v0);
+    MMI_OP3V("pextlw", v0, v0, v0);
+    MMI_IN2V("pdivw", v0, t6);
+    MMI_OUT1V("pmflo", t7);
+    t1 = *(u32 *)(p1 + 0x38); OPQ(t1);
+    t3 = *(u32 *)(p1 + 0x3C); OPQ(t3);
+    t4 = *(u32 *)(p0 + 0x1C); OPQ(t4);
+    if (t4 == 0) {
+        goto L_002D1C9C;
+    }
+    MIPS_ADD(t4, t4, p0);
+    t4 += 0x10; OPQ(t4);
+    t0 = *(u16 *)(p0 + 0x12); OPQ(t0);
+L_002D1BE4:
+    if ((s32)t0 <= 0) {
+        goto L_002D1D38;
+    }
+    MIPS_ADDI(t0, -0x1);
+    VU0_LQC2(1, 0x0, t1);
+    VU0_OP("vmulax.xyzw ACC, $vf24, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf25, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf0, $vf1w");
+    VU0_OP("vftoi0.xyzw $vf1, $vf1");
+    VU0_QMFC2_NI(v0, 1);
+    MMI_OP2V("prot3w", v1, v0);
+    v0 = v0 << 32; OPQ(v0); /* dsll32 */
+    v1 = v1 << 32; OPQ(v1); /* dsll32 */
+    v0 = (s64)v0 >> 32; OPQ(v0); /* dsra32 */
+    v1 = (s64)v1 >> 32; OPQ(v1); /* dsra32 */
+    MMI_OP3V("pcpyld", v0, v1, v0);
+    MMI_IN2V("pdivw", v0, t6);
+    MMI_OUT1V("pmfhi", t5);
+    MMI_OP3V("pmultw", t5, t5, t7);
+    MMI_OUT1V("pmflo", t5);
+    MMI_OP2V("pexcw", t5, t5);
+    t2 = *(u16 *)((u8 *)t4 + 0x0); OPQ(t2);
+    t4 += 0x2; /* delay slot */
+    if (t2 == 0) {
+        goto L_002D1C90;
+    }
+L_002D1C44:
+    v0 = *(u16 *)((u8 *)t4 + 0x0); OPQ(v0);
+    v0 = v0 << 4; OPQ(v0); /* dsll */
+    MIPS_ADD(v1, v0, t3);
+    VU0_LQC2(1, 0x0, v1);
+    VU0_OP("vmove.w $vf1, $vf0");
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf17, $vf0, $vf1w");
+    VU0_OP("vaddx.xy $vf17, $vf17, $vf18x");
+    VU0_OP("vmuly.xy $vf17, $vf17, $vf18y");
+    VU0_OP("vftoi12.xyzw $vf17, $vf17");
+    VU0_QMFC2_NI(a0, 17);
+    MMI_OP3V("paddw", a0, a0, t5);
+    MIPS_ADD(v0, v0, s1);
+    MIPS_ADDI(t2, -0x1);
+    MMI_ASM_SQ(4, 0x0, v0);
+    t4 += 0x2; /* delay slot */
+    if ((s32)t2 > 0) {
+        goto L_002D1C44;
+    }
+L_002D1C90:
+    /* asm, so that the compiler does not duplicate it in front of the inner loop */
+    MIPS_ASM_ADDIU(t1, 0x10);
+    goto L_002D1BE4;
+L_002D1C9C:
+    ORD(t4); /* DEBT(FAKE): keeps the load below out of the delay slot of the branch to here */
+    t0 = *(u16 *)(p0 + 0x12); OPQ(t0);
+L_002D1CA0:
+    if ((s32)t0 <= 0) {
+        goto L_002D1D38;
+    }
+    MIPS_ADDI(t0, -0x1);
+    VU0_LQC2(1, 0x0, t1);
+    VU0_OP("vmulax.xyzw ACC, $vf24, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf25, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf1, $vf0, $vf1w");
+    VU0_OP("vftoi0.xyzw $vf1, $vf1");
+    VU0_QMFC2_NI(v0, 1);
+    MMI_OP2V("prot3w", v1, v0);
+    v0 = v0 << 32; OPQ(v0); /* dsll32 */
+    v1 = v1 << 32; OPQ(v1); /* dsll32 */
+    v0 = (s64)v0 >> 32; OPQ(v0); /* dsra32 */
+    v1 = (s64)v1 >> 32; OPQ(v1); /* dsra32 */
+    MMI_OP3V("pcpyld", v0, v1, v0);
+    MMI_IN2V("pdivw", v0, t6);
+    MMI_OUT1V("pmfhi", t5);
+    MMI_OP3V("pmultw", t5, t5, t7);
+    MMI_OUT1V("pmflo", t5);
+    MMI_OP2V("pexcw", t5, t5);
+    VU0_LQC2(1, 0x0, t3);
+    VU0_OP("vmove.w $vf1, $vf0");
+    VU0_OP("vmulax.xyzw ACC, $vf28, $vf1x");
+    VU0_OP("vmadday.xyzw ACC, $vf29, $vf1y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf1z");
+    VU0_OP("vmaddw.xyzw $vf17, $vf0, $vf1w");
+    VU0_OP("vaddx.xy $vf17, $vf17, $vf18x");
+    VU0_OP("vmuly.xy $vf17, $vf17, $vf18y");
+    VU0_OP("vftoi12.xyzw $vf17, $vf17");
+    VU0_QMFC2_NI(a0, 17);
+    MMI_OP3V("paddw", a0, a0, t5);
+    MMI_ASM_SQ(4, 0x0, s1);
+    s1 += 0x10; OPQ(s1);
+    t1 += 0x10; OPQ(t1);
+    t3 += 0x10; /* delay slot */
+    /* DEBT(FAKE): the original has an unreachable nop after this loop's closing `b`; branching on $zero == 0 gives
+     * the same `beq $0, $0` encoding and keeps the nop reachable for the compiler */
+    if (zero == 0) {
+        goto L_002D1CA0;
+    }
+    MIPS_NOP();
+L_002D1D38:
+    ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slots */
+}
+#undef ORD
+#undef OPQ
+
