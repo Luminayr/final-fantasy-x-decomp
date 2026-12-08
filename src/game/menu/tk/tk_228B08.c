@@ -323,7 +323,49 @@ void func_002297A0(int a, int b)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/menu/tk/tk_228B08", func_00229820);
+void func_00229820(int x, int y, int cur, int max)
+{
+    int w;
+    int h;
+    int r;
+    int inv;
+    u32 ca;
+    u32 cb;
+    int c0;
+    int c1;
+    int k0, k8, k16, k24;
+
+    if (max == 0 || cur == 0) {
+        return;
+    }
+    h = D_00693A30[3];
+    w = D_00693A30[2];
+    if (cur >= max) {
+        r = 0x1000;
+    } else {
+        r = (cur << 12) / max;
+    }
+    ca = D_00693A40;
+    cb = D_00693A3C;
+    inv = 0x1000 - r;
+    k0 = ca & 0xFF;
+    k8 = (ca >> 8) & 0xFF;
+    k16 = (ca >> 16) & 0xFF;
+    k24 = ca >> 24;
+    k0 = (int)((cb & 0xFF) * inv + k0 * r) / 4096;
+    k8 = (int)(((cb >> 8) & 0xFF) * inv + k8 * r) / 4096;
+    k16 = (int)(((cb >> 16) & 0xFF) * inv + k16 * r) / 4096;
+    k24 = (int)((cb >> 24) * inv + k24 * r) / 4096;
+    c1 = k0 | (k8 << 8) | (k16 << 16) | (k24 << 24);
+    w = w * r / 4096;
+    if (r == 0x1000) {
+        c0 = c1 = D_00693A2C;
+    } else {
+        c0 = cb;
+    }
+    func_00225718(x, y, w, h, c0, c1);
+}
+
 
 void func_002299A8(int x, int y, int a, int b, int c)
 {
