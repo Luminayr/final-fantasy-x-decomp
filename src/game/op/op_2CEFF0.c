@@ -762,7 +762,78 @@ void op_oef2_tex_clut_ovl_clear(u32 mask)
     d->h00 = last + 1;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2CEFF0", func_002D07A0);
+typedef struct OpD07A0Out {
+    u64 q0;
+    u32 w8;
+    u32 wC;
+    u32 w10;
+    u32 w14;
+    u8 b18;
+    u8 b19;
+} OpD07A0Out;
+
+extern u8 D_00703FF4;
+
+
+
+extern u64 D_006F2D00;
+
+/* DEBT(TYPE): include/ffx/funcs.h declares a two-argument prototype, so the definition goes through an asm label */
+void _def_func_002D07A0(int a0, s16 id, OpD07A0Out *out) __asm__("func_002D07A0");
+void _def_func_002D07A0(int a0, s16 id, OpD07A0Out *out)
+{
+    int v;
+
+    if (id >= 0) {
+        u_long128 *p = op_oef2_a_get(a0, 2, id);
+        ((u_long128 *)out)[0] = p[0];
+        ((u_long128 *)out)[1] = p[1];
+        return;
+    }
+    if (D_00703FF4 != 0) {
+        if (id == -0x8000) {
+            out->q0 = 0x264A21A00;
+            out->b18 = 10;
+        } else {
+            v = D_006F2D00 & 0x1FF;
+            if (!(id & 1)) {
+                v <<= 5;
+            } else if (v != 0) {
+                v = 0;
+            } else {
+                v = 0xD00;
+            }
+            out->q0 = (0x24120000 | v) | 0x240000000;
+            out->b18 = 1;
+        }
+        out->w8 = 0x20200000;
+        out->wC = 0x2000200;
+        out->w10 = 0;
+        out->w14 = 0;
+        out->b19 = 0;
+    } else {
+        if (id == -0x8000) {
+            v = 0x1A00;
+        } else {
+            v = D_006F2D00 & 0x1FF;
+            if (!(id & 1)) {
+                v <<= 5;
+            } else if (v != 0) {
+                v = 0;
+            } else {
+                v = 0xD00;
+            }
+        }
+        out->q0 = (0x24020000 | v) | 0x1C0000000;
+        out->w8 = 0x8200000;
+        out->wC = 0x800200;
+        out->w10 = 0;
+        out->w14 = 0;
+        out->b18 = 0;
+        out->b19 = 0;
+    }
+}
+
 
 void func_002D0910(u_long128 *d, u_long128 *s)
 {
