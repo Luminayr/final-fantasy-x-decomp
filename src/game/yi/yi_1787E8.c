@@ -349,7 +349,193 @@ static inline void yi_set_gs_rgbaq(R2Qw *p, YiColor *c, u32 q)
     yi_set_gs_reg(p, YI_GS_RGBAQ(c->r, c->g, c->b, c->a, q), 1);
 }
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_1787E8", yiAssert);
+#define YI_GS_XYZ(x, y, z) \
+    ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
+
+typedef struct {
+    u64 DX : 12;
+    u64 DY : 11;
+    u64 MAGH : 4;
+    u64 MAGV : 2;
+    u64 pad0 : 3;
+    u64 DW : 12;
+    u64 DH : 11;
+    u64 pad1 : 9;
+} YiDisplay64;
+
+typedef struct {
+    u64 pmode;
+    YiSmode2 smode2;
+    YiDispfb dispfb;
+    YiDisplay64 display;
+    u64 bgcolor;
+} YiDispEnv64;
+
+void yiAssert(int cont, char *file, char *fmt, ...)
+{
+  char buf[0x1000];
+  YiSmode2 smode2;
+  u8 pad[0x20];
+  YiColor clear;
+  YiColor black = {0, 0, 0, 0xFF};
+  YiColor fg;
+  YiColor frame;
+  struct
+  {
+    YiDispfb dispfb;
+    YiDisplay display;
+  } fbd;
+  s32 dbuf;
+  int x0;
+  int y0;
+  char *ap;
+  int i;
+  int cx;
+  int cy;
+  int n;
+  u32 fbp;
+  u32 fbw;
+  u32 psm;
+  int key;
+  R2Qw *pkt;
+  R2Qw *p;
+  fg = D_0056C338;
+  frame = D_0056C340;
+  func_002EF240(D_0056C348);
+  func_002EF240(D_0056C360, file);
+  func_002EF240(D_0056C370);
+  func_002F4680(fmt, ap); /* original bug: ap is used before va_start */
+  func_002EF240(D_0056C388);
+  for (i = 0x77; i >= 0; i--)
+  {
+    func_002DA578(0);
+  }
+
+  asm volatile("break 0");
+  D_0030E9E0 = (int) Sg_GetDBuffDC(&dbuf);
+  YI_VA_START(ap, fmt);
+  func_002EF240(D_0056C348);
+  func_002EF240(D_0056C360, file);
+  func_002EF240(D_0056C370);
+  func_002F4680(fmt, ap);
+  func_002EF240(D_0056C388);
+  if (D_0030E9E0 == 0)
+  {
+    if (cont == 0)
+    {
+      return;
+    }
+    func_002EF240(D_0056C3A0);
+    func_002EA328(1);
+  }
+  func_002DA610(0, 0);
+  func_002D9A48();
+  pkt = D_0065B550;
+  pkt->w[0] = 0x8000;
+  pkt->w[1] = 0x10030000;
+  pkt->w[2] = 0xE;
+  pkt->w[3] = 0;
+  p = pkt + 1;
+  if (dbuf & 1)
+  {
+    fbd.dispfb.FBP = (*((u32 *) (((u8 *) D_0030E9E0) + 0x38))) & 0x1FF;
+    fbd.dispfb.FBW = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x38))) >> 9)) & 0x3F;
+    fbd.dispfb.PSM = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x38))) >> 15)) & 0x1F;
+    smode2 = ((YiDispEnv64 *) D_0030E9E0)[1].smode2;
+  }
+  else
+  {
+    fbd.dispfb.FBP = (*((u32 *) (((u8 *) D_0030E9E0) + 0x10)))  & 0x1FF;
+    fbd.dispfb.FBW = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x10))) >> 9)) & 0x3F;
+    fbd.dispfb.PSM = ((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x10))) >> 15)) & 0x1F;
+    smode2 = ((YiDispEnv64 *) D_0030E9E0)[0].smode2;
+  }
+  {
+    u64 d = *((u64 *) (&fbd.dispfb));
+    fbp = (*((u32 *) (&fbd.dispfb))) & 0x1FF;
+    fbw = ((int) (d >> 9)) & 0x3F;
+    psm = ((int) (d >> 15)) & 0x1F;
+  }
+  cx = fbw * 32;
+  cy = (((int) ((*((u64 *) (((u8 *) D_0030E9E0) + 0x18))) >> 44)) & 0x7FF) >> 1;
+  y0 = cy - 0xC0;
+  x0 = cx - 0xC0;
+  yi_set_gs_reg(p++, (((u64) fbp) | (((u64) fbw) << 16)) | (((u64) psm) << 24), 0x4C);
+  yi_set_gs_reg(p++, 0, 0x18);
+  yi_set_gs_reg(p++, 0x20000, 0x47);
+  yi_set_gs_reg(p++, 6, 0);
+  yi_set_gs_rgbaq(p++, &frame, 1);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx - 0xC1) << 4), (u32)((cy - 0xC1) << 4), 0x800000), 0xD);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx + 0xC1) << 4), (u32)((cy + 0xC1) << 4), 0x800000), 5);
+  yi_set_gs_rgbaq(p++, &fg, 1);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((x0) << 4), (u32)((y0) << 4), 0x800000), 0xD);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx + 0xC0) << 4), (u32)((cy + 0xC0) << 4), 0x800000), 5);
+  yi_set_gs_rgbaq(p++, &black, 1);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx - 0xB8) << 4), (u32)((cy - 0xA0) << 4), 0x800000), 0xD);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx + 0xB8) << 4), (u32)((cy - 0x90) << 4), 0x800000), 5);
+  yi_set_gs_rgbaq(p++, &black, 1);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx - 0xB8) << 4), (u32)((cy - 0x80) << 4), 0x800000), 0xD);
+  yi_set_gs_reg(p++, YI_GS_XYZ((u32)((cx + 0xB8) << 4), (u32)((cy + 0xB0) << 4), 0x800000), 5);
+  n = p - pkt;
+  pkt->w[0] |= n - 1;
+  func_002F8660(0);
+  func_002DBF78((int) func_002DB6D8(2), 0, 0x100);
+  func_002DA610(0, 0);
+  func_002DBB00(func_002DB6D8(2), (int) pkt, n);
+  func_002DA610(0, 0);
+  func_002DBF78((int) func_002DB6D8(2), 0, 0x100);
+  func_00178C08(D_0056C3B0, cx, cy - 0xB8, 0x2E, 1, 1, (u8 *) (&fg));
+  clear.r = 0;
+  clear.g = 0;
+  clear.b = 0;
+  clear.a = 0;
+  if (file != 0)
+  {
+    if (((u32) func_002F0840(file)) >= 0x2F)
+    {
+      file[0x2E] = 0;
+    }
+    func_00178C08(file, cx - 0xB8, cy - 0xA0, 0x2E, 1, 0, (u8 *) &black);
+  }
+  if (fmt != 0)
+  {
+    func_002F46B0(buf, fmt, ap);
+    func_00178C08(buf, x0 + 8, y0 + 0x40, 0x2E, 0x13, 0, (u8 *) &black);
+  }
+  if (cont != 0)
+  {
+    for (i = 0x77; i >= 0; i--)
+    {
+      func_002DA578(0);
+    }
+
+    while (1)
+    {
+      if (func_002DE228(0, 0, pad) > 0)
+      {
+        key = ((pad[2] << 8) | pad[3]) ^ 0xFFFF;
+      }
+      else
+      {
+        key = 0;
+      }
+      if (key != 0)
+      {
+        break;
+      }
+      func_002DA578(0);
+    }
+
+    return;
+  }
+  for (i = 0x77; i >= 0; i--)
+  {
+    func_002DA578(0);
+  }
+
+  asm volatile("break 0");
+  func_002EA328(1);
+}
 
 void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
 {
