@@ -62,4 +62,10 @@
 /* DEBT(ORDER): prepare the other addresses of an inline VU operation together. */
 #define VU0_LQC2_INPUTS(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2) : "memory")
 
+/* The original VU0 blocks were assembled under `.set noreorder`, so gas never moved their last instruction into the delay
+ * slot of the branch that follows (it emits a nop there).  Same single instruction, same directive. */
+#define VU0_SQC2_NR(vf, off, p) \
+    __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
+#define VU0_OP_NR(s) __asm__ volatile(".set noreorder\n\t" s "\n\t.set reorder")
+
 #endif /* VU0_H */
