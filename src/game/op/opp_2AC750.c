@@ -43,28 +43,24 @@ int _opp_MsBattleChrStart(void) __asm__("MsBattleChrStart");
 void func_002AC750(u16 id)
 {
     /* DEBT(REG): callee-saved registers pinned (the per-instruction copy macros change the allocation priorities) */
-    register u8 *th __asm__("$17") = _opp750_func_002B3888(0x400);
+    u8 *th = _opp750_func_002B3888(0x400);
     register OppRes750 *r __asm__("$18");
     register u8 *base __asm__("$21");
     register OppM64 *m __asm__("$19");
     register s16 *seq __asm__("$20");
     s32 i;
-    register u8 *sub __asm__("$16");
+    u8 *sub;
     u32 c;
-    register OppM64 *src __asm__("$6");
+    OppM64 *src;
     OppM64 *p4010;
 
-    __asm__ volatile("" : "+r"(th));
     {
         /* DEBT(ORDER): address halves written apart to keep the original instruction order */
-        register u8 *z __asm__("$3");
-        register u8 *tab __asm__("$2");
+        u8 *z;
+        u8 *tab;
         s32 x = id << 2;
-        __asm__ volatile("" : "+r"(x));
         MIPS_LUI_HI(tab, D_0054D5E8);
-        __asm__ volatile("" : "+r"(tab));
         z = th + 0x210;
-        __asm__ volatile("" : "+r"(z));
         MIPS_ADDIU_LO(tab, tab, D_0054D5E8);
         x += (s32)tab;
         r = *(OppRes750 **)x;
@@ -81,9 +77,7 @@ void func_002AC750(u16 id)
     }
     OPP_M_COPY(th + 0x280, &_opp_D_004F3FD0);
     MIPS_LUI_HI(src, D_004F4010);
-    __asm__ volatile("" : "+r"(src));
     m = (OppM64 *)(th + 0x2C0);
-    __asm__ volatile("" : "+r"(m));
     MIPS_ADDIU_LO(src, src, D_004F4010);
     OPP_M_COPY(m, src);
     {
@@ -97,17 +91,16 @@ void func_002AC750(u16 id)
         s32 n;
         *(s16 *)(th + 0x214) = i;
         {
-            register s32 off __asm__("$2") = i << 8;
+            s32 off = i << 8;
             sub = base + off;
         }
-        __asm__ volatile("" : "+r"(sub));
         *(u8 **)(th + 0x220) = sub;
         if (sub[0x19] & 0x80) {
             OPP_M_COPY(m, &_opp_D_004F4050);
         }
         c = sub[0xBB];
         if (c & 0x80) {
-            register u8 *p50 __asm__("$5") = r->p50;
+            u8 *p50 = r->p50;
             register void (**tb)(u8 *, OppRes750 *) __asm__("$2");
             c &= 0x7F;
             tb = *(void (***)(u8 *, OppRes750 *))(p50 + 0x78);
