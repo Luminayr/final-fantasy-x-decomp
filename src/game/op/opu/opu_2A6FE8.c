@@ -3444,7 +3444,7 @@ void _mm_func_002C9B78(void *md, void *req) __asm__("func_002C9B78");
 void opp_mimic(u8 *th_)
 {
     /* DEBT(REG): every long-lived value is pinned to the register the original uses */
-    register u8 *th __asm__("$19") = th_;
+    u8 *th = th_;
     s16 buf[16];
     float pad[4];
     u8 root[0x40];
@@ -3461,22 +3461,22 @@ void opp_mimic(u8 *th_)
     u8 *volatile t280;
     register u8 *mC0 __asm__("$23");
     register u8 *req __asm__("$22");
-    register u8 *w __asm__("$21");
+    u8 *w;
     register u8 *e __asm__("$16");
-    register u8 *p __asm__("$17");
+    u8 *p;
     register int k __asm__("$17");
-    register u8 *m40 __asm__("$18");
-    register u8 **slot __asm__("$18");
-    register int i __asm__("$20");
-    register int nb __asm__("$20");
-    register u8 *v50 __asm__("$30");
-    register u8 *t2C0 __asm__("$30");
+    u8 *m40;
+    u8 **slot;
+    int i;
+    int nb;
+    u8 *v50;
+    u8 *t2C0;
     int spd;
 
     {
-        register u8 *a __asm__("$3");
-        register u8 *b __asm__("$4");
-        register u8 *s0 __asm__("$2");
+        u8 *a;
+        u8 *b;
+        u8 *s0;
         a = th + 0x300;
         b = th + 0x80;
         mC0 = th + 0xC0;
@@ -3493,13 +3493,9 @@ void opp_mimic(u8 *th_)
         register void *c0 __asm__("$2");
         register void *c1 __asm__("$3");
         register void *a0v __asm__("$4");
-        __asm__ volatile("" : "+r"(h0), "+r"(h1));
         c0 = *h0;
-        __asm__ volatile("" : "+r"(c0));
         chr = c0;
-        __asm__ volatile("");
         a0v = c0;
-        __asm__ volatile("" : "+r"(a0v));
         c1 = *h1;
         __asm__ volatile("" : "+r"(c1));
         chr2 = c1;
@@ -3524,11 +3520,10 @@ void opp_mimic(u8 *th_)
                 *(float *)(p + 0x1C) = *(float *)(e + 0x34);
             }
             {
-                register void **h __asm__("$2") = *(void ***)w;
-                register u8 *a0v __asm__("$4");
-                register void *a1v __asm__("$5");
-                register int a2v __asm__("$6");
-                __asm__ volatile("" : "+r"(h));
+                void **h = *(void ***)w;
+                u8 *a0v;
+                void *a1v;
+                int a2v;
                 a0v = M80;
                 a2v = *(u16 *)(p + 6);
                 __asm__ volatile("" : "+r"(a0v), "+r"(a2v));
@@ -3554,7 +3549,7 @@ void opp_mimic(u8 *th_)
                 _mm_func_002B56D8(q, M80, mC0);
             }
             {
-                register int c __asm__("$2") = *(u16 *)(w + 0xE);
+                int c = *(u16 *)(w + 0xE);
                 c = i < c;
                 if (!c) break;
             }
@@ -3581,8 +3576,7 @@ void opp_mimic(u8 *th_)
     _mm_func_002B59A0(th, th, 128.0f);
     {
         register u8 *s __asm__("$7") = sub;
-        register u32 v __asm__("$2");
-        __asm__ volatile("" : "+r"(s));
+        u32 v;
         VU0_LQC2_IN3(31, 1, s, th, s);
         v = 0x437F0000;
         VU0_CTC2_NI(21, v);
@@ -3596,18 +3590,17 @@ void opp_mimic(u8 *th_)
         *(u32 *)(s + 0xC8) = v;
     }
     {
-        register u8 *md __asm__("$2") = *(u8 **)(w + 8);
+        u8 *md = *(u8 **)(w + 8);
         register u8 *r __asm__("$3");
         __asm__ volatile("" : "+r"(md));
         r = root;
         __asm__ volatile("" : "+r"(r));
         rootp = r;
         k = 15;
-        __asm__ volatile("");
         mdc = md;
     }
     {
-        register s16 *b __asm__("$2") = &buf[15];
+        s16 *b = &buf[15];
         for (; k >= 0; k--) {
             *b-- = 0;
         }
@@ -3622,8 +3615,8 @@ void opp_mimic(u8 *th_)
         e = *slot;
         slot += 4;
         {
-            register s32 d __asm__("$2") = _mm_func_00110C18(chr2, k) - (s32)e;
-            register int kk __asm__("$5");
+            s32 d = _mm_func_00110C18(chr2, k) - (s32)e;
+            int kk;
             __asm__ volatile("" : "+r"(d));
             kk = k;
             *(s32 *)(e + 8) = d;
@@ -3647,32 +3640,30 @@ void opp_mimic(u8 *th_)
             i++;
             _mm_func_002B0DC8(req, th, o300, e, buf);
             {
-                register s32 c0 __asm__("$3") = 0x21C;
+                s32 c0 = 0x21C;
                 register s32 c1 __asm__("$2") = 0x80;
-                register u8 *q __asm__("$6");
-                register u8 *rp __asm__("$5");
+                u8 *q;
+                u8 *rp;
                 register u8 *a0v __asm__("$4");
                 *(s32 *)req = c0;
                 __asm__ volatile("");
                 q = p + 0x20;
                 a0v = mC0;
                 {
-                    register u8 *s __asm__("$7") = sub;
+                    u8 *s = sub;
                     register s32 col __asm__("$3");
                     __asm__ volatile("");
                     rp = rootp;
                     __asm__ volatile("");
                     col = *(s32 *)(s + 0xC8);
-                    __asm__ volatile("");
                     req[0x4C] = c1;
                     req[0x4D] = 0;
-                    __asm__ volatile("");
                     *(s32 *)(req + 0x1C) = 0;
                     *(u8 **)(req + 0x20) = mC0;
                     __asm__ volatile("");
                     {
                         register u32 n __asm__("$2") = *(u16 *)(p + 4);
-                        register u8 *m __asm__("$7") = M80;
+                        u8 *m = M80;
                         register u8 **sl __asm__("$18");
                         p += 0x60;
                         __asm__ volatile("");
@@ -3681,9 +3672,7 @@ void opp_mimic(u8 *th_)
                         n <<= 4;
                         __asm__ volatile("");
                         *(u8 **)(req + 0x2C) = m;
-                        __asm__ volatile("");
                         n += 0x10;
-                        __asm__ volatile("");
                         {
                             register u8 *md __asm__("$3") = mdc;
                             sl = (u8 **)(md + n);
