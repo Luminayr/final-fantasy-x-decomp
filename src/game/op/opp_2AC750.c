@@ -880,4 +880,220 @@ u8 *opp_anmm_gw_wscale(ScriptThread *o, AnimRes *r, u8 *p, AnimWork *w)
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AEDC0);
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AEFB8);
+extern void *_opp_D_003F395C __asm__("D_003F395C");
+u8 *_opp_func_002B3888(int n) __asm__("func_002B3888");
+int _opp_func_002DA610(int a, int b) __asm__("func_002DA610");
+void _opp_func_002DBA28(void *a, int b) __asm__("func_002DBA28");
+void _opp_func_002B39C0(int n) __asm__("func_002B39C0");
+
+/* DEBT(ORDER): empty asm statement, a scheduling barrier that keeps the statement order of the original code */
+#define OPP_SEQ() __asm__ volatile("")
+/* DEBT(ORDER): same, and keeps the value x in its register (no constant propagation) */
+#define OPP_KEEP(x) __asm__ volatile("" : "+r"(x))
+
+void func_002AEFB8(W10Actor *a)
+{
+    /* DEBT(REG): the packet is built with every temporary in the register the original code used */
+    u8 *t = (u8 *)a;
+    register u8 *r __asm__("$2") = _opp_func_002B3888(0xE0);
+    register u8 *gh __asm__("$3");
+    register u8 *g __asm__("$12");
+    u8 *p;
+    u64 fl;
+    register u64 v0 __asm__("$2");
+    register u64 v1 __asm__("$3");
+    register u64 a0 __asm__("$4");
+    register u64 a1 __asm__("$5");
+    register u64 a2 __asm__("$6");
+    register s32 a3 __asm__("$7");
+    register u64 t0 __asm__("$8");
+    register u64 t1 __asm__("$9");
+    register u32 t2 __asm__("$10");
+    register s32 k13 __asm__("$2");
+    register u32 w0 __asm__("$2");
+    register u32 k42 __asm__("$4");
+    register u32 t3 __asm__("$11");
+    register float f0 __asm__("$f0");
+    register float f1 __asm__("$f1");
+    register float f2 __asm__("$f2");
+
+    MIPS_LUI_HI(gh, D_006F2CE0);
+    p = r;
+    MIPS_ADDIU_LO(g, gh, D_006F2CE0);
+    v0 = *(u64 *)(g + 0x20) & 0x1FF;
+    OPP_KEEP(v0);
+    fl = v0 & 0xFFFF;
+    if (fl != 0) {
+        fl = 0;
+    } else {
+        fl = 0xD00;
+    }
+    v0 = 0x5000000000000001ULL;
+    OPP_SEQ();
+    v1 = 0xEEEEEEEEEEULL;
+    OPP_SEQ();
+    *(u64 *)(p + 0x10) = v0;
+    OPP_SEQ();
+    a0 = 5;
+    OPP_SEQ();
+    a1 = 8;
+    OPP_SEQ();
+    a2 = 0x3000D;
+    OPP_SEQ();
+    t0 = 0x47;
+    OPP_SEQ();
+    *(u64 *)(p + 0x18) = v1;
+    OPP_SEQ();
+    *(u64 *)(p + 0x40) = a0;
+    OPP_SEQ();
+    k13 = 0xD;
+    OPP_KEEP(k13);
+    *(u64 *)(p + 0x48) = a1;
+    OPP_SEQ();
+    a3 = *(s32 *)(t + 0x34);
+    VU0_QMTC2_NI(31, a3);
+    VU0_OP("vftoi0.xyzw $vf31, $vf31");
+    VU0_QMFC2_NI(a3, 31);
+    *(u64 *)(p + 0x20) = a2;
+    OPP_SEQ();
+    a3 = a3 * k13;
+    OPP_SEQ();
+    *(u64 *)(p + 0x28) = t0;
+    OPP_SEQ();
+    t1 = 0x3B;
+    OPP_SEQ();
+    f0 = 1.0f;
+    OPP_SEQ();
+    v1 = 0x264120000ULL;
+    OPP_SEQ();
+    v0 = t[0xCB];
+    OPP_SEQ();
+    v1 = fl | v1;
+    OPP_SEQ();
+    *(u64 *)(p + 0x38) = t1;
+    OPP_SEQ();
+    k42 = 0x42;
+    OPP_KEEP(k42);
+    *(u64 *)(p + 0x30) = v0;
+    OPP_SEQ();
+    t3 = 0x8000;
+    OPP_SEQ();
+    f1 = 0.8125f;
+    OPP_SEQ();
+    a1 = 6;
+    OPP_SEQ();
+    w0 = t[0xC2];
+    OPP_SEQ();
+    {
+        register s32 w __asm__("$6");
+        register s32 x __asm__("$3");
+        register s32 y __asm__("$2");
+        register s32 xr __asm__("$4");
+        register s32 yb __asm__("$5");
+        register u32 c __asm__("$2");
+        register u_long128 q __asm__("$2");
+        register u_long128 e __asm__("$3");
+
+        w = *(s32 *)(t + 0x30);
+        VU0_QMTC2_NI(31, w);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(w, 31);
+        f2 = 16.0f;
+        OPP_SEQ();
+        w <<= 4;
+        OPP_SEQ();
+        *(u32 *)(p + 0x60) = w0;
+        OPP_SEQ();
+        t2 = 0xF;
+        OPP_SEQ();
+        t0 = 0x602B400000008001ULL;
+        OPP_SEQ();
+        t1 = 0xE42412;
+        OPP_SEQ();
+        w0 = t[0xC3];
+        OPP_SEQ();
+        *(float *)(p + 0xB4) = f1;
+        OPP_SEQ();
+        *(float *)(p + 0xB8) = f0;
+        OPP_SEQ();
+        *(float *)(p + 0x88) = f0;
+        OPP_SEQ();
+        *(float *)(p + 0xB0) = f0;
+        OPP_SEQ();
+        *(u32 *)(p + 0x80) = 0;
+        OPP_SEQ();
+        *(u32 *)(p + 0x84) = 0;
+        OPP_SEQ();
+        *(u32 *)(p + 0x64) = w0;
+        OPP_SEQ();
+        f0 = *(float *)(t + 0x90);
+        OPP_SEQ();
+        f1 = *(float *)(t + 0x94);
+        OPP_SEQ();
+        f0 = f0 * f2;
+        OPP_SEQ();
+        *(u64 *)(p + 0x50) = v1;
+        OPP_SEQ();
+        f1 = f1 * f2;
+        OPP_SEQ();
+        *(u32 *)(p + 0x68) = k42;
+        OPP_SEQ();
+        *(u64 *)(p + 0x58) = a1;
+        OPP_SEQ();
+        x = (s32)f0;
+        OPP_SEQ();
+        *(u64 *)(p + 0x70) = t0;
+        OPP_SEQ();
+        y = (s32)f1;
+        OPP_SEQ();
+        *(u64 *)(p + 0x78) = t1;
+        OPP_SEQ();
+        *(u32 *)(p + 0xC8) = t2;
+        OPP_SEQ();
+        x += t3;
+        OPP_SEQ();
+        *(u32 *)(p + 0xA8) = t2;
+        OPP_SEQ();
+        y += t3;
+        OPP_SEQ();
+        xr = x + w;
+        OPP_SEQ();
+        yb = y + a3;
+        OPP_SEQ();
+        x -= w;
+        OPP_SEQ();
+        y -= a3;
+        OPP_SEQ();
+        *(s32 *)(p + 0xA0) = x;
+        OPP_SEQ();
+        *(s32 *)(p + 0xA4) = y;
+        OPP_SEQ();
+        *(s32 *)(p + 0xC0) = xr;
+        OPP_SEQ();
+        *(s32 *)(p + 0xC4) = yb;
+        OPP_SEQ();
+        *(u32 *)(p + 0xAC) = 0;
+        OPP_SEQ();
+        *(u32 *)(p + 0xCC) = 0;
+        OPP_SEQ();
+        c = *(u32 *)(t + 0xC8);
+        MMI_OP2Z("pextlb", q, c);
+        MMI_OP2Z("pextlh", q, q);
+        *(u_long128 *)(p + 0x90) = q;
+        OPP_SEQ();
+        e = *(u_long128 *)(g + 0x60);
+        OPP_SEQ();
+        *(u64 *)p = 0x7000000D;
+        OPP_SEQ();
+        {
+            register int z __asm__("$4") = 0;
+            OPP_KEEP(z);
+            *(u_long128 *)(p + 0xD0) = e;
+            _opp_func_002DA610(z, 0);
+        }
+    }
+    _opp_func_002DBA28(_opp_D_003F395C, (u32)p | 0x80000000);
+    _opp_func_002DA610(0, 0);
+    _opp_func_002B39C0(0xE0);
+}
+
