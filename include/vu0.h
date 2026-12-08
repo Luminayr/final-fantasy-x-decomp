@@ -546,4 +546,69 @@
         "vmaddaz.xyzw ACC, $vf29, $vf31z\n\tvmaddw.xyzw $vf27, $vf30, $vf31w\n\tsqc2 $vf27, 0x00(%0)" \
         : : "r"(dst), "r"(m), "r"(v) : "memory")
 
+
+/* Tier 1.5: the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c),
+ * one straight-line block per operation; pointers are compiler-chosen registers.
+ * vf10-13 view matrix, vf14-17 projection matrix, vf6/vf7 scaled x/y axes, vf29 current point, vf28 previous ring
+ * point, vf26 next ring point, vf27 = next - previous; vf2-vf5 the matrix being built for the draw call. */
+#define VU0_TAIL_LOAD_STATE_INSNS \
+    "lqc2 $vf10, 0x00(%0)\n\tlqc2 $vf11, 0x10(%0)\n\tlqc2 $vf12, 0x20(%0)\n\tlqc2 $vf13, 0x30(%0)\n\t" \
+    "lqc2 $vf14, 0x40(%0)\n\tlqc2 $vf15, 0x50(%0)\n\tlqc2 $vf16, 0x60(%0)\n\tlqc2 $vf17, 0x70(%0)\n\t" \
+    "lqc2 $vf6, 0x80(%0)\n\tlqc2 $vf7, 0x90(%0)\n\t" \
+    "lqc2 $vf26, 0x100(%0)\n\tlqc2 $vf27, 0x110(%0)\n\tlqc2 $vf28, 0x120(%0)"
+/* sets the state up: scaled axes buf[8] = m[0].xyz * s.x, buf[9] = m[1].xyz * s.y, then the registers that do not
+ * survive a call (matrices, axes, saved ring state) are loaded from buf */
+#define VU0_TAIL_SETUP(buf, m, s) \
+    __asm__ volatile("lqc2 $vf31, 0(%2)\n\tlqc2 $vf30, 0(%1)\n\tlqc2 $vf29, 0x10(%1)\n\t" \
+                     "vmulx.xyz $vf28, $vf30, $vf31x\n\tvmuly.xyz $vf27, $vf29, $vf31y\n\t" \
+                     "sqc2 $vf28, 0x80(%0)\n\tsqc2 $vf27, 0x90(%0)\n\t" VU0_TAIL_LOAD_STATE_INSNS \
+                     : : "r"(buf), "r"(m), "r"(s) : "memory")
+/* reloads the registers that do not survive a call */
+#define VU0_TAIL_LOAD_STATE(buf) __asm__ volatile(VU0_TAIL_LOAD_STATE_INSNS : : "r"(buf) : "memory")
+/* ring state: current point, previous point, segment and next point */
+#define VU0_TAIL_LOAD_RING(cur, prev, diff, next) \
+    __asm__ volatile("lqc2 $vf29, 0(%0)\n\tlqc2 $vf28, 0(%1)\n\tlqc2 $vf27, 0(%2)\n\tlqc2 $vf26, 0(%3)" \
+                     : : "r"(cur), "r"(prev), "r"(diff), "r"(next) : "memory")
+/* vf2/vf3 = axes scaled by f->x, vf5 = view * current point (w = 1) */
+#define VU0_TAIL_AXES_POS(f) \
+    __asm__ volatile("lqc2 $vf31, 0(%0)\n\tvmulx.xyz $vf2, $vf6, $vf31x\n\tvmulx.xyz $vf3, $vf7, $vf31x\n\t" \
+                     "vmulax.xyzw ACC, $vf10, $vf29x\n\tvmadday.xyzw ACC, $vf11, $vf29y\n\t" \
+                     "vmaddaz.xyzw ACC, $vf12, $vf29z\n\tvmaddw.xyzw $vf5, $vf13, $vf0w" \
+                     : : "r"(f) : "memory")
+/* rotates the axes vf2/vf3 by the angle whose sine and cosine are sc->x, sc->y */
+#define VU0_TAIL_ROLL_AXES(sc) \
+    __asm__ volatile("lqc2 $vf22, 0(%0)\n\tvmove.xyzw $vf23, $vf2\n\tvmulay.xyzw ACC, $vf2, $vf22y\n\t" \
+                     "vmaddx.xyzw $vf2, $vf3, $vf22x\n\tvmulay.xyzw ACC, $vf3, $vf22y\n\t" \
+                     "vmsubx.xyzw $vf3, $vf23, $vf22x" \
+                     : : "r"(sc) : "memory")
+/* vf2..vf5 = projection * vf2..vf5.  The original blocks transform all four columns although func_00289B68 never
+ * sets vf4: that column is read uninitialised and its product stored, exactly as in the original. */
+#define VU0_TAIL_PROJECT() \
+    __asm__ volatile("vmulax.xyzw ACC, $vf14, $vf2x\n\tvmadday.xyzw ACC, $vf15, $vf2y\n\t" \
+                     "vmaddaz.xyzw ACC, $vf16, $vf2z\n\tvmaddw.xyzw $vf2, $vf17, $vf2w\n\t" \
+                     "vmulax.xyzw ACC, $vf14, $vf3x\n\tvmadday.xyzw ACC, $vf15, $vf3y\n\t" \
+                     "vmaddaz.xyzw ACC, $vf16, $vf3z\n\tvmaddw.xyzw $vf3, $vf17, $vf3w\n\t" \
+                     "vmulax.xyzw ACC, $vf14, $vf4x\n\tvmadday.xyzw ACC, $vf15, $vf4y\n\t" \
+                     "vmaddaz.xyzw ACC, $vf16, $vf4z\n\tvmaddw.xyzw $vf4, $vf17, $vf4w\n\t" \
+                     "vmulax.xyzw ACC, $vf14, $vf5x\n\tvmadday.xyzw ACC, $vf15, $vf5y\n\t" \
+                     "vmaddaz.xyzw ACC, $vf16, $vf5z\n\tvmaddw.xyzw $vf5, $vf17, $vf5w")
+/* stores the built matrix at buf[12..15] and saves the ring state at buf[16..18] */
+#define VU0_TAIL_STORE(buf) \
+    __asm__ volatile("sqc2 $vf2, 0xC0(%0)\n\tsqc2 $vf3, 0xD0(%0)\n\tsqc2 $vf4, 0xE0(%0)\n\tsqc2 $vf5, 0xF0(%0)\n\t" \
+                     "sqc2 $vf26, 0x100(%0)\n\tsqc2 $vf27, 0x110(%0)\n\tsqc2 $vf28, 0x120(%0)" \
+                     : : "r"(buf) : "memory")
+/* current point = previous + segment * f->x */
+#define VU0_TAIL_LERP(f) \
+    __asm__ volatile("lqc2 $vf31, 0(%0)\n\tvmulx.xyzw $vf29, $vf27, $vf31x\n\tvadd.xyzw $vf29, $vf28, $vf29" \
+                     : : "r"(f) : "memory")
+/* steps to the next ring point p: previous = next, next = *p, segment = next - previous */
+#define VU0_TAIL_NEXT(p) \
+    __asm__ volatile("vmove.xyzw $vf28, $vf26\n\tlqc2 $vf26, 0(%0)\n\tvsub.xyzw $vf27, $vf26, $vf28" \
+                     : : "r"(p) : "memory")
+/* len->x = length of the segment (.word = vsqrt Q, $vf31x) */
+#define VU0_TAIL_SEG_LENGTH(len) \
+    __asm__ volatile("vmul.xyz $vf31, $vf27, $vf27\n\tvaddy.x $vf30, $vf31, $vf31y\n\tvaddz.x $vf31, $vf30, $vf31z\n\t" \
+                     ".word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tsqc2 $vf31, 0(%0)" \
+                     : : "r"(len) : "memory")
+
 #endif /* VU0_H */
