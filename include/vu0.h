@@ -496,4 +496,54 @@
 #define VU0_LOAD_VF1_I(pk, pi) \
     __asm__ volatile("lqc2 $vf1, 0(%0)\n\tld $8, 0(%1)\n\tctc2.ni $8, $vi21" : : "r"(pk), "r"(pi) : "$8", "memory")
 
+/* Tier 1.5: inline VU0 vector helpers of the particle trail drawers (particle_288570.c), one straight-line block each;
+ * pointers and floats are compiler-chosen registers.  DEBT(REG): $v0 is the scratch GPR the original blocks name.
+ *   VU0_KE_SCALE_XYZ(dst, src, f)    dst.xyz = src.xyz * f, dst.w kept
+ *   VU0_KE_SCALE_XYZW(dst, src, f)   dst = src * f
+ *   VU0_KE_SUB_XYZW(dst, a, b)       dst = a - b
+ *   VU0_KE_ADD_XYZW(dst, a, b)       dst = a + b
+ *   VU0_KE_COPY_XYZW(dst, src)       dst = src
+ *   VU0_KE_LENGTH_XYZ(v)             value of the expression: length of v.xyz (the block's result goes through a
+ *                                    temporary, as the value of an inline function would)
+ *   VU0_KE_FTOI0_SB4(dst, src)       dst[0..3] = low bytes of (int)src.x, .y, .z, .w
+ *   VU0_KE_APPLY_MATRIX(dst, m, v)   dst = m * v (4x4 matrix times vector) */
+#define VU0_KE_SCALE_XYZ(dst, src, f) \
+    __asm__ volatile( \
+        "lqc2 $vf31, 0(%1)\n\tlqc2 $vf29, 0(%0)\n\tmfc1 $2, %2\n\tqmtc2.ni $2, $vf30\n\t" \
+        "vmulx.xyz $vf29, $vf31, $vf30x\n\tsqc2 $vf29, 0(%0)" \
+        : : "r"(dst), "r"(src), "f"(f) : "$2", "memory")
+#define VU0_KE_SCALE_XYZW(dst, src, f) \
+    __asm__ volatile( \
+        "lqc2 $vf31, 0(%1)\n\tmfc1 $2, %2\n\tqmtc2.ni $2, $vf30\n\tvmulx.xyzw $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)" \
+        : : "r"(dst), "r"(src), "f"(f) : "$2", "memory")
+#define VU0_KE_SUB_XYZW(dst, a, b) \
+    __asm__ volatile("lqc2 $vf31, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\tvsub.xyzw $vf31, $vf31, $vf30\n\tsqc2 $vf31, 0(%0)" \
+                     : : "r"(dst), "r"(a), "r"(b) : "memory")
+#define VU0_KE_ADD_XYZW(dst, a, b) \
+    __asm__ volatile("lqc2 $vf31, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\tvadd.xyzw $vf31, $vf31, $vf30\n\tsqc2 $vf31, 0(%0)" \
+                     : : "r"(dst), "r"(a), "r"(b) : "memory")
+#define VU0_KE_COPY_XYZW(dst, src) \
+    __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(dst), "r"(src) : "memory")
+#define VU0_KE_LENGTH_XYZ(v) \
+    ({ \
+        float _len; \
+        __asm__ volatile( \
+            "lqc2 $vf31, 0(%1)\n\tvmul.xyz $vf31, $vf31, $vf31\n\tvaddy.x $vf31, $vf31, $vf31y\n\t" \
+            "vaddz.x $vf31, $vf31, $vf31z\n\t.word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\t" \
+            "qmfc2.ni $2, $vf31\n\tmtc1 $2, %0" \
+            : "=f"(_len) : "r"(v) : "$2", "memory"); \
+        _len; \
+    })
+#define VU0_KE_FTOI0_SB4(dst, src) \
+    __asm__ volatile( \
+        "lqc2 $vf31, 0(%0)\n\tvftoi0.xyzw $vf31, $vf31\n\tqmfc2.ni $2, $vf31\n\tsb $2, 0(%1)\n\tmtsab $0, 4\n\t" \
+        "qfsrv $2, $2, $2\n\tsb $2, 1(%1)\n\tqfsrv $2, $2, $2\n\tsb $2, 2(%1)\n\tqfsrv $2, $2, $2\n\tsb $2, 3(%1)" \
+        : : "r"(src), "r"(dst) : "$2", "memory")
+#define VU0_KE_APPLY_MATRIX(dst, m, v) \
+    __asm__ volatile( \
+        "lqc2 $vf27, 0x00(%1)\n\tlqc2 $vf28, 0x10(%1)\n\tlqc2 $vf29, 0x20(%1)\n\tlqc2 $vf30, 0x30(%1)\n\t" \
+        "lqc2 $vf31, 0x00(%2)\n\tvmulax.xyzw ACC, $vf27, $vf31x\n\tvmadday.xyzw ACC, $vf28, $vf31y\n\t" \
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n\tvmaddw.xyzw $vf27, $vf30, $vf31w\n\tsqc2 $vf27, 0x00(%0)" \
+        : : "r"(dst), "r"(m), "r"(v) : "memory")
+
 #endif /* VU0_H */
