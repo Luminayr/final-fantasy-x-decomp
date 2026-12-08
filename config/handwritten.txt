@@ -100,8 +100,6 @@ func_00181BC8 cop2
 func_00181C28 cop2,mmi
 func_001836E0 mmi
 func_00188F48 mmi
-func_0018BA08 cop2
-func_0018BC00 cop2
 func_0018C468 cop2,mmi
 func_0018C6D8 cop2
 func_0018C9D0 cop2
@@ -377,7 +375,6 @@ func_00282A58 cop2
 func_00282B88 mmi
 func_00282E68 mmi
 func_002830A0 cop2
-func_002832F0 cop2,sdk
 func_00286940 cop2,mmi,sdk
 func_00287058 cop2
 func_00288570 mmi

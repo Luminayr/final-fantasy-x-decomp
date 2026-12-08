@@ -2392,7 +2392,168 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
 
 INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_002830A0);
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_002832F0);
+typedef struct {
+    /* 0x00 */ float pos[4];
+    /* 0x10 */ float col[4];
+    /* 0x20 */ s32 pad20;
+    /* 0x24 */ u8 *out;
+    /* 0x28 */ s32 pad28;
+    /* 0x2C */ s32 depth;
+    /* 0x30 */ s32 pad30[3];
+    /* 0x3C */ s8 flags;
+} Ke2832F0Arg;
+
+/* Tier 1: the VU0 block is one macro per instruction with its branches written as C control flow. */
+int func_002832F0(void *arg)
+{
+    s32 pos[4];
+    /* DEBT(REG): $a2 (input), $a1/$a0 (results) and $v0 (scratch) are the registers the original VU0 block names */
+    register Ke2832F0Arg *p __asm__("$6") = (Ke2832F0Arg *)arg;
+    u8 *out = p->out;
+    register s32 clip __asm__("$5");
+    register s32 rejected __asm__("$4");
+    register s32 flags __asm__("$2");
+    /* DEBT(FAKE): $0 as a variable, for the block's hand-written `add $a1, $zero, $zero` */
+    register s32 zero __asm__("$0");
+
+    VU0_LQC2(8, 0x0, p);
+    VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
+    VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
+    VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
+    VU0_OP("vmaddw.xyzw $vf12, $vf7, $vf8w");
+    VU0_OP("vdiv Q, $vf0w, $vf12w");
+    VU0_OP("vwaitq");
+    VU0_OP("vmulq.xyz $vf12, $vf12, Q");
+    VU0_OP("vmulq.y $vf15, $vf15, Q");
+    VU0_OP("vmulq.xy $vf16, $vf16, Q");
+    VU0_OP("vmulq.x $vf17, $vf17, Q");
+    VU0_OP("vmove.zw $vf10, $vf12");
+    VU0_OP("vsub.x $vf10, $vf12, $vf17");
+    VU0_OP("vsub.y $vf10, $vf12, $vf15");
+    VU0_OP("vadd.x $vf13, $vf17, $vf17");
+    VU0_OP("vadd.y $vf13, $vf15, $vf15");
+    VU0_OP("vsub.xy $vf13, $vf28, $vf13");
+    VU0_CTC2_NI_ZERO(16);
+    VU0_OP("vsub.xyw $vf0, $vf10, $vf0");
+    VU0_OP("vsub.xy $vf0, $vf13, $vf10");
+    VU0_OP("vnop");
+    VU0_OP("vnop");
+    VU0_OP("vnop");
+    VU0_OP("vnop");
+    VU0_OP("vnop");
+    VU0_CFC2_NI(clip, 16);
+    MIPS_ASM_ANDI(clip, 0x80);
+    if (clip == 0) {
+        VU0_OP("vnop");
+        VU0_OP("vmulq.xy $vf22, $vf18, Q");
+        VU0_OP("vmulq.xy $vf23, $vf19, Q");
+        VU0_OP("vmulq.xy $vf31, $vf1, Q");
+        VU0_OP("vadd.xy $vf11, $vf11, $vf31");
+        VU0_LQC2(31, 0x10, p);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_SQC2(31, 0x70, out);
+        MIPS_ASM_LB(flags, 0x3C, p);
+        MIPS_ASM_ANDI(flags, 0x1);
+        if (flags == 0) {
+            MIPS_NOP();
+            VU0_OP("vsub.w $vf31, $vf0, $vf0");
+        }
+        VU0_SQC2(25, 0x0, out);
+        VU0_SQC2(27, 0x10, out);
+        VU0_SQC2(29, 0x20, out);
+        VU0_SQC2(21, 0x30, out);
+        VU0_SQC2(14, 0x40, out);
+        VU0_SQC2(20, 0x50, out);
+        VU0_SQC2(31, 0xA0, out);
+        VU0_SQC2(31, 0xD0, out);
+        VU0_SQC2(31, 0x100, out);
+        VU0_SQC2(31, 0x130, out);
+        VU0_SQC2(31, 0x160, out);
+        VU0_SQC2(31, 0x190, out);
+        VU0_SQC2(31, 0x1C0, out);
+        VU0_SQC2(31, 0x1F0, out);
+        VU0_SQC2(31, 0x220, out);
+        VU0_SQC2(9, 0x240, out);
+        VU0_SQC2(3, 0x250, out);
+        VU0_OP("vftoi4.xyz $vf30, $vf12");
+        VU0_SQC2(30, 0x80, out);
+        VU0_OP("vsub.xy $vf30, $vf12, $vf11");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x60, out);
+        VU0_OP("vadd.xy $vf10, $vf12, $vf15");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0xB0, out);
+        VU0_SQC2(30, 0x230, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vadd.y $vf30, $vf30, $vf22");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x90, out);
+        VU0_SQC2(26, 0x210, out);
+        VU0_OP("vadd.xy $vf10, $vf12, $vf16");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0xE0, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vadd.xy $vf30, $vf30, $vf23");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0xC0, out);
+        VU0_OP("vadd.xy $vf10, $vf12, $vf17");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0x110, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vadd.x $vf30, $vf30, $vf22");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0xF0, out);
+        VU0_OP("vadd.x $vf10, $vf12, $vf16");
+        VU0_OP("vsub.y $vf10, $vf12, $vf16");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0x140, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vadd.x $vf30, $vf30, $vf23");
+        VU0_OP("vsub.y $vf30, $vf30, $vf23");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x120, out);
+        VU0_OP("vsub.xy $vf10, $vf12, $vf15");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0x170, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vsub.y $vf30, $vf30, $vf22");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x150, out);
+        VU0_OP("vsub.xy $vf10, $vf12, $vf16");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0x1A0, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vsub.xy $vf30, $vf30, $vf23");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x180, out);
+        VU0_OP("vsub.xy $vf10, $vf12, $vf17");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0x1D0, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vsub.x $vf30, $vf30, $vf22");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x1B0, out);
+        VU0_OP("vsub.x $vf10, $vf12, $vf16");
+        VU0_OP("vadd.y $vf10, $vf12, $vf16");
+        VU0_OP("vftoi4.xyz $vf30, $vf10");
+        VU0_SQC2(30, 0x200, out);
+        VU0_OP("vsub.xy $vf30, $vf10, $vf11");
+        VU0_OP("vsub.x $vf30, $vf30, $vf23");
+        VU0_OP("vadd.y $vf30, $vf30, $vf23");
+        VU0_OP("vmulx.xy $vf26, $vf30, $vf24x");
+        VU0_SQC2(26, 0x1E0, out);
+        VU0_SQC2(12, 0x0, pos);
+        MIPS_ADD(clip, zero, zero);
+    }
+    MIPS_ADDIU0(rejected, 0x80);
+    if (clip != rejected) {
+        p->out = out + 0x260;
+        p->depth = pos[2];
+        return 1;
+    }
+    return 0;
+}
+
 
 typedef struct KeThEv {
     s32 w00;
