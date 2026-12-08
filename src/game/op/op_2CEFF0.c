@@ -443,7 +443,154 @@ s32 func_002CF8D0(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("build/ee_asm/game/op/op_2CEFF0", func_002CF8F8);
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2CEFF0", func_002CFA20);
+/* DEBT(ORDER): empty asm statement that keeps a pinned register value where it is written (no code) */
+#define OPQ(x) __asm__ volatile("" : "+r"(x))
+u64 _cfa_func_002CF8F8(u64 tex0, int a, int b) __asm__("func_002CF8F8");
+void _cfa_func_002B2A28(void *pkt, int qwc, int prio, int z) __asm__("func_002B2A28");
+extern u8 _cfa_D_006F2CE0[] __asm__("D_006F2CE0");
+
+u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int col, u8 s0_, u8 s1_)
+{
+    u8 *env = _cfa_D_006F2CE0;
+    int x;
+    int y;
+    /* DEBT(REG): byte sizes pinned to their registers */
+    register u32 bw __asm__("$21");
+    register u32 bh __asm__("$22");
+    register u64 km __asm__("$9");
+    int w;
+    int h;
+    u64 r;
+    register u_long128 q __asm__("$4");
+    u32 one;
+
+    bw = tex[0xA];
+    bh = tex[0xB];
+    w = bw << 4;
+    h = bh << 4;
+    x = *(int *)(env + 0x40);
+    y = *(int *)(env + 0x44);
+    r = _cfa_func_002CF8F8(*(u64 *)tex, a5, a6);
+    {
+        /* DEBT(REG)/DEBT(ORDER): the GS register values are formed in fixed registers before the first store */
+        register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
+        u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
+        register u64 k10 __asm__("$3");
+        register u64 k18 __asm__("$6");
+        register u64 k28 __asm__("$7");
+        register u64 k38 __asm__("$8");
+        register u64 k48 __asm__("$9");
+        register u64 k50 __asm__("$10");
+        register u64 k58 __asm__("$11");
+        register u64 k68 __asm__("$12");
+        register u64 k78 __asm__("$13");
+        register u64 k88 __asm__("$3");
+        /* DEBT(REG): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
+        __asm__ volatile("" : : "r"(r20), "r"(r30), "r"(tex));
+        k10 = 0xC02B400000000001; OPQ(k10);
+        k18 = 0x42412EEEEEEE; OPQ(k18);
+        k28 = 0x4C; OPQ(k28);
+        k38 = 0x40; OPQ(k38);
+        k48 = 0x47; OPQ(k48);
+        k50 = 1; OPQ(k50);
+        k58 = 0x14; OPQ(k58);
+        k68 = 8; OPQ(k68);
+        k78 = 0x42; OPQ(k78);
+        *(u64 *)(pkt + 0x10) = k10;
+        *(u64 *)(pkt + 0x18) = k18;
+        MMI_OP2Z("por", q, r);
+        *(u64 *)(pkt + 0x20) = r20;
+        k88 = 6; OPQ(k88);
+        *(u64 *)(pkt + 0x28) = k28;
+        __asm__ volatile("");
+        *(u64 *)(pkt + 0x30) = r30;
+        *(u64 *)(pkt + 0x38) = k38;
+        *(u64 *)(pkt + 0x48) = k48;
+        *(u64 *)(pkt + 0x50) = k50;
+        *(u64 *)(pkt + 0x58) = k58;
+        *(u64 *)(pkt + 0x68) = k68;
+        *(u64 *)(pkt + 0x78) = k78;
+        *(u64 *)(pkt + 0x40) = (int)uv;
+        pkt[0x70] = s0_;
+        *(u64 *)(pkt + 0x60) = 0;
+        pkt[0x74] = s1_;
+        MMI_ASM_SQ(4, 0x90, pkt);
+        {
+            register u64 tex0 __asm__("$2");
+            tex0 = *(u64 *)tex; OPQ(tex0);
+            *(u64 *)(pkt + 0x88) = k88;
+            *(u64 *)(pkt + 0x80) = tex0;
+        }
+    }
+    {
+        /* DEBT(REG): the colour is expanded in $v0 */
+        register u_long128 cc __asm__("$2");
+        register int ci __asm__("$2");
+        ci = col; OPQ(ci);
+        MMI_OP2Z("pextlb", cc, ci);
+        MMI_OP2Z("pextlh", cc, cc);
+        *(u_long128 *)(pkt + 0xA0) = cc;
+    }
+    /* DEBT(ORDER): x is brought back from its save slot before the next constant is formed */
+    __asm__ volatile("" : : "r"(x));
+    km = 0xFFFFFFFE;
+    *(u64 *)(pkt + 0xB8) = km;
+    __asm__ volatile("");
+    *(int *)(pkt + 0xB0) = x;
+    *(int *)(pkt + 0xB4) = y;
+    __asm__ volatile("");
+    one = 0x3F800000;
+    MMI_OP3V("pextlw", one, one, one);
+    VU0_QMTC2_NI(31, q);
+    VU0_QMTC2_NI(30, one);
+    VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
+    VU0_SQC2(31, 0xC0, pkt);
+    {
+        register u_long128 t __asm__("$3") = *(u_long128 *)(env + 0x20);
+        bw <<= 8;
+        bh <<= 8;
+        x += bw;
+        *(u_long128 *)(pkt + 0xF0) = t;
+        y += bh;
+    }
+    {
+        /* DEBT(REG)/DEBT(ORDER): the tail of the packet and the argument set-up of the call, in original order */
+        register u64 ke0 __asm__("$3");
+        register u64 ke8 __asm__("$8");
+        register u_long128 c __asm__("$2");
+        register u8 *a0 __asm__("$4");
+        register int a1 __asm__("$5");
+        register int a2 __asm__("$6");
+        register int a3 __asm__("$7");
+        ke0 = 0x4000000000008001; OPQ(ke0);
+        ke8 = 0xEEEE; OPQ(ke8);
+        c = *(u_long128 *)(env + 0x50); OPQ(c);
+        a0 = pkt; OPQ(a0);
+        a2 = prio; OPQ(a2);
+        a1 = 0x13; OPQ(a1);
+        *(u_long128 *)(pkt + 0x100) = c;
+        __asm__ volatile("");
+        a3 = 0; OPQ(a3);
+        *(int *)(pkt + 0xD0) = x;
+        __asm__ volatile("");
+        c = *(u_long128 *)(env + 0x60); OPQ(c);
+        *(int *)(pkt + 0xD4) = y;
+        __asm__ volatile("");
+        *(u_long128 *)(pkt + 0x110) = c;
+        __asm__ volatile("");
+        *(u64 *)(pkt + 0xD8) = km;
+        __asm__ volatile("");
+        c = *(u_long128 *)(env + 0x70); OPQ(c);
+        *(u64 *)(pkt + 0xE0) = ke0;
+        __asm__ volatile("");
+        *(u64 *)(pkt + 0xE8) = ke8;
+        __asm__ volatile("");
+        *(u_long128 *)(pkt + 0x120) = c;
+        _cfa_func_002B2A28(a0, a1, a2, a3);
+    }
+    return pkt + 0x130;
+}
+
 
 void func_002B2B30(void *pkt, int a1, int a2, int a3);
 
