@@ -8,7 +8,130 @@
 #include "ffx/r6.h"
 #include "ffx/g4.h"
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002AC750);
+typedef struct { u_long128 q[4]; } OppM64;
+typedef struct {
+    u8 pad00[0x1C];
+    s16 *p1C;
+    u8 *p20;
+    u8 pad24[0x2C];
+    u8 *p50;
+} OppRes750;
+extern OppRes750 *_opp_D_0054D5E8[] __asm__("D_0054D5E8");
+extern u8 _opp_D_00764990[] __asm__("D_00764990");
+extern OppM64 _opp_D_004F3FD0 __asm__("D_004F3FD0");
+extern OppM64 _opp_D_004F4010 __asm__("D_004F4010");
+extern OppM64 _opp_D_004F4050 __asm__("D_004F4050");
+extern void (*_opp_D_003736C0[])(u8 *, OppRes750 *) __asm__("D_003736C0");
+u8 *_opp750_func_002B3888(int n) __asm__("func_002B3888");
+void _opp750_func_002B39C0(int n) __asm__("func_002B39C0");
+int _opp_Sg_GetCurExecFrames(void) __asm__("Sg_GetCurExecFrames");
+int _opp_MsBattleChrStart(void) __asm__("MsBattleChrStart");
+
+/* 4x4 matrix copy; the original is an asm block with scratch registers $2..$5 */
+#define OPP_M_COPY(d_, s_) \
+    do { \
+        MMI_ASM_LQ_IN2(2, 0, 1, d_, s_); \
+        MMI_ASM_LQ(3, 0x10, s_); \
+        MMI_ASM_LQ(4, 0x20, s_); \
+        MMI_ASM_LQ(5, 0x30, s_); \
+        MMI_ASM_SQ(2, 0, d_); \
+        MMI_ASM_SQ(3, 0x10, d_); \
+        MMI_ASM_SQ(4, 0x20, d_); \
+        MMI_ASM_SQ(5, 0x30, d_); \
+    } while (0)
+
+void func_002AC750(u16 id)
+{
+    /* DEBT(REG): callee-saved registers pinned (the per-instruction copy macros change the allocation priorities) */
+    register u8 *th __asm__("$17") = _opp750_func_002B3888(0x400);
+    register OppRes750 *r __asm__("$18");
+    register u8 *base __asm__("$21");
+    register OppM64 *m __asm__("$19");
+    register s16 *seq __asm__("$20");
+    s32 i;
+    register u8 *sub __asm__("$16");
+    u32 c;
+    register OppM64 *src __asm__("$6");
+    OppM64 *p4010;
+
+    __asm__ volatile("" : "+r"(th));
+    {
+        /* DEBT(ORDER): address halves written apart to keep the original instruction order */
+        register u8 *z __asm__("$3");
+        register u8 *tab __asm__("$2");
+        s32 x = id << 2;
+        __asm__ volatile("" : "+r"(x));
+        MIPS_LUI_HI(tab, D_0054D5E8);
+        __asm__ volatile("" : "+r"(tab));
+        z = th + 0x210;
+        __asm__ volatile("" : "+r"(z));
+        MIPS_ADDIU_LO(tab, tab, D_0054D5E8);
+        x += (s32)tab;
+        r = *(OppRes750 **)x;
+        base = r->p20;
+        MMI_SQ_ZERO(0, z);
+    }
+    if ((_opp_D_00764990[0] & _opp_D_00764990[1]) || _opp_Sg_GetCurExecFrames() == 0) {
+        *(s16 *)(th + 0x212) = 1;
+    } else {
+        *(s16 *)(th + 0x212) = 0;
+    }
+    if (_opp_MsBattleChrStart()) {
+        th[0x21E] = 1;
+    }
+    OPP_M_COPY(th + 0x280, &_opp_D_004F3FD0);
+    MIPS_LUI_HI(src, D_004F4010);
+    __asm__ volatile("" : "+r"(src));
+    m = (OppM64 *)(th + 0x2C0);
+    __asm__ volatile("" : "+r"(m));
+    MIPS_ADDIU_LO(src, src, D_004F4010);
+    OPP_M_COPY(m, src);
+    {
+        s32 h = *(s16 *)(th + 0x218);
+        seq = r->p1C;
+        i = seq[h];
+    }
+    if (i >= 0) {
+        p4010 = src;
+        do {
+        s32 n;
+        *(s16 *)(th + 0x214) = i;
+        {
+            register s32 off __asm__("$2") = i << 8;
+            sub = base + off;
+        }
+        __asm__ volatile("" : "+r"(sub));
+        *(u8 **)(th + 0x220) = sub;
+        if (sub[0x19] & 0x80) {
+            OPP_M_COPY(m, &_opp_D_004F4050);
+        }
+        c = sub[0xBB];
+        if (c & 0x80) {
+            register u8 *p50 __asm__("$5") = r->p50;
+            register void (**tb)(u8 *, OppRes750 *) __asm__("$2");
+            c &= 0x7F;
+            tb = *(void (***)(u8 *, OppRes750 *))(p50 + 0x78);
+            tb[c](th, r);
+        } else {
+            _opp_D_003736C0[c](th, r);
+            /* DEBT(REG): no code; extra references that give the hoisted table address its original priority */
+            __asm__("" : : "r"(_opp_D_003736C0));
+            __asm__("" : : "r"(_opp_D_003736C0));
+            __asm__("" : : "r"(_opp_D_003736C0));
+            __asm__("" : : "r"(_opp_D_003736C0));
+            __asm__("" : : "r"(_opp_D_003736C0));
+        }
+        n = *(u16 *)(th + 0x218) + 1;
+        *(s16 *)(th + 0x218) = n;
+        if (sub[0x19] & 0x80) {
+            OPP_M_COPY(m, p4010);
+        }
+        i = seq[(s16)n];
+        } while (i >= 0);
+    }
+    _opp750_func_002B39C0(0x400);
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anm);
 
