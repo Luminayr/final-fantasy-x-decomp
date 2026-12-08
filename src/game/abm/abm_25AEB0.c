@@ -822,7 +822,109 @@ void func_0025EDA0(void)
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025EFC0);
+/* Draws the 20x17 background grid: one textured GS quad (4 STQ/RGBAQ/XYZF2 vertices) per visible cell, sent over GIF DMA. */
+typedef struct { int x, y; int w8; float q; } AbmGridVtx; /* screen-space grid vertex built by func_0025EDA0 */
+typedef union { struct { int r, g, b, a; } c; u_long128 q; } AbmIVec;
+typedef struct { float s, t, q, w; AbmIVec rgba; int x, y, z, f; } AbmGsVtx;
+typedef struct { s64 tag[2]; AbmGsVtx v[4]; } AbmGsQuadPkt;
+extern u8 *D_00327780[];
+void func_00256650(s64 a, s64 b);
+
+void func_0025EFC0(void) __attribute__((register_precision(s3, 128)));
+void func_0025EFC0(void)
+{
+    AbmIVec col;
+    u8 *flag;
+    u8 *tex;
+    AbmGridVtx *row;
+    int i, j;
+
+    flag = (u8 *)lpamng + 0x12E00;
+    tex = D_00327780[*(s16 *)((u8 *)lpamng + 6)];
+    tex += *(s16 *)(tex + 0x10);
+    col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
+    func_002565C8();
+    func_00256650(0x31000108, 0x4E);
+    func_00256650(0x70000, 0x47);
+    func_00256650(0x8000000044, 0x42);
+    func_00256650(*(s64 *)(tex + 0x10), 6);
+    row = (AbmGridVtx *)((u8 *)lpamng + 0x11660);
+    for (i = 0; i < 17; i++) {
+        AbmGridVtx *v = row;
+        for (j = 0; j < 20; j++) {
+            if (*flag++ != 0) {
+                AbmGridVtx *v1 = v + 1;
+                AbmGridVtx *v2 = v + 21;
+                AbmGridVtx *v3 = v + 22;
+                AbmGsQuadPkt *p;
+                int qwc;
+                float z;
+                float fq1, fq2, fq3;
+                u_long128 c;
+
+                z = 0.0f;
+                D_00327914 ^= 1;
+                p = D_006A3900[D_00327914];
+                p->tag[0] = 0x300A400000008004;
+                p->tag[1] = 0x512;
+                p->v[0].x = v->x;
+                p->v[0].y = v->y;
+                p->v[0].z = 0x2100;
+                p->v[0].f = 0x8000;
+                p->v[0].t = z;
+                p->v[0].s = z;
+                p->v[1].x = v1->x;
+                p->v[0].q = v->q;
+                p->v[1].y = v1->y;
+                p->v[1].z = 0x2100;
+                p->v[1].f = 0;
+                p->v[2].x = v2->x;
+                p->v[2].y = v2->y;
+                p->v[2].z = 0x2100;
+                p->v[2].f = 0;
+                p->v[3].x = v3->x;
+                p->v[3].y = v3->y;
+                p->v[3].z = 0x2100;
+                p->v[3].f = 0;
+                p->v[0].w = z;
+                p->v[1].t = z;
+                c = col.q;
+                fq1 = v1->q;
+                p->v[1].w = z;
+                p->v[1].q = fq1;
+                p->v[1].s = fq1;
+                p->v[2].s = z;
+                p->v[0].rgba.q = c;
+                fq2 = v2->q;
+                p->v[2].w = z;
+                p->v[2].q = fq2;
+                p->v[2].t = fq2;
+                p->v[3].rgba.q = c;
+                fq3 = v3->q;
+                p->v[3].w = z;
+                p->v[3].q = fq3;
+                p->v[3].t = fq3;
+                p->v[3].s = fq3;
+                /* DEBT(FAKE): empty asm (no instruction) keeps the last two colour stores behind the
+                 * vertex 3 ST stores; the scheduler otherwise hoists the store that ends c's life. */
+                __asm__("" : "+r"(p));
+                p->v[1].rgba.q = c;
+                p->v[2].rgba.q = c;
+                qwc = 13;
+                while (GIF_CHCR & 0x100) {
+                }
+                *(volatile u32 *)0x1000E010 = 4;
+                *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
+                *(volatile u32 *)0x1000A020 = qwc;
+                GIF_CHCR = 0x100;
+            }
+            v++;
+        }
+        row += 21;
+    }
+    func_00256608();
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F2A0);
 
