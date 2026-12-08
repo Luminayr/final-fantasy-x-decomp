@@ -387,7 +387,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         do {
         u8 *q;
         register s32 j __asm__("$3"); /* DEBT(REG) */
-        u64 tag; /* DEBT(REG): constants rebuilt on every pass, not hoisted */
+        u64 tag;
         u64 regs;
         func_002DA610(0, 0);
         next = i + 1;

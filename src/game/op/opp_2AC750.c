@@ -161,7 +161,7 @@ void opp_anm(u8 *th, u8 *b)
     u8 *dst = th;
     s8 *t;
     float f0;
-    s32 c; /* DEBT(REG) */
+    s32 c;
     float rot;
     register u8 *m80 __asm__("$19");
     register u8 *m80b __asm__("$22");
@@ -195,7 +195,7 @@ void opp_anm(u8 *th, u8 *b)
     }
     m80 = th + 0x80;
     {
-        u32 c0 = *(u16 *)(sub + 0xC0); /* DEBT(REG) */
+        u32 c0 = *(u16 *)(sub + 0xC0);
         u32 d0 = *(u32 *)(sub + 0xD0);
         *(u16 *)(th + 2) = c0;
         *(u32 *)(th + 8) = d0;
@@ -241,7 +241,7 @@ void opp_anm(u8 *th, u8 *b)
     p = th + 0x100;
     if (*(s16 *)(sub + 0xC6) != 0) {
         {
-            u8 *a1 = m80; /* DEBT(REG): second argument loaded first */
+            u8 *a1 = m80;
             __asm__ volatile("" : "+r"(a1));
             *(u8 **)(th + 0x1C) = p;
             _anm_op_m_copy(p, a1);

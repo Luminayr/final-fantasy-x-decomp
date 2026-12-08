@@ -145,7 +145,7 @@ void func_002B2788(void);
 
 void func_002CF388(int addr, int n_, int tbp_, int flag)
 {
-    int n = n_; /* DEBT(REG) */
+    int n = n_;
     u16 tbp = tbp_;
     u_long128 unused[12];
     u8 *buf;

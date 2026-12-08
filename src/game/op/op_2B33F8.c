@@ -144,7 +144,7 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
         c <<= 3;
     }
     if (n > 0) {
-        int c80 = 0x80; /* DEBT(REG) */
+        int c80 = 0x80;
         int cc = c80 - c;
         i = n;
         do {

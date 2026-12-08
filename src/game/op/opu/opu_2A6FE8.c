@@ -1974,12 +1974,12 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     u8 *pkt;
     u8 *sub;
     int i;
-    int j; /* DEBT(REG) */
+    int j;
     float *r;
     register s32 offA __asm__("$13"); /* DEBT(REG) */
     float f8, f9;
     float acc;
-    float *q; /* DEBT(REG) */
+    float *q;
     float c;
     s32 n;
     float x1;
@@ -2004,15 +2004,15 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     mA0 = th + 0xA0;
     sub[1] = k7;
     *(u16 *)(sub + 2) = out->h10;
-    /* DEBT(REG): q64 gets a second, code-free definition and use in the last loop (see there), which makes it a
+    /* DEBT(REG): q64 gets a second, code-free definition in the last loop (see there), which makes it a
      * function-wide pseudo: the header copy below is then allocated to $a1 instead of $a0. */
     q64 = *src;
     *(u64 *)(sub + 8) = q64;
     {
-    float *pa; /* DEBT(REG) */
+    float *pa;
     r = (float *)((u8 *)out + out->offB);
     {
-        s32 tA = out->offA; /* DEBT(REG) */
+        s32 tA = out->offA;
         pa = (float *)((u8 *)out + tA);
         offA = tA;
     }
@@ -2055,7 +2055,7 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     }
     }
     {
-        float g4; /* DEBT(REG) */
+        float g4;
         register float g3 __asm__("$f3"); /* DEBT(REG) */
         /* DEBT(REG): loop invariants and temporaries in the registers of the original */
         float *sinb;
@@ -2079,9 +2079,9 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
             register s32 a __asm__("$6") = (s32)g3 & 0xFFF;
             float y = sinb[a] * f9;
             float c2, one;
-            u32 bits; /* DEBT(REG) */
+            u32 bits;
             {
-                u32 o = i << 4; /* DEBT(REG) */
+                u32 o = i << 4;
                 q = (float *)(base + o);
             }
             if (a < 0x800) {
@@ -2322,8 +2322,8 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                     sh7 = sh7 / 0x18;
                     {
                         register s32 dd __asm__("$6") = 0x80 - sh7; /* DEBT(REG) */
-                        /* DEBT(FAKE): q64 is named as an output of the first empty statement and as an input of
-                         * the second (no instruction writes or reads it); see the header copy at the top */
+                        /* DEBT(FAKE): q64 is named as an output of this empty statement (no instruction writes
+                         * it, and it is not read afterwards); see the header copy at the top */
                         __asm__ volatile("" : "+r"(dd), "=r"(q64)); /* DEBT(ORDER) */
                         dd &= 0xFF;
                         al = (u64)dd << 24;
