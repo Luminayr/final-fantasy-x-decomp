@@ -374,7 +374,6 @@ func_002829F8 cop2
 func_00282A58 cop2
 func_00282B88 mmi
 func_00282E68 mmi
-func_002830A0 cop2
 func_00286940 cop2,mmi,sdk
 func_00287058 cop2
 func_00288570 mmi

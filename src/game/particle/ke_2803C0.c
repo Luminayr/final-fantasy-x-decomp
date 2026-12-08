@@ -2390,7 +2390,109 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/ke_2803C0", func_002830A0);
+typedef struct KeHazeArg {
+    float pos[4];       /* 0x00 */
+    float col[4];       /* 0x10 */
+    void *tbl;          /* 0x20 */
+    u8 *pkt;            /* 0x24 */
+    void *mtx;          /* 0x28 */
+    s32 z;              /* 0x2C */
+    float size[3];      /* 0x30 */
+    s32 flags;          /* 0x3C */
+    u64 tex0;           /* 0x40 */
+    u64 scissor;        /* 0x48 */
+    u64 xyoffset;       /* 0x50 */
+    float f58;
+    float f5C;
+} KeHazeArg;
+
+/* Builds the GS setup packet of the haze sprite in scratch memory and loads it, with the constants of
+ * func_002832F0, into VU0 registers. */
+void func_002830A0(KeHazeArg *a)
+{
+    u64 *buf = func_002B3888(0x90);
+    u64 sc;
+    u64 ofs;
+    s32 x, y;
+
+    buf[0] = 0x4000000000000001;
+    buf[1] = 0xEEEE;
+    buf[2] = (a->tex0 & ~(0xFFULL << 26)) | (0xAAULL << 26);
+    buf[3] = 6;
+    if (a->flags & 4) {
+        buf[4] = 0x31001;
+    } else {
+        buf[4] = 0x71001;
+    }
+    buf[5] = 0x47;
+    buf[6] = 0x44;
+    buf[7] = 0x42;
+    sc = a->scissor;
+    buf[8] = 0xA | ((sc & 0x7FF) << 4) | ((((sc >> 16) & 0x7FF) - 1) << 14) | (((sc >> 32) & 0x7FF) << 24)
+             | ((((sc >> 48) & 0x7FF) - 1) << 34);
+    buf[9] = 8;
+    buf[10] = 0x302EC0000000000A;
+    buf[11] = 0x412;
+    buf[12] = 0x1000000000008001;
+    buf[13] = 0xE;
+    buf[15] = 0x47;
+    ofs = a->xyoffset;
+    ((u32 *)buf)[0x1C] = ((u32 *)&D_006F2D40)[0];
+    ((u32 *)buf)[0x1D] = ((u32 *)&D_006F2D40)[1];
+    y = ((ofs >> 32) & 0xFFFF) - 8;
+    x = (ofs & 0xFFFF) - 8;
+    ((s32 *)buf)[0x20] = x;
+    ((s32 *)buf)[0x21] = y;
+    {
+        /* DEBT(REG): the original block names its registers ($a0, $v1, scratch $v0) */
+        register void *mtx __asm__("$4") = a->mtx;
+        register void *tbl __asm__("$3") = a->tbl;
+        register u64 k __asm__("$2");
+
+        VU0_LQC2(25, 0x0, buf);
+        VU0_LQC2(27, 0x10, buf);
+        VU0_LQC2(29, 0x20, buf);
+        VU0_LQC2(21, 0x30, buf);
+        VU0_LQC2(14, 0x40, buf);
+        VU0_LQC2(20, 0x50, buf);
+        VU0_LQC2(9, 0x60, buf);
+        VU0_LQC2(3, 0x70, buf);
+        VU0_LQC2(2, 0x0, tbl);
+        VU0_LQC2(31, 0x10, tbl);
+        VU0_OP("vadd.y $vf2, $vf0, $vf31");
+        k = 0x3A800000;
+        VU0_QMTC2_NI(24, k);
+        VU0_LQC2(4, 0x0, mtx);
+        VU0_LQC2(5, 0x10, mtx);
+        VU0_LQC2(6, 0x20, mtx);
+        VU0_LQC2(7, 0x30, mtx);
+        VU0_LQC2(11, 0x80, buf);
+        VU0_OP("vitof4.xyzw $vf11, $vf11");
+        VU0_LQC2(31, 0x50, a);
+        VU0_OP("vmove.x $vf15, $vf0");
+        VU0_OP("vaddw.y $vf15, $vf0, $vf31w");
+        VU0_OP("vaddz.x $vf17, $vf0, $vf31z");
+        VU0_OP("vmove.y $vf17, $vf0");
+        k = 0x3F3504F33F3504F3;
+        VU0_QMTC2_NI(16, k);
+        VU0_OP("vmul.xy $vf16, $vf16, $vf2");
+        VU0_LQC2(1, 0x30, a);
+        VU0_OP("vmul.xy $vf1, $vf2, $vf1");
+        VU0_OP("vmulz.xy $vf18, $vf2, $vf1z");
+        VU0_OP("vmulz.xy $vf19, $vf16, $vf1z");
+        VU0_OP("vmul.x $vf16, $vf16, $vf17");
+        VU0_OP("vmul.y $vf16, $vf16, $vf15");
+        VU0_OP("vmul.y $vf15, $vf15, $vf2");
+        VU0_OP("vmul.x $vf17, $vf17, $vf2");
+        k = 0x45800000;
+        VU0_QMTC2_NI(28, k);
+        VU0_OP("vaddx.y $vf28, $vf0, $vf28x");
+        VU0_OP("vaddw.z $vf26, $vf0, $vf0w");
+        VU0_OP("vsubw.w $vf30, $vf0, $vf0w");
+    }
+    func_002B39C0(0x90);
+}
+
 
 typedef struct {
     /* 0x00 */ float pos[4];
