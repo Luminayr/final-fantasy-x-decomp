@@ -72,4 +72,11 @@
  * placed before the lqc2 as in the original code (which had both instructions in one asm statement). */
 #define VU0_LQC2_WITH(vf, p, v) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(v) : "memory")
 
+/* MMI_OP3 as a volatile statement (keeps its place among the surrounding statements) */
+#define MMI_OP3V(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
+/* register move (`move d, s`); d never shares a register with s */
+#define MIPS_MOVE(d, s) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s))
+/* DEBT(ORDER): same instruction with a second value kept as an input, so that both operands are loaded before the move */
+#define MIPS_MOVE_IN(d, s, e) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s), "r"(e))
+
 #endif /* VU0_H */

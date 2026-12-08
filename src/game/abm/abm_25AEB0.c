@@ -901,7 +901,149 @@ INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025D7E8);
 
 INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025DFD0);
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025E950);
+typedef union { int w[4]; u_long128 q; } Abm950Q;
+typedef struct {
+    Vec4 v[3];
+    u8 pad30[0x110];
+    Abm950Q out[2];  /* 0x140 */
+    Abm950Q cA[2];   /* 0x160 */
+    Abm950Q cB[2];   /* 0x180 */
+    Abm950Q cC;      /* 0x1A0 */
+    u8 pad1B0[0x10];
+    Abm950Q cD[2];   /* 0x1C0 */
+    int abe;
+    int z;
+    int w1E8;
+    int w1EC;
+} Abm950Work;
+typedef struct { u8 pad0[8]; u16 h8; u16 hA; u8 bC; u8 bD; u8 padE[2]; int w10; } Abm950Ent;
+typedef struct { u32 w0; u32 w4; u32 w8; u32 wC; u32 w10; } Abm950Tbl;
+extern Abm950Tbl _abm950_tbl[] __asm__("D_00327820");
+void func_00256650(s64 a, s64 b);
+void func_0025DFD0(void *w, int a, int b);
+void func_0025D7E8(void *w, int a, int b);
+
+
+/* x = x + (((y - x) * fac) >> 7) on each colour byte (fac = four copies of the 0..128 blend weight) */
+#define ABM950_LERP(x, y)                    \
+    {                                        \
+        register int t0 __asm__("$8");       \
+        register int t1 __asm__("$9");       \
+        MIPS_MOVE_IN(t0, x, y);              \
+        MIPS_MOVE(t1, y);                    \
+        MMI_OP2Z("pextlb", t0, t0);          \
+        MMI_OP2Z("pextlb", t0, t0);          \
+        MMI_OP2Z("pextlb", t1, t1);          \
+        MMI_OP2Z("pextlb", t1, t1);          \
+        MMI_OP3("psubsw", x, t1, t0);        \
+        MMI_OP3("pmulth", x, x, fac);        \
+        MMI_OPI("psrlw", x, x, 7);           \
+        MMI_OP3("paddsw", x, x, t0);         \
+        MMI_OP2Z("ppacb", x, x);             \
+        MMI_OP2Z("ppacb", x, x);             \
+    }
+
+void func_0025E950(void) __attribute__((register_precision(s3, 128)));
+void func_0025E950(void)
+{
+    Abm950Work *w = (Abm950Work *)func_0025D750(1, 0x1000);
+    u8 *base = (u8 *)lpamng;
+    u8 *b2;
+    u8 *flag;
+    Abm950Ent *ent;
+    int mask;
+    int n;
+    int fac;
+    int t;
+    u32 v;
+    float f;
+    long a, b;
+
+    t = *(float *)(base + 0x115D0) * 128.0f;
+    flag = base + 0x12E00;
+    mask = (1 << *(u8 *)(base + 0x1156C)) & 0xFF;
+    n = *(s16 *)(base + 4);
+    ent = (Abm950Ent *)(base + 0xA808);
+    MMI_OP3V("pextlw", fac, t, t);
+    MMI_OP3V("pextlw", fac, fac, fac);
+    {
+        register int k __asm__("$3") = 0x3000; /* DEBT(REG) */
+
+        w->w1E8 = k;
+    }
+    func_00256650(0x31000108, 0x4E);
+    func_00256650(0x30000, 0x47);
+    func_00256650(0x8000000044, 0x42);
+    w->cA[0].w[0] = w->cA[0].w[1] = 0x80131313;
+    w->cA[0].w[2] = w->cA[0].w[3] = 0x80181818;
+    w->cA[1].w[0] = 0x80090909;
+    w->cD[0].w[0] = w->cD[0].w[1] = 0x80131313;
+    w->cD[0].w[2] = w->cD[0].w[3] = 0x80181818;
+    w->cD[1].w[0] = w->cD[1].w[1] = 0x800C0C0C;
+    w->cD[1].w[2] = 0x80090909;
+    b2 = (u8 *)lpamng;
+    w->cB[0].w[0] = w->cB[0].w[1] = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].w0;
+    w->cB[0].w[2] = w->cB[0].w[3] = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].w4;
+    v = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].w8;
+    w->cB[1].w[1] = v;
+    w->cB[1].w[0] = v;
+    w->cB[1].w[3] = v & 0xFFFFFF;
+    w->cB[1].w[2] = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].wC;
+    f = (eff_sin_t[((*(s32 *)(b2 + 0x1164C) << 12) & 0xFFFF) >> 4] + 1.0f) * 48.0f + 64.0f;
+    a = (int)(f - f * 0.2f);
+    b = (int)(f - f * 0.0f);
+    w->cC.w[0] = w->cC.w[1] = a | (a << 8) | (a << 16) | 0x80000000;
+    w->cC.w[2] = w->cC.w[3] = b | (b << 8) | (b << 16) | 0x80000000;
+    for (; n-- != 0; ent++) {
+        if (flag[ent->h8] | flag[ent->hA]) {
+            if (ent->bC & mask) {
+                if (ent == *(Abm950Ent **)((u8 *)lpamng + 0x115A8)) {
+                    w->abe = 0x41;
+                    {
+                        int x = w->cA[0].w[0];
+                        int y = w->cB[0].w[0];
+
+                        ABM950_LERP(x, y);
+                        w->out[0].w[1] = w->out[0].w[0] = x;
+                    }
+                    {
+                        int x = w->cA[0].w[2];
+                        int y = w->cB[0].w[2];
+
+                        ABM950_LERP(x, y);
+                        w->out[0].w[3] = w->out[0].w[2] = x;
+                    }
+                    {
+                        register int x __asm__("$4") = w->cB[1].w[3]; /* DEBT(REG) */
+                        int y = w->cB[1].w[0];
+
+                        ABM950_LERP(x, y);
+                        w->out[1].w[1] = w->out[1].w[0] = x;
+                    }
+                    {
+                        register int x __asm__("$2") = w->cA[1].w[0]; /* DEBT(REG) */
+                        int y = w->cB[1].w[2];
+
+                        ABM950_LERP(x, y);
+                        w->out[1].w[2] = x;
+                    }
+                    func_0025DFD0(w, ent->w10, ent->bD);
+                    w->abe = 1;
+                } else {
+                    w->out[0].q = w->cB[0].q;
+                    w->out[1].q = w->cB[1].q;
+                    func_0025DFD0(w, ent->w10, ent->bD);
+                }
+            } else {
+                w->out[0].q = w->cA[0].q;
+                w->out[1].q = w->cA[1].q;
+                func_0025D7E8(w, ent->w10, ent->bD);
+            }
+        }
+    }
+    func_0025D7C8();
+}
+#undef ABM950_LERP
 
 void func_0025EDA0(void)
 {
