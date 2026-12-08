@@ -393,7 +393,7 @@ int func_00187EA0(void *arg0, int id, int a, int b)
     }
     for (i = 0; i < 0x40; i++) {
         if ((s->ent[i].h0 & 1) == 0) {
-            s->dobj[i].h86 = s->dobj[i].h86; /* DEBT(FAKE): no-op self-store, shapes scheduling */
+            s->dobj[id].h86 &= ~0x10000; /* bit 16 of a u16: no-op in the original too (see func_00188450) */
             s->ent[i].h0 = 5;
             s->ent[i].w0C = a;
             s->ent[i].h2 = 0;
@@ -404,7 +404,6 @@ int func_00187EA0(void *arg0, int id, int a, int b)
             s->ent[i].w14 = t;
             s->ent[i].w18 = t;
             s->ent[i].hA = 0;
-            s->ent[i].p24 = s->ent[i].p24; /* DEBT(FAKE): no-op self-store */
             s->ent[i].p24 = 0;
             s->cnt++;
             break;
