@@ -271,4 +271,33 @@
         "sw $2, 8(%0)" \
         : : "r"(dst), "r"(a), "r"(b), "r"(t) : "$2", "$3", "memory")
 
+/* Tier 1.5 (opp_2AF1D0 colour/scroll setters), one straight-line block each; the float is read as raw bits from
+ * soff(src) and the result is stored at doff(dst).
+ *   VU0_FTOI0_CLAMP255_SB   byte  = (int)max(min(f, 255.0), 0.0)
+ *   VU0_FTOI0_SHL16_SW      word  = (int)f << 16
+ * DEBT(REG): the scratch GPRs are $v0/$v1 as in the original blocks; dst is an in/out operand there (the caller
+ * keeps its own copy of the pointer for these blocks). */
+#define VU0_FTOI0_CLAMP255_SB(dst, doff, src, soff) \
+    __asm__ volatile( \
+        "lw $2, " #soff "(%1)\n" \
+        "lui $3, 0x437F\n" \
+        "qmtc2.ni $2, $vf31\n" \
+        "ctc2.ni $3, $vi21\n" \
+        "vsub.xyzw $vf30, $vf0, $vf0\n" \
+        "vminii.xyzw $vf31, $vf31, I\n" \
+        "vmax.xyzw $vf31, $vf31, $vf30\n" \
+        "vftoi0.xyzw $vf31, $vf31\n" \
+        "qmfc2.ni $2, $vf31\n" \
+        "sb $2, " #doff "(%0)" \
+        : : "r"(dst), "r"(src) : "$2", "$3", "memory")
+#define VU0_FTOI0_SHL16_SW(dst, doff, src, soff) \
+    __asm__ volatile( \
+        "lw $2, " #soff "(%1)\n" \
+        "qmtc2.ni $2, $vf31\n" \
+        "vftoi0.xyzw $vf31, $vf31\n" \
+        "qmfc2.ni $2, $vf31\n" \
+        "dsll $2, $2, 16\n" \
+        "sw $2, " #doff "(%0)" \
+        : : "r"(dst), "r"(src) : "$2", "$3", "memory")
+
 #endif /* VU0_H */

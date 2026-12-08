@@ -634,10 +634,9 @@ void func_002AFDC0(AnimCtx *o, int b)
     u8 *pC0;
     float sc;
     s8 *mode;
-    /* DEBT(REG): scratch registers named by the original VU0 sequences */
-    register u8 *d __asm__("$4");
-    register u32 v0 __asm__("$2");
-    register u32 v1 __asm__("$3");
+    u8 *d;
+    u32 v0;
+    u32 v1;
     register u8 *a1 __asm__("$5"); /* DEBT(REG)/DEBT(ORDER): argument register prepared early */
 
     if (owu_chr_drawoff_back[t[0x18]] & t[0xB3]) {
@@ -653,32 +652,13 @@ void func_002AFDC0(AnimCtx *o, int b)
         sc = *(float *)(t + 0x3C);
         break;
     case 2:
-        MIPS_ASM_LW(v0, 0x3C, t);
-        v1 = 0x437F0000;
-        VU0_QMTC2_NI(31, v0);
-        VU0_CTC2_NI(21, v1);
-        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-        VU0_OP("vminii.xyzw $vf31, $vf31, I");
-        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v0, 31);
-        MIPS_ASM_SB(v0, 0x1B, d);
+        VU0_FTOI0_CLAMP255_SB(d, 0x1B, t, 0x3C);
         break;
     case 3:
-        MIPS_ASM_LW(v0, 0x3C, t);
-        VU0_QMTC2_NI(31, v0);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v0, 31);
-        MIPS_ASM_DSLL(v0, 16);
-        MIPS_ASM_SW(v0, 0x10, d);
+        VU0_FTOI0_SHL16_SW(d, 0x10, t, 0x3C);
         break;
     case 4:
-        MIPS_ASM_LW(v0, 0x3C, t);
-        VU0_QMTC2_NI(31, v0);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v0, 31);
-        MIPS_ASM_DSLL(v0, 16);
-        MIPS_ASM_SW(v0, 0x14, d);
+        VU0_FTOI0_SHL16_SW(d, 0x14, t, 0x3C);
         break;
     }
     switch (mode[1]) {
@@ -686,32 +666,13 @@ void func_002AFDC0(AnimCtx *o, int b)
         sc = *(float *)(t + 0x4C);
         break;
     case 2:
-        MIPS_ASM_LW(v0, 0x4C, t);
-        v1 = 0x437F0000;
-        VU0_QMTC2_NI(31, v0);
-        VU0_CTC2_NI(21, v1);
-        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
-        VU0_OP("vminii.xyzw $vf31, $vf31, I");
-        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v0, 31);
-        MIPS_ASM_SB(v0, 0x1B, d);
+        VU0_FTOI0_CLAMP255_SB(d, 0x1B, t, 0x4C);
         break;
     case 3:
-        MIPS_ASM_LW(v0, 0x4C, t);
-        VU0_QMTC2_NI(31, v0);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v0, 31);
-        MIPS_ASM_DSLL(v0, 16);
-        MIPS_ASM_SW(v0, 0x10, d);
+        VU0_FTOI0_SHL16_SW(d, 0x10, t, 0x4C);
         break;
     case 4:
-        MIPS_ASM_LW(v0, 0x4C, t);
-        VU0_QMTC2_NI(31, v0);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(v0, 31);
-        MIPS_ASM_DSLL(v0, 16);
-        MIPS_ASM_SW(v0, 0x14, d);
+        VU0_FTOI0_SHL16_SW(d, 0x14, t, 0x4C);
         break;
     }
     p80 = arg0 + 0x80;
