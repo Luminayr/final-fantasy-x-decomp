@@ -323,7 +323,60 @@ int func_001A6828(int a) {
     return func_001A6738(a) == a ? -1 : 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1A56F8", MsCameraGet);
+/* local view of the camera slots (D_00314840): areas are 16-byte aligned (quad at 0x70), entries are plain words */
+typedef struct { u8 pad0[4]; s8 b4; u8 pad5[0x6B]; u_long128 q70; u8 pad80[0xB0]; } CgArea;
+typedef struct { u8 pad0[0xC0]; CgArea area[4]; u8 pad580[0xA0]; } CgRec;
+typedef struct { int id; s8 flag; s8 b5; s8 b6; u8 pad7; } CgSlot;
+typedef struct { int w[12]; } CgEnt;
+typedef struct { u8 pad0[0x30]; CgRec rec[2]; CgSlot slot[4]; u8 padC90[0x30]; CgEnt ent[4]; u8 padD80[0x20]; } CgCam;
+extern CgCam _cg_cam[] __asm__("D_00314840");
+
+/* Camera handle: (owner << 24) + (kind << 16) + (slot << 8) + camera */
+int MsCameraGet(int a, int b, int c)
+{
+    int i, j, k, id;
+    int base;
+
+    c &= 0xF;
+    if (c == 0 || b < 0 || b >= 3) {
+        return 0;
+    }
+    for (i = 0; i < 4; i++) {
+        int mid, hi;
+
+        id = _cg_cam[b].slot[i].id;
+        mid = ((id & 0xFF0000) >> 16) & 0xF;
+        hi = (u32)(id & 0xFF000000) >> 24;
+        if (a == hi && c == mid && b == (id & 0xFF)) {
+            return id;
+        }
+    }
+    base = (a << 24) + b;
+    for (i = 0; i < 4; i++) {
+        if ((((_cg_cam[b].slot[i].id & 0xFF0000) >> 16) & 0xF) == 0) {
+            k = func_001A65E0(b);
+            id = base + ((i << 8) + (c << 16));
+            _cg_cam[b].slot[i].id = id;
+            _cg_cam[b].slot[i].flag = 0;
+            _cg_cam[b].slot[i].b6 = 0;
+            if (k != i) {
+                _cg_cam[b].ent[i] = _cg_cam[b].ent[k];
+                for (j = 0; j < 2; j++) {
+                    CgRec *rec = &_cg_cam[b].rec[j];
+                    CgArea *dst = &rec->area[i];
+                    CgArea *src = &rec->area[k];
+
+                    *dst = *src;
+                    dst->b4 = 0;
+                    MMI_SQ_ZERO(0, &dst->q70);
+                }
+            }
+            return id;
+        }
+    }
+    return 0;
+}
+
 
 int MsCameraFree(int id)
 {
