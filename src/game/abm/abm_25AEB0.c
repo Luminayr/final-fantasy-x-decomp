@@ -1101,7 +1101,197 @@ void func_0025EFC0(void)
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025F2A0);
+/* Scrolling overlay on the 20x17 background grid: two textured GS quads per visible cell (STQ scaled by the vertex q on VU0). */
+typedef struct { s64 tag[2]; AbmGsVtx v[4]; } AbmGsQuad;
+typedef struct { AbmGsQuad a, b; } AbmGsQuad2Pkt;
+extern u8 D_0033A8A0[];
+
+void func_0025F2A0(void) __attribute__((register_precision(s3, 128)));
+void func_0025F2A0(void)
+{
+    AbmIVec col;
+    float st[8][4] __attribute__((aligned(16)));
+    u8 *flag;
+    u8 *tex;
+    AbmGridVtx *row;
+    int i, j;
+    int ni;
+    AbmGridVtx *next;
+    s64 ta, tb;
+    int zf;
+    float a, b, c, a2, b2, c2;
+    float *s0, *s1, *s2, *s3, *s4, *s5, *s6, *s7;
+
+    flag = (u8 *)lpamng + 0x12E00;
+    {
+        u8 *base = D_0033A8A0;
+        tex = base + *(s16 *)(base + 0x10);
+    }
+    col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
+    a = (float)(*(int *)((u8 *)lpamng + 0x1164C) & 0x1FF) * (1.0f / 256.0f) - 1.0f;
+    st[0][0] = a;
+    st[0][1] = a;
+    a2 = a + 2.0f;
+    st[1][0] = a2;
+    st[1][1] = a;
+    st[2][0] = a;
+    st[2][1] = a2;
+    st[3][0] = a2;
+    st[3][1] = a2;
+    st[0][2] = st[1][2] = st[2][2] = st[3][2] = 1.0f;
+    st[0][3] = st[1][3] = st[2][3] = st[3][3] = 0.0f;
+    b = 1.0f - a;
+    c = b + 0.5f;
+    st[4][0] = b;
+    st[4][1] = c;
+    b2 = b + 2.0f;
+    st[5][0] = b2;
+    st[5][1] = c;
+    st[6][0] = b;
+    c2 = c + 2.0f;
+    st[6][1] = c2;
+    st[7][0] = b2;
+    st[7][1] = c2;
+    st[4][2] = st[5][2] = st[6][2] = st[7][2] = 1.0f;
+    st[4][3] = st[5][3] = st[6][3] = st[7][3] = 0.0f;
+    func_002565C8();
+    func_00256650(0x131000108, 0x4E);
+    func_00256650(0x70000, 0x47);
+    func_00256650(0x8000000068, 0x42);
+    func_00256650(*(s64 *)(tex + 0x10), 6);
+    row = (AbmGridVtx *)((u8 *)lpamng + 0x11660);
+    /* DEBT(ORDER): the GIF tags, the Z value and the eight ST vector addresses are loop invariants the original kept
+     * in registers (or rematerialised) across both loops; with one macro per VU0 instruction the loop is too long
+     * for the loop optimiser to hoist them itself, so they are named here. */
+    ta = 0x302A400000000004;
+    tb = 0x302A400000008004;
+    zf = 0x2000;
+    s0 = st[0];
+    s1 = st[1];
+    s2 = st[2];
+    s3 = st[3];
+    s4 = st[4];
+    s5 = st[5];
+    s6 = st[6];
+    s7 = st[7];
+    for (i = 0; i < 17; ) {
+        AbmGridVtx *v = row;
+
+        ni = i + 1;
+        next = row + 21;
+        for (j = 0; j < 20; j++) {
+            if (*flag++ != 0) {
+                AbmGridVtx *v1 = v + 1;
+                AbmGridVtx *v2 = v + 21;
+                AbmGridVtx *v3 = v + 22;
+                AbmGsQuad2Pkt *p;
+                int qwc;
+                /* DEBT(REG): q is loaded into an FPU register and moved to a GPR for qmtc2 (lwc1 + mfc1), $f1 for the
+                 * first and third vertex of the second quad */
+                register float fa __asm__("$f0");
+                register float fb __asm__("$f1");
+                AbmGsVtx *d0, *d1, *d2, *d3, *d4, *d5, *d6, *d7;
+
+                D_00327914 ^= 1;
+                p = D_006A3900[D_00327914];
+                p->a.tag[0] = ta;
+                p->a.tag[1] = 0x512;
+                p->a.v[0].x = p->b.v[0].x = v->x;
+                p->a.v[0].y = p->b.v[0].y = v->y;
+                p->a.v[0].z = p->b.v[0].z = zf;
+                p->a.v[0].f = p->b.v[0].f = 0;
+                p->b.tag[0] = tb;
+                p->b.tag[1] = 0x512;
+                p->a.v[1].x = p->b.v[1].x = v1->x;
+                p->a.v[1].y = p->b.v[1].y = v1->y;
+                p->a.v[1].z = p->b.v[1].z = zf;
+                p->a.v[1].f = p->b.v[1].f = 0;
+                p->a.v[2].x = p->b.v[2].x = v2->x;
+                p->a.v[2].y = p->b.v[2].y = v2->y;
+                p->a.v[2].z = p->b.v[2].z = zf;
+                p->a.v[2].f = p->b.v[2].f = 0;
+                p->a.v[3].x = p->b.v[3].x = v3->x;
+                p->a.v[3].y = p->b.v[3].y = v3->y;
+                p->a.v[3].z = p->b.v[3].z = zf;
+                p->a.v[3].f = p->b.v[3].f = 0;
+
+                fa = v->q;
+                d0 = &p->a.v[0];
+                VU0_LQC2_WITH(4, s0, fa);
+                VU0_QMTC2_NI(5, fa);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d0);
+                fa = v1->q;
+                d1 = &p->a.v[1];
+                VU0_LQC2_WITH(4, s1, fa);
+                VU0_QMTC2_NI(5, fa);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d1);
+                fa = v2->q;
+                d2 = &p->a.v[2];
+                VU0_LQC2_WITH(4, s2, fa);
+                VU0_QMTC2_NI(5, fa);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d2);
+                fa = v3->q;
+                d3 = &p->a.v[3];
+                VU0_LQC2_WITH(4, s3, fa);
+                VU0_QMTC2_NI(5, fa);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d3);
+                fb = v->q;
+                d4 = &p->b.v[0];
+                VU0_LQC2_WITH(4, s4, fb);
+                VU0_QMTC2_NI(5, fb);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d4);
+                fa = v1->q;
+                d5 = &p->b.v[1];
+                VU0_LQC2_WITH(4, s5, fa);
+                VU0_QMTC2_NI(5, fa);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d5);
+                fb = v2->q;
+                d6 = &p->b.v[2];
+                VU0_LQC2_WITH(4, s6, fb);
+                VU0_QMTC2_NI(5, fb);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d6);
+                fa = v3->q;
+                d7 = &p->b.v[3];
+                VU0_LQC2_WITH(4, s7, fa);
+                VU0_QMTC2_NI(5, fa);
+                VU0_OP("vmulx.xyz $vf4, $vf4, $vf5x");
+                VU0_SQC2(4, 0, d7);
+
+                p->a.v[0].rgba.q = p->a.v[1].rgba.q = p->a.v[2].rgba.q = p->a.v[3].rgba.q =
+                    p->b.v[0].rgba.q = p->b.v[1].rgba.q = p->b.v[2].rgba.q = p->b.v[3].rgba.q = col.q;
+                qwc = 26;
+                while (GIF_CHCR & 0x100) {
+                }
+                /* DEBT(ORDER): addresses and constants are named before the stores so that the same ones as in the
+                 * original stay in registers across the loops */
+                {
+                    volatile u32 *stat = (volatile u32 *)0x1000E010;
+                    volatile u32 *madr = (volatile u32 *)0x1000A010;
+                    volatile u32 *cp = (volatile u32 *)0x1000A000;
+                    volatile u32 *qp = (volatile u32 *)0x1000A020;
+                    u32 four = 4;
+                    u32 hi = 0x80000000;
+
+                    *stat = four;
+                    *madr = (u32)p | hi;
+                    *qp = qwc;
+                    *cp = 0x100;
+                }
+            }
+            v++;
+        }
+        i = ni;
+        row = next;
+    }
+    func_00256608();
+}
 
 void func_0025F770(void)
 {

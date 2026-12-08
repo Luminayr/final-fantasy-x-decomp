@@ -68,4 +68,8 @@
 #define MMI_LQ_T0(src) __asm__ volatile("lq $8, 0(%0)" : : "r"(src) : "$8", "memory")
 #define MMI_COPY_SQ_T0_SRC(dst, src) __asm__ volatile("sq $8, 0(%0)" : : "r"(dst), "r"(src) : "memory")
 
+/* DEBT(ORDER): lqc2 that also takes the scale factor of the following qmtc2 as an input, so its FPU->GPR move is
+ * placed before the lqc2 as in the original code (which had both instructions in one asm statement). */
+#define VU0_LQC2_WITH(vf, p, v) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(v) : "memory")
+
 #endif /* VU0_H */
