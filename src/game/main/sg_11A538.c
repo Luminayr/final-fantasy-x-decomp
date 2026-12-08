@@ -74,7 +74,153 @@ void Sg_SetMovieGomiAvoid(s8 v)
     D_00580825 = v;
 }
 
-INCLUDE_ASM("build/ee_asm/game/main/sg_11A538", Sg_SetDBuffDc);
+typedef struct {
+    unsigned long NLOOP : 15;
+    unsigned long EOP : 1;
+    unsigned long pad16 : 16;
+    unsigned long id : 14;
+    unsigned long PRE : 1;
+    unsigned long PRIM : 11;
+    unsigned long FLG : 2;
+    unsigned long NREG : 4;
+    unsigned long REGS0 : 4;
+    unsigned long REGS1 : 4;
+    unsigned long REGS2 : 4;
+    unsigned long REGS3 : 4;
+    unsigned long REGS4 : 4;
+    unsigned long REGS5 : 4;
+    unsigned long REGS6 : 4;
+    unsigned long REGS7 : 4;
+    unsigned long REGS8 : 4;
+    unsigned long REGS9 : 4;
+    unsigned long REGS10 : 4;
+    unsigned long REGS11 : 4;
+    unsigned long REGS12 : 4;
+    unsigned long REGS13 : 4;
+    unsigned long REGS14 : 4;
+    unsigned long REGS15 : 4;
+} SgGifTag;
+
+typedef struct {
+    unsigned long BP : 9;
+    unsigned long pad : 55;
+} SgBpReg;
+
+typedef struct {
+    unsigned long pmode;
+    unsigned long smode2;
+    SgBpReg dispfb;
+    unsigned long display;
+    unsigned long bgcolor;
+} SgDispEnv;
+
+typedef struct {
+    SgBpReg frame;
+    unsigned long frameaddr;
+    SgBpReg zbuf;
+    unsigned long rest[13];
+} SgDrawEnv;
+
+typedef struct {
+    SgDispEnv disp[2];
+    SgGifTag giftag0;
+    SgDrawEnv draw01;
+    SgDrawEnv draw02;
+    unsigned long clear0[12];
+    SgGifTag giftag1;
+    SgDrawEnv draw11;
+    SgDrawEnv draw12;
+} SgDBuffDc;
+
+extern s16 D_00307F10[];
+#define SGDB (*(SgDBuffDc *)&D_005804F0)
+void func_002D9AB0(SgDispEnv *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy);
+int func_002D9EA8(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm);
+int func_002DB460(SgDrawEnv *p, s16 psm, s16 w, s16 h, s16 ztest, s16 zpsm);
+void Sg_SetDBuffDc(int side)
+{
+  int odd;
+  int ztest = 3;
+  SgDBuffDc *new_var;
+  int dy = 0xE;
+  int w;
+  int h;
+  int fbp;
+  int fbp0;
+  unsigned int t;
+  int c;
+  unsigned short zbp;
+  if (func_002D9868() == 1)
+  {
+    dy = 0x34;
+  }
+  func_0011A588(D_00307F10[D_00580823 * 2], D_00307F10[(D_00580823 * 2) + 1]);
+  if (D_00580823 != 0)
+  {
+    ztest = 0;
+  }
+  w = D_00307F40;
+  h = D_00307F44;
+  /* DEBT(FAKE): fbp0 is always 0 and both arms compute the same fbp; the
+     arms are cross-jumped into one. A plain `fbp0 = 0` constant-folds into
+     the disp[0] store; the original keeps it in a register ($s8). The
+     constant arm must come first: it halves fbp0's allocation priority. */
+  if (ztest)
+  {
+    fbp0 = 0;
+    fbp = (w * h) / 2048;
+  }
+  else
+  {
+    t = dy & 1;
+    c = t > 1;
+    fbp0 = -c;
+    fbp = (w * h) / 2048;
+  }
+  odd = side & 1;
+  if (odd)
+  {
+    func_002D9AB0(&(*((SgDBuffDc *) (&D_005804F0))).disp[0], 1, w, h, 0, dy);
+    (*((SgDBuffDc *) (&D_005804F0))).disp[0].dispfb.BP = fbp0;
+  }
+  else
+  {
+    func_002D9AB0(&(*((SgDBuffDc *) (&D_005804F0))).disp[1], 1, w, h, 0, dy);
+    (*((SgDBuffDc *) (&D_005804F0))).disp[1].dispfb.BP = fbp;
+  }
+  if (!odd)
+  {
+    (*((SgDBuffDc *) (&D_005804F0))).giftag0.NLOOP = 16;
+    (*((SgDBuffDc *) (&D_005804F0))).giftag0.EOP = 1;
+    (*((SgDBuffDc *) (&D_005804F0))).giftag0.NREG = 1;
+    (*((SgDBuffDc *) (&D_005804F0))).giftag0.PRE = 0;
+    (*((SgDBuffDc *) (&D_005804F0))).giftag0.REGS0 = 0xE;
+    func_002D9EA8(&(*((SgDBuffDc *) (&D_005804F0))).draw01, 1, w, h, ztest, 0x31);
+    func_002DB460(&(*((SgDBuffDc *) (&D_005804F0))).draw02, 1, w, h, ztest, 0x31);
+    (*((SgDBuffDc *) (&D_005804F0))).draw02.frame.BP = fbp;
+    (*((SgDBuffDc *) (&D_005804F0))).draw01.frame.BP = fbp;
+    zbp = Sg_VramGetAddrZ() / 2048;
+    (*((SgDBuffDc *) (&D_005804F0))).draw02.zbuf.BP = zbp;
+    (*((SgDBuffDc *) (&D_005804F0))).draw01.zbuf.BP = zbp;
+  }
+  else
+  {
+    new_var = (SgDBuffDc *) (&D_005804F0);
+    (*((SgDBuffDc *) (&D_005804F0))).giftag1.NLOOP = 16;
+    (*new_var).giftag1.EOP = 1;
+    (*new_var).giftag1.NREG = 1;
+    (*new_var).giftag1.PRE = 0;
+    (*new_var).giftag1.REGS0 = 0xE;
+    func_002D9EA8(&(*new_var).draw11, 1, w, h, ztest, 0x31);
+    func_002DB460(&(*new_var).draw12, 1, w, h, ztest, 0x31);
+    (*new_var).draw12.frame.BP = 0;
+    (*new_var).draw11.frame.BP = 0;
+    zbp = Sg_VramGetAddrZ() / 2048;
+    (*new_var).draw12.zbuf.BP = zbp;
+    (*new_var).draw11.zbuf.BP = zbp;
+  }
+}
+
 
 s8 func_0011A968(s32 v)
 {
