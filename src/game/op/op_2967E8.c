@@ -2326,19 +2326,18 @@ int opus_end_all_sub(int a)
     u32 key;
 
     if (o != 0) {
-        register long i __asm__("$10");
+        long i;
         register u_long128 ones __asm__("$11");
-        register u32 n __asm__("$3");
+        u32 n;
         n = *(u16 *)(o + 0x34);
         i = 0;
-        __asm__ volatile("" : "+r"(i));
         ones = -1;
         __asm__ volatile("" : "+r"(ones));
         n >>= 3;
         if (i < n) {
-            register u8 *p3 __asm__("$9") = *(u8 **)(o + 0x1C);
-            register u8 *p0 __asm__("$8") = *(u8 **)(o + 0x10);
-            register u8 *p1 __asm__("$7") = *(u8 **)(o + 0x14);
+            u8 *p3 = *(u8 **)(o + 0x1C);
+            u8 *p0 = *(u8 **)(o + 0x10);
+            u8 *p1 = *(u8 **)(o + 0x14);
             register u8 *p2 __asm__("$5") = *(u8 **)(o + 0x18);
             long c;
             do {
