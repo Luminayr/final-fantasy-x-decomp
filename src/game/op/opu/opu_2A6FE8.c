@@ -316,7 +316,213 @@ out:
     return ret;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", opus_mdc_break_make_VitaSafe);
+/* NOTE: needs `-Btools/cc/ee-as-delay-r5900/` for this unit in config/cflags.txt (the period assembler moves the
+ * `cvt.s.w` of the int->float conversions into the unfilled `jal` delay slots); the rest of the unit is unchanged by it.
+ * DEBT(REG)/DEBT(ORDER): the record loop is written with gotos and pinned registers: in the original the -1 terminator
+ * constant was rematerialised by reload at both loop tests. */
+void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128 *center, float f)
+{
+    u8 mtx[0x40];
+    u8 *e;
+    u8 *ent;
+    int i;
+
+    *(float *)(out + 0x20) = f;
+    *(s32 *)(out + 4) = 0;
+    *(s16 **)(out + 0xC) = prm;
+    *(u_long128 *)(out + 0x10) = *center;
+    *(u8 **)(out + 8) = mdc;
+    VU0_LQC2(12, 0, center);
+    e = out + 0x30;
+    ent = mdc + 0x10;
+    for (i = 0; i < *(u16 *)(mdc + 4); i++, ent += 0x10) {
+        register u8 *obj __asm__("$2");
+        register s32 w8 __asm__("$3");
+        /* DEBT(REG): record type byte, loaded ahead of the loop branches */
+        register u8 c __asm__("$3");
+        u8 *vtx;
+        u8 *h;
+        u8 *t;
+
+        func_002B56D8(mtx, m, *(void **)(ent + 4));
+        VU0_LQC2(16, 0x0, mtx);
+        VU0_LQC2(17, 0x10, mtx);
+        VU0_LQC2(18, 0x20, mtx);
+        VU0_LQC2(19, 0x30, mtx);
+        obj = *(u8 **)ent;
+        w8 = *(s32 *)(obj + 8);
+        h = obj + 0x20;
+        {
+            register s32 b __asm__("$4") = *(s8 *)(h + 1);
+            register s32 term __asm__("$2");
+            vtx = (u8 *)w8 + (s32)obj;
+            term = -1;
+            c = *(u8 *)(h + 1);
+            if (b == term) {
+                goto next_ent;
+            }
+        }
+    top: {
+            int n;
+            int tot;
+            int j;
+            register s32 sc __asm__("$2");
+
+            sc = (s8)c;
+            if (sc != 0x10) {
+                func_002EA328(1);
+            }
+            n = *(s16 *)(h + 2);
+            tot = *(s32 *)(out + 4) + n;
+            t = h + 0x20;
+            if (tot >= 0x1000) {
+                t += n * 0x1C;
+            } else {
+                *(s32 *)(out + 4) = tot;
+                for (j = 0; j < *(s16 *)(h + 2); e += 0xC0) {
+                    u32 w0, w1, w2;
+                    float a;
+
+                    w0 = *(u32 *)(t + 8);
+                    w1 = *(u32 *)(t + 0xC);
+                    w2 = *(u32 *)(t + 0x10);
+                    __asm__ volatile("" : : "r"(w0), "r"(w1), "r"(w2));
+                    MMI_OP2Z("pextlh", w0, w0);
+                    MMI_OP2Z("pextlh", w1, w1);
+                    MMI_OP2Z("pextlh", w2, w2);
+                    VU0_QMTC2_NI(28, w0);
+                    VU0_QMTC2_NI(29, w1);
+                    VU0_QMTC2_NI(30, w2);
+                    VU0_OP("vitof12.xyzw $vf28, $vf28");
+                    VU0_OP("vitof12.xyzw $vf29, $vf29");
+                    VU0_OP("vitof12.xyzw $vf30, $vf30");
+                    VU0_SQC2(28, 0x30, e);
+                    VU0_SQC2(29, 0x40, e);
+                    VU0_SQC2(30, 0x50, e);
+                    {
+                        /* DEBT(REG): float registers of the centroid computation */
+                        register float x0 __asm__("$f6"), y0 __asm__("$f7"), z0 __asm__("$f11");
+                        register float x1 __asm__("$f8"), y1 __asm__("$f9"), z1 __asm__("$f10");
+                        register float x2 __asm__("$f4"), y2 __asm__("$f5"), z2 __asm__("$f3");
+                        register float cx __asm__("$f0"), cy __asm__("$f1"), cz __asm__("$f2");
+                        float *p;
+                        register int i0 __asm__("$5");
+                        register int i1 __asm__("$2");
+                        register int i2 __asm__("$3");
+
+                        i0 = *(s16 *)(t + 0);
+                        i1 = *(s16 *)(t + 2);
+                        i2 = *(s16 *)(t + 4);
+                        p = (float *)(vtx + i0 * 16);
+                        x0 = p[0];
+                        y0 = p[1];
+                        z0 = p[2];
+                        p = (float *)(vtx + i1 * 16);
+                        x1 = p[0];
+                        y1 = p[1];
+                        z1 = p[2];
+                        cx = x0 + x1;
+                        cy = y0 + y1;
+                        cz = z0 + z1;
+                        p = (float *)(vtx + i2 * 16);
+                        x2 = p[0];
+                        y2 = p[1];
+                        z2 = p[2];
+                        cx = (cx + x2) / 3.0f;
+                        cy = (cy + y2) / 3.0f;
+                        cz = (cz + z2) / 3.0f;
+                        *(float *)(e + 0x60) = cx;
+                        *(float *)(e + 0x64) = cy;
+                        *(float *)(e + 0x68) = cz;
+                        x0 -= cx;
+                        *(float *)(e + 0x0) = x0;
+                        y0 -= cy;
+                        *(float *)(e + 0x4) = y0;
+                        z0 -= cz;
+                        *(float *)(e + 0x8) = z0;
+                        x1 -= cx;
+                        *(float *)(e + 0x10) = x1;
+                        y1 -= cy;
+                        *(float *)(e + 0x14) = y1;
+                        z1 -= cz;
+                        *(float *)(e + 0x18) = z1;
+                        x2 -= cx;
+                        *(float *)(e + 0x20) = x2;
+                        y2 -= cy;
+                        *(float *)(e + 0x24) = y2;
+                        z2 -= cz;
+                        *(float *)(e + 0x28) = z2;
+                    }
+                    VU0_LQC2(24, 0x60, e);
+                    VU0_LQC2(25, 0x0, e);
+                    VU0_LQC2(26, 0x10, e);
+                    VU0_LQC2(27, 0x20, e);
+                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf24x");
+                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf24y");
+                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf24z");
+                    VU0_OP("vmaddw.xyzw $vf28, $vf19, $vf0w");
+                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf25x");
+                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf25y");
+                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf25z");
+                    VU0_OP("vmaddw.xyzw $vf29, $vf0, $vf25w");
+                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf26x");
+                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf26y");
+                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf26z");
+                    VU0_OP("vmaddw.xyzw $vf30, $vf0, $vf26w");
+                    VU0_OP("vmulax.xyzw ACC, $vf16, $vf27x");
+                    VU0_OP("vmadday.xyzw ACC, $vf17, $vf27y");
+                    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf27z");
+                    VU0_OP("vmaddw.xyzw $vf31, $vf0, $vf27w");
+                    VU0_SQC2(28, 0x60, e);
+                    VU0_SQC2(29, 0x0, e);
+                    VU0_SQC2(30, 0x10, e);
+                    VU0_SQC2(31, 0x20, e);
+                    VU0_OP("vsub.xyz $vf30, $vf28, $vf12");
+                    VU0_OP("vmul.xyz $vf31, $vf30, $vf30");
+                    VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
+                    VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
+                    VU0_OP("vsqrt Q, $vf31x");
+                    VU0_OP("vwaitq");
+                    VU0_OP("vmulq.w $vf31, $vf0, Q");
+                    VU0_OP("vdiv Q, $vf0w, $vf31w");
+                    VU0_OP("vwaitq");
+                    VU0_OP("vmulq.xyz $vf31, $vf30, Q");
+                    VU0_SQC2(31, 0x70, e);
+                    MMI_SQ_ZERO(0xB4, e);
+                    MMI_SQ_ZERO(0x90, e);
+                    j++;
+                    t += 0x1C;
+                    a = prm[2];
+                    *(float *)(e + 0x80) = (a + func_002B3DB0(prm[3])) * 0.00390625f;
+                    a = prm[4];
+                    *(float *)(e + 0x84) = (a + func_002B3DB0(prm[5])) * 0.00390625f;
+                    a = prm[6];
+                    *(float *)(e + 0xB8) = (a + func_002B3DB0(prm[7])) * 0.00390625f;
+                    a = prm[8];
+                    *(float *)(e + 0xBC) = (a + func_002B3DB0(prm[9])) * 0.00390625f;
+                    *(float *)(e + 0xA0) = func_002B3DB0(prm[11]);
+                    *(float *)(e + 0xA4) = func_002B3DB0(prm[12]);
+                    *(float *)(e + 0xA8) = func_002B3DB0(prm[13]);
+                    *(s32 *)(e + 0x48) = prm[14] + func_002B3D68(prm[15]) + 0x10;
+                    *(s32 *)(e + 0x38) = *(s32 *)(h + 8);
+                    *(s32 *)(e + 0x3C) = *(s32 *)(h + 0xC);
+                    *(s32 *)(e + 0x58) = *(s32 *)(h + 4);
+                }
+            }
+            h = t;
+            {
+                register s32 term __asm__("$4") = -1;
+                register s32 b __asm__("$2") = *(s8 *)(h + 1);
+                c = *(u8 *)(h + 1);
+                if (b != term) {
+                    goto top;
+                }
+            }
+        }
+    next_ent:;
+    }
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", func_002A7BA8);
 

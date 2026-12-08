@@ -92,3 +92,7 @@ sdk/libkernl/tty -Btools/cc/ee-as-delay-r5900/
 game/main/mem -Btools/cc/ee-as-delay/ -Wa,-mips4
 # Period assembler: fills the float-convert branch delay slot in the keyframe update.
 game/yi/yi_187260 -Btools/cc/ee-as-delay-r5900/
+# Period assembler: fills empty jal delay slots (mtc1; jal; cvt.s.w) in opus_mdc_break_make_VitaSafe / opp_mimic.
+game/op/opu/opu_2A6FE8 -Btools/cc/ee-as-delay-r5900/
+# Period assembler: bnez; dsra32 delay slot in func_002D07A0.
+game/op/op_2CEFF0 -Btools/cc/ee-as-delay/
