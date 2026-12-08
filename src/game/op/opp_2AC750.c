@@ -1598,8 +1598,567 @@ void opp_dtt(u8 *th, u8 *b)
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anmm);
-INCLUDE_RODATA("build/ee_asm/game/op/opp_2AC750/rodata", jtbl_00575A70);
+extern u8 _amm_drawoff[] __asm__("owu_chr_drawoff_back");
+extern u8 *(*_amm_D_00373728[])(u8 *, u8 *, u8 *, u8 *) __asm__("D_00373728");
+extern float _amm_sin[] __asm__("eff_sin_t");
+extern u8 *_amm_chr_hd[] __asm__("owu_chr_hd");
+void _amm_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
+void _amm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
+void _amm_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
+void _amm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
+u8 *_amm_func_002CD590(u8 *a, void *b) __asm__("func_002CD590");
+s32 _amm_func_00107428(void *chr, s32 bone, void *in, void *out) __asm__("func_00107428");
+float _amm_func_00110AF0(void *chr) __asm__("func_00110AF0");
+void _amm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
+void _amm_opus_get_bone_matrix(void *m, void *chr, s32 bone) __asm__("opus_get_bone_matrix");
+
+/* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use */
+typedef struct {
+    u8 *b;
+    u8 *pkt;
+    s32 n;
+} AmmSpill;
+#define AMM_V(T, x) (*(T volatile *)&(x))
+/* DEBT(ORDER): empty asm statement, a scheduling barrier */
+#define AMM_SEQ() __asm__ volatile("")
+/* DEBT(FAKE): empty asm statement that makes the compiler forget memory contents (forces a reload) */
+#define AMM_MEM() __asm__ volatile("" : : : "memory")
+
+void opp_anmm(u8 *th_, u8 *b_)
+{
+    AmmSpill sp;
+    /* DEBT(REG): long-lived values pinned to the registers of the original */
+    register u8 *th __asm__("$21") = th_;
+    register u8 *hd __asm__("$22");
+    register u8 *e __asm__("$20");
+    register u8 *r __asm__("$23");
+    u8 *next; /* not pinned: $30 liveness is not tracked for explicit register variables */
+    register u8 *m100 __asm__("$16");
+    register u8 *mC0 __asm__("$17");
+    register u8 *m140 __asm__("$18");
+    register u8 *chr __asm__("$19");
+    register s32 n __asm__("$5");
+    register u32 cnt __asm__("$4");
+    register u8 *pc __asm__("$6");
+    register float *sin3 __asm__("$11");
+
+    /* DEBT(ORDER): two empty statements (no instruction): the first "sets" e at function entry and the second lists
+     * it as an input. This gives the prologue's save of $s4 the same scheduling priority as the save of $s5 and so
+     * the original order (sd s5, sd s4, move s5,a0, ...).
+     * DEBT(REG): the second one also keeps the argument copy in the pinned register. */
+    __asm__("" : "=r"(e));
+    __asm__ volatile("" : "+r"(th) : "r"(e));
+    sp.b = b_;
+    {
+        u8 *sub = *(u8 **)(th + 0x220);
+        hd = *(u8 **)(sub + 0xA8);
+        th[0x210] = 0;
+        e = hd + 0x20;
+        {
+            /* DEBT(ORDER): pinned argument, set before the other one as in the original */
+            register void *lm __asm__("$5") = opus_local_get((ScriptThread *)th_, (ScriptSub *)sub);
+            __asm__ volatile("" : "+r"(lm));
+            _amm_op_m_copy(th + 0x40, lm);
+        }
+    }
+    {
+        register u32 c80 __asm__("$2");
+        register u8 *m80 __asm__("$3");
+        register u32 h4 __asm__("$2");
+        register u8 *bb __asm__("$2");
+        register u8 *pk __asm__("$2");
+        *(u32 *)(th + 8) = 0;
+        AMM_SEQ();
+        c80 = 0x80;
+        AMM_SEQ();
+        *(u16 *)(th + 2) = c80;
+        AMM_SEQ();
+        m80 = th + 0x80;
+        __asm__ volatile("" : "+r"(m80));
+        h4 = *(u32 *)(hd + 4);
+        AMM_SEQ();
+        n = 0;
+        __asm__ volatile("" : "+r"(n));
+        th[0x18] = 0;
+        AMM_SEQ();
+        *(u8 **)(th + 0x1C) = m80;
+        AMM_SEQ();
+        *(u8 **)(th + 0x10) = m80;
+        AMM_SEQ();
+        *(u32 *)(th + 0xC) = h4;
+        AMM_SEQ();
+        bb = AMM_V(u8 *, sp.b);
+        AMM_SEQ();
+        cnt = *(u16 *)(hd + 0);
+        AMM_SEQ();
+        pk = *(u8 **)(bb + 0x54);
+        sp.pkt = pk;
+    }
+    if (cnt == 0) {
+        goto out;
+    }
+    /* DEBT(FAKE): an empty loop construct in front of the label gives it the 8-byte loop alignment of the original */
+    do {
+    } while (0);
+top:
+    pc = *(u8 **)(e + 0);
+    {
+        register u8 *bb __asm__("$3") = sp.b;
+        if (pc == 0) {
+            goto empty;
+        }
+        {
+            register u32 h __asm__("$2") = *(u16 *)(e + 0x4C);
+            register u8 *o __asm__("$4");
+            register s32 f212 __asm__("$3");
+            AMM_SEQ();
+            o = *(u8 **)(bb + 0x20);
+            AMM_SEQ();
+            h <<= 8;
+            f212 = *(s16 *)(th + 0x212);
+            r = o + h;
+            if (f212 != 0) {
+                register u32 c __asm__("$2") = *(u32 *)(e + 0x1C);
+                *(u32 *)(th + 4) = c;
+                VU0_LQC2(16, 0x10, e);
+                n += 1;
+                next = e + 0x50;
+                sp.n = n;
+                goto dispatch;
+            }
+        }
+    }
+    {
+        register u32 c __asm__("$2") = e[9];
+        register u32 c8 __asm__("$3");
+        c -= 1;
+        c8 = c & 0xFF;
+        e[9] = c;
+        if (c8 == 0) {
+            /* DEBT(REG): the `lui` half of the callback table address, kept in $s0 across the loop as in the original */
+            register u8 *tblhi __asm__("$16");
+            n += 1;
+            MIPS_LUI_HI(tblhi, D_00373728);
+            sp.n = n;
+            next = e + 0x50;
+        again:
+            {
+                register u32 op __asm__("$2") = *(u16 *)pc;
+                register u8 *tbl __asm__("$7");
+                register u8 *slot __asm__("$3");
+                register u8 *bb __asm__("$5");
+                register u8 *a0v __asm__("$4");
+                MIPS_ADDIU_LO(tbl, tblhi, D_00373728);
+                a0v = th;
+                __asm__ volatile("" : "+r"(a0v));
+                slot = (u8 *)(op & 0xFF);
+                AMM_SEQ();
+                *(u16 *)(th + 0x21A) = op;
+                AMM_SEQ();
+                slot = (u8 *)((u32)slot << 2);
+                slot += (u32)tbl;
+                __asm__ volatile("" : "+r"(slot));
+                bb = AMM_V(u8 *, sp.b);
+                __asm__ volatile("" : "+r"(bb));
+                pc = (*(u8 *(**)(u8 *, u8 *, u8 *, u8 *))slot)(a0v, bb, pc, e);
+            }
+            {
+                register u32 fl __asm__("$3") = th[0x210];
+                if (fl == 0) {
+                    goto again;
+                }
+                e[9] = fl;
+                *(u8 **)(e + 0) = pc;
+                th[0x210] = 0;
+                if (pc == 0) {
+                    goto cont_reload;
+                }
+            }
+        } else {
+            n += 1;
+            next = e + 0x50;
+            sp.n = n;
+        }
+    }
+    {
+        register s32 h0 __asm__("$2");
+        register s32 h1 __asm__("$3");
+        register u32 w0 __asm__("$4");
+        register u32 w1 __asm__("$5");
+        register s32 g0 __asm__("$6");
+        register s32 g1 __asm__("$7");
+        AMM_SEQ();
+        VU0_LQC2(16, 0x10, e);
+        VU0_LQC2(17, 0x20, e);
+        VU0_LQC2(18, 0x30, e);
+        MIPS_ASM_LH(h0, 0xC, e);
+        MIPS_ASM_LH(h1, 0xE, e);
+        MIPS_ASM_LWU(w0, 0x1C, e);
+        MIPS_ASM_LWU(w1, 0x2C, e);
+        MIPS_ASM_LH(g0, 0x3C, e);
+        MIPS_ASM_LH(g1, 0x3E, e);
+        VU0_OP("vadd.xyzw $vf17, $vf17, $vf18");
+        VU0_OP("vadd.xyzw $vf16, $vf16, $vf17");
+        MIPS_ADD(h0, h0, h1);
+        MMI_OP3V("paddb", w0, w0, w1);
+        MIPS_ADD(g0, g0, g1);
+        VU0_SQC2(17, 0x20, e);
+        VU0_SQC2(16, 0x10, e);
+        MIPS_ASM_SH(h0, 0xC, e);
+        MIPS_ASM_SW(w0, 0x1C, e);
+        MIPS_ASM_SW(w0, 0x4, th);
+        MIPS_ASM_SW(w1, 0x2C, e);
+        MIPS_ASM_SH(g0, 0x3C, e);
+    }
+dispatch:
+    switch (e[0x4E]) {
+    case 0:
+        {
+            register u32 k __asm__("$2") = 0x3D800000;
+            VU0_QMTC2_NI(31, k);
+            VU0_OP("vmulx.xyzw $vf16, $vf16, $vf31x");
+        }
+        sin3 = _amm_sin;
+        break;
+    case 2:
+        {
+            register u32 a __asm__("$3");
+            register u32 k __asm__("$2");
+            float *tb;
+            register u32 ix __asm__("$2");
+            register float f0 __asm__("$f0");
+            register float f1 __asm__("$f1");
+            MIPS_ASM_LW(a, 0x18, e);
+            VU0_QMTC2_NI(31, a);
+            VU0_OP("vftoi0.xyzw $vf31, $vf31");
+            VU0_QMFC2_NI(a, 31);
+            tb = _amm_sin;
+            /* DEBT(FAKE): hides the table address so that only its `lui` half is shared with the reload below */
+            __asm__("" : "+r"(tb));
+            a &= 0xFFF;
+            ix = a << 2;
+            AMM_SEQ();
+            f0 = *(float *)(e + 0x10);
+            AMM_SEQ();
+            ix += (u32)tb;
+            AMM_SEQ();
+            a += 0x400;
+            AMM_SEQ();
+            f1 = *(float *)ix;
+            AMM_SEQ();
+            a &= 0xFFF;
+            AMM_SEQ();
+            ix = a << 2;
+            AMM_SEQ();
+            f0 = f1 * f0;
+            AMM_SEQ();
+            ix += (u32)tb;
+            AMM_SEQ();
+            *(float *)(th + 0xC0) = f0;
+            AMM_SEQ();
+            f1 = *(float *)ix;
+            AMM_SEQ();
+            f0 = *(float *)(e + 0x10);
+            f0 = f1 * f0;
+            *(float *)(th + 0xC8) = f0;
+            f1 = *(float *)(e + 0x14);
+            *(float *)(th + 0xC4) = f1;
+            AMM_SEQ();
+            k = 0x3D800000;
+            VU0_QMTC2_NI(31, k);
+            VU0_LQC2(16, 0xC0, th);
+            VU0_LQC2(30, 0x40, e);
+            VU0_OP("vadd.xyz $vf16, $vf16, $vf30");
+            VU0_OP("vmulx.xyzw $vf16, $vf16, $vf31x");
+        }
+        sin3 = _amm_sin;
+        break;
+    case 3:
+        {
+            register u32 a __asm__("$3");
+            register u32 k __asm__("$2");
+            float *tb;
+            register u32 ix __asm__("$2");
+            register float f0 __asm__("$f0");
+            register float f1 __asm__("$f1");
+            MIPS_ASM_LW(a, 0x18, e);
+            VU0_QMTC2_NI(31, a);
+            VU0_OP("vftoi0.xyzw $vf31, $vf31");
+            VU0_QMFC2_NI(a, 31);
+            tb = _amm_sin;
+            /* DEBT(FAKE): hides the table address so that only its `lui` half is shared with the reload below */
+            __asm__("" : "+r"(tb));
+            a &= 0xFFF;
+            ix = a << 2;
+            AMM_SEQ();
+            f0 = *(float *)(e + 0x10);
+            AMM_SEQ();
+            ix += (u32)tb;
+            AMM_SEQ();
+            a += 0x400;
+            AMM_SEQ();
+            f1 = *(float *)ix;
+            AMM_SEQ();
+            a &= 0xFFF;
+            AMM_SEQ();
+            ix = a << 2;
+            AMM_SEQ();
+            f0 = f1 * f0;
+            AMM_SEQ();
+            ix += (u32)tb;
+            AMM_SEQ();
+            *(float *)(th + 0xC0) = f0;
+            AMM_SEQ();
+            f1 = *(float *)ix;
+            AMM_SEQ();
+            f0 = *(float *)(e + 0x10);
+            f0 = f1 * f0;
+            *(float *)(th + 0xC8) = f0;
+            f1 = *(float *)(e + 0x14);
+            *(float *)(th + 0xC4) = f1;
+            AMM_SEQ();
+            k = 0x3D800000;
+            VU0_QMTC2_NI(31, k);
+            VU0_LQC2(16, 0xC0, th);
+            VU0_OP("vmulx.xyzw $vf16, $vf16, $vf31x");
+        }
+        sin3 = _amm_sin;
+        break;
+    case 4:
+        chr = _amm_chr_hd[r[0x18]];
+        _amm_func_00107428(chr, (s32)*(float *)(e + 0x40), 0, th + 0xC0);
+        _amm_func_00107428(chr, (s32)*(float *)(e + 0x44), 0, th + 0xD0);
+        {
+            register u32 k7 __asm__("$8") = 0x70000000;
+            register u32 k __asm__("$2") = 0x3D800000;
+            __asm__ volatile("" : "+r"(k7));
+            VU0_QMTC2_NI(27, k);
+            VU0_OP("vmulx.xyzw $vf16, $vf16, $vf27x");
+            VU0_LQC2(29, 0x40, e);
+            VU0_LQC2(30, 0xC0, th);
+            VU0_LQC2(31, 0xD0, th);
+            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
+            VU0_OP("vmulz.xyz $vf31, $vf31, $vf29z");
+            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
+            VU0_OP("vadd.xyz $vf16, $vf31, $vf16");
+        }
+        sin3 = _amm_sin;
+        break;
+    case 5:
+        {
+            register u32 ci __asm__("$8");
+            float len;
+            VU0_SQC2(16, 0xC0, th);
+            ci = r[0x18];
+            m100 = th + 0x100;
+            m140 = th + 0x140;
+            mC0 = th + 0xC0;
+            chr = _amm_chr_hd[ci];
+            len = _amm_func_00110AF0(chr);
+            _amm_opus_chara_root_m_get(m100, chr);
+            _amm_opus_get_bone_matrix(m140, chr, (s32)*(float *)(e + 0x40));
+            _amm_func_002B56D8(m100, m100, m140);
+            _amm_func_002B5978(mC0, mC0, 10.0f / len);
+            _amm_func_002B5880(mC0, m100, mC0);
+            VU0_LQC2(16, 0xC0, th);
+        }
+        sin3 = _amm_sin;
+        break;
+    default:
+        sin3 = _amm_sin;
+        break;
+    }
+    {
+        register u32 v0 __asm__("$2");
+        register u32 v1 __asm__("$3");
+        register u32 a0 __asm__("$4");
+        register u32 a1 __asm__("$5");
+        register s32 a2 __asm__("$6");
+        register u32 a3 __asm__("$7");
+        register u32 t0 __asm__("$8");
+        register u32 t1 __asm__("$9");
+        register long t2 __asm__("$10");
+        register float f13 __asm__("$f13");
+        register float f14 __asm__("$f14");
+        MMI_OP3ZZ("paddw", v0);
+        v0 = 0x3F800000;
+        __asm__ volatile("" : "+r"(v0));
+        MMI_OP3_Z2("pextlw", v1, v0);
+        MMI_OP2Z("pextlw", a0, v1);
+        MMI_OP3_Z2("pextlw", a1, v1);
+        MIPS_ADDI0(t2, -0x1);
+        MIPS_ASM_DSRL32(t2, 0);
+        MIPS_ASM_LH(a2, 0x3C, e);
+        MIPS_ASM_DSLL(a2, 2);
+        MIPS_ASM_ANDI(a2, 0x3FFC);
+        MIPS_ADD(a3, a2, sin3);
+        MIPS_ASM_LWU(a3, 0, a3);
+        MIPS_ASM_MTC1_ZERO(f14);
+        MIPS_ASM_MTC1(f13, a3);
+        MIPS_ASM_FPU_OP3("sub.s", f13, f14, f13);
+        MIPS_MFC1(t0, f13);
+        MIPS_ASM_AND(t0, t0, t2);
+        MIPS_ADDI(a2, 0x1000);
+        MIPS_ASM_ANDI(a2, 0x3FFC);
+        MIPS_ADD(t1, a2, sin3);
+        MIPS_ASM_LWU(t1, 0, t1);
+        MMI_OP3V("pextlw", v0, a3, t1);
+        MMI_OP3V("pextlw", v1, t1, t0);
+        MIPS_ASM_LH(a2, 0xC, e);
+        a3 = 0x39800000;
+        __asm__ volatile("" : "+r"(a3));
+        VU0_QMTC2_NI(26, a2);
+        VU0_QMTC2_NI(27, a3);
+        VU0_QMTC2_NI(20, v0);
+        VU0_QMTC2_NI(21, v1);
+        VU0_QMTC2_NI(22, a0);
+        VU0_QMTC2_NI(23, a1);
+        VU0_OP("vitof0.xyzw $vf26, $vf26");
+        VU0_LQC2(28, 0x40, th);
+        VU0_LQC2(29, 0x50, th);
+        VU0_LQC2(30, 0x60, th);
+        VU0_LQC2(31, 0x70, th);
+        VU0_OP("vmulx.x $vf26, $vf26, $vf27x");
+        VU0_LQC2(12, 0x2C0, th);
+        VU0_LQC2(13, 0x2D0, th);
+        VU0_LQC2(14, 0x2E0, th);
+        VU0_LQC2(15, 0x2F0, th);
+        VU0_OP("vmulx.xyzw $vf20, $vf20, $vf26x");
+        VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
+        VU0_OP("vmulx.xyzw $vf22, $vf22, $vf26x");
+        VU0_OP("vmulax.xyzw ACC, $vf28, $vf16x");
+        VU0_OP("vmadday.xyzw ACC, $vf29, $vf16y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf16z");
+        VU0_OP("vmaddw.xyzw $vf23, $vf31, $vf0w");
+        VU0_OP("vmulax.xyzw ACC, $vf12, $vf20x");
+        VU0_OP("vmadday.xyzw ACC, $vf13, $vf20y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf14, $vf20z");
+        VU0_OP("vmaddw.xyzw $vf20, $vf15, $vf20w");
+        VU0_OP("vmulax.xyzw ACC, $vf12, $vf21x");
+        VU0_OP("vmadday.xyzw ACC, $vf13, $vf21y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf14, $vf21z");
+        VU0_OP("vmaddw.xyzw $vf21, $vf15, $vf21w");
+        VU0_OP("vmulax.xyzw ACC, $vf12, $vf22x");
+        VU0_OP("vmadday.xyzw ACC, $vf13, $vf22y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf14, $vf22z");
+        VU0_OP("vmaddw.xyzw $vf22, $vf15, $vf22w");
+        VU0_OP("vmulax.xyzw ACC, $vf12, $vf23x");
+        VU0_OP("vmadday.xyzw ACC, $vf13, $vf23y");
+        VU0_OP("vmaddaz.xyzw ACC, $vf14, $vf23z");
+        VU0_OP("vmaddw.xyzw $vf23, $vf15, $vf23w");
+        VU0_SQC2(20, 0x80, th);
+        VU0_SQC2(21, 0x90, th);
+        VU0_SQC2(22, 0xA0, th);
+        VU0_SQC2(23, 0xB0, th);
+    }
+    {
+        register s32 f212 __asm__("$12") = *(s16 *)(th + 0x212);
+        u8 *an;
+        register u8 *tha __asm__("$5");
+        if (f212 == 0) {
+            /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
+            __asm__ volatile("" : "+r"(f212));
+            an = *(u8 **)(e + 4);
+            if (an == 0) {
+                goto cont_reload;
+            }
+            {
+                /* DEBT(REG): temporaries pinned to the registers of the original */
+                register u32 c __asm__("$2");
+                register u32 kb __asm__("$3");
+                register u8 *q __asm__("$2");
+                register s32 t __asm__("$2");
+                c = e[0xA];
+                c -= 1;
+                kb = c & 0xFF;
+                e[0xA] = c;
+                if (kb == 0) {
+                    c = e[0xB];
+                    c += 1;
+                    e[0xB] = c;
+                    AMM_SEQ();
+                    kb = c & 0xFF;
+                    t = *(s16 *)(an + 4);
+                    t = (s32)kb < t;
+                    if (t == 0) {
+                        c = an[4];
+                        c -= 1;
+                        kb = c & 0xFF;
+                        kb <<= 3;
+                        q = (u8 *)(kb + (u32)an);
+                        __asm__ volatile("" : "+r"(q));
+                        t = *(s8 *)(q + 0x14);
+                        t &= 0x80;
+                        if (t != 0) {
+                            e[0xB] = 0;
+                        zero:
+                            kb = 0;
+                        } else {
+                            t = e[8];
+                            t &= 0x80;
+                            if (t != 0) {
+                                e[0xB] = 0;
+                                goto zero;
+                            }
+                            /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
+                            __asm__ volatile("" : "+r"(t));
+                            *(u8 **)(e + 0) = 0;
+                            goto cont_reload;
+                        }
+                    }
+                    q = (u8 *)(kb << 3);
+                    q += (u32)an;
+                    {
+                        register s32 d __asm__("$3") = *(s16 *)(q + 0x12);
+                        e[0xA] = d / 512;
+                    }
+                }
+            }
+        }
+        if (_amm_drawoff[r[0x18]] & r[0xB3]) {
+            goto cont_reload;
+        }
+        an = *(u8 **)(e + 4);
+        tha = th;
+        if (an == 0) {
+            goto cont_reload;
+        }
+        {
+            register u8 *a __asm__("$4");
+            register u8 *pk __asm__("$2");
+            a = (u8 *)(s32) * (s16 *)(an + e[0xB] * 8 + 0x10);
+            __asm__ volatile("" : "+r"(a));
+            pk = AMM_V(u8 *, sp.pkt);
+            __asm__ volatile("" : "+r"(pk));
+            a = (u8 *)((s32)a + (s32)an);
+            *(u8 **)(th + 0x14) = pk;
+            sp.pkt = _amm_func_002CD590(a, tha);
+        }
+        goto cont_reload;
+    }
+empty:
+    n += 1;
+    next = e + 0x50;
+    sp.n = n;
+    goto cont;
+cont_reload:
+    cnt = *(u16 *)(hd + 0);
+cont:
+    n = AMM_V(s32, sp.n);
+    e = next;
+    if (n < (s32)cnt) {
+        goto top;
+    }
+out:
+    {
+        register u8 *pk __asm__("$2") = AMM_V(u8 *, sp.pkt);
+        register u8 *bb __asm__("$3");
+        __asm__ volatile("" : "+r"(pk));
+        bb = AMM_V(u8 *, sp.b);
+        *(u8 **)(bb + 0x54) = pk;
+    }
+}
+
 
 typedef struct {
     u16 op;
