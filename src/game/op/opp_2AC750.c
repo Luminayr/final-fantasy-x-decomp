@@ -133,7 +133,173 @@ void func_002AC750(u16 id)
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", opp_anm);
+extern u8 _anm_drawoff[] __asm__("owu_chr_drawoff_back");
+void _anm_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
+void _anm_func_002B52C0(void *a, void *b, void *c) __asm__("func_002B52C0");
+void _anm_op_rot_m_z(void *a, void *b, float f) __asm__("op_rot_m_z");
+void _anm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
+void _anm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
+void _anm_opus_draw_off(void *o, s32 id) __asm__("opus_draw_off");
+s32 _anm_func_002CD590(void *a, void *b) __asm__("func_002CD590");
+
+/* one float of the sub, clamped to 0..255 and stored as a byte (alpha); a plain block, not do/while(0): a loop end
+ * would get an 8-byte label alignment */
+#define ANM_CLAMP_BYTE(src_, off_, dst_) \
+    { \
+        register u32 v_ __asm__("$2"); \
+        register u32 k_ __asm__("$3"); \
+        MIPS_ASM_LW(v_, off_, src_); \
+        k_ = 0x437F0000; \
+        VU0_QMTC2_NI(31, v_); \
+        VU0_CTC2_NI(21, k_); \
+        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0"); \
+        VU0_OP("vminii.xyzw $vf31, $vf31, I"); \
+        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30"); \
+        VU0_OP("vftoi0.xyzw $vf31, $vf31"); \
+        VU0_QMFC2_NI(v_, 31); \
+        MIPS_ASM_SB(v_, 7, dst_); \
+    }
+
+void opp_anm(u8 *th, u8 *b)
+{
+    /* DEBT(REG): callee-saved registers pinned as in the original */
+    register u8 *sub __asm__("$17") = *(u8 **)(th + 0x220);
+    /* DEBT(REG): destination operand of the original asm blocks, prepared at function entry */
+    register u8 *dst __asm__("$5") = th;
+    register s8 *t __asm__("$16");
+    float f0;
+    register s32 c __asm__("$4"); /* DEBT(REG) */
+    float rot;
+    register u8 *m80 __asm__("$19");
+    register u8 *m80b __asm__("$22");
+    register u8 *p __asm__("$16");
+    register u8 *m2C0 __asm__("$20");
+
+    *(u32 *)(th + 4) = *(u32 *)(sub + 0xC8);
+    {
+        register s32 h __asm__("$2") = *(s16 *)(sub + 0xF2);
+        t = (s8 *)(sub + 0xA8);
+        c = t[0];
+        f0 = (float)h;
+        h = *(s16 *)(sub + 0xF4);
+        rot = (float)h;
+    }
+    switch (c) {
+    case 1:
+        f0 = *(float *)(sub + 0x3C);
+        break;
+    case 2:
+        ANM_CLAMP_BYTE(sub, 0x3C, dst)
+        break;
+    }
+    switch (t[1]) {
+    case 1:
+        f0 = *(float *)(sub + 0x4C);
+        break;
+    case 2:
+        ANM_CLAMP_BYTE(sub, 0x4C, dst)
+        break;
+    }
+    m80 = th + 0x80;
+    {
+        register u32 c0 __asm__("$3") = *(u16 *)(sub + 0xC0); /* DEBT(REG) */
+        register u32 d0 __asm__("$2") = *(u32 *)(sub + 0xD0);
+        *(u16 *)(th + 2) = c0;
+        *(u32 *)(th + 8) = d0;
+    }
+    m80b = m80;
+    op_unit_m_scale(m80, f0 * 0.000244140625f);
+    if (t[2] != 0) {
+        _anm_func_002B52C0(m80, m80, sub + 0x30);
+    } else if (rot != 0.0f) {
+        _anm_op_rot_m_z(m80, m80, rot);
+    }
+    MMI_ASM_LQ(2, 0x90, sub);
+    MMI_ASM_SQ(2, 0x40, th);
+    {
+        /* DEBT(REG): the result is moved to its argument register first */
+        register void *l __asm__("$5") = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        __asm__ volatile("" : "+r"(l));
+        _anm_func_002B5880(th + 0xB0, l, th + 0x40);
+    }
+    __asm__ volatile(""); /* DEBT(ORDER) */
+    p = th + 0xC0;
+    if (*(u16 *)(sub + 0xC0) & 0x100) {
+        float k = 0.0625f;
+        float x = *(float *)(th + 0xB0);
+        float y = *(float *)(th + 0xB4);
+        float z = *(float *)(th + 0xB8);
+        *(float *)(th + 0xB0) = x + *(float *)(sub + 0x30) * k;
+        *(float *)(th + 0xB4) = y + *(float *)(sub + 0x34) * k;
+        *(float *)(th + 0xB8) = z + *(float *)(sub + 0x38) * k;
+    }
+    m2C0 = th + 0x2C0;
+    {
+        /* DEBT(REG): third argument loaded first */
+        register u8 *a2 __asm__("$6") = m80b;
+        __asm__ volatile("" : "+r"(a2));
+        _anm_func_002B56D8(p, m2C0, a2);
+    }
+    {
+        register u32 v __asm__("$3") = *(u32 *)(b + 0x54); /* DEBT(REG) */
+        *(u8 **)(th + 0x10) = p;
+        *(u32 *)(th + 0x14) = v;
+    }
+    p = th + 0x100;
+    if (*(s16 *)(sub + 0xC6) != 0) {
+        {
+            register u8 *a1 __asm__("$5") = m80; /* DEBT(REG): second argument loaded first */
+            __asm__ volatile("" : "+r"(a1));
+            *(u8 **)(th + 0x1C) = p;
+            _anm_op_m_copy(p, a1);
+        }
+        *(float *)(th + 0x138) += (float)*(s16 *)(sub + 0xC6) * 0.0625f;
+        _anm_func_002B56D8(p, m2C0, p);
+    } else {
+        *(u8 **)(th + 0x1C) = 0;
+    }
+    *(u16 *)(th + 0xC) = *(u16 *)(sub + 0xC4);
+    if (*(s16 *)(th + 0x212) == 0) {
+        u8 *a = *(u8 **)(sub + 0xE0);
+        *(u16 *)(sub + 0xEE) -= *(u16 *)(sub + 0xF0);
+        if (*(s16 *)(sub + 0xEE) == 0) {
+            register s32 n1 __asm__("$2") = *(u16 *)(sub + 0xEC) + 1; /* DEBT(REG) */
+            u32 n;
+            register s16 *e __asm__("$2"); /* DEBT(REG) */
+            *(u16 *)(sub + 0xEC) = n1;
+            n = n1 & 0xFFFF;
+            if ((s32)n >= *(s16 *)(a + 4)) {
+                if (*(s8 *)(a + ((n - 1) & 0xFFFF) * 8 + 0x14) & 0x80) {
+                    *(u16 *)(sub + 0xEC) = 0;
+                zero:
+                    n = 0;
+                } else {
+                    if (*(u16 *)(sub + 0xC0) & 0x8000) {
+                        *(u16 *)(sub + 0xEC) = 0;
+                        goto zero;
+                    }
+                    _anm_opus_draw_off(b, *(s16 *)(th + 0x214));
+                    --*(u16 *)(th + 0x218);
+                    *(u16 *)(sub + 0xB0) |= 0x8000;
+                    return;
+                }
+            }
+            e = (s16 *)(a + (n * 8 + 0x10));
+            __asm__ volatile("" : "+r"(e));
+            *(s16 **)(sub + 0xE4) = e;
+            *(s32 *)(sub + 0xE8) = e[0] + (s32)a;
+            __asm__ volatile(""); /* DEBT(ORDER) */
+            {
+                register u32 w __asm__("$2") = (u16)e[1]; /* DEBT(REG) */
+                *(u16 *)(sub + 0xEE) = w;
+            }
+        }
+    }
+    if (!(_anm_drawoff[sub[0x18]] & sub[0xB3])) {
+        *(s32 *)(b + 0x54) = _anm_func_002CD590(*(void **)(sub + 0xE8), th);
+    }
+}
+
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AC750", func_002ACD20);
 

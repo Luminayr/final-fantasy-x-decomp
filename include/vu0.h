@@ -103,5 +103,40 @@
 #define MMI_OP2V(name, d, a) __asm__ volatile("" name " %0, %1" : "=r"(d) : "r"(a))
 #define MMI_IN2V(name, a, b) __asm__ volatile("" name " %0, %1" : : "r"(a), "r"(b))
 #define MMI_OUT1V(name, d) __asm__ volatile("" name " %0" : "=r"(d))
+/* `sq v, off(p)` of a 128-bit register value as a volatile statement (one instruction; stays in place between other
+ * asm statements and out of branch delay slots) */
+#define MMI_SQV(v, off, p) __asm__ volatile("sq %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+/* second explicit `nop` of a pair (same encoding, spelled `sll $0, $0, 0`): the compiler folds two adjacent identical
+ * `asm volatile("nop")` statements into one */
+#define MIPS_NOP_B() __asm__ volatile("sll $0, $0, 0")
+/* DEBT(FAKE): MMI_ASM_LQ/MMI_ASM_SQ without the "memory" clobber and not volatile, as the original copy macro was
+ * written: the compiler keeps treating loads around the copy as loop invariants (op_2point_shadow). */
+#define MMI_ASM_LQ_NM(r, off, p) __asm__("lq $" #r ", " #off "(%0)" : : "r"(p) : "$" #r)
+#define MMI_ASM_SQ_NM(r, off, p) __asm__("sq $" #r ", " #off "(%0)" : : "r"(p))
+/* VU0_LQC2_IN3 with a displacement: `lqc2 $vf, off(<operand n>)`, the other operands only prepared before it */
+#define VU0_LQC2_OFF_IN3(vf, off, n, a, b, c) \
+    __asm__ volatile("lqc2 $vf" #vf ", " #off "(%" #n ")" : : "r"(a), "r"(b), "r"(c) : "memory")
+/* DEBT(FAKE): `sw v, %lo(sym)(hi)`: the store half of a symbol access whose `lui` (MIPS_LUI_HI) the original separates
+ * from it by other instructions (one instruction) */
+#define MIPS_SW_LO(v, hi, sym) __asm__ volatile("sw %0, %%lo(" #sym ")(%1)" : : "r"(v), "r"(hi) : "memory")
+/* DEBT(REG): float -> int conversion as one explicit instruction, where the original uses another scratch FPU register
+ * than the compiler would pick: MIPS_CVT_W_S(d, s) is `cvt.w.s d, s` (both FPU registers) */
+#define MIPS_CVT_W_S(d, s) __asm__("cvt.w.s %0, %1" : "=f"(d) : "f"(s))
+/* More integer/FPU load-store instructions that the original wrote inside an asm sequence (one instruction each) */
+#define MIPS_ASM_LWU(d, off, p) __asm__ volatile("lwu %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
+#define MIPS_ASM_LH(d, off, p) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
+#define MIPS_ASM_SH(v, off, p) __asm__ volatile("sh %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+#define MIPS_ASM_ORI(v, imm) __asm__ volatile("ori %0, %0, " #imm : "+r"(v))
+#define MIPS_ASM_LWC1(d, off, p) __asm__ volatile("lwc1 %0, " #off "(%1)" : "=f"(d) : "r"(p) : "memory")
+#define MIPS_ASM_SWC1(v, off, p) __asm__ volatile("swc1 %0, " #off "(%1)" : : "f"(v), "r"(p) : "memory")
+/* More single instructions of original asm sequences (opp_anmm): MMI with $zero operands, integer and FPU ops */
+#define MMI_OP3ZZ(name, d) __asm__ volatile("" name " %0, $0, $0" : "=r"(d))
+#define MMI_OP3_Z2(name, d, a) __asm__ volatile("" name " %0, %1, $0" : "=r"(d) : "r"(a))
+#define MIPS_ASM_DSRL32(v, sa) __asm__ volatile("dsrl32 %0, %0, " #sa : "+r"(v))
+#define MIPS_ASM_ANDI(v, imm) __asm__ volatile("andi %0, %0, " #imm : "+r"(v))
+#define MIPS_ASM_AND(d, a, b) __asm__ volatile("and %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
+#define MIPS_ASM_MTC1(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v))
+#define MIPS_ASM_MTC1_ZERO(f) __asm__ volatile("mtc1 $0, %0" : "=f"(f))
+#define MIPS_ASM_FPU_OP3(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=f"(d) : "f"(a), "f"(b))
 
 #endif /* VU0_H */
