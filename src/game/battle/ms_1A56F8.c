@@ -162,8 +162,247 @@ void MsCameraInit(void)
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1A56F8", MsCameraProcess);
-INCLUDE_RODATA("build/ee_asm/game/battle/ms_1A56F8/rodata", jtbl_0056DE80);
+/* DEBT(TYPE): byte/float members of the camera records that include/ffx/types.h only has as padding */
+typedef struct CamProcCam { u8 pad0[0xC91]; s8 bC91; s8 bC92; s8 bC93; s8 bC94; u8 padC95[3]; float fC98; u8 padC9C[8]; float fCA4; } CamProcCam;
+typedef struct CamProcRec { u8 b0; s8 b1; s8 b2; s8 b3; s8 b4; s8 b5; } CamProcRec;
+typedef struct CamProcArea { s8 b00; s8 b01; } CamProcArea;
+typedef struct CamProcEnt { u8 pad0[0x1C]; float f1C; float f20; } CamProcEnt;
+#define CPC(c) ((CamProcCam *)(c))
+#define CPR(r) ((CamProcRec *)(r))
+extern void _cp_func_001AB838(void *s, float *out, float t) __asm__("func_001AB838");
+extern int _cp_MsCamSetBtl(u32 h, int mode, void *rec_p, void *area_p, void *other_rec_p, void *other_area_p) __asm__("MsCamSetBtl");
+extern void _cp_MsVectorRect2Polar(float *pos, int w, float *a, float *b, float *c) __asm__("MsVectorRect2Polar");
+extern void _cp_func_001ACAE8(float *a, float *b, float *c) __asm__("func_001ACAE8");
+extern int _cp_func_001D9ED0(void) __asm__("func_001D9ED0");
+extern void _cp_MsSpCameraProcess(float *a, float *b, void *cam) __asm__("MsSpCameraProcess");
+extern u_long128 _cp_D_0065FDD0[2] __asm__("D_0065FDD0");
+extern void _cp_func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other) __asm__("func_001A70F0");
+extern void _cp_func_001A7308(int id, int which, Unk314840 *state, Unk317120Rec *rec, R2Area *area) __asm__("func_001A7308");
+extern void _cp_func_001A7648(int id, int which, Unk317120Rec *rec, R2Area *area, R2Area *area2) __asm__("func_001A7648");
+extern void _cp_func_001A7A58(Unk317120Rec *rec, R2Area *area) __asm__("func_001A7A58");
+extern void _cp_func_001A7D28(Unk317120Rec *rec, R2Area *area) __asm__("func_001A7D28");
+extern void _cp_func_001A7F88(Unk317120Rec *rec, R2Area *area) __asm__("func_001A7F88");
+extern void _cp_func_001A8058(Unk317120Rec *rec, R2Area *area) __asm__("func_001A8058");
+extern void _cp_func_001A89B0(Unk317120Rec *rec, R2Area *area) __asm__("func_001A89B0");
+extern int _cp_func_001A8E28(void *unused, Unk317120Rec *rec, R2Area *area) __asm__("func_001A8E28");
+extern int _cp_func_001A8F40(Unk317120Rec *rec, void *dst_area, R2Area *area, int flag) __asm__("func_001A8F40");
+extern void _cp_func_001A9A90(Unk317120Rec *o) __asm__("func_001A9A90");
+int MsCameraMoveCalc(int is_ang, float *cur, R2Fade *fade, float start);
+
+void MsCameraProcess(void)
+{
+    int i;
+    int j;
+    int k;
+    int m;
+    int n;
+    int st;
+    int id;
+    Unk314840 *cam;
+    Unk317120Rec *rec;
+    Unk317120Rec *other;
+    R2Area *area;
+    R2Area *oarea;
+    struct Unk314840Ent *ent;
+    float f;
+    float g;
+    /* DEBT(FAKE): three constants kept in variables. The original code has them as spilled constant pseudos
+     * (re-loaded with `li` into rotating scratch registers at every use, and `li s2,1` set ahead of the calls in the
+     * tail); plain literals are CSE'd/allocated locally instead. Values never change, so this is equivalent. */
+    int one;
+    int sz;
+    int c1;
+
+    for (i = 0; i < 3; i++) {
+        CPC(&D_00314840[i])->bC91 = 1;
+    }
+    for (i = 0; i < 3; i++) {
+        if (ms_screen[i].fC0 == 0) {
+            continue;
+        }
+        cam = &D_00314840[ms_screen[i].fC1];
+        if (CPC(cam)->bC91 == 0) {
+            continue;
+        }
+        CPC(cam)->bC91 = 0;
+        k = func_001A65E0(ms_screen[i].fC1);
+        for (j = 0; j < 2; j++) {
+            rec = &cam->rec[j];
+            other = &cam->rec[1 - j];
+            area = &rec->area[k];
+            oarea = &other->area[k];
+            if (area->b02 != 0) {
+                CPR(rec)->b2 = 0;
+                CPR(rec)->b4 = 1;
+                CPR(rec)->b5 = 1;
+                id = cam->slot[k].id;
+                switch (area->b02) {
+                case 1:
+                    rec->v60[3] = 0.0f;
+                    MMI_COPY_LQ_T0(rec->v50, area->v30);
+                    MMI_COPY_SQ_T0_SRC(rec->v50, area->v30);
+                    break;
+                case 7:
+                    CPR(rec)->b4 = 0;
+                    CPR(rec)->b5 = 0;
+                case 2:
+                    rec->v60[3] = 0.0f;
+                    rec->v60[0] = area->v40[0];
+                    rec->v60[1] = area->v40[1];
+                    rec->v60[2] = area->v40[2];
+                    break;
+                case 3:
+                    _cp_func_001A7A58(rec, area);
+                    break;
+                case 4:
+                    _cp_func_001A7D28(rec, area);
+                    break;
+                case 5:
+                    _cp_func_001A7F88(rec, area);
+                    break;
+                case 6:
+                    _cp_func_001A8058(rec, area);
+                    break;
+                case 9:
+                    _cp_func_001A89B0(rec, area);
+                case 8:
+                    func_001A8518(rec, area);
+                    break;
+                case 10:
+                    _cp_func_001A70F0(rec, area, oarea);
+                    break;
+                case 11:
+                    _cp_MsCamSetBtl(id, 0, rec, area, other, oarea);
+                    break;
+                case 12:
+                    _cp_MsCamSetBtl(id, 1, rec, area, other, oarea);
+                    break;
+                case 13:
+                    _cp_MsCamSetBtl(id, 2, rec, area, other, oarea);
+                    break;
+                case 14:
+                    _cp_func_001A7308(id, j, cam, rec, area);
+                    break;
+                case 15:
+                    _cp_MsCamSetBtl(id, 3, rec, area, other, oarea);
+                    break;
+                case 16:
+                    _cp_MsCamSetBtl(id, 4, rec, area, other, oarea);
+                    break;
+                case 17:
+                    _cp_func_001A7648(id, j, rec, area, oarea);
+                    break;
+                }
+            }
+            if (CPC(cam)->bC94 != k) {
+                _cp_func_001A8E28(cam, rec, area);
+            }
+            area->b01 = _cp_func_001A8F40(rec, other, area, area->b00);
+        }
+        sz = 0x620;
+        c1 = 1;
+        for (j = 0; j < 2; j++) {
+            rec = (Unk317120Rec *)((u8 *)cam->rec + j * sz);
+            area = &rec->area[k];
+            if (D_003142E0 != 0) {
+                MMI_COPY_LQ_T0(rec->v50, &_cp_D_0065FDD0[j]);
+                MMI_COPY_SQ_T0_SRC(rec->v50, &_cp_D_0065FDD0[j]);
+                MMI_COPY_LQ_T0(rec->v20, rec->v50);
+                MMI_COPY_SQ_T0_SRC(rec->v20, rec->v50);
+                MMI_COPY_LQ_T0(rec->v10, rec->v20);
+                MMI_COPY_SQ_T0_SRC(rec->v10, rec->v20);
+                continue;
+            }
+            if (area->b02 == 0) {
+                continue;
+            }
+            st = ((CamProcArea *)area)->b01;
+            if (rec->b1 == c1) {
+                if (st == 0) {
+                    _cp_MsVectorRect2Polar(rec->v50, rec->w8C, &rec->v60[0], &rec->v60[1], &rec->v60[2]);
+                }
+                n = MsCameraMoveCalc(CPR(rec)->b4, &rec->v60[0], &rec->fade[0], rec->v80[0]);
+                n += MsCameraMoveCalc(CPR(rec)->b5, &rec->v60[1], &rec->fade[1], rec->v80[1]);
+                n += MsCameraMoveCalc(0, &rec->v60[2], &rec->fade[2], rec->v80[2]);
+            } else {
+                if (st == c1) {
+                    func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                }
+                n = MsCameraMoveCalc(0, &rec->v50[0], &rec->fade[0], rec->v70[0]);
+                n += MsCameraMoveCalc(0, &rec->v50[1], &rec->fade[1], rec->v70[1]);
+                n += MsCameraMoveCalc(0, &rec->v50[2], &rec->fade[2], rec->v70[2]);
+            }
+            if (n != 0) {
+                st = rec->b1;
+            }
+            if (st == c1) {
+                func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+            }
+            if (CPR(rec)->b3 != 0) {
+                _cp_func_001A9A90(rec);
+            }
+            if (CPC(cam)->bC94 == k) {
+                for (m = 0; m < 3; m++) {
+                    if (area->v70[m] != 0.0) {
+                        g = rec->v20[m];
+                        f = g + (rec->v50[m] - g) / area->v70[m];
+                        rec->v50[m] = f;
+                        if (f != g) {
+                            CPR(rec)->b2 = 1;
+                        }
+                    }
+                }
+            }
+            MMI_LQ_T0(rec->v50);
+            MMI_COPY_SQ_T0(rec->v20);
+            MMI_LQ_T0(rec->v50);
+            MMI_COPY_SQ_T0(area->pad_80);
+            for (m = 0; m < 3; m++) {
+                if (*(u8 *)&rec->e5B0[m] != 0) {
+                    float *p;
+                    _cp_func_001AB838(&rec->e5B0[m], p = &rec->v90[m], p[4]);
+                    p[4] += p[8];
+                }
+            }
+            func_001AC3D0(rec->v10, rec->v20, rec->v90);
+            if (CPC(cam)->bC92 != 0) {
+                _cp_func_001ACAE8(rec->v10, &cam->f10, &cam->f20);
+            }
+        }
+        if (_cp_func_001D9ED0() != 0) {
+            _cp_MsSpCameraProcess(cam->rec[0].v10, cam->rec[1].v10, cam);
+        }
+        CPC(cam)->bC93 = 1;
+        one = 1;
+        ent = &cam->eCC0[k];
+        cam->wCB4 = ent->w10;
+        cam->fC9C = ent->f0;
+        cam->wCB8[0] = ent->w14[0];
+        cam->fCA8 = ent->f8;
+        cam->wCB8[1] = ent->w14[1];
+        MsCameraMoveCalc(1, &cam->fC9C, &cam->fadeD80[0], cam->fCA0);
+        MsCameraMoveCalc(0, &cam->fCA8, &cam->fadeD80[1], cam->fCAC);
+        if (CPC(cam)->bC94 == k && area->v70[3] != 0.0) {
+            g = CPC(cam)->fC98;
+            f = g + (MsNearRag(g, cam->fC9C) - g) / area->v70[3];
+            cam->fC9C = f;
+            if (f != g) {
+                CPR(rec)->b2 = one;
+            }
+        }
+        CPC(cam)->fC98 = cam->fC9C;
+        ((CamProcEnt *)ent)->f1C = cam->fC9C;
+        if (ms_effect_camera_flag != 0) {
+            cam->fCA8 = D_00317128;
+        } else if (D_003142E0 != 0) {
+            cam->fCA8 = D_0065FDC0;
+        }
+        CPC(cam)->fCA4 = cam->fCA8;
+        ((CamProcEnt *)ent)->f20 = cam->fCA8;
+        CPC(cam)->bC94 = k;
+        (&ms_screen[i])->f1C = CPC(cam)->fCA4;
+    }
+}
 
 float MsNearRag(float a, float b)
 {
@@ -323,7 +562,60 @@ int func_001A6828(int a) {
     return func_001A6738(a) == a ? -1 : 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1A56F8", MsCameraGet);
+/* local view of the camera slots (D_00314840): areas are 16-byte aligned (quad at 0x70), entries are plain words */
+typedef struct { u8 pad0[4]; s8 b4; u8 pad5[0x6B]; u_long128 q70; u8 pad80[0xB0]; } CgArea;
+typedef struct { u8 pad0[0xC0]; CgArea area[4]; u8 pad580[0xA0]; } CgRec;
+typedef struct { int id; s8 flag; s8 b5; s8 b6; u8 pad7; } CgSlot;
+typedef struct { int w[12]; } CgEnt;
+typedef struct { u8 pad0[0x30]; CgRec rec[2]; CgSlot slot[4]; u8 padC90[0x30]; CgEnt ent[4]; u8 padD80[0x20]; } CgCam;
+extern CgCam _cg_cam[] __asm__("D_00314840");
+
+/* Camera handle: (owner << 24) + (kind << 16) + (slot << 8) + camera */
+int MsCameraGet(int a, int b, int c)
+{
+    int i, j, k, id;
+    int base;
+
+    c &= 0xF;
+    if (c == 0 || b < 0 || b >= 3) {
+        return 0;
+    }
+    for (i = 0; i < 4; i++) {
+        int mid, hi;
+
+        id = _cg_cam[b].slot[i].id;
+        mid = ((id & 0xFF0000) >> 16) & 0xF;
+        hi = (u32)(id & 0xFF000000) >> 24;
+        if (a == hi && c == mid && b == (id & 0xFF)) {
+            return id;
+        }
+    }
+    base = (a << 24) + b;
+    for (i = 0; i < 4; i++) {
+        if ((((_cg_cam[b].slot[i].id & 0xFF0000) >> 16) & 0xF) == 0) {
+            k = func_001A65E0(b);
+            id = base + ((i << 8) + (c << 16));
+            _cg_cam[b].slot[i].id = id;
+            _cg_cam[b].slot[i].flag = 0;
+            _cg_cam[b].slot[i].b6 = 0;
+            if (k != i) {
+                _cg_cam[b].ent[i] = _cg_cam[b].ent[k];
+                for (j = 0; j < 2; j++) {
+                    CgRec *rec = &_cg_cam[b].rec[j];
+                    CgArea *dst = &rec->area[i];
+                    CgArea *src = &rec->area[k];
+
+                    *dst = *src;
+                    dst->b4 = 0;
+                    MMI_SQ_ZERO(0, &dst->q70);
+                }
+            }
+            return id;
+        }
+    }
+    return 0;
+}
+
 
 int MsCameraFree(int id)
 {
@@ -1796,7 +2088,108 @@ void func_001AA3A8(void) {
     ms_effect_camera_flag = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1A56F8", MsScreenProcess);
+extern void _sp_func_001AB838(void *s, void *out, float t) __asm__("func_001AB838");
+extern void _sp_func_001ACCB0(void *a, void *scr) __asm__("func_001ACCB0");
+extern void _sp_func_001ACB48(void *a, void *b, void *c, void *d, float f) __asm__("func_001ACB48");
+extern float _sp_D_0065FDF0 __asm__("D_0065FDF0");
+extern Rec142F0 *_sp_ms_screen_now __asm__("ms_screen_now");
+extern Unk314840 *_sp_ms_camera_now __asm__("ms_camera_now");
+typedef struct ScrFocus { u8 pad0[0xD0]; s32 fD0, fD4, fD8; } ScrFocus; /* DEBT(TYPE): focus ids of Rec142F0 (fD0, padD4) */
+#define SCRF ((ScrFocus *)_sp_ms_screen_now)
+int MsCameraMoveCalc(int is_ang, float *cur, R2Fade *fade, float start);
+
+int MsScreenProcess(int idx)
+{
+    Rec142F0 *p;
+    int c;
+    int i;
+    int j;
+    float *cur;
+    float *oth;
+    float *v60;
+    float (*tgt)[4];
+
+    if (idx >= 3) {
+        return 1;
+    }
+    p = &ms_screen[idx];
+    if (p->fC0 == 0) {
+        goto none;
+    }
+    c = p->fC1;
+    func_001A65E0(c);
+    _sp_ms_screen_now = p;
+    _sp_ms_camera_now = &D_00314840[c];
+    for (i = 0; i < 2; i++) {
+        cur = p->f40[i];
+        oth = p->f40[1 - i];
+        v60 = (float *)(p->pad60 + i * 16);
+        MMI_COPY_LQ_T0(cur, p->f80[i]);
+        MMI_COPY_SQ_T0(cur);
+        v60[0] = (oth[2] - (float)D_00314250) * 0.5f;
+        v60[1] = (oth[3] - (float)D_00314254) * 0.5f;
+        /* DEBT(ORDER): the target table address is formed here (hoisted out of the loop by the compiler) */
+        tgt = (float (*)[4])p->padA0;
+        if (p->fC2[i] != 0) {
+            switch (p->fC2[i]) {
+            case 1:
+                cur[2] = oth[2];
+                cur[3] = oth[3];
+                break;
+            case 2:
+                v60[0] = 0.0f;
+                v60[1] = 0.0f;
+                MMI_COPY_LQ_T0(cur, oth);
+                MMI_COPY_SQ_T0(cur);
+                break;
+            }
+        }
+        for (j = 0; j < 4; j++) {
+            MsCameraMoveCalc(0, &p->f40[i][j], (R2Fade *)&p->sl[i][j], tgt[i][j]);
+        }
+        if (p->fC2[i] == 3) {
+            cur[0] += ((float)D_00314250 - cur[2]) * 0.5f;
+            cur[1] += ((float)D_00314254 - cur[3]) * 0.5f;
+        }
+    }
+    for (j = 0; j < 2; j++) {
+        if (*(u8 *)&p->e16C[j] != 0) {
+            float *q; /* DEBT(CAST): w30[j], with the shake value at +0x12C and its step at +0x134 */
+            _sp_func_001AB838(&p->e16C[j], q = (float *)&p->w30[j], q[75]);
+            q[75] += q[77];
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        cur = p->f40[i];
+        v60 = (float *)(p->pad60 + i * 16);
+        for (j = 0; j < 4; j++) {
+            cur[j] = (float)(int)cur[j];
+        }
+        v60[0] = (float)(int)v60[0];
+        v60[1] = (float)(int)v60[1];
+    }
+    if (ms_effect_camera_flag != 0) {
+        _sp_func_001ACCB0(D_00314260, p);
+        _sp_func_001ACB48(D_003142A0, &D_0065FE00, &D_0065FE10, &D_0065FE20, _sp_D_0065FDF0);
+    } else if (D_003142E0 == 0) {
+        _sp_func_001ACCB0(D_00314260, p);
+        _sp_func_001ACB48(D_003142A0, &_sp_ms_camera_now->rec[1].v10, &_sp_ms_camera_now->rec[0].v10, _sp_ms_camera_now, ((Unk317120 *)_sp_ms_camera_now)->fC98);
+    }
+    if (_sp_ms_camera_now->wCB0 != 0) {
+        if (SCRF->fD0 != _sp_ms_camera_now->wCB4 || SCRF->fD4 != _sp_ms_camera_now->wCB8[0] || SCRF->fD8 != _sp_ms_camera_now->wCB8[1]) {
+            SCRF->fD0 = _sp_ms_camera_now->wCB4;
+            SCRF->fD4 = _sp_ms_camera_now->wCB8[0];
+            SCRF->fD8 = _sp_ms_camera_now->wCB8[1];
+            Sg_SetFocus(0, SCRF->fD4);
+            Sg_SetFocus(1, SCRF->fD8);
+            Sg_EnFocus(SCRF->fD0);
+        }
+    }
+    return 0;
+none:
+    return -1;
+}
+
 
 void MsSetScreenInfo(u32 idx, int a, int b) {
     if (idx < 3) {

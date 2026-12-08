@@ -520,7 +520,176 @@ int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p)
     return seed + 0x18;
 }
 
-INCLUDE_ASM("build/ee_asm/game/abm/ei_258140", func_00258FB8);
+/* normalize the xyz of *p in place (VU0), len = its length (raw float bits); one macro per instruction */
+#define NORMALIZE_258FB8(p, len) \
+    VU0_LQC2(10, 0, p); \
+    VU0_OP("vadd.xyz $vf8, $vf0, $vf10"); \
+    VU0_OP("vmul.xyz $vf10, $vf10, $vf10"); \
+    VU0_OP("vmove.xyz $vf9, $vf10"); \
+    VU0_OP("vaddx.y $vf9, $vf9, $vf9x"); \
+    VU0_OP("vaddy.z $vf9, $vf9, $vf9y"); \
+    VU0_OP("vsqrt Q, $vf9z"); \
+    VU0_OP("vwaitq"); \
+    VU0_OP("vaddq.x $vf10, $vf0, Q"); \
+    VU0_QMFC2_NI(len, 10); \
+    VU0_OP("vdiv Q, $vf0w, $vf10x"); \
+    VU0_OP("vwaitq"); \
+    VU0_OP("vmulq.xyz $vf9, $vf8, Q"); \
+    VU0_SQC2(9, 0, p)
+
+int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float r1, u8 *cnt)
+{
+    float pts[10][2];
+    float v0[4];
+    float v1[4];
+    float t0[4];
+    float t1[4];
+    float a0;
+    float a1;
+    register float da __asm__("$f1"); /* DEBT(REG) */
+    float a;
+    float l0;
+    float l1;
+    float rad;
+    float step;
+    float rstep;
+    float len;
+    s16 n;
+    s16 i;
+    s16 idx;
+    float *q;
+    float *nq;
+    float nx, ny, nnx, nny;
+    int next;
+    float dd;
+    u32 tmp_l0;
+    u32 tmp_l1;
+    u32 dummy;
+
+    v0[0] = p0[0] - center[0];
+    v0[1] = p0[1] - center[1];
+    v0[2] = 0;
+    v0[3] = 1.0f;
+    a0 = ((float (*)(float, float))func_002E94A0)(v0[1], v0[0]);
+
+    v1[0] = p1[0] - center[0];
+    v1[1] = p1[1] - center[1];
+    v1[2] = 0;
+    v1[3] = 1.0f;
+    a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
+
+    {
+        register float *p __asm__("$2") = v0;
+        register u32 r3 __asm__("$3");
+        NORMALIZE_258FB8(p, r3);
+        tmp_l0 = r3;
+    }
+    l0 = *(float *)&tmp_l0;
+    {
+        register float *p __asm__("$3") = v1;
+        register u32 r2 __asm__("$2");
+        NORMALIZE_258FB8(p, r2);
+        tmp_l1 = r2;
+    }
+    l1 = *(float *)&tmp_l1;
+
+    da = a1 - a0;
+    if (a1 >= a0) {
+        if (da > 3.1415927f) {
+            da -= 6.2831855f;
+        }
+    } else {
+        if (da < -3.1415927f) {
+            da += 6.2831855f;
+        }
+    }
+    if (da > 0.0f) {
+        float d0 = r0 / l0;
+        float d1 = r1 / l1;
+        da -= d0;
+        a = a0 + d0;
+        dd = da - d1;
+    } else {
+        float d0 = r0 / l0;
+        float d1 = r1 / l1;
+        da += d0;
+        a = a0 - d0;
+        dd = da + d1;
+    }
+    len = dd * (l0 + l1);
+    if (len < 0.0f) {
+        len = -len;
+    }
+    n = (s32)(len / 20.0f);
+    if (n < 2) {
+        n = 2;
+    } else if (n >= 7) {
+        n = 6;
+    }
+    rstep = 1.0f / (float)(n + 1);
+    n += 3;
+    pts[0][0] = p0[0];
+    pts[0][1] = p0[1];
+    pts[n][0] = p1[0];
+    pts[n][1] = p1[1];
+    n--;
+    step = dd * rstep;
+    rstep = rstep * (l1 - l0);
+    i = n;
+    *cnt = i;
+    rad = l0;
+    q = pts[1];
+    do {
+        next = seed + 0x18; /* DEBT(FAKE): loop invariant, placed here so it is hoisted after the other pre-loop addresses */
+        i--;
+        idx = (s16)(s32)(a * 32768.0f / 3.1415927f);
+        a += step;
+        q[0] = eff_sin_t[((u16)(idx + 0x4000)) >> 4] * rad + center[0];
+        q[1] = eff_sin_t[((u16)idx) >> 4] * rad + center[1];
+        rad += rstep;
+        q += 2;
+    } while (i != 0);
+    q = pts[1];
+    i = n;
+    /* DEBT(FAKE): entered in the middle (the record pointer advances between iterations); this also keeps the
+     * loop optimizer off this loop, as in the original code */
+    goto enter;
+    do {
+        next += 0x18;
+    enter:
+        t0[0] = q[0] - *(q - 2); /* not q[-2]: two negative array indices get a shared -0x8000 base from this cc1 */
+        nq = q + 2;
+        t0[1] = q[1] - *(q - 1);
+        t0[2] = 0;
+        t0[3] = 1.0f;
+        NORMALIZE_258FB8(t0, dummy);
+        t1[0] = q[2] - q[0];
+        t1[1] = nq[1] - q[1];
+        t1[2] = 0;
+        t1[3] = 1.0f;
+        NORMALIZE_258FB8(t1, dummy);
+        t0[0] = t0[0] + t1[0];
+        t0[1] = t0[1] + t1[1];
+        t0[2] = 0;
+        t0[3] = 1.0f;
+        NORMALIZE_258FB8(t0, dummy);
+        ((float *)seed)[0] = q[0];
+        i--;
+        ((float *)seed)[1] = q[1];
+        q = nq;
+        ny = t0[1];
+        ((float *)seed)[2] = ny;
+        nny = -ny;
+        nx = t0[0];
+        nnx = -nx;
+        ((float *)seed)[4] = nny;
+        ((float *)seed)[5] = nx;
+        ((float *)seed)[3] = nnx;
+        seed = next;
+    } while (i != 0);
+    return next;
+}
+
 
 int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p);
 int func_00258FB8(int seed, float *v0, float *v1, float *v2, float r0, float r1, u8 *p);

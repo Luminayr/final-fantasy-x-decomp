@@ -792,4 +792,93 @@ s32 func_00112F68(void)
     return D_003038B8;
 }
 
-INCLUDE_ASM("build/ee_asm/game/chr/ch_111B50", func_00112F78);
+s32 Ch_SeqFrame(Chr *chr);
+typedef struct { u64 a, b; } BoneQ16;
+
+#define ce ((ChrMotionExt *)chr)
+void func_00112F78(Chr *chr, s32 apply)
+{
+    s32 step;
+    ChrMotionBone *src;
+    ChrMotionBone *dst;
+
+    if (FLAGS_BIT(ce, 6)) {
+        s32 n;
+
+        if (ce->p80C == 0) {
+            return;
+        }
+        if (!FLAGS_BIT(ce, 31)) {
+            Ch_IncrementFrame(chr);
+            step = (ce->h760 * ce->h75C) >> 8;
+            step = step * ce->w7EC / 0x1E00;
+            if (D_003038B8 != 0) {
+                step /= 2;
+            }
+            goto apply;
+        }
+        step = ce->h760;
+        if (D_003038B8 != 0) {
+            step /= 2;
+        }
+        ce->w74C += step;
+        while (ce->w74C >= ce->p80C->h00 << 8) {
+            ce->w74C -= ce->p80C->h00 << 8;
+        }
+        while (ce->w74C < 0) {
+            ce->w74C += ce->p80C->h00 << 8;
+        }
+        n = (ce->w74C >> 8) + 1;
+        while (n >= ce->p80C->h00) {
+            n -= ce->p80C->h00;
+        }
+        while (n < 0) {
+            n += ce->p80C->h00;
+        }
+        func_00111B58(chr, ce->p80C->p04, ce->w74C, n);
+    } else if (ce->w720 != 0) {
+        step = (ce->h760 * ce->h75C) >> 8;
+            step = step * ce->w7EC / 0x1E00;
+        if (FLAGS_BIT(ce, 20)) {
+            if (Sg_GetKeepFps() != 0) {
+                step = (u32)(step * D_00307F38) >> 8;
+            }
+        }
+        ce->h762 = step;
+        Ch_SeqFrame(chr);
+        if (D_003038B8 != 0) {
+            step /= 2;
+        }
+        if (apply != 0) {
+apply:
+            Ch_MotionApply(chr);
+            Ch_MotionCalcHokan(chr, ce->h75E);
+            Ch_AnimCopy2(chr);
+            if (ce->h75E >= 2) {
+                ce->h75E--;
+                if (ce->h75E <= 0) {
+                    ce->h75E = 1;
+                }
+            }
+        }
+        ce->w74C += step;
+    }
+    if (ce->p1A8 != 0) {
+        if ((u32)(ce->h00 - 0x403D) < 5) {
+            /* DEBT(FAKE): the two nested do { } while (0) emit no code; their loop notes only raise the
+             * reference weight of chr (loop depth) so the global allocator ranks chr ahead of step (chr=s0, step=s1). */
+            do { do {
+            src = &ce->p1A8->p320[9];
+            dst = &ce->p320[1];
+            *(BoneQ16 *)&dst->fF0 = *(BoneQ16 *)&src->fF0;
+            dst = &ce->p320[2];
+            src = &ce->p1A8->p320[10];
+            *(BoneQ16 *)&dst->fF0 = *(BoneQ16 *)&src->fF0;
+            dst = &ce->p320[3];
+            src = &ce->p1A8->p320[11];
+            *(BoneQ16 *)&dst->fF0 = *(BoneQ16 *)&src->fF0;
+        } while (0); } while (0);
+        }
+    }
+}
+#undef ce

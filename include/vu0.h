@@ -61,6 +61,35 @@
 
 /* DEBT(ORDER): prepare the other addresses of an inline VU operation together. */
 #define VU0_LQC2_INPUTS(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2) : "memory")
+/* MMI shift by immediate: MMI_OPI("psrlw", d, a, 7) is `psrlw d, a, 7` */
+#define MMI_OPI(name, d, a, n) __asm__("" name " %0, %1, " #n : "=r"(d) : "r"(a))
+
+/* DEBT(ORDER): quad copy through t0, one instruction per macro; the store keeps the source address live as in the original code */
+#define MMI_LQ_T0(src) __asm__ volatile("lq $8, 0(%0)" : : "r"(src) : "$8", "memory")
+#define MMI_COPY_SQ_T0_SRC(dst, src) __asm__ volatile("sq $8, 0(%0)" : : "r"(dst), "r"(src) : "memory")
+
+/* DEBT(ORDER): lqc2 that also takes the scale factor of the following qmtc2 as an input, so its FPU->GPR move is
+ * placed before the lqc2 as in the original code (which had both instructions in one asm statement). */
+#define VU0_LQC2_WITH(vf, p, v) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(v) : "memory")
+
+/* MMI_OP3 as a volatile statement (keeps its place among the surrounding statements) */
+#define MMI_OP3V(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
+/* register move (`move d, s`); d never shares a register with s */
+#define MIPS_MOVE(d, s) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s))
+/* DEBT(ORDER): same instruction with a second value kept as an input, so that both operands are loaded before the move */
+#define MIPS_MOVE_IN(d, s, e) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s), "r"(e))
+
+/* lh d, off(p): one halfword load that keeps its own address register (not folded into a base+offset) */
+#define MIPS_LH(d, off, p) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p))
+/* DEBT(ORDER): same load, with the other address of the inline VU operation prepared together */
+#define MIPS_LH_INPUTS(d, off, p, p1) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p), "r"(p1))
+
+/* DEBT(ORDER): lqc2 that also names the other operand of the inline VU operation it starts, so both are prepared together */
+#define VU0_LQC2_IN1(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
+#define VU0_SQC2_IN1(vf, p, p1) __asm__ volatile("sqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
+
+/* GPR -> FPU raw bit move (mtc1) */
+#define MIPS_MTC1(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v))
 
 /* DEBT(ORDER): the original code is one multi-instruction asm block whose input operands are all prepared before its
  * first instruction.  VU0_LQC2_IN5(vf, n, a, b, c, d, e) is the single `lqc2 $vf, 0(<operand n>)`; the other operands
