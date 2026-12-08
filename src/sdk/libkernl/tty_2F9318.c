@@ -764,7 +764,7 @@ int func_002F8F40(int ch);
  * not used, but the declaration matters: a call that returns a value sets $v0, and the compiler then keeps the next
  * temporary out of $v0. Declared void, $v0 and $v1 come out exchanged after the second call. */
 int func_002F87E0(u32 reg, u32 val);
-void func_002FAAB0(void);
+int func_002FAAB0(void);
 int func_002FAA30(int a, int b, int c, int d, int e, int f);
 
 /* DEBT(TYPE): r7.h declares func_002F87F0 with int; the SDK routine takes and returns unsigned, and the code after
@@ -991,6 +991,51 @@ int func_002FAA70(int a, int b, int c, int d, int e, int f)
     return func_002FA8F8(a, 1, b, c, d, e, f);
 }
 
-INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FAAB0);
+/* SIF command interrupt handler: copies the received packet out of the receive buffer and dispatches it. */
+int func_002FAAB0(void)
+{
+    u_long128 packet[7];
+    SifCmdState *st;
+    volatile SifCmdHdrView *header;
+    u_long128 *p; /* DEBT(FAKE): one pointer variable is both the packet cursor and the handler address ($a2 in both uses) */
+    int n; /* packet size, quad count, then the command id */
+    int i;
+
+    func_003002C8();
+    st = (SifCmdState *)D_00792398;
+    header = (volatile SifCmdHdrView *)st->sendbuf;
+    n = header->psize;
+    if (n == 0) {
+        return 0;
+    }
+    n = (n + 15) / 16;
+    header->psize = 0;
+    p = (u_long128 *)header;
+    for (i = 0; i < n; i++) {
+        packet[i] = *p++;
+    }
+    func_002F87D0();
+    header = (volatile SifCmdHdrView *)packet;
+    if ((int)header->cid < 0) {
+        n = header->cid & 0x7FFFFFFF;
+        if (n < st->nsys) {
+            p = (u_long128 *)st->systbl[n].fn;
+            if (p != 0) {
+                ((void (*)())p)(packet, st->systbl[n].data);
+            }
+        }
+    } else {
+        n = header->cid;
+        if (n < st->nusr) {
+            p = (u_long128 *)st->usrtbl[n].fn;
+            if (p != 0) {
+                ((void (*)())p)(packet, st->usrtbl[n].data);
+            }
+        }
+    }
+    SYNC();
+    EI();
+    return 0;
+}
 
 INCLUDE_ASM("build/ee_asm/sdk/libkernl/tty_2F9318", func_002FABD8);
