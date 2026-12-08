@@ -197,5 +197,8 @@
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tqmtc2.ni %2, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)" \
                      : : "r"(d), "r"(a), "r"(f) : "memory")
 #define RC_VEC4_COPY(d, a) __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
+/*   RC_VEC4_FTOI4(d, a)     d = (int, 28.4 fixed point)a */
+#define RC_VEC4_FTOI4(d, a) \
+    __asm__ volatile("lqc2 $vf31, 0(%1)\n\tvftoi4.xyzw $vf31, $vf31\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
 #endif /* VU0_H */
