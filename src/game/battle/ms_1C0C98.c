@@ -1662,7 +1662,302 @@ int func_001C4320(int a, Q4Act *act, u32 *flags, u32 mask, int t0, Triple *cnt, 
     return t0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1C0C98", func_001C4368);
+/* Status-ailment application for one target: for each of the 25 status slots (0..11 flag statuses in res+0x14,
+ * 12..24 timed statuses in res+7[]) roll the hit and update the result record and the hit/miss counters.
+ * DEBT(TYPE): caster/target/cmd/res are byte views (BtlChr / Q4Act / Q4Flags fields at raw offsets). */
+typedef struct { u8 pad[0x4F]; s8 b4F; u8 pad50[0x20FE - 0x50]; s8 b20FE; } Sys1C4368; /* view of D_003172F0 */
+typedef struct { u8 pad[0x2E]; u8 rate[25]; u8 dur[13]; } Cmd1C4368;
+typedef struct { u8 pad[0x29E]; u8 rate[25]; u8 dur[13]; u8 pad2C4[0x301 - 0x2C4]; u8 resist[25]; } Chr1C4368;
+typedef struct { u8 pad[7]; u8 t[13]; } Res1C4368;
+#define RES_H14 (*(u16 *)(res + 0x14))
+#define RES_H16 (*(u16 *)(res + 0x16))
+extern s8 D_0031732A;
+int func_001C4368(int a0, u8 *caster, int a2, u8 *target, u8 *cmd, int *arr50, int *arr70, u8 *res, int flags, int *p_dmg, int *pvar)
+{
+    int i;
+    int did, undid, immune;
+    int flag18 = (*(u32 *)(cmd + 0x1C) >> 18) & 1;
+    u8 *cmd_rate = ((Cmd1C4368 *)cmd)->rate;
+    u8 *cmd_dur = ((Cmd1C4368 *)cmd)->dur;
+    u8 *cst_rate = ((Chr1C4368 *)caster)->rate;
+    u8 *cst_dur = ((Chr1C4368 *)caster)->dur;
+    u8 *res_t = ((Res1C4368 *)res)->t;
+
+    for (i = 0; i < 25; i++) {
+        int mask = 0;
+        u8 rate = cmd_rate[i];
+        int j, hit, resist, st, bit;
+        int f;   /* shared by both status branches (one pseudo, as in the original register allocation) */
+        int imm;
+
+        if (flag18 && rate < cst_rate[i]) {
+            rate = cst_rate[i];
+        }
+        if (rate != 0) {
+            j = i - 12;
+            hit = 0;
+            resist = ((Chr1C4368 *)target)->resist[i];
+            if (!((*(u16 *)(cmd + 0x20) >> 5) & 1)) {
+                if (j < 0 && (((1 << i) >> 11) & 1)) {
+                    int r = brnd(MsGetRndChr(a0, 2)) % 100;
+                    if (r < resist) {
+                        hit = 1;
+                    } else if (resist == 0) {
+                        resist = 0xFF;
+                    }
+                } else {
+                    int r = brnd(MsGetRndChr(a0, 2)) % 101;
+                    if (i == 0) {
+                        if ((RES_H14 >> 1) & 1) {
+                            resist = 0xFE;
+                        }
+                    }
+                    if (rate == 0xFF) {
+                        hit = 1;
+                    } else if (resist == 0xFF) {
+                    } else if (rate == 0xFE || r < rate - resist || D_0031732A != 0) {
+                        hit = 1;
+                    }
+                }
+            } else {
+                hit = 1;
+            }
+            did = 0;
+            undid = 0;
+            immune = 0;
+            st = 0;
+            if (hit && ((Sys1C4368 *)&D_003172F0)->b4F == 0) {
+                if (j < 0) {
+                    bit = 1 << i;
+                    st = MsCheckStat(i);
+                    if ((*(u16 *)(cmd + 0x20) >> 5) & 1) {
+                        if (((RES_H14 >> 2) & 1) && !((bit >> 2) & 1)) {
+                        } else if (i == 0 && ((RES_H14 >> 1) & 1)) {
+                            if ((*(u16 *)(target + 0x278) >> 2) & 1) {
+                                immune++;
+                            } else {
+                                RES_H14 |= bit;
+                                did++;
+                            }
+                        } else if (RES_H14 & bit) {
+                            if (!(*(u16 *)(target + 0x2EA) & bit)) {
+                                RES_H14 &= ~bit;
+                                undid++;
+                                if (bit & 1) {
+                                    arr70[3]++;
+                                }
+                            }
+                        }
+                    } else {
+                        if ((RES_H14 >> 2) & 1) {
+                        } else if (*(u16 *)(target + 0x2C6) & bit) {
+                        } else {
+                            int ok;
+                            u16 e = *(u16 *)(target + 0x2EA);
+                            if (((e >> 8) & 1) || ((e >> 10) & 1) || ((e >> 11) & 1) || ((e >> 9) & 1)) {
+                                ok = 0;
+                            } else {
+                                ok = 1;
+                            }
+                            if (bit & 1) {
+                                switch (*(u16 *)(caster + 0xC1C)) {
+                                case 0x30E2:
+                                    target[0x3C1] = 3;
+                                    break;
+                                case 0x3120:
+                                    target[0x3C1] = 4;
+                                    break;
+                                }
+                                RES_H14 |= bit;
+                                did++;
+                            } else if ((bit >> 8) & 1) {
+                                if (ok) {
+                                    RES_H14 = (RES_H14 | bit) & 0xF1FF;
+                                    did++;
+                                }
+                            } else if ((bit >> 10) & 1) {
+                                if (ok) {
+                                    RES_H14 |= bit;
+                                    did++;
+                                    target[0x284] = a0;
+                                    RES_H14 &= 0xF4FF;
+                                }
+                            } else if ((bit >> 11) & 1) {
+                                if (res[0x12] == 0xFF || res[0x13] == 0xFF) {
+                                    f = 0;
+                                } else {
+                                    f = 1;
+                                }
+                                if (ok) {
+                                    if (f) {
+                                        *pvar = 1;
+                                        did++;
+                                        if (resist != 0) {
+                                            resist = (u8)(resist * 7 / 10);
+                                            if (resist == 0) {
+                                                resist = 1;
+                                            }
+                                            ((Chr1C4368 *)target)->resist[i] = resist;
+                                        }
+                                        RES_H14 |= bit;
+                                        flags |= 4;
+                                        target[0x285] = a0;
+                                        p_dmg[2] = caster[0x31C] + MsGetNextCTB((BtlChr *)caster, caster[0xAA8], caster[0x2D3], caster[0x2D4]) - target[0x31C];
+                                        RES_H14 &= 0xF8FF;
+                                        res[0x12] = 0;
+                                        res[0x13] = 0;
+                                    }
+                                }
+                            } else if ((bit >> 9) & 1) {
+                                if (ok) {
+                                    RES_H14 = (RES_H14 | bit) & 0xF2FF;
+                                    did++;
+                                }
+                            } else if ((bit >> 2) & 1) {
+                                int k;
+                                RES_H14 = bit;
+                                did++;
+                                for (k = 0; k < 13; k++) {
+                                    res[7 + k] = 0;
+                                }
+                                RES_H16 &= 0x813F;
+                                if (MsGetRamChrMonster(target[0xC]) != 0 || ((Sys1C4368 *)&D_003172F0)->b20FE != 0) {
+                                    RES_H16 |= 0x100;
+                                    RES_H14 |= 1;
+                                }
+                            } else {
+                                RES_H14 |= bit;
+                                did++;
+                            }
+                        }
+                    }
+                } else {
+                    int dur = cmd_dur[j];
+                    bit = 1 << j;
+                    if (flag18) {
+                        if (dur < cst_dur[j]) {
+                            dur = cst_dur[j];
+                        }
+                    }
+                    st = func_001CF8C0(j);
+                    if ((RES_H14 >> 2) & 1) {
+                        mask = bit;
+                    } else if ((*(u16 *)(cmd + 0x20) >> 5) & 1) {
+                        u8 *p = &res_t[j];
+                        if ((u8)(*p - 1) < 0xFE) {
+                            *p = MsCheckRange(*p - dur, 0, 0xFF);
+                            undid++;
+                        } else {
+                            mask = bit;
+                        }
+                    } else {
+                        if (a0 == a2) {
+                            if (dur < 0xFD) {
+                                if (D_0031FA50[j].v & 4) {
+                                    dur++;
+                                }
+                            }
+                        }
+                        imm = (target + j)[0x2C8];
+                        if (imm > 0) {
+                            mask = bit;
+                        } else {
+                            if (res[0x12] == 0xFF || res[0x13] == 0xFF || ((RES_H14 >> 11) & 1)) {
+                                f = 0;
+                            } else {
+                                f = 1;
+                            }
+                            if (bit & 1) {
+                                res_t[j] = dur;
+                                did++;
+                                RES_H16 &= 0xF7FF;
+                            } else if ((bit >> 11) & 1) {
+                                if (f) {
+                                    res_t[j] = dur;
+                                    did++;
+                                    res[0x13] = 0;
+                                    RES_H14 &= 0xF7FF;
+                                } else {
+                                    mask = bit;
+                                }
+                            } else if ((bit >> 12) & 1) {
+                                if (f) {
+                                    res_t[j] = dur;
+                                    did++;
+                                    res[0x12] = 0;
+                                    RES_H14 &= 0xF7FF;
+                                } else {
+                                    mask = bit;
+                                }
+                            } else {
+                                res_t[j] = dur;
+                                did++;
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (j >= 0) {
+                    mask = 1 << j;
+                }
+                if (resist == 0xFF) {
+                    immune++;
+                    if (j < 0) {
+                        bit = 1 << i;
+                        if ((bit >> 2) & 1) {
+                            flags |= 0x4000;
+                        }
+                        if ((bit >> 1) & 1) {
+                            flags |= 0x2000;
+                        }
+                    } else {
+                        bit = 1 << j;
+                        if (bit & 1) {
+                            flags |= 0x200;
+                        }
+                        if ((bit >> 1) & 1) {
+                            flags |= 0x400;
+                        }
+                        if ((bit >> 2) & 1) {
+                            flags |= 0x800;
+                        }
+                    }
+                }
+            }
+            if (!did && !undid) {
+                if (immune) {
+                    arr50[5]++;
+                } else {
+                    arr50[6]++;
+                }
+            } else {
+                arr50[4]++;
+            }
+            if (st & 0x40) {
+                arr50[1] += did;
+                arr70[1] += undid;
+            } else {
+                arr50[0] += did;
+                arr70[0] += undid;
+            }
+            if (st & 0x20) {
+                arr50[2] += did;
+                arr70[2] += undid;
+            }
+            if (st & 0x80) {
+                arr50[7] += did;
+                arr70[7] += undid;
+            }
+            if (((mask >> 11) & 1) || ((mask >> 12) & 1)) {
+                p_dmg[2] = 0;
+            }
+        }
+    }
+    return flags;
+}
+#undef RES_H14
+#undef RES_H16
+
 
 int func_001C4EF0(int x) {
     if (((x >> 1) & 1) || ((x >> 2) & 1) || ((x >> 3) & 1) || ((x >> 4) & 1) || ((x >> 5) & 1)) {
