@@ -62,4 +62,14 @@
 /* DEBT(ORDER): prepare the other addresses of an inline VU operation together. */
 #define VU0_LQC2_INPUTS(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2) : "memory")
 
+/* DEBT(ORDER): the original code is one multi-instruction asm block whose input operands are all prepared before its
+ * first instruction.  VU0_LQC2_IN5(vf, n, a, b, c, d, e) is the single `lqc2 $vf, 0(<operand n>)`; the other operands
+ * are only listed so that they are evaluated (in this order) before it. */
+#define VU0_LQC2_IN5(vf, n, a, b, c, d, e) \
+    __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d), "r"(e) : "memory")
+#define VU0_LQC2_IN4(vf, n, a, b, c, d) \
+    __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#define VU0_LQC2_IN3(vf, n, a, b, c) \
+    __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c) : "memory")
+
 #endif /* VU0_H */

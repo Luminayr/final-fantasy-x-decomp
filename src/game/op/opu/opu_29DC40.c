@@ -625,7 +625,57 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_29DC40", func_0029F208);
+u16 *func_0029F208(ScriptThread *th, u16 *pc)
+{
+    u8 *sub = (u8 *)th->sub;
+    register u8 *s1 __asm__("$17");
+    register u8 *r1 __asm__("$2");
+
+    th = (ScriptThread *)((u8 *)th + 0x300);
+    {
+        /* DEBT(REG): the second argument register is loaded before the first one */
+        register u8 *a1 __asm__("$5") = sub;
+        r1 = (u8 *)opus_no_get(th, (ScriptSub *)a1, (s16)pc[1]);
+    }
+    {
+        register int id __asm__("$6") = (s16)pc[2];
+        register u8 *a1 __asm__("$5");
+        register u8 *s2 __asm__("$4");
+        u8 *r;
+        register u8 *p5 __asm__("$5");
+        register u32 scale __asm__("$2");
+        u64 v;
+        u32 w;
+        /* DEBT(REG)/DEBT(ORDER): empty asm statements and register pins keep the operand preparation order of the
+         * original (single) asm block */
+        __asm__ volatile("" : "+r"(id), "+r"(r1));
+        s1 = r1;
+        a1 = sub;
+        __asm__ volatile("" : "+r"(a1));
+        r = (u8 *)opus_no_get(th, (ScriptSub *)a1, id);
+        p5 = sub + 0x90;
+        __asm__ volatile("" : "+r"(p5));
+        s1 += 0x90;
+        __asm__ volatile("" : : "r"(s1));
+        s2 = r + 0x90;
+        sub += 0x40;
+        scale = 0x3B800000;
+        VU0_LQC2_IN5(20, 3, p5, s1, s2, sub, scale);
+        VU0_LQC2(22, 0, s1);
+        VU0_LQC2(23, 0, s2);
+        VU0_QMTC2_NI(31, scale);
+        VU0_OP("vsub.xyz $vf30, $vf23, $vf22");
+        VU0_OP("vmulx.xyz $vf30, $vf30, $vf20x");
+        VU0_OP("vmulx.xyz $vf30, $vf30, $vf31x");
+        VU0_OP("vadd.xyz $vf30, $vf30, $vf22");
+        VU0_QMFC2_NI(v, 30);
+        *(u64 *)p5 = v;
+        MMI_OP2Z("pextuw", w, v);
+        *(u32 *)(p5 + 8) = w;
+    }
+    return pc + 3;
+}
+
 
 u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
 {
