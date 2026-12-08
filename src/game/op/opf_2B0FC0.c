@@ -147,34 +147,30 @@ int func_002B1170(ScriptThread *th, int a1)
     u8 *s2;
     /* DEBT(REG): temporaries pinned to the registers of the original; the empty asm statements keep its
      * instruction order (DEBT(ORDER)) */
-    register u32 ang __asm__("$4");
-    register float *sin_tbl __asm__("$5");
-    register float *p3 __asm__("$3");
+    u32 ang;
+    float *sin_tbl;
+    float *p3;
     register u32 off __asm__("$3");
     register float f0 __asm__("$f0");
-    register float f1 __asm__("$f1");
+    float f1;
     register float f2 __asm__("$f2");
     register float f3 __asm__("$f3");
     register float sc __asm__("$f4");
     register float r __asm__("$f5");
-    register u32 bits __asm__("$2");
+    u32 bits;
     register float d __asm__("$f20");
 
     s1 = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
     s2 = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA2));
     ang = *(u32 *)((u8 *)sub + 0x48);
-    VU0_QMTC2_NI(31, ang);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(ang, 31);
+    VU0_FTOI0(ang, ang);
     sin_tbl = eff_sin_t;
     ang &= 0xFFF;
     off = ang << 2;
-    __asm__ volatile("" : "+r"(off));
     r = *(float *)((u8 *)sub + 0x40);
     __asm__ volatile("" : "+f"(r));
     p3 = (float *)((u8 *)sin_tbl + off);
     sc = 0.0625f;
-    __asm__ volatile("" : "+r"(p3), "+f"(sc), "+f"(r));
     f0 = *p3;
     ang += 0x400;
     f1 = *(float *)(s1 + 0x90);
@@ -199,7 +195,6 @@ int func_002B1170(ScriptThread *th, int a1)
     f1 = *(float *)(s1 + 0x94);
     f1 += f2;
     *(float *)((u8 *)sub + 0x94) = f1;
-    __asm__ volatile("");
     f2 = *(float *)(s2 + 0x98);
     f3 = *(float *)(s1 + 0x98);
     __asm__ volatile("" : "+f"(f2), "+f"(f3));
@@ -211,13 +206,8 @@ int func_002B1170(ScriptThread *th, int a1)
     f2 *= f2;
     f0 *= f0;
     f0 += f2;
-    MIPS_MFC1(bits, f0);
-    VU0_QMTC2_NI(31, bits);
-    VU0_OP("vsqrt Q, $vf31x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf31, $vf0, Q");
-    VU0_QMFC2_NI(bits, 31);
-    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits));
+    VU0_SQRT(bits, f0);
+    MIPS_ASM_MTC1(d, bits);
     f1 = *(float *)((u8 *)sub + 0x30);
     r *= sc;
     f1 *= sc;

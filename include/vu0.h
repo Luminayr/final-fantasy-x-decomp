@@ -300,4 +300,16 @@
         "sw $2, " #doff "(%0)" \
         : : "r"(dst), "r"(src) : "$2", "$3", "memory")
 
+/* Tier 1.5: scalar VU0 helpers, one straight-line block each; operands are compiler-chosen GPRs (a float operand is
+ * moved to/from its GPR by the compiler).
+ *   VU0_FTOI0(i, f)   i = (int)f            (qmtc2 / vftoi0 / qmfc2 through $vf31)
+ *   VU0_SQRT(r, x)    r = sqrt(x)           (qmtc2 / vsqrt Q / vwaitq / vaddq / qmfc2 through $vf31; the result
+ *                                           bits come back in the GPR that carried x) */
+#define VU0_FTOI0(i, f) \
+    __asm__ volatile("qmtc2.ni %1, $vf31\n\tvftoi0.xyzw $vf31, $vf31\n\tqmfc2.ni %0, $vf31" : "=r"(i) : "r"(f))
+#define VU0_SQRT(r, x) \
+    __asm__ volatile( \
+        "qmtc2.ni %1, $vf31\n\t.word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tqmfc2.ni %0, $vf31" \
+        : "=r"(r) : "0"(x))
+
 #endif /* VU0_H */
