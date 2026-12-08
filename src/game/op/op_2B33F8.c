@@ -64,7 +64,7 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
         {
             double d;
             double e;
-            register double k __asm__("$5");
+            double k;
             float tt;
             d = func_002ED038((float)i++);
             /* DEBT(FAKE): the original loads the literal 0.02 from its constant pool through $at (compare
@@ -75,17 +75,16 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
             tt = func_002EC440(func_002EBBB0(e, func_002ED038(ph)));
             {
                 /* DEBT(REG)/DEBT(ORDER): integer argument registers loaded before the float one */
-                register int r6 __asm__("$6") = a;
+                int r6 = a;
                 register float *r4 __asm__("$4") = pv;
-                register u8 *r5 __asm__("$5") = spl;
-                register int r7 __asm__("$7") = n;
-                __asm__ volatile("" : : "r"(r4), "r"(r5), "r"(r6), "r"(r7));
+                u8 *r5 = spl;
+                int r7 = n;
                 op_spline_xyz(r4, r5, r6, r7, tt);
             }
         }
         {
             /* DEBT(REG): constants reloaded on every pass (the original loop is too large for invariant motion) */
-            register float one __asm__("$f0") = 1.0f;
+            float one = 1.0f;
             pv[3] = one;
         }
         func_002DD900(&p->a, mtx, pv, 0);
@@ -95,13 +94,13 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
         }
         {
             /* DEBT(REG)/DEBT(ORDER): scratch registers and statement order of the original pinned */
-            register int more __asm__("$2");
-            register s32 c80 __asm__("$7");
-            register s32 cc __asm__("$6");
-            register s32 x0 __asm__("$4");
-            register s32 y0 __asm__("$5");
-            register s32 x1 __asm__("$2");
-            register s32 y1 __asm__("$3");
+            int more;
+            s32 c80;
+            s32 cc;
+            s32 x0;
+            s32 y0;
+            s32 x1;
+            s32 y1;
             __asm__ volatile("" : : : "memory");
             x0 = p->a.w[0];
             c80 = 0x80;
@@ -121,16 +120,13 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
             y1 += 8;
             __asm__ volatile("" : "+r"(y1) : : "memory");
             p->b.w[0] = x1;
-            __asm__ volatile("" : : : "memory");
             p->a.w[1] = y0;
             __asm__ volatile("" : : : "memory");
             p->b.w[1] = y1;
             more = i < 0x32;
-            __asm__ volatile("" : "+r"(more) : : "memory");
             p->rgba[2] = cc;
             __asm__ volatile("" : : : "memory");
             p->rgba[3] = c80;
-            __asm__ volatile("" : : : "memory");
             p->rgba[0] = cc;
             __asm__ volatile("" : : : "memory");
             p->rgba[1] = cc;
@@ -148,16 +144,15 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
         c <<= 3;
     }
     if (n > 0) {
-        register int c80 __asm__("$22") = 0x80; /* DEBT(REG) */
+        int c80 = 0x80; /* DEBT(REG) */
         int cc = c80 - c;
         i = n;
         do {
             pv[3] = 1.0f;
             {
-                register void *r4 __asm__("$4") = &p->a;
-                register void *r5 __asm__("$5") = mtx;
-                register void *r6 __asm__("$6") = pv;
-                __asm__ volatile("" : : "r"(r4), "r"(r5), "r"(r6));
+                void *r4 = &p->a;
+                void *r5 = mtx;
+                void *r6 = pv;
                 func_002DD900(r4, r5, r6, 0);
             }
             {
@@ -165,10 +160,10 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
                 p->b.q = qt;
             }
             {
-                register s32 x0 __asm__("$4");
-                register s32 y0 __asm__("$5");
-                register s32 x1 __asm__("$3");
-                register s32 y1 __asm__("$2");
+                s32 x0;
+                s32 y0;
+                s32 x1;
+                s32 y1;
                 __asm__ volatile("" : : : "memory");
                 x0 = p->a.w[0];
                 pv += 4;
@@ -188,11 +183,8 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
                 y1 += 0x18;
                 __asm__ volatile("" : "+r"(y1) : : "memory");
                 p->a.w[1] = y0;
-                __asm__ volatile("" : : : "memory");
                 p->b.w[0] = x1;
-                __asm__ volatile("" : : : "memory");
                 p->b.w[1] = y1;
-                __asm__ volatile("" : : : "memory");
             }
             p->rgba[0] = cc;
             p->rgba[1] = cc;
