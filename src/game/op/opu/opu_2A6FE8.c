@@ -2626,7 +2626,297 @@ s16 *opu_mimic(OpuMimicThread *th, s16 *p)
     return p;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", opp_mimic);
+int _mm_Ch_GetMotionSpeed(void *chr) __asm__("Ch_GetMotionSpeed");
+void _mm_opus_get_bone_matrix(void *m, void *chr, int bone) __asm__("opus_get_bone_matrix");
+void _mm_op_unit_m(void *m) __asm__("op_unit_m");
+void _mm_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
+void _mm_op_unit_m_scale(void *m, float s) __asm__("op_unit_m_scale");
+void _mm_func_002B5348(void *dst, void *m, void *rot, void *pos) __asm__("func_002B5348");
+void _mm_func_002B56D8(void *dst, void *a, void *b) __asm__("func_002B56D8");
+int _mm_func_00110758(void *chr) __asm__("func_00110758");
+float _mm_Ch_DrawGetModelAlpha(void *chr, int n) __asm__("Ch_DrawGetModelAlpha");
+void _mm_Ch_TextureSetImageBase(void *chr, int n, int v) __asm__("Ch_TextureSetImageBase");
+void _mm_Ch_TextureSetClutBase(void *chr, int n, int v) __asm__("Ch_TextureSetClutBase");
+void _mm_Ch_TextureLoadImage(void *chr, int n) __asm__("Ch_TextureLoadImage");
+void _mm_func_0010D4D8(void *chr, int n) __asm__("func_0010D4D8");
+void _mm_Ch_DrawCalcShade(void *chr, void *r, void *g, void *b) __asm__("Ch_DrawCalcShade");
+void _mm_func_002B59A0(void *dst, void *src, float s) __asm__("func_002B59A0");
+int _mm_Ch_GetNbModel(void *chr) __asm__("Ch_GetNbModel");
+s32 _mm_func_00110C18(void *chr, int i) __asm__("func_00110C18");
+s32 _mm_func_00110C00(void *chr, int i) __asm__("func_00110C00");
+void _mm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
+void _mm_opps_mdc_init_notc(void *req, void *th, void *o300, void *e, int n) __asm__("opps_mdc_init_notc");
+void _mm_func_002B0DC8(void *req, void *th, void *o300, void *e, void *buf) __asm__("func_002B0DC8");
+void _mm_func_002C9B78(void *md, void *req) __asm__("func_002C9B78");
+
+#define M80 m80
+/* DEBT(FAKE): plain (non-volatile) access to one of the stack-slot pointers, so the load can sit in a delay slot */
+#define OPP_MIMIC_NV(x) (*(void **)&(x))
+
+void opp_mimic(u8 *th_)
+{
+    /* DEBT(REG): every long-lived value is pinned to the register the original uses */
+    register u8 *th __asm__("$19") = th_;
+    s16 buf[16];
+    float pad[4];
+    u8 root[0x40];
+    /* DEBT(FAKE): these nine pointers live in stack slots in the original and are reloaded at every
+       use; volatile reproduces the slots, their order and the reloads */
+    u8 *volatile o300;
+    u8 *volatile sub;
+    u8 *volatile m80;
+    void *volatile chr;
+    void *volatile chr2;
+    u8 *volatile rootp;
+    u8 *volatile mdc;
+    u8 *volatile p0;
+    u8 *volatile t280;
+    register u8 *mC0 __asm__("$23");
+    register u8 *req __asm__("$22");
+    register u8 *w __asm__("$21");
+    register u8 *e __asm__("$16");
+    register u8 *p __asm__("$17");
+    register int k __asm__("$17");
+    register u8 *m40 __asm__("$18");
+    register u8 **slot __asm__("$18");
+    register int i __asm__("$20");
+    register int nb __asm__("$20");
+    register u8 *v50 __asm__("$30");
+    register u8 *t2C0 __asm__("$30");
+    int spd;
+
+    {
+        register u8 *a __asm__("$3");
+        register u8 *b __asm__("$4");
+        register u8 *s0 __asm__("$2");
+        a = th + 0x300;
+        b = th + 0x80;
+        mC0 = th + 0xC0;
+        req = th + 0x100;
+        s0 = *(u8 **)(th + 0x220);
+        OPP_MIMIC_NV(m80) = b; /* DEBT(ORDER): plain store, lets the scheduler emit th + 0x300 first */
+        sub = s0;
+        o300 = a;
+        w = *(u8 **)(s0 + 0xBC);
+    }
+    {
+        register void **h0 __asm__("$2") = *(void ***)(w + 0);
+        register void **h1 __asm__("$3") = *(void ***)(w + 4);
+        register void *c0 __asm__("$2");
+        register void *c1 __asm__("$3");
+        register void *a0v __asm__("$4");
+        __asm__ volatile("" : "+r"(h0), "+r"(h1));
+        c0 = *h0;
+        __asm__ volatile("" : "+r"(c0));
+        chr = c0;
+        __asm__ volatile("");
+        a0v = c0;
+        __asm__ volatile("" : "+r"(a0v));
+        c1 = *h1;
+        __asm__ volatile("" : "+r"(c1));
+        chr2 = c1;
+        spd = _mm_Ch_GetMotionSpeed(a0v);
+    }
+    if (spd != 0) {
+        w[0x10] = 0;
+    } else {
+        w[0x10] = 1;
+    }
+    p = w + 0x120;
+    p0 = p;
+    i = 0;
+    if (*(u16 *)(w + 0xE) != 0) {
+        m40 = th + 0x40;
+        v50 = th + 0x50;
+        do {
+            e = *(u8 **)p;
+            if (w[0x10] != 0) {
+                *(float *)(e + 0x34) = *(float *)(p + 0x1C);
+            } else {
+                *(float *)(p + 0x1C) = *(float *)(e + 0x34);
+            }
+            {
+                register void **h __asm__("$2") = *(void ***)w;
+                register u8 *a0v __asm__("$4");
+                register void *a1v __asm__("$5");
+                register int a2v __asm__("$6");
+                __asm__ volatile("" : "+r"(h));
+                a0v = M80;
+                a2v = *(u16 *)(p + 6);
+                __asm__ volatile("" : "+r"(a0v), "+r"(a2v));
+                a1v = *h;
+                _mm_opus_get_bone_matrix(a0v, a1v, a2v);
+            }
+            *(volatile u_long128 *)(th + 0x70) = *(u_long128 *)(th + 0xB0);
+            _mm_op_unit_m(M80);
+            *(volatile u_long128 *)(th + 0xB0) = *(u_long128 *)(th + 0x70);
+            __asm__ volatile("");
+            _mm_func_002B5978(m40, p + 0x10, *(float *)(p + 0x1C));
+            MMI_SQ_ZERO(0x50, th);
+            __asm__ volatile("" : : "r"(i));
+            i++;
+            {
+                register float c256 __asm__("$f12") = 0.00390625f;
+                _mm_op_unit_m_scale(th, *(float *)(e + 0x3C) * c256);
+            }
+            _mm_func_002B5348(mC0, th, m40, v50);
+            {
+                u8 *q = p + 0x20;
+                p += 0x60;
+                _mm_func_002B56D8(q, M80, mC0);
+            }
+            {
+                register int c __asm__("$2") = *(u16 *)(w + 0xE);
+                c = i < c;
+                if (!c) break;
+            }
+        } while (1);
+    }
+    if (_mm_func_00110758(**(void ***)w) != 0) {
+        return;
+    }
+    if (_mm_Ch_DrawGetModelAlpha(chr, -1) <= 0.0f) {
+        return;
+    }
+    _mm_Ch_TextureSetImageBase(**(void ***)w, -1, 0x3C00);
+    {
+        register void **h __asm__("$3") = *(void ***)w;
+        _mm_Ch_TextureSetClutBase(*h, -1, 0x2EE0);
+    }
+    {
+        register void **h __asm__("$3") = *(void ***)w;
+        _mm_Ch_TextureLoadImage(*h, -1);
+    }
+    _mm_func_0010D4D8(**(void ***)w, -1);
+    _mm_Ch_DrawCalcShade(chr, th, th + 4, th + 8);
+    *(float *)(th + 0xC) = _mm_Ch_DrawGetModelAlpha(chr, -1);
+    _mm_func_002B59A0(th, th, 128.0f);
+    {
+        register u8 *s __asm__("$7") = sub;
+        register u32 v __asm__("$2");
+        __asm__ volatile("" : "+r"(s));
+        VU0_LQC2_IN3(31, 1, s, th, s);
+        v = 0x437F0000;
+        VU0_CTC2_NI(21, v);
+        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
+        VU0_OP("vminii.xyzw $vf31, $vf31, I");
+        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v, 31);
+        MMI_OP2Z("ppach", v, v);
+        MMI_OP2Z("ppacb", v, v);
+        *(u32 *)(s + 0xC8) = v;
+    }
+    {
+        register u8 *md __asm__("$2") = *(u8 **)(w + 8);
+        register u8 *r __asm__("$3");
+        __asm__ volatile("" : "+r"(md));
+        r = root;
+        __asm__ volatile("" : "+r"(r));
+        rootp = r;
+        k = 15;
+        __asm__ volatile("");
+        mdc = md;
+    }
+    {
+        register s16 *b __asm__("$2") = &buf[15];
+        for (; k >= 0; k--) {
+            *b-- = 0;
+        }
+    }
+    {
+        register u8 *md __asm__("$7") = mdc;
+        k = 0;
+        slot = (u8 **)(md + 0x10);
+        nb = _mm_Ch_GetNbModel(chr2);
+    }
+    for (; k < nb;) {
+        e = *slot;
+        slot += 4;
+        {
+            register s32 d __asm__("$2") = _mm_func_00110C18(chr2, k) - (s32)e;
+            register int kk __asm__("$5");
+            __asm__ volatile("" : "+r"(d));
+            kk = k;
+            *(s32 *)(e + 8) = d;
+            k++;
+            __asm__ volatile("");
+            *(s32 *)(e + 0xC) = _mm_func_00110C00(chr2, kk) - (s32)e;
+        }
+    }
+    {
+        register void *c __asm__("$5") = OPP_MIMIC_NV(chr);
+        i = 0;
+        _mm_opus_chara_root_m_get(rootp, c);
+    }
+    p = OPP_MIMIC_NV(p0);
+    if (*(u16 *)(w + 0xE) != 0) {
+        t280 = th + 0x280;
+        t2C0 = th + 0x2C0;
+        do {
+            e = *(u8 **)p;
+            _mm_opps_mdc_init_notc(req, th, o300, e, -1);
+            i++;
+            _mm_func_002B0DC8(req, th, o300, e, buf);
+            {
+                register s32 c0 __asm__("$3") = 0x21C;
+                register s32 c1 __asm__("$2") = 0x80;
+                register u8 *q __asm__("$6");
+                register u8 *rp __asm__("$5");
+                register u8 *a0v __asm__("$4");
+                *(s32 *)req = c0;
+                __asm__ volatile("");
+                q = p + 0x20;
+                a0v = mC0;
+                {
+                    register u8 *s __asm__("$7") = sub;
+                    register s32 col __asm__("$3");
+                    __asm__ volatile("");
+                    rp = rootp;
+                    __asm__ volatile("");
+                    col = *(s32 *)(s + 0xC8);
+                    __asm__ volatile("");
+                    req[0x4C] = c1;
+                    req[0x4D] = 0;
+                    __asm__ volatile("");
+                    *(s32 *)(req + 0x1C) = 0;
+                    *(u8 **)(req + 0x20) = mC0;
+                    __asm__ volatile("");
+                    {
+                        register u32 n __asm__("$2") = *(u16 *)(p + 4);
+                        register u8 *m __asm__("$7") = M80;
+                        register u8 **sl __asm__("$18");
+                        p += 0x60;
+                        __asm__ volatile("");
+                        *(s32 *)(req + 0x18) = col;
+                        __asm__ volatile("");
+                        n <<= 4;
+                        __asm__ volatile("");
+                        *(u8 **)(req + 0x2C) = m;
+                        __asm__ volatile("");
+                        n += 0x10;
+                        __asm__ volatile("");
+                        {
+                            register u8 *md __asm__("$3") = mdc;
+                            sl = (u8 **)(md + n);
+                            __asm__ volatile("" : "+r"(sl));
+                        }
+                        _mm_func_002B56D8(a0v, rp, q);
+                        _mm_func_002B56D8(mC0, t280, mC0);
+                        _mm_func_002B56D8(mC0, t2C0, mC0);
+                        _mm_func_002C9B78(*sl, req);
+                    }
+                }
+            }
+            {
+                register int c __asm__("$3") = *(u16 *)(w + 0xE);
+                c = i < c;
+                if (!c) break;
+            }
+        } while (1);
+    }
+}
+
 
 ResEntry *opus_mimic_check(Chr *key)
 {
