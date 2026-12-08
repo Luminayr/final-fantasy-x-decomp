@@ -539,7 +539,7 @@ void yiAssert(int cont, char *file, char *fmt, ...)
 
 void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
 {
-    YiColor c0;
+    YiColor c0 = {0, 0, 0, 0x60};
     YiColor c1;
     YiColor c2;
     int new_var;
@@ -555,8 +555,6 @@ void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
     int n;
     u64 x0;
 
-    func_002EF0D0(&c0, 0, 4);
-    c0.a = 0x60;
     c1 = D_0056C3C0;
     c2 = D_0056C3C8;
     c3 = D_0056C3D0;
