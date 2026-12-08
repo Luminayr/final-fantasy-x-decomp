@@ -62,6 +62,14 @@
 /* DEBT(ORDER): prepare the other addresses of an inline VU operation together. */
 #define VU0_LQC2_INPUTS(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2) : "memory")
 
+/* DEBT(ORDER): as VU0_LQC2_INPUTS, with the other operands of the original block listed before the load address: the
+ * reload pass hands out its registers (and emits its loads) in operand order. A float operand is moved to a GPR. */
+#define VU0_LQC2_AFTER(vf, a, p) __asm__ volatile("lqc2 $vf" #vf ", 0(%1)" : : "r"(a), "r"(p) : "memory")
+#define VU0_LQC2_AFTER2(vf, a, p, k) __asm__ volatile("lqc2 $vf" #vf ", 0(%1)" : : "r"(a), "r"(p), "r"(k) : "memory")
+/* DEBT(REG): no instruction. Makes the reload pass load a spilled pointer before the block that uses it, and into
+ * $a0 ($v0/$v1 are named as clobbered), which is where the original multi-operand block had it. */
+#define VU0_RELOAD_FIRST_A0(p) __asm__ volatile("" : : "r"(p) : "$2", "$3")
+
 /* The original VU0 blocks were assembled under `.set noreorder`, so gas never moved their last instruction into the delay
  * slot of the branch that follows (it emits a nop there).  Same single instruction, same directive. */
 #define VU0_SQC2_NR(vf, off, p) \

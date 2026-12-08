@@ -231,7 +231,142 @@ void func_0019AD80(R2Vt2 *arg0) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/bg/rcbgFP", func_0019ADC0);
+typedef struct FPm097 {
+    int id;
+    void *p4;
+    void *p8;
+    void *pC;
+    int w10;
+    float f14;
+    R2Obj19B1 a;
+    R2Obj19B1 b;
+} FPm097;
+
+Chr *rcuiMotionProc(int a0);
+void func_0019B168(R2Obj19B1 *o, int a, int b, float f);
+void rcbgFPm097shibukiProc(R2Obj19B1 *o);
+extern S2Ent D_00313990_ents[] __asm__("D_00313990");
+
+void func_0019ADC0(FPm097 *o)
+{
+    float m0[16];
+    float m1[16];
+    float rot[4];
+    float zero3[4];
+    float ma[16];
+    float me[16];
+    float m120[16];
+    float m160[16];
+    Slot80 *mng;
+    S2Ent *e;
+    Chr *chr;
+    W3Blk *ang;
+    W3Blk *pos;
+    float *ma_row3;
+    float *m120_row3;
+    float *m160_row3;
+    R2Obj19B1 *pb;
+    R2Obj19B1 *pa;
+    float zero;
+    float f; /* the angle scale, then the chr height term: one variable, so the scale constant sits in an FPU register */
+    int i;
+
+    if (o->w10 == 0) {
+        e = D_00313990_ents;
+        for (i = 0; i < 9; i++, e++) {
+            if (e->type == 4) {
+                chr = rcuiMotionProc(e->arg);
+                if (chr != 0) {
+                    pppFpIDon(e->id);
+                    if (o->w10 == 0) {
+                        func_0019A988(ma, chr, e->arg2);
+                        o->f14 = 0.0f;
+                        o->w10 = 1;
+                    }
+                }
+            }
+        }
+        if (o->w10 != 0) {
+            func_0019B168(&o->a, 1, 0x1E, -0.15f);
+            func_0019B168(&o->b, 4, 0x1E, 0.15f);
+        }
+    }
+    ang = Yn_SeaGetAng();
+    pos = Yn_SeaGetPos();
+    if (ang != 0 && pos != 0) {
+        {
+            float *pv = rot;
+            f = 651.8986f;
+            VU0_LQC2_AFTER2(31, pv, ang, f);
+            VU0_QMTC2_NI(30, f);
+            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+            VU0_SQC2(31, 0, pv);
+            zero = 0.0f;
+            pa = &o->a;
+            pb = &o->b;
+            rot[0] = rot[1] = zero;
+            func_002DD128(m0);
+            op_rt_m_yxz(m0, m0, pv, pos);
+        }
+        ma_row3 = &ma[12];
+        m120_row3 = &m120[12];
+        m160_row3 = &m160[12];
+        zero3[0] = zero3[1] = zero3[2] = zero;
+        e = D_00313990_ents;
+        for (i = 0; i < 9; i++) {
+            switch (e->type) {
+            case 4:
+                pppFpGetMngPtr(e->id, 0, &mng);
+                if (mng != 0) {
+                    chr = rcuiMotionProc(e->arg);
+                    if (chr != 0) {
+                        func_002DD128(ma);
+                        VU0_LQC2_AFTER(31, ma_row3, (u8 *)e + 0x10);
+                        VU0_SQC2(31, 0, ma_row3);
+                        ma[15] = 1.0f;
+                        {
+                            u8 *src = (u8 *)e + 0x20;
+                            float *dst = rot;
+                            VU0_LQC2_AFTER2(31, dst, src, 11.3777781f);
+                            VU0_QMTC2_NI(30, 11.3777781f);
+                            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
+                            VU0_SQC2(31, 0, dst);
+                        }
+                        f = func_00110288(chr) * 651.8986f + 1024.0f;
+                        rot[1] = rot[1] - f;
+                        {
+                            float z = 0.0f; /* a second zero ($f21), loaded inside the loop */
+                            rot[0] = rot[2] = z;
+                        }
+                        rcMat4fSetScaleVec3f(me, (u8 *)e + 0x30);
+                        op_rt_m_yxz(me, me, rot, zero3);
+                        func_0019A988(m160, chr, e->arg2);
+                        m160[13] = o->f14;
+                        func_002DD128(m120);
+                        VU0_RELOAD_FIRST_A0(m120_row3); /* DEBT(REG) */
+                        VU0_LQC2(31, 0, m160_row3);
+                        VU0_SQC2(31, 0, m120_row3);
+                        func_002DCE38(m160, me, ma);
+                        func_002DCE38(m160, m120, m160);
+                        func_002DCE38(m160, m0, m160);
+                        func_002DD0C0((u8 *)mng + 0x10, m160);
+                    }
+                }
+                break;
+            case 3:
+                pppFpGetMngPtr(e->id, 0, &mng);
+                if (mng != 0) {
+                    func_0019A910(e, m1);
+                    func_002DCE38((u8 *)mng + 0x10, m0, m1);
+                }
+                break;
+            }
+            e++;
+        }
+        rcbgFPm097shibukiProc(pa);
+        rcbgFPm097shibukiProc(pb);
+    }
+}
 
 void func_0019B168(R2Obj19B1 *o, int a, int b, float f) {
     pppFpIDdispOff(a & 0xFFFF);
