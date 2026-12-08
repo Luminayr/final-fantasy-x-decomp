@@ -351,5 +351,13 @@
         "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
         "vitof12.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\tsqc2 $vf4, 0(%0)" \
         : : "r"(dst), "r"(src) : "$8", "$9", "memory")
+/* Tier 1.5: x = x + (((y - x) * fac) >> 7) on each of four colour bytes (one MMI block; fac is a 128-bit value holding
+ * the 0..128 blend weight in each halfword). DEBT(REG): $t0/$t1 are the scratch registers of the original block. */
+#define MMI_ABM_LERP_COLOR(x, y, fac) \
+    __asm__ volatile( \
+        "move $8, %1\n\tmove $9, %2\n\tpextlb $8, $0, $8\n\tpextlb $8, $0, $8\n\tpextlb $9, $0, $9\n\tpextlb $9, $0, $9\n\t" \
+        "psubsw %0, $9, $8\n\tpmulth %0, %0, %3\n\tpsrlw %0, %0, 7\n\tpaddsw %0, %0, $8\n\t" \
+        "ppacb %0, $0, %0\n\tppacb %0, $0, %0" \
+        : "=r"(x) : "0"(x), "r"(y), "r"(fac) : "$8", "$9")
 
 #endif /* VU0_H */

@@ -1778,23 +1778,7 @@ void func_0025D7E8(void *w, int a, int b);
 
 
 /* x = x + (((y - x) * fac) >> 7) on each colour byte (fac = four copies of the 0..128 blend weight) */
-#define ABM950_LERP(x, y)                    \
-    {                                        \
-        register int t0 __asm__("$8");       \
-        register int t1 __asm__("$9");       \
-        MIPS_MOVE_IN(t0, x, y);              \
-        MIPS_MOVE(t1, y);                    \
-        MMI_OP2Z("pextlb", t0, t0);          \
-        MMI_OP2Z("pextlb", t0, t0);          \
-        MMI_OP2Z("pextlb", t1, t1);          \
-        MMI_OP2Z("pextlb", t1, t1);          \
-        MMI_OP3("psubsw", x, t1, t0);        \
-        MMI_OP3("pmulth", x, x, fac);        \
-        MMI_OPI("psrlw", x, x, 7);           \
-        MMI_OP3("paddsw", x, x, t0);         \
-        MMI_OP2Z("ppacb", x, x);             \
-        MMI_OP2Z("ppacb", x, x);             \
-    }
+#define ABM950_LERP(x, y) MMI_ABM_LERP_COLOR(x, y, fac)
 
 void func_0025E950(void) __attribute__((register_precision(s3, 128)));
 void func_0025E950(void)
@@ -1867,14 +1851,14 @@ void func_0025E950(void)
                         w->out[0].w[3] = w->out[0].w[2] = x;
                     }
                     {
-                        register int x __asm__("$4") = w->cB[1].w[3]; /* DEBT(REG) */
+                        int x = w->cB[1].w[3];
                         int y = w->cB[1].w[0];
 
                         ABM950_LERP(x, y);
                         w->out[1].w[1] = w->out[1].w[0] = x;
                     }
                     {
-                        register int x __asm__("$2") = w->cA[1].w[0]; /* DEBT(REG) */
+                        int x = w->cA[1].w[0];
                         int y = w->cB[1].w[2];
 
                         ABM950_LERP(x, y);
