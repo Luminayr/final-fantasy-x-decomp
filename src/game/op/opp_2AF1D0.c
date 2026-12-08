@@ -281,7 +281,136 @@ void func_002AF828(AnimCtx *o, int b)
 
 INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", opp_dbg_draw_line_circle);
 
-INCLUDE_ASM("build/ee_asm/game/op/opp_2AF1D0", func_002AFDC0);
+#include "vu0.h"
+
+extern u8 owu_chr_drawoff_back[];
+void func_002B5348(void *, void *, void *, void *);
+s32 op1_md_draw(s32, void *);
+
+void func_002AFDC0(AnimCtx *o, int b)
+{
+    u8 *arg0 = (u8 *)o;
+    u8 *t = (u8 *)o->p220;
+    u8 *p80;
+    u8 *pC0;
+    float sc;
+    s8 *mode;
+    /* DEBT(REG): scratch registers named by the original VU0 sequences */
+    register u8 *d __asm__("$4");
+    register u32 v0 __asm__("$2");
+    register u32 v1 __asm__("$3");
+    register u8 *a1 __asm__("$5"); /* DEBT(REG)/DEBT(ORDER): argument register prepared early */
+
+    if (owu_chr_drawoff_back[t[0x18]] & t[0xB3]) {
+        return;
+    }
+    d = arg0;
+    *(u64 *)(arg0 + 0x10) = 0;
+    *(u32 *)(arg0 + 0x18) = *(u32 *)(t + 0xC8);
+    sc = 256.0f;
+    mode = (s8 *)(t + 0xA8);
+    switch (mode[0]) {
+    case 1:
+        sc = *(float *)(t + 0x3C);
+        break;
+    case 2:
+        MIPS_ASM_LW(v0, 0x3C, t);
+        v1 = 0x437F0000;
+        VU0_QMTC2_NI(31, v0);
+        VU0_CTC2_NI(21, v1);
+        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
+        VU0_OP("vminii.xyzw $vf31, $vf31, I");
+        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v0, 31);
+        MIPS_ASM_SB(v0, 0x1B, d);
+        break;
+    case 3:
+        MIPS_ASM_LW(v0, 0x3C, t);
+        VU0_QMTC2_NI(31, v0);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v0, 31);
+        MIPS_ASM_DSLL(v0, 16);
+        MIPS_ASM_SW(v0, 0x10, d);
+        break;
+    case 4:
+        MIPS_ASM_LW(v0, 0x3C, t);
+        VU0_QMTC2_NI(31, v0);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v0, 31);
+        MIPS_ASM_DSLL(v0, 16);
+        MIPS_ASM_SW(v0, 0x14, d);
+        break;
+    }
+    switch (mode[1]) {
+    case 1:
+        sc = *(float *)(t + 0x4C);
+        break;
+    case 2:
+        MIPS_ASM_LW(v0, 0x4C, t);
+        v1 = 0x437F0000;
+        VU0_QMTC2_NI(31, v0);
+        VU0_CTC2_NI(21, v1);
+        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0");
+        VU0_OP("vminii.xyzw $vf31, $vf31, I");
+        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v0, 31);
+        MIPS_ASM_SB(v0, 0x1B, d);
+        break;
+    case 3:
+        MIPS_ASM_LW(v0, 0x4C, t);
+        VU0_QMTC2_NI(31, v0);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v0, 31);
+        MIPS_ASM_DSLL(v0, 16);
+        MIPS_ASM_SW(v0, 0x10, d);
+        break;
+    case 4:
+        MIPS_ASM_LW(v0, 0x4C, t);
+        VU0_QMTC2_NI(31, v0);
+        VU0_OP("vftoi0.xyzw $vf31, $vf31");
+        VU0_QMFC2_NI(v0, 31);
+        MIPS_ASM_DSLL(v0, 16);
+        MIPS_ASM_SW(v0, 0x14, d);
+        break;
+    }
+    p80 = arg0 + 0x80;
+    *(u16 *)(arg0 + 0x8) = *(u16 *)(t + 0xC2);
+    pC0 = arg0 + 0xC0;
+    *(u32 *)(arg0 + 0x0) = *(u16 *)(t + 0xC0);
+    *(u32 *)(arg0 + 0xC) = *(u32 *)(t + 0xD0);
+    op_unit_m_scale(p80, sc * (1.0f / 2097152.0f));
+    func_002B5348(p80, p80, t + 0x30, t + 0x90);
+    a1 = _opp_opus_local_get(arg0, t);
+    __asm__ volatile("" : "+r"(a1));
+    _opp_func_002B56D8(p80, a1, p80);
+    _opp_func_002B56D8(pC0, arg0 + 0x2C0, p80);
+    /* DEBT(ORDER): empty asm statements keep the store order */
+    v1 = *(u32 *)((u8 *)b + 0x28);
+    a1 = arg0;
+    __asm__ volatile("" : "+r"(a1), "+r"(v1) : : "memory");
+    *(u32 *)(arg0 + 0x1C) = 0;
+    __asm__ volatile("" : : : "memory");
+    *(u32 *)(arg0 + 0x4) = v1;
+    v0 = *(u32 *)(t + 0xC4);
+    __asm__ volatile("" : "+r"(v0) : : "memory");
+    v1 = *(u32 *)((u8 *)b + 0x54);
+    __asm__ volatile("" : "+r"(v0), "+r"(v1) : : "memory");
+    *(u32 *)(arg0 + 0x40) = v0;
+    __asm__ volatile("" : : : "memory");
+    *(u8 **)(arg0 + 0x20) = pC0;
+    __asm__ volatile("" : : : "memory");
+    *(u8 **)(arg0 + 0x30) = p80;
+    __asm__ volatile("" : : : "memory");
+    *(u32 *)(arg0 + 0x34) = v1;
+    __asm__ volatile("" : : : "memory");
+    *(u64 *)(arg0 + 0x38) = 0;
+    __asm__ volatile("" : : : "memory");
+    *(u32 *)(arg0 + 0x44) = 0;
+    *(s32 *)((u8 *)b + 0x54) = op1_md_draw(*(s32 *)(t + 0xE0), a1);
+}
+
 
 #include "vu0.h"
 
