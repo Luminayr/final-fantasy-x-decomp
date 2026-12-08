@@ -182,4 +182,20 @@
     __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
 #define VU0_OP_NR(s) __asm__ volatile(".set noreorder\n\t" s "\n\t.set reorder")
 
+/* Tier 1.5 (docs/ASM_POLICY.md): the rc library's inline 3-vector helpers, one asm block per operation, operands chosen
+ * by the compiler ($vf31/$vf30 are the helpers' fixed scratch registers).
+ *   RC_VEC3_SUB(d, a, b)    d.xyz = a.xyz - b.xyz
+ *   RC_VEC3_ADD(d, a, b)    d.xyz = a.xyz + b.xyz
+ *   RC_VEC3_SCALE(d, a, f)  d.xyz = a.xyz * f   (f is a float; its bits go to a GPR for qmtc2)
+ *   RC_VEC4_COPY(d, a)      d = a */
+#define RC_VEC3_OP(op, d, a, b) \
+    __asm__ volatile("lqc2 $vf31, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\t" op ".xyz $vf31, $vf31, $vf30\n\tsqc2 $vf31, 0(%0)" \
+                     : : "r"(d), "r"(a), "r"(b) : "memory")
+#define RC_VEC3_SUB(d, a, b) RC_VEC3_OP("vsub", d, a, b)
+#define RC_VEC3_ADD(d, a, b) RC_VEC3_OP("vadd", d, a, b)
+#define RC_VEC3_SCALE(d, a, f) \
+    __asm__ volatile("lqc2 $vf31, 0(%1)\n\tqmtc2.ni %2, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)" \
+                     : : "r"(d), "r"(a), "r"(f) : "memory")
+#define RC_VEC4_COPY(d, a) __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
+
 #endif /* VU0_H */

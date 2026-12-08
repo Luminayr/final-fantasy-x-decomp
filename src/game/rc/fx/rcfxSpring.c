@@ -7,6 +7,7 @@
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 #include "ffx/g2.h"
+#include "vu0.h"
 #undef func_001A4B60
 #undef func_001A4BD0
 
@@ -64,4 +65,58 @@ void func_001A4BD0(void)
 {
 }
 
-INCLUDE_ASM("build/ee_asm/game/rc/fx/rcfxSpring", func_001A4BD8);
+typedef struct {
+    float x, y, z, w;
+} SpringVec;
+
+void func_001A4BD8(void *arg0, void *arg1)
+{
+    u8 *a = (u8 *)arg0;
+    u8 *b = (u8 *)arg1;
+    SpringVec t0;
+    SpringVec t1;
+    SpringVec t2;
+    s32 *pairs;
+    float damp;
+    float *rest;
+    s32 cnt;
+    float k;
+    u32 pos;
+    u32 force;
+    u32 vel;
+    s32 guard = 0x100;
+    s32 i;
+
+    cnt = *(s32 *)(a + 0x1C);
+    pairs = *(s32 **)(a + 0x20);
+    rest = *(float **)(a + 0x24);
+    k = *(float *)(a + 0x28);
+    damp = *(float *)(a + 0x2C);
+    force = *(u32 *)(b + 0x24);
+    pos = *(u32 *)(b + 0x18);
+    vel = *(u32 *)(b + 0x20);
+
+    for (i = 0; i < cnt; i++) {
+        s32 i0 = pairs[i * 2] << 4;
+        s32 i1 = pairs[i * 2 + 1] << 4;
+        float len;
+        float min;
+
+        RC_VEC3_SUB(&t0, i1 + pos, i0 + pos);
+        len = rcVec3fLength((void *)&t0);
+        min = (*(float **)(a + 0x24))[i] / 1000.0f;
+        if (len < min) {
+            len = min;
+        }
+        RC_VEC3_SCALE(&t0, &t0, 1.0f / len);
+        RC_VEC3_SCALE(&t1, &t0, k * (len - rest[i]));
+        RC_VEC3_SUB(&t0, i1 + vel, i0 + vel);
+        RC_VEC3_SCALE(&t2, &t0, damp);
+        RC_VEC3_ADD(&t1, &t1, &t2);
+        RC_VEC3_ADD(i0 + force, i0 + force, &t1);
+        RC_VEC3_SUB(i1 + force, i1 + force, &t1);
+        if (--guard <= 0) {
+            break;
+        }
+    }
+}
