@@ -204,7 +204,147 @@ int func_002B22C0(int n)
 
 INCLUDE_ASM("build/ee_asm/game/op/op_2B1E08", func_002B22F8);
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B1E08", func_002B24F8);
+void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
+{
+    u_long128 pad[12]; /* DEBT(FAKE): unused 0xC0-byte local area of the original frame */
+    u8 *buf = (u8 *)func_002B3888(0xC00);
+    register u32 *p __asm__("$4");
+    u8 *tex;
+    s32 c;
+    s32 end;
+    s8 r, g, b;
+    s32 i;
+    s32 lim;
+    s32 next;
+
+    func_002DA928(buf, (s16)x, 1, (s16)y, 0, 0, 0x10, 0x10);
+    {
+        /* DEBT(REG)/DEBT(ORDER): the two constants are built interleaved in $3/$2 */
+        register u32 k1 __asm__("$3");
+        register u32 k0 __asm__("$2");
+        k1 = 0x80000000;
+        __asm__ volatile("" : "+r"(k1));
+        k0 = 0x30000000;
+        __asm__ volatile("" : "+r"(k0));
+        k1 |= 0x800;
+        __asm__ volatile("" : "+r"(k1));
+        p = (u32 *)(buf + 0x100);
+        __asm__ volatile("" : "+r"(p));
+        tex = buf + k1;
+        __asm__ volatile("" : : "r"(tex));
+        k0 |= 5;
+        __asm__ volatile("" : "+r"(k0));
+        p[0] = k0;
+        __asm__ volatile("");
+    }
+    p[1] = buf - (u8 *)0x80000000;
+    __asm__ volatile(""); /* DEBT(ORDER) */
+    c = (s32)tex & 0x7FFFFFFF;
+    r = col;
+    g = col >> 8;
+    end = c + 0x400;
+    b = col >> 16;
+    do {
+        ((u8 *)c)[6] = r;
+        ((u8 *)c)[3] = r;
+        ((u8 *)c)[0] = r;
+        ((u8 *)c)[7] = g;
+        ((u8 *)c)[4] = g;
+        ((u8 *)c)[1] = g;
+        ((u8 *)c)[8] = b;
+        ((u8 *)c)[5] = b;
+        ((u8 *)c)[2] = b;
+        c += 9;
+    } while (c < end);
+    if (n / 32 > 0) {
+        i = 0;
+        /* DEBT(FAKE): do-while with the bound recomputed by hand at the bottom (see below) */
+        do {
+        u8 *q;
+        register s32 j __asm__("$3"); /* DEBT(REG) */
+        register u64 tag __asm__("$6"); /* DEBT(REG): constants rebuilt on every pass, not hoisted */
+        register u64 regs __asm__("$5");
+        func_002DA610(0, 0);
+        next = i + 1;
+        tag = 0x2000000000000001ULL;
+        __asm__ volatile("" : "+r"(tag));
+        regs = 0xEEEE;
+        __asm__ volatile("" : "+r"(regs));
+        q = buf + 0x110;
+        for (j = 7; j >= 0; j--) {
+            /* DEBT(REG): the tag words are rebuilt in $2 on every iteration (not hoisted) */
+            register u32 k __asm__("$2");
+            MMI_SQ_ZERO(0, q);
+            k = 0x10000004;
+            __asm__ volatile("" : "+r"(k));
+            *(u32 *)q = k;
+            __asm__ volatile(""); /* DEBT(ORDER) */
+            *(u_long128 *)(q + 0x20) = *(u_long128 *)(buf + 0x10);
+            *(u64 *)(q + 0x10) = tag;
+            *(u64 *)(q + 0x18) = regs;
+            *(u_long128 *)(q + 0x30) = *(u_long128 *)(buf + 0x40);
+            __asm__ volatile(""); /* DEBT(ORDER) */
+            *(u16 *)(q + 0x24) = x;
+            __asm__ volatile(""); /* DEBT(ORDER) */
+            *(u_long128 *)(q + 0x40) = *(u_long128 *)(buf + 0x50);
+            MMI_SQ_ZERO(0x50, q);
+            k = 0x30000030;
+            __asm__ volatile("" : "+r"(k));
+            *(u32 *)(q + 0x50) = k;
+            *(u32 *)(q + 0x54) = (u32)tex;
+            __asm__ volatile(""); /* DEBT(ORDER) */
+            x += 4;
+            q += 0x60;
+        }
+        MMI_SQ_ZERO(0, q);
+        {
+            /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
+             * including its unused `li $3, 4` */
+            register u32 k __asm__("$2");
+            register u32 addr __asm__("$5");
+            register volatile u32 *d __asm__("$2");
+            register u32 four __asm__("$3");
+            register u32 chcr __asm__("$4");
+            k = 0x70000000;
+            __asm__ volatile("" : "+r"(k));
+            *(u32 *)q = k;
+            __asm__ volatile("");
+            addr = 0x80000100;
+            __asm__ volatile("" : "+r"(addr));
+            addr = (u32)buf + addr;
+            __asm__ volatile("" : "+r"(addr));
+            d = (volatile u32 *)0x10008000;
+            __asm__ volatile("" : "+r"(d));
+            four = 4;
+            __asm__ volatile("" : "+r"(four));
+            chcr = 0x105;
+            __asm__ volatile("" : "+r"(chcr));
+            d[0x2020 / 4] = 0;
+            d[0x2030 / 4] = addr;
+            d[0x2000 / 4] = chcr;
+            {
+                /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
+                register s32 ge __asm__("$6");
+                register s32 l __asm__("$2");
+                __asm__ volatile("");
+                ge = -1;
+                __asm__ volatile("" : "+r"(ge));
+                l = n + 31;
+                __asm__ volatile("" : "+r"(l));
+                ge = ge < n;
+                i = next;
+                if (ge) {
+                    l = n;
+                }
+                lim = l >> 5;
+            }
+        }
+        } while (i < lim);
+    }
+    func_002DA610(0, 0);
+    func_002B39C0(0xC00);
+}
+
 
 void func_002B2730(s32 a) {
     func_002B24F8(0x2100, 0xD00, a, 0x31);
