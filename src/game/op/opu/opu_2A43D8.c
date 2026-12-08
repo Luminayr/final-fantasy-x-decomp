@@ -511,7 +511,6 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
             /* DEBT(REG): pointer registers of the inlined 4-quad copy */
             register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050;
             register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70;
-            __asm__ volatile("" : : "r"(cp), "r"(cq));
             OPU_PART_M_COPY(cq, cp);
         } else {
             register u_long128 *cq __asm__("$7") = (u_long128 *)((u8 *)th + 0x2C0);
