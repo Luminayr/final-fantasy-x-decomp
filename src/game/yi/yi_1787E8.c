@@ -539,10 +539,9 @@ void yiAssert(int cont, char *file, char *fmt, ...)
 
 void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
 {
-    YiColor c0;
+    YiColor c0 = {0, 0, 0, 0x60};
     YiColor c1;
     YiColor c2;
-    int new_var;
     YiColor c3;
     YiColor c4;
     YiColor c5;
@@ -555,8 +554,6 @@ void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
     int n;
     u64 x0;
 
-    func_002EF0D0(&c0, 0, 4);
-    c0.a = 0x60;
     c1 = D_0056C3C0;
     c2 = D_0056C3C8;
     c3 = D_0056C3D0;
@@ -582,7 +579,6 @@ void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
         shift++;
     }
 
-    new_var = 6;
     x0 = 0x7100;
     for (flag = 0x104; ((u32)flag >> shift) < 0x1E0; flag += 0x104) {
         u32 tx = ((u32)flag >> shift) + 0x710;
@@ -605,14 +601,11 @@ void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
 
     yi_set_gs_rgbaq(p++, &c3, 1);
     yi_set_gs_reg(p++, xyz1, 0xD);
-    yi_set_gs_reg(p++, (xyz2 = (u64)(u32)(((v2 >> shift) + 0x710) << 4) | ((u64)((y + new_var) << 4) << 16) | ((u64)0x800000 << 32)), 0x5);
+    yi_set_gs_reg(p++, (xyz2 = (u64)(u32)(((v2 >> shift) + 0x710) << 4) | ((u64)((y + 6) << 4) << 16) | ((u64)0x800000 << 32)), 0x5);
 
     yi_set_gs_rgbaq(p++, &c4, 1);
     yi_set_gs_reg(p++, xyz2, 0xD);
-    {
-        register int y8 __asm__("$3") = (y + 8) << 4;
-        yi_set_gs_reg(p++, (u64)(u32)(((v3 >> shift) + 0x710) << 4) | ((u64)y8 << 16) | ((u64)0x800000 << 32), 0x5);
-    }
+    yi_set_gs_reg(p++, YI_GS_XYZ((u32)(((v3 >> shift) + 0x710) << 4), (y + 8) << 4, 0x800000), 0x5);
 
     n = p - buf;
     buf[0].w[0] |= n - 1;
