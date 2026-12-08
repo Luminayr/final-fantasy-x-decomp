@@ -324,7 +324,11 @@ typedef union {
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
 #define ACD_SEQ() __asm__ volatile("")
 /* DEBT(FAKE): assembler directives only (no instruction). The original asm block was written in noreorder mode and
- * its `b` has the `vdiv` of the other path in the delay slot (so vdiv also runs, harmlessly, on the zero path). */
+ * its `b` has the `vdiv` of the other path in the delay slot, so the vdiv ALSO EXECUTES on the zero path, which the
+ * C below does not say (harmless: Q is not read on that path). That single vdiv is both the delay slot of `b` and the
+ * target of the `bnez`; gas in reorder mode never emits that (it swaps to `b; vmove`, LEV 2) and gcc never puts an
+ * asm statement or label in a filled slot, so honest C must run vdiv on both paths explicitly, which gives two
+ * vdivs, 308 instead of 307 instructions (LEV 11). Kept by user decision (2026-12-08). */
 #define ACD_NOREORDER() __asm__ volatile(".set noreorder")
 #define ACD_REORDER() __asm__ volatile(".set reorder")
 
@@ -745,7 +749,11 @@ typedef struct {
 /* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
 #define YOD_MEM() __asm__ volatile("" : : : "memory")
 /* DEBT(FAKE): assembler directives only (no instruction). The original asm blocks were written in noreorder mode:
- * no nop between an FPU compare and its branch, and a `b` with the `vdiv` of the other path in its delay slot. */
+ * no nop between an FPU compare and its branch (gas inserts one in reorder mode), and a `b` with the `vdiv` of the
+ * other path in its delay slot, so the vdiv ALSO EXECUTES on the zero path, which the C does not say (harmless: Q
+ * is not read there). That single vdiv is both the delay slot of `b` and the target of the `bnez`, which neither gas
+ * in reorder mode nor gcc can produce; honest C that runs vdiv on both paths emits two vdivs and does not match
+ * (LEV 11, same as func_002ACD20). Kept by user decision (2026-12-08). */
 #define YOD_NOREORDER() __asm__ volatile(".set noreorder")
 #define YOD_REORDER() __asm__ volatile(".set reorder")
 /* DEBT(FAKE): one union type for the type-punned accesses the original does not disambiguate */
