@@ -1431,7 +1431,7 @@ void opp_dtt(u8 *th, u8 *b)
     u8 *g;
     u8 *w;
     u8 *m80;
-    register u8 *m40 __asm__("$16");
+    u8 *m40;
     u8 *pkt;
     float one;
     float k;
@@ -1452,7 +1452,6 @@ void opp_dtt(u8 *th, u8 *b)
         /* DEBT(REG)/DEBT(ORDER): both operands of the original asm block are prepared before the store */
         register u8 *dst __asm__("$5") = th + 0x110;
         register u8 *src __asm__("$4") = sub + 0xC8;
-        __asm__ volatile("" : : "r"(dst), "r"(src));
         *(float *)(w + 0xC) = one;
         MIPS_ASM_LW(c, 0, src);
         MMI_OP2Z("pextlb", c, c);
@@ -1483,71 +1482,49 @@ void opp_dtt(u8 *th, u8 *b)
     _dtt_func_002B5880(th, m80, m40);
     {
         /* DEBT(REG)/DEBT(ORDER): this block follows the original instruction order with pinned temporaries */
-        register u8 *v0p __asm__("$2");
-        register u64 v0q __asm__("$2");
+        u8 *v0p;
+        u64 v0q;
         register u32 v1 __asm__("$3");
-        register float f0 __asm__("$f0");
+        float f0;
         register float f1 __asm__("$f1");
         register float f2 __asm__("$f2");
         register float f3 __asm__("$f3");
         register float f4 __asm__("$f4");
 
         v0p = th + 0x2C0;
-        DTT_SEQ();
         v1 = tp[1];
-        DTT_SEQ();
         *(u8 **)(w + 0x28) = v0p;
         DTT_SEQ();
         *(u8 **)(w + 0x20) = v0p;
         DTT_SEQ();
         f2 = (float)(s32)v1;
-        DTT_SEQ();
         f4 = 0.00390625f;
-        DTT_SEQ();
         f0 = *(float *)(th + 0);
-        DTT_SEQ();
         f2 *= k;
         DTT_SEQ();
         v1 = tp[2];
-        DTT_SEQ();
         *(float *)(w + 0x30) = f0;
-        DTT_SEQ();
         f1 = (float)(s32)v1;
         DTT_SEQ();
         v0q = *(u64 *)(g + 0x20);
-        DTT_SEQ();
         f0 = *(float *)(th + 4);
-        DTT_SEQ();
         v0q &= 0x1FF;
-        DTT_SEQ();
         v1 = tp[0];
-        DTT_SEQ();
         *(float *)(w + 0x34) = f0;
         DTT_SEQ();
         f1 *= k;
-        DTT_SEQ();
         fl = (s32)v0q;
         __asm__ volatile("" : "+r"(fl));
         f3 = *(float *)(th + 8);
-        DTT_SEQ();
         *(u32 *)(w + 0x3C) = 0;
-        DTT_SEQ();
         *(float *)(w + 0x38) = f3;
-        DTT_SEQ();
         f0 = *(float *)(sub + 0x3C);
-        DTT_SEQ();
         f2 *= f0;
-        DTT_SEQ();
         f2 *= f4;
-        DTT_SEQ();
         *(float *)(w + 0x58) = f2;
-        DTT_SEQ();
         f0 = *(float *)(sub + 0x3C);
-        DTT_SEQ();
         f1 *= f0;
-        DTT_SEQ();
         f1 *= f4;
-        DTT_SEQ();
         *(float *)(w + 0x5C) = f1;
         if (v1 != 0) {
             if (fl == 0) {
@@ -1562,30 +1539,23 @@ void opp_dtt(u8 *th, u8 *b)
         }
     }
     {
-        register u64 bits __asm__("$2") = 0x24020000;
-        register u64 hi __asm__("$5") = 0x200000000ULL;
+        u64 bits = 0x24020000;
+        u64 hi = 0x200000000ULL;
         bits = fl | bits;
         pkt = *(u8 **)(b + 0x54);
         {
-            register u8 *wa __asm__("$4") = w;
-            register u8 *e __asm__("$3");
-            register u64 q50 __asm__("$2");
-            register u64 q40 __asm__("$3");
+            u8 *wa = w;
+            u8 *e;
+            u64 q50;
+            u64 q40;
             __asm__ volatile("" : "+r"(wa));
             bits |= hi;
-            DTT_SEQ();
             e = pkt + 0x10;
-            DTT_SEQ();
             *(u64 *)(w + 0x40) = bits;
-            DTT_SEQ();
             *(u8 **)(w + 0x24) = e;
-            DTT_SEQ();
             q50 = *(u64 *)(g + 0x50);
-            DTT_SEQ();
             *(u64 *)(w + 0x48) = q50;
-            DTT_SEQ();
             q40 = *(u64 *)(g + 0x40);
-            __asm__ volatile("" : "+r"(q40));
             *(u64 *)(w + 0x50) = q40;
             _dtt_func_002830A0(wa);
         }
