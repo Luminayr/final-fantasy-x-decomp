@@ -243,15 +243,15 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
     u8 *obj = a3;
     u16 n = a4;
     /* DEBT(REG): temporaries of the table set-up pinned to the registers of the original */
-    register u8 *p __asm__("$2");
+    u8 *p;
     register u8 *q0 __asm__("$11");
     register u8 *q1 __asm__("$8");
     register u8 *q2 __asm__("$7");
-    register u8 *q3 __asm__("$3");
+    u8 *q3;
     register u32 half __asm__("$9");
     register u32 sh __asm__("$3");
     register u32 cnt __asm__("$10");
-    register int i __asm__("$4");
+    int i;
     register u_long128 ones __asm__("$12");
     int idx;
     u8 *sub;
@@ -264,13 +264,9 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         _oi_D_00704014 = a6;
     }
     p = obj;
-    __asm__ volatile("" : "+r"(p));
     q0 = obj + 0x100;
-    __asm__ volatile("" : "+r"(q0));
     half = n << 1;
-    __asm__ volatile("" : "+r"(half));
     sh = n >> 3;
-    __asm__ volatile("" : "+r"(sh));
     for (i = 15; i >= 0; i--) {
         *(u_long128 *)p = 0;
         p += 0x10;
@@ -278,15 +274,11 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
     __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh));
     q1 = q0 + half;
-    __asm__ volatile("" : "+r"(q1));
     cnt = sh & 0xFFFF;
-    __asm__ volatile("" : "+r"(cnt));
     q2 = q1 + half;
     *(u8 **)(obj + 0x10) = q0;
-    __asm__ volatile("" : "+r"(q2));
     q3 = q2 + half;
     *(u8 **)(obj + 0x14) = q1;
-    __asm__ volatile("" : "+r"(q3));
     p = q3 + half;
     *(u8 **)(obj + 0x18) = q2;
     *(u8 **)(obj + 0x20) = p;
@@ -314,11 +306,11 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         } while (c);
     }
     {
-        register int one __asm__("$7");
-        register int m __asm__("$3");
-        register u_long128 k __asm__("$2");
+        int one;
+        int m;
+        u_long128 k;
         register u8 *c0 __asm__("$4");
-        register int c2 __asm__("$6");
+        int c2;
         one = 1;
         m = -0x8000;
         __asm__ volatile("" : "+r"(one), "+r"(m));
@@ -344,10 +336,10 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
     sub = *(u8 **)(obj + 0x20);
     func_00295C50((void *)sub);
     {
-        register u32 w __asm__("$2");
+        u32 w;
         register u32 hi __asm__("$3");
-        register u8 *base __asm__("$2");
-        register u32 ff __asm__("$4");
+        u8 *base;
+        u32 ff;
         register int st_i __asm__("$4");
         register u8 *st __asm__("$3");
         register u32 b __asm__("$2");
@@ -357,24 +349,21 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         __asm__ volatile("" : "+r"(w));
         MIPS_SW_LO(sub, hi, D_00551F00);
         {
-            register int c1 __asm__("$5");
-            register int c0 __asm__("$4");
-            register int c2 __asm__("$6");
+            int c1;
+            int c0;
+            int c2;
             c1 = idx & 0xFF;
-            __asm__ volatile("" : "+r"(c1));
             *(u16 *)(sub + 0x1A) = 0;
             c0 = a6;
             __asm__ volatile("" : "+r"(c0));
             sub[0x1E] = idx;
             c2 = 1;
-            __asm__ volatile("" : "+r"(c2));
             *(u32 *)sub = w;
             st_i = opus_get_eff_status_index((void *)c0, c1, c2);
         }
         *(s16 *)(sub + 0x14) = st_i;
         base = (u8 *)owu_eff_status;
         st = (u8 *)(st_i << 5);
-        __asm__ volatile("" : "+r"(st));
         st += (u32)base;
         ff = 0xFF;
         __asm__ volatile("" : "+r"(st), "+r"(ff));
