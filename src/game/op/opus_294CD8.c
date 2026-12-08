@@ -17,7 +17,296 @@ void func_00295EB8(void *obj300, s16 id, ScriptSub *sub, u16 *pc);
 ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
 void op_free(void *heap, void *p);
 
-INCLUDE_ASM("build/ee_asm/game/op/opus_294CD8", func_00294CD8);
+#include "vu0.h"
+
+extern u8 *_o4_D_0054D5E0 __asm__("D_0054D5E0");
+extern u8 *_o4_D_0054D5E8[] __asm__("D_0054D5E8");
+extern u8 _o4_D_00764990[] __asm__("D_00764990");
+extern u8 _o4_D_004F3FD0[] __asm__("D_004F3FD0");
+extern u8 _o4_D_004F4010[] __asm__("D_004F4010");
+extern s16 *(*_o4_D_00373118[])(u8 *, s16 *) __asm__("D_00373118");
+extern void (*_o4_jtbl_00373518[])(u8 *, s16 *) __asm__("jtbl_00373518");
+u8 *_o4_func_002B3888(int n) __asm__("func_002B3888");
+void _o4_func_002B39C0(int n) __asm__("func_002B39C0");
+int _o4_Sg_GetCurExecFrames(void) __asm__("Sg_GetCurExecFrames");
+int _o4_MsBattleChrStart(void) __asm__("MsBattleChrStart");
+
+/* 4x4 matrix copy; the original is an asm block with scratch registers $2..$5 */
+#define O4_M_COPY(d_, doff, s_, soff) \
+    { \
+        MMI_ASM_LQ(2, soff + 0x00, s_); \
+        MMI_ASM_LQ(3, soff + 0x10, s_); \
+        MMI_ASM_LQ(4, soff + 0x20, s_); \
+        MMI_ASM_LQ(5, soff + 0x30, s_); \
+        MMI_ASM_SQ(2, doff + 0x00, d_); \
+        MMI_ASM_SQ(3, doff + 0x10, d_); \
+        MMI_ASM_SQ(4, doff + 0x20, d_); \
+        MMI_ASM_SQ(5, doff + 0x30, d_); \
+    }
+
+/* DEBT(FAKE): the original tests the sign of the cached `flag` byte with a fresh shift at every use and does not hoist
+ * any loop-invariant value; here the loops are written with gotos (no loop notes: no hoisting, no label alignment) and
+ * `flag` passes through an empty asm statement at the head of the slot loop so that the shift is not shared between the
+ * tests. The copy macro is a plain block for the same reason (a `do { } while (0)` leaves a loop note that aligns the
+ * next label). */
+void func_00294CD8(int id_, int chr_)
+{
+    u16 id = id_;
+    u8 chr = chr_;
+    /* DEBT(REG): callee-saved registers pinned (the per-instruction copy macros change the allocation priorities) */
+    register u8 *th __asm__("$18") = _o4_func_002B3888(0x400);
+    register u8 *res __asm__("$20");
+    register u8 *pool __asm__("$21");
+    u8 *sub;
+    register s16 *pc __asm__("$19");
+    s16 *seq;
+    s32 flag;
+    s32 idx;
+    register u8 *cnt __asm__("$16");
+    s32 n;
+    s32 n0;
+    /* DEBT(REG): byte temporaries of the original live in $4 */
+    register s32 c __asm__("$4");
+
+    {
+        /* DEBT(REG): scratch pointers of the copy blocks */
+        register u8 *s __asm__("$8");
+        register u8 *d __asm__("$7");
+        /* DEBT(REG): table base in $2, so that it is formed after the call result is taken */
+        register u8 *tab __asm__("$2");
+        u8 **slot;
+        _o4_D_0054D5E0 = th;
+        tab = (u8 *)_o4_D_0054D5E8;
+        slot = (u8 **)(tab + (id << 2));
+        s = _o4_D_004F3FD0;
+        /* DEBT(REG): keeps the pinned thread pointer from being replaced by a copy */
+        __asm__ volatile("" : "+r"(th));
+        res = *slot;
+        d = th + 0x280;
+        O4_M_COPY(d, 0, s, 0);
+    }
+    {
+        /* DEBT(ORDER): address halves written apart to keep the original instruction order */
+        register u8 *d __asm__("$7");
+        register u8 *s __asm__("$6");
+        MIPS_LUI_HI(s, D_004F4010);
+        d = th + 0x2C0;
+        MIPS_ADDIU_LO(s, s, D_004F4010);
+        O4_M_COPY(d, 0, s, 0);
+    }
+    pool = th + 0x300;
+    O4_M_COPY(pool, 0x00, res, 0x00);
+    O4_M_COPY(pool, 0x40, res, 0x40);
+    O4_M_COPY(pool, 0x80, res, 0x80);
+    O4_M_COPY(pool, 0xC0, res, 0xC0);
+    {
+        /* DEBT(REG) */
+        register u8 *z __asm__("$6") = th + 0x210;
+        MMI_SQ_ZERO(0, z);
+    }
+    th[0x21C] = chr;
+    {
+        /* DEBT(REG) */
+        register s32 e __asm__("$2") = chr << 2;
+        *(s16 **)(th + 0x224) = *(s16 **)(th + e + 0x310);
+    }
+    if (_o4_MsBattleChrStart()) {
+        th[0x21E] = 1;
+    }
+    if (_o4_Sg_GetCurExecFrames() == 0 || (_o4_D_00764990[0] & _o4_D_00764990[1])) {
+        *(s16 *)(th + 0x212) = 1;
+        *(s8 *)(th + 0x21F) = -1;
+    } else {
+        *(s16 *)(th + 0x212) = 0;
+    }
+    seq = *(s16 **)(th + 0x224);
+    flag = th[0x21D];
+loop:
+    idx = seq[*(s16 *)(th + 0x218)];
+    if (idx == -1) {
+        if ((s8)flag != 0) {
+            goto done;
+        }
+        th[0x21D] = idx;
+        flag = -1;
+        *(s16 *)(th + 0x218) = 0;
+        goto loop;
+    }
+    sub = *(u8 **)(th + 0x320) + (idx << 8);
+    *(s16 *)(th + 0x214) = idx;
+    *(s16 *)(th + 0x216) = 0;
+    *(u8 **)(th + 0x220) = sub;
+inner:
+    /* DEBT(FAKE): see the note at the top */
+    __asm__ volatile("" : "+r"(flag));
+    if (*(s8 *)(th + 0x21F) != 0 && (s8)flag == 0) {
+        goto vu;
+    }
+    n = *(u16 *)(th + 0x216);
+    /* DEBT(ORDER): keeps the slot number in its own register (no merged sign-extending reload) */
+    __asm__ volatile("" : "+r"(n));
+    pc = *(s16 **)(sub + ((s16)n << 2));
+    if (pc != 0) {
+        n0 = n;
+        /* DEBT(FAKE): the slot number copy stays a plain copy (not a shared shifted value) */
+        __asm__ volatile("" : "+r"(n0));
+        if ((s8)flag == 0) {
+            if ((s32)pc <= 0) {
+                goto skip;
+            }
+            if (*(s16 *)(th + 0x212) != 0) {
+                goto skip;
+            }
+            goto run;
+        }
+        if ((s32)pc >= 0) {
+            goto skip;
+        }
+        pc = (s16 *)((u32)pc & 0x7FFFFFFF);
+        goto run;
+    }
+skip:
+    n++;
+    *(u16 *)(th + 0x216) = n;
+    if ((s16)n < 4) {
+        goto inner;
+    }
+    if ((s8)flag != 0) {
+        goto next;
+    }
+vu:
+    {
+        /* DEBT(REG): registers of the original hand-written VU0 block */
+        register u8 *a3 __asm__("$7");
+        register u8 *pb __asm__("$5");
+        register u32 b __asm__("$3");
+        register u32 k __asm__("$2");
+        register u32 c __asm__("$4");
+        u32 t;
+        u32 i;
+
+        a3 = sub + 0x30;
+        pb = sub + 0xB2;
+        /* DEBT(ORDER) */
+        __asm__ volatile("" : "+r"(a3), "+r"(pb));
+        b = *pb;
+        k = 0x3D800000;
+        VU0_LQC2(20, 0x0, a3);
+        VU0_LQC2(21, 0x10, a3);
+        b &= 2;
+        VU0_QMTC2_NI(26, k);
+        if (b == 0) {
+            t = *(u16 *)(th + 0x212);
+            VU0_LQC2(22, 0x20, a3);
+            if (t == 0) {
+                VU0_LQC2(23, 0x30, a3);
+                VU0_LQC2(24, 0x40, a3);
+                VU0_LQC2(25, 0x50, a3);
+                VU0_OP("vadd.xyzw $vf22, $vf22, $vf24");
+                VU0_OP("vadd.xyzw $vf23, $vf23, $vf25");
+                VU0_SQC2(22, 0x20, a3);
+                VU0_SQC2(23, 0x30, a3);
+                VU0_OP("vadd.xyzw $vf20, $vf22, $vf20");
+                VU0_OP("vadd.xyzw $vf21, $vf23, $vf21");
+                VU0_SQC2(20, 0x0, a3);
+                VU0_SQC2(21, 0x10, a3);
+            }
+        }
+        /* DEBT(ORDER): keeps the compiler from pulling the next load into the delay slots of the branches above */
+        __asm__ volatile("");
+        c = sub[0xB2];
+        c &= 4;
+        if (c == 0) {
+            VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
+            VU0_SQC2(21, 0x60, a3);
+            c = sub[0xBA];
+            /* DEBT(ORDER) */
+            __asm__ volatile("" : "+r"(c));
+            i = c;
+            if (c != 0) {
+                /* DEBT(ORDER): the table address is formed before the index is scaled */
+                u32 tab = (u32)_o4_jtbl_00373518;
+                /* DEBT(ORDER): materializes the table address here */
+                __asm__ volatile("" : "+r"(tab));
+                i <<= 2;
+                i += tab;
+                /* DEBT(ORDER) */
+                __asm__ volatile("" : "+r"(i));
+                {
+                    /* DEBT(ORDER): the first argument is set before the handler pointer is loaded */
+                    register u8 *a0 __asm__("$4") = th;
+                    __asm__ volatile("" : "+r"(a0));
+                    (*(void (**)(u8 *, s16 *))i)(a0, pc);
+                }
+                flag = th[0x21D];
+            }
+        }
+    }
+next:
+    *(u16 *)(th + 0x218) = *(u16 *)(th + 0x218) + 1;
+    seq = *(s16 **)(th + 0x224);
+    goto loop;
+run:
+    cnt = sub + 0x10;
+    {
+        /* DEBT(REG): byte pointer in $3 */
+        register u8 *p __asm__("$3") = cnt + (s16)n0;
+        c = *p;
+        if (c != 0) {
+            /* DEBT(REG): the decremented count is formed in $2 */
+            register s32 m __asm__("$2") = c - 1;
+            *p = m;
+            flag = th[0x21D];
+            n = *(u16 *)(th + 0x216);
+            goto skip;
+        }
+    }
+op_loop:
+    {
+        s16 op = *pc;
+        *(s16 *)(th + 0x21A) = op;
+        if (op & 0x100) {
+            pc = (*(s16 *(***)(u8 *, s16 *))(*(u8 **)(res + 0x50) + 0x7C))[op & 0xFF](th, pc);
+        } else {
+            pc = _o4_D_00373118[op & 0xFF](th, pc);
+        }
+        if (th[0x210] == 0) {
+            goto op_loop;
+        }
+    }
+    {
+        s32 i = *(s16 *)(th + 0x216);
+        /* DEBT(REG): scratch registers of the counter update */
+        register u8 *q __asm__("$2");
+        register s32 v __asm__("$3");
+        c = th[0x210];
+        q = cnt + i;
+        /* DEBT(REG): the byte pointer stays in $2 (otherwise it is merged into the pinned counter base) */
+        __asm__ volatile("" : "+r"(q));
+        v = *q;
+        c--;
+        v += c;
+        *q = v;
+    }
+    th[0x210] = 0;
+    if (pc != 0 && *(s8 *)(th + 0x21D) != 0) {
+        pc = (s16 *)((u32)pc | 0x80000000);
+    }
+    n = *(u16 *)(th + 0x216);
+    /* DEBT(ORDER): keeps the reloaded slot number in its own register (no merged sign-extending reload) */
+    __asm__ volatile("" : "+r"(n));
+    *(s16 **)(sub + ((s16)n << 2)) = pc;
+    flag = th[0x21D];
+    goto skip;
+done:
+    O4_M_COPY(res, 0x00, pool, 0x00);
+    O4_M_COPY(res, 0x40, pool, 0x40);
+    O4_M_COPY(res, 0x80, pool, 0x80);
+    O4_M_COPY(res, 0xC0, pool, 0xC0);
+    _o4_D_0054D5E0 = 0;
+    _o4_func_002B39C0(0x400);
+}
+
 
 u16 *opu_end(ScriptThread *th, u16 *pc)
 {
