@@ -1228,7 +1228,237 @@ void func_0025CD18(void)
 }
 
 
-INCLUDE_ASM("build/ee_asm/game/abm/abm_25AEB0", func_0025D050);
+extern u8 D_003395E0[];
+extern u8 D_0033A3F0[];
+extern u32 D_003278B0[];
+extern u32 D_003278D0[];
+extern s32 D_00573A24;
+extern float eff_sin_t[];
+s32 _d050_cmpdf2(s64, s64) __asm__("func_002EC198");
+s64 _d050_extendsfdf2(float) __asm__("func_002ED038");
+void func_0025D050(void)
+{
+    float modelMatrix[16] __attribute__((aligned(16)));
+    float viewMatrix[16] __attribute__((aligned(16)));
+    float placementMatrix[16] __attribute__((aligned(16)));
+    Op1MdDrawParam param;
+    int alpha;
+    int ang;
+    u8 *tbl;
+    int alpha8;
+    float *view;
+    int matoff;
+    Op1MdDrawParam *pp;
+    u_long128 bright;
+    u8 *base = (u8 *)lpamng;
+    u8 *hi = base + 0x10000;
+    u8 *rec;
+    register int n __asm__("$16"); /* DEBT(REG) */
+    float r2, rinv;
+    float *placement;
+    int k60 = 0x60;
+    int k10000 = 0x10000;
+    s32 *dp = &D_00573A24;
+    tbl = base + 0x12E00;
+    rec = base + 0x808;
+    n = *(s16 *)(base + 2);
+    if (_d050_cmpdf2(_d050_extendsfdf2(*(float *)(hi + 0x1340)), 0x3FE0000000000000) >= 0) {
+        alpha = 0x80;
+    } else if (*(float *)(hi + 0x1340) <= 0.375f) {
+        alpha = 0;
+    } else {
+        alpha = (*(float *)(hi + 0x1340) - 0.375f) * 8.0f * 128.0f;
+    }
+    alpha8 = (alpha << 8) & 0xFFFF;
+    ang = *(s32 *)((u8 *)lpamng + 0x1164C) << 11;
+    param.f04 = 0x01F00000;
+    view = viewMatrix;
+    placement = placementMatrix;
+    param.f1C = 0;
+    param.f0A = 0;
+    param.f3C = 0;
+    param.f38 = 0;
+    param.f0C = 0;
+    param.f10 = 0;
+    param.f40 = 0;
+    param.f20 = view;
+    param.f44 = placement;
+    param.f28 = 0;
+    param.f24 = 0;
+    param.f2C = modelMatrix;
+    MMI_SQ_ZERO(0x0, placement);
+    MMI_SQ_ZERO(0x10, placement);
+    MMI_SQ_ZERO(0x20, placement);
+    MMI_SQ_ZERO(0x30, placement);
+    placementMatrix[15] = 1.0f;
+    {
+        u8 *b = (u8 *)lpamng;
+        float f = *(float *)(b + 0x11550);
+        param.f28 = (u32)(b + 0x114D0);
+        r2 = f * f;
+        rinv = 65536.0f / f;
+        param.f24 = (u32)(b + 0x11510);
+    }
+    n--;
+    if (n != -1) {
+        matoff = 0x113D0;
+        do {
+            register int n1 __asm__("$17"); /* DEBT(REG) */
+            u8 *next; /* shares $16 with n (n is dead once n1 is computed) */
+            if (*(u16 *)(rec + 6) != 0xFFFF && tbl[*(u16 *)(rec + 0xA)] != 0) {
+                u8 *obj = (u8 *)lpamng + (*(u16 *)(rec + 6) * 0x30 + 0xF828);
+                register float *pos __asm__("$20"); /* DEBT(REG) */
+                float s;
+                int bits;
+                int d;
+                u32 mask;
+                register s16 *offs __asm__("$22"); /* DEBT(REG) */
+                s = *(float *)(obj + 0x10);
+                MMI_SQ_ZERO(0x0, modelMatrix);
+                MMI_SQ_ZERO(0x10, modelMatrix);
+                MMI_SQ_ZERO(0x20, modelMatrix);
+                MMI_SQ_ZERO(0x30, modelMatrix);
+                pos = &modelMatrix[12];
+                modelMatrix[10] = s;
+                modelMatrix[5] = s;
+                modelMatrix[0] = s;
+                VU0_ABM_PACK_XYZ1(pos, rec);
+                {
+                    u8 *c = (u8 *)lpamng + 0x114D0;
+                    VU0_ABM_DIST2(bits, pos, c);
+                }
+                if (*(float *)&bits < r2) {
+                    register int q __asm__("$2"); /* DEBT(REG) */
+                    register int q2 __asm__("$3"); /* DEBT(REG) */
+                    float l;
+                    param.f00 = 0x44;
+                    VU0_ABM_SQRT(q, bits);
+                    MIPS_MTC1(l, q);
+                    l *= rinv;
+                    MIPS_MFC1(q2, l);
+                    VU0_ABM_FTOI0(d, q2);
+                    if (d < 0x4000) {
+                        register int k14 __asm__("$2") = 0x14000; /* DEBT(REG) */
+                        d = k14 - (d << 2);
+                        if (d > 0xFFFF) {
+                            goto skip;
+                        }
+                        __asm__("" : : "r"(k14)); /* DEBT(REG): no instruction; keeps $2 occupied across the compare */
+                    }
+                    {
+                        int e;
+
+                        d = k10000 - d;
+                        e = (k60 * d) >> 16;
+                        param.f08 = 0x48;
+                        param.f18 = 0x80808080;
+                        d = e & 0xFF;
+                        placementMatrix[14] = 16896.0f;
+                        ((u8 *)&param)[0x4D] = d;
+                        ((u8 *)&param.f18)[3] = (u32)d >> 1;
+                    }
+                    ((u8 *)&param)[0x4C] = 0;
+                    {
+                        u8 *mat = (u8 *)lpamng + matoff;
+                        VU0_ABM_MUL_MATRIX(view, mat, modelMatrix);
+                    }
+                    pp = &param;
+                    {
+                        register Op1MdDrawParam *arg __asm__("$5") = pp; /* DEBT(REG) */
+
+                        /* DEBT(ORDER): no instruction (arg = arg); makes the scheduler load the argument before
+                         * the model address, as in the original */
+                        __asm__("" : "=r"(arg) : "0"(arg));
+                        op1_md_draw(D_003395E0, arg);
+                    }
+                } else {
+                    ((u8 *)&param)[0x4D] = 0;
+                }
+            skip:
+                if (alpha != 0 && *(s16 *)(obj + 0x14) != 0x1000) {
+                    int j;
+                    int k80, k2c, k24;
+                    float fa, fb, fc;
+                    u32 *pd;
+                    u32 *pb;
+
+                    {
+                        u32 ma = rec[0x21];
+                        u32 mb = ((u8 *)lpamng + k10000)[0x1579];
+
+                        mask = ma & mb;
+                    }
+                    offs = (s16 *)(obj + 0x14);
+                    if (mask != 0) {
+                        int k = k60;
+                        int v;
+
+                        v = (int)((float)*dp * (eff_sin_t[((u32)(ang + *(u16 *)(rec + 0x26)) >> 4) & 0xFFF] * 0.15f));
+                        v += 0x60;
+                        v += k >> 3;
+                        MMI_OP3("pextlw", v, v, v);
+                        MMI_OP3("pextlw", bright, v, v);
+                    }
+                    n1 = n - 1;
+                    param.f08 = alpha8 | 0x64;
+                    fc = 0.0008f;
+                    fa = 28928.0f;
+                    fb = 12544.0f;
+                    pd = D_003278D0;
+                    pb = D_003278B0;
+                    for (j = 0; j < 7; pd++, pb++, j++, offs += 2, mask >>= 1) {
+                        next = rec + 0x28;
+                        k80 = 0x80;
+                        k2c = 0x2C;
+                        k24 = 0x24;
+                        if (mask & 1) {
+                            u32 c;
+                            MMI_ABM_COLOR_SCALE(c, pb, bright);
+                            param.f18 = c;
+                            ((u8 *)&param.f18)[3] = k80;
+                            param.f00 = k2c;
+                            placementMatrix[14] = fa;
+                        } else {
+                            param.f00 = k24;
+                            param.f18 = *pd;
+                            placementMatrix[14] = fb;
+                        }
+                        s = *(float *)(obj + 0x10);
+                        MMI_SQ_ZERO(0x0, modelMatrix);
+                        MMI_SQ_ZERO(0x10, modelMatrix);
+                        MMI_SQ_ZERO(0x20, modelMatrix);
+                        MMI_SQ_ZERO(0x30, modelMatrix);
+                        modelMatrix[10] = s;
+                        modelMatrix[5] = s;
+                        modelMatrix[0] = s;
+                        VU0_ABM_PACK_XYZ1(pos, rec);
+                        MMI_SQ_ZERO(0x0, modelMatrix);
+                        MMI_SQ_ZERO(0x10, modelMatrix);
+                        MMI_SQ_ZERO(0x20, modelMatrix);
+                        MMI_SQ_ZERO(0x30, modelMatrix);
+                        modelMatrix[10] = fc;
+                        modelMatrix[5] = fc;
+                        modelMatrix[0] = fc;
+                        VU0_ABM_PACK_XY_OFS(pos, rec, offs);
+                        {
+                            u8 *mat = (u8 *)lpamng + matoff;
+                            VU0_ABM_MUL_MATRIX(view, mat, modelMatrix);
+                        }
+                        op1_md_draw(D_0033A3F0, &param);
+                    }
+                    goto adv;
+                }
+            }
+            n1 = n - 1;
+            next = rec + 0x28;
+            __asm__("" : : "r"(next)); /* DEBT(REG): no instruction; extra reference */
+        adv:
+            rec = next;
+            n = n1;
+        } while (n != -1);
+    }
+}
+
 
 T6_AbmDrawWork *func_0025D750(int abe, int z)
 {
