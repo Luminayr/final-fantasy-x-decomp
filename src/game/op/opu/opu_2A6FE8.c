@@ -1974,12 +1974,12 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     u8 *pkt;
     u8 *sub;
     int i;
-    register int j __asm__("$11"); /* DEBT(REG) */
+    int j; /* DEBT(REG) */
     float *r;
     register s32 offA __asm__("$13"); /* DEBT(REG) */
     float f8, f9;
     float acc;
-    register float *q __asm__("$7"); /* DEBT(REG) */
+    float *q; /* DEBT(REG) */
     float c;
     s32 n;
     float x1;
@@ -1987,7 +1987,7 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
 
     /* DEBT(REG): constants of the entry block pinned to the temporaries of the original */
     register s32 k1A9 __asm__("$11") = 0x1A9;
-    register s32 k20 __asm__("$13") = 0x20;
+    s32 k20 = 0x20;
     register s32 k7 __asm__("$10") = 7;
 
     pkt = (u8 *)out + 0x30;
@@ -2009,10 +2009,10 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     q64 = *src;
     *(u64 *)(sub + 8) = q64;
     {
-    register float *pa __asm__("$7"); /* DEBT(REG) */
+    float *pa; /* DEBT(REG) */
     r = (float *)((u8 *)out + out->offB);
     {
-        register s32 tA __asm__("$3") = out->offA; /* DEBT(REG) */
+        s32 tA = out->offA; /* DEBT(REG) */
         pa = (float *)((u8 *)out + tA);
         offA = tA;
     }
@@ -2020,28 +2020,22 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
         /* DEBT(REG)/DEBT(ORDER): table pointers in the temporaries of the original, computed in its order
          * (empty asm statements are scheduling barriers) */
         register s32 a8 __asm__("$3") = i << 8;
-        register u32 po __asm__("$5");
+        u32 po;
         register u32 t __asm__("$2");
         register u32 a4 __asm__("$4");
-        register float *ps __asm__("$5");
+        float *ps;
         register float *pc __asm__("$2");
-        __asm__("" : "+r"(a8)); /* DEBT(FAKE): hides the known-zero low bits so the 0xFFF mask is kept */
         po = i << 10;
-        __asm__ volatile("" : "+r"(po));
         t = a8 + 0x400;
         __asm__ volatile("" : "+r"(t));
         f9 = 0.0f;
         __asm__ volatile("" : "+f"(f9));
         a4 = t & 0xFFF;
-        __asm__ volatile("" : "+r"(a4));
         f8 = *(float *)(A + 0x30);
-        __asm__ volatile("" : "+f"(f8));
         a4 <<= 2;
         __asm__ volatile("" : "+r"(a4));
         ps = (float *)((u8 *)_a9f_sin + po);
-        __asm__ volatile("" : "+r"(ps));
         pc = (float *)((u8 *)_a9f_sin + a4);
-        __asm__ volatile("" : "+r"(pc));
         for (j = 0x18; j >= 0; j--) {
             r[0] = *pc;
             r[1] = *ps;
@@ -2061,28 +2055,23 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     }
     }
     {
-        register float g4 __asm__("$f4"); /* DEBT(REG) */
+        float g4; /* DEBT(REG) */
         register float g3 __asm__("$f3"); /* DEBT(REG) */
         /* DEBT(REG): loop invariants and temporaries in the registers of the original */
-        register float *sinb __asm__("$4");
-        register u8 *base __asm__("$5");
+        float *sinb;
+        u8 *base;
         register u32 hi __asm__("$2");
         /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
         /* DEBT(ORDER): empty asm statements keep the statement order of the original */
         MIPS_LUI_HI(hi, eff_sin_t);
-        __asm__ volatile("" : "+r"(hi));
         f9 = *(float *)(B + 0x40);
-        __asm__ volatile("" : "+f"(f9));
         f8 = *(float *)(B + 0x44);
         __asm__ volatile("" : "+f"(f8));
         MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
         __asm__ volatile("" : "+r"(sinb));
         g3 = *(float *)(B + 0x30);
-        __asm__ volatile("" : "+f"(g3));
         i = 0;
-        __asm__ volatile("" : : "r"(i));
         g4 = *(float *)(B + 0x34);
-        __asm__ volatile("" : "+f"(g4));
         __asm__("" : "+r"(offA)); /* DEBT(FAKE): keeps out + offA from being shared across the sections */
         base = (u8 *)out + offA;
         __asm__ volatile("" : "+r"(base));
@@ -2090,9 +2079,9 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
             register s32 a __asm__("$6") = (s32)g3 & 0xFFF;
             float y = sinb[a] * f9;
             float c2, one;
-            register u32 bits __asm__("$2"); /* DEBT(REG) */
+            u32 bits; /* DEBT(REG) */
             {
-                register u32 o __asm__("$2") = i << 4; /* DEBT(REG) */
+                u32 o = i << 4; /* DEBT(REG) */
                 q = (float *)(base + o);
             }
             if (a < 0x800) {
@@ -2102,7 +2091,6 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 n = n / 2;
             }
             n += 0x200;
-            __asm__("" : "+r"(n)); /* DEBT(REG): extra reference so n is allocated before the other temporaries */
             __asm__("" : "+r"(n)); /* DEBT(REG): as above */
             c = sinb[n];
             c2 = c * c;
@@ -2136,19 +2124,15 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
         __asm__ volatile("" : "+r"(q)); /* DEBT(REG) */
         {
             /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
-            register void *z __asm__("$4") = 0;
-            register float a15 __asm__("$f15");
+            void *z = 0;
+            float a15;
             __asm__ volatile("" : "+r"(z));
             a15 = q[6];
-            __asm__ volatile("" : "+f"(a15));
             i = 0;
-            __asm__ volatile("" : : "r"(i));
             {
-                register float a12 __asm__("$f12") = q[0];
-                register float a13 __asm__("$f13");
-                __asm__ volatile("" : "+f"(a12));
+                float a12 = q[0];
+                float a13;
                 a13 = q[2];
-                __asm__ volatile("" : "+f"(a13));
                 deg = _a9f_op_deg_get(z, a12, a13, q[4], a15);
             }
         }
@@ -2202,7 +2186,6 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
             acc += f8;
         }
     }
-    __asm__("" : : "r"(m20)); /* DEBT(REG): extra reference so m20 wins $fp */
     _a9f_func_002B56D8(mtx, m60, m20);
     _a9f_func_002B56D8(mtx, mA0, mtx);
     {
@@ -2264,84 +2247,65 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
             for (i = 0; i < 0x10; i = inext) {
                 /* DEBT(REG): table indices and pointers in the temporaries of the original */
-                register s32 a8 __asm__("$3") = i << 8;
-                register u32 po __asm__("$5");
+                s32 a8 = i << 8;
+                u32 po;
                 register u32 t __asm__("$2");
-                register u32 ia __asm__("$4");
-                register u32 ib __asm__("$3");
-                register u32 ic __asm__("$2");
-                register float *pc0 __asm__("$4");
-                register float *ps0 __asm__("$5");
+                u32 ia;
+                u32 ib;
+                u32 ic;
+                float *pc0;
+                float *ps0;
                 register float *pc1 __asm__("$2");
-                register float *ps1 __asm__("$3");
-                register float c0 __asm__("$f14");
-                register float s0 __asm__("$f13");
-                register float c1 __asm__("$f12");
-                register float s1 __asm__("$f11");
+                float *ps1;
+                float c0;
+                float s0;
+                float c1;
+                float s1;
                 s32 k25 = 0x19; /* DEBT(FAKE): set early and used late so the loop pass still hoists the constant */
-                __asm__("" : "+r"(a8)); /* DEBT(FAKE): hides the known-zero low bits so the 0xFFF masks are kept */
                 /* DEBT(ORDER): empty asm statements keep the statement order of the original */
                 po = i << 10;
-                __asm__ volatile("" : "+r"(po));
                 t = a8 + 0x400;
                 __asm__ volatile("" : "+r"(t));
                 n = i * k25;
                 __asm__ volatile("" : "+r"(n));
                 ia = t & 0xFFF;
-                __asm__ volatile("" : "+r"(ia));
                 ib = a8 + 0x100;
-                __asm__ volatile("" : "+r"(ib));
                 ic = ia + 0x100;
-                __asm__ volatile("" : "+r"(ic));
                 ib &= 0xFFF;
-                __asm__ volatile("" : "+r"(ib));
                 ic &= 0xFFF;
-                __asm__ volatile("" : "+r"(ic));
                 ib <<= 2;
                 __asm__ volatile("" : "+r"(ib));
                 ia <<= 2;
-                __asm__ volatile("" : "+r"(ia));
                 ic <<= 2;
-                __asm__ volatile("" : "+r"(ic));
                 pc0 = (float *)((u8 *)_a9f_sin + ia);
-                __asm__ volatile("" : "+r"(pc0));
                 ps0 = (float *)((u8 *)_a9f_sin + po);
-                __asm__ volatile("" : "+r"(ps0));
                 pc1 = (float *)((u8 *)_a9f_sin + ic);
                 __asm__ volatile("" : "+r"(pc1));
                 ps1 = (float *)((u8 *)_a9f_sin + ib);
-                __asm__ volatile("" : "+r"(ps1));
                 c0 = *pc0;
-                __asm__ volatile("" : "+f"(c0));
                 inext = i + 1;
                 __asm__ volatile("" : "+r"(inext));
                 s0 = *ps0;
-                __asm__ volatile("" : "+f"(s0));
                 f8 = s;
-                __asm__ volatile("" : "+f"(f8));
                 c1 = *pc1;
-                __asm__ volatile("" : "+f"(c1));
                 j = 0;
-                __asm__ volatile("" : : "r"(j));
                 s1 = *ps1;
-                __asm__ volatile("" : "+f"(s1));
                 f9 = 0.0f;
                 for (; j < 0x18; j++) {
                     /* DEBT(REG): temporaries in the registers of the original */
-                    register s32 sh7 __asm__("$4");
+                    s32 sh7;
                     register s32 idx __asm__("$6");
-                    register s32 i26 __asm__("$5");
-                    register s32 i1 __asm__("$2");
-                    register s32 i25 __asm__("$3");
-                    register u64 col __asm__("$2");
-                    register u64 al __asm__("$6");
+                    s32 i26;
+                    s32 i1;
+                    s32 i25;
+                    u64 col;
+                    u64 al;
                     float ax, ay, bx, by, dy;
-                    register float cx2 __asm__("$f1");
-                    register float cy2 __asm__("$f3");
-                    register float dx __asm__("$f0");
-                    register float x __asm__("$f0");
+                    float cx2;
+                    float cy2;
+                    float dx;
+                    float x;
                     float y;
-                    __asm__("" : "+r"(j)); /* DEBT(FAKE): keeps idx from being strength-reduced */
                     idx = n + j;
                     i26 = idx + 0x1A;
                     i1 = idx + 1;
@@ -2362,7 +2326,6 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                          * the second (no instruction writes or reads it); see the header copy at the top */
                         __asm__ volatile("" : "+r"(dd), "=r"(q64)); /* DEBT(ORDER) */
                         dd &= 0xFF;
-                        __asm__ volatile("" : "+r"(dd) : "r"(q64)); /* DEBT(ORDER) */
                         al = (u64)dd << 24;
                     }
                     __asm__ volatile("" : "+r"(al)); /* DEBT(ORDER) */
