@@ -677,7 +677,7 @@ void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
     /* DEBT(REG): the original is one asm block working in fixed registers; every register it names is pinned */
     register u32 v0 __asm__("$2");
     register u32 v1 __asm__("$3");
-    register u32 a0 __asm__("$4");
+    u32 a0;
     register u32 a1 __asm__("$5");
     register u64 a2 __asm__("$6");
     register u64 a3 __asm__("$7");
@@ -685,7 +685,7 @@ void func_002D14D8(u8 *p0, u8 *p1, u8 *p2)
     register u32 t1 __asm__("$9");
     register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
-    register u32 t4 __asm__("$12");
+    u32 t4;
     register u32 t5 __asm__("$13");
     register u32 t6 __asm__("$14");
     register u32 t7 __asm__("$15");
