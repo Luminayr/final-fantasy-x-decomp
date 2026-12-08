@@ -436,7 +436,135 @@ void *func_002B7388(W10PackedResource *resource, int index)
 
 INCLUDE_ASM("build/ee_asm/game/op/op_2B6B50", func_002B73D8);
 
-INCLUDE_ASM("build/ee_asm/game/op/op_2B6B50", func_002B7590);
+typedef struct OpB7590Req {
+    int w0;
+    int w4;
+    s16 h8;
+    int wC;
+    u64 q10;
+    int w18;
+    int w1C;
+    int w20;
+    void *w24;
+    void *w28;
+    int w2C;
+    int w30;
+    int w34;
+    u64 q38;
+    int w40;
+    int w44;
+    u8 pad48[0x28];
+} OpB7590Req;
+
+extern float D_004F4304;
+extern float D_004F4310[4];
+extern float D_004F4324;
+extern float D_004F4330[4];
+extern float D_004F4344;
+extern float D_004F4350[4];
+extern float D_004F4364;
+extern float D_004F4370[4];
+extern float D_007641B0[16];
+extern u8 D_00764230[];
+extern u_long128 D_004F4250[];
+extern u8 D_004F4210[];
+double _b7590_cos(double) __asm__("func_002E8278");
+double _b7590_sin(double) __asm__("func_002E7B28");
+void func_002DD900(void *, void *, void *, int);
+void _b7590_func_002B2A80(void *, int, int, int) __asm__("func_002B2A80");
+void _b7590_func_002DCF48(int, int) __asm__("func_002DCF48");
+void _b7590_func_002C9B78(int, void *) __asm__("func_002C9B78");
+
+#define B7590_RAD(a) ((a) * 3.1415920257568359375f * 0.00048828125f)
+
+void func_002B7590(int a0, int a1, int a2, void *a3, int a4)
+{
+    u8 pad[0x80]; /* DEBT(FAKE): unused 0x80 bytes of frame below the request block */
+    OpB7590Req req;
+    float *m;
+    u8 *q;
+    u_long128 *src;
+    int i;
+    float r;
+    /* m is deliberately reused for the matrix and then the packet, as the original does (one register, $s2) */
+    float *v0 = D_004F4310;
+    float *v1 = D_004F4330;
+    float *v3;
+    float *v2;
+
+    v2 = D_004F4350;
+    v3 = D_004F4370;
+    m = D_007641B0;
+
+    v0[0] = _b7590_cos(B7590_RAD(D_004F4304)) * 40.0;
+    v0[1] = 0.0f;
+    v0[2] = _b7590_sin(B7590_RAD(D_004F4304)) * 40.0;
+    v1[0] = 0.0f;
+    v1[1] = _b7590_cos(B7590_RAD(D_004F4324)) * 40.0;
+    v1[2] = _b7590_sin(B7590_RAD(D_004F4324)) * 40.0;
+    v2[0] = _b7590_cos(B7590_RAD(D_004F4344)) * 0.0;
+    v2[1] = _b7590_cos(B7590_RAD(D_004F4344)) * 40.0;
+    r = _b7590_sin(B7590_RAD(D_004F4344)) * 40.0;
+    v2[2] = r;
+    v3[0] = _b7590_cos(B7590_RAD(D_004F4364)) * 50.0;
+    v3[1] = _b7590_sin(B7590_RAD(D_004F4364)) * 80.0;
+    r = _b7590_sin(B7590_RAD(D_004F4364)) * 80.0;
+    v3[2] = r;
+
+    m[0] = -v0[0];
+    m[1] = -v0[1];
+    m[2] = -v0[2];
+    m[3] = 1.0f;
+    m[4] = -v1[0];
+    m[5] = -v1[1];
+    m[6] = -v1[2];
+    m[7] = 1.0f;
+    m[8] = -v2[0];
+    m[9] = -v2[1];
+    m[10] = -v2[2];
+    m[11] = 1.0f;
+    m[12] = -v3[0];
+    m[13] = -v3[1];
+    m[14] = -v3[2];
+    m[15] = 1.0f;
+    m = (float *)D_00764230;
+    *(u64 *)((u8 *)m + 0x10) = 0x3003400000008004ULL;
+    *(u64 *)((u8 *)m + 0x18) = 0x441;
+    q = (u8 *)m + 0x20;
+    func_002DD900((u8 *)m + 0x30, a3, v0, 0);
+    func_002DD900((u8 *)m + 0x60, a3, v1, 0);
+    func_002DD900((u8 *)m + 0x90, a3, v2, 0);
+    func_002DD900((u8 *)m + 0xC0, a3, v3, 0);
+    src = D_004F4250;
+    for (i = 3; i >= 0; i--) {
+        *(u_long128 *)(q + 0x20) = *(u_long128 *)(q + 0x10);
+        __asm__("" : : "r"(q)); /* DEBT(ORDER): keeps the copy ahead of the loads */
+        *(s32 *)(q + 0x10) -= 0x100;
+        *(s32 *)(q + 0x14) -= 0x80;
+        *(s32 *)(q + 0x20) += 0x100;
+        *(s32 *)(q + 0x24) += 0x80;
+        *(u_long128 *)q = *src++;
+        q += 0x30;
+    }
+    _b7590_func_002B2A80((u8 *)m, (q - (u8 *)m) / 16, 0, 0);
+    _b7590_func_002DCF48(a2, a2);
+    req.w0 = 0x41C;
+    req.w4 = a4;
+    req.h8 = 0x88;
+    req.wC = 0;
+    req.w18 = 0x80808080;
+    req.w1C = 0x40404040;
+    req.w44 = a1;
+    req.w20 = a1;
+    req.w24 = D_004F4210;
+    req.w28 = D_007641B0;
+    req.w2C = a2;
+    req.w34 = 0x6C00000;
+    req.q38 = 0;
+    req.w40 = 0;
+    _b7590_func_002C9B78(a0, &req);
+}
+
 
 void op_md_draw_map_test(int a, int b, int c)
 {
