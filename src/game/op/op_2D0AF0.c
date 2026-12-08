@@ -301,7 +301,7 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
     {
         /* DEBT(REG): the original is one asm block working in fixed scratch registers */
         register u32 scratch __asm__("$4");
-        register u32 v0 __asm__("$2");
+        u32 v0;
         register u32 v1 __asm__("$3");
         register u32 n __asm__("$8");
         register u8 *src __asm__("$9");
@@ -327,7 +327,6 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
         VU0_LQC2(18, 0xE0, w);
         VU0_LQC2(19, 0xF0, w);
         v0 = *(volatile u8 *)(a1 + 0x4C);
-        ORD_0F58(v0);
         v1 = *(volatile u8 *)(a1 + 0x4C);
         MMI_OP3("pextlw", v0, v1, v0);
         v1 = 0x3C000000;
@@ -337,9 +336,7 @@ void func_002D0F58(u8 *a0, u8 *a1, u8 *a2)
         VU0_OP("vmulx.xyzw $vf11, $vf11, $vf31x");
         VU0_OP("vsub.xyzw $vf10, $vf10, $vf10");
         n = *(u16 *)(a0 + 0x14);
-        ORD_0F58(n);
         src = *(u8 **)(a1 + 0x3C);
-        ORD_0F58(src);
         dst = *(u8 **)(a2 + 0x390);
     loop:
         VU0_LQC2(30, 0x0, src);
