@@ -1194,7 +1194,115 @@ void func_002746F0(char *base, ScriptCtx *ctx) {
     }
 }
 
-INCLUDE_ASM("build/ee_asm/game/particle/eiProg/pppYanagi", func_00274740);
+/* op1_md_draw parameter block as this function fills it (same layout as Draw272A28). DEBT(FAKE): x34 is an integer and
+ * x3C a pointer here; the field types decide which loads the scheduler may move across the stores. */
+typedef struct {
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ s32 x04;
+    /* 0x08 */ u16 x08;
+    /* 0x0A */ u8 x0A;
+    /* 0x0B */ u8 pad0B;
+    /* 0x0C */ u32 x0C;
+    /* 0x10 */ s32 x10;
+    /* 0x14 */ s32 x14;
+    /* 0x18 */ u8 col[4];
+    /* 0x1C */ u32 x1C;
+    /* 0x20 */ void *x20;
+    /* 0x24 */ void *x24;
+    /* 0x28 */ void *x28;
+    /* 0x2C */ void *x2C;
+    /* 0x30 */ void *x30;
+    /* 0x34 */ u32 x34;
+    /* 0x38 */ u32 x38;
+    /* 0x3C */ void *x3C;
+    /* 0x40 */ u32 x40;
+    /* 0x44 */ void *x44;
+} Draw274740;
+
+/* DEBT(FAKE): the simulation handle read through a union (alias set 0), so that the load stays behind the stores */
+typedef union {
+    void *p;
+    u32 u;
+} Sim274740;
+
+void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
+{
+    float mat[16] __attribute__((aligned(16)));
+    Work274350 *w;
+    u8 *mdl;
+    Draw274740 *draw;
+    u32 bcc;
+    u32 v90;
+    void *sim;
+
+    w = (Work274350 *)(base + (ctx->info->slot[2] + 0xA0));
+    if (*(u32 *)(k + 4) == 0xFFFF) {
+        return;
+    }
+    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)(k + 4) << 3) + 7];
+    if (mdl == 0) {
+        return;
+    }
+    if (w->p1C == 0) {
+        if (func_00274350((u8 *)base, k, w) == 0) {
+            return;
+        }
+    }
+    if (D_006A3BC4 == 0) {
+        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
+            w->f04 += *(float *)(k + 0x08);
+            w->f08 += *(float *)(k + 0x0C);
+            w->f0C += *(float *)(k + 0x10);
+            w->f10 += *(float *)(k + 0x14);
+            w->f14 += *(float *)(k + 0x18);
+            w->f18 += *(float *)(k + 0x1C);
+        }
+        w->f08 += w->f0C;
+        w->f04 += w->f08;
+        w->f14 += w->f18;
+        w->f10 += w->f14;
+        w->f04 = (float)func_002E8D40((double)w->f04, 32768.0);
+        w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+    }
+    draw = (Draw274740 *)func_00198860(w->p00);
+    MMI_MUL_COLOR(draw->col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    if (draw->col[3] == 0) {
+        return;
+    }
+    draw->x04 = D_00303550;
+    if (k[0x20] == 0xFF) {
+        draw->x08 = *(u16 *)(mdl + 0x16);
+    } else {
+        draw->x08 = *(u16 *)(k + 0x20);
+    }
+    draw->x0A = 0;
+    draw->x0C = 0;
+    draw->x10 = (s32)(w->f04 * 65536.0f);
+    draw->x14 = (s32)(w->f10 * 65536.0f);
+    if (k[0x75] != 0) {
+        draw->x30 = mat;
+        func_002DCE38(mat, D_006A39B0, base + 0x10);
+    } else {
+        draw->x30 = 0;
+    }
+    draw->x1C = 0;
+    /* DEBT(ORDER): the two integer values are read before the stores (as arguments of an inline setter would be) */
+    bcc = *(u32 *)&D_006A3BCC;
+    v90 = *(u32 *)(base + 0x90);
+    draw->x34 = bcc;
+    draw->x38 = v90;
+    draw->x3C = *(void **)(base + 0x94);
+    draw->x2C = base + 0x10;
+    sim = ((Sim274740 *)w)->p;
+    draw->x44 = 0;
+    draw->x40 = 0;
+    draw->x20 = base + 0x50;
+    draw->x24 = D_006A3B70;
+    draw->x28 = D_006A3B30;
+    func_00198690(sim);
+    D_006A3BCC = op1_md_draw(mdl, draw);
+}
+
 
 void func_00274A30(char *m, void *k, void *buf, int a) {
     float *out = (float *)m;

@@ -37,6 +37,8 @@
 #define MIPS_ADDIU0(d, imm) __asm__ volatile("addiu %0, $0, " #imm : "=r"(d))
 /* ori d, $0, imm with d also an input (keeps a preceding write to d alive) */
 #define MIPS_ORI0(d, imm) __asm__ volatile("ori %0, $0, " #imm : "+r"(d))
+/* ori d, $0, imm as an instruction of its own: a constant load that stays where it is written */
+#define MIPS_ORI0_OUT(d, imm) __asm__ volatile("ori %0, $0, " #imm : "=r"(d))
 /* FPU -> GPR raw bit move (mfc1): lets the float constant be moved to a GPR before the first VU0 macro, as in the original code */
 #define MIPS_MFC1(v, f) __asm__ volatile("mfc1 %0, %1" : "=r"(v) : "f"(f))
 /* same with $zero as the first source: MMI_OP3Z("pextlh", d, b) is `pextlh d, $0, b` */
@@ -109,6 +111,9 @@
 #define MIPS_ASM_SB(v, off, p) __asm__ volatile("sb %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
 #define MIPS_ASM_ADDIU(v, imm) __asm__ volatile("addiu %0, %0, " #imm : "+r"(v))
 #define MIPS_ASM_DSLL(v, sa) __asm__ volatile("dsll %0, %0, " #sa : "+r"(v))
+/* dsll d, s, sa as an instruction of its own (a C shift would be moved into the delay slot of the branch before it) */
+#define MIPS_ASM_DSLL_TO(d, s, sa) __asm__ volatile("dsll %0, %1, " #sa : "=r"(d) : "r"(s))
+#define MIPS_ASM_DSRL(v, sa) __asm__ volatile("dsrl %0, %0, " #sa : "+r"(v))
 /* DEBT(FAKE): the two halves of a symbol address as separate instructions (`lui d, %hi(sym)` / `addiu d, s, %lo(sym)`),
  * for places where the original keeps the high part in another register than the compiler would choose.
  * Not volatile: the scheduler may place other instructions between them, as in the original. */
@@ -133,6 +138,8 @@
 /* `sq v, off(p)` of a 128-bit register value as a volatile statement (one instruction; stays in place between other
  * asm statements and out of branch delay slots) */
 #define MMI_SQV(v, off, p) __asm__ volatile("sq %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+/* lq d, off(p) as an instruction of its own, the load counterpart of MMI_SQV */
+#define MMI_LQV(d, off, p) __asm__ volatile("lq %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
 /* second explicit `nop` of a pair (same encoding, spelled `sll $0, $0, 0`): the compiler folds two adjacent identical
  * `asm volatile("nop")` statements into one */
 #define MIPS_NOP_B() __asm__ volatile("sll $0, $0, 0")
@@ -181,6 +188,8 @@
 #define VU0_SQC2_NR(vf, off, p) \
     __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
 #define VU0_OP_NR(s) __asm__ volatile(".set noreorder\n\t" s "\n\t.set reorder")
+/* or d, d, v kept in front of the branch that follows it (the same reason as VU0_OP_NR) */
+#define MIPS_ASM_OR_NR(d, v) __asm__ volatile(".set noreorder\n\tor %0, %0, %1\n\t.set reorder" : "+r"(d) : "r"(v))
 
 /* Tier 1.5 (docs/ASM_POLICY.md): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
  * Straight-line; the three pointers are compiler-chosen registers. */
@@ -424,5 +433,57 @@
         "psubsw %0, $9, $8\n\tpmulth %0, %0, %3\n\tpsrlw %0, %0, 7\n\tpaddsw %0, %0, $8\n\t" \
         "ppacb %0, $0, %0\n\tppacb %0, $0, %0" \
         : "=r"(x) : "0"(x), "r"(y), "r"(fac) : "$8", "$9")
+/* Tier 1.5: one step of the s16 point-list morph, out[0..2] = a + (b - a) * t with t in $vf6x (set by the caller);
+ * advances the three pointers by one point (6 bytes).  Straight-line; the pointers are compiler-chosen.
+ * DEBT(FAKE): as in the original block, the pointers are listed as inputs although the block advances them (as in/out
+ * operands they count as loop-modified registers and get other callee-saved registers).  They must be variables that
+ * hold nothing else and are only used by this block inside the loop.
+ * DEBT(REG): scratch registers are $t0..$t2 as in the original block, whose second pextlw of each triple also reads $t3
+ * as it happens to be (its result is not used). */
+#define VU0_MORPH_S16_POINT(out, a, b) \
+    __asm__ volatile( \
+        "lh $8, 0(%1)\n" \
+        "lh $9, 2(%1)\n" \
+        "lh $10, 4(%1)\n" \
+        "pextlw $8, $10, $8\n" \
+        "pextlw $10, $11, $9\n" \
+        "pextlw $8, $9, $8\n" \
+        "qmtc2.ni $8, $vf4\n" \
+        "vitof0.xyz $vf4, $vf4\n" \
+        "lh $8, 0(%2)\n" \
+        "lh $9, 2(%2)\n" \
+        "lh $10, 4(%2)\n" \
+        "pextlw $8, $10, $8\n" \
+        "pextlw $10, $11, $9\n" \
+        "pextlw $8, $9, $8\n" \
+        "qmtc2.ni $8, $vf5\n" \
+        "vitof0.xyz $vf5, $vf5\n" \
+        "vsub.xyz $vf5, $vf5, $vf4\n" \
+        "vmulx.xyz $vf5, $vf5, $vf6x\n" \
+        "addi %1, %1, 6\n" \
+        "addi %2, %2, 6\n" \
+        "vadd.xyz $vf5, $vf5, $vf4\n" \
+        "vftoi0.xyz $vf5, $vf5\n" \
+        "qmfc2.ni $8, $vf5\n" \
+        "sh $8, 0(%0)\n" \
+        "prot3w $8, $8\n" \
+        "sh $8, 2(%0)\n" \
+        "prot3w $8, $8\n" \
+        "sh $8, 4(%0)\n" \
+        "addi %0, %0, 6" \
+        : : "r"(out), "r"(a), "r"(b) : "$8", "$9", "$10", "memory")
+
+/* Tier 1.5: one pseudo-random float from the VU0 random number generator: R ^= -1 (reseed step), then
+ * out = next(R) + (float)-1, i.e. [1, 2) - 1 = [0, 1).  Straight-line; scratch $t0 as in the original block. */
+#define VU0_RAND_UNIT(out) \
+    __asm__ volatile( \
+        "addi $8, $0, -1\n" \
+        "qmtc2.ni $8, $vf2\n" \
+        "vrxor R, $vf2x\n" \
+        "vitof0.x $vf2, $vf2\n" \
+        "vrnext.x $vf1, R\n" \
+        "vadd.x $vf1, $vf1, $vf2\n" \
+        "qmfc2.ni %0, $vf1" \
+        : "=r"(out) : : "$8")
 
 #endif /* VU0_H */
