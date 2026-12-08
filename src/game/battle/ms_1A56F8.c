@@ -1796,7 +1796,108 @@ void func_001AA3A8(void) {
     ms_effect_camera_flag = 0;
 }
 
-INCLUDE_ASM("build/ee_asm/game/battle/ms_1A56F8", MsScreenProcess);
+extern void _sp_func_001AB838(void *s, void *out, float t) __asm__("func_001AB838");
+extern void _sp_func_001ACCB0(void *a, void *scr) __asm__("func_001ACCB0");
+extern void _sp_func_001ACB48(void *a, void *b, void *c, void *d, float f) __asm__("func_001ACB48");
+extern float _sp_D_0065FDF0 __asm__("D_0065FDF0");
+extern Rec142F0 *_sp_ms_screen_now __asm__("ms_screen_now");
+extern Unk314840 *_sp_ms_camera_now __asm__("ms_camera_now");
+typedef struct ScrFocus { u8 pad0[0xD0]; s32 fD0, fD4, fD8; } ScrFocus; /* DEBT(TYPE): focus ids of Rec142F0 (fD0, padD4) */
+#define SCRF ((ScrFocus *)_sp_ms_screen_now)
+int MsCameraMoveCalc(int is_ang, float *cur, R2Fade *fade, float start);
+
+int MsScreenProcess(int idx)
+{
+    Rec142F0 *p;
+    int c;
+    int i;
+    int j;
+    float *cur;
+    float *oth;
+    float *v60;
+    float (*tgt)[4];
+
+    if (idx >= 3) {
+        return 1;
+    }
+    p = &ms_screen[idx];
+    if (p->fC0 == 0) {
+        goto none;
+    }
+    c = p->fC1;
+    func_001A65E0(c);
+    _sp_ms_screen_now = p;
+    _sp_ms_camera_now = &D_00314840[c];
+    for (i = 0; i < 2; i++) {
+        cur = p->f40[i];
+        oth = p->f40[1 - i];
+        v60 = (float *)(p->pad60 + i * 16);
+        MMI_COPY_LQ_T0(cur, p->f80[i]);
+        MMI_COPY_SQ_T0(cur);
+        v60[0] = (oth[2] - (float)D_00314250) * 0.5f;
+        v60[1] = (oth[3] - (float)D_00314254) * 0.5f;
+        /* DEBT(ORDER): the target table address is formed here (hoisted out of the loop by the compiler) */
+        tgt = (float (*)[4])p->padA0;
+        if (p->fC2[i] != 0) {
+            switch (p->fC2[i]) {
+            case 1:
+                cur[2] = oth[2];
+                cur[3] = oth[3];
+                break;
+            case 2:
+                v60[0] = 0.0f;
+                v60[1] = 0.0f;
+                MMI_COPY_LQ_T0(cur, oth);
+                MMI_COPY_SQ_T0(cur);
+                break;
+            }
+        }
+        for (j = 0; j < 4; j++) {
+            MsCameraMoveCalc(0, &p->f40[i][j], (R2Fade *)&p->sl[i][j], tgt[i][j]);
+        }
+        if (p->fC2[i] == 3) {
+            cur[0] += ((float)D_00314250 - cur[2]) * 0.5f;
+            cur[1] += ((float)D_00314254 - cur[3]) * 0.5f;
+        }
+    }
+    for (j = 0; j < 2; j++) {
+        if (*(u8 *)&p->e16C[j] != 0) {
+            float *q; /* DEBT(CAST): w30[j], with the shake value at +0x12C and its step at +0x134 */
+            _sp_func_001AB838(&p->e16C[j], q = (float *)&p->w30[j], q[75]);
+            q[75] += q[77];
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        cur = p->f40[i];
+        v60 = (float *)(p->pad60 + i * 16);
+        for (j = 0; j < 4; j++) {
+            cur[j] = (float)(int)cur[j];
+        }
+        v60[0] = (float)(int)v60[0];
+        v60[1] = (float)(int)v60[1];
+    }
+    if (ms_effect_camera_flag != 0) {
+        _sp_func_001ACCB0(D_00314260, p);
+        _sp_func_001ACB48(D_003142A0, &D_0065FE00, &D_0065FE10, &D_0065FE20, _sp_D_0065FDF0);
+    } else if (D_003142E0 == 0) {
+        _sp_func_001ACCB0(D_00314260, p);
+        _sp_func_001ACB48(D_003142A0, &_sp_ms_camera_now->rec[1].v10, &_sp_ms_camera_now->rec[0].v10, _sp_ms_camera_now, ((Unk317120 *)_sp_ms_camera_now)->fC98);
+    }
+    if (_sp_ms_camera_now->wCB0 != 0) {
+        if (SCRF->fD0 != _sp_ms_camera_now->wCB4 || SCRF->fD4 != _sp_ms_camera_now->wCB8[0] || SCRF->fD8 != _sp_ms_camera_now->wCB8[1]) {
+            SCRF->fD0 = _sp_ms_camera_now->wCB4;
+            SCRF->fD4 = _sp_ms_camera_now->wCB8[0];
+            SCRF->fD8 = _sp_ms_camera_now->wCB8[1];
+            Sg_SetFocus(0, SCRF->fD4);
+            Sg_SetFocus(1, SCRF->fD8);
+            Sg_EnFocus(SCRF->fD0);
+        }
+    }
+    return 0;
+none:
+    return -1;
+}
+
 
 void MsSetScreenInfo(u32 idx, int a, int b) {
     if (idx < 3) {
