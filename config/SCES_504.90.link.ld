@@ -712,9 +712,13 @@ SECTIONS
         . = 0x56d100 - 0x568f00;
         build/src/game/yi/yi_187260.c.o(.rodata)
         . = 0x56d120 - 0x568f00;
-        build/src/game/yi/yi_187260.c.o(.rodata.jtbl_0056D120)
+        build/src/game/yi/yi_187260.c.o(.rodata.cjt0)
         . = 0x56d140 - 0x568f00;
         build/asm/data/rodata/piece_0056D140.s.o(.rodata)
+        . = 0x56d150 - 0x568f00;
+        build/src/game/yi/yi_188D98.c.o(.rodata)
+        . = 0x56d190 - 0x568f00;
+        build/asm/data/rodata/piece_0056D190.s.o(.rodata)
         . = 0x56d1b0 - 0x568f00;
         build/src/game/yi/yi_18B680.c.o(.rodata.cjt0)
         . = 0x56d1d0 - 0x568f00;
@@ -1490,3 +1494,11 @@ D_00578BB0 = 0x578bb0;
 D_00578BB8 = 0x578bb8;
 D_00573A28 = 0x573a28;
 D_00573A30 = 0x573a30;
+D_0056D150 = 0x56d150;
+D_0056D158 = 0x56d158;
+D_0056D160 = 0x56d160;
+D_0056D168 = 0x56d168;
+D_0056D170 = 0x56d170;
+D_0056D178 = 0x56d178;
+D_0056D180 = 0x56d180;
+D_0056D188 = 0x56d188;

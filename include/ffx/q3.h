@@ -145,7 +145,9 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     s32 w9F1E4;
     struct Q3Ent *p9F1E8;
     struct Q3Ent *p9F1EC;
-    u8 pad_9F1F0[0xF18];
+    u8 pad_9F1F0[0x8];
+    u32 w9F1F8;
+    u8 pad_9F1FC[0xF0C];
     u32 wA0108;   /* count of grp */
     Q3Grp grp[64]; /* DEBT(PADDING): count guessed */
     u8 pad_BC90C[0x204];
@@ -169,7 +171,9 @@ typedef struct Sys597F00 { /* DEBT(NAME): named after D_00597F00; large object, 
     u8 pad_BCB74[0x426C];
     u32 wC0DE0;
     float fC0DE4;
-    u8 pad_C0DE8[0x10];
+    float fC0DE8;
+    float fC0DEC;
+    u8 pad_C0DF0[0x8];
     float fC0DF8;
     float fC0DFC;
     float fC0E00;
