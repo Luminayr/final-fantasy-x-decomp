@@ -631,7 +631,351 @@ void func_002A8460(EntList *l, int n, int c, int d)
     l->p1C = l->p18 + n;
 }
 
-INCLUDE_ASM("build/ee_asm/game/op/opu/opu_2A6FE8", op_2point_shadow);
+typedef struct {
+    u_long128 a;
+    u_long128 b;
+} Op2PointEnt;
+
+typedef struct {
+    u16 n0;
+    u16 n2;
+    u16 n4;
+    u16 n6;
+    s16 n8;
+    s16 nA;
+    u8 padC[0xC];
+    Op2PointEnt *p18;
+    u8 *p1C;
+    Op2PointEnt ent[1];
+} Op2Point;
+
+void _o2p_spline_xyz_table(void *tbl, void *pts, int n) __asm__("op_spline_xyz_table");
+void _o2p_spline_xyz(void *out, float t, void *pts, void *tbl, int n) __asm__("op_spline_xyz");
+
+/* DEBT(REG): keeps a pinned temporary in its register without acting as a scheduling barrier */
+#define NV(x) __asm__("" : "+r"(x))
+#define S0 ((s16)s->n0)
+#define S2 ((s16)s->n2)
+#define S4 ((s16)s->n4)
+#define S6 ((s16)s->n6)
+
+void op_2point_shadow(void *a0, void *a1, void *a2)
+{
+    Op2Point *s = (Op2Point *)a0;
+    u8 *e = (u8 *)s + 0x20;
+    s16 n2 = s->n2;
+    s16 n0 = s->n0;
+
+    e += (s16)(n0 % n2) << 5;
+    MMI_ASM_LQ(2, 0, a1);
+    MMI_ASM_SQ(2, 0, e);
+    MMI_ASM_LQ(2, 0, a2);
+    MMI_ASM_SQ(2, 0x10, e);
+    s->n8 = 0;
+    ((float *)e)[7] = 1.0f;
+    ((float *)e)[3] = 1.0f;
+    if (n0 != 0) {
+        int size = n2 << 5;
+        u_long128 *buf = (u_long128 *)func_002B3888(size);
+        int n;
+        float *tbl;
+        register int k __asm__("$5");
+        register int idx __asm__("$6");
+        register u_long128 *dst __asm__("$7");
+        register int i __asm__("$17");
+        float t, dt;
+        u8 *out;
+        /* DEBT(REG): everything below is pinned to the original registers; volatile empty asm statements fix the
+         * statement order where the scheduler would otherwise choose another one */
+        register u32 u2 __asm__("$6");
+        register u32 u0 __asm__("$9");
+        register u32 w0 __asm__("$5");
+        u16 u4, u6;
+        int c0, c2, c6;
+
+        c0 = S0;
+        c2 = S2;
+        c6 = S6;
+        n = c0 + 1;
+        {
+            register int sh __asm__("$3") = c2 << 4;
+            register int lt2 __asm__("$4") = c0 < c2;
+            register int lt6 __asm__("$5");
+            __asm__ volatile("" : "+r"(sh), "+r"(lt2));
+            u2 = s->n2;
+            lt6 = c0 < c6;
+            u0 = s->n0;
+            __asm__ volatile("" : "+r"(u0), "+r"(sh), "+r"(lt2), "+r"(lt6), "+r"(u2));
+            tbl = (float *)((u8 *)buf + sh);
+            if (!lt2) {
+                n = c2;
+            }
+            if (!lt6) {
+                register int r __asm__("$2");
+                __asm__ volatile("" : "+r"(lt6));
+                r = c0 % c6;
+                NV(r);
+                k = r + 1;
+            } else {
+                k = 1;
+            }
+        }
+        {
+            /* DEBT(REG): the count lives in $t0 and is narrowed again at every use (the empty asm statement in the
+             * loop keeps the compiler from hoisting the narrowing) */
+            register u32 cnt __asm__("$8") = u2;
+            register int prod __asm__("$4");
+            register int tt __asm__("$2");
+            register int pos __asm__("$3");
+            register int et __asm__("$5");
+            __asm__ volatile("" : "+r"(cnt));
+            prod = S4;
+            __asm__ volatile("" : "+r"(prod));
+            tt = u0 - cnt;
+            pos = -1;
+            __asm__ volatile("" : "+r"(pos), "+r"(prod), "+r"(tt));
+            prod = k * prod;
+            __asm__ volatile("" : "+r"(prod));
+            tt += 1;
+            tt <<= 16;
+            __asm__ volatile("" : "+r"(tt));
+            dst = buf;
+            __asm__ volatile("" : "+r"(dst));
+            idx = tt >> 16;
+            __asm__ volatile("" : "+r"(idx));
+            et = cnt << 16;
+            __asm__ volatile("" : "+r"(idx), "+r"(prod), "+r"(et));
+            pos = pos < idx;
+            i = 0;
+            __asm__ volatile("" : "+r"(pos), "+r"(i));
+            s->nA = prod;
+            if (!pos) {
+                idx = 0;
+            }
+            /* DEBT(FAKE): for (i = 0; i < (s16)cnt; i++) with the entry test spelled out */
+            if (et > 0) {
+                do {
+                    register int sc __asm__("$4");
+                    __asm__ volatile("" : "+r"(cnt));
+                    sc = (s16)cnt;
+                    {
+                        register int t2 __asm__("$2") = (idx % sc) << 16;
+                        idx = t2 >> 16;
+                    }
+                    {
+                        u8 *src = (u8 *)&s->p18[idx];
+                        register int nx __asm__("$3");
+                        MMI_ASM_LQ_NM(2, 0, src);
+                        MMI_ASM_SQ_NM(2, 0, dst);
+                        nx = idx + 1;
+                        idx = (s16)nx;
+                    }
+                    i++;
+                    sc = i < sc;
+                    dst++;
+                    if (!sc) {
+                        break;
+                    }
+                } while (1);
+            }
+        }
+        _o2p_spline_xyz_table(tbl, buf, n);
+        {
+            register int d6 __asm__("$2");
+            register int d0 __asm__("$3");
+            register u8 *base __asm__("$3");
+            register int rem2 __asm__("$6");
+            register int rem __asm__("$4");
+            register int c4 __asm__("$7");
+            register int pr __asm__("$2");
+
+            d6 = S6;
+            d0 = S0;
+            rem = d0 % d6;
+            NV(rem);
+            t = tbl[n - 2];
+            c4 = S4;
+            dt = 1.0f - t;
+            base = s->p1C;
+            w0 = s->n0;
+            rem <<= 16;
+            rem2 = rem >> 16;
+            NV(rem2);
+            pr = rem2 * c4;
+            NV(pr);
+            pr <<= 5;
+            out = base + pr;
+            if (dt == 0.0f) {
+                dt = 1e-11f;
+            }
+            i = 1;
+            dt /= (float)c4;
+            t += dt;
+            /* DEBT(FAKE): for (i = 1; i <= s->n4; i++) spelled as if/do-while so that the reload of n0 after the
+             * loop stays on the loop path only */
+            if (c4 > 0) {
+                do {
+                    _o2p_spline_xyz(out, t, buf, tbl, n);
+                    i++;
+                    t += dt;
+                    ((float *)out)[3] = 1.0f;
+                    out += 0x20;
+                } while (i <= S4);
+                w0 = s->n0;
+            }
+        }
+        {
+            register u32 cnt __asm__("$8") = s->n2;
+            register int pos __asm__("$2");
+            register int tt __asm__("$3");
+            register int et __asm__("$4");
+            pos = -1;
+            dst = buf;
+            i = 0;
+            tt = w0 - cnt;
+            et = cnt << 16;
+            __asm__ volatile("" : "+r"(et), "+r"(tt), "+r"(pos));
+            tt += 1;
+            tt <<= 16;
+            idx = tt >> 16;
+            __asm__ volatile("" : "+r"(idx));
+            pos = pos < idx;
+            if (!pos) {
+                idx = 0;
+            }
+            if (et > 0) {
+                do {
+                    register int sc __asm__("$4");
+                    __asm__ volatile("" : "+r"(cnt));
+                    sc = (s16)cnt;
+                    {
+                        register int t2 __asm__("$2") = (idx % sc) << 16;
+                        idx = t2 >> 16;
+                    }
+                    {
+                        u8 *src = (u8 *)&s->p18[idx];
+                        register int nx __asm__("$3");
+                        MMI_ASM_LQ_NM(2, 0x10, src);
+                        MMI_ASM_SQ_NM(2, 0, dst);
+                        nx = idx + 1;
+                        idx = (s16)nx;
+                    }
+                    i++;
+                    sc = i < sc;
+                    dst++;
+                    if (!sc) {
+                        break;
+                    }
+                } while (1);
+            }
+        }
+        _o2p_spline_xyz_table(tbl, buf, n);
+        {
+            register int d6 __asm__("$2");
+            register int d0 __asm__("$3");
+            register u8 *base __asm__("$3");
+            register int rem2 __asm__("$6");
+            register int rem __asm__("$4");
+            register int c4 __asm__("$7");
+            register int pr __asm__("$2");
+            register u32 w6 __asm__("$9");
+            register u32 w4 __asm__("$8");
+            int more; /* loop exit flag */
+
+            d6 = S6;
+            d0 = S0;
+            rem = d0 % d6;
+            NV(rem);
+            /* DEBT(ORDER): the repeated NV() statements only lengthen the dependency chains of these loads so that the
+             * scheduler issues them in the original order (lh n4 before the table load; n0/n6 before the compare) */
+            c4 = S4;
+            NV(c4);
+            NV(c4);
+            NV(c4);
+            t = tbl[n - 2];
+            dt = 1.0f - t;
+            base = s->p1C;
+            w0 = s->n0;
+            NV(w0);
+            NV(w0);
+            NV(w0);
+            w6 = s->n6;
+            NV(w6);
+            NV(w6);
+            NV(w6);
+            w4 = s->n4;
+            rem <<= 16;
+            rem2 = rem >> 16;
+            NV(rem2);
+            pr = rem2 * c4;
+            NV(pr);
+            pr <<= 5;
+            out = base + pr;
+            out += 0x10;
+            if (dt == 0.0f) {
+                dt = 1e-11f;
+            }
+            i = 1;
+            dt /= (float)c4;
+            t += dt;
+            /* DEBT(FAKE): see above */
+            if (c4 > 0) {
+                do {
+                    _o2p_spline_xyz(out, t, buf, tbl, n);
+                    i++;
+                    t += dt;
+                    ((float *)out)[3] = 1.0f;
+                    out += 0x20;
+                    /* DEBT(FAKE): n4 is read again (unsigned) right before the loop branch */
+                    more = S4 < i;
+                    w4 = s->n4;
+                } while (!more);
+                w0 = s->n0;
+                w6 = s->n6;
+            }
+            {
+                register int q __asm__("$2");
+                register int x6 __asm__("$3");
+                register int x0 __asm__("$4");
+                register int kk __asm__("$5");
+                q = w0 << 16;
+                NV(q);
+                x6 = w6 << 16;
+                NV(x6);
+                x0 = q >> 16;
+                NV(x0);
+                x6 >>= 16;
+                NV(x6);
+                {
+                    register int lt __asm__("$2") = x0 < x6;
+                    NV(lt);
+                    kk = x0;
+                    if (!lt) {
+                        kk = x6;
+                        /* DEBT(ORDER): keeps the branch form of the minimum */
+                        __asm__ volatile("" : "+r"(kk));
+                    }
+                }
+                __asm__ volatile("");
+                {
+                    register int x4 __asm__("$2") = w4 << 16;
+                    NV(x4);
+                    x4 >>= 16;
+                    NV(x4);
+                    x4 = kk * x4;
+                    NV(x4);
+                    s->n8 = x4;
+                }
+            }
+        }
+        func_002B39C0(size);
+    }
+    s->n0++;
+    if (S0 >= 0x1000) {
+        s->n0 = s->n2 + S0 % S2;
+    }
+}
+
 
 void op_unit_m(void *m);
 void func_002B58B0(void *dst, void *mat, void *src);
