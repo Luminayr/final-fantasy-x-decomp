@@ -100,6 +100,9 @@
     __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
 #define VU0_LQC2_IN3(vf, n, a, b, c) \
     __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c) : "memory")
+/* same for sqc2: the single `sqc2 $vf, 0(<operand n>)` with three more operands that are only evaluated */
+#define VU0_SQC2_IN4(vf, n, a, b, c, d) \
+    __asm__ volatile("sqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
 /* explicit `nop` written inside an original VU0 asm sequence (one instruction) */
 #define MIPS_NOP() __asm__ volatile("nop")
 /* Integer load/store/shift instructions that the original wrote inside a VU0 asm sequence (one instruction each;
@@ -152,6 +155,7 @@
 /* More integer/FPU load-store instructions that the original wrote inside an asm sequence (one instruction each) */
 #define MIPS_ASM_LWU(d, off, p) __asm__ volatile("lwu %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
 #define MIPS_ASM_LH(d, off, p) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
+#define MIPS_ASM_LB(d, off, p) __asm__ volatile("lb %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
 #define MIPS_ASM_SH(v, off, p) __asm__ volatile("sh %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
 #define MIPS_ASM_ORI(v, imm) __asm__ volatile("ori %0, %0, " #imm : "+r"(v))
 #define MIPS_ASM_LWC1(d, off, p) __asm__ volatile("lwc1 %0, " #off "(%1)" : "=f"(d) : "r"(p) : "memory")
@@ -161,6 +165,7 @@
 #define MMI_OP3_Z2(name, d, a) __asm__ volatile("" name " %0, %1, $0" : "=r"(d) : "r"(a))
 #define MIPS_ASM_DSRL32(v, sa) __asm__ volatile("dsrl32 %0, %0, " #sa : "+r"(v))
 #define MIPS_ASM_ANDI(v, imm) __asm__ volatile("andi %0, %0, " #imm : "+r"(v))
+#define MIPS_ASM_ANDI_TO(d, v, imm) __asm__ volatile("andi %0, %1, " #imm : "=r"(d) : "r"(v))
 #define MIPS_ASM_AND(d, a, b) __asm__ volatile("and %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
 #define MIPS_ASM_MTC1(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v))
 #define MIPS_ASM_MTC1_ZERO(f) __asm__ volatile("mtc1 $0, %0" : "=f"(f))
