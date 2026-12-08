@@ -329,7 +329,72 @@ typedef struct {
 u32 yiGetFCount(void);
 u32 yiGetVCount(void);
 
-INCLUDE_ASM("build/ee_asm/game/yi/yi_187260", yiKeyFrame_attachDObj);
+int yiKeyFrame_attachDObj(void *arg0, int id, int animIdx, int loop)
+{
+    YiAnimSysFull *s = (YiAnimSysFull *)arg0;
+    int i;
+    int one; /* DEBT(FAKE): constant 1 held in a variable; it is not given a register, so the else branch reloads it as `li a0,1` */
+    u32 t;
+    int key;
+
+    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+        t = yiGetFCount();
+    } else {
+        t = yiGetVCount();
+    }
+    key = 0;
+    if (s->p9FC08[animIdx] == 0) {
+        if (s->p9FD08[animIdx] != 0) {
+            key = 1;
+        } else {
+            BREAK();
+            return 0;
+        }
+    }
+    one = 1;
+    if ((u32)id >= s->w687B8) {
+        BREAK();
+        return 0;
+    }
+    for (i = 0; i < 0x40; i++) {
+        if ((s->ent[i].h0 & one) == 0) {
+            /* DEBT(FAKE): no-op self-stores (emit no code); they keep s + 0x68000 and its constant live in v1/a0
+               from the id check up to here, which shapes the register choice of the hoisted loop invariants */
+            s->dobj[id].h86 = s->dobj[id].h86;
+            s->dobj[id].f98 = s->dobj[id].f98;
+            if (key) {
+                func_001880A8(s, id, 5);
+                s->ent[i].h0 = 1;
+                s->ent[i].h2 = loop;
+                s->ent[i].h4 = 5;
+                s->ent[i].w14 = t;
+                s->ent[i].w18 = t;
+                s->cnt++;
+                s->ent[i].h6 = id;
+                s->ent[i].h8 = animIdx;
+                s->ent[i].hA = 0;
+                s->ent[i].p24 = 0;
+            } else {
+                func_001880A8(s, id, s->p9FC08[animIdx]->h8);
+                s->ent[i].h0 = one;
+                s->ent[i].h2 = loop;
+                s->ent[i].h4 = s->p9FC08[animIdx]->h8;
+                s->ent[i].w14 = t;
+                s->ent[i].w18 = t;
+                s->ent[i].p24 = (YiAnimInterpKey *)s->p9FC08[animIdx];
+                s->cnt++;
+                s->ent[i].h6 = id;
+                s->ent[i].h8 = animIdx;
+                s->ent[i].hA = 0;
+            }
+            break;
+        }
+    }
+    if (i >= 0x40) {
+        BREAK();
+        return 0;
+    }
+}
 
 int func_00187D40(void *arg0, int grpIdx, int animIdx, int loop)
 {
