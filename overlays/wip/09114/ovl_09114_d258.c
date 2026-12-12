@@ -578,16 +578,23 @@ retry:
             ((Msg_p *)&m60)->p0 = scale;
             pos->v.y -= 3.0f;
             func_01B17A08(m);
-            m60.component.object = xf;
-            scale->v.x = 1.0f;
-            scale->v.w = 0.35f;
-            ((ComponentTransformInit *)&m60)->position = pos;
-            ((ComponentTransformInit *)&m60)->rotation = p5120;
-            ((ComponentTransformInit *)&m60)->scale = scale;
-            m->component.componentData = &D_01B00D30;
-            scale->v.z = 1.0f;
-            scale->v.y = 1.0f;
-            m->component.parent = &D_01B00F70;
+            {
+                ComponentTransformNode *data = &D_01B00D30;
+                /* DEBT(REG): Use a1 for the rotation while v0 holds the component data. */
+                register P6RotNode30 *angles asm("$5") = p5120;
+                m60.component.object = xf;
+                scale->v.x = 1.0f;
+                /* DEBT(ORDER): Set the uniform scale before the three node pointers,
+                 * then write the remaining axes in Z, Y order. */
+                *(volatile float *)&scale->v.w = 0.35f;
+                m->component.componentData = data;
+                ((volatile ComponentTransformInit *)&m60)->position = pos;
+                ((volatile ComponentTransformInit *)&m60)->rotation = angles;
+                ((volatile ComponentTransformInit *)&m60)->scale = scale;
+                *(volatile float *)&scale->v.z = 1.0f;
+                *(volatile float *)&scale->v.y = 1.0f;
+                m->component.parent = &D_01B00F70;
+            }
             func_01B197B8(&m->component);
             effect = &D_01B0AB50[1];
             ((AnimationNodeInit *)&m60)->object = particle;

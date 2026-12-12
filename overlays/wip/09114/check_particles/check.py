@@ -57,6 +57,20 @@ if __name__ == '__main__':
         assert a == b, (ready, a, b)
         setup = [(fn, tuple(x - BASE for x in args)) for fn, _, args in a[0]]
         assert setup == (expected_setup if ready else []), setup
+
+    # State 30 initializes slot 1 with a uniform scale of 0.35.
+    scale = tuple(BASE + 0x4e70 + i * 4 for i in range(4))
+    one = 0x3f800000
+    for timer in (79, 80, 81):
+        args = dict(state=30, timer=timer, message_sizes={component: 6, **SIZES},
+                    observed_words=scale, initial_words=dict.fromkeys(scale, 0))
+        retail = trace_state(orig, code_size=8224, **args)
+        assert trace_state(ours, code_size=len(linked), **args) == retail
+        assert retail[-1] == ((one, one, one, 0x3eb33333) if timer >= 80 else (0,) * 4)
+        transforms = [args for fn, _, args in retail[0] if fn == component]
+        expected = tuple(BASE + x for x in (0x5360, 0xf70, 0xd30, 0x4e20, 0x5120, 0x4e50))
+        assert transforms == ([expected] if timer >= 80 else [])
+
     # State 52 rotates the first effect by half a turn and starts three particles.
     # Program 6 for slot 2 through the beginning of the next transform.
     start = ENTRY - BASE + 877 * 4
@@ -71,7 +85,6 @@ if __name__ == '__main__':
     trail = tuple(BASE + offset + i * 4
                   for offset, count in ((0x4f00, 4), (0x5170, 3), (0x4f30, 4))
                   for i in range(count))
-    one = 0x3f800000
     expected_trail = (0, 0, 0x40a00000, one, 0x4000, 0, 0, one, one, one, 0x3f8a3d71)
     initial = dict.fromkeys(rotation + flags, 0)
     initial.update(dict.fromkeys(trail, 0xdeadbeef))
