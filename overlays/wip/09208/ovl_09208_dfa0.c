@@ -200,6 +200,21 @@ static inline void prepareSceneParticle(P6PartArg *particle, P6PartObj *object,
     particle->idx = index;
 }
 
+/* DEBT(ORDER): Both pointers refer to the same command. Keep the stack-relative
+ * object, transform and resource stores separate from the message pointer stores. */
+static inline void prepareParticleProgram(P6PartArg *particle, P6PartArg *message,
+                                        P6PartObj *object, P6Obj150 *transform, int index)
+{
+    /* DEBT(REG): Keep the program number in v1 until the final message store. */
+    register int program asm("$3") = index;
+    particle->obj = object;
+    message->parent = &D_01B00D30;
+    particle->transform = transform;
+    particle->res = D_01B1E36C;
+    message->heap = &D_01B1E340;
+    message->idx = program;
+}
+
 typedef union {
     union {
         void *pointer;
@@ -470,20 +485,21 @@ dispatch:
             {
                 /* DEBT(REG): Keep the component parent in v0 until the store at offset 8. */
                 register P6Obj150 *parent asm("$2") = &D_01B00AB0;
+                P6Node30 *scale = &D_01B09080[0];
                 P6LinkArg *link = &command.component;
                 command.component.obj = particleTransform0;
                 link->parent = parent;
-                scaleNode0->v.x = 1.0f;
-                scaleNode0->v.y = 1.0f;
-                scaleNode0->v.z = 1.0f;
-                scaleNode0->v.w = 0.080000006f;
+                scale->v.x = 1.0f;
+                scale->v.y = 1.0f;
+                scale->v.w = 0.080000006f;
+                scale->v.z = 1.0f;
                 message->component.ringParent = &D_01B00CF0;
                 command.component.n0 = &translation0->node;
                 command.component.n1 = rotation;
-                command.component.n2 = scaleNode0;
+                command.component.n2 = scale;
                 func_01B18FB0(link);
             }
-            prepareSceneParticle(&message->particle, particleObject0, particleTransform0, 5);
+            prepareParticleProgram(&command.particle, &message->particle, particleObject0, particleTransform0, 5);
             func_01B1BF88(&message->particle);
             goto advanceState;
         }
@@ -603,7 +619,7 @@ dispatch:
                 command.component.n2 = scaleNode1;
                 func_01B18FB0(link);
             }
-            prepareSceneParticle(&message->particle, &D_01B0AAC0[1], particleTransform1, 7);
+            prepareParticleProgram(&command.particle, &message->particle, &D_01B0AAC0[1], particleTransform1, 7);
             func_01B1BF88(&message->particle);
             object->stateFrames = 0;
             frame = 0;
@@ -689,12 +705,7 @@ dispatch:
             particleTransform3->n0 = &translation0->node;
             m70 = particleObject3;
             func_01B1BFD8(&m70);
-            command.particle.res = D_01B1E36C;
-            command.particle.obj = particleObject3;
-            message->particle.parent = &D_01B00D30;
-            command.particle.transform = particleTransform3;
-            message->particle.heap = &D_01B1E340;
-            message->particle.idx = 9;
+            prepareParticleProgram(&command.particle, &message->particle, particleObject3, particleTransform3, 9);
             func_01B1BF88(&message->particle);
             message->resource.source = &D_01B00AB0;
             message->resource.parent = &D_01B00CF0;
@@ -736,7 +747,7 @@ dispatch:
         node9200->v.y = 1.0f;
         node9200->v.z = 1.0f;
         func_01B18FB0(&message->component);
-        prepareSceneParticle(&message->particle, particleObject5, particleTransform5, 3);
+        prepareParticleProgram(&command.particle, &message->particle, particleObject5, particleTransform5, 3);
         func_01B1BF88(&message->particle);
         D_01B0BA10.state = 0x1E;
         frame = 0;
@@ -888,17 +899,7 @@ dispatch:
         m8C = particleObject3;
         func_01B1BFD8(&m8C);
         message = &command;
-        {
-            P6PartRes *programs = D_01B1E36C;
-            /* DEBT(REG): Pass the particle heap through a1 before reusing a1 for the transform. */
-            register void *heap asm("$5") = &D_01B1E340;
-            command.particle.obj = particleObject3;
-            message->particle.parent = &D_01B00D30;
-            command.particle.res = programs;
-            message->particle.heap = heap;
-            command.particle.idx = 0;
-            command.particle.transform = particleTransform3;
-        }
+        prepareParticleProgram(&command.particle, &message->particle, particleObject3, particleTransform3, 0);
         func_01B1BF88(&message->particle);
         {
             /* DEBT(REG): Keep the resource table in a2 through the transform and target stores. */

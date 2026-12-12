@@ -317,6 +317,19 @@ def main():
             assert args[BASE+0x1bf88] == (BASE+0xaac0+256*slot, BASE+0xd30, BASE+0x95c0+0x150*slot,
                                          0x880800, BASE+0x1e340, 8)
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))
+    # State 32 starts program 2, releases the old slot 3 effect, then starts program 9.
+    for timer in (8, 9, 10):
+        events, counters, *_ = compare(32, timer)
+        if timer < 9:
+            assert not events and counters == (32, 0, 9)
+            continue
+        assert counters == (33, 0, 1)
+        assert [event for event in events if event[0] in (BASE + 0x1bf88, BASE + 0x1bfd8)] == [
+            (BASE + 0x1bf88, (BASE + 0xacc0, BASE + 0xd30, BASE + 0x9860, 0x880800, BASE + 0x1e340, 2)),
+            (BASE + 0x1bfd8, (BASE + 0xadc0,)),
+            (BASE + 0x1bf88, (BASE + 0xadc0, BASE + 0xd30, BASE + 0x99b0, 0x880800, BASE + 0x1e340, 9)),
+        ]
+
     # State 52 waits until frame 67 before switching to particle program 6.
     for state, timer, slot, program in ((40, 0, 5, 3), (51, 0, 0, 4), (52, 67, 4, 6), (52, 68, 4, 6)):
         events = compare(state, timer)[0]
