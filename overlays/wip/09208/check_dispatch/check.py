@@ -319,6 +319,17 @@ def main():
         assert activation[2][1] == (BASE + 0xb9a0, 0)
 
 
+    # State 60 falls through to the same effect restart as a direct entry to 61.
+    for state in (60, 61):
+        events, counters, *_ = compare(state, 7)
+        assert counters == (62, 0, 1)
+        assert [event for event in events if event[0] in
+                (BASE + 0x1bf88, BASE + 0x1b718, BASE + 0x1b6e0)] == [
+            (BASE + 0x1bf88, (BASE + 0xadc0, BASE + 0xd30, BASE + 0x99b0, 0x880800, BASE + 0x1e340, 0)),
+            (BASE + 0x1b718, (BASE + 0xb968, BASE + 0xcf0, BASE + 0x99b0, BASE + 0xa20, 0x880000, 3)),
+            (BASE + 0x1b6e0, (BASE + 0xb968, 0)),
+        ]
+
     for state, threshold in ((21,15), (31,5), (41,30), (42,50), (43,70), (73,50)):
         for timer in (threshold-1, threshold, threshold+1):
             compare(state, timer)

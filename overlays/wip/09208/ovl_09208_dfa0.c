@@ -850,7 +850,7 @@ dispatch:
         object->state = 0x3DU;
         /* fall through */
     case 0x3D: {
-        SceneCommand *message = &command;
+        SceneCommand *message;
         particleScale->v.w = 0.28f;
         particleScale->v.x = 1.0f;
         particleScale->v.y = 1.0f;
@@ -859,19 +859,33 @@ dispatch:
         particleTransform3->n0 = vectorNode1;
         m8C = particleObject3;
         func_01B1BFD8(&m8C);
-        command.particle.obj = particleObject3;
-        message->particle.parent = &D_01B00D30;
-        message->particle.res = D_01B1E36C;
-        command.particle.heap = &D_01B1E340;
-        command.particle.idx = 0;
-        command.particle.transform = particleTransform3;
+        message = &command;
+        {
+            P6PartRes *programs = D_01B1E36C;
+            /* DEBT(REG): Pass the particle heap through a1 before reusing a1 for the transform. */
+            register void *heap asm("$5") = &D_01B1E340;
+            command.particle.obj = particleObject3;
+            message->particle.parent = &D_01B00D30;
+            command.particle.res = programs;
+            message->particle.heap = heap;
+            command.particle.idx = 0;
+            command.particle.transform = particleTransform3;
+        }
         func_01B1BF88(&message->particle);
-        message->resource.resource = D_01B00848;
-        message->resource.parent = &D_01B00CF0;
-        command.resource.object = &D_01B0B8C0[3];
-        command.resource.source = particleTransform3;
-        command.resource.target = D_01B00A20;
-        message->resource.index = 3;
+        {
+            /* DEBT(REG): Keep the resource table in a2 through the transform and target stores. */
+            register struct Oef2Hdr *programs asm("$6") = D_01B00848;
+            /* DEBT(REG): Keep program 3 in a1 through the target store. */
+            register int index asm("$5") = 3;
+            /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
+            register ResourceNode *node asm("$17") = &D_01B0B8C0[3];
+            message->resource.parent = &D_01B00CF0;
+            command.resource.source = particleTransform3;
+            message->resource.target = D_01B00A20;
+            command.resource.resource = programs;
+            message->resource.index = index;
+            command.resource.object = node;
+        }
         func_01B1B718(&message->resource);
         command.countdown.object = &D_01B0B8C0[3];
         command.countdown.frames = 0;
