@@ -478,12 +478,16 @@ retry:
             m->colorInit.parent = (P6Node *)&D_01B00D40;
             func_01B0F768(&m->colorInit);
             p6f50->current.a = 128.0f;
-            p6f50->target.g = p6f50->target.b =
-                p6f50->current.r = p6f50->current.g =
-                p6f50->current.b = p6f50->target.r = 255.0f;
-            m->scaleInit.parent = D_01B00D00;
+            p6f50->current.b = 255.0f;
+            /* DEBT(ORDER): Store the scale parent before writing the current alpha. */
+            *(void *volatile *)&m->scaleInit.parent = D_01B00D00;
+            p6f50->current.g = 255.0f;
+            p6f50->current.r = 255.0f;
+            p6f50->target.b = 255.0f;
+            p6f50->target.g = 255.0f;
             p6f50->target.a = 0.0f;
             m50.scaleInit.node = p72f0;
+            p6f50->target.r = 255.0f;
             func_01B14848(&m->scaleInit);
             func_002DD0B0(&p72f0->v.x, &p7150->node.v);
             m->scaleInit.parent = D_01B00D00;
