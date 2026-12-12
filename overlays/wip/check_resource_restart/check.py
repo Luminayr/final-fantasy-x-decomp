@@ -44,6 +44,23 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     ]
     print(f'{scene} verified state 22 scale and transform through state 52 against retail')
 
+    bone = 0x10be0 if scene == '09653' else 0x108e8
+    widths[bone] = 3
+    signals = tuple(offset + shift for offset in (0x73cc, 0x739c))
+    traces = [dispatch['trace'](blob, count, 11, 0, entry=BASE + entry,
+                                signals=signals, widths=widths)
+              for blob, count in ((raw, length), (linked, size))]
+    assert traces[0] == traces[1], (scene, 11)
+    events, counters, vector, *_ = traces[0]
+    assert counters == (52, 0, 1)
+    assert vector == (dispatch['bits'](1), dispatch['bits'](1))
+    assert [fn - BASE for fn, _ in events[:9]] == [
+        scale, transform, scale, scale, bone, transform, scale, bone, transform,
+    ]
+    assert events[4][1] == (BASE + 0x70a0 + shift, 17, BASE + 0x73c0 + shift)
+    assert events[7][1] == (BASE + 0x70a0 + shift, 23, BASE + 0x7390 + shift)
+    print(f'{scene} verified state 11 through both bone attachments against retail')
+
     signals = tuple(0x7420 + shift + i for i in range(0, 16, 4))
     traces = [dispatch['trace'](blob, count, 40, 0, entry=BASE + entry,
                                 signals=signals, widths=widths)

@@ -196,6 +196,7 @@ void func_01B0B938(ArgB938 *arg)
     LinkedEffectNode *p51f0 = &D_01B051F0[0];
     ParticleTracker *p52d0 = &D_01B052D0;
     LinkedEffectNode *p5240 = &D_01B051F0[1];
+    ComponentTransformNode *p7910 = &D_01B077C0[1];
     Node30 *p72b0 = &D_01B07280[1];
     u8 *p7000 = D_01B07000;
     ComponentTransformNode *p7a60 = &D_01B077C0[2];
@@ -316,14 +317,14 @@ retry:
             m50.scaleInit.node = &p7280->node;
             func_01B14B40(&m->scaleInit);
             m->transform.parent = D_01B00D00;
+            m50.transform.object = firstComponent;
             m->transform.componentData = &D_01B00AC0;
             p7280->v.x = 1.0f;
-            m50.transform.rotation = D_01B07760;
             p7280->v.y = 1.0f;
-            m50.transform.position = p7140;
             p7280->v.w = 0.08000000566244125f;
-            m50.transform.object = firstComponent;
             p7280->v.z = 1.0f;
+            m50.transform.position = p7140;
+            m50.transform.rotation = p7760;
             m50.transform.scale = p7280;
             func_01B16360(&m->transform);
             s4->state++;
@@ -348,11 +349,11 @@ retry:
             }
             m->transform.parent = D_01B00D00;
             m->transform.object = p7d00;
-            m50.transform.componentData = &D_01B00AC0;
-            m50.transform.rotation = D_01B07760;
-            m50.transform.position = p73a0;
+            m->transform.componentData = &D_01B00AC0;
             p73a0->v.w = 1.0f;
-            m->transform.scale = p73d0;
+            m50.transform.position = p73a0;
+            m50.transform.rotation = p7760;
+            m50.transform.scale = p73d0;
             func_01B16360(&m->transform);
             s4->state++;
             /* fallthrough */
@@ -396,14 +397,14 @@ retry:
                 /* DEBT(REG): Keep the component address in v0 until the transform command stores it. */
                 register ComponentTransformNode *component asm("$2") = &D_01B00AC0;
                 m->transform.parent = D_01B00D00;
-                m->transform.object = &D_01B077C0[1];
+                m50.transform.object = p7910;
                 m->transform.componentData = component;
                 p72b0->v.x = 1.0f;
-                p72b0->v.z = 1.0f;
                 p72b0->v.y = 1.0f;
+                p72b0->v.z = 1.0f;
                 p72b0->v.w = 0.03f;
-                m->transform.position = p7140;
-                m->transform.rotation = D_01B07760;
+                m50.transform.position = p7140;
+                m50.transform.rotation = p7760;
                 m50.transform.scale = p72b0;
             }
             func_01B16360(&m->transform);
