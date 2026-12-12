@@ -50,12 +50,22 @@ def main():
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (22, 19, None), (22, 20, 7),
                                   (40, 0, 3)):
+        observed = signals + (0x7290, 0x7294, 0x7298, 0x729c) if state == 11 else signals
         traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
-                                    signals=signals, widths=setup)
+                                    signals=observed, widths=setup)
                   for blob, length in ((raw, 6032), (linked, size))]
         assert traces[0] == traces[1], (state, timer)
         animations = [args for fn, args in traces[0][0] if fn == BASE + 0x19d70]
         assert [args[5] for args in animations] == ([] if program is None else [program])
+        if state == 11:
+            transforms = [args for fn, args in traces[0][0] if fn == BASE + 0x16d98]
+            scale = traces[0][2][-4:]
+            if timer == 24:
+                assert not transforms and scale == (404, 405, 406, 407)
+            else:
+                assert transforms == [tuple(BASE + addr for addr in
+                                            (0x77b0, 0xcf0, 0xab0, 0x7130, 0x7750, 0x7270))]
+                assert scale == tuple(map(bits, (1, 1, 1, 0.08000000566244125)))
         if state == 22 and program == 7:
             assert animations[0][:3] == (BASE + 0x8db0, BASE + 0xd30, BASE + 0x7900)
             assert animations[0][4] == BASE + 0x1c130
