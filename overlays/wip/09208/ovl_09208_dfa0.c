@@ -467,12 +467,17 @@ dispatch:
         func_01B0FCC8(&message->tracker);
         func_01B0CD88(&D_01B0BC08, particle0, particle1,
                       linked0, linked1, positionEffect0);
-        message->resource.parent = &D_01B00CF0;
-        message->resource.source = &D_01B00AB0;
-        command.resource.object = &D_01B0B8C0[0];
-        message->resource.target = &D_01B09140[0];
-        command.resource.resource = D_01B00848;
-        command.resource.index = 0;
+        {
+            struct Oef2Hdr *resource = D_01B00848;
+            message->resource.parent = &D_01B00CF0;
+            message->resource.source = &D_01B00AB0;
+            command.resource.object = &D_01B0B8C0[0];
+            command.resource.target = &D_01B09140[0];
+            command.resource.resource = resource;
+            /* DEBT(ORDER): Keep the resource node live until the call argument is prepared. */
+            asm("" : "+r"(message) : "r"(&D_01B0B8C0[0]));
+            command.resource.index = 0;
+        }
         func_01B1B718(&message->resource);
         command.countdown.object = &D_01B0B8C0[0];
         command.countdown.frames = 0;
@@ -750,12 +755,12 @@ dispatch:
             func_01B1BFD8(&m70);
             prepareParticleProgram(&command.particle, &message->particle, particleObject3, particleTransform3, 9);
             func_01B1BF88(&message->particle);
-            message->resource.source = &D_01B00AB0;
             message->resource.parent = &D_01B00CF0;
-            message->resource.target = translation0;
-            command.resource.resource = D_01B00848;
-            command.resource.index = 1;
+            message->resource.source = &D_01B00AB0;
+            message->resource.index = 1;
             command.resource.object = &D_01B0B8C0[1];
+            command.resource.resource = D_01B00848;
+            command.resource.target = translation0;
             func_01B1B718(&message->resource);
             command.countdown.object = &D_01B0B8C0[1];
             command.countdown.frames = 0;

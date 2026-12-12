@@ -265,6 +265,10 @@ def main():
                 tuple(BASE + off for off in (node, 0xd30, 0x7030, 0x8f40, pool, timing, 0x89e0))
                 for node, pool, timing in ((0x6f20, 0xd70, 0x860), (0x6f80, 0x25d0, 0x8b0))
             ]
+            assert [event for event in events if event[0] in (BASE + 0x1b718, BASE + 0x1b6e0)] == [
+                (BASE + 0x1b718, (BASE + 0xb8c0, BASE + 0xcf0, BASE + 0xab0, BASE + 0x9140, 0x880000, 0)),
+                (BASE + 0x1b6e0, (BASE + 0xb8c0, 0)),
+            ]
             assert counters == (10, 0, 1) and signals == (10, 401, 402, 403)
             assert tuple(map(fl, position)) == (-4, 6, 9, 1)
             assert tuple(map(fl, saved)) == (4, 8, 12, 16)
@@ -361,6 +365,10 @@ def main():
         assert values[4:12] == tuple(map(bits, (1, 1, 1, 0.048, 1, 1, 1, 0.4)))
         assert values[12:] == tuple(map(bits, (255, 255, 255, 128, 255, 255, 255, 0)))
         assert dict(events)[BASE + 0x128a8] == (BASE + 0x8d40, bits(1 / 24), 1)
+        assert [event for event in events if event[0] in (BASE + 0x1b718, BASE + 0x1b6e0)] == [
+            (BASE + 0x1b718, (BASE + 0xb8f8, BASE + 0xcf0, BASE + 0xab0, BASE + 0x8f40, 0x880000, 1)),
+            (BASE + 0x1b6e0, (BASE + 0xb8f8, 0)),
+        ]
         assert dict(events)[BASE + 0x18fb0] == tuple(
             BASE + off for off in (0x9860, 0xcf0, 0xab0, 0x8f40, 0x9560, 0x9110))
         assert [event for event in events if event[0] in (BASE + 0x1bf88, BASE + 0x1bfd8)] == [
