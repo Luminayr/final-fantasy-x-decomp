@@ -856,43 +856,39 @@ dispatch:
         }
         frame = object->stateFrames;
         if (frame >= 0x43) {
-            SceneCommand *message = &command;
-            D_01B0BC50.state = 0x190;
             D_01B0B9D8.state = 0x3C;
             D_01B0BC08.state = 0x1E;
-            particleScale->v.w = 0.044999998f;
+            D_01B0BC50.state = 0x190;
             particleScale->v.x = 1.0f;
             particleScale->v.y = 1.0f;
             particleScale->v.z = 1.0f;
+            particleScale->v.w = 0.044999998f;
             particleTransform4->n0 = &positionEffect0->position;
             m78 = particleObject4;
             func_01B1BFD8(&m78);
             {
-                P6PartRes *programs = D_01B1E36C;
-                command.particle.obj = particleObject4;
-                message->particle.parent = &D_01B00D30;
-                command.particle.transform = particleTransform4;
-                message->particle.res = programs;
-                message->particle.heap = &D_01B1E340;
-                message->particle.idx = 6;
+                P6PartArg *message = &command.particle;
+                prepareParticleRestart(&command.particle, message, particleObject4, &D_01B095C0[4],
+                                       D_01B1E36C, &D_01B1E340, &D_01B00D30, 6);
+                func_01B1BF88(message);
             }
-            func_01B1BF88(&message->particle);
             {
+                ResourceNodeInit *message = &command.resource;
                 struct Oef2Hdr *programs = D_01B00848;
                 int index = 5;
                 /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
                 register ResourceNode *node asm("$17") = &D_01B0B8C0[4];
-                message->resource.parent = &D_01B00CF0;
-                message->resource.source = &D_01B00AB0;
+                message->parent = &D_01B00CF0;
+                message->source = &D_01B00AB0;
                 command.resource.target = positionEffect0;
                 command.resource.resource = programs;
-                message->resource.index = index;
+                message->index = index;
                 command.resource.object = node;
+                func_01B1B718(message);
             }
-            func_01B1B718(&message->resource);
-            command.countdown.object = &D_01B0B8C0[4];
             command.countdown.frames = 0;
-            func_01B1B6E0(&message->countdown);
+            command.countdown.object = &D_01B0B8C0[4];
+            func_01B1B6E0(&command.countdown);
             goto advanceState;
         }
         break;
@@ -903,6 +899,8 @@ dispatch:
         asm("" : "+r"(effect));
         if (effect->tracker.flags & 1) {
             m7C = particleObject4;
+            /* DEBT(ORDER): Keep the tracker in v1 until the first release argument is stored. */
+            asm("" : : "r"(effect));
             func_01B1C0E0(&m7C);
             m80 = particleObject4;
             func_01B1BFD8(&m80);
