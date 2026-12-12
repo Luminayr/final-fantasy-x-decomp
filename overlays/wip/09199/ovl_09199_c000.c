@@ -878,22 +878,26 @@ retry:
         }
         break;
     case 10000: {
-        Msg50 *m = &m50;
-        D_01B09E40.state = 10000;
-        D_01B09DC0.state = 10000;
-        D_01B09BC8.state = 10000;
-        D_01B09DF8.state = 10000;
+        /* DEBT(REG): Keep the fade message in v1 from the dispatch delay slot to the call. */
+        register Msg50 *m asm("$3") = &m50;
+        m50.lightFade.fade.object = p6d30;
+        m->lightFade.fade.rate = 0.1f;
+        m->lightFade.endThreshold = 1.0f;
+        /* DEBT(ORDER): Signal the first companion before resetting the light channels. */
+        *(volatile u32 *)&D_01B09DC0.state = 10000;
+        /* DEBT(ORDER): Keep the message pointer live across the first shutdown signal. */
+        asm("" : "+r"(m) : "m"(D_01B09DC0.state));
+        p6d30->factors[3] = 1.0f;
         p6d30->factors[2] = 1.0f;
         p6d30->factors[1] = 1.0f;
         p6d30->factors[0] = 1.0f;
         p6d30->color[2] = 1.0f;
         p6d30->color[1] = 1.0f;
         p6d30->color[0] = 1.0f;
-        p6d30->factors[3] = 1.0f;
-        m50.lightFade.fade.object = p6d30;
+        D_01B09BC8.state = 10000;
+        D_01B09DF8.state = 10000;
+        D_01B09E40.state = 10000;
         m50.lightFade.fade.mode = 0;
-        m->lightFade.fade.rate = 0.1f;
-        m->lightFade.endThreshold = 1.0f;
         func_01B14AD0(&m->lightFade);
         mE8 = p6ff0;
         func_01B11CC8(&mE8);

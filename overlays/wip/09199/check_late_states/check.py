@@ -84,6 +84,17 @@ def main():
             assert [fn for fn, _ in calls[1:]] == [0x11cc8, 0x11bc0, 0x1adc8]
         else:
             assert next_state == state and calls == []
+    # Verify both the timer transition and direct entry into the shutdown fade.
+    # Seed the fourth color channel as well. Only RGB and the four ambient factors change.
+    light_words = tuple(0x6d30 + offset for offset in (*range(0x30, 0x40, 4), *range(0x60, 0x70, 4)))
+    for state, timer in ((73, 89), (73, 90), (10000, 0)):
+        expected = tuple(range(400, 408)) if (state, timer) == (73, 89) else (
+            bits(1), bits(1), bits(1), 403, bits(1), bits(1), bits(1), bits(1))
+        for blob, length in ((raw, 6032), (linked, size)):
+            result = dispatch['trace'](blob, length, state, timer, entry=ENTRY,
+                                       signals=light_words, widths=widths)
+            assert result[2] == expected, (state, timer, result[2])
+    print("Verified shutdown light color and ambient factors at the frame 90 boundary")
     color_words = tuple(range(0x6f50, 0x6f70, 4))
     for state, timer, alpha in ((63, 30, (0, 128)), (72, 2, (128, 0))):
         for blob, length in ((raw, 6032), (linked, size)):
