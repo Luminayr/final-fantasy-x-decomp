@@ -304,6 +304,8 @@ void ovl_09208_dfa0(EffectUpdate *update)
     BlurNode *blur = &D_01B08C40;
     P6RotNode30 *rotation = &D_01B09560;
     ScenePositionSource *source7240 = &D_01B07240;
+    unsigned char *path0 = D_01B00860;
+    unsigned char *path1 = D_01B008B0;
     object = update->object;
 dispatch:
     state = object->state;
@@ -408,20 +410,20 @@ dispatch:
         func_01B11D20(&message->linked);
         func_00282060(pool0, 1, 0x80);
         func_00282060(pool1, 4, 0x60);
-        message->pathParticle.node = particle0;
         message->pathParticle.parent = (ParticleNode *)&D_01B00D30;
-        message->pathParticle.p4C = linked1;
+        command.pathParticle.node = particle0;
+        command.pathParticle.p4C = linked1;
         command.pathParticle.p44 = translation0;
-        message->pathParticle.pool = pool0;
-        message->pathParticle.p40 = D_01B00860;
-        message->pathParticle.p48 = characterTransform;
+        command.pathParticle.pool = pool0;
+        command.pathParticle.p40 = path0;
+        command.pathParticle.p48 = characterTransform;
         func_01B11A10(&message->pathParticle);
+        message->pathParticle.parent = (ParticleNode *)&D_01B00D30;
         command.pathParticle.node = particle1;
         command.pathParticle.p4C = linked1;
-        message->pathParticle.parent = (ParticleNode *)&D_01B00D30;
-        command.pathParticle.pool = pool1;
         command.pathParticle.p44 = translation0;
-        command.pathParticle.p40 = D_01B008B0;
+        command.pathParticle.pool = pool1;
+        command.pathParticle.p40 = path1;
         command.pathParticle.p48 = characterTransform;
         func_01B11A10(&message->pathParticle);
         message->tracker.parent = (ParticleNode *)&D_01B00D30;
