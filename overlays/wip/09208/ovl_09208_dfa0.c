@@ -548,7 +548,20 @@ dispatch:
             command.component.n1 = rotation;
             command.component.n2 = particleScale;
             func_01B18FB0(&message->component);
-            prepareSceneParticle(&command.particle, particleObject3, particleTransform3, 8);
+            {
+                /* DEBT(REG): Hold the resource in a2 while setting the particle parent. */
+                register P6PartRes *programs asm("$6") = D_01B1E36C;
+                /* DEBT(REG): Use v1 for the heap before reusing it for the particle object. */
+                register void *heap asm("$3") = &D_01B1E340;
+                /* DEBT(REG): Keep program 8 in a1 until the transform address replaces it. */
+                register int index asm("$5") = 8;
+                message->particle.parent = &D_01B00D30;
+                command.particle.res = programs;
+                message->particle.heap = heap;
+                message->particle.idx = index;
+                command.particle.obj = particleObject3;
+                command.particle.transform = particleTransform3;
+            }
             func_01B1BF88(&message->particle);
             object->state = 0x14U;
             goto dispatch;
