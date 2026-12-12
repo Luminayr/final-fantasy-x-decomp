@@ -885,27 +885,38 @@ retry:
             ((Msg_p *)&m60)->p0 = position;
             ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
-            position->v.x = 0.0f;
-            position->v.z = 5.0f;
-            position->v.y = 0.0f;
-            position->v.w = 1.0f;
-            ((Msg_p *)&m60)->p0 = rot2;
-            ((Msg_p *)m)->p4 = f70;
+            {
+                /* DEBT(REG): Keep the rotation node in a1 through the position stores. */
+                register P6RotNode30 *angle asm("$5") = rot2;
+                position->v.x = 0.0f;
+                /* DEBT(ORDER): Write Z and Y before passing the rotation node. */
+                *(volatile float *)&position->v.z = 5.0f;
+                *(volatile float *)&position->v.y = 0.0f;
+                position->v.w = 1.0f;
+                *(void *volatile *)&m60.p.p0 = angle;
+                ((Msg_p *)m)->p4 = f70;
+            }
             func_01B18B00(m);
-            rot2->v.x = 0x4000;
-            rot2->v.y = 0;
-            rot2->v.z = 0;
-            ((Msg_p *)&m60)->p0 = scale3;
-            ((Msg_p *)m)->p4 = f70;
+            {
+                /* DEBT(REG): Reuse v0 for the scale node after setting the quarter turn. */
+                register P6Node30 *size asm("$2") = scale3;
+                /* DEBT(ORDER): Finish all three angles before passing the scale node. */
+                *(volatile s32 *)&rot2->v.x = 0x4000;
+                *(volatile s32 *)&rot2->v.y = 0;
+                *(volatile s32 *)&rot2->v.z = 0;
+                *(void *volatile *)&m60.p.p0 = size;
+                ((Msg_p *)m)->p4 = f70;
+            }
             func_01B17A08(m);
+            /* DEBT(ORDER): Set the uniform scale before storing the trail transform. */
             ((ComponentTransformInit *)&m60)->componentData = p5360;
-            scale3->v.w = 1.08f;
+            *(volatile float *)&scale3->v.w = 1.08f;
             ((ComponentTransformInit *)&m60)->position = position;
             ((ComponentTransformInit *)&m60)->rotation = rot2;
             scale3->v.x = 1.0f;
             scale3->v.y = 1.0f;
             scale3->v.z = 1.0f;
-            ((ComponentTransformInit *)&m60)->object = transform;
+            ((volatile ComponentTransformInit *)&m60)->object = transform;
             ((ComponentTransformInit *)m)->parent = f70;
             ((ComponentTransformInit *)&m60)->scale = scale3;
             func_01B197B8(&m->component);

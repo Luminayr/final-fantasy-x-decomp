@@ -63,14 +63,23 @@ if __name__ == '__main__':
     assert orig[start:start + 100] in linked
     rotation = tuple(BASE + 0x51a0 + i * 4 for i in range(3))
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (2, 6, 5))
+    # The trail uses position 6, rotation 1 and scale 7. Seed nonzero values
+    # so omitted zero stores cannot pass the comparison.
+    trail = tuple(BASE + offset + i * 4
+                  for offset, count in ((0x4f00, 4), (0x5170, 3), (0x4f30, 4))
+                  for i in range(count))
+    one = 0x3f800000
+    expected_trail = (0, 0, 0x40a00000, one, 0x4000, 0, 0, one, one, one, 0x3f8a3d71)
     initial = dict.fromkeys(rotation + flags, 0)
+    initial.update(dict.fromkeys(trail, 0xdeadbeef))
     initial.update({BASE + 0x5140: 123, BASE + 0x5144: 0xffff9000, BASE + 0x5148: 456})
     for timer in (32, 33, 34):
         args = dict(state=52, timer=timer, message_sizes={component: 6, **SIZES},
-                    observed_words=rotation + flags, initial_words=initial)
+                    observed_words=rotation + flags + trail, initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
-        assert retail[-1] == ((123, 0x1000, 456, 1, 1, 1) if timer >= 33 else (0,) * 6), retail[-1]
+        assert retail[-1][:6] == ((123, 0x1000, 456, 1, 1, 1) if timer >= 33 else (0,) * 6)
+        assert retail[-1][6:] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
 
     # State 71 attaches transform 10 to slot 7 before the motion starts.
     active = BASE + 0x5f30 + 0x14c
