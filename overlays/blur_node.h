@@ -25,12 +25,11 @@ typedef struct {
 
 static inline void initBlurFade(BlurNode *node)
 {
-    node->fade.targetColor[3] = node->fade.currentColor[0] =
-        node->fade.currentColor[1] = node->fade.currentColor[2] = 64.0f;
+    node->fade.currentColor[0] = node->fade.currentColor[1] = node->fade.currentColor[2] = 64.0f;
     node->fade.currentColor[3] = 0.0f;
+    node->fade.targetColor[0] = node->fade.targetColor[1] = node->fade.targetColor[2] = 128.0f;
+    node->fade.targetColor[3] = 64.0f;
     node->fade.currentScalar = 1.0f;
-    node->fade.targetColor[0] = node->fade.targetColor[1] =
-        node->fade.targetColor[2] = 128.0f;
     node->fade.targetScalar = 0.9f;
     /* DEBT(ORDER): Keep the target scalar store before loading the fade rate in state 62. */
     __asm__("" : "+m"(node->fade));

@@ -61,6 +61,25 @@ def check_scene(scene, offset, length, node, position, setup, fade):
             assert (state, ticks) == (62, (timer + 1) & 0xFFFFFFFF)
     print(f"{scene} 7 retail/linked cases verified the blur threshold, both messages and ten fade channels")
 
+    transition = node + 0x100
+    callback = 0xf9b0 if scene == "09657" else 0xfca8
+    fields = tuple(range(transition + 0x20, transition + 0x40, 4))
+    for timer in (0, 29, 30, 31, 0x7fffffff, 0x80000000):
+        traces = [dispatch["trace"](image, count, 63, timer, entry=BASE + offset,
+                                    signals=fields, widths={callback: 3})
+                  for image, count in ((raw, length), (linked, size))]
+        assert traces[0] == traces[1], (scene, timer)
+        events, (state, _, ticks), values = traces[0][:3]
+        assert ticks == (timer + 1) & 0xffffffff
+        if 30 <= timer <= 0x7fffffff:
+            assert state == 64
+            assert events == [(BASE + callback, (BASE + transition, bits(1 / 30), 1))]
+            assert values == tuple(map(bits, (255, 255, 255, 0, 255, 255, 255, 128)))
+        else:
+            assert state == 63 and not events
+            assert values == tuple(range(400, 408))
+    print(f"{scene} verified state 63 color channels and transition at frame 30")
+
 
 def main():
     check_scene("09657", 0xB4A0, 5220, 0x6E50, 0x7380, 0xF020, 0xF6E0)

@@ -31,4 +31,16 @@ typedef struct {
     s32 repetitions;
 } ColorTransitionMessage;
 
+static inline void initWhiteFade(ColorTransition *color)
+{
+    color->current.b = 255.0f;
+    color->target.a = 128.0f;
+    color->current.g = 255.0f;
+    color->current.r = 255.0f;
+    color->current.a = 0.0f;
+    color->target.b = 255.0f;
+    color->target.g = 255.0f;
+    color->target.r = 255.0f;
+}
+
 #endif

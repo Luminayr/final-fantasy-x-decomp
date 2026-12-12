@@ -941,14 +941,7 @@ dispatch:
             func_01B11F68(&message->blurInit);
             {
                 BlurNode *node = &D_01B08C40;
-                node->fade.currentColor[0] = node->fade.currentColor[1] = node->fade.currentColor[2] = 64.0f;
-                node->fade.currentColor[3] = 0.0f;
-                node->fade.targetColor[0] = node->fade.targetColor[1] = node->fade.targetColor[2] = 128.0f;
-                node->fade.targetColor[3] = 64.0f;
-                node->fade.currentScalar = 1.0f;
-                node->fade.targetScalar = 0.9f;
-                /* DEBT(ORDER): Schedule the target color stores before the fade message is complete. */
-                asm("" : "+m"(node->fade.targetColor));
+                initBlurFade(node);
                 command.colorAndScalar.object = node;
                 command.colorAndScalar.colorRate = 1.0f / 29.0f;
                 command.colorAndScalar.mode = 0;
@@ -966,14 +959,7 @@ dispatch:
     check3F:
         if (frame >= 0x1E) {
             SceneCommand *message = &command;
-            color->current.b = 255.0f;
-            color->target.a = 128.0f;
-            color->current.g = 255.0f;
-            color->current.r = 255.0f;
-            color->current.a = 0.0f;
-            color->target.b = 255.0f;
-            color->target.g = 255.0f;
-            color->target.r = 255.0f;
+            initWhiteFade(color);
             command.color.transition = color;
             message->color.step = 1.0f / 30.0f;
             message->color.repetitions = 1;

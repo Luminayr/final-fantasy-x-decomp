@@ -690,9 +690,9 @@ retry:
                 func_01B0F318(&m->blur);
                 initBlurFade(p6e40);
                 m->colorFade.object = p6e40;
+                m50.colorFade.scalarRate = 1.0f / 29.0f;
                 m50.colorFade.mode = 0;
                 m->colorFade.colorRate = 1.0f / 29.0f;
-                m->colorFade.scalarRate = 1.0f / 29.0f;
                 func_01B0F9D8(&m->colorFade);
                 s4->w2C = 0;
                 s4->state++;
@@ -701,12 +701,7 @@ retry:
         case 63:
             if (s4->w2C >= 30) {
                 Msg50 *m = &m50;
-                p6f40->current.a = 0.0f;
-                p6f40->target.a = 128.0f;
-                p6f40->target.r = p6f40->target.g =
-                    p6f40->target.b = p6f40->current.r =
-                    p6f40->current.g = p6f40->current.b =
-                    255.0f;
+                initWhiteFade(p6f40);
                 m50.color.transition = p6f40;
                 m->color.step = 1.0f / 30.0f;
                 m->color.repetitions = 1;
