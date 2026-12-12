@@ -499,11 +499,15 @@ retry:
             func_01B163E8(&m->visit);
             {
                 AnimationNodeInit *message = &m50.animation;
-                m50.animation.parent = &D_01B00D40;
-                message->resource = D_01B1B71C;
+                /* DEBT(REG): Hold the animation program table in a2 until the resource store. */
+                register void *resource asm("$6") = D_01B1B71C;
+                /* DEBT(REG): Use a1 for the index before reusing it for the animation node. */
+                register int index asm("$5") = 3;
+                message->parent = &D_01B00D40;
+                m50.animation.resource = resource;
+                message->index = index;
                 message->data = D_01B1B6F0;
-                message->object = p91c0;
-                message->index = 3;
+                m50.animation.object = p91c0;
                 m50.animation.transform = p7e50;
                 func_01B19338(message);
             }

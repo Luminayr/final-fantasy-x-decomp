@@ -62,9 +62,14 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     print(f'{scene} verified state 11 through both bone attachments against retail')
 
     signals = tuple(0x7420 + shift + i for i in range(0, 16, 4))
-    traces = [dispatch['trace'](blob, count, 40, 0, entry=BASE + entry,
-                                signals=signals, widths=widths)
-              for blob, count in ((raw, length), (linked, size))]
+    data = 0x1b6f0 if scene == '09653' else 0x1b400
+    programs = 0x880800
+    traces = []
+    for blob, count in ((raw, length), (linked, size)):
+        image = bytearray(blob)
+        image[data + 0x2c:data + 0x30] = programs.to_bytes(4, 'little')
+        traces.append(dispatch['trace'](image, count, 40, 0, entry=BASE + entry,
+                                        signals=signals, widths=widths))
     assert traces[0] == traces[1], scene
     events, _, vector, *_ = traces[0]
     assert vector == tuple(map(dispatch['bits'], (1, 1, 1, 0.12)))
@@ -74,7 +79,8 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
                             BASE + 0x7760 + shift, BASE + 0x7400 + shift)
     visited, flags = events[2][1]
     assert visited == obj and (flags >> 8) & 0xff == 0xff
-    print(f'{scene} verified state 40 scale, transform and visit against retail')
+    assert events[3][1] == (BASE + 0x91c0 + shift, BASE + 0xd40, obj, programs, BASE + data, 3)
+    print(f'{scene} verified state 40 scale, transform, visit and animation against retail')
 
     widths = {stop: 1, animate: 6, resource: 6, countdown: 2}
     scale_words = tuple(0x72a0 + shift + i for i in range(0, 16, 4))
