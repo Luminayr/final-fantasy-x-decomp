@@ -18,6 +18,20 @@ def main():
         image, size = dispatch['rebuild'](Path(work), HERE.parent / 'ovl_09199_c000.c', ENTRY)
     linked = bytearray(raw)
     linked[0xc000:0xc000 + len(image)] = image
+    # AFE8 takes six registers directly. Only its call order matters for this check.
+    initial = {0x11b20: 4, 0x148c0: 2, 0x149f0: 3, 0xde30: 3, 0x18650: 5,
+               0x15a48: 3, 0xfb08: 4, 0xf7f8: 7, 0xdc20: 3, 0xafe8: 0,
+               0x19500: 6, 0x194c8: 2}
+    for summon in (255, 0, 7):
+        traces = [dispatch['trace'](blob, length, 0, 0, summon, entry=ENTRY,
+                                    signals=signals, widths=initial)
+                  for blob, length in ((raw, 6032), (linked, size))]
+        assert traces[0] == traces[1], summon
+        calls = traces[0][0]
+        assert [args[2] for fn, args in calls if fn == BASE + 0x11b20] == [1 if summon == 255 else summon]
+        transform = tuple(BASE + off for off in (0x6bd0, 0xcf0, 0xa20, 0x7750, 0xa50))
+        assert [args for fn, args in calls if fn == BASE + 0x18650] == [transform]
+    print("Verified three initial character and transform cases")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
     for state, timer, index in ((32, 8, None), (32, 9, 1), (51, 0, 2),

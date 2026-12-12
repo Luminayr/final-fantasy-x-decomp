@@ -293,8 +293,8 @@ retry:
         func_01B0DE30(m);
         {
             TransformNodeInit *message = &m50.m60.message;
-            m->m60.message.rotation = D_01B07750;
-            m50.m60.message.position = D_01B00A20;
+            m50.m60.message.rotation = D_01B07750;
+            message->position = D_01B00A20;
             message->scale = D_01B00A50;
             message->parent = &D_01B00CF0;
             m50.m60.message.object = &p6bd0->node;
