@@ -342,8 +342,7 @@ void ovl_09114_d258(ArgD258 *update)
     void *mF0;
     /* DEBT(REG): Keep the vector base in s0 for the adjacent node offsets. */
     register P6Node30 *p4f70 __asm__("$16");
-    /* DEBT(REG): Carry the sixth node after the base in s7 through dispatch. */
-    register P6Node30 *p5090 __asm__("$23");
+    P6Node30 *p5090;
     /* DEBT(REG): Keep the seventh node after the base in s2 across calls. */
     register P6Node30 *p50c0 __asm__("$18");
     /* DEBT(REG): Keep the eighth node after the base in s3 across calls. */
@@ -368,6 +367,8 @@ void ovl_09114_d258(ArgD258 *update)
         return;
     }
 
+    p5600 = &D_01B05210[3];
+    p5f30 = p5600 + 7;
     p4a30 = &D_01B04A30;
     p4f70 = &D_01B04DC0[9];
     s8 = update->obj;
@@ -375,8 +376,6 @@ void ovl_09114_d258(ArgD258 *update)
     p62d0 = &D_01B061D0[1];
     p50c0 = p4f70 + 7;
     p50f0 = p4f70 + 8;
-    p5600 = &D_01B05210[3];
-    p5f30 = p5600 + 7;
     p44f0 = D_01B044F0;
     slot7 = &D_01B061D0[7];
     p4af0 = &D_01B04AF0;
