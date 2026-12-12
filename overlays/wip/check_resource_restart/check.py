@@ -44,6 +44,11 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     ]
     print(f'{scene} verified state 22 scale and transform through state 52 against retail')
 
+    # From the end of register setup through the first bone lookup in state 12.
+    if scene == '09653':
+        start = entry + 8 * 4
+        assert raw[start:start + 1600] == linked[start:start + 1600], scene
+
     bone = 0x10be0 if scene == '09653' else 0x108e8
     widths[bone] = 3
     signals = tuple(offset + shift for offset in (0x73cc, 0x739c))
@@ -57,6 +62,7 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     assert [fn - BASE for fn, _ in events[:9]] == [
         scale, transform, scale, scale, bone, transform, scale, bone, transform,
     ]
+    assert events[0] == (BASE + scale, (BASE + 0x7280 + shift, BASE + 0xd00))
     assert events[4][1] == (BASE + 0x70a0 + shift, 17, BASE + 0x73c0 + shift)
     assert events[7][1] == (BASE + 0x70a0 + shift, 23, BASE + 0x7390 + shift)
     print(f'{scene} verified state 11 through both bone attachments against retail')

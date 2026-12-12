@@ -314,8 +314,12 @@ retry:
         }
         case 11: {
             Msg50 *m = &m50;
-            m50.scaleInit.parent = (P6Node *)D_01B00D00;
+            /* DEBT(ORDER): Materialize the parent address before storing the scale node. */
+            asm("" : : "r"(D_01B00D00));
             m50.scaleInit.node = &p7280->node;
+            m->scaleInit.parent = (P6Node *)D_01B00D00;
+            /* DEBT(ORDER): Keep the node store out of the call delay slot so it holds the argument move. */
+            asm("" : : "m"(m50.scaleInit.node));
             func_01B14B40(&m->scaleInit);
             m->transform.parent = D_01B00D00;
             m50.transform.object = firstComponent;
