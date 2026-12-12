@@ -504,14 +504,18 @@ retry:
             func_01B163E8(&m->visit);
             {
                 AnimationNodeInit *message = &m50.animation;
-                /* DEBT(REG): Hold the animation program table in a2 until the resource store. */
-                register void *resource asm("$6") = D_01B1B71C;
+                ParticleNode *parent = &D_01B00D40;
                 /* DEBT(REG): Use a1 for the index before reusing it for the animation node. */
                 register int index asm("$5") = 3;
-                message->parent = &D_01B00D40;
+                u8 *data = D_01B1B6F0;
+                /* DEBT(REG): Hold the animation program table in a2 until the resource store. */
+                register void *resource asm("$6") = D_01B1B71C;
+                /* DEBT(ORDER): Keep the data address in v1 so a0 loads the program table. */
+                asm("" : "+r"(data));
+                message->parent = parent;
                 m50.animation.resource = resource;
                 message->index = index;
-                message->data = D_01B1B6F0;
+                message->data = data;
                 m50.animation.object = p91c0;
                 m50.animation.transform = p7e50;
                 func_01B19338(message);

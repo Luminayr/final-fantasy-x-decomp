@@ -104,6 +104,10 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     visited, flags = events[2][1]
     assert visited == obj and (flags >> 8) & 0xff == 0xff
     assert events[3][1] == (BASE + 0x91c0 + shift, BASE + 0xd40, obj, programs, BASE + data, 3)
+    # From the last state 40 transform stores through the start of the state 51 resource lookup.
+    first, end = (653, 755) if scene == '09653' else (685, 778)
+    block = slice(entry + first * 4, entry + end * 4)
+    assert raw[block] == linked[block], (scene, 40, 51)
     print(f'{scene} verified state 40 scale, transform, visit and animation against retail')
 
     widths = {stop: 1, animate: 6, resource: 6, countdown: 2}
