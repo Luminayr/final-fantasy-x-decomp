@@ -373,13 +373,13 @@ again:
         start_effect(&a.effect, &p->effect, &w->effects[1], &w->transforms[2], 10);
         func_01B15AE8(&p->effect);
         a.pulse.target = w->pulseTarget;
-        p->pulse.initialY = 3.0f;
-        p->pulse.finalY = 8.0f;
-        p->pulse.finalGain = 1.0f;
-        a.pulse.duration = 15.0f;
         p->pulse.initialX = 3.0f;
         p->pulse.finalX = 8.0f;
         p->pulse.initialGain = 1.0f;
+        p->pulse.initialY = 3.0f;
+        p->pulse.finalY = 8.0f;
+        p->pulse.finalGain = 1.0f;
+        p->pulse.duration = 15.0f;
         a.pulse.flags = 0;
         func_01B0B758(&p->pulse);
         w->delay = 30;
