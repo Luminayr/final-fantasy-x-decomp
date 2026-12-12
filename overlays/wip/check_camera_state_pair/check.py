@@ -1,5 +1,5 @@
 """Run from the repository root in the ffx-decomp container.
-Compare retail and independently linked WIP state updates. Most calls are deterministic
+Compare retail and independently linked camera state updates. Most calls are deterministic
 fixtures. The direct cases execute the original three-axis camera callee on each side.
 """
 
@@ -20,9 +20,7 @@ def cmd(*args):
 
 def check(d, cid, off):
     name = f"ovl_{cid:05}_{off:x}"
-    src = Path("overlays/wip") / f"{cid:05}" / (name + ".c")
-    if cid == 9614:
-        src = Path("overlays/group11/09614") / (name + ".c")
+    src = Path("overlays/group11") / f"{cid:05}" / (name + ".c")
     cmd(
         "tools/cc/ee-gcc2.9-991111-01/bin/ee-gcc",
         "-O2",
