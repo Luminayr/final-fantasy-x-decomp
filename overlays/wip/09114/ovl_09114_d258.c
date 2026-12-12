@@ -1365,27 +1365,39 @@ retry:
             AnimationNodeInit *message = &m60.particle;
             /* DEBT(REG): Use v0 for the four scale stores before the animation call. */
             register P6Node30 *scale __asm__("$2") = &D_01B04DC0[1];
-            p4cd0->translation[1] = 2.5f;
-            scale->v.w = 0.122499995f;
-            scale->v.z = 1.0f;
-            message->parent = &D_01B00FB0;
-            message->resource = D_01B1EB7C;
-            m60.particle.data = D_01B1EB50;
-            m60.particle.index = 8;
+            /* DEBT(REG): Keep the transform in s2 across animation and resource setup. */
+            register ComponentTransformNode *sourceNode asm("$18") = p5210;
+            /* DEBT(REG): Hold the animation table in t0 through the object and parent stores. */
+            register AnimationPrograms *programs asm("$8") = *(AnimationPrograms *volatile *)&D_01B1EB7C;
+            /* DEBT(REG): Form the animation data address in a1. */
+            register u8 *data asm("$5") = D_01B1EB50;
+            /* DEBT(ORDER): Load the table before writing translation Y, scale W and scale Z. */
+            *(volatile float *)&p4cd0->translation[1] = 2.5f;
+            *(volatile float *)&scale->v.w = 0.122499995f;
+            *(volatile float *)&scale->v.z = 1.0f;
             m60.particle.object = &D_01B061D0[0];
-            p5210->position = p4cd0;
+            message->parent = &D_01B00FB0;
+            m60.particle.resource = programs;
+            message->data = data;
+            m60.particle.index = 8;
+            sourceNode->position = p4cd0;
             scale->v.x = 1.0f;
             scale->v.y = 1.0f;
-            message->transform = p5210;
+            message->transform = sourceNode;
             func_01B1C790(message);
             {
                 ResourceNodeInit *message = &m60.resource;
-                message->parent = &D_01B00F70;
-                message->source = p5210;
+                /* DEBT(REG): Keep the resource header in a2 while setting up the source. */
+                /* DEBT(ORDER): Load the header before writing the parent pointer. */
+                register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00960;
+                /* DEBT(REG): Hold resource index 4 in a1 until the index store. */
+                register int index asm("$5") = 4;
+                *(void *volatile *)&message->parent = &D_01B00F70;
+                m60.resource.source = sourceNode;
                 message->target = D_01B00CA0;
-                message->index = 4;
-                message->resource = D_01B00960;
-                message->object = effect;
+                m60.resource.resource = header;
+                message->index = index;
+                m60.resource.object = effect;
                 func_01B1BF20(message);
             }
             ((ResourceCountdown *)&m60)->object = effect;

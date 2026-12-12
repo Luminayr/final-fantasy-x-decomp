@@ -202,6 +202,15 @@ if __name__ == '__main__':
     ours = bytearray(orig)
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
     check_grayscale(orig, ours, len(linked))
+    # State 94 connects the first transform to the translated position at frame 60.
+    words = tuple(BASE + x for x in (0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c, 0x5350))
+    initial = dict.fromkeys(words, 0xdeadbeef)
+    expected = struct.unpack('<5I', struct.pack('<5f', 2.5, 1, 1, 1, 0.122499995)) + (BASE + 0x4cd0,)
+    for timer in (59, 60, 61):
+        args = dict(state=94, timer=timer, initial_words=initial, observed_words=words)
+        retail = trace_state(orig, code_size=8224, **args)
+        assert retail == trace_state(ours, code_size=len(linked), **args)
+        assert retail[-1] == (expected if timer >= 60 else tuple(initial.values()))
     for st, index, threshold, newstate in [(0, 0, 0, 11), (30, 1, 80, 31), (70, 2, 40, 71), (102, 3, 12, 103), (93, 5, 53, 94), (94, 4, 60, 95)]:
         for timer in [-1, 0, threshold - 1, threshold, threshold + 1, 0x7fffffff]:
             a = trace_state(orig, st, timer, 8224)
