@@ -6,6 +6,7 @@
 #include "../../effect_character.h"
 #include "../../particle_node_init.h"
 #include "../../effect_resource_nodes.h"
+#include "../../scene_animation_restart.h"
 #include "../../scene_translation.h"
 #include "../../scene_controller_state.h"
 
@@ -658,12 +659,8 @@ retry:
         func_01B19DC0(&m84);
         {
             Msg50 *m = &m50;
-            m->animation.object = p8cb0;
-            m->animation.parent = &D_01B00D30;
-            m->animation.transform = p77b0;
-            m->animation.resource = D_01B1C15C;
-            m->animation.data = D_01B1C130;
-            m->animation.index = 4;
+            prepareRestart(&m50.animation, &m->animation, p8cb0, p77b0,
+                           D_01B1C15C, D_01B1C130, &D_01B00D30, 4);
             func_01B19D70(&m->animation);
             m->resource.parent = &D_01B00CF0;
             m->resource.source = &D_01B00AB0;
@@ -685,10 +682,9 @@ retry:
             p7300->v.w -= 0.001f;
         }
         if (s7->w2C >= 67) {
-            Msg50 *m = &m50;
-            D_01B09E40.state = 400;
             D_01B09DC0.state = 60;
             D_01B09DF8.state = 30;
+            D_01B09E40.state = 400;
             p73c0->v.x = 1.0f;
             p73c0->v.y = 1.0f;
             p73c0->v.z = 1.0f;
@@ -696,29 +692,29 @@ retry:
             p7cf0->position = p5280;
             m88 = p90b0;
             func_01B19DC0(&m88);
-            m->animation.object = p90b0;
-            m->animation.transform = p7cf0;
-            m->animation.parent = &D_01B00D30;
-            m->animation.resource = D_01B1C15C;
-            m->animation.data = D_01B1C130;
-            m->animation.index = 6;
-            func_01B19D70(&m->animation);
             {
-                /* DEBT(REG): Hold program 5 in a1 while the resource pointer is stored. */
-                register int index asm("$5") = 5;
-                /* DEBT(REG): Keep the node in s1 for reuse by the countdown call. */
-                register ResourceNode *object asm("$17") = &D_01B09AB0[4];
-                m->resource.parent = &D_01B00CF0;
-                m->resource.source = &D_01B00AB0;
-                m50.resource.target = p5280;
-                m50.resource.resource = D_01B00848;
-                m->resource.index = index;
-                m50.resource.object = object;
+                AnimationNodeInit *message = &m50.animation;
+                prepareRestart(&m50.animation, message, p90b0, &D_01B077B0[4],
+                               D_01B1C15C, D_01B1C130, &D_01B00D30, 6);
+                func_01B19D70(message);
             }
-            func_01B19500(&m->resource);
-            m->countdown.object = &D_01B09AB0[4];
+            {
+                ResourceNodeInit *message = &m50.resource;
+                struct Oef2Hdr *resource = D_01B00848;
+                int index = 5;
+                /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
+                register ResourceNode *node asm("$17") = &D_01B09AB0[4];
+                message->parent = &D_01B00CF0;
+                message->source = &D_01B00AB0;
+                m50.resource.target = p5280;
+                m50.resource.resource = resource;
+                message->index = index;
+                m50.resource.object = node;
+                func_01B19500(message);
+            }
             m50.countdown.frames = 0;
-            func_01B194C8(&m->countdown);
+            m50.countdown.object = &D_01B09AB0[4];
+            func_01B194C8(&m50.countdown);
             s7->state++;
         }
         break;

@@ -35,18 +35,35 @@ def main():
     print("Verified three initial character and transform cases")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
+    # State 51 restarts slot 0 with program 4. Check its complete command setup.
+    start = 0xc000 + 992 * 4
+    assert raw[start:start + 80] == linked[start:start + 80]
+    programs = 0x880800
+    restart_images = []
+    for blob, length in ((raw, 6032), (linked, size)):
+        image = bytearray(blob)
+        image[0x1c15c:0x1c160] = programs.to_bytes(4, 'little')
+        restart_images.append((image, length))
     for state, timer, index in ((32, 8, None), (32, 9, 1), (51, 0, 2),
                                 (52, 66, None), (52, 67, 5), (61, 0, 3)):
         observed = signals + scale_fields if state == 51 else signals
         traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
                                     signals=observed, widths=setup)
-                  for blob, length in ((raw, 6032), (linked, size))]
+                  for blob, length in restart_images]
         assert traces[0] == traces[1], (state, timer)
         calls = traces[0][0]
         if state == 51:
             assert traces[0][2][0] == 410
             assert traces[0][2][-4:] == tuple(map(bits, (1, 1, 1, 0.0385)))
-            assert [args[5] for fn, args in calls if fn == BASE + 0x19d70] == [4]
+            animations = [args for fn, args in calls if fn == BASE + 0x19d70]
+            assert animations == [(BASE + 0x8cb0, BASE + 0xd30, BASE + 0x77b0,
+                                   programs, BASE + 0x1c130, 4)]
+        if state == 52 and timer == 67:
+            states = traces[0][2]
+            assert (states[0], states[1], states[3]) == (400, 60, 30)
+            animations = [args for fn, args in calls if fn == BASE + 0x19d70]
+            assert animations == [(BASE + 0x90b0, BASE + 0xd30, BASE + 0x7cf0,
+                                   programs, BASE + 0x1c130, 6)]
         resources = [args for fn, args in calls if fn == BASE + 0x19500]
         assert [args[5] for args in resources] == ([] if index is None else [index])
         if resources:

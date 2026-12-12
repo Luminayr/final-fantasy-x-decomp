@@ -632,7 +632,7 @@ retry:
                 {
                     AnimationNodeInit *message = &m50.animation;
                     prepareRestart(&m50.animation, message, p90d0, p7d10,
-                                   D_01B1B42C, D_01B1B400, &D_01B00D40);
+                                   D_01B1B42C, D_01B1B400, &D_01B00D40, 6);
                     func_01B19040(message);
                 }
                 {

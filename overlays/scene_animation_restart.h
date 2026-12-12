@@ -25,21 +25,25 @@ static inline void prepareProgram10(AnimationNodeInit *command, AnimationNodeIni
     message->object = object;
 }
 
-/* State 52 restarts the animation in slot 4 with program 6.
+/* Restart slot 0 with program 4 or slot 4 with program 6.
  * DEBT(ORDER): The two pointers alias the same command. Keep the stack-relative
  * stores separate from stores through the call argument. */
 static inline void prepareRestart(AnimationNodeInit *command, AnimationNodeInit *message,
                                   AnimationNode *object, ComponentTransformNode *transform,
-                                  AnimationPrograms *programs, void *table, ParticleNode *owner)
+                                  AnimationPrograms *programs, void *table, ParticleNode *owner, int index)
 {
+    /* DEBT(REG): Hold the program pointer in a2 until the resource store. */
+    register AnimationPrograms *resource asm("$6") = programs;
+    /* DEBT(REG): Keep the data address in a1 through the transform store. */
+    register void *data asm("$5") = table;
     /* DEBT(REG): Use v1 for the parent while a0 holds the animation node. */
     register ParticleNode *parent asm("$3") = owner;
     command->object = object;
     message->parent = parent;
     command->transform = transform;
-    command->resource = programs;
-    message->data = table;
-    message->index = 6;
+    command->resource = resource;
+    message->data = data;
+    message->index = index;
 }
 
 #endif
