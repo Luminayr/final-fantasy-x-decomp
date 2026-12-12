@@ -21,6 +21,26 @@ def images(scene, entry):
 
 def check(scene, entry, length, stop, animate, resource, countdown, node):
     raw, linked, size = images(scene, entry)
+    if scene == '09653':
+        scale, transform, visit, shift = 0x14b40, 0x16360, 0x163e8, 0
+    else:
+        scale, transform, visit, shift = 0x14848, 0x16068, 0x160f0, 0x10
+    widths = {scale: 2, transform: 6, visit: 2, animate: 6, resource: 6, countdown: 2}
+    signals = tuple(0x7420 + shift + i for i in range(0, 16, 4))
+    traces = [dispatch['trace'](blob, count, 40, 0, entry=BASE + entry,
+                                signals=signals, widths=widths)
+              for blob, count in ((raw, length), (linked, size))]
+    assert traces[0] == traces[1], scene
+    events, _, vector, *_ = traces[0]
+    assert vector == tuple(map(dispatch['bits'], (1, 1, 1, 0.12)))
+    assert [fn - BASE for fn, _ in events[:4]] == [scale, transform, visit, animate]
+    obj = BASE + 0x7e50 + shift
+    assert events[1][1] == (obj, BASE + 0xd00, BASE + 0xac0, BASE + 0x6e00 + shift,
+                            BASE + 0x7760 + shift, BASE + 0x7400 + shift)
+    visited, flags = events[2][1]
+    assert visited == obj and (flags >> 8) & 0xff == 0xff
+    print(f'{scene} verified state 40 scale, transform and visit against retail')
+
     widths = {stop: 1, animate: 6, resource: 6, countdown: 2}
     for timer in (0, 66, 67, 68, 0x7fffffff, 0xffffffff):
         traces = [dispatch['trace'](blob, count, 52, timer, entry=BASE + entry,

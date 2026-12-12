@@ -481,15 +481,15 @@ retry:
             {
                 ComponentTransformInit *message = &m50.transform;
                 m50.transform.object = p7e50;
-                p7400->v.z = 1.0f;
-                m->transform.parent = D_01B00D00;
                 m->transform.componentData = &D_01B00AC0;
-                m50.transform.scale = p7400;
+                p7400->v.x = 1.0f;
+                p7400->v.y = 1.0f;
+                m->transform.parent = D_01B00D00;
+                p7400->v.w = 0.12f;
+                p7400->v.z = 1.0f;
                 m50.transform.position = firstLinkedSource;
                 m50.transform.rotation = p7760;
-                p7400->v.y = 1.0f;
-                p7400->v.x = 1.0f;
-                p7400->v.w = 0.12f;
+                m50.transform.scale = p7400;
                 func_01B16360(message);
             }
             m->visit.cur = (P6Node *)p7e50;
