@@ -812,10 +812,16 @@ retry:
                 node = &D_01B09AB0[3];
                 /* DEBT(ORDER): Store the parent before the source and target addresses. */
                 *(void *volatile *)&m->resource.parent = &D_01B00CF0;
-                m50.resource.source = &D_01B077B0[3];
-                m->resource.target = D_01B00A20;
-                index = 3;
-                m->resource.resource = header;
+                {
+                    /* DEBT(REG): Keep the target in v1 while loading the transform. */
+                    register void *target asm("$3") = D_01B00A20;
+                    /* DEBT(REG): Reuse v0 for the source after the parent store. */
+                    register void *source asm("$2") = p7ba0;
+                    index = 3;
+                    m50.resource.source = source;
+                    m->resource.target = target;
+                    m50.resource.resource = header;
+                }
                 m->resource.index = index;
                 m->resource.object = node;
                 func_01B19500(&m->resource);

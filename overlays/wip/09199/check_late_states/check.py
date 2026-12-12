@@ -41,6 +41,9 @@ def main():
     # State 51 countdown through the state 52 scale, stop and animation restart.
     start = 0xc000 + 1027 * 4
     assert raw[start:start + 316] == linked[start:start + 316]
+    # State 61 transform address through the first four state 62 fade stores.
+    start = 0xc000 + 1197 * 4
+    assert raw[start:start + 248] == linked[start:start + 248]
     programs = 0x880800
     restart_images = []
     for blob, length in ((raw, 6032), (linked, size)):
