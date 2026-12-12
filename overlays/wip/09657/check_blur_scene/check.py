@@ -1,4 +1,4 @@
-"""Compare B4A0's particle handoff, blur setup and deferred fade against the linked retail scene."""
+"""Check the B4A0 particle handoff and both scenes' blur fades against retail."""
 from pathlib import Path
 import runpy
 import tempfile
@@ -33,31 +33,38 @@ def check_handoff(raw, linked, size):
     print("50 retail/linked paths verified the particle handoff and scene transitions")
 
 
-def main():
-    raw = (ROOT / "build/overlay-audit/overlay-group11-file09657.bin").read_bytes()
+def check_scene(scene, offset, length, node, position, setup, fade):
+    raw = (ROOT / f"build/overlay-audit/overlay-group11-file{scene}.bin").read_bytes()
     with tempfile.TemporaryDirectory() as tmp:
-        image, size = dispatch["rebuild"](Path(tmp), HERE.parent / "ovl_09657_01b0b4a0.c", BASE + 0xB4A0)
+        source = HERE.parents[1] / scene / f"ovl_{scene}_01b0{offset:04x}.c"
+        image, size = dispatch["rebuild"](Path(tmp), source, BASE + offset)
     linked = bytearray(raw)
-    linked[0xB4A0:0xB4A0 + len(image)] = image
-    check_handoff(raw, linked, size)
-    channels = [0x6E50 + i for i in (*range(0x20, 0x40, 4), 0x60, 0x64)]
+    linked[offset:offset + len(image)] = image
+    if scene == "09657":
+        check_handoff(raw, linked, size)
+    channels = [node + i for i in (*range(0x20, 0x40, 4), 0x60, 0x64)]
     for timer in (0, 7, 8, 29, 30, 0x7FFFFFFF, 0x80000000):
         def trace(data, length):
-            return dispatch["trace"](data, length, 62, timer, entry=BASE + 0xB4A0,
-                                     signals=channels, widths={0xF020: 4, 0xF6E0: 4})
+            return dispatch["trace"](data, length, 62, timer, entry=BASE + offset,
+                                     signals=channels, widths={setup: 4, fade: 4})
 
-        retail = trace(raw, 5220)
+        retail = trace(raw, length)
         assert trace(linked, size) == retail, timer
         calls, (state, _, ticks), values = retail[:3]
         if 8 <= timer <= 0x7FFFFFFF:
-            assert calls == [(BASE + 0xF020, tuple(BASE + a for a in (0x6E50, 0xD40, 0x7380, 0xAC0))),
-                             (BASE + 0xF6E0, (BASE + 0x6E50, 0, bits(1 / 29), bits(1 / 29)))]
+            assert calls == [(BASE + setup, tuple(BASE + a for a in (node, 0xD40, position, 0xAC0))),
+                             (BASE + fade, (BASE + node, 0, bits(1 / 29), bits(1 / 29)))]
             assert values == tuple(map(bits, (64, 64, 64, 0, 128, 128, 128, 64, 1, 0.9)))
             assert (state, ticks) == (63, 1)
         else:
             assert not calls and values == tuple(range(400, 410))
             assert (state, ticks) == (62, (timer + 1) & 0xFFFFFFFF)
-    print("7 retail/linked cases verified the blur threshold, both messages and ten fade channels")
+    print(f"{scene} 7 retail/linked cases verified the blur threshold, both messages and ten fade channels")
+
+
+def main():
+    check_scene("09657", 0xB4A0, 5220, 0x6E50, 0x7380, 0xF020, 0xF6E0)
+    check_scene("09653", 0xB938, 5080, 0x6E40, 0x7370, 0xF318, 0xF9D8)
 
 
 if __name__ == "__main__":
