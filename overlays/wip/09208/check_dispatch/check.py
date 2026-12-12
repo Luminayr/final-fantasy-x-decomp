@@ -389,9 +389,9 @@ def main():
             (BASE + 0x1b6e0, (BASE + 0xb968, 0)),
         ]
 
-    # Preserve the release calls in state 53 and the start of states 60 and 61.
+    # Preserve the release calls in state 53 and the restart through the countdown in states 60 and 61.
     start = ENTRY - BASE + 1177 * 4
-    end = ENTRY - BASE + 1231 * 4
+    end = ENTRY - BASE + 1278 * 4
     assert raw[start:end] == compiled[start:end]
     # Only bit zero of the first tracker releases particle slot 4 and its transform.
     for flags in (0, 1, 2, 3):

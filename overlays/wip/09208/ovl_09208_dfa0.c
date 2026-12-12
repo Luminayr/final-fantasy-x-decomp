@@ -221,7 +221,12 @@ static inline void prepareParticleProgram(P6PartArg *particle, P6PartArg *messag
     particle->transform = transform;
     particle->res = D_01B1E36C;
     message->heap = &D_01B1E340;
-    message->idx = program;
+    /* DEBT(ORDER): Program zero uses the stack slot before the call, leaving the transform in the delay slot. */
+    if (index == 0) {
+        particle->idx = 0;
+    } else {
+        message->idx = program;
+    }
 }
 
 typedef union {
@@ -932,12 +937,14 @@ dispatch:
         func_01B1BF88(&message->particle);
         {
             /* DEBT(REG): Keep the resource table in a2 through the transform and target stores. */
-            register struct Oef2Hdr *programs asm("$6") = D_01B00848;
+            /* DEBT(ORDER): Load the program header before writing the parent pointer. */
+            register struct Oef2Hdr *programs asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
             /* DEBT(REG): Keep program 3 in a1 through the target store. */
             register int index asm("$5") = 3;
             /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
             register ResourceNode *node asm("$17") = &D_01B0B8C0[3];
-            message->resource.parent = &D_01B00CF0;
+            /* DEBT(ORDER): Store the parent before the transform and target pointers. */
+            *(void *volatile *)&message->resource.parent = &D_01B00CF0;
             command.resource.source = particleTransform3;
             message->resource.target = D_01B00A20;
             command.resource.resource = programs;
