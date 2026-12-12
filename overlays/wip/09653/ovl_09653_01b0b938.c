@@ -629,28 +629,38 @@ retry:
             previousAnimationBeforeRestart = p8fc0;
             func_01B19388(&previousAnimationBeforeRestart);
             {
-                AnimationNodeInit *message = &m50.animation;
-                message->parent = &D_01B00D40;
-                message->object = p8fc0;
-                message->resource = D_01B1B71C;
-                message->transform = p7bb0;
-                message->data = D_01B1B6F0;
-                m50.animation.index = 0;
-                func_01B19338(message);
-            }
-            {
-                ResourceNodeInit *message = &m50.resource;
-                m50.resource.parent = D_01B00D00;
+                /* DEBT(REG): Keep the node in s1 across resource setup and countdown. */
+                register ResourceNode *restartNode asm("$17");
+                /* DEBT(REG): Reuse a1 for the index store after the animation call. */
+                register int resourceIndex asm("$5");
+                Msg50 *m = &m50;
+                {
+                    AnimationNodeInit *message = &m50.animation;
+                    /* DEBT(REG): Keep the animation programs in a2 while filling the message. */
+                    register void *resource asm("$6") = D_01B1B71C;
+                    /* DEBT(REG): Keep the data address in a1 while preparing the transform. */
+                    register u8 *data asm("$5") = D_01B1B6F0;
+                    m50.animation.object = p8fc0;
+                    message->parent = &D_01B00D40;
+                    m50.animation.resource = resource;
+                    message->data = data;
+                    m50.animation.transform = p7bb0;
+                    m50.animation.index = 0;
+                    func_01B19338(message);
+                }
+                restartNode = &D_01B09B30[1];
+                resourceIndex = 3;
+                m->resource.parent = D_01B00D00;
                 m50.resource.source = p7bb0;
-                m50.resource.resource = D_01B00848;
-                m50.resource.index = 3;
-                message->object = &D_01B09B30[1];
-                message->target = D_01B00A30;
-                func_01B18AC8(message);
+                m->resource.target = D_01B00A30;
+                m->resource.index = resourceIndex;
+                m->resource.resource = D_01B00848;
+                m->resource.object = restartNode;
+                func_01B18AC8(&m->resource);
+                m50.countdown.object = restartNode;
+                m50.countdown.frames = 0;
+                func_01B18A90(&m->countdown);
             }
-            m50.countdown.object = &D_01B09B30[1];
-            m50.countdown.frames = 0;
-            func_01B18A90(&m50.countdown);
             s4->w2C = 0;
             s4->state++;
             break;

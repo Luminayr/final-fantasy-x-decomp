@@ -58,6 +58,24 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
             assert state == 52 and not events
     print(f'{scene} verified six resource restart paths against retail')
 
+    traces = [dispatch['trace'](blob, count, 61, 0, entry=BASE + entry,
+                                signals=(), widths=widths)
+              for blob, count in ((raw, length), (linked, size))]
+    assert traces[0] == traces[1], scene
+    events, counters, *_ = traces[0]
+    animation = BASE + 0x8fc0 + shift
+    component = BASE + 0x7bb0 + shift
+    restart = BASE + 0x9b68 + shift
+    assert counters == (62, 0, 1)
+    assert [fn for fn, _ in events] == [0x2dd0b0, BASE + stop, BASE + animate,
+                                        BASE + resource, BASE + countdown]
+    assert events[1][1] == (animation,)
+    assert events[2][1][:3] == (animation, BASE + 0xd40, component)
+    assert events[2][1][5] == 0
+    assert events[3][1] == (restart, BASE + 0xd00, component, BASE + 0xa30, 0x880000, 3)
+    assert events[4][1] == (restart, 0)
+    print(f'{scene} verified state 61 animation, resource and countdown against retail')
+
 
 def check_pair(raw, linked, size):
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
