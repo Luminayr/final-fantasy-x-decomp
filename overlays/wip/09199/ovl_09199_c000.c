@@ -218,6 +218,7 @@ void func_01B0C000(ArgC000 *arg)
     ColorAndScalarTarget *p6e30 = &D_01B06E30;
     ColorTransition *p6f30 = &D_01B06F30;
     SceneCharacterTransform *p6bd0 = &D_01B06BD0;
+    u8 *scaleNode = D_01B00A50;
     P5Chr *p7090 = &D_01B07090;
     SceneTranslation *p7130 = &D_01B07130[0];
     SceneTranslation *p7180 = &D_01B07130[1];
@@ -293,12 +294,21 @@ retry:
         m50.p.p8 = p5440;
         func_01B0DE30(m);
         {
-            TransformNodeInit *message = &m50.m60.message;
-            m50.m60.message.rotation = D_01B07750;
-            message->position = D_01B00A20;
-            message->scale = D_01B00A50;
-            message->parent = &D_01B00CF0;
+            /* DEBT(REG): Keep the command in v0 until the argument move before the call. */
+            register TransformNodeInit *message asm("$2");
+            /* DEBT(REG): Use v1 for the position pointer while a1 is reused for rotation. */
+            register void *position asm("$3");
+            message = &m50.m60.message;
             m50.m60.message.object = &p6bd0->node;
+            /* DEBT(ORDER): Materialize both node pointers before filling the scale slot. */
+            __asm__("" : "+r"(message) : "r"(scaleNode), "r"(&p6bd0->node));
+            message->scale = scaleNode;
+            /* DEBT(ORDER): Keep the scale store ahead of the position and rotation stores. */
+            __asm__("" : "+m"(message->scale));
+            position = D_01B00A20;
+            message->position = position;
+            message->parent = &D_01B00CF0;
+            m50.m60.message.rotation = D_01B07750;
             func_01B18650(message);
         }
         p6bd0->character = p7090->chr;
