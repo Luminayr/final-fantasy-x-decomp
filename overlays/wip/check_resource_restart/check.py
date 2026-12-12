@@ -198,8 +198,38 @@ def check_motion_reset(raw, linked, size):
     print('09614 verified the state 91 transform, rotation reset and motion arguments')
 
 
+def check_transform_start(raw, linked, size):
+    widths = {0x16a10: 2, 0x12c00: 2, 0x18230: 6, 0x1b208: 6, 0x1a998: 6, 0x1a960: 2}
+    signals = (0x4e44, 0x4e4c, 0x4e70, 0x4e74, 0x4e78, 0x4e7c, 0xacc0)
+    for timer in (79, 80, 81):
+        traces = []
+        for blob, count in ((raw, 6312), (linked, size)):
+            scene = bytearray(blob)
+            scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
+            traces.append(dispatch['trace'](scene, count, 30, timer, entry=BASE + 0xd248,
+                                            signals=signals, widths=widths))
+        assert traces[0] == traces[1], timer
+        events, counters, values, *_ = traces[0]
+        if timer < 80:
+            assert not events and counters == (30, 0, 80)
+            continue
+        assert counters == (31, 0, 1)
+        assert values == (*map(dispatch['bits'], (-3, 1, 1, 1, 1, 0.35)), 160)
+        assert [fn - BASE for fn, _ in events] == [0x16a10, 0x12c00, 0x16a10, 0x18230,
+                                                   0x1b208, 0x1a998, 0x1a960]
+        transform = BASE + 0x5360
+        node = BASE + 0xab88
+        assert events[3][1] == (transform, BASE + 0xf70, BASE + 0xd30, BASE + 0x4e20,
+                                BASE + 0x5120, BASE + 0x4e50)
+        assert events[4][1] == (BASE + 0x62d0, BASE + 0xfb0, transform, 0x880800, BASE + 0x1d5c0, 1)
+        assert events[5][1] == (node, BASE + 0xf70, transform, BASE + 0xca0, BASE + 0x1ec70, 1)
+        assert events[6][1] == (node, 0)
+    print('09614 verified the state 30 transform, animation and resource at frames 79 to 81')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    check_transform_start(raw, linked, size)
     check_motion_reset(raw, linked, size)
     check_trail(raw, linked, size)
     check_grayscale(raw, linked, size)
