@@ -709,13 +709,15 @@ retry:
             }
             {
                 ResourceNodeInit *message = &m50.resource;
-                struct Oef2Hdr *resource = D_01B00848;
-                int index = 5;
+                /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
+                struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
+                register int index asm("$5") = 5;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
                 register ResourceNode *node asm("$17") = &D_01B09AB0[4];
-                message->parent = &D_01B00CF0;
-                message->source = &D_01B00AB0;
-                m50.resource.target = &D_01B05280;
+                *(void *volatile *)&message->parent = &D_01B00CF0;
+                *(void *volatile *)&message->source = &D_01B00AB0;
+                m50.resource.target = p5280;
                 m50.resource.resource = resource;
                 message->index = index;
                 m50.resource.object = node;

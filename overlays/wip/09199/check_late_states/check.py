@@ -38,6 +38,9 @@ def main():
     # State 51 sets the scale and stops slot 0 before restarting it with program 4.
     start = 0xc000 + 980 * 4
     assert raw[start:start + 128] == linked[start:start + 128]
+    # State 51 countdown through the state 52 scale, stop and animation restart.
+    start = 0xc000 + 1027 * 4
+    assert raw[start:start + 316] == linked[start:start + 316]
     programs = 0x880800
     restart_images = []
     for blob, length in ((raw, 6032), (linked, size)):
@@ -67,6 +70,9 @@ def main():
                                    programs, BASE + 0x1c130, 6)]
         resources = [args for fn, args in calls if fn == BASE + 0x19500]
         assert [args[5] for args in resources] == ([] if index is None else [index])
+        if state == 52 and timer == 67:
+            assert resources == [(BASE + 0x9b90, BASE + 0xcf0, BASE + 0xab0,
+                                  BASE + 0x5280, 0x880000, 5)]
         if state == 61:
             animations = [args for fn, args in calls if fn == BASE + 0x19d70]
             assert animations == [(BASE + 0x8fb0, BASE + 0xd30, BASE + 0x7ba0,
