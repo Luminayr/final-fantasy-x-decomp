@@ -587,9 +587,19 @@ dispatch:
             command.slots[0].pointer = vectorNode1;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
-            command.bone.bone = D_01B00850;
-            command.bone.out = &vectorNode1->v;
-            command.bone.character = chr8ea0;
+            {
+                /* DEBT(REG): Keep the joint index in a1 until the character pointer reuses it. */
+                register int bone asm("$5") = D_01B00850;
+                /* DEBT(REG): Form the output address from the vector node in a0. */
+                register P6Node30 *node asm("$4") = vectorNode1;
+                /* DEBT(REG): Store the output pointer from v1 before loading the character address. */
+                register P6Vec *out asm("$3") = &node->v;
+                /* DEBT(ORDER): Materialize the vector base before filling the bone message. */
+                asm volatile("" : : "r"(node));
+                command.bone.bone = bone;
+                command.bone.out = out;
+                command.bone.character = chr8ea0;
+            }
             func_01B13830(&message->bone);
             {
                 P6Obj150 *parent = &D_01B00AB0;
@@ -723,15 +733,18 @@ dispatch:
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
             command.component.obj = particleTransform2;
-            scaleNode3->v.w = 0.048f;
-            message->component.n2 = scaleNode3;
+            command.component.n1 = rotation;
+            command.component.n2 = scaleNode3;
             scaleNode3->v.x = 1.0f;
-            scaleNode3->v.y = 1.0f;
-            message->component.ringParent = &D_01B00CF0;
-            message->component.n1 = rotation;
-            message->component.parent = &D_01B00AB0;
-            message->component.n0 = &translation0->node;
-            scaleNode3->v.z = 1.0f;
+            /* DEBT(ORDER): Order the W, parent, Y, Z and ring parent stores for slot 2. */
+            *(volatile float *)&scaleNode3->v.w = 0.048f;
+            ((volatile P6LinkArg *)&message->component)->parent = &D_01B00AB0;
+            *(volatile float *)&scaleNode3->v.y = 1.0f;
+            *(volatile float *)&scaleNode3->v.z = 1.0f;
+            /* DEBT(ORDER): Keep the rotation address live through the transform object store. */
+            asm("" : "+m"(command.component.obj) : "r"(rotation));
+            ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
+            command.component.n0 = &translation0->node;
             func_01B18FB0(&message->component);
             {
                 /* DEBT(REG): Use a0 for slot 2 before passing the message in the same register. */
