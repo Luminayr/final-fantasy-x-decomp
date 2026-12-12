@@ -1465,17 +1465,20 @@ retry:
 
     case 95:
         if (s8->stateFrames >= 100) {
-            ((LightFadeWithThreshold *)&m60)->fade.object = &D_01B04970;
-            ((LightFadeWithThreshold *)&m60)->fade.rate = 0.05f;
-            ((LightFadeWithThreshold *)&m60)->endThreshold = 1.0f;
-            D_01B04970.factors[3] = 1.0f;
-            D_01B04970.factors[2] = 1.0f;
-            D_01B04970.factors[1] = 1.0f;
-            D_01B04970.factors[0] = 1.0f;
-            D_01B04970.color[2] = 1.0f;
-            D_01B04970.color[1] = 1.0f;
-            D_01B04970.color[0] = 1.0f;
-            ((LightFadeWithThreshold *)&m60)->fade.mode = 0;
+            ModelLight *light = &D_01B04970;
+            /* DEBT(ORDER): Schedule the light address before the fade constants. */
+            *(ModelLight *volatile *)&m60.lightThreshold.fade.object = light;
+            m60.lightThreshold.fade.rate = 0.05f;
+            m60.lightThreshold.endThreshold = 1.0f;
+            light->factors[3] = 1.0f;
+            light->factors[2] = 1.0f;
+            light->factors[1] = 1.0f;
+            light->factors[0] = 1.0f;
+            light->color[2] = 1.0f;
+            light->color[1] = 1.0f;
+            /* DEBT(ORDER): Keep the red channel store after the object pointer. */
+            *(volatile float *)&light->color[0] = 1.0f;
+            m60.lightThreshold.fade.mode = 0;
             func_01B16F60(&m60.lightThreshold);
             s8->state++;
         }

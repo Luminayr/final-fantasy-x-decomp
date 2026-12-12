@@ -112,6 +112,21 @@ def check_color_gate(retail, linked, length, state, timer, ready):
     assert values == tuple(bits(v) for v in (expected if active else [-7.0] * len(words)))
 
 
+def check_light_fade(retail, linked, length):
+    light = BASE + 0x4970
+    words = tuple(light + offset for offset in (48, 52, 56, 96, 100, 104, 108))
+    for timer in (99, 100, 101):
+        args = dict(state=95, timer=timer, message_sizes={BASE + 0x16f60: 4},
+                    observed_words=words, initial_words=dict.fromkeys(words, bits(-7.0)))
+        before = fixtures.trace_state(retail, code_size=8224, **args)
+        assert before == fixtures.trace_state(linked, code_size=length, **args)
+        messages, _, state, clock, frames, _, values = before
+        active = timer >= 100
+        assert (state, clock, frames) == (95 + active, timer + 1, 0)
+        assert [m[2] for m in messages] == ([(light, 0, bits(0.05), bits(1.0))] if active else [])
+        assert values == (bits(1.0 if active else -7.0),) * len(words)
+
+
 if __name__ == "__main__":
     retail = (ROOT / "build/overlay-audit/overlay-group11-file09114.bin").read_bytes()
     with tempfile.TemporaryDirectory() as name:
@@ -138,3 +153,5 @@ if __name__ == "__main__":
         for timer, ready in product((threshold-1, threshold, threshold+1), (False, True)):
             check_color_gate(retail, linked, len(code), state, timer, ready)
     print("12 color gate cases match retail messages, channels, clocks and motion fallthrough")
+    check_light_fade(retail, linked, len(code))
+    print("State 95 light fade message, RGB and factors match at frames 99–101")
