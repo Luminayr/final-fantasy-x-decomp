@@ -231,7 +231,6 @@ extern P6RotNode30 D_01B051B0;
 extern ComponentTransformNode D_01B05210[12];
 extern AnimationNode D_01B065D0;
 extern AnimationNode D_01B069D0;
-extern ComponentTransformNode D_01B06080;
 extern ComponentTransformNode D_01B058A0;
 extern ComponentTransformNode D_01B059F0;
 extern AnimationNode D_01B061D0[9];
@@ -693,12 +692,13 @@ retry:
             ((ColorTransitionMessage *)&m60)->transition = p4a30;
             m->color.step = 1.0f / 18.0f;
             D_01B0ACA8.state = 180;
-            p4a30->current.b = 255.0f;
-            p4a30->current.g = 255.0f;
-            p4a30->current.a = 128.0f;
-            p4a30->target.b = black;
-            p4a30->target.g = black;
-            p4a30->target.r = black;
+            /* DEBT(ORDER): Finish the current channels before setting the black target. */
+            *(volatile float *)&p4a30->current.b = 255.0f;
+            *(volatile float *)&p4a30->current.g = 255.0f;
+            *(volatile float *)&p4a30->current.a = 128.0f;
+            *(volatile float *)&p4a30->target.b = black;
+            *(volatile float *)&p4a30->target.g = black;
+            *(volatile float *)&p4a30->target.r = black;
             ((ColorTransitionMessage *)m)->repetitions = 1;
             func_01B12B20(&m->color);
             m90 = &D_01B042B0;
@@ -706,11 +706,12 @@ retry:
             ((Msg_p *)&m60)->p0 = p50c0;
             ((Msg_p *)m)->p4 = &D_01B00F70;
             func_01B17A08(m);
-            p50c0->v.z = -5.0f;
-            p50c0->v.x = black;
-            p50c0->v.w = 1.0f;
+            /* DEBT(ORDER): Write Z, X and W before passing the scale node. */
+            *(volatile float *)&p50c0->v.z = -5.0f;
+            *(volatile float *)&p50c0->v.x = black;
+            *(volatile float *)&p50c0->v.w = 1.0f;
             p50c0->v.y = black;
-            ((Msg_p *)&m60)->p0 = p50f0;
+            *(void *volatile *)&m60.p.p0 = p50f0;
             ((Msg_p *)m)->p4 = &D_01B00F70;
             func_01B17A08(m);
             p50f0->v.z = 1.0f;
@@ -721,12 +722,16 @@ retry:
             m60.component.scale = p50f0;
             p50f0->v.y = 1.0f;
             p50f0->v.x = 1.0f;
-            m60.component.object = &D_01B06080;
+            m60.component.object = p5600 + 8;
             m->component.parent = &D_01B00F70;
             func_01B197B8(&m->component);
-            D_01B06080.state = 1;
-            m60.particle.object = &D_01B069D0;
-            ((AnimationNodeInit *)&m60)->transform = &D_01B06080;
+            {
+                /* DEBT(REG): Reload transform 11 in a1 for activation and particle setup. */
+                register ComponentTransformNode *node asm("$5") = &D_01B05210[11];
+                node->state = 1;
+                m60.particle.object = &D_01B069D0;
+                ((AnimationNodeInit *)&m60)->transform = node;
+            }
             m60.particle.resource = D_01B1EB7C;
             m->particle.index = 10;
             m->particle.parent = &D_01B00FB0;

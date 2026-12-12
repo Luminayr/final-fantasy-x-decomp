@@ -110,6 +110,21 @@ if __name__ == '__main__':
         starts = [args for fn, _, args in retail[0] if fn == start_trail]
         assert starts == ([(slot, 0x21)] if timer >= 33 else [])
 
+    # State 62 attaches transform 11 to slot 8 and signals the other controller.
+    start = ENTRY - BASE + 681 * 4
+    assert orig[start:start + 104] in linked
+    scale = tuple(BASE + 0x5110 + i * 4 for i in range(4))
+    words = scale + (BASE + 0x6080 + 0x14c, BASE + 0xaca8 + 0x18)
+    for timer in (7, 8, 9):
+        args = dict(state=62, timer=timer, message_sizes={component: 6, **SIZES},
+                    observed_words=words, initial_words=dict.fromkeys(words, 0))
+        retail = trace_state(orig, code_size=8224, **args)
+        assert trace_state(ours, code_size=len(linked), **args) == retail
+        assert retail[-1] == ((one, one, one, 0x3d4ccccd, 1, 180) if timer >= 8 else (0,) * 6)
+        transforms = [args for fn, _, args in retail[0] if fn == component]
+        expected = tuple(BASE + x for x in (0x6080, 0xf70, 0x5600, 0x50c0, 0xd00, 0x50f0))
+        assert transforms == ([expected] if timer >= 8 else [])
+
     # State 71 attaches transform 10 to slot 7 before the motion starts.
     active = BASE + 0x5f30 + 0x14c
     for timer in (53, 54, 55):
