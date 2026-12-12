@@ -42,6 +42,24 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     print(f'{scene} verified state 40 scale, transform and visit against retail')
 
     widths = {stop: 1, animate: 6, resource: 6, countdown: 2}
+    scale_words = tuple(0x72a0 + shift + i for i in range(0, 16, 4))
+    for start in (50, 51):
+        traces = [dispatch['trace'](blob, count, start, 17, entry=BASE + entry,
+                                    signals=scale_words, widths=widths)
+                  for blob, count in ((raw, length), (linked, size))]
+        assert traces[0] == traces[1], (scene, start)
+        events, counters, vector, *_ = traces[0]
+        assert counters == (52, 0, 1)
+        assert vector == tuple(map(dispatch['bits'], (1, 1, 1, 0.0385)))
+        assert events[:2] == [(0x2b49a0, (0x880000, 5, 0)), (0x14d3f0, (7, 1, 0x900000))]
+        assert [fn - BASE for fn, _ in events[2:]] == [animate, resource, countdown]
+        assert events[2][1][:3] == (BASE + 0x8cc0 + shift, BASE + 0xd40, BASE + 0x77c0 + shift)
+        assert events[2][1][5] == 4
+        first = BASE + 0x9b30 + shift
+        assert events[3][1] == (first, BASE + 0xd00, BASE + 0xac0, BASE + 0x7140 + shift, 0x880000, 2)
+        assert events[4][1] == (first, 0)
+    print(f'{scene} verified scale and resource setup from states 50 and 51 against retail')
+
     for timer in (0, 66, 67, 68, 0x7fffffff, 0xffffffff):
         traces = [dispatch['trace'](blob, count, 52, timer, entry=BASE + entry,
                                     signals=(), widths=widths)

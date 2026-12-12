@@ -570,29 +570,39 @@ retry:
             p7290->v.y = 1.0f;
             p7290->v.z = 1.0f;
             {
-                AnimationNodeInit *message = &m50.animation;
-                message->object = p8cd0;
-                message->parent = &D_01B00D40;
-                message->transform = p77d0;
-                message->index = 4;
-                message->data = D_01B1B400;
-                message->resource = D_01B1B42C;
-                p7290->v.w = 0.0385f;
-                func_01B19040(message);
+                SceneTranslation *target;
+                Msg50 *m = &m50;
+                /* DEBT(REG): Keep the first resource node in s1 until its countdown starts. */
+                register ResourceNode *restartNode asm("$17");
+                /* DEBT(REG): Hold index 2 in a1 while preparing the target and header stores. */
+                register int resourceIndex asm("$5");
+                struct Oef2Hdr *header;
+                {
+                    AnimationNodeInit *message = &m50.animation;
+                    message->object = p8cd0;
+                    message->parent = &D_01B00D40;
+                    message->transform = p77d0;
+                    message->resource = D_01B1B42C;
+                    message->data = D_01B1B400;
+                    message->index = 4;
+                    p7290->v.w = 0.0385f;
+                    func_01B19040(message);
+                }
+                header = D_01B00848;
+                resourceIndex = 2;
+                restartNode = &D_01B09B40[0];
+                target = p7150;
+                m->resource.parent = D_01B00D00;
+                m->resource.source = &D_01B00AC0;
+                m50.resource.target = target;
+                m50.resource.resource = header;
+                m->resource.index = resourceIndex;
+                m50.resource.object = restartNode;
+                func_01B187D0(&m->resource);
+                m50.countdown.object = restartNode;
+                m50.countdown.frames = 0;
+                func_01B18798(&m50.countdown);
             }
-            {
-                ResourceNodeInit *message = &m50.resource;
-                message->object = &D_01B09B40[0];
-                message->parent = D_01B00D00;
-                message->target = p7150;
-                message->index = 2;
-                message->resource = D_01B00848;
-                message->source = &D_01B00AC0;
-                func_01B187D0(message);
-            }
-            m50.countdown.object = &D_01B09B40[0];
-            m50.countdown.frames = 0;
-            func_01B18798(&m50.countdown);
             s4->stateFrames = 0;
             s4->state++;
             break;
