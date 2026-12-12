@@ -142,6 +142,12 @@ def check_grayscale(raw, linked, size):
                 continue
             assert [args for fn, args in events if fn == fade] == [(BASE + 0x4a30, bits(rate), 1)]
             assert values == tuple(map(bits, (start, start, start, 128, end, end, end, 128)))
+            if state == 62:
+                node = BASE + 0xabc0
+                assert events[2] == (BASE + 0x1a998, (node, BASE + 0xf70, BASE + 0xd30,
+                                                     BASE + 0x4c80, BASE + 0x1ec70, 2))
+                assert events[3] == (BASE + 0x1a960, (node, 0))
+                assert traces[0][1] == (40, 0, 1)
     print('09614 verified nine grayscale transitions and timer boundaries')
 
 
@@ -219,6 +225,8 @@ def check_09614():
                 node = BASE + 0xab50 + 0x38 * index
                 assert events[-2][0] == BASE + 0x1a998
                 assert events[-2][1][0] == node and events[-2][1][5] == index
+                if state == 93:
+                    assert events[-2][1][1:5] == (BASE + 0xf70, BASE + 0x5210, BASE + 0xca0, BASE + 0x1ec70)
                 if state == 94:
                     values = tuple(map(dispatch['bits'], (2.5, 1, 1, 1, 0.122499995)))
                     assert traces[0][2] == (BASE + 0x4cd0, *values)

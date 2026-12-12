@@ -734,16 +734,26 @@ retry:
             }
             m90 = &D_01B042B0;
             func_01B111B8(&m90);
-            ((ResourceNodeInit *)&m60.h)->parent = &D_01B00F70;
-            ((ResourceNodeInit *)&m60.h)->object = &D_01B0AB50[2];
-            ((ResourceNodeInit *)&m60.h)->target = &D_01B04C80[0];
-            ((ResourceNodeInit *)&m60.h)->source = D_01B00D30;
-            ((ResourceNodeInit *)&m60.h)->resource = D_01B00960;
-            ((ResourceNodeInit *)&m60.h)->index = 2;
-            func_01B1A998(&m60.h.a9);
-            ((ResourceCountdown *)&m60.h)->object = &D_01B0AB50[2];
-            ((ResourceCountdown *)&m60.h)->frames = 0;
-            func_01B1A960(&m60.h.countdown);
+            {
+                MsgU *command = &m60.h;
+                /* DEBT(REG): Keep the header in a3 across the parent and source stores. */
+                register struct Oef2Hdr *resource asm("$7") = D_01B00960;
+                /* DEBT(REG): Use v1 for the source address so v0 can hold the parent. */
+                register u8 *source asm("$3") = D_01B00D30;
+                P6Node *parent = &D_01B00F70;
+                SceneTranslation *target = &D_01B04C80[0];
+                int index = 2;
+                ((ResourceNodeInit *)command)->parent = parent;
+                ((ResourceNodeInit *)command)->source = source;
+                ((ResourceNodeInit *)&m60.h)->target = target;
+                ((ResourceNodeInit *)&m60.h)->resource = resource;
+                ((ResourceNodeInit *)command)->index = index;
+                ((ResourceNodeInit *)&m60.h)->object = &D_01B0AB50[2];
+                func_01B1A998(&command->a9);
+                m60.h.countdown.object = &D_01B0AB50[2];
+                m60.h.countdown.frames = 0;
+                func_01B1A960(&command->countdown);
+            }
             m94 = &D_01B061D0[0];
             func_01B1B360(&m94);
             s->timer = 0;
@@ -1050,22 +1060,27 @@ retry:
 
     case 93:
         if (s->timer >= 53) {
-            register MsgU *command __asm__("$16") = &m60.h; /* DEBT(REG): The original holds the shared callback argument in s0 across calls. */
-            {
-                /* DEBT(REG): Keep the resource in a3 until the state 93 message is ready. */
-                register struct Oef2Hdr *resource asm("$7") = D_01B00960;
-                /* DEBT(REG): Preserve the index in a2 while forming the node address. */
-                register int index asm("$6") = 5;
-                command->a9.parent = &D_01B00F70;
-                m60.h.a9.source = &D_01B05210[0];
-                command->a9.target = D_01B00CA0;
-                command->a9.resource = resource;
-                command->a9.index = index;
-                m60.h.a9.object = &D_01B0AB50[5];
-            }
+            MsgU *command;
+            ResourceNode *node;
+            struct Oef2Hdr *resource;
+            /* DEBT(REG): Keep the source component in a1 while preparing the target. */
+            register ComponentTransformNode *component asm("$5");
+            /* DEBT(REG): Hold index 5 in a2 until the resource node address is ready. */
+            register int index asm("$6");
+            command = &m60.h;
+            node = &D_01B0AB50[5];
+            resource = D_01B00960;
+            component = &D_01B05210[0];
+            index = 5;
+            ((ResourceNodeInit *)&m60.h)->source = component;
+            ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+            ((ResourceNodeInit *)command)->target = D_01B00CA0;
+            ((ResourceNodeInit *)&m60.h)->resource = resource;
+            ((ResourceNodeInit *)command)->index = index;
+            ((ResourceNodeInit *)&m60.h)->object = node;
             func_01B1A998(&command->a9);
-            ((ResourceCountdown *)command)->object = &D_01B0AB50[5];
-            ((ResourceCountdown *)&m60.h)->frames = 0;
+            m60.h.countdown.object = node;
+            m60.h.countdown.frames = 0;
             func_01B1A960(&command->countdown);
             s->state++;
         }
