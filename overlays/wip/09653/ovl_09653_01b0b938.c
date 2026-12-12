@@ -331,13 +331,16 @@ retry:
             /* fallthrough */
         }
         case 12: {
+            ComponentTransformInit *transform = &m50.transform;
             Msg50 *m = &m50;
             m50.scaleInit.node = &p73d0->node;
             m->scaleInit.parent = (P6Node *)D_01B00D00;
             func_01B14B40(&m->scaleInit);
-            p73d0->v.w = 0.05f;
-            p73d0->v.y = p73d0->v.x = p73d0->v.z = 1.0f;
             m->scaleInit.parent = (P6Node *)D_01B00D00;
+            p73d0->v.w = 0.05f;
+            p73d0->v.x = 1.0f;
+            p73d0->v.y = 1.0f;
+            p73d0->v.z = 1.0f;
             m->scaleInit.node = &p73a0->node;
             func_01B14B40(&m->scaleInit);
             {
@@ -349,12 +352,12 @@ retry:
             }
             m->transform.parent = D_01B00D00;
             m->transform.object = p7d00;
-            m->transform.componentData = &D_01B00AC0;
+            transform->componentData = &D_01B00AC0;
             p73a0->v.w = 1.0f;
             m50.transform.position = p73a0;
             m50.transform.rotation = p7760;
             m50.transform.scale = p73d0;
-            func_01B16360(&m->transform);
+            func_01B16360(transform);
             s4->state++;
             /* fallthrough */
         }
