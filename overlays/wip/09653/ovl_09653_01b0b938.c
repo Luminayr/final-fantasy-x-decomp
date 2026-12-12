@@ -9,6 +9,7 @@
 #include "../../character_node_init.h"
 #include "../../particle_node_init.h"
 #include "../../effect_resource_nodes.h"
+#include "../../scene_animation_restart.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -592,24 +593,22 @@ retry:
                 func_01B19388(&animationBeforeRestart);
                 {
                     AnimationNodeInit *message = &m50.animation;
-                    message->transform = p7d00;
-                    message->parent = &D_01B00D40;
-                    message->object = p90c0;
-                    message->resource = D_01B1B71C;
-                    message->data = D_01B1B6F0;
-                    message->index = 6;
+                    prepareRestart(&m50.animation, message, p90c0, p7d00,
+                                   D_01B1B71C, D_01B1B6F0, &D_01B00D40);
                     func_01B19338(message);
                 }
                 {
                     ResourceNodeInit *message = &m50.resource;
-                    /* DEBT(REG): Hold the resource in a2 while assembling the state 52 message. */
-                    register struct Oef2Hdr *resource asm("$6") = D_01B00848;
+                    struct Oef2Hdr *resource = D_01B00848;
+                    int index = 5;
+                    /* DEBT(REG): Keep the node in s1 across resource setup and countdown. */
+                    register ResourceNode *node asm("$17") = &D_01B09B30[2];
                     message->parent = D_01B00D00;
                     message->source = &D_01B00AC0;
                     m50.resource.target = p5290;
                     m50.resource.resource = resource;
-                    message->index = 5;
-                    m50.resource.object = &D_01B09B30[2];
+                    message->index = index;
+                    m50.resource.object = node;
                     func_01B18AC8(message);
                 }
                 m50.countdown.frames = 0;

@@ -101,20 +101,30 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
         assert events[4][1] == (first, 0)
     print(f'{scene} verified scale and resource setup from states 50 and 51 against retail')
 
+    restart_scale = tuple(0x73f0 + shift + i for i in range(0, 16, 4))
     for timer in (0, 66, 67, 68, 0x7fffffff, 0xffffffff):
-        traces = [dispatch['trace'](blob, count, 52, timer, entry=BASE + entry,
-                                    signals=(), widths=widths)
-                  for blob, count in ((raw, length), (linked, size))]
+        traces = []
+        for blob, count in ((raw, length), (linked, size)):
+            image = bytearray(blob)
+            image[data + 0x2c:data + 0x30] = programs.to_bytes(4, 'little')
+            traces.append(dispatch['trace'](image, count, 52, timer, entry=BASE + entry,
+                                            signals=restart_scale, widths=widths))
         assert traces[0] == traces[1], (scene, timer)
-        events, (state, _, _), *_ = traces[0]
+        events, (state, _, _), vector, *_ = traces[0]
         if 67 <= timer <= 0x7fffffff:
             assert state == 53
             assert [fn - BASE for fn, _ in events] == [stop, animate, resource, countdown]
+            assert vector == tuple(map(dispatch['bits'], (1, 1, 1, 0.044999998)))
+            animation = BASE + 0x90c0 + shift
+            assert events[0][1] == (animation,)
+            assert events[1][1] == (animation, BASE + 0xd40, BASE + 0x7d00 + shift,
+                                    programs, BASE + data, 6)
             assert events[2][1] == (BASE + node, BASE + 0xd00, BASE + 0xac0,
                                     BASE + 0x5290, 0x880000, 5)
             assert events[3][1] == (BASE + node, 0)
         else:
             assert state == 52 and not events
+            assert vector == (400, 401, 402, 403)
     print(f'{scene} verified six resource restart paths against retail')
 
     traces = [dispatch['trace'](blob, count, 61, 0, entry=BASE + entry,

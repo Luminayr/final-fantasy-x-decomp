@@ -8,6 +8,7 @@
 #include "../../effect_resource_nodes.h"
 #include "../../scene_translation.h"
 #include "../../scene_controller_state.h"
+#include "../../scene_animation_restart.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -635,24 +636,22 @@ retry:
                 func_01B19090(&m70);
                 {
                     AnimationNodeInit *message = &m50.animation;
-                    message->resource = D_01B1B42C;
-                    message->parent = &D_01B00D40;
-                    message->transform = p7d10;
-                    message->object = p90d0;
-                    message->data = D_01B1B400;
-                    message->index = 6;
+                    prepareRestart(&m50.animation, message, p90d0, p7d10,
+                                   D_01B1B42C, D_01B1B400, &D_01B00D40);
                     func_01B19040(message);
                 }
                 {
                     ResourceNodeInit *message = &m50.resource;
-                    /* DEBT(REG): Hold the resource in a2 while assembling the state 52 message. */
-                    register struct Oef2Hdr *resource asm("$6") = D_01B00848;
+                    struct Oef2Hdr *resource = D_01B00848;
+                    int index = 5;
+                    /* DEBT(REG): Keep the node in s1 across resource setup and countdown. */
+                    register ResourceNode *node asm("$17") = &D_01B09B40[2];
                     message->parent = D_01B00D00;
                     message->source = &D_01B00AC0;
                     m50.resource.target = p5290;
                     m50.resource.resource = resource;
-                    message->index = 5;
-                    m50.resource.object = &D_01B09B40[2];
+                    message->index = index;
+                    m50.resource.object = node;
                     func_01B187D0(message);
                 }
                 m50.countdown.object = &D_01B09B40[2];
