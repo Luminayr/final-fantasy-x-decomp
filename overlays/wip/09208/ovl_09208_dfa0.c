@@ -966,9 +966,9 @@ dispatch:
                 BlurNode *node = &D_01B08C40;
                 initBlurFade(node);
                 command.colorAndScalar.object = node;
-                command.colorAndScalar.colorRate = 1.0f / 29.0f;
+                command.colorAndScalar.scalarRate = 1.0f / 29.0f;
                 command.colorAndScalar.mode = 0;
-                message->colorAndScalar.scalarRate = 1.0f / 29.0f;
+                message->colorAndScalar.colorRate = 1.0f / 29.0f;
             }
             func_01B12628(&message->colorAndScalar);
             frame = 0;
