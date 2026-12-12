@@ -443,8 +443,8 @@ def main():
             assert events[1] == (0x2dd0b0, (BASE + 0x88f0, OBJ + 64))
             assert counters == (71, 0, 1)
 
-    # The blur call passes the color rate in its delay slot and falls through to state 63.
-    start = ENTRY - BASE + 1322 * 4
+    # Check the blur fade setup, the rate in the call delay slot and the fallthrough to state 63.
+    start = ENTRY - BASE + 1301 * 4
     end = ENTRY - BASE + 1357 * 4
     assert raw[start:end] == compiled[start:end]
 

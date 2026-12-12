@@ -1016,13 +1016,8 @@ dispatch:
             func_01B11F68(&message->blurInit);
             {
                 BlurNode *node = &D_01B08C40;
-                initBlurFade(node);
-                command.colorAndScalar.object = node;
-                command.colorAndScalar.scalarRate = 1.0f / 29.0f;
-                command.colorAndScalar.mode = 0;
-                message->colorAndScalar.colorRate = 1.0f / 29.0f;
+                START_BLUR_FADE_29(command, message, colorAndScalar, node, func_01B12628);
             }
-            func_01B12628(&message->colorAndScalar);
             frame = 0;
             object->stateFrames = 0;
             object->state = (u32)(object->state + 1);

@@ -41,11 +41,8 @@ def main():
     # State 40 transform tail through the state 51 resource target store.
     start = 0xc000 + 898 * 4
     assert raw[start:start + 500] == linked[start:start + 500]
-    # State 51 resource node address through the first four state 62 fade stores.
+    # State 51 resource node address through the blur fade, shutdown and return.
     start = 0xc000 + 1025 * 4
-    assert raw[start:start + 936] == linked[start:start + 936]
-    # End of the blur fade through shutdown and the shared epilogue.
-    start = 0xc000 + 1270 * 4
     assert size == 6032
     assert raw[start:0xc000 + size] == linked[start:0xc000 + size]
     programs = 0x880800

@@ -708,12 +708,7 @@ retry:
                 m->blur.transform = &D_01B00AC0;
                 m50.blur.object = p6e40;
                 func_01B0F318(&m->blur);
-                initBlurFade(p6e40);
-                m->colorFade.object = p6e40;
-                m50.colorFade.scalarRate = 1.0f / 29.0f;
-                m50.colorFade.mode = 0;
-                m->colorFade.colorRate = 1.0f / 29.0f;
-                func_01B0F9D8(&m->colorFade);
+                START_BLUR_FADE_29(m50, m, colorFade, p6e40, func_01B0F9D8);
                 s4->w2C = 0;
                 s4->state++;
             }

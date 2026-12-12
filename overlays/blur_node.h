@@ -35,4 +35,42 @@ static inline void initBlurFade(BlurNode *node)
     __asm__("" : "+m"(node->fade));
 }
 
+/* State 62 uses the same 29-frame fade in several scene controllers.
+ * Keep both the stack slot and the pointer used for channel rate stores. */
+#define START_BLUR_FADE_29(slot, ptr, field, blurNode, start) { \
+    register __typeof__(ptr) fadeArg asm("$4") = (ptr); /* DEBT(REG): Set up the call argument between the first two constants. */ \
+    float currentRGB = 64.0f; \
+    float targetRGB = 128.0f; \
+    register float currentScalar asm("$f2") = 1.0f; /* DEBT(REG): Keep the initial scalar live across target setup. */ \
+    register float targetScalar asm("$f3"); /* DEBT(REG): Load the target scalar after the initial scalar. */ \
+    register float rate asm("$f4"); /* DEBT(REG): Use one rate for both channels. */ \
+    /* DEBT(FAKE): Keep the call pointer separate from the store base. */ \
+    asm("" : "+r"(fadeArg) : "f"(currentRGB)); \
+    /* DEBT(FAKE): Finish loading RGB and the initial scalar before the target. */ \
+    asm("" : "+f"(currentScalar) : "f"(targetRGB), "f"(currentRGB) : "$f3"); \
+    targetScalar = 0.9f; \
+    /* DEBT(ORDER): Load all four constants before the ordered volatile channel stores. */ \
+    asm("" : "+f"(targetRGB) : "f"(currentRGB), "f"(currentScalar), "f"(targetScalar)); \
+    *(volatile float *)&(blurNode)->fade.targetColor[0] = targetRGB; \
+    *(volatile float *)&(blurNode)->fade.targetColor[3] = currentRGB; \
+    *(volatile float *)&(blurNode)->fade.currentScalar = currentScalar; \
+    *(volatile float *)&(blurNode)->fade.targetScalar = targetScalar; \
+    /* DEBT(FAKE): Delay the rate until both scalar stores complete. */ \
+    asm("" : "+f"(currentRGB) : : "$f4", "memory"); \
+    rate = 1.0f / 29.0f; \
+    /* DEBT(ORDER): Load the rate before the volatile message and RGB stores. */ \
+    asm("" : "+f"(rate) : : "memory"); \
+    *(void *volatile *)&(slot).field.object = (blurNode); \
+    *(volatile float *)&(ptr)->field.scalarRate = rate; \
+    *(volatile float *)&(blurNode)->fade.currentColor[2] = currentRGB; \
+    *(volatile float *)&(blurNode)->fade.currentColor[1] = currentRGB; \
+    *(volatile float *)&(blurNode)->fade.currentColor[0] = currentRGB; \
+    *(volatile float *)&(blurNode)->fade.currentColor[3] = 0.0f; \
+    *(volatile float *)&(blurNode)->fade.targetColor[2] = targetRGB; \
+    *(volatile float *)&(blurNode)->fade.targetColor[1] = targetRGB; \
+    *(volatile int *)&(slot).field.mode = 0; \
+    (ptr)->field.colorRate = rate; \
+    start(&fadeArg->field); \
+}
+
 #endif

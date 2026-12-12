@@ -160,10 +160,12 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
             assert vector == (400, 401, 402, 403)
     print(f'{scene} verified six resource restart paths against retail')
 
-    # From the last state 51 resource stores through the start of the state 62 fade.
-    first, end = (766, 1002) if scene == '09653' else (789, 1027)
+    # From the last state 51 resource stores through the state 62 fade and shutdown.
+    first = 766 if scene == '09653' else 789
+    assert size == length
+    end = length // 4
     block = slice(entry + first * 4, entry + end * 4)
-    assert raw[block] == linked[block], (scene, 51, 61)
+    assert raw[block] == linked[block], (scene, 51, "return")
     traces = [dispatch['trace'](blob, count, 61, 0, entry=BASE + entry,
                                 signals=(), widths=widths)
               for blob, count in ((raw, length), (linked, size))]
