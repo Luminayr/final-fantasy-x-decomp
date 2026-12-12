@@ -189,15 +189,24 @@ extern CompanionController D_01B0BA10;
 
 extern BlurNode D_01B08C40;
 
-static inline void prepareSceneParticle(P6PartArg *particle, P6PartObj *object,
-                                        P6Obj150 *transform, int index)
+/* DEBT(ORDER): The restart uses the same command through both pointers.
+ * Keep the object, transform and resource stores relative to the frame. */
+static inline void prepareParticleRestart(P6PartArg *command, P6PartArg *message,
+                                          P6PartObj *object, P6Obj150 *transform,
+                                          P6PartRes *programs, struct HeapMgr *table, P6Node *owner, int index)
 {
-    particle->obj = object;
-    particle->parent = &D_01B00D30;
-    particle->transform = transform;
-    particle->res = D_01B1E36C;
-    particle->heap = &D_01B1E340;
-    particle->idx = index;
+    /* DEBT(REG): Hold the program pointer in a2 until the resource store. */
+    register P6PartRes *resource asm("$6") = programs;
+    /* DEBT(REG): Keep the data address in a1 through the transform store. */
+    register struct HeapMgr *data asm("$5") = table;
+    /* DEBT(REG): Use v1 for the parent while a0 holds the particle node. */
+    register P6Node *parent asm("$3") = owner;
+    command->obj = object;
+    message->parent = parent;
+    command->transform = transform;
+    command->res = resource;
+    message->heap = data;
+    message->idx = index;
 }
 
 /* DEBT(ORDER): Both pointers refer to the same command. Keep the stack-relative
@@ -798,6 +807,8 @@ dispatch:
         /* fall through */
     case 0x33: {
         func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00848, 5, 0));
+        /* DEBT(FAKE): Reserve s1 for the later resource node so the header base stays in s2. */
+        asm volatile("" ::: "$17");
         D_01B0BC50.state = 0x19A;
         scaleNode0->v.w = 0.0385f;
         scaleNode0->v.x = 1.0f;
@@ -807,18 +818,32 @@ dispatch:
         func_01B1BFD8(&m74);
         {
             SceneCommand *message = &command;
-            prepareSceneParticle(&message->particle, particleObject0, particleTransform0, 4);
+            prepareParticleRestart(&command.particle, &message->particle, particleObject0, particleTransform0,
+                                   D_01B1E36C, &D_01B1E340, &D_01B00D30, 4);
             func_01B1BF88(&message->particle);
-            message->resource.resource = D_01B00848;
-            message->resource.parent = &D_01B00CF0;
-            message->resource.source = &D_01B00AB0;
-            message->resource.target = translation0;
-            message->resource.index = 2;
-            message->resource.object = &D_01B0B8C0[2];
-            func_01B1B718(&message->resource);
-            message->countdown.object = &D_01B0B8C0[2];
-            command.countdown.frames = 0;
-            func_01B1B6E0(&message->countdown);
+            {
+                SceneTranslation *target;
+                /* DEBT(REG): Reuse s1 for the resource node across setup and countdown. */
+                register ResourceNode *restartNode asm("$17");
+                /* DEBT(REG): Keep index 2 in a1 while preparing the target and header stores. */
+                register int resourceIndex asm("$5");
+                struct Oef2Hdr *header;
+
+                header = D_01B00848;
+                resourceIndex = 2;
+                restartNode = &D_01B0B8C0[2];
+                target = translation0;
+                message->resource.parent = &D_01B00CF0;
+                message->resource.source = &D_01B00AB0;
+                command.resource.target = target;
+                command.resource.resource = header;
+                message->resource.index = resourceIndex;
+                command.resource.object = restartNode;
+                func_01B1B718(&message->resource);
+                command.countdown.object = restartNode;
+                command.countdown.frames = 0;
+                func_01B1B6E0(&command.countdown);
+            }
         }
         frame = 0;
         object->stateFrames = 0;

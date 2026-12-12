@@ -338,6 +338,16 @@ def main():
             (BASE + 0x1bf88, (BASE + 0xadc0, BASE + 0xd30, BASE + 0x99b0, 0x880800, BASE + 0x1e340, 9)),
         ]
 
+    # State 51 starts slot 0 with program 4, then starts resource 2 without a delay.
+    start = ENTRY - BASE + 1012 * 4
+    end = ENTRY - BASE + 1060 * 4
+    assert raw[start:end] == compiled[start:end]
+    events = compare(51, 0)[0]
+    assert events[-2:] == [
+        (BASE + 0x1b718, (BASE + 0xb930, BASE + 0xcf0, BASE + 0xab0, BASE + 0x8f40, 0x880000, 2)),
+        (BASE + 0x1b6e0, (BASE + 0xb930, 0)),
+    ]
+
     # State 52 waits until frame 67 before switching to particle program 6.
     for state, timer, slot, program in ((40, 0, 5, 3), (51, 0, 0, 4), (52, 67, 4, 6), (52, 68, 4, 6)):
         events = compare(state, timer)[0]
