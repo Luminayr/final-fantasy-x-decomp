@@ -755,22 +755,40 @@ retry:
         func_01B19DC0(&m9C);
         {
             Msg50 *m = &m50;
-            m->animation.object = p8fb0;
-            m->animation.parent = &D_01B00D30;
-            m->animation.transform = p7ba0;
-            m->animation.data = D_01B1C130;
-            m->animation.resource = D_01B1C15C;
-            m->animation.index = 0;
-            func_01B19D70(&m->animation);
-            m50.resource.object = &D_01B09AB0[3];
-            m50.resource.source = &D_01B077B0[3];
-            m->resource.target = D_01B00A20;
-            m50.resource.resource = D_01B00848;
-            m->resource.index = 3;
-            m->resource.parent = &D_01B00CF0;
-            func_01B19500(&m->resource);
-            m50.countdown.object = &D_01B09AB0[3];
-            m50.countdown.frames = 0;
+            {
+                /* DEBT(REG): Keep the program table in a2 until the resource store. */
+                register AnimationPrograms *programs asm("$6") = D_01B1C15C;
+                /* DEBT(REG): Keep the data pointer in a1 before reusing a1 for the transform. */
+                register void *data asm("$5") = D_01B1C130;
+                m50.animation.object = p8fb0;
+                m->animation.parent = &D_01B00D30;
+                m->animation.resource = programs;
+                m50.animation.data = data;
+                m50.animation.transform = p7ba0;
+                m50.animation.index = 0;
+                func_01B19D70(&m->animation);
+            }
+            {
+                /* DEBT(REG): Hold the resource node in s1 through the countdown setup. */
+                register ResourceNode *node asm("$17");
+                /* DEBT(REG): Reuse a1 for index 3 after the animation call. */
+                register int index asm("$5");
+                /* DEBT(REG): Load the resource header in a2 before preparing the parent. */
+                /* DEBT(ORDER): The volatile load must precede the parent store. */
+                register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                node = &D_01B09AB0[3];
+                /* DEBT(ORDER): Store the parent before the source and target addresses. */
+                *(void *volatile *)&m->resource.parent = &D_01B00CF0;
+                m50.resource.source = &D_01B077B0[3];
+                m->resource.target = D_01B00A20;
+                index = 3;
+                m->resource.resource = header;
+                m->resource.index = index;
+                m->resource.object = node;
+                func_01B19500(&m->resource);
+                m50.countdown.object = node;
+                m50.countdown.frames = 0;
+            }
             func_01B194C8(&m->countdown);
         }
         s7->w2C = 0;

@@ -67,6 +67,12 @@ def main():
                                    programs, BASE + 0x1c130, 6)]
         resources = [args for fn, args in calls if fn == BASE + 0x19500]
         assert [args[5] for args in resources] == ([] if index is None else [index])
+        if state == 61:
+            animations = [args for fn, args in calls if fn == BASE + 0x19d70]
+            assert animations == [(BASE + 0x8fb0, BASE + 0xd30, BASE + 0x7ba0,
+                                   programs, BASE + 0x1c130, 0)]
+            assert resources == [(BASE + 0x9b58, BASE + 0xcf0, BASE + 0x7ba0,
+                                  BASE + 0xa20, 0x880000, 3)]
         if resources:
             assert calls[-1] == (BASE + 0x194c8, (resources[0][0], 0))
     print("Verified six resource setup and timer boundary cases")
