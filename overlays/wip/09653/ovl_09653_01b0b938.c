@@ -586,12 +586,14 @@ retry:
                 }
                 {
                     ResourceNodeInit *message = &m50.resource;
-                    message->object = &D_01B09B30[2];
+                    /* DEBT(REG): Hold the resource in a2 while assembling the state 52 message. */
+                    register struct Oef2Hdr *resource asm("$6") = D_01B00848;
                     message->parent = D_01B00D00;
-                    message->target = p5290;
-                    message->resource = D_01B00848;
-                    message->index = 5;
                     message->source = &D_01B00AC0;
+                    m50.resource.target = p5290;
+                    m50.resource.resource = resource;
+                    message->index = 5;
+                    m50.resource.object = &D_01B09B30[2];
                     func_01B18AC8(message);
                 }
                 m50.countdown.frames = 0;
