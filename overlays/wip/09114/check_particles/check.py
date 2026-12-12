@@ -40,6 +40,23 @@ if __name__ == '__main__':
         linked = rebuild(Path(name))
     ours = bytearray(orig)
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
+    node, component, bind = (BASE + x for x in (0x17a08, 0x197b8, 0x136b8))
+    widths = {node: 2, component: 6, bind: 2}
+    expected_setup = [
+        (node, (0x4f70, 0xf70)),
+        (node, (0x4fa0, 0xf70)),
+        (component, (0x5750, 0xf70, 0x5600, 0x4f70, 0x51b0, 0x4fa0)),
+        (bind, (0x4b90, 0x4fc0)),
+        (node, (0x4dc0, 0xf70)),
+        (node, (0x4df0, 0xf70)),
+        (component, (0x5210, 0xf70, 0xd30, 0x4dc0, 0x5120, 0x4df0)),
+    ]
+    for ready in (False, True):
+        a = trace_state(orig, 12, 0, 8224, ready, widths)
+        b = trace_state(ours, 12, 0, len(linked), ready, widths)
+        assert a == b, (ready, a, b)
+        setup = [(fn, tuple(x - BASE for x in args)) for fn, _, args in a[0]]
+        assert setup == (expected_setup if ready else []), setup
     for st, th in [(12, 0), (30, 80), (62, 8), (52, 33), (40, 0), (71, 54), (92, 32), (94, 60)]:
         for timer in (th - 1, th, th + 1):
             for ready in (False, True):

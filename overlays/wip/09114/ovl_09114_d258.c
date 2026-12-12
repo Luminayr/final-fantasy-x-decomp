@@ -448,7 +448,8 @@ retry:
             P6Node30 *pos = &D_01B04DC0[9];
             Msg60 *m;
             P6Node *f70;
-            ComponentTransformNode *xf4;
+            /* DEBT(REG): Keep the first component in s6 across node initialization and character setup. */
+            register ComponentTransformNode *xf4 __asm__("$22");
             SceneTranslation *c80;
             /* DEBT(REG): The original rematerializes the rotation into s3; here it shares
              * the function-wide high half and would otherwise take a later register. */
