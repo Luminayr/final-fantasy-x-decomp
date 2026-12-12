@@ -120,7 +120,7 @@ if __name__ == "__main__":
     linked[ENTRY-BASE:ENTRY-BASE+len(code)] = code
     # State 91 releases slots 1, 7 and 4, detaches the effect and starts motion 0xDF.
     start = ENTRY - BASE + 1643 * 4
-    assert retail[start:start + 168] in code
+    assert retail[start:start + 260] in code
     check_release(retail, linked, len(code))
     print("State 91 release messages, motion calls and coordinates match retail")
     count = 0

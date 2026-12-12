@@ -57,6 +57,18 @@ if __name__ == '__main__':
         assert a == b, (ready, a, b)
         setup = [(fn, tuple(x - BASE for x in args)) for fn, _, args in a[0]]
         assert setup == (expected_setup if ready else []), setup
+    # State 71 attaches transform 10 to slot 7 before the motion starts.
+    active = BASE + 0x5f30 + 0x14c
+    for timer in (53, 54, 55):
+        args = dict(state=71, timer=timer, message_sizes={component: 6, **SIZES},
+                    observed_words=(active,), initial_words={active: 0})
+        retail = trace_state(orig, code_size=8224, **args)
+        assert trace_state(ours, code_size=len(linked), **args) == retail
+        assert retail[-1] == (int(timer >= 54),)
+        transforms = [args for fn, _, args in retail[0] if fn == component]
+        expected = tuple(BASE + x for x in (0x5f30, 0xf70, 0xd30, 0x4cd0, 0x5120, 0x5090))
+        assert transforms == ([expected] if timer >= 54 else [])
+
     # State 92 activates the two transforms for particle slots 5 and 6.
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (8, 9))
     setup_sizes = {component: 6, **SIZES}

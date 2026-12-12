@@ -353,8 +353,7 @@ void ovl_09114_d258(ArgD258 *update)
     register ColorTransition *p4a30 __asm__("$20");
     /* DEBT(REG): Retain the animation node in s5 for the release calls. */
     register AnimationNode *p62d0 __asm__("$21");
-    /* DEBT(REG): Keep the transform in s6 through the state 71 setup. */
-    register ComponentTransformNode *p5f30 __asm__("$22");
+    ComponentTransformNode *p5f30;
     AnimationNode *slot7;
     ObjD258 *s8;
     ComponentTransformNode *p5600;
@@ -387,8 +386,6 @@ void ovl_09114_d258(ArgD258 *update)
     p5120 = &D_01B05120;
     p51b0 = &D_01B051B0;
     p5360 = &D_01B05210[1];
-    /* DEBT(ORDER): Keep p4a30 live across this point. */
-    __asm__("" : "+r"(p4a30));
 
 retry:
     switch (s8->state) {
@@ -1250,11 +1247,15 @@ retry:
         func_01B1C8E8(&mA4);
         mA8 = p62d0;
         func_01B1C7E0(&mA8);
-        mAC = slot7;
+        {
+            /* DEBT(REG): Use a2 for the first slot 7 message before reloading the node in v0. */
+            register AnimationNode *node asm("$6") = &D_01B061D0[7];
+            mAC = node;
+        }
         func_01B1C8E8(&mAC);
         {
             /* DEBT(REG): Reload slot 7 in v0 after the first release call. */
-            register AnimationNode *node asm("$2") = &D_01B061D0[7];
+            register AnimationNode *node asm("$2") = slot7;
             mB0 = node;
             func_01B1C7E0(&mB0);
         }
@@ -1270,14 +1271,8 @@ retry:
         D_01B00FF0.v.y = 0.0f;
         D_01B00FF0.v.z = 30.0f;
         func_001CE050(D_01B00B90, 0xDF);
-        Ch_MotionSetHokan(D_01B04AF0.chr, 0);
-        {
-            /* DEBT(REG): Reuse a0 for the actor before passing the message address. */
-            register P5Chr *actor asm("$4") = p4af0;
-            /* DEBT(ORDER): Finish forming the actor address before filling the message. */
-            asm("" : "+r"(actor));
-            mC4 = actor;
-        }
+        Ch_MotionSetHokan(p4af0->chr, 0);
+        mC4 = p4af0;
         func_01B13648(&mC4);
         {
             P6Node30 *position = &D_01B04DC0[9];
