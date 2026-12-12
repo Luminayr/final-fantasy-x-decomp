@@ -162,6 +162,22 @@ typedef union {
     } m60;
 } Msg50;
 
+/* DEBT(ORDER): Pass the same message twice to preserve stack and register addressing. */
+static inline void setup_animation(Msg50 *msg, Msg50 *m, AnimationNode *node,
+                                   ComponentTransformNode *component, int program)
+{
+    /* DEBT(REG): Keep the loaded animation programs in a2 while filling the message. */
+    register AnimationPrograms *resource asm("$6") = D_01B1C15C;
+    /* DEBT(REG): Carry the animation data address in a1 through the transform store. */
+    register u8 *data asm("$5") = D_01B1C130;
+    msg->animation.object = node;
+    m->animation.parent = &D_01B00D30;
+    msg->animation.transform = component;
+    msg->animation.resource = resource;
+    m->animation.data = data;
+    m->animation.index = program;
+}
+
 void func_01B0C000(ArgC000 *arg)
 {
     u8 pad00[0x50];
@@ -376,12 +392,7 @@ retry:
             m50.transform.rotation = D_01B07750;
             m50.transform.scale = p7270;
             func_01B16D98(&m->transform);
-            m50.animation.transform = p77b0;
-            m->animation.resource = D_01B1C15C;
-            m->animation.parent = &D_01B00D30;
-            m->animation.object = p8cb0;
-            m->animation.data = D_01B1C130;
-            m->animation.index = 5;
+            setup_animation(&m50, m, p8cb0, p77b0, 5);
             func_01B19D70(&m->animation);
             s7->state++;
         }
@@ -411,12 +422,7 @@ retry:
             m50.transform.rotation = D_01B07750;
             m50.transform.scale = p73c0;
             func_01B16D98(&m->transform);
-            m50.animation.object = p90b0;
-            m50.animation.parent = &D_01B00D30;
-            m50.animation.transform = p7cf0;
-            m50.animation.resource = D_01B1C15C;
-            m50.animation.data = D_01B1C130;
-            m->animation.index = 8;
+            setup_animation(&m50, m, p90b0, p7cf0, 8);
             func_01B19D70(&m->animation);
             s7->state++;
         }
@@ -600,12 +606,7 @@ retry:
         m50.transform.rotation = D_01B07750;
         m50.transform.scale = p73f0;
         func_01B16D98(&m->transform);
-        m->animation.object = p91b0;
-        m->animation.parent = &D_01B00D30;
-        m->animation.transform = p7e40;
-        m->animation.resource = D_01B1C15C;
-        m->animation.data = D_01B1C130;
-        m->animation.index = 3;
+        setup_animation(&m50, m, p91b0, p7e40, 3);
         func_01B19D70(&m->animation);
         D_01B09BC8.state = 30;
         s7->w2C = 0;

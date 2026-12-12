@@ -32,6 +32,16 @@ def main():
         if resources:
             assert calls[-1] == (BASE + 0x194c8, (resources[0][0], 0))
     print("Verified six resource setup and timer boundary cases")
+    setup[0x11618] = 3
+    for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
+                                  (12, 53, 8), (40, 0, 3)):
+        traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
+                                    signals=signals, widths=setup)
+                  for blob, length in ((raw, 6032), (linked, size))]
+        assert traces[0] == traces[1], (state, timer)
+        animations = [args for fn, args in traces[0][0] if fn == BASE + 0x19d70]
+        assert [args[5] for args in animations] == ([] if program is None else [program])
+    print("Verified five animation setup and timer boundary cases")
     cases = [(62, 7), (62, 8), (62, 30), (63, 29), (63, 30),
              (72, 1), (72, 2), (73, 89), (73, 90), (10000, 0),
              (999, 0x7fffffff), (999, 0xffffffff)]
