@@ -356,6 +356,11 @@ def main():
         (BASE + 0x1b6e0, (BASE + 0xb930, 0)),
     ]
 
+    # State 51 countdown through the state 52 scale, stop and particle restart.
+    start = ENTRY - BASE + 1075 * 4
+    end = ENTRY - BASE + 1154 * 4
+    assert raw[start:end] == compiled[start:end]
+
     # State 52 waits until frame 67 before switching to particle program 6.
     for state, timer, slot, program in ((40, 0, 5, 3), (51, 0, 0, 4), (52, 67, 4, 6), (52, 68, 4, 6)):
         events = compare(state, timer)[0]

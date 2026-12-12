@@ -878,18 +878,20 @@ dispatch:
             func_01B1BFD8(&m78);
             {
                 P6PartArg *message = &command.particle;
-                prepareParticleRestart(&command.particle, message, particleObject4, &D_01B095C0[4],
+                prepareParticleRestart(&command.particle, message, particleObject4, particleTransform4,
                                        D_01B1E36C, &D_01B1E340, &D_01B00D30, 6);
                 func_01B1BF88(message);
             }
             {
                 ResourceNodeInit *message = &command.resource;
-                struct Oef2Hdr *programs = D_01B00848;
-                int index = 5;
+                /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
+                struct Oef2Hdr *programs = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
+                register int index asm("$5") = 5;
                 /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
                 register ResourceNode *node asm("$17") = &D_01B0B8C0[4];
-                message->parent = &D_01B00CF0;
-                message->source = &D_01B00AB0;
+                *(void *volatile *)&message->parent = &D_01B00CF0;
+                *(void *volatile *)&message->source = &D_01B00AB0;
                 command.resource.target = positionEffect0;
                 command.resource.resource = programs;
                 message->index = index;
