@@ -257,6 +257,15 @@ def main():
             assert tuple(map(fl, saved)) == (4, 8, 12, 16)
             assert tuple(map(fl, modified)) == (4, 8, 92 if scene else 12, 16)
 
+    # Seed the character slot and both transform fields with distinct values.
+    for image, length in ((raw, 6328), (compiled, size)):
+        events, _, fields, *_ = trace(image, length, 0, 0, signals=(0x8ef8, 0x8b30, 0x8b34))
+        assert fields == (400, 400, 0x72)
+        translations = [args for fn, args in events if fn == BASE + 0x17c60]
+        assert translations == [(BASE + node, BASE + 0xcf0, BASE + 0x89e0)
+                                for node in (0x8f40, 0x8f90)]
+    print("Verified the character pointer, joint 0x72 and both translation nodes")
+
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
     for state, threshold, bone, target, slot in ((12, 53, 17, 6, 4), (13, 54, 23, 5, 3)):

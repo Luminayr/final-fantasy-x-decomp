@@ -374,11 +374,16 @@ dispatch:
             command.transform.rotation = rotation;
             func_01B1A868(&message->transform);
         }
-        D_01B089E0.joint = 0x72;
-        command.translation.source = &D_01B089E0.node;
-        D_01B089E0.character = D_01B08EA0.chr;
-        message->translation.parent = &D_01B00CF0;
-        command.translation.object = translation0;
+        {
+            SceneCharacterTransform *node = characterTransform;
+            struct Chr *character = chr8ea0->chr;
+            int joint = 0x72;
+            ((SceneTranslationInit *)message)->parent = &D_01B00CF0;
+            node->character = character;
+            node->joint = joint;
+            command.translation.source = &node->node;
+            command.translation.object = translation0;
+        }
         func_01B17C60(&message->translation);
         translation0->translation[0] = -0.05f;
         translation0->translation[1] = 3.8f;
