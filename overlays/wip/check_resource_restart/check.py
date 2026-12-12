@@ -66,8 +66,32 @@ def check_pair(raw, linked, size):
     print('09614 verified both animation nodes and the state 92 timer boundary')
 
 
+def check_grayscale(raw, linked, size):
+    widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
+              0x1a998: 6, 0x1a960: 2, 0xf720: 6}
+    channels = tuple(range(0x4a50, 0x4a70, 4))
+    bits = dispatch['bits']
+    for state, threshold, start, end, rate in ((60, 117, 0, 255, 0.125),
+                                               (62, 8, 255, 0, 0.05),
+                                               (102, 12, 180, 0, 1/30)):
+        for timer in (threshold - 1, threshold, threshold + 1):
+            traces = [dispatch['trace'](blob, count, state, timer, entry=BASE + 0xd248,
+                                        signals=channels, widths=widths)
+                      for blob, count in ((raw, 6312), (linked, size))]
+            assert traces[0] == traces[1], (state, timer)
+            events, _, values, *_ = traces[0]
+            fade = BASE + (0x11b78 if state == 102 else 0x11b28)
+            if timer < threshold:
+                assert not events
+                continue
+            assert [args for fn, args in events if fn == fade] == [(BASE + 0x4a30, bits(rate), 1)]
+            assert values == tuple(map(bits, (start, start, start, 128, end, end, end, 128)))
+    print('09614 verified nine grayscale transitions and timer boundaries')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)
     widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2}
     for state, threshold, index in ((93, 53, 5), (102, 12, 3)):

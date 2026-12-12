@@ -612,11 +612,15 @@ retry:
             ((Msg_p *)&m60.h)->p0 = p4a30;
             ((Msg_p *)&m60.h)->p4 = D_01B00FB0;
             func_01B11920(&m60.h);
-            setGrayscaleTransition(p4a30, 0.0f, 255.0f, 128.0f);
-            ((ColorTransitionMessage *)&m60.h)->step = 0.125f;
-            ((ColorTransitionMessage *)&m60.h)->transition = p4a30;
-            ((ColorTransitionMessage *)&m60.h)->repetitions = 1;
-            func_01B11B28(&m60.h.color);
+            {
+                float black = 0.0f;
+                ColorTransitionMessage *fade = &m60.h.color;
+                setGrayscaleTransition(p4a30, black, 255.0f, 128.0f);
+                fade->step = 0.125f;
+                fade->transition = p4a30;
+                fade->repetitions = 1;
+                func_01B11B28(fade);
+            }
             s->timer = 0;
             s->state++;
         }
@@ -714,11 +718,15 @@ retry:
 
     case 62:
         if (s->timer >= 8) {
-            setGrayscaleTransition(p4a30, 255.0f, 0.0f, 128.0f);
-            ((ColorTransitionMessage *)&m60.h)->transition = p4a30;
-            ((ColorTransitionMessage *)&m60.h)->step = 0.05f;
-            ((ColorTransitionMessage *)&m60.h)->repetitions = 1;
-            func_01B11B28(&m60.h.color);
+            {
+                float black = 0.0f;
+                ColorTransitionMessage *fade = &m60.h.color;
+                setGrayscaleTransition(p4a30, 255.0f, black, 128.0f);
+                fade->transition = p4a30;
+                fade->step = 0.05f;
+                fade->repetitions = 1;
+                func_01B11B28(fade);
+            }
             m90 = &D_01B042B0;
             func_01B111B8(&m90);
             ((ResourceNodeInit *)&m60.h)->parent = &D_01B00F70;
@@ -867,11 +875,15 @@ retry:
             func_01B0F720(&m60.h.emitter);
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
-            setGrayscaleTransition(p4a30, 180.0f, 0.0f, 128.0f);
-            ((ColorTransitionMessage *)&m60.h)->transition = p4a30;
-            ((ColorTransitionMessage *)&m60.h)->step = 1.0f / 30.0f;
-            ((ColorTransitionMessage *)&m60.h)->repetitions = 1;
-            func_01B11B78(&m60.h.color);
+            {
+                float black = 0.0f;
+                ColorTransitionMessage *fade = &m60.h.color;
+                setGrayscaleTransition(p4a30, 180.0f, black, 128.0f);
+                fade->transition = p4a30;
+                fade->step = 1.0f / 30.0f;
+                fade->repetitions = 1;
+                func_01B11B78(fade);
+            }
             {
                 ResourceNodeInit *msg = &m60.h.a9;
                 msg->parent = &D_01B00F70;

@@ -103,6 +103,9 @@ def trace(data, size, state, timer, summon=255, scene=0, *, entry=ENTRY,
         elif fn == 0x1af358:
             events.append((fn, ()))
             result = scene
+        elif fn == 0x2d0570:
+            events.append((fn, (a,)))
+            result = 1  # Keep the 09614 controller waiting in state 40 after the fade.
         elif fn == 0x1b6790:
             setvec(b, map(bits, (-4, 6, 9, 1)))
             events.append((fn, (a, b)))
