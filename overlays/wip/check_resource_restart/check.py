@@ -157,6 +157,9 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
             assert vector == (400, 401, 402, 403)
     print(f'{scene} verified six resource restart paths against retail')
 
+    # Verify the resource message from the header load through the index store.
+    block = entry + 4 * (944 if scene == '09653' else 966)
+    assert raw[block:block + 64] == linked[block:block + 64], (scene, 61)
     traces = [dispatch['trace'](blob, count, 61, 0, entry=BASE + entry,
                                 signals=(), widths=widths)
               for blob, count in ((raw, length), (linked, size))]

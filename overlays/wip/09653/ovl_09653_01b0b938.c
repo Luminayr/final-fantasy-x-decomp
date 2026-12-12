@@ -663,15 +663,21 @@ retry:
                     m50.animation.index = 0;
                     func_01B19338(message);
                 }
-                restartNode = &D_01B09B30[1];
-                resourceIndex = 3;
-                m->resource.parent = D_01B00D00;
-                m50.resource.source = p7bb0;
-                m->resource.target = D_01B00A30;
-                m->resource.index = resourceIndex;
-                m->resource.resource = D_01B00848;
-                m->resource.object = restartNode;
-                func_01B18AC8(&m->resource);
+                {
+                    /* DEBT(REG): Keep the program header in a2 while filling the resource message. */
+                    /* DEBT(ORDER): Load the header before writing the parent pointer. */
+                    register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                    restartNode = &D_01B09B30[1];
+                    /* DEBT(ORDER): Keep the parent store ahead of the source store. */
+                    *(void *volatile *)&m->resource.parent = D_01B00D00;
+                    m50.resource.source = p7bb0;
+                    m->resource.target = D_01B00A30;
+                    resourceIndex = 3;
+                    m50.resource.resource = header;
+                    m->resource.index = resourceIndex;
+                    m->resource.object = restartNode;
+                    func_01B18AC8(&m->resource);
+                }
                 m50.countdown.object = restartNode;
                 m50.countdown.frames = 0;
                 func_01B18A90(&m->countdown);
