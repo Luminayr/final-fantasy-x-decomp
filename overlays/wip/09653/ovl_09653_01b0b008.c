@@ -162,9 +162,10 @@ static inline void initialize_transform(ComponentTransformNode *object, void *pa
                                         SceneVectorNode *position, Obj7760Elem *rotation, void *scale)
 {
     TransformAttachInit command;
+    /* DEBT(FAKE): The empty output orders both node addresses before the
+       component data store. The assignment below supplies the actual value. */
+    __asm__("" : "=m"(command.componentData) : "r"(position), "r"(object));
     command.position = position;
-    /* DEBT(ORDER): Keep the position store ahead of the remaining transform fields. */
-    __asm__("" : "+m"(command.position));
     command.object = object;
     command.componentData = componentData;
     command.rotation = rotation;
