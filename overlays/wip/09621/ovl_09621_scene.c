@@ -467,6 +467,8 @@ again:
         float *start;
         float *center;
         float inverse;
+        /* DEBT(REG): Reload the actor limit into v0 for the loop test after each callback. */
+        register int limit asm("$2");
 
         p = &a;
         p->reparent.parent = D_01B00970;
@@ -512,8 +514,9 @@ again:
                     OVL_VEC3_OP("vadd", p->v[1], p->v[1], p->v[0]);
                     count++;
                 }
+                limit = D_01B007C0;
                 i++;
-            } while (i < D_01B007C0);
+            } while (i < limit);
         }
         inverse = 1.0f / count;
         VU0_LQC2(31, 0, p->v[1]);
