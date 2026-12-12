@@ -70,6 +70,24 @@ def main():
         if resources:
             assert calls[-1] == (BASE + 0x194c8, (resources[0][0], 0))
     print("Verified six resource setup and timer boundary cases")
+    # State 53 releases slot 4 and its transform only when bit zero is set.
+    release = ((0x19ec8, 0x90b0), (0x19dc0, 0x90b0), (0x16e90, 0x7cf0), (0x16de8, 0x7cf0))
+    release_widths = {**setup, **{fn: 1 for fn, _ in release}}
+    for flags in range(4):
+        traces = []
+        for blob, length in ((raw, 6032), (linked, size)):
+            data = bytearray(blob)
+            data[0x52b8:0x52bc] = flags.to_bytes(4, 'little')
+            traces.append(dispatch['trace'](data, length, 53, 4, entry=ENTRY,
+                                            signals=signals, widths=release_widths))
+        assert traces[0] == traces[1], flags
+        events, counters, *_ = traces[0]
+        if flags & 1:
+            assert events[:4] == [(BASE + fn, (BASE + obj,)) for fn, obj in release]
+            assert counters == (62, 0, 1)
+        else:
+            assert not events and counters == (53, 0, 5)
+    print("Verified four slot 4 release flag combinations")
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (22, 19, None), (22, 20, 7),
