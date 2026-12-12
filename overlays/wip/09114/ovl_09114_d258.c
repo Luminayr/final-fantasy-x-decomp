@@ -630,24 +630,19 @@ retry:
     case 32:
         if (s8->stateFrames >= 90) {
             Msg60 *command = &m60;
-            command->blur.position = D_01B04DC0;
-            command->blur.parent = &D_01B00FB0;
-            command->blur.transform = &D_01B00D30;
+            /* DEBT(REG): Build the blur parent in v0 alongside the position in v1. */
+            register void *parent asm("$2") = &D_01B00FB0;
+            /* DEBT(REG): Hold the transform in a1 while a0 takes the message pointer. */
+            register ComponentTransformNode *data asm("$5") = &D_01B00D30;
+            m60.blur.position = D_01B04DC0;
+            command->blur.parent = parent;
+            command->blur.transform = data;
             command->blur.object = &D_01B042B0;
             func_01B121D0(&command->blur);
-            D_01B042B0.fade.targetColor[0] = 128.0f;
-            D_01B042B0.fade.targetColor[3] = 64.0f;
-            D_01B042B0.fade.currentScalar = 1.0f;
-            D_01B042B0.fade.targetScalar = 0.9f;
+            initBlurFade(&D_01B042B0);
             command->colorFade.object = &D_01B042B0;
-            command->colorFade.scalarRate = 0.05f;
-            D_01B042B0.fade.currentColor[2] = 64.0f;
-            D_01B042B0.fade.currentColor[1] = 64.0f;
-            D_01B042B0.fade.currentColor[0] = 64.0f;
-            D_01B042B0.fade.currentColor[3] = 0.0f;
-            D_01B042B0.fade.targetColor[2] = 128.0f;
-            D_01B042B0.fade.targetColor[1] = 128.0f;
-            command->colorFade.mode = 0;
+            m60.colorFade.scalarRate = 0.05f;
+            m60.colorFade.mode = 0;
             command->colorFade.colorRate = 0.05f;
             func_01B12890(&command->colorFade);
             s8->state = 60;
