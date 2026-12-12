@@ -743,20 +743,35 @@ retry:
                 func_01B19D70(message);
             }
             {
+                /* DEBT(REG): Reserve a0 so v0 carries the target address. */
+                register int hold asm("$4");
                 ResourceNodeInit *message = &m50.resource;
                 /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
-                struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
+                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
                 register int index asm("$5") = 5;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
                 register ResourceNode *node asm("$17") = &D_01B09AB0[4];
+                /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
+                asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 *(void *volatile *)&message->source = &D_01B00AB0;
                 m50.resource.target = p5280;
+                /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
+                asm("" : "+m"(m50.resource.target) : "r"(hold), "r"(index));
                 m50.resource.resource = resource;
                 message->index = index;
-                m50.resource.object = node;
-                func_01B19500(message);
+                {
+                    /* DEBT(REG): Pass the command in a0 before the final node store. */
+                    register ResourceNodeInit *arg asm("$4") = message;
+                    /* DEBT(ORDER): Finish the index store before moving the argument. */
+                    asm("" : "+m"(m50.resource.index));
+                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
+                    asm("" : "+r"(arg));
+                    m50.resource.object = node;
+                    func_01B19500(arg);
+                }
             }
             m50.countdown.frames = 0;
             m50.countdown.object = &D_01B09AB0[4];

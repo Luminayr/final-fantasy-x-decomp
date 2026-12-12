@@ -41,12 +41,9 @@ def main():
     # State 40 transform tail through the state 51 animation restart.
     start = 0xc000 + 898 * 4
     assert raw[start:start + 460] == linked[start:start + 460]
-    # State 51 countdown through the state 52 scale, stop and animation restart.
+    # State 51 countdown through the first four state 62 fade stores.
     start = 0xc000 + 1027 * 4
-    assert raw[start:start + 316] == linked[start:start + 316]
-    # State 52 resource node address through the first four state 62 fade stores.
-    start = 0xc000 + 1117 * 4
-    assert raw[start:start + 568] == linked[start:start + 568]
+    assert raw[start:start + 928] == linked[start:start + 928]
     programs = 0x880800
     restart_images = []
     for blob, length in ((raw, 6032), (linked, size)):
