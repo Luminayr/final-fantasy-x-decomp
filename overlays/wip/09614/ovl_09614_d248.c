@@ -870,13 +870,16 @@ retry:
 
     case 102:
         if (s->timer >= 12) {
-            ((DirectionalSpriteEmitterInit *)&m60.h)->parent = (P6Node *)D_01B00FB0;
-            ((DirectionalSpriteEmitterInit *)&m60.h)->storage = NULL;
-            ((DirectionalSpriteEmitterInit *)&m60.h)->capacity = 0;
-            ((DirectionalSpriteEmitterInit *)&m60.h)->stride = 0;
-            ((DirectionalSpriteEmitterInit *)&m60.h)->velocity = p5600->matrix[2];
-            ((DirectionalSpriteEmitterInit *)&m60.h)->origin = &D_01B04C80[0].node.v.x;
-            ((DirectionalSpriteEmitterInit *)&m60.h)->object = &D_01B06AD0;
+            /* DEBT(REG): Keep the translation in s3 across the emitter and resource calls. */
+            register SceneTranslation *base asm("$19") = p4cd0 - 1;
+            DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
+            emitter->parent = (P6Node *)D_01B00FB0;
+            m60.h.emitter.storage = NULL;
+            m60.h.emitter.capacity = 0;
+            m60.h.emitter.stride = 0;
+            m60.h.emitter.velocity = p5600->matrix[2];
+            m60.h.emitter.origin = &base->node.v.x;
+            m60.h.emitter.object = &D_01B06AD0;
             func_01B0F720(&m60.h.emitter);
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
@@ -893,7 +896,7 @@ retry:
                 ResourceNodeInit *msg = &m60.h.a9;
                 msg->parent = &D_01B00F70;
                 msg->source = D_01B00D30;
-                m60.h.a9.target = &D_01B04C80[0];
+                m60.h.a9.target = base;
                 m60.h.a9.resource = D_01B00960;
                 msg->index = 3;
                 m60.h.a9.object = &D_01B0AB50[3];
@@ -1007,9 +1010,10 @@ retry:
             p4f40->vector[2] = 1.0f;
             p4f40->vector[3] = 0.05f;
             joint = D_01B00B78;
-            for (i = 0; i < 2; i++) {
+            for (i = 0; i < 2; ) {
                 Node30 *pn = p4f40 + 4 + i;
                 AnimationNodeInit *init = &m60.h.particle;
+                i++;
                 m60.h.vectorNode.object = pn;
                 m60.h.vectorNode.parent = &D_01B00F70;
                 func_01B16A10(&m60.h);
@@ -1020,7 +1024,7 @@ retry:
                 pn->vector[3] = 1.0f;
                 {
                     TransformLinkMessage *link = &m60.h.link;
-                    link->object = &D_01B05210[8 + i];
+                    link->object = &D_01B05210[7 + i];
                     link->parent = &D_01B00F70;
                     link->source = D_01B00D30;
                     m60.h.link.position = pn;
@@ -1028,13 +1032,15 @@ retry:
                     m60.h.link.scale = p4f40;
                     func_01B18230(link);
                 }
-                m60.h.particle.transform = &D_01B05210[8 + i];
-                D_01B05210[8 + i].state = 1;
-                m60.h.particle.object = &D_01B061D0[5 + i];
+                m60.h.particle.transform = &D_01B05210[7 + i];
+                D_01B05210[7 + i].state = 1;
+                m60.h.particle.object = &D_01B061D0[4 + i];
                 init->parent = D_01B00FB0;
                 m60.h.particle.resource = D_01B1D5EC;
                 m60.h.particle.data = D_01B1D5C0;
                 m60.h.particle.index = 5;
+                /* DEBT(ORDER): Keep the incremented index live through the animation message stores. */
+                __asm__("" : : "r"(i));
                 func_01B1B208(&m60.h.particle);
             }
             s->timer = 0;

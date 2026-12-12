@@ -157,6 +157,11 @@ def check_09614():
                 node = BASE + 0xab50 + 0x38 * index
                 assert events[-2][0] == BASE + 0x1a998
                 assert events[-2][1][0] == node and events[-2][1][5] == index
+                if state == 102:
+                    emitter = dict(events)[BASE + 0xf720]
+                    target = events[-2][1][3]
+                    assert target == BASE + 0x4c80
+                    assert emitter[4:] == (target + 0x20, BASE + 0x56c0)
                 assert events[-1] == (BASE + 0x1a960, (node, 0))
     print('09614 verified six resource paths in states 93 and 102 against retail')
 
