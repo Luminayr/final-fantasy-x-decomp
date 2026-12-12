@@ -363,24 +363,22 @@ retry:
         }
         case 13: {
             Msg50 *m = &m50;
+            ComponentTransformInit *transform = &m50.transform;
             m50.scaleInit.node = &p7370->node;
             m->scaleInit.parent = (P6Node *)D_01B00D00;
             func_01B14B40(&m->scaleInit);
-            {
-                BonePositionMessage *message = &m50.bonePosition;
-                message->object = p70a0;
-                m50.bonePosition.bone = D_01B00850[0];
-                m50.bonePosition.position = &p7370->v.x;
-                func_01B10BE0(message);
-            }
-            m->transform.parent = D_01B00D00;
-            m->transform.object = p7bb0;
-            m50.transform.componentData = &D_01B00AC0;
-            m50.transform.position = p7370;
+            m50.bonePosition.bone = D_01B00850[0];
+            m->bonePosition.object = p70a0;
+            m50.bonePosition.position = &p7370->v.x;
+            func_01B10BE0(&m->bonePosition);
             p7370->v.w = 1.0f;
-            m->transform.rotation = D_01B07760;
+            transform->parent = D_01B00D00;
+            m50.transform.object = p7bb0;
+            transform->componentData = &D_01B00AC0;
+            m50.transform.position = p7370;
+            m50.transform.rotation = p7760;
             m50.transform.scale = p73d0;
-            func_01B16360(&m->transform);
+            func_01B16360(transform);
             s4->state = 20;
             goto retry;
         }
