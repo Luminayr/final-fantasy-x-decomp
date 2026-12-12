@@ -302,6 +302,10 @@ def main():
                 continue
             args = dict(events)
             assert args[BASE+0x13830] == (BASE+0x8ea0, bone, BASE+0x9080+48*target+32)
+            assert args[BASE + 0x18fb0] == (
+                BASE + 0x95c0 + 0x150 * slot, BASE + 0xcf0, BASE + 0xab0,
+                BASE + 0x9080 + 48 * target, BASE + 0x9560, BASE + 0x91d0,
+            )
             assert args[BASE+0x1bf88] == (BASE+0xaac0+256*slot, BASE+0xd30, BASE+0x95c0+0x150*slot,
                                          0x880800, BASE+0x1e340, 8)
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))

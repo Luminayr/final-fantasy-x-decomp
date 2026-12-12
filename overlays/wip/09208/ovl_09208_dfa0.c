@@ -513,12 +513,18 @@ dispatch:
             command.component.n1 = rotation;
             command.component.n2 = particleScale;
             func_01B18FB0(&message->component);
-            command.particle.obj = particle;
-            command.particle.transform = particleTransform4;
-            message->particle.parent = &D_01B00D30;
-            command.particle.res = D_01B1E36C;
-            command.particle.heap = &D_01B1E340;
-            command.particle.idx = 8;
+            {
+                /* DEBT(REG): Keep the particle resource in a2 until the store at offset 12. */
+                register P6PartRes *programs asm("$6") = D_01B1E36C;
+                /* DEBT(REG): Use a1 for the heap while v0 forms the transform address. */
+                register void *heap asm("$5") = &D_01B1E340;
+                command.particle.obj = particle;
+                message->particle.parent = &D_01B00D30;
+                command.particle.transform = particleTransform4;
+                command.particle.res = programs;
+                message->particle.heap = heap;
+                message->particle.idx = 8;
+            }
             func_01B1BF88(&message->particle);
             goto advanceState;
         }
