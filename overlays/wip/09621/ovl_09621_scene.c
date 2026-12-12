@@ -571,16 +571,31 @@ again:
             register float finalX asm("$f0") = 5.0f;
             /* DEBT(REG): Hold the starting horizontal scale in f4 through the target load. */
             register float initialX asm("$f4") = 2.0f;
+            float initialY = 6.0f;
+            float finalY = 14.0f;
+            float initialGain = 1.0f;
+            /* DEBT(ORDER): Keep the target load between the two horizontal scale stores. */
+            volatile PulseArgs *ordered = &p->pulse;
+            /* DEBT(REG): Reuse f0 for duration after storing the final horizontal scale. */
+            register float duration asm("$f0");
             void *target;
-            p->pulse.finalX = finalX;
-            p->pulse.initialX = initialX;
-            p->pulse.initialY = 6.0f;
-            p->pulse.finalY = 14.0f;
-            p->pulse.initialGain = 1.0f;
-            target = w->pulseTarget;
-            a.pulse.finalGain = 0.0f;
-            a.pulse.target = target;
-            p->pulse.duration = 20.0f;
+            /* DEBT(FAKE): The dummy output schedules all five constants before the first store. */
+            asm("" : "=m"(p->pulse.finalX)
+                : "f"(finalX), "f"(initialX), "f"(initialY), "f"(finalY), "f"(initialGain));
+            ordered->finalX = finalX;
+            target = *(void *volatile *)&w->pulseTarget;
+            ordered->initialX = initialX;
+            ordered->initialY = initialY;
+            ordered->finalY = finalY;
+            ordered->initialGain = initialGain;
+            /* DEBT(ORDER): Delay the reload of f0 until the initial gain is stored. */
+            asm("" : "+m"(p->pulse.initialGain) : : "$f0");
+            duration = 20.0f;
+            /* DEBT(FAKE): Keep the duration load ahead of clearing the final gain. */
+            asm("" : "=m"(a.pulse.finalGain) : "f"(duration));
+            *(volatile float *)&a.pulse.finalGain = 0.0f;
+            *(void *volatile *)&a.pulse.target = target;
+            p->pulse.duration = duration;
             a.pulse.flags = 0;
         }
         func_01B0B758(&p->pulse);
