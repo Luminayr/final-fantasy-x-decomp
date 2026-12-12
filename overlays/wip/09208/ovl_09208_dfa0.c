@@ -463,17 +463,22 @@ dispatch:
             command.slots[0].pointer = scaleNode0;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
-            command.component.obj = particleTransform0;
-            message->component.parent = &D_01B00AB0;
-            scaleNode0->v.z = 1.0f;
-            scaleNode0->v.w = 0.080000006f;
-            command.component.n0 = &translation0->node;
-            command.component.n1 = rotation;
-            message->component.ringParent = &D_01B00CF0;
-            command.component.n2 = scaleNode0;
-            scaleNode0->v.x = 1.0f;
-            scaleNode0->v.y = 1.0f;
-            func_01B18FB0(&message->component);
+            {
+                /* DEBT(REG): Keep the component parent in v0 until the store at offset 8. */
+                register P6Obj150 *parent asm("$2") = &D_01B00AB0;
+                P6LinkArg *link = &command.component;
+                command.component.obj = particleTransform0;
+                link->parent = parent;
+                scaleNode0->v.x = 1.0f;
+                scaleNode0->v.y = 1.0f;
+                scaleNode0->v.z = 1.0f;
+                scaleNode0->v.w = 0.080000006f;
+                message->component.ringParent = &D_01B00CF0;
+                command.component.n0 = &translation0->node;
+                command.component.n1 = rotation;
+                command.component.n2 = scaleNode0;
+                func_01B18FB0(link);
+            }
             prepareSceneParticle(&message->particle, particleObject0, particleTransform0, 5);
             func_01B1BF88(&message->particle);
             goto advanceState;

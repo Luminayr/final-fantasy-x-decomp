@@ -266,6 +266,23 @@ def main():
                                 for node in (0x8f40, 0x8f90)]
     print("Verified the character pointer, joint 0x72 and both translation nodes")
 
+    scale = tuple(range(0x90a0, 0x90b0, 4))
+    for timer in (24, 25, 26):
+        original = trace(raw, 6328, 11, timer, signals=scale)
+        assert trace(compiled, size, 11, timer, signals=scale) == original
+        events, counters, values, *_ = original
+        if timer < 25:
+            assert not events and counters == (11, 0, 25) and values == (400, 401, 402, 403)
+            continue
+        assert counters == (12, 0, timer + 1)
+        assert values == tuple(map(bits, (1, 1, 1, 0.080000006)))
+        assert events == [
+            (BASE + 0x17790, (BASE + 0x9080, BASE + 0xcf0)),
+            (BASE + 0x18fb0, tuple(BASE + off for off in (0x95c0, 0xcf0, 0xab0, 0x8f40, 0x9560, 0x9080))),
+            (BASE + 0x1bf88, (BASE + 0xaac0, BASE + 0xd30, BASE + 0x95c0, 0x880800, BASE + 0x1e340, 5)),
+        ]
+    print("Verified the frame 25 scale, transform and particle messages")
+
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
     for state, threshold, bone, target, slot in ((12, 53, 17, 6, 4), (13, 54, 23, 5, 3)):
