@@ -95,8 +95,15 @@ def trace(data, size, state, timer, summon=255, scene=0, *, entry=ENTRY,
             events.append((fn, payload))
         elif rel == 0xcd88:
             events.append((fn, args))
-        elif fn == 0x1ce2f0:
+        elif fn in (0x1ce2f0, 0x1ce050, 0x110a88):
             events.append((fn, (a, b)))
+        elif fn == 0x2dce08:
+            # Read all inputs before writing the in-place transform in 09614.
+            columns = [vec(b + 16 * i) for i in range(4)]
+            src = vec(c)
+            setvec(a, [bits(sum(fl(x) * fl(y) for x, y in zip(row, src)))
+                       for row in zip(*columns)])
+            events.append((fn, (b, src, vec(a))))
         elif fn == 0x1ce940:
             events.append((fn, (a,)))
             result = summon

@@ -113,8 +113,32 @@ def check_trail(raw, linked, size):
     print('09614 verified both trail messages and the state 61 timer boundary')
 
 
+def check_motion_reset(raw, linked, size):
+    widths = {0x1b360: 1, 0x1b258: 1, 0x12ae8: 2}
+    for actor in (1, 255):
+        traces = []
+        for blob, count in ((raw, 6312), (linked, size)):
+            scene = bytearray(blob)
+            scene[0xb84:0xb88] = actor.to_bytes(4, 'little')
+            # Identity plus a translation, with exactly representable coordinates.
+            for i, value in enumerate((1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, -3, 5, 1)):
+                offset = 0x56a0 + 4 * i
+                scene[offset:offset + 4] = dispatch['bits'](value).to_bytes(4, 'little')
+            traces.append(dispatch['trace'](scene, count, 91, 23, entry=BASE + 0xd248,
+                                            signals=(0x4f90, 0x4f94, 0x4f98, 0x4f9c, 0x51d0),
+                                            widths=widths))
+        assert traces[0] == traces[1], actor
+        events, (state, _, timer), values, *_ = traces[0]
+        assert (state, timer) == (92, 1)
+        assert values == tuple(map(dispatch['bits'], (-10, 0, -60, 1, 0)))
+        assert dict(events)[0x2dce08][2] == tuple(map(dispatch['bits'], (2, -3, 35, 1)))
+        assert events[-2] == (0x1ce050, (actor, 0xb3))
+    print('09614 verified the state 91 transform, rotation reset and motion arguments')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    check_motion_reset(raw, linked, size)
     check_trail(raw, linked, size)
     check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)

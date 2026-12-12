@@ -974,14 +974,18 @@ retry:
         func_01B12AE8(&m60.h);
         Ch_MotionSetHokan(p4af0->chr, 0);
         {
+            int actor;
+            Rot30 *rotation;
             Node30 *n = &D_01B04DC0[9];
+            actor = D_01B00B84;
             n->vector[0] = -10.0f;
             n->vector[1] = 0.0f;
             n->vector[2] = -60.0f;
             n->vector[3] = 1.0f;
+            rotation = &D_01B051B0;
+            rotation->w20 = 0;
+            func_001CE050(actor, 0xB3);
         }
-        D_01B051B0.w20 = 0;
-        func_001CE050(D_01B00B84, 0xB3);
         Ch_MotionSetHokan(p4b90->chr, 0);
         s->timer = 0;
         s->state++;
