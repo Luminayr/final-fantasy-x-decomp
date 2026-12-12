@@ -344,17 +344,23 @@ def main():
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))
     # State 32 starts program 2, releases the old slot 3 effect, then starts program 9.
     scales = tuple(range(0x9130, 0x9140, 4)) + tuple(range(0x91f0, 0x9200, 4))
+    fade_fields = tuple(range(0x8d60, 0x8d80, 4))
+    fade_widths = {**WIDTH, 0x128a8: 3}
     for timer in (8, 9, 10):
-        original = trace(raw, 6328, 32, timer, signals=SIGNALS + scales)
-        assert trace(compiled, size, 32, timer, signals=SIGNALS + scales) == original
+        traces = [trace(blob, length, 32, timer, signals=SIGNALS + scales + fade_fields, widths=fade_widths)
+                  for blob, length in ((raw, 6328), (compiled, size))]
+        assert traces[0] == traces[1], (32, timer)
+        original = traces[0]
         events, counters, values, *_ = original
         if timer < 9:
             assert not events and counters == (32, 0, 9)
-            assert values == tuple(range(400, 412))
+            assert values == tuple(range(400, 420))
             continue
         assert counters == (33, 0, 1)
         assert values[:4] == (400, 401, 10, 403)
-        assert values[4:] == tuple(map(bits, (1, 1, 1, 0.048, 1, 1, 1, 0.4)))
+        assert values[4:12] == tuple(map(bits, (1, 1, 1, 0.048, 1, 1, 1, 0.4)))
+        assert values[12:] == tuple(map(bits, (255, 255, 255, 128, 255, 255, 255, 0)))
+        assert dict(events)[BASE + 0x128a8] == (BASE + 0x8d40, bits(1 / 24), 1)
         assert dict(events)[BASE + 0x18fb0] == tuple(
             BASE + off for off in (0x9860, 0xcf0, 0xab0, 0x8f40, 0x9560, 0x9110))
         assert [event for event in events if event[0] in (BASE + 0x1bf88, BASE + 0x1bfd8)] == [
@@ -385,6 +391,12 @@ def main():
             (BASE + 0xaac0 + 256 * slot, BASE + 0xd30, BASE + 0x95c0 + 0x150 * slot,
              0x880800, BASE + 0x1e340, program)
         ]
+    traces = [trace(blob, length, 40, 0, signals=tuple(range(0x9220, 0x9230, 4)))
+              for blob, length in ((raw, 6328), (compiled, size))]
+    assert traces[0] == traces[1]
+    assert traces[0][2] == tuple(map(bits, (1, 1, 1, 0.12)))
+    assert dict(traces[0][0])[BASE + 0x18fb0] == tuple(
+        BASE + off for off in (0x9c50, 0xcf0, 0xab0, 0x8c00, 0x9560, 0x9200))
     # Verify the handoff to the tracker, including the scale and the transform's position node.
     restart = SIGNALS + tuple(range(0x91f0, 0x9200, 4)) + (0x9c40,)
     for timer in (66, 67, 68):

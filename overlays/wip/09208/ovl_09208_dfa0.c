@@ -697,7 +697,6 @@ dispatch:
             command.colorInit.transition = color;
             message->colorInit.parent = &D_01B00D30;
             func_01B126B0(&message->colorInit);
-            color->current.a = 128.0f;
             command.color.transition = color;
             message->color.step = 1.0f / 24.0f;
             color->current.b = 255.0f;
@@ -706,7 +705,9 @@ dispatch:
             color->target.b = 255.0f;
             color->target.g = 255.0f;
             color->target.a = 0.0f;
-            color->target.r = 255.0f;
+            /* DEBT(ORDER): Store target red before the initial alpha in the fade setup. */
+            *(volatile float *)&color->target.r = 255.0f;
+            *(volatile float *)&color->current.a = 128.0f;
             message->color.repetitions = 1;
             func_01B128A8(&message->color);
             command.slots[0].pointer = copiedPosition;
@@ -778,16 +779,21 @@ dispatch:
         command.slots[0].pointer = node9200;
         message->slots[1].pointer = &D_01B00CF0;
         func_01B17790(message);
-        command.component.obj = particleTransform5;
-        message->component.parent = &D_01B00AB0;
-        node9200->v.w = 0.12f;
-        message->component.ringParent = &D_01B00CF0;
-        command.component.n0 = node8c00;
-        command.component.n1 = rotation;
-        command.component.n2 = node9200;
-        node9200->v.x = 1.0f;
-        node9200->v.y = 1.0f;
-        node9200->v.z = 1.0f;
+        {
+            /* DEBT(REG): Keep the slot 5 component parent in v0 until the offset-8 store. */
+            register P6Obj150 *parent asm("$2") = &D_01B00AB0;
+            command.component.obj = particleTransform5;
+            message->component.parent = parent;
+            /* DEBT(ORDER): Write W before X when initializing the slot 5 scale. */
+            *(volatile float *)&node9200->v.w = 0.12f;
+            message->component.ringParent = &D_01B00CF0;
+            command.component.n0 = node8c00;
+            command.component.n1 = rotation;
+            command.component.n2 = node9200;
+            *(volatile float *)&node9200->v.x = 1.0f;
+            node9200->v.y = 1.0f;
+            node9200->v.z = 1.0f;
+        }
         func_01B18FB0(&message->component);
         prepareParticleProgram(&command.particle, &message->particle, particleObject5, particleTransform5, 3);
         func_01B1BF88(&message->particle);
