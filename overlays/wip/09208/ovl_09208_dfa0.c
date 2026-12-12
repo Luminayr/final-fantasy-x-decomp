@@ -713,12 +713,7 @@ dispatch:
         node9200->v.y = 1.0f;
         node9200->v.z = 1.0f;
         func_01B18FB0(&message->component);
-        message->particle.parent = &D_01B00D30;
-        command.particle.transform = particleTransform5;
-        command.particle.res = D_01B1E36C;
-        command.particle.idx = 3;
-        command.particle.obj = particleObject5;
-        command.particle.heap = &D_01B1E340;
+        prepareSceneParticle(&message->particle, particleObject5, particleTransform5, 3);
         func_01B1BF88(&message->particle);
         D_01B0BA10.state = 0x1E;
         frame = 0;
@@ -772,12 +767,7 @@ dispatch:
         func_01B1BFD8(&m74);
         {
             SceneCommand *message = &command;
-            command.particle.obj = particleObject0;
-            message->particle.parent = &D_01B00D30;
-            command.particle.res = D_01B1E36C;
-            message->particle.heap = &D_01B1E340;
-            message->particle.transform = particleTransform0;
-            message->particle.idx = 4;
+            prepareSceneParticle(&message->particle, particleObject0, particleTransform0, 4);
             func_01B1BF88(&message->particle);
             message->resource.resource = D_01B00848;
             message->resource.parent = &D_01B00CF0;
@@ -812,12 +802,7 @@ dispatch:
             particleTransform4->n0 = &positionEffect0->position;
             m78 = particleObject4;
             func_01B1BFD8(&m78);
-            message->particle.parent = &D_01B00D30;
-            command.particle.res = D_01B1E36C;
-            command.particle.transform = particleTransform4;
-            command.particle.heap = &D_01B1E340;
-            command.particle.obj = particleObject4;
-            command.particle.idx = 6;
+            prepareSceneParticle(&message->particle, particleObject4, particleTransform4, 6);
             func_01B1BF88(&message->particle);
             message->resource.parent = &D_01B00CF0;
             command.resource.source = &D_01B00AB0;

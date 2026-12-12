@@ -300,6 +300,15 @@ def main():
             assert args[BASE+0x1bf88] == (BASE+0xaac0+256*slot, BASE+0xd30, BASE+0x95c0+0x150*slot,
                                          0x880800, BASE+0x1e340, 8)
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))
+    # State 52 waits until frame 67 before switching to particle program 6.
+    for state, timer, slot, program in ((40, 0, 5, 3), (51, 0, 0, 4), (52, 67, 4, 6), (52, 68, 4, 6)):
+        events = compare(state, timer)[0]
+        assert [args for target, args in events if target == BASE + 0x1bf88] == [
+            (BASE + 0xaac0 + 256 * slot, BASE + 0xd30, BASE + 0x95c0 + 0x150 * slot,
+             0x880800, BASE + 0x1e340, program)
+        ]
+    assert all(target != BASE + 0x1bf88 for target, _ in compare(52, 66)[0])
+
     for state, threshold in ((21,15), (31,5), (41,30), (42,50), (43,70), (73,50)):
         for timer in (threshold-1, threshold, threshold+1):
             compare(state, timer)
