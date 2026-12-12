@@ -300,6 +300,10 @@ def main():
             ]
     print("Verified scale, transform and particle messages at frames 25 and 20")
 
+    # State 12 loads the program table before storing the slot 4 particle pointer.
+    start = ENTRY - BASE + 568 * 4
+    assert raw[start:start + 64] == compiled[start:start + 64]
+
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
     for state, threshold, bone, target, slot in ((12, 53, 17, 6, 4), (13, 54, 23, 5, 3)):
