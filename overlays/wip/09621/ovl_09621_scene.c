@@ -487,6 +487,8 @@ again:
         register int limit asm("$2");
 
         p = &a;
+        /* DEBT(ORDER): Materialize the argument pointer before loading the new parent. */
+        asm("" : : "r"(p));
         p->reparent.parent = D_01B00970;
         a.reparent.object = &w->tracking;
         p->reparent.weight = 1.0f;
