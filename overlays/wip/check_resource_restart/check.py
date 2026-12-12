@@ -315,6 +315,38 @@ def check_transform_start(raw, linked, size):
     print('09614 verified the state 30 transform, animation and resource at frames 79 to 81')
 
 
+def check_shutdown(raw, linked, size):
+    # State 94 resource setup tail through the shared epilogue.
+    start = 0xd248 + 1426 * 4
+    assert size == 6312
+    assert raw[start:0xd248 + size] == linked[start:0xd248 + size]
+    widths = {fn: 1 for fn in (0x1b360, 0x1b258, 0xf188, 0xf0a0, 0x11830, 0x11260,
+                               0x13160, 0x13058, 0x1c260)}
+    widths.update({0x12d88: 2, 0x12ae8: 2, 0x15f68: 4})
+    channels = (0x49a0, 0x49a4, 0x49a8, 0x49d0, 0x49d4, 0x49d8, 0x49dc)
+    for state, timer in ((95, 99), (95, 100), (95, 101), (10002, 0)):
+        signals = channels if state == 95 else (0x4bfc,)
+        traces = [dispatch['trace'](data, length, state, timer, entry=BASE + 0xd248,
+                                    signals=signals, widths=widths)
+                  for data, length in ((raw, 6312), (linked, size))]
+        assert traces[0] == traces[1], (state, timer)
+        events, _, values, *_ = traces[0]
+        if state == 95:
+            if timer < 100:
+                assert not events
+            else:
+                assert events == [(BASE + 0x15f68, (BASE + 0x4970, 0, dispatch['bits'](0.05),
+                                                   dispatch['bits'](1.0)))]
+                assert values == (dispatch['bits'](1.0),) * len(channels)
+        else:
+            assert len(events) == 15 and values == (0,)
+            position = dispatch['SP'] - 0x190 + 0x40
+            for index, character in ((6, 0x4af0), (10, 0x4b90)):
+                args = (BASE + character, position)
+                assert events[index:index + 2] == [(BASE + 0x12d88, args), (BASE + 0x12ae8, args)]
+    print('09614 verified the light fade at frames 99–101 and all 15 shutdown calls')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
     check_transform_start(raw, linked, size)
@@ -322,6 +354,7 @@ def check_09614():
     check_trail(raw, linked, size)
     check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)
+    check_shutdown(raw, linked, size)
     widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2, 0x1b208: 6}
     for state, threshold, index in ((93, 53, 5), (94, 60, 4), (102, 12, 3)):
         signals = (0x5350, 0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c) if state == 94 else ()

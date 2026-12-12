@@ -1132,18 +1132,18 @@ retry:
 
     case 95:
         if (s->timer >= 100) {
-            MsgU *command = &m60.h;
-            D_01B04970.color[1] = 1.0f;
-            D_01B04970.color[2] = 1.0f;
+            D_01B04970.factors[3] = 1.0f;
+            D_01B04970.factors[2] = 1.0f;
             D_01B04970.factors[1] = 1.0f;
             D_01B04970.factors[0] = 1.0f;
-            D_01B04970.factors[2] = 1.0f;
-            D_01B04970.factors[3] = 1.0f;
+            D_01B04970.color[2] = 1.0f;
+            D_01B04970.color[1] = 1.0f;
             D_01B04970.color[0] = 1.0f;
             {
                 LightFadeWithThreshold *fade = &m60.h.lightThreshold;
+                /* DEBT(ORDER): Address the mode from the stack in the call delay slot. */
+                ((LightFadeSetup *)&m60.h)->mode = 0;
                 fade->fade.object = &D_01B04970;
-                fade->fade.mode = 0;
                 fade->fade.rate = 0.05f;
                 fade->endThreshold = 1.0f;
                 func_01B15F68(fade);
@@ -1168,7 +1168,8 @@ retry:
         break;
 
     case 10002: {
-        float *position = vec40;
+        /* DEBT(REG): Retain the position buffer in s1 across both character resets. */
+        register float *position asm("$17");
         mB0 = &D_01B061D0[0];
         func_01B1B360(&mB0);
         mB4 = &D_01B061D0[0];
@@ -1181,22 +1182,32 @@ retry:
         func_01B11830(&mC0);
         mC4 = &D_01B042B0;
         func_01B11260(&mC4);
-        ((Msg_p *)&m60.h)->p0 = p4af0;
-        ((Msg_p *)&m60.h)->p4 = position;
-        func_01B12D88(&m60.h);
-        ((Msg_p *)&m60.h)->p0 = p4af0;
-        ((Msg_p *)&m60.h)->p4 = position;
-        func_01B12AE8(&m60.h);
-        mC8 = p4af0;
-        func_01B13160(&mC8);
-        mCC = p4af0;
-        func_01B13058(&mCC);
-        ((Msg_p *)&m60.h)->p0 = p4b90;
-        ((Msg_p *)&m60.h)->p4 = position;
-        func_01B12D88(&m60.h);
-        ((Msg_p *)&m60.h)->p0 = p4b90;
-        ((Msg_p *)&m60.h)->p4 = position;
-        func_01B12AE8(&m60.h);
+        {
+            /* DEBT(REG): Reserve v1 while a0 forms the first character address. */
+            register int hold asm("$3");
+            Msg_p *msg = (Msg_p *)&m60.h;
+            /* DEBT(FAKE): Start a dummy live range for the register allocator. */
+            asm("" : "=r"(hold));
+            position = vec40;
+            /* DEBT(FAKE): End the dummy range once both message operands are ready. */
+            asm("" : "+r"(position) : "r"(hold), "r"(p4af0), "r"(msg));
+            ((Msg_p *)&m60.h)->p0 = p4af0;
+            msg->p4 = position;
+            func_01B12D88(msg);
+            ((Msg_p *)&m60.h)->p0 = p4af0;
+            msg->p4 = position;
+            func_01B12AE8(msg);
+            mC8 = p4af0;
+            func_01B13160(&mC8);
+            mCC = p4af0;
+            func_01B13058(&mCC);
+            ((Msg_p *)&m60.h)->p0 = p4b90;
+            msg->p4 = position;
+            func_01B12D88(msg);
+            msg->p4 = position;
+            ((Msg_p *)&m60.h)->p0 = p4b90;
+            func_01B12AE8(msg);
+        }
         p4b90->w6C = 0;
         mD0 = p4b90;
         func_01B13160(&mD0);
