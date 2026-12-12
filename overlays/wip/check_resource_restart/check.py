@@ -49,8 +49,9 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
         start = entry + 8 * 4
         assert raw[start:start + 1600] == linked[start:start + 1600], scene
     else:
-        # Scene 09657 matches from entry through the second bone lookup in state 13.
-        assert raw[entry:entry + 1896] == linked[entry:entry + 1896], scene
+        # Scene 09657 matches through the position and component address setup in state 13.
+        end = entry + 482 * 4
+        assert raw[entry:end] == linked[entry:end], scene
         # From the last state 13 transform stores through the state 32 scale setup.
         start, end = entry + 484 * 4, entry + 595 * 4
         assert raw[start:end] == linked[start:end], scene

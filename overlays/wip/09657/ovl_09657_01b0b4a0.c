@@ -416,10 +416,11 @@ retry:
             m->bonePosition.object = p70b0;
             m50.bonePosition.position = &p7380->v.x;
             func_01B108E8(&m->bonePosition);
-            m50.transform.object = p7bc0;
-            p7380->v.w = 1.0f;
             m->transform.parent = D_01B00D00;
-            m->transform.componentData = &D_01B00AC0;
+            /* DEBT(ORDER): Store the transform object, W and component data in that order. */
+            *(ComponentTransformNode *volatile *)&m50.transform.object = p7bc0;
+            *(volatile float *)&p7380->v.w = 1.0f;
+            *(void *volatile *)&transform->componentData = &D_01B00AC0;
             m50.transform.position = p7380;
             m50.transform.rotation = p7770;
             m50.transform.scale = p73e0;
