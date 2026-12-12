@@ -167,7 +167,7 @@ void func_01B07890(Task *task)
         *release9, *release10, *release11, *release12, *release13, *release14, *release15, *release16, *release17,
         *release18, *release19, *release20, *release21, *release22;
     Scene *w = task->work;
-    int i, count;
+    int i;
 
 again:
     switch (w->stage) {
@@ -472,6 +472,10 @@ again:
         break;
     case 10: {
         Args *p;
+        /* DEBT(REG): Keep the reference vector in s7 across both actor callbacks. */
+        register float *base asm("$23");
+        /* DEBT(REG): Accumulate the accepted actor count in s4 across calls. */
+        register int count asm("$20");
         /* DEBT(REG): Keep the actor index in s2 across calls in the center loop. */
         register int i asm("$18");
         float *start;
@@ -510,7 +514,8 @@ again:
 
         func_002DD0B0(start, w->tracking.position);
         center = v;
-        func_002DD0B0(p->v[2], D_01B00900);
+        base = p->v[2];
+        func_002DD0B0(base, D_01B00900);
         a.v[1][3] = 1.0f;
         a.v[1][0] = 0.0f;
         a.v[1][1] = 0.0f;
@@ -520,7 +525,7 @@ again:
             do {
                 if (func_001CE920(D_01B007C8[i])) {
                     func_001B72F0(D_01B007C8[i], a.v[0]);
-                    OVL_VEC3_OP("vsub", p->v[0], p->v[0], p->v[2]);
+                    OVL_VEC3_OP("vsub", p->v[0], p->v[0], base);
                     OVL_VEC3_OP("vadd", p->v[1], p->v[1], p->v[0]);
                     count++;
                 }
@@ -528,13 +533,15 @@ again:
                 i++;
             } while (i < limit);
         }
+        /* DEBT(ORDER): Keep the s7 reference live through the loop alongside start. */
+        asm("" : "+r"(base) : "r"(start));
         inverse = 1.0f / count;
         VU0_LQC2(31, 0, p->v[1]);
         VU0_LQC2(29, 0, p->v[0]);
         VU0_QMTC2(30, inverse);
         VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
         VU0_SQC2(29, 0, p->v[0]);
-        OVL_VEC3_OP("vadd", center, p->v[2], p->v[0]);
+        OVL_VEC3_OP("vadd", center, base, p->v[0]);
         center[3] = 1.0f;
         func_002DD038(w->target, v, start);
         w->position = 0.0f;
