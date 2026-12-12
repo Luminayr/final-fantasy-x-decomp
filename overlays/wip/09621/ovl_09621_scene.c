@@ -275,10 +275,21 @@ again:
         start_effect(&a.effect, &p->effect, &w->effects[0], &w->transforms[1], 1);
         func_01B15AE8(&p->effect);
 
-        a.ramp.value = 1.0f;
-        a.ramp.object = &w->actor;
-        p->ramp.duration = 10;
-        func_01B0D840(p);
+        {
+            /* DEBT(REG): Pass the ramp in a0 while s0 remains the base for the duration store. */
+            register Args *rampArgs asm("$4");
+            /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
+            asm volatile("" : : "r"(&w->actor));
+            p->ramp.value = 1.0f;
+            a.ramp.object = &w->actor;
+            /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
+            asm volatile("" : : "m"(a.ramp.object));
+            rampArgs = p;
+            /* DEBT(ORDER): Set up a0 before the duration store in the call delay slot. */
+            asm volatile("" : "+r"(rampArgs));
+            p->ramp.duration = 10;
+            func_01B0D840(rampArgs);
+        }
         w->baseA = w->actorScale.value[3];
         w->baseB = w->scale.value[3];
         w->stage++;
