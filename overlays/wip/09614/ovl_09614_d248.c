@@ -986,6 +986,7 @@ retry:
             p4f40->vector[3] = 0.05f;
             for (i = 0; i < 2; i++) {
                 Node30 *pn = p4f40 + 4 + i;
+                AnimationNodeInit *init = &m60.h.particle;
                 ((Msg_p *)&m60.h)->p0 = pn;
                 ((Msg_p *)&m60.h)->p4 = &D_01B00F70;
                 func_01B16A10(&m60.h);
@@ -999,15 +1000,15 @@ retry:
                     link->object = &D_01B05210[8 + i];
                     link->parent = &D_01B00F70;
                     link->source = D_01B00D30;
-                    link->position = pn;
+                    m60.h.link.position = pn;
                     link->rotation = D_01B00D00;
-                    link->scale = p4f40;
+                    m60.h.link.scale = p4f40;
                     func_01B18230(link);
                 }
                 ((AnimationNodeInit *)&m60.h)->transform = &D_01B05210[8 + i];
                 D_01B05210[8 + i].state = 1;
                 ((AnimationNodeInit *)&m60.h)->object = &D_01B061D0[5 + i];
-                ((AnimationNodeInit *)&m60.h)->parent = D_01B00FB0;
+                init->parent = D_01B00FB0;
                 ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
                 ((AnimationNodeInit *)&m60.h)->data = D_01B1D5C0;
                 ((AnimationNodeInit *)&m60.h)->index = 5;

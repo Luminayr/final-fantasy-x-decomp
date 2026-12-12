@@ -39,8 +39,36 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     print(f'{scene} verified six resource restart paths against retail')
 
 
+def check_pair(raw, linked, size):
+    widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
+    vector_w = (BASE + 0x502c, BASE + 0x505c)
+    for timer in (31, 32, 33):
+        traces = [dispatch['trace'](blob, count, 92, timer, entry=BASE + 0xd248,
+                                    signals=(), widths=widths, observed_words=vector_w)
+                  for blob, count in ((raw, 6312), (linked, size))]
+        assert traces[0] == traces[1], timer
+        events, (state, _, ticks), *_ = traces[0]
+        if timer < 32:
+            assert not events and (state, ticks) == (92, 32)
+            continue
+        assert (state, ticks) == (93, 1)
+        assert traces[0][-2:] == (dispatch['bits'](1.0),) * 2
+        assert len(events) == 9
+        for i, joint in enumerate((0xfc, 0x122)):
+            vector = BASE + 0x5000 + 0x30 * i
+            transform = BASE + 0x5c90 + 0x150 * i
+            animation = BASE + 0x66d0 + 0x100 * i
+            init, query, link, start = events[1 + 4 * i:5 + 4 * i]
+            assert init == (BASE + 0x16a10, (vector, BASE + 0xf70))
+            assert query == (BASE + 0x12ab0, (BASE + 0x4b90, joint, vector + 0x20))
+            assert link[0] == BASE + 0x18230 and (link[1][0], link[1][3]) == (transform, vector)
+            assert start[0] == BASE + 0x1b208 and start[1][:3] == (animation, BASE + 0xfb0, transform)
+    print('09614 verified both animation nodes and the state 92 timer boundary')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    check_pair(raw, linked, size)
     widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2}
     for state, threshold, index in ((93, 53, 5), (102, 12, 3)):
         for timer in (threshold - 1, threshold, threshold + 1):

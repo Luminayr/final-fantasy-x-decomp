@@ -190,6 +190,8 @@ def trace(data, size, state, timer, summon=255, scene=0, *, entry=ENTRY,
             f[w >> 6 & 31] = bits(fl(f[rd]) - fl(f[rt]))
         elif op == 17 and rs == 4:
             f[rd] = b
+        elif op == 17 and rs == 16 and (w & 63) == 6:  # mov.s
+            f[w >> 6 & 31] = f[rd]
         elif op == 17 and rs == 16 and (w & 63 == 0):
             f[w >> 6 & 31] = bits(fl(f[rd]) + fl(f[rt]))
         else:
