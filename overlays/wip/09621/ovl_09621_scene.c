@@ -226,12 +226,18 @@ again:
         start_effect(&a.effect, &p->effect, &w->effects[2], &w->transforms[3], 2);
         func_01B15AE8(&p->effect);
 
-        a.resource.resource = D_01B0070C;
-        p->resource.parent = D_01B00BB0;
-        p->resource.source = D_01B00970;
-        a.resource.target = &w->positionNode;
-        p->resource.index = 1;
-        a.resource.object = &w->sound;
+        {
+            /* DEBT(ORDER): Load the sound resource header before filling the attachment fields. */
+            struct Oef2Hdr *hdr = *(struct Oef2Hdr *volatile *)&D_01B0070C;
+            /* DEBT(ORDER): Store the parent before the source. */
+            *(void *volatile *)&p->resource.parent = D_01B00BB0;
+            /* DEBT(ORDER): Keep the source store ahead of the target and header stores. */
+            *(void *volatile *)&p->resource.source = D_01B00970;
+            a.resource.target = &w->positionNode;
+            a.resource.resource = hdr;
+            p->resource.index = 1;
+            a.resource.object = &w->sound;
+        }
         func_01B15278(&p->resource);
         a.start.object = &w->sound;
         a.start.delay = 0;
