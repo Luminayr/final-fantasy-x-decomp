@@ -981,9 +981,8 @@ dispatch:
             frame = 0;
             object->stateFrames = 0;
             object->state = (u32)(object->state + 1);
-            goto check3F;
         }
-        break;
+        goto check3F;
     case 0x3F:
         frame = object->stateFrames;
     check3F:
