@@ -534,9 +534,20 @@ dispatch:
             *(void *volatile *)&command.slots[0].pointer = node91a0;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
-            message->bone.bone = D_01B00854;
-            command.bone.character = chr8ea0;
-            command.bone.out = &node91a0->v;
+            {
+                /* DEBT(REG): Keep the joint index in v1 until the bone message store. */
+                register int bone asm("$3") = D_01B00854;
+                P5Chr *chr = chr8ea0;
+                /* DEBT(REG): Keep the vector node in a0 before forming the output pointer. */
+                register P6Node30 *node asm("$4") = node91a0;
+                /* DEBT(REG): Pass the vector address through a1 for the output store. */
+                register P6Vec *out asm("$5") = &node->v;
+                /* DEBT(ORDER): Materialize both addresses before filling the bone message. */
+                asm volatile("" : : "r"(chr), "r"(node));
+                command.bone.bone = bone;
+                command.bone.character = chr;
+                command.bone.out = out;
+            }
             func_01B13830(&message->bone);
             command.component.obj = particleTransform4;
             message->component.parent = &D_01B00AB0;
