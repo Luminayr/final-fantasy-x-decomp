@@ -792,7 +792,8 @@ retry:
             register P6Node30 *scale __asm__("$19");
             P6Node30 *scale2;
             ComponentTransformNode *d30;
-            AnimationNode *trail;
+            /* DEBT(REG): Reuse s3 after the scale store to retain slot 3 through trail setup. */
+            register AnimationNode *trail asm("$19");
             u8 *eb50;
             ComponentTransformNode *xf6 = &D_01B059F0;
             PositionTransition *p4650;
