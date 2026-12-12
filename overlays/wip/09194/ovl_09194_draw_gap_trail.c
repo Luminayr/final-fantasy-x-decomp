@@ -1,6 +1,6 @@
 /* WIP: draw a trail as a three-vertex cross-section per sample (9194:0x01B08A78, 9647:0x01B08368).
  * Samples whose w exceeds 0.98 mark gaps: no faces connect them. Sibling of 9431 draw_trail_strip.
- * Linked LEV 166 (-O2 -G0), frame 720 matches. Control flow reproduced from the retail block graph: a spin
+ * Linked LEV 164 (-O2 -G0), frame 720 matches. Control flow reproduced from the retail block graph: a spin
  * while counts[0] <= 0, a first-sample copy of the body placed between the face block and the vertex
  * writes of the main loop and joining its tail, out1/out2 recomputed at the loop head and on loop
  * exit, the span switch re-entering the body below the head. Retail rematerialises constants in
@@ -114,13 +114,14 @@ void func_01B08A78(TrailEffect *e)
     register u32 centerColor asm("$22");
     /* DEBT(REG): Preserve the edge color in s7 across both quad writes. */
     register u32 edgeColor asm("$23");
-    /* DEBT(REG): Retain the positive edge output in fp while copying the center. */
-    register Vec *out1 asm("$30");
+    /* Pinning out1 to fp also put the previous sample in fp, corrupting the strip. */
+    Vec *out1;
 
     Vec *firstPoint;
     Vec *edgePtr;
     Vec *olderPtr;
     Vec *tipPtr;
+    Vec *prevPtr;
     Draw *drawPtr;
     Vec *centerPtr;
     /* DEBT(REG): Retain the next sample address in s5 across vector copies. */
@@ -134,10 +135,10 @@ void func_01B08A78(TrailEffect *e)
     func_002DD0B0(tipPtr, e->tip + 0xD0);
     func_002DCE38(world, D_01B00A00, e->root + 0xA0);
     func_002DCE38(view, D_01B00980, e->root + 0xA0);
+    prevPtr = &prev;
     h = (OmdH *)D_01B17B90;
     firstPoint = (Vec *)(((u32)h + offsetof(OmdH, prim) + 15) & ~15u);
     verts = firstPoint;
-    olderPtr = &older;
     h->vc = trail->count * 3;
     group = (Prim *)(firstPoint + h->vc);
     h->flag = 0;
@@ -154,13 +155,22 @@ void func_01B08A78(TrailEffect *e)
     group->pc = 0;
     group->tex0 = 0;
     faces = (QuadPair *)(group + 1);
-    centerColor = e->center | ((s32)(e->opacity * 100.0f) << 24);
-    edgeColor = e->edge;
+    {
+        /* DEBT(REG): Shift alpha in v0 before combining it with the center color. */
+        register u32 alpha asm("$2");
+        /* DEBT(REG): Preserve the center RGB in a1 through the alpha conversion. */
+        register u32 rgb asm("$5");
+        alpha = (u32)(s32)(e->opacity * 100.0f);
+        rgb = e->center;
+        edgeColor = e->edge;
+        alpha <<= 24;
+        centerColor = rgb | alpha;
+    }
     edgePtr = &edge;
     edge.w = 1.0f;
     cursor = (Vec *)q.points[0];
     VU0_LQC2(31, 0, cursor);
-    VU0_SQC2(31, 0, &prev);
+    VU0_SQC2(31, 0, prevPtr);
     *(u_long128 *)&delta = 0;
     cursor++;
     out1 = verts + 1;
@@ -176,6 +186,7 @@ void func_01B08A78(TrailEffect *e)
     drawPtr = &draw;
     /* DEBT(ORDER): Materialize the draw request address before the span loop. */
     asm("" : "+r"(drawPtr));
+    olderPtr = &older;
     span = 1;
 spin:
     if (left <= 0) {
@@ -187,11 +198,13 @@ spin:
         do {
             out1 = out0 + 1;
             out2 = out0 + 2;
+            /* DEBT(ORDER): Recompute both edge addresses at the loop head. */
+            asm("" : "+r"(out1), "+r"(out2));
 main:
     func_002DD0B0(nextPtr, cursor);
     /* DEBT(ORDER): Keep s5 live at entry to the tangent calculation. */
     asm("" : : "r"(nextPtr));
-    section(&delta, &side, nextPtr, &prev);
+    section(&delta, &side, nextPtr, prevPtr);
     if (older.w <= 0.98f && prev.w <= 0.98f) {
         faces->colors[0] = faces->colors[2] = faces->secondColors[0] = faces->secondColors[2] = centerColor;
         faces->colors[1] = faces->colors[3] = faces->secondColors[1] = faces->secondColors[3] = edgeColor;
@@ -210,7 +223,7 @@ first:
     func_002DD0B0(nextPtr, cursor);
     /* DEBT(ORDER): Keep s5 live at entry to the tangent calculation. */
     asm("" : : "r"(nextPtr));
-    section(&delta, &side, nextPtr, &prev);
+    section(&delta, &side, nextPtr, prevPtr);
     center.x = prev.x;
     center.z = prev.z;
     center.w = prev.w;
@@ -219,6 +232,8 @@ first:
     edge.y = center.y;
     edge.x = center.x + side.x * 4.0f * (1.0f - prev.w);
     edge.z = center.z + side.z * 4.0f * (1.0f - prev.w);
+    /* DEBT(ORDER): Materialize the positive edge address before the vector copy. */
+    asm("" : "+r"(out1));
     func_002DD0B0(out1, edgePtr);
     edge.x = center.x - side.x * 4.0f * (1.0f - prev.w);
     edge.z = center.z - side.z * 4.0f * (1.0f - prev.w);
@@ -235,21 +250,23 @@ bottom:
     edge.y = center.y;
     edge.x = center.x + side.x * 4.0f * (1.0f - prev.w);
     edge.z = center.z + side.z * 4.0f * (1.0f - prev.w);
+    /* DEBT(ORDER): Materialize the positive edge address before the vector copy. */
+    asm("" : "+r"(out1));
     func_002DD0B0(out1, edgePtr);
     edge.x = center.x - side.x * 4.0f * (1.0f - prev.w);
     edge.z = center.z - side.z * 4.0f * (1.0f - prev.w);
     func_002DD0B0(out2, edgePtr);
 tail:
-            func_002DD0B0(olderPtr, &prev);
+            func_002DD0B0(olderPtr, prevPtr);
             cursor++;
             left--;
-            func_002DD0B0(&prev, nextPtr);
+            func_002DD0B0(prevPtr, nextPtr);
         } while (left > 0);
         out1 = out0 + 1;
         out2 = out0 + 2;
         do {
-            /* DEBT(ORDER): Keep the span index separate from the loop exit comparison. */
-            asm("" : "+r"(span));
+            /* DEBT(ORDER): Keep the edge address live while advancing the span index. */
+            asm("" : "+r"(span), "+r"(out1));
             if (span >= 2)
                 goto last;
             cursor = (Vec *)q.points[1];
@@ -262,13 +279,13 @@ last:
     func_002DD0B0(nextPtr, cursor);
     /* DEBT(ORDER): Keep s5 live at entry to the tangent calculation. */
     asm("" : : "r"(nextPtr));
-    section(&delta, &side, nextPtr, &prev);
+    section(&delta, &side, nextPtr, prevPtr);
     if (older.w <= 0.98f && prev.w <= 0.98f) {
         faces->colors[0] = faces->colors[2] = faces->secondColors[0] = faces->secondColors[2] = centerColor;
         faces->colors[1] = faces->colors[3] = faces->secondColors[1] = faces->secondColors[3] = edgeColor;
         faces->index[1] = vi - 2;
         faces->index[3] = vi + 1;
-        faces->index[0] = faces->secondIndex[0] = vi - 3;
+        faces->secondIndex[0] = faces->index[0] = vi - 3;
         faces->secondIndex[1] = vi - 1;
         faces->index[2] = vi;
         faces->secondIndex[2] = vi;
@@ -284,25 +301,26 @@ last:
     edge.y = center.y;
     edge.x = center.x + side.x * 4.0f * (1.0f - prev.w);
     edge.z = center.z + side.z * 4.0f * (1.0f - prev.w);
+    /* DEBT(ORDER): Materialize the positive edge address before the vector copy. */
+    asm("" : "+r"(out1));
     func_002DD0B0(out1, edgePtr);
     edge.x = center.x - side.x * 4.0f * (1.0f - prev.w);
     edge.z = center.z - side.z * 4.0f * (1.0f - prev.w);
     func_002DD0B0(out2, edgePtr);
 
     ((Prim *)faces)->ptype = -1;
-    draw.flags = 0x404;
-    draw.projection[0] = draw.projection[1] = draw.projection[2] = draw.projection[3] = &world;
-    draw.material = 0x44;
+    drawPtr->vertices = verts;
+    /* DEBT(ORDER): Keep the flags and material stores together before projection. */
+    *(volatile u32 *)&draw.flags = 0x404;
+    *(volatile u8 *)&draw.material = 0x44;
     draw.context = D_00303550;
+    draw.color = 0x80808080;
+    draw.zero1C = 0;
     draw.normals = 0;
     draw.zeroC = 0;
     draw.offset = 0;
-    draw.color = 0x80808080;
-    draw.light = &view;
-    draw.packet = D_01B00048;
-    draw.vertices = verts;
     draw.zero40 = 0;
-    draw.zero1C = 0;
+    draw.projection[0] = &world;
     if (e->projected) {
         func_002DD0C0(override, view);
         override[3].z -= 10.0f;
@@ -311,5 +329,8 @@ last:
     } else {
         draw.override = 0;
     }
+    draw.light = &view;
+    draw.projection[2] = draw.projection[1] = draw.projection[3] = &world;
+    draw.packet = D_01B00048;
     D_01B00048 = op1_md_draw(h, drawPtr);
 }

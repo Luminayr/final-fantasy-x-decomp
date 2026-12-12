@@ -34,9 +34,9 @@ def fl(x):
     return struct.unpack("<f", struct.pack("<I", x & 0xFFFFFFFF))[0]
 
 
-def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
+def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None, gap=None, weights=None):
     sp, node, source, p0, p1 = 0x800000, 0x170000, 0x190000, 0x900000, 0x930000
-    root = 0x1B2E100
+    root = gap[0] if gap else 0x1B2E100
     R = {"zero": 0, "sp": sp, "ra": 0, "a0": node, "a1": 0}
     M = {}
     V = [[0] * 4 for _ in range(32)]
@@ -67,7 +67,8 @@ def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
     for address, length, first in streams:
         for i in range(length):
             j = first + i
-            for lane, x in enumerate((j + 1, 3 - j, j * j + 4, 0.25 + j / 4)):
+            weight = weights[j] if weights and j < len(weights) else 0.25 + j / 4
+            for lane, x in enumerate((j + 1, 3 - j, j * j + 4, weight)):
                 put(address + i * 16 + 4 * lane, 4, bits(x))
     if adjacent_z is not None:
         put(0x900000 + 64 * 16 + 8, 4, bits(adjacent_z))
@@ -78,6 +79,16 @@ def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
     put(node + 1012, 4, 0x123456)
     put(node + 1016, 4, 0xFFAABBCC)
     put(source + 38, 2, n + m)
+    if gap:
+        _, query, projected = gap
+        put(node + 0x920, 4, 0x180000)
+        put(node + 0x924, 4, source)
+        put(node + 0x928, 4, 0x1A0000)
+        put(node + 0x938, 4, bits(opacity))
+        put(node + 0x948, 4, projected)
+        put(node + 0x94C, 4, 0x123456)
+        put(node + 0x950, 4, 0xFFAABBCC)
+        put(0x303550, 4, 0x1234)
     pc = min(code)
     F = {}
     draws = []
@@ -93,12 +104,21 @@ def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
                 return
         raise AssertionError("ring helper exceeded its instruction budget")
 
+    condition = False
+
     def step(p):
-        nonlocal Q
+        nonlocal Q, condition
         op, A = code[p]
         d = A[0] if A else ""
         b = A[1] if len(A) > 1 else ""
         c = A[2] if len(A) > 2 else ""
+        if op == "c.le.s":
+            condition = fl(F[d]) <= fl(F[b])
+            return p + 4
+        if op == "bc1f":
+            take = not condition
+            step(p + 4)
+            return int(d, 0) if take else p + 8
         if op in ("beqz", "bnez", "blez", "blezl", "bgtz", "b", "beqzl", "bnel", "beq", "bne"):
             r = R.get(d, 0)
             take = (
@@ -122,7 +142,7 @@ def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
         if op == "jal":
             step(p + 4)
             t = int(d, 0)
-            if t == 0x1B1F758:
+            if t == (query if gap else 0x1B1F758):
                 a = R["a0"]
                 if producer:
                     helper(t, a)
@@ -137,6 +157,15 @@ def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
                     put(a + 6, 2, m)
                     put(a + 8, 4, p0)
                     put(a + 12, 4, p1)
+            elif gap and t == 0x2DD0C0:
+                put(R["a0"], 64, get(R["a1"], 64))
+            elif gap and t == 0x2DCE38:
+                if R["a1"] == 0x1B009C0:
+                    assert projected and R["a0"] == R["a2"]
+                    assert get(R["a0"] + 56, 4) == bits(-10)
+                else:
+                    assert R["a1"] in (0x1B00A00, 0x1B00980) and R["a2"] == 0x1800A0
+                    put(R["a0"], 64, 3 if R["a1"] == 0x1B00A00 else 71)
             elif t == 0x2DCE38:
                 assert R["a1"] in (0x1B00AB0, 0x1B00A30) and R["a2"] == 0x1B00980
                 for k in range(64):
@@ -147,6 +176,11 @@ def run(code, n, m, opacity, head=None, producer=None, adjacent_z=None):
                 request = R["a1"]
                 assert get(request + 52, 4) == packet_cursor
                 assert [get(get(request + off, 4), 1) for off in (32, 36, 40, 44, 48)] == [3, 3, 3, 3, 71]
+                if gap:
+                    override = get(request + 68, 4)
+                    assert bool(override) == bool(projected)
+                    if projected:
+                        assert get(override + 56, 4) == bits(-10)
                 draws.append((R["a0"], request))
                 R["v0"] = 0x123400
             else:
