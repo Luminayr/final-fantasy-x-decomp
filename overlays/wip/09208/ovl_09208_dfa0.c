@@ -564,23 +564,23 @@ dispatch:
             command.slots[0].pointer = scaleNode1;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
-            command.component.obj = particleTransform1;
-            message->component.parent = &D_01B00AB0;
-            command.component.n2 = scaleNode1;
-            scaleNode1->v.z = 1.0f;
-            scaleNode1->v.w = 0.03f;
-            message->component.ringParent = &D_01B00CF0;
-            command.component.n0 = &translation0->node;
-            command.component.n1 = rotation;
-            scaleNode1->v.x = 1.0f;
-            scaleNode1->v.y = 1.0f;
-            func_01B18FB0(&message->component);
-            message->particle.idx = 7;
-            message->particle.parent = &D_01B00D30;
-            command.particle.obj = &D_01B0AAC0[1];
-            command.particle.res = D_01B1E36C;
-            command.particle.transform = particleTransform1;
-            command.particle.heap = &D_01B1E340;
+            {
+                /* DEBT(REG): Keep the second particle component parent in v0 until the store at offset 8. */
+                register P6Obj150 *parent asm("$2") = &D_01B00AB0;
+                P6LinkArg *link = &command.component;
+                command.component.obj = particleTransform1;
+                link->parent = parent;
+                scaleNode1->v.x = 1.0f;
+                scaleNode1->v.y = 1.0f;
+                scaleNode1->v.w = 0.03f;
+                scaleNode1->v.z = 1.0f;
+                message->component.ringParent = &D_01B00CF0;
+                command.component.n0 = &translation0->node;
+                command.component.n1 = rotation;
+                command.component.n2 = scaleNode1;
+                func_01B18FB0(link);
+            }
+            prepareSceneParticle(&message->particle, &D_01B0AAC0[1], particleTransform1, 7);
             func_01B1BF88(&message->particle);
             object->stateFrames = 0;
             frame = 0;

@@ -266,22 +266,26 @@ def main():
                                 for node in (0x8f40, 0x8f90)]
     print("Verified the character pointer, joint 0x72 and both translation nodes")
 
-    scale = tuple(range(0x90a0, 0x90b0, 4))
-    for timer in (24, 25, 26):
-        original = trace(raw, 6328, 11, timer, signals=scale)
-        assert trace(compiled, size, 11, timer, signals=scale) == original
-        events, counters, values, *_ = original
-        if timer < 25:
-            assert not events and counters == (11, 0, 25) and values == (400, 401, 402, 403)
-            continue
-        assert counters == (12, 0, timer + 1)
-        assert values == tuple(map(bits, (1, 1, 1, 0.080000006)))
-        assert events == [
-            (BASE + 0x17790, (BASE + 0x9080, BASE + 0xcf0)),
-            (BASE + 0x18fb0, tuple(BASE + off for off in (0x95c0, 0xcf0, 0xab0, 0x8f40, 0x9560, 0x9080))),
-            (BASE + 0x1bf88, (BASE + 0xaac0, BASE + 0xd30, BASE + 0x95c0, 0x880800, BASE + 0x1e340, 5)),
-        ]
-    print("Verified the frame 25 scale, transform and particle messages")
+    for state, threshold, node, transform, particle, factor, program in (
+        (11, 25, 0x9080, 0x95c0, 0xaac0, 0.080000006, 5),
+        (22, 20, 0x90b0, 0x9710, 0xabc0, 0.03, 7),
+    ):
+        scale = tuple(range(node + 0x20, node + 0x30, 4))
+        for timer in (threshold - 1, threshold, threshold + 1):
+            original = trace(raw, 6328, state, timer, signals=scale)
+            assert trace(compiled, size, state, timer, signals=scale) == original
+            events, counters, values, *_ = original
+            if timer < threshold:
+                assert not events and counters == (state, 0, threshold) and values == (400, 401, 402, 403)
+                continue
+            assert counters == (state + 1, 0, timer + 1 if state == 11 else 1)
+            assert values == tuple(map(bits, (1, 1, 1, factor)))
+            assert events == [
+                (BASE + 0x17790, (BASE + node, BASE + 0xcf0)),
+                (BASE + 0x18fb0, tuple(BASE + off for off in (transform, 0xcf0, 0xab0, 0x8f40, 0x9560, node))),
+                (BASE + 0x1bf88, (BASE + particle, BASE + 0xd30, BASE + transform, 0x880800, BASE + 0x1e340, program)),
+            ]
+    print("Verified scale, transform and particle messages at frames 25 and 20")
 
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
