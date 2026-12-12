@@ -1311,13 +1311,16 @@ retry:
                 ((Msg_wp *)&m60)->w4 = D_01B00B78[i];
                 ((Msg_wp *)&m60)->p0 = p4b90;
                 func_01B13AA8(command);
-                ((ComponentTransformInit *)&m60)->object = p5c90;
+                /* DEBT(ORDER): Store object, position and scale in that order. */
+                ((volatile ComponentTransformInit *)&m60)->object = p5c90;
                 (&D_01B04DC0[12 + i])->v.w = 1.0f;
-                ((ComponentTransformInit *)&m60)->position = (&D_01B04DC0[12 + i]);
+                /* DEBT(ORDER): Keep the object store ahead of the position address setup. */
+                asm("" : "+m"(m60.component.object));
+                ((volatile ComponentTransformInit *)&m60)->position = &D_01B04DC0[12 + i];
                 ((ComponentTransformInit *)command)->parent = &D_01B00F70;
                 ((ComponentTransformInit *)command)->componentData = &D_01B00D30;
                 ((ComponentTransformInit *)command)->rotation = D_01B00D00;
-                ((ComponentTransformInit *)&m60)->scale = p4f40;
+                ((volatile ComponentTransformInit *)&m60)->scale = p4f40;
                 func_01B197B8(&command->component);
                 {
                     /* DEBT(REG): Hold the animation table in v1 until the resource store. */

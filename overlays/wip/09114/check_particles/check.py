@@ -71,13 +71,15 @@ if __name__ == '__main__':
 
     # State 92 activates the two transforms for particle slots 5 and 6.
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (8, 9))
+    # Position nodes are 0x30 bytes apart, with the homogeneous coordinate at +0x2c.
+    coordinates = (BASE + 0x502c, BASE + 0x505c)
     setup_sizes = {component: 6, **SIZES}
     for timer in (31, 32, 33):
-        args = dict(state=92, timer=timer, message_sizes=setup_sizes, observed_words=flags,
-                    initial_words=dict.fromkeys(flags, 0))
+        args = dict(state=92, timer=timer, message_sizes=setup_sizes, observed_words=flags + coordinates,
+                    initial_words=dict.fromkeys(flags + coordinates, 0))
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
-        assert retail[-1] == ((1, 1) if timer >= 32 else (0, 0))
+        assert retail[-1] == ((1, 1, 0x3f800000, 0x3f800000) if timer >= 32 else (0,) * 4)
         transforms = [args for fn, _, args in retail[0] if fn == component]
         expected = [tuple(BASE + addr for addr in
                           (0x5c90 + i * 0x150, 0xf70, 0xd30, 0x5000 + i * 0x30, 0xd00, 0x4f40))
