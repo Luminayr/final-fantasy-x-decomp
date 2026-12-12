@@ -149,6 +149,16 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
     e->index = index;
 }
 
+/* DEBT(FAKE): The dummy output keeps the X store ahead of the scale pointer.
+ * The caller writes the actual pointer before submitting the transform. */
+#define PREPARE_SCALE(node, message, factor) { \
+    (node).value[0] = 1.0f; \
+    (node).value[1] = 1.0f; \
+    (node).value[2] = 1.0f; \
+    (node).value[3] = (factor); \
+    asm("" : "+m"((node).value[0]), "=m"((message).scale) : "f"(factor)); \
+}
+
 void func_01B07890(Task *task)
 {
     Vec v;
@@ -266,10 +276,7 @@ again:
         a.attach.init.object = &w->scale;
         p->attach.init.parent = D_01B00BB0;
         func_01B10B58(p);
-        w->scale.value[0] = 1.0f;
-        w->scale.value[2] = 1.0f;
-        w->scale.value[1] = 1.0f;
-        w->scale.value[3] = 0.5f;
+        PREPARE_SCALE(w->scale, a.transform, 0.5f);
         p->transform.parent = D_01B00BB0;
         a.transform.componentData = &w->transforms[0];
         a.transform.position = &w->offset;
@@ -377,10 +384,7 @@ again:
         p->attach.init.parent = D_01B00BB0;
         func_01B10B58(p);
         a.transform.object = &w->transforms[2];
-        w->endScale.value[1] = 1.0f;
-        w->endScale.value[2] = 1.0f;
-        w->endScale.value[0] = 1.0f;
-        w->endScale.value[3] = 0.1f;
+        PREPARE_SCALE(w->endScale, a.transform, 0.1f);
         p->transform.parent = D_01B00BB0;
         p->transform.componentData = D_01B00970;
         a.transform.position = &w->endOffset;
