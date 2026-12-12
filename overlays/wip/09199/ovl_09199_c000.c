@@ -706,13 +706,42 @@ retry:
             prepareRestart(&m50.animation, &m->animation, p8cb0, p77b0,
                            D_01B1C15C, D_01B1C130, &D_01B00D30, 4);
             func_01B19D70(&m->animation);
-            m->resource.parent = &D_01B00CF0;
-            m->resource.source = &D_01B00AB0;
-            m50.resource.resource = D_01B00848;
-            m50.resource.target = p7130;
-            m->resource.index = 2;
-            m50.resource.object = &D_01B09AB0[2];
-            func_01B19500(&m->resource);
+            {
+                /* DEBT(REG): Reserve a0 so v0 carries the target address. */
+                register int hold asm("$4");
+                ResourceNodeInit *message = &m50.resource;
+                /* DEBT(ORDER): Load the header before the parent store. */
+                /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
+                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                /* DEBT(REG): Keep index 2 in a1 while preparing the tracker address. */
+                register int index asm("$5") = 2;
+                /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
+                register ResourceNode *node asm("$17") = &D_01B09AB0[2];
+                /* DEBT(REG): Keep source in v1 while v0 is reused for the target. */
+                register void *source asm("$3");
+                /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
+                asm("" : "=r"(hold));
+                *(void *volatile *)&message->parent = &D_01B00CF0;
+                source = &D_01B00AB0;
+                /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
+                asm("" : "+r"(source));
+                message->source = source;
+                m50.resource.target = p7130;
+                /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
+                asm("" : "+m"(m50.resource.target) : "r"(hold), "r"(index));
+                m50.resource.resource = resource;
+                message->index = index;
+                {
+                    /* DEBT(REG): Pass the command in a0 before the final node store. */
+                    register ResourceNodeInit *arg asm("$4") = message;
+                    /* DEBT(ORDER): Finish the index store before moving the argument. */
+                    asm("" : "+m"(m50.resource.index));
+                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
+                    asm("" : "+r"(arg));
+                    m50.resource.object = node;
+                    func_01B19500(arg);
+                }
+            }
             m50.countdown.object = &D_01B09AB0[2];
             m50.countdown.frames = 0;
             func_01B194C8(&m->countdown);
