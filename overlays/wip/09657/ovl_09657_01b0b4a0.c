@@ -738,9 +738,16 @@ retry:
         case 63:
             if (s4->stateFrames >= 30) {
                 Msg50 *m = &m50;
+                /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+                register float step asm("$f2");
                 initWhiteFade(p6f50);
+                /* DEBT(FAKE): The dummy pointer output orders target red before the real pointer store. */
+                asm("" : "+m"(p6f50->target.r), "=m"(m50.color.transition));
+                /* DEBT(FAKE): Repeat the dummy output to order alpha after red and before the pointer. */
+                asm("" : "+m"(p6f50->target.a), "=m"(m50.color.transition));
+                step = 1.0f / 30.0f;
                 m50.color.transition = p6f50;
-                m->color.step = 1.0f / 30.0f;
+                m->color.step = step;
                 m->color.repetitions = 1;
                 func_01B0F9B0(&m->color);
                 s4->state++;
@@ -808,9 +815,16 @@ retry:
         case 72:
             if (s4->stateFrames >= 2) {
                 Msg50 *m = &m50;
+                /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+                register float step asm("$f2");
                 initWhiteFadeOut(p6f50);
+                /* DEBT(FAKE): The dummy pointer output orders target red before the real pointer store. */
+                asm("" : "+m"(p6f50->target.r), "=m"(m50.color.transition));
+                /* DEBT(FAKE): Repeat the dummy output to order alpha after red and before the pointer. */
+                asm("" : "+m"(p6f50->current.a), "=m"(m50.color.transition));
+                step = 0.1f;
                 m50.color.transition = p6f50;
-                m->color.step = 0.1f;
+                m->color.step = step;
                 m->color.repetitions = 1;
                 func_01B0F9B0(&m->color);
                 func_001C5E90(D_01B00908, -5, 0);

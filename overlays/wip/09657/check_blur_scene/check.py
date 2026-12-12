@@ -61,6 +61,13 @@ def check_scene(scene, offset, length, node, position, setup, fade):
             assert (state, ticks) == (62, (timer + 1) & 0xFFFFFFFF)
     print(f"{scene} 7 retail/linked cases verified the blur threshold, both messages and ten fade channels")
 
+    # Both white fades use 22 instructions from the first color load through the call delay slot.
+    calls = (1071, 1227) if scene == "09657" else (1044, 1188)
+    for state, call in zip((63, 72), calls):
+        start = offset + (call - 20) * 4
+        end = offset + (call + 2) * 4
+        assert raw[start:end] == linked[start:end], (scene, state)
+
     transition = node + 0x100
     callback = 0xf9b0 if scene == "09657" else 0xfca8
     fields = tuple(range(transition + 0x20, transition + 0x40, 4))
