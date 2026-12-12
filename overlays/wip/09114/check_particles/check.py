@@ -74,6 +74,20 @@ if __name__ == '__main__':
         expected = tuple(BASE + x for x in (0x5360, 0xf70, 0xd30, 0x4e20, 0x5120, 0x4e50))
         assert transforms == ([expected] if timer >= 80 else [])
 
+    # State 40 links two translations to transform 1 once the transition completes.
+    words = tuple(BASE + x for x in (0x45f0, 0x45f4, 0x45f8, 0x4f6c, 0x455c, 0x45b0, 0x54a0, 0x54a8))
+    values = struct.unpack('<4I', struct.pack('<4f', 120, 0.5, 60, 0.126))
+    links = tuple(BASE + x for x in (0x45c0, 0x4cd0, 0x4c80, 0x5120))
+    for ready in (False, True):
+        for progress in (0x3f7fffff, one, 0x3f800001):
+            initial = dict.fromkeys(words, 0)
+            initial[BASE + 0x4694] = progress
+            args = dict(state=40, timer=0, ready=ready, message_sizes=SIZES,
+                        observed_words=words, initial_words=initial)
+            retail = trace_state(orig, code_size=8224, **args)
+            assert trace_state(ours, code_size=len(linked), **args) == retail
+            assert retail[-1] == (values + links if ready and progress >= one else (0,) * len(words)), retail[-1]
+
     # State 52 rotates the first effect by half a turn and starts three particles.
     # Program 6 for slot 2 through the beginning of the next transform.
     start = ENTRY - BASE + 877 * 4

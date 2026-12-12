@@ -985,13 +985,16 @@ retry:
     case 40:
         if (func_002D0570(2) == 0 && D_01B04650.progress >= 1.0f) {
             Msg60 *command;
-            ComponentTransformNode *xf = &D_01B05210[1];
+            /* DEBT(REG): Retain transform 1 in s7 through the joint and translation calls. */
+            register ComponentTransformNode *xf asm("$23") = p5360;
             AnimationNode *particle = &D_01B061D0[0];
             JointAttachment *attachment;
             P6Node *f70;
             SceneTranslation *c30;
-            PositionLink *link;
-            PositionLink *t19;
+            /* DEBT(REG): Keep the first link in s4 until its source is assigned. */
+            register PositionLink *link asm("$20");
+            /* DEBT(REG): Keep the second link in s3 while setting the vector and attachment. */
+            register PositionLink *secondLink asm("$19");
             attachment = &D_01B046B0[1];
             m9C = particle;
             func_01B1C8E8(&m9C);
@@ -1022,20 +1025,20 @@ retry:
             ((SceneTranslationInit *)&m60)->object = c30;
             ((SceneTranslationInit *)command)->parent = f70;
             func_01B18468(&command->translation);
-            t19 = link + 1;
+            secondLink = link + 1;
             c30->translation[1] = 0.0f;
             c30->translation[0] = 50.0f;
             c30->translation[2] = 0.0f;
             ((Msg_p *)command)->p4 = f70;
             ((Msg_p *)&m60)->p8 = c30;
-            ((Msg_p *)&m60)->p0 = t19;
+            ((Msg_p *)&m60)->p0 = secondLink;
             ((Msg_p *)&m60)->pC = link;
             func_01B11CE0(command);
-            t19->values[0] = 120.0f;
-            t19->values[1] = 0.5f;
-            t19->values[2] = 60.0f;
+            secondLink->values[0] = 120.0f;
+            secondLink->values[1] = 0.5f;
+            secondLink->values[2] = 60.0f;
             ((P6Node30 *)xf->scale)->v.w = 0.126f;
-            *(void **)(D_01B04510 + 0x4C) = t19;
+            *(void **)(D_01B04510 + 0x4C) = secondLink;
             xf->position = c30 + 1;
             link->source = p4cd0;
             ((Msg_b *)&m60)->b5 = D_01B00964;
