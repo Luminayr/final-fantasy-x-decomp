@@ -237,6 +237,7 @@ void func_01B0B4A0(ArgB4A0 *arg)
     ParticleTracker *p5290 = &D_01B05290[0];
     P5Chr *p70b0 = &D_01B070B0;
     ModelLight *p6d50 = &D_01B06D50;
+    ComponentTransformNode *p7920 = &D_01B077D0[1];
     Node30 *p72c0 = p7290 + 1;
     SceneCharacterTransform *p6bf0 = &D_01B06BF0;
     AnimationNode *p8fd0 = &D_01B08CD0[3];
@@ -434,14 +435,20 @@ retry:
             m50.scaleInit.node = p72c0;
             m->scaleInit.parent = D_01B00D00;
             func_01B14848(&m->scaleInit);
-            m->transform.parent = D_01B00D00;
-            m50.transform.object = &D_01B077D0[1];
-            m->transform.scale = p72c0;
-            m50.transform.componentData = &D_01B00AC0;
-            p72c0->v.w = 0.03f;
-            p72c0->v.x = p72c0->v.y = p72c0->v.z = 1.0f;
-            m50.transform.position = p7150;
-            m50.transform.rotation = p7770;
+            {
+                /* DEBT(REG): Keep the component address in v0 until the transform command stores it. */
+                register ComponentTransformNode *component asm("$2") = &D_01B00AC0;
+                m->transform.parent = D_01B00D00;
+                m50.transform.object = p7920;
+                m->transform.componentData = component;
+                p72c0->v.x = 1.0f;
+                p72c0->v.y = 1.0f;
+                p72c0->v.z = 1.0f;
+                p72c0->v.w = 0.03f;
+                m50.transform.position = p7150;
+                m50.transform.rotation = p7770;
+                m50.transform.scale = p72c0;
+            }
             func_01B16068(&m->transform);
             s4->stateFrames = 0;
             s4->state++;

@@ -26,6 +26,24 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     else:
         scale, transform, visit, shift = 0x14848, 0x16068, 0x160f0, 0x10
     widths = {scale: 2, transform: 6, visit: 2, animate: 6, resource: 6, countdown: 2}
+    # State 22 installs a second transform before falling through to the particle sequence.
+    widths[0xfa60 if scene == '09653' else 0xf768] = 2
+    scale_node = 0x72b0 + shift
+    signals = tuple(scale_node + i for i in range(0x20, 0x30, 4))
+    traces = [dispatch['trace'](blob, count, 22, 17, entry=BASE + entry,
+                                signals=signals, widths=widths)
+              for blob, count in ((raw, length), (linked, size))]
+    assert traces[0] == traces[1], (scene, 22)
+    events, counters, vector, *_ = traces[0]
+    assert counters == (52, 0, 1)
+    assert vector == tuple(map(dispatch['bits'], (1, 1, 1, 0.03)))
+    assert events[:2] == [
+        (BASE + scale, (BASE + scale_node, BASE + 0xd00)),
+        (BASE + transform, (BASE + 0x7910 + shift, BASE + 0xd00, BASE + 0xac0,
+                            BASE + 0x7140 + shift, BASE + 0x7760 + shift, BASE + scale_node)),
+    ]
+    print(f'{scene} verified state 22 scale and transform through state 52 against retail')
+
     signals = tuple(0x7420 + shift + i for i in range(0, 16, 4))
     traces = [dispatch['trace'](blob, count, 40, 0, entry=BASE + entry,
                                 signals=signals, widths=widths)
