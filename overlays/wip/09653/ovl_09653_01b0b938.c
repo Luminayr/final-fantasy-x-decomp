@@ -465,12 +465,16 @@ retry:
                                  &D_01B077C0[2], &D_01B00D40);
                 func_01B19338(message);
             }
+            /* DEBT(ORDER): Keep the companion signal and Z scale before the state increment,
+             * then write the Y scale before clearing the frame counter. */
+            (*(volatile u32 *)&D_01B09E08.state) = 10;
+            (*(volatile float *)&p73d0->v.z) = 1.0f;
             p73d0->v.w = 0.4f;
+            p73d0->v.x = 1.0f;
+            (*(volatile u32 *)&s4->state)++;
+            (*(volatile float *)&p73d0->v.y) = 1.0f;
+            (*(volatile s32 *)&s4->w2C) = 0;
             p7bb0->position = p7140;
-            D_01B09E08.state = 10;
-            p73d0->v.x = p73d0->v.y = p73d0->v.z = 1.0f;
-            s4->state++;
-            s4->w2C = 0;
             /* fallthrough */
         }
         case 33:
