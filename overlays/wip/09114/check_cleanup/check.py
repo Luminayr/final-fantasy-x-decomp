@@ -109,6 +109,9 @@ def main():
     check_position_commands(retail)
     with tempfile.TemporaryDirectory() as name:
         rebuilt = rebuild(Path(name))
+    # From the first character's position restore through the epilogue.
+    # Earlier states still shift this sequence relative to the function entry.
+    assert retail[ENTRY - BASE + 1986 * 4:ENTRY - BASE + 8224] in rebuilt
     objects = [0x61D0]*2 + [0x44F0]*2 + [0x42B0]*2 + [0x4AF0]*4 + [0x4B90]*4
     offsets = [200, 204, 208, 212, 216, 220, 96, 96, 224, 228, 96, 96, 232, 236, 240]
     for timer, frames in ((0, 1), (0x7FFFFFFF, 0xFFFFFFFF), (0xFFFFFFFF, 0)):

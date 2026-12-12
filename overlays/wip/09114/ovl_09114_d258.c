@@ -1535,12 +1535,15 @@ retry:
         func_01B14158(&mE0);
         mE4 = p4af0;
         func_01B14050(&mE4);
-        ((P5Args *)&m60)->c = p4b90;
-        ((P5Args *)&m60)->a[0].fp = position;
-        func_01B13D80(&m60.character);
-        ((P5Args *)&m60)->a[0].fp = position;
-        ((P5Args *)&m60)->c = p4b90;
-        func_01B13AE0(&m60.character);
+        {
+            P5Args *message = &m60.character;
+            ((P5Args *)&m60)->c = p4b90;
+            message->a[0].fp = position;
+            func_01B13D80(&m60.character);
+            message->a[0].fp = position;
+            ((P5Args *)&m60)->c = p4b90;
+            func_01B13AE0(&m60.character);
+        }
         p4b90->i6C = 0;
         mE8 = p4b90;
         func_01B14158(&mE8);
