@@ -167,6 +167,33 @@ def check_constructor(data):
         assert word(offset) == instruction, hex(offset)
 
 
+def check_grayscale(orig, ours, size):
+    def bits(value):
+        return struct.unpack('<I', struct.pack('<f', value))[0]
+
+    channels = tuple(BASE + off for off in range(0x4a50, 0x4a70, 4))
+    # State 60 is covered by check_motion. State 62 reuses black for the position.
+    for state, threshold, start, rate in ((62, 8, 255, 1/18), (102, 12, 180, 1/30)):
+        words = channels + (tuple(BASE + off for off in range(0x50e0, 0x50f0, 4)) if state == 62 else ())
+        initial = dict.fromkeys(words, bits(-7))
+        fade = BASE + (0x12b70 if state == 102 else 0x12b20)
+        for timer in (threshold - 1, threshold, threshold + 1):
+            traces = [trace_state(blob, state, timer, length, message_sizes={fade: 3},
+                                  observed_words=words, initial_words=initial)
+                      for blob, length in ((orig, 8224), (ours, size))]
+            assert traces[0] == traces[1], (state, timer)
+            events = traces[0][0]
+            if timer < threshold:
+                assert not events and traces[0][-1] == (bits(-7),) * len(words)
+                continue
+            assert [args for _, _, args in events] == [(BASE + 0x4a30, bits(rate), 1)]
+            expected = (start, start, start, 128, 0, 0, 0, 128)
+            if state == 62:
+                expected += (0, 0, -5, 1)
+            assert traces[0][-1] == tuple(map(bits, expected))
+    print('Verified six grayscale paths, including both endpoints and the state 62 position')
+
+
 if __name__ == '__main__':
     orig = (ROOT / 'build/overlay-audit/overlay-group11-file09114.bin').read_bytes()
     check_constructor(orig)
@@ -174,6 +201,7 @@ if __name__ == '__main__':
         linked = rebuild(Path(name))
     ours = bytearray(orig)
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
+    check_grayscale(orig, ours, len(linked))
     for st, index, threshold, newstate in [(0, 0, 0, 11), (30, 1, 80, 31), (70, 2, 40, 71), (102, 3, 12, 103), (93, 5, 53, 94), (94, 4, 60, 95)]:
         for timer in [-1, 0, threshold - 1, threshold, threshold + 1, 0x7fffffff]:
             a = trace_state(orig, st, timer, 8224)

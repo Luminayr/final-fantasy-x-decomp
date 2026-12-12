@@ -653,17 +653,23 @@ retry:
             ((Msg_p *)command)->p0 = p4a30;
             ((Msg_p *)command)->p4 = &D_01B00FB0;
             func_01B12918(command);
-            p4a30->current.r = 0.0f;
-            command->color.repetitions = 1;
-            p4a30->target.r = 255.0f;
-            p4a30->target.a = 128.0f;
-            command->color.transition = p4a30;
-            ((ColorTransitionMessage *)command)->step = 0.125f;
-            p4a30->current.g = 0.0f;
-            p4a30->current.a = 128.0f;
-            p4a30->target.g = 255.0f;
-            p4a30->target.b = 255.0f;
-            p4a30->current.b = 0.0f;
+            {
+                /* DEBT(REG): Hold the initial black RGB value in f0 during the fade to white. */
+                register float black asm("$f0") = 0.0f;
+                /* DEBT(REG): Keep the fade step in f2 while f3 holds alpha. */
+                register float step asm("$f2") = 0.125f;
+                p4a30->current.r = black;
+                p4a30->target.r = 255.0f;
+                p4a30->target.a = 128.0f;
+                command->color.transition = p4a30;
+                ((ColorTransitionMessage *)command)->step = step;
+                command->color.repetitions = 1;
+                p4a30->current.g = black;
+                p4a30->current.a = 128.0f;
+                p4a30->target.g = 255.0f;
+                p4a30->target.b = 255.0f;
+                p4a30->current.b = black;
+            }
             func_01B12B20(&command->color);
             s8->stateFrames = 0;
             s8->state++;
@@ -678,6 +684,8 @@ retry:
     case 62:
         if (s8->stateFrames >= 8) {
             Msg60 *m = &m60;
+            /* DEBT(REG): Preserve zero in f21 across the fade and vector setup calls. */
+            register float black asm("$f21") = 0.0f;
             p4a30->current.r = 255.0f;
             p4a30->target.a = 128.0f;
             ((ColorTransitionMessage *)&m60)->transition = p4a30;
@@ -686,9 +694,9 @@ retry:
             p4a30->current.b = 255.0f;
             p4a30->current.g = 255.0f;
             p4a30->current.a = 128.0f;
-            p4a30->target.b = 0.0f;
-            p4a30->target.g = 0.0f;
-            p4a30->target.r = 0.0f;
+            p4a30->target.b = black;
+            p4a30->target.g = black;
+            p4a30->target.r = black;
             ((ColorTransitionMessage *)m)->repetitions = 1;
             func_01B12B20(&m->color);
             m90 = &D_01B042B0;
@@ -697,9 +705,9 @@ retry:
             ((Msg_p *)m)->p4 = &D_01B00F70;
             func_01B17A08(m);
             p50c0->v.z = -5.0f;
-            p50c0->v.x = 0.0f;
+            p50c0->v.x = black;
             p50c0->v.w = 1.0f;
-            p50c0->v.y = 0.0f;
+            p50c0->v.y = black;
             ((Msg_p *)&m60)->p0 = p50f0;
             ((Msg_p *)m)->p4 = &D_01B00F70;
             func_01B17A08(m);
@@ -1160,17 +1168,21 @@ retry:
             func_01B0FEF8(&command->emitter);
             emitter->anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             emitter->anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
-            p4a30->current.r = 180.0f;
-            p4a30->target.r = 0.0f;
-            p4a30->target.a = 128.0f;
-            m60.color.transition = p4a30;
-            command->color.step = 1.0f / 30.0f;
-            command->color.repetitions = 1;
-            p4a30->current.b = 180.0f;
-            p4a30->current.g = 180.0f;
-            p4a30->current.a = 128.0f;
-            p4a30->target.b = 0.0f;
-            p4a30->target.g = 0.0f;
+            {
+                /* DEBT(REG): Keep the target black level in f1 while f0 holds the starting intensity. */
+                register float black asm("$f1") = 0.0f;
+                p4a30->current.r = 180.0f;
+                p4a30->target.r = black;
+                p4a30->target.a = 128.0f;
+                m60.color.transition = p4a30;
+                command->color.step = 1.0f / 30.0f;
+                command->color.repetitions = 1;
+                p4a30->current.b = 180.0f;
+                p4a30->current.g = 180.0f;
+                p4a30->current.a = 128.0f;
+                p4a30->target.b = black;
+                p4a30->target.g = black;
+            }
             func_01B12B70(&command->color);
             command->resource.parent = &D_01B00F70;
             command->resource.source = &D_01B00D30;
