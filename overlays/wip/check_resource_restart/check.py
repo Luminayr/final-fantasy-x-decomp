@@ -48,6 +48,9 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     if scene == '09653':
         start = entry + 8 * 4
         assert raw[start:start + 1600] == linked[start:start + 1600], scene
+    else:
+        # Scene 09657 matches from entry through the second bone lookup in state 13.
+        assert raw[entry:entry + 1896] == linked[entry:entry + 1896], scene
 
     bone = 0x10be0 if scene == '09653' else 0x108e8
     widths[bone] = 3

@@ -398,7 +398,10 @@ retry:
             transform->componentData = &D_01B00AC0;
             m50.transform.position = p73b0;
             m50.transform.rotation = p7770;
-            m->transform.scale = p73e0;
+            /* DEBT(FAKE): The empty output keeps the component store after W.
+             * The actual scale store uses the stack slot in the call delay slot. */
+            asm("" : "=m"(m->transform.scale));
+            m50.transform.scale = p73e0;
             func_01B16068(transform);
             s4->state++;
             /* fallthrough */
