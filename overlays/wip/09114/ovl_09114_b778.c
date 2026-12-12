@@ -211,7 +211,6 @@ void ovl_09114_b778(ArgB778 *update)
     CameraTargetState *p43b0 = &D_01B043B0;
     Obj4280 *p4280 = &D_01B04280;
     ColorTransition *p4a90 = &D_01B04A90;
-    P5Chr *p4af0 = &D_01B04AF0;
     SceneVectorNode *p5060 = &D_01B04EB0[9];
     SceneTranslation *baseNode = p4d70 - 2;
     ComponentTransformNode *p5600 = &D_01B05210[3];
@@ -226,20 +225,25 @@ void ovl_09114_b778(ArgB778 *update)
         break;
 
     case 150: {
+        P5Chr *p4af0 = &D_01B04AF0;
+        /* DEBT(REG): Retain the position buffer in s4 across the scene lookup. */
+        register float *characterPosition asm("$20");
         SceneCommand *first = &work.first;
         SceneVectorNode *translation = p5060 - 9;
         SceneRotationNode *rotationNode = p51e0 - 4;
         u8 *list;
         s32 i;
+        ComponentTransformNode *src5600;
         {
             CharacterNodeInit *message = &work.first.characterInit;
-            work.first.characterInit.characterId = D_01B00B90;
             message->parent = &D_01B00F90;
+            work.first.characterInit.characterId = D_01B00B90;
             work.first.characterInit.object = p4af0;
             work.first.characterInit.flags = 0;
             func_01B13FB0(message);
         }
         func_001AF2E8(&position.quad);
+        characterPosition = position.components;
         switch (func_001AF358()) {
         case 0x02350000:
         case 0x02360000:
@@ -254,7 +258,7 @@ void ovl_09114_b778(ArgB778 *update)
             position.components[0] -= 40.0f;
             break;
         }
-        first->positionInput.position = position.components;
+        first->positionInput.position = characterPosition;
         work.first.positionInput.character = p4af0;
         func_01B13AE0(&work.first.positionInput);
         work.first.scalar.character = p4af0;
@@ -334,10 +338,11 @@ void ovl_09114_b778(ArgB778 *update)
         func_01B13648(&mA0);
         func_001CE050(D_01B00B90, 0xD8);
         Ch_MotionSetHokan(p4af0->chr, 0);
+        src5600 = &D_01B05210[3];
         {
             SceneTranslationInit *message = &work.withVector.command.translation;
             message->parent = &D_01B00F90;
-            message->source = p5600;
+            message->source = src5600;
             work.withVector.command.translation.object = &D_01B04C80[2];
             func_01B18468(message);
         }
@@ -362,7 +367,7 @@ void ovl_09114_b778(ArgB778 *update)
         work.withVector.vector[2] = -4.0f;
         work.withVector.vector[3] = 1.0f;
         work.withVector.vector[0] = 0.0f;
-        func_002DCE08(work.withVector.vector, D_01B05210[3].matrix, work.withVector.vector);
+        func_002DCE08(work.withVector.vector, src5600->matrix, work.withVector.vector);
         {
             CameraVectorCommand *message = &work.withVector.command.vectorCommand;
             message->vector = work.withVector.vector;

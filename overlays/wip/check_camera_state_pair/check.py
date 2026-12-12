@@ -21,6 +21,8 @@ def cmd(*args):
 def check(d, cid, off):
     name = f"ovl_{cid:05}_{off:x}"
     src = Path("overlays/wip") / f"{cid:05}" / (name + ".c")
+    if cid == 9614:
+        src = Path("overlays/group11/09614") / (name + ".c")
     cmd(
         "tools/cc/ee-gcc2.9-991111-01/bin/ee-gcc",
         "-O2",
@@ -121,13 +123,17 @@ def check(d, cid, off):
         callbacks = {name for name, _ in expected}
         character_fields = dict(fields)
         character_fields.update({B + fn: [(0, 4), (4, 4)] for fn in arguments})
+        character_fields[B + 0x18468] = [(0, 4), (4, 4), (8, 4)]
         initial = {addr: 0x502400, addr + 4: w, w + 0x18: 150}
         for event in (0x02350000, 0x02360000, 0x02370000, 0x02380000, 0x018B0046, 0):
             cfg = dict(ret=0, arg=addr, event=event, fields=character_fields, vectorMessages=set())
             for code, entry, table in ((rom, B + off, rom), (ours, 0x100000, tab)):
                 calls = execute(code, entry, labels, cfg, initial, table)[1]
                 assert [call for call in calls if call[0] in callbacks] == expected, (cid, event)
-        print(cid, "five character command payloads matched across six scenes")
+                translation = (labels[B + 0x18468], [B + 0x4D20, B + 0xF90, B + 0x5600])
+                project = (labels[0x2DCE08], ["stack", B + 0x56A0, "stack"])
+                assert calls.index(translation) < calls.index(project), (cid, event)
+        print(cid, "character messages, translation source and camera matrix matched across six scenes")
         camera = B + 0x11280
         camera_fields = {**fields, camera: [(0, 4), (5, 1)]}
         cfg = dict(ret=0, arg=addr, event=0, fields=camera_fields, vectorMessages=set())
