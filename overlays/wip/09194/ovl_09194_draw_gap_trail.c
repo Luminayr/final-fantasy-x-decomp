@@ -1,6 +1,7 @@
 /* WIP: draw a trail as a three-vertex cross-section per sample (9194:0x01B08A78, 9647:0x01B08368).
  * Samples whose w exceeds 0.98 mark gaps: no faces connect them. Sibling of 9431 draw_trail_strip.
- * Linked LEV 164 (-O2 -G0), frame 720 matches. Control flow reproduced from the retail block graph: a spin
+ * Linked LEV 157 for the WIP path and 161 for both /tmp placements (-O2 -G0).
+ * Frame 720 matches. Control flow reproduced from the retail block graph: a spin
  * while counts[0] <= 0, a first-sample copy of the body placed between the face block and the vertex
  * writes of the main loop and joining its tail, out1/out2 recomputed at the loop head and on loop
  * exit, the span switch re-entering the body below the head. Retail rematerialises constants in
@@ -121,6 +122,7 @@ void func_01B08A78(TrailEffect *e)
     Vec *edgePtr;
     Vec *olderPtr;
     Vec *tipPtr;
+    int *sizes;
     Vec *prevPtr;
     Draw *drawPtr;
     Vec *centerPtr;
@@ -168,6 +170,7 @@ void func_01B08A78(TrailEffect *e)
     }
     edgePtr = &edge;
     edge.w = 1.0f;
+    left = counts[0] = q.count[0] - 1;
     cursor = (Vec *)q.points[0];
     VU0_LQC2(31, 0, cursor);
     VU0_SQC2(31, 0, prevPtr);
@@ -178,7 +181,6 @@ void func_01B08A78(TrailEffect *e)
     out0 = verts + 3;
     vi = 3;
     counts[1] = q.count[1];
-    left = counts[0] = q.count[0] - 1;
     nextPtr = &next;
     centerPtr = &center;
     /* DEBT(ORDER): Keep the center address live through all three sample paths. */
@@ -187,6 +189,9 @@ void func_01B08A78(TrailEffect *e)
     /* DEBT(ORDER): Materialize the draw request address before the span loop. */
     asm("" : "+r"(drawPtr));
     olderPtr = &older;
+    sizes = counts;
+    /* DEBT(ORDER): Keep the span count base live across both sample loops. */
+    asm("" : "+r"(sizes));
     span = 1;
 spin:
     if (left <= 0) {
@@ -261,18 +266,23 @@ tail:
             cursor++;
             left--;
             func_002DD0B0(prevPtr, nextPtr);
+            /* DEBT(ORDER): Recompute edge addresses after copying the previous sample. */
+            asm("" : "+r"(out0));
         } while (left > 0);
         out1 = out0 + 1;
         out2 = out0 + 2;
+        goto check_span;
         do {
-            /* DEBT(ORDER): Keep the edge address live while advancing the span index. */
-            asm("" : "+r"(span), "+r"(out1));
+            span++;
+check_span:
+            /* DEBT(ORDER): Keep the span increment separate from its limit check. */
+            asm("" : "+r"(span));
             if (span >= 2)
                 goto last;
             cursor = (Vec *)q.points[1];
-            left = counts[span];
-            span++;
+            left = sizes[span];
         } while (left <= 0);
+        span++;
         goto main;
     } while (1);
 last:

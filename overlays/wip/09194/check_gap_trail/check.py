@@ -15,7 +15,10 @@ def check(tmp, scene, entry, root, query):
     for old, new in ((0x1B08A78, entry), (0x1B17B90, root), (0x1B0B508, query)):
         src = src.replace(f"{old:08X}", f"{new:08X}")
     unit = tmp / f"ovl_{scene}_draw_gap_trail.c"
-    unit.write_text(src.replace("../../trail_ring.h", "trail_ring.h"))
+    if scene == "09194":
+        unit = (HERE.parent / "ovl_09194_draw_gap_trail.c").relative_to(trail["ROOT"])
+    else:
+        unit.write_text(src.replace("../../trail_ring.h", "trail_ring.h"))
     image, size = rebuild(tmp, unit, entry)
     data = (trail["ROOT"] / f"build/overlay-audit/overlay-group11-file{scene}.bin").read_bytes()
     start = entry - 0x1B00000
@@ -27,6 +30,7 @@ def check(tmp, scene, entry, root, query):
     # Include equality at the gap threshold, a break across the span boundary
     # and a connected pair after the break. The final lookahead is not a vertex.
     cases = [(0, ()), (1, (0.25,)), (2, (0.25, 0.5)), (2, (0.98, 0.98)),
+             (2, (0.25, 0.5, 0.75)), (2, (0.5, 0.98, 0.5, 0.25)),
              (3, (0.25, 0.5, 0.75)), (3, (0.25, 0.5, 1, 0.25, 0.5)),
              (2, (0, 0.98, 0.981, 0.98, 0.25, 0.5)), (5, (0.25,) * 8)]
     # A one-element first span and nonempty second span stall before the first copy.
