@@ -318,12 +318,20 @@ def main():
                                          0x880800, BASE+0x1e340, 8)
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))
     # State 32 starts program 2, releases the old slot 3 effect, then starts program 9.
+    scales = tuple(range(0x9130, 0x9140, 4)) + tuple(range(0x91f0, 0x9200, 4))
     for timer in (8, 9, 10):
-        events, counters, *_ = compare(32, timer)
+        original = trace(raw, 6328, 32, timer, signals=SIGNALS + scales)
+        assert trace(compiled, size, 32, timer, signals=SIGNALS + scales) == original
+        events, counters, values, *_ = original
         if timer < 9:
             assert not events and counters == (32, 0, 9)
+            assert values == tuple(range(400, 412))
             continue
         assert counters == (33, 0, 1)
+        assert values[:4] == (400, 401, 10, 403)
+        assert values[4:] == tuple(map(bits, (1, 1, 1, 0.048, 1, 1, 1, 0.4)))
+        assert dict(events)[BASE + 0x18fb0] == tuple(
+            BASE + off for off in (0x9860, 0xcf0, 0xab0, 0x8f40, 0x9560, 0x9110))
         assert [event for event in events if event[0] in (BASE + 0x1bf88, BASE + 0x1bfd8)] == [
             (BASE + 0x1bf88, (BASE + 0xacc0, BASE + 0xd30, BASE + 0x9860, 0x880800, BASE + 0x1e340, 2)),
             (BASE + 0x1bfd8, (BASE + 0xadc0,)),

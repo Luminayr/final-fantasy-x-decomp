@@ -685,18 +685,24 @@ dispatch:
             message->component.n2 = scaleNode3;
             scaleNode3->v.x = 1.0f;
             scaleNode3->v.y = 1.0f;
-            scaleNode3->v.z = 1.0f;
             message->component.ringParent = &D_01B00CF0;
             message->component.n1 = rotation;
             message->component.parent = &D_01B00AB0;
             message->component.n0 = &translation0->node;
+            scaleNode3->v.z = 1.0f;
             func_01B18FB0(&message->component);
-            command.particle.obj = &D_01B0AAC0[2];
-            command.particle.res = D_01B1E36C;
-            message->particle.parent = &D_01B00D30;
-            command.particle.transform = particleTransform2;
-            message->particle.heap = &D_01B1E340;
-            command.particle.idx = 2;
+            {
+                /* DEBT(REG): Use a0 for slot 2 before passing the message in the same register. */
+                register P6PartObj *obj asm("$4") = &D_01B0AAC0[2];
+                /* DEBT(REG): Keep program 2 in v0 until the index store at offset 20. */
+                register int index asm("$2") = 2;
+                command.particle.obj = obj;
+                command.particle.transform = particleTransform2;
+                message->particle.heap = &D_01B1E340;
+                command.particle.res = D_01B1E36C;
+                message->particle.idx = index;
+                message->particle.parent = &D_01B00D30;
+            }
             func_01B1BF88(&message->particle);
             particleScale->v.w = 0.4f;
             particleScale->v.x = 1.0f;
