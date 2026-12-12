@@ -252,6 +252,14 @@ def main():
             assert calls == [(0x105,)] * (1 if summon == 255 else 2)
             character = next(args for fn, args in events if fn == BASE + 0x13D38)
             assert character == (BASE+0x8e00, BASE+0xcf0, 1 if summon == 255 else summon, 0)
+            setup = [event for event in events if event[0] in
+                     (BASE + 0x16ad8, BASE + 0x16c08, 0x1b6790, 0x2dd0b0)]
+            assert setup[:4] == [
+                (BASE + 0x16ad8, (BASE + 0x8b40, BASE + 0xd30)),
+                (BASE + 0x16c08, (BASE + 0x8b40, 0, bits(0.02))),
+                (0x1b6790, (7, OBJ + 48)),
+                (0x2dd0b0, (OBJ + 64, BASE + 0x88f0)),
+            ]
             paths = [args for fn, args in events if fn == BASE + 0x11a10]
             assert paths == [
                 tuple(BASE + off for off in (node, 0xd30, 0x7030, 0x8f40, pool, timing, 0x89e0))

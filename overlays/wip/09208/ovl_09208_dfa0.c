@@ -316,7 +316,8 @@ dispatch:
     case 0x0: {
         SceneCommand *message;
         float *effectVector;
-        float *position = object->position;
+        /* DEBT(REG): Keep the actor position in s5 and the effect vector in s6 across light setup. */
+        register float *position asm("$21");
         if (MsGetSummonerNum(D_01B00904) == 0xFF) {
             message = &command;
             message->character.parent = &D_01B00CF0;
@@ -333,6 +334,7 @@ dispatch:
             command.character.flags = 0;
             func_01B13D38(&message->character);
         }
+        position = object->position;
         command.lightInit.object = lighting;
         message->lightInit.parent = &D_01B00D30;
         effectVector = source7240->position;
