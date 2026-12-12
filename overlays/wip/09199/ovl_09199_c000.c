@@ -701,12 +701,18 @@ retry:
             m->animation.data = D_01B1C130;
             m->animation.index = 6;
             func_01B19D70(&m->animation);
-            m50.resource.resource = D_01B00848;
-            m50.resource.object = &D_01B09AB0[4];
-            m->resource.parent = &D_01B00CF0;
-            m->resource.source = D_01B00AB0;
-            m50.resource.target = p5280;
-            m->resource.index = 5;
+            {
+                /* DEBT(REG): Hold program 5 in a1 while the resource pointer is stored. */
+                register int index asm("$5") = 5;
+                /* DEBT(REG): Keep the node in s1 for reuse by the countdown call. */
+                register ResourceNode *object asm("$17") = &D_01B09AB0[4];
+                m->resource.parent = &D_01B00CF0;
+                m->resource.source = D_01B00AB0;
+                m50.resource.target = p5280;
+                m50.resource.resource = D_01B00848;
+                m->resource.index = index;
+                m50.resource.object = object;
+            }
             func_01B19500(&m->resource);
             m->countdown.object = &D_01B09AB0[4];
             m50.countdown.frames = 0;
