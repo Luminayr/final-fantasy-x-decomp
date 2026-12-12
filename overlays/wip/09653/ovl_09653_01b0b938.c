@@ -769,15 +769,8 @@ retry:
         case 72:
             if (s4->w2C >= 2) {
                 Msg50 *m = &m50;
-                p6f40->current.b = 255.0f;
-                p6f40->current.g = 255.0f;
-                p6f40->current.r = 255.0f;
-                p6f40->target.r = 255.0f;
-                p6f40->target.g = 255.0f;
-                p6f40->target.b = 255.0f;
+                initWhiteFadeOut(p6f40);
                 m50.color.transition = p6f40;
-                p6f40->target.a = 0.0f;
-                p6f40->current.a = 128.0f;
                 m->color.step = 0.1f;
                 m->color.repetitions = 1;
                 func_01B0FCA8(&m->color);
@@ -796,8 +789,8 @@ retry:
                 p6d40->color[0] = 1.0f;
                 m50.lightFade.fade.object = p6d40;
                 m->lightFade.fade.rate = 0.1f;
-                m->lightFade.fade.mode = 0;
                 m->lightFade.endThreshold = 1.0f;
+                m50.lightFade.fade.mode = 0;
                 func_01B14098(&m->lightFade);
                 s4->state++;
             }
@@ -809,10 +802,11 @@ retry:
             }
             break;
         case 10000:
+            /* DEBT(ORDER): Keep the 9DD0 shutdown store last in the EE schedule. */
+            *(volatile u32 *)&D_01B09DD0.state = 10000;
+            D_01B09BD8.state = 10000;
             D_01B09E08.state = 10000;
             D_01B09E50.state = 10000;
-            D_01B09DD0.state = 10000;
-            D_01B09BD8.state = 10000;
             mE8 = p7000;
             func_01B11290(&mE8);
             mEC = p7000;

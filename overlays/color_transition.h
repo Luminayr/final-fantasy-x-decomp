@@ -43,4 +43,16 @@ static inline void initWhiteFade(ColorTransition *color)
     color->target.r = 255.0f;
 }
 
+static inline void initWhiteFadeOut(ColorTransition *color)
+{
+    color->current.b = 255.0f;
+    color->current.a = 128.0f;
+    color->current.g = 255.0f;
+    color->current.r = 255.0f;
+    color->target.b = 255.0f;
+    color->target.g = 255.0f;
+    color->target.r = 255.0f;
+    color->target.a = 0.0f;
+}
+
 #endif
