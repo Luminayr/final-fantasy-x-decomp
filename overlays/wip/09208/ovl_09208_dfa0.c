@@ -526,15 +526,16 @@ dispatch:
             command.slots[0].pointer = particleScale;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
+            /* DEBT(ORDER): Write W before Y and Z, then attach the position node. */
             particleScale->v.x = 1.0f;
-            particleScale->v.w = 0.05f;
-            particleScale->v.y = 1.0f;
-            particleScale->v.z = 1.0f;
-            command.slots[0].pointer = node91a0;
-            command.slots[1].pointer = &D_01B00CF0;
+            *(volatile float *)&particleScale->v.w = 0.05f;
+            *(volatile float *)&particleScale->v.y = 1.0f;
+            *(volatile float *)&particleScale->v.z = 1.0f;
+            *(void *volatile *)&command.slots[0].pointer = node91a0;
+            message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
+            message->bone.bone = D_01B00854;
             command.bone.character = chr8ea0;
-            command.bone.bone = D_01B00854;
             command.bone.out = &node91a0->v;
             func_01B13830(&message->bone);
             command.component.obj = particleTransform4;

@@ -300,6 +300,23 @@ def main():
             ]
     print("Verified scale, transform and particle messages at frames 25 and 20")
 
+    # State 11 finishes the scale setup and state 12 attaches both nodes.
+    start = ENTRY - BASE + 486 * 4
+    end = ENTRY - BASE + 540 * 4
+    assert raw[start:end] == compiled[start:end]
+    for timer in (52, 53, 54):
+        scale = (0x91f0, 0x91f4, 0x91f8, 0x91fc)
+        traces = [trace(blob, length, 12, timer, signals=scale)
+                  for blob, length in ((raw, 6328), (compiled, size))]
+        assert traces[0] == traces[1], (12, timer)
+        events, _, values, *_ = traces[0]
+        if timer < 53:
+            assert values == (400, 401, 402, 403)
+        else:
+            assert values == tuple(map(bits, (1, 1, 1, 0.05)))
+            nodes = [args for fn, args in events if fn == BASE + 0x17790]
+            assert nodes == [(BASE + 0x91d0, BASE + 0xcf0), (BASE + 0x91a0, BASE + 0xcf0)]
+
     # State 12 loads the program table before storing the slot 4 particle pointer.
     start = ENTRY - BASE + 568 * 4
     assert raw[start:start + 64] == compiled[start:start + 64]
