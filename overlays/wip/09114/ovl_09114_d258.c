@@ -838,7 +838,7 @@ retry:
                 /* DEBT(ORDER): Activate the transform before storing the particle pointer. */
                 *(volatile u8 *)&xf->state = 1;
                 *(AnimationNode *volatile *)&m60.particle.object = particle;
-                ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
+                m->particle.parent = &D_01B00FB0;
                 m60.particle.transform = xf;
                 m->particle.data = eb50;
             }
@@ -846,15 +846,16 @@ retry:
             ((Msg_p *)&m60)->p0 = scale2;
             ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
-            ((ComponentTransformInit *)&m60)->object = xf6;
+            /* DEBT(ORDER): Keep the three axis stores between the object and position stores. */
+            ((volatile ComponentTransformInit *)&m60)->object = xf6;
             scale2->v.w = 0.06f;
             ((ComponentTransformInit *)m)->componentData = d30;
             ((ComponentTransformInit *)&m60)->scale = scale2;
-            scale2->v.x = 1.0f;
-            scale2->v.y = 1.0f;
-            scale2->v.z = 1.0f;
+            *(volatile float *)&scale2->v.x = 1.0f;
+            *(volatile float *)&scale2->v.y = 1.0f;
+            *(volatile float *)&scale2->v.z = 1.0f;
             ((ComponentTransformInit *)m)->parent = f70;
-            ((ComponentTransformInit *)&m60)->position = pos4610;
+            ((volatile ComponentTransformInit *)&m60)->position = pos4610;
             ((ComponentTransformInit *)m)->rotation = D_01B00D00;
             func_01B197B8(&m->component);
             {

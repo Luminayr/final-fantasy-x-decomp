@@ -58,6 +58,9 @@ if __name__ == '__main__':
         setup = [(fn, tuple(x - BASE for x in args)) for fn, _, args in a[0]]
         assert setup == (expected_setup if ready else []), setup
     # State 52 rotates the first effect by half a turn and starts three particles.
+    # Program 6 for slot 2 through the beginning of the next transform.
+    start = ENTRY - BASE + 877 * 4
+    assert orig[start:start + 116] in linked
     # Slot 4 message stores through the following position copy.
     start = ENTRY - BASE + 925 * 4
     assert orig[start:start + 100] in linked
@@ -73,17 +76,20 @@ if __name__ == '__main__':
     initial = dict.fromkeys(rotation + flags, 0)
     initial.update(dict.fromkeys(trail, 0xdeadbeef))
     initial.update({BASE + 0x5140: 123, BASE + 0x5144: 0xffff9000, BASE + 0x5148: 456})
+    scale = tuple(BASE + 0x4ff0 + i * 4 for i in range(4))
+    initial.update(dict.fromkeys(scale, 0))
     slot = BASE + 0x64d0
     start_trail = BASE + 0x1c6b0
     initial[slot + 0xe0] = 0
     for timer in (32, 33, 34):
         args = dict(state=52, timer=timer, message_sizes={component: 6, start_trail: 2, **SIZES},
-                    observed_words=rotation + flags + trail + (slot + 0xe0,), initial_words=initial)
+                    observed_words=rotation + flags + trail + scale + (slot + 0xe0,), initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
         assert retail[-1][:6] == ((123, 0x1000, 456, 1, 1, 1) if timer >= 33 else (0,) * 6)
-        assert retail[-1][6:-1] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
+        assert retail[-1][6:-5] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
 
+        assert retail[-1][-5:-1] == ((one, one, one, 0x3d75c28f) if timer >= 33 else (0,) * 4)
         assert retail[-1][-1] == (BASE + 0x9c0 if timer >= 33 else 0)
         starts = [args for fn, _, args in retail[0] if fn == start_trail]
         assert starts == ([(slot, 0x21)] if timer >= 33 else [])
