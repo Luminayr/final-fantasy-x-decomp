@@ -35,6 +35,9 @@ def main():
     print("Verified three initial character and transform cases")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
+    # State 32 prepares programs 2 and 9 before starting the resource.
+    start = 0xc000 + 791 * 4
+    assert raw[start:start + 220] == linked[start:start + 220]
     # State 51 sets the scale and stops slot 0 before restarting it with program 4.
     start = 0xc000 + 980 * 4
     assert raw[start:start + 128] == linked[start:start + 128]
@@ -58,6 +61,11 @@ def main():
                   for blob, length in restart_images]
         assert traces[0] == traces[1], (state, timer)
         calls = traces[0][0]
+        if state == 32:
+            animations = [args for fn, args in calls if fn == BASE + 0x19d70]
+            expected = [(BASE + 0x8eb0, BASE + 0xd30, BASE + 0x7a50, programs, BASE + 0x1c130, 2),
+                        (BASE + 0x8fb0, BASE + 0xd30, BASE + 0x7ba0, programs, BASE + 0x1c130, 9)]
+            assert animations == (expected if timer >= 9 else [])
         if state == 51:
             assert [args for fn, args in calls if fn == BASE + 0x19dc0] == [(BASE + 0x8cb0,)]
             assert traces[0][2][0] == 410

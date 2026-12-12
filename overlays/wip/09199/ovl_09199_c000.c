@@ -596,12 +596,16 @@ retry:
             p7ba0->position = p7130;
             m80 = p8fb0;
             func_01B19DC0(&m80);
-            m->animation.object = p8fb0;
-            m->animation.parent = &D_01B00D30;
-            m->animation.transform = p7ba0;
-            m->animation.resource = D_01B1C15C;
-            m50.animation.data = D_01B1C130;
-            m->animation.index = 9;
+            {
+                /* DEBT(ORDER): Load the program table before storing the parent and transform in order. */
+                AnimationPrograms *programs = *(void *volatile *)&D_01B1C15C;
+                m50.animation.object = p8fb0;
+                *(void *volatile *)&m->animation.parent = &D_01B00D30;
+                *(ComponentTransformNode *volatile *)&m50.animation.transform = p7ba0;
+                m50.animation.resource = programs;
+                m->animation.data = D_01B1C130;
+                m->animation.index = 9;
+            }
             func_01B19D70(&m->animation);
             m->resource.parent = &D_01B00CF0;
             m->resource.source = &D_01B00AB0;
