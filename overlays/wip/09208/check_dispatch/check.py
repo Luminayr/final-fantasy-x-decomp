@@ -304,6 +304,10 @@ def main():
     start = ENTRY - BASE + 568 * 4
     assert raw[start:start + 64] == compiled[start:start + 64]
 
+    # State 13 prepares program 8 and redispatches into state 20.
+    start = ENTRY - BASE + 640 * 4
+    assert raw[start:start + 100] == compiled[start:start + 100]
+
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
     for state, threshold, bone, target, slot in ((12, 53, 17, 6, 4), (13, 54, 23, 5, 3)):

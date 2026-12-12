@@ -588,10 +588,13 @@ dispatch:
                 /* DEBT(REG): Use v1 for the heap before reusing it for the particle object. */
                 register void *heap asm("$3") = &D_01B1E340;
                 /* DEBT(REG): Keep program 8 in a1 until the transform address replaces it. */
-                register int index asm("$5") = 8;
+                register int index asm("$5");
                 message->particle.parent = &D_01B00D30;
                 command.particle.res = programs;
+                /* DEBT(ORDER): Finish forming the heap address before storing program 8. */
+                asm("" : : "r"(heap));
                 message->particle.heap = heap;
+                index = 8;
                 message->particle.idx = index;
                 command.particle.obj = particleObject3;
                 command.particle.transform = particleTransform3;
