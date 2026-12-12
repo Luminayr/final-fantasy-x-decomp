@@ -653,6 +653,7 @@ retry:
                 ComponentTransformNode *xf = &D_01B05210[5];
                 Rot30 *rot = &D_01B05150;
                 AnimationNode *trail = &D_01B061D0[3];
+                AnimationNode *last = &D_01B061D0[8];
                 Node30 *p4f10 = pos + 1;
                 ComponentTransformNode *p5360 = xf - 4;
                 ((Msg_p *)command)->p0 = pos;
@@ -689,7 +690,11 @@ retry:
                 m60.h.particle.object = trail;
                 command->particle.parent = D_01B00FB0;
                 m60.h.particle.transform = xf;
-                m60.h.particle.resource = D_01B1D5EC;
+                {
+                    /* DEBT(REG): Keep the program table in v0 until the trail message stores its resource. */
+                    register AnimationPrograms *programs asm("$2") = D_01B1D5EC;
+                    m60.h.particle.resource = programs;
+                }
                 command->particle.data = D_01B1D5C0;
                 command->particle.index = 7;
                 func_01B1B208(&command->particle);
@@ -704,7 +709,7 @@ retry:
                 ((Msg_b1 *)&m60.h)->b5 = D_01B00F6C;
                 func_01B182B8(command);
                 m60.h.particle.resource = D_01B1D5EC;
-                m60.h.particle.object = &D_01B061D0[8];
+                m60.h.particle.object = last;
                 command->particle.parent = D_01B00FB0;
                 m60.h.particle.transform = p5360;
                 command->particle.data = D_01B1D5C0;

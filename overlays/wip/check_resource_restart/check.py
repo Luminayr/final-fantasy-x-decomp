@@ -89,8 +89,33 @@ def check_grayscale(raw, linked, size):
     print('09614 verified nine grayscale transitions and timer boundaries')
 
 
+def check_trail(raw, linked, size):
+    widths = {0x19ae8: 5, 0x16ee0: 3, 0xf038: 3, 0x16a10: 2, 0x17578: 2,
+              0x18230: 6, 0x1b208: 6, 0x1b128: 2, 0x182b8: 2}
+    for timer in (6, 7, 8):
+        traces = []
+        for blob, count in ((raw, 6312), (linked, size)):
+            scene = bytearray(blob)
+            # Supply the earlier transform's scale node and a nonzero program table.
+            scene[0x54a4:0x54a8] = (BASE + 0x4e50).to_bytes(4, 'little')
+            scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
+            traces.append(dispatch['trace'](scene, count, 61, timer, entry=BASE + 0xd248,
+                                            signals=(), widths=widths, observed_words=(BASE + 0x4e7c,)))
+        assert traces[0] == traces[1], timer
+        events, (state, _, _), *_ = traces[0]
+        if timer < 7:
+            assert not events and state == 61
+            continue
+        assert state == 62 and traces[0][-1] == dispatch['bits'](0.126)
+        starts = [args for fn, args in events if fn == BASE + 0x1b208]
+        assert starts == [(BASE + node, BASE + 0xfb0, BASE + transform, 0x880800, BASE + 0x1d5c0, index)
+                          for node, transform, index in ((0x64d0, 0x58a0, 7), (0x69d0, 0x5360, 4))]
+    print('09614 verified both trail messages and the state 61 timer boundary')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    check_trail(raw, linked, size)
     check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)
     widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2}
