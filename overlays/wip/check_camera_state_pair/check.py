@@ -128,6 +128,25 @@ def check(d, cid, off):
                 calls = execute(code, entry, labels, cfg, initial, table)[1]
                 assert [call for call in calls if call[0] in callbacks] == expected, (cid, event)
         print(cid, "five character command payloads matched across six scenes")
+        camera = B + 0x11280
+        camera_fields = {**fields, camera: [(0, 4), (5, 1)]}
+        cfg = dict(ret=0, arg=addr, event=0, fields=camera_fields, vectorMessages=set())
+        for code, entry, table in ((rom, B + off, rom), (ours, 0x100000, tab)):
+            for flag in (0, 1, 0x80, 0xFF):
+                initial = {
+                    addr: 0x502400, addr + 4: w, w + 0x18: 151,
+                    B + 0x964: 0xABCDEF00 | flag,
+                    B + 0x429C: 0x123456FF, B + 0x42A4: 0xFFFFFFFF,
+                }
+                _, calls, mem = execute(code, entry, labels, cfg, initial, table)
+                assert [args for fn, args in calls if fn == labels[camera]] == [[B + 0x43B0, flag]]
+                assert mem[B + 0x429C] == 0x12345600
+                assert mem[B + 0x42A0] == 0x3F800000 and mem[B + 0x42A4] == 0
+            initial = {addr: 0x502400, addr + 4: w, w + 0x18: 161, w + 0x38: 25}
+            _, _, mem = execute(code, entry, labels, cfg, initial, table)
+            white = [0x437F0000] * 3
+            assert [mem[B + 0x4AB0 + i * 4] for i in range(8)] == white + [0x43000000] + white + [0]
+        print(cid, "camera flag bytes, camera reset and color endpoints verified")
     linear = B + (0x10FB8 if cid == 9114 else 0x107E0)
     directLabels = dict(labels)
     del directLabels[linear]

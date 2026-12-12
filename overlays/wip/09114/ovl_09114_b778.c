@@ -413,11 +413,16 @@ void ovl_09114_b778(ArgB778 *update)
             message->p.p4 = D_01B00FB0;
             func_01B10838(&work.withVector.command);
         }
-        D_01B04280.f20 = 1.0f;
-        D_01B04280.b1C = 0;
-        D_01B04280.w24 = 0;
-        work.withVector.command.flags.p0 = &D_01B043B0;
-        work.withVector.command.flags.b5 = D_01B00964;
+        {
+            /* DEBT(REG): Keep the camera flag in v1 across the reset stores. */
+            /* DEBT(ORDER): Read the flag before initializing the camera state. */
+            register u8 flag asm("$3") = *(volatile u8 *)&D_01B00964;
+            work.withVector.command.flags.p0 = &D_01B043B0;
+            D_01B04280.f20 = 1.0f;
+            D_01B04280.b1C = 0;
+            D_01B04280.w24 = 0;
+            work.withVector.command.flags.b5 = flag;
+        }
         func_01B11280(&work.withVector.command);
         controller->stateFrames = 0;
         controller->state++;
@@ -448,7 +453,7 @@ void ovl_09114_b778(ArgB778 *update)
                 message->p.p4 = D_01B00FB0;
                 func_01B12918(&work.withVector.command);
             }
-            p4a90->target.r = 255.0f;
+            p4a90->current.b = 255.0f;
             p4a90->current.a = 128.0f;
             {
                 ColorTransitionMessage *message = &work.withVector.command.color;
@@ -456,7 +461,7 @@ void ovl_09114_b778(ArgB778 *update)
                 p4a90->current.r = 255.0f;
                 p4a90->target.b = 255.0f;
                 p4a90->target.g = 255.0f;
-                p4a90->current.b = 255.0f;
+                p4a90->target.r = 255.0f;
                 p4a90->target.a = 0.0f;
                 message->transition = p4a90;
                 message->repetitions = 1;
