@@ -784,14 +784,20 @@ dispatch:
     case 0x29:
         frame = object->stateFrames;
         if (frame >= 0x1E) {
-            D_01B0BC50.state = 0xC8;
+            int signal = 0xC8;
+            /* DEBT(FAKE): Reserve v0 so v1 carries the signal and a0 holds the address. */
+            asm("" : "+r"(signal) : : "$2");
+            D_01B0BC50.state = signal;
             goto advanceState;
         }
         break;
     case 0x2A:
         frame = object->stateFrames;
         if (frame >= 0x32) {
-            D_01B0B9D8.state = 0x32;
+            int signal = 0x32;
+            /* DEBT(FAKE): Reserve v0 so v1 carries the signal and a0 holds the address. */
+            asm("" : "+r"(signal) : : "$2");
+            D_01B0B9D8.state = signal;
             goto advanceState;
         }
         break;
@@ -833,25 +839,41 @@ dispatch:
                                    D_01B1E36C, &D_01B1E340, &D_01B00D30, 4);
             func_01B1BF88(&message->particle);
             {
-                SceneTranslation *target;
-                /* DEBT(REG): Reuse s1 for the resource node across setup and countdown. */
-                register ResourceNode *restartNode asm("$17");
-                /* DEBT(REG): Keep index 2 in a1 while preparing the target and header stores. */
-                register int resourceIndex asm("$5");
-                struct Oef2Hdr *header;
-
-                header = D_01B00848;
-                resourceIndex = 2;
-                restartNode = &D_01B0B8C0[2];
-                target = translation0;
-                message->resource.parent = &D_01B00CF0;
-                message->resource.source = &D_01B00AB0;
-                command.resource.target = target;
-                command.resource.resource = header;
-                message->resource.index = resourceIndex;
-                command.resource.object = restartNode;
-                func_01B1B718(&message->resource);
-                command.countdown.object = restartNode;
+                /* DEBT(REG): Reserve a0 so v0 carries the target address. */
+                register int hold asm("$4");
+                ResourceNodeInit *message = &command.resource;
+                /* DEBT(ORDER): Load the header before the parent store. */
+                /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
+                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                /* DEBT(REG): Keep index 2 in a1 while preparing the tracker address. */
+                register int index asm("$5") = 2;
+                /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
+                register ResourceNode *node asm("$17") = &D_01B0B8C0[2];
+                /* DEBT(REG): Keep source in v1 while v0 is reused for the target. */
+                register void *source asm("$3");
+                /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
+                asm("" : "=r"(hold));
+                *(void *volatile *)&message->parent = &D_01B00CF0;
+                source = &D_01B00AB0;
+                /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
+                asm("" : "+r"(source));
+                message->source = source;
+                command.resource.target = translation0;
+                /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
+                asm("" : "+m"(command.resource.target) : "r"(hold), "r"(index));
+                command.resource.resource = resource;
+                message->index = index;
+                {
+                    /* DEBT(REG): Pass the command in a0 before the final node store. */
+                    register ResourceNodeInit *arg asm("$4") = message;
+                    /* DEBT(ORDER): Finish the index store before moving the argument. */
+                    asm("" : "+m"(command.resource.index));
+                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
+                    asm("" : "+r"(arg));
+                    command.resource.object = node;
+                    func_01B1B718(arg);
+                }
+                command.countdown.object = node;
                 command.countdown.frames = 0;
                 func_01B1B6E0(&command.countdown);
             }
@@ -884,20 +906,35 @@ dispatch:
                 func_01B1BF88(message);
             }
             {
+                /* DEBT(REG): Reserve a0 so v0 carries the target address. */
+                register int hold asm("$4");
                 ResourceNodeInit *message = &command.resource;
                 /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
-                struct Oef2Hdr *programs = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
+                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
                 register int index asm("$5") = 5;
-                /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
+                /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
                 register ResourceNode *node asm("$17") = &D_01B0B8C0[4];
+                /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
+                asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 *(void *volatile *)&message->source = &D_01B00AB0;
                 command.resource.target = positionEffect0;
-                command.resource.resource = programs;
+                /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
+                asm("" : "+m"(command.resource.target) : "r"(hold), "r"(index));
+                command.resource.resource = resource;
                 message->index = index;
-                command.resource.object = node;
-                func_01B1B718(message);
+                {
+                    /* DEBT(REG): Pass the command in a0 before the final node store. */
+                    register ResourceNodeInit *arg asm("$4") = message;
+                    /* DEBT(ORDER): Finish the index store before moving the argument. */
+                    asm("" : "+m"(command.resource.index));
+                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
+                    asm("" : "+r"(arg));
+                    command.resource.object = node;
+                    func_01B1B718(arg);
+                }
             }
             command.countdown.frames = 0;
             command.countdown.object = &D_01B0B8C0[4];
@@ -1085,16 +1122,16 @@ dispatch:
             message->color.repetitions = 1;
             func_01B128F8(&message->color);
             func_001C5E90(D_01B00904, -5, 0);
+            command.lightThreshold.fade.object = lighting;
             message->lightThreshold.fade.rate = 0.02f;
             message->lightThreshold.endThreshold = 1.0f;
-            lighting->factors[3] = 1.0f;
             lighting->factors[2] = 1.0f;
             lighting->factors[1] = 1.0f;
             lighting->factors[0] = 1.0f;
             lighting->color[2] = 1.0f;
             lighting->color[1] = 1.0f;
-            command.lightThreshold.fade.object = lighting;
             lighting->color[0] = 1.0f;
+            lighting->factors[3] = 1.0f;
             command.lightThreshold.fade.mode = 0;
             func_01B16CE8(&message->lightThreshold);
         advanceState:
@@ -1110,10 +1147,10 @@ dispatch:
         }
         break;
     case 0x2710:
-        D_01B0BA10.state = (s32)state;
-        D_01B0BC50.state = (s32)state;
         D_01B0B9D8.state = (s32)state;
+        D_01B0BA10.state = (s32)state;
         D_01B0BC08.state = (s32)state;
+        D_01B0BC50.state = (s32)state;
         mD8 = sceneCharacter;
         func_01B13EE0(&mD8);
         mDC = sceneCharacter;

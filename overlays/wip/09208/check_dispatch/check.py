@@ -364,8 +364,8 @@ def main():
         ]
 
     # State 51 starts slot 0 with program 4, then starts resource 2 without a delay.
-    start = ENTRY - BASE + 1012 * 4
-    end = ENTRY - BASE + 1060 * 4
+    start = ENTRY - BASE + 992 * 4
+    end = ENTRY - BASE + 1071 * 4
     assert raw[start:end] == compiled[start:end]
     events = compare(51, 0)[0]
     assert events[-2:] == [
@@ -373,9 +373,9 @@ def main():
         (BASE + 0x1b6e0, (BASE + 0xb930, 0)),
     ]
 
-    # State 51 countdown through the state 52 scale, stop and particle restart.
-    start = ENTRY - BASE + 1075 * 4
-    end = ENTRY - BASE + 1154 * 4
+    # State 51 resource node through both restarts and the state 62 blur setup.
+    start = ENTRY - BASE + 1073 * 4
+    end = ENTRY - BASE + 1297 * 4
     assert raw[start:end] == compiled[start:end]
 
     # State 52 waits until frame 67 before switching to particle program 6.
@@ -419,10 +419,6 @@ def main():
             (BASE + 0x1b6e0, (BASE + 0xb968, 0)),
         ]
 
-    # Preserve the release calls in state 53 through the blur setup in state 62.
-    start = ENTRY - BASE + 1177 * 4
-    end = ENTRY - BASE + 1297 * 4
-    assert raw[start:end] == compiled[start:end]
     # Only bit zero of the first tracker releases particle slot 4 and its transform.
     for flags in (0, 1, 2, 3):
         outcomes = []
@@ -451,6 +447,11 @@ def main():
     start = ENTRY - BASE + 1322 * 4
     end = ENTRY - BASE + 1357 * 4
     assert raw[start:end] == compiled[start:end]
+
+    # From the state 64 position copy through the final fade, shutdown and return.
+    start = ENTRY - BASE + 1369 * 4
+    assert size == 6328
+    assert raw[start:ENTRY - BASE + size] == compiled[start:ENTRY - BASE + size]
 
     # Verify both white fades through the transition call and its delay slot.
     for state, call in ((63, 1355), (72, 1504)):
