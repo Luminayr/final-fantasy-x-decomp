@@ -890,13 +890,13 @@ void ovl_09114_b778(ArgB778 *update)
             func_01B10D68(message);
         }
         func_002DD0B0(p5060->vector, t18);
+        p51e0->angles[0] = 0;
+        p51e0->angles[1] = 0;
+        p51e0->angles[2] = 0;
         p4d70->translation[0] = 15.0f;
         p4d70->translation[1] = -7.5f;
         p4d70->translation[2] = -22.5f;
         p4d70->translation[3] = 1.0f;
-        p51e0->angles[0] = 0;
-        p51e0->angles[1] = 0;
-        p51e0->angles[2] = 0;
         {
             CameraValue *message = &work.withVector.command.cameraValue;
             message->object = p43b0;
@@ -925,14 +925,20 @@ void ovl_09114_b778(ArgB778 *update)
         controller->state = 1002;
     case 1002: {
         if (controller->stateFrames >= 10) {
-            p4330->fade.currentColor[3] = 0.0f;
-            p4330->fade.targetColor[3] = 80.0f;
+            /* DEBT(REG): Keep the target alpha in f0 until the blur node store. */
+            register float alpha asm("$f0") = 80.0f;
+            /* DEBT(ORDER): Clear current alpha before setting the new target. */
+            *(volatile float *)&p4330->fade.currentColor[3] = 0.0f;
+            /* DEBT(ORDER): Finish the target store before filling the fade command. */
+            *(volatile float *)&p4330->fade.targetColor[3] = alpha;
             {
+                /* DEBT(REG): Keep the color rate in f2 while f1 holds the scalar rate. */
+                register float rate asm("$f2") = 0.05f;
                 ColorAndScalarFade *message = &work.withVector.command.fade;
-                message->object = &D_01B04330;
-                message->colorRate = 0.05f;
+                work.withVector.command.fade.object = p4330;
+                message->colorRate = rate;
                 message->scalarRate = 1.0f;
-                message->mode = 0;
+                work.withVector.command.fade.mode = 0;
                 func_01B12890(message);
             }
             controller->state++;
@@ -947,7 +953,8 @@ void ovl_09114_b778(ArgB778 *update)
             controller->state++;
         }
     case 1004: {
-        func_002DD0B0(position.components, D_01B04C80[0].translation);
+        SceneTranslation *src = &D_01B04C80[0];
+        func_002DD0B0(position.components, src->translation);
         position.components[2] += 2.0f;
         position.components[1] -= controller->f1C;
         func_002DCE08(position.components, p5600->matrix, position.components);

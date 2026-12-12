@@ -147,6 +147,25 @@ def check(d, cid, off):
             white = [0x437F0000] * 3
             assert [mem[B + 0x4AB0 + i * 4] for i in range(8)] == white + [0x43000000] + white + [0]
         print(cid, "camera flag bytes, camera reset and color endpoints verified")
+        fade = B + 0x12890
+        fade_fields = {**fields, fade: [(0, 4), (4, 4), (8, 4), (12, 4)]}
+        cfg = dict(ret=0, arg=addr, event=0, fields=fade_fields, vectorMessages=set())
+        for frame in (9, 10, 11):
+            for code, entry, table in ((rom, B + off, rom), (ours, 0x100000, tab)):
+                initial = {
+                    addr: 0x502400, addr + 4: w, w + 0x18: 1002, w + 0x38: frame,
+                    B + 0x435C: 0x3F800000, B + 0x436C: 0x40000000,
+                }
+                _, calls, mem = execute(code, entry, labels, cfg, initial, table)
+                fades = [args for fn, args in calls if fn == labels[fade]]
+                alpha = mem[B + 0x435C], mem[B + 0x436C]
+                if frame < 10:
+                    assert not fades and alpha == (0x3F800000, 0x40000000)
+                else:
+                    assert fades == [[B + 0x4330, 0, 0x3D4CCCCD, 0x3F800000]]
+                    assert alpha == (0, 0x42A00000)
+                assert (labels[0x2DD0B0], ["stack", B + 0x4CB0]) in calls
+        print(cid, "state 1002 fade threshold and state 1004 translation source verified")
     linear = B + (0x10FB8 if cid == 9114 else 0x107E0)
     directLabels = dict(labels)
     del directLabels[linear]
