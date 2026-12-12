@@ -691,6 +691,8 @@ retry:
             p4a30->target.a = 128.0f;
             ((ColorTransitionMessage *)&m60)->transition = p4a30;
             m->color.step = 1.0f / 18.0f;
+            /* DEBT(ORDER): Prepare black and the fade message before signalling state 180. */
+            asm("" : "+m"(m60.color.transition) : "f"(black));
             D_01B0ACA8.state = 180;
             /* DEBT(ORDER): Finish the current channels before setting the black target. */
             *(volatile float *)&p4a30->current.b = 255.0f;
@@ -1402,7 +1404,11 @@ retry:
 
     case 94:
         if (s8->stateFrames >= 60) {
+            /* DEBT(REG): Keep the Y offset in f2 so f0 remains available for unit scale. */
+            register float height asm("$f2") = 2.5f;
             ResourceNode *effect = &D_01B0AB50[4];
+            /* DEBT(REG): Keep program 8 in a3 while a1 reloads the position. */
+            register int program asm("$7") = 8;
             AnimationNodeInit *message = &m60.particle;
             /* DEBT(REG): Use v0 for the four scale stores before the animation call. */
             register P6Node30 *scale __asm__("$2") = &D_01B04DC0[1];
@@ -1413,18 +1419,18 @@ retry:
             /* DEBT(REG): Form the animation data address in a1. */
             register u8 *data asm("$5") = D_01B1EB50;
             /* DEBT(ORDER): Load the table before writing translation Y, scale W and scale Z. */
-            *(volatile float *)&p4cd0->translation[1] = 2.5f;
+            *(volatile float *)&p4cd0->translation[1] = height;
             *(volatile float *)&scale->v.w = 0.122499995f;
             *(volatile float *)&scale->v.z = 1.0f;
             m60.particle.object = &D_01B061D0[0];
             message->parent = &D_01B00FB0;
             m60.particle.resource = programs;
             message->data = data;
-            m60.particle.index = 8;
+            message->index = program;
             sourceNode->position = p4cd0;
             scale->v.x = 1.0f;
             scale->v.y = 1.0f;
-            message->transform = sourceNode;
+            m60.particle.transform = sourceNode;
             func_01B1C790(message);
             {
                 ResourceNodeInit *message = &m60.resource;

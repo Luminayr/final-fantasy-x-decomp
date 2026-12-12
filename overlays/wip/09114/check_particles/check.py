@@ -111,8 +111,8 @@ if __name__ == '__main__':
         assert starts == ([(slot, 0x21)] if timer >= 33 else [])
 
     # State 62 attaches transform 11 to slot 8 and signals the other controller.
-    start = ENTRY - BASE + 681 * 4
-    assert orig[start:start + 104] in linked
+    start = ENTRY - BASE + 672 * 4
+    assert orig[start:start + 140] in linked
     scale = tuple(BASE + 0x5110 + i * 4 for i in range(4))
     words = scale + (BASE + 0x6080 + 0x14c, BASE + 0xaca8 + 0x18)
     for timer in (7, 8, 9):

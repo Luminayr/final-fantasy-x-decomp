@@ -203,6 +203,9 @@ if __name__ == '__main__':
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
     check_grayscale(orig, ours, len(linked))
     # State 94 connects the first transform to the translated position at frame 60.
+    # The program table, data, transform and index are prepared together.
+    start = ENTRY - BASE + 1868 * 4
+    assert orig[start:start + 44] in linked
     words = tuple(BASE + x for x in (0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c, 0x5350))
     initial = dict.fromkeys(words, 0xdeadbeef)
     expected = struct.unpack('<5I', struct.pack('<5f', 2.5, 1, 1, 1, 0.122499995)) + (BASE + 0x4cd0,)
