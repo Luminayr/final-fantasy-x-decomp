@@ -974,6 +974,7 @@ retry:
         if (s->timer >= 32) {
             s32 i;
             Node30 *p4f40 = &D_01B04DC0[8];
+            const s32 *joint;
             {
                 VectorNodeInit *message = &m60.h.vectorNode;
                 message->object = p4f40;
@@ -984,15 +985,16 @@ retry:
             p4f40->vector[1] = 1.0f;
             p4f40->vector[2] = 1.0f;
             p4f40->vector[3] = 0.05f;
+            joint = D_01B00B78;
             for (i = 0; i < 2; i++) {
                 Node30 *pn = p4f40 + 4 + i;
                 AnimationNodeInit *init = &m60.h.particle;
-                ((Msg_p *)&m60.h)->p0 = pn;
-                ((Msg_p *)&m60.h)->p4 = &D_01B00F70;
+                m60.h.vectorNode.object = pn;
+                m60.h.vectorNode.parent = &D_01B00F70;
                 func_01B16A10(&m60.h);
-                ((Msg_w1 *)&m60.h)->p0 = p4b90;
-                ((Msg_w1 *)&m60.h)->w4 = D_01B00B78[i];
-                ((Msg_w1 *)&m60.h)->p8 = pn->vector;
+                m60.h.w1.p0 = p4b90;
+                m60.h.w1.w4 = *joint++;
+                m60.h.w1.p8 = pn->vector;
                 func_01B12AB0(&m60.h);
                 pn->vector[3] = 1.0f;
                 {
@@ -1005,13 +1007,13 @@ retry:
                     m60.h.link.scale = p4f40;
                     func_01B18230(link);
                 }
-                ((AnimationNodeInit *)&m60.h)->transform = &D_01B05210[8 + i];
+                m60.h.particle.transform = &D_01B05210[8 + i];
                 D_01B05210[8 + i].state = 1;
-                ((AnimationNodeInit *)&m60.h)->object = &D_01B061D0[5 + i];
+                m60.h.particle.object = &D_01B061D0[5 + i];
                 init->parent = D_01B00FB0;
-                ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
-                ((AnimationNodeInit *)&m60.h)->data = D_01B1D5C0;
-                ((AnimationNodeInit *)&m60.h)->index = 5;
+                m60.h.particle.resource = D_01B1D5EC;
+                m60.h.particle.data = D_01B1D5C0;
+                m60.h.particle.index = 5;
                 func_01B1B208(&m60.h.particle);
             }
             s->timer = 0;
