@@ -44,6 +44,10 @@ def main():
     # State 51 resource node address through the first four state 62 fade stores.
     start = 0xc000 + 1025 * 4
     assert raw[start:start + 936] == linked[start:start + 936]
+    # End of the blur fade through shutdown and the shared epilogue.
+    start = 0xc000 + 1270 * 4
+    assert size == 6032
+    assert raw[start:0xc000 + size] == linked[start:0xc000 + size]
     programs = 0x880800
     restart_images = []
     for blob, length in ((raw, 6032), (linked, size)):
