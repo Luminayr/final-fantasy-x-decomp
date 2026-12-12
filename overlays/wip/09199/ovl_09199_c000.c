@@ -468,12 +468,30 @@ retry:
                 m50.transform.scale = p73c0;
             }
             func_01B16D98(&m->transform);
-            m->animation.object = p8fb0;
-            m->animation.parent = &D_01B00D30;
-            m->animation.transform = p7ba0;
-            m->animation.data = D_01B1C130;
-            m->animation.resource = D_01B1C15C;
-            m->animation.index = 8;
+            {
+                /* DEBT(REG): Keep the program table in a2 while preparing the parent. */
+                /* DEBT(ORDER): Read the table before the parent store. */
+                register AnimationPrograms *programs asm("$6") = *(void *volatile *)&D_01B1C15C;
+                /* DEBT(REG): Use a1 for program 8 before loading the transform. */
+                register int index asm("$5") = 8;
+                /* DEBT(REG): Use v1 for the data address before loading slot 3. */
+                register u8 *data asm("$3") = D_01B1C130;
+                /* DEBT(ORDER): Write the parent before the program table. */
+                *(void *volatile *)&m->animation.parent = &D_01B00D30;
+                m50.animation.resource = programs;
+                m->animation.data = data;
+                m->animation.index = index;
+            }
+            {
+                /* DEBT(REG): Reuse v1 for the slot 3 node after the data store. */
+                register AnimationNode *node asm("$3") = &D_01B08CB0[3];
+                /* DEBT(REG): Reuse a1 for its transform after the index store. */
+                register ComponentTransformNode *xf asm("$5") = &D_01B077B0[3];
+                /* DEBT(ORDER): Form both addresses before the final two stores. */
+                asm("" : "+r"(node), "+r"(xf));
+                m50.animation.object = node;
+                m50.animation.transform = xf;
+            }
             func_01B19D70(&m->animation);
             s7->state = 20;
             goto retry;

@@ -103,6 +103,9 @@ def main():
     # End of the state 11 transform through the state 12 bone lookup.
     start = 0xc000 + 443 * 4
     assert raw[start:start + 284] == linked[start:start + 284]
+    # State 13 parent and program stores through the start of the state 22 transform.
+    start = 0xc000 + 594 * 4
+    assert raw[start:start + 208] == linked[start:start + 208]
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (13, 53, None), (13, 54, 8),
@@ -135,6 +138,11 @@ def main():
                 nodes = [args for fn, args in traces[0][0] if fn == BASE + 0x15578]
                 assert nodes == [(BASE + 0x73c0, BASE + 0xcf0), (BASE + 0x7390, BASE + 0xcf0)]
         if state == 13 and timer == 54:
+            for blob, length in restart_images:
+                calls = dispatch['trace'](blob, length, state, timer, entry=ENTRY,
+                                          signals=observed, widths=setup)[0]
+                assert [args for fn, args in calls if fn == BASE + 0x19d70] == [
+                    (BASE + 0x8fb0, BASE + 0xd30, BASE + 0x7ba0, programs, BASE + 0x1c130, 8)]
             transforms = [args for fn, args in traces[0][0] if fn == BASE + 0x16d98]
             assert transforms == [tuple(BASE + addr for addr in
                                         (0x7ba0, 0xcf0, 0xab0, 0x7360, 0x7750, 0x73c0))]
