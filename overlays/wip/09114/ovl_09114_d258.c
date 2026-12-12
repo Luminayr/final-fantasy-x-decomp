@@ -1324,13 +1324,24 @@ retry:
                 ((ComponentTransformInit *)command)->rotation = D_01B00D00;
                 ((ComponentTransformInit *)&m60)->scale = p4f40;
                 func_01B197B8(&command->component);
-                ((AnimationNodeInit *)command)->index = 5;
-                ((AnimationNodeInit *)&m60)->transform = p5c90;
-                ((AnimationNodeInit *)&m60)->object = &D_01B061D0[5 + i];
-                p5c90->state = 1;
-                ((AnimationNodeInit *)&m60)->resource = D_01B1EB7C;
-                ((AnimationNodeInit *)command)->parent = &D_01B00FB0;
-                ((AnimationNodeInit *)command)->data = D_01B1EB50;
+                {
+                    /* DEBT(REG): Hold the animation table in v1 until the resource store. */
+                    register AnimationPrograms *programs asm("$3") = D_01B1EB7C;
+                    /* DEBT(REG): Use a1 for the parent while a0 carries the message. */
+                    register void *owner asm("$5") = &D_01B00FB0;
+                    u8 *data = D_01B1EB50;
+                    /* DEBT(REG): Reuse v0 for program 5 after activating the transform. */
+                    register int index asm("$2") = 5;
+                    /* DEBT(ORDER): Activate each transform before storing its particle,
+                     * transform and program table pointers in that order. */
+                    *(volatile u8 *)&p5c90->state = 1;
+                    *(AnimationNode *volatile *)&m60.particle.object = &D_01B061D0[5 + i];
+                    *(ComponentTransformNode *volatile *)&m60.particle.transform = p5c90;
+                    *(AnimationPrograms *volatile *)&m60.particle.resource = programs;
+                    command->particle.parent = owner;
+                    command->particle.data = data;
+                    command->particle.index = index;
+                }
                 func_01B1C790(&command->particle);
                 p5c90++;
             }
