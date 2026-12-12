@@ -391,16 +391,22 @@ retry:
             m50.p.p0 = p7270;
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
-            m50.transform.object = p77b0;
-            m->transform.componentData = &D_01B00AB0;
-            m50.transform.parent = &D_01B00CF0;
-            m50.transform.position = p7130;
-            p7270->v.x = 1.0f;
-            p7270->v.y = 1.0f;
-            p7270->v.z = 1.0f;
-            p7270->v.w = 0.08000000566244125f;
-            m50.transform.rotation = D_01B07750;
-            m50.transform.scale = p7270;
+            {
+                /* DEBT(REG): Reuse v0 for the rotation address after storing component data. */
+                register u8 *rotation asm("$2");
+                /* DEBT(ORDER): Write component data before the scale factor and position. */
+                m50.transform.object = p77b0;
+                *(void *volatile *)&m->transform.componentData = &D_01B00AB0;
+                p7270->v.x = 1.0f;
+                p7270->v.y = 1.0f;
+                p7270->v.z = 1.0f;
+                *(volatile float *)&p7270->v.w = 0.08000000566244125f;
+                m->transform.parent = &D_01B00CF0;
+                *(void *volatile *)&m50.transform.position = p7130;
+                rotation = D_01B07750;
+                m50.transform.rotation = rotation;
+                m50.transform.scale = p7270;
+            }
             func_01B16D98(&m->transform);
             setup_animation(&m50, m, p8cb0, p77b0, 5);
             func_01B19D70(&m->animation);
@@ -414,11 +420,12 @@ retry:
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
             p73c0->v.x = 1.0f;
-            p73c0->v.y = 1.0f;
-            p73c0->v.z = 1.0f;
-            p73c0->v.w = 0.05f;
-            m50.p.p0 = p7390;
-            m50.p.p4 = &D_01B00CF0;
+            /* DEBT(ORDER): Write W before Y and Z, then attach the position node. */
+            *(volatile float *)&p73c0->v.w = 0.05f;
+            *(volatile float *)&p73c0->v.y = 1.0f;
+            *(volatile float *)&p73c0->v.z = 1.0f;
+            *(void *volatile *)&m50.p.p0 = p7390;
+            m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
             m50.bonePosition.object = p7090;
             m50.bonePosition.bone = D_01B00854;
@@ -447,13 +454,19 @@ retry:
             m50.bonePosition.bone = D_01B00850;
             m50.bonePosition.position = &p7360->v.x;
             func_01B11618(&m->bonePosition);
-            p7360->v.w = 1.0f;
-            m50.transform.object = p7ba0;
-            m->transform.componentData = &D_01B00AB0;
-            m50.transform.position = p7360;
-            m->transform.parent = &D_01B00CF0;
-            m->transform.rotation = D_01B07750;
-            m50.transform.scale = p73c0;
+            {
+                /* DEBT(REG): Reuse v0 for the rotation address after storing component data. */
+                register u8 *rotation asm("$2");
+                p7360->v.w = 1.0f;
+                m50.transform.object = p7ba0;
+                m->transform.componentData = &D_01B00AB0;
+                m50.transform.position = p7360;
+                /* DEBT(ORDER): Keep the parent store between the position and rotation stores. */
+                *(void *volatile *)&m->transform.parent = &D_01B00CF0;
+                rotation = D_01B07750;
+                m50.transform.rotation = rotation;
+                m50.transform.scale = p73c0;
+            }
             func_01B16D98(&m->transform);
             m->animation.object = p8fb0;
             m->animation.parent = &D_01B00D30;
