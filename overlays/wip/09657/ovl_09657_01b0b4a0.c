@@ -593,14 +593,18 @@ retry:
                     p7290->v.w = 0.0385f;
                     func_01B19040(message);
                 }
-                header = D_01B00848;
+                /* DEBT(ORDER): Load the header before writing the parent pointer. */
+                header = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 resourceIndex = 2;
                 restartNode = &D_01B09B40[0];
                 target = p7150;
-                m->resource.parent = D_01B00D00;
+                /* DEBT(ORDER): Keep the parent store before the target store. */
+                *(void *volatile *)&m->resource.parent = D_01B00D00;
                 m->resource.source = &D_01B00AC0;
-                m50.resource.target = target;
-                m50.resource.resource = header;
+                /* DEBT(ORDER): Store the translation target before the resource header. */
+                *(void *volatile *)&m50.resource.target = target;
+                /* DEBT(ORDER): Keep the header store after the translation target. */
+                *(struct Oef2Hdr *volatile *)&m50.resource.resource = header;
                 m->resource.index = resourceIndex;
                 m50.resource.object = restartNode;
                 func_01B187D0(&m->resource);
@@ -635,12 +639,17 @@ retry:
                 }
                 {
                     ResourceNodeInit *message = &m50.resource;
-                    struct Oef2Hdr *resource = D_01B00848;
-                    int index = 5;
+                    /* DEBT(REG): Keep the header in a2 while preparing the resource arguments. */
+                    /* DEBT(ORDER): Load the header before writing the parent pointer. */
+                    register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                    /* DEBT(REG): Keep index 5 in a1 through the target and header stores. */
+                    register int index asm("$5") = 5;
                     /* DEBT(REG): Keep the node in s1 across resource setup and countdown. */
                     register ResourceNode *node asm("$17") = &D_01B09B40[2];
-                    message->parent = D_01B00D00;
-                    message->source = &D_01B00AC0;
+                    /* DEBT(ORDER): Write the parent before the component source. */
+                    *(void *volatile *)&message->parent = D_01B00D00;
+                    /* DEBT(ORDER): Keep the source store after the parent store. */
+                    *(void *volatile *)&message->source = &D_01B00AC0;
                     m50.resource.target = p5290;
                     m50.resource.resource = resource;
                     message->index = index;
@@ -689,11 +698,13 @@ retry:
                 {
                     AnimationNodeInit *message = &m50.animation;
                     /* DEBT(REG): Keep the animation programs in a2 while filling the message. */
-                    register AnimationPrograms *resource asm("$6") = D_01B1B42C;
+                    /* DEBT(ORDER): Load the animation programs before storing the parent. */
+                    register AnimationPrograms *resource asm("$6") = *(AnimationPrograms *volatile *)&D_01B1B42C;
                     /* DEBT(REG): Keep the data address in a1 while preparing the transform. */
                     register u8 *data asm("$5") = D_01B1B400;
                     m50.animation.object = p8fd0;
-                    message->parent = &D_01B00D40;
+                    /* DEBT(ORDER): Store the parent after the animation program lookup. */
+                    *(void *volatile *)&message->parent = &D_01B00D40;
                     m50.animation.resource = resource;
                     message->data = data;
                     m50.animation.transform = p7bc0;
