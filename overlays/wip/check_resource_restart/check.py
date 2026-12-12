@@ -99,18 +99,24 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
 
     widths = {stop: 1, animate: 6, resource: 6, countdown: 2}
     scale_words = tuple(0x72a0 + shift + i for i in range(0, 16, 4))
+    # From the resource lookup through the delay slot of the program 4 call.
+    block = entry + 4 * (715 if scene == '09653' else 738)
+    assert raw[block:block + 152] == linked[block:block + 152], (scene, 51)
     for start in (50, 51):
-        traces = [dispatch['trace'](blob, count, start, 17, entry=BASE + entry,
-                                    signals=scale_words, widths=widths)
-                  for blob, count in ((raw, length), (linked, size))]
+        traces = []
+        for blob, count in ((raw, length), (linked, size)):
+            image = bytearray(blob)
+            image[data + 0x2c:data + 0x30] = programs.to_bytes(4, 'little')
+            traces.append(dispatch['trace'](image, count, start, 17, entry=BASE + entry,
+                                            signals=scale_words, widths=widths))
         assert traces[0] == traces[1], (scene, start)
         events, counters, vector, *_ = traces[0]
         assert counters == (52, 0, 1)
         assert vector == tuple(map(dispatch['bits'], (1, 1, 1, 0.0385)))
         assert events[:2] == [(0x2b49a0, (0x880000, 5, 0)), (0x14d3f0, (7, 1, 0x900000))]
         assert [fn - BASE for fn, _ in events[2:]] == [animate, resource, countdown]
-        assert events[2][1][:3] == (BASE + 0x8cc0 + shift, BASE + 0xd40, BASE + 0x77c0 + shift)
-        assert events[2][1][5] == 4
+        assert events[2][1] == (BASE + 0x8cc0 + shift, BASE + 0xd40, BASE + 0x77c0 + shift,
+                                programs, BASE + data, 4)
         first = BASE + 0x9b30 + shift
         assert events[3][1] == (first, BASE + 0xd00, BASE + 0xac0, BASE + 0x7140 + shift, 0x880000, 2)
         assert events[4][1] == (first, 0)

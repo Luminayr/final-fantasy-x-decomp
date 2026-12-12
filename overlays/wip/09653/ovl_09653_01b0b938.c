@@ -533,6 +533,8 @@ retry:
             /* fallthrough */
         case 51: {
             func_0014D3F0(7, 1, (s32)op_oef2_a_get(D_01B00848, 5, 0));
+            /* DEBT(FAKE): Reserve s1 for the resource node so the header base stays in s2. */
+            asm volatile("" ::: "$17");
             p7280->v.x = 1.0f;
             p7280->v.y = 1.0f;
             p7280->v.z = 1.0f;
@@ -547,12 +549,8 @@ retry:
                 struct Oef2Hdr *header;
                 {
                     AnimationNodeInit *message = &m50.animation;
-                    message->object = firstAnimation;
-                    message->parent = &D_01B00D40;
-                    message->transform = firstComponent;
-                    message->resource = D_01B1B71C;
-                    message->data = D_01B1B6F0;
-                    message->index = 4;
+                    prepareProgram4(&m50.animation, message, firstAnimation, firstComponent,
+                                    D_01B1B71C, D_01B1B6F0, &D_01B00D40);
                     func_01B19338(message);
                 }
                 header = D_01B00848;

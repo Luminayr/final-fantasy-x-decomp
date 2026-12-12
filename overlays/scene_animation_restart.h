@@ -25,6 +25,23 @@ static inline void prepareProgram10(AnimationNodeInit *command, AnimationNodeIni
     message->object = object;
 }
 
+/* Program 4 starts slot 0 directly in scenes 09653 and 09657.
+ * DEBT(ORDER): The two pointers alias the same command. Keep frame-relative
+ * stores separate from stores through the call argument. */
+static inline void prepareProgram4(AnimationNodeInit *command, AnimationNodeInit *message,
+                                   AnimationNode *object, ComponentTransformNode *transform,
+                                   AnimationPrograms *programs, void *table, ParticleNode *owner)
+{
+    /* DEBT(REG): Keep the data address in v0 while a1 carries the program index. */
+    register void *data asm("$2") = table;
+    command->object = object;
+    message->parent = owner;
+    command->transform = transform;
+    command->resource = programs;
+    message->data = data;
+    message->index = 4;
+}
+
 /* Restart slot 0 with program 4 or slot 4 with program 6.
  * DEBT(ORDER): The two pointers alias the same command. Keep the stack-relative
  * stores separate from stores through the call argument. */
