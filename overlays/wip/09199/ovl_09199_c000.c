@@ -559,10 +559,18 @@ retry:
             m->p.p0 = p6f30;
             m->p.p4 = &D_01B00D30;
             func_01B10498(m);
-            initWhiteFadeOut(p6f30);
-            m->color.transition = p6f30;
-            m->color.step = 1.0f / 24.0f;
-            m->color.repetitions = 1;
+            {
+                /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+                register float step asm("$f2");
+                initWhiteFadeOut(p6f30);
+                orderWhiteFade(&m50.color, p6f30, &p6f30->current.a);
+                step = 1.0f / 24.0f;
+                m50.color.transition = p6f30;
+                m->color.step = step;
+                /* DEBT(ORDER): Delay the unit scale load until after the fade call. */
+                asm("" : "+m"(m50.color.step) : : "$f20");
+                m->color.repetitions = 1;
+            }
             func_01B10690(&m->color);
             m->p.p0 = p72d0;
             m->p.p4 = &D_01B00CF0;
