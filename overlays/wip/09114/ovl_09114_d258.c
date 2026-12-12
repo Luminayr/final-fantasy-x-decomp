@@ -1063,17 +1063,19 @@ retry:
 
     case 70:
         if (s8->stateFrames >= 40) {
-            ResourceNode *effect = &D_01B0AB50[2];
+            ResourceNode *effect;
             D_01B0ACA8.state = 700;
             op_et_bindeff(p4b90->chr);
             func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00960, 5, 0));
             {
                 ResourceNodeInit *message = &m60.resource;
+                effect = &D_01B0AB50[2];
+                message->parent = &D_01B00F70;
                 message->source = &D_01B00D30;
                 message->target = &D_01B04C80[0];
-                message->resource = D_01B00960;
+                /* DEBT(ORDER): Store the header through the stack slot before the index. */
+                *(struct Oef2Hdr *volatile *)&m60.resource.resource = D_01B00960;
                 message->index = 2;
-                message->parent = &D_01B00F70;
                 message->object = effect;
                 func_01B1BF20(message);
             }
@@ -1108,13 +1110,18 @@ retry:
                 ((ComponentTransformInit *)&m60)->scale = p5090;
                 ((ComponentTransformInit *)&m60)->object = p5f30;
                 func_01B197B8(&m->component);
-                p5f30->state = 1;
-                ((AnimationNodeInit *)&m60)->resource = D_01B1EB7C;
-                m60.particle.object = slot7;
-                ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
-                ((AnimationNodeInit *)&m60)->transform = p5f30;
-                ((AnimationNodeInit *)m)->data = D_01B1EB50;
-                ((AnimationNodeInit *)m)->index = 9;
+                {
+                    /* DEBT(REG): Hold the program table in a2 while preparing slot 7. */
+                    register AnimationPrograms *programs asm("$6") = D_01B1EB7C;
+                    AnimationNode *node = &D_01B061D0[7];
+                    p5f30->state = 1;
+                    m60.particle.object = node;
+                    ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
+                    ((AnimationNodeInit *)&m60)->transform = p5f30;
+                    ((AnimationNodeInit *)&m60)->resource = programs;
+                    ((AnimationNodeInit *)m)->data = D_01B1EB50;
+                    ((AnimationNodeInit *)m)->index = 9;
+                }
                 func_01B1C790(&m->particle);
             }
             s8->zStep = 1.0f;
