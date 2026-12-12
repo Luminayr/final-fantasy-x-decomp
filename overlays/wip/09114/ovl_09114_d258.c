@@ -1015,6 +1015,8 @@ retry:
             ((SceneTranslationInit *)&m60)->source = &attachment->transform.node;
             func_01B18468(&command->translation);
             p4cd0->translation[1] = 5.0f;
+            /* DEBT(ORDER): Keep the joint pointer in s2 until the first translation call. */
+            asm("" : "+r"(attachment));
             attachment--;
             p4cd0->translation[0] = 0.5f;
             c30 = &D_01B04C30;
@@ -1023,8 +1025,11 @@ retry:
             link = D_01B04570;
             ((SceneTranslationInit *)&m60)->object = c30;
             ((SceneTranslationInit *)command)->parent = f70;
+            secondLink = &D_01B04570[1];
+            /* DEBT(ORDER): Keep the link in s3 across the translation call so its
+             * vector stores use the same address as the link message. */
+            asm("" : "+r"(secondLink));
             func_01B18468(&command->translation);
-            secondLink = link + 1;
             c30->translation[1] = 0.0f;
             c30->translation[0] = 50.0f;
             c30->translation[2] = 0.0f;
