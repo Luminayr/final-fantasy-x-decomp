@@ -903,11 +903,14 @@ retry:
                 func_01B11B78(fade);
             }
             {
+                /* DEBT(REG): Keep the header in a2 so a1 holds the resource index. */
+                register struct Oef2Hdr *resource asm("$6");
                 ResourceNodeInit *msg = &m60.h.a9;
                 msg->parent = &D_01B00F70;
                 msg->source = D_01B00D30;
                 m60.h.a9.target = base;
-                m60.h.a9.resource = D_01B00960;
+                resource = D_01B00960;
+                m60.h.a9.resource = resource;
                 msg->index = 3;
                 m60.h.a9.object = &D_01B0AB50[3];
             }
