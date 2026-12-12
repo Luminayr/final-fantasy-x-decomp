@@ -231,6 +231,7 @@ void func_01B0C000(ArgC000 *arg)
     ComponentTransformNode *p77b0 = &D_01B077B0[0];
     ComponentTransformNode *p7900 = &D_01B077B0[1];
     AnimationNode *p8cb0 = &D_01B08CB0[0];
+    AnimationNode *p8db0 = &D_01B08CB0[1];
     ComponentTransformNode *p7ba0 = &D_01B077B0[3];
     ComponentTransformNode *p7cf0 = &D_01B077B0[4];
     ParticleNode *p5120 = &D_01B05120;
@@ -468,27 +469,23 @@ retry:
         break;
     case 22:
         if (s7->w2C >= 20) {
+            P6Node *parent = &D_01B00CF0;
             Msg50 *m = &m50;
             m50.p.p0 = p72a0;
-            m->p.p4 = &D_01B00CF0;
+            m->p.p4 = parent;
             func_01B15578(m);
             p72a0->vec20[0] = 1.0f;
             p72a0->vec20[1] = 1.0f;
             p72a0->vec20[2] = 1.0f;
             p72a0->vec20[3] = 0.03f;
             m50.transform.object = p7900;
-            m->transform.parent = &D_01B00CF0;
+            m->transform.parent = parent;
             m->transform.componentData = D_01B00AB0;
             m50.transform.position = p7130;
             m50.transform.rotation = D_01B07750;
             m50.transform.scale = p72a0;
             func_01B16D98(&m->transform);
-            m->animation.transform = p7900;
-            m->animation.parent = &D_01B00D30;
-            m->animation.object = &D_01B08CB0[1];
-            m->animation.data = D_01B1C130;
-            m->animation.resource = D_01B1C15C;
-            m->animation.index = 7;
+            setup_animation(&m50, m, p8db0, p7900, 7);
             func_01B19D70(&m->animation);
             s7->w2C = 0;
             s7->state++;

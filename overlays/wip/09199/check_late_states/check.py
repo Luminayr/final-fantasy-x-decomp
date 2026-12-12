@@ -48,14 +48,18 @@ def main():
     print("Verified six resource setup and timer boundary cases")
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
-                                  (12, 53, 8), (40, 0, 3)):
+                                  (12, 53, 8), (22, 19, None), (22, 20, 7),
+                                  (40, 0, 3)):
         traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
                                     signals=signals, widths=setup)
                   for blob, length in ((raw, 6032), (linked, size))]
         assert traces[0] == traces[1], (state, timer)
         animations = [args for fn, args in traces[0][0] if fn == BASE + 0x19d70]
         assert [args[5] for args in animations] == ([] if program is None else [program])
-    print("Verified five animation setup and timer boundary cases")
+        if state == 22 and program == 7:
+            assert animations[0][:3] == (BASE + 0x8db0, BASE + 0xd30, BASE + 0x7900)
+            assert animations[0][4] == BASE + 0x1c130
+    print("Verified seven animation setup and timer boundary cases")
     cases = [(62, 7), (62, 8), (62, 30), (63, 29), (63, 30),
              (72, 1), (72, 2), (73, 89), (73, 90), (10000, 0),
              (999, 0x7fffffff), (999, 0xffffffff)]
