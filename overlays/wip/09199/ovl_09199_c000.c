@@ -798,9 +798,13 @@ retry:
     case 63:
         if (s7->w2C >= 30) {
             Msg50 *m = &m50;
+            /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+            register float step asm("$f2");
             initWhiteFade(p6f30);
+            orderWhiteFade(&m50.color, p6f30, &p6f30->target.a);
+            step = 1.0f / 30.0f;
             m50.color.transition = p6f30;
-            m->color.step = 1.0f / 30.0f;
+            m->color.step = step;
             m->color.repetitions = 1;
             func_01B106E0(&m->color);
             s7->state++;
@@ -862,9 +866,13 @@ retry:
     case 72:
         if (s7->w2C >= 2) {
             Msg50 *m = &m50;
+            /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+            register float step asm("$f2");
             initWhiteFadeOut(p6f30);
+            orderWhiteFade(&m50.color, p6f30, &p6f30->current.a);
+            step = 0.1f;
             m50.color.transition = p6f30;
-            m->color.step = 0.1f;
+            m->color.step = step;
             m->color.repetitions = 1;
             func_01B106E0(&m->color);
             s7->state++;

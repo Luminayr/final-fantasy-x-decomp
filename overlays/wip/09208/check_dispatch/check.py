@@ -417,10 +417,16 @@ def main():
             assert events[1] == (0x2dd0b0, (BASE + 0x88f0, OBJ + 64))
             assert counters == (71, 0, 1)
 
+    # Verify both white fades through the transition call and its delay slot.
+    for state, call in ((63, 1355), (72, 1504)):
+        start = ENTRY - BASE + (call - 20) * 4
+        assert raw[start:start + 88] == compiled[start:start + 88], state
+
     # Seed every channel so a missing zero store is visible at both fade boundaries.
     for state, threshold, node, colors in (
         (62, 8, 0x8c40, (64, 64, 64, 0, 128, 128, 128, 64, 1, 0.9)),
         (63, 30, 0x8d40, (255, 255, 255, 0, 255, 255, 255, 128)),
+        (72, 2, 0x8d40, (255, 255, 255, 128, 255, 255, 255, 0)),
     ):
         fields = tuple(range(node + 0x20, node + 0x40, 4))
         if state == 62:
@@ -440,6 +446,9 @@ def main():
                     (BASE + 0x12628, (BASE + node, 0, bits(1 / 29), bits(1 / 29))),
                 ]
                 assert counters == (63, 0, 1)
+            elif state == 72:
+                assert events[0] == (BASE + 0x128f8, (BASE + node, bits(0.1), 1))
+                assert counters == (73, 0, timer + 1)
             else:
                 assert events == [(BASE + 0x128f8, (BASE + node, bits(1 / 30), 1))]
                 assert counters == (64, 0, timer + 1)

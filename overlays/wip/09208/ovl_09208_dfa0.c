@@ -982,9 +982,13 @@ dispatch:
     check3F:
         if (frame >= 0x1E) {
             SceneCommand *message = &command;
+            /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+            register float step asm("$f2");
             initWhiteFade(color);
+            orderWhiteFade(&command.color, color, &color->target.a);
+            step = 1.0f / 30.0f;
             command.color.transition = color;
-            message->color.step = 1.0f / 30.0f;
+            message->color.step = step;
             message->color.repetitions = 1;
             func_01B128F8(&message->color);
             goto advanceState;
@@ -1057,17 +1061,14 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 2) {
             SceneCommand *message = &command;
-            command.color.repetitions = 1;
-            color->current.a = 128.0f;
+            /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
+            register float step asm("$f2");
+            initWhiteFadeOut(color);
+            orderWhiteFade(&command.color, color, &color->current.a);
+            step = 0.1f;
             command.color.transition = color;
-            command.color.step = 0.1f;
-            color->current.b = 255.0f;
-            color->current.g = 255.0f;
-            color->current.r = 255.0f;
-            color->target.b = 255.0f;
-            color->target.g = 255.0f;
-            color->target.a = 0.0f;
-            color->target.r = 255.0f;
+            message->color.step = step;
+            message->color.repetitions = 1;
             func_01B128F8(&message->color);
             func_001C5E90(D_01B00904, -5, 0);
             message->lightThreshold.fade.rate = 0.02f;

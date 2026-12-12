@@ -166,6 +166,10 @@ def main():
                                        signals=light_words, widths=widths)
             assert result[2] == expected, (state, timer, result[2])
     print("Verified shutdown light color and ambient factors at the frame 90 boundary")
+    # State 63 branches to the common call, while state 72 calls it directly.
+    for state, last in ((63, 1303), (72, 1434)):
+        start = ENTRY - BASE + (last - 20) * 4
+        assert raw[start:start + 88] == linked[start:start + 88], state
     color_words = tuple(range(0x6f50, 0x6f70, 4))
     for state, timer, alpha in ((63, 30, (0, 128)), (72, 2, (128, 0))):
         for blob, length in ((raw, 6032), (linked, size)):

@@ -700,10 +700,7 @@ retry:
                 /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
                 register float step asm("$f2");
                 initWhiteFade(p6f40);
-                /* DEBT(FAKE): The dummy pointer output orders target red before the real pointer store. */
-                asm("" : "+m"(p6f40->target.r), "=m"(m50.color.transition));
-                /* DEBT(FAKE): Repeat the dummy output to order alpha after red and before the pointer. */
-                asm("" : "+m"(p6f40->target.a), "=m"(m50.color.transition));
+                orderWhiteFade(&m50.color, p6f40, &p6f40->target.a);
                 step = 1.0f / 30.0f;
                 m50.color.transition = p6f40;
                 m->color.step = step;
@@ -775,10 +772,7 @@ retry:
                 /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
                 register float step asm("$f2");
                 initWhiteFadeOut(p6f40);
-                /* DEBT(FAKE): The dummy pointer output orders target red before the real pointer store. */
-                asm("" : "+m"(p6f40->target.r), "=m"(m50.color.transition));
-                /* DEBT(FAKE): Repeat the dummy output to order alpha after red and before the pointer. */
-                asm("" : "+m"(p6f40->current.a), "=m"(m50.color.transition));
+                orderWhiteFade(&m50.color, p6f40, &p6f40->current.a);
                 step = 0.1f;
                 m50.color.transition = p6f40;
                 m->color.step = step;

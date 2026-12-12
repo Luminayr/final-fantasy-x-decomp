@@ -55,4 +55,13 @@ static inline void initWhiteFadeOut(ColorTransition *color)
     color->target.a = 0.0f;
 }
 
+/* Preserve the store order shared by the scene controllers' white fades. */
+static inline void orderWhiteFade(ColorTransitionMessage *message, ColorTransition *color, float *alpha)
+{
+    /* DEBT(FAKE): The dummy pointer output orders target red before the real pointer store. */
+    asm("" : "+m"(color->target.r), "=m"(message->transition));
+    /* DEBT(FAKE): Repeat the dummy output to order alpha after red and before the pointer. */
+    asm("" : "+m"(*alpha), "=m"(message->transition));
+}
+
 #endif
