@@ -100,6 +100,25 @@ def main():
             assert [fn for fn, _ in calls[1:]] == [0x11cc8, 0x11bc0, 0x1adc8]
         else:
             assert next_state == state and calls == []
+    blur_fields = tuple(0x6e30 + off for off in (*range(0x20, 0x40, 4), 0x60, 0x64))
+    color_fields = tuple(range(0x6f50, 0x6f70, 4))
+    fade_out = (255, 255, 255, 128, 255, 255, 255, 0)
+    fade_in = (255, 255, 255, 0, 255, 255, 255, 128)
+    blur = (64, 64, 64, 0, 128, 128, 128, 64, 1, 0.9)
+    for state, threshold, values in ((32, 9, fade_out), (62, 8, blur),
+                                     (63, 30, fade_in), (72, 2, fade_out)):
+        fields = blur_fields if state == 62 else color_fields
+        for timer in (threshold - 1, threshold):
+            traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
+                                        signals=fields, widths=setup if state == 32 else widths)
+                      for blob, length in ((raw, 6032), (linked, size))]
+            assert traces[0] == traces[1], (state, timer)
+            expected = tuple(map(bits, values)) if timer == threshold else tuple(range(400, 400 + len(fields)))
+            assert traces[0][2] == expected, (state, timer)
+            if state == 62 and timer == threshold:
+                assert traces[0][0][0] == (BASE + 0xfd50, tuple(BASE + off for off in
+                                                             (0x6e30, 0xd30, 0x7360, 0xab0)))
+    print("Verified blur setup and all fade channels at four timer boundaries")
     # Verify both the timer transition and direct entry into the shutdown fade.
     # Seed the fourth color channel as well. Only RGB and the four ambient factors change.
     light_words = tuple(0x6d30 + offset for offset in (*range(0x30, 0x40, 4), *range(0x60, 0x70, 4)))

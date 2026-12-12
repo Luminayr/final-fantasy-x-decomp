@@ -1,7 +1,7 @@
 #include "../../particle_tracker.h"
 #include "../../model_light_fade.h"
 #include "../../color_transition.h"
-#include "../../color_and_scalar_fade.h"
+#include "../../blur_node.h"
 #include "../../character_node_init.h"
 #include "../../effect_character.h"
 #include "../../particle_node_init.h"
@@ -29,11 +29,6 @@ typedef struct {
     ObjC000 *obj;
 } ArgC000;
 
-typedef struct {
-    u8 pad00[0x20];
-    float vec20[4];
-} Node30;
-
 extern struct Oef2Hdr *D_01B00848;
 extern s32 D_01B00850;
 extern s32 D_01B00854;
@@ -42,7 +37,7 @@ extern u8 D_01B008B0[];
 extern s32 D_01B00904;
 extern u8 D_01B00A20[];
 extern u8 D_01B00A50[];
-extern u8 D_01B00AB0[];
+extern ComponentTransformNode D_01B00AB0;
 extern P6Node D_01B00CF0;
 extern ParticleNode D_01B00D30;
 struct Pool;
@@ -57,12 +52,12 @@ extern u8 D_01B05440[];
 extern SceneCharacterTransform D_01B06BD0;
 extern ModelLight D_01B06D30;
 extern u8 D_01B06DF0[];
-extern ColorAndScalarTarget D_01B06E30;
+extern BlurNode D_01B06E30;
 extern ColorTransition D_01B06F30;
 extern P5Chr D_01B06FF0;
 extern P5Chr D_01B07090;
 extern SceneTranslation D_01B07130[2];
-extern Node30 D_01B07270[9];
+extern P6Node30 D_01B07270[9];
 extern u8 D_01B07750[];
 extern ComponentTransformNode D_01B077B0[6];
 extern AnimationNode D_01B08CB0[6];
@@ -91,7 +86,7 @@ extern void func_01B0FAA0(void *);
 extern void func_01B0FB08(LinkedEffectInit *);
 extern void func_01B0FB78(LinkedEffectNode **);
 extern void func_01B0FCC8(LinkedEffectNode **);
-extern void func_01B0FD50(void *);
+extern void func_01B0FD50(BlurNodeInit *);
 extern void func_01B0FDD8(void *);
 extern void func_01B103A8(void *);
 extern void func_01B10410(ColorAndScalarFade *);
@@ -142,6 +137,7 @@ typedef union {
     CharacterNodeInit character;
     BonePositionMessage bonePosition;
     ColorTransitionMessage color;
+    BlurNodeInit blur;
     ColorAndScalarFade colorFade;
     ModelLightInit lightInit;
     LightFadeWithThreshold lightFade;
@@ -213,11 +209,11 @@ void func_01B0C000(ArgC000 *arg)
     P5Chr *mE8;
     P5Chr *mEC;
     SceneTaskLink *taskToUnlink;
-    Node30 *center = &D_01B07270[4];
-    Node30 *p73c0 = center + 3;
-    Node30 *p7270 = center - 4;
+    P6Node30 *center = &D_01B07270[4];
+    P6Node30 *p73c0 = center + 3;
+    P6Node30 *p7270 = center - 4;
     ModelLight *p6d30 = &D_01B06D30;
-    ColorAndScalarTarget *p6e30 = &D_01B06E30;
+    BlurNode *p6e30 = &D_01B06E30;
     ColorTransition *p6f30 = &D_01B06F30;
     SceneCharacterTransform *p6bd0 = &D_01B06BD0;
     u8 *scaleNode = D_01B00A50;
@@ -225,12 +221,12 @@ void func_01B0C000(ArgC000 *arg)
     SceneTranslation *p7130 = &D_01B07130[0];
     SceneTranslation *p7180 = &D_01B07130[1];
     ParticleTracker *p5280 = &D_01B05280;
-    Node30 *p72a0 = center - 3;
-    Node30 *p72d0 = center - 2;
-    Node30 *p7300 = center - 1;
-    Node30 *p7360 = center + 1;
-    Node30 *p7390 = center + 2;
-    Node30 *p73f0 = center + 4;
+    P6Node30 *p72a0 = center - 3;
+    P6Node30 *p72d0 = center - 2;
+    P6Node30 *p7300 = center - 1;
+    P6Node30 *p7360 = center + 1;
+    P6Node30 *p7390 = center + 2;
+    P6Node30 *p73f0 = center + 4;
     ComponentTransformNode *p77b0 = &D_01B077B0[0];
     ComponentTransformNode *p7900 = &D_01B077B0[1];
     AnimationNode *p8cb0 = &D_01B08CB0[0];
@@ -369,7 +365,7 @@ retry:
         func_01B0AFE8(&D_01B09DF8, p5120, p5180, p51e0, p5230, p5280);
         m->resource.index = 0;
         m->resource.parent = &D_01B00CF0;
-        m->resource.source = D_01B00AB0;
+        m->resource.source = &D_01B00AB0;
         m50.resource.resource = D_01B00848;
         m50.resource.object = &D_01B09AB0[0];
         m50.resource.target = center;
@@ -395,13 +391,13 @@ retry:
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
             m50.transform.object = p77b0;
-            m->transform.componentData = D_01B00AB0;
+            m->transform.componentData = &D_01B00AB0;
             m50.transform.parent = &D_01B00CF0;
             m50.transform.position = p7130;
-            p7270->vec20[0] = 1.0f;
-            p7270->vec20[1] = 1.0f;
-            p7270->vec20[2] = 1.0f;
-            p7270->vec20[3] = 0.08000000566244125f;
+            p7270->v.x = 1.0f;
+            p7270->v.y = 1.0f;
+            p7270->v.z = 1.0f;
+            p7270->v.w = 0.08000000566244125f;
             m50.transform.rotation = D_01B07750;
             m50.transform.scale = p7270;
             func_01B16D98(&m->transform);
@@ -416,20 +412,20 @@ retry:
             m50.p.p0 = p73c0;
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
-            p73c0->vec20[0] = 1.0f;
-            p73c0->vec20[1] = 1.0f;
-            p73c0->vec20[2] = 1.0f;
-            p73c0->vec20[3] = 0.05f;
+            p73c0->v.x = 1.0f;
+            p73c0->v.y = 1.0f;
+            p73c0->v.z = 1.0f;
+            p73c0->v.w = 0.05f;
             m50.p.p0 = p7390;
             m50.p.p4 = &D_01B00CF0;
             func_01B15578(m);
             m50.bonePosition.object = p7090;
             m50.bonePosition.bone = D_01B00854;
-            m50.bonePosition.position = p7390->vec20;
+            m50.bonePosition.position = &p7390->v.x;
             func_01B11618(&m->bonePosition);
             m50.transform.object = p7cf0;
-            m->transform.componentData = D_01B00AB0;
-            p7390->vec20[3] = 1.0f;
+            m->transform.componentData = &D_01B00AB0;
+            p7390->v.w = 1.0f;
             m50.transform.parent = &D_01B00CF0;
             m50.transform.position = p7390;
             m50.transform.rotation = D_01B07750;
@@ -448,11 +444,11 @@ retry:
             func_01B15578(m);
             m50.bonePosition.object = p7090;
             m50.bonePosition.bone = D_01B00850;
-            m50.bonePosition.position = p7360->vec20;
+            m50.bonePosition.position = &p7360->v.x;
             func_01B11618(&m->bonePosition);
-            p7360->vec20[3] = 1.0f;
+            p7360->v.w = 1.0f;
             m50.transform.object = p7ba0;
-            m->transform.componentData = D_01B00AB0;
+            m->transform.componentData = &D_01B00AB0;
             m50.transform.position = p7360;
             m->transform.parent = &D_01B00CF0;
             m->transform.rotation = D_01B07750;
@@ -486,13 +482,13 @@ retry:
             m50.p.p0 = p72a0;
             m->p.p4 = parent;
             func_01B15578(m);
-            p72a0->vec20[0] = 1.0f;
-            p72a0->vec20[1] = 1.0f;
-            p72a0->vec20[2] = 1.0f;
-            p72a0->vec20[3] = 0.03f;
+            p72a0->v.x = 1.0f;
+            p72a0->v.y = 1.0f;
+            p72a0->v.z = 1.0f;
+            p72a0->v.w = 0.03f;
             m50.transform.object = p7900;
             m->transform.parent = parent;
-            m->transform.componentData = D_01B00AB0;
+            m->transform.componentData = &D_01B00AB0;
             m50.transform.position = p7130;
             m50.transform.rotation = D_01B07750;
             m50.transform.scale = p72a0;
@@ -531,10 +527,7 @@ retry:
             m->p.p0 = p6f30;
             m->p.p4 = &D_01B00D30;
             func_01B10498(m);
-            p6f30->current.r = p6f30->current.g = p6f30->current.b = 255.0f;
-            p6f30->current.a = 128.0f;
-            p6f30->target.r = p6f30->target.g = p6f30->target.b = 255.0f;
-            p6f30->target.a = 0.0f;
+            initWhiteFadeOut(p6f30);
             m->color.transition = p6f30;
             m->color.step = 1.0f / 24.0f;
             m->color.repetitions = 1;
@@ -542,20 +535,20 @@ retry:
             m->p.p0 = p72d0;
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
-            func_002DD0B0(p72d0->vec20, &p7130->node.v);
+            func_002DD0B0(&p72d0->v.x, &p7130->node.v);
             m->p.p0 = p7300;
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
-            p7300->vec20[2] = 1.0f;
-            p7300->vec20[0] = 1.0f;
-            p7300->vec20[1] = 1.0f;
+            p7300->v.z = 1.0f;
+            p7300->v.x = 1.0f;
+            p7300->v.y = 1.0f;
             m->transform.object = p7a50;
             m->transform.position = p7130;
             m->transform.parent = &D_01B00CF0;
-            m->transform.componentData = D_01B00AB0;
+            m->transform.componentData = &D_01B00AB0;
             m->transform.rotation = D_01B07750;
             m->transform.scale = p7300;
-            p7300->vec20[3] = 0.048f;
+            p7300->v.w = 0.048f;
             func_01B16D98(&m->transform);
             m->animation.object = p8eb0;
             m50.animation.transform = p7a50;
@@ -564,10 +557,10 @@ retry:
             m->animation.index = 2;
             m->animation.parent = &D_01B00D30;
             func_01B19D70(&m->animation);
-            p73c0->vec20[0] = 1.0f;
-            p73c0->vec20[1] = 1.0f;
-            p73c0->vec20[2] = 1.0f;
-            p73c0->vec20[3] = 0.4f;
+            p73c0->v.x = 1.0f;
+            p73c0->v.y = 1.0f;
+            p73c0->v.z = 1.0f;
+            p73c0->v.w = 0.4f;
             p7ba0->position = p7130;
             m80 = p8fb0;
             func_01B19DC0(&m80);
@@ -579,7 +572,7 @@ retry:
             m->animation.index = 9;
             func_01B19D70(&m->animation);
             m->resource.parent = &D_01B00CF0;
-            m->resource.source = D_01B00AB0;
+            m->resource.source = &D_01B00AB0;
             m50.resource.target = p7130;
             m50.resource.resource = D_01B00848;
             m50.resource.index = 1;
@@ -604,12 +597,12 @@ retry:
         m50.p.p0 = p73f0;
         m->p.p4 = &D_01B00CF0;
         func_01B15578(m);
-        p73f0->vec20[0] = 1.0f;
-        p73f0->vec20[1] = 1.0f;
-        p73f0->vec20[2] = 1.0f;
-        p73f0->vec20[3] = 0.12f;
+        p73f0->v.x = 1.0f;
+        p73f0->v.y = 1.0f;
+        p73f0->v.z = 1.0f;
+        p73f0->v.w = 0.12f;
         m50.transform.object = p7e40;
-        m->transform.componentData = D_01B00AB0;
+        m->transform.componentData = &D_01B00AB0;
         m50.transform.parent = &D_01B00CF0;
         m50.transform.position = p6df0;
         m50.transform.rotation = D_01B07750;
@@ -656,10 +649,10 @@ retry:
         /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
         do {
             D_01B09E40.state = 410;
-            p7270->vec20[0] = 1.0f;
-            p7270->vec20[2] = 1.0f;
-            p7270->vec20[3] = 0.0385f;
-            p7270->vec20[1] = 1.0f;
+            p7270->v.x = 1.0f;
+            p7270->v.z = 1.0f;
+            p7270->v.w = 0.0385f;
+            p7270->v.y = 1.0f;
         } while (0);
         m84 = p8cb0;
         func_01B19DC0(&m84);
@@ -673,7 +666,7 @@ retry:
             m->animation.index = 4;
             func_01B19D70(&m->animation);
             m->resource.parent = &D_01B00CF0;
-            m->resource.source = D_01B00AB0;
+            m->resource.source = &D_01B00AB0;
             m50.resource.resource = D_01B00848;
             m50.resource.target = p7130;
             m->resource.index = 2;
@@ -688,18 +681,18 @@ retry:
         break;
     }
     case 52:
-        if (p7300->vec20[3] > 0.03f) {
-            p7300->vec20[3] -= 0.001f;
+        if (p7300->v.w > 0.03f) {
+            p7300->v.w -= 0.001f;
         }
         if (s7->w2C >= 67) {
             Msg50 *m = &m50;
             D_01B09E40.state = 400;
             D_01B09DC0.state = 60;
             D_01B09DF8.state = 30;
-            p73c0->vec20[0] = 1.0f;
-            p73c0->vec20[1] = 1.0f;
-            p73c0->vec20[2] = 1.0f;
-            p73c0->vec20[3] = 0.044999998062849045f;
+            p73c0->v.x = 1.0f;
+            p73c0->v.y = 1.0f;
+            p73c0->v.z = 1.0f;
+            p73c0->v.w = 0.044999998062849045f;
             p7cf0->position = p5280;
             m88 = p90b0;
             func_01B19DC0(&m88);
@@ -716,7 +709,7 @@ retry:
                 /* DEBT(REG): Keep the node in s1 for reuse by the countdown call. */
                 register ResourceNode *object asm("$17") = &D_01B09AB0[4];
                 m->resource.parent = &D_01B00CF0;
-                m->resource.source = D_01B00AB0;
+                m->resource.source = &D_01B00AB0;
                 m50.resource.target = p5280;
                 m50.resource.resource = D_01B00848;
                 m->resource.index = index;
@@ -747,11 +740,11 @@ retry:
         s7->state = 61;
         /* fallthrough */
     case 61: {
-        p73c0->vec20[0] = 1.0f;
-        p73c0->vec20[1] = 1.0f;
-        p73c0->vec20[2] = 1.0f;
-        p73c0->vec20[3] = 0.28f;
-        func_002DD0B0(p7360->vec20, p5280->position);
+        p73c0->v.x = 1.0f;
+        p73c0->v.y = 1.0f;
+        p73c0->v.z = 1.0f;
+        p73c0->v.w = 0.28f;
+        func_002DD0B0(&p7360->v.x, p5280->position);
         p7ba0->position = p7360;
         m9C = p8fb0;
         func_01B19DC0(&m9C);
@@ -782,21 +775,16 @@ retry:
     case 62:
         if (s7->w2C >= 8) {
             Msg50 *m = &m50;
-            m50.p.p8 = p7360;
-            m->p.p4 = &D_01B00D30;
-            m->p.pC = D_01B00AB0;
-            m->p.p0 = p6e30;
-            func_01B0FD50(m);
-            p6e30->channels.currentColor[0] = p6e30->channels.currentColor[1] = p6e30->channels.currentColor[2] = 64.0f;
-            p6e30->channels.currentColor[3] = 0.0f;
-            p6e30->channels.targetColor[0] = p6e30->channels.targetColor[1] = p6e30->channels.targetColor[2] = 128.0f;
-            p6e30->channels.targetColor[3] = 64.0f;
-            p6e30->channels.currentScalar = 1.0f;
-            p6e30->channels.targetScalar = 0.9f;
+            m50.blur.position = p7360;
+            m->blur.parent = &D_01B00D30;
+            m->blur.transform = &D_01B00AB0;
+            m->blur.object = p6e30;
+            func_01B0FD50(&m->blur);
+            initBlurFade(p6e30);
             m->colorFade.object = p6e30;
-            m->colorFade.mode = 0;
+            m50.colorFade.scalarRate = 1.0f / 29.0f;
+            m50.colorFade.mode = 0;
             m->colorFade.colorRate = 1.0f / 29.0f;
-            m->colorFade.scalarRate = 1.0f / 29.0f;
             func_01B10410(&m->colorFade);
             s7->w2C = 0;
             s7->state++;
@@ -805,10 +793,7 @@ retry:
     case 63:
         if (s7->w2C >= 30) {
             Msg50 *m = &m50;
-            p6f30->current.r = p6f30->current.g = p6f30->current.b = 255.0f;
-            p6f30->current.a = 0.0f;
-            p6f30->target.a = 128.0f;
-            p6f30->target.r = p6f30->target.g = p6f30->target.b = 255.0f;
+            initWhiteFade(p6f30);
             m50.color.transition = p6f30;
             m->color.step = 1.0f / 30.0f;
             m->color.repetitions = 1;
@@ -872,10 +857,7 @@ retry:
     case 72:
         if (s7->w2C >= 2) {
             Msg50 *m = &m50;
-            p6f30->current.r = p6f30->current.g = p6f30->current.b = 255.0f;
-            p6f30->current.a = 128.0f;
-            p6f30->target.r = p6f30->target.g = p6f30->target.b = 255.0f;
-            p6f30->target.a = 0.0f;
+            initWhiteFadeOut(p6f30);
             m50.color.transition = p6f30;
             m->color.step = 0.1f;
             m->color.repetitions = 1;
