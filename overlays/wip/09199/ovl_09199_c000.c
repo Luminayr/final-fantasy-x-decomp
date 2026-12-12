@@ -790,13 +790,14 @@ retry:
             Msg50 *m = &m50;
             {
                 /* DEBT(REG): Keep the program table in a2 until the resource store. */
-                register AnimationPrograms *programs asm("$6") = D_01B1C15C;
+                /* DEBT(ORDER): Load the program table before storing the parent pointer. */
+                register AnimationPrograms *programs asm("$6") = *(void *volatile *)&D_01B1C15C;
                 /* DEBT(REG): Keep the data pointer in a1 before reusing a1 for the transform. */
                 register void *data asm("$5") = D_01B1C130;
                 m50.animation.object = p8fb0;
-                m->animation.parent = &D_01B00D30;
-                m->animation.resource = programs;
-                m50.animation.data = data;
+                *(void *volatile *)&m->animation.parent = &D_01B00D30;
+                m50.animation.resource = programs;
+                m->animation.data = data;
                 m50.animation.transform = p7ba0;
                 m50.animation.index = 0;
                 func_01B19D70(&m->animation);
