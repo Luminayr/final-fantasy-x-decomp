@@ -37,7 +37,10 @@ def main():
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
     # State 32 prepares programs 2 and 9 before starting the resource.
     start = 0xc000 + 791 * 4
-    assert raw[start:start + 220] == linked[start:start + 220]
+    assert raw[start:start + 232] == linked[start:start + 232]
+    # The countdown and state transition follow the resource call delay slot.
+    start = 0xc000 + 852 * 4
+    assert raw[start:start + 144] == linked[start:start + 144]
     # State 40 transform tail through the state 51 resource target store.
     start = 0xc000 + 898 * 4
     assert raw[start:start + 500] == linked[start:start + 500]
