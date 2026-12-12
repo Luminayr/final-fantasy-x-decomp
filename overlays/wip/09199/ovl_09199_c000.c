@@ -647,16 +647,25 @@ retry:
         /* fallthrough */
     case 51: {
         func_0014D3F0(7, 1, func_002B49A0(D_01B00848, 5, 0));
-        /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
-        do {
-            D_01B09E40.state = 410;
-            p7270->v.x = 1.0f;
-            p7270->v.z = 1.0f;
-            p7270->v.w = 0.0385f;
-            p7270->v.y = 1.0f;
-        } while (0);
-        m84 = p8cb0;
-        func_01B19DC0(&m84);
+        /* DEBT(FAKE): Reserve s1 for resource setup so the header base stays in s2. */
+        asm volatile("" ::: "$17");
+        {
+            /* DEBT(REG): Keep the stop argument in a0 while updating the scale. */
+            register void **stop asm("$4");
+            /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
+            do {
+                stop = &m84;
+                /* DEBT(ORDER): Establish the argument address before filling the stop request. */
+                asm("" : "+r"(stop));
+                D_01B09E40.state = 410;
+                p7270->v.x = 1.0f;
+                p7270->v.y = 1.0f;
+                p7270->v.z = 1.0f;
+                p7270->v.w = 0.0385f;
+                m84 = p8cb0;
+            } while (0);
+            func_01B19DC0(stop);
+        }
         {
             Msg50 *m = &m50;
             prepareRestart(&m50.animation, &m->animation, p8cb0, p77b0,
