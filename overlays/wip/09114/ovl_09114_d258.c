@@ -355,6 +355,7 @@ void ovl_09114_d258(ArgD258 *update)
     register AnimationNode *p62d0 __asm__("$21");
     /* DEBT(REG): Keep the transform in s6 through the state 71 setup. */
     register ComponentTransformNode *p5f30 __asm__("$22");
+    AnimationNode *slot7;
     ObjD258 *s8;
     ComponentTransformNode *p5600;
     u8 *p44f0;
@@ -379,6 +380,7 @@ void ovl_09114_d258(ArgD258 *update)
     p5600 = &D_01B05210[3];
     p5f30 = p5600 + 7;
     p44f0 = D_01B044F0;
+    slot7 = &D_01B061D0[7];
     p4af0 = &D_01B04AF0;
     p4b90 = &D_01B04B90;
     p4cd0 = &D_01B04C80[1];
@@ -1077,7 +1079,7 @@ retry:
                 func_01B197B8(&m->component);
                 p5f30->state = 1;
                 ((AnimationNodeInit *)&m60)->resource = D_01B1EB7C;
-                m60.particle.object = &D_01B061D0[7];
+                m60.particle.object = slot7;
                 ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
                 ((AnimationNodeInit *)&m60)->transform = p5f30;
                 ((AnimationNodeInit *)m)->data = D_01B1EB50;
@@ -1248,10 +1250,14 @@ retry:
         func_01B1C8E8(&mA4);
         mA8 = p62d0;
         func_01B1C7E0(&mA8);
-        mAC = &D_01B061D0[7];
+        mAC = slot7;
         func_01B1C8E8(&mAC);
-        mB0 = &D_01B061D0[7];
-        func_01B1C7E0(&mB0);
+        {
+            /* DEBT(REG): Reload slot 7 in v0 after the first release call. */
+            register AnimationNode *node asm("$2") = &D_01B061D0[7];
+            mB0 = node;
+            func_01B1C7E0(&mB0);
+        }
         mB4 = &D_01B061D0[4];
         func_01B1C8E8(&mB4);
         mB8 = &D_01B061D0[4];
@@ -1264,14 +1270,23 @@ retry:
         D_01B00FF0.v.y = 0.0f;
         D_01B00FF0.v.z = 30.0f;
         func_001CE050(D_01B00B90, 0xDF);
-        Ch_MotionSetHokan(p4af0->chr, 0);
-        mC4 = p4af0;
+        Ch_MotionSetHokan(D_01B04AF0.chr, 0);
+        {
+            /* DEBT(REG): Reuse a0 for the actor before passing the message address. */
+            register P5Chr *actor asm("$4") = p4af0;
+            /* DEBT(ORDER): Finish forming the actor address before filling the message. */
+            asm("" : "+r"(actor));
+            mC4 = actor;
+        }
         func_01B13648(&mC4);
-        p4f70->v.x = -10.0f;
-        p4f70->v.z = -60.0f;
-        p4f70->v.w = 1.0f;
-        p51b0->v.x = 0;
-        p4f70->v.y = 0.0f;
+        {
+            P6Node30 *position = &D_01B04DC0[9];
+            position->v.x = -10.0f;
+            position->v.z = -60.0f;
+            position->v.w = 1.0f;
+            p51b0->v.x = 0;
+            position->v.y = 0.0f;
+        }
         func_001CE050(D_01B00B84, 0xB3);
         Ch_MotionSetHokan(p4b90->chr, 0);
         s8->stateFrames = 0;

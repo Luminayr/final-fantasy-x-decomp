@@ -59,6 +59,27 @@ def check(retail, linked, length, state, timer, ready, z_step, y_step):
     assert before[6] == tuple(bits(v) for v in (z_step, y_step, x, y, z, w)) + (signal,)
 
 
+def check_release(retail, linked, length):
+    release = ((0x1c8e8, 0x62d0), (0x1c7e0, 0x62d0),
+               (0x1c8e8, 0x68d0), (0x1c7e0, 0x68d0),
+               (0x1c8e8, 0x65d0), (0x1c7e0, 0x65d0),
+               (0x11c78, 0x4510), (0x11a98, 0x4510), (0x13648, 0x4af0))
+    widths = {BASE + fn: 1 for fn, _ in release}
+    words = (POSITION, POSITION + 4, POSITION + 8, POSITION + 12,
+             BASE + 0x51d0, BASE + 0x1010, BASE + 0x1014, BASE + 0x1018)
+    args = dict(state=91, timer=37, message_sizes=widths, observed_words=words,
+                initial_words={address: bits(4.5) for address in words})
+    before = fixtures.trace_state(retail, code_size=8224, **args)
+    assert before == fixtures.trace_state(linked, code_size=length, **args)
+    messages, calls, state, timer, frames, _, values = before
+    assert [(fn, payload) for fn, _, payload in messages] == [
+        (BASE + fn, (BASE + node,)) for fn, node in release]
+    assert calls == [BASE + fn for fn, _ in release[:8]] + [
+        0x1ce050, 0x110a88, BASE + 0x13648, 0x1ce050, 0x110a88]
+    assert values == tuple(map(bits, (-10, 0, -60, 1, 0, 0, 0, 30)))
+    assert (state, timer, frames) == (92, 1, 0)
+
+
 def check_color_gate(retail, linked, length, state, timer, ready):
     widths = {BASE + 0x121d0: 4, BASE + 0x12890: 4, BASE + 0x12918: 2, BASE + 0x12b20: 3}
     obj = BASE + (0x42b0 if state == 32 else 0x4a30)
@@ -97,6 +118,11 @@ if __name__ == "__main__":
         code = fixtures.rebuild(Path(name))
     linked = bytearray(retail)
     linked[ENTRY-BASE:ENTRY-BASE+len(code)] = code
+    # State 91 releases slots 1, 7 and 4, detaches the effect and starts motion 0xDF.
+    start = ENTRY - BASE + 1643 * 4
+    assert retail[start:start + 168] in code
+    check_release(retail, linked, len(code))
+    print("State 91 release messages, motion calls and coordinates match retail")
     count = 0
     for state, timers in {72: (111, 112, 115, 116), 73: (-1, 115, 116), 80: (0, 24),
                           81: (0, 29), 103: (11, 12, 13), 104: (29, 30, 31)}.items():
