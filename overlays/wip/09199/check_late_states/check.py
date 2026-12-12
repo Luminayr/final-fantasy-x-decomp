@@ -38,9 +38,9 @@ def main():
     # State 32 prepares programs 2 and 9 before starting the resource.
     start = 0xc000 + 791 * 4
     assert raw[start:start + 220] == linked[start:start + 220]
-    # State 51 sets the scale and stops slot 0 before restarting it with program 4.
-    start = 0xc000 + 980 * 4
-    assert raw[start:start + 128] == linked[start:start + 128]
+    # State 40 transform tail through the state 51 animation restart.
+    start = 0xc000 + 898 * 4
+    assert raw[start:start + 460] == linked[start:start + 460]
     # State 51 countdown through the state 52 scale, stop and animation restart.
     start = 0xc000 + 1027 * 4
     assert raw[start:start + 316] == linked[start:start + 316]

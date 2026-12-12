@@ -685,14 +685,14 @@ retry:
         /* DEBT(FAKE): Reserve s1 for resource setup so the header base stays in s2. */
         asm volatile("" ::: "$17");
         {
-            /* DEBT(REG): Keep the stop argument in a0 while updating the scale. */
-            register void **stop asm("$4");
+            void **stop;
             /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
             do {
-                stop = &m84;
-                /* DEBT(ORDER): Establish the argument address before filling the stop request. */
-                asm("" : "+r"(stop));
                 D_01B09E40.state = 410;
+                stop = &m84;
+                /* DEBT(FAKE): The empty output delays the stop argument until after the
+                   signal setup. The node assignment below supplies the actual value. */
+                asm("" : "=m"(m84), "+r"(stop));
                 p7270->v.x = 1.0f;
                 p7270->v.y = 1.0f;
                 p7270->v.z = 1.0f;
