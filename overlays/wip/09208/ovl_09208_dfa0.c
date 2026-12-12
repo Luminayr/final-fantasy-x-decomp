@@ -852,8 +852,12 @@ dispatch:
             goto advanceState;
         }
         break;
-    case 0x35:
-        if (D_01B07080[0].tracker.flags & 1) {
+    case 0x35: {
+        /* DEBT(REG): Use v1 as the tracker base for the flags load at offset 0x38. */
+        register ScenePositionEffect *effect asm("$3") = &D_01B07080[0];
+        /* DEBT(ORDER): Materialize the effect address before testing the tracker flags. */
+        asm("" : "+r"(effect));
+        if (effect->tracker.flags & 1) {
             m7C = particleObject4;
             func_01B1C0E0(&m7C);
             m80 = particleObject4;
@@ -867,6 +871,7 @@ dispatch:
         }
         frame = object->stateFrames;
         break;
+    }
     case 0x3C:
         object->state = 0x3DU;
         /* fall through */
@@ -925,20 +930,21 @@ dispatch:
             message->blurInit.transform = (ComponentTransformNode *)&D_01B00AB0;
             command.blurInit.object = blur;
             func_01B11F68(&message->blurInit);
-            D_01B08C40.fade.currentScalar = 1.0f;
-            D_01B08C40.fade.targetScalar = 0.9f;
-            message->colorAndScalar.scalarRate = 1.0f / 29.0f;
-            D_01B08C40.fade.currentColor[2] = 64.0f;
-            D_01B08C40.fade.currentColor[1] = 64.0f;
-            D_01B08C40.fade.currentColor[0] = 64.0f;
-            D_01B08C40.fade.currentColor[3] = 0.0f;
-            D_01B08C40.fade.targetColor[2] = 128.0f;
-            D_01B08C40.fade.targetColor[1] = 128.0f;
-            D_01B08C40.fade.targetColor[0] = 128.0f;
-            command.colorAndScalar.object = blur;
-            D_01B08C40.fade.targetColor[3] = 64.0f;
-            command.colorAndScalar.mode = 0;
-            command.colorAndScalar.colorRate = 1.0f / 29.0f;
+            {
+                BlurNode *node = &D_01B08C40;
+                node->fade.currentColor[0] = node->fade.currentColor[1] = node->fade.currentColor[2] = 64.0f;
+                node->fade.currentColor[3] = 0.0f;
+                node->fade.targetColor[0] = node->fade.targetColor[1] = node->fade.targetColor[2] = 128.0f;
+                node->fade.targetColor[3] = 64.0f;
+                node->fade.currentScalar = 1.0f;
+                node->fade.targetScalar = 0.9f;
+                /* DEBT(ORDER): Schedule the target color stores before the fade message is complete. */
+                asm("" : "+m"(node->fade.targetColor));
+                command.colorAndScalar.object = node;
+                command.colorAndScalar.colorRate = 1.0f / 29.0f;
+                command.colorAndScalar.mode = 0;
+                message->colorAndScalar.scalarRate = 1.0f / 29.0f;
+            }
             func_01B12628(&message->colorAndScalar);
             frame = 0;
             object->stateFrames = 0;
@@ -951,17 +957,17 @@ dispatch:
     check3F:
         if (frame >= 0x1E) {
             SceneCommand *message = &command;
-            message->color.repetitions = 1;
-            color->target.a = 128.0f;
-            command.color.transition = color;
-            command.color.step = 1.0f / 30.0f;
             color->current.b = 255.0f;
+            color->target.a = 128.0f;
             color->current.g = 255.0f;
             color->current.r = 255.0f;
             color->current.a = 0.0f;
             color->target.b = 255.0f;
             color->target.g = 255.0f;
             color->target.r = 255.0f;
+            command.color.transition = color;
+            message->color.step = 1.0f / 30.0f;
+            message->color.repetitions = 1;
             func_01B128F8(&message->color);
             goto advanceState;
         }
@@ -970,7 +976,11 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 0x3A) {
             MsSetChrPos(D_01B00910, object->position);
-            func_002DD0B0(D_01B07240.position, object->savedVector);
+            {
+                /* DEBT(REG): Keep the source base in v1 for the position offset in the call delay slot. */
+                register ScenePositionSource *source asm("$3") = &D_01B07240;
+                func_002DD0B0(source->position, object->savedVector);
+            }
             object->state = 0x46U;
             goto dispatch;
         }

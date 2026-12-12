@@ -42,7 +42,7 @@ WIDTH = {0x13d38: 4, 0x16ad8: 2, 0x16c08: 3, 0xfed8: 3, 0x1a868: 5, 0x17c60: 3, 
 # Setup messages are recorded as words. Teardown callbacks take one object pointer.
 WIDTH.update({0x126b0: 2, 0x11f68: 4, 0x128a8: 3, 0x128f8: 3, 0x12628: 4, 0x16ce8: 4})
 WIDTH.update(dict.fromkeys((0x125c0, 0x11ff0, 0x1c0e0, 0x1bfd8, 0xfe70, 0xfd48,
-                            0x11cb8, 0x11ad0, 0x11ee0, 0x11d90), 1))
+                            0x11cb8, 0x11ad0, 0x11ee0, 0x11d90, 0x190a8, 0x19000), 1))
 
 
 
@@ -338,6 +338,57 @@ def main():
             (BASE + 0x1b718, (BASE + 0xb968, BASE + 0xcf0, BASE + 0x99b0, BASE + 0xa20, 0x880000, 3)),
             (BASE + 0x1b6e0, (BASE + 0xb968, 0)),
         ]
+
+    # Only bit zero of the first tracker releases particle slot 4 and its transform.
+    for flags in (0, 1, 2, 3):
+        outcomes = []
+        for image, length in ((raw, 6328), (compiled, size)):
+            data = bytearray(image)
+            struct.pack_into('<I', data, 0x70b8, flags)
+            outcomes.append(trace(data, length, 53, 4))
+        assert outcomes[0] == outcomes[1]
+        events, counters, *_ = outcomes[0]
+        if flags & 1:
+            assert events[:4] == [(BASE + fn, (BASE + obj,)) for fn, obj in (
+                (0x1c0e0, 0xaec0), (0x1bfd8, 0xaec0), (0x190a8, 0x9b00), (0x19000, 0x9b00))]
+            assert counters == (62, 0, 1)
+        else:
+            assert not events and counters == (53, 0, 5)
+
+    for timer in (57, 58, 59):
+        events, counters, *_ = compare(64, timer)
+        if timer < 58:
+            assert not events and counters == (64, 0, 58)
+        else:
+            assert events[1] == (0x2dd0b0, (BASE + 0x88f0, OBJ + 64))
+            assert counters == (71, 0, 1)
+
+    # Seed every channel so a missing zero store is visible at both fade boundaries.
+    for state, threshold, node, colors in (
+        (62, 8, 0x8c40, (64, 64, 64, 0, 128, 128, 128, 64, 1, 0.9)),
+        (63, 30, 0x8d40, (255, 255, 255, 0, 255, 255, 255, 128)),
+    ):
+        fields = tuple(range(node + 0x20, node + 0x40, 4))
+        if state == 62:
+            fields += (node + 0x60, node + 0x64)
+        for timer in (threshold - 1, threshold, threshold + 1):
+            original = trace(raw, 6328, state, timer, signals=fields)
+            assert trace(compiled, size, state, timer, signals=fields) == original
+            events, counters, values, *_ = original
+            if timer < threshold:
+                assert not events and counters == (state, 0, threshold)
+                assert values == tuple(range(400, 400 + len(fields)))
+                continue
+            assert values == tuple(map(bits, colors))
+            if state == 62:
+                assert events == [
+                    (BASE + 0x11f68, (BASE + node, BASE + 0xd30, BASE + 0x9170, BASE + 0xab0)),
+                    (BASE + 0x12628, (BASE + node, 0, bits(1 / 29), bits(1 / 29))),
+                ]
+                assert counters == (63, 0, 1)
+            else:
+                assert events == [(BASE + 0x128f8, (BASE + node, bits(1 / 30), 1))]
+                assert counters == (64, 0, timer + 1)
 
     for state, threshold in ((21,15), (31,5), (41,30), (42,50), (43,70), (73,50)):
         for timer in (threshold-1, threshold, threshold+1):
