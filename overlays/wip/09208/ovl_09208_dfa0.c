@@ -811,20 +811,24 @@ dispatch:
     case 0x29:
         frame = object->stateFrames;
         if (frame >= 0x1E) {
-            int signal = 0xC8;
-            /* DEBT(FAKE): Reserve v0 so v1 carries the signal and a0 holds the address. */
-            asm("" : "+r"(signal) : : "$2");
-            D_01B0BC50.state = signal;
+            /* DEBT(REG): Form the controller address in a0 before loading its signal. */
+            register CompanionController *dst asm("$4") = &D_01B0BC50;
+            /* DEBT(REG): Hold the new controller state in v1 until the store. */
+            register int signal asm("$3") = 0xC8;
+
+            dst->state = signal;
             goto advanceState;
         }
         break;
     case 0x2A:
         frame = object->stateFrames;
         if (frame >= 0x32) {
-            int signal = 0x32;
-            /* DEBT(FAKE): Reserve v0 so v1 carries the signal and a0 holds the address. */
-            asm("" : "+r"(signal) : : "$2");
-            D_01B0B9D8.state = signal;
+            /* DEBT(REG): Form the controller address in a0 before loading its signal. */
+            register CharacterController *dst asm("$4") = &D_01B0B9D8;
+            /* DEBT(REG): Hold the new controller state in v1 until the store. */
+            register int signal asm("$3") = 0x32;
+
+            dst->state = signal;
             goto advanceState;
         }
         break;
@@ -885,9 +889,12 @@ dispatch:
                 /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
                 asm("" : "+r"(source));
                 message->source = source;
+                /* DEBT(ORDER): Keep the header in a2 until the program index is ready. */
+                asm("" : "+r"(resource) : "r"(index));
                 command.resource.target = translation0;
-                /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
-                asm("" : "+m"(command.resource.target) : "r"(hold), "r"(index));
+                /* DEBT(FAKE): End the dummy a0 range and delay the header store until the
+                 * target is written. The next assignment supplies the actual header. */
+                asm("" : "+m"(command.resource.target), "=m"(command.resource.resource) : "r"(hold), "r"(index));
                 command.resource.resource = resource;
                 message->index = index;
                 {
@@ -1036,15 +1043,14 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 8) {
             SceneCommand *message = &command;
+            /* DEBT(ORDER): Recompute the blur pointer here so setup and fade share the same base. */
+            blur = &D_01B08C40;
             command.blurInit.position = (BlurPositionNode *)vectorNode1;
             message->blurInit.parent = &D_01B00D30;
             message->blurInit.transform = (ComponentTransformNode *)&D_01B00AB0;
             command.blurInit.object = blur;
             func_01B11F68(&message->blurInit);
-            {
-                BlurNode *node = &D_01B08C40;
-                START_BLUR_FADE_29(command, message, colorAndScalar, node, func_01B12628);
-            }
+            START_BLUR_FADE_29(command, message, colorAndScalar, blur, func_01B12628);
             frame = 0;
             object->stateFrames = 0;
             object->state = (u32)(object->state + 1);
@@ -1072,9 +1078,8 @@ dispatch:
         if (frame >= 0x3A) {
             MsSetChrPos(D_01B00910, object->position);
             {
-                /* DEBT(REG): Keep the source base in v1 for the position offset in the call delay slot. */
-                register ScenePositionSource *source asm("$3") = &D_01B07240;
-                func_002DD0B0(source->position, object->savedVector);
+                float *saved = object->savedVector;
+                func_002DD0B0(source7240->position, saved);
             }
             object->state = 0x46U;
             goto dispatch;

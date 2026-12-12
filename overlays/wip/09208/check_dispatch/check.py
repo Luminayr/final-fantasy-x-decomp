@@ -377,20 +377,18 @@ def main():
             (BASE + 0x1bf88, (BASE + 0xadc0, BASE + 0xd30, BASE + 0x99b0, 0x880800, BASE + 0x1e340, 9)),
         ]
 
+    # From the last slot 5 transform arguments through both signals, particle restarts,
+    # blur and white fades, position restore, shutdown and return.
+    start = ENTRY - BASE + 944 * 4
+    assert size == 6328
+    assert raw[start:ENTRY - BASE + size] == compiled[start:ENTRY - BASE + size]
+
     # State 51 starts slot 0 with program 4, then starts resource 2 without a delay.
-    start = ENTRY - BASE + 992 * 4
-    end = ENTRY - BASE + 1071 * 4
-    assert raw[start:end] == compiled[start:end]
     events = compare(51, 0)[0]
     assert events[-2:] == [
         (BASE + 0x1b718, (BASE + 0xb930, BASE + 0xcf0, BASE + 0xab0, BASE + 0x8f40, 0x880000, 2)),
         (BASE + 0x1b6e0, (BASE + 0xb930, 0)),
     ]
-
-    # State 51 resource node through both restarts and the state 62 blur setup.
-    start = ENTRY - BASE + 1073 * 4
-    end = ENTRY - BASE + 1297 * 4
-    assert raw[start:end] == compiled[start:end]
 
     # State 52 waits until frame 67 before switching to particle program 6.
     for state, timer, slot, program in ((40, 0, 5, 3), (51, 0, 0, 4), (52, 67, 4, 6), (52, 68, 4, 6)):
@@ -462,16 +460,6 @@ def main():
         else:
             assert events[1] == (0x2dd0b0, (BASE + 0x88f0, OBJ + 64))
             assert counters == (71, 0, 1)
-
-    # Check the blur fade setup, the rate in the call delay slot and the fallthrough to state 63.
-    start = ENTRY - BASE + 1301 * 4
-    end = ENTRY - BASE + 1357 * 4
-    assert raw[start:end] == compiled[start:end]
-
-    # From the state 64 position copy through the final fade, shutdown and return.
-    start = ENTRY - BASE + 1369 * 4
-    assert size == 6328
-    assert raw[start:ENTRY - BASE + size] == compiled[start:ENTRY - BASE + size]
 
     # Verify both white fades through the transition call and its delay slot.
     for state, call in ((63, 1355), (72, 1504)):
