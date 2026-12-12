@@ -827,14 +827,20 @@ retry:
             ((ComponentTransformInit *)&m60)->position = base;
             ((ComponentTransformInit *)&m60)->rotation = rot;
             func_01B197B8(&m->component);
-            eb50 = D_01B1EB50;
-            m60.particle.resource = D_01B1EB7C;
-            ((AnimationNodeInit *)m)->index = 6;
-            xf->state = 1;
-            ((AnimationNodeInit *)&m60)->object = particle;
-            ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
-            m60.particle.transform = xf;
-            ((AnimationNodeInit *)m)->data = eb50;
+            {
+                /* DEBT(REG): Keep program 6 in v0 while loading the table into v1. */
+                register int index asm("$2") = 6;
+                AnimationPrograms *programs = D_01B1EB7C;
+                eb50 = D_01B1EB50;
+                m60.particle.resource = programs;
+                m->particle.index = index;
+                /* DEBT(ORDER): Activate the transform before storing the particle pointer. */
+                *(volatile u8 *)&xf->state = 1;
+                *(AnimationNode *volatile *)&m60.particle.object = particle;
+                ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
+                m60.particle.transform = xf;
+                m->particle.data = eb50;
+            }
             func_01B1C790(&m->particle);
             ((Msg_p *)&m60)->p0 = scale2;
             ((Msg_p *)m)->p4 = f70;
@@ -850,13 +856,19 @@ retry:
             ((ComponentTransformInit *)&m60)->position = pos4610;
             ((ComponentTransformInit *)m)->rotation = D_01B00D00;
             func_01B197B8(&m->component);
-            m60.particle.object = &D_01B065D0;
-            ((AnimationNodeInit *)&m60)->resource = D_01B1EB7C;
-            m60.particle.transform = xf6;
-            m->particle.index = 3;
-            xf6->state = 1;
-            m->particle.data = eb50;
-            m->particle.parent = &D_01B00FB0;
+            {
+                /* DEBT(REG): Reuse a0 for slot 4 before passing the message address. */
+                register AnimationNode *node asm("$4") = &D_01B065D0;
+                /* DEBT(REG): Load the program table into v0 before reusing it for the parent. */
+                register AnimationPrograms *programs asm("$2") = D_01B1EB7C;
+                m60.particle.object = node;
+                ((AnimationNodeInit *)&m60)->resource = programs;
+                m60.particle.transform = xf6;
+                m->particle.index = 3;
+                xf6->state = 1;
+                m->particle.data = eb50;
+                m->particle.parent = &D_01B00FB0;
+            }
             func_01B1C790(&m->particle);
             ((Msg_p *)&m60)->p8 = &D_01B04C80[0];
             p4650 = &D_01B04650;

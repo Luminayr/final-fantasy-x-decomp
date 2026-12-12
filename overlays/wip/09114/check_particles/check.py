@@ -57,6 +57,21 @@ if __name__ == '__main__':
         assert a == b, (ready, a, b)
         setup = [(fn, tuple(x - BASE for x in args)) for fn, _, args in a[0]]
         assert setup == (expected_setup if ready else []), setup
+    # State 52 rotates the first effect by half a turn and starts three particles.
+    # Slot 4 message stores through the following position copy.
+    start = ENTRY - BASE + 925 * 4
+    assert orig[start:start + 100] in linked
+    rotation = tuple(BASE + 0x51a0 + i * 4 for i in range(3))
+    flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (2, 6, 5))
+    initial = dict.fromkeys(rotation + flags, 0)
+    initial.update({BASE + 0x5140: 123, BASE + 0x5144: 0xffff9000, BASE + 0x5148: 456})
+    for timer in (32, 33, 34):
+        args = dict(state=52, timer=timer, message_sizes={component: 6, **SIZES},
+                    observed_words=rotation + flags, initial_words=initial)
+        retail = trace_state(orig, code_size=8224, **args)
+        assert trace_state(ours, code_size=len(linked), **args) == retail
+        assert retail[-1] == ((123, 0x1000, 456, 1, 1, 1) if timer >= 33 else (0,) * 6), retail[-1]
+
     # State 71 attaches transform 10 to slot 7 before the motion starts.
     active = BASE + 0x5f30 + 0x14c
     for timer in (53, 54, 55):
