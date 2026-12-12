@@ -872,12 +872,15 @@ retry:
             ((ColorTransitionMessage *)&m60.h)->step = 1.0f / 30.0f;
             ((ColorTransitionMessage *)&m60.h)->repetitions = 1;
             func_01B11B78(&m60.h.color);
-            ((ResourceNodeInit *)&m60.h)->object = &D_01B0AB50[3];
-            ((ResourceNodeInit *)&m60.h)->parent = &D_01B00F70;
-            ((ResourceNodeInit *)&m60.h)->source = D_01B00D30;
-            ((ResourceNodeInit *)&m60.h)->resource = D_01B00960;
-            ((ResourceNodeInit *)&m60.h)->target = &D_01B04C80[0];
-            ((ResourceNodeInit *)&m60.h)->index = 3;
+            {
+                ResourceNodeInit *msg = &m60.h.a9;
+                msg->parent = &D_01B00F70;
+                msg->source = D_01B00D30;
+                m60.h.a9.target = &D_01B04C80[0];
+                m60.h.a9.resource = D_01B00960;
+                msg->index = 3;
+                m60.h.a9.object = &D_01B0AB50[3];
+            }
             func_01B1A998(&m60.h.a9);
             ((ResourceCountdown *)&m60.h)->object = &D_01B0AB50[3];
             ((ResourceCountdown *)&m60.h)->frames = 0;
@@ -1018,12 +1021,18 @@ retry:
     case 93:
         if (s->timer >= 53) {
             register MsgU *command __asm__("$16") = &m60.h; /* DEBT(REG): The original holds the shared callback argument in s0 across calls. */
-            ((ResourceNodeInit *)&m60.h)->parent = &D_01B00F70;
-            ((ResourceNodeInit *)&m60.h)->resource = D_01B00960;
-            ((ResourceNodeInit *)&m60.h)->source = &D_01B05210[0];
-            ((ResourceNodeInit *)&m60.h)->target = D_01B00CA0;
-            ((ResourceNodeInit *)command)->object = &D_01B0AB50[5];
-            ((ResourceNodeInit *)&m60.h)->index = 5;
+            {
+                /* DEBT(REG): Keep the resource in a3 until the state 93 message is ready. */
+                register struct Oef2Hdr *resource asm("$7") = D_01B00960;
+                /* DEBT(REG): Preserve the index in a2 while forming the node address. */
+                register int index asm("$6") = 5;
+                command->a9.parent = &D_01B00F70;
+                m60.h.a9.source = &D_01B05210[0];
+                command->a9.target = D_01B00CA0;
+                command->a9.resource = resource;
+                command->a9.index = index;
+                m60.h.a9.object = &D_01B0AB50[5];
+            }
             func_01B1A998(&command->a9);
             ((ResourceCountdown *)command)->object = &D_01B0AB50[5];
             ((ResourceCountdown *)&m60.h)->frames = 0;
