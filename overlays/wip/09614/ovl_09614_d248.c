@@ -1073,29 +1073,35 @@ retry:
 
     case 94:
         if (s->timer >= 60) {
-            register MsgU *command __asm__("$16") = &m60.h; /* DEBT(REG): The original holds the shared callback argument in s0 across calls. */
-            D_01B05210[0].position = &p4cd0->node;
-            D_01B04DC0[1].vector[0] = 1.0f;
-            D_01B04DC0[1].vector[1] = 1.0f;
-            D_01B04DC0[1].vector[2] = 1.0f;
-            ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
-            ((AnimationNodeInit *)command)->object = &D_01B061D0[0];
+            MsgU *command = &m60.h;
+            ComponentTransformNode *component = &D_01B05210[0];
+            Node30 *scale = &D_01B04DC0[1];
+            ResourceNode *node;
+            struct Oef2Hdr *resource;
+            component->position = &p4cd0->node;
+            scale->vector[0] = 1.0f;
+            scale->vector[1] = 1.0f;
+            scale->vector[2] = 1.0f;
+            ((AnimationNodeInit *)&m60.h)->object = &D_01B061D0[0];
+            ((AnimationNodeInit *)&m60.h)->transform = component;
             p4cd0->translation[1] = 2.5f;
-            D_01B04DC0[1].vector[3] = 0.122499995f;
-            ((AnimationNodeInit *)&m60.h)->data = D_01B1D5C0;
-            ((AnimationNodeInit *)&m60.h)->parent = D_01B00FB0;
-            ((AnimationNodeInit *)&m60.h)->transform = &D_01B05210[0];
-            ((AnimationNodeInit *)&m60.h)->index = 8;
+            scale->vector[3] = 0.122499995f;
+            ((AnimationNodeInit *)command)->parent = D_01B00FB0;
+            ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
+            ((AnimationNodeInit *)command)->data = D_01B1D5C0;
+            ((AnimationNodeInit *)command)->index = 8;
             func_01B1B208(&command->particle);
-            ((ResourceNodeInit *)command)->object = &D_01B0AB50[4];
-            ((ResourceNodeInit *)&m60.h)->parent = &D_01B00F70;
-            ((ResourceNodeInit *)&m60.h)->source = &D_01B05210[0];
-            ((ResourceNodeInit *)&m60.h)->target = D_01B00CA0;
-            ((ResourceNodeInit *)&m60.h)->resource = D_01B00960;
-            ((ResourceNodeInit *)&m60.h)->index = 4;
+            node = &D_01B0AB50[4];
+            resource = D_01B00960;
+            ((ResourceNodeInit *)&m60.h)->source = component;
+            ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+            ((ResourceNodeInit *)command)->target = D_01B00CA0;
+            ((ResourceNodeInit *)&m60.h)->resource = resource;
+            ((ResourceNodeInit *)command)->index = 4;
+            ((ResourceNodeInit *)&m60.h)->object = node;
             func_01B1A998(&command->a9);
-            ((ResourceCountdown *)command)->object = &D_01B0AB50[4];
-            ((ResourceCountdown *)&m60.h)->frames = 0;
+            m60.h.countdown.object = node;
+            m60.h.countdown.frames = 0;
             func_01B1A960(&command->countdown);
             s->state++;
         }

@@ -198,12 +198,18 @@ def check_09614():
     check_trail(raw, linked, size)
     check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)
-    widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2}
-    for state, threshold, index in ((93, 53, 5), (102, 12, 3)):
+    widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2, 0x1b208: 6}
+    for state, threshold, index in ((93, 53, 5), (94, 60, 4), (102, 12, 3)):
+        signals = (0x5350, 0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c) if state == 94 else ()
         for timer in (threshold - 1, threshold, threshold + 1):
-            traces = [dispatch['trace'](blob, count, state, timer, entry=BASE + 0xd248,
-                                        signals=(), widths=widths)
-                      for blob, count in ((raw, 6312), (linked, size))]
+            traces = []
+            for blob, count in ((raw, 6312), (linked, size)):
+                scene = bytearray(blob)
+                if state == 94:
+                    # The animation table is populated at runtime.
+                    scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
+                traces.append(dispatch['trace'](scene, count, state, timer, entry=BASE + 0xd248,
+                                                signals=signals, widths=widths))
             assert traces[0] == traces[1], (state, timer)
             events, (next_state, _, _), *_ = traces[0]
             if timer < threshold:
@@ -213,13 +219,19 @@ def check_09614():
                 node = BASE + 0xab50 + 0x38 * index
                 assert events[-2][0] == BASE + 0x1a998
                 assert events[-2][1][0] == node and events[-2][1][5] == index
+                if state == 94:
+                    values = tuple(map(dispatch['bits'], (2.5, 1, 1, 1, 0.122499995)))
+                    assert traces[0][2] == (BASE + 0x4cd0, *values)
+                    animation = (BASE + 0x61d0, BASE + 0xfb0, BASE + 0x5210, 0x880800, BASE + 0x1d5c0, 8)
+                    assert events[0] == (BASE + 0x1b208, animation)
+                    assert events[-2][1][1:4] == (BASE + 0xf70, BASE + 0x5210, BASE + 0xca0)
                 if state == 102:
                     emitter = dict(events)[BASE + 0xf720]
                     target = events[-2][1][3]
                     assert target == BASE + 0x4c80
                     assert emitter[4:] == (target + 0x20, BASE + 0x56c0)
                 assert events[-1] == (BASE + 0x1a960, (node, 0))
-    print('09614 verified six resource paths in states 93 and 102 against retail')
+    print('09614 verified nine resource paths in states 93, 94 and 102 against retail')
 
 
 if __name__ == '__main__':
