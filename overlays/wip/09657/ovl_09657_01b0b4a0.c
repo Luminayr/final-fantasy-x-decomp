@@ -488,8 +488,9 @@ retry:
             func_01B14848(&m->scaleInit);
             m->transform.componentData = &D_01B00AC0;
             m->transform.object = p7a70;
-            p7320->v.x = 1.0f;
-            m->transform.parent = D_01B00D00;
+            /* DEBT(ORDER): Keep the X scale write ahead of the transform parent store. */
+            *(volatile float *)&p7320->v.x = 1.0f;
+            *(void *volatile *)&m->transform.parent = D_01B00D00;
             p7320->v.y = 1.0f;
             p7320->v.z = 1.0f;
             p7320->v.w = 0.048f;
