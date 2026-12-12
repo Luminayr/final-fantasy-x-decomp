@@ -11,7 +11,8 @@ ROOT, BASE, bits = (dispatch[key] for key in ("ROOT", "BASE", "bits"))
 def check_handoff(raw, linked, size):
     # State 32 signals the companion and redirects the particle transform before
     # dispatching through the next two groups of animation and resource calls.
-    signals = (0x9C38, 0x7D00, 0x7400, 0x7404, 0x7408, 0x740C)
+    signals = (0x9C38, 0x7D00, 0x7400, 0x7404, 0x7408, 0x740C,
+               0x7430, 0x7434, 0x7438, 0x743C)
     widths = {0xF768: 2, 0x14848: 2, 0x16068: 6, 0x19040: 6,
               0x160F0: 2, 0x187D0: 6, 0x18798: 2}
     for state in (31, 32, 33, 40, 41, 42, 43, 44, 50, 51):
@@ -23,7 +24,12 @@ def check_handoff(raw, linked, size):
             retail = trace(raw, 5220)
             assert trace(linked, size) == retail, (state, timer)
             if state in (31, 32):
-                assert retail[2] == (10, BASE + 0x7150, bits(1), bits(1), bits(1), bits(0.4))
+                assert retail[2][:6] == (10, BASE + 0x7150, bits(1), bits(1), bits(1), bits(0.4))
+            if state == 40:
+                assert retail[2][6:] == (bits(1), bits(1), bits(1), bits(0.12))
+                transforms = [args for fn, args in retail[0] if fn == BASE + 0x16068]
+                assert transforms == [tuple(BASE + x for x in
+                                            (0x7E60, 0xD00, 0xAC0, 0x6E10, 0x7770, 0x7410))]
     print("50 retail/linked paths verified the particle handoff and scene transitions")
 
 
