@@ -8,6 +8,7 @@ dispatch = runpy.run_path(str(HERE.parents[1] / "09208/check_dispatch/check.py")
 ROOT, BASE, bits = (dispatch[k] for k in ("ROOT", "BASE", "bits"))
 ENTRY = BASE + 0xc000
 signals = (0x9e58, 0x9dd8, 0x9be0, 0x9e10)
+scale_fields = (0x7290, 0x7294, 0x7298, 0x729c)
 widths = {0xfd50: 4, 0x10410: 4, 0x106e0: 3, 0x14ad0: 4,
           0x11cc8: 1, 0x11bc0: 1, 0x1adc8: 1}
 
@@ -36,11 +37,16 @@ def main():
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
     for state, timer, index in ((32, 8, None), (32, 9, 1), (51, 0, 2),
                                 (52, 66, None), (52, 67, 5), (61, 0, 3)):
+        observed = signals + scale_fields if state == 51 else signals
         traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
-                                    signals=signals, widths=setup)
+                                    signals=observed, widths=setup)
                   for blob, length in ((raw, 6032), (linked, size))]
         assert traces[0] == traces[1], (state, timer)
         calls = traces[0][0]
+        if state == 51:
+            assert traces[0][2][0] == 410
+            assert traces[0][2][-4:] == tuple(map(bits, (1, 1, 1, 0.0385)))
+            assert [args[5] for fn, args in calls if fn == BASE + 0x19d70] == [4]
         resources = [args for fn, args in calls if fn == BASE + 0x19500]
         assert [args[5] for args in resources] == ([] if index is None else [index])
         if resources:
@@ -50,7 +56,7 @@ def main():
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (22, 19, None), (22, 20, 7),
                                   (40, 0, 3)):
-        observed = signals + (0x7290, 0x7294, 0x7298, 0x729c) if state == 11 else signals
+        observed = signals + scale_fields if state == 11 else signals
         traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
                                     signals=observed, widths=setup)
                   for blob, length in ((raw, 6032), (linked, size))]

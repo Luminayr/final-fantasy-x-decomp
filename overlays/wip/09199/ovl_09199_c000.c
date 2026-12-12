@@ -653,13 +653,13 @@ retry:
         /* fallthrough */
     case 51: {
         func_0014D3F0(7, 1, func_002B49A0(D_01B00848, 5, 0));
-        D_01B09E40.state = 410;
-        /* Macro-style block: its loop notes weight p7270 so it keeps $22 over center. */
+        /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
         do {
-            p7270->vec20[1] = 1.0f;
-            p7270->vec20[2] = 1.0f;
+            D_01B09E40.state = 410;
             p7270->vec20[0] = 1.0f;
+            p7270->vec20[2] = 1.0f;
             p7270->vec20[3] = 0.0385f;
+            p7270->vec20[1] = 1.0f;
         } while (0);
         m84 = p8cb0;
         func_01B19DC0(&m84);
