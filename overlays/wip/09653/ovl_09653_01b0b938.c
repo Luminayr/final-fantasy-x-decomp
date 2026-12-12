@@ -690,8 +690,7 @@ retry:
                     resourceIndex = 3;
                     m50.resource.resource = header;
                     m->resource.index = resourceIndex;
-                    m->resource.object = restartNode;
-                    func_01B18AC8(&m->resource);
+                    restartSceneResource(&m->resource, restartNode, func_01B18AC8);
                 }
                 m50.countdown.object = restartNode;
                 m50.countdown.frames = 0;

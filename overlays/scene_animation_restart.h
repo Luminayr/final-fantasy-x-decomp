@@ -63,4 +63,19 @@ static inline void prepareRestart(AnimationNodeInit *command, AnimationNodeInit 
     message->index = index;
 }
 
+/* State 61 restarts the resource before resetting its countdown. */
+static inline void restartSceneResource(ResourceNodeInit *message, ResourceNode *node,
+                                        void (*start)(ResourceNodeInit *))
+{
+    /* DEBT(REG): Put the command pointer in a0 before the final object store. */
+    register ResourceNodeInit *arg asm("$4");
+    /* DEBT(ORDER): Finish forming the node address before passing the command. */
+    asm("" : "+m"(message->index) : "r"(node));
+    arg = message;
+    /* DEBT(ORDER): Leave the object store in the call delay slot. */
+    asm("" : "+r"(arg));
+    message->object = node;
+    start(arg);
+}
+
 #endif
