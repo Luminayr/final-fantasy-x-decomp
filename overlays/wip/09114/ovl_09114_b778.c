@@ -581,11 +581,12 @@ void ovl_09114_b778(ArgB778 *update)
         break;
 
     case 410: {
+        SceneCommand *sceneCommand = &work.withVector.command;
         work.withVector.command.blur.object = p4330;
-        work.withVector.command.blur.parent = D_01B00FB0;
-        work.withVector.command.blur.position = &D_01B00CA0;
-        work.withVector.command.blur.transform = &D_01B00D30;
-        func_01B121D0(&work.withVector.command.blur);
+        sceneCommand->blur.parent = D_01B00FB0;
+        sceneCommand->blur.position = &D_01B00CA0;
+        sceneCommand->blur.transform = &D_01B00D30;
+        func_01B121D0(&sceneCommand->blur);
         p4330->fade.targetColor[0] = 128.0f;
         p4330->fade.targetColor[3] = 90.0f;
         {
