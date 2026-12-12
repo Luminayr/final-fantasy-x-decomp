@@ -59,6 +59,9 @@ if __name__ == '__main__':
         assert setup == (expected_setup if ready else []), setup
 
     # State 30 initializes slot 1 with a uniform scale of 0.35.
+    # Transform attachment through the particle start and resource address loads.
+    start = ENTRY - BASE + 513 * 4
+    assert orig[start:start + 88] in linked
     scale = tuple(BASE + 0x4e70 + i * 4 for i in range(4))
     one = 0x3f800000
     for timer in (79, 80, 81):

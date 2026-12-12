@@ -596,7 +596,6 @@ retry:
                 m->component.parent = &D_01B00F70;
             }
             func_01B197B8(&m->component);
-            effect = &D_01B0AB50[1];
             ((AnimationNodeInit *)&m60)->object = particle;
             xf->state = 1;
             ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
@@ -605,6 +604,7 @@ retry:
             ((AnimationNodeInit *)&m60)->transform = xf;
             ((AnimationNodeInit *)m)->index = 1;
             func_01B1C790(&m->particle);
+            effect = &D_01B0AB50[1];
             ((ResourceNodeInit *)&m60)->source = xf;
             ((ResourceNodeInit *)m)->target = D_01B00CA0;
             ((ResourceNodeInit *)m)->parent = &D_01B00F70;
