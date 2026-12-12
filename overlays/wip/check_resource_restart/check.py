@@ -122,6 +122,9 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
         assert events[4][1] == (first, 0)
     print(f'{scene} verified scale and resource setup from states 50 and 51 against retail')
 
+    # Include the scale threshold, timer gate and stop call before the slot 4 restart.
+    block = entry + 4 * (779 if scene == '09653' else 802)
+    assert raw[block:block + 264] == linked[block:block + 264], (scene, 52)
     restart_scale = tuple(0x73f0 + shift + i for i in range(0, 16, 4))
     for timer in (0, 66, 67, 68, 0x7fffffff, 0xffffffff):
         traces = []

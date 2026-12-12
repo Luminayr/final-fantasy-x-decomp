@@ -577,7 +577,9 @@ retry:
                 p7310->v.w -= 0.001f;
             }
             if (s4->w2C >= 67) {
-                p73d0->v.x = p73d0->v.y = p73d0->v.z = 1.0f;
+                p73d0->v.x = 1.0f;
+                p73d0->v.y = 1.0f;
+                p73d0->v.z = 1.0f;
                 D_01B09DD0.state = 60;
                 D_01B09E08.state = 30;
                 D_01B09E50.state = 400;
