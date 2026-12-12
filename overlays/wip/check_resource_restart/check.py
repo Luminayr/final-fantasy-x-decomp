@@ -68,6 +68,15 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     assert events[0] == (BASE + scale, (BASE + 0x7280 + shift, BASE + 0xd00))
     assert events[4][1] == (BASE + 0x70a0 + shift, 17, BASE + 0x73c0 + shift)
     assert events[7][1] == (BASE + 0x70a0 + shift, 23, BASE + 0x7390 + shift)
+    # State 13 can also start directly, without the state 12 message in the stack slot.
+    direct = [dispatch['trace'](blob, count, 13, 0, entry=BASE + entry,
+                                signals=signals, widths=widths)
+              for blob, count in ((raw, length), (linked, size))]
+    assert direct[0] == direct[1], (scene, 13)
+    expected = (BASE + 0x7bb0 + shift, BASE + 0xd00, BASE + 0xac0,
+                BASE + 0x7370 + shift, BASE + 0x7760 + shift, BASE + 0x73d0 + shift)
+    assert direct[0][0][2] == events[8] == (BASE + transform, expected)
+    assert direct[0][2][1] == dispatch['bits'](1)
     print(f'{scene} verified state 11 through both bone attachments against retail')
 
     signals = tuple(0x7420 + shift + i for i in range(0, 16, 4))

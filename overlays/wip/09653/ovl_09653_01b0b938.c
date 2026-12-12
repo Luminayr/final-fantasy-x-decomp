@@ -376,13 +376,18 @@ retry:
             m->bonePosition.object = p70a0;
             m50.bonePosition.position = &p7370->v.x;
             func_01B10BE0(&m->bonePosition);
-            p7370->v.w = 1.0f;
-            transform->parent = D_01B00D00;
-            m50.transform.object = p7bb0;
-            transform->componentData = &D_01B00AC0;
-            m50.transform.position = p7370;
-            m50.transform.rotation = p7760;
-            m50.transform.scale = p73d0;
+            {
+                ComponentTransformNode *component = &D_01B00AC0;
+                /* DEBT(ORDER): Keep the component address in v0 until W has been stored. */
+                asm("" : "+r"(component));
+                transform->object = p7bb0;
+                transform->componentData = component;
+                m50.transform.position = p7370;
+                m50.transform.rotation = p7760;
+                p7370->v.w = 1.0f;
+                m->transform.parent = D_01B00D00;
+                m50.transform.scale = p73d0;
+            }
             func_01B16360(transform);
             s4->state = 20;
             goto retry;
