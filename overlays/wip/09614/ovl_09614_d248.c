@@ -1080,8 +1080,8 @@ retry:
             resource = D_01B00960;
             component = &D_01B05210[0];
             index = 5;
-            ((ResourceNodeInit *)&m60.h)->source = component;
             ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+            ((ResourceNodeInit *)command)->source = component;
             ((ResourceNodeInit *)command)->target = D_01B00CA0;
             ((ResourceNodeInit *)&m60.h)->resource = resource;
             ((ResourceNodeInit *)command)->index = index;
