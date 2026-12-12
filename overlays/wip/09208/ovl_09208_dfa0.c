@@ -575,13 +575,18 @@ dispatch:
             command.bone.out = &vectorNode1->v;
             command.bone.character = chr8ea0;
             func_01B13830(&message->bone);
-            command.component.obj = particleTransform3;
-            message->component.parent = &D_01B00AB0;
-            message->component.ringParent = &D_01B00CF0;
-            command.component.n0 = &D_01B09170;
-            vectorNode1->v.w = 1.0f;
-            command.component.n1 = rotation;
-            command.component.n2 = particleScale;
+            {
+                P6Obj150 *parent = &D_01B00AB0;
+                command.component.obj = particleTransform3;
+                /* DEBT(ORDER): Keep the parent address ready for the offset-8 store before the ring parent. */
+                __asm__("" : "+r"(parent) : "r"(message));
+                message->component.parent = parent;
+                message->component.ringParent = &D_01B00CF0;
+                command.component.n0 = &D_01B09170;
+                vectorNode1->v.w = 1.0f;
+                command.component.n1 = rotation;
+                command.component.n2 = particleScale;
+            }
             func_01B18FB0(&message->component);
             {
                 /* DEBT(REG): Hold the resource in a2 while setting the particle parent. */
