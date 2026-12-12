@@ -802,14 +802,28 @@ dispatch:
             particleTransform4->n0 = &positionEffect0->position;
             m78 = particleObject4;
             func_01B1BFD8(&m78);
-            prepareSceneParticle(&message->particle, particleObject4, particleTransform4, 6);
+            {
+                P6PartRes *programs = D_01B1E36C;
+                command.particle.obj = particleObject4;
+                message->particle.parent = &D_01B00D30;
+                command.particle.transform = particleTransform4;
+                message->particle.res = programs;
+                message->particle.heap = &D_01B1E340;
+                message->particle.idx = 6;
+            }
             func_01B1BF88(&message->particle);
-            message->resource.parent = &D_01B00CF0;
-            command.resource.source = &D_01B00AB0;
-            command.resource.object = &D_01B0B8C0[4];
-            command.resource.target = positionEffect0;
-            command.resource.resource = D_01B00848;
-            command.resource.index = 5;
+            {
+                struct Oef2Hdr *programs = D_01B00848;
+                int index = 5;
+                /* DEBT(REG): Keep the resource node in s1 across setup and countdown, leaving s0 for the message. */
+                register ResourceNode *node asm("$17") = &D_01B0B8C0[4];
+                message->resource.parent = &D_01B00CF0;
+                message->resource.source = &D_01B00AB0;
+                command.resource.target = positionEffect0;
+                command.resource.resource = programs;
+                message->resource.index = index;
+                command.resource.object = node;
+            }
             func_01B1B718(&message->resource);
             command.countdown.object = &D_01B0B8C0[4];
             command.countdown.frames = 0;

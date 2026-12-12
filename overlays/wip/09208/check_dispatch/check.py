@@ -307,7 +307,17 @@ def main():
             (BASE + 0xaac0 + 256 * slot, BASE + 0xd30, BASE + 0x95c0 + 0x150 * slot,
              0x880800, BASE + 0x1e340, program)
         ]
-    assert all(target != BASE + 0x1bf88 for target, _ in compare(52, 66)[0])
+    for timer in (66, 67, 68):
+        events = compare(52, timer)[0]
+        activation = [event for event in events if event[0] in
+                      (BASE + 0x1bf88, BASE + 0x1b718, BASE + 0x1b6e0)]
+        if timer < 67:
+            assert not activation
+            continue
+        assert [target for target, _ in activation] == [BASE + 0x1bf88, BASE + 0x1b718, BASE + 0x1b6e0]
+        assert activation[1][1] == (BASE + 0xb9a0, BASE + 0xcf0, BASE + 0xab0, BASE + 0x7080, 0x880000, 5)
+        assert activation[2][1] == (BASE + 0xb9a0, 0)
+
 
     for state, threshold in ((21,15), (31,5), (41,30), (42,50), (43,70), (73,50)):
         for timer in (threshold-1, threshold, threshold+1):
