@@ -457,12 +457,8 @@ retry:
             func_01B16360(&m->transform);
             {
                 AnimationNodeInit *message = &m50.animation;
-                message->index = 10;
-                message->parent = &D_01B00D40;
-                m50.animation.transform = p7a60;
-                m->animation.data = D_01B1B6F0;
-                m->animation.resource = D_01B1B71C;
-                message->object = p8ec0;
+                prepareProgram10(&m50.animation, message, p8ec0, D_01B1B6F0, D_01B1B71C,
+                                 &D_01B077C0[2], &D_01B00D40);
                 func_01B19338(message);
             }
             p73d0->v.w = 0.4f;

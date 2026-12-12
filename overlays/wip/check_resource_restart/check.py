@@ -64,6 +64,21 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     signals = tuple(0x7420 + shift + i for i in range(0, 16, 4))
     data = 0x1b6f0 if scene == '09653' else 0x1b400
     programs = 0x880800
+    # State 32 prepares program 10 before control reaches the state 40 animation.
+    block = entry + 4 * (587 if scene == '09653' else 619)
+    assert raw[block:block + 64] == linked[block:block + 64], (scene, 32)
+    traces = []
+    for blob, count in ((raw, length), (linked, size)):
+        image = bytearray(blob)
+        image[data + 0x2c:data + 0x30] = programs.to_bytes(4, 'little')
+        traces.append(dispatch['trace'](image, count, 32, 0, entry=BASE + entry,
+                                        signals=signals, widths=widths))
+    assert traces[0] == traces[1], (scene, 32)
+    animations = [args for fn, args in traces[0][0] if fn == BASE + animate]
+    assert animations[0] == (BASE + 0x8ec0 + shift, BASE + 0xd40, BASE + 0x7a60 + shift,
+                             programs, BASE + data, 10)
+    print(f'{scene} verified state 32 program 10 arguments and 64 linked bytes')
+
     traces = []
     for blob, count in ((raw, length), (linked, size)):
         image = bytearray(blob)

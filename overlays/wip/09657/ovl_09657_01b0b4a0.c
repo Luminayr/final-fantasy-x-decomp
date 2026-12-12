@@ -499,13 +499,8 @@ retry:
             func_01B16068(&m->transform);
             {
                 AnimationNodeInit *message = &m50.animation;
-
-                m50.animation.transform = p7a70;
-                m->animation.parent = &D_01B00D40;
-                message->index = 10;
-                m50.animation.resource = D_01B1B42C;
-                message->data = D_01B1B400;
-                m50.animation.object = p8ed0;
+                prepareProgram10(&m50.animation, message, p8ed0, D_01B1B400, D_01B1B42C,
+                                 &D_01B077D0[2], &D_01B00D40);
                 func_01B19040(message);
             }
             /* DEBT(ORDER): Issue the companion state change before the scale and position stores. */
