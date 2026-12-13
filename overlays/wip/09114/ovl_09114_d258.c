@@ -609,7 +609,7 @@ retry:
                  * then write the remaining axes in Z, Y order. */
                 *(volatile float *)&scale->v.w = 0.35f;
                 m->component.componentData = data;
-                ((volatile ComponentTransformInit *)&m60)->position = pos;
+                m60.component.position = pos;
                 ((volatile ComponentTransformInit *)&m60)->rotation = angles;
                 m60.component.scale = scale;
                 *(volatile float *)&scale->v.z = 1.0f;
@@ -844,8 +844,7 @@ retry:
             scale2 = base + 11;
             f70 = &D_01B00F70;
             ((Msg_p *)&m60)->p0 = scale;
-            /* DEBT(ORDER): Keep the parent store paired with this node initialization. */
-            ((volatile Msg_p *)m)->p4 = f70;
+            ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
             /* DEBT(ORDER): Prepare both scale pointers before writing X through s3. */
             asm("" : "+r"(scale), "+r"(scale2));
@@ -869,10 +868,8 @@ retry:
                 asm("" : "+r"(srcZ), "+r"(srcX));
                 {
                     s32 y = srcY->v.y;
-                    /* DEBT(REG): Hold Z in a1 through the half-turn calculation. */
-                    register s32 z asm("$5") = srcZ->v.z;
-                    /* DEBT(REG): Reuse a0 for X after loading Z. */
-                    register s32 x asm("$4") = srcX->v.x;
+                    s32 z = srcZ->v.z;
+                    s32 x = srcX->v.x;
                     /* DEBT(REG): Reuse v1 for the half-turn once Y has been loaded. */
                     register u32 halfTurn asm("$3") = 0x8000u;
 
@@ -929,8 +926,7 @@ retry:
                 register ComponentTransformNode *slotTransform asm("$5") = xf6;
                 /* DEBT(REG): Reuse a0 for slot 4 before passing the message address. */
                 register AnimationNode *node asm("$4") = &D_01B065D0;
-                /* DEBT(REG): Load the program table into v0 before reusing it for the parent. */
-                register AnimationPrograms *programs asm("$2") = D_01B1EB7C;
+                AnimationPrograms *programs = D_01B1EB7C;
                 /* DEBT(ORDER): Prepare the transform address before finishing the slot address. */
                 asm("" : "+r"(programs) : "r"(slotTransform));
                 /* DEBT(ORDER): Write the object before the transform and program index. */
@@ -995,12 +991,11 @@ retry:
                 /* DEBT(ORDER): Keep a2 live after the quarter turn while v0 takes the scale address. */
                 asm("" : "+r"(angle));
                 angle->v.y = 0;
-                /* DEBT(ORDER): Finish Z before publishing the scale pointer. */
-                *(volatile s32 *)&angle->v.z = 0;
+                angle->v.z = 0;
                 size = scale3;
                 /* DEBT(ORDER): Keep the scale address in v0 until the message store. */
                 asm("" : "+r"(size));
-                *(void *volatile *)&m60.p.p0 = size;
+                m60.p.p0 = size;
                 ((Msg_p *)m)->p4 = f70;
             }
             func_01B17A08(m);
@@ -1094,8 +1089,7 @@ retry:
             register JointAttachment *attachment asm("$18");
             P6Node *f70;
             SceneTranslation *c30;
-            /* DEBT(REG): Keep the first link in s4 until its source is assigned. */
-            register PositionLink *link asm("$20");
+            PositionLink *link;
             /* DEBT(REG): Keep the second link in s3 while setting the vector and attachment. */
             register PositionLink *secondLink asm("$19");
 
@@ -1147,8 +1141,7 @@ retry:
             {
                 /* DEBT(REG): Keep the rotation in a1 while preparing the link values. */
                 register P6RotNode30 *rotation asm("$5") = p5120;
-                /* DEBT(REG): Reuse v0 for the attachment flag after storing the scale. */
-                register int flag asm("$2");
+                int flag;
 
                 secondLink->values[0] = 120.0f;
                 secondLink->values[1] = 0.5f;
@@ -1188,25 +1181,20 @@ retry:
         if (s8->stateFrames >= 40) {
             /* DEBT(REG): Carry the effect in s1 across both message calls. */
             register ResourceNode *effect asm("$17");
-            /* DEBT(REG): Load the header into a3 before preparing the message. */
-            register struct Oef2Hdr *header asm("$7");
+            struct Oef2Hdr *header;
             D_01B0ACA8.state = 700;
             op_et_bindeff(p4b90->chr);
             func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00960, 5, 0));
-            /* DEBT(ORDER): End any s1 lifetime here so the header base stays in s0. */
-            asm("" ::: "$17");
             header = D_01B00960;
             {
                 ResourceNodeInit *message = &m60.resource;
-                /* DEBT(REG): Keep index 2 in a2 through the header store. */
-                register int index asm("$6") = 2;
+                int index = 2;
                 /* DEBT(REG): Prepare the translation in a1 before the resource message. */
                 register SceneTranslation *target asm("$5") = &D_01B04C80[0];
                 effect = &D_01B0AB50[2];
                 message->parent = &D_01B00F70;
                 message->source = &D_01B00D30;
-                /* DEBT(ORDER): Delay the target store until after preparing the source. */
-                ((volatile ResourceNodeInit *)&m60)->target = target;
+                ((ResourceNodeInit *)&m60)->target = target;
                 /* DEBT(ORDER): Use the message base so the header store stays before the index. */
                 ((ResourceNodeInit *)&m60)->resource = header;
                 message->index = index;
@@ -1362,10 +1350,8 @@ retry:
             /* DEBT(REG): Keep the origin address in v1 until the message store. */
             register void *origin asm("$3");
             ResourceNode *effect;
-            /* DEBT(REG): Hold the parent in v0 while preparing the two vectors. */
-            register P6Node *owner asm("$2") = &D_01B00FB0;
-            /* DEBT(ORDER): Publish the parent before the vector pointers. */
-            ((volatile Msg60 *)command)->emitter.parent = owner;
+            P6Node *owner = &D_01B00FB0;
+            command->emitter.parent = owner;
             velocity = p5600->matrix[2];
             origin = &c80->node.v;
             emitter = &D_01B06AD0;
@@ -1578,8 +1564,7 @@ retry:
                 ResourceNodeInit *message = &command->resource;
                 /* DEBT(REG): Keep the source in a1 while v0 forms the parent address. */
                 register ComponentTransformNode *source asm("$5") = p5210;
-                /* DEBT(REG): Reuse v0 for the parent after loading the resource table. */
-                register void *parent asm("$2") = &D_01B00F70;
+                void *parent = &D_01B00F70;
                 /* DEBT(REG): Hold index 5 in a2 until the final field store. */
                 register int index asm("$6") = 5;
                 /* DEBT(REG): Keep the resource table in a3 across parent address setup. */
@@ -1607,8 +1592,7 @@ retry:
 
     case 94:
         if (s8->stateFrames >= 60) {
-            /* DEBT(REG): Keep the Y offset in f2 so f0 remains available for unit scale. */
-            register float height asm("$f2") = 2.5f;
+            float height = 2.5f;
             /* DEBT(REG): Keep the effect in s1 from resource creation through countdown setup. */
             register ResourceNode *effect asm("$17");
             /* DEBT(REG): Keep program 8 in a3 while a1 reloads the position. */
@@ -1629,7 +1613,7 @@ retry:
 
             /* DEBT(ORDER): Load the table before writing translation Y and scale W. */
             *(volatile float *)&p4cd0->translation[1] = height;
-            *(volatile float *)&scale->v.w = width;
+            scale->v.w = width;
             scale->v.z = 1.0f;
             m60.particle.object = particle;
             message->parent = &D_01B00FB0;
