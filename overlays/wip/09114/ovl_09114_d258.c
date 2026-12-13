@@ -224,7 +224,7 @@ extern P5Chr D_01B04B90;
 extern SceneTranslation D_01B04C30;
 extern SceneTranslation D_01B04C80[4];
 extern P6Node30 D_01B04DC0[18];
-extern P6RotNode30 D_01B05120;
+extern P6RotNode30 D_01B05120[];
 extern P6RotNode30 D_01B05150;
 extern P6RotNode30 D_01B05180;
 extern P6RotNode30 D_01B051B0;
@@ -381,7 +381,7 @@ void ovl_09114_d258(ArgD258 *update)
     p4af0 = &D_01B04AF0;
     p4b90 = &D_01B04B90;
     p4cd0 = &D_01B04C80[1];
-    p5120 = &D_01B05120;
+    p5120 = &D_01B05120[0];
     p51b0 = &D_01B051B0;
     p5360 = &D_01B05210[1];
 
@@ -468,7 +468,7 @@ retry:
             c80 = &D_01B04C80[0];
             ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
-            rot = &D_01B051B0;
+            rot = p51b0;
             /* DEBT(ORDER): Keep the rotation pointer live while scheduling the translation loads. */
             asm("" : "+r"(rot));
             pos->v.w = 1.0f;
@@ -1315,7 +1315,7 @@ retry:
         ((Msg_p *)&m60)->p0 = p4af0;
         func_01B13E28(&m60);
         D_01B0ACA8.state = 800;
-        p51b0->v.x = 0;
+        (&D_01B05120[3])->v.x = 0;
         s8->stateFrames = 0;
         p4f70->v.y -= 60.0f;
         p4f70->v.z += 160.0f;
@@ -1342,7 +1342,7 @@ retry:
         func_01B1C7E0(&mA8);
         {
             /* DEBT(REG): Use a2 for the first slot 7 message before reloading the node in v0. */
-            register AnimationNode *node asm("$6") = &D_01B061D0[7];
+            register AnimationNode *node asm("$6") = slot7;
             mAC = node;
         }
         func_01B1C8E8(&mAC);
@@ -1531,21 +1531,22 @@ retry:
 
     case 95:
         if (s8->stateFrames >= 100) {
-            ModelLight *light = &D_01B04970;
-            /* DEBT(ORDER): Schedule the light address before the fade constants. */
-            *(ModelLight *volatile *)&m60.lightThreshold.fade.object = light;
-            m60.lightThreshold.fade.rate = 0.05f;
-            m60.lightThreshold.endThreshold = 1.0f;
-            light->factors[3] = 1.0f;
-            light->factors[2] = 1.0f;
-            light->factors[1] = 1.0f;
-            light->factors[0] = 1.0f;
-            light->color[2] = 1.0f;
-            light->color[1] = 1.0f;
-            /* DEBT(ORDER): Keep the red channel store after the object pointer. */
-            *(volatile float *)&light->color[0] = 1.0f;
-            m60.lightThreshold.fade.mode = 0;
-            func_01B16F60(&m60.lightThreshold);
+            D_01B04970.factors[3] = 1.0f;
+            D_01B04970.factors[2] = 1.0f;
+            D_01B04970.factors[1] = 1.0f;
+            D_01B04970.factors[0] = 1.0f;
+            D_01B04970.color[2] = 1.0f;
+            D_01B04970.color[1] = 1.0f;
+            D_01B04970.color[0] = 1.0f;
+            {
+                LightFadeWithThreshold *fade = &m60.lightThreshold;
+                /* DEBT(ORDER): Address the mode from the stack in the call delay slot. */
+                ((LightFadeSetup *)&m60)->mode = 0;
+                fade->fade.object = &D_01B04970;
+                fade->fade.rate = 0.05f;
+                fade->endThreshold = 1.0f;
+                func_01B16F60(fade);
+            }
             s8->state++;
         }
         break;

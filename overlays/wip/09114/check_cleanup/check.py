@@ -109,9 +109,9 @@ def main():
     check_position_commands(retail)
     with tempfile.TemporaryDirectory() as name:
         rebuilt = rebuild(Path(name))
-    # Check the full cleanup sequence and the preceding state transitions.
-    # Earlier states still shift this sequence relative to the function entry.
-    assert retail[ENTRY - BASE + 1934 * 4:ENTRY - BASE + 8224] in rebuilt
+    # The countdown, light fade and cleanup now match at their original offsets.
+    assert len(rebuilt) == 8224
+    assert retail[ENTRY - BASE + 1903 * 4:ENTRY - BASE + 8224] == rebuilt[1903 * 4:]
     objects = [0x61D0]*2 + [0x44F0]*2 + [0x42B0]*2 + [0x4AF0]*4 + [0x4B90]*4
     offsets = [200, 204, 208, 212, 216, 220, 96, 96, 224, 228, 96, 96, 232, 236, 240]
     for timer, frames in ((0, 1), (0x7FFFFFFF, 0xFFFFFFFF), (0xFFFFFFFF, 0)):

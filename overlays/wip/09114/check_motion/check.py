@@ -125,6 +125,15 @@ def check_light_fade(retail, linked, length):
         assert [m[2] for m in before[0]] == [(light, 0, bits(0.02))]
         xyz = (0, -50, 70) if state == 0 else (-7,) * 3
         assert before[-1] == tuple(map(bits, xyz + (0.5,) * 7))
+    # State 80 resets only rotation 3 and offsets the battle position.
+    rotations = tuple(BASE + 0x5120 + n * 0x30 + 0x20 for n in range(4))
+    coordinates = (BASE + 0x4f94, BASE + 0x4f98)
+    observed = rotations + coordinates
+    args = dict(state=80, timer=7, observed_words=observed,
+                initial_words=dict.fromkeys(observed, bits(5.0)))
+    before = fixtures.trace_state(retail, code_size=8224, **args)
+    assert before == fixtures.trace_state(linked, code_size=length, **args)
+    assert before[-1] == (bits(5.0),) * 3 + (0, bits(-55.0), bits(165.0))
     for timer in (99, 100, 101):
         args = dict(state=95, timer=timer, message_sizes={BASE + 0x16f60: 4},
                     observed_words=words, initial_words=dict.fromkeys(words, bits(-7.0)))
