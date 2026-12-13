@@ -108,7 +108,6 @@ void ovl_09662_3a00(Task9662 *a0)
                 {
                     register void *p670 __asm__("$5") = g_ovl_dat_670;
                     w->scale2D0.w = f1;
-                    __asm__("" : "+r"(p670) : : "memory");
                     v0[1] = p8c8;
                     __asm__("" : : : "memory");
                     {

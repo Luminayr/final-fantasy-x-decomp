@@ -767,7 +767,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
             break;
         }
     } else {
-        register int tmp __asm__("$2") = state ^ 1;
+        int tmp = state ^ 1;
         gray = (tmp != 0);
     }
     func_001FA6C0(x, y, 0x7A, 0x27, 0x80372D22, 0x80524641);

@@ -781,7 +781,6 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     *(volatile void **)&d->x28 = p40;
     *(volatile void **)&d->x2C = p80;
     *(volatile void **)&d->x20 = pC0;
-    __asm__ volatile("" : : : "memory");
     d->x44 = 0;
     d->x0C = 0;
     d->x40 = 0;
@@ -1188,7 +1187,6 @@ void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
     *(volatile void **)&a0->x28 = p40;
     *(volatile void **)&a0->x2C = p80;
     *(volatile void **)&a0->x20 = pC0;
-    __asm__("" : "+r"(a0));
     a0->x44 = 0;
     a0->x38 = 0;
     __asm__("" : "+r"(a0));

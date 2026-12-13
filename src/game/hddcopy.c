@@ -952,7 +952,6 @@ int func_00167488(void)
             int k24 = stride;
             off = i * k24;
             rec_base = D_00597490;
-            __asm__("" : "+r"(rec_base) : "r"(off));
             rem = *(s64 *)((u8 *)_D_00597498 + off);
         }
         if (rem == 0) {

@@ -35,7 +35,7 @@ s32 func_01B020C8(Obj20C8 *s0)
     v[3] = 1.0f;
     idx = s0 - D_01B00930;
     if (idx == 0) {
-        register TtCfg *cfg __asm__("$6") = D_01B00874;
+        TtCfg *cfg = D_01B00874;
         int *w10 = cfg->w10;
         *(volatile void **)&D_006A3924 = D_01B00878;
         func_00267658(s0, 0x1000, w10[2], 1);

@@ -358,7 +358,7 @@ top:
             s->f698 = 1.0f;
             s->f69C = f204;
             __asm__("" : "+r"(p6A0) : "f"(f204) : "memory");
-            { register void *p610 __asm__("$21") = s->s610; call_2a90(s->sA00, D_01B00A98, p610, s->s670, p6A0); }
+            { void *p610 = s->s610; call_2a90(s->sA00, D_01B00A98, p610, s->s670, p6A0); }
         }
         call_c678_b(s->sC60, D_01B00AB8, s->sA00, D_01B0EA3C, D_01B0EA10, 0);
         func_001C5E90(D_01B006C0, D_01B006D0, 0);

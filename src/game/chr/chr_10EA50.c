@@ -391,7 +391,7 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         register u64 v_7 __asm__("$5");
         u64 v_43;
         s32 mode;
-        register s32 two __asm__("$4");
+        s32 two;
 
         pkt++;
         v_eee = 0xEEE;
@@ -405,7 +405,6 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         pkt++;
         pkt->d[1] = v_3f;
         v_43 = 0x43;
-        __asm__ volatile("" : "+r"(v_43) : : "memory");
         pkt++;
         two = 2;
         __asm__ volatile("" : "+r"(two) : : "memory");

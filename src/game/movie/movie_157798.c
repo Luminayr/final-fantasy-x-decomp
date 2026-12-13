@@ -385,9 +385,9 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
             if (!cond2) tw = c2;
         }
         { register int cond __asm__("$3") = (w <= 0x40); register int c __asm__("$4"); __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
-        { register int c __asm__("$5") = 8; if (w > 0x80) tw = c; }
-        { register int c __asm__("$4") = 9; if (w > 0x100) tw = c; }
-        { register int c __asm__("$5") = 10; if (w > 0x200) tw = c; }
+        { int c = 8; if (w > 0x80) tw = c; }
+        { int c = 9; if (w > 0x100) tw = c; }
+        { int c = 10; if (w > 0x200) tw = c; }
 
         tex0 = SCE_GS_SET_TEX0_MOV(tbp0, w / 64, psm, tw, tw, 0, 0, 0, 0, 0, 0, 0);
         p[0].q = 0;
@@ -414,10 +414,10 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
         int c9 = 9;
 
         tw = 1;
-        { register int c __asm__("$4") = 5; if (w > 0x10) tw = c; }
+        { int c = 5; if (w > 0x10) tw = c; }
         { register int c __asm__("$5") = 6; tw = (w > 0x20) ? c : tw; }
-        { register int c __asm__("$3") = 7; if (w > 0x40) tw = c; }
-        { register int c __asm__("$4") = 8; if (w > 0x80) tw = c; }
+        { int c = 7; if (w > 0x40) tw = c; }
+        { int c = 8; if (w > 0x80) tw = c; }
         if (w > 0x100) tw = c9;
         if (w > 0x200) tw = 10;
 

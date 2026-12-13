@@ -1905,10 +1905,10 @@ dispatch:
                 goto cont_reload;
             }
             {
-                /* DEBT(REG): temporaries pinned to the registers of the original */
-                register u32 c __asm__("$2");
+                u32 c;
                 u32 kb;
                 u8 *q;
+                /* DEBT(REG): Load the animation limit into v0 for the frame comparison. */
                 register s32 t __asm__("$2");
                 c = e[0xA];
                 c -= 1;
@@ -1918,7 +1918,6 @@ dispatch:
                     c = e[0xB];
                     c += 1;
                     e[0xB] = c;
-                    AMM_SEQ();
                     kb = c & 0xFF;
                     t = *(s16 *)(an + 4);
                     t = (s32)kb < t;

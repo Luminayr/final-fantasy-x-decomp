@@ -107,7 +107,6 @@ void func_01B054A0(Obj54A0 *s1_arg, void *a1)
         u.m.p00 = s3_400;
         __asm__("" : "+r"(s1) : "m"(u.m.p00));
         s7_2980 = s1->sub2980;
-        __asm__("" : "=m"(u.m.p08) : "r"(s7_2980), "m"(u.m.p00));
         u.m.p08 = s1;
         __asm__("" : "+r"(s1) : "m"(u.m.p08));
         s8_29b0 = s1->sub29B0;
@@ -119,7 +118,6 @@ void func_01B054A0(Obj54A0 *s1_arg, void *a1)
     }
 
     u.m.p04 = s3_400;
-    __asm__("" : "=m"(u.m.p00) : "m"(u.m.p04));
     u.m.p00 = D_01B00A60;
     func_01B163C0(p);
     *(s32 volatile *)&s1->w2B3C = s5_val;
@@ -154,7 +152,7 @@ void func_01B054A0(Obj54A0 *s1_arg, void *a1)
     p->p04 = D_01B00A78;
     func_01B0FC38(p);
 
-    { register float f1 __asm__("$f0") = 1.0f;
+    { float f1 = 1.0f;
       __asm__("" : "+f"(f1), "=m"(u.m.p00));
       u.m.p00 = s8_29b0;
       *(void *volatile *)&p->p04 = D_01B00A78;

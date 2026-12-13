@@ -15,7 +15,7 @@ extern void func_002DD0B0(void *, void *);
 
 int func_01B023B0(u8 *s0)
 {
-    register TtCfg *cfg __asm__("$6") = D_01B00874;
+    TtCfg *cfg = D_01B00874;
     int *w10 = cfg->w10;
     float y;
 

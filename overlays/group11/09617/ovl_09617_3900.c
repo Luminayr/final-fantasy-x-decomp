@@ -344,10 +344,8 @@ retry:
                         fdd0 = (u8 *)0x01B10000;
                         __asm__ volatile("" : "+r"(fdd0));
                         v0 = s + 0x5E0;
-                        __asm__ volatile("" : "+r"(v0));
                         arg.p.c = s7;
                         arg.p.d = d;
-                        __asm__ volatile("" : "+r"(b38) : "m"(arg.p.d));
                         b38 += 0xB38;
                         __asm__ volatile("" : "+r"(b38));
                         arg.p.a = v0;

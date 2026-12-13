@@ -77,7 +77,7 @@ void func_01B00DB8(void) {
     D_01B06D1C--;
 
     {
-        register float rx __asm__("$f20");
+        float rx;
         float ry;
         float pi;
         float f0;

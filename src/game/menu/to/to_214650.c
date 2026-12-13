@@ -292,7 +292,7 @@ extern R4RecFull _r4_D_003249C0[] __asm__("D_003249C0");
 int TOBtlSetNextAction(int id, int cmd_arg)
 {
     int i;
-    register int cmd __asm__("$18") = cmd_arg;
+    int cmd = cmd_arg;
 
     if (R4REC(D_00325020).b2 == 1) {
         if (R4REC(D_00325020).h96 >= R4REC(D_00325020).h94) {

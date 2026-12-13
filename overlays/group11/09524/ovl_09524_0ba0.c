@@ -55,14 +55,13 @@ void ovl_09524_0ba0(void)
         vp = &v1.x;
         {
             Light9524 *a0_ = l;
-            __asm__ volatile("" : "+r"(a0_) : "r"(vp));
             l->col[1].cur[0] = two;
             {
                 float *a2_ = vp;
                 *(volatile float *)&s->cur[2] = two;
                 {
                     int a1_ = 1;
-                    *(volatile float *)&s->cur[1] = two;
+                    s->cur[1] = two;
                     {
                         int a3_ = 5;
                         l->col[2].cur[0] = two;

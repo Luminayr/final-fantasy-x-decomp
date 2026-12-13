@@ -189,7 +189,6 @@ loop:
                 *(volatile void **)&p[1] = pb98;
                 a0_arg = p;
                 *(volatile void **)&p[3] = D_01B008E0;
-                __asm__ volatile("" : "+r"(a0_arg) : "m"(p[3]));
                 a10.p[4] = v7a8;
                 {
                     void *p700 = fp + 0x700;

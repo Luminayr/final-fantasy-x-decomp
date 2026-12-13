@@ -279,8 +279,6 @@ again:
         {
             s32 v = 0x10000;
             Args *a0p;
-            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-            __asm__("" : "+r"(v) : : "memory");
             w->bodyRotation.angles[0] = 0;
             w->bodyRotation.angles[2] = 0;
             /* DEBT(ORDER): Separate consecutive setup steps for the scheduler. */
@@ -741,8 +739,6 @@ again:
                     res = *(AnimationPrograms **)(h1 + 32436);
                     dat = (u8 *)(h2 + 32392);
                 }
-                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__("" : "+r"(res), "+r"(dat) : : "memory");
                 a.effect.object = (AnimationNode *)be;
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.effect.transform)[0]), "=r"(idx) : "m"(a.effect.object));

@@ -218,7 +218,7 @@ void func_00233398(int a)
     box = *(DrawArgs *)&D_00693F18;
     p = func_00232D30();
     while ((u16)p->x != 0) {
-        register int tx __asm__("$19");
+        int tx;
         int ty;
         int ox;
         int oy;
@@ -237,7 +237,6 @@ void func_00233398(int a)
             ox_r = D_00693ED0.x;
             oy_r = (s16)off->y;
             id = (u16)p->x;
-            __asm__ volatile("" : "+r"(id));
             tx = x + ox_r;
             ty = y + oy_r;
             msg = TOMenuGetNameMes(id);

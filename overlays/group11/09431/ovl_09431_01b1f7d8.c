@@ -120,7 +120,7 @@ void func_01B1F7D8(TrailEffect *e)
     func_01B1F758(&q);
     {
         void *m980 = D_01B00980;
-        { register void *a2 asm("$6") = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(world, D_01B00AB0, a2); }
+        { void *a2 = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(world, D_01B00AB0, a2); }
         { void *a1 = D_01B00A30; register void *a2 asm("$6") = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(view, a1, a2); }
     }
     {
@@ -443,7 +443,7 @@ check_span:
         } while (1);
     } while (1);
 last:
-    { register Vec *c_last asm("$5") = CUR; __asm__ volatile("" : "+r"(c_last)); func_002DD0B0(nextPtr, c_last); }
+    { Vec *c_last = CUR; __asm__ volatile("" : "+r"(c_last)); func_002DD0B0(nextPtr, c_last); }
     {
         register Vec *sp_ __asm__("$6") = sidePtr;
         register Vec *dp_ __asm__("$7") = deltaPtr;

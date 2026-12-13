@@ -1870,8 +1870,8 @@ void op_ota_encount1_draw(void *arg0)
         func_002A9F10(_a0, _a1, _a2, m, _t0);
     }
     {
-        register void *_a0 __asm__("$4") = p100;
-        register void *_a1 __asm__("$5") = mem;
+        void *_a0 = p100;
+        void *_a1 = mem;
         void *_a2 = p0;
         void *_a3 = p4;
         _enc_func_002B0178(_a0, _a1, _a2, _a3, -1);
@@ -2414,7 +2414,6 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
             nv1_sh = (s32)nv1_u << 16;
             *(u8 **)(p + 4) = mdl;
             vp = (s16 *)(mdl + voff);
-            __asm__("" : "+r"(vp), "+r"(nv1_sh), "+f"(sz));
             sx = sz;
             if (nv1_sh > 0) {
                 i_next = i + 1;
@@ -2562,7 +2561,7 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                 *(void **)(p + 0xC) = dst;
                 __asm__("" : "+r"(nn_s) : : "memory");
                 if (nn_s > 0) {
-                    register s16 *vp3 __asm__("$2") = (s16 *)(mdl + noff);
+                    s16 *vp3 = (s16 *)(mdl + noff);
                     float scale = 1.0f / 4096.0f;
                     register s32 cnt __asm__("$7");
                     float one;
@@ -2587,7 +2586,6 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                         *(volatile float *)(dst + 3) = one;
                         vp3 += 3;
                         fz = (float)tmp;
-                        __asm__("" : "+f"(fz), "+f"(fy), "+f"(fx));
                         f1 = fy * scale;
                         *(volatile float *)(dst + 0) = fx;
                         f0 = fz * scale;

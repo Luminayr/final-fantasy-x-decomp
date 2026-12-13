@@ -333,8 +333,8 @@ again:
             *(volatile float *)&w->speed = f1;
             *(volatile float *)&w->accel = f0;
             *(volatile float *)&w->target.offset[2] = f2;
-            *(volatile float *)&w->focus.value[0] = f3;
-            *(volatile float *)&w->focus.value[1] = f5;
+            w->focus.value[0] = f3;
+            w->focus.value[1] = f5;
             w->focus.value[2] = f4;
             w->base = f2;
             w->target.offset[0] = 0.0f;
@@ -775,7 +775,7 @@ again:
         center = w->center;
         func_002DD020(w->eye.offset, w->eye.offset, v);
         w->target.offset[2] -= -280.0f;
-        { register void *d900 __asm__("$5") = D_01B00900; p = &a; { float *o = a.center.origin; __asm__("" : "+r"(o) : "r"(p), "r"(d900)); func_002DD0B0(o, d900); } }
+        { void *d900 = D_01B00900; p = &a; { float *o = a.center.origin; __asm__("" : "+r"(o) : "r"(p), "r"(d900)); func_002DD0B0(o, d900); } }
         {
             float f1 = 1.0f;
             __asm__("" : "+f"(f1) : : "memory");

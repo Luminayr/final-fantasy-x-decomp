@@ -1194,7 +1194,6 @@ void func_0016AC00(void)
                             qwc = d - 1;
                             ((ToDmaQword *)end)->w[0] = etag;
                             htag = 0x10000000;
-                            __asm__("" : "+r"(htag));
                             tag = qwc | htag;
                             z2 = 0;
                             __asm__("" : "+r"(z2));

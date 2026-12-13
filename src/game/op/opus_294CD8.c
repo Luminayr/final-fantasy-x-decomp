@@ -517,7 +517,6 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         src = (float *)((u8 *)sub + op1);
         v = *src;
         dst = (float *)((u8 *)tgt + op1);
-        __asm__("" : "+f"(v) : "r"(dst));
         v = -v;
     store_f0:
         *dst = v;

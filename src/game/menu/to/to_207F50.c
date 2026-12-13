@@ -148,7 +148,7 @@ void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
                         arg2->x += (*(u8 *)((u8 *)(var_16) + (1))) + 0xFF20;
                     }
                 } else if (TOGetGroup((*(u8 *)((u8 *)(var_16) + (0)))) == 3) {
-                    { register u8 *_a1 __asm__("$5") = var_16; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
+                    { u8 *_a1 = var_16; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
                 } else {
                     func_00204CA8(var_16, &_m2c_func_002082B8_D_00323930);
                     TOMakePktFont1612(arg2, &_m2c_func_002082B8_D_00323930);

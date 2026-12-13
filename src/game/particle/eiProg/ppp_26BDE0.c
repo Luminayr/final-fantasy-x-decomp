@@ -537,8 +537,6 @@ void func_0026C6F8(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -571,8 +569,6 @@ void func_0026C7A0(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -605,8 +601,6 @@ void func_0026C848(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -639,8 +633,6 @@ void func_0026C8F0(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -673,8 +665,6 @@ void func_0026C998(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -707,8 +697,6 @@ void func_0026CA40(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -743,8 +731,6 @@ void func_0026CAE8(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);
@@ -820,8 +806,6 @@ void func_0026CC38(void *arg0, void *arg1, void *arg2) {
     s1 = v0[2] + 0xA0;
     s0 = v0[0] + 0xA0;
     a1 = v0[1];
-    __asm__("" : "+r"(a1));
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
     s0 = (s32)((u8 *)arg0 + s0);

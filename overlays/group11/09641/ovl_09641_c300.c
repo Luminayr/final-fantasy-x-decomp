@@ -312,9 +312,8 @@ static inline void do_case_90(FadeObj *p4330) {
     f0 = f0 + f21;
     f3 = s1->x;
     f1 = f1 + f2;
-    __asm__ volatile("" : "+f"(f1));
-    *(volatile float *)&s2->w = f20;
-    *(volatile float *)&s2->x = f3;
+    s2->w = f20;
+    s2->x = f3;
     s2->y = f0;
     s2->z = f1;
     u.s.m70.p.a0 = s4;
@@ -327,7 +326,6 @@ static inline void do_case_90(FadeObj *p4330) {
         s4->x = v0i;
     }
     a0r = s0;
-    __asm__ volatile("" : "+r"(a0r));
     s4->z = 0;
     u.s.m70.p.a0 = s6;
     ((void **)s0)[1] = s3;
@@ -503,7 +501,6 @@ static inline void do_case_90(FadeObj *p4330) {
     a0r = s0;
     __asm__ volatile("" : "+f"(f0), "+r"(a0r));
     u.m60f.a0 = p4330;
-    __asm__ volatile("" : : "m"(u.m60f.a0));
     p4330->f30 = f0;
     ((float *)s0)[3] = f20;
     *(volatile float *)&p4330->f28 = f0;
@@ -693,7 +690,6 @@ static inline void do_case_94(void) {
     __asm__ volatile("" : : "m"(m.a0));
     v0r += 3328;
     v1r += 3376;
-    __asm__ volatile("" : "+r"(v0r), "+r"(v1r));
     p4DF0->z = f0;
     p4DF0->w = f1;
     __asm__ volatile("");

@@ -157,9 +157,7 @@ retry:
                 p2 = m2;
                 m2[0] = sub8d0;
                 s8e0 += 0x8E0;
-                __asm__ volatile("" : "+r"(s8e0) : "m"(m2[0]));
                 f74c *= f65;
-                __asm__ volatile("" : "+f"(f74c));
                 p2[1] = s0b08;
                 p2[2] = s8e0;
                 __asm__ volatile("" : : "m"(p2[2]));
