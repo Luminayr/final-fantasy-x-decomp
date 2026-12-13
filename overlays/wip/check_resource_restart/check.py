@@ -484,6 +484,19 @@ def check_shutdown(raw, linked, size):
 
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    # State 0 initializes the translation before falling through to the light fade.
+    start, stop = 0xd248 + 153 * 4, 0xd248 + 190 * 4
+    assert raw[start:stop] == linked[start:stop]
+    widths = {0x16ee0: 3, 0x1a998: 6, 0x1a960: 2, 0x15d58: 2, 0x15e88: 3}
+    traces = [dispatch['trace'](blob, count, 0, 0, entry=BASE + 0xd248,
+                                signals=(0x4cb0, 0x4cb4, 0x4cb8), widths=widths)
+              for blob, count in ((raw, 6312), (linked, size))]
+    assert traces[0] == traces[1]
+    events, counters, values, *_ = traces[0]
+    assert counters == (11, 0, 1)
+    assert events[2] == (BASE + 0x16ee0, (BASE + 0x4c80, BASE + 0xf70, BASE + 0x5600))
+    assert values == tuple(map(dispatch['bits'], (0, -50, 70)))
+    print('09614 verified state 0 translation and fallthrough to state 11')
     check_first_animation(raw, linked, size)
     check_transform_start(raw, linked, size)
     check_motion_reset(raw, linked, size)

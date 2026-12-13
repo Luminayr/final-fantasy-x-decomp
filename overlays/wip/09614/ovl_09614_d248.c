@@ -384,8 +384,10 @@ retry:
         func_0014D3F0(7, 0, (s32)op_oef2_a_get(D_01B00960, 5, 0));
         {
             SceneTranslationInit *message = &m60.h.translation;
-            message->parent = &D_01B00F70;
             ((SceneTranslationInit *)&m60.h)->source = p5600;
+            message->parent = &D_01B00F70;
+            /* DEBT(FAKE): Reserve v0 at the parent store to keep the source address in v1. */
+            asm("" : "+m"(m60.h.translation.parent) : "r"(p5600), "r"(&D_01B04C80[0]) : "$2");
             ((SceneTranslationInit *)&m60.h)->object = &D_01B04C80[0];
             func_01B16EE0(message);
         }
