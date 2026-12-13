@@ -1,5 +1,4 @@
 /* tu_186 0x1b72f0-0x1b89d8: low; ~Ms (config/tu_map.tsv) */
-#define MsGetChrBtlPosHeight _hdr_MsGetChrBtlPosHeight
 #define MsGetChrBtlPos _hdr_MsGetChrBtlPos
 #define MsGetChrInfo _hdr_MsGetChrInfo
 #include "common.h"
@@ -12,7 +11,6 @@
 #include "ffx/u2.h"
 #undef MsGetChrInfo
 #undef MsGetChrBtlPos
-#undef MsGetChrBtlPosHeight
 
 void func_001ACB28(float *v, float f);
 int MsAtelChrInfo(int a, int b, float *out);

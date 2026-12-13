@@ -33,7 +33,6 @@ typedef struct {
 extern CmdUseEnt16 D_0031FA50[];
 int MsInsertChrCommand(int id, int target, int mode);
 void MsExchangeParty(void);
-void MsGetMoveTargetPos(int id, BtlChr *c, int a2, float *out, int a4);
 float func_001AC348(float *a, float *b);
 extern u64 _u64_D_00317320 __asm__("D_00317320");
 extern s64 _d_D_0056EA98 __asm__("D_0056EA98");
@@ -1184,7 +1183,6 @@ void func_001D1CE0(u16 *src, u16 *dst, int n) {
 float MsGetChrWidth(int id);
 void MsGetChrBtlPos(int id, float *pos);
 float func_001AC348(float *a, float *b);
-void MsGetMoveTargetPos(int id, BtlChr *c, int a, float *pos, int b);
 
 int func_001D1DF8(int id, BtlChr *c, int mask) {
     float pos0[4];
@@ -1210,10 +1208,10 @@ int func_001D1DF8(int id, BtlChr *c, int mask) {
             if ((double)(func_001AC348(pos0, pos1) - w0 - MsGetChrWidth(i)) < 12.0) {
                 u8 saved;
                 MsGetChrBtlPos(i, pos0);
-                saved = c->padCC[0];
-                c->padCC[0] = c->padCC[1];
+                saved = c->moveCount;
+                c->moveCount = c->savedMoveCount;
                 MsGetMoveTargetPos(id, c, 0xC, pos1, 0);
-                c->padCC[0] = saved;
+                c->moveCount = saved;
                 if ((double)func_001AC348(pos0, pos1) < 0.2) {
                     ret = 1;
                 }

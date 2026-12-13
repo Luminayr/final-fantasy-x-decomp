@@ -1,5 +1,4 @@
 /* tu_215 0x1ea000-0x1ef4e8: low; unk_1EA000 (config/tu_map.tsv) */
-#define MsGetMoveTargetPos _hdr_MsGetMoveTargetPos
 #include "common.h"
 #include "ffx/chr_shade.h"
 #include "ffx/q4.h"
@@ -12,7 +11,6 @@
 #include "ffx/w5.h"
 #include "ffx/r4.h"
 #include "ffx/s4.h"
-#undef MsGetMoveTargetPos
 
 int func_001EA000(Actor *a, int unused, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
@@ -1021,7 +1019,7 @@ BtlChr *func_001ECB50(Actor *a, void *b, ScriptCtx *c, float f)
 
     if (id != 0xFF && a3 > 0) {
         chr = MsGetChr(id);
-        MsSetMove(id, a1, chr->padD6[0], f0, a3, a4, a5, x, y, z, f);
+        MsSetMove(id, a1, chr->moveTargetId, f0, a3, a4, a5, x, y, z, f);
     }
     return chr;
 }
@@ -1045,7 +1043,6 @@ int func_001ECD10(Actor *a, void *b, ScriptCtx *c) {
 }
 
 extern float sqrtf(float);
-extern float MsGetMoveTargetPos(int, void *, int, float *, int *);
 extern float func_001AC388(float *, float *);
 extern float func_001AC348(float *, float *);
 extern float MsNearRag(float, float);
@@ -1071,7 +1068,7 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
     int ret = 0;
 
     if (id != 0xFF) {
-        u8 *chr = (u8 *)MsGetChr(id);
+        BtlChr *chr = MsGetChr(id);
         float t_off;
         float dist;
         float f_frames;
@@ -1080,16 +1077,16 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
         float ff;
         float ff2;
 
-        *(float *)(chr + 0x124) = f22;
-        chr[0xD7] = 0;
-        *(float *)(chr + 0x120) = f20;
-        *(float *)(chr + 0x128) = f21;
-        *(int *)(chr + 0x148) = 0;
-        *(int *)(chr + 0x158) = 0;
-        chr[0xD5] = mode | 0x80;
+        chr->maxSpeed = f22;
+        chr->fD7 = 0;
+        chr->moveSpeed = f20;
+        chr->moveAccel = f21;
+        chr->targetOffset = 0.0f;
+        chr->f150[2] = 0.0f;
+        chr->fD5 = mode | 0x80;
         func_001B6790(id, pos0);
         t_off = MsGetMoveTargetPos(id, chr, mode, pos1, 0);
-        if (((s8 *)chr)[0x34] == 0) {
+        if (chr->f34 == 0) {
             dist = func_001AC388(pos0, pos1);
         } else {
             dist = func_001AC348(pos0, pos1);
@@ -1101,24 +1098,24 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
             float disc = f20 * f20 + (f21 + f21) * dist;
             frames = (int)((-f20 + sqrtf(disc)) / f21);
         }
-        ((BtlChr *)chr)->f112 = 0;
-        ((BtlChr *)chr)->f11A = frames;
+        chr->f112 = 0;
+        chr->f11A = frames;
         MsVectorRect2Polar(pos1, pos0, &polar0, &polar1, 0);
         func_001B6E48(id, &dir);
         dir = MsNearRag(0.0f, dir);
         polar0 = MsNearRag(dir, polar0);
         diff = polar0 - dir;
-        *(float *)(chr + 0x154) = diff;
+        chr->f150[1] = diff;
         if ((double)diff < 0.0) {
             diff = -diff;
         }
-        *(float *)(chr + 0x150) = dir;
-        if (chr[0xDB] != 0) {
-            *(float *)(chr + 0x12C) = 0.0f;
+        chr->f150[0] = dir;
+        if (chr->fDB != 0) {
+            chr->f12C = 0.0f;
             ff = (float)frames;
         } else {
             ff = (float)frames;
-            *(float *)(chr + 0x12C) = (diff * f26) / ff;
+            chr->f12C = (diff * f26) / ff;
         }
         diff = (polar0 - dir) * f25;
         polar0 -= diff;
@@ -1126,18 +1123,18 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
             diff = -diff;
         }
         ff2 = (float)(frames * 2);
-        *(float *)(chr + 0x130) = polar0;
-        *(float *)(chr + 0x138) = f23;
-        *(float *)(chr + 0x134) = ((diff + diff) - f23 * ff * ff) / ff2;
+        chr->moveYaw = polar0;
+        chr->yawAccel = f23;
+        chr->yawSpeed = ((diff + diff) - f23 * ff * ff) / ff2;
         polar1 = MsNearRag(0.0f, polar1);
         diff = polar1 * f27;
         polar1 -= diff;
         if ((double)diff < 0.0) {
             diff = -diff;
         }
-        *(float *)(chr + 0x13C) = polar1;
-        *(float *)(chr + 0x144) = f24;
-        *(float *)(chr + 0x140) = ((diff + diff) - f24 * ff * ff) / ff2;
+        chr->movePitch = polar1;
+        chr->pitchAccel = f24;
+        chr->pitchSpeed = ((diff + diff) - f24 * ff * ff) / ff2;
         ret = MsGetDirDivide(pos1, pos0, id, 0x10, 1);
     }
     return ret;
@@ -1191,7 +1188,7 @@ int func_001ED240(Actor *a, void *unused, ScriptCtx *ctx) {
 }
 
 int func_001ED2B8(Actor *a, void *unused, ScriptCtx *ctx) {
-    float v[3];
+    float v[4]; /* MsMoveSplineRegist copies a quadword, only XYZ are used. */
     v[2] = AtelPopStackFloat(a, ctx);
     v[1] = AtelPopStackFloat(a, ctx);
     v[0] = AtelPopStackFloat(a, ctx);
@@ -1912,7 +1909,7 @@ int func_001EED00(Actor *a, void *op, ScriptCtx *ctx)
     return func_001E4CA8(AtelPopStackInteger(a, ctx));
 }
 
-int func_001EED28(Actor *a, void *op, ScriptCtx *ctx)
+float func_001EED28(Actor *a, void *op, ScriptCtx *ctx)
 {
     return func_001E4C58(AtelPopStackInteger(a, ctx));
 }

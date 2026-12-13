@@ -357,7 +357,6 @@ void func_00227DE8(void);
 
 int func_001E4CA8(int v);
 
-int func_001E4C58(int v);
 
 void MsMoveSplineSet(int v);
 

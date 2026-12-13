@@ -814,7 +814,6 @@ extern void *jtbl_00373518[];
 extern void op_unit_m(void *);
 extern void op_rt_m_6(void *, void *, void *, void *, s32);
 extern void func_002B5880(void *, void *, void *);
-extern float _opu_MsGetChrBtlPosHeight(s32) __asm__("MsGetChrBtlPosHeight");
 extern float Sg_GetSuimen(void);
 extern void func_002A06A0(s32, void *);
 
@@ -884,7 +883,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
     case 0x4000:
         func_002967E8(th, pc);
         pc += 1;
-        y = _opu_MsGetChrBtlPosHeight(sub->b18);
+        y = MsGetChrBtlPosHeight(sub->b18);
         *(float *)((u8 *)sub + 0x94) = y;
         *(float *)((u8 *)sub + 0x44) = y * 16.0f;
         break;

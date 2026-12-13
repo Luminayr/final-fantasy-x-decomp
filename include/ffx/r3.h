@@ -71,7 +71,7 @@ extern s8 D_00318800;
 extern s8 D_00318801;
 int MsDeleteCommandCue(int a, int b, int c);
 int MsDeleteInputCue(int a, int b, int c, int d);
-void MsMoveSplineRegist(int a, int b, int c, void *d);
+void MsMoveSplineRegist(u32 idx, int chr_id, int mode, const float *pos);
 void op_et_prayeff_send_read_through(int h);
 int MsSystemMessageCheck(void);
 u32 func_001E0030(int id, int b);
@@ -111,7 +111,6 @@ extern char D_0056FB38[];
 extern char D_0056FB88[];
 int MsRegistCommandCue(int id, GsEnt48 *p, int a, int b, int c);
 int MsSetBtlCommand(GsEnt48 *p, int a, int b);
-void MsGetMoveTargetPos(int id, BtlChr *c, int a, float *out, int b);
 int func_001EB048(int id, int a, int b, int c, int d, int e);
 void MsCameraFree(int h);
 /* DEBT(NAME): command work has a count at zero and a 0x210-byte stride, indexed by channel 0..2. */

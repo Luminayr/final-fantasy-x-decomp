@@ -58,7 +58,7 @@ int MsSetChrGravity(int id, int on);
 int func_001B6E48(int id, float *out);
 int func_001B6EF8(int id, float v);
 void MsGetChrBtlPos(int id, P5Vec *v);
-float MsGetChrBtlPosHeight(int id); /* DEBT(TYPE): funcs.h says int; the caller adds the f0 result */
+float MsGetChrBtlPosHeight(int id);
 int func_001CE050(int id, int motion);
 int MsEffectCheckMotion(int v);
 void MsEffectEndMotion(int id, int value);

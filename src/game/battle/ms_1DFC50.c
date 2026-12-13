@@ -1,11 +1,9 @@
 /* tu_208 0x1dfc50-0x1e08f0: low; ~Ms (config/tu_map.tsv) */
-#define MsGetMoveTargetPos _hdr_MsGetMoveTargetPos
 #include "common.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/u2.h"
 #include "ffx/v3.h"
-#undef MsGetMoveTargetPos
 
 int MsMusicSync(int a)
 {
@@ -292,35 +290,18 @@ extern double D_0056F7E8;
 extern double D_0056F7F0;
 double func_002ED038(float);
 void MsMoveSplineSet(int v);
-float MsGetMoveTargetPos(int id, void *c, int a, float *out, int b);
 void func_001AC3D0(float *dst, float *a, float *b);
 void func_001AC258(float *dst, float *a, float *b, float f);
 void func_001AC290(float *dst, float *a, float *b, float f1, float f2);
 int Ch_OptposGet(void *ch, int idx, float *out);
-
-typedef struct {
-    void *f00;
-    u8 pad04[0x10];
-    u8 f14;
-    u8 pad15[0x3B];
-    float f50[4];
-    u8 pad60[0x80];
-    s8 fE0;
-    u8 padE1[0x31];
-    u16 f112;
-    u8 pad114[6];
-    u16 f11A;
-    u8 pad11C[0x964];
-    s32 fA80;
-} Chr1E0490;
 
 void MsSetBallSpline(int id) {
     float pos[4];
     float tmp[4];
     float opt[4];
     float rot[4];
-    Chr1E0490 *chr;
-    Chr1E0490 *owner;
+    BtlChr *chr;
+    BtlChr *owner;
     u8 owner_id;
     int target;
     int dmg;
@@ -329,9 +310,9 @@ void MsSetBallSpline(int id) {
     float dt;
 
     target = -1;
-    chr = (Chr1E0490 *)MsGetChr(id);
+    chr = MsGetChr(id);
     owner_id = chr->f14;
-    owner = (Chr1E0490 *)MsGetChr(owner_id);
+    owner = MsGetChr(owner_id);
     MsMoveSplineSet(2);
     for (i = 0; i < 31; i++) {
         if ((owner->fA80 >> i) & 1) {
@@ -398,7 +379,7 @@ void MsSetBallSpline(int id) {
 
             MsMoveSplineRegist(2, 0, 0, chr->f50);
             MsMoveSplineRegist(2, 0, 0, chr->f50);
-            Ch_OptposGet(owner->f00, 11, opt);
+            Ch_OptposGet(owner->chr, 11, opt);
             t = 0.0f;
             dt = 1.1f;
             y_off = 0.0f;

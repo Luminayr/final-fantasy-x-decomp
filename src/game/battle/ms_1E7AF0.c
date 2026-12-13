@@ -392,7 +392,7 @@ int func_001E8700(Actor *a, void *b, ScriptCtx *ctx) {
     float dist = func_001D3B10(v, 12);
     BtlChr *c = MsGetChr(v);
     int r = func_001D5790(c);
-    int count = c->padCC[2];
+    int count = c->moveCount2;
 
     if (c->fBC < c->fC0) {
         count = (count * c->fBC) / c->fC0;
@@ -636,7 +636,7 @@ int func_001E91F8(Actor *a, int unused, ScriptCtx *ctx) {
     return 0;
 }
 
-int func_001E9268(Actor *ctx, void *unused, ScriptCtx *arg)
+float func_001E9268(Actor *ctx, void *unused, ScriptCtx *arg)
 {
     int v = AtelPopStackInteger(ctx, arg);
     u8 id = *func_00144158(ctx);
