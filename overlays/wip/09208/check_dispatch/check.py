@@ -14,7 +14,7 @@ def run(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True)
 
 
-def rebuild(tmp, source=ROOT / "overlays/wip/09208/ovl_09208_dfa0.c", entry=ENTRY):
+def rebuild(tmp, source=ROOT / "overlays/group11/09208/ovl_09208_dfa0.c", entry=ENTRY):
     unit, fixed, ld, elf, blob = [tmp / n for n in ("unit.o", "fixed.o", "unit.ld", "unit.elf", "text.bin")]
     run("tools/cc/ee-gcc2.9-991111-01/bin/ee-gcc", "-O2", "-G0", "-g0",
         "-Iinclude", "-Ioverlays", "-c", source, "-o", unit)
@@ -244,12 +244,9 @@ def main():
     compiled = bytearray(raw)
     compiled[ENTRY-BASE:ENTRY-BASE+len(image)] = image
 
-    # Entry and dispatch through the first transform's scale store.
     start = ENTRY - BASE
-    assert raw[start:start + 247 * 4] == compiled[start:start + 247 * 4]
-    # Translation nodes, linked effects and resource 0 through the first scale node.
-    start, stop = ENTRY - BASE + 249 * 4, ENTRY - BASE + 471 * 4
-    assert raw[start:stop] == compiled[start:stop]
+    assert size == 6328
+    assert image[:size] == raw[start:start + size]
 
     def compare(state, timer, summon=255, scene=0):
         args = state, timer, summon, scene
@@ -316,10 +313,6 @@ def main():
             ]
     print("Verified scale, transform and particle messages at frames 25 and 20")
 
-    # Slot 0 setup through both particle calls and the slot 3 transform.
-    start = ENTRY - BASE + 471 * 4
-    end = ENTRY - BASE + 637 * 4
-    assert raw[start:end] == compiled[start:end]
     for timer in (52, 53, 54):
         scale = (0x91f0, 0x91f4, 0x91f8, 0x91fc)
         traces = [trace(blob, length, 12, timer, signals=scale)
@@ -332,11 +325,6 @@ def main():
             assert values == tuple(map(bits, (1, 1, 1, 0.05)))
             nodes = [args for fn, args in events if fn == BASE + 0x17790]
             assert nodes == [(BASE + 0x91d0, BASE + 0xcf0), (BASE + 0x91a0, BASE + 0xcf0)]
-
-    # State 13 program 8 through the state 22 transform and the state 32 fade.
-    start = ENTRY - BASE + 637 * 4
-    stop = ENTRY - BASE + 835 * 4
-    assert raw[start:stop] == compiled[start:stop]
 
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
@@ -385,12 +373,6 @@ def main():
             (BASE + 0x1bfd8, (BASE + 0xadc0,)),
             (BASE + 0x1bf88, (BASE + 0xadc0, BASE + 0xd30, BASE + 0x99b0, 0x880800, BASE + 0x1e340, 9)),
         ]
-
-    # From the slot 2 transform call through resource 1, slot 5, particle restarts,
-    # blur and white fades, position restore, shutdown and return.
-    start = ENTRY - BASE + 835 * 4
-    assert size == 6328
-    assert raw[start:ENTRY - BASE + size] == compiled[start:ENTRY - BASE + size]
 
     # State 51 starts slot 0 with program 4, then starts resource 2 without a delay.
     events = compare(51, 0)[0]

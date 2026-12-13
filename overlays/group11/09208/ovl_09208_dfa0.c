@@ -351,6 +351,8 @@ dispatch:
     case 0x0: {
         SceneCommand *message;
         float *effectVector;
+        /* DEBT(REG): Reuse s1 for the scene parent across the transform and resource calls. */
+        register P6Node *root asm("$17");
         /* DEBT(REG): Keep the actor position in s5 and the effect vector in s6 across light setup. */
         register float *position asm("$21");
         if (MsGetSummonerNum(D_01B00904) == 0xFF) {
@@ -406,7 +408,10 @@ dispatch:
         command.slots[2].pointer = source7240;
         func_01B0FED8(message);
         {
-            message->transform.parent = &D_01B00CF0;
+            root = &D_01B00CF0;
+            message->transform.parent = root;
+            /* DEBT(ORDER): End the first use of s1 before storing the position pointer. */
+            asm("" : "+r"(root));
             message->transform.position = D_01B00A20;
             message->transform.scale = D_01B00A50;
             command.transform.object = characterTransform;
@@ -417,7 +422,7 @@ dispatch:
             SceneCharacterTransform *node = characterTransform;
             struct Chr *character = chr8ea0->chr;
             int joint = 0x72;
-            ((SceneTranslationInit *)message)->parent = &D_01B00CF0;
+            ((SceneTranslationInit *)message)->parent = root;
             node->character = character;
             node->joint = joint;
             command.translation.source = &node->node;
@@ -427,7 +432,7 @@ dispatch:
         translation0->translation[0] = -0.05f;
         translation0->translation[1] = 3.8f;
         /* Typed store, outside the union alias set. */
-        ((SceneTranslationInit *)message)->parent = &D_01B00CF0;
+        ((SceneTranslationInit *)message)->parent = root;
         translation0->translation[2] = -0.1f;
         command.translation.object = translation1;
         command.translation.source = &characterTransform->node;
@@ -435,12 +440,12 @@ dispatch:
         translation1->translation[0] = -0.55f;
         translation1->translation[1] = 15.0f;
         translation1->translation[2] = -0.1f;
-        ((LinkedEffectInit *)message)->parent = &D_01B00CF0;
+        ((LinkedEffectInit *)message)->parent = root;
         command.linked.node = linked0;
         command.linked.source = node8c00;
         command.linked.link = 0;
         func_01B11D20(&message->linked);
-        message->linked.parent = &D_01B00CF0;
+        message->linked.parent = root;
         command.linked.node = linked1;
         command.linked.source = translation1;
         command.linked.link = linked0;
@@ -478,7 +483,7 @@ dispatch:
             register struct Oef2Hdr *resource asm("$5") = D_01B00848;
             /* DEBT(REG): Pass the resource command in a0 before filling its last fields. */
             register ResourceNodeInit *arg asm("$4");
-            message->resource.parent = &D_01B00CF0;
+            message->resource.parent = root;
             message->resource.source = &D_01B00AB0;
             arg = &message->resource;
             /* DEBT(ORDER): Prepare the argument before storing the header pointer. */
