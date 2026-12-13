@@ -1140,9 +1140,12 @@ void func_00102AC0(void)
     D_0057CE80 = 0x1;
 }
 
-void Ch_Allocate2(s32 id, s32 v)
+Chr *Ch_Allocate2(s32 id, s32 v)
 {
-    func_00102B98(id)->w19C = v;
+    Chr *chr = func_00102B98(id);
+
+    chr->w19C = v;
+    return chr;
 }
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
