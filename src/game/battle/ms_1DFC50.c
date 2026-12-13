@@ -185,26 +185,18 @@ int func_001E00A0(u8 id, int b)
     return r;
 }
 
-void *_m2c_MsChrSEplayMotion_MsGetChr(s32) __asm__("MsGetChr");
-s32 _m2c_MsChrSEplayMotion_MsGetChrTop(void) __asm__("MsGetChrTop");
-s32 _m2c_MsChrSEplayMotion_func_001DFFA0(s32, s32) __asm__("func_001DFFA0");
-s32 _m2c_MsChrSEplayMotion_func_002EC198(s32, s32) __asm__("func_002EC198");
-s32 _m2c_MsChrSEplayMotion_func_002ED038(float) __asm__("func_002ED038");
-/* DEBT(CAST) */
-s32 MsChrSEplayMotion(s32 arg0, s32 arg1) {
-    s32 var_18 = 0;
-    void *temp_2;
+int MsChrSEplayMotion(int id, int b) {
+    int r = 0;
+    BtlChr *c;
 
-    if (_m2c_MsChrSEplayMotion_MsGetChrTop() != 0) {
-        arg0 &= 0xFF;
-        temp_2 = _m2c_MsChrSEplayMotion_MsGetChr(arg0);
-        if ((*(s8 *)((u8 *)(temp_2) + (0x15))) != 0) {
-            if (_m2c_MsChrSEplayMotion_func_002EC198(_m2c_MsChrSEplayMotion_func_002ED038((*(float *)((u8 *)(temp_2) + (0x40)))), 0) != 0) {
-                var_18 = _m2c_MsChrSEplayMotion_func_001DFFA0(arg0, arg1);
-            }
+    if (MsGetChrTop() != 0) {
+        id &= 0xFF;
+        c = MsGetChr(id);
+        if (c->f15 != 0 && c->f40 != 0.0) {
+            r = func_001DFFA0(id, b);
         }
     }
-    return var_18;
+    return r;
 }
 
 int func_001E0188(u8 id, int unused, int v) {

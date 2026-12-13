@@ -361,7 +361,8 @@ typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
 struct ChrSlot { /* size 0x140 */
     ChrSlotData *data;
     u8 pad04[0x8C];
-    u8 u90[0x40];
+    u8 u90[0x30];      /* 4x4 element matrix; its translation row is split out as pos */
+    float pos[4];
     s32 wD0;
     s32 wD4;
     u8 padD8[0x10];
@@ -1060,7 +1061,7 @@ typedef struct BtlChr {
     s8 f12;
     u8 pad13[0x1];
     u8 f14;
-    u8 pad15[0x1];
+    s8 f15;
     s8 f16[4];
     u8 pad1A[0x1];
     u8 f1B;

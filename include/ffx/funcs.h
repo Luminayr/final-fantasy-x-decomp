@@ -144,6 +144,8 @@ TblEntry30 **Sg_PLightGetPtr(void);
 void func_0010D6D0(void);
 void func_0010D7C8(s32 idx, s32 mask, float x, float y, float z);
 void Sg_PLightGetPos(s32 idx, float *x, float *y, float *z);
+void Sg_MatrixToQuaternion(float (*m)[4], float *q);
+void Sg_QuaternionSlerp(float *q0, float *q1, float *out, float t);
 void Sg_PLightSetEnable(s32 idx, s32 flag);
 s32 func_0010D9C0(s32 idx);
 void func_0010D9F8(s32 idx, float v);
