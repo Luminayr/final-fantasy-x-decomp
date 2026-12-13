@@ -987,12 +987,9 @@ retry:
             {
                 /* DEBT(REG): Reuse a2 for all three rotation stores. */
                 register P6RotNode30 *angle asm("$6") = rot2;
-                /* DEBT(REG): Load the quarter turn into v0 for the X rotation store. */
-                register int turn asm("$2") = 0x4000;
-                /* DEBT(REG): Reuse v0 for the scale address after storing the turn. */
-                register P6Node30 *size asm("$2");
+                P6Node30 *size;
 
-                angle->v.x = turn;
+                angle->v.x = 0x4000;
                 /* DEBT(ORDER): Keep a2 live after the quarter turn while v0 takes the scale address. */
                 asm("" : "+r"(angle));
                 angle->v.y = 0;
