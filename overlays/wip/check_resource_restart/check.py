@@ -548,9 +548,9 @@ def check_shutdown(raw, linked, size):
 
 
 def check_animation_restart(raw, linked, size):
-    # From the X store through both actor messages, the two restarts
+    # From the matrix argument setup through both actor messages, the two restarts
     # and the first instructions of state 102. Includes the sp+0x60 argument.
-    start, stop = 0xd248 + 985 * 4, 0xd248 + 1031 * 4
+    start, stop = 0xd248 + 981 * 4, 0xd248 + 1031 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x12768: 2, 0x12ae8: 2, 0x1b160: 2}
     for timer in (0, 1, 2):

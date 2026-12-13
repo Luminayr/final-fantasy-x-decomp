@@ -993,14 +993,23 @@ retry:
             /* DEBT(REG): Use the EE stack pointer for the first message address. */
             register u8 *stack asm("$29");
             MsgU *command;
-            vec40[2] = -50.0f;
-            /* DEBT(ORDER): Keep both addresses live at the Z store and reserve
-             * v0 and a1 so the matrix base reload uses v1. Store W before X.
+            void *matrix;
+            /* DEBT(REG): Keep the output in a0 before a2 takes the same vector as input. */
+            register float *out asm("$4");
+            float z = -50.0f;
+            float w = 1.0f;
+
+            /* DEBT(ORDER): Prepare both addresses before the Z store, leaving v1 for the matrix base. */
+            asm("" : : "r"(vec40), "r"(p5600) : "$2");
+            vec40[2] = z;
+            matrix = p5600->matrix;
+            out = vec40;
+            /* DEBT(ORDER): Set up the matrix and output arguments before storing W and X.
              * Direct dispatch into state 101 leaves Y untouched. */
-            asm("" : "+m"(vec40[2]) : "r"(p5600), "r"(vec40) : "$2", "$5");
-            *(volatile float *)&vec40[3] = 1.0f;
-            *(volatile float *)&vec40[0] = 0.0f;
-            func_002DCE08(vec40, p5600->matrix, vec40);
+            asm("" : : "r"(matrix), "r"(out));
+            vec40[3] = w;
+            vec40[0] = 0.0f;
+            func_002DCE08(out, matrix, vec40);
             vec40[1] -= 50.0f;
             m60.h.p.p0 = p4af0;
             m60.h.p.p4 = NULL;
