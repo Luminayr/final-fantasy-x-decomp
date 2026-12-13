@@ -317,7 +317,7 @@ def main():
     print("Verified scale, transform and particle messages at frames 25 and 20")
 
     # Slot 0 setup through both particle calls and the slot 3 transform.
-    start = ENTRY - BASE + 474 * 4
+    start = ENTRY - BASE + 471 * 4
     end = ENTRY - BASE + 637 * 4
     assert raw[start:end] == compiled[start:end]
     for timer in (52, 53, 54):

@@ -515,7 +515,11 @@ dispatch:
             {
                 /* DEBT(REG): Keep the component parent in v0 until the store at offset 8. */
                 register P6Obj150 *parent asm("$2") = &D_01B00AB0;
-                P6Node30 *scale = &D_01B09080[0];
+                /* DEBT(ORDER): Local aliases make GCC reload both array bases
+                   after node initialization instead of sharing the earlier high half. */
+                extern P6Node30 scales[4] asm("D_01B09080");
+                extern SceneTranslation translations[2] asm("D_01B08F40");
+                P6Node30 *scale = &scales[0];
                 P6LinkArg *link = &command.component;
                 command.component.obj = particleTransform0;
                 message->component.parent = parent;
@@ -525,7 +529,7 @@ dispatch:
                 scale->v.z = 1.0f;
                 /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
                 ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
-                ((P6LinkArg *)&command)->n0 = &translation0->node;
+                ((P6LinkArg *)&command)->n0 = &translations[0].node;
                 ((P6LinkArg *)&command)->n1 = rotation;
                 ((P6LinkArg *)&command)->n2 = scale;
                 func_01B18FB0(link);
