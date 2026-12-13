@@ -132,21 +132,16 @@ void func_002E0A68(void)
     }
 }
 
-extern s32 _m2c_func_002E0B00_D_005663D4 __asm__("D_005663D4");
-extern s32 _m2c_func_002E0B00_D_005663E0 __asm__("D_005663E0");
-extern s32 _m2c_func_002E0B00_D_005663E8 __asm__("D_005663E8");
-extern s32 _m2c_func_002E0B00_D_005663EC __asm__("D_005663EC");
-extern s32 _m2c_func_002E0B00_D_00566414 __asm__("D_00566414");
 void func_002E0B00(void) {
-    if (_m2c_func_002E0B00_D_005663D4 != 0) {
-        _m2c_func_002E0B00_D_00566414 = -1;
+    if (D_005663D4 != 0) {
+        D_00566414 = -1;
         __asm__ volatile("" : : : "memory");
-        func_002F8400(_m2c_func_002E0B00_D_005663E0);
+        func_002F8400(D_005663E0);
     }
-    func_002F83F0(_m2c_func_002E0B00_D_005663E8);
+    func_002F83F0(D_005663E8);
     __asm__ volatile("" : : : "$2");
-    func_002F83F0(_m2c_func_002E0B00_D_005663EC);
-    func_002F83F0(_m2c_func_002E0B00_D_005663E0);
+    func_002F83F0(D_005663EC);
+    func_002F83F0(D_005663E0);
     func_00300280();
     func_002FA8D0(0x80000012U);
     func_003002C8();
