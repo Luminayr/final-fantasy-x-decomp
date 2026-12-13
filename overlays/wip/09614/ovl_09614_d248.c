@@ -381,7 +381,7 @@ retry:
              * so the store fills the call delay slot. */
             init = message;
             asm("" : "+r"(init) : "m"(m60.h));
-            ((SceneTranslationInit *)&m60.h)->object = &D_01B04C80[0];
+            m60.h.translation.object = &D_01B04C80[0];
             func_01B16EE0(init);
         }
         D_01B04C80[0].translation[1] = -50.0f;
@@ -391,8 +391,8 @@ retry:
                           D_01B00960, 0);
         func_01B1A998(&m60.at10.r.a9);
         D_01B0AB50[0].flags |= 6;
-        ((ResourceCountdown *)&m60.h)->object = &D_01B0AB50[0];
-        ((ResourceCountdown *)&m60.h)->frames = 0;
+        m60.h.countdown.object = &D_01B0AB50[0];
+        m60.h.countdown.frames = 0;
         func_01B1A960(&m60.h.countdown);
         {
             ModelLightInit *message = &m60.h.lightInit;
@@ -457,20 +457,20 @@ retry:
             ((VectorNodeInit *)&m60.at10.r)->object = p4fa0;
             ((VectorNodeInit *)c)->parent = &D_01B00F70;
             func_01B16A10(c);
-            ((TransformLinkMessage *)&m60.at10.r)->rotation = rot;
-            ((TransformLinkMessage *)&m60.at10.r)->scale = p4fa0;
+            m60.at10.r.link.rotation = rot;
+            m60.at10.r.link.scale = p4fa0;
             m60.at10.r.link.object = x4;
             c->link.parent = &D_01B00F70;
-            ((TransformLinkMessage *)&m60.at10.r)->position = base;
-            ((TransformLinkMessage *)&m60.at10.r)->source = D_01B05600;
+            m60.at10.r.link.position = base;
+            m60.at10.r.link.source = D_01B05600;
             func_01B18230(&c->link);
             ((CharacterNodeInit *)c)->parent = &D_01B00F70;
             ((CharacterNodeInit *)&m60.at10.r)->object = p4b90;
             ((CharacterNodeInit *)&m60.at10.r)->characterId = D_01B00B84;
             ((CharacterNodeInit *)&m60.at10.r)->flags = 0;
             func_01B12FB8(&c->characterInit);
-            ((Msg_p *)&m60.at10.r)->p0 = p4b90;
-            ((Msg_p *)&m60.at10.r)->p4 = x4;
+            m60.at10.r.p.p0 = p4b90;
+            m60.at10.r.p.p4 = x4;
             func_01B128B8(c);
             ((Msg_w *)&m60.at10.r)->p0 = p4b90;
             ((Msg_w *)c)->w4 = 0xB0;
@@ -487,11 +487,11 @@ retry:
             {
                 AnimationNode *slot = &D_01B061D0[0];
                 MsgU *d = (MsgU *)((u8 *)c - 0x10);
-                ((Msg_p *)&m60.h)->p0 = p4dc0;
-                ((Msg_p *)d)->p4 = &D_01B00F70;
+                m60.h.p.p0 = p4dc0;
+                d->p.p4 = &D_01B00F70;
                 func_01B16A10(d);
-                ((Msg_p *)&m60.h)->p0 = p4af0;
-                ((Msg_p *)&m60.h)->p4 = p4dc0->vector;
+                m60.h.p.p0 = p4af0;
+                m60.h.p.p4 = p4dc0->vector;
                 func_01B12CA8(d);
                 p4dc0->vector[1] -= 5.0f;
                 p4dc0->vector[3] = 1.0f;
@@ -504,7 +504,7 @@ retry:
                 func_002DCE08(vec40, mat00, vec40);
                 p4dc0->vector[0] += vec40[0];
                 p4dc0->vector[2] += vec40[2];
-                ((VectorNodeInit *)&m60.h)->object = p4df0;
+                m60.h.vectorNode.object = p4df0;
                 ((VectorNodeInit *)d)->parent = &D_01B00F70;
                 func_01B16A10(d);
                 /* DEBT(ORDER): Preserve the object, parent and position store order across message aliases. */
@@ -565,8 +565,8 @@ retry:
             func_01B16A10(command);
             /* DEBT(ORDER): Load the unit scale before the position query. */
             asm("" : : "f"(1.0f));
-            ((Msg_p *)&m60.h)->p0 = p4af0;
-            ((Msg_p *)&m60.h)->p4 = p4e20->vector;
+            m60.h.p.p0 = p4af0;
+            m60.h.p.p4 = p4e20->vector;
             func_01B12C00(command);
             animationIndex = 1;
             /* DEBT(ORDER): Keep the slot index live from the position query through resource setup. */
@@ -575,7 +575,7 @@ retry:
             p4e20->vector[1] -= 3.0f;
             /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
             *(volatile float *)&p4e20->vector[3] = 1.0f;
-            ((Msg_p *)&m60.h)->p0 = p4e50;
+            m60.h.p.p0 = p4e50;
             ((volatile Msg_p *)command)->p4 = parent;
             func_01B16A10(command);
             m60.h.link.object = component;
@@ -619,8 +619,8 @@ retry:
                 m60.h.a9.object = &D_01B0AB50[1];
             }
             func_01B1A998(&command->a9);
-            ((ResourceCountdown *)&m60.h)->object = &D_01B0AB50[1];
-            ((ResourceCountdown *)&m60.h)->frames = 0;
+            m60.h.countdown.object = &D_01B0AB50[1];
+            m60.h.countdown.frames = 0;
             func_01B1A960(&command->countdown);
             s->timer = 0;
             s->state++;
@@ -642,14 +642,14 @@ retry:
             Node30 *pos = &D_01B04DC0[0];
             MsgU *command = &m60.h;
             MsgU *init;
-            ((Msg_p *)&m60.h)->p8 = pos;
-            ((Msg_p *)command)->p4 = parent;
-            ((Msg_p *)command)->pC = data;
+            m60.h.p.p8 = pos;
+            command->p.p4 = parent;
+            command->p.pC = data;
             /* DEBT(ORDER): Prepare the argument after the data store so the object
              * pointer can be written in the call delay slot. */
             init = command;
             asm("" : "+r"(init) : "r"(&D_01B042B0), "m"(m60.h));
-            ((Msg_p *)&m60.h)->p0 = &D_01B042B0;
+            m60.h.p.p0 = &D_01B042B0;
             func_01B111D8(init);
             D_01B042B0.f28 = 64.0f;
             D_01B042B0.f24 = 64.0f;
@@ -674,8 +674,8 @@ retry:
         if (s->timer >= 117) {
             MsgU *command = &m60.h;
 
-            ((Msg_p *)&m60.h)->p0 = p4a30;
-            ((Msg_p *)command)->p4 = D_01B00FB0;
+            m60.h.p.p0 = p4a30;
+            command->p.p4 = D_01B00FB0;
             func_01B11920(&m60.h);
             {
                 float black = 0.0f;
@@ -695,11 +695,11 @@ retry:
         if (s->timer >= 7) {
             MsgU *command = &m60.h;
             struct Chr *character;
-            ((Msg_p *)command)->p0 = &D_01B04810;
-            ((Msg_p *)command)->p4 = &D_01B00F70;
-            ((Msg_p *)command)->p8 = D_01B00CA0;
-            ((Msg_p *)command)->pC = D_01B00D00;
-            ((Msg_p *)command)->p10 = D_01B00CD0;
+            command->p.p0 = &D_01B04810;
+            command->p.p4 = &D_01B00F70;
+            command->p.p8 = D_01B00CA0;
+            command->p.pC = D_01B00D00;
+            command->p.p10 = D_01B00CD0;
             func_01B19AE8(command);
             {
                 /* DEBT(FAKE): Use a local name for the same actor so its address
@@ -741,8 +741,8 @@ retry:
                 ComponentTransformNode *xf = &D_01B05210[5];
                 Node30 *p4f10 = pos + 1;
                 ComponentTransformNode *p5360 = xf - 4;
-                ((Msg_p *)command)->p0 = pos;
-                ((Msg_p *)command)->p4 = &D_01B00F70;
+                command->p.p0 = pos;
+                command->p.p4 = &D_01B00F70;
                 func_01B16A10(command);
                 /* DEBT(ORDER): Write Z, X, Y and W before publishing the rotation node. */
                 *(volatile float *)&pos->vector[2] = 5.0f;
@@ -750,7 +750,7 @@ retry:
                 *(volatile float *)&pos->vector[1] = 0.0f;
                 *(volatile float *)&pos->vector[3] = 1.0f;
                 ((volatile Msg_p *)&m60.h)->p0 = rot;
-                ((Msg_p *)command)->p4 = &D_01B00F70;
+                command->p.p4 = &D_01B00F70;
                 func_01B17578(command);
                 rot->w20 = 0x4000;
                 rot->w24 = 0;
@@ -795,7 +795,7 @@ retry:
                 func_01B1B208(&command->particle);
                 trail->pE0 = D_01B009C0;
                 ((Msg_w1 *)command)->w4 = 0x21;
-                ((Msg_w1 *)command)->p0 = trail;
+                command->w1.p0 = trail;
                 func_01B1B128(command);
                 {
                     /* DEBT(REG): Use a0 for rotation before passing the message in it. */
@@ -864,8 +864,8 @@ retry:
                 register SceneTranslation *target asm("$5") = &D_01B04C80[0];
                 /* DEBT(REG): Reserve a2 for the resource index while filling the message. */
                 register int index asm("$6") = 2;
-                ((ResourceNodeInit *)command)->parent = parent;
-                ((ResourceNodeInit *)command)->source = source;
+                command->a9.parent = parent;
+                command->a9.source = source;
                 ((ResourceNodeInit *)&m60.h)->target = target;
                 ((ResourceNodeInit *)&m60.h)->resource = resource;
                 ((ResourceNodeInit *)command)->index = index;
@@ -916,8 +916,8 @@ retry:
             MsgU *first = &m60.h;
             /* DEBT(ORDER): Pass this argument directly in a0 before forming the flag message. */
             asm("" : "+r"(first));
-            ((Msg_p *)&m60.h)->p4 = NULL;
-            ((Msg_p *)&m60.h)->p0 = p4b90;
+            m60.h.p.p4 = NULL;
+            m60.h.p.p0 = p4b90;
             func_01B12810(first);
         }
         {
@@ -947,8 +947,8 @@ retry:
 
     case 20: {
         MsgU *command = &m60.h;
-        ((Msg_w1 *)command)->p0 = p4af0;
-        ((Msg_w1 *)command)->w4 = 0xDE;
+        command->w1.p0 = p4af0;
+        command->w1.w4 = 0xDE;
         func_01B12B58(command);
         D_01B0ACA8.state = 170;
         s->timer = 0;
@@ -962,18 +962,18 @@ retry:
                 MsgU *first = &m60.h;
                 /* DEBT(ORDER): Form the first call argument directly in a0. */
                 asm("" : "+r"(first));
-                ((Msg_p *)&m60.h)->p0 = p62d0;
+                m60.h.p.p0 = p62d0;
                 /* DEBT(ORDER): Store slot 1 before forming the call argument. */
-                asm("" : "+m"(((Msg_p *)&m60.h)->p0));
-                ((Msg_p *)&m60.h)->p4 = NULL;
+                asm("" : "+m"(m60.h.p.p0));
+                m60.h.p.p4 = NULL;
                 func_01B1B160(first);
             }
             {
                 MsgU *second = &m60.h;
                 /* DEBT(ORDER): Form the slot 3 address alongside the second argument pointer. */
                 asm("" : "+r"(second) : "r"(&D_01B061D0[3]));
-                ((Msg_p *)&m60.h)->p0 = &D_01B061D0[3];
-                ((Msg_p *)&m60.h)->p4 = NULL;
+                m60.h.p.p0 = &D_01B061D0[3];
+                m60.h.p.p4 = NULL;
                 func_01B1B160(second);
             }
             s->state++;
@@ -1007,17 +1007,17 @@ retry:
             *(volatile float *)&vec40[0] = 0.0f;
             func_002DCE08(vec40, p5600->matrix, vec40);
             vec40[1] -= 50.0f;
-            ((Msg_p *)&m60.h)->p0 = p4af0;
-            ((Msg_p *)&m60.h)->p4 = NULL;
+            m60.h.p.p0 = p4af0;
+            m60.h.p.p4 = NULL;
             /* DEBT(FAKE): This frame places m60 at sp+0x60. Address it directly
              * so the compiler only saves &m60.h in s0 after this call. */
             func_01B12768(stack + 0x60);
             command = &m60.h;
-            ((Msg_p *)command)->p0 = p4af0;
-            ((Msg_p *)command)->p4 = vec40;
+            command->p.p0 = p4af0;
+            command->p.p4 = vec40;
             func_01B12AE8(command);
-            ((Msg_w1 *)command)->p0 = p62d0;
-            ((Msg_w1 *)command)->w4 = 1;
+            command->w1.p0 = p62d0;
+            command->w1.w4 = 1;
             func_01B1B160(command);
             {
                 /* DEBT(REG): Use v1 for slot 3 while a0 receives the restart message. */
@@ -1049,8 +1049,7 @@ retry:
             m60.h.emitter.stride = 0;
             m60.h.emitter.velocity = velocity;
             m60.h.emitter.object = &D_01B06AD0;
-            /* DEBT(ORDER): Store the origin after the emitter object. */
-            ((volatile DirectionalSpriteEmitterInit *)&m60.h)->origin = origin;
+            m60.h.emitter.origin = origin;
             func_01B0F720(&m60.h.emitter);
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
@@ -1077,8 +1076,8 @@ retry:
                 m60.h.a9.object = &D_01B0AB50[3];
             }
             func_01B1A998(&m60.h.a9);
-            ((ResourceCountdown *)&m60.h)->object = &D_01B0AB50[3];
-            ((ResourceCountdown *)&m60.h)->frames = 0;
+            m60.h.countdown.object = &D_01B0AB50[3];
+            m60.h.countdown.frames = 0;
             func_01B1A960(&m60.h.countdown);
             s->state++;
         }
@@ -1107,8 +1106,8 @@ retry:
     case 80: {
         MsgU *msg = &m60.h;
         float *vec = p4f70->vector;
-        ((Msg_p *)&m60.h)->p4 = vec;
-        ((Msg_p *)&m60.h)->p0 = p4af0;
+        m60.h.p.p4 = vec;
+        m60.h.p.p0 = p4af0;
         func_01B12E30(msg);
         {
             /* DEBT(REG): Reuse v0 for the rotation address after storing state 800. */
@@ -1168,7 +1167,7 @@ retry:
         func_002DCE08(vec40, p5600->matrix, vec40);
         {
             MsgU *msg = &m60.h;
-            ((Msg_p *)&m60.h)->p0 = p4af0;
+            m60.h.p.p0 = p4af0;
             ((Msg_p *)msg)->p4 = vec40;
             func_01B12AE8(&m60.h);
         }
@@ -1321,8 +1320,8 @@ retry:
                 /* DEBT(REG): Reuse v1 for the target after loading the header. */
                 register void *target asm("$3") = D_01B00CA0;
                 resource = D_01B00960;
-                ((ResourceNodeInit *)command)->parent = &D_01B00F70;
-                ((ResourceNodeInit *)&m60.h)->source = component;
+                command->a9.parent = &D_01B00F70;
+                m60.h.a9.source = component;
                 ((ResourceNodeInit *)command)->target = target;
                 ((ResourceNodeInit *)&m60.h)->resource = resource;
                 ((ResourceNodeInit *)command)->index = index;
@@ -1390,21 +1389,21 @@ retry:
         {
             Msg_p *msg = (Msg_p *)&m60.h;
             position = vec40;
-            ((Msg_p *)&m60.h)->p0 = p4af0;
+            m60.h.p.p0 = p4af0;
             msg->p4 = position;
             func_01B12D88(msg);
-            ((Msg_p *)&m60.h)->p0 = p4af0;
+            m60.h.p.p0 = p4af0;
             msg->p4 = position;
             func_01B12AE8(msg);
             mC8 = p4af0;
             func_01B13160(&mC8);
             mCC = p4af0;
             func_01B13058(&mCC);
-            ((Msg_p *)&m60.h)->p0 = p4b90;
+            m60.h.p.p0 = p4b90;
             msg->p4 = position;
             func_01B12D88(msg);
             msg->p4 = position;
-            ((Msg_p *)&m60.h)->p0 = p4b90;
+            m60.h.p.p0 = p4b90;
             func_01B12AE8(msg);
         }
         p4b90->w6C = 0;
