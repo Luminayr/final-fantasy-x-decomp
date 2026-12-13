@@ -121,6 +121,9 @@ if __name__ == '__main__':
 
         assert retail[-1][-5:-1] == ((one, one, one, 0x3d75c28f) if timer >= 33 else (0,) * 4)
         assert retail[-1][-1] == (BASE + 0x9c0 if timer >= 33 else 0)
+        trail_links = [args for fn, _, args in retail[0] if fn == component and args[0] == BASE + 0x58a0]
+        expected = tuple(BASE + x for x in (0x58a0, 0xf70, 0x5360, 0x4ee0, 0x5150, 0x4f10))
+        assert trail_links == ([expected] if timer >= 33 else [])
         starts = [args for fn, _, args in retail[0] if fn == start_trail]
         assert starts == ([(slot, 0x21)] if timer >= 33 else [])
 

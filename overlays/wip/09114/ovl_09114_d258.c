@@ -922,17 +922,21 @@ retry:
                 ((Msg_p *)m)->p4 = f70;
             }
             func_01B17A08(m);
-            /* DEBT(ORDER): Set the uniform scale before storing the trail transform. */
-            ((ComponentTransformInit *)&m60)->componentData = p5360;
-            *(volatile float *)&scale3->v.w = 1.08f;
-            ((ComponentTransformInit *)&m60)->position = position;
             ((ComponentTransformInit *)&m60)->rotation = rot2;
-            scale3->v.x = 1.0f;
-            scale3->v.y = 1.0f;
-            scale3->v.z = 1.0f;
-            ((volatile ComponentTransformInit *)&m60)->object = transform;
-            ((ComponentTransformInit *)m)->parent = f70;
+            /* DEBT(ORDER): Keep the position store paired with the rotation address. */
+            ((volatile ComponentTransformInit *)&m60)->position = position;
+            asm("" : "+m"(m60.component.position) : "r"(rot2));
+            /* DEBT(ORDER): Form the scale pointer before completing the component data store. */
+            ((volatile ComponentTransformInit *)&m60)->componentData = p5360;
+            asm("" : "+m"(m60.component.componentData) : "r"(scale3));
             ((ComponentTransformInit *)&m60)->scale = scale3;
+            scale3->v.y = 1.0f;
+            /* DEBT(ORDER): Store the trail width before the transform object. */
+            *(volatile float *)&scale3->v.w = 1.08f;
+            ((volatile ComponentTransformInit *)&m60)->object = transform;
+            scale3->v.z = 1.0f;
+            ((ComponentTransformInit *)m)->parent = f70;
+            scale3->v.x = 1.0f;
             func_01B197B8(&m->component);
             transform->state = 1;
             ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
