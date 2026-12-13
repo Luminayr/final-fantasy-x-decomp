@@ -150,6 +150,9 @@ if __name__ == "__main__":
     start = ENTRY - BASE + 564 * 4
     blur = code.index(retail[start:start + 48])
     assert code[blur + 60:blur + 172] == retail[start + 60:start + 172]
+    # State 60 sets up the fade to white and falls through to the motion check.
+    start = ENTRY - BASE + 608 * 4
+    assert retail[start:start + 39 * 4] in code
     # State 91 releases slots 1, 7 and 4, detaches the effect and starts motion 0xDF.
     start = ENTRY - BASE + 1643 * 4
     assert retail[start:start + 260] in code

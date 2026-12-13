@@ -656,8 +656,7 @@ retry:
             ((Msg_p *)command)->p4 = &D_01B00FB0;
             func_01B12918(command);
             {
-                /* DEBT(REG): Hold the initial black RGB value in f0 during the fade to white. */
-                register float black asm("$f0") = 0.0f;
+                float black = 0.0f;
                 /* DEBT(REG): Keep the fade step in f2 while f3 holds alpha. */
                 register float step asm("$f2") = 0.125f;
                 p4a30->current.r = black;
@@ -666,11 +665,12 @@ retry:
                 command->color.transition = p4a30;
                 ((ColorTransitionMessage *)command)->step = step;
                 command->color.repetitions = 1;
-                p4a30->current.g = black;
                 p4a30->current.a = 128.0f;
                 p4a30->target.g = 255.0f;
                 p4a30->target.b = 255.0f;
-                p4a30->current.b = black;
+                /* DEBT(ORDER): Store blue before green for the initial black color. */
+                *(volatile float *)&p4a30->current.b = black;
+                *(volatile float *)&p4a30->current.g = black;
             }
             func_01B12B20(&command->color);
             s8->stateFrames = 0;
