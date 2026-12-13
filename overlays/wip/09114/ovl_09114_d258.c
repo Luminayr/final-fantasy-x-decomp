@@ -1545,7 +1545,8 @@ retry:
         if (s8->stateFrames >= 60) {
             /* DEBT(REG): Keep the Y offset in f2 so f0 remains available for unit scale. */
             register float height asm("$f2") = 2.5f;
-            ResourceNode *effect = &D_01B0AB50[4];
+            /* DEBT(REG): Keep the effect in s1 from resource creation through countdown setup. */
+            register ResourceNode *effect asm("$17");
             /* DEBT(REG): Keep program 8 in a3 while a1 reloads the position. */
             register int program asm("$7") = 8;
             AnimationNodeInit *message = &m60.particle;
@@ -1557,18 +1558,26 @@ retry:
             register AnimationPrograms *programs asm("$8") = *(AnimationPrograms *volatile *)&D_01B1EB7C;
             /* DEBT(REG): Form the animation data address in a1. */
             register u8 *data asm("$5") = D_01B1EB50;
-            /* DEBT(ORDER): Load the table before writing translation Y, scale W and scale Z. */
+            /* DEBT(REG): Pass slot zero through a2 before preparing the animation message. */
+            register AnimationNode *particle asm("$6") = &D_01B061D0[0];
+            /* DEBT(REG): Keep width in f1 while f0 supplies the unit scale. */
+            register float width asm("$f1") = 0.122499995f;
+
+            /* DEBT(ORDER): Load the table before writing translation Y and scale W. */
             *(volatile float *)&p4cd0->translation[1] = height;
-            *(volatile float *)&scale->v.w = 0.122499995f;
-            *(volatile float *)&scale->v.z = 1.0f;
-            m60.particle.object = &D_01B061D0[0];
+            *(volatile float *)&scale->v.w = width;
+            scale->v.z = 1.0f;
+            m60.particle.object = particle;
             message->parent = &D_01B00FB0;
             m60.particle.resource = programs;
             message->data = data;
             message->index = program;
-            sourceNode->position = p4cd0;
+            /* DEBT(ORDER): Commit the program index before attaching the translated position. */
+            asm("" : "+m"(message->index));
+            /* DEBT(ORDER): Store the position before the X scale in the animation setup. */
+            ((volatile ComponentTransformNode *)sourceNode)->position = p4cd0;
             scale->v.y = 1.0f;
-            scale->v.x = 1.0f;
+            *(volatile float *)&scale->v.x = 1.0f;
             m60.particle.transform = sourceNode;
             func_01B1C790(message);
             {
@@ -1578,10 +1587,13 @@ retry:
                 register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00960;
                 /* DEBT(REG): Hold resource index 4 in a1 until the index store. */
                 register int index asm("$5") = 4;
+                effect = &D_01B0AB50[4];
                 *(void *volatile *)&message->parent = &D_01B00F70;
                 m60.resource.source = sourceNode;
                 message->target = D_01B00CA0;
                 m60.resource.resource = header;
+                /* DEBT(ORDER): Finish the header store before preparing the resource call. */
+                asm("" : "+m"(m60.resource.resource));
                 message->index = index;
                 m60.resource.object = effect;
                 func_01B1BF20(message);
