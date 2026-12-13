@@ -1131,16 +1131,19 @@ retry:
 
     case 92:
         if (s->timer >= 32) {
-            s32 i;
+            /* DEBT(REG): Keep the loop counter in s7 across both sets of calls. */
+            register s32 i asm("$23");
+            Node30 *pn;
+            ComponentTransformNode *xf;
             /* DEBT(REG): Keep the shared scale node in s4 across both animation starts. */
             register Node30 *p4f40 asm("$20") = &D_01B04DC0[8];
             const s32 *joint;
-            MsgU *command = &m60.h;
+            /* DEBT(REG): Preserve the command buffer in s0 across the joint and transform calls. */
+            register MsgU *command asm("$16") = &m60.h;
             {
-                VectorNodeInit *message = &m60.h.vectorNode;
-                message->object = p4f40;
-                /* DEBT(ORDER): Prepare the parent address before the first vector call. */
-                asm("" : : "r"(&D_01B00F70));
+                /* DEBT(REG): Pass the initial vector message directly in a0 before entering the loop. */
+                register VectorNodeInit *message asm("$4") = &m60.h.vectorNode;
+                m60.h.vectorNode.object = p4f40;
                 message->parent = &D_01B00F70;
                 func_01B16A10(message);
             }
@@ -1149,8 +1152,9 @@ retry:
             joint = D_01B00B78;
             p4f40->vector[1] = 1.0f;
             p4f40->vector[0] = 1.0f;
+            xf = &D_01B05210[8];
+            pn = p4f40 + 4;
             for (i = 0; i < 2; ) {
-                Node30 *pn = p4f40 + 4 + i;
                 AnimationNodeInit *init = &m60.h.particle;
                 /* DEBT(REG): Retain the output vector in s3 across the joint query. */
                 register float *vec asm("$19") = pn->vector;
@@ -1165,23 +1169,25 @@ retry:
                 vec[3] = 1.0f;
                 {
                     TransformLinkMessage *link = &command->link;
-                    link->object = &D_01B05210[7 + i];
+                    link->object = xf;
                     link->parent = &D_01B00F70;
                     link->source = D_01B00D30;
                     m60.h.link.position = pn;
                     link->rotation = D_01B00D00;
                     m60.h.link.scale = p4f40;
+                    pn++;
                     func_01B18230(link);
                 }
-                m60.h.particle.transform = &D_01B05210[7 + i];
-                D_01B05210[7 + i].state = 1;
+                m60.h.particle.transform = xf;
+                xf->state = 1;
                 m60.h.particle.object = &D_01B061D0[4 + i];
                 init->parent = D_01B00FB0;
                 m60.h.particle.resource = D_01B1D5EC;
-                m60.h.particle.data = D_01B1D5C0;
-                m60.h.particle.index = 5;
+                init->data = D_01B1D5C0;
+                init->index = 5;
                 /* DEBT(ORDER): Keep the incremented index live through the animation message stores. */
                 __asm__("" : : "r"(i));
+                xf++;
                 func_01B1B208(&m60.h.particle);
             }
             s->timer = 0;
