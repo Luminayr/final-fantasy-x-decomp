@@ -689,12 +689,15 @@ retry:
         if (s8->stateFrames >= 8) {
             Msg60 *m = &m60;
             /* DEBT(REG): Preserve zero in f21 across the fade and vector setup calls. */
-            register float black asm("$f21") = 0.0f;
+            register float black asm("$f21");
             p4a30->current.r = 255.0f;
             p4a30->target.a = 128.0f;
             ((ColorTransitionMessage *)&m60)->transition = p4a30;
             m->color.step = 1.0f / 18.0f;
-            /* DEBT(ORDER): Prepare black and the fade message before signalling state 180. */
+            black = 0.0f;
+            /* DEBT(ORDER): Load black between the transition pointer and rate stores. */
+            asm("" : "+f"(black));
+            /* DEBT(ORDER): Keep both values live until the controller signal. */
             asm("" : "+m"(m60.color.transition) : "f"(black));
             D_01B0ACA8.state = 180;
             /* DEBT(ORDER): Finish the current channels before setting the black target. */
@@ -1093,13 +1096,17 @@ retry:
             func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00960, 5, 0));
             {
                 ResourceNodeInit *message = &m60.resource;
+                /* DEBT(REG): Keep index 2 in a2 through the header store. */
+                register int index asm("$6") = 2;
+                /* DEBT(REG): Prepare the translation in a1 before the resource message. */
+                register SceneTranslation *target asm("$5") = &D_01B04C80[0];
                 effect = &D_01B0AB50[2];
+                m60.resource.target = target;
                 message->parent = &D_01B00F70;
                 message->source = &D_01B00D30;
-                message->target = &D_01B04C80[0];
                 /* DEBT(ORDER): Store the header through the stack slot before the index. */
                 *(struct Oef2Hdr *volatile *)&m60.resource.resource = D_01B00960;
-                message->index = 2;
+                message->index = index;
                 message->object = effect;
                 func_01B1BF20(message);
             }
