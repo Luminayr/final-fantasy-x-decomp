@@ -1175,7 +1175,6 @@ retry:
         Ch_MotionSetHokan(p4af0->chr, 0);
         {
             int actor;
-            int motion;
             /* DEBT(REG): Use v1 for the rotation reset after loading the character ID. */
             register Rot30 *rotation asm("$3");
             /* DEBT(REG): Keep the position node in v0 through the four vector stores. */
@@ -1186,16 +1185,15 @@ retry:
             /* DEBT(ORDER): Prepare the position and actor before assigning v1
              * to the rotation and a1 to the motion number. */
             asm("" : "+r"(actor) : "r"(n) : "$3", "$5");
-            motion = 0xB3;
+            rotation = &D_01B051B0;
+            /* DEBT(ORDER): Finish forming the rotation address before the vector stores. */
+            asm("" : "+r"(rotation) : : "memory");
             n->vector[0] = x;
             n->vector[1] = 0.0f;
             n->vector[2] = -60.0f;
             n->vector[3] = 1.0f;
-            rotation = &D_01B051B0;
-            /* DEBT(ORDER): Keep the motion number live while forming the rotation address. */
-            asm("" : "+r"(rotation) : "r"(motion));
             rotation->w20 = 0;
-            func_001CE050(actor, motion);
+            func_001CE050(actor, 0xB3);
         }
         {
             /* DEBT(REG): Use a1 for the character node before clearing the second argument. */
