@@ -108,42 +108,6 @@ void func_00157948(int a) {
 }
 
 typedef struct {
-    u8 pad0[0x50528];
-    s32 w50528;
-    s32 w5052C;
-    s32 w50530;
-    s32 w50534;
-    u8 pad50538[0x50544 - 0x50538];
-    s32 w50544;
-    u8 pad50548[0x505C0 - 0x50548];
-    u32 w505C0;
-    u8 pad505C4[0x506C8 - 0x505C4];
-    s32 w506C8;
-    u8 pad506CC[0x506DC - 0x506CC];
-    s32 w506DC;
-    u8 pad506E0[0x50708 - 0x506E0];
-    s32 w50708;
-    u8 pad5070C[0x50714 - 0x5070C];
-    s32 w50714;
-    u8 pad50718[0x5075C - 0x50718];
-    s8 b5075C;
-    s8 b5075D;
-    s8 pad5075E;
-    s8 b5075F;
-    s8 b50760;
-    s8 b50761;
-    s8 pad50762[2];
-    s8 b50764;
-    s8 pad50765[7];
-    s8 b5076C;
-    s8 b5076D;
-    s8 b5076E;
-    s8 pad5076F[3];
-    s8 b50772;
-    s8 b50773;
-} MovWork58FE54; /* DEBT(TYPE): extended view of S58FE54 */
-
-typedef struct {
     u8 pad0[0xF7120];
     s32 wF7120;
     s32 wF7124;
@@ -169,7 +133,6 @@ void func_00160978(void);
 void func_20728C0(void);
 void func_0015C5A8(void *);
 int Sg_GetCurExecFrames(void);
-void func_002545E0(void);
 
 void func_00157968(void)
 {
@@ -201,49 +164,44 @@ void func_00157968(void)
             }
             func_0015C5A8(func_001577D0());
             Sg_GetDBuffDC(&dc);
-            ((MovWork58FE54 *)D_0058FE54)->w50534 = dc & 1;
-            ((MovWork58FE54 *)D_0058FE54)->w506C8 = D_0030D3F0;
-            ((MovWork58FE54 *)D_0058FE54)->w50714 = D_0030D3F0;
+            D_0058FE54->w50534 = dc & 1;
+            D_0058FE54->w506C8 = D_0030D3F0;
+            D_0058FE54->w50714 = D_0030D3F0;
             if (Sg_GetCurExecFrames() != 0) {
-                ((MovWork58FE54 *)D_0058FE54)->w505C0 &= 0xFFFFBFBFU;
+                D_0058FE54->w505C0 &= 0xFFFFBFBFU;
             } else {
-                ((MovWork58FE54 *)D_0058FE54)->w505C0 |= 0x4040;
+                D_0058FE54->w505C0 |= 0x4040;
             }
             D_0030D418->f0();
             func_001577F0();
-            {
-                register MovWork58FE54 *p __asm__("$4") = (MovWork58FE54 *)D_0058FE54; /* DEBT(REG): matches $a0 for D_0058FE54 reload */
-                register u8 *q __asm__("$2") = (u8 *)p + 0x50000; /* DEBT(REG): matches $v0 for offset base */
-                __asm__("" : "+r"(q)); /* DEBT(ORDER): keeps offset base in $v0 */
-                if (((s8 *)q)[0x76D] != 0) {
-                    func_002545E0();
-                    D_0030D405 = 1;
-                }
+            if (D_0058FE54->b5076D != 0) {
+                func_002545E0(D_0058FE54);
+                D_0030D405 = 1;
             }
             func_0011A5A0(D_0030D400, 0);
-            if (D_0030D400 == 0 && ((MovWork58FE54 *)D_0058FE54)->w506DC != 0) {
+            if (D_0030D400 == 0 && D_0058FE54->w506DC != 0) {
                 func_00119028(1);
                 func_00119038(1);
             }
-            D_0030D40C = ((MovWork58FE54 *)D_0058FE54)->w50528 + 1;
-            if (((MovWork58FE54 *)D_0058FE54)->w50528 == ((MovWork58FE54 *)D_0058FE54)->w5052C) {
-                if (((MovWork58FE54 *)D_0058FE54)->w505C0 & 4) {
-                    if (((MovWork58FE54 *)D_0058FE54)->w505C0 & 0x40) {
+            D_0030D40C = D_0058FE54->w50528 + 1;
+            if (D_0058FE54->w50528 == D_0058FE54->w5052C) {
+                if (D_0058FE54->w505C0 & 4) {
+                    if (D_0058FE54->w505C0 & 0x40) {
                         return;
                     }
-                    if (((MovWork58FE54 *)D_0058FE54)->w505C0 & 0x1000) {
+                    if (D_0058FE54->w505C0 & 0x1000) {
                         return;
                     }
-                    ((MovWork58FE54 *)D_0058FE54)->w50530++;
-                    if (((MovWork58FE54 *)D_0058FE54)->w50530 >= 0x259) {
-                        ((MovWork58FE54 *)D_0058FE54)->w505C0 |= 0x9000;
-                        D_0030D40C = ((MovWork58FE54 *)D_0058FE54)->w50708 + 1;
+                    D_0058FE54->w50530++;
+                    if (D_0058FE54->w50530 >= 0x259) {
+                        D_0058FE54->w505C0 |= 0x9000;
+                        D_0030D40C = D_0058FE54->w50708 + 1;
                         func_00158D60();
                     }
                 }
             } else {
-                ((MovWork58FE54 *)D_0058FE54)->w5052C = ((MovWork58FE54 *)D_0058FE54)->w50528;
-                ((MovWork58FE54 *)D_0058FE54)->w50530 = 0;
+                D_0058FE54->w5052C = D_0058FE54->w50528;
+                D_0058FE54->w50530 = 0;
             }
             break;
         case 2:
@@ -701,17 +659,17 @@ int func_00158AA8(void)
             D_0030D407 = 1;
             /* fallthrough */
         case 1:
-            if (((MovWork58FE54 *)D_0058FE54)->w50544 < 0) {
+            if (D_0058FE54->w50544 < 0) {
                 goto set40;
             }
             D_0030D407 = 2;
             /* fallthrough */
         case 2:
-            if (((MovWork58FE54 *)D_0058FE54)->b5075D != 0) {
+            if (D_0058FE54->b5075D != 0) {
                 D_0030D407 = 10;
                 goto step10;
             }
-            if (((MovWork58FE54 *)D_0058FE54)->b5075C != 0) {
+            if (D_0058FE54->b5075C != 0) {
                 D_0030D407 = 30;
                 goto step30;
             }
@@ -721,7 +679,7 @@ int func_00158AA8(void)
             if (func_0015C9B0(D_0058FE54) != 0) {
                 break;
             }
-            ((int (*)(int))func_206C630)(((MovWork58FE54 *)D_0058FE54)->w50544);
+            ((int (*)(int))func_206C630)(D_0058FE54->w50544);
             D_0030D407 = 40;
             goto step40;
         case 10:
@@ -729,7 +687,7 @@ int func_00158AA8(void)
             if (func_0015C968(D_0058FE54) != 0) {
                 break;
             }
-            ((int (*)(int))func_206C630)(((MovWork58FE54 *)D_0058FE54)->w50544);
+            ((int (*)(int))func_206C630)(D_0058FE54->w50544);
             D_0030D407 = 40;
             goto step40;
         case 30:
@@ -748,8 +706,8 @@ int func_00158AA8(void)
             /* fallthrough */
         case 40:
         step40:
-            ((MovWork58FE54 *)D_0058FE54)->w50544 = -1;
-            if (((MovWork58FE54 *)D_0058FE54)->w50714 == 0) {
+            D_0058FE54->w50544 = -1;
+            if (D_0058FE54->w50714 == 0) {
                 D_0030D407 = 100;
                 goto step100;
             }
@@ -761,7 +719,7 @@ int func_00158AA8(void)
                 break;
             }
             D_0030D407 = 100;
-            ((MovWork58FE54 *)D_0058FE54)->w50714 = 0;
+            D_0058FE54->w50714 = 0;
             /* fallthrough */
         case 100:
         step100:
@@ -924,7 +882,6 @@ extern char D_0056B790[];
 void func_00159148(char *a0, char *a1, int arg2)
 {
     int a2 = arg2;
-    S58FE54 *new_var;
     int new_var2;
     s32 s0;
 
@@ -967,21 +924,20 @@ void func_00159148(char *a0, char *a1, int arg2)
         *(s32 *)(p6c - 0x194) = 0;
         f10(new_var2);
     }
-    ((MovWork58FE54 *)D_0058FE54)->b50764 = 0x15;
+    D_0058FE54->b50764 = 0x15;
     {
         int d400 = *(volatile s32 *)&D_0030D400;
         func_0015C5B8(a1, a0, D_0058FE54, d400);
     }
-    new_var = D_0058FE54;
     {
         int m = a2 & 0x12000;
-        ((MovWork58FE54 *)D_0058FE54)->w505C0 |= m;
+        D_0058FE54->w505C0 |= m;
     }
-    ((MovWork58FE54 *)new_var)->b5075F = D_0030D400;
-    ((MovWork58FE54 *)D_0058FE54)->b50760 = -1;
-    ((MovWork58FE54 *)D_0058FE54)->b50761 = 0;
-    ((MovWork58FE54 *)D_0058FE54)->b5076C = 1;
-    ((MovWork58FE54 *)D_0058FE54)->b5076E = (a2 >> 11) & 1;
+    D_0058FE54->b5075F = D_0030D400;
+    D_0058FE54->b50760 = -1;
+    D_0058FE54->b50761 = 0;
+    D_0058FE54->b5076C = 1;
+    D_0058FE54->b5076E = (a2 >> 11) & 1;
     ((void (*)(void (*)(void), int, int, void *))((void **)D_0030D418)[2])(func_0015CAE0, 1, 0, D_0030D418);
     __asm__("" : : "r"(a2));
     func_00158508(0x100);
@@ -1032,7 +988,7 @@ int func_00159368(int unused, int *arg1)
         *(void *volatile *)&D_0030D418 = t;
     }
     *(volatile s32 *)&D_0058FE50 = s0;
-    *(void *volatile *)&D_0058FE54 = (void *)s0;
+    D_0058FE54 = (S58FE54 *)s0;
     str = (u8 *)a1[1];
     flags = *p;
     if (str == 0) {
@@ -1051,7 +1007,7 @@ int func_00159368(int unused, int *arg1)
         D_0058FE6C = 0;
         f10(0x15);
     }
-    ((MovWork58FE54 *)D_0058FE54)->b50764 = 0x15;
+    D_0058FE54->b50764 = 0x15;
     i = 0;
     while (1) {
         buf0[i] = str[i];
@@ -1139,7 +1095,7 @@ void func_001596C8(int a0, int a1)
     D_0030D418 = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
     s0 += 0x1B00000;
     D_0058FE50 = s0;
-    D_0058FE54 = (void *)s0;
+    D_0058FE54 = (S58FE54 *)s0;
     cd = (MovCdObj *)GetCD();
     func_00159E80(a0, &v80, &v84);
     cd->f10(v80);
@@ -1179,21 +1135,21 @@ void func_001596C8(int a0, int a1)
         func_0015C718(p0, p1, p2, p3, D_0058FE54, D_0030D400);
     }
     if (a0 == 0x2E) {
-        ((MovWork58FE54 *)D_0058FE54)->b50773 = 1;
+        D_0058FE54->b50773 = 1;
     } else {
-        ((MovWork58FE54 *)D_0058FE54)->b50773 = 0;
+        D_0058FE54->b50773 = 0;
     }
-    ((MovWork58FE54 *)D_0058FE54)->b50764 = v80;
-    ((MovWork58FE54 *)D_0058FE54)->w505C0 |= (a1 & 0x12000);
-    ((MovWork58FE54 *)D_0058FE54)->b5075F = D_0030D400;
-    ((MovWork58FE54 *)D_0058FE54)->b50760 = -1;
-    ((MovWork58FE54 *)D_0058FE54)->b50761 = 0;
+    D_0058FE54->b50764 = v80;
+    D_0058FE54->w505C0 |= (a1 & 0x12000);
+    D_0058FE54->b5075F = D_0030D400;
+    D_0058FE54->b50760 = -1;
+    D_0058FE54->b50761 = 0;
     if (a0 == 0x20) {
-        ((MovWork58FE54 *)D_0058FE54)->b5076C = 0;
+        D_0058FE54->b5076C = 0;
     } else {
-        ((MovWork58FE54 *)D_0058FE54)->b5076C = 1;
+        D_0058FE54->b5076C = 1;
     }
-    ((MovWork58FE54 *)D_0058FE54)->b5076E = (a1 >> 11) & 1;
+    D_0058FE54->b5076E = (a1 >> 11) & 1;
     {
         typedef struct {
             void (*f0)(void);

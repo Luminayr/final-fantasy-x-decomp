@@ -398,9 +398,25 @@ typedef struct S58FE54 { /* DEBT(NAME): named after D_0058FE54; large object, on
     u8 pad_00000[0x10100];
     s32 w10100[1];
     u8 pad_10104[0x2DDC0 - 0x10104];
-    u8 buf2DDC0[0x5051C - 0x2DDC0]; /* handed to func_0015ACC0 by func_0015E858 */
+    u8 buf2DDC0[0xF000]; /* handed to func_0015ACC0 by func_0015E858 */
+    u8 pad_3CDC0[0x503E0 - 0x3CDC0];
+    /* Camera data prepared by func_00254730. */
+    float m0[16];
+    float m1[16];
+    float m2[16];
+    float m3[16];
+    float v0[4];
+    float v1[4];
+    float v2[4];
+    float f50510;
+    u8 pad_50514[8];
     s32 w5051C;
-    u8 pad_50520[0x24];
+    u8 pad_50520[8];
+    s32 w50528;
+    s32 w5052C;
+    s32 w50530;
+    s32 w50534;
+    u8 pad_50538[0xC];
     s32 w50544;
     s32 w50548;
     s32 w5054C[1];
@@ -413,7 +429,9 @@ typedef struct S58FE54 { /* DEBT(NAME): named after D_0058FE54; large object, on
     s32 w506CC;
     s32 w506D0;
     s32 w506D4;
-    u8 pad_506D8[0xC];
+    u8 pad_506D8[4];
+    s32 w506DC;
+    u8 pad_506E0[4];
     s32 w506E4;
     s32 w506E8;
     u8 pad_506EC[0xC];
@@ -433,7 +451,11 @@ typedef struct S58FE54 { /* DEBT(NAME): named after D_0058FE54; large object, on
     s32 w50758;
     s8 b5075C;
     s8 b5075D;
-    u8 pad_5075E[6];
+    u8 pad_5075E[1];
+    s8 b5075F;
+    s8 b50760;
+    s8 b50761;
+    u8 pad_50762[2];
     s8 b50764;
     s8 b50765;
     s8 b50766;
@@ -442,14 +464,17 @@ typedef struct S58FE54 { /* DEBT(NAME): named after D_0058FE54; large object, on
     s8 b50769;
     s8 b5076A;
     s8 b5076B;
-    u8 pad_5076C[1];
+    s8 b5076C;
     s8 b5076D;
-    u8 pad_5076E[1];
+    s8 b5076E;
     u8 b5076F;
     u8 pad_50770[2];
     u8 b50772;
     s8 b50773;
 } S58FE54;
+
+void func_002545E0(S58FE54 *work);
+void func_00254730(float *data, int width, int height, S58FE54 *work);
 
 extern int D_0030D3EC;
 

@@ -108,12 +108,12 @@ void func_0015C810(void)
     S58FE54 *s = (S58FE54 *)D_0030DDF0;
     u8 *p = s->p5059C;
     int sz = *(int *)p;
-    u8 *data = p + 0x10;
+    float *data = (float *)(p + 0x10);
     int n = sz + 0x10;
 
     s->p5059C = p + n;
     if (n != 0x10) {
-        ((void (*)(u8 *, int, int, S58FE54 *))func_00254730)(data, s->w5051C, 0x1C0, s);
+        func_00254730(data, s->w5051C, 0x1C0, s);
         ((S58FE54 *)D_0030DDF0)->b5076D = 1;
     }
 }
