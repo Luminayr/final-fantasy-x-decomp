@@ -35,42 +35,40 @@ int func_0018AAB8(void) {
     return D_0065FD28;
 }
 
-extern s32 _m2c_func_0018AAC8_D_00312EA0[] __asm__("D_00312EA0");
-extern s32 _m2c_func_0018AAC8_D_00312EB0[] __asm__("D_00312EB0");
-extern s32 _m2c_func_0018AAC8_D_0065FD20 __asm__("D_0065FD20");
-extern u32 _m2c_func_0018AAC8_D_0065FD24 __asm__("D_0065FD24");
-extern u32 _m2c_func_0018AAC8_D_0065FD28 __asm__("D_0065FD28");
-extern u32 _m2c_func_0018AAC8_D_0065FD2C __asm__("D_0065FD2C");
-s32 func_0018AAC8(s32 arg0) {
-    s32 *var_5;
-    s32 var_6;
+extern s32 D_00312EA0[4];
+extern s32 D_00312EB0[4];
 
-    if (_m2c_func_0018AAC8_D_0065FD28 >= 0x48U) {
+/* next CLUT address in VRAM words / 64; q3.h declares the slot counter D_0065FD28 as int, it is compared unsigned */
+s32 func_0018AAC8(s32 mode) {
+    s32 *ofs;
+    s32 addr;
+
+    if ((u32)D_0065FD28 >= 0x48U) {
         BREAK();
         return -1;
     }
-    if (arg0 == 2) {
-        var_5 = _m2c_func_0018AAC8_D_00312EA0;
-    } else if (arg0 >= 2) {
-        if (arg0 < 5) {
-            var_5 = _m2c_func_0018AAC8_D_00312EB0;
+    if (mode == 2) {
+        ofs = D_00312EA0;
+    } else if (mode >= 2) {
+        if (mode < 5) {
+            ofs = D_00312EB0;
         }
     }
-    if (_m2c_func_0018AAC8_D_0065FD28 == _m2c_func_0018AAC8_D_0065FD24) {
-        _m2c_func_0018AAC8_D_0065FD20 = 0xB8000;
+    if ((u32)D_0065FD28 == D_0065FD24) {
+        D_0065FD20 = 0xB8000;
     }
-    if (_m2c_func_0018AAC8_D_0065FD28 < _m2c_func_0018AAC8_D_0065FD24) {
-        var_6 = _m2c_func_0018AAC8_D_0065FD20 + var_5[_m2c_func_0018AAC8_D_0065FD2C++];
-        if (_m2c_func_0018AAC8_D_0065FD2C >= 4U) {
-            _m2c_func_0018AAC8_D_0065FD2C = 0;
-            _m2c_func_0018AAC8_D_0065FD20 += 0x800;
+    if ((u32)D_0065FD28 < D_0065FD24) {
+        addr = D_0065FD20 + ofs[D_0065FD2C++];
+        if (D_0065FD2C >= 4U) {
+            D_0065FD2C = 0;
+            D_0065FD20 += 0x800;
         }
     } else {
-        var_6 = _m2c_func_0018AAC8_D_0065FD20;
-        _m2c_func_0018AAC8_D_0065FD20 += 0x100;
+        addr = D_0065FD20;
+        D_0065FD20 += 0x100;
     }
-    _m2c_func_0018AAC8_D_0065FD28 += 1;
-    return var_6 / 64;
+    D_0065FD28 += 1;
+    return addr / 64;
 }
 
 extern u32 _yi_D_00312EA0[] __asm__("D_00312EA0"); /* DEBT(TYPE): u32 shifts */
