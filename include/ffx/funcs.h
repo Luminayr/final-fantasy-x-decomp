@@ -272,6 +272,7 @@ s32 func_00113EE8(void);
 s32 Ch_EffectPacketGetSize(void);
 void func_001148E0(float v);
 void func_00114968(Chr *chr, s32 v);
+void func_001149A8(Chr *chr, float x, float y, float z);
 void func_00114B30(s8 v);
 s8 func_00114B40(void);
 void func_00114B50(float v);
