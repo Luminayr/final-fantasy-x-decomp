@@ -975,7 +975,11 @@ retry:
             ((Msg_w1 *)command)->p0 = p62d0;
             ((Msg_w1 *)command)->w4 = 1;
             func_01B1B160(command);
-            command->w1.p0 = &D_01B061D0[3];
+            {
+                /* DEBT(REG): Use v1 for slot 3 while a0 receives the restart message. */
+                register AnimationNode *slot asm("$3") = &D_01B061D0[3];
+                command->w1.p0 = slot;
+            }
             command->w1.w4 = 1;
             func_01B1B160(command);
             func_001CE050(D_01B00B84, 0xB1);

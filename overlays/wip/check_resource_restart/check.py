@@ -516,6 +516,9 @@ def check_shutdown(raw, linked, size):
 
 
 def check_animation_restart(raw, linked, size):
+    # Both slot restarts, the motion call and the transition to the emitter state.
+    start, stop = 0xd248 + 1006 * 4, 0xd248 + 1030 * 4
+    assert raw[start:stop] == linked[start:stop]
     widths = {0x12768: 2, 0x12ae8: 2, 0x1b160: 2}
     for timer in (0, 1, 2):
         traces = [dispatch['trace'](blob, count, 101, timer, entry=BASE + 0xd248,
