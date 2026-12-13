@@ -91,7 +91,7 @@ if __name__ == '__main__':
         for progress in (0x3f7fffff, one, 0x3f800001):
             initial = dict.fromkeys(words, 0)
             initial[BASE + 0x4694] = progress
-            initial[BASE + 0x964] = 0xa5
+            initial[BASE + 0x964] = 0x123456a5
             args = dict(state=40, timer=0, ready=ready, message_sizes=attach_sizes,
                         observed_words=words, initial_words=initial)
             retail = trace_state(orig, code_size=8224, **args)
@@ -186,13 +186,16 @@ if __name__ == '__main__':
     coordinates = (BASE + 0x502c, BASE + 0x505c)
     lookup = BASE + 0x13aa8
     ids = {BASE + 0xb78: 17, BASE + 0xb7c: 23}
+    # Only the activation byte may change in each transform's final word.
+    inactive = (0x12345600, 0xabcdef00)
+    active_flags = tuple(word | 1 for word in inactive)
     setup_sizes = {lookup: 3, component: 6, **SIZES}
     for timer in (31, 32, 33):
         args = dict(state=92, timer=timer, message_sizes=setup_sizes, observed_words=flags + coordinates,
-                    initial_words={**ids, **dict.fromkeys(flags + coordinates, 0)})
+                    initial_words={**ids, **dict(zip(flags, inactive)), **dict.fromkeys(coordinates, 0)})
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
-        assert retail[-1] == ((1, 1, 0x3f800000, 0x3f800000) if timer >= 32 else (0,) * 4)
+        assert retail[-1] == (active_flags + (one, one) if timer >= 32 else inactive + (0, 0))
         transforms = [args for fn, _, args in retail[0] if fn == component]
         expected = [tuple(BASE + addr for addr in
                           (0x5c90 + i * 0x150, 0xf70, 0xd30, 0x5000 + i * 0x30, 0xd00, 0x4f40))

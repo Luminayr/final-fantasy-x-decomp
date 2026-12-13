@@ -38,6 +38,9 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
             return struct.unpack_from('<I', blob, a - BASE)[0]
         return 0
 
+    def field(address, mask):
+        return (get(address & ~3) >> (8 * (address & 3))) & mask
+
     def signed(x):
         return (x ^ 0x80000000) - 0x80000000
 
@@ -63,7 +66,7 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
                 if isinstance(layout, int):
                     values = tuple(get(reg[4] + 4 * i) for i in range(layout))
                 else:
-                    values = tuple(get(reg[4] + offset) & mask for offset, mask in layout)
+                    values = tuple(field(reg[4] + offset, mask) for offset, mask in layout)
                 ev.append((fn, reg[4] - reg[29], values))
             reg[2] = (0 if ready else 1) if fn == 0x2d0570 else (0x900000 if ready else 0)
             return p + 8
@@ -100,9 +103,16 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
             reg[t] = a & (w&65535)
         elif op == 13:
             reg[t] = a | w & 65535
-        elif op in (35, 36, 37, 55):
+        elif op in (36, 37):  # lbu, lhu
+            reg[t] = field(addr, 0xff if op == 36 else 0xffff)
+        elif op in (35, 55):
             reg[t] = get(addr)
-        elif op in (40, 41, 43, 63):
+        elif op in (40, 41):  # sb, sh preserve the other little-endian lanes
+            word = addr & ~3
+            shift = 8 * (addr & 3)
+            mask = 0xff if op == 40 else 0xffff
+            mem[word] = (get(word) & ~(mask << shift)) | ((b & mask) << shift)
+        elif op in (43, 63):
             mem[addr] = b
         elif op == 49:
             fp[t] = get(addr)
@@ -212,9 +222,12 @@ if __name__ == '__main__':
     assert orig[start:start + 56 * 4] in linked
     emitter = BASE + 0x6ad0
     slots = (emitter + 0x60, emitter + 0x64)
+    # Both capacity and stride must clear their half of the same stack word.
+    initial = dict.fromkeys(slots, 0)
+    initial[0x800000 - 432 + 0x60 + 12] = 0x89abcdef
     for timer in (11, 12, 13):
         args = dict(state=102, timer=timer, message_sizes={BASE + 0xfef8: 6},
-                    observed_words=slots, initial_words=dict.fromkeys(slots, 0))
+                    observed_words=slots, initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
         expected = (emitter, BASE + 0xfb0, 0, 0, BASE + 0x4ca0, BASE + 0x56c0)
