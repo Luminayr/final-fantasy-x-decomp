@@ -187,7 +187,13 @@ again:
         if (w->delay > 0)
             break;
         p = &a;
-        a.attach.init.object = &w->positionNode;
+        /* DEBT(FAKE): The dummy output keeps both node addresses live before
+         * the object store. The assignment below overwrites it immediately. */
+        asm("" : "=m"(a.attach.init.object) : "r"(&w->tracking), "r"(&w->positionNode));
+        /* DEBT(ORDER): Store the position node before the tracking source. */
+        *(void *volatile *)&a.attach.init.object = &w->positionNode;
+        /* DEBT(ORDER): Require the parent address before storing the source. */
+        asm("" : : "r"(D_01B00BB0));
         a.attach.init.source = &w->tracking;
         p->attach.init.parent = D_01B00BB0;
         func_01B11028(p);
