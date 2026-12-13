@@ -493,17 +493,16 @@ retry:
                 m60.h.vectorNode.object = p4df0;
                 ((VectorNodeInit *)d)->parent = &D_01B00F70;
                 func_01B16A10(d);
-                /* DEBT(ORDER): Preserve the object, parent and position store order across message aliases. */
+                /* DEBT(ORDER): Store the object before the scale vector and source. */
                 ((volatile TransformLinkMessage *)d)->object = &D_01B05210[0];
-                /* DEBT(ORDER): Keep the object store ahead of the vector and rotation stores. */
-                asm("" : "+m"(m60.h.link.object));
                 p4df0->vector[0] = 1.0f;
                 p4df0->vector[1] = 1.0f;
                 p4df0->vector[2] = 1.0f;
                 p4df0->vector[3] = 0.175f;
-                ((volatile TransformLinkMessage *)d)->parent = &D_01B00F70;
-                d->link.source = D_01B00D30;
-                ((volatile TransformLinkMessage *)&m60.h)->position = p4dc0;
+                ((TransformLinkMessage *)d)->parent = &D_01B00F70;
+                /* DEBT(ORDER): Keep the rotation address load ahead of the Z store. */
+                ((volatile TransformLinkMessage *)d)->source = D_01B00D30;
+                m60.h.link.position = p4dc0;
                 {
                     /* DEBT(REG): Use a1 for the rotation address before the transform call. */
                     register Rot30 *rotation asm("$5") = D_01B05120;
