@@ -1083,16 +1083,17 @@ retry:
             ((SceneTranslationInit *)command)->parent = f70;
             ((SceneTranslationInit *)&m60)->source = &attachment->transform.node;
             func_01B18468(&command->translation);
-            p4cd0->translation[1] = 5.0f;
+            /* DEBT(ORDER): Write Y, X and Z before publishing the next translation object. */
+            *(volatile float *)&p4cd0->translation[1] = 5.0f;
             /* DEBT(ORDER): Keep the joint pointer in s2 until the first translation call. */
             asm("" : "+r"(attachment));
             attachment--;
-            p4cd0->translation[0] = 0.5f;
+            *(volatile float *)&p4cd0->translation[0] = 0.5f;
             c30 = &D_01B04C30;
             ((SceneTranslationInit *)&m60)->source = &attachment->transform.node;
-            p4cd0->translation[2] = 0.0f;
+            *(volatile float *)&p4cd0->translation[2] = 0.0f;
             link = D_01B04570;
-            ((SceneTranslationInit *)&m60)->object = c30;
+            ((volatile SceneTranslationInit *)&m60)->object = c30;
             ((SceneTranslationInit *)command)->parent = f70;
             secondLink = &D_01B04570[1];
             /* DEBT(ORDER): Keep the link in s3 across the translation call so its
@@ -1272,13 +1273,20 @@ retry:
             D_01B00FF0.v.y = -50.0f;
             D_01B00FF0.v.z = -50.0f;
             func_001CE050(D_01B00B90, 0xDF);
-            ((Msg_w *)&m60)->p0 = p62d0;
-            ((Msg_w *)&m60)->w4 = 1;
-            func_01B1C6E8(&m60);
-            ((Msg_w *)&m60)->p0 = &D_01B061D0[3];
-            ((Msg_w *)&m60)->w4 = 1;
-            func_01B1C6E8(&m60);
-            func_001CE050((u8)D_01B00B84, 0xB1);
+            {
+                Msg60 *command = &m60;
+                /* DEBT(REG): Use v1 for slot 3 while preparing the second particle command. */
+                register AnimationNode *slot asm("$3");
+
+                ((Msg_w *)&m60)->p0 = p62d0;
+                ((Msg_w *)command)->w4 = 1;
+                func_01B1C6E8(command);
+                slot = &D_01B061D0[3];
+                ((Msg_w *)&m60)->p0 = slot;
+                ((Msg_w *)command)->w4 = 1;
+                func_01B1C6E8(command);
+            }
+            func_001CE050(D_01B00B84, 0xB1);
             s8->state++;
         }
         break;

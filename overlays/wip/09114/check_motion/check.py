@@ -80,6 +80,19 @@ def check_release(retail, linked, length):
     assert (state, timer, frames) == (92, 1, 0)
 
 
+def check_motion_ids(retail, linked, length):
+    for timer in (0, 1):
+        for actor in (0x12345678, 0xffffffff):
+            args = dict(state=101, timer=timer, message_sizes={BASE + 0x1c6e8: 2},
+                        initial_words={BASE + 0xb90: 0x27, BASE + 0xb84: actor})
+            expected, actual = [], []
+            before = fixtures.trace_state(retail, code_size=8224, motion_calls=expected, **args)
+            after = fixtures.trace_state(linked, code_size=length, motion_calls=actual, **args)
+            assert expected == ([(0x27, 0xdf), (actor, 0xb1)] if timer else [])
+            assert actual == expected, (timer, actual, expected)
+            assert after == before, (timer, after, before)
+
+
 def check_color_gate(retail, linked, length, state, timer, ready):
     widths = {BASE + 0x121d0: 4, BASE + 0x12890: 4, BASE + 0x12918: 2, BASE + 0x12b20: 3}
     obj = BASE + (0x42b0 if state == 32 else 0x4a30)
@@ -166,6 +179,8 @@ if __name__ == "__main__":
     assert retail[start:start + 260] in code
     check_release(retail, linked, len(code))
     print("State 91 release messages, motion calls and coordinates match retail")
+    check_motion_ids(retail, linked, len(code))
+    print("State 101 motion IDs and particle commands match retail")
     count = 0
     for state, timers in {72: (111, 112, 115, 116), 73: (-1, 115, 116), 80: (0, 24),
                           81: (0, 29), 103: (11, 12, 13), 104: (29, 30, 31)}.items():

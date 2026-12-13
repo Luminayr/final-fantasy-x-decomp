@@ -11,7 +11,7 @@ spec.loader.exec_module(build)
 BASE, ENTRY, ROOT, rebuild = build.BASE, build.ENTRY, build.ROOT, build.rebuild
 
 def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
-                initial_words=None, observed_words=()):
+                initial_words=None, observed_words=(), motion_calls=None):
     sp = 0x800000
     obj = 0x810000
     arg = 0x820000
@@ -60,6 +60,8 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
             step(p + 4)
             fn = (w & 0x3ffffff) * 4
             calls.append(fn)
+            if fn == 0x1ce050 and motion_calls is not None:
+                motion_calls.append((reg[4], reg[5]))
             if fn in message_sizes:
                 # Mixed messages may specify (offset, mask) pairs for individual byte stores.
                 layout = message_sizes[fn]
