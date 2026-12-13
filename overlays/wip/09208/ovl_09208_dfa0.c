@@ -731,18 +731,18 @@ dispatch:
             command.colorInit.transition = color;
             message->colorInit.parent = &D_01B00D30;
             func_01B126B0(&message->colorInit);
-            command.color.transition = color;
-            message->color.step = 1.0f / 24.0f;
-            color->current.b = 255.0f;
-            color->current.g = 255.0f;
-            color->current.r = 255.0f;
-            color->target.b = 255.0f;
-            color->target.g = 255.0f;
-            color->target.a = 0.0f;
-            /* DEBT(ORDER): Store target red before the initial alpha in the fade setup. */
-            *(volatile float *)&color->target.r = 255.0f;
-            *(volatile float *)&color->current.a = 128.0f;
-            message->color.repetitions = 1;
+            {
+                /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the channel values. */
+                register float step asm("$f2");
+                initWhiteFadeOut(color);
+                orderWhiteFade(&command.color, color, &color->current.a);
+                step = 1.0f / 24.0f;
+                command.color.transition = color;
+                message->color.step = step;
+                /* DEBT(ORDER): Load the unit scale into f20 after the fade call. */
+                asm("" : "+m"(command.color.step) : : "$f20");
+                message->color.repetitions = 1;
+            }
             func_01B128A8(&message->color);
             command.slots[0].pointer = copiedPosition;
             message->slots[1].pointer = &D_01B00CF0;

@@ -351,6 +351,9 @@ def main():
             assert args[BASE+0x1bf88] == (BASE+0xaac0+256*slot, BASE+0xd30, BASE+0x95c0+0x150*slot,
                                          0x880800, BASE+0x1e340, 8)
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))
+    # From the state 22 animation setup through the state 32 fade and slot 2 scale.
+    start, stop = ENTRY - BASE + 709 * 4, ENTRY - BASE + 828 * 4
+    assert raw[start:stop] == compiled[start:stop]
     # State 32 starts program 2, releases the old slot 3 effect, then starts program 9.
     scales = tuple(range(0x9130, 0x9140, 4)) + tuple(range(0x91f0, 0x9200, 4))
     fade_fields = tuple(range(0x8d60, 0x8d80, 4))
