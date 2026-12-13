@@ -494,12 +494,18 @@ retry:
             ((Msg_m70 *)&m60)->p0 = t23;
             m->p.p4 = f70;
             func_01B17A08(m);
-            ((Msg_component70 *)&m60)->message.componentData = p5600;
-            ((Msg_component70 *)&m60)->message.object = xf4;
-            ((ComponentTransformInit *)m)->parent = f70;
-            ((Msg_component70 *)&m60)->message.rotation = rot;
-            ((Msg_component70 *)&m60)->message.scale = t23;
-            ((Msg_component70 *)&m60)->message.position = pos;
+            {
+                /* DEBT(REG): Keep the scale in a1 while preparing the component message. */
+                register P6Node30 *scale asm("$5") = t23;
+
+                /* DEBT(ORDER): Store scale and rotation before the transform object. */
+                ((volatile Msg_component70 *)&m60)->message.scale = scale;
+                ((volatile Msg_component70 *)&m60)->message.rotation = rot;
+                ((ComponentTransformInit *)m)->parent = f70;
+                ((volatile Msg_component70 *)&m60)->message.object = xf4;
+                ((Msg_component70 *)&m60)->message.componentData = p5600;
+                ((Msg_component70 *)&m60)->message.position = pos;
+            }
             func_01B197B8(&m->component);
             ((CharacterNodeInit *)m)->parent = f70;
             ((Msg_m70c *)&m60)->characterInit.object = p4b90;
