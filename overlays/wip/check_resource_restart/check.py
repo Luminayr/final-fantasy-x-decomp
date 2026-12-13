@@ -332,8 +332,8 @@ def check_grayscale(raw, linked, size):
 
 
 def check_trail(raw, linked, size):
-    # Actor address and character load through the translation call and the 0.5f constant.
-    start, stop = 0xd248 + 658 * 4, 0xd248 + 675 * 4
+    # Actor address and translation through the effect call and position setup.
+    start, stop = 0xd248 + 658 * 4, 0xd248 + 695 * 4
     assert raw[start:stop] == linked[start:stop]
     # Position call, rotation initialization, scale, transform link and trail launch.
     start, stop = 0xd248 + 697 * 4, 0xd248 + 763 * 4

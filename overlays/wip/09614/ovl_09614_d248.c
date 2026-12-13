@@ -726,6 +726,9 @@ retry:
             /* DEBT(ORDER): Clear Z and set X before publishing the effect object. */
             *(volatile float *)&p4cd0->translation[2] = 0.0f;
             *(volatile float *)&p4cd0->translation[0] = 0.5f;
+            /* DEBT(ORDER): Keep Y live while reloading the parent in v1.
+             * Exclude a1 to match the register used by the parent store in the delay slot. */
+            asm("" : "+m"(p4cd0->translation[1]) : "r"(D_01B00FB0) : "$5");
             ((volatile EffectInitMessage *)command)->object = p44f0;
             ((EffectInitMessage *)command)->value = 0xFF;
             ((EffectInitMessage *)command)->parent = D_01B00FB0;
