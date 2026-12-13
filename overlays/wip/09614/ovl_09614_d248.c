@@ -1035,16 +1035,22 @@ retry:
         if (s->timer >= 12) {
             SceneTranslation *base = &D_01B04C80[0];
             DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
+            /* DEBT(REG): Keep the origin address in v1 after the parent store frees v0. */
+            register float *origin asm("$3");
+            /* DEBT(REG): Compute the velocity row in a1 before a0 becomes the call argument. */
+            register float *velocity asm("$5");
             /* DEBT(ORDER): Keep v1 free for the origin while preparing the matrix and parent. */
             asm("" : : "r"(p5600), "r"(D_01B00FB0) : "$3");
+            origin = &base->node.v.x;
+            velocity = p5600->matrix[2];
             emitter->parent = (P6Node *)D_01B00FB0;
             m60.h.emitter.storage = NULL;
             m60.h.emitter.capacity = 0;
             m60.h.emitter.stride = 0;
-            m60.h.emitter.velocity = p5600->matrix[2];
-            /* DEBT(ORDER): Publish the emitter object before its origin. */
-            ((volatile DirectionalSpriteEmitterInit *)&m60.h)->object = &D_01B06AD0;
-            ((volatile DirectionalSpriteEmitterInit *)&m60.h)->origin = &base->node.v.x;
+            m60.h.emitter.velocity = velocity;
+            m60.h.emitter.object = &D_01B06AD0;
+            /* DEBT(ORDER): Store the origin after the emitter object. */
+            ((volatile DirectionalSpriteEmitterInit *)&m60.h)->origin = origin;
             func_01B0F720(&m60.h.emitter);
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
