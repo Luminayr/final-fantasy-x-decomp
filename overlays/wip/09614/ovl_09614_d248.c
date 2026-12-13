@@ -729,8 +729,9 @@ retry:
                 ComponentTransformNode *xf = &D_01B05210[5];
                 Node30 *p4f10 = pos + 1;
                 ComponentTransformNode *p5360 = xf - 4;
-                command->p.p0 = pos;
-                command->p.p4 = &D_01B00F70;
+                /* DEBT(ORDER): Prepare the call argument before storing the trail parent. */
+                ((volatile VectorNodeInit *)command)->object = pos;
+                ((VectorNodeInit *)command)->parent = &D_01B00F70;
                 func_01B16A10(command);
                 /* DEBT(ORDER): Write Z, X, Y and W before publishing the rotation node. */
                 *(volatile float *)&pos->vector[2] = 5.0f;
