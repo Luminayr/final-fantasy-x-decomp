@@ -554,8 +554,8 @@ retry:
             register AnimationNode *slot asm("$22");
             int animationIndex = 1;
 
-            /* DEBT(ORDER): Keep command-relative parent stores distinct from stack stores. */
-            asm("" : "+r"(command));
+            /* DEBT(ORDER): Separate command stores and keep the shared slot index live across both setups. */
+            asm("" : "+r"(command), "+r"(animationIndex));
             D_01B0ACA8.state = 160;
             ((Msg_p *)&m60.h)->p0 = p4e20;
             ((Msg_p *)command)->p4 = &D_01B00F70;
@@ -592,13 +592,15 @@ retry:
                 register AnimationPrograms *programs asm("$6") = D_01B1D5EC;
                 /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
                 register int active asm("$2") = 1;
+                /* DEBT(REG): Use a1 for the data address while v0 holds the activation byte. */
+                register u8 *data asm("$5") = D_01B1D5C0;
 
                 /* DEBT(ORDER): Activate the component between the slot and parent stores. */
                 ((volatile AnimationNodeInit *)&m60.h)->object = slot;
                 *(volatile u8 *)&component->state = active;
                 ((volatile AnimationNodeInit *)&m60.h)->parent = D_01B00FB0;
                 m60.h.particle.resource = programs;
-                command->particle.data = D_01B1D5C0;
+                command->particle.data = data;
                 m60.h.particle.transform = component;
                 command->particle.index = animationIndex;
             }
@@ -611,7 +613,7 @@ retry:
                 m60.h.a9.source = component;
                 command->a9.target = D_01B00CA0;
                 m60.h.a9.resource = resource;
-                command->a9.index = 1;
+                command->a9.index = animationIndex;
                 m60.h.a9.object = &D_01B0AB50[1];
             }
             func_01B1A998(&command->a9);

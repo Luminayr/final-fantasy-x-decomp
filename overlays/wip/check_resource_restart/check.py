@@ -474,8 +474,8 @@ def check_transform_start(raw, linked, size):
     # Position adjustment, scale initialization and the first transform fields.
     start, stop = 0xd248 + 480 * 4, 0xd248 + 501 * 4
     assert raw[start:stop] == linked[start:stop]
-    # State 30 resource setup and countdown, including both call delay slots.
-    start, stop = 0xd248 + 522 * 4, 0xd248 + 540 * 4
+    # State 30 animation index and call delay slot through the resource countdown.
+    start, stop = 0xd248 + 515 * 4, 0xd248 + 540 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x16a10: 2, 0x12c00: 2, 0x18230: 6, 0x1b208: 6, 0x1a998: 6, 0x1a960: 2}
     signals = (0x4e44, 0x4e4c, 0x4e70, 0x4e74, 0x4e78, 0x4e7c, 0xacc0, 0x54ac)
