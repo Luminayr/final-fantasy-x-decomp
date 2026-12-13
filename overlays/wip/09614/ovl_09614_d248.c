@@ -525,12 +525,12 @@ retry:
                 m60.h.link.scale = p4df0;
                 func_01B18230(&d->link);
                 D_01B05210[0].state = 1;
-                ((AnimationNodeInit *)&m60.h)->object = slot;
-                ((AnimationNodeInit *)&m60.h)->transform = &D_01B05210[0];
-                ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
-                ((AnimationNodeInit *)d)->data = D_01B1D5C0;
-                ((AnimationNodeInit *)d)->parent = D_01B00FB0;
-                ((AnimationNodeInit *)&m60.h)->index = 0;
+                m60.h.particle.object = slot;
+                m60.h.particle.index = 0;
+                d->particle.parent = D_01B00FB0;
+                m60.h.particle.transform = &D_01B05210[0];
+                m60.h.particle.resource = D_01B1D5EC;
+                d->particle.data = D_01B1D5C0;
                 func_01B1B208(&d->particle);
             }
             s->timer = 0;
