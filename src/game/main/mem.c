@@ -292,27 +292,27 @@ void func_0011BFE0(s32 a)
     D_00580910 = ((a - 8) >> 2) & 0x7FFFFF;
 }
 
-s32 func_0011C000(arg0)
-void *arg0;
+int func_0011C000(R0Blk *b)
 {
-    u32 temp_8 = (*(u32 *)((u8 *)(arg0) + (0xC)));
-    R0Heap *temp_3 = &D_005808C8[(temp_8 >> 0x1B) & 3];
-    if ((s32)arg0 < (s32)temp_3->first) {
+    u32 flags = b->flags;
+    R0Heap *h = &D_005808C8[(flags >> 27) & 3];
+
+    if ((s32)b < (s32)h->first) {
         return -1;
     }
-    if ((s32)temp_3->last < (s32)arg0) {
+    if ((s32)h->last < (s32)b) {
         return -2;
     }
-    if ((*(s32 *)((u8 *)(arg0) + (0))) < (s32)temp_3->first && (temp_8 & 0xF) != 0xF) {
+    if ((s32)b->end < (s32)h->first && (flags & 0xF) != 0xF) {
         return -3;
     }
-    if ((s32)temp_3->last < (*(s32 *)((u8 *)(arg0) + (0)))) {
+    if ((s32)h->last < (s32)b->end) {
         return -4;
     }
-    if ((*(s32 *)((u8 *)(arg0) + (4))) < (s32)temp_3->first && (*(s32 *)((u8 *)(arg0) + (4))) != 0) {
+    if ((s32)b->next < (s32)h->first && b->next != 0) {
         return -5;
     }
-    if ((s32)temp_3->last < (*(s32 *)((u8 *)(arg0) + (4)))) {
+    if ((s32)h->last < (s32)b->next) {
         return -6;
     }
     return 0;
@@ -331,12 +331,12 @@ int Sg_MemCheckPtr(u8 *p)
     if ((s32)h->last < (s32)p) {
         return -20;
     }
-    return func_0011C000(p - 0x10);
+    return func_0011C000((R0Blk *)p - 1);
 }
 
-void _Sg_MemCheckMCBerr(void)
+void _Sg_MemCheckMCBerr(R0Blk *b)
 {
-    int v = func_0011C000();
+    int v = func_0011C000(b);
 
     if (v) {
         yiAssert(0, D_00569B78, D_00569B90, v);
@@ -378,7 +378,7 @@ void Sg_MemCheckHeap(struct R0Heap *h, void *b, s32 c)
                 }
             }
             if (blk->end != 0) {
-                if (func_0011C000(blk->end) != 0) {
+                if (func_0011C000((R0Blk *)blk->end) != 0) {
                     func_0011CB08((AllocHdr *)blk, 0);
                     Ch_FunctionHistoryDump();
                     _Sg_MemDump(&D_005808C8[blk->heap_id]);
@@ -599,7 +599,6 @@ alloc_found:
     }
 }
 
-void _m2c_func_0011C6E0__Sg_MemCheckMCBerr() __asm__("_Sg_MemCheckMCBerr");
 s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
     R0Blk *end;
     u32 aligned_sz;
@@ -613,7 +612,7 @@ s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
     hdr = (R0Blk *)c - 1;
     d += 0xF;
     aligned_sz = d & 0xFFFFFFF0;
-    _m2c_func_0011C6E0__Sg_MemCheckMCBerr(hdr);
+    _Sg_MemCheckMCBerr(hdr);
     end = hdr->end;
     cur_sz = ((u8 *)end - (u8 *)hdr) - 0x10;
     if (cur_sz == aligned_sz) {
