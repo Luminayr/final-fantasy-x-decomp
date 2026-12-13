@@ -6,6 +6,7 @@
  * Overlay-internal addresses are relocated per container (overlays/units/p7.py). */
 
 #include "common.h"
+#include "ffx/chr_shade.h"
 
 /* Target set of the running effect (file09053: D_01B005A0, .bss). */
 typedef struct P7Targets {
@@ -104,12 +105,10 @@ void func_001B6FD8(int chr, int a1);
 void func_00110718(void *h, int a1);
 void func_001B57F0(int chr, int a1);
 void MsSetChrTransparent(int chr, float f, int a1);
-void func_00110540(void *h, float f, int a1);
 void func_001B6790(int chr, float *pos);
 void Ch_SetOrgMatrix(void *h, void *m);
 void MsSetChrDirTarget(int chr, int a1, int a2, int target, int a4, int a5);
 int MsSetChrGravity(int chr, int a1);
-void Ch_SetShadeCol(void *h, float r, float g, float b, int a1);
 int func_001C5E90(int chr, int a1, int a2);
 void MsDamageSetMotion(int chr, int a1, int a2);
 void func_001AF2E8(float *out);

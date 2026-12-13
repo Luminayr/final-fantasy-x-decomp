@@ -3,6 +3,7 @@
  * D_00300664/D_00300668, 64-bit flag word at +0x1A0). Chunks up to c_126830 are mostly
  * its accessors, the resource Handle table (D_0057F2C0) and a small command stream. */
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -1189,9 +1190,7 @@ extern s16 D_00300500[0x62];
 extern RecC_3005C8 D_003005C8[13];
 void Ch_SetPos3(Chr *chr, float x, float y, float z);
 void func_001103A8(Chr *chr, float v, s32 frames);
-void Ch_SetShadeCol(Chr *chr, float x, float y, float z, s32 n);
 void func_00110478(Chr *chr, float v, s32 frames);
-void func_00110540(Chr *chr, float v, s32 frames);
 void func_00110548(Chr *chr, float v, s32 frames);
 float Ch_SetClipZ(Chr *chr, float v);
 void func_00110988(Chr *chr, float v);

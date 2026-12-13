@@ -1,6 +1,7 @@
 /* tu_215 0x1ea000-0x1ef4e8: low; unk_1EA000 (config/tu_map.tsv) */
 #define MsGetMoveTargetPos _hdr_MsGetMoveTargetPos
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/u2.h"
@@ -528,8 +529,6 @@ int func_001EB7E8(Actor *a, void *unused, ScriptCtx *ctx)
 
 extern char D_0056FCB0[];
 extern char D_0056FCC8[];
-void Ch_SetShadeCol(void *, float, float, float, int);
-void _call_110540(void *, float, int) __asm__("func_00110540");
 
 typedef struct {
     void *chr;
@@ -570,7 +569,7 @@ int func_001EB898(Actor *a0, int mask, int a2)
             chr = c->chr;
             if (chr != 0) {
                 Ch_SetShadeCol(chr, 1.0f, 1.0f, 1.0f, 0);
-                _call_110540(chr, 1.0f, 0);
+                func_00110540(chr, 1.0f, 0);
                 func_00110718(chr, 0);
                 if (a2 != 0) {
                     func_002EF240(D_0056FCB0, chr);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -89,7 +90,6 @@ void func_01B09AB0(S4b80Task *t);
 void func_01B0A0B8(void *a0, void *a1);
 void func_01B066E8(void);
 void *func_01B06578(void);
-void func_00110540(void *a0, s32 a1, float f12);
 void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 t0, void *t1, float f12);
 void *func_01B070D8(s32 a0);
 s32 func_001C00A0(void *a0);
@@ -145,7 +145,7 @@ void func_01B04B80(void)
     *(s32 *)(arr_base + 0x290C) = 0;
     func_01B0A0B8(D_01B0DBE0, *(void **)(arr_base + 0x2900));
     func_01B066E8();
-    func_00110540(func_01B06578(), 1, 0.0f);
+    func_00110540(func_01B06578(), 0.0f, 1);
 }
 
 void func_01B04D18(S4b80Task *task)

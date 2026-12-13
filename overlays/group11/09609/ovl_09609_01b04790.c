@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 
 typedef struct {
@@ -46,10 +47,9 @@ typedef struct {
 extern u8 D_01B04570;
 extern Unk4790Work *D_01B0DF78;
 
-extern void func_00110540(s32, s32, float);
 extern void func_01B042D8(void *);
 extern void func_01B04750(Unk4790Item *, s32);
-extern s32 func_01B06880(void);
+extern struct Chr *func_01B06880(void);
 extern void func_01B069A8(float *);
 extern void func_01B069F0(void);
 extern void func_01B075F8(s32, float *, s32);
@@ -95,5 +95,5 @@ void func_01B04790(void) {
     blk->unk2B6C = n;
     blk->unk2B70 = 0;
     func_01B069F0();
-    func_00110540(func_01B06880(), 1, 0.0f);
+    func_00110540(func_01B06880(), 0.0f, 1);
 }

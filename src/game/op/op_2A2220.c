@@ -1,6 +1,7 @@
 /* tu_320 0x2a2220-0x2a43d8: medium; ~opu_rgba_en (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: misc. engine helpers (see w10.h). */
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -145,8 +146,6 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-void Ch_SetShadeCol(Chr *, int, float, float, float);
-void func_00110540(Chr *, int, float);
 
 void func_002A2558(Chr *a0, int a1, s32 a2)
 {
@@ -179,18 +178,18 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     VU0_OP("vminii.xyzw $vf31, $vf31, I");
     VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
     VU0_SQC2(31, 0, vp);
-    Ch_SetShadeCol(a0, 0, vec[0], vec[1], vec[2]);
-    func_00110540(a0, 0, vec[3]);
+    Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
+    func_00110540(a0, vec[3], 0);
     if (a2 != 0 && h0e < 0x20) {
         a0 = (Chr *)MsGetWeaponHandle(h0e, 0);
         if (a0 != 0) {
-            Ch_SetShadeCol(a0, 0, vec[0], vec[1], vec[2]);
-            func_00110540(a0, 0, vec[3]);
+            Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
+            func_00110540(a0, vec[3], 0);
         }
         a0 = (Chr *)MsGetWeaponHandle(h0e, 1);
         if (a0 != 0) {
-            Ch_SetShadeCol(a0, 0, vec[0], vec[1], vec[2]);
-            func_00110540(a0, 0, vec[3]);
+            Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
+            func_00110540(a0, vec[3], 0);
         }
     }
 }
@@ -228,13 +227,13 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     if (a2 != 0 && h0e < 0x20) {
         h = (Chr *)MsGetWeaponHandle(h0e, 0);
         if (h != 0) {
-            Ch_SetShadeCol(h, 0, vec[0], vec[1], vec[2]);
-            func_00110540(h, 0, vec[3]);
+            Ch_SetShadeCol(h, vec[0], vec[1], vec[2], 0);
+            func_00110540(h, vec[3], 0);
         }
         h = (Chr *)MsGetWeaponHandle(h0e, 1);
         if (h != 0) {
-            Ch_SetShadeCol(h, 0, vec[0], vec[1], vec[2]);
-            func_00110540(h, 0, vec[3]);
+            Ch_SetShadeCol(h, vec[0], vec[1], vec[2], 0);
+            func_00110540(h, vec[3], 0);
         }
     }
 }

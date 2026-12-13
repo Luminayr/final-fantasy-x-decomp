@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -95,7 +96,6 @@ extern S4620Task *func_01B098E8(void (*fn)(void *));
 extern void func_01B09AB0(void *a0);
 extern void func_01B066E8(void);
 extern void *func_01B06578(void);
-extern void func_00110540(void *a0, s32 a1, float f0);
 extern void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
 
 void func_01B04620(void *a0)
@@ -137,7 +137,7 @@ void func_01B04620(void *a0)
     subA->s2B6C = count;
     subA->s2B70 = 0;
     func_01B066E8();
-    func_00110540(func_01B06578(), 1, 0.0f);
+    func_00110540(func_01B06578(), 0.0f, 1);
 }
 
 void func_01B047C0(S4620Task *a0)

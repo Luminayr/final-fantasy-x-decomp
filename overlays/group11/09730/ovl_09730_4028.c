@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/chr_shade.h"
 
 extern void *D_01B00658;
 extern float D_01B00754;
@@ -7,7 +8,6 @@ extern int D_01B00AA4;
 extern int D_01B00AA8;
 
 extern int func_00116068(void);
-extern void func_00110540(void *, int, float);
 extern void func_01B034C8(float);
 
 int func_01B04028(void)
@@ -23,7 +23,7 @@ int func_01B04028(void)
         void *p = D_01B00658;
         float v = D_01B00AA0;
         __asm__("" : : "r"(p), "f"(v) : "memory");
-        func_00110540(p, 0, v);
+        func_00110540(p, v, 0);
     }
     func_01B034C8(D_01B00AA0);
     if (D_01B00AA0 == 0.0f) {

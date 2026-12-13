@@ -2,6 +2,7 @@
 #define FFX_Q2_H
 
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
@@ -197,7 +198,6 @@ void func_001103A8(Chr *chr, float v, s32 frames);
 int func_00151F68(Actor *actor, ScriptCtx *sc, int mode, int other);
 float func_00110888(Chr *chr, float v);
 int Ch_IdGetMap(int);
-void func_00110540(Chr *chr, float v, s32 frames);
 int Ch_MotionSetHokan(int, int);
 int Ch_GetSeqFrame(Chr *chr);
 float Ch_SetClipZ(Chr *chr, float v);
