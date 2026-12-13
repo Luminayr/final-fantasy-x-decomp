@@ -89,18 +89,6 @@ extern char D_0056C140[];
 void yiAssert(int a, char *b, char *c);
 
 /* ---- c_171718 (func_00171898) ---- */
-/* DEBT(NAME): view of SlotTaskContext (D_00597E38[n]) with fields used by func_00171898 */
-typedef struct G1SlotTaskCtx {
-    u8 pad00[0xC];
-    s32 w0C;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 w20;
-    s32 owned;
-} G1SlotTaskCtx;
-
 extern s32 D_0057CB98;
 extern s32 D_0057CB9C;
 extern s32 D_0057CBA0;
