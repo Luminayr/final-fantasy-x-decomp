@@ -761,14 +761,15 @@ dispatch:
             command.component.n0 = &translation0->node;
             func_01B18FB0(&message->component);
             {
-                /* DEBT(REG): Use a0 for slot 2 before passing the message in the same register. */
-                register P6PartObj *obj asm("$4") = &D_01B0AAC0[2];
+                /* DEBT(REG): Load the program table in v1 before forming the slot 2 addresses. */
+                register P6PartRes *programs asm("$3") = D_01B1E36C;
+                P6PartObj *obj = &D_01B0AAC0[2];
                 /* DEBT(REG): Keep program 2 in v0 until the index store at offset 20. */
                 register int index asm("$2") = 2;
-                command.particle.obj = obj;
                 command.particle.transform = particleTransform2;
+                command.particle.res = programs;
+                command.particle.obj = obj;
                 message->particle.heap = &D_01B1E340;
-                command.particle.res = D_01B1E36C;
                 message->particle.idx = index;
                 message->particle.parent = &D_01B00D30;
             }
