@@ -2355,6 +2355,14 @@ int MsCalcWeakLevel(); /* DEBT(TYPE): some callers pass no arguments */
 int MsMenuGetHelp(int kind, int id, int val);
 int func_001EF940(void);
 void func_001EF978(void);
+void func_001EFB08(void);
+void func_001FC3C8(int x, int y);
+void func_0020E5F0(void);
+void func_0020EC88(void);
+void TODrawBtlWindow(void);
+void TODrawMessage(int id);
+void TOInitAddPkt(void);
+void TOSetAddPkt(void);
 void TODrawKick(void);
 int func_001EFA30(void);
 void TOSetPktBuffAdrs(int a, int b, int c);
