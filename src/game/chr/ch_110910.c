@@ -71,7 +71,6 @@ float func_001109E0(Chr *chr)
     return chr->param->f20;
 }
 
-s32 _m2c_func_001109F0_Ch_SetThickness(Chr *, float) __asm__("Ch_SetThickness");
 void func_001109F0(float fparg0) {
     Chr *var_16;
 
@@ -79,7 +78,7 @@ void func_001109F0(float fparg0) {
     if (var_16 != &var_16[D_00300668]) {
         do {
             if (var_16->active != 0) {
-                _m2c_func_001109F0_Ch_SetThickness(var_16, fparg0);
+                Ch_SetThickness(var_16, fparg0);
             }
             var_16++;
         } while (var_16 != &D_00300664[D_00300668]);
