@@ -478,6 +478,10 @@ again:
         break;
     case 10: {
         Args *p;
+        /* DEBT(REG): Reuse s0 for the tracking node once p holds the message. */
+        register TrackingTransform *tracking asm("$16");
+        /* DEBT(REG): Use the EE stack pointer to address the actor scratch vector. */
+        register u8 *stack asm("$29");
         /* DEBT(REG): Use s7 for the reference vector in the final center calculation. */
         register float *base asm("$23");
         /* DEBT(REG): Accumulate the accepted actor count in s4 across calls. */
@@ -493,14 +497,21 @@ again:
         /* DEBT(REG): Reload the actor limit into v0 for the loop test after each callback. */
         register int limit asm("$2");
 
-        p = &a;
+        /* DEBT(REG): The message starts in s0 before its copy to s3. */
+        register Args *initial asm("$16");
+
+        initial = &a;
+        /* DEBT(ORDER): Materialize the stack address before s0 is reused. */
+        asm("" : : "r"(initial));
+        p = initial;
         /* DEBT(ORDER): Materialize both the message and parent addresses before the stores. */
         asm("" : : "r"(p), "r"(D_01B00970));
+        tracking = &w->tracking;
         p->reparent.parent = D_01B00970;
-        a.reparent.object = &w->tracking;
+        a.reparent.object = tracking;
         p->reparent.weight = 1.0f;
         func_01B0B260(p);
-        a.update.object = &w->tracking;
+        a.update.object = tracking;
         a.update.tick = D_01B00CE0;
         func_01B0B3B0(p);
         func_002DD0B0(w->endOffset.value, w->positionNode.position);
@@ -536,7 +547,9 @@ again:
         if (limit > 0) {
             do {
                 if (func_001CE920(D_01B007C8[i])) {
-                    func_001B72F0(D_01B007C8[i], a.v[0]);
+                    /* DEBT(FAKE): In this EE frame v starts at sp and a.v[0] follows
+                     * at sp+16. The call computes its address independently of p. */
+                    func_001B72F0(D_01B007C8[i], stack + sizeof(Vec));
                     OVL_VEC3_OP("vsub", p->v[0], p->v[0], p->v[2]);
                     sum = a.v[1];
                     OVL_VEC3_OP("vadd", sum, sum, p->v[0]);

@@ -8,5 +8,4 @@ rank	score	size	containers	instances	raw_variants	hash_res	hash	loose_siblings	e
 6	5080	5080	1	1	1	0e310c9fd63d72e5	1e1435f1586f4d1c	0	9653:0x01B0B938	MsGetSummonerNum,func_0014D3F0,func_00282060,func_002DD0B0,op_oef2_a_get	9653
 7	4440	4440	1	1	1	2ea0e759dd729725	2b051aa7cb1c6461	0	9621:0x01B05808	MsCameraSetScrDpt,MsEffectGetTargetFlag,MsGetChrBtlPos,Sg_EnFocus,Sg_SetFocus,func_002DCE08,func_002DD020,func_002DD038,func_002DD068,func_002DD0B0,op_et_tex_load_triger	9621
 8	4264	4264	1	1	1	008b54f6db44bb05	7849ea510a99b0c7	0	9621:0x01B089B8	MsEffectGetTargetFlag,MsGetChrBtlPos,MsSetChrVisible,func_002D02E8,func_002D0570,func_002DD0B0,op_et_tex_load_triger	9621
-9	3696	3696	1	1	1	dac8ba858acb5399	cae01985be43f42d	0	9621:0x01B07890	Ch_Dispose,Ch_GetRootGlobalMatrix,MsEffectGetTargetFlag,MsGetChrBtlPos,func_002DCE08,func_002DCF48,func_002DD020,func_002DD038,func_002DD068,func_002DD0B0,func_002DD0C0	9621
-10	2252	2252	1	1	1	ab93d79b1a0c1475	c14e86139df4b6f2	0	9653:0x01B0B008	MsGetBattleList,MsSetChrVisible,func_001B4E18,func_002DCE08,func_002DCF48,func_002DD0B0	9653
+9	2252	2252	1	1	1	ab93d79b1a0c1475	c14e86139df4b6f2	0	9653:0x01B0B008	MsGetBattleList,MsSetChrVisible,func_001B4E18,func_002DCE08,func_002DCF48,func_002DD0B0	9653
