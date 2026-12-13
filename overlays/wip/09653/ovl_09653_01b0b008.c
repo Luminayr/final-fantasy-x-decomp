@@ -167,6 +167,9 @@ static inline void initialize_transform(ComponentTransformNode *object, void *pa
     __asm__("" : "=m"(command.componentData) : "r"(position), "r"(object));
     command.position = position;
     command.object = object;
+    /* DEBT(ORDER): Keep rotation and parent live at the position store so
+       the rotation address is complete before the scale address is loaded. */
+    __asm__("" : "+m"(command.position) : "r"(rotation), "r"(parent));
     command.componentData = componentData;
     command.rotation = rotation;
     command.parent = parent;
