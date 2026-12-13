@@ -1578,7 +1578,8 @@ typedef struct R2Area {
     u8 b06;
     s8 b07;     /* bit flags */
     R2AreaObj *obj;
-    u8 pad_0C[0x10];
+    u16 actorIds[2]; /* 0xFFFF means no actor */
+    u8 pad_10[0xC];
     u8 b1C;
     u8 b1D;
     u8 b1E;
