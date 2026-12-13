@@ -916,15 +916,20 @@ retry:
             ((ComponentTransformInit *)m)->rotation = D_01B00D00;
             func_01B197B8(&m->component);
             {
+                /* DEBT(REG): Keep transform 6 in a1 through the activation store. */
+                register ComponentTransformNode *slotTransform asm("$5") = xf6;
                 /* DEBT(REG): Reuse a0 for slot 4 before passing the message address. */
                 register AnimationNode *node asm("$4") = &D_01B065D0;
                 /* DEBT(REG): Load the program table into v0 before reusing it for the parent. */
                 register AnimationPrograms *programs asm("$2") = D_01B1EB7C;
-                m60.particle.object = node;
+                /* DEBT(ORDER): Prepare the transform address before finishing the slot address. */
+                asm("" : "+r"(programs) : "r"(slotTransform));
+                /* DEBT(ORDER): Write the object before the transform and program index. */
+                ((volatile AnimationNodeInit *)&m60)->object = node;
                 ((AnimationNodeInit *)&m60)->resource = programs;
-                m60.particle.transform = xf6;
-                m->particle.index = 3;
-                xf6->state = 1;
+                ((volatile AnimationNodeInit *)&m60)->transform = slotTransform;
+                ((volatile AnimationNodeInit *)m)->index = 3;
+                slotTransform->state = 1;
                 m->particle.data = eb50;
                 m->particle.parent = &D_01B00FB0;
             }
