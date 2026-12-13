@@ -528,7 +528,7 @@ int MsGetDirDivide(float *from, float *to, int id, int div, int full) {
     if (func_001AC388(from, to) == 0.0) {
         ang = 0.0f;
     } else {
-        MsVectorRect2Polar(from, to, (int)&ang, 0, 0);
+        MsVectorRect2Polar(from, to, &ang, 0, 0);
         ang = MsNearRag(base, ang) - base;
     }
     if (full != 0) {

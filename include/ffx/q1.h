@@ -84,7 +84,6 @@ typedef struct OpBlkH {
 } OpBlkH;
 
 
-void MsSaveItemUse(u16 a, u8 b);
 int func_001C0598(Unk1BFED8 *p);
 
 /* DEBT(CAST)/DEBT(NAME): overlay of Actor with the members the shared Actor type still has as padding

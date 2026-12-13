@@ -1641,7 +1641,7 @@ typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A
     u8 pad6C[4];
     float v70[4];
     float v80[3];
-    int w8C;
+    float *origin;
     float v90[3];
     u8 pad9C[0xC0 - 0x9C];
     R2Area area[4];

@@ -47,7 +47,6 @@ extern void eiAbmSetLang(void);
 
 extern char D_0056E170[], D_0056E178[], D_0056E180[], D_0056E190[], D_0056E198[], D_0056E1A8[];
 extern int MsGetFileSize(int a, int b, int c);
-extern void MsMemCheckRegist(void *handle, int size);
 
 extern void func_001B69D0(int id, float *pos);
 extern float func_001B6AD0(int id, float f);

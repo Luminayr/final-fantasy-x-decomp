@@ -2226,7 +2226,6 @@ void chr_texanim_del(int i)
     _texanim_D_0078D898[i].p00 = 0;
 }
 
-void func_0011C348(s32 a);
 SaTaskGroup *sa_task_init(int n);
 
 void chr_movie_main(int i)

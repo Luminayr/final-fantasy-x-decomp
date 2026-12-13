@@ -74,7 +74,6 @@ typedef struct Q4Link2 { u8 pad0[0xC]; int fC; int f10; } Q4Link2;
 extern s32 D_00317134;
 extern s32 D_00662E00;
 extern s32 D_00662E08;
-int MsSaveItemUse(int a, int b);
 int func_001EC5D0(int a, int b);
 int func_001CF6F8(int a, int b, int c, int d, int e);
 typedef struct Q4Cnt { u8 pad0[0x10]; int w10; int w14; } Q4Cnt; /* DEBT(NAME) */

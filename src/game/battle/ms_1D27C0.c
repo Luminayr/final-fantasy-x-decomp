@@ -18,7 +18,6 @@
 float MsNearRag(float, float);
 float func_001AC310(float *);
 void func_001AC258(float *dst, float *a, float *b, float t);
-void func_001AC750(float *pos, int w, float x, float y, float z);
 void func_001D48F8(int id, void *c, float *pos, float ang);
 
 int MsCheckStartEffect(int id, int mask) {
@@ -826,7 +825,7 @@ float MsGetEscapeDir(int id) {
 
     MsGetChrEscapePos(id, (int)pos2);
     func_001B6790(id, pos1);
-    MsVectorRect2Polar(pos2, pos1, (int)&dir, 0, 0);
+    MsVectorRect2Polar(pos2, pos1, &dir, 0, 0);
     dir = MsNearRag(0.0f, dir);
     return dir;
 }
@@ -841,7 +840,7 @@ float MsGetSummonDir(int id) {
 
     MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, (int)pos2);
     func_001B6790(id, pos1);
-    MsVectorRect2Polar(pos2, pos1, (int)&dir, 0, 0);
+    MsVectorRect2Polar(pos2, pos1, &dir, 0, 0);
     dir = MsNearRag(0.0f, dir);
     return dir;
 }

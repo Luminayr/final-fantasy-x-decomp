@@ -158,7 +158,6 @@ s32 func_001301A8(Actor *a, void *op, ScriptCtx *ctx);
 s32 MsCameraGet(s32 a, s32 b, s32 c);
 void MsCameraSetRect(s32 h, s32 i, float *v);
 extern float D_00307EC0[];
-void func_0011C348(s32 a);
 u32 yiGetDrawMask(void);
 void yiSetDrawMask(u32 mask);
 void func_0011BB08(void *h, u8 *s, s32 v);

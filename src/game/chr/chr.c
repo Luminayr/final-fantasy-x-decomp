@@ -589,7 +589,6 @@ extern ChrDbEnt *_db_D_0057CD48[] __asm__("D_0057CD48");
 extern s32 D_0057CD68[];
 extern s8 ffx_debugmode;
 
-void func_0011C348(s32 a);
 void Chb_AttachMotionTBL_OLD(Rec12C *r);
 char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);

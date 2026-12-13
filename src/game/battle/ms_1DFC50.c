@@ -293,7 +293,6 @@ extern double D_0056F7F0;
 double func_002ED038(float);
 void MsMoveSplineSet(int v);
 float MsGetMoveTargetPos(int id, void *c, int a, float *out, int b);
-void func_001AC750(float *pos, int w, float x, float y, float z);
 void func_001AC3D0(float *dst, float *a, float *b);
 void func_001AC258(float *dst, float *a, float *b, float f);
 void func_001AC290(float *dst, float *a, float *b, float f1, float f2);

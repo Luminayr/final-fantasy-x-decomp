@@ -70,9 +70,9 @@ int func_00208068(int id)
     return base + e->a[0].x;
 }
 
-int func_00208090(void)
+int func_00208090(int id)
 {
-    return func_001C0040();
+    return func_001C0040(id);
 }
 
 int func_002080B0(int id)

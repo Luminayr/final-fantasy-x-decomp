@@ -1273,7 +1273,6 @@ void func_00206980(void)
 
 extern u8 D_00323708[];
 extern u8 D_00667600[];
-int func_00208090(int id);
 char *func_00207538(U3NumFmt *f);
 
 typedef struct {

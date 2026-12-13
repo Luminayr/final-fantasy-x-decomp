@@ -171,7 +171,6 @@ typedef struct CamProcEnt { u8 pad0[0x1C]; float f1C; float f20; } CamProcEnt;
 #define CPR(r) ((CamProcRec *)(r))
 extern void _cp_func_001AB838(void *s, float *out, float t) __asm__("func_001AB838");
 extern int _cp_MsCamSetBtl(u32 h, int mode, void *rec_p, void *area_p, void *other_rec_p, void *other_area_p) __asm__("MsCamSetBtl");
-extern void _cp_MsVectorRect2Polar(float *pos, int w, float *a, float *b, float *c) __asm__("MsVectorRect2Polar");
 extern void _cp_func_001ACAE8(float *a, float *b, float *c) __asm__("func_001ACAE8");
 extern int _cp_func_001D9ED0(void) __asm__("func_001D9ED0");
 extern void _cp_MsSpCameraProcess(float *a, float *b, void *cam) __asm__("MsSpCameraProcess");
@@ -319,14 +318,14 @@ void MsCameraProcess(void)
             st = ((CamProcArea *)area)->b01;
             if (rec->b1 == c1) {
                 if (st == 0) {
-                    _cp_MsVectorRect2Polar(rec->v50, rec->w8C, &rec->v60[0], &rec->v60[1], &rec->v60[2]);
+                    MsVectorRect2Polar(rec->v50, rec->origin, &rec->v60[0], &rec->v60[1], &rec->v60[2]);
                 }
                 n = MsCameraMoveCalc(CPR(rec)->b4, &rec->v60[0], &rec->fade[0], rec->v80[0]);
                 n += MsCameraMoveCalc(CPR(rec)->b5, &rec->v60[1], &rec->fade[1], rec->v80[1]);
                 n += MsCameraMoveCalc(0, &rec->v60[2], &rec->fade[2], rec->v80[2]);
             } else {
                 if (st == c1) {
-                    func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                    func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
                 }
                 n = MsCameraMoveCalc(0, &rec->v50[0], &rec->fade[0], rec->v70[0]);
                 n += MsCameraMoveCalc(0, &rec->v50[1], &rec->fade[1], rec->v70[1]);
@@ -336,7 +335,7 @@ void MsCameraProcess(void)
                 st = rec->b1;
             }
             if (st == c1) {
-                func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
             }
             if (CPR(rec)->b3 != 0) {
                 _cp_func_001A9A90(rec);
@@ -928,7 +927,7 @@ void func_001A76E0(int h, int which, float x, float y, float z)
         area = &rec->area[(h & 0xFF00) >> 8];
         area->b07 = 0;
         if (area->b00 == 0) {
-            MsVectorRect2Polar(rec->v50, rec->w8C, &area->v40[0], &area->v40[1], &area->v40[2]);
+            MsVectorRect2Polar(rec->v50, rec->origin, &area->v40[0], &area->v40[1], &area->v40[2]);
         }
         area->b00 = 1;
         area->b02 = 7;
@@ -1071,7 +1070,7 @@ void func_001A7D28(Unk317120Rec *rec, R2Area *area) {
     float dummy;
     float r;
 
-    MsVectorRect2Polar(area->v30, (void *)rec->w8C, (int)&rec->v60[0], (int)&dummy, (int)&r);
+    MsVectorRect2Polar(area->v30, rec->origin, &rec->v60[0], &dummy, &r);
     rec->v60[1] = area->v40[1];
     if (area->v50[1] != 0.0) {
         rec->v60[1] += r / area->v50[1];
@@ -1122,7 +1121,7 @@ void func_001A7E00(int h, int which, int mode, float f0, float f1, float f2, flo
 void func_001A7F88(Unk317120Rec *rec, R2Area *area) {
     float r;
 
-    MsVectorRect2Polar(area->v30, (void *)rec->w8C, (int)&rec->v60[0], (int)&rec->v60[1], (int)&r);
+    MsVectorRect2Polar(area->v30, rec->origin, &rec->v60[0], &rec->v60[1], &r);
     if (area->v50[1] != 0.0) {
         rec->v60[1] += r / area->v50[1];
     }
@@ -1137,7 +1136,7 @@ void func_001A8058(Unk317120Rec *rec, R2Area *area) {
     float r;
     float z;
 
-    MsVectorRect2Polar(area->v30, (void *)rec->w8C, (int)&rec->v60[0], (int)&rec->v60[1], (int)&r);
+    MsVectorRect2Polar(area->v30, rec->origin, &rec->v60[0], &rec->v60[1], &r);
     if (area->v50[1] != 0.0) {
         rec->v60[1] += r / area->v50[1];
     }
@@ -1341,7 +1340,7 @@ void func_001A8850(int id, int which, int flags, R2AreaObj *obj, float y, float 
 }
 
 void func_001A89B0(Unk317120Rec *rec, R2Area *area) {
-    MsVectorRect2Polar(area->v30, rec->w8C, area->v40, 0, 0);
+    MsVectorRect2Polar(area->v30, rec->origin, area->v40, 0, 0);
     area->v40[0] += area->v50[0];
 }
 
@@ -1456,7 +1455,7 @@ int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
             int mode;
 
             if (area->b00 == 1) {
-                func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
             }
             area->b1D = 0;
             count++;
@@ -1473,7 +1472,7 @@ int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
 
 int func_001A8F40(Unk317120Rec *rec, R2Area *dst_area, R2Area *area, int flag) {
     if (flag == 1) {
-        func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+        func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
     }
     dst_area->v30[0] = rec->v50[0];
     dst_area->v30[1] = rec->v50[1];
@@ -1595,7 +1594,7 @@ void MsCameraSetStartPos(Unk314840 *cam, Unk317120Rec *rec, R2Area *area) {
             rec->v80[2] = rec->v60[2];
         }
         if (chg != 0) {
-            func_001AC750(rec->v70, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+            func_001AC750(rec->v70, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
         }
     } else {
         for (i = 0; i < 3; i++) {
@@ -1605,7 +1604,7 @@ void MsCameraSetStartPos(Unk314840 *cam, Unk317120Rec *rec, R2Area *area) {
             }
         }
         if (chg != 0) {
-            MsVectorRect2Polar(rec->v50, (void *)rec->w8C, (int)&rec->v80[0], (int)&rec->v80[1], (int)&rec->v80[2]);
+            MsVectorRect2Polar(rec->v50, rec->origin, &rec->v80[0], &rec->v80[1], &rec->v80[2]);
         }
     }
     if (cam != 0) {
@@ -1736,7 +1735,7 @@ void func_001A99D0(int id, int k, float a, float b, float c) {
         p->b3 = 1;
         p->f8 = b;
         p->fC = c;
-        func_001AC258(p->v40, p->v20, (float *)p->w8C, a);
+        func_001AC258(p->v40, p->v20, p->origin, a);
     }
 }
 
@@ -1968,8 +1967,8 @@ void func_001AA150(int a, int b) {
     }
 }
 
-void func_001AA198(int a, int b, int c) {
-    MsVectorRect2Polar(ms_camera_now->rec[0].v20, ms_camera_now->rec[1].v20, a, b, c);
+void func_001AA198(float *yaw, float *pitch, float *dist) {
+    MsVectorRect2Polar(ms_camera_now->rec[0].v20, ms_camera_now->rec[1].v20, yaw, pitch, dist);
 }
 
 void MsSetNormalUpVector(Vec4 *p) {

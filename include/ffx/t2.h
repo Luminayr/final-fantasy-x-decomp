@@ -381,7 +381,6 @@ typedef struct R2MoveOut {
     u8 pad_3C[0x30];
     float dy;
 } R2MoveOut;
-void func_001AC750(float *pos, int w, float x, float y, float z);
 void func_001A8518(Unk317120Rec *rec, R2Area *area);
 /* ---- end fork D ---- */
 

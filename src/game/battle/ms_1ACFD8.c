@@ -136,7 +136,6 @@ extern void func_001DDA30(void);
 extern void func_001CCC30(void);
 extern void MsBtlGetInit(void);
 extern void MsMemCheckInit(void);
-extern void func_0011C348(int);
 extern int MsGetCheckEnglish(void);
 extern int func_001AF948(int);
 extern void MsFieldItemRead(void);

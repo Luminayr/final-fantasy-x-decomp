@@ -124,7 +124,6 @@ int func_00249AA8(void)
 }
 
 int TkMn2SetMainFrameRatioDiff(int a);
-int TkMn2GetMainFrameRatio(void);
 int func_0024AE50(int i);
 int func_0024AE78(int i);
 int func_0024AE68(void);

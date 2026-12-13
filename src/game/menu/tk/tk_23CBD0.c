@@ -1261,7 +1261,6 @@ int func_002D8D90(char *);
 int func_002510A0(int, void *);
 void TOMenuHelpSetExtMode(int, int);
 int TkMn2GetMenuMode(void);
-int TkMn2GetMainFrameRatio(void);
 void TOSwapInternationalEnvInit(int);
 
 void func_0023F298(Task *t)

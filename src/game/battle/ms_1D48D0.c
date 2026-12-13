@@ -34,12 +34,12 @@ void func_001D48F8(int id, BtlChr *c, float *pos, float angle) {
     float s, cs;
 
     func_001B6790(id, sp0);
-    MsVectorRect2Polar(pos, 0, (int)&a1, 0, 0);
+    MsVectorRect2Polar(pos, 0, &a1, 0, 0);
     saved = c->f394;
     c->f394 = 0xFF;
     MsGetChrBtlPos(id, sp10);
     c->f394 = saved;
-    MsVectorRect2Polar(sp10, pos, (int)&a2, 0, 0);
+    MsVectorRect2Polar(sp10, pos, &a2, 0, 0);
     a2 = MsNearRag(a1, a2);
     if (_D48F8_func_002EC198(_D48F8_func_002ED038(a2 - a1), 0) < 0) {
         angle = -angle;

@@ -1104,7 +1104,7 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
         }
         ((BtlChr *)chr)->f112 = 0;
         ((BtlChr *)chr)->f11A = frames;
-        MsVectorRect2Polar(pos1, pos0, (int)&polar0, (int)&polar1, 0);
+        MsVectorRect2Polar(pos1, pos0, &polar0, &polar1, 0);
         func_001B6E48(id, &dir);
         dir = MsNearRag(0.0f, dir);
         polar0 = MsNearRag(dir, polar0);
@@ -1856,7 +1856,7 @@ float func_001EE8E0(Actor *a, void *op, ScriptCtx *ctx) {
 
     MsGetChrInfo(5, MsGetChrBit(id, AtelPopStackInteger(a, ctx), 0, 1), 0, from);
     MsGetChrInfo(5, MsGetChrBit(id, target, 0, 1), 0, to);
-    MsVectorRect2Polar(from, to, (int)&angle, 0, 0);
+    MsVectorRect2Polar(from, to, &angle, 0, 0);
     angle = MsNearRag(0.0f, angle) * 180.0f / 3.1415927f;
     return angle;
 }
@@ -1870,7 +1870,7 @@ float func_001EE9E8(Actor *a, void *op, ScriptCtx *ctx) {
 
     MsGetChrInfo(5, MsGetChrBit(id, AtelPopStackInteger(a, ctx), 0, 1), 0, from);
     MsGetChrInfo(5, MsGetChrBit(id, target, 0, 1), 0, to);
-    MsVectorRect2Polar(from, to, 0, (int)&angle, 0);
+    MsVectorRect2Polar(from, to, 0, &angle, 0);
     angle = MsNearRag(0.0f, angle) * 180.0f / 3.1415927f;
     return angle;
 }

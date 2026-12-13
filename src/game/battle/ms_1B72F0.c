@@ -164,13 +164,13 @@ float MsCalcChrDir(int id, BtlChr *c) {
         func_001ACB10(v2, D_00318804);
         func_001AC3D0(v0, v0, v2);
         MsGetChrBtlPos(id, v1);
-        MsVectorRect2Polar(v0, v1, (int)polar, 0, 0);
+        MsVectorRect2Polar(v0, v1, polar, 0, 0);
     } else {
         func_001AC3E8(v2, v1, v0);
         func_001ACB10(v2, D_00318804);
         func_001AC3D0(v1, v1, v2);
         MsGetChrBtlPos(id, v0);
-        MsVectorRect2Polar(v1, v0, (int)polar, 0, 0);
+        MsVectorRect2Polar(v1, v0, polar, 0, 0);
     }
     polar[0] = MsNearRag(0.0f, polar[0]);
     return polar[0];

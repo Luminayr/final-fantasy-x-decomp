@@ -222,7 +222,6 @@ void func_00258780(void)
 }
 
 int func_00257F20(int ch, int idx, int id);
-int MsSaveItemUse(int item, int delta);
 Pt16 *func_00257E18(int a, int *out);
 void abmap_para_get_special(int a, int idx, int ch);
 void func_00257960(int ch, int idx);
