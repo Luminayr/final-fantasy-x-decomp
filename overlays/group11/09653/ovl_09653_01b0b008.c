@@ -201,7 +201,9 @@ static inline void initModelLight(ModelLight *object, struct P6Node *parent) {
 static inline void start_light_fade(ModelLight *object, float rate) {
     LightFadeSetup message;
     message.object = object;
-    /* DEBT(TYPE): Clear the mode through a float view so the store stays ordered after the light color stores. */
+    /* DEBT(ORDER): Order the mode clear after the preceding light stores without blocking argument setup. */
+    __asm__("" : "=m"(message.mode) : : "memory");
+    /* DEBT(TYPE): Clear the mode through a float view so the store stays ordered before the rate store. */
     *(float *)&message.mode = 0.0f;
     message.rate = rate;
     func_01B13FB8(&message);
@@ -311,7 +313,6 @@ void func_01B0B008(ArgB008 *s0)
     SceneVectorNode *p7430;
     u8 *p7430_b;
     P5Chr *p70a0;
-    u8 *p70a0_b;
     Obj7760Elem *p7760;
     Obj7760Elem *p7790;
     ModelLight *p6d40;
@@ -327,6 +328,7 @@ void func_01B0B008(ArgB008 *s0)
     SceneTranslation *p7230;
     ObjB008 *s3;
     s32 clob;
+    u8 *p6e00_b;
     p5450 = &D_01B05450;
     p6be0 = (SceneCharacterTransform *)((u8 *)p5450 + 0x1790);
     p7430 = &D_01B07340[5];
@@ -334,20 +336,20 @@ void func_01B0B008(ArgB008 *s0)
     p71e0 = &D_01B07190[1];
     p80f0 = &D_01B080F0;
     p7fa0 = p80f0 - 1;
-    p70a0 = &D_01B070A0;
-    p70a0_b = (u8 *)p70a0 + 1;
+    p6e00 = D_01B06E00;
+    p6e00_b = p6e00 + 1;
     p7760 = &D_01B07760[0];
-    /* DEBT(FAKE): This output has no program value. Its sole consumer constrains allocation of the fog pointer. */
+    /* DEBT(FAKE): This output has no program value. Its sole consumer constrains scheduling of the character pointer. */
     __asm__("" : "=r"(clob));
     p7790 = p7760 + 1;
+    p70a0 = &D_01B070A0;
+    /* DEBT(FAKE): Tie the character pointer to the dummy output to reproduce its live range at state dispatch. */
+    __asm__("" : "+r"(p70a0) : "r"(clob));
     p6d40 = &D_01B06D40;
-    /* DEBT(FAKE): Tie the fog pointer to the dummy output to reproduce its live range at state dispatch. */
-    __asm__("" : "+r"(p6d40) : "r"(clob));
-    p52d0 = &D_01B052D0;
     p5310 = D_01B05310;
+    p52d0 = &D_01B052D0;
     p7340 = &D_01B07340[0];
     p7190 = &D_01B07190[0];
-    p6e00 = D_01B06E00;
     p7230 = (p71e0 + 1);
     s3 = s0->obj;
     /* DEBT(FAKE): Clobber a0 to schedule the 410 constant before the state load. */
@@ -382,7 +384,7 @@ void func_01B0B008(ArgB008 *s0)
         }
         f1_0 = 1.0f;
         /* DEBT(FAKE): The two unused pointers one byte into each object reproduce register allocation across character setup. */
-        __asm__("" : : "g"(p7430_b), "g"(p70a0_b));
+        __asm__("" : : "g"(p7430_b), "g"(p6e00_b));
         m40 = -40.0f;
         func_01B0A880(D_01B09DD0, p70a0);
         call_14b40(p7340, D_01B00D20);
@@ -581,6 +583,8 @@ next_chr:
         func_01B0E5D0(&mA8);
         mAC = s0->p0;
         func_01B1A390(&mAC);
+        /* DEBT(FAKE): Keep p5310 live in a callee-saved register across cleanup. */
+        __asm__("" : : "r"(p5310));
         break;
     }
     }
