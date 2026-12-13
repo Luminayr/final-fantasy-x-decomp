@@ -444,11 +444,10 @@ retry:
                 register u8 *rotation asm("$2");
                 m50.transform.object = p7cf0;
                 m->transform.componentData = &D_01B00AB0;
-                /* DEBT(ORDER): Compute the W address independently of the position slot. */
-                asm("" : "+r"(node));
+                /* DEBT(ORDER): Keep the W store after component data while using a separate position pointer. */
+                asm("" : "+r"(node) : "m"(m50.transform.componentData));
                 node->v.w = 1.0f;
-                /* DEBT(ORDER): Write the parent after setting W. */
-                *(void *volatile *)&m->transform.parent = &D_01B00CF0;
+                m->transform.parent = &D_01B00CF0;
                 m50.transform.position = p7390;
                 rotation = D_01B07750;
                 m50.transform.rotation = rotation;

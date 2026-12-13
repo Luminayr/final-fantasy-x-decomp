@@ -123,6 +123,9 @@ def main():
     # End of the state 11 transform through the state 12 bone lookup.
     start = 0xc000 + 441 * 4
     assert raw[start:start + 292] == linked[start:start + 292]
+    # State 12 transform arguments through the state 13 position address setup.
+    start, stop = 0xc000 + 520 * 4, 0xc000 + 581 * 4
+    assert raw[start:stop] == linked[start:stop]
     # State 13 parent and program stores through the start of the state 22 transform.
     start = 0xc000 + 594 * 4
     assert raw[start:start + 208] == linked[start:start + 208]
