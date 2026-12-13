@@ -75,17 +75,25 @@ if __name__ == '__main__':
         assert setup == (expected_setup if ready else []), setup
 
     # State 30 initializes slot 1 with a uniform scale of 0.35.
+    # Position setup through the scale call and first transform stores.
+    start = ENTRY - BASE + 459 * 4
+    assert orig[start:start + 43 * 4] in linked
     # Transform attachment through the particle start and resource address loads.
     start = ENTRY - BASE + 513 * 4
     assert orig[start:start + 88] in linked
     scale = tuple(BASE + 0x4e70 + i * 4 for i in range(4))
+    position_y, position_w = BASE + 0x4e44, BASE + 0x4e4c
     one = 0x3f800000
     for timer in (79, 80, 81):
+        # Start Y at 8.0 so the three-unit drop is visible at the threshold.
+        initial = dict.fromkeys(scale + (position_w,), 0)
+        initial[position_y] = 0x41000000
         args = dict(state=30, timer=timer, message_sizes={component: 6, **SIZES},
-                    observed_words=scale, initial_words=dict.fromkeys(scale, 0))
+                    observed_words=scale + (position_y, position_w), initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
-        assert retail[-1] == ((one, one, one, 0x3eb33333) if timer >= 80 else (0,) * 4)
+        assert retail[-1][:4] == ((one, one, one, 0x3eb33333) if timer >= 80 else (0,) * 4)
+        assert retail[-1][4:] == ((0x40a00000, one) if timer >= 80 else (0x41000000, 0))
         transforms = [args for fn, _, args in retail[0] if fn == component]
         expected = tuple(BASE + x for x in (0x5360, 0xf70, 0xd30, 0x4e20, 0x5120, 0x4e50))
         assert transforms == ([expected] if timer >= 80 else [])

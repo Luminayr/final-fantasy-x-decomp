@@ -594,9 +594,10 @@ retry:
             ((Msg_p *)&m60)->p0 = p4af0;
             func_01B13BF8(m);
             scale = pos + 1;
-            pos->v.w = 1.0f;
-            ((Msg_p *)m)->p4 = &D_01B00F70;
+            /* DEBT(ORDER): Set W before the parent store and keep the Y update in the call delay slot. */
+            *(volatile float *)&pos->v.w = 1.0f;
             ((Msg_p *)&m60)->p0 = scale;
+            ((volatile Msg_p *)m)->p4 = &D_01B00F70;
             pos->v.y -= 3.0f;
             func_01B17A08(m);
             {
