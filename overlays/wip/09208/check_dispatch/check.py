@@ -335,7 +335,7 @@ def main():
 
     # State 13 program 8 through the state 22 transform and the state 32 fade.
     start = ENTRY - BASE + 637 * 4
-    stop = ENTRY - BASE + 828 * 4
+    stop = ENTRY - BASE + 835 * 4
     assert raw[start:stop] == compiled[start:stop]
 
     # States 12 and 13 pair different bone and particle instances with program 8.

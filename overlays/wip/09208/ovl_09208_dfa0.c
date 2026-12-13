@@ -779,19 +779,21 @@ dispatch:
             command.slots[0].pointer = scaleNode3;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
-            command.component.obj = particleTransform2;
-            command.component.n1 = rotation;
-            command.component.n2 = scaleNode3;
-            scaleNode3->v.x = 1.0f;
-            /* DEBT(ORDER): Order the W, parent, Y, Z and ring parent stores for slot 2. */
-            *(volatile float *)&scaleNode3->v.w = 0.048f;
-            ((volatile P6LinkArg *)&message->component)->parent = &D_01B00AB0;
-            *(volatile float *)&scaleNode3->v.y = 1.0f;
-            *(volatile float *)&scaleNode3->v.z = 1.0f;
-            /* DEBT(ORDER): Keep the rotation address live through the transform object store. */
-            asm("" : "+m"(command.component.obj) : "r"(rotation));
-            ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
-            command.component.n0 = &translation0->node;
+            {
+                P6Obj150 *parent;
+                command.component.obj = particleTransform2;
+                parent = &D_01B00AB0;
+                /* DEBT(ORDER): Store W and the two node pointers before XYZ, then both parents. */
+                *(volatile float *)&scaleNode3->v.w = 0.048f;
+                ((volatile P6LinkArg *)&command)->n1 = rotation;
+                ((volatile P6LinkArg *)&command)->n2 = scaleNode3;
+                *(volatile float *)&scaleNode3->v.x = 1.0f;
+                *(volatile float *)&scaleNode3->v.y = 1.0f;
+                *(volatile float *)&scaleNode3->v.z = 1.0f;
+                ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
+                ((volatile P6LinkArg *)&message->component)->parent = parent;
+                command.component.n0 = &translation0->node;
+            }
             func_01B18FB0(&message->component);
             {
                 /* DEBT(REG): Load the program table in v1 before forming the slot 2 addresses. */
