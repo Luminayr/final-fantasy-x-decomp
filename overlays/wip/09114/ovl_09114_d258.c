@@ -1345,16 +1345,22 @@ retry:
     case 92:
         if (s8->stateFrames >= 32) {
             s32 i;
-s32 *ids;
+            s32 *ids;
             Msg60 *command;
             ComponentTransformNode *p5c90;
             P6Node30 *p4f40 = &D_01B04DC0[8];
+            /* DEBT(REG): The first scale message is passed in a0 before its address is saved in s0. */
+            register Msg60 *initial asm("$4") = &m60;
+            /* DEBT(ORDER): Keep the first call argument separate from the loop pointer. */
+            asm("" : "+r"(initial));
             ((Msg_p *)&m60)->p0 = p4f40;
-            command = &m60;
-            ((Msg_p *)command)->p4 = &D_01B00F70;
-            func_01B17A08(command);
+            /* DEBT(ORDER): Form the parent address before saving the message for the loop. */
+            asm("" : : "r"(&D_01B00F70));
+            ((Msg_p *)initial)->p4 = &D_01B00F70;
+            command = initial;
+            func_01B17A08(initial);
             p4f40->v.z = 1.0f;
-ids = D_01B00B78;
+            ids = D_01B00B78;
             p4f40->v.w = 0.05f;
             p4f40->v.y = 1.0f;
             p4f40->v.x = 1.0f;
@@ -1398,7 +1404,7 @@ ids = D_01B00B78;
                 }
                 func_01B1C790(&command->particle);
                 ids++;
-p5c90++;
+                p5c90++;
             }
             s8->stateFrames = 0;
             s8->state++;

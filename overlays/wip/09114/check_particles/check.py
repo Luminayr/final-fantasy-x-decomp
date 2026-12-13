@@ -159,6 +159,9 @@ if __name__ == '__main__':
     assert orig[start:start + 94 * 4] in linked
 
     # State 92 activates the two transforms for particle slots 5 and 6.
+    # The first scale call saves its message pointer for the two loop iterations.
+    start = ENTRY - BASE + 1731 * 4
+    assert orig[start:start + 48] in linked
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (8, 9))
     # Position nodes are 0x30 bytes apart, with the homogeneous coordinate at +0x2c.
     coordinates = (BASE + 0x502c, BASE + 0x505c)
