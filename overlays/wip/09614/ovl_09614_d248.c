@@ -1029,16 +1029,22 @@ retry:
     case 102:
         if (s->timer >= 12) {
             SceneTranslation *base = &D_01B04C80[0];
+            /* DEBT(FAKE): Alias the matrix table so GCC builds its address here instead of reloading p5600. */
+            extern ComponentTransformNode rows[] asm("D_01B05210");
+            P6Node *root = (P6Node *)D_01B00FB0;
+            ComponentTransformNode *matrix = &rows[3];
             DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
             /* DEBT(REG): Keep the origin address in v1 after the parent store frees v0. */
             register float *origin asm("$3");
             /* DEBT(REG): Compute the velocity row in a1 before a0 becomes the call argument. */
             register float *velocity asm("$5");
-            /* DEBT(ORDER): Keep v1 free for the origin while preparing the matrix and parent. */
-            asm("" : : "r"(p5600), "r"(D_01B00FB0) : "$3");
+            /* DEBT(ORDER): Form the stack address before completing the matrix and parent addresses. */
+            asm("" : "=m"(m60.h.emitter.parent) : "r"(emitter));
+            /* DEBT(ORDER): Reserve v1 and a1 for the origin and velocity calculations. */
+            asm("" : : "r"(matrix), "r"(root) : "$3", "$5");
             origin = &base->node.v.x;
-            velocity = p5600->matrix[2];
-            emitter->parent = (P6Node *)D_01B00FB0;
+            velocity = matrix->matrix[2];
+            emitter->parent = root;
             m60.h.emitter.storage = NULL;
             m60.h.emitter.capacity = 0;
             m60.h.emitter.stride = 0;
@@ -1104,8 +1110,12 @@ retry:
     case 80: {
         MsgU *msg = &m60.h;
         float *vec = p4f70->vector;
+        /* DEBT(FAKE): Alias the actor so its address is independent of the earlier matrix reload. */
+        extern Obj4B90 localActor asm("D_01B04AF0");
+        /* DEBT(REG): Build the actor address in a1 while v0 holds the vector. */
+        register Obj4B90 *obj asm("$5") = &localActor;
         m60.h.p.p4 = vec;
-        m60.h.p.p0 = p4af0;
+        m60.h.p.p0 = obj;
         func_01B12E30(msg);
         {
             /* DEBT(REG): Reuse v0 for the rotation address after storing state 800. */
