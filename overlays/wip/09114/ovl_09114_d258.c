@@ -1090,18 +1090,20 @@ retry:
             /* DEBT(REG): Retain transform 1 in s7 through the joint and translation calls. */
             register ComponentTransformNode *xf asm("$23") = p5360;
             AnimationNode *particle = &D_01B061D0[0];
-            JointAttachment *attachment;
+            /* DEBT(REG): Keep the joint in s2 through initialization and both translation setups. */
+            register JointAttachment *attachment asm("$18");
             P6Node *f70;
             SceneTranslation *c30;
             /* DEBT(REG): Keep the first link in s4 until its source is assigned. */
             register PositionLink *link asm("$20");
             /* DEBT(REG): Keep the second link in s3 while setting the vector and attachment. */
             register PositionLink *secondLink asm("$19");
-            attachment = &D_01B046B0[1];
+
             m9C = particle;
             func_01B1C8E8(&m9C);
             mA0 = particle;
             func_01B1C7E0(&mA0);
+            attachment = &D_01B046B0[1];
             f70 = &D_01B00F70;
             command = &m60;
             ((TransformNodeInit *)&m60)->object = &attachment->transform.node;

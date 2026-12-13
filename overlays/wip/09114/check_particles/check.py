@@ -91,6 +91,9 @@ if __name__ == '__main__':
         assert transforms == ([expected] if timer >= 80 else [])
 
     # State 40 links two translations to transform 1 once the transition completes.
+    # Particle release through joint initialization and the first translation setup.
+    start = ENTRY - BASE + 1140 * 4
+    assert orig[start:start + 31 * 4] in linked
     # Rotation address, link values and the scale store.
     start = ENTRY - BASE + 1211 * 4
     assert orig[start:start + 10 * 4] in linked
