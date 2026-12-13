@@ -715,14 +715,13 @@ void func_00252A88(int a, int b, int c, int d)
     func_00251360(0x2F, a, b, ((c << 8) | d) & 0xFFFF, 0, 0, 0, 0);
 }
 
-void _m2c_func_00252AB8_func_00251360(s32, s32, s32, s32, s32, s32, s32, s32) __asm__("func_00251360");
 /* DEBT(FAKE) */
 void func_00252AB8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 v0 = arg3 << 8;
     register s32 v1 __asm__("$3") = arg1;
     s32 a3 = arg2;
     __asm__ volatile("" : "+r"(v0), "+r"(v1), "+r"(a3));
-    _m2c_func_00252AB8_func_00251360(0x30, arg0, v1, a3, (v0 | arg4) & 0xFFFF, 0, 0, 0);
+    func_00251360(0x30, arg0, v1, a3, (v0 | arg4) & 0xFFFF, 0, 0, 0);
 }
 
 int func_00252AE8(int shift)
@@ -1133,37 +1132,35 @@ void SqsBattleStreamingStart(int a, int b, int c)
     D_0069BF98 = 1;
 }
 
-extern s32 _m2c_func_00253788_D_0069BFCC __asm__("D_0069BFCC");
-/* DEBT(CAST) */
 void func_00253788(s32 a, s32 b) {
-    S6Rpc *var_6;
-    s32 temp_2;
-    s32 var_16;
+    S6Rpc *p;
+    s32 n;
+    s32 r;
 
     if (a != 0) {
         func_002F8660(0);
-        var_6 = &D_0069BF00;
+        p = &D_0069BF00;
         if (b > 0xA0000) {
             D_0069BF00.w0 = a;
             D_0069BF00.w8 = 0x80000;
-            D_0069BF00.w4 = _m2c_func_00253788_D_0069BFCC;
+            D_0069BF00.w4 = D_0069BFCC;
             D_0069BF00.wC = 0;
-            var_6 = ((void *)&D_0069BF00) + 0x10;
-            var_16 = 2;
-            (*(s32 *)((u8 *)(&D_0069BF00) + (0x10))) = (s32) (a + 0x80000);
-            var_6->w4 = _m2c_func_00253788_D_0069BFCC + 0x80000;
-            var_6->w8 = b - 0x80000;
+            p++;
+            n = 2;
+            p->w0 = a + 0x80000;
+            p->w4 = D_0069BFCC + 0x80000;
+            p->w8 = b - 0x80000;
         } else {
             D_0069BF00.w0 = a;
-            var_16 = 1;
+            n = 1;
             D_0069BF00.w8 = b;
-            D_0069BF00.w4 = _m2c_func_00253788_D_0069BFCC;
+            D_0069BF00.w4 = D_0069BFCC;
         }
-        var_6->wC = 0;
+        p->wC = 0;
         do {
-            temp_2 = func_002F87A0(&D_0069BF00, var_16);
-        } while (temp_2 == 0);
-        D_0069C8C0 = temp_2;
+            r = func_002F87A0(&D_0069BF00, n);
+        } while (r == 0);
+        D_0069C8C0 = r;
     }
 }
 
