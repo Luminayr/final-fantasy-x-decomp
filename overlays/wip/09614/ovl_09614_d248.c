@@ -743,8 +743,9 @@ retry:
                 p4f10->vector[0] = 1.0f;
                 p4f10->vector[1] = 1.0f;
                 p4f10->vector[2] = 1.0f;
-                p4f10->vector[3] = 1.08f;
-                command->link.parent = &D_01B00F70;
+                /* DEBT(ORDER): Finish the trail scale before storing the transform parent. */
+                *(volatile float *)&p4f10->vector[3] = 1.08f;
+                ((volatile TransformLinkMessage *)command)->parent = &D_01B00F70;
                 m60.h.link.object = xf;
                 m60.h.link.source = p5360;
                 m60.h.link.position = pos;

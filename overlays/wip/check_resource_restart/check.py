@@ -330,11 +330,12 @@ def check_trail(raw, linked, size):
     # Joint and character stores through the translation call and the 0.5f constant.
     start, stop = 0xd248 + 663 * 4, 0xd248 + 675 * 4
     assert raw[start:stop] == linked[start:stop]
-    # Trail data through the scale and position address setup.
-    start, stop = 0xd248 + 744 * 4, 0xd248 + 763 * 4
+    # Rotation reset, scale initialization, transform link and trail launch.
+    start, stop = 0xd248 + 708 * 4, 0xd248 + 763 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x19ae8: 5, 0x16ee0: 3, 0xf038: 3, 0x16a10: 2, 0x17578: 2,
               0x18230: 6, 0x1b208: 6, 0x1b128: 2, 0x182b8: 2}
+    trail_scale = tuple(BASE + 0x4f30 + 4 * axis for axis in range(4))
     for timer in (6, 7, 8):
         traces = []
         for blob, count in ((raw, 6312), (linked, size)):
@@ -347,8 +348,8 @@ def check_trail(raw, linked, size):
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 61, timer, entry=BASE + 0xd248,
                                             signals=(0x4960, 0x4964, 0x4d00, 0x4d04, 0x4d08, 0x65b0), widths=widths,
-                                            observed_words=(BASE + 0x59ec, BASE + 0x54a0,
-                                                            BASE + 0x54a8, BASE + 0x4e7c)))
+                                            observed_words=trail_scale + (BASE + 0x59ec, BASE + 0x54a0,
+                                                                          BASE + 0x54a8, BASE + 0x4e7c)))
         assert traces[0] == traces[1], timer
         events, (state, _, _), fields, *_ = traces[0]
         if timer < 7:
@@ -364,6 +365,9 @@ def check_trail(raw, linked, size):
         ]
         # Only byte 5 changes after the preceding 0x21 command.
         assert (BASE + 0x182b8, (BASE + 0x5360, (flag << 8) | 0x21)) in events
+        assert traces[0][-8:-4] == tuple(map(dispatch['bits'], (1, 1, 1, 1.08)))
+        assert (BASE + 0x18230, (BASE + 0x58a0, BASE + 0xf70, BASE + 0x5360,
+                                 BASE + 0x4ee0, BASE + 0x5150, BASE + 0x4f10)) in events
         active, position, rotation, scale_w = traces[0][-4:]
         assert state == 62 and (active & 0xff) == 1
         assert (position, rotation) == (BASE + 0x4c80, BASE + 0x5120)
