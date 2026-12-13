@@ -218,7 +218,7 @@ void func_01B0C000(ArgC000 *arg)
     ModelLight *p6d30 = &D_01B06D30;
     BlurNode *p6e30 = &D_01B06E30;
     ColorTransition *p6f30 = &D_01B06F30;
-    /* DEBT(ORDER): Give states 22 and 40 a separate reference to the same
+    /* DEBT(ORDER): Give states 12, 22 and 40 a separate reference to the same
        rotation array so GCC reloads it after the position address. */
     extern u8 sharedRotation[] asm("D_01B07750");
     u8 *rotationBase = sharedRotation;
@@ -446,17 +446,17 @@ retry:
             {
                 /* DEBT(REG): Use a0 for W before passing the transform message. */
                 register P6Node30 *node asm("$4") = &D_01B07390;
-                /* DEBT(REG): Reuse v0 for rotation once component data has been stored. */
-                register u8 *rotation asm("$2");
                 m50.transform.object = p7cf0;
                 m->transform.componentData = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store after component data while using a separate position pointer. */
                 asm("" : "+r"(node) : "m"(m50.transform.componentData));
+                /* DEBT(ORDER): Keep the node in a0 through the object store
+                   so the position address is ready before the parent store. */
+                asm("" : "+m"(m50.transform.object) : "r"(node));
                 node->v.w = 1.0f;
                 m->transform.parent = &D_01B00CF0;
                 m50.transform.position = p7390;
-                rotation = D_01B07750;
-                m50.transform.rotation = rotation;
+                m50.transform.rotation = rotationBase;
                 m50.transform.scale = p73c0;
             }
             func_01B16D98(&m->transform);
