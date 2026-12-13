@@ -334,8 +334,8 @@ def main():
     start, stop = ENTRY - BASE + 550 * 4, ENTRY - BASE + 589 * 4
     assert raw[start:stop] == compiled[start:stop]
 
-    # State 13 stores W and submits the slot 3 transform before program setup.
-    start, stop = ENTRY - BASE + 608 * 4, ENTRY - BASE + 637 * 4
+    # State 13 forms the vector address, looks up the joint and submits the slot 3 transform.
+    start, stop = ENTRY - BASE + 607 * 4, ENTRY - BASE + 637 * 4
     assert raw[start:stop] == compiled[start:stop]
 
     # State 13 program 8 through the state 22 transform and the state 32 fade.

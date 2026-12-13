@@ -606,12 +606,14 @@ dispatch:
             {
                 /* DEBT(REG): Keep the joint index in a1 until the character pointer reuses it. */
                 register int bone asm("$5") = D_01B00850;
-                /* DEBT(REG): Form the output address from the vector node in a0. */
-                register P6Node30 *node asm("$4") = vectorNode1;
+                P6Node30 *node = vectorNode1;
                 /* DEBT(REG): Store the output pointer from v1 before loading the character address. */
-                register P6Vec *out asm("$3") = &node->v;
-                /* DEBT(ORDER): Materialize the vector base before filling the bone message. */
-                asm volatile("" : : "r"(node));
+                register P6Vec *out asm("$3");
+                /* DEBT(ORDER): Materialize the node base separately from its vector offset. */
+                asm("" : : "r"(node));
+                out = &node->v;
+                /* DEBT(ORDER): Keep the joint load ahead of the vector pointer store. */
+                asm("" : "+r"(out) : "r"(bone));
                 command.bone.bone = bone;
                 command.bone.out = out;
                 command.bone.character = chr8ea0;
