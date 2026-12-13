@@ -8,6 +8,7 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #include "ffx/s5.h"
+#include "ffx/u3.h"
 #undef func_00232180
 #undef D_00693D64
 
@@ -332,27 +333,17 @@ void func_00231E68(int a, int x, int y, int i, int b)
     func_002269B0(D_00693D60[i], x, y, b);
 }
 
-/* DEBT(FAKE) */
-void func_00231F88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    register s32 _cond __asm__("$3");
-    s32 temp_19;
-    s32 temp_7;
-    s32 var_16;
-    s32 var_17;
-    s32 var_6;
+void func_00231F88(int a, int b, int c, int x, int y)
+{
+    int i;
 
-    var_16 = -1;
-    temp_19 = arg3 + D_00693D88.x;
-    var_17 = arg4 + D_00693D88.y;
-    var_6 = var_17;
-    do {
-        temp_7 = var_16 + arg2;
-        func_00231E68(arg0, temp_19, var_6, temp_7, arg1);
-        var_16 += 1;
-        var_17 += 0x20;
-        graphicUiRemapY2();
-        var_6 = var_17;
-    } while ((_cond = (var_16 < 0xA)) != 0);
+    x += D_00693D88.x;
+    y += D_00693D88.y;
+    for (i = -1; i < 10; i++) {
+        func_00231E68(a, x, y, i + c, b);
+        graphicUiRemapY2_int();
+        y += 32;
+    }
 }
 
 void func_00226800(int, int, int, int);
@@ -387,53 +378,33 @@ void func_00232028(int i)
 
 void func_00232158(Task *o, int a1, int a2) { func_002270F8(a1, a2 + ((o->x48 - o->x32) << 5), 0); }
 
-s32 _m2c_func_00232180_TkMenuGetCurrentPlayer() __asm__("TkMenuGetCurrentPlayer");
-void _m2c_func_00232180_func_00225908() __asm__("func_00225908");
-void _m2c_func_00232180_func_00225920() __asm__("func_00225920");
-void _m2c_func_00232180_func_00225A38() __asm__("func_00225A38");
-void _m2c_func_00232180_func_00225B00() __asm__("func_00225B00");
-void _m2c_func_00232180_func_00225E88(s16, s16, s16, s16, s16, u16, u16) __asm__("func_00225E88");
-void _m2c_func_00232180_func_00225F30(s16, s16, s32) __asm__("func_00225F30");
-void _m2c_func_00232180_func_00226210(s16, s16, s32) __asm__("func_00226210");
-void _m2c_func_00232180_func_002274A0(s16, s32, s32, s16) __asm__("func_002274A0");
-s32 _m2c_func_00232180_func_00228B80() __asm__("func_00228B80");
-s32 _m2c_func_00232180_func_00231DC8(void *) __asm__("func_00231DC8");
-void _m2c_func_00232180_func_00231E10(s32) __asm__("func_00231E10");
-void _m2c_func_00232180_func_00231F88(void *, s32, s16, s32, s32) __asm__("func_00231F88");
-void _m2c_func_00232180_func_00232028(s16) __asm__("func_00232028");
-void _m2c_func_00232180_func_00232158(void *, s32, s32) __asm__("func_00232158");
-/* DEBT(CAST) */
-void func_00232180(void *arg0) {
-    s16 temp_16;
-    s16 temp_17;
-    s16 temp_17_2;
-    s32 temp_2;
+void func_00232180(Task *t)
+{
+    s16 y;
 
-    _m2c_func_00232180_func_00225A38();
-    _m2c_func_00232180_func_00225920();
-    _m2c_func_00232180_TkMenuGetCurrentPlayer();
-    temp_17 = D_00693D88.y;
-    if ((*(s16 *)((u8 *)(arg0) + (0x32))) == (*(s16 *)((u8 *)(arg0) + (0x34)))) {
-        _m2c_func_00232180_func_002274A0(temp_17, 0x120, 0, (*(s16 *)((u8 *)(arg0) + (0x46))));
-        _m2c_func_00232180_func_00231F88(arg0, 0, (*(s16 *)((u8 *)(arg0) + (0x32))), 0, -0x20);
+    func_00225A38();
+    V5_func_00225920_void();
+    TkMenuGetCurrentPlayer();
+    y = D_00693D88.y;
+    if (t->x32 == t->x34) {
+        func_002274A0(y, 0x120, 0, t->x46);
+        func_00231F88((int)t, 0, t->x32, 0, -0x20);
     } else {
-        _m2c_func_00232180_func_002274A0(temp_17, 0x120, 1, (*(s16 *)((u8 *)(arg0) + (0x46))));
-        _m2c_func_00232180_func_00231F88(arg0, 1, (*(s16 *)((u8 *)(arg0) + (0x32))), 0, -0x20);
-        _m2c_func_00232180_func_002274A0(temp_17, 0x120, 2, (*(s16 *)((u8 *)(arg0) + (0x46))));
-        temp_2 = -((*(s16 *)((u8 *)(arg0) + (0x46))) * 0x120);
-        _m2c_func_00232180_func_00231F88(arg0, 2, (*(s16 *)((u8 *)(arg0) + (0x34))), 0, (((s32)temp_2 / 4096)) - 0x20);
+        func_002274A0(y, 0x120, 1, t->x46);
+        func_00231F88((int)t, 1, t->x32, 0, -0x20);
+        func_002274A0(y, 0x120, 2, t->x46);
+        func_00231F88((int)t, 2, t->x34, 0, -(t->x46 * 0x120) / 0x1000 - 0x20);
     }
-    _m2c_func_00232180_func_00225908();
-    _m2c_func_00232180_func_00232158(arg0, D_00693D88.x + 0xC, (temp_17 = D_00693D88.y) + 1);
-    _m2c_func_00232180_func_00225E88((*(s16 *)((u8 *)(D_00693D90) + (0))), D_00693D90[1], D_00693D90[2], D_00693D90[3], (*(s16 *)((u8 *)(arg0) + (0x32))), (*(u16 *)((u8 *)(arg0) + (0x3A))), (*(u16 *)((u8 *)(arg0) + (0x30))));
-    _m2c_func_00232180_func_00226210((*(s16 *)((u8 *)(D_00693D78) + (0))), D_00693D78[1], 7);
-    _m2c_func_00232180_func_00226210((*(s16 *)((u8 *)(D_00693D70) + (0))), D_00693D70[1], 6);
-    _m2c_func_00232180_func_00231E10(_m2c_func_00232180_func_00228B80());
-    _m2c_func_00232180_func_00232028((*(s16 *)((u8 *)(arg0) + (0x48))));
-    temp_16 = (*(s16 *)((u8 *)(D_00693D68) + (0)));
-    temp_17_2 = D_00693D68[1];
-    _m2c_func_00232180_func_00225F30(temp_16, temp_17_2, _m2c_func_00232180_func_00231DC8(arg0));
-    _m2c_func_00232180_func_00225B00();
+    func_00225908();
+    y = D_00693D88.y;
+    func_00232158(t, D_00693D88.x + 0xC, y + 1);
+    func_00225E88(D_00693D90[0], D_00693D90[1], D_00693D90[2], D_00693D90[3], t->x32, (u16)t->x3A, (u16)t->x30);
+    func_00226210(D_00693D78[0], D_00693D78[1], 7);
+    func_00226210(D_00693D70[0], D_00693D70[1], 6);
+    func_00231E10(func_00228B80());
+    func_00232028(t->x48);
+    func_00225F30(D_00693D68[0], D_00693D68[1], func_00231DC8(t));
+    func_00225B00();
 }
 
 int func_00232348(void) { return 1; }
@@ -676,7 +647,7 @@ void func_00232B28(void) { func_00225A38(); func_00225920(); func_00225B00(); }
 
 void func_00232B50(void) { func_002315E8(); }
 
-u16 *_m2c_MsGetSaveWeaponList(int, int, int, s32 *) __asm__("MsGetSaveWeaponList");
+u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count); /* q1.h; including it changes the implicit callers above */
 
 void func_00232B58(Task *o)
 {
@@ -685,7 +656,7 @@ void func_00232B58(Task *o)
     int i;
 
     o->x1C = 0;
-    D_00693D60 = _m2c_MsGetSaveWeaponList(-1, -1, 0, &count);
+    D_00693D60 = MsGetSaveWeaponList(-1, -1, 0, &count);
     for (i = count - 1; i > 0; i--) {
         if (MsGetSaveWeapon(D_00693D60[i], &idx)->b2 != 0) {
             i++;
