@@ -94,9 +94,9 @@ void func_00221140(s32 i, s32 v)
     btlgetdata.next[i] = v;
 }
 
-int func_00221158(void)
+int func_00221158(int id, int ap)
 {
-    return func_001BE690();
+    return func_001BE690(id, ap);
 }
 
 int func_00221178(int a)
@@ -134,38 +134,35 @@ s32 func_00221228(void)
     return D_0031FCBC;
 }
 
-s32 _m2c_func_00221238_func_00221198() __asm__("func_00221198");
-void _m2c_func_00221238_func_002210C8(s32, s32) __asm__("func_002210C8");
-void _m2c_func_00221238_func_00221158(s32, s32) __asm__("func_00221158");
-s32 _m2c_func_00221238_func_00221178(s32) __asm__("func_00221178");
-/* DEBT(FAKE) */
-void func_00221238(s32 id, s32 pos, s32 c) {
-    s32 temp_17;
-    s32 temp_2;
-    s32 var_19;
+/* DEBT(FAKE): cmp/sum pinned to v0/v1 and the asm barrier on diff reproduce the compare scheduling */
+void func_00221238(s32 id, s32 pos, s32 c)
+{
+    s32 cur;
+    s32 next;
+    s32 ap;
     register s32 cmp __asm__("$2");
 
-    var_19 = pos;
-    temp_17 = _m2c_func_00221238_func_00221198(id);
-    temp_2 = _m2c_func_00221238_func_00221178(id);
+    ap = pos;
+    cur = func_00221198(id);
+    next = func_00221178(id);
     {
-        register s32 sum1 __asm__("$3") = temp_17 + var_19;
-        cmp = sum1 < temp_2;
+        register s32 sum1 __asm__("$3") = cur + ap;
+        cmp = sum1 < next;
     }
     if (!cmp) {
         s32 r = func_00221108(id);
-        s32 diff = temp_2 - temp_17;
+        s32 diff = next - cur;
         __asm__("" : "+r"(diff));
-        var_19 = ((r ^ 0x62) == 0) ? diff : var_19;
+        ap = ((r ^ 0x62) == 0) ? diff : ap;
         {
-            register s32 sum2 __asm__("$3") = temp_17 + var_19;
-            cmp = sum2 < temp_2;
+            register s32 sum2 __asm__("$3") = cur + ap;
+            cmp = sum2 < next;
         }
         if (!cmp) {
-            _m2c_func_00221238_func_002210C8(id, c);
+            func_002210C8(id, c);
         }
     }
-    _m2c_func_00221238_func_00221158(id, var_19);
+    func_00221158(id, ap);
 }
 
 int func_002212E0(int id, int c)
@@ -1128,30 +1125,29 @@ void func_00222D30(void)
     func_002243C0(10, 0x94, 0x2D);
 }
 
-s32 _m2c_func_00222DB0_func_001F5580() __asm__("func_001F5580");
-void func_00222DB0(s32 arg0) {
-    s32 temp_20;
-    s32 var_17;
-    s32 var_18;
-    u8 temp_4;
+extern s32 D_00693320;
+extern s32 D_00693324;
+/* DEBT(TYPE): both are void (menu_1F4818 / to_1F5060); this unit was compiled against int-returning declarations */
+int func_001F4EB0(int x, int y, int sel);
+int func_001F5580(int a, int x, int y, int d);
+void func_001F55C8(int id, int x, int y, int d);
 
-    temp_20 = arg0 + 0x1E;
-    var_18 = 0x46;
-    var_17 = 0;
+void func_00222DB0(s32 x)
+{
+    int px = x + 0x1E;
+    int py = 0x46;
+    int i;
+
     TOMenuOpenPktBuffTmp();
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     TOMenuDrawKickTmp();
-    func_002243C0(0xB, arg0 + 0x1C, 0x2D);
+    func_002243C0(0xB, x + 0x1C, 0x2D);
     TOMenuOpenPktBuffTmp();
-    if (btlgetdata.bD0 > 0) {
-        do {
-            func_001F4EB0(temp_20, var_18, 0xA);
-            _m2c_func_00222DB0_func_001F5580(btlgetdata.hD4[var_17], temp_20, var_18, 0);
-            temp_4 = btlgetdata.bE4[var_17];
-            var_17 += 1;
-            func_001F5E80(temp_4, arg0 + 0xF1, var_18 + 6, 0);
-            var_18 += 0x20;
-        } while (var_17 < btlgetdata.bD0);
+    for (i = 0; i < btlgetdata.bD0; i++) {
+        func_001F4EB0(px, py, 0xA);
+        func_001F5580(btlgetdata.hD4[i], px, py, 0);
+        func_001F5E80(btlgetdata.bE4[i], x + 0xF1, py + 6, 0);
+        py += 0x20;
     }
     TOMenuDrawKickTmp();
 }
@@ -1219,34 +1215,29 @@ void func_00223078(void)
     }
 }
 
-void _m2c_func_00223140_func_001F4EB0(s32, s32, s32) __asm__("func_001F4EB0");
-void _m2c_func_00223140_func_001F55C8(u16, s32, s32, s32) __asm__("func_001F55C8");
-extern s32 _m2c_func_00223140_D_00693320 __asm__("D_00693320");
-extern s32 _m2c_func_00223140_D_00693324 __asm__("D_00693324");
-void func_00223140(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 sp[4];
-    u16 temp_17;
-    Unk1BFED8 *temp_2;
+void func_00223140(s32 idx, s32 x, s32 y, s32 fixed)
+{
+    s32 buf[4];
+    u16 id;
+    Unk1BFED8 *w;
 
-    if ((arg0 < _m2c_func_00223140_D_00693320) && (arg0 >= 0)) {
-        temp_17 = D_003257B4[arg0];
-        if (arg3 == 0) {
-            arg2 += ((s32)_m2c_func_00223140_D_00693324 / 128);
+    if (idx < D_00693320 && idx >= 0) {
+        id = D_003257B4[idx];
+        if (fixed == 0) {
+            y += D_00693324 / 128;
         }
-        temp_2 = MsGetSaveWeapon(temp_17, sp);
-        if (temp_2->b2 != 0) {
-            _m2c_func_00223140_func_001F4EB0(arg1, arg2, 1);
-            if (temp_2->b6 != 0xFF) {
-                _m2c_func_00223140_func_001F55C8(temp_17, arg1, arg2, 1);
+        w = MsGetSaveWeapon(id, buf);
+        if (w->b2 != 0) {
+            func_001F4EB0(x, y, 1);
+            if (w->b6 != 0xFF) {
+                func_001F55C8(id, x, y, 1);
                 return;
             }
-            _m2c_func_00223140_func_001F55C8(temp_17, arg1, arg2, 0);
+            func_001F55C8(id, x, y, 0);
         }
     }
 }
 
-extern s32 D_00693320;
-extern s32 D_00693324;
 extern s32 D_0069332C;
 
 void func_00223228(int y)
@@ -1297,8 +1288,6 @@ extern s32 D_00693340;
 extern s32 D_0069333C;
 extern u16 *D_003257B4;
 extern s32 D_00693328;
-void func_001F4EB0(int, int, int);
-void func_001F55C8(int, int, int, int);
 void func_001F5610(int, int, int, int);
 int func_00242040(void);
 void func_001FE7F8(int, int, int);
@@ -1449,31 +1438,24 @@ void func_00223878(void)
     TOMenuDrawKickTmp();
 }
 
-void _m2c_func_002238D8_TOMakePktScissor(s32, s32, s32, s32) __asm__("TOMakePktScissor");
-void _m2c_func_002238D8_TOMenuDrawKickTmp() __asm__("TOMenuDrawKickTmp");
-void _m2c_func_002238D8_TOMenuOpenPktBuffTmp() __asm__("TOMenuOpenPktBuffTmp");
-void _m2c_func_002238D8__TOGetMessageWH(s32, s32, void *, u16 *, s32, s32) __asm__("_TOGetMessageWH");
-void _m2c_func_002238D8_func_001F37C8(s32, s32, s32) __asm__("func_001F37C8");
-void _m2c_func_002238D8_func_001FA548(s32, s32, s16, s16) __asm__("func_001FA548");
-void func_002238D8(void) {
-    s16 sp0;
-    u16 sp2;
-    s32 temp_17;
-    s32 temp_3;
+void func_002238D8(void)
+{
+    s16 w;
+    s16 h;
+    int y;
 
-    _m2c_func_002238D8_TOMenuOpenPktBuffTmp();
-    _m2c_func_002238D8__TOGetMessageWH(7, D_003257A4, (&sp0), &sp2, 0, 0);
-    sp0 = 0xE8;
-    temp_3 = sp2 + 0x10;
-    sp2 = temp_3;
-    temp_17 = 0x198 - (s16) temp_3;
-    _m2c_func_002238D8_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_func_002238D8_func_001FA548(0x118, temp_17, sp0, (s16) sp2);
+    TOMenuOpenPktBuffTmp();
+    _TOGetMessageWH(7, D_003257A4, &w, &h, 0, 0);
+    w = 0xE8;
+    h += 0x10;
+    y = 0x198 - h;
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    func_001FA548(0x118, y, w, h);
     if (D_003257A4 != 0) {
-        _m2c_func_002238D8_func_001F37C8(D_003257A4, 0x128, temp_17 + 8);
+        func_001F37C8(D_003257A4, 0x128, y + 8);
     }
-    _m2c_func_002238D8_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_func_002238D8_TOMenuDrawKickTmp();
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    TOMenuDrawKickTmp();
 }
 
 extern s16 D_0069330C;
