@@ -1467,7 +1467,8 @@ retry:
 
     case 93:
         if (s8->stateFrames >= 53) {
-            Msg60 *command = &m60;
+            /* DEBT(REG): Keep the message in s0 across resource creation and countdown setup. */
+            register Msg60 *command asm("$16") = &m60;
             {
                 ResourceNodeInit *message = &command->resource;
                 /* DEBT(REG): Keep the source in a1 while v0 forms the parent address. */
@@ -1476,12 +1477,19 @@ retry:
                 register void *parent asm("$2") = &D_01B00F70;
                 /* DEBT(REG): Hold index 5 in a2 until the final field store. */
                 register int index asm("$6") = 5;
+                /* DEBT(REG): Keep the resource table in a3 across parent address setup. */
+                register struct Oef2Hdr *resource asm("$7") = D_01B00960;
+
+                /* DEBT(ORDER): Prepare the message base before consuming the table pointer. */
+                asm("" : "+r"(resource) : "r"(message));
+                /* DEBT(ORDER): Finish the parent address after the table load. */
+                asm("" : "+r"(parent) : "r"(resource));
                 m60.resource.source = source;
                 message->parent = parent;
                 message->target = D_01B00CA0;
-                message->object = &D_01B0AB50[5];
                 /* DEBT(ORDER): Use the message base so the header store stays before the index. */
-                ((ResourceNodeInit *)&m60)->resource = D_01B00960;
+                ((ResourceNodeInit *)&m60)->resource = resource;
+                message->object = &D_01B0AB50[5];
                 message->index = index;
                 func_01B1BF20(message);
             }
