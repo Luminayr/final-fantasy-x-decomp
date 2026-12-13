@@ -554,13 +554,22 @@ dispatch:
                 command.bone.out = out;
             }
             func_01B13830(&message->bone);
-            command.component.obj = particleTransform4;
-            message->component.parent = &D_01B00AB0;
-            node91a0->v.w = 1.0f;
-            message->component.ringParent = &D_01B00CF0;
-            command.component.n0 = &D_01B091A0;
-            command.component.n1 = rotation;
-            command.component.n2 = particleScale;
+            {
+                /* DEBT(REG): Use a0 for the W store before passing the message. */
+                register P6Node30 *node asm("$4") = &D_01B091A0;
+                /* DEBT(REG): Form the same node address in a1 for the position slot. */
+                register P6Node30 *pos asm("$5") = node91a0;
+                command.component.obj = particleTransform4;
+                message->component.parent = &D_01B00AB0;
+                /* DEBT(ORDER): Materialize the W address separately from the position slot. */
+                asm("" : "+r"(node));
+                node->v.w = 1.0f;
+                /* DEBT(ORDER): Store the ring parent after the W component. */
+                ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
+                command.component.n0 = pos;
+                command.component.n1 = rotation;
+                command.component.n2 = particleScale;
+            }
             func_01B18FB0(&message->component);
             {
                 /* DEBT(REG): Keep the particle resource in a2 until the store at offset 12. */
@@ -602,14 +611,18 @@ dispatch:
             }
             func_01B13830(&message->bone);
             {
-                P6Obj150 *parent = &D_01B00AB0;
+                /* DEBT(REG): Use a0 for the W store before passing the message. */
+                register P6Node30 *node asm("$4") = &D_01B09170;
+                /* DEBT(REG): Form the same node address in a1 for the position slot. */
+                register P6Node30 *pos asm("$5") = vectorNode1;
                 command.component.obj = particleTransform3;
-                /* DEBT(ORDER): Keep the parent address ready for the offset-8 store before the ring parent. */
-                __asm__("" : "+r"(parent) : "r"(message));
-                message->component.parent = parent;
-                message->component.ringParent = &D_01B00CF0;
-                command.component.n0 = &D_01B09170;
-                vectorNode1->v.w = 1.0f;
+                message->component.parent = &D_01B00AB0;
+                /* DEBT(ORDER): Materialize the W address separately from the position slot. */
+                asm("" : "+r"(node));
+                node->v.w = 1.0f;
+                /* DEBT(ORDER): Store the ring parent after the W component. */
+                ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
+                command.component.n0 = pos;
                 command.component.n1 = rotation;
                 command.component.n2 = particleScale;
             }
