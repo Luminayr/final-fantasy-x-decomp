@@ -594,16 +594,22 @@ retry:
             m->p.p0 = p7300;
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
-            p7300->v.z = 1.0f;
-            p7300->v.x = 1.0f;
-            p7300->v.y = 1.0f;
-            m->transform.object = p7a50;
-            m->transform.position = p7130;
-            m->transform.parent = &D_01B00CF0;
-            m->transform.componentData = &D_01B00AB0;
-            m->transform.rotation = D_01B07750;
-            m->transform.scale = p7300;
-            p7300->v.w = 0.048f;
+            {
+                ComponentTransformNode *parent;
+                /* DEBT(ORDER): Keep the object and W stores before the rotation
+                   and scale pointers, then write XYZ before the scene parent. */
+                ((volatile ComponentTransformInit *)&m50)->object = p7a50;
+                parent = &D_01B00AB0;
+                *(volatile float *)&p7300->v.w = 0.048f;
+                ((volatile ComponentTransformInit *)&m50)->rotation = D_01B07750;
+                ((volatile ComponentTransformInit *)&m50)->scale = p7300;
+                *(volatile float *)&p7300->v.x = 1.0f;
+                *(volatile float *)&p7300->v.y = 1.0f;
+                *(volatile float *)&p7300->v.z = 1.0f;
+                ((volatile ComponentTransformInit *)&m->transform)->parent = &D_01B00CF0;
+                m->transform.componentData = parent;
+                m50.transform.position = p7130;
+            }
             func_01B16D98(&m->transform);
             m->animation.object = p8eb0;
             m50.animation.transform = p7a50;

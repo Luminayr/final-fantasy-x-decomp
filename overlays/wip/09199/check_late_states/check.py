@@ -126,9 +126,10 @@ def main():
     # State 13 parent and program stores through the start of the state 22 transform.
     start = 0xc000 + 594 * 4
     assert raw[start:start + 208] == linked[start:start + 208]
-    # State 22 transform tail through the state 32 fade and the next scale setup.
+    # State 22 transform tail through the state 32 rotation and scale pointer stores.
     start = 0xc000 + 656 * 4
-    assert raw[start:start + 488] == linked[start:start + 488]
+    stop = 0xc000 + 781 * 4
+    assert raw[start:stop] == linked[start:stop]
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (13, 53, None), (13, 54, 8),
