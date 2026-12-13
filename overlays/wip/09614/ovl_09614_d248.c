@@ -1179,12 +1179,12 @@ retry:
                     func_01B18230(link);
                 }
                 m60.h.particle.transform = xf;
-                xf->state = 1;
-                m60.h.particle.object = &D_01B061D0[4 + i];
-                init->parent = D_01B00FB0;
-                m60.h.particle.resource = D_01B1D5EC;
                 init->data = D_01B1D5C0;
                 init->index = 5;
+                init->parent = D_01B00FB0;
+                m60.h.particle.resource = D_01B1D5EC;
+                xf->state = 1;
+                m60.h.particle.object = &D_01B061D0[4 + i];
                 /* DEBT(ORDER): Keep the incremented index live through the animation message stores. */
                 __asm__("" : : "r"(i));
                 xf++;
