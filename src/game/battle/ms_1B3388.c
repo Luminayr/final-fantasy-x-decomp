@@ -505,15 +505,13 @@ void MsSetChrPosAfterSummon(int summoner)
 
     for (i = 0; i < 7; i++) {
         u8 id = D_003192B5[i];
-        s32 w4;
 
         if (id == 0xFF) {
             continue;
         }
         chr = MsGetChr(id);
         msSetEndDir(chr);
-        w4 = *(s32 *)((u8 *)chr + 4); /* DEBT(CAST): chr id field */
-        switch (w4) {
+        switch (chr->f04) {
         case 0x3001:
         case 0x3002:
         case 0x3003:
