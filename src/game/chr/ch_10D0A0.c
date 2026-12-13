@@ -43,7 +43,6 @@ int func_0010D008(void)
 }
 
 extern volatile int D_003036F4;
-extern void func_0011ACD8(void);
 
 int func_0010D048(void)
 {

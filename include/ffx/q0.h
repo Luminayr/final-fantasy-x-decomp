@@ -51,7 +51,6 @@ extern u8 D_0058044C;
 extern s32 D_00580460;
 extern float D_00580464;
 extern float D_00580468;
-extern s32 D_00580838;
 
 /* DEBT(NAME): header word block in front of an allocation (pointer - 0x10) */
 typedef struct { s32 w0, w4, w8, wC; } AllocHdr;

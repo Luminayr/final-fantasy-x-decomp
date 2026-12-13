@@ -292,8 +292,6 @@ void Ch_CalcNormalAutoInit(void)
     D_0057E9E0 = 0;
 }
 
-s32 Sg_GetFuka(s32 a);
-
 void func_00107D80(void)
 {
     s32 n = 500 - Sg_GetFuka(0);
