@@ -56,6 +56,10 @@ extern long func_00266DE8();
 extern Task D_0069A880[32];
 extern char D_005726B8[];
 extern char D_005726C8[];
+/* func_0023A298 debug overlay format strings and labels */
+extern char D_005726D0[], D_005726D8[], D_005726E8[], D_005726F8[], D_00572708[], D_00572718[], D_00572728[];
+extern char D_00572738[], D_00572748[], D_00572758[], D_00572760[], D_00572768[], D_00572770[], D_00572778[];
+extern char D_00572780[], D_00572788[];
 extern char D_00326EF0[];
 extern int D_00693FF4;
 extern s16 D_00693A74;
