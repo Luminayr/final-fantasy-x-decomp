@@ -404,18 +404,9 @@ def check_motion_reset(raw, linked, size):
     print('09614 verified state 71 character flag and motion steps')
 
 
-    # Position query and message pointer in the call delay slot.
-    start, stop = 0xd248 + 1132 * 4, 0xd248 + 1139 * 4
-    assert raw[start:stop] == linked[start:stop]
-    # State 80 controller store and rotation reset. The independent a0 clear
-    # can move around the address calculation and coordinate loads.
-    start, stop = 0xd248 + 1139 * 4, 0xd248 + 1148 * 4
-    def rotation_ops(data):
-        return [data[i:i+4] for i in range(start, stop, 4)
-                if data[i:i+4] != raw[start+12:start+16]]
-    assert rotation_ops(raw) == rotation_ops(linked)
-    # State 80 motion update through the state 91 character motion call.
-    start, stop = 0xd248 + 1148 * 4, 0xd248 + 1233 * 4
+    # State 80 position query, timer reset and motion update through the
+    # state 91 character motion call, including the exact a0 clear.
+    start, stop = 0xd248 + 1132 * 4, 0xd248 + 1233 * 4
     assert raw[start:stop] == linked[start:stop]
     bits = dispatch['bits']
     traces = []

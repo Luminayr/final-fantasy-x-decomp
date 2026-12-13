@@ -1114,14 +1114,16 @@ retry:
             register Rot30 *rot asm("$2");
             /* DEBT(REG): Keep the controller state in v0 during the rotation reset. */
             register int next asm("$2") = 800;
+            /* DEBT(REG): Keep the reset timer in a0 for the shared frame increment. */
+            register int timer asm("$4") = 0;
             D_01B0ACA8.state = next;
             rot = &D_01B051B0;
-            /* DEBT(ORDER): Load Y and Z before clearing the first rotation angle. */
-            asm("" : : "f"(p4f70->vector[1]), "f"(p4f70->vector[2]));
+            /* DEBT(ORDER): Prepare the timer and load Y and Z before clearing the first rotation angle. */
+            asm("" : : "r"(timer), "f"(p4f70->vector[1]), "f"(p4f70->vector[2]));
             rot->w20 = 0;
             p4f70->vector[1] -= 60.0f;
             p4f70->vector[2] += 160.0f;
-            s->timer = 0;
+            s->timer = timer;
             s->state++;
         }
         break;
