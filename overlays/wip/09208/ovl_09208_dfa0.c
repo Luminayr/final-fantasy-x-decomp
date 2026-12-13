@@ -577,13 +577,14 @@ dispatch:
                 register P6PartRes *programs asm("$6") = *(P6PartRes *volatile *)&D_01B1E36C;
                 /* DEBT(REG): Use a1 for the heap while v0 forms the transform address. */
                 register void *heap asm("$5") = &D_01B1E340;
+                /* DEBT(REG): Keep program 8 in v1 while v0 forms the transform address. */
+                register int index asm("$3") = 8;
                 command.particle.obj = particle;
                 message->particle.parent = &D_01B00D30;
-                /* DEBT(ORDER): Keep the transform store after the table load and before the heap store. */
-                *(P6Obj150 *volatile *)&command.particle.transform = particleTransform4;
+                command.particle.transform = particleTransform4;
                 command.particle.res = programs;
                 message->particle.heap = heap;
-                message->particle.idx = 8;
+                command.particle.idx = index;
             }
             func_01B1BF88(&message->particle);
             goto advanceState;
