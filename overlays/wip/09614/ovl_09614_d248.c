@@ -565,12 +565,11 @@ retry:
             ((Msg_p *)&m60.h)->p0 = p4e50;
             ((Msg_p *)command)->p4 = &D_01B00F70;
             func_01B16A10(command);
-            p4e50->vector[0] = 1.0f;
-            p4e50->vector[1] = 1.0f;
-            p4e50->vector[2] = 1.0f;
-            p4e50->vector[3] = 0.35f;
             m60.h.link.object = component;
-            command->link.source = D_01B00D30;
+            p4e50->vector[1] = 1.0f;
+            p4e50->vector[3] = 0.35f;
+            /* DEBT(ORDER): Keep the source store ahead of the remaining scale stores. */
+            ((volatile TransformLinkMessage *)command)->source = D_01B00D30;
             m60.h.link.position = p4e20;
             {
                 /* DEBT(REG): Hold the rotation address in a1 while a0 carries command. */
@@ -578,32 +577,39 @@ retry:
                 m60.h.link.rotation = rotation;
             }
             m60.h.link.scale = p4e50;
+            p4e50->vector[2] = 1.0f;
+            p4e50->vector[0] = 1.0f;
             command->link.parent = &D_01B00F70;
             func_01B18230(&command->link);
             {
-                AnimationPrograms *programs = D_01B1D5EC;
+                /* DEBT(REG): Keep the program table in a2 while v0 becomes the activation byte. */
+                register AnimationPrograms *programs asm("$6") = D_01B1D5EC;
                 /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
                 register int active asm("$2") = 1;
 
-                m60.h.particle.object = slot;
-                command->particle.index = animationIndex;
+                /* DEBT(ORDER): Activate the component between the slot and parent stores. */
+                ((volatile AnimationNodeInit *)&m60.h)->object = slot;
+                *(volatile u8 *)&component->state = active;
+                ((volatile AnimationNodeInit *)&m60.h)->parent = D_01B00FB0;
                 m60.h.particle.resource = programs;
+                command->particle.data = D_01B1D5C0;
                 m60.h.particle.transform = component;
-                m60.h.particle.parent = D_01B00FB0;
-                component->state = active;
-                m60.h.particle.data = D_01B1D5C0;
+                command->particle.index = animationIndex;
             }
             func_01B1B208(&command->particle);
             /* DEBT(ORDER): Keep the controller's saved slot live across animation setup. */
             asm("" : : "r"(p62d0));
-            command->a9.parent = &D_01B00F70;
-            m60.h.a9.source = component;
-            m60.h.a9.target = D_01B00CA0;
-            m60.h.a9.resource = D_01B00960;
-            command->a9.index = 1;
-            m60.h.a9.object = &D_01B0AB50[1];
+            {
+                struct Oef2Hdr *resource = D_01B00960;
+                command->a9.parent = &D_01B00F70;
+                m60.h.a9.source = component;
+                command->a9.target = D_01B00CA0;
+                m60.h.a9.resource = resource;
+                command->a9.index = 1;
+                m60.h.a9.object = &D_01B0AB50[1];
+            }
             func_01B1A998(&command->a9);
-            ((ResourceCountdown *)command)->object = &D_01B0AB50[1];
+            ((ResourceCountdown *)&m60.h)->object = &D_01B0AB50[1];
             ((ResourceCountdown *)&m60.h)->frames = 0;
             func_01B1A960(&command->countdown);
             s->timer = 0;
