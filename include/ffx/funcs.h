@@ -1834,6 +1834,7 @@ void func_001B0480(int);
 int func_001B3278(s32);
 void MsAtelCamInit(void);
 Unk33D0 *MsBtlListField(int i);
+float func_001D3350(BtlChr *chr, float angle);
 BtlChr *MsGetChr(int id); /* DEBT(TYPE): unprototyped, some callers pass no argument */
 void MsBtlChrRegist(int, s32);
 int func_001B5730(int);
