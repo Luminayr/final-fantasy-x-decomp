@@ -8,6 +8,20 @@
 #include "ffx/s2.h"
 #include "vu0.h"
 
+/* character, battle and oef2 entry points used by the effect script commands below */
+void Ch_TextureLoadImage(Chr *chr, int v);
+void func_0010D4D8(Chr *chr, int v);
+int op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
+void MsEffectReady(int id, int flag);
+void MsSetMove(); /* DEBT(TYPE): defined with eleven arguments; func_001A2B78 forwards its own registers */
+void MsSetChrPos(int id, float *pos);
+void *op_oef2_a_get(int a, int b, int c);
+int op_oef2_se_on(PtrHolder8 *ent, int vol, int b);
+int op_oef2_stream_cue(void *o, int i, int c); /* DEBT(TYPE): defined with two arguments */
+void func_0014D3F0(int a, int b, int c);
+extern s32 D_00313CB8; /* oef2 handle of the effect data */
+extern s32 D_00313E48;
+
 void func_001A21E0(W3Task *t)
 {
     if (D_00313CCC.head.next == t && D_00313CCC.tail.prev == D_00313CCC.head.next) {
@@ -170,18 +184,15 @@ void func_001A2530(RcefObj100 *o, int id, int a2, int a3)
     Ch_DrawEnEffect(o->chr, 1);
 }
 
-int _m2c_func_001A2608_Ch_TextureLoadImage(Chr *, int) __asm__("Ch_TextureLoadImage");
-s32 _m2c_func_001A2608_func_0010D4D8(Chr *, s32) __asm__("func_0010D4D8");
-s32 _m2c_func_001A2608_op1_mdc_draw(void *, RcefSub10 *, float *, s32, s32) __asm__("op1_mdc_draw");
 void func_001A2608(RcefObj100 *obj) {
     float *mC0 = obj->mC0;
     float *m80 = obj->m80;
 
     func_002DCE38(m80, D_003142A0, mC0);
     func_002DCE38(m80, D_00314260, m80);
-    _m2c_func_001A2608_Ch_TextureLoadImage(obj->chr, -1);
-    _m2c_func_001A2608_func_0010D4D8(obj->chr, -1);
-    _m2c_func_001A2608_op1_mdc_draw(obj->buf, &obj->sub, mC0, 0, 0);
+    Ch_TextureLoadImage(obj->chr, -1);
+    func_0010D4D8(obj->chr, -1);
+    op1_mdc_draw(obj->buf, &obj->sub, mC0, 0, 0);
 }
 
 typedef struct RcefSlot30 {
@@ -400,19 +411,16 @@ Chr *rcuiMotionProc(int a0)
     return ret;
 }
 
-int _m2c_func_001A2B58_MsEffectReady(int id, int flag) __asm__("MsEffectReady");
 void func_001A2B58(s32 arg0) {
-    _m2c_func_001A2B58_MsEffectReady(D_00313CB4, arg0 != 0);
+    MsEffectReady(D_00313CB4, arg0 != 0);
 }
 
-extern s32 _m2c_func_001A2B68_D_00313E48 __asm__("D_00313E48");
 void func_001A2B68(void) {
-    MsEffectEndMotion(_m2c_func_001A2B68_D_00313E48, 0);
+    MsEffectEndMotion(D_00313E48, 0);
 }
 
-s32 _m2c_func_001A2B78_MsSetMove() __asm__("MsSetMove");
 void func_001A2B78(void) {
-    _m2c_func_001A2B78_MsSetMove();
+    MsSetMove();
 }
 
 void func_001A2B80(int id, int b) {
@@ -463,9 +471,8 @@ void func_001A2C20(void)
     }
 }
 
-void _m2c_func_001A2C80_MsSetChrPos(int id, float *pos) __asm__("MsSetChrPos");
 void func_001A2C80(s32 arg0, float *arg1) {
-    _m2c_func_001A2C80_MsSetChrPos(arg0, arg1);
+    MsSetChrPos(arg0, arg1);
 }
 
 void func_001A2C88(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -801,10 +808,9 @@ void func_001A3740(u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1, int f
     func_001A01E0(&D_00313CB0, c0, c1, frames);
 }
 
-s32 _m2c_func_001A37F0_func_001A0210(s32 *) __asm__("func_001A0210");
-extern s32 _m2c_func_001A37F0_D_00313CB0 __asm__("D_00313CB0");
+void func_001A0210(void *channel); /* DEBT(TYPE): rcef_19FC00.c views D_00313CB0 as RcefColorTransition */
 void func_001A37F0(void) {
-    _m2c_func_001A37F0_func_001A0210(&_m2c_func_001A37F0_D_00313CB0);
+    func_001A0210(&D_00313CB0);
 }
 
 void func_001A3800(s32 arg0, s32 arg1) {
@@ -831,9 +837,8 @@ void func_001A3848(int a0, int a1, int a2)
     D_00313CB0.w230 = 0;
 }
 
-s32 _m2c_func_001A3870_Ch_ClutCreate(Chr *) __asm__("Ch_ClutCreate");
 void func_001A3870(s32 arg0) {
-    _m2c_func_001A3870_Ch_ClutCreate(rcefGetChrHandle(arg0));
+    Ch_ClutCreate(rcefGetChrHandle(arg0));
 }
 
 
@@ -1151,9 +1156,8 @@ void func_001A40E0(int a, int b, float *out)
     VU0_SQC2(31, 0, out);
 }
 
-s32 _m2c_func_001A4190_func_001A40E0(s32, s32, s32) __asm__("func_001A40E0");
-void func_001A4190(s32 arg0, s32 arg1, s32 arg2) {
-    _m2c_func_001A4190_func_001A40E0(arg0, func_001A3080(arg0, arg1), arg2);
+void func_001A4190(s32 arg0, s32 arg1, float *out) {
+    func_001A40E0(arg0, func_001A3080(arg0, arg1), out);
 }
 
 void func_001A41D0(int a, Vec4 *out)
@@ -1186,36 +1190,23 @@ void func_001A4210(float *m, float *rot)
     op_rt_m_yxz(m, m, p, v0);
 }
 
-int *_m2c_func_001A4288_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
-s32 _m2c_func_001A4288_op_oef2_se_on(PtrHolder8 *, s32, s32) __asm__("op_oef2_se_on");
-extern s32 _m2c_func_001A4288_D_00313CB8 __asm__("D_00313CB8");
-void func_001A4288(s32 arg0) {
-    PtrHolder8 *temp_2;
+void func_001A4288(s32 id) {
+    PtrHolder8 *se = op_oef2_a_get(D_00313CB8, 6, id);
 
-    temp_2 = _m2c_func_001A4288_op_oef2_a_get(_m2c_func_001A4288_D_00313CB8, 6, arg0);
-    func_002943B8(temp_2);
-    _m2c_func_001A4288_op_oef2_se_on(temp_2, 0x40, 0x100);
+    func_002943B8(se);
+    op_oef2_se_on(se, 0x40, 0x100);
 }
 
-int *_m2c_func_001A42D0_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
-s32 _m2c_func_001A42D0_op_oef2_stream_cue(s32 *, s32, s32) __asm__("op_oef2_stream_cue");
-extern s32 _m2c_func_001A42D0_D_00313CB8 __asm__("D_00313CB8");
-void func_001A42D0(s32 arg0, s32 arg1) {
-    _m2c_func_001A42D0_op_oef2_stream_cue(_m2c_func_001A42D0_op_oef2_a_get(_m2c_func_001A42D0_D_00313CB8, 6, arg0), arg1, 0x800);
+void func_001A42D0(s32 id, s32 cue) {
+    op_oef2_stream_cue(op_oef2_a_get(D_00313CB8, 6, id), cue, 0x800);
 }
 
-int *_m2c_func_001A4310_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
-s32 _m2c_func_001A4310_op_oef2_se_on(s32 *, s32, s32) __asm__("op_oef2_se_on");
-extern s32 _m2c_func_001A4310_D_00313CB8 __asm__("D_00313CB8");
-void func_001A4310(s32 arg0) {
+void func_001A4310(s32 id) {
     if (op_oef2_sound_cue_check(0x800) == 0) {
-        _m2c_func_001A4310_op_oef2_se_on(_m2c_func_001A4310_op_oef2_a_get(_m2c_func_001A4310_D_00313CB8, 6, arg0), 0x40, 0x100);
+        op_oef2_se_on(op_oef2_a_get(D_00313CB8, 6, id), 0x40, 0x100);
     }
 }
 
-void _m2c_func_001A4370_func_0014D3F0(int a, int b, int c) __asm__("func_0014D3F0");
-int *_m2c_func_001A4370_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
-extern s32 _m2c_func_001A4370_D_00313CB8 __asm__("D_00313CB8");
-void func_001A4370(s32 arg0, s32 arg1) {
-    _m2c_func_001A4370_func_0014D3F0(7, arg1, _m2c_func_001A4370_op_oef2_a_get(_m2c_func_001A4370_D_00313CB8, 5, arg0));
+void func_001A4370(s32 id, s32 b) {
+    func_0014D3F0(7, b, (int)op_oef2_a_get(D_00313CB8, 5, id)); /* DEBT(TYPE): q1.h takes the data pointer as int */
 }
