@@ -2431,17 +2431,28 @@ typedef struct AbmMarker {
     u8 pad08[8];
 } AbmMarker;
 
+/* Strip builders copy each pair into the XY lanes of a separate VU vector. */
+typedef union AbmLinkSample {
+    struct {
+        float x, y;
+        float rightX, rightY;
+        float leftX, leftY;
+    } point;
+    u64 pairs[3];
+} AbmLinkSample;
+
 typedef struct WorkEnt2 {
     u16 nodeA;
     u16 nodeB;
-    u8 pad04[4];
+    u16 centerNode;           /* 0xFFFF for a straight link */
+    u16 pad06;
     u16 cellA;
     u16 cellB;
     u8 traversedMask;         /* one bit per character, persisted in SaveAbmMap */
-    u8 pad0D;
+    u8 sampleCount;
     u8 linkFlags;
     u8 f0F;
-    int seed;
+    AbmLinkSample *samples;
 } WorkEnt2;
 
 typedef struct WorkEnt {
@@ -2501,11 +2512,22 @@ typedef struct AbmNodeIcon {
     AbmOffset offsets[7];
 } AbmNodeIcon;
 
+enum {
+    ABM_GRID_COLS = 20,
+    ABM_GRID_ROWS = 17,
+    ABM_GRID_STRIDE = ABM_GRID_COLS + 1
+};
+
+typedef struct AbmGridVtx {
+    int x, y, z;
+    float q;
+} AbmGridVtx;
+
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
     s16 count2;
-    u8 pad6[2];
+    s16 backgroundIndex;
     AbmMarker markers[128];
     WorkEnt ents[1024];       /* 0x0808 */
     WorkEnt2 ents2[1024];     /* 0xA808 */
@@ -2573,7 +2595,7 @@ typedef struct GlobalWork {
     float f1159C;
     float f115A0;
     float f115A4;
-    void *p115A8;
+    WorkEnt2 *animatingLink;
     float gridMinX;
     float gridMinY;
     float gridMaxX;
@@ -2583,17 +2605,17 @@ typedef struct GlobalWork {
     float limitMaxX;
     float limitMaxY;
     s32 moveCost;
-    float f115D0;
-    float f115D4;
-    float f115D8;
-    float f115DC;
-    u16 f115E0;
-    u16 f115E2;
-    u16 f115E4;
-    u16 f115E6;
-    u8 f115E8;
+    float moveProgress;
+    float moveStep;
+    float startRadius;
+    float targetRadius;
+    u16 moveOrigin;
+    u16 moveNode;
+    u16 moveTarget;
+    u16 arcCenter;
+    u8 movingPlayer;
     u8 pad115E9[0x115F0 - 0x115E9];
-    float f115F0[4];
+    float moveStart[4];
     union {
         u16 h11600;
         struct {
@@ -2610,16 +2632,19 @@ typedef struct GlobalWork {
     s32 f11614;
     s16 f11618;
     s16 f1161A;
-    s32 f1161C;
+    AbmLinkSample *nextSample;
     u16 f11620;
     u16 f11622;               /* button bits tested by func_00263DE8 */
     u16 f11624;
     u16 f11626;
     u16 f11628;
     u8 pad1162A[0x1164C - 0x1162A];
-    s32 f1164C;
-    s32 f11650;
-    s32 f11654;
+    s32 frameCounter;
+    s32 pulseFrame;
+    s32 fadeFrame;
+    u8 pad11658[8];
+    AbmGridVtx gridVertices[(ABM_GRID_ROWS + 1) * ABM_GRID_STRIDE];
+    u8 visibleCells[ABM_GRID_ROWS * ABM_GRID_COLS];
 } GlobalWork;
 
 /* Event/command argument block of func_00251360-style requests */

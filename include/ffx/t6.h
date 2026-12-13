@@ -87,7 +87,8 @@ void opus_camera_limit(void *obj300, int v);
 int func_001A6828(int h);
 
 /* ---- func_00263DE8 ---- */
-void func_002632D8(int a);
+typedef int (*EntFilterFn)(WorkEnt *);
+void func_002632D8(EntFilterFn cb);
 void func_00263580(void);
 void func_00263CE8(int id, float f);
 void func_00263D68(ChrWork *chr, ChrSub *sub, int cancel, int ok);
@@ -601,7 +602,8 @@ int func_002584C0(u16 id, u16 dist);
 /* ---- func_002595E8 ---- */
 S6Pt50 *func_00259708(int i, int idx, float f, int a2, int a3, int a4);
 S6Pt50 *func_002599C0(int i);
-int func_00259510(WorkEnt2 *l);
+u16 func_00258698(u16 start, u16 cur, WorkEnt2 **out);
+AbmLinkSample *func_00259510(WorkEnt2 *l);
 
 /* ---- func_00260980 ---- */
 extern int D_006A38F8;
@@ -630,7 +632,6 @@ void func_00262C40(int i, int a, int b, int c, int d);
 
 /* ---- func_00263CE8 ---- */
 void func_00264210(void);
-void func_002613B8(void);
 void func_00263C98(void);
 
 /* ---- func_002644C0 ---- */
@@ -751,13 +752,56 @@ typedef struct T6AttributeOutput {
 } T6AttributeOutput;
 
 /* ---- func_0025D750 ---- */
-typedef struct T6_AbmDrawWork {
-    Vec4 v[3];
-    u8 pad30[0x1B0];
+typedef struct AbmStripPoint {
+    int x, y, z, w;
+} AbmStripPoint;
+
+typedef union AbmScreenPoint {
+    AbmStripPoint pos;
+    u_long128 q;
+} AbmScreenPoint;
+
+typedef union AbmColorQuad {
+    int w[4];
+    u_long128 q;
+} AbmColorQuad;
+
+/* The two strip routines share the same scratch buffer. Unvisited links
+ * use five vertices per cross-section, traversed links use all seven. */
+typedef struct AbmPlainStrip {
+    float input[3][4];
+    float projected[3][4];
+    AbmStripPoint previous[7];
+    AbmStripPoint current[7];
+    int colors[8];
+    u8 pad160[0x80];
+    int abe, z, outerZ;
+} AbmPlainStrip;
+
+typedef struct AbmLitStrip {
+    float input[3][4];
+    float projected[3][4];
+    AbmScreenPoint previous[7];
+    AbmScreenPoint current[7];
+    int colors[8];
+    AbmColorQuad unvisited[2];
+    AbmColorQuad traversed[2];
+    AbmColorQuad pulse;
+    u8 pad1B0[0x10];
+    AbmColorQuad alternate[2];
     int abe;
     int z;
-    int w1E8;
+    int outerZ;
     int w1EC;
+} AbmLitStrip;
+
+typedef union T6_AbmDrawWork {
+    AbmPlainStrip plain;
+    AbmLitStrip lit;
+    struct {
+        u8 pad[0x140];
+        AbmColorQuad colors[2];
+    } packed;
 } T6_AbmDrawWork;
 
 #endif

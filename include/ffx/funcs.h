@@ -2984,7 +2984,7 @@ void func_0025B108(void);
 void func_0025C308(void);
 void func_0025C310(void);
 void func_0025C318(void);
-void func_00261430(void);
+void func_00261430(int id, float step);
 void func_00261478(void);
 void func_002614B8(void);
 void func_00261C08(void);
@@ -3106,7 +3106,7 @@ ChrWork *func_0025B010(int slot, void (*fn)(void));
 void func_0025C2B0(void);
 void func_00260A70(void *a);
 void func_00261288(void);
-void func_002613B8(); /* DEBT(TYPE): asm reads (int a); C callers c_261130.c:14 pass 0 */
+void func_002613B8(int id, float step);
 void func_00261728(int a, int b);
 void func_00261C40(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:31 pass 0 */
 void abmap_cheng_panel(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:15 pass 0 */
