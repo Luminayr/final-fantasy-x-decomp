@@ -314,7 +314,7 @@ def check_motion_reset(raw, linked, size):
 
 def check_first_animation(raw, linked, size):
     # Character setup and the first animation through the next state threshold.
-    for first, end in ((313, 403), (421, 451)):
+    for first, end in ((313, 411), (419, 451)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x17578: 2, 0x18230: 6, 0x12fb8: 4, 0x128b8: 2,
@@ -325,13 +325,15 @@ def check_first_animation(raw, linked, size):
             scene = bytearray(blob)
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 12, timer, entry=BASE + 0xd248,
-                                            signals=(0x535c,), widths=widths))
+                                            signals=(0x535c, 0x4e10, 0x4e14, 0x4e18, 0x4e1c),
+                                            widths=widths))
         assert traces[0] == traces[1], timer
         events, counters, values, *_ = traces[0]
         if timer < 10:
-            assert not events and counters == (12, 0, 10) and values == (400,)
+            assert not events and counters == (12, 0, 10) and values == tuple(range(400, 405))
             continue
         assert counters == (30, 0, 1) and (values[0] & 0xff) == 1
+        assert values[1:] == tuple(map(dispatch['bits'], (1, 1, 1, 0.175)))
         links = [args for fn, args in events if fn == BASE + 0x18230]
         assert links == [tuple(BASE + addr for addr in row) for row in
                          ((0x5750, 0xf70, 0x5600, 0x4f70, 0x51b0, 0x4fa0),

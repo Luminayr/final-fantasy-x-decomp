@@ -510,18 +510,20 @@ retry:
                 ((VectorNodeInit *)d)->parent = &D_01B00F70;
                 func_01B16A10(d);
                 d->link.object = &D_01B05210[0];
+                p4df0->vector[3] = 0.175f;
+                /* DEBT(ORDER): Keep the source address live at the object store before loading rotation. */
+                asm("" : "+m"(m60.h.link.object) : "r"(D_01B00D30));
                 p4df0->vector[0] = 1.0f;
                 p4df0->vector[1] = 1.0f;
+                m60.h.link.position = p4dc0;
+                p4df0->vector[2] = 1.0f;
+                d->link.parent = &D_01B00F70;
+                d->link.source = D_01B00D30;
                 {
                     /* DEBT(REG): Use a1 for the rotation address before the transform call. */
                     register Rot30 *rotation asm("$5") = D_01B05120;
                     m60.h.link.rotation = rotation;
                 }
-                d->link.parent = &D_01B00F70;
-                p4df0->vector[3] = 0.175f;
-                p4df0->vector[2] = 1.0f;
-                d->link.source = D_01B00D30;
-                m60.h.link.position = p4dc0;
                 m60.h.link.scale = p4df0;
                 func_01B18230(&d->link);
                 D_01B05210[0].state = 1;
