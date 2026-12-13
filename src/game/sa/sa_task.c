@@ -23,33 +23,26 @@ INCLUDE_HASM("game/sa/sa_task", func_001715C0);
 void func_001715D8(const volatile u64 *src, u32 count);
 INCLUDE_HASM("game/sa/sa_task", func_001715D8);
 
-/* DEBT(CAST) */
-void func_00171648(s32 on) {
-    SlotTaskContext **var_2;
-    s32 var_3;
+void func_00171648(s32 on)
+{
+    int i;
 
-    var_3 = 7;
-    var_2 = D_00597E38;
-    __asm__("" : "+r"(var_2));
-    var_2 += 7;
-    do {
-        *var_2 = 0;
-        var_3 -= 1;
-        var_2 = (SlotTaskContext **)((u8 *)var_2 - (4));
-    } while (var_3 >= 0);
+    for (i = 7; i >= 0; i--) {
+        D_00597E38[i] = 0;
+    }
 }
 
 int func_00171680(int n, int a, int b, int c)
 {
     int ret;
     s32 save98 = D_0057CB98;
-    G1SlotTaskCtx *ctx = (G1SlotTaskCtx *)D_00597E38[n];
+    SlotTaskContext *ctx = D_00597E38[n];
     s32 saveA0 = D_0057CBA0;
 
-    D_0057CBA4 = ctx->w0C;
-    D_0057CB98 = ctx->w10;
-    D_0057CBA8 = ctx->w14;
-    D_0057CBA0 = ctx->w18;
+    D_0057CBA4 = ctx->stack;
+    D_0057CB98 = ctx->work;
+    D_0057CBA8 = ctx->work2;
+    D_0057CBA0 = ctx->n;
     ret = func_00171004(a, b, c);
     D_0057CB98 = save98;
     D_0057CBA0 = saveA0;
@@ -99,15 +92,15 @@ int func_00171868(int a, int b, int c)
 void func_00171898(int n)
 {
     s32 save98 = D_0057CB98;
-    G1SlotTaskCtx *ctx = (G1SlotTaskCtx *)D_00597E38[n]; /* DEBT(CAST): SlotTaskContext in r1.h only declares +0x24 */
+    SlotTaskContext *ctx = D_00597E38[n];
     s32 saveA0 = D_0057CBA0;
 
-    D_0057CB9C = (s32)ctx; /* DEBT(TYPE): D_0057CB9C declared s32 to match alias set of ctx->w0C..w1C */
-    D_0057CBA4 = ctx->w0C;
-    D_0057CB98 = ctx->w10;
-    D_0057CBA8 = ctx->w14;
-    D_0057CBA0 = ctx->w18;
-    ctx->w1C++;
+    D_0057CB9C = (s32)ctx; /* DEBT(TYPE): s32 keeps the store in the same alias set as ctx->count */
+    D_0057CBA4 = ctx->stack;
+    D_0057CB98 = ctx->work;
+    D_0057CBA8 = ctx->work2;
+    D_0057CBA0 = ctx->n;
+    ctx->count++;
     func_001710D4();
     D_0057CB98 = save98;
     D_0057CBA0 = saveA0;
@@ -205,16 +198,16 @@ void func_001719F8(void)
     func_00171978(7);
 }
 
-int func_00171A00(G1SlotTaskCtx *ctx, int a, int b, int c)
+int func_00171A00(SlotTaskContext *ctx, int a, int b, int c)
 {
     int ret;
     s32 save98 = D_0057CB98;
     s32 saveA0 = D_0057CBA0;
 
-    D_0057CBA4 = ctx->w0C;
-    D_0057CB98 = ctx->w10;
-    D_0057CBA8 = ctx->w14;
-    D_0057CBA0 = ctx->w18;
+    D_0057CBA4 = ctx->stack;
+    D_0057CB98 = ctx->work;
+    D_0057CBA8 = ctx->work2;
+    D_0057CBA0 = ctx->n;
     ret = func_00171004(a, b, c);
     D_0057CB98 = save98;
     D_0057CBA0 = saveA0;
@@ -237,22 +230,9 @@ extern s32 D_0030E8E8[]; /* group enter functions */
 extern s32 D_0030E908[]; /* group leave functions */
 void func_00170FBC(void);
 
-typedef struct {
-    s32 enter;
-    s32 leave;
-    s32 call;
-    s32 stack;
-    s32 work;
-    s32 work2;
-    s32 n;
-    s32 count;
-    s32 group;
-    s32 owned;
-} SaTaskGroupW; /* DEBT(CAST): word view of SaTaskGroup; the record is filled as plain words */
-
 SaTaskGroup *sa_task_init2(int n, SaTaskGroup *grp, int owned)
 {
-    SaTaskGroupW *t = (SaTaskGroupW *)grp;
+    SlotTaskContext *t = (SlotTaskContext *)grp; /* DEBT(CAST): initialize the group as words */
     int size = n * 0x1310;
     s32 save98 = D_0057CB98;
     s32 saveA0 = D_0057CBA0;
@@ -260,7 +240,7 @@ SaTaskGroup *sa_task_init2(int n, SaTaskGroup *grp, int owned)
     u32 align;
     int i;
 
-    stack = (s32)t + 0x28;
+    stack = (s32)t + sizeof(*t);
     align = stack & 0xF;
     if (align != 0) {
         align -= 0x10;

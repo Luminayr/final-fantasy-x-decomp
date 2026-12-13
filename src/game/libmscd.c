@@ -733,7 +733,7 @@ void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
     vcd->w74 = idx;
     vcd->w70 = 1;
     vcd->w5C = 0;
-    start_tick = *(s32 *)(D_0057CB9C + 0x1C);
+    start_tick = ((SlotTaskContext *)D_0057CB9C)->count;
     len = vrec->w2C;
     hdd = func_00165D20(vrec->w28, vrec->w08);
     if (hdd != 0) {
@@ -816,7 +816,7 @@ void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
         }
     }
 done:
-    start_tick = *(s32 *)(D_0057CB9C + 0x1C) - start_tick;
+    start_tick = ((SlotTaskContext *)D_0057CB9C)->count - start_tick;
     D_0030DE00 = start_tick;
     D_0030DE04 = D_00595F58;
     if (vrec->w20 != 0) {
