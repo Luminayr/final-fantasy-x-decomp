@@ -855,19 +855,31 @@ retry:
             ((Msg_p *)m)->p4 = f70;
             func_01B18B00(m);
             {
-                s32 y = p5120->v.y;
-                /* DEBT(ORDER): Keep the Z load separate from the half-turn calculation. */
-                s32 z = *(volatile s32 *)&p5120->v.z;
-                s32 x = p5120->v.x;
+                /* DEBT(REG): Use v1 for the Y source before adding the half-turn. */
+                register P6RotNode30 *srcY asm("$3") = p5120;
+                /* DEBT(REG): Address Z through a0 before reusing a0 for X. */
+                register P6RotNode30 *srcZ asm("$4") = p5120;
+                /* DEBT(REG): Address X through a2 while a0 still holds the Z source. */
+                register P6RotNode30 *srcX asm("$6") = p5120;
 
-                m60.component.object = xf;
-                /* DEBT(ORDER): Finish the angle stores before reusing s3 for the trail. */
-                *(volatile s32 *)&rot->v.y = (s32)((u32)y + 0x8000u);
-                *(volatile s32 *)&rot->v.x = x;
-                *(volatile s32 *)&rot->v.z = z;
+                /* DEBT(ORDER): Keep separate bases for the Z and X loads. */
+                asm("" : "+r"(srcZ), "+r"(srcX));
+                {
+                    s32 y = srcY->v.y;
+                    /* DEBT(REG): Hold Z in a1 through the half-turn calculation. */
+                    register s32 z asm("$5") = srcZ->v.z;
+                    /* DEBT(REG): Reuse a0 for X after loading Z. */
+                    register s32 x asm("$4") = srcX->v.x;
+
+                    m60.component.object = xf;
+                    /* DEBT(ORDER): Finish X, Y and Z before publishing the scale. */
+                    *(volatile s32 *)&rot->v.x = x;
+                    *(volatile s32 *)&rot->v.y = (s32)((u32)y + 0x8000u);
+                    *(volatile s32 *)&rot->v.z = z;
+                }
             }
             d30 = &D_01B00D30;
-            ((ComponentTransformInit *)&m60)->scale = scale;
+            ((volatile ComponentTransformInit *)&m60)->scale = scale;
             ((ComponentTransformInit *)m)->componentData = d30;
             trail = particle + 1;
             ((ComponentTransformInit *)m)->parent = f70;
@@ -891,16 +903,16 @@ retry:
             ((Msg_p *)&m60)->p0 = scale2;
             ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
-            /* DEBT(ORDER): Keep the three axis stores between the object and position stores. */
+            /* DEBT(ORDER): Set the object and uniform scale before the three axis stores. */
             ((volatile ComponentTransformInit *)&m60)->object = xf6;
-            scale2->v.w = 0.06f;
+            *(volatile float *)&scale2->v.w = 0.06f;
             ((ComponentTransformInit *)m)->componentData = d30;
             ((ComponentTransformInit *)&m60)->scale = scale2;
             *(volatile float *)&scale2->v.x = 1.0f;
             *(volatile float *)&scale2->v.y = 1.0f;
             *(volatile float *)&scale2->v.z = 1.0f;
             ((ComponentTransformInit *)m)->parent = f70;
-            ((volatile ComponentTransformInit *)&m60)->position = pos4610;
+            ((ComponentTransformInit *)&m60)->position = pos4610;
             ((ComponentTransformInit *)m)->rotation = D_01B00D00;
             func_01B197B8(&m->component);
             {
