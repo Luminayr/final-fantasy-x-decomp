@@ -98,7 +98,7 @@ extern void func_01B16AD8(ModelLightInit *);
 extern void func_01B16C08(LightFadeSetup *);
 
 extern void func_01B16CE8(LightFadeWithThreshold *);
-extern int func_01B17790(void *);
+extern void func_01B17790(void *);
 
 extern void func_01B18FB0(P6LinkArg *);
 extern void func_01B19000(void *);
@@ -551,14 +551,17 @@ dispatch:
                 /* DEBT(REG): Keep the joint index in v1 until the bone message store. */
                 register int bone asm("$3") = D_01B00854;
                 P5Chr *chr = chr8ea0;
-                /* DEBT(REG): Keep the vector node in a0 before forming the output pointer. */
-                register P6Node30 *node asm("$4") = node91a0;
+                P6Node30 *node = node91a0;
                 /* DEBT(REG): Pass the vector address through a1 for the output store. */
-                register P6Vec *out asm("$5") = &node->v;
-                /* DEBT(ORDER): Materialize both addresses before filling the bone message. */
-                asm volatile("" : : "r"(chr), "r"(node));
-                command.bone.bone = bone;
-                command.bone.character = chr;
+                register P6Vec *out asm("$5");
+                /* DEBT(ORDER): Materialize the node base separately from its vector offset. */
+                asm("" : : "r"(node));
+                out = &node->v;
+                /* DEBT(ORDER): Prepare the joint and character before storing the output pointer. */
+                asm("" : "+r"(out) : "r"(bone), "r"(chr));
+                /* DEBT(ORDER): Write the character before the joint index. */
+                *(P5Chr *volatile *)&command.bone.character = chr;
+                *(volatile int *)&command.bone.bone = bone;
                 command.bone.out = out;
             }
             func_01B13830(&message->bone);

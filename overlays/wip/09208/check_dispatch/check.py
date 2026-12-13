@@ -315,7 +315,7 @@ def main():
 
     # State 11 finishes the scale setup and state 12 attaches both nodes.
     start = ENTRY - BASE + 474 * 4
-    end = ENTRY - BASE + 540 * 4
+    end = ENTRY - BASE + 589 * 4
     assert raw[start:end] == compiled[start:end]
     for timer in (52, 53, 54):
         scale = (0x91f0, 0x91f4, 0x91f8, 0x91fc)
@@ -330,12 +330,8 @@ def main():
             nodes = [args for fn, args in events if fn == BASE + 0x17790]
             assert nodes == [(BASE + 0x91d0, BASE + 0xcf0), (BASE + 0x91a0, BASE + 0xcf0)]
 
-    # State 12 loads the program table before storing the slot 4 particle pointer.
-    start, stop = ENTRY - BASE + 550 * 4, ENTRY - BASE + 589 * 4
-    assert raw[start:stop] == compiled[start:stop]
-
-    # State 13 forms the vector address, looks up the joint and submits the slot 3 transform.
-    start, stop = ENTRY - BASE + 607 * 4, ENTRY - BASE + 637 * 4
+    # State 12 exits and state 13 looks up the joint and submits the slot 3 transform.
+    start, stop = ENTRY - BASE + 590 * 4, ENTRY - BASE + 637 * 4
     assert raw[start:stop] == compiled[start:stop]
 
     # State 13 program 8 through the state 22 transform and the state 32 fade.
