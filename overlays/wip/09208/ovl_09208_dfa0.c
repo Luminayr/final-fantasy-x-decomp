@@ -790,10 +790,12 @@ dispatch:
             func_01B1BF88(&message->particle);
             message->resource.parent = &D_01B00CF0;
             message->resource.source = &D_01B00AB0;
-            message->resource.index = 1;
-            command.resource.object = &D_01B0B8C0[1];
-            command.resource.resource = D_01B00848;
-            command.resource.target = translation0;
+            /* DEBT(ORDER): Use typed stores so the target precedes the index
+               and the object store fills the call delay slot. */
+            ((ResourceNodeInit *)&command)->target = translation0;
+            ((ResourceNodeInit *)&command)->resource = D_01B00848;
+            ((ResourceNodeInit *)message)->index = 1;
+            ((ResourceNodeInit *)&command)->object = &D_01B0B8C0[1];
             func_01B1B718(&message->resource);
             command.countdown.object = &D_01B0B8C0[1];
             command.countdown.frames = 0;

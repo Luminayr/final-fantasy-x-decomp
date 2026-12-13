@@ -354,6 +354,9 @@ def main():
     # From the state 22 animation setup through the state 32 fade and slot 2 scale.
     start, stop = ENTRY - BASE + 709 * 4, ENTRY - BASE + 828 * 4
     assert raw[start:stop] == compiled[start:stop]
+    # Slot 2 transform call through resource 1, the countdown and state 40 setup.
+    start, stop = ENTRY - BASE + 835 * 4, ENTRY - BASE + 939 * 4
+    assert raw[start:stop] == compiled[start:stop]
     # State 32 starts program 2, releases the old slot 3 effect, then starts program 9.
     scales = tuple(range(0x9130, 0x9140, 4)) + tuple(range(0x91f0, 0x9200, 4))
     fade_fields = tuple(range(0x8d60, 0x8d80, 4))
