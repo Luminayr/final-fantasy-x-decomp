@@ -1626,7 +1626,7 @@ u8 MsBtlReadCueLevel(void);
 void func_001B1598(void);
 void MsAtelRequestInit(void);
 void MsAtelCamFree(void);
-int MsBtlListEncount(void);
+u8 *MsBtlListEncount(int id);
 s8 func_001B3AD0(void);
 void MsPushBtlPosAll(void);
 void MsPushBtlPos(BtlChr *chr);

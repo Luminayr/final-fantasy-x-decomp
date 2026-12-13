@@ -1679,7 +1679,7 @@ typedef struct TblEnt {
     u8 f13;
 } TblEnt;
 
-typedef struct Unk33D0 { s16 f0; s16 f2; } Unk33D0;
+typedef struct Unk33D0 { s16 f0; s16 f2; s16 f4; } Unk33D0;
 
 typedef struct Unk65FF88 { /* 0x54-byte record, array at D_0065FF88; DEBT(NAME): guessed from MsAtelRegist */
     s32 count;
