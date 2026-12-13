@@ -213,19 +213,6 @@ typedef struct {
 } Msg_w1;
 typedef struct {
         void *p0;
-        s32 w4;
-} Msg_w;
-typedef struct {
-        void *p0;
-        u8 b4;
-} Msg_b;
-typedef struct {
-        void *p0;
-        u8 b4;
-        u8 b5;
-} Msg_b1;
-typedef struct {
-        void *p0;
         void *p4;
         float f8;
         float fC;
@@ -375,8 +362,8 @@ retry:
             SceneTranslationInit *message = &m60.h.translation;
             ((SceneTranslationInit *)&m60.h)->source = p5600;
             message->parent = &D_01B00F70;
-            /* DEBT(FAKE): Reserve v0 at the parent store to keep the source address in v1. */
-            asm("" : "+m"(m60.h.translation.parent) : "r"(p5600), "r"(&D_01B04C80[0]) : "$2");
+            /* DEBT(ORDER): Keep the translation object address live at the parent store. */
+            asm("" : "+m"(m60.h.translation.parent) : "r"(&D_01B04C80[0]));
             /* DEBT(ORDER): Prepare the translation argument before the object store
              * so the store fills the call delay slot. */
             init = message;
@@ -439,8 +426,7 @@ retry:
             /* The record area starts 0x10 bytes into the shared message buffer. */
             c = (MsgU *)((u8 *)c + 0x10);
             m60.at10.r.vectorNode.object = base;
-            /* DEBT(ORDER): Keep the parent store before forming the scale address. */
-            ((volatile VectorNodeInit *)&m60.at10.r)->parent = &D_01B00F70;
+            m60.at10.r.vectorNode.parent = &D_01B00F70;
             /* DEBT(ORDER): Keep the 5.0f load into f21 after the vector initializer. */
             asm("" : "+m"(m60.at10.r.vectorNode.object));
             func_01B16A10(c);
@@ -464,25 +450,25 @@ retry:
             m60.at10.r.link.position = base;
             m60.at10.r.link.source = D_01B05600;
             func_01B18230(&c->link);
-            ((CharacterNodeInit *)c)->parent = &D_01B00F70;
-            ((CharacterNodeInit *)&m60.at10.r)->object = p4b90;
-            ((CharacterNodeInit *)&m60.at10.r)->characterId = D_01B00B84;
-            ((CharacterNodeInit *)&m60.at10.r)->flags = 0;
+            c->characterInit.parent = &D_01B00F70;
+            m60.at10.r.characterInit.object = p4b90;
+            m60.at10.r.characterInit.characterId = D_01B00B84;
+            m60.at10.r.characterInit.flags = 0;
             func_01B12FB8(&c->characterInit);
             m60.at10.r.p.p0 = p4b90;
             m60.at10.r.p.p4 = x4;
             func_01B128B8(c);
-            ((Msg_w *)&m60.at10.r)->p0 = p4b90;
-            ((Msg_w *)c)->w4 = 0xB0;
+            m60.at10.r.w.p0 = p4b90;
+            c->w.w4 = 0xB0;
             func_01B12B58(c);
-            ((Msg_b *)&m60.at10.r)->p0 = p4b90;
-            ((Msg_b *)&m60.at10.r)->b4 = 0xFF;
+            m60.at10.r.b.p0 = p4b90;
+            m60.at10.r.b.b4 = 0xFF;
             func_01B127D8(c);
-            ((EffectFlagMessage *)&m60.at10.r)->object = p4b90;
-            ((EffectFlagMessage *)&m60.at10.r)->flag = 0;
+            m60.at10.r.flag.object = p4b90;
+            m60.at10.r.flag.flag = 0;
             func_01B12730(&c->flag);
-            ((CharacterVectorQuery *)&m60.at10.r)->object = p4b90;
-            ((CharacterVectorQuery *)&m60.at10.r)->output = base[1].vector;
+            m60.at10.r.characterVector.object = p4b90;
+            m60.at10.r.characterVector.output = base[1].vector;
             func_01B126C0(&c->characterVector);
             {
                 AnimationNode *slot = &D_01B061D0[0];
@@ -817,12 +803,12 @@ retry:
                     /* DEBT(ORDER): Keep the width store between address setup and the position store. */
                     asm("" : "+m"(scale->v.w));
                     *(volatile float *)&scale->v.w = 0.126f;
-                    ((Msg_b1 *)&m60.h)->p0 = p5360;
+                    m60.h.b1.p0 = p5360;
                     ((volatile ComponentTransformNode *)p5360)->position = position;
                     {
                         /* DEBT(REG): Reuse v1 for the flag byte in the call delay slot. */
                         register u8 flag asm("$3") = *(volatile u8 *)&D_01B00F6C;
-                        ((Msg_b1 *)&m60.h)->b5 = flag;
+                        m60.h.b1.b5 = flag;
                     }
                 }
                 func_01B182B8(command);
@@ -1182,7 +1168,7 @@ retry:
         {
             MsgU *msg = &m60.h;
             m60.h.p.p0 = p4af0;
-            ((Msg_p *)msg)->p4 = vec40;
+            msg->p.p4 = vec40;
             func_01B12AE8(&m60.h);
         }
         Ch_MotionSetHokan(p4af0->chr, 0);
@@ -1303,11 +1289,11 @@ retry:
             target = D_01B00CA0;
             /* DEBT(ORDER): Form the target address across the parent store. */
             asm("" : "+r"(target));
-            ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+            command->a9.parent = &D_01B00F70;
             /* DEBT(ORDER): Keep the source in a1 through the parent store. */
             asm("" : "+r"(component));
             index = 5;
-            ((ResourceNodeInit *)&m60.h)->source = component;
+            m60.h.a9.source = component;
             ((ResourceNodeInit *)command)->target = target;
             ((ResourceNodeInit *)&m60.h)->resource = resource;
             ((ResourceNodeInit *)command)->index = index;
