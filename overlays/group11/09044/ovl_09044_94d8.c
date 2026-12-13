@@ -174,12 +174,9 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
     *(u_long64 *)((u8 *)buf + 0x40) = 0x3000DULL;
     *(u_long64 *)((u8 *)buf + 0x48) = 0x47ULL;
     {
-        /* DEBT(REG): Keep the GIF wait return in v0 while preparing the DMA address. */
-        register u32 d0 __asm__("$2") = func_002DA610(0, 0);
+        u32 d0 = func_002DA610(0, 0);
         u32 a1_hi = 0x80000000;
         u32 a0_arg = D_003F395C;
-        /* DEBT(ORDER): Form the DMA address mask after the wait returns. */
-        __asm__ volatile("" : "+r"(a1_hi) : "r"(d0));
         func_002DBA28(a0_arg, (u32)buf | a1_hi);
     }
     func_002DA610(0, 0);
@@ -189,12 +186,8 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         u_long64 t_hi = 0x41ULL;
         /* DEBT(REG): Use v0 for the origin vector passed to the VU load. */
         register void *v90p __asm__("$2");
-        /* DEBT(ORDER): Materialize both halves of the setup GIF tag before storing either half. */
-        __asm__ volatile("" : "+r"(t_lo), "+r"(t_hi));
         *(u_long64 *)((u8 *)buf + 0x1100) = t_lo;
         v90p = &node->v90;
-        /* DEBT(ORDER): Form the origin vector address before storing the register descriptor. */
-        __asm__ volatile("" : "+r"(v90p));
         *(u_long64 *)((u8 *)buf + 0x1108) = t_hi;
 
         VU0_LQC2(12, 0x00, mtx1);
@@ -217,8 +210,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         /* DEBT(ORDER): Initialize the emission index before testing the list count. */
         __asm__ volatile("" : "+r"(ei));
         if (em_cnt != 0) {
-            /* DEBT(REG): Keep the active emitter address across calls to the random-number routines. */
-            register F7EmitEntry *e __asm__("$17") = emit->ents;
+            F7EmitEntry *e = emit->ents;
             do {
                 /* DEBT(REG): Preserve the next emitter address across particle creation. */
                 register F7EmitEntry *next_e __asm__("$22");
@@ -229,8 +221,6 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     if (acc > 0) {
                         next_ei = ei + 1;
                         next_e = e + 1;
-                        /* DEBT(ORDER): Compute the successor before entering the particle allocation loop. */
-                        __asm__ volatile("" : "+r"(next_ei), "+r"(next_e));
                         do {
                             F7Particle *p_base = pool->ents;
                             /* DEBT(REG): Use a1 for the particle stride in the ring address calculation. */
@@ -268,8 +258,6 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                 }
                 next_e = e + 1;
                 next_ei = ei + 1;
-                /* DEBT(ORDER): Advance the emitter pointer and index before joining the loop back edge. */
-                __asm__ volatile("" : "+r"(next_ei), "+r"(next_e));
             next_emit:
                 ei = next_ei;
                 e = next_e;
@@ -304,13 +292,10 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
             register u32 c128 __asm__("$19") = 128;
             /* DEBT(REG): Keep the signed packet-length comparison constant live across bank submissions. */
             register s32 neg1 __asm__("$17") = -1;
-            /* DEBT(REG): Preserve the DMA tag type across bank submissions. */
-            register u32 tag_hi __asm__("$15") = 0x70000000;
+            u32 tag_hi = 0x70000000;
             volatile u32 *d2_chcr = (volatile u32 *)0x1000A000;
             /* DEBT(REG): Keep the address translation constant across all full-bank submissions. */
             register u32 kseg __asm__("$14") = 0x80000000U;
-            /* DEBT(ORDER): Prepare the sine table and scalar constants before entering the loop. */
-            __asm__ volatile("" : "+r"(sin_tbl), "+r"(c128), "+r"(neg1));
             /* DEBT(ORDER): Prepare the DMA address and control constants before entering the loop. */
             __asm__ volatile("" : "+r"(tag_hi), "+r"(d2_chcr), "+r"(kseg));
 

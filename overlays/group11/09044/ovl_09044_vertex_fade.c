@@ -57,14 +57,11 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     register unsigned long field394 __asm__("$7");
     /* DEBT(REG): Keep field428 in $f14 for the update field428 = state->field428. */
     register float field428 __asm__("$f14");
-    /* DEBT(REG): Keep bits in $2 for the assignment from 0x3f800000. */
-    register int bits __asm__("$2");
-    /* DEBT(REG): Keep zero in $f0 for the MIPS_ASM_MTC1_ZERO operands. */
-    register float zero __asm__("$f0");
+    int bits;
+    float zero;
     /* DEBT(REG): Keep one in $f1 for the MIPS_MTC1 operands. */
     register float one __asm__("$f1");
-    /* DEBT(REG): Keep scale in $f2 for the MIPS_MTC1 operands. */
-    register float scale __asm__("$f2");
+    float scale;
     /* DEBT(REG): Keep scratch in $13 for the assignment from 0x70003f00. */
     register unsigned long scratch __asm__("$13");
     /* DEBT(REG): Keep wordMask in $9 for the assignment from 0xffffffffUL. */
@@ -80,8 +77,6 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */
     __asm__("" : : "r"(scratch));
     field404 = state->field404;
-    /* DEBT(ORDER): Require field404 at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(field404));
     VU0_OP("vmove.xyzw $vf28, $vf0");
     wordMask = 0xffffffffUL;
     /* DEBT(ORDER): Require wordMask at this point to constrain instruction scheduling. */
@@ -96,13 +91,9 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     MIPS_ASM_LWU(vertex, 0x38, part);
     /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for field394, 0x394, state. */
     MIPS_ASM_LWU(field394, 0x394, state);
-    /* DEBT(ORDER): Require field394 at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(field394));
     center = state->center;
     slope = state->slope;
     field428 = state->field428;
-    /* DEBT(ORDER): Require field428 at this point to constrain instruction scheduling. */
-    __asm__("" : : "f"(field428));
     /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for zero. */
     MIPS_ASM_MTC1_ZERO(zero);
     bits = 0x3f800000;
@@ -111,8 +102,6 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
     bits = 0x43800000;
     /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for scale, bits. */
     MIPS_MTC1(scale, bits);
-    /* DEBT(ORDER): Keep zero, one, scale live across this point. */
-    __asm__("" : "+f"(zero), "+f"(one), "+f"(scale));
     part->activeSource = part->source;
     /* DEBT(ORDER): Keep count live across this point. The memory clobber also constrains loads and stores. */
     __asm__ volatile("" : "+r"(count) : : "memory");
@@ -132,11 +121,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
         VU0_QMFC2(transformed, 31);
         coordinate.bits = transformed >> 32;
         weight = coordinate.y;
-        /* DEBT(ORDER): Keep weight live across this point. */
-        __asm__("" : "+f"(weight));
         if (weight <= center) {
-            /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__ volatile("" : "+f"(weight));
             weight = one + (weight - center) * slope;
             if (weight <= zero) {
                 /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for weight. */
@@ -158,8 +143,6 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("" : "+f"(weight));
             scaled = weight * scale;
-            /* DEBT(ORDER): Keep scaled live across this point. */
-            __asm__ volatile("" : "+f"(scaled));
             weight = zero + one;
         }
         /* DEBT(ORDER): Keep weight, scaled live across this point. The memory clobber also constrains loads and stores. */

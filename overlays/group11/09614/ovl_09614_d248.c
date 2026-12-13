@@ -589,8 +589,6 @@ retry:
             asm("" : : "m"(((VectorWords *)command)->parentAddress));
             p4e50 = p4e20 + 1;
             func_01B16A10(initial);
-            /* DEBT(ORDER): Keep the position live so the unit scale loads after initialization. */
-            asm("" : : "r"(p4e20));
             /* DEBT(ORDER): Load the unit scale before the position query. */
             asm("" : : "f"(1.0f));
             m60.h.p.p0 = p4af0;
@@ -848,8 +846,7 @@ retry:
                 {
                     /* DEBT(REG): Use a0 for rotation before passing the message in it. */
                     register Rot30 *rotation asm("$4");
-                    /* DEBT(REG): Keep the scale pointer in v1 until the width store. */
-                    register P6Node30 *scale asm("$3");
+                    P6Node30 *scale;
                     void *position;
 
                     position = &D_01B04C80[0].node;

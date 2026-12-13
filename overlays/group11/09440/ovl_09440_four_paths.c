@@ -138,12 +138,8 @@ static __inline__ void addStart(float *out, float *start)
     INTERPOLATE(threeQuarter, spline->control[0], end, 0.75f, treg); \
 } while (0)
 
-/* DEBT(REG): The scalar bend uses f2, f1 and f3 for X, Y and Z. */
 #define BEND_GENERAL(control, drop) do { \
-    /* DEBT(REG): Keep x in $f2 for the assignment from (control)[0]. */ \
-    /* DEBT(REG): Keep y in $f1 for the assignment from (control)[1]. */ \
-    /* DEBT(REG): Keep z in $f3 for the assignment from (control)[2]. */ \
-    register float x __asm__("$f2"), y __asm__("$f1"), z __asm__("$f3"); \
+    float x, y, z; \
     y = (control)[1]; \
     z = (control)[2]; \
     x = (control)[0]; \
@@ -222,10 +218,8 @@ void func_01B02280(void)
     for (; i < 4; cursor++) {
         CurvedPath *path;
         int dispatch;
-        /* DEBT(REG): Keep mode in $2 for the assignment from 0. */
-        register int mode __asm__("$2");
-        /* DEBT(REG): Keep currentMode in $2 for the assignment from spline->mode. */
-        register int currentMode __asm__("$2");
+        int mode;
+        int currentMode;
         /* DEBT(REG): Keep expectedMode in $3 for the assignment from 2. */
         register int expectedMode __asm__("$3");
         PathTask *task;
@@ -251,8 +245,6 @@ void func_01B02280(void)
             {
                 /* DEBT(REG): Keep flag in $3 for the assignment to spline->center. */
                 register int flag __asm__("$3") = 1;
-                /* DEBT(ORDER): Require flag at this point to constrain instruction scheduling. */
-                __asm__("" : : "r"(flag));
                 spline->mode = 0;
                 /* DEBT(ORDER): Require spline->mode at this point to constrain instruction scheduling. */
                 __asm__("" : : "m"(spline->mode));
@@ -274,8 +266,6 @@ void func_01B02280(void)
             {
                 /* DEBT(REG): Keep mode in $3 for the update spline->mode = mode. */
                 register int mode __asm__("$3") = i;
-                /* DEBT(ORDER): Require mode at this point to constrain instruction scheduling. */
-                __asm__("" : : "r"(mode));
                 spline->center = 0;
                 /* DEBT(ORDER): Require spline->center at this point to constrain instruction scheduling. */
                 __asm__("" : : "m"(spline->center));
@@ -301,8 +291,6 @@ void func_01B02280(void)
         COPY_POINT(path->spline.endCopy[1], endpoint);
         currentMode = spline->mode;
         expectedMode = 2;
-        /* DEBT(ORDER): Require currentMode, expectedMode at this point to constrain instruction scheduling. */
-        __asm__("" : : "r"(currentMode), "r"(expectedMode));
         if (currentMode == expectedMode) {
             func_01B07758(path->sprite, shape, pathBase);
             record->scale = 0.5f;

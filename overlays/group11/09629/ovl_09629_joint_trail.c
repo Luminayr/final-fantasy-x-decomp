@@ -87,9 +87,7 @@ void func_01B02A78(Update *arg)
     Query query;
     void *disable, *remove;
     Trail *st = arg->trail;
-    /* DEBT(REG): Keep i in $20 for the assignment from st->count. */
-    /* DEBT(REG): Keep remaining in $21 for the assignment from (func_001ACEA0() & 3) + 5. */
-    register int i __asm__("$20"), remaining __asm__("$21");
+    int i, remaining;
     int end;
     /* DEBT(REG): Keep angles in $23 for the assignment from st->angle. */
     register u16 *angles __asm__("$23");
@@ -135,11 +133,9 @@ again:
                     do {
                         /* DEBT(REG): Keep offset16 in $18 for the assignment from 16. */
                         register int offset16 __asm__("$18") = i * 16;
-                        /* DEBT(REG): Keep slot in $16 for the assignment from offset[0] * jitter * ((func_001ACED8() - 0.99f) * 0.5f + 0.8f) * 0.7f * 0.25f. */
-                        register Trail *slot __asm__("$16") = (Trail *)((u8 *)st + offset16);
+                        Trail *slot = (Trail *)((u8 *)st + offset16);
                         float jitter;
-                        /* DEBT(REG): Keep timer in $17 for the value (u16 *)((u32)timer_base + i * 4). */
-                        register u16 *timer __asm__("$17") = (u16 *)((u32)timer_base + i * 4);
+                        u16 *timer = (u16 *)((u32)timer_base + i * 4);
                         /* DEBT(ORDER): Keep slot, offset16 live across this point. */
                         __asm__("" : "+r"(slot), "+r"(offset16));
                         clear_frame(&st->frames[i]);
@@ -189,16 +185,13 @@ again:
         if (st->count > 0) {
             angles = st->angle;
             do {
-                /* DEBT(REG): Keep offset16 in $18 for the func_002DCE08 operands. */
-                register int offset16 __asm__("$18") = i * 16;
+                int offset16 = i * 16;
                 /* DEBT(REG): Keep slot in $5 for the assignment from (Trail *)((u8 *)st + offset16). */
                 register Trail *slot __asm__("$5");
                 /* DEBT(REG): Keep ap in $4 for the assignment from angles + i. */
                 register u16 *ap __asm__("$4");
-                /* DEBT(REG): Keep cont in $3 for the assignment from i < st->count. */
-                register int cont __asm__("$3");
-                /* DEBT(REG): Keep angle in $2 for the assignment from *ap. */
-                register u32 angle __asm__("$2");
+                int cont;
+                u32 angle;
                 /* DEBT(REG): Keep sine_angle in $3 for the assignment from angle. */
                 register u32 sine_angle __asm__("$3");
                 /* DEBT(REG): Keep sines in $6 for the assignment from eff_sin_t. */
@@ -207,8 +200,6 @@ again:
                 Anim *anim;
                 float size;
                 func_002DCE08(mat[3], D_01B00960, (u8 *)st + (offset16 + 16));
-                /* DEBT(ORDER): Keep angles live across this point. */
-                __asm__("" : "+r"(angles));
                 ap = angles + i;
                 sines = eff_sin_t;
                 /* DEBT(ORDER): Keep ap live across this point with sines available. */
@@ -250,13 +241,10 @@ again:
                 {
                     /* DEBT(REG): Keep off4 in $2 for the value i * 4. */
                     register int off4 __asm__("$2") = i * 4;
-                    /* DEBT(REG): Keep hdr in $3 for the assignment to anim. */
-                    register Anim *hdr __asm__("$3") = st->animation;
+                    Anim *hdr = st->animation;
                     /* DEBT(REG): Keep ptr in $17 for the assignment to frame. */
                     register u8 *ptr __asm__("$17") = (u8 *)((u32)off4 + (u32)st);
                     s16 count;
-                    /* DEBT(ORDER): Keep ptr live across this point. */
-                    __asm__("" : "+r"(ptr));
                     frame = (AnimSt *)(ptr + 0xCD0);
                     /* DEBT(ORDER): Keep frame live across this point. */
                     __asm__ volatile("" : "+r"(frame));
@@ -275,16 +263,13 @@ again:
                     }
                 }
                 {
-                    /* DEBT(REG): Keep motion in $2 for the assignment from (Trail *)((u8 *)st + offset16). */
-                    register Trail *motion __asm__("$2");
+                    Trail *motion;
                     /* DEBT(REG): Keep accel in $f4 for the assignment from 0.03f. */
                     /* DEBT(REG): Keep x in $f5 for the assignment from motion->pos[0][0]. */
                     register float accel __asm__("$f4"), x __asm__("$f5");
 
                     motion = (Trail *)((u8 *)st + offset16);
                     accel = 0.03f;
-                    /* DEBT(ORDER): Require accel at this point to constrain instruction scheduling. */
-                    __asm__("" : : "f"(accel));
                     x = motion->pos[0][0];
                     /* DEBT(ORDER): Keep x live across this point. */
                     __asm__("" : "+f"(x));
@@ -302,8 +287,6 @@ again:
                         ((volatile Trail *)motion)->velocity[0][1] = vy + accel;
                         /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile Trail *)motion)->pos[0][1]. */
                         ((volatile Trail *)motion)->pos[0][1] = ny;
-                        /* DEBT(ORDER): Keep ny live across this point. */
-                        __asm__("" : "+f"(ny));
                     }
                     i++;
                     cont = i < st->count;

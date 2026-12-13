@@ -179,10 +179,8 @@ again:
         ComponentTransformInit *q;
         /* DEBT(REG): Keep the X angle in a2 while the transform message is filled. */
         register int x asm("$6");
-        /* DEBT(REG): Apply the quarter turn in a1 before storing the rotation. */
-        register int y asm("$5");
-        /* DEBT(REG): Carry the Z angle in a3 across the transform stores. */
-        register int z asm("$7");
+        int y;
+        int z;
 
         if (w->delay > 0)
             break;
@@ -366,10 +364,8 @@ again:
 
         p = &a;
         {
-            /* DEBT(REG): Keep the resource in v1 until the reparent call. */
-            register void *parent asm("$3");
-            /* DEBT(REG): Build the tracking address in v0 beside the parent load. */
-            register void *obj asm("$2");
+            void *parent;
+            void *obj;
             parent = w->resource;
             obj = &w->tracking;
             a.reparent.object = obj;
@@ -494,8 +490,7 @@ again:
         register float *dst asm("$2");
         float *sum;
         float inverse;
-        /* DEBT(REG): Reload the actor limit into v0 for the loop test after each callback. */
-        register int limit asm("$2");
+        int limit;
 
         /* DEBT(REG): The message starts in s0 before its copy to s3. */
         register Args *initial asm("$16");
@@ -606,8 +601,7 @@ again:
         for (i = 0; i < 20; i++)
             func_01B07730(&w->children[i], &w->actor, i, w->tracking.position, w->matrix);
         {
-            /* DEBT(REG): Load the final horizontal scale in f0 before the other pulse fields. */
-            register float finalX asm("$f0") = 5.0f;
+            float finalX = 5.0f;
             /* DEBT(REG): Hold the starting horizontal scale in f4 through the target load. */
             register float initialX asm("$f4") = 2.0f;
             float initialY = 6.0f;

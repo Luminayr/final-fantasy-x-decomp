@@ -122,9 +122,7 @@ DEFINE_QUARTER(sideQuarter, "$2")
 
 static __inline__ void centerMiddle(float *out, float *start, float *end, float unused)
 {
-    /* DEBT(REG): qmtc2 takes the IEEE-754 bits of 0.5f in v0. */
-    /* DEBT(REG): Keep factor in $2 for the assignment from 0x3f000000. */
-    register unsigned int factor __asm__("$2");
+    unsigned int factor;
     VECTOR_DELTA(out, start, end);
     factor = 0x3f000000;
     SCALE_VECTOR(out, factor, "memory");
@@ -148,8 +146,7 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
 #define SIDE_PATH(sign, finish, current, qInterp, mInterp) do { \
     PathFrame *scratch = (current); \
     register PathSpline *coords; \
-    /* DEBT(REG): Keep dx in $f0 for the assignment to frame.offset.f[0]. */ \
-    register float dx __asm__("$f0") = (sign) > 0 ? initialX : -2.0f; \
+    float dx = (sign) > 0 ? initialX : -2.0f; \
     /* DEBT(REG): Keep dz in $f1 for the assignment to frame.offset.f[2]. */ \
     register float dz __asm__("$f1") = -18.0f; \
     /* DEBT(REG): Keep rotationArg in $4 for the assignment from (sign) > 0 ? initialRotation : scratch->rotation.f. */ \
@@ -273,8 +270,6 @@ void func_01B02D18(void)
         spline = &record->spline;
         /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
         COPY_POINT(frame.point.f, originAddress);
-        /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-        __asm__("" ::: "memory");
         func_01B061B0(D_01B0A1F8, path, 0, 0, 0, 0, 0.008f);
         record->angle = work->angle;
         pathBase = &path->startCopy;
@@ -295,14 +290,11 @@ void func_01B02D18(void)
             COPY_POINT(pathBase, frame.point.f);
             /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
             COPY_POINT(spline->control[0], frame.point.f);
-            /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-            __asm__("" ::: "memory");
             spline->control[0][1] = work->origin[1] - 18;
             endpoint = end;
             func_01B03890(0, end, 4);
             {
-                /* DEBT(REG): Keep y in $f0 for the assignment to end[1]. */
-                register float y __asm__("$f0") = end[1];
+                float y = end[1];
                 /* DEBT(ORDER): Keep y live across this point. */
                 __asm__("" : "+f"(y));
                 end[1] = y - 3;
@@ -313,10 +305,7 @@ void func_01B02D18(void)
             spline->control[2][1] -= 10;
             centerThreeQuarter(threeQuarter, spline->control[0], end);
             {
-                /* DEBT(REG): Keep flag in $5 for the assignment to spline->center. */
-                register int flag __asm__("$5") = 1;
-                /* DEBT(ORDER): Require flag at this point to constrain instruction scheduling. */
-                __asm__("" : : "r"(flag));
+                int flag = 1;
                 spline->center = flag;
             }
             break;

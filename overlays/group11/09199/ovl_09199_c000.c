@@ -172,8 +172,7 @@ static inline void setup_animation(Msg50 *msg, Msg50 *m, AnimationNode *node,
     register int selected asm("$3") = program;
     /* DEBT(REG): Keep the loaded animation programs in a2 while filling the message. */
     register AnimationPrograms *resource asm("$6") = D_01B1C15C;
-    /* DEBT(REG): Carry the animation data address in a1 through the transform store. */
-    register u8 *data asm("$5") = D_01B1C130;
+    u8 *data = D_01B1C130;
     msg->animation.object = node;
     m->animation.parent = &D_01B00D30;
     msg->animation.transform = component;
@@ -304,8 +303,7 @@ retry:
         {
             /* DEBT(REG): Keep the command in v0 until the argument move before the call. */
             register TransformNodeInit *message asm("$2");
-            /* DEBT(REG): Use v1 for the position pointer while a1 is reused for rotation. */
-            register void *position asm("$3");
+            void *position;
             message = &m50.m60.message;
             m50.m60.message.object = &p6bd0->node;
             message->scale = scaleNode;
@@ -760,14 +758,12 @@ retry:
                 register int hold asm("$4");
                 ResourceNodeInit *message = &m50.resource;
                 /* DEBT(ORDER): Load the header before the parent store. */
-                /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
-                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 /* DEBT(REG): Keep index 2 in a1 while preparing the tracker address. */
                 register int index asm("$5") = 2;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
                 register ResourceNode *node asm("$17") = &D_01B09AB0[2];
-                /* DEBT(REG): Keep source in v1 while v0 is reused for the target. */
-                register void *source asm("$3");
+                void *source;
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
                 asm("" : "=r"(hold));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
@@ -785,12 +781,7 @@ retry:
                 m50.resource.resource = resource;
                 message->index = index;
                 {
-                    /* DEBT(REG): Pass the command in a0 before the final node store. */
-                    register ResourceNodeInit *arg asm("$4") = message;
-                    /* DEBT(ORDER): Finish the index store before moving the argument. */
-                    asm("" : "+m"(m50.resource.index));
-                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
-                    asm("" : "+r"(arg));
+                    ResourceNodeInit *arg = message;
                     m50.resource.object = node;
                     func_01B19500(arg);
                 }
@@ -829,8 +820,7 @@ retry:
                 register int hold asm("$4");
                 ResourceNodeInit *message = &m50.resource;
                 /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
-                /* DEBT(REG): Keep the header in a2 while v0 and v1 form the parent and source. */
-                register struct Oef2Hdr *resource asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
                 /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
                 register int index asm("$5") = 5;
                 /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
@@ -915,10 +905,8 @@ retry:
                 /* DEBT(ORDER): Store the parent before the source and target addresses. */
                 *(void *volatile *)&m->resource.parent = &D_01B00CF0;
                 {
-                    /* DEBT(REG): Keep the target in v1 while loading the transform. */
-                    register void *target asm("$3") = D_01B00A20;
-                    /* DEBT(REG): Reuse v0 for the source after the parent store. */
-                    register void *source asm("$2") = p7ba0;
+                    void *target = D_01B00A20;
+                    void *source = p7ba0;
                     index = 3;
                     m50.resource.source = source;
                     m->resource.target = target;
@@ -1041,8 +1029,7 @@ retry:
     case 10000: {
         /* DEBT(REG): Keep the fade message in v1 from the dispatch delay slot to the call. */
         register Msg50 *m asm("$3") = &m50;
-        /* DEBT(REG): Move the fade message to a0 after the first shutdown signal. */
-        register Msg50 *call asm("$4");
+        Msg50 *call;
         m50.lightFade.fade.object = p6d30;
         m->lightFade.fade.rate = 0.1f;
         m->lightFade.endThreshold = 1.0f;
