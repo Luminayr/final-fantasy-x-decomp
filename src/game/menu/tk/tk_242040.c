@@ -229,7 +229,8 @@ int func_002429D0(void) {
     return D_0069A7F8;
 }
 
-void func_002429E0(void) {
+void func_002429E0(int unused) /* callers pass 0 or 1; the flag is always set */
+{
     D_0069A7F8 = 1;
 }
 
@@ -1004,9 +1005,8 @@ void func_00244150(void) {
     }
 }
 
-void _m2c_func_00244188_func_002429E0(s32) __asm__("func_002429E0");
-void _m2c_func_00244188_func_002436D0() __asm__("func_002436D0");
-void func_00244188(int a0, int a1) {
+void func_00244188(int a0, int a1)
+{
     s32 i;
     for (i = 0; i < 25; i++) {
         D_0069A808[i] = 0;
@@ -1014,8 +1014,8 @@ void func_00244188(int a0, int a1) {
     D_0069A86C = 0;
     D_0069A870 = 0;
     D_0069A874 = 0;
-    _m2c_func_00244188_func_002436D0();
-    _m2c_func_00244188_func_002429E0(1);
+    func_002436D0();
+    func_002429E0(1);
 }
 
 u32 func_002441E8(void) {
