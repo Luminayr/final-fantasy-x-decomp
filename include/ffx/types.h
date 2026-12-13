@@ -3161,12 +3161,15 @@ typedef struct W10Pad {
     W10PadEnt ring[4];  /* 00 */
     u8 stat[4];     /* 80 */
     u8 axes[16];    /* 84 */
-    u8 pad94[8];
+    s16 repDelay;   /* 94: frames before a held button starts repeating */
+    s16 repRate;    /* 96: frames between repeats */
+    u16 buttons;    /* 98: pressed buttons (active high) */
+    u16 buttonsStick; /* 9A: buttons plus d-pad bits derived from the left stick */
     u8 head;        /* 9C: index of newest ring entry */
     u8 active;      /* 9D */
     u8 pad9E;
     u8 type;        /* 9F */
-    u8 padA0[0x10];
+    u16 repCnt[2][4]; /* A0: per-button repeat counters */
     u8 out[6];      /* B0 */
     u8 shift[2];    /* B6 */
     u8 res[6];      /* B8 */
