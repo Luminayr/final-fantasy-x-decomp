@@ -175,6 +175,8 @@ extern Rot30 D_01B05150;
 extern Rot30 D_01B051B0;
 /* Matrix-bearing effect records, indexed in 0x150-byte strides. */
 extern ComponentTransformNode D_01B05210[];
+/* DEBT(ORDER): Keep a separate relocation for node 3 in the first state 12 transform. */
+extern ComponentTransformNode D_01B05600[];
 extern AnimationNode D_01B061D0[9];
 extern DirectionalSpriteEmitter D_01B06AD0;
 extern SceneControllerState D_01B0ACA8; /* Updated by func_01B0B6F8. */
@@ -464,7 +466,7 @@ retry:
             m60.at10.r.link.object = x4;
             c->link.parent = &D_01B00F70;
             ((TransformLinkMessage *)&m60.at10.r)->position = base;
-            ((TransformLinkMessage *)&m60.at10.r)->source = p5600;
+            ((TransformLinkMessage *)&m60.at10.r)->source = D_01B05600;
             func_01B18230(&c->link);
             ((CharacterNodeInit *)c)->parent = &D_01B00F70;
             ((CharacterNodeInit *)&m60.at10.r)->object = p4b90;
