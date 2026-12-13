@@ -16,16 +16,15 @@ widths = {0xfd50: 4, 0x10410: 4, 0x106e0: 3, 0x14ad0: 4,
 def main():
     raw = (ROOT / 'build/overlay-audit/overlay-group11-file09199.bin').read_bytes()
     with tempfile.TemporaryDirectory() as work:
-        image, size = dispatch['rebuild'](Path(work), HERE.parent / 'ovl_09199_c000.c', ENTRY)
+        image, size = dispatch['rebuild'](Path(work), ROOT / 'overlays/group11/09199/ovl_09199_c000.c', ENTRY)
+    assert size == 6032
+    assert image[:size] == raw[ENTRY - BASE:ENTRY - BASE + size]
     linked = bytearray(raw)
     linked[0xc000:0xc000 + len(image)] = image
     # AFE8 takes six registers directly. Only its call order matters for this check.
     initial = {0x11b20: 4, 0x148c0: 2, 0x149f0: 3, 0xde30: 3, 0x18650: 5,
                0x15a48: 3, 0xfb08: 4, 0xf7f8: 7, 0xdc20: 3, 0xafe8: 0,
                0x19500: 6, 0x194c8: 2}
-    # Entry through state 12 and the state 13 position address setup.
-    start, stop = 0xc000, 0xc000 + 581 * 4
-    assert raw[start:stop] == linked[start:stop]
     for summon in (255, 0, 7):
         traces = [dispatch['trace'](blob, length, 0, 0, summon, entry=ENTRY,
                                     signals=signals + (0x71b0, 0x71b4, 0x71b8), widths=initial)
@@ -46,10 +45,6 @@ def main():
     print("Verified initial characters, transforms, linked effects and resource 0 for three summoners")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
-    # From the state 13 program stores through the final return.
-    start = 0xc000 + 594 * 4
-    assert size == 6032
-    assert raw[start:0xc000 + size] == linked[start:0xc000 + size]
     programs = 0x880800
     restart_images = []
     for blob, length in ((raw, 6032), (linked, size)):
@@ -114,9 +109,6 @@ def main():
         else:
             assert not events and counters == (53, 0, 5)
     print("Verified four slot 4 release flag combinations")
-    # State 13 rotation address completion, position store and transform call.
-    start, stop = 0xc000 + 585 * 4, 0xc000 + 591 * 4
-    assert raw[start:stop] == linked[start:stop]
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (13, 53, None), (13, 54, 8),

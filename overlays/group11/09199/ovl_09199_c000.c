@@ -59,7 +59,10 @@ extern P5Chr D_01B06FF0;
 extern P5Chr D_01B07090;
 extern SceneTranslation D_01B07130[2];
 extern P6Node30 D_01B07270[9];
-/* Separate relocation for the W store to D_01B07270[6]. */
+/* DEBT(ORDER): Separate relocations for the state 22 initializer and
+   the two joint W stores at D_01B07270 indices 1, 5 and 6 respectively. */
+extern P6Node30 D_01B072A0;
+extern P6Node30 D_01B07360;
 extern P6Node30 D_01B07390;
 extern u8 D_01B07750[];
 extern ComponentTransformNode D_01B077B0[6];
@@ -218,7 +221,7 @@ void func_01B0C000(ArgC000 *arg)
     ModelLight *p6d30 = &D_01B06D30;
     BlurNode *p6e30 = &D_01B06E30;
     ColorTransition *p6f30 = &D_01B06F30;
-    /* DEBT(ORDER): Give states 12, 22 and 40 a separate reference to the same
+    /* DEBT(ORDER): Give states 12, 13, 22 and 40 a separate reference to the same
        rotation array so GCC reloads it after the position address. */
     extern u8 sharedRotation[] asm("D_01B07750");
     u8 *rotationBase = sharedRotation;
@@ -475,33 +478,35 @@ retry:
             m50.bonePosition.position = &p7360->v.x;
             func_01B11618(&m->bonePosition);
             {
-                /* DEBT(REG): Reuse v0 for the rotation address after storing component data. */
-                register u8 *rotation asm("$2");
+                /* DEBT(REG): Address W through a0 before passing the message. */
+                register P6Node30 *node asm("$4") = &D_01B07360;
+                P6Node30 *pos = p7360;
                 m50.transform.object = p7ba0;
-                /* DEBT(ORDER): Store component data and parent before the joint W value. */
-                *(void *volatile *)&m->transform.componentData = &D_01B00AB0;
-                *(void *volatile *)&m->transform.parent = &D_01B00CF0;
-                *(volatile float *)&p7360->v.w = 1.0f;
-                m50.transform.position = p7360;
-                rotation = D_01B07750;
-                /* DEBT(FAKE): The rotation slot is only a scheduling dependency.
-                   Keep separate node addresses for W in a0 and position in a1. */
-                asm("" : "+m"(p7360->v.w) : "r"(p7360), "m"(m50.transform.rotation));
-                m50.transform.rotation = rotation;
+                m->transform.componentData = &D_01B00AB0;
+                /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
+                *(volatile float *)&node->v.w = 1.0f;
+                ((P6LinkArg *)m)->ringParent = &D_01B00CF0;
+                m50.transform.position = pos;
+                m50.transform.rotation = rotationBase;
                 m50.transform.scale = p73c0;
             }
             func_01B16D98(&m->transform);
             {
-                /* DEBT(REG): Keep the program table in a2 while preparing the parent. */
-                /* DEBT(ORDER): Read the table before the parent store. */
-                register AnimationPrograms *programs asm("$6") = *(void *volatile *)&D_01B1C15C;
+                void *parent;
+                /* DEBT(REG): Reuse v1 for the data address before loading slot 3. */
+                register u8 *data asm("$3");
+                /* DEBT(REG): Hold the program table in a2 through the parent store. */
+                register AnimationPrograms *programs asm("$6");
                 /* DEBT(REG): Use a1 for program 8 before loading the transform. */
-                register int index asm("$5") = 8;
-                /* DEBT(REG): Use v1 for the data address before loading slot 3. */
-                register u8 *data asm("$3") = D_01B1C130;
-                /* DEBT(ORDER): Write the parent before the program table. */
-                *(void *volatile *)&m->animation.parent = &D_01B00D30;
+                register int index asm("$5");
+                /* DEBT(FAKE): Artificial v1 clobber selects a0 for the table address. */
+                asm("" : : : "$3");
+                programs = D_01B1C15C;
+                parent = &D_01B00D30;
+                m->animation.parent = parent;
                 m50.animation.resource = programs;
+                data = D_01B1C130;
+                index = 8;
                 m->animation.data = data;
                 m->animation.index = index;
             }
@@ -534,7 +539,7 @@ retry:
         if (s7->w2C >= 20) {
             P6Node *parent = &D_01B00CF0;
             Msg50 *m = &m50;
-            m50.p.p0 = p72a0;
+            m50.p.p0 = &D_01B072A0;
             m->p.p4 = parent;
             func_01B15578(m);
             m50.transform.object = p7900;
