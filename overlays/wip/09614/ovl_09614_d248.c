@@ -594,13 +594,20 @@ retry:
             command->link.parent = parent;
             func_01B18230(&command->link);
             {
-                AnimationPrograms *programs = D_01B1D5EC;
+                /* DEBT(REG): Keep the program table in a2 while v0 is reused for activation. */
+                /* DEBT(ORDER): Load the table before the component state changes. */
+                register AnimationPrograms *programs asm("$6") = *(AnimationPrograms *volatile *)&D_01B1D5EC;
                 /* DEBT(REG): Use a1 for the data address while v0 holds the activation byte. */
                 register u8 *data asm("$5") = D_01B1D5C0;
+                /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
+                register int active asm("$2");
+                void *root = D_01B00FB0;
 
                 m60.h.particle.object = slot;
-                component->state = 1;
-                m60.h.particle.parent = D_01B00FB0;
+                active = 1;
+                /* DEBT(ORDER): Activate the component before writing the animation parent. */
+                ((volatile ComponentTransformNode *)component)->state = active;
+                command->particle.parent = root;
                 m60.h.particle.resource = programs;
                 command->particle.data = data;
                 m60.h.particle.transform = component;
