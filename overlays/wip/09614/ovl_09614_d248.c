@@ -590,16 +590,12 @@ retry:
             command->link.parent = &D_01B00F70;
             func_01B18230(&command->link);
             {
-                /* DEBT(REG): Keep the program table in a2 while v0 becomes the activation byte. */
-                register AnimationPrograms *programs asm("$6") = D_01B1D5EC;
-                /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
-                register int active asm("$2") = 1;
+                AnimationPrograms *programs = D_01B1D5EC;
                 /* DEBT(REG): Use a1 for the data address while v0 holds the activation byte. */
                 register u8 *data asm("$5") = D_01B1D5C0;
 
-                /* DEBT(ORDER): Activate the component between the slot and parent stores. */
-                ((volatile AnimationNodeInit *)&m60.h)->object = slot;
-                component->state = active;
+                m60.h.particle.object = slot;
+                component->state = 1;
                 m60.h.particle.parent = D_01B00FB0;
                 m60.h.particle.resource = programs;
                 command->particle.data = data;
@@ -1102,9 +1098,7 @@ retry:
             register Rot30 *rot asm("$2");
             /* DEBT(REG): Keep the controller state in v0 during the rotation reset. */
             register int next asm("$2") = 800;
-            /* DEBT(REG): Use v1 for the controller address in the state store. */
-            register SceneControllerState *controller asm("$3") = &D_01B0ACA8;
-            controller->state = next;
+            D_01B0ACA8.state = next;
             rot = &D_01B051B0;
             /* DEBT(ORDER): Load Y and Z before clearing the first rotation angle. */
             asm("" : : "f"(p4f70->vector[1]), "f"(p4f70->vector[2]));
