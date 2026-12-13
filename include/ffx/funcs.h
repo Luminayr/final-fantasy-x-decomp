@@ -275,6 +275,8 @@ void func_00113968(s16 v);
 s32 func_00113EE8(void);
 s32 Ch_EffectPacketGetSize(void);
 void func_001148E0(float v);
+s32 func_00110C00(Chr *chr, s32 i);
+s32 func_00110C18(Chr *chr, s32 i);
 void func_00114968(Chr *chr, s32 v);
 void func_001149A8(Chr *chr, float x, float y, float z);
 void func_00114B30(s8 v);
@@ -3122,6 +3124,7 @@ int func_00254BB0(int a);
 int func_00255020(void *a, int b);
 s32 func_00255100(s32 a, s32 b); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
 void func_00257108(); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_264330.c:30,c_264330.c:43 pass 0 */
+void func_002606E0(void);
 void func_002571B8(); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or many); count unverified */
 void func_00257288(int a);
 void func_00257490(int a, int b, int c, int d);

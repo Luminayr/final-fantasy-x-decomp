@@ -190,10 +190,6 @@ found:
     s->val = val;
 }
 
-s32 _m2c_func_002A74A8_Ch_ModelGetBaseMatrix(s32, u16, s32) __asm__("Ch_ModelGetBaseMatrix");
-s32 _m2c_func_002A74A8_func_00110C00(s32, u16) __asm__("func_00110C00");
-s32 _m2c_func_002A74A8_func_00110C18(s32, u16) __asm__("func_00110C18");
-extern u8 _m2c_func_002A74A8_D_00703FFA __asm__("D_00703FFA");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_002A74A8(void) {
     s32 _cond;
@@ -207,7 +203,7 @@ void func_002A74A8(void) {
     register void * temp_21 __asm__("$21");
     void *var_17;
 
-    if (_m2c_func_002A74A8_D_00703FFA != 0) {
+    if (D_00703FF0.bA != 0) {
         var_4 = 0;
         var_3 = D_006F37E0;
         do {
@@ -219,9 +215,9 @@ void func_002A74A8(void) {
                 do {
                     temp_16 = (*(void **)((u8 *)(var_17) + (0)));
                     var_19 += 1;
-                    (*(s32 *)((u8 *)(temp_16) + (8))) = (s32) (((s32)((u8 *)(_m2c_func_002A74A8_func_00110C18(temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
-                    (*(s32 *)((u8 *)(temp_16) + (0xC))) = (s32) (((s32)((u8 *)(_m2c_func_002A74A8_func_00110C00(temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
-                    (*(s32 *)((u8 *)(var_17) + (4))) = _m2c_func_002A74A8_Ch_ModelGetBaseMatrix(temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))), 0);
+                    (*(s32 *)((u8 *)(temp_16) + (8))) = (s32) (((s32)((u8 *)(func_00110C18((Chr *)temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
+                    (*(s32 *)((u8 *)(temp_16) + (0xC))) = (s32) (((s32)((u8 *)(func_00110C00((Chr *)temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
+                    (*(s32 *)((u8 *)(var_17) + (4))) = (s32)Ch_ModelGetBaseMatrix((Chr *)temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))), 0);
                     var_17 += 0x10;
                 } while ((_cond = (var_19 < (s32) (*(u16 *)((u8 *)(temp_21) + (4))))) != 0);
             } else {

@@ -491,21 +491,17 @@ void func_00257108(int a, int b, int c)
     func_002B2A80(start, (D_006A3BCC - start) >> 4, 1, 0);
 }
 
-u8 *_m2c_func_002571B8_func_001F4350(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32) __asm__("func_001F4350");
-s32 _m2c_func_002571B8_func_002606E0() __asm__("func_002606E0");
-s32 _m2c_func_002571B8_func_002B2A80(u8 *, s32, s32, s32) __asm__("func_002B2A80");
 void func_002571B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    u8 *temp_16;
-    u8 *temp_2;
+    u8 *start;
+    u8 *end;
 
-    _m2c_func_002571B8_func_002606E0();
-    temp_16 = D_006A3BCC;
-    temp_2 = _m2c_func_002571B8_func_001F4350(temp_16 + 0x10, 7, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
-    D_006A3BCC = temp_2;
-    _m2c_func_002571B8_func_002B2A80(temp_16, (s32) (temp_2 - temp_16) >> 4, 1, 0);
+    func_002606E0();
+    start = D_006A3BCC;
+    end = func_001F4350(start + 0x10, 7, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    D_006A3BCC = end;
+    func_002B2A80(start, (end - start) >> 4, 1, 0);
 }
 
-void _m2c_func_00257288_func_00257108() __asm__("func_00257108");
 void func_00257288(s32 a) {
     s16 temp_4;
     s32 temp_4_2;
@@ -547,7 +543,7 @@ void func_00257288(s32 a) {
             func_002571B8(temp_4_2, 0x28, 4, 0, 0x80, 0x80, 0x80, lpamng->f11569);
         }
     } else if (a != 0) {
-        _m2c_func_00257288_func_00257108(a, 0x28, 4);
+        func_00257108(a, 0x28, 4);
     }
 }
 void func_00257490(int a, int b, int c, int d)
