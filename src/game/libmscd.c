@@ -930,24 +930,21 @@ void func_00163EB0(void)
     }
 }
 
-s32 _m2c_func_00163FF0_func_001577A8(s32 *, u8 *, s32) __asm__("func_001577A8");
-extern s8 _m2c_func_00163FF0_D_0030DDFD __asm__("D_0030DDFD");
-extern s32 _m2c_func_00163FF0_D_0056BB78 __asm__("D_0056BB78");
-/* DEBT(CAST) */
-s16 func_00163FF0(s32 arg0) {
-    s16 var_2;
+extern char D_0056BB78[];
+s16 func_00163FF0(s32 idx) {
+    s16 v;
 
-    if (_m2c_func_00163FF0_D_0030DDFD == 0) {
-        _m2c_func_00163FF0_func_001577A8(&_m2c_func_00163FF0_D_0056BB78, D_0056BB20, 0x534);
+    if (_mscd_D_0030DDFD == 0) {
+        func_001577A8(D_0056BB78, D_0056BB20, 0x534);
     }
-    var_2 = *(s32 *)((arg0 * 2) + D_0078E498.f2C);
-    (*(s32 *)((u8 *)(&D_0078E498) + (0x24))) = arg0;
-    (*(s32 *)((u8 *)(&D_0078E498) + (0x20))) = (s32) var_2;
-    if (var_2 < 0) {
-        (*(s32 *)((u8 *)(&D_0078E498) + (0x20))) = 0;
-        var_2 = -1;
+    v = G1_VT78E498->p2C[idx];
+    G1_VT78E498->w24 = idx;
+    G1_VT78E498->w20 = v;
+    if (v < 0) {
+        G1_VT78E498->w20 = 0;
+        v = -1;
     }
-    return var_2;
+    return v;
 }
 
 extern char D_0056BB90[];
@@ -1194,7 +1191,7 @@ int func_00164918(int a, int b)
     int i;
 
     for (i = 0; i < 0x40; i++) {
-        if (D_0078E530[i].used != 0 && *(s32 *)&D_0078E530[i].pad28[0] == a && D_0078E530[i].w08 == b) {
+        if (D_0078E530[i].used != 0 && D_0078E530[i].w28 == a && D_0078E530[i].w08 == b) {
             if (((Vt78E498View *)&D_0078E498)->w70 != 0 && ((Vt78E498View *)&D_0078E498)->w74 == i) {
                 return 2;
             }
@@ -1524,50 +1521,42 @@ void func_001653C0(int v)
     }
 }
 
-extern s32 _m2c_func_00165408_D_0056BB90 __asm__("D_0056BB90");
-/* DEBT(CAST) */ /* DEBT(GOTO) */
 s32 func_00165408(s32 a, s32 b, s32 c) {
-    G1Rec78E530 *temp_5;
-    s32 temp_2;
-    s32 var_16;
+    G1Rec78E530 *rec;
+    s32 id;
+    s32 i;
 
-    var_16 = 0;
-    if (D_0078E530->used != 0) {
-loop_2:
-        var_16 += 1;
-        if (var_16 < 0x40) {
-            if (D_0078E530[var_16].used == 0) {
-
-            } else {
-                goto loop_2;
-            }
-        }
+    i = 0;
+    if (D_0078E530[0].used != 0) {
+        do {
+            i++;
+        } while (i < 0x40 && D_0078E530[i].used != 0);
     }
-    if (var_16 == 0x40) {
-        func_001577A8(&_m2c_func_00165408_D_0056BB90, D_0056BB20, 0x816);
+    if (i == 0x40) {
+        func_001577A8(D_0056BB90, D_0056BB20, 0x816);
     }
-    temp_5 = &D_0078E530[var_16];
-    temp_5->w08 = c;
-    temp_5->used = 1;
-    temp_5->w04 = 0;
-    temp_2 = D_0030DDF8 + 1;
-    (*(s32 *)((u8 *)(temp_5) + (0x28))) = b;
-    (*(s32 *)((u8 *)(temp_5) + (0xC))) = 0;
-    (*(s32 *)((u8 *)(temp_5) + (0x10))) = 0;
-    (*(s32 *)((u8 *)(temp_5) + (0x14))) = 0;
-    (*(s32 *)((u8 *)(temp_5) + (0x18))) = 0;
-    temp_5->w00 = 0;
-    (*(s32 *)((u8 *)(temp_5) + (0x20))) = 0;
-    D_0030DDF8 = temp_2;
-    if (temp_2 > 0xFFFF) {
+    rec = &D_0078E530[i];
+    rec->w08 = c;
+    rec->used = 1;
+    rec->w04 = 0;
+    id = D_0030DDF8 + 1;
+    rec->w28 = b;
+    rec->w0C = 0;
+    rec->w10 = 0;
+    rec->w14 = 0;
+    rec->w18 = 0;
+    rec->w00 = 0;
+    rec->w20 = 0;
+    D_0030DDF8 = id;
+    if (id > 0xFFFF) {
         D_0030DDF8 = 1;
     }
-    temp_5->id = D_0030DDF8;
-    (*(s32 *)((u8 *)(temp_5) + (0x1C))) = a;
-    temp_5->b33 = 0;
-    temp_5->pad34[0] = 0;
-    (*(s32 *)((u8 *)(temp_5) + (0x2C))) = 0;
-    temp_5->b30 = 1;
+    rec->id = D_0030DDF8;
+    rec->w1C = a;
+    rec->b33 = 0;
+    rec->b34 = 0;
+    rec->w2C = 0;
+    rec->b30 = 1;
     return D_0030DDF8;
 }
 
