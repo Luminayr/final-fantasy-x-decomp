@@ -507,15 +507,16 @@ dispatch:
                 P6Node30 *scale = &D_01B09080[0];
                 P6LinkArg *link = &command.component;
                 command.component.obj = particleTransform0;
-                link->parent = parent;
+                message->component.parent = parent;
                 scale->v.x = 1.0f;
                 scale->v.y = 1.0f;
                 scale->v.w = 0.080000006f;
                 scale->v.z = 1.0f;
-                message->component.ringParent = &D_01B00CF0;
-                command.component.n0 = &translation0->node;
-                command.component.n1 = rotation;
-                command.component.n2 = scale;
+                /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
+                ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
+                ((P6LinkArg *)&command)->n0 = &translation0->node;
+                ((P6LinkArg *)&command)->n1 = rotation;
+                ((P6LinkArg *)&command)->n2 = scale;
                 func_01B18FB0(link);
             }
             prepareParticleProgram(&command.particle, &message->particle, particleObject0, particleTransform0, 5);
@@ -561,11 +562,9 @@ dispatch:
                 register P6Node30 *pos asm("$5") = node91a0;
                 command.component.obj = particleTransform4;
                 message->component.parent = &D_01B00AB0;
-                /* DEBT(ORDER): Materialize the W address separately from the position slot. */
-                asm("" : "+r"(node));
-                node->v.w = 1.0f;
-                /* DEBT(ORDER): Store the ring parent after the W component. */
-                ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
+                /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
+                *(volatile float *)&node->v.w = 1.0f;
+                ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
                 command.component.n0 = pos;
                 command.component.n1 = rotation;
                 command.component.n2 = particleScale;
@@ -618,11 +617,9 @@ dispatch:
                 register P6Node30 *pos asm("$5") = vectorNode1;
                 command.component.obj = particleTransform3;
                 message->component.parent = &D_01B00AB0;
-                /* DEBT(ORDER): Materialize the W address separately from the position slot. */
-                asm("" : "+r"(node));
-                node->v.w = 1.0f;
-                /* DEBT(ORDER): Store the ring parent after the W component. */
-                ((volatile P6LinkArg *)&message->component)->ringParent = &D_01B00CF0;
+                /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
+                *(volatile float *)&node->v.w = 1.0f;
+                ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
                 command.component.n0 = pos;
                 command.component.n1 = rotation;
                 command.component.n2 = particleScale;

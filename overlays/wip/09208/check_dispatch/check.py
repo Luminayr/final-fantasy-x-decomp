@@ -310,7 +310,7 @@ def main():
     print("Verified scale, transform and particle messages at frames 25 and 20")
 
     # State 11 finishes the scale setup and state 12 attaches both nodes.
-    start = ENTRY - BASE + 486 * 4
+    start = ENTRY - BASE + 474 * 4
     end = ENTRY - BASE + 540 * 4
     assert raw[start:end] == compiled[start:end]
     for timer in (52, 53, 54):
@@ -327,8 +327,12 @@ def main():
             assert nodes == [(BASE + 0x91d0, BASE + 0xcf0), (BASE + 0x91a0, BASE + 0xcf0)]
 
     # State 12 loads the program table before storing the slot 4 particle pointer.
-    start = ENTRY - BASE + 568 * 4
-    assert raw[start:start + 64] == compiled[start:start + 64]
+    start, stop = ENTRY - BASE + 550 * 4, ENTRY - BASE + 589 * 4
+    assert raw[start:stop] == compiled[start:stop]
+
+    # State 13 stores W and submits the slot 3 transform before program setup.
+    start, stop = ENTRY - BASE + 608 * 4, ENTRY - BASE + 637 * 4
+    assert raw[start:stop] == compiled[start:stop]
 
     # State 13 program 8 through the state 22 transform and the state 32 fade.
     start = ENTRY - BASE + 640 * 4
