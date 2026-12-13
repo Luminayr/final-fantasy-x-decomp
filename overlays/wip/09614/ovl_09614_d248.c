@@ -666,10 +666,10 @@ retry:
                 func_01B16A10(command);
                 pos->vector[0] = 0.0f;
                 pos->vector[1] = 0.0f;
-                pos->vector[2] = 5.0f;
                 pos->vector[3] = 1.0f;
-                ((Msg_p *)command)->p4 = &D_01B00F70;
-                ((Msg_p *)command)->p0 = rot;
+                ((Msg_p *)&m60.h)->p0 = rot;
+                ((Msg_p *)&m60.h)->p4 = &D_01B00F70;
+                pos->vector[2] = 5.0f;
                 func_01B17578(command);
                 rot->w20 = 0x4000;
                 rot->w24 = 0;
