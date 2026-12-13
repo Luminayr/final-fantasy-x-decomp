@@ -89,7 +89,7 @@ typedef struct V5Proc {
     /* 0x1A */ u8 pad1A[2];
     /* 0x1C */ int w1C;
 } V5Proc;
-extern V5Proc D_00326040;
+extern V5Proc D_00326040, D_00326148;
 
 /* func_0013A398 reads no argument; funcs.h declares an unused id parameter */
 #define V5_CALL0_func_0013A398() (((int (*)(void))func_0013A398)()) /* DEBT(CAST): see funcs.h prototype */

@@ -152,7 +152,6 @@ typedef struct WeaponRec {
 } WeaponRec;
 
 extern s32 D_00694088;
-int func_0014B0A0(void);
 int func_002664D8(int a, int b, int c);
 int func_00266DC8(int a, int b);
 void func_00226800(int a, int x, int y, int d);
