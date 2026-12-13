@@ -1378,18 +1378,11 @@ retry:
         if (s8->stateFrames >= 32) {
             s32 i;
             s32 *ids;
-            Msg60 *command;
             ComponentTransformNode *p5c90;
             P6Node30 *p4f40 = &D_01B04DC0[8];
-            /* DEBT(REG): The first scale message is passed in a0 before its address is saved in s0. */
-            register Msg60 *initial asm("$4") = &m60;
-            /* DEBT(ORDER): Keep the first call argument separate from the loop pointer. */
-            asm("" : "+r"(initial));
+            Msg60 *initial = &m60;
             ((Msg_p *)&m60)->p0 = p4f40;
-            /* DEBT(ORDER): Form the parent address before saving the message for the loop. */
-            asm("" : : "r"(&D_01B00F70));
             ((Msg_p *)initial)->p4 = &D_01B00F70;
-            command = initial;
             func_01B17A08(initial);
             p4f40->v.z = 1.0f;
             ids = D_01B00B78;
@@ -1398,6 +1391,7 @@ retry:
             p4f40->v.x = 1.0f;
             p5c90 = &D_01B05210[8];
             for (i = 0; i < 2; i++) {
+                Msg60 *command = &m60;
                 ((Msg_p *)&m60)->p0 = (&D_01B04DC0[12 + i]);
                 ((Msg_p *)command)->p4 = &D_01B00F70;
                 func_01B17A08(command);
@@ -1405,14 +1399,13 @@ retry:
                 ((Msg_wp *)&m60)->w4 = *ids;
                 ((Msg_wp *)&m60)->p0 = p4b90;
                 func_01B13AA8(command);
-                m60.component.object = p5c90;
                 (&D_01B04DC0[12 + i])->v.w = 1.0f;
-                /* DEBT(ORDER): Keep the object store ahead of the position address setup. */
-                asm("" : "+m"(m60.component.object));
+                m60.component.object = p5c90;
                 m60.component.position = &D_01B04DC0[12 + i];
                 ((ComponentTransformInit *)command)->parent = &D_01B00F70;
                 ((ComponentTransformInit *)command)->componentData = &D_01B00D30;
                 ((ComponentTransformInit *)command)->rotation = D_01B00D00;
+                /* DEBT(ORDER): Finish the transform message with the shared scale. */
                 ((volatile ComponentTransformInit *)&m60)->scale = p4f40;
                 func_01B197B8(&command->component);
                 {
@@ -1421,11 +1414,14 @@ retry:
                     /* DEBT(REG): Use a1 for the parent while a0 carries the message. */
                     register void *owner asm("$5") = &D_01B00FB0;
                     u8 *data = D_01B1EB50;
-                    /* DEBT(REG): Reuse v0 for program 5 after activating the transform. */
-                    register int index asm("$2") = 5;
-                    /* DEBT(ORDER): Activate each transform before storing its particle,
-                     * transform and program table pointers in that order. */
-                    *(volatile u8 *)&p5c90->state = 1;
+                    int index = 5;
+                    {
+                        /* DEBT(REG): Use v0 for activation before loading the animation data address. */
+                        register int flag asm("$2") = 1;
+                        /* DEBT(ORDER): Activate the transform before filling the animation message. */
+                        *(volatile u8 *)&p5c90->state = flag;
+                    }
+                    /* DEBT(ORDER): Store the particle, transform and program table pointers in order. */
                     *(AnimationNode *volatile *)&m60.particle.object = &D_01B061D0[5 + i];
                     *(ComponentTransformNode *volatile *)&m60.particle.transform = p5c90;
                     *(AnimationPrograms *volatile *)&m60.particle.resource = programs;

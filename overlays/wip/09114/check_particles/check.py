@@ -204,14 +204,13 @@ if __name__ == '__main__':
         expected = tuple(BASE + x for x in (0x5f30, 0xf70, 0xd30, 0x4cd0, 0x5120, 0x5090))
         assert transforms == ([expected] if timer >= 54 else [])
 
-    # Keep the position reset and motion setup through the end of state 91.
-    start = ENTRY - BASE + 1625 * 4
-    assert orig[start:start + 94 * 4] in linked
+    # From state 80 motion through the scale call, then the joint and transform calls
+    # and the loop exit. Two address loads and the animation stores still differ.
+    for first, end in ((1604, 1743), (1745, 1751), (1753, 1791), (1805, 1819)):
+        start = ENTRY - BASE + first * 4
+        assert orig[start:start + (end - first) * 4] == linked[first * 4:end * 4], (first, end)
 
     # State 92 activates the two transforms for particle slots 5 and 6.
-    # The first scale call saves its message pointer for the two loop iterations.
-    start = ENTRY - BASE + 1731 * 4
-    assert orig[start:start + 48] in linked
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (8, 9))
     # Position nodes are 0x30 bytes apart, with the homogeneous coordinate at +0x2c.
     coordinates = (BASE + 0x502c, BASE + 0x505c)
