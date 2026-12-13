@@ -900,8 +900,9 @@ retry:
             func_01B11F30(m);
             func_002DD0B0(p4650->position, p5210->matrix[3]);
             p5210->position = p4650;
-            p4650->step = 0.35f;
-            ((Msg_w *)&m60)->p0 = p44f0;
+            /* DEBT(ORDER): Store the transition step before setting the fade object. */
+            *(volatile float *)&p4650->step = 0.35f;
+            ((volatile Msg_w *)&m60)->p0 = p44f0;
             m->w.w8 = 0xFF;
             ((Msg_p *)m)->p4 = &D_01B00FB0;
             func_01B0F810(m);
