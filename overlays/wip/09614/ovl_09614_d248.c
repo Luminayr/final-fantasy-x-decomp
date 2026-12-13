@@ -1222,6 +1222,10 @@ retry:
 
     case 92:
         if (s->timer >= 32) {
+            Rot30 *rotation;
+            u8 *animationData;
+            u8 *animationParent;
+            u8 *source;
             s32 i;
             s32 *jointIds;
             ComponentTransformNode *transform;
@@ -1232,10 +1236,14 @@ retry:
             func_01B16A10(initial);
             scale->vector[2] = 1.0f;
             jointIds = D_01B00B78;
+            rotation = D_01B00D00;
+            animationData = D_01B1D5C0;
+            animationParent = D_01B00FB0;
+            source = D_01B00D30;
+            transform = &D_01B05210[8];
             scale->vector[3] = 0.05f;
             scale->vector[1] = 1.0f;
             scale->vector[0] = 1.0f;
-            transform = &D_01B05210[8];
             for (i = 0; i < 2; i++) {
                 MsgU *command = &m60.h;
                 Node30 *position = &D_01B04DC0[12 + i];
@@ -1250,25 +1258,21 @@ retry:
                 m60.h.link.object = transform;
                 m60.h.link.position = position;
                 command->link.parent = &D_01B00F70;
-                command->link.source = D_01B00D30;
-                command->link.rotation = D_01B00D00;
+                command->link.source = source;
+                command->link.rotation = rotation;
                 m60.h.link.scale = scale;
                 func_01B18230(&command->link);
                 {
-                    void *owner = D_01B00FB0;
-                    u8 *data = D_01B1D5C0;
-                    {
-                        /* DEBT(REG): Use v0 for activation before loading the animation data address. */
-                        register int flag asm("$2") = 1;
-                        transform->state = flag;
-                    }
-                    m60.h.particle.resource = D_01B1D5EC;
-                    m60.h.particle.object = &D_01B061D0[5 + i];
-                    m60.h.particle.transform = transform;
-                    command->particle.parent = owner;
-                    command->particle.data = data;
-                    command->particle.index = 5;
+                    /* DEBT(REG): Use v0 for activation before loading the animation data address. */
+                    register int flag asm("$2") = 1;
+                    transform->state = flag;
                 }
+                m60.h.particle.resource = D_01B1D5EC;
+                m60.h.particle.object = &D_01B061D0[5 + i];
+                m60.h.particle.transform = transform;
+                command->particle.parent = animationParent;
+                command->particle.data = animationData;
+                command->particle.index = 5;
                 func_01B1B208(&command->particle);
                 jointIds++;
                 transform++;
