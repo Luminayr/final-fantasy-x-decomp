@@ -252,9 +252,8 @@ int func_0017E688(Q3Res *a, YiImage *b) {
     }
 }
 
-extern s32 _m2c_func_0017E758_D_0030ECA0 __asm__("D_0030ECA0");
 void func_0017E758(s32 arg0, s32 arg1) {
-    _m2c_func_0017E758_D_0030ECA0 = D_0030ECA4 = arg0;
+    D_0030ECA0 = D_0030ECA4 = arg0;
     D_0030ECA8 = arg1;
     D_0030ECAC = 0;
     D_0030ECB0 = 0;

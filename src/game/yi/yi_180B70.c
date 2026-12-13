@@ -387,37 +387,40 @@ int func_001812C8(void *unused, int *arg1, u32 arg2) {
     }
 }
 
-extern s32 _m2c_func_00181378_D_0030EE00 __asm__("D_0030EE00");
-/* DEBT(CAST) */
-void func_00181378(void *arg0) {
-    u8 sp[0x4090];
-    s32 *var_17;
-    s32 temp_2_2;
-    s32 temp_3;
-    s32 var_16;
-    void *temp_2;
-    void *var_18;
+extern u32 D_0030EE00[4];
 
-    func_00180B70(sp);
-    yiExecVIFpacket(sp, &_m2c_func_00181378_D_0030EE00, 4);
-    temp_2 = (*(void **)((u8 *)(arg0) + (0x68868)));
-    if (temp_2 != 0) {
-        var_18 = temp_2;
+typedef struct YiPktNode {
+    u8 pad00[0x44];
+    u8 *pkt;                /* 0x44: VIF packet, payload at +0x10 */
+    u32 qwc;                /* 0x48 */
+    struct YiPktNode *next; /* 0x4C */
+} YiPktNode; /* DEBT(NAME) */
+typedef struct { u8 pad0[0x7B8]; u32 cnt; u8 pad1[0xAC]; u8 *head; } YiConvOff;
+
+void func_00181378(u8 *arg0) {
+    YiVifCtx ctx;
+    YiPktNode *head;
+    YiPktNode *node;
+
+    func_00180B70((R2Big4000 *)&ctx);
+    yiExecVIFpacket(&ctx, D_0030EE00, 4);
+    head = (YiPktNode *)((YiConvOff *)(arg0 + 0x68000))->head;
+    if (head != 0) {
+        node = head;
         do {
-            var_17 = (*(s32 *)((u8 *)(var_18) + (0x44))) + 0x10;
-            var_16 = (*(s32 *)((u8 *)(var_18) + (0x48))) * 4;
-            if (var_16 != 0) {
-                do {
-                    temp_2_2 = yiExecVIFpacket(sp, var_17, var_16);
-                    temp_3 = temp_2_2 * 4;
-                    var_16 -= temp_2_2;
-                    var_17 = (s32 *)((u8 *)var_17 + (temp_3));
-                } while (var_16 != 0);
+            u32 *pkt = (u32 *)(node->pkt + 0x10);
+            u32 rem = node->qwc * 4;
+
+            while (rem != 0) {
+                u32 n = yiExecVIFpacket(&ctx, pkt, rem);
+
+                rem -= n;
+                pkt += n;
             }
-            var_18 = (*(void **)((u8 *)(var_18) + (0x4C)));
-        } while (var_18 != 0);
+            node = node->next;
+        } while (node != 0);
     }
-    func_00180BE8(sp);
+    func_00180BE8(&ctx);
 }
 
 typedef struct {
@@ -496,8 +499,6 @@ void func_00181428(YiOmdHdr *o) {
 typedef struct { u8 b00; s8 b01; u16 h02; u32 w04; u32 w08; u32 w0C; u32 w10; u32 w14; u64 q18; } YiOmdSub2;
 typedef struct { u8 rgba[3][4]; u16 idx[3]; u16 pad12; u16 uv[3][2]; } YiOmdTexTri;
 typedef struct { u8 rgba[3][4]; u16 idx[3]; u16 pad12; } YiOmdColTri;
-typedef struct { u8 pad0[0x7B8]; u32 cnt; u8 pad1[0xAC]; u8 *head; } YiConvOff;
-
 u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
 {
     YiVifCtx *ctx; u32 *vptr; int has_tex; u8 *vbuf; u8 *node; register u32 total_qwc __asm__("$3");
@@ -556,7 +557,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         vptr = (u32 *)(*(u8 **)(node + 0x44) + 0x10);
         rem = *(u32 *)(node + 0x48) * 4;
         sub = (YiOmdSub2 *)p;
-        n = yiExecVIFpacket((YiVifCtx *)&ctx, (u32 *)&_m2c_func_00181378_D_0030EE00, 4);
+        n = yiExecVIFpacket((YiVifCtx *)&ctx, D_0030EE00, 4);
         p += 0x20; vptr += n; dst->h10++; rem -= n;
         sub->b01 = 0x20; has_tex = 0; sub->b00 = 0; sub->h02 = 0;
         sub->w08 = 0; sub->w0C = 0; sub->w10 = 0; sub->w14 = 0;
@@ -685,7 +686,6 @@ extern YiVifCtx yiSplit_ctx __asm__("D_0030EE10");
  * short loop and padded with four nops.  Announcing the symbol with its size (what gcc itself prints at the end of
  * the file) before the function avoids that; it emits no code or data. */
 __asm__(".extern D_0030EE10, 0x4090");
-extern u32 yiSplit_pkt __asm__("D_0030EE00");
 void *yiSplit_alloc(int) __asm__("func_0017DC30");
 void yiSplit_free(void *) __asm__("func_0017DC70");
 void yiSplit_func_002DCE08(void *, void *, void *) __asm__("func_002DCE08");
@@ -878,7 +878,7 @@ int func_00181C28(void *a0, u8 *node, YiOmdHdr *dst1, YiOmdHdr *dst2, u32 *size1
     for (; node != 0; node = *(u8 **)(node + 0x54)) {
         vptr = *(u32 **)(node + 0x44);
         rem = *(u32 *)(node + 0x48) * 4;
-        n = yiExecVIFpacket(ctx, &yiSplit_pkt, 4);
+        n = yiExecVIFpacket(ctx, D_0030EE00, 4);
         subp1 = (YiOmdSub2 *)p1;
         rem -= n;
         vptr += n;
@@ -1229,7 +1229,7 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
     for (; node != 0; node = *(u8 **)(node + 0x54)) {
         vptr = *(u32 **)(node + 0x44);
         rem = *(u32 *)(node + 0x48) * 4;
-        n = yiExecVIFpacket(ctx, &yiSplit_pkt, 4);
+        n = yiExecVIFpacket(ctx, D_0030EE00, 4);
         subp = (YiOmdSub2 *)p;
         rem -= n;
         vptr += n;
