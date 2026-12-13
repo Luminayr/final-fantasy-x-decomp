@@ -546,8 +546,7 @@ retry:
             extern AnimationNode slotBase[] asm("D_01B061D0");
             /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
             register MsgU *command __asm__("$16") = &m60.h;
-            /* DEBT(REG): Use s1 as the base for both adjacent vectors. */
-            register Node30 *p4e20 asm("$17") = &D_01B04DC0[2];
+            Node30 *p4e20 = &D_01B04DC0[2];
             Node30 *p4e50 = p4e20 + 1;
             ComponentTransformNode *component = &D_01B05210[1];
             /* DEBT(REG): Preserve the local animation address in s6 through the transform. */
@@ -600,8 +599,8 @@ retry:
 
                 /* DEBT(ORDER): Activate the component between the slot and parent stores. */
                 ((volatile AnimationNodeInit *)&m60.h)->object = slot;
-                *(volatile u8 *)&component->state = active;
-                ((volatile AnimationNodeInit *)&m60.h)->parent = D_01B00FB0;
+                component->state = active;
+                m60.h.particle.parent = D_01B00FB0;
                 m60.h.particle.resource = programs;
                 command->particle.data = data;
                 m60.h.particle.transform = component;
