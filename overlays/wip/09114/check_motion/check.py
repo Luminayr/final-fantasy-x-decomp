@@ -149,7 +149,7 @@ if __name__ == "__main__":
     # State 32 prepares the blur message and initializes the fade channels.
     start = ENTRY - BASE + 564 * 4
     blur = code.index(retail[start:start + 48])
-    assert code[blur + 60:blur + 116] == retail[start + 60:start + 116]
+    assert code[blur + 60:blur + 172] == retail[start + 60:start + 172]
     # State 91 releases slots 1, 7 and 4, detaches the effect and starts motion 0xDF.
     start = ENTRY - BASE + 1643 * 4
     assert retail[start:start + 260] in code

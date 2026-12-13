@@ -644,12 +644,7 @@ retry:
             command->blur.transform = data;
             command->blur.object = &D_01B042B0;
             func_01B121D0(&command->blur);
-            initBlurFade(&D_01B042B0);
-            command->colorFade.object = &D_01B042B0;
-            m60.colorFade.scalarRate = 0.05f;
-            m60.colorFade.mode = 0;
-            command->colorFade.colorRate = 0.05f;
-            func_01B12890(&command->colorFade);
+            START_BLUR_FADE(m60, command, colorFade, &D_01B042B0, func_01B12890, 0.05f);
             s8->state = 60;
         }
         break;

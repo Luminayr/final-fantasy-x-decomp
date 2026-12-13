@@ -35,9 +35,12 @@ static inline void initBlurFade(BlurNode *node)
     __asm__("" : "+m"(node->fade));
 }
 
-/* State 62 uses the same 29-frame fade in several scene controllers.
+/* Several scene controllers use the same fade setup with different rates.
  * Keep both the stack slot and the pointer used for channel rate stores. */
-#define START_BLUR_FADE_29(slot, ptr, field, blurNode, start) { \
+#define START_BLUR_FADE_29(slot, ptr, field, blurNode, start) \
+    START_BLUR_FADE(slot, ptr, field, blurNode, start, 1.0f / 29.0f)
+
+#define START_BLUR_FADE(slot, ptr, field, blurNode, start, fadeRate) { \
     register __typeof__(ptr) fadeArg asm("$4") = (ptr); /* DEBT(REG): Set up the call argument between the first two constants. */ \
     float currentRGB = 64.0f; \
     float targetRGB = 128.0f; \
@@ -57,7 +60,7 @@ static inline void initBlurFade(BlurNode *node)
     *(volatile float *)&(blurNode)->fade.targetScalar = targetScalar; \
     /* DEBT(FAKE): Delay the rate until both scalar stores complete. */ \
     asm("" : "+f"(currentRGB) : : "$f4", "memory"); \
-    rate = 1.0f / 29.0f; \
+    rate = (fadeRate); \
     /* DEBT(ORDER): Load the rate before the volatile message and RGB stores. */ \
     asm("" : "+f"(rate) : : "memory"); \
     *(void *volatile *)&(slot).field.object = (blurNode); \
