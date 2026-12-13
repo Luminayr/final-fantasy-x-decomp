@@ -474,17 +474,21 @@ dispatch:
         func_01B0CD88(&D_01B0BC08, particle0, particle1,
                       linked0, linked1, positionEffect0);
         {
-            struct Oef2Hdr *resource = D_01B00848;
+            /* DEBT(REG): Keep the header in a1 while preparing the target and argument. */
+            register struct Oef2Hdr *resource asm("$5") = D_01B00848;
+            /* DEBT(REG): Pass the resource command in a0 before filling its last fields. */
+            register ResourceNodeInit *arg asm("$4");
             message->resource.parent = &D_01B00CF0;
             message->resource.source = &D_01B00AB0;
-            command.resource.object = &D_01B0B8C0[0];
-            command.resource.target = &D_01B09140[0];
+            arg = &message->resource;
+            /* DEBT(ORDER): Prepare the argument before storing the header pointer. */
+            asm("" : "+r"(arg));
             command.resource.resource = resource;
-            /* DEBT(ORDER): Keep the resource node live until the call argument is prepared. */
-            asm("" : "+r"(message) : "r"(&D_01B0B8C0[0]));
+            command.resource.object = &D_01B0B8C0[0];
+            command.resource.target = center;
             command.resource.index = 0;
+            func_01B1B718(arg);
         }
-        func_01B1B718(&message->resource);
         command.countdown.object = &D_01B0B8C0[0];
         command.countdown.frames = 0;
         func_01B1B6E0(&message->countdown);

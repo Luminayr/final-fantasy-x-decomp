@@ -244,8 +244,11 @@ def main():
     compiled = bytearray(raw)
     compiled[ENTRY-BASE:ENTRY-BASE+len(image)] = image
 
-    # Character transforms, both translation nodes and the linked effect setup.
-    start, stop = ENTRY - BASE + 249 * 4, ENTRY - BASE + 418 * 4
+    # Entry and dispatch through the first transform's scale store.
+    start = ENTRY - BASE
+    assert raw[start:start + 247 * 4] == compiled[start:start + 247 * 4]
+    # Translation nodes, linked effects and resource 0 through the first scale node.
+    start, stop = ENTRY - BASE + 249 * 4, ENTRY - BASE + 471 * 4
     assert raw[start:stop] == compiled[start:stop]
 
     def compare(state, timer, summon=255, scene=0):
@@ -312,10 +315,6 @@ def main():
                 (BASE + 0x1bf88, (BASE + particle, BASE + 0xd30, BASE + transform, 0x880800, BASE + 0x1e340, program)),
             ]
     print("Verified scale, transform and particle messages at frames 25 and 20")
-
-    # Initial resource call through state 10 and the first scale node setup.
-    start, stop = ENTRY - BASE + 427 * 4, ENTRY - BASE + 471 * 4
-    assert raw[start:stop] == compiled[start:stop]
 
     # State 11 finishes the scale setup and state 12 attaches both nodes.
     start = ENTRY - BASE + 474 * 4
