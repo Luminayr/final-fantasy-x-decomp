@@ -31,9 +31,6 @@ T6_Blk *func_002A0820(T6_BlkPool *p, int arg, int w, int key)
 void func_002A08D0(void) {
 }
 
-void _m2c_opu_unit_func_00295C50(void *) __asm__("func_00295C50");
-void _m2c_opu_unit_func_00295CA0(void *, void *, s32) __asm__("func_00295CA0");
-s32 _m2c_opu_unit_func_00295D58(void *, u32) __asm__("func_00295D58");
 /* DEBT(CAST) */
 void *opu_unit(void *arg0, void *arg1) {
     s32 temp_17;
@@ -47,9 +44,9 @@ void *opu_unit(void *arg0, void *arg1) {
     }
     temp_16 = arg0 + 0x300;
     temp_17 = (*(s32 *)((u8 *)(arg0) + (0x220)));
-    temp_19 = (*(s32 *)((u8 *)(arg0) + (0x320))) + (_m2c_opu_unit_func_00295D58(temp_16, (u32) ((*(u16 *)((u8 *)(arg0) + (0x21A))) & 0x3000) >> 0xC) << 8);
-    _m2c_opu_unit_func_00295C50(temp_19);
-    _m2c_opu_unit_func_00295CA0(temp_16, temp_19, temp_17);
+    temp_19 = (*(s32 *)((u8 *)(arg0) + (0x320))) + (func_00295D58(temp_16, (u32) ((*(u16 *)((u8 *)(arg0) + (0x21A))) & 0x3000) >> 0xC) << 8);
+    func_00295C50(temp_19);
+    func_00295CA0(temp_16, temp_19, temp_17);
     (*(u16 *)((u8 *)(temp_19) + (0x1A))) = (u16) (*(u16 *)((u8 *)(arg0) + (0x302)));
     temp_2 = (*(u16 *)((u8 *)(arg0) + (0x302))) + 1;
     (*(u16 *)((u8 *)(arg0) + (0x302))) = temp_2;
@@ -1023,18 +1020,16 @@ void func_002A2168(void) {
     }
 }
 
-void _m2c_func_002A21A8_yiGetBackColor(int *v) __asm__("yiGetBackColor");
-void _m2c_func_002A21A8_func_00173650(void *) __asm__("func_00173650");
 /* DEBT(CAST) */
 void func_002A21A8(void *arg0) {
     s32 sp[4];
     if (D_00703FF0.flagF == 0) {
         D_00703FF0.flagF = 1;
-        _m2c_func_002A21A8_yiGetBackColor((s32 *) D_00703FF0.buf);
+        yiGetBackColor((int *)D_00703FF0.buf);
     }
     sp[0] = (s32) (*(float *)((u8 *)(arg0) + (0)));
     sp[1] = (s32) (*(float *)((u8 *)(arg0) + (4)));
     sp[2] = (s32) (*(float *)((u8 *)(arg0) + (8)));
     sp[3] = (s32) (*(float *)((u8 *)(arg0) + (0xC)));
-    _m2c_func_002A21A8_func_00173650(sp);
+    func_00173650(sp);
 }
