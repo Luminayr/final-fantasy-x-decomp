@@ -601,25 +601,31 @@ retry:
 
     case 32:
         if (s->timer >= 90) {
-            ((Msg_p *)&m60.h)->p4 = D_01B00FB0;
+            /* DEBT(REG): Keep the parent in v0 until the offset 4 store. */
+            register u8 *parent asm("$2") = D_01B00FB0;
+            /* DEBT(REG): Hold the data address in a1 through the offset 12 store. */
+            register u8 *data asm("$5") = D_01B00D30;
+            Node30 *pos = &D_01B04DC0[0];
+            MsgU *command = &m60.h;
+            ((Msg_p *)&m60.h)->p8 = pos;
+            ((Msg_p *)command)->p4 = parent;
+            ((Msg_p *)command)->pC = data;
             ((Msg_p *)&m60.h)->p0 = &D_01B042B0;
-            ((Msg_p *)&m60.h)->p8 = &D_01B04DC0[0];
-            ((Msg_p *)&m60.h)->pC = D_01B00D30;
             func_01B111D8(&m60.h);
-            D_01B042B0.f20 = 64.0f;
-            D_01B042B0.f24 = 64.0f;
             D_01B042B0.f28 = 64.0f;
+            D_01B042B0.f24 = 64.0f;
+            D_01B042B0.f20 = 64.0f;
             D_01B042B0.f2C = 0.0f;
-            D_01B042B0.f30 = 128.0f;
-            D_01B042B0.f34 = 128.0f;
             D_01B042B0.f38 = 128.0f;
+            D_01B042B0.f34 = 128.0f;
+            D_01B042B0.f30 = 128.0f;
             D_01B042B0.f3C = 64.0f;
             D_01B042B0.f60 = 1.0f;
             D_01B042B0.f64 = 0.9f;
             ((Msg_f1 *)&m60.h)->p0 = &D_01B042B0;
             ((Msg_f1 *)&m60.h)->p4 = NULL;
-            ((Msg_f1 *)&m60.h)->f8 = 0.05f;
-            ((Msg_f1 *)&m60.h)->fC = 0.05f;
+            ((Msg_f1 *)command)->f8 = 0.05f;
+            ((Msg_f1 *)command)->fC = 0.05f;
             func_01B11898(&m60.h);
             s->state = 60;
         }
@@ -627,15 +633,19 @@ retry:
 
     case 60:
         if (s->timer >= 117) {
+            MsgU *command = &m60.h;
+
             ((Msg_p *)&m60.h)->p0 = p4a30;
-            ((Msg_p *)&m60.h)->p4 = D_01B00FB0;
+            ((Msg_p *)command)->p4 = D_01B00FB0;
             func_01B11920(&m60.h);
             {
                 float black = 0.0f;
                 ColorTransitionMessage *fade = &m60.h.color;
                 setGrayscaleTransition(p4a30, black, 255.0f, 128.0f);
-                fade->step = 0.125f;
+                /* DEBT(ORDER): Store red before loading the fade step. */
+                asm("" : "+m"(p4a30->current.r));
                 fade->transition = p4a30;
+                fade->step = 0.125f;
                 fade->repetitions = 1;
                 func_01B11B28(fade);
             }

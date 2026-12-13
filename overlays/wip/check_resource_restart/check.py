@@ -231,6 +231,30 @@ def check_pair(raw, linked, size):
     print('09614 verified both animation nodes and the state 92 timer boundary')
 
 
+def check_state32(raw, linked, size):
+    # From the color setup through the state 60 fade and into state 61.
+    start, stop = 0xd248 + 569 * 4, 0xd248 + 660 * 4
+    assert raw[start:stop] == linked[start:stop]
+    fields = (*range(0x42d0, 0x42f0, 4), 0x4310, 0x4314)
+    bits = dispatch['bits']
+    for timer in (89, 90, 91):
+        traces = [dispatch['trace'](blob, count, 32, timer, entry=BASE + 0xd248,
+                                    signals=fields, widths={0x111d8: 4, 0x11898: 4})
+                  for blob, count in ((raw, 6312), (linked, size))]
+        assert traces[0] == traces[1], timer
+        events, counters, values, *_ = traces[0]
+        if timer < 90:
+            assert not events and counters == (32, 0, 90) and values == tuple(range(400, 410))
+            continue
+        assert counters == (60, 0, timer + 1), counters
+        assert events == [
+            (BASE + 0x111d8, (BASE + 0x42b0, BASE + 0xfb0, BASE + 0x4dc0, BASE + 0xd30)),
+            (BASE + 0x11898, (BASE + 0x42b0, 0, bits(0.05), bits(0.05))),
+        ], events
+        assert values == tuple(map(bits, (64, 64, 64, 0, 128, 128, 128, 64, 1, 0.9)))
+    print('09614 verified state 32 colors and rates at frames 89 to 91')
+
+
 def check_grayscale(raw, linked, size):
     widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
               0x1a998: 6, 0x1a960: 2, 0xf720: 6}
@@ -412,6 +436,7 @@ def check_09614():
     check_transform_start(raw, linked, size)
     check_motion_reset(raw, linked, size)
     check_trail(raw, linked, size)
+    check_state32(raw, linked, size)
     check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)
     check_shutdown(raw, linked, size)
