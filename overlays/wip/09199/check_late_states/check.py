@@ -128,7 +128,7 @@ def main():
                                   (40, 0, 3)):
         observed = signals + scale_fields if state == 11 else signals
         if state == 12:
-            observed += (0x73e0, 0x73e4, 0x73e8, 0x73ec)
+            observed += (0x73e0, 0x73e4, 0x73e8, 0x73ec, 0x73bc)
         traces = [dispatch['trace'](blob, length, state, timer, entry=ENTRY,
                                     signals=observed, widths=setup)
                   for blob, length in ((raw, 6032), (linked, size))]
@@ -145,10 +145,16 @@ def main():
                                             (0x77b0, 0xcf0, 0xab0, 0x7130, 0x7750, 0x7270))]
                 assert scale == tuple(map(bits, (1, 1, 1, 0.08000000566244125)))
         if state == 12:
-            scale = traces[0][2][-4:]
+            scale = traces[0][2][-5:-1]
+            position_w = traces[0][2][-1]
+            transforms = [args for fn, args in traces[0][0] if fn == BASE + 0x16d98]
             if timer == 52:
                 assert scale == (404, 405, 406, 407)
+                assert position_w == 408 and not transforms
             else:
+                assert position_w == bits(1.0)
+                assert transforms == [tuple(BASE + addr for addr in
+                                            (0x7cf0, 0xcf0, 0xab0, 0x7390, 0x7750, 0x73c0))]
                 assert scale == tuple(map(bits, (1, 1, 1, 0.05)))
                 nodes = [args for fn, args in traces[0][0] if fn == BASE + 0x15578]
                 assert nodes == [(BASE + 0x73c0, BASE + 0xcf0), (BASE + 0x7390, BASE + 0xcf0)]

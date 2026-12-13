@@ -59,6 +59,8 @@ extern P5Chr D_01B06FF0;
 extern P5Chr D_01B07090;
 extern SceneTranslation D_01B07130[2];
 extern P6Node30 D_01B07270[9];
+/* Separate relocation for the W store to D_01B07270[6]. */
+extern P6Node30 D_01B07390;
 extern u8 D_01B07750[];
 extern ComponentTransformNode D_01B077B0[6];
 extern AnimationNode D_01B08CB0[6];
@@ -431,13 +433,23 @@ retry:
             m50.bonePosition.bone = D_01B00854;
             m50.bonePosition.position = &p7390->v.x;
             func_01B11618(&m->bonePosition);
-            m50.transform.object = p7cf0;
-            m->transform.componentData = &D_01B00AB0;
-            p7390->v.w = 1.0f;
-            m50.transform.parent = &D_01B00CF0;
-            m50.transform.position = p7390;
-            m50.transform.rotation = D_01B07750;
-            m50.transform.scale = p73c0;
+            {
+                /* DEBT(REG): Use a0 for W before passing the transform message. */
+                register P6Node30 *node asm("$4") = &D_01B07390;
+                /* DEBT(REG): Reuse v0 for rotation once component data has been stored. */
+                register u8 *rotation asm("$2");
+                m50.transform.object = p7cf0;
+                m->transform.componentData = &D_01B00AB0;
+                /* DEBT(ORDER): Compute the W address independently of the position slot. */
+                asm("" : "+r"(node));
+                node->v.w = 1.0f;
+                /* DEBT(ORDER): Write the parent after setting W. */
+                *(void *volatile *)&m->transform.parent = &D_01B00CF0;
+                m50.transform.position = p7390;
+                rotation = D_01B07750;
+                m50.transform.rotation = rotation;
+                m50.transform.scale = p73c0;
+            }
             func_01B16D98(&m->transform);
             setup_animation(&m50, m, p90b0, p7cf0, 8);
             func_01B19D70(&m->animation);
