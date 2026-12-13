@@ -261,9 +261,20 @@ if __name__ == '__main__':
     assert retail[0] == [(bind, 96, (BASE + 0x4af0, BASE + 0x4f90))]
     assert retail[2] == 81
     assert retail[-1] == (800, 0, *struct.unpack('<II', struct.pack('<ff', -59, 162)))
+    # States 101 and 102 share two exits into the matched controller tail.
+    # Allow the block to move, but require both branches to reach the same targets.
+    start = ENTRY - BASE + 1448 * 4
+    expected = orig[start:start + 109 * 4]
+    offset = linked.index(expected[:28 * 4])
+    for i, (word,) in enumerate(struct.iter_unpack('<I', expected), 1448):
+        pc = offset + (i - 1448) * 4
+        actual, = struct.unpack_from('<I', linked, pc)
+        if i in (1479, 1482):
+            assert actual >> 16 == word >> 16
+            assert pc + 4 + 4 * (actual & 0xffff) == 4 * (i + 1 + (word & 0xffff))
+        else:
+            assert actual == word, i
     # State 102 starts the emitter, fades to black and starts resource 3.
-    start = ENTRY - BASE + 1490 * 4
-    assert orig[start:start + 67 * 4] in linked
     emitter = BASE + 0x6ad0
     slots = (emitter + 0x60, emitter + 0x64)
     # Both capacity and stride must clear their half of the same stack word.

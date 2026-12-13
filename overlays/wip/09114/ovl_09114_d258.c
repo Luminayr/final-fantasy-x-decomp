@@ -1362,10 +1362,6 @@ retry:
             ResourceNode *effect;
             /* DEBT(REG): Hold the parent in v0 while preparing the two vectors. */
             register P6Node *owner asm("$2") = &D_01B00FB0;
-            /* DEBT(ORDER): Materialize the transform and message before storing the emitter. */
-            asm("" : : "r"(p5600), "r"(command));
-            /* DEBT(ORDER): Start a new lifetime for the parent slot before the emitter address load. */
-            asm("" : "=m"(command->emitter.parent));
             /* DEBT(ORDER): Publish the parent before the vector pointers. */
             ((volatile Msg60 *)command)->emitter.parent = owner;
             velocity = p5600->matrix[2];
