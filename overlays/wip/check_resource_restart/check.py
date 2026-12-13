@@ -332,6 +332,20 @@ def check_trail(raw, linked, size):
 
 
 def check_motion_reset(raw, linked, size):
+    obj = dispatch['OBJ']
+    traces = [dispatch['trace'](blob, count, 71, 34, entry=BASE + 0xd248,
+                                signals=(), widths={0x12810: 2, 0x12730: 2},
+                                observed_words=(obj + 0x1c, obj + 0x20))
+              for blob, count in ((raw, 6312), (linked, size))]
+    assert traces[0] == traces[1]
+    events, counters, *_ = traces[0]
+    assert events == [(BASE + 0x12810, (BASE + 0x4b90, 0)),
+                      (BASE + 0x12730, (BASE + 0x4b90, 1))]
+    assert counters == (72, 0, 35)
+    assert traces[0][-2:] == tuple(map(dispatch['bits'], (1, 0.01)))
+    print('09614 verified state 71 character flag and motion steps')
+
+
     # State 80 motion update through the state 91 character motion call.
     start, stop = 0xd248 + 1148 * 4, 0xd248 + 1233 * 4
     assert raw[start:stop] == linked[start:stop]

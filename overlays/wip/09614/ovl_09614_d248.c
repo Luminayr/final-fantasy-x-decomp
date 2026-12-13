@@ -852,12 +852,19 @@ retry:
         break;
 
     case 71:
-        ((Msg_p *)&m60.h)->p0 = p4b90;
         ((Msg_p *)&m60.h)->p4 = NULL;
+        ((Msg_p *)&m60.h)->p0 = p4b90;
         func_01B12810(&m60.h);
-        ((EffectFlagMessage *)&m60.h)->object = p4b90;
-        ((EffectFlagMessage *)&m60.h)->flag = 1;
-        func_01B12730(&m60.h.flagMessage);
+        {
+            EffectFlagMessage *msg = &m60.h.flagMessage;
+            /* DEBT(REG): Keep the enable flag in v1 while loading the character address. */
+            register int flag asm("$3") = 1;
+            /* DEBT(ORDER): Prepare the flag message pointer before storing its object. */
+            asm("" : "+r"(msg));
+            m60.h.flagMessage.object = p4b90;
+            msg->flag = flag;
+            func_01B12730(msg);
+        }
         s->zStep = 1.0f;
         s->yStep = 0.01f;
         s->state++;
@@ -1005,21 +1012,25 @@ retry:
     }
 
     case 80: {
-        /* DEBT(REG): Pass the vector message in a0 before resetting the rotation. */
-        register MsgU *msg asm("$4") = &m60.h;
-        ((Msg_p *)&m60.h)->p4 = p4f70->vector;
+        MsgU *msg = &m60.h;
+        float *vec = p4f70->vector;
+        ((Msg_p *)&m60.h)->p4 = vec;
+        /* DEBT(ORDER): Keep the vector live until the character pointer is prepared. */
+        asm("" : : "r"(vec));
         ((Msg_p *)&m60.h)->p0 = p4af0;
         func_01B12E30(msg);
         {
             Rot30 *rot;
             /* DEBT(REG): Keep the controller state in v0 during the rotation reset. */
             register int next asm("$2") = 800;
+            /* DEBT(REG): Use v1 for the controller address in the state store. */
+            register SceneControllerState *controller asm("$3") = &D_01B0ACA8;
+            controller->state = next;
             rot = &D_01B051B0;
             /* DEBT(ORDER): Materialize the rotation address before clearing its first angle. */
-            asm("" : : "r"(rot));
+            asm("" : : "r"(rot), "r"(p4f70));
             rot->w20 = 0;
             p4f70->vector[1] -= 60.0f;
-            D_01B0ACA8.state = next;
             p4f70->vector[2] += 160.0f;
             s->timer = 0;
             s->state++;
