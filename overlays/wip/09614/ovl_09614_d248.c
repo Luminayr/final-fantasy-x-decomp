@@ -1186,19 +1186,26 @@ retry:
             /* DEBT(REG): Use v1 for the rotation reset after loading the character ID. */
             register Rot30 *rotation asm("$3");
             /* DEBT(REG): Keep the position node in v0 through the four vector stores. */
-            register Node30 *n asm("$2") = &D_01B04DC0[9];
+            register Node30 *n asm("$2");
+            float z;
             /* DEBT(REG): Keep X in f1 while f0 holds Z. */
             register float x asm("$f1") = -10.0f;
             actor = D_01B00B84;
-            /* DEBT(ORDER): Prepare the position and actor before assigning v1
+            /* DEBT(ORDER): Start the character ID load before materializing X. */
+            asm("" : "+r"(actor));
+            /* DEBT(ORDER): Reserve v0 for the position after X so v1 loads the ID. */
+            asm("" : "+f"(x) : : "$2");
+            z = -60.0f;
+            n = &D_01B04DC0[9];
+            /* DEBT(ORDER): Prepare the position, Z and actor before assigning v1
              * to the rotation and a1 to the motion number. */
-            asm("" : "+r"(actor) : "r"(n) : "$3", "$5");
+            asm("" : "+r"(actor) : "r"(n), "f"(z) : "$3", "$5");
             rotation = &D_01B051B0;
             /* DEBT(ORDER): Finish forming the rotation address before the vector stores. */
             asm("" : "+r"(rotation) : : "memory");
             n->vector[0] = x;
             n->vector[1] = 0.0f;
-            n->vector[2] = -60.0f;
+            n->vector[2] = z;
             n->vector[3] = 1.0f;
             rotation->w20 = 0;
             func_001CE050(actor, 0xB3);
