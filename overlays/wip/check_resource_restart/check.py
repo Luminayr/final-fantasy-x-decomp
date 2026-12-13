@@ -456,8 +456,8 @@ def check_transform_start(raw, linked, size):
 
 
 def check_shutdown(raw, linked, size):
-    # State 94 resource setup tail through the shared epilogue.
-    start = 0xd248 + 1426 * 4
+    # State 94 animation call and resource setup through the shared epilogue.
+    start = 0xd248 + 1411 * 4
     assert size == 6312
     assert raw[start:0xd248 + size] == linked[start:0xd248 + size]
     widths = {fn: 1 for fn in (0x1b360, 0x1b258, 0xf188, 0xf0a0, 0x11830, 0x11260,

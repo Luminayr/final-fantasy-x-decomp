@@ -1099,7 +1099,6 @@ retry:
     case 92:
         if (s->timer >= 32) {
             s32 i;
-            /* DEBT(REG): Keep the shared scale node in s4 across both joint queries. */
             register Node30 *p4f40 asm("$20") = &D_01B04DC0[8];
             const s32 *joint;
             MsgU *command = &m60.h;
@@ -1186,7 +1185,8 @@ retry:
             ComponentTransformNode *component = &D_01B05210[0];
             Node30 *scale = &D_01B04DC0[1];
             ResourceNode *node;
-            struct Oef2Hdr *resource;
+            /* DEBT(REG): Keep the header in a2 while v0 supplies the parent. */
+            register struct Oef2Hdr *resource asm("$6");
             component->position = &p4cd0->node;
             scale->vector[0] = 1.0f;
             scale->vector[1] = 1.0f;
@@ -1201,13 +1201,19 @@ retry:
             ((AnimationNodeInit *)command)->index = 8;
             func_01B1B208(&command->particle);
             node = &D_01B0AB50[4];
-            resource = D_01B00960;
-            ((ResourceNodeInit *)&m60.h)->source = component;
-            ((ResourceNodeInit *)command)->parent = &D_01B00F70;
-            ((ResourceNodeInit *)command)->target = D_01B00CA0;
-            ((ResourceNodeInit *)&m60.h)->resource = resource;
-            ((ResourceNodeInit *)command)->index = 4;
-            ((ResourceNodeInit *)&m60.h)->object = node;
+            {
+                /* DEBT(REG): Hold index 4 in a1 through the header store. */
+                register int index asm("$5") = 4;
+                /* DEBT(REG): Reuse v1 for the target after loading the header. */
+                register void *target asm("$3") = D_01B00CA0;
+                resource = D_01B00960;
+                ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+                ((ResourceNodeInit *)&m60.h)->source = component;
+                ((ResourceNodeInit *)command)->target = target;
+                ((ResourceNodeInit *)&m60.h)->resource = resource;
+                ((ResourceNodeInit *)command)->index = index;
+                ((ResourceNodeInit *)&m60.h)->object = node;
+            }
             func_01B1A998(&command->a9);
             m60.h.countdown.object = node;
             m60.h.countdown.frames = 0;
