@@ -743,8 +743,8 @@ retry:
                 }
                 func_01B1B208(&command->particle);
                 trail->pE0 = D_01B009C0;
-                ((Msg_w1 *)command)->p0 = trail;
                 ((Msg_w1 *)command)->w4 = 0x21;
+                ((Msg_w1 *)command)->p0 = trail;
                 func_01B1B128(command);
                 {
                     Rot30 *rotation = D_01B05120;
@@ -782,9 +782,10 @@ retry:
     case 62:
         if (s->timer >= 8) {
             {
+                float white = 255.0f;
                 float black = 0.0f;
                 ColorTransitionMessage *fade = &m60.h.color;
-                setGrayscaleTransition(p4a30, 255.0f, black, 128.0f);
+                setGrayscaleTransition(p4a30, white, black, 128.0f);
                 fade->transition = p4a30;
                 fade->step = 0.05f;
                 fade->repetitions = 1;
@@ -794,13 +795,15 @@ retry:
             func_01B111B8(&m90);
             {
                 MsgU *command = &m60.h;
-                /* DEBT(REG): Keep the header in a3 across the parent and source stores. */
+                /* DEBT(REG): Hold the header in a3 across the parent and source stores. */
                 register struct Oef2Hdr *resource asm("$7") = D_01B00960;
-                /* DEBT(REG): Use v1 for the source address so v0 can hold the parent. */
-                register u8 *source asm("$3") = D_01B00D30;
-                P6Node *parent = &D_01B00F70;
-                SceneTranslation *target = &D_01B04C80[0];
-                int index = 2;
+                u8 *source = D_01B00D30;
+                /* DEBT(REG): Reuse v0 for the parent after loading the header. */
+                register P6Node *parent asm("$2") = &D_01B00F70;
+                /* DEBT(REG): Keep the translation address in a1 through the target store. */
+                register SceneTranslation *target asm("$5") = &D_01B04C80[0];
+                /* DEBT(REG): Reserve a2 for the resource index while filling the message. */
+                register int index asm("$6") = 2;
                 ((ResourceNodeInit *)command)->parent = parent;
                 ((ResourceNodeInit *)command)->source = source;
                 ((ResourceNodeInit *)&m60.h)->target = target;

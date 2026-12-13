@@ -256,6 +256,9 @@ def check_state32(raw, linked, size):
 
 
 def check_grayscale(raw, linked, size):
+    # From the last trail launch through the state 62 fade and resource setup.
+    start, stop = 0xd248 + 785 * 4, 0xd248 + 883 * 4
+    assert raw[start:stop] == linked[start:stop]
     widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
               0x1a998: 6, 0x1a960: 2, 0xf720: 6}
     channels = tuple(range(0x4a50, 0x4a70, 4))
@@ -285,6 +288,9 @@ def check_grayscale(raw, linked, size):
 
 
 def check_trail(raw, linked, size):
+    # Trail data and command 0x21 immediately after the first launch.
+    start, stop = 0xd248 + 744 * 4, 0xd248 + 756 * 4
+    assert raw[start:stop] == linked[start:stop]
     widths = {0x19ae8: 5, 0x16ee0: 3, 0xf038: 3, 0x16a10: 2, 0x17578: 2,
               0x18230: 6, 0x1b208: 6, 0x1b128: 2, 0x182b8: 2}
     for timer in (6, 7, 8):
@@ -296,16 +302,18 @@ def check_trail(raw, linked, size):
             scene[0x54a4:0x54a8] = (BASE + 0x4e50).to_bytes(4, 'little')
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 61, timer, entry=BASE + 0xd248,
-                                            signals=(0x4960, 0x4964, 0x4d00, 0x4d04, 0x4d08), widths=widths,
+                                            signals=(0x4960, 0x4964, 0x4d00, 0x4d04, 0x4d08, 0x65b0), widths=widths,
                                             observed_words=(BASE + 0x59ec, BASE + 0x54a0,
                                                             BASE + 0x54a8, BASE + 0x4e7c)))
         assert traces[0] == traces[1], timer
         events, (state, _, _), fields, *_ = traces[0]
         if timer < 7:
-            assert not events and state == 61 and fields == tuple(range(400, 405))
+            assert not events and state == 61 and fields == tuple(range(400, 406))
             continue
         assert fields[:2] == (0x880900, 0x72), fields
-        assert fields[2:] == tuple(map(dispatch['bits'], (0.5, 5, 0)))
+        assert fields[2:5] == tuple(map(dispatch['bits'], (0.5, 5, 0)))
+        assert fields[5] == BASE + 0x9c0
+        assert (BASE + 0x1b128, (BASE + 0x64d0, 0x21)) in events
         assert events[1:3] == [
             (BASE + 0x16ee0, (BASE + 0x4cd0, BASE + 0xf70, BASE + 0x4810)),
             (BASE + 0xf038, (BASE + 0x44f0, BASE + 0xfb0, 255)),
