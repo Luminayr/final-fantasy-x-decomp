@@ -778,28 +778,34 @@ retry:
                 ((Msg_w1 *)command)->p0 = trail;
                 func_01B1B128(command);
                 {
-                    Rot30 *rotation = D_01B05120;
+                    /* DEBT(REG): Use a0 for rotation before passing the message in it. */
+                    register Rot30 *rotation asm("$4") = D_01B05120;
                     void *position = &D_01B04C80[0].node;
-                    P6Node30 *scale = (P6Node30 *)p5360->scale;
+                    /* DEBT(REG): Keep the scale pointer in v1 until the width store. */
+                    register P6Node30 *scale asm("$3") = (P6Node30 *)p5360->scale;
 
-                    /* DEBT(ORDER): Order the scale and rotation stores before reading the flag. */
+                    p5360->rotation = rotation;
+                    /* DEBT(ORDER): Keep the width store between address setup and the position store. */
+                    asm("" : "+m"(scale->v.w));
                     *(volatile float *)&scale->v.w = 0.126f;
                     ((Msg_b1 *)&m60.h)->p0 = p5360;
-                    *(void *volatile *)&p5360->rotation = rotation;
-                    ((Msg_b1 *)&m60.h)->b5 = *(volatile u8 *)&D_01B00F6C;
-                    p5360->position = position;
+                    ((volatile ComponentTransformNode *)p5360)->position = position;
+                    {
+                        /* DEBT(REG): Reuse v1 for the flag byte in the call delay slot. */
+                        register u8 flag asm("$3") = *(volatile u8 *)&D_01B00F6C;
+                        ((Msg_b1 *)&m60.h)->b5 = flag;
+                    }
                 }
                 func_01B182B8(command);
                 {
-                    AnimationPrograms *programs = D_01B1D5EC;
+                    /* DEBT(ORDER): Read the program table before publishing the animation slot. */
+                    AnimationPrograms *programs = *(AnimationPrograms *volatile *)&D_01B1D5EC;
                     int index = 4;
 
-                    m60.h.particle.resource = programs;
-                    m60.h.particle.object = last;
+                    ((volatile AnimationNodeInit *)&m60.h)->object = last;
                     command->particle.parent = D_01B00FB0;
-                    /* DEBT(ORDER): Keep the table live through the parent store. */
-                    asm("" : : "r"(programs));
                     m60.h.particle.transform = p5360;
+                    m60.h.particle.resource = programs;
                     command->particle.data = D_01B1D5C0;
                     command->particle.index = index;
                 }

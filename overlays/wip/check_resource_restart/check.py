@@ -290,7 +290,7 @@ def check_grayscale(raw, linked, size):
     start, stop = 0xd248 + 1049 * 4, 0xd248 + 1132 * 4
     assert raw[start:stop] == linked[start:stop]
     # From the last trail launch through the state 62 fade and resource setup.
-    start, stop = 0xd248 + 785 * 4, 0xd248 + 883 * 4
+    start, stop = 0xd248 + 776 * 4, 0xd248 + 883 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
               0x1a998: 6, 0x1a960: 2, 0xf720: 6}
@@ -324,8 +324,8 @@ def check_trail(raw, linked, size):
     # Joint and character stores through the translation call and the 0.5f constant.
     start, stop = 0xd248 + 663 * 4, 0xd248 + 675 * 4
     assert raw[start:stop] == linked[start:stop]
-    # Trail data and command 0x21 immediately after the first launch.
-    start, stop = 0xd248 + 744 * 4, 0xd248 + 756 * 4
+    # Trail data through the scale and position address setup.
+    start, stop = 0xd248 + 744 * 4, 0xd248 + 763 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x19ae8: 5, 0x16ee0: 3, 0xf038: 3, 0x16a10: 2, 0x17578: 2,
               0x18230: 6, 0x1b208: 6, 0x1b128: 2, 0x182b8: 2}
@@ -334,6 +334,8 @@ def check_trail(raw, linked, size):
         for blob, count in ((raw, 6312), (linked, size)):
             scene = bytearray(blob)
             scene[0x4be8:0x4bec] = (0x880900).to_bytes(4, "little")
+            flag = 0x85 if timer == 7 else 0x42
+            scene[0xf6c] = flag
             # Supply the earlier transform's scale node and a nonzero program table.
             scene[0x54a4:0x54a8] = (BASE + 0x4e50).to_bytes(4, 'little')
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
@@ -354,6 +356,8 @@ def check_trail(raw, linked, size):
             (BASE + 0x16ee0, (BASE + 0x4cd0, BASE + 0xf70, BASE + 0x4810)),
             (BASE + 0xf038, (BASE + 0x44f0, BASE + 0xfb0, 255)),
         ]
+        # Only byte 5 changes after the preceding 0x21 command.
+        assert (BASE + 0x182b8, (BASE + 0x5360, (flag << 8) | 0x21)) in events
         active, position, rotation, scale_w = traces[0][-4:]
         assert state == 62 and (active & 0xff) == 1
         assert (position, rotation) == (BASE + 0x4c80, BASE + 0x5120)
