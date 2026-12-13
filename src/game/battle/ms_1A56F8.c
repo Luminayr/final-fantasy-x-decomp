@@ -787,7 +787,7 @@ void func_001A6FA0(int h, int which, float x, float y, float z)
 
 void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other)
 {
-    u16 *ids = (u16 *)other->pad_0C; /* DEBT(CAST): two actor ids at 0x0C, see MsCameraSetAct */
+    u16 *ids = other->actorIds;
     float sum = 0.0f;
     int n = 0;
     int i;
@@ -993,8 +993,8 @@ void MsCameraSetAct(int h, int which, int a2, int a3, void *v) {
         record = &D_00314870[h & 0xFF].rec[which];
         area = &record->area[(h & 0xFF00) >> 8];
         area->b02 = 3;
-        ((s16 *)area->pad_0C)[0] = a2;
-        ((s16 *)area->pad_0C)[1] = a3;
+        area->actorIds[0] = a2;
+        area->actorIds[1] = a3;
         area->b07 = 0;
         area->b00 = 0;
         MMI_COPY_LQ_T0(area->v30, v);
@@ -1020,7 +1020,7 @@ void func_001A7A58(Unk317120Rec *rec, R2Area *area) {
     for (i = 3; i >= 0; i--) {
         *p-- = 0.0f;
     }
-    ids = (u16 *)area->pad_0C;
+    ids = area->actorIds;
     for (i = 0; i < 2; i++, ids++) {
         if (*ids != 0xFFFF) {
             func_00142FF0(*ids, &pos[0], &pos[1], &pos[2]);

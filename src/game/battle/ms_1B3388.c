@@ -263,20 +263,19 @@ typedef struct Bw1B38E8 {
 void func_001B38E8(int arg0)
 {
     u8 *p = ((Bw1B38E8 *)&D_003172F0)->pC0; /* DEBT(CAST): D_003172F0 fields at +0xC0, +0xE0, +0x151E */
-    register int n __asm__("$5") = *(s8 *)(p + 1); /* DEBT(REG): a1/a2 swap between n and i */
+    int n = *(s8 *)(p + 1);
     int first = -1;
     int last = -1;
-    int i;
     int idx;
 
-    for (i = 0; i < n; i++, p += 0x20) {
+    for (idx = 0; idx < n; idx++, p += 0x20) {
         if (*(s8 *)(p + 4) == arg0) {
             if (first < 0) {
-                first = i;
+                first = idx;
             }
         } else {
             if (first >= 0) {
-                last = i;
+                last = idx;
             }
         }
     }
@@ -284,7 +283,7 @@ void func_001B38E8(int arg0)
         first = 0;
     }
     if (last < 0) {
-        last = i;
+        last = idx;
     }
     idx = first + func_001ACEA0() % (last - first);
     ((Bw1B38E8 *)&D_003172F0)->b151E = idx + 1;
@@ -506,15 +505,13 @@ void MsSetChrPosAfterSummon(int summoner)
 
     for (i = 0; i < 7; i++) {
         u8 id = D_003192B5[i];
-        s32 w4;
 
         if (id == 0xFF) {
             continue;
         }
         chr = MsGetChr(id);
         msSetEndDir(chr);
-        w4 = *(s32 *)((u8 *)chr + 4); /* DEBT(CAST): chr id field */
-        switch (w4) {
+        switch (chr->f04) {
         case 0x3001:
         case 0x3002:
         case 0x3003:

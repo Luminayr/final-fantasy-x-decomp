@@ -182,8 +182,20 @@ typedef struct ScriptIoWork {
     int buffer;
 } ScriptIoWork;
 
-/* DEBT(NAME): allocation flag at +0x24 controls whether the slot context is freed. */
-typedef struct SlotTaskContext { u8 pad0[0x24]; int owned; } SlotTaskContext;
+/* Word view of SaTaskGroup. The first three words hold the slot callbacks. */
+typedef struct SlotTaskContext {
+    s32 enter;
+    s32 leave;
+    s32 call;
+    s32 stack;
+    s32 work;
+    s32 work2;
+    s32 n;
+    s32 count;
+    s32 group;
+    s32 owned;
+} SlotTaskContext;
+
 extern SlotTaskContext *D_00597E38[8];
 
 #endif
