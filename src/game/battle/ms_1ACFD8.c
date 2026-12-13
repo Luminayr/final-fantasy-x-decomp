@@ -1,6 +1,5 @@
 /* tu_179 0x1acfd8-0x1af9e8: low; ~Ms (config/tu_map.tsv) */
 #define MsBattleFree _hdr_MsBattleFree
-#define MsBtlListEncount _hdr_MsBtlListEncount
 #define MsSetCountryName _hdr_MsSetCountryName
 #define func_002D9868 _hdr_func_002D9868
 #define func_002D9880 _hdr_func_002D9880
@@ -13,14 +12,12 @@
 #include "ffx/u2.h"
 #include "ffx/g2.h"
 #undef MsBattleFree
-#undef MsBtlListEncount
 #undef MsSetCountryName
 #undef func_002D9868
 #undef func_002D9880
 #undef func_002D97C8
 
 int MsBtlListFieldNum(int a);
-u8 *MsBtlListEncount(int a);
 u8 *func_001B3448(int a, int b);
 int func_002D9868(void);
 int func_002D9880(void);

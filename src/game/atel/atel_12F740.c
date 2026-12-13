@@ -2129,26 +2129,16 @@ int func_00133B98(void) {
     return func_00173190();
 }
 
-float _m2c_func_00133BB8_AtelPopStackFloat(s32, s32) __asm__("AtelPopStackFloat");
-s32 _m2c_func_00133BB8_AtelPopStackInteger() __asm__("AtelPopStackInteger");
-s32 _m2c_func_00133BB8_func_001731C0(s32, float, float, float) __asm__("func_001731C0");
-/* DEBT(FAKE) */
-s32 func_00133BB8(s32 arg0, s32 arg1, s32 arg2) {
-    float temp_f20;
-    float temp_f21;
-    float temp_f0;
-    register float f13 __asm__("$f13");
-    float f14;
-    s32 temp_18;
+int func_00133BB8(Actor *a, void *op, ScriptCtx *ctx) {
+    int id = AtelPopStackInteger(a, ctx);
+    float z = AtelPopStackFloat(a, ctx);
+    float y = AtelPopStackFloat(a, ctx);
+    float x = AtelPopStackFloat(a, ctx);
+    register float fy __asm__("$f13") = y; /* DEBT(FAKE): y/z are moved to the argument registers before id */
+    float fz = z;
 
-    temp_18 = _m2c_func_00133BB8_AtelPopStackInteger(arg0, arg2);
-    temp_f21 = _m2c_func_00133BB8_AtelPopStackFloat(arg0, arg2);
-    temp_f20 = _m2c_func_00133BB8_AtelPopStackFloat(arg0, arg2);
-    temp_f0 = _m2c_func_00133BB8_AtelPopStackFloat(arg0, arg2);
-    f13 = temp_f20;
-    f14 = temp_f21;
-    __asm__ volatile("" : "+f"(f13), "+f"(f14));
-    return _m2c_func_00133BB8_func_001731C0(temp_18, temp_f0, f13, f14);
+    __asm__ volatile("" : "+f"(fy), "+f"(fz));
+    return func_001731C0(id, x, fy, fz);
 }
 
 int func_00133C48(void) {

@@ -1105,23 +1105,19 @@ void func_002D0928(u_long128 *d, u_long128 *s)
 void func_002D0938(void) {
 }
 
-void _m2c_func_002D0940_op_oef2_clut_load(int *p, int a) __asm__("op_oef2_clut_load");
-void _m2c_func_002D0940_op_oef2_texture_load(int *p, int a) __asm__("op_oef2_texture_load");
-extern s32 _m2c_func_002D0940_D_00518D40 __asm__("D_00518D40");
-extern s32 _m2c_func_002D0940_D_00703FF3 __asm__("D_00703FF3");
-void func_002D0940(void) {
-    s32 var_16;
-    s32 base;
+extern u8 D_00518D40[];
 
-    if ((u8) _m2c_func_002D0940_D_00703FF3 != 0) {
-        var_16 = 0;
-        base = (s32) &_m2c_func_002D0940_D_00518D40;
-        op_oef2_set2((void *)base);
-        do {
-            _m2c_func_002D0940_op_oef2_texture_load(op_oef2_a_get(base, 2, var_16), 1);
-            _m2c_func_002D0940_op_oef2_clut_load(op_oef2_a_get(base, 3, var_16), 1);
-            var_16 += 1;
-        } while (var_16 < 6);
+void func_002D0940(void) {
+    u8 *base;
+    int i;
+
+    if (D_00703FF0.b[3] != 0) {
+        base = D_00518D40;
+        op_oef2_set2(base);
+        for (i = 0; i < 6; i++) {
+            op_oef2_texture_load(op_oef2_a_get((int)base, 2, i), 1);
+            op_oef2_clut_load(op_oef2_a_get((int)base, 3, i), 1);
+        }
     }
 }
 

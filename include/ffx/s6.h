@@ -98,7 +98,7 @@ extern u8 D_006A3970[];
 extern u8 D_006A3A30[];
 extern T6_LtCam D_006A3930[];
 int _pppRunPart(void *a, int b);
-void pppSetMatrix(void);
+void pppSetMatrix(void *mng);
 
 u8 *func_001F3B60(void *a, int b, int c, int d, int e, int f, int g, int h, int i);
 

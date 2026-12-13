@@ -477,45 +477,38 @@ char *func_001392C8(char *p) {
     return r;
 }
 
-s32 _m2c_func_00139308_func_00139298(s32 *, s32, s32) __asm__("func_00139298");
-s32 *_m2c_func_00139308_func_001392C8(s8 *) __asm__("func_001392C8");
-/* DEBT(CAST) */
-void func_00139308(s32 arg0, s32 arg1, s32 arg2) {
-    s32 *var_16;
-    s32 temp_19;
-    s32 var_4;
-    s32 var_5;
-    s8 *temp_4;
-    void *temp_2_2;
-    s32 cnt;
+void func_00139308(int unused, int key, int key2) {
+    int *tbl;
+    u16 *e;
+    int old;
+    int i;
+    int j;
+    int n;
 
     if (MsBattleCheck() == 0) {
-        var_16 = 0;
-        temp_19 = AtelChangeCurrentCtrl(0);
-        temp_4 = D_0058E3D8->p48;
-        if (temp_4 != 0) {
-            var_16 = _m2c_func_00139308_func_001392C8(temp_4);
+        tbl = 0;
+        old = AtelChangeCurrentCtrl(0);
+        if (D_0058E3D8->p48 != 0) {
+            tbl = (int *)func_001392C8(D_0058E3D8->p48);
         }
-        if (var_16 != 0) {
-            var_4 = _m2c_func_00139308_func_00139298(var_16, arg1, arg2);
-            cnt = *var_16;
-            if (var_4 >= 0) {
-                var_5 = var_4 + 1;
-                do {
-                    if (var_5 >= cnt) {
-                        var_4 = -1;
-                    } else {
-                        temp_2_2 = ((s32 *)((u8 *)var_16 + (((var_5 * 8) + 4))));
-                        var_4 = -1;
-                        if ((*(u16 *)((u8 *)(temp_2_2) + (0))) == arg1) {
-                            var_4 = (((*(u16 *)((u8 *)(temp_2_2) + (2))) ^ arg2) == 0) ? var_5 : -1;
-                        }
+        if (tbl != 0) {
+            i = func_00139298((char *)tbl, key, key2);
+            n = tbl[0];
+            while (i >= 0) {
+                j = i + 1;
+                if (j >= n) {
+                    i = -1;
+                } else {
+                    /* entries of two words (u16 key, u16 key2, value) follow the count */
+                    e = (u16 *)&tbl[j * 2 + 1];
+                    i = -1;
+                    if (e[0] == key && e[1] == key2) {
+                        i = j;
                     }
-                    var_5 = var_4 + 1;
-                } while (var_4 >= 0);
+                }
             }
         }
-        AtelSetCurrentCtrl(temp_19);
+        AtelSetCurrentCtrl(old);
     }
 }
 
@@ -530,35 +523,22 @@ char *func_00139400(char *p) {
     return D_0030B900;
 }
 
-s32 _m2c_func_00139440_AtelChangeCurrentCtrl(s32) __asm__("AtelChangeCurrentCtrl");
-void _m2c_func_00139440_AtelSetCurrentCtrl(s32) __asm__("AtelSetCurrentCtrl");
-u16 *_m2c_func_00139440_func_00139400(s32) __asm__("func_00139400");
-extern u16 _m2c_func_00139440_D_0030B900 __asm__("D_0030B900");
-extern void *_m2c_func_00139440_D_0058E3D8 __asm__("D_0058E3D8");
-/* DEBT(CAST) */
-u16 *func_00139440(s32 arg0) {
-    s32 temp_17;
-    s32 temp_4;
-    u16 *var_16;
-    s32 var_2;
+u16 *func_00139440(int dump) {
+    int old = AtelChangeCurrentCtrl(0);
+    u16 *tbl;
+    int n;
 
-    temp_17 = _m2c_func_00139440_AtelChangeCurrentCtrl(0);
-    temp_4 = (*(s32 *)((u8 *)(_m2c_func_00139440_D_0058E3D8) + (0x48)));
-    if (temp_4 != 0) {
-        var_16 = _m2c_func_00139440_func_00139400(temp_4);
+    if (D_0058E3D8->p48 != 0) {
+        tbl = (u16 *)func_00139400(D_0058E3D8->p48);
     } else {
-        var_16 = &_m2c_func_00139440_D_0030B900;
+        tbl = (u16 *)D_0030B900;
     }
-    _m2c_func_00139440_AtelSetCurrentCtrl(temp_17);
-    if (arg0 != 0) {
-        var_2 = *var_16;
-        if (var_2 != 0) {
-            do {
-                var_2 -= 1;
-            } while (var_2 != 0);
+    AtelSetCurrentCtrl(old);
+    if (dump != 0) {
+        for (n = *tbl; n != 0; n--) {
         }
     }
-    return var_16;
+    return tbl;
 }
 
 void func_001394E0(void) {

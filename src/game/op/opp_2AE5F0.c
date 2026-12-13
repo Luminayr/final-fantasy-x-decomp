@@ -334,8 +334,6 @@ s16 *func_002AE9E0(void *o, void *r, s16 *p, u8 *w)
     }
 }
 
-int _m2c_opp_anmm_fin_en_bone5_func_002B3D68(int n) __asm__("func_002B3D68");
-float _m2c_opp_anmm_fin_en_bone5_func_002B3DF8(float range) __asm__("func_002B3DF8");
 OppCmd16 *opp_anmm_fin_en_bone5(s32 arg0, AnimRes *r, OppCmd16 *p, AnimWork *w) {
     float parent_f;
     s16 *tbl;
@@ -347,7 +345,7 @@ OppCmd16 *opp_anmm_fin_en_bone5(s32 arg0, AnimRes *r, OppCmd16 *p, AnimWork *w) 
     tbl = (s16 *)((u8 *)p + p->arg);
     count = *tbl;
     sub = &((OppSubRec *)r->p20)[w->h4C];
-    idx = _m2c_opp_anmm_fin_en_bone5_func_002B3D68(count);
+    idx = func_002B3D68(count);
     if (idx >= count) {
         idx = count - 1;
     }
@@ -357,7 +355,7 @@ OppCmd16 *opp_anmm_fin_en_bone5(s32 arg0, AnimRes *r, OppCmd16 *p, AnimWork *w) 
     w->f40 = (float)count;
     w->f44 = parent_f;
     func_002B2298();
-    w->f48 = _m2c_opp_anmm_fin_en_bone5_func_002B3DF8(1.0f);
+    w->f48 = func_002B3DF8(1.0f);
     w->b4E = 4;
     return p + 1;
 }

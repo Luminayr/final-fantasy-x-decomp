@@ -361,7 +361,8 @@ typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
 struct ChrSlot { /* size 0x140 */
     ChrSlotData *data;
     u8 pad04[0x8C];
-    u8 u90[0x40];
+    u8 u90[0x30];      /* 4x4 element matrix; its translation row is split out as pos */
+    float pos[4];
     s32 wD0;
     s32 wD4;
     u8 padD8[0x10];
@@ -1060,7 +1061,7 @@ typedef struct BtlChr {
     s8 f12;
     u8 pad13[0x1];
     u8 f14;
-    u8 pad15[0x1];
+    s8 f15;
     s8 f16[4];
     u8 pad1A[0x1];
     u8 f1B;
@@ -1678,7 +1679,7 @@ typedef struct TblEnt {
     u8 f13;
 } TblEnt;
 
-typedef struct Unk33D0 { s16 f0; s16 f2; } Unk33D0;
+typedef struct Unk33D0 { s16 f0; s16 f2; s16 f4; } Unk33D0;
 
 typedef struct Unk65FF88 { /* 0x54-byte record, array at D_0065FF88; DEBT(NAME): guessed from MsAtelRegist */
     s32 count;
@@ -2005,7 +2006,8 @@ typedef struct GameState {
     s8 f213B;
     s8 f213C;
     s8 f213D; /* stone counter (MsStoneMove) */
-    u8 pad213E[0x2140 - 0x213E];
+    u8 pad213E[1];
+    s8 f213F;
     s8 f2140;
     u8 pad2141[0x2147 - 0x2141];
     u8 f2147;

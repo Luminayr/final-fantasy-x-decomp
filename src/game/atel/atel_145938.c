@@ -1432,20 +1432,13 @@ void func_00147FA8(void)
     AtelSetCurrentCtrl(prev);
 }
 
-s32 _m2c_func_001481F0_AtelStopSoundAll() __asm__("AtelStopSoundAll");
-s32 _m2c_func_001481F0_TOReset1() __asm__("TOReset1");
-s32 _m2c_func_001481F0_func_00138260() __asm__("func_00138260");
-s32 _m2c_func_001481F0_func_0013A1B0(s32, s32) __asm__("func_0013A1B0");
-s32 _m2c_func_001481F0_func_00147F10() __asm__("func_00147F10");
-s32 _m2c_func_001481F0_func_0014D4B0() __asm__("func_0014D4B0");
-s32 _m2c_func_001481F0_func_00209B68() __asm__("func_00209B68");
 
 void func_001481F0(void) {
     s32 temp_16;
 
-    _m2c_func_001481F0_TOReset1();
+    TOReset1();
     MsBtlGetInit();
-    _m2c_func_001481F0_func_0014D4B0();
+    func_0014D4B0();
     func_0014CED0(-1, 1);
     if (AtelGetMusicNumber() >= 0) {
         SndMusicReplayPointClear(AtelGetMusicNumber());
@@ -1458,7 +1451,7 @@ void func_001481F0(void) {
     SndMusicClear(0x8AU);
     AtelRegistMusicNumber(-1);
     SndSepClearAll();
-    _m2c_func_001481F0_AtelStopSoundAll();
+    AtelStopSoundAll();
     func_002D7C28(-2);
     func_00149200();
     func_00138C08();
@@ -1467,10 +1460,10 @@ void func_001481F0(void) {
     D_0058E3D8->flags |= 0x80;
     D_0058E3D8->f210.w |= 2;
     func_00147EE0();
-    _m2c_func_001481F0_func_00147F10();
-    _m2c_func_001481F0_func_00209B68();
-    _m2c_func_001481F0_func_00138260();
-    _m2c_func_001481F0_func_0013A1B0(0x17, 0);
+    func_00147F10();
+    func_00209B68();
+    func_00138260();
+    func_0013A1B0(0x17, 0);
     AtelSetCurrentCtrl(temp_16);
 }
 

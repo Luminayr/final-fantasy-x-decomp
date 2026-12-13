@@ -420,11 +420,11 @@ void op_spline_xyz(float *dst, float *pts, float *tbl, int n, float t)
     s32 nxt;
     float *p;
 
-    idx = *(s8 *)&D_004F3F80; /* DEBT(TYPE): read and written as signed here, declared u8 */
+    idx = D_004F3F80;
     nxt = idx + 1;
     buf = (float *)(&D_00703F20)[idx];
     (&D_00703F20)[nxt] = (u32)(buf + ((n + 3) & 0xFC));
-    *(s8 *)&D_004F3F80 = nxt;
+    D_004F3F80 = nxt;
     mx = tbl + n;
     my = mx + n;
     mz = my + n;
@@ -454,8 +454,8 @@ void op_spline_xyz(float *dst, float *pts, float *tbl, int n, float t)
         p += 4;
     }
     dst[2] = func_002B5EC0(t, buf, tbl, mz, n);
-    top = *(s8 *)&D_004F3F80;
-    *(s8 *)&D_004F3F80 = top - 1;
+    top = D_004F3F80;
+    D_004F3F80 = top - 1;
 }
 
 double func_002E9290(double);

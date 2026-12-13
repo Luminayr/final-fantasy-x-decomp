@@ -1,10 +1,8 @@
 /* tu_077 0x143bd0-0x145938: low; ~Atel (config/tu_map.tsv) */
-#define AtelSetUpCtrlWork _hdr_AtelSetUpCtrlWork
 #include "common.h"
 #include "ffx/q1.h"
 #include "ffx/r1.h"
 #include "ffx/u0.h"
-#undef AtelSetUpCtrlWork
 
 void func_00143BD0(int id) {
     int old = AtelChangeCurrentCtrl(id);
@@ -707,31 +705,31 @@ void func_00144968(int id)
     }
 }
 
-int _m2c_func_001449D0_func_00138C78(int) __asm__("func_00138C78");
-void func_001449D0(s32 arg0) {
-    Effect *temp_2;
-    s32 temp_19;
-    s32 var_17;
+void func_00138C78(int v);
 
-    temp_19 = func_00138C68();
-    _m2c_func_001449D0_func_00138C78(arg0);
-    for (var_17 = 0; var_17 < 8; var_17++) {
-        temp_2 = AtelGetMesWinWork(var_17);
-        temp_2->h00 = 0;
-        temp_2->h02 = 0;
-        temp_2->h04 = 0x200;
-        temp_2->h06 = 0x1A0;
-        temp_2->w10 = 0x50000080;
-        temp_2->w28 = 0;
-        temp_2->w08 = (s32) D_0030B8C0;
-        temp_2->kind = 0;
-        temp_2->h16 = 0;
-        temp_2->b1C = 0;
-        temp_2->b1D = 0;
-        temp_2->b1E = 0;
-        temp_2->b1F = 0;
+void func_001449D0(s32 mode) {
+    s32 old = func_00138C68();
+    Effect *win;
+    s32 i;
+
+    func_00138C78(mode);
+    for (i = 0; i < 8; i++) {
+        win = AtelGetMesWinWork(i);
+        win->h00 = 0;
+        win->h02 = 0;
+        win->h04 = 0x200;
+        win->h06 = 0x1A0;
+        win->w10 = 0x50000080;
+        win->w28 = 0;
+        win->w08 = (s32)D_0030B8C0;
+        win->kind = 0;
+        win->h16 = 0;
+        win->b1C = 0;
+        win->b1D = 0;
+        win->b1E = 0;
+        win->b1F = 0;
     }
-    _m2c_func_001449D0_func_00138C78(temp_19);
+    func_00138C78(old);
 }
 
 void func_00144A90(void) {
@@ -1073,40 +1071,30 @@ AtelCtrlWorkView *AtelRequireCtrlWork(int a0, Actor *a1, s32 a2, s32 a3)
     return r;
 }
 
-EvGameState *_m2c_AtelSetUpCtrlWork_AtelGetCtrlWork() __asm__("AtelGetCtrlWork");
-s32 _m2c_AtelSetUpCtrlWork_func_00124828() __asm__("func_00124828");
-s32 _m2c_AtelSetUpCtrlWork_func_0013AB38(s32, s32) __asm__("func_0013AB38");
-extern s32 _m2c_AtelSetUpCtrlWork_AtelGetBasicWork __asm__("AtelGetBasicWork");
-extern s32 _m2c_AtelSetUpCtrlWork_func_0013C920 __asm__("func_0013C920");
-extern s32 _m2c_AtelSetUpCtrlWork_func_00140468 __asm__("func_00140468");
-extern s32 _m2c_AtelSetUpCtrlWork_func_00140558 __asm__("func_00140558");
-extern s32 _m2c_AtelSetUpCtrlWork_func_001406E8 __asm__("func_001406E8");
+void AtelSetUpCtrlWork(int i) {
+    EvGameState *w = AtelGetCtrlWork(i);
 
-void AtelSetUpCtrlWork(void) {
-    EvGameState *temp_2;
-
-    temp_2 = _m2c_AtelSetUpCtrlWork_AtelGetCtrlWork();
-    temp_2->flags.w |= 1;
-    if (temp_2->w1C == 0) {
-        _m2c_AtelSetUpCtrlWork_func_0013AB38(0, 8);
+    w->flags.w |= 1;
+    if (w->w1C == 0) {
+        func_0013AB38(0, 8);
     }
-    if (temp_2->p20 == 0) {
-        temp_2->p20 = &_m2c_AtelSetUpCtrlWork_AtelGetBasicWork;
+    if (w->p20 == 0) {
+        w->p20 = AtelGetBasicWork;
     }
-    if (temp_2->w2C == 0) {
-        temp_2->w2C = _m2c_AtelSetUpCtrlWork_func_00124828() + 0x1EC;
+    if (w->w2C == 0) {
+        w->w2C = (int)func_00124828()->buf1EC;
     }
-    if (temp_2->p4C == 0) {
-        temp_2->p4C = &_m2c_AtelSetUpCtrlWork_func_0013C920;
+    if (w->p4C == 0) {
+        w->p4C = func_0013C920;
     }
-    if (temp_2->p58 == 0) {
-        temp_2->p58 = &_m2c_AtelSetUpCtrlWork_func_00140468;
+    if (w->p58 == 0) {
+        w->p58 = func_00140468;
     }
-    if (temp_2->p5C == 0) {
-        temp_2->p5C = &_m2c_AtelSetUpCtrlWork_func_00140558;
+    if (w->p5C == 0) {
+        w->p5C = func_00140558;
     }
-    if (temp_2->p60 == 0) {
-        temp_2->p60 = &_m2c_AtelSetUpCtrlWork_func_001406E8;
+    if (w->p60 == 0) {
+        w->p60 = func_001406E8;
     }
 }
 

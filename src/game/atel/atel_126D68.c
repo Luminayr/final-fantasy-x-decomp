@@ -15,7 +15,7 @@ s32 func_00126D68(Actor *a, void *op, ScriptCtx *ctx)
     return 1;
 }
 
-void _m2c_func_00126DA0_TkCh_Dispose(int v) __asm__("TkCh_Dispose");
+void TkCh_Dispose(int v);
 /* DEBT(FAKE) */
 s32 func_00126DA0(Actor *a, void *op, ScriptCtx *ctx) {
     s32 _cond;
@@ -46,7 +46,7 @@ s32 func_00126DA0(Actor *a, void *op, ScriptCtx *ctx) {
                 func_00126D68(a, op, ctx);
                 var_6 = var_17;
             } while ((_cond = (var_17 < 2)) != 0);
-            _m2c_func_00126DA0_TkCh_Dispose((s32) a->ptr9C);
+            TkCh_Dispose((s32) a->ptr9C);
             a->w38 &= ~0x10;
             if (temp_20 != 0) {
                 ChN_DataDispose((s32) a->hA8, 0);

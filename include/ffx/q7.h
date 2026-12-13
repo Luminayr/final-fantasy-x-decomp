@@ -77,8 +77,8 @@ typedef struct EntList { /* DEBT(NAME) */
 
 extern u32 D_00703F20;
 extern u32 D_00764130;
-extern u8 D_004F3F80;
-extern u8 D_004F4110;
+extern s8 D_004F3F80;
+extern s8 D_004F4110;
 #define GIF_CHCR (*(volatile u32 *)0x1000A000)
 
 int op_mdc_size_get_main(int a, int b, int c, int d);

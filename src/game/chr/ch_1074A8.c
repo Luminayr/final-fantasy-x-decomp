@@ -456,7 +456,7 @@ void func_002DD318(void *, void *, float);
 void func_002DD1C8(void *, void *, float);
 void func_002DCE08(void *, void *, void *);
 float func_001074D8(float, float, float);
-void Ch_ElemCalcQuaternion(void *);
+void Ch_ElemCalcQuaternion(ChrSlot *slot);
 
 typedef union {
     u64 d[2];
@@ -1532,36 +1532,28 @@ void Ch_Mouth(Chr *chr)
     }
 }
 
-void _m2c_Ch_ElemCalcQuaternion_Sg_MatrixToQuaternion(void *, s32 *) __asm__("Sg_MatrixToQuaternion");
-void _m2c_Ch_ElemCalcQuaternion_Sg_QuaternionSlerp(s32 *, s32 *, s32 *, float) __asm__("Sg_QuaternionSlerp");
-void _m2c_Ch_ElemCalcQuaternion_func_00120958(s32 *, void *) __asm__("func_00120958");
-void _m2c_Ch_ElemCalcQuaternion_func_002DD0C0(void *, void *) __asm__("func_002DD0C0");
-/* DEBT(CAST) */
-void Ch_ElemCalcQuaternion(void *arg0) {
-    u8 sp[0x10];
-    u8 sp10[0x10];
-    float temp_f1;
-    float temp_f20;
-    float temp_f21;
-    float temp_f22;
-    void *temp_17;
+void func_00120958(float *q, float (*m)[4]);
 
-    temp_f1 = (*(float *)((u8 *)(arg0) + (0xE8)));
-    if (temp_f1 != 0.0f) {
-        temp_f22 = (*(float *)((u8 *)(arg0) + (0xC0)));
-        temp_f21 = (*(float *)((u8 *)(arg0) + (0xC4)));
-        temp_f20 = (*(float *)((u8 *)(arg0) + (0xC8)));
-        if (temp_f1 == 1.0f) {
-            _m2c_Ch_ElemCalcQuaternion_func_002DD0C0(arg0 + 0x90, (*(void **)((u8 *)(arg0) + (0xD4))));
-        } else if (temp_f1 != 0.0f) {
-            temp_17 = arg0 + 0x90;
-            _m2c_Ch_ElemCalcQuaternion_Sg_MatrixToQuaternion(temp_17, sp10);
-            _m2c_Ch_ElemCalcQuaternion_Sg_MatrixToQuaternion((*(void **)((u8 *)(arg0) + (0xD4))), sp);
-            _m2c_Ch_ElemCalcQuaternion_Sg_QuaternionSlerp(sp10, sp, sp, (*(float *)((u8 *)(arg0) + (0xE8))));
-            _m2c_Ch_ElemCalcQuaternion_func_00120958(sp, temp_17);
+void Ch_ElemCalcQuaternion(ChrSlot *slot) {
+    float q1[4];
+    float q0[4];
+    float t = slot->fE8;
+    float x, y, z;
+
+    if (t != 0.0f) {
+        x = slot->pos[0];
+        y = slot->pos[1];
+        z = slot->pos[2];
+        if (t == 1.0f) {
+            func_002DD0C0(slot->u90, (void *)slot->wD4);
+        } else if (t != 0.0f) {
+            Sg_MatrixToQuaternion((float (*)[4])slot->u90, q0);
+            Sg_MatrixToQuaternion((float (*)[4])slot->wD4, q1);
+            Sg_QuaternionSlerp(q0, q1, q1, slot->fE8);
+            func_00120958(q1, (float (*)[4])slot->u90);
         }
-        (*(float *)((u8 *)(arg0) + (0xC0))) = temp_f22;
-        (*(float *)((u8 *)(arg0) + (0xC4))) = temp_f21;
-        (*(float *)((u8 *)(arg0) + (0xC8))) = temp_f20;
+        slot->pos[0] = x;
+        slot->pos[1] = y;
+        slot->pos[2] = z;
     }
 }

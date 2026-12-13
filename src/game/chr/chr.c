@@ -1140,9 +1140,12 @@ void func_00102AC0(void)
     D_0057CE80 = 0x1;
 }
 
-void Ch_Allocate2(s32 id, s32 v)
+Chr *Ch_Allocate2(s32 id, s32 v)
 {
-    func_00102B98(id)->w19C = v;
+    Chr *chr = func_00102B98(id);
+
+    chr->w19C = v;
+    return chr;
 }
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
@@ -1372,7 +1375,6 @@ void func_001031F8(void)
     D_0057CE88 = 0x1;
 }
 
-void _m2c_Ch_Dispose_chr_texanim_del(s32) __asm__("chr_texanim_del");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void Ch_Dispose(s32 v) {
     s32 _cond;
@@ -1406,7 +1408,7 @@ void Ch_Dispose(s32 v) {
             } while ((_cond = (var_18 < (s32) (*(u16 *)((u8 *)(temp_20) + (6))))) != 0);
         }
         if ((*(s32 *)((u8 *)(v) + (0x708))) != 0) {
-            _m2c_Ch_Dispose_chr_texanim_del((*(s32 *)((u8 *)(v) + (0x70C))));
+            chr_texanim_del((*(s32 *)((u8 *)(v) + (0x70C))));
         }
         func_0011D590((*(s32 *)((u8 *)(v) + (0x320))), 6);
         func_0011D590((*(s32 *)((u8 *)(v) + (0x1C8))), 6);
