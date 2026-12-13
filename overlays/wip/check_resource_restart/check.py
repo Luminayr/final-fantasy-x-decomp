@@ -312,6 +312,33 @@ def check_motion_reset(raw, linked, size):
     print('09614 verified the state 91 transform, rotation reset and motion arguments')
 
 
+def check_first_animation(raw, linked, size):
+    start = 0xd248 + 313 * 4
+    assert raw[start:start + 360] == linked[start:start + 360]
+    widths = {0x16a10: 2, 0x17578: 2, 0x18230: 6, 0x12fb8: 4, 0x128b8: 2,
+              0x12b58: 2, 0x127d8: 2, 0x12730: 2, 0x126c0: 2, 0x12ca8: 2, 0x1b208: 6}
+    for timer in (9, 10, 11):
+        traces = []
+        for blob, count in ((raw, 6312), (linked, size)):
+            scene = bytearray(blob)
+            scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
+            traces.append(dispatch['trace'](scene, count, 12, timer, entry=BASE + 0xd248,
+                                            signals=(0x535c,), widths=widths))
+        assert traces[0] == traces[1], timer
+        events, counters, values, *_ = traces[0]
+        if timer < 10:
+            assert not events and counters == (12, 0, 10) and values == (400,)
+            continue
+        assert counters == (30, 0, 1) and (values[0] & 0xff) == 1
+        links = [args for fn, args in events if fn == BASE + 0x18230]
+        assert links == [tuple(BASE + addr for addr in row) for row in
+                         ((0x5750, 0xf70, 0x5600, 0x4f70, 0x51b0, 0x4fa0),
+                          (0x5210, 0xf70, 0xd30, 0x4dc0, 0x5120, 0x4df0))]
+        assert events[-1] == (BASE + 0x1b208, (BASE + 0x61d0, BASE + 0xfb0, BASE + 0x5210,
+                                               0x880800, BASE + 0x1d5c0, 0))
+    print('09614 verified both transforms and the first animation at frames 9 to 11')
+
+
 def check_transform_start(raw, linked, size):
     widths = {0x16a10: 2, 0x12c00: 2, 0x18230: 6, 0x1b208: 6, 0x1a998: 6, 0x1a960: 2}
     signals = (0x4e44, 0x4e4c, 0x4e70, 0x4e74, 0x4e78, 0x4e7c, 0xacc0, 0x54ac)
@@ -377,6 +404,7 @@ def check_shutdown(raw, linked, size):
 
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    check_first_animation(raw, linked, size)
     check_transform_start(raw, linked, size)
     check_motion_reset(raw, linked, size)
     check_trail(raw, linked, size)

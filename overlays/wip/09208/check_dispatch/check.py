@@ -116,6 +116,11 @@ def trace(data, size, state, timer, summon=255, scene=0, *, entry=ENTRY,
         elif fn == 0x1b6790:
             setvec(b, map(bits, (-4, 6, 9, 1)))
             events.append((fn, (a, b)))
+        elif fn == 0x2dd0c0:
+            columns = [vec(b + 16 * i) for i in range(4)]
+            for i, column in enumerate(columns):
+                setvec(a + 16 * i, column)
+            events.append((fn, (a, b)))
         elif fn == 0x2dd0b0:
             setvec(a, vec(b))
             events.append((fn, (a, b)))
