@@ -3147,7 +3147,6 @@ int func_002517A8(int a, int b);
 void func_00251828(void);
 int func_002518C8(int a);
 void spline_get_near_point(); /* DEBT(TYPE): asm reads (void *a, int b, int c, int d, int e, float f12, float f13, float f14); C callers c_255780.c:66 pass 0 */
-void spline_get_near_point_init(); /* DEBT(TYPE): asm reads (int a, int b, float f12, float f13, float f14); C callers c_255780.c:65 pass 0 */
 int func_00254BB0(int a);
 int func_00255020(void *a, int b);
 s32 func_00255100(s32 a, s32 b); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
@@ -3741,7 +3740,7 @@ void func_002B40E8(s32 a, s32 b, s32 c);
 void op_oef2_set(void *a, void *b);
 void op_md_tex0_change_limit(s32 a, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
 int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); callers pass differently typed draw blocks */
-void func_002CEDD8(s32 a, s32 b, s32 c, s32 d);
+void func_002CEDD8(int address, s64 value, int first, int last);
 void func_002CEE70(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_002D07A0(s32 a, s32 b); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_2A38A0.c:40 pass 2 */
 void func_002D20D0(void (*fn)(void));

@@ -364,7 +364,7 @@ int func_002B15B0(void *a0, int a1)
 extern char D_00575AC0[];
 void func_00120108(char *fmt, ...);
 void func_002EA328(int status) __attribute__((noreturn));
-void op_spline_xyz(void *dst, float t, int a, int b, s16 n);
+void op_spline_xyz(float *dst, float *pts, float *tbl, int n, float t);
 void func_002B5978(float *dst, float *src, float s);
 
 typedef struct SplRec {
@@ -385,7 +385,7 @@ void opf_spl_gw(void *a0)
         func_00120108(D_00575AC0);
         func_002EA328(1);
     }
-    op_spline_xyz(a0, *(float *)(sub + sub[0xA2]) * (1.0f / 256.0f), sp->w8, sp->wC, sp->h0);
+    op_spline_xyz(a0, (float *)sp->w8, (float *)sp->wC, sp->h0, *(float *)(sub + sub[0xA2]) * (1.0f / 256.0f));
     if (sp->b7 != 0) {
         func_002B5978((float *)(sub + 0x90), (float *)a0, 16.0f);
     } else {

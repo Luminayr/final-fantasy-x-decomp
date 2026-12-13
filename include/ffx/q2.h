@@ -246,7 +246,7 @@ int func_001ABFD8(int, int);
 void func_001574A8(int, int);
 int func_001574F8(int, int);
 int func_00157208(int, int);
-void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type); /* c_1A8850.c defines it as (a, b, f, obj, type): same registers */
+void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type);
 int func_001A7530(int, int, int, int);
 
 /* prototypes of functions defined in chunks c_146180..c_156900 */

@@ -1397,7 +1397,7 @@ void func_001A8B38(int a, int b, int ceil, float lo, float hi, float k) {
     }
 }
 
-void func_001A8C28(int a, int b, float f, R2AreaObj *obj, int type) {
+void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type) {
     R2Area *area;
     R2Limit *l;
 
@@ -1439,7 +1439,7 @@ void func_001A8DA0(int a, int b, int c) {
     }
 }
 
-void _m2c_spline_get_near_point_init(R2AreaObj *obj, float px, float py, float pz, int mode) __asm__("spline_get_near_point_init");
+float spline_get_near_point_init(R2AreaObj *obj, float x, float y, float z, int flag);
 float _m2c_spline_get_near_point(R2AreaObj *obj, float px, float py, float pz, float *x, float *y, float *z, int mode) __asm__("spline_get_near_point");
 int func_001A9040(Unk317120Rec *rec, R2Area *area);
 
@@ -1459,7 +1459,7 @@ int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
             }
             area->b1D = 0;
             count++;
-            _m2c_spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
+            spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
             mode = 0;
             if (type != 4) {
                 mode = 1;
@@ -1479,7 +1479,7 @@ int func_001A8F40(Unk317120Rec *rec, R2Area *dst_area, R2Area *area, int flag) {
     dst_area->v30[2] = rec->v50[2];
     if (area->b1D != 0) {
         area->b1D = 0;
-        _m2c_spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
+        spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
     }
     if (area->nlim != 0 && area->b05 == 0) {
         if (func_001A9040(rec, area) != 0) {

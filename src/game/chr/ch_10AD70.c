@@ -930,7 +930,7 @@ s32 func_0010D648(Chr *);
 void func_0010B6D0(Chr *);
 void Sg_CalcViewClipMatrix(void *, u64);
 void func_001201B0(float *, float, float);
-void func_002DD718(void *, void *, float, float, float, s32);
+void func_002DD718(float *out, float *p, float x, float y, float z, int flag);
 void Ch_CreateVu1Packet(ChrEnt *);
 
 void func_0010C278(Chr *chr)
@@ -1006,7 +1006,7 @@ void func_0010C278(Chr *chr)
             func_001201B0(vec1C0, (float)(chr->w6E4 != 0 ? chr->w6E4 : D_0057EAF0), (float)D_0057EAF4);
         }
         vec1C0[3] = 1.0f;
-        func_002DD718(mat80, vec1C0, 0.0f, -3.0f, 0.0f, 0);
+        func_002DD718((float *)mat80, vec1C0, 0.0f, -3.0f, 0.0f, 0);
     }
     alpha = chr->t34C.cur;
     for (i = 0; i < chr->hdr->h06; i++) {

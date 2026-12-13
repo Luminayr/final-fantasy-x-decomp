@@ -57,9 +57,9 @@ typedef struct { s32 w0, w4, w8, wC; } AllocHdr;
 s32 func_00207A80(s32 v);
 s32 func_002D4888(float v);
 s32 func_002D48F8(float v);
-s32 func_002D4968(s32 v);
-s32 func_002D49A8(s32 v);
-s32 func_002E8370(float v);
+float func_002D4968(int a);
+float func_002D49A8(int a);
+float func_002E8370(float x);
 Pair32 *func_00126C20(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
 void Ch_ClothReset2(void *a);
 void Sg_FilterAdd(int a, int b, int c, int d);

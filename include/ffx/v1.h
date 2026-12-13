@@ -178,7 +178,6 @@ void func_0020D468(void);
 /* DEBT(NAME): object behind D_0030D418, slot 1 is its shutdown hook */
 typedef struct MovIf { void (*f0)(void); void (*f4)(void); } MovIf;
 extern MovIf *D_0030D418;
-void MsSetCameraMatrix(int a, int b, int c, int d, int e, int f);
 extern char D_0056BEA8[]; /* "hdd_format_check_in" */
 extern char D_0056BEC8[]; /* "hdd_format_check_out" */
 int func_002FEC98(char *dev, int cmd, void *arg, int arglen, void *buf, int buflen); /* devctl */

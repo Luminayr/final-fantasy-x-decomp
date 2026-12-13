@@ -642,7 +642,7 @@ float func_002B6768(float x0, float y0, float x1, float y1)
 double func_002E7B28(double);
 double func_002E8278(double);
 
-void func_002B68D0(float *px, float *py, float x0, float y0, float angle, float x1, float y1)
+void func_002B68D0(float x0, float y0, float angle, float x1, float y1, float *px, float *py)
 {
     float a = -angle;
     float c = func_002EC440(func_002E7B28(func_002ED038(a)));
@@ -655,7 +655,6 @@ void func_002B68D0(float *px, float *py, float x0, float y0, float angle, float 
 }
 
 float func_002B6768(float x0, float y0, float x1, float y1);
-void _func_002B68D0(float x0, float y0, float angle, float x1, float y1, float *px, float *py) __asm__("func_002B68D0");
 
 int func_002B69A8(float *rx, float *ry, float cx, float cy, float r, float x0, float y0, float x1, float y1)
 {
@@ -665,7 +664,7 @@ int func_002B69A8(float *rx, float *ry, float cx, float cy, float r, float x0, f
     float dx;
 
     angle = func_002B6768(x0, y0, x1, y1);
-    _func_002B68D0(0.0f, 0.0f, -angle, cx - x0, cy - y0, &lx, &ly);
+    func_002B68D0(0.0f, 0.0f, -angle, cx - x0, cy - y0, &lx, &ly);
     dly = func_002ED038(ly);
     if (func_002EC198(dly, 0.0) < 0) {
         dly = func_002EBC08(0.0, dly);
@@ -675,10 +674,10 @@ int func_002B69A8(float *rx, float *ry, float cx, float cy, float r, float x0, f
     }
     func_002ED038(r * r - ly * ly);
     dx = func_002EC440(func_002E9290(func_002ED038(r * r - ly * ly)));
-    _func_002B68D0(cx, cy, angle, cx + dx, cy - ly, rx, ry);
+    func_002B68D0(cx, cy, angle, cx + dx, cy - ly, rx, ry);
     if (dx == 0.0f) {
         return 1;
     }
-    _func_002B68D0(cx, cy, angle, cx - dx, cy - ly, rx + 1, ry + 1);
+    func_002B68D0(cx, cy, angle, cx - dx, cy - ly, rx + 1, ry + 1);
     return 2;
 }

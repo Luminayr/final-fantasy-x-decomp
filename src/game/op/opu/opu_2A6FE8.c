@@ -631,7 +631,7 @@ typedef struct {
 } Op2Point;
 
 void _o2p_spline_xyz_table(void *tbl, void *pts, int n) __asm__("op_spline_xyz_table");
-void _o2p_spline_xyz(void *out, float t, void *pts, void *tbl, int n) __asm__("op_spline_xyz");
+void op_spline_xyz(float *dst, float *pts, float *tbl, int n, float t);
 
 /* DEBT(REG): keeps a pinned temporary in its register without acting as a scheduling barrier */
 #define NV(x) __asm__("" : "+r"(x))
@@ -788,7 +788,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
              * loop stays on the loop path only */
             if (c4 > 0) {
                 do {
-                    _o2p_spline_xyz(out, t, buf, tbl, n);
+                    op_spline_xyz((float *)out, (float *)buf, tbl, n, t);
                     i++;
                     t += dt;
                     ((float *)out)[3] = 1.0f;
@@ -880,7 +880,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             /* DEBT(FAKE): see above */
             if (c4 > 0) {
                 do {
-                    _o2p_spline_xyz(out, t, buf, tbl, n);
+                    op_spline_xyz((float *)out, (float *)buf, tbl, n, t);
                     i++;
                     t += dt;
                     ((float *)out)[3] = 1.0f;

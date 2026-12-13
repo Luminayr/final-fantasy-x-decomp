@@ -22,6 +22,9 @@
 #undef func_00158FE8
 #undef func_00158410
 
+/* DEBT(TYPE): Both resets clear six GPRs. The disabled camera ignores the missing f12 value. */
+void MsSetCameraMatrix(int a, int b, int c, int d, int e, int f);
+
 SaTaskGroup *sa_task_init(int n);
 
 void func_0011A5A0(int, int);

@@ -398,8 +398,6 @@ u8 *MsGetTargetSortList(int chr_id, int *out_cnt, int mode) {
 }
 
 float sqrtf(float x);
-s32 _E5B70_func_002EC198(s64, s64) __asm__("func_002EC198");
-s64 _E5B70_func_002ED038(float) __asm__("func_002ED038");
 
 float func_001E5B70(int mode, float *a, float *b, float *c) {
     float dx, dz, d, len;
@@ -413,7 +411,7 @@ float func_001E5B70(int mode, float *a, float *b, float *c) {
     }
     d = -dx * a[0] + dz * a[2];
     len = sqrtf(dz * dz + dx * dx);
-    if (_E5B70_func_002EC198(_E5B70_func_002ED038(len), 0) != 0) {
+    if (func_002EC198(func_002ED038(len), 0) != 0) {
         return (dx * c[0] - dz * c[2] + d) / len;
     }
     return 0.0f;

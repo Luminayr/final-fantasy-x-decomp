@@ -36,8 +36,6 @@ void MsExchangeParty(void);
 float func_001AC348(float *a, float *b);
 extern u64 _u64_D_00317320 __asm__("D_00317320");
 extern s64 _d_D_0056EA98 __asm__("D_0056EA98");
-s32 _D1DF8_cmpdf2(s64, s64) __asm__("func_002EC198");
-s64 _D1DF8_extendsfdf2(float) __asm__("func_002ED038");
 
 extern void *MsGetCommand(int, int, int, void *, int *);
 extern int MsCheckRange(int, int, int);

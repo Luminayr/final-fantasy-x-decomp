@@ -61,7 +61,8 @@ float func_001AC348(float *, float *);
 float func_001AC388(float *, float *);
 void func_001AC3D0(float *, float *, float *);
 void MsSetBallSpline(int);
-void MsSetMove(int, int, int, int, int, int, float, float, float, float, float);
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16);
 int func_001D34B0(BtlChr *, int, float *, float *, float);
 int MsCameraMoveCalc(int, float *, R2Fade *, float);
 
@@ -220,7 +221,7 @@ void func_001D2958(int arg0)
                     int frames = f0 | 1;
 
                     MsSetChrDirTarget(arg0, 8, 0, 0, frames / 4, 1);
-                    MsSetMove(arg0, chr->fD5 & 0x7F, chr->moveTargetId, frames, 0, 0x20, chr->moveSpeed, chr->targetOffset, chr->f14C, chr->f150[2], chr->verticalAccel);
+                    MsSetMove(arg0, chr->fD5 & 0x7F, chr->moveTargetId, chr->moveSpeed, frames, 0, 0x20, chr->targetOffset, chr->f14C, chr->f150[2], chr->verticalAccel);
                 }
             }
         } else {
@@ -788,8 +789,8 @@ float MsGetSummonDir(int id) {
     return dir;
 }
 
-void MsSetMove(int id, int mode, int a2, int frames, int d0, int d1,
-               float f12, float f13, float f14, float f15, float f16)
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16)
 {
     float pos[4];
     float target[4];

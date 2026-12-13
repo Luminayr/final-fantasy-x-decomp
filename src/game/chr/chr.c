@@ -1682,6 +1682,7 @@ void Sg_EventjumpDispose(void)
     func_0010D720();
 }
 
+/* DEBT(TYPE): The original call passes 1000000 in a0. The callee reads f12. */
 void _chr_func_00107888(s32) __asm__("func_00107888");
 void _chr_func_00106A08(s32, s32, s32, s32, s32, s32) __asm__("func_00106A08");
 

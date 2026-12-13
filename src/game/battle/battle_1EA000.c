@@ -1002,7 +1002,8 @@ s32 func_001ECA38(Actor *actor, int unused, ScriptCtx *script)
     return count;
 }
 
-void MsSetMove(int id, int a1, int a2, float f0, int a3, int a4, int a5, float x, float y, float z, float f1);
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16);
 
 BtlChr *func_001ECB50(Actor *a, void *b, ScriptCtx *c, float f)
 {

@@ -1183,8 +1183,7 @@ extern u32 D_003278B0[];
 extern u32 D_003278D0[];
 extern s32 D_00573A24;
 extern float eff_sin_t[];
-s32 _d050_cmpdf2(s64, s64) __asm__("func_002EC198");
-s64 _d050_extendsfdf2(float) __asm__("func_002ED038");
+
 void func_0025D050(void)
 {
     float modelMatrix[16] __attribute__((aligned(16)));
@@ -1211,7 +1210,7 @@ void func_0025D050(void)
     tbl = ((GlobalWork *)base)->visibleCells;
     rec = ((GlobalWork *)base)->ents;
     n = *(s16 *)(base + 2);
-    if (_d050_cmpdf2(_d050_extendsfdf2(*(float *)(hi + 0x1340)), 0x3FE0000000000000) >= 0) {
+    if (func_002EC198(func_002ED038(*(float *)(hi + 0x1340)), 0.5) >= 0) {
         alpha = 0x80;
     } else if (*(float *)(hi + 0x1340) <= 0.375f) {
         alpha = 0;

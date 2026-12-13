@@ -509,10 +509,12 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
 
 void _opu_opus_set_chr_pos(int id, float *pos) __asm__("opus_set_chr_pos");
 float _opu_func_002A0660(float a) __asm__("func_002A0660");
-s64 _opu_func_002ED038(float a) __asm__("func_002ED038");
-void _opu_opus_set_chr_dirf(int id, s64 dir) __asm__("opus_set_chr_dirf");
+
+/* DEBT(TYPE): The original caller promotes dir to double in a GPR. The callee expects a float in f12. */
+void _opu_opus_set_chr_dirf(int id, double dir) __asm__("opus_set_chr_dirf");
 void _opu_MsSetChrMoveFlag(int id, int v) __asm__("MsSetChrMoveFlag");
-void _opu_MsSetMove(int a, int b, int c, int d, float f0, float f1, int e, float f2, int g, float f3, float f4) __asm__("MsSetMove");
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16);
 void _opu_func_001B6C30(int id, float *pos) __asm__("func_001B6C30");
 void _opu_func_001D3480(int id) __asm__("func_001D3480");
 void _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
@@ -535,7 +537,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         break;
     case 0x2000:
         dir = _opu_func_002A0660(sub->v30[1]);
-        _opu_opus_set_chr_dirf(sub->b18, _opu_func_002ED038(dir));
+        _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
         pc += 1;
         break;
     case 0x3000:
@@ -564,7 +566,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         _opu_MsGetChrBtlPos(sub->b18, th->v00);
         _opu_opus_set_chr_pos(sub->b18, th->v00);
         dir = _opu_MsGetChrBtlDir(sub->b18);
-        _opu_opus_set_chr_dirf(sub->b18, _opu_func_002ED038(dir));
+        _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
         break;
     case 0x6000:
         func_002967E8(th, pc);
@@ -575,7 +577,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        _opu_MsSetMove(e->b18, 2, e->list[0], t, 0.0f, d, 0, 1.0f, 0, 0.0f, 0.0f);
+        MsSetMove(e->b18, 2, e->list[0], 0.0f, t, 0, 0, d, 1.0f, 0.0f, 0.0f);
         pc += 3;
         break;
     case 0x7000:
@@ -587,7 +589,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
         } else {
             t = (s16)pc[1];
         }
-        _opu_MsSetMove(e->b18, 1, e->b18, t, 0.0f, d, 0, 1.0f, 0, 0.0f, 0.0f);
+        MsSetMove(e->b18, 1, e->b18, 0.0f, t, 0, 0, d, 1.0f, 0.0f, 0.0f);
         pc += 3;
         break;
     case 0x8000:
@@ -809,7 +811,7 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
 
 extern void func_001AF2E8(void *);
 extern float func_002965F8(s32, s32);
-extern void func_00296640(s32, s32);
+float func_00296640(int id, int in_battle);
 extern void *jtbl_00373518[];
 extern void op_unit_m(void *);
 extern void op_rt_m_6(void *, void *, void *, void *, s32);

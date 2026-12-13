@@ -643,7 +643,7 @@ typedef struct {
     float f40;
 } AtelSlotAR;
 
-float func_002D4798(float a, float b, float c, int d);
+float func_002D4798(int mode, float a, float b, float c);
 
 void func_0013DB38(Actor *a, void *op)
 {
@@ -903,8 +903,8 @@ void func_0013E150(Actor *a, void *op)
             s->f30 = func_002D4338(s->f30 + oy - s->f24);
             s->f20 = ox;
             s->f24 = oy;
-            st->f34 = func_002D4798(st->f34, s->f20, spd * ease * scale, mode);
-            st->f30 = func_002D4798(st->f30, s->f24, s->f18 * ease * scale, mode);
+            st->f34 = func_002D4798(mode, st->f34, s->f20, spd * ease * scale);
+            st->f30 = func_002D4798(mode, st->f30, s->f24, s->f18 * ease * scale);
         } else {
             st->f34 = func_002D4338(st->f34 + s->f10);
             st->f30 = func_002D4338(st->f30 + s->f18);

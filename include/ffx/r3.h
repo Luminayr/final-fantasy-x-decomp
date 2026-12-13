@@ -50,7 +50,7 @@ int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, void *g, void 
 #ifndef ABS
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #endif
-void yiAssert(int a, const char *b, const char *c, int d);
+void yiAssert(int cont, char *file, char *fmt, ...);
 extern char D_0056E930[];
 extern char D_0056E948[];
 void MsEventEffectProcess(void);

@@ -527,7 +527,7 @@ int func_001960D0(float *p0, float *p1, float *q0, float *q1, float *out)
 extern float D_00313750[];
 extern float func_002E93A0(float a);
 extern void func_00190698(float *col, float x, float y, float size, float ang);
-extern void func_00190BF0(float *col, float x, float y, float size);
+void func_00190BF0(int a3, float cx, float cy, float r);
 
 void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unused, float alpha)
 {
@@ -597,7 +597,7 @@ void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unuse
     VU0_LQC2(31, 0, (u8 *)base + 0x50);
     VU0_SQC2(31, 0, col);
     col[3] *= alpha;
-    func_00190BF0(col, hit[0], hit[1], t);
+    func_00190BF0((int)col, hit[0], hit[1], t);
 }
 
 extern s32 D_00313734;
@@ -692,12 +692,12 @@ float _g640_func_001496F0(int) __asm__("func_001496F0");
 int _g640_func_001499A8(int, G640Info *) __asm__("func_001499A8");
 void _g640_func_00197A00(void *, float *, float *) __asm__("func_00197A00");
 void _g640_rcbgSetViewMatrix(float *, float *, float *, float *, float) __asm__("rcbgSetViewMatrix");
-float _g640_rcbgSetProjectionMatrixSub(float *, int, float *, float, float, float) __asm__("rcbgSetProjectionMatrixSub");
+float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy);
 void _g640_rcMat4fSetTranslate(void *, float, float, float) __asm__("rcMat4fSetTranslate");
 void _g640_func_0018F250(void *, float *) __asm__("func_0018F250");
 void _g640_func_001AC5E0(float *, float *, float) __asm__("func_001AC5E0");
-void _g640_func_00190588(float, float, float, float, float *) __asm__("func_00190588");
-void _g640_func_00190DE8(float, float, float, float, float *) __asm__("func_00190DE8");
+void func_00190588(float cx, float cy, float w, float h, int a);
+void func_00190DE8(float x0, float y0, float x1, float y1, int a);
 void _g640_func_00190C98(float *, float, float, float) __asm__("func_00190C98");
 void _g640_func_002DCFD8(void *, void *, float) __asm__("func_002DCFD8");
 void _g640_rcbgGuideUpdateWalk(void *, void *, float *) __asm__("rcbgGuideUpdateWalk");
@@ -802,7 +802,7 @@ void func_00196640(struct W3Sub *sub, int a)
         }
     }
     _g640_rcbgSetViewMatrix(view, v, tgt, up, 0.0f);
-    _g640_rcbgSetProjectionMatrixSub(proj, 0, 0, 45.0f, pos[0], pos[1]);
+    rcbgSetProjectionMatrixSub(proj, 0, 45.0f, 0, pos[0], pos[1]);
     RC_VEC3_SCALE(sv, tgt, 10.0f);
     gw = 32;
     gh = 34;
@@ -848,7 +848,7 @@ void func_00196640(struct W3Sub *sub, int a)
     col[2] = 20.0f;
     ca = alpha * 80.0f;
     col[3] = ca;
-    _g640_func_00190588(bx, cy, w, h, col);
+    func_00190588(bx, cy, w, h, (int)col);
     {
         /* The result is unused; the compiler deleted the division and kept its divide-by-zero trap. */
         int dead = x0 / 0x600;
@@ -872,7 +872,7 @@ void func_00196640(struct W3Sub *sub, int a)
     n = (int)(w / (float)gw + 1.0f);
     fx = (float)(x0 + gx + 0x700);
     for (i = 0; i < n; i++) {
-        _g640_func_00190DE8(fx, fy0, fx, fy1, col);
+        func_00190DE8(fx, fy0, fx, fy1, (int)col);
         fx += (float)gw;
     }
     n = (int)(h / (float)gh + 1.0f);
@@ -880,7 +880,7 @@ void func_00196640(struct W3Sub *sub, int a)
     fy = (float)(y0 + gy + 0x730);
     fx1 = (float)(x1 + 0x700);
     for (i = 0; i < n; i++) {
-        _g640_func_00190DE8(fx, fy, fx1, fy, col);
+        func_00190DE8(fx, fy, fx1, fy, (int)col);
         fy += (float)gh;
     }
     if (*(int *)((u8 *)sub + 0x70) != 0) {
@@ -937,7 +937,7 @@ void func_00196640(struct W3Sub *sub, int a)
         }
         switch (flags & 0xF0300) {
         case 0x100:
-            _g640_func_00190588(v[0], v[1], 6.0f, 7.0f, col);
+            func_00190588(v[0], v[1], 6.0f, 7.0f, (int)col);
             break;
         case 0x200:
             func_00190698(col, v[0], v[1], 6.0f, dir);
@@ -953,7 +953,7 @@ void func_00196640(struct W3Sub *sub, int a)
                 _g640_func_002DCFD8(ps, ps, ps[3]);
                 func_002DCE08(pe, mvp, pe);
                 _g640_func_002DCFD8(pe, pe, pe[3]);
-                _g640_func_00190DE8(ps[0], ps[1], pe[0], pe[1], col);
+                func_00190DE8(ps[0], ps[1], pe[0], pe[1], (int)col);
             }
             break;
         }
@@ -962,7 +962,7 @@ void func_00196640(struct W3Sub *sub, int a)
             break;
         }
         if (flags & 0x400) {
-            func_00190BF0(&D_00313750[k2 * 4], v[0], v[1], 10.0f);
+            func_00190BF0((int)&D_00313750[k2 * 4], v[0], v[1], 10.0f);
         }
     }
     if (flag) {
@@ -990,7 +990,7 @@ void func_00196640(struct W3Sub *sub, int a)
         func_00190698(col, cur[0], cur[1], 6.0f, dir);
         RC_VEC4_COPY(col, c + 8);
         col[3] *= alpha;
-        func_00190BF0(col, cur[0], cur[1], 10.0f);
+        func_00190BF0((int)col, cur[0], cur[1], 10.0f);
         if (*(int *)((u8 *)sub + 0x70) != 0) {
             _g640_func_00197868((u8 *)sub, info.x, info.z);
         }

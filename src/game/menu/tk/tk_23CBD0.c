@@ -722,7 +722,7 @@ int func_0023E310(int sel, int a) {
 }
 
 extern char D_00572CD0[];
-void _tk_sprintf_d(char *, char *, int) __asm__("func_002F0008");
+int func_002F0008(char *buf, const char *fmt, ...);
 int _tk_1F5D08(char *, int, int, int) __asm__("func_001F5D08");
 
 void func_0023E390(Task *o, int x, int y, int idx, int mode)
@@ -779,7 +779,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         int a0 = 0x10C;
         TOMkpShapeXY(a0, x + 0x1BD, y);
     }
-    _tk_sprintf_d(buf, D_00572CD0, idx + 1);
+    func_002F0008(buf, D_00572CD0, idx + 1);
     {
         int a1 = x5a;
         int r;

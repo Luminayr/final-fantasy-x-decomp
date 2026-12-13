@@ -701,7 +701,7 @@ extern char D_0056BD08[];
 extern char D_0056BD30[];
 extern u8 _mscd_D_0030DE34_nv __asm__("D_0030DE34");
 extern s32 _mscd_D_0030DE18_v __asm__("D_0030DE18");
-void func_001667B8(char *path, void *buf, int size, int off);
+void func_001667B8(char *path, u8 *buf, int size, s64 offset);
 void _mscd_yiAssert(int a, char *b, char *c, ...) __asm__("yiAssert");
 int CDfileSize_PC(int a);
 void func_00165EF8(void);

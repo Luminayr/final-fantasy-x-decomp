@@ -235,7 +235,7 @@ extern int _oi_D_00704014 __asm__("D_00704014");
 extern char _oi_D_00574A80[] __asm__("D_00574A80");
 extern ScriptSub *_oi_D_00551F00 __asm__("D_00551F00");
 void _oi_func_00295C00(int a, int b) __asm__("func_00295C00");
-void _oi_printf2(char *, int) __asm__("func_00120108");
+void func_00120108(char *fmt, ...);
 
 R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
 {
@@ -375,7 +375,7 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         }
         sub[0x18] = b;
     }
-    _oi_printf2(_oi_D_00574A80, a6);
+    func_00120108(_oi_D_00574A80, a6);
     return (R6Obj *)obj;
 }
 

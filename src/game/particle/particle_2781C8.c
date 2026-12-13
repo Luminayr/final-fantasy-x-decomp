@@ -8,6 +8,7 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
+/* DEBT(TYPE): The original caller promotes size to double in a GPR. The callee reads f12. */
 extern void _part_PLightSetAttenuation(int, double) __asm__("Sg_PLightSetAttenuation");
 
 void func_002781C8(void) {

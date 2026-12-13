@@ -693,7 +693,7 @@ void func_001921E0(float *m) {
     func_0018F260(m, pool->fFC, pool->fFC, pool->fFC);
 }
 
-extern void func_001ACB48(float ang, void *out, float *eye, float *tgt, void *up);
+void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll);
 
 void rcbgSetViewMatrix(void *out, float *eye, float *tgt, void *up, float ang)
 {
@@ -719,7 +719,7 @@ void rcbgSetViewMatrix(void *out, float *eye, float *tgt, void *up, float ang)
     VU0_QMTC2_NI(30, s);
     VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
     VU0_SQC2(31, 0, tp);
-    func_001ACB48(ang, out, e, tp, up);
+    func_001ACB48(out, e, tp, up, ang);
 }
 
 float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy);

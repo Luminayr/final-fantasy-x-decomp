@@ -317,7 +317,7 @@ void func_00190408(int prim, float *verts, int n, int col_arg)
     func_0018FE28(&pkt);
 }
 
-void func_00190588(int a, float cx, float cy, float w, float h)
+void func_00190588(float cx, float cy, float w, float h, int a)
 {
     float v[16];
     float hw = w * 0.5f;
@@ -489,7 +489,7 @@ void func_00190B40(int a, float cx, float cy, float r) {
     func_00190408(0x45, &v[0][0], 0x12, a);
 }
 
-void func_00190BF0(float cx, float cy, float r, int a3) {
+void func_00190BF0(int a3, float cx, float cy, float r) {
     float v[17][4];
     unsigned int ang = 0;
     float *p = &v[0][0];
@@ -541,7 +541,7 @@ void func_00190C98(int a, float cx, float cy, float r)
     func_00190408(0x44, v, 4, a);
 }
 
-void func_00190DE8(int a, float x0, float y0, float x1, float y1) {
+void func_00190DE8(float x0, float y0, float x1, float y1, int a) {
     float v[8];
 
     v[0] = x0;

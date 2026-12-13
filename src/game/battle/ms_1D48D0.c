@@ -21,9 +21,6 @@ void func_001D48E8(BtlChr *c)
     c->fC2 = 0x100;
 }
 
-s32 _D48F8_func_002EC198(s64, s64) __asm__("func_002EC198");
-s64 _D48F8_func_002ED038(float) __asm__("func_002ED038");
-
 void func_001D48F8(int id, BtlChr *c, float *pos, float angle) {
     float sp0[4];
     float sp10[4];
@@ -41,7 +38,7 @@ void func_001D48F8(int id, BtlChr *c, float *pos, float angle) {
     c->f394 = saved;
     MsVectorRect2Polar(sp10, pos, &a2, 0, 0);
     a2 = MsNearRag(a1, a2);
-    if (_D48F8_func_002EC198(_D48F8_func_002ED038(a2 - a1), 0) < 0) {
+    if (func_002EC198(func_002ED038(a2 - a1), 0) < 0) {
         angle = -angle;
     }
     x = pos[0];
