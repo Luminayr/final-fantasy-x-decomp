@@ -1121,9 +1121,14 @@ retry:
 
     case 71:
         if (s8->stateFrames >= 54) {
+            Msg60 *initial = &m60;
             ((Msg_p *)&m60)->p4 = 0;
             ((Msg_p *)&m60)->p0 = p4b90;
-            func_01B13808(&m60);
+            /* DEBT(ORDER): Pass this message in a0 before saving the next address in s1. */
+            asm("" : "+r"(initial));
+            /* DEBT(ORDER): Keep the zero store next to the character address setup. */
+            asm("" : "+m"(((Msg_p *)&m60)->p4) : "r"(p4b90));
+            func_01B13808(initial);
             {
                 Msg60 *m = &m60;
                 ((Msg_w *)&m60)->p0 = p4b90;
