@@ -922,12 +922,22 @@ retry:
 
     case 21:
         if (s->timer >= 2) {
-            ((Msg_p *)&m60.h)->p0 = p62d0;
-            ((Msg_p *)&m60.h)->p4 = NULL;
-            func_01B1B160(&m60.h);
-            ((Msg_p *)&m60.h)->p0 = &D_01B061D0[3];
-            ((Msg_p *)&m60.h)->p4 = NULL;
-            func_01B1B160(&m60.h);
+            {
+                MsgU *first = &m60.h;
+                /* DEBT(ORDER): Form the first call argument directly in a0. */
+                asm("" : "+r"(first));
+                ((Msg_p *)&m60.h)->p0 = p62d0;
+                ((Msg_p *)&m60.h)->p4 = NULL;
+                func_01B1B160(first);
+            }
+            {
+                MsgU *second = &m60.h;
+                /* DEBT(ORDER): Recompute the argument after the first call instead of saving it in s0. */
+                asm("" : "+r"(second));
+                ((Msg_p *)&m60.h)->p0 = &D_01B061D0[3];
+                ((Msg_p *)&m60.h)->p4 = NULL;
+                func_01B1B160(second);
+            }
             s->state++;
         }
         break;
@@ -976,7 +986,7 @@ retry:
     case 102:
         if (s->timer >= 12) {
             /* DEBT(REG): Keep the translation in s3 across the emitter and resource calls. */
-            register SceneTranslation *base asm("$19") = p4cd0 - 1;
+            register SceneTranslation *base asm("$19") = &D_01B04C80[0];
             DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
             /* DEBT(ORDER): Prepare both the matrix and parent addresses before the emitter stores. */
             asm("" : : "r"(p5600), "r"(D_01B00FB0));

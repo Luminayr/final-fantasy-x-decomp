@@ -204,6 +204,19 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
     print(f'{scene} verified state 61 animation, resource and countdown against retail')
 
 
+def check_state21(raw, linked, size):
+    for timer in (1, 2, 3):
+        traces = [dispatch['trace'](blob, count, 21, timer, entry=BASE + 0xd248,
+                                    signals=(), widths={0x1b160: 2})
+                  for blob, count in ((raw, 6312), (linked, size))]
+        assert traces[0] == traces[1], timer
+        events, (state, _, ticks), *_ = traces[0]
+        expected = [(BASE + 0x1b160, (BASE + slot, 0)) for slot in (0x62d0, 0x64d0)]
+        assert events == (expected if timer >= 2 else [])
+        assert (state, ticks) == (21 + (timer >= 2), timer + 1)
+    print('09614 verified both state 21 slot messages at frames 1 to 3')
+
+
 def check_pair(raw, linked, size):
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
     vector_w = (BASE + 0x502c, BASE + 0x505c)
@@ -407,7 +420,7 @@ def check_motion_reset(raw, linked, size):
 
 def check_first_animation(raw, linked, size):
     # Controller entry, character setup and the first animation through the next state threshold.
-    for first, end in ((0, 56), (295, 411), (419, 451)):
+    for first, end in ((0, 124), (125, 177), (295, 411), (419, 451)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x17578: 2, 0x18230: 6, 0x12fb8: 4, 0x128b8: 2,
@@ -543,6 +556,7 @@ def check_09614():
     check_trail(raw, linked, size)
     check_state32(raw, linked, size)
     check_grayscale(raw, linked, size)
+    check_state21(raw, linked, size)
     check_pair(raw, linked, size)
     check_shutdown(raw, linked, size)
     check_animation_restart(raw, linked, size)
