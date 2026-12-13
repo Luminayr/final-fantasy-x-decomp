@@ -755,15 +755,17 @@ retry:
                     register int active asm("$2") = 1;
                     int index = 7;
 
-                    /* DEBT(ORDER): Load the table before filling the trail message. */
-                    asm("" : : "r"(programs));
-                    command->particle.index = index;
-                    m60.h.particle.transform = xf;
+                    xf->state = active;
+                    /* DEBT(ORDER): Keep both values live through the activation store. */
+                    asm("" : : "r"(programs), "r"(active));
                     m60.h.particle.resource = programs;
+                    /* DEBT(ORDER): Form the data pointer before storing the transform. */
+                    asm("" : : "r"(D_01B1D5C0));
+                    m60.h.particle.transform = xf;
+                    command->particle.index = index;
                     m60.h.particle.object = trail;
                     command->particle.parent = D_01B00FB0;
                     command->particle.data = D_01B1D5C0;
-                    xf->state = active;
                 }
                 func_01B1B208(&command->particle);
                 trail->pE0 = D_01B009C0;
