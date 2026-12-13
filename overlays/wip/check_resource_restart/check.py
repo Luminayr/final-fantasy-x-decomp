@@ -477,8 +477,8 @@ def check_first_animation(raw, linked, size):
 
 
 def check_transform_start(raw, linked, size):
-    # Position initialization call, adjustment, scale and first transform fields.
-    start, stop = 0xd248 + 463 * 4, 0xd248 + 501 * 4
+    # Parent address store, position initialization call, adjustment, scale and first transform fields.
+    start, stop = 0xd248 + 462 * 4, 0xd248 + 501 * 4
     assert raw[start:stop] == linked[start:stop]
     # State 30 transform call through animation setup and the resource countdown.
     start, stop = 0xd248 + 504 * 4, 0xd248 + 540 * 4

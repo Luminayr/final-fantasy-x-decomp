@@ -224,12 +224,18 @@ typedef struct {
     u32 index;
 } AnimationWords;
 
+typedef struct {
+    void *object;
+    u32 parentAddress;
+} VectorWords;
+
 typedef union {
     LightFadeSetup light;
     ModelLightInit lightInit;
     LightFadeWithThreshold lightThreshold;
     SceneTranslationInit translation;
     VectorNodeInit vectorNode;
+    VectorWords vectorWords;
     struct {
         void *p0;
         void *p4;
@@ -543,14 +549,21 @@ retry:
 
             P6Node *parent = &D_01B00F70;
 
-            /* DEBT(ORDER): Prepare the command and parent before updating the controller state. */
-            asm("" : "+r"(command) : "r"(parent));
-            ((volatile Msg_p *)&m60.h)->p0 = p4e20;
+            /* DEBT(REG): Keep the first vector message in a0 across the state store. */
+            register MsgU *initial asm("$4");
+
+            /* DEBT(ORDER): Prepare the command, parent and position before updating the state. */
+            asm("" : "+r"(command) : "r"(parent), "r"(p4e20));
+            ((Msg_p *)&m60.h)->p0 = p4e20;
             *(volatile u32 *)&D_01B0ACA8.state = 160;
-            /* DEBT(ORDER): Reserve v0 and a0 so the component address calculation straddles the state store. */
-            asm("" : "+m"(D_01B0ACA8.state) : "r"(component) : "$2", "$4");
-            ((Msg_p *)command)->p4 = parent;
-            func_01B16A10(command);
+            initial = command;
+            /* DEBT(ORDER): Reserve v0 while forming the component address and first argument. */
+            asm("" : "+m"(D_01B0ACA8.state) : "r"(initial), "r"(component) : "$2");
+            /* DEBT(TYPE): Write the EE parent address as a word after the state update. */
+            ((VectorWords *)command)->parentAddress = (u32)parent;
+            func_01B16A10(initial);
+            /* DEBT(ORDER): Keep the position live so the unit scale loads after initialization. */
+            asm("" : : "r"(p4e20));
             /* DEBT(ORDER): Load the unit scale before the position query. */
             asm("" : : "f"(1.0f));
             m60.h.p.p0 = p4af0;
