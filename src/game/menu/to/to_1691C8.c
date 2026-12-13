@@ -1003,7 +1003,9 @@ typedef struct {
     s16 h26;
     s16 h28;
     u8 b2A;
-    u8 pad2B[0xC7];
+    u8 pad2B;
+    u8 r, g, b, a;
+    u8 pad30[0xC2];
     s16 hF2;
     u8 padF4[6];
     s8 bFA;
@@ -1850,7 +1852,6 @@ typedef struct {
     s32 tbp;
 } ToSprTex;
 
-/* DEBT(CAST): byte colour at 0x2C..0x2F of the entry is not in To16AC00Ent */
 void func_0016C328(u8 *pkt, To16AC00Ent *ent, int x, int y)
 {
     ToGifQword *p = (ToGifQword *)pkt;
@@ -1920,7 +1921,7 @@ void func_0016C328(u8 *pkt, To16AC00Ent *ent, int x, int y)
             _q->w.w2 = fone;
             _q->w.w3 = 0;
         }
-        SET_W4(&p[10], ((u8 *)ent)[0x2C], ((u8 *)ent)[0x2D], ((u8 *)ent)[0x2E], ((u8 *)ent)[0x2F]);
+        SET_W4(&p[10], ent->r, ent->g, ent->b, ent->a);
         SET_W4(&p[11], x << 4, y << 4, 0xFFFFFF, 0);
         p[12].w.w0 = (r->u1 << 4) + 8;
         p[12].w.w1 = (r->v1 << 4) + 8;
@@ -1929,7 +1930,7 @@ void func_0016C328(u8 *pkt, To16AC00Ent *ent, int x, int y)
             _q->w.w2 = fone;
             _q->w.w3 = 0;
         }
-        SET_W4(&p[13], ((u8 *)ent)[0x2C], ((u8 *)ent)[0x2D], ((u8 *)ent)[0x2E], ((u8 *)ent)[0x2F]);
+        SET_W4(&p[13], ent->r, ent->g, ent->b, ent->a);
         SET_W4(&p[14], (x + sw) << 4, (y + sh) << 4, 0xFFFFFF, 0);
     }
 

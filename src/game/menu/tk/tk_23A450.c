@@ -637,7 +637,7 @@ void func_0023BA20(Task *t, int x, int y)
 
 void func_0023BAA0(Task *t)
 {
-    register int y __asm__("$16"); /* DEBT(REG): s0/s1 swap between y and t */
+    int y;
 
     func_002492F0();
     func_002492F0();
@@ -649,10 +649,9 @@ void func_0023BAA0(Task *t)
         func_002274A0(y - 4, 0x144, 0, t->x46);
         func_0023B940(t, 0, t->x32, 0, -0x20);
     } else {
-        y -= 4;
-        func_002274A0(y, 0x144, 1, t->x46);
+        func_002274A0(y - 4, 0x144, 1, t->x46);
         func_0023B940(t, 1, t->x32, 0, -0x20);
-        func_002274A0(y, 0x144, 2, t->x46);
+        func_002274A0(y - 4, 0x144, 2, t->x46);
         func_0023B940(t, 2, t->x34, 0, -(t->x46 * 0x140) / 0x1000 - 0x20);
     }
     func_00225908();
