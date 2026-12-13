@@ -145,7 +145,8 @@ if __name__ == '__main__':
     initial[slot + 0xe0] = 0
     initial[BASE + 0x1eb7c] = 0x851234
     # Exercise both unsigned wraparound and the signed boundary for the half-turn.
-    for timer, angle in ((32, 0), (33, 0xffff9000), (34, 0x7fffffff)):
+    for timer, angle in ((32, 0), (33, 0xffff9000), (34, 0x7fffffff),
+                         (33, 0x7fff7fff), (33, 0x7fff8000), (33, 0xffff7fff), (33, 0xffff8000)):
         initial[BASE + 0x5144] = angle
         args = dict(state=52, timer=timer, message_sizes={
                         component: 6, start_trail: 2, joint_init: 5, link_init: 4, fade: 3, **SIZES},

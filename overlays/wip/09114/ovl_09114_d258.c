@@ -873,11 +873,15 @@ retry:
                     register s32 z asm("$5") = srcZ->v.z;
                     /* DEBT(REG): Reuse a0 for X after loading Z. */
                     register s32 x asm("$4") = srcX->v.x;
+                    /* DEBT(REG): Reuse v1 for the half-turn once Y has been loaded. */
+                    register u32 halfTurn asm("$3") = 0x8000u;
 
+                    /* DEBT(ORDER): Keep the object store ahead of the unsigned angle addition. */
+                    asm("" : "+r"(halfTurn));
                     m60.component.object = xf;
                     /* DEBT(ORDER): Finish X, Y and Z before publishing the scale. */
                     *(volatile s32 *)&rot->v.x = x;
-                    *(volatile s32 *)&rot->v.y = (s32)((u32)y + 0x8000u);
+                    *(volatile s32 *)&rot->v.y = (s32)((u32)y + halfTurn);
                     *(volatile s32 *)&rot->v.z = z;
                 }
             }
