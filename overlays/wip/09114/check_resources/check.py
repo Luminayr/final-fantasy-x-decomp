@@ -250,6 +250,17 @@ if __name__ == '__main__':
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
     check_grayscale(orig, ours, len(linked))
     check_all_states(orig, ours, len(linked))
+    # State 80 binds the actor, signals the companion and clears the old rotation.
+    bind = BASE + 0x13e28
+    signal, rotation, y, z = (BASE + off for off in (0xacc0, 0x51d0, 0x4f94, 0x4f98))
+    args = dict(state=80, timer=37, message_sizes={bind: 2},
+                initial_words={signal: 0, rotation: 0x3f800000, y: 0x3f800000, z: 0x40000000},
+                observed_words=(signal, rotation, y, z))
+    retail = trace_state(orig, code_size=8224, **args)
+    assert trace_state(ours, code_size=len(linked), **args) == retail
+    assert retail[0] == [(bind, 96, (BASE + 0x4af0, BASE + 0x4f90))]
+    assert retail[2] == 81
+    assert retail[-1] == (800, 0, *struct.unpack('<II', struct.pack('<ff', -59, 162)))
     # State 102 starts the emitter, fades to black and starts resource 3.
     start = ENTRY - BASE + 1490 * 4
     assert orig[start:start + 67 * 4] in linked

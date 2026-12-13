@@ -1393,17 +1393,22 @@ retry:
         }
         break;
 
-    case 80:
+    case 80: {
+        /* DEBT(REG): Use a1 for the rotation reset while v1 addresses the scene signal. */
+        register P6RotNode30 *rotation asm("$5");
+
         ((Msg_p *)&m60)->p4 = &p4f70->v;
         ((Msg_p *)&m60)->p0 = p4af0;
         func_01B13E28(&m60);
         D_01B0ACA8.state = 800;
-        (&D_01B05120[3])->v.x = 0;
+        rotation = &D_01B05120[3];
+        rotation->v.x = 0;
         s8->stateFrames = 0;
         p4f70->v.y -= 60.0f;
         p4f70->v.z += 160.0f;
         s8->state++;
         break;
+    }
 
     case 81:
         p4f70->v.z -= 6.0f;
