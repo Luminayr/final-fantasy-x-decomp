@@ -162,10 +162,12 @@ if __name__ == '__main__':
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (8, 9))
     # Position nodes are 0x30 bytes apart, with the homogeneous coordinate at +0x2c.
     coordinates = (BASE + 0x502c, BASE + 0x505c)
-    setup_sizes = {component: 6, **SIZES}
+    lookup = BASE + 0x13aa8
+    ids = {BASE + 0xb78: 17, BASE + 0xb7c: 23}
+    setup_sizes = {lookup: 3, component: 6, **SIZES}
     for timer in (31, 32, 33):
         args = dict(state=92, timer=timer, message_sizes=setup_sizes, observed_words=flags + coordinates,
-                    initial_words=dict.fromkeys(flags + coordinates, 0))
+                    initial_words={**ids, **dict.fromkeys(flags + coordinates, 0)})
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
         assert retail[-1] == ((1, 1, 0x3f800000, 0x3f800000) if timer >= 32 else (0,) * 4)
@@ -174,6 +176,10 @@ if __name__ == '__main__':
                           (0x5c90 + i * 0x150, 0xf70, 0xd30, 0x5000 + i * 0x30, 0xd00, 0x4f40))
                     for i in range(2)]
         assert transforms == (expected if timer >= 32 else [])
+        lookups = [args for fn, _, args in retail[0] if fn == lookup]
+        expected = [(BASE + 0x4b90, value, BASE + 0x5020 + i * 0x30)
+                    for i, value in enumerate(ids.values())]
+        assert lookups == (expected if timer >= 32 else []), lookups
     for st, th in [(12, 0), (30, 80), (62, 8), (52, 33), (40, 0), (71, 54), (92, 32), (94, 60)]:
         for timer in (th - 1, th, th + 1):
             for ready in (False, True):

@@ -1345,6 +1345,7 @@ retry:
     case 92:
         if (s8->stateFrames >= 32) {
             s32 i;
+            s32 *ids;
             Msg60 *command;
             ComponentTransformNode *p5c90;
             P6Node30 *p4f40 = &D_01B04DC0[8];
@@ -1353,6 +1354,7 @@ retry:
             ((Msg_p *)command)->p4 = &D_01B00F70;
             func_01B17A08(command);
             p4f40->v.z = 1.0f;
+            ids = D_01B00B78;
             p4f40->v.w = 0.05f;
             p4f40->v.y = 1.0f;
             p4f40->v.x = 1.0f;
@@ -1362,7 +1364,7 @@ retry:
                 ((Msg_p *)command)->p4 = &D_01B00F70;
                 func_01B17A08(command);
                 ((Msg_wp *)&m60)->p8 = &(&D_01B04DC0[12 + i])->v;
-                ((Msg_wp *)&m60)->w4 = D_01B00B78[i];
+                ((Msg_wp *)&m60)->w4 = *ids;
                 ((Msg_wp *)&m60)->p0 = p4b90;
                 func_01B13AA8(command);
                 /* DEBT(ORDER): Store object, position and scale in that order. */
@@ -1395,6 +1397,7 @@ retry:
                     command->particle.index = index;
                 }
                 func_01B1C790(&command->particle);
+                ids++;
                 p5c90++;
             }
             s8->stateFrames = 0;
