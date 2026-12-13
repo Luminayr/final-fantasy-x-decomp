@@ -235,9 +235,9 @@ if __name__ == '__main__':
         expected = tuple(BASE + x for x in (0x5f30, 0xf70, 0xd30, 0x4cd0, 0x5120, 0x5090))
         assert transforms == ([expected] if timer >= 54 else [])
 
-    # From state 80 motion through the scale call, then the joint and transform calls
-    # and the loop exit. Two address loads and the animation stores still differ.
-    for first, end in ((1604, 1743), (1745, 1751), (1753, 1791), (1800, 1804), (1805, 1819)):
+    # State 80 motion through state 92 scale setup, then the joint and transform calls
+    # and the loop exit. The two address additions still appear in reverse order.
+    for first, end in ((1604, 1751), (1753, 1791), (1800, 1804), (1805, 1819)):
         start = ENTRY - BASE + first * 4
         assert orig[start:start + (end - first) * 4] == linked[first * 4:end * 4], (first, end)
 

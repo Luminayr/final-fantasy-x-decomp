@@ -1512,6 +1512,8 @@ retry:
 
     case 92:
         if (s8->stateFrames >= 32) {
+            u8 *rotation;
+            ComponentTransformNode *componentData;
             s32 i;
             s32 *jointIds;
             ComponentTransformNode *transform;
@@ -1520,8 +1522,10 @@ retry:
             m60.p.p0 = scale;
             initial->p.p4 = &D_01B00F70;
             func_01B17A08(initial);
+            componentData = &D_01B00D30;
             scale->v.z = 1.0f;
             jointIds = D_01B00B78;
+            rotation = D_01B00D00;
             scale->v.w = 0.05f;
             scale->v.y = 1.0f;
             scale->v.x = 1.0f;
@@ -1540,8 +1544,8 @@ retry:
                 m60.component.object = transform;
                 m60.component.position = position;
                 command->component.parent = &D_01B00F70;
-                command->component.componentData = &D_01B00D30;
-                command->component.rotation = D_01B00D00;
+                command->component.componentData = componentData;
+                command->component.rotation = rotation;
                 m60.component.scale = scale;
                 func_01B197B8(&command->component);
                 {
