@@ -955,9 +955,10 @@ retry:
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
             {
+                float gray = 180.0f;
                 float black = 0.0f;
                 ColorTransitionMessage *fade = &m60.h.color;
-                setGrayscaleTransition(p4a30, 180.0f, black, 128.0f);
+                setGrayscaleTransition(p4a30, gray, black, 128.0f);
                 fade->transition = p4a30;
                 fade->step = 1.0f / 30.0f;
                 fade->repetitions = 1;
@@ -1003,17 +1004,28 @@ retry:
         break;
     }
 
-    case 80:
-        ((Msg_p *)&m60.h)->p0 = p4af0;
+    case 80: {
+        /* DEBT(REG): Pass the vector message in a0 before resetting the rotation. */
+        register MsgU *msg asm("$4") = &m60.h;
         ((Msg_p *)&m60.h)->p4 = p4f70->vector;
-        func_01B12E30(&m60.h);
-        D_01B051B0.w20 = 0;
-        p4f70->vector[1] -= 60.0f;
-        p4f70->vector[2] += 160.0f;
-        D_01B0ACA8.state = 800;
-        s->timer = 0;
-        s->state++;
+        ((Msg_p *)&m60.h)->p0 = p4af0;
+        func_01B12E30(msg);
+        {
+            Rot30 *rot;
+            /* DEBT(REG): Keep the controller state in v0 during the rotation reset. */
+            register int next asm("$2") = 800;
+            rot = &D_01B051B0;
+            /* DEBT(ORDER): Materialize the rotation address before clearing its first angle. */
+            asm("" : : "r"(rot));
+            rot->w20 = 0;
+            p4f70->vector[1] -= 60.0f;
+            D_01B0ACA8.state = next;
+            p4f70->vector[2] += 160.0f;
+            s->timer = 0;
+            s->state++;
+        }
         break;
+    }
 
     case 81:
         p4f70->vector[2] -= 6.0f;
@@ -1046,9 +1058,12 @@ retry:
         vec40[2] = 30.0f;
         vec40[3] = 1.0f;
         func_002DCE08(vec40, p5600->matrix, vec40);
-        ((Msg_p *)&m60.h)->p0 = p4af0;
-        ((Msg_p *)&m60.h)->p4 = vec40;
-        func_01B12AE8(&m60.h);
+        {
+            MsgU *msg = &m60.h;
+            ((Msg_p *)&m60.h)->p0 = p4af0;
+            ((Msg_p *)msg)->p4 = vec40;
+            func_01B12AE8(&m60.h);
+        }
         Ch_MotionSetHokan(p4af0->chr, 0);
         {
             int actor;
