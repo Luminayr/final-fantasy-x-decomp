@@ -663,25 +663,35 @@ retry:
             ((Msg_p *)command)->pC = D_01B00D00;
             ((Msg_p *)command)->p10 = D_01B00CD0;
             func_01B19AE8(command);
-            D_01B04810.joint = 0x72;
-            D_01B04810.character = p4b90->chr;
-            command->translation.object = p4cd0;
+            {
+                /* DEBT(REG): Use v0 for the actor address before reusing it for the joint. */
+                register Obj4B90 *actor asm("$2") = p4b90;
+                /* DEBT(ORDER): Materialize the actor pointer before accessing the character. */
+                asm("" : "+r"(actor));
+                D_01B04810.character = actor->chr;
+            }
             command->translation.parent = &D_01B00F70;
-            command->translation.source = &D_01B04810.node;
+            m60.h.translation.source = &D_01B04810.node;
+            m60.h.translation.object = p4cd0;
+            {
+                /* DEBT(REG): Reuse v0 for the joint number after the character load. */
+                register int joint asm("$2") = 0x72;
+                D_01B04810.joint = joint;
+            }
             func_01B16EE0(&command->translation);
             p4cd0->translation[1] = 5.0f;
-            p4cd0->translation[2] = 0.0f;
             p4cd0->translation[0] = 0.5f;
+            p4cd0->translation[2] = 0.0f;
             ((EffectInitMessage *)command)->object = p44f0;
             ((EffectInitMessage *)command)->parent = D_01B00FB0;
             ((EffectInitMessage *)command)->value = 0xFF;
             func_01B0F038(&command->init);
             {
                 Node30 *pos = &D_01B04DC0[6];
-                ComponentTransformNode *xf = &D_01B05210[5];
-                Rot30 *rot = &D_01B05150;
                 AnimationNode *trail = &D_01B061D0[3];
                 AnimationNode *last = &D_01B061D0[8];
+                Rot30 *rot = &D_01B05150;
+                ComponentTransformNode *xf = &D_01B05210[5];
                 Node30 *p4f10 = pos + 1;
                 ComponentTransformNode *p5360 = xf - 4;
                 ((Msg_p *)command)->p0 = pos;

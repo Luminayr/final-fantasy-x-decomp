@@ -291,18 +291,25 @@ def check_trail(raw, linked, size):
         traces = []
         for blob, count in ((raw, 6312), (linked, size)):
             scene = bytearray(blob)
+            scene[0x4be8:0x4bec] = (0x880900).to_bytes(4, "little")
             # Supply the earlier transform's scale node and a nonzero program table.
             scene[0x54a4:0x54a8] = (BASE + 0x4e50).to_bytes(4, 'little')
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 61, timer, entry=BASE + 0xd248,
-                                            signals=(), widths=widths,
+                                            signals=(0x4960, 0x4964, 0x4d00, 0x4d04, 0x4d08), widths=widths,
                                             observed_words=(BASE + 0x59ec, BASE + 0x54a0,
                                                             BASE + 0x54a8, BASE + 0x4e7c)))
         assert traces[0] == traces[1], timer
-        events, (state, _, _), *_ = traces[0]
+        events, (state, _, _), fields, *_ = traces[0]
         if timer < 7:
-            assert not events and state == 61
+            assert not events and state == 61 and fields == tuple(range(400, 405))
             continue
+        assert fields[:2] == (0x880900, 0x72), fields
+        assert fields[2:] == tuple(map(dispatch['bits'], (0.5, 5, 0)))
+        assert events[1:3] == [
+            (BASE + 0x16ee0, (BASE + 0x4cd0, BASE + 0xf70, BASE + 0x4810)),
+            (BASE + 0xf038, (BASE + 0x44f0, BASE + 0xfb0, 255)),
+        ]
         active, position, rotation, scale_w = traces[0][-4:]
         assert state == 62 and (active & 0xff) == 1
         assert (position, rotation) == (BASE + 0x4c80, BASE + 0x5120)
