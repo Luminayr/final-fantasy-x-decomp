@@ -8,23 +8,21 @@
 #include "ffx/u3.h"
 #undef TOSeqGetRect
 
-s32 _m2c_TOSeqGetRect_TkMenuGetParamHandle() __asm__("TkMenuGetParamHandle");
-s16 _m2c_TOSeqGetRect_TkMenuGetParamOffset(s32, s32, s32) __asm__("TkMenuGetParamOffset");
-void TOSeqGetRect(s32 arg0, s32 arg1, s16 *arg2, s16 *arg3, s16 *arg4, s16 *arg5) {
-    s32 temp_2;
+void TOSeqGetRect(int a, const char *name, s16 *x, s16 *y, s16 *w, s16 *h)
+{
+    int idx = TkMenuGetParamHandle(a, name);
 
-    temp_2 = _m2c_TOSeqGetRect_TkMenuGetParamHandle(arg0);
-    if (temp_2 == 0) {
-        *arg2 = 0;
-        *arg3 = 0;
-        *arg4 = 0;
-        *arg5 = 0;
+    if (idx == 0) {
+        *x = 0;
+        *y = 0;
+        *w = 0;
+        *h = 0;
         return;
     }
-    *arg2 = _m2c_TOSeqGetRect_TkMenuGetParamOffset(arg0, temp_2, 0);
-    *arg3 = _m2c_TOSeqGetRect_TkMenuGetParamOffset(arg0, temp_2, 1);
-    *arg4 = _m2c_TOSeqGetRect_TkMenuGetParamOffset(arg0, temp_2, 2);
-    *arg5 = _m2c_TOSeqGetRect_TkMenuGetParamOffset(arg0, temp_2, 3);
+    *x = TkMenuGetParamOffset(a, idx, 0);
+    *y = TkMenuGetParamOffset(a, idx, 1);
+    *w = TkMenuGetParamOffset(a, idx, 2);
+    *h = TkMenuGetParamOffset(a, idx, 3);
 }
 
 void TOSeqGetColorRGBA(int a, const char *name, u8 *c0, u8 *c1, u8 *c2, u8 *c3)
