@@ -366,11 +366,15 @@ retry:
         m50.tracker.particle = p5120;
         func_01B0DC20(&m->tracker);
         func_01B0AFE8(&D_01B09DF8, p5120, p5180, p51e0, p5230, p5280);
-        m->resource.index = 0;
         m->resource.parent = &D_01B00CF0;
         m->resource.source = &D_01B00AB0;
         m50.resource.resource = D_01B00848;
-        m50.resource.object = &D_01B09AB0[0];
+        /* DEBT(ORDER): Store the resource node before clearing its index. */
+        *(ResourceNode *volatile *)&m50.resource.object = &D_01B09AB0[0];
+        /* DEBT(ORDER): Keep the source address live through the parent store. */
+        asm("" : "+m"(m50.resource.parent) : "r"(&D_01B00AB0));
+        /* DEBT(ORDER): Clear the index after the node address is ready. */
+        *(volatile s32 *)&m50.resource.index = 0;
         m50.resource.target = center;
         func_01B19500(&m->resource);
         m50.countdown.object = &D_01B09AB0[0];

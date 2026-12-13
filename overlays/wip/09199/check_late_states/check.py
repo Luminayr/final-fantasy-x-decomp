@@ -23,8 +23,8 @@ def main():
     initial = {0x11b20: 4, 0x148c0: 2, 0x149f0: 3, 0xde30: 3, 0x18650: 5,
                0x15a48: 3, 0xfb08: 4, 0xf7f8: 7, 0xdc20: 3, 0xafe8: 0,
                0x19500: 6, 0x194c8: 2}
-    # First transform tail through the translation nodes and linked effects.
-    start, stop = 0xc000 + 213 * 4, 0xc000 + 379 * 4
+    # First transform tail through the first resource and into the state 11 transform.
+    start, stop = 0xc000 + 213 * 4, 0xc000 + 437 * 4
     assert raw[start:stop] == linked[start:stop]
     for summon in (255, 0, 7):
         traces = [dispatch['trace'](blob, length, 0, 0, summon, entry=ENTRY,
@@ -40,7 +40,10 @@ def main():
             (BASE + 0x51e0, BASE + 0xcf0, BASE + 0x6df0, 0),
             (BASE + 0x5230, BASE + 0xcf0, BASE + 0x7180, BASE + 0x51e0),
         ]
-    print("Verified three initial character, transform and linked effect cases")
+        assert [args for fn, args in calls if fn == BASE + 0x19500] == [
+            (BASE + 0x9ab0, BASE + 0xcf0, BASE + 0xab0, BASE + 0x7330, 0x880000, 0)]
+        assert [args for fn, args in calls if fn == BASE + 0x194c8] == [(BASE + 0x9ab0, 0)]
+    print("Verified initial characters, transforms, linked effects and resource 0 for three summoners")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
     # State 32 prepares programs 2 and 9 before starting the resource.
