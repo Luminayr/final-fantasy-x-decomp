@@ -783,8 +783,7 @@ retry:
                 {
                     /* DEBT(REG): Hold the trail program table in a1 through the resource store. */
                     register AnimationPrograms *programs asm("$5") = D_01B1D5EC;
-                    /* DEBT(REG): Keep the activation byte in v0 while preparing the trail. */
-                    register int active asm("$2") = 1;
+                    int active = 1;
                     int index = 7;
 
                     xf->state = active;
@@ -793,10 +792,17 @@ retry:
                     m60.h.particle.resource = programs;
                     /* DEBT(ORDER): Form the data pointer before storing the transform. */
                     asm("" : : "r"(D_01B1D5C0));
-                    m60.h.particle.transform = xf;
-                    command->particle.index = index;
-                    m60.h.particle.object = trail;
-                    command->particle.parent = D_01B00FB0;
+                    {
+                        /* DEBT(FAKE): Name this parent separately so GCC forms its address
+                         * here and reloads the next animation table address in a1. */
+                        extern u8 trailRoot[] asm("D_01B00FB0");
+                        /* DEBT(REG): Reuse a1 for the parent after storing the program table. */
+                        register u8 *root asm("$5") = trailRoot;
+                        m60.h.particle.transform = xf;
+                        command->particle.index = index;
+                        m60.h.particle.object = trail;
+                        command->particle.parent = root;
+                    }
                     command->particle.data = D_01B1D5C0;
                 }
                 func_01B1B208(&command->particle);

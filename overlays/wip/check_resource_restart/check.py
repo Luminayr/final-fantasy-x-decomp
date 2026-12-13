@@ -297,8 +297,8 @@ def check_grayscale(raw, linked, size):
     assert raw[start:stop] == linked[start:stop]
     start, stop = 0xd248 + 1045 * 4, 0xd248 + 1132 * 4
     assert raw[start:stop] == linked[start:stop]
-    # From the last trail launch through the state 71 and 21 messages to the state 101 matrix setup.
-    start, stop = 0xd248 + 776 * 4, 0xd248 + 981 * 4
+    # From the trail flag message through the final animation launch and into state 101.
+    start, stop = 0xd248 + 769 * 4, 0xd248 + 981 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
               0x1a998: 6, 0x1a960: 2, 0xf720: 6}
