@@ -85,9 +85,8 @@ void func_00187578(Obj187260 *o) {
     o->w24 = 0;
 }
 
-s32 _m2c_yiAnimInfo_init_Sg_GetKeepFps() __asm__("Sg_GetKeepFps");
-void _m2c_yiAnimInfo_init_func_00187578(s32) __asm__("func_00187578");
-extern s32 _m2c_yiAnimInfo_init_D_0065FD18 __asm__("D_0065FD18");
+extern s32 D_0065FD18; /* != 0: animation timing follows the vblank counter (Sg_GetKeepFps) */
+
 /* DEBT(CAST) */
 void yiAnimInfo_init(void *arg0) {
     s32 *var_2;
@@ -110,11 +109,11 @@ void yiAnimInfo_init(void *arg0) {
     s3 = arg0 + 0xE0C;
     var_18 = 0x3F;
     var_16 = arg0 + 8;
-    _m2c_yiAnimInfo_init_D_0065FD18 = _m2c_yiAnimInfo_init_Sg_GetKeepFps();
+    D_0065FD18 = ((int (*)(void))Sg_GetKeepFps)(); /* DEBT(TYPE): compiled against an int-returning prototype */
     (*(s32 *)((u8 *)(arg0) + (4))) = 0;
     do {
         var_18 -= 1;
-        _m2c_yiAnimInfo_init_func_00187578(var_16);
+        func_00187578((Obj187260 *)var_16);
         var_16 += 0x28;
     } while (var_18 >= 0);
     (*(s32 *)((u8 *)(arg0) + (0xA08))) = 0;
@@ -337,7 +336,7 @@ int yiKeyFrame_attachDObj(void *arg0, int id, int animIdx, int loop)
     u32 t;
     int key;
 
-    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+    if (D_0065FD18 == 0) {
         t = yiGetFCount();
     } else {
         t = yiGetVCount();
@@ -402,7 +401,7 @@ int func_00187D40(void *arg0, int grpIdx, int animIdx, int loop)
     u32 t;
     int i;
 
-    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+    if (D_0065FD18 == 0) {
         t = yiGetFCount();
     } else {
         t = yiGetVCount();
@@ -451,7 +450,7 @@ int func_00187EA0(void *arg0, int id, int a, int b)
             return 0;
         }
     }
-    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+    if (D_0065FD18 == 0) {
         t = yiGetFCount();
     } else {
         t = yiGetVCount();
@@ -646,7 +645,7 @@ void func_00188450(void *arg0)
     float f;
 
     s->wBCB24 = s->wBCB20;
-    if (_m2c_yiAnimInfo_init_D_0065FD18 == 0) {
+    if (D_0065FD18 == 0) {
         t = yiGetFCount();
     } else {
         t = yiGetVCount();
