@@ -396,26 +396,21 @@ s8 Sg_GetPause(void)
     return D_00580833;
 }
 
-typedef struct SgTimer56 {
-    u8 b[0x38];
-} SgTimer56;
-
-/* DEBT(CAST): D_00580838/D_00580870 declared s32 in headers; 0x38-byte timer struct */
 void func_0011ABC8(void)
 {
-    D_00580838 += *(volatile u32 *)0x10000800; /* EE timer 1 counter */
-    *(SgTimer56 *)&D_00580870 = *(SgTimer56 *)&D_00580838;
+    D_00580838.counters[0] += T0_COUNT;
+    D_00580870 = D_00580838;
 }
 
 s32 func_0011AC68(void)
 {
-    return D_00580870;
+    return D_00580870.counters[0];
 }
 
 void func_0011AC78(void)
 {
-    func_002EF0D0(&D_00580838, 0, 0x38);
-    *(volatile s32 *)0x10000800 = 0; /* EE timer 1 counter */
+    func_002EF0D0(&D_00580838, 0, sizeof(D_00580838));
+    T0_COUNT = 0;
 }
 
 s32 func_0011ACB0(void)
@@ -425,21 +420,21 @@ s32 func_0011ACB0(void)
 
 s32 Sg_GetFuka(int i)
 {
-    return (&D_00580870)[i]; /* DEBT(TYPE): globals.h declares a single s32 */
+    return D_00580870.counters[i];
 }
 
 void func_0011ACD8(void)
 {
-    D_005808AC = D_00580838 + *(volatile s32 *)0x10000800; /* EE timer 2 counter */
+    D_005808AC = D_00580838.counters[0] + *(volatile s32 *)0x10000800;
 }
 
 s32 func_0011AD00(int i)
 {
     u32 t = T0_COUNT;
 
-    D_00580838 += t;
+    D_00580838.counters[0] += t;
     if (i != -1) {
-        (&D_00580838)[i] += t; /* DEBT(TYPE): D_00580838 is the first of an array of counters */
+        D_00580838.counters[i] += t;
     }
     T0_COUNT = 0;
     return 0;

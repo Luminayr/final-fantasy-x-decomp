@@ -2222,6 +2222,11 @@ typedef struct SlotRec {
 /* 4-byte table entry (DEBT(NAME): name guessed) */
 typedef struct SysEntry { u16 h0; u8 b2; u8 b3; } SysEntry;
 
+/* The live and saved timer records each span 0x38 bytes. */
+typedef struct SgTimer {
+    s32 counters[14];
+} SgTimer;
+
 /* record returned by func_00124828; DEBT(NAME): save/event state block at D_00580CB8 */
 typedef struct Rec124828 {
     /* 0x00 */ u16 x00;

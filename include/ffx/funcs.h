@@ -352,6 +352,8 @@ void func_0011ABA8(s8 v);
 s8 Sg_GetPause(void);
 s32 func_0011AC68(void);
 s32 func_0011ACB0(void);
+s32 Sg_GetFuka(int i);
+void func_0011ACD8(void);
 s8 Sg_GetKeepFps(void);
 float func_0011AD70(void);
 s32 func_0011AD80(void);
