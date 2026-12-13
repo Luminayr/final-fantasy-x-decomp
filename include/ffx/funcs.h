@@ -1324,6 +1324,8 @@ void func_0017135C(int n);
 void func_00171898(int n);
 void func_00171978(int n);
 void yiRenderDisable(int n);
+void yiRenderEnable(int v);
+void Sg_MFIFOSync(void);
 float MsCameraGetScrDpt(void);
 int MsGetSaveCommand(int chr, int id); /* bit-flag test per character */
 int func_001BFE30(int a);

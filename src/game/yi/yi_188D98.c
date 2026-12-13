@@ -5,11 +5,10 @@
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 
-void _m2c_func_00188D98_Sg_MFIFOSync(void) __asm__("Sg_MFIFOSync");
 void func_00188D98(s32 arg0, s32 arg1) {
     s32 temp_2;
 
-    _m2c_func_00188D98_Sg_MFIFOSync();
+    Sg_MFIFOSync();
     func_002DA610(0, 0);
     temp_2 = func_002DB6D8(2);
     func_002DBF78(temp_2, 0, 0x100);
