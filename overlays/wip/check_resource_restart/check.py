@@ -220,8 +220,8 @@ def check_state21(raw, linked, size):
 
 
 def check_pair(raw, linked, size):
-    # State 91 exit and the scale setup, joint query, animation stores and loop branch.
-    for first, end in ((1242, 1278), (1279, 1286), (1288, 1361)):
+    # State 92 scale setup, joint query, animation stores and loop branch.
+    for first, end in ((1279, 1286), (1288, 1361)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
@@ -405,8 +405,8 @@ def check_motion_reset(raw, linked, size):
 
 
     # State 80 position query, timer reset and motion update through the
-    # state 91 character ID and position setup through the Z constant.
-    start, stop = 0xd248 + 1132 * 4, 0xd248 + 1240 * 4
+    # entire state 91 motion sequence and the start of state 92.
+    start, stop = 0xd248 + 1132 * 4, 0xd248 + 1278 * 4
     assert raw[start:stop] == linked[start:stop]
     bits = dispatch['bits']
     traces = []
@@ -424,16 +424,6 @@ def check_motion_reset(raw, linked, size):
     assert traces[0][-2:] == (bits(-45), bits(130))
     print('09614 verified state 80 rotation, motion and controller signal')
 
-
-    # The rotation address still uses a2 for its high half instead of v1.
-    # Check both instructions, including the dependency between them.
-    for blob in (raw, linked):
-        high = int.from_bytes(blob[stop:stop + 4], 'little')
-        low = int.from_bytes(blob[stop + 4:stop + 8], 'little')
-        reg = (high >> 16) & 31
-        assert reg in (3, 6)
-        assert high == 0x3c0001b0 | (reg << 16)
-        assert low == 0x240351b0 | (reg << 21)
 
     widths = {0x1b360: 1, 0x1b258: 1, 0x12ae8: 2}
     for actor in (1, 255):

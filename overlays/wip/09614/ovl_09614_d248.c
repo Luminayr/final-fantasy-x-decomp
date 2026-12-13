@@ -1197,12 +1197,11 @@ retry:
             asm("" : "+f"(x) : : "$2");
             z = -60.0f;
             n = &D_01B04DC0[9];
-            /* DEBT(ORDER): Prepare the position, Z and actor before assigning v1
-             * to the rotation and a1 to the motion number. */
-            asm("" : "+r"(actor) : "r"(n), "f"(z) : "$3", "$5");
+            /* DEBT(ORDER): Prepare the position and Z before using the actor ID. */
+            asm("" : "+r"(actor) : "r"(n), "f"(z));
             rotation = &D_01B051B0;
-            /* DEBT(ORDER): Finish forming the rotation address before the vector stores. */
-            asm("" : "+r"(rotation) : : "memory");
+            /* DEBT(ORDER): Reuse v1 for the rotation after the ID load and before the vector stores. */
+            asm("" : "+r"(rotation) : "r"(actor) : "memory");
             n->vector[0] = x;
             n->vector[1] = 0.0f;
             n->vector[2] = z;
