@@ -3494,6 +3494,8 @@ void func_002B2D38(void);
 void func_002B2D40(void);
 void func_002B2D48(void);
 void func_002B2D50(void);
+int func_002B3D68(int range);
+float func_002B3DF8(float range);
 void func_002B2F10(u32 id);
 void func_002B2F18(u32 id);
 void func_002B2F20(u32 id);
@@ -3524,7 +3526,7 @@ s32 op_md_packet_size_check(void);
 void func_002CEE60(s32 a, s32 b);
 void func_002CEEC0(s32 a, u16 b, u16 c);
 void func_002CEED8(s32 a, s32 b);
-void func_002CEFE8(void);
+void func_002CEFE8(void *data, void *draw);
 void func_002D0938(void);
 void func_002D09D0(u8 a);
 void func_002D1D68(s32 n);
@@ -3710,7 +3712,7 @@ void func_002B2FF0(s32 a, s32 b, s32 c);
 void func_002B40E8(s32 a, s32 b, s32 c);
 void op_oef2_set(void *a, void *b);
 void op_md_tex0_change_limit(s32 a, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
-int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); C caller func_002CEFE8(void) forwards them */
+int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); callers pass differently typed draw blocks */
 void func_002CEDD8(s32 a, s32 b, s32 c, s32 d);
 void func_002CEE70(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_002D07A0(s32 a, s32 b); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_2A38A0.c:40 pass 2 */
@@ -4129,6 +4131,7 @@ void func_00162500(int slot, int channel, int value);
 
 void func_00161968(int slot, int channel, int value);
 
+void chr_texanim_del(int i);
 void chr_texanim_main_sub_old(int a);
 
 void chr_texanim_main_sub_new(int a);
