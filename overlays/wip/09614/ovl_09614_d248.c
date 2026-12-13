@@ -218,6 +218,12 @@ typedef struct {
         float fC;
 } Msg_f1;
 
+typedef struct {
+    u32 header[4];
+    u32 dataAddress;
+    u32 index;
+} AnimationWords;
+
 typedef union {
     LightFadeSetup light;
     ModelLightInit lightInit;
@@ -235,6 +241,7 @@ typedef union {
     EffectInitMessage init;
     TransformLinkMessage link;
     AnimationNodeInit particle;
+    AnimationWords animationWords;
     ResourceCountdown countdown;
     ResourceNodeInit a9;
     EffectFlagMessage flagMessage;
@@ -1341,7 +1348,9 @@ retry:
             scale->vector[3] = 0.122499995f;
             ((AnimationNodeInit *)command)->parent = D_01B00FB0;
             ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
-            ((AnimationNodeInit *)command)->data = D_01B1D5C0;
+            /* DEBT(TYPE): Store the EE data address as a word so GCC can schedule
+             * the component position independently of this message field. */
+            ((AnimationWords *)command)->dataAddress = (u32)D_01B1D5C0;
             ((AnimationNodeInit *)command)->index = 8;
             func_01B1B208(&command->particle);
             node = &D_01B0AB50[4];
