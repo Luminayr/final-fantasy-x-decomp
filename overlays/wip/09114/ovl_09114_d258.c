@@ -1308,16 +1308,26 @@ retry:
         if (s8->stateFrames >= 12) {
             SceneTranslation *c80 = &D_01B04C80[0];
             Msg60 *command = &m60;
-            DirectionalSpriteEmitter *emitter = &D_01B06AD0;
+            DirectionalSpriteEmitter *emitter;
+            /* DEBT(REG): Calculate the velocity address in a1 before the origin. */
+            register void *velocity asm("$5");
+            /* DEBT(REG): Keep the origin address in v1 until the message store. */
+            register void *origin asm("$3");
             ResourceNode *effect;
             /* DEBT(REG): Hold the parent in v0 while preparing the two vectors. */
             register P6Node *owner asm("$2") = &D_01B00FB0;
             /* DEBT(ORDER): Materialize the transform and message before storing the emitter. */
             asm("" : : "r"(p5600), "r"(command));
+            /* DEBT(ORDER): Start a new lifetime for the parent slot before the emitter address load. */
+            asm("" : "=m"(command->emitter.parent));
+            /* DEBT(ORDER): Publish the parent before the vector pointers. */
+            ((volatile Msg60 *)command)->emitter.parent = owner;
+            velocity = p5600->matrix[2];
+            origin = &c80->node.v;
+            emitter = &D_01B06AD0;
             m60.emitter.object = emitter;
-            m60.emitter.origin = &c80->node.v;
-            m60.emitter.velocity = p5600->matrix[2];
-            command->emitter.parent = owner;
+            m60.emitter.origin = origin;
+            m60.emitter.velocity = velocity;
             m60.emitter.storage = 0;
             m60.emitter.capacity = 0;
             m60.emitter.stride = 0;

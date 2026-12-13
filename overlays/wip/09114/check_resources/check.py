@@ -251,8 +251,8 @@ if __name__ == '__main__':
     check_grayscale(orig, ours, len(linked))
     check_all_states(orig, ours, len(linked))
     # State 102 starts the emitter, fades to black and starts resource 3.
-    start = ENTRY - BASE + 1501 * 4
-    assert orig[start:start + 56 * 4] in linked
+    start = ENTRY - BASE + 1490 * 4
+    assert orig[start:start + 67 * 4] in linked
     emitter = BASE + 0x6ad0
     slots = (emitter + 0x60, emitter + 0x64)
     # Both capacity and stride must clear their half of the same stack word.
