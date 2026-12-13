@@ -1166,16 +1166,11 @@ retry:
         if (s->timer >= 32) {
             s32 i;
             s32 *ids;
-            MsgU *command;
             ComponentTransformNode *p5c90;
             Node30 *p4f40 = &D_01B04DC0[8];
-            /* DEBT(REG): The first scale message is passed in a0 before its address is saved in s0. */
-            register MsgU *initial asm("$4") = &m60.h;
+            MsgU *initial = &m60.h;
             ((Msg_p *)&m60.h)->p0 = p4f40;
-            /* DEBT(ORDER): Form the parent address before saving the message for the loop. */
-            asm("" : : "r"(&D_01B00F70));
             ((Msg_p *)initial)->p4 = &D_01B00F70;
-            command = initial;
             func_01B16A10(initial);
             p4f40->vector[2] = 1.0f;
             ids = D_01B00B78;
@@ -1184,6 +1179,7 @@ retry:
             p4f40->vector[0] = 1.0f;
             p5c90 = &D_01B05210[8];
             for (i = 0; i < 2; i++) {
+                MsgU *command = &m60.h;
                 ((Msg_p *)&m60.h)->p0 = &D_01B04DC0[12 + i];
                 ((Msg_p *)command)->p4 = &D_01B00F70;
                 func_01B16A10(command);
@@ -1199,7 +1195,7 @@ retry:
                 ((TransformLinkMessage *)command)->rotation = D_01B00D00;
                 /* DEBT(ORDER): Finish the transform message with the shared scale. */
                 ((volatile TransformLinkMessage *)&m60.h)->scale = p4f40;
-                func_01B18230(&m60.h.link);
+                func_01B18230(&command->link);
                 {
                     /* DEBT(REG): Hold the animation table in v1 until the resource store. */
                     register AnimationPrograms *programs asm("$3") = D_01B1D5EC;
@@ -1220,7 +1216,7 @@ retry:
                     command->particle.data = data;
                     command->particle.index = index;
                 }
-                func_01B1B208(&m60.h.particle);
+                func_01B1B208(&command->particle);
                 ids++;
                 p5c90++;
             }

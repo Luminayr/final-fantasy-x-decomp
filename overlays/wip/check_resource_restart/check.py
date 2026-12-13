@@ -221,7 +221,7 @@ def check_state21(raw, linked, size):
 
 def check_pair(raw, linked, size):
     # State 91 exit and the scale setup, joint query, animation stores and loop branch.
-    for first, end in ((1244, 1268), (1290, 1318), (1319, 1336), (1338, 1361)):
+    for first, end in ((1244, 1278), (1280, 1286), (1288, 1361)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
