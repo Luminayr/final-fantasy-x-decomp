@@ -998,14 +998,13 @@ retry:
             /* DEBT(REG): Use the EE stack pointer for the first message address. */
             register u8 *stack asm("$29");
             MsgU *command;
-            /* DEBT(ORDER): Stage Z, X and W before the transform. Retail leaves Y
-             * untouched on direct dispatch into state 101. */
-            *(volatile float *)&vec40[2] = -50.0f;
-            *(volatile float *)&vec40[0] = 0.0f;
+            vec40[2] = -50.0f;
+            /* DEBT(ORDER): Keep both addresses live at the Z store and reserve
+             * v0 and a1 so the matrix base reload uses v1. Store W before X.
+             * Direct dispatch into state 101 leaves Y untouched. */
+            asm("" : "+m"(vec40[2]) : "r"(p5600), "r"(vec40) : "$2", "$5");
             *(volatile float *)&vec40[3] = 1.0f;
-            /* DEBT(ORDER): Prepare both pointers together and keep v0 out of
-             * the matrix reload so the following actor loads use a1 then v0. */
-            asm("" : : "r"(p5600), "r"(vec40) : "$2");
+            *(volatile float *)&vec40[0] = 0.0f;
             func_002DCE08(vec40, p5600->matrix, vec40);
             vec40[1] -= 50.0f;
             ((Msg_p *)&m60.h)->p0 = p4af0;

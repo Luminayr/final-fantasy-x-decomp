@@ -298,7 +298,7 @@ def check_grayscale(raw, linked, size):
     start, stop = 0xd248 + 1045 * 4, 0xd248 + 1132 * 4
     assert raw[start:stop] == linked[start:stop]
     # From the last trail launch through the state 71 and 21 messages to the state 101 matrix setup.
-    start, stop = 0xd248 + 776 * 4, 0xd248 + 979 * 4
+    start, stop = 0xd248 + 776 * 4, 0xd248 + 981 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
               0x1a998: 6, 0x1a960: 2, 0xf720: 6}
@@ -565,9 +565,9 @@ def check_shutdown(raw, linked, size):
 
 
 def check_animation_restart(raw, linked, size):
-    # From the transform call through both actor messages, the two restarts
+    # From the X store through both actor messages, the two restarts
     # and the first instructions of state 102. Includes the sp+0x60 argument.
-    start, stop = 0xd248 + 986 * 4, 0xd248 + 1031 * 4
+    start, stop = 0xd248 + 985 * 4, 0xd248 + 1031 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x12768: 2, 0x12ae8: 2, 0x1b160: 2}
     for timer in (0, 1, 2):
