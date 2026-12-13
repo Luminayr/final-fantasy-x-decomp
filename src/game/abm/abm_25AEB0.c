@@ -142,7 +142,7 @@ void func_0025B160(void)
     {
         s16 count = w->f1E;
         s16 rows = w->f16;
-        pad = *(u16 *)((u8 *)lpamng + 0x11628);
+        pad = lpamng->f11628;
         if (count > rows) {
             if (pad & 1) {
                 if (w->f1A > 0) {
@@ -560,7 +560,7 @@ void func_0025BE90(void)
 
 void func_0025C2B0(void) {
     int out;
-    Pt16 *t = func_00256F08(lpamng->ents[lpamng->ents3[7].h0].f06, &out);
+    Pt16 *t = func_00256F08(lpamng->ents[lpamng->points[7].h44].f06, &out);
 
     func_00257288(func_00256F58(out, t + 2));
 }
@@ -2556,29 +2556,6 @@ void func_0025F770(void)
     }
 }
 
-typedef struct { /* DEBT(NAME): 0x50-byte records at lpamng+0x11090 */
-    u64 pos;
-    u8 pad08[8];
-    float v10[4];
-    u8 pad20[0xC];
-    int w2C;
-    s16 h30;
-    s16 h32;
-    s16 h34;
-    s16 h36;
-    s16 h38;
-    s16 h3A;
-    float f3C;
-    u8 pad40[4];
-    u16 h44;
-    s16 h46;
-    s16 h48;
-    s16 h4A;
-    s16 h4C;
-    u8 b4E;
-    u8 b4F;
-} Ent25F898;
-typedef struct { u8 pad[0x11090]; Ent25F898 ent[8]; } Lp25F898; /* view of lpamng */
 typedef struct { int x, y, pad, valid; } Pos25F898;
 typedef struct { s64 tag[2]; int v[8][4]; } Pkt25F898;
 extern u32 D_003278F0[];
@@ -2606,7 +2583,7 @@ void func_0025F898(void)
     u8 pad[0x80];
     u8 *w;
     u8 *base;
-    Ent25F898 *e;
+    S6Pt50 *e;
     Pos25F898 *pp;
     register float *view __asm__("$23"); /* DEBT(REG) */
     register float *model __asm__("$21"); /* DEBT(REG) */
@@ -2626,13 +2603,16 @@ void func_0025F898(void)
 
     w = (u8 *)func_0025D750(0xC1, 0x7000);
     base = (u8 *)lpamng;
-    k = sizeof(Ent25F898);
-    key = ((Lp25F898 *)(base + base[0x1156C] * k))->ent[0].h44;
+    k = sizeof(S6Pt50);
+    {
+        u8 *record = base + lpamng->currentPlayer * k;
+        key = ((S6Pt50 *)(record + offsetof(GlobalWork, points)))->h44;
+    }
     flags = 0x01F00000;
     param.f04 = flags;
     param.f1C = 0;
     ang0 = (*(u16 *)(base + 0x1164C) << 11) & 0xFFFF;
-    e = ((Lp25F898 *)base)->ent;
+    e = lpamng->points;
     param.f3C = 0;
     view = viewMatrix;
     param.f08 = 0x48;
@@ -2702,7 +2682,7 @@ void func_0025F898(void)
             }
             s = e->f3C * 0.00125f;
             mat = (u8 *)lpamng + 0x113D0;
-            *(u64 *)&modelMatrix[12] = e->pos;
+            *(u64 *)&modelMatrix[12] = *(u64 *)&e->x; /* DEBT(CAST): Copy the two position floats in one 64-bit transfer. */
             modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = s;
             VU0_LQC2(28, 0, mat);
             VU0_LQC2(29, 0x10, mat);
@@ -2742,7 +2722,7 @@ void func_0025F898(void)
 
         pp = pos;
         v2 = vp;
-        e = (Ent25F898 *)((u8 *)lpamng + 0x11090);
+        e = lpamng->points;
         for (n = 7; n != 0; pp++, e++, n--) {
             u8 *mat = (u8 *)lpamng + 0x113D0;
             float *v = e->v10;
@@ -2786,7 +2766,7 @@ void func_0025F898(void)
         }
     }
     alpha = (int)(*(float *)((u8 *)lpamng + 0x115A4) * 128.0f) & 0xFF;
-    e = (Ent25F898 *)((u8 *)lpamng + 0x11090);
+    e = lpamng->points;
     pp = pos;
     n = 7;
     i = 0;
@@ -2863,7 +2843,7 @@ void func_0025F898(void)
             GIF_CHCR = 0x100;
         }
     }
-    e = (Ent25F898 *)((u8 *)lpamng + 0x11090);
+    e = lpamng->points;
     z4 = 0.0f;
     n = 7;
     pp = pos;
@@ -2898,12 +2878,12 @@ void func_002600F8(int x, int y)
     u8 *p;
 
     func_00257048(0x44, 0x42);
-    mode = ((u8 *)lpamng)[0x1156E];
+    mode = lpamng->portraitSlideMode;
     if (mode == 1) {
-        off = (((u8 *)lpamng)[0x1156F] * 0x5B) / 4 - 0x50;
+        off = (lpamng->portraitSlideStep * 0x5B) / 4 - 0x50;
     anim:
-        if (++((u8 *)lpamng)[0x1156F] >= 5) {
-            ((u8 *)lpamng)[0x1156E] = 0;
+        if (++lpamng->portraitSlideStep >= 5) {
+            lpamng->portraitSlideMode = 0;
             goto draw_normal;
         }
         {
@@ -2913,21 +2893,21 @@ void func_002600F8(int x, int y)
 
             func_00257048(sc, 0x40);
             p = D_006A3BCC;
-            D_006A3BCC = func_00200040(p + 0x10, ((u8 *)lpamng)[0x1156D], x, y, 0x80, 0x80, 0x80, ((u8 *)lpamng)[0x11569]);
+            D_006A3BCC = func_00200040(p + 0x10, lpamng->previousPlayer, x, y, 0x80, 0x80, 0x80, lpamng->f11569);
             func_002B2A80(p, (D_006A3BCC - p) >> 4, 1, 0);
             p = D_006A3BCC;
-            D_006A3BCC = func_00200040(p + 0x10, ((u8 *)lpamng)[0x1156C], x + off, y, 0x80, 0x80, 0x80, ((u8 *)lpamng)[0x11569]);
+            D_006A3BCC = func_00200040(p + 0x10, lpamng->currentPlayer, x + off, y, 0x80, 0x80, 0x80, lpamng->f11569);
             func_002B2A80(p, (D_006A3BCC - p) >> 4, 1, 0);
             func_00257048(D_006F2D30, 0x40);
             return;
         }
     } else if (mode == 2) {
-        off = -(((u8 *)lpamng)[0x1156F] * 0x5B) / 4 + 0x50;
+        off = -(lpamng->portraitSlideStep * 0x5B) / 4 + 0x50;
         goto anim;
     }
 draw_normal:
     p = D_006A3BCC;
-    D_006A3BCC = func_00200040(p + 0x10, ((u8 *)lpamng)[0x1156C], x, y, 0x80, 0x80, 0x80, ((u8 *)lpamng)[0x11569]);
+    D_006A3BCC = func_00200040(p + 0x10, lpamng->currentPlayer, x, y, 0x80, 0x80, 0x80, lpamng->f11569);
     func_002B2A80(p, (D_006A3BCC - p) >> 4, 1, 0);
 }
 
@@ -2938,19 +2918,19 @@ void func_00260370(void)
     int h;
     int pos;
 
-    if (((u8 *)lpamng)[0x11572] != 0) {
-        if (((u8 *)lpamng)[0x11570] == 0) {
-            pos = ((u8 *)lpamng)[0x11571] * 0x28 + 0x20;
+    if (lpamng->windowSliding != 0) {
+        if (lpamng->windowSide == 0) {
+            pos = lpamng->windowSlideStep * 0x28 + 0x20;
         } else {
-            pos = (3 - ((u8 *)lpamng)[0x11571]) * 0x28 + 0x20;
+            pos = (3 - lpamng->windowSlideStep) * 0x28 + 0x20;
         }
-        if (++((u8 *)lpamng)[0x11571] >= 4) {
-            u8 *p = (u8 *)lpamng;
-            p[0x11572] = 0;
-            p[0x11571] = 0;
+        if (++lpamng->windowSlideStep >= 4) {
+            GlobalWork *p = lpamng;
+            p->windowSliding = 0;
+            p->windowSlideStep = 0;
         }
     } else {
-        pos = (((u8 *)lpamng)[0x11570] != 0) ? 0 : 0xA0;
+        pos = (lpamng->windowSide != 0) ? 0 : 0xA0;
     }
     if (pos > 0) {
         u8 *name;
@@ -2961,13 +2941,13 @@ void func_00260370(void)
         func_00257090(0, 0xBF, x2, 0xE3);
         func_00256A90(D_0033B050, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos - 0x82, 0x5A);
-        name = (u8 *)TOGetSaveChrName(((u8 *)lpamng)[0x1156C]);
+        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
         TOGetEasyMesWHFontL(name, &w, &h);
         {
             int hw = w / 2 + 0x50;
             func_00257108(name, x - hw, 0x3B);
         }
-        func_00257810(func_001BE7B8(((u8 *)lpamng)[0x1156C]) - *(s32 *)((u8 *)lpamng + 0x115CC), pos - 0x16, 0xC6, 0);
+        func_00257810(func_001BE7B8(lpamng->currentPlayer) - lpamng->moveCost, pos - 0x16, 0xC6, 0);
     }
     if (pos < 0xA0) {
         u8 *name;
@@ -2978,13 +2958,13 @@ void func_00260370(void)
         func_00257090(x2, 0xBF, 0x200, 0xE3);
         func_00256A90(D_0033B3D0, (float)x, 151.0f, 29440.0f);
         func_002600F8(pos + 0x18E, 0x5A);
-        name = (u8 *)TOGetSaveChrName(((u8 *)lpamng)[0x1156C]);
+        name = (u8 *)TOGetSaveChrName(lpamng->currentPlayer);
         TOGetEasyMesWHFontL(name, &w, &h);
         {
             int hw = w / 2 - 0x52;
             func_00257108(name, x - hw, 0x3B);
         }
-        func_00257810(func_001BE7B8(((u8 *)lpamng)[0x1156C]) - *(s32 *)((u8 *)lpamng + 0x115CC), pos + 0x1E9, 0xC6, 0);
+        func_00257810(func_001BE7B8(lpamng->currentPlayer) - lpamng->moveCost, pos + 0x1E9, 0xC6, 0);
     }
 }
 

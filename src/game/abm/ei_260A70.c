@@ -43,94 +43,6 @@ void func_0025A158(int id, void *buf);
 extern u_long128 D_00327790[];
 extern float eff_sin_t[];
 
-/* local view of the float/byte members touched near the end of lpamng */
-typedef struct LpaView {
-    u8 pad0[0x11090];
-    S6Pt50 pts11090[7];
-    S6Pt50 pt112C0;
-    float f11310;
-    float f11314;
-    float f11318;
-    float f1131C;
-    u_long128 q11320;
-    s32 w11330;
-    u8 pad11334[0x11340 - 0x11334];
-    float f11340;
-    float f11344;
-    float f11348;
-    float f1134C;
-    u8 pad11350[0x114D8 - 0x11350];
-    float f114D8;
-    float f114DC;
-    u8 pad114E0[0x11550 - 0x114E0];
-    float f11550;
-    float f11554;
-    u8 pad11558[0x1156C - 0x11558];
-    u8 f1156C;
-    u8 f1156D;
-    u8 f1156E;
-    u8 f1156F;
-    u8 pad11570[0x11575 - 0x11570];
-    u8 f11575;
-    u8 f11576;
-    u8 f11577;
-    u8 pad11578[2];
-    u8 f1157A;
-    u8 pad1157B[3];
-    s16 f1157E;
-    s16 f11580;
-    u8 pad11582[2];
-    float f11584;
-    float f11588;
-    float f1158C;
-    float f11590;
-    float f11594;
-    u8 pad11598[0x115A8 - 0x11598];
-    void *p115A8;
-    u8 pad115AC[0x115BC - 0x115AC];
-    float f115BC;
-    float f115C0;
-    float f115C4;
-    float f115C8;
-    int f115CC;
-    float f115D0;
-    float f115D4;
-    float f115D8;
-    float f115DC;
-    u16 f115E0;
-    u16 f115E2;
-    u16 f115E4;
-    u16 f115E6;
-    u8 f115E8;
-    u8 pad115E9[0x115F0 - 0x115E9];
-    float f115F0[4];
-    union {
-        u16 h11600;
-        struct {
-            u8 b11600;
-            u8 f11601;
-        } b;
-    } u11600;
-    u16 f11602;
-    u8 f11604;
-    u8 pad11605[3];
-    int f11608;
-    int f1160C;
-    int f11610;
-    int f11614;
-    s16 f11618;
-    s16 f1161A;
-    int f1161C;
-    u16 f11620;
-    u16 f11622;
-    u16 f11624;
-    u16 f11626;
-    u8 pad11628[0x1164C - 0x11628];
-    int f1164C;
-    int f11650;
-    int f11654;
-} LpaView;
-#define LPV ((LpaView *)lpamng)
 
 s32 _m2c_func_00260A70__pppRunPart(void *, s32) __asm__("_pppRunPart");
 void _m2c_func_00260A70_func_002DCE38(void *, void *, void *) __asm__("func_002DCE38");
@@ -140,8 +52,8 @@ void func_00260A70(S6Task *arg0) __attribute__((register_precision(s3, 128)));
 /* DEBT(CAST) */
 void func_00260A70(S6Task *arg0) {
     if (arg0->h1E != 0) {
-        _m2c_func_00260A70_func_002DD0C0(D_006A3A70, &lpamng->ents3[8].pad2[0x3A]);
-        _m2c_func_00260A70_func_002DD0C0(D_006A3970, lpamng->ents3[7].pad4C);
+        _m2c_func_00260A70_func_002DD0C0(D_006A3A70, lpamng->m11390);
+        _m2c_func_00260A70_func_002DD0C0(D_006A3970, lpamng->transform.matrix);
         (*(float *)((u8 *)(D_006A3A70) + (0x38))) = (float) ((*(float *)((u8 *)(D_006A3A70) + (0x38))) + 29184.0f);
         _m2c_func_00260A70_pppSetMatrix(arg0);
         _m2c_func_00260A70_func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
@@ -171,7 +83,7 @@ float func_00260B68(void)
 
 void func_00260C08(void)
 {
-    LpaView *w;
+    GlobalWork *w;
 
     if (D_006A391C[12].a.req.id < 0) {
         if (lpamng->f11622 & 0x100) {
@@ -179,26 +91,26 @@ void func_00260C08(void)
             if (lpamng->f1157C >= 3) {
                 lpamng->f1157C = 0;
             }
-            LPV->f11580 = 30;
-            LPV->f1158C = LPV->f11340;
-            LPV->f11590 = func_00260B68();
+            lpamng->f11580 = 30;
+            lpamng->f1158C = lpamng->scale[0];
+            lpamng->f11590 = func_00260B68();
         }
     }
-    w = LPV;
+    w = lpamng;
     if (w->f11580 > 0) {
         if (--w->f11580 == 0) {
             float v = w->f11590;
             w->f11577 = 1;
-            w->f11348 = v;
-            w->f11344 = v;
-            w->f11340 = v;
+            w->scale[2] = v;
+            w->scale[1] = v;
+            w->scale[0] = v;
         } else {
             int idx = ((30 - w->f11580) * 0x4000) / 30;
             register float s __asm__("$f2") = eff_sin_t[((u32)idx >> 4) & 0xFFF];
             register float v __asm__("$f2") = (w->f11590 - w->f1158C) * s + w->f1158C;
-            w->f11348 = v;
-            w->f11344 = v;
-            w->f11340 = v;
+            w->scale[2] = v;
+            w->scale[1] = v;
+            w->scale[0] = v;
         }
     }
 }
@@ -219,7 +131,7 @@ float func_00260D50(void)
 
 void func_00260DD8(void)
 {
-    LpaView *w;
+    GlobalWork *w;
 
     if (D_006A391C[12].a.req.id < 0) {
         if (lpamng->f11622 & 2) {
@@ -232,21 +144,21 @@ void func_00260DD8(void)
                 lpamng->f1157B = 2;
             }
         set_rot:
-            LPV->f1157E = 30;
-            LPV->f11584 = (float)LPV->w11330;
-            LPV->f11588 = func_00260D50();
+            lpamng->f1157E = 30;
+            lpamng->f11584 = (float)lpamng->rotation[0];
+            lpamng->f11588 = func_00260D50();
         }
     }
-    w = LPV;
+    w = lpamng;
     if (w->f1157E > 0) {
         if (--w->f1157E == 0) {
             w->f11577 = 1;
-            w->w11330 = (int)w->f11588;
+            w->rotation[0] = (int)w->f11588;
         } else {
             int idx = ((30 - w->f1157E) * 0x4000) / 30;
             register float s __asm__("$f2") = eff_sin_t[((u32)idx >> 4) & 0xFFF];
             register float v __asm__("$f2") = (w->f11588 - w->f11584) * s + w->f11584;
-            w->w11330 = (int)v;
+            w->rotation[0] = (int)v;
         }
     }
 }
@@ -371,7 +283,7 @@ void func_00261288(void)
 {
     float v0[4];
     float v1[4];
-    S6Pt50 *p = &LPV->pt112C0;
+    S6Pt50 *p = &lpamng->points[7];
     WorkEnt *e = &lpamng->ents[lpamng->f115E4];
 
     v0[0] = e->x;
@@ -387,7 +299,7 @@ void func_00261288(void)
         p->f3C = lpamng->f115DC;
         lpamng->next_a = 0;
     } else {
-        func_002DD968(v1, v0, LPV->f115F0, lpamng->f115D0);
+        func_002DD968(v1, v0, lpamng->f115F0, lpamng->f115D0);
         p->x = v1[0];
         p->y = v1[1];
         p->f3C = (lpamng->f115DC - lpamng->f115D8) * lpamng->f115D0 + lpamng->f115D8;
@@ -404,12 +316,12 @@ void func_002613B8_impl(int a, float f)
 
     LPA(u_long128, 0x115F0) = LPA(u_long128, 0x112C0);
     lpamng->f115D4 = f;
-    lpamng->f115D8 = LPA(float, 0x112FC);
+    lpamng->f115D8 = lpamng->points[7].f3C;
     lpamng->f115D0 = 0.0f;
     v = func_002596D8(a);
     w = lpamng;
     w->f115E4 = a;
-    *(u16 *)((char *)w + 0x11304) = a;
+    w->points[7].h44 = a;
     w->f115DC = v;
 }
 
@@ -456,40 +368,40 @@ void func_002614E0(int ch, int idx)
     EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].f06, &out);
     u16 f = ent->h10;
 
-    LPV->f1161A = 0x78;
-    LPV->f11610 = 0;
-    LPV->f1160C = 0;
-    LPV->f11614 = ent->b14;
-    LPV->f11608 = func_00256FA0(0x21);
-    LPV->f1160C = TOGetSaveChrName(ch);
-    LPV->f11618 = 0;
+    lpamng->f1161A = 0x78;
+    lpamng->f11610 = 0;
+    lpamng->f1160C = 0;
+    lpamng->f11614 = ent->b14;
+    lpamng->f11608 = func_00256FA0(0x21);
+    lpamng->f1160C = TOGetSaveChrName(ch);
+    lpamng->f11618 = 0;
     if (f & 1) {
-        LPV->f11610 = func_00257010(7);
+        lpamng->f11610 = func_00257010(7);
     } else if (f & 2) {
-        LPV->f11610 = func_00257010(8);
+        lpamng->f11610 = func_00257010(8);
     } else if (f & 4) {
-        LPV->f11610 = func_00257010(9);
+        lpamng->f11610 = func_00257010(9);
     } else if (f & 8) {
-        LPV->f11610 = func_00257010(10);
+        lpamng->f11610 = func_00257010(10);
     } else if (f & 0x10) {
-        LPV->f11610 = func_00257010(11);
+        lpamng->f11610 = func_00257010(11);
     } else if (f & 0x20) {
-        LPV->f11610 = func_00257010(12);
+        lpamng->f11610 = func_00257010(12);
     } else if (f & 0x40) {
-        LPV->f11610 = func_00257010(13);
+        lpamng->f11610 = func_00257010(13);
     } else if (f & 0x80) {
-        LPV->f11610 = func_00257010(14);
+        lpamng->f11610 = func_00257010(14);
     } else if (f & 0x100) {
-        LPV->f11610 = func_00257010(0);
-        LPV->f11614 *= 50;
+        lpamng->f11610 = func_00257010(0);
+        lpamng->f11614 *= 50;
     } else if (f & 0x200) {
-        LPV->f11610 = func_00257010(1);
-        LPV->f11614 *= 5;
+        lpamng->f11610 = func_00257010(1);
+        lpamng->f11614 *= 5;
     } else if (ent->h12 != 0) {
         Pt16 *cmd = (Pt16 *)MsGetRomPlyCommand(ent->h12, &pos);
-        LPV->f11608 = func_00256FA0(0x20);
-        LPV->f11610 = func_00256F58(pos, cmd);
-        LPV->f11618 = 1;
+        lpamng->f11608 = func_00256FA0(0x20);
+        lpamng->f11610 = func_00256F58(pos, cmd);
+        lpamng->f11618 = 1;
     }
 }
 
@@ -524,14 +436,6 @@ void func_00261728(int ch, int idx)
     }
 }
 
-typedef struct {
-    u8 pad0[0x3C];
-    float f3C;
-    u8 pad40[4];
-    u16 h44;
-    u8 pad46[0xA];
-} EiPt50;
-
 void func_002622D0(void);
 
 void func_002618E0(void)
@@ -539,18 +443,18 @@ void func_002618E0(void)
     float v0[4];
     float v1[4];
 
-    switch (LPV->u11600.b.b11600) {
+    switch (lpamng->u11600.b.b11600) {
     case 0:
-        LPV->u11600.b.f11601++;
-        LPV->f11576 = -0x80 - (LPV->u11600.b.f11601 * 128) / 40;
-        if ((s8)LPV->f11576 < 0) {
-            LPV->f11576 = 0x80;
+        lpamng->u11600.b.f11601++;
+        lpamng->f11576 = -0x80 - (lpamng->u11600.b.f11601 * 128) / 40;
+        if ((s8)lpamng->f11576 < 0) {
+            lpamng->f11576 = 0x80;
         }
         if (D_006A362E == 0) {
-            s32 off = lpamng->f115E8 * 0x50 + 0x11090;
-            ((EiPt50 *)((u8 *)lpamng + off))->f3C = 0.0f;
-            LPV->u11600.b.b11600 = 1;
-            LPV->f11576 = 0;
+            s32 off = lpamng->f115E8 * sizeof(S6Pt50) + offsetof(GlobalWork, points);
+            ((S6Pt50 *)((u8 *)lpamng + off))->f3C = 0.0f;
+            lpamng->u11600.b.b11600 = 1;
+            lpamng->f11576 = 0;
         }
         break;
     case 1: {
@@ -562,35 +466,35 @@ void func_002618E0(void)
         v0[3] = 1.0f;
         lpamng->f115D0 += 1.0f / 12.0f;
         if (lpamng->f115D0 >= 1.0f) {
-            LPV->u11600.b.b11600 = 2;
-            LPV->u11600.b.f11601 = 0;
+            lpamng->u11600.b.b11600 = 2;
+            lpamng->u11600.b.f11601 = 0;
             SndSepPlaySimple(0x80000070);
             LPA(u_long128, 0x11310) = *(u_long128 *)v0;
             pppCreateHeap((HHead *)D_006A3690, (HBlk *)0x1E81000, 0x7D000);
             func_002560D0(D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
             {
-                s32 off = lpamng->f115E8 * 0x50 + 0x11090;
-                ((EiPt50 *)((u8 *)lpamng + off))->h44 = lpamng->f115E4;
+                s32 off = lpamng->f115E8 * sizeof(S6Pt50) + offsetof(GlobalWork, points);
+                ((S6Pt50 *)((u8 *)lpamng + off))->h44 = lpamng->f115E4;
             }
             func_0025A0C8(lpamng->f115E8);
             func_002599C0(lpamng->f115E8);
-            LPV->f11577 = 1;
+            lpamng->f11577 = 1;
             func_002622D0();
         } else {
-            func_002DD968(v1, v0, LPV->f115F0, lpamng->f115D0);
-            LPV->f11310 = v1[0];
-            LPV->f11314 = v1[1];
+            func_002DD968(v1, v0, lpamng->f115F0, lpamng->f115D0);
+            lpamng->position[0] = v1[0];
+            lpamng->position[1] = v1[1];
         }
         break;
     }
     case 2:
-        LPV->u11600.b.f11601++;
-        LPV->f11576 = (LPV->u11600.b.f11601 * 128) / 40;
-        if ((s8)LPV->f11576 < 0) {
-            LPV->f11576 = 0x80;
+        lpamng->u11600.b.f11601++;
+        lpamng->f11576 = (lpamng->u11600.b.f11601 * 128) / 40;
+        if ((s8)lpamng->f11576 < 0) {
+            lpamng->f11576 = 0x80;
         }
         if (D_006A362E == 0) {
-            LPV->f11576 = 0x80;
+            lpamng->f11576 = 0x80;
             lpamng->cb_a = lpamng->next_a;
             lpamng->cb_b = lpamng->next_b;
             lpamng->next_a = 0;
@@ -602,7 +506,7 @@ void func_002618E0(void)
 
 void func_00261C08(void)
 {
-    u8 state = lpamng->f11600;
+    u8 state = lpamng->u11600.b.b11600;
 
     if (state == 0 || state == 2) {
         func_002614B8();
@@ -611,13 +515,13 @@ void func_00261C08(void)
 
 void func_00261C40(int ch, int idx)
 {
-    WorkEnt *e = &lpamng->ents[lpamng->ents3[ch].h0];
+    WorkEnt *e = &lpamng->ents[lpamng->points[ch].h44];
 
     SndSepPlaySimple(0x80000070);
-    lpamng->f11600 = 0;
-    LPV->u11600.b.f11601 = 0;
-    LPV->f115F0[0] = LPV->f11310 = e->x;
-    LPV->f115F0[1] = LPV->f11314 = e->y;
+    lpamng->u11600.b.b11600 = 0;
+    lpamng->u11600.b.f11601 = 0;
+    lpamng->f115F0[0] = lpamng->position[0] = e->x;
+    lpamng->f115F0[1] = lpamng->position[1] = e->y;
     lpamng->f115E4 = idx;
     lpamng->f115D0 = 0.0f;
     lpamng->f115E8 = ch;
@@ -641,12 +545,12 @@ void func_00261DC8(int a, int b)
 
     p0 = func_00256F08(lpamng->ents[b].f06, &out0);
     p1 = func_00256F08(a, &out1);
-    LPV->f1161A = 0x78;
-    LPV->f11614 = 0;
-    LPV->f11608 = func_00256FA0(0x22);
-    LPV->f1160C = func_00256F58(out0, p0);
-    LPV->f11610 = func_00256F58(out1, p1);
-    LPV->f11618 = 2;
+    lpamng->f1161A = 0x78;
+    lpamng->f11614 = 0;
+    lpamng->f11608 = func_00256FA0(0x22);
+    lpamng->f1160C = func_00256F58(out0, p0);
+    lpamng->f11610 = func_00256F58(out1, p1);
+    lpamng->f11618 = 2;
 }
 
 void func_00261E98(void)
@@ -655,24 +559,24 @@ void func_00261E98(void)
     S6Pt50 *p;
     float r;
 
-    p = LPV->pts11090;
-    r = LPV->f11604 / 40.0f;
+    p = lpamng->points;
+    r = lpamng->f11604 / 40.0f;
     r = (lpamng->f115DC - lpamng->f115D8) * r + lpamng->f115D8;
     for (i = 0; i < 8; i++, p++) {
-        if (p->f3C > 0.0f && p->h44 == LPV->f11602) {
+        if (p->f3C > 0.0f && p->h44 == lpamng->f11602) {
             p->f3C = r;
             func_002599C0(i);
         }
     }
-    if (++LPV->f11604 == 20) {
+    if (++lpamng->f11604 == 20) {
         func_00258780();
-        lpamng->ents[LPV->f11602].f06 = LPV->u11600.h11600;
+        lpamng->ents[lpamng->f11602].f06 = lpamng->u11600.h11600;
         func_00259678();
     }
     if (((S6Task *)D_006A3610)->h1E == 0) {
-        p = LPV->pts11090;
+        p = lpamng->points;
         for (i = 0; i < 8; i++, p++) {
-            if (p->f3C > 0.0f && p->h44 == LPV->f11602) {
+            if (p->f3C > 0.0f && p->h44 == lpamng->f11602) {
                 p->f3C = lpamng->f115DC;
                 func_002599C0(i);
             }
@@ -697,9 +601,9 @@ void abmap_cheng_panel(int a0, int idx)
     }
     lpamng->f115D8 = func_002596D8(idx);
     lpamng->f115DC = func_00259698(a0);
-    LPV->f11604 = 0;
-    LPV->u11600.h11600 = a0;
-    LPV->f11602 = idx;
+    lpamng->f11604 = 0;
+    lpamng->u11600.h11600 = a0;
+    lpamng->f11602 = idx;
     func_00261DC8(a0, idx);
     if (lpamng->next_b == 0) {
         lpamng->next_b = lpamng->cb_b;
@@ -715,23 +619,23 @@ void func_00262258(void)
 {
     float f;
 
-    LPV->f11554 = f = eff_sin_t[(LPV->f1164C << 7) & 0xF80];
+    lpamng->f11554 = f = eff_sin_t[(lpamng->f1164C << 7) & 0xF80];
     f += 1.0f;
     f *= 8.0f;
-    LPV->f11575 = (int)f + 0x70;
-    LPV->f11575 = (LPV->f11575 * LPV->f11576) >> 7;
+    lpamng->f11575 = (int)f + 0x70;
+    lpamng->f11575 = (lpamng->f11575 * lpamng->f11576) >> 7;
 }
 
 void func_002622D0(void)
 {
     u_long128 *src;
 
-    LPV->f11550 = 256.0f;
-    src = (u_long128 *)((char *)lpamng + (LPV->f1156C * 0x50 + 0x11090));
+    lpamng->f11550 = 256.0f;
+    src = (u_long128 *)((char *)lpamng + (lpamng->currentPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points)));
     LPA(u_long128, 0x114D0) = *src;
-    LPV->f114D8 = ((float *)src)[2] - 32.0f;
-    LPA(u_long128, 0x11510) = D_00327790[LPV->f1156C];
-    LPV->f114DC = LPV->f11550 + LPV->f11550;
+    lpamng->f114D8 = ((float *)src)[2] - 32.0f;
+    LPA(u_long128, 0x11510) = D_00327790[lpamng->currentPlayer];
+    lpamng->f114DC = lpamng->f11550 + lpamng->f11550;
     func_00262258();
 }
 
@@ -755,13 +659,13 @@ void func_00262360(void)
     float v1[4] __attribute__((aligned(16)));
     float v2[4] __attribute__((aligned(16)));
     Ent2_262360 *ent2;
-    EiPt50 *pt;
+    S6Pt50 *pt;
 
-    LPV->f115D0 += LPV->f115D4;
-    pt = (EiPt50 *)((u8 *)lpamng + (LPV->f115E8 * 0x50 + 0x11090));
+    lpamng->f115D0 += lpamng->f115D4;
+    pt = (S6Pt50 *)((u8 *)lpamng + (lpamng->f115E8 * sizeof(S6Pt50) + offsetof(GlobalWork, points)));
 loop:
     {
-        int cur = LPV->f115E2;
+        int cur = lpamng->f115E2;
         register int off __asm__("$2");
         register WorkEnt *e0 __asm__("$4");
         register int ex __asm__("$3");
@@ -773,39 +677,39 @@ loop:
         v0[1] = e0->y;
         v0[2] = 0.0f;
         v0[3] = 1.0f;
-        if (LPV->f115D0 >= 1.0f) {
-            LPV->p115A8 = 0;
-            if (LPV->f115E2 == LPV->f115E4) {
+        if (lpamng->f115D0 >= 1.0f) {
+            lpamng->p115A8 = 0;
+            if (lpamng->f115E2 == lpamng->f115E4) {
 finish:
                 *(u_long128 *)pt = *(u_long128 *)v0;
-                LPV->f11577 = 1;
+                lpamng->f11577 = 1;
                 lpamng->cb_a = lpamng->next_a;
                 lpamng->next_a = 0;
                 return;
             }
-            LPV->f115E2 = func_00258698(cur, LPV->f115E4, &ent2);
-            if (LPV->f115E2 == 0xFFFF) {
+            lpamng->f115E2 = func_00258698(cur, lpamng->f115E4, &ent2);
+            if (lpamng->f115E2 == 0xFFFF) {
                 goto finish;
             }
-            LPV->f115E6 = ent2->h4;
-            if (!((ent2->bC >> LPV->f115E8) & 1)) {
-                ent2->bC |= (1 << LPV->f115E8);
+            lpamng->f115E6 = ent2->h4;
+            if (!((ent2->bC >> lpamng->f115E8) & 1)) {
+                ent2->bC |= (1 << lpamng->f115E8);
                 ent2->bE |= 8;
-                LPV->p115A8 = ent2;
+                lpamng->p115A8 = ent2;
             }
             {
-                LpaView *v = LPV;
+                GlobalWork *v = lpamng;
                 *(u_long128 *)v->f115F0 = *(u_long128 *)pt;
                 pt->h44 = v->f115E2;
             }
             {
-                WorkEnt *e1 = &lpamng->ents[LPV->f115E2];
+                WorkEnt *e1 = &lpamng->ents[lpamng->f115E2];
                 v0[0] = e1->x;
                 v0[1] = e1->y;
             }
             {
                 float dist;
-                VU0_LQC2(9, 0, LPV->f115F0);
+                VU0_LQC2(9, 0, lpamng->f115F0);
                 VU0_LQC2(10, 0, v0);
                 VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
                 VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
@@ -816,31 +720,31 @@ finish:
                 VU0_OP("vaddq.x $vf10, $vf0, Q");
                 VU0_QMFC2_NI(dist, 10);
                 if (dist > 0.0f) {
-                    LPV->f115D4 = 8.0f / dist;
+                    lpamng->f115D4 = 8.0f / dist;
                 } else {
-                    LPV->f115D4 = 8.0f / 15.0f;
+                    lpamng->f115D4 = 8.0f / 15.0f;
                 }
             }
-            LPV->f115D0 -= 1.0f;
-            LPV->f115D8 = pt->f3C;
-            LPV->f115DC = func_002596D8(pt->h44);
+            lpamng->f115D0 -= 1.0f;
+            lpamng->f115D8 = pt->f3C;
+            lpamng->f115DC = func_002596D8(pt->h44);
             goto loop;
         }
     }
-    if (LPV->f115E6 == 0xFFFF) {
-        func_002DD968(v1, v0, LPV->f115F0, LPV->f115D0);
+    if (lpamng->f115E6 == 0xFFFF) {
+        func_002DD968(v1, v0, lpamng->f115F0, lpamng->f115D0);
         ((float *)pt)[0] = v1[0];
         ((float *)pt)[1] = v1[1];
     } else {
-        WorkEnt *e2 = &lpamng->ents[LPV->f115E6];
+        WorkEnt *e2 = &lpamng->ents[lpamng->f115E6];
         v2[0] = e2->x;
         v2[1] = e2->y;
         v2[2] = 0.0f;
         v2[3] = 1.0f;
-        func_00258C48((float *)pt, LPV->f115F0, v0, v2, LPV->f115D0);
+        func_00258C48((float *)pt, lpamng->f115F0, v0, v2, lpamng->f115D0);
     }
-    pt->f3C = (LPV->f115DC - LPV->f115D8) * LPV->f115D0 + LPV->f115D8;
-    LPV->f11577 = 1;
+    pt->f3C = (lpamng->f115DC - lpamng->f115D8) * lpamng->f115D0 + lpamng->f115D8;
+    lpamng->f11577 = 1;
     func_002622D0();
 }
 
@@ -848,7 +752,7 @@ void func_002626D0(int a, int b)
 {
     lpamng->f115D0 = 1.0f;
     lpamng->f115D4 = 0.0f;
-    lpamng->f115E0 = lpamng->f115E2 = lpamng->ents3[a].h0;
+    lpamng->f115E0 = lpamng->f115E2 = lpamng->points[a].h44;
     lpamng->f115E4 = b;
     lpamng->f115E8 = a;
     if (lpamng->next_a == 0) {
@@ -860,7 +764,7 @@ void func_002626D0(int a, int b)
 void func_00262740(void)
 {
     __typeof__(lpamng) mng = lpamng;
-    u16 target = mng->ents3[7].h0;
+    u16 target = mng->points[7].h44;
     u8 *p;
     int i;
     float t;
@@ -868,7 +772,7 @@ void func_00262740(void)
 
     mng->f115D0 += 0.125f;
     if (mng->f115D0 >= 1.0f) {
-        p = (u8 *)mng + 0x11090;
+        p = (u8 *)mng->points;
         for (i = 7; i >= 0; i--, p += 0x50) {
             if (*(float *)(p + 0x3C) > 0.0f && *(u16 *)(p + 0x44) == target) {
                 *(float *)(p + 0x3C) = mng->f115DC;
@@ -886,7 +790,7 @@ void func_00262740(void)
         VU0_QMFC2_NI(t, 2);
         mng = lpamng;
         t = (mng->f115DC - mng->f115D8) * t + mng->f115D8;
-        p = (u8 *)mng + 0x11090;
+        p = (u8 *)mng->points;
         for (i = 7; i >= 0; i--, p += 0x50) {
             if (*(float *)(p + 0x3C) > 0.0f && *(u16 *)(p + 0x44) == target) {
                 *(float *)(p + 0x3C) = t;
@@ -898,9 +802,9 @@ void func_00262740(void)
 
 void func_00262880(void)
 {
-    lpamng->f115D8 = lpamng->ents3[6].f48;
+    lpamng->f115D8 = lpamng->points[7].f3C;
     lpamng->f115D0 = 0.0f;
-    lpamng->f115DC = func_002596D8(lpamng->ents3[7].h0);
+    lpamng->f115DC = func_002596D8(lpamng->points[7].h44);
     if (lpamng->next_a == 0) {
         lpamng->next_a = lpamng->cb_a;
         lpamng->cb_a = func_00262740;
@@ -927,11 +831,11 @@ void func_00262930(int a, int b, int c)
     func_002580B0(a, b, c, 3);
     lpamng->cb_a = func_002639B8;
     lpamng->cb_b = func_0025C308;
-    LPV->f11650 = LPV->f11654 = 0;
-    p = (WorkEnt *)func_00261130(buf, (char *)lpamng + (LPV->f1156C * 0x50 + 0x11090), func_002638B0);
+    lpamng->f11650 = lpamng->f11654 = 0;
+    p = (WorkEnt *)func_00261130(buf, (char *)lpamng + (lpamng->currentPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points)), func_002638B0);
     idx = p - lpamng->ents;
     if (p != 0) {
-        if (idx != LPA(u16, 0x11304)) {
+        if (idx != lpamng->points[7].h44) {
             /* DEBT(CAST): func_00261430 takes its argument in $f12 */
             ((void (*)(float))func_00261430)(0.5f);
         }
@@ -945,13 +849,13 @@ void func_00262A40(void)
 {
     u16 h0;
 
-    h0 = lpamng->ents3[lpamng->f1156C].h0;
+    h0 = lpamng->points[lpamng->currentPlayer].h44;
     lpamng->cb_a = (void (*)(void))func_002638C0;
     lpamng->cb_b = func_0025C310;
-    func_00258618(h0, func_001BE7B8(lpamng->f1156C), lpamng->f1156C);
+    func_00258618(h0, func_001BE7B8(lpamng->currentPlayer), lpamng->currentPlayer);
     func_00258370(0xFC);
-    func_00258410(func_001BE7B8(lpamng->f1156C), 3);
-    LPV->f115CC = LPV->f11650 = LPV->f11654 = 0;
+    func_00258410(func_001BE7B8(lpamng->currentPlayer), 3);
+    lpamng->moveCost = lpamng->f11650 = lpamng->f11654 = 0;
     ((void (*)(int, float))func_00261430)(h0, 0.25f);
     lpamng->f11573 = 1;
 }
@@ -1053,7 +957,7 @@ void func_00262E58(int a, V6Arg8 *b, int c, int d)
     if (d != 0) {
         func_0025AFA0(8);
         func_00262C40(8, 10, 0x174, 0xC, 1);
-        func_00262930(lpamng->f1156C, lpamng->ents3[lpamng->f1156C].h0, b->h8);
+        func_00262930(lpamng->currentPlayer, lpamng->points[lpamng->currentPlayer].h44, b->h8);
     } else {
         func_00264210();
     }
@@ -1092,27 +996,27 @@ int func_00262F88(float *out)
     y = (u32)func_00220468(0, 0, 3, -1) + 0x80;
 
     if (x >= -63 && x <= 63 && y <= 63 && y >= -63) {
-        if (LPV->f11620 & 0x8000) {
+        if (lpamng->f11620 & 0x8000) {
             out[0] = -1.0f;
             dx = 1;
-        } else if (LPV->f11620 & 0x2000) {
+        } else if (lpamng->f11620 & 0x2000) {
             out[0] = 1.0f;
             dx = 1;
         }
-        if (LPV->f11620 & 0x1000) {
+        if (lpamng->f11620 & 0x1000) {
             out[1] = -1.0f;
             dy = 1;
-        } else if (LPV->f11620 & 0x4000) {
+        } else if (lpamng->f11620 & 0x4000) {
             out[1] = 1.0f;
             dy = 1;
         }
         if ((dx | dy) == 0) {
-            LPV->f1157A = 0;
+            lpamng->f1157A = 0;
         } else if (dx != dy) {
-            if (++LPV->f1157A < 2) {
+            if (++lpamng->f1157A < 2) {
                 out[0] = out[1] = 0.0f;
             } else {
-                LPV->f1157A = 2;
+                lpamng->f1157A = 2;
             }
         }
         out[2] = 0.0f;
@@ -1121,14 +1025,14 @@ int func_00262F88(float *out)
     }
 
     if (x * x + y * y > 14400) {
-        LPV->f11594 = (double)LPV->f11594 + 0.1;
-        if ((double)LPV->f11594 > 2.0) {
-            LPV->f11594 = 2.0f;
+        lpamng->f11594 = (double)lpamng->f11594 + 0.1;
+        if ((double)lpamng->f11594 > 2.0) {
+            lpamng->f11594 = 2.0f;
         }
     } else {
-        LPV->f11594 = (double)LPV->f11594 - 0.1;
-        if ((double)LPV->f11594 < 1.0) {
-            LPV->f11594 = 1.0f;
+        lpamng->f11594 = (double)lpamng->f11594 - 0.1;
+        if ((double)lpamng->f11594 < 1.0) {
+            lpamng->f11594 = 1.0f;
         }
     }
 
@@ -1148,8 +1052,8 @@ int func_00262F88(float *out)
         y = 0;
     }
 
-    out[0] = (float)x * 0.125f * LPV->f11594;
-    out[1] = (float)y * 0.125f * LPV->f11594;
+    out[0] = (float)x * 0.125f * lpamng->f11594;
+    out[1] = (float)y * 0.125f * lpamng->f11594;
     return 1;
 }
 
@@ -1158,18 +1062,18 @@ void func_002632D8(int cb)
 {
     float vec[4];
     float dist;
-    S6Pt50 *pt = &LPV->pt112C0;
+    S6Pt50 *pt = &lpamng->points[7];
     WorkEnt *p;
 
     if (lpamng->next_a != 0) {
         return;
     }
-    if (LPV->f11594 < 0.0f) {
-        LPV->f11594 = 1.0f;
+    if (lpamng->f11594 < 0.0f) {
+        lpamng->f11594 = 1.0f;
     }
     if (func_00262F88(vec) == 0) {
-        if (((u8 *)lpamng)[0x1157D] != 0) {
-            ((u8 *)lpamng)[0x1157D] = 0;
+        if (lpamng->f1157D != 0) {
+            lpamng->f1157D = 0;
             p = (WorkEnt *)func_00261130(&dist, pt, cb);
             if (p != 0) {
                 SndSepPlaySimple(0x80000001);
@@ -1183,18 +1087,18 @@ void func_002632D8(int cb)
             }
         }
     } else {
-        ((u8 *)lpamng)[0x1157D] = 1;
+        lpamng->f1157D = 1;
         pt->x += vec[0];
         pt->y += vec[1];
-        if (pt->x < LPV->f115BC) {
-            pt->x = LPV->f115BC;
-        } else if (pt->x > LPV->f115C4) {
-            pt->x = LPV->f115C4;
+        if (pt->x < lpamng->f115BC) {
+            pt->x = lpamng->f115BC;
+        } else if (pt->x > lpamng->f115C4) {
+            pt->x = lpamng->f115C4;
         }
-        if (pt->y < LPV->f115C0) {
-            pt->y = LPV->f115C0;
-        } else if (pt->y > LPV->f115C8) {
-            pt->y = LPV->f115C8;
+        if (pt->y < lpamng->f115C0) {
+            pt->y = lpamng->f115C0;
+        } else if (pt->y > lpamng->f115C8) {
+            pt->y = lpamng->f115C8;
         }
         func_00260F60();
         p = (WorkEnt *)func_00261130(&dist, pt, cb);
@@ -1226,23 +1130,23 @@ void func_00263580(void)
     if (lpamng->next_a != 0) {
         return;
     }
-    if (LPV->f11626 & 4) {
+    if (lpamng->f11626 & 4) {
         ((void (*)(void))func_002429F0)();
-        LPV->f1156E = 1;
+        lpamng->portraitSlideMode = 1;
     changed:
-        LPV->f1156F = 0;
-        LPV->f1156D = LPV->f1156C;
-        LPV->f1156C = TkMenuGetCurrentPlayer();
-        if (LPV->f1156D == LPV->f1156C) {
-            LPV->f1156E = 0;
+        lpamng->portraitSlideStep = 0;
+        lpamng->previousPlayer = lpamng->currentPlayer;
+        lpamng->currentPlayer = TkMenuGetCurrentPlayer();
+        if (lpamng->previousPlayer == lpamng->currentPlayer) {
+            lpamng->portraitSlideMode = 0;
         } else {
             SndSepPlaySimple(0x80000004);
         }
-        ((void (*)(int, float))func_00261430)(lpamng->ents3[LPV->f1156C].h0, 0.25f);
+        ((void (*)(int, float))func_00261430)(lpamng->points[lpamng->currentPlayer].h44, 0.25f);
         func_00264578();
         func_00264140();
-    } else if (LPV->f11626 & 8) {
-        LPV->f1156E = 2;
+    } else if (lpamng->f11626 & 8) {
+        lpamng->portraitSlideMode = 2;
         ((void (*)(void))func_00242980)();
         goto changed;
     }
@@ -1265,7 +1169,7 @@ void func_002636B8(int a0, int a1, int sel)
     func_002628F0();
     if (sel == 0) {
         SndSepPlaySimple(0x80000052);
-        func_001BE7D8(lpamng->f1156C, LPV->f115CC);
+        func_001BE7D8(lpamng->currentPlayer, lpamng->moveCost);
     } else if (sel == 1) {
         EiWorkEnt2 *e = (EiWorkEnt2 *)lpamng->ents2;
         int n = lpamng->count2;
@@ -1274,11 +1178,11 @@ void func_002636B8(int a0, int a1, int sel)
         SndSepPlaySimple(0x80000004);
         while (--n != -1) {
             if (e->f0E & 8) {
-                e->f0C &= ~(1 << lpamng->f1156C);
+                e->f0C &= ~(1 << lpamng->currentPlayer);
             }
             e++;
         }
-        p = &LPV->pts11090[lpamng->f115E8];
+        p = &lpamng->points[lpamng->f115E8];
         p->h44 = lpamng->f115E0;
         func_0025A0C8(lpamng->f115E8);
         func_002599C0(lpamng->f115E8);
@@ -1289,7 +1193,7 @@ void func_002636B8(int a0, int a1, int sel)
     func_002581D8(0xF0);
     func_0025AFC0(9);
     func_00262E10(7);
-    LPV->f115CC = 0;
+    lpamng->moveCost = 0;
 }
 
 void func_00263840(void)
@@ -1332,17 +1236,17 @@ void func_002638C0(void)
     if (w->f1157D != 0 || w->next_a != 0) {
         return;
     }
-    *(s32 *)((u8 *)w + 0x115CC) = (w->ents[*(u16 *)((u8 *)w + 0x11304)].f24 + 3) >> 2;
+    w->moveCost = (w->ents[w->points[7].h44].f24 + 3) >> 2;
     f = w->f11622;
     if (f & 0x20) {
         func_002581D8(0xF8);
         func_00263888();
-        func_002626D0(lpamng->f1156C, *(u16 *)((u8 *)lpamng + 0x11304));
+        func_002626D0(lpamng->currentPlayer, lpamng->points[7].h44);
     } else if (f & 0x40) {
         func_002581D8(0xF0);
         SndSepPlaySimple(0x80000004);
         lpamng->f11573 = 0;
-        *(s32 *)((u8 *)lpamng + 0x115CC) = 0;
+        lpamng->moveCost = 0;
         func_00264210();
         func_00262DC8(7);
     }
@@ -1364,7 +1268,7 @@ void func_002639B8(void)
         func_0025AFC0(8);
         func_00262E10(8);
         func_002628F0();
-        func_002587A0(lpamng->f1156C, LPV->pt112C0.h44, (u16)arg);
+        func_002587A0(lpamng->currentPlayer, lpamng->points[7].h44, (u16)arg);
         func_00264400();
         if (chr->f18 >= chr->f1E) {
             chr->f18 = chr->f1E - 1;
@@ -1439,7 +1343,7 @@ void func_00263C98(void) {
 
 void func_00263CE8(int id, float f)
 {
-    if (id == lpamng->ents3[7].h0) {
+    if (id == lpamng->points[7].h44) {
         func_00264210();
         return;
     }
@@ -1479,10 +1383,10 @@ void func_00263DE8(void)
         lpamng->f11574 = 1;
         func_00263C58(6);
     }
-    pad = LPV->f11622;
+    pad = lpamng->f11622;
     if (pad & 0x20) {
         SndSepPlaySimple(0x80000001);
-        LPV->f1161A = 0;
+        lpamng->f1161A = 0;
         func_00263B98(6);
         func_00263B98(1);
         func_00263B98(2);
@@ -1490,7 +1394,7 @@ void func_00263DE8(void)
         func_00263B98(4);
         func_00263B98(5);
         lpamng->f11578 = 0;
-        func_00263CE8(LPV->pts11090[LPV->f1156C].h44, 0.25f);
+        func_00263CE8(lpamng->points[lpamng->currentPlayer].h44, 0.25f);
         return;
     }
     if (pad & 0x40) {
@@ -1575,7 +1479,7 @@ void func_00264140(void)
         sub->off = 0;
         switch (i) {
         case 0:
-            if (func_001BE7B8(lpamng->f1156C) == 0) {
+            if (func_001BE7B8(lpamng->currentPlayer) == 0) {
                 sub->off = 1;
             }
             break;
@@ -1615,10 +1519,10 @@ void ATTR_REG_PREC_S3 func_00264248(void) {
     var_17 = 0;
     temp_18 = _m2c_func_00264248_D_006A391C + 0x1A00;
     var_16 = _m2c_func_00264248_D_006A391C + 0x1A40;
-    temp_19 = lpamng->ents3[lpamng->f1156C].h0;
+    temp_19 = lpamng->points[lpamng->currentPlayer].h44;
     if (temp_18->f1E > 0) {
         do {
-            if (_m2c_func_00264248_func_00257FB0(lpamng->f1156C, temp_19, (*(u16 *)((u8 *)(var_16) + (8)))) != 0) {
+            if (_m2c_func_00264248_func_00257FB0(lpamng->currentPlayer, temp_19, (*(u16 *)((u8 *)(var_16) + (8)))) != 0) {
                 (*(s8 *)((u8 *)(var_16) + (4))) = 0;
             } else {
                 (*(s8 *)((u8 *)(var_16) + (4))) = 1;
@@ -1701,7 +1605,7 @@ void func_002644C0(int slot)
 {
     ChrWork *w = &D_006A391C[slot];
     ChrSub *e = w->sub;
-    PartySlot *p = MsGetSavePlayerPtr(lpamng->f1156C);
+    PartySlot *p = MsGetSavePlayerPtr(lpamng->currentPlayer);
     int i;
 
     for (i = 0; i < w->f1E; i++, e++) {
@@ -1790,7 +1694,7 @@ void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *arg1, s32 arg2, s32 arg3, 
 
     var_18 = saved_reg_s2;
     temp_19 = arg4 - 4;
-    temp_17 = MsGetSavePlayerPtr((s32) lpamng->f1156C);
+    temp_17 = MsGetSavePlayerPtr((s32) lpamng->currentPlayer);
     func_00257108(arg1->id, arg3, temp_19);
     temp_3 = arg1->arg;
     switch (temp_3) {
@@ -1875,13 +1779,13 @@ void func_00264988(void)
     func_002DD610((char *)lpamng + 0x11390, 512.0f, 1.0f, 1.0833334f, 2048.0f, 2048.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
     func_002DD610((char *)lpamng + 0x11450, 512.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
     func_002DD128((char *)lpamng + 0x11350);
-    LPV->f1131C = 1.0f;
+    lpamng->position[3] = 1.0f;
     LPA(u_long128, 0x11320) = LPA(u_long128, 0x11310);
-    LPV->f11340 = LPV->f11344 = LPV->f11348 = LPV->f1134C = 1.0f;
+    lpamng->scale[0] = lpamng->scale[1] = lpamng->scale[2] = lpamng->scale[3] = 1.0f;
     func_002628F0();
-    LPV->f11576 = 0x80;
-    lpamng->f1156C = func_0024ACF8();
-    LPV->f11624 = 0xFFFF;
+    lpamng->f11576 = 0x80;
+    lpamng->currentPlayer = func_0024ACF8();
+    lpamng->f11624 = 0xFFFF;
     lpamng->f1156A = lpamng->f1156B = 1;
 }
 
@@ -1903,25 +1807,6 @@ extern void pppInitEnv(void *, void *, void *, int);
 extern void func_0025AEF0(int, int, int, int, int, int, int, int, void *, void *);
 extern void func_0025AFA0(int);
 
-typedef struct LpaInitView {
-    u8 pad0[0x11090];
-    struct {
-        u8 pad00[0x3C];
-        float f3C;
-        u8 pad40[4];
-        u16 h44;
-        u8 pad46[0xA];
-    } pts[7];
-    u8 pad112C0[0x1156C - 0x112C0];
-    u8 b1156C;
-    u8 pad1156D[0xA];
-    u8 b11577;
-    u8 pad11578;
-    u8 b11579;
-} LpaInitView;
-
-#define LPI ((LpaInitView *)lpamng)
-
 void func_00264B20(void) __attribute__((register_precision(s3, 128)));
 void func_00264B20(void)
 {
@@ -1941,25 +1826,25 @@ void func_00264B20(void)
     func_0025AD00();
     func_0025A4B0();
     func_001FFDC0();
-    LPI->b11579 = 0;
+    lpamng->joinedMask = 0;
     for (i = 0; i < 7; i++) {
         int joined = MsGetSavePlyJoined(i);
         if (joined == 1) {
-            LPI->b11579 |= joined << i;
+            lpamng->joinedMask |= joined << i;
             func_00259708(i, 0, 2.0f, 0x80404040, 0x80404040, 0x80808080);
         }
     }
     func_0025A730();
     for (i = 0; i < 7; i++) {
         u8 *p = (u8 *)lpamng;
-        p += i * 0x50;
-        if (((LpaInitView *)p)->pts[0].f3C > 0.0f) {
+        p += i * sizeof(S6Pt50);
+        if (((S6Pt50 *)(p + offsetof(GlobalWork, points)))->f3C > 0.0f) {
             func_0025A0C8(i);
             func_002599C0(i);
         }
     }
-    LPI->b11577 = 1;
-    func_00259708(7, LPI->pts[LPI->b1156C].h44, 2.0f, 0x80808080, 0x80808080, 0x80FFFFFF);
+    lpamng->f11577 = 1;
+    func_00259708(7, lpamng->points[lpamng->currentPlayer].h44, 2.0f, 0x80808080, 0x80808080, 0x80FFFFFF);
     func_00260F60();
     func_00259678();
     func_00256478();
@@ -2054,54 +1939,6 @@ extern void func_0025B108(void);
 extern void func_00262258(void);
 extern void func_00259E98(void);
 
-typedef void (*FnVoid265)(void);
-
-typedef struct LpaCalcView {
-    u8 pad0[0x11310];
-    u_long128 q11310;
-    u_long128 q11320;
-    u8 pad11330[0x10];
-    float f11340;
-    u8 pad11344[0xC];
-    u8 m11350[0x30];
-    float f11380;
-    float f11384;
-    float f11388;
-    float f1138C;
-    u8 m11390[0x40];
-    u8 m113D0[0x40];
-    u8 m11410[0x40];
-    u8 m11450[0x40];
-    u8 m11490[0xC8];
-    FnVoid265 fn11558;
-    u8 pad1155C[0xC];
-    u8 b11568;
-    u8 b11569;
-    u8 b1156A;
-    u8 pad1156B[0x11577 - 0x1156B];
-    u8 b11577;
-    u8 pad11578[6];
-    s16 h1157E;
-    s16 h11580;
-    u8 pad11582[0x16];
-    float f11598;
-    float f1159C;
-    float f115A0;
-    float f115A4;
-    u8 pad115A8[4];
-    float f115AC;
-    float f115B0;
-    float f115B4;
-    float f115B8;
-    u8 pad115BC[0x64];
-    u8 pad11620[0x2C];
-    s32 w1164C;
-    s32 w11650;
-    s32 w11654;
-} LpaCalcView;
-
-#define LPC ((LpaCalcView *)lpamng)
-
 void eiAbmCalc(void) __attribute__((register_precision(s3, 128)));
 void eiAbmCalc(void)
 {
@@ -2110,12 +1947,12 @@ void eiAbmCalc(void)
 
     D_00327910 = 1;
     LPA(u_long128, 0x11320) = LPA(u_long128, 0x11310);
-    if (LPC->b11568 == 0) {
+    if (lpamng->f11568 == 0) {
         func_0025AFA0(6);
     }
-    if (LPC->b11568 < 0x15) {
-        LpaCalcView *p = LPC;
-        s32 t = p->b11568;
+    if (lpamng->f11568 < 0x15) {
+        GlobalWork *p = lpamng;
+        s32 t = p->f11568;
         if (t <= 0) {
             p->f11598 = 0.0f;
         } else if (t < 0xF) {
@@ -2123,31 +1960,31 @@ void eiAbmCalc(void)
         } else {
             p->f11598 = 1.0f;
         }
-        p = LPC;
+        p = lpamng;
         {
             float f = p->f11598;
             p->f115A0 = f;
             p->f1159C = f;
         }
-        t = p->b11568 - 10;
+        t = p->f11568 - 10;
         if (t <= 0) {
             p->f115A4 = 0.0f;
-            p->b11569 = 0;
+            p->f11569 = 0;
         } else if (t < 10) {
             float f = (float)t / 10.0f;
             p->f115A4 = f;
-            p->b11569 = (u8)(s32)(f * 128.0f);
+            p->f11569 = (u8)(s32)(f * 128.0f);
         } else {
-            p->b11569 = 0x80;
+            p->f11569 = 0x80;
             p->f115A4 = 1.0f;
         }
-        LPC->b11568++;
+        lpamng->f11568++;
     } else {
-        func_00257A78(0, LPC->pad11620);
-        if (D_006A391C[12].a.req.id < 0 || LPC->h11580 > 0) {
+        func_00257A78(0, &lpamng->f11620);
+        if (D_006A391C[12].a.req.id < 0 || lpamng->f11580 > 0) {
             func_00260C08();
         }
-        if (D_006A391C[12].a.req.id < 0 || LPC->h1157E > 0) {
+        if (D_006A391C[12].a.req.id < 0 || lpamng->f1157E > 0) {
             func_00260DD8();
         }
         if (D_006A391C[12].a.req.id < 0) {
@@ -2155,8 +1992,8 @@ void eiAbmCalc(void)
         } else {
             if (D_006A391C[12].a.req.id == 7) {
                 func_00263580();
-                if (LPC->fn11558 == func_00261288) {
-                    LPC->fn11558();
+                if (lpamng->cb_a == func_00261288) {
+                    lpamng->cb_a();
                     goto after_25B160;
                 }
             }
@@ -2166,26 +2003,26 @@ after_25B160:
         func_0025B108();
     }
     func_00262258();
-    LPC->w1164C++;
-    LPC->w11650++;
-    LPC->w11654++;
-    if (LPC->w11654 >= 0x65) {
-        LPC->w11654 = 0x64;
+    lpamng->f1164C++;
+    lpamng->f11650++;
+    lpamng->f11654++;
+    if (lpamng->f11654 >= 0x65) {
+        lpamng->f11654 = 0x64;
     }
-    func_002DD0B0(&v0, &LPC->q11310);
+    func_002DD0B0(&v0, lpamng->position);
     v1.x = 256.0f;
     v1.y = 208.0f;
     v1.z = 0.0f;
     v1.w = 1.0f;
-    func_002DD068(&v1, &v1, 1.0f / LPC->f11340);
-    if (v0.x < LPC->f115AC + 128.0f + v1.x) {
+    func_002DD068(&v1, &v1, 1.0f / lpamng->scale[0]);
+    if (v0.x < lpamng->f115AC + 128.0f + v1.x) {
         if (lpamng->windowSide != 1) {
             lpamng->windowSide = 1;
             if (lpamng->f1156A == 0) {
                 lpamng->windowSliding = 1;
             }
         }
-    } else if (LPC->f115B4 - 128.0f - v1.x < v0.x) {
+    } else if (lpamng->f115B4 - 128.0f - v1.x < v0.x) {
         if (lpamng->windowSide != 0) {
             lpamng->windowSide = 0;
             if (lpamng->f1156A == 0) {
@@ -2197,12 +2034,12 @@ after_25B160:
     v1.y = 208.0f;
     v1.z = 96.0f;
     v1.w = 1.0f;
-    func_002DD068(&v1, &v1, 1.0f / LPC->f11340);
+    func_002DD068(&v1, &v1, 1.0f / lpamng->scale[0]);
     v1.x -= v1.z;
     v1.y -= v1.z;
     {
-        float minX = LPC->f115AC + v1.x;
-        float maxX = LPC->f115B4 - v1.x;
+        float minX = lpamng->f115AC + v1.x;
+        float maxX = lpamng->f115B4 - v1.x;
         if (maxX < minX) {
             v0.x = 0.0f;
         } else if (v0.x < minX) {
@@ -2212,8 +2049,8 @@ after_25B160:
         }
     }
     {
-        float minY = LPC->f115B0 + v1.y;
-        float maxY = LPC->f115B8 - v1.y;
+        float minY = lpamng->f115B0 + v1.y;
+        float maxY = lpamng->f115B8 - v1.y;
         if (maxY < minY) {
             v0.y = 0.0f;
         } else if (v0.y < minY) {
@@ -2222,12 +2059,12 @@ after_25B160:
             v0.y = maxY;
         }
     }
-    pppGetRotMatrixXYZ(LPC->m11350, LPC->pad11330);
-    func_002DD0C0(LPC->m11410, LPC->m11350);
-    func_002DCE38(LPC->m11490, LPC->m11450, LPC->m11410);
+    pppGetRotMatrixXYZ(lpamng->transform.matrix, lpamng->rotation);
+    func_002DD0C0(lpamng->m11410, lpamng->transform.matrix);
+    func_002DCE38(lpamng->m11490, lpamng->m11450, lpamng->m11410);
     {
-        u8 *m = LPC->m11350;
-        float *s = &LPC->f11340;
+        u8 *m = lpamng->transform.matrix;
+        float *s = &lpamng->scale[0];
         VU0_LQC2(9, 0x0, s);
         VU0_LQC2(10, 0x0, m);
         VU0_LQC2(11, 0x10, m);
@@ -2240,11 +2077,11 @@ after_25B160:
         VU0_SQC2(12, 0x20, m);
     }
     v0.w = 1.0f;
-    func_002DCE08(&LPC->f11380, LPC->m11350, &v0);
-    LPC->f11380 = -LPC->f11380;
-    LPC->f11384 = -LPC->f11384;
-    LPC->f11388 = -LPC->f11388 + 512.0f;
-    func_002DCE38(LPC->m113D0, LPC->m11390, LPC->m11350);
+    func_002DCE08(&lpamng->transform.parts.translation[0], lpamng->transform.matrix, &v0);
+    lpamng->transform.parts.translation[0] = -lpamng->transform.parts.translation[0];
+    lpamng->transform.parts.translation[1] = -lpamng->transform.parts.translation[1];
+    lpamng->transform.parts.translation[2] = -lpamng->transform.parts.translation[2] + 512.0f;
+    func_002DCE38(lpamng->m113D0, lpamng->m11390, lpamng->transform.matrix);
     if (lpamng->f11577 != 0) {
         func_00259E98();
         lpamng->f11577 = 0;

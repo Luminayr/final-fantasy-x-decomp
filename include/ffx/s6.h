@@ -101,7 +101,6 @@ void pppSetMatrix(void);
 
 u8 *func_001F3B60(void *a, int b, int c, int d, int e, int f, int g, int h, int i);
 
-typedef struct S6Pt50 { float x; float y; int w8; float wC; u8 pad10[0x2C]; float f3C; u8 pad40[4]; u16 h44; u8 pad46[0xA]; } S6Pt50; /* DEBT(NAME): 0x50-byte records at lpamng+0x11090 */
 typedef struct S6Hdr { u8 pad0[0xC]; s16 x; s16 y; } S6Hdr; /* DEBT(NAME) */
 extern u8 D_00327920[];
 void *op_oef2_a_get(int a, int b, int c);

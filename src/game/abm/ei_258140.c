@@ -933,7 +933,7 @@ int func_002598C8(void *arg0);
 extern s32 D_00327934;
 extern s32 D_00327938;
 
-void func_00259BA8(u8 *obj, float *out)
+void func_00259BA8(S6Pt50 *obj, float *out)
 {
     float v[4];
     float x;
@@ -942,7 +942,7 @@ void func_00259BA8(u8 *obj, float *out)
     func_002598C8(obj);
     {
         u8 *m = (u8 *)lpamng + 0x113D0;
-        u8 *p = obj + 0x10;
+        float *p = obj->v10;
         VU0_LQC2(27, 0, p);
         VU0_LQC2(28, 0, m);
         VU0_LQC2(29, 0x10, m);
@@ -968,11 +968,11 @@ void func_00259BA8(u8 *obj, float *out)
         VU0_OP("vmulq.xyz $vf4, $vf4, Q");
         VU0_SQC2(4, 0, v);
     }
-    x = v[0] + (float)(*(s16 *)(obj + 0x46) >> 4);
-    y = v[1] + (float)(*(s16 *)(obj + 0x48) >> 4);
+    x = v[0] + (float)(obj->h46 >> 4);
+    y = v[1] + (float)(obj->h48 >> 4);
     v[0] = x;
     v[1] = y;
-    switch (obj[0x4E] & 3) {
+    switch (obj->b4E & 3) {
     case 0: {
         float h = (float)D_00327938;
         float w = (float)D_00327934;
@@ -1041,22 +1041,6 @@ int func_00259E08(float *a, float *b)
     return func_00259DB0(a[1], a[3], b[1], b[3]) != 0;
 }
 
-typedef struct {
-    u8 pad00[0x11090];
-    struct {
-        u8 pad00[0x4E];
-        u8 b4E;
-        u8 pad4F;
-    } ents3[7];
-    u8 pad112C0[0x2AC];
-    u8 b1156C;
-} EiWork259E98;
-
-typedef struct {
-    u8 pad[0x110DE];
-    u8 b110DE;
-} EiOff110DE;
-
 void func_00259E98(void)
 {
     float box[7][4];
@@ -1065,28 +1049,27 @@ void func_00259E98(void)
     int idx;
 
     {
-        int off = 0;
-        for (i = 0; i < 7; i++, off += 0x50) {
-            ((EiOff110DE *)((u8 *)lpamng + off))->b110DE = 0;
+        for (i = 0; i < 7; i++) {
+            lpamng->points[i].b4E = 0;
             func_002599C0(i);
         }
     }
 
-    idx = ((EiWork259E98 *)lpamng)->b1156C;
+    idx = lpamng->currentPlayer;
     for (i = 0; i < 7; i++) {
-        u8 *ent = (u8 *)&((EiWork259E98 *)lpamng)->ents3[idx];
+        S6Pt50 *ent = &lpamng->points[idx];
         float *bi = box[i];
         func_00259BA8(ent, bi);
         while (1) {
             for (j = 0; j < i; j++) {
                 if (func_00259E08(bi, box[j]) != 0) {
-                    ent[0x4E]++;
+                    ent->b4E++;
                     func_002599C0(idx);
                     func_00259BA8(ent, bi);
                     break;
                 }
             }
-            if (j >= i || ent[0x4E] >= 7) {
+            if (j >= i || ent->b4E >= 7) {
                 break;
             }
         }
@@ -1096,17 +1079,17 @@ void func_00259E98(void)
         }
     }
 
-    idx = ((EiWork259E98 *)lpamng)->b1156C;
+    idx = lpamng->currentPlayer;
     for (i = 0; i < 7; i++) {
-        u8 *ent = (u8 *)&((EiWork259E98 *)lpamng)->ents3[idx];
+        S6Pt50 *ent = &lpamng->points[idx];
         float *bi = box[i];
     retry2:
         for (j = 0; j < 7; j++) {
             if (i != j && func_00259E08(bi, box[j]) != 0) {
-                ent[0x4E]++;
+                ent->b4E++;
                 func_002599C0(idx);
                 func_00259BA8(ent, bi);
-                if (ent[0x4E] < 7) {
+                if (ent->b4E < 7) {
                     goto retry2;
                 }
                 break;
@@ -1121,7 +1104,7 @@ void func_00259E98(void)
 
 S6Pt50 *func_0025A0C8(int i)
 {
-    S6Pt50 *p = (S6Pt50 *)((char *)lpamng + 0x11090 + i * 0x50); /* DEBT(CAST) */
+    S6Pt50 *p = &lpamng->points[i];
     WorkEnt *e = &lpamng->ents[p->h44];
 
     p->x = e->x;
@@ -1355,7 +1338,7 @@ void func_0025A730(void)
         e->f0C = save->links[j];
     }
     for (k = 0; k < 7; k++) {
-        lpamng->ents3[k].h0 = save->pos[k];
+        lpamng->points[k].h44 = save->pos[k];
     }
     lpamng->f1157B = save->bF18;
     lpamng->f1157C = save->bF19;
@@ -1383,7 +1366,7 @@ void func_0025A8D0(void)
         save->links[i] = e->f0C;
     }
     for (j = 0; j < 7; j++) {
-        save->pos[j] = lpamng->ents3[j].h0;
+        save->pos[j] = lpamng->points[j].h44;
     }
     save->bF18 = lpamng->f1157B;
     save->bF19 = lpamng->f1157C;

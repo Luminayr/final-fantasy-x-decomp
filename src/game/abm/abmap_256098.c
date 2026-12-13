@@ -673,7 +673,7 @@ int func_00257A08(int ch)
     if (MsGetSavePlyJoined(ch) == 0) {
         return -1;
     }
-    return lpamng->ents3[ch].h0;
+    return lpamng->points[ch].h44;
 }
 
 void abmap_snd_chg_panel0(void) {
@@ -792,7 +792,7 @@ void func_00257D00(u16 id, int (*fn)(), T6_Req *req)
 void func_00257DC0(void)
 {
     int out;
-    func_00256F08(lpamng->ents[lpamng->ents3[lpamng->f1156C].h0].f06, &out);
+    func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].h44].f06, &out);
 }
 
 Pt16 *func_00257E18(int a, int *out)

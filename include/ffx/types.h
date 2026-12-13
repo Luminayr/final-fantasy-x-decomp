@@ -2438,12 +2438,30 @@ typedef struct WorkEnt2 {
     int seed;
 } WorkEnt2;
 
-typedef struct WorkEnt3 {
-    u16 h0;
-    u8 pad2[0x46];
-    float f48;
-    u8 pad4C[4];
-} WorkEnt3;
+typedef struct S6Pt50 {
+    float x;
+    float y;
+    int w8;
+    float wC;
+    float v10[4];
+    u8 pad20[0xC];
+    int w2C;
+    s16 h30;
+    s16 h32;
+    s16 h34;
+    s16 h36;
+    s16 h38;
+    s16 h3A;
+    float f3C;
+    u8 pad40[4];
+    u16 h44;                 /* grid node index */
+    s16 h46;
+    s16 h48;
+    s16 h4A;
+    s16 h4C;
+    u8 b4E;                  /* marker placement attempt, low two bits select a side */
+    u8 b4F;
+} S6Pt50;
 
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
@@ -2455,34 +2473,78 @@ typedef struct GlobalWork {
     WorkEnt2 ents2[100];
     u8 pad_ents2[0xF808 - 0xA808 - 100 * 0x14];
     s16 ptsF808[8][2];
-    u8 padF828[0x110D4 - 0xF828];
-    WorkEnt3 ents3[14];       /* DEBT(NAME): 0x50-byte records, count guessed from the gap up to 0x11558 */
-    u8 pad_ents3[0x11558 - 0x110D4 - 14 * 0x50];
+    u8 padF828[0x11090 - 0xF828];
+    S6Pt50 points[8];         /* seven character positions and the cursor at 0x112C0 */
+    float position[4];        /* 0x11310 */
+    float previousPosition[4];
+    s32 rotation[4];
+    float scale[4];
+    union {
+        u8 matrix[0x40];
+        struct {
+            u8 pad[0x30];
+            float translation[4];
+        } parts;
+    } transform;
+    u8 m11390[0x40];
+    u8 m113D0[0x40];
+    u8 m11410[0x40];
+    u8 m11450[0x40];
+    u8 m11490[0x40];
+    u8 pad114D0[8];
+    float f114D8;
+    float f114DC;
+    u8 pad114E0[0x11550 - 0x114E0];
+    float f11550;
+    float f11554;
     void (*cb_a)(void);       /* 0x11558 */
     void (*cb_b)(void);       /* 0x1155C */
     void (*next_a)(void);     /* 0x11560 */
     void (*next_b)(void);     /* 0x11564 */
-    u8 pad11568;
+    u8 f11568;
     u8 f11569;
     u8 f1156A;                /* display update busy flag (func_002659F8) */
     u8 f1156B;
-    u8 f1156C;
-    u8 pad1156D[0x11570 - 0x1156D];
+    u8 currentPlayer;
+    u8 previousPlayer;
+    u8 portraitSlideMode;
+    u8 portraitSlideStep;
     u8 windowSide;           /* selected from the camera bounds in eiAbmCalc */
     u8 windowSlideStep;
     u8 windowSliding;
     u8 f11573;
     u8 f11574;
-    u8 pad11575[2];
+    u8 f11575;
+    u8 f11576;
     u8 f11577;
     u8 f11578;
-    u8 pad11579[2];
+    u8 joinedMask;
+    u8 f1157A;
     u8 f1157B;
     u8 f1157C;
     u8 f1157D;
-    u8 pad1157E[0x11598 - 0x1157E];
+    s16 f1157E;
+    s16 f11580;
+    u8 pad11582[2];
+    float f11584;
+    float f11588;
+    float f1158C;
+    float f11590;
+    float f11594;
     float f11598;
-    u8 pad1159C[0x115D0 - 0x1159C];
+    float f1159C;
+    float f115A0;
+    float f115A4;
+    void *p115A8;
+    float f115AC;
+    float f115B0;
+    float f115B4;
+    float f115B8;
+    float f115BC;
+    float f115C0;
+    float f115C4;
+    float f115C8;
+    s32 moveCost;
     float f115D0;
     float f115D4;
     float f115D8;
@@ -2490,11 +2552,20 @@ typedef struct GlobalWork {
     u16 f115E0;
     u16 f115E2;
     u16 f115E4;
-    u8 pad115E6[2];
+    u16 f115E6;
     u8 f115E8;
-    u8 pad115E9[0x11600 - 0x115E9];
-    u8 f11600;
-    u8 pad11601[0x11608 - 0x11601];
+    u8 pad115E9[0x115F0 - 0x115E9];
+    float f115F0[4];
+    union {
+        u16 h11600;
+        struct {
+            u8 b11600;
+            u8 f11601;
+        } b;
+    } u11600;
+    u16 f11602;
+    u8 f11604;
+    u8 pad11605[3];
     s32 f11608;
     s32 f1160C;
     s32 f11610;
@@ -2504,6 +2575,13 @@ typedef struct GlobalWork {
     s32 f1161C;
     u16 f11620;
     u16 f11622;               /* button bits tested by func_00263DE8 */
+    u16 f11624;
+    u16 f11626;
+    u16 f11628;
+    u8 pad1162A[0x1164C - 0x1162A];
+    s32 f1164C;
+    s32 f11650;
+    s32 f11654;
 } GlobalWork;
 
 /* Event/command argument block of func_00251360-style requests */
