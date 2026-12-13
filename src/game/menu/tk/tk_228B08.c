@@ -10,6 +10,15 @@
 #include "ffx/v5.h"
 #undef func_0022B598
 
+/* tk_224930 draw helpers (not in funcs.h: other units call them without a prototype) */
+void func_002253F8(int r, int g, int b, int a);
+void func_00225420(void);
+void func_00225498(void);
+void func_00226290(int x, int y, int k);
+void func_00226688(int id, int x, int y, int z);
+void func_00226770(int id, int x, int y, int z);
+void func_00226800(int id, int x, int y, int z);
+
 void TkMn2InitStatusBG(void)
 {
     D_00693A74 = 0;
@@ -1026,109 +1035,81 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
     return chr < 8 ? ret : count;
 }
 
-s32 _m2c_func_0022B598_TkMenuGetCurrentPlayer() __asm__("TkMenuGetCurrentPlayer");
-s32 _m2c_func_0022B598_TkMenuGetDispCommand(s32, s32, s32, s32, s32 *) __asm__("TkMenuGetDispCommand");
-s32 _m2c_func_0022B598_func_00224950(s32, s32) __asm__("func_00224950");
-s32 _m2c_func_0022B598_func_00224978(s32, s32) __asm__("func_00224978");
-void _m2c_func_0022B598_func_002253F8(s32, s32, s32, s32) __asm__("func_002253F8");
-void _m2c_func_0022B598_func_00225420() __asm__("func_00225420");
-void _m2c_func_0022B598_func_00225498() __asm__("func_00225498");
-void _m2c_func_0022B598_func_00225920() __asm__("func_00225920");
-void _m2c_func_0022B598_func_00225A38() __asm__("func_00225A38");
-void _m2c_func_0022B598_func_00226290(s16, s32, s32) __asm__("func_00226290");
-void _m2c_func_0022B598_func_00226688(s32, s32, s32, s32) __asm__("func_00226688");
-void _m2c_func_0022B598_func_00226770(s32, s32, s32, s32) __asm__("func_00226770");
-void _m2c_func_0022B598_func_00226800(s32, s32, s32, s32) __asm__("func_00226800");
-void _m2c_func_0022B598_func_00226D88(s32, s32, s32) __asm__("func_00226D88");
-void _m2c_func_0022B598_func_00226E10(s32, s32, s32) __asm__("func_00226E10");
-s32 _m2c_func_0022B598_func_002292B8(s16, s16) __asm__("func_002292B8");
-s32 _m2c_func_0022B598_func_00242940() __asm__("func_00242940");
-void _m2c_func_0022B598_func_002492F0() __asm__("func_002492F0");
-void _m2c_func_0022B598_graphicUiRemapY2() __asm__("graphicUiRemapY2");
-/* DEBT(CAST) */
-void func_0022B598(void *arg0) {
-    u8 sp[0x60];
-    s32 sp60;
-    s32 sp64;
-    s32 sp68;
-    s32 var_17;
-    s32 var_30;
-    s32 *var_20;
-    s32 temp_16;
-    s32 temp_17;
-    s32 temp_18;
-    s32 temp_18_2;
-    s32 temp_22;
-    s32 temp_3;
-    s32 temp_5;
-    s32 var_16;
-    s32 var_21;
-    s32 var_23;
-    s32 var_7;
-    u32 var_19;
+void func_0022B598(Task *t)
+{
+    int cmds[24];
+    int kind;
+    int sub;
+    int page;
+    int chr;
+    int baseY;
+    int step;
+    int headY;
+    int count;
+    int slide;
+    int dy;
+    int dx;
+    int i;
+    int id;
+    int row;
+    int x;
+    int y;
 
-    sp60 = (*(s32 *)((u8 *)(arg0) + (0x58)));
-    temp_18 = (*(s32 *)((u8 *)(arg0) + (0x5C)));
-    sp64 = (*(s32 *)((u8 *)(arg0) + (0x60)));
-    _m2c_func_0022B598_func_002492F0();
-    _m2c_func_0022B598_func_002492F0();
-    _m2c_func_0022B598_func_00225A38();
-    _m2c_func_0022B598_func_00225920();
-    if ((*(s32 *)((u8 *)(arg0) + (0x64))) == 0) {
-        var_7 = _m2c_func_0022B598_TkMenuGetCurrentPlayer();
-        var_30 = D_00693A58[1];
-        var_23 = D_00693A5C;
-        var_17 = D_00693A48[1];
+    kind = t->ext[0];
+    sub = t->ext[1];
+    page = t->ext[2];
+    func_002492F0();
+    func_002492F0();
+    func_00225A38();
+    V5_func_00225920_void();
+    if (t->ext[3] == 0) {
+        chr = TkMenuGetCurrentPlayer();
+        baseY = D_00693A58[1];
+        step = D_00693A5C;
+        headY = D_00693A48[1];
     } else {
-        var_7 = _m2c_func_0022B598_func_00242940();
-        var_30 = D_00693A58[1] + 0xB;
-        var_23 = D_00693A5C - 1;
-        var_17 = D_00693A48[1] + 0xB;
+        chr = func_00242940();
+        baseY = D_00693A58[1] + 0xB;
+        step = D_00693A5C - 1;
+        headY = D_00693A48[1] + 0xB;
     }
-    temp_22 = _m2c_func_0022B598_TkMenuGetDispCommand(sp64, sp60, temp_18, var_7, sp);
-    temp_5 = _m2c_func_0022B598_func_002292B8((*(s16 *)((u8 *)(arg0) + (0x52))), (*(s16 *)((u8 *)(arg0) + (0x54))));
-    if ((*(s16 *)((u8 *)(arg0) + (0x54))) > 0) {
-        temp_3 = temp_5 * 0xD0;
-        sp68 = 0;
-        var_21 = ((s32)temp_3 / 4096);
+    count = TkMenuGetDispCommand(page, kind, sub, chr, cmds);
+    slide = func_002292B8(t->x52, t->x54);
+    if (t->x54 > 0) {
+        dx = 0;
+        dy = slide * 0xD0 / 4096;
     } else {
-        var_21 = 0;
-        sp68 = ((s32)temp_5 / 16);
+        dy = 0;
+        dx = slide / 16;
     }
-    var_19 = 0;
-    _m2c_func_0022B598_func_00225420();
-    _m2c_func_0022B598_func_002253F8(0x80, 0x80, 0x80, (s32) ((u16) (*(s16 *)((u8 *)(arg0) + (0x52))) << 0x10) >> 0x15);
-    _m2c_func_0022B598_func_00226290((*(s16 *)((u8 *)(D_00693A48) + (0))), var_17 + var_21, (*(s32 *)((u8 *)(arg0) + (0x68))));
-    _m2c_func_0022B598_func_00225498();
-    var_20 = sp;
-    if (temp_22 > 0) {
-        do {
-            temp_18_2 = *var_20;
-            temp_16 = (s32) (var_19 + (var_19 >> 0x1F)) >> 1;
-            temp_17 = (var_23 * temp_16) + var_30 + _m2c_func_0022B598_func_00224950(var_21, temp_16);
-            if (var_19 & 1) {
-                var_16 = (*(s16 *)((u8 *)(D_00693A58) + (0))) + _m2c_func_0022B598_func_00224978(sp68, temp_16);
-            } else {
-                var_16 = *D_00693A50 - _m2c_func_0022B598_func_00224978(sp68, temp_16);
-            }
-            if ((temp_17 < 0x1A1) && (var_16 < 0x201) && (var_16 >= -0x200)) {
-                _m2c_func_0022B598_func_00226D88(var_16, temp_17, 0x10);
-                _m2c_func_0022B598_func_00226E10(var_16 + (*(s16 *)((u8 *)(D_00325878) + (0))) + 0x58, temp_17 + D_00325878[1], 0xD7);
-                if (temp_18_2 != 0) {
-                    if (sp60 == 1) {
-                        _m2c_func_0022B598_func_00226688(temp_18_2, var_16 + 0xC, temp_17 + 1, 0);
-                    } else if (sp64 == 0) {
-                        _m2c_func_0022B598_func_00226800(temp_18_2, var_16, temp_17, 0);
-                    } else {
-                        _m2c_func_0022B598_func_00226770(temp_18_2, var_16, temp_17, 0);
-                    }
+    func_00225420();
+    func_002253F8(0x80, 0x80, 0x80, t->x52 >> 5);
+    func_00226290(D_00693A48[0], headY + dy, t->ext[4]);
+    func_00225498();
+    for (i = 0; i < count; i++) {
+        id = cmds[i];
+        row = i / 2;
+        y = step * row + baseY + func_00224950(dy, row);
+        if (i & 1) {
+            x = D_00693A58[0] + func_00224978(dx, row);
+        } else {
+            x = D_00693A50[0] - func_00224978(dx, row);
+        }
+        if (y < 0x1A1 && x < 0x201 && x >= -0x200) {
+            func_00226D88(x, y, 0x10);
+            func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
+            if (id != 0) {
+                if (kind == 1) {
+                    func_00226688(id, x + 0xC, y + 1, 0);
+                } else if (page == 0) {
+                    func_00226800(id, x, y, 0);
+                } else {
+                    func_00226770(id, x, y, 0);
                 }
             }
-            var_19 += 1;
-            var_20 = (s32 *)((u8 *)var_20 + (4));
-        } while ((s32) var_19 < temp_22);
+        }
     }
-    _m2c_func_0022B598_graphicUiRemapY2();
+    graphicUiRemapY2();
 }
 
 void func_0022B878(void) {

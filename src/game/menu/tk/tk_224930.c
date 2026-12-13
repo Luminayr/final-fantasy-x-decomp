@@ -668,21 +668,16 @@ int func_00225800(int x, int y, int w, int h) /* DEBT(TYPE): declared int in fun
 
 void func_00225908(void) { func_00225800(0, 0, 0x1FF, 0x19F); }
 
-CmdRec *_m2c_func_00225920_func_00220830() __asm__("func_00220830");
-s32 _m2c_func_00225920_func_00220838() __asm__("func_00220838");
-/* DEBT(CAST) */
-void func_00225920(void) {
-    CmdRec *temp_16;
-    s32 temp_2;
-    s32 temp_2_2;
+void func_00225920(void)
+{
+    u32 base = func_00220830();
+    s32 size = func_00220838();
+    s32 half = size / 128 << 6; /* second half of the double-buffered command area */
 
-    temp_16 = _m2c_func_00225920_func_00220830();
-    temp_2 = _m2c_func_00225920_func_00220838();
-    temp_2_2 = ((s32)temp_2 / 128) << 6;
-    if (D_00693850 == temp_16) {
-        D_0069384C = (CmdRec *)((u8 *)temp_16 + temp_2_2);
+    if (D_00693850 == (CmdRec *)base) {
+        D_0069384C = (CmdRec *)(base + half);
     } else {
-        D_0069384C = temp_16;
+        D_0069384C = (CmdRec *)base;
     }
     D_003257E8[0] = 0x80;
     D_003257F0[0] = 0x80;
@@ -858,27 +853,24 @@ void func_00225E70(int a0) {
     }
 }
 
-CmdRec *_m2c_func_00225E88_func_00200870(CmdRec *, s32, s32, s32, s32, s32, s32, s32) __asm__("func_00200870");
-/* DEBT(CAST) */
-void func_00225E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    CmdRec *temp_16;
-    CmdRec *temp_2;
-    CmdRec *temp_2_2;
-    s32 temp_3;
+void *func_00200870(void *pkt, int x, int y, int w, int h, int pos, int page, int total);
 
-    if (arg5 < arg6) {
-        temp_16 = D_0069384C;
-        temp_2 = ((CmdRec *)((u8 *)temp_16 + (0x10)));
-        D_0069384C = temp_2;
-        temp_2_2 = _m2c_func_00225E88_func_00200870(temp_2, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
-        D_0069384C = temp_2_2;
-        temp_3 = ((u32) ((((s32)((u8 *)temp_2_2 - (u8 *)temp_16))) + 0xF) >> 4) - 1;
-        temp_16->b2 = 0;
-        temp_16->w0 = temp_3;
-        temp_16->wC = temp_3 | 0x50000000;
-        temp_16->w4 = 0;
-        temp_16->w8 = 0;
-        temp_16->b3 = 0x10;
+void func_00225E88(int x, int y, int w, int h, int top, int visible, int count)
+{
+    CmdRec *tag;
+    u32 n;
+
+    if (visible < count) {
+        tag = D_0069384C;
+        D_0069384C = tag + 1;
+        D_0069384C = func_00200870(tag + 1, x, y, w, h, top, visible, count);
+        n = (((u32)((u8 *)D_0069384C - (u8 *)tag) + 15) >> 4) - 1;
+        tag->b2 = 0;
+        tag->w0 = n;
+        tag->wC = n | 0x50000000;
+        tag->w4 = 0;
+        tag->w8 = 0;
+        tag->b3 = 0x10;
     }
 }
 

@@ -9,6 +9,7 @@
 #include "ffx/u3.h"
 #include "ffx/v4.h"
 #include "ffx/s4.h"
+#include "ffx/w7.h"
 #undef TODrawMessageWindow
 #undef TODrawMessageWindowForMenu
 
@@ -689,60 +690,39 @@ void func_0020A998(void)
     }
 }
 
-s32 *_m2c_TODrawMessageWindow_MsGetSaveMenu() __asm__("MsGetSaveMenu");
-void _m2c_TODrawMessageWindow_TODrawBtlWindow() __asm__("TODrawBtlWindow");
-void _m2c_TODrawMessageWindow_TODrawKick() __asm__("TODrawKick");
-void _m2c_TODrawMessageWindow_TODrawMessage(s32) __asm__("TODrawMessage");
-void _m2c_TODrawMessageWindow_TODrawWindow(s32) __asm__("TODrawWindow");
-void _m2c_TODrawMessageWindow_TOInitAddPkt() __asm__("TOInitAddPkt");
-void _m2c_TODrawMessageWindow_TOMakePktScissor(s32, s32, s32, s32) __asm__("TOMakePktScissor");
-void _m2c_TODrawMessageWindow_TOSetAddPkt() __asm__("TOSetAddPkt");
-void _m2c_TODrawMessageWindow_TOSetPktBuffAdrs(s32, s32, s32) __asm__("TOSetPktBuffAdrs");
-void _m2c_TODrawMessageWindow_TOTransTexture() __asm__("TOTransTexture");
-void _m2c_TODrawMessageWindow_func_001EF940() __asm__("func_001EF940");
-void _m2c_TODrawMessageWindow_func_001EF978() __asm__("func_001EF978");
-void _m2c_TODrawMessageWindow_func_001EFB08() __asm__("func_001EFB08");
-void _m2c_TODrawMessageWindow_func_001FC3C8(s32, s32) __asm__("func_001FC3C8");
-void _m2c_TODrawMessageWindow_func_0020B520(void *) __asm__("func_0020B520");
-void _m2c_TODrawMessageWindow_func_0020E5F0() __asm__("func_0020E5F0");
-void _m2c_TODrawMessageWindow_func_0020EC88() __asm__("func_0020EC88");
-void TODrawMessageWindow(void) {
-    u8 sp[0x10];
-    R4Ptrs **var_17;
-    s16 temp_2;
-    s32 var_16;
-    MenuCmd *temp_4;
+void TODrawMessageWindow(void)
+{
+    s16 area[8];
+    int i;
 
-    var_16 = 0;
-    _m2c_TODrawMessageWindow_TOSetAddPkt();
-    _m2c_TODrawMessageWindow_TOTransTexture();
-    _m2c_TODrawMessageWindow_TOSetPktBuffAdrs(0x01F00000, 0x100000, 0xF0000);
-    _m2c_TODrawMessageWindow_func_001EF940();
-    _m2c_TODrawMessageWindow_func_0020B520(sp);
-    _m2c_TODrawMessageWindow_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_TODrawMessageWindow_func_001EFB08();
-    var_17 = D_0068F0A8;
-    do {
-        if ((((s32) *_m2c_TODrawMessageWindow_MsGetSaveMenu() >> 9) & 1) || (temp_4 = (*var_17)->p14, (temp_4->x08 != 2)) || ((temp_2 = temp_4->h1A, (temp_2 != 1)) && (temp_2 != 3)) || (temp_4->h10 == 0x4000) || (temp_4->h0C != 0) || (D_0068EEDC != 0)) {
-            _m2c_TODrawMessageWindow_TODrawWindow(var_16);
-            _m2c_TODrawMessageWindow_TODrawMessage(var_16);
+    TOSetAddPkt();
+    TOTransTexture();
+    TOSetPktBuffAdrs(0x01F00000, 0x100000, 0xF0000);
+    func_001EF940();
+    func_0020B520(area);
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    func_001EFB08();
+    for (i = 0; i < 8; i++) {
+        if ((((PadState *)MsGetSaveMenu())->flags >> 9 & 1) || D_0068F0A8[i]->p14->x08 != 2
+            || (D_0068F0A8[i]->p14->h1A != 1 && D_0068F0A8[i]->p14->h1A != 3) || D_0068F0A8[i]->p14->h10 == 0x4000
+            || D_0068F0A8[i]->p14->h0C != 0 || D_0068EEDC != 0) {
+            TODrawWindow(i);
+            TODrawMessage(i);
         }
-        var_16 += 1;
-        var_17++;
-    } while (var_16 < 8);
-    _m2c_TODrawMessageWindow_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_TODrawMessageWindow_TODrawBtlWindow();
-    _m2c_TODrawMessageWindow_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_TODrawMessageWindow_func_0020E5F0();
-    _m2c_TODrawMessageWindow_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    if (D_00323958 != 0) {
-        _m2c_TODrawMessageWindow_func_001FC3C8(0xA, 0x172);
     }
-    _m2c_TODrawMessageWindow_func_001EF978();
-    _m2c_TODrawMessageWindow_TODrawKick();
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    TODrawBtlWindow();
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    func_0020E5F0();
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    if (D_00323958 != 0) {
+        func_001FC3C8(0xA, 0x172);
+    }
+    func_001EF978();
+    TODrawKick();
     D_003238D0.pad00[0] = 1;
-    _m2c_TODrawMessageWindow_TOInitAddPkt();
-    _m2c_TODrawMessageWindow_func_0020EC88();
+    TOInitAddPkt();
+    func_0020EC88();
 }
 
 void func_0020AC10(void)
@@ -764,41 +744,27 @@ void func_0020AC10(void)
     }
 }
 
-s32 *_m2c_TODrawMessageWindowForMenu_MsGetSaveMenu() __asm__("MsGetSaveMenu");
-s32 _m2c_TODrawMessageWindowForMenu_TODrawKick() __asm__("TODrawKick");
-s32 _m2c_TODrawMessageWindowForMenu_TODrawMessage(s32) __asm__("TODrawMessage");
-s32 _m2c_TODrawMessageWindowForMenu_TODrawWindow(s32) __asm__("TODrawWindow");
-s32 _m2c_TODrawMessageWindowForMenu_TOMakePktScissor(s32, s32, s32, s32) __asm__("TOMakePktScissor");
-s32 _m2c_TODrawMessageWindowForMenu_TOSetPktBuffAdrs(s32, s32, s32) __asm__("TOSetPktBuffAdrs");
-s32 _m2c_TODrawMessageWindowForMenu_func_001EF940() __asm__("func_001EF940");
-s32 _m2c_TODrawMessageWindowForMenu_func_001EF978() __asm__("func_001EF978");
-s32 _m2c_TODrawMessageWindowForMenu_func_001EFB08() __asm__("func_001EFB08");
-s32 _m2c_TODrawMessageWindowForMenu_func_0020B520(void *) __asm__("func_0020B520");
-void TODrawMessageWindowForMenu(void) {
-    u8 sp[0x10];
-    R4Ptrs **var_17;
-    s16 temp_2;
-    s32 var_16;
-    MenuCmd *temp_4;
+void TODrawMessageWindowForMenu(void)
+{
+    s16 area[8];
+    int i;
 
-    var_16 = 0;
-    _m2c_TODrawMessageWindowForMenu_TOSetPktBuffAdrs(0x01F00000, 0x100000, 0xF0000);
-    _m2c_TODrawMessageWindowForMenu_func_001EF940();
-    _m2c_TODrawMessageWindowForMenu_func_0020B520(sp);
-    _m2c_TODrawMessageWindowForMenu_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_TODrawMessageWindowForMenu_func_001EFB08();
-    var_17 = D_0068F0A8;
-    do {
-        if ((((s32) *_m2c_TODrawMessageWindowForMenu_MsGetSaveMenu() >> 9) & 1) || (temp_4 = (*var_17)->p14, (temp_4->x08 != 2)) || ((temp_2 = temp_4->h1A, (temp_2 != 1)) && (temp_2 != 3)) || (temp_4->h10 == 0x4000) || (temp_4->h0C != 0) || (D_0068EEDC != 0)) {
-            _m2c_TODrawMessageWindowForMenu_TODrawWindow(var_16);
-            _m2c_TODrawMessageWindowForMenu_TODrawMessage(var_16);
+    TOSetPktBuffAdrs(0x01F00000, 0x100000, 0xF0000);
+    func_001EF940();
+    func_0020B520(area);
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    func_001EFB08();
+    for (i = 0; i < 8; i++) {
+        if ((((PadState *)MsGetSaveMenu())->flags >> 9 & 1) || D_0068F0A8[i]->p14->x08 != 2
+            || (D_0068F0A8[i]->p14->h1A != 1 && D_0068F0A8[i]->p14->h1A != 3) || D_0068F0A8[i]->p14->h10 == 0x4000
+            || D_0068F0A8[i]->p14->h0C != 0 || D_0068EEDC != 0) {
+            TODrawWindow(i);
+            TODrawMessage(i);
         }
-        var_16 += 1;
-        var_17++;
-    } while (var_16 < 8);
-    _m2c_TODrawMessageWindowForMenu_TOMakePktScissor(0, 0, 0x1FF, 0x19F);
-    _m2c_TODrawMessageWindowForMenu_func_001EF978();
-    _m2c_TODrawMessageWindowForMenu_TODrawKick();
+    }
+    TOMakePktScissor(0, 0, 0x1FF, 0x19F);
+    func_001EF978();
+    TODrawKick();
     D_003238D0.pad00[0] = 1;
 }
 

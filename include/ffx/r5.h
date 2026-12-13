@@ -56,6 +56,13 @@ extern long func_00266DE8();
 extern Task D_0069A880[32];
 extern char D_005726B8[];
 extern char D_005726C8[];
+/* func_0023A298 / func_0023C4B8 debug overlay format strings and labels */
+extern char D_005726D0[], D_005726D8[], D_005726E8[], D_005726F8[], D_00572708[], D_00572718[], D_00572728[];
+extern char D_00572738[], D_00572748[], D_00572758[], D_00572760[], D_00572768[], D_00572770[], D_00572778[];
+extern char D_00572780[], D_00572788[];
+extern char D_00572B10[], D_00572B18[], D_00572B28[], D_00572B38[], D_00572B48[], D_00572B58[], D_00572B68[];
+extern char D_00572B78[], D_00572B88[], D_00572B98[], D_00572BA0[], D_00572BA8[], D_00572BB0[], D_00572BB8[];
+extern char D_00572BC0[];
 extern char D_00326EF0[];
 extern int D_00693FF4;
 extern s16 D_00693A74;
@@ -63,6 +70,8 @@ extern s16 D_00693A76;
 extern u16 D_0069BCE4;
 extern int func_002381F0();
 extern int TODapsPrintf();
+void TODapsSetPos(int x, int y);
+s32 func_0014B0A0(void);
 
 /* DEBT(NAME): two floats, the second one is an angle kept in [-pi, pi] */
 typedef struct R5Ang { float f0; float ang; } R5Ang;

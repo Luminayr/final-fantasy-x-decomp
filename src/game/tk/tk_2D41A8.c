@@ -128,7 +128,6 @@ s32 func_002D4500(s32 a) {
 }
 
 extern float D_00576040;
-float _m2c_func_002D4520_func_002E94A0(float, float) __asm__("func_002E94A0");
 
 float func_002D4520(float a, float b, float c, float d)
 {
@@ -147,7 +146,7 @@ float func_002D4520(float a, float b, float c, float d)
         }
         return 3.1415927f;
     }
-    return _m2c_func_002D4520_func_002E94A0(dy, dx);
+    return ((float (*)(float, float))func_002E94A0)(dy, dx); /* DEBT(CAST): atan2f (y, x); funcs.h declares it s32(void) */
 }
 
 void func_002D45C0(float *out0, float *out1, float x1, float y1, float z1, float x2, float y2, float z2)
