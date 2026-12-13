@@ -540,27 +540,38 @@ retry:
     case 30:
         if (s->timer >= 80) {
             /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
-            register MsgU *command __asm__("$16") = &m60.h;
-            Node30 *p4e20 = &D_01B04DC0[2];
-            Node30 *p4e50 = p4e20 + 1;
-            ComponentTransformNode *component = &D_01B05210[1];
+            register MsgU *command __asm__("$16");
+            Node30 *p4e20;
+            Node30 *p4e50;
+            ComponentTransformNode *component;
             AnimationNode *slot;
             int animationIndex;
 
-            P6Node *parent = &D_01B00F70;
+            P6Node *parent;
 
             /* DEBT(REG): Keep the first vector message in a0 across the state store. */
             register MsgU *initial asm("$4");
 
-            /* DEBT(ORDER): Prepare the command, parent and position before updating the state. */
-            asm("" : "+r"(command) : "r"(parent), "r"(p4e20));
+            parent = &D_01B00F70;
+            command = &m60.h;
+            p4e20 = &D_01B04DC0[2];
+            /* DEBT(ORDER): Form the command address after the position address. */
+            asm("" : "+r"(command) : "r"(p4e20));
+            /* DEBT(ORDER): Finish the parent address before storing the position. */
+            asm("" : "+r"(command) : "r"(parent));
             ((Msg_p *)&m60.h)->p0 = p4e20;
+            /* DEBT(ORDER): Keep the position store ahead of the state update. */
+            asm("" : : : "memory");
             *(volatile u32 *)&D_01B0ACA8.state = 160;
             initial = command;
+            component = &D_01B05210[1];
             /* DEBT(ORDER): Reserve v0 while forming the component address and first argument. */
             asm("" : "+m"(D_01B0ACA8.state) : "r"(initial), "r"(component) : "$2");
             /* DEBT(TYPE): Write the EE parent address as a word after the state update. */
             ((VectorWords *)command)->parentAddress = (u32)parent;
+            /* DEBT(ORDER): Leave the next position calculation in the call delay slot. */
+            asm("" : : "m"(((VectorWords *)command)->parentAddress));
+            p4e50 = p4e20 + 1;
             func_01B16A10(initial);
             /* DEBT(ORDER): Keep the position live so the unit scale loads after initialization. */
             asm("" : : "r"(p4e20));
