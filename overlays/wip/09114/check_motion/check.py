@@ -189,9 +189,11 @@ if __name__ == "__main__":
     assert retail[start:start + 260] in code
     check_release(retail, linked, len(code))
     print("State 91 release messages, motion calls and coordinates match retail")
-    # State 101 sets the translation, issues both particle commands and starts motion 0xB1.
-    start = ENTRY - BASE + 1448 * 4
-    assert retail[start:start + 28 * 4] in code
+    # Check branch destinations as well as calls across the state 41 and 100 resets.
+    # The second span includes both state 101 particle commands and motion 0xB1.
+    for first, end in ((1230, 1388), (1425, 1575)):
+        start = ENTRY - BASE + first * 4
+        assert retail[start:start + (end - first) * 4] == code[first * 4:end * 4]
     check_particle_commands(retail, linked, len(code))
     print("State 21 and 101 particle commands and motion IDs match retail")
     count = 0

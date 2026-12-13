@@ -225,7 +225,7 @@ extern P5Chr D_01B04B90;
 extern SceneTranslation D_01B04C30;
 extern SceneTranslation D_01B04C80[4];
 extern P6Node30 D_01B04DC0[18];
-/* DEBT(ORDER): State 73 reloads the address of D_01B04DC0[9] independently. */
+/* DEBT(ORDER): States 73 and 104 reload the address of D_01B04DC0[9] independently. */
 extern P6Node30 D_01B04F70;
 extern P6RotNode30 D_01B05120[];
 extern P6RotNode30 D_01B05150;
@@ -602,8 +602,7 @@ retry:
             func_01B17A08(m);
             {
                 ComponentTransformNode *data = &D_01B00D30;
-                /* DEBT(REG): Use a1 for the rotation while v0 holds the component data. */
-                register P6RotNode30 *angles asm("$5") = p5120;
+                P6RotNode30 *angles = p5120;
                 m60.component.object = xf;
                 scale->v.x = 1.0f;
                 /* DEBT(ORDER): Set the uniform scale before the three node pointers,
@@ -1092,9 +1091,11 @@ retry:
             AnimationNode *particle = &D_01B061D0[0];
             /* DEBT(REG): Keep the joint in s2 through initialization and both translation setups. */
             register JointAttachment *attachment asm("$18");
-            P6Node *f70;
+            /* DEBT(REG): Keep the parent in s5 through the joint and translation calls. */
+            register P6Node *f70 asm("$21");
             SceneTranslation *c30;
-            PositionLink *link;
+            /* DEBT(REG): Retain the first link in s4 while initializing the second in s3. */
+            register PositionLink *link asm("$20");
             /* DEBT(REG): Keep the second link in s3 while setting the vector and attachment. */
             register PositionLink *secondLink asm("$19");
 
@@ -1136,9 +1137,6 @@ retry:
                 ((SceneTranslationInit *)command)->parent = parent;
             }
             secondLink = &D_01B04570[1];
-            /* DEBT(ORDER): Keep the link in s3 across the translation call so its
-             * vector stores use the same address as the link message. */
-            asm("" : "+r"(secondLink));
             func_01B18468(&command->translation);
             c30->translation[1] = 0.0f;
             c30->translation[0] = 50.0f;
@@ -1279,9 +1277,8 @@ retry:
         s8->zStep *= 0.95f;
         D_01B04F70.v.z -= s8->zStep;
         if (s8->stateFrames >= 116) {
-            /* DEBT(REG): Use v1 to share the reset with state 41 and align states 70-72.
-             * Retail instead shares this reset with state 100 via v0. */
-            register int next asm("$3") = 20;
+            /* DEBT(REG): Share the frame reset with state 100 by passing the new state in v0. */
+            register int next asm("$2") = 20;
             s8->stateFrames = 0;
             s8->state = next;
         }
@@ -1426,18 +1423,17 @@ retry:
     case 104: {
         /* DEBT(REG): Keep the signed frame comparison in v1 across the coordinate updates. */
         register int beforeTransition asm("$3");
+        P6Node30 *position = &D_01B04F70;
         /* DEBT(ORDER): Load the Y step into f0 before loading Y into f1. */
         float step = *(volatile float *)&s8->yStep;
         int frames = s8->stateFrames;
-        float z = p4f70->v.z;
+        float z = position->v.z;
         /* DEBT(REG): Keep Y in f1 while f0 holds the step and f2 holds Z. */
-        register float y asm("$f1") = p4f70->v.y;
+        register float y asm("$f1") = position->v.y;
 
-        /* DEBT(ORDER): Read both coordinates before advancing Y. */
-        asm("" : : "f"(z), "f"(y));
         beforeTransition = frames < 30;
-        p4f70->v.y = y + step;
-        p4f70->v.z = z - s8->zStep;
+        position->v.y = y + step;
+        position->v.z = z - s8->zStep;
         if (!beforeTransition) {
             s8->state = 90;
             goto retry;
@@ -1454,6 +1450,8 @@ retry:
         func_01B13E28(&m60);
         D_01B0ACA8.state = 800;
         rotation = &D_01B05120[3];
+        /* DEBT(ORDER): Finish forming the rotation address before clearing its X component. */
+        asm("" : "+r"(rotation));
         rotation->v.x = 0;
         s8->stateFrames = 0;
         p4f70->v.y -= 60.0f;
