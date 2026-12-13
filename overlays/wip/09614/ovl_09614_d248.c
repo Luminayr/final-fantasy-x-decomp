@@ -1110,7 +1110,13 @@ retry:
             rotation->w20 = 0;
             func_001CE050(actor, 0xB3);
         }
-        Ch_MotionSetHokan(p4b90->chr, 0);
+        {
+            /* DEBT(REG): Use a1 for the character node before clearing the second argument. */
+            register Obj4B90 *ch asm("$5") = p4b90;
+            /* DEBT(ORDER): Materialize the node address before loading its character pointer. */
+            asm("" : "+r"(ch));
+            Ch_MotionSetHokan(ch->chr, 0);
+        }
         s->timer = 0;
         s->state++;
         break;

@@ -210,9 +210,13 @@ def check_pair(raw, linked, size):
     scale = BASE + 0x4f40
     scale_words = tuple(scale + 0x20 + 4 * i for i in range(4))
     for timer in (31, 32, 33):
-        traces = [dispatch['trace'](blob, count, 92, timer, entry=BASE + 0xd248,
-                                    signals=(), widths=widths, observed_words=scale_words + vector_w)
-                  for blob, count in ((raw, 6312), (linked, size))]
+        traces = []
+        for blob, count in ((raw, 6312), (linked, size)):
+            scene = bytearray(blob)
+            # Exercise the runtime program pointer independently of the static animation data.
+            scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
+            traces.append(dispatch['trace'](scene, count, 92, timer, entry=BASE + 0xd248,
+                                            signals=(), widths=widths, observed_words=scale_words + vector_w))
         assert traces[0] == traces[1], timer
         events, (state, _, ticks), *_ = traces[0]
         if timer < 32:
@@ -232,7 +236,8 @@ def check_pair(raw, linked, size):
             assert query == (BASE + 0x12ab0, (BASE + 0x4b90, joint, vector + 0x20))
             assert link == (BASE + 0x18230, (transform, BASE + 0xf70, BASE + 0xd30,
                                              vector, BASE + 0xd00, scale))
-            assert start[0] == BASE + 0x1b208 and start[1][:3] == (animation, BASE + 0xfb0, transform)
+            assert start == (BASE + 0x1b208, (animation, BASE + 0xfb0, transform,
+                                             0x880800, BASE + 0x1d5c0, 5))
     print('09614 verified both animation nodes and the state 92 timer boundary')
 
 
