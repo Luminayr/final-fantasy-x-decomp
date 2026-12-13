@@ -541,7 +541,8 @@ retry:
         if (s->timer >= 80) {
             /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
             register MsgU *command __asm__("$16");
-            Node30 *p4e20;
+            /* DEBT(REG): Keep the position in s1 while the scale address is updated in s2. */
+            register Node30 *p4e20 asm("$17");
             Node30 *p4e50;
             ComponentTransformNode *component;
             AnimationNode *slot;
@@ -590,19 +591,26 @@ retry:
             m60.h.p.p0 = p4e50;
             ((volatile Msg_p *)command)->p4 = parent;
             func_01B16A10(command);
-            m60.h.link.object = component;
-            p4e50->vector[1] = 1.0f;
-            p4e50->vector[3] = 0.35f;
-            ((TransformLinkMessage *)command)->source = D_01B00D30;
-            m60.h.link.position = p4e20;
             {
+                /* DEBT(REG): Load the width into f0 while f20 holds the unit scale. */
+                register float width asm("$f0");
                 /* DEBT(REG): Hold the rotation address in a1 while a0 carries command. */
-                register Rot30 *rotation asm("$5") = D_01B05120;
+                register Rot30 *rotation asm("$5");
+
+                m60.h.link.object = component;
+                rotation = D_01B05120;
+                p4e50->vector[0] = 1.0f;
+                width = 0.35f;
+                p4e50->vector[3] = width;
+                ((TransformLinkMessage *)command)->source = D_01B00D30;
                 m60.h.link.rotation = rotation;
+                m60.h.link.position = p4e20;
+                /* DEBT(ORDER): Store position and rotation before publishing the scale pointer. */
+                asm("" : "+r"(p4e50) : "m"(m60.h.link.position), "m"(m60.h.link.rotation));
             }
             m60.h.link.scale = p4e50;
+            p4e50->vector[1] = 1.0f;
             p4e50->vector[2] = 1.0f;
-            p4e50->vector[0] = 1.0f;
             command->link.parent = parent;
             func_01B18230(&command->link);
             {
