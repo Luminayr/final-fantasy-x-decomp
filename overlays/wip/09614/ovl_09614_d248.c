@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "../../directional_sprite_emitter.h"
 #include "../../scene_controller_state.h"
 #include "../../model_light_fade.h"
@@ -434,10 +435,20 @@ retry:
             /* DEBT(REG): Keep the scale in s7 across the rotation call, leaving s4 for p4dc0. */
             register Node30 *nextScale asm("$23");
             Node30 *p4df0 = base - 8;
-            Rot30 *rot = &D_01B051B0;
-            ComponentTransformNode *x4 = &D_01B05210[4];
-            SceneTranslation *t0 = &D_01B04C80[0];
-            MsgU *c = &m60.h;
+            /* DEBT(REG): Keep the upper half of the rotation address in a1 until s3 is ready. */
+            register u32 rotationHi asm("$5");
+            Rot30 *rot;
+            ComponentTransformNode *x4;
+            SceneTranslation *t0;
+            MsgU *c;
+
+            /* DEBT(FAKE): Split the rotation address because GCC otherwise uses s3 for both halves. */
+            MIPS_LUI_HI(rotationHi, D_01B051B0);
+            /* DEBT(FAKE): Complete the address in s3 after the other two high halves load. */
+            MIPS_ADDIU_LO(rot, rotationHi, D_01B051B0);
+            x4 = &D_01B05210[4];
+            t0 = &D_01B04C80[0];
+            c = &m60.h;
             /* The record area starts 0x10 bytes into the shared message buffer. */
             c = (MsgU *)((u8 *)c + 0x10);
             /* DEBT(ORDER): Store the object before the parent so the next vector
@@ -453,9 +464,10 @@ retry:
             ((RotationNodeInit *)&m60.at10.r)->object = rot;
             ((RotationNodeInit *)c)->parent = &D_01B00F70;
             func_01B17578(c);
-            rot->w20 = -0x1800;
+            /* DEBT(ORDER): Set the first angle before clearing the third. */
+            ((volatile Rot30 *)rot)->w20 = -0x1800;
             rot->w24 = 0;
-            rot->w28 = 0;
+            ((volatile Rot30 *)rot)->w28 = 0;
             ((VectorNodeInit *)&m60.at10.r)->object = nextScale;
             ((VectorNodeInit *)c)->parent = &D_01B00F70;
             func_01B16A10(c);
