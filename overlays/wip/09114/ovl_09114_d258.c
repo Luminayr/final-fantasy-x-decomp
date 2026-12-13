@@ -823,7 +823,8 @@ retry:
             register P6Node *f70 __asm__("$22");
             /* DEBT(REG): Keep the first scale in s3 until its transform is attached. */
             register P6Node30 *scale __asm__("$19");
-            P6Node30 *scale2;
+            /* DEBT(REG): Retain the second scale in s7 through the first transform setup. */
+            register P6Node30 *scale2 asm("$23");
             ComponentTransformNode *d30;
             /* DEBT(REG): Reuse s3 after the scale store to retain slot 3 through trail setup. */
             register AnimationNode *trail asm("$19");
@@ -843,9 +844,9 @@ retry:
             /* DEBT(ORDER): Keep the parent store paired with this node initialization. */
             ((volatile Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
-            /* DEBT(ORDER): Use the initialized scale pointer in s3 for all four stores. */
-            asm("" : "+r"(scale));
-            scale->v.x = 1.0f;
+            /* DEBT(ORDER): Prepare both scale pointers before writing X through s3. */
+            asm("" : "+r"(scale), "+r"(scale2));
+            *(volatile float *)&scale->v.x = 1.0f;
             scale->v.y = 1.0f;
             scale->v.z = 1.0f;
             scale->v.w = 0.06f;
