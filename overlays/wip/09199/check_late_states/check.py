@@ -24,7 +24,7 @@ def main():
                0x15a48: 3, 0xfb08: 4, 0xf7f8: 7, 0xdc20: 3, 0xafe8: 0,
                0x19500: 6, 0x194c8: 2}
     # First transform tail through the first resource and into the state 11 transform.
-    start, stop = 0xc000 + 213 * 4, 0xc000 + 437 * 4
+    start, stop = 0xc000 + 213 * 4, 0xc000 + 440 * 4
     assert raw[start:stop] == linked[start:stop]
     for summon in (255, 0, 7):
         traces = [dispatch['trace'](blob, length, 0, 0, summon, entry=ENTRY,
@@ -52,11 +52,8 @@ def main():
     # The countdown and state transition follow the resource call delay slot.
     start = 0xc000 + 852 * 4
     assert raw[start:start + 144] == linked[start:start + 144]
-    # State 40 transform tail through the state 51 resource target store.
+    # State 40 transform tail through state 51 resource setup, shutdown and return.
     start = 0xc000 + 898 * 4
-    assert raw[start:start + 500] == linked[start:start + 500]
-    # State 51 resource node address through the blur fade, shutdown and return.
-    start = 0xc000 + 1025 * 4
     assert size == 6032
     assert raw[start:0xc000 + size] == linked[start:0xc000 + size]
     programs = 0x880800
@@ -124,8 +121,8 @@ def main():
             assert not events and counters == (53, 0, 5)
     print("Verified four slot 4 release flag combinations")
     # End of the state 11 transform through the state 12 bone lookup.
-    start = 0xc000 + 443 * 4
-    assert raw[start:start + 284] == linked[start:start + 284]
+    start = 0xc000 + 441 * 4
+    assert raw[start:start + 292] == linked[start:start + 292]
     # State 13 parent and program stores through the start of the state 22 transform.
     start = 0xc000 + 594 * 4
     assert raw[start:start + 208] == linked[start:start + 208]

@@ -407,7 +407,7 @@ retry:
                 p7270->v.y = 1.0f;
                 p7270->v.z = 1.0f;
                 *(volatile float *)&p7270->v.w = 0.08000000566244125f;
-                m->transform.parent = &D_01B00CF0;
+                m50.transform.parent = &D_01B00CF0;
                 *(void *volatile *)&m50.transform.position = p7130;
                 rotation = D_01B07750;
                 m50.transform.rotation = rotation;
@@ -750,9 +750,13 @@ retry:
                 /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
                 asm("" : "+r"(source));
                 message->source = source;
+                /* DEBT(ORDER): Complete the source store before preparing the target. */
+                asm("" : "+m"(m50.resource.source) : "r"(source));
                 m50.resource.target = p7130;
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
-                asm("" : "+m"(m50.resource.target) : "r"(hold), "r"(index));
+                /* DEBT(ORDER): Keep the header live until the target is stored so its
+                   store separates the two halves of the node address. */
+                asm("" : "+m"(m50.resource.target), "+r"(resource) : "r"(hold), "r"(index));
                 m50.resource.resource = resource;
                 message->index = index;
                 {
