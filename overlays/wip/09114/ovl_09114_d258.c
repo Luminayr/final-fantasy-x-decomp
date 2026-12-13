@@ -830,7 +830,8 @@ retry:
             register AnimationNode *trail asm("$19");
             u8 *eb50;
             ComponentTransformNode *xf6 = &D_01B059F0;
-            PositionTransition *p4650;
+            /* DEBT(REG): Keep the transition in s5 through the position copy and link setup. */
+            register PositionTransition *p4650 asm("$21");
             P6Node30 *position = &D_01B04DC0[6];
             P6RotNode30 *rot2 = &D_01B05150;
             P6Node30 *scale3 = &D_01B04DC0[7];
@@ -940,12 +941,20 @@ retry:
             ((Msg_p *)m)->p4 = f70;
             func_01B11F30(m);
             func_002DD0B0(p4650->position, p5210->matrix[3]);
-            p5210->position = p4650;
-            /* DEBT(ORDER): Store the transition step before setting the fade object. */
-            *(volatile float *)&p4650->step = 0.35f;
-            ((volatile Msg_w *)&m60)->p0 = p44f0;
-            m->w.w8 = 0xFF;
-            ((Msg_p *)m)->p4 = &D_01B00FB0;
+            {
+                ComponentTransformNode *baseNode = p5210;
+                /* DEBT(REG): Prepare the fade object in a1 before setting the opacity. */
+                register u8 *fade asm("$5") = p44f0;
+                /* DEBT(REG): Keep the parent in a2 until the call delay slot. */
+                register P6Node *parent asm("$6") = &D_01B00FB0;
+
+                baseNode->position = p4650;
+                /* DEBT(ORDER): Store the transition step before setting the fade object. */
+                *(volatile float *)&p4650->step = 0.35f;
+                ((volatile Msg_w *)&m60)->p0 = fade;
+                m->w.w8 = 0xFF;
+                ((Msg_p *)m)->p4 = parent;
+            }
             func_01B0F810(m);
             ((Msg_p *)&m60)->p0 = position;
             ((Msg_p *)m)->p4 = f70;
@@ -967,12 +976,17 @@ retry:
             }
             func_01B18B00(m);
             {
-                /* DEBT(REG): Reuse v0 for the scale node after setting the quarter turn. */
-                register P6Node30 *size asm("$2") = scale3;
-                /* DEBT(ORDER): Finish all three angles before passing the scale node. */
-                *(volatile s32 *)&rot2->v.x = 0x4000;
-                *(volatile s32 *)&rot2->v.y = 0;
-                *(volatile s32 *)&rot2->v.z = 0;
+                P6RotNode30 *angle = rot2;
+                /* DEBT(REG): Load the quarter turn into v0 for the X rotation store. */
+                register int turn asm("$2") = 0x4000;
+                /* DEBT(REG): Reuse v0 for the scale address after storing the turn. */
+                register P6Node30 *size asm("$2");
+
+                angle->v.x = turn;
+                /* DEBT(ORDER): Clear the other angles before passing the scale node. */
+                *(volatile s32 *)&angle->v.y = 0;
+                *(volatile s32 *)&angle->v.z = 0;
+                size = scale3;
                 *(void *volatile *)&m60.p.p0 = size;
                 ((Msg_p *)m)->p4 = f70;
             }

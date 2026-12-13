@@ -129,6 +129,7 @@ if __name__ == '__main__':
     initial.update(dict.fromkeys(scale, 0))
     slot = BASE + 0x64d0
     start_trail = BASE + 0x1c6b0
+    fade = BASE + 0xf810
     joint_init, link_init = BASE + 0x1b070, BASE + 0x11ce0
     weapon = (BASE + 0x46b0 + 336, BASE + 0x46b0 + 340)
     initial.update(dict.fromkeys(weapon, 0xdeadbeef))
@@ -138,7 +139,7 @@ if __name__ == '__main__':
     for timer, angle in ((32, 0), (33, 0xffff9000), (34, 0x7fffffff)):
         initial[BASE + 0x5144] = angle
         args = dict(state=52, timer=timer, message_sizes={
-                        component: 6, start_trail: 2, joint_init: 5, link_init: 4, **SIZES},
+                        component: 6, start_trail: 2, joint_init: 5, link_init: 4, fade: 3, **SIZES},
                     observed_words=rotation + flags + trail + weapon + scale + (slot + 0xe0,), initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
@@ -150,6 +151,8 @@ if __name__ == '__main__':
                            for node, transform, index in ((0x63d0, 0x54b0, 6), (0x65d0, 0x59f0, 3),
                                                           (0x64d0, 0x58a0, 7))]
         assert animations == (expected_starts if timer >= 33 else [])
+        fades = [words for fn, _, words in retail[0] if fn == fade]
+        assert fades == ([(BASE + 0x44f0, BASE + 0xfb0, 0xff)] if timer >= 33 else [])
         assert retail[-1][6:-7] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
 
         assert retail[-1][-5:-1] == ((one, one, one, 0x3d75c28f) if timer >= 33 else (0,) * 4)
