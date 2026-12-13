@@ -59,7 +59,7 @@ void yiRenderDisable(int flags);
 void op_spline_xyz_table(float *curve, float *points, int count);
 /* DEBT(ORDER): t travels in $f12 wherever it sits in the list; declaring it second gives
    the original argument evaluation order (mov.s before the pointer setup). */
-void op_spline_xyz(float *out, float t, float *points, float *curve, int count);
+void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 void func_01B02DB8(void *model, int count, float bias, float scale);
 void func_01B02FD0(void);
 void func_01B033A8(OefPartObj *o, int id, float x, float y, float z, float rx, float ry, float rz,

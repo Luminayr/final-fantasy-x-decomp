@@ -103,7 +103,7 @@ typedef struct Rec36E230 { /* DEBT(NAME): named after D_0036E230, 8-byte entries
 extern Rec36E230 D_0036E230[];
 
 /* ---- c_14F628 / c_150630: script opcode handlers ---- */
-void Sg_PLightDefine(float x, float y, float z, float w, int idx, int a, int b, int c, int d);
+void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 int func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* same as q7.h */
 void func_00107210(Chr *chr, Chr *target, int v);
 void func_00107250(Chr *chr, Chr *target, int v, float x, float y, float z);

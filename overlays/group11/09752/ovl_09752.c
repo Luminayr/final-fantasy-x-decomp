@@ -147,7 +147,7 @@ void func_002DD020(float *d, float *a, float *b);
 void *func_002B3888(int n);
 void func_002B39C0(int n);
 void func_002C9B78(void *sub, void *ctx);
-void func_002B7CE8(void *h, void *c, void *m, void *a, void *b, void *s2, void *s1, float f);
+int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 void *func_002A3BD8_v(void *h, void *b) __asm__("func_002A3BD8");
 void func_001B57F0_v(int chr, int v) __asm__("func_001B57F0");
 void func_0010D380(void *h, int a, int b);
@@ -706,7 +706,7 @@ int func_01B01650(void)
         c.p20 = mv;
         c.f3C = 0;
         c.f38 = 0;
-        func_002B7CE8(D_01E023E0.p80, &c, mi, D_006A3970, D_006A3A70, s2, mr, 0.0f);
+        func_002B7CE8(D_01E023E0.p80, &c, mi, D_006A3970, D_006A3A70, s2, 0.0f, mr);
     }
 skip:
     n = D_01E023C0 - 0xBE;

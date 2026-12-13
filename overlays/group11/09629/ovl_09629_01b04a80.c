@@ -62,7 +62,7 @@ extern s32 D_00303550;
 extern s32 D_01B00048;
 extern u8 D_01B009E0[];
 
-extern s32 func_002B7CE8(s32 a0, void *a1, void *a2, s32 a3, s32 a4, s32 a5, void *a6, float a7);
+int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 extern void func_002DCE38(void *a0, void *a1, void *a2);
 extern void func_01B04A78(void *msg);
 extern void func_01B04C48(void *msg);
@@ -126,7 +126,7 @@ void ovl_09629_01b04a80(Ctx4A80 *a0)
                 param.p24 = mat;
                 param.p28 = mat;
                 param.p2C = mat;
-                D_01B00048 = func_002B7CE8(a0_arg, &param, p, 0, 0, t1_arg, p, 0.0f);
+                D_01B00048 = func_002B7CE8((void *)a0_arg, &param, p, 0, 0, (void *)t1_arg, 0.0f, p);
             }
         }
 

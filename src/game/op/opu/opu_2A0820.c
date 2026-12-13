@@ -365,7 +365,7 @@ typedef struct {
 extern void op_free(void *, void *);
 extern void *op_malloc(void *, int);
 extern void op_spline_xyz_table(float *, float *, int);
-extern void op_spline_xyz(void *, float *, float *, int, float);
+extern void op_spline_xyz(void *, float, float *, float *, int);
 extern void func_002B6358(void *, void *, void *);
 extern void func_002B56D8(void *, void *, void *);
 
@@ -425,7 +425,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
             t = sub;
         }
         buf = t->pBC;
-        op_spline_xyz(th, buf->p8, buf->pC, buf->n, sub->f4C * (1.0f / 256.0f));
+        op_spline_xyz(th, sub->f4C * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
         if (pc[2] == 0) {
             func_002B5978(sub->v40, th, 1.0f);
         } else {
@@ -446,13 +446,13 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         }
         buf = t->pBC;
         f = sub->f4C;
-        op_spline_xyz(th, buf->p8, buf->pC, buf->n, f * (1.0f / 256.0f));
+        op_spline_xyz(th, f * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
         if (sub->f6C == 0.0f) {
             f += 0.000001f;
         } else {
             f += sub->f6C;
         }
-        op_spline_xyz((u8 *)th + 0x10, buf->p8, buf->pC, buf->n, f * (1.0f / 256.0f));
+        op_spline_xyz((u8 *)th + 0x10, f * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
         if (pc[2] == 0) {
             func_002B5978(sub->v40, th, 1.0f);
         } else {

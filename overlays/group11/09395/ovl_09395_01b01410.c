@@ -12,7 +12,7 @@ extern void *D_01B00978;
 extern void *func_002B49A0(void *, int, int);
 extern void func_002DD128(void *);
 extern void func_002EF0D0(void *, int, int);
-extern void func_002B7CE8(void *, void *, void *, int, int, void *, void *, float);
+int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 void func_01B01410(float f20)
 {
@@ -52,5 +52,5 @@ void func_01B01410(float f20)
     *(int *)(param + 0x10) = D_01B01318;
     D_01B01318 = D_01B01318 + D_01B01320 + D_01B01324;
 
-    func_002B7CE8(D_01B00978, param, D_01B00FA0, 0, 0, s1, mat0, 0.0f);
+    func_002B7CE8(D_01B00978, param, D_01B00FA0, 0, 0, s1, 0.0f, mat0);
 }

@@ -768,7 +768,7 @@ void func_001A3568(Vec4 *v)
     } while (v->x == 0.0f && v->z == 0.0f);
 }
 
-float func_001A3620(float start, float end, float t, int mode)
+float func_001A3620(int mode, float start, float end, float t)
 {
     end -= start;
     switch (mode) {

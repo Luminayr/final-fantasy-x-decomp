@@ -150,7 +150,7 @@ typedef struct T6_LtGrp { s16 res; s16 n; u16 *idx; } T6_LtGrp;
 typedef struct T6_LtHeap { u8 pad0[0x20]; T6_LtRes *res; u8 pad24[4]; T6_LtGrp *grp; } T6_LtHeap;
 typedef struct T6_LtKeyG { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; s16 grp; } T6_LtKeyG;
 typedef struct T6_LtWork { u8 pad0[0x90]; T6_LtPt *pts; } T6_LtWork;
-void Sg_PLightDefine(float x, float y, float z, float w, int idx, int a, int b, int c, int d);
+void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 
 /* ---- func_00279080 ---- */
 /* DEBT(NAME): key records of the 0x279008 vector channels (key = owner, d = per-frame delta) */

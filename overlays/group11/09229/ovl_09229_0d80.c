@@ -110,11 +110,10 @@ int func_001CDDD8(int id);
 int func_001DC7C0(int id);
 int func_001C5E90(int id, int v, int z);
 void func_001AAC18(float a, float b);
-long long func_002ED038(float f);
-long long func_002EBBB0(long long a, long long b);
-long long func_002EBC08(long long a, long long b);
-long long func_002EBC70(long long a, long long b);
-float func_002EC440(long long d);
+double func_002ED038(float f);
+double func_002EBBB0(double a, double b);
+double func_002EBC70(double a, double b);
+float func_002EC440(double d);
 void func_002CD590(void *a, DrawReq *r);
 void *func_002CD590_p(void *a, DrawReq *r) __asm__("func_002CD590");
 int func_0029B830(int eff_id);
@@ -142,7 +141,7 @@ void func_01B00D80(float *base)
     float len;
     int a;
     int odd;
-    long long d;
+    double d;
 
     func_01B00D28(v, D_01D01ED0);
     v[0] = v[0] * -40.0f;
@@ -170,7 +169,7 @@ void func_01B00D80(float *base)
         RAND01(r);
         c--;
         __asm__ volatile("");
-        d = func_002EBBB0(func_002ED038(r * 3.0f), 0x3FF0000000000000LL);
+        d = func_002EBBB0(func_002ED038(r * 3.0f), 1.0);
         p->s = func_002EC440(func_002EBC70(d, func_002ED038(0.3f)));
         p->a = 0;
         p->idx = 0;

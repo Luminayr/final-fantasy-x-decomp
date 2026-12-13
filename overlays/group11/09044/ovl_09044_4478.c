@@ -72,7 +72,7 @@ void func_002B56D8(void *dst, void *a1, void *a2);
 void func_002A6EB8(void *dst, u32 a1, float f0, float *a2, float *a3, s32 t0);
 void func_002A4318(void *a0, s32 a1, void *a2);
 void func_01B04818(void *a0, Sub100 *a1, NodeObj *a2, NodeObj *a3, void *t0);
-void func_002B7CE8(ResObj *a0, Sub100 *a1, void *a2, s32 a3, s32 t0, void *t1, void *t2, float f0);
+int func_002B7CE8(ResObj *mdc, Sub100 *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 void *func_01B04478(CtxObj *ctx, CmdObj *cmd)
 {
@@ -167,7 +167,7 @@ void *func_01B04478(CtxObj *ctx, CmdObj *cmd)
         func_002A6EB8(mtx80, s5->b18, f20, s6->f30, s1p, ctx->b21E);
         func_002A4318(p236, cmd->h04, sp00);
         cmd = (CmdObj *)((u8 *)cmd + 0x08);
-        func_002B7CE8(res, s4, mtxA0, 0, 0, sp00, mtx80, s5->f3C * 16.0f);
+        func_002B7CE8(res, s4, mtxA0, 0, 0, sp00, s5->f3C * 16.0f, mtx80);
         break;
     }
     }

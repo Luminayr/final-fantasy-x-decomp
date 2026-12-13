@@ -38,7 +38,7 @@ extern void *D_01B00828;
 extern void *func_002B49A0(void *, int, int);
 extern void func_002DD128(void *);
 extern void func_002EF0D0(void *, int, int);
-extern void func_002B7CE8(void *, void *, void *, int, int, void *, void *, float);
+int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 void func_01B01700(float f20)
 {
@@ -69,5 +69,5 @@ void func_01B01700(float f20)
     D_01B00E90.w14 = D_01B00F04;
     D_01B00E90.w10 = D_01B00F00;
     *(volatile int *)&D_01B00F00 = D_01B00F00 + D_01B00F08 + D_01B00F0C;
-    func_002B7CE8(D_01B00828, &D_01B00E90, D_01B00AF0, 0, 0, s1, D_01B04680, 0.0f);
+    func_002B7CE8(D_01B00828, &D_01B00E90, D_01B00AF0, 0, 0, s1, 0.0f, D_01B04680);
 }

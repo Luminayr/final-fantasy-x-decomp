@@ -407,7 +407,7 @@ float func_002B5EC0(float t, float *y, float *x, float *m, int n)
     return y[lo];
 }
 
-void op_spline_xyz(float *dst, float *pts, float *tbl, int n, float t)
+void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n)
 {
     s32 idx;
     float *buf;

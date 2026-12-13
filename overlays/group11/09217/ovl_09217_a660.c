@@ -60,7 +60,7 @@ extern u8 g_data_48[];
 extern void func_ovl_a568(HelperArg *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_00282218(DrawParams *);
-extern void func_00282358(void *, void *, void *, void *, void *, int, unsigned long, void *);
+extern void func_00282358(void *, void *, void *, void *, void *, unsigned long, unsigned long, void *);
 
 typedef struct {
     float v[4];

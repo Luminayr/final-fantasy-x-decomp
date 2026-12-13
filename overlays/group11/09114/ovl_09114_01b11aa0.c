@@ -58,7 +58,7 @@ extern u8 g_sym_0048[];
 extern void fn_ovl_119a8(void *);
 extern void func_002DCEC8(float *, void *);
 extern void KeThCp_Update(void *);
-extern void func_00282358(void *, void *, float *, void *, void *, int, unsigned long, float *);
+extern void func_00282358(void *, void *, float *, void *, void *, unsigned long, unsigned long, float *);
 
 static inline void iter_children(Visit11AA0 *it)
 {

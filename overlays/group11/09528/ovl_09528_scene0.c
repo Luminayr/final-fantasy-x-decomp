@@ -135,7 +135,7 @@ extern float D_01B00700[4];
 extern char D_01B01390[], D_01B013A8[], D_01B013B8[], D_01B013D0[], D_01B013E8[], D_01B01418[], D_01B01428[], D_01B01438[];
 void func_0010D720(void);
 void Sg_PLightAllocate(int);
-void Sg_PLightDefine(int, int, int, int, int, float, float, float, float);
+void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 void func_0010DC38(void *, int);
 void func_00107428(void *, int, void *, void *);
 void func_002DD0B0(void *, void *);
@@ -164,7 +164,7 @@ void func_01B00720(TtPart *p)
     p->f68 = 0.237697f;
     p->f6C = 1.0f;
     Sg_PLightAllocate(1);
-    Sg_PLightDefine(0, 0xFF, 0, 0, 0, 0.0f, 0.0f, 0.0f, 1000.0f);
+    Sg_PLightDefine(0, 0.0f, 0.0f, 0.0f, 1000.0f, 0xFF, 0, 0, 0);
     func_0010DC38(D_01B005E0, 4);
 }
 
@@ -177,7 +177,7 @@ int func_01B00810(TtPart *p)
         pos[2] = 1500.0f;
         pos[3] = 1.0f;
         func_00107428(D_01B005E0, 0x5D, pos, &p->f40);
-        Sg_PLightDefine(0, 0xDC, 0xC8, 0xA0, 2, p->f40, p->f44, p->f48, D_01B00484);
+        Sg_PLightDefine(0, p->f40, p->f44, p->f48, D_01B00484, 0xDC, 0xC8, 0xA0, 2);
         D_01B00484 += 2.0f / 7.0f;
         if (D_01B00484 > 10.0f) {
             D_01B00484 = 10.0f;

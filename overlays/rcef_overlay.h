@@ -91,7 +91,7 @@ void func_001A2210(W3Task *t);
 
 /* position/motion helpers from rcef_1A21E0.c used by effect overlays */
 void func_001A2E80(int chr_id, int id, float *out);
-void func_001A30E0(int chr_id);   /* (optpos0.y - optpos2.y) * 9.0f */
+float func_001A30E0(int a);   /* (optpos0.y - optpos2.y) * 9.0f */
 float func_001A3140(int chr_id);  /* func_00110910(handle) * 9.0f */
 float func_00110910(Chr *chr);
 int func_002EFD78(void);          /* rng */

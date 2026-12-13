@@ -43,7 +43,7 @@ extern void func_002DD128(void *);
 extern void *func_002EF0D0(void *, int, int);
 extern void func_01B04E38(void *, float);
 extern void func_002DCE38(void *, void *, void *);
-extern void func_002B7CE8(void *, void *, void *, int, int, void *, void *, float);
+int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 static __inline__ void set_draw(OvlDraw70 *d, void **tex, int *frame, int intensity, int blend)
 {
@@ -87,5 +87,5 @@ void func_01B034F8(float f0) {
     d.p24 = m2;
     func_01B04E38(m3, D_01B00760 * 0.0010000001f);
     func_002DCE38(m0, D_01B00A50, m3);
-    func_002B7CE8(D_01B00784, &d, m0, 0, 0, res, m1, 0.0f);
+    func_002B7CE8(D_01B00784, &d, m0, 0, 0, res, 0.0f, m1);
 }

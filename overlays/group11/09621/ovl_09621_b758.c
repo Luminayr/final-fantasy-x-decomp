@@ -48,7 +48,7 @@ typedef struct {
 } Arg43A8;
 
 extern u8 D_01B02310[];
-extern float func_001AAC18(float, float);
+
 
 void func_01B04328(Arg4328 *a)
 {

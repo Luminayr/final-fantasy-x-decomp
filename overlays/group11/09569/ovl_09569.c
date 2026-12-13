@@ -6,7 +6,6 @@
  */
 #include "rcef_overlay.h"
 
-extern void MsSetMove(int chr_id, float f12, float f13, float f14, float f15, float f16, int a2, int a3, int t0, int t1);
 extern void func_001A2B78(int chr_id, int a1, float f12, float f13, float f14, float f15, float f16, int a2, int a3, int t0, int t1);
 extern void func_001A2B88(int chr_id);
 extern int func_001BB930(int a0, int a1, int a2, int a3, int t0, int t1, int t2, int t3);
