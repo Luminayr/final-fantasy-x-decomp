@@ -309,6 +309,10 @@ def main():
             ]
     print("Verified scale, transform and particle messages at frames 25 and 20")
 
+    # Initial resource call through state 10 and the first scale node setup.
+    start, stop = ENTRY - BASE + 427 * 4, ENTRY - BASE + 471 * 4
+    assert raw[start:stop] == compiled[start:stop]
+
     # State 11 finishes the scale setup and state 12 attaches both nodes.
     start = ENTRY - BASE + 474 * 4
     end = ENTRY - BASE + 540 * 4

@@ -229,7 +229,13 @@ static inline void prepareParticleProgram(P6PartArg *particle, P6PartArg *messag
     }
 }
 
+typedef struct {
+    P6Node30 *node;
+    P6Node *parent;
+} SceneNodeInit;
+
 typedef union {
+    SceneNodeInit nodeInit;
     union {
         void *pointer;
         u32 word;
@@ -498,9 +504,10 @@ dispatch:
         frame = object->stateFrames;
         if (frame >= 0x19) {
             SceneCommand *message = &command;
-            command.slots[0].pointer = scaleNode0;
-            message->slots[1].pointer = &D_01B00CF0;
-            func_01B17790(message);
+            /* DEBT(ORDER): Typed stores let the parent address form before the scale pointer store. */
+            ((SceneNodeInit *)&command)->node = scaleNode0;
+            ((SceneNodeInit *)message)->parent = &D_01B00CF0;
+            func_01B17790(&message->nodeInit);
             {
                 /* DEBT(REG): Keep the component parent in v0 until the store at offset 8. */
                 register P6Obj150 *parent asm("$2") = &D_01B00AB0;
