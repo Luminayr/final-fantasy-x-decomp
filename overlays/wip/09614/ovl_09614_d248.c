@@ -570,8 +570,7 @@ retry:
             m60.h.link.object = component;
             p4e50->vector[1] = 1.0f;
             p4e50->vector[3] = 0.35f;
-            /* DEBT(ORDER): Keep the source store ahead of the remaining scale stores. */
-            ((volatile TransformLinkMessage *)command)->source = D_01B00D30;
+            ((TransformLinkMessage *)command)->source = D_01B00D30;
             m60.h.link.position = p4e20;
             {
                 /* DEBT(REG): Hold the rotation address in a1 while a0 carries command. */
@@ -668,8 +667,6 @@ retry:
                 float black = 0.0f;
                 ColorTransitionMessage *fade = &m60.h.color;
                 setGrayscaleTransition(p4a30, black, 255.0f, 128.0f);
-                /* DEBT(ORDER): Store red before loading the fade step. */
-                asm("" : "+m"(p4a30->current.r));
                 fade->transition = p4a30;
                 fade->step = 0.125f;
                 fade->repetitions = 1;
@@ -900,8 +897,7 @@ retry:
         }
         {
             EffectFlagMessage *msg = &m60.h.flagMessage;
-            /* DEBT(REG): Keep the enable flag in v1 while loading the character address. */
-            register int flag asm("$3") = 1;
+            int flag = 1;
             m60.h.flagMessage.object = p4b90;
             msg->flag = flag;
             func_01B12730(msg);
@@ -1006,8 +1002,7 @@ retry:
 
     case 102:
         if (s->timer >= 12) {
-            /* DEBT(REG): Keep the translation in s3 across the emitter and resource calls. */
-            register SceneTranslation *base asm("$19") = &D_01B04C80[0];
+            SceneTranslation *base = &D_01B04C80[0];
             DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
             /* DEBT(ORDER): Prepare both the matrix and parent addresses before the emitter stores. */
             asm("" : : "r"(p5600), "r"(D_01B00FB0));
@@ -1233,8 +1228,7 @@ retry:
             struct Oef2Hdr *resource;
             /* DEBT(REG): Keep the source component in a1 while preparing the target. */
             register ComponentTransformNode *component asm("$5");
-            /* DEBT(REG): Hold index 5 in a2 until the resource node address is ready. */
-            register int index asm("$6");
+            int index;
             command = &m60.h;
             node = &D_01B0AB50[5];
             resource = D_01B00960;
@@ -1337,8 +1331,7 @@ retry:
         break;
 
     case 10002: {
-        /* DEBT(REG): Retain the position buffer in s1 across both character resets. */
-        register float *position asm("$17");
+        float *position;
         mB0 = &D_01B061D0[0];
         func_01B1B360(&mB0);
         mB4 = &D_01B061D0[0];

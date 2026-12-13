@@ -11,7 +11,8 @@ ROOT, BASE = dispatch['ROOT'], dispatch['BASE']
 def images(scene, entry):
     raw = (ROOT / f'build/overlay-audit/overlay-group11-file{scene}.bin').read_bytes()
     suffix = f'{entry:04x}' if scene == '09614' else f'{BASE + entry:08x}'
-    source = WIP / scene / f'ovl_{scene}_{suffix}.c'
+    directory = WIP if scene == '09614' else ROOT / 'overlays/group11'
+    source = directory / scene / f'ovl_{scene}_{suffix}.c'
     with tempfile.TemporaryDirectory() as work:
         image, size = dispatch['rebuild'](Path(work), source, BASE + entry)
     linked = bytearray(raw)
@@ -21,6 +22,7 @@ def images(scene, entry):
 
 def check(scene, entry, length, stop, animate, resource, countdown, node):
     raw, linked, size = images(scene, entry)
+    assert size == length and linked[entry:entry + length] == raw[entry:entry + length], scene
     if scene == '09653':
         scale, transform, visit, shift = 0x14b40, 0x16360, 0x163e8, 0
     else:
