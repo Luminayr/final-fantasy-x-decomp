@@ -42,6 +42,9 @@ if __name__ == '__main__':
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
     node, component, bind = (BASE + x for x in (0x17a08, 0x197b8, 0x136b8))
     widths = {node: 2, component: 6, bind: 2}
+    # State 12 finishes the first component and binds the character.
+    start = ENTRY - BASE + 317 * 4
+    assert orig[start:start + 47 * 4] in linked
     expected_setup = [
         (node, (0x4f70, 0xf70)),
         (node, (0x4fa0, 0xf70)),

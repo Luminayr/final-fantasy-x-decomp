@@ -500,11 +500,11 @@ retry:
                 /* DEBT(REG): Keep the scale in a1 while preparing the component message. */
                 register P6Node30 *scale asm("$5") = t23;
 
-                /* DEBT(ORDER): Store scale and rotation before the transform object. */
+                /* DEBT(ORDER): Store the transform between the scale and rotation pointers. */
                 ((volatile Msg_component70 *)&m60)->message.scale = scale;
+                ((volatile Msg_component70 *)&m60)->message.object = xf4;
                 ((volatile Msg_component70 *)&m60)->message.rotation = rot;
                 ((ComponentTransformInit *)m)->parent = f70;
-                ((volatile Msg_component70 *)&m60)->message.object = xf4;
                 ((Msg_component70 *)&m60)->message.componentData = p5600;
                 ((Msg_component70 *)&m60)->message.position = pos;
             }
