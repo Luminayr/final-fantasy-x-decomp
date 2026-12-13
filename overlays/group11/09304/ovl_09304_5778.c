@@ -43,7 +43,7 @@ extern void fn_5938(void);
 static inline float vu0_vec3_len(float *v)
 {
     register u32 bits __asm__("$7");
-    register float f __asm__("$f1");
+    float f;
     VU0_LQC2(1, 0, v);
     VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
     VU0_OP("vaddy.x $vf1, $vf1, $vf1y");

@@ -47,9 +47,9 @@ int ovl_09137_09b0(void)
     s0 = s0 + 0x140000;
     fn_ovl_30d8(s0, g_res_data, g_tbl_540);
     {
-        register float f0 __asm__("$f12") = 0.0f;
-        register void **tbl __asm__("$2");
-        register void *fn __asm__("$3");
+        float f0 = 0.0f;
+        void **tbl;
+        void *fn;
         __asm__("" : "+f"(f0));
         tbl = g_tbl_478;
         fn = fn_ovl_0bf8;

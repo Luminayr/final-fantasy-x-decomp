@@ -141,7 +141,7 @@ void func_01B05AB8(Ovl09224Task *task)
 void func_01B05C90(Ovl09224Task *task)
 {
     float m[4][4];
-    register Ovl09224B *s __asm__("$16") = task->arg;
+    Ovl09224B *s = task->arg;
 
     if (s->unk258 > 0) {
         float sc;

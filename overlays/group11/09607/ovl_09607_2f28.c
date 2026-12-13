@@ -67,7 +67,7 @@ void func_01B02F28(void) {
         *(volatile s32 *)(s1 + 0x14) = 0;
         *(volatile s32 *)(s1 + 0x24) = 0x7C;
         {
-            register u8 a2 __asm__("$6") = 0x80;
+            u8 a2 = 0x80;
             register u8 a3 __asm__("$7") = 0x40;
             register u16 v1 __asm__("$3") = 4;
             v0[0xF0] = a2;

@@ -24,8 +24,7 @@ typedef struct {
 void func_01B0B1A0(TransitionCommand *command)
 {
     /* DEBT(REG): retain the original EE operand allocation for the two vector deltas. */
-    /* DEBT(REG): Keep transition in $8 for the assignment from command->duration. */
-    register VectorTransition *transition __asm__("$8") = command->transition;
+    VectorTransition *transition = command->transition;
     int enabled = command->enabled;
     transition->duration = command->duration;
     transition->tick = 0;

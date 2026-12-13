@@ -70,12 +70,12 @@ void func_01B05E38(Args5E38 *s1) {
     func_002DD128(s0->m20);
     {
         s32 w10 = s1->w10;
-        register u32 col __asm__("$2");
+        u32 col;
         register s32 w14 __asm__("$7");
-        register s32 w0C __asm__("$8");
-        register u8 b80 __asm__("$3");
+        s32 w0C;
+        u8 b80;
         float f84;
-        register u16 hA4 __asm__("$5");
+        u16 hA4;
         register u8 *p08 __asm__("$9");
         register u16 hAA __asm__("$6");
         void **p_sp;
@@ -94,9 +94,7 @@ void func_01B05E38(Args5E38 *s1) {
         p08 = s1->p08;
         __asm__("" : "+r"(p08) : "r"(hA4));
         hAA = 1;
-        __asm__("" : "+r"(b80) : "f"(f84), "r"(hA4), "r"(p08), "r"(hAA));
         *(volatile u8 *)&s0->b80 = b80;
-        __asm__ volatile("" : : "r"(b80));
         p_sp = sp;
         __asm__ volatile("" : "+r"(p_sp));
         *(volatile u32 *)&s0->w7C = col;

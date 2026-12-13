@@ -33,12 +33,12 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     float pos[4];
     float vel[4];
     float tmp[4];
-    /* DEBT(FAKE): pin FP/temp regs and chain dependencies to match ee-gcc allocation/scheduling */
-    register float ang_r __asm__("$f24") = ang;
-    register float sc __asm__("$f20");
-    register float rng_k __asm__("$f21");
-    register float one_f __asm__("$f22");
-    register float sc_v __asm__("$f23");
+    float ang_r = ang;
+    float sc;
+    float rng_k;
+    float one_f;
+    float sc_v;
+    /* DEBT(REG): Keep vel_p in $18 to avoid a register copy during setup. */
     register float *vel_p __asm__("$18");
     int inv_i;
     int t_i;
@@ -52,14 +52,11 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     one_f = 1.0f;
     c = func_002E8648(ang_r);
     {
-        register float f_inv __asm__("$f1") = (float)D_01B01AE8;
+        float f_inv = (float)D_01B01AE8;
         float dist;
-        __asm__("" : "+f"(f_inv), "+f"(c));
         dist = D_01B01ADC;
         c = -c;
-        __asm__ volatile("" : "+f"(c), "+f"(dist));
         vel_p = vel;
-        __asm__("" : "+r"(vel_p) : "f"(c), "f"(dist));
         f_inv = one_f / f_inv;
         __asm__("" : "+f"(c) : "f"(f_inv));
         vel[2] = c * dist;
@@ -74,16 +71,16 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     func_001A2F50(D_00313CB0.caster, 0xB, v0, pos);
     rng_k = 4.6566128730773926e-10f;
     {
-        register float r0 __asm__("$f0") = (float)func_002EFD78();
-        register float k360 __asm__("$f1") = 360.0f;
+        float r0 = (float)func_002EFD78();
+        float k360 = 360.0f;
         r0 *= rng_k;
         ang_r = r0 * k360;
     }
     sc = (float)func_002EFD78();
     {
-        register float k02 __asm__("$f3") = 0.2f;
+        float k02 = 0.2f;
         register float k014 __asm__("$f5") = 0.14f;
-        register float f_cnt __asm__("$f0") = (float)count;
+        float f_cnt = (float)count;
         register float k15 __asm__("$f4") = 1.5f;
         register float f_idx __asm__("$f1") = (float)idx;
         register float k05 __asm__("$f2");
@@ -98,7 +95,6 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
         sc = sc * rng_k;
         __asm__("" : "+f"(sc) : : "$f2", "$f6", "$2");
         k05 = 0.5f;
-        __asm__("" : "+f"(k05) : "f"(sc));
         f_dur = (float)D_01B01AE8;
         __asm__("" : "+f"(f_dur) : "f"(k05));
         tmp_p = tmp;
@@ -113,7 +109,7 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
         sc_v = sc * k15;
         sc = sc * k05;
         {
-            register float diff __asm__("$f0") = sc_v - sc;
+            float diff = sc_v - sc;
             sc_v = diff / f_dur;
         }
         VEC3_SCALE(tmp_p, vel_p, t_i);

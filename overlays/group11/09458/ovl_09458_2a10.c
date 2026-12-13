@@ -53,11 +53,10 @@ void ovl_09458_2a10(Ovl9458Eff *eff, Ovl9458Target *tgt, float scale)
 {
     void *m0[10];
     void **m16;
-    /* DEBT(FAKE): pin s0/s1/s3/s5 for eff sub-objects and g_ovl_dat_8f8 */
-    register u8 *p120 __asm__("$21") = eff->b120;
-    register u8 *p180 __asm__("$19") = eff->b180;
-    register u8 *p150 __asm__("$17") = eff->b150;
-    register u8 *p8f8 __asm__("$16") = g_ovl_dat_8f8;
+    u8 *p120 = eff->b120;
+    u8 *p180 = eff->b180;
+    u8 *p150 = eff->b150;
+    u8 *p8f8 = g_ovl_dat_8f8;
     u8 *p2e4;
 
     m0[0] = eff;
@@ -79,9 +78,9 @@ void ovl_09458_2a10(Ovl9458Eff *eff, Ovl9458Target *tgt, float scale)
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 9680 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores and empty asm barriers preserve 9680 sw/swc1 schedule */
-        register float f0 __asm__("$f0") = 1.1f;
-        register void *p6a0 __asm__("$3") = g_ovl_dat_6a0;
+        /* DEBT(ORDER): volatile stores preserve 9680 sw/swc1 schedule */
+        float f0 = 1.1f;
+        void *p6a0 = g_ovl_dat_6a0;
         register float f1 __asm__("$f1") = 1.0f;
         register void **v0 __asm__("$2");
         f0 = scale * f0;
@@ -89,7 +88,7 @@ void ovl_09458_2a10(Ovl9458Eff *eff, Ovl9458Target *tgt, float scale)
         v0 = m0 + 4;
         *(void *volatile *)&m0[4] = p180;
         {
-            register void *p6d0 __asm__("$5") = g_ovl_dat_6d0;
+            void *p6d0 = g_ovl_dat_6d0;
             __asm__("" : "+r"(p6a0), "+r"(p6d0), "+f"(f1) : "r"(v0), "m"(m0[4]));
             *(volatile float *)&eff->f178 = f1;
             __asm__("" : "+r"(v0) : "m"(eff->f178));

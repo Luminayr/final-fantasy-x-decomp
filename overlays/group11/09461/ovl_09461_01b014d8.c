@@ -91,14 +91,13 @@ void ovl_09461_01b014d8(void) {
     e = D_01B06D68;
     func_01B03408(mat40, mat80);
     draw = &D_01B00720;
-    __asm__("" : "+r"(draw));
     draw->p10 = matC0;
     draw->p1C = mat100;
     func_002DD128(mat00);
 
     for (i = 0; i < D_01B06D70; i++, e++) {
         float s;
-        register float *v10 __asm__("$17");
+        float *v10;
         if (e->w7C == 0) {
             continue;
         }
@@ -108,10 +107,8 @@ void ovl_09461_01b014d8(void) {
         }
 
         {
-            register float *v20 __asm__("$2") = e->v20;
+            float *v20 = e->v20;
             register float *v30 __asm__("$3") = e->v30;
-            __asm__("" : "+r"(v20));
-            __asm__("" : "+r"(v30) : "r"(v20));
             VU0_LQC2(1, 0, v20);
             VU0_LQC2(2, 0, v30);
             VU0_OP("vadd.xyz $vf1, $vf1, $vf2");

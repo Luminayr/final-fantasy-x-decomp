@@ -22,7 +22,7 @@ s32 ovl_09088_1418(s8 *out)
 {
     s32 cnt[8];
     s8 pool[0x100];
-    register s32 total __asm__("$21") = D_01B00620.w104;
+    s32 total = D_01B00620.w104;
     s32 n_targets = D_01B00620.w04;
     s32 j;
     s32 i;
@@ -32,7 +32,7 @@ s32 ovl_09088_1418(s8 *out)
             register Entry10 *src __asm__("$3") = &D_01B006D4[i];
             register s32 off __asm__("$4") = i * 4;
             register s32 *dst __asm__("$5") = (s32 *)((u8 *)cnt + off);
-            register s32 val __asm__("$6") = src->w0C;
+            s32 val = src->w0C;
             __asm__("" : "+r"(src), "+r"(off), "+r"(dst));
             *dst = val;
         }

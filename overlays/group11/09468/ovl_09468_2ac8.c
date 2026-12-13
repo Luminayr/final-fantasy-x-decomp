@@ -74,24 +74,25 @@ void ovl_09468_2ac8(Msg2AC8 *m) {
     *(volatile u32 *)&o->flags = 0;
     *(volatile int *)&o->delay = 0;
     {
-        /* DEBT(FAKE): pin cfg/idx/pdt/mgr/w08/pdt_elem to match exact register schedule */
-        register Ovl9468Cfg *cfg __asm__("$6") = m->cfg;
-        register int idx __asm__("$2") = m->idx;
+        Ovl9468Cfg *cfg = m->cfg;
+        int idx = m->idx;
+        /* DEBT(REG): Keep pdt in $3 to avoid a register copy during setup. */
         register int *pdt __asm__("$3") = cfg->pdt;
-        register void *mgr __asm__("$8");
+        void *mgr;
+        /* DEBT(REG): Keep w08 in $9 to avoid a register copy during setup. */
         register void *w08 __asm__("$9");
-        register int *pdt_elem __asm__("$2");
+        int *pdt_elem;
         int pdt_id;
-        __asm__("" : "+r"(idx) : "r"(cfg));
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+r"(m) : "r"(pdt));
         mgr = m->mgr;
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+r"(idx) : "r"(mgr));
         idx <<= 2;
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+r"(m) : "r"(idx));
         w08 = *(void *volatile *)&m->w08;
         pdt_elem = (int *)(idx + (u32)pdt);
-        __asm__("" : "+r"(pdt_elem) : "r"(w08));
-        __asm__("" : "+r"(mgr) : "r"(pdt_elem));
         *(void *volatile *)&o->mgr = mgr;
         pdt_id = *(volatile int *)pdt_elem;
         *(void *volatile *)&o->w50 = w08;

@@ -36,9 +36,9 @@ void ovl_09197_01b0b8b8(ArgsB8B8 *a)
 
     o->w6C = 0;
     {
-        register float *v40 __asm__("$4") = o->v40;
-        register float *v30 __asm__("$3") = o->v30;
-        register float *v20 __asm__("$2") = o->v20;
+        float *v40 = o->v40;
+        float *v30 = o->v30;
+        float *v20 = o->v20;
         VU0_LQC2_INPUTS(31, v30, v40, v20);
         VU0_LQC2(30, 0, v20);
         VU0_OP("vsub.xyzw $vf31, $vf31, $vf30");

@@ -80,10 +80,9 @@ loop:
         }
         {
             s32 r = s3->count % 5;
-            register s32 d __asm__("$3");
+            s32 d;
             v = r;
             __asm__("" : "=r"(d) : "0"(r));
-            __asm__("" : "+r"(v) : "r"(d));
         }
         if (s3->a[v].state == 20000 && s3->b[v].state == s3->a[v].state) {
             func_01B04998(&s3->a[v], s3->p180, s3->f190);
@@ -102,9 +101,9 @@ loop:
         if (v != 0) {
             v = 20000;
             {
-                register u8 *p __asm__("$5") = (u8 *)&s3->a[0].state;
+                u8 *p = (u8 *)&s3->a[0].state;
                 for (i = 0; i < 5; i++) {
-                    register u32 m __asm__("$2") = v & 20000;
+                    u32 m = v & 20000;
                     s32 st = *(s32 *)p;
                     p += 0x200;
                     v = m & st;

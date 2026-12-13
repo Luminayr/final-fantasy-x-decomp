@@ -58,9 +58,9 @@ void ovl_09124_1338(Ovl9124Eff *eff)
     void **m16;
     /* DEBT(FAKE): pin s0/s1/s2/s6 for eff sub-objects and g_ovl_dat_868 */
     register u8 *p384 __asm__("$22") = eff->b180;
-    register u8 *p288 __asm__("$18") = eff->b120;
-    register u8 *p336 __asm__("$17") = eff->b150;
-    register u8 *p868 __asm__("$16") = g_ovl_dat_868;
+    u8 *p288 = eff->b120;
+    u8 *p336 = eff->b150;
+    u8 *p868 = g_ovl_dat_868;
     u8 *p920;
     u8 *p8a8;
     u8 *p8e0;
@@ -95,11 +95,11 @@ void ovl_09124_1338(Ovl9124Eff *eff)
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 6bb0 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores and empty asm barriers preserve 6bb0 sw/swc1 schedule */
-        register float f0 __asm__("$f0") = 1.0f;
-        register void *p640 __asm__("$3") = g_ovl_dat_640;
+        /* DEBT(ORDER): volatile stores preserve 6bb0 sw/swc1 schedule */
+        float f0 = 1.0f;
+        void *p640 = g_ovl_dat_640;
         register float f1 __asm__("$f1") = 1.1f;
-        register void **v0 __asm__("$2");
+        void **v0;
         __asm__("" : "+f"(f1) : "f"(f0));
         v0 = m0 + 4;
         *(void *volatile *)&m0[4] = p384;

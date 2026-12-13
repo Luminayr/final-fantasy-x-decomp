@@ -107,15 +107,14 @@ void func_01B03EA8(u8 *a0)
     a23f8 = s3->a23F8;
     {
         register s32 r5 __asm__("$5") = 3;
-        register s32 r3 __asm__("$3") = 0x64;
+        s32 r3 = 0x64;
         __asm__("" : "+r"(r5) : "r"(a23f8));
         __asm__("" : "+r"(r3) : "r"(r5));
         *(volatile s32 *)&a23f8[3] = r5;
         *(volatile s32 *)&s3->a23F8[0] = 0;
         {
-            register void *arg0 __asm__("$4") = a23f8;
+            void *arg0 = a23f8;
             register s32 arg1 __asm__("$5") = 0x64;
-            __asm__("" : "+r"(arg0));
             *(volatile s32 *)&a23f8[1] = r3;
             __asm__("" : "+r"(a23f8) : "r"(arg1));
             a23f8[2] = 0;

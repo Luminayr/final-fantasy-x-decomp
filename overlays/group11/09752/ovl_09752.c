@@ -190,12 +190,12 @@ void func_01B00698(int cur, int start, int in, int hold_end, int out, u32 color,
 void func_01B00720(int cur, int start, int fin, int fout, u8 r, u8 g, u8 b, int prio)
 {
     int t = cur - start;
-    register int total __asm__("$8");
+    int total;
     u8 alpha;
-    register int pr __asm__("$24") = prio;
-    register int rr __asm__("$11") = r;
+    int pr = prio;
+    int rr = r;
     unsigned long long col;
-    register unsigned long long *p __asm__("$15");
+    unsigned long long *p;
 
     if (t > 0) {
         total = fin + fout;
@@ -326,9 +326,9 @@ void func_01B00AA8(void *hnd, void *buf, int cur, int start, int dur, int v0, in
 void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float k1)
 {
     register float *out __asm__("$22") = out_;
-    register MdlEnt *e __asm__("$17") = m->e;
+    MdlEnt *e = m->e;
     register int i __asm__("$18") = m->cnt - 1;
-    register float *w __asm__("$19");
+    float *w;
     MdlSub *sub;
     float *src;
     float *p40;
@@ -750,7 +750,7 @@ out:
         return 0;
     }
     {
-        register int c2 __asm__("$3");
+        int c2;
         c2 = D_01E023C0;
         D_01E023C0 = c2 + 1;
     }

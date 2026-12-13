@@ -61,8 +61,7 @@ void func_01B01608(void) {
 
     it = (Item1CA0 *)(s + 0x1250);
     for (i = 0; i < 16; it++, i++) {
-        /* DEBT(REG): Keep fade in $3 for the assignment from frames. */
-        register int fade __asm__("$3");
+        int fade;
         float *endpoint;
         if (it->remaining > 0) {
             float t;
@@ -87,14 +86,12 @@ void func_01B01608(void) {
                 }
                 ENDPOINT_DELTA(endpoint, it->p50);
                 {
-                    /* DEBT(REG): Keep frames in $3 for the assignment to it->fade. */
-                    register int frames __asm__("$3") = 16;
+                    int frames = 16;
                     it->fade = frames;
                 }
             }
         } else if ((fade = it->fade) > 0) {
-            /* DEBT(REG): Keep divisor in $3 for the assignment from 16. */
-            register int divisor __asm__("$3");
+            int divisor;
             float *pos = it->p40;
             int numerator;
             fade--;

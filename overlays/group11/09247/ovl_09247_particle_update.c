@@ -103,10 +103,8 @@ void func_01B04280(Update *ctx)
         u32 flags = o->flags;
         if (flags & 1) {
             /* DEBT(REG): retain the original VU interpolation operands. */
-            /* DEBT(REG): Keep frames in $5 for the assignment to framePair[0]. */
-            register int frames __asm__("$5") = o->remaining;
-            /* DEBT(REG): Keep end in $3 for the VU0_LQC2_INPUTS operands. */
-            register float *end __asm__("$3") = o->dst40;
+            int frames = o->remaining;
+            float *end = o->dst40;
             /* DEBT(REG): Keep color in $6 for the VU0_LQC2_INPUTS operands. */
             register float *color __asm__("$6") = o->color;
             u16 previous = (u16)o->remaining;

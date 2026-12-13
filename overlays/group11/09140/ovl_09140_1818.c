@@ -111,7 +111,7 @@ void ovl_09140_1818(Arg09140 *arg0)
 
     {
         float one = 1.0f;
-        register void *c730 __asm__("$3") = D_01B00730;
+        void *c730 = D_01B00730;
         register void *c9e0 __asm__("$5") = D_01B009E0;
         *(void * volatile *)&a.m0[4] = arg0->sub180;
         {

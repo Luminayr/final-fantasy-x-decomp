@@ -25,8 +25,8 @@ void func_01B02090(void *a0)
     func_01B0ABF8(D_01B0BCD8);
     if (r == 0) {
         {
-            register u_long128 *src __asm__("$2") = (u_long128 *)(s1 + 0x9D0);
-            register u_long128 *dst __asm__("$3") = (u_long128 *)(s1 + 0x9B0);
+            u_long128 *src = (u_long128 *)(s1 + 0x9D0);
+            u_long128 *dst = (u_long128 *)(s1 + 0x9B0);
             register u_long128 q __asm__("$7");
             __asm__("" : "+r"(src));
             __asm__("" : "+r"(dst));

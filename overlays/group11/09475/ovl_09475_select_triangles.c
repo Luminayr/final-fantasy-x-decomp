@@ -98,8 +98,7 @@ s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *proj
                 if (prim->kind == 0x10) {
                     int j = 0;
                     if (j < prim->count) {
-                        /* DEBT(REG): Keep direction_ptr in $22 for the func_01B01938 operands. */
-                        register float *direction_ptr __asm__("$22") = direction;
+                        float *direction_ptr = direction;
                         float *normal_ptr = normal;
                         /* DEBT(ORDER): Require normal_ptr, direction_ptr at this point to constrain instruction scheduling. */
                         __asm__("" : : "r"(normal_ptr), "r"(direction_ptr));

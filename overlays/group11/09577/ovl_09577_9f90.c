@@ -41,11 +41,11 @@ static inline void attach_node(P6Node *n, P6Node *p, P6NodeVt *vt)
 
 void func_01B09F90(Arg9F90 *a)
 {
-    register Arg9F90 *ap __asm__("$7") = a;
-    register Obj9F90 *o __asm__("$2");
-    register int two __asm__("$6");
+    Arg9F90 *ap = a;
+    Obj9F90 *o;
+    int two;
     register void *p0c __asm__("$4");
-    register void *p08 __asm__("$5");
+    void *p08;
 
     attach_node(&ap->obj->node, ap->parent, &D_01B05A60);
     o = ap->obj;
@@ -55,7 +55,6 @@ void func_01B09F90(Arg9F90 *a)
     o->b78 = 0;
     __asm__ volatile("");
     o->p74 = p0c;
-    __asm__ volatile("");
     {
         register Obj9F90 *o2 __asm__("$3") = ap->obj;
         __asm__ volatile("" : "+r"(o2));

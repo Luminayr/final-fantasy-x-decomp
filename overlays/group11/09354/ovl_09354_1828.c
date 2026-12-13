@@ -85,12 +85,12 @@ void ovl_09354_1828(Ovl9354Ctx *ctx) {
 
             {
                 /* DEBT(FAKE): pin v0/v1/f0/a0 for 70d8 message at 16(sp) */
-                /* DEBT(ORDER): volatile stores and empty asm barriers preserve 70d8 sw/swc1 schedule */
-                register void **m16 __asm__("$2");
-                register float f0 __asm__("$f0") = 0.09900001f;
+                /* DEBT(ORDER): volatile stores preserve 70d8 sw/swc1 schedule */
+                void **m16;
+                float f0 = 0.09900001f;
                 __asm__("" : "+f"(f0));
                 {
-                    register void *v1 __asm__("$3") = g_ovl_dat_0580;
+                    void *v1 = g_ovl_dat_0580;
                     *(void *volatile *)&m0[4] = pa70;
                     m16 = m0 + 4;
                     __asm__("" : "+r"(v1), "+f"(f0) : "r"(m16));
@@ -99,7 +99,7 @@ void ovl_09354_1828(Ovl9354Ctx *ctx) {
                     m16[2] = v1;
                     *(void *volatile *)&m0[7] = p950;
                     {
-                        register void **a0 __asm__("$4");
+                        void **a0;
                         __asm__("" : "+r"(m16) : "m"(m0[7]));
                         a0 = m16;
                         __asm__("" : "+r"(m16) : "r"(a0));

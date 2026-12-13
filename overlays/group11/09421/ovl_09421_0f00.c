@@ -54,8 +54,8 @@ void ovl_09421_0f00(OvlTaskObj *task)
 {
     OvlCtx *ctx = task->w14;
     float *pos2;
-    register s32 i __asm__("$17");
-    register s32 c50 __asm__("$19");
+    s32 i;
+    s32 c50;
     OvlPart *p;
 
     if (ctx->w140 > 0) {
@@ -72,7 +72,6 @@ void ovl_09421_0f00(OvlTaskObj *task)
     c50 = 0x50;
     {
         register u8 *m __asm__("$21") = g_ovl_mgr;
-        __asm__("" : "+r"(m) : "r"(c50));
     }
     for (; i < 1 && (p = fn_ovl_5068()) != 0; i++) {
         fn_ovl_4960(p->sub30, fn_ovl_43c8(g_ovl_mgr, 0)->w00);

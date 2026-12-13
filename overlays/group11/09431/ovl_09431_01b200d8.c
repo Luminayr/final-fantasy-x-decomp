@@ -149,7 +149,6 @@ static __inline__ void update_particles(Visit *ctx)
                 node->count = 48;
             }
             step_flag = prev;
-            __asm__("" : "+r"(step_flag));
             limit = node->count - step_flag;
             anim = &node->anim[step_flag];
             for (i = 0; i < limit; i++) {

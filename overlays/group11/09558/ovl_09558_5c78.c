@@ -46,7 +46,6 @@ void func_01B05C78(Arg5C78 *a0)
     func_0010D380(h, -1, 0x3C00);
     r = func_0010D3A8(h, -1, 0x2EE0);
     flag = a0->f1C;
-    __asm__("" : : "r"(r));
     if (flag != 0) {
         func_002A7308(a0->f04, h, a0->f14, a0->f18);
     } else {

@@ -12,7 +12,7 @@ extern s32 D_01B004EC;
 extern u8 D_01B00E50[];
 
 void func_01B04AE0(void **a0) {
-    register u16 next __asm__("$3");
+    u16 next;
 
     switch (D_01B03D58) {
         case 0:

@@ -58,7 +58,7 @@ static inline void init_node(Node4AE0 *n, Node4AE0 *p, void *vt)
 
 void func_01B04AE0(Arg4AE0 *a0)
 {
-    register Arg4AE0 *arg __asm__("$6") = a0;
+    Arg4AE0 *arg = a0;
     Node4AE0 *n = arg->node;
     Node4AE0 *p = arg->parent;
 
@@ -80,8 +80,8 @@ void func_01B04AE0(Arg4AE0 *a0)
         p->count += 1;
     }
     {
-        register int f8 __asm__("$3") = arg->f8;
-        register int six __asm__("$4") = 6;
+        int f8 = arg->f8;
+        int six = 6;
         n->f2C = 1.0f;
         n->f60 = 3;
         n->f40 = 0.0f;

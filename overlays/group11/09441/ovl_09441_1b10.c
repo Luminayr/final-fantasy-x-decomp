@@ -65,8 +65,8 @@ void func_01B01C80(void)
 
     func_01B05C48(D_01B092E0, s0, 0, 0, 0, 0, 0.04f);
     {
-        register u8 *dst __asm__("$3") = s0 + 0xD0;
-        register u8 *src __asm__("$2") = s0 + 0x18F0;
+        u8 *dst = s0 + 0xD0;
+        u8 *src = s0 + 0x18F0;
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }

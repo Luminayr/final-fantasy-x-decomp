@@ -39,7 +39,7 @@ void ovl_09209_01b03528(void)
     copy_vec128(s0 + 0x6C0, s2);
     {
         register s32 idx __asm__("$8") = *(s32 *)(s0 + 0x62AC);
-        register u8 *cur __asm__("$8") = s0 + idx * 0x130;
+        u8 *cur = s0 + idx * 0x130;
         *(u16 *)(cur + 0x124) &= ~1;
     }
     *(float *)(s3 + 0xC4) = *(float *)(s0 + 0x6278);

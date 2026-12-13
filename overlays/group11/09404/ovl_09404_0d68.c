@@ -28,24 +28,19 @@ void func_01B00D68(W3Task *t)
     /* DEBT(REG): Keep h in $f2 for the assignment from 0.1f. */
     register float h __asm__("$f2");
     int ki;
-    /* DEBT(REG): Keep averageBits in $2 for the MFC1_NV operands. */
-    register int averageBits __asm__("$2");
+    int averageBits;
     float thirty;
     int n = 60;
-    /* DEBT(REG): Keep i in $18 for the test (i = 0; i < (count = D_00313CB0.target_count); i++). */
-    register int i __asm__("$18");
+    int i;
     /* DEBT(REG): Keep dp in $21 for the assignment from a. */
     register float *dp __asm__("$21");
-    /* DEBT(REG): Keep count in $2 for the test (i = 0; i < (count = D_00313CB0.target_count); i++). */
-    register int count __asm__("$2");
+    int count;
     int clear;
     int caster = D_00313CB0.caster;
 
     func_001A3000(caster, 6, p);
     func_001A2E80(caster, 6, m);
     kf = -150.0f;
-    /* DEBT(ORDER): Require kf at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "f"(kf));
     /* DEBT(ORDER): Require tmp, m + 8 at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "r"(tmp), "r"(m + 8));
     /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */
@@ -53,8 +48,6 @@ void func_01B00D68(W3Task *t)
     VEC3_SCALE(tmp, m + 8, ki);
     VEC3_ADD(p, p, tmp);
     kf = 20.0f;
-    /* DEBT(ORDER): Require kf at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "f"(kf));
     /* DEBT(ORDER): Require tmp, m + 4 at this point to constrain instruction scheduling. */
     __asm__ volatile("" : : "r"(tmp), "r"(m + 4));
     /* DEBT(FAKE): MFC1_NV supplies the handwritten mfc1 sequence at this use. */

@@ -14,13 +14,12 @@ extern void g_fn_cc88(void *, int, int, float, float);
 void func_01B04A48(void)
 {
     u8 *st = g_state_db20;
-    register u8 *sym __asm__("$17") = g_sym_0aa8;
+    u8 *sym = g_sym_0aa8;
     u8 *p = st + 0xC20;
     void *h;
     u8 *dst;
     u8 *src;
 
-    __asm__("" : "+r"(sym));
     h = g_fn_7ba8(0x3018);
     sym[0x14] = 0x20;
     *(void **)(sym + 0xC4) = h;

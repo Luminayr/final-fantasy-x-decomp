@@ -189,10 +189,9 @@ void func_01B01F20(void) {
             func_002DD318(mat40, mat40, ang90[1]);
             func_002DCE08(item->vB0, mat40, vec80);
             {
-                register float *pC0 __asm__("$2") = item->vC0;
+                float *pC0 = item->vC0;
                 float neg_d = -(float)item->unkD0;
                 register u32 raw __asm__("$3");
-                __asm__("" : "+r"(pC0));
                 MIPS_MFC1(raw, neg_d);
                 VU0_LQC2(1, 0, item->vB0);
                 VU0_QMTC2_NI(2, raw);

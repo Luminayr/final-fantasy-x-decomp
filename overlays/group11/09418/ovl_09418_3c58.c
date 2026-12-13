@@ -108,7 +108,7 @@ void func_01B03C58(TaskArg3C58 *a0)
         void *f20 = fp->f20;
         void *b58 = D_01B00B58;
         u8 one = 1;
-        register void *a0_sp __asm__("$4");
+        void *a0_sp;
         __asm__("" : "+r"(one) : "r"(f20), "r"(b58));
         u.s.a0.b0C = one;
         __asm__("" : : : "memory");
@@ -135,8 +135,8 @@ void func_01B03C58(TaskArg3C58 *a0)
         }
         fp->state = 11;
     case 11: {
-        register void *b58 __asm__("$19");
-        register void *bd0 __asm__("$18");
+        void *b58;
+        void *bd0;
         if (fp->cnt < 80) {
             break;
         }

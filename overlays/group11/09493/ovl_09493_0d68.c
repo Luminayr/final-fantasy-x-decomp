@@ -34,7 +34,7 @@ extern void func_01B085A8(void *, void *);
 int ovl_09493_0d68(void)
 {
     u8 *p = D_01BD8DC0;
-    register OvlMgr *mgr __asm__("$16") = &D_01B08D60;
+    OvlMgr *mgr = &D_01B08D60;
     OvlTask *t;
 
     D_01B08DA0 = 0;

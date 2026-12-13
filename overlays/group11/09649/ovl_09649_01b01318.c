@@ -66,7 +66,6 @@ void ovl_09649_01b01318(void)
     {
         float sc = 0.100000001f;
         float *dst;
-        __asm__ volatile("" : "+f"(sc));
         dst = m0[3];
         __asm__ volatile("" : "+r"(dst));
         MIPS_MFC1(bits, sc);

@@ -101,7 +101,7 @@ void func_01B02830(void) {
     State2830 *s = D_01B0B398;
     Work1300 *w = &s->unk1300;
     register Vec4 *dst __asm__("$4");
-    register Vec4 *src __asm__("$2");
+    Vec4 *src;
     register u32 off __asm__("$3");
     u8 *hi;
 
@@ -262,8 +262,8 @@ void func_01B02CD0(Task2970 *arg0) {
     Obj28B0 *obj;
     State2830 *s;
     Sub8550 *sub;
-    register Vec4 *v270 __asm__("$20");
-    register Vec4 *v260 __asm__("$18");
+    Vec4 *v270;
+    Vec4 *v260;
     register Vec4 *v280 __asm__("$16");
     float t;
     s32 i;

@@ -284,7 +284,7 @@ static __inline__ void call_4a18(void *a0, void *a1) {
 static __inline__ void call_b2a0_10(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
     Msg6I m;
     register Msg6I *mp __asm__("$16") = &m;
-    register Msg6I *a0r __asm__("$4");
+    Msg6I *a0r;
     mp->a1 = a1;
     a0r = mp;
     __asm__("" : "+r"(a0r) : "m"(m));
@@ -309,10 +309,10 @@ static __inline__ void call_b2a0(void *a0, void *a1, void *a2, void *a3, void *a
 
 static __inline__ void call_b2a0_11(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
     Msg6I m;
-    register void *r4 __asm__("$7") = a4;
-    register void *r1 __asm__("$3") = a1;
-    register void *r3 __asm__("$5") = a3;
-    register void *r2 __asm__("$2");
+    void *r4 = a4;
+    void *r1 = a1;
+    void *r3 = a3;
+    void *r2;
     register Msg6I *mp __asm__("$16");
     register int r5 __asm__("$6");
     __asm__("" : "+r"(r4) : : "$4", "$6");
@@ -520,7 +520,7 @@ top:
     case 14: {
         int any_alive = 0;
         {
-            register Ovl9361B00 *b14 __asm__("$2") = b00;
+            Ovl9361B00 *b14 = b00;
             register int cnt14 __asm__("$3") = b14->count;
             i = 0;
             if (cnt14 > 0) {
@@ -565,11 +565,10 @@ top:
             ctx->state++;
         }
         {
-            register u8 *h __asm__("$3") = (u8 *)0x01B00000;
-            register P6RotNode30 *p __asm__("$3");
+            u8 *h = (u8 *)0x01B00000;
+            P6RotNode30 *p;
             __asm__("" : "+r"(h));
             p = (P6RotNode30 *)(h + 0x0E40);
-            __asm__("" : "+r"(p));
             p->v.y -= 0x1000;
         }
         break;

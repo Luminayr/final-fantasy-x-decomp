@@ -116,7 +116,7 @@ extern void func_01B06460(void *, void *);
 
 static __inline__ void copy_vec(void *dst, const void *src)
 {
-    register u_long128 *dp __asm__("$3") = (u_long128 *)dst;
+    u_long128 *dp = (u_long128 *)dst;
     register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
     register u_long128 t __asm__("$7");
     __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");
@@ -232,7 +232,7 @@ void func_01B03138(void)
     Obj9397_D *s0;
     Sub1400_9397_D *p;
     register const u_long128 *vp __asm__("$4");
-    register int one __asm__("$5");
+    int one;
     int i;
 
     float f3;

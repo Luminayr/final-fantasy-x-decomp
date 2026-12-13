@@ -34,7 +34,7 @@ s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
     float n1[4];
     s32 i0[4];
     s32 i1[4];
-    register s32 flag0 __asm__("$20") = 0;
+    s32 flag0 = 0;
     s32 flag1 = 0;
     float *pc0;
     float *pc1;

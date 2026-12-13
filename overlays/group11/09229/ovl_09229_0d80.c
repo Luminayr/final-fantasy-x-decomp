@@ -141,7 +141,7 @@ void func_01B00D80(float *base)
     float r;
     float len;
     int a;
-    register int odd __asm__("$3");
+    int odd;
     long long d;
 
     func_01B00D28(v, D_01D01ED0);

@@ -124,11 +124,9 @@ int func_01B01A48(void)
 
     ctx++;
     func_01B05090(mgr, ctx, 1, 0.7f, 0xF0, 0, 0);
-    __asm__("");
     d0 = ctx->fD0;
     {
-        register float *a1 __asm__("$5") = d0;
-        __asm__("" : : "r"(a1));
+        float *a1 = d0;
         func_01B02770(-1, a1, 0);
     }
     ctx->fC4 = func_01B02648(-1);
@@ -142,10 +140,10 @@ int func_01B01A48(void)
     w->f40[3] = 0.0f;
     func_01B02770(-1, w->f50, 0);
     {
-        register float f64 __asm__("$f0") = 1.0f;
-        register int w6c __asm__("$4") = 0x70;
-        register int c80 __asm__("$6");
-        register int c48 __asm__("$8");
+        float f64 = 1.0f;
+        int w6c = 0x70;
+        int c80;
+        int c48;
         register int cf0 __asm__("$7");
 
         w->f64 = f64;

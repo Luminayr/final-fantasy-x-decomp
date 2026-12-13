@@ -539,7 +539,7 @@ void ovl_09646_1c60(void)
 
 void ovl_09646_1de8(void)
 {
-    register Work9646 *w __asm__("$18") = D_01B098A0;
+    Work9646 *w = D_01B098A0;
     Sub130 *s = &w->sub[2];
     ObjA *a;
     ObjB *b;
@@ -582,7 +582,7 @@ void ovl_09646_1de8(void)
 
 void ovl_09646_1f68(void)
 {
-    register Work9646 *w __asm__("$18") = D_01B098A0;
+    Work9646 *w = D_01B098A0;
     Sub130 *s = &w->sub[3];
     ObjA *a;
     ObjB *b;
@@ -732,11 +732,11 @@ void ovl_09646_2278(void)
 void ovl_09646_2470(void)
 {
     float v[3][4];
-    register Work9646 *w __asm__("$3") = D_01B098A0;
+    Work9646 *w = D_01B098A0;
     register float *dp __asm__("$4") = D_01B007C0;
-    register float *v1 __asm__("$12") = v[1];
-    register float *p19B0 __asm__("$10") = w->v19B0;
-    register float *p19D0 __asm__("$11") = w->v19D0;
+    float *v1 = v[1];
+    float *p19B0 = w->v19B0;
+    float *p19D0 = w->v19D0;
     register float *p19F0 __asm__("$9") = w->v19F0;
     register float *v2 __asm__("$8") = v[2];
     float (*vp)[4] = v;

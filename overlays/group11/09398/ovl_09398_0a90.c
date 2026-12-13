@@ -132,7 +132,7 @@ int ovl_09398_0a90(void)
     func_01B015A8(0, &eff->vD0, 0);
     VEC_COPY(&eff->vD0, &v1);
     {
-        register float f1 __asm__("$f1") = eff->vD0.y;
+        float f1 = eff->vD0.y;
         Obj6420 *o6420 = &D_01B06420;
         __asm__("" : "+f"(f1) : "r"(o6420));
         f1 -= 0.5f;

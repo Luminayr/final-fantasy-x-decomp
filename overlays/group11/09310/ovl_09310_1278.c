@@ -174,10 +174,10 @@ int func_01B01278(void)
 
     func_01B066D0(base + 0x1A0000, 0x100);
     {
-        register int *p __asm__("$3") = D_01B070F0;
+        int *p = D_01B070F0;
         register int c76 __asm__("$5") = 0x76;
-        register int c50 __asm__("$2") = 0x50;
-        register int *a0p __asm__("$4");
+        int c50 = 0x50;
+        int *a0p;
         __asm__ volatile("" : "+r"(c50));
         p[3] = c76;
         D_01B070F0[0] = 0;

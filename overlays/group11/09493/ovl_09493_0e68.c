@@ -36,7 +36,7 @@ void ovl_09493_0e68(void *a0)
         func_01B01010();
         func_01B04D38(a0);
     } else {
-        register u_long128 *src __asm__("$3") = &s1->vF60;
+        u_long128 *src = &s1->vF60;
         register u_long128 *dst __asm__("$2") = &s1->vD40;
         register u_long128 _t __asm__("$7");
         __asm__("" : "+r"(src));

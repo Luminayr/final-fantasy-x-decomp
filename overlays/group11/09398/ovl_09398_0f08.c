@@ -52,7 +52,7 @@ void ovl_09398_0f08(void)
         VEC_COPY(&p->pos, &v0);
         {
             float r = func_002B3DB0(2.0f);
-            register float fx __asm__("$f1") = p->pos.x;
+            float fx = p->pos.x;
             fx += r;
             p->pos.x = fx;
         }

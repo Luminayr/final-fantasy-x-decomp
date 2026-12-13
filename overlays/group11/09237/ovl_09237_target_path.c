@@ -14,32 +14,24 @@ void func_01B005A0(W3Task *t)
 {
     int caster = D_00313CB0.caster;
     /* DEBT(REG): retain the EE allocation across resident calls and inline VU operations. */
-    /* DEBT(REG): Keep targetCount in $16 for the assignment from D_00313CB0.target_count. */
-    register int targetCount __asm__("$16");
-    /* DEBT(REG): Keep index in $18 for the test (index = 0; index < targetCount; index++). */
-    register int index __asm__("$18");
-    /* DEBT(REG): Keep secondStep in $4 for the assignment from D_01B013E0. */
-    register float *secondStep __asm__("$4");
+    int targetCount;
+    int index;
+    float *secondStep;
     float step;
     float inverseFrames;
-    /* DEBT(REG): Keep center in $3 for the assignment from D_01B013C0. */
-    register float *center __asm__("$3");
+    float *center;
     float distance;
     /* DEBT(REG): Keep frames in $2 for the assignment from (int)(rcVec3fLength((Vec4 *)delta) / 1.8f). */
     register int frames __asm__("$2");
-    /* DEBT(REG): Keep firstStep in $5 for the assignment from D_01B013D0. */
-    register float *firstStep __asm__("$5");
-    /* DEBT(REG): Keep halfFrames in $3 for the assignment from frames >> 1. */
-    register int halfFrames __asm__("$3");
-    /* DEBT(REG): Keep scaleBits in $4 for the MIPS_MFC1 operands. */
-    register int scaleBits __asm__("$4");
+    float *firstStep;
+    int halfFrames;
+    int scaleBits;
     float count;
     /* DEBT(REG): Keep secondScaleBits in $2 for the MIPS_MFC1 operands. */
     register int secondScaleBits __asm__("$2");
     float delta[4];
     float frameCount;
-    /* DEBT(REG): Keep direction in $2 for the assignment from D_01B01420. */
-    register float *direction __asm__("$2");
+    float *direction;
 
     func_001A2F00(caster, 0x119, D_01B013B0);
     func_001A2E80(caster, 0, D_01B01400);
@@ -78,8 +70,6 @@ void func_01B005A0(W3Task *t)
     /* Preserve load and divide scheduling before doubling the clamped step. */
     /* DEBT(ORDER): Keep D_01B013A0 live across this point. */
     __asm__ volatile("" : "+m"(D_01B013A0));
-    /* DEBT(ORDER): Keep inverseFrames live across this point. The memory clobber also constrains loads and stores. */
-    __asm__ volatile("" : "+f"(inverseFrames) : : "memory");
     step = D_01B013A0;
     /* DEBT(ORDER): Keep step live across this point. */
     __asm__("" : "+f"(step));

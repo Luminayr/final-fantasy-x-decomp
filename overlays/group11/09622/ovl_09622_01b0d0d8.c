@@ -65,9 +65,9 @@ void func_01B0D0D8(ArgD0D8 *a0)
 
     func_002DD128(s0->mat20);
     {
-        register void *p10 __asm__("$3") = a0->f10;
-        register void *p8 __asm__("$5") = a0->f8;
-        register void *pC __asm__("$7") = a0->fC;
+        void *p10 = a0->f10;
+        void *p8 = a0->f8;
+        void *pC = a0->fC;
         s0->f70 = p10;
         s0->fA4 = 2;
         s0->f68 = p8;

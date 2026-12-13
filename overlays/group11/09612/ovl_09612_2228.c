@@ -21,22 +21,19 @@ void func_01B02228(void)
 {
     OvlState2228 *s = D_01B0A568;
     float d = func_01B06890(D_01B01030, 5, 1, s->f1808);
-    register float f3 __asm__("$f3");
+    float f3;
     register float f2 __asm__("$f2");
-    register float f6 __asm__("$f6");
+    float f6;
     register float f5 __asm__("$f5");
-    register float f4 __asm__("$f4");
+    float f4;
     register float f1 __asm__("$f1");
 
     f3 = s->f1514;
     f2 = 65.0f;
-    __asm__("" : "+f"(f2) : "f"(f3));
     f6 = 47.0f;
-    __asm__("" : "+f"(f6) : "f"(f2));
     f5 = f3;
     __asm__("" : "+f"(f5) : "f"(f6));
     f4 = f3;
-    __asm__("" : "+f"(f4) : "f"(f5));
     f5 += f2;
     __asm__("" : "+f"(f3) : "f"(f5), "f"(f4));
     f3 += f2;

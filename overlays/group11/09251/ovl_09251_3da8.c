@@ -5,9 +5,9 @@ extern void func_003002C8(void);
 
 void func_01B03DA8(void *dst, void *m1, void *m2)
 {
-    register void *b __asm__("$16") = m2;
+    void *b = m2;
     register void *a __asm__("$17") = m1;
-    register void *d __asm__("$18") = dst;
+    void *d = dst;
     func_00300280();
     VU0_LQC2(31, 0x0, b);
     VU0_LQC2(27, 0x0, a);

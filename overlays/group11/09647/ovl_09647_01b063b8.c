@@ -77,7 +77,7 @@ void func_01B063B8(TaskArg63B8 *s2) {
             *(volatile void **)&p->p4 = D_01B00A78;
             {
                 register u8 *d830 __asm__("$2") = D_01B00830;
-                register u8 *d800 __asm__("$6") = D_01B00800;
+                u8 *d800 = D_01B00800;
                 *(volatile void **)&p->p8 = d830;
                 *(volatile void **)&p->p10 = d800;
             }
@@ -88,16 +88,13 @@ void func_01B063B8(TaskArg63B8 *s2) {
         *(u8 *)(s4 + 0x1C) = 3;
     }
     case 3: {
-        register float *pB00 __asm__("$2") = (float *)D_01B00B00;
+        float *pB00 = (float *)D_01B00B00;
         float f;
         float c1 = 76.0f;
         float c2 = 0.1f;
         s32 v4;
-        __asm__("" : "+r"(pB00));
-        __asm__ volatile("" : "+f"(c1), "+f"(c2));
         f = pB00[9];
         v4 = 4;
-        __asm__ volatile("" : "+f"(f), "+r"(v4));
         pB00[9] = f - c1;
         *(float *)(s4 + 0x64) = c2;
         *(u8 *)(s4 + 0x1C) = v4;

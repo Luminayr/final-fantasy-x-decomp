@@ -5,8 +5,7 @@ void func_01B01E30(float *out)
 {
     P7Targets *t = &D_01B005A0;
     float pos[4];
-    /* DEBT(FAKE): register pin matches original $f20 allocation for z sum. */
-    register float z __asm__("$f20") = 0.0f;
+    float z = 0.0f;
     float y = 0.0f;
     float x = 0.0f;
     float n;

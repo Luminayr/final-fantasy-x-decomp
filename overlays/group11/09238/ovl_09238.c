@@ -116,7 +116,7 @@ void func_01B007B0(W3Task *t)
     float m[4];
     register float *mp __asm__("$3"); /* DEBT(FAKE) */
     float k;
-    register int ki __asm__("$2"); /* DEBT(FAKE): original register choice */
+    int ki;
 
     o->flagsBC |= 0x2000;
     func_001A2F00(D_00313CB0.caster, 140, p);

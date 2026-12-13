@@ -222,21 +222,20 @@ retry:
         }
         {
             float prod = invScale * -90000.0f;
-            register CamObj58F0 *cam __asm__("$2") = &D_01B00D10;
+            CamObj58F0 *cam = &D_01B00D10;
             register unsigned int flags __asm__("$6") = cam->b264;
             register u32 hv1 __asm__("$3") = 0x01B00000;
-            register float offset __asm__("$f1") = -12.0f;
-            register float height __asm__("$f0");
+            float offset = -12.0f;
+            float height;
             register u32 ha1 __asm__("$5");
-            register int state __asm__("$7");
+            int state;
             register u8 *resource __asm__("$5");
-            register int w200 __asm__("$3");
+            int w200;
             register int w204 __asm__("$8");
-            register u8 *p12e0 __asm__("$17");
-            register Msg2_58F0 *p __asm__("$16");
+            u8 *p12e0;
+            Msg2_58F0 *p;
             register u32 ht1 __asm__("$9");
-            register void *a0p __asm__("$4");
-            __asm__("" : "+r"(hv1) : "r"(flags));
+            void *a0p;
             __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags));
             height = *(float *)(hv1 + 0x0670);
             ha1 = 0x01B00000;
@@ -244,33 +243,25 @@ retry:
             __asm__ volatile("" : "+f"(height), "+r"(ha1), "+r"(state));
             flags &= 0xfc;
             resource = (u8 *)(ha1 + 0x0B60);
-            __asm__ volatile("" : "+r"(flags), "+r"(resource));
             w200 = 0x1c78;
             __asm__ volatile("" : "+r"(w200));
             w204 = 0x400;
-            __asm__ volatile("" : "+r"(w204));
             {
                 register u32 hs1 __asm__("$17") = 0x01B00000;
                 __asm__ volatile("" : "+r"(hs1));
                 cam->b264 = flags;
-                __asm__ volatile("" : : "m"(cam->b264));
                 p12e0 = (u8 *)(hs1 + 0x12E0);
-                __asm__ volatile("" : "+r"(p12e0));
             }
             cam->w200 = w200;
             __asm__ volatile("" : : "m"(cam->w200));
             p = &u20.m2;
-            __asm__ volatile("" : "+r"(p));
             cam->w204 = w204;
             __asm__ volatile("" : : "m"(cam->w204));
             state++;
-            __asm__ volatile("" : "+r"(state));
             cam->f1DC = height;
-            __asm__ volatile("" : : "m"(cam->f1DC));
             ht1 = 0x01B00000;
             __asm__ volatile("" : "+r"(ht1));
             cam->p15C = resource;
-            __asm__ volatile("" : : "m"(cam->p15C));
             a0p = p;
             __asm__ volatile("" : "+r"(a0p));
             cam->f1A4 = offset;
@@ -278,11 +269,8 @@ retry:
             cam->f238 = prod;
             __asm__ volatile("" : : "m"(cam->f238));
             u20.m2.p0 = p12e0;
-            __asm__ volatile("" : : "m"(u20.m2.p0));
             *(s32 *)(ht1 + 0x1578) = 0;
-            __asm__ volatile("" : : "m"(*(s32 *)(ht1 + 0x1578)));
             D_01B01574 = state;
-            __asm__ volatile("" : : : "memory");
             p->p4 = &u10.m;
             func_01B0C6C0(a0p);
             u20.m2.p0 = p12e0;

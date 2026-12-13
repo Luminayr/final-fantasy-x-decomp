@@ -246,8 +246,7 @@ int func_01B00BF0(void)
         return 0;
     }
     {
-        /* DEBT(FAKE): pin overlay base to $s0 so lui $s0,0x1B0 fills the jal delay slot. */
-        register u8 *base __asm__("$16") = (u8 *)0x01B00000;
+        u8 *base = (u8 *)0x01B00000;
         *(volatile int *)(base + 0x510) = func_002D28E8(0, 0, 0);
     }
     D_006A3924 = &D_01B00408;

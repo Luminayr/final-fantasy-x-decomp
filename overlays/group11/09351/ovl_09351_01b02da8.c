@@ -88,15 +88,14 @@ void func_01B02DA8(void)
     a23c0 = s3->a23C0;
     {
         register s32 r5 __asm__("$5") = 3;
-        register s32 r3 __asm__("$3") = 0x64;
+        s32 r3 = 0x64;
         __asm__("" : "+r"(r5) : "r"(a23c0));
         __asm__("" : "+r"(r3) : "r"(r5));
         *(volatile s32 *)&a23c0[3] = r5;
         *(volatile s32 *)&s3->a23C0[0] = 0;
         {
-            register void *a0 __asm__("$4") = a23c0;
+            void *a0 = a23c0;
             register s32 arg1 __asm__("$5") = 0x64;
-            __asm__("" : "+r"(a0));
             *(volatile s32 *)&a23c0[1] = r3;
             __asm__("" : "+r"(a23c0) : "r"(arg1));
             a23c0[2] = 0;

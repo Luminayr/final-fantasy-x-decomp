@@ -202,7 +202,6 @@ void ovl_09063_0978(Task0978 *task)
             coin->h39C = c2;
         }
         coin->p380 = D_01B06420;
-        __asm__("" : "+r"(coin));
         coin->p384 = (void *)func_01B00E90;
         coin->p388 = (void *)func_01B00FE8;
         coin->w394 = -1;

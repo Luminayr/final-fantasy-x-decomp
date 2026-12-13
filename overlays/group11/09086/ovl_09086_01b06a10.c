@@ -69,11 +69,11 @@ DEF_CALL2(fn_01b0e8e8)
 
 static __inline__ void call_fn_01b12760_x(Obj6A10 *s0, void *a, void *b, void *c, void *d, void *e, void *f) {
     void *m[6];
-    register void *ra __asm__("$4") = a;
-    register void *rc __asm__("$3") = c;
+    void *ra = a;
+    void *rc = c;
     register void *rd __asm__("$5") = d;
     register void **p __asm__("$2");
-    register void **a0 __asm__("$4");
+    void **a0;
     register void *rf __asm__("$6");
     __asm__("" : "+r"(ra) : : "$2");
     m[0] = ra;
@@ -88,7 +88,6 @@ static __inline__ void call_fn_01b12760_x(Obj6A10 *s0, void *a, void *b, void *c
     __asm__("" : "+r"(rc), "+r"(rd), "+r"(p), "+r"(rf) : "m"(s0->f2F8));
     p[2] = rc;
     a0 = p;
-    __asm__("" : "+r"(a0) : "m"(p[2]));
     p[3] = rd;
     m[4] = e;
     p[1] = b;
@@ -125,7 +124,7 @@ void ovl_09086_01b06a10(Obj6A10 *s0) {
     call_fn_01b0e8e8(g_sym_2580, g_sym_0b40);
 
     {
-        register float z __asm__("$f0") = 0.0f;
+        float z = 0.0f;
         *(volatile float *)&s0->f18 = z;
         *(volatile float *)&s0->f1C = z;
     }

@@ -47,8 +47,8 @@ void func_01B02630(void) {
     u8 *src_pos = D_01B0A568 + 0x1500;
     s32 i;
     register s32 j __asm__("$17");
-    register float *vec1_p __asm__("$23");
-    register float *vec0_p __asm__("$22");
+    float *vec1_p;
+    float *vec0_p;
     register float *mat1_p __asm__("$18");
     register s32 five __asm__("$19");
     Particle2630 *p;

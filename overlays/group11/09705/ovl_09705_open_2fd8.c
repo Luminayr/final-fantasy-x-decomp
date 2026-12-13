@@ -63,7 +63,7 @@ void func_001CDDD8(int);
 
 int func_01B02FD8(int a0)
 {
-    register int arg0 __asm__("$18") = a0; /* DEBT(FAKE): pin $s2 to match saved reg allocation */
+    int arg0 = a0;
     u8 *mem;
     int i;
 

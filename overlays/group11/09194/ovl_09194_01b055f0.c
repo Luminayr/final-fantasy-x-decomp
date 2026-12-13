@@ -97,7 +97,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     __asm__("" : "+r"(s1) : "m"(p->p04));
     s3_400 = s1->sub400;
     {
-        register void *v0_418 __asm__("$2");
+        void *v0_418;
         register void *a0p __asm__("$4");
         __asm__("" : "+r"(s1) : "r"(s3_400));
         v0_418 = s1->sub418;
@@ -125,15 +125,12 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     *(s32 volatile *)&s1->w2B3C = s5_val;
 
     {
-        register void *v0_5310 __asm__("$2") = D_01B05310;
+        void *v0_5310 = D_01B05310;
         register void *v1_418 __asm__("$3");
-        __asm__("" : "+r"(v0_5310));
         v1_418 = *(void *volatile *)&sp.sub418;
-        __asm__("" : "+r"(v1_418));
         *(void *volatile *)&u.m.p00 = v1_418;
         *(void *volatile *)&p->p04 = v0_5310;
         v0_5310 = s1->sub430;
-        __asm__("" : "+r"(v0_5310));
         *(void *volatile *)&u.m.p08 = s1;
         sp.sub430 = v0_5310;
         func_01B15FB8(p);
@@ -141,7 +138,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
 
     {
         register void *v1_418 __asm__("$3") = *(void *volatile *)&sp.sub418;
-        register void *a0p __asm__("$4") = p;
+        void *a0p = p;
         __asm__("" : "+r"(v1_418), "+r"(a0p), "=m"(sp.flag));
         *(s32 volatile *)&sp.flag = s5_val;
         *(void *volatile *)&u.m.p00 = D_01B00A60;
@@ -156,7 +153,6 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     *(void *volatile *)&u.m.p00 = s7_2980;
     p->p04 = D_01B00A78;
     func_01B0FC38(p);
-    __asm__("" : : "r"(p), "r"(p), "r"(p), "r"(p));
 
     { register float f1 __asm__("$f0") = 1.0f;
       __asm__("" : "+f"(f1), "=m"(u.m.p00));
@@ -181,10 +177,10 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
 
     {
         register s32 a1_16 __asm__("$5") = 16;
-        register void *a2_a40 __asm__("$6") = D_01B00A40;
+        void *a2_a40 = D_01B00A40;
         register void *v1_1380 __asm__("$3");
         register s32 v0_64 __asm__("$2");
-        register void *a0p __asm__("$4");
+        void *a0p;
         __asm__("" : "+r"(a1_16), "+r"(a2_a40) : : "$2");
         *(void *volatile *)&p->p04 = D_01B00A78;
         v0_64 = 64;
@@ -196,10 +192,8 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
         *(u16 volatile *)&u.m.u0C.h.h2 = a1_16;
         *(void *volatile *)&p->p18 = D_01B01380;
         v1_1380 = *(void *volatile *)&sp.a1;
-        __asm__("" : "+r"(v1_1380));
         {
-            register void *v0_430 __asm__("$2") = *(void *volatile *)&sp.sub430;
-            __asm__("" : "+r"(v0_430));
+            void *v0_430 = *(void *volatile *)&sp.sub430;
             *(void *volatile *)&u.m.p08 = s1;
             *(void *volatile *)&u.m.p1C = a2_a40;
             *(void *volatile *)&u.m.p00 = v0_430;
@@ -211,9 +205,9 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     func_002DD0B0(D_01B011B0 + 0x20, D_01B00FD0);
 
     {
-        register s32 d668 __asm__("$4") = D_01B00668;
-        register s32 cond __asm__("$2") = D_01B011E0;
-        register s32 fl __asm__("$3");
+        s32 d668 = D_01B00668;
+        s32 cond = D_01B011E0;
+        s32 fl;
         __asm__("" : "+r"(d668), "+r"(cond));
         fl = *(s32 volatile *)&sp.flag;
         if (cond != 1) {
@@ -224,23 +218,19 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     }
     r4 = func_002B49A0(D_01B00668, 4, 0);
     {
-        register void *v1_540 __asm__("$3");
+        void *v1_540;
         register void *a1_ab8 __asm__("$5");
-        register void *v0_fl __asm__("$2");
+        void *v0_fl;
         *(void *volatile *)&p->p08 = s6_830;
         v1_540 = s1->sub540;
-        __asm__("" : "+r"(v1_540) : "m"(p->p08));
         a1_ab8 = D_01B00AB8;
         *(void *volatile *)&u.m.p00 = v1_540;
-        __asm__("" : "+r"(a1_ab8) : "m"(u.m.p00));
         *(void *volatile *)&p->p04 = a1_ab8;
         *(void *volatile *)&u.m.p18 = r4;
         v1_540 = *(void *volatile *)&sp.sub430;
         v0_fl = (void *)*(s32 volatile *)&sp.flag;
-        __asm__("" : "+r"(v1_540), "+r"(v0_fl));
         *(void *volatile *)&u.m.u0C.p = v1_540;
         v1_540 = *(void *volatile *)&sp.a1;
-        __asm__("" : "+r"(v1_540));
         *(void *volatile *)&u.m.p14 = r9;
         *(void *volatile *)&u.m.p10 = v1_540;
         u.m.p1C = v0_fl;
@@ -249,7 +239,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
 
     s1->w2B30 = ((func_001ACEA0() % 20) << 14) / s5_val;
     { s32 q = ((func_001ACEA0() % 20) << 14) / s5_val;
-      register s32 d __asm__("$4") = 90;
+      s32 d = 90;
       __asm__("" : "+r"(q) : "r"(d));
       s1->w2B34 = q;
     }

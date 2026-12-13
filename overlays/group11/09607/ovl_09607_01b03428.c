@@ -80,21 +80,19 @@ void func_01B03428(void) {
     float baseY;
     s32 i;
     Ovl09607Elem *elem;
-    register float *pdiff __asm__("$22");
+    float *pdiff;
 
     func_01B04E70(-1, 0x11, 0, v0);
     func_01B04E70(-1, 0x37, 0, v1);
 
     pdiff = diff;
-    __asm__("" : "+r"(pdiff));
     VU0_LQC2(1, 0, v0);
     VU0_LQC2(2, 0, v1);
     VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
     VU0_SQC2(1, 0, pdiff);
 
     {
-        register float *p __asm__("$2") = sub->pos;
-        __asm__("" : "+r"(p));
+        float *p = sub->pos;
         VU0_LQC2(1, 0, v1);
         VU0_LQC2(2, 0, pdiff);
         VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
@@ -176,10 +174,9 @@ void func_01B03428(void) {
     }
 
     if (--sub->timer == 0) {
-        register s32 thirty __asm__("$3") = 30;
-        register s32 one __asm__("$2") = 1;
-        register float tx __asm__("$f3") = work->target[0];
-        __asm__("" : "+r"(thirty), "+r"(one), "+f"(tx));
+        s32 thirty = 30;
+        s32 one = 1;
+        float tx = work->target[0];
         sub->state = one;
         sub->timer = thirty;
         diff[0] = (tx - sub->pos[0]) / 29.0f;
@@ -189,20 +186,17 @@ void func_01B03428(void) {
         sub->vel[0] = diff[0] * 2.0f;
         sub->vel[1] = diff[1] * 2.0f;
         {
-            register float dz __asm__("$f1") = diff[2];
-            __asm__("" : "+f"(dz));
+            float dz = diff[2];
             sub->vel[2] = dz * 2.0f;
         }
         sub->vel[3] = 0.0f;
 
         {
-            register float ax __asm__("$f0") = diff[0];
-            __asm__("" : "+f"(ax));
+            float ax = diff[0];
             sub->acc[0] = (ax * -2.0f) / 29.0f;
         }
         {
             register float ay __asm__("$f1") = diff[1];
-            __asm__("" : "+f"(ay));
             sub->acc[1] = (ay * -2.0f) / 29.0f;
         }
         sub->acc[2] = (diff[2] * -2.0f) / 29.0f;

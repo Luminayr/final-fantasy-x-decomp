@@ -67,7 +67,6 @@ void func_01B20038(Arg20038 *a0)
     }
     a2->f3E4 = 1.0f;
     a2->f3E8 = 1.0f;
-    __asm__ volatile("");
     a2->f3F4 = 0;
     a2->f3F8 = 0;
     __asm__ volatile("");

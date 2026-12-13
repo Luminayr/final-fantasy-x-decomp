@@ -46,18 +46,16 @@ void func_01B20968(Arg20968 *arg)
         parent->u18++;
     }
     {
-        register Node20968 *n __asm__("$5") = arg->node;
-        register u32 col __asm__("$3");
-        register u32 w08 __asm__("$6");
-        register u8 *vt __asm__("$2");
+        Node20968 *n = arg->node;
+        u32 col;
+        u32 w08;
+        u8 *vt;
         u32 w0C;
-        __asm__("" : "+r"(arg) : "r"(n));
         col = 0x80800000;
         __asm__("" : "+r"(col) : "r"(n));
         w08 = arg->w08;
         __asm__("" : "+r"(arg) : "r"(w08), "r"(col));
         vt = (u8 *)0x01B20000;
-        __asm__("" : "+r"(vt) : "r"(w08));
         w0C = arg->w0C;
         __asm__("" : "+r"(vt) : "r"(w0C));
         vt -= 0x65C0;
@@ -66,7 +64,6 @@ void func_01B20968(Arg20968 *arg)
         __asm__("" : "+r"(vt) : "r"(col));
         *(void * volatile *)&n->p00 = vt;
         *(volatile u32 *)&node->w24 = col;
-        __asm__("" : "+r"(w08) : "m"(node->w24));
         *(volatile u32 *)&node->w1C = w08;
         __asm__("" : "+r"(w0C) : "m"(node->w1C));
         node->w20 = w0C;

@@ -87,7 +87,7 @@ extern void func_001CDDD8(s32);
 s32 func_01B010A0(void) {
     u8 pad[16];
     s32 t0;
-    register s32 t1 __asm__("$21");
+    s32 t1;
     s32 t2;
     s32 i;
     (void)pad;
@@ -97,9 +97,8 @@ s32 func_01B010A0(void) {
     }
 
     if (D_01D01C00 == 0) {
-        register s32 r __asm__("$2") = func_00294B70(D_01B01A34, 0x40, 0x100);
-        register s32 a1 __asm__("$5") = 0x40;
-        __asm__("" : "+r"(a1) : "r"(r));
+        s32 r = func_00294B70(D_01B01A34, 0x40, 0x100);
+        s32 a1 = 0x40;
         func_00294B70(D_01B01A38, a1, 0x100);
     }
 
@@ -108,9 +107,9 @@ s32 func_01B010A0(void) {
 
     {
         s32 f = D_01D01C00;
-        register u8 *p __asm__("$2") = D_01C01C00;
+        u8 *p = D_01C01C00;
         register u32 d __asm__("$6") = (u32)(f - 0x28);
-        register s32 ok __asm__("$3");
+        s32 ok;
         __asm__("" : "+r"(d) : "r"(p));
         ok = (d < 0x43);
         __asm__("" : "+r"(p) : "r"(ok), "r"(d));

@@ -78,8 +78,7 @@ extern void func_00268610(void *, void *, void *);
 static __inline__ void copy_vec(void *dst, const void *src)
 {
     /* DEBT(FAKE): pin $2 (v0) and $7 (a3) to match PS2 SDK sceVu0CopyVector */
-    /* DEBT(ORDER): empty asm barriers prevent offset folding into lq/sq */
-    register const u128 *sp __asm__("$2") = (const u128 *)src;
+    const u128 *sp = (const u128 *)src;
     u128 *dp = (u128 *)dst;
     register u128 t __asm__("$7");
     __asm__ volatile("" : "+r"(sp) : "r"(dp) : "memory");
@@ -126,10 +125,10 @@ int ovl_09053_pppcalc(OvlList *arg0_in, void *arg1)
             if (!(node->h124 & 1)) {
                 if (node->w114 == 0) {
                     int ret;
-                    /* DEBT(FAKE): pin s2/s1/s3 for post-switch m[1..3] row pointers */
-                    register float *rm1 __asm__("$18");
+                    float *rm1;
+                    /* DEBT(REG): Keep rm2 in $17 to avoid a register copy during setup. */
                     register float *rm2 __asm__("$17");
-                    register float *rm3 __asm__("$19");
+                    float *rm3;
                     if (node->fn104 != 0) {
                         node->fn104(node);
                     }
@@ -149,8 +148,7 @@ int ovl_09053_pppcalc(OvlList *arg0_in, void *arg1)
                         rm1 = m1;
                         {
                             /* DEBT(FAKE): pin $2/$7 and "+r"(rm1) to emit sq a3,0(s2) without reload */
-                            /* DEBT(ORDER): empty asm barriers prevent offset folding into lq/sq */
-                            register const u128 *_sp __asm__("$2") = (const u128 *)node->m80[1];
+                            const u128 *_sp = (const u128 *)node->m80[1];
                             register u128 _t __asm__("$7");
                             __asm__ volatile("" : "+r"(_sp), "+r"(rm1) : : "memory");
                             _t = *(const volatile u128 *)_sp;
@@ -159,7 +157,6 @@ int ovl_09053_pppcalc(OvlList *arg0_in, void *arg1)
                         }
                         /* DEBT(ORDER): empty asm barriers keep move s1,s8 / move s3,s7 before lq/sq and stop CSE into set_m23 */
                         rm2 = m2;
-                        __asm__("" : "+r"(rm2));
                         copy_vec(m2, node->m80[2]);
                         rm3 = m3;
                         __asm__("" : "+r"(rm3));
@@ -189,12 +186,6 @@ int ovl_09053_pppcalc(OvlList *arg0_in, void *arg1)
                     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                     if (!(node->h124 & 0x4000)) {
-                        /* DEBT(ORDER): empty asm inputs preserve arg0/list register priority over m1 */
-                        __asm__("" : : "r"(arg0));
-                        __asm__("" : : "r"(arg0));
-                        __asm__("" : : "r"(arg0));
-                        __asm__("" : : "r"(list));
-                        __asm__("" : : "r"(list));
                         D_006A3924 = arg0;
                         ret = func_00267FA0(node, 48);
                     } else {

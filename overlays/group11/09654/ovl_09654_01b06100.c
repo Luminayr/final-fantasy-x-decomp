@@ -24,13 +24,13 @@ void func_01B06158(void)
 {
     float v[4];
     Vec3_6158 *p;
-    register float x __asm__("$f5");
-    register float y __asm__("$f2");
-    register float z __asm__("$f0");
+    float x;
+    float y;
+    float z;
     register float c1 __asm__("$f3");
     register float y1 __asm__("$f1");
     register float c4 __asm__("$f4");
-    register float y2 __asm__("$f2");
+    float y2;
 
     func_01B06100(v);
     p = g_vec_08e0;

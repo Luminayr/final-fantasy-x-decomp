@@ -24,8 +24,8 @@ void func_01B01510(void)
     *(int *)(w + 0xAE0) = 0;
     w += 0xAE0;
     {
-        register int a1 __asm__("$5") = 0x96;
-        register u8 *a0 __asm__("$4") = w;
+        int a1 = 0x96;
+        u8 *a0 = w;
         __asm__("" : "+r"(a1));
         __asm__("" : "+r"(a0));
         *(int *)(w + 4) = 0x64;

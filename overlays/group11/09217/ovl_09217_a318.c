@@ -63,7 +63,6 @@ void ovl_09217_a318(InitArgsA *args)
         node->p40 = p40;
         if (p44r != 0) {
             register void *p3c __asm__("$2") = p44r->f20;
-            __asm__("" : "+r"(p3c));
             node->p3C = p3c;
             return;
         }

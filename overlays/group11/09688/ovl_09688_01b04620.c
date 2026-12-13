@@ -161,7 +161,6 @@ void func_01B047F0(void)
     {
         register u32 off __asm__("$3") = 0x8000;
         u8 *hi;
-        __asm__("" : "+r"(off));
         hi = (u8 *)g + off;
         it->fC4 = *(float *)(hi + 0x6AD0);
     }

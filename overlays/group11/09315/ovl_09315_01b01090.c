@@ -66,7 +66,7 @@ void func_01B01090(Ovl09315Task *task)
             func_01B04630(D_01B06320, s0, 2, 0, 0, 0, 0.15f);
             {
                 register u_long128 *dst __asm__("$4") = (u_long128 *)((u8 *)elem + 0x110);
-                register u_long128 *src __asm__("$2") = (u_long128 *)((u8 *)elem + 0x30);
+                u_long128 *src = (u_long128 *)((u8 *)elem + 0x30);
                 register u_long128 _t __asm__("$7");
                 __asm__("" : "+r"(dst), "+r"(src));
                 _t = *src;

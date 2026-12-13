@@ -141,10 +141,10 @@ s32 func_01B00980(void) {
 
     {
         Struct6510 *s6510 = &D_01B06510;
-        register u8 cff __asm__("$2") = 0xFF;
-        register s32 dur __asm__("$6");
-        register u8 c80 __asm__("$3");
-        register u8 c48 __asm__("$7");
+        u8 cff = 0xFF;
+        s32 dur;
+        u8 c80;
+        u8 c48;
         register Struct6510 *a0 __asm__("$4");
         __asm__("" : "+r"(s6510), "+r"(cff));
         dur = n + 5;

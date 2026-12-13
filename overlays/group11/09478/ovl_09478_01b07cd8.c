@@ -77,7 +77,7 @@ void func_01B07CD8(int arg0) {
     float m0[4][4];
     float m1[4][4];
     float v80[4];
-    register Ovl9478Work *work __asm__("$23");
+    Ovl9478Work *work;
     Ovl9478Item *item;
     int i;
     void *tex;
@@ -124,7 +124,6 @@ void func_01B07CD8(int arg0) {
                 }
                 {
                     int denom = 30;
-                    __asm__("" : "+r"(denom) : "f"(3.1415927f), "f"(6.2831855f), "f"(-3.1415927f));
                     item->wB4 = (item->wC0 * 128) / denom;
                 }
             }

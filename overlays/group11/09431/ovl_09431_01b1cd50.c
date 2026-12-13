@@ -86,7 +86,6 @@ loop:
             col[2] = 1.0f;
             col[3] = 0.0f;
             t = *(s16 *)&s4->timer;
-            __asm__("" : "+r"(t));
             m1.a = a;
             p->b = col;
             m1.c = t;

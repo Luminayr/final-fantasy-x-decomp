@@ -141,11 +141,10 @@ void func_01B04120(Arg4120 *a0)
             *(u_long128 *)(s7->w24 * 0x30 + D_01B005D8 + 0x20) = D_01B00630[s7->w24];
             {
                 float y = Sg_GetSuimen();
-                register u32 v1 __asm__("$3") = s7->w24;
+                u32 v1 = s7->w24;
                 float c = 0.1f;
                 register u32 b5e0 __asm__("$2");
                 register u32 b5d8 __asm__("$5");
-                __asm__("" : "+r"(v1) : "f"(c));
                 v1 *= 0x30;
                 __asm__("" : "+r"(v1) : : "memory");
                 b5e0 = D_01B005E0;
@@ -158,7 +157,6 @@ void func_01B04120(Arg4120 *a0)
                 __asm__("" : "+r"(b5e0) : : "memory");
                 b5e0 = v1 + b5e0;
                 v1 = v1 + b5d8;
-                __asm__("" : "+r"(v1) : "r"(b5e0));
                 *(float *)(v1 + 0x24) = y;
                 u.s.a0.p00 = (void *)b5e0;
                 func_01B099F8(&u.s.a0);
@@ -166,7 +164,7 @@ void func_01B04120(Arg4120 *a0)
             {
                 int idx = s7->w24;
                 register u_long128 q __asm__("$3") = D_01B006A0[idx];
-                register void *p930 __asm__("$5") = D_01B00930;
+                void *p930 = D_01B00930;
                 __asm__("" : "+r"(q), "+r"(p930));
                 u.p.p04 = D_01B00B58;
                 *(u_long128 *)(idx * 0x30 + D_01B005E0 + 0x20) = q;

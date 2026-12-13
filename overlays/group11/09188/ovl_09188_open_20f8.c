@@ -147,8 +147,7 @@ retry:
     switch (eff->state) {
         case 0:
             {
-                /* DEBT(FAKE): match ee-gcc CSE of constant 1 into s2 across calls */
-                register int one __asm__("$18");
+                int one;
             msg.grp.w00 = &D_01B00930;
             msg.grp.w04 = &D_01B008E8;
             msg.grp.w08 = D_01B00504;

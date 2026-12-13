@@ -55,33 +55,26 @@ state0:
 state1:
     if (o->timer <= 0) {
         register void *ptr __asm__("$8") = g_ptr_1cdc;
-        register void *sub200 __asm__("$4") = o->sub200;
-        register u8 *s0908 __asm__("$3");
+        void *sub200 = o->sub200;
+        u8 *s0908;
         register void **p0 __asm__("$2");
         register void *sub20 __asm__("$6");
-        register u8 *s1cb0 __asm__("$5");
+        u8 *s1cb0;
         register void *c5 __asm__("$7");
-        register void **a0r __asm__("$4");
-        __asm__ volatile("" : "+r"(ptr), "+r"(sub200));
+        void **a0r;
         s0908 = (u8 *)0x01B00000;
         p0 = m0;
         __asm__ volatile("" : "+r"(s0908), "+r"(p0));
         *(void * volatile *)&m0[0] = sub200;
-        __asm__ volatile("" : "+r"(s0908) : "m"(m0[0]));
         s0908 += 0x908;
         sub20 = o->sub20;
-        __asm__ volatile("" : "+r"(s0908), "+r"(sub20));
         *(void * volatile *)&p0[1] = s0908;
         s1cb0 = (u8 *)0x01B10000;
         __asm__ volatile("" : "+r"(s1cb0) : "m"(p0[1]));
         *(void * volatile *)&m0[2] = sub20;
-        __asm__ volatile("" : "+r"(s1cb0) : "m"(m0[2]));
         s1cb0 += 0x1CB0;
-        __asm__ volatile("" : "+r"(s1cb0));
         *(void * volatile *)&m0[3] = ptr;
-        __asm__ volatile("" : : "m"(m0[3]));
         c5 = (void *)5;
-        __asm__ volatile("" : "+r"(c5));
         a0r = p0;
         __asm__ volatile("" : "+r"(a0r));
         *(void * volatile *)&p0[4] = s1cb0;

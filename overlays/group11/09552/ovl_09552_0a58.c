@@ -153,7 +153,7 @@ int ovl_09552_0a58(void)
     int delay;
 
     {
-        register u8 *p4 __asm__("$3") = p + 0x40000;
+        u8 *p4 = p + 0x40000;
         D_01B061B0 = p;
         D_01B061B4 = p4;
     }
@@ -223,7 +223,7 @@ int ovl_09552_0a58(void)
     }
 
     {
-        register int n83 __asm__("$17") = 83;
+        int n83 = 83;
         u8 *res2;
         __asm__("" : "+r"(n83));
         func_01B055B8(&D_01B05C10, 20);
@@ -231,36 +231,28 @@ int ovl_09552_0a58(void)
         {
             Obj5C10 *c = &D_01B05C10;
             register u16 h __asm__("$6") = *(volatile u16 *)&c->h2C;
-            register Obj5B70 *b __asm__("$2");
-            register float f2 __asm__("$f2");
-            register float f1 __asm__("$f1");
+            Obj5B70 *b;
+            float f2;
+            float f1;
             register float f0 __asm__("$f0");
-            register u8 c128 __asm__("$3");
+            u8 c128;
             register u8 c72 __asm__("$7");
             register Obj5B70 *a0b __asm__("$4");
-            register int c20 __asm__("$5");
+            int c20;
             __asm__ volatile("" : "+r"(h));
             b = &D_01B05B70;
             f2 = 1.0f;
-            __asm__ volatile("" : "+r"(b), "+f"(f2));
             f1 = 0.5f;
-            __asm__ volatile("" : "+f"(f1));
             h |= 3;
-            __asm__ volatile("" : "+r"(h));
             f0 = 3.0f;
-            __asm__ volatile("" : "+f"(f0));
             c128 = 128;
-            __asm__ volatile("" : "+r"(c128));
             *(volatile s32 *)&c->w24 = n83;
-            __asm__ volatile("");
             c72 = 72;
             __asm__ volatile("" : "+r"(c72));
             *(volatile float *)&c->f08 = f1;
-            __asm__ volatile("");
             a0b = b;
             __asm__ volatile("" : "+r"(a0b));
             *(volatile float *)&c->f10 = f0;
-            __asm__ volatile("");
             c20 = 20;
             __asm__ volatile("" : "+r"(c20));
             *(volatile float *)&c->f14 = f2;

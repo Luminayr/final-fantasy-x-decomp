@@ -21,8 +21,7 @@ void func_01B08448(void)
     float matrix[4][4];
     float relative[4], world[4], rotation[4], displacement[4];
     u8 *state = D_01B102F0;
-    /* DEBT(REG): Keep center in $20 for the assignment from (u_long128 *)(state + 0xCA0). */
-    register u_long128 *center __asm__("$20");
+    u_long128 *center;
     /* DEBT(REG): Keep near in $22 for the assignment from (u_long128 *)(state + 0xCB0). */
     register u_long128 *near __asm__("$22");
     /* DEBT(REG): Keep far in $21 for the assignment from (u_long128 *)(state + 0xC70). */

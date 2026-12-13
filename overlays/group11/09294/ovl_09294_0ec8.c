@@ -77,9 +77,9 @@ void ovl_09294_0ec8(Arg0EC8 *arg)
     float v10[4];
     float v20[4];
     float v30[4];
-    register s32 i __asm__("$17");
+    s32 i;
     float ang;
-    register float f10 __asm__("$f23");
+    float f10;
 
     if (arg->wA4 >= 19) {
         return;
@@ -125,12 +125,10 @@ void ovl_09294_0ec8(Arg0EC8 *arg)
     }
 
     {
-        register float f1 __asm__("$f20") = 1.0f;
+        float f1 = 1.0f;
         register float f2 __asm__("$f21");
         register s32 six __asm__("$21");
-        __asm__ volatile("" : "+f"(f1));
         i = 0;
-        __asm__ volatile("" : "+r"(i));
         f2 = 2.0f;
         __asm__ volatile("" : "+f"(f2));
         six = 6;
@@ -170,7 +168,7 @@ void ovl_09294_0ec8(Arg0EC8 *arg)
         } while (i < 4);
 
         {
-            register float f2_b __asm__("$f20") = f2;
+            float f2_b = f2;
             register float f1_b __asm__("$f22") = 1.0f;
             register float f10_b __asm__("$f21") = f10;
             register s32 six3 __asm__("$21");
@@ -192,7 +190,7 @@ void ovl_09294_0ec8(Arg0EC8 *arg)
                 func_01B054C0(p, func_002B49A0(D_01B0D2E0, 9, 2));
                 {
                     register float x10 __asm__("$f1") = v10[0];
-                    register float f4 __asm__("$f2") = 4.0f;
+                    float f4 = 4.0f;
                     __asm__("" : "+f"(f4) : "r"(p));
                     p->f10 = x10;
                     p->f14 = v00[1] - f4;

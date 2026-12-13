@@ -44,18 +44,18 @@ static inline void copy_vec_v1(void *dst, void *src)
 
 void func_01B02A40(void)
 {
-    register State9474 *s __asm__("$19") = D_01B0A480;
-    register u8 *pA2F8 __asm__("$16") = D_01B0A2F8;
+    State9474 *s = D_01B0A480;
+    u8 *pA2F8 = D_01B0A2F8;
     Sub9474 *sub;
-    register float *vCD0 __asm__("$17") = s->vCD0;
+    float *vCD0 = s->vCD0;
     int i;
 
     sub = &s->sub1;
     func_01B060D0(pA2F8, sub, 1, 0, 0, 0, 0.01f);
     copy_vec(sub->vD0, vCD0);
     {
-        register float f0 __asm__("$f0") = sub->vD0[1];
-        register float f1 __asm__("$f1") = s->fEC8;
+        float f0 = sub->vD0[1];
+        float f1 = s->fEC8;
         f0 -= 3000.0f;
         *(volatile float *)&sub->fC4 = f1;
         *(volatile float *)&sub->vD0[1] = f0;
@@ -66,20 +66,19 @@ void func_01B02A40(void)
     func_01B060D0(pA2F8, sub, 0, 0, 0, 0, 0.02f);
     copy_vec_v1(sub->vD0, vCD0);
     {
-        register float f0 __asm__("$f0") = sub->vD0[1];
-        register float f1 __asm__("$f1") = ((State9474 *)sub)->fEC8;
+        float f0 = sub->vD0[1];
+        float f1 = ((State9474 *)sub)->fEC8;
         f0 -= 3000.0f;
         *(volatile float *)&sub->fC4 = f1;
         *(volatile float *)&sub->vD0[1] = f0;
     }
 
     sub = &((State9474 *)sub)->sub2;
-    __asm__("" : "+r"(sub));
     func_01B060D0(pA2F8, sub, 7, 80, 0, 0, 0.005f);
     copy_vec_v1(sub->vD0, vCD0);
     {
-        register float f0 __asm__("$f0") = sub->vD0[1];
-        register float f1 __asm__("$f1") = 10.0f;
+        float f0 = sub->vD0[1];
+        float f1 = 10.0f;
         f0 += f1;
         *(volatile float *)&sub->vD0[1] = f0;
         f0 -= 3000.0f;

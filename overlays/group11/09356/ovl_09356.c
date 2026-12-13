@@ -60,7 +60,7 @@ void func_01B01148(W3Task *t);
 
 void func_01B005F8(W3Task *t)
 {
-    register int c __asm__("$10");
+    int c;
     float z = 0;
 
     c = D_00313CB0.targets[0];

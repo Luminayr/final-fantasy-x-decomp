@@ -93,7 +93,7 @@ void ovl_09222_1f00(Arg8 *ctx)
     case 1:
         {
             void **p = u.m30;
-            register u8 *u670 __asm__("$17") = w->u670;
+            u8 *u670 = w->u670;
             register u8 *d7f8 __asm__("$18") = D_01B007F8;
             u8 *u6a0;
             u8 *u6d0;
@@ -114,9 +114,9 @@ void ovl_09222_1f00(Arg8 *ctx)
 
             {
                 register Data880 *d880 __asm__("$5") = &D_01B00880;
-                register u8 *d5d0 __asm__("$6") = D_01B005D0;
+                u8 *d5d0 = D_01B005D0;
                 register u8 *dc70 __asm__("$7") = D_01B00C70;
-                register void **p2 __asm__("$3") = u.s40.m40;
+                void **p2 = u.s40.m40;
                 w->w6C0 = d880->w20;
                 u.s40.m40[3] = u670;
                 {
@@ -135,7 +135,7 @@ void ovl_09222_1f00(Arg8 *ctx)
 
             {
                 register void *fc __asm__("$6") = D_01B0F6FC;
-                register u8 *u570 __asm__("$3");
+                u8 *u570;
                 register u8 *f6d0 __asm__("$5");
                 p[1] = D_01B00818;
                 u570 = w->u570;
@@ -149,7 +149,7 @@ void ovl_09222_1f00(Arg8 *ctx)
             }
 
             {
-                register s32 d410 __asm__("$6") = D_01B00410;
+                s32 d410 = D_01B00410;
                 register u8 *b20 __asm__("$3") = D_01B00B20;
                 register s32 one __asm__("$5") = 1;
                 register u8 *e50 __asm__("$17") = D_01B00E50;

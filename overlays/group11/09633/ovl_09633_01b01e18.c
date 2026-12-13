@@ -508,10 +508,10 @@ void func_01B02C48(void)
 void func_01B02E40(void)
 {
     float v[3][4];
-    register Ovl09633Work *w __asm__("$3") = D_01B0A270;
+    Ovl09633Work *w = D_01B0A270;
     register float *dp __asm__("$4") = D_01B007C0;
-    register float *v1 __asm__("$12") = v[1];
-    register float *p1950 __asm__("$11") = w->q1950;
+    float *v1 = v[1];
+    float *p1950 = w->q1950;
     register float *p1970 __asm__("$9") = w->q1970;
     register float *p1990 __asm__("$10") = w->q1990;
     register float *v2 __asm__("$8") = v[2];

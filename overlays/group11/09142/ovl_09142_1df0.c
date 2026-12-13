@@ -44,7 +44,7 @@ s32 func_01B01DF0(Obj1DF0 *a0)
     float m1[16];
     float v80[4];
     float v90[4];
-    register TtCfg *cfg __asm__("$6") = D_01B00874;
+    TtCfg *cfg = D_01B00874;
     int *w10 = cfg->w10;
 
     *(volatile void **)&D_006A3924 = D_01B00878;
@@ -53,7 +53,7 @@ s32 func_01B01DF0(Obj1DF0 *a0)
     *(volatile float *)&a0->scale[3] = 1.0f;
     *(volatile float *)&a0->pos[3] = 1.0f;
     {
-        register void *p __asm__("$4") = D_01B00B34;
+        void *p = D_01B00B34;
         register s32 one __asm__("$2") = 1;
         float sc = 0.04f;
         a0->rot[3] = one;

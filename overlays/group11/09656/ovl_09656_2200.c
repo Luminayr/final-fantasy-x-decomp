@@ -175,7 +175,7 @@ void func_01B02200(void)
 
     sub->s7A0--;
     if (sub->s7A0 == 0) {
-        register s32 c1e __asm__("$3") = 0x1E;
+        s32 c1e = 0x1E;
         sub->s7A4 = 1;
         sub->s7A0 = c1e;
         v60[0] = (g->vC60[0] - sub->v760[0]) / 29.0f;
@@ -184,16 +184,16 @@ void func_01B02200(void)
         sub->v6C0[0] = v60[0] + v60[0];
         sub->v6C0[1] = v60[1] + v60[1];
         {
-            register float vz __asm__("$f1") = v60[2];
+            float vz = v60[2];
             sub->v6C0[2] = vz + vz;
         }
         sub->v6C0[3] = 0.0f;
         {
-            register float vx __asm__("$f0") = v60[0];
+            float vx = v60[0];
             sub->v6D0[0] = (vx * -2.0f) / 29.0f;
         }
         {
-            register float vy __asm__("$f1") = v60[1];
+            float vy = v60[1];
             sub->v6D0[1] = (vy * -2.0f) / 29.0f;
         }
         {

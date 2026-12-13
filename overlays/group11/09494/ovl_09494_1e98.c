@@ -34,13 +34,12 @@ void func_01B01E98(void)
     if (s3->w1F1C != -1) {
         register void *t __asm__("$16") = func_01B04DF0(s3->w1F1C);
         register int a1 __asm__("$5") = 0;
-        register u8 b21 __asm__("$2");
-        register void *a0 __asm__("$4");
+        u8 b21;
+        void *a0;
         __asm__("" : "+r"(t), "+r"(a1));
         b21 = 0x21;
         __asm__("" : "+r"(b21));
         a0 = t;
-        __asm__("" : "+r"(a0) : "r"(b21));
         s1->b16 = b21;
         __asm__("" : "+r"(t) : : "memory");
         s2 = t;

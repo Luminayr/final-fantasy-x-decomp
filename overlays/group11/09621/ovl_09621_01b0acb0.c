@@ -20,7 +20,6 @@ void ovl_09621_01b0acb0(char **a0)
     func_01B0B138(arg);
     p = *a0;
     v1 = vec1;
-    __asm__("" : "+r"(v1));
     src = p + 0x80;
     VU0_OP("vaddw.xyz $vf31, $vf0, $vf0w");
     VU0_OP("vmove.w $vf31, $vf0");

@@ -73,10 +73,9 @@ int func_01B01FD0(void *a0)
     func_00267A68(&D_01B008A8, D_01B008A0, D_01B00884, 0x100000);
     {
         Obj8A0 *p = D_01B008A0;
-        register u32 c __asm__("$8") = p->s14.c;
-        register u32 a __asm__("$7") = p->s14.a;
+        u32 c = p->s14.c;
+        u32 a = p->s14.a;
         register u32 b __asm__("$3");
-        __asm__("" : "+r"(c), "+r"(a) : : "memory");
         b = p->s14.b;
         D_01B008A8.s20.c = c;
         D_01B008A8.s20.a = a;

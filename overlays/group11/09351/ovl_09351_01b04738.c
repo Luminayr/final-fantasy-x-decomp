@@ -242,7 +242,7 @@ void func_01B049F8(void)
 
     sub->s7A0--;
     if (sub->s7A0 == 0) {
-        register s32 c1e __asm__("$3") = 0x1E;
+        s32 c1e = 0x1E;
         sub->s7A4 = 1;
         sub->s7A0 = c1e;
         v60[0] = (g->vC60[0] - sub->v760[0]) / 29.0f;

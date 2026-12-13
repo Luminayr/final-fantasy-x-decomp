@@ -152,7 +152,7 @@ extern void func_01B03EF8(int, int);
 
 static __inline__ void copy_vec(void *dst, const void *src)
 {
-    register u_long128 *dp __asm__("$3") = (u_long128 *)dst;
+    u_long128 *dp = (u_long128 *)dst;
     register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
     register u_long128 t __asm__("$7");
     __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");
@@ -265,7 +265,6 @@ void func_01B02730(void)
     s0->slots[0].pos.v.y -= 1.5f;
     s0->slots[0].fC4 = s0->fD14;
     zero = 0.0f;
-    __asm__("" : "+f"(zero));
     v3[2] = zero;
     v3[1] = zero;
     v3[0] = zero;

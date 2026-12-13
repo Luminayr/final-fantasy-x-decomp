@@ -59,18 +59,15 @@ void ovl_09556_01b04e70(Obj4E70 *o, void *a1)
     func_01B0B7B0(m);
     {
         float f = 300.0f;
-        register void *sub20 __asm__("$2");
+        void *sub20;
         register void **p1r __asm__("$3");
-        __asm__ volatile("" : "+f"(f));
         sub20 = o->sub20;
-        __asm__ volatile("" : "+r"(sub20) :: "memory");
         *(volatile float *)&o->v1C0[2] = 1.0f;
         p1r = m + 4;
         __asm__ volatile("" : "+r"(p1r) : "m"(o->v1C0[0]));
         *(volatile float *)&o->v1C0[0] = 1.0f;
         {
-            register void **a0r __asm__("$4") = p1r;
-            __asm__ volatile("" : "+r"(a0r));
+            void **a0r = p1r;
             *(volatile float *)&o->v1C0[1] = 1.0f;
             *(volatile float *)&o->v1C0[3] = f;
             *(void * volatile *)&m[4] = sub20;

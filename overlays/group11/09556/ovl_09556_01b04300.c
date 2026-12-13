@@ -68,7 +68,6 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
         register void **msg;
         register void **arg;
         register float fade;
-        __asm__ volatile("" : "+f"(scale), "+f"(alpha));
         o->v1D0[0] = 1.0f;
         sub30 = o->sub30;
         __asm__ volatile("" : "+r"(sub30));
@@ -79,7 +78,6 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
         *(float volatile *)&o->v1D0[3] = alpha;
         *(void * volatile *)&m[4] = sub30;
         arg = msg;
-        __asm__("" : "+r"(arg));
         fade = 1.0f - scale;
         msg[1] = g_sym_08e8;
         m[6] = a1;

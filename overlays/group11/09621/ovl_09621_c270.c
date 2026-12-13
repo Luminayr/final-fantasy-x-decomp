@@ -72,8 +72,8 @@ void func_01B0C270(ArgC270 *arg) {
     *(float *)((u8 *)s0 + 0x6C) = func_001AA038();
 
     {
-        register int a1 __asm__("$5") = 0;
-        register s32 a0 __asm__("$4") = *(s32 *)((u8 *)s0 + 0x134);
+        int a1 = 0;
+        s32 a0 = *(s32 *)((u8 *)s0 + 0x134);
         int r;
         f = arg->f8;
         __asm__("" : "+r"(a1), "+r"(a0), "+f"(f) : : "memory");

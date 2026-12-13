@@ -62,13 +62,10 @@ void func_01B06038(void)
                 u8 *shape;
                 void *packet;
                 int offset;
-                /* DEBT(REG): Keep out in $5 for the func_002CD590 operands. */
-                register ShapeDraw *out __asm__("$5") = &draw;
+                ShapeDraw *out = &draw;
                 index = sprite->frame;
                 /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to color. */
                 color = *(volatile u32 *)&sprite->color;
-                /* DEBT(ORDER): Keep out live across this point. */
-                __asm__ volatile("" : "+r"(out));
                 draw.color = color;
                 shape = sprite->shape;
                 frame = (Frame *)(shape + (0x10 + index * 8));

@@ -21,14 +21,14 @@ void func_01B00E10(W3Task *t)
     float p[4];
     float tmp[4];
     float x;
-    register float y __asm__("$f0");
-    register float d __asm__("$f5");
-    register float e __asm__("$f0");
-    register float a __asm__("$f1");
+    float y;
+    float d;
+    float e;
+    float a;
     register float g __asm__("$f2");
     register float dy __asm__("$f3");
     register float old __asm__("$f2");
-    register int i __asm__("$4");
+    int i;
     int n;
     register int v __asm__("$7");
 
@@ -86,7 +86,7 @@ void func_01B00E10(W3Task *t)
     o->pos_w = 0;
     i++;
     {
-        register int lim __asm__("$2") = D_01B01394;
+        int lim = D_01B01394;
         if (i >= lim) {
             t->flags |= 4;
         } else {

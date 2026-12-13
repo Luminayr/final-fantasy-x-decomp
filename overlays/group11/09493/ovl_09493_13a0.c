@@ -28,7 +28,7 @@ extern float func_01B06020(float, float);
 
 void ovl_09493_13a0(OvlArg *arg)
 {
-    register OvlWork *s2 __asm__("$18") = D_01B08E28;
+    OvlWork *s2 = D_01B08E28;
     float t;
     int i;
     float ang;

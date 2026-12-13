@@ -100,9 +100,9 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         float *v20;
         register float inv1024 __asm__("$f6");
         float s0_u, t0_v, s1_u, t1_v;
-        register float *pos3d __asm__("$6");
+        float *pos3d;
         register float *pproj __asm__("$11");
-        register s32 *pxy __asm__("$7");
+        s32 *pxy;
 
         func_002DCE38(mat, D_01B00AC0, (float (*)[4])(s2->p74 + 0xA0));
         v20 = s2->v20;
@@ -217,11 +217,10 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
     }
 
     if (s2->flags & 2) {
-        register float *v30 __asm__("$3") = s2->v30;
+        float *v30 = s2->v30;
         register float *v50 __asm__("$2") = s2->v50;
-        register float f60 __asm__("$f1");
+        float f60;
         float f64;
-        __asm__ volatile("" : "+r"(v30), "+r"(v50));
         VU0_LQC2(31, 0x0, s2->v20);
         VU0_LQC2(30, 0x0, v30);
         VU0_LQC2(29, 0x0, v50);
@@ -233,15 +232,14 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
         f64 = s2->f64;
         s2->f60 = f60 + (f64 - f60) * s2->f58;
     } else {
-        register float t __asm__("$f0") = s2->v50[1];
+        float t = s2->v50[1];
         if (t >= 1.0f) {
         set_v30:
             VU0_LQC2(31, 0x0, s2->v30);
             VU0_SQC2(31, 0x0, s2->v20);
         } else {
-            register float *v40 __asm__("$3") = s2->v40;
+            float *v40 = s2->v40;
             register float *v50 __asm__("$2") = s2->v50;
-            __asm__ volatile("" : "+r"(v40), "+r"(v50));
             VU0_LQC2(31, 0x0, s2->v20);
             VU0_LQC2(30, 0x0, v40);
             VU0_LQC2(29, 0x0, v50);

@@ -20,7 +20,7 @@ void func_01B01D20(void) {
     float v0[4];
     float v1[4];
     float v2[4];
-    register u8 *s __asm__("$16") = D_01B093A8;
+    u8 *s = D_01B093A8;
     register u8 *p1900 __asm__("$20") = s + 0x1900;
 
     copy_vec(s + 0xD0, p1900);

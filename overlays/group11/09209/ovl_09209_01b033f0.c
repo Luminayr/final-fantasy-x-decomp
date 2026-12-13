@@ -35,9 +35,9 @@ void ovl_09209_01b033f0(void)
 
     func_01B07648(D_01B0BC30, obj, 2, 0, 0, 0, 0.11f);
     {
-        register void (*fn)(void) __asm__("$3") = func_01B033E8;
-        register s32 v80 __asm__("$7") = 0x50;
-        register s32 v20 __asm__("$8") = 0x14;
+        void (*fn)(void) = func_01B033E8;
+        s32 v80 = 0x50;
+        s32 v20 = 0x14;
         cur = &s->items[s->idx];
         obj->fn104 = fn;
         obj->fC4 = *(volatile float *)&s->f6278;

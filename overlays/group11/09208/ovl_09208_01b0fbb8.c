@@ -47,8 +47,7 @@ int func_01B0FBB8(void)
     func_01B0C3A8();
 
     {
-        register u32 t __asm__("$5") = (u8)++D_01B00CEC;
-        __asm__("" : "+r"(t));
+        u32 t = (u8)++D_01B00CEC;
         ctx.node = D_01B00AB0;
         ctx.tick = t;
         func_01B19038(&ctx);

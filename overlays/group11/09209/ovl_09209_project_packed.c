@@ -4,12 +4,9 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
     /* DEBT(REG): retail compares the hardware zero register as its first operand. */
     /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
     register int zero __asm__("$0");
-    /* DEBT(REG): Keep n in $2 for the MIPS_ADDI operands. */
-    register int n __asm__("$2") = count;
+    int n = count;
     /* DEBT(REG): Keep one in $10 for the MMI_OP3V operands. */
     register int one __asm__("$10") = 1;
-    /* DEBT(ORDER): Keep n live across this point. */
-    __asm__("" : "+r"(n));
     do {
         /* DEBT(REG): Keep x in $7 for the assignment from src[0]. */
         register int x __asm__("$7");

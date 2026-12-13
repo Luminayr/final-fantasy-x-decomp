@@ -51,8 +51,8 @@ extern void func_00173650(int *);
 void func_01B01FA8(void)
 {
     int arr[4];
-    register OvlState *s __asm__("$16") = D_01B096A0;
-    register Sub980 *sub __asm__("$17") = &s->sub980;
+    OvlState *s = D_01B096A0;
+    Sub980 *sub = &s->sub980;
     SubC20 *c20;
 
     func_01B05330(D_01B09558, sub, 8, 0, 0, 0, 0.01f);

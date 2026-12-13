@@ -43,9 +43,9 @@ void ovl_09424_12b0(u8 *a0)
 
 void ovl_09424_12e8(void)
 {
-    register Obj8250 *o1 __asm__("$2") = &D_01B08250;
-    register s32 c16 __asm__("$6") = 16;
-    register Obj8270 *o2 __asm__("$4");
+    Obj8250 *o1 = &D_01B08250;
+    s32 c16 = 16;
+    Obj8270 *o2;
     register s32 c10 __asm__("$3");
     register s32 c80 __asm__("$5");
     float f0;
@@ -54,14 +54,12 @@ void ovl_09424_12e8(void)
     o2 = &D_01B08270;
     __asm__ volatile("" : "+r"(o2));
     f0 = 0.1f;
-    __asm__ volatile("" : "+f"(f0));
     c10 = 10;
     __asm__ volatile("" : "+r"(c10));
     *(volatile s32 *)&o1->w10 = c16;
     *(volatile s32 *)&o2->w28 = c10;
     __asm__ volatile("" : : "r"(c10));
     c80 = 80;
-    __asm__ volatile("" : "+r"(c80));
     *(volatile s32 *)&o1->w04 = c80;
     *(volatile float *)&o2->f20 = f0;
     *(volatile s32 *)&o1->w08 = 0;

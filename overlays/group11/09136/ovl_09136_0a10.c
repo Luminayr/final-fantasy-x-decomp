@@ -94,10 +94,10 @@ int ovl_09136_0a10(void)
         copy_vec(&s1->vD0, &pos);
         {
             float y = fn_ovl_1678(0) - 0.5f;
-            register void **tbl __asm__("$2") = g_tbl_450;
-            register void *fn __asm__("$3") = fn_ovl_0d78;
-            register float f12 __asm__("$f12");
-            register float f13 __asm__("$f13");
+            void **tbl = g_tbl_450;
+            void *fn = fn_ovl_0d78;
+            float f12;
+            float f13;
             s1->fC4 = f20;
             __asm__("" : "+r"(tbl), "+r"(fn), "+f"(y) : : "memory");
             f12 = 0.94f;
@@ -118,11 +118,10 @@ int ovl_09136_0a10(void)
         s0 = s3 + 0x140000;
         fn_ovl_32d0(s0, g_res_data, g_tbl_5a0);
         {
-            register float f0 __asm__("$f12") = 0.0f;
-            register float f13 __asm__("$f13");
-            register void **tbl __asm__("$2");
-            register void *fn __asm__("$3");
-            __asm__("" : "+f"(f0));
+            float f0 = 0.0f;
+            float f13;
+            void **tbl;
+            void *fn;
             tbl = g_tbl_4d8;
             fn = fn_ovl_0df0;
             __asm__("" : "+r"(tbl), "+r"(fn) : "f"(f0));

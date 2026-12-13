@@ -62,7 +62,6 @@ int func_01B01000(void)
     {
         void *h = MsGetChrHandle(0x1E);
         w = &D_01B08948;
-        __asm__("" : "+r"(w) : "r"(h));
         D_01B00A90.w04 = 2;
         D_01B00A90.pBC = h;
     }

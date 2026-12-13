@@ -99,9 +99,9 @@ void ovl_09315_01b00c28(void *arg0) {
     e = &w->elems[w->w1F48];
     {
         Ovl09315Sub *sub = &e->sub170;
-        register float f15 __asm__("$f1");
-        register s32 v16 __asm__("$2");
-        register float f07 __asm__("$f0");
+        float f15;
+        s32 v16;
+        float f07;
         func_01B01298(sub, tex);
         f15 = 1.5f;
         __asm__("" : "+f"(f15));
@@ -184,8 +184,8 @@ void ovl_09315_01b00c28(void *arg0) {
     w->w1F44 = (func_002EFD78() % 6) + 1;
     if (w->w1F48 <= 0) {
         Ovl09315S0 *s0 = &D_01B06490;
-        register u8 *b1f00 __asm__("$17");
-        register float *v __asm__("$18");
+        u8 *b1f00;
+        float *v;
         func_01B04630(D_01B06320, s0, 1, 0x23, 0, D_01B04BD0, 0.18f);
         b1f00 = w->b1F00;
         v = w->v1EC0;
@@ -198,14 +198,12 @@ void ovl_09315_01b00c28(void *arg0) {
         s0->fC4 = w->f1F40;
         func_01B03DB8(b1f00, D_01B0BCC0, D_01B004C8);
         {
-            register float f05 __asm__("$f12") = 0.5f;
-            register float f10 __asm__("$f13");
+            float f05 = 0.5f;
+            float f10;
             __asm__ volatile("" : "+f"(f05));
             f10 = 1.0f;
-            __asm__ volatile("" : "+f"(f10) : "f"(f05));
             __asm__ volatile("" : "+r"(b1f00) : "f"(f10));
             s0->p110 = b1f00;
-            __asm__ volatile("" : "+r"(v) : "m"(s0->p110));
             func_01B060B0(v, 16, 60, f05, f10);
         }
         w->w1F4C = 1;

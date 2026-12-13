@@ -76,7 +76,7 @@ void ovl_09209_01b021a8(void)
         register float *pv1 __asm__("$18") = v1;
         register u8 *p9d0 __asm__("$19") = w->f9D0;
         register u8 *p980 __asm__("$16") = w->f980;
-        register float *p9f0 __asm__("$21") = w->f9F0;
+        float *p9f0 = w->f9F0;
 
         MMI_COPY_LQ_A3(p9e0, v0);
         MMI_COPY_SQ_A3(p9e0);

@@ -62,7 +62,7 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
     func_01B0DA78(u.c);
 
     {
-        register u8 *s0 __asm__("$16") = D_01B00AF8;
+        u8 *s0 = D_01B00AF8;
         u.c[0] = sub120;
         u.c[1] = s0;
         func_01B093D8(u.c);
@@ -74,12 +74,12 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
         func_01B093D8(u.c);
 
         {
-            register float f0 __asm__("$f0") = f12 * 0.56f;
+            float f0 = f12 * 0.56f;
             register float f1 __asm__("$f1") = 1.0f;
-            register void **v0 __asm__("$2") = u.s.c4;
-            register u8 *d8a0 __asm__("$3") = D_01B008A0;
+            void **v0 = u.s.c4;
+            u8 *d8a0 = D_01B008A0;
             register u8 *d8d0 __asm__("$17");
-            register void *ca0 __asm__("$4");
+            void *ca0;
             *(void *volatile *)&u.s.c4[0] = sub180;
             __asm__("" : "+f"(f1) : "f"(f0));
             w->scale170[2] = f1;

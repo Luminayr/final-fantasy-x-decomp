@@ -42,14 +42,10 @@ void func_01B100E8(CenterCommand *cmd)
     /* DEBT(REG): EE places the three vectors at the bottom of the stack frame. */
     /* DEBT(REG): Keep frame in $29 for the assignment from &buffers. */
     register CenterFrame *frame __asm__("$29");
-    /* DEBT(REG): Keep command in $19 for the func_002DD038 operands. */
-    register CenterCommand *command __asm__("$19") = cmd;
-    /* DEBT(REG): Keep group in $18 for the test (group->flags & 8). */
-    register TargetGroup *group __asm__("$18") = command->group;
-    /* DEBT(REG): Keep i in $17 for the assignment from 0. */
-    register int i __asm__("$17");
-    /* DEBT(REG): Keep result in $4 for the func_002DD038 operands. */
-    register float *result __asm__("$4");
+    CenterCommand *command = cmd;
+    TargetGroup *group = command->group;
+    int i;
+    float *result;
     float inverseCount;
 
     /* DEBT(ORDER): Keep command live across this point. */
@@ -70,8 +66,6 @@ void func_01B100E8(CenterCommand *cmd)
         for (; i < group->count; i++) {
             /* DEBT(REG): Keep current in $29 for the func_01B13A60 operands. */
             register CenterFrame *current __asm__("$29") = &buffers;
-            /* DEBT(ORDER): Keep current live across this point. */
-            __asm__("" : "+r"(current));
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */
                 /* DEBT(REG): Keep stride in $2 for the assignment to offset. */
@@ -89,8 +83,6 @@ void func_01B100E8(CenterCommand *cmd)
                 /* DEBT(ORDER): Keep current live across this point with offset available. */
                 __asm__("" : "+r"(current) : "r"(offset));
                 entry = (TargetGroup *)((unsigned)offset + (unsigned)group);
-                /* DEBT(ORDER): Keep entry live across this point. */
-                __asm__("" : "+r"(entry));
                 buffers.query.target = entry->targets;
             }
             func_01B13A60(&current->query);

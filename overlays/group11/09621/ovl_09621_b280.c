@@ -54,10 +54,10 @@ void func_01B0B280(ArgB280 *a0) {
     }
 
     {
-        register void *a3 __asm__("$7") = a0->unk0C;
-        register void *a2 __asm__("$6") = a0->unk10;
-        register void *a1 __asm__("$5") = a0->unk08;
-        register void *v1 __asm__("$3");
+        void *a3 = a0->unk0C;
+        void *a2 = a0->unk10;
+        void *a1 = a0->unk08;
+        void *v1;
         u8 *s0 = s1 + 0x60;
         *(volatile u8 *)(s1 + 0x14C) = 0;
         *(volatile u8 *)(s1 + 0x14D) = 0;

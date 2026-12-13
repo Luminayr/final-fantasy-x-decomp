@@ -87,18 +87,18 @@ void func_002B5978(void *p40, void *p90, float f);
 void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 {
     register S0fb8Obj *obj __asm__("$18") = obj_arg;
-    register S0fb8Ctx *ctx __asm__("$23") = ctx_arg;
-    register S0fb8Node *node __asm__("$19");
-    register S0fb8SubA8 *sub __asm__("$21");
+    S0fb8Ctx *ctx = ctx_arg;
+    S0fb8Node *node;
+    S0fb8SubA8 *sub;
     register S0fb8Node *tmp __asm__("$17");
-    register S0fb8Curve *curve __asm__("$17");
+    S0fb8Curve *curve;
     s32 count;
     float step;
     float t;
-    register s32 i __asm__("$20");
-    register float (*pts)[4] __asm__("$16");
+    s32 i;
+    float (*pts)[4];
     register void *matC0 __asm__("$22");
-    register S0fb8Node *node2 __asm__("$17");
+    S0fb8Node *node2;
     void *p40;
     S0fb8Res *res;
     void *mtx_ret;
@@ -140,39 +140,32 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 
     i = 0;
     {
-        register u32 b1e __asm__("$2") = node->b1E;
-        register u8 *p __asm__("$2") = (u8 *)ctx + (b1e << 2);
-        __asm__("" : "+r"(p));
+        u32 b1e = node->b1E;
+        u8 *p = (u8 *)ctx + (b1e << 2);
         res = func_002B49A0(*(void **)(p + 0x60), 4, sub->h02);
     }
     {
-        register void *res_r __asm__("$2") = res;
-        register s32 h10 __asm__("$4") = ((S0fb8Res *)res_r)->h10;
-        register u16 c128 __asm__("$3") = 128;
+        void *res_r = res;
+        s32 h10 = ((S0fb8Res *)res_r)->h10;
+        u16 c128 = 128;
         register void *m40_init __asm__("$6");
-        register void *rd __asm__("$4");
-        __asm__("" : "+r"(h10), "+r"(c128));
+        void *rd;
         obj->h02 = c128;
-        __asm__ volatile("" : : : "memory");
         m40_init = obj->mat40;
-        __asm__ volatile("" : "+r"(m40_init));
         rd = (void *)((u32)h10 + (u32)res_r);
-        __asm__("" : "+r"(rd));
         res_data = rd;
         {
-            register void *a1_tmp __asm__("$5") = node;
-            register void *a0_tmp __asm__("$4");
+            void *a1_tmp = node;
+            void *a0_tmp;
             __asm__ volatile("" : "+r"(a1_tmp));
             a0_tmp = obj;
             __asm__ volatile("" : "+r"(a0_tmp));
             {
-                register u32 uc8 __asm__("$2") = node->uC8;
-                register void *p54 __asm__("$3") = ctx->p54;
-                __asm__ volatile("" : "+r"(uc8), "+r"(p54));
+                u32 uc8 = node->uC8;
+                void *p54 = ctx->p54;
                 obj->u08 = 0;
                 __asm__ volatile("" : : : "memory");
                 obj->u04 = uc8;
-                __asm__ volatile("" : : : "memory");
                 obj->p10 = m40_init;
                 __asm__ volatile("" : : : "memory");
                 obj->p14 = p54;
@@ -205,31 +198,27 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
             }
 
             {
-                register u32 *m80 __asm__("$4") = (u32 *)obj->mat80;
-                register float sc __asm__("$f1") = node->f3C;
-                register float c4096 __asm__("$f0") = (1.0f / 4096.0f);
-                register u32 sc_bits __asm__("$3");
+                u32 *m80 = (u32 *)obj->mat80;
+                float sc = node->f3C;
+                float c4096 = (1.0f / 4096.0f);
+                u32 sc_bits;
                 register u32 one_bits __asm__("$2");
                 __asm__ volatile("" : "+r"(m80), "+f"(sc), "+f"(c4096));
                 sc *= c4096;
                 MIPS_MFC1(sc_bits, sc);
                 one_bits = 0x3F800000;
-                __asm__ volatile("" : "+r"(one_bits));
                 MMI_SQ_ZERO(0, m80);
                 MMI_SQ_ZERO(0x10, m80);
                 MMI_SQ_ZERO(0x20, m80);
                 MMI_SQ_ZERO(0x30, m80);
                 m80[0] = sc_bits;
-                __asm__ volatile("" : : : "memory");
                 m80[5] = sc_bits;
                 __asm__ volatile("" : : : "memory");
                 m80[10] = sc_bits;
-                __asm__ volatile("" : : : "memory");
                 m80[15] = one_bits;
 
                 {
                     register void *mr __asm__("$2") = mtx_ret;
-                    __asm__ volatile("" : "+r"(mr));
                     VU0_LQC2(27, 0, pts);
                     VU0_LQC2(28, 0, mr);
                     VU0_LQC2(29, 0x10, mr);
@@ -244,11 +233,10 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 
                 {
                     register void *m40 __asm__("$3");
-                    register void *m2C0 __asm__("$2");
+                    void *m2C0;
                     __asm__ volatile("" : "+r"(obj));
                     m40 = obj->mat40;
                     m2C0 = obj->mat2C0;
-                    __asm__ volatile("" : "+r"(m40), "+r"(m2C0));
                     VU0_LQC2(28, 0, m2C0);
                     VU0_LQC2(29, 0x10, m2C0);
                     VU0_LQC2(30, 0x20, m2C0);
@@ -279,8 +267,6 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                     VU0_SQC2(27, 0x30, m40);
                 }
             }
-            __asm__ volatile("" : : "r"(p40));
-            __asm__ volatile("" : : "r"(p40));
             __asm__ volatile("" : : "r"(p40));
             obj->p14 = func_002CD590(res_data, obj);
             i++;

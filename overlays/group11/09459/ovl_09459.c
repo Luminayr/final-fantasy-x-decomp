@@ -93,8 +93,8 @@ void func_01B00638(W3Task *t)
 void func_01B006B0(W3Task *t)
 {
     register int caster __asm__("$16");
-    register int idx __asm__("$5");
-    register int *cp __asm__("$2");
+    int idx;
+    int *cp;
     register RcefMainCtx *cx __asm__("$3");
     int cnt;
 
@@ -157,11 +157,11 @@ void func_01B00898(W3Task *t)
     float a[4];
     float b[4];
     float c[4];
-    register int n __asm__("$3");
+    int n;
     float k;
     register int ki __asm__("$2");
-    register W3Frame *fp __asm__("$3");
-    register int cn __asm__("$2");
+    W3Frame *fp;
+    int cn;
     int tgt;
     float len;
 

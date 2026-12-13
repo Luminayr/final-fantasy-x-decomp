@@ -136,8 +136,8 @@ void func_01B01EA0(Ovl09293Sub *a0)
 
         i = 0;
         {
-            register int c20 __asm__("$20") = 0x20;
-            register int c40 __asm__("$19") = 0x40;
+            int c20 = 0x20;
+            int c40 = 0x40;
             do {
                 p = func_01B06BB0();
                 if (p == 0) {

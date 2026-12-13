@@ -40,17 +40,14 @@ void func_01B087E0(u8 *a0, void *a1) {
 
     __asm__("" : "+r"(sp_) : "r"(i));
     {
-        register u8 *v0 __asm__("$2") = (u8 *)0x01B10000;
-        register float f0 __asm__("$f0");
-        register float f1 __asm__("$f1");
-        register void *a0p __asm__("$4");
-        __asm__ volatile("" : "+r"(v0));
+        u8 *v0 = (u8 *)0x01B10000;
+        float f0;
+        float f1;
+        void *a0p;
         f0 = 1.0f;
         __asm__ volatile("" : "+f"(f0));
         f1 = *(float *)(v0 + 0x2CF0);
-        __asm__ volatile("" : "+f"(f1));
         a0p = sp_ + 80;
-        __asm__ volatile("" : "+r"(a0p));
         *(void * volatile *)(sp_ + 80) = a1;
         *(volatile float *)&vec[2] = f1;
         *(volatile float *)&vec[3] = f0;

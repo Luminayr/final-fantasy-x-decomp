@@ -91,11 +91,11 @@ int func_01B00A00(void)
     u8 *base;
     Mgr7258 *mgr = &g_mgr_7258;
     float *vec = g_vec_74a0;
-    register int i __asm__("$23");
+    int i;
     s32 *tbl;
     ProjObj0A00 *proj;
     register float *v60 __asm__("$21");
-    register float *v50 __asm__("$22");
+    float *v50;
     u8 *p;
 
     base = g_buf_01B58C00;

@@ -150,7 +150,7 @@ void func_01B008A8(W3Task *t)
     float q[4];
     float n[4];
     float k;
-    register int steps __asm__("$3");
+    int steps;
     int ki;
     int chr;
     register int spx __asm__("$2");

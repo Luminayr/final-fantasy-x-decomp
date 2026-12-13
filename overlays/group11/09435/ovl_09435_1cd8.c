@@ -53,16 +53,17 @@ void func_01B01CD8(Sub1CD8 *s)
         func_01B02BD8(-1, s->v7A0, 0);
         func_01B01790(s);
         {
-            /* DEBT(FAKE): regalloc/scheduling barriers for exact match */
-            register void *d __asm__("$3") = s->v740;
+            void *d = s->v740;
+            /* DEBT(REG): Keep src in $2 to avoid a register copy during setup. */
             register void *src __asm__("$2") = s->v730;
             int six;
             int one;
-            __asm__("" : "+r"(d));
             copy_vec4_a3(d, src);
             six = 6;
+            /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
             __asm__("" : : "r"(src));
             one = 1;
+            /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
             __asm__("" : : "r"(d));
             s->f968 = six;
             s->f97C = one;
@@ -85,24 +86,22 @@ void func_01B01CD8(Sub1CD8 *s)
         s->f964 = frames;
         copy_vec4_a3(p770, p760);
         {
-            register void *d __asm__("$2") = s->v7B0;
-            __asm__("" : "+r"(d));
+            void *d = s->v7B0;
             copy_vec4_a3(d, tmp);
         }
         {
-            register void *d __asm__("$3") = s->v7C0;
-            __asm__("" : "+r"(d));
+            void *d = s->v7C0;
             copy_vec4_a3(d, p770);
         }
         COPY_VEC4(s->v7A0, s->v750);
     }
     {
-        register float f2 __asm__("$f2") = s->v730[1];
-        register float *a1 __asm__("$5") = s->v780;
-        register float f1 __asm__("$f1");
-        register float *a0 __asm__("$4");
-        register float f0 __asm__("$f0");
-        register float *a2 __asm__("$6");
+        float f2 = s->v730[1];
+        float *a1 = s->v780;
+        float f1;
+        float *a0;
+        float f0;
+        float *a2;
         __asm__ volatile("" : "+f"(f2), "+r"(a1));
         f1 = -3.5f;
         a0 = v20;

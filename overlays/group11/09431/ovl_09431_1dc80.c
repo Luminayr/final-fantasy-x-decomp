@@ -43,7 +43,7 @@ void ovl_09431_1dc80(u8 *obj, u8 *src, float *position, int arg3, int arg4)
     {
         void **q;
         register u8 *transformType __asm__("$3");
-        register u8 *defaultScale __asm__("$18");
+        u8 *defaultScale;
         transformType = D_01B008E0;
         q = msg + 4;
         q[0] = matrix;

@@ -112,14 +112,13 @@ void func_01B04128(Arg4128 *arg) {
     *(volatile u32 *)&node->flags = 0;
     *(volatile s32 *)&node->wFC = 0;
     {
-        register Cfg4078 *cfg __asm__("$6") = arg->cfg;
-        register s32 idx __asm__("$2") = arg->idx;
+        Cfg4078 *cfg = arg->cfg;
+        s32 idx = arg->idx;
         register s32 *pdt __asm__("$3") = cfg->pdt;
-        register void *mgr __asm__("$8");
+        void *mgr;
         register void *w08 __asm__("$9");
-        register s32 *pdt_elem __asm__("$2");
+        s32 *pdt_elem;
         s32 pdt_id;
-        __asm__("" : "+r"(idx) : "r"(cfg));
         __asm__("" : "+r"(arg) : "r"(pdt));
         mgr = arg->mgr;
         __asm__("" : "+r"(idx) : "r"(mgr));
@@ -127,8 +126,6 @@ void func_01B04128(Arg4128 *arg) {
         __asm__("" : "+r"(arg) : "r"(idx));
         w08 = *(void *volatile *)&arg->w08;
         pdt_elem = (s32 *)(idx + (u32)pdt);
-        __asm__("" : "+r"(pdt_elem) : "r"(w08));
-        __asm__("" : "+r"(mgr) : "r"(pdt_elem));
         *(void *volatile *)&node->mgr = mgr;
         pdt_id = *(volatile s32 *)pdt_elem;
         *(void *volatile *)&node->w60 = w08;

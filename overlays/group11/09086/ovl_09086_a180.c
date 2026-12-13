@@ -93,9 +93,9 @@ void func_01B0A180(ArgA180 *a0)
         }
 
         {
-            register void *p0C __asm__("$2") = a0->p0C;
-            register void **mp __asm__("$4") = m;
-            register void *p10 __asm__("$3") = a0->p10;
+            void *p0C = a0->p0C;
+            void **mp = m;
+            void *p10 = a0->p10;
             register void *p08 __asm__("$5");
             void *p14;
             a2->p140 = p0C;
@@ -105,7 +105,6 @@ void func_01B0A180(ArgA180 *a0)
             a2->b14C = 0;
             __asm__ volatile("" : "+r"(p10), "+r"(p14), "+r"(p08) : "m"(a2->b14C));
             a2->p148 = p10;
-            __asm__ volatile("" : "+r"(p14), "+r"(p08) : "m"(a2->p148));
             a2->p144 = p14;
             __asm__ volatile("" : "+r"(p08) : "m"(a2->p144));
             a2->p12C = p08;
@@ -124,10 +123,9 @@ void func_01B0A180(ArgA180 *a0)
     func_01B0A740(m);
 
     {
-        register void *p200 __asm__("$4") = s0->x200;
+        void *p200 = s0->x200;
         register void *p1D0 __asm__("$3");
         register void *p1A0 __asm__("$2");
-        __asm__("" : "+r"(p200));
         p1D0 = s0->x1D0;
         p1A0 = s0->x1A0;
         VU0_OP("vaddw.xyz $vf31xyz, $vf0xyz, $vf0w");

@@ -79,17 +79,17 @@ void func_01B01348(Task09393 *t)
     if (t->b14 > 0) {
         t->b14--;
     } else {
-        register int slot __asm__("$16");
+        int slot;
         register int chr __asm__("$20");
-        register int slot4 __asm__("$21");
+        int slot4;
         register int tgt __asm__("$22");
-        register int idx __asm__("$23");
+        int idx;
         int fp_tgt;
         void *cb;
         int buf_off;
         idx = t->b17;
         {
-            register int c304 __asm__("$2") = 304;
+            int c304 = 304;
             ctx = (OvlCtx *)((u8 *)w->ctxA + idx * c304);
         }
         slot = t->b16;
@@ -97,7 +97,6 @@ void func_01B01348(Task09393 *t)
         slot4 = slot << 4;
         tgt = slot + 3;
         fp_tgt = tgt;
-        __asm__("" : "+r"(fp_tgt));
 
         func_01B045C0(D_01B07AE8, ctx, 2, 2, 0.1f, 0, 0);
         ctx->fC4 = w->unk1A14;
@@ -107,7 +106,6 @@ void func_01B01348(Task09393 *t)
 
         vec[1] = 0.0f;
         flip = func_002EFD78() & 1;
-        __asm__("" : "+m"(vec[1]));
         if (flip == 0) {
             float a = vec[1] + 3.1415927f;
             if (a > 3.1415927f) {
@@ -129,7 +127,6 @@ void func_01B01348(Task09393 *t)
             *(float *)((u8 *)w->unk19B0 + slot4 + 4) = b;
         }
         func_01B03490(chr, w->unk18F0[slot], (u8 *)w->unk19B0 + slot4);
-        __asm__("" : "+m"(vec[0]) : "r"(slot4));
         func_01B029D8(chr, 0);
 
         owner = func_01B01A50(tgt);
@@ -147,7 +144,7 @@ void func_01B01348(Task09393 *t)
         buf_off = idx << 6;
         sc = (func_002B3DB0(0.2f) + 1.0f) * 0.13f;
         {
-            register int off __asm__("$2") = idx * 304;
+            int off = idx * 304;
             ctx = (OvlCtx *)((u8 *)w->ctxB + off);
         }
         func_01B045C0(D_01B07AE8, ctx, 0, 6, sc, 0, cb);

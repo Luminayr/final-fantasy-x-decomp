@@ -45,7 +45,7 @@ void func_01B015F0(void)
     *(float *)(s0 + 0xF5C) = 0.0f;
     func_01B04418(-1, s3, s0 + 0xF50);
     {
-        register u8 *dst __asm__("$2") = s0 + 0xD40;
+        u8 *dst = s0 + 0xD40;
         MMI_COPY_LQ_A3_V0(s2, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }

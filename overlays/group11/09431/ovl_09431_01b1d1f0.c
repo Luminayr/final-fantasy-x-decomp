@@ -58,7 +58,7 @@ void ovl_09431_01b1d1f0(ArgD1F0 *arg)
 {
     ObjD1F0 *o = arg->obj;
     register s32 tmr __asm__("$2");
-    register s32 w20 __asm__("$4");
+    s32 w20;
     float col[4];       /* sp+0x00 */
     union {
         void *m0[6];
@@ -82,8 +82,8 @@ retry:
     case 0:
         if (o->uBF8 >= 0x50) {
             register void *ptr __asm__("$8") = g_ptr_2e0d4;
-            register void *sub5c0 __asm__("$4") = o->sub5C0;
-            register u8 *s0b28 __asm__("$3") = (u8 *)0x01B00000;
+            void *sub5c0 = o->sub5C0;
+            u8 *s0b28 = (u8 *)0x01B00000;
             register void **p1 __asm__("$2");
             register void *sub470 __asm__("$6");
             register u8 *s2e0a8 __asm__("$5");
@@ -95,7 +95,6 @@ retry:
             s0b28 += 0xB28;
             sub470 = o->sub470;
             *(void * volatile *)&p1[1] = s0b28;
-            __asm__ volatile("" : : "m"(p1[1]));
             s2e0a8 = (u8 *)0x01B30000;
             __asm__ volatile("" : "+r"(s2e0a8));
             *(void * volatile *)&u.m0[2] = sub470;
@@ -103,7 +102,7 @@ retry:
             *(void * volatile *)&u.m0[3] = ptr;
             c1 = (void *)1;
             {
-                register void **a0r __asm__("$4") = p1;
+                void **a0r = p1;
                 __asm__ volatile("" : "+r"(a0r), "+r"(c1));
                 p1[4] = s2e0a8;
                 __asm__ volatile("" : "+r"(c1) : "m"(p1[4]));
@@ -217,7 +216,7 @@ done_w20:
     w20 = o->w20;
 done:
     {
-        register s32 tmr_m1 __asm__("$3") = tmr - 1;
+        s32 tmr_m1 = tmr - 1;
         register s32 w20_m1 __asm__("$2") = w20 - 1;
         o->timer = tmr_m1;
         o->w20 = w20_m1;

@@ -47,7 +47,7 @@ void func_01B03088(Ctx3088 *ctx) {
         Node3088 *cur = n->last;
         while (cur != n) {
             Node3088 *next;
-            register Node3088 *p __asm__("$2");
+            Node3088 *p;
             register void (*fn)(Ctx3088 *) __asm__("$5");
             ctx->node = cur;
             next = cur->next;

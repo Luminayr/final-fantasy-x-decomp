@@ -70,9 +70,9 @@ retry:
         /* fallthrough */
     case 1:
         if (o->timer <= 0) {
-            register void *ptr __asm__("$7") = g_ptr_1cdc;
-            register void *sub210 __asm__("$3") = o->sub210;
-            register void **p0 __asm__("$2");
+            void *ptr = g_ptr_1cdc;
+            void *sub210 = o->sub210;
+            void **p0;
             register void *s0908 __asm__("$4");
             register void *sub30 __asm__("$6");
             register void *s1cb0 __asm__("$5");
@@ -83,7 +83,6 @@ retry:
             __asm__ volatile("" : "+r"(s0908), "+r"(p0));
             *(void * volatile *)&u.m0[0] = sub210;
             sub30 = o->sub30;
-            __asm__ volatile("" : "+r"(sub30));
             *(void * volatile *)&p0[1] = s0908;
             __asm__ volatile("" : : "m"(p0[1]));
             s1cb0 = g_sym_1cb0;

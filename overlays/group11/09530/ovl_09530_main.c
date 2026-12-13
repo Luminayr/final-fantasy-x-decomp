@@ -307,7 +307,6 @@ void func_01B01418(void)
 int func_01B014E8(void)
 {
     int pad[4]; /* DEBT(PADDING): match 0x20 stack frame */
-    __asm__ volatile("" : : "r"(pad)); /* DEBT(FAKE): keep pad on stack */
     if (func_00116068() == 0 || D_01B00478 == 0) {
         return 0;
     }

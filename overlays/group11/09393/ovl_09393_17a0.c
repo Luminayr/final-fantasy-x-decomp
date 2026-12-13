@@ -34,8 +34,8 @@ void func_01B017A0(void)
 
     for (i = 0; i < 5; i++) {
         float r = (func_002B3DF8(0.5f) + 1.0f) * 0.15f;
-        register u8 *d0 __asm__("$3");
-        register u8 *d1 __asm__("$2");
+        u8 *d0;
+        u8 *d1;
 
         func_01B045C0(D_01B07AE8, p, 3, D_01B00660[i], r, 0, 0);
         *(float *)(p + 0xC4) = w->unk1A14;

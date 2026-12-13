@@ -25,16 +25,12 @@ static inline void attach_node(P6Node *n, P6Node *p, P6NodeVt *vt)
 
 void func_01B0A6C0(BlurNodeInit *a)
 {
-    /* DEBT(REG): Keep the incoming create record in a3 across the list insertion. */
-    register BlurNodeInit *ap __asm__("$7") = a;
-    /* DEBT(REG): Keep the blur object in v0 until both child references are installed. */
-    register BlurNode *o __asm__("$2");
-    /* DEBT(REG): Hold the initial interpolation flag in a2 while loading child pointers. */
-    register int two __asm__("$6");
+    BlurNodeInit *ap = a;
+    BlurNode *o;
+    int two;
     /* DEBT(REG): Load the transform child in a0 before the position child. */
     register ComponentTransformNode *transform __asm__("$4");
-    /* DEBT(REG): Keep the position child in a1 through the transform store. */
-    register BlurPositionNode *position __asm__("$5");
+    BlurPositionNode *position;
 
     attach_node(&ap->object->node, ap->parent, &g_vt_a6c0);
     o = ap->object;
@@ -42,11 +38,7 @@ void func_01B0A6C0(BlurNodeInit *a)
     transform = ap->transform;
     position = ap->position;
     o->bufferOffset = 0;
-    /* DEBT(ORDER): Keep the buffer selector store before installing the transform child. */
-    __asm__ volatile("");
     o->transform = transform;
-    /* DEBT(ORDER): Keep the transform store before the second object load. */
-    __asm__ volatile("");
     {
         /* DEBT(REG): Reload the blur object in v1 for the final flags store. */
         register BlurNode *o2 __asm__("$3") = ap->object;

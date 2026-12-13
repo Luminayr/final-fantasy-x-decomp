@@ -60,8 +60,8 @@ void ovl_09647_01b066e0(Obj66E0 *s0) {
         void *p[4];
         MsgC1E0 c;
     } msg;
-    register u8 *p12e0 __asm__("$17");
-    register u8 *p0a78 __asm__("$18");
+    u8 *p12e0;
+    u8 *p0a78;
 
     msg.p[0] = s0;
     msg.p[1] = (void *)fn_01b063b8;
@@ -80,14 +80,13 @@ void ovl_09647_01b066e0(Obj66E0 *s0) {
     fn_01b08028(&msg);
 
     {
-        register MsgC1E0 *a0 __asm__("$4");
-        register float f01 __asm__("$f0") = 0.1f;
-        register s32 cm2000 __asm__("$5") = -0x2000;
-        register float fm3 __asm__("$f1") = -3.0f;
+        MsgC1E0 *a0;
+        float f01 = 0.1f;
+        s32 cm2000 = -0x2000;
+        float fm3 = -3.0f;
         register u8 one_b __asm__("$2") = 1;
         register s32 one_i __asm__("$3") = 1;
         __asm__("" : "+r"(cm2000) : "f"(f01));
-        __asm__("" : "+f"(fm3) : "r"(cm2000));
         __asm__("" : "+r"(one_b) : "f"(fm3));
         p12e0 = g_sym_12e0;
         p0a78 = g_sym_0a78;

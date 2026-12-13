@@ -82,26 +82,25 @@ void ovl_09341_2610(TravArg *s1)
         Vec128 vec10;
         TravArg ta;
         Call2 c;
-        register Call2 *cp __asm__("$17");
-        register float (*m60)[4] __asm__("$18");
-        register Node *a1 __asm__("$5");
+        Call2 *cp;
+        float (*m60)[4];
+        Node *a1;
 
         {
             u8 b05 = s1->b05;
             a1 = s4->p150;
-            __asm__("" : "+r"(a1));
             m60 = s4->mat60;
             ta.b05 = b05;
             ta.node = a1;
             {
-                register VTable *vt __asm__("$2") = a1->vtable;
+                VTable *vt = a1->vtable;
                 vt->fn1C(&ta);
             }
         }
 
         cp = &c;
         {
-            register Node *v0 __asm__("$2") = s4->p150;
+            Node *v0 = s4->p150;
             cp->p00 = v0;
         }
         cp->p04 = vec10.v;
@@ -116,7 +115,7 @@ void ovl_09341_2610(TravArg *s1)
         func_002DD068(s4->mat20[2], s4->mat60[2], 0.001f);
 
         {
-            register Node *v1 __asm__("$3") = s4->p150;
+            Node *v1 = s4->p150;
             c.p04 = s4->vec50;
             c.p00 = v1;
         }

@@ -56,7 +56,7 @@ void func_01B00D88(void)
     idx = 0;
     {
         int *p0;
-        register int v __asm__("$3") = D_01B004A0[0];
+        int v = D_01B004A0[0];
         p0 = D_01B004A0;
         while (v != -1) {
             if (v == id) {
@@ -75,7 +75,7 @@ void func_01B00D88(void)
         idx = 0;
         {
             int *p0;
-            register int v __asm__("$3") = D_01B004B0[0];
+            int v = D_01B004B0[0];
             p0 = D_01B004B0;
             while (v != -1) {
                 if (v == id) {

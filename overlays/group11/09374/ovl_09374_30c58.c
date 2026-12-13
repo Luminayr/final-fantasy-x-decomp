@@ -65,15 +65,15 @@ void ovl_09374_30c58(void **arg) {
                 /* DEBT(FAKE): pin v1/a2/a1/a0/v0 for 36a58 message at 16(sp) */
                 /* DEBT(ORDER): volatile stores preserve sw/swc1 interleaving for 36a58 message */
                 float s = (fn_sys_1aced8() - 1.0f) * 0.6f + 0.9f;
-                register int st __asm__("$3") = *(int *)(ctx + 2836);
-                register void *p540 __asm__("$6") = g_ovl_dat_540;
-                register void *p510 __asm__("$5") = g_ovl_dat_510;
+                int st = *(int *)(ctx + 2836);
+                void *p540 = g_ovl_dat_540;
+                void *p510 = g_ovl_dat_510;
                 register void *slot __asm__("$4") = ctx + st * 336 + 1488;
                 register u8 *p __asm__("$3") = ctx + st * 48;
                 m0[4] = slot;
                 {
                     void **v0 = m0 + 4;
-                    register void *p1056 __asm__("$7") = p + 1056;
+                    void *p1056 = p + 1056;
                     register void *p1248 __asm__("$8") = p + 1248;
                     *(volatile float *)(p + 1292) = s;
                     v0[1] = p768;

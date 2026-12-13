@@ -44,8 +44,8 @@ void func_01B00E28(void)
     float tmp[4];
     Big9248 *s1 = D_01B09248;
     Sub280 *s0 = (Sub280 *)s1->f280;
-    /* DEBT(FAKE): regalloc/scheduling barriers for exact match */
-    register int id __asm__("$6");
+    int id;
+    /* DEBT(REG): Keep idx in $5 to avoid a register copy during setup. */
     register int idx __asm__("$5");
     int res;
     float radius;
@@ -53,9 +53,11 @@ void func_01B00E28(void)
     func_01B02BD8(-1, s1->f260, 0);
     s1->fD30 = func_01B02AB0(-1);
     id = func_001AF358();
+    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
     __asm__("" : "+r"(id));
     res = -1;
     idx = 0;
+    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
     __asm__("" : "+r"(id) : "r"(res) : "memory");
     {
         int *p0 = D_01B004A0;
@@ -71,7 +73,7 @@ void func_01B00E28(void)
     if (res == -1 && id != 0x02050000) {
         {
             int *p0 = D_01B004D8;
-            register int v __asm__("$3") = D_01B004D8[0];
+            int v = D_01B004D8[0];
             while (v != -1) {
                 if (v == id) {
                     radius = 50.0f;
@@ -85,7 +87,6 @@ void func_01B00E28(void)
         res = -1;
         __asm__("" : "+r"(id) : "r"(res) : "$4", "$5", "memory");
         idx = 0;
-        __asm__("" : "+r"(id) : : "$4");
         {
             register int *p0 __asm__("$4") = D_01B004E8;
             for (; *p0 != -1; p0++, idx++) {

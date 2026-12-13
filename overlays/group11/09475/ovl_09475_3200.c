@@ -46,11 +46,11 @@ void func_01B03200(void) {
     }
     func_01B046E0(1, 1);
     {
-        register float f08 __asm__("$f22") = 0.8f;
+        float f08 = 0.8f;
         func_01B03EF8(0, m0);
         {
-            register float f001 __asm__("$f21") = 0.01f;
-            register float f5 __asm__("$f20") = 5.0f;
+            float f001 = 0.01f;
+            float f5 = 5.0f;
     s0 = s3 + 0x390;
     s1 = (Item3200 *)(s3 + 0xCD0);
     {
@@ -106,7 +106,7 @@ void func_01B03200(void) {
     func_01B04D08(-5, 0);
     {
         register s32 c40 __asm__("$3") = 40;
-        register s32 c20 __asm__("$2") = 20;
+        s32 c20 = 20;
         *(s32 *)(s3 + 0xD6C) = c40;
         *(s32 *)(s3 + 0xD70) = c20;
     }

@@ -84,12 +84,12 @@ void ovl_09727_3bd8(void **arg)
             p1072 = eff->b430;
             {
                 void **m16;
-                register float f0 __asm__("$f0") = eff->f584;
-                register void *p9c0 __asm__("$3");
+                float f0 = eff->f584;
+                void *p9c0;
                 register float f1 __asm__("$f1");
-                register void **v0 __asm__("$2");
-                register float f2 __asm__("$f2");
-                register void *p990 __asm__("$5");
+                void **v0;
+                float f2;
+                void *p990;
                 __asm__("" : "+f"(f0));
                 p9c0 = g_ovl_dat_09c0;
                 f1 = 0.3f;
@@ -104,14 +104,12 @@ void ovl_09727_3bd8(void **arg)
                 __asm__ volatile("" : : "m"(m0[4]));
                 p990 = g_ovl_dat_0990;
                 *(volatile float *)&eff->f2D0 = 1.0f;
-                __asm__ volatile("" : "+r"(p990), "+f"(f0), "+f"(f2) : "m"(eff->f2D0));
                 f0 = f0 * f2;
                 *(volatile float *)&eff->f2D4 = 1.0f;
                 __asm__ volatile("" : "+r"(v0), "+f"(f0));
                 *(void *volatile *)&v0[1] = g_ovl_dat_0be8;
                 {
-                    register void **a0 __asm__("$4") = v0;
-                    __asm__ volatile("" : "+r"(v0), "+f"(f0) : "r"(a0));
+                    void **a0 = v0;
                     *(void *volatile *)&v0[2] = p9c0;
                     *(volatile float *)&eff->f2DC = f0;
                     *(void *volatile *)&m0[7] = p592;

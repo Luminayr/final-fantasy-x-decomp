@@ -25,13 +25,11 @@ extern u8 g_vtable_da18[];
 void ovl_09622_da18(InitArgsDA18 *args)
 {
     register InitArgsDA18 *a __asm__("$3") = args;
-    register OvlNodeDA18 *node __asm__("$4");
+    OvlNodeDA18 *node;
     OvlNodeDA18 *parent;
     ParticleNode *particle;
 
-    __asm__("" : "+r"(a));
     node = a->node;
-    __asm__("" : "+r"(node));
     parent = a->parent;
 
     node->flag1A = 0xFF;
@@ -55,7 +53,6 @@ void ovl_09622_da18(InitArgsDA18 *args)
     {
         register ParticleNode *particle __asm__("$4") = a->particle;
         register ParticleTracker *n2 __asm__("$3") = (ParticleTracker *)a->node;
-        __asm__("" : "+r"(particle), "+r"(n2));
         n2->node.vt = (P6NodeVt *)g_vtable_da18;
         n2->particle = particle;
         n2->position[3] = 1.0f;

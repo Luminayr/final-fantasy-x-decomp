@@ -42,7 +42,7 @@ void func_01B032F8(void *mtx, float *p0, float *p1, u64 rgba)
     i = 9;
     do {
         register float w __asm__("$f12");
-        register float z __asm__("$f0");
+        float z;
         func_002DCE08(proj, mtx, cur);
         w = proj[3];
         z = 0.0f;

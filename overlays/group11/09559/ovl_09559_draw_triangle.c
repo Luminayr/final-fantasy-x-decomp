@@ -81,14 +81,11 @@ void func_01B03800(void) {
     func_002DCE38(local, view, local);
     func_002DCE38(local, projection, local);
     {
-        /* DEBT(REG): Keep p0 in $4 for the assignment from screen[0]. */
-        register float *p0 __asm__("$4");
+        float *p0;
         float *p1;
         float *p2;
-        /* DEBT(REG): Keep w in $9 for the assignment from 192. */
-        register int w __asm__("$9");
-        /* DEBT(REG): Keep a in $11 for the assignment from 128. */
-        register int a __asm__("$11");
+        int w;
+        int a;
         /* DEBT(REG): Keep m in $10 for the assignment from local. */
         register void *m __asm__("$10");
         float (*src)[4];
@@ -102,8 +99,6 @@ void func_01B03800(void) {
 
         for (i = 0; i < 3; i++, src++) {
             float *dst = screen[i];
-            /* DEBT(ORDER): Require w, a at this point to constrain instruction scheduling. */
-            __asm__ volatile("" : : "r"(w), "r"(a));
             p->w[2] = p->w[1] = p->w[0] = w;
             p->w[3] = a;
             p++;
@@ -111,8 +106,6 @@ void func_01B03800(void) {
             __asm__ volatile("" : : "r"(m), "r"(src));
             PROJECT_POINT(dst, m, src);
             PACK_XYZ(p, dst);
-            /* DEBT(ORDER): Require p0, m at this point to constrain instruction scheduling. */
-            __asm__ volatile("" : : "r"(p0), "r"(m));
             /* DEBT(ORDER): Require i at this point to constrain instruction scheduling. */
             __asm__ volatile("" : : "r"(i));
             p++;

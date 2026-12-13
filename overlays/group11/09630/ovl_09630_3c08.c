@@ -11,7 +11,7 @@ extern void func_01B06598(s32, void *, void *);
 void func_01B03C08(void) {
     u8 *s0 = D_01B0C0B0;
     u8 *s1 = s0 + 0x260;
-    register u8 *s3 __asm__("$19");
+    u8 *s3;
     register u8 *s2 __asm__("$18");
 
     func_01B076C8(D_01B0BF48, s1, 2, 0, 0, 0, 0.2f);

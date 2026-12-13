@@ -50,7 +50,7 @@ void func_01B02E20(Ctx2E20 *ctx) {
         Node2E20 *cur = n->last;
         while (cur != n) {
             Node2E20 *next;
-            register Node2E20 *p __asm__("$2");
+            Node2E20 *p;
             register void (*fn)(Ctx2E20 *) __asm__("$5");
             ctx->node = cur;
             next = cur->next;

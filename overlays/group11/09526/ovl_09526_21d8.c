@@ -294,7 +294,7 @@ void func_01B021D8(OvlTask *task)
     void *d2;
     void *d3;
     void *d4;
-    register Ovl9526Work *s __asm__("$22") = (Ovl9526Work *)task->work;
+    Ovl9526Work *s = (Ovl9526Work *)task->work;
 
 top:
     switch (s->state) {
@@ -318,8 +318,8 @@ top:
         }
         call_7e80(s->s640, D_01B00A98);
         {
-            register float f0 __asm__("$f0") = 1.0f;
-            register float f1 __asm__("$f1") = 0.15f;
+            float f0 = 1.0f;
+            float f1 = 0.15f;
             *(volatile float *)&s->f668 = f0;
             *(volatile float *)&s->f66C = f1;
             __asm__("" : "+f"(f0) : "f"(f1) : "memory");

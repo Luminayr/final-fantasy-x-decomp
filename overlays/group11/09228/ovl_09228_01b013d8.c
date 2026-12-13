@@ -105,7 +105,7 @@ s32 func_01B013D8(void)
     s32 frame;
     s32 t0;
     s32 t1;
-    register s32 t2 __asm__("$23");
+    s32 t2;
 
     if (D_01B00458 == 0) {
         return 0;

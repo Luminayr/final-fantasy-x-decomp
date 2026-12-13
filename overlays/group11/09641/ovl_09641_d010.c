@@ -70,9 +70,9 @@ loop:
 
     func_002B37A0();
     {
-        register int v4c __asm__("$9") = D_01B0004C;
-        register int vfbd0 __asm__("$10") = D_01B1B0C0;
-        register u32 t __asm__("$6") = D_01B00F6C;
+        int v4c = D_01B0004C;
+        int vfbd0 = D_01B1B0C0;
+        u32 t = D_01B00F6C;
         D_006A3924 = D_01B1A040;
         D_01B00048 = v4c;
         D_01B00F6C = t + 1;

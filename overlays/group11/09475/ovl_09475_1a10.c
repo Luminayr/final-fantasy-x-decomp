@@ -19,8 +19,8 @@ s32 func_01B01A10(u8 *a0, void *a1, u8 *a2, float *a3, float *a4) {
     total = 0;
     entry = a0 + 0x10;
     {
-        register u8 *a2_r __asm__("$22") = a2;
-        register s32 i_r __asm__("$23") = 0;
+        u8 *a2_r = a2;
+        s32 i_r = 0;
         a2 = a2_r;
         for (i = i_r; i < *(u16 *)(a0 + 4); i++) {
         u8 *sub = *(u8 **)entry;
@@ -71,7 +71,7 @@ s32 func_01B01A10(u8 *a0, void *a1, u8 *a2, float *a3, float *a4) {
         }
         {
             register u8 *next_e __asm__("$8") = entry + 0x10;
-            register s32 step __asm__("$3");
+            s32 step;
             __asm__("" : "+r"(next_e));
             entry = next_e;
             step = *(s16 *)(sub + 0x12) << 4;

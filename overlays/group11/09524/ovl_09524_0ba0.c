@@ -30,7 +30,7 @@ void ovl_09524_0ba0(void)
     Vec4 v1;
     float zero = 0.0f;
     Light9524 *l = &g_75d0;
-    register float *vp __asm__("$17");
+    float *vp;
     float two;
 
     {
@@ -50,35 +50,29 @@ void ovl_09524_0ba0(void)
     ovl_6bc8(l, 2, &v0.x, 1);
 
     two = 2.0f;
-    __asm__("" : "+f"(two));
     {
-        register LightSlot9524 *s __asm__("$2") = &l->col[1];
+        LightSlot9524 *s = &l->col[1];
         vp = &v1.x;
-        __asm__("" : "+r"(s) : "f"(two));
-        __asm__("" : "+r"(vp) : "r"(s));
         {
-            register Light9524 *a0_ __asm__("$4") = l;
+            Light9524 *a0_ = l;
             __asm__ volatile("" : "+r"(a0_) : "r"(vp));
             *(volatile float *)&l->col[1].cur[0] = two;
             {
-                register float *a2_ __asm__("$6") = vp;
+                float *a2_ = vp;
                 __asm__ volatile("" : "+r"(a2_) : "r"(a0_));
                 *(volatile float *)&s->cur[2] = two;
                 {
-                    register int a1_ __asm__("$5") = 1;
+                    int a1_ = 1;
                     __asm__ volatile("" : "+r"(a1_) : "r"(a2_));
                     *(volatile float *)&s->cur[1] = two;
                     {
-                        register int a3_ __asm__("$7") = 5;
-                        __asm__ volatile("" : "+r"(a3_) : "r"(a1_));
+                        int a3_ = 5;
                         *(volatile float *)&l->col[2].cur[0] = two;
                         s = &l->col[2];
-                        __asm__ volatile("" : "+r"(s) : "r"(a3_), "f"(two));
                         *(volatile float *)&s->cur[2] = two;
                         *(volatile float *)&s->cur[1] = two;
                         *(volatile float *)&l->col[3].cur[0] = zero;
                         s = &l->col[3];
-                        __asm__ volatile("" : "+r"(s) : "f"(zero));
                         *(volatile float *)&s->cur[2] = zero;
                         *(volatile float *)&s->cur[1] = zero;
                         v1.x = zero;

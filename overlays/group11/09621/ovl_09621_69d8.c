@@ -72,15 +72,15 @@ retry:
                 func_01B10B58(&arg.p);
 
                 {
-                    register float f1 __asm__("$f1") = 1.0f;
+                    float f1 = 1.0f;
                     register Args6 *q __asm__("$2") = &arg.u.q;
                     register float f0 __asm__("$f0") = 15.75f;
                     __asm__ volatile("" : "+f"(f1), "+r"(q), "+f"(f0));
                     {
-                        register void *e __asm__("$3") = D_01B00940;
-                        register void *c __asm__("$6") = *(void **)(s + 0x1AC);
-                        register void *d __asm__("$5") = *(void **)(s + 0x1C0);
-                        register Args6 *a0q __asm__("$4") = q;
+                        void *e = D_01B00940;
+                        void *c = *(void **)(s + 0x1AC);
+                        void *d = *(void **)(s + 0x1C0);
+                        Args6 *a0q = q;
                         __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q));
                         *(volatile float *)(s + 0x78) = f1;
                         *(volatile float *)(s + 0x7C) = f0;
@@ -112,7 +112,6 @@ retry:
             goto retry;
         case 10000: {
             u32 f = *(u32 *)(s + 0x408) & 4;
-            __asm__("" : "+r"(f));
             if (f & *(u32 *)(s + 0x508)) {
                 tmp = a0->p00;
                 func_01B16B40(&tmp);

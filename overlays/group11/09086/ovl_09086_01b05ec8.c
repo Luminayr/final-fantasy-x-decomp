@@ -150,7 +150,7 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
     switch (g_sym_0b18) {
         case 0:
             {
-                register float z __asm__("$f0") = 0.0f;
+                float z = 0.0f;
                 g_sym_0b70.f170 = 1.0f;
                 g_sym_0b70.f160 = g_sym_08f0;
                 g_sym_2580.f6C = z;
@@ -249,8 +249,8 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             msg.p[1] = s5->f2D0;
             fn_01b118c8(&msg);
             {
-                register float f28 __asm__("$f5") = s5->f28;
-                register float d __asm__("$f1");
+                float f28 = s5->f28;
+                float d;
                 register u8 *p180 __asm__("$3");
                 register float d90 __asm__("$f2");
                 register u8 c55 __asm__("$2");
@@ -274,18 +274,13 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
                 s5->f3AC = c55;
                 __asm__("" : "+f"(d), "+f"(d90), "+f"(c20) : "m"(s5->f3AC) : "$f3", "$f0");
                 d90 = d * d90;
-                __asm__("" : "+f"(d90) : "f"(d), "f"(c20) : "$f3", "$f0");
                 cm40 = -40.0f;
-                __asm__("" : "+f"(cm40) : "f"(d90), "f"(d), "f"(c20) : "$f0");
                 d = d * c20;
-                __asm__("" : "+f"(d), "+f"(cm40) : "f"(d90) : "$f0", "$f4");
                 c80 = 80.0f;
-                __asm__("" : "+f"(c80) : "f"(d), "f"(d90), "f"(cm40) : "$f4");
                 c85 = 0.85f;
                 __asm__("" : "+f"(c85) : "f"(c80), "f"(d), "f"(d90), "f"(cm40) : "memory");
                 {
                     s32 st = g_sym_0b18;
-                    __asm__("" : "+r"(st) : "f"(c85));
                     d90 = d90 + c80;
                     __asm__("" : "+f"(d90) : "r"(st), "f"(cm40), "f"(d));
                     cm40 = cm40 - d;
@@ -295,7 +290,6 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
                     g_sym_0b18 = st + 1;
                     __asm__("" : : "m"(g_sym_0b18) : "memory");
                     s5->f354 = cm40;
-                    __asm__("" : "+f"(d90) : "m"(s5->f354));
                     s5->f358 = d90;
                     __asm__("" : "+f"(f28) : "m"(s5->f358) : "memory");
                     s5->f28 = f28;
@@ -362,7 +356,7 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
                 register u8 *p860 __asm__("$3") = g_sym_0860;
                 register void *p734 __asm__("$6") = g_sym_0734;
                 register void *c3 __asm__("$5") = (void *)3;
-                register void **m __asm__("$2") = &msg.p[4];
+                void **m = &msg.p[4];
                 m[3] = p860;
                 msg.p[8] = p734;
                 m[5] = c3;
@@ -432,9 +426,9 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
 
         case 70:
             {
-                register float c30 __asm__("$f0") = 30.0f;
-                register float cm20 __asm__("$f2") = -20.0f;
-                register float cm80 __asm__("$f1") = -80.0f;
+                float c30 = 30.0f;
+                float cm20 = -20.0f;
+                float cm80 = -80.0f;
                 g_sym_0b18 = 71;
                 s5->f358 = cm80;
                 s5->f350 = c30;
@@ -467,7 +461,7 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             fn_01b09018(&msg38);
 
             {
-                register s32 st __asm__("$3") = g_sym_0b18;
+                s32 st = g_sym_0b18;
                 g_sym_0b70.f160 = g_sym_0de0;
                 g_sym_0b70.f164 = g_sym_0de0;
                 s5->f380 = 0.0f;

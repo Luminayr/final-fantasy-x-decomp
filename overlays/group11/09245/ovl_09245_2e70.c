@@ -129,7 +129,7 @@ retry:
                 D_01B01000.w80 = -0x8000;
                 ctx->timer = 0;
                 {
-                    register u32 st0 __asm__("$2") = ctx->state;
+                    u32 st0 = ctx->state;
                     ctx->state = st0 + 1;
                 }
             }
@@ -138,7 +138,7 @@ retry:
 
     case 1:
         if (ctx->timer >= 10) {
-            register u8 *a48 __asm__("$17");
+            u8 *a48;
             sc.c2.p00 = &D_01B01260;
             a48 = D_01B00A48;
             sc.c2.p04 = a48;

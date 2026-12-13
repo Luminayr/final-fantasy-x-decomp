@@ -172,7 +172,7 @@ void ovl_09203_1858(OvlTask *task)
             func_01B07388(&args);
 
             {
-                register OvlSub150 *pF40 __asm__("$16") = &D_01B00F40;
+                OvlSub150 *pF40 = &D_01B00F40;
                 args.a4.p00 = pC10;
                 args.a4.p04 = D_01B009D8;
                 func_01B06178(&args);
@@ -220,8 +220,7 @@ void ovl_09203_1858(OvlTask *task)
         {
             OvlVec30 *pBB0 = &D_01B00BB0[0];
             OvlVec30 *pBE0 = &D_01B00BB0[1];
-            register u8 *p1090 __asm__("$20") = D_01B01090;
-            __asm__("" : "+r"(p1090));
+            u8 *p1090 = D_01B01090;
 
             args.a4.p00 = pBB0;
             args.a4.p04 = D_01B009D8;

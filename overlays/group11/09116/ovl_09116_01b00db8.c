@@ -78,24 +78,19 @@ void func_01B00DB8(void) {
 
     {
         register float rx __asm__("$f20");
-        register float ry __asm__("$f22");
-        register float pi __asm__("$f21");
-        register float f0 __asm__("$f0");
-        register float fa0 __asm__("$f12");
+        float ry;
+        float pi;
+        float f0;
+        float fa0;
 
         f0 = func_002B3DB0(0.15707964f);
         rx = -2.268928f;
         fa0 = 1.5707964f;
-        __asm__ volatile("" : "+f"(rx), "+f"(fa0));
         ry = -1.5707964f;
-        __asm__ volatile("" : "+f"(ry), "+f"(f0));
         rx = f0 + rx;
         f0 = func_002B3DB0(fa0);
-        __asm__ volatile("" : "+f"(f0));
         pi = 3.1415927f;
-        __asm__ volatile("" : "+f"(pi));
         ry = f0 + ry;
-        __asm__ volatile("" : "+f"(ry));
 
         func_002DD128(mat0);
         {

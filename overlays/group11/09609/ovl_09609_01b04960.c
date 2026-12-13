@@ -26,7 +26,7 @@ void func_01B04960(void) {
     Unk4960Work *work = D_01B0DF78;
     Unk4960Sub *sub = &work->unk1300;
     register float *dst __asm__("$4");
-    register float *src __asm__("$2");
+    float *src;
     register s32 off __asm__("$3");
 
     func_01B09F18(&D_01B0DEB0, sub, 0x10, 0, 0, 0, 0.1f);

@@ -81,14 +81,14 @@ void func_01B045A8(Ctx45A8 *a0)
     case 0:
         {
             void **q = (void **)&u20;
-            register void *p24 __asm__("$2") = s->p24;
-            register int id __asm__("$3") = 0x70;
-            register Sub45A8 *p0 __asm__("$18");
-            register Sub45A8 *p1 __asm__("$19");
-            register Sub45A8 *p2 __asm__("$20");
-            register Sub45A8 *p3 __asm__("$23");
-            register u8 *sub30 __asm__("$21");
-            register u8 *sub90 __asm__("$22");
+            void *p24 = s->p24;
+            int id = 0x70;
+            Sub45A8 *p0;
+            Sub45A8 *p1;
+            Sub45A8 *p2;
+            Sub45A8 *p3;
+            u8 *sub30;
+            u8 *sub90;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -106,8 +106,7 @@ void func_01B045A8(Ctx45A8 *a0)
             v10[1] = v00[1] + (func_001ACED8() - 0.99f) * 50.0f;
             {
                 float z = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
-                register float *vp10 __asm__("$17") = v10;
-                __asm__("" : "+r"(vp10));
+                float *vp10 = v10;
                 v10[2] = z;
                 {
                     float r = func_001ACED8();
@@ -147,7 +146,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 register float c128 __asm__("$f0") = 128.0f;
                 register float c0 __asm__("$f1") = 0.0f;
                 register float t __asm__("$f2");
-                register int one __asm__("$2") = 1;
+                int one = 1;
                 register void *a0_arg __asm__("$4");
                 __asm__("" : "+f"(c128), "+f"(c0), "+r"(one));
                 a0_arg = q;
@@ -162,7 +161,6 @@ void func_01B045A8(Ctx45A8 *a0)
                 s->f60 = c0;
                 __asm__ volatile("");
                 t = 0.1f;
-                __asm__("" : "+f"(t));
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
                 q[2] = (void *)one;
@@ -197,8 +195,8 @@ void func_01B045A8(Ctx45A8 *a0)
     case 1:
         if (s->timer1C <= 0) {
             void **q = (void **)&u20;
-            register void *p24 __asm__("$2") = s->p24;
-            register int id __asm__("$3") = 0x70;
+            void *p24 = s->p24;
+            int id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -216,8 +214,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 register float c128 __asm__("$f2");
                 register float t __asm__("$f3");
                 u8 *sub30;
-                register void *a0_arg __asm__("$4");
-                __asm__("" : "+f"(c96));
+                void *a0_arg;
                 sub30 = s->sub30;
                 __asm__("" : "+r"(sub30) : "f"(c96));
                 c0 = 0.0f;
@@ -234,9 +231,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 s->f50 = c96;
                 s->f60 = c0;
                 s->f6C = c128;
-                __asm__ volatile("" : : : "memory");
                 t = 0.1f;
-                __asm__("" : "+f"(t));
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
                 __asm__ volatile("" : : : "memory");
@@ -253,8 +248,8 @@ void func_01B045A8(Ctx45A8 *a0)
     case 2:
         if (s->timer1C <= 0) {
             void **q = (void **)&u20;
-            register void *p24 __asm__("$2") = s->p24;
-            register int id __asm__("$3") = 0x70;
+            void *p24 = s->p24;
+            int id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -272,9 +267,8 @@ void func_01B045A8(Ctx45A8 *a0)
                 register float c128 __asm__("$f2");
                 register float t __asm__("$f3");
                 u8 *sub30;
-                register int one __asm__("$3");
+                int one;
                 register void *a0_arg __asm__("$4");
-                __asm__("" : "+f"(c96));
                 sub30 = s->sub30;
                 __asm__("" : "+r"(sub30) : "f"(c96));
                 c0 = 0.0f;

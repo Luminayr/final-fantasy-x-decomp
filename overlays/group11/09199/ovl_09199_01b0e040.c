@@ -13,5 +13,4 @@ void func_01B0E040(ArgE040 *a)
     int r;
     (void)pad;
     r = func_002DD0B0(a->dst, a->obj + 0x16A0);
-    __asm__("" : : "r"(r));
 }

@@ -74,7 +74,6 @@ void func_01B0D7F8(CtxD7F8 *s1) {
 
     {
         register u8 *sp_p1 __asm__("$29") = (u8 *)pad00;
-        __asm__("" : "+r"(sp_p1));
         if (s1->flag4 & 1) {
             NodeD7F8 *s0 = s1->node;
             func_002DD068(sp_p1 + 0x40, s0->p48 + 0xC0, -1.0f);

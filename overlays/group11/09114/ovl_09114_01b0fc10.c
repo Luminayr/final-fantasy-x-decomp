@@ -31,8 +31,6 @@ void func_01B0FC10(ArgFC10 *a)
     u16 widx;
     u16 end;
 
-    /* DEBT(ORDER): Finish loading the request count before the capacity check. */
-    __asm__("" : "+r"(n));
     if (n > o->cap) {
         a->out_n1 = 0;
         return;

@@ -274,8 +274,8 @@ retry:
         ((Msg6018 *)s0)->p04 = D_01B00A38;
         st.a.m10.m6018.w08 = D_01B00664;
         {
-        register Sub0D0 *p0d0 __asm__("$20") = &fp->sub0D0;
-        register Sub190 *p190 __asm__("$21") = &fp->sub190;
+        Sub0D0 *p0d0 = &fp->sub0D0;
+        Sub190 *p190 = &fp->sub190;
         st.a.m10.m6018.p00 = fp->sub030;
         st.a.m10.m6018.b0C = 0;
         func_01B06018(s0);
@@ -288,7 +288,7 @@ retry:
         st.a.m10.w[1] = fp->sub0D0.sub20;
         func_01B05C60(s0);
         {
-        register float f20 __asm__("$f20") = 1.0f;
+        float f20 = 1.0f;
         fp->sub0D0.f2C = f20;
 
         st.a.m10.w[0] = p190;
@@ -311,7 +311,7 @@ retry:
             register void *s2p __asm__("$18");
             {
                 register void *v1p __asm__("$3") = fp->sub1F0;
-                register void **v0 __asm__("$2");
+                void **v0;
                 register void **a0m __asm__("$4");
                 register u8 *sp_ __asm__("$29");
                 __asm__("" : "+r"(v1p));
@@ -346,8 +346,8 @@ retry:
             s0[1] = D_01B00A38;
             func_01B08DB8(s0);
             {
-                register float f1 __asm__("$f1") = -30.0f;
-                register float f0 __asm__("$f0") = 5.0f;
+                float f1 = -30.0f;
+                float f0 = 5.0f;
                 fp->sub130.w20 = 0;
                 __asm__("" : "+f"(f20) : "f"(f1), "f"(f0));
                 fp->sub130.f2C = f20;
@@ -368,14 +368,13 @@ retry:
             func_01B08DB8(s0);
             {
                 register void *a1p __asm__("$5") = D_01B00618;
-                register float f0 __asm__("$f0") = 8.0f;
-                register void *v1p __asm__("$3");
+                float f0 = 8.0f;
+                void *v1p;
                 __asm__("" : "+f"(f0), "+r"(a1p));
                 v1p = D_01B00780;
                 s0[2] = s2p;
                 __asm__("" : "+f"(f20) : "r"(a1p), "m"(s0[2]));
                 fp->sub160.f28 = f20;
-                __asm__("" : "+f"(f20) : "m"(fp->sub160.f28));
                 fp->sub160.f20 = f20;
                 __asm__("" : "+f"(f20) : "m"(fp->sub160.f20));
                 fp->sub160.f24 = f20;
@@ -383,7 +382,6 @@ retry:
                 fp->sub160.f2C = f0;
                 __asm__("" : "+r"(v1p) : "m"(fp->sub160.f2C));
                 s0[3] = v1p;
-                __asm__("" : "+r"(a1p) : "m"(s0[3]));
                 st.a.m10.w[4] = a1p;
                 st.a.m10.w[0] = &fp->sub590;
                 s0[1] = D_01B00A38;
@@ -394,9 +392,8 @@ retry:
         }
         }
         {
-            register s32 v0w __asm__("$2") = fp->sub590.w2C;
+            s32 v0w = fp->sub590.w2C;
             st.a.m10.w[0] = &fp->sub590;
-            __asm__("" : "+r"(v0w));
             fp->sub590.w2C = v0w | 6;
             st.a.m10.w[1] = 0;
             func_01B0B7F8(s0);
@@ -515,17 +512,15 @@ retry:
         if (fp->cnt <= 0) {
             void **s0;
             {
-                register u32 hv0 __asm__("$2") = 0x01B00000;
+                u32 hv0 = 0x01B00000;
                 register u32 hv1 __asm__("$3");
                 register u32 ha1 __asm__("$5");
                 register void *a2p __asm__("$6");
-                register void *v1p __asm__("$3");
-                register void *a1p __asm__("$5");
-                register s32 v0c __asm__("$2");
-                register void **a0m __asm__("$4");
-                __asm__ volatile("" : "+r"(hv0));
+                void *v1p;
+                void *a1p;
+                s32 v0c;
+                void **a0m;
                 hv1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hv0), "+r"(hv1));
                 ha1 = 0x01B00000;
                 __asm__ volatile("" : "+r"(hv0), "+r"(hv1), "+r"(ha1));
                 s0 = st.a.m10.w;
@@ -538,19 +533,15 @@ retry:
                 __asm__ volatile("" : "+r"(a2p), "+r"(a1p) : : "memory");
                 s0[3] = a1p;
                 v0c = 2;
-                __asm__ volatile("" : "+r"(a2p), "+r"(v0c) : : "memory");
                 st.a.m10.w[4] = a2p;
-                __asm__ volatile("" : "+r"(v0c) : : "memory");
                 {
-                    register void *sub5c8 __asm__("$17") = fp->sub5C8;
-                    __asm__ volatile("" : "+r"(sub5c8), "+r"(v0c));
+                    void *sub5c8 = fp->sub5C8;
                     s0[5] = (void *)v0c;
                     {
-                        register void *sub340 __asm__("$18") = fp->sub340;
+                        void *sub340 = fp->sub340;
                         a0m = s0;
                         __asm__ volatile("" : "+r"(sub5c8), "+r"(sub340), "+r"(a0m) : : "memory");
                         st.a.m10.w[0] = sub5c8;
-                        __asm__ volatile("" : "+r"(sub340), "+r"(a0m) : : "memory");
                         st.a.m10.w[2] = sub340;
                         func_01B0B830(a0m);
 
@@ -560,25 +551,21 @@ retry:
 
                         {
                             register void *a2q __asm__("$6") = D_01B0E49C;
-                            register void *v0p __asm__("$2") = D_01B00A58;
+                            void *v0p = D_01B00A58;
                             register void *v1q __asm__("$3");
                             register u32 ha1q __asm__("$5");
-                            register void *a1q __asm__("$5");
-                            __asm__ volatile("" : "+r"(a2q), "+r"(v0p));
+                            void *a1q;
                             s0[1] = v0p;
                             v1q = fp->sub490;
                             ha1q = 0x01B10000;
                             __asm__ volatile("" : "+r"(a2q), "+r"(v1q), "+r"(ha1q) : : "memory");
                             st.a.m10.w[0] = v1q;
                             a1q = (void *)(ha1q - 0x1B90);
-                            __asm__ volatile("" : "+r"(a2q), "+r"(a1q) : : "memory");
                             st.a.m10.w[2] = sub340;
                             __asm__ volatile("" : "+r"(a2q), "+r"(a1q) : : "memory");
                             st.a.m10.w[3] = a2q;
                             a0m = s0;
-                            __asm__ volatile("" : "+r"(a0m), "+r"(a1q) : : "memory");
                             s0[4] = a1q;
-                            __asm__ volatile("" : "+r"(a0m) : : "memory");
                             st.a.m10.w[5] = 0;
                             func_01B0C0A0(a0m);
                         }

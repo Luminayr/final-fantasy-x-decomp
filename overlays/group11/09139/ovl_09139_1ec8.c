@@ -87,9 +87,8 @@ void ovl_09139_1ec8(Task9139 *a0)
     switch (w->state) {
     case 0:
         if (t >= 1.35f) {
-            /* DEBT(FAKE): pin s2/s1 to match ee-gcc register assignment for work sub-objects */
-            register u8 *sub350 __asm__("$18") = w->sub350;
-            register u8 *sub3E0 __asm__("$17");
+            u8 *sub350 = w->sub350;
+            u8 *sub3E0;
 
             p[0] = sub350;
             p[1] = D_01B00BB8;
@@ -109,21 +108,23 @@ void ovl_09139_1ec8(Task9139 *a0)
             {
                 void **m16;
                 {
-                    /* DEBT(FAKE): pin f0/f1/v0/v1/a1 and volatile stores for 9dc8 message at 16(sp) */
-                    register float f0 __asm__("$f0") = 1.0f;
-                    register void *p990 __asm__("$3") = D_01B00990;
+                    float f0 = 1.0f;
+                    void *p990 = D_01B00990;
+                    /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
                     register float f1 __asm__("$f1") = 0.8f;
-                    register void **v0 __asm__("$2");
+                    void **v0;
+                    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
                     __asm__("" : "+f"(f1) : "f"(f0));
                     v0 = &p[4];
                     *(void *volatile *)&p[4] = w->sub590;
                     *(volatile float *)&w->scale400.z = f0;
                     {
-                        register void *pc40 __asm__("$5") = D_01B00C40;
+                        void *pc40 = D_01B00C40;
+                        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
                         __asm__("" : "+r"(p990), "+f"(f1) : "r"(v0));
                         *(volatile float *)&w->scale400.w = f1;
-                        __asm__("" : "+r"(pc40) : : "memory");
                         *(void *volatile *)&v0[1] = D_01B00BB8;
+                        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
                         __asm__("" : "+r"(v0) : : "memory");
                         {
                             register void **a0_ __asm__("$4") = v0;
@@ -253,17 +254,19 @@ void ovl_09139_2230(Work9139 *w)
     func_01B07658(p);
 
     {
-        /* DEBT(FAKE): pin f0/f1/v0/v1/a1 and volatile stores for 9dc8 message at 16(sp) */
-        register float f0 __asm__("$f0") = 1.0f;
-        register void *p990 __asm__("$3") = D_01B00990;
+        float f0 = 1.0f;
+        void *p990 = D_01B00990;
+        /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
         register float f1 __asm__("$f1") = 0.8f;
         register void **v0 __asm__("$2");
         void **m16;
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+f"(f1) : "f"(f0));
         v0 = &p[4];
         *(void *volatile *)&p[4] = w->sub440;
         *(volatile float *)&w->scale3D0.z = f0;
         {
+            /* DEBT(REG): Keep pc40 in $5 to avoid a register copy during setup. */
             register void *pc40 __asm__("$5") = D_01B00C40;
             __asm__("" : "+r"(p990), "+f"(f1) : "r"(v0));
             *(volatile float *)&w->scale3D0.w = f1;

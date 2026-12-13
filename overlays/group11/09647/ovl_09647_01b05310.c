@@ -50,12 +50,12 @@ void func_01B05310(Arg5310 *a0)
     }
 
     {
-        register int t0 __asm__("$8") = s1->rot[0];
-        register int v1 __asm__("$3") = s1->rot[1];
-        register int v0 __asm__("$2") = s1->rot[2];
-        register int a2 __asm__("$6") = s1->drot[0];
-        register int a3 __asm__("$7") = s1->drot[1];
-        register int t1 __asm__("$9") = s1->drot[2];
+        int t0 = s1->rot[0];
+        int v1 = s1->rot[1];
+        int v0 = s1->rot[2];
+        int a2 = s1->drot[0];
+        int a3 = s1->drot[1];
+        int t1 = s1->drot[2];
         t0 += a2;
         s1->rot[0] = t0;
         s1->rot[1] = v1 + a3;

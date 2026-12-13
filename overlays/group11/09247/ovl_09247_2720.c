@@ -46,9 +46,9 @@ void func_01B02720(u8 *a0, u8 *a1, void *a2) {
     Param1 p1;
     Param2 p2;
     u32 *tex;
-    register u8 *p_a1 __asm__("$21") = a1;
-    register u8 *p_e0 __asm__("$20") = a0 + 0xE0;
-    register u8 *p_50 __asm__("$19") = a0 + 0x50;
+    u8 *p_a1 = a1;
+    u8 *p_e0 = a0 + 0xE0;
+    u8 *p_50 = a0 + 0x50;
     Param1 *pp1;
 
     tex = func_002B49A0(D_01B00848, 2, 5);
@@ -61,7 +61,7 @@ void func_01B02720(u8 *a0, u8 *a1, void *a2) {
     func_002DD068(a0 + 0x70, p_a1 + 0x20, 0.1f);
 
     {
-        register u8 *d_a10 __asm__("$3") = D_01B00A10;
+        u8 *d_a10 = D_01B00A10;
         register Param2 *pp2 __asm__("$2");
         register u8 *d_9b0 __asm__("$5");
         p2.fc = p_50;

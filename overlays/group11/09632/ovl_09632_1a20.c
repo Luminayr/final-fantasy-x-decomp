@@ -8,7 +8,7 @@ static inline void copy_vec(void *src, void *dst)
 
 static inline void copy_vec_a0(void *src, void *dst)
 {
-    register void *s __asm__("$4") = src;
+    void *s = src;
     __asm__ volatile("lq $7, 0(%0)" : : "r"(s) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
@@ -59,7 +59,7 @@ void func_01B01A20(void *a0)
         copy_vec(s->vecBE0, s->vecB00);
         {
             register void *src __asm__("$4") = s->vecC00;
-            register void *dst __asm__("$2");
+            void *dst;
             __asm__("" : "+r"(src));
             dst = s->vecB40;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");

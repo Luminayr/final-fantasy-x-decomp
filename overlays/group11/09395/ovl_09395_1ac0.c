@@ -19,8 +19,8 @@ extern void func_01B04540(void *, s32, float, float);
 
 void func_01B01AC0(void)
 {
-    register void *s0 __asm__("$16");
-    register void *a1 __asm__("$5");
+    void *s0;
+    void *a1;
 
     D_01B00E90 = func_002B49A0(D_01B009C0, 4, 0);
     func_002EF0D0(D_01B00EA0, 0, 0x30);

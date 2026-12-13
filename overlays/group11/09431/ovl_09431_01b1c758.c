@@ -93,8 +93,8 @@ void ovl_09431_01b1c758(ObjC758 *s3, SubC758_S6 *s6, SubC758_S5 *s5, void *s7)
 
     {
         u8 *sub8a90 = s3->sub8A90;
-        register u8 *sub8a60 __asm__("$16");
-        register u8 *s0b08 __asm__("$17") = g_sym_0b08;
+        u8 *sub8a60;
+        u8 *s0b08 = g_sym_0b08;
 
         m[0] = sub8a90;
         m[1] = s0b08;
@@ -112,7 +112,7 @@ void ovl_09431_01b1c758(ObjC758 *s3, SubC758_S6 *s6, SubC758_S5 *s5, void *s7)
         func_01B22728(m);
 
         {
-            register void **p1r __asm__("$2") = m + 4;
+            void **p1r = m + 4;
             register u8 *sub8ae0 __asm__("$3") = s3->sub8AE0;
             register u8 *s8e0 __asm__("$5") = g_sym_08e0;
             register u8 *s880 __asm__("$6") = g_sym_0880;

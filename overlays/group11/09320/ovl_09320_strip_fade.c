@@ -19,10 +19,8 @@ static __inline__ void setWords(StripQword *p, u32 x, u32 y, u32 z, u32 w)
 void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
                     int stripCount, u8 red, u8 green, u8 blue, u8 alpha)
 {
-    /* DEBT(REG): Keep the strip’s left edge in $20 during fade calculation. */
-    register int left __asm__("$20");
-    /* DEBT(REG): Keep the strip’s right edge in $21 during fade calculation. */
-    register int right __asm__("$21");
+    int left;
+    int right;
     /* DEBT(REG): Hold the upper screen bound in $16 for strip clipping. */
     register int screenTop __asm__("$16");
     /* DEBT(REG): Keep the final blit’s lower Y in $9 when writing the bottom-right vertex. */

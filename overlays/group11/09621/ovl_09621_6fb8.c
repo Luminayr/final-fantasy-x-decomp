@@ -85,7 +85,7 @@ retry:
                 func_01B0D610(&arg);
                 func_001CE050(*(void **)(*(u8 **)(s + 0x48) + 0x54), 0xE5);
                 {
-                    register s32 a __asm__("$3") = -0xE00;
+                    s32 a = -0xE00;
                     register s32 b __asm__("$2") = 0x10000;
                     *(s32 *)(s + 0x34) = a;
                     *(s32 *)(s + 0x30) = b;

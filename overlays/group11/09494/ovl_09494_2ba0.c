@@ -54,7 +54,7 @@ void func_01B02BA0(void)
     float v10[4];
     float v20[4];
     Work2BA0 *s0 = D_01B0A310;
-    register u8 *s2 __asm__("$18") = D_01B0A228;
+    u8 *s2 = D_01B0A228;
     register float *s5 __asm__("$21");
     register float *s4 __asm__("$20");
     register u_long128 _q __asm__("$7");
@@ -91,7 +91,6 @@ void func_01B02BA0(void)
     copy_vec(s0->vec1C00, v00);
     func_01B04A58(1, s0->unk1BB0);
     ctx = &s0->ctx130;
-    __asm__ volatile("" : "+r"(ctx));
     func_01B06108(s2, ctx, 0.04f, 1, 0, 0, 0);
     func_01B06E38(v10, s4, s5);
     ctx->rot[0] = v10[0];

@@ -86,9 +86,9 @@ again:
         goto again;
     case 10: {
         void **m;
-        register int stride48 __asm__("$16");
-        register int stride80 __asm__("$17");
-        register u8 *tpl __asm__("$18");
+        int stride48;
+        int stride80;
+        u8 *tpl;
         for (i = 0; i < obj->targets->count; i++) {
             u8 *p48;
             u8 *p80;
@@ -172,7 +172,7 @@ again:
     case 10000: {
         register int finished __asm__("$16");
         register u8 *cursor __asm__("$4");
-        register int word __asm__("$3");
+        int word;
         register int mask __asm__("$2");
         finished = 4;
         cursor = (u8 *)&obj->model[0].state;
@@ -195,8 +195,8 @@ again:
                 i = 0;
                 if (0 < obj->targets->count) {
                     do {
-                        register int s48 __asm__("$16") = 0x30;
-                        register int s80 __asm__("$17");
+                        int s48 = 0x30;
+                        int s80;
                         c0 = (u8 *)(i * s48) + (int)obj + 0x6590;
                         s80 = 0x50;
                         __asm__("" : "+r"(s80));

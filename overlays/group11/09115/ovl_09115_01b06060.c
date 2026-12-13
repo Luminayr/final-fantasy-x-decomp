@@ -211,7 +211,6 @@ again:
             float f02 = 0.2f;
             Word *q;
             register Word *a0 __asm__("$4");
-            __asm__ volatile("" : "+f"(f02));
             q = &a[4];
             __asm__ volatile("" : "+r"(q) : "f"(f02));
             p830 = (u8 *)0x01B00000;
@@ -293,7 +292,7 @@ again:
         break;
     case 20:
         if (work->ticks >= 20) {
-            register Obj50 *d __asm__("$20");
+            Obj50 *d;
             float f01;
             {
                 Word *q;
@@ -308,12 +307,10 @@ again:
             {
                 float *v20 = d->v20;
                 f01 = 0.1f;
-                __asm__ volatile("" : "+f"(f01) : "r"(v20));
                 func_01B05FC0(D_01B04EB0, v20, a);
             }
             {
                 s32 one = 1;
-                __asm__ volatile("" : "+r"(one));
                 p = &a[4];
                 D_01B02D90.f2C = 64.0f;
                 a[4].p = &D_01B02D90;
@@ -383,7 +380,7 @@ again:
             func_001CE050(D_01B006A8, 0x59);
             pB90 = &D_01B00B90;
             {
-                register Word *q __asm__("$2") = &a[8];
+                Word *q = &a[8];
                 register void *p2c __asm__("$3") = &D_01B02C00[0];
                 register s32 c __asm__("$4") = 0x122;
                 a[8].p = p2c;

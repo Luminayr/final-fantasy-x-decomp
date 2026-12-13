@@ -151,7 +151,7 @@ retry:
             u8 *p23b0 = st->sub23B0;
             u8 *p2470 = st->sub2470;
             u8 *p2650 = st->sub2650;
-            register int one __asm__("$18") = 1;
+            int one = 1;
 
             u00.s00b.p00 = p2310;
             u00.s00b.p04 = D_01B00B68;

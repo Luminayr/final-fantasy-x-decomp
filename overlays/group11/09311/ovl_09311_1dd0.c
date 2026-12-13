@@ -85,7 +85,7 @@ void ovl_09311_1dd0(void)
     func_002DD998(&s1->m[1], &s1->m[1], s1->f64);
     func_002DD998(&s1->m[2], &s1->m[2], s1->f64);
     {
-        register u_long128 *dst __asm__("$2") = (u_long128 *)&s1->m[3];
+        u_long128 *dst = (u_long128 *)&s1->m[3];
         register u_long128 *src __asm__("$3") = (u_long128 *)&s1->pos;
         register u_long128 _t __asm__("$7");
         __asm__("" : "+r"(dst), "+r"(src));

@@ -16,7 +16,7 @@ int ovl_09730_43a0(void *a0)
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     /* DEBT(FAKE): pin p to $v0 */
     {
-        register void *p __asm__("$2") = D_01B007B8;
+        void *p = D_01B007B8;
         D_006A3924 = p;
     }
     return func_00267FA0(a0, 48) == 0;

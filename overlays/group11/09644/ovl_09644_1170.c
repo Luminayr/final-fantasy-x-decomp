@@ -38,11 +38,9 @@ extern int func_01B07CD0(void *);
 
 static __inline__ void copy_q(u_long128 *dst, u_long128 *src)
 {
-    register u_long128 _t __asm__("$7");
-    __asm__("" : "+r"(dst), "+r"(src));
+    u_long128 _t;
     _t = *src;
     *dst = _t;
-    __asm__("" : : : "memory");
 }
 
 void ovl_09644_1170(void *s2)
@@ -56,8 +54,8 @@ void ovl_09644_1170(void *s2)
     func_01B07CD0(D_01B089F0);
     if (s0 == 0) {
         {
-            register u_long128 *dst __asm__("$3") = &s1->vB00;
-            register u_long128 *src __asm__("$2") = &s1->vC60;
+            u_long128 *dst = &s1->vB00;
+            u_long128 *src = &s1->vC60;
             register u_long128 _t __asm__("$7");
             __asm__("" : "+r"(dst) : : "memory");
             __asm__("" : "+r"(src));
@@ -67,7 +65,7 @@ void ovl_09644_1170(void *s2)
         }
         {
             register u_long128 *dst __asm__("$4") = &s1->vB40;
-            register u_long128 *src __asm__("$2") = &s1->vC80;
+            u_long128 *src = &s1->vC80;
             register u_long128 _t __asm__("$7");
             __asm__("" : "+r"(dst) : : "memory");
             __asm__("" : "+r"(src));
@@ -76,8 +74,8 @@ void ovl_09644_1170(void *s2)
             __asm__("" : : : "memory");
         }
         {
-            register u_long128 *dst __asm__("$3") = &s1->vB80;
-            register u_long128 *src __asm__("$2") = &s1->vCA0;
+            u_long128 *dst = &s1->vB80;
+            u_long128 *src = &s1->vCA0;
             register u_long128 _t __asm__("$7");
             __asm__("" : "+r"(dst) : : "memory");
             __asm__("" : "+r"(src));
@@ -87,7 +85,7 @@ void ovl_09644_1170(void *s2)
         }
         {
             register u_long128 *src __asm__("$4") = &s1->vCC0;
-            register u_long128 *dst __asm__("$2") = &s1->vBC0;
+            u_long128 *dst = &s1->vBC0;
             register u_long128 _t __asm__("$7");
             __asm__("" : "+r"(src) : : "memory");
             __asm__("" : "+r"(dst));

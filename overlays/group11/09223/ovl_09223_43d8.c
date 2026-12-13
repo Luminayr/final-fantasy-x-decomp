@@ -92,8 +92,8 @@ void func_01B043D8(Arg43D8 *a0) {
                     func_01B08CB0(q);
                 }
                 {
-                    register void *d __asm__("$6") = D_01B0D1F4;
-                    register void *e __asm__("$5") = D_01B0D1C8;
+                    void *d = D_01B0D1F4;
+                    void *e = D_01B0D1C8;
                     register void *a __asm__("$3") = s4 + 0x220;
                     p->b = D_01B008E8;
                     arg.p.a = a;

@@ -55,11 +55,10 @@ void ovl_09539_p6_29f0(u8 *ctx, u8 *arg1, float farg) {
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1 for 96e0 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores preserve sw/swc1 interleaving for 96e0 message */
-        register float f0 __asm__("$f0") = farg * 0.2f;
+        float f0 = farg * 0.2f;
         register void *p7b0 __asm__("$3") = g_ovl_dat_7b0;
         register float f1 __asm__("$f1") = 1.0f;
-        register void **v0 __asm__("$2") = m0 + 4;
+        void **v0 = m0 + 4;
         *(void *volatile *)&m0[4] = p384;
         *(float *)(ctx + 376) = f1;
         v0[4] = p7b0;

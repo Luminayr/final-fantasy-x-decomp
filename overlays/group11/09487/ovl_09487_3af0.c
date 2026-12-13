@@ -35,7 +35,7 @@ int func_01B03AF0(Elem3AF0 *a0)
                 register int z0 __asm__("$6") = 0;
                 __asm__("" : : "r"(z0));
                 if (--p->w08 == 20) {
-                    register void *a __asm__("$4");
+                    void *a;
                     if (++D_01B032F4 > D_01B032F0) {
                         D_01B032F4 = D_01B032F0;
                     }
@@ -45,7 +45,7 @@ int func_01B03AF0(Elem3AF0 *a0)
                 }
             }
             if (p->w08 == 0) {
-                register int dummy __asm__("$2") = D_01B032F4;
+                int dummy = D_01B032F4;
                 __asm__("" : : "r"(dummy));
                 func_01B039B8(p->s20);
             }

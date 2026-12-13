@@ -18,7 +18,7 @@ void ovl_09478_01b06998(void)
 
     g_fn_b690(g_sym_1a8, p1, 8, 0, 0, 0, s);
     {
-        register u32 two __asm__("$2") = 2;
+        u32 two = 2;
         register void *fn __asm__("$3") = g_sym_6908;
         *(u8 *)(p1 + 0x126) = two;
         *(void **)(p1 + 0x104) = fn;

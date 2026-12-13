@@ -22,7 +22,7 @@ void func_01B012B8(void) {
     float v0[4];
     float v1[4];
     float v2[4];
-    register u8 *base __asm__("$17") = D_01B0A988;
+    u8 *base = D_01B0A988;
     u8 *p2b20 = base + 0x2B20;
     u8 *p2b30;
 
@@ -36,12 +36,12 @@ void func_01B012B8(void) {
     v1[0] = 0.0f;
     COPY_VEC(base + 0x2B00, v1);
     {
-        register u8 *dst1 __asm__("$3") = base + 0x2B10;
+        u8 *dst1 = base + 0x2B10;
         COPY_VEC(dst1, v0);
     }
 
     {
-        register u8 *p2ac0 __asm__("$16") = base + 0x2AC0;
+        u8 *p2ac0 = base + 0x2AC0;
         register s32 neg1 __asm__("$4") = -1;
         __asm__("" : "+r"(p2ac0), "+r"(neg1));
         func_01B04A38(neg1, p2ac0);
@@ -50,10 +50,9 @@ void func_01B012B8(void) {
 
     *(float *)(base + 0x3BF4) = v1[1];
     {
-        register u8 *p2b50 __asm__("$5") = base + 0x2B50;
-        register float f_neg60 __asm__("$f0") = -60.0f;
-        register float f_one __asm__("$f1") = 1.0f;
-        __asm__("" : "+r"(p2b50), "+f"(f_neg60), "+f"(f_one));
+        u8 *p2b50 = base + 0x2B50;
+        float f_neg60 = -60.0f;
+        float f_one = 1.0f;
         v2[2] = f_neg60;
         v2[3] = f_one;
         v2[0] = 0.0f;

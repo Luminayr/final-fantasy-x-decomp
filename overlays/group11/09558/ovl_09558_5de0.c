@@ -18,18 +18,14 @@ typedef struct {
 
 void func_01B05DE0(Arg5DE0 *a0)
 {
-    register Obj5DE0 *o __asm__("$3") = a0->obj;
-    register float cnt __asm__("$f1") = (float)a0->count;
-    register float one __asm__("$f0") = 1.0f;
+    Obj5DE0 *o = a0->obj;
+    float cnt = (float)a0->count;
+    float one = 1.0f;
     u32 flags;
     u16 val;
 
-    __asm__("" : "+f"(cnt));
-    __asm__("" : "+f"(one));
     flags = o->fA4;
-    __asm__("" : "+r"(flags));
     o->f94 = one;
-    __asm__("" : : "m"(o->f94));
     flags |= 8;
     __asm__("" : "+r"(flags));
     one = one / cnt;
@@ -37,6 +33,5 @@ void func_01B05DE0(Arg5DE0 *a0)
     o->fA4 = flags;
     __asm__("" : : "m"(o->fA4));
     o->fA8 = val;
-    __asm__("" : : "m"(o->fA8));
     o->f98 = one;
 }

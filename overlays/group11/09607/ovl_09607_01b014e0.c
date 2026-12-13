@@ -24,7 +24,7 @@ void func_01B014E0(void *a0)
     s0 = func_01B0A8A0(D_01B0BBB8);
     func_01B0A8A0(D_01B0BC18);
     if (s0 == 0) {
-        register void *dst __asm__("$3") = s1 + 0x2AF0;
+        void *dst = s1 + 0x2AF0;
         register void *src __asm__("$2") = s1 + 0x2B10;
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);

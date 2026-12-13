@@ -79,10 +79,10 @@ void ovl_09726_3eb8(Ovl9726Eff *eff, OvlTarget *tgt, float scale) {
         /* DEBT(FAKE): pin f0/v0/v1/a1/a0 for ab90 message at 16(sp) */
         /* DEBT(ORDER): volatile stores and empty asm barriers preserve ab90 sw/swc1 schedule */
         void **m16;
-        register float f0 __asm__("$f0") = 1.0f;
-        register void *p990 __asm__("$3") = g_ovl_dat_0990;
-        register void *p9c0 __asm__("$5") = g_ovl_dat_09c0;
-        register void **v0 __asm__("$2");
+        float f0 = 1.0f;
+        void *p990 = g_ovl_dat_0990;
+        void *p9c0 = g_ovl_dat_09c0;
+        void **v0;
         __asm__("" : "+f"(f0));
         *(void *volatile *)&m0[4] = p736;
         v0 = m0 + 4;
@@ -90,7 +90,7 @@ void ovl_09726_3eb8(Ovl9726Eff *eff, OvlTarget *tgt, float scale) {
         *(volatile float *)&eff->f2A8 = f0;
         __asm__("" : "+r"(v0) : "m"(eff->f2A8));
         {
-            register void **a0 __asm__("$4") = v0;
+            void **a0 = v0;
             __asm__("" : "+r"(v0) : "r"(a0));
             *(void *volatile *)&v0[1] = pbe8;
             *(void *volatile *)&v0[2] = p9c0;

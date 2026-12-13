@@ -254,7 +254,7 @@ void ovl_09218_0f28(OvlCtxSmall *a0)
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
         register Vec4 *dst __asm__("$4") = &a0->pos;
-        register Vec4 *src __asm__("$2") = (Vec4 *)a0->mat80[3];
+        Vec4 *src = (Vec4 *)a0->mat80[3];
         register u8 two __asm__("$3");
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
@@ -276,12 +276,12 @@ void ovl_09218_0fd0(OvlCtxSmall *a0)
     }
     func_01B01AA0(-1, 21, mat);
     {
-        register float z __asm__("$f0") = 0.0f;
-        register Vec4 *a0_ __asm__("$4");
-        register float f1 __asm__("$f1");
-        register float (*a1_)[4] __asm__("$5");
-        register float f2 __asm__("$f2");
-        register Vec4 *a2_ __asm__("$6");
+        float z = 0.0f;
+        Vec4 *a0_;
+        float f1;
+        float (*a1_)[4];
+        float f2;
+        Vec4 *a2_;
         __asm__("" : "+f"(z) : : "memory");
         a0_ = &out;
         f1 = -1000.0f;

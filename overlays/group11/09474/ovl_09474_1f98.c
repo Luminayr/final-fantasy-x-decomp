@@ -36,7 +36,7 @@ void func_01B01F98(void) {
     v1[0] = 0.0f;
     v1[1] = func_01B03688(0);
     {
-        register u8 *pc50 __asm__("$2") = s + 0xC50;
+        u8 *pc50 = s + 0xC50;
         v1[2] = 0.0f;
         v1[3] = 0.0f;
         v1_p = v1;

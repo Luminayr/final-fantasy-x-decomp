@@ -35,7 +35,7 @@ extern void func_01B09F18(void *, void *, s32, s32, s32, void *, float);
 extern void func_01B0A388(void *, void *);
 
 void func_01B043B0(void) {
-    register Unk43B0Work *work __asm__("$17") = D_01B0DF78;
+    Unk43B0Work *work = D_01B0DF78;
     Unk43B0Block *blk = &work->unk30B0;
     s32 id;
     Unk43B0Item *item;

@@ -62,8 +62,7 @@ void func_01B07D70(OrbitInitCommand *command)
 {
     float params[4] __attribute__((aligned(16)));
     /* DEBT(REG): retain the original EE allocation around the VU0 basis calculation. */
-    /* DEBT(REG): Keep input in $7 for the assignment to OrbitNode *parent. */
-    register OrbitInitCommand *input __asm__("$7") = command;
+    OrbitInitCommand *input = command;
     /* DEBT(REG): Keep node in $4 for the assignment from D_01B04FE8. */
     register OrbitNode *node __asm__("$4") = input->node;
     OrbitNode *parent = input->parent;
@@ -86,25 +85,17 @@ void func_01B07D70(OrbitInitCommand *command)
         parent->count += 1;
     }
     {
-        /* DEBT(REG): Keep origin in $6 for the VU0_LQC2_INPUTS operands. */
-        register float *origin __asm__("$6") = node->origin;
+        float *origin = node->origin;
         /* DEBT(REG): Keep axisX in $5 for the VU0_SQC2 operands. */
         register float *axisX __asm__("$5") = node->axisX;
         /* DEBT(REG): Keep axisY in $4 for the VU0_SQC2 operands. */
         register float *axisY __asm__("$4") = node->axisY;
-        /* DEBT(REG): Keep end in $2 for the update end = ((volatile OrbitInitCommand *)input)->end. */
-        register const float *end __asm__("$2");
-        /* DEBT(REG): Keep start in $3 for the update start = ((volatile OrbitInitCommand *)input)->start. */
-        register const float *start __asm__("$3");
-        /* DEBT(REG): Keep half in $f2 for the assignment to params[0]. */
-        register float half __asm__("$f2") = 0.5f;
-        /* DEBT(REG): Keep minimum in $f1 for the assignment to params[1]. */
-        register float minimum __asm__("$f1") = 20.0f;
-        /* DEBT(REG): Keep height in $f0 for the assignment to params[2]. */
-        register float height __asm__("$f0") = 60.0f;
+        const float *end;
+        const float *start;
+        float half = 0.5f;
+        float minimum = 20.0f;
+        float height = 60.0f;
 
-        /* DEBT(ORDER): Keep half, minimum, height live across this point. */
-        __asm__("" : "+f"(half), "+f"(minimum), "+f"(height));
         params[0] = half;
         params[1] = minimum;
         params[2] = height;

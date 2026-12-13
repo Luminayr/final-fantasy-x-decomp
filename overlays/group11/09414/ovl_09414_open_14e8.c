@@ -41,24 +41,26 @@ int func_01B014E8(void)
     D_006A3924 = &D_01B00478;
     func_00267658(&D_01B00530, 0x1000, D_01B00474->w10[0], 1);
     {
-        /* DEBT(FAKE): pin float constants and chain dependencies to match ee-gcc scheduling */
-        register float f1 __asm__("$f1");
-        register float f0 __asm__("$f0");
-        register float f3 __asm__("$f3");
+        float f1;
+        float f0;
+        float f3;
+        /* DEBT(REG): Keep f2 in $f2 to avoid a register copy during setup. */
         register float f2 __asm__("$f2");
         register float f4 __asm__("$f4");
-        register float *bd0 __asm__("$3");
+        float *bd0;
+        /* DEBT(REG): Keep one in $4 to avoid a register copy during setup. */
         register int one __asm__("$4");
         int ret;
 
         f1 = 1.0f;
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+f"(f1));
         bd0 = D_01B00BD0;
         f0 = 0.3125f;
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+f"(f0) : "f"(f1));
         __asm__("" : "+r"(bd0) : "f"(f0));
         f3 = -154.371979f;
-        __asm__("" : "+f"(f3) : "r"(bd0));
         one = 1;
         __asm__("" : "+r"(one) : "f"(f3));
         bd0[3] = f1;
@@ -83,7 +85,6 @@ int func_01B014E8(void)
         D_01B00530.scale[3] = f1;
         __asm__("" : "+r"(one) : "m"(D_01B00530.scale[1]), "m"(D_01B00530.scale[3]));
         D_01B00530.rot[3] = one;
-        __asm__("" : "+m"(D_01B00530.rot[3]));
         D_01B00530.rot[0] = 0;
         D_01B00530.rot[1] = 0;
         D_01B00530.rot[2] = 0;

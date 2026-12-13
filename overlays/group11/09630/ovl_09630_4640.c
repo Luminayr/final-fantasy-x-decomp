@@ -76,7 +76,7 @@ void func_01B04640(void) {
     func_01B05E98(2, 1);
 
     {
-        register u8 *v0 __asm__("$2") = s3 + 0x81F0;
+        u8 *v0 = s3 + 0x81F0;
         v0[0x82] = 0x80;
         v0[0x81] = 0x80;
         v0[0x80] = 0x80;

@@ -49,7 +49,7 @@ void ovl_09438_01b01d98(void *a0)
     }
 
     {
-        register float *acc __asm__("$3") = s2->acc;
+        float *acc = s2->acc;
         vel = s2->vel;
         VU0_LQC2(1, 0, vel);
         VU0_LQC2(2, 0, acc);

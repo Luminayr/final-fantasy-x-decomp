@@ -112,7 +112,7 @@ void func_01B04EB8(void) {
     State4EB8 *s = D_01B0DF78;
     Work4EB8 *w = &s->unkF70;
     register Vec4 *dst __asm__("$4");
-    register Vec4 *src __asm__("$2");
+    Vec4 *src;
     register u32 off __asm__("$3");
     u8 *hi;
 
@@ -333,8 +333,8 @@ void func_01B05530(Task4EB8 *arg0) {
     State4EB8 *s;
     Sub8550 *sub;
     register Vec4 *v270 __asm__("$22");
-    register Vec4 *v260 __asm__("$16");
-    register Vec4 *v280 __asm__("$20");
+    Vec4 *v260;
+    Vec4 *v280;
     float t;
     s32 i;
 

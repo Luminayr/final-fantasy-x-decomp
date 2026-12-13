@@ -132,7 +132,7 @@ void func_01B0AE80(CtxA770 *s1)
         TrailFrame *tf = trail_frame(&frame);
         if (s1->flag4 & 1) {
             register NodeA770 *s0 __asm__("$16") = s1->node;
-            register s32 hitFlag __asm__("$18");
+            s32 hitFlag;
             {
                 Msg120 *msg = &tf->m120;
                 frame.m120.a.p0 = s0->pE0;
@@ -141,9 +141,9 @@ void func_01B0AE80(CtxA770 *s1)
             }
 
             {
-                register u8 stamp __asm__("$3") = s1->stamp5;
-                register Msg120 *msg __asm__("$4") = &trail_frame(&frame)->m120;
-                register void *node __asm__("$2");
+                u8 stamp = s1->stamp5;
+                Msg120 *msg = &trail_frame(&frame)->m120;
+                void *node;
                 __asm__("" : "+r"(s0) : "r"(msg));
                 node = s0->pE4;
                 frame.m120.a.b5 = stamp;
@@ -167,23 +167,19 @@ void func_01B0AE80(CtxA770 *s1)
                     case 0x1088:
                     case 0x108C: {
                         float f;
-                        register float *mat __asm__("$17");
+                        float *mat;
                         float *dst;
                         height = s0->fE8;
                         dst = frame.vecC0;
                         {
-                            register float c30 __asm__("$f1") = 30.0f;
-                            register float *a2p __asm__("$6");
+                            float c30 = 30.0f;
+                            float *a2p;
                             register u8 *a1p __asm__("$5");
-                            register float f20 __asm__("$f20");
-                            __asm__ volatile("" : : "r"(dst), "f"(height), "f"(c30));
+                            float f20;
                             a2p = frame.vec100;
                             a1p = s0->pE0;
-                            __asm__ volatile("" : : "r"(a2p), "r"(a1p));
                             height = height * c30;
-                            __asm__ volatile("" : : "f"(height));
                             f20 = 1.0f;
-                            __asm__ volatile("" : : "f"(f20));
                             {
                                 register float c10 __asm__("$f1") = 10.0f;
                                 a1p += 0xA0;
@@ -198,26 +194,23 @@ void func_01B0AE80(CtxA770 *s1)
                         }
 
                         {
-                            register void *p0 __asm__("$2") = s0->pF4;
-                            register Msg120 *msg __asm__("$3");
-                            __asm__ volatile("" : : "r"(p0));
+                            void *p0 = s0->pF4;
+                            Msg120 *msg;
                             mat = frame.mat80;
                             msg = &frame.m120;
-                            __asm__ volatile("" : : "r"(mat), "r"(msg));
                             frame.m120.b.p0 = p0;
                             msg->b.p4 = mat;
                             func_01B0C730(msg);
                         }
                         frame.vec100[0] = 1.0f / func_00110AF0(s0->pF4->p58);
                         {
-                            register float *dest __asm__("$4");
-                            register float c100 __asm__("$f2");
-                            register float v100_0 __asm__("$f1");
+                            float *dest;
+                            float c100;
+                            float v100_0;
                             register float *a1m __asm__("$5");
                             f = func_001107C0(s0->pF4->p58);
                             c100 = 100.0f;
                             dest = frame.mat40;
-                            __asm__ volatile("" : : "f"(c100), "r"(dest));
                             v100_0 = frame.vec100[0];
                             a1m = mat;
                             __asm__ volatile("" : : "f"(v100_0), "r"(a1m));
@@ -229,11 +222,11 @@ void func_01B0AE80(CtxA770 *s1)
                                       trail_frame(&frame)->vecC0);
                         {
                             float *dst = frame.vecD0;
-                            register float scale __asm__("$f12") = frame.vec100[0];
+                            float scale = frame.vec100[0];
                             func_002DD068(dst, dst, scale);
                         }
                         {
-                            register u8 *pos __asm__("$6") = (u8 *)(s0->pE4);
+                            u8 *pos = (u8 *)(s0->pE4);
                             register u8 *dest __asm__("$4") = (u8 *)(trail_frame(&frame)->vecE0);
                             u8 *matr;
                             __asm__ volatile("" : : "r"(pos), "r"(dest));
@@ -244,7 +237,7 @@ void func_01B0AE80(CtxA770 *s1)
                         }
                         {
                             float *dst = frame.vecE0;
-                            register float scale __asm__("$f12") = frame.vec100[0];
+                            float scale = frame.vec100[0];
                             func_002DD068(dst, dst, scale);
                         }
                         frame.vecD0[3] = 1.0f;
@@ -253,16 +246,15 @@ void func_01B0AE80(CtxA770 *s1)
                                       trail_frame(&frame)->vecE0);
                         {
                             float *dst = frame.vecF0;
-                            register float scale __asm__("$f12") = 2.0f;
+                            float scale = 2.0f;
                             func_002DD068(dst, dst, scale);
                         }
                         func_002DD020(trail_frame(&frame)->vecD0, trail_frame(&frame)->vecE0,
                                       trail_frame(&frame)->vecF0);
 
                         {
-                            register void *arg0 __asm__("$4") = s0->p100;
-                            register s32 arg4 __asm__("$8");
-                            __asm__ volatile("" : : "r"(arg0));
+                            void *arg0 = s0->p100;
+                            s32 arg4;
                             arg4 = hitFlag;
                             __asm__ volatile("" : : "r"(arg4));
                             s0->wFC = func_01B0A998(arg0, trail_frame(&frame)->vecF0,
@@ -296,7 +288,7 @@ void func_01B0AE80(CtxA770 *s1)
                     }
                     default: {
                         float *dst = frame.vecC0;
-                        register float c30 __asm__("$f1") = 30.0f;
+                        float c30 = 30.0f;
                         register float c10 __asm__("$f2") = 10.0f;
                         height = s0->fE8;
                         frame.vecC0[1] = height * c30;
@@ -331,8 +323,8 @@ void func_01B0AE80(CtxA770 *s1)
                             frame.vecC0[3] = 0.0f;
                         }
                         {
-                            register u32 off __asm__("$4") = (u32)s0->hF0 << 4;
-                            register float *src __asm__("$5") = trail_frame(&frame)->vecC0;
+                            u32 off = (u32)s0->hF0 << 4;
+                            float *src = trail_frame(&frame)->vecC0;
                             __asm__ volatile("" : : "r"(off), "r"(src));
                             func_002DD0B0((u8 *)s0 + (off + 0x30), src);
                         }

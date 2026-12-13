@@ -84,38 +84,33 @@ void func_01B01518(State9435_1518 *s1)
         v1[2] = p0[1];
     }
 
-    /* DEBT(FAKE): regalloc/scheduling barriers for exact match */
-    __asm__("" : "+r"(p0));
-    __asm__("" : "+r"(p0));
+    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
     __asm__("" : "+r"(p0));
     COPY_VEC4(v0, s1->v7A0);
     {
-        register float f0 __asm__("$f0") = v0[1];
+        float f0 = v0[1];
+        /* DEBT(REG): Keep a0 in $4 to avoid a register copy during setup. */
         register float *a0 __asm__("$4") = v3;
-        register float one __asm__("$f20");
+        float one;
+        /* DEBT(REG): Keep a2 in $6 to avoid a register copy during setup. */
         register float *a2 __asm__("$6");
-        register float *a1 __asm__("$5");
+        float *a1;
         __asm__ volatile("" : "+f"(f0), "+r"(a0));
         one = 1.0f;
         a2 = v1;
-        __asm__ volatile("" : "+f"(one), "+r"(a2));
         *(volatile float *)&v1[1] = f0;
         a1 = v0;
-        __asm__("" : "+r"(a1) : : "memory");
         v1[3] = one;
         func_01B06228(a0, a1, a2);
         *(volatile float *)&v3[0] = 0.0f;
         {
-            register float *p760 __asm__("$4");
+            float *p760;
             register float *pv2 __asm__("$3");
-            register float half __asm__("$f3");
-            register float f2 __asm__("$f2");
+            float half;
+            float f2;
             register float f1 __asm__("$f1");
-            __asm__ volatile("" : : : "memory");
             p760 = s1->v760;
-            __asm__ volatile("" : "+r"(p760));
             *(volatile float *)&v3[2] = 0.0f;
-            __asm__ volatile("" : : : "memory");
             pv2 = v2;
             __asm__ volatile("" : "+r"(pv2));
             half = 0.5f;
@@ -125,9 +120,8 @@ void func_01B01518(State9435_1518 *s1)
             f1 = v0[1];
             v2[1] = f1;
             f1 = p0[1];
-            __asm__ volatile("" : "+f"(f1));
             {
-                register float p03 __asm__("$f0") = p0[3];
+                float p03 = p0[3];
                 __asm__ volatile("" : "+f"(p03));
                 *(volatile float *)&v2[3] = one;
                 __asm__ volatile("" : : : "memory");
@@ -140,10 +134,8 @@ void func_01B01518(State9435_1518 *s1)
 
     s1->v720[0] = 0.0f;
     s1->v720[1] = func_01B02AB0(-1);
-    __asm__ volatile("" : : : "memory");
     {
-        register float *p730 __asm__("$2") = s1->v730;
-        __asm__("" : "+r"(p730));
+        float *p730 = s1->v730;
         s1->v720[2] = 0.0f;
         s1->v720[3] = 0.0f;
         COPY_VEC4_BOTH(p730, v3);

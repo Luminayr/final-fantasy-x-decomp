@@ -156,15 +156,15 @@ void ovl_09491_10e8(void)
 
 void ovl_09491_1218(void)
 {
-    register Work9491 *w __asm__("$3") = g_work;
+    Work9491 *w = g_work;
 
     {
-        register void *d1 __asm__("$4") = &w->pos610;
+        void *d1 = &w->pos610;
         MMI_COPY_LQ_A3(d1, &w->pos600);
         MMI_COPY_SQ_A3(d1);
     }
     {
-        register void *d2 __asm__("$5") = &w->pos620;
+        void *d2 = &w->pos620;
         MMI_COPY_LQ_A3(d2, &w->pos5f0);
         MMI_COPY_SQ_A3(d2);
     }

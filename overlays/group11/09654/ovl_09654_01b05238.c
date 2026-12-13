@@ -51,9 +51,9 @@ void func_01B05238(int a0, int a1, float f12)
         }
         __asm__ volatile("");
         {
-            register float f20 __asm__("$f20") = -0.01f;
-            register float f23 __asm__("$f23") = 0.01f;
-            register float f24 __asm__("$f24") = 1.0f;
+            float f20 = -0.01f;
+            float f23 = 0.01f;
+            float f24 = 1.0f;
             p->pos.x += func_002B3DB0(2.0f);
             p->pos.y += func_002B3DB0(2.0f);
             p->pos.z += func_002B3DB0(2.0f);

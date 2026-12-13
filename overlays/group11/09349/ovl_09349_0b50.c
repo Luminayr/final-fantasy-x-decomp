@@ -97,8 +97,8 @@ int ovl_09349_0b50(void)
     u8 *buf;
     u8 *p;
 
-    register float *p10 __asm__("$19");
-    register float *p20 __asm__("$20");
+    float *p10;
+    float *p20;
 
     g_ptr_7010 = heap;
     g_ptr_7014 = heap + 0x40000;

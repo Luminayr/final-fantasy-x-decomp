@@ -59,9 +59,8 @@ void func_01B0A908(MsgA908 *a0)
     u8 *base = fp->f1C;
     u8 *p1680 = base + 0x1680;
     u8 *p16E0 = base + 0x16E0;
-    register u32 state __asm__("$5") = fp->state;
+    u32 state = fp->state;
     register u32 k20 __asm__("$3") = 20;
-    __asm__("" : "+r"(k20));
 
     if (state == k20) {
         goto case_20;
@@ -172,12 +171,11 @@ case_21:
                 func_01B11998(u.m0);
                 one = 1;
                 {
-                    register void **a0_1 __asm__("$4") = u.m0;
+                    void **a0_1 = u.m0;
                     *(float *)(s0 + 0x24) -= 1.0f;
                     *(float *)(s0 + 0x2C) = 1.0f;
                     __asm__("" : "+r"(one), "+r"(a0_1) : "m"(*(float *)(s0 + 0x2C)));
                     stride = 0x38;
-                    __asm__("" : "+r"(stride) : "r"(a0_1));
 
                     u.m0[0] = s1;
                     u.m0[1] = s4;
@@ -188,18 +186,17 @@ case_21:
                 *(float *)(s1 + 0x24) = 1.0f;
                 *(float *)(s1 + 0x28) = 1.0f;
                 {
-                    register float w __asm__("$f0") = MsGetChrWidth(*(int *)(s6 + 0x54));
-                    register float inv60 __asm__("$f1") = (1.0f / 60.0f);
+                    float w = MsGetChrWidth(*(int *)(s6 + 0x54));
+                    float inv60 = (1.0f / 60.0f);
                     register Msg6A908 *p __asm__("$3");
-                    register u8 *d750 __asm__("$6");
-                    register Msg6A908 *a0_p __asm__("$4");
+                    u8 *d750;
+                    Msg6A908 *a0_p;
                     __asm__("" : "+f"(w), "+f"(inv60) : : "memory");
                     p = &u.s.m1;
                     u.s.m1.w[0] = s2;
-                    __asm__("" : "+f"(inv60) : "m"(u.s.m1.w[0]) : "$6");
                     w = w * inv60;
                     {
-                        register u8 *ab0 __asm__("$2") = D_01B00AB0;
+                        u8 *ab0 = D_01B00AB0;
                         __asm__("" : "+f"(w) : "r"(ab0) : "$6");
                         p->w[2] = ab0;
                     }

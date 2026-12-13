@@ -63,10 +63,10 @@ extern void func_01B044B0(int, int);
 void func_01B02FD8(void)
 {
     float tmp[4];
-    register ObjA310 *s2 __asm__("$18") = D_01B0A310;
+    ObjA310 *s2 = D_01B0A310;
     float f1;
     float f2;
-    register float *s3 __asm__("$19");
+    float *s3;
     int i;
 
     if (s2->w1F20 > 0) {
@@ -79,7 +79,7 @@ void func_01B02FD8(void)
     f2 = 1.0f - f1;
     s3 = s2->f1C40;
     {
-        register float *dst __asm__("$6") = s2->f1C00;
+        float *dst = s2->f1C00;
         float *p0 = s3;
         for (i = 0; i < 3; i++) {
             tmp[i] = p0[i] * f2 + s2->f1C30[i] * f1;
@@ -96,7 +96,7 @@ void func_01B02FD8(void)
             register float f12 __asm__("$f12") = 0.02f;
             register void *t1 __asm__("$9") = D_01B066A8;
             register void *a0 __asm__("$4");
-            register void *a1 __asm__("$5");
+            void *a1;
             register int a2 __asm__("$6");
             register int t0 __asm__("$8");
             __asm__("" : "+f"(f12));
@@ -113,16 +113,15 @@ void func_01B02FD8(void)
         }
         {
             register float *f460 __asm__("$3") = s2->f390.fD0;
-            __asm__("" : "+r"(f460));
             __asm__ volatile("lq $7, 0(%0)" : : "r"(s3), "r"(f460) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(f460) : "memory");
         }
         {
             Sub1C60 *p = &s2->f1C60;
-            register u8 b83 __asm__("$4") = 0x80;
-            register u8 ff __asm__("$3") = 0xFF;
-            register u8 b98 __asm__("$6") = 0x48;
-            register int a1 __asm__("$5");
+            u8 b83 = 0x80;
+            u8 ff = 0xFF;
+            u8 b98 = 0x48;
+            int a1;
             float f1f10 = s2->f1F10;
             __asm__("" : "+r"(p), "+r"(b83), "+r"(ff) : "f"(f1f10));
             f390->fC4 = f1f10;

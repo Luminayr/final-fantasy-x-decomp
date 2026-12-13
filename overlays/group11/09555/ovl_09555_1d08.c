@@ -207,8 +207,7 @@ void func_01B01D98(void)
     func_01B04ED0(3, w->m18C0);
     copy_vec(w->v1A00, w->v19A0);
     {
-        register float *dst __asm__("$3") = w->v1A10;
-        __asm__ volatile("" : "+r"(dst));
+        float *dst = w->v1A10;
         copy_vec(dst, w->v19B0);
     }
     w->v1A10[1] -= 1.0f;
@@ -219,8 +218,7 @@ void func_01B01D98(void)
     func_01B04ED0(4, w->m1900);
     copy_vec(w->v1A20, w->v19C0);
     {
-        register float *dst __asm__("$3") = w->v1A30;
-        __asm__ volatile("" : "+r"(dst));
+        float *dst = w->v1A30;
         copy_vec(dst, w->v19D0);
     }
     w->v1A30[1] -= 1.0f;
@@ -231,8 +229,7 @@ void func_01B01D98(void)
     func_01B04ED0(5, w->m1940);
     copy_vec(w->v1A40, w->v19E0);
     {
-        register float *dst __asm__("$3") = w->v1A50;
-        __asm__ volatile("" : "+r"(dst));
+        float *dst = w->v1A50;
         copy_vec(dst, w->v19F0);
     }
     w->v1A50[1] -= 1.0f;

@@ -71,7 +71,7 @@ void func_01B05968(void)
     float v130[4];
     void *p140;
     State5968 *st;
-    register Item5968 *it __asm__("$16");
+    Item5968 *it;
     void *s6;
     int i;
 
@@ -88,8 +88,8 @@ void func_01B05968(void)
         mode = st->w1B20;
         it->wC4 = mode;
         if (mode == 1) {
-            register float *p_m50 __asm__("$17") = m50;
-            register float *p_m90 __asm__("$18");
+            float *p_m50 = m50;
+            float *p_m90;
             float ang;
             float r;
 

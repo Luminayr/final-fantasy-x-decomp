@@ -201,7 +201,7 @@ int func_01B00A80(void)
         {
             float inv;
             float *r;
-            register int ki __asm__("$2");
+            int ki;
             register int kj __asm__("$3");
             inv = 1.0f / D_01B01440.scale[0];
             MIPS_MFC1(ki, inv);

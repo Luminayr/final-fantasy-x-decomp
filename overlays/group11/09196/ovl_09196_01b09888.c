@@ -164,7 +164,6 @@ s32 func_01B09888(void)
 
     {
         register void *v1 __asm__("$3") = D_01B00B00;
-        __asm__("" : "+r"(v1));
         call_func_01B18650(v1);
     }
     call_func_01B18650(D_01B00B18);
@@ -210,8 +209,8 @@ s32 func_01B09888(void)
 
     call_func_01B13678(&D_01B01CD0, &D_01B00B30);
     {
-        register s32 y __asm__("$2") = D_01B02480.v20.w[1];
-        register s32 z __asm__("$5") = D_01B02480.v20.w[2];
+        s32 y = D_01B02480.v20.w[1];
+        s32 z = D_01B02480.v20.w[2];
         register s32 x __asm__("$3");
         __asm__("" : "+r"(y), "+r"(z));
         x = D_01B02480.v20.w[0];

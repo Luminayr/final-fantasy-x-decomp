@@ -94,10 +94,9 @@ void func_01B11AA0(Visit11AA0 *ctx)
     if (ctx->visited & 1) {
         Node11AA0 *n = ctx->node;
         if (n->flag54 & 1) {
-            register Msg11AA0 *hp __asm__("$3") = &msg;
-            register u8 *p44 __asm__("$2");
+            Msg11AA0 *hp = &msg;
+            u8 *p44;
             u8 *pos;
-            __asm__("" : "+r"(hp));
             p44 = n->p44;
             __asm__("" : : "r"(vec.v));
             msg.a = (u32)n;
@@ -105,7 +104,7 @@ void func_01B11AA0(Visit11AA0 *ctx)
             pos = p44 + 0x20;
             __asm__("" : "+r"(hp) : "r"(pos));
             {
-                register Msg11AA0 *a0 __asm__("$4") = hp;
+                Msg11AA0 *a0 = hp;
                 __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0));
                 msg.b = (u32)pos;
                 hp->c = (u32)vec.v;

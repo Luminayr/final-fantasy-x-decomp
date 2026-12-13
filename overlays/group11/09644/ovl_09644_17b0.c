@@ -23,7 +23,7 @@ void ovl_09644_17b0(void)
 {
     OvlWork *s0 = D_01B08A90;
     void *s1 = s0->fB90;
-    register u_long128 *pCB0 __asm__("$6");
+    u_long128 *pCB0;
 
     func_01B03070(2, s1);
     pCB0 = &s0->vCB0;

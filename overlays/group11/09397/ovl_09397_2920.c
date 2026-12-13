@@ -74,7 +74,7 @@ extern float func_002B3DB0(float);
 
 static __inline__ void copy_vec(void *dst, const void *src)
 {
-    register u_long128 *dp __asm__("$3") = (u_long128 *)dst;
+    u_long128 *dp = (u_long128 *)dst;
     register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
     register u_long128 t __asm__("$7");
     __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");

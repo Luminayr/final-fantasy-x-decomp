@@ -38,7 +38,7 @@ void func_01B042E0(void *a0);
 
 void func_01B00DB8(void *a0)
 {
-    register Work09393 *w __asm__("$18") = D_01B07C10;
+    Work09393 *w = D_01B07C10;
     register int r1 __asm__("$20");
     register int r2 __asm__("$19");
     int i;

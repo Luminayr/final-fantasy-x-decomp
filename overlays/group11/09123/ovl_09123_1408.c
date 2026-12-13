@@ -60,10 +60,9 @@ typedef struct {
 void ovl_09123_1408(Ovl9130Eff *eff) {
     void *m0[10];
     void **m16;
-    /* DEBT(FAKE): pin s3/s4/s5 to match ee-gcc register assignment for eff sub-objects */
-    register u8 *p288 __asm__("$21") = eff->b120;
-    register u8 *p384 __asm__("$20") = eff->b180;
-    register u8 *p336 __asm__("$19") = eff->b150;
+    u8 *p288 = eff->b120;
+    u8 *p384 = eff->b180;
+    u8 *p336 = eff->b150;
     u8 *pcb0;
     u8 *p9d8;
     u8 *p9f8;
@@ -108,9 +107,8 @@ void ovl_09123_1408(Ovl9130Eff *eff) {
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 9420 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores preserve sw/swc1 interleaving for 9420 message */
-        register float f0 __asm__("$f0") = 1.0f;
-        register void *p7b0 __asm__("$3") = g_ovl_dat_7b0;
+        float f0 = 1.0f;
+        void *p7b0 = g_ovl_dat_7b0;
         register float f1 __asm__("$f1") = 0.2f;
         register void **v0 __asm__("$2");
         __asm__("" : "+f"(f1) : "f"(f0));

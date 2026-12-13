@@ -101,8 +101,8 @@ s32 func_01B09AE0(void) {
     func_01B0A008(&arg.p);
 
     {
-        register float f0 __asm__("$f0") = 128.0f;
-        register float fz __asm__("$f1") = 0.0f;
+        float f0 = 128.0f;
+        float fz = 0.0f;
         register float f2 __asm__("$f2") = 1.0f;
         __asm__("" : "+f"(f0), "+f"(fz), "+f"(f2));
         *(volatile float *)(D_01B00C60 + 0x64) = f2;

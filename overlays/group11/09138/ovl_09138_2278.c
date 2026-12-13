@@ -102,7 +102,7 @@ void ovl_09138_2278(Work9138 *w)
     func_01B07760(p);
 
     {
-        register void *p9e0 __asm__("$3") = D_01B009E0;
+        void *p9e0 = D_01B009E0;
         register void **v0 __asm__("$2");
         *(void *volatile *)&p[4] = sub440;
         v0 = &p[4];
@@ -112,13 +112,12 @@ void ovl_09138_2278(Work9138 *w)
         __asm__("" : "+r"(p9e0));
         __asm__("" : "+f"(f1) : "r"(p9e0) : "memory");
         {
-            register void *pc90 __asm__("$5") = D_01B00C90;
+            void *pc90 = D_01B00C90;
             *(volatile float *)&w->scale3D0.y = f1;
-            __asm__("" : "+f"(f1) : : "memory");
             *(volatile float *)&w->scale3D0.z = f1;
             __asm__("" : "+r"(v0) : "f"(f1) : "memory");
             {
-                register void **a0_ __asm__("$4") = v0;
+                void **a0_ = v0;
                 __asm__("" : "+r"(a0_) : : "memory");
                 *(void *volatile *)&v0[2] = p9e0;
                 *(void *volatile *)&p[7] = sub380;

@@ -41,7 +41,7 @@ void func_01B02658(void)
     }
     f2 = 1.0f - f1;
     {
-        register float *c00 __asm__("$9") = t0->f1C00;
+        float *c00 = t0->f1C00;
         float *pbf0 = &t0->f1BF0;
         for (i = 0; i < 3; i++) {
             tmp[i] = t0->f1C40[i] * f2 + t0->f1C30[i] * f1;

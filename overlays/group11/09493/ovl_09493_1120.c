@@ -53,7 +53,7 @@ void ovl_09493_1120(void)
     s0->fFB0[1] = s0->f5710;
     func_01B05EF0(s0->fF60, &s.sp00);
     {
-        register int n __asm__("$3") = 60;
+        int n = 60;
         u_long128 *dst;
         register u_long128 _t __asm__("$7");
         __asm__("" : "+r"(n) : : "memory");

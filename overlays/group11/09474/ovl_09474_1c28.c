@@ -58,7 +58,7 @@ s32 func_01B01C28(void) {
     D_01B0A33C = base + 0x40000;
     D_01B0A484 = base + 0x140000;
     {
-        register u8 *p18 __asm__("$6") = base + 0x180000;
+        u8 *p18 = base + 0x180000;
         register u8 *p1d __asm__("$5") = base + 0x1D1400;
         D_01B0A488 = p18;
         D_01B0A480 = p1d;

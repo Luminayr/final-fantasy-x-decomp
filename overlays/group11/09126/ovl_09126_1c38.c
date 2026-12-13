@@ -121,7 +121,7 @@ void ovl_09126_1c38(Work9126 *w)
 
         {
             float one = 1.0f;
-            register void *c690 __asm__("$3") = D_01B00690;
+            void *c690 = D_01B00690;
             register void *c940 __asm__("$5") = D_01B00940;
             *(void * volatile *)&a.m0[4] = w->sub2E0;
             {
@@ -174,8 +174,8 @@ void ovl_09126_1c38(Work9126 *w)
 
         {
             float one = 1.0f;
-            register void *c690 __asm__("$2") = D_01B00690;
-            register void *c940 __asm__("$3") = D_01B00940;
+            void *c690 = D_01B00690;
+            void *c940 = D_01B00940;
             *(volatile float *)&w->scale2A0.w = one;
             *(void * volatile *)&a.c98f8.p04 = D_01B008B8;
             a.c98f8.p08 = c690;

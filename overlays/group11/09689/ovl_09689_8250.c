@@ -91,7 +91,7 @@ void func_01B08250(u8 *a0, u8 *a1) {
     func_01B0A858(p);
 
     {
-        register void *c __asm__("$3") = D_01B007D0;
+        void *c = D_01B007D0;
         register void *f __asm__("$5") = D_01B00770;
         Args6 *q = &arg.u.q;
         *(void * volatile *)&arg.u.q.d = a0 + 0x30;

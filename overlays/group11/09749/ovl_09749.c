@@ -199,12 +199,12 @@ void func_01B008B0(int cur, int start, int fin, int hold, int fout, int unused,
 void func_01B00938(int cur, int start, int fin, int fout, u8 r, u8 g, u8 b, int prio)
 {
     int t = cur - start;
-    register int total __asm__("$8"); /* DEBT(FAKE): pin $t0 to match register allocation */
+    int total;
     u8 alpha;
-    register int pr __asm__("$24") = prio; /* DEBT(FAKE): pin $t8 to match register allocation */
-    register int rr __asm__("$11") = r; /* DEBT(FAKE): pin $t3 to match register allocation */
+    int pr = prio;
+    int rr = r;
     unsigned long long col;
-    register unsigned long long *p __asm__("$15"); /* DEBT(FAKE): pin $t7 to match register allocation */
+    unsigned long long *p;
 
     if (t > 0) {
         total = fin + fout;

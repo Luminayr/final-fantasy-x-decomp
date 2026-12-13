@@ -54,7 +54,7 @@ void ovl_09062_1250(void)
 {
     Coin50 *c = D_01B0612C;
     s32 i;
-    register s32 div20 __asm__("$21") = 20;
+    s32 div20 = 20;
 
     for (i = 0; i < 24; i++, c++) {
         Obj20 *o;

@@ -100,7 +100,7 @@ void ovl_09468_2728(Ovl9468Node *o)
         VU0_SQC2(29, 0, p_tmp);
         /* DEBT(FAKE): pin d0/d1 to v1/v0 for lhu/sh pair */
         { register u16 d0 __asm__("$3") = (u16)tmp[0];
-          register u16 d1 __asm__("$2") = (u16)tmp[1];
+          u16 d1 = (u16)tmp[1];
           o->hD0 = d0;
           o->hD2 = d1; }
         o->hD4 = (u16)tmp[2];

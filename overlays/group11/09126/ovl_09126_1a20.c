@@ -99,7 +99,7 @@ void ovl_09126_1a20(Task9126 *a0)
 
             {
                 float one = 1.0f;
-                register void *c690 __asm__("$3") = D_01B00690;
+                void *c690 = D_01B00690;
                 register void *c940 __asm__("$5") = D_01B00940;
                 u.m0[4] = w->sub430;
                 {

@@ -48,9 +48,9 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
 {
     void *p[10];
     u8 *sub220 = w->sub220;
-    register u8 *sub280 __asm__("$20") = w->sub280;
-    register u8 *sub2E0 __asm__("$21") = w->sub2E0;
-    register u8 *sub594 __asm__("$22") = w->sub594;
+    u8 *sub280 = w->sub280;
+    u8 *sub2E0 = w->sub2E0;
+    u8 *sub594 = w->sub594;
     u8 *p8c8;
     u8 *p6a0;
     float c99;
@@ -87,9 +87,9 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
     fn_ovl_9730(p);
 
     {
-        register float f0 __asm__("$f0") = 1.0f;
-        register void *p670 __asm__("$2") = g_ovl_dat_670;
-        register void **v1 __asm__("$3");
+        float f0 = 1.0f;
+        void *p670 = g_ovl_dat_670;
+        void **v1;
         __asm__("" : "+f"(f0));
         *(void *volatile *)&p[4] = sub2E0;
         v1 = &p[4];
@@ -103,8 +103,7 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
         __asm__ volatile("" : "+r"(p6a0));
         *(void *volatile *)&p[9] = sub280;
         {
-            register void **a0_ __asm__("$4") = v1;
-            __asm__ volatile("" : "+r"(a0_));
+            void **a0_ = v1;
             *(volatile float *)&w->scale2A0.x = f0;
             *(volatile float *)&w->scale2A0.y = f0;
             *(void *volatile *)&v1[1] = p8c8;

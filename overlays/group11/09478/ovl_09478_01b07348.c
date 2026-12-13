@@ -12,7 +12,7 @@ void func_01B07348(void)
 
     {
         register u_long128 *dst __asm__("$6") = (u_long128 *)(s0 + 0xC80);
-        register u_long128 *src __asm__("$2") = (u_long128 *)(s0 + 0xC60);
+        u_long128 *src = (u_long128 *)(s0 + 0xC60);
         register u_long128 q __asm__("$7");
         __asm__("" : "+r"(dst), "+r"(src));
         q = *src;
@@ -20,8 +20,8 @@ void func_01B07348(void)
     }
     __asm__ volatile("");
     {
-        register u_long128 *dst __asm__("$3") = (u_long128 *)(s0 + 0xC90);
-        register u_long128 *src __asm__("$2") = (u_long128 *)(s0 + 0xC70);
+        u_long128 *dst = (u_long128 *)(s0 + 0xC90);
+        u_long128 *src = (u_long128 *)(s0 + 0xC70);
         register u_long128 q __asm__("$7");
         __asm__("" : "+r"(dst), "+r"(src));
         q = *src;

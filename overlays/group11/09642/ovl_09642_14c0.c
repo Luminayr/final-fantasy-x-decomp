@@ -20,7 +20,6 @@ int func_01B014C0(void)
     int h;
     int r;
 
-    __asm__("" : "+r"(o));
     h = func_01B036E0(0x3013);
     o->fC4 = h;
     o->f15 = 0x20;

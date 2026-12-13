@@ -52,8 +52,7 @@ void func_01B072D0(P6Iter *arg)
     st = (SpriteEmitter *)arg->cur;
     if (st->age < 0.15f) {
         float center;
-        /* DEBT(REG): Keep scale in $f26 for the assignment from 0.1f. */
-        register float scale __asm__("$f26");
+        float scale;
         /* DEBT(REG): Keep random in $3 for the assignment from func_001ACEA0(). */
         register s32 random __asm__("$3");
         if (st->cooldown-- != 0) goto draw;

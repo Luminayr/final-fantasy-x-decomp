@@ -57,22 +57,17 @@ static inline float lerp_ang(float a, float b, float t) {
 
 void func_01B01C90(void) {
     float mat[16];
-    /* DEBT(REG): Keep data in $4 for the assignment to it. */
-    register u8 *data __asm__("$4") = D_01B08E28;
+    u8 *data = D_01B08E28;
     Item2258 *it;
     int i;
     it = (Item2258 *)(data + 0x4F50);
 
     for (i = 0; i < D_01B00880.count; i++, it++) {
         State *m = &it->motion;
-        /* DEBT(REG): Keep velocity in $4 for the ADD_VELOCITY operands. */
-        register float *velocity __asm__("$4") = it->motion.velocity;
-        /* DEBT(REG): Keep frames in $2 for the test ((frames = m->remaining) > 0). */
-        register int frames __asm__("$2");
+        float *velocity = it->motion.velocity;
+        int frames;
         if ((frames = m->remaining) > 0) {
             frames--;
-            /* DEBT(ORDER): Keep frames live across this point. */
-            __asm__("" : "+r"(frames));
             m->remaining = frames;
             {
                 /* DEBT(REG): Keep mode in $3 for the test (mode == 1). */
@@ -81,8 +76,7 @@ void func_01B01C90(void) {
                     float t;
 
                     float *position = it->motion.position;
-                    /* DEBT(REG): Keep saved in $19 for the assignment from position. */
-                    register float *saved __asm__("$19");
+                    float *saved;
                     float *acceleration = it->motion.acceleration;
                     ADD_VELOCITY(velocity, acceleration);
                     saved = position;
@@ -106,8 +100,6 @@ void func_01B01C90(void) {
                     {
                         Item2258 *base = it;
                         float *dst;
-                        /* DEBT(ORDER): Require base at this point to constrain instruction scheduling. */
-                        __asm__("" : : "r"(base));
                         dst = base->motion.translated;
                         /* DEBT(ORDER): Keep dst live across this point. */
                         __asm__("" : "+r"(dst));

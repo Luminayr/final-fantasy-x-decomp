@@ -147,7 +147,6 @@ s32 ovl_09086_01b07e68(void)
 
     {
         register void *v1 __asm__("$3") = D_01B00B00;
-        __asm__("" : "+r"(v1));
         call_func_01B162E8(v1);
     }
 

@@ -70,8 +70,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
 
     eff->fB10 += 1.0f / 30.0f;
     if (eff->fB10 >= g_ovl_tbl_0378[eff->wB14]) {
-        /* DEBT(FAKE): pin p768 to s1 so stride 336 uses s2 */
-        register u8 *p768 __asm__("$17");
+        u8 *p768;
         if (eff->wB14 >= 2) {
             func_001C5E90(g_ovl_p38c, -5, 0);
         }
@@ -107,10 +106,10 @@ void ovl_09120_19f8(Ovl9120Task *task) {
             /* DEBT(ORDER): volatile stores and empty asm barriers preserve 7408 sw/swc1 schedule */
             register int idx __asm__("$3") = eff->wB14;
             register void *p540 __asm__("$6") = g_ovl_dat_0540;
-            register void *p510 __asm__("$5");
+            void *p510;
             Ovl9120Eff *e;
             void **m16;
-            register void **v0 __asm__("$2");
+            void **v0;
             __asm__("" : "+r"(p540));
             p510 = g_ovl_dat_0510;
             *(void *volatile *)&m0[4] = &EFF_OFF336(eff, idx)->c[0];
@@ -131,7 +130,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
                     *(void *volatile *)&m0[7] = ea;
                     __asm__("" : "+r"(v0) : "m"(m0[7]));
                     {
-                        register void **a0 __asm__("$4") = v0;
+                        void **a0 = v0;
                         __asm__("" : "+r"(v0) : "r"(a0));
                         *(void *volatile *)&v0[4] = p510;
                         m0[9] = eb;

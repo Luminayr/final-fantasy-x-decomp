@@ -63,16 +63,12 @@ void func_01B05780(void) {
     draw.matrix = draw.matrix1C = projected;
     func_002DD128(model);
     {
-        /* DEBT(REG): Keep initial_row in $2 for the assignment to translation_row. */
-        register float *initial_row __asm__("$2") = model[3];
+        float *initial_row = model[3];
         translation_row = initial_row;
     }
     v = point;
-    /* DEBT(ORDER): Keep v live across this point. */
-    __asm__("" : "+r"(v));
     for (i = 0; i < 32; i++) {
-        /* DEBT(REG): Keep offset in $2 for the assignment to curve. */
-        register int offset __asm__("$2") = i * sizeof(Curve);
+        int offset = i * sizeof(Curve);
         /* DEBT(REG): Keep base in $4 for the assignment from D_01B0F590. */
         register Curve *base __asm__("$4");
         Curve *curve;
@@ -87,8 +83,7 @@ void func_01B05780(void) {
             float scale, step;
             float accel;
             u32 color, fade;
-            /* DEBT(REG): Keep samples in $17 for the update samples = curve->samples. */
-            register int samples __asm__("$17");
+            int samples;
             float spacing;
             t = (float)curve->frame / (float)curve->duration;
             scale = curve->scale;

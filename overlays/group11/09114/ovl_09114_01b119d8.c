@@ -41,8 +41,8 @@ extern int func_00282478(void *);
 
 void func_01B119D8(InitArgsB *args)
 {
-    register InitArgsB *ap __asm__("$6") = args;
-    register OvlNodeB *node __asm__("$8") = ap->node;
+    InitArgsB *ap = args;
+    OvlNodeB *node = ap->node;
     OvlNodeB *parent = ap->parent;
     int r;
 
@@ -66,29 +66,24 @@ void func_01B119D8(InitArgsB *args)
     }
 
     {
-        register void *p40r __asm__("$7") = ap->p40;
-        register void *d30 __asm__("$4") = node->data30;
-        __asm__("" : "+r"(p40r), "+r"(d30));
+        void *p40r = ap->p40;
+        void *d30 = node->data30;
         {
-            register void *p4Cr __asm__("$2") = ap->p4C;
-            __asm__("" : "+r"(p4Cr));
+            void *p4Cr = ap->p4C;
             {
                 register void *p44r __asm__("$3") = ap->p44;
                 register void *p48r __asm__("$5") = ap->p48;
-                register float one __asm__("$f0") = 1.0f;
+                float one = 1.0f;
                 __asm__("" : "+r"(ap), "+r"(p44r), "+r"(p48r), "+f"(one));
                 {
                     register void *p50r __asm__("$6") = ap->p50;
-                    __asm__("" : "+r"(p50r));
                     node->p4C = p4Cr;
-                    __asm__("" : : "m"(node->p4C));
                     node->p44 = p44r;
                     node->p48 = p48r;
                     node->p50 = p50r;
                     node->p40 = p40r;
                     node->f20 = one;
                     node->flag54 = 0;
-                    __asm__("" : : "m"(node->flag54));
                     node->f2C = one;
                     node->f28 = one;
                     __asm__("" : : "m"(node->f28));

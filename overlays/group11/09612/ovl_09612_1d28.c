@@ -32,7 +32,7 @@ void func_01B01D28(void *a0) {
     func_01B09260(D_01B0A4E8);
     if (r == 0) {
         register u8 *dst __asm__("$3") = s + 0x14E0;
-        register u8 *src __asm__("$2") = s + 0x1500;
+        u8 *src = s + 0x1500;
         __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
         __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
         func_01B04E30(D_01B0A548);

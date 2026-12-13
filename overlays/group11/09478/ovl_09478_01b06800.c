@@ -13,7 +13,7 @@ extern void func_01B09AA8(int, int);
 void func_01B06800(void)
 {
     register u8 *s0 __asm__("$16") = D_01B102F0;
-    register u8 *s1 __asm__("$17") = D_01B00EE8;
+    u8 *s1 = D_01B00EE8;
     u8 *s2 = s0 + 0xC20;
     int r;
 
@@ -24,7 +24,7 @@ void func_01B06800(void)
     func_01B09FE0(0, s2);
     {
         register u_long128 *dst __asm__("$6") = (u_long128 *)(s0 + 0xC80);
-        register u_long128 *src __asm__("$2") = (u_long128 *)(s0 + 0xC60);
+        u_long128 *src = (u_long128 *)(s0 + 0xC60);
         register u_long128 q __asm__("$7");
         __asm__("" : "+r"(dst), "+r"(src));
         q = *src;

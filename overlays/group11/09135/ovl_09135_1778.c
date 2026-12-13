@@ -59,10 +59,9 @@ typedef struct {
 void ovl_09135_1778(Ovl9135Eff *eff) {
     void *m0[10];
     void **m16;
-    /* DEBT(FAKE): pin s5/s4/s3 to match ee-gcc register assignment for eff sub-objects */
-    register u8 *p288 __asm__("$21") = eff->b120;
-    register u8 *p384 __asm__("$20") = eff->b180;
-    register u8 *p336 __asm__("$19") = eff->b150;
+    u8 *p288 = eff->b120;
+    u8 *p384 = eff->b180;
+    u8 *p336 = eff->b150;
     u8 *pb90;
     u8 *p8b8;
     u8 *p8d8;
@@ -105,12 +104,12 @@ void ovl_09135_1778(Ovl9135Eff *eff) {
 
     {
         /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 9308 message at 16(sp) */
-        /* DEBT(ORDER): volatile stores and empty asm barriers preserve 9308 sw/swc1 schedule */
-        register float f0 __asm__("$f0") = 1.0f;
-        register void *p690 __asm__("$5") = g_ovl_dat_0690;
-        register float f1 __asm__("$f1") = 0.9f;
-        register void *p940 __asm__("$3") = g_ovl_dat_0940;
-        register void **v0 __asm__("$2");
+        /* DEBT(ORDER): volatile stores preserve 9308 sw/swc1 schedule */
+        float f0 = 1.0f;
+        void *p690 = g_ovl_dat_0690;
+        float f1 = 0.9f;
+        void *p940 = g_ovl_dat_0940;
+        void **v0;
         __asm__("" : "+f"(f1) : "f"(f0));
         *(void *volatile *)&m0[4] = p384;
         v0 = m0 + 4;
@@ -118,7 +117,7 @@ void ovl_09135_1778(Ovl9135Eff *eff) {
         *(volatile float *)&eff->f178 = f0;
         __asm__("" : "+r"(v0) : "m"(eff->f178));
         {
-            register void **a0 __asm__("$4") = v0;
+            void **a0 = v0;
             __asm__("" : "+f"(f1) : "r"(a0));
             *(volatile float *)&eff->f17C = f1;
             *(void *volatile *)&v0[2] = p690;

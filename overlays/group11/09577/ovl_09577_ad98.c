@@ -87,7 +87,7 @@ void func_01B0AE20(WalkMsg *m)
         RingObj2 *o = (RingObj2 *)m->node;
         ArgAC60 arg;
         WalkMsg sub;
-        register P6Node *src __asm__("$5");
+        P6Node *src;
 
         src = o->src;
         sub.mark = m->mark;

@@ -59,12 +59,11 @@ void func_01B02198(void) {
         {
             float f84 = func_01B03F70(i);
             float f75 = 0.75f;
-            register s32 arg0 __asm__("$4") = i;
-            register void *arg1 __asm__("$5");
+            s32 arg0 = i;
+            void *arg1;
             __asm__ volatile("" : "+f"(f75), "+r"(arg0));
             *(volatile s32 *)(s0 + 0xCC) = 1;
             arg1 = s0 + 0x20;
-            __asm__ volatile("" : "+r"(arg1));
             *(volatile s32 *)(s0 + 0x88) = 0;
             *(volatile s32 *)(s0 + 0x8C) = 0;
             *(volatile s32 *)(s0 + 0xC0) = 0;

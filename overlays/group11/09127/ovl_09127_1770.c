@@ -99,10 +99,9 @@ void func_01B01770(Ovl9127Eff *eff)
 
     {
         /* DEBT(FAKE): pin m16/D_01B00690/D_01B00940 to v1/v0/a1 */
-        /* DEBT(ORDER): volatile stores preserve sw/swc1 interleaving for 9300 message */
-        register float f10 __asm__("$f0") = 1.0f;
-        register void *p690 __asm__("$2") = D_01B00690;
-        register void **p16 __asm__("$3") = m0 + 4;
+        float f10 = 1.0f;
+        void *p690 = D_01B00690;
+        void **p16 = m0 + 4;
         register void *p940 __asm__("$5") = D_01B00940;
         m0[4] = eff->b180;
         *(volatile float *)&eff->f17C = f10;

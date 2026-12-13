@@ -178,10 +178,10 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
 
             {
                 register void *p180 __asm__("$3") = fp->f180;
-                register u8 *p1d50 __asm__("$20") = g_sym_1d50;
-                register u8 *p0860 __asm__("$18") = g_sym_0860;
+                u8 *p1d50 = g_sym_1d50;
+                u8 *p0860 = g_sym_0860;
                 register u8 *p0890 __asm__("$19") = g_sym_0890;
-                register void **m __asm__("$2") = &msg.p[4];
+                void **m = &msg.p[4];
                 msg.p[4] = p180;
                 fp->f2F0 = 0;
                 fp->f2F4 = 0;
@@ -403,9 +403,9 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
 
         case 111:
             {
-                register float c128 __asm__("$f0") = 128.0f;
-                register float c32 __asm__("$f3") = 32.0f;
-                register float c60 __asm__("$f4") = 60.0f;
+                float c128 = 128.0f;
+                float c32 = 32.0f;
+                float c60 = 60.0f;
                 g_sym_2990.f2C = c32;
                 g_sym_2990.f38 = c128;
                 g_sym_2990.f34 = c128;

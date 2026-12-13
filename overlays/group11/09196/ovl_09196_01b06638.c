@@ -66,9 +66,8 @@ static __inline__ void call_fn_01b14ac8_x(Obj6638 *s0, void *a, void *b, void *c
     void *m[6];
     register void **p __asm__("$5");
     register void **a0 __asm__("$4");
-    register s32 c1000 __asm__("$2") = 0x1000;
-    register s32 cm1000 __asm__("$3") = -0x1000;
-    __asm__("" : "+r"(c1000));
+    s32 c1000 = 0x1000;
+    s32 cm1000 = -0x1000;
     __asm__("" : "+r"(cm1000) : "r"(c1000));
     __asm__("" : "=m"(s0->f158), "+r"(c1000) : "r"(cm1000));
     *(volatile s32 *)&s0->f158 = 0;

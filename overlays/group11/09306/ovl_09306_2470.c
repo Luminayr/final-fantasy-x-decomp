@@ -32,7 +32,6 @@ void func_01B02470(Effect *effect)
     {
         register void *callback __asm__("$2") = (void *)func_01B01F48;
         void **args = task;
-        __asm__ volatile("" : : "r"(args), "r"(callback) : "memory");
         task[1] = callback;
         task[0] = effect;
         task[2] = effect;

@@ -26,8 +26,8 @@ void func_01B04028(void *a0)
     g_fn_c9d0(g_sym_da80);
     if (r == 0) {
         {
-            register u_long128 *dst __asm__("$3") = (u_long128 *)(st + 0xC10);
-            register u_long128 *src __asm__("$2") = (u_long128 *)(st + 0xC70);
+            u_long128 *dst = (u_long128 *)(st + 0xC10);
+            u_long128 *src = (u_long128 *)(st + 0xC70);
             register u_long128 q __asm__("$7");
             __asm__("" : "+r"(dst), "+r"(src));
             q = *src;
@@ -36,7 +36,7 @@ void func_01B04028(void *a0)
         __asm__ volatile("");
         {
             register u_long128 *src __asm__("$4") = (u_long128 *)(st + 0xC90);
-            register u_long128 *dst __asm__("$2") = (u_long128 *)(st + 0xC50);
+            u_long128 *dst = (u_long128 *)(st + 0xC50);
             register u_long128 q __asm__("$7");
             __asm__("" : "+r"(src));
             __asm__("" : "+r"(dst));

@@ -25,8 +25,7 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             /* DEBT(REG): Keep index1 in $3 for the value tri->index[1]. */
             register int index1 __asm__("$3") = tri->index[1];
             int index2 = tri->index[2];
-            /* DEBT(REG): Keep offset0 in $4 for the assignment to vertex. */
-            register int offset0 __asm__("$4") = index0 * sizeof(Vertex);
+            int offset0 = index0 * sizeof(Vertex);
             /* DEBT(REG): Keep offset1 in $6 for the assignment to vertex. */
             register int offset1 __asm__("$6") = index1 * sizeof(Vertex);
             /* DEBT(REG): Keep offset2 in $3 for the assignment to vertex. */
@@ -34,8 +33,6 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             /* DEBT(REG): Keep divisor in $f4 for the MIPS_MFC1 operands. */
             register float divisor __asm__("$f4") = 3.0f;
             int bits;
-            /* DEBT(ORDER): Keep divisor live across this point. */
-            __asm__("" : "+f"(divisor));
 
             vertex = (Vertex *)((u8 *)vertices + offset0);
             {

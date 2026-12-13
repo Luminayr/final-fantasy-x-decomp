@@ -68,7 +68,6 @@ void func_01B06888(TaskArg6888 *s2)
             if (D_01B011E4 == 0x1071) {
                 p668 = D_01B00668;
                 a1 = 5;
-                __asm__ volatile("" : "+r"(p668), "+r"(a1));
                 a2 = 1;
             } else {
                 p668 = D_01B00668;
@@ -209,7 +208,7 @@ void func_01B06888(TaskArg6888 *s2)
             void *d668 = D_01B00668;
             u8 *d1458 = D_01B01458;
             u8 *d7A0 = D_01B007A0;
-            register void **a0_p __asm__("$4");
+            void **a0_p;
             s32 v1_c;
             *(volatile float *)(s5 + 0xCC) = 1.0f;
             *(volatile float *)(s5 + 0xC4) = 1.0f;

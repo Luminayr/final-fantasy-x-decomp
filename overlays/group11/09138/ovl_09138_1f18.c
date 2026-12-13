@@ -90,8 +90,8 @@ void ovl_09138_1f18(Task9138 *a0)
     switch (w->state) {
     case 0:
         if (t >= w->f834) {
-            register u8 *sub350 __asm__("$19") = w->sub350;
-            register u8 *sub3E0 __asm__("$17");
+            u8 *sub350 = w->sub350;
+            u8 *sub3E0;
 
             p[0] = sub350;
             p[1] = D_01B00C08;
@@ -112,19 +112,18 @@ void ovl_09138_1f18(Task9138 *a0)
             {
                 void **m16;
                 {
-                    register float f0 __asm__("$f0") = 1.0f;
-                    register void *p9e0 __asm__("$3") = D_01B009E0;
+                    float f0 = 1.0f;
+                    void *p9e0 = D_01B009E0;
                     register float f1 __asm__("$f1") = 0.8f * 0.36f;
-                    register void **v0 __asm__("$2");
+                    void **v0;
                     __asm__("" : "+f"(f1) : "f"(f0));
                     v0 = &p[4];
                     *(void *volatile *)&p[4] = w->sub590;
                     *(volatile float *)&w->scale400.z = f0;
                     {
-                        register void *pc90 __asm__("$5") = D_01B00C90;
+                        void *pc90 = D_01B00C90;
                         __asm__("" : "+r"(p9e0), "+f"(f1) : "r"(v0));
                         *(volatile float *)&w->scale400.w = f1;
-                        __asm__("" : "+r"(pc90) : : "memory");
                         *(void *volatile *)&v0[1] = D_01B00C08;
                         __asm__("" : "+r"(v0) : : "memory");
                         {

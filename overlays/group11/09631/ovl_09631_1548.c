@@ -108,8 +108,8 @@ void func_01B01698(void *a0)
     func_01B09818(D_01B0A160);
     if (s0 == 0) {
         {
-            register u8 *dst __asm__("$2") = s1 + 0x9B0;
-            register u8 *src __asm__("$3") = s1 + 0xA50;
+            u8 *dst = s1 + 0x9B0;
+            u8 *src = s1 + 0xA50;
             MMI_COPY_LQ_A3_V0(src, dst);
             MMI_COPY_SQ_A3_V1(dst);
         }
@@ -145,7 +145,7 @@ void func_01B017B8(void)
 
     func_01B03948(-1, v0, 0);
     {
-        register u8 *dst __asm__("$2") = s1 + 0xA60;
+        u8 *dst = s1 + 0xA60;
         MMI_COPY_LQ_A3_V0(v0, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }
@@ -154,8 +154,8 @@ void func_01B017B8(void)
     v1[2] = 0.0f;
     v1[3] = 0.0f;
     {
-        register u8 *dst __asm__("$2") = s1 + 0xA40;
-        register float *src __asm__("$18") = v1;
+        u8 *dst = s1 + 0xA40;
+        float *src = v1;
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }
@@ -169,7 +169,7 @@ void func_01B017B8(void)
     func_01B04BB8(-1, s0);
     func_01B05138(-1, s0, v1);
     {
-        register u8 *dst __asm__("$2") = s1 + 0x9B0;
+        u8 *dst = s1 + 0x9B0;
         MMI_COPY_LQ_A3_V0(s3, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }
@@ -224,7 +224,7 @@ void func_01B019A8(void *a0, int a1)
     u8 *a2 = v0 + 0xE40;
 
     {
-        register u8 *dst __asm__("$3") = v0 + 0xE50;
+        u8 *dst = v0 + 0xE50;
         MMI_COPY_LQ_A3_V0(a2, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }

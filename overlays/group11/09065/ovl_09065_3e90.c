@@ -47,8 +47,7 @@ void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Tex
 
     {
         /* DEBT(FAKE): pin 0x44C/0x01F80000 to v1/v0 to match ee-gcc register choice */
-        /* DEBT(REG): Keep the draw mode in v1 for the store at offset 0. */
-        register s32 w00 __asm__("$3") = 0x44C;
+        s32 w00 = 0x44C;
         /* DEBT(REG): Keep the draw flags in v0 for the store at offset 4. */
         register s32 w04 __asm__("$2") = 0x01F80000;
         ctx->w00 = w00;
@@ -60,14 +59,10 @@ void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Tex
     {
         /* DEBT(FAKE): pin scissor constants to v1/a0/a1 and b4C temp to v0 */
         /* DEBT(ORDER): volatile stores preserve sb 76(s5) -> sh 82/84/86/80(s5) order */
-        /* DEBT(REG): Keep the converted byte in v0 before writing the scissor bounds. */
-        register s32 c0 __asm__("$2") = (int)(wave->drawParameter3C * 0.5f);
-        /* DEBT(REG): Keep the maximum X value in v1 across the scissor stores. */
-        register s16 h52 __asm__("$3") = 0x1FF;
-        /* DEBT(REG): Reuse a0 for both minimum scissor coordinates. */
-        register s16 h50 __asm__("$4") = 1;
-        /* DEBT(REG): Keep the maximum Y value in a1 across the scissor stores. */
-        register s16 h56 __asm__("$5") = 0x19F;
+        s32 c0 = (int)(wave->drawParameter3C * 0.5f);
+        s16 h52 = 0x1FF;
+        s16 h50 = 1;
+        s16 h56 = 0x19F;
         float f4c;
         *(volatile s8 *)&ctx->b4C = c0;
         f4c = (*(volatile float *)&wave->drawParameter4C) * 0.5f;

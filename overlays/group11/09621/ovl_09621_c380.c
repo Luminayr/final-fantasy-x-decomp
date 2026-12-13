@@ -126,7 +126,7 @@ static inline void make_rot_zxy(void *dst, s32 *rot) {
     m1[3][3] = 1.0f;
 
     {
-        register void *r_s1 __asm__("$17") = m0;
+        void *r_s1 = m0;
         func_01B118E0(m1, m1, r_s1);
     }
 
@@ -157,7 +157,7 @@ void func_01B0C380(Ovl09114Ctx1280 *ctx) {
     s32 ang[4];
     Ovl09114Ctx1280 sub0;
     Ovl09114Ctx1280 sub1;
-    register Ovl09114CamNode1280 *node __asm__("$18") = (Ovl09114CamNode1280 *)ctx->node;
+    Ovl09114CamNode1280 *node = (Ovl09114CamNode1280 *)ctx->node;
 
     if (node->tick == ctx->tick) {
         ctx->dirty = 0;

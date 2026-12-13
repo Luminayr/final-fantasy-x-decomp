@@ -142,7 +142,7 @@ void func_01B02FA8(void)
 
 void func_01B03130(void)
 {
-    register Work9555 *w __asm__("$18") = D_01B0ABE8;
+    Work9555 *w = D_01B0ABE8;
     Sub130 *s = &w->sub[2];
     ObjA *a;
     ObjB *b;
@@ -185,7 +185,7 @@ void func_01B03130(void)
 
 void func_01B032B0(void)
 {
-    register Work9555 *w __asm__("$18") = D_01B0ABE8;
+    Work9555 *w = D_01B0ABE8;
     Sub130 *s = &w->sub[3];
     ObjA *a;
     ObjB *b;
@@ -335,11 +335,11 @@ void func_01B035C0(void)
 void func_01B037B8(void)
 {
     float v[3][4];
-    register Work9555 *w __asm__("$3") = D_01B0ABE8;
+    Work9555 *w = D_01B0ABE8;
     register float *dp __asm__("$4") = D_01B007C0;
-    register float *v1 __asm__("$12") = v[1];
-    register float *p19B0 __asm__("$10") = w->v19B0;
-    register float *p19D0 __asm__("$11") = w->v19D0;
+    float *v1 = v[1];
+    float *p19B0 = w->v19B0;
+    float *p19D0 = w->v19D0;
     register float *p19F0 __asm__("$9") = w->v19F0;
     register float *v2 __asm__("$8") = v[2];
     float (*vp)[4] = v;

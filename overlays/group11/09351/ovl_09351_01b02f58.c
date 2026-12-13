@@ -59,7 +59,7 @@ static __inline__ void wrap_ang_9351(float *p, float d) {
 }
 
 static __inline__ void wrap_ang_9351_f1(float *p, float d) {
-    register float v __asm__("$f1") = *p;
+    float v = *p;
     v += d;
     if (v > 3.1415927f) {
         v -= 6.2831855f;
@@ -95,14 +95,14 @@ void func_01B02F58(void) {
             continue;
         }
         if (elem->timer > 0) {
-            register float t __asm__("$f6");
-            register float sixty __asm__("$f1");
+            float t;
+            float sixty;
             register float u60 __asm__("$f5");
             register float u70 __asm__("$f0");
             register float p1 __asm__("$f2");
             register float av __asm__("$f4");
             register float d1 __asm__("$f3");
-            register float one __asm__("$f7");
+            float one;
             t = (float)elem->timer;
             sixty = 60.0f;
             t /= sixty;
@@ -150,8 +150,7 @@ void func_01B02F58(void) {
             func_002DD998(&elem->mat[8], &elem->mat[8], elem->scale[2]);
 
             if (elem->mode == 1) {
-                register float *dst __asm__("$3") = &elem->mat[12];
-                __asm__("" : "+r"(dst));
+                float *dst = &elem->mat[12];
                 VU0_LQC2(1, 0, work->basePos);
                 VU0_LQC2(2, 0, pv1);
                 VU0_OP("vadd.xyz $vf1, $vf1, $vf2");

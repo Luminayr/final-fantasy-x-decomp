@@ -30,13 +30,13 @@ extern void fn_ovl_36e8(void *);
 
 int ovl_09129_08f0(void)
 {
-    register u8 *s2 __asm__("$18") = g_heap_base;
+    u8 *s2 = g_heap_base;
     u8 *s1;
     u8 *s0;
 
     {
-        register u8 *p1 __asm__("$2") = s2 + 0x40000;
-        register u8 *p2 __asm__("$3") = s2 + 0xC0000;
+        u8 *p1 = s2 + 0x40000;
+        u8 *p2 = s2 + 0xC0000;
         g_ptr_50a0 = s2;
         g_ptr_50a4 = p1;
         g_ptr_4f20 = p2;
@@ -53,9 +53,9 @@ int ovl_09129_08f0(void)
     s2 = s2 + 0x140000;
     fn_ovl_3008(s2, g_res_data, g_tbl_480);
     {
-        register float f0 __asm__("$f12") = 0.0f;
-        register void **tbl __asm__("$2");
-        register void *fn __asm__("$3");
+        float f0 = 0.0f;
+        void **tbl;
+        void *fn;
         __asm__("" : "+f"(f0));
         tbl = g_tbl_428;
         fn = fn_ovl_0b28;

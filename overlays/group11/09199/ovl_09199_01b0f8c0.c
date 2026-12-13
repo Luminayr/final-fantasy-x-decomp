@@ -101,10 +101,9 @@ void func_01B0F8C0(CtxF8C0 *a0)
     if (a0->f04 & 1) {
         NodeF8C0 *s0 = a0->obj;
         if (s0->f54 & 1) {
-            register MsgF8C0 *p __asm__("$3") = &msg;
-            register u8 *p44 __asm__("$2");
+            MsgF8C0 *p = &msg;
+            u8 *p44;
             u8 *pos;
-            __asm__("" : "+r"(p));
             p44 = s0->f44;
             __asm__("" : : "r"(vec.v));
             msg.f00 = (u32)s0;
@@ -112,7 +111,7 @@ void func_01B0F8C0(CtxF8C0 *a0)
             pos = p44 + 0x20;
             __asm__("" : "+r"(p) : "r"(pos));
             {
-                register MsgF8C0 *a0p __asm__("$4") = p;
+                MsgF8C0 *a0p = p;
                 __asm__("" : "+r"(pos), "+r"(p) : "r"(a0p));
                 msg.f04 = (u32)pos;
                 p->f08 = (u32)vec.v;

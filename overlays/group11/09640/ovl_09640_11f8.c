@@ -98,7 +98,7 @@ void ovl_09640_1250(void)
 {
     Work09640 *s1 = D_01B08940;
     Eff260 *s2 = &s1->eff260;
-    register Sub48C *a48c __asm__("$2");
+    Sub48C *a48c;
     Sub4D8 *s0;
     Sub5C0 *v0;
     float y;
@@ -107,11 +107,11 @@ void ovl_09640_1250(void)
     func_01B040E8(D_01B087F8, s2, 2, 0.3f, 21, 0, 0);
     VEC_COPY(&s1->eff260.vD0, &s1->v450);
     {
-        register float f0 __asm__("$f0") = s2->vD0.y;
+        float f0 = s2->vD0.y;
         register float f2 __asm__("$f2");
-        register s32 n40 __asm__("$3");
+        s32 n40;
         register float f3 __asm__("$f3");
-        register float f9 __asm__("$f1");
+        float f9;
         a48c = &s1->sub48C;
         __asm__ volatile("");
         f2 = 2.0f;
@@ -121,9 +121,7 @@ void ovl_09640_1250(void)
         __asm__("" : "+f"(f0), "+r"(a48c), "+f"(f2));
         __asm__("" : "+r"(n40), "+f"(f3), "+r"(n50));
         f0 = f0 - f2;
-        __asm__ volatile("");
         f9 = 9.0f;
-        __asm__ volatile("" : "+f"(f9));
         s0 = &s1->sub4D8;
         *(volatile float *)&s2->fC4 = f3;
         *(s32 volatile *)&s1->sub48C.w00 = 0;

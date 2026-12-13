@@ -42,8 +42,6 @@ void func_01B01830(AttachmentEffect *effect)
         /* DEBT(ORDER): Keep saved, source live across this point. */
         __asm__("" : "+r"(saved), "+r"(source));
         quad = source->quad;
-        /* DEBT(ORDER): Keep quad live across this point. */
-        __asm__("" : "+r"(quad));
         saved->quad = quad;
         /* DEBT(ORDER): Prevent memory operations from moving across this point. */
         __asm__ volatile("" ::: "memory");

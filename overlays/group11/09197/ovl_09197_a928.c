@@ -36,7 +36,6 @@ void func_01B0A928(ArgA928 *a)
     u16 widx;
     u16 end;
 
-    __asm__("" : "+r"(n));
     if (n > o->cap) {
         a->out_n1 = 0;
         return;
@@ -45,7 +44,7 @@ void func_01B0A928(ArgA928 *a)
     widx = o->widx;
     __asm__("" : "+r"(widx));
     {
-        register u32 st __asm__("$2") = o->stride;
+        u32 st = o->stride;
         register u32 bs __asm__("$3") = o->base;
         a->out_p1 = bs + widx * st;
     }
@@ -78,9 +77,9 @@ void func_01B0A928(ArgA928 *a)
     }
 
     {
-        register u32 r0 __asm__("$3") = o->ridx;
-        register u32 stride2 __asm__("$11") = o->stride;
-        register u32 base2 __asm__("$8") = o->base;
+        u32 r0 = o->ridx;
+        u32 stride2 = o->stride;
+        u32 base2 = o->base;
         register u32 sum16 __asm__("$7");
         register int cmp __asm__("$4");
         register u16 tmp __asm__("$2");

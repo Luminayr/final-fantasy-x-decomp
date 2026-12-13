@@ -42,20 +42,17 @@ void func_01B04F20(void) {
     Effect *effect = D_01B0E828;
     Emitter *emitter = &effect->emitter;
     Particle *p;
-    /* DEBT(REG): Preserve the emitter transform in s7 across particle helper calls. */
-    register float (*transform)[4] __asm__("$23");
+    float (*transform)[4];
     Model *model;
     ColorTrack *first, *second;
     Burst *burst;
     int i;
 
     {
-        /* DEBT(REG): Keep velocity in $3 for the EMITTER_ADD_VECTOR operands. */
-        register float *velocity __asm__("$3") = effect->emitter.velocity;
+        float *velocity = effect->emitter.velocity;
         /* DEBT(REG): Keep accel in $4 for the EMITTER_ADD_VECTOR operands. */
         register float *accel __asm__("$4") = effect->emitter.acceleration;
-        /* DEBT(REG): Keep position in $2 for the update position = effect->emitter.position. */
-        register float *position __asm__("$2");
+        float *position;
         EMITTER_ADD_VECTOR(velocity, accel);
         position = effect->emitter.position;
         EMITTER_ADD_VECTOR(position, velocity);

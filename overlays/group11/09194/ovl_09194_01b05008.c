@@ -82,7 +82,7 @@ void ovl_09194_01b05008(TaskCtx5008 *s7) {
     }
 
     {
-    register s32 state __asm__("$18") = s6->f2C8C;
+    s32 state = s6->f2C8C;
     if (state == 1) {
         s6->f2C98 += (1.0f / 30.0f);
         if (s6->f2C98 >= s6->f2C9C) {
@@ -108,17 +108,17 @@ void ovl_09194_01b05008(TaskCtx5008 *s7) {
                 BASE30(s6, s6->f2C94)->fEA0[0].vec20[2] = 1.0f;
 
                 if (g_sym_11e0 == state) {
-                    register float f __asm__("$f0") = func_001ACED8() - 1.0f;
+                    float f = func_001ACED8() - 1.0f;
                     register s32 idx __asm__("$3") = s6->f2C94;
-                    register float c1 __asm__("$f1") = 0.4f;
-                    register float c2 __asm__("$f2") = 0.2f;
+                    float c1 = 0.4f;
+                    float c2 = 0.2f;
                     register void *p0 __asm__("$4");
-                    register void *a1 __asm__("$5");
-                    register void *a2 __asm__("$6");
-                    register void *a3 __asm__("$7");
-                    register void *t0 __asm__("$8");
+                    void *a1;
+                    void *a2;
+                    void *a3;
+                    void *t0;
                     Obj5008 *b30_2;
-                    register void **m __asm__("$2");
+                    void **m;
                     f = f * c1;
                     f = f + c2;
                     p0 = &BASE150(s6, idx)->f1080[0];

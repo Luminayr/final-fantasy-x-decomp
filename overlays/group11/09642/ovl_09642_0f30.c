@@ -45,7 +45,6 @@ int func_01B00F30(void)
     D_01B09020 = 0;
     D_01B0914C = mem + 0x120000;
     D_01B09148 = mem + 0x180000;
-    __asm__("" : "+r"(e));
     e->p2C = func_002B49A0(D_01B0E8A0, 8, 0);
     func_01B04920(e, D_01B00040, mem, 0x40000);
     func_01B011A8();

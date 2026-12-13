@@ -51,11 +51,10 @@ void func_01B01058(void *a0)
         copy_vec4_a3(w->v880, w->v920);
         copy_vec4_a3(w->v8C0, w->v940);
         {
-            register void *src __asm__("$3") = w->v960;
+            void *src = w->v960;
             register void *dst __asm__("$2");
             __asm__("" : "+r"(src));
             dst = w->v900;
-            __asm__("" : "+r"(dst) : "r"(src));
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
         }

@@ -49,11 +49,10 @@ void func_01B01B70(Sub1B70 *s)
         func_01B02A30(-1, s->v7A0, 0);
         func_01B01610(s);
         {
-            register void *d __asm__("$3") = s->v740;
+            void *d = s->v740;
             register void *src __asm__("$2") = s->v730;
             int six;
             int one;
-            __asm__("" : "+r"(d));
             copy_vec4_a3(d, src);
             six = 6;
             __asm__("" : : "r"(src));
@@ -67,9 +66,8 @@ void func_01B01B70(Sub1B70 *s)
     func_01B02A30(-1, tmp, 0);
     {
         float dist = func_01B06228(tmp, s->v750);
-        register void *p770 __asm__("$6") = s->v770;
-        register void *p760 __asm__("$5") = s->v760;
-        __asm__("" : "+r"(p770), "+r"(p760));
+        void *p770 = s->v770;
+        void *p760 = s->v760;
         frames = (int)(dist / 3.5f);
         if (frames > 300) {
             frames = 300;
@@ -79,13 +77,11 @@ void func_01B01B70(Sub1B70 *s)
         s->f95C = frames;
         copy_vec4_a3(p770, p760);
         {
-            register void *d __asm__("$2") = s->v7B0;
-            __asm__("" : "+r"(d));
+            void *d = s->v7B0;
             copy_vec4_a3(d, tmp);
         }
         {
-            register void *d __asm__("$3") = s->v7C0;
-            __asm__("" : "+r"(d));
+            void *d = s->v7C0;
             copy_vec4_a3(d, p770);
         }
         COPY_VEC4(s->v7A0, s->v750);

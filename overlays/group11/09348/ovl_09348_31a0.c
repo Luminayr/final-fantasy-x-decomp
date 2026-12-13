@@ -56,7 +56,7 @@ void func_01B031A0(void) {
 
     func_01B09A68(s1, 0x28);
     {
-        register float f4 __asm__("$f0") = 4.0f;
+        float f4 = 4.0f;
         register float f2 __asm__("$f1") = 2.0f;
         register u32 fl __asm__("$2") = *(volatile u16 *)(s1 + 0x2C);
         __asm__("" : "+f"(f4), "+f"(f2), "+r"(fl));

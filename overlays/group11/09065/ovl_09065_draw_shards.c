@@ -76,8 +76,7 @@ extern void func_002B52C0(void *dst, void *src, void *rotation);
 
 void func_01B01890(P4Thread *thread, P4List *argument)
 {
-    /* DEBT(REG): Keep the draw list in s7 across both passes for the packet update and draw-off call. */
-    register P4List *list __asm__("$23") = argument;
+    P4List *list = argument;
     /* DEBT(REG): Keep the effect parameters in s5 from matrix setup through completion. */
     register P4Prm *prm __asm__("$21") = thread->prm;
     void *local = thread->local;
@@ -218,13 +217,12 @@ void func_01B01890(P4Thread *thread, P4List *argument)
         out = (ShardPacket *)s->packet;
         if (i) {
             do {
-                /* DEBT(REG): The handwritten loop keeps its temporaries in v0, v1 and a0. */
-                register int life __asm__("$2");
+                int life;
                 SHARD_LW(life, 0xB0, p);
                 if (life > 0) {
-                    register u_long128 a __asm__("$2");
-                    register u_long128 b __asm__("$3");
-                    register u_long128 c __asm__("$4");
+                    u_long128 a;
+                    u_long128 b;
+                    u_long128 c;
                     register int depth __asm__("$2");
                     register OpChain10 *head __asm__("$2");
                     register OpChain10 *prev __asm__("$3");

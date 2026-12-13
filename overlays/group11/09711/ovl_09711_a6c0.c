@@ -50,7 +50,6 @@ int func_01B0A6C0(void)
         return 0;
     }
     if (D_01B0CB88 == 0) {
-        __asm__ volatile("");
         return 0;
     }
     func_001AACA0(D_006A3A70);
@@ -120,7 +119,7 @@ int func_01B0A6C0(void)
         D_01B0CAD0++;
     }
     {
-        register void *tmp __asm__("$4") = D_006A3BCC;
+        void *tmp = D_006A3BCC;
         register int ret __asm__("$2") = 0;
         D_01B1D4AC = tmp;
         __asm__ volatile("" : "=r"(_s0));

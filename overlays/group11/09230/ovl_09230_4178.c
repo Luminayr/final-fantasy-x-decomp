@@ -58,7 +58,7 @@ static inline float load_1e6(void)
 
 void func_01B04178(Arg4178 *a0)
 {
-    register Arg4178 *arg __asm__("$8") = a0;
+    Arg4178 *arg = a0;
     Node4178 *n = arg->node;
     Node4178 *p = arg->parent;
 
@@ -81,11 +81,11 @@ void func_01B04178(Arg4178 *a0)
     }
 
     {
-        register int x __asm__("$4") = arg->f14;
+        int x = arg->f14;
         void *s0 = n->sub150;
         int f8 = arg->f8;
-        register void *a2 __asm__("$6") = s0;
-        register int y __asm__("$5");
+        void *a2 = s0;
+        int y;
         n->f1EC = x;
         n->f140 = f8;
         y = arg->f18;
@@ -94,11 +94,10 @@ void func_01B04178(Arg4178 *a0)
         n->f1F4 = 0;
         __asm__ volatile("" : "+r"(a2));
         {
-            register float one __asm__("$f20") = 1.0f;
-            register int z __asm__("$7");
-            register int fC __asm__("$2");
+            float one = 1.0f;
+            int z;
+            int fC;
             register int f10 __asm__("$3");
-            __asm__("" : "+f"(one));
             z = arg->f1C;
             fC = arg->fC;
             __asm__("" : "+r"(z), "+r"(fC));

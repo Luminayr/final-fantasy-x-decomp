@@ -33,12 +33,12 @@ int func_01B021F0(void)
 int func_01B021F8(PppObj *p)
 {
     int idx;
-    register float s __asm__("$f1"); /* DEBT(FAKE): pin $f1 to match scale register */
+    float s;
 
     func_01B02FE0(D_01B03350, D_01B01EB4);
     idx = p - D_01B01DB0;
     if (idx == 0) {
-        register float one __asm__("$f0"); /* DEBT(FAKE): pin $f0 to match 1.0f reg */
+        float one;
         D_006A3924 = D_01B00AF8;
         func_00267658(p, 0x1000, D_01B00AF4->w10[0], 1);
         s = 0.1875f;
@@ -46,7 +46,7 @@ int func_01B021F8(PppObj *p)
         p->scale[2] = p->scale[1] = p->scale[0] = s;
         p->scale[3] = one;
     } else {
-        register float one __asm__("$f0"); /* DEBT(FAKE): pin $f0 to match 1.0f reg */
+        float one;
         D_006A3924 = D_01B00AF8;
         func_00267658(p, 0x1000, D_01B00AF4->w10[1], 1);
         s = 0.209500998f;

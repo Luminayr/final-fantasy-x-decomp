@@ -20,10 +20,7 @@ void func_01B0A6C8(ColorAndScalarFade *arg)
         VU0_SQC2(31, 0x0, p40);
         d = target->channels.targetScalar - target->channels.currentScalar;
         {
-            /* DEBT(REG): Both fade accumulators are cleared from $f2. */
-            register float z __asm__("$f2") = 0.0f;
-            /* DEBT(ORDER): Keep the floating zero live through both accumulator stores. */
-            __asm__("" : "+f"(z));
+            float z = 0.0f;
             target->channels.scalarPhase = z;
             target->channels.colorPhase = z;
         }

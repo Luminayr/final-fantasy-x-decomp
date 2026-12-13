@@ -29,16 +29,16 @@ int func_01B00F80(TtPart *p)
 
     Ch_GetRootGlobalMatrix(D_01B00918, mtx);
     {
-        register void **p3924 __asm__("$8") = &D_006A3924;
+        void **p3924 = &D_006A3924;
         int *w10 = D_01B007D8->w10;
-        register u8 *env __asm__("$2") = D_01B007E0;
+        u8 *env = D_01B007E0;
         *p3924 = env;
         _pppStartPart(p, 0x1000, w10[1], 1);
     }
 
     p->pos[0] = 0.0f;
     {
-        register float s __asm__("$f1") = D_01B00798;
+        float s = D_01B00798;
         register float one __asm__("$f0") = 1.0f;
         register int one_i __asm__("$3") = 1;
         p->pos[3] = one;

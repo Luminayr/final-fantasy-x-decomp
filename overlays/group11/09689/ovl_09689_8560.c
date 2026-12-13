@@ -61,9 +61,9 @@ void func_01B08560(u8 *a0, void *a1) {
 
     *(volatile float *)(a0 + 0x1C8) = f20;
     {
-        register u8 *c __asm__("$3") = (u8 *)0x01B00000;
-        register float f0 __asm__("$f0") = 0.2f;
-        register Args6 *q __asm__("$2") = &arg.u.q;
+        u8 *c = (u8 *)0x01B00000;
+        float f0 = 0.2f;
+        Args6 *q = &arg.u.q;
         __asm__("" : "+r"(c) : "m"(*(float *)(a0 + 0x1C8)));
         __asm__("" : "+f"(f0) : "r"(c));
         __asm__("" : "+r"(q) : "f"(f0));
@@ -77,13 +77,12 @@ void func_01B08560(u8 *a0, void *a1) {
             register u8 *e __asm__("$5") = (u8 *)0x01B00000;
             __asm__("" : "+r"(e) : "f"(f20));
             *(volatile float *)(a0 + 0x1C4) = f20;
-            __asm__("" : "+r"(e) : "m"(*(float *)(a0 + 0x1C4)));
             e += 0x7A0;
             __asm__("" : "+f"(f0) : "r"(e));
             *(volatile float *)(a0 + 0x1CC) = f0;
             __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x1CC)));
             {
-                register Args6 *a0q __asm__("$4") = q;
+                Args6 *a0q = q;
                 __asm__("" : "+r"(q) : "r"(a0q));
                 *(void * volatile *)&q->b = D_01B009F8;
                 *(void * volatile *)&q->c = c;

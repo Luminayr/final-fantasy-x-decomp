@@ -126,7 +126,6 @@ void ovl_09621_01b0b3b0(Msg *msg)
 
     {
         float *p1 = parent->mA0[3];
-        __asm__ volatile("" : "+r"(p1));
         VU0_LQC2(1, 0, node->mA0[3]);
         VU0_LQC2(2, 0, p1);
         VU0_LQC2(3, 0, node->mA0[3]);
@@ -136,7 +135,6 @@ void ovl_09621_01b0b3b0(Msg *msg)
 
     {
         register u32 re __asm__("$3") = node->reattach;
-        __asm__("" : "+r"(re));
         if (re != 0) {
             node->f1B4 = node->f1B8;
             m3.node = node->newParent;
@@ -147,7 +145,6 @@ void ovl_09621_01b0b3b0(Msg *msg)
             {
                 register float *a1 __asm__("$5") = &parent->mE0[0][0];
                 float *p;
-                __asm__ volatile("" : "+r"(a1));
                 p = &mat1[0][0];
                 __asm__ volatile("" : "+r"(p));
                 func_002DCE38(p, a1, &node->m160[0][0]);

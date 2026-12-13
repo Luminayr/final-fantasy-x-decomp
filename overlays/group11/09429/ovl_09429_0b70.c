@@ -134,7 +134,7 @@ int ovl_09429_0b70(void)
     g_ptr_68dc = heap + 0x140000;
     {
         u8 *mgr = g_mgr_68e0;
-        register int k0 __asm__("$22") = 0;
+        int k0 = 0;
         register int k1 __asm__("$20") = 1;
         OvlObj *o1;
 
@@ -163,9 +163,9 @@ int ovl_09429_0b70(void)
     }
 
     for (i = 0; i < g_738.w04; i++) {
-        register int c912 __asm__("$2") = 912;
-        register int off __asm__("$3") = i * c912;
-        register int c6a20 __asm__("$2") = 0x166A20;
+        int c912 = 912;
+        int off = i * c912;
+        int c6a20 = 0x166A20;
         off += c6a20;
         obj = (OvlObj *)(heap + off);
         fn_1850(i, v00, 0);
@@ -192,8 +192,8 @@ int ovl_09429_0b70(void)
     {
         register int _blk4 __asm__("$20");
         int cm1 = -1;
-        register int c40 __asm__("$23") = 40;
-        register int c15 __asm__("$21") = 15;
+        int c40 = 40;
+        int c15 = 15;
         __asm__("" : "=r"(_blk4));
         for (; i < 22; i++) {
             OvlNode *n = fn_61e0();

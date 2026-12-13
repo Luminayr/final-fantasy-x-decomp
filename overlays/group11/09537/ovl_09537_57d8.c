@@ -104,10 +104,10 @@ void ovl_09537_57d8(OvlTask *task)
                 func_001C5E90(g_38c, st->pB20->w54, 32);
             }
             {
-                register int stride5d0 __asm__("$18") = sizeof(OvlSub5D0);
-                register u8 *p768 __asm__("$17") = g_768;
-                register float c8 __asm__("$f22") = 8.0f;
-                register float c4 __asm__("$f21") = 4.0f;
+                int stride5d0 = sizeof(OvlSub5D0);
+                u8 *p768 = g_768;
+                float c8 = 8.0f;
+                float c4 = 4.0f;
                 args[0] = (u8 *)st + st->idx * sizeof(OvlSub420) + 0x420;
                 args[1] = p768;
                 func_01B0A7E8(args);
@@ -147,7 +147,6 @@ void ovl_09537_57d8(OvlTask *task)
                     __asm__("" : "+r"(off));
                     {
                         u8 *q = (u8 *)(off + (int)st);
-                        __asm__("" : : "r"(q));
                         *(volatile float *)(p + 0x500) = 1.0f;
                         q += 0x500;
                         __asm__("" : : "r"(q));

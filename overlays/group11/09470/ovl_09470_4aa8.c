@@ -65,12 +65,12 @@ void ovl_09470_4aa8(Arg4AA8 *a)
         a1->h18++;
     }
     {
-        register u32 r5 __asm__("$5") = a->p0C;
-        register u16 r2 __asm__("$2") = 2;
-        register float f0 __asm__("$f0") = 20000.0f;
+        u32 r5 = a->p0C;
+        u16 r2 = 2;
+        float f0 = 20000.0f;
         register u16 r3 __asm__("$3");
-        register void *r6 __asm__("$6");
-        register Call5C58 *ca0 __asm__("$4");
+        void *r6;
+        Call5C58 *ca0;
         __asm__ __volatile__("" : "+r"(r5), "+r"(r2), "+f"(f0));
         r3 = 1;
         __asm__ __volatile__("" : "+r"(r3));

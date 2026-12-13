@@ -161,10 +161,10 @@ void func_01B00938(W3Task *t)
     float b[4];
     float c[4];
     float d[4];
-    register int n __asm__("$3");
+    int n;
     float k;
     register int ki __asm__("$2");
-    register W3Frame *fp __asm__("$2");
+    W3Frame *fp;
     register int cn __asm__("$3");
     int tgt;
     float z = 0;

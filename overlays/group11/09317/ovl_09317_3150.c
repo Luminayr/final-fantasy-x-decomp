@@ -57,11 +57,10 @@ void func_01B03150(Ctx3150 *a0)
             func_01B068C0(u.w);
 
             {
-                register int c5c8 __asm__("$6") = D_01B005C8;
-                register u8 *d780 __asm__("$3") = D_01B00780;
-                register u32 *p __asm__("$2") = u.s.w1;
-                register int one __asm__("$5") = 1;
-                __asm__("" : "+r"(c5c8), "+r"(d780), "+r"(p), "+r"(one));
+                int c5c8 = D_01B005C8;
+                u8 *d780 = D_01B00780;
+                u32 *p = u.s.w1;
+                int one = 1;
                 p[1] = (u32)D_01B009A8;
                 p[2] = (u32)d780;
                 u.s.w1[3] = (u32)st->sub70;

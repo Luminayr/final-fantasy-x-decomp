@@ -134,10 +134,10 @@ void func_01B03A78(Item3A78 *s2)
             p->f2C = 1.0f;
             {
                 float sz = func_002B3DB0(0.2f) + 1.0f;
-                register float half __asm__("$f1") = 0.5f;
-                register s32 r2 __asm__("$2") = 0x18;
+                float half = 0.5f;
+                s32 r2 = 0x18;
                 register s32 r3 __asm__("$3") = 0xC;
-                register s32 r4 __asm__("$4") = -0xC;
+                s32 r4 = -0xC;
                 __asm__("" : "+f"(half) : "f"(sz));
                 __asm__("" : "+r"(r2) : "f"(half));
                 __asm__("" : "+r"(r3) : "r"(r2));

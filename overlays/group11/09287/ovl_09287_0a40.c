@@ -109,7 +109,7 @@ s32 ovl_09287_0a40(void)
         o->w54 = -1;
     }
     {
-        register void *a2_4e0 __asm__("$6") = D_01B004E0;
+        void *a2_4e0 = D_01B004E0;
         func_01B030A8(-1, D_01B05FE8, a2_4e0);
     }
 

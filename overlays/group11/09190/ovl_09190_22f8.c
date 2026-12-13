@@ -266,7 +266,6 @@ retry:
                 func_01B08510(&sk.args);
 
                 c = D_01B006C8;
-                __asm__("" : "+r"(c));
                 *(float *)(p1150 + 0x20) = 1.0f;
                 *(float *)(p1150 + 0x24) = 1.0f;
                 *(float *)(p1150 + 0x28) = 1.0f;
@@ -280,7 +279,6 @@ retry:
                 default:
                     {
                         float one = 1.0f;
-                        __asm__("" : "+f"(one));
                         *(float *)(p1150 + 0x2C) = one;
                     }
                     break;
@@ -339,11 +337,9 @@ retry:
         break;
     case 31:
         {
-            register int t __asm__("$2") = st->w28;
-            register int prev __asm__("$3") = t;
-            __asm__("" : "+r"(prev));
+            int t = st->w28;
+            int prev = t;
             t = t - 1;
-            __asm__("" : "+r"(t));
             st->w28 = t;
             if (prev != 0) {
                 break;

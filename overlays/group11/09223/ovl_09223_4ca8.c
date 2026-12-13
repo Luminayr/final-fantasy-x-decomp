@@ -128,7 +128,7 @@ s32 func_01B04CA8(void) {
     func_01B067D8(&arg.p);
 
     {
-        register u8 id __asm__("$3") = D_01B004F8;
+        u8 id = D_01B004F8;
         arg.p.c = D_01B006A0;
         *(volatile u8 *)(D_01B00BB0 + 0x40) = id;
         *(void * volatile *)&arg.p.d = D_01B00B30;

@@ -144,7 +144,6 @@ again:
                 defaultNode = D_01B008B0;
                 __asm__("" : "+r"(resourceTemplate));
                 resourceTemplate += 0xB08;
-                __asm__("" : "+r"(resourceTemplate));
                 joint = index * matrixStride + effect + 0x330;
                 msg.p[4] = joint;
                 sizeNode = index * slotStride + effect;

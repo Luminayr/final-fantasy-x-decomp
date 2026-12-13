@@ -25,10 +25,10 @@ void func_002DBA28(void *, void *);
 void func_01B00FF8(void)
 {
     void *ch;
-    register Qword *p __asm__("$7");
+    Qword *p;
     int n;
     int a;
-    register u32 y __asm__("$23");
+    u32 y;
 
     if (D_01B081B8 == 0) {
         func_01B00B18();
@@ -79,7 +79,6 @@ void func_01B00FF8(void)
     p++;
     {
         register u32 yc __asm__("$8") = 0x8CF8;
-        __asm__("" : "+r"(yc) : "m"(p[-3].d[1]));
         p->w[1] = yc;
         __asm__("" : "+m"(*p));
         p->w[0] = 0x8FF8;

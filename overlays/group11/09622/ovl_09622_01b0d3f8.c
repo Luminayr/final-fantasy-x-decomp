@@ -51,11 +51,9 @@ void ovl_09622_d3f8(InitArgsD3F8 *args)
     }
 
     {
-        register void *p44 __asm__("$2") = args->p44;
-        register void *p40 __asm__("$3");
-        __asm__ volatile("" : "+r"(p44));
+        void *p44 = args->p44;
+        void *p40;
         p40 = args->p40;
-        __asm__ volatile("" : "+r"(p40));
         node->p44 = p44;
         __asm__ volatile("" : : "m"(node->p44));
         node->p40 = p40;

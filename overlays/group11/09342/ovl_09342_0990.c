@@ -240,10 +240,9 @@ void ovl_09342_0d50(void)
     fn_ovl_4cf8(ctx->rot, pos, off);
 
     {
-        register int sv __asm__("$3");
+        int sv;
         float sc = 0.1f;
         float *dst;
-        __asm__("" : "+f"(sc));
         dst = &m[12];
         __asm__("" : "+r"(dst) : "f"(sc));
         MIPS_MFC1(sv, sc);

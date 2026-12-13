@@ -48,11 +48,8 @@ void func_01B07960(Arg7960 *a)
     a->obj->h20 = a->h0C;
     a->obj->p1C = a->p08;
     h0E = a->h0E;
-    __asm__("" : "+r"(h0E));
     a->obj->h24 = 0;
-    __asm__("" : : "m"(a->obj->h24));
     a->obj->h22 = h0E;
-    __asm__("" : : "m"(a->obj->h22));
     a->obj->h28 = 0;
     __asm__("" : : "m"(a->obj->h28));
     a->obj->h26 = 0;

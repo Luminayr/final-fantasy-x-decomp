@@ -167,7 +167,7 @@ static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2
     Call6 c;
     register Call6 *p __asm__("$2");
     register void *r2 __asm__("$3");
-    register void *r4 __asm__("$5");
+    void *r4;
     float half = f2C;
     __asm__ __volatile__("" : "+f"(half));
     r2 = g_6c0;
@@ -182,7 +182,7 @@ static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2
     __asm__ __volatile__("" : "+r"(r2), "+r"(r4) : : "memory");
     p->a2 = r2;
     {
-        register Call6 *a0r __asm__("$4") = p;
+        Call6 *a0r = p;
         __asm__ __volatile__("" : "+r"(a0r) : : "memory");
         c.a3 = a3;
         p->a4 = r4;
@@ -209,8 +209,8 @@ static inline void call_c538(void *a0, void *a1, void *a2, void *a3, void *a4, v
 static inline void call_4110(void *a0, void *a5, void *a2, u16 a3, u16 a4, void *a1)
 {
     Call4110 c;
-    register void *r5 __asm__("$3") = a5;
-    register void *r1 __asm__("$2") = a1;
+    void *r5 = a5;
+    void *r1 = a1;
     c.a0 = a0;
     c.a1 = r1;
     c.a2 = a2;

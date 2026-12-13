@@ -7,8 +7,6 @@ void func_01B07118(SpriteSpawnBatch *a)
     u16 widx;
     u16 end;
 
-    /* DEBT(ORDER): Materialize the halfword request before the capacity check. */
-    __asm__("" : "+r"(n));
     if (n > o->capacity) {
         a->out_n[0] = 0;
         return;
@@ -18,8 +16,7 @@ void func_01B07118(SpriteSpawnBatch *a)
     /* DEBT(ORDER): Load the write index before calculating the output pointer. */
     __asm__("" : "+r"(widx));
     {
-        /* DEBT(REG): Keep the stride in v0 for the write-offset multiplication. */
-        register u32 st __asm__("$2") = o->stride;
+        u32 st = o->stride;
         /* DEBT(REG): Keep the storage base in v1 for the first output address. */
         register u32 bs __asm__("$3") = (u32)o->storage;
         a->out_p[0] = (SpriteParticle *)(bs + widx * st);
@@ -53,12 +50,9 @@ void func_01B07118(SpriteSpawnBatch *a)
     }
 
     {
-        /* DEBT(REG): Reuse v1 for the read index and the first occupied address. */
-        register u32 r0 __asm__("$3") = o->readIndex;
-        /* DEBT(REG): Keep the stride in t3 across both occupied-span calculations. */
-        register u32 stride2 __asm__("$11") = o->stride;
-        /* DEBT(REG): Both span paths reuse the storage base in t0. */
-        register u32 base2 __asm__("$8") = (u32)o->storage;
+        u32 r0 = o->readIndex;
+        u32 stride2 = o->stride;
+        u32 base2 = (u32)o->storage;
         /* DEBT(REG): Hold the zero-extended span end in a3 for the wrap check. */
         register u32 sum16 __asm__("$7");
         /* DEBT(REG): Branch on the wrap comparison in a0. */

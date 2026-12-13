@@ -39,9 +39,8 @@ extern void fn_ovl_0968(void);
 
 int ovl_09409_09c0(void)
 {
-    /* DEBT(FAKE): pin s2/s1 for g_ovl_buf/&g_ovl_mgr to match original s0..s2 allocation */
-    register u8 *p __asm__("$18") = g_ovl_buf;
-    register OvlMgr *mgr __asm__("$17") = &g_ovl_mgr;
+    u8 *p = g_ovl_buf;
+    OvlMgr *mgr = &g_ovl_mgr;
 
     g_ovl_ptr_4440 = p;
     {

@@ -4,12 +4,12 @@
 s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
 {
     float tmp[4];
-    register float f05 __asm__("$f1") = 0.5f;
-    register float f40 __asm__("$f0") = 4.0f;
-    register float halfA __asm__("$f2") = a * f05;
+    float f05 = 0.5f;
+    float f40 = 4.0f;
+    float halfA = a * f05;
     float disc = b * b - (halfA * f40) * (-c);
-    register float sd __asm__("$f3");
-    register float inv2a __asm__("$f0");
+    float sd;
+    float inv2a;
     register float t1 __asm__("$f4");
     register float t2 __asm__("$f1");
 

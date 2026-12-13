@@ -50,7 +50,6 @@ void func_01B02358(Sub2358 *s)
     }
     {
         register int v __asm__("$3") = 0x1A;
-        __asm__("" : "+r"(v));
         s->f960 = v;
         s->f95C = v;
     }

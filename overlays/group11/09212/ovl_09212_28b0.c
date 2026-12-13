@@ -64,7 +64,7 @@ void func_01B02A20(void)
 
     func_01B064B8(D_01B0A7A0, s1, 4, 0, 0, 0, 0.8f);
     {
-        register u8 *dst __asm__("$3") = s0 + 0x590;
+        u8 *dst = s0 + 0x590;
         register u8 *src __asm__("$2") = s0 + 0xAC0;
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
@@ -97,7 +97,7 @@ void func_01B02A98(void)
     *(float *)(s3 + 0xAA4) = *(float *)(s3 + 0x31C8);
     func_01B05388(-1, s3 + 0x9C0, s3 + 0xAA0);
     {
-        register u8 *dst __asm__("$2") = s3 + 0xAB0;
+        u8 *dst = s3 + 0xAB0;
         MMI_COPY_LQ_A3_V0(s2, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }

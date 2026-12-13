@@ -81,9 +81,9 @@ void func_01B03DB0(Obj3DB0 *s4, Pkt3DB0 *s5, void *s6, float f20) {
     s5->p1C = D_01B05AD0;
     s4->timer -= 0x200;
     if (s4->timer == 0) {
-        register Anim3DB0 *anim __asm__("$7") = s4->anim;
-        register u8 *v0 __asm__("$2");
-        register s32 v1 __asm__("$3");
+        Anim3DB0 *anim = s4->anim;
+        u8 *v0;
+        s32 v1;
         s4->idx++;
         if (s4->idx >= anim->count) {
             s4->idx = 0;

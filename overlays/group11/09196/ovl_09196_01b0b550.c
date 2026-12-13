@@ -56,7 +56,7 @@ void func_01B0B550(WalkMsgB550 *m)
         RingB550 *o = (RingB550 *)m->node;
         ArgB550 arg;
         WalkMsgB550 sub;
-        register P6Node *src __asm__("$5");
+        P6Node *src;
 
         src = o->src;
         sub.mark = m->mark;

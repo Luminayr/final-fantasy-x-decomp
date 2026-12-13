@@ -67,11 +67,8 @@ void func_01B011A8(void)
         v1.y = y;
         __asm__("" : : "m"(v1.y));
         dst = &w->v910;
-        __asm__("" : "+r"(dst));
         v1.z = 0.0f;
-        __asm__("" : : "m"(v1.z));
         pv1 = &v1;
-        __asm__("" : "+r"(pv1));
         v1.w = 0.0f;
         copy_vec4_a3_m(dst, pv1);
         copy_vec4_a3(&w->v920, &v0);
@@ -80,7 +77,6 @@ void func_01B011A8(void)
         copy_vec4_a3(&w->v880, &w->v920);
         {
             register VecF *dst930 __asm__("$3") = &w->v930;
-            __asm__("" : "+r"(dst930));
             copy_vec4_a3_m(dst930, pv1);
         }
         copy_vec4_a3(&w->v940, &v0);

@@ -14,8 +14,7 @@ extern void func_002DD0B0(void *, void *);
 
 void func_01B07048(Arg7048 *a0)
 {
-    /* DEBT(REG): Retain the vtable address in v1 across the ring setup. */
-    register void *vt __asm__("$3") = D_01B04FA8;
+    void *vt = D_01B04FA8;
     SpriteEmitter *n = a0->node;
     P6Node *p = a0->parent;
 

@@ -128,7 +128,6 @@ retry:
 
             {
                 fz = 0.0f;
-                __asm__ volatile("" : "+f"(fz));
                 *(volatile float *)(s + 0x6690) = 255.0f;
                 *(volatile float *)(s + 0x66AC) = 128.0f;
                 *(volatile float *)(s + 0x6698) = 255.0f;
@@ -152,8 +151,8 @@ retry:
             func_01B0D668(p);
 
             {
-                register float f1 __asm__("$f1") = -1000.0f;
-                register Args6 *a0p __asm__("$4") = p;
+                float f1 = -1000.0f;
+                Args6 *a0p = p;
                 register float f0 __asm__("$f0") = 1.0f;
                 __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0));
                 *(volatile float *)&vec[1] = fz;
@@ -164,15 +163,15 @@ retry:
                 arg.p.b = mat;
                 func_01B0A708(a0p);
                 {
-                    register float *vp __asm__("$6") = vec;
+                    float *vp = vec;
                     __asm__ volatile("" : "+r"(vp));
                     func_002DCE08(s + 0x5DA0, mat, vp);
                 }
             }
 
             {
-                register void *e __asm__("$5") = D_01B00618;
-                register void *c __asm__("$3") = D_01B007D0;
+                void *e = D_01B00618;
+                void *c = D_01B007D0;
                 Args6 *q;
                 __asm__ volatile("" : "+r"(e), "+r"(c));
                 q = &arg.u.q;
@@ -210,15 +209,15 @@ retry:
                 func_01B0D668(p);
 
                 {
-                    register float f0 __asm__("$f0") = 1.0f;
+                    float f0 = 1.0f;
                     __asm__ volatile("" : "+f"(f0));
                     {
-                        register void *c __asm__("$2") = D_01B007D0;
+                        void *c = D_01B007D0;
                         register float f1 __asm__("$f1") = 0.3f;
                         __asm__ volatile("" : "+f"(f1));
                         *(void * volatile *)&arg.p.a = s3;
                         {
-                            register void *d __asm__("$5") = s + 0x5D80;
+                            void *d = s + 0x5D80;
                             *(volatile float *)(s + 0x5DD8) = f0;
                             {
                                 register void *e __asm__("$3") = D_01B007A0;

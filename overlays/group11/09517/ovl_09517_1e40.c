@@ -70,7 +70,6 @@ void func_01B01E40(void)
 
     func_01B04D10(D_01B086E8, s1, 0, 0, 0, 0, 0.15f);
     zero = 0.0f;
-    __asm__ volatile("" : "+f"(zero));
     func_01B023F0(-1, &s1->fD0, 0);
     s1->fC4 = func_01B022C8(-1);
     s1->fE8 = -50.0f;

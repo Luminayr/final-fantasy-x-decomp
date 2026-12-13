@@ -204,9 +204,9 @@ void ovl_09577_01b06218(Arg68A0 *arg0) {
             msg.p[1] = g_sym_0b50;
             fn_01b13678(&msg);
             {
-                register void *ra __asm__("$4") = s7->f180;
-                register void *rc __asm__("$3") = g_sym_1d60;
-                register void *rd __asm__("$5") = g_sym_0860;
+                void *ra = s7->f180;
+                void *rc = g_sym_1d60;
+                void *rd = g_sym_0860;
                 register void **m __asm__("$2");
                 register void **a0 __asm__("$4");
                 u8 *rf;
@@ -274,14 +274,13 @@ void ovl_09577_01b06218(Arg68A0 *arg0) {
             fn_01b105b8(&msg);
 
             {
-                register float z __asm__("$f0") = 0.0f;
+                float z = 0.0f;
                 float c12 = -15000.0f;
-                register float c4 __asm__("$f3") = 4000.0f;
+                float c4 = 4000.0f;
                 register float c5 __asm__("$f2");
                 register float c10 __asm__("$f1");
                 __asm__("" : "+f"(c4) : "f"(c12), "f"(z) : "$f2", "$f1");
                 c5 = -7000.0f;
-                __asm__("" : "+f"(c5) : : "$f1");
                 c10 = -10000.0f;
                 __asm__("" : "+f"(c10), "+f"(c12), "+f"(c4), "+f"(z), "+f"(c5) : : "memory");
                 s7->f384 = c12;
@@ -586,7 +585,7 @@ void ovl_09577_01b06218(Arg68A0 *arg0) {
 
         case 63:
             {
-                register float c128 __asm__("$f0") = 128.0f;
+                float c128 = 128.0f;
                 g_sym_29a0.f78 = 0;
                 g_sym_29a0.f28 = c128;
                 g_sym_29a0.f24 = c128;
@@ -679,9 +678,9 @@ void ovl_09577_01b06218(Arg68A0 *arg0) {
 
         case 111:
             {
-                register float c128 __asm__("$f0") = 128.0f;
-                register float c32 __asm__("$f3") = 32.0f;
-                register float c60 __asm__("$f4") = 60.0f;
+                float c128 = 128.0f;
+                float c32 = 32.0f;
+                float c60 = 60.0f;
                 g_sym_29a0.f2C = c32;
                 g_sym_29a0.f38 = c128;
                 g_sym_29a0.f34 = c128;

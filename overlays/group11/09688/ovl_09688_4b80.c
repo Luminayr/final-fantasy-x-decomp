@@ -190,18 +190,16 @@ void func_01B04DC8(S4b80Sub *sub, float *ang)
     w->fC0 = ang[0];
     w->fC4 = ang[1];
     {
-        register u8 *p120 __asm__("$2") = func_01B070D8(sub->s518);
-        register u8 *base __asm__("$2");
-        register u32 off __asm__("$3");
-        register s32 flag __asm__("$4");
+        u8 *p120 = func_01B070D8(sub->s518);
+        u8 *base;
+        u32 off;
+        s32 flag;
         __asm__("" : "+r"(p120) : : "$3");
         w->p120 = p120;
         base = D_01B0DCA8;
         __asm__ volatile("" : "+r"(base));
         off = 0x8000;
-        __asm__("" : "+r"(off));
         flag = *(s32 *)(base + off + 0x5628);
-        __asm__("" : "+r"(flag));
         if (flag == 0) {
             id = 13;
             func_01B095D8(D_01B17B30, 1, 0);
@@ -351,7 +349,6 @@ void func_01B05230(S4b80Task *task)
             __asm__ volatile("lq $7, 0(%0)" : : "r"(tmp) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->v260) : "memory");
             v2a0 = sub->v2A0;
-            __asm__ volatile("" : "+r"(v2a0));
             v2[0] = 0.0f;
             v2[1] = 0.0f;
             v2[2] = 0.0f;
@@ -361,22 +358,19 @@ void func_01B05230(S4b80Task *task)
             tmp[0] = func_002B3DB0(0.5f);
             tmp[1] = -(func_002B3DB0(0.5f) + 1.0f);
             r = func_002B3DB0(0.05f) + 0.05f;
-            __asm__("" : "+f"(r));
             if (r < 0.025f && r > -0.025f) {
                 r = 0.05f;
             }
             {
                 register float c10 __asm__("$f0") = 10.0f;
                 register float *p0 __asm__("$4");
-                register float *p1 __asm__("$5");
-                register float *p2 __asm__("$6");
+                float *p1;
+                float *p2;
                 float one;
                 float prod;
-                __asm__ volatile("" : "+f"(c10));
                 p0 = sub->v280;
                 __asm__ volatile("" : "+r"(p0));
                 one = 1.0f;
-                __asm__ volatile("" : "+f"(one));
                 p1 = v2a0;
                 __asm__ volatile("" : "+r"(p1));
                 prod = r * c10;
@@ -389,7 +383,6 @@ void func_01B05230(S4b80Task *task)
                 func_01B0AAF0(v1, v2, tmp);
                 {
                     float nz = -0.7f;
-                    __asm__ volatile("" : "+f"(nz));
                     v2b0 = sub->v2B0;
                     __asm__ volatile("" : "+r"(v2b0));
                     tmp[3] = one;

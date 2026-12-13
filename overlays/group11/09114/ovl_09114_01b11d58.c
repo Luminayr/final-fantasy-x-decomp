@@ -41,10 +41,9 @@ static inline void update_children(SNodeCtx *ctx)
     } else {
         SNode *it = self->first;
         while (it != self) {
-            register SNodeCtx *arg __asm__("$4");
+            SNodeCtx *arg;
             ctx->node = it;
             arg = ctx;
-            __asm__ volatile("" : "+r"(arg) : : "memory");
             it = it->next;
             ctx->node->vtbl->update(arg);
         }

@@ -205,7 +205,7 @@ void ovl_09216_0db8(OvlCtx *a0)
     {
         /* DEBT(FAKE): match a0/v0/v1 register allocation for trailing copy + byte store */
         register Vec4 *dst __asm__("$4") = &a0->pos;
-        register Vec4 *src __asm__("$2") = (Vec4 *)a0->mat80[3];
+        Vec4 *src = (Vec4 *)a0->mat80[3];
         register u8 two __asm__("$3");
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);

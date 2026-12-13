@@ -98,11 +98,9 @@ void func_01B01590(void)
         copy_vec4_a3(dst, &w->v980);
     }
     {
-        register float f_d48 __asm__("$f2") = w->fD48;
-        register float f_pi4 __asm__("$f0") = 0.785398185f;
-        register float a1 __asm__("$f3");
-        __asm__("" : "+f"(f_d48));
-        __asm__("" : "+f"(f_pi4));
+        float f_d48 = w->fD48;
+        float f_pi4 = 0.785398185f;
+        float a1;
         a1 = f_d48 + f_pi4;
         if (a1 > 3.14159274f) {
             a1 -= 6.28318548f;
@@ -112,7 +110,7 @@ void func_01B01590(void)
         p->fC4 = a1;
     }
     {
-        register float f15 __asm__("$f2") = 15.0f;
+        float f15 = 15.0f;
         p->fC8 = 0.785398185f;
         p->vD0.y -= f15;
         p->fE0 = f15;
@@ -133,10 +131,10 @@ void func_01B01590(void)
     }
     p->fC4 = a;
     {
-        register float y __asm__("$f1") = p->vD0.y;
-        register float fifteen __asm__("$f2") = 15.0f;
-        register float c8 __asm__("$f3") = -0.785398185f;
-        register float e0 __asm__("$f0") = -15.0f;
+        float y = p->vD0.y;
+        float fifteen = 15.0f;
+        float c8 = -0.785398185f;
+        float e0 = -15.0f;
         y -= fifteen;
         p->fC8 = c8;
         p->vD0.y = y;

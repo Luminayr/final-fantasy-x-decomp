@@ -44,8 +44,8 @@ int ovl_09473_08b8(Obj08B8 *a0) {
     }
 
     {
-        register float f0 __asm__("$f0") = 0.0728f;
-        register float f1 __asm__("$f1") = 1.0f;
+        float f0 = 0.0728f;
+        float f1 = 1.0f;
         register int one __asm__("$2");
         register float *pa1 __asm__("$5");
         __asm__("" : "+f"(f1) : : "$2");

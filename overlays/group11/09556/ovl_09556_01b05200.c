@@ -67,14 +67,13 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
   func_01B0B7B0(*(new_var = &msg));
 
   {
-    register float f2 asm("$f2") = 1500.0f;
-    register float f1 asm("$f1") = -1500.0f;
-    register float f0 asm("$f0") = (float)(1 - (s6 << 1));
+    float f2 = 1500.0f;
+    float f1 = -1500.0f;
+    float f0 = (float)(1 - (s6 << 1));
     register float *a0p asm("$4");
     register u8 *va1 asm("$2");
     register float *a2p asm("$6");
-    register float *a1p asm("$5");
-    asm("" : "+f"(f2), "+f"(f1), "+f"(f0));
+    float *a1p;
     a0p = p370;
     asm("" : "+r"(a0p) : "f"(f0), "f"(f1), "f"(f2));
     va1 = a1;
@@ -85,7 +84,6 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     *(volatile float *)&tmp[3] = f20;
     asm("" : "+f"(f0) : "r"(a2p));
     f0 = f0 * f2;
-    asm("" : "+f"(f0) : "m"(tmp[3]));
     *(volatile float *)&tmp[1] = 0.0f;
     asm("" : "+f"(f1) : "m"(tmp[1]), "f"(f0));
     tmp[2] = f1;
@@ -107,24 +105,20 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
   func_01B0B7B0(p0);
   {
     register float f0 asm("$f0") = (float) s6;
-    register float f1 asm("$f1");
+    float f1;
     register float f2 asm("$f2");
-    register float f3 asm("$f3");
-    register void *v0 asm("$2");
+    float f3;
+    void *v0;
     register void **v1 asm("$3");
-    register void **a0p asm("$4");
-    asm volatile("" : "+f"(f20), "+f"(f0));
+    void **a0p;
     s0->v340[3] = f20;
     f1 = 0.4f;
     asm volatile("" : "+f"(f1) : "m"(s0->v340[3]));
     v0 = s0->sub30;
-    asm volatile("" : "+r"(v0));
     f2 = -0.5f;
     asm volatile("" : "+f"(f2));
     v1 = msg + 4;
-    asm volatile("" : "+r"(v1));
     f0 = f0 + f0;
-    asm volatile("" : "+f"(f0));
     f3 = 0.82f;
     asm volatile("" : "+f"(f3));
     s0->v340[1] = f1;
@@ -132,15 +126,12 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     asm volatile("" : "+r"(a0p) : "m"(s0->v340[1]));
     s0->v340[2] = f2;
     f20 = f20 - f0;
-    asm volatile("" : "+f"(f20) : "m"(s0->v340[2]));
     msg[6] = s0->sub2F0;
     asm volatile("" : : "m"(msg[6]));
     msg[4] = v0;
-    asm volatile("" : : "m"(msg[4]));
     v1[1] = D_01B008E8;
     asm volatile("" : : "m"(v1[1]));
     f20 = f20 * f3;
-    asm volatile("" : "+f"(f20));
     msg[7] = s0->sub320;
     msg[8] = s7;
     msg[9] = 0;

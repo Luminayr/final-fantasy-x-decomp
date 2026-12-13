@@ -78,7 +78,7 @@ void func_01B07788(Ovl9689Ctx *a0)
     void *msg[4];
     void *arg130;
     void *arg134;
-    register Ovl9689State *st __asm__("$19") = a0->st;
+    Ovl9689State *st = a0->st;
     register void **pmsg __asm__("$3") = msg;
     register void **a0m __asm__("$4");
 
@@ -108,10 +108,9 @@ loop:
             goto loop;
         }
         {
-            register int i __asm__("$20") = st->count;
+            int i = st->count;
             register int end __asm__("$23") = i + 1;
             register int next __asm__("$16");
-            __asm__("" : "+r"(end));
             next = end;
             st->count = end;
             if (i < end) {
@@ -137,7 +136,6 @@ loop:
                 pa->timer = 0;
                 __asm__("" : "+r"(pa));
                 pa->frame = 0;
-                __asm__("" : "+r"(patmp));
                 p = (u8 *)st + idx * 16;
                 r = func_001ACED8() - 0.99f;
                 st->anim[idx].timer = func_001ACEA0();
@@ -168,7 +166,7 @@ loop:
 
     case 11:
         {
-            register int n __asm__("$21");
+            int n;
             register int i __asm__("$20");
             param.b18 = 0;
             param.h02 = 0x80;
@@ -189,7 +187,7 @@ loop:
             ((u8 *)&param.w04)[3] = (u8)st->alpha;
 
             {
-                register int lim __asm__("$5") = 95;
+                int lim = 95;
                 int cnt;
                 n = 96;
                 __asm__("" : "+r"(n));
@@ -218,10 +216,9 @@ loop:
 
                 {
                     register int off4 __asm__("$2") = i * 4;
-                    register AnimHdr *hdr2 __asm__("$3") = st->hdrE50;
+                    AnimHdr *hdr2 = st->hdrE50;
                     register u8 *patmp __asm__("$17") = (u8 *)((u32)off4 + (u32)st);
                     s16 hcnt;
-                    __asm__("" : "+r"(patmp));
                     pa = (PartAnim *)(patmp + 0xCD0);
                     __asm__ volatile("" : "+r"(pa));
                     hdr = hdr2;

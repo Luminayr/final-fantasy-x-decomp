@@ -154,13 +154,12 @@ again:
         s5->fDC0[1] = tmp;
         func_01B0E1B0(msg);
         {
-            register float f10 __asm__("$f0") = 1.0f;
-            register void **p __asm__("$2");
+            float f10 = 1.0f;
+            void **p;
             register float f035 __asm__("$f1");
-            register u8 *t8f0 __asm__("$5");
-            register u8 *t8c0 __asm__("$3");
+            u8 *t8f0;
+            u8 *t8c0;
             u8 *c50 = s5->fC50;
-            __asm__("" : "+f"(f10));
             p = &msg[4];
             __asm__("" : "+r"(p) : "f"(f10));
             f035 = 0.35f;

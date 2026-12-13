@@ -81,9 +81,8 @@ void func_01B02DA8(void)
     }
 
     {
-        register s32 v1 __asm__("$3") = 12;
-        register s32 v0 __asm__("$2") = 1;
-        __asm__("" : "+r"(v1), "+r"(v0));
+        s32 v1 = 12;
+        s32 v0 = 1;
         *(volatile s32 *)(s4 + 0x1F28) = v0;
         *(volatile s32 *)(s4 + 0x1F24) = v1;
         __asm__ volatile("" : : : "memory");

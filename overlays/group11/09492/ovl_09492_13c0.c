@@ -81,19 +81,22 @@ void func_01B013C0(State9492_13C0 *s2)
 
     COPY_VEC4(v0, s2->v7A0);
     {
-        /* DEBT(FAKE): scheduling/regalloc tie */
-        register float one __asm__("$f20") = 1.0f;
+        float one = 1.0f;
+        /* DEBT(REG): Keep a0 in $4 to avoid a register copy during setup. */
         register float *a0 __asm__("$4") = v3;
-        register float *a2 __asm__("$6") = pv1;
-        register float *a1 __asm__("$5") = v0;
+        float *a2 = pv1;
+        float *a1 = v0;
+        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+f"(one), "+r"(a0), "+r"(a2), "+r"(a1));
         v1[3] = one;
         func_01B06080(a0, a1, a2);
         v3[0] = 0.0f;
         {
-            register float *p760 __asm__("$4") = s2->v760;
+            float *p760 = s2->v760;
+            /* DEBT(REG): Keep pv2 in $3 to avoid a register copy during setup. */
             register float *pv2 __asm__("$3") = v2;
-            register float half __asm__("$f3") = 0.5f;
+            float half = 0.5f;
+            /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
             register float f1 __asm__("$f1");
             register float f2 __asm__("$f2");
             __asm__("" : "+r"(p760));
@@ -113,10 +116,8 @@ void func_01B013C0(State9492_13C0 *s2)
 
     s2->v720[0] = 0.0f;
     s2->v720[1] = func_01B02908(-1);
-    __asm__ volatile("" : : : "memory");
     {
-        register float *p730 __asm__("$2") = s2->v730;
-        __asm__("" : "+r"(p730));
+        float *p730 = s2->v730;
         s2->v720[2] = 0.0f;
         s2->v720[3] = 0.0f;
         COPY_VEC4_BOTH(p730, v3);

@@ -76,7 +76,7 @@ void func_01B01B00(void)
     }
 
     {
-        register void *cbd __asm__("$4") = D_01B0CBD0;
+        void *cbd = D_01B0CBD0;
         __asm__ volatile("" : "+r"(cbd));
         func_01B06060(p, func_002B49A0(cbd, 9, 0));
     }

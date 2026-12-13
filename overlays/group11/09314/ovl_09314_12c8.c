@@ -28,9 +28,9 @@ void ovl_09314_12c8(Task12C8 *s2)
     s32 s1 = func_01B07AA8(D_01B08408);
 
     if (func_01B045D8(D_01B085F8, D_01B089D4) == 1 && s0 == 1 && s1 == 1) {
-        register Sub08 *p08 __asm__("$4") = s2->p08;
-        register s32 c3 __asm__("$3") = 3;
-        register void *p0db8 __asm__("$2") = D_01B00DB8;
+        Sub08 *p08 = s2->p08;
+        s32 c3 = 3;
+        void *p0db8 = D_01B00DB8;
         *(volatile s32 *)&s2->w14 = c3;
         *(void *volatile *)&p08->p10 = p0db8;
     }

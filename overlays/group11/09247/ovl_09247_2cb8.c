@@ -69,7 +69,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
     register u8 *p050 __asm__("$23") = obj->s050;
     register u8 *p0B0 __asm__("$22") = obj->s0B0;
     register u8 *p230 __asm__("$30") = obj->s230;
-    register float f20 __asm__("$f20");
+    float f20;
     union {
         Param6 p;
         struct {
@@ -95,8 +95,8 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
     func_01B0A0C8(&u.p);
 
     {
-        register u8 *p020 __asm__("$19") = obj->s020;
-        register u8 *p080 __asm__("$20");
+        u8 *p020 = obj->s020;
+        u8 *p080;
         func_002DD0B0(&obj->f070, a1);
         f20 = 1.0f;
         p080 = obj->s080;
@@ -116,7 +116,6 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             register u8 *pA10 __asm__("$5");
             register Param6 *q __asm__("$3");
             register u8 *p9B0 __asm__("$6");
-            __asm__("" : "+r"(r) : : "$5");
             pA10 = (u8 *)0x01B00000;
             __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r));
             *(void * volatile *)&u.s.q.fc = p050;
@@ -161,10 +160,10 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         func_01B0A0C8(&u.p);
 
         {
-            register float f0 __asm__("$f0") = obj->f488;
-            register u8 *p9E0 __asm__("$2") = D_01B009E0;
-            register float f1 __asm__("$f1") = 1.5f;
-            register float f2 __asm__("$f2") = 0.5f;
+            float f0 = obj->f488;
+            u8 *p9E0 = D_01B009E0;
+            float f1 = 1.5f;
+            float f2 = 0.5f;
             register Param6 *pp __asm__("$4");
             __asm__("" : "+f"(f1) : "f"(f0));
             __asm__("" : "+f"(f2) : "r"(p9E0), "f"(f1));

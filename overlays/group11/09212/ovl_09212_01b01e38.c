@@ -120,7 +120,7 @@ done_anim:
     if (tr->steps > 0) {
         int prev;
         register int neg1 __asm__("$3") = -1;
-        register int c127 __asm__("$4") = 127;
+        int c127 = 127;
         prev = idx - 1;
         if (prev <= neg1) {
             prev = c127;
@@ -198,7 +198,7 @@ draw_step:
                         goto draw_step;
                     }
                     {
-                        register int neg1_2 __asm__("$3") = -1;
+                        int neg1_2 = -1;
                         prev = idx - 1;
                         if (prev <= neg1_2) {
                             prev = 127;

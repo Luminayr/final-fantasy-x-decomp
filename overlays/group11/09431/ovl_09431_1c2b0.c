@@ -70,7 +70,7 @@ void ovl_09431_1c2b0(Event *ctx)
     int useWeights;
     register int finished __asm__("$16");
     register int side __asm__("$16");
-    register int angle __asm__("$22");
+    int angle;
     int doubled;
     void *particle;
     float strength;

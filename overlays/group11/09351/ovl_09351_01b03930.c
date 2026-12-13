@@ -77,7 +77,7 @@ void func_01B03930(void)
     v1 = &s2->anim;
     *(volatile s32 *)&s2->anim.s00 = 0;
     {
-        register s32 r6 __asm__("$6") = 0x3C;
+        s32 r6 = 0x3C;
         v1->s04 = 0x28;
         v1->s08 = r6;
     }

@@ -91,14 +91,13 @@ void ovl_09319_0e80(void *task)
             w->w10C = 90;
             w->w108 = 2;
         } else {
-            register float f2 __asm__("$f2") = (float)cnt;
-            register float f3 __asm__("$f3") = 60.0f;
+            float f2 = (float)cnt;
+            float f3 = 60.0f;
             register float f1 __asm__("$f1") = 0.0f;
-            register float f0 __asm__("$f0");
+            float f0;
             f2 = f2 / f3;
             __asm__("" : "+f"(f1), "+f"(f2));
             f0 = 1.0f;
-            __asm__("" : "+f"(f0));
             __asm__("" : "+f"(f1) : "r"(&w->v10), "f"(f0));
             f1 = f2 * f1;
             __asm__("" : "+f"(f0) : "f"(f1));
@@ -108,7 +107,7 @@ void ovl_09319_0e80(void *task)
             scale[1] = s;
             scale[2] = s;
             {
-                register s32 d __asm__("$3") = 60;
+                s32 d = 60;
                 alpha = (u8)(((d - cnt) * 128) / d);
             }
         }

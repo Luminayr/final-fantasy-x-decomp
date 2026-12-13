@@ -71,11 +71,11 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
 
     if (ctx->b04 & 1) {
         Ovl9621Node *n = ctx->node;
-        register float *v20 __asm__("$5");
+        float *v20;
         float *v50;
 
         if (n->flags & 1) {
-            register float *v30 __asm__("$4");
+            float *v30;
             register float *vD0 __asm__("$3");
             register float *v60 __asm__("$2");
             v20 = n->v20;
@@ -107,8 +107,8 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
         } else {
             n->vD0[1] += n->vD0[0];
             if (n->vD0[1] >= 1.0f) {
-                register float *v30 __asm__("$3");
-                register float *v60 __asm__("$2");
+                float *v30;
+                float *v60;
                 n->vD0[1] = 1.0f;
                 v20 = n->v20;
                 v30 = n->v30;
@@ -121,7 +121,7 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 VU0_SQC2(30, 0x0, v50);
                 __asm__ volatile("nop");
             } else {
-                register float *v40 __asm__("$4");
+                float *v40;
                 register float *vD0 __asm__("$3");
                 register float *v70 __asm__("$2");
                 v20 = n->v20;

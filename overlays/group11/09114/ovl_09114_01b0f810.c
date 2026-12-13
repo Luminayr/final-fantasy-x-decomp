@@ -74,10 +74,9 @@ void func_01B0F880(SNodeCtxF810 *ctx)
     } else {
         SNodeF810 *it = self->first;
         while (it != self) {
-            register SNodeCtxF810 *arg __asm__("$4");
+            SNodeCtxF810 *arg;
             ctx->node = it;
             arg = ctx;
-            __asm__ volatile("" : "+r"(arg) : : "memory");
             it = it->next;
             ctx->node->vtbl->update(arg);
         }

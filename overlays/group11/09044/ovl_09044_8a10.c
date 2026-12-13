@@ -32,9 +32,9 @@ void func_002B39C0(s32 size);
 
 void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 {
-    register u8 *buf __asm__("$18");
-    register u8 *dst __asm__("$20");
-    register F4aEntry *ent __asm__("$17");
+    u8 *buf;
+    u8 *dst;
+    F4aEntry *ent;
     register s32 i __asm__("$21");
     register s32 total __asm__("$22");
 
@@ -54,22 +54,20 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
         p20 = out->v20;
         p30 = out->v30;
         do {
-            register u8 *mesh __asm__("$2") = ent->mesh;
+            u8 *mesh = ent->mesh;
             register void *a0_m __asm__("$4") = mat_dst;
-            register u32 voff __asm__("$3") = *(u32 *)(mesh + 8);
-            register u8 *cur __asm__("$16") = mesh + 0x20;
-            register void *a2_m __asm__("$6");
-            register void *a1_m __asm__("$5");
-            register u8 *verts __asm__("$19");
-            register F4aEntry *next_ent __asm__("$11");
-            register u32 cnt_list __asm__("$12");
+            u32 voff = *(u32 *)(mesh + 8);
+            u8 *cur = mesh + 0x20;
+            void *a2_m;
+            void *a1_m;
+            u8 *verts;
+            F4aEntry *next_ent;
+            u32 cnt_list;
             register s32 next_i __asm__("$10");
-            register s32 tag __asm__("$3");
-            register s32 neg1 __asm__("$2");
+            s32 tag;
+            s32 neg1;
 
-            __asm__ volatile("" : "+r"(cur), "+r"(a0_m));
             a2_m = ent->mtx;
-            __asm__ volatile("" : "+r"(a2_m));
             a1_m = mtx_arg;
             __asm__ volatile("" : "+r"(a1_m));
             verts = mesh + voff;
@@ -81,13 +79,10 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 
             tag = *(s8 *)(cur + 1);
             neg1 = -1;
-            __asm__ volatile("" : "+r"(tag), "+r"(neg1));
             if (tag != neg1) {
                 next_ent = ent + 1;
                 cnt_list = list->count;
-                __asm__ volatile("" : "+r"(next_ent), "+r"(cnt_list));
                 next_i = i + 1;
-                __asm__ volatile("" : "+r"(next_i));
                 do {
                     s16 ntri;
                     u8 *tri;
@@ -102,11 +97,11 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             register u8 *p0 __asm__("$7") = verts + (*(u16 *)(tri + 0) << 4);
                             register u8 *p1 __asm__("$6") = verts + (*(u16 *)(tri + 2) << 4);
                             register u8 *p2 __asm__("$5") = verts + (*(u16 *)(tri + 4) << 4);
-                            register u32 v0 __asm__("$2");
+                            u32 v0;
                             register u32 v1 __asm__("$3");
                             register u32 a0 __asm__("$4");
                             register u32 c4096 __asm__("$5");
-                            register u_long64 hdr __asm__("$3");
+                            u_long64 hdr;
                             register u8 *outp __asm__("$2");
 
                             VU0_LQC2(16, 0, p0);
@@ -276,8 +271,8 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                     }
                     cur = tri;
                     {
-                        register s32 neg1_2 __asm__("$3") = -1;
-                        register s32 tag2 __asm__("$2") = *(s8 *)(cur + 1);
+                        s32 neg1_2 = -1;
+                        s32 tag2 = *(s8 *)(cur + 1);
                         __asm__ volatile("" : "+r"(neg1_2), "+r"(tag2));
                         if (tag2 != neg1_2) {
                             continue;
@@ -289,9 +284,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
             }
             next_ent = ent + 1;
             cnt_list = list->count;
-            __asm__ volatile("" : "+r"(next_ent), "+r"(cnt_list));
             next_i = i + 1;
-            __asm__ volatile("" : "+r"(next_i));
         next_ent_lbl:
             i = next_i;
             ent = next_ent;
@@ -312,7 +305,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
     }
 
     {
-        register F4aList *a0_f __asm__("$4") = list;
+        F4aList *a0_f = list;
         __asm__ volatile("" : "+r"(a0_f));
         func_002B7EA0(a0_f, mtx_arg, p20, p30);
     }

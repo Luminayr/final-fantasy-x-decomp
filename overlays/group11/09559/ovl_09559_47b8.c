@@ -7,7 +7,7 @@ void func_01B047B8(int cur, int start, int fin, u8 r, u8 g, u8 b)
     int t = cur - start;
     u8 alpha;
     unsigned long long col;
-    register unsigned long long *p __asm__("$14");
+    unsigned long long *p;
 
     if (t > 0) {
         p = (unsigned long long *)D_006A3BCC;

@@ -45,8 +45,8 @@ void func_01B01B98(void *a0)
     func_01B097B0(D_01B0A3F8);
     if (r == 0) {
         {
-            register void *src __asm__("$2") = s->vec9D0;
-            register void *dst __asm__("$3");
+            void *src = s->vec9D0;
+            void *dst;
             __asm__("" : "+r"(src));
             dst = s->vec9B0;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");

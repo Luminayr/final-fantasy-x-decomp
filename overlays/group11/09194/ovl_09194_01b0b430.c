@@ -30,7 +30,6 @@ void ovl_09194_01b0b430(ReqB430 *a2) {
     u16 next;
     u8 *buf;
 
-    __asm__ volatile("" : "+r"(t2));
     cap_u = r->cap;
     if (cap < req) {
         a2->out1 = 0;
@@ -58,18 +57,16 @@ void ovl_09194_01b0b430(ReqB430 *a2) {
     }
 
     {
-        register s32 cap2 __asm__("$4") = t2->cap;
-        register u32 cnt __asm__("$3");
-        register u16 cap2_u __asm__("$7");
+        s32 cap2 = t2->cap;
+        u32 cnt;
+        u16 cap2_u;
         s32 cmp0;
-        __asm__ volatile("" : : "r"(cap2));
         cnt = t2->count;
         cmp0 = ((s32)cnt < cap2);
-        __asm__ volatile("" : : "r"(cmp0) : "memory");
         cap2_u = t2->cap;
         if (cmp0) {
-            register s32 sum __asm__("$2") = cnt + a2->req;
-            register s32 cmp __asm__("$3") = (cap2 < (s32)(u16)sum);
+            s32 sum = cnt + a2->req;
+            s32 cmp = (cap2 < (s32)(u16)sum);
             r->count = sum;
             if (cmp) {
                 r->count = cap2_u;

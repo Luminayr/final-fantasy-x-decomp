@@ -95,10 +95,10 @@ void ovl_09662_3a00(Task9662 *a0)
 
             sub430 = w->sub430;
             {
-                register float f1 __asm__("$f1") = w->f584;
-                register void *p6a0 __asm__("$3") = g_ovl_dat_6a0;
-                register float f0 __asm__("$f0") = 1.0f;
-                register void **v0 __asm__("$2");
+                float f1 = w->f584;
+                void *p6a0 = g_ovl_dat_6a0;
+                float f0 = 1.0f;
+                void **v0;
                 __asm__("" : "+f"(f0) : "f"(f1));
                 v0 = &p[4];
                 *(void *volatile *)&p[4] = sub430;

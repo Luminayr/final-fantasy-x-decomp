@@ -180,7 +180,7 @@ void func_01B00A20(W3Task *t)
     float n[4];
     float m[4];
     float k;
-    register int ki __asm__("$2"); /* DEBT(FAKE): original register assignment */
+    int ki;
     register float *mp __asm__("$3"); /* DEBT(FAKE) */
     register int ki3 __asm__("$3"); /* DEBT(FAKE) */
 

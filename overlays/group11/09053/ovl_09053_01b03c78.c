@@ -19,8 +19,7 @@ void func_01B03C78(void)
     P7Node *q;
     P7Node *p;
     int i;
-    /* DEBT(FAKE): register pin aligns 256 constant to $v1 so D_01B05F10 reloads into $a0. */
-    register int n __asm__("$3");
+    int n;
 
     p = D_01B05F10;
     p->prev = p + 255;

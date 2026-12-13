@@ -66,21 +66,19 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
     }
 
     {
-        register void *f08 __asm__("$2") = a0->f08;
-        register void (*fn0)(void) __asm__("$4") = fn_01b09900;
-        register void *t1 __asm__("$9") = a0->f0C;
+        void *f08 = a0->f08;
+        void (*fn0)(void) = fn_01b09900;
+        void *t1 = a0->f0C;
         register void *a1 __asm__("$5");
-        register void *t0 __asm__("$8");
+        void *t0;
         register s32 a2 __asm__("$6");
-        register void *v1 __asm__("$3");
+        void *v1;
         register s32 a3 __asm__("$7");
         n->f920 = f08;
-        __asm__ volatile("" : : "r"(fn0), "r"(t1) : "memory");
         a1 = n;
         __asm__ volatile("" : : "r"(a1));
         t0 = a0->f14;
         a2 = 0;
-        __asm__ volatile("" : : "r"(a2));
         v1 = a0->f10;
         a3 = 0;
         n->f93D = 0;
@@ -89,7 +87,6 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
         {
             register float f0 __asm__("$f0") = 1.0f;
             void *f18;
-            __asm__ volatile("" : : "f"(f0) : "memory");
             f18 = a0->f18;
             n->f924 = t1;
             n->f928 = v1;
@@ -97,7 +94,6 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
             n->f938 = f0;
             __asm__ volatile("" : : "f"(f0), "r"(f18) : "memory");
             n->f930 = f18;
-            __asm__ volatile("" : : "f"(f0), "r"(fn0), "r"(a1), "r"(a2), "r"(a3) : "memory");
             n->f934 = f0;
         }
         n->f940 = (void *)func_002B2E10(fn0, a1, a2, a3);

@@ -252,17 +252,18 @@ void func_01B00EA8(W3Task *t)
     float p[4];
     float tmp[4];
     float x;
-    /* DEBT(FAKE): register pins for ee-gcc2.9 float register allocation in func_01B00EA8 */
-    register float h __asm__("$f0");
-    register float r __asm__("$f1");
-    register float y __asm__("$f0");
+    float h;
+    float r;
+    float y;
     float d;
-    register float e __asm__("$f0");
+    float e;
+    /* DEBT(REG): Keep k in $f1 to avoid a register copy during setup. */
     register float k __asm__("$f1");
     register float a __asm__("$f1");
+    /* DEBT(REG): Keep g in $f2 to avoid a register copy during setup. */
     register float g __asm__("$f2");
-    register float dy __asm__("$f3");
-    register float old __asm__("$f1");
+    float dy;
+    float old;
     int i;
     int n;
     float *po;

@@ -77,7 +77,7 @@ void ovl_09295_1130(Arg1130 *arg)
     float v10[4];
     float v20[4];
     float v30[4];
-    register s32 i __asm__("$17");
+    s32 i;
     float ang;
     float f10;
 
@@ -125,12 +125,10 @@ void ovl_09295_1130(Arg1130 *arg)
     }
 
     {
-        register float f1 __asm__("$f21") = 1.0f;
-        register float f2 __asm__("$f20");
+        float f1 = 1.0f;
+        float f2;
         register s32 six __asm__("$21");
-        __asm__ volatile("" : "+f"(f1));
         i = 0;
-        __asm__ volatile("" : "+r"(i));
         f2 = 2.0f;
         __asm__ volatile("" : "+f"(f2));
         six = 6;
@@ -187,7 +185,7 @@ void ovl_09295_1130(Arg1130 *arg)
             func_01B056A8(p, func_002B49A0(D_01B0DC20, 9, 2));
             {
                 register float x10 __asm__("$f1") = v10[0];
-                register float f4 __asm__("$f2") = 4.0f;
+                float f4 = 4.0f;
                 __asm__("" : "+f"(f4) : "r"(p));
                 p->f10 = x10;
                 p->f14 = v00[1] - f4;

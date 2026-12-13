@@ -39,7 +39,7 @@ void func_01B01B58(void)
 {
     float v0[4];
     float v1[4];
-    register OvlState *s __asm__("$17") = D_01B096A0;
+    OvlState *s = D_01B096A0;
 
     func_01B02A10(-1, v0, 0);
     copy_vec(v0, s->vecC10);
@@ -50,10 +50,8 @@ void func_01B01B58(void)
     {
         float *dst = s->vecBD0;
         float *p;
-        __asm__("" : "+r"(dst));
         v1[2] = 0.0f;
         p = v1;
-        __asm__("" : "+r"(p) : "m"(v1[2]));
         v1[3] = 0.0f;
         copy_vec(p, dst);
         copy_vec(v0, s->vecBE0);

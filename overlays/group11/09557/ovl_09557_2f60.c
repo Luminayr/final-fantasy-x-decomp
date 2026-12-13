@@ -67,9 +67,9 @@ loop:
         }
         {
             Args30 *p;
-            register float f3 __asm__("$f0") = 3.0f;
+            float f3 = 3.0f;
             register float f1 __asm__("$f1");
-            register Args30 *a0_arg __asm__("$4");
+            Args30 *a0_arg;
             void *p00;
             __asm__ volatile("" : "+f"(f3));
             p = &a10;
@@ -85,7 +85,7 @@ loop:
             *(volatile float *)&p->u14.f = f1;
             *(volatile float *)&p->u0C.f = f1;
             {
-                register float f15 __asm__("$f0") = 15.0f;
+                float f15 = 15.0f;
                 __asm__ volatile("" : "+f"(f15));
                 *(void *volatile *)&a10.p18 = 0;
                 *(void *volatile *)&a10.p00 = p00;

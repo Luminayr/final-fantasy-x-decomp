@@ -108,10 +108,9 @@ void ovl_09217_a660(UpdateCtx *ctx)
         sub2.node->vtable->update(&sub2);
 
         if (n->flag54 & 1) {
-            register HelperArg *hp __asm__("$3") = &h;
-            register OvlNodeB *p44 __asm__("$2");
+            HelperArg *hp = &h;
+            OvlNodeB *p44;
             float *pos;
-            __asm__("" : "+r"(hp));
             p44 = n->p44;
             __asm__("" : : "r"(dir.v));
             h.node = n;
@@ -119,7 +118,7 @@ void ovl_09217_a660(UpdateCtx *ctx)
             pos = p44->f20;
             __asm__("" : "+r"(hp) : "r"(pos));
             {
-                register HelperArg *a0 __asm__("$4") = hp;
+                HelperArg *a0 = hp;
                 __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0));
                 h.pos = pos;
                 hp->dir = dir.v;

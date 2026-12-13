@@ -83,23 +83,20 @@ void func_01B05938(void)
 
 void func_01B05950(void)
 {
-    register u8 *base __asm__("$18") = D_01B0DCA8;
+    u8 *base = D_01B0DCA8;
     register u8 *dbe0 __asm__("$17") = D_01B0DBE0;
     S5938Work *w = (S5938Work *)(base + 0x5F0);
-    register u8 *b8000 __asm__("$16");
+    u8 *b8000;
 
     func_01B09C48(dbe0, w, 5, 0, 0, 0, 0.4f);
     copy_vec(base + 0x6C0, base + 0x2E50);
     {
-        register u32 off __asm__("$16") = 0x8000;
-        register float fneg5 __asm__("$f1") = -5.0f;
-        register float f008 __asm__("$f12");
+        u32 off = 0x8000;
+        float fneg5 = -5.0f;
+        float f008;
         float y;
-        __asm__ volatile("" : "+r"(off), "+f"(fneg5));
         b8000 = base + off;
-        __asm__ volatile("" : "+r"(b8000));
         f008 = 0.08f;
-        __asm__ volatile("" : "+f"(f008));
         y = *(float *)(b8000 + 0x6AD0);
         w->fE8 = fneg5;
         w->fC4 = y;
@@ -124,7 +121,7 @@ void func_01B05A30(void)
 
 void func_01B05AD0(void)
 {
-    register u8 *base __asm__("$16") = D_01B0DCA8;
+    u8 *base = D_01B0DCA8;
     S5938Work *w = (S5938Work *)(base + 0x260);
 
     func_01B09C48(D_01B0DBE0, w, 2, 0, 0, 0, 0.1f);
@@ -153,7 +150,7 @@ void func_01B05B60(S5938Task *task)
     float t;
     float omt;
     s32 i;
-    register void *qD0 __asm__("$16");
+    void *qD0;
 
     rem = sub->s510;
     if (rem > 0) {
@@ -168,8 +165,7 @@ void func_01B05B60(S5938Task *task)
     }
     tmp[3] = 1.0f;
     {
-        register void *q280 __asm__("$4") = &sub->q280;
-        __asm__("" : "+r"(q280));
+        void *q280 = &sub->q280;
         qD0 = &sub->qD0;
         func_01B06CD8(q280, tmp, 128);
     }

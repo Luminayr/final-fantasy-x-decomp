@@ -20,8 +20,7 @@ void func_01B03110(u8 *actor) {
     {
         /* DEBT(REG): Keep a in $4 for the VU0_LQC2 operands. */
         register float *a __asm__("$4") = *item->points[0];
-        /* DEBT(REG): Keep b in $2 for the assignment from item->points[1]. */
-        register float *b __asm__("$2");
+        float *b;
         /* DEBT(ORDER): Keep a live across this point. The memory clobber also constrains loads and stores. */
         __asm__ volatile("" : "+r"(a) : : "memory");
         b = *item->points[1];

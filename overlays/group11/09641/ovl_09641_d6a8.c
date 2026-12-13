@@ -131,7 +131,7 @@ void func_01B11168(Arg1168 *a)
     n->p134 = func_001CEA70(1, 0, 7);
     n->f6C = func_001AA038();
     {
-        register int arg1 __asm__("$4") = 1;
+        int arg1 = 1;
         int r;
         f = a->f08;
         __asm__("" : "+r"(arg1), "+f"(f) : : "memory");

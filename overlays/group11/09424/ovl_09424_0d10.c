@@ -53,10 +53,10 @@ void ovl_09424_0d10(TaskD10 *a0)
     if (func_01B041C8(D_01B08300, D_01B08804) == 1 && s0 == 1 && s1 == 1) {
         Obj8250 *o1 = &D_01B08250;
         Obj8270 *o2 = &D_01B08270;
-        register s32 c3 __asm__("$8") = 3;
-        register Sub08 *p08 __asm__("$7");
+        s32 c3 = 3;
+        Sub08 *p08;
         register void *p0a30 __asm__("$4");
-        register u16 t1 __asm__("$3") = o1->h18;
+        u16 t1 = o1->h18;
         register u16 t2 __asm__("$2") = o2->h2C;
         p0a30 = D_01B00A30;
         p08 = a0->p08;

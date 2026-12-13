@@ -67,7 +67,7 @@ void ovl_09190_1ee8(OvlTask *task)
     void *sp00[4];
     OvlArgs28 args;
     int sp30;
-    register Ovl1ee8State *st __asm__("$23") = (Ovl1ee8State *)task->p04;
+    Ovl1ee8State *st = (Ovl1ee8State *)task->p04;
     unsigned int state = st->state;
 
     switch (state) {
@@ -80,17 +80,16 @@ void ovl_09190_1ee8(OvlTask *task)
             func_00282060(s310, 1, 64);
 
             {
-                register u8 *s030 __asm__("$18") = st->s030;
-                register u8 *pa98 __asm__("$17") = D_01B00A98;
-                register u8 *sF70 __asm__("$16") = st->sF70;
-                register u8 *sFC0 __asm__("$19") = st->sFC0;
+                u8 *s030 = st->s030;
+                u8 *pa98 = D_01B00A98;
+                u8 *sF70 = st->sF70;
+                u8 *sFC0 = st->sFC0;
                 OvlArgs28 *a;
 
                 sp00[0] = s030;
                 sp00[1] = pa98;
                 func_01B090B0(sp00);
 
-                __asm__("" : "+r"(s030), "+r"(sF70), "+r"(sFC0));
                 *(int *)(s030 + 0x20) = (u16)func_001ACEA0();
                 *(int *)(s030 + 0x24) = (u16)func_001ACEA0();
                 *(int *)(s030 + 0x28) = (u16)func_001ACEA0();
@@ -129,9 +128,9 @@ void ovl_09190_1ee8(OvlTask *task)
             sp00[0] = sFC0;
             func_01B03148(sp00);
             if (sp00[1] != 0) {
-                register u8 *p __asm__("$20") = *(u8 **)((u8 *)sp00[0] + 0x30);
+                u8 *p = *(u8 **)((u8 *)sp00[0] + 0x30);
                 register u8 *s060 __asm__("$17") = st->s060;
-                register u8 *pa98 __asm__("$19") = D_01B00A98;
+                u8 *pa98 = D_01B00A98;
                 OvlArgs28 *a = &args;
 
                 *(void **)(sFC0 + 0x40) = D_01B00650;
@@ -143,7 +142,7 @@ void ovl_09190_1ee8(OvlTask *task)
                 {
                     register u8 *s090 __asm__("$18") = st->s090;
                     register u8 *s1C0 __asm__("$21") = st->s1C0;
-                    register u8 *s0C0 __asm__("$22") = st->s0C0;
+                    u8 *s0C0 = st->s0C0;
 
                     func_00282798(&st->s060[0x20], p + (p[0x36] * 0x30 + 0x40));
                     __asm__("" : "+r"(s060));

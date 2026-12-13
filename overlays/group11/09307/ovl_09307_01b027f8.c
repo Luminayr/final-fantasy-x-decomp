@@ -137,9 +137,9 @@ void func_01B027F8(Task *task)
             register u8 *obj1520 __asm__("$16") = D_01B01520;
 
             register u8 *source = D_01B012D0;
-            register u8 *obj1360 __asm__("$17") = D_01B01360;
+            u8 *obj1360 = D_01B01360;
             register u8 *obj16D0 = D_01B016D0;
-            register u8 *obj10E0 __asm__("$18") = D_01B010E0;
+            u8 *obj10E0 = D_01B010E0;
             register u8 *obj1130 = D_01B01130;
             {
                 register u8 *arg __asm__("$4");
@@ -175,15 +175,14 @@ void func_01B027F8(Task *task)
             S32(obj10E0, 0x40) = (s32) - ((1 - (func_001ACEA0() & 2)) * 0x20000);
             randomStep = (1 - (func_001ACEA0() & 2)) * 0x10000;
             {
-                register void *event __asm__("$5") = D_01B00694;
-                register int num __asm__("$2") = 16;
+                void *event = D_01B00694;
+                int num = 16;
                 PTR(obj16D0, 0x148) = obj10E0;
                 S32(obj10E0, 0x44) = randomStep;
                 p.word[0] = event;
                 p.word[1] = (void *)num;
             }
             func_01B05198(p.word);
-            __asm__("" : : "r"(randomStep));
         }
         work->state++;
         work->ticks = 0;

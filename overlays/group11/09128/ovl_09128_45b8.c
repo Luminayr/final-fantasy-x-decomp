@@ -192,9 +192,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
         VU0_CTC2_NI(21, c_i);
     }
     {
-        register float *p1 __asm__("$3") = vec_one;
+        float *p1 = vec_one;
         register float *p2 __asm__("$2") = vec_half;
-        __asm__ volatile("" : "+r"(p1), "+r"(p2));
         VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
         VU0_LQC2(25, 0x0, p1);
         VU0_LQC2(19, 0x0, p2);
@@ -232,7 +231,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         u8 *t3 = s2 + 0xE0;
                         u8 *t5 = s2;
                         register s32 s5 __asm__("$21");
-                        register u32 stride6 __asm__("$12");
+                        u32 stride6;
                         Qword *q;
 
                         s2 += 0x10;
@@ -271,8 +270,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x20) * stride6, 22, n_out, t3, "$2");
                         {
-                            register float zero_f __asm__("$f1") = 0.0f;
-                            __asm__("" : "+f"(zero_f));
+                            float zero_f = 0.0f;
                             if (n_out[2] > zero_f) {
                                 s5 = 1;
                             }
@@ -310,7 +308,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 4) = s0[5];
                         *(u32 *)(s2 + 8) = s0[6];
                         {
-                            register s32 d128 __asm__("$3") = 128;
+                            s32 d128 = 128;
                             *(s32 *)(s2 + 12) = div_alpha(s0[7] * alpha_scale, d128);
                         }
                         MMI_COPY_LQ_A3(t3, s2);
@@ -341,7 +339,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 4) = s0[9];
                         *(u32 *)(s2 + 8) = s0[10];
                         {
-                            register s32 d128 __asm__("$3") = 128;
+                            s32 d128 = 128;
                             *(s32 *)(s2 + 12) = div_alpha(s0[11] * alpha_scale, d128);
                         }
                         MMI_COPY_LQ_A3(t3, s2);

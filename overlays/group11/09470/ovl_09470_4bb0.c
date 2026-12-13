@@ -200,10 +200,10 @@ void func_01B04BB0(Visitor *visitor)
 
     NORMALIZE_ROW(&frame, 0);
     {
-        register float factor __asm__("$f12") = -1.0f;
+        float factor = -1.0f;
         __asm__("" : "+f"(factor));
         {
-            register float *row __asm__("$4") = draw_frame(&frame)->mtx[0];
+            float *row = draw_frame(&frame)->mtx[0];
             func_002DD068(row, row, factor);
         }
     }

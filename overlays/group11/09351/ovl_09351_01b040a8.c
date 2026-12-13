@@ -115,7 +115,6 @@ void func_01B040A8(void)
         register void *dst __asm__("$4") = big->v360;
         register void *src __asm__("$3");
         big->fC0 = c0;
-        __asm__("" : "+r"(dst));
         src = g->vC60;
         __asm__("" : "+r"(src) : "r"(dst));
         big->fC4 = g->vC20[1];

@@ -94,12 +94,12 @@ void func_01B00738(float *out, float len, int angle)
 void func_01B007A0(int cur, int start, int fin, int fout, u8 r, u8 g, u8 b, int prio)
 {
     int t = cur - start;
-    register int total __asm__("$8");
+    int total;
     u8 alpha;
-    register int pr __asm__("$24") = prio;
-    register int rr __asm__("$11") = r;
+    int pr = prio;
+    int rr = r;
     unsigned long long col;
-    register unsigned long long *p __asm__("$15");
+    unsigned long long *p;
 
     if (t > 0) {
         total = fin + fout;

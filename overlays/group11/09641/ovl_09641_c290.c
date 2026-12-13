@@ -16,7 +16,7 @@ void func_01B0C290(WorkC290 *w)
 {
     u8 pad[0x70];
     void *m[3];
-    register void **mp __asm__("$16") = m;
+    void **mp = m;
     (void)pad;
     mp[1] = (void *)func_01B0B828;
     m[0] = w;

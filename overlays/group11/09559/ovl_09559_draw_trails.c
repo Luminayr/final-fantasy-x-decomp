@@ -46,10 +46,8 @@ void func_01B05C68(void)
         if (trail->shape) {
             int n;
             float step, t;
-            /* DEBT(REG): Keep count in $f1 for the assignment to n. */
-            register float count __asm__("$f1");
-            /* DEBT(REG): Keep at in $f2 for the assignment from (float)trail->frame. */
-            register float at __asm__("$f2");
+            float count;
+            float at;
             float duration;
             n = trail->count;
             draw.color = trail->color;

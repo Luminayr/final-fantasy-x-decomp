@@ -124,7 +124,7 @@ void func_01B01378(void)
 
     func_0011A538(disp);
     {
-        register int d __asm__("$5") = disp[0];
+        int d = disp[0];
         int tbp;
 
         p->q = 0;
@@ -193,10 +193,9 @@ void func_01B01378(void)
     func_002F8660(0);
     func_002DADD0(buf, D_01B07B6C);
     {
-        register int keep_v0 __asm__("$2") = func_002DA610(0, 0);
+        int keep_v0 = func_002DA610(0, 0);
         w = D_01B07B68;
         mgr = D_01B07AA0;
-        __asm__("" : "+m"(buf[0]) : "r"(keep_v0));
         func_01B048F8(mgr, &w->ctx5);
     }
 

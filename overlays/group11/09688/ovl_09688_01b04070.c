@@ -119,7 +119,7 @@ void func_01B041D0(void)
 
 void func_01B04240(void)
 {
-    register S4070Global *g __asm__("$17") = D_01B0DCA8;
+    S4070Global *g = D_01B0DCA8;
     S4070Sub *sub = &g->sub;
     s32 idx;
     S4070Item *it;

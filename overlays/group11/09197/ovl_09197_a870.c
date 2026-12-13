@@ -31,13 +31,13 @@ typedef struct {
 
 void func_01B0A870(ArgA870 *a)
 {
-    register ArgA870 *ap __asm__("$8") = a;
-    register P6NodeVt *vt __asm__("$3") = &D_01B08C30;
-    register ObjA870 *o __asm__("$7") = ap->obj;
-    register u16 c80 __asm__("$4") = 0x80;
-    register P6Node *p __asm__("$6") = ap->parent;
-    register u16 c40 __asm__("$5") = 0x40;
-    register u8 cff __asm__("$2");
+    ArgA870 *ap = a;
+    P6NodeVt *vt = &D_01B08C30;
+    ObjA870 *o = ap->obj;
+    u16 c80 = 0x80;
+    P6Node *p = ap->parent;
+    u16 c40 = 0x40;
+    u8 cff;
 
     ap->p08 = (u8 *)o + 0x70;
     ap->h0C = c80;
@@ -54,7 +54,6 @@ void func_01B0A870(ArgA870 *a)
         o->node.next = p;
         o->node.prev = p->last;
         if (p->last == p) {
-            __asm__ volatile("" : "+r"(p));
             p->first = &o->node;
         } else {
             p->last->next = &o->node;
@@ -64,11 +63,11 @@ void func_01B0A870(ArgA870 *a)
     }
 
     {
-        register ObjA870 *v0 __asm__("$2") = ap->obj;
-        register u16 h0c __asm__("$3") = ap->h0C;
-        register u32 w14 __asm__("$6") = ap->w14;
+        ObjA870 *v0 = ap->obj;
+        u16 h0c = ap->h0C;
+        u32 w14 = ap->w14;
         register void *p08 __asm__("$4");
-        register u16 h0e __asm__("$3");
+        u16 h0e;
         register u32 w10 __asm__("$5");
         __asm__ volatile("" : "+r"(w14));
         v0->h1C = h0c;
@@ -83,7 +82,6 @@ void func_01B0A870(ArgA870 *a)
         o->w50 = w10;
         o->w54 = w14;
         o->w60 = 0;
-        __asm__ volatile("");
         v0->h34 = 0;
         __asm__ volatile("");
         v0->h32 = 0;

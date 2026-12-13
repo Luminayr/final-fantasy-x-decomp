@@ -52,7 +52,7 @@ void ovl_09654_01b04160(void)
     *(s32 *)(base + 0x1B28) = 0;
     *(s32 *)(base + 0x1B24) = 0;
     {
-        register s32 one __asm__("$4") = 1;
+        s32 one = 1;
         g_flag_daf4 = one;
         *(float *)(base + 0x1B04) = 0.0f;
         *(float *)(base + 0x1B00) = 0.0f;

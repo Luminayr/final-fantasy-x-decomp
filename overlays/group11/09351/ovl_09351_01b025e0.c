@@ -43,7 +43,7 @@ extern void func_01B0CA38(void *, int, int, float, float);
 
 static inline void copy_vec(void *dst, void *src)
 {
-    register u_long128 *d __asm__("$3") = (u_long128 *)dst;
+    u_long128 *d = (u_long128 *)dst;
     register u_long128 *s __asm__("$2") = (u_long128 *)src;
     register u_long128 v __asm__("$7");
     __asm__ volatile("" : "+r"(d), "+r"(s));

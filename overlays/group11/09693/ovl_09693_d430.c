@@ -50,7 +50,6 @@ void func_01B11CE0(Arg1CE0 *a)
     {
         void *p0C = a->p0C;
         void *p08 = a->p08;
-        __asm__("" : "+r"(p0C));
         n->p44 = p0C;
         __asm__("" : : "m"(n->p44));
         n->p40 = p08;

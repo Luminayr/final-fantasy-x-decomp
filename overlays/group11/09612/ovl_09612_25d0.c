@@ -30,7 +30,6 @@ void func_01B025D0(CallbackArg *a0)
 {
     OvlState *s = D_01B0A568;
     int idx = a0->p08->b0E - 0x16;
-    __asm__("" : "+r"(idx));
     func_01B023B8(&s->arrAC0[idx], a0->fA0, a0->fD0);
 }
 
@@ -38,6 +37,5 @@ void func_01B02600(CallbackArg *a0)
 {
     OvlState *s = D_01B0A568;
     int idx = a0->p08->b0E - 4;
-    __asm__("" : "+r"(idx));
     func_01B023B8(&s->arrFA0[idx], a0->fA0, a0->fD0);
 }

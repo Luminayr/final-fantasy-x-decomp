@@ -104,7 +104,6 @@ int ovl_09640_0db0(void)
     D_01B08838 = 0;
     D_01B08944 = heap + 0x160000;
     D_01B08940 = (Work09640 *)(heap + 0x1C0000);
-    __asm__("" : "+r"(mgr));
     mgr->w2C = op_oef2_a_get(D_01B0E0A0, 8, 0);
     func_01B04010(mgr, D_01B00040, heap + 0x60000, 0x20000);
     ovl_09640_1008();
@@ -159,15 +158,14 @@ void ovl_09640_1008(void)
     Vec4 v2;
     Work09640 *s1 = D_01B08940;
     register Vec4 *pv1 __asm__("$18");
-    register Vec4 *p420 __asm__("$19");
+    Vec4 *p420;
     register Vec4 *p440 __asm__("$20");
     register u8 *sub __asm__("$16");
 
     {
-        register int z __asm__("$4") = 0;
-        register Vec4 *p0 __asm__("$5") = &v0;
+        int z = 0;
+        Vec4 *p0 = &v0;
         __asm__("" : "+r"(z));
-        __asm__("" : "+r"(s1) : "r"(z));
         __asm__("" : "+r"(p0) : "r"(s1));
         func_01B017C8(z, p0, 0);
     }
@@ -176,10 +174,8 @@ void ovl_09640_1008(void)
     v1.y = func_01B016A0(0);
     {
         Vec4 *v410 = &s1->v410;
-        __asm__("" : "+r"(v410) : "m"(v1.y));
         v1.z = 0.0f;
         pv1 = &v1;
-        __asm__("" : "+r"(pv1) : "m"(v1.z));
         VEC_COPY(v410, pv1);
     }
     p420 = &s1->v420;
@@ -193,8 +189,7 @@ void ovl_09640_1008(void)
     p440 = &s1->v440;
     VEC_COPY(p440, &v0);
     {
-        register float fy __asm__("$f0") = s1->v440.y;
-        __asm__ volatile("");
+        float fy = s1->v440.y;
         sub = s1->sub3D0;
         __asm__ volatile("");
         s1->v440.y = fy + 47.0f;

@@ -67,8 +67,8 @@ extern void func_01B07BA8(void *, s32);
 s32 ovl_09314_0dd8(void)
 {
     u8 *s4 = D_01BF8B80;
-    register u8 *s2 __asm__("$18");
-    register Ctx85F8 *s1 __asm__("$17");
+    u8 *s2;
+    Ctx85F8 *s1;
     Obj130 *s6;
     register u8 *s0 __asm__("$16");
     Obj8490 *v0;
@@ -85,8 +85,8 @@ s32 ovl_09314_0dd8(void)
     func_01B04420(s1, D_01B00040, D_01B089D0, 0x40000);
 
     {
-        register u8 *s5 __asm__("$21");
-        register void *s3 __asm__("$19");
+        u8 *s5;
+        void *s3;
         s6 = D_01B08640;
         func_01B044F8(s1, s6, 0, 16, 0, 0, 0.192f);
         s5 = (u8 *)&s6->x;

@@ -46,7 +46,7 @@ int func_01B039E0(void *, void *);
 void func_01B00AF8(Task09244 *t)
 {
     Vec4 v;
-    register int done __asm__("$19") = 0;
+    int done = 0;
     int r1;
     int r2;
 
@@ -61,15 +61,14 @@ void func_01B00AF8(Task09244 *t)
             D_01B057F0 = 1;
         }
     } else {
-        register int flg __asm__("$2") = D_01B05610[1].hB0 & 0x8000;
-        __asm__("" : "+r"(flg));
+        int flg = D_01B05610[1].hB0 & 0x8000;
         done = flg != 0;
     }
 
     r1 = func_01B02A80(D_01B05128);
     r2 = func_01B039E0(D_01B057F8, D_01B0583C);
     if (r2 == 1 && r1 == 1 && done == 1) {
-        register TaskParent *p __asm__("$4") = t->p08;
+        TaskParent *p = t->p08;
         t->w14 = 3;
         p->p10 = (int)func_01B00800;
     }

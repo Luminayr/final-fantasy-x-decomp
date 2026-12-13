@@ -157,10 +157,10 @@ retry:
 void ovl_09470_3628(Obj34E8 *s0, void *s2, void *s7, void *fp)
 {
     register u8 *s1 __asm__("$17");
-    register u8 *s6 __asm__("$22") = s0->sub140;
-    register u8 *s5 __asm__("$21") = s0->sub110;
-    register u8 *s4 __asm__("$20") = s0->subE0;
-    register u8 *s3 __asm__("$19") = s0->sub20;
+    u8 *s6 = s0->sub140;
+    u8 *s5 = s0->sub110;
+    u8 *s4 = s0->subE0;
+    u8 *s3 = s0->sub20;
     union {
         Call3 c3;
         Call2 c2;
@@ -202,8 +202,8 @@ void ovl_09470_3628(Obj34E8 *s0, void *s2, void *s7, void *fp)
     func_1B06470(&u.c2);
 
     {
-        register Call6 *p __asm__("$2");
-        register void *r8 __asm__("$3") = &D_01B00670;
+        Call6 *p;
+        void *r8 = &D_01B00670;
         register void *r14 __asm__("$5");
         u.s6.c6.p0C = s4;
         p = &u.s6.c6;

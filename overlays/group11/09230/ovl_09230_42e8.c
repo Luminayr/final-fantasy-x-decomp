@@ -53,7 +53,7 @@ extern void func_00108DA0(int, int, void *);
 
 static __inline__ float tenth(void)
 {
-    register float scale __asm__("$f12") = 0.1f;
+    float scale = 0.1f;
     __asm__("" : "+f"(scale));
     return scale;
 }

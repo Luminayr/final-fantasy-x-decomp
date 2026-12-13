@@ -100,7 +100,6 @@ extern void func_01B0EAA8(void *msg);
 static inline Sub09F0 *get_09f0(void)
 {
     Sub09F0 *p = &D_01B009F0;
-    __asm__("" : "+r"(p));
     return p;
 }
 
@@ -113,7 +112,6 @@ static inline void set_1340(Sub1340 *s, float a, float b, float c)
 
 static __inline__ void init_particle_msg(void *data, void **q, float one, void *node)
 {
-    __asm__("" : : "r"(q), "r"(node));
     q[0] = node;
     __asm__("" : : "r"(q));
 }
@@ -126,7 +124,7 @@ void func_01B01F48(Arg1F48 *a0)
     void *msg38;   /* sp+0x38 */
     void *msg3C;   /* sp+0x3C */
     register Obj1F48 *fp __asm__("$30") = a0->p04;
-    register u32 st __asm__("$4") = fp->state;
+    u32 st = fp->state;
     register u32 c12 __asm__("$3") = 12;
 
     if (st == c12) {
@@ -159,7 +157,7 @@ void func_01B01F48(Arg1F48 *a0)
     }
 
     {
-        register u32 next __asm__("$2");
+        u32 next;
     case_0:
         __asm__("" : "+r"(st));
         next = st + 1;
@@ -200,19 +198,17 @@ void func_01B01F48(Arg1F48 *a0)
             func_01B07648(msg0);
 
             {
-                register float f0 __asm__("$f0") = 0.001f;
+                float f0 = 0.001f;
                 register void *d760 __asm__("$3");
                 register float f1 __asm__("$f1");
                 register void **q __asm__("$2");
-                __asm__ volatile("" : "+f"(f0));
                 f1 = 1.0f;
                 init_particle_msg(D_01B00760, msg1, 1.0f, s3);
                 d760 = D_01B00760;
                 q = msg1;
-                __asm__ volatile("" : "+r"(q), "+f"(f0), "+r"(d760), "+f"(f1) : : "memory");
                 s0->f28 = f0;
                 {
-                    register void **a0m __asm__("$4") = q;
+                    void **a0m = q;
                     __asm__ volatile("" : "+r"(a0m), "+f"(f1));
                     s0->f2C = f1;
                     __asm__ volatile("" : "+r"(a0m), "+r"(q), "+r"(d760) : : "memory");
@@ -229,8 +225,8 @@ void func_01B01F48(Arg1F48 *a0)
             }
 
             {
-                register u8 one __asm__("$2") = 1;
-                register void **a0m __asm__("$4");
+                u8 one = 1;
+                void **a0m;
                 msg0[1] = s3;
                 s3->b14C = one;
                 a0m = msg0;
@@ -282,14 +278,14 @@ void func_01B01F48(Arg1F48 *a0)
 
     case_20:
         {
-            register u8 *s4 __asm__("$20");
-            register u8 *s6 __asm__("$22");
-            register Sub1340 *s0 __asm__("$16");
-            register u8 *s3 __asm__("$19");
-            register Sub14F0 *s7 __asm__("$23");
-            register Sub0FF0 *s1 __asm__("$17");
-            register Sub1040 *s5 __asm__("$21");
-            register s32 one __asm__("$18");
+            u8 *s4;
+            u8 *s6;
+            Sub1340 *s0;
+            u8 *s3;
+            Sub14F0 *s7;
+            Sub0FF0 *s1;
+            Sub1040 *s5;
+            s32 one;
 
             s4 = D_01B01230;
             s6 = D_01B00988;
@@ -333,26 +329,25 @@ void func_01B01F48(Arg1F48 *a0)
             }
 
             {
-                register s32 v0 __asm__("$2") = one - (func_001ACEA0() & 2);
+                s32 v0 = one - (func_001ACEA0() & 2);
                 s1->w3C = v0 << 16;
             }
             {
-                register s32 v0 __asm__("$2") = one - (func_001ACEA0() & 2);
+                s32 v0 = one - (func_001ACEA0() & 2);
                 s1->w40 = -(v0 << 15);
             }
             {
                 s32 r = func_001ACEA0() & 2;
                 s7->p148 = s1;
                 {
-                    register void *v0 __asm__("$2");
+                    void *v0;
                     register s32 s2r __asm__("$18") = one - r;
-                    register void *v1 __asm__("$3") = (void *)0x10;
-                    register void **a0m3 __asm__("$4");
+                    void *v1 = (void *)0x10;
+                    void **a0m3;
                     __asm__ volatile("" : "+r"(s2r), "+r"(v1));
                     v0 = &D_01B009F0;
                     s2r <<= 14;
                     a0m3 = msg0;
-                    __asm__ volatile("" : "+r"(s2r), "+r"(v0), "+r"(a0m3));
                     msg0[0] = v0;
                     __asm__ volatile("" : "+r"(s2r), "+r"(a0m3) : : "memory");
                     s1->w44 = s2r;
@@ -393,12 +388,12 @@ void func_01B01F48(Arg1F48 *a0)
 
 case_10000:
     {
-        register u32 a __asm__("$4");
-        register s32 b __asm__("$5");
+        u32 a;
+        s32 b;
         register s32 c __asm__("$6");
         register u8 *p __asm__("$2");
         u8 *s0;
-        register s32 *src __asm__("$3");
+        s32 *src;
         src = &D_01B005A8;
         c = 15;
         a = D_01B005B8;

@@ -73,19 +73,18 @@ void ovl_09120_1cc8(Ovl9120Eff *eff) {
         /* DEBT(FAKE): pin v0/a0/v1 for 8cf8 message at 16(sp) */
         /* DEBT(ORDER): volatile stores and empty asm barriers preserve 8cf8 sw schedule */
         void **m16;
-        register void *p370 __asm__("$3") = g_ovl_p370;
-        register void **v0 __asm__("$2");
+        void *p370 = g_ovl_p370;
+        void **v0;
         __asm__("" : "+r"(p370));
         p7a8 = g_ovl_dat_07a8;
         __asm__("" : "+r"(p7a8) : "r"(p370));
         p540 = g_ovl_dat_0540;
-        __asm__("" : "+r"(p540) : "r"(p7a8));
         v0 = m0 + 4;
         __asm__("" : "+r"(v0) : "r"(p540));
         *(void *volatile *)&m0[4] = p7a8;
         __asm__("" : "+r"(v0) : "m"(m0[4]));
         {
-            register void **a0 __asm__("$4") = v0;
+            void **a0 = v0;
             __asm__("" : "+r"(a0), "+r"(v0), "+r"(p370) : "m"(m0[4]));
             *(void *volatile *)&m0[8] = p370;
             __asm__("" : "+r"(v0), "+r"(p7a8) : "m"(m0[8]));
