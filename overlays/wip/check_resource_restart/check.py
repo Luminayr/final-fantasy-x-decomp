@@ -567,7 +567,7 @@ def check_animation_restart(raw, linked, size):
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
     # State 0 initializes the translation before falling through to the light fade.
-    start, stop = 0xd248 + 153 * 4, 0xd248 + 190 * 4
+    start, stop = 0xd248 + 153 * 4, 0xd248 + 264 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x16ee0: 3, 0x1a998: 6, 0x1a960: 2, 0x15d58: 2, 0x15e88: 3}
     traces = [dispatch['trace'](blob, count, 0, 0, entry=BASE + 0xd248,
