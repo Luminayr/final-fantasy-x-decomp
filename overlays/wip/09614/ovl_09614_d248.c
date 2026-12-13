@@ -425,10 +425,10 @@ retry:
             MsgU *c = &m60.h;
             /* The record area starts 0x10 bytes into the shared message buffer. */
             c = (MsgU *)((u8 *)c + 0x10);
-            m60.at10.r.vectorNode.object = base;
-            m60.at10.r.vectorNode.parent = &D_01B00F70;
-            /* DEBT(ORDER): Keep the 5.0f load into f21 after the vector initializer. */
-            asm("" : "+m"(m60.at10.r.vectorNode.object));
+            /* DEBT(ORDER): Store the object before the parent so the next vector
+             * address is computed before loading the 45.0f Z offset. */
+            ((volatile VectorNodeInit *)c)->object = base;
+            ((volatile VectorNodeInit *)&m60.at10.r)->parent = &D_01B00F70;
             func_01B16A10(c);
             base->vector[0] = t0->translation[0];
             base->vector[1] = t0->translation[1] + 5.0f;
