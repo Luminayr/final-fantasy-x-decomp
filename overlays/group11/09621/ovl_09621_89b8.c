@@ -228,14 +228,21 @@ void func_01B089B8(Task *task)
 again:
     switch (w->stage) {
     case 0: {
-        /* DEBT(REG): argument block, parent and node pointers pinned to the registers of the original */
+        /* DEBT(REG): Keep p in a saved register across the call sequence. */
         register Args *p __asm__("$16");
+        /* DEBT(REG): Keep parent in a saved register across the call sequence. */
         register u8 *parent __asm__("$17");
+        /* DEBT(REG): Keep bodyPosition in a saved register across the call sequence. */
         register VectorNode *bodyPosition __asm__("$22");
+        /* DEBT(REG): Keep bodyRotation in a saved register across the call sequence. */
         register RotationNode *bodyRotation __asm__("$18");
+        /* DEBT(REG): Keep bodyScale in a saved register across the call sequence. */
         register VectorNode *bodyScale __asm__("$21");
+        /* DEBT(REG): Keep bodyTransform in a saved register across the call sequence. */
         register ComponentTransformNode *bodyTransform __asm__("$20");
+        /* DEBT(REG): Keep componentData in a saved register across the call sequence. */
         register u8 *componentData __asm__("$19");
+        /* DEBT(REG): Keep target in a saved register across the call sequence. */
         register u8 *target __asm__("$18");
         void *source;
         u32 stage;
@@ -251,15 +258,20 @@ again:
         bodyRotation = &w->bodyRotation;
         bodyScale = &w->bodyScale;
         bodyTransform = &w->bodyTransform;
+        /* DEBT(ORDER): Keep bodyPosition, bodyRotation, bodyScale, bodyTransform live at this point. */
         __asm__("" : "+r"(bodyPosition), "+r"(bodyRotation), "+r"(bodyScale), "+r"(bodyTransform));
         func_01B0BAC8(p);
         {
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register ResourceNode *snd __asm__("$3") = &w->sound;
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
             a.init.object = bodyPosition;
             r[SLOT_SOUND] = snd;
+            /* DEBT(FAKE): Reserve output registers before the following assignments. */
             __asm__("" : "+r"(p), "=r"(a0p) : "m"(r[SLOT_SOUND]));
             a0p = p;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(a0p) : : "memory");
             p->init.parent = parent;
             func_01B10B58(a0p);
@@ -272,13 +284,18 @@ again:
         p->init.parent = parent;
         func_01B116C0(p);
         {
+            /* DEBT(REG): Keep v available for the angles[1] store. */
             register s32 v __asm__("$2") = 0x10000;
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(v) : : "memory");
             *(volatile s32 *)&w->bodyRotation.angles[0] = 0;
             *(volatile s32 *)&w->bodyRotation.angles[2] = 0;
+            /* DEBT(ORDER): Separate consecutive setup steps for the scheduler. */
             SEQ();
             a0p = p;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(a0p) : : "memory");
             *(volatile s32 *)&w->bodyRotation.angles[1] = v;
             a.init.object = bodyScale;
@@ -296,20 +313,27 @@ again:
         p->transform.parent = parent;
         p->transform.componentData = componentData;
         func_01B12B10(p);
+        /* DEBT(ORDER): Keep bodyPosition, bodyScale live at this point. */
         __asm__("" : : "r"(bodyPosition), "r"(bodyScale));
         a.pair.object = w->actor;
         a.pair.value = bodyTransform;
         func_01B0D6B8(p);
         {
+            /* DEBT(REG): Keep lb available for the b store. */
             register u8 *lb __asm__("$2") = D_01B00940;
+            /* DEBT(REG): Keep rl available for the object store. */
             register LinkNode *rl __asm__("$4") = &w->rightLink;
+            /* DEBT(REG): Keep lc available for the c store. */
             register u8 *lc __asm__("$3");
+            /* DEBT(ORDER): Separate consecutive setup steps for the scheduler. */
             SEQ();
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(lb), "+r"(rl) : : "memory");
             target = D_01B008E0;
             *(u8 *volatile *)&p->link.b = lb;
             lc = D_01B00910;
             *(LinkNode *volatile *)&a.link.object = rl;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(lc), "+r"(target) : : "memory");
             *(u8 *volatile *)&p->link.c = lc;
             *(u8 *volatile *)&p->link.parent = parent;
@@ -317,30 +341,41 @@ again:
             func_01B143C8(p);
         }
         {
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register Actor *actor __asm__("$4") = w->actor;
+            /* DEBT(REG): Keep m70 available for the mode store. */
             register s32 m70 __asm__("$3") = 70;
+            /* DEBT(REG): Keep fp available for the object store. */
             register Fade *fp __asm__("$6") = &w->fade;
+            /* DEBT(REG): Keep pBF0 available for the parent store. */
             register u8 *pBF0 __asm__("$2");
-            register void *asrc __asm__("$5");
+            /* DEBT(REG): Keep asrc available for the source store. */
+            register s32 asrc __asm__("$5");
             pBF0 = D_01B00BF0;
             asrc = actor->source;
-            
+
             *(volatile s32 *)&w->rightLink.mode = m70;
-            *(void *volatile *)&w->rightLink.source = asrc;
+            *(volatile s32 *)&w->rightLink.source = asrc;
             a.init.object = fp;
             p->init.parent = pBF0;
             func_01B0A750(p);
         }
         func_01B07438(&w->follower, w->actor, bodyTransform);
         {
+            /* DEBT(REG): Keep res available for the resource store. */
             register struct Oef2Hdr *res __asm__("$3") = D_01B0070C;
+            /* DEBT(REG): Keep st10 available for the stage store. */
             register u32 st10 __asm__("$4") = 10;
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
+            /* DEBT(REG): Keep snd available for the object store. */
             register ResourceNode *snd __asm__("$5");
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(res), "+r"(st10) : : "memory");
             *(volatile u32 *)&w->stage = st10;
             *(u8 *volatile *)&p->resource.parent = parent;
             a0p = p;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(a0p) : : "memory");
             *(u8 *volatile *)&p->resource.source = componentData;
             *(u8 *volatile *)&p->resource.target = target;
@@ -362,70 +397,104 @@ again:
     }
     case 10: {
         Args *p = &a;
-        /* DEBT(REG): node pointers pinned to the registers of the original */
+        /* DEBT(REG): Keep link in a saved register across the call sequence. */
         register LinkNode *link __asm__("$17");
+        /* DEBT(REG): Keep left in a saved register across the call sequence. */
         register PositionNode *left __asm__("$22");
+        /* DEBT(REG): Keep rightTransform in a saved register across the call sequence. */
         register ComponentTransformNode *rightTransform __asm__("$21");
+        /* DEBT(REG): Keep glowScale in a saved register across the call sequence. */
         register VectorNode *glowScale __asm__("$20");
+        /* DEBT(REG): Keep leftEffect in a saved register across the call sequence. */
         register EffectNode *leftEffect __asm__("$23");
+        /* DEBT(REG): Keep pBB0 in a saved register across the call sequence. */
         register u8 *pBB0 __asm__("$18");
+        /* DEBT(REG): Keep p940 in a saved register across the call sequence. */
         register u8 *p940 __asm__("$19");
 
         {
+            /* DEBT(REG): Keep la available for the a store. */
             register u8 *la __asm__("$2") = D_01B008E0;
+            /* DEBT(REG): Keep lc available for the c store. */
             register u8 *lc __asm__("$3") = D_01B00910;
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register PositionNode *rp __asm__("$5");
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
+            /* DEBT(ORDER): Keep la, lc, p live at this point. */
             __asm__("" : "+r"(la), "+r"(lc) : "r"(p));
             *(u8 *volatile *)&p->link.a = la;
+            /* DEBT(FAKE): Model a partial store to preserve field ordering. */
             __asm__("" : "=m"(((u8 *)&p->link.c)[0]), "=r"(link) : "m"(p->link.a));
             link = &w->leftLink;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(link), "+r"(lc) : : "memory");
             *(u8 *volatile *)&p->link.c = lc;
+            /* DEBT(ORDER): Keep the field access before the next operation. */
             __asm__ volatile("" : : "m"(p->link.c));
             rp = &w->right;
+            /* DEBT(ORDER): Keep rp live at this point. */
             __asm__ volatile("" : "+r"(rp));
             pBB0 = D_01B00BB0;
             p940 = D_01B00940;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(rp), "+r"(pBB0), "+r"(p940) : : "memory");
             *(LinkNode *volatile *)&a.link.object = link;
             *(void *volatile *)&r[SLOT_RIGHT] = rp;
             {
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register ComponentTransformNode *lt __asm__("$2");
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&p->link.parent)[0]), "=r"(lt) : "m"(r[SLOT_RIGHT]));
                 lt = &w->leftTransform;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(lt) : : "memory");
                 *(u8 *volatile *)&p->link.parent = pBB0;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&p->link.b)[0]), "=r"(a0p) : "m"(p->link.parent));
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 *(u8 *volatile *)&p->link.b = p940;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&r[SLOT_LEFT_TRANSFORM])[0]), "=r"(left) : "m"(p->link.b));
                 left = &w->left;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(left) : : "memory");
                 *(void *volatile *)&r[SLOT_LEFT_TRANSFORM] = lt;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&r[SLOT_LEFT_TRANSFORM])[1]), "=r"(glowScale) : "m"(r[SLOT_LEFT_TRANSFORM]));
                 glowScale = &w->glowScale;
                 func_01B143C8(a0p);
             }
         }
         {
+            /* DEBT(REG): Keep f165 available for the offset[0] store. */
             register float f165 __asm__("$f21");
+            /* DEBT(REG): Keep fm14 available for the offset[1] store. */
             register float fm14 __asm__("$f20");
+            /* DEBT(FAKE): Reserve output registers before the following assignments. */
             __asm__ volatile("" : "=f"(f165), "=r"(leftEffect), "=r"(rightTransform));
             f165 = 1.65f;
+            /* DEBT(ORDER): Keep f165 live at this point. */
             __asm__ volatile("" : "+f"(f165));
+            /* DEBT(ORDER): Keep f165 live at this point. */
             __asm__("" : "+f"(f165));
             {
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register Actor *act __asm__("$2") = *(Actor *volatile *)&w->actor;
+                /* DEBT(REG): Keep m12 available for the mode store. */
                 register s32 m12 __asm__("$5") = 12;
                 a.init.object = left;
                 p->init.parent = pBB0;
                 leftEffect = &w->leftEffect;
                 {
+                    /* DEBT(REG): Keep asrc available for the source store. */
                     register s32 asrc __asm__("$3") = act->source;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(asrc), "=r"(rightTransform));
                     rightTransform = &w->rightTransform;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(rightTransform), "+r"(m12) : : "memory");
                     *(volatile s32 *)&w->leftLink.mode = m12;
                     w->leftLink.source = asrc;
@@ -433,19 +502,25 @@ again:
                 a.link.a = link;
                 func_01B11028(p);
             }
+            /* DEBT(FAKE): Reserve output registers before the following assignments. */
             __asm__ volatile("" : "=f"(fm14));
             fm14 = -0.14f;
             {
+                /* DEBT(REG): Keep fm04 available for the offset[2] store. */
                 register float fm04 __asm__("$f0") = -0.4f;
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(fm14), "+f"(fm04), "=r"(a0p) : : "memory");
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 *(volatile float *)&w->left.offset[0] = f165;
                 *(volatile float *)&w->left.offset[1] = fm14;
                 *(volatile float *)&w->left.offset[2] = fm04;
                 *(LinkNode *volatile *)&a.link.a = link;
                 {
+                    /* DEBT(REG): Keep rp available for the object store. */
                     register PositionNode *rp __asm__("$3") = ACD_V(PositionNode *, r[SLOT_RIGHT]);
                     p->init.object = rp;
                 }
@@ -460,15 +535,22 @@ again:
         p->init.parent = pBB0;
         func_01B10B58(p);
         {
+            /* DEBT(REG): Keep lt available for the object store. */
             register ComponentTransformNode *lt __asm__("$4") = ACD_V(ComponentTransformNode *, r[SLOT_LEFT_TRANSFORM]);
+            /* DEBT(REG): Keep f1 available for the value[2] store. */
             register float f1 __asm__("$f0") = 1.0f;
+            /* DEBT(REG): Keep f05 available for the value[3] store. */
             register float f05 __asm__("$f1") = 0.05f;
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(lt), "+f"(f1), "+f"(f05) : : "memory");
             *(ComponentTransformNode *volatile *)&p->transform.object = lt;
             *(volatile float *)&w->glowScale.value[2] = f1;
+            /* DEBT(FAKE): Model a partial store to preserve field ordering. */
             __asm__("" : "=m"(((u8 *)&w->glowScale.value[3])[0]), "=r"(a0p) : "m"(w->glowScale.value[2]));
             a0p = p;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(a0p) : : "memory");
             *(volatile float *)&w->glowScale.value[3] = f05;
             a.transform.position = left;
@@ -481,24 +563,32 @@ again:
             func_01B12B10(a0p);
         }
         {
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register void *r2 __asm__("$2");
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register void *r3 __asm__("$3");
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
             u8 *par;
             u8 *dat;
+            /* DEBT(FAKE): Reserve output registers before the following assignments. */
             __asm__ volatile("" : "=r"(a0p), "=r"(r3));
             r3 = ACD_V(ComponentTransformNode *, r[SLOT_LEFT_TRANSFORM]);
             r2 = D_01B17EB4;
+            /* DEBT(ORDER): Keep r2, r3, a0p live at this point. */
             __asm__("" : "+r"(r2), "+r"(r3) : "r"(a0p));
             a0p = p;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__ volatile("" : "+r"(a0p), "+r"(r2), "+r"(r3) : : "memory");
             *(ComponentTransformNode *volatile *)&a.effect.transform = (ComponentTransformNode *)r3;
             *(AnimationPrograms *volatile *)&a.effect.resource = (AnimationPrograms *)r2;
             par = D_01B00BF0_g1;
             dat = D_01B17E88_g1;
             *(AnimationNode *volatile *)&a.effect.object = (AnimationNode *)leftEffect;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : : "r"(par), "r"(dat), "r"(r3), "m"(a.effect.object) : "memory");
             r3 = (void *)6;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(r3) : "r"(par), "r"(dat), "r"(a0p) : "memory");
             *(u8 *volatile *)&p->effect.parent = par;
             *(u8 *volatile *)&p->effect.data = dat;
@@ -509,6 +599,7 @@ again:
         p->transform.parent = pBB0;
         p->transform.componentData = D_01B00970;
         {
+            /* DEBT(REG): Keep rp available for the position store. */
             register PositionNode *rp __asm__("$5") = ACD_V(PositionNode *, r[SLOT_RIGHT]);
             a.transform.position = rp;
         }
@@ -516,8 +607,11 @@ again:
         a.transform.scale = glowScale;
         func_01B12B10(p);
         {
+            /* DEBT(REG): Keep res available for the resource store. */
             register AnimationPrograms *res __asm__("$3");
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register EffectNode *re __asm__("$2");
+            /* DEBT(REG): Pass the message without a late move into a0. */
             register Args *a0p __asm__("$4");
             u8 *par;
             u8 *dat;
@@ -525,12 +619,14 @@ again:
             par = D_01B00BF0_g2;
             re = &w->rightEffect;
             a0p = p;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__ volatile("" : "+r"(res), "+r"(re), "+r"(a0p) : "r"(par) : "memory");
             *(AnimationNode *volatile *)&a.effect.object = (AnimationNode *)re;
             *(u8 *volatile *)&p->effect.parent = par;
             *(AnimationPrograms *volatile *)&a.effect.resource = res;
             dat = D_01B17E88_g2;
             *(ComponentTransformNode *volatile *)&a.effect.transform = rightTransform;
+            /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : : "r"(dat), "r"(res), "m"(a.effect.transform) : "memory");
             res = (AnimationPrograms *)6;
             *(u8 *volatile *)&p->effect.data = dat;
@@ -546,50 +642,99 @@ again:
     case 21:
         if (w->delay <= 0) {
             Args *p = &a;
+            /* DEBT(REG): Keep sc in a saved register across the call sequence. */
             register VectorNode *sc __asm__("$18");
+            /* DEBT(REG): Keep exf in a saved register across the call sequence. */
             register ComponentTransformNode *exf __asm__("$22");
+            /* DEBT(REG): Keep pBF0 in a saved register across the call sequence. */
             register u8 *pBF0 __asm__("$19");
+            /* DEBT(REG): Keep be in a saved register across the call sequence. */
             register EffectNode *be __asm__("$20");
+            /* DEBT(REG): Keep f1_0 available for the value[3] store. */
             register float f1_0 __asm__("$f20");
+            /* DEBT(REG): Keep pBB0 in a saved register across the call sequence. */
             register u8 *pBB0 __asm__("$17");
 
             {
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register VectorNode *pos __asm__("$4");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
                 pos = &w->position;
+                /* DEBT(ORDER): Keep pos live at this point. */
                 __asm__("" : "+r"(pos));
                 pBB0 = D_01B00BB0;
+                /* DEBT(ORDER): Keep pos, pBB0, p live at this point. */
                 __asm__("" : "+r"(pos), "+r"(pBB0) : "r"(p));
                 *(void *volatile *)&r[SLOT_POSITION] = pos;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.init.object)[0]), "=r"(sc) : "m"(r[SLOT_POSITION]));
                 sc = &w->scale;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(sc), "+r"(pos) : : "memory");
                 *(VectorNode *volatile *)&a.init.object = pos;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&p->init.parent)[0]), "=r"(exf) : "m"(a.init.object));
                 exf = &w->effectTransform;
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(exf), "=r"(a0p) : : "memory");
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 p->init.parent = pBB0;
                 func_01B10B58(a0p);
             }
             {
+                /* DEBT(REG): Keep f0 available for the value[0] store. */
                 register float f0 __asm__("$f0");
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register Blur *bl __asm__("$2");
+                /* DEBT(REG): Keep f1 available for the value[1] store. */
                 register float f1 __asm__("$f1");
+                /* DEBT(REG): Keep f2 available for the value[2] store. */
                 register float f2 __asm__("$f2");
-                __asm__ volatile("" : "=f"(f1_0)); f1_0 = 1.0f; __asm__ volatile("" : "+f"(f1_0)); f0 = -15.0f; __asm__("" : "+f"(f0)); bl = &w->blur; f1 = 19.7f; { register u32 ha0 __asm__("$4"); register u32 hv1 __asm__("$3"); __asm__("" : "+f"(f0), "+r"(bl), "+f"(f1), "=r"(pBF0), "=r"(ha0), "=r"(hv1)); f2 = -57.0f; __asm__("" : "+f"(f2)); pBF0 = D_01B00BF0; __asm__("" : "+r"(pBF0) : "r"(ha0), "r"(hv1)); }
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
+                __asm__ volatile("" : "=f"(f1_0));
+                f1_0 = 1.0f;
+                /* DEBT(ORDER): Keep f1_0 live at this point. */
+                __asm__ volatile("" : "+f"(f1_0));
+                f0 = -15.0f;
+                /* DEBT(ORDER): Keep f0 live at this point. */
+                __asm__("" : "+f"(f0));
+                bl = &w->blur;
+                f1 = 19.7f;
+                {
+                    /* DEBT(REG): Reserve scratch space during address setup. */
+                    register u32 ha0 __asm__("$4");
+                    /* DEBT(REG): Reserve scratch space during address setup. */
+                    register u32 hv1 __asm__("$3");
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
+                    __asm__("" : "+f"(f0), "+r"(bl), "+f"(f1), "=r"(pBF0), "=r"(ha0), "=r"(hv1));
+                    f2 = -57.0f;
+                    /* DEBT(ORDER): Keep f2 live at this point. */
+                    __asm__("" : "+f"(f2));
+                    pBF0 = D_01B00BF0;
+                    /* DEBT(ORDER): Keep pBF0, ha0, hv1 live at this point. */
+                    __asm__("" : "+r"(pBF0) : "r"(ha0), "r"(hv1));
+                }
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f0), "+f"(f1), "+f"(f2) : : "memory");
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(bl), "+r"(pBF0) : : "memory");
                 {
+                    /* DEBT(REG): Pass the message without a late move into a0. */
                     register Args *a0p __asm__("$4");
                     *(volatile float *)&w->position.value[3] = f1_0;
+                    /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                     __asm__("" : "=m"(((u8 *)&w->position.value[0])[0]), "=r"(a0p) : "m"(w->position.value[3]));
                     a0p = p;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(a0p) : : "memory");
                     *(volatile float *)&w->position.value[0] = f0;
+                    /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                     __asm__("" : "=m"(((u8 *)&w->position.value[1])[0]), "=r"(be) : "m"(w->position.value[0]));
                     be = &w->bodyEffect;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(be) : : "memory");
                     *(volatile float *)&w->position.value[1] = f1;
                     *(volatile float *)&w->position.value[2] = f2;
@@ -600,26 +745,34 @@ again:
                 }
             }
             {
+                /* DEBT(REG): Keep f6 available for the value[3] store. */
                 register float f6 __asm__("$f0") = 6.0f;
+                /* DEBT(REG): Keep bt available for the componentData store. */
                 register void *bt __asm__("$3");
                 void *rot;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f6), "+r"(bt) : : "memory");
                 bt = &w->bodyTransform;
+                /* DEBT(ORDER): Keep f6 live at this point. */
                 __asm__ volatile("" : "+f"(f6));
                 {
+                    /* DEBT(REG): Pass the message without a late move into a0. */
                     register Args *a0p __asm__("$4");
                     *(volatile float *)&w->scale.value[0] = f1_0;
-                    
+
                     rot = D_01B00940;
                     *(volatile float *)&w->scale.value[1] = f1_0;
                     *(volatile float *)&w->scale.value[2] = f1_0;
+                    /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                     __asm__("" : "=m"(((u8 *)&w->scale.value[3])[0]), "=r"(a0p) : "m"(w->scale.value[2]));
                     a0p = p;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(a0p) : : "memory");
                     *(volatile float *)&w->scale.value[3] = f6;
                     p->transform.parent = pBB0;
                     a.transform.componentData = bt;
                     {
+                        /* DEBT(REG): Keep pv available for the position store. */
                         register VectorNode *pv __asm__("$3") = ACD_V(VectorNode *, r[SLOT_POSITION]);
                         a.transform.position = pv;
                     }
@@ -630,26 +783,39 @@ again:
                 }
             }
             {
+                /* DEBT(REG): Keep res available for the resource store. */
                 register AnimationPrograms *res __asm__("$2");
+                /* DEBT(REG): Keep dat available for the data store. */
                 register u8 *dat __asm__("$3");
+                /* DEBT(REG): Keep idx available for the index store. */
                 register int idx __asm__("$5");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__ volatile("" : "=r"(dat));
                 {
+                    /* DEBT(REG): Keep the overlay address high halves separate. */
                     register u32 h1 __asm__("$4") = 0x01B10000;
+                    /* DEBT(REG): Keep the overlay address high halves separate. */
                     register u32 h2 __asm__("$5") = 0x01B10000;
+                    /* DEBT(ORDER): Keep h1, h2 live at this point. */
                     __asm__("" : "+r"(h1), "+r"(h2));
                     res = *(AnimationPrograms **)(h1 + 32436);
                     dat = (u8 *)(h2 + 32392);
                 }
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(res), "+r"(dat) : : "memory");
                 *(AnimationNode *volatile *)&a.effect.object = (AnimationNode *)be;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.effect.transform)[0]), "=r"(idx) : "m"(a.effect.object));
                 idx = 7;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(idx) : : "memory");
                 *(ComponentTransformNode *volatile *)&a.effect.transform = exf;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.effect.resource)[0]), "=r"(a0p) : "m"(a.effect.transform));
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 *(AnimationPrograms *volatile *)&a.effect.resource = res;
                 *(u8 *volatile *)&p->effect.data = dat;
@@ -661,22 +827,35 @@ again:
             p->init.parent = pBF0;
             func_01B0ABA0(p);
             {
+                /* DEBT(REG): Keep f8 available for the finalY store. */
                 register float f8 __asm__("$f0") = 8.0f;
+                /* DEBT(REG): Keep q in a saved register across the call sequence. */
                 register PulseArgs *q __asm__("$18");
+                /* DEBT(REG): Keep f2 available for the finalX store. */
                 register float f2 __asm__("$f2");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register PulseArgs *a0q __asm__("$4");
+                /* DEBT(REG): Keep f4 available for the initialY store. */
                 register float f4 __asm__("$f1");
+                /* DEBT(REG): Keep tgt available for the target store. */
                 register void *tgt __asm__("$2");
+                /* DEBT(REG): Keep f15 available for the duration store. */
                 register float f15 __asm__("$f0");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(f8), "=r"(q));
                 q = &a.pulse.args;
+                /* DEBT(ORDER): Prevent reuse of the earlier pointer expression. */
                 HIDE(q);
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(q), "=f"(f2));
                 f2 = 2.0f;
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(f2), "=r"(a0q));
                 a0q = q;
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(a0q), "=f"(f4));
                 f4 = 4.0f;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f4) : : "memory");
                 *(volatile float *)&q->finalY = f8;
                 tgt = *(void *volatile *)&w->pulseTarget;
@@ -684,8 +863,10 @@ again:
                 *(volatile float *)&q->initialY = f4;
                 *(volatile float *)&q->initialGain = f1_0;
                 *(volatile float *)&q->initialX = f1_0;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.pulse.args.finalGain)[0]), "=f"(f15) : "m"(q->initialX) : "memory");
                 f15 = 15.0f;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f15) : : "memory");
                 *(volatile s32 *)&a.pulse.args.finalGain = 0;
                 *(void *volatile *)&a.pulse.args.target = tgt;
@@ -722,20 +903,31 @@ again:
             Args *p = &a;
 
             {
+                /* DEBT(REG): Keep f0 available for the color[0] store. */
                 register float f0 __asm__("$f0") = 0.0f;
+                /* DEBT(REG): Keep fp available for the object store. */
                 register Fade *fp __asm__("$3") = &w->fade;
+                /* DEBT(REG): Keep f255 available for the target[0] store. */
                 register float f255 __asm__("$f1") = 255.0f;
+                /* DEBT(REG): Keep m1 available for the mode store. */
                 register int m1 __asm__("$5");
+                /* DEBT(REG): Keep rate available for the rate store. */
                 register float rate __asm__("$f2");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f0), "+r"(fp), "+f"(f255) : : "memory");
                 *(volatile float *)&w->fade.color[0] = f0;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&w->fade.target[0])[0]), "=r"(m1) : "m"(w->fade.color[0]));
                 m1 = 1;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(m1) : : "memory");
                 *(volatile float *)&w->fade.target[0] = f255;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&w->fade.color[3])[0]), "=r"(a0p) : "m"(w->fade.target[0]));
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 *(volatile float *)&w->fade.color[3] = f0;
                 *(volatile float *)&w->fade.color[2] = f0;
@@ -743,11 +935,14 @@ again:
                 *(volatile float *)&w->fade.target[3] = f255;
                 *(volatile float *)&w->fade.target[2] = f255;
                 *(volatile float *)&w->fade.target[1] = f255;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=f"(rate), "=m"(((u8 *)&a.fade.object)[0]) : "m"(w->fade.target[1]));
                 rate = 0.2f;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(rate) : : "memory");
                 a.fade.object = fp;
                 p->fade.rate = rate;
+                /* DEBT(ORDER): Keep the field access before the next operation. */
                 __asm__("" : "+r"(m1) : "m"(p->fade.rate));
                 p->fade.mode = m1;
                 func_01B0A958(a0p);
@@ -759,8 +954,7 @@ again:
     case 32:
         if (w->delay <= 0) {
             Args *p;
-            /* DEBT(REG): effect node pinned to the register of the original */
-            
+
             func_001B5810(21, 0);
             func_001B5810(22, 0);
             w->fade.target[0] = w->fade.target[1] = w->fade.target[2] = w->fade.target[3] = 0.0f;
@@ -794,29 +988,48 @@ again:
             r[1] = &w->bodyEffect;
             func_01B15B38(&r[1]);
             {
+                /* DEBT(REG): Keep exf in a saved register across the call sequence. */
                 register ComponentTransformNode *exf __asm__("$22") = &w->effectTransform;
+                /* DEBT(REG): Keep res available for the resource store. */
                 register AnimationPrograms *res __asm__("$6");
+                /* DEBT(REG): Keep par available for the parent store. */
                 register u8 *par __asm__("$2");
+                /* DEBT(REG): Keep dat available for the data store. */
                 register u8 *dat __asm__("$5");
+                /* DEBT(REG): Keep idx available for the index store. */
                 register int idx __asm__("$3");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__ volatile("" : "+r"(exf), "=r"(dat), "=r"(par));
                 res = D_01B17EB4;
+                /* DEBT(ORDER): Keep res, par live at this point. */
                 __asm__("" : "+r"(res) : "r"(par));
                 par = D_01B00BF0;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__ volatile("" : "+r"(res), "+r"(par) : "r"(dat) : "memory");
-                { register AnimationNode *be __asm__("$20") = (AnimationNode *)&w->bodyEffect; *(AnimationNode *volatile *)&a.effect.object = be; }
+                {
+                    /* DEBT(REG): Keep be in a saved register across the call sequence. */
+                    register AnimationNode *be __asm__("$20") = (AnimationNode *)&w->bodyEffect;
+                    *(AnimationNode *volatile *)&a.effect.object = be;
+                }
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__ volatile("" : "=r"(a0p) : "m"(a.effect.object));
                 dat = D_01B17E88;
+                /* DEBT(ORDER): Keep dat, a0p live at this point. */
                 __asm__ volatile("" : "+r"(dat) : "r"(a0p));
                 *(u8 *volatile *)&p->effect.parent = par;
                 *(ComponentTransformNode *volatile *)&a.effect.transform = exf;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.effect.resource)[0]), "=r"(idx) : "m"(a.effect.transform));
                 idx = 3;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(idx) : : "memory");
                 *(AnimationPrograms *volatile *)&a.effect.resource = res;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&p->effect.data)[0]), "=r"(a0p) : "m"(a.effect.resource));
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 p->effect.index = idx;
                 p->effect.data = dat;
@@ -838,13 +1051,19 @@ again:
     case 51:
         if (D_01B00D38 >= 410) {
             {
+                /* DEBT(REG): Keep be in a saved register across the call sequence. */
                 register EffectNode *be __asm__("$20") = &w->bodyEffect;
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *p __asm__("$4");
+                /* DEBT(REG): Keep one available for the value store. */
                 register int one __asm__("$2");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(be), "=r"(p));
                 p = &a;
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(p), "=r"(one));
                 one = 1;
+                /* DEBT(ORDER): Keep one, be live at this point. */
                 __asm__("" : "+r"(one), "+r"(be));
                 a.word.object = be;
                 p->word.value = one;
@@ -863,34 +1082,47 @@ again:
         break;
     case 62:
         if (w->delay <= 0) {
-            /* DEBT(REG): argument block, centre buffers, counters and node pointers pinned to the registers of the original */
             Args *p;
+            /* DEBT(REG): Keep origin in a saved register across the call sequence. */
             register float *origin __asm__("$18");
+            /* DEBT(REG): Keep sum in a saved register across the call sequence. */
             register float *sum __asm__("$17");
+            /* DEBT(REG): Keep k in a saved register across the call sequence. */
             register int k __asm__("$19");
+            /* DEBT(REG): Keep n in a saved register across the call sequence. */
             register int n __asm__("$21");
+            /* DEBT(REG): Keep effect in a saved register across the call sequence. */
             register EffectNode *effect __asm__("$20");
+            /* DEBT(REG): Keep transform in a saved register across the call sequence. */
             register ComponentTransformNode *transform __asm__("$22");
-            /* DEBT(REG): the stack pointer; the original addresses the centre buffers from it, apart from &a */
+            /* DEBT(REG): Address the centre buffers relative to sp. */
             register u8 *stack __asm__("$29");
             float *result, *position;
             float inverse;
+            /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             register float *pv __asm__("$4");
+            /* DEBT(REG): Reserve scratch space during address setup. */
             register u32 hv1 __asm__("$3");
 
             p = &a;
+            /* DEBT(ORDER): Prevent reuse of the earlier pointer expression. */
             HIDE(p);
             func_002DD0B0(a.center.origin, D_01B00900);
             k = 0;
             {
+                /* DEBT(REG): Keep f1 available for the sum[3] store. */
                 register float f1 __asm__("$f0") = 1.0f;
+                /* DEBT(ORDER): Keep k, f1 live at this point. */
                 __asm__("" : "+r"(k), "+f"(f1));
                 pv = w->position.value;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(pv) : "f"(f1) : "memory");
                 *(volatile float *)&a.center.sum[0] = 0.0f;
                 *(void *volatile *)&r[SLOT_RESULT] = pv;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.center.sum[1])[0]), "=r"(n) : "m"(r[SLOT_RESULT]));
                 n = 0;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(n) : : "memory");
                 a.center.sum[1] = 0.0f;
                 a.center.sum[2] = 0.0f;
@@ -898,46 +1130,60 @@ again:
             }
             /* DEBT(FAKE): the original computes these loop-invariant pointers on both paths around the loop */
             if (0 < D_01B007C0) {
+                /* DEBT(ORDER): Keep pv live at this point. */
                 __asm__("" : : "r"(pv));
                 r[SLOT_POSITION] = &w->position;
                 r[SLOT_BLUR] = &w->blur;
                 r[SLOT_RELEASE] = &r[3];
                 transform = &w->effectTransform;
+                /* DEBT(ORDER): Keep the field access before the next operation. */
                 __asm__("" : : "m"(r[SLOT_POSITION]), "r"(transform));
                 effect = &w->bodyEffect;
                 origin = (float *)(stack + 0x30);
                 sum = (float *)(stack + 0x20);
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "=r"(hv1), "=r"(pv) : "m"(r[SLOT_POSITION]), "m"(r[SLOT_BLUR]), "m"(r[SLOT_RELEASE]));
             /* DEBT(FAKE): a goto loop, so the loop optimizer does not hoist the stack addresses */
             next:
                 {
                     u8 *ptr = &D_01B007C8[k];
+                    /* DEBT(ORDER): Keep ptr, hv1, pv live at this point. */
                     __asm__("" : "+r"(ptr) : "r"(hv1), "r"(pv));
                     if (func_001CE920(*ptr)) {
+                        /* DEBT(REG): Keep pv0 available for the pv1 store. */
                         register float *pv0 __asm__("$2");
+                        /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                         register float *pv1 __asm__("$3");
                         func_001B72F0(*ptr, a.center.position);
                         pv0 = a.center.position;
                         OVL_VEC3_OP("vsub", pv0, pv0, origin);
                         pv1 = pv0;
+                        /* DEBT(ORDER): Keep pv1 live at this point. */
                         __asm__("" : "+r"(pv1));
                         OVL_VEC3_OP("vadd", sum, sum, pv1);
                         n++;
                     }
                 }
                 {
+                    /* DEBT(REG): Materialize the integer in the register used by the store. */
                     register int cnt __asm__("$2");
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "=r"(hv1));
                     k++;
+                    /* DEBT(ORDER): Keep k live at this point. */
                     __asm__("" : "+r"(k));
                     cnt = D_01B007C0;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(cnt), "=r"(pv) : "r"(hv1));
                     if (k < cnt)
                         goto next;
                 }
             } else {
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register VectorNode *p5 __asm__("$5") = &w->position;
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register Blur *b2 __asm__("$2") = &w->blur;
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register void **r3 __asm__("$3") = &r[3];
                 r[SLOT_POSITION] = p5;
                 r[SLOT_BLUR] = b2;
@@ -949,10 +1195,15 @@ again:
             }
             inverse = 1.0f / n;
             {
+                /* DEBT(REG): Keep pos_a0 available for the pos_v0 store. */
                 register float *pos_a0 __asm__("$4") = a.center.position;
+                /* DEBT(REG): Keep inv_v0 in its original temporary without a move. */
                 register float inv_v0 __asm__("$2");
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register float *res_a1 __asm__("$5");
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 register float *pos_v0 __asm__("$2");
+                /* DEBT(REG): Keep f25 available for the value[3] store. */
                 register float f25 __asm__("$f0");
                 VU0_LQC2(31, 0, sum);
                 VU0_LQC2(29, 0, pos_a0);
@@ -961,21 +1212,28 @@ again:
                 VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
                 VU0_SQC2(29, 0, pos_a0);
                 res_a1 = ACD_V(float *, r[SLOT_RESULT]);
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(res_a1), "=r"(pos_v0));
                 pos_v0 = pos_a0;
+                /* DEBT(ORDER): Keep pos_v0 live at this point. */
                 __asm__("" : "+r"(pos_v0));
                 OVL_VEC3_OP("vadd", res_a1, origin, pos_v0);
                 f25 = 0.7f / 25.0f;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f25) : : "memory");
                 *(volatile float *)&res_a1[3] = 1.0f;
                 *(volatile float *)&w->scale.value[2] = 1.0f;
                 *(volatile float *)&w->scale.value[3] = f25;
             }
             {
+                /* DEBT(REG): Keep flg in its original temporary without a move. */
                 register u32 flg __asm__("$2") = w->bodyEffect.flags;
+                /* DEBT(REG): Keep vp available for the position store. */
                 register VectorNode *vp __asm__("$3") = ACD_V(VectorNode *, r[SLOT_POSITION]);
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(flg), "+r"(vp) : : "memory");
                 flg &= 4;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(flg) : : "memory");
                 *(volatile float *)&w->scale.value[0] = 1.0f;
                 *(VectorNode *volatile *)&w->effectTransform.position = vp;
@@ -989,31 +1247,46 @@ again:
             i = 0;
             func_01B15B38(ACD_V(void **, r[SLOT_RELEASE]));
             {
+                /* DEBT(REG): Keep res available for the resource store. */
                 register AnimationPrograms *res __asm__("$6");
+                /* DEBT(REG): Keep par available for the parent store. */
                 register u8 *par __asm__("$2");
+                /* DEBT(REG): Keep dat available for the data store. */
                 register u8 *dat __asm__("$3");
+                /* DEBT(REG): Keep idx available for the index store. */
                 register int idx __asm__("$5");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__ volatile("" : "=r"(dat), "=r"(par), "=r"(idx) : "r"(i));
                 {
+                    /* DEBT(REG): Keep the overlay address high halves separate. */
                     register u32 h1 __asm__("$4") = 0x01B10000;
+                    /* DEBT(REG): Keep the overlay address high halves separate. */
                     register u32 h2 __asm__("$5") = 0x01B00000;
+                    /* DEBT(ORDER): Keep h1, h2 live at this point. */
                     __asm__("" : "+r"(h1), "+r"(h2));
                     res = *(AnimationPrograms **)(h1 + 32436);
                     par = (u8 *)(h2 + 3056);
                 }
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__ volatile("" : "+r"(res), "+r"(par) : "r"(dat) : "memory");
                 *(AnimationNode *volatile *)&a.effect.object = (AnimationNode *)effect;
                 dat = D_01B17E88;
                 *(u8 *volatile *)&p->effect.parent = par;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(dat) : "r"(idx), "m"(p->effect.parent) : "memory");
                 *(ComponentTransformNode *volatile *)&a.effect.transform = transform;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.effect.resource)[0]), "=r"(idx) : "m"(a.effect.transform));
                 idx = 8;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(idx) : : "memory");
                 *(AnimationPrograms *volatile *)&a.effect.resource = res;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&p->effect.data)[0]), "=r"(a0p) : "m"(a.effect.resource));
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 p->effect.data = dat;
                 p->effect.index = idx;
@@ -1021,19 +1294,29 @@ again:
             }
             func_002D02E8(D_01B0070C, 21, 25, 2);
             {
+                /* DEBT(REG): Avoid a floating-point move before using f200. */
                 register float f200 __asm__("$f0") = 200.0f;
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
+                /* DEBT(REG): Keep bl available for the object store. */
                 register Blur *bl __asm__("$2");
+                /* DEBT(REG): Avoid a floating-point move before using f128. */
                 register float f128 __asm__("$f1");
+                /* DEBT(REG): Keep f02 available for the rate store. */
                 register float f02 __asm__("$f2");
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(f200), "=r"(a0p));
                 a0p = p;
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(a0p), "=r"(bl));
                 bl = ACD_V(Blur *, r[SLOT_BLUR]);
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+r"(bl), "=f"(f128));
                 f128 = 128.0f;
+                /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__("" : "+f"(f128), "=f"(f02));
                 f02 = 0.02f;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+f"(f02) : : "memory");
                 *(volatile float *)&v[2] = f200;
                 *(volatile float *)&v[3] = f128;
@@ -1054,26 +1337,36 @@ again:
     case 63:
         if (w->delay <= 0) {
             if (func_002D0570(2) == 0) {
-                /* DEBT(REG): argument block and effect node pinned to the registers of the original */
+                /* DEBT(REG): Keep p in a saved register across the call sequence. */
                 register Args *p __asm__("$17");
+                /* DEBT(REG): Keep effect in a saved register across the call sequence. */
                 register EffectNode *effect __asm__("$23");
                 ResourceNode *chime;
 
                 {
+                    /* DEBT(REG): Keep bl available for the object store. */
                     register Blur *bl __asm__("$2") = &w->blur;
+                    /* DEBT(REG): Keep m1 available for the mode store. */
                     register int m1 __asm__("$3");
+                    /* DEBT(REG): Pass the message without a late move into a0. */
                     register Args *a0p __asm__("$4");
                     float f1;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(bl), "=r"(p));
                     p = &a;
+                    /* DEBT(ORDER): Prevent reuse of the earlier pointer expression. */
                     HIDE(p);
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(p), "=r"(m1) : : "memory");
                     *(Blur *volatile *)&a.tint.object = bl;
                     m1 = 1;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(m1), "=f"(f1) : "m"(a.tint.object));
                     f1 = 1.0f;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+f"(f1), "=r"(a0p));
                     a0p = p;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(a0p) : : "memory");
                     *(volatile int *)&p->tint.mode = m1;
                     a.tint.color = v;
@@ -1096,37 +1389,52 @@ again:
                 r[5] = effect;
                 func_01B15B38(&r[5]);
                 {
+                    /* DEBT(REG): Keep res available for the resource store. */
                     register AnimationPrograms *res __asm__("$7");
+                    /* DEBT(REG): Keep par available for the parent store. */
                     register u8 *par __asm__("$3");
+                    /* DEBT(REG): Keep xf available for the transform store. */
                     register ComponentTransformNode *xf __asm__("$2");
+                    /* DEBT(REG): Keep dat available for the data store. */
                     register u8 *dat __asm__("$5");
+                    /* DEBT(REG): Keep idx available for the index store. */
                     register int idx __asm__("$6");
+                    /* DEBT(REG): Pass the message without a late move into a0. */
                     register Args *a0p __asm__("$4");
                     chime = &w->chime;
+                    /* DEBT(ORDER): Keep chime live at this point. */
                     __asm__ volatile("" : "+r"(chime));
                     res = D_01B17EB4;
                     par = D_01B00BF0;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__ volatile("" : "+r"(res), "+r"(par), "=r"(xf) : "r"(chime) : "memory");
                     *(AnimationNode *volatile *)&a.effect.object = (AnimationNode *)effect;
                     xf = &w->leftTransform;
                     *(u8 *volatile *)&p->effect.parent = par;
+                    /* DEBT(ORDER): Keep the field access before the next operation. */
                     __asm__ volatile("" : : "m"(p->effect.parent));
                     dat = D_01B17E88;
                     *(ComponentTransformNode *volatile *)&a.effect.transform = xf;
+                    /* DEBT(ORDER): Keep the field access before the next operation. */
                     __asm__("" : "+r"(dat) : "m"(a.effect.transform));
                     *(AnimationPrograms *volatile *)&a.effect.resource = res;
+                    /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                     __asm__("" : "=m"(((u8 *)&p->effect.data)[0]), "=r"(idx) : "m"(a.effect.resource));
                     idx = 12;
+                    /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(idx), "=r"(a0p));
                     a0p = p;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(a0p) : : "memory");
                     *(u8 *volatile *)&p->effect.data = dat;
                     *(volatile int *)&p->effect.index = idx;
+                    /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                     __asm__("" : "=m"(((u8 *)&a.effect.index)[1]), "=r"(i) : "m"(p->effect.index));
                     i = 0;
                     func_01B15AE8(a0p);
                 }
                 {
+                    /* DEBT(REG): Keep par available for the parent store. */
                     register u8 *par __asm__("$4") = D_01B00BB0;
                     ((ResourceNodeInit *)p)->parent = par;
                     ((ResourceNodeInit *)p)->source = D_01B00970;
@@ -1137,8 +1445,11 @@ again:
                     func_01B15278(p);
                 }
                 {
+                    /* DEBT(REG): Keep cf in its original temporary without a move. */
                     register u32 cf __asm__("$2") = w->chime.flags;
+                    /* DEBT(REG): Pass the message without a late move into a0. */
                     register Args *a0p __asm__("$4") = p;
+                    /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                     __asm__("" : "+r"(cf), "+r"(a0p) : : "memory");
                     *(void *volatile *)&a.word.object = chime;
                     *(volatile u32 *)&w->chime.flags = cf | 6;
@@ -1154,7 +1465,7 @@ again:
         break;
     case 64:
         if (w->delay <= 0) {
-            /* DEBT(REG): effect node pinned to the register of the original */
+            /* DEBT(REG): Keep effect in a saved register across the call sequence. */
             register EffectNode *effect __asm__("$23");
 
             if (!(w->leftEffect.flags & 4)) {
@@ -1168,7 +1479,9 @@ again:
             func_01B15B38(&r[7]);
             func_002D02E8(D_01B00708, 0, 1, 2);
             {
+                /* DEBT(REG): Keep st available for the stage store. */
                 register u32 st __asm__("$3") = w->stage + 1;
+                /* DEBT(ORDER): Keep st live at this point. */
                 __asm__("" : "+r"(st));
                 w->stage = st;
             }
@@ -1177,39 +1490,58 @@ again:
     case 65:
         if (func_002D0570(2) == 0) {
             {
+                /* DEBT(REG): Keep res available for the resource store. */
                 register AnimationPrograms *res __asm__("$8");
+                /* DEBT(REG): Keep f05 available for the value[3] store. */
                 register float f05 __asm__("$f0");
+                /* DEBT(REG): Keep obj available for the object store. */
                 register AnimationNode *obj __asm__("$6");
+                /* DEBT(REG): Keep par available for the parent store. */
                 register u8 *par __asm__("$3");
+                /* DEBT(REG): Keep p available for the a0p store. */
                 register Args *p __asm__("$2");
+                /* DEBT(REG): Keep xf available for the transform store. */
                 register ComponentTransformNode *xf __asm__("$7");
+                /* DEBT(REG): Keep dat available for the data store. */
                 register u8 *dat __asm__("$5");
+                /* DEBT(REG): Pass the message without a late move into a0. */
                 register Args *a0p __asm__("$4");
                 res = D_01B17EB4;
                 f05 = 0.05f;
                 obj = (AnimationNode *)&w->leftEffect;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__ volatile("" : "+r"(res), "+f"(f05), "+r"(obj) : : "memory");
                 *(volatile float *)&w->glowScale.value[3] = f05;
+                /* DEBT(ORDER): Keep the field access before the next operation. */
                 __asm__ volatile("" : : "m"(w->glowScale.value[3]));
                 par = D_01B00BF0;
                 p = &a;
+                /* DEBT(ORDER): Prevent reuse of the earlier pointer expression. */
                 HIDE(p);
                 *(AnimationNode *volatile *)&a.effect.object = obj;
+                /* DEBT(ORDER): Keep the field access before the next operation. */
                 __asm__("" : "+r"(p), "+r"(par) : "m"(a.effect.object));
                 xf = &w->leftTransform;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(par), "+r"(p), "+r"(xf) : : "memory");
                 *(u8 *volatile *)&p->effect.parent = par;
+                /* DEBT(ORDER): Keep the field access before the next operation. */
                 __asm__ volatile("" : : "m"(p->effect.parent));
                 dat = D_01B17E88;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(dat) : : "memory");
                 *(ComponentTransformNode *volatile *)&a.effect.transform = xf;
                 *(AnimationPrograms *volatile *)&a.effect.resource = res;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&p->effect.data)[0]), "=r"(a0p) : "m"(a.effect.resource));
                 a0p = p;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(a0p) : : "memory");
                 *(u8 *volatile *)&p->effect.data = dat;
+                /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 __asm__("" : "=m"(((u8 *)&a.effect.index)[0]), "=r"(i) : "m"(p->effect.data));
                 i = 0;
+                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(i) : : "memory");
                 a.effect.index = 0;
                 func_01B15AE8(a0p);
@@ -1255,7 +1587,13 @@ again:
             func_01B0BD18(&r[8]);
             r[9] = w->camera;
             func_01B0BBD8(&r[9]);
-            { register Task *tv __asm__("$4") = ACD_V(Task *, r[SLOT_TASK]); __asm__("" : "+r"(tv)); r[10] = tv->task; }
+            {
+                /* DEBT(REG): Form the address in place to avoid a pointer copy. */
+                register Task *tv __asm__("$4") = ACD_V(Task *, r[SLOT_TASK]);
+                /* DEBT(ORDER): Keep tv live at this point. */
+                __asm__("" : "+r"(tv));
+                r[10] = tv->task;
+            }
             func_01B16B40(&r[10]);
             func_00293F10(1);
             r[11] = D_01B00C60;
