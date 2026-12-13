@@ -225,6 +225,8 @@ extern P5Chr D_01B04B90;
 extern SceneTranslation D_01B04C30;
 extern SceneTranslation D_01B04C80[4];
 extern P6Node30 D_01B04DC0[18];
+/* DEBT(ORDER): State 73 reloads the address of D_01B04DC0[9] independently. */
+extern P6Node30 D_01B04F70;
 extern P6RotNode30 D_01B05120[];
 extern P6RotNode30 D_01B05150;
 extern P6RotNode30 D_01B05180;
@@ -976,17 +978,22 @@ retry:
             }
             func_01B18B00(m);
             {
-                P6RotNode30 *angle = rot2;
+                /* DEBT(REG): Reuse a2 for all three rotation stores. */
+                register P6RotNode30 *angle asm("$6") = rot2;
                 /* DEBT(REG): Load the quarter turn into v0 for the X rotation store. */
                 register int turn asm("$2") = 0x4000;
                 /* DEBT(REG): Reuse v0 for the scale address after storing the turn. */
                 register P6Node30 *size asm("$2");
 
+                /* DEBT(ORDER): Materialize the rotation address once before writing the angles. */
+                asm("" : "+r"(angle));
                 angle->v.x = turn;
-                /* DEBT(ORDER): Clear the other angles before passing the scale node. */
-                *(volatile s32 *)&angle->v.y = 0;
+                angle->v.y = 0;
+                /* DEBT(ORDER): Finish Z before publishing the scale pointer. */
                 *(volatile s32 *)&angle->v.z = 0;
                 size = scale3;
+                /* DEBT(ORDER): Keep the scale address in v0 until the message store. */
+                asm("" : "+r"(size));
                 *(void *volatile *)&m60.p.p0 = size;
                 ((Msg_p *)m)->p4 = f70;
             }
@@ -1262,7 +1269,7 @@ retry:
         }
     case 73:
         s8->zStep *= 0.95f;
-        p4f70->v.z -= s8->zStep;
+        D_01B04F70.v.z -= s8->zStep;
         if (s8->stateFrames >= 116) {
             s8->stateFrames = 0;
             s8->state = 20;
