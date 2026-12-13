@@ -682,6 +682,7 @@ retry:
     case 61:
         if (s->timer >= 7) {
             MsgU *command = &m60.h;
+            struct Chr *character;
             ((Msg_p *)command)->p0 = &D_01B04810;
             ((Msg_p *)command)->p4 = &D_01B00F70;
             ((Msg_p *)command)->p8 = D_01B00CA0;
@@ -693,23 +694,26 @@ retry:
                 register Obj4B90 *actor asm("$2") = p4b90;
                 /* DEBT(ORDER): Materialize the actor pointer before accessing the character. */
                 asm("" : "+r"(actor));
-                D_01B04810.character = actor->chr;
+                character = actor->chr;
             }
-            command->translation.parent = &D_01B00F70;
-            m60.h.translation.source = &D_01B04810.node;
-            m60.h.translation.object = p4cd0;
             {
                 /* DEBT(REG): Reuse v0 for the joint number after the character load. */
                 register int joint asm("$2") = 0x72;
-                D_01B04810.joint = joint;
+                /* DEBT(ORDER): Write the joint and character before the translation links. */
+                ((volatile SceneCharacterTransform *)&D_01B04810)->joint = joint;
+                ((volatile SceneCharacterTransform *)&D_01B04810)->character = character;
             }
+            ((volatile SceneTranslationInit *)&m60.h)->source = &D_01B04810.node;
+            ((volatile SceneTranslationInit *)&m60.h)->object = p4cd0;
+            command->translation.parent = &D_01B00F70;
             func_01B16EE0(&command->translation);
             p4cd0->translation[1] = 5.0f;
-            p4cd0->translation[0] = 0.5f;
-            p4cd0->translation[2] = 0.0f;
-            ((EffectInitMessage *)command)->object = p44f0;
-            ((EffectInitMessage *)command)->parent = D_01B00FB0;
+            /* DEBT(ORDER): Clear Z and set X before publishing the effect object. */
+            *(volatile float *)&p4cd0->translation[2] = 0.0f;
+            *(volatile float *)&p4cd0->translation[0] = 0.5f;
+            ((volatile EffectInitMessage *)command)->object = p44f0;
             ((EffectInitMessage *)command)->value = 0xFF;
+            ((EffectInitMessage *)command)->parent = D_01B00FB0;
             func_01B0F038(&command->init);
             {
                 Node30 *pos = &D_01B04DC0[6];

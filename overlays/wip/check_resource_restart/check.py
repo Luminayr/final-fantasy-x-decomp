@@ -321,6 +321,9 @@ def check_grayscale(raw, linked, size):
 
 
 def check_trail(raw, linked, size):
+    # Joint and character stores through the translation call and the 0.5f constant.
+    start, stop = 0xd248 + 663 * 4, 0xd248 + 675 * 4
+    assert raw[start:stop] == linked[start:stop]
     # Trail data and command 0x21 immediately after the first launch.
     start, stop = 0xd248 + 744 * 4, 0xd248 + 756 * 4
     assert raw[start:stop] == linked[start:stop]
