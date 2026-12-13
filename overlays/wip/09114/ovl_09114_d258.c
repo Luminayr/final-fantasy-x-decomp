@@ -912,11 +912,15 @@ retry:
             {
                 /* DEBT(REG): Keep the rotation node in a1 through the position stores. */
                 register P6RotNode30 *angle asm("$5") = rot2;
-                position->v.x = 0.0f;
-                /* DEBT(ORDER): Write Z and Y before passing the rotation node. */
-                *(volatile float *)&position->v.z = 5.0f;
-                *(volatile float *)&position->v.y = 0.0f;
-                position->v.w = 1.0f;
+                /* DEBT(REG): Use v1 for the position while a1 holds the rotation. */
+                register P6Node30 *pos asm("$3") = position;
+                /* DEBT(ORDER): Materialize the position again after node initialization. */
+                asm("" : "+r"(pos));
+                pos->v.x = 0.0f;
+                /* DEBT(ORDER): Write Z, Y and W before passing the rotation node. */
+                *(volatile float *)&pos->v.z = 5.0f;
+                *(volatile float *)&pos->v.y = 0.0f;
+                *(volatile float *)&pos->v.w = 1.0f;
                 *(void *volatile *)&m60.p.p0 = angle;
                 ((Msg_p *)m)->p4 = f70;
             }
