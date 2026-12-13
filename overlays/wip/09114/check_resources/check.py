@@ -245,9 +245,9 @@ if __name__ == '__main__':
         retail = trace_state(orig, code_size=8224, **args)
         assert retail == trace_state(ours, code_size=len(linked), **args)
         assert retail[-1] == (700 if timer >= 40 else 0,)
-    # From the index store setup in state 93 through state 94 and the final return.
+    # From the final animation call in state 92 through the resource states and return.
     # The controller may move as earlier states change, but its tail must stay intact.
-    start = 1829 * 4
+    start = 1805 * 4
     assert linked.endswith(orig[ENTRY - BASE + start:ENTRY - BASE + 8224])
     # State 94 connects the first transform to the translated position at frame 60.
     words = tuple(BASE + x for x in (0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c, 0x5350))

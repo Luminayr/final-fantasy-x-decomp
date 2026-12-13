@@ -1523,10 +1523,10 @@ retry:
 
                 /* DEBT(ORDER): Prepare the message base before consuming the table pointer. */
                 asm("" : "+r"(resource) : "r"(message));
-                /* DEBT(ORDER): Finish the parent address after the table load. */
-                asm("" : "+r"(parent) : "r"(resource));
-                m60.resource.source = source;
+                /* DEBT(ORDER): Prepare parent and source together after the resource load. */
+                asm("" : "+r"(parent), "+r"(source) : "r"(resource));
                 message->parent = parent;
+                m60.resource.source = source;
                 message->target = D_01B00CA0;
                 /* DEBT(ORDER): Use the message base so the header store stays before the index. */
                 ((ResourceNodeInit *)&m60)->resource = resource;
