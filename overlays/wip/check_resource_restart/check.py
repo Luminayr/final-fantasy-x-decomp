@@ -271,13 +271,18 @@ def check_trail(raw, linked, size):
             scene[0x54a4:0x54a8] = (BASE + 0x4e50).to_bytes(4, 'little')
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 61, timer, entry=BASE + 0xd248,
-                                            signals=(), widths=widths, observed_words=(BASE + 0x4e7c,)))
+                                            signals=(), widths=widths,
+                                            observed_words=(BASE + 0x59ec, BASE + 0x54a0,
+                                                            BASE + 0x54a8, BASE + 0x4e7c)))
         assert traces[0] == traces[1], timer
         events, (state, _, _), *_ = traces[0]
         if timer < 7:
             assert not events and state == 61
             continue
-        assert state == 62 and traces[0][-1] == dispatch['bits'](0.126)
+        active, position, rotation, scale_w = traces[0][-4:]
+        assert state == 62 and (active & 0xff) == 1
+        assert (position, rotation) == (BASE + 0x4c80, BASE + 0x5120)
+        assert scale_w == dispatch['bits'](0.126)
         starts = [args for fn, args in events if fn == BASE + 0x1b208]
         assert starts == [(BASE + node, BASE + 0xfb0, BASE + transform, 0x880800, BASE + 0x1d5c0, index)
                           for node, transform, index in ((0x64d0, 0x58a0, 7), (0x69d0, 0x5360, 4))]

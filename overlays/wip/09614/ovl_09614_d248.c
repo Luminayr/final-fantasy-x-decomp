@@ -691,34 +691,54 @@ retry:
                 m60.h.link.rotation = rot;
                 m60.h.link.scale = p4f10;
                 func_01B18230(&command->link);
-                xf->state = 1;
-                m60.h.particle.object = trail;
-                command->particle.parent = D_01B00FB0;
-                m60.h.particle.transform = xf;
                 {
-                    /* DEBT(REG): Keep the program table in v0 until the trail message stores its resource. */
-                    register AnimationPrograms *programs asm("$2") = D_01B1D5EC;
+                    /* DEBT(REG): Hold the trail program table in a1 through the resource store. */
+                    register AnimationPrograms *programs asm("$5") = D_01B1D5EC;
+                    /* DEBT(REG): Keep the activation byte in v0 while preparing the trail. */
+                    register int active asm("$2") = 1;
+                    int index = 7;
+
+                    /* DEBT(ORDER): Load the table before filling the trail message. */
+                    asm("" : : "r"(programs));
+                    command->particle.index = index;
+                    m60.h.particle.transform = xf;
                     m60.h.particle.resource = programs;
+                    m60.h.particle.object = trail;
+                    command->particle.parent = D_01B00FB0;
+                    command->particle.data = D_01B1D5C0;
+                    xf->state = active;
                 }
-                command->particle.data = D_01B1D5C0;
-                command->particle.index = 7;
                 func_01B1B208(&command->particle);
                 trail->pE0 = D_01B009C0;
                 ((Msg_w1 *)command)->p0 = trail;
                 ((Msg_w1 *)command)->w4 = 0x21;
                 func_01B1B128(command);
-                p5360->rotation = D_01B05120;
-                ((P6Node30 *)p5360->scale)->v.w = 0.126f;
-                p5360->position = &D_01B04C80[0].node;
-                ((Msg_b1 *)&m60.h)->p0 = p5360;
-                ((Msg_b1 *)&m60.h)->b5 = D_01B00F6C;
+                {
+                    Rot30 *rotation = D_01B05120;
+                    void *position = &D_01B04C80[0].node;
+                    P6Node30 *scale = (P6Node30 *)p5360->scale;
+
+                    /* DEBT(ORDER): Order the scale and rotation stores before reading the flag. */
+                    *(volatile float *)&scale->v.w = 0.126f;
+                    ((Msg_b1 *)&m60.h)->p0 = p5360;
+                    *(void *volatile *)&p5360->rotation = rotation;
+                    ((Msg_b1 *)&m60.h)->b5 = *(volatile u8 *)&D_01B00F6C;
+                    p5360->position = position;
+                }
                 func_01B182B8(command);
-                m60.h.particle.resource = D_01B1D5EC;
-                m60.h.particle.object = last;
-                command->particle.parent = D_01B00FB0;
-                m60.h.particle.transform = p5360;
-                command->particle.data = D_01B1D5C0;
-                command->particle.index = 4;
+                {
+                    AnimationPrograms *programs = D_01B1D5EC;
+                    int index = 4;
+
+                    m60.h.particle.resource = programs;
+                    m60.h.particle.object = last;
+                    command->particle.parent = D_01B00FB0;
+                    /* DEBT(ORDER): Keep the table live through the parent store. */
+                    asm("" : : "r"(programs));
+                    m60.h.particle.transform = p5360;
+                    command->particle.data = D_01B1D5C0;
+                    command->particle.index = index;
+                }
                 func_01B1B208(&command->particle);
             }
             D_01B0ACA8.state = 700;
