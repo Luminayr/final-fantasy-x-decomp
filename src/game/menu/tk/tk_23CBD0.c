@@ -148,7 +148,7 @@ void func_0023CF70(char *dst, int slot, int secs, int area)
         func_002F032C(dst, buf);
     }
     if (func_0020B850() == 0 && func_001BD360() == 0) {
-        func_00208458((void *)AtelGetSaveDicName(area, func_001BD360()), buf);
+        func_00208458(AtelGetSaveDicName(area, func_001BD360()), buf);
         func_002F032C(dst, buf);
     } else {
         u8 *tbl = (u8 *)func_00206ED8(func_001BD360());
@@ -807,7 +807,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         if (func_0020B850() == 0) {
             func_001F3B10(AtelGetSaveDicName(*(u16 *)(rec + 0x18), rec[0x1F]), x92, y11, gray, rec[0x1F]);
         } else {
-            func_001F3808(AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
+            func_001F3808((int)AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
         }
         func_0024AD20(*(u32 *)(rec + 0x10), x + 0x1B3, y + 5, 0, 0);
     }

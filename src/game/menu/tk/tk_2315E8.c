@@ -647,7 +647,6 @@ void func_00232B28(void) { func_00225A38(); func_00225920(); func_00225B00(); }
 
 void func_00232B50(void) { func_002315E8(); }
 
-u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count); /* q1.h; including it changes the implicit callers above */
 
 void func_00232B58(Task *o)
 {

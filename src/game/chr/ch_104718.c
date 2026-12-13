@@ -9,6 +9,8 @@
 #include "ffx/g0.h"
 #undef Ch_SetSysMotion
 
+ChrVmRec *func_00105A88(Chr *chr);
+
 void func_00104718(void)
 {
     HdlRec *prev = 0;

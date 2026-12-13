@@ -16,6 +16,9 @@
 #undef func_001A1BE8
 #undef Sg_Blur
 
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
+
 void Sg_Blur(int);
 void pppInitEnv(void *, int, int, int);
 int MsGetEff2Chr(int);
@@ -80,7 +83,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
         u32 *d;
 
         op_oef2_set2(o->w08);
-        d = (u32 *)op_oef2_a_get(o->w08, 8, i);
+        d = op_oef2_a_get((struct Oef2Hdr *)o->w08, 8, i);
         o->w18[i] = d;
         o->w10->res = (struct T6_LtRes *)d[5]; /* DEBT(CAST): untyped header fields */
         o->w10->tbl = (DataRef **)d[6];
@@ -179,11 +182,11 @@ void rcefMainKickPar(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2, s32 arg3) {
 }
 
 void func_001A0000(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2) {
-    func_001A1780((R2Rec1A17 *)arg1->b330, op_oef2_a_get(arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
+    func_001A1780((R2Rec1A17 *)arg1->b330, op_oef2_a_get((struct Oef2Hdr *)arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
 }
 
 void func_001A0040(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2) {
-    func_001A1A08((struct RcefDrawObj *)arg1->b3C0, op_oef2_a_get(arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
+    func_001A1A08((struct RcefDrawObj *)arg1->b3C0, op_oef2_a_get((struct Oef2Hdr *)arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
 }
 
 void func_001A1378(S2Obj1A *, s32, s32);

@@ -8,6 +8,8 @@
 #include "ffx/s2.h"
 #include "vu0.h"
 
+Chr *func_00102A60(void);
+
 /* character, battle and oef2 entry points used by the effect script commands below */
 void Ch_TextureLoadImage(Chr *chr, int v);
 void func_0010D4D8(Chr *chr, int v);
@@ -402,7 +404,7 @@ Chr *rcuiMotionProc(int a0)
     Chr *c;
 
     Ch_HandleRewind();
-    while ((c = (Chr *)func_00102A60()) != 0) {
+    while ((c = func_00102A60()) != 0) {
         if (func_00102A48(c) == a0) {
             ret = c;
             break;

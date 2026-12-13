@@ -198,9 +198,7 @@ typedef struct CbEnt {
 extern CbEnt D_0058CF48[2][16];
 extern char D_0056A510[];
 
-u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count);
 
-char *func_002F032C(char *dst, const char *src);
 extern char D_0056A400[];
 extern char D_0056A3E0[];
 extern char D_0056A3E8[];

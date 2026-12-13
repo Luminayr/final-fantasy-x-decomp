@@ -7,6 +7,7 @@
 #include "ffx/types.h"
 
 /* ---- functions of the w0 chunks, 0x101CB0-0x1275E8 ---- */
+Chr *func_00102B98(s32 id);
 Chr *func_00101CB0(s32 id);
 s32 func_001029F0(void);
 s32 Ch_GetName(Chr *chr);
@@ -486,6 +487,7 @@ char *func_002F072C(char *dst, const char *src);
 int func_002F0840(const char *s);
 
 /* ---- functions of the w1 chunks, 0x127900-0x12DD60 ---- */
+u8 *AtelGetSaveDicName(int idx, int b);
 int func_00127900(Actor *a, void *op, ScriptCtx *ctx);
 int func_00127938(Actor *a, void *op, ScriptCtx *ctx);
 float func_00127A78(Actor *a, void *op, ScriptCtx *ctx);
@@ -1585,6 +1587,7 @@ char *func_002F0C10(char *dst, const char *src, unsigned n); /* DEBT(NAME): strn
 void func_2023C10(void);
 
 /* ---- functions of the w4 chunks, 0x1A9C50-0x1D1BF0 ---- */
+u16 *MsGetSaveWeaponList(int chr, int kind, int unequipped, int *out);
 void func_001A9C50(int a);
 void *func_001A9ED0(void);
 void func_001A9EE0(void *a0);
@@ -1884,6 +1887,7 @@ void func_00299360(void *, int);
 void op_et_bindeff2(Chr *key);
 
 /* ---- functions of the w5 chunks, 0x1D2258-0x1EF878 ---- */
+u8 *MsGetTargetSortList(int chr_id, int *out_cnt, int mode);
 /* Prototypes below match the C definitions in src/ (the compiler checks them against the bodies). */
 void MsMotionPosCheckAll(void);
 void func_001D2298(int id, BtlChr *c);
@@ -2133,6 +2137,7 @@ int TOGetWindowStatus(int a);
 int TOBtlOpenSignWindow(u16 a);
 
 /* ---- functions of the w6 chunks, 0x1FABF0-0x220D50 ---- */
+u8 *func_00204CA8(u8 *s, void *out);
 void func_001FABF0(u8 kind, s16 x, s16 y);
 void func_001FAC20(int a, int b, int c);
 void func_001FAD78(int fbp, int fbw, int psm, int fbmsk);
@@ -3784,6 +3789,7 @@ void func_2067808(s32 a);
 void func_20679D8(s32 a);
 
 /* ---- functions of the w11 chunks, 0x2D76C0-0x2FFDB8 ---- */
+char *func_002F032C(char *dst, const char *src);
 /* Prototypes below match the C definitions in src/ where those exist; the few INCLUDE_ASM ones are libm/syscall stubs annotated per line. */
 int func_002D76C0(void);
 void SndStartBattleStream(int a, int b, int c);

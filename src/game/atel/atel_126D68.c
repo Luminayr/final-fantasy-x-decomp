@@ -7,6 +7,8 @@
 #include "ffx/v0.h"
 #include "ffx/w1.h"
 
+Chr *TkCh_Allocate2(int id, int v);
+
 s32 func_00126D68(Actor *a, void *op, ScriptCtx *ctx)
 {
     s32 v = AtelPopStackInteger(a, ctx);

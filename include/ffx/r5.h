@@ -121,7 +121,7 @@ extern s32 D_003258C8;
 extern s32 D_003258CC;
 extern s32 D_003258D0;
 extern s32 D_003258D4;
-extern s32 D_00693878;
+extern Task *D_00693878;
 extern char D_00571830[];
 extern char D_00571CB8[];
 extern char D_00571B68[];

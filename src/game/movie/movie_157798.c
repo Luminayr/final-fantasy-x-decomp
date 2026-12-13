@@ -22,6 +22,8 @@
 #undef func_00158FE8
 #undef func_00158410
 
+SaTaskGroup *sa_task_init(int n);
+
 void func_0011A5A0(int, int);
 
 u8 *func_00157798(void)
@@ -1328,7 +1330,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
     func_00159E80(id, &v0, &v4);
     cd->f10(v0);
     size = cd->f14(v4);
-    D_0030D418 = (void *)sa_task_init(1);
+    D_0030D418 = (MovIf *)sa_task_init(1);
     D_0058FE58 = (s32)user_malloc(0xF71A3, 10, D_0056B5C0, 0x781);
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {

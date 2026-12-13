@@ -61,7 +61,6 @@ s32 func_002D4968(s32 v);
 s32 func_002D49A8(s32 v);
 s32 func_002E8370(float v);
 Pair32 *func_00126C20(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
-Chr *func_00102B98(s32 id);
 void Ch_ClothReset2(void *a);
 void Sg_FilterAdd(int a, int b, int c, int d);
 char *func_0011BAB8(AllocHdr *p);

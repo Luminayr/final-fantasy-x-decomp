@@ -7,6 +7,8 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
+u8 *func_00205AA0(int i);
+
 int func_0012A0B8(Actor *a, void *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
@@ -192,7 +194,7 @@ int func_0012A5D8(Actor *a, OpList *op)
     switch (kind) {
     case 2:
         if (TOGetMessageStatus(id) == 3 && func_00205DB8(id) == kind) {
-            u8 *p = (u8 *)func_00205AA0(id);
+            u8 *p = func_00205AA0(id);
 
             if (func_00205A68(id) > 0) {
                 h = *p;

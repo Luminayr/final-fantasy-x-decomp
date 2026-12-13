@@ -354,7 +354,8 @@ u8 *func_001E58F8(u8 id, int *out)
 
 float func_001E5B70(int mode, float *a, float *b, float *c);
 
-u8 *MsGetTargetSortList(u8 id, int *out_cnt, int mode) {
+u8 *MsGetTargetSortList(int chr_id, int *out_cnt, int mode) {
+    u8 id = chr_id;
     float v0[4];
     float v1[4];
     float v2[4];

@@ -6,6 +6,8 @@
 #include "ffx/v0.h"
 #include "ffx/g0.h"
 
+void *Sg_PcReadL(char *filename, void *buf, int offset, int len);
+
 int func_00119F30(R0Sort *a, R0Sort *b)
 {
     int kb = 1;

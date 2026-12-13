@@ -12,6 +12,8 @@
 #undef func_00218330
 #undef MsMenuCheckChrLive
 
+void *MsGetMenuChrInfo(int id, int kind);
+
 int MsMenuCheckLook(void);
 int MsMenuCheckChrLive(int id);
 void TOBtlSetInfoWinParam(u16 id);
@@ -205,10 +207,10 @@ void TOBtlSetChangeHelpMes(unsigned int id)
     if (id < 18 || id == 0x30FF) {
         func_002EF0D0(D_00692480, 0, 0x80);
         if (id < 8) {
-            text = (char *)MsGetMenuChrInfo(id, 0);
+            text = MsGetMenuChrInfo(id, 0);
         }
         if (id - 8 < 10) {
-            text = (char *)MsGetMenuChrInfo(id, 0);
+            text = MsGetMenuChrInfo(id, 0);
         }
         if (id == 0x30FF) {
             OfsTbl *command = MsGetComData(0x30FF, &base);

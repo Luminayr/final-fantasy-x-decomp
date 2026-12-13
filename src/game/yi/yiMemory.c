@@ -5,6 +5,8 @@
 #include "ffx/r2.h"
 #include "ffx/s2.h"
 
+void *func_0011D420(s32 size, s32 align, u8 *name, s32 line);
+
 extern char D_0056C6A8[];
 void func_0017DB20(void) {
     func_002EF240(D_0056C6A8, 0x40);

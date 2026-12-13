@@ -5,6 +5,8 @@
 #include "ffx/u3.h"
 #include "ffx/v4.h"
 
+Quad32 *func_001EFCE0(GsAdPacket *p, int x0, int y0, int x1, int y1, int r, int g, int b, int a);
+
 void func_002004D0(int a, int b, int c, int d, int e)
 {
     InvokedFromSelectCursor = func_00200520(InvokedFromSelectCursor, a, b, c, d, e);

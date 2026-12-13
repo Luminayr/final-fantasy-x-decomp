@@ -10,6 +10,8 @@
 #include "ffx/v5.h"
 #undef func_0022B598
 
+Task *func_0022ADB0(void);
+
 /* tk_224930 draw helpers (not in funcs.h: other units call them without a prototype) */
 void func_002253F8(int r, int g, int b, int a);
 void func_00225420(void);
@@ -776,7 +778,10 @@ void func_0022AC08(Task *o, int a1)
     D_003258D4 = TkMenuGetCurrentPlayerPos();
     o->x20 = a1;
     o->x1C = 0;
-    D_00693878 = func_0022ADB0();
+    {
+        Task *task = func_0022ADB0();
+        D_00693878 = task;
+    }
     TkMn2InitStatusBG();
     func_00227480(D_00571830);
     func_00227480(D_00571838);

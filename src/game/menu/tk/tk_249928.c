@@ -490,7 +490,6 @@ int func_00242040(void);
 int func_002424C8(void);
 void func_0024AD20(u32 val, int x, int y, int c1, int c2);
 int func_001BD360(void);
-int AtelGetSaveDicName(int a, int b);
 void func_00207F50(int name, int x, int y);
 
 void func_0024A4A0(void)
@@ -579,7 +578,7 @@ void func_0024A4A0(void)
     func_001FF1D8(0xD8, 0xD9, D_00324280, D_00324282, D_00324284, D_00324288, D_0032428C);
     TOMkpShapeXY(0x27, D_00324280 + D_00324290, D_00324282 + D_00324292);
     {
-        int dic = AtelGetSaveDicName(func_001487D0(), func_001BD360());
+        int dic = (int)AtelGetSaveDicName(func_001487D0(), func_001BD360());
         func_002454E0(dic);
         func_00207F50(dic, D_00324280 + D_00324294, D_00324282 + D_00324296);
     }

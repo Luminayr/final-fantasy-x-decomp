@@ -21,6 +21,9 @@
 #undef func_00264248
 #undef func_00260A70
 
+S6Pt50 *func_0025A0C8(int i);
+T6_MenuEnt *func_0025B050(int slot, int id, int arg);
+
 int SndSepPlaySimple(int handle);
 
 void func_00264248(void);
@@ -1125,7 +1128,6 @@ void func_00263580(void)
 }
 
 void func_001BE7D8(int ch, int b);
-S6Pt50 *func_0025A0C8(int i);
 
 void func_002636B8(int a0, int a1, int sel)
 {

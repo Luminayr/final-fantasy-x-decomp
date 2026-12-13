@@ -47,6 +47,10 @@ void rcbgPSimCreate(void *p) {
 
 #include "vu0.h"
 
+void *rcfxDampNew(void);
+void *rcfxGravityNew(void);
+void *rcfxWindNew(void);
+
 typedef struct {
     u8 b[8];
 } PSimStrideTbl;

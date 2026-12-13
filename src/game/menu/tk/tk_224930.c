@@ -10,6 +10,7 @@
 #include "ffx/v5.h"
 #include "ffx/g3.h"
 #include "ffx/u4.h"
+#include "ffx/menu_draw.h"
 #undef func_002423F0
 #undef func_00225920
 #undef func_00225E88
@@ -70,7 +71,6 @@ typedef struct CmdPair {
 } CmdPair;
 
 extern u8 D_0036F1D8[];
-u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count);
 u16 *MsSaveItemTypeBuffer(s32 *count);
 u8 *MsSaveItemNumBuffer(s32 *count);
 int TkMenuSummonEnableMask(void);
@@ -922,7 +922,7 @@ void func_00226100(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00201250(p + 1, c, a, b, d);
+    D_0069384C = func_00201250(p + 1, c, a, b, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -938,7 +938,7 @@ void func_00226188(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00201410(p + 1, c, a, b, d);
+    D_0069384C = func_00201410(p + 1, c, a, b, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -954,7 +954,7 @@ void func_00226210(int a, int b, int c)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00201A68(p + 1, c, a, b);
+    D_0069384C = func_00201A68(p + 1, c, a, b);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -988,7 +988,7 @@ void func_00226350(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4260(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4260(p + 1, (void *)c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1004,7 +1004,7 @@ void func_00226400(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4350(p + 1, 0, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4350(p + 1, 0, (void *)c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1025,7 +1025,7 @@ void func_002264F8(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F5918(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F5918(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1042,7 +1042,7 @@ void func_002265A8(int x, int y, u8 *text, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F5918(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F5918(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1159,7 +1159,7 @@ void func_00226A40(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)TOAdpMenuIconWeaponName2(p + 1, a, b, c, d);
+    D_0069384C = TOAdpMenuIconWeaponName2(p + 1, (struct R4Item *)a, b, c, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1180,7 +1180,7 @@ void func_00226B10(int x, int y, u8 *text, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4260(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4260(p + 1, text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

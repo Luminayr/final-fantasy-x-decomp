@@ -8,6 +8,8 @@
 #include "ffx/w6.h"
 #include "ffx/v0.h"
 
+char *func_0011A330(u32 a);
+
 void func_0011BFE0(s32 a);
 
 #define MEM_DEBUG_NAME_TABLE ((char (*)[0x20])0x05FB0000)

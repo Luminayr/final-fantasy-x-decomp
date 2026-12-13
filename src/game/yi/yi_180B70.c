@@ -11,6 +11,8 @@
 #undef func_001812C0
 #undef yiPacketConvToOMD
 
+void *func_0017DBA0(int size);
+
 void func_00180B70(R2Big4000 *o) {
     int i;
     int *p = &o->q[0].a;
@@ -510,7 +512,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
     if (ent->head == 0) return 0;
     __asm__("" :: "r"(ent), "r"(ent), "r"(ent), "r"(ent));
 
-    ctx = (YiVifCtx *)func_0017DBA0(0x4090);
+    ctx = func_0017DBA0(0x4090);
     func_00180B70((R2Big4000 *)ctx);
 
     total_qwc = 0;

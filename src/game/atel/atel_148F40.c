@@ -11,6 +11,8 @@
 #undef func_001499A8
 #undef AtelGetGuideMapActorInfo
 #undef func_00149080
+
+char *func_00139178(char *p, int kind, int i);
 void func_00148F40(char *p);
 void func_001387F0(void);
 void func_00138800(int a, int b);
@@ -430,7 +432,7 @@ void AtelEventRegistFootInfo(void *p) {
 
     var_18 = 0;
     do {
-        temp_2 = func_00139178(p, 0, var_18);
+        temp_2 = (s32 *)func_00139178(p, 0, var_18);
         var_17 = ((s32 *)((u8 *)temp_2 + (4)));
         if ((temp_2 != 0) && (temp_20 = *temp_2, var_16 = 0, (temp_20 > 0))) {
             var_19 = var_18 + 1;
@@ -451,7 +453,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18 < 0x10);
     var_18_2 = 0;
     do {
-        temp_2_2 = func_00139178(p, 1, var_18_2);
+        temp_2_2 = (s32 *)func_00139178(p, 1, var_18_2);
         var_17_2 = ((s32 *)((u8 *)temp_2_2 + (4)));
         if ((temp_2_2 != 0) && (temp_20 = *temp_2_2, var_16 = 0, (temp_20 > 0))) {
             var_19_2 = var_18_2 + 1;
@@ -470,7 +472,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18_2 < 0x10);
     var_18_3 = 0;
     do {
-        temp_2_3 = func_00139178(p, 2, var_18_3);
+        temp_2_3 = (s32 *)func_00139178(p, 2, var_18_3);
         var_17_3 = ((s32 *)((u8 *)temp_2_3 + (4)));
         if ((temp_2_3 != 0) && (temp_20_3 = *temp_2_3, var_16_3 = 0, (temp_20_3 > 0))) {
             var_19_3 = var_18_3 + 1;
@@ -491,7 +493,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18_3 < 0x10);
     var_18_4 = 0;
     do {
-        temp_2_4 = func_00139178(p, 3, var_18_4);
+        temp_2_4 = (s32 *)func_00139178(p, 3, var_18_4);
         var_17_4 = ((s32 *)((u8 *)temp_2_4 + (4)));
         if ((temp_2_4 != 0) && (temp_20_4 = *temp_2_4, var_16_4 = 0, (temp_20_4 > 0))) {
             var_19_4 = var_18_4 + 1;

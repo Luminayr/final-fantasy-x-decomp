@@ -20,6 +20,8 @@
 #undef func_00147290
 #undef Ch_SoundSetId
 #undef ChN_ReadSystemMGRPstart
+
+Chr *func_00102220(Chr *pool);
 void Ch_SoundSetId(Chr *, int);
 void ChN_ReadSystemMGRPstart(int, int);
 
@@ -420,7 +422,7 @@ void func_001463F0(int unused)
         if (a->ptr9C != 0) {
             ((s8 *)a)[0xAC] = func_00110560(a->ptr9C);
             ((s8 *)a)[0xB0] = func_00110818(a->ptr9C);
-            a->wA4 = func_00102220(a->ptr9C);
+            a->wA4 = (s32)func_00102220(a->ptr9C);
             if (a->w38 & 8) {
                 a->b33 |= 0x80;
             }

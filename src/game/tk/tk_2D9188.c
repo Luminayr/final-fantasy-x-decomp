@@ -13,7 +13,6 @@ void func_002D9190(void) {
 }
 
 typedef struct { s8 a; s8 b; } S2Bytes_2D9208;
-char *func_002F032C(char *dst, const char *src);
 extern S2Bytes_2D9208 D_00576360;
 
 void func_002D9198(char *arg0, char *arg1, int arg2)

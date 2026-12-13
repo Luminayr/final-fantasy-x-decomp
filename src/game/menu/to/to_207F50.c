@@ -33,7 +33,6 @@ typedef struct {
 
 extern ToFont207F70 D_00323918;
 extern u8 D_00323930[];
-u8 *func_00204CA8(u8 *s, void *q);
 void TOMakePktFont1612(void *p, void *q);
 
 void func_00207F70(u8 *str, int x, int y, u8 a3, u8 a4)

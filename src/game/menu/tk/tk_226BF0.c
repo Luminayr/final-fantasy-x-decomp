@@ -6,6 +6,7 @@
 #include "ffx/v5.h"
 #include "ffx/q5.h"
 #include "ffx/s5.h"
+#include "ffx/menu_draw.h"
 
 void func_00226BF0(int a, int b, int c, int d)
 {
@@ -61,7 +62,7 @@ void func_00226D88(int a, int b, int c)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4C58(p + 1, a, b, c);
+    D_0069384C = func_001F4C58(p + 1, a, b, c);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -93,7 +94,7 @@ void func_00226E90(DrawArgs *a)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001FF020(p + 1, a->p10, a->p14, a->x, a->y, a->w, a->p8, a->pC);
+    D_0069384C = func_001FF020(p + 1, a->p10, a->p14, a->x, a->y, a->w, a->p8, a->pC);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -109,7 +110,7 @@ void func_00226F28(DrawArgs *a)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001FF0F8(p + 1, a->p10, a->p14, a->x, a->y, a->w, a->p8, a->pC);
+    D_0069384C = func_001FF0F8(p + 1, a->p10, a->p14, a->x, a->y, a->w, a->p8, a->pC);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -127,7 +128,7 @@ void func_00226FE0(DrawArgs *a)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001FA320(p + 1, a->x, a->y, a->w, a->h, a->p8, a->pC);
+    D_0069384C = func_001FA320(p + 1, a->x, a->y, a->w, a->h, a->p8, a->pC);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

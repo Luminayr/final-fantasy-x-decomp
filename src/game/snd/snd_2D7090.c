@@ -36,7 +36,6 @@ void func_002D70D8(u32 a) {
 extern char D_00576180[];
 extern char D_00576188[];
 extern char D_00576190[];
-char *func_002F032C(char *dst, const char *src);
 
 void func_002D70F8(u32 a, char *buf)
 {

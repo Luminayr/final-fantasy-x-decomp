@@ -1481,7 +1481,6 @@ int TOGetChangeMacroWidth(int a, u8 *b, int flags)
 }
 
 extern u8 D_00323930[];
-u8 *func_00204CA8(u8 *s, void *out);
 void TOMakePktFont1612(TextItem *item, void *info);
 
 int func_002070A8(int id, u8 *s, TextItem *item, int count, int limit)

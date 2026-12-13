@@ -17,6 +17,8 @@
 #undef func_00226AD0
 #undef func_002305B8
 
+char *func_0014F1C0(int id);
+
 void func_00226770(int id, int x, int y, int f);
 int TkMenuGetCommandOffset(void *p, int flag, int a2, int a3);
 int func_00226AD0(int text);
@@ -380,7 +382,7 @@ void func_00230320(int t_, int x, int y, int idx, int mode)
             func_00226770(e->id, x, y, 0);
             break;
         case 2:
-            mes = func_0014F1C0(e->id);
+            mes = (int)func_0014F1C0(e->id);
             func_00226350(x + 0xC, y + 1, mes, 0);
             break;
         case 3:

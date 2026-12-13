@@ -1667,7 +1667,7 @@ void TkBtlEndInit(int a0, int a1)
     D_0069330E = 0;
     D_00693324 = 0;
     D_00693340 = 0;
-    D_003257B4 = (u16 *)MsGetSaveWeaponList(-1, -1, 0, &D_00693320);
+    D_003257B4 = MsGetSaveWeaponList(-1, -1, 0, &D_00693320);
     top = 0;
     for (i = 0; i < D_00693320; i++) {
         if (MsGetSaveWeapon(D_003257B4[i], &buf0)->b2 == 0) {

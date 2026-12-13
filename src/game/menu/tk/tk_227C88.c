@@ -88,7 +88,6 @@ int func_00227EF0(void) {
 
 extern char D_005713E0[];
 extern char D_00571400[];
-u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count); /* q1.h, which this unit does not include */
 
 Unk1BFED8 *TkSetLegendAbility(int id)
 {
