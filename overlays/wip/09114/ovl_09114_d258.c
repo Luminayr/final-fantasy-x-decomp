@@ -811,7 +811,8 @@ retry:
         if (s8->stateFrames >= 33) {
             Msg60 *m;
             u8 *pos4610 = D_01B04610;
-            P6Node30 *base = &D_01B04DC0[0];
+            /* DEBT(REG): Retain the node array in s2 while s3 holds the first scale. */
+            register P6Node30 *base asm("$18") = &D_01B04DC0[0];
             /* DEBT(REG): Hold the first transform in s4 across the node setup calls. */
             register ComponentTransformNode *xf __asm__("$20") = &D_01B05210[2];
             /* DEBT(REG): The original gives the rotation s1 and the first scale s3; local
@@ -836,19 +837,21 @@ retry:
             m = &m60;
             func_002DD0B0(&base->v, pos4610 + 0x20);
             scale = base + 4;
+            scale2 = base + 11;
             f70 = &D_01B00F70;
             ((Msg_p *)&m60)->p0 = scale;
             /* DEBT(ORDER): Keep the parent store paired with this node initialization. */
             ((volatile Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
-            scale2 = base + 11;
+            /* DEBT(ORDER): Use the initialized scale pointer in s3 for all four stores. */
+            asm("" : "+r"(scale));
+            scale->v.x = 1.0f;
             scale->v.y = 1.0f;
             scale->v.z = 1.0f;
             scale->v.w = 0.06f;
-            /* DEBT(ORDER): Keep the parent store paired with this node initialization. */
-            ((volatile Msg_p *)m)->p4 = f70;
-            ((Msg_p *)&m60)->p0 = rot;
-            scale->v.x = 1.0f;
+            /* DEBT(ORDER): Write the rotation object before the parent in the call delay slot. */
+            ((volatile Msg_p *)&m60)->p0 = rot;
+            ((Msg_p *)m)->p4 = f70;
             func_01B18B00(m);
             {
                 s32 y = p5120->v.y;
