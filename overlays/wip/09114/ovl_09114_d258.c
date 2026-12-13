@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "../../directional_sprite_emitter.h"
 #include "../../scene_controller_state.h"
 #include "../../blur_node.h"
@@ -366,7 +367,15 @@ void ovl_09114_d258(ArgD258 *update)
         return;
     }
 
-    p4a30 = &D_01B04A30;
+    {
+        /* DEBT(REG): Reuse v0 for the color address after computing the position node. */
+        register u32 colorHi asm("$2");
+
+        /* DEBT(FAKE): GCC otherwise loads both halves of the color address in s4. */
+        MIPS_LUI_HI(colorHi, D_01B04A30);
+        /* DEBT(FAKE): Complete the color address in s4 across dispatch. */
+        MIPS_ADDIU_LO(p4a30, colorHi, D_01B04A30);
+    }
     p4f70 = &D_01B04DC0[9];
     p5090 = p4f70 + 6;
     p50c0 = p4f70 + 7;
@@ -938,21 +947,26 @@ retry:
                 ((Msg_p *)m)->p4 = f70;
             }
             func_01B17A08(m);
-            ((ComponentTransformInit *)&m60)->rotation = rot2;
-            /* DEBT(ORDER): Keep the position store paired with the rotation address. */
-            ((volatile ComponentTransformInit *)&m60)->position = position;
-            asm("" : "+m"(m60.component.position) : "r"(rot2));
-            /* DEBT(ORDER): Form the scale pointer before completing the component data store. */
-            ((volatile ComponentTransformInit *)&m60)->componentData = p5360;
-            asm("" : "+m"(m60.component.componentData) : "r"(scale3));
-            ((ComponentTransformInit *)&m60)->scale = scale3;
-            scale3->v.y = 1.0f;
-            /* DEBT(ORDER): Store the trail width before the transform object. */
-            *(volatile float *)&scale3->v.w = 1.08f;
-            ((volatile ComponentTransformInit *)&m60)->object = transform;
-            scale3->v.z = 1.0f;
-            ((ComponentTransformInit *)m)->parent = f70;
-            scale3->v.x = 1.0f;
+            {
+                /* DEBT(REG): Use v1 for the source before loading the trail transform. */
+                register ComponentTransformNode *source asm("$3");
+                /* DEBT(REG): Keep the scale argument in a1 through the link setup. */
+                register P6Node30 *trailScale asm("$5");
+
+                source = p5360;
+                trailScale = scale3;
+                /* DEBT(ORDER): Write the source and trail width before the scale pointer. */
+                ((volatile ComponentTransformInit *)&m60)->componentData = source;
+                *(volatile float *)&trailScale->v.w = 1.08f;
+                ((ComponentTransformInit *)&m60)->position = position;
+                ((ComponentTransformInit *)&m60)->rotation = rot2;
+                ((volatile ComponentTransformInit *)&m60)->scale = trailScale;
+                trailScale->v.x = 1.0f;
+                trailScale->v.y = 1.0f;
+                ((ComponentTransformInit *)&m60)->object = transform;
+                trailScale->v.z = 1.0f;
+                ((ComponentTransformInit *)m)->parent = f70;
+            }
             func_01B197B8(&m->component);
             {
                 /* DEBT(ORDER): Keep the trail activation before the program table
