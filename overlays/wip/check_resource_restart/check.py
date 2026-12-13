@@ -554,6 +554,11 @@ def check_shutdown(raw, linked, size):
 
 
 def check_animation_restart(raw, linked, size):
+    # The first argument must point at m60 (sp+0x60) before s0 takes over.
+    # Check the two calls and their delay slots, including the vector store.
+    for first, end in ((993, 994), (995, 999), (1000, 1001), (1004, 1006)):
+        start, stop = 0xd248 + first * 4, 0xd248 + end * 4
+        assert raw[start:stop] == linked[start:stop]
     # Both slot restarts, the motion call and the transition to the emitter state.
     start, stop = 0xd248 + 1006 * 4, 0xd248 + 1030 * 4
     assert raw[start:stop] == linked[start:stop]

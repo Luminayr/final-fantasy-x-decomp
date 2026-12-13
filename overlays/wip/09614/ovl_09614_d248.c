@@ -985,7 +985,10 @@ retry:
 
     case 101:
         if (s->timer >= 1) {
+            /* DEBT(REG): Use the EE stack pointer for the first message address. */
+            register u8 *stack asm("$29");
             MsgU *command;
+            MsgU *init;
             vec40[0] = 0.0f;
             /* Retail 0x01B0E198..0x01B0E1B4 writes x, z and w only.
              * State 101 enters directly from dispatch with no write to y. */
@@ -995,11 +998,17 @@ retry:
             vec40[1] -= 50.0f;
             ((Msg_p *)&m60.h)->p0 = p4af0;
             ((Msg_p *)&m60.h)->p4 = NULL;
-            func_01B12768(&m60.h);
+            /* DEBT(FAKE): This frame places m60 at sp+0x60. Address it directly
+             * so the compiler only saves &m60.h in s0 after this call. */
+            func_01B12768(stack + 0x60);
             command = &m60.h;
             ((Msg_p *)command)->p0 = p4af0;
+            init = command;
+            /* DEBT(ORDER): Prepare the argument after the actor store so the
+             * vector store fills the position call's delay slot. */
+            asm("" : "+r"(init) : "m"(m60.h));
             ((Msg_p *)command)->p4 = vec40;
-            func_01B12AE8(command);
+            func_01B12AE8(init);
             ((Msg_w1 *)command)->p0 = p62d0;
             ((Msg_w1 *)command)->w4 = 1;
             func_01B1B160(command);
