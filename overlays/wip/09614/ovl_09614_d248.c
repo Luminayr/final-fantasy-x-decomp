@@ -561,7 +561,7 @@ retry:
             *(volatile u32 *)&D_01B0ACA8.state = 160;
             /* DEBT(ORDER): Reserve v0 and a0 so the component address calculation straddles the state store. */
             asm("" : "+m"(D_01B0ACA8.state) : "r"(component) : "$2", "$4");
-            ((volatile Msg_p *)command)->p4 = parent;
+            ((Msg_p *)command)->p4 = parent;
             func_01B16A10(command);
             /* DEBT(ORDER): Load the unit scale before the position query. */
             asm("" : : "f"(1.0f));
@@ -998,7 +998,6 @@ retry:
             /* DEBT(REG): Use the EE stack pointer for the first message address. */
             register u8 *stack asm("$29");
             MsgU *command;
-            MsgU *init;
             /* DEBT(ORDER): Stage Z, X and W before the transform. Retail leaves Y
              * untouched on direct dispatch into state 101. */
             *(volatile float *)&vec40[2] = -50.0f;
@@ -1016,12 +1015,8 @@ retry:
             func_01B12768(stack + 0x60);
             command = &m60.h;
             ((Msg_p *)command)->p0 = p4af0;
-            init = command;
-            /* DEBT(ORDER): Prepare the argument after the actor store so the
-             * vector store fills the position call's delay slot. */
-            asm("" : "+r"(init) : "m"(m60.h));
             ((Msg_p *)command)->p4 = vec40;
-            func_01B12AE8(init);
+            func_01B12AE8(command);
             ((Msg_w1 *)command)->p0 = p62d0;
             ((Msg_w1 *)command)->w4 = 1;
             func_01B1B160(command);
