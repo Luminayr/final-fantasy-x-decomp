@@ -1127,17 +1127,26 @@ retry:
             ((Msg_p *)&m60)->p0 = secondLink;
             ((Msg_p *)&m60)->pC = link;
             func_01B11CE0(command);
-            secondLink->values[0] = 120.0f;
-            secondLink->values[1] = 0.5f;
-            secondLink->values[2] = 60.0f;
-            ((P6Node30 *)xf->scale)->v.w = 0.126f;
-            /* DEBT(ORDER): Publish the second link before storing position and rotation. */
-            *(void *volatile *)(D_01B04510 + 0x4C) = secondLink;
-            ((volatile ComponentTransformNode *)xf)->position = c30 + 1;
-            ((volatile ComponentTransformNode *)xf)->rotation = p5120;
-            link->source = p4cd0;
-            ((Msg_b *)&m60)->b5 = D_01B00964;
-            ((Msg_b *)&m60)->p0 = xf;
+            {
+                /* DEBT(REG): Keep the rotation in a1 while preparing the link values. */
+                register P6RotNode30 *rotation asm("$5") = p5120;
+                /* DEBT(REG): Reuse v0 for the attachment flag after storing the scale. */
+                register int flag asm("$2");
+
+                secondLink->values[0] = 120.0f;
+                secondLink->values[1] = 0.5f;
+                secondLink->values[2] = 60.0f;
+                ((P6Node30 *)xf->scale)->v.w = 0.126f;
+                /* DEBT(ORDER): Publish the second link before storing rotation. */
+                *(void *volatile *)(D_01B04510 + 0x4C) = secondLink;
+                xf->position = c30 + 1;
+                ((volatile ComponentTransformNode *)xf)->rotation = rotation;
+                flag = D_01B00964;
+                link->source = p4cd0;
+                /* DEBT(ORDER): Store the flag after the rotation and before the call. */
+                ((volatile Msg_b *)&m60)->b5 = flag;
+                ((Msg_b *)&m60)->p0 = xf;
+            }
             func_01B19840(command);
             ((AnimationNodeInit *)&m60)->transform = xf;
             ((AnimationNodeInit *)command)->parent = &D_01B00FB0;

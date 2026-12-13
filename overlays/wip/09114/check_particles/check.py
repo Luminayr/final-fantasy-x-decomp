@@ -88,6 +88,9 @@ if __name__ == '__main__':
         assert transforms == ([expected] if timer >= 80 else [])
 
     # State 40 links two translations to transform 1 once the transition completes.
+    # Rotation address, link values and the scale store.
+    start = ENTRY - BASE + 1211 * 4
+    assert orig[start:start + 10 * 4] in linked
     words = tuple(BASE + x for x in (0x45f0, 0x45f4, 0x45f8, 0x4f6c, 0x455c, 0x45b0, 0x54a0, 0x54a8))
     values = struct.unpack('<4I', struct.pack('<4f', 120, 0.5, 60, 0.126))
     links = tuple(BASE + x for x in (0x45c0, 0x4cd0, 0x4c80, 0x5120))
