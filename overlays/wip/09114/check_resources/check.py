@@ -11,7 +11,7 @@ spec.loader.exec_module(build)
 BASE, ENTRY, ROOT, rebuild = build.BASE, build.ENTRY, build.ROOT, build.rebuild
 
 def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
-                initial_words=None, observed_words=(), motion_calls=None):
+                initial_words=None, observed_words=(), motion_calls=None, snapshots=None):
     sp = 0x800000
     obj = 0x810000
     arg = 0x820000
@@ -30,6 +30,14 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
     calls = []
     ev = []
     pc = ENTRY
+
+    def snapshot(fn):
+        if snapshots is None:
+            return
+        # Skip saved registers at frame offsets 244..432, retain local messages.
+        words = {k: v for k, v in mem.items() if not sp - 188 <= k <= sp}
+        two_args = (0x1ce050, 0x14d3f0, 0x2b49a0, 0x2dd0b0, 0x2dd0c0, 0x2dce08, 0x110a88)
+        snapshots.append((fn, reg[4] if fn else None, reg[5] if fn in two_args else None, words))
 
     def get(a):
         if a in mem:
@@ -60,6 +68,7 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
             step(p + 4)
             fn = (w & 0x3ffffff) * 4
             calls.append(fn)
+            snapshot(fn)
             if fn == 0x1ce050 and motion_calls is not None:
                 motion_calls.append((reg[4], reg[5]))
             if fn in message_sizes:
@@ -155,6 +164,7 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
         pc = step(pc)
     else:
         raise AssertionError('budget')
+    snapshot(0)
     return (ev, calls, get(obj + 24), get(obj + 48), get(obj + 44),
             get(BASE + 0xab50 + 44), tuple(get(address) for address in observed_words))
 
@@ -211,6 +221,26 @@ def check_grayscale(orig, ours, size):
     print('Verified six grayscale paths, including both endpoints and the state 62 position')
 
 
+def check_all_states(orig, ours, length):
+    states = (0, 10, 11, 12, 20, 21, 22, 30, 31, 32, 40, 41, 50, 51, 52, 60, 61, 62,
+              70, 71, 72, 73, 80, 81, 90, 91, 92, 93, 94, 95, 96, 100, 101, 102,
+              103, 104, 10000, 10001, 10002)
+    timers = (-1, 0, 1, 2, 12, 30, 55, 99, 117, 500)
+    initial = {BASE + 0xb84: 0x12345678, BASE + 0xb90: 0x57}
+    for state in states:
+        for timer in timers:
+            for ready in (False, True):
+                case = (state, timer, ready)
+                expected, actual = [], []
+                before = trace_state(orig, state, timer, 8224, ready, {}, initial, snapshots=expected)
+                after = trace_state(ours, state, timer, length, ready, {}, initial, snapshots=actual)
+                assert len(expected) == len(actual), case
+                for i, (a, b) in enumerate(zip(expected, actual)):
+                    assert a == b, (case, i, hex(a[0]), hex(b[0]))
+                assert before == after, case
+    print(f'{len(states) * len(timers) * 2} controller traces agree')
+
+
 if __name__ == '__main__':
     orig = (ROOT / 'build/overlay-audit/overlay-group11-file09114.bin').read_bytes()
     check_constructor(orig)
@@ -219,6 +249,7 @@ if __name__ == '__main__':
     ours = bytearray(orig)
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
     check_grayscale(orig, ours, len(linked))
+    check_all_states(orig, ours, len(linked))
     # State 102 starts the emitter, fades to black and starts resource 3.
     start = ENTRY - BASE + 1501 * 4
     assert orig[start:start + 56 * 4] in linked
