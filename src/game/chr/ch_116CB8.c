@@ -1,40 +1,18 @@
 /* tu_023 0x116cb8-0x117d38: medium; ~Ch (config/tu_map.tsv) */
-#define Ch_ClutCreate _hdr_Ch_ClutCreate
-#define Ch_TexDataMapping _hdr_Ch_TexDataMapping
 #define func_00117140 _hdr_func_00117140
 #define func_00117700 _hdr_func_00117700
-#define Ch_ClutMapping _hdr_Ch_ClutMapping
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/s0.h"
 #include "ffx/v0.h"
-#undef Ch_ClutCreate
-#undef Ch_TexDataMapping
 #undef func_00117140
 #undef func_00117700
-#undef Ch_ClutMapping
 
 void func_00117140(void *arg0, void *arg1);
 
-typedef struct {
-    s32 w00;
-    u16 h04;
-    u16 pad06;
-    u16 h08;
-    u16 pad0A;
-    u16 h0C;
-    u16 pad0E;
-    u16 h10;
-    u16 pad12;
-    s32 w14;
-    ChrAnimPair *pairs;
-    V0TexHdr *ents;
-    s32 w20;
-} TexSubHdr;
-
-void Ch_TexDataMapping(TexSubHdr *s)
+void Ch_TexDataMapping(ChrParamSub *s)
 {
     s32 diff;
     s32 i;
@@ -48,7 +26,7 @@ void Ch_TexDataMapping(TexSubHdr *s)
     }
     s->w14 += diff;
     s->pairs = (ChrAnimPair *)((s32)s->pairs + diff);
-    s->ents = (V0TexHdr *)((s32)s->ents + diff);
+    s->ents = (ChrTextureImage *)((s32)s->ents + diff);
     s->w00 = (s32)s;
     if (s->h10 >= 0x1126 && s->w20 != 0) {
         s->w20 += diff;
@@ -110,7 +88,7 @@ void func_00116EB0(V0GsLoadPk *p, int dbw, int dpsm, int dsax, int dsay, int rrw
     p->trxdiraddr = 0x53;
 }
 
-void func_001170A8(V0TexHdr *h, V0TexUpload *t)
+void func_001170A8(ChrTextureImage *h, V0TexUpload *t)
 {
     t->tbw = h->w >> 6;
     t->data = h->data;
@@ -118,18 +96,18 @@ void func_001170A8(V0TexHdr *h, V0TexUpload *t)
     func_00116EB0(&t->pk, t->tbw, h->psm, h->x, h->y, h->w, h->h);
 }
 
-void func_001170E8(int *in, V0TexUpload *t)
+void func_001170E8(ChrAnimPair *in, V0TexUpload *t)
 {
     int rrh;
 
-    if (in[0] <= 16) {
+    if (in->a <= 16) {
         t->n.i = 1;
         rrh = 2;
     } else {
         t->n.i = 4;
         rrh = 16;
     }
-    t->data = in[1];
+    t->data = in->b;
     t->h66 = t->n.h;
     func_00116EB0(&t->pk, 1, 0, 0, 0, 16, rrh);
 }
@@ -239,12 +217,9 @@ s32 func_00117370(void)
     return D_0057F6C0;
 }
 
-void Ch_ClutEnable(Chr *chr, int v);
-
-/* DEBT(CAST): ChrParamSub only models part of the block, TexSubHdr is the full layout */
 void Ch_TextureReMapping(Chr *chr)
 {
-    TexSubHdr *s = (TexSubHdr *)chr->param->sub14;
+    ChrParamSub *s = chr->param->sub14;
     u8 *work;
     s32 i;
     s32 n;
@@ -270,7 +245,7 @@ void Ch_TextureReMapping(Chr *chr)
     chr->w700 = ntex;
     n = 0;
     for (i = 0; i < s->h08; i++) {
-        func_001170E8((int *)&s->pairs[i], (V0TexUpload *)D_0057F6B4 + i);
+        func_001170E8(&s->pairs[i], (V0TexUpload *)D_0057F6B4 + i);
         n += ((V0TexUpload *)D_0057F6B4)[i].h66;
     }
     chr->h6F6 = n;
@@ -283,7 +258,7 @@ void Ch_TextureReMapping(Chr *chr)
     for (i = 0; i < s->h04; i++) {
         func_00117140((u8 *)s->w14 + i * 16, work + i * 0x20);
     }
-    if (chr->b714) {
+    if (chr->clutEnabled) {
         Ch_ClutEnable(chr, 1);
     }
     if (s->h10 >= 0x1126) {
@@ -311,55 +286,47 @@ u16 func_00117580(Chr *chr)
     return s->h08;
 }
 
-s32 Ch_TextureGetImagePtr(Chr *chr, s32 i, s32 *out1, s32 *out2)
+void *Ch_TextureGetImagePtr(Chr *chr, s32 i, s32 *width, s32 *height)
 {
     ChrParamSub *s = chr->param->sub14;
-    ChrAnimEnt *e;
+    ChrTextureImage *e;
 
     if (s == 0) {
         return 0;
     }
     e = &s->ents[i];
-    *out1 = e->h08;
-    *out2 = e->h0A;
-    return e->w0C;
+    *width = e->w;
+    *height = e->h;
+    return (void *)e->data;
 }
 
-s32 func_001175D8(Chr *chr, int i, s32 *out)
+void *func_001175D8(Chr *chr, int i, s32 *out)
 {
     ChrParamSub *sub = chr->param->sub14;
     ChrAnimPair *p;
-    s32 a, b;
+    void *data;
 
     if (sub == 0) {
         return 0;
     }
     p = &sub->pairs[i];
-    a = p->a;
-    b = p->b;
-    *out = a;
-    return b;
+    data = (void *)p->b;
+    *out = p->a;
+    return data;
 }
 
-typedef struct {
-    u8 pad00[0x14];
-    void *p14;
-    int *p18;
-    V0TexHdr *p1C;
-} TexResourceSet;
-
-extern TexResourceSet *D_00307EA8;
+extern ChrParamSub *D_00307EA8;
 extern V0TexUpload D_0057F6D0;
 extern V0TexUpload D_0057F740;
 
 void func_00117608(void)
 {
-    TexResourceSet *s = D_00307EA8;
+    ChrParamSub *s = D_00307EA8;
 
-    Ch_TexDataMapping((TexSubHdr *)s);
-    func_001170E8(s->p18, &D_0057F740);
-    func_001170A8(s->p1C, &D_0057F6D0);
-    func_00117140(s->p14, &D_0057F7B0);
+    Ch_TexDataMapping(s);
+    func_001170E8(s->pairs, &D_0057F740);
+    func_001170A8(s->ents, &D_0057F6D0);
+    func_00117140((void *)s->w14, &D_0057F7B0);
     D_0057F6D0.tbp = 0x2EA0;
     D_0057F740.tbp = 0x2EF8;
     Sg_GsloadSetBase(&D_0057F6D0);
@@ -448,13 +415,13 @@ void Ch_TextureSetup(Chr *chr)
 
 void Ch_ClutEnable(Chr *chr, int v)
 {
-    R0Rec16 *p = chr->p710;
+    ChrClut *p = chr->cluts;
     U0Rec70 *d = (U0Rec70 *)chr->w6F0; /* DEBT(CAST): w6F0 points at 0x70-byte records */
     int i;
 
     if (p) {
-        for (i = 0, chr->b714 = v; i < chr->h6F4; i++) {
-            d[i].w60 = v ? p[i].w0 : p[i].u4.w4;
+        for (i = 0, chr->clutEnabled = v; i < chr->h6F4; i++) {
+            d[i].w60 = (u32)(v ? p[i].copy : p[i].source);
         }
     }
 }
@@ -463,99 +430,74 @@ void Ch_ClutDispose(void *p)
 {
     Chr *chr = p;
 
-    if (chr->p710 && op_get_chr_status_stone(chr) == 0) {
+    if (chr->cluts && op_get_chr_status_stone(chr) == 0) {
         Ch_ClutEnable(chr, 0);
-        func_0011D590((s32)chr->p710, 6); /* DEBT(CAST): handle */
-        chr->p710 = 0;
+        func_0011D590((s32)chr->cluts, 6); /* DEBT(CAST): handle */
+        chr->cluts = 0;
     }
 }
 
-typedef struct {
-    void *p0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-} ClutRec16;
+static inline s32 clutCopySize(const u8 *src)
+{
+    return ((*(const u32 *)(src - 0x10) & 0x7FFF) + 2) << 4;
+}
 
 void Ch_ClutMapping(Chr *chr, s32 copy)
 {
     u8 unused[0x20];
     ChrParamSub *sub = chr->param->sub14;
-    ClutRec16 *tbl = (ClutRec16 *)chr->p710;
-    s32 i, off, off20;
+    ChrClut *tbl = chr->cluts;
+    s32 i, off, dataOff;
 
     if (tbl != 0) {
-        off = chr->h6F4 * sizeof(ClutRec16);
+        off = chr->h6F4 * sizeof(ChrClut);
         for (i = 0; i < chr->h6F4; i++) {
-            ClutRec16 *r;
-            ChrAnimPair *p;
-            u32 src;
+            u8 *src;
 
-            for (off20 = off + 0x20; off20 & 0x7F; off20 = off + 0x20) {
+            while ((off + 0x20) & 0x7F) {
                 off++;
             }
-            p = (ChrAnimPair *)(i * 8 + (s32)sub->pairs);
-            src = p->b;
-            r = (ClutRec16 *)(i * 16 + (s32)tbl);
-            r->p0 = (u8 *)tbl + off20;
-            r->w8 = ((*(u32 *)(src - 0x10) & 0x7FFF) + 2) << 4;
-            r->w4 = src;
-            r->wC = p->a;
+            dataOff = off + 0x20;
+            src = (u8 *)sub->pairs[i].b;
+            tbl[i].copy = (u8 *)tbl + dataOff;
+            tbl[i].size = clutCopySize(src);
+            tbl[i].source = src;
+            tbl[i].count = sub->pairs[i].a;
             if (copy != 0) {
-                func_002EEF1C((u8 *)r->p0 - 0x20, (void *)(src - 0x20), r->w8);
+                func_002EEF1C(tbl[i].copy - 0x20, src - 0x20, tbl[i].size);
             }
-            off = off20 + r->w8;
+            off = dataOff + tbl[i].size;
         }
     }
 }
 
-s32 _m2c_Ch_ClutCreate_Ch_ClutDispose(void *) __asm__("Ch_ClutDispose");
-s32 _m2c_Ch_ClutCreate_Ch_ClutEnable(void *, s32) __asm__("Ch_ClutEnable");
-s32 _m2c_Ch_ClutCreate_Ch_ClutMapping(void *, s32) __asm__("Ch_ClutMapping");
-s32 _m2c_Ch_ClutCreate_func_0011BB08(s32, void *, s32) __asm__("func_0011BB08");
-s32 _m2c_Ch_ClutCreate_func_0011C348(s32, s32) __asm__("func_0011C348");
-s32 _m2c_Ch_ClutCreate_func_002F0008(void *, s32 *, s32) __asm__("func_002F0008");
-s32 _m2c_Ch_ClutCreate_op_get_chr_status_stone() __asm__("op_get_chr_status_stone");
-s32 _m2c_Ch_ClutCreate_user_malloc(s32, s32, s8 *, s32) __asm__("user_malloc");
-extern s32 _m2c_Ch_ClutCreate_D_005699F8 __asm__("D_005699F8");
-/* DEBT(CAST) */
-void Ch_ClutCreate(void *arg0) {
-    u8 sp[0x20];
-    s16 temp_2;
-    s32 var_16;
-    s32 var_3;
-    s32 var_5;
-    s32 var_6;
-    void *temp_18;
+extern char D_005699F8[];
 
-    temp_18 = (*(void **)((u8 *)((*(void **)((u8 *)(arg0) + (0x1D0)))) + (0x14)));
-    if (_m2c_Ch_ClutCreate_op_get_chr_status_stone() == 0) {
-        _m2c_Ch_ClutCreate_Ch_ClutDispose(arg0);
-        temp_2 = (*(s16 *)((u8 *)(arg0) + (0x6F4)));
-        var_5 = 0;
-        var_16 = temp_2 * 0x10;
-        if (temp_2 > 0) {
-            do {
-                var_6 = var_16 + 0x20;
-                if (var_6 & 0x7F) {
-                    var_3 = var_5 * 8;
-                    do {
-                        var_16 += 1;
-                        var_6 = var_16 + 0x20;
-                    } while (var_6 & 0x7F);
-                } else {
-                    var_3 = var_5 * 8;
-                }
-                var_5 += 1;
-                var_16 = var_6 + ((((*(s32 *)((u8 *)((*(void **)((u8 *)((var_3 + (*(s32 *)((u8 *)(temp_18) + (0x18))))) + (4)))) + (-0x10))) & 0x7FFF) + 2) * 0x10);
-            } while (var_5 < (s16) (u16) (*(s16 *)((u8 *)(arg0) + (0x6F4))));
+void Ch_ClutCreate(Chr *chr)
+{
+    char name[0x20];
+    ChrParamSub *sub = chr->param->sub14;
+    s32 i, off, dataOff;
+
+    if (op_get_chr_status_stone(chr) == 0) {
+        Ch_ClutDispose(chr);
+        off = chr->h6F4 * sizeof(ChrClut);
+        for (i = 0; i < chr->h6F4; i++) {
+            u8 *src;
+
+            while ((off + 0x20) & 0x7F) {
+                off++;
+            }
+            dataOff = off + 0x20;
+            src = (u8 *)sub->pairs[i].b;
+            off = dataOff + clutCopySize(src);
         }
-        _m2c_Ch_ClutCreate_func_0011C348(0x40, var_5);
-        (*(s32 *)((u8 *)(arg0) + (0x710))) = _m2c_Ch_ClutCreate_user_malloc(var_16, 6, D_005699E8, 0x1CA);
-        _m2c_Ch_ClutCreate_func_002F0008(sp, &_m2c_Ch_ClutCreate_D_005699F8, (*(s32 *)((u8 *)(arg0) + (4))));
-        _m2c_Ch_ClutCreate_func_0011BB08((*(s32 *)((u8 *)(arg0) + (0x710))), sp, -1);
-        _m2c_Ch_ClutCreate_Ch_ClutMapping(arg0, 1);
-        _m2c_Ch_ClutCreate_Ch_ClutEnable(arg0, 1);
+        func_0011C348(0x40);
+        chr->cluts = user_malloc(off, 6, D_005699E8, 0x1CA);
+        func_002F0008(name, D_005699F8, (char *)chr->w04);
+        func_0011BB08(chr->cluts, (u8 *)name, -1);
+        Ch_ClutMapping(chr, 1);
+        Ch_ClutEnable(chr, 1);
     }
 }
 
@@ -566,30 +508,30 @@ s16 func_00117BB8(Chr *chr)
 
 s32 Ch_ClutGetSize(Chr *chr, s32 i)
 {
-    if (chr->p710 == 0) {
+    if (chr->cluts == 0) {
         return 0;
     }
-    return (chr->p710[i].w8 - 32) / 4;
+    return (chr->cluts[i].size - 32) / 4;
 }
 
-s32 Ch_ClutGetPtr(Chr *chr, s32 i)
+u8 *Ch_ClutGetPtr(Chr *chr, s32 i)
 {
-    R0Rec16 *tbl = chr->p710;
+    ChrClut *tbl = chr->cluts;
 
     if (tbl == 0) {
         return 0;
     }
-    return tbl[i].w0;
+    return tbl[i].copy;
 }
 
 void *func_00117C18(Chr *chr, s32 i)
 {
-    R0Rec16 *tbl = chr->p710;
+    ChrClut *tbl = chr->cluts;
 
     if (tbl == 0) {
         return 0;
     }
-    return tbl[i].u4.p4;
+    return tbl[i].source;
 }
 
 void rcefChgChrClut(Chr *chr)
@@ -599,8 +541,8 @@ void rcefChgChrClut(Chr *chr)
 
     for (i = 0; i < n; i++) {
         int size = Ch_ClutGetSize(chr, i);
-        u8 *dst = (u8 *)Ch_ClutGetPtr(chr, i);
-        u8 *src = (u8 *)func_00117C18(chr, i);
+        u8 *dst = Ch_ClutGetPtr(chr, i);
+        u8 *src = func_00117C18(chr, i);
 
         for (j = 0; j < size; j++) {
             int v = (src[0] + src[1] + src[2]) / 3;

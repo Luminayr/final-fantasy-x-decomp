@@ -216,7 +216,7 @@ void func_00160CB8(int a, int idx)
     w = (TexAnimWorkNew *)D_0078D898[idx].w04;
     if (sub->h0C != 0) {
         do {
-            w->wD28[i] = *(TaWord0 *)&sub->ents[i].w0C;
+            w->wD28[i] = *(TaWord0 *)&sub->ents[i].data;
             i++;
         } while (i < sub->h0C);
     }
@@ -325,9 +325,9 @@ void func_00160D30(int idx, int a1, ChrParamSub *sub)
     }
     w->w00 = cnt;
     for (j = 0; j < sub->h0C; j++) {
-        w->wD28[j] = sub->ents[j].w0C;
-        w->hD38[j] = sub->ents[j].h08;
-        w->hD40[j] = sub->ents[j].h0A;
+        w->wD28[j] = sub->ents[j].data;
+        w->hD38[j] = sub->ents[j].w;
+        w->hD40[j] = sub->ents[j].h;
     }
 }
 

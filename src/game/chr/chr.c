@@ -206,7 +206,6 @@ typedef struct {
 } ArcHdr;
 
 void func_001001B8(s32);
-void Ch_TexDataMapping(s32);
 void func_001053C0(ArcEnt *, s32);
 
 void Ch_ArcMapping(ArcHdr *arc)
@@ -227,7 +226,7 @@ void Ch_ArcMapping(ArcHdr *arc)
                     func_001053C0(&arc->ents[4], diff);
                     break;
                 case 1:
-                    Ch_TexDataMapping(arc->ents[1].ptr);
+                    Ch_TexDataMapping((ChrParamSub *)arc->ents[1].ptr);
                     break;
                 }
             }
@@ -591,7 +590,6 @@ extern s32 D_0057CD68[];
 extern s8 ffx_debugmode;
 
 void func_0011C348(s32 a);
-void Ch_TexDataMapping(s32 a);
 void Chb_AttachMotionTBL_OLD(Rec12C *r);
 char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);
@@ -640,7 +638,7 @@ Rec12C *Ch_BlkGetHandle(s32 id)
             if (tex != 0) {
                 register s32 f __asm__("$3");
                 func_0011BB08((void *)tex, buf0, -1);
-                Ch_TexDataMapping(tex);
+                Ch_TexDataMapping((ChrParamSub *)tex);
                 f = r->w70;
                 r->w14 = tex;
                 r->w70 = f | 4;
@@ -662,7 +660,7 @@ Rec12C *Ch_BlkGetHandle(s32 id)
             func_0011C348(0x80);
             tex = Sg_PcRead(buf0);
             func_0011BB08((void *)tex, buf0, -1);
-            Ch_TexDataMapping(tex);
+            Ch_TexDataMapping((ChrParamSub *)tex);
             r = func_00101368(id, p, tex);
             *(char **)((u8 *)r + 0xB4) = tag;
             func_002F072C((char *)r + 0xB8, buf1);
@@ -1444,8 +1442,6 @@ extern void Ch_MotionRemappingFcurve(Chr *, int);
 extern void Ch_TextureReMapping(Chr *);
 extern void *texanim_malloc_memory_get(void *);
 extern void texanim_malloc_memory_set(void *, int);
-extern void Ch_ClutMapping(Chr *, int);
-extern void Ch_ClutEnable(Chr *, int);
 extern int Ch_MemMoveEventMgrp(void);
 extern void func_002A74A8(void);
 
@@ -1502,10 +1498,10 @@ s32 Ch_MemMove(void)
                 texanim_malloc_memory_set(*(void **)((u8 *)c + 0x70C), d);
             }
         }
-        if (*(void **)((u8 *)c + 0x710) != 0) {
-            func_0011CDE8((u8 *)c + 0x710, &moved);
+        if (c->cluts != 0) {
+            func_0011CDE8(&c->cluts, &moved);
             Ch_ClutMapping(c, 0);
-            Ch_ClutEnable(c, ((s8 *)c)[0x714]);
+            Ch_ClutEnable(c, c->clutEnabled);
         }
         if (moved != 0) {
             func_002A74A8();

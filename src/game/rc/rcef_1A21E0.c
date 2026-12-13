@@ -838,7 +838,6 @@ void func_001A3870(s32 arg0) {
     _m2c_func_001A3870_Ch_ClutCreate(rcefGetChrHandle(arg0));
 }
 
-u8 *Ch_ClutGetPtr(Chr *chr, int i);
 
 void func_001A3890(int id, float *add, float *mul)
 {

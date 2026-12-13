@@ -83,7 +83,12 @@ typedef struct { float f; u8 pad[12]; } ChrFx; /* 16-byte stride record at Chr+0
 
 typedef struct ChrHdr ChrHdr;
 
-typedef struct { s32 w0; union { s32 w4; void *p4; } u4; s32 w8; u8 padC[4]; } R0Rec16; /* DEBT(NAME): 16-byte records behind Chr.p710, only +8 known */
+typedef struct {
+    u8 *copy;
+    u8 *source;
+    s32 size; /* Bytes including the 0x20-byte header. */
+    s32 count;
+} ChrClut;
 
 typedef struct { float cur, dst; s32 frames; } FloatTween; /* DEBT(NAME): guessed from func_00110390 */
 
@@ -114,23 +119,33 @@ struct ChrHdr {
     s32 w10;
 };
 
-typedef struct ChrAnimEnt { u8 pad0[8]; u16 h08; u16 h0A; s32 w0C; } ChrAnimEnt; /* DEBT(NAME): 16-byte records of ChrParamSub.ents */
+typedef struct ChrTextureImage {
+    /* 0x00 */ u16 psm;
+    /* 0x02 */ u16 h2;
+    /* 0x04 */ u16 x;
+    /* 0x06 */ u16 y;
+    /* 0x08 */ u16 w;
+    /* 0x0A */ u16 h;
+    /* 0x0C */ u32 data;
+} ChrTextureImage; /* DEBT(NAME): fields named from how func_001170A8 feeds them to the upload packet */
 
 typedef struct ChrAnimPair { s32 a; s32 b; } ChrAnimPair; /* DEBT(NAME) */
 
 typedef struct ChrParamSub {
-    u8 pad00[4];
+    s32 w00;
     u16 h04;
-    u8 pad06[2];
+    u16 pad06;
     u16 h08;
-    u8 pad0A[2];
+    u16 pad0A;
     u16 h0C;
-    u8 pad0E[2];
+    u16 pad0E;
     u16 h10;
-    u8 pad12[6];
+    u16 pad12;
+    s32 w14;
     ChrAnimPair *pairs; /* DEBT(NAME): 8-byte records read by func_001175D8 */
-    ChrAnimEnt *ents;
-} ChrParamSub; /* DEBT(NAME): block behind ChrParam+0x14, only the members used so far */
+    ChrTextureImage *ents;
+    s32 w20; /* Animation offset or relocated address, present from version 0x1126. */
+} ChrParamSub; /* DEBT(NAME): texture block behind ChrParam+0x14 */
 
 struct ChrParam {
     u8 pad00[0x14];
@@ -287,8 +302,8 @@ struct Chr {
     u8 pad704[0x4];
     s32 w708;
     s32 w70C;
-    R0Rec16 *p710;
-    s8 b714;
+    ChrClut *cluts;
+    s8 clutEnabled;
     u8 pad715[0xB];
     s32 w720;
     u8 pad724[0xC];
