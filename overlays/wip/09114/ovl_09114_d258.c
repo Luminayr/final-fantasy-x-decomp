@@ -1326,9 +1326,9 @@ retry:
             P6Node30 *position = &D_01B04DC0[9];
             position->v.x = -10.0f;
             position->v.z = -60.0f;
-            position->v.w = 1.0f;
             p51b0->v.x = 0;
             position->v.y = 0.0f;
+            position->v.w = 1.0f;
         }
         func_001CE050(D_01B00B84, 0xB3);
         Ch_MotionSetHokan(p4b90->chr, 0);
