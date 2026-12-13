@@ -218,6 +218,10 @@ void func_01B0C000(ArgC000 *arg)
     ModelLight *p6d30 = &D_01B06D30;
     BlurNode *p6e30 = &D_01B06E30;
     ColorTransition *p6f30 = &D_01B06F30;
+    /* DEBT(ORDER): Give states 22 and 40 a separate reference to the same
+       rotation array so GCC reloads it after the position address. */
+    extern u8 sharedRotation[] asm("D_01B07750");
+    u8 *rotationBase = sharedRotation;
     SceneCharacterTransform *p6bd0 = &D_01B06BD0;
     u8 *scaleNode = D_01B00A50;
     P5Chr *p7090 = &D_01B07090;
@@ -532,15 +536,15 @@ retry:
             m50.p.p0 = p72a0;
             m->p.p4 = parent;
             func_01B15578(m);
+            m50.transform.object = p7900;
+            m->transform.componentData = &D_01B00AB0;
             p72a0->v.x = 1.0f;
             p72a0->v.y = 1.0f;
             p72a0->v.z = 1.0f;
             p72a0->v.w = 0.03f;
-            m50.transform.object = p7900;
-            m->transform.parent = parent;
-            m->transform.componentData = &D_01B00AB0;
+            m50.transform.parent = parent;
             m50.transform.position = p7130;
-            m50.transform.rotation = D_01B07750;
+            m50.transform.rotation = rotationBase;
             m50.transform.scale = p72a0;
             func_01B16D98(&m->transform);
             setup_animation(&m50, m, p8db0, p7900, 7);
@@ -678,7 +682,7 @@ retry:
         m->transform.componentData = &D_01B00AB0;
         m50.transform.parent = &D_01B00CF0;
         m50.transform.position = p6df0;
-        m50.transform.rotation = D_01B07750;
+        m50.transform.rotation = rotationBase;
         m50.transform.scale = p73f0;
         func_01B16D98(&m->transform);
         setup_animation(&m50, m, p91b0, p7e40, 3);

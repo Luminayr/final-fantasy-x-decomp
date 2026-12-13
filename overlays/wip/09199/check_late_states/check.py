@@ -48,7 +48,7 @@ def main():
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
     # State 22 transform tail, state 32 fade and transform, programs 2 and 9,
     # resource 1, countdown and the beginning of the state 40 transform.
-    start, stop = 0xc000 + 656 * 4, 0xc000 + 888 * 4
+    start, stop = 0xc000 + 656 * 4, 0xc000 + 897 * 4
     assert raw[start:stop] == linked[start:stop]
     # State 40 transform tail through state 51 resource setup, shutdown and return.
     start = 0xc000 + 898 * 4
@@ -128,8 +128,8 @@ def main():
     start, stop = 0xc000 + 585 * 4, 0xc000 + 591 * 4
     assert raw[start:stop] == linked[start:stop]
     # State 13 parent and program stores through the start of the state 22 transform.
-    start = 0xc000 + 594 * 4
-    assert raw[start:start + 208] == linked[start:start + 208]
+    start, stop = 0xc000 + 594 * 4, 0xc000 + 655 * 4
+    assert raw[start:stop] == linked[start:stop]
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),
                                   (12, 53, 8), (13, 53, None), (13, 54, 8),
