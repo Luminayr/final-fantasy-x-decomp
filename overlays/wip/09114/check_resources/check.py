@@ -58,8 +58,13 @@ def trace_state(blob, state, timer, code_size, ready=True, message_sizes=None,
             fn = (w & 0x3ffffff) * 4
             calls.append(fn)
             if fn in message_sizes:
-                n = message_sizes[fn]
-                ev.append((fn, reg[4] - reg[29], tuple((get(reg[4] + 4 * i) for i in range(n)))))
+                # Mixed messages may specify (offset, mask) pairs for individual byte stores.
+                layout = message_sizes[fn]
+                if isinstance(layout, int):
+                    values = tuple(get(reg[4] + 4 * i) for i in range(layout))
+                else:
+                    values = tuple(get(reg[4] + offset) & mask for offset, mask in layout)
+                ev.append((fn, reg[4] - reg[29], values))
             reg[2] = (0 if ready else 1) if fn == 0x2d0570 else (0x900000 if ready else 0)
             return p + 8
         if op == 1 and t == 3:

@@ -85,15 +85,21 @@ if __name__ == '__main__':
     words = tuple(BASE + x for x in (0x45f0, 0x45f4, 0x45f8, 0x4f6c, 0x455c, 0x45b0, 0x54a0, 0x54a8))
     values = struct.unpack('<4I', struct.pack('<4f', 120, 0.5, 60, 0.126))
     links = tuple(BASE + x for x in (0x45c0, 0x4cd0, 0x4c80, 0x5120))
+    attach = BASE + 0x19840
+    attach_sizes = {attach: ((0, 0xffffffff), (5, 0xff)), **SIZES}
     for ready in (False, True):
         for progress in (0x3f7fffff, one, 0x3f800001):
             initial = dict.fromkeys(words, 0)
             initial[BASE + 0x4694] = progress
-            args = dict(state=40, timer=0, ready=ready, message_sizes=SIZES,
+            initial[BASE + 0x964] = 0xa5
+            args = dict(state=40, timer=0, ready=ready, message_sizes=attach_sizes,
                         observed_words=words, initial_words=initial)
             retail = trace_state(orig, code_size=8224, **args)
             assert trace_state(ours, code_size=len(linked), **args) == retail
-            assert retail[-1] == (values + links if ready and progress >= one else (0,) * len(words)), retail[-1]
+            active = ready and progress >= one
+            assert retail[-1] == (values + links if active else (0,) * len(words)), retail[-1]
+            attachments = [args for fn, _, args in retail[0] if fn == attach]
+            assert attachments == ([(BASE + 0x5360, 0xa5)] if active else [])
 
     # State 52 rotates the first effect by half a turn and starts three particles.
     # Program 6 for slot 2 through the beginning of the next transform.

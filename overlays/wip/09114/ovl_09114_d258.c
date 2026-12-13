@@ -1060,11 +1060,12 @@ retry:
             secondLink->values[1] = 0.5f;
             secondLink->values[2] = 60.0f;
             ((P6Node30 *)xf->scale)->v.w = 0.126f;
-            *(void **)(D_01B04510 + 0x4C) = secondLink;
-            xf->position = c30 + 1;
+            /* DEBT(ORDER): Publish the second link before storing position and rotation. */
+            *(void *volatile *)(D_01B04510 + 0x4C) = secondLink;
+            ((volatile ComponentTransformNode *)xf)->position = c30 + 1;
+            ((volatile ComponentTransformNode *)xf)->rotation = p5120;
             link->source = p4cd0;
             ((Msg_b *)&m60)->b5 = D_01B00964;
-            xf->rotation = p5120;
             ((Msg_b *)&m60)->p0 = xf;
             func_01B19840(command);
             ((AnimationNodeInit *)&m60)->transform = xf;
