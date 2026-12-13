@@ -939,7 +939,7 @@ retry:
 
     case 101:
         if (s->timer >= 1) {
-            MsgU *command = &m60.h;
+            MsgU *command;
             vec40[0] = 0.0f;
             /* Retail 0x01B0E198..0x01B0E1B4 writes x, z and w only.
              * State 101 enters directly from dispatch with no write to y. */
@@ -947,9 +947,10 @@ retry:
             vec40[3] = 1.0f;
             func_002DCE08(vec40, p5600->matrix, vec40);
             vec40[1] -= 50.0f;
-            ((Msg_p *)command)->p0 = p4af0;
-            ((Msg_p *)command)->p4 = NULL;
-            func_01B12768(command);
+            ((Msg_p *)&m60.h)->p0 = p4af0;
+            ((Msg_p *)&m60.h)->p4 = NULL;
+            func_01B12768(&m60.h);
+            command = &m60.h;
             ((Msg_p *)command)->p0 = p4af0;
             ((Msg_p *)command)->p4 = vec40;
             func_01B12AE8(command);
@@ -969,6 +970,8 @@ retry:
             /* DEBT(REG): Keep the translation in s3 across the emitter and resource calls. */
             register SceneTranslation *base asm("$19") = p4cd0 - 1;
             DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
+            /* DEBT(ORDER): Prepare both the matrix and parent addresses before the emitter stores. */
+            asm("" : : "r"(p5600), "r"(D_01B00FB0));
             emitter->parent = (P6Node *)D_01B00FB0;
             m60.h.emitter.storage = NULL;
             m60.h.emitter.capacity = 0;

@@ -487,6 +487,26 @@ def check_shutdown(raw, linked, size):
     print('09614 verified the light fade at frames 99–101 and all 15 shutdown calls')
 
 
+def check_animation_restart(raw, linked, size):
+    widths = {0x12768: 2, 0x12ae8: 2, 0x1b160: 2}
+    for timer in (0, 1, 2):
+        traces = [dispatch['trace'](blob, count, 101, timer, entry=BASE + 0xd248,
+                                    signals=(), widths=widths)
+                  for blob, count in ((raw, 6312), (linked, size))]
+        assert traces[0] == traces[1], timer
+        events, counters, *_ = traces[0]
+        if timer == 0:
+            assert not events and counters == (101, 0, 1)
+            continue
+        assert counters == (102, 0, timer + 1)
+        assert events[0][0] == 0x2dce08 and events[0][1][0] == BASE + 0x56a0
+        assert events[1] == (BASE + 0x12768, (BASE + 0x4af0, 0))
+        assert events[2][0] == BASE + 0x12ae8 and events[2][1][0] == BASE + 0x4af0
+        assert events[3:5] == [(BASE + 0x1b160, (BASE + slot, 1)) for slot in (0x62d0, 0x64d0)]
+        assert events[5][0] == 0x1ce050 and events[5][1][1] == 0xb1
+    print('09614 verified state 101 position and both animation restarts at frames 0 to 2')
+
+
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
     # State 0 initializes the translation before falling through to the light fade.
@@ -510,6 +530,7 @@ def check_09614():
     check_grayscale(raw, linked, size)
     check_pair(raw, linked, size)
     check_shutdown(raw, linked, size)
+    check_animation_restart(raw, linked, size)
     widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2, 0x1b208: 6}
     for state, threshold, index in ((93, 53, 5), (94, 60, 4), (102, 12, 3)):
         signals = (0x5350, 0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c) if state == 94 else ()
