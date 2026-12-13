@@ -221,9 +221,8 @@ def check_state21(raw, linked, size):
 
 def check_pair(raw, linked, size):
     # State 92 scale setup, joint query, animation stores and loop branch.
-    for first, end in ((1278, 1286), (1288, 1361)):
-        start, stop = 0xd248 + first * 4, 0xd248 + end * 4
-        assert raw[start:stop] == linked[start:stop], (first, end)
+    start, stop = 0xd248 + 1278 * 4, 0xd248 + 1361 * 4
+    assert raw[start:stop] == linked[start:stop]
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
     vector_w = (BASE + 0x502c, BASE + 0x505c)
     scale = BASE + 0x4f40

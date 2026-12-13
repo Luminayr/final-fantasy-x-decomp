@@ -1228,7 +1228,6 @@ retry:
             u8 *source;
             s32 i;
             s32 *jointIds;
-            ComponentTransformNode *transform;
             Node30 *scale = &D_01B04DC0[8];
             MsgU *initial = &m60.h;
             m60.h.vectorNode.object = scale;
@@ -1240,13 +1239,13 @@ retry:
             animationData = D_01B1D5C0;
             animationParent = D_01B00FB0;
             source = D_01B00D30;
-            transform = &D_01B05210[8];
             scale->vector[3] = 0.05f;
             scale->vector[1] = 1.0f;
             scale->vector[0] = 1.0f;
             for (i = 0; i < 2; i++) {
                 MsgU *command = &m60.h;
                 Node30 *position = &D_01B04DC0[12 + i];
+                ComponentTransformNode *transform = &D_01B05210[8 + i];
                 m60.h.vectorNode.object = position;
                 command->vectorNode.parent = &D_01B00F70;
                 func_01B16A10(command);
@@ -1275,7 +1274,6 @@ retry:
                 command->particle.index = 5;
                 func_01B1B208(&command->particle);
                 jointIds++;
-                transform++;
             }
             s->timer = 0;
             s->state++;
