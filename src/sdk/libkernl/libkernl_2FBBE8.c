@@ -16,7 +16,6 @@
 #define func_002EEF1C _hdr_func_002EEF1C
 #define func_002FD578 _hdr_func_002FD578
 #define func_002FBD40 _hdr_func_002FBD40
-#define func_002FC768 _hdr_func_002FC768
 #define func_002FC8E8 _hdr_func_002FC8E8
 #define func_002FCB20 _hdr_func_002FCB20
 #define func_002FCD90 _hdr_func_002FCD90
@@ -61,7 +60,6 @@
 #undef func_002EEF1C
 #undef func_002FD578
 #undef func_002FBD40
-#undef func_002FC768
 #undef func_002FC8E8
 #undef func_002FCB20
 #undef func_002FCD90

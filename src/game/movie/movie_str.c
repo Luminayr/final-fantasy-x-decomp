@@ -1594,7 +1594,7 @@ void func_0015F508(int a0, int a1)
                 func_001577A8(D_0056B908, D_0056B848, 0x86D);
             }
             func_0015B798(_movopen_D_0030DDF0->w506EC, _movopen_D_0030DDF0->w506F0, _movopen_D_0030DDF0->b10080, _movopen_D_0030DDF0);
-            ((int (*)(int))func_002FC768)(_movopen_D_0030DDF0->w50544); /* DEBT(TYPE): header declares void, compiled as returning int */
+            func_002FC768(_movopen_D_0030DDF0->w50544);
             _movopen_D_0030DDF0->w50544 = -1;
         }
     } else {

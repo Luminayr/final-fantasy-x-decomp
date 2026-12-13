@@ -144,7 +144,6 @@ s32 _m2c_CDfileSize_PC_func_00165D90(s32, s32) __asm__("func_00165D90");
 s32 _m2c_CDfileSize_PC_func_00254B90(void) __asm__("func_00254B90");
 s32 _m2c_CDfileSize_PC_func_00254BB0(s32) __asm__("func_00254BB0");
 s32 _m2c_CDfileSize_PC_func_002FC4E0(s32, s32) __asm__("func_002FC4E0");
-void _m2c_CDfileSize_PC_func_002FC768(s32) __asm__("func_002FC768");
 s32 _m2c_CDfileSize_PC_func_002FC8E8(s32, s32, s32) __asm__("func_002FC8E8");
 extern s32 _m2c_D_0078E4BC __asm__("D_0078E4BC");
 s32 CDfileSize_PC(s32 arg0) {
@@ -172,7 +171,7 @@ s32 CDfileSize_PC(s32 arg0) {
                 }
                 var_16 = _m2c_CDfileSize_PC_func_002FC8E8(temp_2_2, 0, 2);
                 var_16 = ((var_16 + 0xF) / 16) * 0x10;
-                _m2c_CDfileSize_PC_func_002FC768(temp_2_2);
+                func_002FC768(temp_2_2);
             }
         }
     }
@@ -194,7 +193,6 @@ void func_00254FF8(int n)
 void _m2c_func_00255020_func_00254FF8(s32, s32) __asm__("func_00254FF8");
 void _m2c_func_00255020_func_002F8660(s32) __asm__("func_002F8660");
 s32 _m2c_func_00255020_func_002FC4E0(s32, s32) __asm__("func_002FC4E0");
-void _m2c_func_00255020_func_002FC768(s32) __asm__("func_002FC768");
 s32 _m2c_func_00255020_func_002FC8E8(s32, s32, s32) __asm__("func_002FC8E8");
 void _m2c_func_00255020_func_002FCB20(s32, s32, s32) __asm__("func_002FCB20");
 s32 _m2c_func_00255020_user_malloc(s32, s32, s8 *, s32) __asm__("user_malloc");
@@ -212,7 +210,7 @@ s32 func_00255020(s32 arg0, s32 *arg1) {
     temp_18 = _m2c_func_00255020_user_malloc((((s32)temp_3 / 4)) * 4, 0xA, D_00573850, 0x165);
     _m2c_func_00255020_func_002F8660(0);
     _m2c_func_00255020_func_002FCB20(temp_2, temp_18, temp_16);
-    _m2c_func_00255020_func_002FC768(temp_2);
+    func_002FC768(temp_2);
     _m2c_func_00255020_func_002F8660(0);
     if (arg1 != 0) {
         *arg1 = temp_16;
@@ -223,7 +221,6 @@ s32 func_00255020(s32 arg0, s32 *arg1) {
 void _m2c_func_00255100_func_00254FF8(s32, s32) __asm__("func_00254FF8");
 void _m2c_func_00255100_func_002F8660(s32) __asm__("func_002F8660");
 s32 _m2c_func_00255100_func_002FC4E0(s32, s32) __asm__("func_002FC4E0");
-void _m2c_func_00255100_func_002FC768(s32) __asm__("func_002FC768");
 s32 _m2c_func_00255100_func_002FC8E8(s32, s32, s32) __asm__("func_002FC8E8");
 void _m2c_func_00255100_func_002FCB20(s32, s32, s32) __asm__("func_002FCB20");
 s32 _m2c_func_00255100_func_002D9758(void) __asm__("FFXIsPC");
@@ -246,7 +243,7 @@ s32 func_00255100(s32 arg0, s32 *arg1) {
     }
     _m2c_func_00255100_func_002F8660(0);
     _m2c_func_00255100_func_002FCB20(temp_2, var_2, temp_17);
-    _m2c_func_00255100_func_002FC768(temp_2);
+    func_002FC768(temp_2);
     _m2c_func_00255100_func_002F8660(0);
     if (arg1 != NULL) {
         *arg1 = temp_17;
@@ -293,7 +290,6 @@ extern int func_002FC4E0(const char *, int, ...);
 extern void func_0017135C(int);
 extern void func_002F8660(int);
 extern int func_002FCB20(int, void *, int);
-extern void func_002FC768(int);
 extern int Sa_CdRead_task(int, int, void *, void *, int);
 extern void TkSignalSemaBGThread(void);
 extern void cd_decode_data(s32);

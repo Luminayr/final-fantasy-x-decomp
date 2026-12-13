@@ -1,5 +1,4 @@
 /* tu_109 0x165eb8-0x1691c8: medium; hddcopy (config/tu_map.tsv) */
-#define func_002FC768 _hdr_func_002FC768
 #define func_00168B88 _hdr_func_00168B88
 #define D_005661F4 _hdr_D_005661F4
 #define D_0030E0BC _hdr_D_0030E0BC
@@ -14,9 +13,7 @@
 #undef D_0030E0BC
 #undef D_005661F4
 #undef func_00168B88
-#undef func_002FC768
 
-int func_002FC768(int fd);
 int func_00168B88(void);
 
 extern s8 D_005661F4;
