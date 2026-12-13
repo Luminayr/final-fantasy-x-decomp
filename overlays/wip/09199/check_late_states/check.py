@@ -23,8 +23,8 @@ def main():
     initial = {0x11b20: 4, 0x148c0: 2, 0x149f0: 3, 0xde30: 3, 0x18650: 5,
                0x15a48: 3, 0xfb08: 4, 0xf7f8: 7, 0xdc20: 3, 0xafe8: 0,
                0x19500: 6, 0x194c8: 2}
-    # First transform tail through state 12 and the state 13 position address setup.
-    start, stop = 0xc000 + 213 * 4, 0xc000 + 581 * 4
+    # Entry through state 12 and the state 13 position address setup.
+    start, stop = 0xc000, 0xc000 + 581 * 4
     assert raw[start:stop] == linked[start:stop]
     for summon in (255, 0, 7):
         traces = [dispatch['trace'](blob, length, 0, 0, summon, entry=ENTRY,

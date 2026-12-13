@@ -305,11 +305,10 @@ retry:
             register void *position asm("$3");
             message = &m50.m60.message;
             m50.m60.message.object = &p6bd0->node;
-            /* DEBT(ORDER): Materialize both node pointers before filling the scale slot. */
-            __asm__("" : "+r"(message) : "r"(scaleNode), "r"(&p6bd0->node));
             message->scale = scaleNode;
-            /* DEBT(ORDER): Keep the scale store ahead of the position and rotation stores. */
-            __asm__("" : "+m"(message->scale));
+            /* DEBT(ORDER): Keep the command in v0 through the scale store
+               before preparing the position and rotation addresses. */
+            asm("" : "+r"(message));
             position = D_01B00A20;
             message->position = position;
             message->parent = &D_01B00CF0;
