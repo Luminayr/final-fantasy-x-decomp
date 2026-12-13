@@ -632,10 +632,12 @@ retry:
             func_01B19D70(&m->animation);
             m->resource.parent = &D_01B00CF0;
             m->resource.source = &D_01B00AB0;
-            m50.resource.target = p7130;
-            m50.resource.resource = D_01B00848;
-            m50.resource.object = &D_01B09AB0[1];
-            m->resource.index = 1;
+            /* DEBT(ORDER): Use typed stores for the last four fields so the index
+               precedes the object store in the call delay slot. */
+            ((ResourceNodeInit *)&m50)->target = p7130;
+            ((ResourceNodeInit *)&m50)->resource = D_01B00848;
+            ((ResourceNodeInit *)m)->index = 1;
+            ((ResourceNodeInit *)&m50)->object = &D_01B09AB0[1];
             func_01B19500(&m->resource);
             m->countdown.object = &D_01B09AB0[1];
             m50.countdown.frames = 0;

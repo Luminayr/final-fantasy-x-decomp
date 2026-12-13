@@ -46,12 +46,9 @@ def main():
     print("Verified initial characters, transforms, linked effects and resource 0 for three summoners")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
-    # State 32 prepares programs 2 and 9 before starting the resource.
-    start = 0xc000 + 791 * 4
-    assert raw[start:start + 232] == linked[start:start + 232]
-    # The countdown and state transition follow the resource call delay slot.
-    start = 0xc000 + 852 * 4
-    assert raw[start:start + 144] == linked[start:start + 144]
+    # Programs 2 and 9, resource 1 including its delay slot, and the countdown.
+    start, stop = 0xc000 + 791 * 4, 0xc000 + 888 * 4
+    assert raw[start:stop] == linked[start:stop]
     # State 40 transform tail through state 51 resource setup, shutdown and return.
     start = 0xc000 + 898 * 4
     assert size == 6032
