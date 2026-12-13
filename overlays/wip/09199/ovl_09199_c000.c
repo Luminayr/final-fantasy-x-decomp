@@ -608,6 +608,9 @@ retry:
                 *(volatile float *)&p7300->v.z = 1.0f;
                 ((volatile ComponentTransformInit *)&m->transform)->parent = &D_01B00CF0;
                 m->transform.componentData = parent;
+                /* DEBT(ORDER): Keep rotation live in v0 while GCC reloads
+                   the position in v1 for the call delay slot. */
+                asm("" : "+m"(m50.transform.object) : "r"(D_01B07750), "r"(p7130));
                 m50.transform.position = p7130;
             }
             func_01B16D98(&m->transform);
