@@ -1099,30 +1099,32 @@ retry:
     case 92:
         if (s->timer >= 32) {
             s32 i;
-            Node30 *p4f40 = &D_01B04DC0[8];
+            /* DEBT(REG): Keep the shared scale node in s4 across both joint queries. */
+            register Node30 *p4f40 asm("$20") = &D_01B04DC0[8];
             const s32 *joint;
+            MsgU *command = &m60.h;
             {
                 VectorNodeInit *message = &m60.h.vectorNode;
                 message->object = p4f40;
                 message->parent = &D_01B00F70;
                 func_01B16A10(message);
             }
-            p4f40->vector[0] = 1.0f;
-            p4f40->vector[1] = 1.0f;
             p4f40->vector[2] = 1.0f;
             p4f40->vector[3] = 0.05f;
             joint = D_01B00B78;
+            p4f40->vector[1] = 1.0f;
+            p4f40->vector[0] = 1.0f;
             for (i = 0; i < 2; ) {
                 Node30 *pn = p4f40 + 4 + i;
                 AnimationNodeInit *init = &m60.h.particle;
                 i++;
                 m60.h.vectorNode.object = pn;
-                m60.h.vectorNode.parent = &D_01B00F70;
-                func_01B16A10(&m60.h);
+                command->vectorNode.parent = &D_01B00F70;
+                func_01B16A10(command);
                 m60.h.w1.p0 = p4b90;
-                m60.h.w1.w4 = *joint++;
+                command->w1.w4 = *joint++;
                 m60.h.w1.p8 = pn->vector;
-                func_01B12AB0(&m60.h);
+                func_01B12AB0(command);
                 pn->vector[3] = 1.0f;
                 {
                     TransformLinkMessage *link = &m60.h.link;

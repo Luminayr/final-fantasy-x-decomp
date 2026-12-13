@@ -207,9 +207,11 @@ def check(scene, entry, length, stop, animate, resource, countdown, node):
 def check_pair(raw, linked, size):
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
     vector_w = (BASE + 0x502c, BASE + 0x505c)
+    scale = BASE + 0x4f40
+    scale_words = tuple(scale + 0x20 + 4 * i for i in range(4))
     for timer in (31, 32, 33):
         traces = [dispatch['trace'](blob, count, 92, timer, entry=BASE + 0xd248,
-                                    signals=(), widths=widths, observed_words=vector_w)
+                                    signals=(), widths=widths, observed_words=scale_words + vector_w)
                   for blob, count in ((raw, 6312), (linked, size))]
         assert traces[0] == traces[1], timer
         events, (state, _, ticks), *_ = traces[0]
@@ -218,7 +220,9 @@ def check_pair(raw, linked, size):
             continue
         assert (state, ticks) == (93, 1)
         assert traces[0][-2:] == (dispatch['bits'](1.0),) * 2
+        assert traces[0][-6:-2] == tuple(dispatch['bits'](v) for v in (1.0, 1.0, 1.0, 0.05))
         assert len(events) == 9
+        assert events[0] == (BASE + 0x16a10, (scale, BASE + 0xf70))
         for i, joint in enumerate((0xfc, 0x122)):
             vector = BASE + 0x5000 + 0x30 * i
             transform = BASE + 0x5c90 + 0x150 * i
@@ -226,7 +230,8 @@ def check_pair(raw, linked, size):
             init, query, link, start = events[1 + 4 * i:5 + 4 * i]
             assert init == (BASE + 0x16a10, (vector, BASE + 0xf70))
             assert query == (BASE + 0x12ab0, (BASE + 0x4b90, joint, vector + 0x20))
-            assert link[0] == BASE + 0x18230 and (link[1][0], link[1][3]) == (transform, vector)
+            assert link == (BASE + 0x18230, (transform, BASE + 0xf70, BASE + 0xd30,
+                                             vector, BASE + 0xd00, scale))
             assert start[0] == BASE + 0x1b208 and start[1][:3] == (animation, BASE + 0xfb0, transform)
     print('09614 verified both animation nodes and the state 92 timer boundary')
 
