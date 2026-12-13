@@ -334,7 +334,7 @@ def main():
             assert nodes == [(BASE + 0x91d0, BASE + 0xcf0), (BASE + 0x91a0, BASE + 0xcf0)]
 
     # State 13 program 8 through the state 22 transform and the state 32 fade.
-    start = ENTRY - BASE + 640 * 4
+    start = ENTRY - BASE + 637 * 4
     stop = ENTRY - BASE + 828 * 4
     assert raw[start:stop] == compiled[start:stop]
 

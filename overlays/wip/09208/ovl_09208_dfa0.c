@@ -645,14 +645,21 @@ dispatch:
             }
             func_01B18FB0(&message->component);
             {
-                /* DEBT(REG): Hold the resource in a2 while setting the particle parent. */
-                register P6PartRes *programs asm("$6") = D_01B1E36C;
+                /* DEBT(REG): Build the parent address in v0 alongside the program table load. */
+                register P6Node *parent asm("$2");
                 /* DEBT(REG): Use v1 for the heap before reusing it for the particle object. */
-                register void *heap asm("$3") = &D_01B1E340;
+                register void *heap asm("$3");
+                /* DEBT(REG): Hold the resource in a2 while setting the particle parent. */
+                register P6PartRes *programs asm("$6");
                 /* DEBT(REG): Keep program 8 in a1 until the transform address replaces it. */
                 register int index asm("$5");
-                message->particle.parent = &D_01B00D30;
+                /* DEBT(FAKE): Artificial v1 clobber makes GCC use a0 for the table address. */
+                asm("" : : : "$3");
+                programs = D_01B1E36C;
+                parent = &D_01B00D30;
+                message->particle.parent = parent;
                 command.particle.res = programs;
+                heap = &D_01B1E340;
                 /* DEBT(ORDER): Finish forming the heap address before storing program 8. */
                 asm("" : : "r"(heap));
                 message->particle.heap = heap;
