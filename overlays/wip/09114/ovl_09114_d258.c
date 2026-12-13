@@ -991,9 +991,9 @@ retry:
                 /* DEBT(REG): Reuse v0 for the scale address after storing the turn. */
                 register P6Node30 *size asm("$2");
 
-                /* DEBT(ORDER): Materialize the rotation address once before writing the angles. */
-                asm("" : "+r"(angle));
                 angle->v.x = turn;
+                /* DEBT(ORDER): Keep a2 live after the quarter turn while v0 takes the scale address. */
+                asm("" : "+r"(angle));
                 angle->v.y = 0;
                 /* DEBT(ORDER): Finish Z before publishing the scale pointer. */
                 *(volatile s32 *)&angle->v.z = 0;
