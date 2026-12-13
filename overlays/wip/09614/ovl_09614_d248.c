@@ -632,11 +632,16 @@ retry:
             register u8 *data asm("$5") = D_01B00D30;
             Node30 *pos = &D_01B04DC0[0];
             MsgU *command = &m60.h;
+            MsgU *init;
             ((Msg_p *)&m60.h)->p8 = pos;
             ((Msg_p *)command)->p4 = parent;
             ((Msg_p *)command)->pC = data;
+            /* DEBT(ORDER): Prepare the argument after the data store so the object
+             * pointer can be written in the call delay slot. */
+            init = command;
+            asm("" : "+r"(init) : "r"(&D_01B042B0), "m"(m60.h));
             ((Msg_p *)&m60.h)->p0 = &D_01B042B0;
-            func_01B111D8(&m60.h);
+            func_01B111D8(init);
             D_01B042B0.f28 = 64.0f;
             D_01B042B0.f24 = 64.0f;
             D_01B042B0.f20 = 64.0f;

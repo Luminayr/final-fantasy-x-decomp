@@ -268,8 +268,8 @@ def check_pair(raw, linked, size):
 
 
 def check_state32(raw, linked, size):
-    # From the color setup through the state 60 fade and into state 61.
-    start, stop = 0xd248 + 569 * 4, 0xd248 + 660 * 4
+    # From the end of state 30 through the state 60 fade and into state 61.
+    start, stop = 0xd248 + 540 * 4, 0xd248 + 660 * 4
     assert raw[start:stop] == linked[start:stop]
     fields = (*range(0x42d0, 0x42f0, 4), 0x4310, 0x4314)
     bits = dispatch['bits']
