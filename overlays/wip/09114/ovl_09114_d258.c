@@ -1312,7 +1312,8 @@ retry:
         break;
 
     case 104:
-        p4f70->v.y += s8->yStep;
+        /* DEBT(ORDER): Load the Y step before reading the current coordinates. */
+        p4f70->v.y += *(volatile float *)&s8->yStep;
         p4f70->v.z -= s8->zStep;
         if (s8->stateFrames >= 30) {
             s8->state = 90;
