@@ -121,9 +121,9 @@ if __name__ == '__main__':
             assert attachments == ([(BASE + 0x5360, 0xa5)] if active else [])
 
     # State 52 rotates the first effect by half a turn and starts three particles.
-    # Program 6 for slot 2 through slot 4 and the following position copy.
-    start = ENTRY - BASE + 877 * 4
-    assert orig[start:start + 73 * 4] in linked
+    # Z rotation store through slots 2 and 4 and the following position copy.
+    start = ENTRY - BASE + 866 * 4
+    assert orig[start:start + 84 * 4] in linked
     # Trail scale and transform stores through the next program table load.
     start = ENTRY - BASE + 1006 * 4
     assert orig[start:start + 22 * 4] in linked

@@ -886,6 +886,8 @@ retry:
                 }
             }
             d30 = &D_01B00D30;
+            /* DEBT(ORDER): Delay the argument move until after the rotation and scale stores. */
+            asm("" : "+r"(d30));
             ((volatile ComponentTransformInit *)&m60)->scale = scale;
             ((ComponentTransformInit *)m)->componentData = d30;
             trail = particle + 1;
