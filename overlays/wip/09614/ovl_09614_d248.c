@@ -889,15 +889,18 @@ retry:
         break;
 
     case 71:
-        ((Msg_p *)&m60.h)->p4 = NULL;
-        ((Msg_p *)&m60.h)->p0 = p4b90;
-        func_01B12810(&m60.h);
+        {
+            MsgU *first = &m60.h;
+            /* DEBT(ORDER): Pass this argument directly in a0 before forming the flag message. */
+            asm("" : "+r"(first));
+            ((Msg_p *)&m60.h)->p4 = NULL;
+            ((Msg_p *)&m60.h)->p0 = p4b90;
+            func_01B12810(first);
+        }
         {
             EffectFlagMessage *msg = &m60.h.flagMessage;
             /* DEBT(REG): Keep the enable flag in v1 while loading the character address. */
             register int flag asm("$3") = 1;
-            /* DEBT(ORDER): Prepare the flag message pointer before storing its object. */
-            asm("" : "+r"(msg));
             m60.h.flagMessage.object = p4b90;
             msg->flag = flag;
             func_01B12730(msg);
@@ -938,13 +941,15 @@ retry:
                 /* DEBT(ORDER): Form the first call argument directly in a0. */
                 asm("" : "+r"(first));
                 ((Msg_p *)&m60.h)->p0 = p62d0;
+                /* DEBT(ORDER): Store slot 1 before forming the call argument. */
+                asm("" : "+m"(((Msg_p *)&m60.h)->p0));
                 ((Msg_p *)&m60.h)->p4 = NULL;
                 func_01B1B160(first);
             }
             {
                 MsgU *second = &m60.h;
-                /* DEBT(ORDER): Recompute the argument after the first call instead of saving it in s0. */
-                asm("" : "+r"(second));
+                /* DEBT(ORDER): Form the slot 3 address alongside the second argument pointer. */
+                asm("" : "+r"(second) : "r"(&D_01B061D0[3]));
                 ((Msg_p *)&m60.h)->p0 = &D_01B061D0[3];
                 ((Msg_p *)&m60.h)->p4 = NULL;
                 func_01B1B160(second);
