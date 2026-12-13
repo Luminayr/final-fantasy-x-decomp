@@ -559,8 +559,8 @@ retry:
             asm("" : "+r"(command) : "r"(parent), "r"(p4e20));
             ((volatile Msg_p *)&m60.h)->p0 = p4e20;
             *(volatile u32 *)&D_01B0ACA8.state = 160;
-            /* DEBT(ORDER): Keep the component live at the state store and publish the parent last. */
-            asm("" : "+m"(D_01B0ACA8.state) : "r"(component));
+            /* DEBT(ORDER): Reserve v0 and a0 so the component address calculation straddles the state store. */
+            asm("" : "+m"(D_01B0ACA8.state) : "r"(component) : "$2", "$4");
             ((volatile Msg_p *)command)->p4 = parent;
             func_01B16A10(command);
             /* DEBT(ORDER): Load the unit scale before the position query. */
