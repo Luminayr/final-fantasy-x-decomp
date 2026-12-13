@@ -267,7 +267,7 @@ WorkEnt *func_00260F88_impl(S6Pt50 *pt, float *dir, EntFilterFn cb)
     float v[4];
     WorkEnt *best = 0;
     WorkEnt *e = lpamng->ents;
-    WorkEnt *end = &lpamng->ents[*(s16 *)((u8 *)lpamng + 2)];
+    WorkEnt *end = &lpamng->ents[lpamng->count];
     float best_score;
 
     v[2] = 0.0f;
@@ -325,7 +325,7 @@ WorkEnt *func_00261130_impl(float *out_dist, S6Pt50 *pt, EntFilterFn cb)
     float v[4];
     WorkEnt *best = 0;
     WorkEnt *e = lpamng->ents;
-    WorkEnt *end = &lpamng->ents[*(s16 *)((u8 *)lpamng + 2)];
+    WorkEnt *end = &lpamng->ents[lpamng->count];
     float best_dist = 1000000000.0f;
 
     v[3] = 1.0f;
@@ -1468,15 +1468,15 @@ void func_00263DE8(void)
     u16 pad;
 
     func_002632D8(0);
-    if (LPA(u8, 0x1157D) != 0 || lpamng->next_a != 0) {
+    if (lpamng->f1157D != 0 || lpamng->next_a != 0) {
         return;
     }
     func_00263580();
     if (lpamng->next_a != 0) {
         return;
     }
-    if (LPA(u8, 0x11574) == 0) {
-        LPA(u8, 0x11574) = 1;
+    if (lpamng->f11574 == 0) {
+        lpamng->f11574 = 1;
         func_00263C58(6);
     }
     pad = LPV->f11622;
@@ -1489,7 +1489,7 @@ void func_00263DE8(void)
         func_00263B98(3);
         func_00263B98(4);
         func_00263B98(5);
-        LPA(u8, 0x11578) = 0;
+        lpamng->f11578 = 0;
         func_00263CE8(LPV->pts11090[LPV->f1156C].h44, 0.25f);
         return;
     }
@@ -1502,7 +1502,7 @@ void func_00263DE8(void)
         func_00263B98(3);
         func_00263B98(4);
         func_00263B98(5);
-        LPA(u8, 0x11578) = 0;
+        lpamng->f11578 = 0;
         func_0025AFA0(10);
         w = (u8 *)func_0025B010(11, func_00263D68);
         *(s16 *)(w + 0x18) = 0;
@@ -1521,11 +1521,11 @@ void func_00263DE8(void)
         return;
     }
     SndSepPlaySimple(0x80000001);
-    LPA(u8, 0x11578)++;
-    if (LPA(u8, 0x11578) >= 6) {
-        LPA(u8, 0x11578) = 0;
+    lpamng->f11578++;
+    if (lpamng->f11578 >= 6) {
+        lpamng->f11578 = 0;
     }
-    switch (LPA(u8, 0x11578)) {
+    switch (lpamng->f11578) {
     case 0:
         func_00263B98(5);
         func_00263C58(6);
@@ -2078,11 +2078,7 @@ typedef struct LpaCalcView {
     u8 b11568;
     u8 b11569;
     u8 b1156A;
-    u8 pad1156B[5];
-    u8 b11570;
-    u8 b11571;
-    u8 b11572;
-    u8 pad11573[4];
+    u8 pad1156B[0x11577 - 0x1156B];
     u8 b11577;
     u8 pad11578[6];
     s16 h1157E;
@@ -2183,17 +2179,17 @@ after_25B160:
     v1.w = 1.0f;
     func_002DD068(&v1, &v1, 1.0f / LPC->f11340);
     if (v0.x < LPC->f115AC + 128.0f + v1.x) {
-        if (LPC->b11570 != 1) {
-            LPC->b11570 = 1;
-            if (LPC->b1156A == 0) {
-                LPC->b11572 = 1;
+        if (lpamng->windowSide != 1) {
+            lpamng->windowSide = 1;
+            if (lpamng->f1156A == 0) {
+                lpamng->windowSliding = 1;
             }
         }
     } else if (LPC->f115B4 - 128.0f - v1.x < v0.x) {
-        if (LPC->b11570 != 0) {
-            LPC->b11570 = 0;
-            if (LPC->b1156A == 0) {
-                LPC->b11572 = 1;
+        if (lpamng->windowSide != 0) {
+            lpamng->windowSide = 0;
+            if (lpamng->f1156A == 0) {
+                lpamng->windowSliding = 1;
             }
         }
     }
@@ -2249,11 +2245,11 @@ after_25B160:
     LPC->f11384 = -LPC->f11384;
     LPC->f11388 = -LPC->f11388 + 512.0f;
     func_002DCE38(LPC->m113D0, LPC->m11390, LPC->m11350);
-    if (LPC->b11577 != 0) {
+    if (lpamng->f11577 != 0) {
         func_00259E98();
-        LPC->b11577 = 0;
+        lpamng->f11577 = 0;
     }
-    LPC->b1156A = 0;
+    lpamng->f1156A = 0;
 }
 
 int func_002659F8(void) /* DEBT(TYPE): funcs.h says int; nothing is returned */

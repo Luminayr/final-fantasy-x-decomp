@@ -437,9 +437,6 @@ void func_0025B6E8(ChrWork *w, int ofs)
 
 typedef void (*AbmChrCbFn)(ChrWork *w, ChrSub *sub, int idx);
 
-/* DEBT(CAST): lpamng bytes 0x11570-0x11572 (fade state) are not modeled in GlobalWork */
-#define LPAM_U8(ofs) (((u8 *)lpamng)[ofs])
-
 void func_0025BE90(void)
 {
     int z; /* slide distance of window 8, used like x/y: set before the loop so 0x8F / 5 is not folded */
@@ -476,15 +473,15 @@ void func_0025BE90(void)
             continue;
         }
         if (i == 7) {
-            if (LPAM_U8(0x11572) != 0) {
-                if (LPAM_U8(0x11570) == 0) {
-                    v = (LPAM_U8(0x11571) * x) / 4 + x / 5;
+            if (lpamng->windowSliding != 0) {
+                if (lpamng->windowSide == 0) {
+                    v = (lpamng->windowSlideStep * x) / 4 + x / 5;
                 } else {
-                    v = ((3 - LPAM_U8(0x11571)) * x) / 4 + x / 5;
+                    v = ((3 - lpamng->windowSlideStep) * x) / 4 + x / 5;
                 }
             } else {
                 v = t0;
-                if (LPAM_U8(0x11570) != 0) v = 0;
+                if (lpamng->windowSide != 0) v = 0;
             }
             if (v > 0) {
                 func_0025B6E8(w, v - t0);
@@ -493,14 +490,14 @@ void func_0025BE90(void)
                 func_0025B6E8(w, wrap0 + v);
             }
         } else if (i == 8) {
-            if (LPAM_U8(0x11572) != 0) {
-                if (LPAM_U8(0x11570) == 0) {
-                    v = (LPAM_U8(0x11571) * z) / 4 + z / 5;
+            if (lpamng->windowSliding != 0) {
+                if (lpamng->windowSide == 0) {
+                    v = (lpamng->windowSlideStep * z) / 4 + z / 5;
                 } else {
-                    v = ((3 - LPAM_U8(0x11571)) * z) / 4 + z / 5;
+                    v = ((3 - lpamng->windowSlideStep) * z) / 4 + z / 5;
                 }
             } else {
-                v = (LPAM_U8(0x11570) != 0) ? 0 : 0x8F;
+                v = (lpamng->windowSide != 0) ? 0 : 0x8F;
             }
             if (v > 0) {
                 func_0025B6E8(w, v - 0x8F);
@@ -509,15 +506,15 @@ void func_0025BE90(void)
                 func_0025B6E8(w, v + 0xE2);
             }
         } else if (i == 6) {
-            if (LPAM_U8(0x11572) != 0) {
-                if (LPAM_U8(0x11570) == 0) {
-                    v = (LPAM_U8(0x11571) * y) / 4 + y / 5;
+            if (lpamng->windowSliding != 0) {
+                if (lpamng->windowSide == 0) {
+                    v = (lpamng->windowSlideStep * y) / 4 + y / 5;
                 } else {
-                    v = ((3 - LPAM_U8(0x11571)) * y) / 4 + y / 5;
+                    v = ((3 - lpamng->windowSlideStep) * y) / 4 + y / 5;
                 }
             } else {
                 v = t1;
-                if (LPAM_U8(0x11570) != 0) v = 0;
+                if (lpamng->windowSide != 0) v = 0;
             }
             if (v > 0) {
                 func_0025B6E8(w, v - t1);
@@ -526,10 +523,10 @@ void func_0025BE90(void)
                 func_0025B6E8(w, wrap1 + v);
             }
         } else if (i == 9) {
-            func_0025B6E8(w, (LPAM_U8(0x11570) != 0) ? t2 : 0);
+            func_0025B6E8(w, (lpamng->windowSide != 0) ? t2 : 0);
         } else if (i == 10) {
             v = 0;
-            if (LPAM_U8(0x11570) != 0) {
+            if (lpamng->windowSide != 0) {
                 if (FFXGetLang() == 0 && func_001BD360() == 0) {
                     v = 0x129;
                 } else {
@@ -539,7 +536,7 @@ void func_0025BE90(void)
             func_0025B6E8(w, v);
         } else if (i == 11) {
             v = 0x177;
-            func_0025B6E8(w, (LPAM_U8(0x11570) != 0) ? v : 0);
+            func_0025B6E8(w, (lpamng->windowSide != 0) ? v : 0);
         } else {
             func_0025B6E8(w, 0);
         }
@@ -639,7 +636,7 @@ void func_0025C350(void)
     z = 0.0f;
     tag = 0xD00A400000008001LL;
     ent = (u8 *)lpamng + 8;
-    n = *(s16 *)lpamng;
+    n = lpamng->markerCount;
     col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
     lo[0] = 1728.0f; lo[1] = 1792.0f; lo[2] = lo[3] = z;
     hi[0] = 2368.0f; hi[1] = 2304.0f; hi[2] = hi[3] = z;

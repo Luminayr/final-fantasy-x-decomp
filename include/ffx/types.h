@@ -2446,7 +2446,7 @@ typedef struct WorkEnt3 {
 } WorkEnt3;
 
 typedef struct GlobalWork {
-    u8 pad0[2];
+    s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
     s16 count2;
     u8 pad6[0x808 - 6];
@@ -2467,7 +2467,10 @@ typedef struct GlobalWork {
     u8 f1156A;                /* display update busy flag (func_002659F8) */
     u8 f1156B;
     u8 f1156C;
-    u8 pad1156D[0x11573 - 0x1156D];
+    u8 pad1156D[0x11570 - 0x1156D];
+    u8 windowSide;           /* selected from the camera bounds in eiAbmCalc */
+    u8 windowSlideStep;
+    u8 windowSliding;
     u8 f11573;
     u8 f11574;
     u8 pad11575[2];
