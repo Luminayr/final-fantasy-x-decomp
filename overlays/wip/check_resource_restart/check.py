@@ -472,6 +472,8 @@ def check_first_animation(raw, linked, size):
 
 def check_transform_start(raw, linked, size):
     # Position adjustment, scale initialization and the first transform fields.
+    start, stop = 0xd248 + 464 * 4, 0xd248 + 476 * 4
+    assert raw[start:stop] == linked[start:stop]
     start, stop = 0xd248 + 480 * 4, 0xd248 + 501 * 4
     assert raw[start:stop] == linked[start:stop]
     # State 30 animation index and call delay slot through the resource countdown.

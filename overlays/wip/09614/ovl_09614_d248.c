@@ -552,19 +552,22 @@ retry:
             ComponentTransformNode *component = &D_01B05210[1];
             /* DEBT(REG): Preserve the local animation address in s6 through the transform. */
             register AnimationNode *slot asm("$22");
-            int animationIndex = 1;
+            int animationIndex;
 
-            /* DEBT(ORDER): Separate command stores and keep the shared slot index live across both setups. */
-            asm("" : "+r"(command), "+r"(animationIndex));
+            /* DEBT(ORDER): Separate command stores from direct stack stores. */
+            asm("" : "+r"(command));
             D_01B0ACA8.state = 160;
             ((Msg_p *)&m60.h)->p0 = p4e20;
             ((Msg_p *)command)->p4 = &D_01B00F70;
             func_01B16A10(command);
-            /* DEBT(ORDER): Form the adjacent scale address before the position query. */
-            asm("" : : "r"(p4e50));
+            /* DEBT(ORDER): Load the unit scale before the position query. */
+            asm("" : : "f"(1.0f));
             ((Msg_p *)&m60.h)->p0 = p4af0;
             ((Msg_p *)&m60.h)->p4 = p4e20->vector;
             func_01B12C00(command);
+            animationIndex = 1;
+            /* DEBT(ORDER): Keep the slot index live from the position query through resource setup. */
+            asm("" : "+r"(animationIndex));
             slot = &slotBase[1];
             p4e20->vector[1] -= 3.0f;
             /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
