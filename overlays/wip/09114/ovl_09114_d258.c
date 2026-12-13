@@ -1377,61 +1377,58 @@ retry:
     case 92:
         if (s8->stateFrames >= 32) {
             s32 i;
-            s32 *ids;
-            ComponentTransformNode *p5c90;
-            P6Node30 *p4f40 = &D_01B04DC0[8];
+            s32 *jointIds;
+            ComponentTransformNode *transform;
+            P6Node30 *scale = &D_01B04DC0[8];
             Msg60 *initial = &m60;
-            ((Msg_p *)&m60)->p0 = p4f40;
-            ((Msg_p *)initial)->p4 = &D_01B00F70;
+            m60.p.p0 = scale;
+            initial->p.p4 = &D_01B00F70;
             func_01B17A08(initial);
-            p4f40->v.z = 1.0f;
-            ids = D_01B00B78;
-            p4f40->v.w = 0.05f;
-            p4f40->v.y = 1.0f;
-            p4f40->v.x = 1.0f;
-            p5c90 = &D_01B05210[8];
+            scale->v.z = 1.0f;
+            jointIds = D_01B00B78;
+            scale->v.w = 0.05f;
+            scale->v.y = 1.0f;
+            scale->v.x = 1.0f;
+            transform = &D_01B05210[8];
             for (i = 0; i < 2; i++) {
                 Msg60 *command = &m60;
-                ((Msg_p *)&m60)->p0 = (&D_01B04DC0[12 + i]);
-                ((Msg_p *)command)->p4 = &D_01B00F70;
+                P6Node30 *position = &D_01B04DC0[12 + i];
+                m60.p.p0 = position;
+                command->p.p4 = &D_01B00F70;
                 func_01B17A08(command);
-                ((Msg_wp *)&m60)->p8 = &(&D_01B04DC0[12 + i])->v;
-                ((Msg_wp *)&m60)->w4 = *ids;
+                ((Msg_wp *)&m60)->p8 = &position->v;
+                ((Msg_wp *)&m60)->w4 = *jointIds;
                 ((Msg_wp *)&m60)->p0 = p4b90;
                 func_01B13AA8(command);
-                (&D_01B04DC0[12 + i])->v.w = 1.0f;
-                m60.component.object = p5c90;
-                m60.component.position = &D_01B04DC0[12 + i];
-                ((ComponentTransformInit *)command)->parent = &D_01B00F70;
-                ((ComponentTransformInit *)command)->componentData = &D_01B00D30;
-                ((ComponentTransformInit *)command)->rotation = D_01B00D00;
-                /* DEBT(ORDER): Finish the transform message with the shared scale. */
-                ((volatile ComponentTransformInit *)&m60)->scale = p4f40;
+                position->v.w = 1.0f;
+                m60.component.object = transform;
+                m60.component.position = position;
+                command->component.parent = &D_01B00F70;
+                command->component.componentData = &D_01B00D30;
+                command->component.rotation = D_01B00D00;
+                m60.component.scale = scale;
                 func_01B197B8(&command->component);
                 {
-                    /* DEBT(REG): Hold the animation table in v1 until the resource store. */
-                    register AnimationPrograms *programs asm("$3") = D_01B1EB7C;
                     /* DEBT(REG): Use a1 for the parent while a0 carries the message. */
                     register void *owner asm("$5") = &D_01B00FB0;
                     u8 *data = D_01B1EB50;
-                    int index = 5;
                     {
                         /* DEBT(REG): Use v0 for activation before loading the animation data address. */
                         register int flag asm("$2") = 1;
                         /* DEBT(ORDER): Activate the transform before filling the animation message. */
-                        *(volatile u8 *)&p5c90->state = flag;
+                        *(volatile u8 *)&transform->state = flag;
                     }
                     /* DEBT(ORDER): Store the particle, transform and program table pointers in order. */
                     *(AnimationNode *volatile *)&m60.particle.object = &D_01B061D0[5 + i];
-                    *(ComponentTransformNode *volatile *)&m60.particle.transform = p5c90;
-                    *(AnimationPrograms *volatile *)&m60.particle.resource = programs;
+                    *(ComponentTransformNode *volatile *)&m60.particle.transform = transform;
+                    *(AnimationPrograms *volatile *)&m60.particle.resource = D_01B1EB7C;
                     command->particle.parent = owner;
                     command->particle.data = data;
-                    command->particle.index = index;
+                    command->particle.index = 5;
                 }
                 func_01B1C790(&command->particle);
-                ids++;
-                p5c90++;
+                jointIds++;
+                transform++;
             }
             s8->stateFrames = 0;
             s8->state++;
