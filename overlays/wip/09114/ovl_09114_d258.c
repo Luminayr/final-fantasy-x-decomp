@@ -1424,6 +1424,8 @@ retry:
         break;
 
     case 104: {
+        /* DEBT(REG): Keep the signed frame comparison in v1 across the coordinate updates. */
+        register int beforeTransition asm("$3");
         /* DEBT(ORDER): Load the Y step into f0 before loading Y into f1. */
         float step = *(volatile float *)&s8->yStep;
         int frames = s8->stateFrames;
@@ -1433,9 +1435,10 @@ retry:
 
         /* DEBT(ORDER): Read both coordinates before advancing Y. */
         asm("" : : "f"(z), "f"(y));
+        beforeTransition = frames < 30;
         p4f70->v.y = y + step;
         p4f70->v.z = z - s8->zStep;
-        if (frames >= 30) {
+        if (!beforeTransition) {
             s8->state = 90;
             goto retry;
         }
