@@ -327,9 +327,13 @@ void func_01B0B008(ArgB008 *s0)
     SceneTranslation *p7230;
     ObjB008 *s3;
     s32 clob;
-    p71e0 = &D_01B07190[1];
+    p5450 = &D_01B05450;
+    p6be0 = (SceneCharacterTransform *)((u8 *)p5450 + 0x1790);
     p7430 = &D_01B07340[5];
     p7430_b = (u8 *)p7430 + 1;
+    p71e0 = &D_01B07190[1];
+    p80f0 = &D_01B080F0;
+    p7fa0 = p80f0 - 1;
     p70a0 = &D_01B070A0;
     p70a0_b = (u8 *)p70a0 + 1;
     p7760 = &D_01B07760[0];
@@ -343,11 +347,7 @@ void func_01B0B008(ArgB008 *s0)
     p5310 = D_01B05310;
     p7340 = &D_01B07340[0];
     p7190 = &D_01B07190[0];
-    p6be0 = &D_01B06BE0;
-    p80f0 = &D_01B080F0;
     p6e00 = D_01B06E00;
-    p5450 = &D_01B05450;
-    p7fa0 = D_01B07FA0;
     p7230 = (p71e0 + 1);
     s3 = s0->obj;
     /* DEBT(FAKE): Clobber a0 to schedule the 410 constant before the state load. */
