@@ -1146,15 +1146,17 @@ retry:
             op_et_bindeff(p4b90->chr);
             func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00960, 5, 0));
             {
-                ResourceNodeInit *message = &m60.resource;
+                /* DEBT(REG): Keep the message in s0 across resource creation and countdown setup. */
+                register ResourceNodeInit *message asm("$16") = &m60.resource;
                 /* DEBT(REG): Keep index 2 in a2 through the header store. */
                 register int index asm("$6") = 2;
                 /* DEBT(REG): Prepare the translation in a1 before the resource message. */
                 register SceneTranslation *target asm("$5") = &D_01B04C80[0];
                 effect = &D_01B0AB50[2];
-                m60.resource.target = target;
                 message->parent = &D_01B00F70;
                 message->source = &D_01B00D30;
+                /* DEBT(ORDER): Delay the target store until after preparing the source. */
+                ((volatile ResourceNodeInit *)&m60)->target = target;
                 /* DEBT(ORDER): Use the message base so the header store stays before the index. */
                 ((ResourceNodeInit *)&m60)->resource = D_01B00960;
                 message->index = index;
