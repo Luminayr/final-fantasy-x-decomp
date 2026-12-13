@@ -847,13 +847,21 @@ retry:
                 func_01B1B128(command);
                 {
                     /* DEBT(REG): Use a0 for rotation before passing the message in it. */
-                    register Rot30 *rotation asm("$4") = D_01B05120;
-                    void *position = &D_01B04C80[0].node;
+                    register Rot30 *rotation asm("$4");
                     /* DEBT(REG): Keep the scale pointer in v1 until the width store. */
-                    register P6Node30 *scale asm("$3") = (P6Node30 *)p5360->scale;
+                    register P6Node30 *scale asm("$3");
+                    void *position;
 
-                    p5360->rotation = rotation;
-                    /* DEBT(ORDER): Keep the width store between address setup and the position store. */
+                    position = &D_01B04C80[0].node;
+                    scale = (P6Node30 *)p5360->scale;
+                    /* DEBT(FAKE): Split the rotation address after preparing the scale and width. */
+                    MIPS_LUI_HI_AFTER_RF(rotation, D_01B05120, scale, 0.126f);
+                    /* DEBT(ORDER): Delay the flag address in a1 until the rotation store. */
+                    asm("" : "+r"(position) : : "$5");
+                    /* DEBT(FAKE): Finish the address in a0 after forming the position pointer. */
+                    MIPS_ADDIU_LO(rotation, rotation, D_01B05120);
+                    ((volatile ComponentTransformNode *)p5360)->rotation = rotation;
+                    /* DEBT(ORDER): Keep the width store between the rotation and position stores. */
                     asm("" : "+m"(scale->v.w));
                     *(volatile float *)&scale->v.w = 0.126f;
                     m60.h.b1.p0 = p5360;

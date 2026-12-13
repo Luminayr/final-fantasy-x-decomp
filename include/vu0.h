@@ -121,6 +121,9 @@
  * for places where the original keeps the high part in another register than the compiler would choose.
  * Not volatile: the scheduler may place other instructions between them, as in the original. */
 #define MIPS_LUI_HI(d, sym) __asm__("lui %0, %%hi(" #sym ")" : "=r"(d))
+/* DEBT(FAKE): Schedule the high half after the integer and floating-point inputs are ready. */
+#define MIPS_LUI_HI_AFTER_RF(d, sym, ptr, value) \
+    __asm__("lui %0, %%hi(" #sym ")" : "=r"(d) : "r"(ptr), "f"(value))
 #define MIPS_ADDIU_LO(d, s, sym) __asm__("addiu %0, %1, %%lo(" #sym ")" : "=r"(d) : "r"(s))
 /* `sw $reg, off(p)` with a literal register number: one line of an original debug register-dump sequence */
 #define MIPS_SW_REG(reg, off, p) __asm__ volatile("sw $" #reg ", " #off "(%0)" : : "r"(p) : "memory")

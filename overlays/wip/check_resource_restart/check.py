@@ -11,7 +11,7 @@ ROOT, BASE = dispatch['ROOT'], dispatch['BASE']
 def images(scene, entry):
     raw = (ROOT / f'build/overlay-audit/overlay-group11-file{scene}.bin').read_bytes()
     suffix = f'{entry:04x}' if scene == '09614' else f'{BASE + entry:08x}'
-    directory = WIP if scene == '09614' else ROOT / 'overlays/group11'
+    directory = ROOT / 'overlays/group11'
     source = directory / scene / f'ovl_{scene}_{suffix}.c'
     with tempfile.TemporaryDirectory() as work:
         image, size = dispatch['rebuild'](Path(work), source, BASE + entry)
@@ -569,6 +569,7 @@ def check_animation_restart(raw, linked, size):
 
 def check_09614():
     raw, linked, size = images('09614', 0xd248)
+    assert size == 6312 and raw[0xd248:0xd248 + size] == linked[0xd248:0xd248 + size]
     # State 0 initializes the translation before falling through to the light fade.
     start, stop = 0xd248 + 153 * 4, 0xd248 + 264 * 4
     assert raw[start:stop] == linked[start:stop]

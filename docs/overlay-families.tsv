@@ -1,6 +1,4 @@
 # TU families: candidate TUs adjacent in the reference container with >= 80% container overlap (a likely shared library linked into many overlays). tu_ranks = rank in docs/overlay-tus.tsv.
 family	score	bytes	funcs	tus	containers_union	containers_all	ref_start	tu_ranks
 F1	8224	8224	1	1	1	1	9114:0x01B0D258	1
-F2	6312	6312	1	1	1	1	9614:0x01B0D248	2
-F3	4440	4440	1	1	1	1	9621:0x01B05808	3
-F4	4264	4264	1	1	1	1	9621:0x01B089B8	4
+F2	4264	4264	1	1	1	1	9621:0x01B089B8	2
