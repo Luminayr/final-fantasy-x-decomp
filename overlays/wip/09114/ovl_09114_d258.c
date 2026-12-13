@@ -742,7 +742,11 @@ retry:
             p50f0->v.w = 0.05f;
             m60.component.position = p50c0;
             m60.component.componentData = p5600;
-            m->component.rotation = D_01B00D00;
+            {
+                /* DEBT(REG): Hold rotation in a1 to keep the component data address in a2. */
+                register void *rotation asm("$5") = D_01B00D00;
+                m->component.rotation = rotation;
+            }
             m60.component.scale = p50f0;
             p50f0->v.y = 1.0f;
             p50f0->v.x = 1.0f;
@@ -1124,7 +1128,12 @@ retry:
             *(volatile float *)&p4cd0->translation[2] = 0.0f;
             link = D_01B04570;
             ((volatile SceneTranslationInit *)&m60)->object = c30;
-            ((SceneTranslationInit *)command)->parent = f70;
+            {
+                /* DEBT(REG): Stage the parent in a0 to leave the link calculation in the
+                 * call delay slot. Retail still uses s5 directly for this store. */
+                register P6Node *parent asm("$4") = f70;
+                ((SceneTranslationInit *)command)->parent = parent;
+            }
             secondLink = &D_01B04570[1];
             /* DEBT(ORDER): Keep the link in s3 across the translation call so its
              * vector stores use the same address as the link message. */
