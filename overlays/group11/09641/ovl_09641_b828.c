@@ -155,7 +155,6 @@ typedef struct { void *a0; void *a1; } MsgPP;
 static inline void call_f138_p(void *a0, void *a1) {
     MsgPP m;
     MsgPP *p = &m;
-    __asm__("" : : "r"(a1));
     m.a0 = a0;
     __asm__("" : : "m"(m.a0));
     *(void * volatile *)&p->a1 = a1;
@@ -197,7 +196,7 @@ typedef struct { void *a0; void *a1; void *a2; void *a3; void *a4; void *a5; } M
 
 static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
     Msg6 m;
-    register u32 r4 __asm__("$4");
+    u32 r4;
     register u32 r3 __asm__("$3");
     register Msg6 *p __asm__("$2");
     (void)a0; (void)a2;
@@ -211,7 +210,6 @@ static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4
     __asm__ volatile("" : "+r"(p) : "m"(m.a3));
     m.a0 = (void *)r4;
     r3 += 0x0D30;
-    __asm__ volatile("" : "+r"(r3) : "m"(m.a0));
     r4 = (u32)p;
     __asm__ volatile("" : "+r"(r4));
     *(void * volatile *)&p->a2 = (void *)r3;
@@ -244,18 +242,16 @@ static inline void call_14ca8_2(RotObj *s0, void *a0, void *a1, void *a2, void *
 static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
     Msg6 m;
     register u32 r4 __asm__("$4");
-    register u32 r2 __asm__("$2");
+    u32 r2;
     register u32 r3 __asm__("$3");
-    register Msg6 *a0r __asm__("$4");
+    Msg6 *a0r;
     (void)p51E0; (void)a0; (void)a2; (void)a3; (void)a4; (void)a5;
     r4 = 0x01B00000;
     r2 = 0x01B00000;
     __asm__ volatile("" : "+r"(r4), "+r"(r2));
     r4 += 0x5060;
     r2 += 0x0CD0;
-    __asm__ volatile("" : "+r"(r4), "+r"(r2));
     m.a3 = (void *)r4;
-    __asm__ volatile("" : : : "memory");
     r3 = 0x01B00000;
     __asm__ volatile("" : "+r"(r3));
     *(void * volatile *)&m.a5 = (void *)r2;
@@ -266,22 +262,17 @@ static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, voi
     *(volatile s32 *)&((RotObj *)r3)->y = 0;
     __asm__ volatile("" : "+r"(r2));
     r2 += 0x5B40;
-    __asm__ volatile("" : "+r"(r2));
     *(volatile s32 *)&((RotObj *)r3)->z = 0;
-    __asm__ volatile("");
     a0r = &m;
     __asm__ volatile("" : "+r"(a0r));
     m.a0 = (void *)r2;
-    __asm__ volatile("" : : : "memory");
     r3 = 0x01B00000;
     r2 = 0x01B00000;
     __asm__ volatile("" : "+r"(r3), "+r"(r2));
     *(void * volatile *)&m.a1 = a1;
     r3 += 0x5600;
     r2 += 0x51E0;
-    __asm__ volatile("" : "+r"(r3), "+r"(r2));
     m.a2 = (void *)r3;
-    __asm__ volatile("" : : : "memory");
     m.a4 = (void *)r2;
     func_01B14CA8(a0r);
 }
@@ -290,11 +281,10 @@ static inline void call_d738_p(void *a0, void *a1, float a2) {
     struct { void *a0; void *a1; float a2; } m;
     register u32 hi __asm__("$4") = 0x01B00000;
     register void *v0r __asm__("$2");
-    register void *a0r __asm__("$4");
+    void *a0r;
     (void)a0;
     __asm__("" : "+r"(hi));
     v0r = (void *)(hi + 0x43B0);
-    __asm__("" : "+r"(v0r));
     *(void * volatile *)&m.a0 = v0r;
     __asm__ volatile("" : : "m"(m.a0));
     a0r = &m;
@@ -315,7 +305,7 @@ static inline void call_d648_p(void *a0, void *a1, float a2) {
 static inline void call_13488_p(void *a0, void *a1, float one) {
     MsgPP m;
     MsgPP *p = &m;
-    register MsgPP *a0r __asm__("$4");
+    MsgPP *a0r;
     a0r = p;
     __asm__ volatile("" : "+r"(a0r));
     *(volatile float *)&D_01B00FF0.w = one;
@@ -327,17 +317,16 @@ static inline void call_13488_p(void *a0, void *a1, float one) {
 static inline void call_13488_v2(void *a0, void *a1) {
     MsgPP m;
     MsgPP *p = &m;
-    register MsgPP *a0r __asm__("$4");
+    MsgPP *a0r;
     m.a0 = a0;
     a0r = p;
-    __asm__("" : "+r"(a0r) : "m"(m.a0));
     p->a1 = a1;
     func_01B13488(a0r);
 }
 
 static inline void call_13ff0_p(void *a0, void *a1) {
     MsgPP m;
-    register MsgPP *a0r __asm__("$4") = &m;
+    MsgPP *a0r = &m;
     __asm__ volatile("" : "+r"(a0r));
     *(void * volatile *)&m.a0 = a0;
     m.a1 = a1;
@@ -359,16 +348,16 @@ typedef struct { void *a0; float a1; s32 a2; s32 a3; } Msg902;
 static inline void set_902_cam(VecObj *p5060, RotObj *p51E0, CamTargetObj *p4D70, void *p43B0, float one, float m70) {
     Msg902 m;
     Msg902 *p = &m;
-    register float f0 __asm__("$f0") = 800.0f;
-    register float f1 __asm__("$f1");
+    float f0 = 800.0f;
+    float f1;
     register float f2 __asm__("$f2");
-    register s32 c __asm__("$2");
+    s32 c;
     register VecObj *r5060 __asm__("$3");
-    register CamTargetObj *r4D70 __asm__("$3");
-    register RotObj *r51E0 __asm__("$3");
-    register CamTargetObj *r4D70b __asm__("$2");
-    register RotObj *r51E0b __asm__("$2");
-    register void *r43B0 __asm__("$2");
+    CamTargetObj *r4D70;
+    RotObj *r51E0;
+    CamTargetObj *r4D70b;
+    RotObj *r51E0b;
+    void *r43B0;
     __asm__ volatile("" : "+f"(f0));
     r5060 = p5060;
     f1 = -5.0f;
@@ -377,16 +366,14 @@ static inline void set_902_cam(VecObj *p5060, RotObj *p51E0, CamTargetObj *p4D70
     c = 0x4400;
     r5060->z = m70;
     {
-        register Msg902 *a0r __asm__("$4") = p;
+        Msg902 *a0r = p;
         __asm__ volatile("" : "+r"(a0r), "+r"(c));
         r4D70 = p4D70;
         f2 = 35.0f;
         r4D70->w = one;
         __asm__ volatile("" : "+f"(f2), "+r"(a0r));
         r5060 = p5060;
-        __asm__ volatile("" : "+r"(r5060), "+r"(a0r));
         r5060->y = f1;
-        __asm__ volatile("" : "+r"(a0r) : "m"(r5060->y));
         r51E0 = p51E0;
         __asm__ volatile("" : "+r"(r51E0), "+r"(a0r));
         r51E0->y = c;
@@ -452,7 +439,6 @@ void func_01B0B828(ArgB828 *arg)
         __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
         __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
         __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
-        __asm__("" : : "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1), "r"(vec1));
         {
             s32 area = func_001AF358();
             switch (area) {
@@ -478,7 +464,7 @@ void func_01B0B828(ArgB828 *arg)
         call_func_01B13488_01(obj0, D_01B00F90);
         call_pp(func_01B0F8A8, p4AF0, &obj0->x);
         {
-            register float one900 __asm__("$f21") = 1.0f;
+            float one900 = 1.0f;
             *(volatile float *)&obj0->w = one900;
 
             call_func_01B13FF0_v(obj1, D_01B00F90);
@@ -490,8 +476,7 @@ void func_01B0B828(ArgB828 *arg)
 
             call_14ca8_1(p5600_loc, D_01B00F90, D_01B00D30, obj0, obj1, D_01B00CD0);
             {
-                register float m70_900 __asm__("$f20") = -70.0f;
-                __asm__ volatile("" : "+f"(m70_900));
+                float m70_900 = -70.0f;
                 call_pb1(func_01B14D30, p5600_loc, D_01B00F6C);
 
                 call_pp(func_01B13488, &D_01B00FF0, D_01B00F90);
@@ -527,16 +512,15 @@ void func_01B0B828(ArgB828 *arg)
                 call_d648_p(p43B0, vec1, 0.01f);
 
                 {
-                    register float f1 __asm__("$f1");
-                    register float f0 __asm__("$f0");
-                    register u32 v1_hi __asm__("$3");
+                    float f1;
+                    float f0;
+                    u32 v1_hi;
                     register void *v1_p __asm__("$3");
                     call_13488_v2(p5060, D_01B00F90);
                     f1 = -7.0f;
                     f0 = -10.0f;
                     __asm__("" : "+f"(f1), "+f"(f0));
                     v1_hi = 0x01B00000;
-                    __asm__("" : "+r"(v1_hi));
                     *(volatile float *)&p5060->x = f1;
                     *(volatile float *)&p5060->y = f0;
                     __asm__("" : "+r"(v1_hi) : "m"(p5060->y));
@@ -599,14 +583,14 @@ void func_01B0B828(ArgB828 *arg)
     case 902:
         p4D70->z -= 1.2f;
         if (w->w38 >= 70) {
-            register float one __asm__("$f20") = 1.0f;
+            float one = 1.0f;
             register float m70 __asm__("$f21") = -70.0f;
-            register float *s1p __asm__("$17");
-            register float f1 __asm__("$f1");
+            float *s1p;
+            float f1;
             register float f0 __asm__("$f0");
-            register void *a1 __asm__("$5");
-            register float *a0 __asm__("$4");
-            register float *a2 __asm__("$6");
+            void *a1;
+            float *a0;
+            float *a2;
             __asm__("" : "+f"(m70) : "f"(one));
             f1 = -12.0f;
             s1p = vec1;

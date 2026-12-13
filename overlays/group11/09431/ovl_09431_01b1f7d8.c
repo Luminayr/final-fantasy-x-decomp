@@ -94,25 +94,20 @@ void func_01B1F7D8(TrailEffect *e)
     Vec *volatile cursor;
 #define CUR (*(Vec **)&cursor)
     Vec *volatile verts;
-    register Vec *firstPoint __asm__("$19");
-    /* DEBT(REG): Keep the center vertex pointer in s7 across the three vector copies. */
-    register Vec *out0 __asm__("$23");
+    Vec *firstPoint;
+    Vec *out0;
     u32 edgeColor, centerColor;
     Prim *group;
-    /* DEBT(REG): Keep the quad write pointer in s0 across vertex calls. */
-    register QuadPair *faces __asm__("$16");
+    QuadPair *faces;
     int left;
     /* DEBT(REG): Keep the shared vertex index in s6 across both face strips. */
     register int vi __asm__("$22");
-    /* DEBT(REG): Hoist the vertical drop 0.2f into fs0 across the first sample. */
-    register float drop __asm__("$f20");
+    float drop;
 
-    /* DEBT(REG): Use s2 for the previous center shared by both faces. */
-    register int prevCenter __asm__("$18");
+    int prevCenter;
     /* DEBT(REG): Keep the previous left vertex in s3 across the tangent calculation. */
     register int prevLeft __asm__("$19");
-    /* DEBT(REG): Use s4 for the new left vertex of the first face. */
-    register int leftIndex __asm__("$20");
+    int leftIndex;
     /* DEBT(REG): Keep the previous right vertex in s5 until the second face is written. */
     register int prevRight __asm__("$21");
     /* DEBT(REG): Use s1 for the new right vertex of the second face. */
@@ -124,14 +119,14 @@ void func_01B1F7D8(TrailEffect *e)
     q.ring = trail;
     func_01B1F758(&q);
     {
-        register void *m980 asm("$16") = D_01B00980;
+        void *m980 = D_01B00980;
         { register void *a2 asm("$6") = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(world, D_01B00AB0, a2); }
         { void *a1 = D_01B00A30; register void *a2 asm("$6") = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(view, a1, a2); }
     }
     {
-        register float f1_0 asm("$f0");
+        float f1_0;
         OmdH *h0 = (OmdH *)D_01B2E100;
-        register u32 cnt asm("$2") = trail->count;
+        u32 cnt = trail->count;
         register u32 mask asm("$3");
         register u32 fp_raw asm("$4");
         register int vc asm("$5");
@@ -140,7 +135,7 @@ void func_01B1F7D8(TrailEffect *e)
         register u32 va asm("$6");
         register u32 pa asm("$3");
         register u8 alpha_v asm("$2");
-        register u16 pc1 asm("$4");
+        u16 pc1;
         OmdH *h2;
         register s8 pt asm("$7");
         register Prim *g1 asm("$3");
@@ -151,14 +146,12 @@ void func_01B1F7D8(TrailEffect *e)
         __asm__ volatile("" : "+r"(vc));
         fp_raw = (u32)h0 + offsetof(OmdH, prim) + 15;
         mask |= 0xfff0u;
-        __asm__ volatile("" : "+r"(fp_raw), "+r"(mask));
         firstPoint = (Vec *)(fp_raw & mask);
-        __asm__ volatile("" : "+r"(firstPoint), "+r"(vc));
         vc += cnt;
         verts = firstPoint;
         __asm__ volatile("" : "+r"(firstPoint), "+r"(vc) : "m"(verts));
         {
-            register s32 off asm("$2") = ((s32)(s16)vc) << 4;
+            s32 off = ((s32)(s16)vc) << 4;
             register Prim *g_v0 asm("$2");
             __asm__ volatile("" : "+r"(off));
             *((volatile s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
@@ -190,7 +183,6 @@ void func_01B1F7D8(TrailEffect *e)
         __asm__("" : "+r"(g1));
         *((volatile u8 *)&h2->alphafix) = 0;
         *((volatile u32 *)&h2->va) = va;
-        __asm__ volatile("" : : "m"(h2->va));
         faces = (QuadPair *)(g1 + 1);
         __asm__ volatile("" : "+r"(faces));
         *((volatile s16 *)&h2->pc) = pc1;
@@ -204,12 +196,11 @@ void func_01B1F7D8(TrailEffect *e)
         __asm__ volatile("" : : "m"(g1->pc));
         {
             register TrailEffect *e0 asm("$4") = e;
-            register int c0 asm("$2");
-            register int c1 asm("$3");
-            register Prim *g2 asm("$5");
+            int c0;
+            int c1;
+            Prim *g2;
             __asm__ volatile("" : "+r"(e0));
             c0 = q.count[0];
-            __asm__ volatile("" : "+r"(c0));
             {
                 register u32 ec asm("$4") = e0->edge;
                 c1 = q.count[1];
@@ -245,7 +236,7 @@ void func_01B1F7D8(TrailEffect *e)
             register Vec *dp __asm__("$2") = &delta;
             register Vec *np __asm__("$7") = &next;
             register int *sz __asm__("$4");
-            register Draw *drp __asm__("$2");
+            Draw *drp;
             register Vec *ep __asm__("$3");
             register Vec *sp_ __asm__("$5");
             register Vec *cp __asm__("$6");
@@ -253,7 +244,7 @@ void func_01B1F7D8(TrailEffect *e)
             register Vec *f_delta __asm__("$17");
             register Vec *f_next __asm__("$18");
             register Vec *f_edge __asm__("$20");
-            register int *sz0 __asm__("$2");
+            int *sz0;
             __asm__ volatile("" : "+r"(dp), "+r"(np));
             deltaPtr = dp;
             sz = counts;
@@ -295,19 +286,16 @@ void func_01B1F7D8(TrailEffect *e)
                 v2 = verts;
                 __asm__ volatile("" : "+r"(v1), "+r"(v2));
                 g3 = group;
-                __asm__ volatile("" : "+r"(v1), "+r"(v2), "+r"(g3));
                 v1 += 1;
                 __asm__ volatile("" : "+r"(v1));
                 *((volatile u_long128 *)&delta) = z0;
                 v2 += 2;
-                __asm__ volatile("" : "+r"(v2));
                 CUR = c_inc;
                 g3 = (Prim *)((u8 *)g3 + 64);
                 v3 = verts;
                 spn = 1;
                 f_next = nextPtr;
                 f_delta = deltaPtr;
-                __asm__ volatile("" : "+r"(v1), "+r"(v2), "+r"(g3), "+r"(v3));
                 __asm__ volatile("" : "+r"(spn), "+r"(f_next), "+r"(f_delta));
                 out0 = v3 + 3;
                 drop = 0.2f;
@@ -316,7 +304,6 @@ void func_01B1F7D8(TrailEffect *e)
                 out2 = v2;
                 faces1 = (QuadPair *)g3;
                 span = spn;
-                __asm__ volatile("" : "+r"(sz0) : "r"(out1), "r"(out2), "r"(faces1), "r"(span));
             }
         for (;;) {
             if ((left = *(volatile int *)sz0) > 0) {
@@ -343,11 +330,10 @@ void func_01B1F7D8(TrailEffect *e)
         do {
             {
                 register Vec *o1m __asm__("$7") = out0 + 1;
-                register Vec *o2m __asm__("$2") = out0 + 2;
+                Vec *o2m = out0 + 2;
                 __asm__ volatile("" : "+r"(o1m), "+r"(o2m));
                 out1 = o1m;
                 prevCenter = vi - 3;
-                __asm__ volatile("" : "+r"(prevCenter));
                 out2 = o2m;
             }
             prevLeft = vi - 2;
@@ -359,7 +345,7 @@ main:
             section(deltaPtr, sidePtr, nextPtr, &prev);
             {
                 register TrailEffect *e_op asm("$5") = e;
-                register Vec *a0_o0 asm("$4") = out0;
+                Vec *a0_o0 = out0;
                 register float c100 asm("$f1") = 100.0f;
                 __asm__ volatile("" : "+r"(e_op), "+r"(a0_o0), "+f"(c100));
                 out0 += 3;
@@ -367,7 +353,6 @@ main:
                 {
                     register u32 alpha_m asm("$2") = ((u32)(s32)((e_op->opacity * c100) * prev.w)) << 24;
                     register u32 cc_m asm("$6");
-                    __asm__("" : "+r"(alpha_m));
                     cc_m = e->center | alpha_m;
                     centerColor = cc_m;
                 }
@@ -403,7 +388,6 @@ tail:
             func_002DD0B0(olderPtr, &prev);
             {
                 register Vec *cp __asm__("$4") = CUR;
-                __asm__("" : "+r"(cp));
                 CUR = cp + 1;
             }
             func_002DD0B0(&prev, nextPtr);
@@ -413,13 +397,11 @@ tail:
         {
             register Vec *o1 __asm__("$5") = out0 + 1;
             register Vec *o2 __asm__("$6") = out0 + 2;
-            __asm__ volatile("" : "+r"(o1), "+r"(o2));
             out1 = o1;
             __asm__ volatile("" : : "r"(o1));
             prevCenter = vi - 3;
             __asm__ volatile("" : "+r"(prevCenter));
             out2 = o2;
-            __asm__ volatile("" : : "r"(o2));
             prevLeft = vi - 2;
         }
         leftIndex = vi + 1;
@@ -434,7 +416,6 @@ tail:
                 sp_i = span;
                 __asm__ volatile("" : "+r"(sp_i));
                 sp_i++;
-                __asm__ volatile("" : "+r"(sp_i));
                 span = sp_i;
             }
 check_span:
@@ -444,14 +425,12 @@ check_span:
                 if (s >= 2)
                     goto last;
                 {
-                    register Vec *q1 __asm__("$4") = (Vec *)q.points[1];
-                    register int off __asm__("$2") = s << 2;
-                    register int *sz __asm__("$5") = sizes;
-                    __asm__ volatile("" : "+r"(q1), "+r"(off), "+r"(sz));
+                    Vec *q1 = (Vec *)q.points[1];
+                    int off = s << 2;
+                    int *sz = sizes;
                     CUR = q1;
-                    __asm__ volatile("" : : "m"(cursor));
                     {
-                        register int *lp __asm__("$2") = (int *)((u8 *)sz + off);
+                        int *lp = (int *)((u8 *)sz + off);
                         __asm__("" : "+r"(lp));
                         left = *lp;
                     }
@@ -476,8 +455,8 @@ last:
         register TrailEffect *e_op asm("$2") = e;
         register Vec *a0_o0 asm("$4");
         register float c100 asm("$f1");
-        register u32 alpha asm("$2");
-        register u32 cc asm("$6");
+        u32 alpha;
+        u32 cc;
         __asm__ volatile("" : "+r"(e_op));
         a0_o0 = out0;
         c100 = 100.0f;
@@ -491,7 +470,6 @@ last:
         faces->secondIndex[0] = prevCenter;
         faces->secondIndex[1] = prevRight;
         faces->secondIndex[2] = vi;
-        __asm__("" : "+r"(alpha));
         cc = e->center | alpha;
         faces->colors[1] = faces->colors[3] = faces->secondColors[1] = faces->secondColors[3] = edgeColor;
         faces->colors[0] = faces->colors[2] = faces->secondColors[0] = faces->secondColors[2] = cc;
@@ -503,15 +481,14 @@ last:
         func_002DD0B0(a0_o0, centerPtr);
     }
     {
-        register float sx asm("$f1") = side.x;
+        float sx = side.x;
         register float sz asm("$f0") = side.z;
-        register float cx asm("$f2");
-        register float cz asm("$f3");
+        float cx;
+        float cz;
         register float cy asm("$f4");
-        register float pw asm("$f5");
-        register Vec *a0_o1 asm("$4");
-        register Vec *a1_ep asm("$5");
-        __asm__ volatile("" : "+f"(sx), "+f"(sz));
+        float pw;
+        Vec *a0_o1;
+        Vec *a1_ep;
         sx += sx;
         pw = prev.w;
         sz += sz;
@@ -525,7 +502,6 @@ last:
         a1_ep = edgePtr;
         __asm__ volatile("" : "+r"(a0_o1), "+r"(a1_ep));
         cx += sx;
-        __asm__ volatile("" : "+f"(cx));
         faces = faces1;
         cz += sz;
         __asm__ volatile("" : "+f"(cx), "+f"(cz), "+f"(cy), "+r"(faces));
@@ -539,17 +515,16 @@ last:
     func_002DD0B0(out2, edgePtr);
 
     {
-        register s8 m1 asm("$2") = -1;
+        s8 m1 = -1;
         register u32 col asm("$3") = 0x80800000;
         register u32 fl asm("$6");
         register u8 mat asm("$7");
-        register u32 ctx asm("$8");
+        u32 ctx;
         register void *wp asm("$3");
-        register void *pkt asm("$2");
+        void *pkt;
         register Vec *vp asm("$6");
         register void *lp asm("$7");
-        register Draw *dp asm("$5");
-        __asm__ volatile("" : "+r"(m1), "+r"(col));
+        Draw *dp;
         *((volatile s8 *)&((Prim *)faces)->ptype) = m1;
         col |= 0x8080;
         fl = 0x404;
@@ -564,9 +539,7 @@ last:
             hp = h;
             wp = &world;
             pkt = *(void * volatile *)&D_01B00048;
-            __asm__ volatile("" : "+r"(pkt), "+r"(wp), "+r"(hp), "+r"(ctx));
             vp = verts;
-            __asm__ volatile("" : "+r"(vp));
             lp = &view;
             dp = drawPtr;
             __asm__ volatile("" : "+r"(lp), "+r"(dp));

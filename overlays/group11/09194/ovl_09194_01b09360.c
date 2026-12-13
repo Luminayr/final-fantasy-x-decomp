@@ -106,9 +106,9 @@ void func_01B09360(Node9360 *s2_arg)
   float *vtx;
   float *vtx_base;
   PrimHdr9360 *prim;
-  register Strip9360 *strip asm("$18");
-  register u32 prev1 asm("$16");
-  register u32 prev0 asm("$22");
+  Strip9360 *strip;
+  u32 prev1;
+  u32 prev0;
   PktHdr9360 *new_var;
   register s32 i asm("$20");
   s32 cnt;
@@ -123,8 +123,7 @@ void func_01B09360(Node9360 *s2_arg)
   s32 n;
   register s32 n_s1 asm("$17");
   {
-    register Node9360 *s2 asm("$18") = s2_arg;
-    asm("" : "+r"(s2));
+    Node9360 *s2 = s2_arg;
     alpha = s2->f934;
     if (alpha <= 0.0f)
     {
@@ -149,15 +148,13 @@ void func_01B09360(Node9360 *s2_arg)
         u8 *p928 = s2->p928;
         register s32 nm1 asm("$17");
         register float *a0_v50 asm("$4");
-        register u8 *a1_d0 asm("$5");
+        u8 *a1_d0;
         asm volatile("" : "+r"(p928));
         fn = (float) n0;
         nm1 = n0 - 1;
-        asm("" : "+r"(nm1));
         a0_v50 = v50;
         asm volatile("" : "+r"(a0_v50));
         a1_d0 = p928 + 0xD0;
-        asm("" : "+r"(a1_d0));
         n = nm1;
         asm("" : : : "$17");
         i = 1;
@@ -167,11 +164,11 @@ void func_01B09360(Node9360 *s2_arg)
     p_mat60 = mat60;
     func_002DCE38(p_mat60, D_01B00A00, s2->p920 + 0xA0);
     {
-      register u32 d2 asm("$2");
+      u32 d2;
       register u32 d4 asm("$4");
-      register u32 d7 asm("$7");
+      u32 d7;
       register void *a0_mA0 asm("$4");
-      register void *a1_980 asm("$5");
+      void *a1_980;
       asm volatile("" : "=r"(d2), "=r"(d4));
       p_matA0 = matA0;
       asm("" : "=r"(d7) : "r"(d2), "r"(d4));
@@ -185,17 +182,17 @@ void func_01B09360(Node9360 *s2_arg)
   {
     register float *vtx_tmp asm("$30");
     register float *vtx_a2 asm("$6");
-    register PrimHdr9360 *prim_v1 asm("$3");
-    register u32 w08_val asm("$7");
+    PrimHdr9360 *prim_v1;
+    u32 w08_val;
     register u32 w04_val asm("$6");
     PktHdr9360 *pkt_a0;
     PktHdr9360 *pkt_v0;
     PktHdr9360 *pkt_t1;
     register u16 h12_val asm("$5");
-    register float f2_div asm("$f2");
-    register float f1_255 asm("$f1");
-    register float f0_1 asm("$f0");
-    register float *a0_vtx asm("$4");
+    float f2_div;
+    float f1_255;
+    float f0_1;
+    float *a0_vtx;
     register float *a1_v50 asm("$5");
     register u8 t1_4 asm("$9");
     register s32 n_a2 asm("$6");
@@ -205,16 +202,14 @@ void func_01B09360(Node9360 *s2_arg)
     pkt_t1 = new_var2;
     asm volatile("" : "+r"(vtx_tmp), "+r"(pkt_t1));
     h12_val = 17;
-    asm volatile("" : "+r"(h12_val));
     *((float * volatile *) (&vtx_base)) = vtx_tmp;
     vtx = vtx_tmp;
     {
-      register u8 b16_v asm("$2") = 0x48;
+      u8 b16_v = 0x48;
       asm volatile("" : "+r"(b16_v));
       *((volatile u8 *) (&pkt_t1->b16)) = b16_v;
     }
     vtx_a2 = vtx_tmp;
-    asm volatile("" : "+r"(vtx_a2));
     pkt_v0 = new_var2;
     w08_val = ((u32) vtx_a2) - ((u32) pkt_a0);
     asm volatile("" : "+r"(w08_val), "+r"(pkt_v0));
@@ -223,14 +218,12 @@ void func_01B09360(Node9360 *s2_arg)
     *((volatile u16 *) (&pkt_v0->h12)) = h12_val;
     {
       register u16 h10_v asm("$4") = 1;
-      asm volatile("" : "+r"(h10_v));
       *((volatile u16 *) (&pkt_v0->h10)) = h10_v;
     }
     prim_v1 = (PrimHdr9360 *) (((u8 *) vtx_a2) + 0x110);
     asm volatile("" : "+r"(prim_v1));
     prim = prim_v1;
     f2_div = f2_div / fn;
-    asm volatile("" : "+f"(f2_div));
     a0_vtx = *((float * volatile *) (&vtx_base));
     asm volatile("" : "+r"(a0_vtx));
     *((volatile u32 *) (&D_01B17B90.w00)) = 0;
@@ -238,18 +231,14 @@ void func_01B09360(Node9360 *s2_arg)
       register u32 d8 asm("$8");
       asm volatile("" : "=r"(d8));
       w04_val = ((u32) prim_v1) - ((u32) pkt_t1);
-      asm volatile("" : "+r"(w04_val) : "r"(d8));
     }
     *((volatile u8 *) (&pkt_v0->b17)) = 0;
     t1_4 = 4;
-    asm volatile("" : "+r"(t1_4));
     *((volatile u16 *) (&pkt_v0->h14)) = 0;
-    asm volatile("" : : "m"(pkt_v0->h14));
     a1_v50 = v50;
     asm volatile("" : "+r"(a1_v50));
     *((volatile u32 *) (&pkt_v0->w04)) = w04_val;
     strip = (Strip9360 *) (((u8 *) prim_v1) + 0x10);
-    asm volatile("" : "+r"(strip));
     *((volatile u32 *) (&pkt_v0->w08)) = w08_val;
     *((volatile u32 *) (&pkt_v0->w0C)) = 0;
     *((volatile u32 *) (&pkt_v0->w1C)) = 0;
@@ -286,28 +275,23 @@ void func_01B09360(Node9360 *s2_arg)
     s32 next_idx;
     float (**ptr_p)[4];
     register float (**r_ptrs)[4] asm("$16");
-    register u16 *cnt_p asm("$2");
+    u16 *cnt_p;
     {
       register DrawParam9360 *r_pf0 asm("$2") = &pF0;
       register u16 *r_cnts asm("$9") = mE0.cnt;
       asm volatile("" : "+r"(r_pf0), "+r"(r_cnts));
       p_pF0 = r_pf0;
-      asm volatile("" : : "r"(r_pf0));
       r_ptrs = mE0.ptr;
-      asm volatile("" : "+r"(r_ptrs));
       cnts = r_cnts;
-      asm volatile("" : : "r"(r_cnts));
     }
     ptr_p = &mE0.ptr[1];
-    asm volatile("" : "+r"(ptr_p));
     cnt_p = &mE0.cnt[1];
-    asm("" : "+r"(cnt_p));
     for (; i >= 0; ptr_p--, i--, cnt_p--)
     {
       cnt = *cnt_p;
       if (cnt > 0)
       {
-        register u32 t0 asm("$17");
+        u32 t0;
         u32 t1;
         ptrs = r_ptrs;
         t0 = func_002ECF38(c0[0] + (dc0[0] * fn));
@@ -334,7 +318,7 @@ void func_01B09360(Node9360 *s2_arg)
         register u16 *p_cnts asm("$4") = cnts;
         register u16 *c_ptr asm("$2");
         register float (**pp)[4] asm("$3");
-        register s32 c asm("$5");
+        s32 c;
         register float (*base_a0)[4] asm("$4");
         asm("" : "+r"(p_cnts));
         c_ptr = (u16 *) (((u8 *) p_cnts) + (i << 1));
@@ -345,29 +329,23 @@ void func_01B09360(Node9360 *s2_arg)
         }
         asm("" : "+r"(c_ptr), "+r"(pp));
         c = *c_ptr;
-        asm("" : "+r"(c));
         base_a0 = *pp;
-        asm("" : "+r"(base_a0));
         {
-          register u32 off_v0 asm("$2") = ((u32) c) << 4;
-          asm volatile("" : "+r"(off_v0));
+          u32 off_v0 = ((u32) c) << 4;
           cnt = c;
-          asm volatile("" : "+r"(cnt));
           base_a0 = (float (*)[4]) (((u8 *) base_a0) + off_v0);
-          asm("" : "+r"(base_a0));
           src = base_a0 - 1;
         }
       }
       if (cnt > 0)
       {
-        asm("" : : "r"(i), "r"(i), "r"(i), "r"(i));
         i--;
         if (n_s1 > 0)
         {
           register s32 n_a2 asm("$6");
           do
           {
-            register u32 t0 asm("$17");
+            u32 t0;
             register u32 t1 asm("$16");
             n = --n_s1;
             *((volatile u32 *) (&strip->col1)) = prev1;
@@ -419,16 +397,14 @@ void func_01B09360(Node9360 *s2_arg)
   }
   finish:
   {
-    register u32 v1_c asm("$3") = 0x80808080U;
-    register u32 t0_3550 asm("$8");
+    u32 v1_c = 0x80808080U;
+    u32 t0_3550;
     register u32 a2_2404 asm("$6");
-    register s32 v0_48 asm("$2");
-    register u32 a3_48 asm("$7");
+    s32 v0_48;
+    u32 a3_48;
     *(((volatile s8 *) strip) + 1) = -1;
-    asm volatile("" : "+r"(v1_c));
     a2_2404 = 0x2404;
     t0_3550 = D_00303550;
-    asm volatile("" : "+r"(t0_3550), "+r"(a2_2404));
     {
       register u32 d4 asm("$4");
       register u32 d5 asm("$5");
@@ -438,20 +414,17 @@ void func_01B09360(Node9360 *s2_arg)
       asm volatile("" : "+r"(v0_48) : "r"(d4), "r"(d5), "r"(d7));
     }
     a3_48 = 0x48;
-    asm volatile("" : "+r"(a3_48));
     *((volatile u32 *) (&pF0.w00)) = a2_2404;
     {
-      register void *a0_pkt asm("$4") = new_var2;
+      void *a0_pkt = new_var2;
       asm volatile("" : "+r"(a0_pkt));
       *((volatile u32 *) (&pF0.w18)) = v1_c;
       {
         register void *v1_m60 asm("$3") = p_mat60;
-        register void *a2_vtx asm("$6");
+        void *a2_vtx;
         register void *t1_mA0 asm("$9");
         register void *a1_pf0 asm("$5");
-        asm volatile("" : "+r"(v1_m60));
         a2_vtx = vtx_base;
-        asm volatile("" : "+r"(a2_vtx));
         t1_mA0 = p_matA0;
         asm volatile("" : "+r"(t1_mA0));
         a1_pf0 = p_pF0;
@@ -473,8 +446,8 @@ void func_01B09360(Node9360 *s2_arg)
         pF0.p28 = v1_m60;
         pF0.p24 = v1_m60;
         {
-          register s32 ret asm("$2") = func_002B7B20(a0_pkt, a1_pf0);
-          register u32 d3 asm("$3");
+          s32 ret = func_002B7B20(a0_pkt, a1_pf0);
+          u32 d3;
           asm volatile("" : "=r"(d3));
           D_01B00048 = ret;
           asm volatile("" : : "r"(d3));

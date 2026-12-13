@@ -81,7 +81,7 @@ extern void func_01B14820(void *);
 
 void ovl_09217_9828(OvlCtx9828 *ctx)
 {
-    register OvlObj9828 *obj __asm__("$23") = ctx->obj;
+    OvlObj9828 *obj = ctx->obj;
     union {
         u32 w[16];
         u8 b[64];
@@ -181,21 +181,21 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
     }
 
     case 20: {
-        register u8 *p0b20 __asm__("$22");
-        register u8 *p7910 __asm__("$19");
-        register u8 *p7a30 __asm__("$18");
-        register u8 *p80a0 __asm__("$20");
-        register List7B20 *list __asm__("$21");
+        u8 *p0b20;
+        u8 *p7910;
+        u8 *p7a30;
+        u8 *p80a0;
+        List7B20 *list;
         register s32 j __asm__("$17");
         if (obj->timer < 20) {
             break;
         }
         {
-            register u32 hv0 __asm__("$2") = 0x01B00000;
+            u32 hv0 = 0x01B00000;
             register u32 ha2 __asm__("$6") = 0x01B00000;
             register u32 ha1 __asm__("$5") = 0x01B00000;
             register u32 ha0 __asm__("$4") = 0x01B10000;
-            register u32 hv1 __asm__("$3");
+            u32 hv1;
             __asm__ volatile("" : "+r"(hv0), "+r"(ha2), "+r"(ha1), "+r"(ha0));
             p0b20 = (u8 *)(hv0 + 0x0B20);
             hv1 = 0x01B00000;
@@ -204,7 +204,6 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             p7a30 = (u8 *)(ha1 + 0x7A30);
             p80a0 = (u8 *)(ha0 - 0x7F60);
             list = (List7B20 *)(hv1 + 0x7B20);
-            __asm__ volatile("" : "+r"(list));
         }
         func_00282060(p0b20, 6, 0x60);
         j = 0;
@@ -234,15 +233,15 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                     func_01B0A318(&msg);
 
                     {
-                        register float f2 __asm__("$f2") = 15.0f;
-                        register u32 hv0_a __asm__("$2") = 0x01B10000;
-                        register float f0 __asm__("$f0") = 1.0f;
+                        float f2 = 15.0f;
+                        u32 hv0_a = 0x01B10000;
+                        float f0 = 1.0f;
                         register u32 v0_8190 __asm__("$2");
                         register float f1 __asm__("$f1");
-                        register u32 hv1 __asm__("$3");
-                        register u32 v1_6a0 __asm__("$3");
+                        u32 hv1;
+                        u32 v1_6a0;
                         register u32 hv0_b __asm__("$2");
-                        register u32 v0_8060 __asm__("$2");
+                        u32 v0_8060;
                         register void *a0p __asm__("$4");
                         __asm__("" : "+f"(f2), "+r"(hv0_a), "+f"(f0));
                         v0_8190 = hv0_a - 0x7E70;
@@ -251,17 +250,14 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         __asm__ volatile("" : "+f"(f1));
                         hv1 = 0x01B00000;
                         __asm__("" : "+r"(hv1));
-                        __asm__("" : "+f"(f2) : "r"(hv1));
                         *(float *)(p7a30 + 0x30) = f2;
                         v1_6a0 = hv1 + 0x06A0;
                         __asm__("" : "+f"(f0) : "r"(v1_6a0), "m"(*(float *)(p7a30 + 0x30)));
                         *(float *)(p7a30 + 0x34) = f0;
                         __asm__ volatile("" : : "m"(*(float *)(p7a30 + 0x34)));
                         a0p = &msg;
-                        __asm__("" : "+r"(a0p));
                         __asm__("" : "+f"(f1) : "r"(a0p));
                         *(float *)(p7a30 + 0x38) = f1;
-                        __asm__("" : "+r"(v0_8190) : "m"(*(float *)(p7a30 + 0x38)));
                         msg.w[3] = v0_8190;
                         hv0_b = 0x01B10000;
                         __asm__("" : "+r"(hv0_b) : "m"(msg.w[3]));
@@ -269,7 +265,6 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         msg.w[0] = (u32)p7910;
                         __asm__ volatile("" : : "m"(msg.w[0]));
                         msg.w[2] = (u32)p7a30;
-                        __asm__ volatile("" : : "m"(msg.w[2]));
                         msg.w[1] = (u32)D_01B00AD8;
                         p7a30 += 0x50;
                         __asm__ volatile("" : : "m"(msg.w[1]));
@@ -295,29 +290,25 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             } else {
                 hv1_a = 0x01B00000;
             }
-            __asm__ volatile("" : "+r"(hv1_a));
 
             {
                 register u32 ha0 __asm__("$4") = 0x01B10000;
-                register u32 d690 __asm__("$6");
-                register u32 ad8 __asm__("$2");
-                register u8 *p90e8 __asm__("$16");
+                u32 d690;
+                u32 ad8;
+                u8 *p90e8;
                 __asm__("" : "+r"(ha0));
                 d690 = *(u32 *)(hv1_a + 0x0690);
-                __asm__ volatile("" : "+r"(d690));
                 ad8 = (u32)D_01B00AD8;
                 p90e8 = (u8 *)(ha0 - 0x6F18);
-                __asm__("" : "+r"(p90e8));
-                __asm__("" : "+r"(ad8));
                 msg.w[1] = ad8;
                 __asm__ volatile("" : : "m"(msg.w[1]));
                 {
                     register u32 ha0_2 __asm__("$4") = 0x01B00000;
-                    register u32 hv0_2 __asm__("$2") = 0x01B10000;
+                    u32 hv0_2 = 0x01B10000;
                     register u32 v1_8b0 __asm__("$3");
-                    register u32 a1c __asm__("$5");
-                    register u32 v0_8190 __asm__("$2");
-                    register void *a0p __asm__("$4");
+                    u32 a1c;
+                    u32 v0_8190;
+                    void *a0p;
                     __asm__("" : "+r"(ha0_2), "+r"(hv0_2));
                     v1_8b0 = ha0_2 + 0x08B0;
                     __asm__ volatile("" : "+r"(v1_8b0));
@@ -351,28 +342,27 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
     }
 
     case 21: {
-        register s32 cnt __asm__("$6");
-        register u8 *p6f0 __asm__("$22");
+        s32 cnt;
+        u8 *p6f0;
         s32 j;
         if (obj->timer >= 15) {
             obj->state = 30;
             break;
         }
         {
-            register u32 hv1 __asm__("$3") = 0x01B00000;
+            u32 hv1 = 0x01B00000;
             register u32 hv0 __asm__("$2") = 0x01B00000;
-            register List7B20 *l0 __asm__("$3");
+            List7B20 *l0;
             __asm__("" : "+r"(hv1), "+r"(hv0));
             l0 = (List7B20 *)(hv1 + 0x7B20);
             p6f0 = (u8 *)(hv0 + 0x06F0);
-            __asm__("" : "+r"(l0));
             cnt = l0->count;
             __asm__ volatile("" : : "r"(cnt));
         }
         j = 0;
         if (cnt > 0) {
             register u32 ha1 __asm__("$5") = 0x01B10000;
-            register float f20 __asm__("$f20") = 1.0f;
+            float f20 = 1.0f;
             u8 *p8db0;
             u32 *p1;
             register u32 *p2 __asm__("$21");
@@ -391,19 +381,19 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         u8 *s1 = s1_tmp = D_01B086C0 + j * 0x150;
                         u8 *s2 = D_01B080A0 + j * 0x50;
                         {
-                            register u32 tmp __asm__("$3") = (u32)D_01B00AD8;
+                            u32 tmp = (u32)D_01B00AD8;
                             p1[1] = tmp;
                         }
                         msg.s.m1[0] = (u32)s0;
                         func_01B0EC58(p1);
 
                         {
-                            register float f0 __asm__("$f0") = 1.3f;
+                            float f0 = 1.3f;
                             register u32 hv1 __asm__("$3");
                             register u32 v1_ad8 __asm__("$3");
-                            register u32 hv0 __asm__("$2");
+                            u32 hv0;
                             register u32 v0_8b0 __asm__("$2");
-                            register void *a0p __asm__("$4");
+                            void *a0p;
                             register u32 hv1_2 __asm__("$3");
                             register u32 v1_880 __asm__("$3");
                             __asm__ volatile("" : "+f"(f0));
@@ -417,7 +407,6 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             __asm__ volatile("" : "+r"(hv0) : "m"(*(float *)(s0 + 0x2C)));
                             msg.s.m2[5] = (u32)s0;
                             v0_8b0 = hv0 + 0x08B0;
-                            __asm__ volatile("" : "+r"(v0_8b0) : "m"(msg.s.m2[5]));
                             p2[1] = v1_ad8;
                             a0p = p2;
                             __asm__ volatile("" : "+r"(a0p) : "m"(p2[1]));
@@ -428,25 +417,22 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             v1_880 = hv1_2 + 0x0880;
                             __asm__ volatile("" : "+r"(v1_880) : "m"(*(float *)(s0 + 0x24)));
                             *(float *)(s0 + 0x28) = f20;
-                            __asm__("" : "+r"(v0_8b0) : "m"(*(float *)(s0 + 0x28)));
                             p2[2] = v0_8b0;
                             __asm__ volatile("" : : "m"(p2[2]));
                             msg.s.m2[3] = (u32)s2;
-                            __asm__("" : "+r"(v1_880) : "m"(msg.s.m2[3]));
                             p2[4] = v1_880;
                             func_01B11668(a0p);
                         }
 
                         {
-                            register u32 d5ba4 __asm__("$5") = D_01B15BA4;
+                            u32 d5ba4 = D_01B15BA4;
                             register u32 k1_a __asm__("$3") = 1;
-                            register void *a0p __asm__("$4");
+                            void *a0p;
                             register u32 hv0 __asm__("$2");
-                            register u32 v0_af8 __asm__("$2");
-                            register u32 hv1 __asm__("$3");
-                            register u32 v1_5b78 __asm__("$3");
-                            register u32 k1_b __asm__("$2");
-                            __asm__("" : "+r"(d5ba4), "+r"(k1_a));
+                            u32 v0_af8;
+                            u32 hv1;
+                            u32 v1_5b78;
+                            u32 k1_b;
                             a0p = p1;
                             __asm__("" : "+r"(a0p) : "r"(d5ba4));
                             s1[0x14C] = (u8)k1_a;
@@ -461,12 +447,10 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             __asm__ volatile("" : "+r"(hv1) : "m"(msg.s.m1[3]));
                             msg.s.m1[0] = (u32)p8db0;
                             v1_5b78 = hv1 + 0x5B78;
-                            __asm__("" : "+r"(v0_af8) : "m"(msg.s.m1[0]));
                             p1[1] = v0_af8;
                             k1_b = 1;
                             __asm__("" : "+r"(v1_5b78), "+r"(k1_b) : "m"(p1[1]));
                             p1[4] = v1_5b78;
-                            __asm__("" : "+r"(k1_b) : "m"(p1[4]));
                             p1[5] = k1_b;
                             func_01B137C8(a0p);
                         }
@@ -474,21 +458,19 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         func_001C5E90(D_01B006F4, *(u32 *)(*(u8 **)(s2 + 0x3C) + 0x54), 0);
                         {
                             register u32 k1_c __asm__("$4") = 1;
-                            register u32 hv0_1 __asm__("$2") = 0x01B00000;
-                            register List7B20 *l1 __asm__("$2");
+                            u32 hv0_1 = 0x01B00000;
+                            List7B20 *l1;
                             __asm__("" : "+r"(k1_c));
                             __asm__("" : "+r"(hv0_1));
                             *p6f0 = (u8)k1_c;
                             l1 = (List7B20 *)(hv0_1 + 0x7B20);
-                            __asm__("" : "+r"(l1));
                             cnt = l1->count;
                         }
                     } else {
                         register u32 hv1_2 __asm__("$3") = 0x01B00000;
-                        register List7B20 *l2 __asm__("$3");
+                        List7B20 *l2;
                         __asm__("" : "+r"(hv1_2));
                         l2 = (List7B20 *)(hv1_2 + 0x7B20);
-                        __asm__("" : "+r"(l2));
                         cnt = l2->count;
                     }
                 }
@@ -497,11 +479,10 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             } while (++j < cnt);
         }
         {
-            register u32 hv0 __asm__("$2") = 0x01B00000;
-            register Data6A0 *p6a0 __asm__("$2");
+            u32 hv0 = 0x01B00000;
+            Data6A0 *p6a0;
             __asm__("" : "+r"(hv0));
             p6a0 = (Data6A0 *)(hv0 + 0x06A0);
-            __asm__("" : "+r"(p6a0));
             if (p6a0->f24 < 0.8f) {
                 float v = p6a0->f24 * 1.2f;
                 p6a0->f24 = v;
@@ -514,13 +495,12 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
     }
 
     case 30: {
-        register u32 ha1 __asm__("$5") = 0x01B00000;
-        register float f1 __asm__("$f1") = 1.0f;
+        u32 ha1 = 0x01B00000;
+        float f1 = 1.0f;
         register Data6A0 *p6a0 __asm__("$3");
-        register s32 st31 __asm__("$4");
+        s32 st31;
         __asm__ volatile("" : "+r"(ha1), "+f"(f1));
         p6a0 = (Data6A0 *)(ha1 + 0x06A0);
-        __asm__ volatile("" : "+r"(p6a0));
         st31 = 31;
         __asm__ volatile("" : "+r"(p6a0), "+r"(st31));
         obj->f1C = (float)p6a0->b03;
@@ -531,9 +511,8 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
 
     case 31:
         ha1 = 0x01B00000;
-        __asm__ volatile("" : "+r"(ha1));
     case31_body: {
-        register Data6A0 *p6a0_31 __asm__("$3");
+        Data6A0 *p6a0_31;
         __asm__ volatile("" : "+r"(ha1));
         p6a0_31 = (Data6A0 *)(ha1 + 0x06A0);
         if (obj->f24 != 0.0f) {

@@ -103,7 +103,7 @@ extern void func_01B15438(void *);
 extern void func_01B16D00(void *);
 void func_01B0C098(OvlCtxC098 *ctx)
 {
-  register OvlObjC098 *obj asm("$18") = ctx->obj;
+  OvlObjC098 *obj = ctx->obj;
   volatile u32 *new_var;
   u32 pad00[4];
   union 
@@ -133,7 +133,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
   {
     case 0:
     {
-      register u8 *p asm("$16");
+      u8 *p;
       s32 i;
       u32 *mp;
       u32 *mp2;
@@ -149,10 +149,8 @@ void func_01B0C098(OvlCtxC098 *ctx)
         register void *a0p asm("$4");
         mp = msg.w;
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
-        asm volatile("" : : "m"(mp[1]));
         asm volatile("" : : "r"(obj->subD0));
         t = 0x10AE;
-        asm volatile("" : "+r"(t));
         *((volatile u32 *) (&msg.w[2])) = id;
         a0p = mp;
         asm volatile("" : "+r"(a0p));
@@ -173,7 +171,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         asm volatile("" : : "m"(mp[1]), "r"(d5));
         asm volatile("" : : "r"(obj->sub170));
         t = 0x10AD;
-        asm volatile("" : "+r"(t));
         *((volatile u32 *) (&msg.w[2])) = id;
         a0p = mp;
         asm volatile("" : "+r"(a0p));
@@ -187,7 +184,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
       }
       {
         register u32 d978 asm("$3");
-        register u32 id asm("$5");
+        u32 id;
         {
           register u32 d5 asm("$5");
           asm volatile("" : "=r"(d5) : "m"(D_01B005A8));
@@ -195,11 +192,10 @@ void func_01B0C098(OvlCtxC098 *ctx)
           asm volatile("" : "+r"(d978) : "r"(d5), "m"(D_01B005A8));
         }
         id = D_01B005A8;
-        asm volatile("" : "+r"(d978), "+r"(id));
         *((volatile u32 *) (&mp[1])) = d978;
         asm volatile("" : : "m"(mp[1]));
         {
-          register void *a0p asm("$4") = mp;
+          void *a0p = mp;
           asm volatile("" : : "r"(obj->sub30));
           asm volatile("" : "+r"(a0p));
           *((volatile u32 *) (&msg.w[2])) = id;
@@ -213,10 +209,10 @@ void func_01B0C098(OvlCtxC098 *ctx)
       }
       p = MsGetBattleList(0xB, &st.count);
       {
-        register void *r5 asm("$5");
+        void *r5;
         register void *r2 asm("$2");
-        register void *r3 asm("$3");
-        register void *r4 asm("$4");
+        void *r3;
+        void *r4;
         r5 = obj->sub270;
         r2 = obj->sub290;
         r3 = obj->sub390;
@@ -266,7 +262,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         r2 = obj->sub240;
         r3 = obj->sub870;
         r4 = obj->subE80;
-        asm("" : "+r"(r5), "+r"(r2), "+r"(r3), "+r"(r4));
         asm volatile("" : "+r"(r4));
         s8_2a0 = obj->sub2A0;
         mp2 = msg.s.w2;
@@ -281,7 +276,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           register s32 r_res = func_001B4E18(*p);
           register s32 r_tid asm("$5") = st.target_id;
-          asm("" : "+r"(r_tid));
           if (r_res == r_tid)
           {
             break;
@@ -292,13 +286,13 @@ void func_01B0C098(OvlCtxC098 *ctx)
       if (st.target_id == 0x10AE)
       {
         register u32 d5 asm("$5");
-        register u32 id asm("$3");
+        u32 id;
         asm volatile("" : "=r"(d5));
         id = *p;
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         asm volatile("" : : "m"(mp[1]), "r"(d5));
         {
-          register void *a0p asm("$4") = mp;
+          void *a0p = mp;
           asm volatile("" : "+r"(a0p));
           *((volatile u32 *) (&msg.w[2])) = id;
           msg.w[0] = (u32) obj->sub170;
@@ -308,17 +302,15 @@ void func_01B0C098(OvlCtxC098 *ctx)
       }
       else
       {
-        register u32 id asm("$3") = *p;
-        register u32 d978 asm("$2");
-        register void *a0p asm("$4");
+        u32 id = *p;
+        u32 d978;
+        void *a0p;
         {
-          register u32 d4 asm("$4");
+          u32 d4;
           asm("" : "=r"(d4));
           d978 = (u32) D_01B00978;
-          asm("" : "+r"(id), "+r"(d978) : "r"(d4));
         }
         a0p = mp;
-        asm volatile("" : "+r"(a0p));
         *((volatile u32 *) (&mp[1])) = d978;
         msg.w[2] = id;
         msg.w[0] = (u32) obj->subD0;
@@ -326,14 +318,13 @@ void func_01B0C098(OvlCtxC098 *ctx)
         func_01B0EFC8(a0p);
       }
       {
-        register float f20 asm("$f20");
-        register float f21 asm("$f21");
-        register u32 t2 asm("$2");
-        register u32 t3 asm("$3");
+        float f20;
+        float f21;
+        u32 t2;
+        u32 t3;
         register u32 t4 asm("$4");
-        register u32 t5 asm("$5");
+        u32 t5;
         t3 = (u32) st.slots[3];
-        asm("" : "+r"(t3));
         asm volatile("" : "=r"(t5));
         asm("" : : "r"(D_01B00978), "r"(t5));
         asm volatile("" : "=r"(t4));
@@ -341,13 +332,9 @@ void func_01B0C098(OvlCtxC098 *ctx)
         asm("" : : "r"(D_01B00750), "r"(t4));
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         f20 = 1.0f;
-        asm volatile("" : "+f"(f20));
         func_01B11D68(mp);
-        asm volatile("");
         f21 = -5.0f;
-        asm volatile("" : "+f"(f21));
         t2 = (u32) st.slots[7];
-        asm("" : "+r"(t2));
         msg.w[0] = (u32) obj->sub30;
         msg.w[1] = t2;
         func_01B0EC10(mp);
@@ -358,7 +345,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t3;
         func_01B12E90(mp);
         t4 = (u32) st.slots[15];
-        asm("" : "+r"(t4));
         msg.w[0] = (u32) obj->sub30;
         *((volatile u32 *) (&msg.w[1])) = t4;
         func_01B0EF58(mp);
@@ -366,7 +352,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = (u32) s8_2a0;
         func_01B11D68(mp);
         t5 = (u32) st.slots[12];
-        asm("" : "+r"(t5));
         msg.w[0] = (u32) obj->sub30;
         msg.w[1] = t5;
         func_01B0E6D0(mp);
@@ -381,14 +366,12 @@ void func_01B0C098(OvlCtxC098 *ctx)
         mp2[2] = (u32) D_01B00750;
         mp2[1] = (u32) D_01B00978;
         func_01B13B48(mp2);
-        asm("" : : "r"(obj->sub30));
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         t2 = (u32) st.slots[13];
         asm("" : "+r"(t2) : "m"(mp[1]));
         msg.w[0] = t2;
         func_01B11D68(mp);
         t3 = (u32) st.slots[18];
-        asm("" : "+r"(t3));
         msg.w[0] = (u32) obj->subD0;
         msg.w[1] = t3;
         new_var = (volatile u32 *) (&msg.w[0]);
@@ -400,7 +383,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t5;
         func_01B12E90(mp);
         t2 = (u32) st.slots[21];
-        asm("" : "+r"(t2));
         msg.w[0] = (u32) obj->subD0;
         msg.w[1] = t2;
         func_01B0EF58(mp);
@@ -410,14 +392,12 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t3;
         func_01B11D68(mp);
         t4 = (u32) st.slots[5];
-        asm("" : "+r"(t4));
         msg.w[0] = (u32) obj->subD0;
         *((volatile u32 *) (&msg.w[1])) = t4;
         func_01B0E6D0(mp);
         t5 = (u32) st.slots[19];
-        asm volatile("" : "+r"(t5));
         {
-          register void *a0p asm("$4") = mp;
+          void *a0p = mp;
           asm volatile("" : "+r"(a0p));
           *new_var = t5;
           *((volatile u32 *) (&mp[2])) = (u32) D_01B00750;
@@ -426,7 +406,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
           t2 = (u32) st.slots[13];
           t3 = (u32) st.slots[17];
           t5 = (u32) st.slots[1];
-          asm("" : "+r"(t2), "+r"(t3), "+r"(t5));
           msg.w[3] = t2;
           msg.w[4] = t3;
           msg.w[5] = t5;
@@ -438,7 +417,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t2;
         func_01B11D68(mp);
         t3 = (u32) st.slots[0];
-        asm("" : "+r"(t3));
         msg.w[0] = (u32) obj->sub170;
         msg.w[1] = t3;
         func_01B0EC10(mp);
@@ -449,7 +427,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t5;
         func_01B12E90(mp);
         t2 = (u32) st.slots[2];
-        asm("" : "+r"(t2));
         msg.w[0] = (u32) obj->sub170;
         msg.w[1] = t2;
         func_01B0EF58(mp);
@@ -459,14 +436,12 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t3;
         func_01B11D68(mp);
         t4 = (u32) st.slots[10];
-        asm("" : "+r"(t4));
         msg.w[0] = (u32) obj->sub170;
         *((volatile u32 *) (&msg.w[1])) = t4;
         func_01B0E6D0(mp);
         t5 = (u32) st.slots[8];
-        asm volatile("" : "+r"(t5));
         {
-          register void *a0p asm("$4") = mp;
+          void *a0p = mp;
           asm volatile("" : "+r"(a0p));
           *new_var = t5;
           *((volatile u32 *) (&mp[2])) = (u32) D_01B00750;
@@ -475,7 +450,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
           t2 = (u32) st.slots[20];
           t3 = (u32) st.slots[23];
           t5 = (u32) st.slots[6];
-          asm("" : "+r"(t2), "+r"(t3), "+r"(t5));
           msg.w[3] = t2;
           msg.w[4] = t3;
           msg.w[5] = t5;
@@ -489,9 +463,8 @@ void func_01B0C098(OvlCtxC098 *ctx)
         msg.w[0] = t2;
         func_01B11D68(mp);
         {
-          register float f12 asm("$f0") = 12.0f;
-          register void *a0p asm("$4");
-          asm volatile("" : "+f"(f12));
+          float f12 = 12.0f;
+          void *a0p;
           a0p = mp;
           asm volatile("" : "+r"(a0p));
           *((volatile float *) (&obj->f234)) = f21;
@@ -505,47 +478,41 @@ void func_01B0C098(OvlCtxC098 *ctx)
           func_01B11D68(a0p);
         }
         {
-          register void *a0_9 asm("$4") = st.slots[9];
-          register void *a1_d asm("$5") = obj->subD0;
-          register s32 a2_z asm("$6");
-          register void *a3_16 asm("$7");
-          register void *t0_19 asm("$8");
-          register float fm12 asm("$f0");
+          void *a0_9 = st.slots[9];
+          void *a1_d = obj->subD0;
+          s32 a2_z;
+          void *a3_16;
+          void *t0_19;
+          float fm12;
           asm volatile("" : "+r"(a0_9), "+r"(a1_d));
           *((volatile float *) (&obj->f264)) = f21;
           a2_z = 0;
           asm volatile("" : "+r"(a2_z));
           *((volatile float *) (&obj->f26C)) = f20;
           fm12 = -12.0f;
-          asm volatile("" : "+f"(fm12));
           a3_16 = st.slots[16];
-          asm volatile("" : "+r"(a3_16));
           *((volatile u32 *) (&obj->f268)) = 0;
           t0_19 = st.slots[19];
           asm volatile("" : "+r"(t0_19));
           asm("" : : "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0));
-          asm("" : : "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0), "r"(obj->subD0));
           obj->f260 = fm12;
           func_01B0B430(a0_9, a1_d, a2_z, a3_16, t0_19);
         }
         {
-          register u32 rv0 asm("$2") = func_01B0B430(st.slots[14], obj->sub170, 1, st.slots[22], st.slots[8]);
-          register void *a0p asm("$4");
+          u32 rv0 = func_01B0B430(st.slots[14], obj->sub170, 1, st.slots[22], st.slots[8]);
+          void *a0p;
           t3 = D_01B004D8;
           asm("" : "=r"(t4) : "r"(rv0));
           t2 = (u32) D_01B006C0;
           asm volatile("" : "+r"(t3), "+r"(t2) : "r"(t4));
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
-          asm volatile("" : : "m"(mp[1]));
           {
             register u32 p9e asm("$16") = 0x9e74;
             asm volatile("" : "+r"(p9e));
             p9e = (u32) (((u8 *) obj) + p9e);
-            asm volatile("" : "+r"(p9e));
             a0p = mp;
             asm volatile("" : "+r"(a0p));
             t5 = (u32) st.slots[4];
-            asm volatile("" : "+r"(t5));
             *((volatile u32 *) (&msg.w[2])) = t5;
             *((volatile u32 *) (&mp[3])) = t2;
             *((volatile u32 *) (&msg.w[4])) = t3;
@@ -575,34 +542,27 @@ void func_01B0C098(OvlCtxC098 *ctx)
       msg.w[0] = (u32) obj->sub810;
       func_01B0CB98(mp);
       {
-        register float fz asm("$f1") = 0.0f;
-        register void *a0p asm("$4");
-        register float f255 asm("$f0");
+        float fz = 0.0f;
+        void *a0p;
+        float f255;
         register float f64 asm("$f2");
         register float f05 asm("$f3");
-        asm volatile("" : "+f"(fz));
         a0p = mp;
         f255 = 255.0f;
         f64 = 64.0f;
         asm volatile("" : "+r"(a0p), "+f"(f255), "+f"(f64));
         obj->f830 = f255;
-        asm volatile("" : : "m"(obj->f830));
         obj->f83C = f64;
         asm volatile("" : : "m"(obj->f83C));
         obj->f84C = fz;
-        asm volatile("" : : "m"(obj->f84C));
         obj->f838 = f255;
         asm volatile("" : : "m"(obj->f838));
         obj->f834 = f255;
-        asm volatile("" : : "m"(obj->f834));
         obj->f848 = fz;
-        asm volatile("" : : "m"(obj->f848));
         obj->f844 = fz;
         asm volatile("" : : "m"(obj->f844));
         obj->f840 = fz;
-        asm volatile("" : : "m"(obj->f840));
         f05 = 0.05f;
-        asm volatile("" : "+f"(f05));
         msg.w[0] = (u32) obj->sub810;
         ((float *) mp)[1] = f05;
         asm volatile("" : : "m"(((float *) mp)[1]));
@@ -652,7 +612,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
       register u32 v1_888 asm("$3") = obj->w888;
       register u32 flags asm("$17");
       register u32 v0_tmp asm("$2") = obj->w14A8;
-      register u32 a0_e98 asm("$4");
+      u32 a0_e98;
       register u32 v1_58f8 asm("$3");
       flags = v1_888 & 0x4E20;
       v0_tmp = flags & v0_tmp;

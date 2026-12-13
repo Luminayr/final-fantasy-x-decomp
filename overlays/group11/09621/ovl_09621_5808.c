@@ -220,7 +220,7 @@ again:
         p->attach.init.parent = D_01B00BD0;
         func_01B116C0(p);
         {
-            register void *comp __asm__("$2");
+            void *comp;
             register s32 ang1 __asm__("$3");
             sc910 = D_01B00910;
             
@@ -284,20 +284,20 @@ again:
     }
     case 100: {
         {
-            register float f3 __asm__("$f3");
-            register float f5 __asm__("$f5");
-            register s32 a2v __asm__("$6");
-            register float f4 __asm__("$f4");
-            register Blur *b __asm__("$2");
-            register float f2 __asm__("$f2");
+            float f3;
+            float f5;
+            s32 a2v;
+            float f4;
+            Blur *b;
+            float f2;
             register float f1 __asm__("$f1");
             register s32 a1v __asm__("$5");
             register float f0 __asm__("$f0");
             register void *a3v __asm__("$7");
-            register float f8 __asm__("$f8");
+            float f8;
             register Args *p100 __asm__("$3");
-            register float f7 __asm__("$f7");
-            register Args *a0p __asm__("$4");
+            float f7;
+            Args *a0p;
             register float f6 __asm__("$f6");
             register float f9 __asm__("$f9");
             register float f10 __asm__("$f10");
@@ -416,14 +416,14 @@ again:
         func_01B0BFE0(&a.word);
         func_00118058(0);
         {
-            register u32 st __asm__("$3") = w->stage;
+            u32 st = w->stage;
             register s32 a0v __asm__("$2") = -0x400;
-            register float f5 __asm__("$f3") = 5.0f;
-            register s32 dly __asm__("$4") = 180;
+            float f5 = 5.0f;
+            s32 dly = 180;
             register float fm30 __asm__("$f2") = -30.0f;
-            register float fm3 __asm__("$f1");
+            float fm3;
             register float fm20 __asm__("$f4");
-            register float fm80 __asm__("$f0");
+            float fm80;
             __asm__("" : "+r"(st), "+r"(a0v), "+f"(f5), "+r"(dly) : : "memory");
             __asm__("" : "+f"(fm30) : : "memory");
             st++;
@@ -479,9 +479,9 @@ again:
         a.depth.mode = 0;
         func_01B0C1C0(p);
         {
-            register float f60 __asm__("$f0");
+            float f60;
             register Blur *b __asm__("$2");
-            register Args *a0p __asm__("$4");
+            Args *a0p;
             f60 = 60.0f;
             b = &D_01B00C60;
             a.fade.mode = 0;
@@ -499,11 +499,11 @@ again:
         }
         func_002DD0B0(w->focus.value, D_01B00CF0);
         {
-            register float f2 __asm__("$f2") = 50.0f;
+            float f2 = 50.0f;
             s32 a0 = -0x2400;
-            register float f1 __asm__("$f1") = -50.0f;
-            register float f0 __asm__("$f0") = 500.0f;
-            register Args *a0p __asm__("$4");
+            float f1 = -50.0f;
+            float f0 = 500.0f;
+            Args *a0p;
             __asm__("" : "+f"(f2), "+r"(a0), "+f"(f1), "+f"(f0) : : "memory");
             *(volatile s32 *)&w->cameraRotation.angles[1] = 0;
             __asm__("" : "=r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[0]) : "m"(w->cameraRotation.angles[1]));
@@ -551,10 +551,10 @@ again:
         if (w->delay <= 0) {
             Args *p = &a;
             {
-                register float f4 __asm__("$f1") = 4.0f;
+                float f4 = 4.0f;
                 register float f8 __asm__("$f0") = 8.0f;
-                register void *tgt_p __asm__("$3");
-                register float f1 __asm__("$f1");
+                void *tgt_p;
+                float f1;
                 register float f35 __asm__("$f0");
                 *(volatile float *)&p->pulse.initialY = f4;
                 *(volatile float *)&p->pulse.finalY = f8;
@@ -589,9 +589,9 @@ again:
             Args *p = &a;
             {
                 register float f1 __asm__("$f0") = 1.0f;
-                register float f4 __asm__("$f2") = 4.0f;
+                float f4 = 4.0f;
                 register float f8 __asm__("$f1") = 8.0f;
-                register void *tgt_p __asm__("$3");
+                void *tgt_p;
                 register float f30 __asm__("$f0");
                 __asm__("" : "+f"(f1), "+f"(f4), "+f"(f8) : : "memory");
                 *(volatile float *)&p->pulse.initialGain = f1;
@@ -636,16 +636,16 @@ again:
         a.depth.mode = 0;
         func_01B0C1C0(p);
         {
-            register struct Oef2Hdr *res __asm__("$8");
-            register u8 *par __asm__("$6");
+            struct Oef2Hdr *res;
+            u8 *par;
             register u32 st __asm__("$3");
-            register u8 *srcp __asm__("$5");
-            register float z __asm__("$f0");
-            register u8 *tgtp __asm__("$2");
-            register float fm250 __asm__("$f2");
+            u8 *srcp;
+            float z;
+            u8 *tgtp;
+            float fm250;
             register s32 ang __asm__("$7");
-            register float fm50 __asm__("$f3");
-            register float fm3 __asm__("$f1");
+            float fm50;
+            float fm3;
             register s32 dly __asm__("$4");
             register s32 idx __asm__("$3");
             w->focus.value[0] = 0.0f;
@@ -713,7 +713,7 @@ again:
         if (w->delay <= 0) {
             register float f600 __asm__("$f1") = 600.0f;
             register void *cam __asm__("$2") = &w->camera;
-            register float f95 __asm__("$f0") = 0.95f;
+            float f95 = 0.95f;
             register Args *p __asm__("$3") = &a;
             a.depth.object = cam;
             p->depth.depth = f600;
@@ -777,7 +777,7 @@ again:
         w->target.offset[2] -= -280.0f;
         { register void *d900 __asm__("$5") = D_01B00900; p = &a; { float *o = a.center.origin; __asm__("" : "+r"(o) : "r"(p), "r"(d900)); func_002DD0B0(o, d900); } }
         {
-            register float f1 __asm__("$f0") = 1.0f;
+            float f1 = 1.0f;
             __asm__("" : "+f"(f1) : : "memory");
             a.center.sum[0] = 0.0f;
             a.center.sum[1] = 0.0f;
@@ -841,12 +841,12 @@ again:
         p->fade.colorRate = 1.0f;
         func_01B0A6C8(p);
         {
-            register s32 a1v __asm__("$3");
-            register float fm80 __asm__("$f2");
+            s32 a1v;
+            float fm80;
             register s32 a2v __asm__("$2");
             register float z __asm__("$f0");
             register float fm200 __asm__("$f1");
-            register void *act __asm__("$5");
+            void *act;
             register Args *a0p __asm__("$4");
             *(volatile float *)&w->focus.value[0] = 0.0f;
             a1v = 0x3600;
