@@ -1132,12 +1132,15 @@ retry:
     case 92:
         if (s->timer >= 32) {
             s32 i;
+            /* DEBT(REG): Keep the shared scale node in s4 across both animation starts. */
             register Node30 *p4f40 asm("$20") = &D_01B04DC0[8];
             const s32 *joint;
             MsgU *command = &m60.h;
             {
                 VectorNodeInit *message = &m60.h.vectorNode;
                 message->object = p4f40;
+                /* DEBT(ORDER): Prepare the parent address before the first vector call. */
+                asm("" : : "r"(&D_01B00F70));
                 message->parent = &D_01B00F70;
                 func_01B16A10(message);
             }
@@ -1149,17 +1152,19 @@ retry:
             for (i = 0; i < 2; ) {
                 Node30 *pn = p4f40 + 4 + i;
                 AnimationNodeInit *init = &m60.h.particle;
+                /* DEBT(REG): Retain the output vector in s3 across the joint query. */
+                register float *vec asm("$19") = pn->vector;
                 i++;
                 m60.h.vectorNode.object = pn;
                 command->vectorNode.parent = &D_01B00F70;
                 func_01B16A10(command);
                 m60.h.w1.p0 = p4b90;
-                command->w1.w4 = *joint++;
-                m60.h.w1.p8 = pn->vector;
+                m60.h.w1.w4 = *joint++;
+                m60.h.w1.p8 = vec;
                 func_01B12AB0(command);
-                pn->vector[3] = 1.0f;
+                vec[3] = 1.0f;
                 {
-                    TransformLinkMessage *link = &m60.h.link;
+                    TransformLinkMessage *link = &command->link;
                     link->object = &D_01B05210[7 + i];
                     link->parent = &D_01B00F70;
                     link->source = D_01B00D30;

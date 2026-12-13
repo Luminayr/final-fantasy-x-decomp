@@ -209,20 +209,27 @@ def check_pair(raw, linked, size):
     vector_w = (BASE + 0x502c, BASE + 0x505c)
     scale = BASE + 0x4f40
     scale_words = tuple(scale + 0x20 + 4 * i for i in range(4))
+    state_words = tuple(BASE + 0x5c90 + 0x150 * i + 0x14c for i in range(2))
+    sentinels = (0x12345678, 0xabcdef98)
     for timer in (31, 32, 33):
         traces = []
         for blob, count in ((raw, 6312), (linked, size)):
             scene = bytearray(blob)
             # Exercise the runtime program pointer independently of the static animation data.
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
+            for address, word in zip(state_words, sentinels):
+                offset = address - BASE
+                scene[offset:offset + 4] = word.to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 92, timer, entry=BASE + 0xd248,
-                                            signals=(), widths=widths, observed_words=scale_words + vector_w))
+                                            signals=(), widths=widths, observed_words=state_words + scale_words + vector_w))
         assert traces[0] == traces[1], timer
         events, (state, _, ticks), *_ = traces[0]
         if timer < 32:
+            assert traces[0][-8:-6] == sentinels
             assert not events and (state, ticks) == (92, 32)
             continue
         assert (state, ticks) == (93, 1)
+        assert traces[0][-8:-6] == tuple((word & 0xffffff00) | 1 for word in sentinels)
         assert traces[0][-2:] == (dispatch['bits'](1.0),) * 2
         assert traces[0][-6:-2] == tuple(dispatch['bits'](v) for v in (1.0, 1.0, 1.0, 0.05))
         assert len(events) == 9
