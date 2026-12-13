@@ -23,8 +23,8 @@ def main():
     initial = {0x11b20: 4, 0x148c0: 2, 0x149f0: 3, 0xde30: 3, 0x18650: 5,
                0x15a48: 3, 0xfb08: 4, 0xf7f8: 7, 0xdc20: 3, 0xafe8: 0,
                0x19500: 6, 0x194c8: 2}
-    # First transform tail through the first resource and into the state 11 transform.
-    start, stop = 0xc000 + 213 * 4, 0xc000 + 440 * 4
+    # First transform tail through the state 11 transform and state 12 bone lookup.
+    start, stop = 0xc000 + 213 * 4, 0xc000 + 514 * 4
     assert raw[start:stop] == linked[start:stop]
     for summon in (255, 0, 7):
         traces = [dispatch['trace'](blob, length, 0, 0, summon, entry=ENTRY,
@@ -46,12 +46,8 @@ def main():
     print("Verified initial characters, transforms, linked effects and resource 0 for three summoners")
     setup = {0x10498: 2, 0x10690: 3, 0x15578: 2, 0x16d98: 6,
              0x19dc0: 1, 0x19d70: 6, 0x19500: 6, 0x194c8: 2}
-    # State 22 transform tail, state 32 fade and transform, programs 2 and 9,
-    # resource 1, countdown and the beginning of the state 40 transform.
-    start, stop = 0xc000 + 656 * 4, 0xc000 + 897 * 4
-    assert raw[start:stop] == linked[start:stop]
-    # State 40 transform tail through state 51 resource setup, shutdown and return.
-    start = 0xc000 + 898 * 4
+    # From the state 13 program stores through the final return.
+    start = 0xc000 + 594 * 4
     assert size == 6032
     assert raw[start:0xc000 + size] == linked[start:0xc000 + size]
     programs = 0x880800
@@ -118,17 +114,11 @@ def main():
         else:
             assert not events and counters == (53, 0, 5)
     print("Verified four slot 4 release flag combinations")
-    # End of the state 11 transform through the state 12 bone lookup.
-    start = 0xc000 + 441 * 4
-    assert raw[start:start + 292] == linked[start:start + 292]
     # State 12 transform arguments through the state 13 position address setup.
     start, stop = 0xc000 + 520 * 4, 0xc000 + 581 * 4
     assert raw[start:stop] == linked[start:stop]
     # State 13 rotation address completion, position store and transform call.
     start, stop = 0xc000 + 585 * 4, 0xc000 + 591 * 4
-    assert raw[start:stop] == linked[start:stop]
-    # State 13 parent and program stores through the start of the state 22 transform.
-    start, stop = 0xc000 + 594 * 4, 0xc000 + 655 * 4
     assert raw[start:stop] == linked[start:stop]
     setup[0x11618] = 3
     for state, timer, program in ((11, 24, None), (11, 25, 5), (12, 52, None),

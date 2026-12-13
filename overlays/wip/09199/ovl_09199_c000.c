@@ -411,11 +411,13 @@ retry:
                 p7270->v.y = 1.0f;
                 p7270->v.z = 1.0f;
                 *(volatile float *)&p7270->v.w = 0.08000000566244125f;
-                m50.transform.parent = &D_01B00CF0;
-                *(void *volatile *)&m50.transform.position = p7130;
+                /* DEBT(ORDER): Use the typed ring parent at offset 4 and separate
+                   transform stores to keep the parent after the Z and W writes. */
+                ((P6LinkArg *)m)->ringParent = &D_01B00CF0;
+                *(void *volatile *)&((ComponentTransformInit *)&m50)->position = p7130;
                 rotation = D_01B07750;
-                m50.transform.rotation = rotation;
-                m50.transform.scale = p7270;
+                ((ComponentTransformInit *)&m50)->rotation = rotation;
+                ((ComponentTransformInit *)&m50)->scale = p7270;
             }
             func_01B16D98(&m->transform);
             setup_animation(&m50, m, p8cb0, p77b0, 5);
@@ -542,10 +544,11 @@ retry:
             p72a0->v.y = 1.0f;
             p72a0->v.z = 1.0f;
             p72a0->v.w = 0.03f;
-            m50.transform.parent = parent;
-            m50.transform.position = p7130;
-            m50.transform.rotation = rotationBase;
-            m50.transform.scale = p72a0;
+            /* DEBT(ORDER): As in state 11, store the ring parent after Z and W. */
+            ((P6LinkArg *)m)->ringParent = parent;
+            ((ComponentTransformInit *)&m50)->position = p7130;
+            ((ComponentTransformInit *)&m50)->rotation = rotationBase;
+            ((ComponentTransformInit *)&m50)->scale = p72a0;
             func_01B16D98(&m->transform);
             setup_animation(&m50, m, p8db0, p7900, 7);
             func_01B19D70(&m->animation);
@@ -680,10 +683,11 @@ retry:
         p73f0->v.w = 0.12f;
         m50.transform.object = p7e40;
         m->transform.componentData = &D_01B00AB0;
-        m50.transform.parent = &D_01B00CF0;
-        m50.transform.position = p6df0;
-        m50.transform.rotation = rotationBase;
-        m50.transform.scale = p73f0;
+        /* DEBT(ORDER): As in state 11, store the ring parent after Z and W. */
+        ((P6LinkArg *)m)->ringParent = &D_01B00CF0;
+        ((ComponentTransformInit *)&m50)->position = p6df0;
+        ((ComponentTransformInit *)&m50)->rotation = rotationBase;
+        ((ComponentTransformInit *)&m50)->scale = p73f0;
         func_01B16D98(&m->transform);
         setup_animation(&m50, m, p91b0, p7e40, 3);
         func_01B19D70(&m->animation);
