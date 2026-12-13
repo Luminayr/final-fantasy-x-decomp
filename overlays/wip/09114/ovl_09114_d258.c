@@ -1502,8 +1502,8 @@ retry:
             message->data = data;
             message->index = program;
             sourceNode->position = p4cd0;
-            scale->v.x = 1.0f;
             scale->v.y = 1.0f;
+            scale->v.x = 1.0f;
             m60.particle.transform = sourceNode;
             func_01B1C790(message);
             {
