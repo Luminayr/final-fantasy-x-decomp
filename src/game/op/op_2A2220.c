@@ -669,8 +669,6 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
     return p;
 }
 
-void Ch_ClutCreate(Chr *chr);
-void *func_001175D8(Chr *chr, int idx, int *n);
 void op_free(void *heap, void *p);
 #define HEAP(o) (*(void **)((u8 *)(o) + 0x3A8))
 
@@ -763,7 +761,6 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
     return p;
 }
 
-void *Ch_TextureGetImagePtr(Chr *chr, int idx, int *w, int *h);
 
 /* DEBT(CAST): script stream read as s16 words, raw byte offsets */
 s16 *opu_texture_load(AnimCtx *o, s16 *p)
@@ -1148,7 +1145,7 @@ void op_chara_hsv(Chr *chr, T6_PackBuf *buf, int a, int b, int c, int d)
         for (i = 0; i < n; i++) {
             len = buf->len[i];
             if (len != 0) {
-                src = op_hsv_to_rgba(Ch_ClutGetPtr((int)chr, i), src, len, a, b, c, d); /* DEBT(TYPE): funcs.h takes s32 */
+                src = op_hsv_to_rgba(Ch_ClutGetPtr(chr, i), src, len, a, b, c, d);
             }
         }
     }

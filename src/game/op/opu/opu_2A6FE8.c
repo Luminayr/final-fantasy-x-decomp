@@ -3166,10 +3166,6 @@ extern char D_00575960[];
 extern char D_00575988[];
 extern char D_005759A0[];
 extern char D_005759C8[];
-int Ch_TextureGetNbImage(Chr *chr);
-void *Ch_TextureGetImagePtr(Chr *chr, int i, int *w, int *h);
-int func_00117580(Chr *chr);
-void *func_001175D8(Chr *chr, int i, int *nb);
 
 s16 *opu_file(void *a0, s16 *p)
 {
