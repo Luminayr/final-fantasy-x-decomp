@@ -657,7 +657,12 @@ dispatch:
     case 0x15:
         frame = object->stateFrames;
         if (frame >= 0xF) {
-            D_01B0BC50.state = 0x96;
+            /* DEBT(REG): Form the controller address in a0 before loading its signal. */
+            register CompanionController *dst asm("$4") = &D_01B0BC50;
+            /* DEBT(REG): Hold the new controller state in v1 until the store. */
+            register int signal asm("$3") = 0x96;
+
+            dst->state = signal;
             goto advanceState;
         }
         break;
