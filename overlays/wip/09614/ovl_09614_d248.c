@@ -1279,18 +1279,24 @@ retry:
             struct Oef2Hdr *resource;
             /* DEBT(REG): Keep the source component in a1 while preparing the target. */
             register ComponentTransformNode *component asm("$5");
-            int index;
+            /* DEBT(REG): Keep the resource index in a2 while a3 holds the header. */
+            register int index asm("$6");
+            /* DEBT(REG): Use v1 for the target while v0 supplies the parent. */
+            register void *target asm("$3");
             command = &m60.h;
             node = &D_01B0AB50[5];
             resource = D_01B00960;
-            component = &D_01B05210[0];
-            index = 5;
-            /* DEBT(ORDER): Prepare the command pointer and load the header before the source store. */
+            /* DEBT(ORDER): Prepare the command and load the header before setting up the links. */
             asm("" : "+r"(command) : "r"(resource));
-            ((ResourceNodeInit *)command)->source = component;
+            component = &D_01B05210[0];
+            target = D_01B00CA0;
             ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+            /* DEBT(ORDER): Keep the source in a1 through the parent store. */
+            asm("" : "+r"(component) : "r"(command));
+            index = 5;
+            ((ResourceNodeInit *)&m60.h)->source = component;
+            ((ResourceNodeInit *)command)->target = target;
             ((ResourceNodeInit *)&m60.h)->resource = resource;
-            ((ResourceNodeInit *)command)->target = D_01B00CA0;
             ((ResourceNodeInit *)command)->index = index;
             ((ResourceNodeInit *)&m60.h)->object = node;
             func_01B1A998(&command->a9);

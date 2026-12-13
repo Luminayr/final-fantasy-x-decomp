@@ -605,6 +605,9 @@ def check_09614():
     check_shutdown(raw, linked, size)
     check_animation_restart(raw, linked, size)
     widths = {0xf720: 6, 0x11b78: 3, 0x1a998: 6, 0x1a960: 2, 0x1b208: 6}
+    # State 93 index, target and header stores through the start of state 94.
+    start, stop = 0xd248 + 1365 * 4, 0xd248 + 1404 * 4
+    assert raw[start:stop] == linked[start:stop]
     for state, threshold, index in ((93, 53, 5), (94, 60, 4), (102, 12, 3)):
         signals = (0x5350, 0x4d04, 0x4e10, 0x4e14, 0x4e18, 0x4e1c) if state == 94 else ()
         for timer in (threshold - 1, threshold, threshold + 1):
