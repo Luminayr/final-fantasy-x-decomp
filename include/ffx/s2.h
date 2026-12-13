@@ -146,8 +146,33 @@ extern void func_001A4E40(void *p);
 extern void func_0019A578(void *p);
 extern void func_001A4B60(void);
 extern void func_001A4F20(void);
-struct R2Ptr20;
-extern void func_001A4B10(struct R2Ptr20 *o);
+typedef struct RcfxSpring {
+    u32 id;
+    void (*dtor)(void *);
+    int w08;
+    int w0C;
+    void (*fn10)(void);
+    void (*fn14)();
+    int w18;
+    int count;      /* 0x1C */
+    s32 *pairs;     /* 0x20: count index pairs */
+    float *rest;    /* 0x24: count rest lengths */
+    float k;        /* 0x28 */
+    float damp;     /* 0x2C */
+} RcfxSpring; /* 0x30 bytes (func_001A4A38); DEBT(NAME) */
+extern void func_001A4B10(RcfxSpring *o);
+typedef struct RcfxGravity {
+    u32 id;
+    void (*dtor)(void *);
+    int w08;
+    int w0C;
+    int w10;
+    void (*fn14)(u8 *obj, u8 *desc);
+    int w18;
+    u8 pad1C[4];
+    float f20, f24, f28, f2C;
+} RcfxGravity; /* 0x30 bytes (rcfxGravityNew); DEBT(NAME) */
+void func_001A55A8(u8 *obj, u8 *desc);
 extern void func_001A4EA0(S2Four *p);
 extern char D_0056DB98[], D_0056DBD0[];
 struct R2Vt2;
