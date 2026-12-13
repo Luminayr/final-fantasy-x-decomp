@@ -1198,10 +1198,12 @@ retry:
             resource = D_01B00960;
             component = &D_01B05210[0];
             index = 5;
-            ((ResourceNodeInit *)command)->parent = &D_01B00F70;
+            /* DEBT(ORDER): Prepare the command pointer and load the header before the source store. */
+            asm("" : "+r"(command) : "r"(resource));
             ((ResourceNodeInit *)command)->source = component;
-            ((ResourceNodeInit *)command)->target = D_01B00CA0;
+            ((ResourceNodeInit *)command)->parent = &D_01B00F70;
             ((ResourceNodeInit *)&m60.h)->resource = resource;
+            ((ResourceNodeInit *)command)->target = D_01B00CA0;
             ((ResourceNodeInit *)command)->index = index;
             ((ResourceNodeInit *)&m60.h)->object = node;
             func_01B1A998(&command->a9);
