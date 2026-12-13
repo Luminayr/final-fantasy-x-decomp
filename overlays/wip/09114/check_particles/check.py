@@ -51,9 +51,16 @@ if __name__ == '__main__':
         (node, (0x4df0, 0xf70)),
         (component, (0x5210, 0xf70, 0xd30, 0x4dc0, 0x5120, 0x4df0)),
     ]
+    # Distinct coordinates expose swapped Y and Z loads or offsets in state 12.
+    translation = tuple(BASE + 0x4cb0 + i * 4 for i in range(3))
+    position = tuple(BASE + 0x4f90 + i * 4 for i in range(4))
+    initial = dict(zip(translation, struct.unpack('<3I', struct.pack('<3f', 7, -3, 12))))
+    initial.update(dict.fromkeys(position, 0xdeadbeef))
+    expected_position = struct.unpack('<4I', struct.pack('<4f', 7, 2, 57, 1))
     for ready in (False, True):
-        a = trace_state(orig, 12, 0, 8224, ready, widths)
-        b = trace_state(ours, 12, 0, len(linked), ready, widths)
+        a = trace_state(orig, 12, 0, 8224, ready, widths, initial, position)
+        b = trace_state(ours, 12, 0, len(linked), ready, widths, initial, position)
+        assert a[-1] == (expected_position if ready else (0xdeadbeef,) * 4), a[-1]
         assert a == b, (ready, a, b)
         setup = [(fn, tuple(x - BASE for x in args)) for fn, _, args in a[0]]
         assert setup == (expected_setup if ready else []), setup

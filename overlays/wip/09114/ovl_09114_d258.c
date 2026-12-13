@@ -367,14 +367,14 @@ void ovl_09114_d258(ArgD258 *update)
         return;
     }
 
-    p5600 = &D_01B05210[3];
-    p5f30 = p5600 + 7;
     p4a30 = &D_01B04A30;
     p4f70 = &D_01B04DC0[9];
-    s8 = update->obj;
     p5090 = p4f70 + 6;
-    p62d0 = &D_01B061D0[1];
     p50c0 = p4f70 + 7;
+    p5600 = &D_01B05210[3];
+    p5f30 = p5600 + 7;
+    s8 = update->obj;
+    p62d0 = &D_01B061D0[1];
     p50f0 = p4f70 + 8;
     p44f0 = D_01B044F0;
     slot7 = &D_01B061D0[7];
@@ -469,11 +469,13 @@ retry:
             ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
             rot = &D_01B051B0;
+            /* DEBT(ORDER): Keep the rotation pointer live while scheduling the translation loads. */
+            asm("" : "+r"(rot));
             pos->v.w = 1.0f;
             t23 = pos + 1;
-            pos->v.y = c80->translation[1] + 5.0f;
             t20 = pos - 9;
             pos->v.z = c80->translation[2] + 45.0f;
+            pos->v.y = c80->translation[1] + 5.0f;
             pos->v.x = c80->translation[0];
             t17 = pos - 8;
             ((Msg_m70 *)&m60)->p0 = rot;
