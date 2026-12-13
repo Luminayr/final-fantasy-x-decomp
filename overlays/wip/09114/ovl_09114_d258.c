@@ -398,8 +398,7 @@ retry:
         ((SceneTranslationInit *)&m60)->object = t = &D_01B04C80[0];
         func_01B18468(&m->translation);
         {
-            /* DEBT(REG): Keep Y in f1 while f0 supplies the earlier Z store. */
-            register float y asm("$f1") = -50.0f;
+            float y = -50.0f;
             t->translation[2] = 70.0f;
             t->translation[1] = y;
         }
@@ -595,7 +594,7 @@ retry:
                 m->component.componentData = data;
                 ((volatile ComponentTransformInit *)&m60)->position = pos;
                 ((volatile ComponentTransformInit *)&m60)->rotation = angles;
-                ((volatile ComponentTransformInit *)&m60)->scale = scale;
+                m60.component.scale = scale;
                 *(volatile float *)&scale->v.z = 1.0f;
                 *(volatile float *)&scale->v.y = 1.0f;
                 m->component.parent = &D_01B00F70;
@@ -858,9 +857,8 @@ retry:
                 eb50 = D_01B1EB50;
                 m60.particle.resource = programs;
                 m->particle.index = index;
-                /* DEBT(ORDER): Activate the transform before storing the particle pointer. */
-                *(volatile u8 *)&xf->state = 1;
-                *(AnimationNode *volatile *)&m60.particle.object = particle;
+                xf->state = 1;
+                m60.particle.object = particle;
                 m->particle.parent = &D_01B00FB0;
                 m60.particle.transform = xf;
                 m->particle.data = eb50;
@@ -1106,8 +1104,8 @@ retry:
                 m60.resource.target = target;
                 message->parent = &D_01B00F70;
                 message->source = &D_01B00D30;
-                /* DEBT(ORDER): Store the header through the stack slot before the index. */
-                *(struct Oef2Hdr *volatile *)&m60.resource.resource = D_01B00960;
+                /* DEBT(ORDER): Use the message base so the header store stays before the index. */
+                ((ResourceNodeInit *)&m60)->resource = D_01B00960;
                 message->index = index;
                 message->object = effect;
                 func_01B1BF20(message);
@@ -1151,14 +1149,12 @@ retry:
                 {
                     /* DEBT(REG): Keep the slot 7 program index in v0 for the delay-slot store. */
                     register int index asm("$2");
-                    /* DEBT(REG): Hold the program table in a2 while preparing slot 7. */
-                    register AnimationPrograms *programs asm("$6") = D_01B1EB7C;
+                    AnimationPrograms *programs = D_01B1EB7C;
                     AnimationNode *node = &D_01B061D0[7];
                     /* DEBT(FAKE): Reserve v0 until the slot address is allocated to a0. */
                     asm("" : : "r"(p5f30) : "$2");
                     p5f30->state = 1;
-                    /* DEBT(ORDER): Publish the slot pointer before the parent store. */
-                    *(AnimationNode *volatile *)&m60.particle.object = node;
+                    m60.particle.object = node;
                     ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
                     ((AnimationNodeInit *)&m60)->transform = p5f30;
                     ((AnimationNodeInit *)&m60)->resource = programs;
@@ -1345,18 +1341,10 @@ retry:
         func_01B1C8E8(&mA4);
         mA8 = p62d0;
         func_01B1C7E0(&mA8);
-        {
-            /* DEBT(REG): Use a2 for the first slot 7 message before reloading the node in v0. */
-            register AnimationNode *node asm("$6") = slot7;
-            mAC = node;
-        }
+        mAC = slot7;
         func_01B1C8E8(&mAC);
-        {
-            /* DEBT(REG): Reload slot 7 in v0 after the first release call. */
-            register AnimationNode *node asm("$2") = slot7;
-            mB0 = node;
-            func_01B1C7E0(&mB0);
-        }
+        mB0 = slot7;
+        func_01B1C7E0(&mB0);
         mB4 = &D_01B061D0[4];
         func_01B1C8E8(&mB4);
         mB8 = &D_01B061D0[4];
@@ -1417,12 +1405,11 @@ retry:
                 ((Msg_wp *)&m60)->w4 = *ids;
                 ((Msg_wp *)&m60)->p0 = p4b90;
                 func_01B13AA8(command);
-                /* DEBT(ORDER): Store object, position and scale in that order. */
-                ((volatile ComponentTransformInit *)&m60)->object = p5c90;
+                m60.component.object = p5c90;
                 (&D_01B04DC0[12 + i])->v.w = 1.0f;
                 /* DEBT(ORDER): Keep the object store ahead of the position address setup. */
                 asm("" : "+m"(m60.component.object));
-                ((volatile ComponentTransformInit *)&m60)->position = &D_01B04DC0[12 + i];
+                m60.component.position = &D_01B04DC0[12 + i];
                 ((ComponentTransformInit *)command)->parent = &D_01B00F70;
                 ((ComponentTransformInit *)command)->componentData = &D_01B00D30;
                 ((ComponentTransformInit *)command)->rotation = D_01B00D00;
@@ -1470,8 +1457,8 @@ retry:
                 message->parent = parent;
                 message->target = D_01B00CA0;
                 message->object = &D_01B0AB50[5];
-                /* DEBT(ORDER): Keep the resource store between target and index. */
-                ((volatile ResourceNodeInit *)&m60)->resource = D_01B00960;
+                /* DEBT(ORDER): Use the message base so the header store stays before the index. */
+                ((ResourceNodeInit *)&m60)->resource = D_01B00960;
                 message->index = index;
                 func_01B1BF20(message);
             }
