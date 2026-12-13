@@ -326,10 +326,10 @@ retry:
         m50.translation.object = p7180;
         m50.translation.source = &p6bd0->node;
         func_01B15A48(&m->translation);
-        p7180->translation[2] = -0.1f;
         p7180->translation[0] = -0.55f;
         p7180->translation[1] = 15.0f;
-        m50.linked.parent = &D_01B00CF0;
+        p7180->translation[2] = -0.1f;
+        ((LinkedEffectInit *)m)->parent = &D_01B00CF0;
         m50.linked.node = p51e0;
         m50.linked.source = p6df0;
         m50.linked.link = 0;
