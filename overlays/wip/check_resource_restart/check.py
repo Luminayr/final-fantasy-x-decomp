@@ -293,9 +293,7 @@ def check_state32(raw, linked, size):
 
 def check_grayscale(raw, linked, size):
     # State 102 parent store, emitter call, fade and resource setup.
-    start, stop = 0xd248 + 1034 * 4, 0xd248 + 1041 * 4
-    assert raw[start:stop] == linked[start:stop]
-    start, stop = 0xd248 + 1045 * 4, 0xd248 + 1132 * 4
+    start, stop = 0xd248 + 1034 * 4, 0xd248 + 1132 * 4
     assert raw[start:stop] == linked[start:stop]
     # From the trail flag message through the final animation launch and into state 101.
     start, stop = 0xd248 + 769 * 4, 0xd248 + 981 * 4

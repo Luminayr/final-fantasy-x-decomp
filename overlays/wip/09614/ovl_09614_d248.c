@@ -1056,9 +1056,12 @@ retry:
             m60.h.emitter.storage = NULL;
             m60.h.emitter.capacity = 0;
             m60.h.emitter.stride = 0;
-            m60.h.emitter.velocity = velocity;
+            /* DEBT(ORDER): Prepare the emitter address before publishing the origin.
+             * The volatile origin store keeps it between the object and velocity stores. */
+            asm("" : "=m"(m60.h.emitter.origin) : "r"(&D_01B06AD0));
             m60.h.emitter.object = &D_01B06AD0;
-            m60.h.emitter.origin = origin;
+            ((volatile DirectionalSpriteEmitterInit *)&m60.h.emitter)->origin = origin;
+            m60.h.emitter.velocity = velocity;
             func_01B0F720(&m60.h.emitter);
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
