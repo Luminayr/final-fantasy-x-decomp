@@ -151,7 +151,7 @@ void func_01B0AA28(MsgAA28 *a0)
             {
                 u8 *v1 = (u8 *)0x01B00000;
                 register int w __asm__("$2"); /* DEBT(REG): Keep w in $2 to reproduce the original temporary-register allocation. */
-                register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+                void *arg0;
                 __asm__("" : "+r"(v1)); /* DEBT(ORDER): Keep v1 live in a register at this instruction boundary. */
                 c_r2 = (u8 *)0x01B00000;
                 __asm__("" : "+r"(c_r2)); /* DEBT(ORDER): Keep c_r2 live in a register at this instruction boundary. */
@@ -164,7 +164,6 @@ void func_01B0AA28(MsgAA28 *a0)
                 arg0 = m;
                 m->p[1] = c_r2;
                 frame.u.m0.p[0] = r3;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.m0.p[0] = r3`. */
                 frame.u.m0.w[2] = w;
                 frame.u.m0.b[12] = 0;
                 func_01B10DF0(arg0);
@@ -173,9 +172,7 @@ void func_01B0AA28(MsgAA28 *a0)
             {
                 u8 *ta0;
                 register u8 *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `u8 *ta0`. */
                 f20 = 1.0f;
-                __asm__("" : "+f"(f20)); /* DEBT(ORDER): Keep f20 live in a register at this instruction boundary. */
                 ta0 = (u8 *)0x01B10000;
                 __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta0 = (u8 *)0x01B10000`. */
@@ -323,7 +320,6 @@ void func_01B0AA28(MsgAA28 *a0)
                 frame.u.m0.p[0] = ta0;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.m0.p[0] = ta0`. */
                 m->p[1] = c_r1;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m->p[1] = c_r1`. */
                 ta0 = (u8 *)m;
                 frame.u.m0.w[2] = w;
                 frame.u.m0.w[3] = 0;
@@ -357,9 +353,7 @@ void func_01B0AA28(MsgAA28 *a0)
                 m->p[1] = c_r1;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m->p[1] = c_r1`. */
                 tv0 += 0x6BF0;
-                __asm__("" : "+r"(tv0)); /* DEBT(ORDER): Keep tv0 live in a register at this instruction boundary. */
                 tv1 += 0x71A0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `tv1 += 0x71A0`. */
                 arg0 = m;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `arg0 = m`. */
                 frame.u.m0.p[2] = tv0;
@@ -437,9 +431,7 @@ void func_01B0AA28(MsgAA28 *a0)
                 ta1 = (u8 *)0x01B10000;
                 __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
                 m->p[5] = c_r3;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m->p[5] = c_r3`. */
                 *(int *)(tv1 + 0x24) = tv0;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(int *)(tv1 + 0x24) = tv0`. */
                 ta1 -= 0x7F00;
                 *(int *)(tv1 + 0x20) = 0;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(int *)(tv1 + 0x20) = 0`. */
@@ -519,7 +511,6 @@ void func_01B0AA28(MsgAA28 *a0)
 
             {
                 register void *arg0 __asm__("$4") = m; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `func_01B0DD98(arg0)`. */
                 frame.u.m0.p[0] = p5310;
                 frame.u.m0.p[1] = p7240;
                 func_01B0DCF8(arg0);
@@ -527,7 +518,6 @@ void func_01B0AA28(MsgAA28 *a0)
 
             {
                 register void *arg0 __asm__("$4") = m; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `func_01B0DCF8(arg0)`. */
                 frame.u.m0.p[0] = p5310;
                 frame.u.m0.p[1] = p71f0;
                 func_01B0DD18(arg0);
@@ -652,7 +642,6 @@ void func_01B0AA28(MsgAA28 *a0)
             *(float *)(p7440 + 0x28) = 0.0f;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p7440 + 0x28) = 0.0f`. */
             *(float *)(p7440 + 0x20) = 0.0f;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p7440 + 0x20) = 0.0f`. */
             {
                 register float f2 __asm__("$f2") = 400.0f; /* DEBT(REG): Keep f2 in $f2 to reproduce the original temporary-register allocation. */
                 *(float *)(p71f0 + 0x30) = 0.0f;
@@ -675,11 +664,9 @@ void func_01B0AA28(MsgAA28 *a0)
             __asm__("" : "+r"(arg0)); /* DEBT(ORDER): Keep arg0 live in a register at this instruction boundary. */
             *(float *)(p71f0 + 0x38) = f1;
             *(float *)(p7440 + 0x24) = f0;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p7440 + 0x24) = f0`. */
             *(float *)(p7440 + 0x28) = 0.0f;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p7440 + 0x28) = 0.0f`. */
             *(float *)(p7440 + 0x20) = 0.0f;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p7440 + 0x20) = 0.0f`. */
             {
                 register float f2 __asm__("$f2") = 786.0f; /* DEBT(REG): Keep f2 in $f2 to reproduce the original temporary-register allocation. */
                 *(float *)(p71f0 + 0x30) = 0.0f;
@@ -694,10 +681,9 @@ void func_01B0AA28(MsgAA28 *a0)
         }
         {
             float *vp = frame.vec;
-            register void *arg0 __asm__("$4"); /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            void *arg0;
             frame.vec[0] = 0.0f;
             m->p[1] = vp;
-            __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m->p[1] = vp`. */
             arg0 = m;
             frame.vec[1] = 0.0f;
             frame.vec[2] = 0.0f;
@@ -749,7 +735,6 @@ void func_01B0AA28(MsgAA28 *a0)
         }
 
         p7270 = p71f0 + 0x80;
-        __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `p7270 = p71f0 + 0x80`. */
         f50 = 50.0f;
         __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f50 = 50.0f`. */
         {
