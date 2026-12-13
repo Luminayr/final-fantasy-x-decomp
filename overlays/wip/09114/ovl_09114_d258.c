@@ -1245,9 +1245,13 @@ retry:
 
     case 21:
         if (s8->stateFrames >= 2) {
+            /* DEBT(REG): Prepare the first command in a0 before clearing its flag. */
+            register Msg60 *command asm("$4");
+
             ((Msg_p *)&m60)->p0 = p62d0;
             ((Msg_p *)&m60)->p4 = 0;
-            func_01B1C6E8(&m60);
+            command = &m60;
+            func_01B1C6E8(command);
             ((Msg_p *)&m60)->p4 = 0;
             ((Msg_p *)&m60)->p0 = &D_01B061D0[3];
             func_01B1C6E8(&m60);
@@ -1283,6 +1287,8 @@ retry:
                 func_01B1C6E8(command);
                 slot = &D_01B061D0[3];
                 ((Msg_w *)&m60)->p0 = slot;
+                /* DEBT(ORDER): Keep the slot store before the flag in the call delay slot. */
+                asm("" : "+m"(m60.w.p0));
                 ((Msg_w *)command)->w4 = 1;
                 func_01B1C6E8(command);
             }
