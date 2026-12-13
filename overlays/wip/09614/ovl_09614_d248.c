@@ -541,16 +541,12 @@ retry:
 
     case 30:
         if (s->timer >= 80) {
-            /* DEBT(FAKE): Alias the animation array so this state rematerializes
-             * slot 1 independently of the controller's saved p62d0 pointer. */
-            extern AnimationNode slotBase[] asm("D_01B061D0");
             /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
             register MsgU *command __asm__("$16") = &m60.h;
             Node30 *p4e20 = &D_01B04DC0[2];
             Node30 *p4e50 = p4e20 + 1;
             ComponentTransformNode *component = &D_01B05210[1];
-            /* DEBT(REG): Preserve the local animation address in s6 through the transform. */
-            register AnimationNode *slot asm("$22");
+            AnimationNode *slot;
             int animationIndex;
 
             P6Node *parent = &D_01B00F70;
@@ -569,9 +565,9 @@ retry:
             m60.h.p.p4 = p4e20->vector;
             func_01B12C00(command);
             animationIndex = 1;
+            slot = &D_01B061D0[1];
             /* DEBT(ORDER): Keep the slot index live from the position query through resource setup. */
             asm("" : "+r"(animationIndex));
-            slot = &slotBase[1];
             p4e20->vector[1] -= 3.0f;
             /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
             *(volatile float *)&p4e20->vector[3] = 1.0f;
