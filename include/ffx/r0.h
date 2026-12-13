@@ -89,4 +89,8 @@ void func_00124D70(int a);
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_002ED0E0_INT ((int (*)(u8 *, u32))func_002ED0E0)
 
+/* DEBT(TYPE): Sg_MainInit was compiled against int-returning views of the DMA channel getter and the PAL check. */
+#define CALL_func_002DB6D8_INT ((s32 (*)(int))func_002DB6D8)
+#define CALL_func_002D9868_INT ((s32 (*)(void))func_002D9868)
+
 #endif /* FFX_R0_H */
