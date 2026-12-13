@@ -553,11 +553,15 @@ retry:
             register AnimationNode *slot asm("$22");
             int animationIndex;
 
-            /* DEBT(ORDER): Separate command stores from direct stack stores. */
-            asm("" : "+r"(command));
-            D_01B0ACA8.state = 160;
-            ((Msg_p *)&m60.h)->p0 = p4e20;
-            ((Msg_p *)command)->p4 = &D_01B00F70;
+            P6Node *parent = &D_01B00F70;
+
+            /* DEBT(ORDER): Prepare both node addresses before writing the position and controller state. */
+            asm("" : "+r"(command) : "r"(parent), "r"(p4e20));
+            ((volatile Msg_p *)&m60.h)->p0 = p4e20;
+            *(volatile u32 *)&D_01B0ACA8.state = 160;
+            /* DEBT(ORDER): Keep the component live at the state store and publish the parent last. */
+            asm("" : "+m"(D_01B0ACA8.state) : "r"(component));
+            ((volatile Msg_p *)command)->p4 = parent;
             func_01B16A10(command);
             /* DEBT(ORDER): Load the unit scale before the position query. */
             asm("" : : "f"(1.0f));
@@ -572,7 +576,7 @@ retry:
             /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
             *(volatile float *)&p4e20->vector[3] = 1.0f;
             ((Msg_p *)&m60.h)->p0 = p4e50;
-            ((volatile Msg_p *)command)->p4 = &D_01B00F70;
+            ((volatile Msg_p *)command)->p4 = parent;
             func_01B16A10(command);
             m60.h.link.object = component;
             p4e50->vector[1] = 1.0f;
@@ -587,7 +591,7 @@ retry:
             m60.h.link.scale = p4e50;
             p4e50->vector[2] = 1.0f;
             p4e50->vector[0] = 1.0f;
-            command->link.parent = &D_01B00F70;
+            command->link.parent = parent;
             func_01B18230(&command->link);
             {
                 AnimationPrograms *programs = D_01B1D5EC;
@@ -607,7 +611,7 @@ retry:
             asm("" : : "r"(p62d0));
             {
                 struct Oef2Hdr *resource = D_01B00960;
-                command->a9.parent = &D_01B00F70;
+                command->a9.parent = parent;
                 m60.h.a9.source = component;
                 command->a9.target = D_01B00CA0;
                 m60.h.a9.resource = resource;
