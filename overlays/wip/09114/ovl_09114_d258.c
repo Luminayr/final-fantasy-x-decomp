@@ -742,11 +742,7 @@ retry:
             p50f0->v.w = 0.05f;
             m60.component.position = p50c0;
             m60.component.componentData = p5600;
-            {
-                /* DEBT(REG): Hold rotation in a1 to keep the component data address in a2. */
-                register void *rotation asm("$5") = D_01B00D00;
-                m->component.rotation = rotation;
-            }
+            m->component.rotation = D_01B00D00;
             m60.component.scale = p50f0;
             p50f0->v.y = 1.0f;
             p50f0->v.x = 1.0f;
