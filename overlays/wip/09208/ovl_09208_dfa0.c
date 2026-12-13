@@ -532,6 +532,9 @@ dispatch:
             }
             prepareParticleProgram(&command.particle, &message->particle, particleObject0, particleTransform0, 5);
             func_01B1BF88(&message->particle);
+            /* DEBT(FAKE): The index is dead after the call. A dummy output prevents
+               GCC from merging the program 5 and program 8 call sequences. */
+            asm("" : "+m"(command.particle.idx));
             goto advanceState;
         }
         break;
@@ -597,7 +600,7 @@ dispatch:
                 command.particle.transform = particleTransform4;
                 command.particle.res = programs;
                 message->particle.heap = heap;
-                command.particle.idx = index;
+                message->particle.idx = index;
             }
             func_01B1BF88(&message->particle);
             goto advanceState;
