@@ -557,13 +557,19 @@ retry:
             setTransformLink(&command->link, component, &D_01B00F70, D_01B00D30,
                              &D_01B04DC0[2], D_01B05120, p4e50);
             func_01B18230(&command->link);
-            component->state = 1;
-            ((AnimationNodeInit *)command)->object = p62d0;
-            ((AnimationNodeInit *)&m60.h)->parent = D_01B00FB0;
-            ((AnimationNodeInit *)&m60.h)->transform = component;
-            ((AnimationNodeInit *)&m60.h)->resource = D_01B1D5EC;
-            ((AnimationNodeInit *)&m60.h)->data = D_01B1D5C0;
-            ((AnimationNodeInit *)&m60.h)->index = 1;
+            {
+                AnimationPrograms *programs = D_01B1D5EC;
+                /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
+                register int active asm("$2") = 1;
+
+                m60.h.particle.object = p62d0;
+                command->particle.index = 1;
+                m60.h.particle.resource = programs;
+                m60.h.particle.transform = component;
+                m60.h.particle.parent = D_01B00FB0;
+                component->state = active;
+                m60.h.particle.data = D_01B1D5C0;
+            }
             func_01B1B208(&command->particle);
             command->a9.parent = &D_01B00F70;
             m60.h.a9.source = component;

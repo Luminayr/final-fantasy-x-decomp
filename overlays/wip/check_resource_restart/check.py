@@ -314,7 +314,7 @@ def check_motion_reset(raw, linked, size):
 
 def check_transform_start(raw, linked, size):
     widths = {0x16a10: 2, 0x12c00: 2, 0x18230: 6, 0x1b208: 6, 0x1a998: 6, 0x1a960: 2}
-    signals = (0x4e44, 0x4e4c, 0x4e70, 0x4e74, 0x4e78, 0x4e7c, 0xacc0)
+    signals = (0x4e44, 0x4e4c, 0x4e70, 0x4e74, 0x4e78, 0x4e7c, 0xacc0, 0x54ac)
     for timer in (79, 80, 81):
         traces = []
         for blob, count in ((raw, 6312), (linked, size)):
@@ -326,9 +326,11 @@ def check_transform_start(raw, linked, size):
         events, counters, values, *_ = traces[0]
         if timer < 80:
             assert not events and counters == (30, 0, 80)
+            assert values[-1] == 407
             continue
         assert counters == (31, 0, 1)
-        assert values == (*map(dispatch['bits'], (-3, 1, 1, 1, 1, 0.35)), 160)
+        assert (values[-1] & 0xff) == 1
+        assert values[:-1] == (*map(dispatch['bits'], (-3, 1, 1, 1, 1, 0.35)), 160)
         assert [fn - BASE for fn, _ in events] == [0x16a10, 0x12c00, 0x16a10, 0x18230,
                                                    0x1b208, 0x1a998, 0x1a960]
         transform = BASE + 0x5360
