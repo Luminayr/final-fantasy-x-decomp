@@ -1148,9 +1148,9 @@ retry:
                 ((Msg_b *)&m60)->p0 = xf;
             }
             func_01B19840(command);
-            ((AnimationNodeInit *)&m60)->transform = xf;
-            ((AnimationNodeInit *)command)->parent = &D_01B00FB0;
             ((AnimationNodeInit *)&m60)->object = particle;
+            ((AnimationNodeInit *)command)->parent = &D_01B00FB0;
+            ((AnimationNodeInit *)&m60)->transform = xf;
             ((AnimationNodeInit *)&m60)->resource = D_01B1EB7C;
             ((AnimationNodeInit *)command)->data = D_01B1EB50;
             ((AnimationNodeInit *)command)->index = 4;
