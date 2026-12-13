@@ -1279,8 +1279,11 @@ retry:
         s8->zStep *= 0.95f;
         D_01B04F70.v.z -= s8->zStep;
         if (s8->stateFrames >= 116) {
+            /* DEBT(REG): Use v1 to share the reset with state 41 and align states 70-72.
+             * Retail instead shares this reset with state 100 via v0. */
+            register int next asm("$3") = 20;
             s8->stateFrames = 0;
-            s8->state = 20;
+            s8->state = next;
         }
         break;
 
