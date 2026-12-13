@@ -1141,13 +1141,18 @@ retry:
 
     case 70:
         if (s8->stateFrames >= 40) {
-            ResourceNode *effect;
+            /* DEBT(REG): Carry the effect in s1 across both message calls. */
+            register ResourceNode *effect asm("$17");
+            /* DEBT(REG): Load the header into a3 before preparing the message. */
+            register struct Oef2Hdr *header asm("$7");
             D_01B0ACA8.state = 700;
             op_et_bindeff(p4b90->chr);
             func_0014D3F0(7, 1, (int)op_oef2_a_get(D_01B00960, 5, 0));
+            /* DEBT(ORDER): End any s1 lifetime here so the header base stays in s0. */
+            asm("" ::: "$17");
+            header = D_01B00960;
             {
-                /* DEBT(REG): Keep the message in s0 across resource creation and countdown setup. */
-                register ResourceNodeInit *message asm("$16") = &m60.resource;
+                ResourceNodeInit *message = &m60.resource;
                 /* DEBT(REG): Keep index 2 in a2 through the header store. */
                 register int index asm("$6") = 2;
                 /* DEBT(REG): Prepare the translation in a1 before the resource message. */
@@ -1158,7 +1163,7 @@ retry:
                 /* DEBT(ORDER): Delay the target store until after preparing the source. */
                 ((volatile ResourceNodeInit *)&m60)->target = target;
                 /* DEBT(ORDER): Use the message base so the header store stays before the index. */
-                ((ResourceNodeInit *)&m60)->resource = D_01B00960;
+                ((ResourceNodeInit *)&m60)->resource = header;
                 message->index = index;
                 message->object = effect;
                 func_01B1BF20(message);

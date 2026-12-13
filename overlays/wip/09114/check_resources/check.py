@@ -266,9 +266,9 @@ if __name__ == '__main__':
         expected = (emitter, BASE + 0xfb0, 0, 0, BASE + 0x4ca0, BASE + 0x56c0)
         assert [event[2] for event in retail[0]] == ([expected] if timer >= 12 else [])
         assert retail[-1] == ((0x900000,) * 2 if timer >= 12 else (0, 0))
-    # Header and index stores through the resource start and countdown calls.
-    start = ENTRY - BASE + 1293 * 4
-    assert orig[start:start + 11 * 4] in linked
+    # State 70 header load through the resource start and countdown calls.
+    start = ENTRY - BASE + 1273 * 4
+    assert orig[start:start + 31 * 4] in linked
     # State 70 signals the companion controller on the resource-start frame.
     signal = BASE + 0xaca8 + 0x18
     for timer in (39, 40, 41):
