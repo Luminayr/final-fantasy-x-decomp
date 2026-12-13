@@ -1567,7 +1567,7 @@ retry:
 
     case 10002: {
         /* The two character commands read the battle position and then restore it. */
-        float *position = vec40;
+        float *position;
         mC8 = &D_01B061D0[0];
         func_01B1C8E8(&mC8);
         mCC = &D_01B061D0[0];
@@ -1580,6 +1580,7 @@ retry:
         func_01B12828(&mD8);
         mDC = &D_01B042B0;
         func_01B12258(&mDC);
+        position = vec40;
         {
             P5Args *message = &m60.character;
             message->c = p4af0;
