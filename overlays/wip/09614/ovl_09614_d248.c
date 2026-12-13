@@ -561,9 +561,10 @@ retry:
             func_01B12C00(command);
             slot = &slotBase[1];
             p4e20->vector[1] -= 3.0f;
-            p4e20->vector[3] = 1.0f;
+            /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
+            *(volatile float *)&p4e20->vector[3] = 1.0f;
             ((Msg_p *)&m60.h)->p0 = p4e50;
-            ((Msg_p *)command)->p4 = &D_01B00F70;
+            ((volatile Msg_p *)command)->p4 = &D_01B00F70;
             func_01B16A10(command);
             m60.h.link.object = component;
             p4e50->vector[1] = 1.0f;

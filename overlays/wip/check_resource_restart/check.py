@@ -450,6 +450,9 @@ def check_first_animation(raw, linked, size):
 
 
 def check_transform_start(raw, linked, size):
+    # Position adjustment, scale initialization and the first transform fields.
+    start, stop = 0xd248 + 480 * 4, 0xd248 + 501 * 4
+    assert raw[start:stop] == linked[start:stop]
     # State 30 resource setup and countdown, including both call delay slots.
     start, stop = 0xd248 + 522 * 4, 0xd248 + 540 * 4
     assert raw[start:stop] == linked[start:stop]
@@ -473,6 +476,8 @@ def check_transform_start(raw, linked, size):
         assert values[:-1] == (*map(dispatch['bits'], (-3, 1, 1, 1, 1, 0.35)), 160)
         assert [fn - BASE for fn, _ in events] == [0x16a10, 0x12c00, 0x16a10, 0x18230,
                                                    0x1b208, 0x1a998, 0x1a960]
+        assert events[0][1] == (BASE + 0x4e20, BASE + 0xf70)
+        assert events[2][1] == (BASE + 0x4e50, BASE + 0xf70)
         transform = BASE + 0x5360
         node = BASE + 0xab88
         assert events[3][1] == (transform, BASE + 0xf70, BASE + 0xd30, BASE + 0x4e20,
