@@ -698,8 +698,11 @@ retry:
             ((Msg_p *)command)->p10 = D_01B00CD0;
             func_01B19AE8(command);
             {
+                /* DEBT(FAKE): Use a local name for the same actor so its address
+                 * is formed here independently of the shared p4b90 pointer. */
+                extern Obj4B90 trailActor asm("D_01B04B90");
                 /* DEBT(REG): Use v0 for the actor address before reusing it for the joint. */
-                register Obj4B90 *actor asm("$2") = p4b90;
+                register Obj4B90 *actor asm("$2") = &trailActor;
                 /* DEBT(ORDER): Materialize the actor pointer before accessing the character. */
                 asm("" : "+r"(actor));
                 character = actor->chr;
