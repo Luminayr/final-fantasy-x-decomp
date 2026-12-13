@@ -1132,15 +1132,22 @@ retry:
         }
         Ch_MotionSetHokan(p4af0->chr, 0);
         {
-            int actor;
+            /* DEBT(REG): Pass the character ID in a0 while resetting its position. */
+            register int actor asm("$4");
             Rot30 *rotation;
             Node30 *n = &D_01B04DC0[9];
             actor = D_01B00B84;
-            n->vector[0] = -10.0f;
+            {
+                /* DEBT(REG): Keep X in f1 while f0 holds Z. */
+                register float x asm("$f1") = -10.0f;
+                n->vector[0] = x;
+            }
             n->vector[1] = 0.0f;
             n->vector[2] = -60.0f;
             n->vector[3] = 1.0f;
             rotation = &D_01B051B0;
+            /* DEBT(ORDER): Form the rotation address before clearing its first angle. */
+            asm("" : "+r"(rotation));
             rotation->w20 = 0;
             func_001CE050(actor, 0xB3);
         }
@@ -1157,64 +1164,68 @@ retry:
 
     case 92:
         if (s->timer >= 32) {
-            /* DEBT(REG): Keep the loop counter in s7 across both sets of calls. */
-            register s32 i asm("$23");
-            Node30 *pn;
-            ComponentTransformNode *xf;
-            /* DEBT(REG): Keep the shared scale node in s4 across both animation starts. */
-            register Node30 *p4f40 asm("$20") = &D_01B04DC0[8];
-            const s32 *joint;
-            /* DEBT(REG): Preserve the command buffer in s0 across the joint and transform calls. */
-            register MsgU *command asm("$16") = &m60.h;
-            {
-                /* DEBT(REG): Pass the initial vector message directly in a0 before entering the loop. */
-                register VectorNodeInit *message asm("$4") = &m60.h.vectorNode;
-                m60.h.vectorNode.object = p4f40;
-                message->parent = &D_01B00F70;
-                func_01B16A10(message);
-            }
+            s32 i;
+            s32 *ids;
+            /* DEBT(REG): Preserve the message address in s0 across joint and transform calls. */
+            register MsgU *command asm("$16");
+            ComponentTransformNode *p5c90;
+            Node30 *p4f40 = &D_01B04DC0[8];
+            /* DEBT(REG): The first scale message is passed in a0 before its address is saved in s0. */
+            register MsgU *initial asm("$4") = &m60.h;
+            ((Msg_p *)&m60.h)->p0 = p4f40;
+            /* DEBT(ORDER): Form the parent address before saving the message for the loop. */
+            asm("" : : "r"(&D_01B00F70));
+            ((Msg_p *)initial)->p4 = &D_01B00F70;
+            command = initial;
+            func_01B16A10(initial);
             p4f40->vector[2] = 1.0f;
+            ids = D_01B00B78;
             p4f40->vector[3] = 0.05f;
-            joint = D_01B00B78;
             p4f40->vector[1] = 1.0f;
             p4f40->vector[0] = 1.0f;
-            xf = &D_01B05210[8];
-            pn = p4f40 + 4;
-            for (i = 0; i < 2; ) {
-                AnimationNodeInit *init = &m60.h.particle;
-                /* DEBT(REG): Retain the output vector in s3 across the joint query. */
-                register float *vec asm("$19") = pn->vector;
-                i++;
-                m60.h.vectorNode.object = pn;
-                command->vectorNode.parent = &D_01B00F70;
+            p5c90 = &D_01B05210[8];
+            for (i = 0; i < 2; i++) {
+                ((Msg_p *)&m60.h)->p0 = &D_01B04DC0[12 + i];
+                ((Msg_p *)command)->p4 = &D_01B00F70;
                 func_01B16A10(command);
-                m60.h.w1.p0 = p4b90;
-                m60.h.w1.w4 = *joint++;
-                m60.h.w1.p8 = vec;
+                ((Msg_w1 *)&m60.h)->p8 = (&D_01B04DC0[12 + i])->vector;
+                ((Msg_w1 *)&m60.h)->w4 = *ids;
+                ((Msg_w1 *)&m60.h)->p0 = p4b90;
                 func_01B12AB0(command);
-                vec[3] = 1.0f;
+                m60.h.link.object = p5c90;
+                (&D_01B04DC0[12 + i])->vector[3] = 1.0f;
+                /* DEBT(ORDER): Keep the object store ahead of the position address setup. */
+                asm("" : "+m"(m60.h.link.object));
+                m60.h.link.position = &D_01B04DC0[12 + i];
+                ((TransformLinkMessage *)command)->parent = &D_01B00F70;
+                ((TransformLinkMessage *)command)->source = D_01B00D30;
+                ((TransformLinkMessage *)command)->rotation = D_01B00D00;
+                /* DEBT(ORDER): Finish the transform message with the shared scale. */
+                ((volatile TransformLinkMessage *)&m60.h)->scale = p4f40;
+                func_01B18230(&m60.h.link);
                 {
-                    TransformLinkMessage *link = &command->link;
-                    link->object = xf;
-                    link->parent = &D_01B00F70;
-                    link->source = D_01B00D30;
-                    m60.h.link.position = pn;
-                    link->rotation = D_01B00D00;
-                    m60.h.link.scale = p4f40;
-                    pn++;
-                    func_01B18230(link);
+                    /* DEBT(REG): Hold the animation table in v1 until the resource store. */
+                    register AnimationPrograms *programs asm("$3") = D_01B1D5EC;
+                    void *owner = D_01B00FB0;
+                    u8 *data = D_01B1D5C0;
+                    int index = 5;
+                    {
+                        /* DEBT(REG): Use v0 for activation before loading the animation data address. */
+                        register int flag asm("$2") = 1;
+                        /* DEBT(ORDER): Activate the transform before publishing its program table. */
+                        *(volatile u8 *)&p5c90->state = flag;
+                    }
+                    /* DEBT(ORDER): Store the table, animation slot and transform in that order. */
+                    *(AnimationPrograms *volatile *)&m60.h.particle.resource = programs;
+                    *(AnimationNode *volatile *)&m60.h.particle.object = &D_01B061D0[5 + i];
+                    *(ComponentTransformNode *volatile *)&m60.h.particle.transform = p5c90;
+                    command->particle.parent = owner;
+                    command->particle.data = data;
+                    command->particle.index = index;
                 }
-                m60.h.particle.transform = xf;
-                init->data = D_01B1D5C0;
-                init->index = 5;
-                init->parent = D_01B00FB0;
-                m60.h.particle.resource = D_01B1D5EC;
-                xf->state = 1;
-                m60.h.particle.object = &D_01B061D0[4 + i];
-                /* DEBT(ORDER): Keep the incremented index live through the animation message stores. */
-                __asm__("" : : "r"(i));
-                xf++;
                 func_01B1B208(&m60.h.particle);
+                ids++;
+                p5c90++;
             }
             s->timer = 0;
             s->state++;

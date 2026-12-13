@@ -220,6 +220,10 @@ def check_state21(raw, linked, size):
 
 
 def check_pair(raw, linked, size):
+    # State 91 exit and the scale setup, joint query, animation stores and loop branch.
+    for first, end in ((1244, 1268), (1290, 1307), (1319, 1336), (1338, 1361)):
+        start, stop = 0xd248 + first * 4, 0xd248 + end * 4
+        assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x12ab0: 3, 0x18230: 6, 0x1b208: 6}
     vector_w = (BASE + 0x502c, BASE + 0x505c)
     scale = BASE + 0x4f40
@@ -429,7 +433,7 @@ def check_motion_reset(raw, linked, size):
 
 def check_first_animation(raw, linked, size):
     # Controller entry, character setup and the first animation through the next state threshold.
-    for first, end in ((0, 124), (125, 177), (272, 279), (282, 411), (419, 451)):
+    for first, end in ((0, 177), (272, 279), (282, 411), (419, 451)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x17578: 2, 0x18230: 6, 0x12fb8: 4, 0x128b8: 2,
