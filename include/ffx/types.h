@@ -3409,6 +3409,37 @@ typedef union Qword {
     u32 ui32[4];
 } Qword;
 
+typedef struct {
+    u64 nloop : 15;
+    u64 pad : 49;
+} GifTag15;
+
+typedef struct {
+    u64 FBP : 9;
+    u64 pad09 : 7;
+    u64 FBW : 6;
+    u64 pad22 : 2;
+    u64 PSM : 6;
+    u64 pad30 : 2;
+    u64 FBMSK : 32;
+} GsFrameReg;
+
+typedef struct {
+    GsFrameReg f;
+    union {
+        s64 d;
+        s32 w[2];
+    } id;
+} GsFramePkt;
+
+/* DMA lists use aligned quadwords. Cmd16 also occurs in objects with 8-byte alignment. */
+typedef union {
+    Qword data;
+    Cmd16 cmd;
+    GifTag15 tag;
+    GsFramePkt frame;
+} GsDmaPkt;
+
 /* Menu command object, one per slot of D_00668740 (state machine driven through the
    handler slots h[]). DEBT(NAME): member names are guesses from use. */
 typedef s32 (*MenuFn)();

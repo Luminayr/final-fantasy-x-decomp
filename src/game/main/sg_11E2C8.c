@@ -10,10 +10,10 @@ void Sg_GsUV(int x, int y)
 {
     s32 i = D_00580920;
 
-    D_00580928[i].id.d = 3;
-    D_00580928[i].q.v.x = x << 4;
-    D_00580928[i].q.v.y = y << 4;
-    D_00580928[i].q.v.z = 0;
+    D_00580928[i].cmd.id.d = 3;
+    D_00580928[i].cmd.q.v.x = x << 4;
+    D_00580928[i].cmd.q.v.y = y << 4;
+    D_00580928[i].cmd.q.v.z = 0;
     D_00580920 = i + 1;
 }
 
@@ -21,10 +21,10 @@ void Sg_GsUV2(int x, int y)
 {
     s32 i = D_00580920;
 
-    D_00580928[i].id.d = 3;
-    D_00580928[i].q.v.x = (x << 4) + 0xF;
-    D_00580928[i].q.v.y = (y << 4) + 0xF;
-    D_00580928[i].q.v.z = 0;
+    D_00580928[i].cmd.id.d = 3;
+    D_00580928[i].cmd.q.v.x = (x << 4) + 0xF;
+    D_00580928[i].cmd.q.v.y = (y << 4) + 0xF;
+    D_00580928[i].cmd.q.v.z = 0;
     D_00580920 = i + 1;
 }
 
@@ -32,18 +32,18 @@ void Sg_GsTEXFLUSH(void)
 {
     s32 i = D_00580920;
 
-    D_00580928[i].id.d = 0x3F;
+    D_00580928[i].cmd.id.d = 0x3F;
     D_00580920 = i + 1;
 }
 
 void func_0011E380(void)
 {
-    *(Quad *)&D_00580928[D_00580920] = 0; /* DEBT(CAST) */
+    sgClearQword(&D_00580928[D_00580920].data.ul128);
 }
 
 Cmd16 *Sg_GsGet(void)
 {
-    return &D_00580928[D_00580920];
+    return &D_00580928[D_00580920].cmd;
 }
 
 void func_0011E3C8(void)
@@ -275,7 +275,7 @@ void Sg_DbDraw(void)
         func_002DCE38(m, p, func_00106420());
         p = D_00580934;
         *p = 0;
-        Sg_GsSetPacket((Cmd16 *)Sg_PacketGetPtr());
+        Sg_GsSetPacket((GsDmaPkt *)Sg_PacketGetPtr());
         Sg_GsStart();
         func_0011DF70(1, 1, 0, 0, 0, 0, 0, 0);
         p = D_00580930;
