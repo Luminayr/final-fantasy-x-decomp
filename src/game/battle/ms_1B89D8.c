@@ -760,7 +760,6 @@ int func_001B97B0(s16 *bits, int n) {
     return 0;
 }
 
-s32 _m2c_MsClearStatus_MsLimitStatusProcess() __asm__("MsLimitStatusProcess");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void MsClearStatus(s32 arg0, s32 arg1) {
     BtlChr *temp_2;
@@ -791,7 +790,7 @@ void MsClearStatus(s32 arg0, s32 arg1) {
         var_3_2 -= 1;
         var_2_2 -= 1;
     } while (var_3_2 >= 0);
-    _m2c_MsClearStatus_MsLimitStatusProcess(arg0, temp_2, 0);
+    MsLimitStatusProcess(arg0, temp_2, 0);
     temp_2->f2C6 = (temp_2->f2C6 & 0xFFFE) | (arg1 & 1);
 }
 

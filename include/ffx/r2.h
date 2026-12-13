@@ -131,7 +131,7 @@ int AtelGetRequestLevel(int id);
 void MsMotionProcess(void);
 void MsBattleSpecial(void);
 
-void MsLimitStatusProcess(int a, BtlChr *c, int b);
+int MsLimitStatusProcess(int a, BtlChr *c, int b);
 
 void func_001AC258(float *dst, float *src, float *origin, float scale);
 
