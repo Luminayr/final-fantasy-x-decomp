@@ -394,6 +394,7 @@ void func_0011F298(s8 v);
 s8 func_0011F2A8(void);
 void func_0011FAA8(void);
 s8 func_0011FD00(s32 v);
+void func_00120108(char *fmt, ...);
 float func_00120CF8(void);
 s32 Sg_IdGetPtr(void);
 void func_00121418(float v);
