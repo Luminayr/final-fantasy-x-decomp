@@ -148,8 +148,7 @@ if __name__ == "__main__":
     assert retail[start:start + 87 * 4] in code
     # State 32 prepares the blur message and initializes the fade channels.
     start = ENTRY - BASE + 564 * 4
-    blur = code.index(retail[start:start + 48])
-    assert code[blur + 60:blur + 172] == retail[start + 60:start + 172]
+    assert retail[start:start + 43 * 4] in code
     # State 60 sets up the fade to white and falls through to the motion check.
     start = ENTRY - BASE + 608 * 4
     assert retail[start:start + 39 * 4] in code

@@ -642,8 +642,10 @@ retry:
             m60.blur.position = D_01B04DC0;
             command->blur.parent = parent;
             command->blur.transform = data;
-            command->blur.object = &D_01B042B0;
-            func_01B121D0(&command->blur);
+            /* DEBT(ORDER): Keep the fade pointer live while the object store fills the call delay slot. */
+            asm("" : "+r"(command));
+            m60.blur.object = &D_01B042B0;
+            func_01B121D0(&m60.blur);
             START_BLUR_FADE(m60, command, colorFade, &D_01B042B0, func_01B12890, 0.05f);
             s8->state = 60;
         }
