@@ -115,6 +115,16 @@ def check_color_gate(retail, linked, length, state, timer, ready):
 def check_light_fade(retail, linked, length):
     light = BASE + 0x4970
     words = tuple(light + offset for offset in (48, 52, 56, 96, 100, 104, 108))
+    position = tuple(BASE + 0x4cb0 + 4 * i for i in range(3))
+    for state in (0, 10):
+        args = dict(state=state, timer=0, message_sizes={BASE + 0x16e80: 3},
+                    observed_words=position + words, initial_words=dict.fromkeys(position + words, bits(-7.0)))
+        before = fixtures.trace_state(retail, code_size=8224, **args)
+        assert before == fixtures.trace_state(linked, code_size=length, **args)
+        assert before[2] == 11
+        assert [m[2] for m in before[0]] == [(light, 0, bits(0.02))]
+        xyz = (0, -50, 70) if state == 0 else (-7,) * 3
+        assert before[-1] == tuple(map(bits, xyz + (0.5,) * 7))
     for timer in (99, 100, 101):
         args = dict(state=95, timer=timer, message_sizes={BASE + 0x16f60: 4},
                     observed_words=words, initial_words=dict.fromkeys(words, bits(-7.0)))
@@ -133,6 +143,9 @@ if __name__ == "__main__":
         code = fixtures.rebuild(Path(name))
     linked = bytearray(retail)
     linked[ENTRY-BASE:ENTRY-BASE+len(code)] = code
+    # State 0 initializes the translation and falls through to the state 10 light fade.
+    start = ENTRY - BASE + 181 * 4
+    assert retail[start:start + 87 * 4] in code
     # State 32 prepares the blur message and initializes the fade channels.
     start = ENTRY - BASE + 564 * 4
     blur = code.index(retail[start:start + 48])

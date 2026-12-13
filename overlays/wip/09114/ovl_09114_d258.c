@@ -397,8 +397,12 @@ retry:
         ((SceneTranslationInit *)&m60)->source = p5600;
         ((SceneTranslationInit *)&m60)->object = t = &D_01B04C80[0];
         func_01B18468(&m->translation);
-        t->translation[1] = -50.0f;
-        t->translation[2] = 70.0f;
+        {
+            /* DEBT(REG): Keep Y in f1 while f0 supplies the earlier Z store. */
+            register float y asm("$f1") = -50.0f;
+            t->translation[2] = 70.0f;
+            t->translation[1] = y;
+        }
         {
             ResourceNodeInit *r = &((Msg_resource70 *)&m60)->message;
             ((Msg_resource70 *)&m60)->message.object = e = &D_01B0AB50[0];
@@ -421,13 +425,13 @@ retry:
     }
     case 10: {
         Msg60 *m = &m60;
-        D_01B04970.color[0] = 0.5f;
         D_01B04970.factors[3] = 0.5f;
         D_01B04970.factors[2] = 0.5f;
         D_01B04970.factors[1] = 0.5f;
         D_01B04970.factors[0] = 0.5f;
         D_01B04970.color[2] = 0.5f;
         D_01B04970.color[1] = 0.5f;
+        D_01B04970.color[0] = 0.5f;
         ((LightFadeSetup *)&m60)->object = &D_01B04970;
         ((LightFadeSetup *)m)->rate = 0.02f;
         ((LightFadeSetup *)&m60)->mode = 0;
