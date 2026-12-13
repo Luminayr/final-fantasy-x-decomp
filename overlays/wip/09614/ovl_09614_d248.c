@@ -292,18 +292,6 @@ typedef union {
     } at10;
 } Msg60;
 
-static inline void setTransformLink(TransformLinkMessage *link, ComponentTransformNode *object,
-                                    void *parent, void *source, Node30 *position,
-                                    Rot30 *rotation, Node30 *scale)
-{
-    link->object = object;
-    link->parent = parent;
-    link->source = source;
-    link->position = position;
-    link->rotation = rotation;
-    link->scale = scale;
-}
-
 static inline void setEffectResource(ResourceNodeInit *message, ResourceNode *object,
                                      void *parent, void *source, void *position,
                                      struct Oef2Hdr *resource, s32 index)
@@ -547,35 +535,58 @@ retry:
 
     case 30:
         if (s->timer >= 80) {
-            Node30 *p4e50 = &D_01B04DC0[3];
-            register MsgU *command __asm__("$16") = &m60.h; /* DEBT(REG): The original holds the shared callback argument in s0 across calls. */
+            /* DEBT(FAKE): Alias the animation array so this state rematerializes
+             * slot 1 independently of the controller's saved p62d0 pointer. */
+            extern AnimationNode slotBase[] asm("D_01B061D0");
+            /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
+            register MsgU *command __asm__("$16") = &m60.h;
+            /* DEBT(REG): Use s1 as the base for both adjacent vectors. */
+            register Node30 *p4e20 asm("$17") = &D_01B04DC0[2];
+            Node30 *p4e50 = p4e20 + 1;
             ComponentTransformNode *component = &D_01B05210[1];
+            /* DEBT(REG): Preserve the local animation address in s6 through the transform. */
+            register AnimationNode *slot asm("$22");
+            int animationIndex = 1;
+
+            /* DEBT(ORDER): Keep command-relative parent stores distinct from stack stores. */
+            asm("" : "+r"(command));
             D_01B0ACA8.state = 160;
-            ((Msg_p *)command)->p0 = &D_01B04DC0[2];
-            ((Msg_p *)&m60.h)->p4 = &D_01B00F70;
+            ((Msg_p *)&m60.h)->p0 = p4e20;
+            ((Msg_p *)command)->p4 = &D_01B00F70;
             func_01B16A10(command);
-            ((Msg_p *)command)->p0 = p4af0;
-            ((Msg_p *)&m60.h)->p4 = D_01B04DC0[2].vector;
+            /* DEBT(ORDER): Form the adjacent scale address before the position query. */
+            asm("" : : "r"(p4e50));
+            ((Msg_p *)&m60.h)->p0 = p4af0;
+            ((Msg_p *)&m60.h)->p4 = p4e20->vector;
             func_01B12C00(command);
-            D_01B04DC0[2].vector[1] -= 3.0f;
-            D_01B04DC0[2].vector[3] = 1.0f;
-            ((Msg_p *)command)->p0 = p4e50;
-            ((Msg_p *)&m60.h)->p4 = &D_01B00F70;
+            slot = &slotBase[1];
+            p4e20->vector[1] -= 3.0f;
+            p4e20->vector[3] = 1.0f;
+            ((Msg_p *)&m60.h)->p0 = p4e50;
+            ((Msg_p *)command)->p4 = &D_01B00F70;
             func_01B16A10(command);
             p4e50->vector[0] = 1.0f;
             p4e50->vector[1] = 1.0f;
             p4e50->vector[2] = 1.0f;
             p4e50->vector[3] = 0.35f;
-            setTransformLink(&command->link, component, &D_01B00F70, D_01B00D30,
-                             &D_01B04DC0[2], D_01B05120, p4e50);
+            m60.h.link.object = component;
+            command->link.source = D_01B00D30;
+            m60.h.link.position = p4e20;
+            {
+                /* DEBT(REG): Hold the rotation address in a1 while a0 carries command. */
+                register Rot30 *rotation asm("$5") = D_01B05120;
+                m60.h.link.rotation = rotation;
+            }
+            m60.h.link.scale = p4e50;
+            command->link.parent = &D_01B00F70;
             func_01B18230(&command->link);
             {
                 AnimationPrograms *programs = D_01B1D5EC;
                 /* DEBT(REG): Reuse v0 for the activation byte after loading the program table. */
                 register int active asm("$2") = 1;
 
-                m60.h.particle.object = p62d0;
-                command->particle.index = 1;
+                m60.h.particle.object = slot;
+                command->particle.index = animationIndex;
                 m60.h.particle.resource = programs;
                 m60.h.particle.transform = component;
                 m60.h.particle.parent = D_01B00FB0;
@@ -583,6 +594,8 @@ retry:
                 m60.h.particle.data = D_01B1D5C0;
             }
             func_01B1B208(&command->particle);
+            /* DEBT(ORDER): Keep the controller's saved slot live across animation setup. */
+            asm("" : : "r"(p62d0));
             command->a9.parent = &D_01B00F70;
             m60.h.a9.source = component;
             m60.h.a9.target = D_01B00CA0;
