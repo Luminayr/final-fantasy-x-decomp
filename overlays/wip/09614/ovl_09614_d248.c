@@ -1090,15 +1090,16 @@ retry:
         ((Msg_p *)&m60.h)->p0 = p4af0;
         func_01B12E30(msg);
         {
-            Rot30 *rot;
+            /* DEBT(REG): Reuse v0 for the rotation address after storing state 800. */
+            register Rot30 *rot asm("$2");
             /* DEBT(REG): Keep the controller state in v0 during the rotation reset. */
             register int next asm("$2") = 800;
             /* DEBT(REG): Use v1 for the controller address in the state store. */
             register SceneControllerState *controller asm("$3") = &D_01B0ACA8;
             controller->state = next;
             rot = &D_01B051B0;
-            /* DEBT(ORDER): Materialize the rotation address before clearing its first angle. */
-            asm("" : : "r"(rot), "r"(p4f70));
+            /* DEBT(ORDER): Load Y and Z before clearing the first rotation angle. */
+            asm("" : : "f"(p4f70->vector[1]), "f"(p4f70->vector[2]));
             rot->w20 = 0;
             p4f70->vector[1] -= 60.0f;
             p4f70->vector[2] += 160.0f;
