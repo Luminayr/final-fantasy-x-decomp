@@ -480,8 +480,9 @@ again:
         register int i asm("$18");
         float *start;
         float *center;
-        /* DEBT(REG): Keep the actor position accumulator in s1 across callbacks. */
-        register float *sum asm("$17");
+        /* DEBT(REG): Reload the center pointer in v0 for the final VU0 store. */
+        register float *dst asm("$2");
+        float *sum;
         float inverse;
         /* DEBT(REG): Reload the actor limit into v0 for the loop test after each callback. */
         register int limit asm("$2");
@@ -523,13 +524,13 @@ again:
         a.v[1][0] = 0.0f;
         a.v[1][1] = 0.0f;
         a.v[1][2] = 0.0f;
-        sum = a.v[1];
         count = 0;
         if (D_01B007C0 > 0) {
             do {
                 if (func_001CE920(D_01B007C8[i])) {
                     func_001B72F0(D_01B007C8[i], a.v[0]);
                     OVL_VEC3_OP("vsub", p->v[0], p->v[0], p->v[2]);
+                    sum = a.v[1];
                     OVL_VEC3_OP("vadd", sum, sum, p->v[0]);
                     count++;
                 }
@@ -539,16 +540,16 @@ again:
         }
         base = p->v[2];
 
+        sum = a.v[1];
         inverse = 1.0f / count;
         VU0_LQC2(31, 0, sum);
         VU0_LQC2(29, 0, p->v[0]);
         VU0_QMTC2(30, inverse);
-        /* DEBT(ORDER): Keep start live at the reciprocal transfer to VU0. */
-        asm("" : "+r"(base) : "r"(start));
         VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
         VU0_SQC2(29, 0, p->v[0]);
-        OVL_VEC3_OP("vadd", center, base, p->v[0]);
-        center[3] = 1.0f;
+        dst = center;
+        OVL_VEC3_OP("vadd", dst, base, p->v[0]);
+        dst[3] = 1.0f;
         func_002DD038(w->target, v, start);
         w->position = 0.0f;
         w->stage++;
