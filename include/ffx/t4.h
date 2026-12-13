@@ -29,6 +29,8 @@ extern char D_005710D0[];
 
 float func_00265F30(int i);
 float func_00265F60(int i);
+float func_00265FF8(int i);
+void NkzSetLuluLimitTbl(int kind);
 int func_00265F78(int i);
 int func_00265FB8(int i);
 extern char D_00571010[];
