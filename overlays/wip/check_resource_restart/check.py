@@ -393,6 +393,9 @@ def check_motion_reset(raw, linked, size):
     print('09614 verified state 71 character flag and motion steps')
 
 
+    # Position query and message pointer in the call delay slot.
+    start, stop = 0xd248 + 1137 * 4, 0xd248 + 1139 * 4
+    assert raw[start:stop] == linked[start:stop]
     # State 80 controller store and rotation reset. The independent a0 clear
     # can move around the address calculation and coordinate loads.
     start, stop = 0xd248 + 1139 * 4, 0xd248 + 1148 * 4

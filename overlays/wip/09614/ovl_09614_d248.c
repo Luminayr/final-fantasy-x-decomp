@@ -1085,8 +1085,6 @@ retry:
         MsgU *msg = &m60.h;
         float *vec = p4f70->vector;
         ((Msg_p *)&m60.h)->p4 = vec;
-        /* DEBT(ORDER): Keep the vector live until the character pointer is prepared. */
-        asm("" : : "r"(vec));
         ((Msg_p *)&m60.h)->p0 = p4af0;
         func_01B12E30(msg);
         {
@@ -1127,7 +1125,11 @@ retry:
         func_01B1B360(&m98);
         m9C = p62d0;
         func_01B1B258(&m9C);
-        mA0 = p68d0;
+        {
+            /* DEBT(REG): Use v1 for slot 7 before a0 holds the next copy of its address. */
+            register AnimationNode *slot asm("$3") = &D_01B061D0[7];
+            mA0 = slot;
+        }
         func_01B1B360(&mA0);
         mA4 = p68d0;
         func_01B1B258(&mA4);
