@@ -487,11 +487,11 @@ retry:
             ((Msg_m70 *)&m60)->p0 = t23;
             m->p.p4 = f70;
             func_01B17A08(m);
-            ((Msg_component70 *)&m60)->message.rotation = rot;
-            ((Msg_component70 *)&m60)->message.scale = t23;
             ((Msg_component70 *)&m60)->message.componentData = p5600;
             ((Msg_component70 *)&m60)->message.object = xf4;
             ((ComponentTransformInit *)m)->parent = f70;
+            ((Msg_component70 *)&m60)->message.rotation = rot;
+            ((Msg_component70 *)&m60)->message.scale = t23;
             ((Msg_component70 *)&m60)->message.position = pos;
             func_01B197B8(&m->component);
             ((CharacterNodeInit *)m)->parent = f70;
@@ -538,14 +538,15 @@ retry:
             func_01B17A08(m);
             xf = &D_01B05210[0];
             m60.component.object = xf;
-            t17->v.z = 1.0f;
+            /* DEBT(ORDER): Keep the Z scale store ahead of X during transform setup. */
+            *(volatile float *)&t17->v.z = 1.0f;
             t17->v.w = 0.175f;
             m->component.parent = f70;
             ((ComponentTransformInit *)m)->componentData = &D_01B00D30;
             ((ComponentTransformInit *)&m60)->position = t20;
             ((ComponentTransformInit *)&m60)->rotation = p5120;
-            t17->v.x = 1.0f;
             ((ComponentTransformInit *)&m60)->scale = t17;
+            *(volatile float *)&t17->v.x = 1.0f;
             t17->v.y = 1.0f;
             func_01B197B8(&m->component);
             ((AnimationNodeInit *)&m60)->object = particle;
