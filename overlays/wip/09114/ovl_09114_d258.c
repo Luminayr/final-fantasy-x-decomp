@@ -830,10 +830,18 @@ retry:
             ((Msg_p *)&m60)->p0 = rot;
             scale->v.x = 1.0f;
             func_01B18B00(m);
-            m60.component.object = xf;
-            rot->v.y = (s32)((u32)p5120->v.y + 0x8000u);
-            rot->v.z = p5120->v.z;
-            rot->v.x = p5120->v.x;
+            {
+                s32 y = p5120->v.y;
+                /* DEBT(ORDER): Keep the Z load separate from the half-turn calculation. */
+                s32 z = *(volatile s32 *)&p5120->v.z;
+                s32 x = p5120->v.x;
+
+                m60.component.object = xf;
+                /* DEBT(ORDER): Finish the angle stores before reusing s3 for the trail. */
+                *(volatile s32 *)&rot->v.y = (s32)((u32)y + 0x8000u);
+                *(volatile s32 *)&rot->v.x = x;
+                *(volatile s32 *)&rot->v.z = z;
+            }
             d30 = &D_01B00D30;
             ((ComponentTransformInit *)&m60)->scale = scale;
             ((ComponentTransformInit *)m)->componentData = d30;

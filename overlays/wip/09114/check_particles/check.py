@@ -112,18 +112,21 @@ if __name__ == '__main__':
     expected_trail = (0, 0, 0x40a00000, one, 0x4000, 0, 0, one, one, one, 0x3f8a3d71)
     initial = dict.fromkeys(rotation + flags, 0)
     initial.update(dict.fromkeys(trail, 0xdeadbeef))
-    initial.update({BASE + 0x5140: 123, BASE + 0x5144: 0xffff9000, BASE + 0x5148: 456})
+    initial.update({BASE + 0x5140: 123, BASE + 0x5148: 456})
     scale = tuple(BASE + 0x4ff0 + i * 4 for i in range(4))
     initial.update(dict.fromkeys(scale, 0))
     slot = BASE + 0x64d0
     start_trail = BASE + 0x1c6b0
     initial[slot + 0xe0] = 0
-    for timer in (32, 33, 34):
+    # Exercise both unsigned wraparound and the signed boundary for the half-turn.
+    for timer, angle in ((32, 0), (33, 0xffff9000), (34, 0x7fffffff)):
+        initial[BASE + 0x5144] = angle
         args = dict(state=52, timer=timer, message_sizes={component: 6, start_trail: 2, **SIZES},
                     observed_words=rotation + flags + trail + scale + (slot + 0xe0,), initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
-        assert retail[-1][:6] == ((123, 0x1000, 456, 1, 1, 1) if timer >= 33 else (0,) * 6)
+        rotated = (123, (angle + 0x8000) & 0xffffffff, 456, 1, 1, 1)
+        assert retail[-1][:6] == (rotated if timer >= 33 else (0,) * 6)
         assert retail[-1][6:-5] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
 
         assert retail[-1][-5:-1] == ((one, one, one, 0x3d75c28f) if timer >= 33 else (0,) * 4)
