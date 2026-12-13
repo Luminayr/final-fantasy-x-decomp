@@ -952,14 +952,18 @@ retry:
             ((ComponentTransformInit *)m)->parent = f70;
             scale3->v.x = 1.0f;
             func_01B197B8(&m->component);
-            ((AnimationNodeInit *)m)->data = eb50;
-            m60.particle.transform = transform;
-            /* DEBT(ORDER): Activate the trail before storing its program table. */
-            *(volatile u8 *)&transform->state = 1;
-            *(AnimationPrograms *volatile *)&m60.particle.resource = D_01B1EB7C;
-            ((AnimationNodeInit *)m)->index = 7;
-            ((AnimationNodeInit *)&m60)->object = trail;
-            ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
+            {
+                /* DEBT(ORDER): Keep the trail activation before the program table
+                 * and data stores while allowing the index to move independently. */
+                volatile AnimationNodeInit *msg = &m60.particle;
+                msg->object = trail;
+                msg->transform = transform;
+                *(volatile u8 *)&transform->state = 1;
+                m->particle.index = 7;
+                msg->resource = D_01B1EB7C;
+                msg->data = eb50;
+                msg->parent = &D_01B00FB0;
+            }
             func_01B1C790(&m->particle);
             trail->pE0 = D_01B009C0;
             m60.w.p0 = trail;
