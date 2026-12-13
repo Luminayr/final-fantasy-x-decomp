@@ -330,9 +330,10 @@ def main():
     start = ENTRY - BASE + 568 * 4
     assert raw[start:start + 64] == compiled[start:start + 64]
 
-    # State 13 prepares program 8 and redispatches into state 20.
+    # State 13 program 8 through the state 22 transform and the state 32 fade.
     start = ENTRY - BASE + 640 * 4
-    assert raw[start:start + 100] == compiled[start:start + 100]
+    stop = ENTRY - BASE + 828 * 4
+    assert raw[start:stop] == compiled[start:stop]
 
     # States 12 and 13 pair different bone and particle instances with program 8.
     # State 13 additionally redispatches through 20, resetting the clock in this update.
@@ -351,12 +352,6 @@ def main():
             assert args[BASE+0x1bf88] == (BASE+0xaac0+256*slot, BASE+0xd30, BASE+0x95c0+0x150*slot,
                                          0x880800, BASE+0x1e340, 8)
             assert counters == ((13, 0, timer+1) if state == 12 else (21, 0, 1))
-    # From the state 22 animation setup through the state 32 fade and slot 2 scale.
-    start, stop = ENTRY - BASE + 709 * 4, ENTRY - BASE + 828 * 4
-    assert raw[start:stop] == compiled[start:stop]
-    # Slot 2 transform call through resource 1, the countdown and state 40 setup.
-    start, stop = ENTRY - BASE + 835 * 4, ENTRY - BASE + 939 * 4
-    assert raw[start:stop] == compiled[start:stop]
     # State 32 starts program 2, releases the old slot 3 effect, then starts program 9.
     scales = tuple(range(0x9130, 0x9140, 4)) + tuple(range(0x91f0, 0x9200, 4))
     fade_fields = tuple(range(0x8d60, 0x8d80, 4))
@@ -388,9 +383,9 @@ def main():
             (BASE + 0x1bf88, (BASE + 0xadc0, BASE + 0xd30, BASE + 0x99b0, 0x880800, BASE + 0x1e340, 9)),
         ]
 
-    # From the last slot 5 transform arguments through both signals, particle restarts,
+    # From the slot 2 transform call through resource 1, slot 5, particle restarts,
     # blur and white fades, position restore, shutdown and return.
-    start = ENTRY - BASE + 944 * 4
+    start = ENTRY - BASE + 835 * 4
     assert size == 6328
     assert raw[start:ENTRY - BASE + size] == compiled[start:ENTRY - BASE + size]
 

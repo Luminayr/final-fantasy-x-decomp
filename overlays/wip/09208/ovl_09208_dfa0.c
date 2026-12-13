@@ -683,10 +683,11 @@ dispatch:
                 scaleNode1->v.y = 1.0f;
                 scaleNode1->v.w = 0.03f;
                 scaleNode1->v.z = 1.0f;
-                message->component.ringParent = &D_01B00CF0;
-                command.component.n0 = &translation0->node;
-                command.component.n1 = rotation;
-                command.component.n2 = scaleNode1;
+                /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
+                ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
+                ((P6LinkArg *)&command)->n0 = &translation0->node;
+                ((P6LinkArg *)&command)->n1 = rotation;
+                ((P6LinkArg *)&command)->n2 = scaleNode1;
                 func_01B18FB0(link);
             }
             prepareParticleProgram(&command.particle, &message->particle, &D_01B0AAC0[1], particleTransform1, 7);
@@ -824,15 +825,15 @@ dispatch:
             register P6Obj150 *parent asm("$2") = &D_01B00AB0;
             command.component.obj = particleTransform5;
             message->component.parent = parent;
-            /* DEBT(ORDER): Write W before X when initializing the slot 5 scale. */
-            *(volatile float *)&node9200->v.w = 0.12f;
-            message->component.ringParent = &D_01B00CF0;
-            command.component.n0 = node8c00;
-            command.component.n1 = rotation;
-            command.component.n2 = node9200;
-            *(volatile float *)&node9200->v.x = 1.0f;
+            node9200->v.x = 1.0f;
             node9200->v.y = 1.0f;
+            node9200->v.w = 0.12f;
             node9200->v.z = 1.0f;
+            /* DEBT(ORDER): Typed stores keep the ring parent after the Z and W stores. */
+            ((P6LinkArg *)message)->ringParent = &D_01B00CF0;
+            ((P6LinkArg *)&command)->n0 = node8c00;
+            ((P6LinkArg *)&command)->n1 = rotation;
+            ((P6LinkArg *)&command)->n2 = node9200;
         }
         func_01B18FB0(&message->component);
         prepareParticleProgram(&command.particle, &message->particle, particleObject5, particleTransform5, 3);
