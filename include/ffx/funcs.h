@@ -2945,7 +2945,8 @@ int *func_002563D0(int *dst, int *src, int n);
 int *func_00256408(void *dst, int val, int n); /* word fill */
 int func_00256440(char *s);
 int func_002564E8(WorkEnt *e);
-void func_00256558(EntRef *r);
+void func_00256530(WorkEnt *e);
+void func_00256558(WorkEnt2 *r);
 void func_002565C8(void);
 void func_00256608(void);
 Pt16 *func_00256F08(int a, int *out);
@@ -2973,7 +2974,7 @@ void func_00258478(u16 val);
 void func_00258780(void);
 void func_00258B48(void);
 float func_002596D8(int i);
-void func_0025A158(u8 *a, int b);
+void func_0025A158(int id, void *buf);
 u8 *func_0025A478(u8 *dst, u8 *src, int n);
 void func_0025AE38(void);
 void func_0025AEB0(ChrWork *chr);

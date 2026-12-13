@@ -7,7 +7,6 @@
 #define func_00258410 _hdr_func_00258410
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
 #define func_00262C90 _hdr_func_00262C90
-#define func_0025A158 _hdr_func_0025A158
 #include "common.h"
 #include "vu0.h"
 #include "ffx/w8.h"
@@ -17,7 +16,6 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "ffx/r6.h"
-#undef func_0025A158
 #undef func_00262C90
 #undef SndSepPlaySimple
 #undef func_00258410
@@ -35,7 +33,6 @@ int func_001BE7B8(int id);
 void func_00258618(u16 id, u16 n, int bit);
 void func_00258410(u16 n, int mode);
 void func_00262C90(ChrWork *w);
-void func_0025A158(int id, void *buf);
 
 
 
@@ -365,7 +362,7 @@ void func_002614E0(int ch, int idx)
 {
     int out;
     s32 pos;
-    EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].f06, &out);
+    EiParaEnt14 *ent = (EiParaEnt14 *)func_00256F08(lpamng->ents[idx].parameterId, &out);
     u16 f = ent->h10;
 
     lpamng->f1161A = 0x78;
@@ -409,7 +406,6 @@ void func_002560D0(void *o, int id, float x, float y, float z, float rx, float r
 void func_002614E0(int ch, int idx);
 void func_002618E0(void);
 void func_00259678(void);
-S6Pt50 *func_002599C0(int i);
 
 void func_00261728(int ch, int idx)
 {
@@ -543,7 +539,7 @@ void func_00261DC8(int a, int b)
     int out0, out1;
     Pt16 *p0, *p1;
 
-    p0 = func_00256F08(lpamng->ents[b].f06, &out0);
+    p0 = func_00256F08(lpamng->ents[b].parameterId, &out0);
     p1 = func_00256F08(a, &out1);
     lpamng->f1161A = 0x78;
     lpamng->f11614 = 0;
@@ -570,7 +566,7 @@ void func_00261E98(void)
     }
     if (++lpamng->f11604 == 20) {
         func_00258780();
-        lpamng->ents[lpamng->f11602].f06 = lpamng->u11600.h11600;
+        lpamng->ents[lpamng->f11602].parameterId = lpamng->u11600.h11600;
         func_00259678();
     }
     if (((S6Task *)D_006A3610)->h1E == 0) {
@@ -1090,15 +1086,15 @@ void func_002632D8(int cb)
         lpamng->f1157D = 1;
         pt->x += vec[0];
         pt->y += vec[1];
-        if (pt->x < lpamng->f115BC) {
-            pt->x = lpamng->f115BC;
-        } else if (pt->x > lpamng->f115C4) {
-            pt->x = lpamng->f115C4;
+        if (pt->x < lpamng->limitMinX) {
+            pt->x = lpamng->limitMinX;
+        } else if (pt->x > lpamng->limitMaxX) {
+            pt->x = lpamng->limitMaxX;
         }
-        if (pt->y < lpamng->f115C0) {
-            pt->y = lpamng->f115C0;
-        } else if (pt->y > lpamng->f115C8) {
-            pt->y = lpamng->f115C8;
+        if (pt->y < lpamng->limitMinY) {
+            pt->y = lpamng->limitMinY;
+        } else if (pt->y > lpamng->limitMaxY) {
+            pt->y = lpamng->limitMaxY;
         }
         func_00260F60();
         p = (WorkEnt *)func_00261130(&dist, pt, cb);
@@ -1153,14 +1149,6 @@ void func_00263580(void)
     func_002622D0();
 }
 
-typedef struct {
-    u8 pad00[0xC];
-    u8 f0C;
-    u8 pad0D;
-    u8 f0E;
-    u8 pad0F[5];
-} EiWorkEnt2;
-
 void func_001BE7D8(int ch, int b);
 S6Pt50 *func_0025A0C8(int i);
 
@@ -1171,14 +1159,14 @@ void func_002636B8(int a0, int a1, int sel)
         SndSepPlaySimple(0x80000052);
         func_001BE7D8(lpamng->currentPlayer, lpamng->moveCost);
     } else if (sel == 1) {
-        EiWorkEnt2 *e = (EiWorkEnt2 *)lpamng->ents2;
+        WorkEnt2 *e = lpamng->ents2;
         int n = lpamng->count2;
         S6Pt50 *p;
 
         SndSepPlaySimple(0x80000004);
         while (--n != -1) {
-            if (e->f0E & 8) {
-                e->f0C &= ~(1 << lpamng->currentPlayer);
+            if (e->linkFlags & ABM_LINK_PENDING) {
+                e->traversedMask &= ~(1 << lpamng->currentPlayer);
             }
             e++;
         }
@@ -1218,7 +1206,7 @@ void func_00263888(void)
 
 int func_002638B0(WorkEnt *p)
 {
-    return p->f22 & 1;
+    return p->selectionFlags & 1;
 }
 
 void func_002632D8(int);
@@ -1236,7 +1224,7 @@ void func_002638C0(void)
     if (w->f1157D != 0 || w->next_a != 0) {
         return;
     }
-    w->moveCost = (w->ents[w->points[7].h44].f24 + 3) >> 2;
+    w->moveCost = (w->ents[w->points[7].h44].quarterCost + 3) >> 2;
     f = w->f11622;
     if (f & 0x20) {
         func_002581D8(0xF8);
@@ -1797,7 +1785,6 @@ extern void func_0025AD00(void);
 extern void func_0025A4B0(void);
 extern void func_001FFDC0(void);
 extern int MsGetSavePlyJoined(int);
-extern void func_00259708(int, int, float, int, int, int);
 extern void func_0025A730(void);
 extern void func_00260F60(void);
 extern void func_00259678(void);
@@ -2015,14 +2002,14 @@ after_25B160:
     v1.z = 0.0f;
     v1.w = 1.0f;
     func_002DD068(&v1, &v1, 1.0f / lpamng->scale[0]);
-    if (v0.x < lpamng->f115AC + 128.0f + v1.x) {
+    if (v0.x < lpamng->gridMinX + 128.0f + v1.x) {
         if (lpamng->windowSide != 1) {
             lpamng->windowSide = 1;
             if (lpamng->f1156A == 0) {
                 lpamng->windowSliding = 1;
             }
         }
-    } else if (lpamng->f115B4 - 128.0f - v1.x < v0.x) {
+    } else if (lpamng->gridMaxX - 128.0f - v1.x < v0.x) {
         if (lpamng->windowSide != 0) {
             lpamng->windowSide = 0;
             if (lpamng->f1156A == 0) {
@@ -2038,8 +2025,8 @@ after_25B160:
     v1.x -= v1.z;
     v1.y -= v1.z;
     {
-        float minX = lpamng->f115AC + v1.x;
-        float maxX = lpamng->f115B4 - v1.x;
+        float minX = lpamng->gridMinX + v1.x;
+        float maxX = lpamng->gridMaxX - v1.x;
         if (maxX < minX) {
             v0.x = 0.0f;
         } else if (v0.x < minX) {
@@ -2049,8 +2036,8 @@ after_25B160:
         }
     }
     {
-        float minY = lpamng->f115B0 + v1.y;
-        float maxY = lpamng->f115B8 - v1.y;
+        float minY = lpamng->gridMinY + v1.y;
+        float maxY = lpamng->gridMaxY - v1.y;
         if (maxY < minY) {
             v0.y = 0.0f;
         } else if (v0.y < minY) {

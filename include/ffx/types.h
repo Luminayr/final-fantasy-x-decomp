@@ -2414,29 +2414,51 @@ typedef struct StateObj {
 } StateObj;
 
 /* DEBT(NAME): guess, big global work area (lpamng), only the touched members are described */
-typedef struct WorkEnt {
+enum {
+    ABM_MAX_LINKS = 5,
+    ABM_LINK_VISITING = 1,
+    ABM_LINK_BLOCKED = 2,
+    ABM_LINK_REACHABLE = 4,
+    ABM_LINK_PENDING = 8,
+    ABM_COST_PER_LEVEL = 4
+};
+
+typedef struct AbmMarker {
     s16 x;
     s16 y;
-    u8 pad04[2];
-    u16 f06;
-    u8 pad08[2];
-    s16 cell;                 /* 0x0A: grid cell from func_002564E8 */
-    u8 pad0C[0x21 - 0xC];
-    u8 flags;                 /* one bit per channel */
-    u8 f22;
-    u8 pad23;
-    u16 f24;
-    u8 pad26[2];
-} WorkEnt;
+    s16 z;
+    u16 sizeIndex;
+    u8 pad08[8];
+} AbmMarker;
 
 typedef struct WorkEnt2 {
-    u16 h0;
-    u16 h2;
-    u8 pad04[0xA];
-    u8 f0E;
+    u16 nodeA;
+    u16 nodeB;
+    u8 pad04[4];
+    u16 cellA;
+    u16 cellB;
+    u8 traversedMask;         /* one bit per character, persisted in SaveAbmMap */
+    u8 pad0D;
+    u8 linkFlags;
     u8 f0F;
     int seed;
 } WorkEnt2;
+
+typedef struct WorkEnt {
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 parameterId;
+    u8 pad08[2];
+    u16 cell;
+    WorkEnt2 *links[ABM_MAX_LINKS];
+    u8 pad20;
+    u8 flags;
+    u8 selectionFlags;
+    u8 pad23;
+    u16 quarterCost;          /* 0xFFFF until reached by the movement search */
+    u16 reversedIndex;
+} WorkEnt;
 
 typedef struct S6Pt50 {
     float x;
@@ -2444,7 +2466,9 @@ typedef struct S6Pt50 {
     int w8;
     float wC;
     float v10[4];
-    u8 pad20[0xC];
+    s32 w20;
+    s32 w24;
+    s32 w28;
     int w2C;
     s16 h30;
     s16 h32;
@@ -2453,7 +2477,7 @@ typedef struct S6Pt50 {
     s16 h38;
     s16 h3A;
     float f3C;
-    u8 pad40[4];
+    float f40;
     u16 h44;                 /* grid node index */
     s16 h46;
     s16 h48;
@@ -2463,17 +2487,31 @@ typedef struct S6Pt50 {
     u8 b4F;
 } S6Pt50;
 
+typedef struct AbmOffset {
+    s16 x, y;
+} AbmOffset;
+
+typedef struct AbmNodeIcon {
+    void *active;
+    void *inactive;
+    void *highlight;
+    s16 width;
+    s16 height;
+    float scale;
+    AbmOffset offsets[7];
+} AbmNodeIcon;
+
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
     s16 count2;
-    u8 pad6[0x808 - 6];
-    WorkEnt ents[100];
-    u8 pad_ents[0xA808 - 0x808 - 100 * 0x28];
-    WorkEnt2 ents2[100];
-    u8 pad_ents2[0xF808 - 0xA808 - 100 * 0x14];
+    u8 pad6[2];
+    AbmMarker markers[128];
+    WorkEnt ents[1024];       /* 0x0808 */
+    WorkEnt2 ents2[1024];     /* 0xA808 */
     s16 ptsF808[8][2];
-    u8 padF828[0x11090 - 0xF828];
+    AbmNodeIcon icons[130];
+    u8 pad11088[8];
     S6Pt50 points[8];         /* seven character positions and the cursor at 0x112C0 */
     float position[4];        /* 0x11310 */
     float previousPosition[4];
@@ -2536,14 +2574,14 @@ typedef struct GlobalWork {
     float f115A0;
     float f115A4;
     void *p115A8;
-    float f115AC;
-    float f115B0;
-    float f115B4;
-    float f115B8;
-    float f115BC;
-    float f115C0;
-    float f115C4;
-    float f115C8;
+    float gridMinX;
+    float gridMinY;
+    float gridMaxX;
+    float gridMaxY;
+    float limitMinX;
+    float limitMinY;
+    float limitMaxX;
+    float limitMaxY;
     s32 moveCost;
     float f115D0;
     float f115D4;
@@ -2646,14 +2684,6 @@ typedef struct Slot50 {
     u32 flags;
     u8 pad[0x4C];
 } Slot50;
-
-typedef struct EntRef {
-    u16 a;
-    u16 b;
-    u8 pad4[4];
-    u16 cx;
-    u16 cy;
-} EntRef;
 
 typedef struct Child {
     u8 pad[0x10];

@@ -20,13 +20,13 @@ WorkEnt2 *func_00258140(u16 id, WorkEnt2 *from, u16 *other, u8 mask, u8 val)
         p = from + 1;
     }
     for (; p < end; p++) {
-        if ((p->f0E & mask) == val) {
-            if (p->h0 == id) {
-                *other = p->h2;
+        if ((p->linkFlags & mask) == val) {
+            if (p->nodeA == id) {
+                *other = p->nodeB;
                 return p;
             }
-            if (p->h2 == id) {
-                *other = p->h0;
+            if (p->nodeB == id) {
+                *other = p->nodeA;
                 return p;
             }
         }
@@ -40,7 +40,7 @@ void func_002581D8(u8 mask)
     int n = lpamng->count2;
 
     while (--n != -1) {
-        e->f0E &= mask;
+        e->linkFlags &= mask;
         e++;
     }
 }
@@ -51,7 +51,7 @@ void func_00258228(u8 mask)
     int n = lpamng->count2;
 
     while (--n != -1) {
-        e->f0E |= mask;
+        e->linkFlags |= mask;
         e++;
     }
 }
@@ -65,10 +65,10 @@ void func_00258278(u8 mask)
     int i;
 
     for (i = 0; i < lpamng->count; e++, i++) {
-        if (e->f06 != 0xFFFF && (func_00256F08(e->f06, &out)[4].x & 0x8000)) { /* DEBT(CAST): flag word at 0x10 of the table entry */
+        if (e->parameterId != 0xFFFF && (func_00256F08(e->parameterId, &out)[4].x & 0x8000)) { /* DEBT(CAST): flag word at 0x10 of the table entry */
             p = 0;
             while ((p = func_00258140(i, p, &other, 0, 0)) != 0) {
-                p->f0E |= mask;
+                p->linkFlags |= mask;
             }
         }
     }
@@ -80,8 +80,8 @@ void func_00258370(u8 mask)
     int n = lpamng->count;
 
     while (--n != -1) {
-        if (e->f06 != 0xFFFF) {
-            e->f22 &= mask;
+        if (e->parameterId != 0xFFFF) {
+            e->selectionFlags &= mask;
         }
         e++;
     }
@@ -93,8 +93,8 @@ void func_002583C0(u8 mask)
     int n = lpamng->count;
 
     while (--n != -1) {
-        if (e->f06 != 0xFFFF) {
-            e->f22 |= mask;
+        if (e->parameterId != 0xFFFF) {
+            e->selectionFlags |= mask;
         }
         e++;
     }
@@ -107,8 +107,8 @@ void func_00258410(int a, u8 mask)
     int n = lpamng->count;
 
     while (--n != -1) {
-        if (e->f06 != 0xFFFF && e->f24 <= lim) {
-            e->f22 |= mask;
+        if (e->parameterId != 0xFFFF && e->quarterCost <= lim) {
+            e->selectionFlags |= mask;
         }
         e++;
     }
@@ -120,38 +120,16 @@ void func_00258478(u16 val)
     int n = lpamng->count;
 
     while (--n != -1) {
-        if (e->f06 != 0xFFFF) {
-            e->f24 = val;
+        if (e->parameterId != 0xFFFF) {
+            e->quarterCost = val;
         }
         e++;
     }
 }
 
-typedef struct EiWorkEnt {
-    s16 x;
-    s16 y;
-    u8 pad04[2];
-    u16 f06;
-    u8 pad08[4];
-    WorkEnt2 *links[5];
-    u8 pad20;
-    u8 flags;
-    u8 f22;
-    u8 pad23;
-    u16 f24;
-    u8 pad26[2];
-} EiWorkEnt;
-
-typedef struct EiGlobalWork {
-    u8 pad0[2];
-    s16 count;
-    s16 count2;
-    u8 pad6[0x808 - 6];
-    EiWorkEnt ents[100];
-} EiGlobalWork;
-
-int func_002584C0_(u16 id, u16 dist) __asm__("func_002584C0");
-int func_002584C0_(u16 id, u16 dist)
+/* Relax the cost of each reachable node. A link on the recursion stack
+ * cannot be reused until we backtrack. A cheaper route can revisit a node. */
+int func_002584C0(u16 id, u16 dist)
 {
     u16 next_dist = (u16)(D_006A3914 + dist);
     WorkEnt2 **links;
@@ -160,34 +138,34 @@ int func_002584C0_(u16 id, u16 dist)
     if (next_dist > D_006A3910) {
         return 1;
     }
-    if (next_dist >= ((EiGlobalWork *)lpamng)->ents[id].f24) {
+    if (next_dist >= lpamng->ents[id].quarterCost) {
         return 1;
     }
-    ((EiGlobalWork *)lpamng)->ents[id].f24 = next_dist;
-    links = ((EiGlobalWork *)lpamng)->ents[id].links;
-    i = 5;
+    lpamng->ents[id].quarterCost = next_dist;
+    links = lpamng->ents[id].links;
+    i = ABM_MAX_LINKS;
     do {
         WorkEnt2 *e = *links++;
         if (e == 0) {
             break;
         }
-        if ((e->f0E & 3) == 0) {
+        if ((e->linkFlags & (ABM_LINK_VISITING | ABM_LINK_BLOCKED)) == 0) {
             u16 next_id;
-            if (*((u8 *)e + 0xC) & D_006A3918) {
+            if (e->traversedMask & D_006A3918) {
                 D_006A3914 = 1;
             } else {
-                D_006A3914 = 4;
+                D_006A3914 = ABM_COST_PER_LEVEL;
             }
-            e->f0E |= 5;
-            if (e->h0 == id) {
-                next_id = e->h2;
+            e->linkFlags |= ABM_LINK_VISITING | ABM_LINK_REACHABLE;
+            if (e->nodeA == id) {
+                next_id = e->nodeB;
             } else {
-                next_id = e->h0;
+                next_id = e->nodeA;
             }
-            if (func_002584C0_(next_id, next_dist) != 0) {
-                e->f0E &= ~4;
+            if (func_002584C0(next_id, next_dist) != 0) {
+                e->linkFlags &= ~ABM_LINK_REACHABLE;
             }
-            e->f0E &= ~1;
+            e->linkFlags &= ~ABM_LINK_VISITING;
         }
     } while (--i != 0);
     return 0;
@@ -197,13 +175,14 @@ void func_00258618(u16 id, u16 n, int bit)
 {
     func_00258478(0xFFFF);
     func_002581D8(0xF0);
-    func_00258278(2);
-    D_006A3910 = n * 4;
+    func_00258278(ABM_LINK_BLOCKED);
+    D_006A3910 = n * ABM_COST_PER_LEVEL;
     D_006A3918 = 1 << bit;
     D_006A3914 = 0;
     func_002584C0(id, 0);
 }
 
+/* Walk downhill from cur until *out is the first link from start. */
 u16 func_00258698(u16 start, u16 cur, WorkEnt2 **out)
 {
     u16 other;
@@ -219,9 +198,8 @@ u16 func_00258698(u16 start, u16 cur, WorkEnt2 **out)
         best_cost = 0xFFFF;
         p = 0;
         while ((p = func_00258140(cur, p, &other, 0, 0)) != 0) {
-            WorkEnt *e = (WorkEnt *)((u8 *)lpamng + other * 0x28);
-            if (*(u16 *)((u8 *)e + 0x82C) < best_cost) {
-                best_cost = *(u16 *)((u8 *)e + 0x82C);
+            if (lpamng->ents[other].quarterCost < best_cost) {
+                best_cost = lpamng->ents[other].quarterCost;
                 best_id = other;
                 *out = p;
             }
@@ -254,7 +232,7 @@ void func_002587A0(int ch, int idx, int item)
     int out;
     u8 *p;
 
-    if ((lpamng->ents[idx].f22 & 3) != 0) {
+    if ((lpamng->ents[idx].selectionFlags & 3) != 0) {
         if (func_00257F20(ch, idx, item) != 0) {
             if (MsSaveItemUse(item, -1) == 0) {
                 p = (u8 *)func_00257E18(item, &out);
@@ -367,15 +345,13 @@ float func_00258B88(u16 id, float *out)
 {
     if (id != 0xFFFF) {
         WorkEnt *e = &lpamng->ents[id];
-        S6Row *row;
         s16 v;
 
         out[0] = e->x;
-        row = (S6Row *)((char *)lpamng + e->f06 * 0x30 + 0x8000);
         out[1] = e->y;
         out[2] = 0.0f;
         out[3] = 1.0f;
-        v = row->h7834;
+        v = lpamng->icons[e->parameterId].width;
         return v / 2;
     }
     out[3] = 1.0f;
@@ -391,7 +367,7 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     float a0;
     float a1;
     float da;
-    register float l0 __asm__("$f5");
+    register float l0 __asm__("$f5"); /* DEBT(REG): match the length temporary across normalization */
     float l1;
     float rad;
     s16 idx;
@@ -411,7 +387,7 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
 
     {
-        register u32 r2 __asm__("$2");
+        register u32 r2 __asm__("$2"); /* DEBT(REG): preserve the VU0 normalization result register */
         VU0_LQC2(10, 0, v0);
         VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
         VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
@@ -431,7 +407,7 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     l0 = *(float *)&tmp_l0;
     {
         float *p = v1;
-        register u32 r3 __asm__("$3");
+        register u32 r3 __asm__("$3"); /* DEBT(REG): preserve the VU0 normalization result register */
         VU0_LQC2(10, 0, p);
         VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
         VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
@@ -546,7 +522,7 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
     float t1[4];
     float a0;
     float a1;
-    register float da __asm__("$f1"); /* DEBT(REG) */
+    register float da __asm__("$f1"); /* DEBT(REG): keep the angle delta in the original FPU register */
     float a;
     float l0;
     float l1;
@@ -580,14 +556,14 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
 
     {
         float *p = v0;
-        register u32 r3 __asm__("$3");
+        register u32 r3 __asm__("$3"); /* DEBT(REG): preserve the VU0 normalization result register */
         NORMALIZE_258FB8(p, r3);
         tmp_l0 = r3;
     }
     l0 = *(float *)&tmp_l0;
     {
         float *p = v1;
-        register u32 r2 __asm__("$2");
+        register u32 r2 __asm__("$2"); /* DEBT(REG): preserve the VU0 normalization result register */
         NORMALIZE_258FB8(p, r2);
         tmp_l1 = r2;
     }
@@ -700,8 +676,8 @@ int func_00259510(WorkEnt2 *l)
     float v1[4];
     float v2[4];
     int seed = l->seed;
-    float r0 = func_00258B88(l->h0, v0);
-    float r1 = func_00258B88(l->h2, v1);
+    float r0 = func_00258B88(l->nodeA, v0);
+    float r1 = func_00258B88(l->nodeB, v1);
 
     if (((u16 *)l)[2] == 0xFFFF) {
         seed = func_00258EA0(seed, v0, v1, r0, r1, &((u8 *)l)[13]);
@@ -734,47 +710,19 @@ void func_00259678(void)
 
 float func_00259698(int a)
 {
-    S6Row *row = (S6Row *)((char *)lpamng + a * 0x30 + 0x8000); /* DEBT(CAST): 0x30-byte records */
-    s16 v = row->h7834;
+    s16 v = lpamng->icons[a].width;
 
     return (v >> 1) + 3.0f;
 }
 
 float func_002596D8(int i)
 {
-    return func_00259698(lpamng->ents[i].f06);
+    return func_00259698(lpamng->ents[i].parameterId);
 }
 
-typedef struct {
-    float x;
-    float y;
-    s32 w8;
-    float wC;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s32 w2C;
-    u16 h30;
-    u16 h32;
-    u8 pad34[8];
-    float f3C;
-    float f40;
-    u16 h44;
-    u16 h46;
-    u16 h48;
-    u16 h4A;
-    u16 h4C;
-    u8 b4E;
-    u8 pad4F;
-} EiPt50;
-
-EiPt50 *func_00259708(int i, int idx, float f, int a2, int a3, int a4)
+S6Pt50 *func_00259708(int i, int idx, float f, int a2, int a3, int a4)
 {
-    EiPt50 *p = (EiPt50 *)((char *)lpamng + 0x11090 + i * 0x50);
+    S6Pt50 *p = &lpamng->points[i];
     WorkEnt *e = &lpamng->ents[idx];
     int w;
     int h;
@@ -849,12 +797,11 @@ typedef union {
 typedef union {
 } Pad0; /* DEBT(FAKE): a type of size zero, see func_002598C8 */
 
-int func_002598C8(void *arg0)
+void func_002598C8(S6Pt50 *h)
 {
-    s16 *h = (s16 *)arg0; /* DEBT(TYPE): the EiPt50 fields at 0x30-0x38, as halfwords */
     s32 w = 14;
-    s32 x = h[0x30 / 2];
-    s32 y = h[0x32 / 2];
+    s32 x = h->h30;
+    s32 y = h->h32;
 
     /* DEBT(FAKE): not the original construct, which is not known. The statement assigns an object of
      * size zero and generates no instruction. It works only through ee-gcc 2.9-991111-01 (GNU C): for
@@ -864,7 +811,7 @@ int func_002598C8(void *arg0)
     *(Pad0 *)h = (Pad0){};
     D_0032792C = x;
     D_00327938 = y + 2;
-    h[0x36 / 2] = ((WordHalf *)&D_00327938)->h; /* DEBT(TYPE): re-read of the low half through the union */
+    h->h36 = ((WordHalf *)&D_00327938)->h; /* DEBT(TYPE): re-read of the low half through the union */
     D_00327930 = y;
     D_00327934 = x + 14;
     D_0032793C = 0;
@@ -875,22 +822,22 @@ int func_002598C8(void *arg0)
     *(s32 *)&D_00327950 = 10;
     *(s32 *)&D_00327954 = -18;
     *(s32 *)&D_00327958 = 0;
-    h[0x34 / 2] = D_00327938 >> 1;
-    h[0x38 / 2] = w;
+    h->h34 = D_00327938 >> 1;
+    h->h38 = w;
 }
 
-EiPt50 *func_002599C0(int i)
+S6Pt50 *func_002599C0(int i)
 {
-    EiPt50 *p = (EiPt50 *)((char *)lpamng + 0x11090 + i * 0x50);
+    S6Pt50 *p = &lpamng->points[i];
     u32 ang = ((p->b4E & 3) << 14) | 0x2000;
     s32 dx;
     s32 dy;
 
     func_002598C8(p);
-    p->f10 = eff_sin_t[((ang + 0x4000) & 0xFFFF) >> 4] * p->f3C + p->x;
-    p->f14 = -eff_sin_t[ang >> 4] * p->f3C + p->y;
-    p->f18 = 0.0f;
-    p->f1C = 1.0f;
+    p->v10[0] = eff_sin_t[((ang + 0x4000) & 0xFFFF) >> 4] * p->f3C + p->x;
+    p->v10[1] = -eff_sin_t[ang >> 4] * p->f3C + p->y;
+    p->v10[2] = 0.0f;
+    p->v10[3] = 1.0f;
     if ((p->b4E & 4) == 0) {
         dx = D_0032793C;
         dy = D_00327940;
@@ -929,7 +876,6 @@ EiPt50 *func_002599C0(int i)
 
 #include "vu0.h"
 
-int func_002598C8(void *arg0);
 extern s32 D_00327934;
 extern s32 D_00327938;
 
@@ -941,7 +887,7 @@ void func_00259BA8(S6Pt50 *obj, float *out)
 
     func_002598C8(obj);
     {
-        u8 *m = (u8 *)lpamng + 0x113D0;
+        u8 *m = lpamng->m113D0;
         float *p = obj->v10;
         VU0_LQC2(27, 0, p);
         VU0_LQC2(28, 0, m);
@@ -979,9 +925,9 @@ void func_00259BA8(S6Pt50 *obj, float *out)
         float t1;
         ((volatile float *)out)[0] = x;
         ((volatile float *)out)[3] = y;
-        __asm__("" : "+f"(y));
+        __asm__("" : "+f"(y)); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
         t1 = y - h;
-        __asm__("" : "+f"(w) : "f"(t1));
+        __asm__("" : "+f"(w) : "f"(t1)); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
         out[1] = t1;
         out[2] = x + w;
         break;
@@ -1006,10 +952,10 @@ void func_00259BA8(S6Pt50 *obj, float *out)
     }
     case 3: {
         float w = (float)D_00327934;
-        register float h __asm__("$f0") = (float)D_00327938;
+        register float h __asm__("$f0") = (float)D_00327938; /* DEBT(REG): keep label height live across the output stores */
         ((volatile float *)out)[0] = x;
         ((volatile float *)out)[1] = y;
-        __asm__("" : "+f"(x) : "f"(y));
+        __asm__("" : "+f"(x) : "f"(y)); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
         out[2] = x + w;
         out[3] = y + h;
         break;
@@ -1115,67 +1061,23 @@ S6Pt50 *func_0025A0C8(int i)
     return p;
 }
 
-void func_0025A158(u8 *a, int b)
+void func_0025A158(int id, void *buf)
 {
     SysVt *vt = GetCD();
 
     vt->f10(0x25);
-    vt->f0(a + 8, b, 0, 0);
+    vt->f0(id + 8, buf, 0, 0);
     vt->f8(0);
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-    u8 pad04[2];
-    u16 idx06;
-    u8 pad08[8];
-} EiEnt10;
-
-typedef struct {
-    u8 pad00[0xC];
-    u8 f0C;
-    u8 pad0D[7];
-} EiWorkEnt2;
-
-typedef struct {
-    s16 count0;
-    s16 count;
-    s16 count2;
-    u8 pad06[2];
-    EiEnt10 ents08[128];
-    WorkEnt ents[100];
-    u8 pad_ents[0xA808 - 0x808 - 100 * 0x28];
-    EiWorkEnt2 ents2[100];
-    u8 pad_ents2[0xF808 - 0xA808 - 100 * 0x14];
-    s16 ptsF808[8][2];
-    u8 padF828[0x11330 - 0xF828];
-    s32 w11330;
-    u8 pad11334[0xC];
-    float f11340;
-    float f11344;
-    u8 pad11348[0x1157B - 0x11348];
-    u8 f1157B;
-    u8 f1157C;
-    u8 pad1157D[0x115AC - 0x1157D];
-    float f115AC;
-    float f115B0;
-    float f115B4;
-    float f115B8;
-    float f115BC;
-    float f115C0;
-    float f115C4;
-    float f115C8;
-} EiBoundsWork;
-
 void func_0025A1C8(void)
 {
-    EiEnt10 *e = ((EiBoundsWork *)lpamng)->ents08;
-    int n = ((EiBoundsWork *)lpamng)->count0;
+    AbmMarker *e = lpamng->markers;
+    int n = lpamng->markerCount;
 
-    ((EiBoundsWork *)lpamng)->f115AC = ((EiBoundsWork *)lpamng)->f115B0 = ((EiBoundsWork *)lpamng)->f115B4 = ((EiBoundsWork *)lpamng)->f115B8 = 0.0f;
+    lpamng->gridMinX = lpamng->gridMinY = lpamng->gridMaxX = lpamng->gridMaxY = 0.0f;
     while (--n != -1) {
-        s16 *pt = lpamng->ptsF808[e->idx06];
+        s16 *pt = lpamng->ptsF808[e->sizeIndex];
         int hw = pt[0] / 2;
         int hh = pt[1] / 2;
         float x0 = e->x - hw;
@@ -1183,24 +1085,24 @@ void func_0025A1C8(void)
         float x1 = e->x + hw;
         float y1 = e->y + hh;
 
-        if (x0 < ((EiBoundsWork *)lpamng)->f115AC) {
-            ((EiBoundsWork *)lpamng)->f115AC = x0;
+        if (x0 < lpamng->gridMinX) {
+            lpamng->gridMinX = x0;
         }
-        if (y0 < ((EiBoundsWork *)lpamng)->f115B0) {
-            ((EiBoundsWork *)lpamng)->f115B0 = y0;
+        if (y0 < lpamng->gridMinY) {
+            lpamng->gridMinY = y0;
         }
-        if (x1 > ((EiBoundsWork *)lpamng)->f115B4) {
-            ((EiBoundsWork *)lpamng)->f115B4 = x1;
+        if (x1 > lpamng->gridMaxX) {
+            lpamng->gridMaxX = x1;
         }
-        if (y1 > ((EiBoundsWork *)lpamng)->f115B8) {
-            ((EiBoundsWork *)lpamng)->f115B8 = y1;
+        if (y1 > lpamng->gridMaxY) {
+            lpamng->gridMaxY = y1;
         }
         e++;
     }
-    ((EiBoundsWork *)lpamng)->f115BC = ((EiBoundsWork *)lpamng)->f115AC;
-    ((EiBoundsWork *)lpamng)->f115C4 = ((EiBoundsWork *)lpamng)->f115B4;
-    ((EiBoundsWork *)lpamng)->f115C0 = ((EiBoundsWork *)lpamng)->f115B0;
-    ((EiBoundsWork *)lpamng)->f115C8 = ((EiBoundsWork *)lpamng)->f115B8;
+    lpamng->limitMinX = lpamng->gridMinX;
+    lpamng->limitMaxX = lpamng->gridMaxX;
+    lpamng->limitMinY = lpamng->gridMinY;
+    lpamng->limitMaxY = lpamng->gridMaxY;
 }
 
 extern char D_005739A8[];
@@ -1210,20 +1112,20 @@ void func_0025A340(void)
     int i;
     int j;
     u16 other;
-    EiWorkEnt *e;
+    WorkEnt *e;
     WorkEnt2 *p;
 
-    for (i = 0, e = ((EiGlobalWork *)lpamng)->ents; i < lpamng->count; e++, i++) {
-        if (e->f06 != 0xFFFF) {
+    for (i = 0, e = lpamng->ents; i < lpamng->count; e++, i++) {
+        if (e->parameterId != 0xFFFF) {
             j = 0;
             p = 0;
             while ((p = func_00258140(i, p, &other, 0, 0)) != 0) {
-                if (j >= 5) {
-                    func_002EF240(D_005739A8, 5);
+                if (j >= ABM_MAX_LINKS) {
+                    func_002EF240(D_005739A8, ABM_MAX_LINKS);
                 }
                 e->links[j++] = p;
             }
-            for (; j < 5; j++) {
+            for (; j < ABM_MAX_LINKS; j++) {
                 e->links[j] = 0;
             }
         }
@@ -1238,43 +1140,52 @@ u8 *func_0025A478(u8 *dst, u8 *src, int n)
     return src;
 }
 
-void func_00256530(void *e);
+typedef struct AbmMapHeader {
+    u8 magic;
+    u8 pad01;
+    u16 markerCount;
+    u16 nodeCount;
+    u16 linkCount;
+    u8 pad08[8];
+} AbmMapHeader;
 
 void func_0025A4B0(void)
 {
-    u8 *src = (u8 *)0x01F00010;
+    AbmMapHeader *map = (AbmMapHeader *)0x01F00000;
+    u8 *src = (u8 *)(map + 1);
     s32 *save = (s32 *)MsGetSaveMenu();
 
-    *(u8 *)0x01F00000 = 0;
+    map->magic = 0;
     switch ((*save >> 14) & 3) {
     case 0:
-        func_0025A158((u8 *)1, 0x01F00000);
+        func_0025A158(1, map);
         break;
     case 1:
-        func_0025A158((u8 *)2, 0x01F00000);
+        func_0025A158(2, map);
         break;
     default:
-        func_0025A158((u8 *)3, 0x01F00000);
+        func_0025A158(3, map);
         break;
     }
-    if (*(u8 *)0x01F00000 == 0x31) {
-        int n0;
+    if (map->magic == 0x31) {
+        int remainingMarkers;
         int n;
-        EiEnt10 *e0;
-        WorkEnt *e1;
-        WorkEnt2 *e2;
-        int c2;
+        AbmMarker *marker;
+        WorkEnt *node;
+        WorkEnt2 *link;
+        int validLinks;
 
-        ((EiBoundsWork *)lpamng)->count0 = *(u16 *)0x01F00002;
-        e0 = ((EiBoundsWork *)lpamng)->ents08;
-        n0 = ((EiBoundsWork *)lpamng)->count0;
-        lpamng->count = *(u16 *)0x01F00004;
-        lpamng->count2 = *(u16 *)0x01F00006;
-        while (--n0 != -1) {
-            src = func_0025A478((u8 *)e0, src, 0x10);
-            e0++;
+        lpamng->markerCount = map->markerCount;
+        marker = lpamng->markers;
+        remainingMarkers = lpamng->markerCount;
+        lpamng->count = map->nodeCount;
+        lpamng->count2 = map->linkCount;
+        while (--remainingMarkers != -1) {
+            src = func_0025A478((u8 *)marker, src, sizeof(*marker));
+            marker++;
         }
-        e1 = lpamng->ents;
+        /* Only the first 12 bytes of each node and 8 of each link are on disk. */
+        node = lpamng->ents;
         n = lpamng->count;
         while (--n != -1) {
             int rev = 0;
@@ -1289,23 +1200,23 @@ void func_0025A4B0(void)
             if (n & 0x80) rev |= 4;
             if (n & 0x100) rev |= 2;
             if (n & 0x200) rev |= 1;
-            src = func_0025A478((u8 *)e1, src, 0xC);
-            *(u16 *)e1->pad26 = rev << 6;
-            func_00256530(e1);
-            e1++;
+            src = func_0025A478((u8 *)node, src, 0xC);
+            node->reversedIndex = rev << 6;
+            func_00256530(node);
+            node++;
         }
-        c2 = 0;
-        e2 = lpamng->ents2;
+        validLinks = 0;
+        link = lpamng->ents2;
         n = lpamng->count2;
         while (--n != -1) {
-            src = func_0025A478((u8 *)e2, src, 8);
-            if (e2->h0 != e2->h2 && e2->h0 < lpamng->count && e2->h2 < lpamng->count) {
-                c2++;
-                func_00256558((EntRef *)e2);
-                e2++;
+            src = func_0025A478((u8 *)link, src, 8);
+            if (link->nodeA != link->nodeB && link->nodeA < lpamng->count && link->nodeB < lpamng->count) {
+                validLinks++;
+                func_00256558(link);
+                link++;
             }
         }
-        lpamng->count2 = c2;
+        lpamng->count2 = validLinks;
     }
     func_0025A340();
     func_0025A1C8();
@@ -1323,31 +1234,28 @@ void func_0025A730(void)
 
     for (i = 0; i < lpamng->count; i++) {
         WorkEnt *e = &lpamng->ents[i];
-        if (e->f06 != 0xFFFF) {
+        if (e->parameterId != 0xFFFF) {
             SaveAbmNode *sn = &save->nodes[i];
             if (sn->b0 == 0xFF) {
-                e->f06 = 0xFFFF;
+                e->parameterId = 0xFFFF;
             } else {
-                e->f06 = sn->b0;
+                e->parameterId = sn->b0;
             }
             e->flags = sn->b1;
         }
     }
     for (j = 0; j < lpamng->count2; j++) {
-        EiWorkEnt2 *e = &((EiBoundsWork *)lpamng)->ents2[j];
-        e->f0C = save->links[j];
+        WorkEnt2 *e = &lpamng->ents2[j];
+        e->traversedMask = save->links[j];
     }
     for (k = 0; k < 7; k++) {
         lpamng->points[k].h44 = save->pos[k];
     }
     lpamng->f1157B = save->bF18;
     lpamng->f1157C = save->bF19;
-    ((EiBoundsWork *)lpamng)->w11330 = func_00260D50();
-    ((EiBoundsWork *)lpamng)->f11340 = ((EiBoundsWork *)lpamng)->f11344 = func_00260B68();
+    lpamng->rotation[0] = func_00260D50();
+    lpamng->scale[0] = lpamng->scale[1] = func_00260B68();
 }
-
-/* DEBT(NAME): module guessed: character slots (D_006A391C, 12 slots of 0x340 bytes; slot 12 doubles as a request block).
- * Related ELF strings: src/chr/chr.c, src/chr/cache.c. */
 
 void func_0025A8D0(void)
 {
@@ -1358,12 +1266,12 @@ void func_0025A8D0(void)
     for (i = 0; i < lpamng->count; i++) {
         WorkEnt *e = &lpamng->ents[i];
         SaveAbmNode *sn = &save->nodes[i];
-        sn->b0 = e->f06;
+        sn->b0 = e->parameterId;
         sn->b1 = e->flags;
     }
     for (i = 0; i < lpamng->count2; i++) {
-        EiWorkEnt2 *e = &((EiBoundsWork *)lpamng)->ents2[i];
-        save->links[i] = e->f0C;
+        WorkEnt2 *e = &lpamng->ents2[i];
+        save->links[i] = e->traversedMask;
     }
     for (j = 0; j < 7; j++) {
         save->pos[j] = lpamng->points[j].h44;
@@ -1387,26 +1295,11 @@ void func_0025AA20(int a)
 }
 
 typedef struct {
-    s16 x;
-    s16 y;
-} EiPt16;
-
-typedef struct {
     u8 pad00[0x10];
     s16 off10;
     u8 pad12[0x0E];
     s16 v20[8];
 } EiIconTex;
-
-typedef struct {
-    EiIconTex *p00;
-    void *p04;
-    void *p08;
-    s16 h0C;
-    s16 h0E;
-    float f10;
-    EiPt16 pts[7];
-} EiNodeIcon;
 
 typedef struct {
     u8 pad00[0x10];
@@ -1429,39 +1322,39 @@ void func_0025AAB8(void)
     int c16 = 0x10;
 
     for (i = 0; i < 0x82; i++) {
-        EiNodeIcon *dst = (EiNodeIcon *)((u8 *)lpamng + 0xF828 + i * 0x30);
+        AbmNodeIcon *dst = &lpamng->icons[i];
         EiParaInfo *p = (EiParaInfo *)func_00256F08(i, &out);
         EiIconTex *hdr;
         EiIconTex *tex;
         int off;
         void *tmp;
-        register int wshift __asm__("$6");
+        register int wshift __asm__("$6"); /* DEBT(REG): match the register used for icon width arithmetic */
         u32 flags;
         int wcmp;
-        register u32 w __asm__("$3");
+        register u32 w __asm__("$3"); /* DEBT(REG): match the register used for icon width arithmetic */
 
         hdr = D_003276E0[p->b16];
         off = hdr->off10;
         tmp = (u8 *)hdr + off;
-        dst->p00 = (EiIconTex *)tmp;
+        dst->active = tmp;
         tex = (EiIconTex *)tmp;
         hdr = D_00327730[p->b16];
         off = hdr->off10;
         tmp = (u8 *)hdr + off;
-        dst->p04 = tmp;
+        dst->inactive = tmp;
         if (tex != 0) {
-            s16 *v = (s16 *)((u8 *)tex + 0x20);
-            dst->h0C = (v[6] - v[0]) >> 4;
-            dst->h0E = (v[7] - v[1]) >> 4;
+            s16 *v = tex->v20;
+            dst->width = (v[6] - v[0]) >> 4;
+            dst->height = (v[7] - v[1]) >> 4;
         } else {
-            dst->h0C = c16;
-            dst->h0E = c16;
+            dst->width = c16;
+            dst->height = c16;
         }
-        wcmp = dst->h0C;
-        w = *(u16 *)&dst->h0C;
+        wcmp = dst->width;
+        w = (u16)dst->width;
         if (wcmp < 0x18) {
             hdr = &D_0033B910;
-        } else if ((tmp = (void *)(wcmp < 0x20)) != 0) {
+        } else if (wcmp < 0x20) {
             hdr = &D_0033B8A0;
         } else {
             hdr = &D_0033B830;
@@ -1470,13 +1363,13 @@ void func_0025AAB8(void)
         off = hdr->off10;
         flags = p->h10;
         tmp = (u8 *)hdr + off;
-        dst->p08 = tmp;
-        dst->f10 = (float)(wshift >> 16) * 0.000078125f;
-        if (flags == 0 || ((tmp = (void *)(flags & 0x8000)) != 0)) {
-            dst->pts[0].x = 0x1000;
+        dst->highlight = tmp;
+        dst->scale = (float)(wshift >> 16) * 0.000078125f;
+        if (flags == 0 || (flags & 0x8000)) {
+            dst->offsets[0].x = 0x1000;
         } else {
-            register int half __asm__("$3") = wshift >> 17;
-            EiPt16 *q = dst->pts;
+            register int half __asm__("$3") = wshift >> 17; /* DEBT(REG): match the register used for icon width arithmetic */
+            AbmOffset *q = dst->offsets;
             float rad = (float)half + 3.0f;
             float ang = 0.0f;
             j = 7;
@@ -1498,21 +1391,21 @@ void func_0025AD00(void)
     save = (s32 *)MsGetSaveMenu();
     if (FFXGetLang() != 0) {
         if (((*save >> 14) & 3) == 2) {
-            func_0025A158((u8 *)0xC, D_003F3940);
+            func_0025A158(0xC, (void *)D_003F3940);
         } else {
-            func_0025A158(0, D_003F3940);
+            func_0025A158(0, (void *)D_003F3940);
         }
     } else if (FFXGetLang() == 0 && func_001BD360() == 0) {
         if (((*save >> 14) & 3) == 2) {
-            func_0025A158((u8 *)0xC, D_003F3940);
+            func_0025A158(0xC, (void *)D_003F3940);
         } else {
-            func_0025A158(0, D_003F3940);
+            func_0025A158(0, (void *)D_003F3940);
         }
     } else {
         if (((*save >> 14) & 3) == 2) {
-            func_0025A158((u8 *)0xE, D_003F3940);
+            func_0025A158(0xE, (void *)D_003F3940);
         } else {
-            func_0025A158((u8 *)0xD, D_003F3940);
+            func_0025A158(0xD, (void *)D_003F3940);
         }
     }
     D_006A38F8 = D_003F3940;

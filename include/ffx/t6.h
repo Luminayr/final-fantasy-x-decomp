@@ -596,11 +596,11 @@ WorkEnt2 *func_00258140(u16 id, WorkEnt2 *from, u16 *other, u8 mask, u8 val);
 
 /* ---- func_00258618 ---- */
 void func_00258278(u8 mask);
-void func_002584C0(u16 id, int a);
+int func_002584C0(u16 id, u16 dist);
 
 /* ---- func_002595E8 ---- */
-/* DEBT(NAME): view of WorkEnt2 for the word at 0x10 */
-typedef WorkEnt2 T6_Link;
+S6Pt50 *func_00259708(int i, int idx, float f, int a2, int a3, int a4);
+S6Pt50 *func_002599C0(int i);
 int func_00259510(WorkEnt2 *l);
 
 /* ---- func_00260980 ---- */

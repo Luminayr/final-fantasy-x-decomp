@@ -106,8 +106,6 @@ extern u8 D_00327920[];
 void *op_oef2_a_get(int a, int b, int c);
 int func_00259DB0(float a, float b, float c, float d);
 
-typedef struct S6Row { u8 pad0[0x7834]; u16 h7834; } S6Row; /* DEBT(NAME) */
-
 void func_00262C40(int a, int b, int c, int d, int e);
 void func_00262930(int a, int b, int c);
 

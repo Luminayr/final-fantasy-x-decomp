@@ -155,10 +155,10 @@ void func_00256530(WorkEnt *e)
     e->cell = func_002564E8(e);
 }
 
-void func_00256558(EntRef *r)
+void func_00256558(WorkEnt2 *r)
 {
-    r->cx = func_002564E8(&lpamng->ents[r->a]);
-    r->cy = func_002564E8(&lpamng->ents[r->b]);
+    r->cellA = func_002564E8(&lpamng->ents[r->nodeA]);
+    r->cellB = func_002564E8(&lpamng->ents[r->nodeB]);
 }
 
 void func_002565C8(void)
@@ -746,12 +746,12 @@ WorkEnt2 *func_00257BE8(WorkEnt2 *p, int id, u16 *out)
 
     p = p != 0 ? p + 1 : g->ents2;
     for (; p < end; p++) {
-        if (p->h0 == (u16)id) {
-            *out = p->h2;
+        if (p->nodeA == (u16)id) {
+            *out = p->nodeB;
             return p;
         }
-        if (p->h2 == (u16)id) {
-            *out = p->h0;
+        if (p->nodeB == (u16)id) {
+            *out = p->nodeA;
             return p;
         }
     }
@@ -764,7 +764,7 @@ void func_00257C68(int (*fn)(), T6_Req *req)
     int n;
 
     for (e = lpamng->ents, n = lpamng->count; --n != -1; e++) {
-        if (e->f06 == 0xFFFF) {
+        if (e->parameterId == 0xFFFF) {
             continue;
         }
         if (fn(e, req) != 0) {
@@ -792,7 +792,7 @@ void func_00257D00(u16 id, int (*fn)(), T6_Req *req)
 void func_00257DC0(void)
 {
     int out;
-    func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].h44].f06, &out);
+    func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].h44].parameterId, &out);
 }
 
 Pt16 *func_00257E18(int a, int *out)
@@ -813,7 +813,7 @@ int abmap_special_sphere_select_check(int a, int b, Pt16 *c, int d);
 int func_00257E60(WorkEnt *e, T6_Req *req)
 {
     int out;
-    Pt16 *p = func_00256F08(e->f06, &out);
+    Pt16 *p = func_00256F08(e->parameterId, &out);
 
     if (((u8 *)req->tbl)[13] != 0) {
         req->result |= abmap_special_sphere_select_check(((u8 *)req->tbl)[13], e - lpamng->ents, p, req->ch);

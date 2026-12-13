@@ -560,7 +560,7 @@ void func_0025BE90(void)
 
 void func_0025C2B0(void) {
     int out;
-    Pt16 *t = func_00256F08(lpamng->ents[lpamng->points[7].h44].f06, &out);
+    Pt16 *t = func_00256F08(lpamng->ents[lpamng->points[7].h44].parameterId, &out);
 
     func_00257288(func_00256F58(out, t + 2));
 }
@@ -628,14 +628,14 @@ void func_0025C350(void)
     float lo[4] __attribute__((aligned(16)));
     float hi[4] __attribute__((aligned(16)));
     Col25C350 col;
-    u8 *ent;
+    AbmMarker *ent;
     int n;
     float z;
     s64 tag;
 
     z = 0.0f;
     tag = 0xD00A400000008001LL;
-    ent = (u8 *)lpamng + 8;
+    ent = lpamng->markers;
     n = lpamng->markerCount;
     col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
     lo[0] = 1728.0f; lo[1] = 1792.0f; lo[2] = lo[3] = z;
@@ -667,7 +667,7 @@ void func_0025C350(void)
         u_long128 c;
         int qwc;
 
-        tex = D_003276C0[*(u16 *)(ent + 6)];
+        tex = D_003276C0[ent->sizeIndex];
         hd = tex + *(s16 *)(tex + 0x10);
         vt = hd + 0x20;
         /* DEBT(FAKE): Give hd priority over the vertex pointers during register allocation. */
@@ -879,7 +879,7 @@ void func_0025C350(void)
         *(volatile u32 *)0x1000A020 = qwc;
         GIF_CHCR = 0x100;
     next:
-        ent += 0x10;
+        ent++;
     }
     func_00256608();
 }
@@ -1015,7 +1015,6 @@ typedef struct {
     u8 pad20[0x10];
 } Draw25CD18;
 
-typedef struct { u32 w0; u32 w4; u32 w8; u8 padC[0x24]; } Ent25CD18; /* DEBT(NAME): 0x30-byte records at lpamng+0xF828 */
 typedef struct { u32 w0; u32 w4; u8 pad8[0xC]; } Tbl327820;
 extern Tbl327820 D_00327820[];
 extern float eff_sin_t[];
@@ -1030,8 +1029,8 @@ void func_0025CD18(void)
     int mask;
     int flag;
     u8 *vis;
-    Ent25CD18 *tbl;
-    Ent25CD18 *e;
+    AbmNodeIcon *tbl;
+    AbmNodeIcon *e;
     float *view;
     float *placement;
     float *trans;
@@ -1044,7 +1043,7 @@ void func_0025CD18(void)
     int cnt;
     int sel;
     u32 c;
-    u8 *ent;
+    WorkEnt *ent;
     int ang;
 
     ang = *(s32 *)(base + 0x11650) << 11;
@@ -1053,8 +1052,8 @@ void func_0025CD18(void)
     cnt = *(s32 *)(base + 0x11654);
     mask = (1 << sel) & 0xFF;
     vis = base + 0x12E00;
-    ent = base + 0x808;
-    tbl = (Ent25CD18 *)(base + 0xF828);
+    ent = ((GlobalWork *)base)->ents;
+    tbl = ((GlobalWork *)base)->icons;
     col = (eff_sin_t[((ang - 0x4000) & 0xFFFF) >> 4] + 1.0f) * 24.0f + 128.0f;
     n = *(s16 *)(base + 2);
     if (cnt < 16) {
@@ -1092,7 +1091,7 @@ void func_0025CD18(void)
         do {
             u32 none = 0xFFFF;
 
-            if (*(u16 *)(ent + 6) != none && vis[*(u16 *)(ent + 0xA)] != 0) {
+            if (ent->parameterId != none && vis[ent->cell] != 0) {
                 u8 *mat;
                 u32 a0;
 
@@ -1112,10 +1111,10 @@ void func_0025CD18(void)
                     __asm__ volatile(""); /* DEBT(ORDER) */
                     tr = trans;
                     t3 = 1;
-                    t0 = *(s16 *)(ent + 0);
-                    t1 = *(s16 *)(ent + 2);
+                    t0 = ent->x;
+                    t1 = ent->y;
                     __asm__ volatile(""); /* DEBT(ORDER) */
-                    t2 = *(s16 *)(ent + 4);
+                    t2 = ent->z;
                     MMI_OP3("pextlw", t0, t2, t0);
                     MMI_OP3("pextlw", t2, t3, t1);
                     MMI_OP3("pextlw", t0, t2, t0);
@@ -1154,25 +1153,25 @@ void func_0025CD18(void)
                 VU0_SQC2(26, 0x20, view);
                 VU0_SQC2(27, 0x30, view);
                 {
-                    int k = sizeof(Ent25CD18); /* DEBT(FAKE): size loaded before the index (register order) */
+                    int k = sizeof(AbmNodeIcon); /* DEBT(FAKE): size loaded before the index (register order) */
 
-                    e = (Ent25CD18 *)((u8 *)tbl + *(u16 *)(ent + 6) * k);
+                    e = (AbmNodeIcon *)((u8 *)tbl + ent->parameterId * k);
                 }
-                if (ent[0x21] & mask) {
+                if (ent->flags & mask) {
                     draw.col = c1;
-                    a0 = e->w0;
+                    a0 = (u32)e->active;
                 } else {
                     draw.col = c2;
-                    a0 = e->w4;
+                    a0 = (u32)e->inactive;
                 }
                 func_002CD590(a0, &draw);
-                if (flag && (ent[0x22] & 2)) {
-                    a0 = e->w8;
+                if (flag && (ent->selectionFlags & 2)) {
+                    a0 = (u32)e->highlight;
                     draw.col = col;
                     func_002CD590(a0, &draw);
                 }
             }
-            ent += 0x28;
+            ent++;
         } while (n-- != 0);
     }
 }
@@ -1202,7 +1201,7 @@ void func_0025D050(void)
     u_long128 bright;
     u8 *base = (u8 *)lpamng;
     u8 *hi = base + 0x10000;
-    u8 *rec;
+    WorkEnt *rec;
     register int n __asm__("$16"); /* DEBT(REG) */
     float r2, rinv;
     float *placement;
@@ -1210,7 +1209,7 @@ void func_0025D050(void)
     int k10000 = 0x10000;
     s32 *dp = &D_00573A24;
     tbl = base + 0x12E00;
-    rec = base + 0x808;
+    rec = ((GlobalWork *)base)->ents;
     n = *(s16 *)(base + 2);
     if (_d050_cmpdf2(_d050_extendsfdf2(*(float *)(hi + 0x1340)), 0x3FE0000000000000) >= 0) {
         alpha = 0x80;
@@ -1254,16 +1253,16 @@ void func_0025D050(void)
         matoff = 0x113D0;
         do {
             register int n1 __asm__("$17"); /* DEBT(REG) */
-            u8 *next; /* shares $16 with n (n is dead once n1 is computed) */
-            if (*(u16 *)(rec + 6) != 0xFFFF && tbl[*(u16 *)(rec + 0xA)] != 0) {
-                u8 *obj = (u8 *)lpamng + (*(u16 *)(rec + 6) * 0x30 + 0xF828);
+            WorkEnt *next; /* shares $16 with n (n is dead once n1 is computed) */
+            if (rec->parameterId != 0xFFFF && tbl[rec->cell] != 0) {
+                AbmNodeIcon *obj = &lpamng->icons[rec->parameterId];
                 register float *pos __asm__("$20"); /* DEBT(REG) */
                 float s;
                 int bits;
                 int d;
                 u32 mask;
-                register s16 *offs __asm__("$22"); /* DEBT(REG) */
-                s = *(float *)(obj + 0x10);
+                register AbmOffset *offs __asm__("$22"); /* DEBT(REG) */
+                s = obj->scale;
                 MMI_SQ_ZERO(0x0, modelMatrix);
                 MMI_SQ_ZERO(0x10, modelMatrix);
                 MMI_SQ_ZERO(0x20, modelMatrix);
@@ -1324,7 +1323,7 @@ void func_0025D050(void)
                     ((u8 *)&param)[0x4D] = 0;
                 }
             skip:
-                if (alpha != 0 && *(s16 *)(obj + 0x14) != 0x1000) {
+                if (alpha != 0 && obj->offsets[0].x != 0x1000) {
                     int j;
                     int k80, k2c, k24;
                     float fa, fb, fc;
@@ -1332,17 +1331,17 @@ void func_0025D050(void)
                     u32 *pb;
 
                     {
-                        u32 ma = rec[0x21];
+                        u32 ma = rec->flags;
                         u32 mb = ((u8 *)lpamng + k10000)[0x1579];
 
                         mask = ma & mb;
                     }
-                    offs = (s16 *)(obj + 0x14);
+                    offs = obj->offsets;
                     if (mask != 0) {
                         int k = k60;
                         int v;
 
-                        v = (int)((float)*dp * (eff_sin_t[((u32)(ang + *(u16 *)(rec + 0x26)) >> 4) & 0xFFF] * 0.15f));
+                        v = (int)((float)*dp * (eff_sin_t[((u32)(ang + rec->reversedIndex) >> 4) & 0xFFF] * 0.15f));
                         v += 0x60;
                         v += k >> 3;
                         MMI_OP3("pextlw", v, v, v);
@@ -1355,8 +1354,8 @@ void func_0025D050(void)
                     fb = 12544.0f;
                     pd = D_003278D0;
                     pb = D_003278B0;
-                    for (j = 0; j < 7; pd++, pb++, j++, offs += 2, mask >>= 1) {
-                        next = rec + 0x28;
+                    for (j = 0; j < 7; pd++, pb++, j++, offs++, mask >>= 1) {
+                        next = rec + 1;
                         k80 = 0x80;
                         k2c = 0x2C;
                         k24 = 0x24;
@@ -1372,7 +1371,7 @@ void func_0025D050(void)
                             param.f18 = *pd;
                             placementMatrix[14] = fb;
                         }
-                        s = *(float *)(obj + 0x10);
+                        s = obj->scale;
                         MMI_SQ_ZERO(0x0, modelMatrix);
                         MMI_SQ_ZERO(0x10, modelMatrix);
                         MMI_SQ_ZERO(0x20, modelMatrix);
@@ -1399,7 +1398,7 @@ void func_0025D050(void)
                 }
             }
             n1 = n - 1;
-            next = rec + 0x28;
+            next = rec + 1;
             __asm__("" : : "r"(next)); /* DEBT(REG): no instruction; extra reference */
         adv:
             rec = next;
