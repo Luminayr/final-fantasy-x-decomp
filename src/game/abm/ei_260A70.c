@@ -37,22 +37,18 @@ extern u_long128 D_00327790[];
 extern float eff_sin_t[];
 
 
-s32 _m2c_func_00260A70__pppRunPart(void *, s32) __asm__("_pppRunPart");
-void _m2c_func_00260A70_func_002DCE38(void *, void *, void *) __asm__("func_002DCE38");
-void _m2c_func_00260A70_func_002DD0C0(void *, void *) __asm__("func_002DD0C0");
-void _m2c_func_00260A70_pppSetMatrix(void *) __asm__("pppSetMatrix");
 void func_00260A70(S6Task *arg0) __attribute__((register_precision(s3, 128)));
 /* DEBT(CAST) */
 void func_00260A70(S6Task *arg0) {
     if (arg0->h1E != 0) {
-        _m2c_func_00260A70_func_002DD0C0(D_006A3A70, lpamng->m11390);
-        _m2c_func_00260A70_func_002DD0C0(D_006A3970, lpamng->transform.matrix);
-        (*(float *)((u8 *)(D_006A3A70) + (0x38))) = (float) ((*(float *)((u8 *)(D_006A3A70) + (0x38))) + 29184.0f);
-        _m2c_func_00260A70_pppSetMatrix(arg0);
-        _m2c_func_00260A70_func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
-        _m2c_func_00260A70_func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
+        func_002DD0C0(D_006A3A70, lpamng->m11390);
+        func_002DD0C0(D_006A3970, lpamng->transform.matrix);
+        *(float *)(D_006A3A70 + 0x38) += 29184.0f;
+        pppSetMatrix(arg0);
+        func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
+        func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = D_006A3690;
-        if (_m2c_func_00260A70__pppRunPart(arg0, 0x30) != 0) {
+        if (_pppRunPart(arg0, 0x30) != 0) {
             arg0->h1E = 0U;
         }
     }
@@ -1471,33 +1467,20 @@ void func_00264210(void)
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-extern s32 _m2c_func_00264248_D_006A391C __asm__("D_006A391C");
-s32 _m2c_func_00264248_func_00257FB0(u8, u16, u16) __asm__("func_00257FB0");
-void _m2c_func_00264248_func_00262E58() __asm__("func_00262E58");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
 void ATTR_REG_PREC_S3 func_00264248(void) {
-    register s32 _cond __asm__("$2");
-    ChrWork *temp_18;
-    register s32 var_17 __asm__("$17");
-    u16 temp_19;
-    void *var_16;
+    ChrWork *w = &D_006A391C[8];
+    ChrSub *sub = w->sub;
+    u16 cur = lpamng->points[lpamng->currentPlayer].h44;
+    int i;
 
-    var_17 = 0;
-    temp_18 = _m2c_func_00264248_D_006A391C + 0x1A00;
-    var_16 = _m2c_func_00264248_D_006A391C + 0x1A40;
-    temp_19 = lpamng->points[lpamng->currentPlayer].h44;
-    if (temp_18->f1E > 0) {
-        do {
-            if (_m2c_func_00264248_func_00257FB0(lpamng->currentPlayer, temp_19, (*(u16 *)((u8 *)(var_16) + (8)))) != 0) {
-                (*(s8 *)((u8 *)(var_16) + (4))) = 0;
-            } else {
-                (*(s8 *)((u8 *)(var_16) + (4))) = 1;
-            }
-            var_17 += 1;
-            var_16 += 0xC;
-        } while ((_cond = (var_17 < temp_18->f1E)) != 0);
+    for (i = 0; i < w->f1E; i++, sub++) {
+        if (func_00257FB0(lpamng->currentPlayer, cur, *(u16 *)&sub->arg) != 0) {
+            sub->off = 0;
+        } else {
+            sub->off = 1;
+        }
     }
-    func_0025B010(8, _m2c_func_00264248_func_00262E58);
+    func_0025B010(8, (void (*)(void))func_00262E58);
 }
 
 #ifndef ATTR_REG_PREC_S3
@@ -1606,7 +1589,6 @@ void func_002645D8(int a, int *b) /* DEBT(TYPE) */
     func_00257288(func_00256FD8(b[2]));
 }
 
-void _m2c_func_002645F8_func_00257810(s32, s32, s32, s32) __asm__("func_00257810");
 void func_002645F8(ChrWork *arg0, EvtObj *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_20;
     u16 temp_17;
@@ -1615,11 +1597,11 @@ void func_002645F8(ChrWork *arg0, EvtObj *arg1, s32 arg2, s32 arg3, s32 arg4) {
     temp_20 = func_001BFE30((s32) temp_17);
     if (arg1->b4 != 0) {
         func_002576B8((s32) temp_17, arg3, arg4, 1);
-        _m2c_func_002645F8_func_00257810(temp_20, (arg3 + (s16)arg0->rect1[2]) - 0x11, arg4, 1);
+        func_00257810(temp_20, (arg3 + (s16)arg0->rect1[2]) - 0x11, arg4, 1);
         return;
     }
     func_002576B8((s32) temp_17, arg3, arg4, 0);
-    _m2c_func_002645F8_func_00257810(temp_20, (arg3 + (s16)arg0->rect1[2]) - 0x11, arg4, 0);
+    func_00257810(temp_20, (arg3 + (s16)arg0->rect1[2]) - 0x11, arg4, 0);
 }
 
 void func_002646E0(int a, EvtObj *p, int c, int d, int e)
@@ -1649,7 +1631,6 @@ void func_00264748(int a, EvtObj *p, int c, int d, int e)
 #ifndef ATTR_REG_PREC_S3
 #define ATTR_REG_PREC_S3 __attribute__((register_precision(s3, 128)))
 #endif
-void _m2c_func_00264780_func_00257810(s32, s32, s32, s32) __asm__("func_00257810");
 /* DEBT(FAKE) */
 void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *saved_reg_s2;
@@ -1696,10 +1677,10 @@ void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *arg1, s32 arg2, s32 arg3, 
         break;
     }
     if ((FFXGetLang() == 0) && (func_001BD360() == 0)) {
-        _m2c_func_00264780_func_00257810(var_18, arg3 + 0x80, temp_19, 0);
+        func_00257810(var_18, arg3 + 0x80, temp_19, 0);
         return;
     }
-    _m2c_func_00264780_func_00257810(var_18, arg3 + 0xA0, temp_19, 0);
+    func_00257810(var_18, arg3 + 0xA0, temp_19, 0);
 }
 
 void func_002648C0(int a, EvtObj *p, int c, int d, int e)
@@ -2177,23 +2158,20 @@ void eiAbmSetLang(void)
     func_002F8660(0);
 }
 
-int _m2c_func_00265E00_func_0011D678(int size) __asm__("func_0011D678");
+int func_0011D678(int size); /* DEBT(TYPE): as in t2.h; returns the allocation, the int return keeps the original allocation of the caller */
+
 void func_00265E00(void) {
-    s32 temp_17;
-    s32 temp_17_2;
-    s32 temp_18;
-    s32 temp_19;
-    s32 temp_2;
+    int w0, h0, w1, h1, h;
 
     D_0078E498.f10(0xD);
-    temp_19 = D_0078E498.f14(0x12);
-    temp_17 = D_0078E498.f14(0x11);
+    w0 = D_0078E498.f14(0x12);
+    h0 = D_0078E498.f14(0x11);
     D_0078E498.f10(7);
-    temp_18 = D_0078E498.f14(0x12);
-    temp_2 = D_0078E498.f14(0x11);
-    temp_17_2 = (temp_17 < temp_2) ? temp_2 : temp_17;
-    D_006A38F4 = _m2c_func_00265E00_func_0011D678((temp_19 >= temp_18) ? temp_19 : temp_18);
-    D_006A38F0 = _m2c_func_00265E00_func_0011D678(temp_17_2);
+    w1 = D_0078E498.f14(0x12);
+    h1 = D_0078E498.f14(0x11);
+    h = h0 < h1 ? h1 : h0;
+    D_006A38F4 = (void *)func_0011D678(w0 >= w1 ? w0 : w1);
+    D_006A38F0 = (void *)func_0011D678(h);
     eiAbmSetLang();
 }
 

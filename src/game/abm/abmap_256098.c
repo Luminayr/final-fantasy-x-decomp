@@ -55,7 +55,7 @@ void func_002560D0(T6TransformRecord *o, int id,
 void func_002561E0(S6Task *o)
 {
     if (o->h1E != 0) {
-        pppSetMatrix();
+        pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = D_006A3690;

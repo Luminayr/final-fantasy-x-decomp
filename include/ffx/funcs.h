@@ -3115,7 +3115,9 @@ void func_00257108(); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers 
 void func_002571B8(); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or many); count unverified */
 void func_00257288(int a);
 void func_00257490(int a, int b, int c, int d);
+void func_00257810(int val, int x, int y, int z);
 int func_00257E60(void *a, void *b);
+int func_00257FB0(int ch, int idx, int id);
 void eiAbmParaGet(int a);
 float func_00259698(int a);
 void func_0025A8D0(void);
