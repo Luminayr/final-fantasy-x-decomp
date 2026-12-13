@@ -472,13 +472,16 @@ retry:
             {
                 /* DEBT(REG): Reuse v0 for the rotation address after storing component data. */
                 register u8 *rotation asm("$2");
-                p7360->v.w = 1.0f;
                 m50.transform.object = p7ba0;
-                m->transform.componentData = &D_01B00AB0;
-                m50.transform.position = p7360;
-                /* DEBT(ORDER): Keep the parent store between the position and rotation stores. */
+                /* DEBT(ORDER): Store component data and parent before the joint W value. */
+                *(void *volatile *)&m->transform.componentData = &D_01B00AB0;
                 *(void *volatile *)&m->transform.parent = &D_01B00CF0;
+                *(volatile float *)&p7360->v.w = 1.0f;
+                m50.transform.position = p7360;
                 rotation = D_01B07750;
+                /* DEBT(FAKE): The rotation slot is only a scheduling dependency.
+                   Keep separate node addresses for W in a0 and position in a1. */
+                asm("" : "+m"(p7360->v.w) : "r"(p7360), "m"(m50.transform.rotation));
                 m50.transform.rotation = rotation;
                 m50.transform.scale = p73c0;
             }
