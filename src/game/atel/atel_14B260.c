@@ -536,8 +536,8 @@ void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr
 {
     AtelBasicInitInfo info;
     AtelCtrlWorkLocal *ctrl;
-    register int r_arg3 __asm__("$21") = arg3;
-    register int r_work __asm__("$23") = work_ptr;
+    int r_arg3 = arg3;
+    int r_work = work_ptr;
     register int total_actors __asm__("$20") = 0;
     int total_lines = 0;
     int total_bgs;

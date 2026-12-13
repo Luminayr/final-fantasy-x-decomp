@@ -13,9 +13,9 @@ extern s32 D_004F4140[];
 s32 op_md_size_get(void *arg0) {
     u8 *p = (u8 *)arg0 + 0x20;
     s32 sz;
-    register s32 t __asm__("$2");
-    register s32 cnt __asm__("$3");
-    register s32 prod __asm__("$4");
+    s32 t;
+    s32 cnt;
+    s32 prod;
     while (1) {
         switch (M2C_FIELD(p, s8 *, 1) & 0xF0) {
         case 0x10:
@@ -30,7 +30,6 @@ s32 op_md_size_get(void *arg0) {
         }
         t = M2C_FIELD(p, u8 *, 1) & 7;
         cnt = M2C_FIELD(p, s16 *, 2);
-        __asm__ volatile("" : "+r"(cnt), "+r"(t));
         t = D_004F4140[t];
         prod = t * cnt;
         p = prod + p;
@@ -188,7 +187,7 @@ void op_md_tex0_reset(void *p, u64 v)
 
     while (1) {
         register u8 flags __asm__("$4");
-        register u32 hi __asm__("$2");
+        u32 hi;
         if (*(s8 *)(q + 1) == -1) {
             return;
         }
@@ -334,7 +333,6 @@ void func_002B7208(u8 *a0, u8 *a1, u32 *a2)
     Sg_LightGetDir(2, a1 + 0x20);
     MMI_SQ_ZERO(0x30, a1);
     one = 0x3F800000;
-    __asm__ volatile("" : "+r"(one));
     VU0_LQC2(28, 0x0, a1);
     VU0_LQC2(29, 0x10, a1);
     VU0_LQC2(30, 0x20, a1);
@@ -348,11 +346,9 @@ void func_002B7208(u8 *a0, u8 *a1, u32 *a2)
     VU0_SQC2(29, 0x10, a1);
     VU0_SQC2(30, 0x20, a1);
     *(u32 *)(a1 + 0x0C) = one;
-    __asm__ volatile("" : : : "memory");
     *(u32 *)(a1 + 0x1C) = one;
     __asm__ volatile("" : : : "memory");
     *(u32 *)(a1 + 0x2C) = one;
-    __asm__ volatile("" : : : "memory");
     Sg_LightGetColor(0, a0);
     Sg_LightGetColor(1, a0 + 0x10);
     Sg_LightGetColor(2, a0 + 0x20);
@@ -731,26 +727,24 @@ int func_002B7CE8(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4,
 int func_002B7E18(OpMdcHdr *mdc)
 {
     register int n __asm__("$2") = mdc->count;
-    register int i __asm__("$7") = 0;
-    register OpMdcEntry *e __asm__("$4") = mdc->entries;
+    int i = 0;
+    OpMdcEntry *e = mdc->entries;
     register int total __asm__("$6") = 0;
 
     if (n != 0) {
-        register int count __asm__("$10") = n;
-        register int c10 __asm__("$8") = 0x10;
-        register int c1c __asm__("$9") = 0x1C;
+        int count = n;
+        int c10 = 0x10;
+        int c1c = 0x1C;
 
         do {
-            register u8 *md __asm__("$2") = (u8 *)e->md;
-            register u8 *p __asm__("$5") = md + 0x20;
+            u8 *md = (u8 *)e->md;
+            u8 *p = md + 0x20;
             register int tag __asm__("$3");
-            __asm__ volatile("" : "+r"(p));
 
             e++;
             tag = *(s8 *)(p + 1);
             if (tag == c10) {
-                register int next_i __asm__("$3") = i + 1;
-                __asm__ volatile("" : "+r"(next_i));
+                int next_i = i + 1;
 
                 do {
                     int k = *(s16 *)(p + 2);

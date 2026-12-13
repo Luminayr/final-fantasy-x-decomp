@@ -614,7 +614,7 @@ Rec12C *Ch_BlkGetHandle(s32 id)
         return r;
     }
     {
-        register ChrDbEnt *found __asm__("$11") = 0;
+        ChrDbEnt *found = 0;
         if ((id & 0xF000) == 0xF000) {
         register s32 idx __asm__("$9") = id & 0xFFF;
         register char *fmt __asm__("$5");
@@ -830,7 +830,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     s32 id;
     s32 i;
     s16 **tbl;
-    register char *a2_r __asm__("$21") = a2;
+    char *a2_r = a2;
     register char *a3_r __asm__("$19") = a3;
 
     chr->flags &= ~(1ULL << 31);
@@ -857,9 +857,8 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     *(char **)(slot + 8) = func_0011D6D0(a3_r);
     if (p[4] < 2) {
         u16 h = p[0];
-        register u64 bit31 __asm__("$4") = 1ULL << 31;
+        u64 bit31 = 1ULL << 31;
         register u16 c256 __asm__("$3") = 0x100;
-        __asm__ volatile("" : "+r"(h), "+r"(bit31), "+r"(c256));
         *(s32 *)((u8 *)chr + 0x74C) = 0;
         __asm__ volatile("" ::: "memory");
         *(u16 *)(blk + 0xFC) = h;
@@ -881,9 +880,8 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
         }
     }
     {
-        register u64 f __asm__("$2") = chr->flags | 0x40;
-        register s16 four __asm__("$3") = 4;
-        __asm__ volatile("" : "+r"(f), "+r"(four));
+        u64 f = chr->flags | 0x40;
+        s16 four = 4;
         *(u8 **)((u8 *)chr + 0x80C) = slot;
         chr->flags = f;
         __asm__ volatile("" ::: "memory");
@@ -1154,7 +1152,7 @@ void func_00102AF8(Chr *arg0, ChrSrc *arg1) {
     s32 var_19;
     register void *temp_17 __asm__("$17");
     register s32 p71 __asm__("$3");
-    register u32 h0 __asm__("$2");
+    u32 h0;
     s32 c8;
 
     p71 = (s32) ((u8 *)arg1 + 0x71);
@@ -1162,7 +1160,6 @@ void func_00102AF8(Chr *arg0, ChrSrc *arg1) {
     __asm__ volatile("" : "+r"(h0));
     temp_17 = (*(void **)((u8 *)(arg1) + (4)));
     c8 = (*(s32 *)((u8 *)(arg0) + (0x1C8)));
-    __asm__ volatile("" : : : "memory");
     (*(u16 *)((u8 *)(arg0) + (0))) = h0;
     (*(s32 *)((u8 *)(arg0) + (4))) = p71;
     (*(void **)((u8 *)(arg0) + (0x1CC))) = temp_17;
@@ -1378,11 +1375,11 @@ void func_001031F8(void)
 void _m2c_Ch_Dispose_chr_texanim_del(s32) __asm__("chr_texanim_del");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void Ch_Dispose(s32 v) {
-    register s32 _cond __asm__("$2");
+    s32 _cond;
     s32 temp_4;
-    register s32 var_18 __asm__("$18");
+    s32 var_18;
     register s32 var_19 __asm__("$19");
-    register void *temp_16 __asm__("$16");
+    void *temp_16;
     register void *temp_20 __asm__("$20");
 
     if (Ch_CheckHandle(v) == 0) {

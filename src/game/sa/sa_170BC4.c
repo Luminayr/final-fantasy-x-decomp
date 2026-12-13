@@ -55,7 +55,6 @@ static inline void saExpandFields(u64 dst, u64 first, u64 count, u64 second, int
     __asm__ volatile("daddu %0, $0, %1" : "=r"(span) : "r"(count));
     span <<= 10;
     back = dst + span;
-    __asm__ volatile("" : "+r"(back)); /* DEBT(ORDER): Keep back live here before entry to the loop. */
     do {
         __asm__ volatile("daddiu %0, $0, 8" : "=r"(rows));
         do {
@@ -81,7 +80,6 @@ static inline void saExpandFields(u64 dst, u64 first, u64 count, u64 second, int
             back += 128;
         } while (rows != 0);
         groups--;
-        __asm__ volatile("" : "+r"(groups)); /* DEBT(ORDER): Keep the decremented field-group count for the loop-back test after both fields advance. */
     } while (groups != 0);
 }
 

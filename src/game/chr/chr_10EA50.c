@@ -374,8 +374,8 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
     }
     pkt++;
     {
-        register u32 w3 __asm__("$2") = 0x51000004;
-        register u32 w2 __asm__("$3");
+        u32 w3 = 0x51000004;
+        u32 w2;
         __asm__("" : "+r"(w3));
         pkt->q = 0;
         w2 = 0x10000000;
@@ -383,18 +383,16 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         pkt->w[3] = w3;
         __asm__ volatile("" : : : "memory");
         pkt->w[2] = w2;
-        __asm__ volatile("" : : : "memory");
     }
     {
-        register u64 gif __asm__("$4") = 0x3000000000008001UL;
-        register u64 v_eee __asm__("$3");
-        register u64 v_3f __asm__("$2");
+        u64 gif = 0x3000000000008001UL;
+        u64 v_eee;
+        u64 v_3f;
         register u64 v_7 __asm__("$5");
-        register u64 v_43 __asm__("$6");
+        u64 v_43;
         s32 mode;
         register s32 two __asm__("$4");
 
-        __asm__ volatile("" : "+r"(gif));
         pkt++;
         v_eee = 0xEEE;
         pkt->d[0] = gif;
@@ -404,10 +402,8 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         v_7 = 7;
         __asm__ volatile("" : "+r"(v_7) : : "$6", "memory");
         mode = D_0057EB70;
-        __asm__ volatile("" : "+r"(mode) : : "memory");
         pkt++;
         pkt->d[1] = v_3f;
-        __asm__ volatile("" : : : "memory");
         v_43 = 0x43;
         __asm__ volatile("" : "+r"(v_43) : : "memory");
         pkt++;
@@ -471,10 +467,10 @@ s32 func_0010F308(QwPkt *pkt, s32 mode)
         {
             register s32 p78 __asm__("$3") = D_0057EB78;
             if (p78 != 0) {
-                register u_long128 z __asm__("$4") = 0;
+                u_long128 z = 0;
                 register u8 *p __asm__("$5") = (u8 *)p78;
-                register u64 c17 __asm__("$7") = 0x17;
-                register u32 tag2 __asm__("$2");
+                u64 c17 = 0x17;
+                u32 tag2;
                 pkt->q = z;
                 pkt->w[3] = 0x6C0100DF;
                 pkt++;

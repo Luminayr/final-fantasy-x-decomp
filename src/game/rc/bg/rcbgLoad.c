@@ -97,7 +97,7 @@ void rcbgSceneChkLayer(S2Table *t) {
 void rcCalcTex0Prm(int w, int h, int a, int b, u32 *out);
 
 void rcbgSceneChkSortLayer(S2Table *t) {
-    register int overflow __asm__("$7") = 0;
+    int overflow = 0;
     int addr = 0;
     S2TableEnt *e = t->ent;
     int n = t->count;
@@ -109,15 +109,13 @@ void rcbgSceneChkSortLayer(S2Table *t) {
             register int w0 __asm__("$4");
             register int neg1 __asm__("$6");
             int w;
-            register int h __asm__("$2");
+            int h;
             int sz;
             int tmp;
             register int cond __asm__("$5");
-            __asm__ volatile("");
             w0 = *(int *)((u8 *)e + 4);
             __asm__ volatile("" : "+r"(w0));
             neg1 = -1;
-            __asm__("" : "+r"(neg1));
             h = *(volatile int *)&e->w8;
             __asm__ volatile("" : "+r"(h));
             tmp = addr + 63;

@@ -74,7 +74,7 @@ void func_0019A910(S2Ent *e, void *sub)
 {
     float v[4];
     float k = 11.3777781f; /* 0x41360B61 */
-    register float *p __asm__("$2") = (float *)((u8 *)e + 0x20); /* DEBT(CAST) */
+    float *p = (float *)((u8 *)e + 0x20); /* DEBT(CAST) */
     register int ki __asm__("$3"); /* DEBT(FAKE): original register assignment */
 
     MIPS_MFC1(ki, k);

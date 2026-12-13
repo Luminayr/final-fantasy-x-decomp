@@ -313,7 +313,7 @@ int TOBtlSetNextAction(int id, int cmd_arg)
     }
 
     {
-        register int res __asm__("$19");
+        int res;
         switch (cmd) {
         case 0xFFFE:
             res = 0xD;
@@ -348,7 +348,6 @@ int TOBtlSetNextAction(int id, int cmd_arg)
             R4REC(D_00325020).h94 = 1;
         } else {
             int prev = D_00325020 - 1;
-            __asm__ volatile("" : "+r"(prev));
             R4REC(D_00325020).h94 = R4REC(prev).h94;
             R4REC(D_00325020).h96 = R4REC(prev).h96;
         }
@@ -443,7 +442,6 @@ int TOBtlSetPrevAction(void)
     }
     if (rec->b2 == 1) {
         int idx = D_00325020 - 1;
-        __asm__ volatile("" : "+r"(idx)); /* DEBT(ORDER): prevent GCC from folding (D_00325020 - 1) * 0xCC into rec - 0xCC */
         rec->h96 = D_003249C0[idx].h96;
     }
     D_00325020--;
@@ -815,7 +813,6 @@ void TOBtlScanCommandWH(MenuList *arg)
             case 2:
             case 4: {
                 int t = (u16)w0 + param * 12;
-                __asm__("" : "+r"(t));
                 w0 = t + 5;
                 break;
             }
@@ -851,7 +848,7 @@ void TOBtlScanCommandWH(MenuList *arg)
         } while (cond);
     }
     {
-        register int finalW __asm__("$3") = w0;
+        int finalW = w0;
         register int h64v __asm__("$2");
         __asm__ volatile("" : "+r"(finalW));
         h64v = 18;

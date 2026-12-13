@@ -329,10 +329,10 @@ void func_00271790(void *arg0, void *arg1, void *arg2) {
     u8 *s0 = (u8 *)arg0;
     u8 *s1 = (u8 *)arg1;
     register float f1 __asm__("$f1");
-    register float f0 __asm__("$f0");
+    float f0;
     register s32 z __asm__("$0");
-    register void *a0 __asm__("$4");
-    register void *a1 __asm__("$5");
+    void *a0;
+    void *a1;
     register s32 a2 __asm__("$6");
 
     *(s16 *)(s0 + 4) = 0;
@@ -394,7 +394,7 @@ void func_002718A0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx) {
     u8 *s1;
     u8 *s0;
     s32 i;
-    register s32 v0 __asm__("$2");
+    s32 v0;
 
     s1 = arg0 + (**(s32 **)(arg2 + 0xC) + 0xA0);
     v0 = *(s32 *)(s1 + 0x48);
@@ -1998,10 +1998,10 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     float matC[16] __attribute__((aligned(16)));
     float matD[16] __attribute__((aligned(16)));
     u8 *w;
-    register u8 *mdl __asm__("$22");
-    register char *b10 __asm__("$21");
+    u8 *mdl;
+    char *b10;
     register float *tmp_p __asm__("$4");
-    register float len __asm__("$f0");
+    float len;
 
     w = (u8 *)(base + (ctx->info->slot[2] + 0xA0));
     if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
@@ -2055,9 +2055,7 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     rot[3] = 0.0f;
     VU0_SQC2(0, 0, trans);
     b10 = base + 0x10;
-    __asm__ volatile("" : "+r"(b10));
     tmp_p = tmp;
-    __asm__ volatile("" : "+r"(tmp_p));
     VU0_LEN_275500(b10, tmp_p);
     len = tmp[0];
     {
@@ -2069,12 +2067,10 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     scale[1] = len;
     {
         register char *b30 __asm__("$3") = base + 0x30;
-        __asm__ volatile("" : "+r"(b30));
         VU0_LEN_275500(b30, tmp_p);
     }
     {
         register float one __asm__("$f1") = 1.0f;
-        __asm__ volatile("" : "+f"(one));
         scale[2] = len;
         scale[3] = one;
     }
@@ -2242,10 +2238,10 @@ void func_00275DF0(void *arg0, void *arg1, void *arg2) {
     u8 *s0 = (u8 *)arg0;
     u8 *s1 = (u8 *)arg1;
     register float f1 __asm__("$f1");
-    register float f0 __asm__("$f0");
+    float f0;
     register s32 z __asm__("$0");
-    register void *a0 __asm__("$4");
-    register void *a1 __asm__("$5");
+    void *a0;
+    void *a1;
     register s32 a2 __asm__("$6");
 
     *(s16 *)(s0 + 4) = 0;

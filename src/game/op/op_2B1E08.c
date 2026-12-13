@@ -85,7 +85,7 @@ void func_002B1F90(a0, a1)
     u64 *src = (u64 *)(a0 + ((a1 & 1) ? 0x150 : 0x60));
     u64 *dst;
 
-    register u64 mask __asm__("$6");
+    u64 mask;
 
     func_00293E70();
     mask = 0xFFFFFFFFULL;
@@ -564,16 +564,15 @@ void func_002B2970(void)
 {
     s32 *temp_2;
     s32 *var_3;
-    register s32 var_4 __asm__("$4");
-    register u_long128 val __asm__("$5");
+    s32 var_4;
+    u_long128 val;
     register u_long128 *p1 __asm__("$3");
-    register u_long128 end __asm__("$4");
-    register u_long128 *p2 __asm__("$2");
+    u_long128 end;
+    u_long128 *p2;
     register u_long128 *p3 __asm__("$3");
 
     var_3 = &_m2c_func_002B2810_D_006F3960;
     val = 0x20000000;
-    __asm__("" : "+r"(val), "+r"(var_3));
     var_4 = 0x103A;
     do {
         __asm__ volatile("");
@@ -583,21 +582,17 @@ void func_002B2970(void)
         (*(s32 **)((u8 *)(var_3) + (8))) = var_3;
         (*(s32 **)((u8 *)(var_3) + (4))) = temp_2;
         var_4 -= 1;
-        __asm__ volatile("" : "+r"(var_4));
         var_3 = temp_2;
         __asm__ volatile("");
     } while (var_4 >= 0);
     p1 = &_m2c_func_002B2970_D_00703B20;
     end = 0x70000000;
-    __asm__ volatile("" : "+r"(p1), "+r"(end));
     *p1 = end;
     __asm__ volatile("" : : : "memory");
     p2 = &_m2c_func_002B29D8_D_00703C50;
-    __asm__ volatile("" : "+r"(p2));
     *p2 = end;
     __asm__ volatile("" : : : "memory");
     p3 = &_m2c_func_002B2970_D_00703D10;
-    __asm__ volatile("" : "+r"(p3));
     *p3 = end;
 }
 
@@ -605,12 +600,11 @@ void func_002B2970(void)
 void func_002B29D8(void) {
     s32 *temp_2;
     s32 *var_3;
-    register s32 var_4 __asm__("$4");
-    register u_long128 val __asm__("$5");
+    s32 var_4;
+    u_long128 val;
 
     var_3 = &_m2c_func_002B29D8_D_006F3A20;
     val = 0x20000000;
-    __asm__("" : "+r"(val), "+r"(var_3));
     var_4 = 0x1022;
     do {
         __asm__ volatile("");
@@ -620,7 +614,6 @@ void func_002B29D8(void) {
         (*(s32 **)((u8 *)(var_3) + (4))) = temp_2;
         (*(s32 **)((u8 *)(var_3) + (8))) = var_3;
         var_4 -= 1;
-        __asm__ volatile("" : "+r"(var_4));
         var_3 = temp_2;
         __asm__ volatile("");
     } while (var_4 >= 0);
@@ -649,7 +642,6 @@ static inline int init_ordered_packet(OpChain10 *pkt, int qwc, int prio)
     }
     p = r_prio;
     /* DEBT(FAKE): Preserve the separate lower and upper clamps. */
-    __asm__("" : "+r"(p));
     return p;
 }
 

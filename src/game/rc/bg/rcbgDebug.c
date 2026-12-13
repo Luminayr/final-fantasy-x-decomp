@@ -633,7 +633,7 @@ void func_00191ED0(void)
         q->w[3] = 0;
         q++;
         {
-            register int uw __asm__("$4") = w << 4;
+            int uw = w << 4;
             register int uh __asm__("$5") = h << 4;
             int x1 = x0 + sw;
             int y1 = y0 + sh;
@@ -1136,12 +1136,11 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
         __asm__ volatile("" : "+r"(clamp));
     }
     {
-        register u64 r8 __asm__("$2") = 8;
+        u64 r8 = 8;
         u64 b5s;
         __asm__ volatile("" : "+r"(r8));
         q->d.lo = clamp;
         b5s = (u64)b5 << 32;
-        __asm__ volatile("" : "+r"(b5s));
         q->d.hi = r8;
         q++;
         q->d.lo = 0x31000108ULL | b5s;
@@ -1219,7 +1218,6 @@ void func_00193110(W3Voice *v, W3Pool *pool, float *rect)
         u64 t = func_002EA358(rect[4] + w - 1.0f) << 14;
         u64 ten = 0xA;
         float v5;
-        __asm__ volatile("" : "+r"(ten));
         v5 = rect[5];
         __asm__ volatile("" : "+f"(v5));
         t |= ten;

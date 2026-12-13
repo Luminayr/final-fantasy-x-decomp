@@ -923,8 +923,8 @@ int MsSetRikkuLimit(int id, BtlChr *c, GsEnt48 *e)
     } else {
         register struct GsEnt48Sub *sub __asm__("s0");
         int cnt;
-        register u32 n __asm__("$11") = e->f3;
-        register int ff __asm__("$2") = 0xFF;
+        u32 n = e->f3;
+        int ff = 0xFF;
         items[1] = ff;
         cnt = 0;
         __asm__("" : : "r"(cnt), "r"(n));
@@ -971,8 +971,8 @@ int MsSetRikkuLimit(int id, BtlChr *c, GsEnt48 *e)
             }
         }
         {
-            register int one __asm__("$2") = 1;
-            register int ff __asm__("$3") = 0xFF;
+            int one = 1;
+            int ff = 0xFF;
             register int a0 __asm__("$4");
             e->f8[0].h0 = cmd;
             e->f3 = one;

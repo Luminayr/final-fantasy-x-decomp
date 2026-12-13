@@ -270,7 +270,7 @@ s32 func_0010B358(Chr *chr, void *m)
 {
     s32 pts[6][4];
     s32 tmp[4];
-    register s32 min_y __asm__("$21") = 0x11C80; /* DEBT(REG): GCC swaps s4/s5 with &pts[0][1] */
+    s32 min_y = 0x11C80;
     s32 min_x = 0x12320;
     u32 min_z = 0x7FFFFFFF;
     s32 max_x = (s32)0xFFFF2320;
@@ -400,7 +400,7 @@ void func_0010B6D0(Chr *chr)
         return;
     }
     for (i = 0; i < *(s32 *)((u8 *)chr + 0x700); i++) {
-        register u32 h02 __asm__("$4") = base[i].h02;
+        u32 h02 = base[i].h02;
         register u32 tbp __asm__("$2") = ((TexEnt70 *)chr->w6F8)[h02].h6A;
         register u32 cbp __asm__("$2");
         base[i].tex0.tbp0 = tbp;
@@ -596,8 +596,8 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     first = D_0057EAD4;
                 }
                 {
-                    register s32 cur __asm__("$2") = D_0057EAD4;
-                    register V0TexUpload *tp __asm__("$4");
+                    s32 cur = D_0057EAD4;
+                    V0TexUpload *tp;
                     register u16 sz __asm__("$3");
                     register u16 tbp __asm__("$5");
                     __asm__("" : "+r"(t) : "r"(cur));
@@ -607,9 +607,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     tbp = *(volatile u16 *)&D_0057EAD4;
                     __asm__("" : "+r"(pkt) : "m"(D_0057EAD4), "m"(D_0057EAD4));
                     cur = cur + (s32)sz;
-                    __asm__("" : "+r"(tbp) : "r"(cur));
                     t->tbp = tbp;
-                    __asm__("" : "+r"(cur) : "m"(t->tbp));
                     D_0057EAD4 = cur;
                     Sg_GsloadSetBase(tp);
                 }
@@ -649,7 +647,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                 {
                     register s32 sz __asm__("$2") = t->h66;
                     register s32 neg1 __asm__("$4") = -1;
-                    register s32 cur __asm__("$3") = D_0057EAC0;
+                    s32 cur = D_0057EAC0;
                     register s32 cond __asm__("$6");
                     register u16 tbp __asm__("$7");
                     register s32 sz2 __asm__("$5");
@@ -660,7 +658,6 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     tbp = D_0057EAC0;
                     __asm__("" : "+r"(tbp) : "r"(cond));
                     sz2 = sz;
-                    __asm__("" : "+r"(sz2) : "r"(tbp));
                     nxt = cur + sz;
                     __asm__("" : "+r"(cond) : "r"(nxt));
                     if (cond == 0) {
@@ -1209,7 +1206,7 @@ void func_0010CA88(void)
     u32 timer;
     Chr *p;
     s32 count;
-    register s32 sum __asm__("$19");
+    s32 sum;
     void **list;
     s32 i;
     void *pkt;
@@ -1304,8 +1301,8 @@ void func_0010CA88(void)
         ((void * volatile *)list)[count++] = p;
         {
             u8 *param = (u8 *)p->param;
-            register u64 fl __asm__("$3") = *(volatile u64 *)&p->flags;
-            register u32 b64 __asm__("$4");
+            u64 fl = *(volatile u64 *)&p->flags;
+            u32 b64;
             fl |= (1ULL << 36);
             fl |= (1ULL << 38);
             p->flags = fl;

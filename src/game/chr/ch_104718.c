@@ -430,7 +430,7 @@ void Ch_SetSysMotion(int chr_i, int grp, int idx)
             }
         }
     } else {
-        register MotionTblOld1 *old __asm__("$2") = m->p108;
+        MotionTblOld1 *old = m->p108;
         if (old != 0) {
         retry_old:
             {
@@ -953,7 +953,7 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
     ChrSeqVm *vm = &chr->vm;
     u32 grp = seq >> 16;
     HdlRec *hdl;
-    register SeqModel *m __asm__("$3");
+    SeqModel *m;
 
     chr->p764 = 0;
     m = chr->p1D0;
@@ -962,10 +962,9 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
             s16 **arr = m->p114;
             if (arr != 0) {
                 register s32 v __asm__("$2") = m->h110;
-                register s32 i __asm__("$5") = 0;
+                s32 i = 0;
                 if (v > 0) {
-                    register s32 n __asm__("$6") = v;
-                    __asm__("" : "+r"(i), "+r"(n));
+                    s32 n = v;
                     do {
                         if (**arr == (s32)grp) {
                             chr->p764 = (s32)*arr;
@@ -980,14 +979,13 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
             register MotionTblOld2 *old __asm__("$4") = m->p10C;
             register MotionTblOld2 *old2 __asm__("$6") = old;
             if (old != 0) {
-                register s32 i __asm__("$5") = 0;
+                s32 i = 0;
                 if (old->count > 0) {
                     s16 *p0 = (s16 *)old->ptrs[0];
-                    __asm__("" : "+r"(old2), "+r"(i));
                     if (*p0 == (s32)grp) {
                         chr->p764 = (s32)p0;
                     } else {
-                        register s32 hv __asm__("$3");
+                        s32 hv;
                         register s16 *pi __asm__("$2");
                         do {
                             register s32 cnt __asm__("$2") = old2->count;
@@ -1001,7 +999,6 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
                                 pi = *(s16 **)(addr + 16);
                             }
                             hv = *pi;
-                            __asm__("" : : : "memory");
                         } while (hv != (s32)grp);
                         chr->p764 = (s32)pi;
                     done_old:;
@@ -1045,24 +1042,22 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
         }
     }
     if (hdl != 0) {
-        register s32 c_neg1 __asm__("$18") = -1;
-        register s32 c_1 __asm__("$12") = 1;
-        register s32 c_m1a __asm__("$10") = -1;
-        register s32 c_m1b __asm__("$11") = -1;
-        __asm__("" : "+r"(c_neg1), "+r"(c_1), "+r"(c_m1a), "+r"(c_m1b));
+        s32 c_neg1 = -1;
+        s32 c_1 = 1;
+        s32 c_m1a = -1;
+        s32 c_m1b = -1;
         for (; hdl != 0; hdl = hdl->next) {
             SeqRelObj *obj = (SeqRelObj *)hdl->w0;
             s32 i;
             for (i = 0; i < obj->h8; i++) {
                 SeqEntry *ent = (SeqEntry *)((i << 4) + (u32)obj->entries);
                 if (ent->h0 == seq) {
-                    register u64 d1a0 __asm__("$3");
-                    register s32 w10 __asm__("$4");
+                    u64 d1a0;
+                    s32 w10;
                     vm->pc = ent->pc;
                     vm->res = obj;
                     vm->b2B = c_m1a;
                     vm->h1A = c_m1b;
-                    __asm__("" : "+r"(ent));
                     vm->hdr = ent;
                     vm->b2C = 0;
                     vm->h1E = 0;
@@ -1081,11 +1076,9 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
                         d1a0 = chr->d1A0 | 0x1000000;
                         ret = 0;
                         w10 = hdl->w10;
-                        __asm__("" : "+r"(d1a0), "+r"(w10), "+r"(ret));
                         chr->w7F0 = c_neg1;
                         chr->w7F4 = w10;
                         chr->d1A0 = d1a0;
-                        __asm__("" : : : "memory");
                         chr->b7FA = 0;
                         __asm__("" : : : "memory");
                         chr->b7F9 = 0;

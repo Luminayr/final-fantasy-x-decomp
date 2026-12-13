@@ -182,12 +182,12 @@ extern void func_002B2E50(void *, void *, void *, s32);
 s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 {
     u8 *obj300 = (u8 *)th + 0x300;
-    register ScriptSub *sub __asm__("$20") = th->sub;
+    ScriptSub *sub = th->sub;
     s16 flags = th->flags;
 
     switch (flags & 0xF000) {
     case 0: {
-        register int id __asm__("$18") = pc[1];
+        int id = pc[1];
         register int off __asm__("$16") = pc[2];
         u8 *p = (u8 *)opus_no_get(obj300, sub, id);
         register u8 *p20 __asm__("$3") = *(u8 **)(obj300 + 0x20);
@@ -213,7 +213,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         break;
     }
     case 0x1000: {
-        register u8 *p20 __asm__("$2") = *(u8 **)(obj300 + 0x20);
+        u8 *p20 = *(u8 **)(obj300 + 0x20);
         s16 *tbl = *(s16 **)(obj300 + 0x10);
         int idx = (s16)(((u8 *)sub - p20) >> 8);
         int v = *tbl;
@@ -256,17 +256,17 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 
         if (idx != 0) {
             register int sh __asm__("$5") = idx << 8;
-            register int pc2 __asm__("$2") = (u16)pc[2];
+            int pc2 = (u16)pc[2];
             register u8 *p20 __asm__("$4") = *(u8 **)(obj300 + 0x20);
-            register u32 mask __asm__("$7") = 0x80000000;
+            u32 mask = 0x80000000;
             register int slot __asm__("$16") = pc2 & 3;
-            register int off __asm__("$8") = pc[3];
+            int off = pc[3];
             register u8 *base __asm__("$2") = p20 + sh;
             register u32 *wp __asm__("$3") = &((u32 *)base)[slot];
             register u8 *bp __asm__("$6");
             register u32 old __asm__("$4");
-            register int one __asm__("$5");
-            register u32 nv __asm__("$2");
+            int one;
+            u32 nv;
             __asm__("" : "+r"(wp));
             bp = base + slot;
             __asm__("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off));
@@ -284,10 +284,9 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
     }
     case 0x4000: {
         void *fn = *(void **)(*(u8 **)(obj300 + 0x50) + 0x74);
-        register int mode __asm__("$16") = pc[1];
+        int mode = pc[1];
 
         if (mode == 0) {
-            __asm__("" : "+r"(mode));
             func_002B2DF0(fn, 0, 0, 1);
         }
         if (mode == 1) {
@@ -306,9 +305,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
     case 0x5000:
         {
             u32 trig = th->flags & 0x800;
-            __asm__("" : "+r"(trig));
             trig <<= 16;
-            __asm__("" : "+r"(trig));
             op_wot_triger(trig >> 16);
         }
         pc += 1;
@@ -508,12 +505,12 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
 {
     OpeAnmSub *sub = (OpeAnmSub *)th->sub;
     u8 *a = (u8 *)op_oef2_a_get(*(int *)((u8 *)th + (sub->b1E << 2) + 0x360), 4, pc[1]);
-    register int c80 __asm__("$3") = 0x80;
-    register int c1 __asm__("$2") = 1;
+    int c80 = 0x80;
+    int c1 = 1;
     register int c48 __asm__("$4") = 0x48;
     register int c100 __asm__("$5") = 0x100;
     register u8 *p __asm__("$6");
-    register u8 *o300 __asm__("$4");
+    u8 *o300;
 
     __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100));
     *(volatile s16 *)&sub->hC2 = c48;
@@ -522,9 +519,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     p = sub->bA8;
     __asm__ volatile("" : "+r"(p));
     *(volatile u8 *)&sub->bBB = c1;
-    __asm__ volatile("" : : : "memory");
     o300 = (u8 *)th + 0x300;
-    __asm__ volatile("" : "+r"(o300));
     *(volatile s16 *)&sub->hC0 = c80;
     *(volatile s16 *)&sub->hF2 = c100;
     *(volatile s16 *)&sub->hF4 = 0;
@@ -630,11 +625,10 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
         break;
     case 0x1000: {
         register u32 rgba __asm__("$7");
-        register u32 arg __asm__("$5"); /* DEBT(REG): arg in $5 holds the command argument passed to the color conversion. */
-        register u32 color __asm__("$4"); /* DEBT(REG): color in $4 holds the packed command color held until the conversion call. */
+        u32 arg;
+        u32 color;
         OPU_PACK_COLOR(rgba, sub);
         arg = ((u8 *)pc)[2];
-        __asm__ volatile("" : "+r"(arg), "+r"(rgba)); /* DEBT(ORDER): Keep arg, rgba live here before MIPS_MOVE. */
         MIPS_MOVE(color, rgba);
         func_002B2FF0(color, arg, ((u8 *)pc)[3]);
         break;
@@ -649,11 +643,10 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
 void func_002A1778(u8 *sub, u8 *params)
 {
     register u32 rgba __asm__("$3"); /* DEBT(REG): rgba in $3 holds the packed command color held until the conversion call. */
-    register u32 arg __asm__("$6"); /* DEBT(REG): arg in $6 holds the command argument passed to the color conversion. */
-    register u32 color __asm__("$4"); /* DEBT(REG): color in $4 holds the packed command color held until the conversion call. */
+    u32 arg;
+    u32 color;
     OPU_PACK_COLOR(rgba, sub);
     arg = params[3];
-    __asm__ volatile("" : "+r"(arg), "+r"(rgba)); /* DEBT(ORDER): Keep arg, rgba live here before MIPS_MOVE. */
     MIPS_MOVE(color, rgba);
     func_002B2FF0(color, params[2], arg);
 }
@@ -678,9 +671,9 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
     *(s16 *)(sub + 0xE8) = 0;
 
     {
-        register s16 *p __asm__("$6") = (s16 *)(a + 0x10);
+        s16 *p = (s16 *)(a + 0x10);
         s16 *p0 = p;
-        register int sum __asm__("$5") = 0;
+        int sum = 0;
         register int tmp __asm__("$3");
         register int n __asm__("$5");
         register int mask __asm__("$4");
@@ -691,7 +684,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
             p += 4;
         }
         {
-            register int m1 __asm__("$2") = -1;
+            int m1 = -1;
             tmp = sum + 255;
             if (m1 < sum) {
                 tmp = sum;
@@ -773,7 +766,6 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
             *(u8 * volatile *)((u8 *)sub + 0xBC) = p;
             mem = p;
         }
-        __asm__("" : "+r"(mem));
         *(volatile u16 *)mem = cnt;
         entry = mem + 0x20;
         *(volatile u16 *)(mem + 2) = 0;
@@ -803,7 +795,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                 register u8 *hdr __asm__("$7") = *(u8 **)((u8 *)sub + 0xA8);
                 u16 cur = *(u16 *)(hdr + 2);
                 u16 max = *(u16 *)hdr;
-                register u32 next_cur __asm__("$5") = cur + 1;
+                u32 next_cur = cur + 1;
                 u32 idx = cur % max;
 
                 *(u16 *)(hdr + 2) = next_cur;

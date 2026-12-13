@@ -540,7 +540,6 @@ void func_0024A4A0(void)
             {
                 int val = func_00242468(ply);
                 int t1 = dx + D_0032422C;
-                __asm__("" : "+r"(t1));
                 func_001F5E80(val,
                               t1 + (D_00324228 + base_x),
                               py + D_0032422A + D_0032422E, 0);

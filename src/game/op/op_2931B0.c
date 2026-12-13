@@ -115,7 +115,7 @@ void op_init_ffx(void)
     func_002B22F8(0x3400, 0xC00);
     func_002EFD68(0x3F4CF27B);
     {
-        register u32 seed __asm__("$2") = 0xBFBFBFBFU;
+        u32 seed = 0xBFBFBFBFU;
         VU0_QMTC2_NI(31, seed);
         VU0_OP("vrinit R, $vf31x");
     }
@@ -329,7 +329,6 @@ void func_00293740(void)
             register int q1 __asm__("$2") = q[1];
             register int diff __asm__("$18");
             register int sign __asm__("$5");
-            __asm__("" : "+r"(q2), "+r"(q1));
             diff = q2 - q1;
             sign = (u32)diff >> 31;
             ((int (*)(int, int, int))func_206C3F8)(q[3], (diff + sign) >> 1, 0x801);

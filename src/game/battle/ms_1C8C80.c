@@ -186,7 +186,7 @@ void func_001C8C80(void)
         if (_d_00576479 == 1) {
             if ((pad & 0x800) && func_001C9138() != 0) {
                 volatile GsMain *gm = &_gs_main;
-                register int v5 __asm__("$2") = 5;
+                int v5 = 5;
                 gm->f13 = v5;
                 gm->f10 = 1;
             }
@@ -547,14 +547,13 @@ void func_001C9920(void)
         }
         TOAllCloseMessageWindow();
         {
-            register int wait __asm__("$19") = 0;
+            int wait = 0;
             register int next __asm__("$17") = 0x1B;
-            register int fade __asm__("$2");
+            int fade;
             register int bgm __asm__("$3");
             switch (g->u2120.b.f2121) {
             case 2: {
-                register int ff __asm__("$4") = AtelGetPlayStatusFanfare();
-                __asm__("" : "+r"(ff));
+                int ff = AtelGetPlayStatusFanfare();
                 if (ff == 1) {
                     fade = 0xC;
                     bgm = 0x8A;
@@ -638,9 +637,9 @@ void func_001C9920(void)
         _gs_end.f10 = 0x1D;
     }
     case 0x1D: {
-        register int sys __asm__("$17") = -1;
-        register int cam __asm__("$18") = -1;
-        register int wait1 __asm__("$19") = 0;
+        int sys = -1;
+        int cam = -1;
+        int wait1 = 0;
         int wait2 = 0xA;
         _gs_end.f10 = 0x1E;
         _gs_end.f13 = _gs_end.u2120.b.f2121;
@@ -688,9 +687,8 @@ void func_001C9920(void)
         {
             register int f24 __asm__("$3") = _gs_end.u2120.b.f2124;
             if (f24 != 0 && _gs_end.f30 == 0) {
-                register int p1 __asm__("$3") = 1;
-                register int m1 __asm__("$2");
-                __asm__("" : "+r"(p1));
+                int p1 = 1;
+                int m1;
                 m1 = -1;
                 __asm__("" : "+r"(m1) : "r"(p1));
                 _gs_end.f2038 = m1;
@@ -701,7 +699,7 @@ void func_001C9920(void)
     }
     case 0x1E:
         if (_gs_end.u2120.b.f2123 != 0) {
-            register int i __asm__("$17");
+            int i;
             for (i = 0; i < 31; i++) {
                 register BtlChr *c __asm__("$16") = MsGetChr(i);
                 __asm__("" : "+r"(c));
@@ -714,7 +712,7 @@ void func_001C9920(void)
             }
         }
         if (_gs_end.f13 == 2 && _gs_end.u2120.b.f2122 != 0) {
-            register int i __asm__("$17");
+            int i;
             for (i = 0; i < 18; i++) {
                 register BtlChr *c __asm__("$16") = MsGetChr(i);
                 __asm__("" : "+r"(c));
@@ -743,7 +741,6 @@ void func_001C9920(void)
                 register int v __asm__("$3");
                 MsEventEffectStart(0);
                 v = 0x3C;
-                __asm__("" : "+r"(v));
                 _gs_end.f211D = v;
                 break;
             }
@@ -826,12 +823,11 @@ int func_001CA248(void) {
             for (i = 0; i < 31; i++) {
                 BtlChr *c = MsGetChr(i);
                 if (c->fAA6 == 0 && c->fA88 != 0 && c->fA8C == 0 && !((c->f2C6 >> 2) & 1)) {
-                    register int next_ctb __asm__("$3");
+                    int next_ctb;
                     if (c->f392 < 0xFF) {
                         c->f392++;
                     }
                     next_ctb = c->f31C;
-                    __asm__ volatile("" : "+r"(next_ctb));
                     next_ctb = next_ctb - 1;
                     if (next_ctb <= 0) {
                         next_ctb = 0;
@@ -1736,8 +1732,8 @@ int MsSetProvokingCommand(int id, BtlChr *c, GsEnt48 *e, int arg) {
 
     if (e != 0) {
         int prov_id = c->f284;
-        register int k __asm__("$20") = c->f386;
-        register int cmd __asm__("$7");
+        int k = c->f386;
+        int cmd;
         BtlChr *prov = MsGetChr(prov_id);
         if (prov->fA88 == 0 || (*(int *)&prov->fA8C & 0x00FF00FF) != 0) {
             c->f2C6 &= 0xFBFF;
@@ -1785,7 +1781,6 @@ int MsSetProvokingCommand(int id, BtlChr *c, GsEnt48 *e, int arg) {
             }
             if (k != 0 && mask > 0) {
                 cmd = k;
-                __asm__ volatile("" : "+r"(cmd));
                 r = -1;
             } else {
                 r = -2;
@@ -1944,7 +1939,7 @@ int MsSetChrMimic(int id, BtlChr *c, GsEnt48 *ent) {
             register int one __asm__("$16") = 1;
             register int a0_id __asm__("$4");
             register GsEnt48 *a1_ent __asm__("$5");
-            register int a2_m1 __asm__("$6");
+            int a2_m1;
             int f3;
             __asm__("" : "+r"(one) : "m"(*ent));
             ret = one;
@@ -1954,13 +1949,11 @@ int MsSetChrMimic(int id, BtlChr *c, GsEnt48 *ent) {
             a0_id = id;
             __asm__("" : : "r"(a0_id) : "memory");
             ent->id = id;
-            __asm__("" : "+r"(ent) : "m"(ent->id));
             a1_ent = ent;
             __asm__("" : : "r"(a1_ent));
             if (f3 != 0) {
                 ret = 0;
             }
-            __asm__("" : : "r"(ret));
             a2_m1 = -1;
             if (_mim_MsUseItem(a0_id, a1_ent, a2_m1) != 0) {
                 ret = one;

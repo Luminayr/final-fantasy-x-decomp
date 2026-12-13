@@ -197,16 +197,16 @@ void func_00135F60(int a, int b, int c)
     s *= param->f04;
     angle *= s;
     {
-        register float min_d __asm__("$f4") = param->f08;
+        float min_d = param->f08;
         if (dist < min_d) {
             vol = (s32)((float)param->b03 * D_0058D1E4);
         } else {
-            register float max_d __asm__("$f5") = param->f0C;
+            float max_d = param->f0C;
             if (dist > max_d || max_d == min_d) {
                 vol = (s32)((float)param->b02 * D_0058D1E4);
             } else {
-                register float u __asm__("$f4") = (dist - min_d) / (max_d - min_d);
-                register float d __asm__("$f0") = D_0058D1E4;
+                float u = (dist - min_d) / (max_d - min_d);
+                float d = D_0058D1E4;
                 u = (float)param->b03 * (1.0f - u) + (float)param->b02 * u;
                 vol = (s32)(u * d);
                 vol = (vol < 0) ? 0 : ((vol >= 0x80) ? 0x7F : vol);

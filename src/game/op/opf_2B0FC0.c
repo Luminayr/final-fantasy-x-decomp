@@ -11,8 +11,7 @@ int func_002B0FC0(ScriptThread *thread, int result)
 {
     register u8 *base __asm__("$6") = (u8 *)thread->sub + 0x30; /* DEBT(REG): base in $6 holds the subrecord vector at offset 0x30. */
     register u32 scaleBits __asm__("$3"); /* 1/16 */ /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
-    register int ret __asm__("$2"); /* DEBT(REG): ret in $2 holds the command handler return value. */
-    __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): Keep base live here before VU0_QMTC2_NI. */
+    int ret;
     __asm__ volatile("lui %0, 0x3d80" : "=r"(scaleBits));
     VU0_QMTC2_NI(26, scaleBits);
     VU0_LQC2(21, 0x10, base);
@@ -32,16 +31,16 @@ int func_002B0FE8(ScriptThread *th, int a1)
 {
     ScriptSub *sub = th->sub;
     register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
-    register u32 ang __asm__("$6");
-    register float *sin_tbl __asm__("$4");
-    register float f1 __asm__("$f1");
-    register float f2 __asm__("$f2");
-    register float sc __asm__("$f3");
-    register float f4 __asm__("$f4");
-    register float f5 __asm__("$f5");
-    register float f0 __asm__("$f0");
-    register u8 *other __asm__("$5");
-    register u32 ang2 __asm__("$2");
+    u32 ang;
+    float *sin_tbl;
+    float f1;
+    float f2;
+    float sc;
+    float f4;
+    float f5;
+    float f0;
+    u8 *other;
+    u32 ang2;
 
     ang = *(u32 *)((u8 *)sub + 0x48);
     VU0_QMTC2_NI(31, ang);
@@ -50,7 +49,7 @@ int func_002B0FE8(ScriptThread *th, int a1)
     sin_tbl = eff_sin_t;
     ang &= 0xFFF;
     {
-        register float *p3 __asm__("$3") = &sin_tbl[ang];
+        float *p3 = &sin_tbl[ang];
         f1 = *(float *)((u8 *)sub + 0x40);
         sc = 0.0625f;
         __asm__ volatile("" : "+r"(p3), "+f"(sc));
@@ -62,17 +61,15 @@ int func_002B0FE8(ScriptThread *th, int a1)
     __asm__ volatile("" : "+f"(f4));
     ang2 = ang + 0x400;
     f0 = f5 * f1;
-    __asm__ volatile("" : "+f"(f0));
     ang = ang2 & 0xFFF;
     {
-        register u32 off __asm__("$3") = ang << 2;
-        register float *p3 __asm__("$3");
+        u32 off = ang << 2;
+        float *p3;
         register int ret __asm__("$2");
         __asm__ volatile("" : "+r"(off));
         f2 = *(float *)((u8 *)sub + 0x44);
         __asm__ volatile("" : "+f"(f2));
         p3 = (float *)((u8 *)sin_tbl + off);
-        __asm__ volatile("" : "+r"(p3));
         ret = a1;
         __asm__ volatile("" : "+r"(ret));
         *(float *)((u8 *)sub + 0x90) = f0 * sc + f4;
@@ -87,16 +84,16 @@ int func_002B10B0(ScriptThread *th, int a1)
 {
     ScriptSub *sub = th->sub;
     register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
-    register u32 ang __asm__("$6");
-    register float *sin_tbl __asm__("$4");
+    u32 ang;
+    float *sin_tbl;
     register float f1 __asm__("$f1");
-    register float f2 __asm__("$f2");
-    register float sc __asm__("$f3");
-    register float f4 __asm__("$f4");
-    register float f5 __asm__("$f5");
-    register float f0 __asm__("$f0");
-    register u8 *other __asm__("$5");
-    register u32 ang2 __asm__("$2");
+    float f2;
+    float sc;
+    float f4;
+    float f5;
+    float f0;
+    u8 *other;
+    u32 ang2;
 
     ang = *(u32 *)((u8 *)sub + 0x48);
     VU0_QMTC2_NI(31, ang);
@@ -105,7 +102,7 @@ int func_002B10B0(ScriptThread *th, int a1)
     sin_tbl = eff_sin_t;
     ang &= 0xFFF;
     {
-        register float *p3 __asm__("$3") = &sin_tbl[ang];
+        float *p3 = &sin_tbl[ang];
         f1 = *(float *)((u8 *)sub + 0x40);
         sc = 0.0625f;
         __asm__ volatile("" : "+r"(p3), "+f"(sc));
@@ -117,11 +114,10 @@ int func_002B10B0(ScriptThread *th, int a1)
     __asm__ volatile("" : "+f"(f4));
     ang2 = ang + 0x400;
     f0 = f5 * f1;
-    __asm__ volatile("" : "+f"(f0));
     ang = ang2 & 0xFFF;
     {
-        register u32 off __asm__("$3") = ang << 2;
-        register float *p3 __asm__("$3");
+        u32 off = ang << 2;
+        float *p3;
         register int ret __asm__("$2");
         __asm__ volatile("" : "+r"(off));
         f2 = *(float *)((u8 *)sub + 0x44);
@@ -226,13 +222,13 @@ int func_002B12D8(void *a0, int a1)
 {
     s8 *s = *(s8 **)((u8 *)a0 + 0x220);
     float f0 = *(float *)(s + s[0xA0]);
-    register float f6 __asm__("$f6") = *(float *)(s + s[0xA1]);
-    register float f5 __asm__("$f5") = (s[0xA2] != 0) ? *(float *)(s + s[0xA2]) : 0.0f;
+    float f6 = *(float *)(s + s[0xA1]);
+    float f5 = (s[0xA2] != 0) ? *(float *)(s + s[0xA2]) : 0.0f;
     int ang = (int)f0 & 0xFFF;
-    register float x __asm__("$f3") = *(float *)(s + 0x40);
-    register float sc __asm__("$f2") = 0.0625f;
-    register float z __asm__("$f4") = *(float *)(s + 0x48);
-    register float y __asm__("$f1") = *(float *)(s + 0x44);
+    float x = *(float *)(s + 0x40);
+    float sc = 0.0625f;
+    float z = *(float *)(s + 0x48);
+    float y = *(float *)(s + 0x44);
     register float s0 __asm__("$f0") = eff_sin_t[ang];
 
     *(float *)(s + 0x90) = (s0 * f6 + x) * sc;
@@ -245,13 +241,13 @@ int func_002B1390(void *a0, int a1)
 {
     s8 *s = *(s8 **)((u8 *)a0 + 0x220);
     float f0 = *(float *)(s + s[0xA0]);
-    register float f6 __asm__("$f6") = *(float *)(s + s[0xA1]);
-    register float f5 __asm__("$f5") = (s[0xA2] != 0) ? *(float *)(s + s[0xA2]) : 0.0f;
+    float f6 = *(float *)(s + s[0xA1]);
+    float f5 = (s[0xA2] != 0) ? *(float *)(s + s[0xA2]) : 0.0f;
     int ang = (int)f0 & 0xFFF;
-    register float y __asm__("$f3") = *(float *)(s + 0x44);
-    register float sc __asm__("$f2") = 0.0625f;
-    register float x __asm__("$f4") = *(float *)(s + 0x40);
-    register float z __asm__("$f1") = *(float *)(s + 0x48);
+    float y = *(float *)(s + 0x44);
+    float sc = 0.0625f;
+    float x = *(float *)(s + 0x40);
+    float z = *(float *)(s + 0x48);
     register float s0 __asm__("$f0") = eff_sin_t[ang];
 
     *(float *)(s + 0x94) = (s0 * f6 + y) * sc;
@@ -282,25 +278,25 @@ int opf_sph(void *a0, int a1)
 
 int func_002B1500(void *a0, int a1)
 {
-    register u8 *s0 __asm__("$16") = *(u8 **)((u8 *)a0 + 0x220);
+    u8 *s0 = *(u8 **)((u8 *)a0 + 0x220);
     u8 *s1 = (u8 *)a0 + 0x300;
     u8 *t1;
     u8 *t2;
     register u8 *dst __asm__("$5");
     register u8 *p1 __asm__("$18");
     register u8 *p2 __asm__("$4");
-    register u64 q __asm__("$2");
-    register u32 z __asm__("$2");
+    u64 q;
+    u32 z;
 
     {
         s16 idx1 = *(s16 *)(s0 + 0xA0);
-        register u8 *r5 __asm__("$5") = s0;
+        u8 *r5 = s0;
         __asm__("" : "+r"(r5) : "r"(idx1));
         t1 = (u8 *)opus_no_get(s1, r5, idx1);
     }
     {
-        register int idx2 __asm__("$6") = *(s16 *)(s0 + 0xA2);
-        register u8 *r5 __asm__("$5");
+        int idx2 = *(s16 *)(s0 + 0xA2);
+        u8 *r5;
         __asm__("" : "+r"(t1) : "r"(idx2));
         r5 = s0;
         __asm__("" : "+r"(r5) : "r"(t1));
@@ -332,13 +328,12 @@ int func_002B15B0(void *a0, int a1)
 {
     u8 *s0 = *(u8 **)((u8 *)a0 + 0x220);
     u8 *t1 = (u8 *)opus_no_get((u8 *)a0 + 0x300, s0, *(s16 *)(s0 + 0xA0));
-    register float x __asm__("$f1") = *(float *)(s0 + 0xA4);
+    float x = *(float *)(s0 + 0xA4);
     register u8 *dst __asm__("$6");
     register u8 *p1 __asm__("$5");
     register u8 *pf __asm__("$4");
-    register u64 q __asm__("$2");
+    u64 q;
 
-    __asm__ volatile("" : "+f"(x));
     dst = s0 + 0x90;
     __asm__ volatile("" : "+r"(dst));
     p1 = t1 + 0x90;

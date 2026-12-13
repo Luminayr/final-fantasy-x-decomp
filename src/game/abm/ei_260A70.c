@@ -547,7 +547,7 @@ void func_002618E0(void)
             LPV->f11576 = 0x80;
         }
         if (D_006A362E == 0) {
-            register s32 off __asm__("$2") = lpamng->f115E8 * 0x50 + 0x11090;
+            s32 off = lpamng->f115E8 * 0x50 + 0x11090;
             ((EiPt50 *)((u8 *)lpamng + off))->f3C = 0.0f;
             LPV->u11600.b.b11600 = 1;
             LPV->f11576 = 0;
@@ -569,7 +569,7 @@ void func_002618E0(void)
             pppCreateHeap((HHead *)D_006A3690, (HBlk *)0x1E81000, 0x7D000);
             func_002560D0(D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
             {
-                register s32 off __asm__("$2") = lpamng->f115E8 * 0x50 + 0x11090;
+                s32 off = lpamng->f115E8 * 0x50 + 0x11090;
                 ((EiPt50 *)((u8 *)lpamng + off))->h44 = lpamng->f115E4;
             }
             func_0025A0C8(lpamng->f115E8);
@@ -761,11 +761,10 @@ void func_00262360(void)
     pt = (EiPt50 *)((u8 *)lpamng + (LPV->f115E8 * 0x50 + 0x11090));
 loop:
     {
-        register int cur __asm__("$6") = LPV->f115E2;
+        int cur = LPV->f115E2;
         register int off __asm__("$2");
         register WorkEnt *e0 __asm__("$4");
         register int ex __asm__("$3");
-        __asm__("" : "+r"(cur));
         off = cur * 0x28 + 0x808;
         e0 = (WorkEnt *)((u8 *)lpamng + off);
         __asm__("" : "+r"(e0));
@@ -800,7 +799,7 @@ finish:
                 pt->h44 = v->f115E2;
             }
             {
-                register WorkEnt *e1 __asm__("$4") = &lpamng->ents[LPV->f115E2];
+                WorkEnt *e1 = &lpamng->ents[LPV->f115E2];
                 v0[0] = e1->x;
                 v0[1] = e1->y;
             }
@@ -1641,7 +1640,7 @@ void ATTR_REG_PREC_S3 func_00264330(s32 a, s32 b) {
     s32 temp_2;
     s32 temp_2_2;
     s32 var_17;
-    register s32 _v0 __asm__("$2");
+    s32 _v0;
     s32 var_18;
 
     var_17 = (s32)saved_reg_s1;
@@ -1653,9 +1652,7 @@ void ATTR_REG_PREC_S3 func_00264330(s32 a, s32 b) {
             temp_2_2 = TOAmapGetItemType(var_18);
             if ((func_001BFE30(temp_2_2) > 0) && (MsGetRomItem(temp_2_2, (s32 *)sp)->b5D != 0xFF)) {
                 _v0 = temp_2_2 & 0xFFFF;
-                __asm__ volatile("" : "+r"(var_17), "+r"(_v0));
                 var_17 &= 0xFFFF0000;
-                __asm__ volatile("" : "+r"(var_17), "+r"(_v0));
                 var_17 |= _v0;
                 func_0025B050(a, 0, var_17);
             }
@@ -1785,8 +1782,8 @@ void func_00264748(int a, EvtObj *p, int c, int d, int e)
 void _m2c_func_00264780_func_00257810(s32, s32, s32, s32) __asm__("func_00257810");
 /* DEBT(FAKE) */
 void ATTR_REG_PREC_S3 func_00264780(s32 arg0, ChrSub *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    register u8 *saved_reg_s2 __asm__("$18");
-    register PartySlot *temp_17 __asm__("$17");
+    u8 *saved_reg_s2;
+    PartySlot *temp_17;
     register s32 temp_19 __asm__("$19");
     register s32 var_18 __asm__("$18");
     u32 temp_3;

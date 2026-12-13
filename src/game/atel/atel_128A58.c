@@ -294,7 +294,7 @@ int func_00129408(Actor *a, void *op, ScriptCtx *ctx)
     x = AtelPopStackFloat(a, ctx);
     {
         register ActorHdr *hdr __asm__("$2") = a->hdr;
-        register int kind __asm__("$3") = hdr->type;
+        int kind = hdr->type;
         register int type2 __asm__("$2") = 2;
 
         if (kind == type2 || kind == 5) {

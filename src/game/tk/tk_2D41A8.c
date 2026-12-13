@@ -180,7 +180,7 @@ float func_002D4690(float a, float b)
 float func_002D46B0(float a, float b, float c)
 {
     register float b_tmp __asm__("$f22") = b;
-    register float b_save __asm__("$f23");
+    float b_save;
     float diff;
     float step;
 
@@ -819,10 +819,9 @@ float func_002D5A40(float x0, float y0, float z0, float x1, float y1, float z1, 
     float v1[4];
     float v2[4];
     float res[4];
-    register float *pr __asm__("$4") = res;
-    register float *p1 __asm__("$3") = v1;
-    register float *p2 __asm__("$2") = v2;
-    __asm__("" : "+r"(pr), "+r"(p1), "+r"(p2));
+    float *pr = res;
+    float *p1 = v1;
+    float *p2 = v2;
 
     v0[0] = x0;
     v0[1] = y0;

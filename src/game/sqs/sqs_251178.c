@@ -718,9 +718,9 @@ void func_00252A88(int a, int b, int c, int d)
 void _m2c_func_00252AB8_func_00251360(s32, s32, s32, s32, s32, s32, s32, s32) __asm__("func_00251360");
 /* DEBT(FAKE) */
 void func_00252AB8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    register s32 v0 __asm__("$2") = arg3 << 8;
+    s32 v0 = arg3 << 8;
     register s32 v1 __asm__("$3") = arg1;
-    register s32 a3 __asm__("$7") = arg2;
+    s32 a3 = arg2;
     __asm__ volatile("" : "+r"(v0), "+r"(v1), "+r"(a3));
     _m2c_func_00252AB8_func_00251360(0x30, arg0, v1, a3, (v0 | arg4) & 0xFFFF, 0, 0, 0);
 }
@@ -955,7 +955,7 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
     register int mode __asm__("$23");
     int n;
     S6Rpc *rpc;
-    register int d04 __asm__("$10") = D_00327004;
+    int d04 = D_00327004;
 
     if (d04 != 0) {
         a1 = 0;
@@ -1003,7 +1003,7 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         register int len __asm__("$3") = D_0069BFC8;
         register int half_sz __asm__("$16") = len / 2;
         s16 *p = (s16 *)a0;
-        register s16 *end __asm__("$5") = (s16 *)(a0 + half_sz);
+        s16 *end = (s16 *)(a0 + half_sz);
 
         do {
             register s16 *next __asm__("$7") = p + 0x200;

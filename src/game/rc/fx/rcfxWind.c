@@ -79,13 +79,12 @@ void func_001A50B8(void *arg0, void *arg1)
     }
 
     {
-        register float prev __asm__("$f1") = *(float *)(a + 0x30);
+        float prev = *(float *)(a + 0x30);
         register float denom __asm__("$f0");
-        register float b0 __asm__("$f2");
+        float b0;
         i = 0;
         denom = *(float *)(b + 8) - prev;
         b0 = *(float *)b;
-        __asm__("" : "+f"(denom) : "f"(prev), "f"(b0));
         prev = b0 - prev;
         prev = prev / denom;
         MIPS_MFC1(ti, prev);
@@ -170,14 +169,12 @@ void func_001A52B0(void *p) {
 void rcfxWindCalc(void *p, const Vec4 *direction, const Vec4 *variation, float strength)
 {
     R2Obj1A52 *wind = p;
-    register float *dst __asm__("$2") = &wind->f20; /* DEBT(REG): dst in $2 holds the target vector address held across the wind calculation. */
-    register u32 *spread __asm__("$3"); /* DEBT(REG): spread in $3 holds the target vector address held across the wind calculation. */
+    float *dst = &wind->f20;
+    u32 *spread;
 
-    __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): Keep dst live here before VU0_LQC2. */
     VU0_LQC2(31, 0, direction);
     VU0_SQC2(31, 0, dst);
     spread = (u32 *)&wind->w30;
-    __asm__ volatile("" : "+r"(spread)); /* DEBT(ORDER): Keep spread live here before VU0_LQC2. */
     VU0_LQC2(31, 0, variation);
     VU0_SQC2(31, 0, spread);
     wind->f40 = strength;

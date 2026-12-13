@@ -420,7 +420,6 @@ s32 func_002FC4E0(const char *name, s32 flags, ...) {
 
     func_002FC150(0);
     if (D_00568E78 == 0) {
-        __asm__("" :: "r"(name));
         func_002FC250();
     }
     if (func_002FC418() != 0) {
@@ -726,7 +725,6 @@ s32 func_002FCD90(s32 fd, u8 *buf, s32 size) {
     } else {
         u32 sh = (u32)buf >> 4;
         tmp = (s32)buf - 0x10;
-        __asm__("" : "+r"(sh), "+r"(tmp));
         sh <<= 4;
         temp_16_2 = sh - tmp;
     }

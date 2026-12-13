@@ -384,10 +384,10 @@ void TkMenuExchangePlayerPos(int first, int unused_a1)
 {
     register int a1_in __asm__("$5");
     int count[2];
-    register int position __asm__("$16") = a1_in;
+    int position = a1_in;
     int second = position;
     int player = D_0069BBA0[first];
-    register int other __asm__("$17");
+    int other;
     int i;
     u8 *party;
     if (second >= _tk_D_0069BBB0_2) {

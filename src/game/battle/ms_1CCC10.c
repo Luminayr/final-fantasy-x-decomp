@@ -61,7 +61,6 @@ s32 func_001CCD38(s32 a, s32 b) {
         register u16 *base __asm__("$5") = D_00317370;
         temp_6 = b + 1;
         temp_4 = (u16 *)((u8 *)(a * 2) + (u32)base);
-        __asm__ volatile("" : : : "$2");
         temp_2 = (*(u16 *)((u8 *)(temp_4) + (0)));
         if (temp_6 < ((*(u16 *)((u8 *)(temp_4) + (2))) - temp_2)) {
             var_7 = temp_2 + temp_6;
@@ -415,7 +414,7 @@ void MsEffectProcess(int mode) {
         for (i = 0; i < 0x1F; i++) {
             c = MsGetChr(i);
             if ((u8)c->fABB == 4 || (u8)c->fABB == 5) {
-                register int one __asm__("$19") = 1;
+                int one = 1;
                 obj = (EffProcObj *)c->fC4C;
                 func_002F8660(0);
                 if (mode == 0) {

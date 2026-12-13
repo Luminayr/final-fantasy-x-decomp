@@ -318,11 +318,11 @@ extern void func_0026C458(void *, void *);
 extern void func_0026C5A8(void *, void *);
 
 void pppFpSetRotMatrix(u8 *a0, int a1) {
-    register float f0 __asm__("$f0");
-    register u8 *m __asm__("$2");
-    register s32 v3 __asm__("$3");
+    float f0;
+    u8 *m;
+    s32 v3;
     register s32 v4 __asm__("$4");
-    register u8 *p1 __asm__("$3");
+    u8 *p1;
     register u8 *p2 __asm__("$4");
 
     switch (a1 & 0xFF) {
@@ -367,7 +367,6 @@ void pppFpSetRotMatrix(u8 *a0, int a1) {
     VU0_SQC2(10, 0, p1);
 
     f0 = *(float *)(a0 + 0x68);
-    __asm__ volatile("" : "+f"(f0));
     p2 = m + 0x20;
     MIPS_MFC1(v3, f0);
     VU0_QMTC2_NI(9, v3);
@@ -432,9 +431,9 @@ void func_00269050(u8 *s80, u8 *s50, u8 *ent)
         func_002DD128(m);
         if (*(void **)(s50 + 4) != 0) {
             if (*(u32 *)s50 & 1) {
-                register s32 k __asm__("$2");
-                register float *p1 __asm__("$3");
-                register float *p2 __asm__("$4");
+                s32 k;
+                float *p1;
+                float *p2;
                 func_001072F8(*(void **)(s50 + 4), *(s32 *)(s50 + 8), m);
                 k = 0x447A0000;
                 VU0_QMTC2_NI(9, k);

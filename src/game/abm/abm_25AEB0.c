@@ -654,10 +654,12 @@ void func_0025C350(void)
         float *p1, *p2, *p3;
         float *q1, *q2, *q3;
         u32 bits;
-        /* DEBT(REG): 1/w of the four vertices, in the registers of the original */
-        register u32 qa __asm__("$24");
+        u32 qa;
+        /* DEBT(REG): Retain vertex B reciprocal W in the register used by the packing sequence. */
         register u32 qb __asm__("$25");
+        /* DEBT(REG): Retain vertex C reciprocal W in the register used by the packing sequence. */
         register u32 qc __asm__("$18");
+        /* DEBT(REG): Retain vertex D reciprocal W in the register used by the packing sequence. */
         register u32 qd __asm__("$19");
         u32 cflag;
         u8 *mat;
@@ -671,13 +673,8 @@ void func_0025C350(void)
         tex = D_003276C0[*(u16 *)(ent + 6)];
         hd = tex + *(s16 *)(tex + 0x10);
         vt = hd + 0x20;
-        /* DEBT(REG): empty asm (no instruction): extra references that restore the allocation priority of hd and n.
-         * The one-instruction macros count a reference per instruction where the original asm block counted one
-         * per operand, which otherwise ranks the vertex pointers above hd (t4) and ent above n (s0). */
+        /* DEBT(FAKE): Give hd priority over the vertex pointers during register allocation. */
         __asm__("" : : "r"(hd));
-        __asm__("" : : "r"(hd));
-        __asm__("" : : "r"(n));
-        __asm__("" : : "r"(n));
         MMI_SQ_ZERO(0x0, model);
         MMI_SQ_ZERO(0x10, model);
         MMI_SQ_ZERO(0x20, model);
@@ -745,7 +742,7 @@ void func_0025C350(void)
             register u64 c2 __asm__("$2");
 
             {
-                register float *plo __asm__("$3") = lo; /* DEBT(REG) */
+                float *plo = lo;
                 register float *phi __asm__("$2") = hi; /* DEBT(REG) */
                 VU0_LQC2(4, 0x0, plo);
                 VU0_LQC2(5, 0x0, phi);
@@ -931,10 +928,10 @@ void func_0025CB68(void)
     float placementMatrix[16] __attribute__((aligned(16)));
     Op1MdDrawParam param;
     u8 *base = (u8 *)lpamng;
-    register u8 *mdl __asm__("$4") = D_00338260;
+    u8 *mdl = D_00338260;
     register float *view __asm__("$11");
     register float *placement __asm__("$9");
-    register u8 *mat __asm__("$3");
+    u8 *mat;
     float s;
 
     param.f00 = 4;
@@ -968,7 +965,7 @@ void func_0025CB68(void)
     MMI_SQ_ZERO(0x30, modelMatrix);
     {
         u8 *b2 = (u8 *)lpamng;
-        register u32 off __asm__("$2") = 0x113D0;
+        u32 off = 0x113D0;
         s = (*(float *)(b2 + 0x11554) * 3.0f + 125.0f) * 0.00078125f;
         *(u64 *)&modelMatrix[12] = *(u64 *)(b2 + 0x114D0);
         mat = b2 + off;
@@ -2135,7 +2132,7 @@ void func_0025EDA0(void)
     register u8 *cp __asm__("$5");
     u8 *clip0;
     u8 *out;
-    register float *v1p __asm__("$4");
+    float *v1p;
     register float z0 __asm__("$f3");
     int y;
     int x;
@@ -2209,7 +2206,6 @@ void func_0025EDA0(void)
     for (y = 0; y < 17; y++) {
         u8 *p = cp;
         cp = p + 21;
-        __asm__("" : "+r"(p));
         for (x = 0; x < 20; x++, out++, p++) {
             if (p[0] == 0 || p[1] == 0 || p[21] == 0 || p[22] == 0) {
                 *out = 1;
@@ -2668,7 +2664,7 @@ void func_0025F898(void)
     modelMatrix[14] = 0.0f;
     {
         register float *x __asm__("$2"); /* DEBT(REG) */
-        register int c __asm__("$3"); /* DEBT(REG) */
+        int c;
         u32 thi;
 
         x = (float *)(w + 0x30);
@@ -2694,7 +2690,7 @@ void func_0025F898(void)
             float f;
 
             if (key == e->h44) {
-                register int last __asm__("$4") = 7; /* DEBT(REG) */
+                int last = 7;
 
                 if (n != ((u8 *)lpamng + hi16)[0x156C] && n != last) {
                     continue;

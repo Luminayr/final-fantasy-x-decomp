@@ -661,7 +661,6 @@ found:
                 /* DEBT(FAKE): occupy $v0..$a0 in local-alloc so res gets $a1 */
                 __asm__("" : "=r"(d1), "=r"(d2), "=r"(d3));
                 __asm__("" : : "r"(d1), "r"(d2), "r"(d3), "r"(d1), "r"(d2), "r"(d3));
-                __asm__("" : "+r"(res) : "r"(d1), "r"(d2), "r"(d3));
 
                 switch (res) {
                 case 1:
@@ -1177,12 +1176,12 @@ int func_002984F8(Chr *key) {
 /* DEBT(FAKE) */
 int func_00298518(Chr *key, int off)
 {
-    register int i __asm__("$4") = opus_get_chr_status_index(key, 0, 0);
+    int i = opus_get_chr_status_index(key, 0, 0);
     register ResEntry *e __asm__("$2");
-    register u8 *drawoff __asm__("$3");
-    register u16 hE_u16 __asm__("$5");
+    u8 *drawoff;
+    u16 hE_u16;
     register int hE;
-    register u8 *p __asm__("$6");
+    u8 *p;
     u8 old;
 
     if (i < 0) {
@@ -1197,12 +1196,11 @@ int func_00298518(Chr *key, int off)
     hE_u16 = e->hE;
     hE = hE_u16;
     p = (u8 *)(hE + (int)drawoff);
-    __asm__ volatile("" : "+r"(p));
     old = *p;
     if (off == 0) {
         register int hE2 __asm__("$4") = hE;
         register u8 *back __asm__("$3") = owu_chr_drawoff_back;
-        register u8 *p1 __asm__("$5");
+        u8 *p1;
         register u8 *p2 __asm__("$4");
         register u8 bval __asm__("$2");
         __asm__ volatile("" : "+r"(hE2), "+r"(back));
@@ -1213,8 +1211,8 @@ int func_00298518(Chr *key, int off)
         *p2 = 0;
         *p = bval | 0x80;
     } else {
-        register u8 *back __asm__("$2") = owu_chr_drawoff_back;
-        register u8 m __asm__("$3") = old & 0x7F;
+        u8 *back = owu_chr_drawoff_back;
+        u8 m = old & 0x7F;
         __asm__ volatile("" : "+r"(back));
         *p = 0;
         __asm__ volatile("" : "+r"(m));

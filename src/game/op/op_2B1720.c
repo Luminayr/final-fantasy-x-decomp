@@ -236,9 +236,9 @@ void _m2c_func_002B1D88__pppAllFreePObject(void *) __asm__("_pppAllFreePObject")
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_002B1D88(void *arg0) {
     void *temp_16;
-    register u32 hi __asm__("$3");
-    register HeapMgr *val __asm__("$2");
-    register void *a0 __asm__("$4");
+    u32 hi;
+    HeapMgr *val;
+    void *a0;
 
     if ((*(u8 *)((u8 *)(arg0) + (0xBB))) == 3) {
         temp_16 = (*(void **)((u8 *)(arg0) + (0xBC)));

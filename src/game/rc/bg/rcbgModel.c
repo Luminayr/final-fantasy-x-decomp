@@ -117,15 +117,13 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
 
     for (i = 0; i < desc->num_parts; i++) {
         register s32 stride __asm__("$2") = 12;
-        register s32 off __asm__("$3");
-        register u8 *tbl __asm__("$5");
+        s32 off;
+        u8 *tbl;
         register RcModelPartDesc *p __asm__("$4");
-        register s32 type __asm__("$2");
+        s32 type;
         register s32 cnt __asm__("$4");
-        __asm__("" : "+r"(stride));
         off = i * stride;
         tbl = D_00313710;
-        __asm__("" : "+r"(tbl));
         p = (RcModelPartDesc *)((u32)off + (u32)desc->parts);
         __asm__("" : "+r"(p));
         type = p->type;
@@ -187,29 +185,25 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
         }
         ph = (RcModelPartHdr *)ptr;
         {
-            register s8 neg1 __asm__("$2") = -1;
-            register s32 c1c __asm__("$3");
-            register void *p30 __asm__("$4");
+            s8 neg1 = -1;
+            s32 c1c;
+            void *p30;
             register u8 *p20_hi __asm__("$2");
-            register u8 *p04_hi __asm__("$3");
+            u8 *p04_hi;
             register void *p20 __asm__("$6");
             register s32 p04 __asm__("$5");
-            register u8 c44 __asm__("$2");
-            register u8 c80 __asm__("$3");
-            __asm__ volatile("" : "+r"(neg1) : "r"(ph));
+            u8 c44;
+            u8 c80;
             ph->b00 = neg1;
             c1c = 0x1C;
             __asm__ volatile("" : "+r"(c1c) : "r"(neg1));
             ph->b01 = neg1;
             sub = (RcBgSub *)o->body20;
             p30 = D_00313890;
-            __asm__ volatile("" : "+r"(p30) : "r"(c1c));
             sub->w00 = c1c;
-            __asm__ volatile("" : "+m"(sub->w00));
             p20_hi = (u8 *)0x310000;
             __asm__ volatile("" : "+r"(p20_hi));
             p04_hi = (u8 *)0x300000;
-            __asm__ volatile("" : "+r"(p04_hi));
             p20 = p20_hi + 0x38D0;
             __asm__ volatile("" : "+r"(p20));
             p04 = *(s32 *)(p04_hi + 0x3550);

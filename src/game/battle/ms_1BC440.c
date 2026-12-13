@@ -232,10 +232,10 @@ void MsDebugFullCommand(void) {
 
 void func_001BCE30(void) {
     register int dummy_a1 __asm__("$5");
-    register int i __asm__("$9") = 0;
+    int i = 0;
     SaveData *s = &D_003194D0;
     register int c99 __asm__("$11") = 99;
-    register u8 *b_arr __asm__("$13") = s->b40CC;
+    u8 *b_arr = s->b40CC;
     register u16 *h_arr __asm__("$24") = s->h3ECC;
     register SaveData *s2 __asm__("$15") = s;
     register int j __asm__("$6");
@@ -243,17 +243,14 @@ void func_001BCE30(void) {
 
     __asm__("" : "=r"(dummy_a1));
     __asm__("" : "+r"(i), "+r"(s), "+r"(c99) : "r"(dummy_a1));
-    __asm__("" : "+r"(b_arr), "+r"(h_arr), "+r"(s2));
     do {
-        register u32 h0 __asm__("$2") = s->h3ECC[0];
+        u32 h0 = s->h3ECC[0];
         register int id __asm__("$8") = 0x2000 + i;
-        __asm__("" : "+r"(h0), "+r"(id));
         if (h0 == (u32)id) {
             s->b40CC[0] = c99;
-            __asm__("" : "+r"(i));
             next_i = i + 1;
         } else {
-            register u16 *h_arr2 __asm__("$4");
+            u16 *h_arr2;
             j = 0;
             next_i = i + 1;
             __asm__("" : "+r"(next_i), "+r"(j));
@@ -268,7 +265,7 @@ inner_loop:
                     register int off __asm__("$7");
                     register int cond __asm__("$2");
                     register u16 *p __asm__("$3");
-                    register u32 val __asm__("$2");
+                    u32 val;
                     __asm__("" : "+r"(tmp));
                     off = tmp;
                     __asm__("" : "+r"(off));
@@ -296,9 +293,8 @@ inner_cont:
         }
 after_inner:
         if (i >= 0) {
-            register u8 *bp __asm__("$3") = (u8 *)i + (u32)b_arr;
-            register u16 *hp __asm__("$2") = (u16 *)((u8 *)(i << 1) + (u32)h_arr);
-            __asm__("" : "+r"(bp), "+r"(hp));
+            u8 *bp = (u8 *)i + (u32)b_arr;
+            u16 *hp = (u16 *)((u8 *)(i << 1) + (u32)h_arr);
             *hp = id;
             *bp = c99;
         }
@@ -761,7 +757,7 @@ void MsSetSavePlyJoin(int id, int join)
         D_0031EA9C[id].flags2C = (D_0031EA9C[id].flags2C & ~1) | (join & 1);
         D_0031EA9C[id].flags2C = (D_0031EA9C[id].flags2C & ~0x10) | ((join & 1) << 4);
         if (id < 8) {
-            register int not_in __asm__("$4");
+            int not_in;
             p = MsGetSaveInParty(0);
             not_in = 1;
             {
@@ -795,7 +791,7 @@ not_found:;
             D_0031EA9C[id].flags2C &= ~1;
             p = MsGetSaveInParty(0);
             for (i = 0; i < 0x14; i++) {
-                register u8 *q __asm__("$4") = &p[i];
+                u8 *q = &p[i];
                 register int v __asm__("$3") = *q;
                 if (v == id) {
                     *q = 0xFF;

@@ -499,14 +499,13 @@ void chr_texanim_main_sub_new(int idx)
                             case 1:
                             case 4:
                                 {
-                                    register u8 *ap __asm__("$2") = (u8 *)dat + (anim << 3);
+                                    u8 *ap = (u8 *)dat + (anim << 3);
                                     int w04;
                                     s32 ofs;
                                     int kidx;
                                     __asm__("" : "+r"(ap));
                                     w04 = ent->w04;
                                     ofs = *(s32 *)(ap + 0x10);
-                                    __asm__("" : "+r"(ofs));
                                     kidx = (w04 == 0);
                                     keys = (TaNewKey *)(hdr + ofs);
                                     __asm__("" : "+r"(kidx));

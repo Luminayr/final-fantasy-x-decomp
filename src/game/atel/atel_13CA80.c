@@ -1739,7 +1739,7 @@ void func_0013FB40(Actor *a, void *op, Actor *target)
 float fabsf(float);
 int func_00140038(Actor *a, void *op, Actor *a2)
 {
-    register int ret __asm__("$20") = 0; /* DEBT(REG) */
+    int ret = 0;
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorState *st2 = AtelGetPosWorkAdrs(a2);
     int hit;
@@ -1751,7 +1751,7 @@ int func_00140038(Actor *a, void *op, Actor *a2)
 
     {
         register int stAA __asm__("$3") = a->stateAA; /* DEBT(REG) */
-        register int one __asm__("$4") = 1; /* DEBT(REG) */
+        int one = 1;
         __asm__("" : "+r"(stAA));
         __asm__("" : "+r"(stAA));
         __asm__("" : "+r"(one));
@@ -2700,10 +2700,9 @@ check_wait:
     }
     case 0x35:
     case 0x58: {
-        register int one __asm__("$4") = 1;
+        int one = 1;
         u8 st;
         int r;
-        __asm__("" : "+r"(one));
         a->flags34.w = (a->flags34.w & ~0x1C00) | 0x400;
         advance = 0;
         running = 0;
@@ -2717,7 +2716,6 @@ check_wait:
         break;
     ext_0:
         slot = &bind->h2C;
-        __asm__("" : "+r"(slot));
         bind->b1E = one;
         func_0014BA30(arg, a, slot, ctx);
         goto ext_poll;

@@ -38,10 +38,10 @@ void func_0026AC80(char *a0, char *a1) {
 }
 
 void func_0026ACA0(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -65,10 +65,10 @@ void func_0026AD08(char *a0, char *a1) {
 }
 
 void func_0026AD28(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -113,10 +113,10 @@ void func_0026ADF8(char *a0, char *a1) {
 }
 
 void func_0026AE18(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -140,10 +140,10 @@ void func_0026AE80(char *a0, char *a1) {
 }
 
 void func_0026AEA0(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -188,10 +188,10 @@ void func_0026AF70(char *a0, char *a1) {
 }
 
 void func_0026AF90(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -215,10 +215,10 @@ void func_0026AFF8(char *a0, char *a1) {
 }
 
 void func_0026B018(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -263,10 +263,10 @@ void func_0026B0E8(char *a0, char *a1) {
 }
 
 void func_0026B108(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {
@@ -290,10 +290,10 @@ void func_0026B170(char *a0, char *a1) {
 }
 
 void func_0026B190(char *a0, int *a1, char *a2) {
-    register int *offs __asm__("$7") = *(int **)(a2 + 0xC);
-    register int off0 __asm__("$2") = offs[0] + 0xA0;
+    int *offs = *(int **)(a2 + 0xC);
+    int off0 = offs[0] + 0xA0;
     register int off1 __asm__("$3") = offs[1] + 0xA0;
-    register char *p0 __asm__("$7") = a0 + off0;
+    char *p0 = a0 + off0;
     register char *p1 __asm__("$6") = a0 + off1;
 
     if (D_006A3BC4 == 0) {

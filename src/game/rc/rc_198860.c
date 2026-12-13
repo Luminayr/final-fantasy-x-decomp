@@ -107,7 +107,6 @@ void func_00198AE8(W3Blk *arg0) {
         arg0->h06 = temp_3_2;
         if ((s16)temp_3_2 >= 0x100) {
             sub = temp_3_2 - 0x100;
-            __asm__("" : "+r"(sub));
             arg0->h06 = sub;
         }
         arg0->h04 = 0U;
@@ -142,7 +141,6 @@ void func_00198BC8(W3Blk *n) {
         n->h06 = temp_3_2;
         if ((s16)temp_3_2 >= 0x100) {
             sub = temp_3_2 - 0x100;
-            __asm__("" : "+r"(sub));
             n->h06 = sub;
         }
         n->h04 = 0U;

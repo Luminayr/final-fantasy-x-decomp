@@ -394,7 +394,7 @@ void *func_001F46D0(void *list, int str_addr, int x, int y, int clut, int r, int
     u8 *str = (u8 *)str_addr; /* DEBT(CAST): r4.h declares arg 2 as int */
     R4CharInfo *glyph = &D_00323930;
     TextItem *it = &D_00323918;
-    register int rx __asm__("$21") = x; /* DEBT(FAKE): break s4/s5 regalloc tie */
+    int rx = x;
     register int ry __asm__("$20") = y; /* DEBT(FAKE): break s4/s5 regalloc tie */
     register int rg __asm__("$18") = g; /* DEBT(FAKE): break s2/s3 regalloc tie */
     register int rb __asm__("$19") = b; /* DEBT(FAKE): break s2/s3 regalloc tie */

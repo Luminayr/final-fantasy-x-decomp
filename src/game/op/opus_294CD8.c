@@ -425,7 +425,7 @@ extern void (*_opu_jtbl_00373518[])(ScriptThread *, u16 *) __asm__("jtbl_0037351
 u16 *func_00295560(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    register ScriptSub *tgt __asm__("$5");
+    ScriptSub *tgt;
     u16 flags = th->flags;
     register u32 raw __asm__("$6");
     register s32 op1 __asm__("$3");
@@ -465,8 +465,8 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     case 0x2000: {
         register u32 hi __asm__("$4") = raw >> 24;
         register float *p0 __asm__("$2") = (float *)((u8 *)tgt + hi);
-        register float *p1 __asm__("$3") = (float *)((u8 *)tgt + (op1 & 0xFF));
-        register float tmp0 __asm__("$f0");
+        float *p1 = (float *)((u8 *)tgt + (op1 & 0xFF));
+        float tmp0;
         register float tmp1 __asm__("$f1");
         __asm__("" : "+r"(p0), "+r"(p1));
         tmp0 = *p0;
@@ -484,8 +484,6 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         register float *dst __asm__("$3");
         register float v __asm__("$f0");
         op1 &= 0xFF;
-        __asm__("" : "+r"(src));
-        __asm__("" : "+r"(op1) : "r"(src));
         dst = (float *)((u8 *)sub + op1);
         __asm__("" : "+r"(src) : "r"(dst));
         v = *src;
@@ -495,11 +493,10 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     }
     case 0x4000: {
         register u32 hi __asm__("$4");
-        register float *src __asm__("$2");
+        float *src;
         register float *dst __asm__("$3");
         register float v __asm__("$f0");
         op1 &= 0xFF;
-        __asm__("" : "+r"(op1));
         hi = raw >> 24;
         __asm__("" : "+r"(hi) : "r"(op1));
         src = (float *)((u8 *)sub + op1);
@@ -512,15 +509,13 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         goto store_f0;
     }
     case 0x5000: {
-        register float *src __asm__("$2");
+        float *src;
         register float *dst __asm__("$3");
         register float v __asm__("$f0");
         op1 &= 0xFF;
         pc += 2;
         src = (float *)((u8 *)sub + op1);
-        __asm__("" : "+r"(src));
         v = *src;
-        __asm__("" : "+r"(op1) : "f"(v));
         dst = (float *)((u8 *)tgt + op1);
         __asm__("" : "+f"(v) : "r"(dst));
         v = -v;
@@ -539,7 +534,7 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
 {
     u16 flags = th->flags;
     int dst_off;
-    register ScriptSub *src __asm__("$5");
+    ScriptSub *src;
     ScriptSub *dst;
     float a;
     float b;
@@ -560,14 +555,13 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
     }
     if (flags & 0x800) {
         u8 *bp = (u8 *)pc;
-        register u8 o1 __asm__("$3") = bp[3];
-        register u8 o2 __asm__("$2") = bp[4];
-        register float *p0 __asm__("$3");
-        register float *p1 __asm__("$2");
+        u8 o1 = bp[3];
+        u8 o2 = bp[4];
+        float *p0;
+        float *p1;
         dst_off = bp[2];
         __asm__("" : : "r"(dst_off));
         p0 = (float *)((u8 *)dst + o1);
-        __asm__("" : "+r"(p0) : "r"(dst_off));
         p1 = (float *)((u8 *)src + o2);
         __asm__("" : "+r"(p1) : "r"(p0));
         a = *p0;
@@ -575,7 +569,7 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
     } else {
         u8 *bp = (u8 *)pc;
         register int imm __asm__("$2") = (s16)pc[1];
-        register int o5 __asm__("$3") = bp[5];
+        int o5 = bp[5];
         register float *p0 __asm__("$2");
         b = (float)imm;
         dst_off = bp[4];
@@ -611,8 +605,8 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
 
 u8 *func_00295890(ScriptThread *th, u8 *pc)
 {
-    register u8 *p __asm__("$16") = pc;
-    register u16 flags __asm__("$5") = th->flags;
+    u8 *p = pc;
+    u16 flags = th->flags;
     u8 *orig_pc = p;
     ScriptSub *sub;
     s32 step;
@@ -620,8 +614,8 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
     float b;
 
     if (flags & 0x400) {
-        register s32 no __asm__("$6");
-        register void *_a0 __asm__("$4");
+        s32 no;
+        void *_a0;
         __asm__("" : "+r"(p));
         no = *(s16 *)(p + 4);
         __asm__("" : "+r"(th) : "r"(no));
@@ -707,7 +701,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     s32 op = (s16)th->flags & 0xF000;
-    register SlotEntry *es __asm__("$3") = &owu_eff_status[sub->h14];
+    SlotEntry *es = &owu_eff_status[sub->h14];
     register u32 off __asm__("$6") = ((u8 *)pc)[2];
     float *dp = (float *)((u8 *)sub + off);
     s32 val;
@@ -746,9 +740,9 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
     }
     case 0x4000: {
         register s32 lo_i __asm__("$3") = (s16)pc[2];
-        register float cur __asm__("$f1") = *(volatile float *)dp;
-        register float lo __asm__("$f2") = (float)lo_i;
-        register s32 hi_i __asm__("$2");
+        float cur = *(volatile float *)dp;
+        float lo = (float)lo_i;
+        s32 hi_i;
         register float hi __asm__("$f0");
         __asm__ volatile("" : "+f"(lo), "+f"(cur));
         hi_i = (s16)pc[3];
@@ -1027,7 +1021,7 @@ ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
     OpusPoolView *o = (OpusPoolView *)obj300;
     ScriptSub *cur;
     s16 *p;
-    register int idx __asm__("$2"); /* DEBT(REG): matches $v0 for list index */
+    int idx;
 
     if (id >= 0) {
     search:
@@ -1077,7 +1071,7 @@ ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
         }
     }
     if ((id & 0xFF00) == 0xFE00) {
-        register SlotEntry *tbl __asm__("$2") = owu_eff_status; /* DEBT(REG): matches $v0 for owu_eff_status base */
+        SlotEntry *tbl = owu_eff_status;
         cur = tbl[sub->h14].sub;
         id = (cur->h1A & 0x7FF0) | (id & 0xF);
         goto search; /* DEBT(GOTO): jumps back to positive-id search */

@@ -406,7 +406,7 @@ void func_00227A08(int x, int y, int id, int cost)
     py = y + D_00325AE8[1];
     func_00226E10(px + D_00325878[0] + 0x58, py + D_00325878[1], 0x10B);
     {
-        register int ox __asm__("$5") = D_00325AD0.rect[0] - 0x10;
+        int ox = D_00325AD0.rect[0] - 0x10;
         px = (x + D_00325AF8[0]) - ox;
         py = (y + D_00325AF8[1]) - D_00325AD0.rect[1];
     }

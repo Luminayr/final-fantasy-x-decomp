@@ -11,7 +11,6 @@ void func_001238B0(const u_long128 *src)
 
     MMI_LQV(value, 0, src);
     dst = &D_00580DF0;
-    __asm__ volatile("" : "+r"(value), "+r"(dst)); /* DEBT(ORDER): Keep value, dst live here before the store to *(u_long128 *)dst. */
     *(u_long128 *)dst = value;
 }
 
@@ -94,7 +93,6 @@ void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = *(const u16 *)indices;
         indices += stride;
-        __asm__ volatile("" : "+r"(index) : "r"(indices)); /* DEBT(ORDER): Keep index, indices live here before the update of vertex. */
         vertex = (u8 *)((index << 4) + vertices);
         VU0_LQC2(8, 0, vertex);
         VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");

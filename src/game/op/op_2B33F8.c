@@ -462,7 +462,6 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
         __asm__ volatile("" : "+r"(bias)); /* DEBT(ORDER): Keep bias live here before the update of step. */
     }
     step = 0x3ff19120;
-    __asm__ volatile("" : "+r"(step)); /* DEBT(ORDER): Keep step live here before VU0_OP. */
     VU0_OP("vrnext.xyzw $vf31, R");
     if (scale == OP_RANDOM_INT) {
         if (signedRange) {
@@ -493,7 +492,6 @@ static inline int opRandomInteger(int range, int signedRange)
     register s32 input __asm__("$6") = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
     register s64 result __asm__("$7"); /* DEBT(REG): result in $7 holds the vector-unit result before narrowing it to a scalar integer. */
     register s32 integer __asm__("$7"); /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
-    __asm__ volatile("" : "+r"(input)); /* DEBT(ORDER): Keep input live here before VU0_QMTC2_NI. */
     VU0_QMTC2_NI(30, input);
     advanceOpRandom(signedRange, OP_RANDOM_INT, 0);
     VU0_OP("vmul.x $vf30, $vf31, $vf30");
@@ -502,7 +500,6 @@ static inline int opRandomInteger(int range, int signedRange)
     VU0_OP("vrinit R, $vf25w");
     if (signedRange) {
         result = (s32)result;
-        __asm__ volatile("" : "+r"(result)); /* DEBT(ORDER): Keep result live here before the return of integer. */
     }
     __asm__ volatile("" : "=r"(integer) : "r"(result)); /* DEBT(FAKE): Expose integer from result without emitting a move. */
     return integer;
@@ -520,7 +517,7 @@ int func_002B3D68(int range)
 
 static inline float scaledOpRandom(float range, int signedRange)
 {
-    register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    u32 bits;
     float result;
     MIPS_MFC1(bits, range);
     advanceOpRandom(signedRange, OP_RANDOM_FLOAT, bits);
@@ -604,12 +601,11 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
             fifo->parameter = parameter;
     } else {
         unsigned used = fifo->count;
-        register unsigned capLimit __asm__("$2") = fifo->capacity; /* DEBT(REG): capLimit in $2 holds the ring capacity used to wrap the slot index. */
+        unsigned capLimit = fifo->capacity;
         unsigned shortUsed;
         register unsigned head __asm__("$2"); /* DEBT(REG): head in $2 holds the slot index selecting a point in the circular buffer. */
         register unsigned off __asm__("$4"); /* DEBT(REG): off in $4 holds the byte displacement of a point in the ring. */
         u_long128 *output;
-        __asm__("" : "+r"(used)); /* DEBT(ORDER): Keep used live here before the update of shortUsed. */
         shortUsed = (u16)used;
         if (shortUsed < capLimit) {
             head = fifo->head;

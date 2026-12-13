@@ -680,7 +680,7 @@ void func_0015D940(void)
     int flg61 = *(s8 *)(base + 0x761);
     int flg6E = *(s8 *)(base + 0x76E);
     register int flg62 __asm__("$20") = (flg61 != 0) ? *(s8 *)(base + 0x762) : 0; /* DEBT(REG): keeps flg62 in $s4 instead of $s3 */
-    register int y_off __asm__("$18"); /* DEBT(REG): keeps y_off in $s2 instead of $s3 */
+    int y_off;
     int row;
 
     {
@@ -829,17 +829,16 @@ static inline int mov_ipu_not_eof(void)
         return 0;
     }
     b15 = (*(volatile u32 *)0x10002010 >> 15) & 1;
-    __asm__("" : "+r"(b15));
     return b15 ^ 1;
 }
 
 int func_0015DE90(void)
 {
-    register u8 *hdr __asm__("$4") = *(u8 **)(D_0030DDF0 + 0x5059C);
+    u8 *hdr = *(u8 **)(D_0030DDF0 + 0x5059C);
     volatile int sz;
     register u32 bE __asm__("$7");
     register u32 ctrl_flags __asm__("$19");
-    register u32 p9 __asm__("$21");
+    u32 p9;
     volatile u32 ipu_ctrl;
     int idx;
     int mb;
@@ -847,10 +846,9 @@ int func_0015DE90(void)
     sz = *(s32 *)hdr;
     {
         register u32 bF2 __asm__("$2") = hdr[0xF];
-        register u32 f0 __asm__("$3");
+        u32 f0;
         bE = hdr[0xE];
         f0 = bF2 & 1;
-        __asm__("" : "+r"(f0), "+r"(bF2));
         bF2 >>= 1;
         f0 <<= 22;
         bF2 <<= 16;
@@ -861,8 +859,8 @@ int func_0015DE90(void)
         ctrl_flags += f0;
     }
     {
-        register volatile u32 *p5 __asm__("$5") = (volatile u32 *)0x10002010;
-        register u32 b9 __asm__("$2");
+        volatile u32 *p5 = (volatile u32 *)0x10002010;
+        u32 b9;
         register u32 v6 __asm__("$6");
         register u32 r2 __asm__("$2");
         register u32 v3 __asm__("$3");
@@ -887,11 +885,10 @@ int func_0015DE90(void)
         ipu_ctrl = ic;
     }
     while (1) {
-        register int next_mb __asm__("$16");
+        int next_mb;
         idx++;
         *(volatile u32 *)0x10002000 = 0x30000000;
         next_mb = mb + 1;
-        __asm__ volatile("" : "+r"(next_mb));
         while (*(volatile s32 *)0x10002010 < 0)
             ;
         func_0015F1F8((int)(D_0030DDF4 + 0x70), 0x300);
@@ -916,9 +913,9 @@ int func_0015DE90(void)
         }
     }
     {
-        register volatile u32 *p3 __asm__("$3") = (volatile u32 *)0x10002010;
+        volatile u32 *p3 = (volatile u32 *)0x10002010;
         register u32 v4 __asm__("$4");
-        register u32 c5 __asm__("$5") = 0x40000000;
+        u32 c5 = 0x40000000;
         register volatile s32 *p8 __asm__("$8") = (volatile s32 *)0x10002010;
         register u32 v2 __asm__("$2");
         *(volatile u32 *)0x1000B400 = 0;
@@ -936,10 +933,9 @@ int func_0015DE90(void)
             u8 *p59C;
         } MovOff59C;
         register int off5 __asm__("$5") = 0x50000;
-        register MovOff59C *base __asm__("$3") = (MovOff59C *)(D_0030DDF0 + off5);
+        MovOff59C *base = (MovOff59C *)(D_0030DDF0 + off5);
         register u8 *cur __asm__("$4") = base->p59C;
         register int s5 __asm__("$5");
-        __asm__("" : "+r"(cur));
         s5 = sz;
         base->p59C = cur + s5;
     }
@@ -956,8 +952,8 @@ int func_0015E1D0(void)
     int sz;
     register u32 bE __asm__("$7");
     int bA;
-    register u32 ctrl_flags __asm__("$18");
-    register int first __asm__("$22") = 1;
+    u32 ctrl_flags;
+    int first = 1;
     int mvx;
     int mvy;
     register int mb __asm__("$21");
@@ -968,11 +964,10 @@ int func_0015E1D0(void)
     sz = *(s32 *)hdr;
     b9 = hdr[9];
     {
-        register u32 bF2 __asm__("$2") = hdr[0xF];
+        u32 bF2 = hdr[0xF];
         register u32 f0 __asm__("$3");
         bE = hdr[0xE];
         f0 = bF2 & 1;
-        __asm__("" : "+r"(f0), "+r"(bF2));
         bA = hdr[0xA];
         bF2 >>= 1;
         f0 <<= 22;
@@ -984,8 +979,8 @@ int func_0015E1D0(void)
         ctrl_flags += f0;
     }
     {
-        register volatile u32 *p5 __asm__("$5") = (volatile u32 *)0x10002010;
-        register u32 v6 __asm__("$6");
+        volatile u32 *p5 = (volatile u32 *)0x10002010;
+        u32 v6;
         register u32 r2 __asm__("$2");
         register u32 v3 __asm__("$3");
         v6 = ctrl_flags + 0x01200000;
@@ -1013,7 +1008,7 @@ int func_0015E1D0(void)
         if (val & 1) {
             *(volatile u32 *)0x10002000 = 0x38000000;
             {
-                register volatile s32 *p4 __asm__("$4") = (volatile s32 *)0x10002010;
+                volatile s32 *p4 = (volatile s32 *)0x10002010;
                 __asm__ volatile("" : "+r"(p4));
                 while (*p4 < 0)
                     ;
@@ -1021,7 +1016,7 @@ int func_0015E1D0(void)
             mvx = ((s32)(*(volatile u32 *)0x10002000 << 20)) >> 16;
             *(volatile u32 *)0x10002000 = 0x38000000;
             {
-                register volatile s32 *p6 __asm__("$6") = (volatile s32 *)0x10002010;
+                volatile s32 *p6 = (volatile s32 *)0x10002010;
                 __asm__ volatile("" : "+r"(p6));
                 while (*p6 < 0)
                     ;
@@ -1030,7 +1025,6 @@ int func_0015E1D0(void)
             *(volatile u32 *)0x10002000 = 0x38000000;
             {
                 register volatile s32 *p6b __asm__("$6") = (volatile s32 *)0x10002010;
-                __asm__ volatile("" : "+r"(p6b));
                 while (*p6b < 0)
                     ;
             }
@@ -1041,7 +1035,6 @@ int func_0015E1D0(void)
             *(volatile u32 *)0x10002000 = 0x38000000;
             {
                 register volatile s32 *p5b __asm__("$5") = (volatile s32 *)0x10002010;
-                __asm__ volatile("" : "+r"(p5b));
                 while (*p5b < 0)
                     ;
             }
@@ -1054,29 +1047,23 @@ int func_0015E1D0(void)
         case 1:
             func_0015F1F8(D_0030DDF4 + 0x70, 0x300);
             {
-                register volatile u32 *p6 __asm__("$6") = (volatile u32 *)0x10002010;
+                volatile u32 *p6 = (volatile u32 *)0x10002010;
                 register u32 c3 __asm__("$3") = 0x01000000;
                 register u32 c5 __asm__("$5");
-                register volatile u32 *p4 __asm__("$4");
+                volatile u32 *p4;
                 register u32 v2 __asm__("$2");
-                __asm__ volatile("" : "+r"(p6), "+r"(c3));
                 c3 = ctrl_flags + c3;
-                __asm__ volatile("" : "+r"(c3));
                 c5 = 0x20000000;
-                __asm__ volatile("" : "+r"(c5));
                 p4 = (volatile u32 *)0x10000000;
                 __asm__ volatile("" : "+r"(p4));
                 v2 = bA << 16;
-                __asm__ volatile("" : "+r"(v2));
                 *p6 = c3;
                 v2 |= c5;
                 p4 = (volatile u32 *)((u32)p4 | 0x2000);
-                __asm__ volatile("" : "+r"(p4), "+r"(v2));
                 *p4 = v2;
             }
             {
-                register int a5 __asm__("$5") = mvx;
-                __asm__ volatile("" : "+r"(a5));
+                int a5 = mvx;
                 func_0015ED58(idx, a5, mvy);
             }
             while (*(volatile s32 *)0x10002010 < 0)
@@ -1096,10 +1083,10 @@ int func_0015E1D0(void)
             func_0015F1F8(D_0030DDF4 + 0x70, 0x300);
             {
                 register int v9 __asm__("$2") = b9;
-                register volatile u32 *p6 __asm__("$6") = (volatile u32 *)0x10000000;
+                volatile u32 *p6 = (volatile u32 *)0x10000000;
                 register u32 c4 __asm__("$4") = 0x01200000;
                 register u32 v3 __asm__("$3");
-                register u32 v5 __asm__("$5");
+                u32 v5;
                 __asm__ volatile("" : "+r"(v9), "+r"(p6), "+r"(c4));
                 v3 = first << 26;
                 v5 = v9 << 16;
@@ -1113,7 +1100,6 @@ int func_0015E1D0(void)
                 v3 |= v5;
                 {
                     register volatile u32 *p2 __asm__("$2") = (volatile u32 *)0x10002000;
-                    __asm__ volatile("" : "+r"(p2), "+r"(v3));
                     first = 0;
                     __asm__ volatile("" : "+r"(first));
                     *p2 = v3;
@@ -1153,9 +1139,9 @@ int func_0015E1D0(void)
         }
     }
     {
-        register volatile u32 *p3 __asm__("$3") = (volatile u32 *)0x10002010;
+        volatile u32 *p3 = (volatile u32 *)0x10002010;
         register u32 v4 __asm__("$4");
-        register u32 c5 __asm__("$5") = 0x40000000;
+        u32 c5 = 0x40000000;
         register volatile s32 *p8 __asm__("$8") = (volatile s32 *)0x10002010;
         register u32 v2 __asm__("$2");
         *(volatile u32 *)0x1000B400 = 0;
@@ -1973,7 +1959,7 @@ void func_0015FCE8(u8 *arg, u8 *hdr)
                     goto exit;
                 }
                 {
-                    register s32 cnt __asm__("$2") = *(s32 *)(arg + 0xF713C);
+                    s32 cnt = *(s32 *)(arg + 0xF713C);
                     register s32 b __asm__("$3") = buf_idx;
                     *(s32 *)(arg + 0xF7144) = 1;
                     *(s32 *)(arg + 0xF713C) = cnt + 1;
@@ -2007,7 +1993,7 @@ void func_001600E0(u8 *arg)
 {
     u8 *hdr = *(u8 **)(arg + 0x460F4);
     u32 ipu_ctrl;
-    register u32 frame __asm__("$19");
+    u32 frame;
     u8 *p;
     int w;
     int h;
@@ -2052,7 +2038,7 @@ void func_001600E0(u8 *arg)
                 func_0015F1F8((int)arg, size);
                 func_0017135C(1);
                 {
-                    register u32 cond2 __asm__("$2") = (frame < *(u32 *)(p + 8));
+                    u32 cond2 = (frame < *(u32 *)(p + 8));
                     if (cond2) {
                         *(volatile u32 *)0x10002000 = 0x40000020;
                     }
@@ -2066,12 +2052,12 @@ void func_001600E0(u8 *arg)
                     return;
                 }
                 {
-                    register s32 cnt __asm__("$3") = *(s32 *)(arg + 0x460E8);
+                    s32 cnt = *(s32 *)(arg + 0x460E8);
                     *(s32 *)(arg + 0x460F0) = 1;
                     *(s32 *)(arg + 0x460E8) = cnt + 1;
                 }
                 {
-                    register u32 cond __asm__("$2") = (frame < *(u32 *)(p + 8));
+                    u32 cond = (frame < *(u32 *)(p + 8));
                     if (!cond) {
                         break;
                     }
@@ -2173,26 +2159,23 @@ int chr_texanim_set(ChrTexAnimArg *a, int b)
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_00160520(s32 *arg0, s32 *arg1) {
     register s32 *a0_save __asm__("$9");
-    register s32 hi __asm__("$2");
-    register s32 *var_7 __asm__("$7");
+    s32 hi;
+    s32 *var_7;
     register s32 var_6 __asm__("$6");
-    register s32 *end __asm__("$8");
-    register s32 next __asm__("$3");
+    s32 *end;
+    s32 next;
     s32 val;
 
     hi = 0x790000;
     __asm__ volatile("" : "+r"(hi));
     a0_save = arg0;
-    __asm__ volatile("" : "+r"(a0_save));
     var_7 = (s32 *)(hi - 10088);
     var_6 = 0;
     __asm__ volatile("" : "+r"(var_7), "+r"(var_6));
     end = (s32 *)((u8 *)var_7 + 0xC00);
-    __asm__ volatile("" : "+r"(end));
     do {
         val = *var_7;
         next = var_6 + 1;
-        __asm__("" : "+r"(val), "+r"(next));
         if (val != 0) {
             var_6 = next;
         }

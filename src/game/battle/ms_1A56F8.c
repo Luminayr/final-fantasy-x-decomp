@@ -407,7 +407,7 @@ void MsCameraProcess(void)
 float MsNearRag(float a, float b)
 {
     /* DEBT(FAKE): register pins steer float allocation of the saved base and delta. */
-    register float base __asm__("$f3") = a;
+    float base = a;
     register float d __asm__("$f12");
     d = b - base;
     d -= (int)(d / 6.2831855f) * 6.2831855f;
@@ -730,9 +730,9 @@ void func_001A6E90(int h, int which, float x, float y, float z) {
     Unk317120Rec *rec;
     R2Area *area;
     int r;
-    register float fz __asm__("$f20") = z;
-    register float fx __asm__("$f21") = x;
-    register float fy __asm__("$f22") = y;
+    float fz = z;
+    float fx = x;
+    float fy = y;
 
     if (MsCameraIDcheck(h)) {
         which &= 1;
@@ -1972,7 +1972,7 @@ extern s32 D_0065FDD0;
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
     s32 temp_4;
-    register u_long128 *p __asm__("$2");
+    u_long128 *p;
     register u_long128 q __asm__("$8");
 
     temp_4 = a & 1;
@@ -1983,12 +1983,10 @@ void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
         p = (u_long128 *)&D_0065FDD0;
         __asm__ volatile("" : "+r"(p) : : "memory");
         q = *(u_long128 *)d;
-        __asm__("" : "+r"(q));
         *p = q;
         p++;
         __asm__ volatile("" : "+r"(p) : : "memory");
         q = *(u_long128 *)e;
-        __asm__("" : "+r"(q));
         *p = q;
         __asm__ volatile("" : : : "memory");
         D_0065FDC0 = f;

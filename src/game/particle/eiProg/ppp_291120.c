@@ -197,21 +197,20 @@ void pppKeOfsMatXYZ(u8 *s1, void *arg1, u8 *arg2) {
     float sp10[4];
     register u8 *s0 __asm__("$16");
     register u8 *s2 __asm__("$18");
-    register u8 *s3 __asm__("$19");
-    register s32 *v0_p __asm__("$2");
-    register u8 *v0 __asm__("$2");
-    register void *a0 __asm__("$4");
+    u8 *s3;
+    s32 *v0_p;
+    u8 *v0;
+    void *a0;
     register u8 *a1 __asm__("$5");
-    register u8 *a2 __asm__("$6");
-    register float f20 __asm__("$f20");
-    register float f0 __asm__("$f0");
+    u8 *a2;
+    float f20;
+    float f0;
     register float f1 __asm__("$f1");
 
     s3 = s1 + 0x10;
     v0_p = *(s32 **)(arg2 + 0xC);
     s0 = (u8 *)v0_p[2];
     s2 = (u8 *)v0_p[0];
-    __asm__("" : "+r"(s0), "+r"(s2), "+r"(v0_p) : "r"(s1), "r"(s3));
     a1 = (u8 *)v0_p[1];
     s0 += 0xA0;
     s2 += 0xA0;
@@ -243,10 +242,8 @@ void pppKeOfsMatXYZ(u8 *s1, void *arg1, u8 *arg2) {
     VU0_SQC2(10, 0, v0);
 
     f20 = 1.0f;
-    __asm__("" : "+f"(f20));
     a1 = s2 + 0x10;
     f0 = 0.0f;
-    __asm__("" : "+r"(a1), "+f"(f0) : "f"(f20));
     a2 = s2 + 0x20;
     *(float *)(s1 + 0x4C) = f20;
     __asm__ volatile("" : "+r"(a2) : : "memory");
@@ -618,10 +615,10 @@ void func_002928A0(u8 *base, u32 *param, float *out)
 {
     float pos[4] __attribute__((aligned(16)));
     u8 *b40;
-    register u8 *src __asm__("$4");
+    u8 *src;
     float *p;
     s16 *col;
-    register float dist __asm__("$f5");
+    float dist;
     float r;
 
     if (param[0] == 0xFFFFFFFF) {
@@ -629,7 +626,6 @@ void func_002928A0(u8 *base, u32 *param, float *out)
     }
     {
         register T6_ColMgr *mng __asm__("$4") = ppvMng;
-        __asm__("" : "+r"(mng));
         src = mng->p3C[param[0]].base + (param[1] + 0xA0);
     }
     b40 = base + 0x40;
@@ -638,7 +634,6 @@ void func_002928A0(u8 *base, u32 *param, float *out)
     pos[0] = p[0];
     pos[1] = p[1];
     pos[2] = p[2];
-    __asm__("" : "+r"(b40), "+r"(src));
     VU0_LQC2(9, 0, pos);
     VU0_LQC2(10, 0, b40);
     VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
@@ -730,10 +725,10 @@ void func_00292B20(u8 *base, u8 *param, ScriptCtx *ctx)
     }
 
     {
-        register u32 idx __asm__("$3") = *(u32 *)(param + 0x2C);
+        u32 idx = *(u32 *)(param + 0x2C);
         if (idx != 0xFFFFFFFFU) {
-            register u8 *mng0 __asm__("$4") = (u8 *)ppvMng;
-            register u32 tbl __asm__("$5") = *(u32 *)(mng0 + 0x3C);
+            u8 *mng0 = (u8 *)ppvMng;
+            u32 tbl = *(u32 *)(mng0 + 0x3C);
             u8 *ref = *(u8 **)((idx << 4) + tbl + 4) + (*(s32 *)(param + 0x30) + 0xA0);
         u32 a0 = (u8)(u32)(*(float *)(ref + 8) * 128.0);
         u32 a1 = (u8)(u32)(*(float *)(ref + 0x14) * 128.0);

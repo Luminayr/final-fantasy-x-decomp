@@ -266,7 +266,6 @@ void func_001A2698(int a, int b, int c, int d)
         VU0_SQC2(31, 0, D_00313F30_work.v310);
 
         v20 = slot->v20;
-        __asm__("" : "+r"(v20));
         VU0_LQC2(31, 0, v1);
         VU0_LQC2(30, 0, v0);
         VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
@@ -281,12 +280,11 @@ void func_001A2698(int a, int b, int c, int d)
 
     {
         RcefWork3F30 *w = &D_00313F30_work;
-        register float one __asm__("$f1") = 1.0f;
+        float one = 1.0f;
         float cnt = (float)w->count;
-        register float *p310 __asm__("$2") = w->v310;
-        register int ki __asm__("$3");
+        float *p310 = w->v310;
+        int ki;
         float inv;
-        __asm__("" : "+r"(p310) : "f"(one));
         inv = one / cnt;
         MIPS_MFC1(ki, inv);
         VU0_LQC2(31, 0, p310);
@@ -895,9 +893,9 @@ void func_001A3A40(s32 id, float *src, float *dst)
     s[1] *= sc;
     s[2] *= sc;
     if (dst != 0) {
-        register int k0 __asm__("$2");
-        register int k1 __asm__("$3");
-        register float *p1 __asm__("$2");
+        int k0;
+        int k1;
+        float *p1;
         register float *p2 __asm__("$3");
         float f;
         func_002DD0C0(dst, src);
@@ -908,7 +906,6 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, dst);
         f = s[1];
-        __asm__("" : "+f"(f));
         p1 = dst + 4;
         __asm__("" : "+r"(p1) : "f"(f));
         MIPS_MFC1(k1, f);
@@ -917,9 +914,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, p1);
         f = s[2];
-        __asm__("" : "+f"(f));
         p2 = dst + 8;
-        __asm__("" : "+r"(p2) : "f"(f));
         MIPS_MFC1(k0, f);
         VU0_LQC2(31, 0, p2);
         VU0_QMTC2_NI(30, k0);
@@ -927,12 +922,12 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_SQC2(31, 0, p2);
         Ch_SetOrgMatrix(c, (s32)dst);
     } else {
-        register int k0 __asm__("$2");
-        register int k1 __asm__("$3");
-        register float *p1 __asm__("$2");
+        int k0;
+        int k1;
+        float *p1;
         register float *p2 __asm__("$3");
         float f;
-        register float *d __asm__("$16") = D_0065FD80;
+        float *d = D_0065FD80;
         func_002DD0C0(d, src);
         f = s[0];
         MIPS_MFC1(k1, f);
@@ -941,7 +936,6 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, d);
         f = s[1];
-        __asm__("" : "+f"(f));
         p1 = d + 4;
         __asm__("" : "+r"(p1) : "f"(f));
         MIPS_MFC1(k1, f);
@@ -950,9 +944,7 @@ void func_001A3A40(s32 id, float *src, float *dst)
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, p1);
         f = s[2];
-        __asm__("" : "+f"(f));
         p2 = d + 8;
-        __asm__("" : "+r"(p2) : "f"(f));
         MIPS_MFC1(k0, f);
         VU0_LQC2(31, 0, p2);
         VU0_QMTC2_NI(30, k0);
@@ -997,8 +989,8 @@ void func_001A3C50(int id, int elem, float *dst, float *in)
     Chr *c;
     float k;
     int ki;
-    register float *q __asm__("$3");
-    register float *p __asm__("$2");
+    float *q;
+    float *p;
 
     c = rcefGetChrHandle(id);
     func_002DD128(m3);
@@ -1010,7 +1002,6 @@ void func_001A3C50(int id, int elem, float *dst, float *in)
     func_002DD128(m1);
     Ch_ElemGetBaseMatrix(c, elem_r, m3);
     k = -0.001f;
-    __asm__("" : "+f"(k));
     q = m1 + 12;
     p = m3 + 12;
     __asm__("" : "+r"(q), "+r"(p) : "f"(k));
@@ -1041,8 +1032,8 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
     register Chr *c __asm__("$20");
     float k;
     int ki;
-    register float *q __asm__("$3");
-    register float *p __asm__("$2");
+    float *q;
+    float *p;
 
     c = rcefGetChrHandle(id);
     func_002DD128(m3);
@@ -1054,7 +1045,6 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
     func_002DD128(m1);
     Ch_ElemGetBaseMatrix(c, elem, m3);
     k = -0.001f;
-    __asm__("" : "+f"(k));
     q = m1 + 12;
     p = m3 + 12;
     __asm__("" : "+r"(q), "+r"(p) : "f"(k));
@@ -1071,8 +1061,8 @@ void func_001A3DC8(int id, int elem, float *dst, float *in)
 void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
 {
     register int id_r __asm__("$23") = id;
-    register float *in_r __asm__("$16") = in;
-    register float *m0_r __asm__("$22");
+    float *in_r = in;
+    float *m0_r;
     float v0[4];
     float v1[4];
     float v2[4];
@@ -1083,9 +1073,9 @@ void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
     float m4[16];
     Chr *c;
     float k;
-    register int ki __asm__("$3");
+    int ki;
     register float *q __asm__("$16");
-    register float *p __asm__("$2");
+    float *p;
 
     c = rcefGetChrHandle(id);
     func_002DD128(m4);
@@ -1102,7 +1092,6 @@ void func_001A3ED8(int id, int elem, float *dst, float *in, float ang)
     func_002DD128(m2);
     Ch_ElemGetBaseMatrix(c, elem, m4);
     k = -0.01f;
-    __asm__("" : "+f"(k));
     q = m2 + 12;
     p = m4 + 12;
     __asm__("" : "+r"(q), "+r"(p) : "f"(k));
@@ -1139,7 +1128,7 @@ void func_001A40E0(int a, int b, float *out)
     float m1[16];
     register Chr *c __asm__("$18"); /* DEBT(FAKE): keeps the original callee-saved register order */
     int i;
-    register float *p __asm__("$3"); /* DEBT(FAKE): original pointer registers */
+    float *p;
     register float *q __asm__("$2");
     float k;
     int ki;
@@ -1181,15 +1170,14 @@ void func_001A4210(float *m, float *rot)
 {
     float v0[4];
     float v1[4];
-    register float k __asm__("$f1");
+    float k;
     int ki;
-    register float *p __asm__("$6");
+    float *p;
 
     func_002DD128(m);
     v0[0] = v0[1] = v0[2] = v0[3] = 0.0f;
     p = v1;
     k = 651.89862060546875f;
-    __asm__("" : "+r"(p), "+f"(k));
     MIPS_MFC1(ki, k);
     VU0_LQC2(31, 0, rot);
     VU0_QMTC2_NI(30, ki);

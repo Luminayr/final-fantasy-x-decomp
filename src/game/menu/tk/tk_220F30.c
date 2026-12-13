@@ -140,9 +140,9 @@ void _m2c_func_00221238_func_00221158(s32, s32) __asm__("func_00221158");
 s32 _m2c_func_00221238_func_00221178(s32) __asm__("func_00221178");
 /* DEBT(FAKE) */
 void func_00221238(s32 id, s32 pos, s32 c) {
-    register s32 temp_17 __asm__("$17");
-    register s32 temp_2 __asm__("$16");
-    register s32 var_19 __asm__("$19");
+    s32 temp_17;
+    s32 temp_2;
+    s32 var_19;
     register s32 cmp __asm__("$2");
 
     var_19 = pos;
@@ -154,7 +154,7 @@ void func_00221238(s32 id, s32 pos, s32 c) {
     }
     if (!cmp) {
         s32 r = func_00221108(id);
-        register s32 diff __asm__("$3") = temp_2 - temp_17;
+        s32 diff = temp_2 - temp_17;
         __asm__("" : "+r"(diff));
         var_19 = ((r ^ 0x62) == 0) ? diff : var_19;
         {
@@ -1332,7 +1332,7 @@ void func_00223468(int x)
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     TOMenuDrawKickTmp();
     {
-        register int a0 __asm__("$4") = 0xE;
+        int a0 = 0xE;
         __asm__("" : "+r"(a0));
         func_002243C0(a0, x + 0x117, 0x2D);
     }
@@ -1375,7 +1375,7 @@ void func_00223620(int x)
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     TOMenuDrawKickTmp();
     {
-        register int a0 __asm__("$4") = 7;
+        int a0 = 7;
         __asm__("" : "+r"(a0));
         func_002243C0(a0, x + 0x1C, 0x10A);
     }
@@ -1397,7 +1397,6 @@ void func_00223620(int x)
         } else {
             rid = btlgetdata.h[D_0069333C];
         }
-        __asm__("" : "+r"(rid));
         w = (WepInfo223 *)MsGetSaveWeapon(rid, &buf);
     }
     if (w->b2 != 0) {

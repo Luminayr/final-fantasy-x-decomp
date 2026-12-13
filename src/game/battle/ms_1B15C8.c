@@ -165,9 +165,9 @@ void *func_001B1BD8(void *p, int idx, int *out) {
     register u8 *tbl __asm__("$2") = base + 2;
 
     if (base != 0) {
-        register int val __asm__("$9") = *out;
+        int val = *out;
         register u8 *ent_p __asm__("$8");
-        register u32 ent_idx __asm__("$3");
+        u32 ent_idx;
 
         __asm__("" : "+r"(base), "+r"(tbl) : "r"(val));
         ent_p = tbl + idx;
@@ -186,8 +186,8 @@ void *func_001B1BD8(void *p, int idx, int *out) {
             AtelEnt1BD8 *ent;
             register s32 off __asm__("$3");
             register u16 *sub __asm__("$3");
-            register int n __asm__("$2");
-            register int r __asm__("$3");
+            int n;
+            int r;
 
             __asm__("" : "+r"(aligned), "+r"(ent_off));
             ent_off <<= 2;
@@ -195,21 +195,18 @@ void *func_001B1BD8(void *p, int idx, int *out) {
             ent_base = aligned + 2;
             ent = (AtelEnt1BD8 *)(ent_base + ent_off);
             off = ent->off;
-            __asm__("" : "+r"(off));
             sub = (u16 *)(base + off);
             n = *sub++;
-            __asm__("" : "+r"(n));
             if (val < n) {
-                register u8 *byte_off __asm__("$2") = (u8 *)(val << 1);
-                register int ffff __asm__("$4") = 0xFFFF;
-                __asm__("" : "+r"(byte_off), "+r"(ffff));
+                u8 *byte_off = (u8 *)(val << 1);
+                int ffff = 0xFFFF;
                 r = *(u16 *)(byte_off + (u32)sub);
                 if (r == ffff) {
                     goto set_neg1;
                 }
 store:
                 {
-                    register void *ret __asm__("$2") = ent;
+                    void *ret = ent;
                     __asm__("" : "+r"(r) : "r"(ret));
                     *out = r;
                     return ret;
@@ -336,10 +333,10 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
             int mode = flags & 3;
             if (a4 != 0) {
                 int c0 = func_00145630(a4);
-                register int c1 __asm__("$5") = func_00145628(a4);
+                int c1 = func_00145628(a4);
                 if (a0 == c0) {
-                    register int id __asm__("$2") = *ent + off;
-                    register int eq __asm__("$2") = (id == c1);
+                    int id = *ent + off;
+                    int eq = (id == c1);
                     same = eq;
                 }
             }
@@ -853,8 +850,8 @@ int func_001B3278(s32 arg) {
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void MsAtelCamInit(void) {
-    register void *p __asm__("$2");
-    register s32 v0 __asm__("$2");
+    void *p;
+    s32 v0;
     register s32 a1 __asm__("$5");
     register s32 v1 __asm__("$3");
     register s32 a0 __asm__("$4");
@@ -864,14 +861,12 @@ void MsAtelCamInit(void) {
     v1 = 0x660000;
     __asm__ volatile("" : "+r"(v0), "+r"(a1), "+r"(v1));
     p = (void *)(v0 - 120);
-    __asm__ volatile("" : "+r"(p));
     *(u8 *)(a1 + 6416) = 0;
     a0 = 0x660000;
     __asm__ volatile("" : "+r"(a0));
     *(s32 *)(v1 + 6420) = 0;
     *(s32 *)(a0 + 6424) = 0;
     (*(s32 *)((u8 *)(p) + (0xB8))) = 0;
-    __asm__ volatile("" : : : "memory");
     (*(s32 *)((u8 *)(p) + (0xA8))) = 0;
     (*(s32 *)((u8 *)(p) + (0xAC))) = 0;
     (*(s32 *)((u8 *)(p) + (0xB0))) = 0;

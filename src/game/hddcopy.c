@@ -91,7 +91,6 @@ s64 func_00165F70(s32 arg0) {
     s64 m1 = -1;
     s64 v = D_00597490[arg0].q08;
     s64 v2 = v + 0x7FF;
-    __asm__("" : "+r"(m1));
     if (m1 < v) {
         v2 = v;
     }
@@ -720,18 +719,18 @@ int func_00167488(void)
     int n;
     int file_retry;
     int write_retry;
-    register int i __asm__("$23");
+    int i;
     int j;
-    register int fd __asm__("$18");
+    int fd;
     int ret;
-    register s64 rem __asm__("$22");
-    register s64 lba __asm__("$20");
+    s64 rem;
+    s64 lba;
     register s32 lba32 __asm__("$19");
-    register Rec597490 *rec_base __asm__("$19");
+    Rec597490 *rec_base;
     s32 prog;
     register s32 chunk __asm__("$20");
     register s32 chunk2 __asm__("$21");
-    register s64 max_chunk __asm__("$17");
+    s64 max_chunk;
     register int off __asm__("$17");
     s32 stride = 24;
 
@@ -741,9 +740,9 @@ int func_00167488(void)
         for (i = 0; i < n; i++) {
             if (hdd_rmode_get(i) != 0) {
                 register int k24 __asm__("$5") = stride;
-                register int prod __asm__("$5");
-                register u8 *base __asm__("$3");
-                register s64 sum __asm__("$4");
+                int prod;
+                u8 *base;
+                s64 sum;
                 prod = i * k24;
                 base = (u8 *)D_00597490;
                 __asm__("" : "+r"(base) : "r"(prod));
@@ -760,7 +759,7 @@ int func_00167488(void)
         return 0;
     }
     {
-        register void *b2 __asm__("$16") = (void *)D_0030DE88;
+        void *b2 = (void *)D_0030DE88;
         buf2 = b2;
         buf1 = (void *)D_0030DE84;
     }
@@ -770,7 +769,7 @@ int func_00167488(void)
 
     do {
         {
-            register s32 d2 __asm__("$2");
+            s32 d2;
             __asm__("" : "=r"(d2));
             if (func_002EEE88((void *)D_0030DE84, dvd_hdd_copy_system_cnf_buff, 0x20) != 0) {
                 i = 0;
@@ -778,7 +777,7 @@ int func_00167488(void)
             }
         }
         {
-            register char *fn __asm__("$2") = get_hdd_name(i);
+            char *fn = get_hdd_name(i);
             fname = fn;
             fd = _hdd_open3(fn, 0x603, 0x1FF);
         }
@@ -807,7 +806,7 @@ int func_00167488(void)
 
         do {
             {
-                register s32 neg_c2 __asm__("$17") = -chunk2;
+                s32 neg_c2 = -chunk2;
                 ret = func_002FC8E8(fd, neg_c2, 1);
                 if (ret < 0) {
                     goto close_and_check;
@@ -837,7 +836,6 @@ int func_00167488(void)
 
         big_chunk:
             prog += 0x100000;
-            __asm__("" : "+r"(prog));
             if (D_00597980 < prog) {
                 D_00597980 += max_chunk;
             }
@@ -920,7 +918,6 @@ int func_00167488(void)
         if (ret == 0) {
             goto next_file;
         }
-        __asm__("" : "+r"(ret));
         if (ret >= 0) {
             goto next_file;
         }
@@ -942,8 +939,8 @@ int func_00167488(void)
         i++;
     loop_test:
         {
-            register int nv __asm__("$3") = n;
-            register int c __asm__("$2") = (i < nv);
+            int nv = n;
+            int c = (i < nv);
             if (!c) {
                 return 0;
             }
@@ -952,11 +949,10 @@ int func_00167488(void)
         file_retry = 0;
     retry_file:
         {
-            register int k24 __asm__("$2") = stride;
+            int k24 = stride;
             off = i * k24;
             rec_base = D_00597490;
             __asm__("" : "+r"(rec_base) : "r"(off));
-            __asm__("" : "+r"(off) : "r"(rec_base));
             rem = *(s64 *)((u8 *)_D_00597498 + off);
         }
         if (rem == 0) {
@@ -1471,7 +1467,6 @@ void func_00168760(int idx, int tbp)
 
     for (i = 0; i < idx; i++) {
         register int a __asm__("$5") = D_0030E038[i];
-        __asm__("" : "+r"(a));
         sum += a * D_0030E048[i];
     }
     pal = D_0030E0D4 + (idx << 10);
@@ -1592,7 +1587,7 @@ typedef struct {
 int func_00168B88(void)
 {
     int n;
-    register s64 lba __asm__("$18");
+    s64 lba;
     int i;
     int fd;
     int err;
@@ -1659,7 +1654,7 @@ int func_00168B88(void)
                 {
                     register s32 lba_cur_s __asm__("$18") = (s32)lba;
                     {
-                        register int (*fn)(int, int, int, int, int) __asm__("$2") = ((HddBgOps *)&D_0078E498)->f78;
+                        int (*fn)(int, int, int, int, int) = ((HddBgOps *)&D_0078E498)->f78;
                         fn(lba_cur_s, (int)buf_dvd, chunk, 0, 0);
                     }
                     while (((HddBgOps *)&D_0078E498)->f08(1) != 0) {
@@ -1706,8 +1701,8 @@ int func_00168B88(void)
                 }
                 lba_cur = (s32)lba;
                 {
-                    register HddBgOps *ops1 __asm__("$3") = (HddBgOps *)&D_0078E498;
-                    register int (*fn)(int, int, int, int, int) __asm__("$2");
+                    HddBgOps *ops1 = (HddBgOps *)&D_0078E498;
+                    int (*fn)(int, int, int, int, int);
                     int dummy_ret;
                     fn = (int (*)(int, int, int, int, int))ops1->f78;
                     dummy_ret = fn(lba_cur, (int)buf_dvd, 0x100000, 0, 0);
@@ -1758,8 +1753,7 @@ int func_00168B88(void)
         if (0) {
         read_err:
             {
-                register s32 lba32 __asm__("$5") = (s32)lba;
-                __asm__("" : "+r"(lba32));
+                s32 lba32 = (s32)lba;
                 ((HddVerifyEnt *)D_005979E8)[i].b1 = 1;
                 ((HddVerifyEnt *)D_005979E8)[i].b2 = 1;
                 ((HddVerifyEnt *)D_005979E8)[i].w8 = lba32;

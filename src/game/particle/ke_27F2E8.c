@@ -261,8 +261,8 @@ void func_0027F960(KeArgF960 *arg, int flags)
     u8 pad[0x10];
     KeLnsSlot *s = arg->slot;
     u8 *vt = (u8 *)s->w;
-    register float py __asm__("$f22");
-    register float px __asm__("$f23");
+    float py;
+    float px;
     float sx;
     float sy;
     float t;
@@ -307,7 +307,7 @@ void func_0027F960(KeArgF960 *arg, int flags)
     }
     {
         float fC = (float)s->hC;
-        register float fA __asm__("$f3") = (float)s->hA;
+        float fA = (float)s->hA;
 
         t = *(float *)(vt + 0x70);
         px += t * fC;
@@ -315,7 +315,6 @@ void func_0027F960(KeArgF960 *arg, int flags)
         t = *(float *)(vt + 0x74);
         py += t * fC;
         sy = t * fA;
-        __asm__("" : "+f"(t));
     }
     t = *(float *)(vt + 0xA4);
     t -= (float)vt[0x8E];

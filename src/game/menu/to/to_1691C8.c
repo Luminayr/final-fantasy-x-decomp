@@ -249,7 +249,7 @@ void func_001694E8(ToRegVal *arg0)
             target = (To169278Ent *)((s32)D_0030E0C8 + D_00597A10->links[dir].off);
             if (target != 0 && D_0030E0A8 != 0) {
                 for (i = 0; i < D_00597A0C; i++) {
-                    register s32 idx8 __asm__("$3") = i * 8;
+                    s32 idx8 = i * 8;
                     s32 *hdr = (s32 *)(idx8 + (s32)D_0030E0A8);
                     register s32 base __asm__("$4") = (s32)D_0030E0C8;
                     register s32 off __asm__("$2") = hdr[0];
@@ -1179,7 +1179,7 @@ void func_0016AC00(void)
                         }
                         end = func_001F4350(pkt + 0x10, 7, (u8 *)D_0030E0B8, x, y, 0, 0x80, 0x80, 0x80, 0x80);
                         {
-                            register u_long128 z1 __asm__("$3") = 0;
+                            u_long128 z1 = 0;
                             register u32 d __asm__("$2");
                             register u32 qwc __asm__("$3");
                             register u32 etag __asm__("$6");
@@ -1191,14 +1191,11 @@ void func_0016AC00(void)
                             ((ToDmaQword *)end)->q = z1;
                             d = (u32)(end - pkt) >> 4;
                             etag = 0x70000000;
-                            __asm__("" : "+r"(etag) : "r"(d));
                             qwc = d - 1;
                             ((ToDmaQword *)end)->w[0] = etag;
-                            __asm__("" : "+r"(qwc) : "m"(((ToDmaQword *)end)->w[0]));
                             htag = 0x10000000;
                             __asm__("" : "+r"(htag));
                             tag = qwc | htag;
-                            __asm__("" : "+r"(tag));
                             z2 = 0;
                             __asm__("" : "+r"(z2));
                             ((ToDmaQword *)pkt)->q = z2;
@@ -1250,15 +1247,14 @@ void func_0016AC00(void)
                         end = func_001F3DE8(pkt + 0x10, val, x, y, 0);
                     send_dma_tag:
                         {
-                            register u_long128 z1 __asm__("$3") = 0;
+                            u_long128 z1 = 0;
                             register u32 d __asm__("$2");
                             register u32 qwc __asm__("$3");
                             register u32 etag __asm__("$6");
                             register u32 htag __asm__("$2");
                             register u32 tag __asm__("$4");
-                            register u_long128 z2 __asm__("$2");
+                            u_long128 z2;
                             __asm__("" : "+r"(end));
-                            __asm__("" : "+r"(z1));
                             ((ToDmaQword *)end)->q = z1;
                             d = (u32)(end - pkt) >> 4;
                             etag = 0x70000000;
@@ -1269,9 +1265,7 @@ void func_0016AC00(void)
                             htag = 0x10000000;
                             __asm__("" : "+r"(htag));
                             tag = qwc | htag;
-                            __asm__("" : "+r"(tag));
                             z2 = 0;
-                            __asm__("" : "+r"(z2));
                             ((ToDmaQword *)pkt)->q = z2;
                             ((ToDmaQword *)pkt)->w[0] = tag;
                         }
@@ -1332,8 +1326,7 @@ void func_0016AC00(void)
             }
             ent++;
             {
-                register int _i __asm__("$3") = i;
-                __asm__("" : "+r"(_i));
+                int _i = i;
                 _i++;
                 i = _i;
             }
@@ -1968,14 +1961,14 @@ void func_0016C688(u8 *pkt, s32 tbp, s32 cbp, int x, int y, int w, int h)
             ((u64)(w / 64) << 14) | ((u64)th << 30) | (1ULL << 34) |
             ((u64)cbp << 37) | (1ULL << 61)), 0x6);
     {
-        register u64 r44 __asm__("$12") = 0x44;
-        register u64 r42 __asm__("$15") = 0x42;
-        register u64 r5001d __asm__("$18") = 0x5001D;
-        register u64 r47 __asm__("$19") = 0x47;
-        register u64 r49 __asm__("$20") = 0x49;
-        register u64 r14 __asm__("$21") = 0x14;
-        register u64 r60 __asm__("$22") = 0x60AB400000008001UL;
-        register u64 r413 __asm__("$23") = 0x413413;
+        u64 r44 = 0x44;
+        u64 r42 = 0x42;
+        u64 r5001d = 0x5001D;
+        u64 r47 = 0x47;
+        u64 r49 = 0x49;
+        u64 r14 = 0x14;
+        u64 r60 = 0x60AB400000008001UL;
+        u64 r413 = 0x413413;
         SET_AD(&p[4], r44, r42);
         SET_AD(&p[5], r5001d, r47);
         SET_AD(&p[6], 0, r49);
@@ -1988,7 +1981,7 @@ void func_0016C688(u8 *pkt, s32 tbp, s32 cbp, int x, int y, int w, int h)
     y += 0x730;
 
     {
-        register u32 rff __asm__("$14") = 0xFFFFFF;
+        u32 rff = 0xFFFFFF;
         p[9].w.w0 = 8;
         p[9].w.w1 = 8;
         {

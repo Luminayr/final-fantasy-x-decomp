@@ -615,7 +615,7 @@ s32 func_0022E380(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
     s32 temp_2;
     s32 var_21;
     void *p;
-    register s32 temp_7 __asm__("$7");
+    s32 temp_7;
 
     var_21 = 0;
     *arg2 = -1;

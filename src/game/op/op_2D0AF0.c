@@ -34,9 +34,9 @@
 
 static inline void opTransposeDirections(void)
 {
-    register u_long128 x __asm__("$2"); /* DEBT(REG): x in $2 holds an input quadword for the packed transpose. */
+    u_long128 x;
     register u_long128 y __asm__("$3"); /* DEBT(REG): y in $3 holds an input quadword for the packed transpose. */
-    register u_long128 z __asm__("$4"); /* DEBT(REG): z in $4 holds an input quadword for the packed transpose. */
+    u_long128 z;
     register u_long128 w __asm__("$5"); /* DEBT(REG): w in $5 holds an input quadword for the packed transpose. */
     register u_long128 lowXY __asm__("$6"); /* DEBT(REG): lowXY in $6 holds the interleaved pair of input rows used to assemble the transposed columns. */
     register u_long128 highXY __asm__("$7"); /* DEBT(REG): highXY in $7 holds the interleaved pair of input rows used to assemble the transposed columns. */
@@ -64,8 +64,7 @@ static inline void opTransposeDirections(void)
 static inline void opComposeDirections(Vec4 *dst, const Vec4 *rows, const Vec4 *basis,
                                        u32 signBits, int negate)
 {
-    register u32 sign __asm__("$2") = signBits; /* DEBT(REG): sign in $2 holds the sign mask transferred to the vector unit for direction composition. */
-    __asm__ volatile("" : "+r"(sign)); /* DEBT(ORDER): Keep sign live here before VU0_QMTC2_NI. */
+    u32 sign = signBits;
     VU0_QMTC2_NI(19, sign);
     VU0_LQC2(28, 0x0, rows);
     VU0_LQC2(29, 0x10, rows);
@@ -116,7 +115,7 @@ static inline void opComposeDirections(Vec4 *dst, const Vec4 *rows, const Vec4 *
 
 void func_002D0AF0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
 {
-    register Vec4 *dst __asm__("$13"); /* DEBT(REG): dst in $13 holds the destination address held while composing direction vectors. */
+    Vec4 *dst;
     register const Vec4 *rows __asm__("$12"); /* DEBT(REG): rows in $12 holds the source row addresses for direction composition. */
     register const Vec4 *basis __asm__("$11"); /* DEBT(REG): basis in $11 holds the reference basis used to compose the output directions. */
     register u32 scratch __asm__("$10"); /* DEBT(REG): scratch in $10 holds the scratchpad base used by the direction transform. */
@@ -130,7 +129,7 @@ void func_002D0AF0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
 
 void func_002D0CE0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
 {
-    register Vec4 *dst __asm__("$12"); /* DEBT(REG): dst in $12 holds the destination address held while composing direction vectors. */
+    Vec4 *dst;
     register const Vec4 *rows __asm__("$11"); /* DEBT(REG): rows in $11 holds the source row addresses for direction composition. */
     register const Vec4 *basis __asm__("$10"); /* DEBT(REG): basis in $10 holds the reference basis used to compose the output directions. */
     MIPS_MOVE(dst, output);

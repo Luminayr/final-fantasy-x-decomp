@@ -230,14 +230,12 @@ void func_00233398(int a)
         func_00226E90(&box);
         {
             /* DEBT(FAKE): register pins fix v0/v1/a1 allocation on D_00693ED0 */
-            register Pt16 *off __asm__("$2") = &D_00693ED0;
+            Pt16 *off = &D_00693ED0;
             register int ox_r __asm__("$3");
-            register int oy_r __asm__("$5");
+            int oy_r;
             int id;
-            __asm__("" : "+r"(off));
             ox_r = D_00693ED0.x;
             oy_r = (s16)off->y;
-            __asm__("" : "+r"(oy_r) : : "memory");
             id = (u16)p->x;
             __asm__ volatile("" : "+r"(id));
             tx = x + ox_r;

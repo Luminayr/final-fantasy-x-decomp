@@ -186,16 +186,16 @@ void func_00285B98(char *base, void *unused, ScriptCtx *ctx) {
             v[0] = -f20;
             v[1] = f21;
             if (func_00285A18(v, &out) != 0) {
-                register double x __asm__("$2") = func_002ED038(out * 32768.0f);
-                register double d __asm__("$5");
+                double x = func_002ED038(out * 32768.0f);
+                double d;
                 __asm__ volatile(".set noat; lui $1, %%hi(D_00574408); ld %0, %%lo(D_00574408)($1); .set at" : "=r"(d));
                 s2->w8 = func_002EC2A0(func_002EBF18(x, d));
             }
             v[0] = func_00282A58(f20 * f20 + f21 * f21);
             v[1] = -s0->f8;
             if (func_00285A18(v, &out) != 0) {
-                register double x __asm__("$2") = func_002ED038(out * 32768.0f);
-                register double d __asm__("$5");
+                double x = func_002ED038(out * 32768.0f);
+                double d;
                 __asm__ volatile(".set noat; lui $1, %%hi(D_00574410); ld %0, %%lo(D_00574410)($1); .set at" : "=r"(d));
                 s2->w0 = func_002EC2A0(func_002EBF18(x, d));
             }
@@ -946,7 +946,7 @@ typedef struct {
 
 static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
 {
-    register const void *matrix __asm__("$7") = req->mtx; /* DEBT(REG): matrix in $7 holds the request field address kept live for the corresponding VU setup loads. */
+    const void *matrix = req->mtx;
     register const void *projection __asm__("$6") = req->proj; /* DEBT(REG): projection in $6 holds the request field address kept live for the corresponding VU setup loads. */
     register const void *color __asm__("$5") = req->col; /* DEBT(REG): color in $5 holds the request field address kept live for the corresponding VU setup loads. */
     register const void *v1c __asm__("$4") = req->v1C; /* DEBT(REG): v1c in $4 holds the request vector at offset 0x1c for VU setup. */
@@ -1303,7 +1303,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             if (clip & 0xC0) goto next;
             {
                 register u8 *packet __asm__("$3") = out + 0x10; /* DEBT(REG): packet in $3 holds the output packet cursor for the emitted vertex. */
-                register s32 scratch __asm__("$2"); /* DEBT(REG): scratch in $2 holds the scratch address used when emitting the vertex. */
+                s32 scratch;
                 KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
                 KE_BMP_FACE_MARK(scratch, packet, wk);
                 __asm__ volatile("" : "=&r"(clip) : "r"(packet), "r"(wk) : "memory"); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */

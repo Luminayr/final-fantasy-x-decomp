@@ -240,7 +240,7 @@ again:
         D_00693B70++;
         if (D_00693B70 < total) {
             u8 *w = AtelGetBasicWork(D_00693B70);
-            register int id __asm__("$4") = func_0013B068(w);
+            int id = func_0013B068(w);
             register int ok __asm__("$5") = 0;
             if (w[0xAA] == 1 && *(void **)(w + 0x9C) != 0) {
                 ok = (u32)id < 7;

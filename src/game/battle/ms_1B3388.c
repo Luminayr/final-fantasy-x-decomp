@@ -62,14 +62,14 @@ void *_m2c_func_001B34B8_MsBtlListField() __asm__("MsBtlListField");
 u8 *_m2c_func_001B34B8_func_001B3448(s32, s32) __asm__("func_001B3448");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 s32 func_001B34B8(s32 arg0, s32 *arg1, s32 *arg2) {
-    register s32 _cond __asm__("$2");
-    register s32 var_16 __asm__("$16");
+    s32 _cond;
+    s32 var_16;
     register s32 var_17 __asm__("$17");
     s32 var_3;
     s32 var_3_2;
     u8 *temp_2_2;
     u8 *temp_2_3;
-    register void * temp_21 __asm__("$21");
+    void * temp_21;
     void *temp_2;
 
     temp_21 = _m2c_func_001B34B8_MsBtlListField(arg0);
@@ -139,7 +139,7 @@ int MsBtlGetPos(int mode, BtlChr *chr, int a2, int type, int idx, float *out) {
         p += a2 * 0x60;
     }
     if (chr != 0 && out != 0 && ((u8 *)chr)[0x394] != 0xFF) {
-        register u_long128 *src __asm__("$2") = (u_long128 *)((u8 *)chr + 0x70);
+        u_long128 *src = (u_long128 *)((u8 *)chr + 0x70);
         register u_long128 tmp __asm__("$8");
         __asm__("" : "+r"(src));
         tmp = *src;
@@ -222,7 +222,6 @@ int MsBtlGetPos(int mode, BtlChr *chr, int a2, int type, int idx, float *out) {
         MsGetSummonerPos(chr, idx, 2, out);
         return 0;
     }
-    __asm__("" : : "r"(base));
     if (vptr != 0) {
         if (out != 0) {
             if (mode != 0) {

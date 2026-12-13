@@ -390,9 +390,9 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     float v1[4];
     float a0;
     float a1;
-    register float da __asm__("$f2");
+    float da;
     register float l0 __asm__("$f5");
-    register float l1 __asm__("$f1");
+    float l1;
     float rad;
     s16 idx;
     u32 tmp_l0;
@@ -430,7 +430,7 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     }
     l0 = *(float *)&tmp_l0;
     {
-        register float *p __asm__("$2") = v1;
+        float *p = v1;
         register u32 r3 __asm__("$3");
         VU0_LQC2(10, 0, p);
         VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
@@ -579,14 +579,14 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
     a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
 
     {
-        register float *p __asm__("$2") = v0;
+        float *p = v0;
         register u32 r3 __asm__("$3");
         NORMALIZE_258FB8(p, r3);
         tmp_l0 = r3;
     }
     l0 = *(float *)&tmp_l0;
     {
-        register float *p __asm__("$3") = v1;
+        float *p = v1;
         register u32 r2 __asm__("$2");
         NORMALIZE_258FB8(p, r2);
         tmp_l1 = r2;
@@ -942,7 +942,7 @@ void func_00259BA8(u8 *obj, float *out)
     func_002598C8(obj);
     {
         u8 *m = (u8 *)lpamng + 0x113D0;
-        register u8 *p __asm__("$4") = obj + 0x10;
+        u8 *p = obj + 0x10;
         VU0_LQC2(27, 0, p);
         VU0_LQC2(28, 0, m);
         VU0_LQC2(29, 0x10, m);
@@ -959,7 +959,7 @@ void func_00259BA8(u8 *obj, float *out)
         return;
     }
     {
-        register u32 w __asm__("$2");
+        u32 w;
         MIPS_MFC1(w, v[3]);
         VU0_LQC2(4, 0, v);
         VU0_QMTC2_NI(5, w);
@@ -974,11 +974,10 @@ void func_00259BA8(u8 *obj, float *out)
     v[1] = y;
     switch (obj[0x4E] & 3) {
     case 0: {
-        register float h __asm__("$f1") = (float)D_00327938;
-        register float w __asm__("$f0") = (float)D_00327934;
+        float h = (float)D_00327938;
+        float w = (float)D_00327934;
         float t1;
         ((volatile float *)out)[0] = x;
-        __asm__("" : "+f"(x));
         ((volatile float *)out)[3] = y;
         __asm__("" : "+f"(y));
         t1 = y - h;
@@ -1006,7 +1005,7 @@ void func_00259BA8(u8 *obj, float *out)
         break;
     }
     case 3: {
-        register float w __asm__("$f1") = (float)D_00327934;
+        float w = (float)D_00327934;
         register float h __asm__("$f0") = (float)D_00327938;
         ((volatile float *)out)[0] = x;
         ((volatile float *)out)[1] = y;
@@ -1444,18 +1443,18 @@ void func_0025AAB8(void)
     int i;
     int j;
     int out;
-    register int c16 __asm__("$18") = 0x10;
+    int c16 = 0x10;
 
     for (i = 0; i < 0x82; i++) {
         EiNodeIcon *dst = (EiNodeIcon *)((u8 *)lpamng + 0xF828 + i * 0x30);
-        register EiParaInfo *p __asm__("$7") = (EiParaInfo *)func_00256F08(i, &out);
-        register EiIconTex *hdr __asm__("$4");
-        register EiIconTex *tex __asm__("$5");
-        register int off __asm__("$3");
-        register void *tmp __asm__("$2");
+        EiParaInfo *p = (EiParaInfo *)func_00256F08(i, &out);
+        EiIconTex *hdr;
+        EiIconTex *tex;
+        int off;
+        void *tmp;
         register int wshift __asm__("$6");
-        register u32 flags __asm__("$5");
-        register int wcmp __asm__("$4");
+        u32 flags;
+        int wcmp;
         register u32 w __asm__("$3");
 
         hdr = D_003276E0[p->b16];

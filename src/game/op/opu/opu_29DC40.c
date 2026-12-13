@@ -643,16 +643,16 @@ u16 *func_0029F208(ScriptThread *th, u16 *pc)
 
 u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
 {
-    register ScriptSub *sub __asm__("$18") = th->sub;
+    ScriptSub *sub = th->sub;
     ScriptSub *s1;
-    register ScriptSub *s2 __asm__("$8");
+    ScriptSub *s2;
     float f2;
-    register float f0 __asm__("$f0");
+    float f0;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
     {
-        register u8 *p __asm__("$3");
+        u8 *p;
         s32 idx;
         s1 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[2]);
         s2 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[3]);
@@ -660,21 +660,20 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         f0 = 0.0f;
         pc += 4;
         p = (u8 *)sub + (idx << 2);
-        __asm__ volatile("" : "+r"(p));
         f2 = *(float *)(p + 0x30);
         break;
     }
     case 0x1000:
     {
-        register u32 b7 __asm__("$3");
-        register u32 b6 __asm__("$2");
+        u32 b7;
+        u32 b6;
         s1 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[1]);
         s2 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[2]);
         b7 = ((u8 *)pc)[7];
         b6 = ((u8 *)pc)[6];
         f2 = *(float *)((u8 *)sub + b6);
         if (b7 != 0) {
-            register u8 *q __asm__("$2") = (u8 *)sub + b7;
+            u8 *q = (u8 *)sub + b7;
             register float k __asm__("$f1") = 0.0625f;
             __asm__ volatile("" : "+r"(q), "+f"(k));
             f0 = *(float *)q * k;
@@ -686,12 +685,12 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
     }
     }
     {
-        register u8 *p7 __asm__("$7") = (u8 *)sub + 0x90;
+        u8 *p7 = (u8 *)sub + 0x90;
         register u8 *p6 __asm__("$6") = (u8 *)s1 + 0x90;
         register u8 *p5 __asm__("$5");
         register u32 scale __asm__("$2");
-        register u32 t3 __asm__("$3");
-        register u32 t4 __asm__("$4");
+        u32 t3;
+        u32 t4;
         u64 v;
         u32 w;
         __asm__ volatile("" : "+r"(p7));
@@ -836,7 +835,6 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         {
             u8 *base = (u8 *)sub + 0x30;
             float *dst;
-            __asm__("" : "+r"(base));
             dst = (float *)(base + ((s16)pc[1] << 2));
             y = func_002965F8(sub->b18, *(s8 *)((u8 *)th + 0x21E));
             func_00296640(sub->b18, *(s8 *)((u8 *)th + 0x21E));
@@ -892,13 +890,13 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x5000:
         {
-            register u8 *pBC __asm__("$2") = *(u8 **)((u8 *)sub + 0xBC);
-            register u8 *base __asm__("$6") = pBC + 0x10;
-            register s32 n1 __asm__("$5") = (s32)*(u16 *)(pBC + 6) - 1;
-            register s32 n2 __asm__("$3") = (s32)*(u16 *)(pBC + 4);
+            u8 *pBC = *(u8 **)((u8 *)sub + 0xBC);
+            u8 *base = pBC + 0x10;
+            s32 n1 = (s32)*(u16 *)(pBC + 6) - 1;
+            s32 n2 = (s32)*(u16 *)(pBC + 4);
             register s32 idx __asm__("$4") = n1 % n2;
-            register u8 *entry __asm__("$6");
-            register u32 f16 __asm__("$2");
+            u8 *entry;
+            u32 f16;
             __asm__("" : "+r"(idx));
             entry = base + (idx << 4);
             __asm__ volatile("" : "+r"(entry));
@@ -915,8 +913,8 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         break;
     case 0x6000:
         {
-            register u64 v __asm__("$2");
-            register u32 w __asm__("$2");
+            u64 v;
+            u32 w;
             func_002967E8(th, pc);
             func_001AF2E8(th);
             VU0_LQC2(31, 0, th);
@@ -1173,7 +1171,6 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         _opu_func_002B5348(th->v00, th->v00, th->m80, sub->v40);
         idx = pc[1] & 0xF;
         v30 = sub->v30;
-        __asm__("" : "+r"(idx), "+r"(v30));
         MMI_SQ_ZERO(0x90, th);
         *(float *)((char *)th + 0x98) = v30[idx];
         pc += 2;
@@ -1198,11 +1195,10 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         th->v00[0] = _opu_func_002B3E38((float)(s16)pc[1], r0);
         th->v00[1] = _opu_func_002B3E38((float)(s16)pc[2], r1);
         th->v00[2] = _opu_func_002B3E38((float)(s16)pc[3], r2);
-        __asm__ volatile("" : : : "memory");
         {
             u16 ofs;
-            register void *a0 __asm__("$4") = th->v00;
-            register void *a1 __asm__("$5");
+            void *a0 = th->v00;
+            void *a1;
             __asm__ volatile("" : "+r"(a0));
             a1 = th->v00;
             __asm__ volatile("" : "+r"(a1));

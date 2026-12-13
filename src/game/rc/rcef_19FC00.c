@@ -219,7 +219,6 @@ void func_001A0080(S2Obj1C *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     }
     {
         u32 f = obj->flagsBC & 0xFFFFF00F;
-        __asm__("" : "+r"(f));
         obj->flagsBC = (f & 0xFFFFEFFF) | arg8;
     }
 }
@@ -240,15 +239,13 @@ typedef struct RcefColorTransition {
 
 void func_001A01B0(RcefColorTransition *channel, const Vec4 *target, s32 duration)
 {
-    register s32 one __asm__("$7") = 1; /* DEBT(REG): one in $7 holds the active mode written to the transition channel. */
-    register Vec4 *start __asm__("$2") = &channel->start; /* DEBT(REG): start in $2 holds the starting vector of the transition. */
-    register Vec4 *end __asm__("$3"); /* DEBT(REG): end in $3 holds the ending vector of the transition. */
+    s32 one = 1;
+    Vec4 *start = &channel->start;
+    Vec4 *end;
 
-    __asm__ volatile("" : "+r"(one), "+r"(start)); /* DEBT(ORDER): Keep one, start live here before the store to channel->mode. */
     channel->mode = one;
     VU0_SQC2(0, 0, start);
     end = &channel->end;
-    __asm__ volatile("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before VU0_LQC2. */
     VU0_LQC2(31, 0, target);
     VU0_SQC2(31, 0, end);
     channel->duration = duration;
@@ -260,16 +257,14 @@ void func_001A01B0(RcefColorTransition *channel, const Vec4 *target, s32 duratio
 
 void func_001A01E0(RcefColorTransition *channel, const Vec4 *from, const Vec4 *to, s32 duration)
 {
-    register s32 one __asm__("$8") = 1; /* DEBT(REG): one in $8 holds the active mode written to the transition channel. */
-    register Vec4 *start __asm__("$2") = &channel->start; /* DEBT(REG): start in $2 holds the starting vector of the transition. */
+    s32 one = 1;
+    Vec4 *start = &channel->start;
     register Vec4 *end __asm__("$3"); /* DEBT(REG): end in $3 holds the ending vector of the transition. */
 
-    __asm__ volatile("" : "+r"(one), "+r"(start)); /* DEBT(ORDER): Keep one, start live here before the store to channel->mode. */
     channel->mode = one;
     VU0_LQC2(31, 0, from);
     VU0_SQC2(31, 0, start);
     end = &channel->end;
-    __asm__ volatile("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before VU0_LQC2. */
     VU0_LQC2(31, 0, to);
     VU0_SQC2(31, 0, end);
     channel->active = one;
@@ -280,8 +275,8 @@ void func_001A01E0(RcefColorTransition *channel, const Vec4 *from, const Vec4 *t
 void func_001A0210(RcefColorTransition *channel)
 {
     u_long128 tmp;
-    register Vec4 *b __asm__("$3") = &channel->end; /* DEBT(FAKE) */ /* DEBT(REG): b in $3 holds the ending vector of the transition. */
-    register Vec4 *a __asm__("$2"); /* DEBT(REG): a in $2 holds the starting vector of the transition. */
+    Vec4 *b = &channel->end;
+    Vec4 *a;
 
     VU0_LQC2(31, 0, b); /* DEBT(CAST) */
     VU0_SQC2(31, 0, &tmp);
@@ -355,11 +350,11 @@ void func_001A0308(void *arg0)
         VU0_LQC2(31, 0, src);
         VU0_SQC2(31, 0, col);
     } else {
-        register Vec4 *pE0 __asm__("$3") = &channel->end; /* DEBT(REG): pE0 in $3 holds the ending vector of the transition. */
+        Vec4 *pE0 = &channel->end;
         register Vec4 *pD0 __asm__("$2") = &channel->start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */
-        register float f0 __asm__("$f0") = (float)cur;
-        register float f1 __asm__("$f1") = (float)channel->duration; /* DEBT(REG): f1 in $f1 holds the converted duration used as the denominator of the interpolation fraction. */
-        register float t __asm__("$f0") = f0 / f1;
+        float f0 = (float)cur;
+        float f1 = (float)channel->duration;
+        float t = f0 / f1;
         register u32 ti __asm__("$3");
 
         VU0_LQC2(31, 0, pE0);
@@ -699,8 +694,8 @@ void rcefObjCalcLocalMatrix(S2Obj1A *o)
     float m3[4][4];
     float v2[4];
     u8 *pE0;
-    register u8 *pD0 __asm__("$22");
-    register float *pRot __asm__("$21");
+    u8 *pD0;
+    float *pRot;
     u8 *p100;
     u8 *p130;
 
@@ -719,7 +714,7 @@ void rcefObjCalcLocalMatrix(S2Obj1A *o)
     VU0_SQC2(31, 0, pD0);
 
     {
-        register u8 *p110 __asm__("$2") = s4 + 0x110;
+        u8 *p110 = s4 + 0x110;
         register u8 *p120 __asm__("$3") = s4 + 0x120;
         VU0_LQC2(31, 0, p110);
         VU0_LQC2(30, 0, p120);
@@ -732,7 +727,7 @@ void rcefObjCalcLocalMatrix(S2Obj1A *o)
         VU0_SQC2(31, 0, p100);
     }
     {
-        register u8 *p140 __asm__("$3") = s4 + 0x140;
+        u8 *p140 = s4 + 0x140;
         register u8 *p150 __asm__("$2") = s4 + 0x150;
         VU0_LQC2(31, 0, p140);
         VU0_LQC2(30, 0, p150);
@@ -745,7 +740,7 @@ void rcefObjCalcLocalMatrix(S2Obj1A *o)
         VU0_SQC2(31, 0, p130);
     }
     {
-        register u8 *p180 __asm__("$4") = s4 + 0x180;
+        u8 *p180 = s4 + 0x180;
         register u8 *p190 __asm__("$3") = s4 + 0x190;
         register u8 *p170 __asm__("$2");
         VU0_LQC2(31, 0, p180);
@@ -773,7 +768,7 @@ void rcefObjCalcLocalMatrix(S2Obj1A *o)
     rcMat4fSetScaleVec3f((float *)m0, (float *)p130);
     if (o->flagsBC & 0x2000) {
         float neg1 = -1.0f;
-        register float *m1_2 __asm__("$18");
+        float *m1_2;
         u32 ni;
         func_002DD128(m1);
         v0[0] = v0[1] = v0[2] = v0[3] = 0.0f;
@@ -786,7 +781,6 @@ void rcefObjCalcLocalMatrix(S2Obj1A *o)
         VU0_SQC2(31, 0, v0);
         rcVec3fNormalize(v0);
         m1_2 = m1[2];
-        __asm__ volatile("" : "+r"(m1_2));
         VU0_LQC2(31, 0, v0);
         VU0_SQC2(31, 0, m1_2);
         v1[0] = 0.0f;
@@ -876,7 +870,6 @@ void rcefObjCalcParentMatrix(S2Obj1A *o, float *m)
     if (o->flagsBC & 0x10) {
         float *p1 = v1;
         float *m3;
-        __asm__ volatile("" : "+r"(p1));
         m3 = m + 12;
         VU0_LQC2(31, 0, m3);
         VU0_SQC2(31, 0, p1);

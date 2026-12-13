@@ -765,7 +765,7 @@ s32 _m2c_MsClearStatus_MsLimitStatusProcess() __asm__("MsLimitStatusProcess");
 void MsClearStatus(s32 arg0, s32 arg1) {
     BtlChr *temp_2;
     s32 var_3;
-    register s32 var_3_2 __asm__("$3");
+    s32 var_3_2;
     register s8 *var_2_2 __asm__("$2");
     register s8 *p31E __asm__("$5");
     u8 *var_2;
@@ -914,7 +914,7 @@ void MsSetRamChr(int unused, int id)
         {
             register s32 off __asm__("$2") = id * 0x118; /* DEBT(REG) */
             register s32 base __asm__("$5") = D_006625E0; /* DEBT(REG) */
-            register u16 c3000 __asm__("$3") = 0x3000; /* DEBT(REG) */
+            u16 c3000 = 0x3000;
             register void *p __asm__("$7"); /* DEBT(REG) */
             s->hC6 = 0;
             s->hD6 = 0;
@@ -944,26 +944,25 @@ void MsSetRamChr(int unused, int id)
         }
     } else {
         MonDataEx *m = (MonDataEx *)c->pC40[0];
-        register u8 *lang __asm__("$3") = (u8 *)c->pC40[func_001BD360()]; /* DEBT(REG) */
+        u8 *lang = (u8 *)c->pC40[func_001BD360()];
         u8 *m48 = (u8 *)c->p48;
         int cnt;
         int i;
 
         if (m48 != 0) {
-            register u8 *mname __asm__("$5"); /* DEBT(REG) */
+            u8 *mname;
             BtlItemSlot *dst;
             u8 *m2F;
 
             {
-                register u16 w08 __asm__("$2") = m->h74; /* DEBT(REG) */
+                u16 w08 = m->h74;
                 c->w08 = w08;
                 __asm__("" : "+m"(c->w08), "+r"(m)); /* DEBT(ORDER) */
             }
             m2F = m->b2F;
             __asm__("" : "+r"(m2F), "+r"(lang)); /* DEBT(ORDER) */
             {
-                register int loff __asm__("$2") = *(u16 *)lang; /* DEBT(REG) */
-                __asm__("" : "+r"(loff)); /* DEBT(ORDER) */
+                int loff = *(u16 *)lang;
                 mname = lang + (loff + 0x80);
             }
             {
@@ -974,12 +973,10 @@ void MsSetRamChr(int unused, int id)
             }
             {
                 register u8 *p52_base __asm__("$7") = s->b52; /* DEBT(REG) */
-                register u8 *p52 __asm__("$2"); /* DEBT(REG) */
-                register u8 ff __asm__("$3"); /* DEBT(REG) */
+                u8 *p52;
+                u8 ff;
                 register int k __asm__("$6"); /* DEBT(REG) */
-                __asm__("" : "+r"(p52_base)); /* DEBT(ORDER) */
                 p52 = p52_base + 1;
-                __asm__ volatile("" : "+r"(p52)); /* DEBT(ORDER) */
                 ff = 0xFF;
                 for (k = 1; k >= 0; k--) {
                     *p52-- = ff;
@@ -1017,7 +1014,7 @@ void MsSetRamChr(int unused, int id)
             c->wC20 = s->w64;
             s->b191 = 0xFF;
             {
-                register s32 hp __asm__("$2") = s->w90; /* DEBT(REG) */
+                s32 hp = s->w90;
                 register s32 mp __asm__("$3") = s->w94; /* DEBT(REG) */
                 s->b1D9 = 1;
                 s->w1A8 = mp;
@@ -1035,7 +1032,7 @@ void MsSetRamChr(int unused, int id)
             s->hEE = 0;
             s->hF0 = m->h48;
             {
-                register u16 h4A __asm__("$4") = m->h4A; /* DEBT(REG) */
+                u16 h4A = m->h4A;
                 s->hF2 = h4A;
             }
             s->hF4 = m->h4C;
@@ -1085,7 +1082,7 @@ void MsSetRamChr(int unused, int id)
     MsSetChrWeak(id, -1);
     MsSetAutoStatus((BtlChr *)c);
     if (s->w90 <= 0 || (((BtlChr *)c)->f2C6 & 1)) {
-        register u16 f __asm__("$2") = ((BtlChr *)c)->f2C6 | 1; /* DEBT(REG) */
+        u16 f = ((BtlChr *)c)->f2C6 | 1;
         register s8 v2 __asm__("$3") = 2; /* DEBT(REG) */
         ((BtlChr *)c)->f2C6 = f;
         c->bA8C = v2;
@@ -1338,7 +1335,6 @@ void func_001BA720(int id) {
     register PlyWin478 *win __asm__("$5") = _pw_btl_ply_win;
     int k;
 
-    __asm__("" : "+r"(win));
     win = &win[id];
     for (k = 0; k < 2; k++) {
         u16 *h2 = win->h2E8;

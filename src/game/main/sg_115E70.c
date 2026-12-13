@@ -274,10 +274,10 @@ void Sg_ControlPlayer(void)
     float unused[16];
     float fx;
     float fy;
-    register float len __asm__("$f22");
+    float len;
     s32 ay;
     s32 pad;
-    register Chr *player __asm__("$18");
+    Chr *player;
     register s32 moving __asm__("$21");
 
     fy = D_003038FE;
@@ -451,7 +451,6 @@ void Sg_ControlPlayer(void)
                             if (d > thresh) {
                                 goto update_cam;
                             }
-                            __asm__ volatile("");
                         } else {
                             if (!(d > thresh)) {
                                 goto after_cam;
@@ -461,7 +460,6 @@ void Sg_ControlPlayer(void)
                     }
                 } else {
                     __asm__("" : : "m"(D_0057F674));
-                    __asm__("" : : "m"(D_003038F0));
                 update_cam:
                     D_0057F664 = func_00119810();
                     D_0057F674 = D_0057F670;

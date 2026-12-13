@@ -15,7 +15,7 @@ __asm__(".align 3");
 
 void func_001243E8(Vec4 *vectors, int count)
 {
-    register Vec4 *end __asm__("$5"); /* DEBT(REG): end in $5 holds the one-past-last vector pointer tested by the transform loop. */
+    Vec4 *end;
     if (count != 0) {
         count <<= 4;
         MIPS_ADD(end, count, vectors);
@@ -26,7 +26,6 @@ void func_001243E8(Vec4 *vectors, int count)
             VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
             VU0_OP("vsqrt Q, $vf5x");
             vectors++;
-            __asm__ volatile("" : "+r"(vectors)); /* DEBT(ORDER): Keep vectors live here before VU0_OP. */
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf5, $vf0, Q");
             VU0_OP("vdiv Q, $vf0w, $vf5x");

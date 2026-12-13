@@ -324,7 +324,7 @@ void func_00256A90(u8 *arg0, float x, float y, float z)
 {
     float mats[3][4][4] __attribute__((aligned(16)));
     Draw256A90 draw;
-    register float (*mat)[4] __asm__("$6") = mats[1];
+    float (*mat)[4] = mats[1];
     register float (*m2)[4] __asm__("$3") = mats[2];
 
     draw.x02 = 0x90;

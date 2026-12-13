@@ -346,8 +346,8 @@ int func_002F9B08(void)
 
 int func_002F9BC8(int c)
 {
-    register u32 p __asm__("$3");
-    register int ret __asm__("$2");
+    u32 p;
+    int ret;
     while (*(volatile u32 *)0x1000F130 & 0x8000) {
     }
     p = 0x10000000;

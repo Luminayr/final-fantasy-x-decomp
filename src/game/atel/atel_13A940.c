@@ -922,7 +922,7 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
     int b8;
     s32 *unk124;
     int total;
-    register int res __asm__("$18"); /* DEBT(REG): pin res to $s2 */
+    int res;
     int i;
     u16 trig;
 

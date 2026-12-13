@@ -965,21 +965,19 @@ int MsInsertChrCommand(int id, int target, int mode) {
     e.f3 = 1;
     __asm__("" : : "m"(e.f3));
     {
-        register int v1_mask __asm__("$3") = 1 << target;
-        register int v0_cmd __asm__("$2");
-        register int a0_cmd __asm__("$4");
-        register int a1_zero __asm__("$5");
+        int v1_mask = 1 << target;
+        int v0_cmd;
+        int a0_cmd;
+        int a1_zero;
         __asm__ volatile("" : "+r"(v1_mask));
         v0_cmd = 0x3100;
         __asm__ volatile("" : "+r"(v0_cmd));
         a0_cmd = 0x3100;
         __asm__ volatile("" : "+r"(a0_cmd));
         e.f8[0].h0 = v0_cmd;
-        __asm__ volatile("" : : "m"(e.f8[0].h0));
         a1_zero = 0;
         __asm__ volatile("" : "+r"(a1_zero));
         e.f8[0].targets = v1_mask;
-        __asm__ volatile("" : : "m"(e.f8[0].targets));
         e.f2 = 0;
         __asm__ volatile("" : : "m"(e.f2));
         flag = 0;

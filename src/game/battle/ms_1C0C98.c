@@ -2006,13 +2006,11 @@ int func_001C4F40(int id, int arg1, int arg2, BtlChr *c, u8 *cmd, s32 *stat_a, s
     }
     {
         register int t2 __asm__("$3") = mask >> 2;
-        __asm__("" : "+r"(t2));
         m2 = t2 & 1;
     }
     for (; i < 16; i++) {
         int bit = 1 << i;
         register int mb __asm__("$2") = mask & bit;
-        __asm__("" : "+r"(mb));
         if (mb) {
             int added = 0;
             int removed = 0;
@@ -2054,7 +2052,6 @@ int func_001C4F40(int id, int arg1, int arg2, BtlChr *c, u8 *cmd, s32 *stat_a, s
                             } else if ((bit >> 9) & 1) {
                                 if (_c4f40_func_001C2800(arg1, cmd, 0, 0) != 0) {
                                     register int one __asm__("$3") = 1;
-                                    __asm__("" : "+r"(one));
                                     ((u8 *)c_r)[0x28A] = one;
                                 }
                             }
@@ -2064,7 +2061,7 @@ int func_001C4F40(int id, int arg1, int arg2, BtlChr *c, u8 *cmd, s32 *stat_a, s
                 }
             }
             if (added == 0 && removed == 0) {
-                register int res_r __asm__("$2") = resisted;
+                int res_r = resisted;
                 __asm__("" : "+r"(res_r));
                 if (res_r != 0) {
                     stat_a[5]++;

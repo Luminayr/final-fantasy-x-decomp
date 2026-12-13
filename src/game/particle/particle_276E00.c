@@ -156,7 +156,6 @@ void func_00277298(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx)
                 register u32 idx __asm__("$2");
                 func_00277188(p, a1, s1);
                 q = p + 0x10;
-                __asm__("" : "+r"(q));
                 VU0_LQC2(31, 0, &mat[3][0]);
                 VU0_SQC2(31, 0, q);
                 func_00270E40(q, a1 + 0x10, a1[0x20]);

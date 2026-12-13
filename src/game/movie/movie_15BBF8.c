@@ -20,8 +20,8 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
     int mbh = h >> 4;
     int qwc;
     u32 stride;
-    register int tbw __asm__("$17");
-    register int psm __asm__("$16");
+    int tbw;
+    int psm;
     u8 *p;
     u8 *p2;
     int y;
@@ -42,10 +42,9 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
     }
     {
         register int bw_adj __asm__("$3") = (bw >= 0) ? bw : (bw + 63);
-        register u32 st __asm__("$2");
+        u32 st;
         __asm__ volatile("" : "+r"(bw_adj));
         st = stride;
-        __asm__("" : "+r"(st));
         tbw = bw_adj >> 6;
         __asm__("" : "+r"(tbw));
         qwc = st >> 4;
@@ -68,11 +67,10 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
     p += 0x10;
     {
         register int t0_f __asm__("$8") = flag;
-        register int *a0_p __asm__("$4");
+        int *a0_p;
         register u32 a1_t __asm__("$5");
         register u32 a2_w __asm__("$6");
-        register u32 a3_m __asm__("$7");
-        __asm__ volatile("" : "+r"(t0_f));
+        u32 a3_m;
         a0_p = (int *)p;
         __asm__ volatile("" : "+r"(a0_p));
         a1_t = tbp;
@@ -108,7 +106,7 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                     register u32 a2_d __asm__("$6") = data;
                     register int t2_q __asm__("$10") = qwc;
                     register u64 *a0_p __asm__("$4") = (u64 *)(p2 + 0x40);
-                    register u32 a1_z __asm__("$5");
+                    u32 a1_z;
                     register u32 a3_z __asm__("$7");
                     register u32 t0_3 __asm__("$8");
                     register u32 t1_z __asm__("$9");
@@ -224,7 +222,7 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
     p += 0x10;
     {
         register int *a4 __asm__("$4") = (int *)p;
-        register int a5 __asm__("$5") = tbp;
+        int a5 = tbp;
         __asm__("" : "+r"(a4), "+r"(a5));
         func_0015BFD0(a4, a5, tbw, psm, flag);
     }
@@ -244,10 +242,8 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                 func_0015BF50(p2, 0xE, 1, 0, 0, 0, 0, 2);
                 {
                     int xx = x << 4;
-                    register int *a4 __asm__("$4") = (int *)(p2 + 0x10);
-                    register int z5 __asm__("$5");
-                    __asm__("" : "+r"(xx));
-                    __asm__ volatile("" : "+r"(a4));
+                    int *a4 = (int *)(p2 + 0x10);
+                    int z5;
                     z5 = 0;
                     __asm__ volatile("" : "+r"(z5));
                     func_0015C020(a4, z5, xx, y << 4);
@@ -258,22 +254,19 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                 func_0015C058((int *)(p2 + 0x20), 0);
                 {
                     int qw = qwc;
-                    register int e __asm__("$10");
-                    __asm__ volatile("" : "+r"(qw));
+                    int e;
                     e = eop;
-                    __asm__("" : "+r"(e));
                     func_0015BF50(p2 + 0x30, 0, 0, 2, 0, 0, e, qw);
                 }
                 {
                     register int st __asm__("$3") = stride;
                     u32 d = data;
-                    register int a10 __asm__("$10");
-                    register u64 *a4 __asm__("$4");
-                    register int a5 __asm__("$5");
+                    int a10;
+                    u64 *a4;
+                    int a5;
                     register int a7 __asm__("$7");
                     register int a8 __asm__("$8");
                     register int a9 __asm__("$9");
-                    __asm__ volatile("" : "+r"(st));
                     __asm__ volatile("" : "+r"(d));
                     a10 = qwc;
                     __asm__ volatile("" : "+r"(a10));

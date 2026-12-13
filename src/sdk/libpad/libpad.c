@@ -142,12 +142,11 @@ int func_002DDC78(int mode)
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 s32 func_002DDDB8(void) {
     register void *sp __asm__("$29");
-    register void *d __asm__("$6");
+    void *d;
     s32 var_3;
     void *var_2;
 
     __asm__("" : "=r"(d) : "r"(sp));
-    __asm__("" : "+r"(d));
     var_2 = (void *)D_0078BC90;
     __asm__("" : "+r"(var_2), "=r"(var_3) : "r"(d));
     var_2 += 0x84;

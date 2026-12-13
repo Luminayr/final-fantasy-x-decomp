@@ -24,8 +24,8 @@ int func_002DC580(void)
 void func_002DC5B0(u16 addr, V7VuQword *p)
 {
     V7VuQword val;
-    register int vi1 __asm__("$6");
-    register u_long128 vf1 __asm__("$5");
+    int vi1;
+    u_long128 vf1;
     u64 hi = p->d[1];
     u64 lo = p->d[0];
     val.d[1] = hi;

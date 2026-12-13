@@ -152,7 +152,7 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
     R2Vec4 *pos = (R2Vec4 *)o->p18;
     R2Vec4 *vel = o->p20;
     register float mass __asm__("$f0") = o->f14;
-    register float dt __asm__("$f20") = o->f4;
+    float dt = o->f4;
     register float dt_mass __asm__("$f21");
     float tmp[4];
 
@@ -167,7 +167,7 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
         }
     }
     {
-        register int k_dm __asm__("$6");
+        int k_dm;
         MIPS_MFC1(k_dm, dt_mass);
         for (i = 0; i < n; i++) {
             register float *t __asm__("$2") = tmp;

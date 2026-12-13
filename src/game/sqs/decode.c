@@ -40,7 +40,7 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
     float *pp2 = p2;
     int i;
     register void *pts __asm__("$21") = sp->pts;
-    register int count __asm__("$19") = sp->count;
+    int count = sp->count;
     float step = 10.0f / D_0032706C;
 
     for (i = 0; i < 40; i++) {
@@ -130,7 +130,7 @@ float spline_get_near_point_init(DecodeSpline *sp, int flag, float x, float y, f
     float p[4];
     float prev[4];
     float diff[4];
-    register float rx __asm__("$f23") = x;
+    float rx = x;
     register float rz __asm__("$f22") = z;
     register float ry __asm__("$f21") = y;
     int count;
@@ -251,9 +251,9 @@ void func_00254730(float *a0, int a1, int a2, Decode503E0 *a3)
     MsScreen *scr = &_dec_ms_screen;
     float f20 = (float)a1;
     /* DEBT(FAKE): register pins fix $f0..$f4 allocation in tanf argument */
-    register float pi __asm__("$f1") = 3.1415f;
-    register float d180 __asm__("$f4") = 180.0f;
-    register float f4 __asm__("$f3") = 4.0f;
+    float pi = 3.1415f;
+    float d180 = 180.0f;
+    float f4 = 4.0f;
     float aspect = ((float)a2 * f4) / (f20 * 3.0f);
     float t;
     float d;

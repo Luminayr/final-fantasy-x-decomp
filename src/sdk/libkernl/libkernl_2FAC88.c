@@ -95,16 +95,13 @@ void func_002FAEF8(SifRpcPkt *pkt) {
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 SifRpcPkt *func_002FAF18(SifRpcState *rd) {
     register s32 temp_hi __asm__("$2");
-    register s32 next __asm__("$3");
-    register SifRpcPkt *tbl __asm__("$5");
+    s32 next;
+    SifRpcPkt *tbl;
 
     temp_hi = (s32) rd->rdata_table_idx % (s32) rd->rdata_table_len;
     tbl = rd->rdata_table;
-    __asm__("" : "+r"(tbl));
     next = temp_hi + 1;
-    __asm__("" : "+r"(next));
     temp_hi <<= 6;
-    __asm__("" : "+r"(temp_hi));
     rd->rdata_table_idx = next;
     return (SifRpcPkt *)((u8 *)tbl + temp_hi);
 }
@@ -371,7 +368,7 @@ int func_002FB4C8(void *arg0, int rpc, int mode, void *send, int ssize, void *re
     SifCallClientLocal *cd = arg0;
     SifCallPktLocal *pkt;
     SemaParam sema;
-    register s32 ef __asm__("$2");
+    s32 ef;
     register s32 rpc_id __asm__("$3");
     s32 serve;
 
@@ -382,11 +379,9 @@ int func_002FB4C8(void *arg0, int rpc, int mode, void *send, int ssize, void *re
     ef = *(volatile s32 *)&efarg;
     rpc_id = pkt->rpc_id;
     cd->end_param = ef;
-    __asm__("" : "+r"(cd), "+r"(pkt));
     cd->pkt = (s32)pkt;
     __asm__("" : "+r"(cd), "+r"(pkt), "+r"(rpc_id));
     cd->rpc_id = rpc_id;
-    __asm__("" : "+r"(cd), "+r"(pkt));
     cd->end_func = (s32)endfunc;
     pkt->command = rpc;
     pkt->send_size = ssize;
@@ -589,7 +584,7 @@ typedef struct {
 } SifDmaTransfer;
 
 void func_002FB9E0(SifServeData *sd) {
-    register SifRpcPkt *pkt __asm__("$16");
+    SifRpcPkt *pkt;
     int rsize;
     void *ret;
     SifDmaTransfer dmat[2];
@@ -613,7 +608,6 @@ void func_002FB9E0(SifServeData *sd) {
         pkt = func_002FAF48(&_D_00793D40_2, (sd->rid >> 16) & 0xFFFF);
     } else {
         pkt = func_002FAF18(&_D_00793D40_2);
-        __asm__("" : "+r"(pkt));
     }
     CALL_func_003002C8_INT();
     pkt->command = 0x8000000A;

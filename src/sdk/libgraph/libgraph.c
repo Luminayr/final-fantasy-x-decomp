@@ -36,7 +36,6 @@ void func_002D98A8(s16 mode, s16 interlace, s16 omode, s16 ffmode)
         func_002F8720(0xFF00);
         {
             register int ff __asm__("$3") = (ffmode != 0);
-            __asm__ volatile("" : "+r"(ff));
             gp->ffmode = ff;
         }
         if (gp->vimode != 0) {
@@ -742,7 +741,7 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
             h_aligned = h;
             pad_qwc = 0;
         } else {
-            register int hv __asm__("$2") = h + 3;
+            int hv = h + 3;
             register int m __asm__("$3");
             register int q __asm__("$2");
             h_aligned = hv & 0x1FFC;
@@ -762,7 +761,7 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
             h_aligned = h;
             pad_qwc = 0;
         } else {
-            register int m __asm__("$3");
+            int m;
             register int p3 __asm__("$2");
             register int t __asm__("$3");
             h_aligned = (h + 15) & 0x1FF0;
@@ -786,7 +785,7 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
             h_aligned = h;
             pad_qwc = 0;
         } else {
-            register int hv __asm__("$2") = h + 7;
+            int hv = h + 7;
             register int m __asm__("$3");
             register int q __asm__("$2");
             h_aligned = hv & 0xFFFFFFF8UL;
@@ -807,7 +806,7 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
             h_aligned = h;
             pad_qwc = 0;
         } else {
-            register int hv __asm__("$2") = h + 7;
+            int hv = h + 7;
             register int m __asm__("$3");
             register int q __asm__("$2");
             h_aligned = hv & 0xFFFFFFF8UL;
@@ -831,7 +830,7 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
                 h_aligned = h;
                 pad_qwc = 0;
             } else {
-                register int hv __asm__("$2") = h + 7;
+                int hv = h + 7;
                 register int m __asm__("$3");
                 register int q __asm__("$2");
                 h_aligned = hv & 0xFFFFFFF8UL;
@@ -846,8 +845,6 @@ int func_002DADD0(GsStoreImage *sp, u_long128 *dstaddr)
         break;
     }
 
-    __asm__("" : : "r"(rem_qwc));
-    __asm__("" : : "r"(rem_qwc));
     __asm__("" : : "r"(rem_qwc));
     __asm__("" : : "r"(rem_qwc));
 

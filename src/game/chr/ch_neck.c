@@ -229,7 +229,6 @@ void Ch_Neck(Chr *chr)
             float dx, dz, f10;
             double hd;
             float ang;
-            __asm__ volatile("");
             dx = dir[0];
             __asm__("" : : "f"(dx));
             {

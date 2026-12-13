@@ -139,8 +139,7 @@ void op_unit_m(float *m)
 /* DEBT(FAKE) */
 void op_unit_m_scale(float *m, float a)
 {
-    register int one __asm__("$2") = 0x3F800000;
-    __asm__ volatile("" : "+r"(one));
+    int one = 0x3F800000;
     MMI_SQ_ZERO(0x0, m);
     MMI_SQ_ZERO(0x10, m);
     MMI_SQ_ZERO(0x20, m);
@@ -155,11 +154,10 @@ void op_unit_m_scale(float *m, float a)
 /* DEBT(FAKE) */
 void op_unit_m_scale2(int *m, int *s)
 {
-    register int one __asm__("$2") = 0x3F800000;
+    int one = 0x3F800000;
     register int s0 __asm__("$8");
     register int s1 __asm__("$9");
     register int s2 __asm__("$10");
-    __asm__ volatile("" : "+r"(one));
     s1 = s[1];
     s2 = s[2];
     s0 = s[0];
@@ -477,7 +475,7 @@ int func_002B6358(float *a, void *b, void *c)
 {
     int tmp[4];
 
-    register s32 one __asm__("$2"); /* DEBT(REG): one in $2 holds the 1.0f bit pattern for initializing the vector or matrix. */
+    s32 one;
     __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(tmp), "r"(b), "r"(c) : "memory");
     VU0_LQC2(31, 0, b);
     VU0_LQC2(30, 0, c);
@@ -490,8 +488,8 @@ int func_002B6358(float *a, void *b, void *c)
 /* DEBT(FAKE) */
 int op_deg_in_check(float v, float lo, float hi) {
     register int temp_3 __asm__("$3");
-    register int temp_5 __asm__("$5");
-    register int temp_4 __asm__("$4");
+    int temp_5;
+    int temp_4;
     int var_2;
 
     temp_3 = (int)lo;
@@ -505,13 +503,11 @@ int op_deg_in_check(float v, float lo, float hi) {
             __asm__ volatile("" : "+r"(temp_3));
             return 1;
         }
-        __asm__ volatile("" : "+r"(temp_4), "+r"(temp_5));
         return 0;
     }
     var_2 = 0;
     if (temp_4 >= temp_3) {
         var_2 = temp_5 >= temp_4;
-        __asm__ volatile("" : "+r"(temp_4), "+r"(temp_5));
     }
     return var_2;
 }
@@ -548,7 +544,7 @@ void func_002B6440(void *a, void *b, float angle)
 {
     int m[4][4];
     volatile int (*diagonal)[4] = m;
-    register unsigned int one __asm__("$2"); /* DEBT(REG): one in $2 holds the 1.0f bit pattern for initializing the vector or matrix. */
+    unsigned int one;
 
     __asm__ volatile("lui %0, 0x3f80" : "=r"(one));
     MMI_SQ_ZERO(0x0, m);
@@ -569,10 +565,9 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
 {
     int tmp[4];
     int save[8];
-    register void *b __asm__("$18") = origin; /* DEBT(REG): b in $18 holds the endpoint address retained while the direction is computed from origin and target. */
+    void *b = origin;
     register void *c __asm__("$17") = target; /* DEBT(REG): c in $17 holds the endpoint address retained while the direction is computed from origin and target. */
 
-    __asm__ volatile("" : : "r"(tmp), "r"(save), "r"(b), "r"(c)); /* DEBT(ORDER): Keep tmp, save, b, c live here before VU0_SQC2. */
     VU0_SQC2(30, 0, save);
     VU0_SQC2(31, 0x10, save);
     VU0_LQC2(30, 0, b);
@@ -580,7 +575,6 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
     VU0_OP("vsub.xz $vf31, $vf30, $vf31");
     VU0_SQC2(31, 0, tmp);
     func_002B6440(tmp, tmp, angle);
-    __asm__ volatile("" : : "r"(tmp), "r"(save), "r"(b), "r"(a), "r"(c)); /* DEBT(ORDER): Keep tmp, save, b, a, c live here before VU0_LQC2. */
     VU0_LQC2(30, 0, b);
     VU0_LQC2(31, 0, tmp);
     VU0_OP("vadd.xz $vf30, $vf30, $vf31");

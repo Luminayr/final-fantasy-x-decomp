@@ -170,7 +170,7 @@ void func_001D2958(int arg0)
                 d = -*(float *)((u8 *)chr + 0x134);
             }
             {
-                register float cur __asm__("$f3") = *(float *)((u8 *)chr + 0x130) + d;
+                float cur = *(float *)((u8 *)chr + 0x130) + d;
                 register float d2 __asm__("$f1");
                 register float a0 __asm__("$f0");
                 *(float *)((u8 *)chr + 0x130) = cur;
@@ -681,8 +681,8 @@ typedef struct {
 
 float MsGetMoveTargetPos(int arg_id, TargetChr *c, int mode, float *arg_pos, int *out_flag)
 {
-    register int id __asm__("$17") = arg_id;
-    register float *pos __asm__("$18") = arg_pos;
+    int id = arg_id;
+    float *pos = arg_pos;
     float tmp[4];
     float w;
     float h;
@@ -991,11 +991,11 @@ void MsGetChrPredictPos(int id, float *out)
         float ret = MsGetMoveTargetPos(id, (TargetChr *)chr, ((u8 *)chr)[0xD5], tmp, &flag);
         if (flag == 0) {
             if (((u8 *)chr)[0xD5] & 0x80) {
-                register float max_spd __asm__("$f1") = *(float *)((u8 *)chr + 0x124);
+                float max_spd = *(float *)((u8 *)chr + 0x124);
                 int n = D_00662CB0;
-                register float dist __asm__("$f21") = 0.0f;
-                register float spd __asm__("$f0") = *(float *)((u8 *)chr + 0x120);
-                register float accel __asm__("$f2");
+                float dist = 0.0f;
+                float spd = *(float *)((u8 *)chr + 0x120);
+                float accel;
                 __asm__ volatile("" : "+f"(spd), "+f"(max_spd), "+f"(dist));
                 accel = *(float *)((u8 *)chr + 0x128);
                 if (n > 0) {

@@ -163,7 +163,6 @@ u8 *func_002417D8(u8 *p_in, int flags, TkBoxParam *s)
     }
 
     yy = y0;
-    __asm__("" : "+r"(y0));
     p = draw_hline(p, x0, yy, (x1 - x0) + 16, c1, c0);
     last = p;
     p = draw_hline(p, x0, y1, (x1 - x0) + 16, c1, c0);

@@ -655,11 +655,11 @@ void func_001E1C68(void) {
 
 int func_001E1C70(int arg0, BtlChr *chr, int key, int val)
 {
-    register int ret __asm__("$12") = 0;
+    int ret = 0;
     register u8 *p0 __asm__("$2") = (u8 *)chr->f1B8;
     if (p0 != 0) {
-        register u8 *base __asm__("$13") = p0;
-        register int lo __asm__("$8") = 0;
+        u8 *base = p0;
+        int lo = 0;
         register u16 *tbl __asm__("$5") = (u16 *)(base + 2);
         register int cnt __asm__("$2") = *(u16 *)base;
         register int hi __asm__("$10") = cnt - 1;
@@ -694,7 +694,7 @@ int func_001E1C70(int arg0, BtlChr *chr, int key, int val)
         }
         if (found != 0) {
             register int count __asm__("$10");
-            register int i __asm__("$11");
+            int i;
             found = (u16 *)(base + found[1]);
             base = (u8 *)found;
             count = *(u16 *)base;

@@ -56,15 +56,15 @@ void func_001A5650(void *p) {
 
 void func_001A5698(u8 *obj, u8 *desc)
 {
-    register int n __asm__("$6") = *(int *)(desc + 0x10);
+    int n = *(int *)(desc + 0x10);
     register u8 *src0 __asm__("$3") = *(u8 **)(desc + 0x20);
-    register u8 *dst __asm__("$2") = *(u8 **)(desc + 0x24);
+    u8 *dst = *(u8 **)(desc + 0x24);
     u_long128 tmp;
 
     if (n > 0) {
-        register u8 *src __asm__("$5") = src0;
+        u8 *src = src0;
         register int cnt __asm__("$3") = n;
-        register u_long128 *tp __asm__("$6") = &tmp;
+        u_long128 *tp = &tmp;
 
         __asm__("" : "+r"(src), "+r"(cnt), "+r"(tp));
         do {

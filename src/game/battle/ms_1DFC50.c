@@ -389,7 +389,7 @@ void MsSetBallSpline(int id) {
             MsMoveSplineRegist(2, 0, 0, tmp);
             {
                 register double _x __asm__("$2") = func_002ED038(dt);
-                register double _d __asm__("$5");
+                double _d;
                 __asm__(".set noat\nlui $1, %%hi(D_0056F7E8)\n.set at" : "+r"(_x));
                 __asm__(".set noat\nld %0, %%lo(D_0056F7E8)($1)\n.set at" : "=r"(_d), "+r"(_x));
                 dt = func_002EC440(func_002EBC08(_x, _d));
@@ -423,7 +423,7 @@ void MsSetBallSpline(int id) {
                 MsMoveSplineRegist(2, 0, 0, tmp);
                 {
                     register double _x __asm__("$2") = func_002ED038(dt);
-                    register double _d __asm__("$5");
+                    double _d;
                     __asm__(".set noat\nlui $1, %%hi(D_0056F7F0)\n.set at" : "+r"(_x));
                     __asm__(".set noat\nld %0, %%lo(D_0056F7F0)($1)\n.set at" : "=r"(_d), "+r"(_x));
                     dt = func_002EC440(func_002EBC08(_x, _d));

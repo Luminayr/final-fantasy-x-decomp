@@ -100,7 +100,7 @@ void func_001AC230(u8 *dst, u8 *src)
 
 void func_001AC258(float *dst, float *src, float *origin, float scale)
 {
-    register u32 scaleBits __asm__("$2"); /* DEBT(REG): scaleBits in $2 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    u32 scaleBits;
     MIPS_MFC1(scaleBits, scale);
     VU0_LQC2(4, 0, src);
     VU0_LQC2(6, 0, origin);
@@ -113,8 +113,8 @@ void func_001AC258(float *dst, float *src, float *origin, float scale)
 
 void func_001AC290(float *dst, float *a, float *b, float weightA, float weightB)
 {
-    register u32 firstWeightBits __asm__("$2"); /* DEBT(REG): firstWeightBits in $2 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
-    register u32 secondWeightBits __asm__("$3"); /* DEBT(REG): secondWeightBits in $3 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    u32 firstWeightBits;
+    u32 secondWeightBits;
     MIPS_MFC1(firstWeightBits, weightA);
     MIPS_MFC1(secondWeightBits, weightB);
     VU0_LQC2(4, 0, a);
@@ -261,7 +261,6 @@ float func_001AC458(s32 *dst, float *m, float *v)
     VU0_OP("vmulq.xyz $vf12, $vf12, Q");
     VU0_SQC2(12, 0x0, out);
     k = 16.0;
-    __asm__ volatile("" : "+r"(k));
     dst[0] = (s32)(out[0] * k);
     dst[1] = (s32)(out[1] * k);
     dst[3] = (s32)out[3];
@@ -273,7 +272,7 @@ void func_001AC528(float *dst, float *src, float a)
 {
     float v0[4];
     float v1[4];
-    register float *p1 __asm__("$2");
+    float *p1;
     float s, ns, c;
 
     v0[1] = func_002E8648(a);
@@ -313,7 +312,7 @@ void func_001AC5E0(float *dst, float *src, float a)
 {
     float v0[4];
     float v1[4];
-    register float *p1 __asm__("$2");
+    float *p1;
     float s, ns, c;
 
     v0[0] = func_002E8648(a);
@@ -353,7 +352,7 @@ void func_001AC698(float *dst, float *src, float a)
 {
     float v0[4];
     float v1[4];
-    register float *p1 __asm__("$2");
+    float *p1;
     float s, ns, c;
 
     v0[0] = func_002E8648(a);
@@ -393,7 +392,7 @@ void func_001AC750(float *dst, float *org, float a, float b, float r)
 {
     float v0[4];
     float v1[4];
-    register float *p1 __asm__("$2");
+    float *p1;
     int ri;
 
     v0[0] = func_002E8648(b);
@@ -428,9 +427,8 @@ void MsVectorRect2Polar(void *src, void *org, int yaw_i, int pitch_i, int dist_i
     float *yaw = (float *)yaw_i;
     float *pitch = (float *)pitch_i;
     float *dist = (float *)dist_i;
-    register float *plen __asm__("$2") = len;
+    float *plen = len;
 
-    __asm__("" : "+r"(plen));
     VU0_LQC2(6, 0, src);
     if (org != 0) {
         VU0_LQC2(5, 0, org);
@@ -452,13 +450,11 @@ void MsVectorRect2Polar(void *src, void *org, int yaw_i, int pitch_i, int dist_i
 
     if (yaw != 0) {
         register float ratio __asm__("$f20") = v[2] / v[0];
-        register float ratio2 __asm__("$f21");
+        float ratio2;
         register u32 bits __asm__("$3");
-        register u32 mask __asm__("$2") = 0x7F800000;
-        register u32 exp __asm__("$20");
-        __asm__("" : "+r"(mask));
+        u32 mask = 0x7F800000;
+        u32 exp;
         MIPS_MFC1(bits, ratio);
-        __asm__("" : "+r"(bits));
         exp = bits;
         __asm__("" : "+r"(exp));
         exp &= mask;
@@ -478,19 +474,16 @@ void MsVectorRect2Polar(void *src, void *org, int yaw_i, int pitch_i, int dist_i
             }
         }
         if (*yaw < -62.83185577392578f || *yaw > 62.83185577392578f) {
-            __asm__("" : "+f"(ratio2));
             _ms_printf(D_0056DF80, (double)*yaw, (double)v[2], (double)v[0], (double)ratio2, exp);
         }
     }
 
     if (pitch != 0) {
-        register float ratio __asm__("$f20") = v[1] / len[1];
+        float ratio = v[1] / len[1];
         register u32 bits __asm__("$3");
-        register u32 mask __asm__("$2") = 0x7F800000;
+        u32 mask = 0x7F800000;
         register u32 exp __asm__("$20");
-        __asm__("" : "+r"(mask));
         MIPS_MFC1(bits, ratio);
-        __asm__("" : "+r"(bits));
         exp = bits;
         __asm__("" : "+r"(exp));
         exp &= mask;
@@ -537,7 +530,7 @@ void func_001ACAE8(float *a, float *b, float *c)
 
 void func_001ACB10(float *v, float scale)
 {
-    register u32 scaleBits __asm__("$2"); /* DEBT(REG): scaleBits in $2 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    u32 scaleBits;
     MIPS_MFC1(scaleBits, scale);
     VU0_LQC2(1, 0, v);
     VU0_QMTC2_NI(2, scaleBits);
@@ -547,7 +540,7 @@ void func_001ACB10(float *v, float scale)
 
 void func_001ACB28(float *v, float scale)
 {
-    register u32 scaleBits __asm__("$2"); /* DEBT(REG): scaleBits in $2 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    u32 scaleBits;
     MIPS_MFC1(scaleBits, scale);
     VU0_LQC2(1, 0, v);
     VU0_QMTC2_NI(2, scaleBits);
@@ -559,13 +552,13 @@ void func_001ACB28(float *v, float scale)
 
 void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll)
 {
-    register float *p_dst __asm__("$19") = dst;
+    float *p_dst = dst;
     register float *p_eye __asm__("$18") = eye;
     register float *p_at __asm__("$17") = at;
     register float *p_up __asm__("$16") = up;
     float v0[4];
     float v1[4];
-    register float *p1 __asm__("$2");
+    float *p1;
     float s, ns, c;
 
     v0[0] = func_002E8648(roll);
@@ -641,18 +634,16 @@ void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll)
 
 void func_001ACCB0(Vec4 *dst, const Vec4 *screen)
 {
-    register const Vec4 *base __asm__("$5") = screen; /* DEBT(REG): base in $5 holds the screen parameter block from which the vector addresses are derived. */
-    register const Vec4 *offset __asm__("$8"); /* DEBT(REG): offset in $8 holds the corresponding screen vector address for its VU load. */
-    register const Vec4 *scale __asm__("$7"); /* DEBT(REG): scale in $7 holds the corresponding screen vector address for its VU load. */
-    register const Vec4 *origin __asm__("$6"); /* DEBT(REG): origin in $6 holds the corresponding screen vector address for its VU load. */
-    register const Vec4 *center __asm__("$3"); /* DEBT(REG): center in $3 holds the corresponding screen vector address for its VU load. */
-    register const Vec4 *viewport __asm__("$2"); /* DEBT(REG): viewport in $2 holds the corresponding screen vector address for its VU load. */
+    const Vec4 *base = screen;
+    const Vec4 *offset;
+    const Vec4 *scale;
+    const Vec4 *origin;
+    const Vec4 *center;
+    const Vec4 *viewport;
     register const Vec4 *aspect __asm__("$5"); /* DEBT(REG): aspect in $5 holds the corresponding screen vector address for its VU load. */
 
     offset = base + 7;
-    __asm__ volatile("" : "+r"(offset), "+r"(base)); /* DEBT(ORDER): Keep offset, base live here before the update of scale. */
     scale = base + 1;
-    __asm__ volatile("" : "+r"(scale), "+r"(base)); /* DEBT(ORDER): Keep scale, base live here before the update of origin. */
     origin = base + 2;
     __asm__ volatile("" : "+r"(origin), "+r"(base)); /* DEBT(ORDER): Keep origin, base live here before the update of center. */
     center = base + 3;
@@ -660,7 +651,6 @@ void func_001ACCB0(Vec4 *dst, const Vec4 *screen)
     viewport = base + 5;
     __asm__ volatile("" : "+r"(viewport), "+r"(base)); /* DEBT(ORDER): Keep viewport, base live here before the update of aspect. */
     aspect = base + 4;
-    __asm__ volatile("" : "+r"(aspect)); /* DEBT(ORDER): Keep aspect live here before VU0_LQC2. */
     VU0_LQC2(4, 0, scale);
     VU0_LQC2(5, 0, origin);
     VU0_LQC2(6, 0, center);

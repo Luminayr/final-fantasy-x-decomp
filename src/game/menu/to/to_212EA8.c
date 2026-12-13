@@ -372,9 +372,7 @@ void TODrawBtlCtbParts(int id, int val, int x, int y)
         int y1 = y + 0x14;
         int x1;
 
-        __asm__("" : "+r"(x0)); /* DEBT(ORDER): prevent CSE with val - 0x28 from branch test */
         x1 = x0 + val;
-        __asm__ volatile("" : "+r"(x1)); /* DEBT(ORDER): keep x1 add before arg setup */
         func_001EFDF8(x, y, x1, y1, 0x59, 0xF, 0x7C, 0x80);
         func_001EFDF8(x1, y, x + 0x28, y1, 0x95, 0x39, 0xC1, 0x80);
     }
@@ -383,9 +381,7 @@ void TODrawBtlCtbParts(int id, int val, int x, int y)
         int y1 = y + 0x14;
         int x1;
 
-        __asm__("" : "+r"(x0)); /* DEBT(ORDER): prevent CSE with val - 0x14 from branch test */
         x1 = x0 + val;
-        __asm__ volatile("" : "+r"(x1)); /* DEBT(ORDER): keep x1 add before arg setup */
         func_001EFDF8(x, y, x1, y1, 0x95, 0x39, 0xC1, 0x80);
         func_001EFDF8(x1, y, x + 0x28, y1, 0xB5, 0x75, 0xD6, 0x80);
     }

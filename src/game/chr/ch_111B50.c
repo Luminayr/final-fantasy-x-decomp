@@ -126,7 +126,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
     register s16 *base __asm__("$10");
     s16 *f1;
     register s16 *f0 __asm__("$7");
-    register s32 stride __asm__("$6");
+    s32 stride;
     s32 bones;
     s32 i;
     s32 j;
@@ -138,12 +138,12 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
     bones = arg1[1];
     base = arg1 + 8;
     {
-        register s32 sh3 __asm__("$2") = arg3 >> 8;
-        register u32 h0a __asm__("$4") = ce->hdr->h0A;
+        s32 sh3 = arg3 >> 8;
+        u32 h0a = ce->hdr->h0A;
         sh3 <<= 1;
         __asm__ volatile("" : "+r"(sh3), "+r"(base), "+r"(h0a) : "r"(bones));
         {
-            register s32 sh2 __asm__("$3") = arg2 >> 8;
+            s32 sh2 = arg2 >> 8;
             stride = arg1[0];
             sh2 <<= 1;
             f1 = (s16 *)((u8 *)base + sh3);
@@ -375,7 +375,7 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg)
     ChrMotionExt *ce = (ChrMotionExt *)chr;
     MotionFcurveHdr *hdr = (MotionFcurveHdr *)arg;
     u64 *bits;
-    register u16 *data __asm__("$7");
+    u16 *data;
     u64 cur_bits;
     s32 bits_left;
     ChrUpdateLinkView *head;
@@ -387,8 +387,8 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg)
         return;
     }
     {
-        register s32 fps __asm__("$4") = hdr->h04;
-        register s32 data_off __asm__("$3");
+        s32 fps = hdr->h04;
+        s32 data_off;
         bits = (u64 *)((u8 *)hdr + hdr->w08);
         data_off = hdr->w0C;
         bones = hdr->h02;

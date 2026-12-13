@@ -196,11 +196,11 @@ s32 _m2c_func_002A74A8_func_00110C18(s32, u16) __asm__("func_00110C18");
 extern u8 _m2c_func_002A74A8_D_00703FFA __asm__("D_00703FFA");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_002A74A8(void) {
-    register s32 _cond __asm__("$3");
+    s32 _cond;
     Slot16 *var_22;
     Slot16 *var_3;
     s32 temp_18;
-    register s32 var_19 __asm__("$19");
+    s32 var_19;
     s32 var_20;
     s32 var_4;
     void *temp_16;
@@ -1333,7 +1333,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
     case 12: {
         register int i __asm__("$5") = opus_get_weapon_index_by_chrid(chrid);
         register HandlePool *hp __asm__("$3");
-        register u8 *ap __asm__("$2");
+        u8 *ap;
         __asm__ volatile("" : "+r"(i));
         hp = &D_00703E20;
         __asm__("sll %0, %2, 2\n\taddu %0, %1, %0" : "=&r"(ap) : "r"(hp), "r"(i));
@@ -1371,7 +1371,7 @@ check_status:
             if (idx < 0) {
                 pc = (u16 *)((u8 *)pc + (s16)pc[2]);
             } else {
-                register int off __asm__("$3") = idx << 5;
+                int off = idx << 5;
                 register u16 gflags __asm__("$5") = D_00704010;
                 register int hit __asm__("$2");
                 mask |= 0x4020;
@@ -1492,7 +1492,7 @@ typedef struct {
 
 s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
 {
-    register ScriptSub *sub __asm__("$18") = th->sub;
+    ScriptSub *sub = th->sub;
     register s16 *pc __asm__("$19") = pc_arg;
     s16 mode = pc[1];
     int res = th->res[sub->b1E];
@@ -1500,18 +1500,15 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
 
     switch (mode) {
     case 0: {
-        register EncWork0 *p0 __asm__("$2") = op_malloc(*(void **)((u8 *)th + 0x3A8), 0xD830);
+        EncWork0 *p0 = op_malloc(*(void **)((u8 *)th + 0x3A8), 0xD830);
         EncWork0 *p = p0;
-        register int c12 __asm__("$3") = 12;
+        int c12 = 12;
         register int a0 __asm__("$4");
-        register int a1 __asm__("$5");
+        int a1;
         __asm__ volatile("" : "+r"(p0), "+r"(c12));
         *(void **)((u8 *)sub + 0xBC) = p0;
-        __asm__ volatile("" : "+r"(res), "+r"(c12) : "r"(p0) : "memory");
         a0 = res;
-        __asm__ volatile("" : "+r"(a0), "+r"(c12));
         p->h6 = c12;
-        __asm__ volatile("" : "+r"(c12) : "r"(a0) : "memory");
         a1 = 4;
         __asm__ volatile("" : "+r"(a1), "+r"(c12));
         p->h2 = c12;
@@ -1530,7 +1527,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         EncWork *p = *(EncWork **)((u8 *)sub + 0xBC);
         void *m;
         if (p == 0) {
-            register EncWork *p0 __asm__("$2") = op_malloc(*(void **)((u8 *)th + 0x3A8), 0xE0);
+            EncWork *p0 = op_malloc(*(void **)((u8 *)th + 0x3A8), 0xE0);
             *(void **)((u8 *)sub + 0xBC) = p0;
             p = p0;
         }
@@ -1541,7 +1538,6 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         p->p10 = pc;
         pc += 9;
         op_unit_m_scale((u8 *)p + 0x20, 0.0625f);
-        __asm__("" : "+r"(p));
         m = opus_local_get(th, sub);
         op_m_copy((u8 *)p + 0x60, m);
         func_002DD610((u8 *)p + 0xA0, 512.0f, 0.8f, 0.87285f,
@@ -1560,7 +1556,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         break;
     case 8: {
         void *p = op_malloc(*(void **)((u8 *)th + 0x3A8), func_002AA6C8(res, pc[2], pc[3]));
-        register s16 *old_pc __asm__("$8") = pc;
+        s16 *old_pc = pc;
         void *p324;
         __asm__("" : "+r"(old_pc));
         p324 = *(void **)((u8 *)th + 0x324);
@@ -1600,24 +1596,21 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         break;
     case 13: {
         float f;
-        register ScriptThread *a0 __asm__("$4");
+        ScriptThread *a0;
         register ScriptSub *a1 __asm__("$5");
-        register int a2 __asm__("$6");
-        register u8 *a3 __asm__("$7");
+        int a2;
+        u8 *a3;
         MMI_SQ_ZERO(0, th);
         f = 2048.0f;
-        __asm__ volatile("" : "+f"(f));
         a0 = th;
         __asm__ volatile("" : "+r"(a0));
         a1 = sub;
         a2 = 0x1D00000;
         __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f));
         ((float *)th)[1] = f;
-        __asm__ volatile("" : "+r"(a1), "+f"(f) : : "memory");
         a3 = (u8 *)a1 + 0x90;
         __asm__ volatile("" : "+r"(a3), "+f"(f));
         ((float *)th)[0] = f;
-        __asm__ volatile("" : "+r"(pc) : "r"(a2), "r"(a3) : "memory");
         pc += 1;
         __asm__ volatile("" : "+r"(pc) : : "memory");
         func_002AB678(a0, a1, a2, a3, *(int *)((u8 *)a0 + 0x328));
@@ -1639,8 +1632,8 @@ void func_002A9960(void *p_arg)
     float f7;
     float f4;
     float f3;
-    register float f9 __asm__("$f9");
-    register float f10 __asm__("$f10");
+    float f9;
+    float f10;
     float step;
 
     p = (float *)(arg0 + 0x30);
@@ -1746,8 +1739,8 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
     float dx = sub->dx;
     float dy = sub->dy;
     float dz = sub->dz;
-    register float rx __asm__("$f22") = sub->rx;
-    register float ry __asm__("$f21") = sub->ry;
+    float rx = sub->rx;
+    float ry = sub->ry;
     float rz;
     s32 s1;
     s32 s7;
@@ -1757,7 +1750,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         register float k_sc __asm__("$f12") = 1.0f / 2097152.0f;
         register u16 h8 __asm__("$3");
         float sc;
-        register u32 p4 __asm__("$3");
+        u32 p4;
         ((Enc4Rgba *)&ctx->w18)->w = 0x80808080;
         mC0 = th + 0xC0;
         m40 = th + 0x40;
@@ -1768,7 +1761,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         ctx->w0 = *(volatile u16 *)&sub->hC0;
         rz = *(volatile float *)&sub->rz;
         {
-            register u32 wC __asm__("$2") = sub->wD0;
+            u32 wC = sub->wD0;
             p4 = *(u32 *)(obj300 + 0x28);
             *(volatile u32 *)&ctx->w1C = 0;
             *(volatile u32 *)&ctx->wC = wC;
@@ -1776,7 +1769,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         *(volatile u64 *)&ctx->u38.q = 0;
         *(volatile u32 *)&((u32 *)ctx)[17] = 0;
         {
-            register u32 w40 __asm__("$2") = sub->wC4;
+            u32 w40 = sub->wC4;
             __asm__("" : "+r"(w40));
             ctx->w40 = w40;
             ((u32 *)ctx)[8] = (u32)mC0;
@@ -1855,19 +1848,19 @@ void op_ota_encount1_draw(void *arg0)
     register u8 *mem __asm__("$19") = (u8 *)func_002B3888(0x400);
     register s16 *p10 __asm__("$22") = w->p10;
     u8 *p100 = mem + 0x100;
-    register u8 *p4 __asm__("$21") = (u8 *)w->p4;
+    u8 *p4 = (u8 *)w->p4;
     register u8 *p80 __asm__("$23") = mem + 0x80;
-    register u8 *p0 __asm__("$20") = (u8 *)w->p0;
+    u8 *p0 = (u8 *)w->p0;
     u8 *pC0 = mem + 0xC0;
     register void *p8 __asm__("$16") = w->p8;
 
     _enc_func_002D07A0(w->wC, p10[3], buf);
     mdl = *(void **)(p0 + 0x28);
     {
-        register void *_a1 __asm__("$5") = p8;
-        register void *_a0 __asm__("$4") = p4;
-        register void *_t0 __asm__("$8") = w;
-        register void *_a2 __asm__("$6") = buf;
+        void *_a1 = p8;
+        void *_a0 = p4;
+        void *_t0 = w;
+        void *_a2 = buf;
         void *m = mdl;
         __asm__("" : "+r"(_a1) : "r"(mdl), "r"(p8));
         __asm__("" : "+r"(_a0) : "r"(_a1));
@@ -1879,15 +1872,12 @@ void op_ota_encount1_draw(void *arg0)
     {
         register void *_a0 __asm__("$4") = p100;
         register void *_a1 __asm__("$5") = mem;
-        register void *_a2 __asm__("$6") = p0;
-        register void *_a3 __asm__("$7") = p4;
-        __asm__("" : "+r"(_a1) : "r"(_a0));
-        __asm__("" : "+r"(_a2) : "r"(_a1));
-        __asm__("" : "+r"(_a3) : "r"(_a2));
+        void *_a2 = p0;
+        void *_a3 = p4;
         _enc_func_002B0178(_a0, _a1, _a2, _a3, -1);
     }
     {
-        register u32 c44c __asm__("$3") = 0x44C;
+        u32 c44c = 0x44C;
         register u32 c1f8 __asm__("$2") = 0x01F80000;
         __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0));
         *(volatile u32 *)(mem + 0x100) = c44c;
@@ -1898,7 +1888,7 @@ void op_ota_encount1_draw(void *arg0)
         _enc_func_002B0400(p100, mem, p0, p4, p10 + 4);
     }
     {
-        register s16 c511 __asm__("$3") = 0x1FF;
+        s16 c511 = 0x1FF;
         register s16 c1 __asm__("$6") = 1;
         float f4C;
         *(volatile u8 *)(p100 + 0x4C) = (s32)(*(float *)(p4 + 0x3C) * 0.5f);
@@ -2398,14 +2388,14 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
     if (*(u16 *)(w + 6) != 0) {
         register u32 lim __asm__("$2");
         do {
-        register u8 *mdl __asm__("$18");
+        u8 *mdl;
         register u32 nv1_u __asm__("$8");
-        register s16 *vp __asm__("$6");
+        s16 *vp;
         register float sx __asm__("$f2");
         register float sy __asm__("$f5");
         register float sz __asm__("$f3");
         float cx, cy, cz;
-        register int j __asm__("$7");
+        int j;
         register int i_next __asm__("$23");
 
         p[0] = 1;
@@ -2414,16 +2404,14 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
         mdl = op_oef2_a_get(res, 4, idx);
 
         {
-            register u32 voff __asm__("$2");
-            register s32 nv1_sh __asm__("$3");
+            u32 voff;
+            s32 nv1_sh;
             sz = 0.0f;
             nv1_u = *(u16 *)(mdl + 0x12);
             j = 0;
             voff = *(u32 *)(mdl + 8);
             sy = sz;
-            __asm__("" : "+r"(voff));
             nv1_sh = (s32)nv1_u << 16;
-            __asm__("" : "+r"(nv1_sh), "+r"(voff));
             *(u8 **)(p + 4) = mdl;
             vp = (s16 *)(mdl + voff);
             __asm__("" : "+r"(vp), "+r"(nv1_sh), "+f"(sz));
@@ -2432,10 +2420,10 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                 i_next = i + 1;
                 do {
                     register s32 tmp __asm__("$5");
-                    register float f0 __asm__("$f0");
+                    float f0;
                     register float f1 __asm__("$f1");
-                    register s32 lim __asm__("$2");
-                    register s32 cond __asm__("$2");
+                    s32 lim;
+                    s32 cond;
                     tmp = vp[0];
                     __asm__("" : "+r"(tmp), "+r"(j));
                     j++;
@@ -2447,9 +2435,7 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                     cond = (j < lim);
                     __asm__("" : "+r"(cond), "+r"(vp));
                     tmp = vp[1];
-                    __asm__("" : "+r"(tmp));
                     f1 = (float)tmp;
-                    __asm__("" : "+f"(f1), "+f"(f0));
                     tmp = vp[2];
                     __asm__("" : "+r"(tmp), "+f"(f0));
                     sx += f0;
@@ -2473,7 +2459,6 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
         {
             register s32 nv1_s __asm__("$2");
             nv1_s = (s16)nv1_u;
-            __asm__("" : "+r"(nv1_s));
             cx = sx / (float)nv1_s;
             cy = sy / (float)nv1_s;
             cz = sz / (float)nv1_s;
@@ -2508,30 +2493,27 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
         }
 
         {
-            register u32 voff2 __asm__("$2") = *(u32 *)(mdl + 8);
+            u32 voff2 = *(u32 *)(mdl + 8);
             register s32 nv2_sh __asm__("$3") = *(u16 *)(mdl + 0x12);
-            register u32 noff __asm__("$8");
+            u32 noff;
             register u32 nn_raw __asm__("$4");
-            __asm__("" : "+r"(voff2));
             vp = (s16 *)(mdl + voff2);
             nv2_sh <<= 16;
             j = 0;
             *(void **)(p + 8) = vbuf;
             if (nv2_sh > 0) {
                 noff = *(u32 *)(mdl + 0xC);
-                __asm__("" : "+r"(noff));
                 nn_raw = *(u16 *)(mdl + 0x14);
                 do {
-                    register s32 tmp __asm__("$5");
-                    register float fx __asm__("$f2");
+                    s32 tmp;
+                    float fx;
                     register float fy __asm__("$f5");
                     register float fz __asm__("$f3");
                     register float f1 __asm__("$f1");
                     register float f0 __asm__("$f0");
-                    register s32 lim __asm__("$2");
-                    register s32 cond __asm__("$2");
+                    s32 lim;
+                    s32 cond;
                     tmp = vp[0];
-                    __asm__("" : "+r"(tmp), "+r"(j));
                     j++;
                     __asm__ volatile("" : "+r"(j));
                     f0 = 1.0f;
@@ -2543,9 +2525,7 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                     cond = (j < lim);
                     __asm__("" : "+r"(cond), "+r"(vp));
                     tmp = vp[1];
-                    __asm__("" : "+r"(tmp));
                     fy = (float)tmp;
-                    __asm__("" : "+f"(fy), "+f"(fx));
                     tmp = vp[2];
                     __asm__("" : "+r"(tmp), "+f"(fx));
                     fx = fx - cx;
@@ -2557,11 +2537,8 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                     fz = (float)tmp;
                     __asm__("" : "+f"(fz), "+f"(fy), "+f"(fx));
                     f1 = fy - cy;
-                    __asm__("" : "+f"(f1), "+f"(fx));
                     *(volatile float *)(vbuf + 0) = fx;
-                    __asm__ volatile("" : "+f"(fz));
                     f0 = fz - cz;
-                    __asm__("" : "+f"(f0), "+f"(f1));
                     vbuf[1] = f1;
                     vbuf[2] = f0;
                     vbuf += 4;
@@ -2572,31 +2549,27 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                 __asm__("" : "+r"(nn_raw));
             } else {
                 noff = *(u32 *)(mdl + 0xC);
-                __asm__("" : "+r"(noff));
                 nn_raw = *(u16 *)(mdl + 0x14);
-                __asm__("" : "+r"(nn_raw));
             }
 
             {
                 register s32 nn_sh __asm__("$2");
-                register float *dst __asm__("$3");
+                float *dst;
                 register s32 nn_s __asm__("$4");
                 nn_sh = (s32)(nn_raw << 16);
                 dst = vbuf;
                 nn_s = nn_sh >> 16;
-                __asm__("" : "+r"(dst), "+r"(nn_s));
                 *(void **)(p + 0xC) = dst;
                 __asm__("" : "+r"(nn_s) : : "memory");
                 if (nn_s > 0) {
                     register s16 *vp3 __asm__("$2") = (s16 *)(mdl + noff);
-                    register float scale __asm__("$f4") = 1.0f / 4096.0f;
+                    float scale = 1.0f / 4096.0f;
                     register s32 cnt __asm__("$7");
-                    register float one __asm__("$f6");
+                    float one;
                     __asm__("" : "+r"(vp3), "+f"(scale), "+r"(nn_s));
                     cnt = nn_s;
                     __asm__ volatile("" : "+r"(cnt), "+f"(scale));
                     one = 1.0f;
-                    __asm__("" : "+r"(cnt), "+f"(one));
                     do {
                         register s32 tmp __asm__("$5");
                         register float fx __asm__("$f2");
@@ -2605,29 +2578,19 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                         register float f1 __asm__("$f1");
                         register float f0 __asm__("$f0");
                         tmp = vp3[0];
-                        __asm__("" : "+r"(tmp), "+r"(cnt));
                         cnt--;
-                        __asm__("" : "+r"(cnt), "+r"(tmp));
                         fx = (float)tmp;
                         tmp = vp3[1];
-                        __asm__("" : "+r"(tmp));
                         fy = (float)tmp;
                         tmp = vp3[2];
-                        __asm__("" : "+r"(tmp));
                         fx = fx * scale;
-                        __asm__ volatile("" : "+f"(fx));
                         *(volatile float *)(dst + 3) = one;
-                        __asm__ volatile("" : "+r"(vp3));
                         vp3 += 3;
-                        __asm__("" : "+r"(vp3), "+r"(tmp), "+r"(dst));
                         fz = (float)tmp;
                         __asm__("" : "+f"(fz), "+f"(fy), "+f"(fx));
                         f1 = fy * scale;
-                        __asm__("" : "+f"(f1), "+f"(fx));
                         *(volatile float *)(dst + 0) = fx;
-                        __asm__ volatile("" : "+f"(fz));
                         f0 = fz * scale;
-                        __asm__("" : "+f"(f0), "+f"(f1));
                         dst[1] = f1;
                         dst[2] = f0;
                         dst += 4;
@@ -2672,14 +2635,14 @@ int opus_encount4_calc(void *p_arg, ScriptThread *th, void *obj300, ScriptSub *s
         u32 mode = *(u32 *)(a0 + 0);
 
         if (mode < 2) {
-            register float c256 __asm__("$f1") = 0.00390625f;
+            float c256 = 0.00390625f;
             register float t0 __asm__("$f0") = *(float *)(no + 0x40);
             t0 = diff * t0;
             t0 = t0 * c256;
             f20 = f21 + t0;
         }
         if (mode - 2 < 2) {
-            register float c256 __asm__("$f1") = 0.00390625f;
+            float c256 = 0.00390625f;
             register float t0 __asm__("$f0") = *(float *)(no + 0x40);
             t0 = diff * t0;
             t0 = t0 * c256;
@@ -2728,18 +2691,18 @@ int opus_encount4_calc(void *p_arg, ScriptThread *th, void *obj300, ScriptSub *s
     p = a0 + 0x110;
     for (i = 0; i < *(u16 *)(a0 + 6); i++, p += 0x70) {
         int ang = (int)*(float *)(p + 0x64) & 0x3FFF;
-        register float r __asm__("$f7") = *(float *)(p + 0x60);
+        float r = *(float *)(p + 0x60);
         register float f2 __asm__("$f2") = *(float *)(no + 0x3C);
-        register float sc __asm__("$f8") = 0.000244140625f;
-        register float f1 __asm__("$f1") = *(float *)(p + 0x24);
-        register float f3 __asm__("$f3") = *(float *)(p + 0x68);
+        float sc = 0.000244140625f;
+        float f1 = *(float *)(p + 0x24);
+        float f3 = *(float *)(p + 0x68);
         register float f6 __asm__("$f6") = *(float *)(p + 0x20);
-        register float f5 __asm__("$f5") = *(float *)(p + 0x28);
-        register float f9 __asm__("$f9");
+        float f5 = *(float *)(p + 0x28);
+        float f9;
 
         {
-            register float s0 __asm__("$f0") = eff_sin_t[ang];
-            register float c20000 __asm__("$f4");
+            float s0 = eff_sin_t[ang];
+            float c20000;
             f3 += f1;
             f9 = s0 * r;
             c20000 = 20000.0f;
@@ -2748,7 +2711,7 @@ int opus_encount4_calc(void *p_arg, ScriptThread *th, void *obj300, ScriptSub *s
             *(volatile float *)(p + 0x10) = f2;
             f6 = f2 + f6;
             {
-                register float c1 __asm__("$f1") = eff_sin_t[(ang + 0x400) & 0xFFF];
+                float c1 = eff_sin_t[(ang + 0x400) & 0xFFF];
                 register float f0 __asm__("$f0") = *(float *)(no + 0x3C);
                 f9 = c1 * r;
                 *(float *)(p + 0x14) = f3;
@@ -2821,7 +2784,7 @@ void func_002AAF30(void *p_arg, s16 *pc)
     _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
     {
-        register u32 n __asm__("$3") = *(u16 *)(a0 + 6);
+        u32 n = *(u16 *)(a0 + 6);
         if (n != 0) {
             do {
                 if (*p != 0) {
@@ -3094,7 +3057,6 @@ void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, int addr, void *pos_arg
         qwc -= 7;
         n = 6;
         n = qwc / n;
-        __asm__("" : "+r"(n));
         *(u64 *)(pkt + 0x70) = (u64)(n | 0x8000) | 0x602CC00000000000ULL;
         *(u64 *)(pkt + 0x78) = 0x412412ULL;
     }

@@ -70,11 +70,11 @@ void func_00288570(void *arg0, u8 *arg1)
     p32[24] = x;
     y = xy->OFY;
     {
-        register u32 ff __asm__("$5") = 0xFFFFFFFFU;
+        u32 ff = 0xFFFFFFFFU;
         register u32 c2000 __asm__("$8");
         register u32 x2000 __asm__("$10");
         register u32 c1a00 __asm__("$9");
-        register u128 q5 __asm__("$2");
+        u128 q5;
         s32 y1a00;
         c2000 = 0x2000;
         x2000 = x + 0x2000;

@@ -2138,7 +2138,7 @@ s32 func_00133BB8(s32 arg0, s32 arg1, s32 arg2) {
     float temp_f21;
     float temp_f0;
     register float f13 __asm__("$f13");
-    register float f14 __asm__("$f14");
+    float f14;
     s32 temp_18;
 
     temp_18 = _m2c_func_00133BB8_AtelPopStackInteger(arg0, arg2);

@@ -52,14 +52,13 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         {
             register u32 rgba __asm__("$7");
             OP_CLAMP_RGBA(rgba, sub, 0x40);
-            __asm__("" : "+r"(rgba));
             pc += 1;
             func_002A2558(chr, rgba, *(s8 *)((u8 *)th + 0x21E));
         }
         break;
     case 0x3000:
         {
-            register u32 rgba __asm__("$2");
+            u32 rgba;
             register s32 idx __asm__("$2") = opus_get_chr_status_index(chr, 0, 0);
             register u8 *st __asm__("$4") = (u8 *)owu_chr_status;
             idx <<= 5;
@@ -72,7 +71,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         }
     set_rgb10:
         {
-            register u32 rgba __asm__("$2");
+            u32 rgba;
             register s32 idx __asm__("$2");
             register u8 *st __asm__("$4");
             __asm__("" : "+r"(is_hi));
@@ -92,11 +91,10 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         {
             register s32 o1 __asm__("$2") = pc[1];
             register s32 o2 __asm__("$3") = pc[2];
-            register float *p1 __asm__("$2") = (float *)((u8 *)sub + o1);
-            register float *p2 __asm__("$3");
+            float *p1 = (float *)((u8 *)sub + o1);
+            float *p2;
             a1 = (s32)*p1;
             p2 = (float *)((u8 *)sub + o2);
-            __asm__("" : "+r"(p2));
             f = *p2;
         }
         goto set_alpha;
@@ -106,7 +104,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         goto set_alpha;
     case 0x2000:
         {
-            register s32 o2 __asm__("$2") = pc[2];
+            s32 o2 = pc[2];
             register float *p2 __asm__("$2") = (float *)((u8 *)sub + o2);
             __asm__("" : "+r"(p2));
             f = *p2;
@@ -126,7 +124,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         break;
     case 0x4000:
         {
-            register u32 rgba __asm__("$2");
+            u32 rgba;
             _op2_Ch_DrawCalcShade(chr, (float *)th, (float *)((u8 *)th + 4), (float *)((u8 *)th + 8));
             *(float *)((u8 *)th + 0x0C) = _op2_Ch_DrawGetModelAlpha(chr, 0);
             func_002B5978((float *)th, (float *)th, 256.0f);
@@ -139,7 +137,6 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         {
             register u32 rgba __asm__("$7");
             OP_CLAMP_RGBA(rgba, sub, 0x40);
-            __asm__("" : "+r"(rgba));
             pc += 1;
             func_002A26B0(chr, rgba, *(s8 *)((u8 *)th + 0x21E));
         }
@@ -160,7 +157,6 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     int h0e;
     register u32 t __asm__("$2");
 
-    __asm__("" : "+r"(vp));
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = (u8 *)owu_chr_status + (idx << 5);
     h0e = *(u16 *)(st + 0xE);
@@ -170,8 +166,8 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     VU0_OP("vitof0.xyzw $vf31, $vf31");
     VU0_SQC2(31, 0, vp);
     {
-        register u32 cmax __asm__("$2") = 0x437F0000U;
-        register u32 cscale __asm__("$3");
+        u32 cmax = 0x437F0000U;
+        u32 cscale;
         __asm__("" : "+r"(cmax));
         cscale = 0x3C000000U;
         VU0_CTC2_NI(21, cmax);
@@ -218,7 +214,7 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     VU0_OP("vitof0.xyzw $vf31, $vf31");
     VU0_SQC2(31, 0, vp);
     {
-        register u32 cmax __asm__("$2") = 0x437F0000U;
+        u32 cmax = 0x437F0000U;
         register u32 cscale __asm__("$3") = 0x3C000000U;
         VU0_CTC2_NI(21, cmax);
         VU0_QMTC2_NI(29, cscale);
@@ -252,7 +248,7 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     u16 h0e;
     register u32 c1 __asm__("$2");
     register u32 c2 __asm__("$3");
-    register u32 cscale __asm__("$2");
+    u32 cscale;
 
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = (u8 *)owu_chr_status + (idx << 5);
@@ -336,7 +332,7 @@ s16 *opu_ffxlight(AnimCtx *o, s16 *p)
             int i;
 
             {
-                register u8 *v __asm__("$2");
+                u8 *v;
                 v = (u8 *)o + 0x10; lp[5] = v;
                 v = (u8 *)o + 0x20; lp[0] = v;
                 v = (u8 *)o + 0x30; lp[2] = v;
@@ -359,7 +355,7 @@ s16 *opu_ffxlight(AnimCtx *o, s16 *p)
                     VU0_OP("vmulx.xyz $vf31, $vf31, $vf12x");
                     VU0_SQC2(31, 0x10, dst);
                 } else {
-                    register u_long128 qv __asm__("$2");
+                    u_long128 qv;
                     qv = *(u_long128 *)(buf + 0x00);
                     *(u_long128 *)((u8 *)sp + 0x00) = qv;
                     qv = *(u_long128 *)(buf + 0x10);
@@ -485,8 +481,8 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
     switch (flags & 0xF000) {
     case 0x0000:
         {
-            register u32 a1_ __asm__("$5") = (u16)arg;
-            register u32 a2_ __asm__("$6") = a1_;
+            u32 a1_ = (u16)arg;
+            u32 a2_ = a1_;
             __asm__("" : "+r"(a2_) : "r"(p));
             _tc_func_002D02E8(src, a1_, a2_);
         }
@@ -509,7 +505,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
         {
             s8 used_mask = 0;
             s8 bit;
-            register int i __asm__("$4");
+            int i;
 
             for (i = 0; i < 8; i++) {
                 used_mask |= _tc_D_00703E20.used[i];
@@ -524,33 +520,31 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
             goto err;
         found_slot:
             {
-                register u8 *base __asm__("$2") = (u8 *)&_tc_D_00703E20;
-                register int off0 __asm__("$4") = idx * 8;
-                register u8 *clut_b __asm__("$5") = base + 0xC0;
-                register u8 *tex_b __asm__("$6") = base + 0x80;
+                u8 *base = (u8 *)&_tc_D_00703E20;
+                int off0 = idx * 8;
+                u8 *clut_b = base + 0xC0;
+                u8 *tex_b = base + 0x80;
                 __asm__("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
                 base = base + idx;
                 __asm__ volatile("");
                 {
-                    register int off0_c __asm__("$3") = off0;
+                    int off0_c = off0;
                     __asm__("" : "+r"(base), "+r"(off0_c));
                     *(s8 *)(base + 0x60) = bit;
                     __asm__ volatile("");
                     {
                         register int off1 __asm__("$4") = off0 | 4;
-                        register void **c0 __asm__("$2");
+                        void **c0;
                         register void **c1 __asm__("$5");
-                        register void **t0 __asm__("$3");
-                        __asm__ volatile("" : "+r"(off1));
+                        void **t0;
                         c0 = (void **)((u32)off0_c + (u32)clut_b);
                         c1 = (void **)((u32)off1 + (u32)clut_b);
                         __asm__ volatile("" : "+r"(c0), "+r"(c1));
                         t0 = (void **)((u32)off0_c + (u32)tex_b);
-                        __asm__("" : "+r"(t0));
                         *t0 = 0;
                         __asm__ volatile("");
                         {
-                            register void **t1 __asm__("$4") = (void **)((u32)off1 + (u32)tex_b);
+                            void **t1 = (void **)((u32)off1 + (u32)tex_b);
                             __asm__("" : "+r"(t1));
                             *c0 = 0;
                             *t1 = 0;
@@ -565,7 +559,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
         }
     case 0x2000:
         {
-            register s16 *p_next __asm__("$5");
+            s16 *p_next;
             if (D_00764990.mirror != 0 && (D_2008250.h40 & 2) && (u32)p <= 0x01FFFFFFU) {
                 p_next = p + 2;
                 goto adv2;
@@ -597,24 +591,23 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
                     func_002B4BA8(src, tex_id, clut_id, a, b);
                 }
                 {
-                    register u8 *pool __asm__("$10") = (u8 *)&_tc_D_00703E20;
+                    u8 *pool = (u8 *)&_tc_D_00703E20;
                     register int off __asm__("$3");
-                    register u8 *tex_p __asm__("$2");
-                    register void **tp __asm__("$7");
+                    u8 *tex_p;
+                    void **tp;
                     register int ii __asm__("$4");
-                    register void **tp_cur __asm__("$9");
+                    void **tp_cur;
                     __asm__("" : "+r"(pool));
                     off = idx * 8;
                     tex_p = pool + 0x80;
                     __asm__ volatile("" : "+r"(tex_p));
                     p_next = p + 2;
-                    __asm__ volatile("" : "+r"(p_next));
                     tp = (void **)((u32)off + (u32)tex_p);
                     __asm__ volatile("" : "+r"(tp));
                     ii = 0;
                     tp_cur = tp;
                     do {
-                        register int off_s __asm__("$8") = off;
+                        int off_s = off;
                         register void **tp_s __asm__("$6") = tp_cur;
                         if (*tp == 0) {
                             register u8 *cptr __asm__("$2") = pool + off;

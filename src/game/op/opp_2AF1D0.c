@@ -96,7 +96,7 @@ void func_002AF368(AnimCtx *o, int b)
     *(u_long128 *)(pkt + 0x70) = (u_long128)0x000000003F8000003F8000003F800000;
     *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
-        register u_long128 *gs __asm__("$6") = D_006F2CE0;
+        u_long128 *gs = D_006F2CE0;
         *(u_long128 *)(pkt + 0x90) = gs[7];
     }
     func_002B2A80(pkt, 0xA, 0, 0);
@@ -157,10 +157,10 @@ void *_opp_opus_local_get(void *, void *) __asm__("opus_local_get");
 void func_002AF648(AnimCtx *o, int b)
 {
     volatile int b_slot;
-    register u8 *arg0 __asm__("$16") = (u8 *)o;
+    u8 *arg0 = (u8 *)o;
     u8 *t = (u8 *)o->p220;
-    register u8 *s0 __asm__("$18");
-    register void *chr __asm__("$17");
+    u8 *s0;
+    void *chr;
     int bone;
     float sc;
     register u8 *pC0 __asm__("$23") = arg0 + 0xC0;
@@ -172,19 +172,14 @@ void func_002AF648(AnimCtx *o, int b)
     u_long128 c;
 
     __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80));
-    __asm__("" : "+r"(b) : "r"(t));
     b_slot = b;
     {
         register u32 idx __asm__("$2") = *(u8 *)(t + 0x18);
         float f40;
-        __asm__("" : "+r"(idx));
         f40 = *(float *)(t + 0x40);
-        __asm__("" : "+f"(f40) : "r"(idx));
         idx <<= 2;
-        __asm__("" : "+r"(idx) : "f"(f40));
         __asm__("" : "+r"(b) : "r"(idx));
         s0 = *(u8 **)((u8 *)b + 0x54);
-        __asm__("" : "+r"(s0) : "r"(idx));
         {
             register u8 *ptr __asm__("$2") = (u8 *)owu_chr_hd + idx;
             __asm__("" : "+r"(ptr) : "r"(s0));
@@ -217,11 +212,10 @@ void func_002AF648(AnimCtx *o, int b)
     }
     *(u_long128 *)(s0 + 0x30) = c;
     {
-        register void *a2 __asm__("$6") = p80;
-        register void *a0 __asm__("$4");
+        void *a2 = p80;
+        void *a0;
         __asm__ volatile("" : "+r"(a2) : : "memory");
         a0 = s0 + 0x40;
-        __asm__ volatile("" : "+r"(a0) : "r"(a2));
         func_002B58B0(a0, arg0, a2);
     }
     {
@@ -761,8 +755,8 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     u8 *p1 = (u8 *)arg1;
     OppArg2 *p2 = (OppArg2 *)arg2;
     OppArg3 *p3 = (OppArg3 *)arg3;
-    register u32 c80 __asm__("$6") = 0x80;
-    register void *pC0 __asm__("$10") = p1 + 0xC0;
+    u32 c80 = 0x80;
+    void *pC0 = p1 + 0xC0;
     register void *p40 __asm__("$9") = p1 + 0x40;
     register void *p80 __asm__("$7") = p1 + 0x80;
     register u32 v0 __asm__("$2");
@@ -771,19 +765,16 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     __asm__("" : "+r"(pC0) : "r"(c80));
     v0 = p3->xC8.w;
     *(volatile u32 *)&d->x1C.w = 0;
-    __asm__("" : "+r"(c80), "+r"(pC0), "+r"(p40), "+r"(p80));
     *(volatile u32 *)&d->x18.w = v0;
     *(volatile u64 *)&d->x10 = 0;
     v0 = p2->x28;
     v1 = p3->xC0;
-    __asm__("" : "+r"(v0), "+r"(v1));
     *(volatile u8 *)&d->x4D = c80;
     *(volatile u8 *)&d->x4C = c80;
     *(volatile u32 *)&d->x04 = v0;
     *(volatile u32 *)&d->x00 = v1;
     v0 = *(volatile u32 *)&p2->x54;
     v1 = *(volatile u16 *)&p3->xC2;
-    __asm__("" : "+r"(v0), "+r"(v1));
     *(volatile u32 *)&d->x34 = v0;
     *(volatile u16 *)&d->x08 = v1;
     __asm__ volatile("" : : : "memory");
@@ -929,12 +920,12 @@ void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 {
     register void *s7 __asm__("$23") = arg2;
     register void *s6 __asm__("$22") = arg0;
-    register void *s5 __asm__("$21") = arg3;
-    register u8 *s0 __asm__("$16") = *(u8 **)((u8 *)s6 + 0x24);
+    void *s5 = arg3;
+    u8 *s0 = *(u8 **)((u8 *)s6 + 0x24);
     register u8 *s1 __asm__("$17") = *(u8 **)((u8 *)s6 + 0x28);
-    register u32 s2 __asm__("$18");
-    register u32 fp __asm__("$30");
-    register s16 *p __asm__("$20") = (s16 *)arg4 + 1;
+    u32 s2;
+    u32 fp;
+    s16 *p = (s16 *)arg4 + 1;
     register s32 i __asm__("$19");
 
     MMI_SQ_ZERO(0x0, s0);
@@ -952,8 +943,8 @@ void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     do {
         if (*p != 0) {
             register u8 *t __asm__("$4") = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
-            register u32 v0 __asm__("$2");
-            register u_long128 q __asm__("$2");
+            u32 v0;
+            u_long128 q;
 
             VU0_LQC2(30, 0x90, t);
             VU0_SQC2(30, 0x0, s1);
@@ -980,8 +971,8 @@ void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     } while (--i >= 0);
     __asm__ volatile("" : : "r"(s2), "r"(fp));
     {
-        register s32 c80 __asm__("$6") = 0x80;
-        register s32 cm1 __asm__("$5") = -1;
+        s32 c80 = 0x80;
+        s32 cm1 = -1;
         {
             register s32 t __asm__("$7") = (s32)(*(float *)((u8 *)s5 + 0x30));
             register s32 v __asm__("$2") = (u32)t >> 31;
@@ -1108,9 +1099,9 @@ typedef struct OppCtx {
 void opp_mdc_parallel4(void *arg0, void *arg1)
 {
     OppCtx *o = (OppCtx *)arg0;
-    register void *p80 __asm__("$20") = (u8 *)arg0 + 0x80;
-    register void *pC0 __asm__("$18") = (u8 *)arg0 + 0xC0;
-    register void *p100 __asm__("$19") = (u8 *)arg0 + 0x100;
+    void *p80 = (u8 *)arg0 + 0x80;
+    void *pC0 = (u8 *)arg0 + 0xC0;
+    void *p100 = (u8 *)arg0 + 0x100;
     void *t = o->p220;
     register s16 *pA8 __asm__("$22") = *(s16 **)((u8 *)t + 0xA8);
     s32 ret;
@@ -1133,9 +1124,9 @@ void opp_mdc_parallel4(void *arg0, void *arg1)
 void opp_mdc_point4(void *arg0, void *arg1)
 {
     OppCtx *o = (OppCtx *)arg0;
-    register void *p80 __asm__("$20") = (u8 *)arg0 + 0x80;
-    register void *pC0 __asm__("$18") = (u8 *)arg0 + 0xC0;
-    register void *p100 __asm__("$19") = (u8 *)arg0 + 0x100;
+    void *p80 = (u8 *)arg0 + 0x80;
+    void *pC0 = (u8 *)arg0 + 0xC0;
+    void *p100 = (u8 *)arg0 + 0x100;
     void *t = o->p220;
     register s16 *pA8 __asm__("$22") = *(s16 **)((u8 *)t + 0xA8);
     s32 ret;
@@ -1155,9 +1146,9 @@ void opp_mdc_point4(void *arg0, void *arg1)
 
 void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
 {
-    register u32 v0 __asm__("$2");
+    u32 v0;
     register u32 c80 __asm__("$10");
-    register u8 *r_a1 __asm__("$7");
+    u8 *r_a1;
     register u8 *pC0 __asm__("$13");
     register u8 *p40 __asm__("$11");
     register u32 v1 __asm__("$3");
@@ -1213,15 +1204,15 @@ void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
 
 void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
 {
-    register u8 *r_a3 __asm__("$12") = a3;
-    register u32 c808080 __asm__("$2");
+    u8 *r_a3 = a3;
+    u32 c808080;
     register u8 *r_a2 __asm__("$13");
-    register u32 v3 __asm__("$3");
+    u32 v3;
     register u32 c80 __asm__("$7");
     register u8 *pC0 __asm__("$11");
     register u8 *p40 __asm__("$9");
     register u8 *p80 __asm__("$10");
-    register int r_a4 __asm__("$14");
+    int r_a4;
     register int neg1 __asm__("$8");
     register u32 v6 __asm__("$6");
 
@@ -1237,15 +1228,12 @@ void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
     __asm__ volatile("" : "+r"(pC0) : : "memory");
     a0->x1C.w = v3;
     p40 = a1 + 0x40;
-    __asm__ volatile("" : "+r"(p40) : : "memory");
     a0->x1C.b[3] = 0;
     p80 = a1 + 0x80;
-    __asm__ volatile("" : "+r"(p80) : : "memory");
     r_a4 = a4;
     v3 = *(u8 *)(r_a3 + 0xCB);
     __asm__ volatile("" : "+r"(r_a4), "+r"(v3));
     neg1 = -1;
-    __asm__ volatile("" : "+r"(neg1) : : "memory");
     a0->x10 = 0;
     __asm__ volatile("" : : : "memory");
     a0->x18.b[3] = v3;
@@ -1256,18 +1244,14 @@ void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
     a0->x00 = c808080;
     v3 = *(u32 *)(r_a2 + 0x28);
     v6 = *(u32 *)(r_a3 + 0xC4);
-    __asm__ volatile("" : "+r"(v3), "+r"(v6) : : "memory");
     a0->x4D = c80;
     __asm__ volatile("" : : : "memory");
     a0->x04 = v3;
-    __asm__ volatile("" : : : "memory");
     a0->x4C = c80;
-    __asm__ volatile("" : : : "memory");
     a0->x40 = v6;
     c808080 = *(u32 *)(r_a2 + 0x54);
     __asm__ volatile("" : "+r"(c808080) : : "memory");
     v3 = *(u16 *)(r_a3 + 0xC2);
-    __asm__ volatile("" : "+r"(v3) : : "memory");
     a0->x34 = c808080;
     a0->x08 = v3;
     a0->x28 = p40;
@@ -1410,13 +1394,13 @@ void func_002B0BF0(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 {
     register void *s7 __asm__("$23") = arg2;
-    register void *s6 __asm__("$22") = arg0;
-    register void *s5 __asm__("$21") = arg3;
-    register u8 *s0 __asm__("$16") = *(u8 **)((u8 *)s6 + 0x24);
+    void *s6 = arg0;
+    void *s5 = arg3;
+    u8 *s0 = *(u8 **)((u8 *)s6 + 0x24);
     register u8 *s1 __asm__("$17") = *(u8 **)((u8 *)s6 + 0x28);
-    register u32 s2 __asm__("$18");
-    register u32 fp __asm__("$30");
-    register s16 *p __asm__("$20") = (s16 *)arg4 + 1;
+    u32 s2;
+    u32 fp;
+    s16 *p = (s16 *)arg4 + 1;
     register s32 i __asm__("$19");
 
     MMI_SQ_ZERO(0x0, s0);
@@ -1434,7 +1418,7 @@ void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     do {
         if (*p != 0) {
             u8 *t = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
-            register u32 v0 __asm__("$2");
+            u32 v0;
             register u32 v1 __asm__("$3");
             register u_long128 q __asm__("$2");
 
@@ -1469,8 +1453,8 @@ void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     } while (--i >= 0);
     __asm__ volatile("" : : "r"(s2), "r"(fp));
     {
-        register s32 c80 __asm__("$6") = 0x80;
-        register s32 cm1 __asm__("$5") = -1;
+        s32 c80 = 0x80;
+        s32 cm1 = -1;
         {
             register s32 t __asm__("$7") = (s32)(*(float *)((u8 *)s5 + 0x30));
             register s32 v __asm__("$2") = (u32)t >> 31;

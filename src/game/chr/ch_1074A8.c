@@ -59,7 +59,6 @@ float func_001074D8(float a, float b, float step)
     }
     {
         register float c1 __asm__("$f1");
-        __asm__ volatile("" : "+r"(gp));
         c1 = *(float *)(gp - 0x7F54);
         if (res > c1) {
             do {
@@ -410,7 +409,6 @@ void func_00108178(Chr *chr, float a, float b)
     float c;
 
     if (b != 0.0f) {
-        __asm__ volatile("" : "+r"(saved_reg_gp));
         c = *(float *)(saved_reg_gp - 0x7EEC);
         if (a > c) {
             do {
@@ -509,13 +507,13 @@ void Ch_CalcElement(Chr *chr)
     } else {
         register float sc __asm__("$f2");
         register float ry __asm__("$f20");
-        register float ry2 __asm__("$f21");
+        float ry2;
         float pi;
         register float neg_pi __asm__("$f0");
 
         func_002DD128(SPAD_MAT);
         {
-            register float f30 __asm__("$f0") = chr->param->f30;
+            float f30 = chr->param->f30;
             register float f38 __asm__("$f2") = chr->param->f38;
             sc = f30 / f38 * *(float *)(gp - 0x7EC8);
         }
@@ -554,9 +552,9 @@ void Ch_CalcElement(Chr *chr)
     func_002DD128(m40);
     {
         register float f114 __asm__("$f3") = *(float *)((u8 *)chr + 0x114);
-        register float sx __asm__("$f2") = *(float *)((u8 *)chr + 0x60) * f114;
-        register float sz __asm__("$f1") = *(float *)((u8 *)chr + 0x68) * f114;
-        register float sy __asm__("$f4") = *(float *)((u8 *)chr + 0x64) * f114;
+        float sx = *(float *)((u8 *)chr + 0x60) * f114;
+        float sz = *(float *)((u8 *)chr + 0x68) * f114;
+        float sy = *(float *)((u8 *)chr + 0x64) * f114;
         register float f3C __asm__("$f0") = *(float *)((u8 *)chr->param + 0x3C);
         register float d2 __asm__("$f1") = f3C / sz;
         register float d0 __asm__("$f2") = f3C / sx;
@@ -1405,14 +1403,14 @@ void Ch_Mouth(Chr *chr)
     elem_idx = Ch_OptposGetElement(chr, 0xD, 0);
     if (elem_idx != 0) {
         register u8 *gp __asm__("$28");
-        register float pi __asm__("$f3");
-        register float ang2 __asm__("$f2");
+        float pi;
+        float ang2;
         MouthElem *elem = *(MouthElem **)((u8 *)chr + 0x320) + elem_idx;
         MouthInfo *info = *(MouthInfo **)((u8 *)chr + 0x1D0);
         register float f44 __asm__("$f4");
-        register float f48 __asm__("$f0");
+        float f48;
         register float f4C __asm__("$f1");
-        register float neg_pi __asm__("$f0");
+        float neg_pi;
         float ang;
 
         {
@@ -1435,7 +1433,7 @@ void Ch_Mouth(Chr *chr)
             __asm__ volatile("" : "+r"(gp), "+r"(info));
             neg_pi = *(float *)(gp - 0x7E84);
             if (a < neg_pi) {
-                register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E80);
+                float two_pi = *(float *)(gp - 0x7E80);
                 do {
                     a += two_pi;
                 } while (a < neg_pi);
@@ -1453,7 +1451,7 @@ void Ch_Mouth(Chr *chr)
         switch (info->b42) {
         case 0:
             {
-                register float tmp __asm__("$f1");
+                float tmp;
                 register float sum __asm__("$f0") = f44 + ang2;
                 __asm__ volatile("" : "+r"(gp));
                 pi = *(float *)(gp - 0x7E7C);
@@ -1468,7 +1466,7 @@ void Ch_Mouth(Chr *chr)
                 __asm__ volatile("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E74);
                 if (tmp < neg_pi) {
-                    register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E70);
+                    float two_pi = *(float *)(gp - 0x7E70);
                     do {
                         tmp += two_pi;
                     } while (tmp < neg_pi);
@@ -1477,11 +1475,10 @@ void Ch_Mouth(Chr *chr)
             break;
         case 1:
             {
-                register float tmp __asm__("$f1");
-                register float sum __asm__("$f0");
+                float tmp;
+                float sum;
                 pi = *(float *)(gp - 0x7E6C);
                 sum = f48 + ang2;
-                __asm__ volatile("" : "+f"(sum));
                 tmp = ang2;
                 elem->fF4 = sum;
                 if (tmp > pi) {
@@ -1493,7 +1490,7 @@ void Ch_Mouth(Chr *chr)
                 __asm__ volatile("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E64);
                 if (tmp < neg_pi) {
-                    register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E60);
+                    float two_pi = *(float *)(gp - 0x7E60);
                     do {
                         tmp += two_pi;
                     } while (tmp < neg_pi);
@@ -1503,7 +1500,7 @@ void Ch_Mouth(Chr *chr)
         case 2:
             {
                 register float tmp __asm__("$f1");
-                register float sum __asm__("$f0") = f4C + ang2;
+                float sum = f4C + ang2;
                 pi = *(float *)(gp - 0x7E5C);
                 tmp = ang2;
                 elem->fF8 = sum;
@@ -1516,7 +1513,7 @@ void Ch_Mouth(Chr *chr)
                 __asm__ volatile("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E54);
                 if (tmp < neg_pi) {
-                    register float two_pi __asm__("$f2") = *(float *)(gp - 0x7E50);
+                    float two_pi = *(float *)(gp - 0x7E50);
                     do {
                         tmp += two_pi;
                     } while (tmp < neg_pi);

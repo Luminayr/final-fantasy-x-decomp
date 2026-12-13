@@ -505,7 +505,7 @@ extern s16 _s16_D_006938B8[2] __asm__("D_006938B8");
 void func_00229F98(int chr, int x)
 {
     FlagRec r;
-    register int px __asm__("$16");
+    int px;
     register int py __asm__("$17");
     int w;
     int a;
@@ -617,8 +617,8 @@ void func_0022A3F8(int x, int y, int idx)
                   idx < D_00693A98 ? func_00220A78(0x15) : func_00220A78(0x16), 0);
     {
         u16 cmd = D_00693A78[idx];
-        register int ox __asm__("$6") = _s16_D_006938B8[0];
-        register int oy __asm__("$7") = _s16_D_006938B8[1];
+        int ox = _s16_D_006938B8[0];
+        int oy = _s16_D_006938B8[1];
         register int tx __asm__("$2") = r2.rect[0];
         register int ty __asm__("$5") = r2.rect[1];
         func_00226350(tx + ox, ty + oy, TkMn2GetCommandName(cmd), 0);
@@ -949,11 +949,10 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
     }
     if (a1 == 1) {
         for (i = 0; i < n; i++) {
-            register int c64 __asm__("$3") = 0x64;
+            int c64 = 0x64;
             u16 id;
             int arg;
 
-            __asm__("" : "+r"(c64));
             id = (tbl + i)[off].h2;
             arg = 0xF;
             if (id != c64) {

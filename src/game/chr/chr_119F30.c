@@ -80,8 +80,8 @@ void func_00119F90(char *filename)
     Elf32Ehdr_119F30 ehdr;
     Elf32Ehdr_119F30 *eh;
     void *phdr;
-    /* DEBT(REG): pin shdr/addr to $s4/$s1 to match callee-saved register allocation. */
-    register Elf32Shdr_119F30 *shdr __asm__("$20");
+    Elf32Shdr_119F30 *shdr;
+    /* DEBT(REG): Keep the load address in s1 across section processing. */
     register u8 *addr __asm__("$17") = (u8 *)0x05F01000;
     Elf32Shdr_119F30 *str_shdr = 0;
     s32 num_syms;

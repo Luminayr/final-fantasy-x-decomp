@@ -88,8 +88,8 @@ void func_0018FE80(R2Pkt *pkt, float *col, float cx, float cy, float w, float h)
     cur->w[3] = (s32)col[3];
     cur++;
     {
-        register float x1 __asm__("$f2") = cx + w;
-        register float y1 __asm__("$f3") = cy + h;
+        float x1 = cx + w;
+        float y1 = cy + h;
         cx -= w;
         cy -= h;
         ftmp[0] = cx;
@@ -147,8 +147,8 @@ void func_0018FFD8(R2Pkt *pkt, float *col, float cx, float cy, float r)
     cur->w[3] = (s32)col[3];
     cur++;
     {
-        register u64 tag __asm__("$6") = 0x1000400000000011UL;
-        register u64 p42 __asm__("$7") = 0x42;
+        u64 tag = 0x1000400000000011UL;
+        u64 p42 = 0x42;
         prim = ((s32)col[3] != 0x80) ? p42 : 0xC2;
         cur->d.hi = 5;
         cur->d.lo = (prim << 47) | tag;
@@ -243,7 +243,7 @@ void func_00190230(R2Pkt *pkt, float *verts, int n, float *col, float *mat)
     cur->w[3] = (s32)col[3];
     cur++;
     {
-        register u64 p42 __asm__("$7") = 0x42;
+        u64 p42 = 0x42;
         prim = ((s32)col[3] != 0x80) ? p42 : 0xC2;
         cur->d.hi = 5;
         cur->d.lo = (u64)n | 0x0000400000000000UL | (prim << 47) | 0x1000000000000000UL;
@@ -260,7 +260,6 @@ void func_00190230(R2Pkt *pkt, float *verts, int n, float *col, float *mat)
         flag &= 3;
         if (flag == 0) {
             register s32 *ip = itmp;
-            __asm__("" : "+r"(ip));
             VU0_LQC2(31, 0, v);
             VU0_OP("vftoi4.xyzw $vf31, $vf31");
             VU0_SQC2(31, 0, ip);

@@ -852,7 +852,6 @@ void func_0027DF48(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
                 register u8 *q;
                 func_0027DE20(p, a1, s1);
                 q = p + 0x10;
-                __asm__("" : "+r"(q));
                 VU0_LQC2(31, 0, D_006A3960);
                 VU0_SQC2(31, 0, q);
                 func_00270E40(q, a1 + 0x10, a1[0x20]);

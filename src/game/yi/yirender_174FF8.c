@@ -433,7 +433,7 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->f68250[3] = 1.0f;
     yiAnimInfo_init(s->anim9F1FC);
     {
-        register u8 *pA __asm__("$3") = (u8 *)s + 0xA0000;
+        u8 *pA = (u8 *)s + 0xA0000;
         register u8 *p6 __asm__("$2") = (u8 *)s + 0x60000;
         __asm__ volatile("" : "+r"(pA), "+r"(p6));
         *(u32 *)(pA + 0x108) = 0;

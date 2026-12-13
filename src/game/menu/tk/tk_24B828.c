@@ -801,10 +801,10 @@ void func_0024D168(s32 arg0) {
     s32 temp_2_4;
     s32 temp_5;
     register s32 var_16 __asm__("$16");
-    register u32 var_2 __asm__("$2");
+    u32 var_2;
     u8 temp_2_3;
     u8 temp_2_5;
-    register u32 temp_3 __asm__("$3");
+    u32 temp_3;
 
     temp_5 = func_0024CF48((s32) _m2c_func_0024D168_D_0069BE6A, arg0, 0);
     if (D_0069BE6C == 1) {
@@ -812,7 +812,6 @@ void func_0024D168(s32 arg0) {
         return;
     }
     temp_2 = TkMsGetRomItem((s32) _m2c_func_0024D168_D_0069BE6A, sp);
-    __asm__ volatile("" : : : "$2");
     temp_3 = (u8) temp_2->b22;
     var_2 = temp_3 >> 7;
     if (var_2 != 0) {
@@ -855,10 +854,10 @@ void func_0024D2B0(s32 a, s32 idx) {
     s32 temp_2_4;
     s32 temp_5;
     register s32 var_16 __asm__("$16");
-    register u32 var_2 __asm__("$2");
+    u32 var_2;
     u8 temp_2_3;
     u8 temp_2_5;
-    register u32 temp_3 __asm__("$3");
+    u32 temp_3;
 
     temp_5 = func_0024D038((s32) _m2c_func_0024D2B0_D_0069BE6A, idx);
     if (D_0069BE6C == 1) {
@@ -866,7 +865,6 @@ void func_0024D2B0(s32 a, s32 idx) {
         return;
     }
     temp_2 = MsGetRomPlyCommand((s32) _m2c_func_0024D2B0_D_0069BE6A, sp);
-    __asm__ volatile("" : : : "$2");
     temp_3 = (u8) temp_2->b22;
     var_2 = temp_3 >> 7;
     if (var_2 != 0) {
@@ -918,10 +916,10 @@ void func_0024D450(s32 arg0) {
     s32 temp_2_4;
     s32 temp_5;
     register s32 var_16 __asm__("$16");
-    register u32 var_2 __asm__("$2");
+    u32 var_2;
     u8 temp_2_3;
     u8 temp_2_5;
-    register u32 temp_3 __asm__("$3");
+    u32 temp_3;
 
     temp_5 = func_0024CF48((s32) _m2c_func_0024D450_D_0069BE6A, arg0, 1);
     if (D_0069BE6C == 1) {
@@ -929,7 +927,6 @@ void func_0024D450(s32 arg0) {
         return;
     }
     temp_2 = TkMsGetRomItem((s32) _m2c_func_0024D450_D_0069BE6A, sp);
-    __asm__ volatile("" : : : "$2");
     temp_3 = (u8) temp_2->b22;
     var_2 = temp_3 >> 7;
     if (var_2 != 0) {
@@ -1295,7 +1292,7 @@ void func_0024DCD0(Task *t)
         iconPt = *(TkPt24DCD0 *)D_0069BED0;
     }
     if (count >= 9) {
-        register int c9 __asm__("$2") = count - 9;
+        int c9 = count - 9;
         register int base_y __asm__("$4") = 0x32;
         register int d __asm__("$3") = c9 * 31;
         y = base_y - d;

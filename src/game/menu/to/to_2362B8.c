@@ -577,7 +577,7 @@ Task *func_002373D8(s32 cb, s32 *arg1, s32 *arg2, s32 cnt, s32 width, s32 arg5)
 
     if (cnt >= 2) {
         register s32 x4e __asm__("$2") = o->x4E;
-        register s32 s __asm__("$3") = total + 0x60;
+        s32 s = total + 0x60;
         register s32 g __asm__("$3");
         x4e -= s;
         g = x4e / (cnt - 1);

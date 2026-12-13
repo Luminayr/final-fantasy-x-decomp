@@ -47,7 +47,7 @@ void func_00135C80(int i, int (*fn)(int *arg)) {
 s32 AtelExecCallbackQue(s32 i) {
     CbEnt *dst = D_0058CF48[i];
     int n;
-    register CbEnt *p __asm__("$2");
+    CbEnt *p;
     register s32 fn_val __asm__("$3");
 
     if (dst->fn != 0) {
@@ -64,7 +64,6 @@ s32 AtelExecCallbackQue(s32 i) {
             D_0058CF48[i][0xF].fn = 0;
         }
         p = D_0058CF48[i];
-        __asm__("" : "+r"(p));
         fn_val = (s32)p->fn;
         __asm__("" : "+r"(fn_val));
         return fn_val == 0;
@@ -92,7 +91,7 @@ char *func_00135DA0(int i) {
 
 /* DEBT(FAKE) */
 s32 func_00135DD0(s32 arg0) {
-    register CbEnt *var_4 __asm__("$4");
+    CbEnt *var_4;
     register s32 var_3 __asm__("$3");
     s32 var_5;
 

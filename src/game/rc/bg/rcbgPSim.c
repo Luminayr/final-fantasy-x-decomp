@@ -207,7 +207,7 @@ void func_00197E10(void *arg0, void *arg1)
     for (i = 0; i < n_edges; i++) {
         if (dup[i] == 0) {
             register int a __asm__("$3") = edges[i].a;
-            register int b __asm__("$5") = edges[i].b;
+            int b = edges[i].b;
             register Vec4 *pa __asm__("$4") = &pos[a];
             register Vec4 *pb __asm__("$2") = &pos[b];
             dst->a = a;
@@ -284,7 +284,7 @@ void rcbgPSimAddNail(void *arg0, int which, s32 *indices, int count)
     {
         R2Vec4 *dst = *(R2Vec4 **)(nail + 0x24);
         for (j = 0; j < count; j++) {
-            register u32 p __asm__("$2") = (indices[j] << 4) + pos;
+            u32 p = (indices[j] << 4) + pos;
             float *c = center;
             VU0_LQC2(31, 0, p);
             VU0_LQC2(30, 0, c);
@@ -336,7 +336,6 @@ void rcbgPSimAddGravity(R2Obj18 *o, float *g)
     func_0018F5E8(D_0056DAD0, (double)g[0], (double)g[1], (double)g[2]);
     p = rcfxGravityNew();
     dst = (u8 *)p + 0x20;
-    __asm__("" : "+r"(dst));
     VU0_LQC2(31, 0, g);
     VU0_SQC2(31, 0, dst);
     rcfxParticleAddForce(o->f18, p);

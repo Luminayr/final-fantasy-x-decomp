@@ -146,7 +146,7 @@ void Sg_AccSetAlpha(int a, int b)
     if (b != 0) {
         s16 a16 = a;
         s32 diff;
-        register s32 var_lo __asm__("$2");
+        s32 var_lo;
 
         s->h8 = a;
         diff = s->h6 - a16;

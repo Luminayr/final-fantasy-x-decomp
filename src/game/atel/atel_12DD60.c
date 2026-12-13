@@ -534,7 +534,6 @@ s32 func_0012EF10(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     s32 _m1;
     _r = MsPayGIL(-AtelPopStackInteger(arg0, arg2));
     _m1 = -1;
-    __asm__("" : "+r"(_m1));
     return _m1 < _r;
 }
 
@@ -543,7 +542,6 @@ s32 func_0012EF40(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     s32 _m1;
     _r = MsPayGIL(AtelPopStackInteger(arg0, arg2));
     _m1 = -1;
-    __asm__("" : "+r"(_m1));
     return _m1 < _r;
 }
 

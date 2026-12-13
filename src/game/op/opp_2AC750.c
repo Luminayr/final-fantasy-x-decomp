@@ -1298,8 +1298,8 @@ int func_002B2F30(int, int, u8, u8);
 
 void func_002AD890(AnimCtx *o, void *b)
 {
-    register u8 *t __asm__("$3") = (u8 *)o->p220; /* DEBT(REG): t in $3 holds the source vector address. */
-    register unsigned int limit __asm__("$2"); /* DEBT(REG): limit in $2 holds the limit transferred to the vector-unit control register. */
+    u8 *t = (u8 *)o->p220;
+    unsigned int limit;
     register int rgba __asm__("$6"); /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
 
     VU0_LQC2(31, 0x40, t);
@@ -2027,7 +2027,7 @@ u8 *func_002AE238(AnimCtx *o, int b, u8 *p)
     register int v __asm__("$8") = o->h21A >> 8;
     register int out __asm__("$9");
 
-    register u32 one __asm__("$3"); /* DEBT(REG): one in $3 holds the constants transferred to the VU random calculation. */
+    u32 one;
     register u32 seedOffset __asm__("$5"); /* DEBT(REG): seedOffset in $5 holds the constants transferred to the VU random calculation. */
 
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v) : "$2", "$4");

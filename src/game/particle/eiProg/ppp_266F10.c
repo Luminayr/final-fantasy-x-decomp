@@ -253,12 +253,12 @@ void _pppAllFreePObject(Slot80 *s)
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void pppSetMatrix(void *arg0) {
-    register u8 *s0 __asm__("$16");
-    register u8 *s1 __asm__("$17");
-    register u8 *v0 __asm__("$2");
-    register u8 *v1 __asm__("$3");
+    u8 *s0;
+    u8 *s1;
+    u8 *v0;
+    u8 *v1;
     register float f1 __asm__("$f1");
-    register float f0 __asm__("$f0");
+    float f0;
 
     s0 = (u8 *)&D_006A3930;
     s1 = (u8 *)arg0;
@@ -336,7 +336,7 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     u32 *p34;
     u32 *p38;
     s32 cnt;
-    register PppPartNode *node __asm__("$4");
+    PppPartNode *node;
     PppClsSlot *slot;
     u8 idx;
 

@@ -18,12 +18,12 @@ s32 func_00126D68(Actor *a, void *op, ScriptCtx *ctx)
 void _m2c_func_00126DA0_TkCh_Dispose(int v) __asm__("TkCh_Dispose");
 /* DEBT(FAKE) */
 s32 func_00126DA0(Actor *a, void *op, ScriptCtx *ctx) {
-    register s32 _cond __asm__("$3");
+    s32 _cond;
     s32 temp_20;
     s32 var_17;
     s32 var_6;
     u16 temp_5;
-    register u8 temp_3 __asm__("$3");
+    u8 temp_3;
 
     temp_20 = AtelPopStackInteger(a, ctx);
     temp_3 = a->stateAA;

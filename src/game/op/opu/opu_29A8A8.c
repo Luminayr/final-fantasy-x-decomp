@@ -860,7 +860,7 @@ int Sg_MemGetMaxFree(int a);
 
 u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
 {
-    register ScriptSub *sub __asm__("$17") = th->sub;
+    ScriptSub *sub = th->sub;
     SlotEntry *e = &owu_eff_status[sub->h14];
     s16 inv = th->flags & 0x800;
     ResEntry *re;
@@ -1108,7 +1108,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     case 3:
         if (D_007649A0 != 0) {
-            register u8 cid __asm__("$5") = *(u8 *)(pc + 1);
+            u8 cid = *(u8 *)(pc + 1);
             if (owu_chr_hd[cid] == 0) {
                 int i = opus_get_chr_status_index(opd_target_handle_by_index(0), 0, 0);
                 register u8 v __asm__("$5") = owu_chr_status[i].hE;
@@ -1127,7 +1127,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 5: {
-        register int idx __asm__("$4");
+        int idx;
         id = pc[1];
         idx = opus_get_chr_status_index_by_chrno(id);
         if (idx >= 0) {
@@ -1161,7 +1161,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         if (w == 0) {
             pc = SCRIPT_JUMP(pc);
         } else {
-            register int idx __asm__("$4") = opus_get_chr_status_index((Chr *)w, 0, 0);
+            int idx = opus_get_chr_status_index((Chr *)w, 0, 0);
             if (idx >= 0) {
                 register int off __asm__("$4") = idx << 5;
                 register ResEntry *re __asm__("$2") = (ResEntry *)((u8 *)owu_chr_status + off);
@@ -1301,13 +1301,12 @@ int func_001A6828(int cam);
 
 u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
 {
-    register ScriptThread *th __asm__("$17") = arg0;
+    ScriptThread *th = arg0;
     ScriptSub *sub = th->sub;
     int sw = th->flags >> 12;
     int cam = *(int *)((u8 *)th + 0x35C);
     s16 s1;
 
-    __asm__ volatile("" : "+r"(pc));
     s1 = (s16)pc[1];
     switch (sw) {
     case 0:
@@ -1789,7 +1788,7 @@ void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
     u8 *pkt = (u8 *)th;
 
     {
-        register u64 tag0 __asm__("$13") = 0x70000009ULL;
+        u64 tag0 = 0x70000009ULL;
         *(u64 *)(pkt + 0x00) = tag0;
     }
     *(u64 *)(pkt + 0x10) = 0x800B400000008001ULL;
@@ -1807,14 +1806,13 @@ void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
     *(u_long128 *)(pkt + 0x70) = (u_long128)0x000000003F8000003F8000003F800000;
     *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
-        register u_long128 *gs __asm__("$5") = (u_long128 *)&D_006F2CE0;
+        u_long128 *gs = (u_long128 *)&D_006F2CE0;
         *(u_long128 *)(pkt + 0x90) = gs[7];
     }
     func_002DA610(0, 0);
     {
         void *ch = D_003F395C;
         u32 mask = 0x80000000U;
-        __asm__("" : "+r"(mask));
         func_002DBA28(ch, (u32)pkt - mask);
     }
     func_002DA610(0, 0);

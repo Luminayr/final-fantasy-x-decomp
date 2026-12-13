@@ -44,10 +44,10 @@ extern s32 D_003236E0[];
 
 int TOIntToMes(int val, u8 *dst_arg, int width_arg, int mode_arg)
 {
-    register int width __asm__("$19") = width_arg;
-    register u8 *dst __asm__("$17") = dst_arg;
-    register int mode __asm__("$22") = mode_arg;
-    register int len __asm__("$16");
+    int width = width_arg;
+    u8 *dst = dst_arg;
+    int mode = mode_arg;
+    int len;
     char buf[16];
     int i;
 
@@ -59,10 +59,9 @@ int TOIntToMes(int val, u8 *dst_arg, int width_arg, int mode_arg)
         if (len > width) {
             register int off __asm__("$3") = width << 2;
             register int div __asm__("$3") = *(s32 *)((u8 *)D_003236E0 + off);
-            register int rem __asm__("$2");
+            int rem;
             __asm__("" : "+r"(mode));
             rem = val % div;
-            __asm__("" : "+r"(rem));
             val = rem;
             func_002F0008(buf, D_00570350, val);
             len = func_002F0840(buf);
@@ -91,7 +90,7 @@ int TOIntToMes(int val, u8 *dst_arg, int width_arg, int mode_arg)
         }
     }
     if (mode == 1) {
-        register s32 *tp __asm__("$3") = &D_003236E0[width];
+        s32 *tp = &D_003236E0[width];
         register int raw __asm__("$4") = *tp;
         register int max __asm__("$3") = raw - 1;
         val = val > max ? max : val < 0 ? 0 : val;

@@ -789,7 +789,6 @@ int MsLimitStatusProcess(int a, BtlChr *c, int b) {
 
     if (b < 0) {
         force = 1;
-        __asm__("" : "+r"(c));
         b = c->f300;
     } else {
         c->f300 = b;

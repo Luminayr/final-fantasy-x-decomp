@@ -734,7 +734,7 @@ void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_19_2;
     u8 temp_16;
     BtlCmdRec *cmd;
-    register s32 v0 __asm__("$2");
+    s32 v0;
     register s32 a0 __asm__("$4");
 
     v0 = _m2c_func_001EBF18_AtelPopStackInteger(arg0, arg2);

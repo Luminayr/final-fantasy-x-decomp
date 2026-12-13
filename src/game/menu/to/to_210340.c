@@ -1009,7 +1009,7 @@ s32 func_002123B8(void *arg0) {
     s16 temp_2;
     s16 temp_5;
     register s32 temp_7 __asm__("$7");
-    register s32 rem __asm__("$8");
+    s32 rem;
     register s32 h40 __asm__("$6");
     s32 h70;
     s32 h72;
@@ -1069,7 +1069,7 @@ s32 func_00212578(void *arg0) {
     s16 temp_2;
     s16 temp_2_2;
     register s32 temp_7 __asm__("$7");
-    register s32 rem __asm__("$8");
+    s32 rem;
     register s32 h40 __asm__("$6");
     s32 h70;
     s32 h72;

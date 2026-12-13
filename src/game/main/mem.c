@@ -94,18 +94,17 @@ void func_0011BB08(void *p, u8 *name, s32 line)
 {
     char buf[0x30];
     char linebuf[0x10];
-    register AllocHdr *hdr __asm__("$20") = (AllocHdr *)p - 1;
-    register u8 *rname __asm__("$19") = name;
+    AllocHdr *hdr = (AllocHdr *)p - 1;
+    u8 *rname = name;
     s32 idx = 0;
     char (*table)[0x20] = (char (*)[0x20])0x05FB0000;
 
     if (ffx_debugmode == 0 || p == 0) {
         return;
     }
-    __asm__("" : "+r"(hdr));
     if (rname != 0) {
         register int sep __asm__("$18") = ' ';
-        register int col __asm__("$3") = ':';
+        int col = ':';
 
         __asm__("" : "+r"(sep));
         if (line >= 1) {
@@ -135,9 +134,9 @@ void func_0011BB08(void *p, u8 *name, s32 line)
             table[((MemBlk *)hdr)->name_idx][0x1F] = 0;
             idx = ((u32)hdr->w8 >> 16) & 0x7FF;
         } else {
-            register char *slot __asm__("$16");
-            register int i __asm__("$18");
-            register char *cur __asm__("$5");
+            char *slot;
+            int i;
+            char *cur;
 
             __asm__("" : "+r"(table));
             slot = (char *)table + 0x20;
@@ -412,12 +411,11 @@ void *Sg_MemGet(s32 from_tail, s32 heap_id, s32 kind, s32 size, void *name)
     MemBlk *new_blk;
     u32 aligned_sz;
     s32 rem;
-    register int min_rem __asm__("$23");
+    int min_rem;
 
 retry:
     h = (MemHeap *)&D_005808C8[heap_id];
     min_rem = 0x10;
-    __asm__("" : "+r"(min_rem));
     if (name == 0) {
         name = D_00569B58;
     }
@@ -462,7 +460,7 @@ retry:
         for (;;) {
             MemBlk *end;
             s32 free_sz;
-            register u32 pad __asm__("$5");
+            u32 pad;
 
             while (blk->kind != 0) {
                 blk = blk->end;
@@ -488,8 +486,8 @@ retry:
                 if (pad != 0) {
                     new_blk = (MemBlk *)((u8 *)blk + pad);
                     {
-                        register int sz __asm__("$6") = 0x10;
-                        register int z __asm__("$5") = 0;
+                        int sz = 0x10;
+                        int z = 0;
                         __asm__ volatile("" : "+r"(sz));
                         __asm__ volatile("" : "+r"(z));
                         func_002EF0D0(new_blk, z, sz);
@@ -509,9 +507,9 @@ retry:
                     h->free_min = new_blk;
                 }
                 {
-                    register MemBlk *e __asm__("$2") = blk->end;
-                    register u32 mask __asm__("$3");
-                    register s32 kmask __asm__("$4");
+                    MemBlk *e = blk->end;
+                    u32 mask;
+                    s32 kmask;
                     __asm__ volatile("" : "+r"(e));
                     mask = 0xE7FFFFFFU;
                     __asm__ volatile("" : "+r"(mask));
@@ -559,15 +557,14 @@ not_found:
 alloc_found:
     __asm__ volatile("" : : : "memory");
     {
-        register u32 hid __asm__("$7") = heap_id & 3;
+        u32 hid = heap_id & 3;
         register s32 f __asm__("$5") = (s32)((R0Blk *)blk)->flags;
         register s32 km __asm__("$3") = -16;
-        register u32 pc __asm__("$4");
-        register u32 k __asm__("$6");
-        register u32 v1 __asm__("$3");
+        u32 pc;
+        u32 k;
+        u32 v1;
         f &= km;
         pc = D_00580910;
-        __asm__("" : "+r"(f));
         __asm__ volatile("" : "+r"(pc));
         k = kind & 0xF;
         pc &= 0x3FFFFFU;
@@ -581,9 +578,7 @@ alloc_found:
             register u32 hs __asm__("$6");
             register u32 cmask __asm__("$4");
             v1 &= 0xE7FFFFFFU;
-            __asm__ volatile("" : "+r"(v1));
             hs = hid << 27;
-            __asm__ volatile("" : "+r"(hs));
             cmask = 0xFBFF0000U;
             __asm__ volatile("" : "+r"(cmask));
             v1 |= hs;
@@ -615,7 +610,6 @@ s32 func_0011C6E0(s32 a, s32 b, s32 c, s32 d) {
     if (c == 0) {
         return Sg_MemGet(0, a, 0xE, d, 0);
     }
-    __asm__ volatile("" : : : "memory");
     hdr = (R0Blk *)c - 1;
     d += 0xF;
     aligned_sz = d & 0xFFFFFFF0;

@@ -6,15 +6,14 @@ void *func_002EEDA8(const void *src, int value, int size)
 {
     const u8 *p = src;
     unsigned int n = (unsigned int)size;
-    register unsigned long ch __asm__("$5") = (u8)value; /* DEBT(REG): ch in $5 holds the unsigned needle used by the bounded byte search. */
+    unsigned long ch = (u8)value;
 
     if (n >= 16 && !((u32)p & 15)) {
-        register const u_long128 *cursor __asm__("$7") = (const u_long128 *)p; /* DEBT(REG): cursor in $7 holds the advancing scan address. */
+        const u_long128 *cursor = (const u_long128 *)p;
         register unsigned long pair __asm__("$10"), signBits __asm__("$3"), ones __asm__("$4"); /* DEBT(REG): pair in $10 holds the partially replicated search byte used to build the packed needle and signBits in $3 holds the repeated 0x80 mask selecting each byte's borrow bit and ones in $4 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
         register unsigned long initial __asm__("$2"), shifted __asm__("$3"); /* DEBT(REG): initial in $2 holds the repeated 0x01 subtraction constant before it is moved into the packed-byte test and shifted in $3 holds the partially replicated search byte used to build the packed needle. */
         register u_long128 half __asm__("$8"), pattern __asm__("$9"), signs __asm__("$8"); /* DEBT(REG): half in $8 holds the partially replicated search byte used to build the packed needle and pattern in $9 holds the search byte repeated across all quadword lanes and signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
 
-        __asm__("" : "+r"(cursor)); /* DEBT(ORDER): Keep cursor live here before the update of shifted. */
         shifted = ch << 8;
         __asm__ volatile("" : "+r"(shifted)); /* DEBT(ORDER): Keep shifted live here before the update of initial. */
         initial = 0x0101010101010101UL;
@@ -27,7 +26,7 @@ void *func_002EEDA8(const void *src, int value, int size)
         ones = initial;
         MMI_OP3V("pcpyld", signs, signBits, signBits);
         do {
-            register u_long128 x __asm__("$2") = *cursor; /* DEBT(REG): x in $2 holds the input XOR needle lanes tested for a zero difference. */
+            u_long128 x = *cursor;
             register u_long128 inverse __asm__("$3"), onePerByte __asm__("$10"); /* DEBT(REG): inverse in $3 holds the complemented input used to discard false byte matches and onePerByte in $10 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
             register unsigned long high __asm__("$3"), any __asm__("$2"); /* DEBT(REG): high in $3 holds the upper doubleword folded into the scalar mask and any in $2 holds the folded mask controlling the transition to the byte scan. */
             unsigned long low;
@@ -66,7 +65,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
     unsigned int n = (unsigned int)size;
 
     if (n >= 16 && !(((u32)a | (u32)b) & 15)) {
-        register int last __asm__("$7"); /* DEBT(REG): last in $7 holds the remaining-length test for the final complete quadword. */
+        int last;
         do {
             register u_long128 differing __asm__("$8"); /* DEBT(REG): differing in $8 holds the difference mask deciding whether scalar comparison must locate the first mismatch. */
             register unsigned long high __asm__("$10"), different __asm__("$9"); /* DEBT(REG): high in $10 holds the upper doubleword folded into the scalar mask and different in $9 holds the difference mask deciding whether scalar comparison must locate the first mismatch. */

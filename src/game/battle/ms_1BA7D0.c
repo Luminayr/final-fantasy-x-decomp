@@ -255,7 +255,7 @@ void *MsGetCTBlist(s32 *out_cnt)
     u8 slw[0x20];
     s32 order_cnt;
     int cost = 3;
-    register int act_id __asm__("$20") = -1; /* DEBT(REG): pin act_id to $s4 */
+    int act_id = -1;
     int i, slot;
     register int ord_idx __asm__("$17"); /* DEBT(REG): pin ord_idx to $s1 */
     register u8 *ord_list __asm__("$18"); /* DEBT(REG): pin ord_list to $s2 */
@@ -290,7 +290,7 @@ void *MsGetCTBlist(s32 *out_cnt)
 
     while (slot < 0x20) {
         if (order_cnt <= 0) {
-            register int min_val __asm__("$18") = -2; /* DEBT(REG): pin min_val to $s2 */
+            int min_val = -2;
             MsOrderInit();
             for (i = 0; i < 0x1F; i++) {
                 if (ctb[i] >= 0) {

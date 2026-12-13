@@ -863,7 +863,7 @@ void func_00115E08(Vec4 *dst, const Vec4 *a, const Vec4 *b)
 
 float func_00115E20(const Vec4 *a, const Vec4 *b)
 {
-    register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    u32 bits;
     float dot;
     VU0_LQC2(4, 0, a);
     VU0_LQC2(5, 0, b);

@@ -76,12 +76,11 @@ void func_002B2F28(u32 id) {
 
 void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3)
 {
-    register u_long128 qcol __asm__("$5");
-    register u64 t10 __asm__("$3") = 0x40A3400000008001ULL;
+    u_long128 qcol;
+    u64 t10 = 0x40A3400000008001ULL;
     register u64 t18 __asm__("$2") = 0x441EULL;
     u_long128 v0, v1;
 
-    __asm__("" : "+r"(t10), "+r"(t18));
     *(u64 *)(p + 0x10) = t10;
     *(u64 *)(p + 0x18) = t18;
     MMI_SQ_ZERO(0x20, p);
@@ -95,7 +94,7 @@ void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3)
     MAKE_XYZ2_9000(v1);
     *(u_long128 *)(p + 0x40) = v0;
     {
-        register u8 *arg0 __asm__("$4") = p;
+        u8 *arg0 = p;
         __asm__ volatile("" : "+r"(arg0));
         *(u_long128 *)(p + 0x50) = v1;
         ((void (*)(void *, s32, s32, s32))func_002B2A80)(arg0, 6, 0x17, 0);
@@ -129,7 +128,7 @@ void func_002B2FF0(s32 col, s32 a1, s32 a2)
     MAKE_XYZ2_9000(v1);
     *(u_long128 *)(p + 0x50) = v0;
     {
-        register s32 z0 __asm__("$4") = 0;
+        s32 z0 = 0;
         __asm__ volatile("" : "+r"(z0));
         *(u_long128 *)(p + 0x60) = v1;
         *(u_long128 *)(p + 0x70) = gs[6];

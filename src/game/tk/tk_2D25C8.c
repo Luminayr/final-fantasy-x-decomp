@@ -236,25 +236,22 @@ extern u16 _m2c_func_002D2C00_D_00561F20[] __asm__("D_00561F20");
 s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     register s32 temp_3_2 __asm__("$3");
     register s32 temp_5 __asm__("$5");
-    register s32 var_10 __asm__("$10");
+    s32 var_10;
     s32 var_12;
     u16 *var_11;
-    register u16 *var_8 __asm__("$8");
-    register u32 temp_3 __asm__("$3");
+    u16 *var_8;
+    u32 temp_3;
     s32 var_9;
     s32 diff;
     register u8 *base __asm__("$3");
-    register u16 *end __asm__("$13");
+    u16 *end;
 
     var_11 = _m2c_func_002D2C00_D_00561F20;
     base = arg0->padA0;
     end = &var_11[4];
-    __asm__("" : "+r"(end));
     var_8 = (u16 *)((arg4 * 8) + (s32)base);
-    __asm__ volatile("" : "+r"(var_8), "+r"(end));
     arg2 &= 0xFFFF;
     arg3 &= 0xFFFF;
-    __asm__("" : "+r"(arg2), "+r"(arg3));
     var_12 = 0;
     do {
         temp_3 = *var_11;
@@ -280,7 +277,7 @@ s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         {
-            register s32 or_v0 __asm__("$2") = var_12 | var_10;
+            s32 or_v0 = var_12 | var_10;
             var_12 = or_v0 & 0xFFFF;
         }
         *var_8 = var_9;
@@ -453,7 +450,7 @@ int func_002D30E0(int port, int slot, int state, u8 *info)
 int func_002D3180(int port, int slot)
 {
     int a;
-    register int b __asm__("$22");
+    int b;
     int n;
     int i;
     int m;
@@ -781,7 +778,6 @@ void func_002D3B88(void) {
 void func_002D3BC0(s32 a, s32 b) {
     u8 *base = D_0078ACC8[a][b].padA0;
     s32 i, j;
-    __asm__("" : "+r"(base));
     for (i = 0; i < 2; i++) {
         s16 *row = (s16 *)((i * 8) + (s32)base);
         for (j = 0; j < 4; j++) {

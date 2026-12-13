@@ -516,7 +516,7 @@ void func_00232560(Task *task, int x, int y, int index, int page)
         func_00226D88(x, y, 0x10);
         func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
         if (entry->b3 != 0xFF) {
-            register int mode __asm__("$7");
+            int mode;
             int type = entry->b2;
 
             mode = 1;

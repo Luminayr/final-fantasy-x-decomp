@@ -1055,7 +1055,7 @@ void func_0028D2F0(ScriptWork *base, void *p_v, ScriptCtx *ctx)
     s32 pos;
     s32 i;
     u32 col1;
-    register u32 col0 __asm__("$6");
+    u32 col0;
     float span;
     float delta[4];
     float cur[4];
@@ -1078,11 +1078,11 @@ void func_0028D2F0(ScriptWork *base, void *p_v, ScriptCtx *ctx)
     }
     buf = (ClutBuf *)func_002B3888(0x420);
     {
-        register u_long128 *src __asm__("$3") = D_00373060;
+        u_long128 *src = D_00373060;
         register u_long128 q __asm__("$2");
-        register u32 idx_off __asm__("$4");
-        register u8 *g __asm__("$3");
-        register ClutTexEntry *e __asm__("$2");
+        u32 idx_off;
+        u8 *g;
+        ClutTexEntry *e;
         float f0;
         u32 idx;
 
@@ -1099,13 +1099,10 @@ void func_0028D2F0(ScriptWork *base, void *p_v, ScriptCtx *ctx)
         pos = (s32)f0;
         __asm__("" : "+r"(msg) : "r"(pos));
         col0 = msg->col0;
-        __asm__("" : "+r"(q) : "r"(col0));
         buf->tbl.q[1] = q;
         __asm__("" : "+r"(col0) : "r"(q), "r"(pos) : "memory");
         g = (u8 *)D_006A3924;
-        __asm__("" : "+r"(g));
         e = (ClutTexEntry *)(*(u8 **)(g + 0x20) + idx_off);
-        __asm__("" : "+r"(e));
         *(u64 *)&tex0 = ((u64)e->hi << 32) | (u64)e->lo;
     }
     if (pos < 0) {

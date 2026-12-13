@@ -166,14 +166,12 @@ s32 AtelGetHyoukaMenuEnable(void) {
     s32 temp_16_3;
     s32 temp_18;
     s32 var_16;
-    register u32 *p __asm__("$3");
+    u32 *p;
     register u32 v __asm__("$2");
 
     temp_18 = _m2c_AtelGetHyoukaMenuEnable_AtelChangeCurrentCtrl(0);
     p = _m2c_AtelGetHyoukaMenuEnable_D_0058E3D8;
-    __asm__("" : "+r"(p));
     v = *p >> 0xC;
-    __asm__("" : "+r"(v));
     temp_16_2 = v & 1;
     temp_16_3 = (_m2c_AtelGetHyoukaMenuEnable_TkGetTGS() != 0) ? 0 : temp_16_2;
     if (_m2c_AtelGetHyoukaMenuEnable_MsBattleCheck() != 0) {
@@ -440,16 +438,16 @@ void AtelEventRegistFootInfo(void *p) {
     s32 *temp_2_3;
     s32 *temp_2_4;
     register s32 temp_20 __asm__("$20");
-    register s32 temp_20_3 __asm__("$20");
-    register s32 temp_20_4 __asm__("$20");
+    s32 temp_20_3;
+    s32 temp_20_4;
     s32 var_16;
     s32 var_16_3;
     s32 var_16_4;
-    register s32 var_18 __asm__("$18");
+    s32 var_18;
     s32 var_18_2;
     s32 var_18_3;
     s32 var_18_4;
-    register s32 var_19 __asm__("$19");
+    s32 var_19;
     s32 var_19_2;
     s32 var_19_3;
     s32 var_19_4;
@@ -891,7 +889,7 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_0014A730(Actor *a, s32 v) {
     Actor *var_16;
-    register s32 var_17 __asm__("$17");
+    s32 var_17;
     register s32 mask __asm__("$18");
 
     if (a->hdr->type == 1) {

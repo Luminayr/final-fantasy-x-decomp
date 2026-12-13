@@ -142,8 +142,8 @@ int func_00281010(KeThDrawArg *a)
         register KeQw *tags __asm__("$4") = D_00373010;
         register KeStrip *s __asm__("$11") = st;
         register u32 f __asm__("$2");
-        register u32 clip __asm__("$3");
-        register s32 stride __asm__("$5");
+        u32 clip;
+        s32 stride;
         register u8 *src __asm__("$7");
         register u8 *pkt __asm__("$8");
         register u_long128 tag __asm__("$9");
@@ -430,9 +430,9 @@ int func_00281010(KeThDrawArg *a)
     void func_00280860(void)
     {
         register KeQw *tags __asm__("$4") = D_00373010;
-        register KeStrip *s __asm__("$10") = st;
+        KeStrip *s = st;
         register u32 f __asm__("$2");
-        register u32 clip __asm__("$3");
+        u32 clip;
         register s32 stride __asm__("$5");
         register s32 n __asm__("$6");
         register u8 *src __asm__("$7");
@@ -750,7 +750,7 @@ int func_00281010(KeThDrawArg *a)
         register KeQw *tags __asm__("$11") = D_00373010;
         register KeStrip *s __asm__("$10");
         register u32 f __asm__("$2");
-        register u32 clip __asm__("$3");
+        u32 clip;
         register u8 *end __asm__("$4");
         register s32 stride __asm__("$5");
         register u8 *src __asm__("$7");
@@ -936,7 +936,7 @@ int func_00281010(KeThDrawArg *a)
     s->pkt = (KeQw *)start;
     s->stride = 0x30;
     {
-        register u32 w __asm__("$2");
+        u32 w;
         register void *tex __asm__("$3");
         register u32 *scl __asm__("$4");
         register u32 *col __asm__("$5");
@@ -2295,7 +2295,6 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     KE_MUL_COL(draw.col, col_src, (u8 *)ppvMng + 0x70);
     {
         register int alpha __asm__("$3") = draw.col[3];
-        __asm__("" : "+r"(alpha));
         if (alpha == 0) {
             return;
         }
@@ -2410,7 +2409,7 @@ void func_002830A0(KeHazeArg *a)
         /* DEBT(REG): the original block names its registers ($a0, $v1, scratch $v0) */
         register void *mtx __asm__("$4") = a->mtx;
         register void *tbl __asm__("$3") = a->tbl;
-        register u64 k __asm__("$2");
+        u64 k;
 
         VU0_LQC2(25, 0x0, buf);
         VU0_LQC2(27, 0x10, buf);
@@ -2478,7 +2477,7 @@ int func_002832F0(void *arg)
     u8 *out = p->out;
     register s32 clip __asm__("$5");
     register s32 rejected __asm__("$4");
-    register s32 flags __asm__("$2");
+    s32 flags;
     /* DEBT(FAKE): $0 as a variable, for the block's hand-written `add $a1, $zero, $zero` */
     register s32 zero __asm__("$0");
 
@@ -2751,8 +2750,8 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
         sub->f24 += ev->f48;
         sub->f2C += ev->f50;
         {
-            register double x __asm__("$2") = (double)(s32)ev->h54;
-            register double d __asm__("$5");
+            double x = (double)(s32)ev->h54;
+            double d;
             __asm__ volatile(".set noat\nlui $1, %hi(D_005743E8)\n.set at");
             __asm__ volatile(".set noat\nld %0, %%lo(D_005743E8)($1)\n.set at" : "=r"(d));
             x = func_002EBC70(x, d);
@@ -3759,16 +3758,16 @@ void func_00285540(char *base, void *p, void *entry, int *out)
     v.y = vx;
     v.x = -vy;
     if (func_002853C0((float *)&v, &ang) != 0) {
-        register double x __asm__("$2") = func_002ED038(ang * 32768.0f);
-        register double d __asm__("$5");
+        double x = func_002ED038(ang * 32768.0f);
+        double d;
         __asm__ volatile(".set noat; lui $1, %%hi(D_005743F8); ld %0, %%lo(D_005743F8)($1); .set at" : "=r"(d));
         rot[2] = func_002EC2A0(func_002EBF18(x, d));
     }
     v.x = func_00282A58(vy * vy + vx * vx);
     v.y = -v.z;
     if (func_002853C0((float *)&v, &ang) != 0) {
-        register double x __asm__("$2") = func_002ED038(ang * 32768.0f);
-        register double d __asm__("$5");
+        double x = func_002ED038(ang * 32768.0f);
+        double d;
         __asm__ volatile(".set noat; lui $1, %%hi(D_00574400); ld %0, %%lo(D_00574400)($1); .set at" : "=r"(d));
         rot[0] = func_002EC2A0(func_002EBF18(x, d));
     }

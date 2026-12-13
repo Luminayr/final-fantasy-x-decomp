@@ -788,9 +788,9 @@ void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
         Sa_CdRead_task(vrec->w1C, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->w28);
     copy_rem:
         {
-            register int rem0 __asm__("$16") = len & 0x7FF;
+            int rem0 = len & 0x7FF;
             register int rem __asm__("$17");
-            register int a2 __asm__("$6");
+            int a2;
             func_002F8660(0);
             __asm__("" : "+r"(rem0));
             rem = rem0;
@@ -1674,7 +1674,7 @@ void func_00165828(char *fmt, va_list ap)
         if (D_00597470[0] == 0) {
             func_001715C0(buf);
         } else {
-            register int matched __asm__("$6") = 0; /* DEBT(REG): matches $a2 for prefix-match flag */
+            int matched = 0;
             int i = 0;
             while (slot[i] != 0) {
                 if (D_00597470[i] == 0) {

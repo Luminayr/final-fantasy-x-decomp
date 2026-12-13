@@ -121,7 +121,7 @@ int func_00242040(void);
 
 void func_00245658(int x, int y, int h, int top, int page, int total)
 {
-    register int rx __asm__("$20") = x;
+    int rx = x;
     register int ry __asm__("$18") = y;
     void *spr = func_00247F48(0x2C, D_003264A0);
     int bar_h = h - 0x18;
@@ -1700,7 +1700,7 @@ GsAdPacket *func_00248B30(GsAdPacket *q, int x, int y, int id, int w, int flag)
 {
     u8 *p;
     GsAdPacket *cur;
-    register u8 *src __asm__("$19") = func_00247F48(id, D_003264A0);
+    u8 *src = func_00247F48(id, D_003264A0);
 
     func_00247F48(id + 1, D_003264A0);
     if (flag == 0) {
@@ -1865,9 +1865,9 @@ GsAdPacket *func_00248ED8(GsAdPacket *q, int n1, int n, u8 *src, int x, int y)
 GsAdPacket *func_00248F98(GsAdPacket *q, int x, int y, int w1, int w2)
 {
     register int rx __asm__("$22") = x;
-    register int ry __asm__("$19") = y;
-    register int rw1 __asm__("$18") = w1;
-    register int rw2 __asm__("$20") = w2;
+    int ry = y;
+    int rw1 = w1;
+    int rw2 = w2;
     u8 *s1 = func_00247F48(0x29, D_003264A0);
     u8 *s2;
     u64 tex;
@@ -1896,7 +1896,7 @@ GsAdPacket *func_00248F98(GsAdPacket *q, int x, int y, int w1, int w2)
     q = (GsAdPacket *)func_00248558(q, rx, ry, 0x2A);
     q = func_00248D50(q, rw2, s2, rx + *(u16 *)(s2 + 0xC), ry);
     {
-        register int t2 __asm__("$5") = rx + 0x10;
+        int t2 = rx + 0x10;
         return (GsAdPacket *)func_00248558(q, t2 + rw2, ry, 0x2B);
     }
 }

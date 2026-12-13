@@ -1066,7 +1066,7 @@ int func_0021F940(int a)
 
 /* DEBT(FAKE) */
 s32 func_0021F960(void) {
-    register s32 temp_2 __asm__("$3");
+    s32 temp_2;
 
     temp_2 = MsCalcWeakLevel();
     if (temp_2 < 3) {

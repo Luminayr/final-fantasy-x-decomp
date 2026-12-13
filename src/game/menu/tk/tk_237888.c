@@ -194,10 +194,9 @@ void func_00237F28(Task *t, int is_buy)
     if (is_buy != 0) {
         cur = func_00237E00(list->ids[t->x48]);
     } else {
-        register int idx __asm__("$3") = t->x48;
-        register u32 ptr __asm__("$2") = 0x1D57300;
+        int idx = t->x48;
+        u32 ptr = 0x1D57300;
         ptr = (u32)(idx * 4) + ptr;
-        __asm__("" : "+r"(ptr));
         cur = (WeaponRec *)MsGetSaveWeapon(*(u16 *)ptr, &buf0);
     }
     if (cur->b5 != 0) {
@@ -252,7 +251,7 @@ int func_002381F0(w)
     WeaponRec *w;
 {
     register int sum __asm__("$18") = 0; /* DEBT(REG): ee-gcc permutes s0/s1/s3/s4 */
-    register int i __asm__("$17") = 0;
+    int i = 0;
     register int empty __asm__("$16") = w->bB;
     int slots = empty;
     int price;
@@ -282,7 +281,7 @@ int func_002382D0(int arg0)
 {
     WeaponRec *w = (WeaponRec *)arg0; /* DEBT(CAST): v5.h declares int */
     register int sum __asm__("$18") = 0; /* DEBT(REG): ee-gcc permutes s0/s1/s3/s4 (same as func_002381F0) */
-    register int i __asm__("$17") = 0;
+    int i = 0;
     register int empty __asm__("$16") = w->bB;
     int slots = empty;
     int price;
@@ -976,7 +975,7 @@ int _tk_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
 void func_00239840(Sub1C *t)
 {
-    register s32 *st_p __asm__("$19") = &t->f1C;
+    s32 *st_p = &t->f1C;
     int st;
 
     func_00220318();
@@ -986,7 +985,7 @@ void func_00239840(Sub1C *t)
 again:
     switch (st) {
         case 0: {
-            register s32 sz2 __asm__("$3");
+            s32 sz2;
             D_00693FE4 = TkCdSize(0x2F, 0);
             D_00693FEC = TkCdSize(0x2F, 2);
             D_00693FE8 = TkCdSize(0x2F, 4);
@@ -1100,7 +1099,7 @@ again:
                 return;
             }
             if (D_00693FD0->b45 != 0) {
-                register u16 *p __asm__("$2") = (u16 *)func_00228220(D_00694080, (s32)_tk_D_0069408C);
+                u16 *p = (u16 *)func_00228220(D_00694080, (s32)_tk_D_0069408C);
                 p += D_00693FD0->x48;
                 if (func_002383F8(func_00237E00(p[1])) != 0) {
                     _tk_SndSepPlaySimple(0x80000001);
@@ -1230,12 +1229,10 @@ again:
             }
             return;
         case 0x1A: {
-            register SysEntry *tbl __asm__("$3") = SYS_TBL;
-            register u32 b __asm__("$4");
+            SysEntry *tbl = SYS_TBL;
+            u32 b;
             tbl = &tbl[D_00693FD4->x48];
-            __asm__("" : "+r"(tbl));
             b = tbl->b3;
-            __asm__("" : "+r"(b));
             if (b == 0) {
                 _tk_SndSepPlaySimple(0x80000003);
                 *st_p = 0x1C;
@@ -1296,7 +1293,7 @@ again:
             s32 buf;
             u16 id;
             int price;
-            register SysEntry *tbl __asm__("$3");
+            SysEntry *tbl;
             _tk_SndSepPlaySimple(0x8000000E);
             tbl = SYS_TBL;
             id = *(u16 *)&tbl[D_00693FD4->x48];

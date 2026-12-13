@@ -426,7 +426,6 @@ void func_00255238(void)
                         {
                             register int decode_state __asm__("$3");
                             D_0030DE34 = 1;
-                            __asm__("" : "+m"(D_0030DE34));
                             D_0057CB80 = req;
                             TkSignalSemaBGThread();
                             decode_state = D_0030DE34;

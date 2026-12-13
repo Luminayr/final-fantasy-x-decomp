@@ -577,7 +577,7 @@ void func_0018C6D8(void *dst_p, void *src_p, int n, float gamma)
     int i;
     float *lut;
 
-    register YiMat48 *p1 __asm__("$17");
+    YiMat48 *p1;
     register YiMat48 *p2 __asm__("$16");
 
     func_002EF0D0(v, 0, 0x10);
@@ -646,13 +646,13 @@ int func_0018C9D0(void *dst_p, void *src_p, int n, float scale)
     int j;
 
     {
-        register void *cp __asm__("$2") = &c;
+        void *cp = &c;
         *(float *)&c = scale;
         VU0_LQC2(12, 0, cp);
     }
     {
         register int cnt __asm__("$2") = n / 4;
-        register int limit __asm__("$15");
+        int limit;
         src = (volatile u32 *)src_p;
         dst = (u32 *)dst_p;
         i = 0;

@@ -596,7 +596,7 @@ void func_00121D20(Chr *chr)
     scale = D_00580B30;
     flag = 0;
     {
-        register float x __asm__("$f1") = cv->f10 * scale;
+        float x = cv->f10 * scale;
         register float y __asm__("$f2") = cv->f14 * scale;
         pos[0] = x;
         pos[1] = y;

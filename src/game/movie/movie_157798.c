@@ -352,7 +352,7 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
     }
 
     if (D_0030D41C == 0) {
-        register u64 tex0 __asm__("$6");
+        u64 tex0;
         register int tw __asm__("$7");
 
         if (!(hist & 0x80)) {
@@ -370,9 +370,9 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
             }
         }
         {
-            register int cond1 __asm__("$3") = (w <= 0x10);
-            register int c1 __asm__("$4");
-            register int cond2 __asm__("$2");
+            int cond1 = (w <= 0x10);
+            int c1;
+            int cond2;
             register int c2 __asm__("$5");
             __asm__ volatile("" : "+r"(cond1));
             c1 = 5;
@@ -381,11 +381,9 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
             cond2 = (w <= 0x20);
             __asm__ volatile("" : "+r"(cond2));
             if (!cond1) tw = c1;
-            __asm__ volatile("" : "+r"(tw));
             c2 = 6;
             if (!cond2) tw = c2;
         }
-        __asm__ volatile("" : "+r"(tw));
         { register int cond __asm__("$3") = (w <= 0x40); register int c __asm__("$4"); __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
         { register int c __asm__("$5") = 8; if (w > 0x80) tw = c; }
         { register int c __asm__("$4") = 9; if (w > 0x100) tw = c; }
@@ -860,7 +858,6 @@ int func_00158FA8(Actor *a, void *op, ScriptCtx *ctx) {
 u8 *_m2c_func_00158FE8_MsGetSaveMenu() __asm__("MsGetSaveMenu");
 void func_00158FE8(void) {
     u64 tmp = *_m2c_func_00158FE8_MsGetSaveMenu();
-    __asm__("" : "+r"(tmp));
     if ((tmp >> 7) != 0) {
         D_0030D3F0 = 1;
     } else {
@@ -926,7 +923,7 @@ extern char D_0056B790[];
 
 void func_00159148(char *a0, char *a1, int arg2)
 {
-    register int a2 __asm__("$22") = arg2;
+    int a2 = arg2;
     S58FE54 *new_var;
     int new_var2;
     s32 s0;
@@ -950,11 +947,11 @@ void func_00159148(char *a0, char *a1, int arg2)
     D_0030D406 = 0;
     s0 = sa_task_buff_size_get(1);
     {
-        register void *t __asm__("$2") = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
+        void *t = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
         void (*f10)(int) = *(void (*volatile *)(int))&((MovCdObj *)&D_0078E498)->f10;
-        register u8 *p68 __asm__("$5");
+        u8 *p68;
         register u8 *p6c __asm__("$3");
-        register u8 *p50 __asm__("$2");
+        u8 *p50;
         __asm__("" : "+r"(f10));
         s0 += 0x1B00000;
         *(void *volatile *)&D_0030D418 = t;
@@ -977,7 +974,7 @@ void func_00159148(char *a0, char *a1, int arg2)
     }
     new_var = D_0058FE54;
     {
-        register int m __asm__("$2") = a2 & 0x12000;
+        int m = a2 & 0x12000;
         ((MovWork58FE54 *)D_0058FE54)->w505C0 |= m;
     }
     ((MovWork58FE54 *)new_var)->b5075F = D_0030D400;
@@ -1005,8 +1002,8 @@ int func_00159368(int unused, int *arg1)
     register MovCdObj *cd __asm__("$18");
     s32 s0;
     u8 *str;
-    register int flags __asm__("$19");
-    register int *a1 __asm__("$17") = arg1;
+    int flags;
+    int *a1 = arg1;
     register int *p __asm__("$19") = a1;
     int i;
     int j;
@@ -1068,7 +1065,7 @@ int func_00159368(int unused, int *arg1)
     if (j != 0) {
         j--;
         if (j > 0 && (u8)buf1[j] != '/' && (u8)buf1[j] != '.') {
-            register u8 *bp __asm__("$3") = (u8 *)buf1;
+            u8 *bp = (u8 *)buf1;
             __asm__("" : "+r"(bp));
             do {
                 j--;
@@ -1161,7 +1158,7 @@ void func_001596C8(int a0, int a1)
         }
         i--;
         if ((u8)buf1[i] != '.') {
-            register u8 *bp __asm__("$4") = (u8 *)buf1;
+            u8 *bp = (u8 *)buf1;
             __asm__("" : "+r"(bp));
             do {
                 i--;
@@ -1343,7 +1340,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
     int size;
     void **task;
     MovWork58FE60 *p;
-    register int one __asm__("$20");
+    int one;
 
     flags = AtelPopStackInteger(a0, a2);
     id = AtelPopStackInteger(a0, a2);
@@ -1375,7 +1372,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
         {
             typedef struct { u8 pad[0x7138]; s32 w7138; } MovOff7138;
             register MovOff7138 *p2 __asm__("$2") = (MovOff7138 *)((u8 *)D_0058FE60 + 0xF0000);
-            register int vv __asm__("$7") = v0;
+            int vv = v0;
             __asm__("" : "+r"(p2) : "r"(keep5));
             p2->w7138 = vv;
         }
@@ -1395,7 +1392,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
         D_0058FE64 = p->wF712C = 0x2F00;
     }
     {
-        register MovWork58FE60 *p3 __asm__("$3") = (MovWork58FE60 *)D_0058FE60;
+        MovWork58FE60 *p3 = (MovWork58FE60 *)D_0058FE60;
         int tmp4;
         *(volatile s32 *)&p3->wF7144 = 0;
         tmp4 = v4;

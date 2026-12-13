@@ -522,7 +522,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         register u32 off __asm__("$5");
         register u32 c68 __asm__("$4");
         register u32 c32 __asm__("$6");
-        register u8 *ep __asm__("$2");
+        u8 *ep;
         total_qwc <<= 4;
         __asm__("" : "+r"(total_qwc), "+r"(c192));
         off = idx * c192;

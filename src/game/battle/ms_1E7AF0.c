@@ -525,8 +525,8 @@ s32 _m2c_MsGetDirDivide_func_002ED038(float) __asm__("func_002ED038");
 s32 MsGetDirDivide(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     float sp0;
     float sp4;
-    register s32 temp_hi __asm__("$4");
-    register s32 cvt __asm__("$2");
+    s32 temp_hi;
+    s32 cvt;
     register s32 cvt1 __asm__("$3");
     register s32 a3_2 __asm__("$5");
 
@@ -677,7 +677,7 @@ s32 func_001E9380(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     float temp_f20;
     register s32 temp_17 __asm__("$17");
     register s32 temp_2 __asm__("$17");
-    register s32 var_18 __asm__("$18");
+    s32 var_18;
     s32 var_2;
 
     var_18 = 0;

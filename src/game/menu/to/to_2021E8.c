@@ -450,7 +450,7 @@ s32 _m2c_func_00202A10_func_00203FC0() __asm__("func_00203FC0");
 s32 func_00202A10(MenuCmd *arg0) {
     register s32 temp_2 __asm__("$2");
     s32 temp_4;
-    register s32 temp_4_2 __asm__("$4");
+    s32 temp_4_2;
     s32 temp_5;
     s32 var_3;
     s32 var_3_2;
@@ -480,7 +480,6 @@ s32 func_00202A10(MenuCmd *arg0) {
     __asm__ volatile("" : "+r"(temp_2), "+r"(var_3_2), "+r"(temp_4_2));
     if (temp_2 >= temp_4_2) {
         var_3_2 = temp_4_2;
-        __asm__ volatile("" : "+r"(var_3_2));
         if (var_3_2 < 0) {
             var_3_2 = 0;
         }
@@ -863,7 +862,7 @@ int _TODrawMessageWaitNamesp(ToWin *win)
         case 1:
             if (line == 0) {
                 if (win->h22 == 1 && win->h24 > 0) {
-                    register u8 *macro __asm__("$5") = D_00323910;
+                    u8 *macro = D_00323910;
                     __asm__("" : "+r"(macro), "+r"(p));
                     TODrawChangeMacro2(win, macro, p);
                 }

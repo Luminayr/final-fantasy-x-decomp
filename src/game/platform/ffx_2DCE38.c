@@ -249,17 +249,11 @@ void func_002DD0C0(void *pa, void *pb)
     register u_long128 t2 __asm__("$8");
     register u_long128 t3 __asm__("$9");
     t0 = b[0];
-    __asm__ volatile("");
     t1 = b[1];
-    __asm__ volatile("");
     t2 = b[2];
-    __asm__ volatile("");
     t3 = b[3];
-    __asm__ volatile("");
     a[0] = t0;
-    __asm__ volatile("");
     a[1] = t1;
-    __asm__ volatile("");
     a[2] = t2;
     __asm__ volatile("");
     a[3] = t3;
@@ -539,10 +533,9 @@ void func_002DD998(void *dst, const void *src, float scale)
 int func_002DD9B0(void *a)
 {
     int r;
-    register u64 k __asm__("$2");
+    u64 k;
     VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
     k = 0x4580000045800000UL;
-    __asm__ volatile("" : : "r"(k));
     VU0_LQC2(7, 0x0, a);
     VU0_QMTC2_NI(6, k);
     VU0_CTC2_NI_ZERO(16);
@@ -560,10 +553,9 @@ int func_002DD9B0(void *a)
 int func_002DD9F8(void *a, void *b, void *c)
 {
     int r;
-    register u64 k __asm__("$2");
+    u64 k;
     VU0_OP("vsub.xyzw $vf4, $vf0, $vf0");
     k = 0x4580000045800000UL;
-    __asm__ volatile("" : : "r"(k));
     VU0_LQC2(6, 0x0, a);
     VU0_LQC2(8, 0x0, b);
     VU0_LQC2(9, 0x0, c);
@@ -587,7 +579,7 @@ int func_002DD9F8(void *a, void *b, void *c)
 int func_002DDA58(const void *lower, const void *upper, const void *matrix, const void *vertices, int count)
 {
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero used by the counted loop branch. */
-    register int flags __asm__("$2"); /* DEBT(REG): flags in $2 holds the vector-unit status word read for the clip test. */
+    int flags;
 
     VU0_LQC2(8, 0, vertices);
     VU0_LQC2(4, 0, matrix);

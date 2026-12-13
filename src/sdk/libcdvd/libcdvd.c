@@ -680,8 +680,7 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
         func_002FA4E0(D_00576D78);
     }
     {
-        register s32 one __asm__("$2") = 1;
-        __asm__("" : "+r"(one));
+        s32 one = 1;
         D_00566414 = one;
         __asm__ volatile("" : : : "memory");
         *(volatile s32 *)&D_005663F0 = one;
@@ -691,7 +690,6 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
         __asm__("" : "+r"(p74c0));
         if (func_002FB4C8(D_00567590, 1, 1, req, sizeof(D_005664C0), 0, 0, func_002E09C8, p74c0) < 0) {
             D_00566414 = 0;
-            __asm__ volatile("" : : : "$2");
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
@@ -721,7 +719,6 @@ int func_002E1BA0(int lbn)
         *(volatile s32 *)&D_005663F0 = 1;
         if (func_002FB4C8(D_00567590, 5, 1, req, 4, 0, 0, func_002E0790, &D_00566414) < 0) {
             D_00566414 = 0;
-            __asm__ volatile("" : : : "$2");
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
@@ -735,7 +732,7 @@ int func_002E1BA0(int lbn)
 s32 func_002E1C70(void) {
     if (func_002E1108() != 6) {
         if (func_002E0F98(0xA) != 0) {
-            register s32 *p414 __asm__("$3");
+            s32 *p414;
             D_00566414 = 5;
             __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
             D_005663F0 = 1;
@@ -743,11 +740,9 @@ s32 func_002E1C70(void) {
                 goto ret1;
             }
             {
-                register s32 r2 __asm__("$2");
-                __asm__ volatile("" : : "r"(r2) : "$3");
+                s32 r2;
             }
             D_00566414 = 0;
-            __asm__ volatile("" : : : "$2");
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
@@ -765,7 +760,7 @@ ret1:
 s32 func_002E1D20(void) {
     if (func_002E1108() != 6) {
         if (func_002E0F98(0xC) != 0) {
-            register s32 *p414 __asm__("$3");
+            s32 *p414;
             D_00566414 = 7;
             __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
             D_005663F0 = 1;
@@ -773,11 +768,9 @@ s32 func_002E1D20(void) {
                 goto ret1;
             }
             {
-                register s32 r2 __asm__("$2");
-                __asm__ volatile("" : : "r"(r2) : "$3");
+                s32 r2;
             }
             D_00566414 = 0;
-            __asm__ volatile("" : : : "$2");
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);

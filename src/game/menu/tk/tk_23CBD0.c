@@ -732,7 +732,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     char unused[0x20];
     char buf[0x10];
     u8 state;
-    register int gray __asm__("$22");
+    int gray;
     u8 *rec;
     int title;
     int x92;
@@ -773,28 +773,23 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     func_001FA6C0(x, y, 0x7A, 0x27, 0x80372D22, 0x80524641);
     x5a = x + 0x5A;
     {
-        register int a0 __asm__("$4") = 0x10F;
-        __asm__("" : "+r"(a0));
+        int a0 = 0x10F;
         TOMkpShapeXY(a0, x, y);
     }
     func_001F0328(x + 0x7A, y, 0x143, 0x27, 0x8048211D, 0x805C393C);
     {
-        register int a0 __asm__("$4") = 0x10C;
-        __asm__("" : "+r"(a0));
+        int a0 = 0x10C;
         TOMkpShapeXY(a0, x + 0x1BD, y);
     }
     _tk_sprintf_d(buf, D_00572CD0, idx + 1);
     {
-        register int a1 __asm__("$5") = x5a;
+        int a1 = x5a;
         int r;
-        __asm__("" : "+r"(a1));
         r = _tk_1F5D08(buf, a1, y + 2, 0x25);
-        __asm__("" : "+r"(x) : "r"(r));
         x5a = x + 0x92;
     }
     {
-        register int a0 __asm__("$4");
-        __asm__("" : "+r"(x5a) : : "$4");
+        int a0;
         a0 = idx;
         x92 = x5a;
         rec = (u8 *)func_0023CE08(a0);
@@ -812,7 +807,6 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     if (state == 1) {
         int y11 = y + 0x11;
         if (func_0020B850() == 0) {
-            __asm__("" : "+r"(x92));
             func_001F3B10(AtelGetSaveDicName(*(u16 *)(rec + 0x18), rec[0x1F]), x92, y11, gray, rec[0x1F]);
         } else {
             func_001F3808(AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
@@ -873,11 +867,10 @@ void func_0023E798(Task *o)
         }
         i = 0;
         {
-            register int d __asm__("$2") = (o->x46 * 0xEC) / 4096;
-            register int c __asm__("$3");
+            int d = (o->x46 * 0xEC) / 4096;
+            int c;
             __asm__ volatile("" : "+r"(d));
             c = 0x5A;
-            __asm__ volatile("" : "+r"(c));
             y = c - d;
         }
         for (; i < 5; i++, y += 0x30) {

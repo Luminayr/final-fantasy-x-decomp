@@ -187,11 +187,11 @@ void _rcbgModelDraw(u8 *o)
         func_0019A840();
     }
     if (*(u32 *)(o + 0x10) & 1) {
-        register u8 *p90 __asm__("$16") = o + 0x90;
-        register int ki __asm__("$4");
-        register float *v0p __asm__("$5");
-        register float *v1p __asm__("$3");
-        register u8 *pA0 __asm__("$2");
+        u8 *p90 = o + 0x90;
+        int ki;
+        float *v0p;
+        float *v1p;
+        u8 *pA0;
         float sc = func_00195688(o);
         v0p = v[0];
         inv = 1.0f / sc;
@@ -202,7 +202,6 @@ void _rcbgModelDraw(u8 *o)
         VU0_SQC2(31, 0, v0p);
         v1p = v[1];
         pA0 = o + 0xA0;
-        __asm__("" : "+r"(v1p), "+r"(pA0));
         VU0_LQC2(31, 0, pA0);
         VU0_QMTC2_NI(30, ki);
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");

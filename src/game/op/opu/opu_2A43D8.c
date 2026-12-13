@@ -65,13 +65,13 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
 {
     register u8 *s0 __asm__("$16") = (u8 *)s2 + 0x300;
     ScriptSub *s3 = s2->sub;
-    register ScriptSub *s1 __asm__("$17") = opus_no_get(s0, s3, (s16)s4[1]);
+    ScriptSub *s1 = opus_no_get(s0, s3, (s16)s4[1]);
     register ScriptSub *a0 __asm__("$4") = opus_no_get(s0, s3, (s16)s4[2]); /* DEBT(REG): a0 in $4 holds the incoming vector address for the initial VU load. */
 
     register u32 flag __asm__("$3"); /* DEBT(REG): flag in $3 holds the branch selector for choosing the vector initialization. */
 
     {
-        register u32 one __asm__("$2"); /* DEBT(REG): one in $2 holds the 1.0f bit pattern for initializing the vector or matrix. */
+        u32 one;
         __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s1), "r"(a0));
         VU0_LQC2(31, 0x90, s1);
         VU0_LQC2(30, 0x90, a0);
@@ -81,7 +81,6 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of flag. */
     }
     flag = s2->flags & 0x400;
-    __asm__ volatile("" : "+r"(flag)); /* DEBT(ORDER): Keep flag live here before the flag test. */
     if (flag) {
         __asm__ volatile("sq $0, 0x10(%0)" : : "r"(s2) : "memory");
         s0 = (u8 *)s2 + 0x40;
@@ -90,7 +89,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         s0 = (u8 *)s2 + 0x40;
         func_002B6278(s0, (u8 *)s3 + 0x90, s2);
         {
-            register u32 one __asm__("$2"); /* DEBT(REG): one in $2 holds the 1.0f bit pattern for initializing the vector or matrix. */
+            u32 one;
             __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s3), "r"(s0));
             VU0_LQC2(31, 0x90, s3);
             VU0_SQC2(31, 0x30, s0);
@@ -874,7 +873,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         break;
     }
     case 8: {
-        register int ang __asm__("$7");
+        int ang;
         u8 *pC0;
         register u8 b __asm__("$3") = sub->bB2;
 
@@ -884,20 +883,19 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         VU0_QMFC2_NI(ang, 31);
         ang &= 0xFFF;
         {
-            register float *sin_tbl __asm__("$4");
+            float *sin_tbl;
             __asm__ volatile("lui %0, %%hi(eff_sin_t)" : "=r"(sin_tbl) : "r"(b));
             b |= 4;
-            __asm__ volatile("" : "+r"(b)); /* DEBT(ORDER): Keep b live here before the store to sub->bB2. */
             __asm__ volatile("addiu %0, %0, %%lo(eff_sin_t)" : "+r"(sin_tbl), "+r"(b));
             sub->bB2 = b;
             f = sin_tbl[ang];
             *(float *)((u8 *)th + 0x0) = (f * *(float *)((u8 *)sub + 0x40) * 0.0625f) / 0.001f;
             {
-                register int tmp_ang __asm__("$3") = ang + 0x400;
+                int tmp_ang = ang + 0x400;
                 ang = tmp_ang & 0xFFF;
             }
             {
-                register int sh __asm__("$2") = ang << 2;
+                int sh = ang << 2;
                 f = *(float *)((u32)sh + (u32)sin_tbl);
             }
         }
@@ -905,17 +903,16 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         *(float *)((u8 *)th + 0x4) = (*(float *)((u8 *)sub + 0x44) * 0.0625f) / 0.001f;
         pC0 = (u8 *)th + 0xC0;
         {
-            register int oidx __asm__("$2") = ((s16)pc[2] << 18) >> 16;
-            register u8 *p0 __asm__("$3");
-            register int i1 __asm__("$6");
-            register int i2 __asm__("$2");
-            register u8 *p1 __asm__("$6");
-            register u8 *p2 __asm__("$2");
+            int oidx = ((s16)pc[2] << 18) >> 16;
+            u8 *p0;
+            int i1;
+            int i2;
+            u8 *p1;
+            u8 *p2;
             register u32 b0 __asm__("$7");
-            register float *fp __asm__("$3");
+            float *fp;
             register float *fp2 __asm__("$2");
 
-            __asm__("" : "+r"(oidx));
             p0 = D_00373688 + oidx;
             i1 = oidx + 1;
             b0 = *p0;
@@ -924,14 +921,11 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             __asm__("" : "+r"(i2) : "r"(p1));
             b0 <<= 2;
             p2 = i2 + D_00373688;
-            __asm__("" : "+r"(p2) : "r"(b0));
             __asm__("" : "+r"(b0) : "r"(p2));
             fp = (float *)(pC0 + b0);
-            __asm__("" : "+r"(fp));
             *fp = *(float *)((u8 *)th + 0x0);
             b0 = *p1 << 2;
             fp = (float *)(pC0 + b0);
-            __asm__("" : "+r"(fp));
             *fp = *(float *)((u8 *)th + 0x4);
             {
                 register u32 b2 __asm__("$6") = *p2;
@@ -960,8 +954,8 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             func_002B56D8((u8 *)th + 0xC0, th, (u8 *)th + 0x70);
             func_002B56D8((u8 *)th + 0xD0, th, (u8 *)th + 0xB0);
             {
-                register u32 fraction __asm__("$2"); /* DEBT(REG): fraction in $2 holds the scale factor bits transferred into the VU bone calculation. */
-                register u32 scale __asm__("$3"); /* DEBT(REG): scale in $3 holds the scale factor bits transferred into the VU bone calculation. */
+                u32 fraction;
+                u32 scale;
                 VU0_LQC2(24, 0xC0, th);
                 VU0_LQC2(25, 0xD0, th);
                 MIPS_MFC1(fraction, f);
@@ -1069,16 +1063,15 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         __asm__ volatile("");
         {
             register void *_a0 __asm__("$4") = slot;
-            register int _t0 __asm__("$8") = *(s8 *)((u8 *)th + 0x21E);
-            register void *_a2 __asm__("$6") = th;
-            register int _a1 __asm__("$5");
-            register void *_a3 __asm__("$7");
-            register float _f12 __asm__("$f12");
+            int _t0 = *(s8 *)((u8 *)th + 0x21E);
+            void *_a2 = th;
+            int _a1;
+            void *_a3;
+            float _f12;
             __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2));
             _a1 = sub->b18;
             _a3 = (u8 *)sub + 0x90;
             _f12 = *(float *)((u8 *)sub + 0x3C);
-            __asm__ volatile("" : "+r"(_a1), "+r"(_a3), "+f"(_f12));
             opus_rt_m_chara(_a0, _a1, _f12, _a2, _a3, _t0);
         }
         loc = opus_local_get(th, sub);
@@ -1133,10 +1126,10 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             }
             m100[0] |= 0x40;
             {
-                register u16 *_t0 __asm__("$8") = pc + 1;
-                register void *_a1 __asm__("$5") = th;
+                u16 *_t0 = pc + 1;
+                void *_a1 = th;
                 register void *_a2 __asm__("$6") = s300;
-                register void *_a0 __asm__("$4") = m100;
+                void *_a0 = m100;
                 __asm__("" : "+r"(_a1) : "r"(_t0));
                 __asm__("" : "+r"(_a2) : "r"(_a1));
                 __asm__("" : "+r"(_a0) : "r"(_a2));
@@ -1155,7 +1148,6 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 __asm__("" : "+f"(fv2) : "r"(pc));
                 ofs = ((int)fv2 << 4) + 0x10;
             }
-            __asm__("" : "+r"(ofs));
             ent = (u32 *)((u8 *)mdc + ofs);
             func_002B56D8(slot, slot, (void *)ent[1]);
             func_002B56D8(mC0, loc, slot);
@@ -1317,7 +1309,6 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             Ch_TextureSetImageBase(chr, -1, -1);
             Ch_TextureSetClutBase(chr, -1, -1);
             n = *(s32 *)((u8 *)sub + 0xA8);
-            __asm__("" : "+r"(n));
             n = (n - 0x1B00000) / 0x100000;
             bit = 1;
             while (n > 0) {
@@ -1327,13 +1318,10 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
                 n--;
             }
             {
-                register u32 ub __asm__("$2") = (u8)bit;
+                u32 ub = (u8)bit;
                 register s32 inv __asm__("$3");
-                __asm__("" : "+r"(ub));
                 ub = (~ub) << 24;
-                __asm__("" : "+r"(ub));
                 inv = (s32)ub >> 24;
-                __asm__("" : "+r"(inv));
                 s6[0x3B] = inv & s6[0x3B];
             }
             ((u8 *)sub)[0xB2] &= ~1;

@@ -76,8 +76,8 @@ extern void TOSetSelectMessageWindow(int, int, int, int);
 extern void _w238_TOOpenMessageWindow(int) __asm__("TOOpenMessageWindow");
 
 int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
-    register Actor *c_a0 __asm__("$4") = a;
-    register ScriptCtx *c_a1 __asm__("$5") = ctx;
+    Actor *c_a0 = a;
+    ScriptCtx *c_a1 = ctx;
     int flags;
     int id;
     MesWin238 *e;

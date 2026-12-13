@@ -184,11 +184,11 @@ void op_oef2_set2_16(char *a) {
 /* DEBT(FAKE): register pins for idx ($v1), off/p ($a0), default off ($v0) */
 void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
 {
-    register u32 idx __asm__("$3") = c & 0xFF;
+    u32 idx = c & 0xFF;
 
     switch (b) {
     case 2: {
-        register u32 off __asm__("$4") = idx << 5;
+        u32 off = idx << 5;
         u8 *p = (u8 *)(base->off[2] + (u32)base) + off;
         if (*(s32 *)(p + 0x10) != 0) {
             return p;
@@ -196,7 +196,7 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
         return 0;
     }
     case 3: {
-        register u32 off __asm__("$4") = idx << 4;
+        u32 off = idx << 4;
         u8 *p = (u8 *)(base->off[3] + (u32)base) + off;
         if (*(u16 *)(p + 2) != 0) {
             return p;
@@ -204,12 +204,10 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
         return 0;
     }
     case 6: {
-        register u32 off __asm__("$5") = idx << 4;
-        register u8 *p __asm__("$4");
+        u32 off = idx << 4;
+        u8 *p;
         register s32 lim __asm__("$2") = 0xFFFFF;
-        __asm__("" : "+r"(off));
         p = (u8 *)(base->off[6] + (u32)base) + off;
-        __asm__("" : "+r"(p), "+r"(lim));
         if (*(s32 *)(p + 8) <= lim) {
             p = 0;
         }
@@ -218,9 +216,7 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
     default: {
         register u32 boff __asm__("$2") = b << 2;
         register u32 off __asm__("$2");
-        __asm__("" : "+r"(boff));
         off = *(u32 *)((u8 *)base + boff);
-        __asm__("" : "+r"(off));
         return ((void **)(off + (u32)base))[idx];
     }
     }
@@ -265,8 +261,8 @@ int op_oef2_obj_a_get(int a, int b, int c)
 /* DEBT(FAKE): register pins for base ($a0), kind ($t0), addr ($a1), ok ($v1) */
 s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
 {
-    register Oef2Hdr *base __asm__("$4") = base_;
-    register s32 kind __asm__("$8") = kind_;
+    Oef2Hdr *base = base_;
+    s32 kind = kind_;
     s32 n;
     s32 ret;
 
@@ -284,11 +280,9 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
         register u32 off2 __asm__("$2") = kind << 1;
         register u8 *p __asm__("$5");
         register s32 n2 __asm__("$2");
-        __asm__("" : "+r"(off2));
         p = (u8 *)base + off2;
         __asm__("" : "+r"(p));
         n2 = *(s16 *)(p + 0x40);
-        __asm__("" : "+r"(n2));
         if (n2 != 0) {
             register s32 ok __asm__("$3") = idx < ((n2 + 3) & 0xFC);
             if (ok) {
@@ -303,10 +297,10 @@ ret0:
     return ret;
 set: {
     register u32 koff __asm__("$2") = kind << 2;
-    register u32 ioff __asm__("$3") = idx << 2;
+    u32 ioff = idx << 2;
     register u8 *ap __asm__("$5") = (u8 *)base + koff;
     register u32 p __asm__("$5");
-    register s32 one __asm__("$2");
+    s32 one;
     __asm__("" : "+r"(ap));
     p = *(u32 *)ap;
     __asm__ volatile("" : "+r"(p));
@@ -314,7 +308,6 @@ set: {
     __asm__ volatile("" : "+r"(one));
     p += (u32)base;
     p += ioff;
-    __asm__("" : "+r"(p));
     *(void **)p = val;
     return one;
 }

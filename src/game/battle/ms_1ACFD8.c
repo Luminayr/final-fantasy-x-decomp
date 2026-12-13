@@ -1245,9 +1245,9 @@ void MsBtlBridgeEvent2Btl(void)
             if (found != 0) {
                 int w;
                 for (w = 0; w < 2; w++) {
-                    register BridgeChr *wp __asm__("$17") = _br_MsGetWeapon(chr_idx, w);
-                    register int wid __asm__("$21") = _br_func_00148D78(i, w);
-                    register void *wh __asm__("$16") = _br_AtelGetEventElemHandleFromID(i, w);
+                    BridgeChr *wp = _br_MsGetWeapon(chr_idx, w);
+                    int wid = _br_func_00148D78(i, w);
+                    void *wh = _br_AtelGetEventElemHandleFromID(i, w);
                     if (wid != 0 && wh != 0) {
                         int ok = 0;
                         int st = _br_func_00148CB0(i, w);
@@ -1307,7 +1307,7 @@ void MsBtlBridgeBtl2Event(void) {
         int bind_id;
         int chr_idx;
         int char_id;
-        register void *handle __asm__("$17");
+        void *handle;
         int link;
         register int pc __asm__("$18");
         int hide;

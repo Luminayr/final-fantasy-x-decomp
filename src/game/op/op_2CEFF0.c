@@ -422,7 +422,7 @@ u16 func_002CF8B8(void *arg0, s32 arg1) {
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 s32 func_002CF8D0(void *arg0, s32 arg1) {
-    register s32 _ret_v0 __asm__("$2");
+    s32 _ret_v0;
     register u16 temp_5 __asm__("$5");
 
     __asm__ volatile("" : : : "memory");
@@ -586,7 +586,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     OpTim2Pic *pic = &tim2->pic;
     u8 *cur = pkt;
     u8 *data;
-    register u8 *clut __asm__("$20");
+    u8 *clut;
     int x;
     int y;
     int bw;
@@ -601,7 +601,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     }
     data = tim2->data;
     {
-        register u32 imgSize __asm__("$3") = pic->imageSize;
+        u32 imgSize = pic->imageSize;
         clut = data + imgSize;
     }
     if (pic->clutSize != 0) {
@@ -664,7 +664,7 @@ int func_002CFE38(void *arg0, int mask, int kind)
     int found;
 
     if (kind == 0) {
-        register int v0_tmp __asm__("$2");
+        int v0_tmp;
         register int v1_tmp __asm__("$3");
         register int a1_tmp __asm__("$5");
         register int a0_tmp __asm__("$4");

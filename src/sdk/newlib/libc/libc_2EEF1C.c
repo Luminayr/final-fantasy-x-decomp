@@ -3,21 +3,20 @@
 
 void *func_002EEF1C(void *dst, const void *source, int count)
 {
-    register void *result __asm__("$8") = dst; /* DEBT(REG): result in $8 holds the original destination address preserved for return as the write cursor advances. */
+    void *result = dst;
     register u8 *bytes __asm__("$3"); /* DEBT(REG): bytes in $3 holds the byte destination cursor for the remainder after aligned copies. */
-    register const u8 *src __asm__("$5") = source; /* DEBT(REG): src in $5 holds the advancing source cursor. */
-    register int remaining __asm__("$6") = count; /* DEBT(REG): remaining in $6 holds the original bound supplied to the bulk and tail paths. */
+    const u8 *src = source;
+    int remaining = count;
 
     int forwardCount;
 
-    __asm__ volatile("" : "+r"(result), "+r"(src), "+r"(remaining)); /* DEBT(ORDER): Keep the original return address and input bounds separate from initialization of the write cursor. */
     bytes = result;
 
     forwardCount = remaining;
     if ((unsigned)forwardCount >= 32 && !(((u32)src | (u32)result) & 15)) {
         register u_long128 *out __asm__("$7") = (u_long128 *)result; /* DEBT(REG): out in $7 holds the quadword output cursor in the paired 32-byte copy. */
         const u_long128 *in = (const u_long128 *)src;
-        register int small __asm__("$4"); /* DEBT(REG): small in $4 holds the exit test for the last paired quadword copy. */
+        int small;
         unsigned long long *out64;
         const unsigned long long *in64;
 
@@ -26,7 +25,6 @@ void *func_002EEF1C(void *dst, const void *source, int count)
             forwardCount -= 32;
             in++;
             small = (unsigned)forwardCount < 32;
-            __asm__("" : "+r"(first), "+r"(small)); /* DEBT(ORDER): Complete the 32-byte loop exit test while the first quadword still awaits its store. */
             *out++ = first;
             {
                 u_long128 second = *in;
@@ -44,7 +42,6 @@ void *func_002EEF1C(void *dst, const void *source, int count)
                 forwardCount -= 8;
                 in64++;
                 done = (unsigned)forwardCount < 8;
-                __asm__("" : "+r"(done) : "r"(in64)); /* DEBT(ORDER): Finish the tail-length test and source advance before storing the copied doubleword. */
                 *out64++ = second;
             } while (!done);
         }
@@ -52,17 +49,15 @@ void *func_002EEF1C(void *dst, const void *source, int count)
         src = (const u8 *)in64;
     }
     {
-        register int end __asm__("$2"); /* DEBT(REG): end in $2 holds the -1 sentinel for the decrementing byte-tail count. */
-        register int repeat __asm__("$4"); /* DEBT(REG): repeat in $4 holds the -1 sentinel for the decrementing byte-tail count. */
+        int end;
+        int repeat;
 
         forwardCount--;
         end = -1;
-        __asm__ volatile("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before the update of repeat. */
         __asm__("" : : "r"(end), "r"(forwardCount)); /* DEBT(ORDER): Materialize both sides of the byte-tail comparison before copying its sentinel. */
         repeat = end;
         __asm__("" : "+r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
         if (forwardCount != end) {
-            __asm__("" : "+r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
             do {
                 u8 value = *src;
                 forwardCount--;
@@ -76,22 +71,21 @@ void *func_002EEF1C(void *dst, const void *source, int count)
 
 void *func_002EEFCC(void *dst, const void *source, int count)
 {
-    register void *result __asm__("$8") = dst; /* DEBT(REG): result in $8 holds the original destination address preserved for return as the write cursor advances. */
+    void *result = dst;
     register u8 *bytes __asm__("$3"); /* DEBT(REG): bytes in $3 holds the byte destination cursor for the remainder after aligned copies. */
-    register const u8 *src __asm__("$5") = source; /* DEBT(REG): src in $5 holds the advancing source cursor. */
-    register int remaining __asm__("$6") = count; /* DEBT(REG): remaining in $6 holds the original bound supplied to the bulk and tail paths. */
+    const u8 *src = source;
+    int remaining = count;
 
     int forwardCount;
 
-    __asm__ volatile("" : "+r"(result), "+r"(src), "+r"(remaining)); /* DEBT(ORDER): Keep the original return address and input bounds separate from initialization of the write cursor. */
     bytes = result;
 
     if ((u32)src < (u32)result) {
         register const u8 *endSrc __asm__("$7") = src + remaining; /* DEBT(REG): endSrc in $7 holds the backward source cursor for the overlapping ranges. */
         register int end __asm__("$2"); /* DEBT(REG): end in $2 holds the -1 sentinel for the decrementing byte-tail count. */
-        register int repeat __asm__("$4"); /* DEBT(REG): repeat in $4 holds the -1 sentinel for the decrementing byte-tail count. */
+        int repeat;
 
-        register int overlap __asm__("$2"); /* DEBT(REG): overlap in $2 holds the test selecting a backward copy when the destination overlaps the source. */
+        int overlap;
         __asm__("" : "+r"(endSrc)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
         overlap = (u32)result < (u32)endSrc;
         if (overlap) {
@@ -122,7 +116,7 @@ void *func_002EEFCC(void *dst, const void *source, int count)
     if ((unsigned)forwardCount >= 32 && !(((u32)src | (u32)bytes) & 15)) {
         register u_long128 *out __asm__("$7") = (u_long128 *)bytes; /* DEBT(REG): out in $7 holds the quadword output cursor in the paired 32-byte copy. */
         const u_long128 *in = (const u_long128 *)src;
-        register int small __asm__("$4"); /* DEBT(REG): small in $4 holds the exit test for the last paired quadword copy. */
+        int small;
         unsigned long long *out64;
         const unsigned long long *in64;
 
@@ -131,7 +125,6 @@ void *func_002EEFCC(void *dst, const void *source, int count)
             forwardCount -= 32;
             in++;
             small = (unsigned)forwardCount < 32;
-            __asm__("" : "+r"(first), "+r"(small)); /* DEBT(ORDER): Complete the 32-byte loop exit test while the first quadword still awaits its store. */
             *out++ = first;
             {
                 u_long128 second = *in;
@@ -149,7 +142,6 @@ void *func_002EEFCC(void *dst, const void *source, int count)
                 forwardCount -= 8;
                 in64++;
                 done = (unsigned)forwardCount < 8;
-                __asm__("" : "+r"(done) : "r"(in64)); /* DEBT(ORDER): Finish the tail-length test and source advance before storing the copied doubleword. */
                 *out64++ = second;
             } while (!done);
         }
@@ -157,17 +149,15 @@ void *func_002EEFCC(void *dst, const void *source, int count)
         src = (const u8 *)in64;
     }
     {
-        register int end __asm__("$2"); /* DEBT(REG): end in $2 holds the -1 sentinel for the decrementing byte-tail count. */
-        register int repeat __asm__("$4"); /* DEBT(REG): repeat in $4 holds the -1 sentinel for the decrementing byte-tail count. */
+        int end;
+        int repeat;
 
         forwardCount--;
         end = -1;
-        __asm__ volatile("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before the update of repeat. */
         __asm__("" : : "r"(end), "r"(forwardCount)); /* DEBT(ORDER): Materialize both sides of the byte-tail comparison before copying its sentinel. */
         repeat = end;
         __asm__("" : "+r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
         if (forwardCount != end) {
-            __asm__("" : "+r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
             do {
                 u8 value = *src;
                 forwardCount--;

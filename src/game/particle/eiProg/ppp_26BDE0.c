@@ -38,7 +38,7 @@ void func_0026BDE0(void *dst, u32 rot) {
 /* DEBT(FAKE) */
 void func_0026BE48(void *dst, u32 rot) {
     float (*m)[4] = dst;
-    register float temp_f3 __asm__("$f3");
+    float temp_f3;
     register float temp_f0 __asm__("$f0");
 
     temp_f0 = EFF_SIN(rot);
@@ -81,8 +81,8 @@ void pppGetRotMatrixXYZ(void *arg0, s32 *arg1) {
     u_long128 sp80[4];
     u_long128 spC0[4];
     register void *s0 __asm__("$16");
-    register s32 *s1 __asm__("$17");
-    register void *s2 __asm__("$18");
+    s32 *s1;
+    void *s2;
 
     s1 = arg1;
     func_0026BEB0(sp0, s1[2]);
@@ -156,8 +156,8 @@ void func_0026C068(void *arg0, s32 *arg1) {
     u_long128 sp80[4];
     u_long128 spC0[4];
     register void *s0 __asm__("$16");
-    register s32 *s1 __asm__("$17");
-    register void *s2 __asm__("$18");
+    s32 *s1;
+    void *s2;
 
     s1 = arg1;
     func_0026BE48(sp0, s1[1]);
@@ -231,8 +231,8 @@ void func_0026C1B8(void *arg0, s32 *arg1) {
     u_long128 sp80[4];
     u_long128 spC0[4];
     register void *s0 __asm__("$16");
-    register s32 *s1 __asm__("$17");
-    register void *s2 __asm__("$18");
+    s32 *s1;
+    void *s2;
 
     s1 = arg1;
     func_0026BDE0(sp0, s1[0]);
@@ -306,8 +306,8 @@ void func_0026C308(void *arg0, s32 *arg1) {
     u_long128 sp80[4];
     u_long128 spC0[4];
     register void *s0 __asm__("$16");
-    register s32 *s1 __asm__("$17");
-    register void *s2 __asm__("$18");
+    s32 *s1;
+    void *s2;
 
     s1 = arg1;
     func_0026BEB0(sp0, s1[2]);
@@ -381,8 +381,8 @@ void func_0026C458(void *arg0, s32 *arg1) {
     u_long128 sp80[4];
     u_long128 spC0[4];
     register void *s0 __asm__("$16");
-    register s32 *s1 __asm__("$17");
-    register void *s2 __asm__("$18");
+    s32 *s1;
+    void *s2;
 
     s1 = arg1;
     func_0026BE48(sp0, s1[1]);
@@ -456,8 +456,8 @@ void func_0026C5A8(void *arg0, s32 *arg1) {
     u_long128 sp80[4];
     u_long128 spC0[4];
     register void *s0 __asm__("$16");
-    register s32 *s1 __asm__("$17");
-    register void *s2 __asm__("$18");
+    s32 *s1;
+    void *s2;
 
     s1 = arg1;
     func_0026BDE0(sp0, s1[0]);
@@ -529,8 +529,8 @@ void func_0026C6F8(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -541,7 +541,6 @@ void func_0026C6F8(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     pppGetRotMatrixXYZ(s3, (s32 *)((u8 *)arg0 + a1));
@@ -564,8 +563,8 @@ void func_0026C7A0(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -576,7 +575,6 @@ void func_0026C7A0(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     func_0026C068(s3, (s32 *)((u8 *)arg0 + a1));
@@ -599,8 +597,8 @@ void func_0026C848(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -611,7 +609,6 @@ void func_0026C848(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     func_0026C308(s3, (s32 *)((u8 *)arg0 + a1));
@@ -634,8 +631,8 @@ void func_0026C8F0(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -646,7 +643,6 @@ void func_0026C8F0(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     func_0026C1B8(s3, (s32 *)((u8 *)arg0 + a1));
@@ -669,8 +665,8 @@ void func_0026C998(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -681,7 +677,6 @@ void func_0026C998(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     func_0026C458(s3, (s32 *)((u8 *)arg0 + a1));
@@ -704,8 +699,8 @@ void func_0026CA40(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -716,7 +711,6 @@ void func_0026CA40(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     func_0026C5A8(s3, (s32 *)((u8 *)arg0 + a1));
@@ -739,11 +733,11 @@ void func_0026CAE8(void *arg0, void *arg1, void *arg2) {
     u_long128 sp0[4];
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
-    register void *s2 __asm__("$18");
-    register s32 *v0 __asm__("$2");
-    register void *v1 __asm__("$3");
-    register void *a0 __asm__("$4");
-    register s32 a1 __asm__("$5");
+    void *s2;
+    s32 *v0;
+    void *v1;
+    void *a0;
+    s32 a1;
 
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
     s1 = v0[2] + 0xA0;
@@ -753,7 +747,6 @@ void func_0026CAE8(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     pppGetRotMatrixXYZ(sp0, (s32 *)((u8 *)arg0 + a1));
@@ -819,8 +812,8 @@ void func_0026CC38(void *arg0, void *arg1, void *arg2) {
     register s32 s0 __asm__("$16");
     register s32 s1 __asm__("$17");
     register void *s3 __asm__("$19");
-    register s32 *v0 __asm__("$2");
-    register s32 a1 __asm__("$5");
+    s32 *v0;
+    s32 a1;
 
     s3 = (u8 *)arg0 + 0x10;
     v0 = *(s32 **)((u8 *)arg2 + 0xC);
@@ -831,7 +824,6 @@ void func_0026CC38(void *arg0, void *arg1, void *arg2) {
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s1 = (s32)((u8 *)arg0 + s1);
     a1 += 0xA0;
-    __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     s0 = (s32)((u8 *)arg0 + s0);
     __asm__("" : "+r"(s1), "+r"(s0), "+r"(a1));
     pppGetRotMatrixXYZ(s3, (s32 *)((u8 *)arg0 + a1));
