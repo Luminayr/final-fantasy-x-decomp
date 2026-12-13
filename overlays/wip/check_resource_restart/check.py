@@ -443,7 +443,7 @@ def check_motion_reset(raw, linked, size):
 
 def check_first_animation(raw, linked, size):
     # Controller entry, character setup and the first animation through the next state threshold.
-    for first, end in ((0, 177), (272, 453)):
+    for first, end in ((0, 264), (265, 267), (268, 453)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x17578: 2, 0x18230: 6, 0x12fb8: 4, 0x128b8: 2,

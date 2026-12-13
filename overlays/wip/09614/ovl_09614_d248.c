@@ -431,6 +431,8 @@ retry:
             register Node30 *base __asm__("$18") = &D_01B04DC0[9];
             Node30 *p4fa0 = base + 1;
             Node30 *p4dc0 = base - 9;
+            /* DEBT(REG): Keep the scale in s7 across the rotation call, leaving s4 for p4dc0. */
+            register Node30 *nextScale asm("$23");
             Node30 *p4df0 = base - 8;
             Rot30 *rot = &D_01B051B0;
             ComponentTransformNode *x4 = &D_01B05210[4];
@@ -441,8 +443,9 @@ retry:
             /* DEBT(ORDER): Store the object before the parent so the next vector
              * address is computed before loading the 45.0f Z offset. */
             ((volatile VectorNodeInit *)c)->object = base;
-            ((volatile VectorNodeInit *)&m60.at10.r)->parent = &D_01B00F70;
+            ((VectorNodeInit *)c)->parent = &D_01B00F70;
             func_01B16A10(c);
+            nextScale = p4fa0;
             base->vector[0] = t0->translation[0];
             base->vector[1] = t0->translation[1] + 5.0f;
             base->vector[2] = t0->translation[2] + 45.0f;
@@ -453,11 +456,11 @@ retry:
             rot->w20 = -0x1800;
             rot->w24 = 0;
             rot->w28 = 0;
-            ((VectorNodeInit *)&m60.at10.r)->object = p4fa0;
+            ((VectorNodeInit *)&m60.at10.r)->object = nextScale;
             ((VectorNodeInit *)c)->parent = &D_01B00F70;
             func_01B16A10(c);
             m60.at10.r.link.rotation = rot;
-            m60.at10.r.link.scale = p4fa0;
+            m60.at10.r.link.scale = nextScale;
             m60.at10.r.link.object = x4;
             c->link.parent = &D_01B00F70;
             m60.at10.r.link.position = base;
