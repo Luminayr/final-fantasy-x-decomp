@@ -135,6 +135,9 @@ if __name__ == '__main__':
     # Z rotation store through slots 2 and 4 and the following position copy.
     start = ENTRY - BASE + 866 * 4
     assert orig[start:start + 84 * 4] in linked
+    # Trail position argument through the reload of position 6 after initialization.
+    start = ENTRY - BASE + 970 * 4
+    assert orig[start:start + 8 * 4] in linked
     # Rotation initialization through the quarter-turn store and scale address load.
     start = ENTRY - BASE + 985 * 4
     assert orig[start:start + 8 * 4] in linked

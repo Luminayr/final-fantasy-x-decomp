@@ -952,20 +952,23 @@ retry:
             func_002DD0B0(p4650->position, p5210->matrix[3]);
             {
                 ComponentTransformNode *baseNode = p5210;
-                /* DEBT(REG): Prepare the fade object in a1 before setting the opacity. */
-                register u8 *fade asm("$5") = p44f0;
                 /* DEBT(REG): Keep the parent in a2 until the call delay slot. */
                 register P6Node *parent asm("$6") = &D_01B00FB0;
 
                 baseNode->position = p4650;
                 /* DEBT(ORDER): Store the transition step before setting the fade object. */
                 *(volatile float *)&p4650->step = 0.35f;
-                ((volatile Msg_w *)&m60)->p0 = fade;
+                ((volatile Msg_w *)&m60)->p0 = p44f0;
                 m->w.w8 = 0xFF;
                 ((Msg_p *)m)->p4 = parent;
             }
             func_01B0F810(m);
-            ((Msg_p *)&m60)->p0 = position;
+            {
+                /* DEBT(REG): Pass the trail position in v0 before reloading it in v1. */
+                register P6Node30 *trailPosition asm("$2") = position;
+                /* DEBT(ORDER): Publish the position before the parent store in the delay slot. */
+                ((volatile Msg_p *)&m60)->p0 = trailPosition;
+            }
             ((Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
             {
