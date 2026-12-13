@@ -735,11 +735,14 @@ retry:
             {
                 /* DEBT(REG): Reload transform 11 in a1 for activation and particle setup. */
                 register ComponentTransformNode *node asm("$5") = &D_01B05210[11];
+                /* DEBT(REG): Keep particle slot 8 in a2 while a1 holds its transform. */
+                register AnimationNode *particle asm("$6") = &D_01B069D0;
                 node->state = 1;
-                m60.particle.object = &D_01B069D0;
-                ((AnimationNodeInit *)&m60)->transform = node;
+                m60.particle.object = particle;
+                /* DEBT(ORDER): Store the transform before the animation program table. */
+                ((volatile AnimationNodeInit *)&m60)->transform = node;
+                ((volatile AnimationNodeInit *)&m60)->resource = D_01B1EB7C;
             }
-            m60.particle.resource = D_01B1EB7C;
             m->particle.index = 10;
             m->particle.parent = &D_01B00FB0;
             m->particle.data = D_01B1EB50;
