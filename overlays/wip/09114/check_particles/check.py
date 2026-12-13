@@ -122,7 +122,10 @@ if __name__ == '__main__':
                   for offset, count in ((0x4f00, 4), (0x5170, 3), (0x4f30, 4))
                   for i in range(count))
     expected_trail = (0, 0, 0x40a00000, one, 0x4000, 0, 0, one, one, one, 0x3f8a3d71)
-    initial = dict.fromkeys(rotation + flags, 0)
+    # Each activation is a byte store. Keep the three surrounding bytes distinct.
+    inactive = (0x12345600, 0xabcdef00, 0x98765400)
+    initial = dict.fromkeys(rotation, 0)
+    initial.update(zip(flags, inactive))
     initial.update(dict.fromkeys(trail, 0xdeadbeef))
     initial.update({BASE + 0x5140: 123, BASE + 0x5148: 456})
     scale = tuple(BASE + 0x4ff0 + i * 4 for i in range(4))
@@ -130,6 +133,7 @@ if __name__ == '__main__':
     slot = BASE + 0x64d0
     start_trail = BASE + 0x1c6b0
     initial[slot + 0xe0] = 0
+    initial[BASE + 0x1eb7c] = 0x851234
     # Exercise both unsigned wraparound and the signed boundary for the half-turn.
     for timer, angle in ((32, 0), (33, 0xffff9000), (34, 0x7fffffff)):
         initial[BASE + 0x5144] = angle
@@ -137,8 +141,14 @@ if __name__ == '__main__':
                     observed_words=rotation + flags + trail + scale + (slot + 0xe0,), initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
-        rotated = (123, (angle + 0x8000) & 0xffffffff, 456, 1, 1, 1)
-        assert retail[-1][:6] == (rotated if timer >= 33 else (0,) * 6)
+        rotated = (123, (angle + 0x8000) & 0xffffffff, 456)
+        assert retail[-1][:3] == (rotated if timer >= 33 else (0,) * 3)
+        assert retail[-1][3:6] == (tuple(word | 1 for word in inactive) if timer >= 33 else inactive)
+        animations = [args for fn, _, args in retail[0] if fn in SIZES]
+        expected_starts = [(BASE + node, BASE + 0xfb0, BASE + transform, 0x851234, BASE + 0x1eb50, index)
+                           for node, transform, index in ((0x63d0, 0x54b0, 6), (0x65d0, 0x59f0, 3),
+                                                          (0x64d0, 0x58a0, 7))]
+        assert animations == (expected_starts if timer >= 33 else [])
         assert retail[-1][6:-5] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
 
         assert retail[-1][-5:-1] == ((one, one, one, 0x3d75c28f) if timer >= 33 else (0,) * 4)
