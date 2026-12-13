@@ -1166,8 +1166,7 @@ retry:
         if (s->timer >= 32) {
             s32 i;
             s32 *ids;
-            /* DEBT(REG): Preserve the message address in s0 across joint and transform calls. */
-            register MsgU *command asm("$16");
+            MsgU *command;
             ComponentTransformNode *p5c90;
             Node30 *p4f40 = &D_01B04DC0[8];
             /* DEBT(REG): The first scale message is passed in a0 before its address is saved in s0. */
@@ -1192,10 +1191,8 @@ retry:
                 ((Msg_w1 *)&m60.h)->w4 = *ids;
                 ((Msg_w1 *)&m60.h)->p0 = p4b90;
                 func_01B12AB0(command);
-                m60.h.link.object = p5c90;
                 (&D_01B04DC0[12 + i])->vector[3] = 1.0f;
-                /* DEBT(ORDER): Keep the object store ahead of the position address setup. */
-                asm("" : "+m"(m60.h.link.object));
+                m60.h.link.object = p5c90;
                 m60.h.link.position = &D_01B04DC0[12 + i];
                 ((TransformLinkMessage *)command)->parent = &D_01B00F70;
                 ((TransformLinkMessage *)command)->source = D_01B00D30;
