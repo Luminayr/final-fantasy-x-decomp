@@ -111,6 +111,9 @@ if __name__ == '__main__':
     # Program 6 for slot 2 through slot 4 and the following position copy.
     start = ENTRY - BASE + 877 * 4
     assert orig[start:start + 73 * 4] in linked
+    # Trail scale and transform stores through the next program table load.
+    start = ENTRY - BASE + 1006 * 4
+    assert orig[start:start + 22 * 4] in linked
     rotation = tuple(BASE + 0x51a0 + i * 4 for i in range(3))
     flags = tuple(BASE + 0x5210 + slot * 0x150 + 0x14c for slot in (2, 6, 5))
     # The trail uses position 6, rotation 1 and scale 7. Seed nonzero values

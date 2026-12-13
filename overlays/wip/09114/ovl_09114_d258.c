@@ -1005,10 +1005,10 @@ retry:
                 ((ComponentTransformInit *)&m60)->position = position;
                 ((ComponentTransformInit *)&m60)->rotation = rot2;
                 ((volatile ComponentTransformInit *)&m60)->scale = trailScale;
-                trailScale->v.x = 1.0f;
                 trailScale->v.y = 1.0f;
-                ((ComponentTransformInit *)&m60)->object = transform;
                 trailScale->v.z = 1.0f;
+                ((ComponentTransformInit *)&m60)->object = transform;
+                trailScale->v.x = 1.0f;
                 ((ComponentTransformInit *)m)->parent = f70;
             }
             func_01B197B8(&m->component);
