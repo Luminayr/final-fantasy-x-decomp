@@ -974,10 +974,11 @@ retry:
                 ((TransformNodeInit *)m)->rotation = D_01B00D00;
                 ((TransformNodeInit *)m)->parent = f70;
                 func_01B1B070(&m->joint);
-                joint->transform.character = (struct Chr *)MsGetWeaponHandle(D_01B00B90, 0);
+                /* DEBT(ORDER): Store the weapon handle before clearing its joint index. */
+                ((volatile JointAttachment *)joint)->transform.character = (struct Chr *)MsGetWeaponHandle(D_01B00B90, 0);
                 ((Msg_p *)m)->p4 = f70;
                 ((Msg_p *)&m60)->p8 = p4650;
-                joint->transform.joint = 0;
+                ((volatile JointAttachment *)joint)->transform.joint = 0;
                 ((Msg_p *)&m60)->p0 = link;
                 ((Msg_p *)&m60)->pC = 0;
                 func_01B11CE0(m);

@@ -132,13 +132,17 @@ if __name__ == '__main__':
     initial.update(dict.fromkeys(scale, 0))
     slot = BASE + 0x64d0
     start_trail = BASE + 0x1c6b0
+    joint_init, link_init = BASE + 0x1b070, BASE + 0x11ce0
+    weapon = (BASE + 0x46b0 + 336, BASE + 0x46b0 + 340)
+    initial.update(dict.fromkeys(weapon, 0xdeadbeef))
     initial[slot + 0xe0] = 0
     initial[BASE + 0x1eb7c] = 0x851234
     # Exercise both unsigned wraparound and the signed boundary for the half-turn.
     for timer, angle in ((32, 0), (33, 0xffff9000), (34, 0x7fffffff)):
         initial[BASE + 0x5144] = angle
-        args = dict(state=52, timer=timer, message_sizes={component: 6, start_trail: 2, **SIZES},
-                    observed_words=rotation + flags + trail + scale + (slot + 0xe0,), initial_words=initial)
+        args = dict(state=52, timer=timer, message_sizes={
+                        component: 6, start_trail: 2, joint_init: 5, link_init: 4, **SIZES},
+                    observed_words=rotation + flags + trail + weapon + scale + (slot + 0xe0,), initial_words=initial)
         retail = trace_state(orig, code_size=8224, **args)
         assert trace_state(ours, code_size=len(linked), **args) == retail
         rotated = (123, (angle + 0x8000) & 0xffffffff, 456)
@@ -149,13 +153,20 @@ if __name__ == '__main__':
                            for node, transform, index in ((0x63d0, 0x54b0, 6), (0x65d0, 0x59f0, 3),
                                                           (0x64d0, 0x58a0, 7))]
         assert animations == (expected_starts if timer >= 33 else [])
-        assert retail[-1][6:-5] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
+        assert retail[-1][6:-7] == (expected_trail if timer >= 33 else (0xdeadbeef,) * len(trail))
 
         assert retail[-1][-5:-1] == ((one, one, one, 0x3d75c28f) if timer >= 33 else (0,) * 4)
         assert retail[-1][-1] == (BASE + 0x9c0 if timer >= 33 else 0)
         trail_links = [args for fn, _, args in retail[0] if fn == component and args[0] == BASE + 0x58a0]
         expected = tuple(BASE + x for x in (0x58a0, 0xf70, 0x5360, 0x4ee0, 0x5150, 0x4f10))
         assert trail_links == ([expected] if timer >= 33 else [])
+        assert retail[-1][-7:-5] == ((0x900000, 0) if timer >= 33 else (0xdeadbeef,) * 2)
+        attachments = [(fn, args) for fn, _, args in retail[0] if fn in (joint_init, link_init)]
+        expected_links = [
+            (joint_init, tuple(BASE + x for x in (0x46b0, 0xf70, 0xca0, 0xd00, 0xcd0))),
+            (link_init, (BASE + 0x4570, BASE + 0xf70, BASE + 0x4650, 0)),
+        ]
+        assert attachments == (expected_links if timer >= 33 else [])
         starts = [args for fn, _, args in retail[0] if fn == start_trail]
         assert starts == ([(slot, 0x21)] if timer >= 33 else [])
 
