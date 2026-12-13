@@ -729,8 +729,7 @@ retry:
                 ComponentTransformNode *xf = &D_01B05210[5];
                 Node30 *p4f10 = pos + 1;
                 ComponentTransformNode *p5360 = xf - 4;
-                /* DEBT(ORDER): Prepare the call argument before storing the trail parent. */
-                ((volatile VectorNodeInit *)command)->object = pos;
+                ((VectorNodeInit *)command)->object = pos;
                 ((VectorNodeInit *)command)->parent = &D_01B00F70;
                 func_01B16A10(command);
                 /* DEBT(ORDER): Write Z, X, Y and W before publishing the rotation node. */
@@ -849,10 +848,7 @@ retry:
                 MsgU *command = &m60.h;
                 /* DEBT(REG): Hold the header in a3 across the parent and source stores. */
                 register struct Oef2Hdr *resource asm("$7") = D_01B00960;
-                /* DEBT(FAKE): Keep this source address separate from the shared
-                 * transform source so state 92 forms the trail address in v0. */
-                extern u8 restartSource[] asm("D_01B00D30");
-                u8 *source = restartSource;
+                u8 *source = D_01B00D30;
                 /* DEBT(REG): Reuse v0 for the parent after loading the header. */
                 register P6Node *parent asm("$2") = &D_01B00F70;
                 /* DEBT(REG): Keep the translation address in a1 through the target store. */
@@ -1171,8 +1167,8 @@ retry:
         }
         func_01B1B360(&mA0);
         /* DEBT(ORDER): Keep both slot addresses live across the message handoff.
-         * Exclude v0 and v1 so slot 7 is reloaded in a0 before the next call. */
-        asm("" : "+m"(mA0) : "r"(p68d0), "r"(p62d0) : "$2", "$3");
+         * Exclude v1 so slot 7 is reloaded in a0 before the next call. */
+        asm("" : "+m"(mA0) : "r"(p68d0), "r"(p62d0) : "$3");
         mA4 = p68d0;
         func_01B1B258(&mA4);
         mA8 = &D_01B061D0[4];
