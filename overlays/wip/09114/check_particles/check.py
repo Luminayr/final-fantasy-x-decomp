@@ -140,8 +140,8 @@ if __name__ == '__main__':
         assert transforms == ([expected] if timer >= 8 else [])
 
     # State 71 attaches transform 10 to slot 7 before the motion starts.
-    start = ENTRY - BASE + 1360 * 4
-    assert orig[start:start + 72] in linked
+    start = ENTRY - BASE + 1353 * 4
+    assert orig[start:start + 100] in linked
     scale = tuple(BASE + 0x50b0 + i * 4 for i in range(4))
     active = BASE + 0x5f30 + 0x14c
     for timer in (53, 54, 55):

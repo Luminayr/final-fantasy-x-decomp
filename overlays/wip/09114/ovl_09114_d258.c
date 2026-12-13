@@ -1118,16 +1118,22 @@ retry:
                 ((ComponentTransformInit *)&m60)->object = p5f30;
                 func_01B197B8(&m->component);
                 {
+                    /* DEBT(REG): Keep the slot 7 program index in v0 for the delay-slot store. */
+                    register int index asm("$2");
                     /* DEBT(REG): Hold the program table in a2 while preparing slot 7. */
                     register AnimationPrograms *programs asm("$6") = D_01B1EB7C;
                     AnimationNode *node = &D_01B061D0[7];
+                    /* DEBT(FAKE): Reserve v0 until the slot address is allocated to a0. */
+                    asm("" : : "r"(p5f30) : "$2");
                     p5f30->state = 1;
-                    m60.particle.object = node;
+                    /* DEBT(ORDER): Publish the slot pointer before the parent store. */
+                    *(AnimationNode *volatile *)&m60.particle.object = node;
                     ((AnimationNodeInit *)m)->parent = &D_01B00FB0;
                     ((AnimationNodeInit *)&m60)->transform = p5f30;
                     ((AnimationNodeInit *)&m60)->resource = programs;
+                    index = 9;
                     ((AnimationNodeInit *)m)->data = D_01B1EB50;
-                    ((AnimationNodeInit *)m)->index = 9;
+                    ((AnimationNodeInit *)m)->index = index;
                 }
                 func_01B1C790(&m->particle);
             }
