@@ -339,7 +339,7 @@ loop_1:
                     }
                     {
                         float f0 = *(float *)(p12A0 + 0x24);
-                        register void *a0 __asm__("$4");
+                        void *a0;
                         float f1;
                         a0 = p8;
                         f1 = 10.0f;

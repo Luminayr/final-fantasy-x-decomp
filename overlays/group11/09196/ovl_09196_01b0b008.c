@@ -56,8 +56,8 @@ void func_01B0A8D8(Arg3E28 *a)
             o->widx = end;
         }
     } else {
-        register u32 tmp1 __asm__("$4") = cap - widx;
-        register u32 bs2 __asm__("$3") = o->base;
+        u32 tmp1 = cap - widx;
+        u32 bs2 = o->base;
         a->out_n1 = tmp1;
         a->out_p2 = bs2;
         a->out_n2 = o->cap - tmp1;

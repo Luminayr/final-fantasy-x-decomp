@@ -143,8 +143,8 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B05900(q);
 
             {
-                register float c128 __asm__("$f0") = 128.0f;
-                register float c0 __asm__("$f1") = 0.0f;
+                float c128 = 128.0f;
+                float c0 = 0.0f;
                 register float t __asm__("$f2");
                 int one = 1;
                 register void *a0_arg __asm__("$4");

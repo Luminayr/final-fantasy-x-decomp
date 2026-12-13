@@ -129,7 +129,7 @@ void ovl_09190_1ee8(OvlTask *task)
             func_01B03148(sp00);
             if (sp00[1] != 0) {
                 u8 *p = *(u8 **)((u8 *)sp00[0] + 0x30);
-                register u8 *s060 __asm__("$17") = st->s060;
+                u8 *s060 = st->s060;
                 u8 *pa98 = D_01B00A98;
                 OvlArgs28 *a = &args;
 
@@ -145,7 +145,6 @@ void ovl_09190_1ee8(OvlTask *task)
                     u8 *s0C0 = st->s0C0;
 
                     func_00282798(&st->s060[0x20], p + (p[0x36] * 0x30 + 0x40));
-                    __asm__("" : "+r"(s060));
                     *(float *)(s060 + 0x20) += 25.0f - (func_001ACED8() - 0.99f) * 50.0f;
                     {
                         float r = func_001ACED8();

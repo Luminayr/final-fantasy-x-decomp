@@ -10,8 +10,7 @@ extern void yiRenderEnable(int);
 void func_01B0ABA0(P6AttachArg *arg) {
     int color[4];
     P6Node *obj = arg->node;
-    /* DEBT(REG): Keep parent in $9 for the update obj->parent = parent. */
-    register P6Node *parent __asm__("$9") = arg->parent;
+    P6Node *parent = arg->parent;
     char *base = (char *)obj;
     obj->vt = &D_01B050F0;
     obj->mark = 0xff;
@@ -23,8 +22,6 @@ void func_01B0ABA0(P6AttachArg *arg) {
         obj->next = parent;
         obj->prev = parent->last;
         if (parent->last == parent) {
-            /* DEBT(ORDER): Keep parent live across this point. */
-            __asm__("" : "+r"(parent));
             parent->first = obj;
         } else
             parent->last->next = obj;

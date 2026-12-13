@@ -142,8 +142,7 @@ void func_01B027F8(Task *task)
             u8 *obj10E0 = D_01B010E0;
             register u8 *obj1130 = D_01B01130;
             {
-                register u8 *arg __asm__("$4");
-                __asm__("" : "+r"(source) : "r"(obj1520));
+                u8 *arg;
                 arg = obj1520 + 0x30;
                 func_002DD0B0(arg, source + 0x20);
             }

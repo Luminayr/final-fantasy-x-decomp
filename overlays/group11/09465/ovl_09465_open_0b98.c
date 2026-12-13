@@ -38,8 +38,7 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     float rng_k;
     float one_f;
     float sc_v;
-    /* DEBT(REG): Keep vel_p in $18 to avoid a register copy during setup. */
-    register float *vel_p __asm__("$18");
+    float *vel_p;
     int inv_i;
     int t_i;
     float c;

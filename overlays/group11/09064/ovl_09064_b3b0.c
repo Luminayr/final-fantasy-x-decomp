@@ -24,14 +24,14 @@ void func_01B0B3B0(TtPart *p) {
     if (idx == 0) {
         TtCfg *cfg = D_01B004F4;
         int *w10 = cfg->w10;
-        register u8 *env __asm__("$3") = D_01B004F8;
+        u8 *env = D_01B004F8;
         void **slot = &D_006A3924;
         *slot = env;
         func_00267658(p, 0x1000, w10[1], 1);
     } else if (idx == 1) {
         TtCfg *cfg = D_01B004F4;
         int *w10 = cfg->w10;
-        register u8 *env __asm__("$3") = D_01B004F8;
+        u8 *env = D_01B004F8;
         void **slot = &D_006A3924;
         *slot = env;
         func_00267658(p, 0x1000, w10[0], 1);

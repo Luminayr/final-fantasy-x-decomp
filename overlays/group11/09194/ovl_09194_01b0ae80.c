@@ -131,7 +131,7 @@ void func_01B0AE80(CtxA770 *s1)
     {
         TrailFrame *tf = trail_frame(&frame);
         if (s1->flag4 & 1) {
-            register NodeA770 *s0 __asm__("$16") = s1->node;
+            NodeA770 *s0 = s1->node;
             s32 hitFlag;
             {
                 Msg120 *msg = &tf->m120;

@@ -178,9 +178,8 @@ void func_01B04BB0(Visitor *visitor)
     }
 
     {
-        register int index __asm__("$4") = 0;
+        int index = 0;
         register DrawFrame *fm __asm__("$29") = &frame;
-        __asm__("" : "+r"(fm) : "r"(index));
         Sg_LightGetColor(index, fm->light_col[0]);
     }
     Sg_LightGetColor(1, draw_frame(&frame)->light_col[1]);

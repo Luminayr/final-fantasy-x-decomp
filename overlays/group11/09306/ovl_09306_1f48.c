@@ -123,7 +123,7 @@ void func_01B01F48(Arg1F48 *a0)
     void *msg34;   /* sp+0x34 */
     void *msg38;   /* sp+0x38 */
     void *msg3C;   /* sp+0x3C */
-    register Obj1F48 *fp __asm__("$30") = a0->p04;
+    Obj1F48 *fp = a0->p04;
     u32 st = fp->state;
     register u32 c12 __asm__("$3") = 12;
 

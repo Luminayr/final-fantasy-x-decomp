@@ -193,7 +193,6 @@ void func_01B0CE38(EffectUpdate *update)
 
 #define R1(x) __asm__("" : : "r"(x)) /* DEBT(FAKE): Repeat empty register uses to reproduce the allocator weighting in this controller. */
 #define R10(x) __asm__("" : : "r"(x), "r"(x), "r"(x), "r"(x), "r"(x), "r"(x), "r"(x), "r"(x), "r"(x), "r"(x)) /* DEBT(FAKE): Repeat empty register uses to reproduce the allocator weighting in this controller. */
-#define R50(x) R10(x); R10(x); R10(x); R10(x); R10(x) /* DEBT(FAKE): Repeat empty register uses to reproduce the allocator weighting in this controller. */
 
     switch (obj->state) {
     case 0:
@@ -233,12 +232,10 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         func_01B0C710(D_01B0B9D8, p8ea0);
-        R50(obj); R50(obj); R50(obj); R50(obj); R50(obj); R50(obj); R50(obj); R50(obj); R50(obj); R50(obj); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
-        R50(p8ea0); R50(p8ea0); R50(p8ea0); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
-        R50(p9560); R50(p9560); R10(p9560); R10(p9560); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
-        R50(p8fe0); R50(p8fe0); R50(p8fe0); R50(p8fe0); R50(p8fe0); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
-        R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
-        __asm__("" : : "g"(p9230b), "g"(sp3)); /* DEBT(ORDER): Preserve scheduling after `R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230); R10(p9230)`. */
+        R10(obj); R1(obj); R1(obj); R1(obj); R1(obj); R1(obj); R1(obj); R1(obj); /* DEBT(FAKE): Weight this pointer during register allocation. */
+        R1(p8ea0); /* DEBT(FAKE): Weight this pointer during register allocation. */
+        R1(p9560); R1(p9560); /* DEBT(FAKE): Weight this pointer during register allocation. */
+        __asm__("" : : "g"(p9230b), "g"(sp3)); /* DEBT(ORDER): Keep p9230b and sp3 live before setting up the next message. */
 
         {
             register u8 *ta1 __asm__("$5") = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
@@ -819,7 +816,7 @@ void func_01B0CE38(EffectUpdate *update)
             ta1 = (u8 *)0x01B00000;
             __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
             m0_152->p[1] = vec_152;
-        R1(vec_152); R1(vec_152); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
+        R1(vec_152); R1(vec_152); /* DEBT(FAKE): Weight this pointer during register allocation. */
             ta1 += 0x7100;
             __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta1 += 0x7100`. */
             f0b = obj->f24;
@@ -998,7 +995,7 @@ void func_01B0CE38(EffectUpdate *update)
             __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
             p9030->p40 = tv0;
             func_002DD0B0((u8 *)p8fe0 + 0x80, ta1);
-            R50(p70c0); R50(p70c0); R50(p70c0); R50(p70c0); R50(p70c0); /* DEBT(FAKE): Artificial uses weight this pointer during register allocation. */
+            R10(p70c0); R10(p70c0); R10(p70c0); R1(p70c0); /* DEBT(FAKE): Weight this pointer during register allocation. */
         }
 
         {

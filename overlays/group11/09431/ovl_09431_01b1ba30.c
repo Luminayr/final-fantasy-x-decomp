@@ -256,7 +256,7 @@ static inline void ba30_start_model(void *drawable_in, void *transform_in)
     ModelMsgBA30 m;
     /* DEBT(REG): every message operand is pinned to the register the original uses
        (link v0, drawable v1, model a1, table a2, transform a3, count t0, anim t1). */
-    register void *drawable __asm__("$3") = drawable_in;
+    void *drawable = drawable_in;
     register void *model __asm__("$5") = D_01B00B28;
     register void *anim __asm__("$9") = D_01B2E0D4;
     register ModelMsgBA30 *link __asm__("$2") = &m;

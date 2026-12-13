@@ -29,11 +29,10 @@ s32 ovl_09088_1418(s8 *out)
 
     if (n_targets >= 2) {
         for (i = 0; i < n_targets; i++) {
-            register Entry10 *src __asm__("$3") = &D_01B006D4[i];
-            register s32 off __asm__("$4") = i * 4;
-            register s32 *dst __asm__("$5") = (s32 *)((u8 *)cnt + off);
+            Entry10 *src = &D_01B006D4[i];
+            s32 off = i * 4;
+            s32 *dst = (s32 *)((u8 *)cnt + off);
             s32 val = src->w0C;
-            __asm__("" : "+r"(src), "+r"(off), "+r"(dst));
             *dst = val;
         }
 

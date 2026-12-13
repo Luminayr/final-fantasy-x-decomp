@@ -158,13 +158,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
 
     {
         u_long128 q3 = t_ce0[3];
-        /* DEBT(REG): Build the GIF header relative to its scratch address in t0. */
-        register u8 *p1100 __asm__("$8") = (u8 *)buf + 0x1100;
+        u8 *p1100 = (u8 *)buf + 0x1100;
         u_long64 tag_lo = 0xB02DC00000000001ULL;
         /* DEBT(REG): Hold the DMA end tag bits apart from its quadword count. */
         register u_long64 tag_hi __asm__("$7") = 0x0412412412EEULL;
         /* DEBT(ORDER): Materialize both halves of the GIF header and its address before copying the template. */
-        __asm__ volatile("" : "+r"(p1100), "+r"(tag_lo), "+r"(tag_hi));
         *(u_long128 *)(p1100 + 0x10) = q3;
         *(u_long64 *)((u8 *)buf + 0x1100) = tag_lo;
         *(u_long64 *)(p1100 + 0x08) = tag_hi;

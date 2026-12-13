@@ -200,7 +200,6 @@ void ovl_09315_01b00c28(void *arg0) {
         {
             float f05 = 0.5f;
             float f10;
-            __asm__ volatile("" : "+f"(f05));
             f10 = 1.0f;
             __asm__ volatile("" : "+r"(b1f00) : "f"(f10));
             s0->p110 = b1f00;

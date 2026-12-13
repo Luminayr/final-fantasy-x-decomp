@@ -73,9 +73,8 @@ void func_01B01CD8(Sub1CD8 *s)
     func_01B02BD8(-1, tmp, 0);
     {
         float dist = func_01B06410(tmp, s->v750);
-        register void *p770 __asm__("$6") = s->v770;
-        register void *p760 __asm__("$5") = s->v760;
-        __asm__("" : "+r"(p770), "+r"(p760));
+        void *p770 = s->v770;
+        void *p760 = s->v760;
         frames = (int)(dist / 3.5f);
         if (frames > 300) {
             frames = 300;

@@ -497,12 +497,11 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
     case 30: {
         u32 ha1 = 0x01B00000;
         float f1 = 1.0f;
-        register Data6A0 *p6a0 __asm__("$3");
+        Data6A0 *p6a0;
         s32 st31;
         __asm__ volatile("" : "+r"(ha1), "+f"(f1));
         p6a0 = (Data6A0 *)(ha1 + 0x06A0);
         st31 = 31;
-        __asm__ volatile("" : "+r"(p6a0), "+r"(st31));
         obj->f1C = (float)p6a0->b03;
         obj->f20 = (float)p6a0->b07;
         obj->f24 = f1;

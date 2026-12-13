@@ -31,14 +31,10 @@ void func_01B0B1A0(TransitionCommand *command)
     if (enabled) {
         transition->flags |= 1;
     } else {
-        /* DEBT(REG): Keep nextStart in $7 for the VU0_LQC2 operands. */
-        register float *nextStart __asm__("$7") = transition->start2;
-        /* DEBT(REG): Keep delta in $6 for the VU0_KE_SUB_XYZW operands. */
-        register float *delta __asm__("$6") = transition->delta;
-        /* DEBT(REG): Keep end in $5 for the VU0_KE_SUB_XYZW operands. */
-        register float *end __asm__("$5") = transition->end;
-        /* DEBT(REG): Keep start in $4 for the VU0_KE_SUB_XYZW operands. */
-        register float *start __asm__("$4") = transition->start;
+        float *nextStart = transition->start2;
+        float *delta = transition->delta;
+        float *end = transition->end;
+        float *start = transition->start;
         /* DEBT(REG): Keep nextDelta in $3 for the VU0_SQC2_NR operands. */
         register float *nextDelta __asm__("$3") = transition->delta2;
         /* DEBT(REG): Keep nextEnd in $2 for the VU0_LQC2 operands. */

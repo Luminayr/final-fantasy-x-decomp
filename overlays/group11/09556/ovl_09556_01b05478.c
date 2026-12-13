@@ -100,7 +100,6 @@ state1:
             p0 = m0;
             s08e8 += 0x8E8;
             s06c0 += 0x6C0;
-            __asm__ volatile("" : "+r"(p500), "+r"(p0), "+r"(s08e8), "+r"(s06c0));
             *(void * volatile *)&p0[1] = s08e8;
             *(void * volatile *)&p0[2] = s06c0;
             __asm__ volatile("" : : "m"(p0[2]));
@@ -155,7 +154,7 @@ state1:
                 void *ptr;
                 void *sub180;
                 register void *c7 __asm__("$5");
-                register void **a0r __asm__("$4");
+                void **a0r;
                 ptr = g_ptr_1cdc;
                 *(void * volatile *)&m0[0] = sub4c0;
                 sub180 = o->sub180;
@@ -163,7 +162,6 @@ state1:
                 c7 = (void *)7;
                 *(void * volatile *)&m0[2] = sub180;
                 a0r = p0;
-                __asm__ volatile("" : "+r"(a0r));
                 *(void * volatile *)&m0[3] = ptr;
                 *(void * volatile *)&p0[4] = s1cb0;
                 p0[5] = c7;

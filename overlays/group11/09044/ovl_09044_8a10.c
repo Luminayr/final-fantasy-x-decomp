@@ -55,7 +55,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
         p30 = out->v30;
         do {
             u8 *mesh = ent->mesh;
-            register void *a0_m __asm__("$4") = mat_dst;
+            void *a0_m = mat_dst;
             u32 voff = *(u32 *)(mesh + 8);
             u8 *cur = mesh + 0x20;
             void *a2_m;
@@ -69,7 +69,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 
             a2_m = ent->mtx;
             a1_m = mtx_arg;
-            __asm__ volatile("" : "+r"(a1_m));
             verts = mesh + voff;
             func_002B56D8(a0_m, a1_m, a2_m);
             VU0_LQC2(8, 0x40, buf);
@@ -289,7 +288,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
             i = next_i;
             ent = next_ent;
             {
-                register s32 cmp __asm__("$2") = (i < (s32)cnt_list);
+                s32 cmp = (i < (s32)cnt_list);
                 if (cmp) {
                     continue;
                 }

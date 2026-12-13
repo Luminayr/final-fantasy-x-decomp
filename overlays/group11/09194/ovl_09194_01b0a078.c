@@ -83,9 +83,8 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
         a3 = 0;
         n->f93D = 0;
         n->f93C = 0;
-        __asm__ volatile("" : : "r"(fn0), "r"(a1), "r"(a2), "r"(a3), "r"(t1), "r"(t0), "r"(v1) : "memory");
         {
-            register float f0 __asm__("$f0") = 1.0f;
+            float f0 = 1.0f;
             void *f18;
             f18 = a0->f18;
             n->f924 = t1;

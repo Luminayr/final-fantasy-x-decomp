@@ -191,7 +191,6 @@ again:
             func_01B0CFA0(a0);
         }
         f22 = 0.8f;
-        __asm__ volatile("");
         p2f40->f20 = f20;
         p2f40->f24 = f20;
         p2f40->f28 = f20;
@@ -243,11 +242,9 @@ again:
             {
                 register Word *a0 __asm__("$4") = q;
                 __asm__("" : "+r"(a0));
-                __asm__ volatile("");
                 q[1].p = pA88;
                 __asm__ volatile("");
                 q[2].p = p860;
-                __asm__ volatile("");
                 a[7].p = p4c40;
                 a[8].p = p3220;
                 __asm__ volatile("");
@@ -347,8 +344,8 @@ again:
             float fm065 = -0.065f;
             Obj40 *p4d40;
             void *p3250;
-            register void *p3000 __asm__("$3");
-            register void *p3a60 __asm__("$5");
+            void *p3000;
+            void *p3a60;
             __asm__ volatile("");
             p4d40 = &D_01B04D40_1;
             __asm__ volatile("");
@@ -361,12 +358,10 @@ again:
             p4d40->f3C = f22;
             __asm__ volatile("");
             p3250 = (u8 *)p3250 + 0x3250;
-            __asm__("" : "+r"(p3250));
             p4d40->f38 = fm065;
             __asm__ volatile("");
             p3000 = (u8 *)p3000 + 0x3000;
             p3a60 = (u8 *)p3a60 + 0x3A60;
-            __asm__ volatile("");
             {
                 register Word *a0 __asm__("$4") = a;
                 a[1].p = pA88;
@@ -548,7 +543,6 @@ again:
                     f0b = p4c40->f38;
                     {
                         register Word *a0 __asm__("$4") = a;
-                        __asm__ volatile("");
                         a[3].p = o40;
                         o40->f38 = f0b;
                         a[5].p = o30;
@@ -659,13 +653,11 @@ again:
                     __asm__("" : "+r"(a2));
                     __asm__ volatile("");
                     v0 = (u8 *)idx336;
-                    __asm__("" : "+r"(v0));
                     a0 = a2 + 0x540;
                     o30 = (Obj30 *)(t48 + (u32)a1);
                     a0 = v0 + (u32)a0;
                     __asm__("" : "+r"(a0));
                     a[0].p = o30;
-                    __asm__ volatile("");
                     oE7 = (Obj150 *)a0;
                     __asm__ volatile("" : : : "$22", "$23");
                     func_01B0CFA0(a);
@@ -681,7 +673,7 @@ again:
                     __asm__ volatile("");
                     o30->f20 = f0b;
                     {
-                        register Word *a0 __asm__("$4") = a;
+                        Word *a0 = a;
                         o30->f24 = f20;
                         a[2].p = p4bf0;
                         f0b = work->f2C;
@@ -721,15 +713,13 @@ again:
                     __asm__ volatile("");
                     {
                         register Word *a0 __asm__("$4") = a;
-                        register Obj150 *v1_e7 __asm__("$3");
+                        Obj150 *v1_e7;
                         __asm__ volatile("");
                         f0b = p4d40b->f3C;
                         a[3].p = o40;
                         o40->f3C = f0b;
                         a[4].p = p3250;
-                        __asm__ volatile("");
                         v1_e7 = oE7;
-                        __asm__("" : "+r"(v1_e7));
                         a[5].p = o30;
                         a[0].p = v1_e7;
                         func_01B0E7C0(a0);

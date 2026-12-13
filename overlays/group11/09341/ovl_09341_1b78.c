@@ -485,7 +485,6 @@ again:
         p1 = msg.s1.w1;
         __asm__ volatile("" : "+r"(p1));
         pB80 = pBB0 - 1;
-        __asm__ volatile("" : "+r"(pB80));
         p9b8 += 0x9B8;
         msg.s1.w1[0] = (u32)pB80;
         __asm__ volatile("" : : "m"(msg.s1.w1[0]));

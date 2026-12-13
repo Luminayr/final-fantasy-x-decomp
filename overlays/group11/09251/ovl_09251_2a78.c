@@ -405,7 +405,7 @@ retry:
             Sub1D70 *s6;
             register u8 *s2 __asm__("$18");
             Sub19B0 *s7;
-            register u8 *s3 __asm__("$19");
+            u8 *s3;
 
             {
                 register u32 hs1 __asm__("$17");

@@ -168,7 +168,7 @@ retry:
                 u32 v0 = *(u32 *)(s + 0x88);
                 u32 v1 = 0x46;
                 void *c = *(void **)(s + 0x128);
-                register void *d __asm__("$6") = (void *)0x11;
+                void *d = (void *)0x11;
                 *(volatile u32 *)(s + 0x530) = v0;
                 {
                     Args6 *a0p = p;

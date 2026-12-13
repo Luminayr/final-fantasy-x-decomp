@@ -284,12 +284,11 @@ retry:
         {
             float f44 = 44.0f;
             Ovl09245VecObj *p13E0;
-            register s32 c186 __asm__("$4");
+            s32 c186;
             u8 *p1120;
             float *p13E0_v20;
             p13E0 = &D_01B013E0;
             c186 = 186;
-            __asm__ volatile("" : "+r"(c186));
             p1120 = D_01B01120;
             p13E0_v20 = p13E0->v20;
             st.m5e30.b = c186;

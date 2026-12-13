@@ -56,7 +56,7 @@ void func_01B02F28(void) {
     s1 += 0x30;
     func_01B0AC18(s1, 0x65);
     {
-        register u16 t __asm__("$3") = *(u16 *)(s1 + 0x2C);
+        u16 t = *(u16 *)(s1 + 0x2C);
         u8 *v0 = s2 + 0x3900;
         *(volatile u16 *)(s1 + 0x2C) = t | 3;
         *(volatile float *)(s1 + 0x18) = 1.0f;
@@ -68,8 +68,8 @@ void func_01B02F28(void) {
         *(volatile s32 *)(s1 + 0x24) = 0x7C;
         {
             u8 a2 = 0x80;
-            register u8 a3 __asm__("$7") = 0x40;
-            register u16 v1 __asm__("$3") = 4;
+            u8 a3 = 0x40;
+            u16 v1 = 4;
             v0[0xF0] = a2;
             v0[0xF1] = a2;
             v0[0xF2] = a2;

@@ -59,11 +59,9 @@ void ovl_09524_0ba0(void)
             *(volatile float *)&l->col[1].cur[0] = two;
             {
                 float *a2_ = vp;
-                __asm__ volatile("" : "+r"(a2_) : "r"(a0_));
                 *(volatile float *)&s->cur[2] = two;
                 {
                     int a1_ = 1;
-                    __asm__ volatile("" : "+r"(a1_) : "r"(a2_));
                     *(volatile float *)&s->cur[1] = two;
                     {
                         int a3_ = 5;

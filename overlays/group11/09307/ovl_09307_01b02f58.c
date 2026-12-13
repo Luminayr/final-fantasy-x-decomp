@@ -93,8 +93,8 @@ void func_01B02F58(Task *task)
         Vec30 *p1490;
         u8 *p1170;
         u8 *p10a0;
-        register u8 *p1130 __asm__("$22");
-        register u8 *p1320 __asm__("$19");
+        u8 *p1130;
+        u8 *p1320;
         Word *a0;
         Vec30 *p1400;
         float f20;
@@ -324,7 +324,6 @@ case10_body:
                     packet[4].f = f0;
                     __asm__ volatile("" : : "m"(packet[4].f));
                     packet[5].f = f1;
-                    __asm__ volatile("" : : "m"(packet[5].f));
                     packet[7].f = f0;
                     __asm__ volatile("" : : "m"(packet[7].f));
                     packet[6].f = f0;
@@ -352,7 +351,7 @@ case10_body:
             u8 *p1580;
             u8 *p12D0;
             u8 *p10A0;
-            register u8 *p1C10 __asm__("$21");
+            u8 *p1C10;
             register Word *p12;
             __asm__ volatile("" : "+r"(h16), "+r"(h22));
             p13A0 = (Vec30 *)(h16 + 0x13A0);

@@ -92,8 +92,7 @@ void func_01B01518(State9435_1518 *s1)
         /* DEBT(REG): Keep a0 in $4 to avoid a register copy during setup. */
         register float *a0 __asm__("$4") = v3;
         float one;
-        /* DEBT(REG): Keep a2 in $6 to avoid a register copy during setup. */
-        register float *a2 __asm__("$6");
+        float *a2;
         float *a1;
         __asm__ volatile("" : "+f"(f0), "+r"(a0));
         one = 1.0f;

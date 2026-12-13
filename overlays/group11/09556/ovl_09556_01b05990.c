@@ -359,10 +359,10 @@ retry:
         func_01B0AC28(p1);
 
         {
-            register void *p500 __asm__("$2") = D_01B00500;
+            void *p500 = D_01B00500;
             register u8 *s6c0 __asm__("$3");
             register void *t640 __asm__("$3");
-            register void *tc90 __asm__("$2");
+            void *tc90;
             s6c0 = (u8 *)0x01B00000;
             __asm__("" : "+r"(s6c0) : "r"(p500));
             *(void *volatile *)&p1[1] = s08e8;
@@ -378,8 +378,7 @@ retry:
         }
 
         {
-            register void *tc90 __asm__("$3") = subc90;
-            __asm__("" : "+r"(tc90));
+            void *tc90 = subc90;
             u.m1[1] = 0;
             u.m1[0] = tc90;
             func_01B0F068(p1);
