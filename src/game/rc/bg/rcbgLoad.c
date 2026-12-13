@@ -116,7 +116,7 @@ void rcbgSceneChkSortLayer(S2Table *t) {
             w0 = *(int *)((u8 *)e + 4);
             __asm__ volatile("" : "+r"(w0));
             neg1 = -1;
-            h = *(volatile int *)&e->w8;
+            h = e->w8;
             __asm__ volatile("" : "+r"(h));
             tmp = addr + 63;
             __asm__("" : "+r"(neg1) : "r"(tmp));

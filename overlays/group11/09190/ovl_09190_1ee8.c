@@ -116,7 +116,7 @@ void ovl_09190_1ee8(OvlTask *task)
 
                 sFC0[0x34] |= 0x2C;
                 sFC0[0x54] |= 1;
-                *(volatile int *)&st->frame = 0;
+                st->frame = 0;
                 st->state++;
             }
         }

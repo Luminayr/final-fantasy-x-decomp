@@ -106,7 +106,7 @@ void func_01B01778(Ovl9141Eff *eff)
         *(volatile float *)&eff->f17C = f10;
         p16[2] = p690;
         *(void *volatile *)&m0[7] = eff->b120;
-        *(void *volatile *)&p16[4] = p940;
+        p16[4] = p940;
         *(void *volatile *)&m0[9] = eff->b150;
         *(volatile float *)&eff->f170 = f10;
         *(volatile float *)&eff->f174 = f10;

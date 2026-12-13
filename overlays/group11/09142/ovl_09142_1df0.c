@@ -51,7 +51,7 @@ s32 func_01B01DF0(Obj1DF0 *a0)
     func_00267658(a0, 0x1000, w10[1], 1);
     a0->pos[0] = 0.0f;
     *(volatile float *)&a0->scale[3] = 1.0f;
-    *(volatile float *)&a0->pos[3] = 1.0f;
+    a0->pos[3] = 1.0f;
     {
         void *p = D_01B00B34;
         register s32 one __asm__("$2") = 1;
@@ -59,11 +59,11 @@ s32 func_01B01DF0(Obj1DF0 *a0)
         a0->rot[3] = one;
         __asm__("" : "+r"(a0) : "r"(p));
         *(volatile float *)&a0->scale[2] = sc;
-        *(volatile float *)&a0->scale[0] = sc;
+        a0->scale[0] = sc;
         *(volatile float *)&a0->scale[1] = sc;
-        *(volatile float *)&a0->pos[1] = 0.0f;
+        a0->pos[1] = 0.0f;
         *(volatile float *)&a0->pos[2] = 0.0f;
-        *(volatile s32 *)&a0->rot[0] = 0;
+        a0->rot[0] = 0;
         *(volatile s32 *)&a0->rot[1] = 0;
         *(volatile s32 *)&a0->rot[2] = 0;
         func_001C69C8(p, 5, 1);

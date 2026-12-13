@@ -76,7 +76,7 @@ void func_01B02AF8(void *arg0)
         void *a0m;
         void *a1m;
         __asm__("" : "+r"(c68) : "r"(c128) : "$7");
-        *(volatile u8 *)&draw.b08 = c68;
+        draw.b08 = c68;
         c20 = 20;
         __asm__ volatile("" : "+r"(c20));
         *(volatile u8 *)&draw.b1A = c128;
@@ -90,7 +90,7 @@ void func_01B02AF8(void *arg0)
         *(volatile int *)&draw.w14 = 0;
         a1m = p2;
         *(volatile u8 *)&draw.b18 = c128;
-        *(volatile u8 *)&draw.b19 = c128;
+        draw.b19 = c128;
         *(void * volatile *)&draw.p04 = pkt;
         draw.h0C = 0;
         draw.h0E = 0;

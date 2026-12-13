@@ -80,7 +80,7 @@ void func_01B012C8(void)
 
     {
         float fy = v1.f[1];
-        *(volatile s32 *)&w->wEDC = 0;
+        w->wEDC = 0;
         *(volatile float *)&w->fEC8 = fy;
         *(volatile s32 *)&w->wEC0 = 0;
         *(volatile s32 *)&w->wEC4 = 0;

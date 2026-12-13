@@ -84,11 +84,11 @@ retry:
                         __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q));
                         *(volatile float *)(s + 0x78) = f1;
                         *(volatile float *)(s + 0x7C) = f0;
-                        *(void * volatile *)&q->b = D_01B00BB0;
-                        *(void * volatile *)&arg.u.q.c = c;
-                        *(void * volatile *)&arg.u.q.d = d;
-                        *(void * volatile *)&q->e = e;
-                        *(void * volatile *)&arg.u.q.f = s1;
+                        q->b = D_01B00BB0;
+                        arg.u.q.c = c;
+                        arg.u.q.d = d;
+                        q->e = e;
+                        arg.u.q.f = s1;
                         *(volatile float *)(s + 0x70) = f1;
                         *(volatile float *)(s + 0x74) = f1;
                         arg.u.q.a = s2;

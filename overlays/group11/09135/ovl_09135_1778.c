@@ -111,10 +111,10 @@ void ovl_09135_1778(Ovl9135Eff *eff) {
         void *p940 = g_ovl_dat_0940;
         void **v0;
         __asm__("" : "+f"(f1) : "f"(f0));
-        *(void *volatile *)&m0[4] = p384;
+        m0[4] = p384;
         v0 = m0 + 4;
         __asm__("" : "+r"(p690), "+r"(p940), "+f"(f0) : "r"(v0), "m"(m0[4]));
-        *(volatile float *)&eff->f178 = f0;
+        eff->f178 = f0;
         __asm__("" : "+r"(v0) : "m"(eff->f178));
         {
             void **a0 = v0;

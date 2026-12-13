@@ -123,7 +123,7 @@ void ovl_09123_1408(Ovl9130Eff *eff) {
             *(void *volatile *)&m0[7] = p336;
             v0[4] = pa60;
         }
-        *(void *volatile *)&m0[9] = p288;
+        m0[9] = p288;
         *(volatile float *)&eff->f140 = f0;
         *(volatile float *)&eff->f144 = f0;
         v0[1] = p9d8;

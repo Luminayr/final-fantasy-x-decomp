@@ -95,15 +95,15 @@ inc_state:
                 p1 = m1;
                 __asm__ volatile("" : "+r"(p1));
                 s6c0 += 0x6C0;
-                *(volatile float *)&o->v50[3] = f1;
+                o->v50[3] = f1;
                 {
                     void **a0r = p1;
                     __asm__ volatile("" : "+r"(a0r) : "m"(o->v50[3]));
-                    *(void * volatile *)&p1[1] = g_sym_08e8;
-                    *(void * volatile *)&p1[2] = s6c0;
-                    *(void * volatile *)&m1[3] = sub30;
-                    *(void * volatile *)&m1[4] = ptr500;
-                    *(void * volatile *)&p1[5] = (void *)2;
+                    p1[1] = g_sym_08e8;
+                    p1[2] = s6c0;
+                    m1[3] = sub30;
+                    m1[4] = ptr500;
+                    p1[5] = (void *)2;
                     m1[0] = sub60;
                     func_01B0F0A0(a0r);
                 }

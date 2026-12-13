@@ -212,13 +212,13 @@ static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4
     r3 += 0x0D30;
     r4 = (u32)p;
     __asm__ volatile("" : "+r"(r4));
-    *(void * volatile *)&p->a2 = (void *)r3;
+    p->a2 = (void *)r3;
     r3 = 0x01B00000;
     __asm__("" : "+r"(r3));
     m.a4 = a4;
     r3 += 0x0CD0;
     __asm__ volatile("" : "+r"(r3));
-    *(void * volatile *)&p->a1 = a1;
+    p->a1 = a1;
     p->a5 = (void *)r3;
     func_01B14CA8((void *)r4);
 }
@@ -269,7 +269,7 @@ static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, voi
     r3 = 0x01B00000;
     r2 = 0x01B00000;
     __asm__ volatile("" : "+r"(r3), "+r"(r2));
-    *(void * volatile *)&m.a1 = a1;
+    m.a1 = a1;
     r3 += 0x5600;
     r2 += 0x51E0;
     m.a2 = (void *)r3;
@@ -285,11 +285,11 @@ static inline void call_d738_p(void *a0, void *a1, float a2) {
     (void)a0;
     __asm__("" : "+r"(hi));
     v0r = (void *)(hi + 0x43B0);
-    *(void * volatile *)&m.a0 = v0r;
+    m.a0 = v0r;
     __asm__ volatile("" : : "m"(m.a0));
     a0r = &m;
     __asm__ volatile("" : "+r"(a0r));
-    *(volatile float *)&m.a2 = a2;
+    m.a2 = a2;
     m.a1 = a1;
     func_01B0D738(a0r);
 }
@@ -328,7 +328,7 @@ static inline void call_13ff0_p(void *a0, void *a1) {
     MsgPP m;
     MsgPP *a0r = &m;
     __asm__ volatile("" : "+r"(a0r));
-    *(void * volatile *)&m.a0 = a0;
+    m.a0 = a0;
     m.a1 = a1;
     func_01B13FF0(a0r);
 }
@@ -526,7 +526,7 @@ void func_01B0B828(ArgB828 *arg)
                     __asm__("" : "+r"(v1_hi) : "m"(p5060->y));
                     v1_p = (void *)(v1_hi + 0x51E0);
                     __asm__("" : "+f"(m70_900) : "r"(v1_p));
-                    *(volatile float *)&p5060->z = m70_900;
+                    p5060->z = m70_900;
                     __asm__ volatile("");
                     call_13ff0_p(v1_p, D_01B00F90);
                 }

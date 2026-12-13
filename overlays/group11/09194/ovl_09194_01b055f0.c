@@ -93,7 +93,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     p = &u.m;
     *(void *volatile *)&sp.a1 = a1;
     s5_val = 1;
-    *(void *volatile *)&p->p04 = D_01B04EB8;
+    p->p04 = D_01B04EB8;
     __asm__("" : "+r"(s1) : "m"(p->p04));
     s3_400 = s1->sub400;
     {
@@ -104,11 +104,11 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
         __asm__("" : "+r"(v0_418) : : "$4");
         a0p = p;
         __asm__("" : "+r"(a0p), "=m"(u.m.p00));
-        *(void *volatile *)&u.m.p00 = s3_400;
+        u.m.p00 = s3_400;
         __asm__("" : "+r"(s1) : "m"(u.m.p00));
         s7_2980 = s1->sub2980;
         __asm__("" : "=m"(u.m.p08) : "r"(s7_2980), "m"(u.m.p00));
-        *(void *volatile *)&u.m.p08 = s1;
+        u.m.p08 = s1;
         __asm__("" : "+r"(s1) : "m"(u.m.p08));
         s8_29b0 = s1->sub29B0;
         __asm__("" : "=m"(sp.sub418) : "r"(s8_29b0), "m"(u.m.p08));
@@ -118,7 +118,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
         func_01B15FB8(a0p);
     }
 
-    *(void *volatile *)&u.m.p04 = s3_400;
+    u.m.p04 = s3_400;
     __asm__("" : "=m"(u.m.p00) : "m"(u.m.p04));
     u.m.p00 = D_01B00A60;
     func_01B163C0(p);
@@ -128,10 +128,10 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
         void *v0_5310 = D_01B05310;
         register void *v1_418 __asm__("$3");
         v1_418 = *(void *volatile *)&sp.sub418;
-        *(void *volatile *)&u.m.p00 = v1_418;
-        *(void *volatile *)&p->p04 = v0_5310;
+        u.m.p00 = v1_418;
+        p->p04 = v0_5310;
         v0_5310 = s1->sub430;
-        *(void *volatile *)&u.m.p08 = s1;
+        u.m.p08 = s1;
         sp.sub430 = v0_5310;
         func_01B15FB8(p);
     }
@@ -150,13 +150,13 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
     }
     *(s32 volatile *)&s1->w2B40 = 0;
 
-    *(void *volatile *)&u.m.p00 = s7_2980;
+    u.m.p00 = s7_2980;
     p->p04 = D_01B00A78;
     func_01B0FC38(p);
 
     { register float f1 __asm__("$f0") = 1.0f;
       __asm__("" : "+f"(f1), "=m"(u.m.p00));
-      *(void *volatile *)&u.m.p00 = s8_29b0;
+      u.m.p00 = s8_29b0;
       *(void *volatile *)&p->p04 = D_01B00A78;
       *(float volatile *)&s1->v29A0[3] = f1;
       *(float volatile *)&s1->v29A0[0] = f1;
@@ -182,7 +182,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
         register s32 v0_64 __asm__("$2");
         void *a0p;
         __asm__("" : "+r"(a1_16), "+r"(a2_a40) : : "$2");
-        *(void *volatile *)&p->p04 = D_01B00A78;
+        p->p04 = D_01B00A78;
         v0_64 = 64;
         *(u16 volatile *)&u.m.u0C.h.h0 = v0_64;
         *(void *volatile *)&u.m.p10 = s4_29e0;
@@ -196,7 +196,7 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
             void *v0_430 = *(void *volatile *)&sp.sub430;
             *(void *volatile *)&u.m.p08 = s1;
             *(void *volatile *)&u.m.p1C = a2_a40;
-            *(void *volatile *)&u.m.p00 = v0_430;
+            u.m.p00 = v0_430;
             u.m.p14 = v1_1380;
             func_01B0A618(a0p);
         }
@@ -221,18 +221,18 @@ void func_01B055F0(Obj54A0 *s1_arg, void *a1)
         void *v1_540;
         register void *a1_ab8 __asm__("$5");
         void *v0_fl;
-        *(void *volatile *)&p->p08 = s6_830;
+        p->p08 = s6_830;
         v1_540 = s1->sub540;
         a1_ab8 = D_01B00AB8;
-        *(void *volatile *)&u.m.p00 = v1_540;
-        *(void *volatile *)&p->p04 = a1_ab8;
-        *(void *volatile *)&u.m.p18 = r4;
+        u.m.p00 = v1_540;
+        p->p04 = a1_ab8;
+        u.m.p18 = r4;
         v1_540 = *(void *volatile *)&sp.sub430;
         v0_fl = (void *)*(s32 volatile *)&sp.flag;
-        *(void *volatile *)&u.m.u0C.p = v1_540;
-        v1_540 = *(void *volatile *)&sp.a1;
-        *(void *volatile *)&u.m.p14 = r9;
-        *(void *volatile *)&u.m.p10 = v1_540;
+        u.m.u0C.p = v1_540;
+        v1_540 = sp.a1;
+        u.m.p14 = r9;
+        u.m.p10 = v1_540;
         u.m.p1C = v0_fl;
         func_01B09968(p);
     }

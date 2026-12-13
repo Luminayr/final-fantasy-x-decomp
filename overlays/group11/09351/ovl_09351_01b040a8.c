@@ -218,7 +218,7 @@ void func_01B042A0(S40A8Task *a0)
             p->s60 = 0;
             p->s4C = 0x20;
             p->s50 = 0x20;
-            *(volatile u8 *)&p->b6B = 0;
+            p->b6B = 0;
             p->f3C = sz;
         }
     }

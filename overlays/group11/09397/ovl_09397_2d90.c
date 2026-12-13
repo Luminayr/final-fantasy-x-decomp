@@ -251,7 +251,7 @@ void func_01B03138(void)
     v[3] = 1.0f;
     do {
         register u_long128 t __asm__("$7") = *(const volatile u_long128 *)vp;
-        *(volatile u_long128 *)&p->q00 = t;
+        p->q00 = t;
         __asm__ volatile("" : : : "memory");
         p->w28 = one;
         p->f20 = 0.0f;

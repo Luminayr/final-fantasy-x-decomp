@@ -234,8 +234,8 @@ again:
             ang1 = 0x10000;
             q->scale = sc910;
             __asm__("" : "+r"(comp), "+r"(ang1) : : "memory");
-            *(volatile s32 *)&w->bodyRotation.angles[1] = ang1;
-            *(void *volatile *)&q->componentData = comp;
+            w->bodyRotation.angles[1] = ang1;
+            q->componentData = comp;
             a.attach.command.rotation = &w->bodyRotation;
             func_01B12B10(q);
         }
@@ -335,17 +335,17 @@ again:
             *(volatile float *)&w->target.offset[2] = f2;
             *(volatile float *)&w->focus.value[0] = f3;
             *(volatile float *)&w->focus.value[1] = f5;
-            *(volatile float *)&w->focus.value[2] = f4;
-            *(volatile float *)&w->base = f2;
-            *(volatile float *)&w->target.offset[0] = 0.0f;
-            *(volatile float *)&w->target.offset[1] = 0.0f;
+            w->focus.value[2] = f4;
+            w->base = f2;
+            w->target.offset[0] = 0.0f;
+            w->target.offset[1] = 0.0f;
             *(volatile float *)&b->targetAlpha = f8;
             *(volatile float *)&b->scalar = f7;
             *(volatile float *)&b->targetScalar = f6;
             *(volatile s32 *)&w->cameraRotation.angles[0] = a2v;
             *(volatile s32 *)&w->cameraRotation.angles[1] = a1v;
             *(volatile s32 *)&w->cameraRotation.angles[2] = 0;
-            *(void *volatile *)&b->source = a3v;
+            b->source = a3v;
             __asm__("" : "=f"(f9), "=f"(f10), "=m"(((u8 *)&a.fade.object)[0]) : "m"(b->source));
             f9 = 0.1f;
             f10 = 1.0f;
@@ -353,7 +353,7 @@ again:
             *(Blur *volatile *)&a.fade.object = b;
             *(volatile float *)&p100->fade.colorRate = f9;
             *(volatile float *)&p100->fade.scalarRate = f10;
-            *(volatile float *)&b->alpha = 0.0f;
+            b->alpha = 0.0f;
             a.fade.mode = 0;
             func_01B0A6C8(a0p);
         }
@@ -493,7 +493,7 @@ again:
             *(volatile float *)&b->targetAlpha = 0.0f;
             *(volatile float *)&b->scalar = 1.0f;
             *(volatile float *)&b->targetScalar = 1.0f;
-            *(volatile float *)&p->fade.colorRate = 1.0f;
+            p->fade.colorRate = 1.0f;
             p->fade.scalarRate = 1.0f;
             func_01B0A6C8(a0p);
         }
@@ -505,7 +505,7 @@ again:
             float f0 = 500.0f;
             Args *a0p;
             __asm__("" : "+f"(f2), "+r"(a0), "+f"(f1), "+f"(f0) : : "memory");
-            *(volatile s32 *)&w->cameraRotation.angles[1] = 0;
+            w->cameraRotation.angles[1] = 0;
             __asm__("" : "=r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[0]) : "m"(w->cameraRotation.angles[1]));
             a0p = p;
             __asm__("" : "+r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[1]));
@@ -530,12 +530,12 @@ again:
         {
             register void *comp __asm__("$2") = D_01B00970;
             *(volatile float *)&w->flareScale.value[2] = 1.0f;
-            *(volatile float *)&w->flareScale.value[3] = 0.28f;
+            w->flareScale.value[3] = 0.28f;
             a.transform.object = &w->flareTransform;
             *(volatile float *)&w->flareScale.value[0] = 1.0f;
             *(volatile float *)&w->flareScale.value[1] = 1.0f;
-            *(void *volatile *)&p->transform.parent = D_01B00BD0;
-            *(void *volatile *)&p->transform.componentData = comp;
+            p->transform.parent = D_01B00BD0;
+            p->transform.componentData = comp;
         }
         a.transform.position = &w->flareOffset;
         p->transform.rotation = D_01B00940;
@@ -568,8 +568,8 @@ again:
                 __asm__("" : "=m"(*(u8 *)&a.pulse.initialGain) : "f"(f35) : "memory");
                 a.pulse.initialGain = 0.0f;
                 __asm__("" : "+r"(tgt_p) : "m"(a.pulse.initialGain));
-                *(void *volatile *)&a.pulse.target = tgt_p;
-                *(volatile float *)&p->pulse.finalGain = f1;
+                a.pulse.target = tgt_p;
+                p->pulse.finalGain = f1;
                 *(volatile float *)&p->pulse.duration = f35;
                 a.pulse.flags = 0;
             }
@@ -594,20 +594,20 @@ again:
                 void *tgt_p;
                 register float f30 __asm__("$f0");
                 __asm__("" : "+f"(f1), "+f"(f4), "+f"(f8) : : "memory");
-                *(volatile float *)&p->pulse.initialGain = f1;
+                p->pulse.initialGain = f1;
                 tgt_p = w->pulseTarget;
                 __asm__("" : "+f"(f4) : "r"(tgt_p), "m"(p->pulse.initialGain));
                 *(volatile float *)&p->pulse.initialY = f4;
                 *(volatile float *)&p->pulse.finalY = f8;
-                *(volatile float *)&p->pulse.initialX = f4;
+                p->pulse.initialX = f4;
                 *(volatile float *)&p->pulse.finalX = f8;
                 __asm__("" : "=m"(*(u8 *)&a.pulse.finalGain) : "f"(f1), "m"(p->pulse.finalX) : "memory");
                 f30 = 30.0f;
                 __asm__("" : "+f"(f30) : : "memory");
                 a.pulse.finalGain = 0.0f;
                 __asm__("" : "+r"(tgt_p) : "m"(a.pulse.finalGain));
-                *(void *volatile *)&a.pulse.target = tgt_p;
-                *(volatile float *)&p->pulse.duration = f30;
+                a.pulse.target = tgt_p;
+                p->pulse.duration = f30;
                 a.pulse.flags = 0;
             }
             func_01B0B758(&a.pulse);
@@ -679,16 +679,16 @@ again:
             *(volatile float *)&w->eye.offset[1] = fm250;
             *(volatile float *)&w->target.offset[1] = z;
             *(volatile float *)&w->target.offset[2] = fm50;
-            *(volatile float *)&w->speed = fm3;
-            *(void *volatile *)&p->resource.parent = par;
-            *(void *volatile *)&p->resource.source = srcp;
-            *(void *volatile *)&p->resource.target = tgtp;
+            w->speed = fm3;
+            p->resource.parent = par;
+            p->resource.source = srcp;
+            p->resource.target = tgtp;
             *(struct Oef2Hdr *volatile *)&a.resource.resource = res;
-            *(volatile s32 *)&p->resource.index = idx;
+            p->resource.index = idx;
             *(volatile float *)&w->focus.value[1] = fm250;
             *(volatile float *)&w->eye.offset[0] = z;
             *(volatile float *)&w->eye.offset[2] = z;
-            *(volatile float *)&w->base = fm50;
+            w->base = fm50;
             *(volatile float *)&w->target.offset[0] = z;
             a.resource.object = &w->sound;
         }
@@ -848,12 +848,12 @@ again:
             register float fm200 __asm__("$f1");
             void *act;
             register Args *a0p __asm__("$4");
-            *(volatile float *)&w->focus.value[0] = 0.0f;
+            w->focus.value[0] = 0.0f;
             a1v = 0x3600;
             fm80 = -80.0f;
             __asm__("" : "+r"(a1v), "+f"(fm80) : : "memory");
             a2v = -0x2400;
-            z = *(volatile float *)&w->focus.value[0];
+            z = w->focus.value[0];
             __asm__ volatile("" : "=r"(a0p) : "f"(z));
             a0p = p;
             __asm__ volatile("" : "=f"(fm200) : "r"(a0p));
@@ -867,8 +867,8 @@ again:
             *(volatile float *)&w->focus.value[2] = 0.0f;
             *(volatile float *)&w->eye.offset[1] = fm80;
             *(volatile float *)&w->target.offset[1] = z;
-            *(volatile float *)&w->target.offset[2] = fm200;
-            *(void *volatile *)&a.word.object = act;
+            w->target.offset[2] = fm200;
+            a.word.object = act;
             *(volatile float *)&w->focus.value[1] = fm80;
             *(volatile float *)&w->eye.offset[0] = z;
             *(volatile float *)&w->eye.offset[2] = z;

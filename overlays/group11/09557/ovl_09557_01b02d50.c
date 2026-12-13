@@ -31,7 +31,7 @@ static __inline__ void call_c038(void *a, void *b, void *c, void *d, void *e, vo
 {
     void *m[6];
     register void **v0 __asm__("$2") = m;
-    *(void *volatile *)&m[0] = a;
+    m[0] = a;
     v0[1] = b;
     v0[2] = c;
     m[3] = d;

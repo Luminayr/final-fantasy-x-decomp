@@ -70,9 +70,9 @@ void ovl_09468_2ac8(Msg2AC8 *m) {
         p->head = o;
         p->child_cnt++;
     }
-    /* DEBT(ORDER): volatile loads/stores and ordering barriers match _pppStartPart setup */
-    *(volatile u32 *)&o->flags = 0;
-    *(volatile int *)&o->delay = 0;
+    /* DEBT(ORDER): Keep argument setup in the original order before _pppStartPart. */
+    o->flags = 0;
+    o->delay = 0;
     {
         Ovl9468Cfg *cfg = m->cfg;
         int idx = m->idx;
@@ -91,7 +91,7 @@ void ovl_09468_2ac8(Msg2AC8 *m) {
         idx <<= 2;
         /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+r"(m) : "r"(idx));
-        w08 = *(void *volatile *)&m->w08;
+        w08 = m->w08;
         pdt_elem = (int *)(idx + (u32)pdt);
         *(void *volatile *)&o->mgr = mgr;
         pdt_id = *(volatile int *)pdt_elem;

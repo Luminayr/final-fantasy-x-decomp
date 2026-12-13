@@ -94,11 +94,11 @@ void func_01B08250(u8 *a0, u8 *a1) {
         void *c = D_01B007D0;
         register void *f __asm__("$5") = D_01B00770;
         Args6 *q = &arg.u.q;
-        *(void * volatile *)&arg.u.q.d = a0 + 0x30;
+        arg.u.q.d = a0 + 0x30;
         arg.u.q.a = a0 + 0x90;
         q->b = D_01B009F8;
         q->c = c;
-        *(void * volatile *)&arg.u.q.e = a0 + 0x60;
+        arg.u.q.e = a0 + 0x60;
         q->f = f;
         func_01B0E7F0(q);
     }

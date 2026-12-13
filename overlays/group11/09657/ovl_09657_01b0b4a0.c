@@ -425,7 +425,7 @@ retry:
                 register ComponentTransformInit *arg13 asm("$4");
                 obj13 = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(obj13));
-                *(void *volatile *)&m->transform.parent = D_01B00D00;
+                m->transform.parent = D_01B00D00;
                 f13 = 1.0f;
                 asm volatile("" : "+f"(f13));
                 obj13 += 0x7BC0;
@@ -438,13 +438,13 @@ retry:
                 rot13 = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(rot13));
                 *(volatile float *)(pos13 + 0x2C) = f13;
-                *(void *volatile *)&transform->componentData = c13;
+                transform->componentData = c13;
                 asm volatile("" : "+r"(rot13) : "m"(transform->componentData));
                 rot13 += 0x7770;
                 arg13 = transform;
                 asm volatile("" : "+r"(arg13));
-                *(void *volatile *)&m50.transform.position = pos13;
-                *(void *volatile *)&m50.transform.rotation = rot13;
+                m50.transform.position = pos13;
+                m50.transform.rotation = rot13;
                 m50.transform.scale = p73e0;
                 func_01B16068(arg13);
             }
@@ -525,7 +525,7 @@ retry:
                 register u8 *rot32 asm("$3");
                 obj32 = (u8 *)0x01B00000;
                 asm("" : "+r"(obj32));
-                *(void *volatile *)&m->transform.parent = D_01B00D00;
+                m->transform.parent = D_01B00D00;
                 obj32 += 0x7A70;
                 asm("" : "+r"(obj32) : : "$2");
                 c32 = &D_01B00AC0;
@@ -534,7 +534,7 @@ retry:
                 asm("" : "+m"(m50.transform.object) : : "$7");
                 sc32 = (u8 *)0x01B00000;
                 asm("" : "+r"(sc32));
-                *(void *volatile *)&m->transform.componentData = c32;
+                m->transform.componentData = c32;
                 sc32 += 0x7320;
                 asm("" : "+r"(sc32) : : "$f0");
                 f048 = 0.048f;
@@ -555,8 +555,8 @@ retry:
                 *(volatile float *)(sc32 + 0x28) = 1.0f;
                 asm("" : "+m"(*(float *)(sc32 + 0x28)) : : "$4");
                 asm("" : "+r"(pos32) : "m"(*(float *)(sc32 + 0x28)));
-                *(void *volatile *)&m50.transform.position = pos32;
-                *(void *volatile *)&m50.transform.rotation = rot32;
+                m50.transform.position = pos32;
+                m50.transform.rotation = rot32;
                 m50.transform.scale = (Node30 *)sc32;
                 func_01B16068(&m->transform);
             }
@@ -570,15 +570,15 @@ retry:
                 asm("" : "+r"(table));
                 *(ParticleNode *volatile *)&message->parent = &D_01B00D40;
                 node = &D_01B077D0[2];
-                *(volatile s32 *)&message->index = 10;
-                *(AnimationPrograms *volatile *)&m50.animation.resource = resource;
+                message->index = 10;
+                m50.animation.resource = resource;
                 arg0 = message;
                 asm volatile("" : "+r"(arg0));
                 obj32 = (u8 *)0x01B10000;
                 asm volatile("" : "+r"(obj32));
-                *(void *volatile *)&message->data = table;
+                message->data = table;
                 obj32 += -28976;
-                *(ComponentTransformNode *volatile *)&m50.animation.transform = node;
+                m50.animation.transform = node;
                 m50.animation.object = (AnimationNode *)obj32;
                 func_01B19040(arg0);
             }
@@ -627,7 +627,7 @@ retry:
                 asm("" : "+m"(m50) : : "$7");
                 n40 = (u8 *)0x01B00000;
                 asm("" : "+r"(n40), "+m"(m50));
-                *(void *volatile *)&m->transform.componentData = c40;
+                m->transform.componentData = c40;
                 n40 += 0x7410;
                 asm("" : "+r"(n40), "+m"(m50) : : "$f0");
                 f1 = 1.0f;
@@ -646,7 +646,7 @@ retry:
                 asm("" : "+r"(rot40), "+m"(m50));
                 rot40 += 0x7770;
                 asm("" : "+r"(rot40), "+m"(m50) : : "$4");
-                *(void *volatile *)&m->transform.parent = D_01B00D00;
+                m->transform.parent = D_01B00D00;
                 *(volatile float *)(n40 + 0x20) = f1;
                 *(volatile float *)(n40 + 0x24) = f1;
                 m50.transform.position = (void *)pos40;
@@ -679,18 +679,18 @@ retry:
                 asm volatile("" : "+r"(par40));
                 res40 = *(void *volatile *)(res40_hi - 19412);
                 par40 += 0x0D40;
-                *(void *volatile *)&message->parent = par40;
+                message->parent = par40;
                 idx40 = 3;
                 *(void *volatile *)&m50.animation.resource = res40;
                 dat40 = (u8 *)0x01B20000;
                 asm volatile("" : "+r"(dat40));
-                *(volatile s32 *)&message->index = idx40;
+                message->index = idx40;
                 dat40 += -19456;
                 obj40b = (u8 *)0x01B10000;
                 asm volatile("" : "+r"(obj40b));
                 tr40b = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(tr40b));
-                *(void *volatile *)&message->data = dat40;
+                message->data = dat40;
                 obj40b += -28208;
                 asm volatile("" : "+r"(obj40b));
                 tr40b += 0x7E60;

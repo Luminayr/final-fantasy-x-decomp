@@ -84,17 +84,17 @@ void ovl_09726_3eb8(Ovl9726Eff *eff, OvlTarget *tgt, float scale) {
         void *p9c0 = g_ovl_dat_09c0;
         void **v0;
         __asm__("" : "+f"(f0));
-        *(void *volatile *)&m0[4] = p736;
+        m0[4] = p736;
         v0 = m0 + 4;
         __asm__("" : "+r"(p990), "+r"(p9c0), "+f"(f0) : "r"(v0), "m"(m0[4]));
-        *(volatile float *)&eff->f2A8 = f0;
+        eff->f2A8 = f0;
         __asm__("" : "+r"(v0) : "m"(eff->f2A8));
         {
             void **a0 = v0;
             __asm__("" : "+r"(v0) : "r"(a0));
             *(void *volatile *)&v0[1] = pbe8;
             *(void *volatile *)&v0[2] = p9c0;
-            *(void *volatile *)&v0[4] = p990;
+            v0[4] = p990;
             *(void *volatile *)&m0[9] = p640;
             *(volatile float *)&eff->f2A0 = f0;
             *(volatile float *)&eff->f2A4 = f0;

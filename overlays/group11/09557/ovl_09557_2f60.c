@@ -81,14 +81,14 @@ loop:
             __asm__ volatile("" : "+f"(f1), "+r"(p00));
             a0_arg = p;
             __asm__ volatile("" : "+r"(a0_arg));
-            *(volatile float *)&p->u10.f = f3;
+            p->u10.f = f3;
             *(volatile float *)&p->u14.f = f1;
             *(volatile float *)&p->u0C.f = f1;
             {
                 float f15 = 15.0f;
                 __asm__ volatile("" : "+f"(f15));
                 *(void *volatile *)&a10.p18 = 0;
-                *(void *volatile *)&a10.p00 = p00;
+                a10.p00 = p00;
                 *(volatile float *)&p->f1C = f15;
             }
             a10.p20 = 0;

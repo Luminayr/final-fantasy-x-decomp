@@ -57,8 +57,8 @@ void func_01B02A40(void)
         float f0 = sub->vD0[1];
         float f1 = s->fEC8;
         f0 -= 3000.0f;
-        *(volatile float *)&sub->fC4 = f1;
-        *(volatile float *)&sub->vD0[1] = f0;
+        sub->fC4 = f1;
+        sub->vD0[1] = f0;
     }
 
     sub = &s->sub0;
@@ -69,8 +69,8 @@ void func_01B02A40(void)
         float f0 = sub->vD0[1];
         float f1 = ((State9474 *)sub)->fEC8;
         f0 -= 3000.0f;
-        *(volatile float *)&sub->fC4 = f1;
-        *(volatile float *)&sub->vD0[1] = f0;
+        sub->fC4 = f1;
+        sub->vD0[1] = f0;
     }
 
     sub = &((State9474 *)sub)->sub2;
@@ -80,10 +80,10 @@ void func_01B02A40(void)
         float f0 = sub->vD0[1];
         float f1 = 10.0f;
         f0 += f1;
-        *(volatile float *)&sub->vD0[1] = f0;
+        sub->vD0[1] = f0;
         f0 -= 3000.0f;
         f1 = s->fEC8;
-        *(volatile float *)&sub->vD0[1] = f0;
+        sub->vD0[1] = f0;
         sub->fC4 = f1;
     }
 

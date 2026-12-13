@@ -58,11 +58,11 @@ retry:
                     s1cb0 = (u8 *)0x01B10000;
                     p0 = m0;
                     __asm__ volatile("" : "+r"(s0908), "+r"(s1cb0), "+r"(p0));
-                    *(void * volatile *)&m0[0] = sub380;
-                    *(void * volatile *)&m0[2] = sub30;
+                    m0[0] = sub380;
+                    m0[2] = sub30;
                     __asm__ volatile("" : "+r"(s0908) : "m"(m0[2]));
                     s0908 += 0x908;
-                    *(void * volatile *)&m0[3] = ptr;
+                    m0[3] = ptr;
                     s1cb0 += 0x1CB0;
                     __asm__ volatile("" : "+r"(s1cb0));
                     c4 = (void *)4;
@@ -80,14 +80,14 @@ retry:
                     void *sub190 = o->sub190;
                     void *c6;
                     void **a0r;
-                    *(void * volatile *)&p0[1] = s0908;
+                    p0[1] = s0908;
                     c6 = (void *)6;
-                    *(void * volatile *)&m0[2] = sub190;
+                    m0[2] = sub190;
                     a0r = p0;
                     __asm__ volatile("" : "+r"(a0r));
-                    *(void * volatile *)&m0[3] = ptr;
-                    *(void * volatile *)&p0[4] = s1cb0;
-                    *(void * volatile *)&p0[5] = c6;
+                    m0[3] = ptr;
+                    p0[4] = s1cb0;
+                    p0[5] = c6;
                     m0[0] = sub480;
                     func_01B0F910(a0r);
                 }
@@ -95,8 +95,8 @@ retry:
                 {
                     void *c1 = (void *)1;
                     __asm__ volatile("" : "+r"(c1));
-                    *(void * volatile *)&m0[0] = sub480;
-                    *(void * volatile *)&p0[1] = c1;
+                    m0[0] = sub480;
+                    p0[1] = c1;
                     __asm__ volatile("" : : "m"(p0[1]));
                     func_01B0F830(p0);
                 }
@@ -124,11 +124,11 @@ retry:
                 s0908 = (u8 *)0x01B00000;
                 p0 = m0;
                 __asm__ volatile("" : "+r"(s0908), "+r"(p0));
-                *(void * volatile *)&m0[0] = sub380;
+                m0[0] = sub380;
                 s0908 += 0x908;
                 s1cb0 = (u8 *)0x01B10000;
                 __asm__ volatile("" : "+r"(s1cb0) : "r"(s0908));
-                *(void * volatile *)&p0[1] = s0908;
+                p0[1] = s0908;
                 sub30 = o->sub30;
                 *(void * volatile *)&m0[2] = sub30;
                 s1cb0 += 0x1CB0;
@@ -136,7 +136,7 @@ retry:
                 c3 = (void *)3;
                 a0r = p0;
                 __asm__ volatile("" : "+r"(a0r));
-                *(void * volatile *)&p0[4] = s1cb0;
+                p0[4] = s1cb0;
                 __asm__ volatile("" : "+r"(c3) : "m"(p0[4]));
                 p0[5] = c3;
                 func_01B0F910(a0r);

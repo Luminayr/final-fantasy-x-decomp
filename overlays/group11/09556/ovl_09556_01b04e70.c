@@ -62,7 +62,7 @@ void ovl_09556_01b04e70(Obj4E70 *o, void *a1)
         void *sub20;
         register void **p1r __asm__("$3");
         sub20 = o->sub20;
-        *(volatile float *)&o->v1C0[2] = 1.0f;
+        o->v1C0[2] = 1.0f;
         p1r = m + 4;
         __asm__ volatile("" : "+r"(p1r) : "m"(o->v1C0[0]));
         *(volatile float *)&o->v1C0[0] = 1.0f;
@@ -70,7 +70,7 @@ void ovl_09556_01b04e70(Obj4E70 *o, void *a1)
             void **a0r = p1r;
             *(volatile float *)&o->v1C0[1] = 1.0f;
             *(volatile float *)&o->v1C0[3] = f;
-            *(void * volatile *)&m[4] = sub20;
+            m[4] = sub20;
             *(void * volatile *)&p1r[1] = g_sym_08e8;
             m[6] = a1;
             m[7] = o->sub170;

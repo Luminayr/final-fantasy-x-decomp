@@ -91,10 +91,10 @@ retry:
             __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28));
             p1 = u.m0;
             __asm__ volatile("" : "+r"(p1));
-            *(void * volatile *)&u.m0[0] = sub5c0;
+            u.m0[0] = sub5c0;
             s0b28 += 0xB28;
             sub470 = o->sub470;
-            *(void * volatile *)&p1[1] = s0b28;
+            p1[1] = s0b28;
             s2e0a8 = (u8 *)0x01B30000;
             __asm__ volatile("" : "+r"(s2e0a8));
             *(void * volatile *)&u.m0[2] = sub470;

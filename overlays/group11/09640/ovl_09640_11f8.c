@@ -129,7 +129,7 @@ void ovl_09640_1250(void)
         *(s32 volatile *)&a48c->w04 = n40;
         y = s1->v450.y;
         *(s32 volatile *)&a48c->w0C = n50;
-        *(volatile float *)&s1->v440.y = y;
+        s1->v440.y = y;
         *(s32 volatile *)&a48c->w08 = 0;
         s1->v420.y = y - f9;
         s1->v3C0.y = y - f9;

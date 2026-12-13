@@ -64,7 +64,7 @@ void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Tex
         s16 h50 = 1;
         s16 h56 = 0x19F;
         float f4c;
-        *(volatile s8 *)&ctx->b4C = c0;
+        ctx->b4C = c0;
         f4c = (*(volatile float *)&wave->drawParameter4C) * 0.5f;
         *(volatile s16 *)&ctx->h52 = h52;
         *(volatile s16 *)&ctx->h54 = h50;

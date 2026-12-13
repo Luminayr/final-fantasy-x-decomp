@@ -231,7 +231,7 @@ retry:
                     void **cmd5 = st.s10.u10.p;
                     u8 *p820 = D_01B00820;
                     float f14;
-                    *(void *volatile *)&cmd5[1] = pA48;
+                    cmd5[1] = pA48;
                     f14 = 1.4f;
                     {
                         void **a0 = cmd5;
@@ -245,7 +245,7 @@ retry:
                         *(void *volatile *)&st.s10.u10.p[5] = pB;
                         *(float volatile *)&pB->v20[0] = 1.0f;
                         *(float volatile *)&pB->v20[1] = 1.0f;
-                        *(void *volatile *)&st.s10.u10.p[3] = &D_01B01410.a;
+                        st.s10.u10.p[3] = &D_01B01410.a;
                         st.s10.u10.p[4] = ctx->sub40;
                         func_01B09E70(a0);
                     }
@@ -337,7 +337,7 @@ retry:
             float f1;
             __asm__("" : "+r"(cmd));
 
-            *(void *volatile *)&st.s10.u10.p[0] = p10F0;
+            st.s10.u10.p[0] = p10F0;
             __asm__ volatile("" : : "m"(st.s10.u10.p[0]));
             p19B0 = &D_01B019B0;
             p13B0 = &D_01B01380.b;
@@ -382,7 +382,7 @@ retry:
                 void **a0;
                 __asm__ volatile("" : "+f"(f22));
                 p820 = D_01B00820;
-                *(void *volatile *)&st.s10.u10.p[0] = p19B0;
+                st.s10.u10.p[0] = p19B0;
                 *(float volatile *)&p1380->v20[2] = f1;
                 a0 = cmd;
                 __asm__ volatile("" : "+r"(a0));
@@ -409,15 +409,15 @@ retry:
                 one = 1;
                 *(u8 volatile *)&p19B0->b14C = one;
                 e390 = D_01B0E390;
-                *(void *volatile *)&st.s10.u10.p[0] = p1D50;
+                st.s10.u10.p[0] = p1D50;
                 __asm__ volatile("" : : "m"(st.s10.u10.p[0]));
                 flag = 1;
-                *(void *volatile *)&cmd[1] = a68;
+                cmd[1] = a68;
                 a0 = cmd;
                 __asm__ volatile("" : "+r"(a0));
-                *(void *volatile *)&st.s10.u10.p[2] = p19B0;
-                *(void *volatile *)&st.s10.u10.p[3] = e3bc;
-                *(void *volatile *)&cmd[4] = e390;
+                st.s10.u10.p[2] = p19B0;
+                st.s10.u10.p[3] = e3bc;
+                cmd[4] = e390;
                 cmd[5] = (void *)flag;
                 func_01B0BFD0(a0);
             }
@@ -428,10 +428,10 @@ retry:
                 p2078 = D_01B02078;
                 __asm__ volatile("" : "+r"(p668));
                 __asm__("" : "+r"(p2078));
-                *(void *volatile *)&cmd[1] = pA48;
+                cmd[1] = pA48;
                 a0 = cmd;
                 __asm__("" : "+r"(a0) : "m"(cmd[1]));
-                *(void *volatile *)&cmd[2] = D_01B00820_2;
+                cmd[2] = D_01B00820_2;
                 st.s10.u10.p[3] = p13B0;
                 st.s10.u10.p[4] = p668;
                 st.s10.u10.p[0] = p2078;
@@ -491,7 +491,7 @@ retry:
                         float y;
                         *(float volatile *)&p1320->v20[3] = f1;
                         y = p1320->v20[1] - 0.1f;
-                        *(void *volatile *)&st.s10.u10.p[0] = p1090;
+                        st.s10.u10.p[0] = p1090;
                         *(void *volatile *)&cmd[1] = pA48;
                         p1320->v20[1] = y;
                         func_01B091B8(cmd);
@@ -509,12 +509,12 @@ retry:
                         float f3 = 3.0f;
                         u8 *p820 = D_01B00820;
                         void **a0;
-                        *(void *volatile *)&st.s10.u10.p[0] = p1860;
+                        st.s10.u10.p[0] = p1860;
                         *(float volatile *)&p1350->v20[3] = f3;
                         a0 = cmd;
                         __asm__("" : "+r"(a0) : "m"(p1350->v20[3]));
                         *(void *volatile *)&cmd[1] = pA48;
-                        *(void *volatile *)&cmd[2] = p820;
+                        cmd[2] = p820;
                         *(void *volatile *)&st.s10.u10.p[3] = p1320;
                         *(void *volatile *)&st.s10.u10.p[4] = p1090;
                         *(void *volatile *)&st.s10.u10.p[5] = p1350;
@@ -537,15 +537,15 @@ retry:
                         one = 1;
                         *(u8 volatile *)&p1860->b14C = one;
                         e390 = D_01B0E390;
-                        *(void *volatile *)&st.s10.u10.p[0] = p1C50;
+                        st.s10.u10.p[0] = p1C50;
                         __asm__ volatile("" : : "m"(st.s10.u10.p[0]));
                         flag = 2;
-                        *(void *volatile *)&cmd[1] = a68;
+                        cmd[1] = a68;
                         a0 = cmd;
                         __asm__ volatile("" : "+r"(a0));
-                        *(void *volatile *)&st.s10.u10.p[2] = p1860;
-                        *(void *volatile *)&st.s10.u10.p[3] = e3bc;
-                        *(void *volatile *)&cmd[4] = e390;
+                        st.s10.u10.p[2] = p1860;
+                        st.s10.u10.p[3] = e3bc;
+                        cmd[4] = e390;
                         cmd[5] = (void *)flag;
                         func_01B0BFD0(a0);
                     }
@@ -561,7 +561,7 @@ retry:
                         *(s32 volatile *)&st.s10.u10.m44d0.b = 0;
                         a0 = cmd;
                         __asm__ volatile("" : "+r"(a0));
-                        *(void *volatile *)&st.s10.u10.m44d0.a = pfc0;
+                        st.s10.u10.m44d0.a = pfc0;
                         *(float volatile *)&m44->c = f1;
                         *(float volatile *)&m44->d = f03;
                         *(float volatile *)&m44->f = f10;

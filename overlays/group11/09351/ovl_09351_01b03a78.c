@@ -94,7 +94,7 @@ void func_01B03A78(Item3A78 *s2)
             {
                 float sz = (func_002B3DB0(0.2f) + 1.0f) * 0.15f;
                 register float half __asm__("$f2") = 0.5f;
-                *(volatile s32 *)&p->s60 = 0;
+                p->s60 = 0;
                 __asm__("" : "+f"(sz), "+f"(half));
                 *(volatile float *)&p->f40 = half;
                 *(volatile s32 *)&p->s58 = 0x40;
@@ -142,14 +142,14 @@ void func_01B03A78(Item3A78 *s2)
                 __asm__("" : "+r"(r2) : "f"(half));
                 __asm__("" : "+r"(r3) : "r"(r2));
                 __asm__("" : "+r"(r4) : "r"(r3));
-                *(volatile s32 *)&p->s4C = r2;
+                p->s4C = r2;
                 __asm__("" : "+f"(sz) : "r"(r4));
                 sz *= half;
                 __asm__("" : "+r"(r3) : "f"(sz));
                 *(volatile s32 *)&p->s50 = r3;
                 *(volatile s32 *)&p->s54 = r4;
                 *(volatile s32 *)&p->s60 = 0;
-                *(volatile float *)&p->f3C = sz;
+                p->f3C = sz;
                 *(volatile u8 *)&p->b6B = 0;
             }
         }

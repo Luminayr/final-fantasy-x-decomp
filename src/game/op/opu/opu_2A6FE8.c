@@ -1757,16 +1757,16 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         h8 = sub->hC2;
         *(volatile u16 *)&ctx->h8 = h8;
         *(volatile u64 *)&ctx->u10.q = 0;
-        sc = *(volatile float *)&sub->f3C * k_sc;
+        sc = sub->f3C * k_sc;
         ctx->w0 = *(volatile u16 *)&sub->hC0;
-        rz = *(volatile float *)&sub->rz;
+        rz = sub->rz;
         {
             u32 wC = sub->wD0;
             p4 = *(u32 *)(obj300 + 0x28);
             *(volatile u32 *)&ctx->w1C = 0;
-            *(volatile u32 *)&ctx->wC = wC;
+            ctx->wC = wC;
         }
-        *(volatile u64 *)&ctx->u38.q = 0;
+        ctx->u38.q = 0;
         *(volatile u32 *)&((u32 *)ctx)[17] = 0;
         {
             u32 w40 = sub->wC4;

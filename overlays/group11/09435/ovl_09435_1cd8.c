@@ -80,7 +80,7 @@ void func_01B01CD8(Sub1CD8 *s)
             frames = 300;
         }
         frames++;
-        *(volatile int *)&s->f960 = frames;
+        s->f960 = frames;
         __asm__ volatile("" : : : "memory");
         s->f964 = frames;
         copy_vec4_a3(p770, p760);

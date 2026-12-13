@@ -62,7 +62,7 @@ s32 ovl_09654_01b03e20(void)
 
     {
         SymD9D8 *d9d8 = &g_sym_d9d8;
-        *(void * volatile *)&d9d8->f2c = func_002B49A0(g_sym_32a0, 8, 0);
+        d9d8->f2c = func_002B49A0(g_sym_32a0, 8, 0);
         func_01B08DE8(d9d8, g_sym_0040, base, 0x40000);
     }
     func_01B04160();

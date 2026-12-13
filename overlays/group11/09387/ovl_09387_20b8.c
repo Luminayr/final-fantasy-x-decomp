@@ -172,12 +172,12 @@ static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
     __asm__ __volatile__("" : "+f"(f1) : "r"(a0r));
     two = (void *)2;
     __asm__ __volatile__("" : : "r"(two), "f"(f1));
-    *(volatile float *)&pa->f2C = one;
+    pa->f2C = one;
     __asm__ __volatile__("" : : "m"(pa->f2C));
     f0 -= f1;
     __asm__ __volatile__("" : "+f"(f0));
     c.a0 = pb;
-    *(void * volatile *)&p->a1 = a1;
+    p->a1 = a1;
     __asm__("" : "+f"(f0) : "m"(p->a1));
     pa->f24 = f0;
     func_1B07D10(a0r);
@@ -231,7 +231,7 @@ static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, vo
     one_b = 1;
     __asm__("" : "+r"(one_b) : "r"(r3));
     __asm__("" : "+r"(r1) : "r"(one_b));
-    *(volatile u8 *)&a2->b14C = one_b;
+    a2->b14C = one_b;
     r4 = a4;
     __asm__("" : "+r"(r1) : "m"(a2->b14C));
     *(void * volatile *)&p->a1 = r1;
@@ -254,7 +254,7 @@ static inline void call_a788_51(void *a1, void *a2, void *a5) {
     void *a0;
     __asm__ __volatile__("" : "+r"(r4));
     __asm__ __volatile__("" : "+r"(r3));
-    *(void * volatile *)&p->a1 = a1;
+    p->a1 = a1;
     __asm__ __volatile__("" : : "m"(p->a1));
     a0 = g_19b0;
     c.a2 = a2;

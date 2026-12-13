@@ -80,14 +80,14 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
             u8 *d8a0 = D_01B008A0;
             register u8 *d8d0 __asm__("$17");
             void *ca0;
-            *(void *volatile *)&u.s.c4[0] = sub180;
+            u.s.c4[0] = sub180;
             __asm__("" : "+f"(f1) : "f"(f0));
             w->scale170[2] = f1;
             *(void *volatile *)&v0[4] = d8a0;
             __asm__("" : "+f"(f0) : : "$17", "$4");
             d8d0 = D_01B008D0;
             w->scale170[3] = f0;
-            *(void *volatile *)&u.s.c4[5] = sub150;
+            u.s.c4[5] = sub150;
             ca0 = v0;
             __asm__("" : "+f"(f1) : "r"(d8d0));
             *(float *)&w->scale170[1] = f1;

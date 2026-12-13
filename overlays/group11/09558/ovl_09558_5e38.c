@@ -94,7 +94,7 @@ void func_01B05E38(Args5E38 *s1) {
         p08 = s1->p08;
         __asm__("" : "+r"(p08) : "r"(hA4));
         hAA = 1;
-        *(volatile u8 *)&s0->b80 = b80;
+        s0->b80 = b80;
         p_sp = sp;
         __asm__ volatile("" : "+r"(p_sp));
         *(volatile u32 *)&s0->w7C = col;

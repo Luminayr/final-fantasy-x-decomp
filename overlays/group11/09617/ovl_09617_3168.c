@@ -82,7 +82,7 @@ void func_01B03168(Ovl09617Work *a0, ChrWork *a1) {
     a10.p04 = &a0->f1A0;
     func_01B05B50(s0);
 
-    *(volatile float *)&a0->f28 = a0->f1A4;
+    a0->f28 = a0->f1A4;
     a0->f1AC = 1.0f;
     *(volatile void **)&a10.p00 = a0->f1E0;
     a0->f1A4 += 25.0f;

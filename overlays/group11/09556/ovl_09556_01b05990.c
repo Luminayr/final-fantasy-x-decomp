@@ -174,7 +174,7 @@ retry:
         sub700 = o->sub700;
         s08e8 = D_01B008E8;
         p1 = u.m1;
-        *(void *volatile *)&p1[1] = s08e8;
+        p1[1] = s08e8;
         sub6a0 = o->sub6A0;
         sub80 = o->sub80;
         v6c0_tmp = o->v6C0;
@@ -241,7 +241,7 @@ retry:
             *(void *volatile *)&p1[1] = s08e8;
             s6c0 += 0x6C0;
             *(void *volatile *)&p1[2] = s6c0;
-            *(void *volatile *)&u.m1[4] = sub700;
+            u.m1[4] = sub700;
             t640 = sub640;
             __asm__ volatile("" : "+r"(t640));
             u.m1[3] = t640;
@@ -251,7 +251,7 @@ retry:
         {
             void *sub9d0 = o->sub9D0;
             void **a0r;
-            *(void *volatile *)&p1[1] = s08e8;
+            p1[1] = s08e8;
             __asm__ volatile("" : : "m"(p1[1]));
             s630 = (u8 *)0x01B00000;
             s690 = (u8 *)0x01B00000;
@@ -259,13 +259,13 @@ retry:
             __asm__ volatile("" : "+r"(s630), "+r"(s690), "+r"(s660));
             s630 += 0x630;
             __asm__ volatile("" : "+r"(s630));
-            *(void *volatile *)&u.m1[0] = sub9d0;
+            u.m1[0] = sub9d0;
             s690 += 0x690;
             s660 += 0x660;
-            *(void *volatile *)&p1[2] = s630;
+            p1[2] = s630;
             a0r = p1;
             __asm__ volatile("" : "+r"(a0r));
-            *(void *volatile *)&p1[3] = s690;
+            p1[3] = s690;
             p1[4] = s660;
             func_01B0E1F0(a0r);
         }
@@ -288,12 +288,12 @@ retry:
             s32 tmp5f8 = o->w5F8;
             s32 c8c = 0x8C;
             void **a0r;
-            *(volatile s32 *)&o->wC84 = c8c;
+            o->wC84 = c8c;
             a0r = p1;
-            *(volatile s32 *)&o->wC80 = tmp5f8;
+            o->wC80 = tmp5f8;
             {
                 void *t6a0 = sub6a0;
-                *(void *volatile *)&u.m1[0] = t6a0;
+                u.m1[0] = t6a0;
                 p1[1] = s08e8;
                 func_01B0B7B0(a0r);
             }
@@ -321,17 +321,17 @@ retry:
             register void *t6d0 __asm__("$2");
             sub880 = o->sub880;
             __asm__ volatile("" : "+r"(sub880));
-            *(void *volatile *)&u.m1[0] = sub880;
+            u.m1[0] = sub880;
             a0r = p1;
             __asm__ volatile("" : "+r"(a0r));
-            *(void *volatile *)&u.m1[3] = t6a0;
+            u.m1[3] = t6a0;
             t6d0 = sub6d0;
             s6c0 = (u8 *)0x01B00000;
             __asm__ volatile("" : "+r"(s6c0));
-            *(void *volatile *)&u.m1[4] = sub700;
+            u.m1[4] = sub700;
             s6c0 += 0x6C0;
-            *(void *volatile *)&u.m1[5] = t6d0;
-            *(void *volatile *)&p1[1] = s08e8;
+            u.m1[5] = t6d0;
+            p1[1] = s08e8;
             __asm__ volatile("" : : "m"(p1[1]));
             p1[2] = s6c0;
             func_01B0C938(a0r);
@@ -342,12 +342,12 @@ retry:
         func_002DD068(vec, vec, func_001B6410(o->w5F4) * 3.0f);
         func_002DD038(v20, v20, vec);
 
-        *(void *volatile *)&p1[1] = D_01B00908;
+        p1[1] = D_01B00908;
         u.m1[0] = &D_01B00930;
         func_01B0AAF8(p1);
 
         *(volatile float *)&D_01B00930.f30 = 0.5f;
-        *(void *volatile *)&u.m1[0] = &D_01B00930;
+        u.m1[0] = &D_01B00930;
         *(volatile float *)&((float *)p1)[2] = 0.03f;
         *(volatile float *)&D_01B00930.f6C = 0.5f;
         *(volatile float *)&D_01B00930.f68 = 0.5f;
@@ -365,14 +365,14 @@ retry:
             void *tc90;
             s6c0 = (u8 *)0x01B00000;
             __asm__("" : "+r"(s6c0) : "r"(p500));
-            *(void *volatile *)&p1[1] = s08e8;
+            p1[1] = s08e8;
             s6c0 += 0x6C0;
-            *(void *volatile *)&p1[2] = s6c0;
-            *(void *volatile *)&u.m1[4] = p500;
+            p1[2] = s6c0;
+            u.m1[4] = p500;
             t640 = sub640;
             tc90 = subc90;
             *(void *volatile *)&u.m1[3] = t640;
-            *(void *volatile *)&u.m1[0] = tc90;
+            u.m1[0] = tc90;
             u.m1[5] = 0;
             func_01B0F0A0(p1);
         }
@@ -434,7 +434,7 @@ retry:
             float f1 = 1.0f;
             float f02 = 0.02f;
             void **p1;
-            *(void *volatile *)&u.m1[0] = obj;
+            u.m1[0] = obj;
             __asm__ volatile("" : : "m"(u.m1[0]));
             p1 = u.m1;
             *(volatile float *)&((float *)p1)[2] = f02;

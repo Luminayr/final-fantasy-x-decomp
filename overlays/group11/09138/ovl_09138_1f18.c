@@ -129,14 +129,14 @@ void ovl_09138_1f18(Task9138 *a0)
                         {
                             register void **a0_ __asm__("$4") = v0;
                             __asm__("" : "+r"(a0_) : : "memory");
-                            *(void *volatile *)&v0[2] = p9e0;
-                            *(void *volatile *)&p[7] = sub350;
-                            *(void *volatile *)&v0[4] = pc90;
+                            v0[2] = p9e0;
+                            p[7] = sub350;
+                            v0[4] = pc90;
                             m16 = a0_;
                         }
                     }
-                    *(void *volatile *)&p[9] = sub3E0;
-                    *(volatile float *)&w->scale400.x = f0;
+                    p[9] = sub3E0;
+                    w->scale400.x = f0;
                     __asm__("" : : "f"(f0) : "memory");
                     w->scale400.y = f0;
                 }

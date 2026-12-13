@@ -110,7 +110,7 @@ s32 func_01B04CA8(void) {
         *(void * volatile *)&q->f = D_01B00990;
         *(volatile u8 *)(D_01B00910 + 0x30) = id;
         *(volatile u8 *)(D_01B00950 + 0x34) = id;
-        *(void * volatile *)&q->b = D_01B008C8;
+        q->b = D_01B008C8;
         q->c = D_01B006A0;
         func_01B08CB0(q);
     }

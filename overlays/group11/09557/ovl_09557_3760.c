@@ -165,7 +165,7 @@ loop:
                 void **p = a10.p;
                 void **p_arg;
                 __asm__("" : "+r"(ta40) : "m"(a10.p[0]));
-                *(void *volatile *)&a10.p[0] = s7;
+                a10.p[0] = s7;
                 __asm__ volatile("");
                 pa40 = ta40;
                 p_arg = p;
@@ -204,9 +204,9 @@ loop:
                     __asm__ volatile("");
                     p_arg = p;
                     __asm__ volatile("" : "+r"(p_arg));
-                    *(void *volatile *)&p[2] = d800;
-                    *(void *volatile *)&p[1] = s2;
-                    *(void *volatile *)&a10.p[4] = s3;
+                    p[2] = d800;
+                    p[1] = s2;
+                    a10.p[4] = s3;
                     __asm__ volatile("");
                     {
                         register void *v1 __asm__("$3") = p640;
@@ -234,8 +234,8 @@ loop:
                     void **p = a10.p;
                     register void **p_arg __asm__("$4");
                     void *k1 = (void *)1;
-                    *(void *volatile *)&a10.p[0] = s6;
-                    *(void *volatile *)&p[2] = k1;
+                    a10.p[0] = s6;
+                    p[2] = k1;
                     __asm__ volatile("");
                     p_arg = p;
                     {
@@ -343,7 +343,7 @@ loop:
                 void *d640 = D_01B00640;
                 void *d770 = D_01B00770;
                 __asm__ volatile("" : "+r"(d640), "+r"(d770));
-                *(void *volatile *)&p[1] = s2;
+                p[1] = s2;
                 p_arg = p;
                 __asm__ volatile("" : "+r"(p_arg));
                 {
@@ -416,7 +416,7 @@ loop:
                 void *k1 = (void *)1;
                 void **p_arg;
                 __asm__ volatile("" : "+r"(d640), "+r"(d800), "+r"(k1));
-                *(void *volatile *)&p[1] = s1;
+                p[1] = s1;
                 p_arg = p;
                 *(volatile void **)&p[2] = d800;
                 a10.p[3] = s3;
@@ -504,7 +504,7 @@ loop:
                 void *v1 = D_01B00A28;
                 register void *v0 __asm__("$2") = D_01B00800;
                 void *k2;
-                *(void *volatile *)&p[1] = v1;
+                p[1] = v1;
                 k2 = (void *)2;
                 *(volatile void **)&p[2] = v0;
                 a10.p[3] = s2;

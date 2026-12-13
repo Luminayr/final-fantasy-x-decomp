@@ -114,7 +114,7 @@ void ovl_09132_16f0(Ovl9124Eff *eff)
             *(volatile float *)&eff->f14C = f1;
             *(void *volatile *)&v0[1] = p868;
             v0[2] = p640;
-            *(void *volatile *)&m0[7] = p336;
+            m0[7] = p336;
             v0[4] = p610;
         }
         *(void *volatile *)&m0[9] = p288;

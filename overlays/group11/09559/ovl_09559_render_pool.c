@@ -64,8 +64,7 @@ void func_01B06038(void)
                 int offset;
                 ShapeDraw *out = &draw;
                 index = sprite->frame;
-                /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to color. */
-                color = *(volatile u32 *)&sprite->color;
+                color = sprite->color;
                 draw.color = color;
                 shape = sprite->shape;
                 frame = (Frame *)(shape + (0x10 + index * 8));

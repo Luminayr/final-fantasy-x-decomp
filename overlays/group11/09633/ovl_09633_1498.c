@@ -257,12 +257,12 @@ void ovl_09633_17c8(void)
     func_01B032E8(-1, v00, 0);
     copy_vec(w->v1A00, v00);
     v10[0] = 0.0f;
-    *(volatile float *)&v10[1] = func_01B031C0(-1);
+    v10[1] = func_01B031C0(-1);
     {
         float *dst = w->v1940;
-        *(volatile float *)&v10[2] = 0.0f;
+        v10[2] = 0.0f;
         p10 = v10;
-        *(volatile float *)&v10[3] = 0.0f;
+        v10[3] = 0.0f;
         copy_vec(dst, p10);
     }
     copy_vec(w->v1950, v00);

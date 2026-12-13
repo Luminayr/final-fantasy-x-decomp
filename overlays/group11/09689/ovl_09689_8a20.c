@@ -215,18 +215,18 @@ retry:
                         void *c = D_01B007D0;
                         register float f1 __asm__("$f1") = 0.3f;
                         __asm__ volatile("" : "+f"(f1));
-                        *(void * volatile *)&arg.p.a = s3;
+                        arg.p.a = s3;
                         {
                             void *d = s + 0x5D80;
                             *(volatile float *)(s + 0x5DD8) = f0;
                             {
                                 register void *e __asm__("$3") = D_01B007A0;
                                 *(volatile float *)(s + 0x5DDC) = f1;
-                                *(void * volatile *)&p->b = D_01B009F8;
-                                *(void * volatile *)&p->c = c;
-                                *(void * volatile *)&arg.p.d = d;
-                                *(void * volatile *)&p->e = e;
-                                *(void * volatile *)&arg.p.f = s2;
+                                p->b = D_01B009F8;
+                                p->c = c;
+                                arg.p.d = d;
+                                p->e = e;
+                                arg.p.f = s2;
                                 *(float *)(s + 0x5DD4) = f0;
                                 *(float *)(s + 0x5DD0) = f0;
                                 func_01B0E7F0(p);
@@ -237,8 +237,8 @@ retry:
 
                 {
                     register void *d __asm__("$6") = D_01B12D24;
-                    *(void * volatile *)&p->b = D_01B00A18;
-                    *(void * volatile *)&arg.p.a = s + 0x6420;
+                    p->b = D_01B00A18;
+                    arg.p.a = s + 0x6420;
                     {
                         register void *e __asm__("$5") = D_01B12CF8;
                         arg.p.c = s3;

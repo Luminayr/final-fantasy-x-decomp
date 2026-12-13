@@ -67,7 +67,7 @@ void func_01B08560(u8 *a0, void *a1) {
         __asm__("" : "+r"(c) : "m"(*(float *)(a0 + 0x1C8)));
         __asm__("" : "+f"(f0) : "r"(c));
         __asm__("" : "+r"(q) : "f"(f0));
-        *(void * volatile *)&arg.u.q.a = s5;
+        arg.u.q.a = s5;
         __asm__("" : "+r"(c) : "r"(q), "m"(arg.u.q.a));
         c += 0x7D0;
         __asm__("" : "+f"(f20) : "r"(c));
@@ -84,10 +84,10 @@ void func_01B08560(u8 *a0, void *a1) {
             {
                 Args6 *a0q = q;
                 __asm__("" : "+r"(q) : "r"(a0q));
-                *(void * volatile *)&q->b = D_01B009F8;
-                *(void * volatile *)&q->c = c;
-                *(void * volatile *)&arg.u.q.d = s3;
-                *(void * volatile *)&q->e = e;
+                q->b = D_01B009F8;
+                q->c = c;
+                arg.u.q.d = s3;
+                q->e = e;
                 arg.u.q.f = s4;
                 func_01B0E7F0(a0q);
             }

@@ -315,20 +315,20 @@ static inline void do_case_90(FadeObj *p4330) {
     __asm__ volatile("" : "+f"(f1));
     *(volatile float *)&s2->w = f20;
     *(volatile float *)&s2->x = f3;
-    *(volatile float *)&s2->y = f0;
-    *(volatile float *)&s2->z = f1;
+    s2->y = f0;
+    s2->z = f1;
     u.s.m70.p.a0 = s4;
     ((void **)s0)[1] = s3;
     func_01B13FF0(a0r);
 
     {
         s32 v0i = -6144;
-        *(volatile s32 *)&s4->y = 0;
-        *(volatile s32 *)&s4->x = v0i;
+        s4->y = 0;
+        s4->x = v0i;
     }
     a0r = s0;
     __asm__ volatile("" : "+r"(a0r));
-    *(volatile s32 *)&s4->z = 0;
+    s4->z = 0;
     u.s.m70.p.a0 = s6;
     ((void **)s0)[1] = s3;
     func_01B13488(a0r);
@@ -445,12 +445,12 @@ static inline void do_case_90(FadeObj *p4330) {
     a0hi += 19344;
     __asm__ volatile("" : "+r"(a0hi));
     v1r = (u32)((CharObj *)a0hi)->p58;
-    *(volatile s32 *)&s2a->w154 = (s32)v0r;
+    s2a->w154 = (s32)v0r;
     __asm__ volatile("");
     a0r = s0;
     v0r = 0x01B00000;
     __asm__ volatile("" : "+r"(a0r), "+r"(v0r));
-    *(void * volatile *)&s2a->p150 = (void *)v1r;
+    s2a->p150 = (void *)v1r;
     v0r += 19664;
     u.m60.a0 = (void *)v0r;
     ((void **)s0)[1] = s3;
@@ -504,7 +504,7 @@ static inline void do_case_90(FadeObj *p4330) {
     __asm__ volatile("" : "+f"(f0), "+r"(a0r));
     u.m60f.a0 = p4330;
     __asm__ volatile("" : : "m"(u.m60f.a0));
-    *(volatile float *)&p4330->f30 = f0;
+    p4330->f30 = f0;
     ((float *)s0)[3] = f20;
     *(volatile float *)&p4330->f28 = f0;
     *(volatile float *)&p4330->f24 = f0;
@@ -601,7 +601,7 @@ static inline void do_case_92(void) {
         m.a0 = (void *)v0r;
         func_01B0F528(a0r);
 
-        *(volatile float *)&s3[3] = f20;
+        s3[3] = f20;
         v1r = 0x01B00000;
         __asm__ volatile("" : "+r"(v1r));
         m.a0 = s1;
@@ -628,7 +628,7 @@ static inline void do_case_92(void) {
         v0r = 1;
         __asm__ volatile("" : "+r"(a0hi), "+r"(v0r));
         v1p = *(void **)(a0hi - 24468);
-        *(volatile u8 *)&s1->b14C = (u8)v0r;
+        s1->b14C = (u8)v0r;
         a0r = s0;
         v0r = 0x01B00000;
         __asm__ volatile("" : "+r"(a0r), "+r"(v0r));
@@ -694,8 +694,8 @@ static inline void do_case_94(void) {
     v0r += 3328;
     v1r += 3376;
     __asm__ volatile("" : "+r"(v0r), "+r"(v1r));
-    *(volatile float *)&p4DF0->z = f0;
-    *(volatile float *)&p4DF0->w = f1;
+    p4DF0->z = f0;
+    p4DF0->w = f1;
     __asm__ volatile("");
     a0r = s1;
     __asm__ volatile("" : "+r"(a0r));
@@ -722,7 +722,7 @@ static inline void do_case_94(void) {
     p4CD0 = (CamTargetObj *)(a0hi + 19664);
     s1->a1 = p0F70;
     __asm__ volatile("" : : "m"(s1->a1));
-    *(volatile float *)&p4CD0->y = f0;
+    p4CD0->y = f0;
     v0r = 0x01B00000;
     __asm__ volatile("" : "+r"(v0r));
     m.a2 = p5210;

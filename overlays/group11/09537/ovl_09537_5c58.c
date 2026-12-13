@@ -114,7 +114,7 @@ void ovl_09537_5c58(OvlSlot *st, OvlItem *item, float scale)
     {
         void *p370 = (void *)g_370;
         OvlArgs10 *a10 = &args10;
-        *(volatile float *)&st->f5CC = 1.0f;
+        st->f5CC = 1.0f;
         *(volatile void **)&a10->p04 = g_768;
         *(volatile void **)&a10->p08 = g_540;
         args10.p0C = st->s5A0;

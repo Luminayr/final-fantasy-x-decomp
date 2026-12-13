@@ -104,10 +104,10 @@ void ovl_09126_1a20(Task9126 *a0)
                 u.m0[4] = w->sub430;
                 {
                     void **v0 = u.m0 + 4;
-                    *(volatile float *)&w->scale2D0.w = one;
+                    w->scale2D0.w = one;
                     v0[1] = D_01B008B8;
                     v0[2] = c690;
-                    *(void * volatile *)&u.m0[7] = w->sub250;
+                    u.m0[7] = w->sub250;
                     v0[4] = c940;
                     u.m0[9] = w->sub2B0;
                     w->scale2D0.y = one;

@@ -65,10 +65,10 @@ state1:
         s0908 = (u8 *)0x01B00000;
         p0 = m0;
         __asm__ volatile("" : "+r"(s0908), "+r"(p0));
-        *(void * volatile *)&m0[0] = sub200;
+        m0[0] = sub200;
         s0908 += 0x908;
         sub20 = o->sub20;
-        *(void * volatile *)&p0[1] = s0908;
+        p0[1] = s0908;
         s1cb0 = (u8 *)0x01B10000;
         __asm__ volatile("" : "+r"(s1cb0) : "m"(p0[1]));
         *(void * volatile *)&m0[2] = sub20;
@@ -77,7 +77,7 @@ state1:
         c5 = (void *)5;
         a0r = p0;
         __asm__ volatile("" : "+r"(a0r));
-        *(void * volatile *)&p0[4] = s1cb0;
+        p0[4] = s1cb0;
         __asm__ volatile("" : "+r"(c5) : "m"(p0[4]));
         p0[5] = c5;
         func_01B0F910(a0r);

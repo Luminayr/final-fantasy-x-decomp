@@ -136,17 +136,17 @@ void func_01B01610(State9492_1610 *s1)
             if (s1->w950 != 0) {
                 d = -d;
             }
-            *(volatile float *)&vec6[0] = d;
+            vec6[0] = d;
             {
                 float one = 1.0f;
                 __asm__ volatile("" : "+f"(one));
                 pvec6 = vec6;
                 __asm__ volatile("" : "+r"(pvec6) : "f"(one));
-                *(volatile float *)&vec6[1] = 0.0f;
+                vec6[1] = 0.0f;
                 {
                     float *a0 = pvec4;
                     __asm__("" : "+r"(a0) : : "memory");
-                    *(volatile float *)&vec6[3] = one;
+                    vec6[3] = one;
                     __asm__ volatile("" : : : "memory");
                     {
                         float *a1 = pvec2;
@@ -176,7 +176,7 @@ void func_01B01610(State9492_1610 *s1)
                     if (s1->w950 == 0) {
                         d = -d;
                     }
-                    *(volatile float *)&vec6[0] = d;
+                    vec6[0] = d;
                     __asm__ volatile("" : : : "memory");
                     f20 = 1.0f;
                     vec6[1] = 0.0f;
@@ -196,7 +196,7 @@ void func_01B01610(State9492_1610 *s1)
                             float s7 = 7.0f;
                             register float *a0 __asm__("$4") = SP_OFF(0x40);
                             __asm__("" : "+f"(s7), "+r"(a0) : "f"(r));
-                            *(volatile float *)&vec6[3] = f20;
+                            vec6[3] = f20;
                             {
                                 float *a1 = pvec2_0;
                                 __asm__("" : "+r"(a1) : "f"(s7) : "memory");
@@ -316,11 +316,11 @@ void func_01B01610(State9492_1610 *s1)
                             if (dist > 90.0f) {
                                 float ten;
                                 ten = 10.0f;
-                                *(volatile float *)&vec6[3] = f20;
+                                vec6[3] = f20;
                                 __asm__ volatile("" : : : "memory");
                                 a1 = p750;
                                 __asm__ volatile("" : "+r"(a1) : : "memory");
-                                *(volatile float *)&vec6[2] = ten;
+                                vec6[2] = ten;
                                 a2 = pvec6;
                             do_6188:
                                 vec6[0] = 0.0f;
@@ -341,7 +341,7 @@ void func_01B01610(State9492_1610 *s1)
     __asm__ volatile("" : : : "memory");
     {
         float *p730 = s1->v730;
-        *(volatile float *)&s1->v720[2] = 0.0f;
+        s1->v720[2] = 0.0f;
         __asm__ volatile("" : : : "memory");
         s1->v720[3] = 0.0f;
         COPY_VEC4_B(p730, pvec4);

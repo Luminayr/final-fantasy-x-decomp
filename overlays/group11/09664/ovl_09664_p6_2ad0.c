@@ -59,7 +59,7 @@ void ovl_09664_p6_2ad0(u8 *ctx, u8 *arg1, float farg) {
         register void *p7b0 __asm__("$3") = g_ovl_dat_7b0;
         register float f1 __asm__("$f1") = 1.0f;
         void **v0 = m0 + 4;
-        *(void *volatile *)&m0[4] = p384;
+        m0[4] = p384;
         *(float *)(ctx + 376) = f1;
         v0[4] = p7b0;
         p7e0 = g_ovl_dat_7e0;
@@ -67,7 +67,7 @@ void ovl_09664_p6_2ad0(u8 *ctx, u8 *arg1, float farg) {
         *(void *volatile *)&m0[9] = p336;
         *(volatile float *)(ctx + 368) = f1;
         *(volatile float *)(ctx + 372) = f1;
-        *(void *volatile *)&v0[1] = g_ovl_dat_a08;
+        v0[1] = g_ovl_dat_a08;
         *(void *volatile *)&v0[2] = p7e0;
         m0[7] = p288;
         m16 = v0;

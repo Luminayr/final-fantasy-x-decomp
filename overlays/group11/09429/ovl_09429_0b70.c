@@ -206,7 +206,7 @@ int ovl_09429_0b70(void)
             n->f1C = 0.2f;
             {
                 int v = g_tbl_0688[i];
-                *(volatile int *)&n->w54 = t;
+                n->w54 = t;
                 *(volatile int *)&n->w34 = v;
             }
             if (i & 1) {

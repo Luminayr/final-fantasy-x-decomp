@@ -91,7 +91,7 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
         void *p670 = g_ovl_dat_670;
         void **v1;
         __asm__("" : "+f"(f0));
-        *(void *volatile *)&p[4] = sub2E0;
+        p[4] = sub2E0;
         v1 = &p[4];
         __asm__("" : "+f"(f0) : "r"(v1) : "memory");
         __asm__ volatile("" : "+r"(v1), "+r"(p670), "+f"(f0));
@@ -99,14 +99,14 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
         *(volatile float *)&w->scale2A0.z = f0;
         __asm__ volatile("" : "+f"(f0));
         p6a0 = g_ovl_dat_6a0;
-        *(void *volatile *)&v1[4] = p670;
+        v1[4] = p670;
         __asm__ volatile("" : "+r"(p6a0));
         *(void *volatile *)&p[9] = sub280;
         {
             void **a0_ = v1;
             *(volatile float *)&w->scale2A0.x = f0;
             *(volatile float *)&w->scale2A0.y = f0;
-            *(void *volatile *)&v1[1] = p8c8;
+            v1[1] = p8c8;
             *(void *volatile *)&v1[2] = p6a0;
             p[7] = sub220;
             fn_ovl_a8b8(a0_);

@@ -513,17 +513,17 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     u8 *o300;
 
     __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100));
-    *(volatile s16 *)&sub->hC2 = c48;
-    *(u8 * volatile *)&sub->pE0 = a;
+    sub->hC2 = c48;
+    sub->pE0 = a;
     __asm__ volatile("" : : : "memory");
     p = sub->bA8;
     __asm__ volatile("" : "+r"(p));
-    *(volatile u8 *)&sub->bBB = c1;
+    sub->bBB = c1;
     o300 = (u8 *)th + 0x300;
-    *(volatile s16 *)&sub->hC0 = c80;
-    *(volatile s16 *)&sub->hF2 = c100;
-    *(volatile s16 *)&sub->hF4 = 0;
-    *(volatile s32 *)&sub->wC4 = 0;
+    sub->hC0 = c80;
+    sub->hF2 = c100;
+    sub->hF4 = 0;
+    sub->wC4 = 0;
     sub->bA8[0] = ((s16)th->flags & 0xE000) >> 13;
     p[1] = (th->flags & 0xE00) >> 9;
     p[2] = *(u8 *)&th->flags - 0x24;

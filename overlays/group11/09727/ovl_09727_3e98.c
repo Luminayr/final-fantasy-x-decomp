@@ -67,13 +67,13 @@ void func_01B03E98(Ovl9727Eff *eff, void *arg1, float arg2) {
     {
         void **m1 = m0 + 4;
         float one = 1.0f;
-        *(void *volatile *)&m0[4] = eff->b2E0;
+        m0[4] = eff->b2E0;
         *(volatile float *)&eff->f2A8 = one;
         m1[4] = D_01B00990;
         *(void *volatile *)&m0[9] = eff->b280;
         *(volatile float *)&eff->f2A0 = one;
         *(volatile float *)&eff->f2A4 = one;
-        *(void *volatile *)&m1[1] = D_01B00BE8;
+        m1[1] = D_01B00BE8;
         *(void *volatile *)&m1[2] = D_01B009C0;
         m0[7] = eff->b220;
         func_01B0AAA8(m1);

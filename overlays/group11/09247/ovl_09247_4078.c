@@ -109,8 +109,8 @@ void func_01B04128(Arg4128 *arg) {
         parent->count++;
     }
 
-    *(volatile u32 *)&node->flags = 0;
-    *(volatile s32 *)&node->wFC = 0;
+    node->flags = 0;
+    node->wFC = 0;
     {
         Cfg4078 *cfg = arg->cfg;
         s32 idx = arg->idx;
@@ -124,7 +124,7 @@ void func_01B04128(Arg4128 *arg) {
         __asm__("" : "+r"(idx) : "r"(mgr));
         idx <<= 2;
         __asm__("" : "+r"(arg) : "r"(idx));
-        w08 = *(void *volatile *)&arg->w08;
+        w08 = arg->w08;
         pdt_elem = (s32 *)(idx + (u32)pdt);
         *(void *volatile *)&node->mgr = mgr;
         pdt_id = *(volatile s32 *)pdt_elem;

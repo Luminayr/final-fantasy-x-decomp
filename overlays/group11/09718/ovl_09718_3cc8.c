@@ -95,14 +95,14 @@ void ovl_09718_3cc8(Work9718 *w, Target9718 *target, float scale)
             void *p670 = g_ovl_dat_670;
             void **v0;
             __asm__("" : "+f"(f1));
-            *(void *volatile *)&p[4] = sub2E0;
+            p[4] = sub2E0;
             v0 = &p[4];
             __asm__("" : "+f"(f1) : "r"(v0) : "memory");
             {
                 register void *p6a0 __asm__("$5") = g_ovl_dat_6a0;
                 __asm__("" : "+r"(p670));
                 __asm__("" : "+r"(p6a0) : "r"(v0), "r"(p670), "f"(f1));
-                *(volatile float *)&w->scale2A0.w = scale;
+                w->scale2A0.w = scale;
                 __asm__("" : "+r"(v0) : "r"(p6a0) : "memory");
                 {
                     void **a0_ = v0;
@@ -171,7 +171,7 @@ void ovl_09718_3cc8(Work9718 *w, Target9718 *target, float scale)
                 *(void *volatile *)&p[4] = p670;
                 *(void *volatile *)&p[5] = sub280;
                 *(volatile float *)&w->scale2A0.x = f1;
-                *(volatile float *)&w->scale2A0.y = f1;
+                w->scale2A0.y = f1;
                 *(void *volatile *)&p[0] = sub2E0;
                 p[3] = sub220;
                 fn_ovl_a8b8(a0_);

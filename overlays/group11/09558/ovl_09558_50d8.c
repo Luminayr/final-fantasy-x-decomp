@@ -133,8 +133,8 @@ loop:
             a10.p[3] = p610;
             *(void *volatile *)&a10.p[0] = fp + 0x700;
             *(void *volatile *)&a10.p[5] = p640;
-            *(void *volatile *)&p[2] = p970;
-            *(void *volatile *)&p[1] = pb98;
+            p[2] = p970;
+            p[1] = pb98;
             a10.p[4] = p6d0;
             func_01B0CAE0(p);
 
@@ -190,7 +190,7 @@ loop:
                 a0_arg = p;
                 *(volatile void **)&p[3] = D_01B008E0;
                 __asm__ volatile("" : "+r"(a0_arg) : "m"(p[3]));
-                *(void *volatile *)&a10.p[4] = v7a8;
+                a10.p[4] = v7a8;
                 {
                     void *p700 = fp + 0x700;
                     a10.p[0] = pca0;
@@ -262,11 +262,11 @@ loop:
             float f2;
             register float *pf __asm__("$3");
             f2 = 0.02f;
-            *(void *volatile *)&a10.ma.p00 = pbe0;
+            a10.ma.p00 = pbe0;
             pf = (float *)a10.p;
             __asm__ volatile("" : "+r"(pf) : "m"(a10.ma.p00));
-            *(volatile float *)&pf[2] = f2;
-            *(volatile float *)&pf[3] = f1;
+            pf[2] = f2;
+            pf[3] = f1;
             *(volatile float *)(pbe0 + 0x6C) = f1;
             *(volatile float *)(pbe0 + 0x68) = f1;
             *(volatile float *)(pbe0 + 0x64) = f1;

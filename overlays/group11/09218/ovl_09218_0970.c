@@ -293,10 +293,10 @@ void ovl_09218_0fd0(OvlCtxSmall *a0)
         __asm__("" : "+r"(a2_) : : "memory");
         *(volatile float *)&in.x = f1;
         *(volatile float *)&in.z = z;
-        *(volatile float *)&in.w = f2;
+        in.w = f2;
         *(volatile float *)&mat[3][2] = z;
-        *(volatile float *)&mat[3][1] = z;
-        *(volatile float *)&mat[3][0] = z;
+        mat[3][1] = z;
+        mat[3][0] = z;
         __asm__("" : : : "memory");
         in.y = z;
         func_002DCE08(a0_, a1_, a2_);

@@ -49,10 +49,10 @@ void func_01B087E0(u8 *a0, void *a1) {
         f1 = *(float *)(v0 + 0x2CF0);
         a0p = sp_ + 80;
         *(void * volatile *)(sp_ + 80) = a1;
-        *(volatile float *)&vec[2] = f1;
+        vec[2] = f1;
         *(volatile float *)&vec[3] = f0;
-        *(volatile float *)&vec[0] = 0.0f;
-        *(volatile float *)&vec[1] = 0.0f;
+        vec[0] = 0.0f;
+        vec[1] = 0.0f;
         *(void **)(sp_ + 84) = mat;
         func_01B0A708(a0p);
     }

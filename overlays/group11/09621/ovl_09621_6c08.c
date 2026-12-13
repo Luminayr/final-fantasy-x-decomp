@@ -81,11 +81,11 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
                     Args6 *a0q = q;
                     __asm__("" : "+f"(f0), "+r"(q) : "r"(a0q));
                     *(volatile float *)(a0 + 0x4C) = f0;
-                    *(void * volatile *)&q->b = bb0;
-                    *(void * volatile *)&arg.u.q.c = a1;
-                    *(void * volatile *)&arg.u.q.d = a2;
+                    q->b = bb0;
+                    arg.u.q.c = a1;
+                    arg.u.q.d = a2;
                     *(void * volatile *)&q->e = e;
-                    *(void * volatile *)&arg.u.q.f = s3;
+                    arg.u.q.f = s3;
                     arg.u.q.a = s2;
                     func_01B12B10(a0q);
                 }

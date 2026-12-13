@@ -52,10 +52,10 @@ void func_01B02DB0(u8 *a0, void *a1, void *a2) {
         register void *e __asm__("$3") = D_01B008C0;
         Args6 *q = &arg.u.q;
         *(volatile float *)(a0 + 0x58) = 1.0f;
-        *(void * volatile *)&q->b = D_01B00B18;
+        q->b = D_01B00B18;
         *(void * volatile *)&arg.u.q.c = a1;
-        *(void * volatile *)&arg.u.q.d = a2;
-        *(void * volatile *)&q->e = e;
+        arg.u.q.d = a2;
+        q->e = e;
         *(void * volatile *)&arg.u.q.f = s2;
         *(volatile float *)(a0 + 0x50) = 1.0f;
         *(volatile float *)(a0 + 0x54) = 1.0f;

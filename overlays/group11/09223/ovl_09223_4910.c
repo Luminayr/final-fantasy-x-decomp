@@ -93,12 +93,12 @@ void func_01B04910(Sub4910 *a0) {
             __asm__ volatile("" : "+r"(a1) : "f"(f0));
             __asm__ volatile("" : "+f"(f1) : "r"(a1));
             a0_ = a0->unk850;
-            *(volatile float *)&vec[3] = f20;
+            vec[3] = f20;
             a2_ = vec;
             __asm__ volatile("" : "+r"(a2_) : "m"(vec[3]));
-            *(volatile float *)&vec[1] = f0;
+            vec[1] = f0;
             a1 += 0xA80;
-            *(volatile float *)&vec[2] = f1;
+            vec[2] = f1;
             vec[0] = 0.0f;
             func_002DCE08(a0_, a1, a2_);
         }
@@ -114,7 +114,7 @@ void func_01B04910(Sub4910 *a0) {
                 u8 *c = (u8 *)0x01B00000;
                 register Args6 *q __asm__("$2");
                 __asm__ volatile("" : "+r"(c));
-                *(void * volatile *)&arg.u.q.a = t;
+                arg.u.q.a = t;
                 q = &arg.u.q;
                 __asm__ volatile("" : "+r"(q));
                 c += 0x6A0;
@@ -127,8 +127,8 @@ void func_01B04910(Sub4910 *a0) {
                     {
                         Args6 *a0q = q;
                         *(volatile float *)&a0->unk88C = f0;
-                        *(void * volatile *)&q->c = c;
-                        *(void * volatile *)&arg.u.q.d = s1;
+                        q->c = c;
+                        arg.u.q.d = s1;
                         *(void * volatile *)&q->e = e;
                         *(void * volatile *)&arg.u.q.f = s4;
                         q->b = s3;

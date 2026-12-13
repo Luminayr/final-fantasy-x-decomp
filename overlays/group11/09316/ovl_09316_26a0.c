@@ -104,7 +104,7 @@ again:
             __asm__("" : "+r"(p908) : "m"(args.p8), "r"(p1460));
             a0 = &args;
             p10 = (void *)0x10;
-            *(void *volatile *)&args.parent = p908;
+            args.parent = p908;
             args.pC = p10;
             func_01B03200(a0);
         }

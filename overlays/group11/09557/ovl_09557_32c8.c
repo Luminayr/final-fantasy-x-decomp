@@ -122,7 +122,7 @@ void func_01B032C8(Ovl09557Work *a0, Ovl09557Src *a1, Ovl09557Src *a2) {
     a0->f1C0 = 1.0f;
     a0->f1C4 = 1.0f;
     a0->f1C8 = 1.0f;
-    *(volatile float *)&a0->f1CC = 1.0f;
+    a0->f1CC = 1.0f;
 
     {
         Args20 *p = &a10;

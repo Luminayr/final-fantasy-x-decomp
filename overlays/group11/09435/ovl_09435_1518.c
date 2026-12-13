@@ -97,7 +97,7 @@ void func_01B01518(State9435_1518 *s1)
         __asm__ volatile("" : "+f"(f0), "+r"(a0));
         one = 1.0f;
         a2 = v1;
-        *(volatile float *)&v1[1] = f0;
+        v1[1] = f0;
         a1 = v0;
         v1[3] = one;
         func_01B06228(a0, a1, a2);
@@ -122,7 +122,7 @@ void func_01B01518(State9435_1518 *s1)
             {
                 float p03 = p0[3];
                 __asm__ volatile("" : "+f"(p03));
-                *(volatile float *)&v2[3] = one;
+                v2[3] = one;
                 __asm__ volatile("" : : : "memory");
                 v2[2] = f1 + (p03 - f1) * half;
             }

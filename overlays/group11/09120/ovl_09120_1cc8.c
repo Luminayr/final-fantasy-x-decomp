@@ -81,18 +81,18 @@ void ovl_09120_1cc8(Ovl9120Eff *eff) {
         p540 = g_ovl_dat_0540;
         v0 = m0 + 4;
         __asm__("" : "+r"(v0) : "r"(p540));
-        *(void *volatile *)&m0[4] = p7a8;
+        m0[4] = p7a8;
         __asm__("" : "+r"(v0) : "m"(m0[4]));
         {
             void **a0 = v0;
             __asm__("" : "+r"(a0), "+r"(v0), "+r"(p370) : "m"(m0[4]));
-            *(void *volatile *)&m0[8] = p370;
+            m0[8] = p370;
             __asm__("" : "+r"(v0), "+r"(p7a8) : "m"(m0[8]));
             p7a8_2 = p7a8 + 56;
             __asm__("" : "+r"(p7a8_2), "+r"(v0));
             *(void *volatile *)&v0[1] = p768;
             *(void *volatile *)&v0[2] = p540;
-            *(void *volatile *)&m0[7] = p1248;
+            m0[7] = p1248;
             m0[9] = 0;
             m16 = a0;
         }

@@ -77,7 +77,7 @@ void func_01B01898(void)
     v20[0] = 0.0f;
     v20[1] = func_01B01C30(0);
     v20[2] = 0.0f;
-    z = *(volatile float *)&v20[2];
+    z = v20[2];
     f = func_01B04A98(z, 0.8f, z, (float)s0 / 50.0f);
     v10[0] = f;
     v10[1] = z;

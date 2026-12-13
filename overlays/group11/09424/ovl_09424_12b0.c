@@ -56,8 +56,8 @@ void ovl_09424_12e8(void)
     f0 = 0.1f;
     c10 = 10;
     __asm__ volatile("" : "+r"(c10));
-    *(volatile s32 *)&o1->w10 = c16;
-    *(volatile s32 *)&o2->w28 = c10;
+    o1->w10 = c16;
+    o2->w28 = c10;
     __asm__ volatile("" : : "r"(c10));
     c80 = 80;
     *(volatile s32 *)&o1->w04 = c80;

@@ -101,7 +101,7 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
         *(volatile float *)&s0->v320[3] = f;
         {
             register void **a0r = p1r;
-            *(void * volatile *)&p1r[1] = g_sym_08e8;
+            p1r[1] = g_sym_08e8;
             *(void * volatile *)&p1r[2] = s6c0;
             u.m[8] = s0->sub390;
             func_01B0C938(a0r);

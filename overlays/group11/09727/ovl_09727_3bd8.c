@@ -99,8 +99,8 @@ void ovl_09727_3bd8(void **arg)
                 __asm__("" : "+f"(f0), "+f"(f1), "+f"(f2), "+r"(v0), "+r"(p9c0));
                 f0 = f0 * f1;
                 __asm__ volatile("" : "+f"(f0));
-                *(volatile float *)&eff->f2D8 = 1.0f;
-                *(void *volatile *)&m0[4] = p1072;
+                eff->f2D8 = 1.0f;
+                m0[4] = p1072;
                 __asm__ volatile("" : : "m"(m0[4]));
                 p990 = g_ovl_dat_0990;
                 *(volatile float *)&eff->f2D0 = 1.0f;
@@ -112,7 +112,7 @@ void ovl_09727_3bd8(void **arg)
                     void **a0 = v0;
                     *(void *volatile *)&v0[2] = p9c0;
                     *(volatile float *)&eff->f2DC = f0;
-                    *(void *volatile *)&m0[7] = p592;
+                    m0[7] = p592;
                     *(void *volatile *)&v0[4] = p990;
                     m0[9] = p688;
                     m16 = a0;

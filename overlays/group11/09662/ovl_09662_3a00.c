@@ -107,18 +107,18 @@ void ovl_09662_3a00(Task9662 *a0)
                 __asm__("" : : : "memory");
                 {
                     register void *p670 __asm__("$5") = g_ovl_dat_670;
-                    *(volatile float *)&w->scale2D0.w = f1;
+                    w->scale2D0.w = f1;
                     __asm__("" : "+r"(p670) : : "memory");
-                    *(void *volatile *)&v0[1] = p8c8;
+                    v0[1] = p8c8;
                     __asm__("" : : : "memory");
                     {
                         register void **a0_ __asm__("$4") = v0;
                         __asm__("" : "+r"(a0_) : : "memory");
-                        *(void *volatile *)&v0[2] = p6a0;
-                        *(void *volatile *)&p[7] = sub250;
-                        *(void *volatile *)&v0[4] = p670;
-                        *(void *volatile *)&p[9] = sub2B0;
-                        *(volatile float *)&w->scale2D0.x = f0;
+                        v0[2] = p6a0;
+                        p[7] = sub250;
+                        v0[4] = p670;
+                        p[9] = sub2B0;
+                        w->scale2D0.x = f0;
                         __asm__("" : : "f"(f0) : "memory");
                         w->scale2D0.y = f0;
                         fn_ovl_a8b8(a0_);
