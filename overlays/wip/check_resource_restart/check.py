@@ -427,7 +427,7 @@ def check_motion_reset(raw, linked, size):
 
 def check_first_animation(raw, linked, size):
     # Controller entry, character setup and the first animation through the next state threshold.
-    for first, end in ((0, 124), (125, 177), (295, 411), (419, 451)):
+    for first, end in ((0, 124), (125, 177), (272, 279), (282, 411), (419, 451)):
         start, stop = 0xd248 + first * 4, 0xd248 + end * 4
         assert raw[start:stop] == linked[start:stop], (first, end)
     widths = {0x16a10: 2, 0x17578: 2, 0x18230: 6, 0x12fb8: 4, 0x128b8: 2,
@@ -436,16 +436,20 @@ def check_first_animation(raw, linked, size):
         traces = []
         for blob, count in ((raw, 6312), (linked, size)):
             scene = bytearray(blob)
+            scene[0x4cb0:0x4cbc] = b''.join(dispatch['bits'](v).to_bytes(4, 'little') for v in (3, -7, 9))
             scene[0x1d5ec:0x1d5f0] = (0x880800).to_bytes(4, 'little')
             traces.append(dispatch['trace'](scene, count, 12, timer, entry=BASE + 0xd248,
                                             signals=(0x535c, 0x4e10, 0x4e14, 0x4e18, 0x4e1c),
-                                            widths=widths))
+                                            widths=widths,
+                                            observed_words=tuple(BASE + 0x4f90 + n * 4 for n in range(4))))
         assert traces[0] == traces[1], timer
         events, counters, values, *_ = traces[0]
         if timer < 10:
             assert not events and counters == (12, 0, 10) and values == tuple(range(400, 405))
             continue
         assert counters == (30, 0, 1) and (values[0] & 0xff) == 1
+        assert traces[0][-4:] == tuple(map(dispatch['bits'], (3, -2, 54, 1)))
+        assert events[0] == (BASE + 0x16a10, (BASE + 0x4f70, BASE + 0xf70))
         assert values[1:] == tuple(map(dispatch['bits'], (1, 1, 1, 0.175)))
         links = [args for fn, args in events if fn == BASE + 0x18230]
         assert links == [tuple(BASE + addr for addr in row) for row in

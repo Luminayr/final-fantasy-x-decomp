@@ -434,13 +434,14 @@ retry:
             /* The record area starts 0x10 bytes into the shared message buffer. */
             c = (MsgU *)((u8 *)c + 0x10);
             m60.at10.r.vectorNode.object = base;
-            m60.at10.r.vectorNode.parent = &D_01B00F70;
+            /* DEBT(ORDER): Keep the parent store before forming the scale address. */
+            ((volatile VectorNodeInit *)&m60.at10.r)->parent = &D_01B00F70;
             /* DEBT(ORDER): Keep the 5.0f load into f21 after the vector initializer. */
             asm("" : "+m"(m60.at10.r.vectorNode.object) : : "$f21");
             func_01B16A10(c);
-            base->vector[2] = t0->translation[2] + 45.0f;
-            base->vector[1] = t0->translation[1] + 5.0f;
             base->vector[0] = t0->translation[0];
+            base->vector[1] = t0->translation[1] + 5.0f;
+            base->vector[2] = t0->translation[2] + 45.0f;
             base->vector[3] = 1.0f;
             ((RotationNodeInit *)&m60.at10.r)->object = rot;
             ((RotationNodeInit *)c)->parent = &D_01B00F70;
