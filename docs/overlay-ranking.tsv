@@ -1,18 +1,12 @@
 # OPEN function groups (tools/overlay_map.py). score = size x containers. key = hash_res (overlay addresses masked, resident kept); loose_siblings = other hash_res groups with the same loose hash. Top 500; full list: build/overlay-map/ranking.tsv.
 rank	score	size	containers	instances	raw_variants	hash_res	hash	loose_siblings	example	resident_refs	container_list
 1	8224	8224	1	1	1	c6e6b02d6e8b447a	9d6035fb50f4e933	0	9114:0x01B0D258	Ch_MotionSetHokan,MsEffectCheckMotion,MsGetWeaponHandle,func_0014D3F0,func_001CE050,func_00282060,func_002D02E8,func_002D0570,func_002DCE08,func_002DD0B0,func_002DD0C0,op_et_bindeff,op_oef2_a_get	9114
-2	6780	6780	1	1	1	ac98d4f58fc9d127	adee31261ba216d8	0	9114:0x01B0B778	Ch_MotionSetHokan,D_018B0046,MsGetBattleList,MsSetChrVisible,func_001AF2E8,func_001AF358,func_001CE050,func_002DCE08,func_002DD020,func_002DD0B0	9114
-3	6328	6328	1	1	1	5ff9f067f5572fb6	798101629863be66	0	9208:0x01B0DFA0	MsEffectEndMotion,MsGetSummonerNum,MsSetChrPos,func_0014D3F0,func_001AF358,func_001B6790,func_001C5E90,func_00282060,func_002DD020,func_002DD0B0,op_oef2_a_get	9208
-4	6312	6312	1	1	1	34b2807a2a73277c	4f9f46cee866f00a	0	9614:0x01B0D248	Ch_MotionSetHokan,MsEffectCheckMotion,func_0014D3F0,func_001CE050,func_002D0570,func_002DCE08,func_002DD0B0,func_002DD0C0,op_et_bindeff,op_oef2_a_get	9614
-5	6032	6032	1	1	1	6b50594fb92a49b0	a5f5abc5b5608444	0	9199:0x01B0C000	MsGetSummonerNum,func_0014D3F0,func_00282060,func_002DD0B0,op_oef2_a_get	9199
-6	5220	5220	1	1	1	361039d7dbde96f6	f4f98b1e1d4aa1b4	0	9657:0x01B0B4A0	MsEffectEndMotion,MsGetSummonerNum,MsSetChrPos,func_0014D3F0,func_001AF358,func_001B6790,func_001C5E90,func_00282060,func_002DD020,func_002DD0B0,op_oef2_a_get	9657
-7	5080	5080	1	1	1	0e310c9fd63d72e5	1e1435f1586f4d1c	0	9653:0x01B0B938	MsGetSummonerNum,func_0014D3F0,func_00282060,func_002DD0B0,op_oef2_a_get	9653
-8	4824	1608	3	3	3	e8208ae1ef1cf9d7	ed3c5327afed441a	0	9086:0x01B09A98	Sg_GetDBuffDC,func_002B2AD8,func_002DCE08,func_002DCE38,func_002DD0B0	9086,9196,9577
-9	4440	4440	1	1	1	2ea0e759dd729725	2b051aa7cb1c6461	0	9621:0x01B05808	MsCameraSetScrDpt,MsEffectGetTargetFlag,MsGetChrBtlPos,Sg_EnFocus,Sg_SetFocus,func_002DCE08,func_002DD020,func_002DD038,func_002DD068,func_002DD0B0,op_et_tex_load_triger	9621
-10	4264	4264	1	1	1	008b54f6db44bb05	7849ea510a99b0c7	0	9621:0x01B089B8	MsEffectGetTargetFlag,MsGetChrBtlPos,MsSetChrVisible,func_002D02E8,func_002D0570,func_002DD0B0,op_et_tex_load_triger	9621
-11	3696	3696	1	1	1	dac8ba858acb5399	cae01985be43f42d	0	9621:0x01B07890	Ch_Dispose,Ch_GetRootGlobalMatrix,MsEffectGetTargetFlag,MsGetChrBtlPos,func_002DCE08,func_002DCF48,func_002DD020,func_002DD038,func_002DD068,func_002DD0B0,func_002DD0C0	9621
-12	2532	2532	1	1	1	cc9232b7f6fa06ff	be2828aeb91426ef	0	9317:0x01B03A58	MsEffectGetTargetFlag,MsGetChrBtlPos,MsGetTargetList,func_002DD0B0	9317
-13	2276	2276	1	1	1	1f67d524f10784fc	4666de8c462101b8	0	9194:0x01B08A78	D_00303550,func_002DCE38,func_002DD0B0,func_002DD0C0,op1_md_draw	9194
-14	2276	2276	1	1	1	94c6995c98368c41	319f6d6e373f7c65	0	9647:0x01B08368	D_00303550,func_002DCE38,func_002DD0B0,func_002DD0C0,op1_md_draw	9647
-15	2252	2252	1	1	1	ab93d79b1a0c1475	c14e86139df4b6f2	0	9653:0x01B0B008	MsGetBattleList,MsSetChrVisible,func_001B4E18,func_002DCE08,func_002DCF48,func_002DD0B0	9653
-16	2140	2140	1	1	1	f08ff287e4ff23c9	aa9672b266954b49	0	9431:0x01B1F7D8	D_00303550,func_002DCE38,func_002DD0B0,op1_md_draw	9431
+2	6328	6328	1	1	1	5ff9f067f5572fb6	798101629863be66	0	9208:0x01B0DFA0	MsEffectEndMotion,MsGetSummonerNum,MsSetChrPos,func_0014D3F0,func_001AF358,func_001B6790,func_001C5E90,func_00282060,func_002DD020,func_002DD0B0,op_oef2_a_get	9208
+3	6312	6312	1	1	1	34b2807a2a73277c	4f9f46cee866f00a	0	9614:0x01B0D248	Ch_MotionSetHokan,MsEffectCheckMotion,func_0014D3F0,func_001CE050,func_002D0570,func_002DCE08,func_002DD0B0,func_002DD0C0,op_et_bindeff,op_oef2_a_get	9614
+4	6032	6032	1	1	1	6b50594fb92a49b0	a5f5abc5b5608444	0	9199:0x01B0C000	MsGetSummonerNum,func_0014D3F0,func_00282060,func_002DD0B0,op_oef2_a_get	9199
+5	5220	5220	1	1	1	361039d7dbde96f6	f4f98b1e1d4aa1b4	0	9657:0x01B0B4A0	MsEffectEndMotion,MsGetSummonerNum,MsSetChrPos,func_0014D3F0,func_001AF358,func_001B6790,func_001C5E90,func_00282060,func_002DD020,func_002DD0B0,op_oef2_a_get	9657
+6	5080	5080	1	1	1	0e310c9fd63d72e5	1e1435f1586f4d1c	0	9653:0x01B0B938	MsGetSummonerNum,func_0014D3F0,func_00282060,func_002DD0B0,op_oef2_a_get	9653
+7	4440	4440	1	1	1	2ea0e759dd729725	2b051aa7cb1c6461	0	9621:0x01B05808	MsCameraSetScrDpt,MsEffectGetTargetFlag,MsGetChrBtlPos,Sg_EnFocus,Sg_SetFocus,func_002DCE08,func_002DD020,func_002DD038,func_002DD068,func_002DD0B0,op_et_tex_load_triger	9621
+8	4264	4264	1	1	1	008b54f6db44bb05	7849ea510a99b0c7	0	9621:0x01B089B8	MsEffectGetTargetFlag,MsGetChrBtlPos,MsSetChrVisible,func_002D02E8,func_002D0570,func_002DD0B0,op_et_tex_load_triger	9621
+9	3696	3696	1	1	1	dac8ba858acb5399	cae01985be43f42d	0	9621:0x01B07890	Ch_Dispose,Ch_GetRootGlobalMatrix,MsEffectGetTargetFlag,MsGetChrBtlPos,func_002DCE08,func_002DCF48,func_002DD020,func_002DD038,func_002DD068,func_002DD0B0,func_002DD0C0	9621
+10	2252	2252	1	1	1	ab93d79b1a0c1475	c14e86139df4b6f2	0	9653:0x01B0B008	MsGetBattleList,MsSetChrVisible,func_001B4E18,func_002DCE08,func_002DCF48,func_002DD0B0	9653

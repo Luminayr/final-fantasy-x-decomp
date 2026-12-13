@@ -1321,5 +1321,23 @@
       "D_01B17B90": "0x01B17B90",
       "func_01B0B508": "0x01B0B508"
     }
+  },
+  {
+    "src": "ovl_09194_gap_trail.c",
+    "containers": [
+      9194
+    ],
+    "text_start": "0x01B08A78",
+    "text_end": "0x01B0935C",
+    "discovered_code_bytes": 2276,
+    "functions": 1,
+    "syms": {
+      "D_01B00048": "0x01B00048",
+      "D_01B00980": "0x01B00980",
+      "D_01B009C0": "0x01B009C0",
+      "D_01B00A00": "0x01B00A00",
+      "D_01B17B90": "0x01B17B90",
+      "func_01B0B508": "0x01B0B508"
+    }
   }
 ]
