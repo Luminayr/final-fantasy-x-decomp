@@ -442,7 +442,7 @@ retry:
             /* DEBT(ORDER): Keep the parent store before forming the scale address. */
             ((volatile VectorNodeInit *)&m60.at10.r)->parent = &D_01B00F70;
             /* DEBT(ORDER): Keep the 5.0f load into f21 after the vector initializer. */
-            asm("" : "+m"(m60.at10.r.vectorNode.object) : : "$f21");
+            asm("" : "+m"(m60.at10.r.vectorNode.object));
             func_01B16A10(c);
             base->vector[0] = t0->translation[0];
             base->vector[1] = t0->translation[1] + 5.0f;
@@ -509,8 +509,8 @@ retry:
                 func_01B16A10(d);
                 /* DEBT(ORDER): Preserve the object, parent and position store order across message aliases. */
                 ((volatile TransformLinkMessage *)d)->object = &D_01B05210[0];
-                /* DEBT(ORDER): Keep the source address live at the object store before loading rotation. */
-                asm("" : "+m"(m60.h.link.object) : "r"(D_01B00D30));
+                /* DEBT(ORDER): Keep the object store ahead of the vector and rotation stores. */
+                asm("" : "+m"(m60.h.link.object));
                 p4df0->vector[0] = 1.0f;
                 p4df0->vector[1] = 1.0f;
                 p4df0->vector[2] = 1.0f;
@@ -555,8 +555,8 @@ retry:
 
             P6Node *parent = &D_01B00F70;
 
-            /* DEBT(ORDER): Prepare both node addresses before writing the position and controller state. */
-            asm("" : "+r"(command) : "r"(parent), "r"(p4e20));
+            /* DEBT(ORDER): Prepare the command and parent before updating the controller state. */
+            asm("" : "+r"(command) : "r"(parent));
             ((volatile Msg_p *)&m60.h)->p0 = p4e20;
             *(volatile u32 *)&D_01B0ACA8.state = 160;
             /* DEBT(ORDER): Reserve v0 and a0 so the component address calculation straddles the state store. */
@@ -788,8 +788,8 @@ retry:
                     int index = 7;
 
                     xf->state = active;
-                    /* DEBT(ORDER): Keep both values live through the activation store. */
-                    asm("" : : "r"(programs), "r"(active));
+                    /* DEBT(ORDER): Keep the activation byte live through the state store. */
+                    asm("" : : "r"(active));
                     m60.h.particle.resource = programs;
                     /* DEBT(ORDER): Form the data pointer before storing the transform. */
                     asm("" : : "r"(D_01B1D5C0));
@@ -1161,8 +1161,8 @@ retry:
         }
         func_01B1B360(&mA0);
         /* DEBT(ORDER): Keep both slot addresses live across the message handoff.
-         * Exclude v0, v1 and a1 so slot 7 is reloaded in a0 before the next call. */
-        asm("" : "+m"(mA0) : "r"(p68d0), "r"(p62d0) : "$2", "$3", "$5");
+         * Exclude v0 and v1 so slot 7 is reloaded in a0 before the next call. */
+        asm("" : "+m"(mA0) : "r"(p68d0), "r"(p62d0) : "$2", "$3");
         mA4 = p68d0;
         func_01B1B258(&mA4);
         mA8 = &D_01B061D0[4];
@@ -1183,8 +1183,7 @@ retry:
         Ch_MotionSetHokan(p4af0->chr, 0);
         {
             int actor;
-            /* DEBT(REG): Use v1 for the rotation reset after loading the character ID. */
-            register Rot30 *rotation asm("$3");
+            Rot30 *rotation;
             /* DEBT(REG): Keep the position node in v0 through the four vector stores. */
             register Node30 *n asm("$2");
             float z;
@@ -1301,7 +1300,7 @@ retry:
             asm("" : "+r"(target));
             ((ResourceNodeInit *)command)->parent = &D_01B00F70;
             /* DEBT(ORDER): Keep the source in a1 through the parent store. */
-            asm("" : "+r"(component) : "r"(command));
+            asm("" : "+r"(component));
             index = 5;
             ((ResourceNodeInit *)&m60.h)->source = component;
             ((ResourceNodeInit *)command)->target = target;
