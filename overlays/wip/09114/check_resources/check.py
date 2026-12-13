@@ -202,6 +202,19 @@ if __name__ == '__main__':
     ours = bytearray(orig)
     ours[ENTRY - BASE:ENTRY - BASE + len(linked)] = linked
     check_grayscale(orig, ours, len(linked))
+    # State 102 starts the emitter, fades to black and starts resource 3.
+    start = ENTRY - BASE + 1501 * 4
+    assert orig[start:start + 56 * 4] in linked
+    emitter = BASE + 0x6ad0
+    slots = (emitter + 0x60, emitter + 0x64)
+    for timer in (11, 12, 13):
+        args = dict(state=102, timer=timer, message_sizes={BASE + 0xfef8: 6},
+                    observed_words=slots, initial_words=dict.fromkeys(slots, 0))
+        retail = trace_state(orig, code_size=8224, **args)
+        assert trace_state(ours, code_size=len(linked), **args) == retail
+        expected = (emitter, BASE + 0xfb0, 0, 0, BASE + 0x4ca0, BASE + 0x56c0)
+        assert [event[2] for event in retail[0]] == ([expected] if timer >= 12 else [])
+        assert retail[-1] == ((0x900000,) * 2 if timer >= 12 else (0, 0))
     # State 70 signals the companion controller on the resource-start frame.
     signal = BASE + 0xaca8 + 0x18
     for timer in (39, 40, 41):

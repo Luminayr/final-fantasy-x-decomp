@@ -1216,39 +1216,52 @@ retry:
             Msg60 *command = &m60;
             DirectionalSpriteEmitter *emitter = &D_01B06AD0;
             ResourceNode *effect;
-            command->emitter.parent = &D_01B00FB0;
+            /* DEBT(REG): Hold the parent in v0 while preparing the two vectors. */
+            register P6Node *owner asm("$2") = &D_01B00FB0;
+            /* DEBT(ORDER): Materialize the transform and message before storing the emitter. */
+            asm("" : : "r"(p5600), "r"(command));
             m60.emitter.object = emitter;
             m60.emitter.origin = &c80->node.v;
             m60.emitter.velocity = p5600->matrix[2];
+            command->emitter.parent = owner;
             m60.emitter.storage = 0;
             m60.emitter.capacity = 0;
             m60.emitter.stride = 0;
             func_01B0FEF8(&command->emitter);
             emitter->anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
-            emitter->anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
+            /* DEBT(ORDER): Store the second animation before the first color channel. */
+            *(SpriteAnimation *volatile *)&emitter->anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
             {
-                /* DEBT(REG): Keep the target black level in f1 while f0 holds the starting intensity. */
+                /* DEBT(REG): Load the starting intensity into f0 before the fade step. */
+                register float intensity asm("$f0") = 180.0f;
+                /* DEBT(REG): Keep the target black level in f1 for all three channels. */
                 register float black asm("$f1") = 0.0f;
-                p4a30->current.r = 180.0f;
+                *(volatile float *)&p4a30->current.r = intensity;
                 p4a30->target.r = black;
                 p4a30->target.a = 128.0f;
                 m60.color.transition = p4a30;
                 command->color.step = 1.0f / 30.0f;
                 command->color.repetitions = 1;
-                p4a30->current.b = 180.0f;
-                p4a30->current.g = 180.0f;
+                p4a30->current.b = intensity;
+                p4a30->current.g = intensity;
                 p4a30->current.a = 128.0f;
-                p4a30->target.b = black;
                 p4a30->target.g = black;
+                p4a30->target.b = black;
+                /* DEBT(ORDER): Schedule the current blue store before the target blue store. */
+                asm("" : "+m"(p4a30->current.b) : "r"(command));
             }
             func_01B12B70(&command->color);
-            command->resource.parent = &D_01B00F70;
-            command->resource.source = &D_01B00D30;
-            m60.resource.target = c80;
-            m60.resource.resource = D_01B00960;
-            command->resource.index = 3;
-            effect = &D_01B0AB50[3];
-            m60.resource.object = effect;
+            {
+                /* DEBT(REG): Hold index 3 in a1 while a2 supplies the header. */
+                register int index asm("$5") = 3;
+                command->resource.parent = &D_01B00F70;
+                command->resource.source = &D_01B00D30;
+                m60.resource.target = c80;
+                m60.resource.resource = D_01B00960;
+                command->resource.index = index;
+                effect = &D_01B0AB50[3];
+                m60.resource.object = effect;
+            }
             func_01B1BF20(&command->resource);
             m60.countdown.object = effect;
             m60.countdown.frames = 0;
