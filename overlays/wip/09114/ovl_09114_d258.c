@@ -550,17 +550,18 @@ retry:
             t20->v.z += vec40[2];
             func_01B17A08(m);
             xf = &D_01B05210[0];
-            m60.component.object = xf;
-            /* DEBT(ORDER): Keep the Z scale store ahead of X during transform setup. */
+            /* DEBT(ORDER): Set the object before writing Z and the uniform scale. */
+            ((volatile ComponentTransformInit *)&m60)->object = xf;
             *(volatile float *)&t17->v.z = 1.0f;
-            t17->v.w = 0.175f;
+            *(volatile float *)&t17->v.w = 0.175f;
             m->component.parent = f70;
             ((ComponentTransformInit *)m)->componentData = &D_01B00D30;
-            ((ComponentTransformInit *)&m60)->position = t20;
-            ((ComponentTransformInit *)&m60)->rotation = p5120;
-            ((ComponentTransformInit *)&m60)->scale = t17;
-            *(volatile float *)&t17->v.x = 1.0f;
+            /* DEBT(ORDER): Publish the three transform pointers before finishing X. */
+            ((volatile ComponentTransformInit *)&m60)->position = t20;
+            ((volatile ComponentTransformInit *)&m60)->rotation = p5120;
+            ((volatile ComponentTransformInit *)&m60)->scale = t17;
             t17->v.y = 1.0f;
+            *(volatile float *)&t17->v.x = 1.0f;
             func_01B197B8(&m->component);
             ((AnimationNodeInit *)&m60)->object = particle;
             xf->state = 1;
@@ -837,13 +838,15 @@ retry:
             scale = base + 4;
             f70 = &D_01B00F70;
             ((Msg_p *)&m60)->p0 = scale;
-            ((Msg_p *)m)->p4 = f70;
+            /* DEBT(ORDER): Keep the parent store paired with this node initialization. */
+            ((volatile Msg_p *)m)->p4 = f70;
             func_01B17A08(m);
             scale2 = base + 11;
             scale->v.y = 1.0f;
             scale->v.z = 1.0f;
             scale->v.w = 0.06f;
-            ((Msg_p *)m)->p4 = f70;
+            /* DEBT(ORDER): Keep the parent store paired with this node initialization. */
+            ((volatile Msg_p *)m)->p4 = f70;
             ((Msg_p *)&m60)->p0 = rot;
             scale->v.x = 1.0f;
             func_01B18B00(m);
