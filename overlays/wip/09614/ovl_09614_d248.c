@@ -1355,14 +1355,8 @@ retry:
         mC4 = &D_01B042B0;
         func_01B11260(&mC4);
         {
-            /* DEBT(REG): Reserve v1 while a0 forms the first character address. */
-            register int hold asm("$3");
             Msg_p *msg = (Msg_p *)&m60.h;
-            /* DEBT(FAKE): Start a dummy live range for the register allocator. */
-            asm("" : "=r"(hold));
             position = vec40;
-            /* DEBT(FAKE): End the dummy range once both message operands are ready. */
-            asm("" : "+r"(position) : "r"(hold), "r"(p4af0), "r"(msg));
             ((Msg_p *)&m60.h)->p0 = p4af0;
             msg->p4 = position;
             func_01B12D88(msg);

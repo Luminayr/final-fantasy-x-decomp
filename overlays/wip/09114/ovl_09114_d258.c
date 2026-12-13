@@ -340,8 +340,7 @@ void ovl_09114_d258(ArgD258 *update)
     void *mE8;
     void *mEC;
     void *mF0;
-    /* DEBT(REG): Keep the vector base in s0 for the adjacent node offsets. */
-    register P6Node30 *p4f70 __asm__("$16");
+    P6Node30 *p4f70;
     P6Node30 *p5090;
     /* DEBT(REG): Keep the seventh node after the base in s2 across calls. */
     register P6Node30 *p50c0 __asm__("$18");
