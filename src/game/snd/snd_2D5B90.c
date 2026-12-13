@@ -73,20 +73,18 @@ void SndSepLock(s32 on) {
     D_0078BB9D = on != 0;
 }
 
-extern s8 _m2c_SndSeqIopCommandSendMain_D_005661F4 __asm__("D_005661F4");
-s32 _m2c_SndSeqIopCommandSendMain_SqsIopCommandSend() __asm__("SqsIopCommandSend");
-s32 _m2c_SndSeqIopCommandSendMain_TkCdReadSync(s32) __asm__("TkCdReadSync");
-s32 _m2c_SndSeqIopCommandSendMain_TkRefreshHDDMode() __asm__("TkRefreshHDDMode");
-s32 _m2c_SndSeqIopCommandSendMain_func_00165EE8(s32) __asm__("func_00165EE8");
-s32 _m2c_SndSeqIopCommandSendMain_func_002D88B8() __asm__("func_002D88B8");
-extern u8 _m2c_SndSeqIopCommandSendMain_D_0078BBA3 __asm__("D_0078BBA3");
+extern s8 D_005661F4;
+extern u8 D_0078BBA3;
+int TkCdReadSync(int v);
+void func_00165EE8(s8 v);
+int func_002D88B8(void);
 void SndSeqIopCommandSendMain(void) {
-    _m2c_SndSeqIopCommandSendMain_SqsIopCommandSend();
-    if ((_m2c_SndSeqIopCommandSendMain_D_0078BBA3 == 0) && (_m2c_SndSeqIopCommandSendMain_D_005661F4 != 0) && (_m2c_SndSeqIopCommandSendMain_func_002D88B8() != 0) && (_m2c_SndSeqIopCommandSendMain_TkCdReadSync(1) == 0)) {
-        _m2c_SndSeqIopCommandSendMain_D_005661F4 = 0;
-        _m2c_SndSeqIopCommandSendMain_D_0078BBA3 = 1;
-        _m2c_SndSeqIopCommandSendMain_TkRefreshHDDMode();
-        _m2c_SndSeqIopCommandSendMain_func_00165EE8(1);
+    SqsIopCommandSend();
+    if (D_0078BBA3 == 0 && D_005661F4 != 0 && func_002D88B8() != 0 && TkCdReadSync(1) == 0) {
+        D_005661F4 = 0;
+        D_0078BBA3 = 1;
+        TkRefreshHDDMode();
+        func_00165EE8(1);
     }
 }
 
@@ -334,7 +332,7 @@ s32 func_002D63E0(void)
     D_0078BA20 = 0;
     SsSetProjectBase(D_00576050);
     func_00253E40(0);
-    _m2c_SndSeqIopCommandSendMain_D_0078BBA3 = 0;
+    D_0078BBA3 = 0;
     D_0078BBB0[0] = 0;
     D_0078BBD0[0] = 0;
     D_0078BA54 = 0;
@@ -361,9 +359,8 @@ s32 SndIsReadShoutVoiceStatus(void) {
     return D_0078BA0C;
 }
 
-s32 _m2c_func_002D64E0_func_002518C8() __asm__("func_002518C8");
 s32 func_002D64E0(void) {
-    s32 v = _m2c_func_002D64E0_func_002518C8();
+    s32 v = ((int (*)(void))func_002518C8)(); /* DEBT(TYPE): called without the wait argument */
 
     D_0078BA1C |= v;
     D_0078BB70.pend |= v;

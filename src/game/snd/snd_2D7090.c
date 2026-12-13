@@ -124,51 +124,43 @@ u32 func_002D71C0(u32 a0)
 
 /* Module: sound driver wrappers (calls into the 0x25xxxx sound library; handle = bit31 flag + 31 bit id) */
 
-void *_m2c_func_002D72F8_GetCD() __asm__("GetCD");
-s32 _m2c_func_002D72F8_func_002D5CB0(s8 *) __asm__("func_002D5CB0");
-s32 _m2c_func_002D72F8_func_002D70F8(s32, s32 *) __asm__("func_002D70F8");
-u32 _m2c_func_002D72F8_func_002D71C0(s32) __asm__("func_002D71C0");
-s32 _m2c_func_002D72F8_func_002F072C(s8 *, s32 *) __asm__("func_002F072C");
-/* DEBT(CAST) */
-s32 func_002D72F8(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, u32 arg4) {
-    u8 sp[0x10];
-    u8 sp10[0x10];
-    s32 temp_18;
-    s32 temp_2;
-    s32 var_20;
-    u32 var_17;
-    void *temp_2_2;
+s32 func_002D72F8(s32 *sector, s32 *count, s32 *mode, s32 id, u32 pos) {
+    char name[0x10];
+    char name2[0x10];
+    s32 base;
+    s32 ret;
+    s32 n;
+    SysVt *cd;
 
-    var_17 = arg4;
-    var_20 = 1;
-    if (arg1 != 0) {
-        var_20 = *arg1;
+    n = 1;
+    if (count != 0) {
+        n = *count;
     }
-    if (var_17 == 0xFFFFFFFF) {
-        var_20 = 1;
-        _m2c_func_002D72F8_func_002D70F8(arg3, sp);
+    if (pos == 0xFFFFFFFF) {
+        n = 1;
+        func_002D70F8(id, name);
         D_0078BBA4 = 0x78;
-        _m2c_func_002D72F8_func_002F072C(D_0078BBB0, sp);
-        _m2c_func_002D72F8_func_002F072C(D_0078BBD0, sp);
-        _m2c_func_002D72F8_func_002D5CB0(D_0078BBB0);
-        var_17 = _m2c_func_002D72F8_func_002D71C0(0x504);
-        *arg2 = 0x19;
+        func_002F072C(D_0078BBB0, name);
+        func_002F072C(D_0078BBD0, name);
+        func_002D5CB0(D_0078BBB0);
+        pos = func_002D71C0(0x504);
+        *mode = 0x19;
     } else {
-        _m2c_func_002D72F8_func_002D70F8(arg3, sp10);
-        _m2c_func_002D72F8_func_002F072C(D_0078BBD0, sp10);
+        func_002D70F8(id, name2);
+        func_002F072C(D_0078BBD0, name2);
     }
-    temp_2_2 = _m2c_func_002D72F8_GetCD();
-    (*(s32 (**)(s32))((u8 *)(temp_2_2) + (0x10)))(*arg2);
-    temp_18 = (var_17 >> 0x10) + var_20;
-    (*(s32 (**)(s32))((u8 *)(temp_2_2) + (4)))(0);
-    temp_2 = (*(s32 (**)(s32))((u8 *)(temp_2_2) + (4)))(temp_18) + (var_17 & 0xFFFF);
-    if (arg0 != 0) {
-        *arg0 = temp_18;
+    cd = GetCD();
+    cd->f10(*mode);
+    base = (pos >> 16) + n;
+    cd->f04(0);
+    ret = cd->f04(base) + (pos & 0xFFFF);
+    if (sector != 0) {
+        *sector = base;
     }
-    if (arg1 != 0) {
-        *arg1 = var_20;
+    if (count != 0) {
+        *count = n;
     }
-    return temp_2;
+    return ret;
 }
 
 void func_002D7430(u32 a, int *b, int *c)
@@ -293,12 +285,10 @@ void func_002D7738(int a, int b)
     func_00253788(a, b);
 }
 
-s32 _m2c_SndStartShoutStream_func_0014AC20() __asm__("func_0014AC20");
-s32 _m2c_SndStartShoutStream_func_00253860(s32, s32, s32) __asm__("func_00253860");
 void SndStartShoutStream(s32 arg0, s32 arg1, s32 arg2) {
     u32 temp_2;
 
-    _m2c_SndStartShoutStream_func_00253860(arg0, arg1, (_m2c_SndStartShoutStream_func_0014AC20() != 0) ? arg2 : 0);
+    ((void (*)(s32, s32, s32))func_00253860)(arg0, arg1, (func_0014AC20() != 0) ? arg2 : 0); /* DEBT(TYPE): func_00253860 reads only the first argument */
     temp_2 = D_0078BB80.pend | 1;
     D_0078BB80.pend = temp_2;
     D_0078BA0C |= temp_2;
