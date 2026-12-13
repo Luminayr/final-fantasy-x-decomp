@@ -996,11 +996,14 @@ retry:
             register u8 *stack asm("$29");
             MsgU *command;
             MsgU *init;
-            vec40[0] = 0.0f;
-            /* Retail 0x01B0E198..0x01B0E1B4 writes x, z and w only.
-             * State 101 enters directly from dispatch with no write to y. */
-            vec40[2] = -50.0f;
-            vec40[3] = 1.0f;
+            /* DEBT(ORDER): Stage Z, X and W before the transform. Retail leaves Y
+             * untouched on direct dispatch into state 101. */
+            *(volatile float *)&vec40[2] = -50.0f;
+            *(volatile float *)&vec40[0] = 0.0f;
+            *(volatile float *)&vec40[3] = 1.0f;
+            /* DEBT(ORDER): Prepare both pointers together and keep v0 out of
+             * the matrix reload so the following actor loads use a1 then v0. */
+            asm("" : : "r"(p5600), "r"(vec40) : "$2");
             func_002DCE08(vec40, p5600->matrix, vec40);
             vec40[1] -= 50.0f;
             ((Msg_p *)&m60.h)->p0 = p4af0;
@@ -1035,15 +1038,16 @@ retry:
         if (s->timer >= 12) {
             SceneTranslation *base = &D_01B04C80[0];
             DirectionalSpriteEmitterInit *emitter = &m60.h.emitter;
-            /* DEBT(ORDER): Prepare both the matrix and parent addresses before the emitter stores. */
-            asm("" : : "r"(p5600), "r"(D_01B00FB0));
+            /* DEBT(ORDER): Keep v1 free for the origin while preparing the matrix and parent. */
+            asm("" : : "r"(p5600), "r"(D_01B00FB0) : "$3");
             emitter->parent = (P6Node *)D_01B00FB0;
             m60.h.emitter.storage = NULL;
             m60.h.emitter.capacity = 0;
             m60.h.emitter.stride = 0;
             m60.h.emitter.velocity = p5600->matrix[2];
-            m60.h.emitter.origin = &base->node.v.x;
-            m60.h.emitter.object = &D_01B06AD0;
+            /* DEBT(ORDER): Publish the emitter object before its origin. */
+            ((volatile DirectionalSpriteEmitterInit *)&m60.h)->object = &D_01B06AD0;
+            ((volatile DirectionalSpriteEmitterInit *)&m60.h)->origin = &base->node.v.x;
             func_01B0F720(&m60.h.emitter);
             D_01B06AD0.anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
             D_01B06AD0.anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
@@ -1145,6 +1149,9 @@ retry:
             mA0 = slot;
         }
         func_01B1B360(&mA0);
+        /* DEBT(ORDER): Keep both slot addresses live across the message handoff.
+         * Exclude v0, v1 and a1 so slot 7 is reloaded in a0 before the next call. */
+        asm("" : "+m"(mA0) : "r"(p68d0), "r"(p62d0) : "$2", "$3", "$5");
         mA4 = p68d0;
         func_01B1B258(&mA4);
         mA8 = &D_01B061D0[4];

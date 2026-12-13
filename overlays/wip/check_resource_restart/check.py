@@ -292,11 +292,13 @@ def check_state32(raw, linked, size):
 
 
 def check_grayscale(raw, linked, size):
-    # State 102 fade and resource setup.
-    start, stop = 0xd248 + 1049 * 4, 0xd248 + 1132 * 4
+    # State 102 parent store, emitter call, fade and resource setup.
+    start, stop = 0xd248 + 1034 * 4, 0xd248 + 1038 * 4
     assert raw[start:stop] == linked[start:stop]
-    # From the last trail launch through the state 71 and 21 messages to the state 101 threshold.
-    start, stop = 0xd248 + 776 * 4, 0xd248 + 973 * 4
+    start, stop = 0xd248 + 1045 * 4, 0xd248 + 1132 * 4
+    assert raw[start:stop] == linked[start:stop]
+    # From the last trail launch through the state 71 and 21 messages to the state 101 matrix setup.
+    start, stop = 0xd248 + 776 * 4, 0xd248 + 979 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x11920: 2, 0x11b28: 3, 0x11b78: 3, 0x111b8: 1, 0x1b360: 1,
               0x1a998: 6, 0x1a960: 2, 0xf720: 6}
@@ -317,6 +319,9 @@ def check_grayscale(raw, linked, size):
                 continue
             assert [args for fn, args in events if fn == fade] == [(BASE + 0x4a30, bits(rate), 1)]
             assert values == tuple(map(bits, (start, start, start, 128, end, end, end, 128)))
+            if state == 102:
+                assert events[0] == (BASE + 0xf720, (BASE + 0x6ad0, BASE + 0xfb0, 0, 0,
+                                                     BASE + 0x4ca0, BASE + 0x56c0))
             if state == 62:
                 node = BASE + 0xabc0
                 assert events[2] == (BASE + 0x1a998, (node, BASE + 0xf70, BASE + 0xd30,
@@ -400,7 +405,7 @@ def check_motion_reset(raw, linked, size):
 
 
     # Position query and message pointer in the call delay slot.
-    start, stop = 0xd248 + 1137 * 4, 0xd248 + 1139 * 4
+    start, stop = 0xd248 + 1132 * 4, 0xd248 + 1139 * 4
     assert raw[start:stop] == linked[start:stop]
     # State 80 controller store and rotation reset. The independent a0 clear
     # can move around the address calculation and coordinate loads.
@@ -560,13 +565,9 @@ def check_shutdown(raw, linked, size):
 
 
 def check_animation_restart(raw, linked, size):
-    # The first argument must point at m60 (sp+0x60) before s0 takes over.
-    # Check the two calls and their delay slots, including the vector store.
-    for first, end in ((993, 994), (995, 999), (1000, 1001), (1004, 1006)):
-        start, stop = 0xd248 + first * 4, 0xd248 + end * 4
-        assert raw[start:stop] == linked[start:stop]
-    # Both slot restarts, the motion call and the transition to the emitter state.
-    start, stop = 0xd248 + 1006 * 4, 0xd248 + 1030 * 4
+    # From the transform call through both actor messages, the two restarts
+    # and the first instructions of state 102. Includes the sp+0x60 argument.
+    start, stop = 0xd248 + 986 * 4, 0xd248 + 1031 * 4
     assert raw[start:stop] == linked[start:stop]
     widths = {0x12768: 2, 0x12ae8: 2, 0x1b160: 2}
     for timer in (0, 1, 2):
