@@ -1422,15 +1422,24 @@ retry:
         }
         break;
 
-    case 104:
-        /* DEBT(ORDER): Load the Y step before reading the current coordinates. */
-        p4f70->v.y += *(volatile float *)&s8->yStep;
-        p4f70->v.z -= s8->zStep;
-        if (s8->stateFrames >= 30) {
+    case 104: {
+        /* DEBT(ORDER): Load the Y step into f0 before loading Y into f1. */
+        float step = *(volatile float *)&s8->yStep;
+        int frames = s8->stateFrames;
+        float z = p4f70->v.z;
+        /* DEBT(REG): Keep Y in f1 while f0 holds the step and f2 holds Z. */
+        register float y asm("$f1") = p4f70->v.y;
+
+        /* DEBT(ORDER): Read both coordinates before advancing Y. */
+        asm("" : : "f"(z), "f"(y));
+        p4f70->v.y = y + step;
+        p4f70->v.z = z - s8->zStep;
+        if (frames >= 30) {
             s8->state = 90;
             goto retry;
         }
         break;
+    }
 
     case 80: {
         /* DEBT(REG): Use a1 for the rotation reset while v1 addresses the scene signal. */

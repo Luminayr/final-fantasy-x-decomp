@@ -196,8 +196,13 @@ if __name__ == "__main__":
     print("State 21 and 101 particle commands and motion IDs match retail")
     count = 0
     for state, timers in {72: (111, 112, 115, 116), 73: (-1, 115, 116), 80: (0, 24),
-                          81: (0, 29), 103: (11, 12, 13), 104: (29, 30, 31)}.items():
-        for timer, ready, (z_step, y_step) in product(timers, (False, True), ((0.0, 0.0), (1.625, -2.25), (-9.75, 4.375))):
+                          81: (0, 29), 103: (11, 12, 13),
+                          104: (-0x80000000, -1, 0, 1, 29, 30, 31, 0x7fffffff)}.items():
+        steps = [(0.0, 0.0), (1.625, -2.25), (-9.75, 4.375)]
+        if state == 104:
+            # State 103 starts this movement with Z step 2 and Y step -0.5.
+            steps.append((2.0, -0.5))
+        for timer, ready, (z_step, y_step) in product(timers, (False, True), steps):
             check(retail, linked, len(code), state, timer, ready, z_step, y_step)
             count += 1
     print(f"{count} movement cases match retail calls, coordinates, steps, clocks, signal and dispatch")
