@@ -51,18 +51,16 @@ OppCmd16 *func_002AE620(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
     register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
     register u32 c3 __asm__("$4"); /* DEBT(REG): c3 in $4 holds one of the float bit patterns transferred into the VU random-value calculation. */
     register u32 c4 __asm__("$5"); /* DEBT(REG): c4 in $5 holds one of the float bit patterns transferred into the VU random-value calculation. */
-    register s64 r __asm__("$8"); /* DEBT(REG): r in $8 holds the random vector result transferred into the integer assignment. */
+    s64 r;
     register s32 rv __asm__("$8"); /* DEBT(REG): rv in $8 holds the random vector result transferred into the integer assignment. */
     u16 *dst;
 
     __asm__("" : "+r"(idx), "+r"(tbl), "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
     VU0_QMTC2_NI(30, arg);
     c2 = 0x40000000;
-    __asm__ volatile("" : "+r"(c2)); /* DEBT(ORDER): Keep c2 live here before the update of c3. */
     c3 = 0x40400000;
     __asm__ volatile("" : "+r"(c3)); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
     c4 = 0x3FF19120;
-    __asm__ volatile("" : "+r"(c4)); /* DEBT(ORDER): Keep c4 live here before VU0_OP. */
     VU0_OP("vrnext.xyzw $vf31, R");
     VU0_OP("vitof0.xyzw $vf30, $vf30");
     VU0_QMTC2_NI(29, c2);
@@ -82,7 +80,7 @@ OppCmd16 *func_002AE620(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
     {
         register s32 off __asm__("$4"); /* DEBT(REG): off in $4 holds the animation channel selector used to index the destination offsets. */
         register OppCmd16 *p6 __asm__("$6") = p; /* DEBT(REG): p6 in $6 holds the animation output address selected by the command. */
-        register OppCmd16 *ret __asm__("$2"); /* DEBT(REG): ret in $2 holds the command-stream address returned to the interpreter. */
+        OppCmd16 *ret;
         idx += (u32)tbl;
         off = *(s16 *)idx;
         __asm__("" : "+r"(p6) : "r"(off)); /* DEBT(ORDER): Keep p6, off live here before the update of ret. */
@@ -156,18 +154,16 @@ OppCmd16 *func_002AE7B0(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
     register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
     register u32 c3 __asm__("$4"); /* DEBT(REG): c3 in $4 holds one of the float bit patterns transferred into the VU random-value calculation. */
     register u32 c4 __asm__("$5"); /* DEBT(REG): c4 in $5 holds one of the float bit patterns transferred into the VU random-value calculation. */
-    register s64 r __asm__("$8"); /* DEBT(REG): r in $8 holds the random vector result transferred into the integer assignment. */
+    s64 r;
     register s32 rv __asm__("$8"); /* DEBT(REG): rv in $8 holds the random vector result transferred into the integer assignment. */
     u16 *dst;
 
     __asm__("" : "+r"(idx), "+r"(tbl), "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
     VU0_QMTC2_NI(30, arg);
     c2 = 0x40000000;
-    __asm__ volatile("" : "+r"(c2)); /* DEBT(ORDER): Keep c2 live here before the update of c3. */
     c3 = 0x40400000;
     __asm__ volatile("" : "+r"(c3)); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
     c4 = 0x3FF19120;
-    __asm__ volatile("" : "+r"(c4)); /* DEBT(ORDER): Keep c4 live here before VU0_OP. */
     VU0_OP("vrnext.xyzw $vf31, R");
     VU0_OP("vitof0.xyzw $vf30, $vf30");
     VU0_QMTC2_NI(29, c2);
@@ -187,7 +183,7 @@ OppCmd16 *func_002AE7B0(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
     {
         register s32 off __asm__("$4"); /* DEBT(REG): off in $4 holds the animation channel selector used to index the destination offsets. */
         register OppCmd16 *p6 __asm__("$6") = p; /* DEBT(REG): p6 in $6 holds the animation output address selected by the command. */
-        register OppCmd16 *ret __asm__("$2"); /* DEBT(REG): ret in $2 holds the command-stream address returned to the interpreter. */
+        OppCmd16 *ret;
         idx += (u32)tbl;
         off = *(s16 *)idx;
         __asm__("" : "+r"(p6) : "r"(off)); /* DEBT(ORDER): Keep p6, off live here before the update of ret. */
@@ -215,7 +211,6 @@ u8 *func_002AE840(AnimCtx *o, int b, u8 *p, AnimWork *w)
 
     VU0_QMTC2_NI(30, n256);
     c2 = 0x40000000;
-    __asm__ volatile("" : "+r"(c2)); /* DEBT(ORDER): Keep c2 live here before the update of c3. */
     c3 = 0x40400000;
     __asm__ volatile("" : "+r"(c3)); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
     c4 = 0x3FF19120;
@@ -291,9 +286,8 @@ s16 *func_002AE9E0(void *o, void *r, s16 *p, u8 *w)
     register u8 *a3 __asm__("$7") = w; /* DEBT(REG): a3 in $7 holds the animation work record updated by the command. */
     register int cnt __asm__("$6"); /* DEBT(REG): cnt in $6 holds the range used to choose the random index offset. */
     register int base __asm__("$9"); /* DEBT(REG): base in $9 holds the first allowed index from the command. */
-    register u8 *p4 __asm__("$3"); /* DEBT(REG): p4 in $3 holds the resource whose entry count supplies the default range. */
+    u8 *p4;
 
-    __asm__("" : "+r"(t0)); /* DEBT(ORDER): Keep t0 live here before the update of cnt. */
     cnt = t0[2];
     __asm__("" : "+r"(t0) : "r"(cnt)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
     base = t0[1];
@@ -312,7 +306,6 @@ s16 *func_002AE9E0(void *o, void *r, s16 *p, u8 *w)
         c1 = 0x3F800000;
         __asm__ volatile("" : "+r"(c1)); /* DEBT(ORDER): Keep c1 live here before the update of c2. */
         c2 = 0x3FF19120;
-        __asm__ volatile("" : "+r"(c2)); /* DEBT(ORDER): Keep c2 live here before VU0_OP. */
         VU0_OP("vrnext.xyzw $vf31, R");
         VU0_OP("vitof0.x $vf30, $vf30");
         VU0_QMTC2_NI(29, c1);
@@ -330,10 +323,8 @@ s16 *func_002AE9E0(void *o, void *r, s16 *p, u8 *w)
     {
         register int one __asm__("$2") = 1; /* DEBT(REG): one in $2 holds the active flag stored at work offset 0xA. */
         register int sum __asm__("$3"); /* DEBT(REG): sum in $3 holds the selected index stored at work offset 0xB. */
-        __asm__("" : "+r"(one)); /* DEBT(ORDER): Keep one live here before the update of sum. */
         sum = base + cnt;
         a3[0xA] = one;
-        __asm__("" : "+r"(sum) : "r"(one)); /* DEBT(ORDER): Keep sum, one live here before the store to a3[0xB]. */
         {
             register s16 *ret __asm__("$2") = t0 + 3; /* DEBT(REG): ret in $2 holds the command-stream pointer advanced past three halfwords. */
             __asm__("" : "+r"(a3) : "r"(ret)); /* DEBT(ORDER): Keep a3, ret live here before the store to a3[0xB]. */
@@ -448,6 +439,34 @@ u8 *opp_anmm_gw_wscale(ScriptThread *o, AnimRes *r, u8 *p, AnimWork *w)
     return p + 4;
 }
 
+/* The sprite writers share the payload. Only the standalone path supplies the DMA tag. */
+typedef union {
+    u32 bits[4];
+    float f[4];
+} OppStq;
+
+typedef struct {
+    s32 x, y;
+    u32 z, f;
+} OppXyzf;
+
+typedef struct {
+    /* 0x00 */ Qword dma;
+    /* 0x10 */ Qword setupTag;
+    /* 0x20 */ GsAdPacket test;
+    /* 0x30 */ GsAdPacket texa;
+    /* 0x40 */ GsAdPacket clamp;
+    /* 0x50 */ GsAdPacket tex0;
+    /* 0x60 */ Qword alpha;
+    /* 0x70 */ Qword spriteTag;
+    /* 0x80 */ OppStq st0;
+    /* 0x90 */ Qword rgbaq;
+    /* 0xA0 */ OppXyzf xyz0;
+    /* 0xB0 */ OppStq st1;
+    /* 0xC0 */ OppXyzf xyz1;
+    /* 0xD0 */ Qword restore;
+} OppSpritePacket;
+
 extern u8 _opp_gsenv2[] __asm__("D_006F2CE0");
 void _opp_func_002B2A80(u8 *p, int n, int a, int b) __asm__("func_002B2A80");
 
@@ -460,16 +479,16 @@ void func_002AEDC0(AnimCtx *o, void *b)
     /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     u8 *t;
     u8 *g = (u8 *)&_opp_gsenv2;
-    u8 *p;
+    OppSpritePacket *p;
     u64 fl;
     u64 v0;
-    register u64 v1 __asm__("$3"); /* DEBT(REG): Keep v1 in $3 for the store to *(u64 *)(p + 0x18). */
-    register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to *(u64 *)(p + 0x40). */
-    register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to *(u64 *)(p + 0x48). */
+    register u64 v1 __asm__("$3"); /* DEBT(REG): Keep v1 in $3 for the store to p->setupTag.ul64[1]. */
+    register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
+    register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
     register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
-    register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to *(u64 *)(p + 0x28). */
-    register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to *(u64 *)(p + 0x38). */
+    register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
+    register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
     s32 k13;
     u32 w0;
@@ -481,7 +500,7 @@ void func_002AEDC0(AnimCtx *o, void *b)
 
     v0 = *(u64 *)(g + 0x20) & 0x1FF;
     OPP2_KEEP(v0); /* DEBT(ORDER): Materialize v0 before computing p. */
-    p = *(u8 **)((u8 *)b + 0x54);
+    p = (OppSpritePacket *)*(u8 **)((u8 *)b + 0x54);
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of extracting the GS mode field. */
     fl = v0 & 0xFFFF;
     t = (u8 *)o->p220;
@@ -492,26 +511,26 @@ void func_002AEDC0(AnimCtx *o, void *b)
     }
     v0 = 0x5000000000000001ULL;
     v1 = 0xEEEEEEEEEEULL;
-    *(u64 *)(p + 0x10) = v0;
+    p->setupTag.ul64[0] = v0;
     a0 = 5;
     a1 = 8;
     a2 = 0x3000D;
     t0 = 0x47;
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0x18. */
-    *(u64 *)(p + 0x18) = v1;
-    *(u64 *)(p + 0x40) = a0;
+    p->setupTag.ul64[1] = v1;
+    p->clamp.data = a0;
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing k13. */
     k13 = 0xD;
-    *(u64 *)(p + 0x48) = a1;
+    p->clamp.reg = a1;
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
     a3 = *(s32 *)(t + 0x34);
     VU0_QMTC2_NI(31, a3);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(a3, 31);
-    *(u64 *)(p + 0x20) = a2;
+    p->test.data = a2;
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
     a3 = a3 * k13;
-    *(u64 *)(p + 0x28) = t0;
+    p->test.reg = t0;
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing t1. */
     t1 = 0x3B;
     f0 = 1.0f;
@@ -519,10 +538,10 @@ void func_002AEDC0(AnimCtx *o, void *b)
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing v0. */
     v0 = t[0xCB];
     v1 = fl | v1;
-    *(u64 *)(p + 0x38) = t1;
+    p->texa.reg = t1;
     k42 = 0x42;
     OPP2_KEEP(k42); /* DEBT(ORDER): Materialize k42 before writing packet offset 0x30. */
-    *(u64 *)(p + 0x30) = v0;
+    p->texa.data = v0;
     t3 = 0x8000;
     f1 = 0.8125f;
     {
@@ -543,72 +562,72 @@ void func_002AEDC0(AnimCtx *o, void *b)
         a1 = 6;
         f2 = 16.0f;
         w <<= 4;
-        *(u32 *)(p + 0x60) = w0;
+        p->alpha.ui32[0] = w0;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing t2. */
         t2 = 0xF;
         t0 = 0x602B400000008001ULL;
         t1 = 0xE42412;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing w0. */
         w0 = t[0xC3];
-        *(float *)(p + 0xB4) = f1;
-        *(float *)(p + 0xB8) = f0;
-        *(float *)(p + 0x88) = f0;
+        p->st1.f[1] = f1;
+        p->st1.f[2] = f0;
+        p->st0.f[2] = f0;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0xB0. */
-        *(float *)(p + 0xB0) = f0;
-        *(u32 *)(p + 0x80) = 0;
-        *(u32 *)(p + 0x84) = 0;
+        p->st1.f[0] = f0;
+        p->st0.bits[0] = 0;
+        p->st0.bits[1] = 0;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0x64. */
-        *(u32 *)(p + 0x64) = w0;
+        p->alpha.ui32[1] = w0;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing f0. */
         f0 = *(float *)(t + 0x90);
         f1 = *(float *)(t + 0x94);
         f0 = f0 * f2;
-        *(u64 *)(p + 0x50) = v1;
+        p->tex0.data = v1;
         f1 = f1 * f2;
-        *(u32 *)(p + 0x68) = k42;
-        *(u64 *)(p + 0x58) = a1;
+        p->alpha.ui32[2] = k42;
+        p->tex0.reg = a1;
         x = (s32)f0;
-        *(u64 *)(p + 0x70) = t0;
+        p->spriteTag.ul64[0] = t0;
         y = (s32)f1;
-        *(u64 *)(p + 0x78) = t1;
+        p->spriteTag.ul64[1] = t1;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0xC8. */
-        *(u32 *)(p + 0xC8) = t2;
+        p->xyz1.z = t2;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing x. */
         x += t3;
-        *(u32 *)(p + 0xA8) = t2;
+        p->xyz0.z = t2;
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing y. */
         y += t3;
         xr = x + w;
         yb = y + a3;
         x -= w;
         y -= a3;
-        *(s32 *)(p + 0xA0) = x;
-        *(s32 *)(p + 0xA4) = y;
-        *(s32 *)(p + 0xC0) = xr;
-        *(s32 *)(p + 0xC4) = yb;
-        *(u32 *)(p + 0xAC) = 0;
-        *(u32 *)(p + 0xCC) = 0;
+        p->xyz0.x = x;
+        p->xyz0.y = y;
+        p->xyz1.x = xr;
+        p->xyz1.y = yb;
+        p->xyz0.f = 0;
+        p->xyz1.f = 0;
         c = *(u32 *)(t + 0xC8);
         MMI_OP2Z("pextlb", q, c);
         MMI_OP2Z("pextlh", q, q);
-        *(u_long128 *)(p + 0x90) = q;
+        p->rgbaq.ul128 = q;
         e = *(u_long128 *)(g + 0x60);
         OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing pa. */
         {
-            u8 *pa = p;
+            u8 *pa = (u8 *)p;
             int n;
             int z;
             OPP2_KEEP(pa); /* DEBT(ORDER): Materialize pa before computing n. */
-            n = 0xE;
+            n = sizeof(*p) / sizeof(Qword);
             OPP2_KEEP(n); /* DEBT(ORDER): Materialize n before computing z. */
             z = 0;
             OPP2_KEEP(z); /* DEBT(ORDER): Materialize z before writing packet offset 0xD0. */
-            *(u_long128 *)(p + 0xD0) = e;
+            p->restore.ul128 = e;
             _opp_func_002B2A80(pa, n, z, 0);
         }
     }
-    p += 0xE0;
-    *(u8 **)((u8 *)b + 0x54) = p;
+    p++;
+    *(u8 **)((u8 *)b + 0x54) = (u8 *)p;
 }
 
 
@@ -627,19 +646,18 @@ void func_002AEFB8(W10Actor *a)
 {
     /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     u8 *t = (u8 *)a;
-    u8 *r = _opp_func_002B3888(0xE0);
+    OppSpritePacket *p = (OppSpritePacket *)_opp_func_002B3888(sizeof(OppSpritePacket));
     register u8 *gh __asm__("$3"); /* DEBT(REG): gh in $3 holds the address used to look up GS environment state. */
     u8 *g;
-    u8 *p;
     u64 fl;
     u64 v0;
-    register u64 v1 __asm__("$3"); /* DEBT(REG): Keep v1 in $3 for the store to *(u64 *)(p + 0x18). */
-    register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to *(u64 *)(p + 0x40). */
-    register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to *(u64 *)(p + 0x48). */
+    register u64 v1 __asm__("$3"); /* DEBT(REG): Keep v1 in $3 for the store to p->setupTag.ul64[1]. */
+    register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
+    register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
     register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
-    register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to *(u64 *)(p + 0x28). */
-    register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to *(u64 *)(p + 0x38). */
+    register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
+    register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
     s32 k13;
     u32 w0;
@@ -650,7 +668,6 @@ void func_002AEFB8(W10Actor *a)
     register float f2 __asm__("$f2"); /* DEBT(REG): f2 in $f2 holds the floating-point intermediate used to derive the packet field. */
 
     MIPS_LUI_HI(gh, D_006F2CE0);
-    p = r;
     MIPS_ADDIU_LO(g, gh, D_006F2CE0);
     v0 = *(u64 *)(g + 0x20) & 0x1FF;
     OPP_KEEP(v0); /* DEBT(ORDER): Materialize v0 before extracting the GS mode field. */
@@ -662,36 +679,34 @@ void func_002AEFB8(W10Actor *a)
     }
     v0 = 0x5000000000000001ULL;
     v1 = 0xEEEEEEEEEEULL;
-    *(u64 *)(p + 0x10) = v0;
+    p->setupTag.ul64[0] = v0;
     a0 = 5;
     a1 = 8;
     a2 = 0x3000D;
     t0 = 0x47;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0x18. */
-    *(u64 *)(p + 0x18) = v1;
-    *(u64 *)(p + 0x40) = a0;
+    p->setupTag.ul64[1] = v1;
+    p->clamp.data = a0;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing k13. */
     k13 = 0xD;
-    *(u64 *)(p + 0x48) = a1;
+    p->clamp.reg = a1;
     a3 = *(s32 *)(t + 0x34);
     VU0_QMTC2_NI(31, a3);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(a3, 31);
-    *(u64 *)(p + 0x20) = a2;
-    OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
+    p->test.data = a2;
     a3 = a3 * k13;
-    *(u64 *)(p + 0x28) = t0;
-    OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing t1. */
+    p->test.reg = t0;
     t1 = 0x3B;
     f0 = 1.0f;
     v1 = 0x264120000ULL;
     v0 = t[0xCB];
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing v1. */
     v1 = fl | v1;
-    *(u64 *)(p + 0x38) = t1;
+    p->texa.reg = t1;
     k42 = 0x42;
     OPP_KEEP(k42); /* DEBT(ORDER): Materialize k42 before writing packet offset 0x30. */
-    *(u64 *)(p + 0x30) = v0;
+    p->texa.data = v0;
     t3 = 0x8000;
     f1 = 0.8125f;
     a1 = 6;
@@ -712,67 +727,67 @@ void func_002AEFB8(W10Actor *a)
         VU0_QMFC2_NI(w, 31);
         f2 = 16.0f;
         w <<= 4;
-        *(u32 *)(p + 0x60) = w0;
+        p->alpha.ui32[0] = w0;
         t2 = 0xF;
         t0 = 0x602B400000008001ULL;
         t1 = 0xE42412;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing w0. */
         w0 = t[0xC3];
-        *(float *)(p + 0xB4) = f1;
-        *(float *)(p + 0xB8) = f0;
-        *(float *)(p + 0x88) = f0;
+        p->st1.f[1] = f1;
+        p->st1.f[2] = f0;
+        p->st0.f[2] = f0;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0xB0. */
-        *(float *)(p + 0xB0) = f0;
-        *(u32 *)(p + 0x80) = 0;
-        *(u32 *)(p + 0x84) = 0;
+        p->st1.f[0] = f0;
+        p->st0.bits[0] = 0;
+        p->st0.bits[1] = 0;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0x64. */
-        *(u32 *)(p + 0x64) = w0;
+        p->alpha.ui32[1] = w0;
         f0 = *(float *)(t + 0x90);
         f1 = *(float *)(t + 0x94);
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing f0. */
         f0 = f0 * f2;
-        *(u64 *)(p + 0x50) = v1;
+        p->tex0.data = v1;
         f1 = f1 * f2;
-        *(u32 *)(p + 0x68) = k42;
-        *(u64 *)(p + 0x58) = a1;
+        p->alpha.ui32[2] = k42;
+        p->tex0.reg = a1;
         x = (s32)f0;
-        *(u64 *)(p + 0x70) = t0;
+        p->spriteTag.ul64[0] = t0;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing y. */
         y = (s32)f1;
-        *(u64 *)(p + 0x78) = t1;
+        p->spriteTag.ul64[1] = t1;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of writing packet offset 0xC8. */
-        *(u32 *)(p + 0xC8) = t2;
+        p->xyz1.z = t2;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing x. */
         x += t3;
-        *(u32 *)(p + 0xA8) = t2;
+        p->xyz0.z = t2;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing y. */
         y += t3;
         xr = x + w;
         yb = y + a3;
         x -= w;
         y -= a3;
-        *(s32 *)(p + 0xA0) = x;
-        *(s32 *)(p + 0xA4) = y;
-        *(s32 *)(p + 0xC0) = xr;
-        *(s32 *)(p + 0xC4) = yb;
-        *(u32 *)(p + 0xAC) = 0;
-        *(u32 *)(p + 0xCC) = 0;
+        p->xyz0.x = x;
+        p->xyz0.y = y;
+        p->xyz1.x = xr;
+        p->xyz1.y = yb;
+        p->xyz0.f = 0;
+        p->xyz1.f = 0;
         c = *(u32 *)(t + 0xC8);
         MMI_OP2Z("pextlb", q, c);
         MMI_OP2Z("pextlh", q, q);
-        *(u_long128 *)(p + 0x90) = q;
+        p->rgbaq.ul128 = q;
         e = *(u_long128 *)(g + 0x60);
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing p. */
-        *(u64 *)p = 0x7000000D;
+        p->dma.ul64[0] = 0x7000000D;
         OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing z. */
         {
             int z = 0;
             OPP_KEEP(z); /* DEBT(ORDER): Materialize z before writing packet offset 0xD0. */
-            *(u_long128 *)(p + 0xD0) = e;
+            p->restore.ul128 = e;
             _opp_func_002DA610(z, 0);
         }
     }
     _opp_func_002DBA28(_opp_D_003F395C, (u32)p | 0x80000000);
     _opp_func_002DA610(0, 0);
-    _opp_func_002B39C0(0xE0);
+    _opp_func_002B39C0(sizeof(*p));
 }
