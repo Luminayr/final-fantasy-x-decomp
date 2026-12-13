@@ -244,6 +244,10 @@ def main():
     compiled = bytearray(raw)
     compiled[ENTRY-BASE:ENTRY-BASE+len(image)] = image
 
+    # Character transforms, both translation nodes and the linked effect setup.
+    start, stop = ENTRY - BASE + 249 * 4, ENTRY - BASE + 418 * 4
+    assert raw[start:stop] == compiled[start:stop]
+
     def compare(state, timer, summon=255, scene=0):
         args = state, timer, summon, scene
         original = trace(raw, 6328, *args)
