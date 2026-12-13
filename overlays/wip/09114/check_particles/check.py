@@ -98,7 +98,8 @@ if __name__ == '__main__':
     values = struct.unpack('<4I', struct.pack('<4f', 120, 0.5, 60, 0.126))
     links = tuple(BASE + x for x in (0x45c0, 0x4cd0, 0x4c80, 0x5120))
     attach = BASE + 0x19840
-    attach_sizes = {attach: ((0, 0xffffffff), (5, 0xff)), **SIZES}
+    joint_init = BASE + 0x1b070
+    attach_sizes = {attach: ((0, 0xffffffff), (5, 0xff)), joint_init: 5, **SIZES}
     for ready in (False, True):
         for progress in (0x3f7fffff, one, 0x3f800001):
             initial = dict.fromkeys(words, 0)
@@ -109,6 +110,9 @@ if __name__ == '__main__':
             retail = trace_state(orig, code_size=8224, **args)
             assert trace_state(ours, code_size=len(linked), **args) == retail
             active = ready and progress >= one
+            joints = [fields for fn, _, fields in retail[0] if fn == joint_init]
+            expected_joint = tuple(BASE + x for x in (0x4810, 0xf70, 0xca0, 0xd00, 0xcd0))
+            assert joints == ([expected_joint] if active else [])
             assert retail[-1] == (values + links if active else (0,) * len(words)), retail[-1]
             attachments = [args for fn, _, args in retail[0] if fn == attach]
             assert attachments == ([(BASE + 0x5360, 0xa5)] if active else [])

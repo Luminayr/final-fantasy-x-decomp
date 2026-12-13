@@ -1047,6 +1047,8 @@ retry:
                 u8 *pool = D_01B011D0;
                 u8 *p970 = D_01B00970;
                 ((TransformNodeInit *)m)->position = D_01B00CA0;
+                /* DEBT(ORDER): Keep the position store ahead of the joint address calculation. */
+                asm("" : "+m"(((TransformNodeInit *)m)->position));
                 ((TransformNodeInit *)m)->scale = D_01B00CD0;
                 ((TransformNodeInit *)&m60)->object = &joint->transform.node;
                 ((TransformNodeInit *)m)->rotation = D_01B00D00;
@@ -1098,13 +1100,13 @@ retry:
             func_01B1C8E8(&m9C);
             mA0 = particle;
             func_01B1C7E0(&mA0);
-            particle = &D_01B061D0[1];
+            f70 = &D_01B00F70;
             command = &m60;
             ((TransformNodeInit *)&m60)->object = &attachment->transform.node;
             ((TransformNodeInit *)command)->position = D_01B00CA0;
             ((TransformNodeInit *)command)->rotation = D_01B00D00;
             ((TransformNodeInit *)command)->scale = D_01B00CD0;
-            f70 = &D_01B00F70;
+            particle = &D_01B061D0[1];
             ((TransformNodeInit *)command)->parent = f70;
             func_01B1B070(&command->joint);
             attachment->transform.joint = 0x72;
