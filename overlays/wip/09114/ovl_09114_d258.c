@@ -1421,20 +1421,24 @@ retry:
                 {
                     /* DEBT(REG): Use a1 for the parent while a0 carries the message. */
                     register void *owner asm("$5") = &D_01B00FB0;
-                    u8 *data = D_01B1EB50;
+                    /* DEBT(REG): Keep the animation data in a2 until the offset 16 store. */
+                    register u8 *data asm("$6") = D_01B1EB50;
                     {
                         /* DEBT(REG): Use v0 for activation before loading the animation data address. */
                         register int flag asm("$2") = 1;
                         /* DEBT(ORDER): Activate the transform before filling the animation message. */
                         *(volatile u8 *)&transform->state = flag;
                     }
+                    /* DEBT(ORDER): Prepare both pointers before filling the animation message. */
+                    asm("" : "+r"(data) : "r"(owner));
                     /* DEBT(ORDER): Store the particle, transform and program table pointers in order. */
                     *(AnimationNode *volatile *)&m60.particle.object = &D_01B061D0[5 + i];
                     *(ComponentTransformNode *volatile *)&m60.particle.transform = transform;
                     *(AnimationPrograms *volatile *)&m60.particle.resource = D_01B1EB7C;
                     command->particle.parent = owner;
                     command->particle.data = data;
-                    command->particle.index = 5;
+                    /* DEBT(ORDER): Write the index after the program table pointer. */
+                    ((volatile AnimationNodeInit *)command)->index = 5;
                 }
                 func_01B1C790(&command->particle);
                 jointIds++;
