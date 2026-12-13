@@ -95,6 +95,7 @@ typedef struct T6_LtCam { u8 pad0[0x30]; float x; float y; float z; } T6_LtCam; 
 extern HeapMgr D_006A3690[];
 extern u8 D_006A39B0[];
 extern u8 D_006A3970[];
+extern u8 D_006A3A30[];
 extern T6_LtCam D_006A3930[];
 int _pppRunPart(void *a, int b);
 void pppSetMatrix(void);

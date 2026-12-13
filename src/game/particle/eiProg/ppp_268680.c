@@ -384,7 +384,6 @@ void pppFpSetRotMatrix(u8 *a0, int a1) {
     }
 }
 
-extern s32 _m2c_func_00268EE8_D_006A3A30 __asm__("D_006A3A30");
 void func_00268EE8(s32 arg0) {
     s32 temp_4;
 
@@ -400,7 +399,7 @@ void func_00268EE8(s32 arg0) {
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         return;
     case 2:
-        func_002DCE38(D_006A39B0, &_m2c_func_00268EE8_D_006A3A30, D_006A3930);
+        func_002DCE38(D_006A39B0, D_006A3A30, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         return;
     default:
