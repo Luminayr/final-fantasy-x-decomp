@@ -2006,7 +2006,8 @@ typedef struct GameState {
     s8 f213B;
     s8 f213C;
     s8 f213D; /* stone counter (MsStoneMove) */
-    u8 pad213E[0x2140 - 0x213E];
+    u8 pad213E[1];
+    s8 f213F;
     s8 f2140;
     u8 pad2141[0x2147 - 0x2141];
     u8 f2147;
