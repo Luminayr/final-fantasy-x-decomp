@@ -209,6 +209,9 @@ if __name__ == '__main__':
         retail = trace_state(orig, code_size=8224, **args)
         assert retail == trace_state(ours, code_size=len(linked), **args)
         assert retail[-1] == (700 if timer >= 40 else 0,)
+    # State 93 initializes resource 5 and starts its countdown at zero.
+    start = ENTRY - BASE + 1829 * 4
+    assert orig[start:start + 52] in linked
     # State 94 connects the first transform to the translated position at frame 60.
     # The program table, data, transform and index are prepared together.
     start = ENTRY - BASE + 1868 * 4

@@ -1345,7 +1345,7 @@ retry:
     case 92:
         if (s8->stateFrames >= 32) {
             s32 i;
-            s32 *ids;
+s32 *ids;
             Msg60 *command;
             ComponentTransformNode *p5c90;
             P6Node30 *p4f40 = &D_01B04DC0[8];
@@ -1354,7 +1354,7 @@ retry:
             ((Msg_p *)command)->p4 = &D_01B00F70;
             func_01B17A08(command);
             p4f40->v.z = 1.0f;
-            ids = D_01B00B78;
+ids = D_01B00B78;
             p4f40->v.w = 0.05f;
             p4f40->v.y = 1.0f;
             p4f40->v.x = 1.0f;
@@ -1398,7 +1398,7 @@ retry:
                 }
                 func_01B1C790(&command->particle);
                 ids++;
-                p5c90++;
+p5c90++;
             }
             s8->stateFrames = 0;
             s8->state++;
@@ -1410,16 +1410,23 @@ retry:
             Msg60 *command = &m60;
             {
                 ResourceNodeInit *message = &command->resource;
-                message->object = &D_01B0AB50[5];
-                message->parent = &D_01B00F70;
-                message->index = 5;
-                message->source = p5210;
+                /* DEBT(REG): Keep the source in a1 while v0 forms the parent address. */
+                register ComponentTransformNode *source asm("$5") = p5210;
+                /* DEBT(REG): Reuse v0 for the parent after loading the resource table. */
+                register void *parent asm("$2") = &D_01B00F70;
+                /* DEBT(REG): Hold index 5 in a2 until the final field store. */
+                register int index asm("$6") = 5;
+                m60.resource.source = source;
+                message->parent = parent;
                 message->target = D_01B00CA0;
-                message->resource = D_01B00960;
+                message->object = &D_01B0AB50[5];
+                /* DEBT(ORDER): Keep the resource store between target and index. */
+                ((volatile ResourceNodeInit *)&m60)->resource = D_01B00960;
+                message->index = index;
                 func_01B1BF20(message);
             }
             ((ResourceCountdown *)command)->object = &D_01B0AB50[5];
-            ((ResourceCountdown *)command)->frames = 0;
+            m60.countdown.frames = 0;
             func_01B1BEE8(&command->countdown);
             s8->state++;
         }
