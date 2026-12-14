@@ -1,4 +1,4 @@
-#include "iopsound.h"
+#include "bgm.h"
 
 typedef struct {
     u8 pad00[0x370];
@@ -24,8 +24,6 @@ extern s32 D_019310;
 
 extern void func_00F038(s32);
 extern void func_00F084(s32);
-extern void func_00C43C(void *);
-extern s32 func_00C564(s32);
 
 void func_014788(void) {
     while (1) {
@@ -47,7 +45,7 @@ void func_014788(void) {
                 slot->f370 |= 0x20000;
             }
         }
-        func_00C43C(D_018FB4);
+        func_00C43C((BgmHdr *)D_018FB4);
         func_00F084(8);
     }
 }
@@ -70,7 +68,7 @@ void func_01488C(void) {
                 slot->f370 |= 0x20000;
             }
         }
-        while (func_00C564(D_019310) < 0) {
+        while ((s32)func_00C564(D_019310) < 0) {
         }
         func_00F084(9);
     }

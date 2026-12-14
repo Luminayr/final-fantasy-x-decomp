@@ -321,7 +321,7 @@ static void report_stack_overflow(struct thread *thread)
 
     Kprintf("\nThread (thid=%x, #%d) stack overflow\n Stack = %x, Stack size = %x, SP=%x\n", MAKE_HANDLE(thread),
             thread->id, thread->stack_top, thread->stack_size, thread->saved_regs);
-    image = FindImageInfo(thread->entry);
+    image = (struct image_info *)FindImageInfo((u32)thread->entry);
     if (image && image->name) {
         Kprintf(" Module Name = %s\n", image->name);
     }

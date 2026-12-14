@@ -111,8 +111,6 @@ extern ReverbAttr *D_018728;
 extern StreamInfo *D_018754;
 extern Voice *D_0192F0;
 
-extern void func_009360(void *, void *, s32);
-extern void func_010028(void *, s32, s32, s32);
 
 void func_012B70(s32 *arg) {
     StatusBuf *st = D_018FB4;
@@ -220,5 +218,5 @@ void func_012B70(s32 *arg) {
         v++;
     } while (v < D_0192F0 + 48);
 
-    func_010028(D_018FB4, *arg, 0x4c0, 0);
+    func_010028(D_018FB4, (void *)*arg, 0x4c0, 0);
 }

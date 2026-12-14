@@ -1,13 +1,4 @@
-#include "iopsound.h"
-
-typedef struct {
-    u32 magic;
-    s16 id;
-    s16 bank_id;
-    u32 unk08;
-    u32 unk0C;
-    s32 size;
-} BgmHdr;
+#include "bgm.h"
 
 typedef struct {
     s32 idx;
@@ -31,9 +22,7 @@ extern char D_016184[];
 
 extern BgmSlot *func_00C170(void);
 extern void func_00C100(void);
-extern void *func_009948(s32);
 extern void func_00BF5C(void);
-extern void func_009360(BgmHdr *, void *, s32);
 extern void func_00F0D4(s32);
 extern void func_00F120(s32);
 extern s32 func_00C054(s32);

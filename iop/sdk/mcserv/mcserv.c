@@ -104,8 +104,8 @@ extern void sceSifRegisterRpc(SifRpcServerData_t *, int, void *(*)(u32, void *, 
 extern void sceSifSetRpcQueue(SifRpcDataQueue_t *, int);        /* sifcmd 19 */
 extern void sceSifRpcLoop(SifRpcDataQueue_t *); /* sifcmd 22 */
 extern int sceSifGetOtherData(SifRpcReceiveData_t *, void *, void *, int, int); /* sifcmd 23 */
-extern void sceSifRemoveRpc(SifRpcServerData_t *, SifRpcDataQueue_t *); /* sifcmd 24 */
-extern void sceSifRemoveRpcQueue(SifRpcDataQueue_t *);  /* sifcmd 25 */
+extern SifRpcServerData_t *sceSifRemoveRpc(SifRpcServerData_t *, SifRpcDataQueue_t *); /* sifcmd 24 */
+extern SifRpcDataQueue_t *sceSifRemoveRpcQueue(SifRpcDataQueue_t *);  /* sifcmd 25 */
 extern int CreateThread(ThreadParam *);         /* thbase 4 */
 extern int DeleteThread(int);                   /* thbase 5 */
 extern int StartThread(int, void *);            /* thbase 6 */

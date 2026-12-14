@@ -14,7 +14,6 @@ typedef struct {
 
 extern SepSlot *D_01938C;
 
-extern s32 func_009834(void *);
 extern void func_00B5EC(s32, s32);
 
 s32 func_00B8D4(SepSlot *slot) {

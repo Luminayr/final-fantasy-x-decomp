@@ -31,14 +31,16 @@ extern s32 D_01872C;
 
 s32 func_009C14(BankSlot *p);
 
-s32 func_009360(s32 src, s32 dst, s32 size) {
+s32 func_009360(const void *source, void *target, s32 size) {
+    const u8 *src = source;
+    u8 *dst = target;
     s32 step = 0;
 
     if (size <= 0) {
         return step;
     }
 
-    if (src < dst && src + size >= dst) {
+    if ((s32)src < (s32)dst && (s32)src + size >= (s32)dst) {
         step = -1;
     }
 
@@ -51,7 +53,7 @@ s32 func_009360(s32 src, s32 dst, s32 size) {
     }
 
     do {
-        *(s32 *)dst = *(s32 *)src;
+        *(s32 *)dst = *(const s32 *)src;
         src += step;
         dst += step;
         size -= 4;
@@ -60,13 +62,13 @@ s32 func_009360(s32 src, s32 dst, s32 size) {
     return 4;
 }
 
-s32 func_0093C8(u32 dst, s32 size, s32 val) {
+s32 func_0093C8(void *dst, s32 size, s32 val) {
     if (size <= 0) {
         return 0;
     }
 
-    if ((dst & 3) == 0 && (size & 3) == 0) {
-        u32 *p = (u32 *)dst;
+    if (((u32)dst & 3) == 0 && (size & 3) == 0) {
+        u32 *p = dst;
         size = (u32)size >> 2;
         do {
             *p++ = val;
@@ -74,8 +76,8 @@ s32 func_0093C8(u32 dst, s32 size, s32 val) {
         return 4;
     }
 
-    if ((dst & 1) == 0 && (size & 1) == 0) {
-        u16 *p = (u16 *)dst;
+    if (((u32)dst & 1) == 0 && (size & 1) == 0) {
+        u16 *p = dst;
         size = (u32)size >> 1;
         do {
             *p++ = val;
@@ -84,7 +86,7 @@ s32 func_0093C8(u32 dst, s32 size, s32 val) {
     }
 
     {
-        u8 *p = (u8 *)dst;
+        u8 *p = dst;
         do {
             *p++ = val;
         } while (--size != 0);
@@ -103,7 +105,7 @@ void func_00944C(s32 addr) {
     }
 
     if (p->size != 0) {
-        func_009360((s32)(p + 1), (s32)p, (s32)D_019334 + 1032 - (s32)p);
+        func_009360((p + 1), p, (s32)D_019334 + 1032 - (s32)p);
     }
 }
 
@@ -132,7 +134,7 @@ void func_009530(s32 addr, s32 size) {
         p++;
     }
 
-    func_009360((s32)p, (s32)(p + 1), (s32)D_019334 + 1016 - (s32)p);
+    func_009360(p, (p + 1), (s32)D_019334 + 1016 - (s32)p);
     p->addr = addr;
     p->size = size;
 }
@@ -203,7 +205,7 @@ s32 func_00973C(s32 addr, s32 size) {
 void func_0097A8(void) {
     s32 eff_size;
 
-    func_0093C8((u32)D_019334, 1032, 0);
+    func_0093C8(D_019334, 1032, 0);
     func_0095C4(0, 0x7100);
     func_0095C4(0x20000, 0x2000);
     eff_size = D_01877C;
@@ -213,7 +215,8 @@ void func_0097A8(void) {
     func_0095C4(D_018734[1], eff_size);
 }
 
-s32 func_009834(s32 addr) {
+s32 func_009834(void *block) {
+    s32 addr = (s32)block;
     MemBlock *p = D_018730;
     s32 size;
 
@@ -226,7 +229,7 @@ s32 func_009834(s32 addr) {
 
     size = p->size;
     if (size != 0) {
-        func_009360((s32)(p + 1), (s32)p, (s32)D_018730 + 2056 - (s32)p);
+        func_009360((p + 1), p, (s32)D_018730 + 2056 - (s32)p);
     }
 
     return size;
@@ -242,12 +245,12 @@ void func_0098B4(s32 addr, s32 size) {
         p++;
     }
 
-    func_009360((s32)p, (s32)(p + 1), (s32)D_018730 + 2048 - (s32)p);
+    func_009360(p, (p + 1), (s32)D_018730 + 2048 - (s32)p);
     p->addr = addr;
     p->size = size;
 }
 
-s32 func_009948(s32 size) {
+void *func_009948(s32 size) {
     s32 addr;
     MemBlock *p;
 
@@ -273,7 +276,7 @@ s32 func_009948(s32 size) {
         addr = 0;
     }
 
-    return addr;
+    return (void *)addr;
 }
 
 s32 func_009A04(s32 addr, s32 size) {
@@ -294,7 +297,7 @@ s32 func_009A04(s32 addr, s32 size) {
 }
 
 void func_009A70(void) {
-    func_0093C8((u32)D_018730, 2056, 0);
+    func_0093C8(D_018730, 2056, 0);
 }
 
 void func_009A9C(void) {
@@ -368,7 +371,7 @@ s32 func_009C14(BankSlot *p) {
         ret = func_009BB0(id);
         if (ret < 0) {
             BankHdr *hdr = p->hdr;
-            func_009834((s32)hdr);
+            func_009834(hdr);
             if (hdr->spu_addr != 0) {
                 func_00944C(hdr->spu_addr);
             }
@@ -384,7 +387,7 @@ void func_009CAC(void) {
     s32 i;
     BankSlot *p;
 
-    func_0093C8((u32)D_019308, 3096, 0);
+    func_0093C8(D_019308, 3096, 0);
     p = D_019308;
     i = 0;
     do {

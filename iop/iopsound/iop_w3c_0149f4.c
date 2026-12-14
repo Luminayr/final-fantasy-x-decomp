@@ -16,7 +16,8 @@ extern char D_01660C[];
 
 extern void func_00F038(s32);
 extern void func_00F120(s32);
-extern s32 func_00BB90(void *);
+struct SepData;
+extern struct SepData *func_00BB90(struct SepData *);
 extern void func_00F0D4(s32);
 extern void func_00F084(s32);
 
@@ -36,7 +37,7 @@ void func_0149F4(void) {
             if (p[0] == 0x65536553 && p[1] == 0x20202070) {
                 if (sz > 0 && (sz & 3) == 0) {
                     p[2] |= 0x80000000;
-                    if (func_00BB90(p) == 0) {
+                    if (func_00BB90((struct SepData *)p) == 0) {
                         rem -= sz;
                         break;
                     }

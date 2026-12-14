@@ -71,7 +71,6 @@ extern void func_009120(s32);
 extern void func_009148(s32, s32);
 extern void func_0091E4(s32);
 extern void func_009298(s32, s32);
-extern void func_0093C8(void *, s32, s32);
 extern void func_00BC2C(s32, s32);
 extern s32 func_00BEC4(s32);
 extern void func_013F30(s32);
@@ -97,7 +96,6 @@ extern s32 func_00EE2C(void);
 extern void func_00EECC(s32);
 extern void func_00EF44(s32, s32);
 extern void func_00FDF4(s32, void *, s32);
-extern void func_00FD60(s32, s32, void *, s32, s32);
 extern s32 func_00C920(void);
 extern s32 func_00B818(s32);
 

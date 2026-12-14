@@ -20,8 +20,6 @@ extern char D_016168[];
 extern char D_016200[];
 extern char D_016184[];
 
-extern void *func_009948(s32);
-extern void func_009360(SepReq *, void *, s32);
 
 void *func_00BA1C(SepReq *req) {
     SepSlot *p;

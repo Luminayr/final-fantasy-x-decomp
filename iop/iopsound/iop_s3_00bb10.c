@@ -83,10 +83,6 @@ extern char D_016360[];
 
 extern s32 func_009BB0(s32);
 extern void func_009B28(s32);
-extern s32 func_009834(s32);
-extern s32 func_009948(s32);
-extern s32 func_009360(s32, s32, s32);
-extern s32 func_0093C8(u32, s32, s32);
 extern void func_00AAA8(s32, s32);
 extern s32 func_00B870(s32);
 extern SepData *func_00BA1C(SepData *);
@@ -189,13 +185,13 @@ s32 func_00BC2C(s32 arg0, s32 arg1) {
 
 SebHdr *func_00BE50(SebHdr *src) {
     if (D_01873C != NULL) {
-        func_009834((s32)D_01873C);
+        func_009834(D_01873C);
     }
 
     src->size = (src->size + 3) & -4;
-    D_01873C = (SebHdr *)func_009948(src->size);
+    D_01873C = func_009948(src->size);
     if (D_01873C != NULL) {
-        func_009360((s32)src, (s32)D_01873C, src->size);
+        func_009360(src, D_01873C, src->size);
     }
 
     return D_01873C;
@@ -270,7 +266,7 @@ s32 func_00C0AC(BgmSlot *slot) {
     s32 ret;
 
     func_00B5EC(4, slot->hdr->bank_id);
-    ret = func_009834((s32)slot->hdr);
+    ret = func_009834(slot->hdr);
     slot->size = 0;
     slot->hdr = NULL;
     slot->lru = 0;
@@ -357,7 +353,7 @@ void func_00C2F0(void) {
     s32 i;
     BgmSlot *p;
 
-    func_0093C8((u32)D_019338, 72, 0);
+    func_0093C8(D_019338, 72, 0);
     p = D_019338;
     i = 0;
     do {

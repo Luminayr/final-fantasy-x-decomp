@@ -93,12 +93,10 @@ extern s32 D_019300[];
 extern void *D_0193A4;
 
 extern void func_009A70(void);
-extern void *func_009948(s32);
 extern void func_0097A8(void);
 extern void func_009CAC(void);
 extern void func_00B9C4(void);
 extern void func_00C2F0(void);
-extern void func_0093C8(void *, s32, s32);
 
 void func_000000(void) {
     s32 i;

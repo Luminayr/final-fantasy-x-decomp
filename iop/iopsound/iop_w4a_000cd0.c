@@ -55,8 +55,8 @@ extern void func_0003E0(void);
 extern void func_000824(void);
 extern void func_0025E8(void);
 extern void func_002BEC(void);
-extern void func_006954(S000CD0_A *, void *, s32, s32);
-extern void func_0093C8(void *, s32, s32);
+struct Track;
+extern s32 func_006954(S000CD0_A *, void *, struct Track *, s32);
 extern void func_00DAC4(void);
 extern void func_00E394(s32, s32);
 extern void func_00EFEC(void);
@@ -82,7 +82,7 @@ void func_000CD0(void) {
         q += 2;
         arg3 = q->unk378;
         D_019374 = q;
-        func_006954(q, D_019314, arg2, arg3);
+        func_006954(q, D_019314, (struct Track *)arg2, arg3);
     }
 
     {

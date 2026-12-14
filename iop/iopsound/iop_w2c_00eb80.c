@@ -24,7 +24,6 @@ extern char D_016444[];
 extern char D_016458[];
 extern char D_016460[];
 
-extern s32 func_00FD60(s32, s32, void *, s32, void *);
 extern void func_00FDF4(s32, void *, s32);
 extern void func_00E930(void);
 extern void func_00F0D4(s32);

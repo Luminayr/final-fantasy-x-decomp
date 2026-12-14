@@ -17,7 +17,6 @@ extern volatile s32 D_01874C;
 extern u32 D_01931C[];
 extern s32 D_018724;
 
-extern void func_009360(Seq *, Seq *, s32);
 
 void func_000914(void) {
     Seq *seq = D_01936C;

@@ -78,7 +78,7 @@ extern void sceSifSetDChain(void);                                /* sifman 6 */
 extern u32 sceSifSetDma(SifDmaTransfer_t *, int);                 /* sifman 7 */
 extern void sceSifSetMSFlag(u32);                                 /* sifman 22 */
 extern void sceSifSetSMFlag(u32);                                 /* sifman 24 */
-extern void sceSifSetSubAddr(void *);                             /* sifman 27 */
+extern u32 sceSifSetSubAddr(u32 addr);                             /* sifman 27 */
 extern int sceSifCheckInit(void);                                 /* sifman 29 */
 extern u32 sceSifSetDmaIntr(SifDmaTransfer_t *, int, void (*)(void *), void *); /* sifman 32 */
 extern int SleepThread(void);                                     /* thbase 24 */

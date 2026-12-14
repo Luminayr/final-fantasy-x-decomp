@@ -44,8 +44,6 @@ extern s32 D_019330;
 extern void *D_0192FC;
 extern Seq *D_01936C;
 
-extern void func_0093C8(void *, s32, s32);
-extern void func_009360(void *, void *, s32);
 extern s32 func_006530(Seq *, void *, Track *, s32);
 extern void func_000914(void);
 

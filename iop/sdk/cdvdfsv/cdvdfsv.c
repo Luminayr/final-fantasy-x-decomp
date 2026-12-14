@@ -127,8 +127,8 @@ extern void sceSifRegisterRpc(SifRpcServerData_t *, u32, void *(*)(int, void *, 
                               SifRpcDataQueue_t *);         /* sifcmd 17 */
 extern void sceSifSetRpcQueue(SifRpcDataQueue_t *, int);    /* sifcmd 19 */
 extern void sceSifRpcLoop(SifRpcDataQueue_t *);             /* sifcmd 22 */
-extern void sceSifRemoveRpc(SifRpcServerData_t *, SifRpcDataQueue_t *);     /* sifcmd 24 */
-extern void sceSifRemoveRpcQueue(SifRpcDataQueue_t *);      /* sifcmd 25 */
+extern SifRpcServerData_t *sceSifRemoveRpc(SifRpcServerData_t *, SifRpcDataQueue_t *);     /* sifcmd 24 */
+extern SifRpcDataQueue_t *sceSifRemoveRpcQueue(SifRpcDataQueue_t *);      /* sifcmd 25 */
 extern void sceSifInit(void);                               /* sifman 5 */
 extern int sceSifSetDma(SifDmaTransfer_t *, int);           /* sifman 7 */
 extern int sceSifDmaStat(int);                              /* sifman 8 */

@@ -44,7 +44,6 @@ extern Seq *D_019374;
 extern void *D_019314;
 
 extern s32 func_00617C(Seq *, void *, Track *, s32);
-extern void func_009360(void *, void *, s32);
 
 void func_000824(void) {
     if (func_00617C(D_019374, D_019314, D_019374->tracks, 1) == 0) {

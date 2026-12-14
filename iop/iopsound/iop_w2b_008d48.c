@@ -26,7 +26,7 @@ extern SeqCtrl *D_01936C;
 extern void func_00C1C8(s32, s32);
 extern void *func_006CC0(s32);
 extern void func_008AC4(s32);
-extern void func_008824(SeqHeader *, void *, s32, s32);
+extern void func_008824(s8 *, s32, s32, s32);
 
 s32 func_008D48(s32 seq_id, s32 arg1) {
     SeqSlot *slot;
@@ -54,7 +54,7 @@ s32 func_008D48(s32 seq_id, s32 arg1) {
         }
         ctrl->id = seq_id;
         ctrl->flags &= ~0x10000;
-        func_008824(hdr, wave, seq_id, arg1);
+        func_008824((s8 *)hdr, (s32)wave, seq_id, arg1);
     }
 
     return 0;

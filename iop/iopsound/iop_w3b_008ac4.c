@@ -40,12 +40,12 @@ typedef struct {
 } BgmSlot;
 
 extern Voice *D_0192F0;
-extern s32 D_019314;
+struct QueueEntry;
+extern struct QueueEntry *D_019314;
 extern BgmSlot *D_01936C;
 
 extern void func_006D2C(Voice *);
-extern void func_002D20(s32, Track *);
-extern void func_009834(Track *);
+extern void func_002D20(struct QueueEntry *, Track *);
 extern void func_00B5EC(s32, s32);
 extern void func_00C1C8(s32, s32);
 

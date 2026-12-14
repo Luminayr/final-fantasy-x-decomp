@@ -1,10 +1,4 @@
-#include "iopsound.h"
-
-typedef struct {
-    s32 magic;
-    s16 f4;
-    s16 f6;
-} BgmHdr;
+#include "bgm.h"
 
 typedef struct {
     s32 f0;
@@ -43,7 +37,6 @@ extern s32 func_00C054(s32);
 extern void func_00BFE8(MusicSlot *);
 extern s32 func_00F4C8(char *);
 extern s32 func_00F714(void *, void *, s32, s32);
-extern BgmHdr *func_00C43C(void *);
 extern void func_00F0D4(s32);
 
 BgmHdr *func_00C564(s32 id) {
@@ -57,7 +50,7 @@ BgmHdr *func_00C564(s32 id) {
         res = D_019338[idx].fC;
         D_019358[0] = -1;
         D_01870C = 1;
-        D_019358[1] = res->f6;
+        D_019358[1] = res->bank_id;
         imp_thsemap_6(D_019320);
         return res;
     }

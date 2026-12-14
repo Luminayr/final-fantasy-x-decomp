@@ -117,7 +117,6 @@ extern volatile s32 D_019350;
 
 extern void func_00FDF4(s32, void *, void *);
 extern void *func_006CC0(s32);
-extern Track *func_009948(s32);
 extern s32 func_006118(Track *);
 extern void func_00B5EC(s32, s32);
 extern void func_00C1C8(s32, s32);

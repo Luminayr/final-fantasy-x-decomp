@@ -58,7 +58,6 @@ extern void func_00F038(s32);
 extern s32 func_00CBB4(StreamCtrl *, s32);
 extern void func_00F0D4(s32);
 extern void func_00E9A0(s32);
-extern void func_00FD60(s32, s32, s32, s32, s32);
 extern void func_00FDF4(s32, void *, s32);
 extern s32 func_00FC2C(s32, s32, void *, s32, s32);
 extern void func_00CFB4(StreamCtrl *, u32 *);

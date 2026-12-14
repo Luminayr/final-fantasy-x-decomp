@@ -347,6 +347,7 @@ extern int RegisterLibraryEntries(void *table);                       /* loadcor
 extern int RegisterNonAutoLinkEntries(void *table);                   /* loadcore 10 */
 extern int *QueryBootMode(int id);                                    /* loadcore 12 */
 extern int RegisterPostBootCallback(void *func, int prio, int *stat); /* loadcore 20 */
-extern void *FindImageInfo(void *addr);                               /* loadcore 24 */
+struct Module;
+extern struct Module *FindImageInfo(u32 addr);                               /* loadcore 24 */
 
 #endif

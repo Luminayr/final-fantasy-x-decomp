@@ -1,14 +1,8 @@
-#include "iopsound.h"
-
-typedef struct {
-    s32 magic;
-    s16 unk04;
-    s16 unk06;
-} S00C43C_Hdr;
+#include "bgm.h"
 
 typedef struct {
     u8 pad00[0xC];
-    s32 unk0C;
+    BgmHdr *data;
     u8 pad10[0x8];
 } S00C43C_Entry; /* size 24 */
 
@@ -24,11 +18,10 @@ extern s32 D_019358[];
 
 extern void func_00BFE8(S00C43C_Entry *);
 extern s32 func_00C054(s32);
-extern s32 func_00C348(S00C43C_Hdr *);
 extern void func_00F0D4(s32);
 extern void func_00F120(s32);
 
-s32 func_00C43C(S00C43C_Hdr *hdr) {
+BgmHdr *func_00C43C(BgmHdr *hdr) {
     s32 res;
 
     func_00F120(9);
@@ -40,19 +33,19 @@ s32 func_00C43C(S00C43C_Hdr *hdr) {
         return 0;
     }
 
-    res = func_00C054(hdr->unk04);
+    res = func_00C054(hdr->id);
     if (res >= 0) {
         func_00BFE8(&D_019338[res]);
-        res = D_019338[res].unk0C;
+        res = (s32)D_019338[res].data;
     } else {
-        res = func_00C348(hdr);
+        res = (s32)func_00C348(hdr);
     }
 
     if (res != 0) {
         D_019358[0] = -1;
         D_01870C = 1;
-        D_019358[1] = hdr->unk06;
+        D_019358[1] = hdr->bank_id;
         imp_thsemap_6(D_019320);
     }
-    return res;
+    return (BgmHdr *)res;
 }

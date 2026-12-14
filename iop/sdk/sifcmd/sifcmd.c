@@ -123,7 +123,7 @@ int _start(void)
     sif_cmd_sys_handlers[2].harg = &sif_cmd_data;
     RegisterIntrHandler(43, 1, (int (*)(void *))sif_cmd_int_handler, &sif_cmd_data);
     EnableIntr(43 | 0x200);
-    sceSifSetSubAddr(sif_iop_recvbuf);
+    sceSifSetSubAddr((u32)sif_iop_recvbuf);
     return 0;
 }
 

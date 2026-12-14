@@ -1,6 +1,5 @@
 #include "iopsound.h"
 
-extern s32 func_00FD60(s32, s32, s32, s32, s32);
 extern void func_00FDF4(s32, s32, s32);
 
 extern s32 D_0192F0;

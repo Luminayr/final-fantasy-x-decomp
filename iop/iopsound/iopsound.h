@@ -12,6 +12,14 @@ typedef unsigned int u32;
 #define NULL ((void *)0)
 #endif
 
+/* Memory and DMA services shared by the sound driver. */
+s32 func_009360(const void *source, void *target, s32 size);
+s32 func_0093C8(void *dst, s32 size, s32 val);
+s32 func_009834(void *block);
+void *func_009948(s32 size);
+s32 func_00FD60(s32 ch, s32 mode, void *iop_addr, u32 size, void *start_addr);
+s32 func_010028(void *src, void *dst, s32 size, s32 attr);
+
 /* Tier-1 single-instruction IOP hardware primitives (docs/ASM_POLICY.md). */
 #define IOP_GET_SP(dst) __asm__ volatile("ori %0, $sp, 0" : "=r"(dst))
 #define IOP_NOP()       __asm__ volatile("nop")

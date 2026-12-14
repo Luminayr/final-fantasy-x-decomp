@@ -3,14 +3,14 @@
 extern s32 D_019348;
 extern s32 D_018700;
 extern s8 *D_018758;
-extern s32 D_019384;
+extern u8 *D_019384;
 extern u8 *D_018754;
 extern s32 D_019354;
 extern volatile s32 D_018710;
 extern volatile s32 D_018718;
 extern s32 D_06D2E0[];
 
-extern s32 func_00F714(void *, s32, s32, s32);
+extern s32 func_00F714(void *, u8 *, s32, s32);
 extern void func_00F038(s32);
 
 void func_014BA4(void) {

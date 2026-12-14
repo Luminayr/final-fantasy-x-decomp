@@ -55,7 +55,6 @@ extern s32 D_016CC0[];
 extern s8 D_018C70[];
 
 extern void func_002E70(QueueEntry *, Track *);
-extern void func_009834(void *);
 extern void func_00B5EC(s32, s32);
 extern void func_00C1C8(s32, s32);
 

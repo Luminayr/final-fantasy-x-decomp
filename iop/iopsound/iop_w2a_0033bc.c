@@ -41,7 +41,6 @@ extern s32 D_019340;
 extern s32 D_019344;
 
 extern s32 func_006118(u8 **);
-extern void func_009360(void *, void *, s32);
 
 void func_0033BC(Seq *seq, void *q, Track *trk) {
     s32 tick;
