@@ -812,7 +812,6 @@ u16 *func_002A3600(ScriptThread *c, u16 *pc) {
 
 extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_);
 extern void func_002A38A0(ScriptThread *, u8 *, int);
-extern void func_002B2E50(void *, int, int, int);
 extern void func_002CF040(void *, int);
 extern void func_002CF1D0(void *, int);
 
@@ -855,7 +854,8 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         p += 1;
         break;
     case 0x6000:
-        func_002B2E50((void *)func_002B2730, 0, 0, 1);
+        /* DEBT(CAST): The direct entry takes only arg0 and ignores the extra EE argument register. */
+        func_002B2E50((OpTimedHandler)func_002B2730, 0, 0, 1);
         p += 1;
         break;
     case 0x7000:

@@ -15,19 +15,20 @@ void func_002B2E70(u32 id, s32 bank)
     s8 *list;
     int i;
 
-    if (id < 0x80) {
+    if (id < OP_TIMED_CAPACITY) {
         int idx = id + bank;
 
         D_006F2FE0[idx].fn = 0;
         list = &D_006F2F60[bank];
-        for (i = 0; i < 0x20; i++) {
+        for (i = 0; i < OP_TIMED_BANK_SIZE; i++) {
             if (list[i] == (s32)id) {
                 goto found;
             }
         }
         return;
     found:
-        for (; i < 0x20; i++) {
+        /* The original copies one byte past this bank before replacing the tail with -1. */
+        for (; i < OP_TIMED_BANK_SIZE; i++) {
             list[i] = list[i + 1];
         }
         list[i - 1] = -1;
@@ -35,19 +36,19 @@ void func_002B2E70(u32 id, s32 bank)
 }
 
 void func_002B2F10(u32 id) {
-    func_002B2E70(id, 0);
+    func_002B2E70(id, OP_TIMED_BANK_0);
 }
 
 void func_002B2F18(u32 id) {
-    func_002B2E70(id, 0x20);
+    func_002B2E70(id, OP_TIMED_BANK_1);
 }
 
 void func_002B2F20(u32 id) {
-    func_002B2E70(id, 0x40);
+    func_002B2E70(id, OP_TIMED_BANK_2);
 }
 
 void func_002B2F28(u32 id) {
-    func_002B2E70(id, 0x60);
+    func_002B2E70(id, OP_TIMED_BANK_3);
 }
 
 #define MAKE_XYZ2_7000(dst) do { \

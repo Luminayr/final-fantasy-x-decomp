@@ -77,7 +77,7 @@ void func_002B1E30(void)
     D_006F2E50[2] = 1.0f;
     D_006F2E50[1] = 1.0f;
     D_006F2E50[0] = 1.0f;
-    for (i = 0; i < 0x80; i++) {
+    for (i = 0; i < OP_TIMED_CAPACITY; i++) {
         D_006F2F60[i] = -1;
         D_006F2FE0[i].fn = 0;
     }
@@ -714,7 +714,7 @@ void op_wot_triger(s32 on) {
 }
 
 void func_002B2C70(s32 bank) {
-    W10Callback *e;
+    OpTimedCallback *e;
     OpTimedHandler fn;
     s8 *list = &D_006F2F60[bank];
     s8 id;
@@ -735,30 +735,30 @@ void func_002B2C70(s32 bank) {
             }
         }
         i++;
-    } while (i < 0x20);
+    } while (i < OP_TIMED_BANK_SIZE);
 }
 
 void func_002B2D38(void) {
-    func_002B2C70(0);
+    func_002B2C70(OP_TIMED_BANK_0);
 }
 
 void func_002B2D40(void) {
-    func_002B2C70(0x20);
+    func_002B2C70(OP_TIMED_BANK_1);
 }
 
 void func_002B2D48(void) {
-    func_002B2C70(0x40);
+    func_002B2C70(OP_TIMED_BANK_2);
 }
 
 void func_002B2D50(void) {
-    func_002B2C70(0x60);
+    func_002B2C70(OP_TIMED_BANK_3);
 }
 
-s32 func_002B2D58(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count, s32 bank)
+s32 func_002B2D58(OpTimedHandler fn, void *arg0, void *arg1, u16 count, s32 bank)
 {
     s8 *p = &D_006F2F60[bank];
-    s8 *end = p + 0x20;
-    W10Callback *e;
+    s8 *end = p + OP_TIMED_BANK_SIZE;
+    OpTimedCallback *e;
     s8 id;
 
     do {
@@ -777,7 +777,7 @@ found:
     return id;
 search:
     e = &D_006F2FE0[bank];
-    for (id = 0; id < 0x20; id++, e++) {
+    for (id = 0; id < OP_TIMED_BANK_SIZE; id++, e++) {
         if (e->fn == 0) {
             goto found;
         }
@@ -785,18 +785,18 @@ search:
     return -1;
 }
 
-s32 func_002B2DF0(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
-    return func_002B2D58(fn, arg0, arg1, count, 0);
+s32 func_002B2DF0(OpTimedHandler fn, void *arg0, void *arg1, u16 count) {
+    return func_002B2D58(fn, arg0, arg1, count, OP_TIMED_BANK_0);
 }
 
-s32 func_002B2E10(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
-    return func_002B2D58(fn, arg0, arg1, count, 0x20);
+s32 func_002B2E10(OpTimedHandler fn, void *arg0, void *arg1, u16 count) {
+    return func_002B2D58(fn, arg0, arg1, count, OP_TIMED_BANK_1);
 }
 
-s32 func_002B2E30(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
-    return func_002B2D58(fn, arg0, arg1, count, 0x40);
+s32 func_002B2E30(OpTimedHandler fn, void *arg0, void *arg1, u16 count) {
+    return func_002B2D58(fn, arg0, arg1, count, OP_TIMED_BANK_2);
 }
 
-s32 func_002B2E50(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
-    return func_002B2D58(fn, arg0, arg1, count, 0x60);
+s32 func_002B2E50(OpTimedHandler fn, void *arg0, void *arg1, u16 count) {
+    return func_002B2D58(fn, arg0, arg1, count, OP_TIMED_BANK_3);
 }

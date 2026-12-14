@@ -169,10 +169,6 @@ s16 *opu_et_eff(ScriptThread *th, s16 *pc)
 }
 
 extern int func_00295E28(void *, s16, int);
-extern s32 func_002B2DF0(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
-extern s32 func_002B2E10(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
-extern s32 func_002B2E30(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
-extern s32 func_002B2E50(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
 
 s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 {
@@ -557,7 +553,7 @@ u16 *func_002A1680(ScriptThread *th, u16 *pc) {
     MMI_OP2Z("ppacb", rgba, rgba); \
 } while (0)
 
-void func_002A1778(s32 slot, s32 command);
+void func_002A1778(void *slot, void *command);
 
 u16 *func_002A1698(ScriptThread *th, u16 *pc)
 {
@@ -580,16 +576,16 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x2000:
-        func_002B2E50(func_002A1778, (s32)sub, (s32)pc, 1);
+        func_002B2E50(func_002A1778, sub, pc, 1);
         break;
     }
     return pc + 2;
 }
 
-void func_002A1778(s32 slot, s32 command)
+void func_002A1778(void *slot, void *command)
 {
-    ScriptSub *sub = (ScriptSub *)slot;
-    u8 *params = (u8 *)command;
+    ScriptSub *sub = slot;
+    u8 *params = command;
     register u32 rgba __asm__("$3"); /* DEBT(REG): rgba in $3 holds the packed command color held until the conversion call. */
     u32 arg;
     u32 color;

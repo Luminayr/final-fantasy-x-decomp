@@ -416,8 +416,7 @@ struct R2Pkt;
 void func_0018FD88(struct R2Pkt *b, void *p);
 int func_0018FDD0(RcefPktCtx *);
 void func_0018FE28(RcefPktCtx *);
-void func_001A06A8(s32, s32);
-void func_002B2DF0(void *, int, void *, int);
+void func_001A06A8(void *, void *);
 
 void *func_001A04D8(int prio, void *buf, u32 rgba, u8 alpha_lo, u8 alpha_hi)
 {
@@ -472,16 +471,16 @@ void *func_001A04D8(int prio, void *buf, u32 rgba, u8 alpha_lo, u8 alpha_hi)
     p++;
     ctx.cur = p;
     func_0018FDD0(&ctx);
-    func_002B2DF0(func_001A06A8, prio, ctx.head, 1);
+    func_002B2DF0(func_001A06A8, (void *)prio, ctx.head, 1);
     return ctx.cur;
 }
 
-void func_001A06A8(s32 arg0, s32 arg1) {
+void func_001A06A8(void *priority, void *packet) {
     u32 *temp_16;
 
     temp_16 = func_002DB6D8(2);
     func_002F8660(0);
-    func_002DBA28(temp_16, arg1);
+    func_002DBA28(temp_16, (s32)packet);
     func_002DBF78((s32) temp_16, 0, 0);
 }
 

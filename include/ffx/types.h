@@ -4206,7 +4206,8 @@ typedef struct ScriptSub {
 
 struct OpusPool;
 struct ScriptThread;
-typedef void (*OpTimedHandler)(s32 arg0, s32 arg1);
+/* Each EE argument holds a pointer or a 32-bit value such as a slot or priority. */
+typedef void (*OpTimedHandler)(void *arg0, void *arg1);
 typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
 typedef u16 *(*OpusCommandHandler)(struct ScriptThread *, u16 *);
 typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);
@@ -4884,13 +4885,23 @@ typedef struct SemaParam {      /* EE kernel SemaParam (sceSemaParam layout) */
 } SemaParam;
 
 /* ---- c_2B24F8: timed callback queue (4 banks of 0x20 entries) + DMA helpers ---- */
-typedef struct W10Callback {    /* DEBT(NAME): guessed; 16-byte record */
+/* Dispatch and removal take a flat bank offset. IDs are local to a bank. */
+enum {
+    OP_TIMED_BANK_SIZE = 32,
+    OP_TIMED_BANK_0 = 0,
+    OP_TIMED_BANK_1 = OP_TIMED_BANK_SIZE,
+    OP_TIMED_BANK_2 = 2 * OP_TIMED_BANK_SIZE,
+    OP_TIMED_BANK_3 = 3 * OP_TIMED_BANK_SIZE,
+    OP_TIMED_CAPACITY = 4 * OP_TIMED_BANK_SIZE
+};
+
+typedef struct OpTimedCallback {
     OpTimedHandler fn;
-    s32 arg0;
-    s32 arg1;
+    void *arg0;
+    void *arg1;
     u16 count;      /* remaining runs, 0 = unlimited */
     u16 pad;
-} W10Callback;
+} OpTimedCallback;
 
 /* DEBT(NAME): dual-output (primary/mirror) sound/debug dispatcher flags, guessed */
 typedef struct W10Dual { u8 pad0[0x10]; s8 mirror; u8 pad11[3]; s8 primary; s8 mode15; } W10Dual;

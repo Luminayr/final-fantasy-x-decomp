@@ -222,8 +222,8 @@ void func_001995E0(W3Pool *p) {
     func_002B2E10(func_00199620, p, 0, 1);
 }
 
-void func_00199620(W3Pool *p) {
-    func_00199630(p, 1, 0);
+void func_00199620(void *pool, void *unused) {
+    func_00199630(pool, 1, 0);
 }
 
 extern Blk64 D_0056DB20;

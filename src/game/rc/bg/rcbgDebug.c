@@ -1,5 +1,4 @@
 /* tu_148 0x190f20-0x193c80: medium; rcbgDebug (config/tu_map.tsv) */
-#define func_00191BF0 _hdr_func_00191BF0
 #define func_001921A8 _hdr_func_001921A8
 #define func_001921B0 _hdr_func_001921B0
 #define rcbgFpSaveSub _hdr_rcbgFpSaveSub
@@ -16,7 +15,6 @@
 #include "ffx/w6.h"
 #include "vu0.h"
 #undef func_00191A70
-#undef func_00191BF0
 #undef func_001921A8
 #undef func_001921B0
 #undef rcbgFpSaveSub
@@ -164,13 +162,13 @@ extern s32 D_0056D740;
 extern s32 D_0056D760;
 int func_2025BF0(int a, char *b);
 void func_20233D0(void);
-void func_00191388(void);
+void func_00191388(void *unused0, void *unused1);
 void func_001914C0(R2Pkt *pkt, void *item);
 void func_001916D0(R2Pkt *pkt, void *item);
 void func_00191920(R2Pkt *pkt, void *item);
-void func_00191BF0(void);
+void func_00191BF0(void *unused0, void *unused1);
 void func_00191BF8(int a);
-void func_00191ED0(void);
+void func_00191ED0(void *unused0, void *unused1);
 void func_001921B8(void);
 void func_00192708(u64 *regs);
 void func_001927F8(void);
@@ -202,7 +200,6 @@ void func_001911A0(void)
 
 extern R2DbgWorkFull *D_02000088 __asm__("0x02000088");
 #define R2_DBGWORK_FULL D_02000088
-void func_002B2DF0(void *fn, int a1, int a2, int a3);
 
 void func_001912B8(void)
 {
@@ -227,7 +224,7 @@ void func_001912B8(void)
     }
 }
 
-void func_00191388(void)
+void func_00191388(void *unused0, void *unused1)
 {
     DbgRegs6 regs;
     R2Pkt pkt;
@@ -455,7 +452,7 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
     func_0018FFD8(a0, v1, v0[0], v0[1], fmod);
 }
 
-void func_00191BF0(void)
+void func_00191BF0(void *unused0, void *unused1)
 {
 }
 
@@ -552,7 +549,7 @@ void func_00191BF8(int idx)
     func_0018FE28(&pkt);
 }
 
-void func_00191ED0(void)
+void func_00191ED0(void *unused0, void *unused1)
 {
     R2DbgWorkFull *dbg;
     DbgPsm13 psm;

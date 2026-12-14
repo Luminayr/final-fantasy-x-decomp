@@ -1474,7 +1474,7 @@ typedef struct EncGrid {
 
 void func_002A9960(EncGrid *grid);
 void func_002A9A70(ScriptThread *th, ScriptSub *sub, EncGrid *grid);
-void op_ota_encount1_draw(void *p);
+void op_ota_encount1_draw(void *work, void *slot);
 int func_001AE5D8(void);
 /* Encounter modes 8-11 append one record per model, then the
    transformed vertex and normal buffers used by the draw callbacks. */
@@ -1511,10 +1511,8 @@ typedef struct EncModels {
 int func_002AA6C8(int res, int start, int n);
 void opus_encount4_init(EncModels *p, int res, OpusPool *p324, ScriptSub *sub, s16 *pc);
 int opus_encount4_calc(EncModels *p, ScriptThread *th, OpusPool *obj300, ScriptSub *sub, ScriptSub *no, s16 *pc);
-void func_002AAF30(void *p, s16 *pc);
-void func_002AB178(void *p, s16 *pc);
-void func_002B2E10(void (*fn)(void *), void *arg, int a, int b);
-void func_002B2E50(void (*fn)(void *, s16 *), void *arg, s16 *pc, int b);
+void func_002AAF30(void *models, void *command);
+void func_002AB178(void *models, void *command);
 /* One ray per pixel along the 512 by 416 viewport perimeter.
    The final edge writes its UVs after advancing to the next record. */
 enum { ENC_RAYS = 2 * (512 + 416), ENC_RAY_ADDRESS = 0x1D00000 };
@@ -1628,7 +1626,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
                       sub->v40[0] + 2048.0f,
                       sub->v40[1] + 2048.0f,
                       1.0f, 16777215.0f, 1.0f, 65536.0f);
-        func_002B2E10(op_ota_encount1_draw, p, th->slotIndex, 1);
+        func_002B2E10(op_ota_encount1_draw, p, (void *)(s32)th->slotIndex, 1);
         break;
     }
     case 4:
@@ -1858,7 +1856,7 @@ void func_002D07A0(int, s16, OpD07A0Out *);
 void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncWork *th);
 void func_002B2730(s32);
 
-void op_ota_encount1_draw(void *arg0)
+void op_ota_encount1_draw(void *arg0, void *slot)
 {
     EncWork *w = (EncWork *)arg0;
     OpD07A0Out buf;
@@ -2718,8 +2716,9 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
 void func_002A4A38(void *);
 void op_unit_m_scale2(void *, void *);
 
-void func_002AAF30(void *p_arg, s16 *pc)
+void func_002AAF30(void *models, void *command)
 {
+    s16 *pc = command;
     float scale[4];
     u8 mat_cam[0x40];
     u8 mat_50[0x40];
@@ -2729,7 +2728,7 @@ void func_002AAF30(void *p_arg, s16 *pc)
     OpMdDrawBlock block;
     float vec_rot[4];
     float vec_pos[4];
-    EncModels *a0 = p_arg;
+    EncModels *a0 = models;
     EncModel *p = a0->entries;
     OpusPool *s1 = a0->pool;
     ScriptSub *s2 = a0->sub;
@@ -2800,8 +2799,9 @@ void func_002AAF30(void *p_arg, s16 *pc)
 
 void func_002CA930(void *, void *, void *, float);
 
-void func_002AB178(void *p_arg, s16 *pc)
+void func_002AB178(void *models, void *command)
 {
+    s16 *pc = command;
     float scale[4];
     u8 mat_cam[0x40];
     u8 mat_50[0x40];
@@ -2811,7 +2811,7 @@ void func_002AB178(void *p_arg, s16 *pc)
     OpMdDrawBlock block;
     float vec_rot[4];
     float vec_pos[4];
-    EncModels *a0 = p_arg;
+    EncModels *a0 = models;
     EncModel *p = a0->entries;
     OpusPool *s1 = a0->pool;
     ScriptSub *s2 = a0->sub;

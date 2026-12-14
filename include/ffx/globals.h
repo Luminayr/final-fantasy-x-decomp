@@ -425,7 +425,7 @@ extern Ent50Tbl *D_006E7BFC;
 extern Slot50 D_006E7C00[];
 extern PtrSlots D_006EA790;
 extern s8 D_006F2F60[]; /* per bank: ordered list of active record ids, -1 = end */
-extern W10Callback D_006F2FE0[]; /* records, bank * 0x20 + id */
+extern OpTimedCallback D_006F2FE0[OP_TIMED_CAPACITY]; /* records, bank * 0x20 + id */
 extern HandlePool D_00703E20;
 extern SysFlags D_00703FF0;
 extern u8 D_00703FF6;

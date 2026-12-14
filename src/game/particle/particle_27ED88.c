@@ -78,7 +78,6 @@ typedef struct {
 
 extern void prcPacketDataClose(PrcPacket27EED0 *);
 extern void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw);
-extern void func_002B2E50(void *fn, void *arg, int a, int b);
 
 void func_0027EED0(void *base, U4WrapKey *k, T6_PrEnt *ctx)
 {
@@ -161,8 +160,8 @@ void func_0027EED0(void *base, U4WrapKey *k, T6_PrEnt *ctx)
 }
 
 
-void func_0027F178(int a) {
-    func_00270C80(a);
+void func_0027F178(void *packet, void *unused) {
+    func_00270C80((s32)packet);
 }
 
 #include "ffx/t6.h"

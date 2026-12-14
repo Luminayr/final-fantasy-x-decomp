@@ -3303,7 +3303,7 @@ void func_0027C8B0(int *a);
 void func_0027ED98(ScriptWork *base, T6_PrEnt *ctx);
 void func_0027EDB0(void);
 void func_0027EDB8(void);
-void func_0027F178(int a);
+void func_0027F178(void *packet, void *unused);
 void func_002803C0(KeThVtx *vertex, int flags);
 KeThBP *func_00282040(Pool *pool); /* DEBT(NAME): pool alloc */
 void func_00282060(Pool *pool, u8 count, u8 size); /* DEBT(NAME): pool init */
@@ -3815,7 +3815,11 @@ void func_002B1F90(u8 *base, int page);
 void op_gs1_transfer(void);
 void func_002B24F8(s32 a, s32 b, s32 c, s32 d);
 void func_002B2748(s32 a, s32 b);
-s32 func_002B2D58(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count, s32 bank);
+s32 func_002B2D58(OpTimedHandler fn, void *arg0, void *arg1, u16 count, s32 bank);
+s32 func_002B2DF0(OpTimedHandler fn, void *arg0, void *arg1, u16 count);
+s32 func_002B2E10(OpTimedHandler fn, void *arg0, void *arg1, u16 count);
+s32 func_002B2E30(OpTimedHandler fn, void *arg0, void *arg1, u16 count);
+s32 func_002B2E50(OpTimedHandler fn, void *arg0, void *arg1, u16 count);
 void func_002B2E70(u32 id, s32 bank);
 void func_002B2FF0(s32 a, s32 b, s32 c);
 void func_002B40E8(int *p, int b, int size);

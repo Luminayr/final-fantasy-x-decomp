@@ -112,13 +112,12 @@ void func_001993E0(W3Pool *p, int id);
 void func_00199448(W3Pool *p);
 void func_00199580(W3Pool *p);
 void func_001995E0(W3Pool *p);
-void func_00199620(W3Pool *p);
+void func_00199620(void *pool, void *unused);
 void func_00199630(W3Pool *p, int a, int b);
 void func_001998D0(W3Pool *p);
 void func_001999A8(W3Pool *p);
 void func_00199B48(W3Pool *p);
 void func_00192A68(W3Voice *v);
-void func_002B2E10(void (*fn)(W3Pool *), W3Pool *arg, int a, int b);
 extern char D_0056DB10[];
 void *_rcCalloc(int n, int size, const char *file, int line); /* allocator taking the caller's file/line */
 void *rcbgGuideNew(void);
