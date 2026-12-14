@@ -1,11 +1,5 @@
-#include "common.h"
+#include "scene.h"
 
-extern int D_01B02C40;
-extern int D_01B02C44;
-extern void *D_01B00000[8];
-extern void func_01B00890(void);
-extern void func_01B008B0(void);
-extern void func_01B00958(void);
 extern int func_0029B830(int);
 extern void func_001CDC58(int, int);
 extern int func_001CDAF8(int);
@@ -24,7 +18,7 @@ int func_01B007F0(void)
         return 0;
     }
     func_01B00958();
-    D_01B00000[3] = (void *)func_01B00890;
-    D_01B00000[4] = (void *)func_01B008B0;
+    D_01B00000.update = func_01B00890;
+    D_01B00000.draw = func_01B008B0;
     return 0;
 }

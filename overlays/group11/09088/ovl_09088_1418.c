@@ -1,39 +1,21 @@
-#include "common.h"
+#include "scene.h"
 
-typedef struct {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-} Entry10;
-
-typedef struct {
-    s32 w00;
-    s32 w04;
-    u8 pad08[0xFC];
-    s32 w104;
-} Work0620;
-
-extern Work0620 D_01B00620;
-extern Entry10 D_01B006D4[];
+extern TargetDamage D_01B006D4[];
 extern s32 func_001ACEA0(void);
 
 s32 ovl_09088_1418(s8 *out)
 {
     s32 cnt[8];
     s8 pool[0x100];
-    s32 total = D_01B00620.w104;
-    s32 n_targets = D_01B00620.w04;
+    s32 total = D_01B00620.totalHits;
+    s32 n_targets = D_01B00620.count;
     s32 j;
     s32 i;
 
     if (n_targets >= 2) {
         for (i = 0; i < n_targets; i++) {
-            Entry10 *src = &D_01B006D4[i];
-            s32 off = i * 4;
-            s32 *dst = (s32 *)((u8 *)cnt + off);
-            s32 val = src->w0C;
-            *dst = val;
+            TargetDamage *src = &D_01B006D4[i];
+            cnt[i] = src->hits;
         }
 
         for (i = 0; i < total; i++) {

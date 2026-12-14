@@ -1,7 +1,6 @@
+#include "p8_types.h"
 /* 09289 task update & completion check (284 B). */
 
-typedef struct { int pad[4]; int cb; } OvlNode;
-typedef struct { int pad0[2]; OvlNode *node; int pad1[2]; int timer; } OvlTask;
 typedef struct { int w0; int count; } OvlHdr;
 
 extern OvlHdr g_ovl_hdr;
@@ -14,9 +13,9 @@ extern int fn_ovl_0d58(int);
 extern void fn_ovl_2308(int, int);
 extern int fn_ovl_2a48(void *);
 extern int fn_ovl_39a8(void *, void *);
-extern void fn_ovl_0870(void);
+extern void fn_ovl_0870(P8Task *);
 
-void ovl_09289_0ac8(OvlTask *t)
+void ovl_09289_0ac8(P8Task *t)
 {
     int i;
     int r0;
@@ -32,7 +31,7 @@ void ovl_09289_0ac8(OvlTask *t)
     r0 = fn_ovl_2a48(g_ovl_dat_4dc8);
     r1 = fn_ovl_39a8(g_ovl_mgr, g_ovl_ptr_4fe4);
     if (r1 == 1 && r0 == 1) {
-        t->timer = 3;
-        t->node->cb = (int)fn_ovl_0870;
+        t->arg.value = 3;
+        t->top->fn = fn_ovl_0870;
     }
 }

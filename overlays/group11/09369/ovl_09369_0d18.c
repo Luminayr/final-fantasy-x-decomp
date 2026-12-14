@@ -1,5 +1,4 @@
-typedef struct { int pad[4]; int cb; } OvlNode;
-typedef struct { int pad0[2]; OvlNode *node; int pad1[2]; int timer; } OvlTask;
+#include "p8_types.h"
 
 typedef struct {
     float x;
@@ -57,7 +56,7 @@ extern OvlObj g_ovl_obj0;
 extern OvlObj g_ovl_obj2;
 extern unsigned char g_ovl_res[];
 
-extern void fn_ovl_0fb0(void);
+extern void fn_ovl_0fb0(P8Task *);
 extern float fn_ovl_12f0(int);
 extern void fn_ovl_1418(int, OvlVec3 *, int);
 extern void fn_ovl_2e00(int, void *, void *);
@@ -65,7 +64,7 @@ extern void fn_ovl_3d38(void *, OvlObj *, int, float, int, int, void *);
 extern void fn_ovl_50c0(OvlColor *, int);
 extern void fn_ovl_54b0(OvlCam *, void *, void *, int);
 
-void ovl_09369_0d18(OvlTask *t) {
+void ovl_09369_0d18(P8Task *t) {
     unsigned char *mgr;
     OvlObj *obj;
     OvlColor *c;
@@ -73,8 +72,8 @@ void ovl_09369_0d18(OvlTask *t) {
     float rot;
     int i;
 
-    t->timer--;
-    if (t->timer > 0) {
+    t->arg.value--;
+    if (t->arg.value > 0) {
         return;
     }
 
@@ -122,5 +121,5 @@ void ovl_09369_0d18(OvlTask *t) {
     fn_ovl_54b0(cam, g_ovl_res, g_ovl_dat_0720, 1);
     cam->w54 = -1;
     fn_ovl_2e00(-1, g_ovl_dat_5628, g_ovl_dat_0738);
-    t->node->cb = (int)fn_ovl_0fb0;
+    t->top->fn = fn_ovl_0fb0;
 }

@@ -1,16 +1,5 @@
+#include "p8_types.h"
 /* Shared 09210/09352 task completion check with timer (160 B). */
-
-typedef struct {
-    unsigned char pad00[0x10];
-    int cb;
-} OvlNode;
-
-typedef struct {
-    unsigned char pad00[0x08];
-    OvlNode *node;
-    unsigned char pad0C[0x08];
-    int timer;
-} OvlTask;
 
 extern int g_ovl_timer;
 extern unsigned char g_ovl_dat_a[];
@@ -20,9 +9,9 @@ extern int g_ovl_cnt;
 extern void fn_ovl_1b70(int, int);
 extern int fn_ovl_2948(void *);
 extern int fn_ovl_38a8(void *, int);
-extern void fn_ovl_next(void);
+extern void fn_ovl_next(P8Task *);
 
-void ovl_09210_0a48(OvlTask *t)
+void ovl_09210_0a48(P8Task *t)
 {
     int a;
     int b;
@@ -36,8 +25,7 @@ void ovl_09210_0a48(OvlTask *t)
     a = fn_ovl_2948(g_ovl_dat_a);
     b = fn_ovl_38a8(g_ovl_dat_b, g_ovl_cnt);
     if (b == 1 && a == 1) {
-        t->timer = 3;
-        /* DEBT(CAST): int cb aliases timer to preserve original store order. */
-        t->node->cb = (int)fn_ovl_next;
+        t->arg.value = 3;
+        t->top->fn = fn_ovl_next;
     }
 }
