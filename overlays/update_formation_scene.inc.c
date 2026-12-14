@@ -1,6 +1,7 @@
 /* Formation, staged effects and actor motion shared by overlays 09559, 09655, 09711 and 09712.
  * Build with -Btools/cc/ee-as-delay-r5900/: the stock assembler pads backward branches with nops. */
 #include "common.h"
+#include "ffx/op_timed.h"
 #include "vu0.h"
 #define SCENE_RESOURCE_READY D_01B00A1C
 #define SCENE_READY_SENT D_01B00A20
@@ -46,7 +47,7 @@ extern u8 SCENE_PARTICLE_DATA[], SCENE_PARTICLE_FILE[], SCENE_PARTICLE_ENV[], SC
 extern Actor SCENE_PARTY[3], SCENE_TARGETS[];
 extern int func_0029B830(int), MsEffectMotionLevel(int), Sg_GetCurExecFrames(void), func_002D0570(int);
 extern void MsEffectReady(int, int), _pppInitData(void *, void *), pppInitEnv(void *, void *, void *, int);
-extern void func_002B2F18(int), yiRenderEnable(int), func_00173650(void *), SCENE_APPLY_ACTORS(Actor *, int),
+extern void yiRenderEnable(int), func_00173650(void *), SCENE_APPLY_ACTORS(Actor *, int),
     SCENE_RESET_ACTOR(Actor *, int), SCENE_RESET_VIEW(int), MsEffectTerminate(int);
 extern void SCENE_UPDATE_SCENE(void), SCENE_UPDATE_PARTICLES(void), SCENE_DRAW_ACTORS(Actor *, int),
     SCENE_DRAW_SECONDARY(void);

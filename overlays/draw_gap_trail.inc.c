@@ -1,29 +1,12 @@
 /* Draw a gap-aware trail as a three-vertex cross-section per sample (9194:0x01B08A78, 9647:0x01B08368). */
 #include "vu0.h"
 #include "ffx/t2.h"
-#include "trail_ring.h"
+#include "trail_effect.h"
 
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec;
 typedef Vec Matrix[4];
-typedef struct {
-    u8 pad00[0x920];
-    u8 *root;
-    TrailRing *trail;
-    u8 *tip;
-    u8 pad92C[0xC];
-    float opacity;
-    u8 pad93C[0xC];
-    u32 projected;
-    u32 center, edge;
-} TrailEffect;
-typedef struct {
-    s8 flag, ptype;
-    s16 pc;
-    u8 tno, timposx, res[2];
-    unsigned long tex0;
-} Prim;
 /* Each connected pair of samples emits two adjacent quads sharing the center edge. */
 typedef struct {
     u32 colors[4];
@@ -31,26 +14,11 @@ typedef struct {
     u32 secondColors[4];
     u16 secondIndex[4];
 } QuadPair;
-typedef struct {
-    u32 flags, context;
-    u8 material;
-    u8 reserved9[3];
-    u32 zeroC;
-    unsigned long offset;
-    u32 color, zero1C;
-    Matrix *projection[4], *light;
-    void *packet;
-    Vec *vertices;
-    void *normals;
-    u32 zero40;
-    Matrix *override;
-    u8 reserved48[0x28]; /* the request block ends 0x70 bytes in: spills follow it at 0x1C0/0x1D0 */
-} Draw;
 extern u8 GAP_TRAIL_HEADER[];
 extern void *D_01B00048;
 extern Matrix D_01B00980, D_01B00A00, D_01B009C0;
 extern void QUERY_TRAIL(TrailQuery *);
-extern void *op1_md_draw(OmdH *, Draw *);
+extern void *op1_md_draw(OmdH *, TrailDraw *);
 
 /* Half-width direction perpendicular to the XZ tangent from prev to next. */
 static inline void section(Vec *delta, Vec *side, const Vec *next, const Vec *prev)
@@ -87,12 +55,12 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
     TrailQuery q;
     Matrix world, view, override;
     int counts[2];
-    Draw draw;
+    TrailDraw draw;
     TrailRing *trail;
     OmdH *h;
     /* DEBT(ORDER): Save the vertex base on the stack before the first sample. */
     Vec *volatile verts;
-    Prim *group;
+    TrailPrim *group;
     /* DEBT(REG): Advance the quad write pointer in s0 across vertex calls. */
     register QuadPair *faces asm("$16");
     /* DEBT(REG): Keep the shared vertex index in s1 for both face strips. */
@@ -118,11 +86,11 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
         return;
     q.ring = trail;
     QUERY_TRAIL(&q);
-    func_002DD0B0(&tip, e->tip + 0xD0);
+    func_002DD0B0(&tip, e->tip->world[3]);
     worldPtr = world;
-    func_002DCE38(worldPtr, D_01B00A00, e->root + 0xA0);
+    func_002DCE38(worldPtr, D_01B00A00, trailWorldMatrix(e));
     viewPtr = view;
-    func_002DCE38(viewPtr, D_01B00980, e->root + 0xA0);
+    func_002DCE38(viewPtr, D_01B00980, trailWorldMatrix(e));
     {
         register Vec *pp asm("$2") = &prev;
         asm volatile("" : "+r"(pp));
@@ -139,15 +107,15 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
             register u32 fp_raw asm("$4");
             register int vc asm("$5");
             volatile OmdH *h1;
-            register Prim *g_v0 asm("$2");
+            register TrailPrim *g_v0 asm("$2");
             register u32 pa asm("$3");
             register u32 va asm("$4");
             register u8 alpha_v asm("$2");
             register u16 pc1 asm("$6");
-            register Prim *g0 asm("$2");
+            register TrailPrim *g0 asm("$2");
             register s8 pt asm("$7");
             volatile OmdH *h2;
-            register Prim *g1 asm("$3");
+            register TrailPrim *g1 asm("$3");
             asm volatile("" : "+r"(h0), "+r"(cnt) : : "$4", "$5");
             mask = ~15u;
             fp_raw = (u32)h0 + offsetof(OmdH, prim) + 15;
@@ -162,7 +130,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
                 register s32 off asm("$2") = ((s32)(s16)vc) << 4;
                 asm volatile("" : "+r"(off));
                 h1 = (OmdH *)GAP_TRAIL_HEADER;
-                g_v0 = (Prim *)((u8 *)firstPoint + off);
+                g_v0 = (TrailPrim *)((u8 *)firstPoint + off);
                 asm volatile("" : "+r"(g_v0), "+r"(h1), "+r"(vc) : : "$6");
             }
             group = g_v0;
@@ -203,12 +171,12 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
                 register int c1 asm("$3");
                 register u32 rgb asm("$5");
                 register u32 alpha asm("$2");
-                register Prim *g2 asm("$3");
+                register TrailPrim *g2 asm("$3");
                 asm volatile("" : : "m"(g1->flag));
                 e0 = e;
                 asm volatile("" : "+r"(e0));
                 *((volatile s16 *)&g1->pc) = 0;
-                op = e0->opacity;
+                op = e0->gapOpacity;
                 asm volatile("" : "+f"(op));
                 e2 = e;
                 asm volatile("" : "+r"(e2));
@@ -240,7 +208,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
     {
         int *sizes;
         Vec *out2;
-        Draw *drawPtr;
+        TrailDraw *drawPtr;
         Vec *deltaPtr, *sidePtr, *centerPtr;
         int span;
         Vec *edgePtr, *olderPtr;
@@ -268,7 +236,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
                 deltaPtr = dp;
                 {
                     register Vec *op asm("$6") = &older;
-                    register Draw *drp asm("$7");
+                    register TrailDraw *drp asm("$7");
                     register u_long128 z0 asm("$2");
                     register Vec *o2 asm("$4");
                     register int spn asm("$5");
@@ -331,7 +299,7 @@ main:
                     register u16 i_m1 asm("$5") = vi - 1;
                     register u16 i_p2 asm("$6") = vi + 2;
                     register u16 i_m3 asm("$4");
-                    register Prim *gp asm("$4");
+                    register TrailPrim *gp asm("$4");
                     register u16 pc asm("$2");
                     asm volatile("" : "+r"(i_m2), "+r"(i_p1), "+r"(i_m1), "+r"(i_p2));
                     *((volatile u16 *)&faces->index[1]) = i_m2;
@@ -472,7 +440,7 @@ last:
             register u16 i_p2 asm("$6") = vi + 2;
             register u16 i_p1 asm("$3") = vi + 1;
             register u16 i_m1 asm("$4") = vi - 1;
-            register Prim *gp asm("$7");
+            register TrailPrim *gp asm("$7");
             register u16 pc asm("$2");
             asm volatile("" : "+r"(i_m3), "+r"(i_m2), "+r"(i_p2), "+r"(i_p1), "+r"(i_m1));
             *((volatile u16 *)&faces->index[1]) = i_m2;
@@ -516,7 +484,7 @@ last:
         edge.z = center.z - side.z * 4.0f * (1.0f - prev.w);
         func_002DD0B0(out2, edgePtr);
 
-        ((Prim *)faces)->ptype = -1;
+        ((TrailPrim *)faces)->ptype = -1;
         {
             register u32 fl asm("$5") = 0x404;
             register u8 mat asm("$6") = 0x44;
@@ -563,7 +531,7 @@ last:
             register void *pkt asm("$2");
             register void *vp asm("$3");
             register OmdH *hp asm("$4");
-            register Draw *dp asm("$5");
+            register TrailDraw *dp asm("$5");
             register u32 d3 asm("$3"), d4 asm("$4"), d5 asm("$5");
             asm volatile("" : "=r"(d3), "=r"(d4), "=r"(d5) : "m"(draw.override));
             wp = (Matrix *)worldPtr;

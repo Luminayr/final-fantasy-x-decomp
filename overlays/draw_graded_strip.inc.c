@@ -1,46 +1,9 @@
 /* Build a ten-vertex strip across the trail using three colour bands. */
 #include "p6_overlay.h"
 #include "vu0.h"
+#include "trail_effect.h"
 
 typedef float Matrix[4][4];
-typedef struct {
-    u8 prefix[0x920];
-    u8 *root, *trail, *tip;
-    u8 pad92C[8];
-    float opacity;
-    u8 pad938[8];
-    int channel;
-} Effect;
-typedef struct {
-    void *node;
-    u16 count[2];
-    P6Vec *points[2];
-} Query;
-/* Binary prefix of OmdH, through vna. An OMD's pa, va and na fields
- * are byte offsets from the beginning of its backing storage. */
-typedef struct {
-    s32 flag, pa, va, na;
-    s16 pc, vc, nc;
-    union {
-        struct {
-            u8 alpha, alphafix;
-        } b;
-        u16 material;
-    } blend;
-    s16 reserved[2];
-    s32 vna;
-} Header;
-/* OmdPrimH and OmdG4 layouts used by the resident model renderer. */
-typedef struct {
-    s8 flag, ptype;
-    s16 pc;
-    u8 tno, timposx, res[2];
-    unsigned long tex0;
-} Prim;
-typedef struct {
-    u32 colors[4];
-    u16 indices[4];
-} Quad;
 typedef struct {
     u32 flags, context;
     u16 material, unusedA;
@@ -67,12 +30,11 @@ extern u8 STRIP_HEADER[] __attribute__((aligned(16)));
 extern void *D_01B00048;
 extern Matrix D_01B00980, D_01B00A00, D_01B009C0, D_01B008D0;
 extern u32 D_00303550;
-extern void QUERY_TRAIL(Query *);
-extern void func_002B2F18(int);
+extern void QUERY_TRAIL(TrailQuery *);
 extern float func_001ACED8(void);
 extern void func_002DD020(void *, void *, void *), func_002DD038(void *, void *, void *),
     func_002DCEC8(void *, void *);
-extern void *op1_md_draw(Header *, Draw *);
+extern void *op1_md_draw(TrailHeader *, Draw *);
 
 static inline void build_strip(Strip *s) {
     P6Vec start, delta, inner, outer, center, source, spare2;
@@ -87,10 +49,10 @@ static inline void build_strip(Strip *s) {
     u32 *c1p;
     /* DEBT(REG): Hold the final colour destination in v1 across the VU conversions. */
     register u32 *c2p asm("$3");
-    Header *header;
+    TrailHeader *header;
     P6Vec *vertices;
-    Prim *primitive;
-    register Quad *quad asm("$18"); /* DEBT(REG): retail allocates the walking packet pointer before the quad cursor */
+    TrailPrim *primitive;
+    register TrailQuad *quad asm("$18"); /* DEBT(REG): retail allocates the walking packet pointer before the quad cursor */
     float t, step = 1.0f;
     int row, index;
     /* DEBT(REG): Load the 255.0f bit pattern in v0 for the transfer to vf31. */
@@ -100,12 +62,12 @@ static inline void build_strip(Strip *s) {
     /* DEBT(FAKE): keeps the colour reads off a separate copy of the strip pointer (retail s0) */
     __asm__("" : "+r"(sv));
     p = s->backing;
-    header = (Header *)p;
-    p = (u8 *)(((u32)p + sizeof(Header) + 15) & ~15);
+    header = (TrailHeader *)p;
+    p = (u8 *)(((u32)p + sizeof(TrailHeader) + 15) & ~15);
     vertices = (P6Vec *)p;
     p += 10 * sizeof(P6Vec);
-    primitive = (Prim *)p;
-    quad = (Quad *)(primitive + 1);
+    primitive = (TrailPrim *)p;
+    quad = (TrailQuad *)(primitive + 1);
     /* DEBT(ORDER): Establish the quad cursor before writing blend alpha. */
     __asm__("" : "+r"(quad));
     header->blend.b.alpha = 72;
@@ -264,31 +226,32 @@ static inline void build_strip(Strip *s) {
         register u32 tail __asm__("$3") = (u32)quad + 3;
         p = (u8 *)(tail & ~3);
     }
-    ((Prim *)p)->ptype = -1;
-    s->backing = (u8 *)(((u32)(p + sizeof(Prim)) + 15) & ~15);
+    ((TrailPrim *)p)->ptype = -1;
+    s->backing = (u8 *)(((u32)(p + sizeof(TrailPrim)) + 15) & ~15);
 }
 
-void DRAW_GRADED_STRIP(Effect *e) {
+void DRAW_GRADED_STRIP(void *node, void *unused) {
+    TrailEffect *e = node;
     P6Vec colors[3], last, tip;
     Matrix world;
     Strip strip;
-    Query q;
+    TrailQuery q;
     Draw draw;
     u32 spare[8];
-    Header *header;
+    TrailHeader *header;
     float opacity, width;
 
-    if (e->opacity <= 0.0f) {
-        func_002B2F18(e->channel);
+    if (e->stripOpacity <= 0.0f) {
+        func_002B2F18(e->gradedCallbackId);
         return;
     }
-    q.node = e->trail;
+    q.ring = e->trail;
     QUERY_TRAIL(&q);
-    func_002DD0B0(&last, q.points[1] + q.count[1] - 1);
+    func_002DD0B0(&last, (P6Vec *)q.points[1] + q.count[1] - 1);
     last.w = 1.0f;
-    func_002DD0B0(&tip, e->tip + 0xD0);
-    func_002DCE38(world, D_01B00A00, e->root + 0xA0);
-    opacity = e->opacity;
+    func_002DD0B0(&tip, e->tip->world[3]);
+    func_002DCE38(world, D_01B00A00, trailWorldMatrix(e));
+    opacity = e->stripOpacity;
     colors[1].w = opacity * 0.1875f;
     strip.colors[0] = &colors[0];
     colors[1].x = 0.5f;
@@ -316,7 +279,7 @@ void DRAW_GRADED_STRIP(Effect *e) {
     strip.last[2] = last.z;
 
     build_strip(&strip);
-    header = (Header *)STRIP_HEADER;
+    header = (TrailHeader *)STRIP_HEADER;
     draw.flags = 0x2404;
     draw.material = header->blend.material;
     draw.zero1C = 0;
