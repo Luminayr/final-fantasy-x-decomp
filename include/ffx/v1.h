@@ -115,8 +115,6 @@ int func_0015B9E8(int a, struct S58FE54 *s);
 int func_206C650(int a, struct S58FE54 *s); /* DEBT(NAME): target outside the main image */
 int func_0015BBA8(struct S58FE54 *s);
 int func_0015B918(int n, u8 *buf, int *out, struct S58FE54 *s);
-struct Decode503E0;
-void func_00254730(float *data, int width, int height, struct Decode503E0 *work);
 void audioDma(s16 *buf, int n, struct S58FE54 *s);
 int func_002E1F00(void);
 int func_002E1700(int a);
