@@ -1,0 +1,380 @@
+#ifndef OVERLAYS_CHR_VU0_H
+#define OVERLAYS_CHR_VU0_H
+
+/*
+ * Shared VU0/MMI macro-mode helpers for two-pass height-fog character mesh
+ * rendering (overlays 09470:0x01B03F40 and 09341:0x01B02B28).
+ */
+
+/* INLINE_ASM: Initialize VU0 registers, GIF header packet, scaled view-projection
+ * matrix, height-fog reciprocal, color scale, and light arrays in scratchpad.
+ * Evidence: VU0 COP2 macro-mode (vsub, qmtc2, vaddx, lqc2, sqc2, vmulw, vmulx/y/z,
+ * vsuby, vdiv, vwaitq, vaddq) and 128-bit MMI quadword copies (lq/sq). */
+#define CHR_VU0_INIT_STATE(spr, ctx, tbl, mtx, scale, col_unused)            \
+    __asm__ volatile(                                                        \
+        ".set noreorder\n\t"                                                 \
+        "vsub.xyzw $vf9, $vf0, $vf0\n\t"                                     \
+        "lui $2, 0x3f00\n\t"                                                 \
+        "qmtc2 $2, $vf31\n\t"                                                \
+        "vaddx.z $vf23, $vf0, $vf31x\n\t"                                    \
+        "vsub.w $vf23, $vf9, $vf0\n\t"                                       \
+        "lw $2, 0x10c(%0)\n\t"                                               \
+        "lq $3, 0x0(%2)\n\t"                                                 \
+        "sq $3, 0x0($2)\n\t"                                                 \
+        "lq $3, 0x20(%2)\n\t"                                                \
+        "sq $3, 0x20($2)\n\t"                                                \
+        "lq $3, 0x30(%2)\n\t"                                                \
+        "sq $3, 0x30($2)\n\t"                                                \
+        "lq $3, 0x40(%2)\n\t"                                                \
+        "ld $4, 0x58(%1)\n\t"                                                \
+        "and $3, $3, $4\n\t"                                                 \
+        "sq $3, 0x10($2)\n\t"                                                \
+        "addi $2, $2, 0x40\n\t"                                              \
+        "sw $2, 0x10c(%0)\n\t"                                               \
+        "lqc2 $vf16, 0x0(%3)\n\t"                                            \
+        "lqc2 $vf17, 0x10(%3)\n\t"                                           \
+        "lqc2 $vf18, 0x20(%3)\n\t"                                           \
+        "lqc2 $vf19, 0x30(%3)\n\t"                                           \
+        "lqc2 $vf31, 0x0(%4)\n\t"                                            \
+        "vmulw.xyz $vf31, $vf31, $vf31w\n\t"                                 \
+        "vmulx.xyzw $vf16, $vf16, $vf31x\n\t"                                \
+        "vmuly.xyzw $vf17, $vf17, $vf31y\n\t"                                \
+        "vmulz.xyzw $vf18, $vf18, $vf31z\n\t"                                \
+        "sqc2 $vf16, 0x120(%0)\n\t"                                          \
+        "sqc2 $vf17, 0x130(%0)\n\t"                                          \
+        "sqc2 $vf18, 0x140(%0)\n\t"                                          \
+        "sqc2 $vf19, 0x150(%0)\n\t"                                          \
+        "lqc2 $vf10, 0x50(%1)\n\t"                                           \
+        "vsuby.x $vf15, $vf10, $vf10y\n\t"                                   \
+        "vdiv Q, $vf0w, $vf15x\n\t"                                          \
+        "vwaitq\n\t"                                                         \
+        "vaddq.z $vf10, $vf0, Q\n\t"                                         \
+        "lqc2 $vf5, 0x0(%0)\n\t"                                             \
+        "lqc2 $vf7, 0x110(%0)\n\t"                                           \
+        "lui $2, 0x4580\n\t"                                                 \
+        "qmtc2 $2, $vf31\n\t"                                                \
+        "vaddx.xy $vf23, $vf0, $vf31x\n\t"                                   \
+        "lw $2, 0x30(%1)\n\t"                                                \
+        "lqc2 $vf31, 0x0($2)\n\t"                                            \
+        "lui $2, 0x437f\n\t"                                                 \
+        "qmtc2 $2, $vf15\n\t"                                                \
+        "vmulx.xyz $vf4, $vf31, $vf15x\n\t"                                  \
+        "lui $2, 0x4300\n\t"                                                 \
+        "qmtc2 $2, $vf15\n\t"                                                \
+        "vmulx.w $vf4, $vf31, $vf15x\n\t"                                    \
+        "lw $2, 0x10(%1)\n\t"                                                \
+        "lqc2 $vf1, 0x0($2)\n\t"                                             \
+        "lqc2 $vf2, 0x10($2)\n\t"                                            \
+        "lqc2 $vf3, 0x20($2)\n\t"                                            \
+        "lqc2 $vf15, 0x30($2)\n\t"                                           \
+        "sqc2 $vf15, 0x190(%0)\n\t"                                          \
+        "lw $2, 0x14(%1)\n\t"                                                \
+        "lq $3, 0x0($2)\n\t"                                                 \
+        "sq $3, 0x1a0(%0)\n\t"                                               \
+        "lq $3, 0x10($2)\n\t"                                                \
+        "sq $3, 0x1b0(%0)\n\t"                                               \
+        "lq $3, 0x20($2)\n\t"                                                \
+        "sq $3, 0x1c0(%0)\n\t"                                               \
+        ".set reorder"                                                       \
+        :                                                                    \
+        : "r"(spr), "r"(ctx), "r"(tbl), "r"(mtx), "r"(scale),                \
+          "r"(col_unused)                                                    \
+        : "$2", "$3", "$4", "memory")
+
+/* INLINE_ASM: Multiply per-mesh local matrix ($vf27..$vf30) by scratchpad
+ * view-projection matrix (spr+0x120..0x150) into $vf16..$vf19.
+ * Evidence: VU0 COP2 macro-mode (lqc2, vmulax, vmadday, vmaddaz, vmaddw). */
+#define CHR_VU0_MUL_MTX(spr, local_mtx)                                      \
+    __asm__ volatile(                                                        \
+        ".set noreorder\n\t"                                                 \
+        "lqc2 $vf27, 0x0(%1)\n\t"                                            \
+        "lqc2 $vf28, 0x10(%1)\n\t"                                           \
+        "lqc2 $vf29, 0x20(%1)\n\t"                                           \
+        "lqc2 $vf30, 0x30(%1)\n\t"                                           \
+        "lqc2 $vf31, 0x120(%0)\n\t"                                          \
+        "lqc2 $vf13, 0x130(%0)\n\t"                                          \
+        "lqc2 $vf8, 0x140(%0)\n\t"                                           \
+        "lqc2 $vf24, 0x150(%0)\n\t"                                          \
+        "vmulax.xyzw ACC, $vf31, $vf27x\n\t"                                 \
+        "vmadday.xyzw ACC, $vf13, $vf27y\n\t"                                \
+        "vmaddaz.xyzw ACC, $vf8, $vf27z\n\t"                                 \
+        "vmaddw.xyzw $vf16, $vf24, $vf27w\n\t"                               \
+        "vmulax.xyzw ACC, $vf31, $vf28x\n\t"                                 \
+        "vmadday.xyzw ACC, $vf13, $vf28y\n\t"                                \
+        "vmaddaz.xyzw ACC, $vf8, $vf28z\n\t"                                 \
+        "vmaddw.xyzw $vf17, $vf24, $vf28w\n\t"                               \
+        "vmulax.xyzw ACC, $vf31, $vf29x\n\t"                                 \
+        "vmadday.xyzw ACC, $vf13, $vf29y\n\t"                                \
+        "vmaddaz.xyzw ACC, $vf8, $vf29z\n\t"                                 \
+        "vmaddw.xyzw $vf18, $vf24, $vf29w\n\t"                               \
+        "vmulax.xyzw ACC, $vf31, $vf30x\n\t"                                 \
+        "vmadday.xyzw ACC, $vf13, $vf30y\n\t"                                \
+        "vmaddaz.xyzw ACC, $vf8, $vf30z\n\t"                                 \
+        "vmaddw.xyzw $vf19, $vf24, $vf30w\n\t"                               \
+        ".set reorder"                                                       \
+        :                                                                    \
+        : "r"(spr), "r"(local_mtx)                                           \
+        : "memory")
+
+/* INLINE_ASM: Transform, frustum-clip, backface-cull, 3-light Gouraud shade,
+ * and emit 1 or 2 GIF triangle packets (base + height-fog pass) in VU0.
+ * Evidence: VU0 COP2 macro-mode (lqc2, sqc2, vaddax, vmaddax/y/z, vdiv, vnop,
+ * vaddq, vmulq, ctc2/cfc2 $vi16/$vi17, vsub, vopmula, vopmsub, vmul, vmaxx,
+ * vminiw, vftoi0, vftoi4, vitof12) and EE maddu. */
+#define CHR_VU0_DRAW_TRI(spr, tri_ptr, nrm_base)                             \
+    __asm__ volatile(                                                        \
+        ".set noreorder\n\t"                                                 \
+        "lqc2 $vf31, 0x60(%0)\n\t"                                           \
+        "vaddax.xyzw ACC, $vf19, $vf0x\n\t"                                  \
+        "vmaddax.xyzw ACC, $vf16, $vf31x\n\t"                                \
+        "vmadday.xyzw ACC, $vf17, $vf31y\n\t"                                \
+        "vmaddz.xyzw $vf11, $vf18, $vf31z\n\t"                               \
+        "vdiv Q, $vf0w, $vf11w\n\t"                                          \
+        "lqc2 $vf13, 0x70(%0)\n\t"                                           \
+        "vaddax.xyzw ACC, $vf19, $vf0x\n\t"                                  \
+        "vmaddax.xyzw ACC, $vf16, $vf13x\n\t"                                \
+        "vmadday.xyzw ACC, $vf17, $vf13y\n\t"                                \
+        "vmaddz.xyzw $vf25, $vf18, $vf13z\n\t"                               \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vaddq.x $vf14, $vf0, Q\n\t"                                         \
+        "vmulq.xyz $vf11, $vf11, Q\n\t"                                      \
+        "ctc2 $0, $vi16\n\t"                                                 \
+        "vsub.w $vf0, $vf11, $vf0\n\t"                                       \
+        "vsub.xy $vf0, $vf11, $vf0\n\t"                                      \
+        "vsub.xy $vf0, $vf23, $vf11\n\t"                                     \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "cfc2 $2, $vi16\n\t"                                                 \
+        "andi $2, $2, 0xc0\n\t"                                              \
+        "bnez $2, 9f\n\t"                                                    \
+        "vnop\n\t"                                                           \
+        "vdiv Q, $vf0w, $vf25w\n\t"                                          \
+        "lqc2 $vf8, 0x80(%0)\n\t"                                            \
+        "vaddax.xyzw ACC, $vf19, $vf0x\n\t"                                  \
+        "vmaddax.xyzw ACC, $vf16, $vf8x\n\t"                                 \
+        "vmadday.xyzw ACC, $vf17, $vf8y\n\t"                                 \
+        "vmaddz.xyzw $vf26, $vf18, $vf8z\n\t"                                \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vaddq.y $vf14, $vf0, Q\n\t"                                         \
+        "vmulq.xyz $vf25, $vf25, Q\n\t"                                      \
+        "ctc2 $0, $vi16\n\t"                                                 \
+        "vsub.w $vf0, $vf25, $vf0\n\t"                                       \
+        "vsub.xy $vf0, $vf25, $vf0\n\t"                                      \
+        "vsub.xy $vf0, $vf23, $vf25\n\t"                                     \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "cfc2 $2, $vi16\n\t"                                                 \
+        "andi $2, $2, 0xc0\n\t"                                              \
+        "bnez $2, 9f\n\t"                                                    \
+        "vnop\n\t"                                                           \
+        "vdiv Q, $vf0w, $vf26w\n\t"                                          \
+        "vaddy.x $vf24, $vf0, $vf31y\n\t"                                    \
+        "vaddy.y $vf24, $vf0, $vf13y\n\t"                                    \
+        "vaddy.z $vf24, $vf0, $vf8y\n\t"                                     \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vaddq.z $vf14, $vf0, Q\n\t"                                         \
+        "vmulq.xyz $vf26, $vf26, Q\n\t"                                      \
+        "ctc2 $0, $vi16\n\t"                                                 \
+        "vsub.w $vf0, $vf26, $vf0\n\t"                                       \
+        "vsub.xy $vf0, $vf26, $vf0\n\t"                                      \
+        "vsub.xy $vf0, $vf23, $vf26\n\t"                                     \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "cfc2 $2, $vi16\n\t"                                                 \
+        "andi $2, $2, 0xc0\n\t"                                              \
+        "bnez $2, 9f\n\t"                                                    \
+        "vnop\n\t"                                                           \
+        "vsub.xyz $vf20, $vf25, $vf11\n\t"                                   \
+        "vsub.xyz $vf21, $vf26, $vf25\n\t"                                   \
+        "vopmula.xyz ACC, $vf20, $vf21\n\t"                                  \
+        "vopmsub.xyz $vf22, $vf21, $vf20\n\t"                                \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "cfc2 $2, $vi17\n\t"                                                 \
+        "andi $2, $2, 0x20\n\t"                                              \
+        "beqz $2, 9f\n\t"                                                    \
+        "vnop\n\t"                                                           \
+        "lw $5, 0x10c(%0)\n\t"                                               \
+        "addi $4, $0, 2\n\t"                                                 \
+        "vaddax.xyz ACC, $vf30, $vf0x\n\t"                                   \
+        "vmaddax.xyz ACC, $vf27, $vf31x\n\t"                                 \
+        "vmadday.xyz ACC, $vf28, $vf31y\n\t"                                 \
+        "vmaddz.xyz $vf31, $vf29, $vf31z\n\t"                                \
+        "vaddax.xyz ACC, $vf30, $vf0x\n\t"                                   \
+        "vmaddax.xyz ACC, $vf27, $vf13x\n\t"                                 \
+        "vmadday.xyz ACC, $vf28, $vf13y\n\t"                                 \
+        "vmaddz.xyz $vf13, $vf29, $vf13z\n\t"                                \
+        "vaddax.xyz ACC, $vf30, $vf0x\n\t"                                   \
+        "vmaddax.xyz ACC, $vf27, $vf8x\n\t"                                  \
+        "vmadday.xyz ACC, $vf28, $vf8y\n\t"                                  \
+        "vmaddz.xyz $vf8, $vf29, $vf8z\n\t"                                  \
+        "addi $3, $0, 16\n\t"                                                \
+        "lqc2 $vf20, 0x1a0(%0)\n\t"                                          \
+        "lqc2 $vf21, 0x1b0(%0)\n\t"                                          \
+        "lqc2 $vf22, 0x1c0(%0)\n\t"                                          \
+        "lqc2 $vf15, 0x190(%0)\n\t"                                          \
+        "vmove.xyz $vf9, $vf15\n\t"                                          \
+        "lhu $2, 0x14(%1)\n\t"                                               \
+        "mtlo %2\n\t"                                                        \
+        "maddu $2, $2, $3\n\t"                                               \
+        "lqc2 $vf15, 0x0($2)\n\t"                                            \
+        "vaddax.xyz ACC, $vf9, $vf0x\n\t"                                    \
+        "vmul.xyz $vf31, $vf15, $vf20\n\t"                                   \
+        "vaddy.x $vf31, $vf31, $vf31y\n\t"                                   \
+        "vaddz.x $vf31, $vf31, $vf31z\n\t"                                   \
+        "vmaxx.x $vf31, $vf31, $vf0x\n\t"                                    \
+        "vmaddax.xyz ACC, $vf1, $vf31x\n\t"                                  \
+        "vmul.xyz $vf31, $vf15, $vf21\n\t"                                   \
+        "vaddy.x $vf31, $vf31, $vf31y\n\t"                                   \
+        "vaddz.x $vf31, $vf31, $vf31z\n\t"                                   \
+        "vmaxx.x $vf31, $vf31, $vf0x\n\t"                                    \
+        "vmaddax.xyz ACC, $vf2, $vf31x\n\t"                                  \
+        "vmul.xyz $vf31, $vf15, $vf22\n\t"                                   \
+        "vaddy.x $vf31, $vf31, $vf31y\n\t"                                   \
+        "vaddz.x $vf31, $vf31, $vf31z\n\t"                                   \
+        "vmaxx.x $vf31, $vf31, $vf0x\n\t"                                    \
+        "vmaddx.xyz $vf31, $vf3, $vf31x\n\t"                                 \
+        "vminiw.xyz $vf31, $vf31, $vf0w\n\t"                                 \
+        "vmaxx.xyz $vf31, $vf31, $vf0x\n\t"                                  \
+        "vmul.xyz $vf31, $vf4, $vf31\n\t"                                    \
+        "lhu $2, 0x16(%1)\n\t"                                               \
+        "mtlo %2\n\t"                                                        \
+        "maddu $2, $2, $3\n\t"                                               \
+        "lqc2 $vf15, 0x0($2)\n\t"                                            \
+        "vaddax.xyz ACC, $vf9, $vf0x\n\t"                                    \
+        "vmul.xyz $vf13, $vf15, $vf20\n\t"                                   \
+        "vaddy.x $vf13, $vf13, $vf13y\n\t"                                   \
+        "vaddz.x $vf13, $vf13, $vf13z\n\t"                                   \
+        "vmaxx.x $vf13, $vf13, $vf0x\n\t"                                    \
+        "vmaddax.xyz ACC, $vf1, $vf13x\n\t"                                  \
+        "vmul.xyz $vf13, $vf15, $vf21\n\t"                                   \
+        "vaddy.x $vf13, $vf13, $vf13y\n\t"                                   \
+        "vaddz.x $vf13, $vf13, $vf13z\n\t"                                   \
+        "vmaxx.x $vf13, $vf13, $vf0x\n\t"                                    \
+        "vmaddax.xyz ACC, $vf2, $vf13x\n\t"                                  \
+        "vmul.xyz $vf13, $vf15, $vf22\n\t"                                   \
+        "vaddy.x $vf13, $vf13, $vf13y\n\t"                                   \
+        "vaddz.x $vf13, $vf13, $vf13z\n\t"                                   \
+        "vmaxx.x $vf13, $vf13, $vf0x\n\t"                                    \
+        "vmaddx.xyz $vf13, $vf3, $vf13x\n\t"                                 \
+        "vminiw.xyz $vf13, $vf13, $vf0w\n\t"                                 \
+        "vmaxx.xyz $vf13, $vf13, $vf0x\n\t"                                  \
+        "vmul.xyz $vf13, $vf4, $vf13\n\t"                                    \
+        "lhu $2, 0x18(%1)\n\t"                                               \
+        "mtlo %2\n\t"                                                        \
+        "maddu $2, $2, $3\n\t"                                               \
+        "lqc2 $vf15, 0x0($2)\n\t"                                            \
+        "vaddax.xyz ACC, $vf9, $vf0x\n\t"                                    \
+        "vmul.xyz $vf8, $vf15, $vf20\n\t"                                    \
+        "vaddy.x $vf8, $vf8, $vf8y\n\t"                                      \
+        "vaddz.x $vf8, $vf8, $vf8z\n\t"                                      \
+        "vmaxx.x $vf8, $vf8, $vf0x\n\t"                                      \
+        "vmaddax.xyz ACC, $vf1, $vf8x\n\t"                                   \
+        "vmul.xyz $vf8, $vf15, $vf21\n\t"                                    \
+        "vaddy.x $vf8, $vf8, $vf8y\n\t"                                      \
+        "vaddz.x $vf8, $vf8, $vf8z\n\t"                                      \
+        "vmaxx.x $vf8, $vf8, $vf0x\n\t"                                      \
+        "vmaddax.xyz ACC, $vf2, $vf8x\n\t"                                   \
+        "vmul.xyz $vf8, $vf15, $vf22\n\t"                                    \
+        "vaddy.x $vf8, $vf8, $vf8y\n\t"                                      \
+        "vaddz.x $vf8, $vf8, $vf8z\n\t"                                      \
+        "vmaxx.x $vf8, $vf8, $vf0x\n\t"                                      \
+        "vmaddx.xyz $vf8, $vf3, $vf8x\n\t"                                   \
+        "vminiw.xyz $vf8, $vf8, $vf0w\n\t"                                   \
+        "vmaxx.xyz $vf8, $vf8, $vf0x\n\t"                                    \
+        "vmul.xyz $vf8, $vf4, $vf8\n\t"                                      \
+        "vmove.w $vf12, $vf4\n\t"                                            \
+        "vaddw.xyz $vf12, $vf0, $vf0w\n\t"                                   \
+        "vsubx.xyz $vf0, $vf24, $vf10x\n\t"                                  \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "cfc2 $2, $vi17\n\t"                                                 \
+        "andi $2, $2, 0xe0\n\t"                                              \
+        "beqz $2, 2f\n\t"                                                    \
+        "addi $4, $4, -1\n\t"                                                \
+        "lqc2 $vf6, 0x10(%0)\n\t"                                            \
+        "sqc2 $vf6, 0x10($5)\n\t"                                            \
+        "1:\n\t"                                                             \
+        "sqc2 $vf5, 0x0($5)\n\t"                                             \
+        "vmulx.w $vf31, $vf12, $vf12x\n\t"                                   \
+        "vftoi0.xyzw $vf15, $vf31\n\t"                                       \
+        "sqc2 $vf15, 0x30($5)\n\t"                                           \
+        "vftoi4.xyz $vf9, $vf11\n\t"                                         \
+        "sqc2 $vf9, 0x40($5)\n\t"                                            \
+        "lqc2 $vf15, 0xd0(%0)\n\t"                                           \
+        "vitof12.xyzw $vf15, $vf15\n\t"                                      \
+        "vaddx.z $vf15, $vf0, $vf14x\n\t"                                    \
+        "vmulx.xy $vf15, $vf15, $vf14x\n\t"                                  \
+        "sqc2 $vf15, 0x20($5)\n\t"                                           \
+        "vmuly.w $vf13, $vf12, $vf12y\n\t"                                   \
+        "vftoi0.xyzw $vf15, $vf13\n\t"                                       \
+        "sqc2 $vf15, 0x60($5)\n\t"                                           \
+        "vftoi4.xyz $vf9, $vf25\n\t"                                         \
+        "sqc2 $vf9, 0x70($5)\n\t"                                            \
+        "lqc2 $vf15, 0xe0(%0)\n\t"                                           \
+        "vitof12.xyzw $vf15, $vf15\n\t"                                      \
+        "vaddy.z $vf15, $vf0, $vf14y\n\t"                                    \
+        "vmuly.xy $vf15, $vf15, $vf14y\n\t"                                  \
+        "sqc2 $vf15, 0x50($5)\n\t"                                           \
+        "vmulz.w $vf8, $vf12, $vf12z\n\t"                                    \
+        "vftoi0.xyzw $vf15, $vf8\n\t"                                        \
+        "sqc2 $vf15, 0x90($5)\n\t"                                           \
+        "vftoi4.xyz $vf9, $vf26\n\t"                                         \
+        "sqc2 $vf9, 0xa0($5)\n\t"                                            \
+        "lqc2 $vf15, 0xf0(%0)\n\t"                                           \
+        "vitof12.xyzw $vf15, $vf15\n\t"                                      \
+        "vaddz.z $vf15, $vf0, $vf14z\n\t"                                    \
+        "vmulz.xy $vf15, $vf15, $vf14z\n\t"                                  \
+        "sqc2 $vf15, 0x80($5)\n\t"                                           \
+        "addi $5, $5, 0xb0\n\t"                                              \
+        "beqz $4, 3f\n\t"                                                    \
+        "vnop\n\t"                                                           \
+        "vaddy.xyz $vf15, $vf0, $vf10y\n\t"                                  \
+        "vsub.xyz $vf0, $vf15, $vf24\n\t"                                    \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "cfc2 $2, $vi17\n\t"                                                 \
+        "andi $2, $2, 0xe0\n\t"                                              \
+        "beqz $2, 3f\n\t"                                                    \
+        "vnop\n\t"                                                           \
+        "vsuby.xyz $vf15, $vf24, $vf10y\n\t"                                 \
+        "vmulz.xyz $vf15, $vf15, $vf10z\n\t"                                 \
+        "vmaxx.xyz $vf15, $vf15, $vf0x\n\t"                                  \
+        "vminiw.xyz $vf12, $vf15, $vf0w\n\t"                                 \
+        "2:\n\t"                                                             \
+        "sqc2 $vf7, 0x10($5)\n\t"                                            \
+        "addi $4, $4, -1\n\t"                                                \
+        "b 1b\n\t"                                                           \
+        "vnop\n\t"                                                           \
+        "3:\n\t"                                                             \
+        "sw $5, 0x10c(%0)\n\t"                                               \
+        "9:\n\t"                                                             \
+        ".set reorder"                                                       \
+        :                                                                    \
+        : "r"(spr), "r"(tri_ptr), "r"(nrm_base)                              \
+        : "$2", "$3", "$4", "$5", "memory")
+
+#endif /* OVERLAYS_CHR_VU0_H */
