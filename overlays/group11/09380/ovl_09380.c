@@ -72,7 +72,7 @@ void func_01B005C8(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -2.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.06f;
     o->scale[1] = 0.06f;
     o->scale[2] = 0.06f;

@@ -110,7 +110,7 @@ void func_01B00908(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -0.1f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.2f;
     rcefMainKickPar(&D_00313CB0, o, 0, 2);
@@ -121,7 +121,7 @@ void func_01B00908(W3Task *t)
 void func_01B009B0(W3Task *t)
 {
     RcefObj *o = (RcefObj *)t;
-    float d[3];
+    float d[4] __attribute__((aligned(16))); /* VU0 reads and writes a full quadword. */
     float q[4];
     float k = 4.656612873077393e-10f;
     float one = 1.0f;
@@ -132,7 +132,7 @@ void func_01B009B0(W3Task *t)
     d[0] = (float)func_002EFD78() * k * 2.0f - one;
     d[1] = -((float)func_002EFD78() * k) * 0.5f - 0.5;
     d[2] = (float)func_002EFD78() * k * 2.0f - one;
-    func_002DCEC8((s32)d, (s32)d);
+    func_002DCEC8(d, d);
     func_002DD998(q, d, 0.001f);
     h = (float)func_002EFD78() * k * 5.0f + 20.0f;
     func_002DD998(d, d, h);
@@ -144,11 +144,11 @@ void func_01B009B0(W3Task *t)
     o->scale[0] = s;
     o->scale[1] = s;
     o->scale[2] = s;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
     o->rot[1] = 0;
     o->rot[2] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
     o->pos[0] = d[0];
     o->pos[1] = d[1];
@@ -170,7 +170,7 @@ void func_01B00BF0(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -10.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.3f;
     rcefMainKickPar(&D_00313CB0, o, 0, 0);

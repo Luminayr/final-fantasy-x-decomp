@@ -26,7 +26,6 @@ extern s32 D_00313E48;
     __asm__ volatile("mfc1 %0, %3\n\tlqc2 $vf31, 0(%2)\n\tqmtc2 %0, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%1)" \
                      : "=&r"(tmp) : "r"(d), "r"(a), "f"(kf) : "memory")
 
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 int func_001BB930_x(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5) __asm__("func_001BB930");
 void func_001A4288(int se_id);
 void func_001A2B78(int chr_id, int a1, int a2, int a3, int t0, int t1, float f12, float f13, float f14, float f15, float f16);
@@ -168,11 +167,11 @@ void func_01B00A80(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = 5.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 180.0f;
     o->rot[2] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = 0.1f;
     o->scale[1] = 0.1f;
     o->scale[2] = 0.1f;
@@ -205,7 +204,7 @@ void func_01B00BD8(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -7.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->scale[0] = 0.1f;
     o->scale[1] = 0.1f;

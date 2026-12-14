@@ -29,20 +29,14 @@ typedef struct RcefObj {
     W3Task task;            /* 0x000..0x0BC */
     u32 flagsBC;            /* 0x0BC */
     u8 padC0[0x10];         /* 0x0C0..0x0D0 */
-    float pos[3];           /* 0x0D0..0x0DC */
-    int pos_w;              /* 0x0DC */
+    float pos[4];           /* 0x0D0..0x0DC */
     float vel[4];           /* 0x0E0..0x0EC */
-    float acc[3];           /* 0x0F0..0x0FC */
-    int acc_w;              /* 0x0FC */
-    float rot[3];           /* 0x100..0x10C */
-    int rot_w;              /* 0x10C */
-    float rot_vel[3];       /* 0x110..0x11C */
-    int rot_vel_w;          /* 0x11C */
-    float rot_acc[3];       /* 0x120..0x12C */
-    int rot_acc_w;          /* 0x12C */
+    float acc[4];           /* 0x0F0..0x0FC */
+    float rot[4];           /* 0x100..0x10C */
+    float rot_vel[4];       /* 0x110..0x11C */
+    float rot_acc[4];       /* 0x120..0x12C */
     float scale[4];         /* 0x130..0x13C */
-    float unk140[3];        /* 0x140..0x14C */
-    int unk14C_w;           /* 0x14C */
+    float unk140[4];        /* 0x140..0x14C */
     u8 pad150[0x20];        /* 0x150..0x170 */
     float unk170[4];        /* 0x170..0x17C */
     float unk180[3];        /* 0x180..0x18C */
@@ -66,7 +60,13 @@ void func_0019FC00(struct RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1
 void func_0019FE38(RcefMainCtx *ctx);
 void func_0019FE48(RcefMainCtx *ctx);
 void func_0019FE58(RcefMainCtx *ctx);
-void *func_0019FF90(RcefMainCtx *ctx, W3TaskFn fn);
+RcefObj *func_0019FF90(RcefMainCtx *ctx, W3TaskFn fn);
+
+/* The scheduler links the task at the start of the new effect object. */
+static inline W3Task *RcefStartTask(RcefMainCtx *ctx, W3TaskFn fn)
+{
+    return &func_0019FF90(ctx, fn)->task;
+}
 void rcefMainKickPar(RcefMainCtx *ctx, RcefObj *o, int idx, int sub);
 void func_001A1378(RcefObj *o, int chr_id, int optpos);
 void func_001A13A0(RcefObj *o, int chr_id, int bone);
@@ -101,9 +101,9 @@ int func_002EFD78(void);          /* rng */
 void func_002DCE08(float out[4], const float m[16], const float v[4]);
 void func_002DD998(float out[4], const float v[4], float scale);
 void MsDamageSetMotion(int chr_id, int a1, int a2);
-void func_001A0000(RcefObj *o, void *res, int idx);
+void func_001A0000(RcefMainCtx *ctx, RcefObj *o, int idx);
 void func_001A2F00(int chr_id, int idx, void *out);
-void func_001A0040(RcefObj *o, void *res, int idx);
+void func_001A0040(RcefMainCtx *ctx, RcefObj *o, int idx);
 
 Chr *rcefGetChrHandle(int chr_id);   /* 0x001A2AB0 */
 void func_00110C30(Chr *chr, s32 i, float v);

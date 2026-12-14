@@ -1,5 +1,4 @@
 #include "rcef_overlay.h"
-W3Task *func_0019FF90_t(RcefMainCtx *, W3TaskFn) __asm__("func_0019FF90");
 void func_0019FFD0(RcefMainCtx *, RcefObj *, int, int);
 extern int D_01B01B28;
 extern int D_01B01B20;
@@ -19,11 +18,11 @@ void func_01B00A88(W3Task *t)
     o->pos[0] = 3.5f;
     o->pos[1] = 0.5f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0.0f;
     o->rot[1] = -90.0f;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = 0.2f;
     o->scale[1] = 0.2f;
     o->scale[2] = 0.2f;

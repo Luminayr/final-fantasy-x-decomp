@@ -9,7 +9,6 @@ extern s32 D_01B01374;
 extern u8 D_01B01380[];
 
 void func_001A2110(W3Task *t);
-void func_001A0000_k(RcefMainCtx *ctx, RcefObj *o, int idx) __asm__("func_001A0000");
 
 extern void func_01B00738(W3Task *t);
 extern void func_01B00BE8(W3Task *t);
@@ -38,17 +37,17 @@ void func_01B01080(W3Task *t)
     o->pos[0] = pos[0];
     o->pos[1] = pos[1];
     o->pos[2] = pos[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0.0f;
     o->rot[1] = 0.0f;
     o->rot[2] = rz;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = sc;
     o->scale[3] = 0;
     o->unk170[2] = o->unk170[1] = o->unk170[0] = 1.0f;
     o->unk170[3] = 0.3f;
     o->flagsBC |= 0x4000;
-    func_001A0000_k(&D_00313CB0, o, 0);
+    func_001A0000(&D_00313CB0, o, 0);
     func_001A1D08(t, func_01B00BE8);
     func_001A1D50(t, func_001A2110);
 }
@@ -60,7 +59,7 @@ void func_01B011B0(W3Task *t)
     o->pos[0] = 0.0f;
     o->pos[1] = -0.1f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.5f;
     o->scale[3] = 0;
     rcefMainKickPar(&D_00313CB0, o, 0, 0);

@@ -9,7 +9,6 @@ extern float D_01B01AC0;
 extern void func_01B00A68(W3Task *);
 extern void func_01B015B0(W3Task *);
 extern void func_0019FFD0(RcefMainCtx *, RcefObj *, int, int);
-void func_001A0000_m(RcefMainCtx *, RcefObj *, int) __asm__("func_001A0000");
 
 void func_01B014E0(W3Task *t)
 {
@@ -59,7 +58,7 @@ void func_01B01630(W3Task *t)
     o->pos[0] = pos[0];
     o->pos[1] = pos[1];
     o->pos[2] = pos[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[0] = vel[0];
     o->vel[1] = vel[1];
     o->vel[2] = vel[2];
@@ -67,7 +66,7 @@ void func_01B01630(W3Task *t)
     o->rot[0] = 0.0f;
     o->rot[1] = 0.0f;
     o->rot[2] = rotz;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = sc;
     o->scale[1] = sc;
     o->scale[2] = sc;
@@ -77,7 +76,7 @@ void func_01B01630(W3Task *t)
     o->unk180[1] = 0.0f;
     o->unk180[2] = 0.0f;
     o->unk18C = -0.05f;
-    func_001A0000_m(&D_00313CB0, o, 1);
+    func_001A0000(&D_00313CB0, o, 1);
     func_001A1D08(t, func_01B00A68);
     func_001A1DF0(t, 20);
 }

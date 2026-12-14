@@ -87,11 +87,11 @@ void func_01B00718(W3Task *t)
     o->pos[0] = 0.0f;
     o->pos[1] = 2.5f;
     o->pos[2] = -6.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0.0f;
     o->rot[1] = 180.0f;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.15f;
     o->scale[3] = 0;
     rcefMainKickPar(&D_00313CB0, o, 0, 1);

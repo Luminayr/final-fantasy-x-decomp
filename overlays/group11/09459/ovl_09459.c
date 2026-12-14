@@ -23,7 +23,6 @@ void func_001A2C20(void);
 void func_001A2C88(int a0, int a1, int a2, int a3);
 void func_001A2CA0(int chr, int a1, int a2);
 void func_0019FFD0(RcefMainCtx *ctx, RcefObj *o, int a2, int a3);
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 extern s32 D_00313E48;
 
 void func_01B004D8(W3Task *t);
@@ -84,8 +83,8 @@ void func_01B00638(W3Task *t)
 {
     W3Task *r;
 
-    func_0019FF90_t(&D_00313CB0, func_01B007D0);
-    r = func_0019FF90_t(&D_00313CB0, func_01B00898);
+    func_0019FF90(&D_00313CB0, func_01B007D0);
+    r = RcefStartTask(&D_00313CB0, func_01B00898);
     r->frame[r->sp].count = D_01B011B0;
     func_001A1D20(t, func_01B006B0);
 }
@@ -135,13 +134,13 @@ void func_01B007D0(W3Task *t)
     func_001A1378(o, D_00313CB0.caster, 0xB);
     func_001A1420(o, 0x10);
     o->pos[0] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->pos[1] = -1.0f;
     o->pos[2] = -2.5f;
     o->rot[0] = 0;
     o->rot[1] = 0;
     o->rot[2] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
     o->scale[0] = 0.55f;
     o->scale[1] = 0.55f;
@@ -185,7 +184,7 @@ void func_01B00898(W3Task *t)
     o->pos[0] = a[0];
     o->pos[1] = a[1];
     o->pos[2] = a[2];
-    *(float *)&o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[0] = c[0];
     o->vel[1] = c[1];
     o->vel[2] = c[2];
@@ -207,14 +206,14 @@ void func_01B00A70(W3Task *t)
 
     t->frame[t->sp].arg1--;
     if (t->frame[t->sp].arg1 > 0) {
-        r = func_0019FF90_t(&D_00313CB0, func_01B00B90);
+        r = RcefStartTask(&D_00313CB0, func_01B00B90);
         r->frame[r->sp].count = (int)t;
-        r = func_0019FF90_t(&D_00313CB0, func_01B00D98);
+        r = RcefStartTask(&D_00313CB0, func_01B00D98);
         r->frame[r->sp].count = (int)t;
-        r = func_0019FF90_t(&D_00313CB0, func_01B00D98);
+        r = RcefStartTask(&D_00313CB0, func_01B00D98);
         r->frame[r->sp].count = (int)t;
     } else {
-        r = func_0019FF90_t(&D_00313CB0, func_01B00F90);
+        r = RcefStartTask(&D_00313CB0, func_01B00F90);
         r->frame[r->sp].count = t->frame[t->sp].count;
         t->flags |= 4;
     }
@@ -245,13 +244,13 @@ void func_01B00B90(W3Task *t)
     o->scale[0] = sc;
     o->scale[1] = sc;
     o->scale[2] = sc;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
-    o->unk14C_w = 0;
+    o->unk140[3] = 0;
     o->pos[0] = v[0];
     o->pos[1] = v[1];
     o->pos[2] = v[2];
@@ -261,7 +260,7 @@ void func_01B00B90(W3Task *t)
     o->unk140[0] = 0.008f;
     o->unk140[1] = 0.008f;
     o->unk140[2] = 0.008f;
-    func_001A0000((RcefObj *)&D_00313CB0, (void *)o, 0);
+    func_001A0000(&D_00313CB0, o, 0);
     func_001A1D08(t, func_01B00D48);
     func_001A1DF0(t, 20);
 }
@@ -297,11 +296,11 @@ void func_01B00D98(W3Task *t)
     MIPS_MFC1(ki, k);
     VEC3_SCALE(&v[4], &v[4], ki);
     o->rot[2] = ang;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->pos[0] = v[0];
     o->pos[1] = v[1];
     o->pos[2] = v[2];
@@ -316,7 +315,7 @@ void func_01B00D98(W3Task *t)
     o->unk170[1] = 1.11f;
     o->unk170[2] = 0.8f;
     o->unk170[3] = 1.0f;
-    func_001A0000((RcefObj *)&D_00313CB0, (void *)o, 1);
+    func_001A0000(&D_00313CB0, o, 1);
     func_001A1D08(t, func_01B00F40);
     func_001A1DF0(t, 10);
 }
@@ -345,7 +344,7 @@ void func_01B00F90(W3Task *t)
     func_001A1420(o, 0x10);
     o->pos[0] = 0;
     o->pos[1] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->pos[2] = -4.0f;
     o->scale[0] = 0.3f;

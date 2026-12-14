@@ -47,13 +47,13 @@ void func_01B00E10(W3Task *t)
         o->acc[0] = tmp[0];
         o->acc[1] = tmp[1];
         o->acc[2] = tmp[2];
-        *(float *)&o->acc_w = 0;
+        o->acc[3] = 0;
     }
     if (i == D_01B0139C) {
         o->acc[0] = D_01B013E0[0] + tmp[0];
         o->acc[1] = D_01B013E0[1] + tmp[1];
         o->acc[2] = D_01B013E0[2] + tmp[2];
-        *(float *)&o->acc_w = 0;
+        o->acc[3] = 0;
     }
     if (i == D_01B01394 - 10) {
         o->unk18C = -0.09f;
@@ -83,7 +83,7 @@ void func_01B00E10(W3Task *t)
     o->pos[0] = p[0];
     o->pos[2] = p[2];
     o->pos[1] = p[1];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     i++;
     {
         int lim = D_01B01394;

@@ -74,7 +74,7 @@ void func_01B008A8(RcefObj *o)
     o->pos[0] = 0.0f;
     o->pos[1] = 0.0f;
     o->pos[2] = -5.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = -0.1f;
     o->scale[1] = 0.1f;
     o->scale[2] = D_01B01124;
@@ -91,7 +91,7 @@ void func_01B00948(RcefObj *o)
     *(volatile float *)&o->rot[0] = 0.0f;
     o->rot[1] = D_01B0111C;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     rcefMainKickPar(&D_00313CB0, o, 0, 1);
     D_01B01128 = 0;
     func_001A1D08(&o->task, func_01B009C8);
@@ -106,8 +106,7 @@ void func_01B009C8(RcefObj *o)
     o->rot[1] = v;
     o->rot[0] = 0.0f;
     o->rot[2] = 0.0f;
-    /* DEBT(CAST): write rot_w as float to stay in float alias set with rot[0..2] */
-    *(float *)&o->rot_w = 0.0f;
+    o->rot[3] = 0.0f;
     D_01B01128 = c;
     if (c >= 60) {
         D_01B01128 = 0;
@@ -123,7 +122,7 @@ void func_01B00A80(RcefObj *o)
     o->rot[0] = 0.0f;
     o->rot[1] = v;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     if (D_01B01128 >= 60) {
         func_001A1D08(&o->task, func_01B00898);
         func_001A1D50(&o->task, func_001A20D8);
@@ -137,7 +136,7 @@ void func_01B00B38(RcefObj *o)
     o->pos[0] = 0.0f;
     o->pos[1] = 8.5f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.1f;
     o->scale[1] = 0.1f;
     o->scale[2] = D_01B01124;
@@ -152,7 +151,7 @@ void func_01B00BC8(RcefObj *o)
     *(volatile float *)&o->rot[0] = 0.0f;
     o->rot[1] = D_01B0111C;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     rcefMainKickPar(&D_00313CB0, o, 0, 2);
     D_01B0112C = 0;
     func_001A1D08(&o->task, func_01B00C30);
@@ -166,8 +165,7 @@ void func_01B00C30(RcefObj *o)
     o->rot[1] = v;
     o->rot[0] = 0.0f;
     o->rot[2] = 0.0f;
-    /* DEBT(CAST): write rot_w as float to stay in float alias set with rot[0..2] */
-    *(float *)&o->rot_w = 0.0f;
+    o->rot[3] = 0.0f;
     D_01B0112C = c;
     if (c >= 60) {
         D_01B0112C = 0;
@@ -183,7 +181,7 @@ void func_01B00CE8(RcefObj *o)
     o->rot[0] = 0.0f;
     o->rot[1] = v;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     if (D_01B0112C >= 60) {
         func_001A1D08(&o->task, func_01B00898);
         func_001A1D50(&o->task, func_001A20D8);
@@ -198,7 +196,7 @@ void func_01B00DA0(W3Task *t)
 
 void func_01B00DD8(W3Task *t)
 {
-    W3Task *child = func_0019FF90(&D_00313CB0, func_01B00F10);
+    W3Task *child = RcefStartTask(&D_00313CB0, func_01B00F10);
     child->frame[child->sp].count = D_01B0110C;
     func_001A1D08(t, func_01B00E40);
     func_001A1DF0(t, 25);
@@ -206,7 +204,7 @@ void func_01B00DD8(W3Task *t)
 
 void func_01B00E40(W3Task *t)
 {
-    W3Task *child = func_0019FF90(&D_00313CB0, func_01B00F10);
+    W3Task *child = RcefStartTask(&D_00313CB0, func_01B00F10);
     child->frame[child->sp].count = D_01B01108;
     func_001A1D08(t, func_01B00EA8);
     func_001A1DF0(t, 20);
@@ -214,7 +212,7 @@ void func_01B00E40(W3Task *t)
 
 void func_01B00EA8(W3Task *t)
 {
-    W3Task *child = func_0019FF90(&D_00313CB0, func_01B00F10);
+    W3Task *child = RcefStartTask(&D_00313CB0, func_01B00F10);
     child->frame[child->sp].count = D_01B01110;
     func_001A1D08(t, func_01B00898);
     func_001A1D50(t, func_001A20D8);

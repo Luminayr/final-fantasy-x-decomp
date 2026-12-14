@@ -13,7 +13,6 @@ extern s32 D_00313E48;
 void func_001A2C88(int a0, int a1, int a2, int a3);
 void func_001A3000(int chr_id, int idx, float *out);
 float rcVec3fLength(Vec4 *v);
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 
 void func_01B005C0(W3Task *t);
 void func_01B00608(W3Task *t);
@@ -95,7 +94,7 @@ void func_01B007E8(W3Task *t)
 
 void func_01B00828(W3Task *t)
 {
-    W3Task *r = func_0019FF90_t(&D_00313CB0, func_01B00A20);
+    W3Task *r = RcefStartTask(&D_00313CB0, func_01B00A20);
     int i;
 
     i = D_01B00DE0;
@@ -138,7 +137,7 @@ void func_01B00970(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = 0;
     o->pos[2] = -5.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.2f;
     rcefMainKickPar(&D_00313CB0, o, 0, 0);
@@ -162,7 +161,7 @@ void func_01B00A20(W3Task *t)
     func_001A4288(0);
     idx = t->frame[t->sp].count;
     tgt = D_00313CB0.targets[idx];
-    r = func_0019FF90_t(&D_00313CB0, func_01B00B90);
+    r = RcefStartTask(&D_00313CB0, func_01B00B90);
     r->frame[r->sp].count = idx;
     func_001A2F00(caster, 49, p);
     func_001A3000(tgt, 6, q);
@@ -177,7 +176,7 @@ void func_01B00A20(W3Task *t)
     o->vel[0] = d[0];
     o->vel[1] = d[1];
     o->vel[2] = d[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
     o->scale[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.2f;

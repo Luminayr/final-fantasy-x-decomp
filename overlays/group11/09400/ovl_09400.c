@@ -15,8 +15,6 @@ extern s32 D_00313E48;
 
 float func_001A30E0_f(int chr_id) __asm__("func_001A30E0");
 float func_001A3140_f(int chr_id) __asm__("func_001A3140");
-void func_001A0040_k(RcefMainCtx *ctx, RcefObj *o, int idx) __asm__("func_001A0040");
-void func_001A0000_k(RcefMainCtx *ctx, RcefObj *o, int idx) __asm__("func_001A0000");
 
 void func_01B00458(W3Task *t);
 void func_01B004A0(W3Task *t);
@@ -140,11 +138,11 @@ void func_01B006B0(W3Task *t)
     o->vel[0] = d[0];
     o->vel[1] = d[1];
     o->vel[2] = d[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
     o->scale[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.01f;
-    func_001A0040_k(&D_00313CB0, o, 1);
+    func_001A0040(&D_00313CB0, o, 1);
     *((u8 *)o + 984) = 66;
     if (func_002EFD78() % 6 < 3) {
         func_001A1D08(t, func_01B00928);
@@ -185,16 +183,16 @@ void func_01B00968(W3Task *t)
     z = (float)func_002EFD78() * 4.656612873077393e-10f * 0.05f + 0.05f;
     o->rot[2] = ang;
     o->flagsBC |= 0x4000;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
     o->pos[0] = w[0];
     o->pos[1] = w[1];
     o->pos[2] = w[2];
     o->scale[2] = o->scale[1] = o->scale[0] = z;
-    func_001A0000_k(&D_00313CB0, o, 0);
+    func_001A0000(&D_00313CB0, o, 0);
     func_001A1D08(t, func_01B006A0);
     func_001A1D50(t, func_001A2110);
 }

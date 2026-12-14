@@ -170,7 +170,7 @@ void func_01B00A50(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -23.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.075f;
     o->scale[1] = 0.075f;
     o->scale[2] = 0.075f;
@@ -189,7 +189,7 @@ void func_01B00AF0(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -23.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.05f;
     o->scale[1] = 0.05f;
     o->scale[2] = 0.05f;
@@ -227,7 +227,7 @@ void func_01B00B90(W3Task *t)
     o->scale[0] = 0.045f;
     o->scale[1] = 0.045f;
     o->scale[2] = 0.045f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = v3.f[0];
     rcefMainKickPar(ctx, o, 0, 0);
     func_001A1D08(t, func_01B009A0);
@@ -258,7 +258,7 @@ void func_01B00C80(W3Task *t)
     o->scale[0] = 0.045f;
     o->scale[1] = 0.045f;
     o->scale[2] = 0.045f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = w.f[0];
     rcefMainKickPar(ctx, o, 0, 0);
     func_001A1D08(t, func_01B009A0);
@@ -275,7 +275,7 @@ void func_01B00D68(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -0.1f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.06f;
     o->scale[1] = 0.06f;
     o->scale[2] = 0.06f;

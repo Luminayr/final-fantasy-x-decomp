@@ -36,7 +36,6 @@ void func_001A3568(float *out);
 #define VEC3_COPY(d, s) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(s) : "memory")
 
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 void func_01B006F8(W3Task *t);
 void func_01B00740(W3Task *t);
 void func_01B00798(W3Task *t);
@@ -157,11 +156,11 @@ void func_01B00948(W3Task *t)
     o->pos[0] = -1.9f;
     o->pos[1] = 0;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
     o->rot[2] = 90.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = 0.1f;
     o->scale[1] = 0.1f;
     o->scale[2] = 0.1f;
@@ -207,7 +206,7 @@ void func_01B00A20(W3Task *t)
     o->pos[0] = p[0];
     o->pos[1] = p[1];
     o->pos[2] = p[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[0] = r[0];
     o->vel[1] = r[1];
     o->vel[2] = r[2];
@@ -215,7 +214,7 @@ void func_01B00A20(W3Task *t)
     o->rot[0] = 90.0f;
     o->rot[1] = 0;
     o->rot[2] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = 0.05f;
     o->scale[1] = 0.4f;
     o->scale[2] = 0.05f;
@@ -223,7 +222,7 @@ void func_01B00A20(W3Task *t)
     o->unk140[0] = -0.00049f;
     o->unk140[1] = 0.01f;
     o->unk140[2] = -0.0049f;
-    o->unk14C_w = 0;
+    o->unk140[3] = 0;
     o->unk180[0] = 0;
     o->unk180[1] = 0;
     o->unk180[2] = 0;
@@ -235,7 +234,7 @@ void func_01B00A20(W3Task *t)
 
 void func_01B00C80(W3Task *t)
 {
-    W3Task *r = func_0019FF90_t(&D_00313CB0, func_01B00D00);
+    W3Task *r = RcefStartTask(&D_00313CB0, func_01B00D00);
 
     r->frame[r->sp].count = t->frame[t->sp].count;
     r->frame[r->sp].arg1 = t->frame[t->sp].arg1;
@@ -252,7 +251,7 @@ void func_01B00D00(W3Task *t)
     o->pos[0] = v[0];
     o->pos[1] = v[1];
     o->pos[2] = v[2];
-    *(float *)&o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.2f;
     o->scale[3] = 0;
     o->scale[1] = 0.2f;

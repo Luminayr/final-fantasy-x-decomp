@@ -1,5 +1,4 @@
 #include "rcef_overlay.h"
-W3Task *func_0019FF90_t(RcefMainCtx *, W3TaskFn) __asm__("func_0019FF90");
 void func_0019FFD0(RcefMainCtx *, RcefObj *, int, int);
 extern int D_01B01AEC;
 extern int D_01B01C00[];
@@ -13,7 +12,7 @@ void func_01B01810(W3Task *t)
     W3Task *r;
     if (D_01B01C00[i] != 0) {
         func_001A3800(D_00313CB0.targets[i], 0);
-        r = func_0019FF90_t(&D_00313CB0, func_01B018C8);
+        r = RcefStartTask(&D_00313CB0, func_01B018C8);
         r->frame[r->sp].count = i;
         t->flags |= 4;
     }

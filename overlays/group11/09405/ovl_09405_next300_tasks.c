@@ -30,7 +30,7 @@ void func_01B00848(W3Task *t)
 }
 void func_01B00890(W3Task *t)
 {
- D_01B01CD0=func_0019FF90(&D_00313CB0,func_01B011C8);
+ D_01B01CD0=RcefStartTask(&D_00313CB0,func_01B011C8);
  func_0019FF90(&D_00313CB0,func_01B00D00);
  func_001A1D08(t,func_01B00900);
  func_001A1DF0(t,20);

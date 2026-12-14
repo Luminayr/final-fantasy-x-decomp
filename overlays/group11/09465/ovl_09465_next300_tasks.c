@@ -44,7 +44,7 @@ void func_01B00AA8(W3Task *t)
     o->rot[0] = 0.0f;
     o->rot[1] = -90.0f;
     o->rot[2] = 0.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = 0.1f;
     o->scale[1] = 0.1f;
     o->scale[2] = 0.1f;

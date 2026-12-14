@@ -94,11 +94,11 @@ void func_01B006F0(W3Task *t)
     o->pos[0] = -1.9f;
     o->pos[1] = 0;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
     o->rot[2] = 90.0f;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.2f;
     o->scale[3] = 0;
     rcefMainKickPar(&D_00313CB0, o, 0, 1);
@@ -145,12 +145,12 @@ void func_01B007B0(W3Task *t)
     o->vel[0] = e[0];
     o->vel[1] = e[1];
     o->vel[2] = e[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
     o->rot[0] = 90.0f;
     o->rot[1] = 0;
     o->rot[2] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = 0.05f;
     o->scale[1] = 0.4f;
     o->scale[2] = 0.05f;
@@ -158,7 +158,7 @@ void func_01B007B0(W3Task *t)
     o->unk140[0] = -0.00049f;
     o->unk140[1] = 0.01f;
     o->unk140[2] = -0.0049f;
-    o->unk14C_w = 0;
+    o->unk140[3] = 0;
     o->unk180[0] = 0;
     o->unk180[1] = 0;
     o->unk180[2] = 0;

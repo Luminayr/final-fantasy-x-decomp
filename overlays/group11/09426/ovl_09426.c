@@ -21,19 +21,15 @@ extern s32 D_00313E48;
 #define VEC3_ADD(d, a, b) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\tvadd.xyz $vf31, $vf31, $vf30\n\tsqc2 $vf31, 0(%0)" \
                      : : "r"(d), "r"(a), "r"(b) : "memory")
-#define ZF(x) (*(float *)&(x) = 0)
 #define VEC3_COPY(d, s) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(s) : "memory")
 
 void func_001A2F50(int chr, int a1, float out1[4], float out2[4]);
 void func_001A3000(int chr, int a1, float out[4]);
 void func_0018EFD0(float *out, float *a, float *b);
-void func_001A0000_k(RcefMainCtx *ctx, RcefObj *o, int idx) __asm__("func_001A0000");
-void func_001A0040_k(RcefMainCtx *ctx, RcefObj *o, int idx) __asm__("func_001A0040");
 void rcefMainKickPar_k(RcefMainCtx *ctx, RcefObj *o, int idx, int sub) __asm__("func_0019FFD0");
 float rcVec3fLength(Vec4 *v);
 void rcVec3fNormalize(Vec4 *v);
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 
 void func_001A2110(W3Task *t);
 void func_01B007A8(W3Task *t);
@@ -151,7 +147,7 @@ void func_01B00A70(W3Task *t)
     func_001A1378(o, D_00313CB0.caster, 41);
     func_001A1420(o, 0x100);
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->pos[1] = o->pos[0] = 2.5f;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.02f;
@@ -205,7 +201,7 @@ void func_01B00B20(W3Task *t)
     o->pos[1] = D_01B01760[1];
     o->pos[2] = D_01B01760[2];
     o->scale[2] = o->scale[1] = o->scale[0] = fs;
-    ZF(o->pos_w);
+    o->pos[3] = 0.0f;
     o->scale[3] = 0;
 }
 
@@ -245,12 +241,12 @@ void func_01B00D18(W3Task *t)
     o->pos[0] = D_01B01760[0];
     o->pos[1] = D_01B01760[1];
     o->pos[2] = D_01B01760[2];
-    ZF(o->pos_w);
+    o->pos[3] = 0.0f;
     o->vel[0] = D_01B01790[0];
     o->vel[1] = D_01B01790[1];
     o->vel[2] = D_01B01790[2];
     o->vel[3] = 0;
-    ZF(o->acc_w);
+    o->acc[3] = 0.0f;
     o->scale[3] = 0;
     o->acc[0] = c0;
     o->acc[1] = c1;
@@ -260,7 +256,7 @@ void func_01B00D18(W3Task *t)
     D_01B01744->pos[0] = D_01B01760[0];
     D_01B01744->pos[1] = -0.1f;
     D_01B01744->pos[2] = D_01B01760[2];
-    ZF(D_01B01744->pos_w);
+    D_01B01744->pos[3] = 0.0f;
     func_001A1D08(t, func_01B00EF8);
     func_001A1DF0(t, D_01B01750);
 }
@@ -287,7 +283,7 @@ void func_01B00F38(W3Task *t)
         t->frame[t->sp].count = c;
         D_01B01744->pos[1] = p[1];
         D_01B01744->pos[2] = p[2];
-        ZF(D_01B01744->pos_w);
+        D_01B01744->pos[3] = 0.0f;
     }
 }
 
@@ -332,10 +328,10 @@ void func_01B01100(W3Task *t)
     o->flagsBC |= 0x4000;
     VEC3_COPY(q, D_01B01740->pos);
     o->rot[2] = fs;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
     o->unk180[0] = 0;
     o->unk180[1] = 0;
@@ -345,7 +341,7 @@ void func_01B01100(W3Task *t)
     o->pos[2] = q[2];
     o->scale[2] = o->scale[1] = o->scale[0] = sc;
     o->unk18C = -0.09f;
-    func_001A0000_k(&D_00313CB0, o, 0);
+    func_001A0000(&D_00313CB0, o, 0);
     func_001A1D08(t, func_01B00A60);
     func_001A1D50(t, func_001A2110);
 }
@@ -368,7 +364,7 @@ void func_01B01228(W3Task *t)
     o->pos[0] = p[0];
     o->pos[1] = p[1];
     o->pos[2] = p[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     VEC3_COPY(q, D_01B01740->vel);
     {
         int ki;
@@ -394,7 +390,7 @@ void func_01B01228(W3Task *t)
     o->unk170[2] = 0.2f;
     o->unk170[3] = 1.0f;
     o->unk18C = -0.09f;
-    func_001A0000_k(&D_00313CB0, o, 1);
+    func_001A0000(&D_00313CB0, o, 1);
     func_001A1D08(t, func_01B00A60);
     func_001A1D50(t, func_001A2110);
 }
@@ -406,7 +402,7 @@ void func_01B01428(W3Task *t)
     func_001A1378(o, D_00313CB0.caster, 41);
     func_001A1420(o, 0x100);
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->pos[1] = o->pos[0] = 2.5f;
     o->scale[2] = o->scale[1] = o->scale[0] = 0.04f;
@@ -422,13 +418,13 @@ void func_01B014D8(W3Task *t)
     o->scale[3] = 0;
     o->rot[1] = 0;
     o->rot[2] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = 3.0f;
     o->rot[0] = 90.0f;
     o->unk170[1] = o->unk170[0] = 1.0f;
     o->unk170[2] = 1.0f;
     o->unk170[3] = 0.4f;
-    func_001A0040_k(&D_00313CB0, o, 2);
+    func_001A0040(&D_00313CB0, o, 2);
     ((u8 *)o)[0x3D8] = 0x48;
     func_001A1D08(t, func_01B01578);
 }
@@ -449,7 +445,7 @@ void func_01B01578(W3Task *t)
         o->pos[0] = p[0];
         o->pos[1] = -0.1f;
         o->pos[2] = p[2];
-        ZF(o->pos_w);
+        o->pos[3] = 0.0f;
     }
 }
 

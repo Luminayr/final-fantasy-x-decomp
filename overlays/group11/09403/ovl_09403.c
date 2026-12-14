@@ -188,7 +188,7 @@ void func_01B00AD0(W3Task *t)
     o->unk170[3] = frac;
     o->rot[0] = 0;
     o->rot[1] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
     o->scale[0] = 0.55f;
     o->scale[1] = 0.55f;
@@ -217,7 +217,7 @@ void func_01B00C10(W3Task *t)
     o->unk170[3] = frac;
     o->rot[0] = 0;
     o->rot[1] = 0;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[3] = 0;
     o->scale[0] = 0.55f;
     o->scale[1] = 0.55f;
@@ -238,7 +238,7 @@ void func_01B00D50(W3Task *t)
     o->pos[0] = 0;
     o->pos[1] = -1.0f;
     o->pos[2] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.5f;
     o->scale[1] = 0.5f;
     o->scale[2] = 0.5f;

@@ -8,7 +8,6 @@ extern int D_01B019B0[];
 void func_001A1378(RcefObj *o, int chr, int bone);
 void func_0019FFD0(RcefMainCtx *ctx, RcefObj *o, int a2, int a3);
 float func_001A31D0(int chr);
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 
 void func_01B01008(W3Task *t);
 void func_01B011D0(W3Task *t);
@@ -30,7 +29,7 @@ void func_01B01018(W3Task *t)
     o->pos[0] = 0.0f;
     o->pos[1] = 23.0f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 180.0f;
     o->rot[1] = 0.0f;
     o->rot[2] = 0.0f;
@@ -53,7 +52,7 @@ void func_01B010D0(W3Task *t)
     o->pos[0] = 0.0f;
     o->pos[1] = -23.0f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.1f;
     o->scale[1] = 0.1f;
     o->scale[2] = 0.1f;
@@ -81,7 +80,7 @@ void func_01B011D0(W3Task *t)
     o->pos[0] = 0.0f;
     o->pos[1] = 23.0f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 180.0f;
     o->rot[1] = 0.0f;
     o->rot[2] = 0.0f;
@@ -104,7 +103,7 @@ void func_01B01288(W3Task *t)
     o->pos[0] = 0.0f;
     o->pos[1] = -23.0f;
     o->pos[2] = 0.0f;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[0] = 0.02f;
     o->scale[1] = 0.02f;
     o->scale[2] = 0.02f;
@@ -160,16 +159,16 @@ void func_01B01468(W3Task *t)
     float *p;
 
     if (idx & 1) {
-        o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01650);
+        o = func_0019FF90(&D_00313CB0, func_01B01650);
     } else {
-        o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01590);
+        o = func_0019FF90(&D_00313CB0, func_01B01590);
     }
     ang = func_001A31D0(D_01B019B0[idx / 2]);
     p = D_01B01970[idx];
     o->pos[0] = p[0];
     o->pos[1] = p[1] - 0.1f;
     o->pos[2] = p[2];
-    ((float *)&o->pos_w)[0] = 0.0f;
+    o->pos[3] = 0.0f;
     o->rot[0] = 0.0f;
     o->rot[1] = (-ang - 1.5707964f) * 57.29578f;
     o->rot[2] = 0.0f;

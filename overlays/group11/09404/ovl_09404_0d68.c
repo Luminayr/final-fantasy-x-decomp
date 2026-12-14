@@ -95,9 +95,9 @@ void func_01B00D68(W3Task *t)
     o->acc[0] = g[0];
     o->acc[1] = g[1];
     o->acc[2] = g[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[3] = 0;
-    o->acc_w = 0;
+    o->acc[3] = 0;
     o->scale[3] = 0;
     o->scale[0] = 0.26f;
     o->scale[1] = 0.26f;

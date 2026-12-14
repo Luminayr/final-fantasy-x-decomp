@@ -8,8 +8,6 @@
                      : : "r"(d), "r"(a), "r"(b) : "memory")
 #define MFC1_NV(v, f) __asm__("mfc1 %0, %1" : "=r"(v) : "f"(f))
 
-W3Task *func_0019FF90_t(RcefMainCtx *, W3TaskFn) __asm__("func_0019FF90");
-void func_001A0000_m(RcefMainCtx *, RcefObj *, int) __asm__("func_001A0000");
 
 extern float D_01B01B00[3];
 extern float D_01B01B0C;
@@ -123,7 +121,7 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     o->pos[0] = pos[0];
     o->pos[1] = pos[1];
     o->pos[2] = pos[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->vel[0] = vel[0];
     o->vel[1] = vel[1];
     o->vel[2] = vel[2];
@@ -131,7 +129,7 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     o->rot[0] = 0.0f;
     o->rot[1] = 0.0f;
     o->rot[2] = ang_r;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = sc;
     o->scale[1] = sc;
     o->scale[2] = sc;
@@ -139,13 +137,13 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     o->unk140[0] = sc_v;
     o->unk140[1] = sc_v;
     o->unk140[2] = sc_v;
-    o->unk14C_w = 0;
+    o->unk140[3] = 0;
     o->unk170[0] = 0.7f;
     o->unk170[1] = 1.1f;
     o->unk170[2] = one_f;
     o->unk170[3] = 0.4f;
     o->task.frame[o->task.sp].arg1 = idx;
-    func_001A0000_m(&D_00313CB0, o, 0);
+    func_001A0000(&D_00313CB0, o, 0);
 }
 
 void func_01B00EE0(W3Task *t)
@@ -158,26 +156,26 @@ void func_01B00EE0(W3Task *t)
 
     ang = func_001A3620(1, D_01B01B00[1], D_01B01B00[2], (float)D_01B01B14 / 25.0f);
     if (D_01B01B14 == 0) {
-        func_0019FF90_t(&D_00313CB0, func_01B00A88);
+        func_0019FF90(&D_00313CB0, func_01B00A88);
     }
-    o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01538);
+    o = func_0019FF90(&D_00313CB0, func_01B01538);
     func_01B00B98(o, ang, 0, 2);
     if ((D_01B01B14 & 0xF) == 0) {
         VEC3_COPY(pos, o->pos);
         VEC3_COPY(vel, o->vel);
-        o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01540);
+        o = func_0019FF90(&D_00313CB0, func_01B01540);
         o->pos[0] = pos[0];
         o->pos[1] = pos[1];
         o->pos[2] = pos[2];
-        /* DEBT(CAST): RcefObj::pos_w is typed int; float store keeps strict-aliasing order with pos[0..2] */
-        *(float *)&o->pos_w = 0.0f;
+
+        o->pos[3] = 0.0f;
         o->vel[0] = vel[0];
         o->vel[1] = vel[1];
         o->vel[2] = vel[2];
         o->vel[3] = 0.0f;
     }
     for (i = 1; i < 2; i++) {
-        RcefObj *o3 = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01538);
+        RcefObj *o3 = func_0019FF90(&D_00313CB0, func_01B01538);
         func_01B00B98(o3, ang, i, 2);
     }
     D_01B01B14++;
@@ -197,27 +195,27 @@ void func_01B010A8(W3Task *t)
 
     ang = func_001A3620(1, D_01B01B00[2], D_01B01B00[1], (float)D_01B01B14 / 25.0f);
     if (D_01B01B14 >= 25) {
-        o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01460);
+        o = func_0019FF90(&D_00313CB0, func_01B01460);
     } else {
-        o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01538);
+        o = func_0019FF90(&D_00313CB0, func_01B01538);
     }
     func_01B00B98(o, ang, 0, 2);
     if ((D_01B01B14 & 0xF) == 0) {
         VEC3_COPY(pos, o->pos);
         VEC3_COPY(vel, o->vel);
-        o = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01540);
+        o = func_0019FF90(&D_00313CB0, func_01B01540);
         o->pos[0] = pos[0];
         o->pos[1] = pos[1];
         o->pos[2] = pos[2];
-        /* DEBT(CAST): RcefObj::pos_w is typed int; float store keeps strict-aliasing order with pos[0..2] */
-        *(float *)&o->pos_w = 0.0f;
+
+        o->pos[3] = 0.0f;
         o->vel[0] = vel[0];
         o->vel[1] = vel[1];
         o->vel[2] = vel[2];
         o->vel[3] = 0.0f;
     }
     for (i = 1; i < 2; i++) {
-        RcefObj *o3 = (RcefObj *)func_0019FF90_t(&D_00313CB0, func_01B01538);
+        RcefObj *o3 = func_0019FF90(&D_00313CB0, func_01B01538);
         func_01B00B98(o3, ang, i, 2);
     }
     D_01B01B14++;

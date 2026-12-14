@@ -37,7 +37,6 @@ void func_001A42D0(int a0, int a1);
 void func_001A4370(int a0, int a1);
 void func_0019FFD0(RcefMainCtx *ctx, RcefObj *o, int a2, int a3);
 void MsEffectEndMotion(int chr, int a1);
-W3Task *func_0019FF90_t(RcefMainCtx *ctx, W3TaskFn fn) __asm__("func_0019FF90");
 
 void func_01B00508(W3Task *t);
 void func_01B00550(W3Task *t);
@@ -74,7 +73,7 @@ void func_01B00508(W3Task *t)
 
 void func_01B00550(W3Task *t)
 {
-    func_0019FF90_t(&D_00313CB0, func_01B01228);
+    func_0019FF90(&D_00313CB0, func_01B01228);
     func_001A1D08(t, func_01B005E0);
     func_001A1DF0(t, 0x19);
 }
@@ -126,7 +125,7 @@ void func_01B005E0(W3Task *t)
     D_01B01520 = 400.0f / (float)((D_01B014C4 * D_01B014C4 + D_01B014C4) / 2);
     D_01B01524 = D_01B01520 * -0.5f;
     func_001A4310(2);
-    func_0019FF90_t(&D_00313CB0, func_01B00BA8);
+    func_0019FF90(&D_00313CB0, func_01B00BA8);
     func_001A1D08(t, func_01B00960);
     func_001A1DF0(t, 5);
 }
@@ -141,13 +140,13 @@ void func_01B00960(W3Task *t)
 void func_01B009A0(W3Task *t)
 {
     if (D_01B014C0 >= 0x14) {
-        func_0019FF90_t(&D_00313CB0, func_01B012D8);
+        func_0019FF90(&D_00313CB0, func_01B012D8);
         func_001A1D08(t, func_01B00A70);
         func_001A1DF0(t, D_01B014C4 - 0x23);
     } else {
-        func_0019FF90_t(&D_00313CB0, func_01B00C50);
-        func_0019FF90_t(&D_00313CB0, func_01B00C50);
-        func_0019FF90_t(&D_00313CB0, func_01B00C50);
+        func_0019FF90(&D_00313CB0, func_01B00C50);
+        func_0019FF90(&D_00313CB0, func_01B00C50);
+        func_0019FF90(&D_00313CB0, func_01B00C50);
         D_01B014C0++;
     }
 }
@@ -160,7 +159,7 @@ void func_01B00A70(W3Task *t)
     func_001A4288(1);
     for (i = 0; i < D_00313CB0.target_count; i++) {
         func_001A3800(D_00313CB0.targets[i], 0);
-        r = func_0019FF90_t(&D_00313CB0, func_01B01178);
+        r = RcefStartTask(&D_00313CB0, func_01B01178);
         r->frame[r->sp].count = i;
     }
     func_001A1D08(t, func_01B00B58);
@@ -187,7 +186,7 @@ void func_01B00BA8(W3Task *t)
     func_001A1420(o, 0x10);
     o->pos[0] = 0;
     o->pos[1] = 0;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->scale[3] = 0;
     o->pos[2] = -10.0f;
     o->scale[0] = 0.5f;
@@ -216,11 +215,11 @@ void func_01B00C50(W3Task *t)
     o->pos[0] = D_01B014E0[0];
     o->pos[1] = D_01B014E0[1];
     o->pos[2] = D_01B014E0[2];
-    o->pos_w = 0;
+    o->pos[3] = 0;
     o->rot[0] = 0;
     o->rot[1] = 0;
     o->rot[2] = ang;
-    o->rot_w = 0;
+    o->rot[3] = 0;
     o->scale[0] = sc;
     o->scale[1] = sc;
     o->scale[2] = sc;
@@ -228,7 +227,7 @@ void func_01B00C50(W3Task *t)
     o->unk140[0] = spd;
     o->unk140[1] = spd;
     o->unk140[2] = spd;
-    o->unk14C_w = 0;
+    o->unk140[3] = 0;
     s = (float)func_002EFD78() * 4.656612873077393e-10f * 0.4f + 0.6f;
     o->vel[0] = D_01B01500[0] * s;
     o->vel[1] = D_01B01500[1] * s;
@@ -242,7 +241,7 @@ void func_01B00C50(W3Task *t)
     o->unk180[0] = -0.546875f / (float)D_01B014C4;
     o->unk180[1] = -0.5859375f / (float)D_01B014C4;
     o->unk180[2] = -0.390625f / (float)D_01B014C4;
-    func_001A0000((RcefObj *)&D_00313CB0, (void *)o, 0);
+    func_001A0000(&D_00313CB0, o, 0);
     func_001A1D20(t, func_01B00EA8);
 }
 
@@ -278,13 +277,13 @@ void func_01B00EA8(W3Task *t)
         o->acc[0] = tmp[0];
         o->acc[1] = tmp[1];
         o->acc[2] = tmp[2];
-        o->acc_w = 0;
+        o->acc[3] = 0;
     }
     if (i == D_01B014CC) {
         o->acc[0] = D_01B01510[0] + tmp[0];
         o->acc[1] = D_01B01510[1] + tmp[1];
         o->acc[2] = D_01B01510[2] + tmp[2];
-        *(float *)&o->acc_w = 0;
+        o->acc[3] = 0;
     }
     if (i == D_01B014C4 - 10) {
         o->unk18C = -0.09f;
@@ -323,7 +322,7 @@ void func_01B00EA8(W3Task *t)
     __asm__("" : "+f"(g) : "f"(h));
     o->pos[2] = g;
     o->pos[1] = h;
-    o->pos_w = 0;
+    o->pos[3] = 0;
     i++;
     if (i >= D_01B014C4) {
         t->flags |= 4;
