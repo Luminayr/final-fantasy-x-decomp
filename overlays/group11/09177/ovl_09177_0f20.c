@@ -5,28 +5,6 @@
 
 typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-    float vx;
-    float vy;
-    float vz;
-    float w1C;
-    float w20;
-    float f24;
-    float w28;
-    float f2C;
-    u8 s30[0x0C];
-    float f3C;
-    u8 pad40[0x0C];
-    int w4C;
-    int w50;
-    u8 pad54[0x0C];
-    int w60;
-} OvlPart;
-
 extern u8 g_ovl_res[];
 
 extern float func_001ACED8(void);
@@ -35,8 +13,6 @@ extern int fn_ovl_0bd0(void);
 extern int fn_ovl_1550(int);
 extern float fn_ovl_1678(int);
 extern void fn_ovl_17a0(int, void *, int);
-extern void fn_ovl_5488(void *, void *);
-extern OvlPart *fn_ovl_5e10(void);
 
 void ovl_09177_0f20(BeamWork *work)
 {
@@ -74,34 +50,34 @@ void ovl_09177_0f20(BeamWork *work)
     i = 0;
     if (count != 0) {
         do {
-            OvlPart *part = fn_ovl_5e10();
+            AnimatedParticleSlot *part = fn_ovl_5e10();
             if (part == 0) {
                 break;
             }
-            fn_ovl_5488(part->s30, func_002B49A0(g_ovl_res, 9, 0));
+            fn_ovl_5488(&part->animation, func_002B49A0(g_ovl_res, 9, 0));
             if ((i & 3) == 0) {
                 delay++;
             }
-            fn_ovl_17a0(-1, part, 5);
+            fn_ovl_17a0(-1, part->pos, 5);
             vec[0] = func_001ACED8() - 1.5f;
             vec[1] = func_001ACED8() - 1.5f;
             vec[2] = func_001ACED8() - 1.5f;
             func_002DCEC8(vec, vec);
-            part->w4C = -1;
-            part->w60 = delay;
-            part->x += vec[0] * 6.0f;
-            part->y += vec[1] * 6.0f;
-            part->z += vec[2] * 6.0f;
-            part->w50 = 0;
-            part->vx = vec[0] * 0.01f;
-            part->vy = vec[1] * 0.01f;
-            part->vz = vec[2] * 0.01f;
-            part->f24 = -0.01f;
-            part->f2C = 1.0f;
-            part->f3C = 0.06f;
-            part->w20 = 0.0f;
-            part->w28 = 0.0f;
-            part->w1C = 0.0f;
+            part->life = -1;
+            part->delay = delay;
+            part->pos[0] += vec[0] * 6.0f;
+            part->pos[1] += vec[1] * 6.0f;
+            part->pos[2] += vec[2] * 6.0f;
+            part->colorDuration = 0;
+            part->velocity[0] = vec[0] * 0.01f;
+            part->velocity[1] = vec[1] * 0.01f;
+            part->velocity[2] = vec[2] * 0.01f;
+            part->acceleration[1] = -0.01f;
+            part->accelerationScale = 1.0f;
+            part->baseScale = 0.06f;
+            part->acceleration[0] = 0.0f;
+            part->acceleration[2] = 0.0f;
+            part->angle = 0.0f;
         } while (++i < count);
     }
 }

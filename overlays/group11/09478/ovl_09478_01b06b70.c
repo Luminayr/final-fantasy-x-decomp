@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 typedef unsigned long u64;
@@ -9,19 +9,6 @@ typedef struct Emitter6B70 {
     u8 pad00[0x2C];
     s32 timer;                /* 0x2C */
 } Emitter6B70;
-
-typedef struct Part6B70 {
-    float pos[4];             /* 0x00 */
-    float vel[4];             /* 0x10 */
-    float acc[4];             /* 0x20 */
-    u8 sub30[0x0C];           /* 0x30 */
-    float f3C;                /* 0x3C */
-    u8 pad40[0x0C];           /* 0x40 */
-    s32 w4C;                  /* 0x4C */
-    s32 w50;                  /* 0x50 */
-    u8 pad54[0x17];           /* 0x54 */
-    u8 b6B;                   /* 0x6B */
-} Part6B70;
 
 typedef struct Sub5F0 {
     u8 pad00[0xC4];
@@ -85,7 +72,7 @@ extern u8 D_01B101A8[];
 extern u8 D_01B167A0[];
 
 extern void func_01B06B60(float *out);
-extern Part6B70 *func_01B0F728(void);
+extern AnimatedParticleSlot *func_01B0F728(void);
 extern void *func_002B49A0(void *a0, s32 a1, s32 a2);
 extern void func_01B0CFB8(void *a0, void *a1);
 extern float func_002B3DB0(float f);
@@ -142,26 +129,26 @@ void ovl_09478_01b06b70(Emitter6B70 *em)
 
     i = 0;
     do {
-        Part6B70 *p = func_01B0F728();
+        AnimatedParticleSlot *p = func_01B0F728();
         if (p == 0) {
             break;
         }
-        func_01B0CFB8(p->sub30, func_002B49A0(D_01B167A0, 9, 0));
+        func_01B0CFB8(&p->animation, func_002B49A0(D_01B167A0, 9, 0));
         COPY_VEC(p->pos, base);
         p->pos[0] += func_002B3DB0(2.0f);
         p->pos[2] += func_002B3DB0(2.0f);
-        p->vel[0] = func_002B3DB0(0.03f);
-        p->vel[1] = func_002B3DB0(0.04f) + 0.1f;
-        p->vel[2] = func_002B3DB0(0.03f);
-        p->vel[3] = func_002B3DB0(3.1415927f);
-        p->acc[0] = p->vel[0] * -0.01f;
-        p->acc[1] = 0.003f;
-        p->acc[2] = p->vel[2] * -0.01f;
-        p->acc[3] = 1.0f;
-        p->f3C = func_002B3DB0(0.025f) + 0.1f;
-        p->w4C = 32;
-        p->w50 = 0;
-        p->b6B = alpha;
+        p->velocity[0] = func_002B3DB0(0.03f);
+        p->velocity[1] = func_002B3DB0(0.04f) + 0.1f;
+        p->velocity[2] = func_002B3DB0(0.03f);
+        p->angle = func_002B3DB0(3.1415927f);
+        p->acceleration[0] = p->velocity[0] * -0.01f;
+        p->acceleration[1] = 0.003f;
+        p->acceleration[2] = p->velocity[2] * -0.01f;
+        p->accelerationScale = 1.0f;
+        p->baseScale = func_002B3DB0(0.025f) + 0.1f;
+        p->life = 32;
+        p->colorDuration = 0;
+        p->endColor.rgba[3] = alpha;
         i++;
     } while (i < 2);
 }

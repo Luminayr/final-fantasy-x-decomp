@@ -4,25 +4,6 @@
 typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 
-typedef struct {
-    u8 pad00[0x10];
-    float vx;
-    float vy;
-    float vz;
-    int w1C;
-    int w20;
-    int w24;
-    int w28;
-    float f2C;
-    u8 s30[0x0C];
-    float f3C;
-    u8 pad40[0x0C];
-    int w4C;
-    int w50;
-    u8 pad54[0x17];
-    unsigned char b6B;
-} OvlPart;
-
 extern u8 g_ovl_res[];
 
 extern float func_001ACED8(void);
@@ -32,9 +13,7 @@ extern void fn_ovl_0c30(BeamWork *);
 extern void fn_ovl_0f20(BeamWork *);
 extern void fn_ovl_3de0(P8Task *);
 extern float fn_ovl_4be0(float, float, float, float, float);
-extern void fn_ovl_5488(void *, void *);
 extern void fn_ovl_56e8(AnimatedTrail *, void *, void *);
-extern OvlPart *fn_ovl_5e10(void);
 
 void ovl_09176_1180(P8Task *task)
 {
@@ -77,24 +56,24 @@ void ovl_09176_1180(P8Task *task)
             fn_ovl_0f20(work);
         }
         for (i = 0; i < 6; i++) {
-            OvlPart *part = fn_ovl_5e10();
+            AnimatedParticleSlot *part = fn_ovl_5e10();
             if (part == 0) {
                 break;
             }
-            fn_ovl_5488(part->s30, func_002B49A0(g_ovl_res, 9, 1));
-            func_002DD0B0(part, pos);
-            part->vx = (func_001ACED8() - 1.5f) * 0.5f;
-            part->vy = (func_001ACED8() - 1.5f) * 0.5f;
-            part->vz = (func_001ACED8() - 1.5f) * 0.5f;
-            part->w1C = 0;
-            part->w20 = 0;
-            part->w24 = 0;
-            part->w28 = 0;
-            part->f2C = 1.0f;
-            part->f3C = 0.015f;
-            part->w4C = 32;
-            part->w50 = 32;
-            part->b6B = 0;
+            fn_ovl_5488(&part->animation, func_002B49A0(g_ovl_res, 9, 1));
+            func_002DD0B0(part->pos, pos);
+            part->velocity[0] = (func_001ACED8() - 1.5f) * 0.5f;
+            part->velocity[1] = (func_001ACED8() - 1.5f) * 0.5f;
+            part->velocity[2] = (func_001ACED8() - 1.5f) * 0.5f;
+            part->angle = 0.0f;
+            part->acceleration[0] = 0.0f;
+            part->acceleration[1] = 0.0f;
+            part->acceleration[2] = 0.0f;
+            part->accelerationScale = 1.0f;
+            part->baseScale = 0.015f;
+            part->life = 32;
+            part->colorDuration = 32;
+            part->endColor.rgba[3] = 0;
         }
     }
 

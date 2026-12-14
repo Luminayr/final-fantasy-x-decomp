@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -41,27 +41,6 @@ typedef struct S40A8Item {
     u8 pad126[0xA];
 } S40A8Item; /* size 0x130 */
 
-typedef struct S40A8Part {
-    float v00[4];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    u8 s30[0xC];
-    float f3C;
-    u8 pad40[0xC];
-    s32 s4C;
-    s32 s50;
-    u8 pad54[0xC];
-    s32 s60;
-    u8 pad64[7];
-    u8 b6B;
-} S40A8Part;
-
 typedef struct S40A8Task {
     u8 pad00[0x14];
     s16 h14;
@@ -95,7 +74,7 @@ extern void func_01B08F88(void *a0, void *a1);
 extern void func_01B08838(void *a0);
 extern void func_01B06698(s32 a0, s32 a1, s32 a2, float *a3);
 extern float func_01B06648(s32 a0);
-extern S40A8Part *func_01B0CD08(void);
+extern AnimatedParticleSlot *func_01B0CD08(void);
 extern void **func_01B090A8(void *a0, s32 a1);
 extern void func_01B09EE0(void *a0, void *a1);
 extern float func_002B3DB0(float a0);
@@ -111,11 +90,15 @@ void func_01B040A8(void)
     func_01B08B18(D_01B0D6B8, big, 9, 0, 0, 0, 0.06000000238418579f);
     COPY_VEC(big->vD0, g->vC80);
     {
+        /* DEBT(REG): Keep c0 in $f1 to preserve the EE register allocation. */
         register float c0 __asm__("$f1") = g->vC20[0];
+        /* DEBT(REG): Keep dst in $4 for the vector store. */
         register void *dst __asm__("$4") = big->v360;
+        /* DEBT(REG): Keep src in $3 for the vector load. */
         register void *src __asm__("$3");
         big->fC0 = c0;
         src = g->vC60;
+        /* DEBT(ORDER): Materialize the source address before the vector copy. */
         __asm__("" : "+r"(src) : "r"(dst));
         big->fC4 = g->vC20[1];
         COPY_VEC(dst, src);
@@ -160,7 +143,9 @@ void func_01B04200(void)
     func_01B08F88(D_01B0D6B8, it0);
     func_01B08B18(D_01B0D6B8, it1, 4, 0, 0, 0, 0.18f);
     {
+        /* DEBT(REG): Keep src in $3 for the vector load. */
         register void *src __asm__("$3") = it0->vD0;
+        /* DEBT(ORDER): Materialize the source address before the vector copy. */
         __asm__("" : "+r"(src));
         COPY_VEC(it1->vD0, src);
     }
@@ -192,7 +177,7 @@ void func_01B042A0(S40A8Task *a0)
 
     pt = pts;
     for (i = 0; i < 2; pt++, i++) {
-        S40A8Part *p;
+        AnimatedParticleSlot *p;
         if ((*pt)[1] < floor_y) {
             continue;
         }
@@ -200,26 +185,26 @@ void func_01B042A0(S40A8Task *a0)
         if (p == 0) {
             break;
         }
-        func_01B09EE0(p->s30, *func_01B090A8(D_01B0D6B8, 2));
-        COPY_VEC(p->v00, *pt);
-        p->v00[0] += func_002B3DB0(1.0f);
-        p->v00[1] = floor_y - 1.0f;
-        p->v00[2] += func_002B3DB0(1.0f);
-        p->f10 = func_002B3DB0(0.15f);
-        p->f14 = func_002B3DB0(0.04f) + -0.08f;
-        p->f18 = func_002B3DB0(0.15f);
-        p->f1C = func_002B3DB0(3.1415927f);
-        p->f20 = 0.0f;
-        p->f24 = 0.0001f;
-        p->f28 = 0.0f;
-        p->f2C = 1.0f;
+        func_01B09EE0(&p->animation, *func_01B090A8(D_01B0D6B8, 2));
+        COPY_VEC(p->pos, *pt);
+        p->pos[0] += func_002B3DB0(1.0f);
+        p->pos[1] = floor_y - 1.0f;
+        p->pos[2] += func_002B3DB0(1.0f);
+        p->velocity[0] = func_002B3DB0(0.15f);
+        p->velocity[1] = func_002B3DB0(0.04f) + -0.08f;
+        p->velocity[2] = func_002B3DB0(0.15f);
+        p->angle = func_002B3DB0(3.1415927f);
+        p->acceleration[0] = 0.0f;
+        p->acceleration[1] = 0.0001f;
+        p->acceleration[2] = 0.0f;
+        p->accelerationScale = 1.0f;
         {
             float sz = (func_002B3DB0(0.2f) + 1.0f) * 0.35f;
-            p->s60 = 0;
-            p->s4C = 0x20;
-            p->s50 = 0x20;
-            p->b6B = 0;
-            p->f3C = sz;
+            p->delay = 0;
+            p->life = 0x20;
+            p->colorDuration = 0x20;
+            p->endColor.rgba[3] = 0;
+            p->baseScale = sz;
         }
     }
 }

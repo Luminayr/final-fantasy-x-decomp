@@ -1,3 +1,4 @@
+#include "animated_particle_slot.h"
 #include "p8_types.h"
 #include "vu0.h"
 
@@ -24,28 +25,6 @@ typedef struct Ovl09607Item {
     u8 pad18C[0x4];
 } Ovl09607Item; /* size 0x190 */
 
-typedef struct Ovl09607Part {
-    float pos[4];       /* 0x00 */
-    float f10;          /* 0x10 */
-    float f14;          /* 0x14 */
-    float f18;          /* 0x18 */
-    float f1C;          /* 0x1C */
-    float f20;          /* 0x20 */
-    float f24;          /* 0x24 */
-    float f28;          /* 0x28 */
-    float f2C;          /* 0x2C */
-    u8 b30[0xC];        /* 0x30 */
-    float f3C;          /* 0x3C */
-    int w40;            /* 0x40 */
-    u8 pad44[0x8];
-    int w4C;            /* 0x4C */
-    int w50;            /* 0x50 */
-    u8 pad54[0x4];
-    int w58;            /* 0x58 */
-    int w5C;            /* 0x5C */
-    int w60;            /* 0x60 */
-} Ovl09607Part;
-
 typedef struct Ovl09607Work {
     u8 pad00[0x2860];
     Ovl09607Sub sub[2]; /* 0x2860, 0x2990 */
@@ -65,7 +44,7 @@ void func_01B07760(void *a0, void *a1);
 int *func_01B07880(void *a0, int a1);
 float func_01B07E10(float a0, float a1, float a2, float a3, float a4);
 void func_01B086B8(void *a0, int a1);
-Ovl09607Part *func_01B0B1C8(void);
+AnimatedParticleSlot *func_01B0B1C8(void);
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -122,30 +101,30 @@ void func_01B02338(P8Task *task)
         }
 
         for (j = 0; j < 4; j++) {
-            Ovl09607Part *p = func_01B0B1C8();
+            AnimatedParticleSlot *p = func_01B0B1C8();
             if (p == 0) {
                 break;
             }
-            func_01B086B8(p->b30, *func_01B07880(D_01B0BB70, 5));
+            func_01B086B8(&p->animation, *func_01B07880(D_01B0BB70, 5));
             copy_vec(p->pos, v);
             p->pos[0] += func_002B3DB0(8.0f);
             p->pos[1] += func_002B3DB0(8.0f);
             p->pos[2] += func_002B3DB0(8.0f);
-            p->f10 = func_002B3DB0(1.0f);
-            p->f14 = func_002B3DB0(1.0f);
-            p->f18 = func_002B3DB0(1.0f);
-            p->f1C = func_002B3DB0(3.1415927f);
-            p->f20 = 0.0f;
-            p->f24 = -0.1f;
-            p->f28 = 0.0f;
-            p->f2C = 1.0f;
-            p->f3C = (func_002B3DB0(0.2f) + 1.0f) * 0.08f;
-            p->w40 = 0;
-            p->w58 = 0x10;
-            p->w5C = 0;
-            p->w4C = 0x10;
-            p->w50 = 0;
-            p->w60 = 0;
+            p->velocity[0] = func_002B3DB0(1.0f);
+            p->velocity[1] = func_002B3DB0(1.0f);
+            p->velocity[2] = func_002B3DB0(1.0f);
+            p->angle = func_002B3DB0(3.1415927f);
+            p->acceleration[0] = 0.0f;
+            p->acceleration[1] = -0.1f;
+            p->acceleration[2] = 0.0f;
+            p->accelerationScale = 1.0f;
+            p->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.08f;
+            p->scaleFactor = 0.0f;
+            p->scaleDuration = 0x10;
+            p->scaleFrame = 0;
+            p->life = 0x10;
+            p->colorDuration = 0;
+            p->delay = 0;
         }
     }
     if (done == 1) {

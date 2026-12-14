@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -65,17 +65,6 @@ typedef struct {
     s32 w228;
     u8 pad22C[0x4];
 } TrailObj;
-
-typedef struct {
-    float pos[4];         /* 0x00 */
-    float vel[4];         /* 0x10 */
-    float acc[4];         /* 0x20 */
-    u8 m30[0xC];          /* 0x30 */
-    float f3C;            /* 0x3C */
-    u8 pad40[0xC];
-    s32 w4C;              /* 0x4C */
-    s32 w50;              /* 0x50 */
-} Spark;
 
 typedef struct {
     u8 pad00[0x2C];
@@ -153,7 +142,7 @@ extern void func_01B07BA8(void *, void *, void *);
 extern void func_01B080F8(void);
 extern void func_01B09C30(void *, s32);
 extern void func_01B09DE8(void *, s32, s32, float, float);
-extern Spark *func_01B0A0B8(void);
+extern AnimatedParticleSlot *func_01B0A0B8(void);
 extern void func_002B2730(s32);
 
 void func_01B01FD0(void);
@@ -274,6 +263,7 @@ void func_01B02078(void)
     t = (float)w->w22F4 / 40.0f;
     sc = (1.0f - t) * 0.0165f + t * 0.0055f;
     s = &w->sub[12];
+    /* DEBT(ORDER): Materialize the subobject pointer before the scale stores. */
     __asm__ volatile("" : "+r"(s));
     s->scale[2] = sc;
     s->scale[0] = sc;
@@ -546,7 +536,7 @@ void func_01B02B90(void)
     float mat[4][4];
     float pos[4];
     Work9555 *w = D_01B0ABE8;
-    Spark *sp;
+    AnimatedParticleSlot *sp;
     s32 i;
 
     if (w->w22F8 > 0) {
@@ -575,22 +565,22 @@ run:
             if (sp == 0) {
                 return;
             }
-            func_01B07948(sp->m30, *func_01B06B10(D_01B0AA60, 2));
+            func_01B07948(&sp->animation, *func_01B06B10(D_01B0AA60, 2));
             copy_vec(sp->pos, pos);
             sp->pos[0] += func_002B3DB0(1.0f);
             sp->pos[1] += func_002B3DB0(1.0f);
             sp->pos[2] += func_002B3DB0(1.0f);
-            sp->vel[0] = func_002B3DB0(0.1f);
-            sp->vel[1] = func_002B3DB0(0.05f) + 0.2f;
-            sp->vel[2] = func_002B3DB0(0.1f);
-            sp->vel[3] = 0.0f;
-            sp->acc[0] = -sp->vel[0] * 0.01f;
-            sp->acc[1] = sp->vel[1] * 0.01f;
-            sp->acc[2] = -sp->vel[2] * 0.01f;
-            sp->acc[3] = 1.0f;
-            sp->f3C = (func_002B3DB0(0.2f) + 1.0f) * 0.015f;
-            sp->w50 = 0;
-            sp->w4C = 0x11;
+            sp->velocity[0] = func_002B3DB0(0.1f);
+            sp->velocity[1] = func_002B3DB0(0.05f) + 0.2f;
+            sp->velocity[2] = func_002B3DB0(0.1f);
+            sp->angle = 0.0f;
+            sp->acceleration[0] = -sp->velocity[0] * 0.01f;
+            sp->acceleration[1] = sp->velocity[1] * 0.01f;
+            sp->acceleration[2] = -sp->velocity[2] * 0.01f;
+            sp->accelerationScale = 1.0f;
+            sp->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.015f;
+            sp->colorDuration = 0;
+            sp->life = 0x11;
         }
         if (w->w22FC >= 9) {
             for (i = 0; i < 2; i++) {
@@ -598,22 +588,22 @@ run:
                 if (sp == 0) {
                     return;
                 }
-                func_01B07948(sp->m30, func_002B49A0(D_01B10320, 9, 0));
+                func_01B07948(&sp->animation, func_002B49A0(D_01B10320, 9, 0));
                 copy_vec(sp->pos, pos);
                 sp->pos[0] += func_002B3DB0(1.0f);
                 sp->pos[1] += func_002B3DB0(1.0f);
                 sp->pos[2] += func_002B3DB0(1.0f);
-                sp->vel[0] = func_002B3DB0(0.1f);
-                sp->vel[1] = func_002B3DB0(0.05f) + 0.2f;
-                sp->vel[2] = func_002B3DB0(0.1f);
-                sp->vel[3] = 0.0f;
-                sp->acc[0] = -sp->vel[0] * 0.01f;
-                sp->acc[1] = sp->vel[1] * 0.01f;
-                sp->acc[2] = -sp->vel[2] * 0.01f;
-                sp->acc[3] = 1.0f;
-                sp->f3C = (func_002B3DB0(0.2f) + 1.0f) * 0.015f;
-                sp->w50 = 0;
-                sp->w4C = 0x1C;
+                sp->velocity[0] = func_002B3DB0(0.1f);
+                sp->velocity[1] = func_002B3DB0(0.05f) + 0.2f;
+                sp->velocity[2] = func_002B3DB0(0.1f);
+                sp->angle = 0.0f;
+                sp->acceleration[0] = -sp->velocity[0] * 0.01f;
+                sp->acceleration[1] = sp->velocity[1] * 0.01f;
+                sp->acceleration[2] = -sp->velocity[2] * 0.01f;
+                sp->accelerationScale = 1.0f;
+                sp->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.015f;
+                sp->colorDuration = 0;
+                sp->life = 0x1C;
             }
         }
     }

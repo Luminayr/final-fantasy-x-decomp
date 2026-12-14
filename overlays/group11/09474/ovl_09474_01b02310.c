@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "ffx/op_timed.h"
 
 static inline void copy_vec(void *dst, void *src) {
@@ -22,28 +22,6 @@ typedef struct {
     int f118;
     u8 pad11C[0x14];
 } OvlObj;
-
-typedef struct {
-    float pos[4];
-    float vx;
-    float vy;
-    float vz;
-    int vw;
-    float ax;
-    float ay;
-    float az;
-    float aw;
-    u8 pad30[0x0C];
-    float scale;
-    u8 pad40[0x0C];
-    int f4C;
-    int f50;
-    u8 pad54[0x14];
-    u8 b68;
-    u8 b69;
-    u8 b6A;
-    u8 b6B;
-} OvlPtcl;
 
 typedef struct {
     OvlObj obj[9];
@@ -76,10 +54,10 @@ extern void func_01B016B0(float, int);
 extern void func_01B022D8(void *);
 extern void func_01B060D0(void *, void *, int, int, int, int, float);
 extern void func_01B07498(void *, int);
-extern OvlPtcl *func_01B09D10(void);
+extern AnimatedParticleSlot *func_01B09D10(void);
 
 void func_01B02310(OvlObj *a0) {
-    OvlPtcl *p;
+    AnimatedParticleSlot *p;
     int t;
     float vz;
 
@@ -95,21 +73,21 @@ void func_01B02310(OvlObj *a0) {
     t = func_002B49A0(&D_01B0FA30, 9, 0);
     func_01B07498((u8 *)p + 0x30, t);
     copy_vec(p->pos, a0->pos);
-    p->vx = func_002B3DB0(0.03f);
-    p->vy = func_002B3DB0(0.04f) + 0.1f;
+    p->velocity[0] = func_002B3DB0(0.03f);
+    p->velocity[1] = func_002B3DB0(0.04f) + 0.1f;
     vz = func_002B3DB0(0.03f);
-    p->vz = vz;
-    p->vw = 0;
-    p->ax = p->vx * -0.01f;
-    p->ay = 0.003f;
-    p->az = vz * -0.01f;
-    p->aw = 1.0f;
-    p->scale = 0.1f;
-    p->f4C = 24;
-    p->f50 = 0;
-    p->b68 = 0x60;
-    p->b69 = 0x60;
-    p->b6B = 0x50;
+    p->velocity[2] = vz;
+    p->angle = 0.0f;
+    p->acceleration[0] = p->velocity[0] * -0.01f;
+    p->acceleration[1] = 0.003f;
+    p->acceleration[2] = vz * -0.01f;
+    p->accelerationScale = 1.0f;
+    p->baseScale = 0.1f;
+    p->life = 24;
+    p->colorDuration = 0;
+    p->endColor.rgba[0] = 0x60;
+    p->endColor.rgba[1] = 0x60;
+    p->endColor.rgba[3] = 0x50;
 }
 
 void func_01B02448(OvlObj *a0) {

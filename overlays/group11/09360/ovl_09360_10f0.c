@@ -1,29 +1,9 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 
 typedef struct {
     u8 pad00[0x14];
     int w14;
 } Timer9360;
-
-typedef struct {
-    float f00;
-    float f04;
-    float f08;
-    float f0C;
-    int w10;
-    int w14;
-    int w18;
-    float f1C;
-    int w20;
-    int w24;
-    int w28;
-    float f2C;
-    u8 sub30[0xC];
-    float f3C;
-    u8 pad40[0xC];
-    int w4C;
-    int w50;
-} Part10F0_9360;
 
 typedef struct {
     u8 pad000[0x100];
@@ -53,7 +33,7 @@ extern Obj9360_2 *D_01B0839C;
 extern u8 D_01B0DBB0[];
 
 extern void func_01B03FE8(void *);
-extern Part10F0_9360 *func_01B07E00(void);
+extern AnimatedParticleSlot *func_01B07E00(void);
 extern void func_01B019A8(int, float *, int);
 extern int func_002B49A0(void *, int, int);
 extern void func_01B05690(void *, int);
@@ -74,26 +54,26 @@ void func_01B010F0(Timer9360 *a0)
         func_01B03FE8(a0);
     }
     if ((a0->w14 & 1) == 0) {
-        Part10F0_9360 *s1 = func_01B07E00();
+        AnimatedParticleSlot *s1 = func_01B07E00();
         if (s1 != 0) {
-            void *s0 = s1->sub30;
+            void *s0 = &s1->animation;
             func_01B019A8(-1, pos, 3);
             func_01B05690(s0, func_002B49A0(D_01B0DBB0, 9, 0));
-            s1->f00 = pos[0] + func_002B3DB0(35.0f);
-            s1->f04 = pos[1] - func_002B3DF8(50.0f) - 8.0f;
-            s1->f08 = pos[2] + func_002B3DB0(35.0f);
-            s1->f0C = 1.0f;
-            s1->w20 = 0;
-            s1->w24 = 0;
-            s1->w28 = 0;
-            s1->f2C = 1.0f;
-            s1->w10 = 0;
-            s1->w14 = 0;
-            s1->w18 = 0;
-            s1->f1C = func_002B3DB0(3.1415927410125732f);
-            s1->f3C = (func_002B3DF8(1.0f) + 1.0f) * 0.17f;
-            s1->w50 = 0;
-            s1->w4C = -1;
+            s1->pos[0] = pos[0] + func_002B3DB0(35.0f);
+            s1->pos[1] = pos[1] - func_002B3DF8(50.0f) - 8.0f;
+            s1->pos[2] = pos[2] + func_002B3DB0(35.0f);
+            s1->pos[3] = 1.0f;
+            s1->acceleration[0] = 0.0f;
+            s1->acceleration[1] = 0.0f;
+            s1->acceleration[2] = 0.0f;
+            s1->accelerationScale = 1.0f;
+            s1->velocity[0] = 0.0f;
+            s1->velocity[1] = 0.0f;
+            s1->velocity[2] = 0.0f;
+            s1->angle = func_002B3DB0(3.1415927410125732f);
+            s1->baseScale = (func_002B3DF8(1.0f) + 1.0f) * 0.17f;
+            s1->colorDuration = 0;
+            s1->life = -1;
         }
     }
 }

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 typedef struct Ovl09607Sub {
@@ -22,24 +22,6 @@ typedef struct Ovl09607Work {
     Ovl09607Sub sub;
 } Ovl09607Work;
 
-typedef struct Ovl09607Elem {
-    float pos[4];
-    float vel[4];
-    float rot[4];
-    u8 pad30[0xC];
-    float unk3C;
-    u8 pad40[0xC];
-    s32 unk4C;
-    s32 unk50;
-    s32 unk54;
-    u8 pad58[8];
-    s32 unk60;
-    u8 pad64[3];
-    u8 unk67;
-    u8 pad68[3];
-    u8 unk6B;
-} Ovl09607Elem;
-
 extern Ovl09607Work *D_01B0BC98;
 extern u8 D_01B0BB70[];
 
@@ -55,7 +37,7 @@ extern void func_01B04E70(s32, s32, s32, float *);
 extern void **func_01B07880(void *, s32);
 extern void func_01B08248(float *, float *);
 extern void func_01B086B8(void *, void *);
-extern Ovl09607Elem *func_01B0B1C8(void);
+extern AnimatedParticleSlot *func_01B0B1C8(void);
 
 static __inline__ void wrap_ang_9607(float *p, float d) {
     float v = *p + d;
@@ -79,7 +61,7 @@ void func_01B03428(void) {
     void *tex;
     float baseY;
     s32 i;
-    Ovl09607Elem *elem;
+    AnimatedParticleSlot *elem;
     float *pdiff;
 
     func_01B04E70(-1, 0x11, 0, v0);
@@ -138,7 +120,7 @@ void func_01B03428(void) {
         if (elem == 0) {
             break;
         }
-        func_01B086B8(&elem->pad30, tex);
+        func_01B086B8(&elem->animation, tex);
         func_002DD128(mat);
         func_002DD318(mat, mat, func_002B3DB0(3.1415927f));
         tmp[2] = func_002B3DB0(10.0f);
@@ -150,23 +132,23 @@ void func_01B03428(void) {
         elem->pos[1] += func_002B3DB0(1.0f);
         elem->pos[2] += diff[2];
 
-        elem->vel[0] = func_002B3DB0(0.2f);
-        elem->vel[1] = func_002B3DB0(0.1f) + -0.3f;
-        elem->vel[2] = func_002B3DB0(0.2f);
-        elem->vel[3] = func_002B3DB0(3.1415927f);
+        elem->velocity[0] = func_002B3DB0(0.2f);
+        elem->velocity[1] = func_002B3DB0(0.1f) + -0.3f;
+        elem->velocity[2] = func_002B3DB0(0.2f);
+        elem->angle = func_002B3DB0(3.1415927f);
 
-        elem->rot[0] = 0.0f;
-        elem->rot[1] = 0.0001f;
-        elem->rot[2] = 0.0f;
-        elem->rot[3] = 1.0f;
+        elem->acceleration[0] = 0.0f;
+        elem->acceleration[1] = 0.0001f;
+        elem->acceleration[2] = 0.0f;
+        elem->accelerationScale = 1.0f;
 
-        elem->unk3C = (func_002B3DB0(0.2f) + 1.0f) * 0.35f;
-        elem->unk4C = 0x20;
-        elem->unk50 = 0x10;
-        elem->unk54 = -0x10;
-        elem->unk67 = 0x40;
-        elem->unk6B = 0;
-        elem->unk60 = 0;
+        elem->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.35f;
+        elem->life = 0x20;
+        elem->colorDuration = 0x10;
+        elem->colorFrame = -0x10;
+        elem->startColor.rgba[3] = 0x40;
+        elem->endColor.rgba[3] = 0;
+        elem->delay = 0;
 
         if (elem->pos[1] > baseY) {
             elem->pos[1] = baseY - 1.0f;
@@ -196,6 +178,7 @@ void func_01B03428(void) {
             sub->acc[0] = (ax * -2.0f) / 29.0f;
         }
         {
+            /* DEBT(REG): Keep ay in $f1 to preserve the EE register allocation. */
             register float ay __asm__("$f1") = diff[1];
             sub->acc[1] = (ay * -2.0f) / 29.0f;
         }

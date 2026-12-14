@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -29,28 +29,6 @@ typedef struct S27A0Beam {
     s32 s188;
     u8 pad18C[4];
 } S27A0Beam; /* size 0x190 */
-
-typedef struct S27A0Part {
-    float v00[4];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    u8 s30[0xC];
-    float f3C;
-    s32 s40;
-    u8 pad44[8];
-    s32 s4C;
-    s32 s50;
-    u8 pad54[4];
-    s32 s58;
-    s32 s5C;
-    s32 s60;
-} S27A0Part;
 
 typedef struct S27A0Sub2280 {
     u8 pad00[0x80];
@@ -115,7 +93,7 @@ extern void D_01B02788(void);
 extern void func_01B08B18(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
 extern float func_01B09638(float a0, float a1, float a2, float a3, float a4);
 extern void func_01B08F88(void *a0, void *a1);
-extern S27A0Part *func_01B0CD08(void);
+extern AnimatedParticleSlot *func_01B0CD08(void);
 extern void **func_01B090A8(void *a0, s32 a1);
 extern void func_01B09EE0(void *a0, void *a1);
 extern float func_002B3DB0(float a0);
@@ -144,6 +122,7 @@ void func_01B027A0(void)
     it = &g->items[9];
     func_01B08B18(D_01B0D6B8, it, 11, 0, 0, 0, 0.05f);
     {
+        /* DEBT(REG): Keep v in $3 to preserve the EE register allocation. */
         register s32 v __asm__("$3") = 0x37;
         it->p104 = D_01B02788;
         it->s120 = v;
@@ -176,30 +155,30 @@ void func_01B02860(void *a0)
         }
 
         for (j = 0; j < 4; j++) {
-            S27A0Part *p = func_01B0CD08();
+            AnimatedParticleSlot *p = func_01B0CD08();
             if (p == 0) {
                 break;
             }
-            func_01B09EE0(p->s30, *func_01B090A8(D_01B0D6B8, 0));
-            COPY_VEC(p->v00, v00);
-            p->v00[0] += func_002B3DB0(8.0f);
-            p->v00[1] += func_002B3DB0(8.0f);
-            p->v00[2] += func_002B3DB0(8.0f);
-            p->f10 = func_002B3DB0(1.0f);
-            p->f14 = func_002B3DB0(1.0f);
-            p->f18 = func_002B3DB0(1.0f);
-            p->f1C = func_002B3DB0(3.1415927f);
-            p->f20 = 0.0f;
-            p->f24 = -0.1f;
-            p->f28 = 0.0f;
-            p->f2C = 1.0f;
-            p->f3C = (func_002B3DB0(0.2f) + 1.0f) * 0.08f;
-            p->s40 = 0;
-            p->s58 = 0x10;
-            p->s5C = 0;
-            p->s4C = 0x10;
-            p->s50 = 0;
-            p->s60 = 0;
+            func_01B09EE0(&p->animation, *func_01B090A8(D_01B0D6B8, 0));
+            COPY_VEC(p->pos, v00);
+            p->pos[0] += func_002B3DB0(8.0f);
+            p->pos[1] += func_002B3DB0(8.0f);
+            p->pos[2] += func_002B3DB0(8.0f);
+            p->velocity[0] = func_002B3DB0(1.0f);
+            p->velocity[1] = func_002B3DB0(1.0f);
+            p->velocity[2] = func_002B3DB0(1.0f);
+            p->angle = func_002B3DB0(3.1415927f);
+            p->acceleration[0] = 0.0f;
+            p->acceleration[1] = -0.1f;
+            p->acceleration[2] = 0.0f;
+            p->accelerationScale = 1.0f;
+            p->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.08f;
+            p->scaleFactor = 0.0f;
+            p->scaleDuration = 0x10;
+            p->scaleFrame = 0;
+            p->life = 0x10;
+            p->colorDuration = 0;
+            p->delay = 0;
         }
     }
 

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
@@ -13,29 +13,6 @@ typedef struct {
     float pos[4];
     u8 padE0[0x50];
 } OvlObj;
-
-typedef struct {
-    float pos[4];
-    float vx;
-    float vy;
-    float vz;
-    float vw;
-    float ax;
-    float ay;
-    float az;
-    float aw;
-    u8 pad30[0x0C];
-    float scale;
-    int f40;
-    int f44;
-    float f48;
-    int f4C;
-    int f50;
-    int f54;
-    int f58;
-    int f5C;
-    int f60;
-} OvlPtcl;
 
 typedef struct {
     u8 pad0[0x720];
@@ -58,7 +35,7 @@ extern void func_002DD318(void *, void *, float);
 extern void func_01B05CB0(void *, void *, int, int, int, int, float);
 extern int *func_01B06240(void *, int);
 extern void func_01B07078(void *, int);
-extern OvlPtcl *func_01B09A18(void);
+extern AnimatedParticleSlot *func_01B09A18(void);
 
 void func_01B02908(void) {
     float mat0[16];
@@ -75,7 +52,7 @@ void func_01B02908(void) {
 
     for (i = 0; i < 25; i++) {
         for (j = 0; j < 8; j++) {
-            OvlPtcl *p = func_01B09A18();
+            AnimatedParticleSlot *p = func_01B09A18();
             int *tex;
             float r;
             if (p == 0) {
@@ -91,21 +68,21 @@ void func_01B02908(void) {
             func_002DCE08(v80, mat1, v90);
             p->pos[0] += v80[0];
             p->pos[2] += v80[2];
-            p->vx = v80[0] * 0.015f + func_002B3DB0(0.02f);
-            p->vy = -func_002B3DF8(2.0f);
-            p->vz = v80[2] * 0.015f + func_002B3DB0(0.02f);
-            p->vw = func_002B3DB0(3.14159274f);
-            p->ax = 0.0f;
-            p->ay = func_002B3DB0(0.01f) + 0.035f;
-            p->az = 0.0f;
-            p->aw = 1.0f;
-            p->scale = (func_002B3DB0(0.2f) + 1.0f) * 0.03f;
-            p->f40 = 0;
-            p->f58 = 140;
-            p->f5C = 0;
-            p->f4C = 140;
-            p->f50 = 0;
-            p->f60 = i;
+            p->velocity[0] = v80[0] * 0.015f + func_002B3DB0(0.02f);
+            p->velocity[1] = -func_002B3DF8(2.0f);
+            p->velocity[2] = v80[2] * 0.015f + func_002B3DB0(0.02f);
+            p->angle = func_002B3DB0(3.14159274f);
+            p->acceleration[0] = 0.0f;
+            p->acceleration[1] = func_002B3DB0(0.01f) + 0.035f;
+            p->acceleration[2] = 0.0f;
+            p->accelerationScale = 1.0f;
+            p->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.03f;
+            p->scaleFactor = 0.0f;
+            p->scaleDuration = 140;
+            p->scaleFrame = 0;
+            p->life = 140;
+            p->colorDuration = 0;
+            p->delay = i;
         }
     }
 }

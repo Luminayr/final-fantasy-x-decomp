@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -70,33 +70,6 @@ typedef struct Sub56F0C {
     u8 pad2E[0x02];
 } Sub56F0C; /* size 0x30 = 48 */
 
-typedef struct Part5948 {
-    QWord q00;          /* 0x00 */
-    float f10;          /* 0x10 */
-    float f14;          /* 0x14 */
-    float f18;          /* 0x18 */
-    float f1C;          /* 0x1C */
-    s32 w20;            /* 0x20 */
-    float f24;          /* 0x24 */
-    s32 w28;            /* 0x28 */
-    float f2C;          /* 0x2C */
-    u8 f30[0x0C];       /* 0x30 */
-    float f3C;          /* 0x3C */
-    s32 w40;            /* 0x40 */
-    u8 pad44[0x04];
-    float f48;          /* 0x48 */
-    s32 w4C;            /* 0x4C */
-    s32 w50;            /* 0x50 */
-    u8 pad54[0x04];
-    s32 w58;            /* 0x58 */
-    s32 w5C;            /* 0x5C */
-    s32 w60;            /* 0x60 */
-    u8 pad64[0x04];
-    u8 b68;             /* 0x68 */
-    u8 b69;             /* 0x69 */
-    u8 b6A;             /* 0x6A */
-} Part5948;
-
 extern u8 *D_01B0E828;
 extern s32 D_01B011F4;
 extern u8 D_01B0D6B8[];
@@ -120,7 +93,7 @@ extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_002DD318(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
-extern Part5948 *func_01B0CD08(void);
+extern AnimatedParticleSlot *func_01B0CD08(void);
 
 void ovl_09351_01b056f0(void)
 {
@@ -217,7 +190,7 @@ void ovl_09351_01b05948(void)
     sp40.f[1] = 0.0f;
 
     for (i = 0; i < 3; i++) {
-        Part5948 *p;
+        AnimatedParticleSlot *p;
         s32 *tex;
         float r;
 
@@ -226,7 +199,7 @@ void ovl_09351_01b05948(void)
             break;
         }
         tex = func_01B090A8(D_01B0D6B8, 0);
-        func_01B09EE0(p->f30, *tex);
+        func_01B09EE0(&p->animation, *tex);
         func_002DD128(mtx);
         func_002DD318(mtx, mtx, func_002B3DB0(3.1415927f));
         r = func_002B3DB0(100.0f);
@@ -236,31 +209,31 @@ void ovl_09351_01b05948(void)
 
         MMI_COPY_LQ_A3(p, &sp40);
         MMI_COPY_SQ_A3(p);
-        p->q00.f[0] += func_002B3DB0(50.0f);
-        p->q00.f[1] = *(float *)(s4 + 0xC64) - func_002B3DF8(10.0f) + 30.0f - 50.0f;
-        p->q00.f[2] += func_002B3DB0(50.0f);
-        p->f10 = sp50.f[0] * 0.005f + func_002B3DB0(0.1f);
-        p->f14 = func_002B3DF8(1.0f);
-        p->f18 = sp50.f[2] * 0.005f + func_002B3DB0(0.1f);
-        p->f1C = func_002B3DB0(3.1415927f);
-        p->w20 = 0;
-        p->f24 = 0.01f;
-        p->w28 = 0;
-        p->f2C = 1.0f;
-        p->f3C = (func_002B3DB0(0.2f) + 1.0f) * 0.1f;
-        p->w40 = 0;
-        p->w58 = 98;
-        p->w5C = 0;
-        p->w4C = 98;
-        p->w50 = 0;
-        p->w60 = 0;
+        p->pos[0] += func_002B3DB0(50.0f);
+        p->pos[1] = *(float *)(s4 + 0xC64) - func_002B3DF8(10.0f) + 30.0f - 50.0f;
+        p->pos[2] += func_002B3DB0(50.0f);
+        p->velocity[0] = sp50.f[0] * 0.005f + func_002B3DB0(0.1f);
+        p->velocity[1] = func_002B3DF8(1.0f);
+        p->velocity[2] = sp50.f[2] * 0.005f + func_002B3DB0(0.1f);
+        p->angle = func_002B3DB0(3.1415927f);
+        p->acceleration[0] = 0.0f;
+        p->acceleration[1] = 0.01f;
+        p->acceleration[2] = 0.0f;
+        p->accelerationScale = 1.0f;
+        p->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.1f;
+        p->scaleFactor = 0.0f;
+        p->scaleDuration = 98;
+        p->scaleFrame = 0;
+        p->life = 98;
+        p->colorDuration = 0;
+        p->delay = 0;
 
         p = func_01B0CD08();
         if (p == 0) {
             break;
         }
         tex = func_01B090A8(D_01B0D6B8, 1);
-        func_01B09EE0(p->f30, *tex);
+        func_01B09EE0(&p->animation, *tex);
         func_002DD128(mtx);
         func_002DD318(mtx, mtx, func_002B3DB0(3.1415927f));
         r = func_002B3DB0(100.0f);
@@ -270,24 +243,24 @@ void ovl_09351_01b05948(void)
 
         MMI_COPY_LQ_A3(p, &sp40);
         MMI_COPY_SQ_A3(p);
-        p->q00.f[0] += func_002B3DB0(50.0f);
-        p->q00.f[1] = *(float *)(s4 + 0xC64) - func_002B3DF8(10.0f) + 30.0f - 50.0f;
-        p->q00.f[2] += func_002B3DB0(50.0f);
-        p->f10 = sp50.f[0] * 0.01f + func_002B3DB0(0.3f);
-        p->f14 = func_002B3DB0(0.15f);
-        p->f18 = sp50.f[2] * 0.01f + func_002B3DB0(0.3f);
-        p->f1C = func_002B3DB0(3.1415927f);
-        p->w20 = 0;
-        p->f24 = 0.035f;
-        p->w28 = 0;
-        p->f2C = 1.0f;
-        p->f3C = (func_002B3DB0(0.4f) + 1.0f) * 0.02f;
-        p->w4C = 80;
-        p->w50 = 0;
-        p->w60 = 0;
-        p->b68 = 40;
-        p->b69 = 40;
-        p->b6A = 40;
-        p->f48 = func_002B3DB0(0.62831855f);
+        p->pos[0] += func_002B3DB0(50.0f);
+        p->pos[1] = *(float *)(s4 + 0xC64) - func_002B3DF8(10.0f) + 30.0f - 50.0f;
+        p->pos[2] += func_002B3DB0(50.0f);
+        p->velocity[0] = sp50.f[0] * 0.01f + func_002B3DB0(0.3f);
+        p->velocity[1] = func_002B3DB0(0.15f);
+        p->velocity[2] = sp50.f[2] * 0.01f + func_002B3DB0(0.3f);
+        p->angle = func_002B3DB0(3.1415927f);
+        p->acceleration[0] = 0.0f;
+        p->acceleration[1] = 0.035f;
+        p->acceleration[2] = 0.0f;
+        p->accelerationScale = 1.0f;
+        p->baseScale = (func_002B3DB0(0.4f) + 1.0f) * 0.02f;
+        p->life = 80;
+        p->colorDuration = 0;
+        p->delay = 0;
+        p->endColor.rgba[0] = 40;
+        p->endColor.rgba[1] = 40;
+        p->endColor.rgba[2] = 40;
+        p->angularVelocity = func_002B3DB0(0.62831855f);
     }
 }

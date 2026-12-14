@@ -1,4 +1,4 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -33,30 +33,6 @@ typedef struct S2200Sub {
     s32 s7A4;            /* 0x7A4 */
 } S2200Sub;
 
-typedef struct S2200Part {
-    float v00[4];
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    u8 s30[0xC];
-    float f3C;
-    u8 pad40[0xC];
-    s32 s4C;
-    s32 s50;
-    s32 s54;
-    u8 pad58[8];
-    s32 s60;
-    u8 pad64[3];
-    u8 b67;
-    u8 pad68[3];
-    u8 b6B;
-} S2200Part;
-
 typedef struct S2200Global {
     u8 pad00[0x2B40];
     float vC60[4];       /* 0x2B40 */
@@ -76,7 +52,7 @@ extern void func_002DD270(float (*dst)[4], float (*src)[4], float a0);
 extern void func_002DD318(float (*dst)[4], float (*src)[4], float a0);
 extern void func_002DCE38(float (*dst)[4], float (*a1)[4], float (*a2)[4]);
 extern void func_002DCE08(float *dst, float (*m)[4], float *src);
-extern S2200Part *func_01B09EB8(void);
+extern AnimatedParticleSlot *func_01B09EB8(void);
 extern void func_01B074B0(void *a0, void *a1);
 extern float func_002B3DB0(float a0);
 
@@ -93,6 +69,7 @@ void func_01B02200(void)
     void *tex;
     float floor_y;
     float (*pt)[4];
+    /* DEBT(REG): Keep i in $21 across particle allocation calls. */
     register s32 i __asm__("$21");
 
     func_01B03C68(-1, 0x11, 0, v40);
@@ -140,36 +117,36 @@ void func_01B02200(void)
     v70[3] = 1.0f;
     pt = pts;
     for (i = 0; i < 1; pt++, i++) {
-        S2200Part *p = func_01B09EB8();
+        AnimatedParticleSlot *p = func_01B09EB8();
         if (p == 0) {
             break;
         }
-        func_01B074B0(p->s30, tex);
+        func_01B074B0(&p->animation, tex);
         func_002DD128(m00);
         func_002DD318(m00, m00, func_002B3DB0(3.1415927f));
         v70[2] = func_002B3DB0(10.0f);
         func_002DCE08(v60, m00, v70);
-        COPY_VEC(p->v00, *pt);
-        p->v00[0] += v60[0];
-        p->v00[1] += func_002B3DB0(1.0f);
-        p->v00[2] += v60[2];
-        p->f10 = func_002B3DB0(0.2f);
-        p->f14 = func_002B3DB0(0.1f) + -0.3f;
-        p->f18 = func_002B3DB0(0.2f);
-        p->f1C = func_002B3DB0(3.1415927f);
-        p->f20 = 0.0f;
-        p->f24 = 0.0001f;
-        p->f28 = 0.0f;
-        p->f2C = 1.0f;
-        p->f3C = (func_002B3DB0(0.2f) + 1.0f) * 0.35f;
-        p->s4C = 0x20;
-        p->s50 = 0x10;
-        p->s54 = -0x10;
-        p->b67 = 0x40;
-        p->b6B = 0;
-        p->s60 = 0;
-        if (p->v00[1] > floor_y) {
-            p->v00[1] = floor_y - 1.0f;
+        COPY_VEC(p->pos, *pt);
+        p->pos[0] += v60[0];
+        p->pos[1] += func_002B3DB0(1.0f);
+        p->pos[2] += v60[2];
+        p->velocity[0] = func_002B3DB0(0.2f);
+        p->velocity[1] = func_002B3DB0(0.1f) + -0.3f;
+        p->velocity[2] = func_002B3DB0(0.2f);
+        p->angle = func_002B3DB0(3.1415927f);
+        p->acceleration[0] = 0.0f;
+        p->acceleration[1] = 0.0001f;
+        p->acceleration[2] = 0.0f;
+        p->accelerationScale = 1.0f;
+        p->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.35f;
+        p->life = 0x20;
+        p->colorDuration = 0x10;
+        p->colorFrame = -0x10;
+        p->startColor.rgba[3] = 0x40;
+        p->endColor.rgba[3] = 0;
+        p->delay = 0;
+        if (p->pos[1] > floor_y) {
+            p->pos[1] = floor_y - 1.0f;
         }
     }
 
@@ -197,6 +174,7 @@ void func_01B02200(void)
             sub->v6D0[1] = (vy * -2.0f) / 29.0f;
         }
         {
+            /* DEBT(REG): Keep vz2 in $f0 to preserve the EE register allocation. */
             register float vz2 __asm__("$f0") = v60[2];
             sub->v6D0[2] = (vz2 * -2.0f) / 29.0f;
         }

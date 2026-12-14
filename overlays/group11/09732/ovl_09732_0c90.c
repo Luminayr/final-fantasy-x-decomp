@@ -1,3 +1,4 @@
+#include "animated_particle_slot.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -18,17 +19,6 @@ typedef struct {
     int idx;
 } OvlArg9732;
 
-typedef struct {
-    float pos[4];
-    float vel[4];
-    float acc[4];
-    u8 sub30[0xC];
-    float f3c;
-    u8 pad40[0xC];
-    int f4c;
-    int f50;
-} Particle9732;
-
 extern P8PObj *g_78bc;
 extern SpawnTbl9732 g_4f0[];
 extern u8 g_7818[];
@@ -36,7 +26,7 @@ extern u8 g_res_data[];
 extern int g_510[];
 
 extern void ovl_3bc0(void *, void *, int, int, float, int, int);
-extern Particle9732 *ovl_7308(void);
+extern AnimatedParticleSlot *ovl_7308(void);
 extern void ovl_4f88(void *, void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
@@ -66,26 +56,26 @@ void ovl_09732_0d18(OvlArg9732 *arg)
 void ovl_09732_0d20(void)
 {
     float tmp[4];
-    Particle9732 *p = ovl_7308();
+    AnimatedParticleSlot *p = ovl_7308();
 
     if (p == 0) {
         return;
     }
-    ovl_4f88(p->sub30, func_002B49A0(g_res_data, 9, 0));
+    ovl_4f88(&p->animation, func_002B49A0(g_res_data, 9, 0));
     tmp[0] = func_002B3DB0(2.0f) * 1000.0f;
     tmp[1] = func_002B3DB0(1.0f) * 1000.0f;
     tmp[2] = func_002B3DB0(1.0f) * 1000.0f;
     tmp[3] = 1.0f;
     ovl_1740(-1, g_510[func_002EFD78() % 5], tmp, p);
-    p->vel[0] = func_002B3DB0(5.0f);
-    p->vel[1] = -(func_002B3DF8(5.0f) + 3.0f);
-    p->vel[2] = func_002B3DB0(5.0f);
-    p->vel[3] = func_002B3DB0(3.1415927f);
-    p->acc[0] = p->vel[0] * -func_002B3DB0(0.02f);
-    p->acc[1] = 0.0f;
-    p->acc[2] = p->vel[2] * -func_002B3DB0(0.02f);
-    p->acc[3] = 1.0f;
-    p->f3c = (func_002B3DB0(0.2f) + 1.0f) * 0.2f;
-    p->f4c = -1;
-    p->f50 = 0;
+    p->velocity[0] = func_002B3DB0(5.0f);
+    p->velocity[1] = -(func_002B3DF8(5.0f) + 3.0f);
+    p->velocity[2] = func_002B3DB0(5.0f);
+    p->angle = func_002B3DB0(3.1415927f);
+    p->acceleration[0] = p->velocity[0] * -func_002B3DB0(0.02f);
+    p->acceleration[1] = 0.0f;
+    p->acceleration[2] = p->velocity[2] * -func_002B3DB0(0.02f);
+    p->accelerationScale = 1.0f;
+    p->baseScale = (func_002B3DB0(0.2f) + 1.0f) * 0.2f;
+    p->life = -1;
+    p->colorDuration = 0;
 }

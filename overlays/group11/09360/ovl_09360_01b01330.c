@@ -1,27 +1,12 @@
-#include "common.h"
+#include "animated_particle_slot.h"
 #include "vu0.h"
-
-typedef struct {
-    float pos[4];   /* 0x00 */
-    float vel[4];   /* 0x10 */
-    float acc[4];   /* 0x20 */
-    u8 sub30[0x0C]; /* 0x30 */
-    float f3C;      /* 0x3C */
-    u8 pad40[0x0C];
-    s32 w4C;        /* 0x4C */
-    s32 w50;        /* 0x50 */
-    u8 pad54[0x13];
-    u8 b67;         /* 0x67 */
-    u8 pad68[0x03];
-    u8 b6B;         /* 0x6B */
-} Part1330;
 
 extern u8 D_01B0DBB0[];
 
 extern float func_01B01880(s32);
 extern void func_01B019A8(s32, float *, s32);
 extern void func_01B05690(void *, void *);
-extern Part1330 *func_01B07E00(void);
+extern AnimatedParticleSlot *func_01B07E00(void);
 
 extern void func_002DD128(float *);
 extern void func_002DD318(float *, float *, float);
@@ -38,7 +23,7 @@ void ovl_09360_01b01330(void)
     float base[4];
     float off[4];
     float ang;
-    Part1330 *p;
+    AnimatedParticleSlot *p;
     s32 i;
 
     ang = func_01B01880(-1);
@@ -79,24 +64,24 @@ void ovl_09360_01b01330(void)
         func_002DCE38(&m1[0][0], &m0[0][0], &m1[0][0]);
         func_002DCE08(off, &m1[0][0], off);
         sc = func_002B3DF8(0.02f);
-        func_01B05690(p->sub30, func_002B49A0(D_01B0DBB0, 9, 1));
+        func_01B05690(&p->animation, func_002B49A0(D_01B0DBB0, 9, 1));
         p->pos[0] = base[0] + off[0];
         p->pos[1] = base[1] - 8.0f;
         p->pos[2] = base[2] + off[2];
         p->pos[3] = 1.0f;
-        p->acc[0] = 0.0f;
-        p->acc[1] = -func_002B3DF8(0.02f);
-        p->acc[2] = 0.0f;
-        p->acc[3] = 1.0f;
-        p->vel[0] = off[0] * sc;
-        p->vel[1] = 0.0f;
-        p->vel[2] = off[2] * sc;
-        p->vel[3] = func_002B3DB0(3.14159274f);
+        p->acceleration[0] = 0.0f;
+        p->acceleration[1] = -func_002B3DF8(0.02f);
+        p->acceleration[2] = 0.0f;
+        p->accelerationScale = 1.0f;
+        p->velocity[0] = off[0] * sc;
+        p->velocity[1] = 0.0f;
+        p->velocity[2] = off[2] * sc;
+        p->angle = func_002B3DB0(3.14159274f);
         f = func_002B3DF8(0.5f) + 1.0f;
-        p->b67 = 96;
-        p->b6B = 0;
-        p->w4C = 32;
-        p->w50 = 32;
-        p->f3C = f * 0.5f;
+        p->startColor.rgba[3] = 96;
+        p->endColor.rgba[3] = 0;
+        p->life = 32;
+        p->colorDuration = 32;
+        p->baseScale = f * 0.5f;
     }
 }
