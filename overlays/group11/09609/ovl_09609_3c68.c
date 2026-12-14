@@ -1,11 +1,10 @@
+#include "scene.h"
 #include "animated_particle_slot.h"
 
 extern s32 D_00307F2C;
-extern u8 D_01B0DEB0;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
-extern ShapeAnimation **func_01B0A4A8(void *, s32);
 extern void func_01B0B458(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0D948(void);
 

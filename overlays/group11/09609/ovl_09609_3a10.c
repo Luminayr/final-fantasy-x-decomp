@@ -1,13 +1,12 @@
+#include "scene.h"
 #include "animated_particle_slot.h"
 
 extern u32 D_00307F2C;
-extern u8 D_01B0DEB0[];
 extern u8 D_01B17DF0[];
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void *func_002B49A0(void *, s32, s32);
-extern ShapeAnimation **func_01B0A4A8(void *, s32);
 extern void func_01B0B458(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0D948(void);
 
@@ -44,7 +43,7 @@ void func_01B03A10(float *pos) {
         if (p == 0) {
             return;
         }
-        tex = *func_01B0A4A8(D_01B0DEB0, 6);
+        tex = *func_01B0A4A8(&D_01B0DEB0, 6);
         func_01B0B458(&p->animation, tex);
         p->pos[0] = pos[0] + func_002B3DB0(2.0f);
         p->pos[1] = pos[1];

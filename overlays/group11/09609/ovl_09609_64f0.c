@@ -1,32 +1,13 @@
-#include "p9_vm.h"
-#include "common.h"
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8[0x20];
-} Unk64F0Slot;
-
-typedef struct {
-    u8 pad0[0xEC04];
-    Unk64F0Slot unkEC04[4];
-    Unk64F0Slot *unkECA4;
-    s32 unkECA8;
-    s32 unkECAC;
-    s32 unkECB0;
-    s32 unkECB4;
-} Unk64F0Work;
+#include "scene.h"
 
 extern P9Word D_01B00B10;
 extern P9Word *D_01B00F58[];
 extern s32 D_01B0104C;
 extern void *D_01B01254;
 extern void *D_01B0DEA8;
-extern u8 D_01B0DEB0;
 extern void *D_01B0DEF4;
 extern P9Vm D_01B0DEF8;
 extern u8 D_01B0DF58;
-extern Unk64F0Work *D_01B0DF78;
 extern void *D_01B0DF84;
 
 extern void func_001CDDD8(void *);
@@ -36,7 +17,6 @@ extern void func_01B06980(void);
 extern void func_01B06A18(void);
 extern s32 func_01B073A8(s32);
 extern void func_01B09098(void *);
-extern void func_01B09C38(void *);
 extern s32 func_01B09FF8(void *, void *);
 extern void func_01B0AA00(void);
 extern void func_01B0B418(void);
@@ -45,40 +25,40 @@ extern s32 func_01B0D640(P9Vm *);
 
 void func_01B06720(void);
 
-void func_01B064F0(void *arg0) {
-    Unk64F0Work *work = D_01B0DF78;
+void func_01B064F0(P8Task *arg0) {
+    FlightScene *work = D_01B0DF78;
 
     func_01B0B418();
     D_01B01254 = D_01B0DF84;
 
-    switch (work->unkECB0) {
+    switch (work->state) {
     case 0:
         func_01B0D620(&D_01B0DEF8, &D_01B00B10);
-        work->unkECB0 = 1;
+        work->state = 1;
         break;
     case 1:
         func_01B0AA00();
         if (func_01B0D640(&D_01B0DEF8) == 1) {
             func_001E4640(func_01B073A8(-1));
             func_01B06720();
-            work->unkECB0 = 2;
+            work->state = 2;
         }
         break;
     case 2: {
-        Unk64F0Slot *slot = &work->unkEC04[work->unkECAC];
-        work->unkECA4 = slot;
-        func_01B0D620(&D_01B0DEF8, D_01B00F58[slot->unk0]);
-        work->unkECB0 = 3;
-        work->unkECAC++;
+        FlightSlot *slot = &work->slots[work->next];
+        work->current = slot;
+        func_01B0D620(&D_01B0DEF8, D_01B00F58[slot->scriptIndex]);
+        work->state = 3;
+        work->next++;
     }
     case 3:
         if (func_01B0D640(&D_01B0DEF8) == 1) {
-            if (work->unkECAC >= work->unkECA8) {
-                work->unkECB4 = 1;
+            if (work->next >= work->count) {
+                work->done = 1;
                 func_01B06980();
                 func_01B09C38(arg0);
             } else {
-                work->unkECB0 = 2;
+                work->state = 2;
             }
         }
         break;
@@ -88,10 +68,10 @@ void func_01B064F0(void *arg0) {
 }
 
 void func_01B066A8(void) {
-    Unk64F0Work *work = D_01B0DF78;
+    FlightScene *work = D_01B0DF78;
 
     if (func_01B09FF8(&D_01B0DEB0, D_01B0DEF4) == 1) {
-        if (work->unkECB4 == 1) {
+        if (work->done == 1) {
             func_01B06A18();
             func_001CDDD8(D_01B0DEA8);
         }
@@ -101,8 +81,8 @@ void func_01B066A8(void) {
 void func_01B06720(void) {
     s32 cnt;
     s32 id;
-    Unk64F0Work *work = D_01B0DF78;
-    Unk64F0Slot *slot = work->unkEC04;
+    FlightScene *work = D_01B0DF78;
+    FlightSlot *slot = work->slots;
     s32 n = D_01B0104C;
     s32 total = 0;
     s32 i;
@@ -111,13 +91,13 @@ void func_01B06720(void) {
         u8 *arr = func_001E4680(D_01B0DEA8, &cnt, i, &id);
         if (id != 0) {
             s32 j;
-            slot->unk0 = id;
-            slot->unk4 = cnt;
+            slot->scriptIndex = id;
+            slot->count = cnt;
             for (j = 0; j < cnt; j++) {
                 s32 k;
                 for (k = 0; k < n; k++) {
                     if (arr[j] == func_01B073A8(k)) {
-                        slot->unk8[j] = k;
+                        slot->targets[j] = k;
                         break;
                     }
                 }
@@ -126,5 +106,5 @@ void func_01B06720(void) {
             slot++;
         }
     }
-    work->unkECA8 = total;
+    work->count = total;
 }

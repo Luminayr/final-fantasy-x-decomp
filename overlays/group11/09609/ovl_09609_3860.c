@@ -1,29 +1,20 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad0[0x80];
-    u8 unk80[0x10];
-    u8 unk90[0x10];
-    u8 unkA0[0x10];
-    u8 padB0[0x20];
-    u8 unkD0[0x10];
-} Unk3860Obj;
+#include "scene.h"
 
 struct Chr;
 extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern float func_00110AF0(struct Chr *chr);
 extern void func_002DD998(void *, void *, float);
-extern s32 func_01B06880(void);
+extern struct Chr *func_01B06880(void);
 extern void func_01B069A8(void *);
 
-void func_01B03860(Unk3860Obj *obj) {
-    s32 id = func_01B06880();
+void func_01B03860(P8PObj *obj) {
+    struct Chr *chr = func_01B06880();
     float sc;
 
-    func_001072F8((struct Chr *)id, 0, obj->unk80);
-    sc = 1000.0f / func_00110AF0((struct Chr *)id);
-    func_002DD998(obj->unk80, obj->unk80, sc);
-    func_002DD998(obj->unk90, obj->unk90, sc);
-    func_002DD998(obj->unkA0, obj->unkA0, sc);
-    func_01B069A8(obj->unkD0);
+    func_001072F8(chr, 0, obj->basis.matrix[0]);
+    sc = 1000.0f / func_00110AF0(chr);
+    func_002DD998(obj->basis.matrix[0], obj->basis.matrix[0], sc);
+    func_002DD998(obj->basis.matrix[1], obj->basis.matrix[1], sc);
+    func_002DD998(obj->basis.matrix[2], obj->basis.matrix[2], sc);
+    func_01B069A8(obj->trans.f);
 }

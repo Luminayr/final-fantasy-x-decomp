@@ -1,0 +1,42 @@
+#ifndef OVL_09609_SCENE_H
+#define OVL_09609_SCENE_H
+
+#include "trail_flight.h"
+#include "p9_vm.h"
+
+typedef struct {
+    s32 scriptIndex, count;
+    u8 targets[32];
+} FlightSlot;
+
+typedef struct {
+    BounceFlight items[4];
+    int count, completed, finished;
+} FinalVolley;
+
+/* Like TrailScene through yaw, followed by a script queue in this variant. */
+typedef struct {
+    P8PObj objects[40];
+    P8Vec origin;             /* 0x2F80 */
+    TrailFlash flash;         /* 0x2F90 */
+    TrailGroup group;         /* 0x30B0 */
+    TrailVolley volley;       /* 0x5C30 */
+    BounceGroup bounce;       /* 0x8550 */
+    FinalVolley burst;        /* 0xD770 */
+    float yaw;                /* 0xEC00 */
+    FlightSlot slots[4];
+    FlightSlot *current;
+    s32 count, next, state, done;
+} FlightScene;
+
+extern FlightScene *D_01B0DF78;
+extern P8PppMgr D_01B0DEB0;
+extern P8Task *func_01B09BB8(P8TaskFn);
+extern void func_01B09C38(P8Task *);
+extern void func_01B09D80(P8Task *);
+extern P8PObj *func_01B09F18(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
+extern int func_01B0A388(P8PppMgr *, P8PObj *);
+
+extern ShapeAnimation **func_01B0A4A8(P8PppMgr *, s32);
+
+#endif
