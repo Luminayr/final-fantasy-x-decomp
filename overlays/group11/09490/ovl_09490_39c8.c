@@ -1,12 +1,10 @@
-#include "common.h"
+#include "trail_scene.h"
 
-extern u8 *D_01B0B398;
+void func_01B039C8(TrailCommand *arg0) {
+    TrailBurst *p = &D_01B0B398->burst;
 
-void func_01B039C8(u8 *arg0) {
-    u8 *p = D_01B0B398 + 0xD770;
-
-    if (*(s32 *)(p + 0x1480) == *(s32 *)(p + 0x1484)) {
-        *(s32 *)(p + 0x1488) = 1;
-        arg0[0x56] = 1;
+    if (p->count == p->completed) {
+        p->finished = 1;
+        arg0->finished = 1;
     }
 }

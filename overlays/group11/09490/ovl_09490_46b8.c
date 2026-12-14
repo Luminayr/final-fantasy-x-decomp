@@ -1,7 +1,5 @@
-#include "common.h"
-
-extern u8 *D_01B0B398;
+#include "trail_scene.h"
 
 void func_01B046B8(void) {
-    *(s32 *)(D_01B0B398 + 0xD758) = 1;
+    D_01B0B398->bounce.mode = 1;
 }

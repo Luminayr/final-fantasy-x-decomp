@@ -24,12 +24,52 @@ typedef struct {
 } TrailGroup;
 
 typedef struct {
+    TrailFlight items[8];
+    P8PObj *source;
+    int mode, count, completed, finished;
+} TrailVolley;
+
+typedef struct {
+    P8PObj moving, impact;
+    P9Vec position;
+    union {
+        P9Vec destination;
+        P9Vec rebound;
+    } motion;
+    P9Vec angles, angularVelocity, velocity, direction;
+    u8 pad2C0[0x250];
+    int remaining, duration, target, unk51C;
+} BounceFlight;
+
+typedef struct {
+    BounceFlight items[16];
+    int delay, next, mode, count, completed, finished, unk5218;
+} BounceGroup;
+
+typedef struct {
+    TrailFlight items[4];
+    int count, completed, finished;
+} TrailBurst;
+
+typedef struct {
+    u8 pad00[0x80];
+    ShapeColor startColor, endColor;
+    int unk88;
+    u8 pad8C[0xC];
+    u8 unk98, unk99;
+    u8 pad9A[0x86];
+} TrailFlash;
+
+typedef struct {
     P8PObj objects[40];
     P8Vec origin;             /* 0x2F80 */
-    u8 pad2F90[0x120];
+    TrailFlash flash;         /* 0x2F90 */
     TrailGroup group;         /* 0x30B0 */
-    u8 pad5C30[0xEC00 - 0x5C30];
-    float yaw;
+    TrailVolley volley;       /* 0x5C30 */
+    BounceGroup bounce;       /* 0x8550 */
+    TrailBurst burst;         /* 0xD770 */
+    float yaw;                /* 0xEC00 */
+    int sequenceIndex, sequenceState, sequenceDone;
 } TrailScene;
 
 #endif
