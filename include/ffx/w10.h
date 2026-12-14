@@ -19,13 +19,6 @@ typedef struct W10AnimHdr {
     u8 data[1];
 } W10AnimHdr;
 
-/* DEBT(NAME): 32-byte sound voice entry; the first word is also accessed by halfword. */
-typedef struct W10SoundVoice {
-    union { u32 word; u16 half[2]; } header;
-    u8 pad4[0x1B];
-    u8 active;
-} W10SoundVoice;
-
 /* DEBT(NAME): packed resource and 32-byte entry views from func_002B7388. */
 typedef struct W10PackedResource {
     u8 pad0[0x14];

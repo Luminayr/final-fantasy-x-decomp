@@ -27,20 +27,6 @@ typedef struct {
     } pC;
 } Oef2Ent6;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 w10;
-    u32 p14;
-    u8 pad18[8];
-} Oef2Ent2;
-
-typedef struct {
-    u8 pad0[2];
-    u16 h2;
-    u32 p4;
-    u8 pad8[8];
-} Oef2Ent3;
-
 void op_oef2_set(void *a, void *b)
 {
     Oef2Hdr *dst = a;
@@ -48,8 +34,8 @@ void op_oef2_set(void *a, void *b)
     s32 i;
     u32 *sp;
     u32 *dp;
-    Oef2Ent2 *e2;
-    Oef2Ent3 *e3;
+    Oef2Texture *e2;
+    Oef2Clut *e3;
 
     if (((u32)src & 0xF) != 0) {
         func_00120108(D_00575C50);
@@ -71,20 +57,20 @@ void op_oef2_set(void *a, void *b)
     }
     if (src->cnt[2] != 0) {
         sp = (u32 *)(src->off[2] + (u32)src);
-        e2 = (Oef2Ent2 *)(dst->off[2] + (u32)dst);
+        e2 = (Oef2Texture *)(dst->off[2] + (u32)dst);
         for (i = 0; i < src->cnt[2]; i++, e2++) {
             if (*sp != 0) {
-                e2->p14 = *sp + (u32)src;
+                e2->data = *sp + (u32)src;
             }
             sp++;
         }
     }
     if (src->cnt[3] != 0) {
         sp = (u32 *)(src->off[3] + (u32)src);
-        e3 = (Oef2Ent3 *)(dst->off[3] + (u32)dst);
+        e3 = (Oef2Clut *)(dst->off[3] + (u32)dst);
         for (i = 0; i < src->cnt[3]; i++, e3++) {
             if (*sp != 0) {
-                e3->p4 = *sp + (u32)src;
+                e3->data = *sp + (u32)src;
             }
             sp++;
         }
@@ -182,15 +168,15 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
 
     switch (b) {
     case 2: {
-        Oef2Ent2 *p = (Oef2Ent2 *)(base->off[2] + (u32)base) + idx;
-        if (p->w10 != 0) {
+        Oef2Texture *p = (Oef2Texture *)(base->off[2] + (u32)base) + idx;
+        if (p->size != 0) {
             return p;
         }
         return 0;
     }
     case 3: {
-        Oef2Ent3 *p = (Oef2Ent3 *)(base->off[3] + (u32)base) + idx;
-        if (p->h2 != 0) {
+        Oef2Clut *p = (Oef2Clut *)(base->off[3] + (u32)base) + idx;
+        if (p->size16 != 0) {
             return p;
         }
         return 0;
@@ -222,19 +208,19 @@ int func_002B4A58(Oef2Hdr *base, int kind)
 
     switch (kind) {
     case 2: {
-        Oef2Ent2 *p = (Oef2Ent2 *)(base->off[2] + (u32)base);
+        Oef2Texture *p = (Oef2Texture *)(base->off[2] + (u32)base);
         for (i = 0; i < base->cnt[2]; i++, p++) {
-            if (p->w10 != 0) {
-                return p->p14;
+            if (p->size != 0) {
+                return p->data;
             }
         }
         break;
     }
     case 3: {
-        Oef2Ent3 *p = (Oef2Ent3 *)(base->off[3] + (u32)base);
+        Oef2Clut *p = (Oef2Clut *)(base->off[3] + (u32)base);
         for (i = 0; i < base->cnt[3]; i++, p++) {
-            if (p->h2 != 0) {
-                return p->p4;
+            if (p->size16 != 0) {
+                return p->data;
             }
         }
         break;
@@ -366,8 +352,8 @@ void func_002B4D78(Oef2Hdr *old_base, Oef2Hdr *new_base)
     s32 diff = (u32)new_base - (u32)old_base;
     s32 i;
     u32 *sp;
-    Oef2Ent2 *e2;
-    Oef2Ent3 *e3;
+    Oef2Texture *e2;
+    Oef2Clut *e3;
 
     if (hdr->cnt[0] == 0) {
         return;
@@ -382,19 +368,19 @@ void func_002B4D78(Oef2Hdr *old_base, Oef2Hdr *new_base)
     }
     if (hdr->cnt[2] != 0) {
         sp = (u32 *)(new_base->off[2] + (u32)new_base);
-        e2 = (Oef2Ent2 *)sp;
+        e2 = (Oef2Texture *)sp;
         for (i = 0; i < hdr->cnt[2]; i++, e2++) {
             if (*sp++ != 0) {
-                e2->p14 += diff;
+                e2->data += diff;
             }
         }
     }
     if (hdr->cnt[3] != 0) {
         sp = (u32 *)(new_base->off[3] + (u32)new_base);
-        e3 = (Oef2Ent3 *)sp;
+        e3 = (Oef2Clut *)sp;
         for (i = 0; i < hdr->cnt[3]; i++, e3++) {
             if (*sp++ != 0) {
-                e3->p4 += diff;
+                e3->data += diff;
             }
         }
     }

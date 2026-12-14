@@ -10,6 +10,35 @@ typedef struct Oef2Hdr {
     u16 cnt[16];
 } __attribute__((aligned(8))) Oef2Hdr;
 
+/* Tables 2 and 3 hold inline descriptors. Relocation fills their data addresses. */
+typedef struct {
+    union { u32 word; u16 halfwords[2]; } header;
+    u8 pad04[4];
+    u8 x;
+    u8 y;
+    u8 bufferWidth;
+    u8 b0B;
+    u16 width;
+    u16 height;
+    s32 size;
+    u32 data;
+    u8 format;
+    u8 pad19[6];
+    s8 relocated;
+} Oef2Texture;
+
+typedef struct {
+    u16 address;
+    u16 size16;
+    u32 data;
+    u8 b8;
+    u8 b9;
+    u8 pad0A[5];
+    s8 relocated;
+} Oef2Clut;
+
+int func_002CF880(Oef2Texture *tex, int value);
+int func_002CF8D0(Oef2Clut *clut, int value);
 void *op_oef2_a_get(Oef2Hdr *base, int kind, int index);
 
 #endif

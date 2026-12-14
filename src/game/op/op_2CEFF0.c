@@ -252,20 +252,6 @@ void func_002CF388(int addr, int n_, int tbp_, int flag)
 #undef ORD
 
 
-typedef struct Oef2TexLoad {
-    u16 h0;
-    u8 pad2[6];
-    u8 b8;
-    u8 b9;
-    u8 bA;
-    u8 bB;
-    u16 hC;
-    u16 hE;
-    u8 pad10[4];
-    int w14;
-    u8 b18;
-} Oef2TexLoad;
-
 extern char D_00575F40[];
 extern char D_00575F68[];
 extern char D_00575F78[];
@@ -277,7 +263,7 @@ void func_002EA328(int) __attribute__((noreturn));
 
 void op_oef2_texture_load(void *p, int flag)
 {
-    Oef2TexLoad *t = p;
+    Oef2Texture *t = p;
     u_long128 li[6];
     /* the declaration order of these locals (and of src/dbp below) decides register and spill-slot numbering */
     int x;
@@ -287,7 +273,7 @@ void op_oef2_texture_load(void *p, int flag)
     int bw;
     int w;
 
-    if (t->w14 == 0) {
+    if (t->data == 0) {
         /* debug register dump to the scratchpad (one instruction per macro) */
         u32 *dump = (u32 *)0x70003F00;
         MIPS_SW_REG(0, 0x0, dump);
@@ -332,17 +318,17 @@ void op_oef2_texture_load(void *p, int flag)
         func_002B4198(0x70003F00, (s32)D_00575FA8);
         func_002EA328(1);
     }
-    w = t->hC;
-    h = t->hE;
-    tbp = t->h0 & 0x3FFF;
-    bw = t->bA << 4;
-    x = t->b8;
-    y = t->b9;
+    w = t->width;
+    h = t->height;
+    tbp = t->header.halfwords[0] & 0x3FFF;
+    bw = t->bufferWidth << 4;
+    x = t->x;
+    y = t->y;
     if (w * h <= 0x3FFFF) {
-        func_002DA928(li, tbp, bw / 64, t->b18, x << 4, y << 4, (s16)w, (s16)h);
+        func_002DA928(li, tbp, bw / 64, t->format, x << 4, y << 4, (s16)w, (s16)h);
         func_002F8660(0);
         func_002DA610(0, 0);
-        func_002DAC50(li, t->w14);
+        func_002DAC50(li, t->data);
     } else {
         int src;
         u16 dbp;
@@ -352,7 +338,7 @@ void op_oef2_texture_load(void *p, int flag)
         int lines;
 
         dbp = tbp;
-        src = t->w14;
+        src = t->data;
         ww = w;
 
         for (i = 0; i < h; i = next) {
@@ -361,7 +347,7 @@ void op_oef2_texture_load(void *p, int flag)
             if (h >= next) {
                 lines = 0x100;
             }
-            func_002DA928(li, (s16)dbp, bw / 64, t->b18, (u32)(x << 20) >> 16, 0, (s16)w, (s16)lines);
+            func_002DA928(li, (s16)dbp, bw / 64, t->format, (u32)(x << 20) >> 16, 0, (s16)w, (s16)lines);
             func_002F8660(0);
             func_002DA610(0, 0);
             func_002DAC50(li, src);
@@ -377,72 +363,62 @@ void op_oef2_texture_load(void *p, int flag)
 }
 
 
-typedef struct Oef2Clut {
-    u16 h0;
-    u16 h2;
-    int w4;
-    u8 b8;
-    u8 b9;
-} Oef2Clut;
-
 extern char D_00575FB0[];
 void func_002EA328(int) __attribute__((noreturn));
 void func_002CF388(int, int, int, int);
 
 void op_oef2_clut_load(Oef2Clut *p, int a)
 {
-    if (p->w4 == 0) {
+    if (p->data == 0) {
         func_00120108(D_00575FB0);
         func_002EA328(1);
     }
-    func_002CF388(p->w4, p->b9, p->h0, a);
+    func_002CF388(p->data, p->b9, p->address, a);
 }
 
-int func_002CF850(W10SoundVoice *voice, int value)
+int func_002CF850(Oef2Texture *tex, int value)
 {
     u32 word;
     int previous;
-    word = voice->header.word;
-    previous = voice->header.half[0] & 0x3FFF;
-    voice->active = 1;
-    voice->header.word = (word & 0xFFFFC000) | (value & 0x3FFF);
+    word = tex->header.word;
+    previous = tex->header.halfwords[0] & 0x3FFF;
+    tex->relocated = 1;
+    tex->header.word = (word & 0xFFFFC000) | (value & 0x3FFF);
     return previous;
 }
 
-int func_002CF880(W10SoundVoice *voice, int value)
+int func_002CF880(Oef2Texture *tex, int value)
 {
-    int v = (value & 0x3FFF) + (voice->header.half[0] & 0xFC);
+    int v = (value & 0x3FFF) + (tex->header.halfwords[0] & 0xFC);
 
-    voice->active = 1;
-    voice->header.word = (voice->header.word & 0xFFFFC000) | v;
+    tex->relocated = 1;
+    tex->header.word = (tex->header.word & 0xFFFFC000) | v;
     return v;
 }
 
-/* DEBT(CAST) */
-u16 func_002CF8B8(void *arg0, s32 arg1) {
-    u16 temp_2;
-
-    temp_2 = (*(u16 *)((u8 *)(arg0) + (0)));
-    (*(u16 *)((u8 *)(arg0) + (0))) = (u16) (arg1 & 0x3FFF);
-    (*(s8 *)((u8 *)(arg0) + (0xF))) = 1;
-    return temp_2;
+u16 func_002CF8B8(Oef2Clut *clut, s32 value)
+{
+    u16 previous = clut->address;
+    clut->address = value & 0x3FFF;
+    clut->relocated = 1;
+    return previous;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-s32 func_002CF8D0(void *arg0, s32 arg1) {
-    s32 _ret_v0;
+s32 func_002CF8D0(Oef2Clut *clut, s32 arg1)
+{
+    s32 result;
     /* DEBT(REG): Keep the halfword in a1 while preparing the return value. */
-    register u16 temp_5 __asm__("$5");
+    register u16 address __asm__("$5");
 
-    /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
+    /* DEBT(ORDER): Keep the flag store ahead of the header halfword update. */
     __asm__ volatile("" : : : "memory");
-    (*(s8 *)((u8 *)(arg0) + (0xF))) = 1;
-    temp_5 = (arg1 & 0x3FFF) + ((*(u16 *)((u8 *)(arg0) + (0))) & 0x3C);
-    _ret_v0 = temp_5;
-    /* DEBT(ORDER): Keep _ret_v0 live here to preserve the original instruction order. */
-    __asm__ volatile("" : "+r"(_ret_v0));
-    (*(u16 *)((u8 *)(arg0) + (0))) = temp_5;
-    return _ret_v0;
+    clut->relocated = 1;
+    address = (arg1 & 0x3FFF) + (clut->address & 0x3C);
+    result = address;
+    /* DEBT(ORDER): Keep result live here to preserve the original instruction order. */
+    __asm__ volatile("" : "+r"(result));
+    clut->address = address;
+    return result;
 }
 
 INCLUDE_HASM("game/op/op_2CEFF0", func_002CF8F8);
@@ -550,11 +526,11 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     __asm__ volatile("" : : "r"(x));
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
-    /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
+    /* DEBT(ORDER): Store the mask before the two coordinates. */
     __asm__ volatile("");
     *(int *)(pkt + 0xB0) = x;
     *(int *)(pkt + 0xB4) = y;
-    /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
+    /* DEBT(ORDER): Write the coordinates before expanding the vector constant. */
     __asm__ volatile("");
     one = 0x3F800000;
     MMI_OP3V("pextlw", one, one, one);
@@ -593,7 +569,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         c = env->test.quad; OPQ(c);
         *(int *)(pkt + 0xD4) = y;
         *(u_long128 *)(pkt + 0x110) = c;
-        /* DEBT(ORDER): Preserve the boundary between the preceding and following stores. */
+        /* DEBT(ORDER): Write TEST before the mask at offset 0xD8. */
         __asm__ volatile("");
         *(u64 *)(pkt + 0xD8) = km;
         c = env->tex1.quad; OPQ(c);
@@ -807,20 +783,13 @@ int func_002CFE38(void *arg0, int mask, int kind)
     return dst;
 }
 
-typedef struct Oef2Tex {
-    u32 w0;
-    u8 pad4[0xC];
-    int w10;
-    int w14;
-} Oef2Tex;
-
 void op_oef2_texture_load(void *p, int a);
 
 int func_002D0180(void *p, int mask);
 int func_002D0238(void *p, int mask);
 
 typedef struct EvQueueTyped {
-    Oef2Tex *a[64];
+    Oef2Texture *a[64];
     Oef2Clut *b[64];
     u32 c[64];
     u16 h300;
@@ -829,7 +798,7 @@ typedef struct EvQueueTyped {
 
 int func_002D0180(void *arg0, int mask)
 {
-    Oef2Tex *p = (Oef2Tex *)arg0;
+    Oef2Texture *p = (Oef2Texture *)arg0;
     EvQueueTyped *q;
     u16 cnt;
     int idx;
@@ -838,10 +807,10 @@ int func_002D0180(void *arg0, int mask)
     if (p == 0) {
         return -1;
     }
-    if (p->w14 == 0) {
+    if (p->data == 0) {
         return -1;
     }
-    tbp = p->w0 & 0x3FFF;
+    tbp = p->header.word & 0x3FFF;
     if (tbp < 0x3800 || tbp >= 0x3C00) {
         if (D_00703FF6 != 0) {
             if (func_002CFE38(p, mask, 0) >= 0) {
@@ -874,10 +843,10 @@ int func_002D0238(void *arg0, int mask)
     if (p == 0) {
         return -1;
     }
-    if (p->w4 == 0) {
+    if (p->data == 0) {
         return -1;
     }
-    if ((u16)(p->h0 - 0x3800) >= 0x400) {
+    if ((u16)(p->address - 0x3800) >= 0x400) {
         if (D_00703FF6 != 0) {
             if (func_002CFE38(p, mask, 1) >= 0) {
                 goto ok;
@@ -936,21 +905,21 @@ void func_002D0408(void)
         base = q->h300;
         for (i = 0; i < q->h302;) {
             u16 idx = (base + i) % 64;
-            Oef2Tex *tex = q->a[idx];
+            Oef2Texture *tex = q->a[idx];
             Oef2Clut *clut;
 
             if (tex != 0) {
                 op_oef2_texture_load(tex, 1);
                 q->a[idx] = 0;
                 q->c[idx] = 0;
-                total += tex->w10;
+                total += tex->size;
             }
             clut = q->b[idx];
             if (clut != 0) {
                 op_oef2_clut_load(clut, 1);
                 q->b[idx] = 0;
                 q->c[idx] = 0;
-                total += clut->h2 * 16;
+                total += clut->size16 * 16;
             }
             i++;
             if (total > 0xFFFFF) {

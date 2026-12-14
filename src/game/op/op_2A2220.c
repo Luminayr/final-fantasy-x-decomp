@@ -5,6 +5,7 @@
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q7.h"
+#include "ffx/oef2.h"
 #include "ffx/w10.h"
 #include "ffx/t6.h"
 #include "ffx/v6.h"
@@ -18,9 +19,11 @@ float _op2_Ch_DrawGetModelAlpha(Chr *, s32) __asm__("Ch_DrawGetModelAlpha");
 
 #define OP_CLAMP_RGBA(out, base, off) \
     { \
+        /* DEBT(REG): Load the clamp limit into v0 for the VU control register transfer. */ \
         register u32 _c255 __asm__("$2"); \
         VU0_LQC2(31, off, base); \
         _c255 = 0x437F0000U; \
+        /* DEBT(ORDER): Keep _c255 live here to preserve instruction scheduling. */ \
         __asm__ volatile("" : "+r"(_c255)); \
         VU0_CTC2_NI(21, _c255); \
         VU0_OP("vsub.xyzw $vf30, $vf0, $vf0"); \
@@ -34,10 +37,15 @@ float _op2_Ch_DrawGetModelAlpha(Chr *, s32) __asm__("Ch_DrawGetModelAlpha");
 
 s16 *func_002A2220(ScriptThread *th, s16 *pc)
 {
+    /* DEBT(REG): Preserve the script slot in s2 across character calls. */
     register ScriptSub *sub __asm__("$18") = th->sub;
+    /* DEBT(REG): Reuse v0 for the overlay address limit. */
     register u32 lim __asm__("$2") = 0x01AFFFFFU;
+    /* DEBT(REG): Keep the opcode flags in t0 across dispatch. */
     register u16 flags __asm__("$8") = th->flags;
+    /* DEBT(REG): Retain the address comparison in t1 until the shared color path. */
     register u32 is_hi __asm__("$9") = (u32)sub > lim;
+    /* DEBT(REG): Use a0 for the character table lookup. */
     register Chr **hd __asm__("$4") = owu_chr_hd;
     Chr *chr = hd[sub->b18];
     s32 a1;
@@ -46,36 +54,44 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     switch (flags & 0xF000) {
     case 0x0000:
         {
+            /* DEBT(REG): Reuse v0 for the flag test before selecting the color path. */
             register u32 b800 __asm__("$2") = flags & 0x800;
             if (b800 == 0 && !is_hi) {
                 goto set_rgb10;
             }
         }
         {
+            /* DEBT(REG): Pack the color in a3 before passing it to the character helper. */
             register u32 rgba __asm__("$7");
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             pc += 1;
-            func_002A2558(chr, rgba, *(s8 *)((u8 *)th + 0x21E));
+            func_002A2558(chr, rgba, th->b21E);
         }
         break;
     case 0x3000:
         {
             u32 rgba;
+            /* DEBT(REG): Reuse v0 for the character status index. */
             register s32 idx __asm__("$2") = opus_get_chr_status_index(chr, 0, 0);
+            /* DEBT(REG): Reuse a0 for the status entry after the index lookup. */
             register u8 *st __asm__("$4") = (u8 *)owu_chr_status;
             idx <<= 5;
             st = (u8 *)((u32)idx + (u32)st);
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             *(u32 *)(st + 0x18) = rgba;
+            /* DEBT(ORDER): Store the packed color before reloading the thread flag. */
             __asm__ volatile("" ::: "memory");
-            a1 = *(s8 *)((u8 *)th + 0x21E);
+            a1 = th->b21E;
             goto call_rgb_set;
         }
     set_rgb10:
         {
             u32 rgba;
+            /* DEBT(REG): Reuse v0 for the character status index. */
             register s32 idx __asm__("$2");
+            /* DEBT(REG): Reuse a0 for the status entry after the index lookup. */
             register u8 *st __asm__("$4");
+            /* DEBT(ORDER): Keep is_hi live here to preserve instruction scheduling. */
             __asm__("" : "+r"(is_hi));
             idx = opus_get_chr_status_index(chr, 0, 0);
             st = (u8 *)owu_chr_status;
@@ -83,7 +99,7 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
             st = (u8 *)((u32)idx + (u32)st);
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             *(u32 *)(st + 0x10) = rgba;
-            a1 = *(s8 *)((u8 *)th + 0x21E);
+            a1 = th->b21E;
         }
     call_rgb_set:
         opus_chara_status_rgb_set(chr, a1);
@@ -91,7 +107,9 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         break;
     case 0x5000:
         {
+            /* DEBT(REG): Load the first bytecode offset in v0 before resolving its address. */
             register s32 o1 __asm__("$2") = pc[1];
+            /* DEBT(REG): Retain the second bytecode offset in v1 while resolving the first. */
             register s32 o2 __asm__("$3") = pc[2];
             float *p1 = (float *)((u8 *)sub + o1);
             float *p2;
@@ -107,9 +125,12 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     case 0x2000:
         {
             s32 o2 = pc[2];
+            /* DEBT(REG): Reuse v0 for the second operand address. */
             register float *p2 __asm__("$2") = (float *)((u8 *)sub + o2);
+            /* DEBT(ORDER): Keep p2 live here to preserve instruction scheduling. */
             __asm__("" : "+r"(p2));
             f = *p2;
+            /* DEBT(ORDER): Keep pc, f live here to preserve instruction scheduling. */
             __asm__("" : "+r"(pc) : "f"(f));
             a1 = pc[1];
         }
@@ -128,19 +149,20 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
         {
             u32 rgba;
             _op2_Ch_DrawCalcShade(chr, (float *)th, (float *)((u8 *)th + 4), (float *)((u8 *)th + 8));
-            *(float *)((u8 *)th + 0x0C) = _op2_Ch_DrawGetModelAlpha(chr, 0);
+            th->result.v00[3] = _op2_Ch_DrawGetModelAlpha(chr, 0);
             func_002B5978((float *)th, (float *)th, 256.0f);
             OP_CLAMP_RGBA(rgba, th, 0);
-            *(u32 *)((u8 *)sub + 0xC8) = rgba;
+            sub->data.draw.color.word = rgba;
             pc += 1;
         }
         break;
     case 0x6000:
         {
+            /* DEBT(REG): Pack the color in a3 before passing it to the character helper. */
             register u32 rgba __asm__("$7");
             OP_CLAMP_RGBA(rgba, sub, 0x40);
             pc += 1;
-            func_002A26B0(chr, rgba, *(s8 *)((u8 *)th + 0x21E));
+            func_002A26B0(chr, rgba, th->b21E);
         }
         break;
     }
@@ -151,10 +173,12 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
 void func_002A2558(Chr *a0, int a1, s32 a2)
 {
     float vec[0x100];
+    /* DEBT(REG): Keep the vector in s0 across status calls. */
     register float *vp __asm__("$16") = vec;
     int idx;
     u8 *st;
     int h0e;
+    /* DEBT(REG): Use v0 for the packed color component. */
     register u32 t __asm__("$2");
 
     idx = opus_get_chr_status_index(a0, 0, 0);
@@ -168,6 +192,7 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     {
         u32 cmax = 0x437F0000U;
         u32 cscale;
+        /* DEBT(ORDER): Keep cmax live here to preserve instruction scheduling. */
         __asm__("" : "+r"(cmax));
         cscale = 0x3C000000U;
         VU0_CTC2_NI(21, cmax);
@@ -198,10 +223,12 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
 void func_002A26B0(Chr *a0, int a1, s32 a2)
 {
     float vec[0x100];
+    /* DEBT(REG): Keep the vector in s0 across status calls. */
     register float *vp __asm__("$16") = vec;
     int idx;
     u8 *st;
     int h0e;
+    /* DEBT(REG): Use v0 for the packed color component. */
     register u32 t __asm__("$2");
     Chr *h;
 
@@ -215,6 +242,7 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     VU0_SQC2(31, 0, vp);
     {
         u32 cmax = 0x437F0000U;
+        /* DEBT(REG): Keep the scale bits in v1 during color conversion. */
         register u32 cscale __asm__("$3") = 0x3C000000U;
         VU0_CTC2_NI(21, cmax);
         VU0_QMTC2_NI(29, cscale);
@@ -242,11 +270,14 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
 void opus_chara_status_rgb_set(Chr *a0, s32 a1)
 {
     float vec[0x100];
+    /* DEBT(REG): Keep the vector in s0 across status calls. */
     register float *vp __asm__("$16") = vec;
     int idx;
     u8 *st;
     u16 h0e;
+    /* DEBT(REG): Keep the first color in v0 for unpacking. */
     register u32 c1 __asm__("$2");
+    /* DEBT(REG): Keep the second color in v1 for unpacking. */
     register u32 c2 __asm__("$3");
     u32 cscale;
 
@@ -288,42 +319,49 @@ void Sg_LightGetColor(int, void *);
 s32 Sg_LightSetDir(int, void *);
 s32 Sg_LightSetColor(int, void *);
 
+/* Only the color is saved for the fourth light. */
+typedef struct {
+    V2Vec4 direction;
+    V2Vec4 color;
+} SavedLight;
+
 s16 *opu_ffxlight(ScriptThread *o, s16 *p)
 {
-    void *obj300 = (u8 *)o + 0x300;
-    register u8 *t __asm__("$20") = (u8 *)o->sub; /* DEBT(REG): hold the current slot in s4 across light updates. */
-    register u8 *buf __asm__("$16");
+    OpusPool *pool = &o->pool;
+    register ScriptSub *t __asm__("$20") = o->sub; /* DEBT(REG): hold the current slot in s4 across light updates. */
+    /* DEBT(REG): Preserve the light cursor in s0 across lighting calls. */
+    register SavedLight *buf __asm__("$16");
 
     switch (o->flags & 0xF000) {
     case 0x0000: {
-        u8 *m = op_malloc(*(void **)((u8 *)o + 0x3A8), 0x80);
-        *(u8 **)(t + 0xBC) = m;
+        SavedLight *m = op_malloc(o->pool.heap, 4 * sizeof(*m));
+        t->pBC = m;
         buf = m;
-        Sg_LightGetDir(0, buf + 0x00);
-        Sg_LightGetDir(1, buf + 0x20);
-        Sg_LightGetDir(2, buf + 0x40);
-        Sg_LightGetColor(0, buf + 0x10);
-        Sg_LightGetColor(1, buf + 0x30);
-        Sg_LightGetColor(2, buf + 0x50);
-        Sg_LightGetColor(3, buf + 0x70);
+        Sg_LightGetDir(0, &buf[0].direction);
+        Sg_LightGetDir(1, &buf[1].direction);
+        Sg_LightGetDir(2, &buf[2].direction);
+        Sg_LightGetColor(0, &buf[0].color);
+        Sg_LightGetColor(1, &buf[1].color);
+        Sg_LightGetColor(2, &buf[2].color);
+        Sg_LightGetColor(3, &buf[3].color);
         p += 1;
         break;
     }
     case 0x1000:
-        buf = *(u8 **)(t + 0xBC);
-        Sg_LightSetDir(0, buf + 0x00);
-        Sg_LightSetDir(1, buf + 0x20);
-        Sg_LightSetDir(2, buf + 0x40);
-        Sg_LightSetColor(0, buf + 0x10);
-        Sg_LightSetColor(1, buf + 0x30);
-        Sg_LightSetColor(2, buf + 0x50);
-        Sg_LightSetColor(3, buf + 0x70);
-        op_free(*(void **)((u8 *)o + 0x3A8), *(void **)(t + 0xBC));
-        *(void **)(t + 0xBC) = 0;
+        buf = t->pBC;
+        Sg_LightSetDir(0, &buf[0].direction);
+        Sg_LightSetDir(1, &buf[1].direction);
+        Sg_LightSetDir(2, &buf[2].direction);
+        Sg_LightSetColor(0, &buf[0].color);
+        Sg_LightSetColor(1, &buf[1].color);
+        Sg_LightSetColor(2, &buf[2].color);
+        Sg_LightSetColor(3, &buf[3].color);
+        op_free(o->pool.heap, t->pBC);
+        t->pBC = 0;
         p += 1;
         break;
     case 0x2000:
-        buf = *(u8 **)(t + 0xBC);
+        buf = t->pBC;
         if (buf != 0) {
             u8 *volatile lp[6];
             u8 *dst = (u8 *)o;
@@ -342,8 +380,9 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
             }
             for (i = 0; i < 4; i++) {
                 if (sp[1] != 0) {
+                    /* DEBT(REG): Reuse v1 for the scale bits during the vector transfer. */
                     register u32 sc __asm__("$3");
-                    src = (u8 *)opus_no_get(obj300, (ScriptSub *)t, sp[1]);
+                    src = (u8 *)opus_no_get(pool, t, sp[1]);
                     VU0_LQC2(16, 0x90, t);
                     VU0_LQC2(17, 0x90, src);
                     VU0_OP("vsub.xyzw $vf31, $vf16, $vf17");
@@ -356,15 +395,16 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
                     VU0_SQC2(31, 0x10, dst);
                 } else {
                     u_long128 qv;
-                    qv = *(u_long128 *)(buf + 0x00);
+                    qv = buf->direction.q;
                     *(u_long128 *)((u8 *)sp + 0x00) = qv;
-                    qv = *(u_long128 *)(buf + 0x10);
+                    qv = buf->color.q;
                     *(u_long128 *)((u8 *)sp + 0x10) = qv;
                 }
                 func_002DCEC8(dst, dst);
                 {
                     float f = *(float *)(src + 0x4C);
                     u32 sc1 = 0x3B800000U;
+                    /* DEBT(REG): Keep the converted component in v1 for the transfer. */
                     register u32 fi __asm__("$3");
                     u32 c1;
                     VU0_QMTC2_NI(12, sc1);
@@ -394,7 +434,7 @@ s16 *opu_ffxlight(ScriptThread *o, s16 *p)
                 }
                 sp += 1;
                 dst += 0x20;
-                buf += 0x20;
+                buf++;
             }
             Sg_LightSetDir(0, (u8 *)o + 0x00);
             Sg_LightSetColor(0, lp[5]);
@@ -435,17 +475,11 @@ void func_002A2C68(void) {
 }
 
 typedef struct {
-    u16 h00;
-    u8 pad02[0x1D];
-    s8 b1F;
-} TcTexHdr;
-
-typedef struct {
     u8 pad00[0x60];
     s8 used[8];
     u8 pad68[0x18];
-    void *tex[16];
-    void *clut[16];
+    Oef2Texture *tex[8][2];
+    Oef2Clut *clut[8][2];
 } TcPool;
 
 extern TcPool _tc_D_00703E20 __asm__("D_00703E20");
@@ -455,8 +489,6 @@ extern char D_00575618[];
 
 int func_002963E0(int idx);
 int func_00296430(int idx);
-int func_002CF880(void *tex, int a);
-int func_002CF8D0(void *clut, int a);
 struct Oef2Hdr;
 void func_002B4BA8(struct Oef2Hdr *base, int a1, int a2, int a3, int a4);
 void func_002EA328(int code);
@@ -467,11 +499,13 @@ void op_oef2_tex_clut_ovl_clear(u32 mask);
 s16 *opu_tc_load(ScriptThread *o, s16 *p)
 {
     int arg = p[1];
-    u8 *t = (u8 *)o->sub;
-    u16 flags = *(u16 *)((u8 *)o + 0x21A);
+    ScriptSub *t = o->sub;
+    u16 flags = o->flags;
+    /* DEBT(REG): Keep the alternate resource mask in a1 through dispatch. */
     register int c8 __asm__("$5") = 8;
     u32 mask = 0x80000000U;
-    int src = *(int *)((u8 *)o + (t[0x1E] << 2) + 0x360);
+    Oef2Hdr *src = (Oef2Hdr *)o->pool.res[t->b1E];
+    /* DEBT(REG): Preserve the resource index in s3 across loader calls. */
     register int idx __asm__("$19");
 
     if (flags & 0x800) {
@@ -483,7 +517,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
         {
             u32 a1_ = (u16)arg;
             u32 a2_ = a1_;
-            func_002D02E8((struct Oef2Hdr *)src, a1_, a2_, mask);
+            func_002D02E8(src, a1_, a2_, mask);
         }
         p += 2;
         break;
@@ -492,7 +526,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
             p += 2;
             break;
         }
-        idx = func_00296390(src);
+        idx = func_00296390((int)src);
         if (idx < 0) {
             goto err;
         }
@@ -519,30 +553,39 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
         found_slot:
             {
                 u8 *base = (u8 *)&_tc_D_00703E20;
-                int off0 = idx * 8;
-                u8 *clut_b = base + 0xC0;
-                u8 *tex_b = base + 0x80;
+                int off0 = idx * sizeof(_tc_D_00703E20.tex[0]);
+                u8 *clut_b = (u8 *)_tc_D_00703E20.clut;
+                u8 *tex_b = (u8 *)_tc_D_00703E20.tex;
+                /* DEBT(ORDER): Keep base, clut_b, tex_b live here to preserve instruction scheduling. */
                 __asm__("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
                 base = base + idx;
+                /* DEBT(ORDER): Finish computing the used-byte address before storing the mask. */
                 __asm__ volatile("");
                 {
                     int off0_c = off0;
+                    /* DEBT(ORDER): Keep base, off0_c live here to preserve instruction scheduling. */
                     __asm__("" : "+r"(base), "+r"(off0_c));
-                    *(s8 *)(base + 0x60) = bit;
+                    *(s8 *)(base + offsetof(TcPool, used)) = bit;
+                    /* DEBT(ORDER): Store the used mask before clearing either pair. */
                     __asm__ volatile("");
                     {
-                        register int off1 __asm__("$4") = off0 | 4;
+                        /* DEBT(REG): Keep the second pointer offset in a0 for both tables. */
+                        register int off1 __asm__("$4") = off0 | sizeof(Oef2Texture *);
                         void **c0;
+                        /* DEBT(REG): Retain the second palette destination in a1 across the texture clear. */
                         register void **c1 __asm__("$5");
                         void **t0;
                         c0 = (void **)((u32)off0_c + (u32)clut_b);
                         c1 = (void **)((u32)off1 + (u32)clut_b);
+                        /* DEBT(ORDER): Keep c0, c1 live here to preserve instruction scheduling. */
                         __asm__ volatile("" : "+r"(c0), "+r"(c1));
                         t0 = (void **)((u32)off0_c + (u32)tex_b);
                         *t0 = 0;
+                        /* DEBT(ORDER): Clear the first texture before forming the second texture address. */
                         __asm__ volatile("");
                         {
                             void **t1 = (void **)((u32)off1 + (u32)tex_b);
+                            /* DEBT(ORDER): Keep t1 live here to preserve instruction scheduling. */
                             __asm__("" : "+r"(t1));
                             *c0 = 0;
                             *t1 = 0;
@@ -551,6 +594,7 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                     }
                 }
             }
+            /* DEBT(ORDER): Keep idx live here to preserve instruction scheduling. */
             __asm__("" : : "r"(idx));
             p += 2;
             break;
@@ -562,15 +606,15 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                 p_next = p + 2;
                 goto adv2;
             }
-            idx = func_00296390(src);
+            idx = func_00296390((int)src);
             if (idx < 0) {
                 goto err;
             }
             if ((_tc_D_00703E20.used[idx] & 0x80) == 0) {
                 int t0 = func_002963E0(idx);
                 int t1;
-                TcTexHdr *tex;
-                TcTexHdr *clut;
+                Oef2Texture *tex;
+                Oef2Clut *clut;
 
                 if (t0 == 0) {
                     goto err;
@@ -579,44 +623,52 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
                 if (t1 == 0) {
                     goto err;
                 }
-                tex = (TcTexHdr *)op_oef2_a_get((struct Oef2Hdr *)src, 2, arg);
-                clut = (TcTexHdr *)op_oef2_a_get((struct Oef2Hdr *)src, 3, arg);
-                if (tex->b1F == 0) {
-                    u32 tex_id = tex->h00 & 0x3FFF;
+                tex = op_oef2_a_get(src, 2, arg);
+                clut = op_oef2_a_get(src, 3, arg);
+                if (tex->relocated == 0) {
+                    u32 tex_id = tex->header.halfwords[0] & 0x3FFF;
                     int a = func_002CF880(tex, t0);
-                    u32 clut_id = clut->h00;
+                    u32 clut_id = clut->address;
                     int b = func_002CF8D0(clut, t1);
-                    func_002B4BA8((struct Oef2Hdr *)src, tex_id, clut_id, a, b);
+                    func_002B4BA8(src, tex_id, clut_id, a, b);
                 }
                 {
                     u8 *pool = (u8 *)&_tc_D_00703E20;
+                    /* DEBT(REG): Keep the texture pair offset in v1 through the slot scan. */
                     register int off __asm__("$3");
                     u8 *tex_p;
-                    void **tp;
+                    Oef2Texture **tp;
+                    /* DEBT(REG): Use a0 for the two-entry slot counter. */
                     register int ii __asm__("$4");
-                    void **tp_cur;
+                    Oef2Texture **tp_cur;
+                    /* DEBT(ORDER): Keep pool live here to preserve instruction scheduling. */
                     __asm__("" : "+r"(pool));
-                    off = idx * 8;
-                    tex_p = pool + 0x80;
+                    off = idx * sizeof(_tc_D_00703E20.tex[0]);
+                    tex_p = (u8 *)((TcPool *)pool)->tex;
+                    /* DEBT(ORDER): Keep tex_p live here to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(tex_p));
                     p_next = p + 2;
-                    tp = (void **)((u32)off + (u32)tex_p);
+                    tp = (Oef2Texture **)((u32)off + (u32)tex_p);
+                    /* DEBT(ORDER): Keep tp live here to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(tp));
                     ii = 0;
                     tp_cur = tp;
                     do {
                         int off_s = off;
-                        register void **tp_s __asm__("$6") = tp_cur;
+                        /* DEBT(REG): Save the current texture slot in a2 while testing availability. */
+                        register Oef2Texture **tp_s __asm__("$6") = tp_cur;
                         if (*tp == 0) {
+                            /* DEBT(REG): Reuse v0 for the palette store address. */
                             register u8 *cptr __asm__("$2") = pool + off;
+                            /* DEBT(ORDER): Keep cptr live here to preserve instruction scheduling. */
                             __asm__("" : "+r"(cptr));
                             *tp_cur = tex;
-                            *(void **)(cptr + 0xC0) = clut;
+                            *(Oef2Clut **)(cptr + offsetof(TcPool, clut)) = clut;
                             break;
                         }
                         ii++;
                         tp_cur = tp_s + 1;
-                        off = off_s + 4;
+                        off = off_s + sizeof(*tp);
                         tp++;
                     } while (ii < 2);
                 }
@@ -638,19 +690,19 @@ s16 *opu_tc_load(ScriptThread *o, s16 *p)
         }
     case 0x3000:
         if (func_002D0570(mask) != 0) {
-            *((u8 *)o + 0x210) = 1;
+            o->f210 = 1;
         } else {
             p += 1;
         }
         break;
     case 0x4000:
-        func_002D02E8((struct Oef2Hdr *)src, (u16)arg, (u16)p[2], mask);
+        func_002D02E8(src, (u16)arg, (u16)p[2], mask);
         p += 3;
         break;
     case 0x5000:
         p += 2;
-        op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)src, 2, arg), 1);
-        op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)src, 3, arg), 1);
+        op_oef2_texture_load(op_oef2_a_get(src, 2, arg), 1);
+        op_oef2_clut_load(op_oef2_a_get(src, 3, arg), 1);
         break;
     case 0x6000:
         op_oef2_tex_clut_ovl_clear(mask);
@@ -817,7 +869,7 @@ extern void func_002CF1D0(void *, int);
 
 s16 *func_002A3678(ScriptThread *o, s16 *p)
 {
-    u8 *t = (u8 *)o->sub;
+    ScriptSub *t = o->sub;
 
     switch ((s16)o->flags & 0xF000) {
     case 0: {
@@ -830,18 +882,18 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         if (v & 0x8000) {
             v = (v & 0x3FFF) + 0x1A00;
         }
-        tex = op_oef2_a_get((struct Oef2Hdr *)(*(int *)((u32)o + (t[0x1E] << 2) + 0x360)), 2, p[1]);
+        tex = op_oef2_a_get((Oef2Hdr *)o->pool.res[t->b1E], 2, p[1]);
         q = (u16 *)((u8 *)p + ((u16 *)p)[3]);
         lo = q[0];
         hi = q[1];
         o->pool.packetCursor = func_002CFA20(o->pool.packetCursor, tex, v, (hi << 16) | lo, p[4],
-                                                  (int)*(float *)(t + 0x40), (int)*(float *)(t + 0x44),
-                                                  *(int *)(t + 0xC8), t[0xC2], t[0xC3]);
+                                                  (int)t->v40[0], (int)t->v40[1],
+                                                  t->data.draw.color.word, t->data.draw.mode.alpha.low, t->data.draw.mode.alpha.high);
         p += 5;
         break;
     }
     case 0x1000:
-        func_002A38A0(o, t, p[1]);
+        func_002A38A0(o, (u8 *)t, p[1]);
         p += 2;
         break;
     case 0x2000:
@@ -859,7 +911,7 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         p += 1;
         break;
     case 0x7000:
-        func_002B2730((int)*(float *)(t + p[1]) << 8);
+        func_002B2730((int)*(float *)((u8 *)t + p[1]) << 8);
         p += 2;
         break;
     case 0x4000:
@@ -897,23 +949,33 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     u64 q2;
     s32 r2;
     s32 r3;
+    /* DEBT(REG): Keep q4 in $4 through the GS packet stores. */
     register u64 q4 __asm__("$4");
+    /* DEBT(REG): Keep r4 in $4 through the GS packet stores. */
     register s32 r4 __asm__("$4");
+    /* DEBT(REG): Keep r5 in $5 through the GS packet stores. */
     register s32 r5 __asm__("$5");
     s32 r6;
     u64 q7;
+    /* DEBT(REG): Keep r8 in $8 through the GS packet stores. */
     register s32 r8 __asm__("$8");
     s32 r9;
     u64 q10;
     s32 r11;
     s32 r12;
+    /* DEBT(REG): Keep r13 in $13 through the GS packet stores. */
     register s32 r13 __asm__("$13");
+    /* DEBT(REG): Keep r14 in $14 through the GS packet stores. */
     register s32 r14 __asm__("$14");
+    /* DEBT(REG): Keep r15 in $15 through the GS packet stores. */
     register s32 r15 __asm__("$15");
+    /* DEBT(REG): Keep e in $16 through the GS packet stores. */
     register u64 e __asm__("$16");
     float f0;
+    /* DEBT(REG): Keep f1 in $f1 through the GS packet stores. */
     register float f1 __asm__("$f1");
     u_long128 t2;
+    /* DEBT(REG): Keep t3 in $3 through the GS packet stores. */
     register u_long128 t3 __asm__("$3");
 
     fba = g->frame.ad.data & 0x1FF;
@@ -981,6 +1043,7 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     A38_Q(0x20) = 0;
     r15 = r5 - r3;
     f0 = 1.0f;
+    /* DEBT(ORDER): Keep f0 live here to preserve instruction scheduling. */
     __asm__ volatile("" : "+f"(f0));
     r12 = 0x42;
     A38_B(r12);
