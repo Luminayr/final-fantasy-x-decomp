@@ -318,28 +318,65 @@ void func_00291C10(char *base, T6_PrEnt *ctx)
     w->fC = w->f10 = w->f14 = w->f0 = w->f4 = w->f8 = 0.0f;
 }
 
-void func_00291C40(Vec4 *pos, Vec4 *rot, EvRef *ref)
-{
-    WkPosRot *w;
-    s16 *r;
+typedef struct PointLightWork {
+    u8 pad0[8];
+    float radius;
+    Vec4 *pos;
+    s16 *color;                /* four fixed-point channels, 1.0 = 0x4000 */
+} PointLightWork;
 
-    if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->classes[ref->idx].first->data + ref->ofs);
-        r = w->rot;
-        pos->x = w->pos->x;
-        pos->y = w->pos->y;
-        pos->z = w->pos->z;
-        pos->w = w->w;
-        rot->x = func_002EC440(func_002EBC70(func_002ED038(r[0]), 1.0 / 16384));
-        rot->y = func_002EC440(func_002EBC70(func_002ED038(r[1]), 1.0 / 16384));
-        rot->z = func_002EC440(func_002EBC70(func_002ED038(r[2]), 1.0 / 16384));
-        rot->w = func_002EC440(func_002EBC70(func_002ED038(r[3]), 1.0 / 16384));
-    } else {
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */
-        *(u_long128 *)rot = 0; /* DEBT(CAST) */
-        pos->w = 1.0f;
-    }
+typedef struct ModelLights {
+    ScriptWorkRef light[4];
+    ScriptWorkRef levels;
+} ModelLights;
+
+typedef struct ModelEvent {
+    s32 frameTime;
+    u32 model;
+    ModelLights lights;
+} ModelEvent;
+
+typedef struct ModelDrawEvent {
+    s32 frameTime;
+    u32 model;
+    u16 drawId;
+    u8 padA[2];
+    ModelLights lights;
+} ModelDrawEvent;
+
+typedef struct ModelScrollEvent {
+    s32 frameTime;
+    u32 model;
+    float delta[6];
+    ModelLights lights;
+} ModelScrollEvent;
+
+/* The three model event handlers have separate entry points for the same light conversion. */
+#define DEFINE_MODEL_LIGHT(name) \
+void name(Vec4 *pos, Vec4 *color, ScriptWorkRef *ref) \
+{ \
+    PointLightWork *w; \
+    s16 *channels; \
+ \
+    if (ref->classIndex != 0xFFFFFFFF) { \
+        w = (PointLightWork *)(ppvMng->classes[ref->classIndex].first->data + ref->offset); \
+        channels = w->color; \
+        pos->x = w->pos->x; \
+        pos->y = w->pos->y; \
+        pos->z = w->pos->z; \
+        pos->w = w->radius; \
+        color->x = func_002EC440(func_002EBC70(func_002ED038(channels[0]), 1.0 / 16384)); \
+        color->y = func_002EC440(func_002EBC70(func_002ED038(channels[1]), 1.0 / 16384)); \
+        color->z = func_002EC440(func_002EBC70(func_002ED038(channels[2]), 1.0 / 16384)); \
+        color->w = func_002EC440(func_002EBC70(func_002ED038(channels[3]), 1.0 / 16384)); \
+    } else { \
+        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */ \
+        *(u_long128 *)color = 0; /* DEBT(CAST): aligned colour vector clear */ \
+        pos->w = 1.0f; \
+    } \
 }
+
+DEFINE_MODEL_LIGHT(func_00291C40)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
@@ -365,7 +402,7 @@ typedef struct {
     /* 0x2C */ void *x2C;
     /* 0x30 */ u32 x30;
     /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
+    /* 0x38 */ T6_LtPt *x38;
     /* 0x3C */ u32 x3C;
     /* 0x40 */ u32 x40;
     /* 0x44 */ void *x44;
@@ -390,48 +427,51 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00291DA8(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
 {
     MdDrawParam draw;
-    u8 *mdl;
+    T6_LtShape *mdl;
     u32 idx;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.col[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (*(u32 *)mdl & 1) {
+    {
+        T6_LtRes *res = &D_006A3924->res[param->model];
+        mdl = res->shape;
+    }
+    if (mdl->flags & 1) {
         draw.flags = 0xC0;
     } else {
         draw.flags = 0x4C;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flags & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x08 = mdl->drawId;
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
-    idx = *(u32 *)(param + 0x28);
+    draw.x1C = ppvMng->w78;
+    draw.x38 = base->pts;
+    draw.x3C = base->w94;
+    idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->classes[idx].first->data + *(s32 *)(param + 0x2C);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
-        func_00291C40(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0x8));
-        func_00291C40(&D_006A3B30[1], &D_006A3B70[1], (EvRef *)(param + 0x10));
-        func_00291C40(&D_006A3B30[2], &D_006A3B70[2], (EvRef *)(param + 0x18));
-        func_00291C40(&D_006A3B30[3], &D_006A3B70[3], (EvRef *)(param + 0x20));
+        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
+        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        func_00291C40(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
+        func_00291C40(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
+        func_00291C40(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
+        func_00291C40(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
+    draw.x20 = base->m50;
     draw.x24 = D_006A3B70;
     draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
+    draw.x2C = base->m10;
     draw.x34 = D_006A3BCC;
     draw.x0C = 0;
     draw.x10.d = 0;
@@ -440,71 +480,53 @@ void func_00291DA8(u8 *base, u8 *param, T6_PrEnt *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
-void func_00292008(Vec4 *pos, Vec4 *rot, EvRef *ref)
-{
-    WkPosRot *w;
-    s16 *r;
+DEFINE_MODEL_LIGHT(func_00292008)
 
-    if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->classes[ref->idx].first->data + ref->ofs);
-        r = w->rot;
-        pos->x = w->pos->x;
-        pos->y = w->pos->y;
-        pos->z = w->pos->z;
-        pos->w = w->w;
-        rot->x = func_002EC440(func_002EBC70(func_002ED038(r[0]), 1.0 / 16384));
-        rot->y = func_002EC440(func_002EBC70(func_002ED038(r[1]), 1.0 / 16384));
-        rot->z = func_002EC440(func_002EBC70(func_002ED038(r[2]), 1.0 / 16384));
-        rot->w = func_002EC440(func_002EBC70(func_002ED038(r[3]), 1.0 / 16384));
-    } else {
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */
-        *(u_long128 *)rot = 0; /* DEBT(CAST) */
-        pos->w = 1.0f;
-    }
-}
-
-void func_00292170(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
 {
     MdDrawParam draw;
-    u8 *mdl;
+    T6_LtShape *mdl;
     u32 idx;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.col[3] == 0) {
         return;
     }
     draw.flags = 0xC0;
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (!(*(u32 *)mdl & 2)) {
+    {
+        T6_LtRes *res = &D_006A3924->res[param->model];
+        mdl = res->shape;
+    }
+    if (!(mdl->flags & 2)) {
         draw.flags |= 0x10;
     }
     draw.x0A = 0;
-    draw.x08 = *(u16 *)(param + 8);
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
-    idx = *(u32 *)(param + 0x2C);
+    draw.x08 = param->drawId;
+    draw.x1C = ppvMng->w78;
+    draw.x38 = base->pts;
+    draw.x3C = base->w94;
+    idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->classes[idx].first->data + *(s32 *)(param + 0x30);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
-        func_00292008(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0xC));
-        func_00292008(&D_006A3B30[1], &D_006A3B70[1], (EvRef *)(param + 0x14));
-        func_00292008(&D_006A3B30[2], &D_006A3B70[2], (EvRef *)(param + 0x1C));
-        func_00292008(&D_006A3B30[3], &D_006A3B70[3], (EvRef *)(param + 0x24));
+        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
+        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        func_00292008(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
+        func_00292008(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
+        func_00292008(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
+        func_00292008(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x0C = 0;
     draw.x10.d = 0;
     draw.x40 = 0;
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x44 = base + 0x50;
+    draw.x20 = base->m50;
+    draw.x44 = base->m50;
     draw.x24 = D_006A3B70;
     draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
+    draw.x2C = base->m10;
     draw.x34 = D_006A3BCC;
     D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
@@ -516,34 +538,14 @@ void func_002923C0(char *base, T6_PrEnt *ctx)
     w->f0 = w->f4 = w->f8 = w->fC = w->f10 = w->f14 = 0.0f;
 }
 
-void func_002923F0(Vec4 *pos, Vec4 *rot, EvRef *ref)
-{
-    WkPosRot *w;
-    s16 *r;
+DEFINE_MODEL_LIGHT(func_002923F0)
+#undef DEFINE_MODEL_LIGHT
 
-    if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->classes[ref->idx].first->data + ref->ofs);
-        r = w->rot;
-        pos->x = w->pos->x;
-        pos->y = w->pos->y;
-        pos->z = w->pos->z;
-        pos->w = w->w;
-        rot->x = func_002EC440(func_002EBC70(func_002ED038(r[0]), 1.0 / 16384));
-        rot->y = func_002EC440(func_002EBC70(func_002ED038(r[1]), 1.0 / 16384));
-        rot->z = func_002EC440(func_002EBC70(func_002ED038(r[2]), 1.0 / 16384));
-        rot->w = func_002EC440(func_002EBC70(func_002ED038(r[3]), 1.0 / 16384));
-    } else {
-        *(u_long128 *)pos = 0; /* DEBT(CAST): cleared with one quadword store */
-        *(u_long128 *)rot = 0; /* DEBT(CAST) */
-        pos->w = 1.0f;
-    }
-}
-
-void func_00292558(u8 *base, u8 *param, T6_PrEnt *ctx)
+void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
 {
     MdDrawParam draw;
     float *work = SLOT_WORK(float, base, ctx, 2);
-    u8 *mdl;
+    T6_LtShape *mdl;
     u32 idx;
 
     if (D_006A3BC4 == 0) {
@@ -551,53 +553,56 @@ void func_00292558(u8 *base, u8 *param, T6_PrEnt *ctx)
         work[4] += work[5];
         work[0] += work[1];
         work[3] += work[4];
-        if (*(s32 *)param == *(s32 *)(base + 0xC)) {
-            work[0] += *(float *)(param + 0x8);
-            work[1] += *(float *)(param + 0xC);
-            work[2] += *(float *)(param + 0x10);
-            work[3] += *(float *)(param + 0x14);
-            work[4] += *(float *)(param + 0x18);
-            work[5] += *(float *)(param + 0x1C);
+        if (param->frameTime == base->frameTime) {
+            work[0] += param->delta[0];
+            work[1] += param->delta[1];
+            work[2] += param->delta[2];
+            work[3] += param->delta[3];
+            work[4] += param->delta[4];
+            work[5] += param->delta[5];
         }
     }
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.col[3] == 0) {
         return;
     }
-    mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)(param + 4) << 5) + 0x1C);
-    if (*(u32 *)mdl & 1) {
+    {
+        T6_LtRes *res = &D_006A3924->res[param->model];
+        mdl = res->shape;
+    }
+    if (mdl->flags & 1) {
         draw.flags = 0xC0;
     } else {
         draw.flags = 0x4C;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flags & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.x08 = mdl->drawId;
     draw.x0A = 0;
-    draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
-    idx = *(u32 *)(param + 0x40);
+    draw.x1C = ppvMng->w78;
+    draw.x38 = base->pts;
+    draw.x3C = base->w94;
+    idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->classes[idx].first->data + *(s32 *)(param + 0x44);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
-        func_002923F0(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0x20));
-        func_002923F0(&D_006A3B30[1], &D_006A3B70[1], (EvRef *)(param + 0x28));
-        func_002923F0(&D_006A3B30[2], &D_006A3B70[2], (EvRef *)(param + 0x30));
-        func_002923F0(&D_006A3B30[3], &D_006A3B70[3], (EvRef *)(param + 0x38));
+        ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
+        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        func_002923F0(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
+        func_002923F0(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
+        func_002923F0(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
+        func_002923F0(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
+    draw.x20 = base->m50;
     draw.x24 = D_006A3B70;
     draw.x10.w.a = (s32)(work[0] * 65536.0f);
     draw.x28 = D_006A3B30;
     draw.x10.w.b = (s32)(work[3] * 65536.0f);
-    draw.x2C = base + 0x10;
+    draw.x2C = base->m10;
     draw.x34 = D_006A3BCC;
     draw.x0C = 0;
     draw.x40 = 0;
@@ -612,29 +617,29 @@ void func_00292880(char *base, T6_PrEnt *ctx) {
     w->h0 = 0;
 }
 
-void func_002928A0(u8 *base, u32 *param, float *out)
+void func_002928A0(ScriptWork *base, ScriptWorkRef *param, float *out)
 {
     float pos[4] __attribute__((aligned(16)));
-    u8 *b40;
-    u8 *src;
-    float *p;
+    Vec4 *b40;
+    PointLightWork *src;
+    Vec4 *p;
     s16 *col;
     float dist;
     float r;
 
-    if (param[0] == 0xFFFFFFFF) {
+    if (param->classIndex == 0xFFFFFFFF) {
         return;
     }
     {
-        register T6_ColMgr *mng __asm__("$4") = ppvMng;
-        src = mng->classes[param[0]].first->data + param[1];
+        register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
+        src = (PointLightWork *)(mng->classes[param->classIndex].first->data + param->offset);
     }
-    b40 = base + 0x40;
-    p = *(float **)(src + 0xC);
-    col = *(s16 **)(src + 0x10);
-    pos[0] = p[0];
-    pos[1] = p[1];
-    pos[2] = p[2];
+    b40 = &base->position;
+    p = src->pos;
+    col = src->color;
+    pos[0] = p->x;
+    pos[1] = p->y;
+    pos[2] = p->z;
     VU0_LQC2(9, 0, pos);
     VU0_LQC2(10, 0, b40);
     VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
@@ -645,7 +650,7 @@ void func_002928A0(u8 *base, u32 *param, float *out)
     VU0_OP("vwaitq");
     VU0_OP("vaddq.x $vf10, $vf0, Q");
     VU0_QMFC2_NI(dist, 10);
-    r = *(float *)(src + 8);
+    r = src->radius;
     if (r < dist) {
         dist = (r / dist) * (1.0 / 64.0);
         out[0] += (float)col[0] * dist;
@@ -708,64 +713,69 @@ typedef struct {
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d) : "memory"); \
     }
 
-void func_00292B20(u8 *base, u8 *param, T6_PrEnt *ctx)
+typedef struct ShapeLightEvent {
+    s32 frameTime;
+    u32 shape;
+    u16 step;
+    u8 padA[2];
+    ModelLights lights;
+} ShapeLightEvent;
+
+void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
 {
     ShpDraw292B20 draw;
     union {
         float f[4];
         u_long128 q;
     } col;
-    s32 *info = ctx->slot;
-    Wk292B20 *w = (Wk292B20 *)(base + (info[0] + 0xA0));
-    s16 *colSrc = (s16 *)(base + (info[1] + 0xA0));
+    Wk292B20 *w = SLOT_WORK(Wk292B20, base, ctx, 0);
+    s16 *colSrc = SLOT_WORK(s16, base, ctx, 1);
     ShpHdr292B20 *hdr;
     ShpKey292B20 *key;
 
-    if (*(u32 *)(param + 4) == 0xFFFF) {
+    if (param->shape == 0xFFFF) {
         return;
     }
 
     {
-        u32 idx = *(u32 *)(param + 0x2C);
+        u32 idx = param->lights.levels.classIndex;
         if (idx != 0xFFFFFFFFU) {
-            u8 *mng0 = (u8 *)ppvMng;
-            u32 tbl = *(u32 *)(mng0 + 0x3C);
-            u8 *ref = *(u8 **)((idx << 4) + tbl + 4) + (*(s32 *)(param + 0x30) + 0xA0);
-        u32 a0 = (u8)(u32)(*(float *)(ref + 8) * 128.0);
-        u32 a1 = (u8)(u32)(*(float *)(ref + 0x14) * 128.0);
-        s32 c;
-        u8 *mng;
+            ScriptAxisPair *ref = scriptWorkRef(&param->lights.levels);
+            u32 lightLevel = (u8)(u32)(ref->axis[0].position * 128.0);
+            u32 baseLevel = (u8)(u32)(ref->axis[1].position * 128.0);
+            s32 c;
+            T6_ColMgr *mng;
 
-        col.q = 0;
-        func_002928A0(base, (u32 *)(param + 0xC), col.f);
-        func_002928A0(base, (u32 *)(param + 0x14), col.f);
-        func_002928A0(base, (u32 *)(param + 0x1C), col.f);
-        func_002928A0(base, (u32 *)(param + 0x24), col.f);
+            col.q = 0;
+            func_002928A0(base, &param->lights.light[0], col.f);
+            func_002928A0(base, &param->lights.light[1], col.f);
+            func_002928A0(base, &param->lights.light[2], col.f);
+            func_002928A0(base, &param->lights.light[3], col.f);
 
-        mng = (u8 *)ppvMng;
-        c = ((colSrc[0] * (s32)a1) >> 7) + (s32)col.f[0] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[0] = (c * *(u16 *)(mng + 0x70)) >> 19;
-        c = ((colSrc[1] * (s32)a1) >> 7) + (s32)col.f[1] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[1] = (c * *(u16 *)(mng + 0x72)) >> 19;
-        c = ((colSrc[2] * (s32)a1) >> 7) + (s32)col.f[2] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[2] = (c * *(u16 *)(mng + 0x74)) >> 19;
-        c = ((colSrc[3] * (s32)a1) >> 7) + (s32)col.f[3] * (s32)a0;
-        if (c > 0x7FFF) c = 0x7FFF;
-        draw.col[3] = (c * *(u16 *)(mng + 0x76)) >> 19;
-    } else {
-        MUL_COL_292B20(draw.col, (u8 *)colSrc, (u8 *)ppvMng + 0x70);
-    }
+            mng = ppvMng;
+            c = ((colSrc[0] * (s32)baseLevel) >> 7) + (s32)col.f[0] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            draw.col[0] = (c * mng->scale[0]) >> 19;
+            c = ((colSrc[1] * (s32)baseLevel) >> 7) + (s32)col.f[1] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            draw.col[1] = (c * mng->scale[1]) >> 19;
+            c = ((colSrc[2] * (s32)baseLevel) >> 7) + (s32)col.f[2] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            draw.col[2] = (c * mng->scale[2]) >> 19;
+            c = ((colSrc[3] * (s32)baseLevel) >> 7) + (s32)col.f[3] * (s32)lightLevel;
+            if (c > 0x7FFF) c = 0x7FFF;
+            draw.col[3] = (c * mng->scale[3]) >> 19;
+        } else {
+            MUL_COL_292B20(draw.col, (u8 *)colSrc, (u8 *)ppvMng->scale);
+        }
     }
 
     {
-        u8 **entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(param + 4);
+        DataRef **entry = D_006A3924->tbl + param->shape;
         s32 ofs;
         draw.x18 = 0;
         draw.x08 = 0;
-        draw.matA = draw.matB = base + 0x50;
+        draw.matA = draw.matB = base->m50;
         draw.flags = 0x80;
         hdr = (ShpHdr292B20 *)*entry;
         key = &hdr->keys[w->frame];
@@ -774,7 +784,7 @@ void func_00292B20(u8 *base, u8 *param, T6_PrEnt *ctx)
         D_006A3BCC = (void *)func_002CD590((u8 *)hdr + ofs, &draw);
     }
     if (D_006A3BC4 == 0) {
-        w->time += *(u16 *)(param + 8);
+        w->time += param->step;
         if (w->time >= key->dur) {
             u16 prev;
             w->time -= key->dur;
@@ -782,9 +792,8 @@ void func_00292B20(u8 *base, u8 *param, T6_PrEnt *ctx)
             w->frame++;
             if (w->frame >= hdr->frames) {
                 if (key->flags & 0x80) {
-                    w->time = 0;
-                    __asm__("" : : : "memory");
                     w->frame = 0;
+                    w->time = 0;
                 } else {
                     w->frame = prev;
                     w->time = 0;
@@ -794,20 +803,20 @@ void func_00292B20(u8 *base, u8 *param, T6_PrEnt *ctx)
     }
 }
 
-void func_00292E70(float *a0, float *a1, u32 *a2) {
-    u32 idx = a2[0];
+void func_00292E70(float *a0, float *a1, ScriptWorkRef *ref) {
+    u32 idx = ref->classIndex;
     if (idx != 0xFFFFFFFFU) {
         float sp00[4];
-        u8 *mng = (u8 *)ppvMng;
-        u8 *p = *(u8 **)(*(u8 **)(mng + 0x3C) + idx * 0x10 + 4) + (a2[1] + 0xA0);
-        float *src = *(float **)(p + 0xC);
-        s16 *s = *(s16 **)(p + 0x10);
-        sp00[0] = src[0];
-        sp00[1] = src[1];
-        sp00[2] = src[2];
+        T6_ColMgr *mng = ppvMng;
+        PointLightWork *p = (PointLightWork *)(mng->classes[idx].first->data + ref->offset);
+        Vec4 *src = p->pos;
+        s16 *s = p->color;
+        sp00[0] = src->x;
+        sp00[1] = src->y;
+        sp00[2] = src->z;
         sp00[3] = 1.0f;
         func_002DCE08((void *)a0, (void *)&D_006A3930, (void *)sp00);
-        a0[3] = *(float *)(p + 8) * *(float *)(mng + 0x60);
+        a0[3] = p->radius * mng->pose.scale[0];
         a1[0] = (float)((double)(float)s[0] * (1.0 / 16384.0));
         a1[1] = (float)((double)(float)s[1] * (1.0 / 16384.0));
         a1[2] = (float)((double)(float)s[2] * (1.0 / 16384.0));
@@ -820,44 +829,30 @@ void func_00292E70(float *a0, float *a1, u32 *a2) {
 }
 
 typedef struct {
-    u8 pad00[8];
-    u32 refs[4][2];
-    s32 idx;
-    s32 ofs;
-} Ppp3010Param;
-
-typedef struct {
-    float rot[4][4];
+    float color[4][4];
     float pos[4][4];
     s32 enabled;
     u32 pad84;
-    u8 f88;
-    u8 f89;
+    u8 lightLevel;
+    u8 baseLevel;
 } Ppp3010Work;
 
-typedef struct {
-    u8 pad00[8];
-    float f08;
-    u8 pad0C[8];
-    float f14;
-} Ppp3010Src;
-
-void func_00293010(u8 *arg0, Ppp3010Param *arg1, T6_PrEnt *arg2) {
-    Ppp3010Src *s0;
+void func_00293010(u8 *arg0, ModelEvent *arg1, T6_PrEnt *arg2) {
+    ScriptAxisPair *s0;
     Ppp3010Work *s2;
     s32 idx;
 
-    idx = arg1->idx;
+    idx = arg1->lights.levels.classIndex;
     if (idx != 0xFFFFFFFF) {
         s2 = SLOT_WORK(Ppp3010Work, arg0, arg2, 0);
         if (s2->enabled != 0) {
-            s0 = (Ppp3010Src *)(ppvMng->classes[idx].first->data + arg1->ofs);
-            s2->f88 = func_002EC338(func_002EBC70(func_002ED038(s0->f08), 128.0));
-            s2->f89 = func_002EC338(func_002EBC70(func_002ED038(s0->f14), 128.0));
-            func_00292E70(s2->pos[0], s2->rot[0], arg1->refs[0]);
-            func_00292E70(s2->pos[1], s2->rot[1], arg1->refs[1]);
-            func_00292E70(s2->pos[2], s2->rot[2], arg1->refs[2]);
-            func_00292E70(s2->pos[3], s2->rot[3], arg1->refs[3]);
+            s0 = scriptWorkRef(&arg1->lights.levels);
+            s2->lightLevel = func_002EC338(func_002EBC70(func_002ED038(s0->axis[0].position), 128.0));
+            s2->baseLevel = func_002EC338(func_002EBC70(func_002ED038(s0->axis[1].position), 128.0));
+            func_00292E70(s2->pos[0], s2->color[0], &arg1->lights.light[0]);
+            func_00292E70(s2->pos[1], s2->color[1], &arg1->lights.light[1]);
+            func_00292E70(s2->pos[2], s2->color[2], &arg1->lights.light[2]);
+            func_00292E70(s2->pos[3], s2->color[3], &arg1->lights.light[3]);
         }
     }
 }

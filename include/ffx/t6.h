@@ -214,6 +214,18 @@ void func_00267070(T6_ColMgr *grp);
 void func_002670E0(T6_ColMgr *grp);
 void func_00267150(T6_ColMgr *grp);
 extern T6_ColMgr *ppvMng;
+
+/* Work offsets are relative to the first live object's data area.
+ * The caller selects the fallback for a missing reference (0xFFFFFFFF). */
+typedef struct ScriptWorkRef {
+    u32 classIndex;
+    s32 offset;
+} ScriptWorkRef;
+
+static inline void *scriptWorkRef(ScriptWorkRef *ref)
+{
+    return ppvMng->classes[ref->classIndex].first->data + ref->offset;
+}
 ScriptWork *func_00267320(T6_ColMgr *mgr, T6_PrCls *cls);
 void func_00282798(void *dst, void *src);
 void func_002DCE08(void *out, void *m, void *in);

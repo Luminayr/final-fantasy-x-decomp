@@ -300,29 +300,44 @@ void func_002708C8(ScriptWork *base, FxKey2708C8 *k, T6_PrEnt *ctx)
 
 extern float func_002DCEA0(void *, void *);
 
-void func_002709B0(u8 *base, u8 *param, T6_PrEnt *ctx)
+typedef struct ConeForceEvent {
+    s32 frameTime;
+    ScriptWorkRef cone;
+    ScriptWorkRef origin;
+    float divisor;
+} ConeForceEvent;
+
+typedef struct ConeForce {
+    float direction[4];
+    float radius;
+    u8 pad14[4];
+    float minDot;
+    float strength;
+} ConeForce;
+
+void func_002709B0(u8 *base, ConeForceEvent *param, T6_PrEnt *ctx)
 {
     float vec[4] __attribute__((aligned(16)));
     float *p0 = SLOT_WORK(float, base, ctx, 0);
-    float *src1;
-    float *src2;
+    ConeForce *cone;
+    float *origin;
     int bits;
     float dist;
     float dot;
 
-    if (*(u32 *)(param + 4) != 0xFFFFFFFF) {
-        src1 = (float *)(ppvMng->classes[*(u32 *)(param + 4)].first->data + *(s32 *)(param + 8));
+    if (param->cone.classIndex != 0xFFFFFFFF) {
+        cone = scriptWorkRef(&param->cone);
     } else {
-        src1 = (float *)D_006EA450;
+        cone = (ConeForce *)D_006EA450;
     }
-    if (*(u32 *)(param + 0xC) != 0xFFFFFFFF) {
-        src2 = (float *)(ppvMng->classes[*(u32 *)(param + 0xC)].first->data + *(s32 *)(param + 0x10));
+    if (param->origin.classIndex != 0xFFFFFFFF) {
+        origin = scriptWorkRef(&param->origin);
     } else {
-        src2 = (float *)D_006EA450;
+        origin = (float *)D_006EA450;
     }
-    vec[0] = p0[0] - src2[0];
-    vec[1] = p0[1] - src2[1];
-    vec[2] = p0[2] - src2[2];
+    vec[0] = p0[0] - origin[0];
+    vec[1] = p0[1] - origin[1];
+    vec[2] = p0[2] - origin[2];
     VU0_LQC2(10, 0, vec);
     VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
     VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
@@ -338,13 +353,13 @@ void func_002709B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     VU0_OP("vmulq.xyz $vf9, $vf8, Q");
     VU0_SQC2(9, 0, vec);
     __asm__ volatile("mtc1 %1, %0" : "=f"(dist) : "r"(bits));
-    if (dist < src1[4]) {
-        dot = func_002DCEA0(src1, vec);
-        if (dot > src1[6]) {
-            float t1 = (dot - src1[6]) / (1.0f - src1[6]);
-            float t2 = (src1[4] - dist) / src1[4];
+    if (dist < cone->radius) {
+        dot = func_002DCEA0(cone->direction, vec);
+        if (dot > cone->minDot) {
+            float t1 = (dot - cone->minDot) / (1.0f - cone->minDot);
+            float t2 = (cone->radius - dist) / cone->radius;
             float *dst = SLOT_WORK(float, base, ctx, 1);
-            float f = ((src1[7] * t1) * t2) / *(float *)(param + 0x14);
+            float f = ((cone->strength * t1) * t2) / param->divisor;
             dst[0] += vec[0] * f;
             dst[1] += vec[1] * f;
             dst[2] += vec[2] * f;

@@ -10,15 +10,20 @@
 
 extern float eff_sin_t[];
 
-void func_0026DAD8(ScriptWork *base, u32 *k, T6_PrEnt *ctx)
+typedef struct VectorSourceEvent {
+    s32 frameTime;
+    ScriptWorkRef source;
+} VectorSourceEvent;
+
+void func_0026DAD8(ScriptWork *base, VectorSourceEvent *k, T6_PrEnt *ctx)
 {
     U4VecSrc *w;
 
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(U4VecSrc, base, ctx, 0);
-        if (k[0] == (u32)base->frameTime) {
-            if (k[1] != 0xFFFFFFFF) {
-                w->src = (float *)(ppvMng->classes[k[1]].first->data + k[2]);
+        if (k->frameTime == base->frameTime) {
+            if (k->source.classIndex != 0xFFFFFFFF) {
+                w->src = scriptWorkRef(&k->source);
             } else {
                 w->src = (float *)D_006EA450;
             }
@@ -40,10 +45,9 @@ void func_0026DB70(ScriptWork *base, T6_PrEnt *ctx)
 }
 
 typedef struct Db88Key {
-    int w0;
-    u32 idx;
-    int ofs;
-    u8 cnt;
+    s32 frameTime;
+    ScriptWorkRef destination;
+    u8 interval;
 } Db88Key;
 
 void func_0026DB88(ScriptWork *base, Db88Key *k, T6_PrEnt *ctx)
@@ -58,10 +62,10 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, T6_PrEnt *ctx)
         return;
     }
     if (w1->b1 == 0) {
-        if (k->idx == 0xFFFFFFFF) {
+        if (k->destination.classIndex == 0xFFFFFFFF) {
             return;
         }
-        ent = &ppvMng->classes[k->idx];
+        ent = &ppvMng->classes[k->destination.classIndex];
         if (ent == 0) {
             mem = 0;
         } else {
@@ -71,11 +75,11 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, T6_PrEnt *ctx)
             }
             mem->user = base;
         }
-        dst = (float *)(mem->data + k->ofs);
+        dst = (float *)(mem->data + k->destination.offset);
         dst[0] = w0[0];
         dst[1] = w0[1];
         dst[2] = w0[2];
-        w1->b1 = k->cnt;
+        w1->b1 = k->interval;
     }
     w1->b1--;
 }
@@ -95,14 +99,13 @@ void func_0026DC70(ScriptWork *base, T6_PrEnt *ctx)
     VU0_QMFC2_NI(out, 1)
 
 typedef struct Dc88Key {
-    int w0;
-    float r;
-    float sp;
-    u32 idx;
-    int pos;
+    s32 frameTime;
+    float radius;
+    float speed;
+    ScriptWorkRef destination;
     int pad14;
-    int vel;
-    u8 cnt;
+    int velocityOffset;
+    u8 interval;
 } Dc88Key;
 
 #define DC88_SIN(a) (*(float *)((u8 *)eff_sin_t + (((u32)(a) >> 2) & 0x3FFC)))
@@ -125,10 +128,10 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, T6_PrEnt *ctx)
     }
     if (w1->b1 == 0) {
         w0 = SLOT_WORK(float, base, ctx, 0);
-        if (k->idx == 0xFFFFFFFF) {
+        if (k->destination.classIndex == 0xFFFFFFFF) {
             return;
         }
-        ent = &ppvMng->classes[k->idx];
+        ent = &ppvMng->classes[k->destination.classIndex];
         if (ent == 0) {
             mem = 0;
         } else {
@@ -140,22 +143,22 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, T6_PrEnt *ctx)
         }
         VU0_RAND_UNIT(ra);
         ang = ra * 32768.0f - 16384.0f;
-        y = DC88_SIN(ang) * k->r;
-        h = DC88_COS(ang) * k->r;
+        y = DC88_SIN(ang) * k->radius;
+        h = DC88_COS(ang) * k->radius;
         VU0_RAND_UNIT(ra); /* the same variable takes both random numbers */
         rc = ra * 32768.0f;
         ang = rc + rc;
-        pos = (float *)(mem->data + k->pos);
-        vel = (float *)(mem->data + k->vel);
+        pos = (float *)(mem->data + k->destination.offset);
+        vel = (float *)(mem->data + k->velocityOffset);
         x = DC88_SIN(ang) * h;
         z = h * DC88_COS(ang);
         pos[0] = w0[0] + x;
         pos[1] = w0[1] + y;
         pos[2] = w0[2] + z;
-        vel[0] = x * k->sp;
-        vel[1] = y * k->sp;
-        vel[2] = z * k->sp;
-        w1->b1 = k->cnt;
+        vel[0] = x * k->speed;
+        vel[1] = y * k->speed;
+        vel[2] = z * k->speed;
+        w1->b1 = k->interval;
     }
     w1->b1--;
 }

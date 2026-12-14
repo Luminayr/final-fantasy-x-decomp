@@ -82,20 +82,6 @@ typedef struct WkRing {
     Vec4 v[1];
 } WkRing;
 
-/* DEBT(NAME): reference to a work area in another script memory (ppvMng->p3C[idx], slot offset ofs) */
-typedef struct EvRef {
-    int idx;
-    int ofs;
-} EvRef;
-
-/* DEBT(NAME): work area holding a position pointer and an s16 rotation (1/16384 units) */
-typedef struct WkPosRot {
-    u8 pad0[8];
-    float w;
-    Vec4 *pos;
-    s16 *rot;
-} WkPosRot;
-
 /* ---- particle update (func_002725B8, func_0027BA78). DEBT(NAME): names guessed from the use ---- */
 void func_002DD020(Vec4 *dst, Vec4 *a, Vec4 *b); /* DEBT(NAME): dst = a + b guess */
 
