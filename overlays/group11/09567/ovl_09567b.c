@@ -82,7 +82,7 @@ int func_002EFD78(void);
 double func_002EBC70(double,double);
 double func_002EBBB0(double,double);
 void Sg_PLightAllocate(int);
-void Sg_PLightDefine(int,int,int,int,int,float,float,float,float);
+void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 void func_0010DC38(void *, int);
 void func_0010D720(void);
 extern char D_01B01D58[];
@@ -142,7 +142,7 @@ int func_01B01C48(TtRing *r);
 int func_01B013D0(TtPart *p)
 {
     float k = 0.1f;
-    Sg_PLightDefine(0, 200, 128, 128, 0, 19.899818420410156f, -12.199919700622559f, 49.399810791015625f, (float)(int)(D_01B00478[D_01B00DF0.frame] * k));
+    Sg_PLightDefine(0, 19.899818420410156f, -12.199919700622559f, 49.399810791015625f, (float)(int)(D_01B00478[D_01B00DF0.frame] * k), 200, 128, 128, 0);
     func_0010DC38(D_01B00DE0, 1);
     func_01B01A38(32, 27);
     func_01B019F8(D_01B01D28, (int)(D_01B00478[D_01B00DF0.frame] * k));

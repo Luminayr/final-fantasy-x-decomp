@@ -643,7 +643,7 @@ typedef struct {
     float f40;
 } AtelSlotAR;
 
-float func_002D4798(float a, float b, float c, int d);
+float func_002D4798(int mode, float a, float b, float c);
 
 void func_0013DB38(Actor *a, void *op)
 {
@@ -903,8 +903,8 @@ void func_0013E150(Actor *a, void *op)
             s->f30 = func_002D4338(s->f30 + oy - s->f24);
             s->f20 = ox;
             s->f24 = oy;
-            st->f34 = func_002D4798(st->f34, s->f20, spd * ease * scale, mode);
-            st->f30 = func_002D4798(st->f30, s->f24, s->f18 * ease * scale, mode);
+            st->f34 = func_002D4798(mode, st->f34, s->f20, spd * ease * scale);
+            st->f30 = func_002D4798(mode, st->f30, s->f24, s->f18 * ease * scale);
         } else {
             st->f34 = func_002D4338(st->f34 + s->f10);
             st->f30 = func_002D4338(st->f30 + s->f18);
@@ -1937,7 +1937,7 @@ int func_001406E8(void) {
     return 1;
 }
 
-int func_001406F0(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx)
+int func_001406F0(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx, int unusedRunning)
 {
     int ok = 1;
     int x, y, z;
@@ -1983,7 +1983,7 @@ int func_001406F0(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00140878(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx)
+int func_00140878(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx, int unusedRunning)
 {
     int ok = 1;
     int x, y, z;
@@ -2120,8 +2120,6 @@ int func_00143FB8(Actor *a, int x, int y);
 void func_0014BA30(int arg, Actor *a, void *slot, ScriptCtx *ctx);
 int func_0014B9E0(int arg, Actor *a, void *slot);
 void func_0014B920(int arg, Actor *a, void *slot, ScriptCtx *ctx);
-int _vm_func_001406F0(u8 op, Actor *a, void *r, ScriptCtx *ctx, int running) __asm__("func_001406F0");
-int _vm_func_00140878(u8 op, Actor *a, void *r, ScriptCtx *ctx, int running) __asm__("func_00140878");
 
 int func_00140B48(Actor *a, int mode, int cbFlag)
 {
@@ -2802,7 +2800,7 @@ check_wait:
     case 0x4C:
     case 0x4D:
     case 0x4E:
-        running = _vm_func_001406F0(op, a, bind, ctx, running);
+        running = func_001406F0(op, a, (OpRes1406 *)bind, ctx, running);
         a->flags34.w = (a->flags34.w & ~0x1C00) | 0x800;
         break;
     case 0x3B: {
@@ -2834,7 +2832,7 @@ check_wait:
     case 0x51:
     case 0x52:
     case 0x53:
-        running = _vm_func_00140878(op, a, bind, ctx, running);
+        running = func_00140878(op, a, (OpRes1406 *)bind, ctx, running);
         a->flags34.w = (a->flags34.w & ~0x1C00) | 0x800;
         break;
     case 0x78: {

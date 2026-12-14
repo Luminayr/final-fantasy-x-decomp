@@ -178,7 +178,7 @@ void TOMenuDrawWorldMapWindow(Task *t)
         func_001FF1D8(0xD8, 0xD9, D_00324280 + minx, D_00324282, D_00324284, D_00324288, D_0032428C);
         TOMkpShapeXY(0xEF, D_00324280 + D_00324290 + minx, D_00324282 + D_00324292);
         a = func_001487D0();
-        func_00207F50(AtelGetSaveDicName(a, func_001BD360()), D_00324280 + D_00324294 + minx, D_00324282 + D_00324296);
+        func_00207F50((int)AtelGetSaveDicName(a, func_001BD360()), D_00324280 + D_00324294 + minx, D_00324282 + D_00324296);
     }
     TOMenuDrawKickTmp();
 }

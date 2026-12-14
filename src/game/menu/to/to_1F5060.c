@@ -682,7 +682,7 @@ void *func_001F7798(void *list, int a, int b, int c)
     it->col[3] = 0x80;
     it->f13 = 0;
     it->f12 = 0;
-    func_00204CA8(a, glyph);
+    func_00204CA8((u8 *)a, glyph);
     func_001F11E0(it, glyph);
     func_001F0EC0(it, glyph);
     it->x += glyph->h10 + 2;
@@ -704,7 +704,6 @@ void *func_001F78F8(void *list, int a, int b, int c, int d, int e)
     return func_001F7920(list, a, b, c, d, 0x80, 0x80, 0x80, e);
 }
 
-u8 *func_00204CA8(u8 *s, R4CharInfo *glyph);
 void func_001F1630(TextItem *it, R4CharInfo *glyph);
 void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 void func_001F11E0(TextItem *it, R4CharInfo *glyph);
@@ -770,7 +769,6 @@ void *func_001F7B98(void *list, int a, int b, int c, int d, int e, int f)
     return func_001F7BC8(list, a, b, c, d, e, 0x80, 0x80, 0x80, f);
 }
 
-u8 *func_00204CA8(u8 *s, R4CharInfo *glyph);
 void func_001F11E0(TextItem *it, R4CharInfo *glyph);
 void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 void *TOAddPktChangeMacro(int a0, u8 *s, TextItem *it);
@@ -829,7 +827,6 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
     return InvokedFromSelectCursor;
 }
 
-u8 *func_00204CA8(u8 *s, R4CharInfo *glyph);
 void func_001F1630(TextItem *it, R4CharInfo *glyph);
 void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 void func_001F11E0(TextItem *it, R4CharInfo *glyph);

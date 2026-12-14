@@ -9,7 +9,7 @@
 #define VIF0_FBRST (*(u32 *)0x10003810)
 #define VIF0_ERR (*(u32 *)0x10003820)
 
-void SqsStraightStreamingDataSend(int a, int b);
+void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3);
 void func_00253628(int a, int b);
 void func_00253788(int a, int b);
 extern s32 D_00791600;
@@ -38,7 +38,7 @@ void func_002D05F0(int a);
 double func_002F0E20(W11Reent *r, const char *s, char **end);
 char *func_002F6268(W11Reent *r, int category, const char *locale);
 long func_002F1E40(W11Reent *r, const char *s, char **end, int base);
-int func_002F74C0(W11Reent *r, int a, int b, int c);
+unsigned long func_002F74C0(W11Reent *rptr, const char *nptr, char **endptr, int base);
 
 /* variadic argument pointer of the EE gcc: first anonymous argument = register save area just below next_arg;
    nreg = number of argument registers (8) minus named parameters */

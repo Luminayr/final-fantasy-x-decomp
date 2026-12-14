@@ -16,7 +16,7 @@ void MsCameraSetScrDpt(int h, float a);
 extern void _opu_et_unit_void(int, int, int, int) __asm__("opu_et_unit");
 extern void _opu_mfifo_set(void *, float *, int, int) __asm__("op_mfifo_set");
 
-void opu_test_data_read(void)
+void opu_test_data_read(int unusedMode)
 {
     u8 *hw = (u8 *)&D_2008250;
 
@@ -164,7 +164,7 @@ void opu_debug_check(void)
                 if (obj1 != 0) {
                     obj1->vt50->f50(0);
                 }
-                ((void (*)(int))opu_test_data_read)(mode);
+                opu_test_data_read(mode);
                 if (*(s8 *)(hw + 0x4) != 0) {
                     reload = 1;
                 }
@@ -529,7 +529,7 @@ void func_0029B808(void) {
     opus_ffxfocus_free();
 }
 
-void func_0029B810(void) {
+void func_0029B810(int unused0, int unused1, int unused2) {
 }
 
 void func_0029B818(void) {

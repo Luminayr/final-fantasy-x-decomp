@@ -871,10 +871,10 @@ void func_00293148(void) {
     func_00266EA0((ListNode *)&D_0036F1F0); /* DEBT(CAST): ObjTable vs ListNode */
 }
 
-void func_00293158(void) {
+void func_00293158(void *unused1, void *unused2) {
 }
 
-void func_00293160(void) {
+void func_00293160(void *unused1, void *unused2) {
 }
 
 void func_00293168(void) {

@@ -90,18 +90,18 @@ void rcbgFpSaveSub(void)
 {
 }
 
-void _m2c_func_001910B8_func_00194C18(int id) __asm__("func_00194C18");
-extern s32 _m2c_func_001910B8_D_0056D640 __asm__("D_0056D640");
-extern s32 _m2c_func_001910B8_D_0056D660 __asm__("D_0056D660");
-extern s32 _m2c_func_001910B8_D_0056D688 __asm__("D_0056D688");
-extern s32 _m2c_func_001910B8_D_0056D690 __asm__("D_0056D690");
+void func_00194C18(int id);
+extern char D_0056D640[];
+extern char D_0056D660[];
+extern char D_0056D688[];
+extern char D_0056D690[];
 void func_001910B8(void) {
-    u8 sp[0x100];
+    char sp[0x100];
     W3Pair *temp_2;
     W3Pair *temp_4;
 
-    func_0018F5E8(&_m2c_func_001910B8_D_0056D640);
-    func_002F0008(sp, &_m2c_func_001910B8_D_0056D660, func_0013A278());
+    func_0018F5E8(D_0056D640);
+    func_002F0008(sp, D_0056D660, func_0013A278());
     temp_4 = g_pMainWork->buf10;
     if (temp_4 != 0) {
         rcdtChunkDelete(temp_4);
@@ -109,15 +109,15 @@ void func_001910B8(void) {
     }
     temp_2 = rcdtChunkNew();
     if (rcdtChunkLoadFromFile(temp_2, sp) != 0) {
-        func_0018F5E8(&_m2c_func_001910B8_D_0056D688, sp);
-        _m2c_func_001910B8_func_00194C18(0x20006);
-        _m2c_func_001910B8_func_00194C18(0x20005);
+        func_0018F5E8(D_0056D688, sp);
+        func_00194C18(0x20006);
+        func_00194C18(0x20005);
         func_00194C80(temp_2->ptr);
         g_pMainWork->buf10 = temp_2;
     } else if (temp_2 != 0) {
         rcdtChunkDelete(temp_2);
     }
-    func_0018F5E8(&_m2c_func_001910B8_D_0056D690);
+    func_0018F5E8(D_0056D690);
 }
 
 typedef struct R2DbgWorkFull {
@@ -188,7 +188,7 @@ void func_001911A0(void)
         func_0018F5E8(&D_0056D740);
         chunk = rcdtChunkNew();
         if (rcdtChunkLoadFromFile(chunk, sp) != 0) {
-            func_0018F5E8(&_m2c_func_001910B8_D_0056D688, sp);
+            func_0018F5E8(D_0056D688, sp);
             func_00194C80(chunk->ptr);
             g_pMainWork->buf14 = chunk;
             rcbgGuideSetModelFromIdMap(g_pMainWork->sub, W3_CORE()->pool->items[0]);
@@ -265,7 +265,7 @@ void func_002DCFD8(void *, void *, float);
 void func_0018FE80(void *, void *, float, float, float, float);
 void func_00190120(void *, void *, float, float, float, float);
 void func_00190230(void *, void *, int, void *, void *);
-void func_00191A70(s32 a0, s32 a1);
+void func_00191A70(R2Pkt *a0, void *a1);
 
 typedef struct DbgAng4 {
     u32 a[4];
@@ -374,7 +374,7 @@ void func_001916D0(R2Pkt *pkt, void *item)
     if (*(s32 *)(s3 + 0x8C0) != 0) {
         func_001072F8(item, *(s32 *)(s3 + 0x8C8), sp40);
         func_00192618((float *)sp40);
-        func_00191A70((s32)pkt, (s32)sp40);
+        func_00191A70(pkt, sp40);
     }
 }
 
@@ -399,13 +399,13 @@ void func_00191920(R2Pkt *a0, void *a1)
     }
     func_001089E0(a1, *(s32 *)(s3 + 0x8D4), 0, sp40);
     func_00192618((float *)sp40);
-    func_00191A70((s32)a0, (s32)sp40);
+    func_00191A70(a0, sp40);
 }
 
-void _m2c_func_00191A70_func_00191A78() __asm__("func_00191A78");
-void func_00191A70(s32 a0, s32 a1)
+void func_00191A78(R2Pkt *a0, void *a1, int a2);
+void func_00191A70(R2Pkt *a0, void *a1)
 {
-    _m2c_func_00191A70_func_00191A78(a0, a1, 1);
+    func_00191A78(a0, a1, 1);
 }
 
 extern u8 D_003135D0[];
@@ -693,7 +693,7 @@ void func_001921E0(float *m) {
     func_0018F260(m, pool->fFC, pool->fFC, pool->fFC);
 }
 
-extern void func_001ACB48(float ang, void *out, float *eye, float *tgt, void *up);
+void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll);
 
 void rcbgSetViewMatrix(void *out, float *eye, float *tgt, void *up, float ang)
 {
@@ -719,12 +719,12 @@ void rcbgSetViewMatrix(void *out, float *eye, float *tgt, void *up, float ang)
     VU0_QMTC2_NI(30, s);
     VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
     VU0_SQC2(31, 0, tp);
-    func_001ACB48(ang, out, e, tp, up);
+    func_001ACB48(out, e, tp, up, ang);
 }
 
-s32 _m2c_rcbgSetProjectionMatrixSub(s32, s32, s32, float, float, float) __asm__("rcbgSetProjectionMatrixSub");
-s32 func_00192280(s32 arg0, float arg1) {
-    return _m2c_rcbgSetProjectionMatrixSub(arg0, 1, 0, arg1, 0.0f, 0.0f);
+float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy);
+float func_00192280(void *out, float fov) {
+    return rcbgSetProjectionMatrixSub(out, 1, fov, 0, 0.0f, 0.0f);
 }
 
 void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8);

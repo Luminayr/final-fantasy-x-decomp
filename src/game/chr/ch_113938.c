@@ -115,7 +115,7 @@ extern s16 Ch_EffectPrevTexAttr;
 
 #define EFF_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-void Ch_EffectPacketStorePoly(EffectVtx *a0, EffectVtx *a1, EffectVtx *a2)
+void Ch_EffectPacketStorePoly(EffectVtx *a0, EffectVtx *a1, EffectVtx *a2, int unusedCount)
 {
     if (D_0057F620 != D_0057F622 || D_0057F624 != D_0057F626 ||
         D_0057F628 != D_0057F62A || Ch_EffectTexAttr != Ch_EffectPrevTexAttr) {

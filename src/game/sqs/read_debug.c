@@ -35,8 +35,7 @@ void func_00254A38(void)
     }
 }
 
-void _m2c_set_read_chgname_func_001577A8(s32 *, s8 *, s32) __asm__("func_001577A8");
-extern s32 _m2c_D_00573830 __asm__("D_00573830");
+extern char D_00573830[];
 s32 set_read_chgname(s32 arg0, s32 arg1) {
     s32 i;
 
@@ -46,7 +45,7 @@ s32 set_read_chgname(s32 arg0, s32 arg1) {
         }
     }
     if (i == 16) {
-        _m2c_set_read_chgname_func_001577A8(&_m2c_D_00573830, D_00573850, 0x50);
+        func_001577A8(D_00573830, D_00573850, 0x50);
     }
     D_006A3190[i] = arg0;
     D_006A31D0[i] = arg1;
@@ -138,44 +137,42 @@ int func_00254EB8(int i, int a)
     return func_00254BB0(D_0078E4C4[i] + a);
 }
 
-void *_m2c_CDfileSize_PC_GetCD(void) __asm__("GetCD");
-s32 _m2c_CDfileSize_PC_func_00162ED8(s32) __asm__("func_00162ED8");
-s32 _m2c_CDfileSize_PC_func_00165D90(s32, s32) __asm__("func_00165D90");
-s32 _m2c_CDfileSize_PC_func_00254B90(void) __asm__("func_00254B90");
-s32 _m2c_CDfileSize_PC_func_00254BB0(s32) __asm__("func_00254BB0");
-s32 _m2c_CDfileSize_PC_func_002FC4E0(s32, s32) __asm__("func_002FC4E0");
-s32 _m2c_CDfileSize_PC_func_002FC8E8(s32, s32, s32) __asm__("func_002FC8E8");
-extern s32 _m2c_D_0078E4BC __asm__("D_0078E4BC");
-s32 CDfileSize_PC(s32 arg0) {
-    s32 temp_17;
-    s32 temp_2;
-    s32 temp_2_2;
-    s32 var_16;
-    void *temp_18;
+/* libmscd / sce file I/O */
+int func_00162ED8(int i);
+int func_00165D90(int type, int id);
+extern int func_002FC4E0(const char *, int, ...);
+extern int func_002FCB20(int, void *, int);
+void *func_0011D420(s32 size, s32 align, u8 *name, s32 line);
+extern s32 D_0078E4BC;
 
-    temp_18 = _m2c_CDfileSize_PC_GetCD();
-    var_16 = _m2c_CDfileSize_PC_func_00165D90(_m2c_D_0078E4BC, arg0);
-    if (var_16 != 0) {
-        return var_16;
+s32 CDfileSize_PC(s32 id) {
+    SysVt *cd = GetCD();
+    s32 size = func_00165D90(D_0078E4BC, id);
+    s32 idx;
+    s32 name;
+    s32 fd;
+
+    if (size != 0) {
+        return size;
     }
     if (D_005661F4 != 0) {
-        var_16 = _m2c_CDfileSize_PC_func_00162ED8(arg0);
+        size = func_00162ED8(id);
     } else {
-        temp_17 = M2C_FIELD(temp_18, s32 *, 0x20) + arg0;
-        if (_m2c_CDfileSize_PC_func_00254B90() != 0) {
-            temp_2 = _m2c_CDfileSize_PC_func_00254BB0(temp_17);
-            if (temp_2 != 0) {
-                temp_2_2 = _m2c_CDfileSize_PC_func_002FC4E0(temp_2, 1);
-                if (temp_2_2 < 0) {
+        idx = cd->f20 + id;
+        if (func_00254B90() != 0) {
+            name = func_00254BB0(idx);
+            if (name != 0) {
+                fd = func_002FC4E0((const char *)name, 1);
+                if (fd < 0) {
                     return 0;
                 }
-                var_16 = _m2c_CDfileSize_PC_func_002FC8E8(temp_2_2, 0, 2);
-                var_16 = ((var_16 + 0xF) / 16) * 0x10;
-                func_002FC768(temp_2_2);
+                size = func_002FC8E8(fd, 0, 2);
+                size = ((size + 0xF) / 16) * 0x10;
+                func_002FC768(fd);
             }
         }
     }
-    return var_16;
+    return size;
 }
 
 int func_00254FD0(int a)
@@ -183,72 +180,54 @@ int func_00254FD0(int a)
     return func_00163158(D_0078E4B8 + a);
 }
 
-void func_00254FF8(int n)
+void func_00254FF8(int fd, const char *name)
 {
-    if (n < 0) {
+    if (fd < 0) {
         func_001577A8(D_00573860, D_00573850, 0x14D);
     }
 }
 
-void _m2c_func_00255020_func_00254FF8(s32, s32) __asm__("func_00254FF8");
-void _m2c_func_00255020_func_002F8660(s32) __asm__("func_002F8660");
-s32 _m2c_func_00255020_func_002FC4E0(s32, s32) __asm__("func_002FC4E0");
-s32 _m2c_func_00255020_func_002FC8E8(s32, s32, s32) __asm__("func_002FC8E8");
-void _m2c_func_00255020_func_002FCB20(s32, s32, s32) __asm__("func_002FCB20");
-s32 _m2c_func_00255020_user_malloc(s32, s32, s8 *, s32) __asm__("user_malloc");
-s32 func_00255020(s32 arg0, s32 *arg1) {
-    s32 temp_16;
-    s32 temp_18;
-    s32 temp_2;
-    s32 temp_3;
+/* load a whole host file into a new buffer; returns the buffer as an int handle (DEBT(TYPE), see funcs.h) */
+s32 func_00255020(const char *name, s32 *size_out) {
+    s32 fd = func_002FC4E0(name, 1);
+    s32 size;
+    s32 buf;
 
-    temp_2 = _m2c_func_00255020_func_002FC4E0(arg0, 1);
-    _m2c_func_00255020_func_00254FF8(temp_2, arg0);
-    temp_16 = _m2c_func_00255020_func_002FC8E8(temp_2, 0, 2);
-    _m2c_func_00255020_func_002FC8E8(temp_2, 0, 0);
-    temp_3 = temp_16 + 3;
-    temp_18 = _m2c_func_00255020_user_malloc((((s32)temp_3 / 4)) * 4, 0xA, D_00573850, 0x165);
-    _m2c_func_00255020_func_002F8660(0);
-    _m2c_func_00255020_func_002FCB20(temp_2, temp_18, temp_16);
-    func_002FC768(temp_2);
-    _m2c_func_00255020_func_002F8660(0);
-    if (arg1 != 0) {
-        *arg1 = temp_16;
+    func_00254FF8(fd, name);
+    size = func_002FC8E8(fd, 0, 2);
+    func_002FC8E8(fd, 0, 0);
+    buf = (s32)user_malloc((size + 3) / 4 * 4, 0xA, D_00573850, 0x165);
+    func_002F8660(0);
+    func_002FCB20(fd, (void *)buf, size);
+    func_002FC768(fd);
+    func_002F8660(0);
+    if (size_out != 0) {
+        *size_out = size;
     }
-    return temp_18;
+    return buf;
 }
 
-void _m2c_func_00255100_func_00254FF8(s32, s32) __asm__("func_00254FF8");
-void _m2c_func_00255100_func_002F8660(s32) __asm__("func_002F8660");
-s32 _m2c_func_00255100_func_002FC4E0(s32, s32) __asm__("func_002FC4E0");
-s32 _m2c_func_00255100_func_002FC8E8(s32, s32, s32) __asm__("func_002FC8E8");
-void _m2c_func_00255100_func_002FCB20(s32, s32, s32) __asm__("func_002FCB20");
-s32 _m2c_func_00255100_func_002D9758(void) __asm__("FFXIsPC");
-s32 _m2c_func_00255100_user_malloc(s32, s32, s8 *, s32) __asm__("user_malloc");
-s32 _m2c_func_00255100_func_0011D420(s32, s32, s8 *, s32) __asm__("func_0011D420");
-extern s8 _m2c_D_005661F0 __asm__("ffx_debugmode");
-s32 func_00255100(s32 arg0, s32 *arg1) {
-    s32 temp_17;
-    s32 temp_2;
-    s32 var_2;
+s32 func_00255100(const char *name, s32 *size_out) {
+    s32 fd = func_002FC4E0(name, 1);
+    s32 size;
+    s32 buf;
 
-    temp_2 = _m2c_func_00255100_func_002FC4E0(arg0, 1);
-    _m2c_func_00255100_func_00254FF8(temp_2, arg0);
-    temp_17 = _m2c_func_00255100_func_002FC8E8(temp_2, 0, 2);
-    _m2c_func_00255100_func_002FC8E8(temp_2, 0, 0);
-    if ((_m2c_func_00255100_func_002D9758() == 1) && (_m2c_D_005661F0 == 0)) {
-        var_2 = _m2c_func_00255100_user_malloc(((temp_17 + 3) / 4) * 4, 0xA, D_00573850, 0x188);
+    func_00254FF8(fd, name);
+    size = func_002FC8E8(fd, 0, 2);
+    func_002FC8E8(fd, 0, 0);
+    if (FFXIsPC() == 1 && ffx_debugmode == 0) {
+        buf = (s32)user_malloc((size + 3) / 4 * 4, 0xA, D_00573850, 0x188);
     } else {
-        var_2 = _m2c_func_00255100_func_0011D420(((temp_17 + 3) / 4) * 4, 0xA, D_00573850, 0x18A);
+        buf = (s32)func_0011D420((size + 3) / 4 * 4, 0xA, (u8 *)D_00573850, 0x18A);
     }
-    _m2c_func_00255100_func_002F8660(0);
-    _m2c_func_00255100_func_002FCB20(temp_2, var_2, temp_17);
-    func_002FC768(temp_2);
-    _m2c_func_00255100_func_002F8660(0);
-    if (arg1 != NULL) {
-        *arg1 = temp_17;
+    func_002F8660(0);
+    func_002FCB20(fd, (void *)buf, size);
+    func_002FC768(fd);
+    func_002F8660(0);
+    if (size_out != 0) {
+        *size_out = size;
     }
-    return var_2;
+    return buf;
 }
 
 typedef struct {
@@ -286,10 +265,8 @@ extern PcReadRequest *D_0057CB80;
 extern s32 func_00162D68(void);
 extern void func_00162E00(int);
 extern PcFileEntry *func_00165D20(int, int);
-extern int func_002FC4E0(const char *, int, ...);
 extern void func_0017135C(int);
 extern void func_002F8660(int);
-extern int func_002FCB20(int, void *, int);
 extern int Sa_CdRead_task(int, int, void *, void *, int);
 extern void TkSignalSemaBGThread(void);
 extern void cd_decode_data(s32);
@@ -443,7 +420,7 @@ void func_00255238(void)
                     char *path = D_0078F330[i];
                     int fd = func_002FC4E0(path, 1);
                     cd->fd = fd;
-                    _m2c_func_00255020_func_00254FF8(fd, (s32)path);
+                    func_00254FF8(fd, path);
                     func_002FC8E8(cd->fd, req->lsn << 11, 0);
                     func_002F8660(0);
                     func_002FCB20(cd->fd, req->dst, req->size);
@@ -454,7 +431,7 @@ void func_00255238(void)
                     char *path = D_0078F330[i];
                     int fd = func_002FC4E0(path, 0x8001);
                     cd->fd = fd;
-                    _m2c_func_00255020_func_00254FF8(fd, (s32)path);
+                    func_00254FF8(fd, path);
                     func_002F8660(0);
                     func_002FCB20(cd->fd, req->dst, req->size);
                     while (1) {
@@ -483,12 +460,12 @@ void func_00255238(void)
     }
 }
 
-void PcFileTblSet(int a)
+void PcFileTblSet(int name) /* DEBT(TYPE): funcs.h declares the path as int */
 {
     if (D_0078E498.f30 != 0) {
         func_0011D590(D_0078E498.f30, 10);
     }
-    D_0078E498.f30 = func_00255100(a, 0);
+    D_0078E498.f30 = func_00255100((const char *)name, 0);
 }
 
 void pc_fat_index_filename_set(void)
@@ -504,10 +481,10 @@ void pc_fat_index_filename_set(void)
         D_003270B0.language[1] = language[1];
         D_003270E0.language[0] = language[0];
         D_003270E0.language[1] = language[1];
-        D_0078E498.f28 = func_00255020(&D_00327080, 0);
-        D_0078E498.f2C = func_00255020(&D_003270B0, 0);
-        /* DEBT(CAST): loader API uses an integer address/handle view. */
-        D_0078E498.f30 = func_00255100((s32) &D_003270E0, 0);
+        /* DEBT(CAST): each T6LanguageConfig is the file path, patched with the language code */
+        D_0078E498.f28 = func_00255020((const char *)&D_00327080, 0);
+        D_0078E498.f2C = func_00255020((const char *)&D_003270B0, 0);
+        D_0078E498.f30 = func_00255100((const char *)&D_003270E0, 0);
         return;
     }
     D_00327110.b1A = language[0];

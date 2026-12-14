@@ -189,15 +189,15 @@ typedef struct {
 
 /* imports */
 extern int printf(const char *, ...);                        /* stdio 4 */
-extern int memcmp(const void *, const void *, long);         /* sysclib 11 */
-extern void *memcpy(void *, const void *, long);             /* sysclib 12 */
-extern void *memset(void *, int, long);                      /* sysclib 14 */
+extern int memcmp(const void *a, const void *b, int n);         /* sysclib 11 */
+extern void *memcpy(void *dst, const void *src, int n);             /* sysclib 12 */
+extern void *memset(void *dst, int c, int n);                      /* sysclib 14 */
 extern char *strchr(const char *, int);                      /* sysclib 21 */
 extern int strcmp(const char *, const char *);               /* sysclib 22 */
 extern char *strcpy(char *, const char *);                   /* sysclib 23 */
 extern unsigned int strlen(const char *);                    /* sysclib 27 */
-extern int strncmp(const char *, const char *, long);        /* sysclib 29 */
-extern char *strncpy(char *, const char *, long);            /* sysclib 30 */
+extern int strncmp(const char *a, const char *b, int n);        /* sysclib 29 */
+extern char *strncpy(char *dst, const char *src, int n);            /* sysclib 30 */
 extern char *strrchr(const char *, int);                     /* sysclib 32 */
 extern long strtol(const char *, char **, int);              /* sysclib 36 */
 extern int CreateSema(iop_sema_t *);                         /* thsemap 4 */

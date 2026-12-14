@@ -1,7 +1,7 @@
 #ifndef FFX_V5_H
 #define FFX_V5_H
 
-void func_0022F720(int x, int y);
+void func_0022F720(int x, int y, int id);
 u8 TkMenuGetCurrentPlayer(void);
 int func_00249A08(void);
 int abs(int x);
@@ -22,7 +22,7 @@ void func_00226C78(int a, int b, int c, int d);
 int func_0023A9C0(int a);
 extern char D_005712C8[];
 int func_002211B8(void);
-void func_0022BA70(void);
+void func_0022BA70(int a, int b);
 Task *func_00243400(void);
 void TkMenuMainRegistWindow(Task *o);
 int func_002382D0(int a);
@@ -89,9 +89,8 @@ typedef struct V5Proc {
     /* 0x1A */ u8 pad1A[2];
     /* 0x1C */ int w1C;
 } V5Proc;
+extern V5Proc D_00326040, D_00326148;
 
-/* func_0013A398 reads no argument; funcs.h declares an unused id parameter */
-#define V5_CALL0_func_0013A398() (((int (*)(void))func_0013A398)()) /* DEBT(CAST): see funcs.h prototype */
 /* call a void(void) function through an int-returning type (caller compiled against an int prototype) */
 #define V5_INT0(f) ((int (*)(void))(f)) /* DEBT(TYPE) */
 #define V5_TkMn2SeqGetNum_int(n) (((int (*)(const void *))TkMn2SeqGetNum)(n)) /* DEBT(TYPE): defined returning s16, these callers were compiled against int */

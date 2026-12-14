@@ -166,15 +166,14 @@ s32 Ch_TextureSetClutBase(Chr *chr, s32 v, s32 w)
     return func_0010D0A0(chr->w6F0, chr->h6F4, w, v);
 }
 
-extern s32 _m2c_func_0010D3D0_D_00307F4C __asm__("D_00307F4C");
-s32 _m2c_func_0010D3D0_func_0010D320() __asm__("func_0010D320");
+extern void *D_00307F4C; /* DMA channel handle passed to func_002DBA28 */
 void func_0010D3D0(Chr *chr) {
     u64 sp[0xA00 / 8];
     u64 *temp_2;
 
     if (chr->w708 != 0) {
         if (D_0057EAE8 != 0) {
-            temp_2 = chr_texanim_draw(chr->w70C, sp, _m2c_func_0010D3D0_func_0010D320(chr, 0));
+            temp_2 = chr_texanim_draw(chr->w70C, sp, func_0010D320((TblOwner *)chr, 0));
             if (temp_2 != sp) {
                 temp_2[1] = 0;
                 temp_2[0] = 0x70000000;
@@ -183,7 +182,7 @@ void func_0010D3D0(Chr *chr) {
 
                 __asm__ volatile("" : : : "memory");
                 } while (*(s32 *)0x10009000 & 0x100);
-                func_002DBA28(_m2c_func_0010D3D0_D_00307F4C, (s32) sp);
+                func_002DBA28(D_00307F4C, (s32) sp);
                 do {
 
                 } while (*(volatile s32 *)0x10009000 & 0x100);

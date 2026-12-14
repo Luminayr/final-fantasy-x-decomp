@@ -155,7 +155,7 @@ void func_00169278(void)
     if (dir < 0) {
         return;
     }
-    target = (To169278Ent *)((s32)D_0030E0C8 + D_00597A10->links[dir].off);
+    target = (To169278Ent *)(D_0030E0C8 + D_00597A10->links[dir].off);
     if (target == 0) {
         return;
     }
@@ -164,7 +164,7 @@ void func_00169278(void)
     }
     for (i = 0; i < D_00597A0C; i++) {
         s32 *hdr = (s32 *)((i * 8) + (s32)D_0030E0A8);
-        To169278Ent *p = (To169278Ent *)((s32)D_0030E0C8 + hdr[0]);
+        To169278Ent *p = (To169278Ent *)(D_0030E0C8 + hdr[0]);
         int n = *(s16 *)(hdr + 1);
         int j;
 
@@ -246,12 +246,12 @@ void func_001694E8(ToRegVal *arg0)
         if (pad & 0x10) dir = 6;
         played = 0;
         if (dir >= 0) {
-            target = (To169278Ent *)((s32)D_0030E0C8 + D_00597A10->links[dir].off);
+            target = (To169278Ent *)(D_0030E0C8 + D_00597A10->links[dir].off);
             if (target != 0 && D_0030E0A8 != 0) {
                 for (i = 0; i < D_00597A0C; i++) {
                     s32 idx8 = i * 8;
                     s32 *hdr = (s32 *)(idx8 + (s32)D_0030E0A8);
-                    register s32 base __asm__("$4") = (s32)D_0030E0C8;
+                    register s32 base __asm__("$4") = D_0030E0C8;
                     register s32 off __asm__("$2") = hdr[0];
                     int n = *(s16 *)(hdr + 1);
                     register To169278Ent *p __asm__("$17") = (To169278Ent *)(base + off);
@@ -287,7 +287,7 @@ void func_001694E8(ToRegVal *arg0)
                                 if (i != oldIdx) {
                                     func_0016B838();
                                 }
-                                D_00597A28 = D_00597A14 - (s32)D_0030E0C8;
+                                D_00597A28 = D_00597A14 - D_0030E0C8;
                                 if (p->h1C != 0) {
                                     s32 *tbl = (s32 *)((s32)D_0030E0B4 + (p->h1E << 3));
                                     int k;
@@ -414,7 +414,7 @@ retry_top:
         s32 *hdr;
         idx = D_00597A14;
         hdr = (s32 *)((idx * 8) + (s32)D_0030E0A8);
-        p = (To169278Ent *)((s32)D_0030E0C8 + hdr[0]);
+        p = (To169278Ent *)(D_0030E0C8 + hdr[0]);
         n = *(s16 *)(hdr + 1);
 
         for (i = 0; i < n; i++, p++) {
@@ -440,14 +440,14 @@ retry_top:
 
         idx = D_00597A14;
         hdr = (s32 *)((idx * 8) + (s32)D_0030E0A8);
-        p = (To169278Ent *)((s32)D_0030E0C8 + hdr[0]);
+        p = (To169278Ent *)(D_0030E0C8 + hdr[0]);
         n = *(s16 *)(hdr + 1);
         curIdx = idx;
         changed = (p != D_00597A20);
         if (D_00597A10 == 0) {
             D_00597A28 = (s32)p;
         } else {
-            D_00597A28 = idx - (s32)D_0030E0C8;
+            D_00597A28 = idx - D_0030E0C8;
         }
         D_00597A20 = p;
 
@@ -481,12 +481,12 @@ retry_top:
                     for (idx = 0; idx < D_00597A0C; idx++) {
                         s32 *hdr2 = (s32 *)((idx * 8) + (s32)D_0030E0A8);
 
-                        p = (To169278Ent *)((s32)D_0030E0C8 + hdr2[0]);
+                        p = (To169278Ent *)(D_0030E0C8 + hdr2[0]);
                         n = *(s16 *)(hdr2 + 1);
                         for (i = 0; i < n; i++, p++) {
                             if (p == D_00597A10) {
                                 D_00597A14 = idx;
-                                D_00597A28 = idx - (s32)D_0030E0C8;
+                                D_00597A28 = idx - D_0030E0C8;
                                 if (p->h1C != 0) {
                                     s32 *initPairs = (s32 *)((s32)D_0030E0B4 + (p->h1E * 8));
                                     int r;
@@ -876,7 +876,7 @@ u8 *func_0016A268(u8 *dst, u8 *src, int arg2, int *arg3, int *arg4)
                     int off;
 
                     memcpy(&off, src, 4);
-                    *(int *)&D_00597A10 = (s32)D_0030E0C8 + off;
+                    *(int *)&D_00597A10 = D_0030E0C8 + off;
                     *arg3 = 1;
                     return 0;
                 }
@@ -1069,7 +1069,7 @@ void func_0016AC00(void)
     }
     if (D_0030E0A8 != 0) {
         u8 *hdr = (u8 *)((D_00597A14 * 8) + (s32)D_0030E0A8);
-        ent = (To16AC00Ent *)((s32)D_0030E0C8 + *(s32 *)hdr);
+        ent = (To16AC00Ent *)(D_0030E0C8 + *(s32 *)hdr);
         count = *(s16 *)(hdr + 4);
         func_002DA610(0, 0);
         ch = (void *)func_002DB6D8(2);
@@ -1482,15 +1482,12 @@ typedef struct {
     u8 pad124[0x14];
 } To16B838Ent;
 
-extern s32 _m2c_D_0030E0A8 __asm__("D_0030E0A8");
-extern s32 _m2c_D_0030E0C8 __asm__("D_0030E0C8");
-
 void func_0016B838(void)
 {
-    To16B838Hdr *hdr = (To16B838Hdr *)((D_00597A14 * 8) + _m2c_D_0030E0A8);
+    To16B838Hdr *hdr = (To16B838Hdr *)((D_00597A14 * 8) + (s32)D_0030E0A8); /* DEBT(CAST): index-first address sum, as in func_00169278 */
     int j;
     int n = hdr->cnt;
-    To16B838Ent *p = (To16B838Ent *)(_m2c_D_0030E0C8 + hdr->off);
+    To16B838Ent *p = (To16B838Ent *)((u8 *)D_0030E0C8 + hdr->off);
 
     for (j = 0; j < n; j++, p++) {
         p->h114 = p->h120;
@@ -1513,7 +1510,7 @@ void func_0016B898(void)
     }
     for (i = 0; i < D_00597A0C; i++) {
         s32 *hdr = (s32 *)((i * 8) + (s32)D_0030E0A8);
-        To169278Ent *p = (To169278Ent *)((s32)D_0030E0C8 + hdr[0]);
+        To169278Ent *p = (To169278Ent *)(D_0030E0C8 + hdr[0]);
         int n = *(s16 *)(hdr + 1);
         int j;
 
@@ -1522,7 +1519,7 @@ void func_0016B898(void)
             if (p->b01 & 1) {
                 D_00597A10 = p;
                 D_00597A14 = i;
-                D_00597A28 = i - (s32)D_0030E0C8;
+                D_00597A28 = i - D_0030E0C8;
                 if (p->h1C != 0) {
                     s32 *q = (s32 *)((s32)D_0030E0B4 + (p->h1E << 3));
                     int k;
@@ -1539,7 +1536,7 @@ void func_0016B898(void)
 
 void func_0016BA00(void)
 {
-    To169278Ent *target = (To169278Ent *)((s32)D_0030E0C8 + D_00597A28);
+    To169278Ent *target = (To169278Ent *)(D_0030E0C8 + D_00597A28);
     int i;
 
     D_00597A28 = 0;
@@ -1551,7 +1548,7 @@ void func_0016BA00(void)
     }
     for (i = 0; i < D_00597A0C; i++) {
         s32 *hdr = (s32 *)((i * 8) + (s32)D_0030E0A8);
-        To169278Ent *p = (To169278Ent *)((s32)D_0030E0C8 + hdr[0]);
+        To169278Ent *p = (To169278Ent *)(D_0030E0C8 + hdr[0]);
         int n = *(s16 *)(hdr + 1);
         int j;
 
@@ -1560,7 +1557,7 @@ void func_0016BA00(void)
             if (p == target) {
                 D_00597A10 = p;
                 D_00597A14 = i;
-                D_00597A28 = i - (s32)D_0030E0C8;
+                D_00597A28 = i - D_0030E0C8;
                 if (p->h1C != 0) {
                     s32 *q = (s32 *)((s32)D_0030E0B4 + (p->h1E << 3));
                     int k;
@@ -1776,7 +1773,7 @@ void func_0016BCE0(u32 arg0)
     {
         int p = func_0016BB88(1, D_0078E498.f14(_to_D_0030E070.w14));
         int id = _to_D_0030E070.w14;
-        _m2c_D_0030E0C8 = p;
+        D_0030E0C8 = p;
         D_0078E498.f00(id, p, 0, 0);
     }
     D_0078E498.f08(0);

@@ -15,7 +15,7 @@ void func_002994D8(int);
 void func_002994B8(int);
 void func_001B5810(int, int);
 int func_001B6210(int, int);
-float func_002E94A0(void);
+float func_002E94A0(float y, float x);
 
 void func_01B04B18(Actor *a0, int a1) {
     while (a1-- != 0) {
@@ -62,6 +62,6 @@ void func_01B04D18(void) {
     }
 }
 
-u16 func_01B04DB8(void) {
-    return (u16)(func_002E94A0() * 32768.0f / 3.1415927f);
+u16 func_01B04DB8(float y, float x) {
+    return (u16)(func_002E94A0(y, x) * 32768.0f / 3.1415927f);
 }

@@ -415,7 +415,6 @@ void msSetEndDir(BtlChr *c) {
     c->f15C = c->f1D4[(s8)c->f1D1] + 3.1415927f;
 }
 
-extern int _ms_MsCheckMegas(void) __asm__("MsCheckMegas");
 extern void MsSetPartyRelifeTime(void);
 extern void MsDeathYoujinbou(int);
 extern void MsInsertChrCommand(int, int, int);
@@ -507,7 +506,7 @@ void func_001C9920(void)
             int st2 = MsGetEndBattleStatus(0);
             register int f2118 __asm__("$4") = _gs_end.f2118;
             if (f2118 != 0 && _gs_end.f2141 == 0 && (st2 == 1 || st2 == 3)) {
-                register int m __asm__("$17") = _ms_MsCheckMegas();
+                register int m __asm__("$17") = MsCheckMegas(f2118);
                 BtlChr *c = MsGetChr(m);
                 MsSetPartyRelifeTime();
                 MsDeathYoujinbou(m);
@@ -1568,28 +1567,17 @@ int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
 void func_001CB798(int a) {
 }
 
-void *_m2c_func_001CB7A0_MsGetChr() __asm__("MsGetChr");
-s32 _m2c_func_001CB7A0_func_002EC198(s32, s32) __asm__("func_002EC198");
-s32 _m2c_func_001CB7A0_func_002ED038(float) __asm__("func_002ED038");
-extern s8 _m2c_func_001CB7A0_D_0031942F __asm__("D_0031942F");
-/* DEBT(CAST) */ /* DEBT(GOTO) */
-s8 func_001CB7A0(s32 arg0) {
-    s8 var_16;
-    s8 var_2;
-    void *temp_2;
+s8 func_001CB7A0(int id) {
+    s8 r = D_003172F0.f213F;
+    BtlChr *c;
 
-    var_16 = _m2c_func_001CB7A0_D_0031942F;
-    if (arg0 != 0xFF) {
-        temp_2 = _m2c_func_001CB7A0_MsGetChr(arg0);
-        if (((*(s8 *)((u8 *)(temp_2) + (0x15))) == 0) || (var_2 = var_16, (_m2c_func_001CB7A0_func_002EC198(_m2c_func_001CB7A0_func_002ED038((*(float *)((u8 *)(temp_2) + (0x40)))), 0) == 0))) {
-            var_16 = 0;
-            goto block_4;
+    if (id != 0xFF) {
+        c = MsGetChr(id);
+        if (c->f15 == 0 || c->f40 == 0.0) {
+            r = 0;
         }
-    } else {
-block_4:
-        var_2 = var_16;
     }
-    return var_2;
+    return r;
 }
 
 int func_001CB808(void) {

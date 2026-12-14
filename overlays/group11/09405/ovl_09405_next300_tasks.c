@@ -2,7 +2,7 @@
 extern int D_00313E48;
 extern W3Task *D_01B01CD0;
 void func_001A2198(W3Task *);
-void func_001A2B78(int,int,int,float,float,float,int,float,float,int,int);
+void func_001A2B78(int, int, int, int, int, int, float, float, float, float, float);
 void func_01B00848(W3Task *);
 void func_01B00890(W3Task *);
 void func_01B00900(W3Task *);
@@ -90,7 +90,7 @@ void func_01B00BE8(W3Task *t)
 {
  int caster=D_00313E48;
  func_001A2B68();
- func_001A2B78(caster,1,0,0.0f,0.0f,0.0f,30,0.0f,0.0f,32,32);
+ func_001A2B78(caster, 1, 0, 30, 32, 32, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
  func_001A1D08(t,func_01B00C80);
  func_001A1D50(t,func_001A2198);
  t->frame[t->sp].count=caster;

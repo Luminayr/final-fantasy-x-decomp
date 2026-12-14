@@ -379,7 +379,7 @@ typedef struct {
     float fFC;
 } RcbgScenePool;
 
-float rcbgSetProjectionMatrixSub(float *m, int a, float *fov, float b, float c, float d);
+float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy);
 void func_0019A718(float a, float b, float c, float d, float e);
 void rcbgSetViewMatrix(float *out, float *eye, float *tgt, float *up, float ang);
 
@@ -483,7 +483,7 @@ void rcbgSceneSetMatrix(W3Pool *pool)
         if (chr != 0) {
             Ch_SetClipZ(chr, 1000.0f);
         }
-        p->fB8 = rcbgSetProjectionMatrixSub(m0, 1, &fov, p->fB0, p->fC0, p->fC4 + (float)p->i64);
+        p->fB8 = rcbgSetProjectionMatrixSub(m0, 1, p->fB0, &fov, p->fC0, p->fC4 + (float)p->i64);
         p->fBC = p->fB8 * (7.0f / 6.0f);
         func_0019A718(512.0f / p->fB8, 416.0f / p->fBC, scr->f1C, scr->f08, scr->f0C);
         rcbgSetViewMatrix(m1, p->v70, p->v80, p->v90, p->fB4);

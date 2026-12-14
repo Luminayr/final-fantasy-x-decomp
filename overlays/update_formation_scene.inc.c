@@ -207,7 +207,7 @@ extern float SCENE_FLIGHT_PATHS[][3][4];
 extern float SCENE_FLIGHT_POINTS[3][4];
 extern int SCENE_FLIGHT_ARMED, SCENE_FLIGHT_STEP, SCENE_FLIGHT_ELAPSED, SCENE_FLIGHT_SOUND,
     SCENE_IMPACT_SOUND;
-extern void op_spline_xyz_table(void *, void *, int), op_spline_xyz(void *, void *, void *, int, float);
+extern void op_spline_xyz_table(void *, void *, int), op_spline_xyz(void *, float, void *, void *, int);
 
 extern s16 SCENE_GATHER_FRAME;
 /* VU0 square root of a float, as in VU0_ABM_SQRT; the float goes through a GPR in both directions.
@@ -698,8 +698,8 @@ int UPDATE_FORMATION_SCENE(void)
                 else if (SCENE_FLIGHT_STEP >= 51) {
                     resetParticle(flash);
                 } else
-                    op_spline_xyz(flash + 0x40, SCENE_FLIGHT_POINTS, SCENE_FLIGHT_SPLINE, 3,
-                                  SCENE_FLIGHT_STEP++ / 50.0f);
+                    op_spline_xyz(flash + 0x40, SCENE_FLIGHT_STEP++ / 50.0f,
+                                  SCENE_FLIGHT_POINTS, SCENE_FLIGHT_SPLINE, 3);
                 {
                     u8 *g = SCENE_ASCENT_FLASH;
                     *(float *)(g + 0x4c) = 1;

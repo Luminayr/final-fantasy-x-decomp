@@ -146,7 +146,7 @@ int func_01B00870(void)
         if (t == 38) {
             Ch_SetMotionSpeed(D_01D00D8C, 0);
             func_00107428(D_01D00D8C, 36, 0, D_01B00D10);
-            Ch_SetShadeCol(D_01D00D8C, 15, 1.0f, 0.5f, 0.5f);
+            Ch_SetShadeCol(D_01D00D8C, 1.0f, 0.5f, 0.5f, 15);
         }
     } else if (D_01D00D80 == 85) {
         op_oef2_se_on(D_01B00CC0, 64, 256);
@@ -179,7 +179,7 @@ int func_01B00AD0(void)
             Ch_EnBodyHit(D_01D00D8C, 1);
             Ch_EnBodyHit(D_01D00D90, 1);
             Ch_SetMotionSpeed(D_01D00D8C, 256);
-            Ch_SetShadeCol(D_01D00D8C, 0, 1.0f, 1.0f, 1.0f);
+            Ch_SetShadeCol(D_01D00D8C, 1.0f, 1.0f, 1.0f, 0);
             MsEffectEndMotion(D_01D00D84, 1);
             MsEffectTerminate(D_01B00CC4);
         }

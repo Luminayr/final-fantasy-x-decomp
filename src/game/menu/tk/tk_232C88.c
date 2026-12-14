@@ -284,37 +284,32 @@ Task *func_00233560(void) {
 void func_002335D8(void) {
 }
 
-extern u16 _m2c_func_002335E0_D_00325C98 __asm__("D_00325C98");
-extern u16 _m2c_func_002335E0_D_00325CC0 __asm__("D_00325CC0");
-extern u16 _m2c_func_002335E0_D_00325D00 __asm__("D_00325D00");
-extern s32 _m2c_func_002335E0_D_00325D28 __asm__("D_00325D28");
-extern s32 _m2c_func_002335E0_D_00693E24 __asm__("D_00693E24");
-/* DEBT(CAST) */
-s32 func_002335E0(void) {
-    s32 var_4;
-    u16 *var_3;
+/* zero-terminated id lists (three u16 per entry) */
+extern u16 D_00325C98[], D_00325CC0[], D_00325D00[];
+extern u16 *D_00325D28[];
+
+s32 func_002335E0(void)
+{
+    u16 *p;
+    s32 n;
 
     if (func_0020B850() == 0) {
         if (func_001BD360() == 0) {
             if (D_00693E20 < 0) {
-                var_3 = *(s32 *)((_m2c_func_002335E0_D_00693E24 * 4) + ((void *)&_m2c_func_002335E0_D_00325D28));
+                p = D_00325D28[D_00693E24];
             } else {
-                var_3 = &_m2c_func_002335E0_D_00325C98;
+                p = D_00325C98;
             }
         } else {
-            var_3 = &_m2c_func_002335E0_D_00325D00;
+            p = D_00325D00;
         }
     } else {
-        var_3 = &_m2c_func_002335E0_D_00325CC0;
+        p = D_00325CC0;
     }
-    var_4 = 0;
-    if (*var_3 != 0) {
-        do {
-            var_3 = (u16 *)((u8 *)var_3 + (2));
-            var_4 += 1;
-        } while (*var_3 != 0);
+    for (n = 0; *p != 0; p++) {
+        n++;
     }
-    return var_4 / 3;
+    return n / 3;
 }
 
 int func_00233698(void) {
@@ -343,15 +338,15 @@ void func_00233700(void)
     if (func_0020B850() == 0) {
         if (func_001BD360() == 0) {
             if (D_00693E20 < 0) {
-                tbl = *(u16 **)((D_00693E24 * 4) + (u8 *)&_m2c_func_002335E0_D_00325D28);
+                tbl = D_00325D28[D_00693E24];
             } else {
-                tbl = &_m2c_func_002335E0_D_00325C98;
+                tbl = D_00325C98;
             }
         } else {
-            tbl = &_m2c_func_002335E0_D_00325D00;
+            tbl = D_00325D00;
         }
     } else {
-        tbl = &_m2c_func_002335E0_D_00325CC0;
+        tbl = D_00325CC0;
     }
     col = D_00693E30 % 5;
     s = (u8 *)TOMenuGetNameMes(tbl[D_00693E30 / 5]);
@@ -724,7 +719,7 @@ void func_00234100(int unused, int a1, int a2)
     }
 }
 
-void func_002341E8(void)
+void func_002341E8(int unused)
 {
     FlagRec box;
     u16 *info;
@@ -774,15 +769,15 @@ void func_00234428(int unused)
     if (func_0020B850() == 0) {
         if (func_001BD360() == 0) {
             if (D_00693E20 < 0) {
-                tbl = *(u16 **)((D_00693E24 * 4) + (u8 *)&_m2c_func_002335E0_D_00325D28);
+                tbl = D_00325D28[D_00693E24];
             } else {
-                tbl = &_m2c_func_002335E0_D_00325C98;
+                tbl = D_00325C98;
             }
         } else {
-            tbl = &_m2c_func_002335E0_D_00325D00;
+            tbl = D_00325D00;
         }
     } else {
-        tbl = &_m2c_func_002335E0_D_00325CC0;
+        tbl = D_00325CC0;
     }
     idx = 0;
     while (1) {
@@ -838,7 +833,7 @@ void func_00234628(int a)
     ((void (*)(void))func_00225920)(); /* DEBT(CAST): the original call site sees a void declaration */
     box = D_00693F30;
     func_00226FE0(&box);
-    ((void (*)(int))func_002341E8)(a);
+    func_002341E8(a);
     func_00234428(a);
     func_00234100(a, 0, 0);
     func_00225B00();

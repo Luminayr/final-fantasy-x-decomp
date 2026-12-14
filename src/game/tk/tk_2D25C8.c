@@ -231,8 +231,10 @@ void func_002D2BB8(W10Pad *p) {
     }
 }
 
-extern u16 _m2c_func_002D2C00_D_00561F20[] __asm__("D_00561F20");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* button masks scanned by func_002D2C00 */
+extern u16 D_00561F20[4];
+
+/* DEBT(FAKE) */
 s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     register s32 temp_3_2 __asm__("$3");
     register s32 temp_5 __asm__("$5");
@@ -246,8 +248,8 @@ s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     register u8 *base __asm__("$3");
     u16 *end;
 
-    var_11 = _m2c_func_002D2C00_D_00561F20;
-    base = arg0->padA0;
+    var_11 = D_00561F20;
+    base = (u8 *)arg0->repCnt;
     end = &var_11[4];
     var_8 = (u16 *)((arg4 * 8) + (s32)base);
     arg2 &= 0xFFFF;
@@ -265,12 +267,12 @@ s32 func_002D2C00(W10Pad *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                 var_9 -= 1;
                 if (var_9 <= 0) {
                     var_10 = temp_5;
-                    var_9 = (*(s16 *)((u8 *)(arg0) + (0x96)));
+                    var_9 = arg0->repRate;
                 }
             } else {
                 var_10 = temp_5;
                 __asm__("" : "+r"(var_10));
-                var_9 = (*(s16 *)((u8 *)(arg0) + (0x94)));
+                var_9 = arg0->repDelay;
                 if (diff) {
                     var_10 = 0;
                 }
@@ -357,14 +359,14 @@ void func_002D2C98(W10Pad *p, u8 *buf, u16 buttons)
         }
     }
     if (p->axes[2] < 0x20) {
-        *(u16 *)(p->pad94 + 6) = (*(u16 *)(p->pad94 + 6) | 0x8000) & 0xDFFF;
+        p->buttonsStick = (p->buttonsStick | 0x8000) & 0xDFFF;
     } else if (p->axes[2] >= 0xE1) {
-        *(u16 *)(p->pad94 + 6) = (*(u16 *)(p->pad94 + 6) | 0x2000) & 0x7FFF;
+        p->buttonsStick = (p->buttonsStick | 0x2000) & 0x7FFF;
     }
     if (p->axes[3] >= 0xE1) {
-        *(u16 *)(p->pad94 + 6) = (*(u16 *)(p->pad94 + 6) | 0x4000) & 0xEFFF;
+        p->buttonsStick = (p->buttonsStick | 0x4000) & 0xEFFF;
     } else if (p->axes[3] < 0x20) {
-        *(u16 *)(p->pad94 + 6) = (*(u16 *)(p->pad94 + 6) | 0x1000) & 0xBFFF;
+        p->buttonsStick = (p->buttonsStick | 0x1000) & 0xBFFF;
     }
 }
 
@@ -386,9 +388,9 @@ void func_002D2F20(s32 port, s32 slot, W10PadInfo *info)
 
     st0 = p->stat[0];
     st1 = p->stat[1];
-    b0 = *(u16 *)(p->pad94 + 4);
+    b0 = p->buttons;
     p->head = (old_head + 1) & 3;
-    b1 = *(u16 *)(p->pad94 + 6);
+    b1 = p->buttonsStick;
     prev = _tk_pad_ring(p, old_head);
     cur = _tk_pad_ring(p, p->head);
     cur->kind = st0;
@@ -556,19 +558,19 @@ void func_002D3348(s32 a0, s32 a1, W10Pad *a2, u8 *a3)
             s0 |= 0x40;
         }
     }
-    *(u16 *)((u8 *)a2 + 0x98) = s0;
-    *(u16 *)((u8 *)a2 + 0x9A) = s0;
+    a2->buttons = s0;
+    a2->buttonsStick = s0;
 }
 
-void _m2c_func_002D3468_func_002D2C98(void *, s32, u16) __asm__("func_002D2C98");
-void _m2c_func_002D3468_func_002D3348(s32, s32, void *, s32) __asm__("func_002D3348");
-void _m2c_func_002D3468_func_002DE228() __asm__("func_002DE228");
-/* DEBT(CAST) */
-void func_002D3468(s32 arg0, s32 arg1, s32 arg2) {
-    W10Pad *temp_16 = &D_0078ACC8[arg0][arg1];
-    _m2c_func_002D3468_func_002DE228(arg0, arg1, arg2);
-    _m2c_func_002D3468_func_002D3348(arg0, arg1, temp_16, arg2);
-    _m2c_func_002D3468_func_002D2C98(temp_16, arg2, (*(u16 *)((u8 *)(temp_16) + (0x98))));
+int func_002DE228(int port, int slot, void *buf); /* scePadRead (libpad.c) */
+
+void func_002D3468(s32 port, s32 slot, u8 *buf)
+{
+    W10Pad *p = &D_0078ACC8[port][slot];
+
+    func_002DE228(port, slot, buf);
+    func_002D3348(port, slot, p, buf);
+    func_002D2C98(p, buf, p->buttons);
 }
 
 int func_002DE2A8(int, int);
@@ -588,7 +590,7 @@ void func_002D34E8(s32 port, s32 slot, W10PadInfo *info)
     s32 r;
 
     r = func_002DE2A8(port, slot);
-    st = *(u8 *)((u8 *)p + 0x9F);
+    st = p->type;
     switch (r) {
     case 0:
         st = 1;
@@ -697,7 +699,7 @@ void func_002D34E8(s32 port, s32 slot, W10PadInfo *info)
     default:
         break;
     }
-    *(u8 *)((u8 *)p + 0x9F) = st;
+    p->type = st;
     if (ret == 1) {
         p->stat[0] = buf[1] >> 4;
     } else if (ret != 2) {
@@ -775,42 +777,36 @@ void func_002D3B88(void) {
     }
 }
 
-void func_002D3BC0(s32 a, s32 b) {
-    u8 *base = D_0078ACC8[a][b].padA0;
+void func_002D3BC0(s32 port, s32 slot)
+{
+    W10Pad *p = &D_0078ACC8[port][slot];
     s32 i, j;
+
     for (i = 0; i < 2; i++) {
-        s16 *row = (s16 *)((i * 8) + (s32)base);
         for (j = 0; j < 4; j++) {
-            row[j] = 0;
+            p->repCnt[i][j] = 0;
         }
     }
 }
 
-/* DEBT(CAST) */
-void func_002D3C30(s32 a, s32 b) {
-    W10Pad *temp_16;
-    s32 var_17;
-    s32 var_6;
+void func_002D3C30(s32 port, s32 slot)
+{
+    W10Pad *p = &D_0078ACC8[port][slot];
+    s32 i;
 
-    var_17 = 0;
-    temp_16 = &D_0078ACC8[a][b];
-    temp_16->type = temp_16->pad9E = 1;
-    temp_16->active = 0;
-    (*(s16 *)((u8 *)(temp_16) + (0x94))) = 0xC;
-    (*(s16 *)((u8 *)(temp_16) + (0x96))) = 5;
-    func_002D2B58(temp_16);
-    func_002D2B68(temp_16);
-    func_002D2BB8(temp_16);
-    func_002D3BC0(a, b);
-    __asm__ volatile("" : "+r"(var_17));
-    var_6 = var_17;
-    temp_16->head = 0;
-    temp_16->stat[3] = 0;
-    do {
-        func_002D25C8(a, b, var_6, var_17);
-        var_17 += 1;
-        var_6 = var_17;
-    } while (var_17 < 0x10);
+    p->type = p->pad9E = 1;
+    p->active = 0;
+    p->repDelay = 0xC;
+    p->repRate = 5;
+    func_002D2B58(p);
+    func_002D2B68(p);
+    func_002D2BB8(p);
+    func_002D3BC0(port, slot);
+    p->head = 0;
+    p->stat[3] = 0;
+    for (i = 0; i < 0x10; i++) {
+        func_002D25C8(port, slot, i, i);
+    }
 }
 
 void func_002D3D00(void) {

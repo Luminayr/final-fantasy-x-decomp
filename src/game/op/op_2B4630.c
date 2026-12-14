@@ -7,6 +7,8 @@
 #include "ffx/w10.h"
 #undef op_oef2_a_get
 
+void *func_002CEF98(u8 *resource, int index);
+
 extern char D_00575C50[];
 void func_00120108(char *fmt, ...);
 void func_002EA328(s32 status) __attribute__((noreturn));
@@ -26,7 +28,7 @@ typedef struct {
     } pC;
 } Oef2Ent6;
 
-typedef struct {
+typedef struct Oef2Hdr {
     u32 off[16];
     u16 cnt[16];
 } Oef2Hdr;
@@ -333,7 +335,7 @@ void func_002B4BA8(Oef2Hdr *base, u16 a1, u16 a2, u16 a3, u16 a4)
                 }
             }
             for (j = 0; j < *(u16 *)(p + 0xA); j++) {
-                q = (void *)func_002CEF98(p, j);
+                q = func_002CEF98(p, j);
                 if (q != 0) {
                     func_002CEEE0(q, a1, a2, a3, a4);
                 }

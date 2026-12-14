@@ -1,8 +1,6 @@
 /* tu_200 0x1d27c0-0x1d48d0: low; ~Ms (config/tu_map.tsv) */
-#define MsGetMoveTargetPos _hdr_MsGetMoveTargetPos
 #define MsNearRag _hdr_MsNearRag
 #define func_001AC310 _hdr_func_001AC310
-#define MsMoveSplineRegist _hdr_MsMoveSplineRegist
 #include "common.h"
 #include "vu0.h"
 #include "ffx/s3.h"
@@ -11,14 +9,11 @@
 #include "ffx/u2.h"
 #include "ffx/v3.h"
 #include "ffx/s2.h"
-#undef MsMoveSplineRegist
-#undef MsGetMoveTargetPos
 #undef MsNearRag
 #undef func_001AC310
 float MsNearRag(float, float);
 float func_001AC310(float *);
 void func_001AC258(float *dst, float *a, float *b, float t);
-void func_001AC750(float *pos, int w, float x, float y, float z);
 void func_001D48F8(int id, void *c, float *pos, float ang);
 
 int MsCheckStartEffect(int id, int mask) {
@@ -66,10 +61,9 @@ float func_001AC348(float *, float *);
 float func_001AC388(float *, float *);
 void func_001AC3D0(float *, float *, float *);
 void MsSetBallSpline(int);
-void MsSetMove(int, int, int, int, int, int, float, float, float, float, float);
-float MsGetMoveTargetPos();
-int func_001D34B0(void *, int, float *, float *, float);
-float MsGetDirMode();
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16);
+int func_001D34B0(BtlChr *, int, float *, float *, float);
 int MsCameraMoveCalc(int, float *, R2Fade *, float);
 
 void func_001D2958(int arg0)
@@ -88,43 +82,43 @@ void func_001D2958(int arg0)
     if (obj == 0) {
         return;
     }
-    switch (((u8 *)chr)[0xD5] & 0x7F) {
+    switch (chr->fD5 & 0x7F) {
     case 0:
         break;
     case 7: {
         BtlCommandWork *sp;
-        u16 cnt = ++*(u16 *)((u8 *)chr + 0x112);
+        u16 cnt = ++chr->f112;
 
-        if (cnt >= *(u16 *)((u8 *)chr + 0x11A)) {
-            ((u8 *)chr)[0xD5] = 0;
-            ((u8 *)chr)[0xD8] = 0;
+        if (cnt >= chr->f11A) {
+            chr->fD5 = 0;
+            chr->fD8 = 0;
         }
-        if (*(u16 *)((u8 *)chr + 0x114) == 2) {
+        if (chr->accelFrames == 2) {
             MsSetBallSpline(arg0);
         }
-        sp = &D_00662670[*(u16 *)((u8 *)chr + 0x114)];
-        TkMtCalcSpline((s32)pos, (u8 *)sp + 0x10, sp->count, (float)*(u16 *)((u8 *)chr + 0x112) / (float)*(u16 *)((u8 *)chr + 0x11A));
+        sp = &D_00662670[chr->accelFrames];
+        TkMtCalcSpline((s32)pos, (u8 *)sp + 0x10, sp->count, (float)chr->f112 / (float)chr->f11A);
         MsSetChrPos(arg0, pos);
         {
-            register int a __asm__("$3") = *(u16 *)((u8 *)chr + 0x112);
-            func_002D5188((s32)pos, (u8 *)sp + 0x10, sp->count, (float)a / (float)*(u16 *)((u8 *)chr + 0x11A));
+            register int a __asm__("$3") = chr->f112;
+            func_002D5188((s32)pos, (u8 *)sp + 0x10, sp->count, (float)a / (float)chr->f11A);
         }
-        if ((double)*(float *)((u8 *)chr + 0x12C) != 0.0) {
+        if ((double)chr->f12C != 0.0) {
             if ((double)func_001AC2D0(pos) != 0.0) {
                 float d;
                 s8 flg;
 
                 MsVectorRect2Polar(pos, 0, &ang, 0, 0);
-                ang = MsNearRag(*(float *)((u8 *)chr + 0x150), ang);
-                d = ang - *(float *)((u8 *)chr + 0x150);
+                ang = MsNearRag(chr->f150[0], ang);
+                d = ang - chr->f150[0];
                 flg = ((s8 *)chr)[0xEA];
                 if (flg < 0 && d > 1.5707964f) {
                     d = -d;
                 } else if (flg > 0 && d < -1.5707964f) {
                     d = -d;
                 }
-                *(float *)((u8 *)chr + 0x150) = *(float *)((u8 *)chr + 0x150) + d * *(float *)((u8 *)chr + 0x12C);
-                Ch_SetDirF(*(void **)chr, *(float *)((u8 *)chr + 0x150));
+                chr->f150[0] = chr->f150[0] + d * chr->f12C;
+                Ch_SetDirF(chr->chr, chr->f150[0]);
             }
         }
         break;
@@ -133,127 +127,127 @@ void func_001D2958(int arg0)
         u16 cnt;
 
         func_001B6790(arg0, pos);
-        func_001AC750(vel, 0, *(float *)((u8 *)chr + 0x130), *(float *)((u8 *)chr + 0x13C), *(float *)((u8 *)chr + 0x120));
+        func_001AC750(vel, 0, chr->moveYaw, chr->movePitch, chr->moveSpeed);
         func_001AC3D0(pos, pos, vel);
         MsSetChrPos(arg0, pos);
-        cnt = ++*(u16 *)((u8 *)chr + 0x112);
-        if (cnt >= *(u16 *)((u8 *)chr + 0x11A)) {
-            ((u8 *)chr)[0xD5] = 0;
-            ((u8 *)chr)[0xD8] = 0;
+        cnt = ++chr->f112;
+        if (cnt >= chr->f11A) {
+            chr->fD5 = 0;
+            chr->fD8 = 0;
         }
         break;
     }
     default: {
         float *tp = target_pos;
-        float ret = MsGetMoveTargetPos(arg0, chr, ((u8 *)chr)[0xD5], tp, 0);
+        float ret = MsGetMoveTargetPos(arg0, chr, chr->fD5, tp, 0);
 
         if (arg0 == 0) {
             MMI_COPY_LQ_T0(D_00662CA0, tp);
             MMI_COPY_SQ_T0(D_00662CA0);
         }
-        if (((u8 *)chr)[0xD5] & 0x80) {
+        if (chr->fD5 & 0x80) {
             register float d __asm__("$f1");
 
             func_001B6790(arg0, pos);
             MsVectorRect2Polar(tp, pos, &ang, &pitch, 0);
-            *(float *)((u8 *)chr + 0x120) += *(float *)((u8 *)chr + 0x128);
-            if (*(float *)((u8 *)chr + 0x120) > *(float *)((u8 *)chr + 0x124)) {
-                *(float *)((u8 *)chr + 0x120) = *(float *)((u8 *)chr + 0x124);
+            chr->moveSpeed += chr->moveAccel;
+            if (chr->moveSpeed > chr->maxSpeed) {
+                chr->moveSpeed = chr->maxSpeed;
             }
-            *(float *)((u8 *)chr + 0x134) += *(float *)((u8 *)chr + 0x138);
-            ang = MsNearRag(*(float *)((u8 *)chr + 0x130), ang);
-            d = ang - *(float *)((u8 *)chr + 0x130);
-            if (d > *(float *)((u8 *)chr + 0x134)) {
-                d = *(float *)((u8 *)chr + 0x134);
+            chr->yawSpeed += chr->yawAccel;
+            ang = MsNearRag(chr->moveYaw, ang);
+            d = ang - chr->moveYaw;
+            if (d > chr->yawSpeed) {
+                d = chr->yawSpeed;
             }
-            if (d < -*(float *)((u8 *)chr + 0x134)) {
-                d = -*(float *)((u8 *)chr + 0x134);
+            if (d < -chr->yawSpeed) {
+                d = -chr->yawSpeed;
             }
             {
-                float cur = *(float *)((u8 *)chr + 0x130) + d;
+                float cur = chr->moveYaw + d;
                 register float d2 __asm__("$f1");
                 register float a0 __asm__("$f0");
-                *(float *)((u8 *)chr + 0x130) = cur;
+                chr->moveYaw = cur;
                 a0 = ang;
                 d2 = a0 - cur;
-                if (*(u16 *)((u8 *)chr + 0x112) > *(u16 *)((u8 *)chr + 0x11A)) {
-                    int dt = *(u16 *)((u8 *)chr + 0x112) - *(u16 *)((u8 *)chr + 0x11A);
+                if (chr->f112 > chr->f11A) {
+                    int dt = chr->f112 - chr->f11A;
 
                     a0 = d2 * dt;
-                    d2 = a0 / (*(u16 *)((u8 *)chr + 0x11A) * 4 + 1);
+                    d2 = a0 / (chr->f11A * 4 + 1);
                     d2 = cur + d2;
-                    *(float *)((u8 *)chr + 0x130) = d2;
+                    chr->moveYaw = d2;
                 }
             }
             if (((s8 *)chr)[0x34] == 0) {
                 register float res __asm__("$f0");
 
-                *(float *)((u8 *)chr + 0x140) += *(float *)((u8 *)chr + 0x144);
-                pitch = MsNearRag(*(float *)((u8 *)chr + 0x13C), pitch);
-                d = pitch - *(float *)((u8 *)chr + 0x13C);
-                if (d > *(float *)((u8 *)chr + 0x140)) {
-                    d = *(float *)((u8 *)chr + 0x140);
+                chr->pitchSpeed += chr->pitchAccel;
+                pitch = MsNearRag(chr->movePitch, pitch);
+                d = pitch - chr->movePitch;
+                if (d > chr->pitchSpeed) {
+                    d = chr->pitchSpeed;
                 }
-                if (d < -*(float *)((u8 *)chr + 0x140)) {
-                    d = -*(float *)((u8 *)chr + 0x140);
+                if (d < -chr->pitchSpeed) {
+                    d = -chr->pitchSpeed;
                 }
-                res = *(float *)((u8 *)chr + 0x13C) + d;
-                *(float *)((u8 *)chr + 0x13C) = res;
+                res = chr->movePitch + d;
+                chr->movePitch = res;
             }
-            func_001AC750(vel, 0, *(float *)((u8 *)chr + 0x130), *(float *)((u8 *)chr + 0x13C), *(float *)((u8 *)chr + 0x120));
+            func_001AC750(vel, 0, chr->moveYaw, chr->movePitch, chr->moveSpeed);
             func_001AC3D0(pos, pos, vel);
-            if ((double)*(float *)((u8 *)chr + 0x12C) != 0.0) {
+            if ((double)chr->f12C != 0.0) {
                 register float res __asm__("$f0");
 
-                ang = MsNearRag(*(float *)((u8 *)chr + 0x150), *(float *)((u8 *)chr + 0x130));
-                d = ang - *(float *)((u8 *)chr + 0x150);
-                if (d > *(float *)((u8 *)chr + 0x12C)) {
-                    d = *(float *)((u8 *)chr + 0x12C);
+                ang = MsNearRag(chr->f150[0], chr->moveYaw);
+                d = ang - chr->f150[0];
+                if (d > chr->f12C) {
+                    d = chr->f12C;
                 }
-                if (d < -*(float *)((u8 *)chr + 0x12C)) {
-                    d = -*(float *)((u8 *)chr + 0x12C);
+                if (d < -chr->f12C) {
+                    d = -chr->f12C;
                 }
-                res = *(float *)((u8 *)chr + 0x150) + d;
-                *(float *)((u8 *)chr + 0x150) = res;
-                Ch_SetDirF(*(void **)chr, res);
+                res = chr->f150[0] + d;
+                chr->f150[0] = res;
+                Ch_SetDirF(chr->chr, res);
             }
-            *(u16 *)((u8 *)chr + 0x112) += 1;
+            chr->f112 += 1;
             MsSetChrPos(arg0, pos);
             {
-                register int lim __asm__("$3") = *(u16 *)((u8 *)chr + 0x11A);
-                if (*(u16 *)((u8 *)chr + 0x112) > lim * 2) {
+                register int lim __asm__("$3") = chr->f11A;
+                if (chr->f112 > lim * 2) {
                     float dist = (((s8 *)chr)[0x34] != 0) ? func_001AC348(pos, tp) : func_001AC388(pos, tp);
-                    register int f0 __asm__("$2") = (int)(dist / *(float *)((u8 *)chr + 0x124));
+                    register int f0 __asm__("$2") = (int)(dist / chr->maxSpeed);
                     int frames = f0 | 1;
 
                     MsSetChrDirTarget(arg0, 8, 0, 0, frames / 4, 1);
-                    MsSetMove(arg0, ((u8 *)chr)[0xD5] & 0x7F, ((u8 *)chr)[0xD6], frames, 0, 0x20, *(float *)((u8 *)chr + 0x120), *(float *)((u8 *)chr + 0x148), *(float *)((u8 *)chr + 0x14C), *(float *)((u8 *)chr + 0x158), *(float *)((u8 *)chr + 0x168));
+                    MsSetMove(arg0, chr->fD5 & 0x7F, chr->moveTargetId, chr->moveSpeed, frames, 0, 0x20, chr->targetOffset, chr->f14C, chr->f150[2], chr->verticalAccel);
                 }
             }
         } else {
             int cnt;
             register float r __asm__("$f12") = ret;
 
-            *(u16 *)((u8 *)chr + 0x112) += 1;
-            cnt = *(u16 *)((u8 *)chr + 0x112);
+            chr->f112 += 1;
+            cnt = chr->f112;
             if (func_001D34B0(chr, cnt, tp, pos, r) != 0) {
                 MsSetChrPos(arg0, pos);
             }
-            if (cnt >= *(u16 *)((u8 *)chr + 0x11A)) {
-                ((u8 *)chr)[0xD5] = 0;
-                ((u8 *)chr)[0xD8] = 0;
+            if (cnt >= chr->f11A) {
+                chr->fD5 = 0;
+                chr->fD8 = 0;
             }
         }
-        if (((s8 *)chr)[0xD9] != 0) {
-            int t_int = *(u16 *)((u8 *)chr + 0x11A);
+        if (chr->moveArc != 0) {
+            int t_int = chr->f11A;
             float t_total = t_int;
-            float v0 = ((target_pos[1] - *(float *)((u8 *)chr + 0x54)) - *(float *)((u8 *)chr + 0x168) * t_total * t_total * 0.5f) / t_total;
+            float v0 = ((target_pos[1] - chr->f50[1]) - chr->verticalAccel * t_total * t_total * 0.5f) / t_total;
             float t;
 
-            t_int = *(u16 *)((u8 *)chr + 0x112);
+            t_int = chr->f112;
             func_001B6790(arg0, pos);
             t = t_int;
-            pos[1] = *(float *)((u8 *)chr + 0x54) + v0 * t + *(float *)((u8 *)chr + 0x168) * t * t * 0.5f;
+            pos[1] = chr->f50[1] + v0 * t + chr->verticalAccel * t * t * 0.5f;
             MsSetChrPos(arg0, pos);
         }
         break;
@@ -269,43 +263,22 @@ void func_001D2958(int arg0)
         fade.time = fade.total - ((u8 *)chr)[0xEE];
         ((u8 *)chr)[0xEE] -= 1;
         ang = MsGetDirMode(arg0, chr, target_pos, 1, &out_ok, &out_ang_flag);
-        *(float *)((u8 *)chr + 0x1B4) = ang;
+        chr->fixedDirection = ang;
         if (out_ok != 0) {
-            MsCameraMoveCalc(out_ang_flag, &ang, &fade, *(float *)((u8 *)chr + 0x150));
+            MsCameraMoveCalc(out_ang_flag, &ang, &fade, chr->f150[0]);
             Ch_SetDirF(obj, ang);
         }
     }
 }
-
-typedef struct {
-    u8 pad00[0xA0];
-    s32 fA0[4];
-    u8 padB0[0x26];
-    u8 fD6;
-    u8 padD7[0x14];
-    u8 fEB;
-    u8 fEC;
-    u8 fED;
-    u8 padEE[3];
-    u8 fF1;
-    u8 padF2[0xC2];
-    float f1B4;
-    u8 pad1B8[0x19];
-    s8 f1D1;
-    u8 pad1D2[2];
-    float f1D4[2];
-    u8 pad1DC[0x8D1];
-    s8 fAAD;
-} DirChr; /* DEBT(NAME): BtlChr offset view for MsGetDirMode */
 
 extern s8 D_00319408;
 extern u8 D_00319400;
 extern s32 D_00662CB0;
 float func_001D3350(BtlChr *c, float ang);
 
-float MsGetDirMode(int id, DirChr *c, void *pos, int flag, s32 *out_s3, s32 *out_s7)
+float MsGetDirMode(int id, BtlChr *c, float *pos, int flag, s32 *out_s3, s32 *out_s7)
 {
-    s32 self_pos[4];
+    float self_pos[4];
     float ang = 0.0f;
     float add_ang = 0.0f;
     int r;
@@ -320,7 +293,7 @@ float MsGetDirMode(int id, DirChr *c, void *pos, int flag, s32 *out_s3, s32 *out
         ang = c->f1D4[c->f1D1];
         break;
     case 6: {
-        DirChr *p = (DirChr *)MsGetChr(D_00319408); /* DEBT(CAST): offset view */
+        BtlChr *p = MsGetChr(D_00319408);
         r = -1;
         ang = p->f1D4[p->f1D1];
         break;
@@ -334,11 +307,11 @@ float MsGetDirMode(int id, DirChr *c, void *pos, int flag, s32 *out_s3, s32 *out
         add_ang = 3.1415927f;
         /* fallthrough */
     case 2:
-        if (c->fF1 == 0xFF) {
+        if (c->directionTargetId == 0xFF) {
             D_00662CB0 = 4;
             r = func_001D2878(id, 12, pos, 0, 0);
-        } else if (id != c->fF1) {
-            func_001B6790(c->fF1, pos);
+        } else if (id != c->directionTargetId) {
+            func_001B6790(c->directionTargetId, pos);
             r = -1;
         }
         if (r == 0) {
@@ -354,7 +327,7 @@ float MsGetDirMode(int id, DirChr *c, void *pos, int flag, s32 *out_s3, s32 *out
         MsVectorRect2Polar(pos, self_pos, &ang, 0, 0);
         break;
     case 4:
-        func_001B6790(c->fD6, pos);
+        func_001B6790(c->moveTargetId, pos);
         r = -1;
         MsVectorRect2Polar(pos, self_pos, &ang, 0, 0);
         break;
@@ -378,17 +351,17 @@ float MsGetDirMode(int id, DirChr *c, void *pos, int flag, s32 *out_s3, s32 *out
         break;
     case 11:
         r = -1;
-        if (c->fED == 0 && flag != 0) {
-            c->fED = 1;
-            pos = c->fA0;
+        if (c->directionCached == 0 && flag != 0) {
+            c->directionCached = 1;
+            pos = c->directionTarget;
             func_001B6790(c->fAAD, pos);
         } else {
-            pos = c->fA0;
+            pos = c->directionTarget;
         }
         MsVectorRect2Polar(pos, self_pos, &ang, 0, 0);
         break;
     case 12:
-        ang = c->f1B4;
+        ang = c->fixedDirection;
         r = -1;
         break;
     }
@@ -444,30 +417,30 @@ void func_001D34A0(BtlChr *c)
     c->fD8 = 0;
 }
 
-int func_001D34B0(void *arg0, int frame, float *target, float *out, float offset)
+/* Integrate the acceleration, cruise and braking phases up to frame. */
+int func_001D34B0(BtlChr *chr, int frame, float *target, float *out, float offset)
 {
     float vec[4];
     float pos[4];
-    u8 *chr = (u8 *)arg0;
     int orig_frame = frame;
     int ret = 0;
     float dist;
     float rem;
     float total_dist;
 
-    func_001B6790(chr[0xC], pos);
+    func_001B6790(chr->f0C, pos);
     func_001AC3E8(vec, target, pos);
-    if (*(s8 *)(chr + 0x34) == 0) {
+    if (chr->f34 == 0) {
         dist = func_001AC2D0(vec);
     } else {
         dist = func_001AC310(vec);
         vec[1] = 0.0f;
     }
-    rem = *(float *)(chr + 0x164) - *(float *)(chr + 0x160);
+    rem = chr->moveDistance - chr->distanceMoved;
     if ((double)rem == 0.0) {
         total_dist = 0.0f;
     } else {
-        total_dist = (dist * *(float *)(chr + 0x164)) / rem;
+        total_dist = (dist * chr->moveDistance) / rem;
     }
     func_001AC230(vec, vec);
     func_001ACB10(vec, total_dist);
@@ -482,45 +455,45 @@ int func_001D34B0(void *arg0, int frame, float *target, float *out, float offset
         float s1;
         int i;
 
-        a0 = (move_dist * 2.0f - (float)(*(u16 *)(chr + 0x118) + (*(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116)) * 2) * *(float *)(chr + 0x11C))
-             / (float)((*(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116) * 2 + *(u16 *)(chr + 0x118)) * *(u16 *)(chr + 0x114));
-        if (frame < *(u16 *)(chr + 0x114)) {
-            d = *(float *)(chr + 0x11C) * (float)frame + a0 * (float)frame * (float)frame * 0.5f;
+        a0 = (move_dist * 2.0f - (float)(chr->brakeFrames + (chr->accelFrames + chr->cruiseFrames) * 2) * chr->initialSpeed)
+             / (float)((chr->accelFrames + chr->cruiseFrames * 2 + chr->brakeFrames) * chr->accelFrames);
+        if (frame < chr->accelFrames) {
+            d = chr->initialSpeed * (float)frame + a0 * (float)frame * (float)frame * 0.5f;
         } else {
             a2 = 0.0f;
-            if (*(u16 *)(chr + 0x114) != 0) {
-                float ft0 = (float)*(u16 *)(chr + 0x114);
-                s0 = *(float *)(chr + 0x11C) * ft0 + a0 * ft0 * ft0 * 0.5f;
-                v1 = *(float *)(chr + 0x11C) + a0 * ft0;
-                a2 = -v1 / (float)*(u16 *)(chr + 0x118);
-                s1 = v1 * (float)*(u16 *)(chr + 0x116);
-            } else if (*(u16 *)(chr + 0x118) != 0) {
+            if (chr->accelFrames != 0) {
+                float ft0 = (float)chr->accelFrames;
+                s0 = chr->initialSpeed * ft0 + a0 * ft0 * ft0 * 0.5f;
+                v1 = chr->initialSpeed + a0 * ft0;
+                a2 = -v1 / (float)chr->brakeFrames;
+                s1 = v1 * (float)chr->cruiseFrames;
+            } else if (chr->brakeFrames != 0) {
                 s0 = 0.0f;
-                a2 = (move_dist * 2.0f) / (float)(*(u16 *)(chr + 0x118) * -(*(u16 *)(chr + 0x116) * 2) - *(u16 *)(chr + 0x118) * *(u16 *)(chr + 0x118));
-                v1 = -a2 * (float)*(u16 *)(chr + 0x118);
-                s1 = v1 * (float)*(u16 *)(chr + 0x116);
+                a2 = (move_dist * 2.0f) / (float)(chr->brakeFrames * -(chr->cruiseFrames * 2) - chr->brakeFrames * chr->brakeFrames);
+                v1 = -a2 * (float)chr->brakeFrames;
+                s1 = v1 * (float)chr->cruiseFrames;
             } else {
                 s0 = 0.0f;
-                v1 = move_dist / (float)*(u16 *)(chr + 0x116);
-                s1 = v1 * (float)*(u16 *)(chr + 0x116);
+                v1 = move_dist / (float)chr->cruiseFrames;
+                s1 = v1 * (float)chr->cruiseFrames;
             }
-            if (frame < *(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116)) {
-                frame -= *(u16 *)(chr + 0x114);
+            if (frame < chr->accelFrames + chr->cruiseFrames) {
+                frame -= chr->accelFrames;
                 d = s0 + v1 * (float)frame;
             } else {
-                frame -= (*(u16 *)(chr + 0x114) + *(u16 *)(chr + 0x116));
+                frame -= (chr->accelFrames + chr->cruiseFrames);
                 d = s0 + s1 + v1 * (float)frame + a2 * (float)frame * (float)frame * 0.5f;
             }
         }
-        if (orig_frame >= *(u16 *)(chr + 0x11A)) {
+        if (orig_frame >= chr->f11A) {
             d = move_dist;
         }
         for (i = 0; i < 3; i++) {
             vec[i] = (vec[i] * d) / total_dist;
         }
         func_001AC3D0(out, pos, vec);
-        *(float *)(chr + 0x160) = d;
-        *(float *)(chr + 0x164) = total_dist;
+        chr->distanceMoved = d;
+        chr->moveDistance = total_dist;
         ret = 1;
     }
     return ret;
@@ -649,37 +622,7 @@ float func_001D3B10(int id, int v)
     return result;
 }
 
-typedef struct {
-    u8 pad00[0x14];
-    u8 f14;
-    u8 pad15[0x3B];
-    float f50[4];
-    u8 pad60[0x30];
-    float f90[4];
-    u8 padA0[0x2C];
-    u8 fCC;
-    u8 padCD[4];
-    u8 fD1;
-    u8 padD2[3];
-    u8 fD5;
-    u8 fD6;
-    u8 fD7;
-    s8 fD8;
-    u8 padD9[0x39];
-    u16 f112;
-    u8 pad114[0x34];
-    float f148;
-    u8 pad14C[0xC];
-    float f158;
-    u8 pad15C[0x60];
-    s8 f1BC[3];
-    u8 pad1BF[0x8C1];
-    s32 fA80;
-    u8 padA84[0x29];
-    s8 fAAD;
-} TargetChr;
-
-float MsGetMoveTargetPos(int arg_id, TargetChr *c, int mode, float *arg_pos, int *out_flag)
+float MsGetMoveTargetPos(int arg_id, BtlChr *c, int mode, float *arg_pos, int *out_flag)
 {
     int id = arg_id;
     float *pos = arg_pos;
@@ -694,15 +637,15 @@ float MsGetMoveTargetPos(int arg_id, TargetChr *c, int mode, float *arg_pos, int
         MsGetChrEscapePos(id, (int)pos);
         break;
     case 4:
-        c = (TargetChr *)MsGetChr(D_00319408);
-        MsBtlGetPos(0, (BtlChr *)c, c->f1BC[0], c->f1BC[1], c->f1BC[2], (int)pos);
+        c = MsGetChr(D_00319408);
+        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b, c->f1BC.c, (int)pos);
         break;
     case 18:
         MsGetSummonerPos(MsGetChr(D_003172F0.f2118), D_003172F0.f2118, 3, pos);
         break;
     case 5:
-        c = (TargetChr *)MsGetChr(D_00319408);
-        MsBtlGetPos(0, (BtlChr *)c, c->f1BC[0], c->f1BC[1] + 3, c->f1BC[2], (int)pos);
+        c = MsGetChr(D_00319408);
+        MsBtlGetPos(0, c, c->f1BC.a, c->f1BC.b + 3, c->f1BC.c, (int)pos);
         break;
     case 1:
         MsGetChrBtlPos(id, pos);
@@ -719,17 +662,17 @@ float MsGetMoveTargetPos(int arg_id, TargetChr *c, int mode, float *arg_pos, int
     case 9:
         if (c->fD7 == 0) {
             c->fD7 = 1;
-            func_001B6790(c->fAAD, c->f90);
+            func_001B6790(c->fAAD, c->moveTargetPos);
         }
         if (c->fD5 == 0) {
             func_001B6790(id, tmp);
-            func_001AC258(pos, tmp, c->f90, 10.0f);
+            func_001AC258(pos, tmp, c->moveTargetPos, 10.0f);
             if (c->fD1 != 0) {
                 func_001D48F8(id, c, pos, 0.7853981852531433f);
             }
             func_001AC3D0(pos, tmp, pos);
         } else {
-            func_001AC258(pos, c->f50, c->f90, 10.0f);
+            func_001AC258(pos, c->f50, c->moveTargetPos, 10.0f);
             if (c->fD1 != 0) {
                 func_001D48F8(id, c, pos, 0.7853981852531433f);
             }
@@ -740,8 +683,8 @@ float MsGetMoveTargetPos(int arg_id, TargetChr *c, int mode, float *arg_pos, int
         func_001D2878(id, 1, pos, &w, &h);
         if ((1 << id) != c->fA80) {
             float cw = MsGetChrWidth(id);
-            float py = pos[1] - h * c->f158;
-            ret = w + cw + c->f148;
+            float py = pos[1] - h * c->f150[2];
+            ret = w + cw + c->targetOffset;
             pos[1] = py;
         } else {
             ret = 0.0f;
@@ -750,27 +693,27 @@ float MsGetMoveTargetPos(int arg_id, TargetChr *c, int mode, float *arg_pos, int
     case 11:
         func_001D2878(id, 1, pos, &w, &h);
         if ((1 << id) != c->fA80) {
-            ret = c->f148;
-            pos[1] -= h * c->f158;
+            ret = c->targetOffset;
+            pos[1] -= h * c->f150[2];
         } else {
             ret = 0.0f;
         }
         break;
     case 10:
-        func_001B6790(c->fD6, pos);
-        ret = MsGetChrWidth(c->fD6) + MsGetChrWidth(id) + c->f148;
+        func_001B6790(c->moveTargetId, pos);
+        ret = MsGetChrWidth(c->moveTargetId) + MsGetChrWidth(id) + c->targetOffset;
         break;
     case 12:
         if ((1 << id) != c->fA80) {
-            D_00662CB0 = c->fCC + 1;
-            if (c->fD8 != 0) {
+            D_00662CB0 = c->moveCount + 1;
+            if ((s8)c->fD8 != 0) {
                 D_00662CB0 -= c->f112;
             }
             func_001D2878(id, 12, pos, &w, &h);
             {
                 float cw = MsGetChrWidth(id);
-                float py = pos[1] - h * c->f158;
-                ret = w + cw + c->f148;
+                float py = pos[1] - h * c->f150[2];
+                ret = w + cw + c->targetOffset;
                 pos[1] = py;
             }
         } else {
@@ -826,7 +769,7 @@ float MsGetEscapeDir(int id) {
 
     MsGetChrEscapePos(id, (int)pos2);
     func_001B6790(id, pos1);
-    MsVectorRect2Polar(pos2, pos1, (int)&dir, 0, 0);
+    MsVectorRect2Polar(pos2, pos1, &dir, 0, 0);
     dir = MsNearRag(0.0f, dir);
     return dir;
 }
@@ -841,13 +784,13 @@ float MsGetSummonDir(int id) {
 
     MsBtlGetPos(0, c, (s8)c->f1BC.a, (s8)c->f1BC.b, (s8)c->f1BC.c, (int)pos2);
     func_001B6790(id, pos1);
-    MsVectorRect2Polar(pos2, pos1, (int)&dir, 0, 0);
+    MsVectorRect2Polar(pos2, pos1, &dir, 0, 0);
     dir = MsNearRag(0.0f, dir);
     return dir;
 }
 
-void MsSetMove(int id, int mode, int a2, int frames, int d0, int d1,
-               float f12, float f13, float f14, float f15, float f16)
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16)
 {
     float pos[4];
     float target[4];
@@ -855,41 +798,41 @@ void MsSetMove(int id, int mode, int a2, int frames, int d0, int d1,
     int v0 = (frames * d0) / 128;
     int v1 = (frames * d1) / 128;
 
-    ((u8 *)chr)[0xD5] = mode & 0x3F;
-    ((u8 *)chr)[0xD7] = 0;
-    *(u16 *)((u8 *)chr + 0x112) = 0;
-    *(u16 *)((u8 *)chr + 0x114) = v0;
-    *(u16 *)((u8 *)chr + 0x118) = v1;
-    *(u16 *)((u8 *)chr + 0x116) = frames - v0 - v1;
+    chr->fD5 = mode & 0x3F;
+    chr->fD7 = 0;
+    chr->f112 = 0;
+    chr->accelFrames = v0;
+    chr->brakeFrames = v1;
+    chr->cruiseFrames = frames - v0 - v1;
     if (mode & 0x40) {
-        *(float *)((u8 *)chr + 0x11C) = *(float *)((u8 *)chr + 0x120);
+        chr->initialSpeed = chr->moveSpeed;
     } else {
-        *(float *)((u8 *)chr + 0x11C) = f12;
+        chr->initialSpeed = f12;
     }
-    ((u8 *)chr)[0xD6] = a2;
-    *(u16 *)((u8 *)chr + 0x11A) = frames;
-    *(float *)((u8 *)chr + 0x148) = f13;
-    *(float *)((u8 *)chr + 0x14C) = f14;
-    *(float *)((u8 *)chr + 0x158) = f15;
+    chr->moveTargetId = a2;
+    chr->f11A = frames;
+    chr->targetOffset = f13;
+    chr->f14C = f14;
+    chr->f150[2] = f15;
     func_001B6790(id, pos);
     *(float *)((u8 *)chr + 0x50) = pos[0];
-    *(float *)((u8 *)chr + 0x54) = pos[1];
+    chr->f50[1] = pos[1];
     *(float *)((u8 *)chr + 0x58) = pos[2];
     if ((double)f16 != 0.0) {
-        *(float *)((u8 *)chr + 0x168) = f16;
-        ((s8 *)chr)[0xD9] = -1;
+        chr->verticalAccel = f16;
+        chr->moveArc = -1;
     } else {
-        ((s8 *)chr)[0xD9] = 0;
-        *(float *)((u8 *)chr + 0x168) = 0.0f;
+        chr->moveArc = 0;
+        chr->verticalAccel = 0.0f;
     }
-    MsGetMoveTargetPos(id, (TargetChr *)chr, ((u8 *)chr)[0xD5], target, 0);
+    MsGetMoveTargetPos(id, chr, chr->fD5, target, 0);
     func_001AC3E8(pos, target, pos);
     if (((s8 *)chr)[0x34] == 0) {
-        *(float *)((u8 *)chr + 0x164) = func_001AC2D0(pos);
+        chr->moveDistance = func_001AC2D0(pos);
     } else {
-        *(float *)((u8 *)chr + 0x164) = func_001AC310(pos);
+        chr->moveDistance = func_001AC310(pos);
     }
-    *(float *)((u8 *)chr + 0x160) = 0.0f;
+    chr->distanceMoved = 0.0f;
 }
 
 void MsMoveSplineSet(u32 i) {
@@ -898,7 +841,7 @@ void MsMoveSplineSet(u32 i) {
     }
 }
 
-void MsMoveSplineRegist(u32 idx, int chr_id, int mode, u_long128 *pos)
+void MsMoveSplineRegist(u32 idx, int chr_id, int mode, const float *pos)
 {
     if (idx < 3) {
         int cnt = D_00662660[idx];
@@ -910,7 +853,7 @@ void MsMoveSplineRegist(u32 idx, int chr_id, int mode, u_long128 *pos)
                 MMI_COPY_LQ_T0(dst, pos);
                 MMI_COPY_SQ_T0(dst);
             }
-            MsGetMoveTargetPos(chr_id, (TargetChr *)MsGetChr(chr_id), mode, (float *)dst, 0);
+            MsGetMoveTargetPos(chr_id, MsGetChr(chr_id), mode, (float *)dst, 0);
         }
     }
 }
@@ -932,7 +875,7 @@ void MsMoveSpline(s32 a, s32 b, s32 c, float f, s32 d)
             chr = MsGetChr(b);
             chr->fD5 = 7;
             chr->f11A = (u16) c;
-            chr->f114 = (s16) a;
+            chr->accelFrames = (u16)a;
             chr->fD7 = 0;
             chr->f112 = 0;
             if (chr->fDB != 0)
@@ -976,28 +919,28 @@ void MsGetChrPredictPos(int id, float *out)
         return;
     }
     func_001B6790(id, out);
-    mode = ((u8 *)chr)[0xD5] & 0x7F;
-    cnt = *(u16 *)((u8 *)chr + 0x112);
+    mode = chr->fD5 & 0x7F;
+    cnt = chr->f112;
     if (mode == 7) {
         BtlCommandWork *sp;
         cnt += D_00662CB0;
-        if (cnt > *(u16 *)((u8 *)chr + 0x11A)) {
-            cnt = *(u16 *)((u8 *)chr + 0x11A);
+        if (cnt > chr->f11A) {
+            cnt = chr->f11A;
         }
-        sp = &D_00662670[*(u16 *)((u8 *)chr + 0x114)];
-        TkMtCalcSpline((s32)tmp, (u8 *)sp + 0x10, sp->count, (float)cnt / (float)*(u16 *)((u8 *)chr + 0x11A));
+        sp = &D_00662670[chr->accelFrames];
+        TkMtCalcSpline((s32)tmp, (u8 *)sp + 0x10, sp->count, (float)cnt / (float)chr->f11A);
         func_001AC3D0(out, out, tmp);
     } else if (mode != 0) {
-        float ret = MsGetMoveTargetPos(id, (TargetChr *)chr, ((u8 *)chr)[0xD5], tmp, &flag);
+        float ret = MsGetMoveTargetPos(id, chr, chr->fD5, tmp, &flag);
         if (flag == 0) {
-            if (((u8 *)chr)[0xD5] & 0x80) {
-                float max_spd = *(float *)((u8 *)chr + 0x124);
+            if (chr->fD5 & 0x80) {
+                float max_spd = chr->maxSpeed;
                 int n = D_00662CB0;
                 float dist = 0.0f;
-                float spd = *(float *)((u8 *)chr + 0x120);
+                float spd = chr->moveSpeed;
                 float accel;
                 __asm__ volatile("" : "+f"(spd), "+f"(max_spd), "+f"(dist));
-                accel = *(float *)((u8 *)chr + 0x128);
+                accel = chr->moveAccel;
                 if (n > 0) {
                     do {
                         spd += accel;
@@ -1016,12 +959,12 @@ void MsGetChrPredictPos(int id, float *out)
                 func_001AC258(tmp, tmp, out, dist);
                 func_001AC3D0(out, out, tmp);
             } else {
-                float s164 = *(float *)((u8 *)chr + 0x164);
+                float s164 = chr->moveDistance;
                 register float r __asm__("$f12") = ret;
-                float s160 = *(float *)((u8 *)chr + 0x160);
+                float s160 = chr->distanceMoved;
                 func_001D34B0(chr, cnt + D_00662CB0, tmp, out, r);
-                *(float *)((u8 *)chr + 0x164) = s164;
-                *(float *)((u8 *)chr + 0x160) = s160;
+                chr->moveDistance = s164;
+                chr->distanceMoved = s160;
             }
         }
     }
@@ -1040,7 +983,7 @@ int MsGetChrMoveFrameRest(int id) {
         if (k != 0) {
             MsGetMoveTargetPos(id, c, c->fD5, tmp, 0);
             if (c->fD5 & 0x80) {
-                r = (int)(func_001AC388(pos, tmp) / c->f124);
+                r = (int)(func_001AC388(pos, tmp) / c->maxSpeed);
             } else {
                 r = c->f11A - c->f112;
             }

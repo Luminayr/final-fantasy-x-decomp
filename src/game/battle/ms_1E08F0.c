@@ -221,7 +221,7 @@ void MsMemCheckInit(void) {
     D_00662FE4 = 0;
 }
 
-void MsMemCheckRegist(int a, int size) {
+void MsMemCheckRegist(void *handle, int size) {
     size += 0x10;
     D_00662FE0 += ((size + 0x3F) / 64) * 64;
 }

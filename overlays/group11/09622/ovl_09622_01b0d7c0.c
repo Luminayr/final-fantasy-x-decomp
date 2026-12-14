@@ -42,7 +42,7 @@ extern void func_002DD068(void *, void *, float);
 extern void func_002DCEC8(void *, void *);
 extern void func_01B0D638(void *);
 extern void func_00282218(void *);
-extern void func_00282358(void *, void *, void *, void *, void *, s32, unsigned long, void *);
+extern void func_00282358(void *, void *, void *, void *, void *, unsigned long, unsigned long, void *);
 
 typedef union {
     float f[4];

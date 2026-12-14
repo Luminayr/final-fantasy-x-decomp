@@ -1,5 +1,6 @@
 /* Battle-effect overlay 09584: 0x01B010D8..0x01B01554 */
 #include "common.h"
+#include "ffx/chr_shade.h"
 
 typedef struct PppObj {
     u8 pad00[0x40];
@@ -37,7 +38,6 @@ extern char D_01B027E0[];
 
 int func_01B023F0(char *, ...);
 void func_01B02558(void *);
-void func_00110540(int, int, float);
 void func_00173A90(int);
 void func_00173A70(int);
 void func_00267658(PppObj *, int, int, int);
@@ -50,10 +50,10 @@ int func_00267FA0(void *, int);
 void func_00103788(int);
 void func_00267530(void *);
 
-void func_01B010D8(int *p)
+void func_01B010D8(struct Chr **p)
 {
     func_01B023F0(D_01B02788, D_01B00D60);
-    func_00110540(*p, 0x14, 0.0f);
+    func_00110540(*p, 0.0f, 0x14);
 }
 
 int func_01B01118(void)

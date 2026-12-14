@@ -190,10 +190,6 @@ found:
     s->val = val;
 }
 
-s32 _m2c_func_002A74A8_Ch_ModelGetBaseMatrix(s32, u16, s32) __asm__("Ch_ModelGetBaseMatrix");
-s32 _m2c_func_002A74A8_func_00110C00(s32, u16) __asm__("func_00110C00");
-s32 _m2c_func_002A74A8_func_00110C18(s32, u16) __asm__("func_00110C18");
-extern u8 _m2c_func_002A74A8_D_00703FFA __asm__("D_00703FFA");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_002A74A8(void) {
     s32 _cond;
@@ -207,7 +203,7 @@ void func_002A74A8(void) {
     register void * temp_21 __asm__("$21");
     void *var_17;
 
-    if (_m2c_func_002A74A8_D_00703FFA != 0) {
+    if (D_00703FF0.bA != 0) {
         var_4 = 0;
         var_3 = D_006F37E0;
         do {
@@ -219,9 +215,9 @@ void func_002A74A8(void) {
                 do {
                     temp_16 = (*(void **)((u8 *)(var_17) + (0)));
                     var_19 += 1;
-                    (*(s32 *)((u8 *)(temp_16) + (8))) = (s32) (((s32)((u8 *)(_m2c_func_002A74A8_func_00110C18(temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
-                    (*(s32 *)((u8 *)(temp_16) + (0xC))) = (s32) (((s32)((u8 *)(_m2c_func_002A74A8_func_00110C00(temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
-                    (*(s32 *)((u8 *)(var_17) + (4))) = _m2c_func_002A74A8_Ch_ModelGetBaseMatrix(temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))), 0);
+                    (*(s32 *)((u8 *)(temp_16) + (8))) = (s32) (((s32)((u8 *)(func_00110C18((Chr *)temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
+                    (*(s32 *)((u8 *)(temp_16) + (0xC))) = (s32) (((s32)((u8 *)(func_00110C00((Chr *)temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))))) - (u8 *)temp_16)));
+                    (*(s32 *)((u8 *)(var_17) + (4))) = (s32)Ch_ModelGetBaseMatrix((Chr *)temp_18, (*(u16 *)((u8 *)(var_17) + (0xA))), 0);
                     var_17 += 0x10;
                 } while ((_cond = (var_19 < (s32) (*(u16 *)((u8 *)(temp_21) + (4))))) != 0);
             } else {
@@ -635,7 +631,7 @@ typedef struct {
 } Op2Point;
 
 void _o2p_spline_xyz_table(void *tbl, void *pts, int n) __asm__("op_spline_xyz_table");
-void _o2p_spline_xyz(void *out, float t, void *pts, void *tbl, int n) __asm__("op_spline_xyz");
+void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 
 /* DEBT(REG): keeps a pinned temporary in its register without acting as a scheduling barrier */
 #define NV(x) __asm__("" : "+r"(x))
@@ -792,7 +788,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
              * loop stays on the loop path only */
             if (c4 > 0) {
                 do {
-                    _o2p_spline_xyz(out, t, buf, tbl, n);
+                    op_spline_xyz((float *)out, t, (float *)buf, tbl, n);
                     i++;
                     t += dt;
                     ((float *)out)[3] = 1.0f;
@@ -884,7 +880,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
             /* DEBT(FAKE): see above */
             if (c4 > 0) {
                 do {
-                    _o2p_spline_xyz(out, t, buf, tbl, n);
+                    op_spline_xyz((float *)out, t, (float *)buf, tbl, n);
                     i++;
                     t += dt;
                     ((float *)out)[3] = 1.0f;
@@ -1130,7 +1126,7 @@ extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
 extern void op_oef2_se_3d_on(void *, void *, int);
 extern void op_oef2_se_3d_move(void *, void *, int);
-extern void op_oef2_stream_cue(void *, int, int);
+extern int op_oef2_stream_cue(void *, int, int);
 extern void op_oef2_se_fade_out(void *, int);
 extern void _2A8D08_MsChrSEfoot(int, int) __asm__("MsChrSEfoot"); /* DEBT(TYPE): int arg 1 */
 extern int SndGetNowPlayMusic(void);

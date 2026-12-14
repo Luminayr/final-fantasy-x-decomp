@@ -54,7 +54,6 @@ void func_00190408(int a, float *v, int n, int b);
 typedef struct R2Tbl50 { u8 pad0[0x20]; struct { u8 b[0x50]; } ent[1]; } R2Tbl50;
 typedef struct R2Obj1A14D0 { int f0, f4, f8; void *fC; u8 pad10[0x60]; float f70, f74, f78; u8 pad7C[0x14]; void *f90, *f94, *f98; } R2Obj1A14D0;
 typedef struct R2Hdr0 { int w0; int w4; int w8; int wC; u8 pad10[8]; int w18; int w1C; } R2Hdr0;
-typedef struct R2Ptr20 { u8 pad0[0x20]; void *p20; void *p24; } R2Ptr20;
 typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;
 typedef struct R2Obj3A { void *p0; u8 pad4[0x36]; s8 b3A; } R2Obj3A;
 void MsRegistSEdata(void *a, void *p);
@@ -131,7 +130,7 @@ int AtelGetRequestLevel(int id);
 void MsMotionProcess(void);
 void MsBattleSpecial(void);
 
-void MsLimitStatusProcess(int a, BtlChr *c, int b);
+int MsLimitStatusProcess(int a, BtlChr *c, int b);
 
 void func_001AC258(float *dst, float *src, float *origin, float scale);
 
@@ -196,7 +195,7 @@ void func_0019B4F0(void *p);
 void *func_0019B888(void);
 void rcbgFPm565Proc010(void *p);
 void *rcfxNailNew(void);
-void func_001A4F20(void);
+void func_001A4F20(void *arg0, s32 n);
 
 typedef struct R2Obj1A4E { u32 id; void *p4; int w8, wC; void *p10; void *p14; int w18, w1C, w20, w24, w28, w2C, w30, w34; } R2Obj1A4E; /* DEBT(NAME): guess */
 

@@ -64,7 +64,7 @@ void func_001921E0(float *m);
 
 /* ======== 0x1AAxxx: camera/shake state (DEBT(NAME): guesses) ======== */
 extern float D_00317128;
-extern s32 D_0065FDF0;
+extern float D_0065FDF0;
 extern u_long128 D_0065FE00;
 extern u_long128 D_0065FE10;
 typedef union V2Vec4 { u_long128 q; float f[4]; } V2Vec4;

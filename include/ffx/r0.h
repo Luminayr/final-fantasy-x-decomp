@@ -11,13 +11,9 @@
 void func_0010DF20(void);
 void func_0010CA88(void);
 void func_0010E2B0(void);
-void Sg_MFIFOSync(void);
 void func_002D0AD0(void);
 void func_002DAC50(void *dst, int n);
 void func_002DCE38(void *a, void *b, void *c);
-
-/* the original caller passes no argument to func_0010C780 */
-#define CALL0_func_0010C780() (((void (*)(void))func_0010C780)()) /* DEBT(CAST) */
 
 typedef struct R0Obj104158 {
     u8 pad00[8];
@@ -45,7 +41,6 @@ extern char D_00569AD0[];
 void func_2031678(int a);
 extern s32 D_003038E8;
 extern char D_00569B78[], D_00569B90[];
-int func_0011C000(); /* DEBT(TYPE): takes the block header (Sg_MemCheckPtr); _Sg_MemCheckMCBerr passes nothing */
 void yiAssert(int a, char *b, char *c, ...); /* DEBT(TYPE): some callers pass a 4th argument, some do not */
 void func_00138BF8(int v);
 typedef struct R0Pkt { u32 w0; u32 w4; u64 q8; } R0Pkt; /* DEBT(NAME): 16-byte packet header written by func_0010B978 */
@@ -58,6 +53,8 @@ void _Sg_MemDump(void *heap);
 typedef struct R0Blk { struct R0Blk *end; struct R0Blk *next; u32 w08; u32 flags; } R0Blk; /* DEBT(NAME): 16-byte heap block header; end = start of the following block */
 typedef struct R0Heap { s8 b00; u8 flag01; u8 pad02[6]; u8 *p08; R0Blk *first; R0Blk *last; u8 pad14[4]; } R0Heap; /* DEBT(NAME): 0x18-byte heap descriptor */
 extern R0Heap D_005808C8[3];
+int func_0011C000(R0Blk *b);
+void _Sg_MemCheckMCBerr(R0Blk *b);
 extern R0Blk *D_005808D8;
 extern u8 D_00569C70[];
 extern u8 *D_00580930;
@@ -66,7 +63,7 @@ typedef struct R0Blk32 { V128 a, b; } R0Blk32;
 
 typedef struct R0Sort { u8 pad00[4]; s32 w04; u8 pad08[4]; u8 b0C; } R0Sort; /* DEBT(NAME): record compared by func_00119F30 */
 
-void func_002E9C18(int a);
+void func_002E9C18(void);
 void func_0011BE48(void);
 void SgStrdupD(int argc, char **argv);
 void Sg_MainInit(void);
@@ -88,5 +85,9 @@ void func_00124D70(int a);
 
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_002ED0E0_INT ((int (*)(u8 *, u32))func_002ED0E0)
+
+/* DEBT(TYPE): Sg_MainInit was compiled against int-returning views of the DMA channel getter and the PAL check. */
+#define CALL_func_002DB6D8_INT ((s32 (*)(int))func_002DB6D8)
+#define CALL_func_002D9868_INT ((s32 (*)(void))func_002D9868)
 
 #endif /* FFX_R0_H */

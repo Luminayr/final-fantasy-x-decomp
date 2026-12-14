@@ -46,14 +46,14 @@ s16 *func_01B07F28(P1Th *th, s16 *pc)
         func_002A72F8(model, chr, 0, obj->model + 0x80000);
         work = sub->work = op_malloc(th->heap, func_01B08988((struct P1Model *)model)); /* DEBT(CAST): model data typed as bytes for the texture upload */
         self = th;
-        opus_rt_m_chara(self, sub->chr, sub->pos, sub->rot, 256.0f, self->b21E);
+        opus_rt_m_chara(self, sub->chr, 256.0f, sub->pos, sub->rot, self->b21E);
         func_01B08A10(work, model, self);
         break;
     case 0x5000:
         other = opus_no_get(obj, sub, pc[1]);
         pc += 2;
         self = th;
-        opus_rt_m_chara(self, sub->chr, sub->pos, sub->rot, 256.0f, self->b21E);
+        opus_rt_m_chara(self, sub->chr, 256.0f, sub->pos, sub->rot, self->b21E);
         Ch_TextureLoadImage(chr, -1);
         func_0010D4D8(chr, -1);
         func_01B08E08(sub->work, sub, other, self, self->m280, self->m2C0);
@@ -68,7 +68,7 @@ s16 *func_01B07F28(P1Th *th, s16 *pc)
     case 0x7000:
         other = opus_no_get(obj, sub, pc[1]);
         self = th;
-        opus_rt_m_chara(self, sub->chr, other->pos, other->rot, 256.0f, self->b21E);
+        opus_rt_m_chara(self, sub->chr, 256.0f, other->pos, other->rot, self->b21E);
         work = other->work;
         op_unit_m(self->m40);
         func_002B56D8(self->mC0, opus_local_get(self, sub), self->m40);

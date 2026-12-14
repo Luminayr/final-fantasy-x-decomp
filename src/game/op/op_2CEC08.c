@@ -26,8 +26,6 @@ extern s32 D_004F3FD0;
 extern s32 D_004F4010;
 void func_002DCE08(void *, void *, void *);
 void func_002DCE38(void *, void *, void *);
-void _m2c_func_002CD590(void *, void *) __asm__("func_002CD590");
-void _m2c_func_002CEFE8(void *, void *) __asm__("func_002CEFE8");
 void func_002B52C0(void *, void *, void *);
 
 typedef struct {
@@ -62,7 +60,7 @@ void func_002CEC08(void *a0, void *a1, void *a2) {
     func_002DCE38(q, &D_004F4010, q);
     ctx->mat7 = 0;
     ctx->mat4 = q;
-    _m2c_func_002CD590(a0, ctx);
+    func_002CD590(a0, ctx);
 }
 
 void func_002CEC98(void *a0, void *a1, void *a2) {
@@ -78,7 +76,7 @@ void func_002CEC98(void *a0, void *a1, void *a2) {
     func_002DCE38(q, &D_004F4010, q);
     ctx->mat4 = q;
     ctx->mat7 = q;
-    _m2c_func_002CEFE8(a0, ctx);
+    func_002CEFE8(a0, ctx);
 }
 
 void func_002CED28(void *a0, void *a1, void *a2, void *a3) {
@@ -93,7 +91,7 @@ void func_002CED28(void *a0, void *a1, void *a2, void *a3) {
     func_002DCE38(q, &D_004F4010, q);
     ctx->mat4 = q;
     ctx->mat7 = q;
-    _m2c_func_002CEFE8(a0, ctx);
+    func_002CEFE8(a0, ctx);
 }
 
 void func_002CEDD8(int address, s64 value, int first, int last) {
@@ -230,6 +228,6 @@ void *func_002CEF98(u8 *resource, int index) {
     return (void *)(value + (s32)resource);
 }
 
-void func_002CEFE8(void) {
-    func_002CD590();
+void func_002CEFE8(void *data, void *draw) {
+    func_002CD590(data, draw);
 }

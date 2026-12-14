@@ -90,10 +90,10 @@ int func_0018DB10(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-int func_0018DB70(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018DB70(Actor *a, void *op, ScriptCtx *ctx) {
     return func_0019C5C0();
 }
 
-int func_0018DB90(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018DB90(Actor *a, void *op, ScriptCtx *ctx) {
     return func_0019C5F8();
 }

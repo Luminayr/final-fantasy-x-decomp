@@ -65,7 +65,7 @@ extern u8 D_01B00C80[];
 extern void func_01B0F738(void *);
 extern void func_002DCEC8(float *, void *);
 extern void KeThCp_Update(void *);
-extern void func_00282358(void *, void *, float *, void *, void *, int, unsigned long, void *);
+extern void func_00282358(void *, void *, float *, void *, void *, unsigned long, unsigned long, void *);
 
 static inline void iter_children(CtxF8C0 *a0)
 {

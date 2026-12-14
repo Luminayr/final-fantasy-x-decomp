@@ -242,7 +242,7 @@ void func_001AC400(Vec4 *dst, const Vec4 *matrix, const Vec4 *translation)
 float func_002E8648(float);
 float func_002E89C0(float);
 
-float func_001AC458(s32 *dst, float *m, float *v)
+float func_001AC458(s32 *dst, float *m, float *v, int unusedMode)
 {
     float out[4];
     register double k __asm__("$17");
@@ -388,7 +388,7 @@ void func_001AC698(float *dst, float *src, float a)
     VU0_SQC2(13, 0x30, dst);
 }
 
-void func_001AC750(float *dst, float *org, float a, float b, float r)
+void func_001AC750(float *dst, const float *org, float a, float b, float r)
 {
     float v0[4];
     float v1[4];
@@ -420,13 +420,10 @@ extern char D_0056DF80[];
 extern float _ms_atanf(float x) __asm__("func_002E8370");
 extern int _ms_printf(const char *, ...) __asm__("func_002EF240");
 
-void MsVectorRect2Polar(void *src, void *org, int yaw_i, int pitch_i, int dist_i)
+void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pitch, float *dist)
 {
     float v[4];
     float len[4];
-    float *yaw = (float *)yaw_i;
-    float *pitch = (float *)pitch_i;
-    float *dist = (float *)dist_i;
     float *plen = len;
 
     VU0_LQC2(6, 0, src);

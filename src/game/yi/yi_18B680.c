@@ -6,6 +6,7 @@
 #include "ffx/v2.h"
 #include "ffx/s2.h"
 
+/* DEBT(TYPE): The caller passes four promoted doubles. The HSV converter consumes the low words as integers. */
 void func_002A3D88(void *, void *, int, double, double, double, double);
 void func_0018CB90(void *);
 

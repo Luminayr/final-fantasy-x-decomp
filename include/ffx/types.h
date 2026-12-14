@@ -361,7 +361,8 @@ typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
 struct ChrSlot { /* size 0x140 */
     ChrSlotData *data;
     u8 pad04[0x8C];
-    u8 u90[0x40];
+    u8 u90[0x30];      /* 4x4 element matrix; its translation row is split out as pos */
+    float pos[4];
     s32 wD0;
     s32 wD4;
     u8 padD8[0x10];
@@ -1060,7 +1061,7 @@ typedef struct BtlChr {
     s8 f12;
     u8 pad13[0x1];
     u8 f14;
-    u8 pad15[0x1];
+    s8 f15;
     s8 f16[4];
     u8 pad1A[0x1];
     u8 f1B;
@@ -1104,7 +1105,8 @@ typedef struct BtlChr {
     float f6C;
     u8 pad70[0x10];
     float f80[4];
-    u8 pad90[0x20];
+    float moveTargetPos[4];
+    float directionTarget[4];
     u8 fB0;
     u8 fB1;
     u8 fB2;
@@ -1129,7 +1131,9 @@ typedef struct BtlChr {
     u8 fC9;
     u8 fCA;
     u8 fCB;
-    u8 padCC[0x3];
+    u8 moveCount;
+    u8 savedMoveCount;
+    u8 moveCount2;
     u8 fCF;
     u8 padD0[0x1];
     u8 fD1;
@@ -1137,10 +1141,10 @@ typedef struct BtlChr {
     u8 fD3;
     u8 fD4;
     u8 fD5;
-    u8 padD6[0x1];
+    u8 moveTargetId;
     u8 fD7;
     u8 fD8;
-    u8 padD9[0x1];
+    s8 moveArc;
     u8 fDA;
     u8 fDB;
     u8 fDC;
@@ -1160,9 +1164,10 @@ typedef struct BtlChr {
     u8 fEA;
     u8 fEB;
     u8 fEC;
-    u8 padED[0x1];
+    u8 directionCached;
     u8 fEE;
-    u8 padEF[0x3];
+    u8 padEF[2];
+    u8 directionTargetId;
     s8 fF2;
     s8 fF3;
     s8 fF4;
@@ -1191,17 +1196,28 @@ typedef struct BtlChr {
     u8 f110;
     u8 f111;
     u16 f112;
-    s16 f114;
-    u8 pad116[4];
+    u16 accelFrames;          /* also the spline index in spline mode */
+    u16 cruiseFrames;
+    u16 brakeFrames;
     u16 f11A;
-    u8 pad11C[0x8];
-    float f124;
-    u8 pad128[4];
+    float initialSpeed;
+    float moveSpeed;
+    float maxSpeed;
+    float moveAccel;
     float f12C;
-    u8 pad130[0x20];
+    float moveYaw;
+    float yawSpeed;
+    float yawAccel;
+    float movePitch;
+    float pitchSpeed;
+    float pitchAccel;
+    float targetOffset;
+    float f14C;
     float f150[3];
     float f15C;
-    u8 pad160[0xC];
+    float distanceMoved;
+    float moveDistance;
+    float verticalAccel;
     u32 flags;
     u8 pad170[0x5];
     u8 f175;
@@ -1222,7 +1238,7 @@ typedef struct BtlChr {
     float f1A8;
     u8 pad1AC[0x4];
     float f1B0;
-    u8 pad1B4[0x4];
+    float fixedDirection;
     void *f1B8;
     Trio f1BC;
     s8 f1BF;
@@ -1640,7 +1656,7 @@ typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A
     u8 pad6C[4];
     float v70[4];
     float v80[3];
-    int w8C;
+    float *origin;
     float v90[3];
     u8 pad9C[0xC0 - 0x9C];
     R2Area area[4];
@@ -1678,7 +1694,7 @@ typedef struct TblEnt {
     u8 f13;
 } TblEnt;
 
-typedef struct Unk33D0 { s16 f0; s16 f2; } Unk33D0;
+typedef struct Unk33D0 { s16 f0; s16 f2; s16 f4; } Unk33D0;
 
 typedef struct Unk65FF88 { /* 0x54-byte record, array at D_0065FF88; DEBT(NAME): guessed from MsAtelRegist */
     s32 count;
@@ -2005,7 +2021,8 @@ typedef struct GameState {
     s8 f213B;
     s8 f213C;
     s8 f213D; /* stone counter (MsStoneMove) */
-    u8 pad213E[0x2140 - 0x213E];
+    u8 pad213E[1];
+    s8 f213F;
     s8 f2140;
     u8 pad2141[0x2147 - 0x2141];
     u8 f2147;
@@ -2431,17 +2448,28 @@ typedef struct AbmMarker {
     u8 pad08[8];
 } AbmMarker;
 
+/* Strip builders copy each pair into the XY lanes of a separate VU vector. */
+typedef union AbmLinkSample {
+    struct {
+        float x, y;
+        float rightX, rightY;
+        float leftX, leftY;
+    } point;
+    u64 pairs[3];
+} AbmLinkSample;
+
 typedef struct WorkEnt2 {
     u16 nodeA;
     u16 nodeB;
-    u8 pad04[4];
+    u16 centerNode;           /* 0xFFFF for a straight link */
+    u16 pad06;
     u16 cellA;
     u16 cellB;
     u8 traversedMask;         /* one bit per character, persisted in SaveAbmMap */
-    u8 pad0D;
+    u8 sampleCount;
     u8 linkFlags;
     u8 f0F;
-    int seed;
+    AbmLinkSample *samples;
 } WorkEnt2;
 
 typedef struct WorkEnt {
@@ -2501,11 +2529,22 @@ typedef struct AbmNodeIcon {
     AbmOffset offsets[7];
 } AbmNodeIcon;
 
+enum {
+    ABM_GRID_COLS = 20,
+    ABM_GRID_ROWS = 17,
+    ABM_GRID_STRIDE = ABM_GRID_COLS + 1
+};
+
+typedef struct AbmGridVtx {
+    int x, y, z;
+    float q;
+} AbmGridVtx;
+
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
     s16 count2;
-    u8 pad6[2];
+    s16 backgroundIndex;
     AbmMarker markers[128];
     WorkEnt ents[1024];       /* 0x0808 */
     WorkEnt2 ents2[1024];     /* 0xA808 */
@@ -2573,7 +2612,7 @@ typedef struct GlobalWork {
     float f1159C;
     float f115A0;
     float f115A4;
-    void *p115A8;
+    WorkEnt2 *animatingLink;
     float gridMinX;
     float gridMinY;
     float gridMaxX;
@@ -2583,17 +2622,17 @@ typedef struct GlobalWork {
     float limitMaxX;
     float limitMaxY;
     s32 moveCost;
-    float f115D0;
-    float f115D4;
-    float f115D8;
-    float f115DC;
-    u16 f115E0;
-    u16 f115E2;
-    u16 f115E4;
-    u16 f115E6;
-    u8 f115E8;
+    float moveProgress;
+    float moveStep;
+    float startRadius;
+    float targetRadius;
+    u16 moveOrigin;
+    u16 moveNode;
+    u16 moveTarget;
+    u16 arcCenter;
+    u8 movingPlayer;
     u8 pad115E9[0x115F0 - 0x115E9];
-    float f115F0[4];
+    float moveStart[4];
     union {
         u16 h11600;
         struct {
@@ -2610,16 +2649,19 @@ typedef struct GlobalWork {
     s32 f11614;
     s16 f11618;
     s16 f1161A;
-    s32 f1161C;
+    AbmLinkSample *nextSample;
     u16 f11620;
     u16 f11622;               /* button bits tested by func_00263DE8 */
     u16 f11624;
     u16 f11626;
     u16 f11628;
     u8 pad1162A[0x1164C - 0x1162A];
-    s32 f1164C;
-    s32 f11650;
-    s32 f11654;
+    s32 frameCounter;
+    s32 pulseFrame;
+    s32 fadeFrame;
+    u8 pad11658[8];
+    AbmGridVtx gridVertices[(ABM_GRID_ROWS + 1) * ABM_GRID_STRIDE];
+    u8 visibleCells[ABM_GRID_ROWS * ABM_GRID_COLS];
 } GlobalWork;
 
 /* Event/command argument block of func_00251360-style requests */
@@ -3136,12 +3178,15 @@ typedef struct W10Pad {
     W10PadEnt ring[4];  /* 00 */
     u8 stat[4];     /* 80 */
     u8 axes[16];    /* 84 */
-    u8 pad94[8];
+    s16 repDelay;   /* 94: frames before a held button starts repeating */
+    s16 repRate;    /* 96: frames between repeats */
+    u16 buttons;    /* 98: pressed buttons (active high) */
+    u16 buttonsStick; /* 9A: buttons plus d-pad bits derived from the left stick */
     u8 head;        /* 9C: index of newest ring entry */
     u8 active;      /* 9D */
     u8 pad9E;
     u8 type;        /* 9F */
-    u8 padA0[0x10];
+    u16 repCnt[2][4]; /* A0: per-button repeat counters */
     u8 out[6];      /* B0 */
     u8 shift[2];    /* B6 */
     u8 res[6];      /* B8 */

@@ -25,7 +25,7 @@ void func_001486D0(void)
     func_0014AD08(6);
 }
 
-int AtelEnterMenuCallback(void)
+int AtelEnterMenuCallback(int unusedMode)
 {
     func_0019CE30(0);
     TkSetVibrateMask(0);
@@ -68,7 +68,7 @@ u16 *func_00206ED8(int a);
 
 u8 *AtelGetSaveDicName(int idx, int b)
 {
-    int lang = ((int (*)(void))func_0013A398)() != 0; /* DEBT(CAST): declared with an id the callee never reads */
+    int lang = func_0013A398() != 0;
     u16 *p = func_00206ED8(b);
     u8 *tbl = (u8 *)p;
 
@@ -157,13 +157,13 @@ int func_00148A38(int a)
     return v2;
 }
 
-int AtelGetEventCharHandleFromID(Actor *a, void *op, ScriptCtx *ctx)
+Chr *AtelGetEventCharHandleFromID(int id)
 {
     int v1;
     Chr *chr;
 
     v1 = AtelChangeCurrentCtrl(0);
-    chr = AtelGetCharHandle(AtelGetBasicWork(a));
+    chr = AtelGetCharHandle(AtelGetBasicWork(id));
     AtelSetCurrentCtrl(v1);
     return chr;
 }

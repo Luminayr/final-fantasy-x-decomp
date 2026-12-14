@@ -10,7 +10,7 @@ extern int *QueryBootMode(int);                    /* loadcore 12 */
 extern int RegisterLibraryEntries(void *);         /* loadcore 6 */
 extern int RegisterPostBootCallback(void *, int, int *); /* loadcore 20 */
 extern int sceSifSetSMFlag(unsigned int);          /* sifman 24 */
-extern int open(const char *, int);                /* ioman 4 */
+extern int open(const char *name, int flags, ...);                /* ioman 4 */
 extern int close(int);                             /* ioman 5 */
 extern int lseek(int, int, int);                   /* ioman 8 */
 extern void *AllocSysMemory(int, int, void *);     /* sysmem 4 */

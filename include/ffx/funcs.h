@@ -7,12 +7,15 @@
 #include "ffx/types.h"
 
 /* ---- functions of the w0 chunks, 0x101CB0-0x1275E8 ---- */
+Chr *func_00102B98(s32 id);
 Chr *func_00101CB0(s32 id);
 s32 func_001029F0(void);
 s32 Ch_GetName(Chr *chr);
 u16 func_00102A48(Chr *chr);
 void Ch_HandleRewind(void);
 void func_00102AC0(void);
+Chr *Ch_Allocate2(s32 id, s32 v);
+void TkChPatchM160(Chr *chr, int v);
 void func_001031F8(void);
 void func_001037E8(void);
 s32 Sg_PacketGetPtr(void);
@@ -134,7 +137,8 @@ s32 func_0010C1E0(Chr *chr);
 void Ch_DrawCalcShade(Chr *chr, float *x, float *y, float *z);
 float Ch_DrawGetModelAlpha(Chr *chr, s32 i);
 s32 func_0010C768(Chr **a, Chr **b);
-void func_0010C780(s8 v);
+void func_0010C780(int v);
+void *chr_texanim_draw(int index, void *packet, int unused);
 void Ch_DrawSetSituation(Chr *chr, s8 v);
 s32 Ch_TextureSetImageBase(Chr *chr, s32 v, s32 w);
 s32 Ch_TextureSetClutBase(Chr *chr, s32 v, s32 w);
@@ -142,6 +146,8 @@ TblEntry30 **Sg_PLightGetPtr(void);
 void func_0010D6D0(void);
 void func_0010D7C8(s32 idx, s32 mask, float x, float y, float z);
 void Sg_PLightGetPos(s32 idx, float *x, float *y, float *z);
+void Sg_MatrixToQuaternion(float (*m)[4], float *q);
+void Sg_QuaternionSlerp(float *q0, float *q1, float *out, float t);
 void Sg_PLightSetEnable(s32 idx, s32 flag);
 s32 func_0010D9C0(s32 idx);
 void func_0010D9F8(s32 idx, float v);
@@ -271,7 +277,10 @@ void func_00113968(s16 v);
 s32 func_00113EE8(void);
 s32 Ch_EffectPacketGetSize(void);
 void func_001148E0(float v);
+s32 func_00110C00(Chr *chr, s32 i);
+s32 func_00110C18(Chr *chr, s32 i);
 void func_00114968(Chr *chr, s32 v);
+void func_001149A8(Chr *chr, float x, float y, float z);
 void func_00114B30(s8 v);
 s8 func_00114B40(void);
 void func_00114B50(float v);
@@ -391,6 +400,7 @@ void func_0011F298(s8 v);
 s8 func_0011F2A8(void);
 void func_0011FAA8(void);
 s8 func_0011FD00(s32 v);
+void func_00120108(char *fmt, ...);
 float func_00120CF8(void);
 s32 Sg_IdGetPtr(void);
 void func_00121418(float v);
@@ -478,6 +488,7 @@ char *func_002F072C(char *dst, const char *src);
 int func_002F0840(const char *s);
 
 /* ---- functions of the w1 chunks, 0x127900-0x12DD60 ---- */
+u8 *AtelGetSaveDicName(int idx, int b);
 int func_00127900(Actor *a, void *op, ScriptCtx *ctx);
 int func_00127938(Actor *a, void *op, ScriptCtx *ctx);
 float func_00127A78(Actor *a, void *op, ScriptCtx *ctx);
@@ -699,8 +710,11 @@ int func_0012A8C0(Actor *a, OpArgs *op, ScriptCtx *ctx);
 int func_0012D8F8(Actor *a, OpArgs *op);
 int func_00138240(void);
 int func_00138C98(int v);
+float func_00138FC8(char *p);
+float func_00138FF0(char *p, int i);
 void func_00139FE0(int v);
 void func_0013A008(int v);
+void func_0013A1B0(int a, int b);
 void AtelSetEventJump2(int a, int b, int c);
 int func_0013A1B8(void);
 int func_0013A1D8(void);
@@ -723,6 +737,24 @@ int func_0013AB18(void);
 int func_0013AB28(void);
 Effect *AtelGetMesWinWork(int id);
 Actor *AtelGetBasicWork(int id);
+void func_00136430(float v);
+void AtelClearSnd3dWorkAll(void);
+void func_00138700(void);
+void func_001394E0(void);
+void AtelEventRemoveSep(int a);
+void func_00139EA0(int id);
+void func_00140468(Actor *a, void *op);
+void func_00140558(Actor *a, void *op);
+int func_001406E8(void);
+void func_00144D48(int v);
+int func_00145188(int id);
+void func_00145938(void);
+void AtelActorRemove(void);
+void func_0014D4B0(void);
+void AtelStopSoundAll(void);
+void TOReset1(void);
+void func_00209B68(void);
+void op_event_effect_free(void);
 int AtelGetRealVarAdrs(Actor *a, int v);
 int func_0013B008(int v);
 int func_0013B2E0(Actor *a, int slot, int v);
@@ -1324,6 +1356,8 @@ void func_0017135C(int n);
 void func_00171898(int n);
 void func_00171978(int n);
 void yiRenderDisable(int n);
+void yiRenderEnable(int v);
+void Sg_MFIFOSync(void);
 float MsCameraGetScrDpt(void);
 int MsGetSaveCommand(int chr, int id); /* bit-flag test per character */
 int func_001BFE30(int a);
@@ -1554,10 +1588,11 @@ char *func_002F0C10(char *dst, const char *src, unsigned n); /* DEBT(NAME): strn
 void func_2023C10(void);
 
 /* ---- functions of the w4 chunks, 0x1A9C50-0x1D1BF0 ---- */
+u16 *MsGetSaveWeaponList(int chr, int kind, int unequipped, int *out);
 void func_001A9C50(int a);
 void *func_001A9ED0(void);
 void func_001A9EE0(void *a0);
-void func_001AA198(int a, int b, int c);
+void func_001AA198(float *yaw, float *pitch, float *dist);
 void func_001AA3A8(void);
 void MsSetScreenInfo(u32 idx, int a, int b);
 void *MsGetScreenMatrix(void);
@@ -1597,7 +1632,7 @@ u8 MsBtlReadCueLevel(void);
 void func_001B1598(void);
 void MsAtelRequestInit(void);
 void MsAtelCamFree(void);
-int MsBtlListEncount(void);
+u8 *MsBtlListEncount(int id);
 s8 func_001B3AD0(void);
 void MsPushBtlPosAll(void);
 void MsPushBtlPos(BtlChr *chr);
@@ -1742,6 +1777,8 @@ void *func_001BF400(void);
 void *MsGetSaveEventFlag(void);
 void *func_001BF420(void);
 void MsSetItemCheck(int n, u16 *bits);
+int MsSaveItemUse(int item, int delta);
+int func_001C0040(int id);
 void func_001BFEA8(s16 v);
 void *func_001BFEB8(void);
 void *func_001BFEC8(void);
@@ -1801,10 +1838,13 @@ int func_001D1BF0(int a, Sub1C *p);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 void Ch_ModelCreatePacket(void *);
 void Sg_Blur(int);
+void func_0011C348(int alignment);
 void func_0011D590(s32 handle, int v);
 void AtelCtrlRemove(int);
 int func_001A6738(int a);
-void MsVectorRect2Polar(void *, void *, int, int, int);
+/* Camera coordinates. The origin and each polar output may be null. */
+void func_001AC750(float *dst, const float *org, float yaw, float pitch, float radius);
+void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pitch, float *dist);
 void func_001AD9C8(int);
 void func_001ADA10(int, int);
 u8 *MsFldGetScene(u32 a, int *out_fld, int *out_i, int *out_j);
@@ -1813,6 +1853,7 @@ void func_001B0480(int);
 int func_001B3278(s32);
 void MsAtelCamInit(void);
 Unk33D0 *MsBtlListField(int i);
+float func_001D3350(BtlChr *chr, float angle);
 BtlChr *MsGetChr(int id); /* DEBT(TYPE): unprototyped, some callers pass no argument */
 void MsBtlChrRegist(int, s32);
 int func_001B5730(int);
@@ -1847,6 +1888,7 @@ void func_00299360(void *, int);
 void op_et_bindeff2(Chr *key);
 
 /* ---- functions of the w5 chunks, 0x1D2258-0x1EF878 ---- */
+u8 *MsGetTargetSortList(int chr_id, int *out_cnt, int mode);
 /* Prototypes below match the C definitions in src/ (the compiler checks them against the bodies). */
 void MsMotionPosCheckAll(void);
 void func_001D2298(int id, BtlChr *c);
@@ -1924,7 +1966,9 @@ int func_001E00A0(u8 id, int b);
 int func_001E0290(u8 id, int key);
 int MsRegSEfade(int a, u32 key, int c);
 void func_001E03A0(int a, int v);
+void MsMemCheckRegist(void *handle, int size);
 int func_001E0C98(void);
+float func_001E4C58(u32 i);
 int func_001E0CF0(int clear);
 void func_001E0FF0(u8 id, int v);
 void func_001E1528(void);
@@ -1950,7 +1994,7 @@ int func_001E4640(u8 id);
 int func_001E49F8(u8 *p, int v);
 void MsEffectChrMotionOut(u8 id);
 int func_001E4F20(int *out);
-int func_001E4F40(void);
+int func_001E4F40(int unused);
 void func_001E4F50(void);
 u8 *func_001E58F8(u8 id, int *out);
 int MsGetYoujinbouCom(void);
@@ -2005,7 +2049,7 @@ int func_001E89C8(Actor *ctx, void *unused, ScriptCtx *arg);
 int func_001E8A90(Actor *ctx, void *unused, ScriptCtx *arg);
 int func_001E8B38(Actor *ctx, void *unused, ScriptCtx *arg);
 int func_001E8BE0(Actor *ctx, void *unused, ScriptCtx *arg);
-int func_001E9268(Actor *ctx, void *unused, ScriptCtx *arg);
+float func_001E9268(Actor *ctx, void *unused, ScriptCtx *arg);
 int func_001E9630(Actor *ctx, void *unused, ScriptCtx *arg);
 int func_001E9918(int mask);
 void func_001E9998(Actor *ctx, int *out, ScriptCtx *arg);
@@ -2050,7 +2094,9 @@ int MsGetChrCenterPos(int a, float *pos);
 int MsGetChrBottomPos(int a, float *pos);
 int MsSetChrGravity(int id, int v);
 int MsSetChrDirTarget(int id, int a, int b, int c, int d, int e);
-int MsGetChrBtlPosHeight(int a);
+float MsGetChrBtlPosHeight(s32 id);
+float MsGetDirMode(int id, BtlChr *chr, float *pos, int flag, s32 *out_ok, s32 *out_ang_flag);
+float MsGetMoveTargetPos(int id, BtlChr *chr, int mode, float *pos, int *out_flag);
 /* DEBT(TYPE): return type inferred from v0 holding the state stored in f1D1. */
 int MsSetDirThetaMode(BtlChr *c);
 int MsGetDamageResult(int a, int b, int *c, int *d, int *e);
@@ -2092,6 +2138,7 @@ int TOGetWindowStatus(int a);
 int TOBtlOpenSignWindow(u16 a);
 
 /* ---- functions of the w6 chunks, 0x1FABF0-0x220D50 ---- */
+u8 *func_00204CA8(u8 *s, void *out);
 void func_001FABF0(u8 kind, s16 x, s16 y);
 void func_001FAC20(int a, int b, int c);
 void func_001FAD78(int fbp, int fbw, int psm, int fbmsk);
@@ -2192,6 +2239,7 @@ int func_00205F18(int font, u8 *text);
 int TOGetEasyMesWHFontL(u8 *text, int *w, int *h);
 int func_00208060(void);
 int func_00208068(int id);
+int func_00208090(int id);
 int func_002080B0(int id);
 int func_002083E8(u32 id);
 int func_002085E8(void);
@@ -2245,36 +2293,36 @@ int func_00210350(void);
 int func_00210A10(void);
 int func_00210A30(void);
 int func_00210D10(void);
-int func_00210D50(void);
+int func_00210D50(void *work);
 int func_00210D70(void);
 int func_00210D90(void);
 int func_00210F58(void);
-int func_002114D8(void);
+int func_002114D8(void *work);
 int func_002114F8(void);
 int func_00211518(void);
 int func_002116E0(void);
 int func_00211C28(void);
 int func_00211C30(void);
-int func_00211C70(void);
+int func_00211C70(void *work);
 int func_00211C90(void);
 int func_00211CB0(void);
 int func_00211E78(void);
-int func_00212370(void);
+int func_00212370(void *work);
 int func_00212390(void);
 int func_002123B0(void);
 int func_002124F0(void);
-int func_00212530(void);
+int func_00212530(void *work);
 int func_00212550(void);
 int func_00212570(void);
 int func_00212638(void);
-int func_00212678(void);
+int func_00212678(void *work);
 int func_00212698(void);
 int func_002126B8(void);
 int func_00212880(void);
 int func_00212BD0(void);
 int func_00212BF0(void);
 int func_00212EA8(void);
-int func_00212ED8(void);
+int func_00212ED8(void *work);
 int func_00212EF8(void);
 int func_00212F00(void);
 int func_00212F08(void);
@@ -2284,7 +2332,7 @@ void func_002140E0(void);
 void func_002140E8(void);
 void func_002140F0(void);
 int func_002142E8(void);
-int func_002142F0(void);
+int func_002142F0(void *work);
 int func_00214310(void);
 int func_00214318(void);
 int func_00214428(void);
@@ -2296,7 +2344,8 @@ int TOBtlDrawCaptureMonsterMessageWindow(int a, int b);
 void func_002176B0(int w, int x);
 void TODrawAMES_CENTERMES(int w, int x);
 void func_002177B0(int w, int x);
-void func_0021BDC0(void);
+struct R4Wk;
+void func_0021BDC0(struct R4Wk *wk);
 void func_0021FED8(void);
 int func_00220468(int a, int b, int c, int d);
 void TODrawMenuBack(void);
@@ -2349,10 +2398,18 @@ int AtelChangeCurrentCtrl(int a);
 int func_00142688(int a, int b, int c, int d, int e);
 void *func_001BB190(int a);
 OfsTbl *MsGetComData(int id, int *base);
-int MsCalcWeakLevel(); /* DEBT(TYPE): some callers pass no arguments */
+int MsCalcWeakLevel(int hp, int maxHp);
 int MsMenuGetHelp(int kind, int id, int val);
 int func_001EF940(void);
 void func_001EF978(void);
+void func_001EFB08(void);
+void func_001FC3C8(int x, int y);
+void func_0020E5F0(void);
+void func_0020EC88(void);
+void TODrawBtlWindow(void);
+void TODrawMessage(int id);
+void TOInitAddPkt(void);
+void TOSetAddPkt(void);
 void TODrawKick(void);
 int func_001EFA30(void);
 void TOSetPktBuffAdrs(int a, int b, int c);
@@ -2391,14 +2448,17 @@ void TkMenuSetSceneDataAdrs(int i, void *e);
 TblEntry *func_0020ECF8(int a, int idx, int set);
 int TkMenuGetParamOffset(int a, int b, int c);
 int TkMenuGetParamHandle(int a, const char *name);
-void _TOBtlGetLeftPad(void); /* DEBT(TYPE): asm reads (int a); C callers c_210898.c:30 pass 0 */
-void _TOBtlGetRightPad(void); /* DEBT(TYPE): asm reads (int a); C callers c_210898.c:58 pass 0 */
-void _TOBtlGetChangePad(void); /* DEBT(TYPE): asm reads (int a); C callers c_213EF8.c:47 pass 0 */
-void _TOBtlGetStdPad(void); /* DEBT(TYPE): asm reads (int a); C callers c_211C28.c:18,c_211C28.c:48,... pass 0 */
-void _TOGetPadStatusPrepare(void); /* DEBT(TYPE): asm reads (int a); C callers c_211C28.c:100 pass 0 */
+struct MenuListLocal;
+void _TOBtlGetLeftPad(struct MenuListLocal *o);
+void _TOBtlGetRightPad(struct MenuListLocal *o);
+struct ChangeTask;
+void _TOBtlGetChangePad(struct ChangeTask *o);
+struct R4RecFull;
+void _TOBtlGetStdPad(struct R4RecFull *wk);
+void _TOGetPadStatusPrepare(struct R4RecFull *wk);
 void _TOBtlDrawTargetCursor(void);
 int func_002170F8(int a, int b);
-void _TOBtlGetTargetPad(void); /* DEBT(TYPE): asm reads (int a); C callers c_212EA8.c:13 pass 0 */
+void _TOBtlGetTargetPad(s16 *arg);
 int TkMenuGetDummyControlerFlag(void);
 int TOMenuGetDummyAnalogControler(int a);
 int func_002DA610(int a, int b); /* DEBT(TYPE): asm reads (int a); C callers c_2203B8.c:36 pass 2 */
@@ -2430,6 +2490,8 @@ void func_00225AF8(void);
 void func_00225B00(void);
 void graphicUiRemapY2(void);
 void func_00225E70(int a0);
+void func_00225E88(int x, int y, int w, int h, int top, int visible, int count);
+int TkMn2GetMainFrameRatio(void);
 void TkMn2SetMacroParam(int a0, int a1, int a2);
 u16 func_00226AD0(u8 *text);
 int func_00226AF0(u8 *text);
@@ -2443,6 +2505,7 @@ int func_002273F8(int a0, const void *a1);
 s16 TkMn2SeqGetNum(const void *id);
 s16 TkMn2SeqGetNumCustom(int a0, const void *a1);
 void func_00227460(const void *name, void *out_);
+void func_002274A0(int y, int h, int mode, int ratio);
 void func_00227478(int a0, const void *a1, s16 *out);
 void func_00227480(const void *name);
 void func_00227490(const void *name);
@@ -2602,7 +2665,7 @@ void func_00242050(void);
 void func_00242058(void);
 s32 func_002423B0(int idx);
 u8 TkMenuGetWeapon(int idx);
-u8 *func_002423F0(int idx);
+u8 *func_002423F0(void);
 int func_00242410(u16 *a0, int a1);
 u8 TkMenuGetArmor(int idx);
 int func_00242468(int id);
@@ -2722,7 +2785,7 @@ int TkMsImportantSet(int a);
 Rec124828 *func_00124828(void);
 void func_00124F08(void);
 int func_00125D90(int a);
-int func_0013A398(int id); /* callee asm reads no argument register (unused parameter); C callers c_249700.c:16,c_249700.c:25,... pass 1 */
+int func_0013A398(void);
 void TkSetControlerActuatorMode(void);
 void TkRefreshSoundMode(void);
 int TkRefreshHDD(void);
@@ -2984,7 +3047,7 @@ void func_0025B108(void);
 void func_0025C308(void);
 void func_0025C310(void);
 void func_0025C318(void);
-void func_00261430(void);
+void func_00261430(int id, float step);
 void func_00261478(void);
 void func_002614B8(void);
 void func_00261C08(void);
@@ -3089,15 +3152,17 @@ int func_002517A8(int a, int b);
 void func_00251828(void);
 int func_002518C8(int a);
 void spline_get_near_point(); /* DEBT(TYPE): asm reads (void *a, int b, int c, int d, int e, float f12, float f13, float f14); C callers c_255780.c:66 pass 0 */
-void spline_get_near_point_init(); /* DEBT(TYPE): asm reads (int a, int b, float f12, float f13, float f14); C callers c_255780.c:65 pass 0 */
 int func_00254BB0(int a);
 int func_00255020(void *a, int b);
 s32 func_00255100(s32 a, s32 b); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
 void func_00257108(); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_264330.c:30,c_264330.c:43 pass 0 */
+void func_002606E0(void);
 void func_002571B8(); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or many); count unverified */
 void func_00257288(int a);
 void func_00257490(int a, int b, int c, int d);
+void func_00257810(int val, int x, int y, int z);
 int func_00257E60(void *a, void *b);
+int func_00257FB0(int ch, int idx, int id);
 void eiAbmParaGet(int a);
 float func_00259698(int a);
 void func_0025A8D0(void);
@@ -3106,7 +3171,7 @@ ChrWork *func_0025B010(int slot, void (*fn)(void));
 void func_0025C2B0(void);
 void func_00260A70(void *a);
 void func_00261288(void);
-void func_002613B8(); /* DEBT(TYPE): asm reads (int a); C callers c_261130.c:14 pass 0 */
+void func_002613B8(int id, float step);
 void func_00261728(int a, int b);
 void func_00261C40(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:31 pass 0 */
 void abmap_cheng_panel(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:15 pass 0 */
@@ -3280,8 +3345,8 @@ void func_00291B18(char *base, ScriptCtx *ctx);
 void func_00292880(char *base, ScriptCtx *ctx);
 void func_00293138(void);
 void func_00293140(void);
-void func_00293158(void);
-void func_00293160(void);
+void func_00293158(void *unused1, void *unused2);
+void func_00293160(void *unused1, void *unused2);
 void func_00293168(void);
 struct HHead;
 void *func_00293170(struct HHead *h, int size);
@@ -3365,7 +3430,7 @@ int func_0029B560(void);
 u16 func_0029B680(void);
 void func_0029B6D8(void);
 void func_0029B808(void);
-void func_0029B810(void);
+void func_0029B810(int unused0, int unused1, int unused2);
 void func_0029B818(void);
 int func_0029B830(int a);
 u16 *func_0029B9B0(ScriptThread *th, u16 *pc);
@@ -3439,7 +3504,7 @@ void func_002A2C68(void);
 u16 *func_002A3600(W10Ctx *c, u16 *pc);
 void func_002A3B38(void);
 s32 op_chara_hsv_size_get(Chr *a);
-void func_002A4318(s32 a, s16 b);
+void func_002A4318(s32 a, s16 b, void *out);
 void opus_all_clut_dispose(void);
 u32 func_002A5488(char *a);
 void func_002A72F8(s32 a, s32 b, s32 c, s32 d);
@@ -3453,7 +3518,7 @@ void func_002B19C0(void);
 void func_002B1CF0(void);
 void func_002B1E00(void);
 void func_002B1F88(void);
-void func_002B21E0(s32 a);
+void func_002B21E0(void *base, int page);
 void func_002B2730(s32 a);
 void op_wot_triger(s32 on);
 void func_002B2C70(s32 bank);
@@ -3461,6 +3526,8 @@ void func_002B2D38(void);
 void func_002B2D40(void);
 void func_002B2D48(void);
 void func_002B2D50(void);
+int func_002B3D68(int range);
+float func_002B3DF8(float range);
 void func_002B2F10(u32 id);
 void func_002B2F18(u32 id);
 void func_002B2F20(u32 id);
@@ -3491,7 +3558,7 @@ s32 op_md_packet_size_check(void);
 void func_002CEE60(s32 a, s32 b);
 void func_002CEEC0(s32 a, u16 b, u16 c);
 void func_002CEED8(s32 a, s32 b);
-void func_002CEFE8(void);
+void func_002CEFE8(void *data, void *draw);
 void func_002D0938(void);
 void func_002D09D0(u8 a);
 void func_002D1D68(s32 n);
@@ -3572,7 +3639,7 @@ float func_002D4238(float x);
 float func_002D4258(float x);
 float func_002D4278(float x, float y, float z);
 void func_002D42C8(void *a);
-s32 func_002D4410(void);
+float func_002D4410(float y, float x);
 s32 func_002D44E0(s32 a);
 s32 func_002D4500(s32 a);
 void TkMtCalcSpline(s32 a, void *b, s32 c, float f);
@@ -3659,6 +3726,7 @@ void Ch_ClutDispose(void *p);
 u8 *Ch_ClutGetPtr(Chr *chr, s32 i);
 s32 Ch_ClutGetSize(Chr *a, s32 i);
 void *func_00117C18(Chr *a, s32 i);
+void yiGetBackColor(int *v);
 void func_00173650(void *p);
 s32 func_002524B8(int shift);
 int func_00252888(s32 a, s32 b, s32 c, s32 d);
@@ -3666,7 +3734,7 @@ s32 func_00252AE8(int shift);
 u8 *func_002A3EC8(u8 *dst, void *src, s32 n);
 void func_002A7140(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void func_002AEFB8(W10Actor *a);
-void func_002B1F90(s32 a); /* DEBT(TYPE): asm reads (int a, int b); C callers c_2B1448.c:55 pass 1 */
+void func_002B1F90(u8 *base, int page);
 void op_gs1_transfer(void);
 void func_002B24F8(s32 a, s32 b, s32 c, s32 d);
 void func_002B2748(s32 a, s32 b);
@@ -3676,10 +3744,11 @@ void func_002B2FF0(s32 a, s32 b, s32 c);
 void func_002B40E8(s32 a, s32 b, s32 c);
 void op_oef2_set(void *a, void *b);
 void op_md_tex0_change_limit(s32 a, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
-int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); C caller func_002CEFE8(void) forwards them */
-void func_002CEDD8(s32 a, s32 b, s32 c, s32 d);
+int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); callers pass differently typed draw blocks */
+void func_002CEDD8(int address, s64 value, int first, int last);
 void func_002CEE70(s32 a, s32 b, s32 c, s32 d, s32 e);
-void func_002D07A0(s32 a, s32 b); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_2A38A0.c:40 pass 2 */
+struct OpD07A0Out;
+void func_002D07A0(int a0, s16 id, struct OpD07A0Out *out);
 void func_002D20D0(void (*fn)(void));
 void func_002D2F20(s32 port, s32 slot, W10PadInfo *info); /* DEBT(TYPE): asm reads (int a, int b); C callers c_2D2F20.c:64 pass 3 */
 void func_002D34E8(s32 port, s32 slot, W10PadInfo *info);
@@ -3702,7 +3771,7 @@ s32 func_002DE448(s32 a, s32 b, s32 c, s32 d);
 float func_002E8648(float x); /* newlib libm cosf (sf_cos.c) */
 float func_002E89C0(float x); /* newlib libm sinf (sf_sin.c) */
 float func_002E8AB0(float x); /* newlib libm tanf (sf_tan.c) */
-s32 func_002E94A0(void); /* DEBT(TYPE): asm reads (float f12, float f13); C callers c_2D3F30.c:105 pass 0 */
+float func_002E94A0(float y, float x);
 void func_002F81F0(s32 tid); /* DeleteThread */
 void func_002F8230(s32 tid); /* TerminateThread */
 s32 func_002F82D0(void); /* GetThreadId */
@@ -3725,6 +3794,7 @@ void func_2067808(s32 a);
 void func_20679D8(s32 a);
 
 /* ---- functions of the w11 chunks, 0x2D76C0-0x2FFDB8 ---- */
+char *func_002F032C(char *dst, const char *src);
 /* Prototypes below match the C definitions in src/ where those exist; the few INCLUDE_ASM ones are libm/syscall stubs annotated per line. */
 int func_002D76C0(void);
 void SndStartBattleStream(int a, int b, int c);
@@ -3786,7 +3856,7 @@ void func_002D9030(int v);
 int func_002D9040(void);
 void func_002D9118(void);
 void func_002D9188(void);
-void func_002D9190(void);
+void func_002D9190(char *unusedFmt, char *unusedName, int unusedLen);
 int func_002D9270(const char *s);
 int func_002D92B8(void);
 int func_002D92C8(void);
@@ -4006,9 +4076,9 @@ int func_00165408(int a, int b, int c);
 
 int func_00172DA0(int a, int b);
 
-void func_202F848(int a, int b, int c, int d, int e, void (*fn)(void));
+void func_202F848(int a, int b, int c, int d, int e, int (*fn)(void *, int, int));
 
-void yiGui_setfogparam_proc(void);
+int yiGui_setfogparam_proc(void *win, int msg, int param);
 
 void func_00187EA0(void *p, int a, int b, int c);
 
@@ -4095,6 +4165,7 @@ void func_00162500(int slot, int channel, int value);
 
 void func_00161968(int slot, int channel, int value);
 
+void chr_texanim_del(int i);
 void chr_texanim_main_sub_old(int a);
 
 void chr_texanim_main_sub_new(int a);
@@ -4132,7 +4203,8 @@ void pppFpLoop(void);
 
 int yiMapReadMaster(int a, int b, int c, int d, int e);
 
-int yiPacketConvToOMD_DRAWACC(void *p, int a, int b, int c, int d, int e, int f);
+struct YiMesh1854D8;
+int yiPacketConvToOMD_DRAWACC(void *ctx, struct YiMesh1854D8 *mesh, float *min, float *max, void *height, u64 frame, u64 scissor, float scale);
 
 int func_00188020(void *p, int a, int b);
 

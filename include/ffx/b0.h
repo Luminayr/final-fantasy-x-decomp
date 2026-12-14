@@ -5,7 +5,7 @@
 #include "common.h"
 #include "ffx/types.h"
 
-int func_002FC4E0(char *path, int mode); /* open */
+s32 func_002FC4E0(const char *name, s32 flags, ...); /* open */
 int func_002FCB20(int fd, char *buf, int size); /* read */
 void printf_write(void);
 int func_002FD910(char *dev, int a, int b, int c);

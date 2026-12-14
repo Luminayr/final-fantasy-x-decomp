@@ -88,7 +88,6 @@ int func_00227EF0(void) {
 
 extern char D_005713E0[];
 extern char D_00571400[];
-u16 *_m2c_MsGetSaveWeaponList(int, int, int, s32 *) __asm__("MsGetSaveWeaponList");
 
 Unk1BFED8 *TkSetLegendAbility(int id)
 {
@@ -97,7 +96,7 @@ Unk1BFED8 *TkSetLegendAbility(int id)
     u16 *list;
     Unk1BFED8 *w;
 
-    list = _m2c_MsGetSaveWeaponList(id, -1, 0, &count);
+    list = MsGetSaveWeaponList(id, -1, 0, &count);
     for (; count > 0; count--, list++) {
         w = MsGetSaveWeapon(*list, &idx);
         if (((w->b3 >> 2) & 1) && w->b4 == id) {

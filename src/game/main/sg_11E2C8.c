@@ -141,7 +141,7 @@ extern float D_00580970[];
 extern char D_00569D58[];
 extern char D_00569D60[];
 extern char D_00569D70[];
-extern s32 D_005809A4;
+extern void *D_005809A4;
 void func_0011D590(s32, int);
 void func_001031F8(void);
 void func_00122CC8(char *, int);
@@ -312,16 +312,14 @@ void Sg_DbDraw(void)
 void func_0011ECC8(void) {
 }
 
-s32 _m2c_Sg_Test_user_malloc(int, int, char *, int) __asm__("user_malloc");
-
 int Sg_Test(int cmd)
 {
     switch (cmd) {
     case 2:
-        D_005809A4 = _m2c_Sg_Test_user_malloc(0x10000, 6, D_00569D58, 0xB);
+        D_005809A4 = user_malloc(0x10000, 6, D_00569D58, 0xB);
         break;
     case 3:
-        func_0011D590(D_005809A4, 6);
+        func_0011D590((s32)D_005809A4, 6); /* DEBT(TYPE): func_0011D590 takes the allocation as an s32 handle */
         func_001031F8();
         break;
     case 0:

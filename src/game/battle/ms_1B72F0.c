@@ -1,5 +1,4 @@
 /* tu_186 0x1b72f0-0x1b89d8: low; ~Ms (config/tu_map.tsv) */
-#define MsGetChrBtlPosHeight _hdr_MsGetChrBtlPosHeight
 #define MsGetChrBtlPos _hdr_MsGetChrBtlPos
 #define MsGetChrInfo _hdr_MsGetChrInfo
 #include "common.h"
@@ -12,7 +11,6 @@
 #include "ffx/u2.h"
 #undef MsGetChrInfo
 #undef MsGetChrBtlPos
-#undef MsGetChrBtlPosHeight
 
 void func_001ACB28(float *v, float f);
 int MsAtelChrInfo(int a, int b, float *out);
@@ -164,13 +162,13 @@ float MsCalcChrDir(int id, BtlChr *c) {
         func_001ACB10(v2, D_00318804);
         func_001AC3D0(v0, v0, v2);
         MsGetChrBtlPos(id, v1);
-        MsVectorRect2Polar(v0, v1, (int)polar, 0, 0);
+        MsVectorRect2Polar(v0, v1, polar, 0, 0);
     } else {
         func_001AC3E8(v2, v1, v0);
         func_001ACB10(v2, D_00318804);
         func_001AC3D0(v1, v1, v2);
         MsGetChrBtlPos(id, v0);
-        MsVectorRect2Polar(v1, v0, (int)polar, 0, 0);
+        MsVectorRect2Polar(v1, v0, polar, 0, 0);
     }
     polar[0] = MsNearRag(0.0f, polar[0]);
     return polar[0];

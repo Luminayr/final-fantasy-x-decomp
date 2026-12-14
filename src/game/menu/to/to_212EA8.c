@@ -1,5 +1,4 @@
 /* tu_239 0x212ea8-0x214650: low; ~TOBtlInitCtbWindow (config/tu_map.tsv) */
-#define _TOBtlGetChangePad _hdr__TOBtlGetChangePad
 #include "common.h"
 #include "ffx/g3.h"
 #include "ffx/q5.h"
@@ -9,9 +8,6 @@
 #include "ffx/v4.h"
 #include "ffx/s4.h"
 #include "ffx/u3.h"
-#undef _TOBtlGetChangePad
-
-void _TOBtlGetChangePad();
 
 int func_00212EA8(void)
 {
@@ -24,9 +20,9 @@ int func_00212EB0(void)
     return 1;
 }
 
-int func_00212ED8(void)
+int func_00212ED8(void *work)
 {
-    _TOBtlGetTargetPad();
+    _TOBtlGetTargetPad(work);
     return 0;
 }
 
@@ -564,9 +560,9 @@ int func_002142E8(void)
     return 1;
 }
 
-int func_002142F0(void)
+int func_002142F0(void *work)
 {
-    _TOBtlGetChangePad();
+    _TOBtlGetChangePad(work);
     return 1;
 }
 
@@ -597,7 +593,7 @@ int func_00214428(void)
     return 0;
 }
 
-typedef struct {
+typedef struct ChangeTask {
     u8 b00;
     u8 b01;
     u8 pad02[6];

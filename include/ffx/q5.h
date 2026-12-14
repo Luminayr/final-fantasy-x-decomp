@@ -357,7 +357,6 @@ void func_00227DE8(void);
 
 int func_001E4CA8(int v);
 
-int func_001E4C58(int v);
 
 void MsMoveSplineSet(int v);
 
@@ -504,7 +503,7 @@ extern s32 D_00693ABC;
 
 void func_00228B90(s16 *out, int a);
 
-void func_001CF0C0(int id, int v);
+u32 func_001CF0C0(int id, int v);
 
 int func_001CA948(int id, BtlChr *c);
 

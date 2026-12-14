@@ -31,7 +31,7 @@ extern void func_002B33F8(void *, void *, int, void *, void *);
 extern void func_002B5C18(void *, void *, int);
 extern void func_002DCE08(float *, void *, float *);
 extern void func_002DCE38(float *, void *, void *);
-extern void func_002DCFD8(float *, float *);
+extern void func_002DCFD8(void *dst, const void *src, float divisor);
 extern int func_002DD9B0(float *);
 extern void func_002EF240(const char *, ...);
 extern void func_01B02000(void *, int, int);
@@ -59,11 +59,11 @@ void func_01B02770(void *mtx, float *p0, float *p1, u64 rgba)
     func_01B02570();
     i = 9;
     do {
-        register float w __asm__("$f12");
+        float w;
         func_002DCE08(proj, mtx, cur);
         w = proj[3];
         if (w > 0.0f) {
-            func_002DCFD8(proj, proj);
+            func_002DCFD8(proj, proj, w);
             if (func_002DD9B0(proj) == 0) {
                 func_01B02758(&vcur.x, proj);
                 vcur.f10 = proj[3];

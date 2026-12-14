@@ -1019,50 +1019,37 @@ void func_0023C468(void) {
 void func_0023C4B0(void) {
 }
 
-void _m2c_func_0023C4B8_TODapsSetPos(int x, int y) __asm__("TODapsSetPos");
-s32 _m2c_func_0023C4B8_func_0014B0A0(void) __asm__("func_0014B0A0");
-extern s32 _m2c_func_0023C4B8_D_00326148 __asm__("D_00326148");
-extern s32 _m2c_func_0023C4B8_D_00572B10 __asm__("D_00572B10");
-extern s32 _m2c_func_0023C4B8_D_00572B18 __asm__("D_00572B18");
-extern s32 _m2c_func_0023C4B8_D_00572B28 __asm__("D_00572B28");
-extern s32 _m2c_func_0023C4B8_D_00572B38 __asm__("D_00572B38");
-extern s32 _m2c_func_0023C4B8_D_00572B48 __asm__("D_00572B48");
-extern s32 _m2c_func_0023C4B8_D_00572B58 __asm__("D_00572B58");
-extern s32 _m2c_func_0023C4B8_D_00572B68 __asm__("D_00572B68");
-extern s32 _m2c_func_0023C4B8_D_00572B78 __asm__("D_00572B78");
-extern s32 _m2c_func_0023C4B8_D_00572B88 __asm__("D_00572B88");
-extern s32 _m2c_func_0023C4B8_D_00572B98 __asm__("D_00572B98");
-extern s32 _m2c_func_0023C4B8_D_00572BA0 __asm__("D_00572BA0");
-extern s32 _m2c_func_0023C4B8_D_00572BA8 __asm__("D_00572BA8");
-extern s32 _m2c_func_0023C4B8_D_00572BB0 __asm__("D_00572BB0");
-extern s32 _m2c_func_0023C4B8_D_00572BB8 __asm__("D_00572BB8");
-extern s32 _m2c_func_0023C4B8_D_00572BC0 __asm__("D_00572BC0");
-void func_0023C4B8(void) {
-    s32 temp_17;
-    s32 temp_18;
-    s32 temp_19;
+/* DEBT(TYPE): both are void (tk_237888); this unit was compiled against implicit int declarations */
+int func_0023A1F8(char *label, Task *t);
+int func_0023A250(char *label, V5Proc *p);
 
-    temp_17 = func_00220318();
-    temp_18 = TOMenuGetControlPadRep();
-    temp_19 = TOMenuGetControlPadTrg();
+void func_0023C4B8(void)
+{
+    s32 pad;
+    s32 rep;
+    s32 trg;
+
+    pad = func_00220318();
+    rep = TOMenuGetControlPadRep();
+    trg = TOMenuGetControlPadTrg();
     if (func_0020D540() != 0) {
-        _m2c_func_0023C4B8_TODapsSetPos(0x138, 0xB0);
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B10);
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B18, func_00224930());
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B28, func_00243450());
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B38, func_00242040());
-        __asm__ volatile("" : : : "memory");
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B48, D_00694110);
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B58, _m2c_func_0023C4B8_func_0014B0A0());
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B68, temp_17);
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B78, temp_18);
-        TODapsPrintf(&_m2c_func_0023C4B8_D_00572B88, temp_19);
-        __asm__ volatile("" : : : "memory");
-        func_0023A1F8(&_m2c_func_0023C4B8_D_00572B98, D_00326030);
-        func_0023A1F8(&_m2c_func_0023C4B8_D_00572BA0, D_00694124);
-        func_0023A1F8(&_m2c_func_0023C4B8_D_00572BA8, D_00694128);
-        func_0023A1F8(&_m2c_func_0023C4B8_D_00572BB0, D_0069412C);
-        func_0023A1F8(&_m2c_func_0023C4B8_D_00572BB8, D_00694130);
-        func_0023A250(&_m2c_func_0023C4B8_D_00572BC0, &_m2c_func_0023C4B8_D_00326148);
+        TODapsSetPos(0x138, 0xB0);
+        TODapsPrintf(D_00572B10);
+        TODapsPrintf(D_00572B18, func_00224930());
+        TODapsPrintf(D_00572B28, func_00243450());
+        TODapsPrintf(D_00572B38, func_00242040());
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
+        TODapsPrintf(D_00572B48, D_00694110);
+        TODapsPrintf(D_00572B58, func_0014B0A0());
+        TODapsPrintf(D_00572B68, pad);
+        TODapsPrintf(D_00572B78, rep);
+        TODapsPrintf(D_00572B88, trg);
+        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
+        func_0023A1F8(D_00572B98, D_00326030);
+        func_0023A1F8(D_00572BA0, D_00694124);
+        func_0023A1F8(D_00572BA8, D_00694128);
+        func_0023A1F8(D_00572BB0, D_0069412C);
+        func_0023A1F8(D_00572BB8, D_00694130);
+        func_0023A250(D_00572BC0, &D_00326148);
     }
 }

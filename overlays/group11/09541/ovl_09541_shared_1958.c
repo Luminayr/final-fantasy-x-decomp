@@ -50,7 +50,7 @@ extern void func_002DBA28(void *, void *);
 extern void func_002DBF78(void *, int, int);
 extern void func_002DCE08(float *, void *, float *);
 extern void func_002DCE38(float *, void *, void *);
-extern void func_002DCFD8(float *, float *);
+extern void func_002DCFD8(void *dst, const void *src, float divisor);
 extern int func_002DD9B0(float *);
 
 void func_01B01958(void *p)
@@ -172,12 +172,11 @@ void func_01B01CC8(void *mtx, float *p0, float *p1, u64 rgba)
     func_01B019B8();
     i = 9;
     do {
-        /* DEBT(FAKE): pin proj[3] to $f12 to match original ee-gcc float reg allocation */
-        register float w __asm__("$f12");
+        float w;
         func_002DCE08(proj, mtx, cur);
         w = proj[3];
         if (w > 0.0f) {
-            func_002DCFD8(proj, proj);
+            func_002DCFD8(proj, proj, w);
             if (func_002DD9B0(proj) == 0) {
                 func_01B01CB0(&vcur.x, proj);
                 vcur.f10 = proj[3];

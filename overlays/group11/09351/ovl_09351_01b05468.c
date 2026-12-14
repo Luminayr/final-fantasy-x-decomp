@@ -46,7 +46,7 @@ extern s32 D_01B0E82C;
 extern u8 D_01B053E8[];
 extern u8 D_01B04738[];
 
-extern void func_00173CD8(s32, void *, void *, s32, u64, u64, float);
+extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 extern Task5468 *func_01B087B8(void *);
 extern void func_01B08980(Task5468 *);
 
@@ -58,7 +58,7 @@ void ovl_09351_01b05468(void)
     s32 i;
     Task5468 *t;
 
-    func_00173CD8(D_01B0E82C, g->vCC0, g->vCD0, 128, 0x201C8UL, 0x007F0000007F0000UL, 1.0f);
+    func_00173CD8((void *)D_01B0E82C, g->vCC0, g->vCD0, 128, 0x201C8UL, 0x007F0000007F0000UL, 1.0f);
 
     sub = &g->sub;
     sub->f770 = 0.0f;

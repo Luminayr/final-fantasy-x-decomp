@@ -124,7 +124,7 @@ void func_001B7518(Chr **p, float v);
 
 /* c_1E4E08 */
 u8 *MsGetTargetList(int id, int *n);
-int func_001E5538(int id);
+int func_001E5538(int id, int mask);
 
 /* c_1CE790, c_1E1930, c_1C7090 */
 void MsStatusEffect(int id, BtlChr *c, Ent4 *e, int on, s32 *w);

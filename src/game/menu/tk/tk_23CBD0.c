@@ -148,7 +148,7 @@ void func_0023CF70(char *dst, int slot, int secs, int area)
         func_002F032C(dst, buf);
     }
     if (func_0020B850() == 0 && func_001BD360() == 0) {
-        func_00208458((void *)AtelGetSaveDicName(area, func_001BD360()), buf);
+        func_00208458(AtelGetSaveDicName(area, func_001BD360()), buf);
         func_002F032C(dst, buf);
     } else {
         u8 *tbl = (u8 *)func_00206ED8(func_001BD360());
@@ -350,10 +350,8 @@ void func_0023D750(void)
 }
 
 extern u16 D_0069A684;
-extern s32 D_00572CD8;
-extern s32 _m2c_func_0023E938_D_00572CE0 __asm__("D_00572CE0");
-extern s32 _m2c_func_0023E938_D_00572CE8 __asm__("D_00572CE8");
-extern s32 _m2c_func_0023E938_D_00572CF0 __asm__("D_00572CF0");
+/* sequence scene names */
+extern char D_00572CD8[], D_00572CE0[], D_00572CE8[], D_00572CF0[];
 
 void func_0023D990(Task *o)
 {
@@ -377,10 +375,10 @@ void func_0023D990(Task *o)
             D_0069A684 = tw;
         }
     }
-    TOSeqStartScene(1, &D_00572CD8);
-    TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-    TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-    TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+    TOSeqStartScene(1, D_00572CD8);
+    TOSeqStopScene(1, D_00572CE0);
+    TOSeqStopScene(1, D_00572CE8);
+    TOSeqStopScene(1, D_00572CF0);
 }
 
 int func_0023DA88(void) { return 1; }
@@ -724,7 +722,7 @@ int func_0023E310(int sel, int a) {
 }
 
 extern char D_00572CD0[];
-void _tk_sprintf_d(char *, char *, int) __asm__("func_002F0008");
+int func_002F0008(char *buf, const char *fmt, ...);
 int _tk_1F5D08(char *, int, int, int) __asm__("func_001F5D08");
 
 void func_0023E390(Task *o, int x, int y, int idx, int mode)
@@ -781,7 +779,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         int a0 = 0x10C;
         TOMkpShapeXY(a0, x + 0x1BD, y);
     }
-    _tk_sprintf_d(buf, D_00572CD0, idx + 1);
+    func_002F0008(buf, D_00572CD0, idx + 1);
     {
         int a1 = x5a;
         int r;
@@ -809,7 +807,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         if (func_0020B850() == 0) {
             func_001F3B10(AtelGetSaveDicName(*(u16 *)(rec + 0x18), rec[0x1F]), x92, y11, gray, rec[0x1F]);
         } else {
-            func_001F3808(AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
+            func_001F3808((int)AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
         }
         func_0024AD20(*(u32 *)(rec + 0x10), x + 0x1B3, y + 5, 0, 0);
     }
@@ -889,38 +887,33 @@ void func_0023E928(Task *o) { o->state = 0; }
 
 int func_0023E930(void) { return 1; }
 
-extern s32 _m2c_func_0023E938_D_00572CE0 __asm__("D_00572CE0");
-extern s32 _m2c_func_0023E938_D_00572CE8 __asm__("D_00572CE8");
-extern s32 _m2c_func_0023E938_D_00572CF0 __asm__("D_00572CF0");
-void _m2c_func_0023E938_func_0023DB30() __asm__("func_0023DB30");
-void _m2c_func_0023E938_func_0023E798() __asm__("func_0023E798");
-Task *func_0023E938(s32 arg0) {
-    Task *temp_2;
+Task *func_0023E938(s32 arg0)
+{
+    Task *t = func_00243400();
 
-    temp_2 = func_00243400();
-    D_0069A644 = temp_2;
+    D_0069A644 = t;
     if (D_0069A688 != 0) {
         TkMenuSetHelpMessage(func_002493D0(0x2004));
     } else {
         TkMenuSetHelpMessage(func_002493D0(0x201F));
     }
-    temp_2->ext[0] = arg0;
-    temp_2->cb = func_0023E928;
-    temp_2->x0C = TkMenuCtrlSelFileWindow;
-    temp_2->x10 = (s32) &_m2c_func_0023E938_func_0023E798;
-    temp_2->x14 = (s32) func_0023E930;
-    temp_2->x1C = (s32) &_m2c_func_0023E938_func_0023DB30;
-    temp_2->x30 = 0x63;
-    temp_2->x48 = 0;
-    temp_2->x32 = 0;
-    temp_2->x3A = 5;
-    temp_2->b42 = 1;
-    temp_2->b3E = 1;
-    TkMenuMainRegistWindow(temp_2);
-    TOSeqStartScene(1, &_m2c_func_0023E938_D_00572CE0);
-    TOSeqStartScene(1, &_m2c_func_0023E938_D_00572CE8);
-    TOSeqStartScene(1, &_m2c_func_0023E938_D_00572CF0);
-    return temp_2;
+    t->ext[0] = arg0;
+    t->cb = func_0023E928;
+    t->x0C = TkMenuCtrlSelFileWindow;
+    t->x10 = (s32)func_0023E798;
+    t->x14 = (s32)func_0023E930;
+    t->x1C = (s32)func_0023DB30;
+    t->x30 = 0x63;
+    t->x48 = 0;
+    t->x32 = 0;
+    t->x3A = 5;
+    t->b42 = 1;
+    t->b3E = 1;
+    TkMenuMainRegistWindow(t);
+    TOSeqStartScene(1, D_00572CE0);
+    TOSeqStartScene(1, D_00572CE8);
+    TOSeqStartScene(1, D_00572CF0);
+    return t;
 }
 
 void func_0023EA48(void) {
@@ -1268,7 +1261,6 @@ int func_002D8D90(char *);
 int func_002510A0(int, void *);
 void TOMenuHelpSetExtMode(int, int);
 int TkMn2GetMenuMode(void);
-int TkMn2GetMainFrameRatio(void);
 void TOSwapInternationalEnvInit(int);
 
 void func_0023F298(Task *t)
@@ -1390,9 +1382,9 @@ loop:
         func_0023EA48();
         TkMenuSetHelpMessage(0);
         TOMenuCloseYesNoWindow();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         if (D_0069A65C != 0) {
             msg = func_002493D0(0x202D);
         } else {
@@ -1410,9 +1402,9 @@ loop:
         TkMenuSetHelpMessage(0);
         func_0023EA48();
         TOMenuCloseYesNoWindow();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         if (D_0069A65C != 0) {
             msg = func_002493D0(0x2030);
         } else {
@@ -1447,9 +1439,9 @@ loop:
         func_0023ED58(D_0069A65C);
         func_0023DB10();
         func_0023EA48();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         TkMenuSetHelpMessage((u8 *)func_002493D0(0x2011));
         *state = 0x12;
         break;
@@ -1717,9 +1709,9 @@ loop:
             }
         } else if (D_0069A644->b45 < 0) {
             func_0023EA48();
-            TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-            TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-            TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+            TOSeqStopScene(1, D_00572CE0);
+            TOSeqStopScene(1, D_00572CE8);
+            TOSeqStopScene(1, D_00572CF0);
             *state = 0x1C;
         }
         break;
@@ -1756,9 +1748,9 @@ loop:
             TOMenuCloseYesNoWindow();
             func_0023EA48();
             func_00242620(-0x200);
-            TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-            TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-            TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+            TOSeqStopScene(1, D_00572CE0);
+            TOSeqStopScene(1, D_00572CE8);
+            TOSeqStopScene(1, D_00572CF0);
             *state = 0xD;
         } else if (D_00326038->b45 != 0) {
             TOMenuCloseYesNoWindow();
@@ -1949,9 +1941,9 @@ loop:
         func_00236940(func_002493D0(0x200F), 0, 0);
         func_0023EA48();
         TkMenuSetHelpMessage(0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         *state = 0x3E;
         break;
     case 0x3F: {
@@ -2417,9 +2409,9 @@ loop:
         TOMenuCloseYesNoWindow();
         func_00236940(func_002493D0(0x2015), 0, 0);
         func_0023EA48();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         TkMenuSetHelpMessage(0);
         *state = 0x5F;
         break;
@@ -2554,9 +2546,9 @@ loop:
         TkMenuSetHelpMessage((u8 *)func_002493D0(0x2008));
         TkRefreshSoundMode();
         TkRefreshHDD();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         func_00242668();
         *state = 0x69;
         break;
@@ -2569,9 +2561,9 @@ loop:
         TOMenuCloseYesNoWindow();
         func_00236940(func_002493D0(0x2016), 0, 0);
         func_0023EA48();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         TkMenuSetHelpMessage(0);
         PLAY_SE(0x80000003);
         *state = 0x6C;
@@ -2580,9 +2572,9 @@ loop:
         TOMenuCloseYesNoWindow();
         func_00236940(func_002493D0(0x201D), 0, 0);
         func_0023EA48();
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE0);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CE8);
-        TOSeqStopScene(1, &_m2c_func_0023E938_D_00572CF0);
+        TOSeqStopScene(1, D_00572CE0);
+        TOSeqStopScene(1, D_00572CE8);
+        TOSeqStopScene(1, D_00572CF0);
         TkMenuSetHelpMessage(0);
         PLAY_SE(0x80000003);
         *state = 0x6C;

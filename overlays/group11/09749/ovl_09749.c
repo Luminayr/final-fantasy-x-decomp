@@ -101,10 +101,6 @@ void func_00173A70(int n);
 void func_00173A90(int n);
 void *func_0011A538(s32 *p);
 float func_001ACED8(void);
-long long func_002ED038(float f);
-long long func_002EBC08(long long a, long long b);
-long long func_002EBC70(long long a, long long b);
-float func_002EC440(long long d);
 
 void func_01B00618(float *out, float len, int angle)
 {

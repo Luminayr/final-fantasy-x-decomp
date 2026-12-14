@@ -1,6 +1,5 @@
 /* tu_314 0x2931b0-0x294cd8: medium; ~op (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
-#define func_002B21E0 _hdr_func_002B21E0
 #define TkGetControlerHist _hdr_TkGetControlerHist
 #define func_00293740 _hdr_func_00293740
 #define op_deg_get _hdr_op_deg_get
@@ -15,7 +14,6 @@
 #include "ffx/t6.h"
 #include "ffx/g4.h"
 #include "ffx/q7.h"
-#undef func_002B21E0
 #undef TkGetControlerHist
 #undef func_00293740
 #undef op_deg_get
@@ -28,7 +26,6 @@ extern int D_003F3944;
 extern int D_003F394C;
 extern int D_003F3950;
 
-void func_002B21E0(void *a, int b);
 int TkGetControlerHist(s32 a, s32 b, s32 c);
 void op_pad_set(int a, int b, int c);
 void func_002B2298(void);
@@ -58,7 +55,7 @@ void opu_test_data_read(s32);
 void op_et_battle_init(s32);
 void func_00297578(s32);
 void func_002B4340(void);
-void func_002B41B0(char *);
+void func_002B41B0(const char *fmt, ...);
 void func_002B4390(s32, s32);
 void func_002B4520(s32);
 void func_002B42E0(s32);
@@ -782,7 +779,6 @@ int func_00294188(R6W8 *o, int flags)
 }
 
 extern void *_op_oef2_a_get(void *, int, int) __asm__("op_oef2_a_get");
-extern void _op_func_002942B8(void *, int, int) __asm__("func_002942B8");
 
 void op_oef2_sep_wave_load_all(T6_ResHdr *res, int flags)
 {
@@ -798,7 +794,7 @@ void op_oef2_sep_wave_load_all(T6_ResHdr *res, int flags)
     }
 }
 
-void func_002942B8(PtrHolder8 *ent, int ch)
+void func_002942B8(PtrHolder8 *ent, int ch, int unused)
 {
     IntBox *p;
 
@@ -872,7 +868,7 @@ fail:
     q->args[idx] = arg;
 }
 
-int op_oef2_stream_cue(R6TypedObj *o, int i) {
+int op_oef2_stream_cue(R6TypedObj *o, int i, int unusedMask) {
     if (o->type != 2) {
         return -1;
     }
@@ -990,14 +986,14 @@ void op_oef2_sound_cue_loop(void)
 check_slots:
     if (q->slot[0] != 0) {
         if (q->slot[0] != (void *)-1) {
-            _op_func_002942B8(q->slot[0], 0, 0);
+            func_002942B8(q->slot[0], 0, 0);
             q->slot[0] = (void *)-1;
         }
         return;
     }
     if (q->slot[1] != 0) {
         if (q->slot[1] != (void *)-1) {
-            _op_func_002942B8(q->slot[1], 1, 0);
+            func_002942B8(q->slot[1], 1, 0);
             q->slot[1] = (void *)-1;
         }
     }

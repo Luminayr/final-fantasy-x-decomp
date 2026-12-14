@@ -7,7 +7,7 @@
  */
 #include "rcef_overlay.h"
 
-extern void func_001A2B78(int chr_id, int a1, float f12, float f13, float f14, float f15, float f16, int a2, int a3, int t0, int t1);
+extern void func_001A2B78(int chr_id, int a1, int a2, int a3, int t0, int t1, float f12, float f13, float f14, float f15, float f16);
 extern void *D_01B004F0[];
 extern u8 D_01B004F8[8];
 extern u8 D_01B00F40[8];
@@ -52,7 +52,7 @@ void func_01B005C8(W3Task *t)
     int caster = D_00313CB0.caster;
 
     func_001A4288(0);
-    func_001A2B78(caster, 2, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 32, 32, 32);
+    func_001A2B78(caster, 2, 0, 32, 32, 32, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     func_001A2B80(caster, 178);
     func_0019FF90(&D_00313CB0, func_01B00A70);
     func_001A1D08(t, func_01B00670);
@@ -95,7 +95,7 @@ void func_01B007B0(W3Task *t)
     RcefObj *o = (RcefObj *)t;
     int caster = D_00313CB0.caster;
 
-    func_001A2B78(caster, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 24, 32, 32);
+    func_001A2B78(caster, 1, 0, 24, 32, 32, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     func_001A2B80(caster, 180);
     D_01B00F34 = 1;
     D_01B00F30 = 1;

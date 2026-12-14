@@ -3,7 +3,7 @@
 extern u8 *D_01B0A988;
 extern void *D_01B0A98C;
 
-extern void func_00173CD8(void *, void *, void *, s32, unsigned long, unsigned long, float);
+extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 extern u8 *func_01B05D88(void *);
 extern void func_01B05F50(void *);
 extern void func_01B02C28(void);

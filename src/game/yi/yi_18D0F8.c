@@ -15,13 +15,12 @@ s32 func_0018D0F8(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     return temp_2;
 }
 
-void _m2c_func_0018D158_yiRenderEnable(int v) __asm__("yiRenderEnable");
 s32 func_0018D158(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     s32 temp_2;
 
     temp_2 = AtelPopStackInteger(arg0, arg2);
     if (temp_2 != 0) {
-        _m2c_func_0018D158_yiRenderEnable(0x10);
+        yiRenderEnable(0x10);
     } else {
         yiRenderDisable(0x10);
     }

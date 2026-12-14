@@ -1,6 +1,4 @@
 /* tu_238 0x210340-0x212ea8: low; ~TOBtlInitAnm (config/tu_map.tsv) */
-#define _TOBtlGetLeftPad _hdr_TOBtlGetLeftPad
-#define _TOBtlGetRightPad _hdr_TOBtlGetRightPad
 #include "common.h"
 #include "ffx/g3.h"
 #include "ffx/q5.h"
@@ -9,11 +7,6 @@
 #include "ffx/t4.h"
 #include "ffx/u3.h"
 #include "ffx/s4.h"
-#undef _TOBtlGetLeftPad
-#undef _TOBtlGetRightPad
-
-void _TOBtlGetLeftPad();
-void _TOBtlGetRightPad();
 
 void TOBtlInitAnm(void)
 {
@@ -126,7 +119,7 @@ void TOBtlSetCallback(R4Task *o)
     }
 }
 
-typedef struct {
+typedef struct MenuListLocal {
     u8 pad0[6];
     s16 kind;
     s16 owner;
@@ -454,9 +447,9 @@ int func_00210D18(void)
     return 1;
 }
 
-int func_00210D50(void)
+int func_00210D50(void *work)
 {
-    _TOBtlGetLeftPad();
+    _TOBtlGetLeftPad(work);
     return 0;
 }
 
@@ -623,9 +616,9 @@ int func_002114A0(void)
     return 1;
 }
 
-int func_002114D8(void)
+int func_002114D8(void *work)
 {
-    _TOBtlGetRightPad();
+    _TOBtlGetRightPad(work);
     return 0;
 }
 
@@ -802,9 +795,9 @@ int func_00211C38(void)
     return 1;
 }
 
-int func_00211C70(void)
+int func_00211C70(void *work)
 {
-    _TOBtlGetStdPad();
+    _TOBtlGetStdPad(work);
     return 0;
 }
 
@@ -983,9 +976,9 @@ int func_00212338(void)
     return 1;
 }
 
-int func_00212370(void)
+int func_00212370(void *work)
 {
-    _TOBtlGetStdPad();
+    _TOBtlGetStdPad(work);
     return 1;
 }
 
@@ -1000,36 +993,34 @@ int func_002123B0(void)
     return 0;
 }
 
-void _m2c_func_002123B8_func_00211E80() __asm__("func_00211E80");
-void _m2c_func_002123B8_func_00212288(s16, s16, s32) __asm__("func_00212288");
-extern s16 _m2c_func_002123B8_D_00324358 __asm__("D_00324358");
-extern s16 _m2c_func_002123B8_D_00324360 __asm__("D_00324360");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-s32 func_002123B8(void *arg0) {
-    s16 temp_2;
-    s16 temp_5;
-    register s32 temp_7 __asm__("$7");
-    s32 rem;
-    register s32 h40 __asm__("$6");
-    s32 h70;
-    s32 h72;
-    _m2c_func_002123B8_func_00211E80();
+extern s16 D_00324358; /* parameter plate x */
+extern s16 D_00324360; /* parameter plate row pitch */
+
+s32 func_002123B8(MenuListLocal *o)
+{
+    s16 id;
+
+    _func_00211E80(o);
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
-    temp_5 = *(s32 *)(((*(s16 *)((u8 *)(arg0) + (0x42))) * 2) + (*(s32 *)((u8 *)(arg0) + (0x20))));
-    if (temp_5 == 0x30FF) {
-        _m2c_func_002123B8_func_00212288(0xF, _m2c_func_002123B8_D_00324358, 0xB4);
-        _m2c_func_002123B8_func_00212288(0x10, _m2c_func_002123B8_D_00324358, _m2c_func_002123B8_D_00324360 + 0xB4);
-        _m2c_func_002123B8_func_00212288(0x11, _m2c_func_002123B8_D_00324358, (_m2c_func_002123B8_D_00324360 * 2) + 0xB4);
+    id = o->items[o->cursor];
+    if (id == 0x30FF) {
+        func_00212288(0xF, D_00324358, 0xB4);
+        func_00212288(0x10, D_00324358, D_00324360 + 0xB4);
+        func_00212288(0x11, D_00324358, D_00324360 * 2 + 0xB4);
     } else {
-        _m2c_func_002123B8_func_00212288(temp_5, _m2c_func_002123B8_D_00324358, (_m2c_func_002123B8_D_00324360 * 2) + 0xB4);
+        func_00212288(id, D_00324358, D_00324360 * 2 + 0xB4);
     }
-    temp_7 = (s16) ((*(s16 *)((u8 *)(arg0) + (0x38))));
-    temp_2 = (*(s16 *)((u8 *)(arg0) + (0x42)));
-    rem = temp_2 % temp_7;
-    h40 = (*(s16 *)((u8 *)(arg0) + (0x40)));
-    h70 = (*(s16 *)((u8 *)(arg0) + (0x70)));
-    h72 = (*(s16 *)((u8 *)(arg0) + (0x72)));
-    func_0021F448(0, (s16) (h70 + (rem * ((*(s16 *)((u8 *)(arg0) + (0x62))) + 0x10))), (s16) (h72 + (((temp_2 - h40) / temp_7) * 0x14)));
+    {
+        /* DEBT(REG): cols/top pinned to a3/a2 to reproduce the original allocation */
+        register s32 cols __asm__("$7") = o->cols;
+        s16 cursor = o->cursor;
+        s32 col = cursor % cols;
+        register s32 top __asm__("$6") = o->top;
+        s32 x = o->area[0];
+        s32 y = o->area[1];
+
+        _func_0021F448(0, x + col * (o->colWidth + 0x10), y + (cursor - top) / cols * 0x14);
+    }
     return 0;
 }
 
@@ -1045,9 +1036,9 @@ int func_002124F8(void)
     return 1;
 }
 
-int func_00212530(void)
+int func_00212530(void *work)
 {
-    _TOBtlGetStdPad();
+    _TOBtlGetStdPad(work);
     return 1;
 }
 
@@ -1062,28 +1053,27 @@ int func_00212570(void)
     return 0;
 }
 
-void _m2c_func_00212578_TOBtlDrawWeaponAbilityWindow(s16, s32, s32) __asm__("TOBtlDrawWeaponAbilityWindow");
-void _m2c_func_00212578_func_00211E80() __asm__("func_00211E80");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-s32 func_00212578(void *arg0) {
-    s16 temp_2;
-    s16 temp_2_2;
-    register s32 temp_7 __asm__("$7");
-    s32 rem;
-    register s32 h40 __asm__("$6");
-    s32 h70;
-    s32 h72;
-    _m2c_func_00212578_func_00211E80();
-    temp_7 = (s16) ((*(s16 *)((u8 *)(arg0) + (0x38))));
-    temp_2 = (*(s16 *)((u8 *)(arg0) + (0x42)));
-    rem = temp_2 % temp_7;
-    h40 = (*(s16 *)((u8 *)(arg0) + (0x40)));
-    h70 = (*(s16 *)((u8 *)(arg0) + (0x70)));
-    h72 = (*(s16 *)((u8 *)(arg0) + (0x72)));
-    func_0021F448(0, (s16) (h70 + (rem * ((*(s16 *)((u8 *)(arg0) + (0x62))) + 0x10))), (s16) (h72 + (((temp_2 - h40) / temp_7) * 0x14)));
-    temp_2_2 = *(s32 *)(((*(s16 *)((u8 *)(arg0) + (0x42))) * 2) + (*(s32 *)((u8 *)(arg0) + (0x20))));
-    if (temp_2_2 != 0xFF) {
-        _m2c_func_00212578_TOBtlDrawWeaponAbilityWindow(temp_2_2, (*(s16 *)((u8 *)(arg0) + (0x6C))) + 0x14, 0x16D);
+void TOBtlDrawWeaponAbilityWindow(int id, int x, int y);
+
+s32 func_00212578(MenuListLocal *o)
+{
+    s16 id;
+
+    _func_00211E80(o);
+    {
+        /* DEBT(REG): cols/top pinned to a3/a2 to reproduce the original allocation */
+        register s32 cols __asm__("$7") = o->cols;
+        s16 cursor = o->cursor;
+        s32 col = cursor % cols;
+        register s32 top __asm__("$6") = o->top;
+        s32 x = o->area[0];
+        s32 y = o->area[1];
+
+        _func_0021F448(0, x + col * (o->colWidth + 0x10), y + (cursor - top) / cols * 0x14);
+    }
+    id = o->items[o->cursor];
+    if (id != 0xFF) {
+        TOBtlDrawWeaponAbilityWindow(id, o->frame[2] + 0x14, 0x16D);
     }
     return 0;
 }
@@ -1100,9 +1090,9 @@ int func_00212640(void)
     return 1;
 }
 
-int func_00212678(void)
+int func_00212678(void *work)
 {
-    _TOGetPadStatusPrepare();
+    _TOGetPadStatusPrepare(work);
     return 1;
 }
 
@@ -1183,8 +1173,9 @@ typedef struct {
 
 extern Pow10Tbl D_00570C98;
 
-int func_00212970(MenuListLocal *o)
+int func_00212970(void *work)
 {
+    MenuListLocal *o = work;
     Pow10Tbl pow10 = D_00570C98;
     u16 pad = D_003238E6;
 

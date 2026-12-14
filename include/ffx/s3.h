@@ -4,7 +4,6 @@
 #include "ffx/q4.h"
 
 extern OfsTbl D_00662580;
-int func_001C0040(int a);
 int MsImportantName(int a);
 void MsSetDamageMotion(int id, int v, int z);
 int func_001CF458();

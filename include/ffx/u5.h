@@ -92,6 +92,8 @@ void func_002FAEF8(SifRpcPkt *pkt);
 SifRpcPkt *func_002FAF18(SifRpcState *rd);
 SifRpcPkt *func_002FAF48(SifRpcState *rd, int idx);
 int func_002FAA30(u32 cid, void *pkt, int size, void *src, void *dst, int dsize);
+int func_002FAA70(u32 cid, void *pkt, int size, void *src, void *dst, int dsize);
+void func_002FA838(void);
 void func_002FB9E0(SifServeData *sd);
 SifServeData *func_002FB988(SifQueueData *qd);
 
@@ -206,7 +208,7 @@ void func_002F8270(s32 tid, s32 prio);      /* ChangeThreadPriority, also in q0.
 /* ---- event resource slots (c_298D80) ---- */
 void func_00120108(char *fmt, ...); /* debug print, also in t6.h */
 void func_00297520(int id);
-int func_001730F0(Chr *key);
+int func_001730F0(void);
 int func_00298330(int id, int v);
 extern int D_00373568[0x12];
 extern char D_005751B0[];

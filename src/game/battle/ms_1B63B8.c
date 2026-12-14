@@ -411,7 +411,6 @@ int func_001B6FD8(u8 id, int v) {
 void *MsGetScreenMatrix(void);
 void func_001AC188(void *dst, void *a, void *b);
 float func_001AC458(void *dst, void *mat, void *src, int flag);
-float MsGetDirMode(int id, BtlChr *c, void *pos, int d, void *e, void *f);
 float MsGetChrGround(int id);
 
 int func_001B7028(int id) {

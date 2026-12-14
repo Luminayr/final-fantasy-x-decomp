@@ -1,53 +1,42 @@
 /* tu_082 0x14c3a8-0x14ce18: low; ~Atel (config/tu_map.tsv) */
-#define func_0014C3A8 _hdr_func_0014C3A8
 #include "common.h"
 #include "ffx/g0.h"
 #include "ffx/q2.h"
 #include "ffx/r1.h"
 #include "ffx/s1.h"
 #include "ffx/u0.h"
-#undef func_0014C3A8
 
-s32 _m2c_func_0014C3A8_MsBattleCheck(s32) __asm__("MsBattleCheck");
-extern s32 _m2c_func_0014C3A8_D_0058F7E8 __asm__("D_0058F7E8");
-extern s32 _m2c_func_0014C3A8_D_0058F7F4 __asm__("D_0058F7F4");
-extern s32 _m2c_func_0014C3A8_IsAtelTextureLoaded __asm__("IsAtelTextureLoaded");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+typedef struct AtelTexFrame { u8 pad0[2]; s16 duration; s8 flags; u8 pad5[3]; } AtelTexFrame; /* DEBT(NAME) */
+typedef struct AtelTexAnim { u8 pad0[4]; s16 count; } AtelTexAnim; /* DEBT(NAME): header of the frame table at Ent1C.w14 */
+
 void func_0014C3A8(void) {
-    s32 *var_16;
-    s32 var_3;
-    s32 var_4;
-    s32 var_7;
-    u16 temp_4;
-    register void *temp_5 __asm__("$5");
-    void *temp_6;
+    Ent1C *e = IsAtelTextureLoaded;
+    AtelTexAnim *anim;
+    AtelTexFrame *f;
+    int i;
+    int frame;
+    int t;
 
-    var_16 = &_m2c_func_0014C3A8_IsAtelTextureLoaded;
-    if (_m2c_func_0014C3A8_D_0058F7E8 != 0) {
-        if ((_m2c_func_0014C3A8_MsBattleCheck(_m2c_func_0014C3A8_D_0058F7E8) == 0) && (_m2c_func_0014C3A8_D_0058F7F4 != 0)) {
-            var_7 = 0x7F;
-            do {
-                if ((*(u8 *)((u8 *)(var_16) + (0))) != 0) {
-                    temp_4 = (*(u16 *)((u8 *)(var_16) + (0xC)));
-                    temp_5 = (*(void **)((u8 *)(var_16) + (0x14)));
-                    temp_6 = temp_5 + ((temp_4 * 8) + 0x10);
-                    var_3 = (*(s32 *)((u8 *)(var_16) + (0x18))) + 0x100;
-                    if (var_3 >= (*(s16 *)((u8 *)(temp_6) + (2)))) {
-                        var_4 = temp_4 + 1;
-                        var_3 = 0;
-                        if (var_4 >= (*(s16 *)((u8 *)(temp_5) + (4)))) {
-                            var_4 = 0;
-                            if (!((*(s8 *)((u8 *)(temp_6) + (4))) & 0x80)) {
-                                (*(u8 *)((u8 *)(var_16) + (0))) = 0U;
-                            }
+    if (D_0058F7E8 != 0 && MsBattleCheck() == 0 && D_0058F7F4 != 0) {
+        for (i = 0x7F; i >= 0; i--, e++) {
+            if (e->b0 != 0) {
+                frame = e->hC;
+                anim = (AtelTexAnim *)e->w14;
+                f = (AtelTexFrame *)((u8 *)anim + (frame * 8 + 0x10)); /* DEBT(CAST): frame table after the 0x10-byte header */
+                t = e->w18 + 0x100;
+                if (t >= f->duration) {
+                    frame++;
+                    t = 0;
+                    if (frame >= anim->count) {
+                        frame = 0;
+                        if (!(f->flags & 0x80)) {
+                            e->b0 = 0;
                         }
-                        (*(u16 *)((u8 *)(var_16) + (0xC))) = (u16) var_4;
                     }
-                    (*(s32 *)((u8 *)(var_16) + (0x18))) = var_3;
+                    e->hC = frame;
                 }
-                var_7 -= 1;
-                var_16 = (s32 *)((u8 *)var_16 + (0x1C));
-            } while (var_7 >= 0);
+                e->w18 = t;
+            }
         }
     }
 }
@@ -370,44 +359,24 @@ void func_0014CB88(void)
     func_0014CB20();
 }
 
-extern s32 _m2c_func_0014CB90_D_0030BA90 __asm__("D_0030BA90");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0014CB90(u32 arg0, s8 *arg1, s32 arg2) {
-    register s32 var_7 __asm__("$7");
-    s8 *var_5;
-    s8 *var_8;
-    u32 *var_10;
-    u32 *var_9;
-    u32 var_3;
-    u32 var_4;
+extern u32 D_0030BA90[];
 
-    var_4 = arg0;
-    var_5 = arg1;
-    var_10 = (u32 *)&_m2c_func_0014CB90_D_0030BA90;
-    __asm__ volatile("" : "+r"(var_10));
-    var_3 = _m2c_func_0014CB90_D_0030BA90;
-    if (var_3 != 0) {
-        var_10 += 1;
-        do {
-            var_7 = 0;
-            if (var_4 >= var_3) {
-                var_9 = ((u32 *)((u8 *)var_10 + (4)));
-                var_8 = var_5 + 1;
-                do {
-                    var_4 -= var_3;
-                    var_7 += 1;
-                } while (var_4 >= var_3);
-            } else {
-                var_9 = ((u32 *)((u8 *)var_10 + (4)));
-                var_8 = var_5 + 1;
-            }
-            *var_5 = var_7 + arg2;
-            var_5 = var_8;
-            var_3 = *var_10;
-            var_10 = var_9;
-        } while (var_3 != 0);
+void func_0014CB90(u32 val, char *dst, int base_char)
+{
+    u32 *tbl = D_0030BA90;
+    u32 d = *tbl++;
+
+    while (d != 0) {
+        register s32 digit __asm__("$7") = 0; /* DEBT(REG): digit counter stays in a3 */
+
+        while (val >= d) {
+            val -= d;
+            digit++;
+        }
+        *dst++ = digit + base_char;
+        d = *tbl++;
     }
-    *var_5 = 0;
+    *dst = 0;
 }
 
 extern u32 D_0030BAC0[];

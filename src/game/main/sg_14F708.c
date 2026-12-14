@@ -207,7 +207,7 @@ int func_0014FD58(Actor *a, void *op, ScriptCtx *ctx)
     f2 = AtelPopStackFloat(a, ctx);
     f3 = AtelPopStackFloat(a, ctx);
     f4 = AtelPopStackFloat(a, ctx);
-    Sg_PLightDefine(f4, f3, f2, f1, AtelPopStackInteger(a, ctx), v4, v3, v2, v1);
+    Sg_PLightDefine(AtelPopStackInteger(a, ctx), f4, f3, f2, f1, v4, v3, v2, v1);
     return 0;
 }
 

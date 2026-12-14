@@ -1,7 +1,6 @@
 /* tu_250 0x224930-0x226bf0: low; ~Tk (config/tu_map.tsv) */
 #define func_00225E88 _hdr_func_00225E88
 #define func_00225920 _hdr_func_00225920
-#define func_002423F0 _hdr_func_002423F0
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
@@ -10,11 +9,9 @@
 #include "ffx/v5.h"
 #include "ffx/g3.h"
 #include "ffx/u4.h"
-#undef func_002423F0
+#include "ffx/menu_draw.h"
 #undef func_00225920
 #undef func_00225E88
-
-void func_002423F0(void);
 
 s32 func_00224930(void)
 {
@@ -70,7 +67,6 @@ typedef struct CmdPair {
 } CmdPair;
 
 extern u8 D_0036F1D8[];
-u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count);
 u16 *MsSaveItemTypeBuffer(s32 *count);
 u8 *MsSaveItemNumBuffer(s32 *count);
 int TkMenuSummonEnableMask(void);
@@ -668,21 +664,16 @@ int func_00225800(int x, int y, int w, int h) /* DEBT(TYPE): declared int in fun
 
 void func_00225908(void) { func_00225800(0, 0, 0x1FF, 0x19F); }
 
-CmdRec *_m2c_func_00225920_func_00220830() __asm__("func_00220830");
-s32 _m2c_func_00225920_func_00220838() __asm__("func_00220838");
-/* DEBT(CAST) */
-void func_00225920(void) {
-    CmdRec *temp_16;
-    s32 temp_2;
-    s32 temp_2_2;
+void func_00225920(void)
+{
+    u32 base = func_00220830();
+    s32 size = func_00220838();
+    s32 half = size / 128 << 6; /* second half of the double-buffered command area */
 
-    temp_16 = _m2c_func_00225920_func_00220830();
-    temp_2 = _m2c_func_00225920_func_00220838();
-    temp_2_2 = ((s32)temp_2 / 128) << 6;
-    if (D_00693850 == temp_16) {
-        D_0069384C = (CmdRec *)((u8 *)temp_16 + temp_2_2);
+    if (D_00693850 == (CmdRec *)base) {
+        D_0069384C = (CmdRec *)(base + half);
     } else {
-        D_0069384C = temp_16;
+        D_0069384C = (CmdRec *)base;
     }
     D_003257E8[0] = 0x80;
     D_003257F0[0] = 0x80;
@@ -858,27 +849,24 @@ void func_00225E70(int a0) {
     }
 }
 
-CmdRec *_m2c_func_00225E88_func_00200870(CmdRec *, s32, s32, s32, s32, s32, s32, s32) __asm__("func_00200870");
-/* DEBT(CAST) */
-void func_00225E88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    CmdRec *temp_16;
-    CmdRec *temp_2;
-    CmdRec *temp_2_2;
-    s32 temp_3;
+void *func_00200870(void *pkt, int x, int y, int w, int h, int pos, int page, int total);
 
-    if (arg5 < arg6) {
-        temp_16 = D_0069384C;
-        temp_2 = ((CmdRec *)((u8 *)temp_16 + (0x10)));
-        D_0069384C = temp_2;
-        temp_2_2 = _m2c_func_00225E88_func_00200870(temp_2, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
-        D_0069384C = temp_2_2;
-        temp_3 = ((u32) ((((s32)((u8 *)temp_2_2 - (u8 *)temp_16))) + 0xF) >> 4) - 1;
-        temp_16->b2 = 0;
-        temp_16->w0 = temp_3;
-        temp_16->wC = temp_3 | 0x50000000;
-        temp_16->w4 = 0;
-        temp_16->w8 = 0;
-        temp_16->b3 = 0x10;
+void func_00225E88(int x, int y, int w, int h, int top, int visible, int count)
+{
+    CmdRec *tag;
+    u32 n;
+
+    if (visible < count) {
+        tag = D_0069384C;
+        D_0069384C = tag + 1;
+        D_0069384C = func_00200870(tag + 1, x, y, w, h, top, visible, count);
+        n = (((u32)((u8 *)D_0069384C - (u8 *)tag) + 15) >> 4) - 1;
+        tag->b2 = 0;
+        tag->w0 = n;
+        tag->wC = n | 0x50000000;
+        tag->w4 = 0;
+        tag->w8 = 0;
+        tag->b3 = 0x10;
     }
 }
 
@@ -930,7 +918,7 @@ void func_00226100(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00201250(p + 1, c, a, b, d);
+    D_0069384C = func_00201250(p + 1, c, a, b, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -946,7 +934,7 @@ void func_00226188(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00201410(p + 1, c, a, b, d);
+    D_0069384C = func_00201410(p + 1, c, a, b, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -962,7 +950,7 @@ void func_00226210(int a, int b, int c)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_00201A68(p + 1, c, a, b);
+    D_0069384C = func_00201A68(p + 1, c, a, b);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -996,7 +984,7 @@ void func_00226350(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4260(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4260(p + 1, (void *)c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1012,7 +1000,7 @@ void func_00226400(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4350(p + 1, 0, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4350(p + 1, 0, (void *)c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1033,7 +1021,7 @@ void func_002264F8(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F5918(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F5918(p + 1, c, a, b, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1050,7 +1038,7 @@ void func_002265A8(int x, int y, u8 *text, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F5918(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F5918(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1167,7 +1155,7 @@ void func_00226A40(int a, int b, int c, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)TOAdpMenuIconWeaponName2(p + 1, a, b, c, d);
+    D_0069384C = TOAdpMenuIconWeaponName2(p + 1, (struct R4Item *)a, b, c, d);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;
@@ -1188,7 +1176,7 @@ void func_00226B10(int x, int y, u8 *text, int d)
     u32 n;
 
     D_0069384C = p + 1;
-    D_0069384C = (CmdRec *)func_001F4260(p + 1, (int)text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
+    D_0069384C = func_001F4260(p + 1, text, x - w, y, d, D_003257E8[0], D_003257F0[0], D_003257F8[0], D_00325800[0]);
     n = ((u32)((u8 *)D_0069384C - (u8 *)p) + 15) >> 4;
     p->b3 = 0x10;
     p->b2 = 0;

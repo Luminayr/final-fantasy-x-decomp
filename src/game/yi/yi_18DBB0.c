@@ -26,7 +26,7 @@ int func_0018DC80(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-int func_0018DCA8(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018DCA8(Actor *a, void *op, ScriptCtx *ctx) {
     return func_0019C6E0();
 }
 

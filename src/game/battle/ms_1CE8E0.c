@@ -226,7 +226,7 @@ u32 MsEtEffectEncount(int a, u32 v) {
     return r;
 }
 
-u32 func_001CF0C0(int id) {
+u32 func_001CF0C0(int id, int unused) {
     BtlChr *c = MsGetChr(id);
     u32 r = MsGetEffID(c->fADE, 0xC, id);
     c->fADE++;
@@ -343,7 +343,7 @@ int MsStatusEffectClear(int id) {
     return n;
 }
 
-int func_001CF458(int a, int b, int c) {
+int func_001CF458(int a, int b, int c, int unused) {
     if (func_001CF6F8(a, b, 8, c, 1) != 0) {
         MsGetChr(a)->fAD3++;
         return 1;

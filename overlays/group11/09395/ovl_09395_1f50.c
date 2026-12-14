@@ -28,7 +28,7 @@ extern float D_01B011D0[], D_01B011E0[];
 extern void func_002DD0B0(void *, void *);
 extern void func_01B015D0(float *, float *, float *, int);
 extern void op_spline_xyz_table(float *, float *, int);
-extern void op_spline_xyz(float *, float *, float *, int, float);
+extern void op_spline_xyz(float *, float, float *, float *, int);
 extern int op_oef2_se_3d_on(void *, void *, int);
 
 typedef struct {
@@ -165,7 +165,7 @@ int func_01B01F50(PppObj *obj)
             coefficients = curve;
             *(float *)((u8 *)D_01B011E0 + scalar_offset) = step;
             __asm__("" : "+r"(output));
-            op_spline_xyz(output, point_data, coefficients, 4, value);
+            op_spline_xyz(output, value, point_data, coefficients, 4);
         }
         {
             EffectResources *page;

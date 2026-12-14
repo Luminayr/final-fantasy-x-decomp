@@ -293,12 +293,12 @@ void func_0018D2B0(Actor *a, void *op, ScriptCtx *ctx);
 void func_0019BBA0(int v);
 int func_0019C280(int idx);
 void func_0019C580(float a, float b);
-int func_0019C5C0(void);
-int func_0019C5F8(void);
+float func_0019C5C0(void);
+float func_0019C5F8(void);
 void func_0019C630(int idx, float f, int a, int b, int c);
 void func_0019C678(void);
 void func_0019C6A8(float f);
-int func_0019C6E0(void);
+float func_0019C6E0(void);
 void func_0019C718(int idx, float a, int b, float c);
 void func_0019C758(void);
 void func_0019C7C8(void);
@@ -381,7 +381,6 @@ typedef struct R2MoveOut {
     u8 pad_3C[0x30];
     float dy;
 } R2MoveOut;
-void func_001AC750(float *pos, int w, float x, float y, float z);
 void func_001A8518(Unk317120Rec *rec, R2Area *area);
 /* ---- end fork D ---- */
 

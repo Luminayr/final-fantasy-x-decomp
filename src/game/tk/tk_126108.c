@@ -35,12 +35,12 @@ s32 func_001261B0(Actor *a, s32 unused, ScriptCtx *ctx)
     return func_002D48F8(AtelPopStackFloat(a, ctx));
 }
 
-s32 func_001261D8(Actor *a, s32 unused, ScriptCtx *ctx)
+float func_001261D8(Actor *a, s32 unused, ScriptCtx *ctx)
 {
     return func_002D4968(AtelPopStackInteger(a, ctx));
 }
 
-s32 func_00126200(Actor *a, s32 unused, ScriptCtx *ctx)
+float func_00126200(Actor *a, s32 unused, ScriptCtx *ctx)
 {
     return func_002D49A8(AtelPopStackInteger(a, ctx));
 }
@@ -93,7 +93,7 @@ float func_00126380(Actor *a, void *op, ScriptCtx *ctx) {
     return func_002D4258(AtelPopStackFloat(a, ctx));
 }
 
-s32 func_001263A8(Actor *a, s32 unused, ScriptCtx *ctx)
+float func_001263A8(Actor *a, s32 unused, ScriptCtx *ctx)
 {
     return func_002E8370(AtelPopStackFloat(a, ctx));
 }
@@ -101,7 +101,7 @@ s32 func_001263A8(Actor *a, s32 unused, ScriptCtx *ctx)
 float func_001263D0(Actor *a, void *op, ScriptCtx *ctx) {
     float x = AtelPopStackFloat(a, ctx);
 
-    return ((float (*)(float, float))func_002E94A0)(AtelPopStackFloat(a, ctx), x); /* DEBT(CAST): atan2-like (y, x) */
+    return func_002E94A0(AtelPopStackFloat(a, ctx), x);
 }
 
 float func_00126428(Actor *a, void *op, ScriptCtx *ctx)

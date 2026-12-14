@@ -8,17 +8,31 @@
 #include "ffx/u5.h"
 #undef func_002FAE28
 
+typedef struct {
+    u32 size;
+    void *dest;
+    s32 cid;
+    u32 opt;
+    u32 rec_id;
+    void *pkt_addr;
+    s32 rpc_id;
+    void *client;
+    void *src;
+    void *dst;
+    s32 rsize;
+} SifOtherDataPkt;
+
 extern int D_00568DF0;
 extern u8 D_00792540[];
 extern u8 D_00792D40[];
 extern u8 D_00793540[];
 void func_002F87E0(u32, int);
 void func_002FAF88(SifRpcPkt *pkt);
-void func_002FB040(void *arg0, SifRpcState *arg1);
+void func_002FB040(SifOtherDataPkt *req, SifRpcState *rd);
 void func_002FB248(SifRpcPkt *pkt, SifRpcState *rd);
 void func_002FB438(SifRpcPkt *pkt);
 
-void func_002FAC88(void) {
+void func_002FAC88(int unused) {
     func_00300280();
     if (D_00568DF0 != 0) {
         func_003002C8();
@@ -53,11 +67,9 @@ void func_002FAC88(void) {
     func_002F87E0(0x80000002, 1);
 }
 
-void _m2c_func_002FAE28_func_002FA838() __asm__("func_002FA838");
-extern s32 _m2c_func_002FAE28_D_00568DF0 __asm__("D_00568DF0");
 void func_002FAE28(void) {
-    _m2c_func_002FAE28_func_002FA838();
-    _m2c_func_002FAE28_D_00568DF0 = 0;
+    func_002FA838();
+    D_00568DF0 = 0;
 }
 
 SifRpcPkt *func_002FAE50(SifRpcState *rd) {
@@ -141,35 +153,17 @@ void func_002FAF88(SifRpcPkt *pkt) {
     cd->pkt = 0;
 }
 
-void _m2c_func_002FB040_func_002FAA70(s32, void *, s32, s32, s32, s32) __asm__("func_002FAA70");
-/* DEBT(CAST) */
-void func_002FB040(void *arg0, SifRpcState *arg1) {
-    SifRpcPkt *temp_2;
-    s32 a1;
-    s32 a0;
+/* DEBT(CAST): word views of both packets; typed field accesses reschedule the loads */
+void func_002FB040(SifOtherDataPkt *req, SifRpcState *rd) {
+    s32 *rend = (s32 *)func_002FAF18(rd);
+    s32 pkt_addr = ((s32 *)req)[5];
+    s32 client = ((s32 *)req)[7];
 
-    temp_2 = func_002FAF18(arg1);
-    a1 = (*(s32 *)((u8 *)(arg0) + (0x14)));
-    a0 = (*(s32 *)((u8 *)(arg0) + (0x1C)));
-    (*(s32 *)((u8 *)(temp_2) + (0x14))) = a1;
-    (*(s32 *)((u8 *)(temp_2) + (0x1C))) = a0;
-    (*(s32 *)((u8 *)(temp_2) + (0x20))) = 0x8000000C;
-    _m2c_func_002FB040_func_002FAA70(0x80000008, temp_2, 0x40, (*(s32 *)((u8 *)(arg0) + (0x20))), (*(s32 *)((u8 *)(arg0) + (0x24))), (*(s32 *)((u8 *)(arg0) + (0x28))));
+    rend[5] = pkt_addr;
+    rend[7] = client;
+    rend[8] = 0x8000000C;
+    func_002FAA70(0x80000008, rend, 0x40, (void *)((s32 *)req)[8], (void *)((s32 *)req)[9], ((s32 *)req)[10]);
 }
-
-typedef struct {
-    u32 size;
-    void *dest;
-    s32 cid;
-    u32 opt;
-    u32 rec_id;
-    void *pkt_addr;
-    s32 rpc_id;
-    void *client;
-    void *src;
-    void *dst;
-    s32 rsize;
-} SifOtherDataPkt;
 
 typedef struct {
     void *pkt;
@@ -264,7 +258,7 @@ void func_002FB248(SifRpcPkt *pkt, SifRpcState *rd) {
         r[10] = sd[2];
         r[11] = sd[5];
     }
-    _m2c_func_002FB040_func_002FAA70(0x80000008, r, 0x40, 0, 0, 0);
+    func_002FAA70(0x80000008, r, 0x40, 0, 0, 0);
 }
 
 int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {

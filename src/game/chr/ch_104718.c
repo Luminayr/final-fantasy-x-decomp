@@ -9,6 +9,8 @@
 #include "ffx/g0.h"
 #undef Ch_SetSysMotion
 
+ChrVmRec *func_00105A88(Chr *chr);
+
 void func_00104718(void)
 {
     HdlRec *prev = 0;
@@ -377,7 +379,7 @@ typedef struct SysMotNewTbl {
 } SysMotNewTbl;
 
 extern s8 D_003035A8[];
-int func_00117D38(Chr *chr, int a, int b);
+void func_00117D38(Chr *chr, int group, int index);
 
 typedef struct {
     s32 w0;

@@ -171,7 +171,6 @@ typedef struct CamProcEnt { u8 pad0[0x1C]; float f1C; float f20; } CamProcEnt;
 #define CPR(r) ((CamProcRec *)(r))
 extern void _cp_func_001AB838(void *s, float *out, float t) __asm__("func_001AB838");
 extern int _cp_MsCamSetBtl(u32 h, int mode, void *rec_p, void *area_p, void *other_rec_p, void *other_area_p) __asm__("MsCamSetBtl");
-extern void _cp_MsVectorRect2Polar(float *pos, int w, float *a, float *b, float *c) __asm__("MsVectorRect2Polar");
 extern void _cp_func_001ACAE8(float *a, float *b, float *c) __asm__("func_001ACAE8");
 extern int _cp_func_001D9ED0(void) __asm__("func_001D9ED0");
 extern void _cp_MsSpCameraProcess(float *a, float *b, void *cam) __asm__("MsSpCameraProcess");
@@ -319,14 +318,14 @@ void MsCameraProcess(void)
             st = ((CamProcArea *)area)->b01;
             if (rec->b1 == c1) {
                 if (st == 0) {
-                    _cp_MsVectorRect2Polar(rec->v50, rec->w8C, &rec->v60[0], &rec->v60[1], &rec->v60[2]);
+                    MsVectorRect2Polar(rec->v50, rec->origin, &rec->v60[0], &rec->v60[1], &rec->v60[2]);
                 }
                 n = MsCameraMoveCalc(CPR(rec)->b4, &rec->v60[0], &rec->fade[0], rec->v80[0]);
                 n += MsCameraMoveCalc(CPR(rec)->b5, &rec->v60[1], &rec->fade[1], rec->v80[1]);
                 n += MsCameraMoveCalc(0, &rec->v60[2], &rec->fade[2], rec->v80[2]);
             } else {
                 if (st == c1) {
-                    func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                    func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
                 }
                 n = MsCameraMoveCalc(0, &rec->v50[0], &rec->fade[0], rec->v70[0]);
                 n += MsCameraMoveCalc(0, &rec->v50[1], &rec->fade[1], rec->v70[1]);
@@ -336,7 +335,7 @@ void MsCameraProcess(void)
                 st = rec->b1;
             }
             if (st == c1) {
-                func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
             }
             if (CPR(rec)->b3 != 0) {
                 _cp_func_001A9A90(rec);
@@ -472,35 +471,23 @@ int MsCameraMoveCalc(int is_ang, float *cur, R2Fade *fade, float start)
     return 0;
 }
 
-extern s32 _m2c_func_001A65E0_D_00314840 __asm__("D_00314840");
-/* DEBT(CAST) */
-s32 func_001A65E0(s32 arg0) {
-    s32 t_v0;
-    s32 t_v1;
-    s32 temp_5;
-    s32 var_6;
-    s32 var_7;
-    s32 var_8;
-    void *var_4;
+s32 func_001A65E0(s32 id) {
+    s32 best = 0;
+    s32 max = 0;
+    s32 i = id & 0xFF;
+    s32 k;
 
-    var_8 = 0;
-    var_7 = 0;
-    var_6 = 0;
-    var_4 = ((arg0 & 0xFF) * 0xDA0) + ((u8 *)&_m2c_func_001A65E0_D_00314840);
-    do {
-        t_v0 = (*(s32 *)((u8 *)(var_4) + (0xC70)));
-        t_v1 = (*(s8 *)((u8 *)(var_4) + (0xC76)));
-        t_v0 &= 0xFF0000;
-        temp_5 = t_v0 >> 0x10;
-        temp_5 += t_v1;
-        if ((var_7 < temp_5) && ((*(s8 *)((u8 *)(var_4) + (0xC74))) == 0) && ((*(s8 *)((u8 *)(var_4) + (0xC75))) == 0)) {
-            var_7 = temp_5;
-            var_8 = var_6;
+    for (k = 0; k < 4; k++) {
+        s32 prio = (D_00314840[i].slot[k].id & 0xFF0000) >> 16;
+
+        prio += D_00314840[i].slot[k].b6;
+
+        if (max < prio && D_00314840[i].slot[k].flag == 0 && D_00314840[i].slot[k].b5 == 0) {
+            max = prio;
+            best = k;
         }
-        var_6 += 1;
-        var_4 += 8;
-    } while (var_6 < 4);
-    return var_8;
+    }
+    return best;
 }
 
 u32 func_001A6660(u32 a) {
@@ -757,7 +744,7 @@ void func_001A6E90(int h, int which, float x, float y, float z) {
 
 void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other);
 
-void func_001A6FA0(int h, int which, float x, float y, float z)
+void func_001A6FA0(int h, int which, float x, float y, float z, float unused)
 {
     Unk317120Rec *rec;
     R2Area *area;
@@ -795,7 +782,7 @@ void func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other)
     for (i = 0; i < 2; i++) {
         if (ids[i] != 0xFFFF) {
             n++;
-            sum += S2_func_0013B7B8(ids[i]);
+            sum += func_0013B7B8(ids[i]);
         }
     }
     if (n > 0) {
@@ -838,6 +825,7 @@ void MsCameraSetSpline(s32 h, s32 which, s32 var, float x, float y, s32 n)
 }
 
 void MsCameraSetRoll(s32 arg0, float fparg0);
+/* DEBT(TYPE): the original calls pass the spline parameter unprototyped (promoted to double) */
 int _m2c_func_002D5448_d() __asm__("func_002D5448");
 int _m2c_func_002D5450_d() __asm__("func_002D5450");
 int _m2c_TkMtCalcSpline_d() __asm__("TkMtCalcSpline");
@@ -914,17 +902,14 @@ void func_001A7530(int h, int which, R2AreaObj *var, int n) {
     }
 }
 
-void _m2c_func_002D5448() __asm__("func_002D5448");
-void _m2c_TkMtCalcSpline() __asm__("TkMtCalcSpline");
-
 void func_001A7648(int id, int which, Unk317120Rec *rec, R2Area *area, R2Area *area2) {
     float pos[4];
     int c = *(s8 *)&area->b1C;
 
     if ((c & 3) == 3) {
-        _m2c_func_002D5448(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area2->f24);
+        _m2c_func_002D5448_d(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area2->f24);
     } else {
-        _m2c_TkMtCalcSpline(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area2->f24);
+        _m2c_TkMtCalcSpline_d(pos, ((S2EntObj *)area->obj)->sub, ((S2EntObj *)area->obj)->flags, area2->f24);
     }
     MMI_COPY_LQ_T0(rec->v50, pos);
     MMI_COPY_SQ_T0(rec->v50);
@@ -942,7 +927,7 @@ void func_001A76E0(int h, int which, float x, float y, float z)
         area = &rec->area[(h & 0xFF00) >> 8];
         area->b07 = 0;
         if (area->b00 == 0) {
-            MsVectorRect2Polar(rec->v50, rec->w8C, &area->v40[0], &area->v40[1], &area->v40[2]);
+            MsVectorRect2Polar(rec->v50, rec->origin, &area->v40[0], &area->v40[1], &area->v40[2]);
         }
         area->b00 = 1;
         area->b02 = 7;
@@ -1085,7 +1070,7 @@ void func_001A7D28(Unk317120Rec *rec, R2Area *area) {
     float dummy;
     float r;
 
-    MsVectorRect2Polar(area->v30, (void *)rec->w8C, (int)&rec->v60[0], (int)&dummy, (int)&r);
+    MsVectorRect2Polar(area->v30, rec->origin, &rec->v60[0], &dummy, &r);
     rec->v60[1] = area->v40[1];
     if (area->v50[1] != 0.0) {
         rec->v60[1] += r / area->v50[1];
@@ -1136,7 +1121,7 @@ void func_001A7E00(int h, int which, int mode, float f0, float f1, float f2, flo
 void func_001A7F88(Unk317120Rec *rec, R2Area *area) {
     float r;
 
-    MsVectorRect2Polar(area->v30, (void *)rec->w8C, (int)&rec->v60[0], (int)&rec->v60[1], (int)&r);
+    MsVectorRect2Polar(area->v30, rec->origin, &rec->v60[0], &rec->v60[1], &r);
     if (area->v50[1] != 0.0) {
         rec->v60[1] += r / area->v50[1];
     }
@@ -1151,7 +1136,7 @@ void func_001A8058(Unk317120Rec *rec, R2Area *area) {
     float r;
     float z;
 
-    MsVectorRect2Polar(area->v30, (void *)rec->w8C, (int)&rec->v60[0], (int)&rec->v60[1], (int)&r);
+    MsVectorRect2Polar(area->v30, rec->origin, &rec->v60[0], &rec->v60[1], &r);
     if (area->v50[1] != 0.0) {
         rec->v60[1] += r / area->v50[1];
     }
@@ -1163,60 +1148,42 @@ void func_001A8058(Unk317120Rec *rec, R2Area *area) {
     *(int *)rec->pad6C = 0;
 }
 
-s32 _m2c_MsCameraSetRoll_MsCameraIDcheck() __asm__("MsCameraIDcheck");
-void _m2c_MsCameraSetRoll_MsSetCheckChange(s32, s32, s32, s32) __asm__("MsSetCheckChange");
-s32 _m2c_MsCameraSetRoll_func_001A6738(s32, void *, void *) __asm__("func_001A6738");
-extern s32 _m2c_MsCameraSetRoll_D_00314840 __asm__("D_00314840");
-/* DEBT(CAST) */
-void MsCameraSetRoll(s32 arg0, float fparg0) {
-    s32 temp_2;
-    s32 temp_3;
-    s32 temp_6;
-    void *temp_17;
-    void *temp_5;
-    void *temp_6_2;
+void MsCameraSetRoll(s32 h, float v) {
+    Unk314840 *p;
+    R2Area *area;
+    struct Unk314840Ent *e;
+    s32 cur;
 
-    if (_m2c_MsCameraSetRoll_MsCameraIDcheck() != 0) {
-        temp_6 = (arg0 & 0xFF) * 0xDA0;
-        temp_3 = (s32) (arg0 & 0xFF00) >> 8;
-        temp_17 = temp_6 + ((u8 *)&_m2c_MsCameraSetRoll_D_00314840);
-        temp_6_2 = temp_6 + (((u8 *)&_m2c_MsCameraSetRoll_D_00314840) + 0x650);
-        temp_5 =((void *)((u8 *)((temp_3 * 0x130)) + (s32)temp_6_2));
-        (*(s8 *)((u8 *)(temp_5) + (0xC7))) = 0;
-        (*(float *)((u8 *)((((void *)((u8 *)((temp_3 * 0x30)) + (s32)temp_17)))) + (0xCC0))) = fparg0;
-        temp_2 = _m2c_MsCameraSetRoll_func_001A6738(arg0, temp_5, temp_6_2);
-        if (temp_2 == arg0) {
-            (*(float *)((u8 *)(temp_17) + (0xC9C))) = fparg0;
-            _m2c_MsCameraSetRoll_MsSetCheckChange(temp_2, 1, 0, 1);
+    if (MsCameraIDcheck(h) != 0) {
+        p = &D_00314840[h & 0xFF];
+        area = &D_00314840[h & 0xFF].rec[1].area[(h & 0xFF00) >> 8];
+        e = &p->eCC0[(h & 0xFF00) >> 8];
+        area->b07 = 0;
+        e->f0 = v;
+        cur = func_001A6738(h);
+        if (cur == h) {
+            p->fC9C = v;
+            MsSetCheckChange(cur, 1, 0, 1);
         }
     }
 }
 
-s32 _m2c_MsCameraSetScrDpt_MsCameraIDcheck() __asm__("MsCameraIDcheck");
-void _m2c_MsCameraSetScrDpt_MsSetCheckChange(s32, s32, s32, s32) __asm__("MsSetCheckChange");
-s32 _m2c_MsCameraSetScrDpt_func_001A6738(s32, void *, void *) __asm__("func_001A6738");
-extern s32 _m2c_MsCameraSetScrDpt_D_00314840 __asm__("D_00314840");
-/* DEBT(CAST) */
-void MsCameraSetScrDpt(s32 arg0, float fparg0) {
-    s32 temp_2;
-    s32 temp_3;
-    s32 temp_6;
-    void *temp_17;
-    void *temp_5;
-    void *temp_6_2;
+void MsCameraSetScrDpt(s32 h, float v) {
+    Unk314840 *p;
+    R2Area *area;
+    struct Unk314840Ent *e;
+    s32 cur;
 
-    if (_m2c_MsCameraSetScrDpt_MsCameraIDcheck() != 0) {
-        temp_6 = (arg0 & 0xFF) * 0xDA0;
-        temp_3 = (s32) (arg0 & 0xFF00) >> 8;
-        temp_17 = temp_6 + ((u8 *)&_m2c_MsCameraSetScrDpt_D_00314840);
-        temp_6_2 = temp_6 + (((u8 *)&_m2c_MsCameraSetScrDpt_D_00314840) + 0x650);
-        temp_5 =((void *)((u8 *)((temp_3 * 0x130)) + (s32)temp_6_2));
-        (*(s8 *)((u8 *)(temp_5) + (0xC7))) = 0;
-        (*(float *)((u8 *)((((void *)((u8 *)((temp_3 * 0x30)) + (s32)temp_17)))) + (0xCC8))) = fparg0;
-        temp_2 = _m2c_MsCameraSetScrDpt_func_001A6738(arg0, temp_5, temp_6_2);
-        if (temp_2 == arg0) {
-            (*(float *)((u8 *)(temp_17) + (0xCA8))) = fparg0;
-            _m2c_MsCameraSetScrDpt_MsSetCheckChange(temp_2, 1, 0, 2);
+    if (MsCameraIDcheck(h) != 0) {
+        p = &D_00314840[h & 0xFF];
+        area = &D_00314840[h & 0xFF].rec[1].area[(h & 0xFF00) >> 8];
+        e = &p->eCC0[(h & 0xFF00) >> 8];
+        area->b07 = 0;
+        e->f8 = v;
+        cur = func_001A6738(h);
+        if (cur == h) {
+            p->fCA8 = v;
+            MsSetCheckChange(cur, 1, 0, 2);
         }
     }
 }
@@ -1373,7 +1340,7 @@ void func_001A8850(int id, int which, int flags, R2AreaObj *obj, float y, float 
 }
 
 void func_001A89B0(Unk317120Rec *rec, R2Area *area) {
-    MsVectorRect2Polar(area->v30, rec->w8C, area->v40, 0, 0);
+    MsVectorRect2Polar(area->v30, rec->origin, area->v40, 0, 0);
     area->v40[0] += area->v50[0];
 }
 
@@ -1430,7 +1397,7 @@ void func_001A8B38(int a, int b, int ceil, float lo, float hi, float k) {
     }
 }
 
-void func_001A8C28(int a, int b, float f, R2AreaObj *obj, int type) {
+void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type) {
     R2Area *area;
     R2Limit *l;
 
@@ -1472,7 +1439,7 @@ void func_001A8DA0(int a, int b, int c) {
     }
 }
 
-void _m2c_spline_get_near_point_init(R2AreaObj *obj, float px, float py, float pz, int mode) __asm__("spline_get_near_point_init");
+float spline_get_near_point_init(R2AreaObj *obj, float x, float y, float z, int flag);
 float _m2c_spline_get_near_point(R2AreaObj *obj, float px, float py, float pz, float *x, float *y, float *z, int mode) __asm__("spline_get_near_point");
 int func_001A9040(Unk317120Rec *rec, R2Area *area);
 
@@ -1488,11 +1455,11 @@ int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
             int mode;
 
             if (area->b00 == 1) {
-                func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+                func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
             }
             area->b1D = 0;
             count++;
-            _m2c_spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
+            spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
             mode = 0;
             if (type != 4) {
                 mode = 1;
@@ -1505,14 +1472,14 @@ int func_001A8E28(int unused, Unk317120Rec *rec, R2Area *area) {
 
 int func_001A8F40(Unk317120Rec *rec, R2Area *dst_area, R2Area *area, int flag) {
     if (flag == 1) {
-        func_001AC750(rec->v50, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+        func_001AC750(rec->v50, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
     }
     dst_area->v30[0] = rec->v50[0];
     dst_area->v30[1] = rec->v50[1];
     dst_area->v30[2] = rec->v50[2];
     if (area->b1D != 0) {
         area->b1D = 0;
-        _m2c_spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
+        spline_get_near_point_init(area->obj, rec->v50[0], rec->v50[1], rec->v50[2], area->b1E);
     }
     if (area->nlim != 0 && area->b05 == 0) {
         if (func_001A9040(rec, area) != 0) {
@@ -1627,7 +1594,7 @@ void MsCameraSetStartPos(Unk314840 *cam, Unk317120Rec *rec, R2Area *area) {
             rec->v80[2] = rec->v60[2];
         }
         if (chg != 0) {
-            func_001AC750(rec->v70, rec->w8C, rec->v60[0], rec->v60[1], rec->v60[2]);
+            func_001AC750(rec->v70, rec->origin, rec->v60[0], rec->v60[1], rec->v60[2]);
         }
     } else {
         for (i = 0; i < 3; i++) {
@@ -1637,7 +1604,7 @@ void MsCameraSetStartPos(Unk314840 *cam, Unk317120Rec *rec, R2Area *area) {
             }
         }
         if (chg != 0) {
-            MsVectorRect2Polar(rec->v50, (void *)rec->w8C, (int)&rec->v80[0], (int)&rec->v80[1], (int)&rec->v80[2]);
+            MsVectorRect2Polar(rec->v50, rec->origin, &rec->v80[0], &rec->v80[1], &rec->v80[2]);
         }
     }
     if (cam != 0) {
@@ -1768,7 +1735,7 @@ void func_001A99D0(int id, int k, float a, float b, float c) {
         p->b3 = 1;
         p->f8 = b;
         p->fC = c;
-        func_001AC258(p->v40, p->v20, (float *)p->w8C, a);
+        func_001AC258(p->v40, p->v20, p->origin, a);
     }
 }
 
@@ -2000,8 +1967,8 @@ void func_001AA150(int a, int b) {
     }
 }
 
-void func_001AA198(int a, int b, int c) {
-    MsVectorRect2Polar(ms_camera_now->rec[0].v20, ms_camera_now->rec[1].v20, a, b, c);
+void func_001AA198(float *yaw, float *pitch, float *dist) {
+    MsVectorRect2Polar(ms_camera_now->rec[0].v20, ms_camera_now->rec[1].v20, yaw, pitch, dist);
 }
 
 void MsSetNormalUpVector(Vec4 *p) {
@@ -2056,30 +2023,18 @@ void MsEffectCameraInit(void) {
     D_0065FE20.f[1] = -1.0f;
 }
 
-extern float _m2c_func_001AA360_D_00317128 __asm__("D_00317128");
-extern float _m2c_func_001AA360_D_0065FDF0 __asm__("D_0065FDF0");
-extern u_long128 _m2c_func_001AA360_D_0065FE00 __asm__("D_0065FE00");
-extern u_long128 _m2c_func_001AA360_D_0065FE10 __asm__("D_0065FE10");
-extern s32 _m2c_func_001AA360_ms_effect_camera_flag __asm__("ms_effect_camera_flag");
-/* DEBT(FAKE) */
-void func_001AA360(u_long128 *arg0, u_long128 *arg1, float fparg0, float fparg1) {
-    register u_long128 t0 __asm__("$8");
-    u_long128 *p;
-    _m2c_func_001AA360_ms_effect_camera_flag = 1;
-    if (arg0 != 0) {
-        p = &_m2c_func_001AA360_D_0065FE10;
-        __asm__ volatile("" : "+r"(p));
-        t0 = *arg0;
-        *p = t0;
+void func_001AA360(u_long128 *pos, u_long128 *at, float a, float b) {
+    ms_effect_camera_flag = 1;
+    if (pos != 0) {
+        MMI_COPY_LQ_T0(&D_0065FE10, pos);
+        MMI_COPY_SQ_T0(&D_0065FE10);
     }
-    if (arg1 != 0) {
-        p = &_m2c_func_001AA360_D_0065FE00;
-        __asm__ volatile("" : "+r"(p));
-        t0 = *arg1;
-        *p = t0;
+    if (at != 0) {
+        MMI_COPY_LQ_T0(&D_0065FE00, at);
+        MMI_COPY_SQ_T0(&D_0065FE00);
     }
-    _m2c_func_001AA360_D_00317128 = fparg0;
-    _m2c_func_001AA360_D_0065FDF0 = fparg1;
+    D_00317128 = a;
+    D_0065FDF0 = b;
 }
 
 void func_001AA3A8(void) {
@@ -2089,7 +2044,6 @@ void func_001AA3A8(void) {
 extern void _sp_func_001AB838(void *s, void *out, float t) __asm__("func_001AB838");
 extern void _sp_func_001ACCB0(void *a, void *scr) __asm__("func_001ACCB0");
 extern void _sp_func_001ACB48(void *a, void *b, void *c, void *d, float f) __asm__("func_001ACB48");
-extern float _sp_D_0065FDF0 __asm__("D_0065FDF0");
 extern Rec142F0 *_sp_ms_screen_now __asm__("ms_screen_now");
 extern Unk314840 *_sp_ms_camera_now __asm__("ms_camera_now");
 typedef struct ScrFocus { u8 pad0[0xD0]; s32 fD0, fD4, fD8; } ScrFocus; /* DEBT(TYPE): focus ids of Rec142F0 (fD0, padD4) */
@@ -2168,7 +2122,7 @@ int MsScreenProcess(int idx)
     }
     if (ms_effect_camera_flag != 0) {
         _sp_func_001ACCB0(D_00314260, p);
-        _sp_func_001ACB48(D_003142A0, &D_0065FE00, &D_0065FE10, &D_0065FE20, _sp_D_0065FDF0);
+        _sp_func_001ACB48(D_003142A0, &D_0065FE00, &D_0065FE10, &D_0065FE20, D_0065FDF0);
     } else if (D_003142E0 == 0) {
         _sp_func_001ACCB0(D_00314260, p);
         _sp_func_001ACB48(D_003142A0, &_sp_ms_camera_now->rec[1].v10, &_sp_ms_camera_now->rec[0].v10, _sp_ms_camera_now, ((Unk317120 *)_sp_ms_camera_now)->fC98);
@@ -2208,7 +2162,7 @@ void func_001AA878(u32 i, int v) {
     }
 }
 
-void MsSetScreenData(u32 idx, int a1, int a2, int a3, int a4, int a5) {
+void MsSetScreenData(u32 idx, int a1, int a2, int a3, int a4, int a5, int unused) {
     if (idx < 3) {
         Rec142F0 *p = &ms_screen[idx];
 

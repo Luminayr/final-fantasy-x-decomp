@@ -1,5 +1,6 @@
 /* Battle-effect overlay 09580: byte-exact C helpers and callbacks. */
 #include "common.h"
+#include "ffx/chr_shade.h"
 
 typedef struct TtEnt {
     int start;
@@ -92,7 +93,6 @@ int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 int func_002EFD78(void);
 void func_00107428(void *, int, int, void *);
-void func_00110540(void *, int, float);
 void func_0010C790(void *, int);
 void func_00103788(int);
 void func_002B2730(int);
@@ -156,7 +156,7 @@ int func_01B00C10(void)
     if (D_01B00A08 >= 1.0f) {
         D_01B00A08 = 1.0f;
     }
-    func_00110540(D_01B008F0, 0, D_01B00A08);
+    func_00110540(D_01B008F0, D_01B00A08, 0);
     return 1;
 }
 
@@ -220,6 +220,6 @@ int func_01B00E48(int a0)
     if (D_01B008F0 == 0) {
         func_01B015A0(D_01B01968);
     }
-    func_00110540(D_01B008F0, 0, 0.0f);
+    func_00110540(D_01B008F0, 0.0f, 0);
     return 1;
 }

@@ -54,7 +54,8 @@ extern int func_01B020D8(int);
 extern void func_002A3CA0(int, void *, int, int, int, int);
 extern void func_01B048D0(void *);
 extern void func_01B07BB0(void *, int);
-extern void func_00117D58(int, int);
+struct Chr;
+extern void func_00117D58(struct Chr *chr, int value);
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -154,5 +155,5 @@ void func_01B01E18(void)
     v0->b98 = 0x48;
     v0->b99 = 0;
     func_01B07BB0(v0, 0x1E);
-    func_00117D58(func_01B020D8(-1), 0);
+    func_00117D58((struct Chr *)func_01B020D8(-1), 0);
 }
