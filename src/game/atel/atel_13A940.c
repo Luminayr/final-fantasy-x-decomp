@@ -163,14 +163,14 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
     switch (kind) {
     case 0:
         uvar &= 0xF0FFFFFF;
-        res = (char *)D_0058E3D8->w2C + uvar;
+        res = D_0058E3D8->vars0 + uvar;
         break;
     case 1:
         uvar &= 0xF0FFFFFF;
-        res = (char *)D_0058E3D8->w30 + uvar;
+        res = D_0058E3D8->vars1 + uvar;
         break;
     case 6:
-        res = (char *)a->blob + a->blob->o20;
+        res = (char *)a->blob + a->blob->sharedVarsOffset;
         uvar &= 0xF0FFFFFF;
         res += uvar;
         break;
@@ -180,12 +180,12 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
         res += uvar;
         break;
     case 3:
-        if (D_0058E3D8->f54 == 0) {
+        if (D_0058E3D8->resolveVar3 == 0) {
             res = (char *)a->blob + a->hdr->o2C;
             uvar &= 0xF0FFFFFF;
             res += uvar;
         } else {
-            res = (char *)D_0058E3D8->f54(a, uvar & 0xF0FFFFFF);
+            res = D_0058E3D8->resolveVar3(a, uvar & 0xF0FFFFFF);
         }
         break;
     case 4:
@@ -204,7 +204,7 @@ int AtelGetRealVarAdrs(Actor *a, int var) {
     if (D_0058E3D8->h1A == 0) {
         char *base = (char *)func_00124828();
         char *blob = (char *)a->blob;
-        if (!(res < blob + *(int *)(blob + 0x10) && res >= blob)) {
+        if (!(res < blob + a->blob->byteSize && res >= blob)) {
             if (!(res >= base && res < base + 0x2000)) {
                 func_0013C9C8(a, a->slotIdx);
             }

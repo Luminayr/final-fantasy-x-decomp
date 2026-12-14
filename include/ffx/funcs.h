@@ -724,6 +724,7 @@ int func_0013A258(void);
 int func_0013A278(void);
 CamInfo *func_0013A358(Actor *a);
 CamInfo *func_0013A378(Actor *a, int id);
+void AtelRegistCallbackQue2(int queue, AtelQueueCallback fn, char *name);
 EvGameState *AtelGetCurCtrlWork(void);
 ActorState *AtelGetPosWorkAdrs(Actor *a);
 void func_0013A6D8(int v);

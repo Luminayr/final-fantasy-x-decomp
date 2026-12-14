@@ -1,5 +1,4 @@
 /* tu_078 0x145938-0x148660: low; ~Atel (config/tu_map.tsv) */
-#define func_001478B8 _hdr_func_001478B8
 #define func_00146B40 _hdr_func_00146B40
 #define func_00147A28 _hdr_func_00147A28
 #define func_00146180 _hdr_func_00146180
@@ -13,7 +12,6 @@
 #include "ffx/q2.h"
 #include "ffx/s1.h"
 #include "ffx/g0.h"
-#undef func_001478B8
 #undef func_00146B40
 #undef func_00147A28
 #undef func_00146180
@@ -1078,7 +1076,7 @@ void func_001478A8(void)
     func_00139D48(0x78, 0x7F, 1);
 }
 
-int func_001478B8(void)
+int func_001478B8(int *state)
 {
     int saved = AtelChangeCurrentCtrl(0);
 
@@ -1094,7 +1092,7 @@ int func_001478B8(void)
     return 1;
 }
 
-int func_00147950(void)
+int func_00147950(int *state)
 {
     func_0019CE30(1);
     func_001478A8();

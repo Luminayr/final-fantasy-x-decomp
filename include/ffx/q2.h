@@ -47,7 +47,6 @@ extern s8 D_0058F931;
 extern s8 D_0058F932;
 
 /* callee prototypes used by the wrappers in this range (parameter lists reconstructed from call sites) */
-void AtelRegistCallbackQue2(int a, void (*fn)(void), char *name); /* DEBT(TYPE): registers a callback + name */
 void func_00139D48(int a, int b, int c);
 void opd_exit_from_ovl(void);
 void Sg_EventjumpDispose(void);
@@ -78,8 +77,8 @@ int MsSetSaveCommand(int id, int cmd, int on);
 int func_00146B40(s32 *state);
 int func_00146CB8(s32 *state);
 int func_00147290(s32 *st);
-int func_00147C78(int *st); /* DEBT(TYPE): registered through AtelRegistCallbackQue2 as a void (*)(void) */
-int func_00147CD8(int *st); /* DEBT(TYPE): see func_00147C78 */
+int func_00147C78(int *st);
+int func_00147CD8(int *st);
 extern char D_0056AE00[];
 extern char D_0056AE08[];
 extern char D_0056AE70[];
@@ -255,7 +254,7 @@ void func_001A7530(int h, int which, struct R2AreaObj *var, int n);
 void func_00146E30(void);
 void func_00146E48(void);
 void func_00147890(void);
-int func_00147950(void);
+int func_00147950(int *state);
 void func_001479E8(int a, int b);
 void func_00147B78(s32 a, s32 b);
 void func_00147CC0(void);

@@ -27,7 +27,7 @@ int func_0013CAA0(int id, int i) {
 
 void func_0013CAD0(Actor *s, ActorBind *e, int off) {
     e->b1E = 0;
-    e->p18 = (char *)s->blob + s->blob->o30 + off;
+    e->p18 = (char *)s->blob + s->blob->codeOffset + off;
 }
 
 void func_0013CAF0(int id, int slot, int off) {
@@ -37,7 +37,7 @@ void func_0013CAF0(int id, int slot, int off) {
 }
 
 int func_0013CB48(Actor *s, ActorBind *e) {
-    return e->p18 - ((char *)s->blob + s->blob->o30);
+    return e->p18 - ((char *)s->blob + s->blob->codeOffset);
 }
 
 void func_0013CB60(Actor *s, ActorBind *e, int i) {
@@ -53,7 +53,7 @@ char *func_0013CBF8(Actor *s, ActorBind *e) {
 }
 
 char *func_0013CC00(Actor *s, int off) {
-    return (char *)s->blob + s->blob->o30 + off;
+    return (char *)s->blob + s->blob->codeOffset + off;
 }
 
 char *func_0013CC18(Actor *s, int i) {

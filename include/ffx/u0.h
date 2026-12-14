@@ -88,7 +88,7 @@ typedef struct AtelGuideActors {
 } AtelGuideActors;
 int func_2065BA8(int a, int b, int c);
 int func_0012E998(Actor *a, void *op, ScriptCtx *ctx);
-int func_001478B8(void);
+int func_001478B8(int *state);
 extern char D_0056AE78[];
 extern char D_0056AE80[];
 void func_0013BD60(Actor *a, float x, float z);

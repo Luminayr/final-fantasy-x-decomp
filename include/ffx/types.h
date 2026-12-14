@@ -607,10 +607,12 @@ typedef struct ActorHdr {
 } ActorHdr;
 
 typedef struct ScrBlobQ {
-    u8 p00[0x20];
-    int o20;
+    u8 p00[0x10];
+    int byteSize;
+    u8 p14[0xC];
+    int sharedVarsOffset;
     u8 p24[0xC];
-    int o30;
+    int codeOffset;
 } ScrBlobQ;
 
 typedef struct ActorState {
@@ -808,6 +810,14 @@ typedef struct EvGameState {
     int w214;
     u8 pad218[0x238 - 0x218];
 } EvGameState;
+
+/* Queue callbacks update their state in place and return nonzero when done. */
+typedef int (*AtelQueueCallback)(int *state);
+typedef struct AtelCallbackEntry {
+    AtelQueueCallback fn;
+    int state;
+    char name[8];
+} AtelCallbackEntry;
 
 /* Atel operand stack. Values and type tags use the same stack index. */
 typedef struct ScriptCtx {
