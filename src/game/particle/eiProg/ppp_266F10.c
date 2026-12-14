@@ -4,9 +4,7 @@
 #include "ffx/r6.h"
 #include "ffx/w8.h"
 #include "ffx/q6.h"
-#define pppSetMatrix _unused_pppSetMatrix
 #include "ffx/s6.h"
-#undef pppSetMatrix
 #define _pppStartPart _hdr__pppStartPart
 #include "ffx/t6.h"
 #undef _pppStartPart
@@ -63,41 +61,41 @@ int func_00267028(void *heap, void *sub, void *p)
     }
 }
 
-void func_00267070(ObjGroup *grp)
+void func_00267070(T6_ColMgr *grp)
 {
     int i;
 
-    for (i = 0; i < grp->count; i++) {
-        Child *c = grp->children[i];
+    for (i = 0; i < grp->callbackCount; i++) {
+        T6_PrOps *c = grp->callbacks[i];
 
-        if (c->fn10 != 0) {
-            c->fn10(grp);
+        if (c->onStart != 0) {
+            c->onStart(grp);
         }
     }
 }
 
-void func_002670E0(ObjGroup *grp)
+void func_002670E0(T6_ColMgr *grp)
 {
     int i;
 
-    for (i = 0; i < grp->count; i++) {
-        Child *c = grp->children[i];
+    for (i = 0; i < grp->callbackCount; i++) {
+        T6_PrOps *c = grp->callbacks[i];
 
-        if (c->fn14 != 0) {
-            c->fn14(grp);
+        if (c->beforeStep != 0) {
+            c->beforeStep(grp);
         }
     }
 }
 
-void func_00267150(ObjGroup *grp)
+void func_00267150(T6_ColMgr *grp)
 {
     int i;
 
-    for (i = 0; i < grp->count; i++) {
-        Child *c = grp->children[i];
+    for (i = 0; i < grp->callbackCount; i++) {
+        T6_PrOps *c = grp->callbacks[i];
 
-        if (c->fn18 != 0) {
-            c->fn18(grp);
+        if (c->afterStep != 0) {
+            c->afterStep(grp);
         }
     }
 }
@@ -227,71 +225,44 @@ void _pppAllFreePObject(Slot80 *s)
     D_006A3BC8 = 0;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void pppSetMatrix(void *arg0) {
-    u8 *s0;
-    u8 *s1;
-    u8 *v0;
-    u8 *v1;
-    register float f1 __asm__("$f1");
-    float f0;
+void pppSetMatrix(void *arg)
+{
+    Slot80 *slot = arg;
+    T6_LtCam *matrix = D_006A3930;
+    Vec4 *y;
+    Vec4 *z;
+    register float outer __asm__("$f1"); /* DEBT(REG): copy the x and z components through f1 */
+    float yPos;
 
-    s0 = (u8 *)&D_006A3930;
-    s1 = (u8 *)arg0;
-    pppGetRotMatrixXYZ((void *)s0, (void *)(s1 + 0x50));
-    VU0_QMTC2_NI(9, *(float *)(s1 + 0x60));
-    VU0_LQC2(10, 0, s0);
+    pppGetRotMatrixXYZ(matrix, slot->pose.angles);
+    VU0_QMTC2_NI(9, slot->pose.scale.x);
+    VU0_LQC2(10, 0, matrix);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, s0);
+    VU0_SQC2(10, 0, matrix);
 
-    v0 = s0 + 0x10;
-    VU0_QMTC2_NI(9, *(float *)(s1 + 0x64));
-    VU0_LQC2(10, 0, v0);
+    y = &matrix->basis[1];
+    VU0_QMTC2_NI(9, slot->pose.scale.y);
+    VU0_LQC2(10, 0, y);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, v0);
+    VU0_SQC2(10, 0, y);
 
-    v1 = s0 + 0x20;
-    VU0_QMTC2_NI(9, *(float *)(s1 + 0x68));
-    VU0_LQC2(10, 0, v1);
+    z = &matrix->basis[2];
+    VU0_QMTC2_NI(9, slot->pose.scale.z);
+    VU0_LQC2(10, 0, z);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, v1);
+    VU0_SQC2(10, 0, z);
 
-    f1 = *(float *)(s1 + 0x40);
-    *(float *)(s0 + 0x30) = f1;
-    f0 = *(float *)(s1 + 0x44);
-    *(float *)(s0 + 0x34) = f0;
-    f1 = *(float *)(s1 + 0x48);
-    *(float *)(s0 + 0x38) = f1;
+    outer = slot->pose.position.x;
+    matrix->x = outer;
+    yPos = slot->pose.position.y;
+    matrix->y = yPos;
+    outer = slot->pose.position.z;
+    matrix->z = outer;
 }
 
-typedef struct PppMngFull {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-    u8 b1C;
-    u8 b1D;
-    u16 h1E;
-    u8 pad20[0xC];
-    void *p2C;
-    s32 w30;
-    void *p34;
-    void *p38;
-    T6_PrCls *p3C;
-    u8 pad40[0x30];
-    s16 h70;
-    s16 h72;
-    s16 h74;
-    s16 h76;
-    s32 w78;
-} PppMngFull;
-
-void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
+void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
 {
-    register u8 *base __asm__("$4");
+    register u8 *base __asm__("$4"); /* DEBT(REG): retain PDT base in a0 while advancing the header cursor */
     u32 *p34;
     u32 *p38;
     s32 cnt;
@@ -299,32 +270,32 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     T6_PrCls *slot;
     u8 idx;
 
-    ppvMng = (void *)mng;
+    ppvMng = mng;
     func_00266F10();
     mng->w78 = 0;
-    mng->h70 = 0x1000;
-    mng->h72 = 0x1000;
-    mng->h74 = 0x1000;
-    mng->h76 = 0x1000;
+    mng->scale[0] = 0x1000;
+    mng->scale[1] = 0x1000;
+    mng->scale[2] = 0x1000;
+    mng->scale[3] = 0x1000;
     base = (u8 *)pdt;
-    mng->w04 = *pdt++;
+    mng->duration = *pdt++;
     mng->b1C = *(u8 *)pdt;
     pdt++;
     {
-        register u32 off __asm__("$2") = *pdt++;
+        register u32 off __asm__("$2") = *pdt++; /* DEBT(REG): use v0 for the first table offset */
         p34 = (u32 *)(base + off);
     }
     p38 = (u32 *)(base + *pdt++);
-    mng->w14 = *p34++;
-    mng->p34 = p34;
+    mng->callbackCount = *p34++;
+    mng->callbacks = (T6_PrOps **)p34;
     cnt = *p38++;
     mng->p38 = p38;
-    mng->w18 = cnt;
+    mng->count = cnt;
     if (cnt != 0) {
         void *mem = pppMemAlloc(D_006A3924, D_006A3924->sub, cnt * sizeof(T6_PrCls));
         mng->p3C = mem;
         if (mem == 0) {
-            mng->w00 = -0x1000;
+            mng->status = -0x1000;
             return;
         }
     } else {
@@ -334,15 +305,15 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
     if (node->next != 0) {
         mng->p2C = 0;
     }
-    mng->w08 = 0;
+    mng->w8 = 0;
     mng->b1D = 0;
-    if (mng->w18 == 0) {
+    if (mng->count == 0) {
         mng->p2C = 0;
     } else {
         mng->p2C = node;
     }
-    mng->w10 = a1;
-    mng->w30 = 0;
+    mng->step = a1;
+    mng->list = 0;
     slot = mng->p3C;
     idx = 0;
     do {
@@ -356,7 +327,7 @@ void _pppStartPart(PppMngFull *mng, s32 a1, u32 *pdt, s32 a3)
         slot++;
     } while (node != 0);
     if (a3 != 0) {
-        func_00267070((ObjGroup *)mng);
+        func_00267070(mng);
     }
 }
 
@@ -395,7 +366,7 @@ void _pppInitPdt(void *arg0, void *arg1)
         for (i = 0; i < node->count; i++) {
             PppPdtItem *item = &node->items[i];
             item->w08 = base + item->w08;
-            item->w00 = item->w00 * 0x28 + tbl;
+            item->w00 = item->w00 * sizeof(T6_PrOps) + tbl;
             item->w0C = base + item->w0C;
         }
         next = node->next;
@@ -407,7 +378,7 @@ void _pppInitPdt(void *arg0, void *arg1)
     node->next = 0;
 
     for (j = 0; j < n1; j++) {
-        p1[j] = p1[j] * 0x28 + tbl;
+        p1[j] = p1[j] * sizeof(T6_PrOps) + tbl;
     }
     for (j = 0; j < n2; j++) {
         p2[j] = p2[j] + base;
@@ -504,9 +475,8 @@ void func_00267AC0(void) {
 extern s32 D_0036F20C;
 extern char D_00573FD0[];
 
-void func_00267AC8(void *arg0)
+void func_00267AC8(T6_ColMgr *m)
 {
-    T6_ColMgr *m = (T6_ColMgr *)arg0;
     int i;
     int j;
     u32 mask;
@@ -669,58 +639,41 @@ void func_00267F10(T6_ColMgr *m)
     }
 }
 
-typedef struct PppRunMgr {
-    int w0;
-    int w4;
-    int w8;
-    int wC;
-    int w10;
-    int w14;
-    int w18;
-    u8 b1C;
-    u8 b1D;
-    u8 pad1E[0x30 - 0x1E];
-    void *p30;
-} PppRunMgr;
-
-void func_00267AC8(void *m);
-
 int _pppRunPart(void *a, int flags)
 {
-    PppRunMgr *m = (PppRunMgr *)a;
+    T6_ColMgr *m = a;
 
-    ppvMng = (T6_ColMgr *)m;
+    ppvMng = m;
     if (flags & 0x10) {
-        func_002670E0((ObjGroup *)m);
+        func_002670E0(m);
     }
-    func_00267F10((T6_ColMgr *)m);
+    func_00267F10(m);
     func_00267AC8(m);
     if (flags & 0x20) {
-        func_00267150((ObjGroup *)m);
+        func_00267150(m);
     }
     if (D_006A3BC4 != 0) {
         return 0;
     }
-    m->wC = m->w8;
-    m->w8 += m->w10;
+    m->previousTime = m->w8;
+    m->w8 += m->step;
     if (m->b1C != 0) {
         if (m->b1D != 0) {
-            return m->p30 == 0;
+            return m->list == 0;
         }
         if (m->w8 > 0x6FFFFFFF) {
             m->w8 = 0x70000000;
-            m->wC = 0x70000000 - m->w10;
+            m->previousTime = 0x70000000 - m->step;
         }
         return 0;
     }
-    return m->w8 >= m->w4;
+    return m->w8 >= m->duration;
 }
 
 extern s32 D_0036F204;
 
-void func_00268080(void *arg0)
+void func_00268080(T6_ColMgr *m)
 {
-    T6_ColMgr *m = (T6_ColMgr *)arg0;
     int i;
     int j;
     u32 mask;
@@ -877,50 +830,48 @@ void func_00268080(void *arg0)
         m->list = 0;
     }
 }
-void func_00268080(void *m);
-
 int _pppRunPartFp(void *a, int flags)
 {
-    PppRunMgr *m = (PppRunMgr *)a;
+    T6_ColMgr *m = a;
 
-    ppvMng = (T6_ColMgr *)m;
+    ppvMng = m;
     if (flags & 0x10) {
-        func_002670E0((ObjGroup *)m);
+        func_002670E0(m);
     }
     D_0036F204 = 0;
-    func_00267F10((T6_ColMgr *)m);
+    func_00267F10(m);
     if (D_0036F204 != 0) {
         if (flags & 0x20) {
-            func_00267150((ObjGroup *)m);
+            func_00267150(m);
         }
         return 1;
     }
     func_00268080(m);
     if (D_0036F204 != 0) {
         if (flags & 0x20) {
-            func_00267150((ObjGroup *)m);
+            func_00267150(m);
         }
         return 1;
     }
     if (flags & 0x20) {
-        func_00267150((ObjGroup *)m);
+        func_00267150(m);
     }
     if (D_006A3BC4 != 0) {
         return 0;
     }
-    m->wC = m->w8;
-    m->w8 += m->w10;
+    m->previousTime = m->w8;
+    m->w8 += m->step;
     if (m->b1C != 0) {
         if (m->b1D != 0) {
-            return m->p30 == 0;
+            return m->list == 0;
         }
         if (m->w8 > 0x6FFFFFFF) {
             m->w8 = 0x70000000;
-            m->wC = 0x70000000 - m->w10;
+            m->previousTime = 0x70000000 - m->step;
         }
         return 0;
     }
-    return m->w8 >= m->w4;
+    return m->w8 >= m->duration;
 }
 
 void func_00268610(NodeOwner *owner, void (**tbl)(), int c)

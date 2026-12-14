@@ -108,7 +108,7 @@ void func_0019A988(float *v, Chr *chr, int i)
 }
 
 int func_0019A9F8(S2Ent *e, int n) {
-    S2EntObj *obj;
+    Slot50 *obj;
     int i;
     int ok = 0;
 
@@ -134,7 +134,7 @@ int func_0019A9F8(S2Ent *e, int n) {
             break;
         }
         obj->flags |= 0x60;
-        func_0019A910(e, obj->sub);
+        func_0019A910(e, obj->mtx);
         if (e->active) {
             pppFpIDon((u16)e->id);
         } else {
@@ -257,7 +257,7 @@ void func_0019ADC0(FPm097 *o)
     float me[16];
     float m120[16];
     float m160[16];
-    Slot80 *mng;
+    Slot50 *mng;
     S2Ent *e;
     Chr *chr;
     W3Blk *ang;
@@ -349,7 +349,7 @@ void func_0019ADC0(FPm097 *o)
                         func_002DCE38(m160, me, ma);
                         func_002DCE38(m160, m120, m160);
                         func_002DCE38(m160, m0, m160);
-                        func_002DD0C0((u8 *)mng + 0x10, m160);
+                        func_002DD0C0(mng->mtx, m160);
                     }
                 }
                 break;
@@ -357,7 +357,7 @@ void func_0019ADC0(FPm097 *o)
                 pppFpGetMngPtr(e->id, 0, &mng);
                 if (mng != 0) {
                     func_0019A910(e, m1);
-                    func_002DCE38((u8 *)mng + 0x10, m0, m1);
+                    func_002DCE38(mng->mtx, m0, m1);
                 }
                 break;
             }
@@ -380,7 +380,7 @@ void func_0019B168(R2Obj19B1 *o, int a, int b, float f) {
 void rcbgFPm097shibukiProc(R2Obj19B1 *o)
 {
     float mtx[16];
-    void *mng;
+    Slot50 *mng;
     float *sea = (float *)Yn_SeaGetAng();
     float ratio = 0.0f;
     u8 *ent;
@@ -421,7 +421,7 @@ void rcbgFPm097shibukiProc(R2Obj19B1 *o)
     func_0019A910(ent, mtx);
     pppFpGetMngPtr(*(s16 *)ent, 0, &mng);
     if (mng != 0) {
-        func_002DD0C0((u8 *)mng + 0x10, mtx);
+        func_002DD0C0(mng->mtx, mtx);
     }
 }
 
@@ -439,13 +439,13 @@ void func_0019B3F8(void *p) {
 
 void func_0019B420(int id, Chr *chr, int bone)
 {
-    S2EntObj *obj;
+    Slot50 *obj;
 
     pppFpGetMngPtr(id, 0, &obj);
     if (obj != 0) {
         obj->flags |= 0x100;
         pppFpIDon((u16)id);
-        func_001072F8(chr, bone, obj->sub);
+        func_001072F8(chr, bone, obj->mtx);
     }
 }
 
@@ -620,7 +620,7 @@ extern float D_006A3930[];
 void func_0019B990(void) {
     float sp00[16];
     Slot80 *mng;
-    S2EntObj *obj;
+    Slot50 *obj;
     void *m;
     FpWork565 *p1;
     FpWork565 *p2;
@@ -644,7 +644,7 @@ void func_0019B990(void) {
                     pppFpGetMngPtr(e->id, &mng, &obj);
                     if (mng != 0) {
                         pppSetMatrix(mng);
-                        func_002DCE38(obj->sub, m, D_006A3930);
+                        func_002DCE38(obj->mtx, m, D_006A3930);
                     }
                 }
             }

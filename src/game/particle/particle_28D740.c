@@ -41,11 +41,10 @@ void func_0028D7D0(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
 
 void func_0028D888(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
 {
-    s32 *slot = ctx->info->slot;
-    float *pos = (float *)((char *)base + (slot[0] + 0xA0));
-    float *rot = (float *)((char *)base + (slot[1] + 0xA0));
-    float *scl = (float *)((char *)base + (slot[2] + 0xA0));
-    float *m = (float *)((char *)base + (slot[3] + 0xA0));
+    float *pos = SLOT_WORK(float, base, ctx, 0);
+    s32 *rot = SLOT_WORK(s32, base, ctx, 1);
+    float *scl = SLOT_WORK(float, base, ctx, 2);
+    float *m = SLOT_WORK(float, base, ctx, 3);
     float *r1;
     float *r2;
 

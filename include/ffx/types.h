@@ -2706,6 +2706,13 @@ typedef struct CfgBlock {
     u8 b1B;
 } CfgBlock;
 
+/* Copies of the three aligned vectors in the effect definition. */
+typedef struct ParticlePose {
+    Vec4 position;
+    s32 angles[4];
+    Vec4 scale;
+} __attribute__((aligned(16))) ParticlePose;
+
 typedef struct Slot80 {
     int f0;
     int f4;
@@ -2713,11 +2720,15 @@ typedef struct Slot80 {
     u8 padC[0x1D - 0xC];
     u8 f1D;
     u16 h1E;                  /* index into D_006EA8B0 (func_002B1D88) */
-    u8 pad20[0x30 - 0x20];
+    float bounds[3];
+    u8 pad2C[4];
     void *objs;               /* 0x30: chain released by _pppAllFreePObject */
     u8 pad34[0x3C - 0x34];
     void *buf;                /* 0x3C: heap block released by _pppAllFreePObject */
-    u8 pad40[0x80 - 0x40];
+    ParticlePose pose;
+    s16 color[4];
+    int w78;
+    u8 pad7C[4];
 } Slot80;
 
 typedef struct SizeInfo {
@@ -2730,37 +2741,38 @@ typedef struct SizeInfo {
 } SizeInfo;
 
 typedef struct Ent50 {
-    u8 pad[0x44];
+    ParticlePose pose;
+    s32 f30;
+    u32 partIndex;
+    float bounds[3];
     u16 f44;
     u16 f46;
-    u8 pad48[0x50 - 0x48];
+    u8 pad48[2];
+    u8 kind;
+    u8 rotationOrder;
+    u8 pad4C[4];
 } Ent50;
 
-typedef struct Ent50Tbl {
-    u8 pad[4];
+typedef struct FpPdtTbl {
+    u8 b0;
+    u8 heapPages;
+    u8 bufTier;
+    u8 pad3;
     u16 count;
-    u8 pad6[0x20 - 6];
+    u8 pad6[0xA];
+    u32 **parts;
+    u8 pad14[0xC];
     Ent50 ents[1];
 } Ent50Tbl;
 
+/* Flags select a character and bone, a map object or a display object. */
 typedef struct Slot50 {
     u32 flags;
-    u8 pad[0x4C];
+    int target;                  /* character handle or object id */
+    int idx;
+    u32 padC;
+    float mtx[4][4];
 } Slot50;
-
-typedef struct Child {
-    u8 pad[0x10];
-    void (*fn10)();
-    void (*fn14)();
-    void (*fn18)();
-} Child;
-
-typedef struct ObjGroup {
-    u8 pad0[0x14];
-    int count;
-    u8 pad18[0x34 - 0x18];
-    Child **children;
-} ObjGroup;
 
 /* DEBT(NAME): guess, system vtable returned by GetCD */
 typedef struct SysVt {

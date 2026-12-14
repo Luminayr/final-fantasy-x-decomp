@@ -112,12 +112,17 @@ typedef struct T6_PrEnt T6_PrEnt;
 typedef void (*PropertyFrameCb)(ScriptWork *object, void *event, T6_PrEnt *property);
 typedef void (*PropertyObjectCb)(ScriptWork *object, T6_PrEnt *property);
 
+typedef struct PppMngFull T6_ColMgr;
+typedef void (*PropertyManagerCb)(T6_ColMgr *manager);
+
 typedef struct T6_PrOps {
     u8 pad0[4];
     void (*fn4)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
     PropertyFrameCb fn8;
     PropertyFrameCb fnC;
-    u8 pad10[0xC];
+    PropertyManagerCb onStart;
+    PropertyManagerCb beforeStep;
+    PropertyManagerCb afterStep;
     PropertyObjectCb f1C;
     PropertyObjectCb f20;
     PropertyObjectCb f24;
@@ -156,7 +161,6 @@ struct T6_PrCls {
 };
 
 /* ---- pppFpSaveStat ---- */
-typedef struct T6_Slot50 { u32 flags; u32 id; u32 idx; u8 padC[0x44]; } T6_Slot50; /* DEBT(NAME): view of Slot50 with the words printed by pppFpDispDebug */
 int func_00269BA8(u16 id);
 
 /* ---- func_0026FAF0 ---- */
@@ -265,22 +269,32 @@ s8 func_00270080(s8 a, float s);
 
 /* ---- func_002851D8 ---- */
 /* DEBT(NAME): object at ppvMng; table at 0x3C, block at 0x60 handed to func_002DD0B0, colour scale (4.12 fixed) at 0x70 */
-typedef struct T6_ColMgr {
-    u8 pad0[8];
-    int w8;                     /* age limit compared with T6_PrCls.w8 (func_00267F10) */
-    u8 padC[0x18 - 0xC];
-    int count;                  /* 0x18: entries in p3C */
-    u8 pad1C;
+struct PppMngFull {
+    s32 status;
+    s32 duration;
+    s32 w8;
+    s32 previousTime;
+    s32 step;
+    s32 callbackCount;
+    s32 count;                 /* classes in p3C */
+    u8 b1C;
     u8 b1D;
-    u8 pad1E[0x30 - 0x1E];
+    u16 h1E;
+    float bounds[3];
+    T6_PrDef *p2C;
     ScriptWork *list;
-    u8 pad34[8];
+    T6_PrOps **callbacks;
+    u32 *p38;
     T6_PrCls *p3C;
     u8 pad40[0x20];
     float m60[4];
     u16 scale[4];
     int w78;
-} T6_ColMgr;
+    u8 pad7C[4];
+};
+void func_00267070(T6_ColMgr *grp);
+void func_002670E0(T6_ColMgr *grp);
+void func_00267150(T6_ColMgr *grp);
 extern T6_ColMgr *ppvMng;
 ScriptWork *func_00267320(T6_ColMgr *mgr, T6_PrCls *cls);
 void func_00282798(void *dst, void *src);
@@ -734,8 +748,7 @@ typedef struct T6TransformRecord {
     float scale[4];
 } T6TransformRecord;
 extern int *D_00327980; /* DEBT(TYPE): table of word-sized resource handles. */
-struct PppMngFull;
-void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
+void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3);
 
 /* DEBT(NAME): language-bearing resource configurations used by pc_fat_index_filename_set. */
 typedef struct T6LanguageConfig {

@@ -945,7 +945,6 @@ typedef struct IVec4 {
 } __attribute__((aligned(8))) IVec4;
 
 extern u_long128 D_003730A0;
-extern void pppGetRotMatrixXYZ(void *m, void *rot);
 
 void func_0028D188(char *base, int unused, ScriptCtx *ctx) {
     IVec4 t;
@@ -963,7 +962,7 @@ void func_0028D188(char *base, int unused, ScriptCtx *ctx) {
     t.y -= y;
     t.z -= z;
     d[8].z = z;
-    pppGetRotMatrixXYZ(d + 4, &t);
+    pppGetRotMatrixXYZ(d + 4, &t.x);
     *(u_long128 *)(d + 7) = D_003730A0;
 }
 
