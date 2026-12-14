@@ -181,14 +181,14 @@ static inline void apply_influence(float *dst, float *src, float *m)
     TRANSFORM_INFLUENCE(dst, src, m);
 }
 
-void DRAW_INFLUENCE_MESH(P1Chr *chr, Mesh *mesh, Matrix model, Matrix normalMatrix, Matrix light,
+void DRAW_INFLUENCE_MESH(P1Chr *chr, MdcHdr *mesh, Matrix model, Matrix normalMatrix, Matrix light,
                          Influence *influences, int count)
 {
     Matrix screen, camera, transform, object, lighting;
     Vec st, color, depth;
     int fogColor[4];
     Vec normal;
-    Entry *entry;
+    MdcModelEntry *entry;
     void *ch;
     Qword *p;
     Qword *pkt;
@@ -303,16 +303,16 @@ void DRAW_INFLUENCE_MESH(P1Chr *chr, Mesh *mesh, Matrix model, Matrix normalMatr
     fog = (float *)((u8 *)func_001038F8() + 0xC0000);
     alpha = (float *)((u8 *)func_001038F8() + 0xF0000);
     for (n = 0, entry = mesh->entries; n < mesh->count; entry++, n++) {
-        sub = entry->submesh;
-        grp = (Group *)((u8 *)sub + sub->group_offset);
-        vertices = (Vec *)((u8 *)sub + sub->vertex_offset);
-        normals = (Vec *)((u8 *)sub + sub->normal_offset);
-        multiply_matrix(object, model, *entry->matrix);
+        sub = meshPart(entry);
+        grp = meshGroups(sub);
+        vertices = meshVertices(sub);
+        normals = meshNormals(sub);
+        multiply_matrix(object, model, entry->mat);
         multiply_matrix(transform, camera, object);
         multiply_matrix(transform, screen, transform);
         VU0_LOAD_MATRIX_ROWS(transform);
         PROJECT_POINTS(transform, vertices, projected, sub->points, worldPoints, object, fog);
-        multiply_matrix(transform, normalMatrix, *entry->matrix);
+        multiply_matrix(transform, normalMatrix, entry->mat);
         multiply_matrix(transform, lighting, transform);
         LOAD_ROWS3(9, 10, 11, transform);
         for (j = 0; j < count; j++) {

@@ -4,16 +4,10 @@
  * light_basis * light_world * part matrix and the colour matrix into one RGBA colour. Returns the vertex total.
  * Each VU0 sequence is one straight-line asm block (tier 1.5), as in the original code. */
 #include "vu0.h"
-#include "ffx/mdc_model.h"
+#include "textured_mesh_geometry.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef Vec Matrix[4];
-typedef struct {
-    u32 unused, packet_offset, position_offset, normal_offset;
-    s16 triangles, vertices;
-} Mesh;
-typedef struct { u16 position[3]; u8 pad06[14]; u16 normal[3], pad1A; } Triangle;
-typedef struct { u8 unused; s8 type; s16 count; u8 pad04[28]; } Packet;
 typedef struct { u8 r, g, b, a; } Color;
 typedef struct { u8 low_byte, upper_bytes[3]; } VuChannel;
 
@@ -87,15 +81,15 @@ int LIGHT_MODEL(MdcHdr *model, Matrix *world, Vec *out, float *minimum,
     VU0_LQC2(19, 0, scale);
 
     for (part_index = 0; part_index < model->count; part_index++, part++) {
-        Mesh *mesh = (Mesh *)part->pkt;
-        Packet *packet = (Packet *)((u8 *)mesh + mesh->packet_offset);
-        Vec *positions = (Vec *)((u8 *)mesh + mesh->position_offset);
-        Vec *normals = (Vec *)((u8 *)mesh + mesh->normal_offset);
+        Submesh *mesh = meshPart(part);
+        Group *packet = meshGroups(mesh);
+        Vec *positions = meshVertices(mesh);
+        Vec *normals = meshNormals(mesh);
         int remaining, i;
 
         MAT_MUL(&transform, world, part->mat);
         VU0_LOAD_MATRIX_ROWS(&transform);
-        for (i = 0; i < mesh->vertices; i++, out++, positions++) {
+        for (i = 0; i < mesh->points; i++, out++, positions++) {
             TRANSFORM_POINT(out, positions);
             if (minimum[0] > (*out)[0]) minimum[0] = (*out)[0];
             if (minimum[1] > (*out)[1]) minimum[1] = (*out)[1];
@@ -107,14 +101,14 @@ int LIGHT_MODEL(MdcHdr *model, Matrix *world, Vec *out, float *minimum,
         MAT_MUL(&transform, light_world, part->mat);
         MAT_MUL(&transform, &light_matrix, &transform);
         LOAD_LIGHT_ROWS(&transform);
-        remaining = mesh->triangles;
+        remaining = mesh->faces;
         while (remaining > 0) {
             Triangle *tri = (Triangle *)(packet + 1);
-            if (packet->type == 16) {
+            if (packet->kind == 16) {
                 for (i = 0; i < packet->count; i++, tri++) {
-                    tri->position[0] += total;
-                    tri->position[1] += total;
-                    tri->position[2] += total;
+                    tri->vertex[0] += total;
+                    tri->vertex[1] += total;
+                    tri->vertex[2] += total;
                     SHADE_NORMAL(rgba, &normals[tri->normal[0]]);
                     colors[0].r = rgba[0].low_byte;
                     colors[0].g = rgba[1].low_byte;
@@ -134,9 +128,9 @@ int LIGHT_MODEL(MdcHdr *model, Matrix *world, Vec *out, float *minimum,
                 }
             }
             remaining -= packet->count;
-            packet = (Packet *)tri;
+            packet = (Group *)tri;
         }
-        total += mesh->vertices;
+        total += mesh->points;
     }
     return total;
 }

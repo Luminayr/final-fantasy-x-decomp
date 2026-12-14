@@ -135,14 +135,14 @@ static inline void copy_qword(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-void DRAW_TWO_PASS_MESH(int unused, Mesh *mesh, Matrix model, Matrix normalMatrix, Matrix light, Matrix texture,
+void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMatrix, Matrix light, Matrix texture,
                         int litAlpha, int secondAlpha, int winding)
 {
     Matrix screen, camera, transform, lighting;
     Vec neutral, bias, scale;
     u32 color[4];
     Vec normal;
-    Entry *entry;
+    MdcModelEntry *entry;
     void *ch;
     Vec *normals;
     Qword *p;
@@ -233,17 +233,17 @@ void DRAW_TWO_PASS_MESH(int unused, Mesh *mesh, Matrix model, Matrix normalMatri
     pkt = (Qword *)0x70000000;
     p = (Qword *)0x70000010;
     for (i = 0, entry = mesh->entries; i < mesh->count; entry++, i++) {
-        sub = entry->submesh;
-        grp = (Group *)((u8 *)sub + sub->group_offset);
-        vertices = (Vec *)((u8 *)sub + sub->vertex_offset);
-        normals = (Vec *)((u8 *)sub + sub->normal_offset);
-        multiply_matrix(transform, model, *entry->matrix);
+        sub = meshPart(entry);
+        grp = meshGroups(sub);
+        vertices = meshVertices(sub);
+        normals = meshNormals(sub);
+        multiply_matrix(transform, model, entry->mat);
         multiply_matrix(transform, camera, transform);
         multiply_matrix(transform, screen, transform);
         VU0_LOAD_MATRIX_ROWS(transform);
         projected = func_001038F8();
         PROJECT_VERTICES(vertices, projected, sub->points);
-        multiply_matrix(transform, normalMatrix, *entry->matrix);
+        multiply_matrix(transform, normalMatrix, entry->mat);
         multiply_matrix(transform, lighting, transform);
         LOAD_ROWS3(9, 10, 11, transform);
         for (left = sub->faces; left > 0; left -= grp->count, grp = (Group *)tri) {

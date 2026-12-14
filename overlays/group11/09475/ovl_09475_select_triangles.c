@@ -3,32 +3,6 @@
 
 #include "triangle_selection.h"
 
-typedef struct {
-    u8 flags;
-    s8 kind;
-    s16 count;
-    u8 pad04[0x1C];
-} Primitive;
-
-typedef struct {
-    u32 unused, primitives, vertices, pad0C;
-    s16 triangle_count, vertex_count;
-} Submesh;
-
-typedef struct {
-    Submesh *submesh;
-    void *matrix;
-    u8 pad08[8];
-} MeshEntry;
-
-typedef struct {
-    u32 unused;
-    u16 count;
-    u8 pad06[10];
-    MeshEntry entries[1];
-} Mesh;
-
-extern Mesh *D_01B0A070;
 extern float func_01B071A0(float *, float *);
 extern void func_01B01938(float *, float *, float *, float *);
 extern void func_01B06FF8(float *, float *, float *);
@@ -68,11 +42,11 @@ extern void func_01B06FF8(float *, float *, float *);
 
 s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *projected, float radius,
                   int trim_height, int filter_angles, int cull) {
-    MeshEntry *entry;
+    MdcModelEntry *entry;
     Vec center, origin, angles, direction, normal;
-    Mesh *mesh;
+    MdcHdr *mesh;
     float height;
-    u8 *vertices;
+    Vec *vertices;
     int total;
     mesh = D_01B0A070;
     height = high[1] - low[1];
@@ -89,10 +63,10 @@ s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *proj
     {
         int i;
         for (i = 0; i < mesh->count; entry++, i++) {
-            Submesh *sub = entry->submesh;
-            Primitive *prim = (Primitive *)((u8 *)sub + sub->primitives);
-            int rem = sub->triangle_count;
-            vertices = (u8 *)sub + sub->vertices;
+            Submesh *sub = meshPart(entry);
+            Group *prim = meshGroups(sub);
+            int rem = sub->faces;
+            vertices = meshVertices(sub);
             while (rem > 0) {
                 Triangle *tri = (Triangle *)(prim + 1);
                 if (prim->kind == 0x10) {
@@ -103,8 +77,8 @@ s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *proj
                         /* DEBT(ORDER): Require normal_ptr, direction_ptr at this point to constrain instruction scheduling. */
                         __asm__("" : : "r"(normal_ptr), "r"(direction_ptr));
                         do {
-                            float *a = projected[tri->vertices[0]], *b = projected[tri->vertices[1]],
-                                  *c = projected[tri->vertices[2]];
+                            float *a = projected[tri->vertex[0]], *b = projected[tri->vertex[1]],
+                                  *c = projected[tri->vertex[2]];
                             int visible;
                             if (cull == 1) {
                                 TRIANGLE_NORMAL(normal_ptr, a, b, c);
@@ -134,8 +108,8 @@ s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *proj
                             }
                             if (center[1] <= height) {
                                 total++;
-                                out->matrix = entry->matrix;
-                                out->vertices = (Vec *)vertices;
+                                out->matrix = entry->mat;
+                                out->vertices = vertices;
                                 out->triangle = tri;
                                 out++;
                             }
@@ -143,9 +117,9 @@ s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *proj
                     }
                 }
                 rem -= prim->count;
-                prim = (Primitive *)tri;
+                prim = (Group *)tri;
             }
-            projected += sub->vertex_count;
+            projected += sub->points;
         }
     }
     return total;

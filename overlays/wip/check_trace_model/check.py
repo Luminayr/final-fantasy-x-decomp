@@ -17,7 +17,7 @@ def run(cid, args):
     source = (ROOT / "overlays/trace_model.inc.c").read_text()
     EE.compare(cid, args, *LAYOUTS[cid], header, source, "TRACE_MODEL", set(),
                HERE / "driver.c", SUPPORT / "seeded_entry.s", 128, 0x11,
-               includes=(ROOT / "overlays/textured_mesh_geometry.h",))
+               includes=(ROOT / "overlays/textured_mesh_geometry.h", ROOT / "overlays/trail_trace.h"))
 
 
 if __name__ == "__main__":

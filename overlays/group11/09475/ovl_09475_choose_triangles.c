@@ -23,7 +23,6 @@ extern void func_01B03EF8(int, void *);
 extern void func_01B039A8(int, void *, int);
 extern void func_01B06FF8(void *, void *, void *);
 extern void func_01B07100(void *, void *, void *);
-extern int func_01B02138(Hit *, void *, void *);
 extern void func_01B01938(void *, void *, void *, void *);
 extern void func_01B046E0(int, int);
 
@@ -136,9 +135,9 @@ void ovl_09475_choose_triangles(void)
         item->rotation[0] += func_002B3DB0(0.09424778f);
         item->rotation[1] += func_002B3DB0(0.09424778f);
         item->rotation[2] = func_002B3DB0(3.1415927f);
-        item->points[0] = &hit->vertices[hit->triangle->vertices[0]];
-        item->points[1] = &hit->vertices[hit->triangle->vertices[1]];
-        item->points[2] = &hit->vertices[hit->triangle->vertices[2]];
+        item->points[0] = &hit->vertices[hit->triangle->vertex[0]];
+        item->points[1] = &hit->vertices[hit->triangle->vertex[1]];
+        item->points[2] = &hit->vertices[hit->triangle->vertex[2]];
         item->matrix = hit->matrix;
         func_002DCE38(matrix, world, item->matrix);
         func_002DCE08(a, matrix, item->points[0]);

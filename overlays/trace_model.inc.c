@@ -81,10 +81,10 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
     trace->origin[3] = 1.0f;
 
     while (trace->remaining) {
-        Submesh *mesh = (Submesh *)trace->instance->pkt;
+        Submesh *mesh = meshPart(trace->instance);
         trace->mesh = mesh;
-        trace->packet = (Group *)((u8 *)mesh + mesh->group_offset);
-        vertices = (Vector *)((u8 *)mesh + mesh->vertex_offset);
+        trace->packet = meshGroups(mesh);
+        vertices = meshVertices(mesh);
         func_002DD0C0(trace->mesh_to_world, trace->instance->mat);
         func_002DCF48(trace->world_to_mesh, trace->mesh_to_world);
         func_002DCE08(trace->local_direction, trace->world_to_mesh, trace->direction);

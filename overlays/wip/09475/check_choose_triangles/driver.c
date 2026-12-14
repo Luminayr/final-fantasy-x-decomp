@@ -156,7 +156,7 @@ static void init(unsigned k) {
     h->vertices = live ? VERTICES + i * 4 : 0;
     h->triangle = &TRIANGLES[i];
     for (j = 0; j < 3; j++)
-      TRIANGLES[i].vertices[j] = (j + i) % 4;
+      TRIANGLES[i].vertex[j] = (j + i) % 4;
     for (j = 0; j < 16; j++)
       ((float *)(VERTICES + i * 4))[j] = i * 3 + j * 0.25f;
   }
@@ -188,7 +188,7 @@ static int valid_selection(unsigned k) {
       if (index < 0 || index >= hitCount || HITS[index].vertices)
         return 0;
       for (j = 0; j < 3; j++)
-        if (references[1 + j] != VERTICES + index * 4 + TRIANGLES[index].vertices[j])
+        if (references[1 + j] != VERTICES + index * 4 + TRIANGLES[index].vertex[j])
           return 0;
     }
   }

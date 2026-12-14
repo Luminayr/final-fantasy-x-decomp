@@ -19,7 +19,8 @@ def run(cid, args):
     header = wrapper.read_text().split('#include "../../light_model.inc.c"')[0]
     src = (ROOT / "overlays/light_model.inc.c").read_text()
     EE.compare(cid, args, start, 1376, header, src, "LIGHT_MODEL", set(), HERE / "driver.c",
-               SUPPORT / "seeded_entry.s", 128, 16)
+               SUPPORT / "seeded_entry.s", 128, 16,
+               includes=(ROOT / "overlays/textured_mesh_geometry.h",))
 
 
 if __name__ == "__main__":

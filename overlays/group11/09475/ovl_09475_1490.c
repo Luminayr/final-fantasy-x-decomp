@@ -1,4 +1,4 @@
-#include "common.h"
+#include "triangle_selection.h"
 
 extern u8 D_01B00040[];
 extern u8 D_01B00508[];
@@ -8,7 +8,6 @@ extern u8 *D_01B09F64;
 extern u8 D_01B09F68[];
 extern u8 *D_01B0A068;
 extern u8 *D_01B0A06C;
-extern u8 *D_01B0A070;
 extern u8 *D_01B0A074;
 extern u8 *D_01B0A078;
 extern u8 D_01B0FCB0[];
@@ -38,7 +37,7 @@ s32 func_01B01490(void) {
     D_01B09F60 = 0;
     D_01B09F64 = base + 0x40000;
     D_01B0A06C = base + 0x140000;
-    D_01B0A070 = base + 0x180000;
+    D_01B0A070 = (MdcHdr *)(base + 0x180000);
     D_01B0A074 = base + 0x1D0000;
     D_01B0A078 = base + 0x1E0000;
     D_01B0A068 = base + 0x210000;

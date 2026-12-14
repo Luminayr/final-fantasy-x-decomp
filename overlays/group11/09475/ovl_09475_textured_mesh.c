@@ -85,14 +85,14 @@ static inline void copy_qword(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-void func_01B00CE8(int unused, Mesh *mesh, Matrix model, Matrix texture, u64 tex0, int alpha)
+void func_01B00CE8(int unused, MdcHdr *mesh, Matrix model, Matrix texture, u64 tex0, int alpha)
 {
     Matrix screen, camera, transform;
     Vec bias, scale;
     u32 color[4];
     Vec normal;
-    Entry *entries = mesh->entries;
-    Entry *entry;
+    MdcModelEntry *entries = mesh->entries;
+    MdcModelEntry *entry;
     void *ch;
     Qword *p;
     Qword *pkt;
@@ -176,11 +176,11 @@ void func_01B00CE8(int unused, Mesh *mesh, Matrix model, Matrix texture, u64 tex
     pkt = (Qword *)0x70000000;
     p = (Qword *)0x70000010;
     for (i = 0, entry = entries; i < mesh->count; entry++, i++) {
-        sub = entry->submesh;
-        grp = (Group *)((u8 *)sub + sub->group_offset);
-        vertices = (Vec *)((u8 *)sub + sub->vertex_offset);
-        normals = (Vec *)((u8 *)sub + sub->normal_offset);
-        multiply_matrix(transform, model, *entry->matrix);
+        sub = meshPart(entry);
+        grp = meshGroups(sub);
+        vertices = meshVertices(sub);
+        normals = meshNormals(sub);
+        multiply_matrix(transform, model, entry->mat);
         multiply_matrix(transform, camera, transform);
         multiply_matrix(transform, screen, transform);
         VU0_LOAD_MATRIX_ROWS(transform);

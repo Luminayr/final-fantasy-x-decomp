@@ -86,7 +86,7 @@ static inline void blend_vertex_color(Vec output, float weight)
         out++;                                                                                                         \
     }
 
-void DRAW_HEIGHT_BAND_MESH(P1Chr *character, Mesh *mesh, Matrix world, Matrix normal, Matrix light, Vec targetColor, float progress, float fade) {
+void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix normal, Matrix light, Vec targetColor, float progress, float fade) {
     Matrix projection, view, transform, object, lighting;
     Vec st, color, neutral;
     union {
@@ -98,14 +98,14 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, Mesh *mesh, Matrix world, Matrix no
     float rate, uvScale;
     int fogColor[4];
     Vec cross;
-    Entry *e;
+    MdcModelEntry *e;
     int i = 0, j, next, slot;
     void *ch;
     Vec *normals, *projected, *worldPoints;
     float *fog;
     int which, num;
     Word *out, *base;
-    Entry *entries = mesh->entries;
+    MdcModelEntry *entries = mesh->entries;
     int k;
     func_002DA610(0, 0);
     Ch_TextureLoadImage(character, -1);
@@ -200,21 +200,21 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, Mesh *mesh, Matrix world, Matrix no
     num = which = 0;
     {
     for (k = 0, e = entries; k < mesh->count; e++, k++) {
-        Submesh *sub = e->submesh;
+        Submesh *sub = meshPart(e);
         /* The 32-byte group header has kind/count at +1/+2, TEX0 at +8 and ALPHA bytes at +0x10. */
-        Group *group = (Group *)((u8 *)sub + sub->group_offset);
-        Vec *positions = (Vec *)((u8 *)sub + sub->vertex_offset);
+        Group *group = meshGroups(sub);
+        Vec *positions = meshVertices(sub);
         int remaining;
-        normals = (Vec *)((u8 *)sub + sub->normal_offset);
+        normals = meshNormals(sub);
         projected = (Vec *)Sg_PacketGetPtr();
         worldPoints = (Vec *)((u32)Sg_PacketGetPtr() + 0x60000U);
         fog = (float *)((u32)Sg_PacketGetPtr() + 0xc0000U);
-        multiply_matrix(object, world, *e->matrix);
+        multiply_matrix(object, world, e->mat);
         multiply_matrix(transform, view, object);
         multiply_matrix(transform, projection, transform);
         VU0_LOAD_MATRIX_ROWS(transform);
         PROJECT_POINTS(transform, positions, projected, sub->points, worldPoints, object, fog);
-        multiply_matrix(transform, normal, *e->matrix);
+        multiply_matrix(transform, normal, e->mat);
         multiply_matrix(transform, lighting, transform);
         /* Tier 1.5: normal matrix rows into vf9..vf11. */
         __asm__ volatile("lqc2 $vf9, 0(%0)\n\tlqc2 $vf10, 16(%0)\n\tlqc2 $vf11, 32(%0)" : : "r"(transform) : "memory");

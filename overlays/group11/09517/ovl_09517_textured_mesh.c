@@ -16,13 +16,6 @@ typedef union {
 
 #include "../../textured_mesh_geometry.h"
 
-struct DualTextureMesh {
-    u32 unused;
-    u16 count;
-    u8 pad[10];
-    Entry entries[0];
-};
-
 extern void *func_001038F8(void);
 extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *, u32);
@@ -108,11 +101,11 @@ static inline void copy_qword(void *dst, const void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-void func_01B00D40(void *unused, DualTextureMesh *mesh, Matrix model, Matrix texture, Matrix texture2,
+void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Matrix texture2,
                    u64 tex0, u64 tex1, const MeshColor *color0, const MeshColor *color1,
                    float u0, float v0, float u1, float v1)
 {
-    Entry *entry;
+    MdcModelEntry *entry;
     int i;
     Matrix screen, camera, transform;
     Vec bias, scale, positionScale;
@@ -127,7 +120,7 @@ void func_01B00D40(void *unused, DualTextureMesh *mesh, Matrix model, Matrix tex
     Triangle *tri;
     Vec *vertices, *normals, *projected;
     Vec *cam;
-    Entry *entries = mesh->entries;
+    MdcModelEntry *entries = mesh->entries;
 
     ch = func_002DB6D8(2);
     cam = camera;
@@ -215,11 +208,11 @@ void func_01B00D40(void *unused, DualTextureMesh *mesh, Matrix model, Matrix tex
     pkt = (Qword *)0x70000000;
     p = (Qword *)0x70000010;
     for (i = 0, entry = entries; i < mesh->count; entry++, i++) {
-        sub = entry->submesh;
-        grp = (Group *)((u8 *)sub + sub->group_offset);
-        vertices = (Vec *)((u8 *)sub + sub->vertex_offset);
-        normals = (Vec *)((u8 *)sub + sub->normal_offset);
-        multiply_matrix(transform, model, *entry->matrix);
+        sub = meshPart(entry);
+        grp = meshGroups(sub);
+        vertices = meshVertices(sub);
+        normals = meshNormals(sub);
+        multiply_matrix(transform, model, entry->mat);
         multiply_matrix(transform, cam, transform);
         multiply_matrix(transform, screen, transform);
         VU0_LOAD_MATRIX_ROWS(transform);

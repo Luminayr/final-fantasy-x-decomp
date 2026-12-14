@@ -28,7 +28,7 @@ typedef struct {
 } Ovl09517Work;
 
 extern Ovl09517Work *D_01B087B0;
-extern DualTextureMesh *D_01B087B4;
+extern MdcHdr *D_01B087B4;
 extern u8 D_01B0DF20[];
 
 void func_01B04A30(void);

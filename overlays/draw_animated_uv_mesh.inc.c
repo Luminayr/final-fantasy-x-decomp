@@ -105,7 +105,7 @@ static inline void copy_qword(void *dst, void *src)
 #ifndef MATERIAL_UV_ALPHA_ARGS
 #define MATERIAL_UV_ALPHA_ARGS float u, int alpha, float v
 #endif
-void DRAW_TEXTURED_MESH(int unused, Mesh *mesh, Matrix model, Matrix texture, u64 tex0, MATERIAL_UV_ALPHA_ARGS)
+void DRAW_TEXTURED_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix texture, u64 tex0, MATERIAL_UV_ALPHA_ARGS)
 {
     Matrix screen, camera, transform;
     Vec bias, scale;
@@ -115,9 +115,9 @@ void DRAW_TEXTURED_MESH(int unused, Mesh *mesh, Matrix model, Matrix texture, u6
     u32 color[4];
     Vec normal;
 #ifndef DRAW_FIRST_ENTRY_ONLY
-    Entry *entries = mesh->entries;
+    MdcModelEntry *entries = mesh->entries;
 #endif
-    Entry *entry;
+    MdcModelEntry *entry;
     void *ch;
     Qword *p;
     Qword *pkt;
@@ -125,7 +125,7 @@ void DRAW_TEXTURED_MESH(int unused, Mesh *mesh, Matrix model, Matrix texture, u6
     /* The first-entry variant fills the banks with j, and declares the entry table and i late, which orders their
      * spill slots as in retail. */
     int j, k, info, cnt, left, next;
-    Entry *entries;
+    MdcModelEntry *entries;
     int i;
 #else
     int bank = 0;
@@ -252,11 +252,11 @@ void DRAW_TEXTURED_MESH(int unused, Mesh *mesh, Matrix model, Matrix texture, u6
 #else
     for (i = 0, entry = entries; i < mesh->count; entry++, i++) {
 #endif
-        sub = entry->submesh;
-        grp = (Group *)((u8 *)sub + sub->group_offset);
-        vertices = (Vec *)((u8 *)sub + sub->vertex_offset);
-        normals = (Vec *)((u8 *)sub + sub->normal_offset);
-        multiply_matrix(transform, model, *entry->matrix);
+        sub = meshPart(entry);
+        grp = meshGroups(sub);
+        vertices = meshVertices(sub);
+        normals = meshNormals(sub);
+        multiply_matrix(transform, model, entry->mat);
         multiply_matrix(transform, CAMERA, transform);
         multiply_matrix(transform, screen, transform);
         VU0_LOAD_MATRIX_ROWS(transform);
