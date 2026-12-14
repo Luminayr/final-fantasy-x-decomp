@@ -1477,12 +1477,12 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
             self = 0;
             idx = (u32)((u8 *)sub - (u8 *)o->slots.subs) >> 8;
         }
-        if (th->h212 == 0) {
+        if (th->updatesPaused == 0) {
             _opu_mfifo_set(tgt->pBC, sub->pos, self, (u16)idx);
         }
         break;
     case 17:
-        if (th->h212 == 0) {
+        if (th->updatesPaused == 0) {
             _opu_mfifo_set(sub->pBC, sub->pos, 0, 0);
         }
         break;
@@ -1556,7 +1556,7 @@ u16 *func_0029D3A8(ScriptThread *th, u16 *pc)
 
     switch ((s16)pc[1]) {
     case 1:
-        if (th->h212 != 0) {
+        if (th->updatesPaused != 0) {
             pc = SCRIPT_JUMP_AT(pc, 2);
         } else {
             pc += 3;
@@ -1587,7 +1587,7 @@ u16 *func_0029D478(ScriptThread *th, u16 *pc)
 
     sub->a8.p = pc + 2;
     sub->bBB = 8;
-    opus_draw_on(&th->pool.slots, th->h214);
+    opus_draw_on(&th->pool.slots, th->slotIndex);
     return pc + 3 + n;
 }
 

@@ -2267,9 +2267,9 @@ int func_0029A3D8(ScriptThread *h)
     ScriptSub *u;
     u_long128 z = 0;
 
-    h->h218 = 0;
+    h->listCursor = 0;
     u = h->sub;
-    h->h214 = 0;
+    h->slotIndex = 0;
     *(u_long128 *)u = z;
     h->f210 = 1;
     opus_end_all_sub(u->h14);

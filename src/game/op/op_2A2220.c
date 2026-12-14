@@ -800,7 +800,7 @@ u16 *func_002A3600(ScriptThread *c, u16 *pc) {
         a->a8.h = 0;
         a->bBB = 7;
         pc++;
-        opus_draw_on(&c->pool.slots, c->h214);
+        opus_draw_on(&c->pool.slots, c->slotIndex);
         break;
     case 0x1000:
         pc++;

@@ -11,26 +11,11 @@
 #include "ffx/g4.h"
 #include "opp_anim.h"
 
-typedef struct { u_long128 q[4]; } OppM64;
-typedef struct {
-    u8 pad00[0x1C];
-    s16 *p1C;
-    u8 *p20;
-    u8 pad24[0x2C];
-    u8 *p50;
-} OppRes750;
-extern OppRes750 *_opp_D_0054D5E8[] __asm__("D_0054D5E8");
-extern u8 _opp_D_00764990[] __asm__("D_00764990");
-extern OppM64 _opp_D_004F3FD0 __asm__("D_004F3FD0");
-extern OppM64 _opp_D_004F4010 __asm__("D_004F4010");
-extern OppM64 _opp_D_004F4050 __asm__("D_004F4050");
-extern void (*_opp_D_003736C0[])(u8 *, OppRes750 *) __asm__("D_003736C0");
-u8 *_opp750_func_002B3888(int n) __asm__("func_002B3888");
-void _opp750_func_002B39C0(int n) __asm__("func_002B39C0");
-int _opp_Sg_GetCurExecFrames(void) __asm__("Sg_GetCurExecFrames");
-int _opp_MsBattleChrStart(void) __asm__("MsBattleChrStart");
+extern float D_004F3FD0[];
+extern float D_004F4010[];
+extern OpusDrawHandler D_003736C0[];
+s32 Sg_GetCurExecFrames(void);
 
-/* 4x4 matrix copy; the original is an asm block with scratch registers $2..$5 */
 #define OPP_M_COPY(d_, s_) \
     do { \
         MMI_ASM_LQ_IN2(2, 0, 1, d_, s_); \
@@ -45,17 +30,20 @@ int _opp_MsBattleChrStart(void) __asm__("MsBattleChrStart");
 
 void func_002AC750(u16 id)
 {
-    /* DEBT(REG): callee-saved registers pinned (the per-instruction copy macros change the allocation priorities) */
-    u8 *th = _opp750_func_002B3888(0x400);
-    register OppRes750 *r __asm__("$18");
-    register u8 *base __asm__("$21");
-    register OppM64 *m __asm__("$19");
+    ScriptThread *th = func_002B3888(0x400);
+    /* DEBT(REG): Preserve the pool across draw calls. */
+    register OpusPool *r __asm__("$18");
+    /* DEBT(REG): Keep the slot base live across callbacks. */
+    register ScriptSub *base __asm__("$21");
+    /* DEBT(REG): Reuse the matrix destination across copies. */
+    register float *m __asm__("$19");
+    /* DEBT(REG): Preserve the draw list across handlers. */
     register s16 *seq __asm__("$20");
     s32 i;
-    u8 *sub;
+    ScriptSub *sub;
     u32 c;
-    OppM64 *src;
-    OppM64 *p4010;
+    float *src;
+    float *p4010;
 
     {
         /* DEBT(ORDER): address halves written apart to keep the original instruction order */
@@ -63,69 +51,64 @@ void func_002AC750(u16 id)
         u8 *tab;
         s32 x = id << 2;
         MIPS_LUI_HI(tab, D_0054D5E8);
-        z = th + 0x210;
+        z = &th->f210;
         MIPS_ADDIU_LO(tab, tab, D_0054D5E8);
         x += (s32)tab;
-        r = *(OppRes750 **)x;
-        base = r->p20;
+        r = *(OpusPool **)x;
+        base = r->slots.subs;
         MMI_SQ_ZERO(0, z);
     }
-    if ((_opp_D_00764990[0] & _opp_D_00764990[1]) || _opp_Sg_GetCurExecFrames() == 0) {
-        *(s16 *)(th + 0x212) = 1;
+    if ((D_00764990.pad0[0] & D_00764990.pad0[1]) || Sg_GetCurExecFrames() == 0) {
+        th->updatesPaused = 1;
     } else {
-        *(s16 *)(th + 0x212) = 0;
+        th->updatesPaused = 0;
     }
-    if (_opp_MsBattleChrStart()) {
-        th[0x21E] = 1;
+    if (MsBattleChrStart()) {
+        th->b21E = 1;
     }
-    OPP_M_COPY(th + 0x280, &_opp_D_004F3FD0);
+    OPP_M_COPY(th->localMatrix, D_004F3FD0);
     MIPS_LUI_HI(src, D_004F4010);
-    m = (OppM64 *)(th + 0x2C0);
+    m = th->m2C0[0];
     MIPS_ADDIU_LO(src, src, D_004F4010);
     OPP_M_COPY(m, src);
     {
-        s32 h = *(s16 *)(th + 0x218);
-        seq = r->p1C;
+        s32 h = th->listCursor;
+        seq = r->slots.draw_list;
         i = seq[h];
     }
     if (i >= 0) {
         p4010 = src;
         do {
-        s32 n;
-        *(s16 *)(th + 0x214) = i;
-        {
-            s32 off = i << 8;
-            sub = base + off;
-        }
-        *(u8 **)(th + 0x220) = sub;
-        if (sub[0x19] & 0x80) {
-            OPP_M_COPY(m, &_opp_D_004F4050);
-        }
-        c = sub[0xBB];
-        if (c & 0x80) {
-            u8 *p50 = r->p50;
-            register void (**tb)(u8 *, OppRes750 *) __asm__("$2");
-            c &= 0x7F;
-            tb = *(void (***)(u8 *, OppRes750 *))(p50 + 0x78);
-            tb[c](th, r);
-        } else {
-            _opp_D_003736C0[c](th, r);
-            /* DEBT(REG): no code; extra references that give the hoisted table address its original priority */
-            __asm__("" : : "r"(_opp_D_003736C0));
-            __asm__("" : : "r"(_opp_D_003736C0));
-            __asm__("" : : "r"(_opp_D_003736C0));
-            __asm__("" : : "r"(_opp_D_003736C0));
-            __asm__("" : : "r"(_opp_D_003736C0));
-        }
-        n = *(u16 *)(th + 0x218) + 1;
-        *(s16 *)(th + 0x218) = n;
-        if (sub[0x19] & 0x80) {
-            OPP_M_COPY(m, p4010);
-        }
-        i = seq[(s16)n];
+            s32 n;
+            th->slotIndex = i;
+            sub = &base[i];
+            th->sub = sub;
+            if (sub->b19 & 0x80) {
+                OPP_M_COPY(m, D_004F4050);
+            }
+            c = sub->bBB;
+            if (c & 0x80) {
+                OpusCallbacks *callbacks = r->callbacks;
+                /* DEBT(REG): Load the draw table in the indirect call register. */
+                register OpusDrawHandler *tb __asm__("$2");
+                c &= 0x7F;
+                tb = callbacks->draw;
+                tb[c](th, r);
+            } else {
+                D_003736C0[c](th, r);
+                /* DEBT(FAKE): Extra uses make GCC prioritize the resident table over the alternate matrix. */
+                __asm__("" : : "r"(D_003736C0), "r"(D_003736C0), "r"(D_003736C0),
+                               "r"(D_003736C0), "r"(D_003736C0));
+            }
+            n = (u16)th->listCursor + 1;
+            th->listCursor = n;
+            if (sub->b19 & 0x80) {
+                OPP_M_COPY(m, p4010);
+            }
+            i = seq[(s16)n];
         } while (i >= 0);
     }
-    _opp750_func_002B39C0(0x400);
+    func_002B39C0(0x400);
 }
 
 
@@ -249,7 +232,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
         dst->secondMatrix = 0;
     }
     dst->params[2] = sub->data.draw.params.half[0];
-    if (thread->h212 == 0) {
+    if (thread->updatesPaused == 0) {
         ShapeAnimation *a = sub->data.draw.playback.anim.animation;
         sub->data.draw.playback.anim.delay -= sub->data.draw.playback.anim.tick;
         if ((s16)sub->data.draw.playback.anim.delay == 0) {
@@ -268,8 +251,8 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
                         sub->data.draw.playback.anim.index = 0;
                         goto zero;
                     }
-                    opus_draw_off(&b->slots, thread->h214);
-                    --thread->h218;
+                    opus_draw_off(&b->slots, thread->slotIndex);
+                    --thread->listCursor;
                     sub->hB0 |= 0x8000;
                     return;
                 }
@@ -290,6 +273,18 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
 }
 
 
+typedef union {
+    u_long128 quad;
+    struct {
+        float x, y, z;
+        float distance;
+    } point;
+} OppTrailPoint;
+
+/* Keep byte offsets separate where the index calculation is interleaved with VU setup. */
+#define TRAIL_POINT_AT(base, offset) ((OppTrailPoint *)((u8 *)(base) + (offset)))
+
+/* The ring is followed by a second set of count points for the ground-clamped trail. */
 typedef struct {
     u8 pad00[4];
     u16 count;
@@ -297,7 +292,7 @@ typedef struct {
     u16 limit;
     u16 otherIndex;
     u8 pad0C[4];
-    u8 data[0];
+    OppTrailPoint points[0];
 } OppTrailWork;
 
 typedef struct {
@@ -378,7 +373,7 @@ typedef struct {
 typedef struct {
     u8 *b;
     u8 *dst;
-    u8 *base;
+    OppTrailPoint *base;
     void *l;
     s32 i;
     s32 j;
@@ -439,14 +434,14 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     {
         u32 k;
         register u8 *bb __asm__("$4"); /* DEBT(REG): Reload the pool before accessing its slots or packet cursor. */
-        register u8 *bs __asm__("$5"); /* DEBT(REG): Pass the ring base through a1 before spilling it. */
+        register OppTrailPoint *bs __asm__("$5"); /* DEBT(REG): Pass the ring base through a1 before spilling it. */
         ScriptSub *o;
         u32 h;
         k = 0x70000000;
         sp.k = k;
         ACD_MEM();
         bb = sp.b;
-        bs = res->data;
+        bs = res->points;
         k |= 0x3F00;
         o = ((OpusPool *)bb)->slots.subs;
         sp.base = bs;
@@ -482,8 +477,8 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
         register float f2 __asm__("$f2"); /* DEBT(REG): Retain the scalar input in f2 during conversion and comparison. */
         register u32 r __asm__("$4"); /* DEBT(REG): Hold the remainder until the point offset is formed. */
-        register u8 *bp __asm__("$4"); /* DEBT(REG): Reuse a0 for the ring base after the division. */
-        register u8 *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
+        register OppTrailPoint *bp __asm__("$4"); /* DEBT(REG): Reuse a0 for the ring base after the division. */
+        register OppTrailPoint *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
         float f1;
         float fa;
         register float f0 __asm__("$f0"); /* DEBT(REG): Keep the starting scale in f0 for interpolation. */
@@ -504,9 +499,9 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         t = dt * f3;
         x = r << 4;
         __asm__("lw %0, %1" : "=r"(bp) : "m"(sp.base)); /* DEBT(FAKE): reload of the spilled base pointer */
-        p = bp + x;
+        p = TRAIL_POINT_AT(bp, x);
         __asm__("" : "+r"(p)); /* DEBT(ORDER): Compute the point address before loading its distance. */
-        f2 = *(float *)(p + 0xC);
+        f2 = p->point.distance;
         if (zero < dt) {
             if (f2 < t) {
                 dt = f2 / f3;
@@ -566,8 +561,8 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     if (n0 > 0) {
         u32 d;
         register u32 a0 __asm__("$4"); /* DEBT(REG): Use a0 for the masked ring index. */
-        u8 *base;
-        u8 *q;
+        OppTrailPoint *base;
+        OppTrailPoint *q;
 
         d = res->count;
         s7 = idx - 1;
@@ -582,12 +577,11 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         a0 = s7 & 0xFFFF;
         {
             u32 r = a0 % d;
-            base = ACD_V(u8 *, sp.base);
-            r <<= 4;
-            q = base + r;
+            base = ACD_V(OppTrailPoint *, sp.base);
+            q = &base[r];
         }
         {
-            register float fq __asm__("$f2") = *(float *)(q + 0xC); /* DEBT(REG): Use f2 for the point distance in the VU interpolation block. */
+            register float fq __asm__("$f2") = q->point.distance; /* DEBT(REG): Use f2 for the point distance in the VU interpolation block. */
             if (!(t <= fq)) {
                 goto other_path;
             }
@@ -595,10 +589,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         {
             register u32 r __asm__("$2") = idx % d; /* DEBT(REG): Hold the remainder until the point offset is formed. */
             u32 kk = ACD_V(u32, sp.k);
-            register u8 *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
+            register OppTrailPoint *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
             long z;
-            r <<= 4;
-            p = base + r;
+            r *= sizeof(OppTrailPoint);
+            p = TRAIL_POINT_AT(base, r);
             VU0_LQC2_IN3(31, 0, p, q, kk);
             VU0_LQC2(30, 0, q);
             MIPS_MFC1(z, t);
@@ -768,8 +762,8 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread base in s1 across calls. */
     ScriptSub *sub;
     OppTrailWork *res;
-    u8 *s3;
-    u8 *base;
+    OppTrailPoint *s3;
+    OppTrailPoint *base;
     u8 *m100;
     register OppTrailDrawState *w __asm__("$18"); /* DEBT(REG): Keep the per-segment draw state in s2 across matrix calls. */
     register s32 n0 __asm__("$20"); /* DEBT(REG): Keep the initial segment count in s4. */
@@ -839,9 +833,8 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         f2 = 0.0625f;
         f0 = sub->f4C;
         YOD_SEQ();
-        c <<= 5;
         o = YOD_V(ScriptSub *, sp.other);
-        s3 = (u8 *)res + c;
+        s3 = &res->points[2 * c - 1];
         __asm__ volatile("" : "+r"(s3)); /* DEBT(ORDER): Set the end pointer before dividing the distance. */
         f0 /= f1;
         f12 = 0.00390625f;
@@ -849,7 +842,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         YOD_SEQ();
         o40 = (u8 *)o->v40;
         YOD_SEQ();
-        base = res->data;
+        base = res->points;
         t = 0.0f;
         __asm__ volatile("" : "+f"(t)); /* DEBT(ORDER): Zero the sample distance before scaling the vector. */
         dt = f0 * f2;
@@ -861,20 +854,20 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     {
         register u32 r __asm__("$2"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
         register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
-        register u8 *pp __asm__("$3"); /* DEBT(REG): Use v1 for the aligned point address. */
+        register OppTrailPoint *pp __asm__("$3"); /* DEBT(REG): Use v1 for the aligned point address. */
         r = idx % a2;
         __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
-        ro = r << 4;
-        pp = base + ro;
+        ro = r * sizeof(OppTrailPoint);
+        pp = TRAIL_POINT_AT(base, ro);
         __asm__("" : "+r"(pp)); /* DEBT(ORDER): Complete the point address before loading the quadword. */
-        *(u_long128 *)s3 = *(u_long128 *)pp;
+        s3->quad = pp->quad;
     }
     YOD_MEM();
     {
-        float y = *(float *)(s3 + 4);
-        *(float *)(s3 + 0xC) = t;
+        float y = s3->point.y;
+        s3->point.distance = t;
         if (lim <= y) {
-            *(float *)(s3 + 4) = lim;
+            s3->point.y = lim;
             YOD_SEQ();
             *(u32 *)&th->m40[1][0] += 1;
             YOD_SEQ();
@@ -883,7 +876,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     YOD_MEM();
     i = 1;
-    s3 -= 0x10;
+    s3--;
     t = dt + t;
     if (i < (s32)a2) {
         {
@@ -980,16 +973,16 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
 
             o = YOD_V(ScriptSub *, sp.other);
             YOD_SEQ();
-            x = a2 << 4;
+            x = a2 * sizeof(*s3);
             k = 0.0625f;
             __asm__ volatile("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
-            s3 = base + x;
+            s3 = TRAIL_POINT_AT(base, x);
             f0 = o->v30[1];
             w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
             zero = 0.0f;
             __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
             f0 /= f3;
-            lim2 = *(float *)(s3 + 0xC);
+            lim2 = s3->point.distance;
             dt = f0 * k;
             tt = dt * f3;
             if (zero < dt) {
@@ -1047,9 +1040,9 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         th->result.words[2] = 0;
         a2 = c4 & 0xFFFF;
         th->result.words[3] = 0;
-        x = a2 << 4;
+        x = a2 * sizeof(*s3);
         c4 -= 1;
-        s3 = base + x;
+        s3 = TRAIL_POINT_AT(base, x);
         idx = c4 & 0xFFFF;
         bb = (OpusPool *)YOD_V(u8 *, sp.b);
         pk = bb->packetCursor;
@@ -1057,7 +1050,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     if (n0 > 0) {
         u32 a0;
-        register u8 *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
+        register OppTrailPoint *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
 
         {
             register s32 s7i __asm__("$3") = idx - 1; /* DEBT(REG): Compute the previous index in v1 before spilling it. */
@@ -1081,10 +1074,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register u32 r __asm__("$2"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
                 a0 = sv & 0xFFFF;
                 r = a0 % a2;
-                r <<= 4;
-                q = s3 + r;
+                r *= sizeof(OppTrailPoint);
+                q = TRAIL_POINT_AT(s3, r);
             }
-            lim = *(float *)(q + 0xC);
+            lim = q->point.distance;
             if (!(t <= lim)) {
                 goto other_path;
             }
@@ -1092,13 +1085,13 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 u32 kk;
                 register u32 r __asm__("$3"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
                 register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
-                register u8 *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
+                register OppTrailPoint *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
                 long z;
                 kk = 0x70003F00;
                 r = idx % a2;
                 __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
-                ro = r << 4;
-                p = s3 + ro;
+                ro = r * sizeof(OppTrailPoint);
+                p = TRAIL_POINT_AT(s3, ro);
                 VU0_LQC2_IN3(31, 0, p, q, kk);
                 VU0_LQC2(30, 0, q);
                 MIPS_MFC1(z, t);
@@ -1554,7 +1547,7 @@ top:
             u32 h = e->subIndex;
             ScriptSub *slots = bb->slots.subs;
             s32 f212;
-            f212 = th->h212;
+            f212 = th->updatesPaused;
             r = &slots[h];
             if (f212 != 0) {
                 u32 c = e->color.word;
@@ -1797,7 +1790,7 @@ dispatch:
         VU0_SQC2(23, 0xB0, th);
     }
     {
-        register s32 f212 __asm__("$12") = th->h212; /* DEBT(REG): Keep the update flag in t4 across frame selection. */
+        register s32 f212 __asm__("$12") = th->updatesPaused; /* DEBT(REG): Keep the update flag in t4 across frame selection. */
         ShapeAnimation *an;
         register ShapeDrawParams *tha __asm__("$5"); /* DEBT(REG): Prepare the draw parameters in a1 before checking the animation pointer. */
         if (f212 == 0) {

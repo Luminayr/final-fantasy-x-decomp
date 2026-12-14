@@ -24,6 +24,10 @@ Counting repeated code in every container gives 91.60% C across overlays, or 98.
 A matching C body can still contain inline assembly and compiler workarounds. The remaining work includes
 recovering types, naming fields and reducing [decompilation debt](docs/STYLE.md) while preserving the original bytes.
 
+The [script executor](src/game/op/opus_294CD8.c) and [draw loop](src/game/op/opp_2AC750.c) now share
+[typed callback tables and thread state](include/ffx/types.h). The draw loop also uses a 16-byte trail point
+with three coordinates and a distance. These changes improve readability without changing C coverage.
+
 Run `python3 -P tools/status.py` for current numbers and `python3 -P tools/codemap.py` to regenerate the map.
 See the [IOP and VU1 inventory](docs/IOP_VU_INVENTORY.md) for the other processors.
 

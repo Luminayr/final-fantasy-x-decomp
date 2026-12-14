@@ -190,12 +190,12 @@ def build_svg():
 
     # Header
     svg.append(f'<text x="32" y="42" class="title">Final Fantasy X (PAL SCES_504.90) — Decompilation Code Map</text>')
-    svg.append(f'<text x="32" y="64" class="small muted">Byte-accurate memory map of Main ELF .text (2.0 MB), subsystem progress, 584 EE battle-effect overlays, and IOP/VU1 inventory</text>')
+    svg.append(f'<text x="32" y="64" class="small muted">Main ELF .text (2 MiB), 584 battle-effect overlays, IOP and VU1. Matched C can include inline assembly.</text>')
 
     # Legend (top right)
     leg_x = 760
     legend = [
-        (C_MATCH, "Matched C89"),
+        (C_MATCH, "Matched C"),
         (C_OPEN, "Open Decompilable"),
         (C_POLICY, "Proven handwritten asm (INCLUDE_HASM)"),
         (C_DATA, "Data / crt0"),

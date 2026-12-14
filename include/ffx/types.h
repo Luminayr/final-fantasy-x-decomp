@@ -4205,6 +4205,11 @@ typedef struct ScriptSub {
 } ScriptSub;
 
 struct OpusPool;
+struct ScriptThread;
+typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
+typedef u16 *(*OpusCommandHandler)(struct ScriptThread *, u16 *);
+typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);
+
 typedef struct OpusPoolCallbacks {
     void (*prepareParticle)(ScriptSub *);
     int (*startParticle)(ScriptSub *);
@@ -4224,6 +4229,9 @@ typedef struct OpusCallbacks {
     int (*init)(int);
     u8 pad04[0x3C];
     OpusPoolCallbacks pool;
+    u8 pad64[0x14];
+    OpusDrawHandler *draw;         /* slot draw selector has bit 7 set */
+    OpusCommandHandler *commands;  /* opcode has bit 8 set */
 } OpusCallbacks;
 
 /* Three execution lists and one draw list share the same 0x100-byte slots. */
@@ -4283,16 +4291,18 @@ typedef struct ScriptThread {
     } scratch;
     u8 f210;
     u8 pad211[1];
-    s16 h212;
-    s16 h214;
+    s16 updatesPaused;
+    s16 slotIndex;
     s16 sp;                     /* NAME guess: index into sub->stk */
-    s16 h218;
+    s16 listCursor;
     u16 flags;
-    u8 pad21C[2];
+    u8 listIndex;
+    u8 secondPass;
     s8 b21E;                    /* NAME guess: nonzero = skip debug output (0x29C598) */
-    u8 pad21F[1];
+    s8 skipFirstPass;
     ScriptSub *sub;
-    u8 pad224[0x5C];
+    s16 *activeList;
+    u8 pad228[0x58];
     float localMatrix[4][4];
     float m2C0[4][4];
     OpusPool pool;

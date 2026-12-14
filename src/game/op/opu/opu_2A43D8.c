@@ -246,7 +246,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     state->a8.ub[0] = ((s16)thread->flags & 0xE000) >> 13;
     state->a8.ub[1] = ((u32)thread->flags & 0xE00) >> 9;
 
-    opus_draw_on(&thread->pool.slots, thread->h214);
+    opus_draw_on(&thread->pool.slots, thread->slotIndex);
     return op + 2;
 }
 
@@ -364,7 +364,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         sub->a8.operands[0] = pc[2];
         sub->a8.operands[1] = pc[3];
         pc += 4;
-        opus_draw_on(&th->pool.slots, th->h214);
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
     case 0x1000:
@@ -374,7 +374,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
     case 0x2000:
         sub->bBB = pc[1];
         sub->a8.p = pc + 3;
-        opus_draw_on(&th->pool.slots, th->h214);
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         pc = (u16 *)((u8 *)pc + (u16)((s16)pc[2] * 2) + 6);
         break;
     case 0x3000:
@@ -383,7 +383,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         break;
     case 0x4000:
         sub->bBB = 0;
-        opus_draw_off(&th->pool.slots, th->h214);
+        opus_draw_off(&th->pool.slots, th->slotIndex);
         pc += 1;
         break;
     }
@@ -461,7 +461,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
     register u8 *base __asm__("$3"); /* DEBT(REG): form the entry address from v1 */
 
     if (sub->bBB == 3) {
-        if (th->h212 != 0) {
+        if (th->updatesPaused != 0) {
             D_006A3BC4 = -1;
         } else {
             D_006A3BC4 = 0;
@@ -1285,7 +1285,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
         Ch_TextureLoadImage(chr, -1);
         pc += 1;
         func_0010D4D8(chr, -1);
-        func_002A7BA8(work, sub, th->localMatrix, th->m2C0, th->h212);
+        func_002A7BA8(work, sub, th->localMatrix, th->m2C0, th->updatesPaused);
         MsEffectWaitFlag(1);
         sub->bB2 |= 1;
         break;

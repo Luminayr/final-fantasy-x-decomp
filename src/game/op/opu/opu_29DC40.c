@@ -353,7 +353,7 @@ typedef struct OpuSubClear {
     u8 bBA;
 } OpuSubClear;
 
-extern void (*_opu_jtbl_00373518[])(ScriptThread *, u16 *) __asm__("jtbl_00373518");
+extern OpusUpdateHandler jtbl_00373518[];
 
 u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
 {
@@ -363,17 +363,17 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
     case 0x0000:
         MMI_SQ_ZERO(0x30, sub);
         MMI_SQ_ZERO(0x40, sub);
-        _opu_jtbl_00373518[sub->bBA](th, pc);
+        jtbl_00373518[sub->bBA](th, pc);
         break;
     case 0x1000:
         sub->q40 = 0;
         sub->w48 = 0;
-        _opu_jtbl_00373518[sub->bBA](th, pc);
+        jtbl_00373518[sub->bBA](th, pc);
         break;
     case 0x2000:
         sub->q30 = 0;
         sub->w38 = 0;
-        _opu_jtbl_00373518[sub->bBA](th, pc);
+        jtbl_00373518[sub->bBA](th, pc);
         break;
     case 0x4000:
         MMI_SQ_ZERO(0x50, sub);
@@ -814,7 +814,6 @@ u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
 extern void func_001AF2E8(void *);
 extern float func_002965F8(s32, s32);
 float func_00296640(int id, int in_battle);
-extern void *jtbl_00373518[];
 extern void op_unit_m(void *);
 extern void op_rt_m_6(void *, void *, void *, void *, s32);
 extern void func_002B5880(void *, void *, void *);
@@ -847,7 +846,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x2000:
-        ((void (*)(ScriptThread *, u16 *))jtbl_00373518[*(u8 *)((u8 *)sub + 0xBA)])(th, pc);
+        jtbl_00373518[sub->bBA](th, pc);
         pc += 1;
         break;
     case 0x3000:

@@ -528,11 +528,11 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         p = op_malloc(*(void **)((u8 *)th + 0x3A8), sz);
         *(void **)((u8 *)sub + 0xBC) = p;
         func_002A8460(p, 8, 16, *(u16 *)((u8 *)sub + 0xD0));
-        opus_draw_on((IdList *)((u8 *)th + 0x300), th->h214);
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
     case 1: {
-        if (th->h212 == 0) {
+        if (th->updatesPaused == 0) {
             Chr *c;
             if (sub->b18 < 0x14) {
                 c = (Chr *)MsGetWeaponHandle(sub->b18, 0);
@@ -1253,7 +1253,7 @@ u16 *opu_et_ovl(ScriptThread *th, u16 *pc)
         sub->a8.h = v;
         sub->pAC = dst;
         sub->bBB = 11;
-        opus_draw_on(&th->pool.slots, th->h214);
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
     return pc + 3;
@@ -1628,7 +1628,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
                       sub->v40[0] + 2048.0f,
                       sub->v40[1] + 2048.0f,
                       1.0f, 16777215.0f, 1.0f, 65536.0f);
-        func_002B2E10(op_ota_encount1_draw, p, th->h214, 1);
+        func_002B2E10(op_ota_encount1_draw, p, th->slotIndex, 1);
         break;
     }
     case 4:
@@ -1810,7 +1810,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
     halfSpan = (u32)span >> 1;
     for (i = 0; i < grid->width * grid->height * grid->depth; i++, p++) {
         s32 t;
-        if (th->h212 == 0) {
+        if (th->updatesPaused == 0) {
             p->position[0] += dx;
             p->position[1] += dy;
             p->position[2] += dz;
@@ -2608,7 +2608,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
     int n;
 
     (void)unused_mat;
-    if ((sub->hB0 & 1) != 0 && th->h212 == 0) {
+    if ((sub->hB0 & 1) != 0 && th->updatesPaused == 0) {
         float f21 = a0->lower[0] * 1.2f;
         float f20 = a0->upper[0] * 1.2f;
         register float diff __asm__("$f9") = f20 - f21; /* DEBT(REG): keep the X range in f9 across both modes */
@@ -2980,7 +2980,7 @@ void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float
     a1_alpha = (s32)s_sub->f4C;
 
     for (i = 0; i < ENC_RAYS; i++, p++, out++) {
-        if (th->h212 == 0) {
+        if (th->updatesPaused == 0) {
             p->centerPhase += p->centerStep;
             if (p->centerPhase >= 1.0f) {
                 p->centerPhase = 1.0f;
@@ -3223,7 +3223,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         m->dstEntry = &owu_chr_status[opus_get_chr_status_index_by_chrno(p[3])];
         p += 4;
         t->bBB = 0x12;
-        opus_draw_on(&th->pool.slots, th->h214);
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
     case 0x1000: {

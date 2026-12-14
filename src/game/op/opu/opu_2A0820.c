@@ -36,7 +36,7 @@ u16 *opu_unit(ScriptThread *th, u16 *pc)
     ScriptSub *unit;
     int serial;
 
-    if (th->h212 != 0) {
+    if (th->updatesPaused != 0) {
         th->result.self = th;
         return pc + 2;
     }
@@ -230,14 +230,14 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         func_00295E28(obj300, v, 1);
         *(u8 *)((u8 *)th + 0x210) = 1;
         *(s16 *)((u8 *)th + 0x216) = 0;
-        *(u16 *)((u8 *)th + 0x218) -= 1;
+        th->listCursor--;
         break;
     }
     case 0x2000: {
         u8 *p = (u8 *)opus_no_get(obj300, sub, pc[1]);
         register int off __asm__("$16") = pc[2];
 
-        *(u16 *)(p + off) = *(u16 *)((u8 *)th + 0x214);
+        *(u16 *)(p + off) = (u16)th->slotIndex;
         pc += 3;
         break;
     }
@@ -474,7 +474,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     sub->a8.ub[0] = ((s16)th->flags & 0xE000) >> 13;
     p[1] = (th->flags & 0xE00) >> 9;
     p[2] = *(u8 *)&th->flags - 0x24;
-    opus_draw_on(slots, th->h214);
+    opus_draw_on(slots, th->slotIndex);
     sub->data.draw.playback.anim.current = a->frames;
     sub->data.draw.playback.anim.packet = (u8 *)(a->frames[0].offset + (s32)a);
     sub->data.draw.playback.anim.index = 0xFFFF;
@@ -568,7 +568,7 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
     switch (*(s16 *)((u8 *)th + 0x21A) & 0xF000) {
     case 0x0000:
         ((u8 *)sub)[0xBB] = 4;
-        opus_draw_on((u8 *)th + 0x300, *(s16 *)((u8 *)th + 0x214));
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     case 0x1000: {
         register u32 rgba __asm__("$7");
@@ -612,7 +612,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
     int extra;
     int base_sz;
 
-    opus_draw_on((u8 *)th + 0x300, *(s16 *)((u8 *)th + 0x214));
+    opus_draw_on(&th->pool.slots, th->slotIndex);
     *(s16 *)(sub + 0xC0) = 0x80;
     *(s16 *)(sub + 0xC2) = 0x48;
     *(s32 *)(sub + 0xC4) = 0;
@@ -732,13 +732,13 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
             __asm__("" : "+r"(npc));
             pc = npc;
         }
-        opus_draw_on((u8 *)th + 0x300, *(s16 *)((u8 *)th + 0x214));
+        opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     }
     case 0x1000:
         step = 4;
     common:
-        if (*(s16 *)((u8 *)th + 0x212) == 0) {
+        if (th->updatesPaused == 0) {
             if (((u8 *)sub)[0xBB] == 9) {
                 register u8 *hdr __asm__("$7") = *(u8 **)((u8 *)sub + 0xA8);
                 u16 cur = *(u16 *)(hdr + 2);
