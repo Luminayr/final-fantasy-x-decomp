@@ -7,7 +7,7 @@
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-void func_002AF1D0(ScriptThread *o, int b)
+void func_002AF1D0(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
     s16 k = *t->a8.drawArgs;
@@ -26,7 +26,7 @@ void func_002AF1D0(ScriptThread *o, int b)
         func_002AF828(o, b);
         break;
     case 5:
-        opp_dbg_draw_line_circle(o, b);
+        opp_dbg_draw_line_circle(o, (int)b);
         break;
     }
 }
@@ -37,7 +37,7 @@ void func_002B41B0(const char *fmt, ...);
 struct ScriptSub;
 void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
 
-void opp_dbg_draw_spl(ScriptThread *o, int b)
+void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
     s16 idx = t->a8.drawArgs[1];
@@ -48,7 +48,7 @@ void opp_dbg_draw_spl(ScriptThread *o, int b)
     if (idx == 0) {
         tgt = t;
     } else {
-        tgt = opus_no_get((void *)b, t, idx);
+        tgt = opus_no_get(b, t, idx);
     }
     spl = tgt->pBC;
     if (spl == 0) {
@@ -65,16 +65,15 @@ void opp_dbg_draw_spl(ScriptThread *o, int b)
     } else {
         func_002DCE38(o, (u8 *)o + 0x2C0, loc);
     }
-    op_spline_draw_path3((u8 *)(*(int *)(spl + 8)), *(int *)(spl + 0xC), *(s16 *)spl, o, (u8 *)(*(int *)(b + 0x28)));
+    op_spline_draw_path3((u8 *)(*(int *)(spl + 8)), *(int *)(spl + 0xC), *(s16 *)spl, o, (u8 *)b->slots.w28);
 }
 
 extern u_long128 D_006F2CE0[];
 extern void func_002B2A80(void *, s32, s32, s32);
 
-void func_002AF368(ScriptThread *o, int b)
+void func_002AF368(ScriptThread *o, OpusPool *b)
 {
-    u8 *bptr = (u8 *)b;
-    u8 *pkt = *(u8 **)(bptr + 0x54);
+    u8 *pkt = b->packetCursor;
     u8 *t = (u8 *)o->sub;
     u8 *p = *(u8 **)(t + 0xA8);
     u16 *src = (u16 *)(p + *(s16 *)(p + 2));
@@ -98,7 +97,7 @@ void func_002AF368(ScriptThread *o, int b)
         *(u_long128 *)(pkt + 0x90) = gs[7];
     }
     func_002B2A80(pkt, 0xA, 0, 0);
-    *(u8 **)(bptr + 0x54) = pkt + 0xA0;
+    b->packetCursor = pkt + 0xA0;
 }
 
 #include "vu0.h"
@@ -138,10 +137,10 @@ void func_002AF4B8(u16 *src)
 
 #include "vu0.h"
 
-typedef union U64Alias0 {
+typedef union OppPacketWord {
     u64 q;
     u8 b[8];
-} U64Alias0;
+} OppPacketWord;
 
 void func_002B5978(void *, void *, float);
 void opus_chara_root_m_get(void *, void *);
@@ -151,9 +150,9 @@ void func_002B58B0(void *, void *, void *);
 void func_002B2AD8(void *, s32, s32, s32);
 void func_002B56D8(void *a, void *b, void *c);
 
-void func_002AF648(ScriptThread *o, int b)
+void func_002AF648(ScriptThread *o, OpusPool *b)
 {
-    volatile int b_slot;
+    OpusPool *volatile b_slot;
     u8 *arg0 = (u8 *)o;
     u8 *t = (u8 *)o->sub;
     u8 *s0;
@@ -175,7 +174,7 @@ void func_002AF648(ScriptThread *o, int b)
         float f40;
         f40 = *(float *)(t + 0x40);
         idx <<= 2;
-        s0 = *(u8 **)((u8 *)b + 0x54);
+        s0 = b->packetCursor;
         {
             u8 *ptr = (u8 *)owu_chr_hd + idx;
             chr = *(void **)ptr;
@@ -198,7 +197,7 @@ void func_002AF648(ScriptThread *o, int b)
     *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
     *(u64 *)(s0 + 0x18) = 0x4141EULL;
     *(s8 *)(s0 + 0x20) = -0x78;
-    ((U64Alias0 *)(s0 + 0x28))->q = 0x42ULL;
+    ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
     s0[0x34] = 0;
     {
         u32 w = 0xF0F0F0F0;
@@ -222,24 +221,24 @@ void func_002AF648(ScriptThread *o, int b)
     func_002B58B0(s0 + 0x60, arg0, p90);
     s0 += 0x70;
     {
-        register u8 *bp __asm__("$2") = (u8 *)b_slot;
-        register u8 *bp3 __asm__("$3");
-        func_002B2AD8(*(void **)(bp + 0x54), (s32)(s0 - *(u8 **)(bp + 0x54)) / 16, 0, 0);
-        bp3 = (u8 *)b_slot;
-        *(u8 **)(bp3 + 0x54) = s0;
+        register OpusPool *bp __asm__("$2") = b_slot; /* DEBT(REG): reload the packet source into v0 */
+        register OpusPool *bp3 __asm__("$3"); /* DEBT(REG): reload the destination into v1 after submission */
+        func_002B2AD8(bp->packetCursor, (s32)(s0 - bp->packetCursor) / 16, 0, 0);
+        bp3 = b_slot;
+        bp3->packetCursor = s0;
     }
 }
 
-void func_002AF828(ScriptThread *o, int b)
+void func_002AF828(ScriptThread *o, OpusPool *b)
 {
     u8 *arg0 = (u8 *)o;
     u8 *t = (u8 *)o->sub;
-    u8 *s0 = *(u8 **)((u8 *)b + 0x54);
+    u8 *s0 = b->packetCursor;
     s16 *pA8 = *(s16 **)(t + 0xA8);
     s16 idx1 = pA8[1];
     s16 idx2 = pA8[2];
-    u8 *t1 = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)t, idx1);
-    u8 *t2 = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)t, idx2);
+    u8 *t1 = (u8 *)opus_no_get(b, (struct ScriptSub *)t, idx1);
+    u8 *t2 = (u8 *)opus_no_get(b, (struct ScriptSub *)t, idx2);
     void *loc = opus_local_get(arg0, t);
     u_long128 c;
 
@@ -247,7 +246,7 @@ void func_002AF828(ScriptThread *o, int b)
     *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
     *(u64 *)(s0 + 0x18) = 0x4141EULL;
     *(s8 *)(s0 + 0x20) = -0x78;
-    ((U64Alias0 *)(s0 + 0x28))->q = 0x42ULL;
+    ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
     s0[0x34] = 0;
     {
         u32 w = 0xF0F0F0F0;
@@ -264,17 +263,19 @@ void func_002AF828(ScriptThread *o, int b)
     *(u_long128 *)(s0 + 0x50) = c;
     func_002B58B0(s0 + 0x60, arg0, t2 + 0x90);
     s0 += 0x70;
-    func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
-    *(u8 **)((u8 *)b + 0x54) = s0;
+    func_002B2AD8(b->packetCursor, (s32)(s0 - b->packetCursor) / 16, 0, 0);
+    b->packetCursor = s0;
 }
 
 extern u32 D_00551BD0;
 void func_002B64B0(void *, void *, void *, float);
 s32 op_point_get_line_circle(void *, void *, float, float, float, float, float, float, float);
 
-void opp_dbg_draw_line_circle(ScriptThread *o, int b)
+void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
 {
+
 #define arg0 ((u8 *)o)
+#define pool ((OpusPool *)poolAddress) /* DEBT(CAST): an integer argument keeps the cursor store before the endpoint loads */
     /* DEBT(REG): register layout of the original pinned */
     u8 *t = (u8 *)o->sub;
     s16 *pA8 = *(s16 **)(t + 0xA8);
@@ -293,14 +294,14 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
     int n;
     register int col __asm__("$23");
 
-    tg[0] = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)t, pA8[1]);
+    tg[0] = (u8 *)opus_no_get(pool, (struct ScriptSub *)t, pA8[1]);
     {
         /* DEBT(REG): second argument register loaded first */
         u8 *a1 = t;
         int a2;
         __asm__ volatile("" : "+r"(a1));
         a2 = idx2;
-        tg[1] = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)a1, a2);
+        tg[1] = (u8 *)opus_no_get(pool, (struct ScriptSub *)a1, a2);
     }
     {
         u8 *a1 = t;
@@ -308,17 +309,17 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
         u8 *r;
         __asm__ volatile("" : "+r"(a1));
         a2 = idx3;
-        r = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)a1, a2);
+        r = (u8 *)opus_no_get(pool, (struct ScriptSub *)a1, a2);
         a1 = t;
         t3 = r;
         loc = opus_local_get(arg0, a1);
     }
     func_002B56D8(arg0, arg0 + 0x2C0, loc);
-    s0 = *(u8 **)((u8 *)b + 0x54);
+    s0 = pool->packetCursor;
     *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
     *(u64 *)(s0 + 0x18) = 0x4141EULL;
     *(s8 *)(s0 + 0x20) = -0x78;
-    ((U64Alias0 *)(s0 + 0x28))->q = 0x42ULL;
+    ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
     s0[0x34] = 0;
     {
         u32 w = 0xF0F0F0F0;
@@ -343,7 +344,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
         func_002B58B0(s0 + 0x60, arg0, g + 0x90);
     }
     s0 += 0x70;
-    func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
+    func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     {
         /* DEBT(FAKE)/DEBT(ORDER): the high half of &D_00551BD0 is loaded before the store and reused by both reads */
         u32 *hi;
@@ -351,7 +352,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
         float four;
         float tf;
         MIPS_LUI_HI(hi, D_00551BD0);
-        *(u8 **)((u8 *)b + 0x54) = s0;
+        pool->packetCursor = s0;
         MIPS_ASM_LW(dv, %%lo(D_00551BD0), hi);
         tf = (float)dv;
         MIPS_ASM_LW(dv, %%lo(D_00551BD0), hi);
@@ -365,7 +366,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
             __asm__("" : : "r"(blink));
         }
     }
-    s0 = *(u8 **)((u8 *)b + 0x54);
+    s0 = pool->packetCursor;
     {
         /* DEBT(REG)/DEBT(ORDER): loop set-up in the original's registers and order */
         register u8 *a __asm__("$4") = arg0 + 0x110;
@@ -452,7 +453,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
             s0 += 0x40;
         } while (i >= 0);
     }
-    func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
+    func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     pt = p100;
     __asm__ volatile("" : "+r"(pt) : "r"(t390)); /* DEBT(REG): also keeps t390 allocated behind `b` ($22) */
     {
@@ -469,7 +470,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
         float f17v;
         float f18v;
         a0 = p100;
-        *(u8 **)((u8 *)b + 0x54) = s0;
+        pool->packetCursor = s0;
         f0v = *(float *)(t3 + 0x3C);
         g = tg[0];
         f14v = 0.0625f;
@@ -485,7 +486,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
         f17v = *(float *)(g + 0x90);
         n = op_point_get_line_circle(a0, a1, f12v, f13v, f14v, f15v, f16v, f17v, f18v);
     }
-    s0 = *(u8 **)((u8 *)b + 0x54);
+    s0 = pool->packetCursor;
     *(u64 *)(s0 + 0x10) = (u64)(n | 0x8000) | 0x4003400000000000ULL;
     *(u64 *)(s0 + 0x18) = 0x441EULL;
     s0 += 0x20;
@@ -542,9 +543,10 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int b)
         } while (i != 0);
     }
     if (n != 0) {
-        func_002B2AD8(*(void **)((u8 *)b + 0x54), (s32)(s0 - *(u8 **)((u8 *)b + 0x54)) / 16, 0, 0);
-        *(u8 **)((u8 *)b + 0x54) = s0;
+        func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
+        pool->packetCursor = s0;
     }
+#undef pool
 #undef arg0
 }
 
@@ -555,7 +557,7 @@ extern u8 owu_chr_drawoff_back[];
 void func_002B5348(void *, void *, void *, void *);
 s32 op1_md_draw(s32, void *);
 
-void func_002AFDC0(ScriptThread *o, int b)
+void func_002AFDC0(ScriptThread *o, OpusPool *b)
 {
     u8 *arg0 = (u8 *)o;
     u8 *t = (u8 *)o->sub;
@@ -616,7 +618,7 @@ void func_002AFDC0(ScriptThread *o, int b)
     func_002B56D8(p80, a1, p80);
     func_002B56D8(pC0, arg0 + 0x2C0, p80);
     /* DEBT(ORDER): empty asm statements keep the store order */
-    v1 = *(u32 *)((u8 *)b + 0x28);
+    v1 = b->slots.w28;
     a1 = arg0;
     __asm__ volatile("" : "+r"(a1), "+r"(v1) : : "memory");
     *(u32 *)(arg0 + 0x1C) = 0;
@@ -624,7 +626,7 @@ void func_002AFDC0(ScriptThread *o, int b)
     *(u32 *)(arg0 + 0x4) = v1;
     v0 = *(u32 *)(t + 0xC4);
     __asm__ volatile("" : "+r"(v0) : : "memory");
-    v1 = *(u32 *)((u8 *)b + 0x54);
+    v1 = (u32)b->packetCursor;
     *(u32 *)(arg0 + 0x40) = v0;
     *(u8 **)(arg0 + 0x20) = pC0;
     *(u8 **)(arg0 + 0x30) = p80;
@@ -633,7 +635,7 @@ void func_002AFDC0(ScriptThread *o, int b)
     *(u64 *)(arg0 + 0x38) = 0;
     __asm__ volatile("" : : : "memory");
     *(u32 *)(arg0 + 0x44) = 0;
-    *(s32 *)((u8 *)b + 0x54) = op1_md_draw(*(s32 *)(t + 0xE0), a1);
+    b->packetCursor = (u8 *)op1_md_draw(*(s32 *)(t + 0xE0), a1);
 }
 
 
@@ -647,7 +649,7 @@ void *func_002B0178(void *, void *, void *, void *, s32);
 void func_002B0400(void *, void *, void *, void *, void *);
 void func_002B56D8(void *a, void *b, void *c);
 
-void opp_md_point4(void *arg0, void *arg1)
+void opp_md_point4(void *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
     void *p80 = o->m80;
@@ -671,7 +673,7 @@ void opp_md_point4(void *arg0, void *arg1)
     ret = (s32)func_002B0178(p100, arg0, arg1, t, pA8[1]);
     *(u32 *)((u8 *)arg0 + 0x100) |= 0x40;
     func_002B0400(p100, arg0, arg1, t, pA8_1);
-    *(s32 *)((u8 *)arg1 + 0x54) = op1_md_draw(ret, p100);
+    arg1->packetCursor = (u8 *)op1_md_draw(ret, p100);
 }
 
 typedef struct {
@@ -703,36 +705,12 @@ typedef struct {
     u8 x4D;
 } OppsMdcDraw;
 
-typedef struct {
-    u8 pad00[0x28];
-    u32 x28;
-    u8 pad2C[0x28];
-    u32 x54;
-    u8 pad58[0x08];
-    s32 x60[8];
-} OppArg2;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 x18;
-    u8 pad19[0x05];
-    u8 x1E;
-    u8 pad1F[0xA1];
-    u16 xC0;
-    u16 xC2;
-    u32 xC4;
-    union {
-        u32 w;
-        u8 b[4];
-    } xC8;
-} OppArg3;
-
 void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
 {
     OppsMdcDraw *d = (OppsMdcDraw *)arg0;
     u8 *p1 = (u8 *)arg1;
-    OppArg2 *p2 = (OppArg2 *)arg2;
-    OppArg3 *p3 = (OppArg3 *)arg3;
+    OpusPool *p2 = arg2;
+    ScriptSub *p3 = arg3;
     u32 c80 = 0x80;
     void *pC0 = p1 + 0xC0;
     register void *p40 __asm__("$9") = p1 + 0x40;
@@ -741,18 +719,19 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     register u32 v1 __asm__("$3");
 
     __asm__("" : "+r"(pC0) : "r"(c80));
-    v0 = p3->xC8.w;
-    d->x1C.w = 0;
-    d->x18.w = v0;
+    v0 = p3->data.draw.wC8;
+    /* DEBT(ORDER): clear the extra colour before copying the script colour. */
+    *(volatile u32 *)&d->x1C.w = 0;
+    *(volatile u32 *)&d->x18.w = v0;
     *(volatile u64 *)&d->x10 = 0;
-    v0 = p2->x28;
-    v1 = p3->xC0;
+    v0 = p2->slots.w28;
+    v1 = p3->data.draw.flags;
     *(volatile u8 *)&d->x4D = c80;
     *(volatile u8 *)&d->x4C = c80;
     *(volatile u32 *)&d->x04 = v0;
     *(volatile u32 *)&d->x00 = v1;
-    v0 = p2->x54;
-    v1 = *(volatile u16 *)&p3->xC2;
+    v0 = (u32)p2->packetCursor;
+    v1 = *(volatile u16 *)&p3->data.draw.hC2;
     *(volatile u32 *)&d->x34 = v0;
     *(volatile u16 *)&d->x08 = v1;
     __asm__ volatile("" : : : "memory");
@@ -766,7 +745,7 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     __asm__ volatile("" : : : "memory");
     d->x24 = p1;
     if (arg4 >= 0) {
-        return op_oef2_a_get((struct Oef2Hdr *)p2->x60[p3->x1E], 4, arg4);
+        return op_oef2_a_get((struct Oef2Hdr *)p2->res[p3->b1E], 4, arg4);
     }
     return 0;
 }
@@ -986,16 +965,11 @@ void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     }
 }
 
-typedef union U64Alias {
-    u64 q;
-    u8 b[8];
-} U64Alias; /* DEBT(NAME) */
-
-void opp_gline(void *arg0, void *arg1)
+void opp_gline(void *arg0, OpusPool *arg1)
 {
     u8 *s1 = *(u8 **)((u8 *)arg0 + 0x220);
     u8 *s4 = (u8 *)opus_no_get(arg1, (struct ScriptSub *)s1, *(s16 *)(s1 + 0xA8));
-    u8 *s0 = *(u8 **)((u8 *)arg1 + 0x54);
+    u8 *s0 = arg1->packetCursor;
     void *loc = opus_local_get(arg0, s1);
     u_long128 c;
 
@@ -1005,7 +979,7 @@ void opp_gline(void *arg0, void *arg1)
     s0[0x20] = s1[0xC2];
     {
         u8 c3 = s1[0xC3];
-        ((U64Alias *)(s0 + 0x28))->q = 0x42ULL;
+        ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
         s0[0x34] = c3;
     }
     {
@@ -1023,12 +997,12 @@ void opp_gline(void *arg0, void *arg1)
     *(u_long128 *)(s0 + 0x50) = c;
     func_002B58B0(s0 + 0x60, arg0, s4 + 0x90);
     s0 += 0x70;
-    func_002B2AD8(*(void **)((u8 *)arg1 + 0x54), (s32)(s0 - *(u8 **)((u8 *)arg1 + 0x54)) / 16, 0, 0);
-    *(u8 **)((u8 *)arg1 + 0x54) = s0;
+    func_002B2AD8(arg1->packetCursor, (s32)(s0 - arg1->packetCursor) / 16, 0, 0);
+    arg1->packetCursor = s0;
 }
 
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
-int op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
+u8 *op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
 void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4);
 
 void func_002B06B0(ScriptThread *thread) {
@@ -1053,14 +1027,14 @@ void func_002B06B0(ScriptThread *thread) {
     model = rcefChrDraw(draw, (u8 *)thread, (u8 *)pool, (u8 *)sub, sub->a8.h);
     draw->x4C = 0x80;
     draw->x4D = 0;
-    pool->w54 = op1_mdc_draw(model, draw, actorMatrix, thread->localMatrix, cameraMatrix);
+    pool->packetCursor = op1_mdc_draw(model, draw, actorMatrix, thread->localMatrix, cameraMatrix);
 }
 
 void _opp_func_002B0BF0(void *, void *, void *, void *, void *) __asm__("func_002B0BF0");
 void _opp_func_002B0DC8(void *, void *, void *, void *, void *) __asm__("func_002B0DC8");
 
 /* DEBT(ORDER): barriers keep lw/lq/sq/sw before opus_rt_m_chara */
-void opp_mdc_parallel4(void *arg0, void *arg1)
+void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
     void *p80 = o->m80;
@@ -1068,7 +1042,7 @@ void opp_mdc_parallel4(void *arg0, void *arg1)
     void *p100 = (u8 *)arg0 + 0x100;
     ScriptSub *t = o->sub;
     register s16 *pA8 __asm__("$22") = t->a8.drawArgs; /* DEBT(REG): retain draw arguments in s6 across matrix calls. */
-    s32 ret;
+    void *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100));
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
@@ -1077,13 +1051,13 @@ void opp_mdc_parallel4(void *arg0, void *arg1)
     opus_rt_m_chara(p80, t->b18, t->f3C, arg0, t->pos, o->b21E);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
-    ret = rcefChrDraw(p100, arg0, arg1, (u8 *)t, *pA8);
+    ret = rcefChrDraw(p100, arg0, (u8 *)arg1, (u8 *)t, *pA8);
     _opp_func_002B0BF0(p100, arg0, arg1, t, pA8);
-    *(s32 *)((u8 *)arg1 + 0x54) = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
+    arg1->packetCursor = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
 }
 
 /* DEBT(ORDER): barriers keep lw/lq/sq/sw before opus_rt_m_chara */
-void opp_mdc_point4(void *arg0, void *arg1)
+void opp_mdc_point4(void *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
     void *p80 = o->m80;
@@ -1091,7 +1065,7 @@ void opp_mdc_point4(void *arg0, void *arg1)
     void *p100 = (u8 *)arg0 + 0x100;
     ScriptSub *t = o->sub;
     register s16 *pA8 __asm__("$22") = t->a8.drawArgs; /* DEBT(REG): retain draw arguments in s6 across matrix calls. */
-    s32 ret;
+    void *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100));
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
@@ -1100,10 +1074,10 @@ void opp_mdc_point4(void *arg0, void *arg1)
     opus_rt_m_chara(p80, t->b18, t->f3C, arg0, t->pos, o->b21E);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
     func_002B56D8(pC0, o->m2C0, pC0);
-    ret = rcefChrDraw(p100, arg0, arg1, (u8 *)t, *pA8);
+    ret = rcefChrDraw(p100, arg0, (u8 *)arg1, (u8 *)t, *pA8);
     *(u32 *)((u8 *)arg0 + 0x100) |= 0x40;
     _opp_func_002B0DC8(p100, arg0, arg1, t, pA8);
-    *(s32 *)((u8 *)arg1 + 0x54) = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
+    arg1->packetCursor = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
 }
 
 void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
@@ -1136,13 +1110,13 @@ void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
     v0 = *(u16 *)(a3 + 0xC0);
     *(volatile u32 *)&a0->x0C = 0;
     a0->x00 = v0;
-    v1 = *(u32 *)(a2 + 0x28);
+    v1 = ((OpusPool *)a2)->slots.w28;
     v6 = *(u32 *)(a3 + 0xC4);
     *(volatile u8 *)&a0->x4D = c80;
     a0->x4C = c80;
     a0->x04 = v1;
     v1 = *(u16 *)(a3 + 0xC2);
-    v0 = *(u32 *)(a2 + 0x54);
+    v0 = *(u32 *)&((OpusPool *)a2)->packetCursor;
     a0->x40 = v6;
     *(volatile u32 *)&a0->x34 = v0;
     a0->x08 = v1;
@@ -1158,7 +1132,7 @@ void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
     Ch_TextureLoadImage(hd, neg1);
     func_0010D4D8(hd, -1);
     if (a4 != -1) {
-        return (void *)op_oef2_a_get((struct Oef2Hdr *)(*(s32 *)(a2 + (*(u8 *)(a3 + 0x1E) << 2) + 0x60)), 4, a4);
+        return (void *)op_oef2_a_get((struct Oef2Hdr *)((OpusPool *)a2)->res[((ScriptSub *)a3)->b1E], 4, a4);
     }
     return 0;
 }
@@ -1199,14 +1173,14 @@ void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
     a0->x0C = 0;
     __asm__ volatile("" : : : "memory");
     a0->x00 = c808080;
-    v3 = *(u32 *)(r_a2 + 0x28);
+    v3 = ((OpusPool *)r_a2)->slots.w28;
     v6 = *(u32 *)(r_a3 + 0xC4);
     a0->x4D = c80;
     __asm__ volatile("" : : : "memory");
     a0->x04 = v3;
     a0->x4C = c80;
     a0->x40 = v6;
-    c808080 = *(u32 *)(r_a2 + 0x54);
+    c808080 = *(u32 *)&((OpusPool *)r_a2)->packetCursor;
     __asm__ volatile("" : "+r"(c808080) : : "memory");
     v3 = *(u16 *)(r_a3 + 0xC2);
     a0->x34 = c808080;
@@ -1452,16 +1426,16 @@ void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 struct ShadowEntList;
 u8 *func_002A88F8(struct ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s16 alpha_mode);
 
-void opp_weapon_shadow(ScriptThread *o, void *b)
+void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
 {
     u8 *t = (u8 *)o->sub;
-    int b54 = *(int *)((u8 *)b + 0x54);
+    u8 *packet = b->packetCursor;
     int v = *(int *)(t + 0x44);
 
     VU0_QMTC2_NI(31, v);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(v, 31);
-    *(int *)((u8 *)b + 0x54) = (int)func_002A88F8((struct ShadowEntList *)(*(int *)(t + 0xBC)), v, (u8 *)b54, *(int *)(t + 0xC8), *(int *)(t + 0xA8), *(s16 *)(t + 0xC2));
+    b->packetCursor = func_002A88F8((struct ShadowEntList *)(*(int *)(t + 0xBC)), v, packet, *(int *)(t + 0xC8), *(int *)(t + 0xA8), *(s16 *)(t + 0xC2));
 }
 
 void opp_et_ovl(void) {

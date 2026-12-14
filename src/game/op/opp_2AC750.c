@@ -234,7 +234,7 @@ void opp_anm(u8 *th, u8 *b)
         _anm_func_002B56D8(p, m2C0, a2);
     }
     {
-        register u32 v __asm__("$3") = *(u32 *)(b + 0x54); /* DEBT(REG) */
+        register u32 v __asm__("$3") = (u32)((OpusPool *)b)->packetCursor; /* DEBT(REG) */
         *(u8 **)(th + 0x10) = p;
         *(u32 *)(th + 0x14) = v;
     }
@@ -289,7 +289,7 @@ void opp_anm(u8 *th, u8 *b)
         }
     }
     if (!(_anm_drawoff[sub[0x18]] & sub[0xB3])) {
-        *(void **)(b + 0x54) = func_002CD590(*(void **)(sub + 0xE8), (ShapeDrawParams *)th);
+        ((OpusPool *)b)->packetCursor = func_002CD590(*(void **)(sub + 0xE8), (ShapeDrawParams *)th);
     }
 }
 
@@ -519,7 +519,7 @@ void func_002ACD20(u8 *th_, u8 *b_)
         *(u32 *)(th + 0xC) = c4;
         idx = *(u16 *)(res + 6);
         bb = ACD_V(u8 *, sp.b);
-        pkt = *(u8 **)(bb + 0x54);
+        pkt = ((OpusPool *)bb)->packetCursor;
     }
     if (n0 > 0) {
         u32 d;
@@ -716,7 +716,7 @@ done:
     }
     {
         register u8 *bb __asm__("$3") = ACD_V(u8 *, sp.b);
-        *(u8 **)(bb + 0x54) = pkt;
+        ((OpusPool *)bb)->packetCursor = pkt;
     }
 }
 
@@ -1078,7 +1078,7 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
         s3 = base + x;
         idx = c4 & 0xFFFF;
         bb = YOD_V(u8 *, sp.b);
-        pk = *(u8 **)(bb + 0x54);
+        pk = ((OpusPool *)bb)->packetCursor;
         sp.pkt = pk;
     }
     if (n0 > 0) {
@@ -1286,7 +1286,7 @@ done:
     {
         register u8 *pk __asm__("$6") = YOD_V(u8 *, sp.pkt);
         register u8 *bb __asm__("$4") = YOD_V(u8 *, sp.b);
-        *(u8 **)(bb + 0x54) = pk;
+        ((OpusPool *)bb)->packetCursor = pk;
     }
 }
 
@@ -1309,7 +1309,7 @@ void func_002AD890(ScriptThread *o, void *b)
     VU0_QMFC2_NI(rgba, 31);
     __asm__ volatile("ppach %0, $0, %0" : "+r"(rgba));
     __asm__ volatile("ppacb %0, $0, %0" : "+r"(rgba));
-    *(int *)((u8 *)b + 0x54) = (int)func_002B2F30((u8 *)(*(int *)((u8 *)b + 0x54)), rgba, t[0xA8], t[0xA9]);
+    ((OpusPool *)b)->packetCursor = func_002B2F30(((OpusPool *)b)->packetCursor, rgba, t[0xA8], t[0xA9]);
 }
 
 extern u8 _dtt_drawoff[] __asm__("owu_chr_drawoff_back");
@@ -1442,7 +1442,7 @@ void opp_dtt(u8 *th, u8 *b)
         u64 bits = 0x24020000;
         u64 hi = 0x200000000ULL;
         bits = fl | bits;
-        pkt = *(u8 **)(b + 0x54);
+        pkt = ((OpusPool *)b)->packetCursor;
         {
             u8 *wa = w;
             u8 *e;
@@ -1462,7 +1462,7 @@ void opp_dtt(u8 *th, u8 *b)
     }
     if (_dtt_func_002832F0(w)) {
         u8 *e = *(u8 **)(w + 0x24);
-        *(u8 **)(b + 0x54) = e;
+        ((OpusPool *)b)->packetCursor = e;
         _dtt_func_002B2AD8(pkt, (s32)(e - pkt) >> 4, *(s32 *)(w + 0x2C) / 0x3000, 0);
     }
 }
@@ -1552,7 +1552,7 @@ void opp_anmm(u8 *th_, u8 *b_)
         *(u32 *)(th + 0xC) = h4;
         bb = AMM_V(u8 *, sp.b);
         cnt = hd->count;
-        pk = *(u8 **)(bb + 0x54);
+        pk = ((OpusPool *)bb)->packetCursor;
         sp.pkt = pk;
     }
     if (cnt == 0) {
@@ -1990,7 +1990,7 @@ out:
         u8 *bb;
         __asm__ volatile("" : "+r"(pk));
         bb = AMM_V(u8 *, sp.b);
-        *(u8 **)(bb + 0x54) = pk;
+        ((OpusPool *)bb)->packetCursor = pk;
     }
 }
 

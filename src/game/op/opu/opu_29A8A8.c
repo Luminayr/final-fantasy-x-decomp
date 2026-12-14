@@ -1445,12 +1445,12 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
         pc += 4;
         o->heapSize = s1;
         o->bufferSize = s2;
-        o->sizeB0 = s3;
+        o->packetSize = s3;
         p1 = o->slots.memory + s1;
         o->buffer = p1;
         p2 = p1 + s2;
-        o->w54 = (int)p2;
-        o->w58 = (int)p2;
+        o->packetCursor = p2;
+        o->packetBase = p2;
         o->slots.w28 = D_00303550;
         o->slots.w2C = D_00303550;
         o->callbacks->pool.initMemory(o);

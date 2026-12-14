@@ -52,16 +52,16 @@ void func_002B17D0(void)
         func_002B4280(v->h42 << 8);
     }
     o = D_0054D5E8[0];
-    if (o->w58 != 0) {
-        o->w54 = o->w58;
+    if (o->packetBase != 0) {
+        o->packetCursor = o->packetBase;
         D_003F3948 = 0;
     } else {
-        o->w54 = D_003F3944;
+        o->packetCursor = D_003F3944;
         D_003F3948 = D_003F3940 + 0xF0000;
     }
     func_00294CD8(0, 0);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
+    if (o->packetBase == 0) {
+        D_003F3944 = o->packetCursor;
     }
     {
         volatile u32 *t0p = &EE_T0_COUNT;
@@ -90,8 +90,8 @@ void op_effect_run_after(void)
         func_002B4280(v->h42 << 8);
     }
     o = D_0054D5E8[0];
-    if (o->w58 == 0) {
-        o->w54 = D_003F3944;
+    if (o->packetBase == 0) {
+        o->packetCursor = D_003F3944;
         D_003F3948 = D_003F3940 + 0xF0000;
     }
     func_001A9EE0(D_004F3FD0);
@@ -99,8 +99,8 @@ void op_effect_run_after(void)
     func_00294CD8(0, 1);
     func_002AC750(0);
     o = D_0054D5E8[0];
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
+    if (o->packetBase == 0) {
+        D_003F3944 = o->packetCursor;
     }
     {
         volatile u32 *t0p = (volatile u32 *)0x10000000;
@@ -118,13 +118,13 @@ void func_002B19C8(void)
 {
     OpusPool *o = D_0054D5E8[0];
 
-    if (o->w58 == 0) {
-        o->w54 = D_003F3944;
+    if (o->packetBase == 0) {
+        o->packetCursor = D_003F3944;
         D_003F3948 = D_003F3940 + 0xF0000;
     }
     func_00294CD8(0, 2);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
+    if (o->packetBase == 0) {
+        D_003F3944 = o->packetCursor;
     }
     D_003F3948 = 0;
 }

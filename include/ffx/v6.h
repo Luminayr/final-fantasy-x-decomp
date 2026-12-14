@@ -155,9 +155,9 @@ typedef struct V6Arg8 {
 } V6Arg8;
 
 /* DEBT(NAME): words saved/restored around func_00294CD8 by func_002B19C8 */
-extern int D_003F3940;
-extern int D_003F3944;
-extern int D_003F3948;
+extern u8 *D_003F3940;
+extern u8 *D_003F3944;
+extern u8 *D_003F3948;
 void func_00294CD8(int a, int b);
 
 int Ch_IdGetEffectTable(Chr *c);

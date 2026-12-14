@@ -161,11 +161,11 @@ float func_002E8750(float x);
 float func_002D4690(float a, float b);
 void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter);
 void op_md_tex0_reset(void *p, u64 v);
-void opp_dbg_draw_spl(ScriptThread *o, int b);
-void func_002AF368(ScriptThread *o, int b);
-void func_002AF648(ScriptThread *o, int b);
-void func_002AF828(ScriptThread *o, int b);
-void opp_dbg_draw_line_circle(ScriptThread *o, int b);
+void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b);
+void func_002AF368(ScriptThread *o, OpusPool *b);
+void func_002AF648(ScriptThread *o, OpusPool *b);
+void func_002AF828(ScriptThread *o, OpusPool *b);
+void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress);
 extern u8 D_004F4050[];
 
 typedef struct EvQueue { /* DEBT(NAME): ring buffer of 64 event masks with two counters; layout from func_002CEFF0 */

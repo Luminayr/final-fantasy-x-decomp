@@ -524,13 +524,13 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         if (sub->bB2 & 1) {
             D_006A3BCC = (u8 *)D_003F3950;
         } else {
-            D_006A3BCC = (u8 *)th->pool.w54;
+            D_006A3BCC = th->pool.packetCursor;
         }
         r = th->pool.callbacks->pool.runParticle(th->sub);
         if (sub->bB2 & 1) {
             D_003F3950 = (int)D_006A3BCC;
         } else {
-            th->pool.w54 = (int)D_006A3BCC;
+            th->pool.packetCursor = D_006A3BCC;
         }
         if (r == 0) {
             goto next;
@@ -989,7 +989,7 @@ int opus_get_chr_status_index(Chr *, int, int);
 void *rcefChrDraw(void *, void *, void *, void *, int);
 void *opps_mdc_init_notc(void *, void *, void *, void *, int);
 void func_002B0DC8(void *, void *, void *, void *, void *);
-int op1_mdc_draw(void *, void *, void *, void *, void *);
+u8 *op1_mdc_draw(void *, void *, void *, void *, void *);
 void func_002C9B78(void *, void *);
 
 u16 *opu_mdc(ScriptThread *th, u16 *pc)
@@ -1075,7 +1075,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         *(u32 *)((u8 *)th + 0x100) |= 0x40;
         func_002B0DC8(m100, th, s300, sub, pc + 1);
         pc += 6;
-        *(int *)(s300 + 0x54) = op1_mdc_draw(mdc, m100, slot, (u8 *)th + 0x280, (u8 *)th + 0x2C0);
+        ((OpusPool *)s300)->packetCursor = op1_mdc_draw(mdc, m100, slot, (u8 *)th + 0x280, (u8 *)th + 0x2C0);
         break;
     case 0x3000:
         break;

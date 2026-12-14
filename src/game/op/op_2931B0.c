@@ -22,7 +22,6 @@
 extern int D_003730F8[];
 extern int D_00551BD0;
 extern int D_00551BD4;
-extern int D_003F3944;
 extern int D_003F394C;
 extern int D_003F3950;
 
@@ -279,7 +278,6 @@ void op_loop_ffx_after(void)
 
 extern s16 D_00551C90;
 extern void *D_00764AD8;
-extern int D_003F3940;
 extern char D_005744B8[];
 extern char D_005744C8[];
 extern char D_005744D8[];

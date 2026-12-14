@@ -641,7 +641,7 @@ int op1_md_draw(int a, OpMdDrawReq *req)
 }
 
 
-int op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
+u8 *op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
 {
     u8 m0[0x40];
     u8 m40[0x40];
@@ -651,7 +651,7 @@ int op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
     void *saved_2C;
     OpMdcEntry *e;
     int i;
-    int ret;
+    u8 *ret;
 
     saved_20 = req->matrix;
     req->matrix = m40;
@@ -665,7 +665,7 @@ int op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
     func_002B56D8(m0, m4, m3);
     e = mdc->entries;
     i = mdc->count;
-    ret = (int)req->packet;
+    ret = req->packet;
     for (; i > 0; i--, e++) {
         func_002B56D8(m80, m2, e->mtx);
         func_002B56D8(m40, m0, m80);

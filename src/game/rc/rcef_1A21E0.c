@@ -13,7 +13,7 @@ Chr *func_00102A60(void);
 /* character, battle and oef2 entry points used by the effect script commands below */
 void Ch_TextureLoadImage(Chr *chr, int v);
 void func_0010D4D8(Chr *chr, int v);
-int op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
+u8 *op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
 void MsEffectReady(int id, int flag);
 void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,
                float offset, float scale, float z, float accel);

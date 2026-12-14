@@ -834,7 +834,7 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
         q = (u16 *)((u8 *)p + ((u16 *)p)[3]);
         lo = q[0];
         hi = q[1];
-        *(int *)((u8 *)o + 0x354) = (int)func_002CFA20((u8 *)(*(int *)((u8 *)o + 0x354)), tex, v, (hi << 16) | lo, p[4],
+        o->pool.packetCursor = func_002CFA20(o->pool.packetCursor, tex, v, (hi << 16) | lo, p[4],
                                                   (int)*(float *)(t + 0x40), (int)*(float *)(t + 0x44),
                                                   *(int *)(t + 0xC8), t[0xC2], t[0xC3]);
         p += 5;

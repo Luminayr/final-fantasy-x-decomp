@@ -1387,24 +1387,24 @@ void func_0025AD00(void)
     save = (s32 *)MsGetSaveMenu();
     if (FFXGetLang() != 0) {
         if (((*save >> 14) & 3) == 2) {
-            func_0025A158(0xC, (void *)D_003F3940);
+            func_0025A158(0xC, D_003F3940);
         } else {
-            func_0025A158(0, (void *)D_003F3940);
+            func_0025A158(0, D_003F3940);
         }
     } else if (FFXGetLang() == 0 && func_001BD360() == 0) {
         if (((*save >> 14) & 3) == 2) {
-            func_0025A158(0xC, (void *)D_003F3940);
+            func_0025A158(0xC, D_003F3940);
         } else {
-            func_0025A158(0, (void *)D_003F3940);
+            func_0025A158(0, D_003F3940);
         }
     } else {
         if (((*save >> 14) & 3) == 2) {
-            func_0025A158(0xE, (void *)D_003F3940);
+            func_0025A158(0xE, D_003F3940);
         } else {
-            func_0025A158(0xD, (void *)D_003F3940);
+            func_0025A158(0xD, D_003F3940);
         }
     }
-    D_006A38F8 = D_003F3940;
+    D_006A38F8 = (int)D_003F3940;
     op_oef2_set2((char *)D_006A38F8);
     func_002D02E8((struct Oef2Hdr *)D_006A38F8, 0, 0x23, 0x100);
     func_002D05F0(0x100);

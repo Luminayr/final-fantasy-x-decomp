@@ -485,7 +485,7 @@ void func_002AEDC0(ScriptThread *o, void *b)
 
     v0 = *(u64 *)(g + 0x20) & 0x1FF;
     OPP2_KEEP(v0); /* DEBT(ORDER): Materialize v0 before computing p. */
-    p = (OppSpritePacket *)*(u8 **)((u8 *)b + 0x54);
+    p = (OppSpritePacket *)((OpusPool *)b)->packetCursor;
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of extracting the GS mode field. */
     fl = v0 & 0xFFFF;
     t = (u8 *)o->sub;
@@ -612,7 +612,7 @@ void func_002AEDC0(ScriptThread *o, void *b)
         }
     }
     p++;
-    *(u8 **)((u8 *)b + 0x54) = (u8 *)p;
+    ((OpusPool *)b)->packetCursor = (u8 *)p;
 }
 
 

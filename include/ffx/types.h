@@ -4038,14 +4038,15 @@ typedef struct OpusPool {
     u8 b3A;
     u8 pad3B[0x15];
     OpusCallbacks *callbacks;
-    int w54, w58;
+    u8 *packetCursor;
+    u8 *packetBase;             /* NULL selects the shared packet buffer at D_003F3940 */
     int camera;
     int res[16];                 /* keys searched by func_00299E68 */
     u8 *buffer;
     int bufferSize;
     void *heap;
     int heapSize;
-    int sizeB0;
+    int packetSize;
 } OpusPool;
 
 typedef struct ScriptThread {
