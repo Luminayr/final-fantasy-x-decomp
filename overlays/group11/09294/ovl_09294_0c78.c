@@ -9,12 +9,12 @@ typedef struct {
 
 extern OvlHdr g_04d8;
 extern P8CharacterPath g_6a40[];
-extern u8 g_6a18[];
+extern P8Motion g_6a18;
 extern int g_7f84;
 extern P8PppMgr g_7ba8;
 extern void fn_08e0(P8Task *);
 
-extern int func_01B03278(void *);
+extern int func_01B03278(P8Motion *);
 extern int func_01B041D8(void *, int);
 extern ShapeParticle *func_01B05BC8(void);
 extern int func_001B6790(int, void *);
@@ -37,7 +37,7 @@ void ovl_09294_0c78(P8Task *task)
             break;
         }
     }
-    r0 = func_01B03278(g_6a18);
+    r0 = func_01B03278(&g_6a18);
     r1 = func_01B041D8(&g_7ba8, g_7f84);
     if (r1 == 1 && ok == 1 && r0 == 1) {
         SetTaskCountdown(task, 3, fn_08e0);

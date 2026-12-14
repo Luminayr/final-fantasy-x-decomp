@@ -8,12 +8,12 @@
 extern u8 D_01B00040[];
 extern u8 D_01B005E0[];
 extern u8 D_01B005F8[];
-extern u8 D_01B00610[];
+extern const P8MotCmd D_01B00610[];
 extern void D_01B00DF8(P8Task *);
 extern void D_01B00E28(P8Task *);
 extern void D_01B00F08(P8CharacterPath *);
 extern u8 D_01B04468[];
-extern u8 D_01B06338[];
+extern P8Motion D_01B06338;
 extern P8CharacterPath D_01B06360;
 extern P8SoundFollower D_01B06420;
 extern s32 D_01B06480;
@@ -29,7 +29,7 @@ extern u8 D_01BA7F40[];
 
 extern void func_01B015A8(int, P8Vec *, int);
 extern void func_01B01780(int, P8Vec *);
-extern void func_01B02F90(int, void *, void *);
+extern void func_01B02F90(int, P8Motion *, const P8MotCmd *);
 extern void func_01B03650(void *, void *, void *);
 extern P8Task *func_01B03B68(P8TaskFn);
 extern void func_01B03D30(P8Task *);
@@ -67,7 +67,7 @@ int ovl_09398_0a90(void)
     s0 = (s32)(func_01B04DA0(&v0, &v1) / 5.0f);
     o6360 = &D_01B06360;
     func_01B05900(o6360, -1, &v1, 0.2f, 1.1f, 1.0f, s0);
-    o6360->sequenceDone = 1;
+    o6360->motion.done = 1;
     o6360->onStep = D_01B00F08;
     func_01B04BF8(&v2, &v0, &v1);
     /* DEBT(ORDER): Keep s0 live through the access to v2. */
@@ -108,7 +108,7 @@ int ovl_09398_0a90(void)
         func_01B061C0(o6420, &D_01B0BF40, D_01B005E0, 1);
         o6420->target = -1;
     }
-    func_01B02F90(-1, D_01B06338, D_01B00610);
+    func_01B02F90(-1, &D_01B06338, D_01B00610);
     t = func_01B03B68(D_01B00DF8);
     t->group = 1;
     func_01B03D30(t);

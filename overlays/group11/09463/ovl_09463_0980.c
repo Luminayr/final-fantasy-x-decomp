@@ -4,7 +4,7 @@
 
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
-extern u8 D_01B00508[];
+extern const P8MotCmd D_01B00508[];
 extern u8 D_01B042F0[];
 extern P8CharacterPath D_01B06450;
 extern ColorTrack D_01B06510;
@@ -26,7 +26,7 @@ extern float func_01B01308(s32);
 extern void func_01B01430(s32, float *, s32);
 extern float func_01B017A0(s32);
 extern void func_01B025B0(s32, s32, float, float, float);
-extern void func_01B02E18(s32, void *, void *);
+extern void func_01B02E18(s32, P8Motion *, const P8MotCmd *);
 extern void func_01B03260(s32);
 extern void func_01B034D8(void *, void *, void *);
 extern P8Task *func_01B039F0(P8TaskFn);
@@ -89,7 +89,7 @@ s32 func_01B00980(void) {
 
         func_01B05788(&D_01B06450, -1, pvec1, 0.25f, 0.7f, 1.0f, n);
     }
-    func_01B02E18(-1, &D_01B06450, D_01B00508);
+    func_01B02E18(-1, &D_01B06450.motion, D_01B00508);
     D_01B06450.flags = P8_PATH_RUN_SEQUENCE_DURING_DELAY;
     D_01B06450.delay = 9;
     func_01B025B0(-1, n, 2.0f, 0.3f, 0.3f);

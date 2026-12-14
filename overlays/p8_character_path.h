@@ -1,7 +1,7 @@
 #ifndef FFX_P8_CHARACTER_PATH_H
 #define FFX_P8_CHARACTER_PATH_H
 
-#include "p8_types.h"
+#include "p8_motion.h"
 
 typedef __typeof__(((P8Vec *)0)->v) P8Point;
 typedef struct P8CharacterPath P8CharacterPath;
@@ -14,9 +14,7 @@ enum {
 /* Control points are offsets from the starting position. The final
  * frame uses the absolute destination and fires onArrival once. */
 struct P8CharacterPath {
-    u8 pad00[0x14];
-    s32 sequenceDone; /* 1 makes the sequence update return immediately. */
-    u8 pad18[8];
+    P8Motion motion;
     P8Point origin, destination;
     P8Point control[5];
     void (*onStep)(P8CharacterPath *);

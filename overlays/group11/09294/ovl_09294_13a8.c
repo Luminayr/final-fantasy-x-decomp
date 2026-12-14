@@ -13,5 +13,5 @@ void ovl_09294_13a8(P8CharacterPath *path)
     func_01B019B0(-1, v);
     func_01B06580(obj, -1, v, 12, 0.25f, 0.5f, 0.75f);
     obj->delay = 19;
-    obj->sequenceDone = 1;
+    obj->motion.done = 1;
 }

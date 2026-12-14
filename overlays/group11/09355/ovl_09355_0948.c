@@ -5,7 +5,7 @@
 
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
-extern u8 D_01B00508[];
+extern const P8MotCmd D_01B00508[];
 extern void D_01B00928(P8Task *);
 extern void D_01B03F08(P8PObj *);
 extern P8CharacterPath D_01B05420;
@@ -22,7 +22,7 @@ extern u8 D_01B67E00[];
 extern float func_01B00F20(int);
 extern void func_01B01048(int, P8Vec *, int);
 extern void func_01B01D10(int, int);
-extern void func_01B02A30(int, void *, void *);
+extern void func_01B02A30(int, P8Motion *, const P8MotCmd *);
 extern void func_01B02E78(int);
 extern void func_01B030F0(void *, void *, void *);
 extern P8Task *func_01B03608(P8TaskFn);
@@ -79,7 +79,7 @@ int ovl_09355_0948(void)
     ctx->trans.v.z = v10.v.z;
 
     func_01B04CF0(&D_01B05420, -1, &v10.v, 30, 0.5f, 1.2f, 0.99f);
-    func_01B02A30(-1, &D_01B05420, D_01B00508);
+    func_01B02A30(-1, &D_01B05420.motion, D_01B00508);
 
     D_01B054E0.start[2] = 255;
     D_01B054E0.start[1] = 255;

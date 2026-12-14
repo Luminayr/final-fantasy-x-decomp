@@ -1,32 +1,22 @@
+#include "p8_motion.h"
 #include "p7_overlay.h"
 
 /* F3 TU rank 53 without its last function (func_01B03600, a 16-byte copy through lq/sq a3,
  * see ovl_09053_01b03600.c). */
 
-typedef struct P7Motion {
-    int w00;
-    int idx;            /* 0x04 */
-    int chr;            /* 0x08 */
-    int w0C;
-    int w10;
-    int done;           /* 0x14 */
-    int w18;
-    s16 keep;           /* 0x1C */
-} P7Motion;
-
 extern u_long128 D_01B05EE0;
 extern u_long128 D_01B05EF0;
 extern u_long128 D_01B05F00;
 
-void func_01B03520(P7Motion *m, int speed)
+void func_01B03520(P8Motion *m, int speed)
 {
-    func_01B02210(m->idx, speed);
+    func_01B02210(m->id, speed);
 }
 
-void func_01B03528(P7Motion *m, int motion)
+void func_01B03528(P8Motion *m, int motion)
 {
-    if (m->keep == 0) {
-        MsEffectEndMotion(m->chr, motion);
+    if (m->kind == 0) {
+        MsEffectEndMotion(m->slot, motion);
     }
     m->done = 1;
 }

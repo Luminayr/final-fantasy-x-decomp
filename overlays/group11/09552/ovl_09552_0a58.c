@@ -103,7 +103,7 @@ int ovl_09552_0a58(void)
 
     func_01B05120(&D_01B059F0[0], -1, &v00, 27, 0.2f, 1.0f, 1.0f);
     D_01B05CA8 = 120;
-    D_01B059F0[0].sequenceDone = 1;
+    D_01B059F0[0].motion.done = 1;
     D_01B059F0[0].delay = 56;
     D_01B059F0[1].flags = 0;
 
@@ -232,7 +232,7 @@ void ovl_09552_0f30(P8Task *a0)
         if (--D_01B05CA8 == 0) {
             func_01B01650(-1, &v00);
             func_01B05120(&D_01B059F0[1], -1, &v00, 19, 0.1f, 1.2f, 1.0f);
-            D_01B059F0[1].sequenceDone = 1;
+            D_01B059F0[1].motion.done = 1;
         }
     }
     if (D_01B05CA4 > 0) {

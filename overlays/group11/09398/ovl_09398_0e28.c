@@ -1,18 +1,19 @@
+#include "p8_motion.h"
 /* 09398 wait/transition task (220 B, 09398 @ 0x01B00E28). */
 
 #include "task_transition.h"
 
 extern int g_timer_6480;
 extern int g_flag_6484;
-extern u8 g_data_0618[];
-extern u8 g_data_6338[];
+extern const P8MotCmd g_data_0618[];
+extern P8Motion g_data_6338;
 extern u8 g_data_6490[];
 extern void *g_ptr_6864;
 extern void g_fn_0a70(P8Task *);
 
-extern void func_01B02F90(int, void *, void *);
+extern void func_01B02F90(int, P8Motion *, const P8MotCmd *);
 extern void func_01B028B8(int, int, int);
-extern int func_01B03048(void *);
+extern int func_01B03048(P8Motion *);
 extern int func_01B03FA8(void *, void *);
 
 void ovl_09398_0e28(P8Task *t)
@@ -22,13 +23,13 @@ void ovl_09398_0e28(P8Task *t)
     if (g_timer_6480 > 0) {
         g_timer_6480--;
         if (g_timer_6480 == 0) {
-            func_01B02F90(-1, g_data_6338, g_data_0618);
+            func_01B02F90(-1, &g_data_6338, g_data_0618);
             func_01B028B8(0, 10, 20);
             g_flag_6484 = 1;
         }
     }
 
-    r = func_01B03048(g_data_6338);
+    r = func_01B03048(&g_data_6338);
     if (func_01B03FA8(g_data_6490, g_ptr_6864) == 1 && g_flag_6484 == 1 && r == 1) {
         SetTaskCountdown(t, 3, g_fn_0a70);
     }

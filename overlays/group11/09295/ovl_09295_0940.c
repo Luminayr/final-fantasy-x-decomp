@@ -1,3 +1,4 @@
+#include "motion_path.h"
 #include "bounce_particle.h"
 #include "p8_character_path.h"
 #include "blur_track.h"
@@ -11,26 +12,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-typedef struct {
-    u8 pad00[0x20];
-    float v20[12];
-    float v50[4];
-    float v60[4];
-    float v70[4];
-    float v80[4];
-    float v90[4];
-    float vA0[4];
-    float vB0[4];
-    float fC0;
-    float fC4;
-    float fC8;
-    s32 wCC;
-    s32 wD0;
-    s32 wD4;
-    s32 wD8;
-    u8 padDC[0x4];
-} EntryE0;
-
 extern u8 D_01B90BC0[];
 extern void *D_01B088B0;
 extern u8 *D_01B088B4;
@@ -42,19 +23,19 @@ extern P8PObj D_01B08520;
 extern P8CharacterPath D_01B06D10;
 extern s32 D_01B00510[];
 extern P8PObj D_01B07AD0[];
-extern EntryE0 D_01B073D0[];
+extern MotionPath9295 D_01B073D0[];
 extern P8SoundFollower D_01B08470;
 extern BlurTrack D_01B08450;
 extern u8 D_01B00450[];
-extern u8 D_01B00490[];
-extern u8 D_01B004A0[];
+extern const P8MotCmd D_01B00490[];
+extern const P8MotCmd D_01B004A0[];
 
 extern void func_01B04208(void *, void *, void *, s32);
 extern void func_01B02008(void *);
 extern void func_01B042E0(void *, void *, s32, s32, s32, void *, float);
 extern float func_01B01898(s32);
 extern void func_01B06768(P8CharacterPath *, s32, float *, s32, float, float, float);
-extern void func_01B033A8(s32, void *, void *);
+extern void func_01B033A8(s32, P8Motion *, const P8MotCmd *);
 extern void func_01B019C0(s32, void *, s32);
 extern void func_01B02C30(s32, void *);
 extern void func_01B031B0(s32, void *, void *);
@@ -79,7 +60,7 @@ s32 ovl_09295_0940(void)
     u8 *p = D_01B90BC0;
     s32 i;
     P8PObj *e;
-    EntryE0 *s3;
+    MotionPath9295 *s3;
     P8Task *t;
     P8PppMgr *mgr;
 
@@ -106,7 +87,7 @@ s32 ovl_09295_0940(void)
     {
         P8CharacterPath *o = &D_01B06D10;
         func_01B06768(o, -1, v00, 0x1E, 0.02f, 0.03f, 0.99f);
-        func_01B033A8(-1, o, D_01B004A0);
+        func_01B033A8(-1, &o->motion, D_01B004A0);
         o->delay = 0xE;
         o->onStep = func_01B01130;
         o->flags |= P8_PATH_RUN_SEQUENCE_DURING_DELAY;
@@ -118,36 +99,36 @@ s32 ovl_09295_0940(void)
         func_01B042E0(mgr, e, 0, 0x25, 0, (void *)func_01B04890, 0.3f);
         func_01B019C0(i, e->trans.f, 1);
         e->rot.v.y = func_01B01898(i);
-        func_01B02C30(i, s3->v20);
+        func_01B02C30(i, s3->transform);
         e++;
-        s3->v60[0] = 0.0f;
-        s3->v60[1] = func_01B01898(i);
-        s3->v60[2] = 0.0f;
-        s3->v60[3] = 0.0f;
-        func_01B031B0(i, s3->v20, s3->v60);
-        func_01B019C0(i, s3->v50, 0);
-        copy_vec(s3->v70, s3->v50);
-        s3->v80[0] = s3->v80[1] = s3->v80[2] = 0.0f;
+        s3->rotation[0] = 0.0f;
+        s3->rotation[1] = func_01B01898(i);
+        s3->rotation[2] = 0.0f;
+        s3->rotation[3] = 0.0f;
+        func_01B031B0(i, s3->transform, s3->rotation);
+        func_01B019C0(i, s3->position, 0);
+        copy_vec(s3->origin, s3->position);
+        s3->control[0][0] = s3->control[0][1] = s3->control[0][2] = 0.0f;
         v00[0] = func_002B3DB0(20.0f);
         v00[1] = 0.0f;
         v00[2] = func_002B3DF8(30.0f) + 60.0f;
-        copy_vec(s3->v90, s3->v80);
-        func_01B05118(s3->v60, s3->v90, v00);
-        s3->v90[1] -= func_002B3DB0(20.0f) + 90.0f;
+        copy_vec(s3->control[1], s3->control[0]);
+        func_01B05118(s3->rotation, s3->control[1], v00);
+        s3->control[1][1] -= func_002B3DB0(20.0f) + 90.0f;
         v00[2] += v00[2] * 0.6f;
-        copy_vec(s3->vA0, s3->v80);
-        func_01B05118(s3->v60, s3->vA0, v00);
-        copy_vec(s3->vB0, s3->v80);
-        func_01B05118(s3->v60, s3->vB0, v00);
-        s3->vB0[1] += 400.0f;
-        s3->wD0 = 0x25;
-        s3->wCC = 0x32;
-        s3->fC0 = 0.0f;
-        s3->fC4 = 0.02f;
-        s3->fC8 = func_002B3DF8(1.0f) * -0.17453294f + -0.10471976f;
-        s3->wD4 = i;
-        s3->wD8 = 0;
-        func_01B033A8(i, s3, D_01B00490);
+        copy_vec(s3->control[2], s3->control[0]);
+        func_01B05118(s3->rotation, s3->control[2], v00);
+        copy_vec(s3->control[3], s3->control[0]);
+        func_01B05118(s3->rotation, s3->control[3], v00);
+        s3->control[3][1] += 400.0f;
+        s3->delay = 0x25;
+        s3->remaining = 0x32;
+        s3->progress = 0.0f;
+        s3->increment = 0.02f;
+        s3->angularVelocity = func_002B3DF8(1.0f) * -0.17453294f + -0.10471976f;
+        s3->target = i;
+        s3->done = 0;
+        func_01B033A8(i, &s3->motion, D_01B00490);
         t = func_01B03F80(func_01B00F88);
         t->arg.work = s3;
         t->group = 1;

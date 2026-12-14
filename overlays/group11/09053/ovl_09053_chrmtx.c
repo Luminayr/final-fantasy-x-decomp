@@ -1,21 +1,10 @@
+#include "p8_motion.h"
 #include "p8_overlay.h"
-
-typedef struct P8ChrRef {
-    int mode;          /* 0x00 */
-    int id;            /* 0x04 */
-    int slot;          /* 0x08 */
-    int chr;           /* 0x0C: character handle; DEBT(TYPE): an int (a pointer type moves the store below) */
-    int w10;           /* 0x10 */
-    int w14;           /* 0x14 */
-    u16 h18;           /* 0x18 */
-    u16 h1A;           /* 0x1A */
-    u16 kind;          /* 0x1C */
-} P8ChrRef;
 
 int func_01B01598(int id);
 void *func_01B01630(int id);
 void func_01B02F08(int id, P8Mtx *m);
-int func_01B03AD0(int slot); /* DEBT(TYPE): returns a character handle */
+void *func_01B03AD0(int slot);
 
 P8Mtx *func_00106470(void);
 struct Chr;
@@ -66,16 +55,16 @@ void func_01B03178(int id, int image, int clut)
     Ch_TextureSetClutBase(chr, -1, clut);
 }
 
-void func_01B031D0(int id, P8ChrRef *r, int mode)
+void func_01B031D0(int id, P8Motion *r, const P8MotCmd *cmds)
 {
-    r->mode = mode;
+    r->cmds = cmds;
     r->id = id;
     r->slot = func_01B01598(id);
-    r->chr = func_01B03AD0(r->slot);
-    r->w10 = -1;
-    r->w14 = 0;
-    r->h18 = 1;
-    r->h1A = 0;
+    r->handle.chr = func_01B03AD0(r->slot);
+    r->pc = -1;
+    r->done = 0;
+    r->wait = 1;
+    r->timer = 0;
     if (D_01B005A0.mode == 0) {
         r->kind = 0;
     } else {
@@ -83,9 +72,9 @@ void func_01B031D0(int id, P8ChrRef *r, int mode)
     }
 }
 
-void func_01B03240(int id, P8ChrRef *r, int mode)
+void func_01B03240(int id, P8Motion *r, const P8MotCmd *cmds)
 {
-    func_01B031D0(-1, r, mode);
+    func_01B031D0(-1, r, cmds);
     r->kind = 2;
-    r->chr = (int)func_01B01630(id); /* DEBT(CAST) */
+    r->handle.chr = func_01B01630(id);
 }

@@ -8,7 +8,7 @@ extern void func_002DD038(P8Point *, P8Point *, P8Point *);
 extern void func_002DD068(P8Point *, P8Point *, float);
 
 extern int func_01B00DF8(int);
-extern int func_01B02AE8(P8CharacterPath *);
+extern int func_01B02AE8(P8Motion *);
 extern P8Task *func_01B03608(P8TaskFn);
 extern void func_01B03688(P8Task *);
 extern void func_01B037D0(P8Task *);
@@ -76,7 +76,7 @@ void ovl_09355_4e78(P8Task *a0)
 
     if (s0->delay > 0) {
         if (s0->flags & P8_PATH_RUN_SEQUENCE_DURING_DELAY) {
-            func_01B02AE8(s0);
+            func_01B02AE8(&s0->motion);
         }
         s0->delay--;
         return;
@@ -108,7 +108,7 @@ void ovl_09355_4e78(P8Task *a0)
         }
     }
 
-    r = func_01B02AE8(s0);
+    r = func_01B02AE8(&s0->motion);
     if (s0->remaining <= 0 && r == 1) {
         s0->flags |= P8_PATH_COMPLETE;
         func_01B03688(a0);

@@ -1,28 +1,9 @@
+#include "motion_path.h"
 #include "p8_types.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0x20];
-    float v20[12];
-    float pos[4];
-    float rot[4];
-    float base[4];
-    float p0[4];
-    float p1[4];
-    float p2[4];
-    float p3[4];
-    float t;
-    float dt;
-    float drot;
-    int timer;
-    int delay;
-    int wD4;
-    int done;
-    u8 padDC[0x04];
-} OvlEntryE0;
-
 extern int g_0514;
-extern OvlEntryE0 g_73d0[];
+extern MotionPath9295 g_73d0[];
 extern int g_88b4;
 extern u8 g_84d8[];
 extern u16 g_6dc0;
@@ -34,7 +15,7 @@ extern void func_01B02688(int, int);
 extern float func_01B04E00(float, float, float, float, float);
 extern void func_002DD020(void *, void *, void *);
 extern void func_01B031B0(int, void *, void *);
-extern int func_01B03460(void *);
+extern int func_01B03460(P8Motion *);
 extern void func_01B04000(void *);
 
 void ovl_09295_0e50(P8Task *task)
@@ -47,7 +28,7 @@ void ovl_09295_0e50(P8Task *task)
     ok = 1;
     n = g_0514;
     for (i = 0; i < n; i++) {
-        if (((OvlEntryE0 *)(i * sizeof(OvlEntryE0) + (u8 *)g_73d0))->done == 0) {
+        if (((MotionPath9295 *)(i * sizeof(MotionPath9295) + (u8 *)g_73d0))->done == 0) {
             ok = 0;
             break;
         }
@@ -66,7 +47,7 @@ void ovl_09295_0e50(P8Task *task)
 void ovl_09295_0f88(P8Task *task)
 {
     float pos[4];
-    OvlEntryE0 *e;
+    MotionPath9295 *e;
     float t;
     float *angp;
     float ang;
@@ -76,22 +57,22 @@ void ovl_09295_0f88(P8Task *task)
         e->delay--;
         return;
     }
-    if (e->timer > 0 && --e->timer > 0) {
-        e->t += e->dt;
-        t = e->t;
+    if (e->remaining > 0 && --e->remaining > 0) {
+        e->progress += e->increment;
+        t = e->progress;
     } else {
         t = 1.0f;
     }
 
-    pos[0] = func_01B04E00(e->p0[0], e->p1[0], e->p2[0], e->p3[0], t);
-    pos[1] = func_01B04E00(e->p0[1], e->p1[1], e->p2[1], e->p3[1], t);
-    pos[2] = func_01B04E00(e->p0[2], e->p1[2], e->p2[2], e->p3[2], t);
-    func_002DD020(pos, e->base, pos);
+    pos[0] = func_01B04E00(e->control[0][0], e->control[1][0], e->control[2][0], e->control[3][0], t);
+    pos[1] = func_01B04E00(e->control[0][1], e->control[1][1], e->control[2][1], e->control[3][1], t);
+    pos[2] = func_01B04E00(e->control[0][2], e->control[1][2], e->control[2][2], e->control[3][2], t);
+    func_002DD020(pos, e->origin, pos);
     pos[3] = 1.0f;
 
     {
-        float d = e->drot;
-        angp = &e->rot[0];
+        float d = e->angularVelocity;
+        angp = &e->rotation[0];
         ang = *angp + d;
         if (ang > 3.1415927f) {
             ang -= 6.2831855f;
@@ -101,11 +82,11 @@ void ovl_09295_0f88(P8Task *task)
         *angp = ang;
     }
 
-    func_01B031B0(e->wD4, e->v20, angp);
-    MMI_COPY_LQ_A3(e->pos, pos);
-    MMI_COPY_SQ_A3(e->pos);
+    func_01B031B0(e->target, e->transform, angp);
+    MMI_COPY_LQ_A3(e->position, pos);
+    MMI_COPY_SQ_A3(e->position);
 
-    if (func_01B03460(e) == 1 && e->timer <= 0) {
+    if (func_01B03460(&e->motion) == 1 && e->remaining <= 0) {
         e->done = 1;
         func_01B04000(task);
     }

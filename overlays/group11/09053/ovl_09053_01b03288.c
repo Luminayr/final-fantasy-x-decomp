@@ -1,41 +1,25 @@
+#include "p8_motion.h"
 /* Shared 09053-family helper (TU rank 13, 215 containers): motion script step. */
 #include "p8_overlay.h"
 
-typedef struct {
-    int cmd;
-    int arg;
-} P8MotCmd;
-
-typedef struct {
-    P8MotCmd *cmds;
-    void *w04;
-    void *w08;
-    void *w0C;
-    int pc;
-    int done;
-    s16 wait;
-    u16 timer;
-    s16 kind;
-} P8MotCtrl;
-
-extern void *D_01B00788;
-extern int func_001CE1A8(void *);
+extern int D_01B00788; /* Packed battle character id and kind. */
+extern int func_001CE1A8(int);
 extern int func_001127F0(void *);
-extern void func_01B03520(P8MotCtrl *, int);
+extern void func_01B03520(P8Motion *, int);
 extern void func_00110AC0(void *, int);
-extern void func_01B022C0(void *);
+extern void func_01B022C0(int);
 extern void func_001CDD38(int arg);
 extern int func_001CE050(int id, int b);
 extern void func_00110378(void *);
 extern void func_00105E50(void *, int);
 extern void func_001051A0(void *, int, int);
 extern int func_00105938(void *);
-extern void func_01B03528(P8MotCtrl *, int);
+extern void func_01B03528(P8Motion *, int);
 
-int func_01B03288(P8MotCtrl *m)
+int func_01B03288(P8Motion *m)
 {
     int ready;
-    P8MotCmd *c;
+    const P8MotCmd *c;
     int wait_val;
 
     if (m->done == 1) {
@@ -44,10 +28,10 @@ int func_01B03288(P8MotCtrl *m)
     if (m->wait == 0) {
         m->timer++;
         if (m->kind == 0) {
-            ready = func_001CE1A8(m->w08);
+            ready = func_001CE1A8(m->slot);
         } else {
             int r = 1;
-            if (func_001127F0(m->w0C) != 0) {
+            if (func_001127F0(m->handle.chr) != 0) {
                 r = 0;
             }
             ready = r;
@@ -66,13 +50,13 @@ loop:
         func_01B03520(m, c->arg);
         goto loop;
     case -3:
-        func_00110AC0(m->w0C, 0);
+        func_00110AC0(m->handle.chr, 0);
         goto loop;
     case -4:
-        func_01B022C0(m->w04);
+        func_01B022C0(m->id);
         goto loop;
     case -5:
-        func_001CDD38((int)D_01B00788);
+        func_001CDD38(D_01B00788);
         wait_val = 1;
         break;
     case -1:
@@ -81,17 +65,17 @@ loop:
     default:
         switch (m->kind) {
         case 0:
-            wait_val = func_001CE050((int)m->w08, c->cmd);
+            wait_val = func_001CE050(m->slot, c->cmd);
             break;
         case 1:
-            func_00110378(m->w0C);
-            func_00105E50(m->w0C, c->cmd);
-            wait_val = func_00105938(m->w0C);
+            func_00110378(m->handle.chr);
+            func_00105E50(m->handle.chr, c->cmd);
+            wait_val = func_00105938(m->handle.chr);
             break;
         case 2:
-            func_00110378(m->w0C);
-            func_001051A0(m->w0C, 1, c->cmd);
-            wait_val = func_00105938(m->w0C);
+            func_00110378(m->handle.chr);
+            func_001051A0(m->handle.chr, 1, c->cmd);
+            wait_val = func_00105938(m->handle.chr);
             break;
         default:
             wait_val = 1;
@@ -122,7 +106,7 @@ loop:
     case -7:
         if (wait_val <= 0) {
             if (m->kind == 0) {
-                wait_val = func_001CE050((int)m->w08, 0x10);
+                wait_val = func_001CE050(m->slot, 0x10);
                 if (wait_val <= 0) {
                     wait_val = 1;
                 }

@@ -28,8 +28,8 @@ typedef struct OvlCtx {
 extern u8 D_01B00040[];
 extern int D_01B00388[4];
 extern u8 D_01B00398[];
-extern u8 D_01B003C8[];
-extern u8 D_01B05128[];
+extern const P8MotCmd D_01B003C8[];
+extern P8Motion D_01B05128;
 extern OvlCtx D_01B05150[4];
 extern P8CharacterPath D_01B05610[2];
 extern P8SoundFollower D_01B05790;
@@ -53,7 +53,7 @@ void func_01B04630(void *, void *, void *);
 void func_01B04738(void *, void *, void *);
 void func_01B04C88(P8CharacterPath *, int, void *, int, float, float, float);
 void func_01B04FB0(P8SoundFollower *, void *, void *, int);
-void func_01B029C8(int, void *, void *);
+void func_01B029C8(int, P8Motion *, const P8MotCmd *);
 u8 *func_01B035A0(void *);
 void func_01B03768(void *);
 
@@ -108,10 +108,10 @@ int func_01B00820(void)
 
     func_01B04C88(&D_01B05610[0], -1, &v0, 0x1E, 0.5f, 0.7f, 0.99f);
     D_01B057F0 = 0;
-    D_01B05610[0].sequenceDone = 1;
+    D_01B05610[0].motion.done = 1;
     func_01B04FB0(&D_01B05790, &D_01B0B1B0, D_01B00398, 1);
     D_01B05790.target = -1;
-    func_01B029C8(-1, D_01B05128, D_01B003C8);
+    func_01B029C8(-1, &D_01B05128, D_01B003C8);
     t = func_01B035A0(func_01B00AF8);
     t[0x18] = 2;
     func_01B03768(t);
