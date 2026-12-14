@@ -6,6 +6,8 @@
  * in the reference container file09047. */
 
 #include "common.h"
+#include "ffx/particle_slot.h"
+#include "ffx/script_slot.h"
 
 /* resident (SCES_504.90) */
 int func_001B4E18(int id);
@@ -78,33 +80,31 @@ typedef struct P6LinkArg {
 
 /* F2 particle (ppp) effect element */
 typedef struct P6PartRes {
-    u8 pad00[0x10];
-    int *parts;             /* 0x10 */
-    u8 pad14[0x0C];
-    P6Vec pos[1];           /* 0x20 */
+    HeapCfg config;
+    P6Vec scale[0];         /* 0x20, one initial scale per part */
 } P6PartRes;
 
-struct HeapMgr;
-
 typedef struct P6PartObj {
-    u8 pad00[0x20];
-    P6Vec pos;              /* 0x20 */
-    float col[4];           /* 0x30 colour scale */
-    P6Vec v40;              /* 0x40 */
+    P6Node node;
+    P6Vec scale;            /* 0x20 */
+    P6Vec startColor;       /* 0x30 */
+    P6Vec targetColor;      /* 0x40 */
     P6Obj150 *transform;    /* 0x50 */
     struct HeapMgr *heap;   /* 0x54 */
     u8 pad58[0x08];
-    u8 part[0x70];          /* 0x60 ppp part object */
-    u16 col12[4];           /* 0xD0 colour scale, 4.12 fixed point */
-    u8 padD8[8];
-    int wE0;                /* 0xE0 */
-    s16 hE4;                /* 0xE4 */
-    s16 hE6;                /* 0xE6 */
+    Slot80 particle;        /* 0x60 */
+    PartCallback *partCallbacks; /* 0xE0 */
+    s16 remaining;          /* 0xE4 */
+    s16 duration;           /* 0xE6 */
     u32 flags;              /* 0xE8 */
-    int wait;               /* 0xEC */
+    int delay;              /* 0xEC */
     u8 padF0[4];
-    int wF4;                /* 0xF4 */
+    void *context;          /* 0xF4 */
 } P6PartObj;
+
+typedef struct P6PartRef {
+    P6PartObj *obj;
+} P6PartRef;
 
 typedef struct P6PartArg {
     P6PartObj *obj;

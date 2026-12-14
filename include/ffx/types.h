@@ -8,6 +8,7 @@
 #include "ffx/op_timed.h"
 #include "ffx/model_draw_types.h"
 #include "ffx/shape_animation.h"
+#include "ffx/particle_slot.h"
 
 typedef long s64; /* EE: long is 64 bit */
 typedef unsigned long u64;
@@ -19,11 +20,6 @@ typedef struct Blk64 {
 typedef struct Pt16 {
     u16 x, y;
 } Pt16;
-
-/* 4 floats (x y z w); used by the 0x18F000 vector helpers and the 0x2DD000 matrix code */
-typedef struct Vec4 {
-    float x, y, z, w;
-} Vec4;
 
 typedef struct W3Whole {
     float m[4][4];
@@ -1673,7 +1669,7 @@ typedef union AtelVarRef {
 typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
 
 /* Property slots start at offset 0xA0 from the script object. */
-typedef struct ScriptWork {
+struct ScriptWork {
     struct ScriptWork *next;
     struct ScriptWork *user;    /* script that spawned this object */
     struct T6_PrCls *cls;
@@ -1685,7 +1681,7 @@ typedef struct ScriptWork {
     int w94;
     u8 pad98[8];
     char data[0];               /* variable-length work area */
-} ScriptWork;
+};
 
 
 /* ======== types from the 0x14xxxx-0x17xxxx (w2) ======== */
@@ -3909,13 +3905,6 @@ typedef struct CfgBlock {
     u8 b1B;
 } CfgBlock;
 
-/* Copies of the three aligned vectors in the effect definition. */
-typedef struct ParticlePose {
-    Vec4 position;
-    s32 angles[4];
-    float scale[4];
-} __attribute__((aligned(16))) ParticlePose;
-
 /* Each class definition ends in n property descriptors. Each live object
  * stores its current event pointers at the byte offset specified by eventTableOffset. */
 typedef struct T6_PrCls T6_PrCls;
@@ -3977,29 +3966,6 @@ struct T6_PrCls {
     u8 padF;
 };
 
-typedef struct PppMngFull {
-    s32 status;
-    s32 duration;
-    s32 currentTime;
-    s32 previousTime;
-    s32 step;
-    s32 callbackCount;
-    s32 count;                 /* runtime classes */
-    u8 looping;
-    u8 stopMode;
-    u16 slotIndex;
-    float bounds[3];
-    T6_PrDef *p2C;
-    ScriptWork *list;
-    T6_PrOps **callbacks;
-    T6_PrDef **definitions;
-    T6_PrCls *classes;
-    ParticlePose pose;
-    u16 scale[4];              /* 4.12 fixed-point colour multipliers */
-    int w78;
-    u8 pad7C[4];
-} Slot80;
-
 typedef struct Ent50 {
     ParticlePose pose;
     s32 f30;
@@ -4034,23 +4000,6 @@ typedef struct T6_LtRes {
     void *data18;
     OmdH *shape;
 } T6_LtRes;
-
-typedef struct HeapCfg {
-    u8 b0;
-    u8 heapPages;
-    u8 bufTier;
-    u8 pad3;
-    u16 count;
-    u16 partCount;
-    u16 resourceCount;
-    u16 animationCount;
-    u16 groupCount;
-    u8 padE[2];
-    PppPdt **parts;
-    struct T6_LtRes *res;
-    ShapeAnimation **tbl;
-    struct T6_LtGrp *grp;
-} HeapCfg;
 
 typedef struct FpPdtTbl {
     HeapCfg header;

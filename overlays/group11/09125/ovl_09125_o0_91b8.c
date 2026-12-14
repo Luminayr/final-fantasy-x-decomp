@@ -3,24 +3,6 @@
 /* Shared P6 -O0 helper (115 instances): P6 ppp effect update node. */
 #include "p6_overlay.h"
 
-typedef struct P6PppObj {
-    u8 pad00[0x20];
-    P6Vec scale;        /* 0x20 */
-    P6Vec col0;         /* 0x30 */
-    P6Vec col1;         /* 0x40 */
-    P6Obj150 *xform;    /* 0x50 */
-    HeapMgr *mgr;          /* 0x54 */
-    u8 pad58[0x08];
-    Slot80 particle;    /* 0x60 */
-    PartCallback *partCallbacks;          /* 0xE0 */
-    s16 hE4;            /* 0xE4 */
-    s16 hE6;            /* 0xE6 */
-    u32 flags;          /* 0xE8 */
-    s32 delay;          /* 0xEC */
-    u8 padF0[0x04];
-    void *wF4;          /* 0xF4 */
-} P6PppObj;
-
 extern void *D_01B00048;
 extern P6Vec D_006A3930[4];
 extern P6Vec D_006A39B0[4];
@@ -31,11 +13,11 @@ extern void *D_006A3BCC;
 extern void func_01B096B0(P6Iter *it);
 extern void func_01B09888(P6Vec *dst, P6Vec *src, float s);
 extern int func_01B098D0(HeapMgr *mgr, Slot80 *pobj, int flags);
-extern void func_01B09948(P6PppObj *o);
+extern void func_01B09948(P6PartObj *o);
 
 void func_01B091B8(register P6Iter *it)
 {
-    P6PppObj *o = (P6PppObj *)it->cur;
+    P6PartObj *o = (P6PartObj *)it->cur;
     Slot80 *pobj = &o->particle;
     P6Vec scl;
     int col[4];
@@ -55,8 +37,8 @@ void func_01B091B8(register P6Iter *it)
         return;
     }
     if (D_006A3BC4 == 0 && (o->flags & 1) != 0) {
-        col[0] = o->hE4;
-        col[1] = o->hE6;
+        col[0] = o->remaining;
+        col[1] = o->duration;
         __asm__ volatile(
             "lqc2 $vf31, 0(%0)\n\t"
             "vitof0.xyzw $vf31, $vf31\n\t"
@@ -69,39 +51,39 @@ void func_01B091B8(register P6Iter *it)
             "vadd.xyzw $vf29, $vf29, $vf30\n\t"
             "vftoi12.xyzw $vf29, $vf29\n\t"
             "sqc2 $vf29, 0(%0)"
-            : : "r"(col), "r"(&o->col0), "r"(&o->col1) : "memory");
+            : : "r"(col), "r"(&o->startColor), "r"(&o->targetColor) : "memory");
         o->particle.scale[0] = col[0];
         o->particle.scale[1] = col[1];
         o->particle.scale[2] = col[2];
         o->particle.scale[3] = col[3];
-        if (o->hE4 == 0) {
+        if (o->remaining == 0) {
             o->flags &= ~1;
         }
-        o->hE4--;
+        o->remaining--;
     }
     D_006A3BB0.x = 1.0f;
     D_006A3BB0.y = 1.0f;
     D_006A3BB0.z = 1.0f;
     D_006A3BB0.w = 1.0f;
     func_002DD0B0(&scl, &o->scale);
-    func_002DD0C0(D_006A3930, o->xform->mA0);
+    func_002DD0C0(D_006A3930, o->transform->mA0);
     func_002DD068(&D_006A3930[0], &D_006A3930[0], scl.x);
     func_002DD068(&D_006A3930[1], &D_006A3930[1], scl.y);
     func_002DD068(&D_006A3930[2], &D_006A3930[2], scl.z);
-    func_01B09888(&scl, &scl, o->xform->scale.w);
-    func_002DD050(&scl, &scl, &o->xform->scale);
+    func_01B09888(&scl, &scl, o->transform->scale.w);
+    func_002DD050(&scl, &scl, &o->transform->scale);
     scl.w = 1.0f;
     func_002DD0B0(o->particle.pose.scale, &scl);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
     D_006A3BCC = D_01B00048;
-    if (func_01B098D0(o->mgr, pobj, PARTICLE_STEP_CALLBACKS) != 0) {
+    if (func_01B098D0(o->heap, pobj, PARTICLE_STEP_CALLBACKS) != 0) {
         func_01B09948(o);
         o->flags |= 4;
     }
     D_01B00048 = D_006A3BCC;
     if (D_006A3BC4 == 0 && o->partCallbacks != 0) {
-        func_00268610(pobj, o->partCallbacks, o->wF4);
+        func_00268610(pobj, o->partCallbacks, o->context);
     }
     dummy = 0;
 }

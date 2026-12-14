@@ -12,7 +12,7 @@ void func_01B0AB00(register P6PartControl *a)
 {
     P6PartObj *obj = a->obj;
 
-    obj->wait = a->val;
+    obj->delay = a->val;
 }
 
 void func_01B0AB38(register P6PartControl *a)
@@ -31,11 +31,11 @@ void func_01B0ABA8(register P6PartColArg *a)
     P6PartObj *obj = a->obj;
     float k = 1.0f / 4096.0f;
 
-    obj->col[0] = obj->col12[0] * k;
-    obj->col[1] = obj->col12[1] * k;
-    obj->col[2] = obj->col12[2] * k;
-    obj->col[3] = obj->col12[3] * k;
-    func_002DD0B0(&obj->v40, a->v);
-    obj->hE4 = obj->hE6 = a->time;
+    obj->startColor.x = obj->particle.scale[0] * k;
+    obj->startColor.y = obj->particle.scale[1] * k;
+    obj->startColor.z = obj->particle.scale[2] * k;
+    obj->startColor.w = obj->particle.scale[3] * k;
+    func_002DD0B0(&obj->targetColor, a->v);
+    obj->remaining = obj->duration = a->time;
     obj->flags |= 1;
 }
