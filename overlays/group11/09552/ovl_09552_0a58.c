@@ -65,24 +65,11 @@ typedef struct {
     s32 w54;
 } Obj5C40;
 
-typedef struct {
-    u8 pad00[0x10];
-    s32 p10;
-} TaskSub;
-
-typedef struct {
-    u8 pad00[0x08];
-    TaskSub *p08;
-    u8 pad0C[0x08];
-    s32 w14;
-    u8 b18;
-} OvlTask;
-
 extern u8 D_01B00040[];
 extern u8 D_01B005B8[];
 extern u8 D_01B005E0[];
 extern u8 D_01B005F8[];
-extern u8 D_01B00A38[];
+extern void D_01B00A38(P8Task *);
 extern u8 D_01B04338[];
 extern u8 D_01B059C8[];
 extern Obj59F0 D_01B059F0[];
@@ -115,8 +102,8 @@ extern int func_01B02F18(void *);
 extern void func_01B031B8(void *, int);
 extern void func_01B03520(void *, void *, void *);
 extern void func_01B03728(void *, int, int);
-extern OvlTask *func_01B03A38(void *);
-extern void func_01B03C00(OvlTask *);
+extern P8Task *func_01B03A38(P8TaskFn);
+extern void func_01B03C00(P8Task *);
 extern void func_01B03CC0(void *, void *, void *, int);
 extern void func_01B03D98(void *, void *, float, int, int, int, void *);
 extern int func_01B03E78(void *, void *);
@@ -126,7 +113,7 @@ extern void func_01B05448(void *, int);
 extern void func_01B055B8(void *, int);
 extern void func_01B05850(void *, void *, void *, int);
 
-void ovl_09552_0f30(OvlTask *a0);
+void ovl_09552_0f30(P8Task *a0);
 void ovl_09552_1078(OvlCtx *a0);
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
@@ -144,7 +131,7 @@ int ovl_09552_0a58(void)
     Vec4 v00;
     Vec4 v10;
     Vec4 v20;
-    OvlTask *t;
+    P8Task *t;
     int delay;
 
     {
@@ -290,13 +277,13 @@ int ovl_09552_0a58(void)
         }
     }
     func_01B02E60(-1, D_01B059C8, D_01B005F8);
-    t = func_01B03A38((void *)ovl_09552_0f30);
-    t->b18 = 2;
+    t = func_01B03A38(ovl_09552_0f30);
+    t->group = 2;
     func_01B03C00(t);
     return 0;
 }
 
-void ovl_09552_0f30(OvlTask *a0)
+void ovl_09552_0f30(P8Task *a0)
 {
     Vec4 v00;
     int r;
@@ -316,8 +303,8 @@ void ovl_09552_0f30(OvlTask *a0)
     r = func_01B02F18(D_01B059C8);
     if (func_01B03E78(&D_01B05CB0, D_01B061B4) == 1 && r == 1 && D_01B05CA4 == 0 && (D_01B059F0[1].hB0 & 0x8000)) {
         func_01B031B8(D_01B059C8, 0);
-        a0->w14 = 3;
-        a0->p08->p10 = (s32)D_01B00A38;
+        a0->arg.value = 3;
+        a0->top->fn = D_01B00A38;
     }
 }
 

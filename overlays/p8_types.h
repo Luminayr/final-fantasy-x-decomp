@@ -12,7 +12,11 @@ struct P8Task {
     P8Task *top;       /* 0x08: top of this task's child stack (self when empty) */
     P8Task *link;      /* 0x0C: next entry down the child stack */
     P8TaskFn fn;       /* 0x10 */
-    int w14;           /* 0x14 */
+    union {            /* 0x14: interpreted by the active callback */
+        int value;
+        void *work;
+        s16 half[2];
+    } arg;
     u8 group;          /* 0x18 */
 };
 

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 typedef struct Ovl09607Item {
@@ -24,11 +24,11 @@ typedef struct Ovl09607Work {
 
 extern Ovl09607Work *D_01B0BC98;
 
-void func_01B02338(int a0);
+void func_01B02338(P8Task *task);
 void func_01B025B8(void *a0, float *a1, float *a2, float a3);
 void func_01B04E70(int a0, int a1, int a2, float *a3);
-void *func_01B06F90(void *a0);
-void func_01B07158(void *a0);
+P8Task *func_01B06F90(P8TaskFn);
+void func_01B07158(P8Task *);
 void func_01B0AB10(void *a0, int a1);
 
 static inline void copy_vec(void *dst, void *src)
@@ -53,7 +53,7 @@ void func_01B027B8(void)
     func_01B04E70(-1, 0x37, 0, v00);
     func_01B025B8(&w->item[1], v00, v10, -90.0f);
 
-    func_01B07158(func_01B06F90((void *)func_01B02338));
+    func_01B07158(func_01B06F90(func_01B02338));
 
     oc = &w->obj37CC;
     oc->w00 = 0;

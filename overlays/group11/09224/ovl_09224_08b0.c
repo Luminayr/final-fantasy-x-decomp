@@ -34,11 +34,6 @@ typedef struct {
     u16 h298;
 } Work5D50;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Node3820;
-
 extern u8 D_01B82540[];
 extern u8 *D_01B06320;
 extern u8 *D_01B06324;
@@ -55,8 +50,8 @@ extern u8 D_01B00DA0[];
 extern s32 D_01B06074;
 extern u8 D_01B05D28[];
 extern u8 D_01B00418[];
-extern u8 D_01B00B88[];
-extern u8 D_01B00BB8[];
+extern void D_01B00B88(P8Task *);
+extern void D_01B00BB8(P8Task *);
 
 extern void func_01B03AA8(void *, void *, void *, s32);
 extern void func_01B03B80(void *, void *, s32, s32, s32, s32, float);
@@ -70,8 +65,8 @@ extern void func_01B04F48(void *, void *);
 extern void func_01B05128(void *, void *, void *);
 extern void func_01B05A10(void *, float);
 extern void func_01B02C48(s32, void *, void *);
-extern Node3820 *func_01B03820(void *);
-extern void func_01B039E8(void *);
+extern P8Task *func_01B03820(P8TaskFn);
+extern void func_01B039E8(P8Task *);
 extern void func_01B055B8(void *, s32);
 
 s32 ovl_09224_08b0(void)
@@ -85,7 +80,7 @@ s32 ovl_09224_08b0(void)
     P8PObj *s0;
     Work5D50 *w;
     void *tex;
-    Node3820 *n;
+    P8Task *n;
 
     D_01B06324 = s6 + 0x40000;
     D_01B06070 = s6 + 0x140000;
@@ -141,11 +136,11 @@ s32 ovl_09224_08b0(void)
     D_01B06074 = 0;
     func_01B02C48(-1, D_01B05D28, D_01B00418);
     n = func_01B03820(D_01B00B88);
-    n->b18 = 1;
+    n->group = 1;
     func_01B039E8(n);
     func_01B055B8(s6 + 0x160000, 128);
     n = func_01B03820(D_01B00BB8);
-    n->b18 = 2;
+    n->group = 2;
     func_01B039E8(n);
     return 0;
 }

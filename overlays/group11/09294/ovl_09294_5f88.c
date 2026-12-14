@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct Unk5F88Item Unk5F88Item;
 struct Unk5F88Item {
@@ -17,13 +17,13 @@ extern Unk5F88Item *D_01B0CC60;
 extern s32 D_01B0CC64;
 extern s32 D_01B0CC68;
 
-extern void *func_01B03D98(void (*)(void));
-extern void func_01B03F60(void *);
-extern void func_01B060A0(void);
+extern P8Task *func_01B03D98(P8TaskFn);
+extern void func_01B03F60(P8Task *);
+extern void func_01B060A0(P8Task *);
 
 void *func_01B05F88(Unk5F88Item *buf, s32 count) {
     s32 i;
-    void *task;
+    P8Task *task;
 
     D_01B0CC60 = buf;
     for (i = 0; i < count; i++, buf++) {

@@ -37,11 +37,6 @@ typedef struct {
     u8 b99;
 } OvlWork6630;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
-
 extern u8 D_01B9D100[];
 extern u8 D_01B0BD20[];
 extern u8 D_01B00040[];
@@ -72,10 +67,10 @@ extern void func_01B039E0(int, void *);
 extern void func_01B06418(void *, int);
 extern void func_01B04818(void *, void *, void *);
 extern void func_01B04158(int, void *, void *);
-extern OvlTask *func_01B04D30(void *);
-extern void func_01B04EF8(OvlTask *);
-extern void func_01B01D20(void);
-extern void func_01B01D28(void);
+extern P8Task *func_01B04D30(P8TaskFn);
+extern void func_01B04EF8(P8Task *);
+extern void func_01B01D20(P8Task *);
+extern void func_01B01D28(P8Task *);
 extern void func_01B020A0(void *arg0, void *arg1);
 
 int func_01B01A48(void)
@@ -89,7 +84,7 @@ int func_01B01A48(void)
     /* DEBT(REG): Keep d0 in s2 to avoid an extra move. */
     register float *d0 __asm__("s2");
     OvlWork65C0 *w;
-    OvlTask *t;
+    P8Task *t;
 
     D_01B069D0 = p;
     D_01B069D4 = p + 0x40000;
@@ -164,12 +159,12 @@ int func_01B01A48(void)
     func_01B04818(D_01B066D0, res, D_01B00770);
     func_01B04158(-1, D_01B06598, D_01B007A0);
 
-    t = func_01B04D30((void *)func_01B01D20);
-    t->b18 = 1;
+    t = func_01B04D30(func_01B01D20);
+    t->group = 1;
     func_01B04EF8(t);
 
-    t = func_01B04D30((void *)func_01B01D28);
-    t->b18 = 2;
+    t = func_01B04D30(func_01B01D28);
+    t->group = 2;
     func_01B04EF8(t);
 
     return 0;

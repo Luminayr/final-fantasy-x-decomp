@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x80];
@@ -32,7 +32,7 @@ typedef struct {
 
 extern u8 D_01B086E8[];
 extern Obj9517_2 *D_01B087B0;
-extern void func_01B01920(void);
+extern void func_01B01920(P8Task *);
 
 extern void func_01B04D10(void *, void *, int, int, int, int, float);
 extern void func_01B023F0(int, void *, int);
@@ -40,8 +40,8 @@ extern float func_01B022C8(int);
 extern void func_01B08368(void *, int, float *, int);
 extern void func_01B08338(void *, int, float *, int);
 extern void func_01B07EC8(void *, int, int, float, float);
-extern void *func_01B049B0(void *);
-extern void func_01B04B78(void *);
+extern P8Task *func_01B049B0(P8TaskFn);
+extern void func_01B04B78(P8Task *);
 extern void func_01B07D10(void *, int);
 extern void func_00117E08(int);
 extern void func_01B03750(int, int);

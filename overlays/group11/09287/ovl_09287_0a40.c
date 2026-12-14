@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -18,11 +18,6 @@ typedef struct {
     u8 pad00[0x54];
     s32 w54;
 } Obj6990;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task;
 
 typedef struct {
     u8 d[0x10];
@@ -55,12 +50,12 @@ extern void func_001D43D0(s32, s32, s32, void *);
 extern void func_001D4490(s32, s32, s32, s32, float);
 extern void func_01B05E70(void *, void *, void *, s32);
 extern void func_01B030A8(s32, void *, void *);
-extern Task *func_01B03C80(void *);
-extern void func_01B03E48(Task *);
+extern P8Task *func_01B03C80(P8TaskFn);
+extern void func_01B03E48(P8Task *);
 extern void func_01B05A18(void *, s32);
-extern void func_01B00D40(void);
-extern void func_01B00D70(void);
-extern void func_01B00DF0(void);
+extern void func_01B00D40(P8Task *);
+extern void func_01B00D70(P8Task *);
+extern void func_01B00DF0(P8Task *);
 extern void func_01B011D0(void);
 extern void func_01B012A8(void);
 extern void func_01B045A0(void);
@@ -72,7 +67,7 @@ s32 ovl_09287_0a40(void)
     s32 i;
     s32 s2;
     Entry130 *e;
-    Task *t;
+    P8Task *t;
 
     D_01B06DD4 = (s32 *)(p + 0x100000);
     D_01B069F0 = p + 0x200000;
@@ -113,17 +108,17 @@ s32 ovl_09287_0a40(void)
         func_01B030A8(-1, D_01B05FE8, a2_4e0);
     }
 
-    t = func_01B03C80((void *)func_01B00D40);
-    t->b18 = 1;
+    t = func_01B03C80(func_01B00D40);
+    t->group = 1;
     func_01B03E48(t);
 
-    t = func_01B03C80((void *)func_01B00DF0);
+    t = func_01B03C80(func_01B00DF0);
     func_01B03E48(t);
 
     func_01B05A18(p + 0x220000, 0x200);
 
-    t = func_01B03C80((void *)func_01B00D70);
-    t->b18 = 2;
+    t = func_01B03C80(func_01B00D70);
+    t->group = 2;
     func_01B03E48(t);
 
     D_01B069F4 = 0x5A;

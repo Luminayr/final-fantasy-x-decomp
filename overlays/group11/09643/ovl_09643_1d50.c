@@ -1,3 +1,4 @@
+#include "p8_types.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09643 (0x01B01D50..0x01B02324)
  * .text: 7 functions (1,492 bytes)
  */
@@ -21,15 +22,15 @@ void func_00118098(int a0, int a1);
 void func_01B08BC0(void *a0, int a1);
 void **func_01B05AA0(void *a0, int a1);
 void func_01B01898(ModelTrail *trail, TrailRes *resource);
-void *func_01B051B0(void (*callback)(void));
-void func_01B05378(void *a0);
+P8Task *func_01B051B0(P8TaskFn);
+void func_01B05378(P8Task *);
 void func_01B01598(void *a0, int a1);
 void func_01B016D0(void);
 void func_01B05980(void *a0, void *a1);
 void func_01B05510(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B043E0(int a0, void *a1, void *a2);
 
-void func_01B01D50(void)
+void func_01B01D50(P8Task *task)
 {
     float m[4][4];
     float pos[4];
@@ -97,7 +98,7 @@ void func_01B01E50(void)
     }
     ((FadeScene *)s3)->set.enabled = 1;
     if (((FadeScene *)s3)->set.updateTask == 0) {
-        void *t = func_01B051B0(func_01B01D50);
+        P8Task *t = func_01B051B0(func_01B01D50);
         func_01B05378(t);
         ((FadeScene *)s3)->set.updateTask = t;
     }
@@ -119,7 +120,7 @@ void func_01B01FC8(void)
     ((FadeScene *)D_01B094A8)->set.enabled = 0;
 }
 
-void func_01B01FD8(void)
+void func_01B01FD8(P8Task *task)
 {
     u8 *w = D_01B094A8;
     FadeScene *scene = (FadeScene *)w;
@@ -138,7 +139,7 @@ void func_01B01FF8(void)
     FadeActor *first;
     FadeActor *second;
     float ang;
-    void *t;
+    P8Task *t;
     int i;
 
     s4 = *func_01B05AA0(D_01B09360, 8);

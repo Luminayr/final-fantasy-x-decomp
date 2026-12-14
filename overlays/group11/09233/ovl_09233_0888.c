@@ -21,7 +21,7 @@ extern u8 D_01B0AF10[];
 extern u8 D_01B00040[];
 extern u8 D_01B00400[];
 extern u8 D_01B00428[];
-extern u8 D_01B00AB8[];
+extern void D_01B00AB8(P8Task *);
 extern u8 D_01B03DB8[];
 extern u8 D_01B04BB8[];
 extern Ovl9233Info D_01B00480;
@@ -38,8 +38,8 @@ extern float func_01B00DD0(int);
 extern void func_01B02FA0(void *, void *, void *);
 extern void func_01B04548(void *, void *, void *);
 extern void func_01B028E0(int, void *, void *);
-extern void *func_01B034B8(void *);
-extern void func_01B03680(void *);
+extern P8Task *func_01B034B8(P8TaskFn);
+extern void func_01B03680(P8Task *);
 
 int func_01B00888(void)
 {

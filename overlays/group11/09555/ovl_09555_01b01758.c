@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 #define LQ_A3(src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory")
 #define LQ_A3_2(dst, src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory")
@@ -15,11 +15,6 @@ static inline void copy_q2(void *dst, const void *src)
     LQ_A3_2(dst, src);
     SQ_A3(dst);
 }
-
-typedef struct Ovl09555Task {
-    u8 pad00[0x18];
-    u8 b18;
-} Ovl09555Task;
 
 typedef struct Ovl09555Mgr {
     u8 pad00[0x2C];
@@ -123,9 +118,9 @@ void func_01B04ED0(s32, void *);
 void func_01B05450(s32, void *, void *);
 void func_01B05700(void *);
 void func_01B05A90(s32);
-Ovl09555Task *func_01B06220(void *);
+P8Task *func_01B06220(P8TaskFn);
 void func_01B062A0(void *);
-void func_01B063E8(Ovl09555Task *);
+void func_01B063E8(P8Task *);
 void func_01B064A8(void *, void *, void *, s32);
 s32 func_01B06660(void *, void *);
 void func_01B07908(void);
@@ -136,8 +131,8 @@ void func_01B09B10(void *, void *);
 s32 func_01B09B30(void *);
 void func_01B0A020(void *, s32);
 
-void func_01B018F8(void *a0);
-void func_01B01A30(void);
+void func_01B018F8(P8Task *a0);
+void func_01B01A30(P8Task *);
 void func_01B01A98(void);
 void func_01B01C98(void);
 
@@ -147,7 +142,7 @@ s32 func_01B01758(void)
     Ovl09555D1258 *d1258;
     Ovl09555Mgr *mgr;
     s32 idx;
-    Ovl09555Task *t;
+    P8Task *t;
 
     func_002B4980(D_01BEC260);
     base = D_01C510C0;
@@ -173,16 +168,16 @@ s32 func_01B01758(void)
     func_01B09B10(D_01B0AB08, D_01B00D80);
     func_01B05A90(1);
     t = func_01B06220(func_01B018F8);
-    t->b18 = 1;
+    t->group = 1;
     func_01B063E8(t);
     func_01B0A020(base + 0x180000, 0x400);
     t = func_01B06220(func_01B01A30);
-    t->b18 = 2;
+    t->group = 2;
     func_01B063E8(t);
     return 0;
 }
 
-void func_01B018F8(void *a0)
+void func_01B018F8(P8Task *a0)
 {
     Ovl09555Work *w = D_01B0ABE8;
     s32 ret;
@@ -211,7 +206,7 @@ void func_01B018F8(void *a0)
     }
 }
 
-void func_01B01A30(void)
+void func_01B01A30(P8Task *task)
 {
     Ovl09555Work *w = D_01B0ABE8;
 
@@ -222,6 +217,7 @@ void func_01B01A30(void)
 
 void func_01B01A98(void)
 {
+    /* DEBT(REG): Keep w in $16 to avoid an extra move. */
     register Ovl09555Work *w __asm__("$16") = D_01B0ABE8;
     float pos[4];
     float rot[4];

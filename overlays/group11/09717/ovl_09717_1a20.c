@@ -1,14 +1,10 @@
+#include "p8_types.h"
 #include "vu0.h"
 
 typedef struct {
     u8 pad00[0x2C];
     int w2C;
 } OvlMgr;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
 
 typedef struct {
     float f00;
@@ -179,8 +175,8 @@ extern void func_01B02618(int);
 extern int func_002B49A0(void *, int, int);
 extern void func_01B051B0(void *, void *, void *, int);
 extern void func_01B08818(void *, void *);
-extern OvlTask *func_01B04F28(void *);
-extern void func_01B050F0(OvlTask *);
+extern P8Task *func_01B04F28(P8TaskFn);
+extern void func_01B050F0(P8Task *);
 extern void func_01B08E48(void *, int);
 extern void func_01B06610(void);
 extern int func_01B08838(void *);
@@ -204,8 +200,8 @@ extern void func_01B08BB0(void *, int);
 extern void func_01B093E0(void *, int);
 extern void func_01B08AA8(void *, int);
 
-void ovl_09717_1b60(void *a0);
-void ovl_09717_1be8(void);
+void ovl_09717_1b60(P8Task *a0);
+void ovl_09717_1be8(P8Task *);
 void ovl_09717_1c50(void);
 void ovl_09717_1c60(void);
 
@@ -213,7 +209,7 @@ int ovl_09717_1a20(void)
 {
     u8 *p;
     OvlMgr *mgr;
-    OvlTask *t;
+    P8Task *t;
 
     p = g_work_1beb540;
     g_ovl_98c8 = p;
@@ -230,16 +226,16 @@ int ovl_09717_1a20(void)
     func_01B08818(g_ovl_98d0, g_data_0f40);
     func_01B08818(g_ovl_9930, g_data_0f90);
     t = func_01B04F28(ovl_09717_1b60);
-    t->b18 = 1;
+    t->group = 1;
     func_01B050F0(t);
     func_01B08E48(p + 0x220000, 0x200);
     t = func_01B04F28(ovl_09717_1be8);
-    t->b18 = 2;
+    t->group = 2;
     func_01B050F0(t);
     return 0;
 }
 
-void ovl_09717_1b60(void *a0)
+void ovl_09717_1b60(P8Task *a0)
 {
     OvlWork *w;
 
@@ -254,7 +250,7 @@ void ovl_09717_1b60(void *a0)
     }
 }
 
-void ovl_09717_1be8(void)
+void ovl_09717_1be8(P8Task *task)
 {
     OvlWork *w;
 

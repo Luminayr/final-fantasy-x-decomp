@@ -25,9 +25,9 @@ extern void fn_ovl_0dd8(int, void *, int);
 extern int fn_ovl_0b88(int);
 extern void fn_ovl_2e80(void *, void *, void *);
 extern void fn_ovl_27c0(int, void *, void *);
-extern void *fn_ovl_3398(void *);
-extern void fn_ovl_3560(void *);
-extern void fn_ovl_0998(void);
+extern P8Task *fn_ovl_3398(P8TaskFn);
+extern void fn_ovl_3560(P8Task *);
+extern void fn_ovl_0998(P8Task *);
 
 int ovl_09538_07c0(void)
 {
@@ -61,6 +61,6 @@ int ovl_09538_07c0(void)
     d = delay - 15;
     g_ovl_dat_0378[1] = d;
     fn_ovl_27c0(-1, g_ovl_dat_41f8, d > 0 ? &g_ovl_dat_0378[0] : &g_ovl_dat_0378[2]);
-    fn_ovl_3560(fn_ovl_3398((void *)fn_ovl_0998));
+    fn_ovl_3560(fn_ovl_3398(fn_ovl_0998));
     return 0;
 }

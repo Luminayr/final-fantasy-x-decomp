@@ -25,9 +25,9 @@ extern void fn_ovl_38b0(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_0f90(int, void *, int);
 extern void fn_ovl_4c38(void *, void *, void *, int);
 extern void fn_ovl_2978(int, void *, void *);
-extern void *fn_ovl_3550(void *);
-extern void fn_ovl_3718(void *);
-extern void fn_ovl_0b20(void);
+extern P8Task *fn_ovl_3550(P8TaskFn);
+extern void fn_ovl_3718(P8Task *);
+extern void fn_ovl_0b20(P8Task *);
 
 int ovl_09362_0990(void)
 {
@@ -57,6 +57,6 @@ int ovl_09362_0990(void)
     fn_ovl_4c38(obj, res, g_ovl_dat_0540, 1);
     obj->w54 = -1;
     fn_ovl_2978(-1, g_ovl_dat_4da8, g_ovl_dat_0558);
-    fn_ovl_3718(fn_ovl_3550((void *)fn_ovl_0b20));
+    fn_ovl_3718(fn_ovl_3550(fn_ovl_0b20));
     return 0;
 }

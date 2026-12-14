@@ -23,11 +23,6 @@ typedef struct {
     u8 b99;
 } Struct6510;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task9463;
-
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
 extern u8 D_01B00508[];
@@ -44,9 +39,9 @@ extern u8 *D_01B067B4;
 extern u8 D_01B0C420[];
 extern u8 D_01B6A180[];
 
-extern void func_01B00D28(void);
-extern void func_01B00D58(void);
-extern void func_01B00E20(void);
+extern void func_01B00D28(P8Task *);
+extern void func_01B00D58(P8Task *);
+extern void func_01B00E20(P8Task *);
 extern void func_01B01038(P8PObj *);
 extern float func_01B01308(s32);
 extern void func_01B01430(s32, float *, s32);
@@ -55,8 +50,8 @@ extern void func_01B025B0(s32, s32, float, float, float);
 extern void func_01B02E18(s32, void *, void *);
 extern void func_01B03260(s32);
 extern void func_01B034D8(void *, void *, void *);
-extern Task9463 *func_01B039F0(void (*)(void));
-extern void func_01B03BB8(Task9463 *);
+extern P8Task *func_01B039F0(P8TaskFn);
+extern void func_01B03BB8(P8Task *);
 extern void func_01B03C78(void *, void *, void *, s32);
 extern void func_01B03D50(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B04A80(float *, float *, float *);
@@ -77,7 +72,7 @@ s32 func_01B00980(void) {
     u8 *base;
     u8 *p;
     P8PppMgr *s6638;
-    Task9463 *task;
+    P8Task *task;
 
     base = D_01B6A180;
     D_01B067B0 = base;
@@ -162,14 +157,14 @@ s32 func_01B00980(void) {
     func_01B03260(1);
 
     task = func_01B039F0(func_01B00D28);
-    task->b18 = 1;
+    task->group = 1;
     func_01B03BB8(task);
 
     func_01B03BB8(func_01B039F0(func_01B00E20));
     func_01B05EA0(base + 0x180000, 0x100);
 
     task = func_01B039F0(func_01B00D58);
-    task->b18 = 2;
+    task->group = 2;
     func_01B03BB8(task);
 
     return 0;

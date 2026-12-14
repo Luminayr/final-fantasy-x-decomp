@@ -6,11 +6,6 @@ typedef struct {
     int w04;
 } StatePair;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} TaskObj;
-
 extern u8 g_buf_bac0[];
 extern int g_arg_7a20;
 extern StatePair g_state_0608;
@@ -22,20 +17,20 @@ extern u8 g_buf_d740[];
 extern u8 g_data_0040[];
 extern u8 g_data_7ef0[];
 extern u8 g_data_0590[];
-extern u8 g_fn_0c18[];
-extern u8 g_fn_0c48[];
+extern void g_fn_0c18(P8Task *);
+extern void g_fn_0c48(P8Task *);
 
 extern void func_01B01298(int);
 extern void func_01B03E30(void *, void *, void *, int);
 extern void func_01B07498(void *, void *);
-extern TaskObj *func_01B03BA8(void *);
-extern void func_01B03D70(TaskObj *);
+extern P8Task *func_01B03BA8(P8TaskFn);
+extern void func_01B03D70(P8Task *);
 extern void func_01B075B8(void *, int);
 
 int ovl_09411_0b00(void)
 {
     u8 *p = g_buf_bac0;
-    TaskObj *t;
+    P8Task *t;
 
     g_ptr_7f90 = p;
     g_ptr_7f94 = p + 0x40000;
@@ -50,11 +45,11 @@ int ovl_09411_0b00(void)
     }
     func_01B07498(g_data_7ef0, g_data_0590);
     t = func_01B03BA8(g_fn_0c18);
-    t->b18 = 1;
+    t->group = 1;
     func_01B03D70(t);
     func_01B075B8(p + 0x160000, 0x100);
     t = func_01B03BA8(g_fn_0c48);
-    t->b18 = 2;
+    t->group = 2;
     func_01B03D70(t);
     return 0;
 }

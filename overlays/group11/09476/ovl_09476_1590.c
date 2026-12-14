@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0xC0];
@@ -24,13 +24,13 @@ typedef struct {
     float f3380;
 } OvlWork;
 
-extern u8 D_01B014F8[];
+extern void D_01B014F8(P8Task *);
 extern u8 D_01B087A0[];
 extern OvlWork *D_01B08868;
 
 extern void func_01B00DC8(void *);
-extern void *func_01B04430(void *);
-extern void func_01B045F8(void *);
+extern P8Task *func_01B04430(P8TaskFn);
+extern void func_01B045F8(P8Task *);
 extern void func_01B04790(void *, void *, int, int, float, int, int);
 
 void ovl_09476_1590(void)
@@ -43,12 +43,16 @@ void ovl_09476_1590(void)
     {
         u_long128 *dst = (u_long128 *)&s0->fD0;
         u_long128 *src;
+        /* DEBT(REG): Keep _t in $7 to avoid an extra move. */
         register u_long128 _t __asm__("$7");
+        /* DEBT(ORDER): Keep dst live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(dst) : : "memory");
         src = &s1->vF70;
+        /* DEBT(ORDER): Keep src live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(src));
         _t = *src;
         *dst = _t;
+        /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
         __asm__("" : : : "memory");
     }
     s0->fC0 = -0.174532935f;

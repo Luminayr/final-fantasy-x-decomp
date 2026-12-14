@@ -4,11 +4,6 @@ typedef struct {
     u8 pad00[0x40];
 } OvlFade6CD0;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
-
 extern u8 D_01B7EE80[];
 extern u8 D_01B0D3E0[];
 extern u8 D_01B00040[];
@@ -44,12 +39,12 @@ extern void func_01B05388(float *, float *, float *);
 extern void func_01B060D8(void *, float, float, int, int);
 extern void func_01B03B68(int);
 extern void func_01B03720(int, void *, void *);
-extern OvlTask *func_01B042F8(void *);
-extern void func_01B044C0(OvlTask *);
+extern P8Task *func_01B042F8(P8TaskFn);
+extern void func_01B044C0(P8Task *);
 extern void func_01B013A8(void *, int);
 extern void func_01B01928(P8PObj *);
-extern void func_01B00D48(void);
-extern void func_01B00D78(void);
+extern void func_01B00D48(P8Task *);
+extern void func_01B00D78(P8Task *);
 
 int func_01B00950(void)
 {
@@ -63,7 +58,7 @@ int func_01B00950(void)
     int i;
     int n;
     int t;
-    OvlTask *task;
+    P8Task *task;
 
     D_01B07024 = heap + 0x80000;
     D_01B06D50 = heap + 0x1A0000;
@@ -120,14 +115,14 @@ int func_01B00950(void)
     D_01B06D5C = 0x59;
     func_01B03720(-1, D_01B06328, D_01B004D0);
 
-    task = func_01B042F8((void *)func_01B00D48);
-    task->b18 = 1;
+    task = func_01B042F8(func_01B00D48);
+    task->group = 1;
     func_01B044C0(task);
 
     func_01B013A8(heap + 0x1E0000, 0x200);
 
-    task = func_01B042F8((void *)func_01B00D78);
-    task->b18 = 2;
+    task = func_01B042F8(func_01B00D78);
+    task->group = 2;
     func_01B044C0(task);
 
     return 0;

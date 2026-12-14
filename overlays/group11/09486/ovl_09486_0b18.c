@@ -44,7 +44,7 @@ extern Cfg824 D_01B00824;
 extern u8 D_01B04180[];
 extern u8 D_01B04958[];
 extern OvlFade D_01B04980[];
-extern u8 D_01B00E70[];
+extern void D_01B00E70(P8Task *);
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
@@ -59,8 +59,8 @@ extern void func_01B03368(void *, void *, void *);
 extern void func_01B02CA8(s32, void *, void *);
 extern void func_01B04710(void *, float, float, s32, s32);
 extern void func_01B030F0(s32);
-extern void *func_01B03880(void *);
-extern void func_01B03A48(void *);
+extern P8Task *func_01B03880(P8TaskFn);
+extern void func_01B03A48(P8Task *);
 
 s32 ovl_09486_0b18(void)
 {

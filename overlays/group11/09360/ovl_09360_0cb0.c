@@ -1,13 +1,4 @@
-#include "common.h"
-
-typedef struct Task9360 {
-    u8 pad00[0x8];
-    struct Task9360 *p08;
-    u8 pad0C[0x4];
-    int p10;
-    int w14;
-    u8 b18;
-} Task9360;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -41,7 +32,7 @@ extern u8 D_01B00698[];
 extern u8 D_01B00760[];
 extern int D_01B007B8[];
 extern u8 *D_01B009C4;
-extern u8 D_01B00C90[];
+extern void D_01B00C90(P8Task *);
 extern int D_01B08310;
 extern u8 D_01B08318[];
 extern u8 D_01B08378[];
@@ -65,19 +56,19 @@ extern void func_01B037D8(int);
 extern void func_01B03970(void *, int, int, int);
 extern void func_01B07858(void *, void *);
 extern void func_01B03390(int, void *, void *);
-extern Task9360 *func_01B03F68(void *);
-extern void func_01B04130(Task9360 *);
+extern P8Task *func_01B03F68(P8TaskFn);
+extern void func_01B04130(P8Task *);
 extern void func_01B07D68(void *, int);
 extern void func_01B05650(void);
 extern int func_01B07878(void *);
 extern int func_01B03448(void *);
 extern int func_01B043A8(void *, void *);
-extern void func_01B010F0(void);
+extern void func_01B010F0(P8Task *);
 extern void func_01B01250(void);
 extern void func_01B01270(void);
 
-void func_01B01008(void);
-void func_01B01068(Task9360 *a0);
+void func_01B01008(P8Task *);
+void func_01B01068(P8Task *a0);
 
 int func_01B00CB0(void)
 {
@@ -87,7 +78,7 @@ int func_01B00CB0(void)
     u8 *p1;
     u8 *p2;
     Obj9360 *obj;
-    Task9360 *task;
+    P8Task *task;
     float fs0;
 
     D_01B08640 = s4;
@@ -139,23 +130,23 @@ int func_01B00CB0(void)
     func_01B03390(-1, D_01B08378, D_01B00760);
 
     task = func_01B03F68(func_01B01008);
-    task->b18 = 1;
+    task->group = 1;
     func_01B04130(task);
 
     func_01B07D68(s4 + 0x170000, 0x200);
 
     task = func_01B03F68(func_01B010F0);
-    task->w14 = 0xA0;
+    task->arg.value = 0xA0;
     func_01B04130(task);
 
     task = func_01B03F68(func_01B01068);
-    task->b18 = 2;
+    task->group = 2;
     func_01B04130(task);
 
     return 0;
 }
 
-void func_01B01008(void)
+void func_01B01008(P8Task *task)
 {
     Obj9360 *s0 = D_01B0839C;
 
@@ -165,12 +156,12 @@ void func_01B01008(void)
     s0->w120 = func_01B03448(D_01B08378);
 }
 
-void func_01B01068(Task9360 *a0)
+void func_01B01068(P8Task *a0)
 {
     Obj9360 *s0 = D_01B0839C;
 
     if (func_01B043A8(&D_01B083A0, D_01B08644) == 1 && s0->w120 == 1 && s0->w124 == 1) {
-        a0->w14 = 3;
-        a0->p08->p10 = (int)D_01B00C90;
+        a0->arg.value = 3;
+        a0->top->fn = D_01B00C90;
     }
 }

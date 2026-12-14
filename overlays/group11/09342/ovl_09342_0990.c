@@ -47,12 +47,6 @@ typedef struct {
     int w0C;
 } OvlFade;
 
-typedef struct {
-    u8 pad00[0x14];
-    void *w14;
-    u8 b18;
-} OvlTask;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -80,8 +74,8 @@ extern void func_002DD128(float *);
 extern void func_002DD318(float *, float *, float);
 extern void func_002DD3C0(float *, float *, float *);
 
-extern void fn_ovl_0ed0(void);
-extern void fn_ovl_0fb0(void);
+extern void fn_ovl_0ed0(P8Task *);
+extern void fn_ovl_0fb0(P8Task *);
 extern void fn_ovl_10d0(int);
 extern float fn_ovl_1478(int);
 extern void fn_ovl_15a0(int, void *, int);
@@ -89,8 +83,8 @@ extern float fn_ovl_19f0(int);
 extern int fn_ovl_2098(int, int);
 extern void fn_ovl_2f88(int, void *, void *);
 extern void fn_ovl_3648(void *, void *, void *);
-extern OvlTask *fn_ovl_3b60(void *);
-extern void fn_ovl_3d28(OvlTask *);
+extern P8Task *fn_ovl_3b60(P8TaskFn);
+extern void fn_ovl_3d28(P8Task *);
 extern void fn_ovl_3de8(void *, void *, void *, int);
 extern int fn_ovl_3ec0(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_4bf0(void *, void *, void *);
@@ -118,7 +112,7 @@ int ovl_09342_0990(void)
     OvlWork *work;
     OvlShake *shk;
     OvlFade *f;
-    OvlTask *t;
+    P8Task *t;
     int i;
 
     g_ovl_ptr_5ae0 = p;
@@ -172,8 +166,8 @@ int ovl_09342_0990(void)
         work->w48 = i;
         work->w50 = 0;
 
-        t = fn_ovl_3b60((void *)fn_ovl_0fb0);
-        t->w14 = work;
+        t = fn_ovl_3b60(fn_ovl_0fb0);
+        t->arg.work = work;
         fn_ovl_3d28(t);
     }
 
@@ -198,8 +192,8 @@ int ovl_09342_0990(void)
     ovl_09342_0d50();
     fn_ovl_10d0(1);
     fn_ovl_2f88(-1, g_ovl_55f8, g_ovl_dat_0520);
-    t = fn_ovl_3b60((void *)fn_ovl_0ed0);
-    t->b18 = 2;
+    t = fn_ovl_3b60(fn_ovl_0ed0);
+    t->group = 2;
     fn_ovl_3d28(t);
     return 0;
 }

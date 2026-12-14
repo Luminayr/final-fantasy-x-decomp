@@ -1,14 +1,9 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x54];
     int w54;
 } Obj54E0;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task13B0;
 
 extern int D_01B001E8;
 extern int D_01B00040[];
@@ -31,17 +26,17 @@ extern void func_01B016D0(void);
 extern void func_01B02DF0(int, int);
 extern void func_01B05338(Obj54E0 *, void *, int *, int);
 extern void func_01B03740(int, void *, void *);
-extern Task13B0 *func_01B04318(void (*)(void));
-extern void func_01B044E0(Task13B0 *);
-extern void func_01B01668(void);
-extern void func_01B014E0(void);
+extern P8Task *func_01B04318(P8TaskFn);
+extern void func_01B044E0(P8Task *);
+extern void func_01B01668(P8Task *);
+extern void func_01B014E0(P8Task *);
 
 int ovl_09096_13b0(void)
 {
     int flag;
     int idx;
     int val;
-    Task13B0 *t;
+    P8Task *t;
 
     D_01B05540 = D_01B0B780;
     flag = (D_01B001E8 >> 11) & 1;
@@ -63,7 +58,7 @@ int ovl_09096_13b0(void)
     D_01B0554C = 0;
     func_01B03740(-1, D_01B054A8, D_01B00088);
     t = func_01B04318(func_01B01668);
-    t->b18 = 1;
+    t->group = 1;
     func_01B044E0(t);
     func_01B044E0(func_01B04318(func_01B014E0));
     return 0;

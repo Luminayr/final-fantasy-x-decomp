@@ -24,11 +24,6 @@ typedef struct {
 } SubObjD80;
 
 typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} TaskObj;
-
-typedef struct {
     P8PObj sub000;
     P8PObj sub130;
     u8 pad260[0x720];
@@ -43,7 +38,7 @@ typedef struct {
     u8 padC20[0x160];
     SubObjD80 subD80;
     u8 padDA0[0x60];
-    TaskObj *taskE00;
+    P8Task *taskE00;
     int wE04;
     float fE08;
     int wE0C;
@@ -65,16 +60,16 @@ extern void func_01B03748(int, int);
 extern void func_01B03C80(int, void *);
 extern void func_01B04200(int, void *, void *);
 extern void func_01B04828(void *);
-extern TaskObj *func_01B04FD0(void *);
+extern P8Task *func_01B04FD0(P8TaskFn);
 extern void func_01B05050(void *);
-extern void func_01B05198(TaskObj *);
+extern void func_01B05198(P8Task *);
 extern void func_01B05330(void *, void *, int, int, int, int, float);
 extern void func_01B057A0(void *, void *);
 extern void func_01B06168(float *, float *, float *);
 extern void func_01B08CA0(void *, int, int, float, float);
 extern P8PObj *func_01B094C0(void);
 
-void func_01B02230(void);
+void func_01B02230(P8Task *);
 
 void func_01B020A8(void)
 {
@@ -108,7 +103,7 @@ void func_01B02198(void)
     func_00173650(buf);
 }
 
-void func_01B02230(void)
+void func_01B02230(P8Task *task)
 {
     OvlState *s = D_01B096A0;
     P8PObj *m;
@@ -138,11 +133,11 @@ void func_01B02230(void)
 void func_01B02320(void)
 {
     OvlState *s = D_01B096A0;
-    TaskObj *t;
+    P8Task *t;
 
     s->wE14 = 1;
     t = func_01B04FD0(func_01B02230);
-    t->b18 = 1;
+    t->group = 1;
     func_01B05198(t);
     s->taskE00 = t;
 }

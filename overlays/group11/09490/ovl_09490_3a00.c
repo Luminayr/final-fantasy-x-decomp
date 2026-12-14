@@ -1,17 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad0[0x10];
-    void (*unk10)(void);
-} Unk3A00Sub;
-
-typedef struct {
-    u8 pad0[0x8];
-    Unk3A00Sub *unk08;
-    u8 padC[0x8];
-    s32 unk14;
-    u8 unk18;
-} Unk3A00Task;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad0[0xEC04];
@@ -43,16 +30,16 @@ extern u8 *D_01B0B3A0;
 extern void op_oef2_set2(void *);
 struct Oef2Hdr;
 extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
-extern void func_01B01210(void);
+extern void func_01B01210(P8Task *);
 extern void func_01B03CF8(void);
 extern void func_01B03D78(void);
 extern void func_01B03DD8(void);
 extern void func_01B060C8(void *, s32, s32);
 extern void func_01B064C0(void *);
 extern void func_01B06860(s32);
-extern Unk3A00Task *func_01B07000(void (*)(Unk3A00Task *));
-extern void func_01B07080(Unk3A00Task *);
-extern void func_01B071C8(Unk3A00Task *);
+extern P8Task *func_01B07000(P8TaskFn);
+extern void func_01B07080(P8Task *);
+extern void func_01B071C8(P8Task *);
 extern void func_01B07288(void *, void *, void *, s32);
 extern s32 func_01B07440(void *, void *);
 extern void func_01B08720(void);
@@ -60,8 +47,8 @@ extern void func_01B0A9A0(void *, s32);
 extern s32 func_01B0A9C0(void *);
 extern void func_01B0AC80(void *, s32);
 
-void func_01B03B50(Unk3A00Task *task);
-void func_01B03C58(Unk3A00Task *task);
+void func_01B03B50(P8Task *task);
+void func_01B03C58(P8Task *task);
 
 void func_01B03A00(void) {
     op_oef2_set2(D_01BF1130);
@@ -69,7 +56,7 @@ void func_01B03A00(void) {
 }
 
 s32 func_01B03A38(void) {
-    Unk3A00Task *task;
+    P8Task *task;
     Unk3A00State *st;
     u8 *base = D_01C334C0;
 
@@ -87,18 +74,18 @@ s32 func_01B03A38(void) {
     func_01B06860(1);
 
     task = func_01B07000(func_01B03B50);
-    task->unk18 = 1;
+    task->group = 1;
     func_01B071C8(task);
 
     func_01B0AC80(base + 0x1C8000, 0x200);
 
     task = func_01B07000(func_01B03C58);
-    task->unk18 = 2;
+    task->group = 2;
     func_01B071C8(task);
     return 0;
 }
 
-void func_01B03B50(Unk3A00Task *task) {
+void func_01B03B50(P8Task *task) {
     Unk3A00Work *work = D_01B0B398;
 
     func_01B08720();
@@ -126,13 +113,13 @@ void func_01B03B50(Unk3A00Task *task) {
     func_01B064C0(D_01B0B378);
 }
 
-void func_01B03C58(Unk3A00Task *task) {
+void func_01B03C58(P8Task *task) {
     Unk3A00Work *work = D_01B0B398;
 
     if (func_01B07440(&D_01B0B2D0, D_01B0B314) == 1) {
         if (work->unkEC0C == 1) {
-            task->unk14 = 3;
-            ((s32 *)task->unk08)[4] = (s32)func_01B01210;
+            task->arg.value = 3;
+            task->top->fn = func_01B01210;
         }
     }
 }

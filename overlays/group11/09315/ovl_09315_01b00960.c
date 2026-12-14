@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 unk18;
-} Ovl09315Proc;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -30,9 +25,9 @@ extern Ovl09315G6360 D_01B06360;
 extern u8 *D_01B066F0;
 extern u8 *D_01B066F4;
 
-extern void func_01B00B78(void);
-extern void func_01B00BA8(void);
-extern void func_01B00C28(void);
+extern void func_01B00B78(P8Task *);
+extern void func_01B00BA8(P8Task *);
+extern void func_01B00C28(P8Task *);
 extern void func_01B01248(void);
 
 extern int func_002B49A0(void *, int, int);
@@ -45,8 +40,8 @@ extern void func_01B060B0(void *, int, int, float, float);
 extern void func_01B03B40(int);
 extern void func_01B03CD8(void *, int, int, int);
 extern void func_01B036F8(int, void *, void *);
-extern Ovl09315Proc *func_01B042D0(void (*)(void));
-extern void func_01B04498(Ovl09315Proc *);
+extern P8Task *func_01B042D0(P8TaskFn);
+extern void func_01B04498(P8Task *);
 
 int func_01B00960(void)
 {
@@ -56,7 +51,7 @@ int func_01B00960(void)
     u8 *p;
     u8 *s1;
     u8 *s2;
-    Ovl09315Proc *proc;
+    P8Task *proc;
     Ovl09315G6320 *g6320;
 
     p = D_01B9A340;
@@ -92,14 +87,14 @@ int func_01B00960(void)
     func_01B036F8(-1, D_01B062F8, D_01B004E0);
 
     proc = func_01B042D0(func_01B00B78);
-    proc->unk18 = 1;
+    proc->group = 1;
     func_01B04498(proc);
 
     proc = func_01B042D0(func_01B00C28);
     func_01B04498(proc);
 
     proc = func_01B042D0(func_01B00BA8);
-    proc->unk18 = 2;
+    proc->group = 2;
     func_01B04498(proc);
 
     return 0;

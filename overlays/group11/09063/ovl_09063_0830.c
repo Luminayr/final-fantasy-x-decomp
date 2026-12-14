@@ -1,4 +1,4 @@
-typedef unsigned char u8;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -10,12 +10,6 @@ typedef struct {
     int w2C;
     u8 pad30[0x10];
 } OvlSlot40;
-
-typedef struct {
-    u8 pad00[0x14];
-    int w14;
-    u8 b18;
-} OvlTask;
 
 extern u8 g_work_1b8d480[];
 extern OvlMgr g_mgr_6420;
@@ -33,11 +27,11 @@ extern int func_002B49A0(void *, int, int);
 extern void func_01B04190(void *, void *, void *, int);
 extern void func_01B03330(int, void *, void *);
 extern void func_01B033E8(void *);
-extern OvlTask *func_01B03F08(void *);
-extern void func_01B040D0(OvlTask *);
+extern P8Task *func_01B03F08(P8TaskFn);
+extern void func_01B040D0(P8Task *);
 extern int func_01B01568(void);
-extern void fn_1268(void);
-extern void fn_0978(void);
+extern void fn_1268(P8Task *);
+extern void fn_0978(P8Task *);
 
 int ovl_09063_0830(void)
 {
@@ -46,7 +40,7 @@ int ovl_09063_0830(void)
     OvlSlot40 *s;
     int i;
     int idx;
-    OvlTask *t;
+    P8Task *t;
 
     p = g_work_1b8d480;
     g_ptr_6460 = p;
@@ -65,8 +59,8 @@ int ovl_09063_0830(void)
     func_01B040D0(func_01B03F08(fn_1268));
     idx = func_01B01568();
     t = func_01B03F08(fn_0978);
-    t->w14 = g_tbl_2e8[idx];
-    t->b18 = 2;
+    t->arg.value = g_tbl_2e8[idx];
+    t->group = 2;
     func_01B040D0(t);
     return 0;
 }

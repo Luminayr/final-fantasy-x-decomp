@@ -1,5 +1,5 @@
+#include "p8_types.h"
 /* 09725 unique init function (632 B). */
-#include "common.h"
 
 extern u8 g_heap_base[];
 extern u8 *g_ptr_5090;
@@ -14,7 +14,7 @@ extern u8 g_tbl_540[];
 extern struct { u8 pad[0x1E4]; int cnt; } g_tbl_590;
 extern u8 g_fade_5010[];
 extern u8 fn_ovl_0c90[];
-extern u8 fn_ovl_0c08[];
+extern void fn_ovl_0c08(P8Task *);
 extern u8 fn_ovl_3fa8[];
 
 extern void *op_oef2_a_get(void *, int, int);
@@ -29,8 +29,8 @@ extern void fn_ovl_3170(void *, void *, void *);
 extern void fn_ovl_44e8(float, float);
 extern void fn_ovl_4db8(void *, float, float, int, int);
 extern void fn_ovl_2ef8(int);
-extern void *fn_ovl_3688(void *);
-extern void fn_ovl_3850(void *);
+extern P8Task *fn_ovl_3688(P8TaskFn);
+extern void fn_ovl_3850(P8Task *);
 
 int ovl_09725_0990(void)
 {

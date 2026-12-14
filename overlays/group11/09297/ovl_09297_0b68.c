@@ -2,18 +2,6 @@
 #include "vu0.h"
 
 typedef struct {
-    u8 pad00[0x10];
-    int f10;
-} TaskSub;
-
-typedef struct {
-    u8 pad00[0x8];
-    TaskSub *f8;
-    u8 pad0c[0x8];
-    int f14;
-} OvlTask9297;
-
-typedef struct {
     u8 pad00[0x50];
     float f50;
     float f54;
@@ -84,14 +72,14 @@ extern void ovl_51f0(int);
 extern void ovl_54d8(int);
 extern Cam9297 *ovl_5520(int);
 extern void ovl_6d48(void *, void *);
-extern void *ovl_3b08(void (*)(OvlTask9297 *));
-extern void ovl_3cd0(void *);
+extern P8Task *ovl_3b08(P8TaskFn);
+extern void ovl_3cd0(P8Task *);
 extern int ovl_6d68(void *);
 extern int ovl_3f48(void *, void *);
 extern void ovl_3288(void *, int);
 extern void ovl_22b0(int, int);
 extern void ovl_5330(void);
-extern void ovl_0b48(void);
+extern void ovl_0b48(P8Task *);
 extern void ovl_3e68(void *, void *, int, int, int, int, float);
 extern void ovl_1548(int, void *, int);
 extern float ovl_1420(int);
@@ -102,7 +90,7 @@ extern void func_00110570(int, int);
 extern void ovl_5638(void *, int, void *, int, int);
 extern void ovl_7190(void *, int);
 
-void ovl_09297_0cf8(OvlTask9297 *task);
+void ovl_09297_0cf8(P8Task *task);
 
 int ovl_09297_0b68(void)
 {
@@ -139,19 +127,19 @@ int ovl_09297_0b68(void)
     return 0;
 }
 
-void ovl_09297_0cf8(OvlTask9297 *task)
+void ovl_09297_0cf8(P8Task *task)
 {
     int a = ovl_6d68(g_7530);
     int b = ovl_3f48(&g_7590, g_7cf4);
 
     if (b == 1 && a == 1) {
-        TaskSub *sub;
+        P8Task *sub;
         ovl_3288(&g_7440, 1);
         ovl_22b0(-1, 0);
         ovl_5330();
-        sub = task->f8;
-        task->f14 = 3;
-        sub->f10 = (int)ovl_0b48;
+        sub = task->top;
+        task->arg.value = 3;
+        sub->fn = ovl_0b48;
     }
 }
 

@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task9397_C;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad0000[0x1444];
@@ -11,16 +6,16 @@ typedef struct {
 } Obj9397_C;
 
 extern Obj9397_C *D_01B09E00;
-extern void func_01B02C30(void);
-extern Task9397_C *func_01B05C90(void *);
-extern void func_01B05E58(Task9397_C *);
+extern void func_01B02C30(P8Task *);
+extern P8Task *func_01B05C90(P8TaskFn);
+extern void func_01B05E58(P8Task *);
 
 void func_01B02D08(void)
 {
-    Task9397_C *v0;
+    P8Task *v0;
 
     D_01B09E00->w1444 = 80;
     v0 = func_01B05C90(func_01B02C30);
-    v0->b18 = 1;
+    v0->group = 1;
     func_01B05E58(v0);
 }

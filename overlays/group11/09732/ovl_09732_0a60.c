@@ -1,11 +1,6 @@
 #include "p8_particle_setup.h"
 
 typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask9732;
-
-typedef struct {
     u8 pad00[0x130];
     int done;
 } OvlWork9732;
@@ -27,8 +22,8 @@ extern u8 g_528[];
 extern void ovl_0f50(int);
 extern void ovl_3ae8(void *, void *, void *, int);
 extern void ovl_7150(void *, void *);
-extern OvlTask9732 *ovl_3860(void *);
-extern void ovl_3a28(void *);
+extern P8Task *ovl_3860(P8TaskFn);
+extern void ovl_3a28(P8Task *);
 extern void ovl_7270(void *, int);
 extern void ovl_4f48(void);
 extern int ovl_7170(void *);
@@ -37,15 +32,15 @@ extern void ovl_38e0(void *);
 extern int ovl_3ca0(void *, void *);
 extern void func_001CDDD8(int);
 
-void ovl_09732_0b90(void *task);
-void ovl_09732_0c10(void);
+void ovl_09732_0b90(P8Task *task);
+void ovl_09732_0c10(P8Task *);
 void ovl_09732_0c78(void);
 
 int ovl_09732_0a60(void)
 {
     u8 *p = g_heap_buf;
     P8PppMgr *mgr;
-    OvlTask9732 *task;
+    P8Task *task;
 
     g_7858 = p;
     g_785c = p + 0x40000;
@@ -60,19 +55,19 @@ int ovl_09732_0a60(void)
     ovl_09732_0c78();
     ovl_7150(g_7860, g_528);
 
-    task = ovl_3860((void *)ovl_09732_0b90);
-    task->b18 = 1;
+    task = ovl_3860(ovl_09732_0b90);
+    task->group = 1;
     ovl_3a28(task);
 
     ovl_7270(p + 0x160000, 0x200);
 
-    task = ovl_3860((void *)ovl_09732_0c10);
-    task->b18 = 2;
+    task = ovl_3860(ovl_09732_0c10);
+    task->group = 2;
     ovl_3a28(task);
     return 0;
 }
 
-void ovl_09732_0b90(void *task)
+void ovl_09732_0b90(P8Task *task)
 {
     OvlWork9732 *w = g_78bc;
 
@@ -85,7 +80,7 @@ void ovl_09732_0b90(void *task)
     }
 }
 
-void ovl_09732_0c10(void)
+void ovl_09732_0c10(P8Task *task)
 {
     OvlWork9732 *w = g_78bc;
 

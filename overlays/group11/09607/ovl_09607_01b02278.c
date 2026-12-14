@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 typedef struct Ovl09607Sub {
@@ -59,7 +59,7 @@ extern Ovl09607Work *D_01B0BC98;
 
 float func_002B3DB0(float a0);
 
-void func_01B07010(int a0);
+void func_01B07010(P8Task *task);
 void func_01B072F0(void *a0, void *a1, int a2, int a3, int a4, int a5, float a6);
 void func_01B07760(void *a0, void *a1);
 int *func_01B07880(void *a0, int a1);
@@ -86,13 +86,14 @@ void func_01B02278(void)
     s = &w->sub[1];
     func_01B072F0(D_01B0BB70, s, 1, 0, 0, 0, 0.05f);
     {
+        /* DEBT(REG): Keep v in $3 to avoid an extra move. */
         register int v __asm__("$3") = 0x37;
         s->p104 = D_01B02260;
         s->w120 = v;
     }
 }
 
-void func_01B02338(int a0)
+void func_01B02338(P8Task *task)
 {
     float v[4];
     Ovl09607Work *w = D_01B0BC98;
@@ -148,6 +149,6 @@ void func_01B02338(int a0)
         }
     }
     if (done == 1) {
-        func_01B07010(a0);
+        func_01B07010(task);
     }
 }

@@ -26,14 +26,14 @@ extern P8PObj g_ovl_5fe0[];
 extern void *g_ovl_ptr_64a0;
 extern void *g_ovl_ptr_64a4;
 
-extern void fn_ovl_0cb8(void);
-extern void fn_ovl_0d48(void);
+extern void fn_ovl_0cb8(P8Task *);
+extern void fn_ovl_0d48(P8Task *);
 extern float fn_ovl_1300(int);
 extern void fn_ovl_1428(int, void *, int);
 extern void fn_ovl_2e10(int, void *, void *);
 extern void fn_ovl_34d0(void *, void *, void *);
-extern void *fn_ovl_39e8(void *);
-extern void fn_ovl_3bb0(void *);
+extern P8Task *fn_ovl_39e8(P8TaskFn);
+extern void fn_ovl_3bb0(P8Task *);
 extern void fn_ovl_3c70(void *, void *, void *, int);
 extern int fn_ovl_3d48(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_4b80(void *, void *, void *);
@@ -105,8 +105,8 @@ int ovl_09290_0a50(void)
     ctx->attachment = p;
 
     fn_ovl_2e10(-1, g_ovl_50e8, g_ovl_dat_0600);
-    fn_ovl_3bb0(fn_ovl_39e8((void *)fn_ovl_0d48));
-    fn_ovl_3bb0(fn_ovl_39e8((void *)fn_ovl_0cb8));
+    fn_ovl_3bb0(fn_ovl_39e8(fn_ovl_0d48));
+    fn_ovl_3bb0(fn_ovl_39e8(fn_ovl_0cb8));
     g_ovl_5f9c = 0;
     return 0;
 }

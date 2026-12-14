@@ -30,7 +30,7 @@ extern Obj63F0 D_01B063F0;
 extern u8 D_01B00450[];
 extern u8 D_01B04E68[];
 extern u8 D_01B00480[];
-extern u8 D_01B00BE0[];
+extern void D_01B00BE0(P8Task *);
 
 extern float func_002B3DB0(float);
 extern double sqrt(double);
@@ -42,8 +42,8 @@ extern s32 func_01B00E00(s32);
 extern void func_01B030F8(void *, void *, void *);
 extern void func_01B04CF8(void *, void *, void *, s32);
 extern void func_01B02A38(s32, void *, void *);
-extern void *func_01B03610(void *);
-extern void func_01B037D8(void *);
+extern P8Task *func_01B03610(P8TaskFn);
+extern void func_01B037D8(P8Task *);
 
 s32 ovl_09291_08d0(void)
 {

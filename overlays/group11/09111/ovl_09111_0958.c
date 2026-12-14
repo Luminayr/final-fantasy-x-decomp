@@ -30,9 +30,9 @@ extern float ovl_4c78(void *, void *);
 extern int ovl_0d20(void);
 extern void ovl_5128(void *, int, void *, int, float, float, float);
 extern void ovl_2e68(int, void *, void *);
-extern void *ovl_3a40(void (*)(void));
-extern void ovl_3c08(void *);
-extern void ovl_0b20(void);
+extern P8Task *ovl_3a40(P8TaskFn);
+extern void ovl_3c08(P8Task *);
+extern void ovl_0b20(P8Task *);
 
 int ovl_09111_0958(void)
 {

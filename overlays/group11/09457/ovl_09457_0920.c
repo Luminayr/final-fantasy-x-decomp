@@ -28,18 +28,6 @@ typedef struct {
     int count;
 } OvlTargetInfo;
 
-typedef struct {
-    u8 pad00[0x10];
-    int w10;
-} OvlSubTask;
-
-typedef struct {
-    u8 pad00[0x08];
-    OvlSubTask *p08;
-    u8 pad0C[0x08];
-    int w14;
-} OvlTask;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -59,7 +47,7 @@ extern void *g_ovl_ptr_64a0;
 extern void *g_ovl_ptr_64a4;
 
 extern float func_002B3DF8(float);
-extern void fn_ovl_0900(void);
+extern void fn_ovl_0900(P8Task *);
 extern void fn_ovl_0cc0(void);
 extern void fn_ovl_0d38(void);
 extern void *fn_ovl_0f20(int);
@@ -71,8 +59,8 @@ extern void fn_ovl_2b58(int, void *, void *);
 extern int fn_ovl_2c10(void *);
 extern void fn_ovl_2fa0(int);
 extern void fn_ovl_3218(void *, void *, void *);
-extern void *fn_ovl_3730(void *);
-extern void fn_ovl_38f8(void *);
+extern P8Task *fn_ovl_3730(P8TaskFn);
+extern void fn_ovl_38f8(P8Task *);
 extern void fn_ovl_39b8(void *, void *, void *, int);
 extern void fn_ovl_3a90(void *, void *, int, int, float, int, void *);
 extern int fn_ovl_3b70(void *, void *);
@@ -81,7 +69,7 @@ extern void fn_ovl_4590(float, float);
 extern void fn_ovl_45b0(float, float);
 extern void fn_ovl_4e60(void *, float, float, int, int);
 
-void ovl_09457_0c10(OvlTask *task);
+void ovl_09457_0c10(P8Task *task);
 
 int ovl_09457_0920(void)
 {
@@ -139,18 +127,18 @@ int ovl_09457_0920(void)
     fn_ovl_4e60(g_ovl_50d0, 1.0f, 0.5f, 8, 0);
     fn_ovl_4e60(g_ovl_50d0 + 0x40, 0.5f, 1.0f, 16, delay + 20);
     fn_ovl_2fa0(1);
-    fn_ovl_38f8(fn_ovl_3730((void *)ovl_09457_0c10));
+    fn_ovl_38f8(fn_ovl_3730(ovl_09457_0c10));
     return 0;
 }
 
-void ovl_09457_0c10(OvlTask *task)
+void ovl_09457_0c10(P8Task *task)
 {
     int r = fn_ovl_2c10(g_ovl_50a8);
 
     fn_ovl_45b0(0.0f, 0.3141592741012573f);
     fn_ovl_4578(g_ovl_ptr_5150);
     if (fn_ovl_3b70(&g_ovl_mgr, g_ovl_ptr_64a4) == 1 && r == 1 && g_ovl_513c <= 0) {
-        task->w14 = 3;
-        task->p08->w10 = (int)fn_ovl_0900;
+        task->arg.value = 3;
+        task->top->fn = fn_ovl_0900;
     }
 }

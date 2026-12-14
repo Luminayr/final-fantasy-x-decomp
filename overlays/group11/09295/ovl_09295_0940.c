@@ -48,12 +48,6 @@ typedef struct {
     s32 w0C;
 } Obj8450;
 
-typedef struct {
-    u8 pad00[0x14];
-    void *p14;
-    u8 b18;
-} Task;
-
 extern u8 D_01B90BC0[];
 extern void *D_01B088B0;
 extern u8 *D_01B088B4;
@@ -84,15 +78,15 @@ extern void func_01B031B0(s32, void *, void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_01B05118(void *, void *, void *);
-extern Task *func_01B03F80(void *);
-extern void func_01B04148(Task *);
+extern P8Task *func_01B03F80(P8TaskFn);
+extern void func_01B04148(P8Task *);
 extern void func_01B06B98(void *, void *, void *, s32);
 extern void func_01B05D18(void *, s32);
 extern void func_01B06170(void *, s32);
 extern void func_01B06A90(void *, s32);
-extern void func_01B00E20(void);
-extern void func_01B00E50(void);
-extern void func_01B00F88(void);
+extern void func_01B00E20(P8Task *);
+extern void func_01B00E50(P8Task *);
+extern void func_01B00F88(P8Task *);
 extern void func_01B01130(void);
 extern void func_01B04890(void);
 
@@ -103,7 +97,7 @@ s32 ovl_09295_0940(void)
     s32 i;
     P8PObj *e;
     EntryE0 *s3;
-    Task *t;
+    P8Task *t;
     P8PppMgr *mgr;
 
     D_01B088B0 = p;
@@ -171,9 +165,9 @@ s32 ovl_09295_0940(void)
         s3->wD4 = i;
         s3->wD8 = 0;
         func_01B033A8(i, s3, D_01B00490);
-        t = func_01B03F80((void *)func_01B00F88);
-        t->p14 = s3;
-        t->b18 = 1;
+        t = func_01B03F80(func_01B00F88);
+        t->arg.work = s3;
+        t->group = 1;
         func_01B04148(t);
     }
 
@@ -183,8 +177,8 @@ s32 ovl_09295_0940(void)
         o->w54 = -1;
     }
 
-    t = func_01B03F80((void *)func_01B00E20);
-    t->b18 = 1;
+    t = func_01B03F80(func_01B00E20);
+    t->group = 1;
     func_01B04148(t);
 
     func_01B05D18(p + 0x160000, 0x100);
@@ -200,8 +194,8 @@ s32 ovl_09295_0940(void)
         func_01B06A90(o, 0x3C);
     }
 
-    t = func_01B03F80((void *)func_01B00E50);
-    t->b18 = 2;
+    t = func_01B03F80(func_01B00E50);
+    t->group = 2;
     func_01B04148(t);
 
     return 0;

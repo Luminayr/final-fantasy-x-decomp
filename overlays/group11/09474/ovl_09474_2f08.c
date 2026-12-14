@@ -1,15 +1,10 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad000[0xCD0];
     u_long128 vCD0;
     u8 padCE0[0x1E0];
-    OvlTask *pEC0;
+    P8Task *pEC0;
     u8 padEC4[0x4];
     float fEC8;
     u8 padECC[0x8];
@@ -28,18 +23,19 @@ extern u8 D_01B0A2F8[];
 
 extern EffObj *func_01B0A260(void);
 extern void func_01B060D0(void *, EffObj *, int, int, int, int, float);
-extern OvlTask *func_01B05D70(void *);
+extern P8Task *func_01B05D70(P8TaskFn);
 extern void func_01B05DF0(void *);
-extern void func_01B05F38(OvlTask *);
+extern void func_01B05F38(P8Task *);
 
 static __inline__ void copy_q(void *dst, void *src)
 {
+    /* DEBT(REG): Keep d in $3 to avoid an extra move. */
     register void *d __asm__("$3") = dst;
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
 }
 
-void func_01B02F08(void)
+void func_01B02F08(P8Task *task)
 {
     WorkA480 *w = D_01B0A480;
     EffObj *e;
@@ -67,11 +63,11 @@ void func_01B02F08(void)
 void func_01B02FF8(void)
 {
     WorkA480 *s2 = D_01B0A480;
-    OvlTask *s0;
+    P8Task *s0;
 
     s2->wED4 = 1;
-    s0 = func_01B05D70((void *)func_01B02F08);
-    s0->b18 = 1;
+    s0 = func_01B05D70(func_01B02F08);
+    s0->group = 1;
     func_01B05F38(s0);
     s2->pEC0 = s0;
 }

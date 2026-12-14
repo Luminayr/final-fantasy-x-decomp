@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 #ifndef ARG_A2
@@ -41,11 +41,6 @@ typedef struct {
     u8 pad298[0x8];
 } Work2A0;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Node3C28;
-
 extern u8 D_01BA4000[];
 extern u8 *D_01B07398;
 extern u8 *D_01B0739C;
@@ -59,8 +54,8 @@ extern u8 D_01B004E0[];
 extern Work2A0 D_01B06540[];
 extern u8 D_01B07330[];
 extern u8 D_01B004F8[];
-extern u8 D_01B00D40[];
-extern u8 D_01B00D70[];
+extern void D_01B00D40(P8Task *);
+extern void D_01B00D70(P8Task *);
 extern u8 D_01B071E0[];
 
 extern s32 func_002B49A0(void *, s32, s32);
@@ -77,8 +72,8 @@ extern void func_01B00DF0(void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_01B03050(s32, void *, void *);
-extern Node3C28 *func_01B03C28(void *);
-extern void func_01B03DF0(void *);
+extern P8Task *func_01B03C28(P8TaskFn);
+extern void func_01B03DF0(P8Task *);
 extern void func_01B059C0(void *, s32);
 
 s32 ovl_09329_0970(void)
@@ -87,12 +82,13 @@ s32 ovl_09329_0970(void)
     Vec4 v10;
     Vec4 v20;
     u8 *mem = D_01BA4000;
+    /* DEBT(REG): Keep res in $18 to avoid an extra move. */
     register u8 *res __asm__("$18");
     float f20;
     Obj130 *s4;
     s32 i;
     s32 s5;
-    Node3C28 *n;
+    P8Task *n;
     Ctx7358 *ctx;
 
     D_01B0739C = mem + 0x40000;
@@ -172,11 +168,11 @@ s32 ovl_09329_0970(void)
 
     func_01B03050(-1, D_01B07330, D_01B004F8);
     n = func_01B03C28(D_01B00D40);
-    n->b18 = 1;
+    n->group = 1;
     func_01B03DF0(n);
     func_01B059C0(D_01B071E0, 3);
     n = func_01B03C28(D_01B00D70);
-    n->b18 = 2;
+    n->group = 2;
     func_01B03DF0(n);
     return 0;
 }

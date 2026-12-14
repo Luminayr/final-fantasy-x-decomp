@@ -1,16 +1,4 @@
-#include "common.h"
-
-typedef struct Ovl09293Cb {
-    u8 pad00[0x10];
-    int p10;
-} Ovl09293Cb;
-
-typedef struct Ovl09293Task {
-    u8 pad00[0x8];
-    Ovl09293Cb *p08;
-    u8 pad0C[0x8];
-    int w14;
-} Ovl09293Task;
+#include "p8_types.h"
 
 typedef struct Ovl09293Sub {
     u8 pad00[0x14];
@@ -45,7 +33,7 @@ typedef struct Ovl09293Node {
 } Ovl09293Node;
 
 extern u_long128 D_01B00690[];
-extern u8 D_01B00B38[];
+extern void D_01B00B38(P8Task *);
 extern u8 D_01B074D8[];
 extern Ovl09293Node D_01B07E80[];
 extern int D_01B08180;
@@ -83,7 +71,7 @@ int func_01B02210(void);
 int func_01B022A8(void);
 void func_01B02168(void);
 
-void func_01B01DE0(Ovl09293Task *a0)
+void func_01B01DE0(P8Task *a0)
 {
     int s0;
     int s1;
@@ -96,8 +84,8 @@ void func_01B01DE0(Ovl09293Task *a0)
         func_01B03858(-1, 0);
         func_01B04150(-1, -1, -1);
         func_01B03488(-1, 0);
-        a0->w14 = 3;
-        a0->p08->p10 = (int)D_01B00B38;
+        a0->arg.value = 3;
+        a0->top->fn = D_01B00B38;
     }
 }
 
@@ -112,7 +100,9 @@ void func_01B01EA0(Ovl09293Sub *a0)
         return;
     }
     {
+        /* DEBT(REG): Keep v in $2 to avoid an extra move. */
         register int v __asm__("$2") = (u16)a0->h16 - 1;
+        /* DEBT(REG): Keep t in $3 to avoid an extra move. */
         register int t __asm__("$3") = v << 16;
         a0->h16 = v;
         if (t == 0) {
@@ -196,8 +186,10 @@ void func_01B02178(void)
     u_long128 *s = D_01B00690;
 
     for (i = 0; i < 6; i++) {
+        /* DEBT(REG): Keep q in $7 to avoid an extra move. */
         register u_long128 q __asm__("$7") = *s;
         d->q00 = q;
+        /* DEBT(ORDER): Keep d live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(d));
         d->w28 = 1;
         s++;

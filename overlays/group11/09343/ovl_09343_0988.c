@@ -49,15 +49,15 @@ extern P8PObj g_ovl_5f40;
 extern void *g_ovl_ptr_6070;
 extern void *g_ovl_ptr_6074;
 
-extern void fn_ovl_0d20(void);
+extern void fn_ovl_0d20(P8Task *);
 extern int fn_ovl_0f10(int);
 extern float fn_ovl_1038(int);
 extern void fn_ovl_1160(int, void *, int);
 extern void fn_ovl_2b48(int, void *, void *);
 extern void fn_ovl_2f90(int);
 extern void fn_ovl_3208(void *, void *, void *);
-extern void *fn_ovl_3720(void *);
-extern void fn_ovl_38e8(void *);
+extern P8Task *fn_ovl_3720(P8TaskFn);
+extern void fn_ovl_38e8(P8Task *);
 extern void fn_ovl_39a8(void *, void *, void *, int);
 extern int fn_ovl_3a80(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_47b0(void *, void *, void *);
@@ -140,6 +140,6 @@ int ovl_09343_0988(void)
     fn_ovl_5190(&g_ovl_5d70, g_ovl_res, g_ovl_dat_04f0, 1);
     g_ovl_5d70.w54 = -1;
     fn_ovl_2b48(-1, g_ovl_5308, g_ovl_dat_0538);
-    fn_ovl_38e8(fn_ovl_3720((void *)fn_ovl_0d20));
+    fn_ovl_38e8(fn_ovl_3720(fn_ovl_0d20));
     return 0;
 }

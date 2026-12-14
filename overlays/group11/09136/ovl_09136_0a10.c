@@ -1,9 +1,11 @@
+#include "p8_types.h"
 /* 09136 unique init function (736 B). */
-#include "common.h"
 #include "vu0.h"
 
 #define copy_vec(dst, src) { \
+    /* DEBT(REG): Keep _d in $3 to avoid an extra move. */ \
     register void *_d __asm__("$3") = (dst); \
+    /* DEBT(ORDER): Keep _d live at this point to preserve instruction scheduling. */ \
     __asm__("" : "+r"(_d)); \
     MMI_COPY_LQ_A3(_d, (src)); \
     MMI_COPY_SQ_A3(_d); \
@@ -41,7 +43,7 @@ extern void *g_tbl_450[];
 extern void *g_tbl_4d8[];
 extern u8 g_tbl_5a0[];
 extern OvlFade g_fade_5170[];
-extern u8 fn_ovl_0cf0[];
+extern void fn_ovl_0cf0(P8Task *);
 extern u8 fn_ovl_0d78[];
 extern u8 fn_ovl_0df0[];
 extern u8 fn_ovl_40e8[];
@@ -57,8 +59,8 @@ extern float fn_ovl_1678(int);
 extern void fn_ovl_4648(float, float);
 extern void fn_ovl_4f18(void *, int, int, float, float);
 extern void fn_ovl_3058(int);
-extern void *fn_ovl_37e8(void *);
-extern void fn_ovl_39b0(void *);
+extern P8Task *fn_ovl_37e8(P8TaskFn);
+extern void fn_ovl_39b0(P8Task *);
 
 int ovl_09136_0a10(void)
 {
@@ -99,9 +101,11 @@ int ovl_09136_0a10(void)
             float f12;
             float f13;
             s1->fC4 = f20;
+            /* DEBT(ORDER): Keep tbl, fn live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(tbl), "+r"(fn), "+f"(y) : : "memory");
             f12 = 0.94f;
             f13 = 0.0f;
+            /* DEBT(ORDER): Keep f12, f13 live at this point to preserve instruction scheduling. */
             __asm__("" : "+f"(f12), "+f"(f13) : "r"(tbl), "r"(fn));
             s1->p108 = tbl;
             *(float *)((u8 *)&s1->vD0 + 4) = y;
@@ -124,9 +128,11 @@ int ovl_09136_0a10(void)
             void *fn;
             tbl = g_tbl_4d8;
             fn = fn_ovl_0df0;
+            /* DEBT(ORDER): Keep tbl, fn live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(tbl), "+r"(fn) : "f"(f0));
             s1->p110 = s0;
             f13 = f0;
+            /* DEBT(ORDER): Keep f13, tbl live at this point to preserve instruction scheduling. */
             __asm__("" : "+f"(f13) : "r"(tbl) : "memory");
             s1->p108 = tbl;
             tbl[30] = fn;

@@ -1,16 +1,5 @@
+#include "p8_types.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x10];
-    void *p10;
-} OvlSubTask;
-
-typedef struct {
-    u8 pad00[0x08];
-    OvlSubTask *p08;
-    u8 pad0C[0x08];
-    int w14;
-} OvlTask;
 
 typedef struct {
     u8 pad00[0x20];
@@ -32,17 +21,12 @@ typedef struct {
     u8 padDC[0x04];
 } OvlEntryE0;
 
-typedef struct {
-    u8 pad00[0x14];
-    OvlEntryE0 *entry;
-} OvlTaskE0;
-
 extern int g_0514;
 extern OvlEntryE0 g_73d0[];
 extern int g_88b4;
 extern u8 g_84d8[];
 extern u16 g_6dc0;
-extern void fn_0920(void);
+extern void fn_0920(P8Task *);
 
 extern int func_01B043C0(void *, int);
 extern void func_01B02C30(int, int);
@@ -53,7 +37,7 @@ extern void func_01B031B0(int, void *, void *);
 extern int func_01B03460(void *);
 extern void func_01B04000(void *);
 
-void ovl_09295_0e50(OvlTask *task)
+void ovl_09295_0e50(P8Task *task)
 {
     int n;
     int ok;
@@ -74,12 +58,12 @@ void ovl_09295_0e50(OvlTask *task)
             func_01B02C30(i, 0);
             func_01B02688(i, 0);
         }
-        *(volatile int *)&task->w14 = 3;
-        *(void * volatile *)&task->p08->p10 = (void *)fn_0920;
+        task->arg.value = 3;
+        task->top->fn = fn_0920;
     }
 }
 
-void ovl_09295_0f88(OvlTaskE0 *task)
+void ovl_09295_0f88(P8Task *task)
 {
     float pos[4];
     OvlEntryE0 *e;
@@ -87,7 +71,7 @@ void ovl_09295_0f88(OvlTaskE0 *task)
     float *angp;
     float ang;
 
-    e = task->entry;
+    e = task->arg.work;
     if (e->delay > 0) {
         e->delay--;
         return;

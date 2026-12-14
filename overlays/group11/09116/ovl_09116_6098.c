@@ -1,11 +1,5 @@
+#include "p8_types.h"
 /* Shared 09116-family fade color initializer & task starter (116 B, 91 containers). */
-
-typedef unsigned char u8;
-typedef struct {
-    u8 pad00[0x14];
-    void *w14;
-    u8 b18;
-} OvlTask;
 
 typedef struct {
     float c0[4];
@@ -17,13 +11,13 @@ typedef struct {
     int w34;
 } OvlFade;
 
-extern OvlTask *fn_ovl_alloc(void *);
-extern void fn_ovl_add(OvlTask *);
-extern void fn_ovl_cb(void *);
+extern P8Task *fn_ovl_alloc(P8TaskFn);
+extern void fn_ovl_add(P8Task *);
+extern void fn_ovl_cb(P8Task *);
 
 void ovl_09116_6098(OvlFade *f, float a, float b, int frames, int mode)
 {
-    OvlTask *t;
+    P8Task *t;
     f->w34 = 0;
     f->c0[2] = a;
     f->c0[1] = a;
@@ -36,8 +30,8 @@ void ovl_09116_6098(OvlFade *f, float a, float b, int frames, int mode)
     f->w28 = mode;
     f->w30 = frames;
     f->w2C = frames;
-    t = fn_ovl_alloc((void *)fn_ovl_cb);
-    t->w14 = f;
-    t->b18 = 1;
+    t = fn_ovl_alloc(fn_ovl_cb);
+    t->arg.work = f;
+    t->group = 1;
     fn_ovl_add(t);
 }

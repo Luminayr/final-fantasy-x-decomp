@@ -1,4 +1,5 @@
-#include "common.h"
+#include "p8_task_vector.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x80];
@@ -59,29 +60,18 @@ extern int D_01B006F8[];
 extern int D_01B00708[];
 extern u8 D_01B09D38[];
 extern Obj9397_B *D_01B09E00;
-extern void func_01B02788(void);
+extern void func_01B02788(P8Task *);
 
 extern void func_01B08FF0(void *, int);
 extern void func_01B09440(void *, int, int, float, float);
 extern void func_01B099B8(void *, int, float *, int);
 extern void func_01B09988(void *, int, float *, int);
-extern void *func_01B05C90(void *);
-extern void func_01B05E58(void *);
+extern P8Task *func_01B05C90(P8TaskFn);
+extern void func_01B05E58(P8Task *);
 extern int func_002EFD78(void);
 extern Spawn9397 *func_01B096C8(void);
 extern void func_01B05FF0(void *, void *, int, int, int, int, float);
 extern float func_002B3DB0(float);
-
-static __inline__ void copy_vec(void *dst, const void *src)
-{
-    u_long128 *dp = (u_long128 *)dst;
-    register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
-    register u_long128 t __asm__("$7");
-    __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");
-    t = *(const volatile u_long128 *)sp;
-    *(volatile u_long128 *)dp = t;
-    __asm__ volatile("" : : : "memory");
-}
 
 void func_01B02920(void)
 {
@@ -154,7 +144,7 @@ void func_01B02B38(TaskArg9397 *a0)
     s0 = func_01B096C8();
     if (s0 != 0) {
         func_01B05FF0(D_01B09D38, s0, 1, 0, 0, 0, 0.2f);
-        copy_vec(&s0->qD0, &s1->qE50);
+        P8CopyTaskVector(&s0->qD0, &s1->qE50);
         s0->fC4 = s1->fE44;
         s0->fE0 = func_002B3DB0(30.0f);
         s0->fE4 = func_002B3DB0(10.0f) + -30.0f;

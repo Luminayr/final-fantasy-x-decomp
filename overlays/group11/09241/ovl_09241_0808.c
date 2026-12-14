@@ -7,7 +7,7 @@ typedef struct Cfg3C0 {
 
 extern u8 D_01B00040[];
 extern Cfg3C0 D_01B003C0;
-extern u8 D_01B007B0[];
+extern void D_01B007B0(P8Task *);
 extern u8 D_01B00930[];
 extern s32 D_01B04110;
 extern P8PppMgr D_01B04118;
@@ -23,8 +23,8 @@ void func_01B03620(P8PppMgr *sys, P8PObj *obj, s32 a2, s32 a3, float f0, s32 t0,
 void func_01B00D00(s32 a0, float *pos, s32 a2);
 float func_01B00BD8(s32 a0);
 void func_01B019C8(s32 a0, s32 a1);
-void *func_01B032C0(void *fn);
-void func_01B03488(void *task);
+P8Task *func_01B032C0(P8TaskFn);
+void func_01B03488(P8Task *);
 
 s32 func_01B00808(void)
 {

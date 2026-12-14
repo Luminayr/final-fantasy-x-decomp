@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 #define LQ_A3(src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory")
 #define LQ_A3_2(dst, src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory")
@@ -15,11 +15,6 @@ static inline void copy_q2(void *dst, const void *src)
     LQ_A3_2(dst, src);
     SQ_A3(dst);
 }
-
-typedef struct Ovl09212Task {
-    u8 pad00[0x18];
-    u8 b18;
-} Ovl09212Task;
 
 typedef struct Ovl09212Mgr {
     u8 pad00[0x2C];
@@ -113,9 +108,9 @@ void func_01B05388(s32, void *, void *);
 void func_01B05638(void *);
 void func_01B059C8(s32);
 void func_01B059E8(s32);
-Ovl09212Task *func_01B06158(void *);
+P8Task *func_01B06158(P8TaskFn);
 void func_01B061D8(void *);
-void func_01B06320(Ovl09212Task *);
+void func_01B06320(P8Task *);
 void func_01B063E0(void *, void *, void *, s32);
 s32 func_01B06598(void *, void *);
 void func_01B07840(void);
@@ -126,8 +121,8 @@ Ovl09212Obj *func_01B08220(s32);
 void func_01B09A48(void *, void *);
 s32 func_01B09A68(void *);
 
-void func_01B01748(void *a0);
-void func_01B01820(void);
+void func_01B01748(P8Task *a0);
+void func_01B01820(P8Task *);
 void func_01B01888(void);
 void func_01B019E8(void);
 void func_01B01A58(void);
@@ -137,7 +132,7 @@ s32 func_01B01608(void)
 {
     u8 *base;
     Ovl09212Mgr *mgr;
-    Ovl09212Task *t;
+    P8Task *t;
 
     func_002B4980(D_01BEC690);
     base = D_01CD60C0;
@@ -156,15 +151,15 @@ s32 func_01B01608(void)
     func_01B09A48(D_01B0A848, D_01B00CF0);
     func_01B059C8(1);
     t = func_01B06158(func_01B01748);
-    t->b18 = 1;
+    t->group = 1;
     func_01B06320(t);
     t = func_01B06158(func_01B01820);
-    t->b18 = 2;
+    t->group = 2;
     func_01B06320(t);
     return 0;
 }
 
-void func_01B01748(void *a0)
+void func_01B01748(P8Task *a0)
 {
     Ovl09212Work *w = D_01B0A8E8;
     s32 ret;
@@ -187,7 +182,7 @@ void func_01B01748(void *a0)
     }
 }
 
-void func_01B01820(void)
+void func_01B01820(P8Task *task)
 {
     Ovl09212Work *w = D_01B0A8E8;
 

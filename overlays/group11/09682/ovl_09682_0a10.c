@@ -2,11 +2,6 @@
 /* 09682 init, script task, update task, and reset (456 B span / 448 B code, 4 funcs). */
 
 typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
-
-typedef struct {
     u8 pad00[0x130];
     int done;
 } OvlWork;
@@ -24,23 +19,23 @@ extern P8PppMgr g_ovl_mgr;
 
 extern void fn_ovl_3878(void *, void *, void *, int);
 extern void fn_ovl_6830(void *, void *);
-extern OvlTask *fn_ovl_35f0(void *);
-extern void fn_ovl_37b8(void *);
+extern P8Task *fn_ovl_35f0(P8TaskFn);
+extern void fn_ovl_37b8(P8Task *);
 extern int fn_ovl_6850(void *);
 extern void fn_ovl_0bd8(void);
 extern void fn_ovl_3670(void *);
 extern int fn_ovl_3a30(void *, void *);
 extern void func_001CDDD8(int);
 
-void ovl_09682_0af8(void *task);
-void ovl_09682_0b60(void);
+void ovl_09682_0af8(P8Task *task);
+void ovl_09682_0b60(P8Task *);
 void ovl_09682_0bc8(void);
 
 int ovl_09682_0a10(void)
 {
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr = &g_ovl_mgr;
-    OvlTask *task;
+    P8Task *task;
 
     g_ovl_ptr_69a4 = p + 0x40000;
     g_ovl_ptr_69a0 = p;
@@ -49,16 +44,16 @@ int ovl_09682_0a10(void)
     fn_ovl_3878(mgr, g_ovl_dat_0040, g_ovl_ptr_69a0, 0x40000);
     ovl_09682_0bc8();
     fn_ovl_6830(g_ovl_script, g_ovl_dat_0510);
-    task = fn_ovl_35f0((void *)ovl_09682_0af8);
-    task->b18 = 1;
+    task = fn_ovl_35f0(ovl_09682_0af8);
+    task->group = 1;
     fn_ovl_37b8(task);
-    task = fn_ovl_35f0((void *)ovl_09682_0b60);
-    task->b18 = 2;
+    task = fn_ovl_35f0(ovl_09682_0b60);
+    task->group = 2;
     fn_ovl_37b8(task);
     return 0;
 }
 
-void ovl_09682_0af8(void *task)
+void ovl_09682_0af8(P8Task *task)
 {
     OvlWork *w = g_ovl_work;
 
@@ -69,7 +64,7 @@ void ovl_09682_0af8(void *task)
     }
 }
 
-void ovl_09682_0b60(void)
+void ovl_09682_0b60(P8Task *task)
 {
     OvlWork *w = g_ovl_work;
 

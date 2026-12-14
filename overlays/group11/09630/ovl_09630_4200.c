@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "../../three_pass_mesh_state.h"
 #include "vu0.h"
 
@@ -18,10 +18,10 @@ extern void func_01B08500(void *, void *, void *);
 extern void func_00118098(s32, s32);
 extern s32 func_001ACEA0(void);
 extern void func_01B06598(s32, void *, void *);
-extern void *func_01B07368(void *);
-extern void func_01B07530(void *);
+extern P8Task *func_01B07368(P8TaskFn);
+extern void func_01B07530(P8Task *);
 
-void func_01B04200(void) {
+void func_01B04200(P8Task *task) {
     float m0[16];
     float m1[16];
     float m2[16];
@@ -60,7 +60,7 @@ void func_01B04380(void) {
     float sp0[4];
     float sp10[4];
     u8 *s1 = (u8 *)D_01B0C0B0;
-    void *s0;
+    P8Task *s0;
 
     func_01B07B38(D_01B0BF48, s1 + 0x390);
     MMI_COPY_LQ_A3(s1 + 0x81D0, s1 + 0x910);
@@ -113,7 +113,7 @@ void func_01B04380(void) {
         *(s32 *)(s1 + 0x85E8) = 0;
     }
 
-    s0 = func_01B07368((void *)func_01B04200);
+    s0 = func_01B07368(func_01B04200);
     func_01B07530(s0);
     *(void **)(s1 + 0x85C0) = s0;
 }

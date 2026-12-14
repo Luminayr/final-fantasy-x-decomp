@@ -1,5 +1,5 @@
+#include "p8_types.h"
 /* 09129 unique init function (428 B). */
-#include "common.h"
 
 extern u8 g_heap_base[];
 extern u8 *g_ptr_4f20;
@@ -12,7 +12,7 @@ extern u8 g_hdr_40[];
 extern void *g_tbl_428[];
 extern u8 g_tbl_480[];
 extern u8 g_fade_4ea0[];
-extern u8 fn_ovl_0aa0[];
+extern void fn_ovl_0aa0(P8Task *);
 extern u8 fn_ovl_0b28[];
 extern u8 fn_ovl_3e20[];
 
@@ -25,8 +25,8 @@ extern void fn_ovl_3008(void *, void *, void *);
 extern void fn_ovl_4380(float, float);
 extern void fn_ovl_4c50(void *, int, int, float, float);
 extern void fn_ovl_2d90(int);
-extern void *fn_ovl_3520(void *);
-extern void fn_ovl_36e8(void *);
+extern P8Task *fn_ovl_3520(P8TaskFn);
+extern void fn_ovl_36e8(P8Task *);
 
 int ovl_09129_08f0(void)
 {
@@ -56,9 +56,11 @@ int ovl_09129_08f0(void)
         float f0 = 0.0f;
         void **tbl;
         void *fn;
+        /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
         __asm__("" : "+f"(f0));
         tbl = g_tbl_428;
         fn = fn_ovl_0b28;
+        /* DEBT(ORDER): Keep tbl, fn live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(tbl), "+r"(fn) : "f"(f0));
         *(void **)(s0 + 0x110) = s2;
         *(void **)(s0 + 0x108) = tbl;

@@ -1,16 +1,11 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
-typedef struct Ovl09053TaskObj {
-    u8 pad00[0x18];
-    u8 b18;
-} Ovl09053TaskObj;
-
 extern u8 D_01B00040[];
 extern u8 D_01B00540[];
-extern u8 D_01B00CB8[];
-extern u8 D_01B00CE8[];
-extern u8 D_01B00F30[];
+extern void D_01B00CB8(P8Task *);
+extern void D_01B00CE8(P8Task *);
+extern void D_01B00F30(P8Task *);
 extern u8 D_01B046C8[];
 extern u8 *D_01B05B58;
 extern u8 D_01B05B60[];
@@ -27,8 +22,8 @@ void func_01B00D40(void *a0, void *a1, void *a2);
 int func_01B01598(int a0);
 void func_01B017E8(int a0, float *a1, int a2);
 void func_01B03890(void *a0, void *a1, void *a2);
-Ovl09053TaskObj *func_01B03DA8(void *a0);
-void func_01B03F70(Ovl09053TaskObj *a0);
+P8Task *func_01B03DA8(P8TaskFn);
+void func_01B03F70(P8Task *a0);
 void func_01B04030(void *a0, void *a1, void *a2, int a3);
 void *func_01B04108(void *a0, void *a1, int a2, int a3, int a4, void *a5, float a6);
 void func_01B04E38(float *a0, float *a1, float *a2);
@@ -43,7 +38,7 @@ int func_01B009D8(void)
     float v30[4];
     P8PppMgr *mgr;
     P8PObj *p;
-    Ovl09053TaskObj *t;
+    P8Task *t;
     float ang;
 
     D_01B05E50 = base;
@@ -92,14 +87,14 @@ int func_01B009D8(void)
     func_01B00D40(v20, v30, v00);
 
     t = func_01B03DA8(D_01B00CB8);
-    t->b18 = 1;
+    t->group = 1;
     func_01B03F70(t);
 
     t = func_01B03DA8(D_01B00F30);
     func_01B03F70(t);
 
     t = func_01B03DA8(D_01B00CE8);
-    t->b18 = 2;
+    t->group = 2;
     func_01B03F70(t);
 
     return 0;

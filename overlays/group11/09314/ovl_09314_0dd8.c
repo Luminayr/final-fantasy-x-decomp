@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -25,11 +25,6 @@ typedef struct {
     u8 b98, b99;
 } Obj8490;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Node4198;
-
 extern u8 D_01BF8B80[];
 extern s32 D_01B08400;
 extern u8 *D_01B085F0;
@@ -45,8 +40,8 @@ extern Obj8490 D_01B08490;
 extern u8 D_01B08530[];
 extern u8 D_01B08468[];
 extern u8 D_01B00878[];
-extern u8 D_01B01298[];
-extern u8 D_01B012C8[];
+extern void D_01B01298(P8Task *);
+extern void D_01B012C8(P8Task *);
 
 extern void func_01B01940(s32, s32);
 extern s32 func_002B49A0(void *, s32, s32);
@@ -60,8 +55,8 @@ extern void func_01B03A08(s32);
 extern void func_01B02EE8(s32, s32, s32);
 extern void func_01B035C0(s32, void *, void *);
 extern void func_01B01140(void);
-extern Node4198 *func_01B04198(void *);
-extern void func_01B04360(void *);
+extern P8Task *func_01B04198(P8TaskFn);
+extern void func_01B04360(P8Task *);
 extern void func_01B07BA8(void *, s32);
 
 s32 ovl_09314_0dd8(void)
@@ -70,9 +65,10 @@ s32 ovl_09314_0dd8(void)
     u8 *s2;
     Ctx85F8 *s1;
     Obj130 *s6;
+    /* DEBT(REG): Keep s0 in $16 to avoid an extra move. */
     register u8 *s0 __asm__("$16");
     Obj8490 *v0;
-    Node4198 *n;
+    P8Task *n;
 
     D_01B089D0 = s4;
     D_01B089D4 = s4 + 0x40000;
@@ -97,6 +93,7 @@ s32 ovl_09314_0dd8(void)
         s6->fn104 = s3;
         s0 = s4 + 0x16C000;
         func_01B03C80(s0, s2, D_01B00680);
+        /* DEBT(ORDER): Keep s6, s0 live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(s6), "+r"(s0));
         s6->p110 = s0;
         s6++;
@@ -137,11 +134,11 @@ s32 ovl_09314_0dd8(void)
     func_01B035C0(-1, D_01B08468, D_01B00878);
     func_01B01140();
     n = func_01B04198(D_01B01298);
-    n->b18 = 1;
+    n->group = 1;
     func_01B04360(n);
     func_01B07BA8(s4 + 0x160000, 512);
     n = func_01B04198(D_01B012C8);
-    n->b18 = 2;
+    n->group = 2;
     func_01B04360(n);
     return 0;
 }

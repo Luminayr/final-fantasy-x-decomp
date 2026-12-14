@@ -1,3 +1,4 @@
+#include "p8_types.h"
 typedef struct {
     int pad0[11];
     int w2C;
@@ -46,12 +47,12 @@ extern unsigned char g_ovl_res[];
 
 extern int func_002B49A0(void *, int, int);
 extern void func_002DD968(OvlVec4 *, OvlVec4 *, OvlVec4 *, float);
-extern void fn_ovl_0d98(void);
+extern void fn_ovl_0d98(P8Task *);
 extern void fn_ovl_1230(int, OvlVec4 *, int);
 extern void fn_ovl_2c18(int, void *, void *);
 extern void fn_ovl_32d8(void *, void *, void *);
-extern void *fn_ovl_37f0(void (*)(void));
-extern void fn_ovl_39b8(void *);
+extern P8Task *fn_ovl_37f0(P8TaskFn);
+extern void fn_ovl_39b8(P8Task *);
 extern void fn_ovl_3a78(OvlMgr *, void *, void *, int);
 extern void fn_ovl_3b50(OvlMgr *, OvlObj *, int, float, int, int, void *);
 extern void fn_ovl_4880(OvlVec4 *, OvlVec4 *, OvlVec4 *);

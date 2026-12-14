@@ -1,4 +1,5 @@
-#include "common.h"
+#include "p8_task_vector.h"
+#include "p8_types.h"
 
 typedef struct Slot9397_D {
     u8 pad00[0xC4];
@@ -107,23 +108,12 @@ extern void func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
 extern void func_01B01848(int, void *, void *, void *, void *, void *, int);
 extern void func_01B05D10(void *);
-extern void *func_01B05C90(void *);
-extern void func_01B05E58(void *);
+extern P8Task *func_01B05C90(P8TaskFn);
+extern void func_01B05E58(P8Task *);
 extern void func_01B09988(void *, int, void *, int);
 extern void func_01B099B8(void *, int, void *, int);
 extern void func_01B09440(void *, int, int, float, float);
 extern void func_01B06460(void *, void *);
-
-static __inline__ void copy_vec(void *dst, const void *src)
-{
-    u_long128 *dp = (u_long128 *)dst;
-    register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
-    register u_long128 t __asm__("$7");
-    __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");
-    t = *(const volatile u_long128 *)sp;
-    *(volatile u_long128 *)dp = t;
-    __asm__ volatile("" : : : "memory");
-}
 
 void func_01B02D90(Slot9397_D *a0)
 {
@@ -137,7 +127,7 @@ void func_01B02DA8(void)
     SubE60_9397_D *v0;
 
     func_01B05FF0(D_01B09D38, &s0->slot0, 0, 0, 500, func_01B02D90, 0.3f);
-    copy_vec(&s0->slot0.fD0, &s0->qE50);
+    P8CopyTaskVector(&s0->slot0.fD0, &s0->qE50);
     s0->slot0.fD4 -= 20.0f;
     s0->slot0.fC4 = s0->fE44;
     v0 = &s0->subE60[0];
@@ -201,7 +191,7 @@ int func_01B02EF0(void)
     return a0;
 }
 
-void func_01B03030(void *a0)
+void func_01B03030(P8Task *a0)
 {
     float m0[4][4];
     float m1[4][4];
@@ -231,6 +221,7 @@ void func_01B03138(void)
     float v[4];
     Obj9397_D *s0;
     Sub1400_9397_D *p;
+    /* DEBT(REG): Keep vp in $4 to avoid an extra move. */
     register const u_long128 *vp __asm__("$4");
     int one;
     int i;
@@ -238,25 +229,31 @@ void func_01B03138(void)
     float f3;
 
     vp = (const u_long128 *)v;
+    /* DEBT(ORDER): Keep vp live at this point to preserve instruction scheduling. */
     __asm__("" : "+r"(vp));
     v[0] = 0.0f;
     v[1] = 0.0f;
     v[2] = -90000.0f;
     one = 1;
+    /* DEBT(ORDER): Keep one live at this point to preserve instruction scheduling. */
     __asm__("" : "+r"(one));
     s0 = D_01B09E00;
     p = s0->sub1400;
     i = 0;
+    /* DEBT(ORDER): Keep i live at this point to preserve instruction scheduling. */
     __asm__("" : "+r"(i));
     v[3] = 1.0f;
     do {
+        /* DEBT(REG): Keep t in $7 to avoid an extra move. */
         register u_long128 t __asm__("$7") = *(const volatile u_long128 *)vp;
         p->q00 = t;
+        /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
         __asm__ volatile("" : : : "memory");
         p->w28 = one;
         p->f20 = 0.0f;
         p->w30 = 0;
         p++;
+        /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(p));
         i--;
     } while (i >= 0);

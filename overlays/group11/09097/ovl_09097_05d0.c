@@ -1,6 +1,5 @@
+#include "p8_types.h"
 /* 09097 effect init (472 B). */
-
-#include "common.h"
 
 typedef struct {
     float f00;
@@ -19,11 +18,6 @@ typedef struct {
     int w54;
 } OvlObj5450;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTaskObj;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern int g_ovl_tab_0040[];
@@ -40,14 +34,14 @@ extern int g_ovl_54b8;
 extern int g_ovl_54bc;
 extern int g_ovl_54c0;
 
-extern void fn_ovl_07a8(void);
-extern void fn_ovl_07d8(void);
-extern void fn_ovl_08b8(void);
-extern void fn_ovl_0900(void);
+extern void fn_ovl_07a8(P8Task *);
+extern void fn_ovl_07d8(P8Task *);
+extern void fn_ovl_08b8(P8Task *);
+extern void fn_ovl_0900(P8Task *);
 extern int fn_ovl_0b50(int);
 extern void fn_ovl_2918(int, void *, void *);
-extern OvlTaskObj *fn_ovl_34f0(void *);
-extern void fn_ovl_36b8(OvlTaskObj *);
+extern P8Task *fn_ovl_34f0(P8TaskFn);
+extern void fn_ovl_36b8(P8Task *);
 extern void *fn_ovl_4bc0(void *, int);
 extern void fn_ovl_5158(OvlParam *);
 extern void fn_ovl_5280(OvlObj5450 *, void *, int *, int);
@@ -60,7 +54,7 @@ int ovl_09097_05d0(void)
     int idx;
     int val;
     int *dat;
-    OvlTaskObj *t;
+    P8Task *t;
 
     a0 = g_ovl_210;
     g_ovl_54b0 = p;
@@ -91,22 +85,22 @@ int ovl_09097_05d0(void)
     g_ovl_5450.w54 = 0;
     fn_ovl_2918(-1, g_ovl_53f8, g_ovl_dat_00b0);
     g_ovl_54bc = 0;
-    t = fn_ovl_34f0((void *)fn_ovl_07a8);
-    t->b18 = 1;
+    t = fn_ovl_34f0(fn_ovl_07a8);
+    t->group = 1;
     fn_ovl_36b8(t);
     if (idx == 0) {
-        t = fn_ovl_34f0((void *)fn_ovl_08b8);
-        t->b18 = 1;
+        t = fn_ovl_34f0(fn_ovl_08b8);
+        t->group = 1;
         fn_ovl_36b8(t);
     }
     fn_ovl_4bc0(p + 0x20000, 0x80);
     switch (flag) {
     case 1:
-        fn_ovl_36b8(fn_ovl_34f0((void *)fn_ovl_0900));
+        fn_ovl_36b8(fn_ovl_34f0(fn_ovl_0900));
         break;
     }
-    t = fn_ovl_34f0((void *)fn_ovl_07d8);
-    t->b18 = 2;
+    t = fn_ovl_34f0(fn_ovl_07d8);
+    t->group = 2;
     fn_ovl_36b8(t);
     return 0;
 }

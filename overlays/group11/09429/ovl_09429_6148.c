@@ -1,6 +1,4 @@
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -23,15 +21,15 @@ extern OvlPart *g_b5fc;
 extern int g_b600;
 extern int g_b604;
 extern int g_b608;
-extern void fn_6290(void);
+extern void fn_6290(P8Task *);
 
-extern void *func_01B03E10(void *);
-extern void func_01B03FD8(void *);
+extern P8Task *func_01B03E10(P8TaskFn);
+extern void func_01B03FD8(P8Task *);
 
 void *ovl_09429_6148(OvlPart *pool, int count)
 {
     int i;
-    void *t;
+    P8Task *t;
 
     g_b5fc = pool;
     for (i = 0; i < count; i++, pool++) {

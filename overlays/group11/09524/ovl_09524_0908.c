@@ -1,18 +1,6 @@
 #include "p8_particle_setup.h"
 
 typedef struct {
-    u8 pad00[0x10];
-    int f10;
-} TaskSub9524;
-
-typedef struct {
-    u8 pad00[0x8];
-    TaskSub9524 *f8;
-    u8 pad0c[0x8];
-    int f14;
-} OvlTask9524;
-
-typedef struct {
     u8 pad00[0x2C];
     int w2c;
 } SeqArg9524;
@@ -66,19 +54,19 @@ extern void ovl_0d20(int);
 extern void ovl_38b8(void *, void *, void *, int);
 extern void ovl_6870(void *, void *);
 extern void ovl_6990(void *);
-extern void *ovl_3630(void (*)(OvlTask9524 *));
-extern void ovl_37f8(void *);
+extern P8Task *ovl_3630(P8TaskFn);
+extern void ovl_37f8(P8Task *);
 extern int ovl_6890(void *);
 extern int ovl_3a70(void *, void *);
 extern void ovl_6b38(void *);
-extern void ovl_08e8(void);
+extern void ovl_08e8(P8Task *);
 extern void ovl_3990(void *, void *, int, int, int, int, float);
 extern void ovl_1070(int, void *, int);
 extern float ovl_0f48(int);
 extern void ovl_6bc8(void *, int, void *, int);
 extern void ovl_6bf8(void *, int, void *, int);
 
-void ovl_09524_09d8(OvlTask9524 *task);
+void ovl_09524_09d8(P8Task *task);
 
 int ovl_09524_0908(void)
 {
@@ -99,17 +87,17 @@ int ovl_09524_0908(void)
     return 0;
 }
 
-void ovl_09524_09d8(OvlTask9524 *task)
+void ovl_09524_09d8(P8Task *task)
 {
     int a = ovl_6890(g_7570);
     int b = ovl_3a70(&g_7840, g_7884);
 
     if (b == 1 && a == 1) {
-        TaskSub9524 *sub;
+        P8Task *sub;
         ovl_6b38(&g_75d0);
-        sub = task->f8;
-        task->f14 = 3;
-        sub->f10 = (int)ovl_08e8;
+        sub = task->top;
+        task->arg.value = 3;
+        sub->fn = ovl_08e8;
     }
 }
 

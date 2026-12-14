@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 typedef struct {
@@ -23,12 +23,6 @@ struct Obj4cf0 {
     u16 hB0;
 };
 
-typedef struct {
-    u8 pad00[0x14];
-    Obj4cf0 *p14;
-    u8 b18;
-} OvlTask;
-
 extern int func_001B6790(int id, float *pos);
 extern void func_001B6BB0(void *, Vec4 *);
 extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
@@ -37,12 +31,12 @@ extern void func_002DD068(Vec4 *, Vec4 *, float);
 
 extern void *func_01B00DF8(int);
 extern int func_01B02AE8(Obj4cf0 *);
-extern OvlTask *func_01B03608(void *);
-extern void func_01B03688(OvlTask *);
-extern void func_01B037D0(OvlTask *);
+extern P8Task *func_01B03608(P8TaskFn);
+extern void func_01B03688(P8Task *);
+extern void func_01B037D0(P8Task *);
 extern float func_01B044E0(float, float, float, float, float, float);
 
-void ovl_09355_4e78(OvlTask *a0);
+void ovl_09355_4e78(P8Task *a0);
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
 {
@@ -56,15 +50,11 @@ void ovl_09355_4cf0(Obj4cf0 *a0, int a1, Vec4 *a2, int a3, float f12, float f13,
     Vec4 v10;
     void *p;
     int i;
-    OvlTask *t;
+    P8Task *t;
 
     p = func_01B00DF8(a1);
     func_001B6790((int)p, (float *)&v00);
-    {
-        register Vec4 *d0 __asm__("$3") = &a0->v20;
-        __asm__("" : "+r"(d0));
-        copy_vec(d0, &v00);
-    }
+    copy_vec(&a0->v20, &v00);
     copy_vec(&a0->v30, a2);
     func_002DD038(&v10, a2, &v00);
 
@@ -92,17 +82,18 @@ void ovl_09355_4cf0(Obj4cf0 *a0, int a1, Vec4 *a2, int a3, float f12, float f13,
     a0->wA8 = 0;
     a0->hB0 = 0;
 
-    t = func_01B03608((void *)ovl_09355_4e78);
-    t->p14 = a0;
-    t->b18 = 1;
+    t = func_01B03608(ovl_09355_4e78);
+    t->arg.work = a0;
+    t->group = 1;
+    /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
     __asm__ volatile("" : : : "memory");
     func_01B037D0(t);
 }
 
-void ovl_09355_4e78(OvlTask *a0)
+void ovl_09355_4e78(P8Task *a0)
 {
     Vec4 pos;
-    Obj4cf0 *s0 = a0->p14;
+    Obj4cf0 *s0 = a0->arg.work;
     int r;
 
     if (s0->wA8 > 0) {

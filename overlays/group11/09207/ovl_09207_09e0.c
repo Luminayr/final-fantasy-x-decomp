@@ -59,23 +59,10 @@ typedef struct {
     s32 w54;
 } Obj58D0;
 
-typedef struct {
-    u8 pad00[0x10];
-    s32 p10;
-} TaskSub;
-
-typedef struct {
-    u8 pad00[0x08];
-    TaskSub *p08;
-    u8 pad0C[0x08];
-    s32 w14;
-    u8 b18;
-} OvlTask;
-
 extern u8 D_01B00040[];
 extern u8 D_01B00568[];
 extern u8 D_01B00580[];
-extern u8 D_01B009C0[];
+extern void D_01B009C0(P8Task *);
 extern u8 D_01B04198[];
 extern Obj5780 D_01B05780;
 extern Obj5820 D_01B05820;
@@ -98,8 +85,8 @@ extern int func_01B01C18(int);
 extern void func_01B03108(int);
 extern void func_01B03380(void *, void *, void *);
 extern void func_01B03588(void *, int, int);
-extern OvlTask *func_01B03898(void *);
-extern void func_01B03A60(void *);
+extern P8Task *func_01B03898(P8TaskFn);
+extern void func_01B03A60(P8Task *);
 extern void func_01B03B20(void *, void *, void *, int);
 extern int func_01B03BF8(void *, void *, float, int, int, int, void *);
 extern int func_01B03CD8(void *, void *);
@@ -108,7 +95,7 @@ extern void func_01B050F0(void *, int);
 extern void func_01B053D0(void *, float, float, int, int);
 extern void func_01B05608(void *, void *, void *, int);
 
-void ovl_09207_0e30(OvlTask *a0);
+void ovl_09207_0e30(P8Task *a0);
 void ovl_09207_0eb0(OvlCtx *a0);
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
@@ -129,7 +116,7 @@ int ovl_09207_09e0(void)
     float rot;
     int i;
     int delay;
-    OvlTask *t;
+    P8Task *t;
 
     D_01B06304 = p + 0x40000;
     D_01B06300 = p;
@@ -220,13 +207,13 @@ int ovl_09207_09e0(void)
 
     func_01B05608(&D_01B058D0, D_01B0C030, D_01B00568, 1);
     D_01B058D0.w54 = 0;
-    t = func_01B03898((void *)ovl_09207_0e30);
-    t->b18 = 2;
+    t = func_01B03898(ovl_09207_0e30);
+    t->group = 2;
     func_01B03A60(t);
     return 0;
 }
 
-void ovl_09207_0e30(OvlTask *a0)
+void ovl_09207_0e30(P8Task *a0)
 {
     if (D_01B05CC4 > 0) {
         if (--D_01B05CC4 == 0) {
@@ -234,8 +221,8 @@ void ovl_09207_0e30(OvlTask *a0)
         }
     }
     if (func_01B03CD8(&D_01B05CC8, D_01B06304) == 1) {
-        a0->w14 = 3;
-        a0->p08->p10 = (s32)D_01B009C0;
+        a0->arg.value = 3;
+        a0->top->fn = D_01B009C0;
     }
 }
 

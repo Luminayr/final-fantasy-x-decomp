@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -53,12 +53,12 @@ extern void func_002DD128(float (*m)[4]);
 extern void func_01B067B8(S4070Trail *a0, float (*m)[4], float *v);
 extern void **func_01B0A1D8(void *a0, s32 a1);
 extern void func_01B06738(S4070Trail *a0, void *tex);
-extern void *func_01B098E8(void (*fn)(void *));
-extern void func_01B09AB0(void *a0);
+extern P8Task *func_01B098E8(P8TaskFn);
+extern void func_01B09AB0(P8Task *);
 extern void func_01B0A0B8(void *a0, void *a1);
 extern void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
 
-void func_01B04070(void *a0)
+void func_01B04070(P8Task *a0)
 {
     float m00[4][4];
     float v40[4];

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
@@ -40,16 +40,11 @@ typedef struct {
     s32 w110;
 } Work09319;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} TaskObj;
-
 extern u8 D_01B00040[];
 extern u8 D_01B006A8[];
 extern u8 D_01B00700[];
-extern u8 D_01B00DF0[];
-extern u8 D_01B00E80[];
+extern void D_01B00DF0(P8Task *);
+extern void D_01B00E80(P8Task *);
 extern u8 D_01B056C8[];
 extern u8 *D_01B056E8;
 extern Work09319 *D_01B056EC;
@@ -71,8 +66,8 @@ extern void func_01B01318(void);
 extern float func_01B01788(int);
 extern void func_01B018B0(int, Vec4 *, int);
 extern void func_01B03298(int, void *, void *);
-extern TaskObj *func_01B03E70(void *);
-extern void func_01B04038(TaskObj *);
+extern P8Task *func_01B03E70(P8TaskFn);
+extern void func_01B04038(P8Task *);
 extern void func_01B040F8(OvlMgr *, void *, void *, int);
 extern void func_01B041D0(OvlMgr *, ObjEff *, int, float, int, int, void *);
 extern void func_01B05558(void *, void *, void *, int);
@@ -85,7 +80,8 @@ int ovl_09319_0b50(void)
     OvlMgr *mgr = &D_01B056F8;
     Work09319 *w;
     ObjEff *eff;
-    TaskObj *t;
+    P8Task *t;
+    /* DEBT(REG): Keep ang in $f20 to avoid an extra move. */
     register float ang __asm__("$f20");
 
     D_01B05C00 = heap;
@@ -119,6 +115,7 @@ int ovl_09319_0b50(void)
         ang += 3.1415927f;
         y = eff->vD0.y - 1.0f;
         eff->vD0.y = y;
+        /* DEBT(ORDER): Keep w live through the access to eff->vD0.y. */
         __asm__("" : "+r"(w) : "m"(eff->vD0.y));
         w->w00 = 0;
     }
@@ -131,6 +128,7 @@ int ovl_09319_0b50(void)
     w->w0C = 0;
     w->w108 = 0;
     w->w110 = 0;
+    /* DEBT(ORDER): Keep ang live through the access to w->w108. */
     __asm__("" : "+f"(ang) : "m"(w->w08), "m"(w->w0C), "m"(w->w108));
     w->f04 = ang;
     w->w10C = 50;
@@ -144,7 +142,7 @@ int ovl_09319_0b50(void)
     func_01B03298(-1, D_01B056C8, D_01B00700);
     func_01B04038(func_01B03E70(D_01B00E80));
     t = func_01B03E70(D_01B00DF0);
-    t->b18 = 2;
+    t->group = 2;
     func_01B04038(t);
     return 0;
 }

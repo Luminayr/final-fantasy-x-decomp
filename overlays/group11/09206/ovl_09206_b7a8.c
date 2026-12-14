@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct OscObj OscObj;
 struct OscObj {
@@ -16,27 +16,21 @@ struct OscObj {
     u16 h2C;
 };
 
-typedef struct TaskObj {
-    u8 pad00[0x14];
-    OscObj *p14;
-    u8 b18;
-} TaskObj;
-
 extern float D_01B00F6C;
 extern float D_01B00F70;
 
-TaskObj *func_01B07B20(void (*fn)(TaskObj *));
-void func_01B07CE8(TaskObj *t);
-void func_01B07BA0(TaskObj *t);
+P8Task *func_01B07B20(P8TaskFn);
+void func_01B07CE8(P8Task *t);
+void func_01B07BA0(P8Task *t);
 float func_01B08968(float a0, float a1, float a2, float a3);
 float func_002B3DB0(float a0);
 
-void func_01B0B818(TaskObj *t);
+void func_01B0B818(P8Task *t);
 
 void func_01B0B7A8(OscObj *a0, s32 a1)
 {
     float step = 1.0f / (float)a1;
-    TaskObj *t;
+    P8Task *t;
 
     a0->fn00 = 0;
     a0->f1C = 0.0f;
@@ -45,16 +39,16 @@ void func_01B0B7A8(OscObj *a0, s32 a1)
     a0->w28 = a1;
     a0->f20 = step;
     t = func_01B07B20(func_01B0B818);
-    t->p14 = a0;
-    t->b18 = 1;
+    t->arg.work = a0;
+    t->group = 1;
     func_01B07CE8(t);
 }
 
 double fabs(double x);
 
-void func_01B0B818(TaskObj *t)
+void func_01B0B818(P8Task *t)
 {
-    OscObj *s0 = t->p14;
+    OscObj *s0 = t->arg.work;
     float f20;
     float f21;
 

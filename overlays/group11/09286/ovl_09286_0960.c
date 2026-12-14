@@ -13,11 +13,6 @@ typedef struct {
     int w28;
 } OvlState;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTaskObj;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -33,17 +28,17 @@ extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_5d60;
 extern void *g_ovl_5d64;
 
-extern void fn_ovl_0bc8(void);
-extern void fn_ovl_0bf8(void);
-extern void fn_ovl_0c78(void);
+extern void fn_ovl_0bc8(P8Task *);
+extern void fn_ovl_0bf8(P8Task *);
+extern void fn_ovl_0c78(P8Task *);
 extern int fn_ovl_0e88(void);
 extern float fn_ovl_1168(int);
 extern void fn_ovl_1290(int, float *, int);
 extern void fn_ovl_18d8(u128 *);
 extern void fn_ovl_2c78(int, void *, void *);
 extern void fn_ovl_3338(void *, void *, void *);
-extern OvlTaskObj *fn_ovl_3850(void *);
-extern void fn_ovl_3a18(OvlTaskObj *);
+extern P8Task *fn_ovl_3850(P8TaskFn);
+extern void fn_ovl_3a18(P8Task *);
 extern void fn_ovl_3ad8(void *, void *, void *, int);
 extern void fn_ovl_3bb0(void *, void *, int, int, int, void *, float);
 extern void fn_ovl_4150(void);
@@ -57,7 +52,7 @@ int ovl_09286_0960(void)
     OvlState *state;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
     register P8PObj *ctx __asm__("$17");
-    OvlTaskObj *t;
+    P8Task *t;
     int idx;
     int val;
 
@@ -96,17 +91,17 @@ int ovl_09286_0960(void)
     state->w20 = 0;
     fn_ovl_2c78(-1, g_ovl_5a58, g_ovl_dat_04e8);
 
-    t = fn_ovl_3850((void *)fn_ovl_0bc8);
-    t->b18 = 1;
+    t = fn_ovl_3850(fn_ovl_0bc8);
+    t->group = 1;
     fn_ovl_3a18(t);
 
-    t = fn_ovl_3850((void *)fn_ovl_0c78);
+    t = fn_ovl_3850(fn_ovl_0c78);
     fn_ovl_3a18(t);
 
     fn_ovl_55e8(p + 0x160000, 0x80);
 
-    t = fn_ovl_3850((void *)fn_ovl_0bf8);
-    t->b18 = 2;
+    t = fn_ovl_3850(fn_ovl_0bf8);
+    t->group = 2;
     fn_ovl_3a18(t);
     return 0;
 }

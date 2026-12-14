@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task9394;
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -42,8 +37,8 @@ extern void func_01B04EC0(void *, void *, void *, int);
 extern void func_01B018A8(void);
 extern void func_01B08528(void *, void *);
 extern void func_01B044A8(int);
-extern Task9394 *func_01B04C38(void *);
-extern void func_01B04E00(Task9394 *);
+extern P8Task *func_01B04C38(P8TaskFn);
+extern void func_01B04E00(P8Task *);
 extern void func_01B090F8(void *);
 extern void func_01B08B60(void *, int);
 extern void func_01B06320(void);
@@ -57,8 +52,8 @@ extern float func_01B02550(int);
 extern void func_01B02678(int, void *, int);
 extern void func_01B092A0(void *);
 
-void func_01B01710(void *a0);
-void func_01B017B0(void);
+void func_01B01710(P8Task *a0);
+void func_01B017B0(P8Task *);
 void func_01B01818(void);
 void func_01B01880(void);
 
@@ -66,7 +61,7 @@ int func_01B015D8(void)
 {
     u8 *s1 = D_01BCAB40;
     Ctrl9394 *s0;
-    Task9394 *task;
+    P8Task *task;
 
     D_01B09720 = 0;
     D_01B09724 = s1 + 0x40000;
@@ -82,20 +77,20 @@ int func_01B015D8(void)
     func_01B044A8(1);
 
     task = func_01B04C38(func_01B01710);
-    task->b18 = 1;
+    task->group = 1;
     func_01B04E00(task);
 
     func_01B090F8(D_01B097A8->subC30);
     func_01B08B60(s1 + 0x1D0000, 0x800);
 
     task = func_01B04C38(func_01B017B0);
-    task->b18 = 2;
+    task->group = 2;
     func_01B04E00(task);
 
     return 0;
 }
 
-void func_01B01710(void *a0)
+void func_01B01710(P8Task *a0)
 {
     Obj9394 *s1 = D_01B097A8;
     int s0;
@@ -112,7 +107,7 @@ void func_01B01710(void *a0)
     }
 }
 
-void func_01B017B0(void)
+void func_01B017B0(P8Task *task)
 {
     Obj9394 *s0 = D_01B097A8;
 

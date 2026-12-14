@@ -24,11 +24,6 @@ typedef struct {
 } ObjD78;
 
 typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task;
-
-typedef struct {
     u8 pad00[0xC4];
     float fC4;
     u8 padC8[0x8];
@@ -159,8 +154,8 @@ extern s32 func_001B4E58(s32);
 extern void func_01B05160(void *, void *, void *, s32);
 extern void func_01B087C8(void *, void *);
 extern void func_01B04748(s32);
-extern Task *func_01B04ED8(void *);
-extern void func_01B050A0(Task *);
+extern P8Task *func_01B04ED8(P8TaskFn);
+extern void func_01B050A0(P8Task *);
 extern void func_01B08CD8(void *, s32);
 extern void func_01B065C0(void);
 extern s32 func_01B087E8(void *);
@@ -196,8 +191,8 @@ extern void func_01B05238(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B088E8(void *, s32);
 extern void func_01B09270(void *, s32);
 
-void ovl_09646_14c8(void *a0);
-void ovl_09646_1600(void);
+void ovl_09646_14c8(P8Task *a0);
+void ovl_09646_1600(P8Task *);
 void ovl_09646_1668(void);
 void ovl_09646_1868(void);
 void ovl_09646_18d8(void);
@@ -234,7 +229,7 @@ s32 ovl_09646_1328(void)
     /* DEBT(REG): Keep id in $16 to avoid an extra move. */
     register s32 id __asm__("$16");
     P8PppMgr *mgr;
-    Task *t;
+    P8Task *t;
 
     func_002B4980(D_01BC3630);
     p = D_01BDE680;
@@ -261,19 +256,19 @@ s32 ovl_09646_1328(void)
     func_01B087C8(D_01B097C0, D_01B00AE8);
     func_01B04748(1);
 
-    t = func_01B04ED8((void *)ovl_09646_14c8);
-    t->b18 = 1;
+    t = func_01B04ED8(ovl_09646_14c8);
+    t->group = 1;
     func_01B050A0(t);
 
     func_01B08CD8(p + 0x180000, 0x400);
 
-    t = func_01B04ED8((void *)ovl_09646_1600);
-    t->b18 = 2;
+    t = func_01B04ED8(ovl_09646_1600);
+    t->group = 2;
     func_01B050A0(t);
     return 0;
 }
 
-void ovl_09646_14c8(void *a0)
+void ovl_09646_14c8(P8Task *a0)
 {
     Work9646 *w = D_01B098A0;
     s32 r;
@@ -302,7 +297,7 @@ void ovl_09646_14c8(void *a0)
     }
 }
 
-void ovl_09646_1600(void)
+void ovl_09646_1600(P8Task *task)
 {
     Work9646 *w = D_01B098A0;
     if (func_01B05318(&D_01B09718, D_01B0975C) == 1 && w->w230C == 1) {

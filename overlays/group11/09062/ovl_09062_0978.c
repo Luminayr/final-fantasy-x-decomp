@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -13,18 +13,6 @@ typedef struct {
     float z;
     float w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x10];
-    void *p10;
-} Sub08;
-
-typedef struct {
-    u8 pad00[0x8];
-    Sub08 *p08;
-    u8 pad0C[0x8];
-    s32 w14;
-} Task0978;
 
 typedef struct {
     u8 pad00[0x76];
@@ -93,11 +81,11 @@ extern float func_01B01ED0(s32);
 extern void func_01B051D8(void *, void *, void *);
 extern void func_01B03B28(void *, void *, void *);
 extern void func_01B05DD8(void *, s32, float);
-extern void func_01B00E08(void);
+extern void func_01B00E08(P8Task *);
 extern void func_01B00E88(void);
 extern void func_01B00FE0(void);
 
-void ovl_09062_0978(Task0978 *task)
+void ovl_09062_0978(P8Task *task)
 {
     Vec4 v00;
     Vec4 v10;
@@ -114,7 +102,7 @@ void ovl_09062_0978(Task0978 *task)
     float fs0f;
     void *mgr;
 
-    if (--task->w14 > 0) {
+    if (--task->arg.value > 0) {
         return;
     }
 
@@ -198,6 +186,7 @@ void ovl_09062_0978(Task0978 *task)
             *((float *)&coin->q360 + 1) = fs0f;
         }
         {
+            /* DEBT(REG): Keep c2 in $4 to avoid an extra move. */
             register s32 c2 __asm__("$4") = 2;
             coin->h39C = c2;
         }
@@ -222,5 +211,5 @@ void ovl_09062_0978(Task0978 *task)
         coin++;
     }
 
-    task->p08->p10 = (void *)func_01B00E08;
+    task->top->fn = func_01B00E08;
 }

@@ -41,12 +41,6 @@ typedef struct {
     u16 h2C;
 } Obj8270;
 
-typedef struct {
-    u8 pad00[0x14];
-    void *p14;
-    u8 b18;
-} Task;
-
 extern u8 D_01B99D80[];
 extern u8 *D_01B08800;
 extern u8 *D_01B08804;
@@ -70,16 +64,16 @@ extern Obj8270 D_01B08270;
 
 extern void func_01B04010(void *, void *, void *, s32);
 extern void func_01B040E8(void *, void *, s32, s32, s32, void *, float);
-extern Task *func_01B03D88(void *);
-extern void func_01B03F50(Task *);
+extern P8Task *func_01B03D88(P8TaskFn);
+extern void func_01B03F50(P8Task *);
 extern void func_01B061D8(void *, void *, void *, s32);
 extern s32 func_01B031B0(s32, void *, void *);
 extern s32 func_01B01330(void);
 extern void func_01B05E38(void *, s32);
 extern void func_01B05F40(void *, s32);
-extern void func_01B00D10(void);
-extern void func_01B00DD8(void);
-extern void func_01B010D0(void);
+extern void func_01B00D10(P8Task *);
+extern void func_01B00DD8(P8Task *);
+extern void func_01B010D0(P8Task *);
 extern void func_01B012A8(P8PObj *);
 extern void func_01B012B0(void);
 
@@ -93,7 +87,7 @@ s32 ovl_09424_0a50(void)
     Entry4E0 *p6990;
     s32 *p568;
     Entry0C *p1f0;
-    Task *t;
+    P8Task *t;
 
     D_01B08804 = p + 0x40000;
     D_01B08800 = p;
@@ -116,9 +110,9 @@ s32 ovl_09424_0a50(void)
         func_01B040E8(mgr, e, 2, val, 0, (void *)func_01B012B0, 0.08f);
         e++;
         p6990->w4D0 = val;
-        t = func_01B03D88((void *)func_01B00DD8);
+        t = func_01B03D88(func_01B00DD8);
         p568++;
-        t->p14 = p6990;
+        t->arg.work = p6990;
         func_01B03F50(t);
     }
 
@@ -158,10 +152,10 @@ s32 ovl_09424_0a50(void)
         o->f28 = 0.0f;
     }
 
-    t = func_01B03D88((void *)func_01B010D0);
+    t = func_01B03D88(func_01B010D0);
     func_01B03F50(t);
-    t = func_01B03D88((void *)func_01B00D10);
-    t->b18 = 2;
+    t = func_01B03D88(func_01B00D10);
+    t->group = 2;
     func_01B03F50(t);
 
     return 0;

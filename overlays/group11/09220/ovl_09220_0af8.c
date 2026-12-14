@@ -20,9 +20,9 @@ extern float fn_ovl_1058(int);
 extern void fn_ovl_3228(void *, void *, void *);
 extern void fn_ovl_47d0(float *, void *, void *);
 extern void fn_ovl_2b68(int, void *, void *);
-extern void *fn_ovl_3740(void *);
-extern void fn_ovl_3908(void *);
-extern void fn_ovl_0d28(void);
+extern P8Task *fn_ovl_3740(P8TaskFn);
+extern void fn_ovl_3908(P8Task *);
+extern void fn_ovl_0d28(P8Task *);
 extern void fn_ovl_0da8(P8PObj *);
 
 int ovl_09220_0af8(void)
@@ -65,6 +65,6 @@ int ovl_09220_0af8(void)
     }
     g_ovl_ctx[1].rot.v.y = ang;
     fn_ovl_2b68(-1, g_ovl_dat_4e38, g_ovl_dat_06a8);
-    fn_ovl_3908(fn_ovl_3740((void *)fn_ovl_0d28));
+    fn_ovl_3908(fn_ovl_3740(fn_ovl_0d28));
     return 0;
 }

@@ -1,14 +1,9 @@
 #include "p8_particle_setup.h"
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
-
 extern u8 D_01B00040[];
 extern u8 D_01B007A8[];
-extern u8 D_01B00E68[];
-extern u8 D_01B00F18[];
+extern void D_01B00E68(P8Task *);
+extern void D_01B00F18(P8Task *);
 extern P8PppMgr D_01B08D60;
 extern void *D_01B08DA0;
 extern void *D_01B08DA4;
@@ -20,8 +15,8 @@ extern u8 D_01BD8DC0[];
 
 extern void func_01B00F90(void);
 extern void func_01B04528(int);
-extern OvlTask *func_01B04CB8(void *);
-extern void func_01B04E80(OvlTask *);
+extern P8Task *func_01B04CB8(P8TaskFn);
+extern void func_01B04E80(P8Task *);
 extern void func_01B04F40(void *, void *, void *, int);
 extern void func_01B085A8(void *, void *);
 
@@ -29,7 +24,7 @@ int ovl_09493_0d68(void)
 {
     u8 *p = D_01BD8DC0;
     P8PppMgr *mgr = &D_01B08D60;
-    OvlTask *t;
+    P8Task *t;
 
     D_01B08DA0 = 0;
     D_01B08DA4 = p + 0x40000;
@@ -41,10 +36,10 @@ int ovl_09493_0d68(void)
     func_01B085A8(D_01B08DA8, D_01B007A8);
     func_01B04528(1);
     t = func_01B04CB8(D_01B00E68);
-    t->b18 = 1;
+    t->group = 1;
     func_01B04E80(t);
     t = func_01B04CB8(D_01B00F18);
-    t->b18 = 2;
+    t->group = 2;
     func_01B04E80(t);
     return 0;
 }

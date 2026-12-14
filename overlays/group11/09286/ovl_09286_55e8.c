@@ -1,6 +1,5 @@
+#include "p8_types.h"
 /* 09286 particle pool init & alloc (288 B, 2 funcs). */
-
-#include "common.h"
 
 typedef struct {
     u8 pad00[0x40];
@@ -17,14 +16,14 @@ extern int g_part_cur;
 extern int g_part_max;
 extern int g_part_unk;
 
-extern void *fn_ovl_3850(void *);
-extern void fn_ovl_3a18(void *);
-extern void fn_ovl_5718(void);
+extern P8Task *fn_ovl_3850(P8TaskFn);
+extern void fn_ovl_3a18(P8Task *);
+extern void fn_ovl_5718(P8Task *);
 
 void *ovl_09286_55e8(OvlPoolPart *buf, int count)
 {
     int i;
-    void *task;
+    P8Task *task;
 
     g_part_buf = buf;
     for (i = 0; i < count; i++, buf++) {
@@ -33,7 +32,7 @@ void *ovl_09286_55e8(OvlPoolPart *buf, int count)
     g_part_cur = 0;
     g_part_max = count;
     g_part_unk = 0;
-    task = fn_ovl_3850((void *)fn_ovl_5718);
+    task = fn_ovl_3850(fn_ovl_5718);
     fn_ovl_3a18(task);
     return task;
 }

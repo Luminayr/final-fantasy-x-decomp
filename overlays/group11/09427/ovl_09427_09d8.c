@@ -1,11 +1,6 @@
 #include "p8_particle_setup.h"
 /* 09427 effect initializer (176 B). */
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTask;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -17,23 +12,23 @@ extern P8PppMgr g_ovl_mgr;
 
 extern void fn_ovl_3778(void *, void *, void *, int);
 extern void fn_ovl_6730(void *, void *);
-extern OvlTask *fn_ovl_34f0(void *);
-extern void fn_ovl_36b8(void *);
-extern void fn_ovl_0a88(void);
+extern P8Task *fn_ovl_34f0(P8TaskFn);
+extern void fn_ovl_36b8(P8Task *);
+extern void fn_ovl_0a88(P8Task *);
 
 int ovl_09427_09d8(void)
 {
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr = &g_ovl_mgr;
-    OvlTask *task;
+    P8Task *task;
 
     g_ovl_ptr_6a44 = p + 0x40000;
     g_ovl_ptr_6a40 = p;
     mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3778(mgr, g_ovl_dat_0040, g_ovl_ptr_6a40, 0x40000);
     fn_ovl_6730(g_ovl_script, g_ovl_dat_04c8);
-    task = fn_ovl_34f0((void *)fn_ovl_0a88);
-    task->b18 = 2;
+    task = fn_ovl_34f0(fn_ovl_0a88);
+    task->group = 2;
     fn_ovl_36b8(task);
     return 0;
 }

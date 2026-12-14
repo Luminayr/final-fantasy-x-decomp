@@ -1,18 +1,5 @@
+#include "p8_types.h"
 /* 09097 wait/finish task (224 B, 09097 @ 0x01B007D8). */
-
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x10];
-    s32 p10;
-} OvlTaskSub;
-
-typedef struct {
-    u8 pad00[0x08];
-    OvlTaskSub *p08;
-    u8 pad0C[0x08];
-    s32 w14;
-} OvlTask;
 
 extern u8 g_53f8[];
 extern int g_54c0;
@@ -24,9 +11,9 @@ extern int fn_4cf8(void);
 extern int fn_0b50(void);
 extern int func_001E1EF0(void);
 extern void fn_1958(int, int);
-extern void fn_0520(void);
+extern void fn_0520(P8Task *);
 
-void ovl_09097_07d8(OvlTask *t)
+void ovl_09097_07d8(P8Task *t)
 {
     int done1;
     int done2;
@@ -56,8 +43,8 @@ void ovl_09097_07d8(OvlTask *t)
         }
         if (done2 == 1) {
             fn_1958(0, -1);
-            t->w14 = 3;
-            t->p08->p10 = (s32)fn_0520;
+            t->arg.value = 3;
+            t->top->fn = fn_0520;
         }
     }
 }

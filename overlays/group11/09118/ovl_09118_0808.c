@@ -22,15 +22,15 @@ extern Entry4B4 D_01B004B4[];
 extern P8PObj D_01B04200[];
 extern u8 D_01B03C78[];
 extern u8 D_01B00360[];
-extern u8 D_01B007B0[];
+extern void D_01B007B0(P8Task *);
 
 extern void func_01B035E0(void *, void *, void *, s32);
 extern void func_01B036B8(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B00D98(s32, void *, s32);
 extern s32 func_01B00B48(s32);
 extern void func_01B02E40(void *, void *, void *);
-extern void *func_01B03358(void *);
-extern void func_01B03520(void *);
+extern P8Task *func_01B03358(P8TaskFn);
+extern void func_01B03520(P8Task *);
 
 s32 ovl_09118_0808(void)
 {

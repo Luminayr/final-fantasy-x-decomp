@@ -1,7 +1,6 @@
 #include "p8_particle_setup.h"
 /* 09145 effect initializer (476 B). */
 
-typedef struct { u8 pad00[0x18]; u8 b18; } OvlTask;
 typedef struct {
     u8 pad00[0x04];
     float f04;
@@ -35,9 +34,9 @@ extern void fn_ovl_2ed8(void *, void *, void *);
 extern void fn_ovl_44b8(void *);
 extern void fn_ovl_4280(void *, int, int, float, float);
 extern void fn_ovl_2c60(int);
-extern OvlTask *fn_ovl_33f0(void *);
-extern void fn_ovl_35b8(OvlTask *);
-extern void fn_ovl_0a08(void);
+extern P8Task *fn_ovl_33f0(P8TaskFn);
+extern void fn_ovl_35b8(P8Task *);
+extern void fn_ovl_0a08(P8Task *);
 
 int ovl_09145_0828(void)
 {
@@ -46,7 +45,7 @@ int ovl_09145_0828(void)
     P8PppMgr *mgr;
     P8PObj *ctx;
     OvlFade *fade;
-    OvlTask *t;
+    P8Task *t;
 
     g_ovl_ptr_4830 = p;
     g_ovl_ptr_4834 = p + 0x40000;
@@ -74,8 +73,8 @@ int ovl_09145_0828(void)
     fn_ovl_4280(&fade[1], 16, 74, 0.5f, 1.0f);
     fade[1].f04 = 0.7f;
     fn_ovl_2c60(1);
-    t = fn_ovl_33f0((void *)fn_ovl_0a08);
-    t->b18 = 2;
+    t = fn_ovl_33f0(fn_ovl_0a08);
+    t->group = 2;
     fn_ovl_35b8(t);
     return 0;
 }

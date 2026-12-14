@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x40];
@@ -22,14 +22,14 @@ extern int g_pool_idx;
 extern int g_pool_max;
 extern int g_pool_cnt;
 
-extern void *ovl_9bb8(void (*)(void));
-extern void ovl_9d80(void *);
-extern void ovl_d9f8(void);
+extern P8Task *ovl_9bb8(P8TaskFn);
+extern void ovl_9d80(P8Task *);
+extern void ovl_d9f8(P8Task *);
 
 void *ovl_09609_d8b0(PoolSlot *buf, int count)
 {
     int i;
-    void *task;
+    P8Task *task;
 
     g_pool = buf;
     for (i = 0; i < count; i++, buf++) {

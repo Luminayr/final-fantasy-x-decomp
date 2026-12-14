@@ -38,22 +38,10 @@ typedef struct {
     u16 hB0;
 } Obj5420;
 
-typedef struct {
-    u8 pad00[0x10];
-    s32 p10;
-} TaskSub;
-
-typedef struct {
-    u8 pad00[0x08];
-    TaskSub *p08;
-    u8 pad0C[0x08];
-    s32 w14;
-} OvlTask;
-
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
 extern u8 D_01B00508[];
-extern u8 D_01B00928[];
+extern void D_01B00928(P8Task *);
 extern u8 D_01B03F08[];
 extern Obj5420 D_01B05420;
 extern Obj54E0 D_01B054E0;
@@ -72,8 +60,8 @@ extern void func_01B01D10(int, int);
 extern void func_01B02A30(int, void *, void *);
 extern void func_01B02E78(int);
 extern void func_01B030F0(void *, void *, void *);
-extern void *func_01B03608(void *);
-extern void func_01B037D0(void *);
+extern P8Task *func_01B03608(P8TaskFn);
+extern void func_01B037D0(P8Task *);
 extern void func_01B03890(void *, void *, void *, int);
 extern void func_01B03968(void *, void *, float, int, int, int, void *);
 extern int func_01B03A48(void *, void *);
@@ -83,7 +71,7 @@ extern void func_01B04CF0(void *, int, Vec4 *, int, float, float, float);
 extern void func_01B05018(void *, int);
 extern void func_01B051D0(void *, float, float, int, int);
 
-void ovl_09355_0bf8(OvlTask *a0);
+void ovl_09355_0bf8(P8Task *a0);
 
 int ovl_09355_0948(void)
 {
@@ -145,11 +133,11 @@ int ovl_09355_0948(void)
     func_01B051D0(&D_01B05580[0], 1.0f, 0.5f, 30, 0);
     func_01B051D0(&D_01B05580[1], 0.5f, 1.0f, 16, 54);
     func_01B02E78(1);
-    func_01B037D0(func_01B03608((void *)ovl_09355_0bf8));
+    func_01B037D0(func_01B03608(ovl_09355_0bf8));
     return 0;
 }
 
-void ovl_09355_0bf8(OvlTask *a0)
+void ovl_09355_0bf8(P8Task *a0)
 {
     if (D_01B05600 > 0) {
         if (--D_01B05600 == 0) {
@@ -157,7 +145,7 @@ void ovl_09355_0bf8(OvlTask *a0)
         }
     }
     if (func_01B03A48(&D_01B05608, D_01B05784) == 1 && (D_01B05420.hB0 & 0x8000)) {
-        a0->w14 = 3;
-        a0->p08->p10 = (s32)D_01B00928;
+        a0->arg.value = 3;
+        a0->top->fn = D_01B00928;
     }
 }

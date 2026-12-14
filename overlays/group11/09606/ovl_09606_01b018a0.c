@@ -30,13 +30,6 @@ typedef struct Ovl09606Snd {
     int w54;
 } Ovl09606Snd;
 
-typedef struct Ovl09606TaskObj {
-    u8 pad00[0x14];
-    s16 h14;
-    s16 h16;
-    u8 b18;
-} Ovl09606TaskObj;
-
 typedef union Ovl09606Vec {
     float f[4];
     u_long128 q;
@@ -45,9 +38,9 @@ typedef union Ovl09606Vec {
 extern u8 D_01B00040[];
 extern u8 D_01B00658[];
 extern u8 D_01B006F0[];
-extern u8 D_01B01D98[];
-extern u8 D_01B01DC8[];
-extern u8 D_01B01E88[];
+extern void D_01B01D98(P8Task *);
+extern void D_01B01DC8(P8Task *);
+extern void D_01B01E88(P8Task *);
 extern u8 D_01B020B8[];
 extern u8 D_01B02128[];
 extern u8 D_01B074B8[];
@@ -72,8 +65,8 @@ void func_01B027A8(int a0, float *a1, int a2);
 void func_01B03840(int a0, int a1);
 void func_01B04190(int a0, void *a1, void *a2);
 void func_01B045D8(int a0);
-Ovl09606TaskObj *func_01B04D68(void *a0);
-void func_01B04F30(Ovl09606TaskObj *a0);
+P8Task *func_01B04D68(P8TaskFn);
+void func_01B04F30(P8Task *a0);
 void func_01B04FF0(void *a0, void *a1, void *a2, int a3);
 void *func_01B050C8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float a6);
 void func_01B06B00(void *a0, int a1);
@@ -88,7 +81,7 @@ int func_01B018A0(void)
     float dir;
     P8PppMgr *mgr;
     P8PObj *p;
-    Ovl09606TaskObj *t;
+    P8Task *t;
 
     D_01B081B0 = base;
     D_01B081B4 = base + 0x40000;
@@ -176,28 +169,28 @@ int func_01B018A0(void)
     func_01B04190(-1, D_01B074B8, D_01B006F0);
 
     t = func_01B04D68(D_01B01D98);
-    t->b18 = 1;
+    t->group = 1;
     func_01B04F30(t);
 
     t = func_01B04D68(D_01B01E88);
-    t->h14 = 0;
-    t->h16 = 0x19;
+    t->arg.half[0] = 0;
+    t->arg.half[1] = 0x19;
     func_01B04F30(t);
 
     t = func_01B04D68(D_01B01E88);
-    t->h14 = 0x3C;
-    t->h16 = 0x1A;
+    t->arg.half[0] = 0x3C;
+    t->arg.half[1] = 0x1A;
     func_01B04F30(t);
 
     t = func_01B04D68(D_01B01E88);
-    t->h14 = 0x69;
-    t->h16 = 0x0C;
+    t->arg.half[0] = 0x69;
+    t->arg.half[1] = 0x0C;
     func_01B04F30(t);
 
     func_01B06B00(base + 0x190000, 0x100);
 
     t = func_01B04D68(D_01B01DC8);
-    t->b18 = 2;
+    t->group = 2;
     func_01B04F30(t);
 
     return 0;

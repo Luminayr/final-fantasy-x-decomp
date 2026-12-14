@@ -1,3 +1,4 @@
+#include "p8_types.h"
 /* 09524 light init (420 B, shared by 9524, 9392, 9394, 9397, 9517). */
 
 #include "vu0.h"
@@ -20,18 +21,12 @@ typedef struct {
     void *task;
 } LightMgr;
 
-typedef struct {
-    u8 pad00[0x14];
-    void *w14;
-    u8 b18;
-} OvlTaskObj;
-
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
 extern void ovl_46c0(float *, float *, float *);
-extern OvlTaskObj *ovl_3630(void *);
-extern void ovl_37f8(OvlTaskObj *);
-extern void ovl_6c30(void);
+extern P8Task *ovl_3630(P8TaskFn);
+extern void ovl_37f8(P8Task *);
+extern void ovl_6c30(P8Task *);
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
@@ -46,7 +41,7 @@ void ovl_09524_6990(LightMgr *m)
     s32 i;
     LightSlot *dir;
     LightSlot *col;
-    OvlTaskObj *t;
+    P8Task *t;
 
     for (i = 0; i < 3; i++) {
         Sg_LightGetDir(i, m->raw1F0[i]);
@@ -74,7 +69,9 @@ void ovl_09524_6990(LightMgr *m)
         dir++;
 
         {
+            /* DEBT(REG): Keep r220 in $3 to avoid an extra move. */
             register float *r220 __asm__("$3") = m->raw220[i];
+            /* DEBT(ORDER): Keep r220 live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(r220));
             copy_vec4_a3(col->v00, r220);
         }
@@ -85,16 +82,18 @@ void ovl_09524_6990(LightMgr *m)
 
     copy_vec4_a3(col->v00, m->raw220[i]);
     {
+        /* DEBT(REG): Keep v20 in $3 to avoid an extra move. */
         register float *v20 __asm__("$3") = col->v20;
+        /* DEBT(ORDER): Keep v20 live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(v20));
         copy_vec4_a3(v20, col->v00);
     }
     col->timer = 0;
     col->duration = 1;
 
-    t = ovl_3630((void *)ovl_6c30);
-    t->b18 = 1;
-    t->w14 = m;
+    t = ovl_3630(ovl_6c30);
+    t->group = 1;
+    t->arg.work = m;
     ovl_37f8(t);
     m->task = t;
 }

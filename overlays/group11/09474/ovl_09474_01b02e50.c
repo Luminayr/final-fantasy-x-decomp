@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad0[0xBD0];
@@ -12,14 +12,14 @@ typedef struct {
 
 extern OvlState *D_01B0A480;
 
-extern void func_01B02C88(void);
-extern void *func_01B05D70(void *);
+extern void func_01B02C88(P8Task *);
+extern P8Task *func_01B05D70(P8TaskFn);
 extern void func_01B05DF0(void *);
-extern void func_01B05F38(void *);
+extern void func_01B05F38(P8Task *);
 
 void func_01B02E50(void) {
     OvlState *s = D_01B0A480;
-    void *h;
+    P8Task *h;
     s->vecBD0[3][0] = 0.0f;
     s->vecBD0[3][1] = 0.0f;
     s->vecBD0[3][2] = 0.0f;

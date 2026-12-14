@@ -30,11 +30,6 @@ typedef struct {
     s32 w54;
 } Obj7E20;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Node3C30;
-
 extern s32 D_01B07D10;
 extern Pair7E8 D_01B007E8;
 extern u8 D_01B92C00[];
@@ -53,8 +48,8 @@ extern u8 D_01B07D78[];
 extern u8 D_01B00748[];
 extern Obj7E20 D_01B07E20;
 extern u8 D_01B00680[];
-extern u8 D_01B00F08[];
-extern u8 D_01B00F38[];
+extern void D_01B00F08(P8Task *);
+extern void D_01B00F38(P8Task *);
 extern s32 D_01B07E84;
 
 extern void func_01B01320(s32);
@@ -67,8 +62,8 @@ extern void func_01B065C8(s32);
 extern void func_01B068B0(s32);
 extern CamObj *func_01B068F8(s32);
 extern void func_01B07BA0(void *, void *, void *, s32);
-extern Node3C30 *func_01B03C30(void *);
-extern void func_01B03DF8(void *);
+extern P8Task *func_01B03C30(P8TaskFn);
+extern void func_01B03DF8(P8Task *);
 extern void func_01B07640(void *, s32);
 
 s32 ovl_09347_0ce0(void)
@@ -78,7 +73,7 @@ s32 ovl_09347_0ce0(void)
     u8 *s2;
     P8PppMgr *s1;
     CamObj *cam;
-    Node3C30 *n;
+    P8Task *n;
 
     D_01B08130 = s3;
     D_01B08134 = s3 + 0x40000;
@@ -114,11 +109,11 @@ s32 ovl_09347_0ce0(void)
     func_01B07BA0(&D_01B07E20, s2, D_01B00680, 1);
     D_01B07E20.w54 = -1;
     n = func_01B03C30(D_01B00F08);
-    n->b18 = 1;
+    n->group = 1;
     func_01B03DF8(n);
     func_01B07640(s3 + 0x160000, 512);
     n = func_01B03C30(D_01B00F38);
-    n->b18 = 2;
+    n->group = 2;
     func_01B03DF8(n);
     D_01B07E84 = 0;
     return 0;

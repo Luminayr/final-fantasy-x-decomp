@@ -1,3 +1,4 @@
+#include "p8_types.h"
 #include "model_trail.h"
 #include "vu0.h"
 
@@ -12,9 +13,9 @@ void func_01B01DC8(ModelTrail *trail, TrailRes *resource);
 void func_01B06928(void *a0, void *a1);
 void func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B05388(int a0, void *a1, void *a2);
-void *func_01B06158(void (*callback)(void));
-void func_01B06320(void *a0);
-void func_01B02F80(void);
+P8Task *func_01B06158(P8TaskFn);
+void func_01B06320(P8Task *);
+void func_01B02F80(P8Task *);
 
 void func_01B02FA0(void)
 {
@@ -24,7 +25,7 @@ void func_01B02FA0(void)
     FadeActor *first;
     FadeActor *second;
     float ang;
-    void *t;
+    P8Task *t;
     int i;
 
     s4 = *func_01B06A48(D_01B0A7A0, 8);

@@ -8,7 +8,7 @@ typedef struct {
 
 extern u8 D_01B00040[];
 extern u8 D_01B00428[];
-extern void func_01B00E18(void);
+extern void func_01B00E18(P8Task *);
 extern Mgr9288 D_01B04688[];
 extern P8PObj D_01B04710[];
 extern u8 *D_01B04970[2];
@@ -23,8 +23,8 @@ struct Oef2Hdr;
 extern void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 extern void func_01B03AB8(void *, void *, void *, s32);
 extern void func_01B03B90(void *, void *, s32, s32, s32, void *, float);
-extern void *func_01B03830(void (*)(void));
-extern void func_01B039F8(void *);
+extern P8Task *func_01B03830(P8TaskFn);
+extern void func_01B039F8(P8Task *);
 
 s32 func_01B00C60(void)
 {

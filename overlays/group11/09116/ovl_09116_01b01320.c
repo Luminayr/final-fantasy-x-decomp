@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 
 typedef struct Ovl09116Part {
     u8 pad00[0x6C];
@@ -9,15 +9,15 @@ extern Ovl09116Part *D_01B06D28;
 extern int D_01B06D2C;
 extern int D_01B06D30;
 extern int D_01B06D34;
-extern u8 D_01B01440[];
+extern void D_01B01440(P8Task *);
 
-void *func_01B042B8(void *a0);
-void func_01B04480(void *a0);
+P8Task *func_01B042B8(P8TaskFn);
+void func_01B04480(P8Task *);
 
 void *func_01B01320(Ovl09116Part *a0, int a1)
 {
     int i;
-    void *s0;
+    P8Task *s0;
 
     D_01B06D28 = a0;
     for (i = 0; i < a1; i++, a0++) {

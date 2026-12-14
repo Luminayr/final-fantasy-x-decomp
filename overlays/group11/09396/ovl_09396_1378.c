@@ -1,7 +1,7 @@
+#include "p8_types.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09396 (0x01B01378..0x01B01798)
  * Load base: 0x01B00000, .text: 0x01B01378..0x01B01798 (1 function)
  */
-#include "common.h"
 
 typedef unsigned long u64;
 
@@ -81,7 +81,7 @@ extern void *D_01B07B6C;
 
 extern void func_01B00FB0(void);
 extern void func_01B01030(void);
-extern void func_01B01110(void);
+extern void func_01B01110(P8Task *);
 
 int func_002DA610(int, int);
 void *func_002DB6D8(int);
@@ -95,8 +95,8 @@ float func_01B00EF0(void);
 RetCtx *func_01B04488(void *, void *, int, int, float, int, void *);
 void func_01B07488(void *, int);
 void func_01B075F8(void *, int);
-void *func_01B04128(void *);
-void func_01B042F0(void *);
+P8Task *func_01B04128(P8TaskFn);
+void func_01B042F0(P8Task *);
 
 void func_01B01378(void)
 {

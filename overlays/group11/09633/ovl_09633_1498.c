@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src)
@@ -27,11 +27,6 @@ typedef struct {
     u8 pad00[0x2C];
     s32 w2C;
 } MgrA0E8;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} Task;
 
 typedef struct {
     u8 pad00[0x80];
@@ -126,8 +121,8 @@ extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B05B30(void *, void *, void *, s32);
 extern void func_01B09198(void *, void *);
 extern void func_01B05118(s32);
-extern Task *func_01B058A8(void *);
-extern void func_01B05A70(Task *);
+extern P8Task *func_01B058A8(P8TaskFn);
+extern void func_01B05A70(P8Task *);
 extern void func_01B096A8(void *, s32);
 extern void func_01B06F90(void);
 extern s32 func_01B091B8(void *);
@@ -160,8 +155,8 @@ extern void func_01B09470(void *, s32, s32, float, float);
 extern void func_01B092B8(void *, s32);
 extern void func_00173650(void *);
 
-void ovl_09633_1638(void *a0);
-void ovl_09633_1760(void);
+void ovl_09633_1638(P8Task *a0);
+void ovl_09633_1760(P8Task *);
 void ovl_09633_17c8(void);
 void ovl_09633_1980(void);
 void ovl_09633_19f0(void);
@@ -170,9 +165,10 @@ s32 ovl_09633_1498(void)
 {
     u8 *p;
     ObjF98 *f98;
+    /* DEBT(REG): Keep id in $16 to avoid an extra move. */
     register s32 id __asm__("$16");
     MgrA0E8 *mgr;
-    Task *t;
+    P8Task *t;
 
     func_002B4980(D_01BEB920);
     p = D_01C501C0;
@@ -199,19 +195,19 @@ s32 ovl_09633_1498(void)
     func_01B09198(D_01B0A190, D_01B00C20);
     func_01B05118(1);
 
-    t = func_01B058A8((void *)ovl_09633_1638);
-    t->b18 = 1;
+    t = func_01B058A8(ovl_09633_1638);
+    t->group = 1;
     func_01B05A70(t);
 
     func_01B096A8(p + 0x180000, 0x400);
 
-    t = func_01B058A8((void *)ovl_09633_1760);
-    t->b18 = 2;
+    t = func_01B058A8(ovl_09633_1760);
+    t->group = 2;
     func_01B05A70(t);
     return 0;
 }
 
-void ovl_09633_1638(void *a0)
+void ovl_09633_1638(P8Task *a0)
 {
     Work9633 *w = D_01B0A270;
     s32 r;
@@ -239,7 +235,7 @@ void ovl_09633_1638(void *a0)
     }
 }
 
-void ovl_09633_1760(void)
+void ovl_09633_1760(P8Task *task)
 {
     Work9633 *w = D_01B0A270;
     if (func_01B05CE8(&D_01B0A0E8, D_01B0A12C) == 1 && w->w228C == 1) {
@@ -251,7 +247,9 @@ void ovl_09633_17c8(void)
 {
     float v00[4];
     float v10[4];
+    /* DEBT(REG): Keep w in $16 to avoid an extra move. */
     register Work9633 *w __asm__("$16") = D_01B0A270;
+    /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
     register float *p10 __asm__("$18");
 
     func_01B032E8(-1, v00, 0);
@@ -351,6 +349,7 @@ void ovl_09633_1a80(void)
     func_00110648(p, 0);
 
     {
+        /* DEBT(REG): Keep tmp in $3 to avoid an extra move. */
         register s32 tmp __asm__("$3") = f98->w04;
         f98->w04 = tmp + 3;
     }

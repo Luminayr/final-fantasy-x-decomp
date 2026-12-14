@@ -1,9 +1,5 @@
-#include "common.h"
-
-typedef struct Task9392 {
-    u8 pad00[0x18];
-    u8 b18;
-} Task9392;
+#include "p8_task_vector.h"
+#include "p8_types.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -115,8 +111,8 @@ extern int func_002B49A0(void *, int, int);
 extern void func_01B05B00(void *, void *, void *, int);
 extern void func_01B08AB8(void *, void *);
 extern void func_01B050E8(int);
-extern Task9392 *func_01B05878(void *);
-extern void func_01B05A40(Task9392 *);
+extern P8Task *func_01B05878(P8TaskFn);
+extern void func_01B05A40(P8Task *);
 extern void func_01B09260(void *);
 extern int func_01B08AD8(void *);
 extern int func_01B04D58(void *);
@@ -151,31 +147,20 @@ extern void func_01B03758(int, int, int, void *);
 extern void func_01B09498(void *, int, void *, int);
 extern void func_01B03EF8(int, int);
 
-static __inline__ void copy_vec(void *dst, const void *src)
-{
-    u_long128 *dp = (u_long128 *)dst;
-    register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
-    register u_long128 t __asm__("$7");
-    __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");
-    t = *(const volatile u_long128 *)sp;
-    *(volatile u_long128 *)dp = t;
-    __asm__ volatile("" : : : "memory");
-}
-
-void func_01B02508(void *a0);
-void func_01B025A0(void);
+void func_01B02508(P8Task *a0);
+void func_01B025A0(P8Task *);
 void func_01B02610(void);
 void func_01B02680(void);
 void func_01B026B0(void);
-void func_01B028E0(void *a0);
-void func_01B02A18(void *a0);
+void func_01B028E0(P8Task *a0);
+void func_01B02A18(P8Task *a0);
 void func_01B02BC8(Slot9392 *a0);
 
 int func_01B023E8(void)
 {
     u8 *base = D_01BCFA80;
     Ctrl9392 *s0;
-    Task9392 *task;
+    P8Task *task;
 
     D_01B09888 = 0;
     D_01B0988C = base + 0x40000;
@@ -190,19 +175,19 @@ int func_01B023E8(void)
     func_01B050E8(1);
 
     task = func_01B05878(func_01B02508);
-    task->b18 = 1;
+    task->group = 1;
     func_01B05A40(task);
 
     func_01B09260(&D_01B09910->subD590);
 
     task = func_01B05878(func_01B025A0);
-    task->b18 = 2;
+    task->group = 2;
     func_01B05A40(task);
 
     return 0;
 }
 
-void func_01B02508(void *a0)
+void func_01B02508(P8Task *a0)
 {
     Obj9392 *s1 = D_01B09910;
     int s0 = func_01B08AD8(D_01B09890);
@@ -215,7 +200,7 @@ void func_01B02508(void *a0)
     }
 }
 
-void func_01B025A0(void)
+void func_01B025A0(P8Task *task)
 {
     Obj9392 *s0 = D_01B09910;
 
@@ -262,7 +247,7 @@ void func_01B02730(void)
     Obj9392 *s0 = D_01B09910;
 
     func_01B05BD8(&D_01B09848, &s0->slots[0], 0, 0, 0, 0, 0.12f);
-    copy_vec(&s0->slots[0].pos, &s0->qD20);
+    P8CopyTaskVector(&s0->slots[0].pos, &s0->qD20);
     s0->slots[0].pos.v.y -= 1.5f;
     s0->slots[0].fC4 = s0->fD14;
     zero = 0.0f;
@@ -281,7 +266,7 @@ void func_01B027F8(void)
     float tmp;
 
     func_01B05BD8(&D_01B09848, s2, 2, 0, 0, 0, 0.24f);
-    copy_vec(&s2->pos, &s1->qD20);
+    P8CopyTaskVector(&s2->pos, &s1->qD20);
     tmp = s2->pos.v.y - 0.2f;
     s2->fC4 = s1->fD14;
     s2->pos.v.y = tmp;
@@ -297,7 +282,7 @@ void func_01B027F8(void)
     s0->w04 = 0;
 }
 
-void func_01B028E0(void *a0)
+void func_01B028E0(P8Task *a0)
 {
     float mat1[4][4];
     float mat2[4][4];
@@ -327,7 +312,7 @@ void func_01B028E0(void *a0)
     func_01B00D30();
 }
 
-void func_01B02A18(void *a0)
+void func_01B02A18(P8Task *a0)
 {
     float mat[4][4];
     Obj9392 *s0 = D_01B09910;
@@ -338,7 +323,7 @@ void func_01B02A18(void *a0)
     mat[2][2] = 0.025f;
     mat[1][1] = 0.025f;
     mat[0][0] = 0.025f;
-    copy_vec(mat[3], &s0->qD20);
+    P8CopyTaskVector(mat[3], &s0->qD20);
     mat[3][1] -= 1.5f;
     func_01B01908();
     p = (void *)func_002B49A0(D_01B0F3B0, 4, 0);
@@ -432,7 +417,7 @@ void func_01B02DA0(void)
     float tmp;
 
     func_01B05BD8(&D_01B09848, s1, 3, 0, 0, 0, 0.28f);
-    copy_vec(&s1->pos, &s2->qD20);
+    P8CopyTaskVector(&s1->pos, &s2->qD20);
     tmp = s1->pos.v.y - 1.0f;
     s1->fC4 = s2->fD14;
     s1->pos.v.y = tmp;

@@ -1,8 +1,8 @@
-#include "common.h"
+#include "p8_types.h"
 
 extern u8 *D_01B0B1F8;
 extern s32 D_01B008F0[];
-extern u8 D_01B01D38[];
+extern void D_01B01D38(P8Task *);
 
 extern void func_01B04098(s32, float *, s32);
 extern float func_01B044E8(s32);
@@ -12,8 +12,8 @@ extern void func_01B076E8(float *, float *, float *);
 extern float func_01B03F70(s32);
 extern void func_01B05308(s32, void *);
 extern void func_01B051B8(s32, s32);
-extern void *func_01B06658(void *);
-extern void func_01B06820(void *);
+extern P8Task *func_01B06658(P8TaskFn);
+extern void func_01B06820(P8Task *);
 
 void func_01B02198(void) {
     float sp0[4];
@@ -24,7 +24,7 @@ void func_01B02198(void) {
     s32 s6 = D_01B008F0[1];
     float fs0f = 0.0f;
     s32 i;
-    void *obj;
+    P8Task *obj;
 
     for (i = 0; i < s6; i++) {
         float dist;
@@ -61,6 +61,7 @@ void func_01B02198(void) {
             float f75 = 0.75f;
             s32 arg0 = i;
             void *arg1;
+            /* DEBT(ORDER): Keep f75, arg0 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+f"(f75), "+r"(arg0));
             *(volatile s32 *)(s0 + 0xCC) = 1;
             arg1 = s0 + 0x20;
@@ -82,8 +83,10 @@ void func_01B02198(void) {
     if (35.0f < fs0f) {
         s32 *p = D_01B008F0;
         s32 n;
+        /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(p));
         fs0f = 35.0f / fs0f;
+        /* DEBT(ORDER): Keep fs0f, p live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+f"(fs0f) : "r"(p));
         n = p[1];
         s0 = s7;

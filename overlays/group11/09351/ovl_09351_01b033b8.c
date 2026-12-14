@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -102,7 +102,7 @@ typedef struct S33B8Count {
 
 extern S33B8Global *D_01B0E828;
 extern S33B8Count D_01B011F0;
-extern void D_01B02F58(void);
+extern void D_01B02F58(P8Task *);
 
 extern void func_01B061F8(s32 a0, float *a1, s32 a2);
 extern float func_01B06648(s32 a0);
@@ -112,8 +112,8 @@ extern void func_01B09848(float *dst, float *a1, float *a2);
 extern float func_01B060D0(s32 a0);
 extern void func_01B07468(s32 a0, float (*m)[4]);
 extern void func_01B07318(s32 a0, s32 a1);
-extern void *func_01B087B8(void (*fn)(void));
-extern void func_01B08980(void *a0);
+extern P8Task *func_01B087B8(P8TaskFn);
+extern void func_01B08980(P8Task *);
 extern void func_01B079E8(s32 a0, float *a1, float *a2);
 extern void func_002DD128(float (*m)[4]);
 extern void func_01B09A70(float (*m)[4], float *v);
@@ -132,9 +132,10 @@ void func_01B033B8(void)
     S33B8Global *g = D_01B0E828;
     S33B8Entry *e = g->arr1000;
     s32 n = D_01B011F0.count;
+    /* DEBT(REG): Keep max_dist in $f22 to avoid an extra move. */
     register float max_dist __asm__("$f22") = 0.0f;
     s32 i;
-    void *t;
+    P8Task *t;
 
     for (i = 0; i < n; i++, e++) {
         float h;
@@ -185,8 +186,10 @@ void func_01B033B8(void)
     if (max_dist > 35.0f) {
         S33B8Count *p = &D_01B011F0;
         s32 cnt;
+        /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(p));
         max_dist = 35.0f / max_dist;
+        /* DEBT(ORDER): Keep max_dist, p live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+f"(max_dist) : "r"(p));
         cnt = p->count;
         e = g->arr1000;

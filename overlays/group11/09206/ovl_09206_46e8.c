@@ -1,14 +1,14 @@
-#include "common.h"
+#include "p8_types.h"
 
 extern u8 D_01B0C700[];
 extern u8 *D_01B0C888;
 
 extern void func_00118098(s32, s32);
 extern s32 func_001ACEA0(void);
-extern void func_01B04568(void);
+extern void func_01B04568(P8Task *);
 extern void func_01B06D50(s32, void *, void *);
-extern void *func_01B07B20(void (*)(void));
-extern void func_01B07CE8(void *);
+extern P8Task *func_01B07B20(P8TaskFn);
+extern void func_01B07CE8(P8Task *);
 extern void func_01B082F0(void *, void *);
 extern void func_01B08CB8(void *, void *, void *);
 
@@ -33,7 +33,7 @@ void func_01B046E8(void)
     u8 *s1 = D_01B0C888;
     u8 *s3;
     u8 *s2;
-    void *t;
+    P8Task *t;
 
     func_01B082F0(D_01B0C700, s1 + 0x390);
     s3 = s1 + 0x970;

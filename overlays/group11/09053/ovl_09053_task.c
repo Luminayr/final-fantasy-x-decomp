@@ -25,7 +25,7 @@ P8Task *func_01B03DA8(P8TaskFn fn)
         D_01B07B18 = 0;
     }
     t->group = 0;
-    t->w14 = 0;
+    t->arg.value = 0;
     D_01B07B20--;
     t->fn = fn;
     t->link = 0;

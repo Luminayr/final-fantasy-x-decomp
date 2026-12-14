@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p8_types.h"
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
@@ -11,11 +11,6 @@ typedef struct {
     u8 pad00[0x2C];
     void *w2C;
 } OvlMgr;
-
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} TaskObj;
 
 typedef struct {
     u8 pad00[0x390];
@@ -75,9 +70,9 @@ extern void func_01B02A38(int, void *);
 extern void func_01B02FB8(int, void *, Vec4 *);
 extern void func_01B03268(void *);
 extern void func_01B035F8(int);
-extern TaskObj *func_01B03D88(void *);
+extern P8Task *func_01B03D88(P8TaskFn);
 extern void func_01B03E08(void *);
-extern void func_01B03F50(TaskObj *);
+extern void func_01B03F50(P8Task *);
 extern void func_01B04010(OvlMgr *, void *, void *, int);
 extern int func_01B041C8(OvlMgr *, void *);
 extern void func_01B04F20(Vec4 *, Vec4 *, Vec4 *);
@@ -89,8 +84,8 @@ extern void func_01B07678(void *, void *);
 extern int func_01B07698(void *);
 extern void func_01B07DB8(void *, int);
 
-void ovl_09640_0ee0(void *a0);
-void ovl_09640_0fa0(void);
+void ovl_09640_0ee0(P8Task *a0);
+void ovl_09640_0fa0(P8Task *);
 void ovl_09640_1008(void);
 void ovl_09640_1180(void);
 
@@ -98,7 +93,7 @@ int ovl_09640_0db0(void)
 {
     u8 *heap = D_01B89D80;
     OvlMgr *mgr = &D_01B087F8;
-    TaskObj *t;
+    P8Task *t;
 
     D_01B0883C = heap + 0x80000;
     D_01B08838 = 0;
@@ -112,16 +107,16 @@ int ovl_09640_0db0(void)
     func_01B07678(D_01B088A0, D_01B00738);
     func_01B035F8(1);
     t = func_01B03D88(ovl_09640_0ee0);
-    t->b18 = 1;
+    t->group = 1;
     func_01B03F50(t);
     func_01B07DB8(heap + 0x1A0000, 1024);
     t = func_01B03D88(ovl_09640_0fa0);
-    t->b18 = 2;
+    t->group = 2;
     func_01B03F50(t);
     return 0;
 }
 
-void ovl_09640_0ee0(void *a0)
+void ovl_09640_0ee0(P8Task *a0)
 {
     Work09640 *s1 = D_01B08940;
     int s0;
@@ -142,7 +137,7 @@ void ovl_09640_0ee0(void *a0)
     }
 }
 
-void ovl_09640_0fa0(void)
+void ovl_09640_0fa0(P8Task *task)
 {
     Work09640 *s0 = D_01B08940;
 
@@ -157,15 +152,20 @@ void ovl_09640_1008(void)
     Vec4 v1;
     Vec4 v2;
     Work09640 *s1 = D_01B08940;
+    /* DEBT(REG): Keep pv1 in $18 to avoid an extra move. */
     register Vec4 *pv1 __asm__("$18");
     Vec4 *p420;
+    /* DEBT(REG): Keep p440 in $20 to avoid an extra move. */
     register Vec4 *p440 __asm__("$20");
+    /* DEBT(REG): Keep sub in $16 to avoid an extra move. */
     register u8 *sub __asm__("$16");
 
     {
         int z = 0;
         Vec4 *p0 = &v0;
+        /* DEBT(ORDER): Keep z live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(z));
+        /* DEBT(ORDER): Keep p0, s1 live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(p0) : "r"(s1));
         func_01B017C8(z, p0, 0);
     }
@@ -181,6 +181,7 @@ void ovl_09640_1008(void)
     p420 = &s1->v420;
     VEC_COPY(p420, &v0);
     sub = s1->sub390;
+    /* DEBT(ORDER): Keep sub live at this point to preserve instruction scheduling. */
     __asm__("" : "+r"(sub));
     func_01B02A38(0, sub);
     func_01B02FB8(0, sub, pv1);
@@ -191,6 +192,7 @@ void ovl_09640_1008(void)
     {
         float fy = s1->v440.y;
         sub = s1->sub3D0;
+        /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
         __asm__ volatile("");
         s1->v440.y = fy + 47.0f;
     }
@@ -203,6 +205,7 @@ void ovl_09640_1008(void)
         Vec4 *p460 = &s1->v460;
         s1->f740 = v1.y;
         VEC_COPY(p460, p420);
+        /* DEBT(ORDER): Keep pv1 live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(pv1));
         v2.x = 0.0f;
         v2.y = 0.0f;

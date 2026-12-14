@@ -1,6 +1,5 @@
+#include "p8_types.h"
 /* 09109 effect init (400 B). */
-
-#include "common.h"
 
 typedef struct {
     float f00;
@@ -19,11 +18,6 @@ typedef struct {
     int w54;
 } OvlObj5330;
 
-typedef struct {
-    u8 pad00[0x18];
-    u8 b18;
-} OvlTaskObj;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern int g_ovl_tab_0040[];
@@ -39,13 +33,13 @@ extern int g_ovl_5394;
 extern int g_ovl_5398;
 extern int g_ovl_539c;
 
-extern void fn_ovl_0708(void);
-extern void fn_ovl_0738(void);
-extern void fn_ovl_07e8(void);
+extern void fn_ovl_0708(P8Task *);
+extern void fn_ovl_0738(P8Task *);
+extern void fn_ovl_07e8(P8Task *);
 extern int fn_ovl_0a38(int);
 extern void fn_ovl_2800(int, void *, void *);
-extern OvlTaskObj *fn_ovl_33d8(void *);
-extern void fn_ovl_35a0(OvlTaskObj *);
+extern P8Task *fn_ovl_33d8(P8TaskFn);
+extern void fn_ovl_35a0(P8Task *);
 extern void *fn_ovl_4aa8(void *, int);
 extern void fn_ovl_5040(OvlParam *);
 extern void fn_ovl_5168(OvlObj5330 *, void *, int *, int);
@@ -58,7 +52,7 @@ int ovl_09109_0578(void)
     int idx;
     int val;
     int *dat;
-    OvlTaskObj *t;
+    P8Task *t;
 
     a0 = g_ovl_210;
     g_ovl_5390 = p;
@@ -88,17 +82,17 @@ int ovl_09109_0578(void)
     fn_ovl_5168(&g_ovl_5330, g_ovl_res, dat, 1);
     g_ovl_5330.w54 = 0;
     fn_ovl_2800(-1, g_ovl_52d8, g_ovl_dat_00b0);
-    t = fn_ovl_33d8((void *)fn_ovl_0708);
-    t->b18 = 1;
+    t = fn_ovl_33d8(fn_ovl_0708);
+    t->group = 1;
     fn_ovl_35a0(t);
     fn_ovl_4aa8(p + 0x20000, 0x80);
     switch (flag) {
     case 1:
-        fn_ovl_35a0(fn_ovl_33d8((void *)fn_ovl_07e8));
+        fn_ovl_35a0(fn_ovl_33d8(fn_ovl_07e8));
         break;
     }
-    t = fn_ovl_33d8((void *)fn_ovl_0738);
-    t->b18 = 2;
+    t = fn_ovl_33d8(fn_ovl_0738);
+    t->group = 2;
     fn_ovl_35a0(t);
     return 0;
 }
