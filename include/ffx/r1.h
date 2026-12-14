@@ -68,37 +68,6 @@ void func_0014D078(Rec14CE48 *r, u8 *p);
 
 extern AtelOperation D_0030B9C0[];
 
-/* DEBT(CAST)/DEBT(NAME): bit view of the flag word at +0 of the block behind D_0058E3D8 (Sys3D8.flags is a plain u32) */
-typedef union SysFlagsR1 {
-    u32 w;
-    s32 i; /* signed view: masks like ~0x40 are then a single addiu */
-    struct {
-        unsigned b0 : 1; unsigned b1 : 1; unsigned b2 : 1; unsigned b3 : 1;
-        unsigned b4 : 1; unsigned b5 : 1; unsigned b6 : 1; unsigned rest : 25;
-    } b;
-} SysFlagsR1;
-
-struct SysR1;
-typedef struct SysR1 {
-    SysFlagsR1 flags;
-    u8 pad4[4];
-    u8 b8;
-    u8 pad9;
-    u16 hA;
-    u8 padC[2];
-    u16 hE;
-    u16 h10;
-    u8 pad12[2];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u8 pad1A[0x4C - 0x1A];
-    void (*f4C)(struct SysR1 *);
-    void (*f50)(struct SysR1 *);
-    u8 pad54[0x1F4 - 0x54];
-    int w1F4;
-} SysR1;
-#define SYS() ((SysR1 *)D_0058E3D8) /* DEBT(CAST): see SysR1 */
 
 void pppFpSetStickChr(int v, Chr *c, int b);
 void pppFpSetStickPos(int v, float *vec);

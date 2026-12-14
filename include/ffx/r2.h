@@ -131,8 +131,6 @@ int MsSetCheckChange(int a, int b, int c, int d);
 
 void *_rcRealloc(void *p, int size, const char *file, int line);
 
-#define R2_CALL0(f) (((int (*)(void))(f))())
-int AtelGetCtrlworkActorTotal(); /* DEBT(TYPE): q1.h takes char *; this caller passes nothing */
 int AtelDecodeCommand(int id, int c);
 void AtelDecodeSignal(int i, int v);
 int AtelGetRequestLevel(int id);

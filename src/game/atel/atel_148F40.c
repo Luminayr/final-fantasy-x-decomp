@@ -143,15 +143,15 @@ int func_00149210(int id, int flags)
 }
 
 int AtelGetHyoukaMenuEnable(void) {
-    int old = AtelChangeCurrentCtrl(0);
-    int enable = (D_0058E3D8->flags >> 12) & 1;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    int enable = (D_0058E3D8->flags.u >> 12) & 1;
 
     if (TkGetTGS() != 0) {
         enable = 0;
     }
     if (MsBattleCheck() != 0) {
         enable = 0;
-    } else if ((D_0058E3D8->flags & 0x87200403) != 3) {
+    } else if ((D_0058E3D8->flags.u & 0x87200403) != 3) {
         enable = 0;
     }
     if (func_002D6730() != 0 || func_0015A550() != 0) {
@@ -166,13 +166,13 @@ int AtelGetHyoukaMenuEnable(void) {
 
 void func_001493C8(int v)
 {
-    int old;
+    EvGameState *old;
     int on;
 
     if (ffx_debugmode) {
         old = AtelChangeCurrentCtrl(0);
         on = v != 0;
-        S1SYS()->flags = (S1SYS()->flags & ~0x200000) | (on << 21);
+        D_0058E3D8->flags.u = (D_0058E3D8->flags.u & ~0x200000) | (on << 21);
         AtelSetCurrentCtrl(old);
     }
 }
@@ -245,11 +245,11 @@ void func_001495A8(int id, float *px, float *py, float *pz)
 }
 
 float func_00149678(void) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     float v;
 
-    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0) {
-        v = func_00138FC8(D_0058E3D8->p48);
+    if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0) {
+        v = func_00138FC8((char *)D_0058E3D8->script);
     } else {
         v = 0.0f;
     }
@@ -258,11 +258,11 @@ float func_00149678(void) {
 }
 
 float func_001496F0(int i) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     float v;
 
-    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0) {
-        v = func_00138FF0(D_0058E3D8->p48, i);
+    if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0) {
+        v = func_00138FF0((char *)D_0058E3D8->script, i);
     } else {
         v = 0.0f;
     }
@@ -271,14 +271,14 @@ float func_001496F0(int i) {
 }
 
 s32 func_00149770(void) {
-    s32 temp_17;
+    EvGameState *temp_17;
     s32 var_16;
     s8 *temp_4;
 
     temp_17 = AtelChangeCurrentCtrl(0);
-    if (D_0058E3D8->flags & 1) {
+    if (D_0058E3D8->flags.u & 1) {
         var_16 = 0;
-        temp_4 = D_0058E3D8->p48;
+        temp_4 = (char *)D_0058E3D8->script;
         if (temp_4 != 0) {
             var_16 = func_00139080(temp_4);
         }
@@ -297,12 +297,12 @@ int func_001497E0(void)
 int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
 {
     int res = 0;
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
-    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0 && out != 0) {
-        if (idx < func_00139080(D_0058E3D8->p48)) {
-            int id = func_001390C8(D_0058E3D8->p48, idx);
-            int flags = func_00139120(D_0058E3D8->p48, idx);
+    if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0 && out != 0) {
+        if (idx < func_00139080((char *)D_0058E3D8->script)) {
+            int id = func_001390C8((char *)D_0058E3D8->script, idx);
+            int flags = func_00139120((char *)D_0058E3D8->script, idx);
             Actor *a = AtelGetBasicWork(id);
             int overrideFlags;
 
@@ -312,7 +312,7 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
             if (overrideFlags < 0) {
                 flags = overrideFlags & 0x7FFFFFFF;
             }
-            if (D_0058E3D8->flags & 0x800000) {
+            if (D_0058E3D8->flags.u & 0x800000) {
                 if (id == func_00145558()) {
                     flags |= 0x800;
                 }
@@ -351,12 +351,12 @@ int func_001499A8(int idx, GuideMapActorInfo *out)
 int func_001499C8(int v)
 {
     int on = v != 0;
-    int old = AtelChangeCurrentCtrl(0);
-    S1Sys *s = S1SYS();
-    u32 w = s->flags;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    EvGameState *s = D_0058E3D8;
+    u32 w = s->flags.u;
     int prev;
 
-    s->flags = (w & ~0x20000000) | (on << 29);
+    s->flags.u = (w & ~0x20000000) | (on << 29);
     prev = (w >> 29) & 1;
     AtelSetCurrentCtrl(old);
     return prev;
@@ -365,12 +365,12 @@ int func_001499C8(int v)
 int func_00149A30(int v)
 {
     int on = v != 0;
-    int old = AtelChangeCurrentCtrl(0);
-    S1Sys *s = S1SYS();
-    u32 w = s->flags;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    EvGameState *s = D_0058E3D8;
+    u32 w = s->flags.u;
     int prev;
 
-    s->flags = (w & ~0x40000000) | (on << 30);
+    s->flags.u = (w & ~0x40000000) | (on << 30);
     prev = (w >> 30) & 1;
     AtelSetCurrentCtrl(old);
     return prev;
@@ -379,12 +379,12 @@ int func_00149A30(int v)
 int func_00149A98(int v)
 {
     int on = v != 0;
-    int old = AtelChangeCurrentCtrl(0);
-    S1Sys *s = S1SYS();
-    u32 w = s->flags;
+    EvGameState *old = AtelChangeCurrentCtrl(0);
+    EvGameState *s = D_0058E3D8;
+    u32 w = s->flags.u;
     int prev;
 
-    s->flags = (w & ~0x8000000) | (on << 27);
+    s->flags.u = (w & ~0x8000000) | (on << 27);
     prev = (w >> 27) & 1;
     AtelSetCurrentCtrl(old);
     return prev;
@@ -455,7 +455,7 @@ void func_00149E88(char *p, int on)
         if (flags & 2) {
             int play = 0;
 
-            if ((D_0058E3D8->flags & 0x80000) && (u32)SYS()->w1F4 >= 4) {
+            if ((D_0058E3D8->flags.u & 0x80000) && (u32)D_0058E3D8->w1F4 >= 4) {
                 if (flags & 0x100) {
                     play = on ? play : 1;
                 }
@@ -492,8 +492,8 @@ void func_0014A000(int v)
 
     if (v != r->x28) {
         r->x28 = v;
-        if (S1SYS()->p48) {
-            func_00149E88(S1SYS()->p48, v);
+        if (D_0058E3D8->script) {
+            func_00149E88((char *)D_0058E3D8->script, v);
         }
         func_00149E00(v);
     }
@@ -504,7 +504,7 @@ void AtelExecEventSound(void)
     ActorInitTable *table;
     ActorInitRecord *record;
     s32 context;
-    s32 table1;
+    EvGameState *table1;
     s32 i;
     s32 mode;
     u32 flagsAfter;
@@ -512,14 +512,14 @@ void AtelExecEventSound(void)
 
     table1 = AtelChangeCurrentCtrl(0);
     func_00135F50();
-    flags = D_0058E3D8->flags;
-    if ((flags & 1) && (D_0058E3D8->p48 != 0))
+    flags = D_0058E3D8->flags.u;
+    if ((flags & 1) && (D_0058E3D8->script != 0))
     {
         if (((flags & 0x03000008) == 8) && (MsBattleCheck() == 0))
         {
             /* DEBT(CAST): resource bytes contain a count and typed trailing records. */
-            table = (ActorInitTable *)func_00139228(D_0058E3D8->p48);
-            context = SYS()->w1F4;
+            table = (ActorInitTable *)func_00139228((char *)D_0058E3D8->script);
+            context = D_0058E3D8->w1F4;
             if (table != 0)
             {
                 for (i = 0; i < table->count; i++)
@@ -530,7 +530,7 @@ void AtelExecEventSound(void)
                     func_00135F60((s32)&record->payload, 0, context);
                 }
             }
-            flagsAfter = D_0058E3D8->flags;
+            flagsAfter = D_0058E3D8->flags.u;
             if (flagsAfter & 0x40000)
             {
                 mode = (flagsAfter >> 0x11) & 1;

@@ -361,7 +361,7 @@ void func_0014E1D8(void)
 {
     int pad1 = func_0013AB18();
     int pad2 = func_0013AAD8();
-    int save;
+    EvGameState *save;
     EvGameState *gs;
     int ok;
     int hdd;
@@ -371,7 +371,7 @@ void func_0014E1D8(void)
     save = AtelChangeCurrentCtrl(0);
     gs = AtelGetCurCtrlWork();
 
-    gs->w210 &= ~4;
+    gs->f210.w &= ~4;
     if (D_0058F94C != 0) {
         D_0058F94C--;
     }
@@ -425,16 +425,16 @@ void func_0014E1D8(void)
             }
         }
     }
-    if ((((u32)gs->w210 >> 4) & 1) == 0) {
+    if ((((u32)gs->f210.w >> 4) & 1) == 0) {
         AtelClearPauseFlag();
         ok = 0;
         D_0058F94C = 12;
     }
-    if ((((u32)gs->w210 >> 3) & 1) == 0) {
+    if ((((u32)gs->f210.w >> 3) & 1) == 0) {
         AtelClearPauseFlag();
         ok = 0;
     }
-    if ((((u32)gs->w210 >> 1) & 1) != 0) {
+    if ((((u32)gs->f210.w >> 1) & 1) != 0) {
         AtelClearPauseFlag();
         ok = 0;
         D_0058F94C = 12;
@@ -450,7 +450,7 @@ void func_0014E1D8(void)
     if (ok != 0 && D_0058F948 != 0) {
         SaveDataIsScreenClosed(hdd | 0x41000000U);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep the flag update in v1 after the status call. */
-        gs->w210 |= 4;
+        gs->f210.w |= 4;
         AtelClearPauseFlag();
         D_0058F94C = 12;
     }
@@ -459,7 +459,7 @@ void func_0014E1D8(void)
 
 void AtelExecSoftWareReset(void)
 {
-    int save;
+    EvGameState *save;
     EvGameState *gs;
     int ok;
 
@@ -475,7 +475,7 @@ void AtelExecSoftWareReset(void)
     if (gs->flags.u & 0x80000000) {
         ok = 0;
     }
-    if (((u32)gs->w210 >> 1) & 1) {
+    if (((u32)gs->f210.w >> 1) & 1) {
         ok = 0;
     }
     if (func_0015A550()) {
@@ -488,7 +488,7 @@ void AtelExecSoftWareReset(void)
         ok = 0;
         break;
     }
-    if ((((u32)gs->w210 >> 4) & 1) == 0) {
+    if ((((u32)gs->f210.w >> 4) & 1) == 0) {
         ok = 0;
     }
     if (func_0013A238() == 0x15C) {
@@ -500,7 +500,7 @@ void AtelExecSoftWareReset(void)
     if (func_0013A238() == 0x17) {
         ok = 0;
     }
-    if ((((u32)gs->w210 >> 6) & 1) == 0) {
+    if ((((u32)gs->f210.w >> 6) & 1) == 0) {
         ok = 0;
     }
     if (TkSndIsStandbyVoice()) {

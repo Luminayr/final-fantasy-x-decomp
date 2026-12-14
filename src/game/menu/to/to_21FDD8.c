@@ -316,7 +316,7 @@ void TOMenuAtelFree(void)
 
 void TOMenuAtelReq(int a, int b, int c)
 {
-    int h = AtelChangeCurrentCtrl(6);
+    EvGameState *h = AtelChangeCurrentCtrl(6);
 
     func_00142688(0xFFFF, b, 0, a, c);
     AtelSetCurrentCtrl(h);

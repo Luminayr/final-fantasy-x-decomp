@@ -54,7 +54,7 @@ int MsAtelRegist(int a, int b, int c) {
 void func_001B1700(int n) {
     int i;
     int kind;
-    void (*cb)(void);
+    AtelCtrlHook cb;
     int work;
     int local;
 
@@ -95,9 +95,9 @@ void func_001B1700(int n) {
     }
 }
 
-void func_001B1960(void) {
+void func_001B1960(EvGameState *ctrl) {
     int i;
-    int n = R2_CALL0(AtelGetCtrlworkActorTotal);
+    int n = AtelGetCtrlworkActorTotal(ctrl);
     for (i = 0; i < n; i++) {
         AtelDecodeSignal(i, -1);
     }
@@ -111,9 +111,9 @@ void func_001B1960(void) {
     }
 }
 
-void func_001B1A18(void) {
+void func_001B1A18(EvGameState *ctrl) {
     int i;
-    int n = R2_CALL0(AtelGetCtrlworkActorTotal);
+    int n = AtelGetCtrlworkActorTotal(ctrl);
     for (i = 0; i < n; i++) {
         AtelDecodeSignal(i, -1);
     }
@@ -125,9 +125,9 @@ void func_001B1A18(void) {
     }
 }
 
-void func_001B1AC0(void) {
+void func_001B1AC0(EvGameState *ctrl) {
     int i;
-    int n = R2_CALL0(AtelGetCtrlworkActorTotal);
+    int n = AtelGetCtrlworkActorTotal(ctrl);
     for (i = 0; i < n; i++) {
         AtelDecodeSignal(i, -1);
     }
@@ -290,7 +290,7 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
     int *out_same = (int *)a5;
     int res;
     int kind = 0;
-    int save;
+    EvGameState *save;
     int same = 0;
     u8 *ent;
     u8 *found;
@@ -382,7 +382,7 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
 
 int MsAtelParseSysTag(int a, int b, int c) {
     int r = -1;
-    int save = AtelChangeCurrentCtrl(a);
+    EvGameState *save = AtelChangeCurrentCtrl(a);
     int off;
     u8 *p = func_001B1C70(a, b, c, &off);
 
@@ -400,7 +400,7 @@ int MsAtelParseSysTag(int a, int b, int c) {
 
 int MsAtelGetSysReq(int a, int b, int c) {
     int r = -1;
-    int save = AtelChangeCurrentCtrl(a);
+    EvGameState *save = AtelChangeCurrentCtrl(a);
     int off;
     u8 *p = func_001B1C70(a, b, c, &off);
 
@@ -415,7 +415,7 @@ int MsAtelGetSysReq(int a, int b, int c) {
 
 u8 *MsAtelGetID(int a, int b, int c) {
     u8 *r = 0;
-    int save = AtelChangeCurrentCtrl(a);
+    EvGameState *save = AtelChangeCurrentCtrl(a);
     int off;
     u8 *p = func_001B1C70(a, b, c, &off);
 
@@ -439,7 +439,7 @@ int func_001B2330(int a, int b, int c, int v) {
 
 int MsAtelChrInit(int ctrl)
 {
-    int save = AtelChangeCurrentCtrl(ctrl);
+    EvGameState *save = AtelChangeCurrentCtrl(ctrl);
     int total = AtelGetCurrentActorTotal();
     int i;
     int j;
@@ -587,7 +587,7 @@ int MsAtelChrInfo(int id, int kind, float *out) {
 }
 
 void func_001B2940(void) {
-    int h;
+    EvGameState *h;
 
     Sg_Blur(0);
     h = AtelChangeCurrentCtrl(2);
@@ -779,7 +779,7 @@ s32 MsAtelRequestSystemCheckExe(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 
 void MsAtelActorWorkInit(int a, int b, int c) {
     int off;
-    int save = AtelChangeCurrentCtrl(a);
+    EvGameState *save = AtelChangeCurrentCtrl(a);
     u8 *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
@@ -815,7 +815,7 @@ int MsAtelRequestCancel(s32 a, s32 b, s32 c)
 {
     int base;
     int result;
-    s32 saved;
+    EvGameState *saved;
     u8 *entry;
 
     result = -1;

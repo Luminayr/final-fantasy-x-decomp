@@ -1421,7 +1421,7 @@ void func_00244F00(int flag)
     int done;
     int step;
     int mask = 0x800;
-    int prev;
+    EvGameState *prev;
     u8 *work;
 
     prev = AtelChangeCurrentCtrl(0);

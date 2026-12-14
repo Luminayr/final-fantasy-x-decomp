@@ -1335,7 +1335,7 @@ void func_001324E0(Actor *a, OpBlk *op, ScriptCtx *ctx) {
     int x;
     int y;
 
-    g->w210 &= ~0x10;
+    g->f210.w &= ~0x10;
     x = AtelPopStackInteger(a, ctx);
     y = AtelPopStackInteger(a, ctx);
     op->bA = y;
@@ -1727,7 +1727,7 @@ int func_00132CB8(Actor *a, OpMove *op)
             r = 2;
         }
     }
-    g->w210 |= 0x10;
+    g->f210.w |= 0x10;
     return r;
 }
 
@@ -2055,7 +2055,7 @@ int func_00133908(Actor *a, void *op, ScriptCtx *ctx) {
 int func_00133948(Actor *a, void *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
-    int w = AtelGetCurCtrlWork()->w44;
+    int w = (int)AtelGetCurCtrlWork()->scriptData44;
 
     if (w != 0) {
         func_0014D3F0(y, x, w);

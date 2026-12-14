@@ -233,11 +233,11 @@ void func_00195C58(GuideMap *g);
 /* ---- fork E ---- */
 extern u8 D_00319400;
 int func_00144810(ScrBlobQ *bin);
-void AtelBattleSetUp(ScrBlobQ **list, s32 *flags, int n, void *buf, void *local, void *work, int kind, void (*cb)(void));
+void AtelBattleSetUp(ScrBlobQ **list, s32 *flags, int n, void *buf, void *local, void *work, int kind, AtelCtrlHook cb);
 void MsBattleError(char *name);
-void func_001B1960(void);
-void func_001B1A18(void);
-void func_001B1AC0(void);
+void func_001B1960(EvGameState *ctrl);
+void func_001B1A18(EvGameState *ctrl);
+void func_001B1AC0(EvGameState *ctrl);
 extern u8 D_00660088[];
 extern u8 D_00661088[];
 extern char D_0056E2A0[]; /* "act_work" */

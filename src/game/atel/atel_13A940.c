@@ -78,18 +78,18 @@ Effect *AtelGetMesWinWork(int id)
     return &D_0058E630[func_00138C68()][id];
 }
 
-int AtelGetCtrlworkActorTotal(char *p) {
-    return *(u16 *)(p + 0xC);
+int AtelGetCtrlworkActorTotal(EvGameState *p) {
+    return p->hC;
 }
 
 void func_0013ABD0(int v) {
 }
 
 int AtelGetCurrentActorTotal(void) {
-    Sys3D8 *s = D_0058E3D8;
+    EvGameState *s = D_0058E3D8;
     int r = 0;
 
-    if (s->flags & 1) {
+    if (s->flags.w & 1) {
         r = s->hC;
     }
     return r;
@@ -348,7 +348,7 @@ ActorHdr *AtelGetIndexWork(ScrBlobQ *bin, int i) {
 }
 
 float func_0013B2D8(ScrBlobQ *bin) {
-    return bin->f28;
+    return bin->data28.value;
 }
 
 int func_0013B2E0(Actor *a, int slot, int v) {
@@ -546,7 +546,7 @@ int func_0013B8C0(int id, int idx) {
 void AtelSetPos(Actor *a, int flag, float x, float z) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorState *st2;
-    Sys3D8 *g;
+    EvGameState *g;
 
     st->x = x;
     st->y = 0.0f;
@@ -585,7 +585,7 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
         st->py = st->y;
         st->pz = st->z;
     }
-    D_0058E3D8->flags |= 0x100000;
+    D_0058E3D8->flags.w |= 0x100000;
 }
 
 void graphicPreviousLevelGetNameHash(Chr *c, float x, float y, float z) {
@@ -645,7 +645,7 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         st->py = st->y;
         st->pz = st->z;
     }
-    D_0058E3D8->flags |= 0x100000;
+    D_0058E3D8->flags.w |= 0x100000;
 }
 
 ActorSlot *func_0013BCC8(Actor *a) {
@@ -827,24 +827,24 @@ int func_0013C1C0(Actor *a, int mask) {
 }
 
 /* DEBT(CAST) */
-void AtelExecInitFunc(u32 *p) {
+void AtelExecInitFunc(EvGameState *p) {
     s32 temp_2;
     s32 var_16;
     u8 temp_19;
     Actor *temp_16;
 
-    temp_2 = AtelGetCtrlworkActorTotal((char *)p);
-    temp_19 = *((u8 *)p + 8);
+    temp_2 = AtelGetCtrlworkActorTotal(p);
+    temp_19 = p->b08;
     for (var_16 = 0; var_16 < temp_2; var_16++) {
         temp_16 = AtelGetBasicWork(var_16);
         do {
             func_00140B48(temp_16, temp_19, 1);
-        } while (!((*(s32 *)((u8 *)(temp_16) + (0x34))) & 0x10));
+        } while (!((temp_16->flags34.w) & 0x10));
     }
     for (var_16 = 0; var_16 < temp_2; var_16++) {
         AtelDecodeSignal(var_16, -1);
     }
-    *p |= 8;
+    p->flags.u |= 8;
 }
 
 void func_0013C308(int v) {
@@ -856,26 +856,6 @@ void func_0013C308(int v) {
 void func_0013C330(void) {
     D_0058E3D8->b1E4 = 0;
 }
-
-typedef struct CtrlWork13C710 {
-    struct {
-        unsigned b0 : 2;
-        unsigned b2 : 1;
-        unsigned b3 : 1;
-        unsigned rest : 28;
-    } flags;
-    u8 pad04[4];
-    u8 b08;
-    u8 pad09[0x48 - 0x09];
-    char *p48;
-    u8 pad4C[0x20C - 0x4C];
-    int w20C;
-    struct {
-        unsigned b0 : 4;
-        unsigned b4 : 1;
-        unsigned rest : 27;
-    } w210;
-} CtrlWork13C710;
 
 extern int func_0013AB18(void);
 extern int func_0013AAD8(void);
@@ -914,9 +894,8 @@ extern int _13C340_2D26C8(int, int, int) __asm__("func_002D26C8"); /* DEBT(TYPE)
 extern s32 *_atel_func_00124828(void) __asm__("func_00124828");
 extern CtrlState8 *_atel_ctrl_st8 __asm__("D_0058E3D8");
 
-void func_0013C340(int *w_raw, int flag, int clear_flag)
+void func_0013C340(EvGameState *w, int flag, int clear_flag)
 {
-    CtrlWork13C710 *w = (CtrlWork13C710 *)w_raw; /* DEBT(CAST): CtrlWork view */
     int b8;
     s32 *unk124;
     int total;
@@ -925,14 +904,14 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
     u16 trig;
 
     unk124 = _atel_func_00124828();
-    total = AtelGetCtrlworkActorTotal((char *)w);
+    total = AtelGetCtrlworkActorTotal(w);
     b8 = w->b08;
 
     do {
         res = 0;
         if (flag != 0) {
             func_0013C330();
-            w->flags.b2 = 0;
+            w->flags.init.b2 = 0;
             if (D_0058E3E0 < 2) {
                 trig = _13C340_2D26C8(0, 0, func_0013AB18());
                 _13C340_2D26C8(0, 0, func_0013AAD8());
@@ -942,11 +921,11 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
             }
             func_001AEC30(0);
             unk124[4] = (unk124[4] | 0x02000000) & ~0x04000000;
-            D_0058E3D8->flags &= ~0x10;
+            D_0058E3D8->flags.w &= ~0x10;
             if (trig & 0xA0) {
                 switch (func_00144CD0()) {
                     case 0:
-                        if (D_0058E3D8->flags & 0x22) {
+                        if (D_0058E3D8->flags.w & 0x22) {
                             int arg = 1;
                             if (trig & 0x20) {
                                 arg = 0;
@@ -956,7 +935,7 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
                         break;
                     case 1:
                         if (trig & 0x20) {
-                            w->flags.b2 = 1;
+                            w->flags.init.b2 = 1;
                         }
                         break;
                     case 2:
@@ -980,8 +959,8 @@ void func_0013C340(int *w_raw, int flag, int clear_flag)
             res |= r;
         }
 
-        D_0058E3D8->flags &= ~0x00100000;
-        if (D_0058E3D8->b1E4 == 1 && D_0058E3D8->h1E8 != 0xFFFF && (D_0058E3D8->flags & 0x22) && flag != 0) {
+        D_0058E3D8->flags.w &= ~0x00100000;
+        if (D_0058E3D8->b1E4 == 1 && D_0058E3D8->h1E8 != 0xFFFF && (D_0058E3D8->flags.w & 0x22) && flag != 0) {
             func_001395A8(D_0058E3D8->h1E8, D_0058E3D8->b1E6);
             func_0014B720(0xFFFF, D_0058E3D8->h1E8, D_0058E3D8->b1E6);
         }
@@ -1024,9 +1003,8 @@ extern int D_0058E3E0;
 void op_event_effect_init(void);
 void AtelClearPauseFlag(void);
 
-void func_0013C710(int *w_raw, int flag)
+void func_0013C710(EvGameState *w, int flag)
 {
-    CtrlWork13C710 *w = (CtrlWork13C710 *)w_raw;
     char buf[0x80];
     int total;
     int i;
@@ -1037,8 +1015,8 @@ void func_0013C710(int *w_raw, int flag)
         MsBattleExeClear();
     }
     done = 1;
-    total = AtelGetCtrlworkActorTotal((char *)w);
-    w->flags.b2 = 0;
+    total = AtelGetCtrlworkActorTotal(w);
+    w->flags.init.b2 = 0;
     if (D_0058E3E0 < 2) {
         trig = func_002D26C8(0, 0, func_0013AB18());
     } else {
@@ -1046,11 +1024,11 @@ void func_0013C710(int *w_raw, int flag)
     }
     if (trig & 0x20) {
         if (func_00144CD0() == 1) {
-            w->flags.b2 = 1;
+            w->flags.init.b2 = 1;
         }
     }
-    if (*(int *)(w->p48 + 0xC) != 0) {
-        func_0014D7B8(w->p48 + *(int *)(w->p48 + 0xC));
+    if (w->script->initOffset != 0) {
+        func_0014D7B8((char *)w->script + w->script->initOffset);
     }
     for (i = 0; i < total; i++) {
         Actor *a;
@@ -1066,7 +1044,7 @@ void func_0013C710(int *w_raw, int flag)
             done = 0;
         }
     }
-    w->flags.b3 = done;
+    w->flags.init.b3 = done;
     if (done != 0) {
         i = 0;
         AtelPs2DebugString(D_0056A828);
@@ -1076,7 +1054,7 @@ void func_0013C710(int *w_raw, int flag)
         AtelPs2DebugString(D_0056A838);
         op_event_effect_init();
         AtelClearPauseFlag();
-        w->w210.b4 = 1;
+        w->f210.b.b4 = 1;
     } else {
         func_002F0008(buf, D_0056A848, w->w20C);
         AtelPs2DebugString(buf);
@@ -1084,16 +1062,16 @@ void func_0013C710(int *w_raw, int flag)
     }
 }
 
-void func_0013C920(int *w) {
-    if (*w & 8) {
+void func_0013C920(EvGameState *w) {
+    if (w->flags.w & 8) {
         func_0013C340(w, 1, 1);
     } else {
         func_0013C710(w, 0);
     }
 }
 
-void AtelExecCtrlEvent(int *w) {
-    if (*w & 8) {
+void AtelExecCtrlEvent(EvGameState *w) {
+    if (w->flags.w & 8) {
         func_0013C340(w, 1, 0);
         func_0013C340(w, 0, 0);
         func_0013C340(w, 0, 1);

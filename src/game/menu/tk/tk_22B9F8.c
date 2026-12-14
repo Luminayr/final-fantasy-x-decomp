@@ -224,7 +224,7 @@ int MsGetSaveChrArmorModel(int);
 int TkMn2ArmsRefreshArms(int *stp)
 {
     int ret = 0;
-    int prevCtrl = AtelChangeCurrentCtrl(0);
+    EvGameState *prevCtrl = AtelChangeCurrentCtrl(0);
     int total = AtelGetTotalActorNumber2();
     int st = *stp;
 

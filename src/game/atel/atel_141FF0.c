@@ -427,7 +427,7 @@ int AtelSkipReqLevel2(int id, int v) {
 }
 
 int AtelGetActorType(int id) {
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         return 7;
     }
     return AtelGetBasicWork(id)->hdr->type;
@@ -567,10 +567,10 @@ void func_00142F88(int id, int b, int c) {
 }
 
 void func_00142FF0(int id, float *px, float *py, float *pz) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     ActorState *st;
 
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
@@ -587,10 +587,10 @@ void func_00142FF0(int id, float *px, float *py, float *pz) {
 }
 
 void func_001430B0(int id, float *a, float *b, float *c) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     ActorState *st;
 
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
@@ -607,14 +607,14 @@ void func_001430B0(int id, float *a, float *b, float *c) {
 }
 
 int func_00143170(int v) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
     D_0058E3D8->f210.b.b0 = (v != 0);
     AtelSetCurrentCtrl(old);
 }
 
 int func_001431C0(void) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     int r = D_0058E3D8->f210.b.b0;
 
     AtelSetCurrentCtrl(old);
@@ -655,10 +655,10 @@ void func_00138BD8(int v);
 
 void AtelUpdateWaterStatus(void) {
     float pos[4];
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
     if (func_001432E0() == 0) {
-        if (D_0058E3D8->flags & 0x10000) {
+        if (D_0058E3D8->flags.w & 0x10000) {
             MsCameraGetPosNow(1, pos);
             if (((EvGameState *)D_0058E3D8)->f208 <= pos[1]) {
                 func_00138BD8(1);
@@ -756,10 +756,10 @@ void AtelUpdateBattleStatus(void)
 }
 
 void func_00143608(int id, float x, float y, float z) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     ActorState *st;
 
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
@@ -770,10 +770,10 @@ void func_00143608(int id, float x, float y, float z) {
 }
 
 void func_001436A8(int id, float x, float y, float z) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     ActorState *st;
 
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
@@ -784,10 +784,10 @@ void func_001436A8(int id, float x, float y, float z) {
 }
 
 void func_00143748(int id, int mode, float *a, float *b, float *c) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     ActorState *st;
 
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
@@ -816,10 +816,10 @@ void func_00143748(int id, int mode, float *a, float *b, float *c) {
 }
 
 void func_00143850(int id, int mode, float x, float y, float z) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     ActorState *st;
 
-    if (id < 0 || id >= AtelGetCtrlworkActorTotal((char *)D_0058E3D8)) {
+    if (id < 0 || id >= AtelGetCtrlworkActorTotal(D_0058E3D8)) {
         id = D_0058E3DC;
     }
     st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));

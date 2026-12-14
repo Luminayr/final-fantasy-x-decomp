@@ -324,57 +324,7 @@ extern int D_0058E40C;
 extern int D_0058E410;
 extern int D_0058E414;
 extern char D_0030B900[];
-typedef union Flg210 {
-    int w;
-    struct {
-        unsigned b0 : 1;
-        unsigned rest : 31;
-    } b;
-} Flg210; /* DEBT(NAME): flag word at +0x210 of the block behind D_0058E3D8 */
-typedef struct Ent3D8 { int w0; int w4; int w8; u8 pC[2]; u8 bE; u8 bF; } Ent3D8; /* DEBT(NAME): four 16-byte entries at +0x64 of the block behind D_0058E3D8 */
-typedef struct Sys3D8 {
-    s32 flags;
-    u8 pad4[6];
-    u16 hA;
-    u16 hC;
-    u8 padE[0x14 - 0xE];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u16 h1A;
-    u8 pad1C[0x28 - 0x1C];
-    void (*onOpcode)(int id, u32 op);
-    char *vars0;
-    char *vars1;
-    char *p34;
-    char *p38;
-    u8 pad3C[8];
-    void *scriptData44;
-    char *p48;
-    u8 pad4C[0x54 - 0x4C];
-    AtelVarResolver resolveVar3;
-    void (*beforeExec)(Actor *, ActorBind *);
-    void (*afterExec)(Actor *, ActorBind *);
-    int (*f60)(void);
-    Ent3D8 ent[4];
-    u8 padA4[0x1E4 - 0xA4];
-    u8 b1E4;
-    u8 pad1E5;
-    u8 b1E6;
-    u8 pad1E7;
-    u16 h1E8;
-    u8 pad1EA[2];
-    float f1EC;
-    float f1F0;
-    u8 pad1F4[0x204 - 0x1F4];
-    int w204;
-    u8 pad208[8];
-    Flg210 f210;
-    u8 pad214[4];
-    float cur[4];
-    float prev[4];
-} Sys3D8; /* DEBT(NAME): block at *D_0058E3D8, only the used members */
-extern Sys3D8 *D_0058E3D8;
+
 int func_00172FC8(int a, int b);
 int func_00172F80(int a, int b);
 void TkSetEventJumpMapNo(int a, int b);
@@ -482,9 +432,9 @@ void Ch_SetPos3(Chr *c, float x, float y, float z);
 
 void func_0013C308(int v);
 void func_0013C330(void);
-void func_0013C340(int *w, int a, int b);
-void func_0013C710(int *w, int a);
-void func_0013C920(int *w);
+void func_0013C340(EvGameState *w, int a, int b);
+void func_0013C710(EvGameState *w, int a);
+void func_0013C920(EvGameState *w);
 int func_0013CA30(Actor *s, int i);
 int func_0013CA50(int id, int i);
 int func_0013CA80(Actor *s, int i);
@@ -514,7 +464,7 @@ int AtelCheckCallbackQue(int i);
 int AtelExecCallbackQue(int i);
 void func_0013C000(Actor *a, int slot, int p, int q);
 void func_0013C170(Actor *a, int p, int q, int h);
-void AtelExecCtrlEvent(int *w);
+void AtelExecCtrlEvent(EvGameState *w);
 
 void func_0013C0E0(Actor *a, int p, int q, int h);
 
@@ -522,9 +472,9 @@ extern char D_0056A860[];
 extern char D_0056A878[];
 int func_00140B48(Actor *a, int c, int d);
 void AtelDecodeSignal(int i, int v);
-void AtelExecInitFunc(u32 *p);
+void AtelExecInitFunc(EvGameState *p);
 
-int AtelGetCtrlworkActorTotal(char *p);
+
 
 extern float D_0058E590;
 int func_002D4850(float w, float x, float y, float z);

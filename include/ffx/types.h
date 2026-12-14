@@ -621,6 +621,39 @@ typedef union GameFlags {
     s32 w;
     u32 u;
     u8 byte;
+    struct {
+        unsigned b0 : 1;
+        unsigned b1 : 1;
+        unsigned b2 : 1;
+        unsigned b3 : 1;
+        unsigned b4 : 1;
+        unsigned b5 : 1;
+        unsigned b6 : 1;
+        unsigned b7 : 1;
+        unsigned b8 : 1;
+        unsigned b9 : 1;
+        unsigned b10 : 1;
+        unsigned b11 : 1;
+        unsigned b12 : 1;
+        unsigned b13 : 1;
+        unsigned b14 : 1;
+        unsigned b15 : 1;
+        unsigned b16 : 1;
+        unsigned b17 : 1;
+        unsigned b18 : 1;
+        unsigned b19 : 1;
+        unsigned b20 : 1;
+        unsigned b21 : 1;
+        unsigned b22 : 1;
+        unsigned b23 : 1;
+        unsigned b24_25 : 2;
+        unsigned b26 : 1;
+        unsigned b27 : 1;
+        unsigned b28 : 1;
+        unsigned b29 : 1;
+        unsigned b30 : 1;
+        unsigned b31 : 1;
+    } init;
 } GameFlags;
 
 typedef struct ActorHdr {
@@ -638,7 +671,8 @@ typedef struct ActorHdr {
 } ActorHdr;
 
 typedef struct ScrBlobQ {
-    u8 p00[0x10];
+    u8 p00[0xC];
+    int initOffset;
     int byteSize;
     u16 lineCount;
     u16 backgroundCount;
@@ -648,7 +682,10 @@ typedef struct ScrBlobQ {
     u16 h1E;
     int sharedVarsOffset;
     int w24;
-    float f28;
+    union {
+        float value;
+        s32 dictionaryOffset;
+    } data28;
     int expansionOffset;
     int codeOffset;
     u16 namespaceCount;
@@ -932,46 +969,77 @@ typedef struct Pair32 {
     s32 w0, w4;
 } Pair32;
 
+typedef void (*AtelExecHook)(Actor *, ActorBind *);
+/* Opcode 0x40 replaces the saved byte until the breakpoint is cleared. */
+typedef struct AtelBreakpoint {
+    int key;
+    int subkey;
+    char *address;
+    u8 padC[2];
+    u8 savedOpcode;
+    u8 resume;
+} AtelBreakpoint;
+struct EvGameState;
+typedef void (*AtelCtrlHook)(struct EvGameState *);
+
 typedef struct EvGameState {
     GameFlags flags;
-    u16 h4;
-    u16 h6;
-    u8 pad8[4];
-    u16 hC;
-    u8 padE[6];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u16 h1A;
+    u16 h4, h6;
+    u8 b08, pad09;
+    u16 hA, hC, hE;
+    u16 h10, h12, h14, h16, h18, h1A;
     int w1C;
-    void *p20;
-    u8 pad24[8];
-    int w2C;
-    u8 pad30[0x34 - 0x30];
-    char *p34; /* text tables (func_0013A820), also Sys3D8.p34/p38 */
+    Actor *(*getActor)(int id);
+    int w24;
+    void (*onOpcode)(int id, u32 op);
+    char *vars0;
+    char *vars1;
+    char *p34;
     char *p38;
-    u8 pad3C[0x44 - 0x3C];
-    int w44;
-    int w48;
-    void *p4C;
-    u8 pad50[8];
-    void *p58;
-    void *p5C;
-    void *p60;
-    u8 pad64[0x1A4 - 0x64];
+    u8 pad3C[8];
+    void *scriptData44;
+    ScrBlobQ *script;
+    AtelCtrlHook onEvent;
+    AtelCtrlHook onInit;
+    AtelVarResolver resolveVar3;
+    AtelExecHook beforeExec;
+    AtelExecHook afterExec;
+    int (*f60)(void);
+    AtelBreakpoint breakpoints[4];
+    struct {
+        unsigned b0 : 8;
+        unsigned b1 : 8;
+        u8 pad[6];
+    } subA4[32];
     Pair32 pairs1A4[8];
-    u8 pad1E4[0x1F0 - 0x1E4];
-    float f1F0;
-    u32 w1F4; /* counter, compared unsigned */
+    u8 b1E4, pad1E5, b1E6, b1E7;
+    u16 h1E8;
+    u8 b1EA, pad1EB;
+    float f1EC, f1F0;
+    u32 w1F4;
     ScrBlobQ **a1F8;
     int *a1FC;
-    u8 pad200[0x208 - 0x200];
+    int w200, w204;
     float f208;
-    u8 pad20C[4];
-    s32 w210; /* flag bits */
-    int w214;
-    u8 pad218[0x238 - 0x218];
+    int w20C;
+    union {
+        s32 w;
+        struct {
+            unsigned b0 : 1;
+            unsigned b1 : 1;
+            unsigned b2 : 1;
+            unsigned b3 : 1;
+            unsigned b4 : 1;
+            unsigned b5 : 1;
+            unsigned b6 : 1;
+            unsigned pad : 25;
+        } b;
+    } f210;
+    s32 w214;
+    float cur[4];
+    float prev[4];
 } EvGameState;
+extern EvGameState *D_0058E3D8;
 
 /* Queue callbacks update their state in place and return nonzero when done. */
 typedef int (*AtelQueueCallback)(int *state);

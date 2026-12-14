@@ -282,12 +282,12 @@ void func_001460E0(void)
 {
     int i;
     int n;
-    int saved;
+    EvGameState *saved;
 
     if (func_00145188(0)) {
         i = 0;
         saved = AtelChangeCurrentCtrl(0);
-        n = AtelGetCtrlworkActorTotal((char *)AtelGetCurCtrlWork());
+        n = AtelGetCtrlworkActorTotal(AtelGetCurCtrlWork());
         for (; i < n; i++) {
             AtelGetBasicWork(i)->flags34.w |= 4;
         }
@@ -394,7 +394,7 @@ void func_001463B0(void)
 
 void func_001463F0(int unused)
 {
-    int saved;
+    EvGameState *saved;
     int n;
     int i;
 
@@ -413,7 +413,7 @@ void func_001463F0(int unused)
     func_0014AD08(0);
     func_00174C58();
     saved = AtelChangeCurrentCtrl(0);
-    n = AtelGetCtrlworkActorTotal((char *)AtelGetCurCtrlWork());
+    n = AtelGetCtrlworkActorTotal(AtelGetCurCtrlWork());
     for (i = 0; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
         a->flags34.w &= ~4;
@@ -439,7 +439,7 @@ void func_001463F0(int unused)
             }
         }
     }
-    D_0058E3D8->flags |= 0x80000000;
+    D_0058E3D8->flags.w |= 0x80000000;
     AtelSetCurrentCtrl(saved);
     func_00145470();
     func_001394E0();
@@ -456,7 +456,6 @@ extern void pppFpSaveStat(void *);
 extern void func_001382F0(void);
 extern int Yn_GuideMapGetMapNo(void);
 extern int func_00145188(int);
-extern int AtelChangeCurrentCtrl(int);
 extern void SndStopStream(void);
 extern int ChN_ExistSystemMGRP(int, int);
 extern void ChN_DisposeSystemMGRP(int, int);
@@ -465,7 +464,7 @@ extern void TkCh_Dispose(int v);
 void AtelEventRemoveForBattle(int v)
 {
     int dispose;
-    int save;
+    EvGameState *save;
     int total;
     int i;
 
@@ -599,7 +598,7 @@ typedef struct Tbl146A68 {
 
 void func_00146A68(int a)
 {
-    char *p = D_0058E3D8->p48;
+    char *p = (char *)D_0058E3D8->script;
     int off;
 
     if (p != 0 && (off = *(int *)(p + 0x24)) != 0) {
@@ -676,7 +675,7 @@ int func_00146B40(s32 *state)
 int func_00146CB8(s32 *state)
 {
     int ret = 0;
-    int h = AtelChangeCurrentCtrl(0);
+    EvGameState *h = AtelChangeCurrentCtrl(0);
 
     switch (*state) {
     case 0:
@@ -704,7 +703,7 @@ int func_00146CB8(s32 *state)
             i = D_0058E3E4;
             D_0058E3E4 = i + 1;
             if ((m >> i) & 1) {
-                func_00149080((char *)S1SYS()->p48, (int *)S1SYS()->w204, 0, i, 1);
+                func_00149080((char *)D_0058E3D8->script, (int *)D_0058E3D8->w204, 0, i, 1);
                 *state = 2;
                 goto done;
             }
@@ -718,7 +717,7 @@ int func_00146CB8(s32 *state)
         break;
     case 6:
         {
-            AtelEventKickBGSep((int)S1SYS()->p48, 0);
+            AtelEventKickBGSep((int)D_0058E3D8->script, 0);
             ret = 1;
         }
         break;
@@ -743,7 +742,7 @@ void func_00146E48(void)
 int func_00146E60(s32 *state)
 {
     int busy = 0;
-    int h = AtelChangeCurrentCtrl(0);
+    EvGameState *h = AtelChangeCurrentCtrl(0);
 
     switch (*state) {
     case 0:
@@ -873,7 +872,7 @@ extern void func_0014ADA8(void);
 int func_00147290(s32 *st)
 {
     int ret = 0;
-    int saved = AtelChangeCurrentCtrl(0);
+    EvGameState *saved = AtelChangeCurrentCtrl(0);
     int s = *st;
 
 again:
@@ -1068,9 +1067,9 @@ void func_001478A8(void)
 
 int func_001478B8(int *state)
 {
-    int saved = AtelChangeCurrentCtrl(0);
+    EvGameState *saved = AtelChangeCurrentCtrl(0);
 
-    D_0058E3D8->flags &= ~0x03000000;
+    D_0058E3D8->flags.w &= ~0x03000000;
     func_001478A8();
     D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
     D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
@@ -1100,7 +1099,7 @@ void func_00147988(int a)
 
 void func_001479E8(int a, int b)
 {
-    int v1;
+    EvGameState *v1;
 
     v1 = AtelChangeCurrentCtrl(0);
     func_00146A68(b);
@@ -1360,7 +1359,7 @@ void func_00147F10(void)
 void func_00147FA8(void)
 {
     int (**cd)(int);
-    s32 prev;
+    EvGameState *prev;
 
     cd = (int (**)(int))GetCD();
     MsBtlGetInit();
@@ -1412,7 +1411,7 @@ void func_00147FA8(void)
     func_002D3FF0(0);
     func_00111AC0();
     prev = AtelChangeCurrentCtrl(0);
-    D_0058E3D8->flags |= 0x80;
+    D_0058E3D8->flags.w |= 0x80;
     D_0058E3D8->f210.w |= 2;
     func_00147EE0();
     func_00147F10();
@@ -1424,7 +1423,7 @@ void func_00147FA8(void)
 
 
 void func_001481F0(void) {
-    s32 temp_16;
+    EvGameState *temp_16;
 
     TOReset1();
     MsBtlGetInit();
@@ -1447,7 +1446,7 @@ void func_001481F0(void) {
     func_00138C08();
     func_0014DB70(6);
     temp_16 = AtelChangeCurrentCtrl(0);
-    D_0058E3D8->flags |= 0x80;
+    D_0058E3D8->flags.w |= 0x80;
     D_0058E3D8->f210.w |= 2;
     func_00147EE0();
     func_00147F10();
@@ -1474,7 +1473,7 @@ void func_00148320(void)
 int func_00148390(int a, int b, int c, int d)
 {
     Rec124828 *r;
-    int saved;
+    EvGameState *saved;
     int ok;
 
     func_00148320();
@@ -1500,12 +1499,12 @@ int func_00148390(int a, int b, int c, int d)
             func_001479E8(a, b);
             func_001460E0();
             ok = 0;
-            if (S1SYS()->p48 != 0) {
-                AtelEventRegistFootInfo(S1SYS()->p48);
+            if (D_0058E3D8->script != 0) {
+                AtelEventRegistFootInfo(D_0058E3D8->script);
                 func_002D6C80();
             }
             if (a == 1) {
-                S1SYS()->flags = (S1SYS()->flags & 0xFCFFFFFF) | 0x2000000;
+                D_0058E3D8->flags.u = (D_0058E3D8->flags.u & 0xFCFFFFFF) | 0x2000000;
                 if (!(D_0058E3F8 & 0x4000)) {
                     func_00147D20();
                 }
@@ -1526,7 +1525,7 @@ int func_00148390(int a, int b, int c, int d)
                     break;
                 }
             } else {
-                S1SYS()->flags = (S1SYS()->flags & 0xFCFFFFFF) | 0x1000000;
+                D_0058E3D8->flags.u = (D_0058E3D8->flags.u & 0xFCFFFFFF) | 0x1000000;
                 ok = 1;
                 D_0058E3FC = 0;
                 func_00147D20();

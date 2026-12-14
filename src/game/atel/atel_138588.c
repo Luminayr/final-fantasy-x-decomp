@@ -480,7 +480,7 @@ char *func_001392C8(char *p) {
 void func_00139308(int unused, int key, int key2) {
     int *tbl;
     u16 *e;
-    int old;
+    EvGameState *old;
     int i;
     int j;
     int n;
@@ -488,8 +488,8 @@ void func_00139308(int unused, int key, int key2) {
     if (MsBattleCheck() == 0) {
         tbl = 0;
         old = AtelChangeCurrentCtrl(0);
-        if (D_0058E3D8->p48 != 0) {
-            tbl = (int *)func_001392C8(D_0058E3D8->p48);
+        if (D_0058E3D8->script != 0) {
+            tbl = (int *)func_001392C8((char *)D_0058E3D8->script);
         }
         if (tbl != 0) {
             i = func_00139298((char *)tbl, key, key2);
@@ -524,12 +524,12 @@ char *func_00139400(char *p) {
 }
 
 u16 *func_00139440(int dump) {
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     u16 *tbl;
     int n;
 
-    if (D_0058E3D8->p48 != 0) {
-        tbl = (u16 *)func_00139400(D_0058E3D8->p48);
+    if (D_0058E3D8->script != 0) {
+        tbl = (u16 *)func_00139400((char *)D_0058E3D8->script);
     } else {
         tbl = (u16 *)D_0030B900;
     }
@@ -542,20 +542,20 @@ u16 *func_00139440(int dump) {
 }
 
 void func_001394E0(void) {
-    int v = AtelChangeCurrentCtrl(0);
+    EvGameState *v = AtelChangeCurrentCtrl(0);
 
-    if (D_0058E3D8->flags & 0x8000) {
-        D_0058E3D8->flags &= ~0x8000;
+    if (D_0058E3D8->flags.w & 0x8000) {
+        D_0058E3D8->flags.w &= ~0x8000;
         func_0019CD00();
     }
     AtelSetCurrentCtrl(v);
 }
 
 void func_00139538(void) {
-    int v = AtelChangeCurrentCtrl(0);
+    EvGameState *v = AtelChangeCurrentCtrl(0);
 
-    if ((D_0058E3D8->flags & 0x8000) == 0) {
-        D_0058E3D8->flags |= 0x8000;
+    if ((D_0058E3D8->flags.w & 0x8000) == 0) {
+        D_0058E3D8->flags.w |= 0x8000;
         func_0019CCF8();
     }
     AtelSetCurrentCtrl(v);
@@ -579,7 +579,7 @@ void func_001395A8(int id, int b) {
     int i;
     int bit;
 
-    if (D_0058E3D8->flags & 0x400000) {
+    if (D_0058E3D8->flags.w & 0x400000) {
         if (b != 0) {
             return;
         }
@@ -610,7 +610,7 @@ void func_001395A8(int id, int b) {
             }
             r->w4C[i] |= 1 << bit;
             r->w2C[id] += add;
-            D_0058E3D8->pad1E7 = id;
+            D_0058E3D8->b1E7 = id;
         }
     }
 }
@@ -655,7 +655,7 @@ extern void func_002D7CA0(int, int, int, int, int, int, int, int);
 void func_001397F0(char *unused, int mode, int bit) {
     int arr[16];
     int i;
-    int old;
+    EvGameState *old;
     void *p48;
     int count;
     int n;
@@ -665,7 +665,7 @@ void func_001397F0(char *unused, int mode, int bit) {
     }
     n = 0;
     old = AtelChangeCurrentCtrl(0);
-    p48 = D_0058E3D8->p48;
+    p48 = D_0058E3D8->script;
     count = func_00138E90(p48);
     func_00149200();
     for (i = 0; i < count; i++) {
@@ -721,7 +721,7 @@ void func_00139A08(char *p) {
 }
 
 void AtelEventSetUpSep(int a, int b, int c) {
-    int v = AtelChangeCurrentCtrl(0);
+    EvGameState *v = AtelChangeCurrentCtrl(0);
 
     if (c == 1) {
         D_0058E3D8->w204 = b;
@@ -734,12 +734,12 @@ void AtelEventSetUpSep(int a, int b, int c) {
 }
 
 void AtelEventRemoveSep(int a) {
-    int v;
+    EvGameState *v;
 
     SndStopStream();
     v = AtelChangeCurrentCtrl(0);
-    if (D_0058E3D8->p48 != 0) {
-        func_00139A00(D_0058E3D8->p48, a);
+    if (D_0058E3D8->script != 0) {
+        func_00139A00((char *)D_0058E3D8->script, a);
         AtelSetCurrentCtrl(v);
     }
 }
@@ -835,11 +835,11 @@ void AtelEventKickBGSep(char *p, int flag)
 
 void func_00139D48(int a, int b, int c) {
     Rec124828 *r = func_00124828();
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
 
-    if (D_0058E3D8->flags & 1) {
+    if (D_0058E3D8->flags.w & 1) {
         int i = 0;
-        char *p = D_0058E3D8->p48;
+        char *p = (char *)D_0058E3D8->script;
         int n = func_00138E90(p);
 
         for (; i < n; i++) {
@@ -877,7 +877,7 @@ void func_00139E98(int a, int b) {
 }
 
 void func_00139EA0(int id) {
-    int v = AtelChangeCurrentCtrl(id);
+    EvGameState *v = AtelChangeCurrentCtrl(id);
 
     D_0058E3D8->w204 = 0;
     AtelSetCurrentCtrl(v);
@@ -944,12 +944,12 @@ int func_0013A050(void) {
 void AtelSetEventJump2(int a, int b, int c) {
     int s;
 
-    if (D_0058E3D8->flags & 0x80) {
+    if (D_0058E3D8->flags.w & 0x80) {
         AtelUcOff();
         func_00124CC8(a, b);
         func_00138B58();
         MsBattleExeClear();
-        D_0058E3D8->flags &= ~0x80;
+        D_0058E3D8->flags.w &= ~0x80;
         D_0058E3D8->f210.w |= 2;
         func_00136440(-0.06666667f);
         if (c != 0) {
@@ -1115,20 +1115,20 @@ void func_0013A568(u8 *d, const u8 *s) {
 }
 
 EvGameState *AtelGetCurCtrlWork(void) {
-    return (EvGameState *)D_0058E3D8; /* DEBT(CAST): same block seen through Sys3D8 */
+    return D_0058E3D8;
 }
 
 EvGameState *AtelGetCtrlWork(int i) {
     return &D_0058D450[i];
 }
 
-int AtelSetCurrentCtrl(int a) {
-    int old = (int)D_0058E3D8; /* DEBT(CAST): callers keep the block as an int */
+EvGameState *AtelSetCurrentCtrl(EvGameState *ctrl) {
+    EvGameState *old = D_0058E3D8;
 
-    D_0058E3D8 = (Sys3D8 *)a;
+    D_0058E3D8 = ctrl;
     return old;
 }
 
-int AtelChangeCurrentCtrl(int a) {
-    return AtelSetCurrentCtrl((int)AtelGetCtrlWork(a));
+EvGameState *AtelChangeCurrentCtrl(int a) {
+    return AtelSetCurrentCtrl(AtelGetCtrlWork(a));
 }

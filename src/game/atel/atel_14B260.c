@@ -157,7 +157,7 @@ u16 func_0014B550(int type, int i, u16 *p)
 /* DEBT(GOTO): shared switch-result block retained pending structured matching. */
 s32 AtelEventSystemRequestDirectMain(s32 a, s32 b, s32 c, s32 d, s32 e)
 {
-    s32 saved0;
+    EvGameState *saved0;
     Actor *value0;
     s32 value1;
     s32 value2;
@@ -233,7 +233,7 @@ s32 func_0014B7A0(s32 ptr)
 
 s32 func_0014B838(s32 arg0, s32 arg1)
 {
-    s32 saved;
+    EvGameState *saved;
     s32 value;
     s32 result;
 
@@ -326,34 +326,11 @@ typedef struct {
     } entries[1];
 } AtelDbgWork;
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 hC;
-    s16 hE;
-    s16 h10;
-    s16 h12;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    u8 pad1A[0x30 - 0x1A];
-    int x30;
-    int x34;
-    int x38;
-    u8 pad3C[0x4C - 0x3C];
-    void *x4C;
-    int x50;
-    AtelVarResolver volatile resolveVar3;
-    u8 pad58[0x1F8 - 0x58];
-    ScrBlobQ **x1F8;
-    s32 *x1FC;
-} AtelCtrlWorkLocal;
-
 void func_20594F8(int a, int b, int c, int d, int e);
-AtelCtrlWorkLocal *AtelRequireCtrlWork(int id, ScrBlobQ *bin, int a, int b);
 void AtelSetUpCtrlWork(int id);
 void AtelInitSourceCodeDebugWork(int i, AtelDbgWork *dbg);
 void AtelInitActor(void);
-void AtelExecCtrlEvent(int *w);
+void AtelExecCtrlEvent(EvGameState *w);
 int func_00143DB8(void *bin);
 void AtelSetBattleSceneGroup(int i);
 extern char D_0056AFA8[];
@@ -364,7 +341,7 @@ void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, AtelD
     int actor_num = AtelGetActorNumber(bin);
     int ns_num = AtelGetNamespaceNumber(bin);
     int i;
-    AtelCtrlWorkLocal *ctrl;
+    EvGameState *ctrl;
     AtelBasicInitInfo info;
 
     if (dbg != 0) {
@@ -381,7 +358,7 @@ void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, AtelD
         }
     }
     ctrl = AtelRequireCtrlWork(ctrl_id, bin, arg1, -1);
-    ctrl->x34 = arg3;
+    ctrl->p34 = (char *)arg3;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
     info.initialize = 1;
@@ -434,7 +411,7 @@ void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
     int actor_num = AtelGetActorNumber(bin);
     int ns_num = AtelGetNamespaceNumber(bin);
     int i;
-    AtelCtrlWorkLocal *ctrl;
+    EvGameState *ctrl;
     AtelBasicInitInfo info;
 
     if (dbg != 0) {
@@ -447,10 +424,10 @@ void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
         }
     }
     ctrl = AtelRequireCtrlWork(0, bin, a, g);
-    ctrl->x4C = AtelExecCtrlEvent;
-    ctrl->x34 = c;
-    ctrl->x38 = x;
-    ctrl->x50 = 0;
+    ctrl->onEvent = AtelExecCtrlEvent;
+    ctrl->p34 = (char *)c;
+    ctrl->p38 = (char *)x;
+    ctrl->onInit = 0;
     AtelSetUpCtrlWork(0);
     AtelChangeCurrentCtrl(0);
     info.initialize = 1;
@@ -510,10 +487,10 @@ void func_00143CD8(int idx, char *work_ptr);
 int AtelGetMyWorkSize(int idx);
 int MsAtelChrInit(int ctrl_id);
 
-void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *work_ptr, void *arg5, int ctrl_id, void (*arg7)(void))
+void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *work_ptr, void *arg5, int ctrl_id, AtelCtrlHook arg7)
 {
     AtelBasicInitInfo info;
-    AtelCtrlWorkLocal *ctrl;
+    EvGameState *ctrl;
     int r_arg3 = (int)arg3;
     char *r_work = work_ptr;
     register int total_actors __asm__("$20") = 0; /* DEBT(REG): accumulate the actor count in s4 across bin queries */
@@ -529,8 +506,8 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *wo
     s32 sub;
 
     ctrl = AtelRequireCtrlWork(ctrl_id, 0, (int)arg5, -1);
-    *(volatile int *)&ctrl->x34 = 0;
-    ctrl->resolveVar3 = func_0014BF70;
+    ((volatile EvGameState *)ctrl)->p34 = 0;
+    ((volatile EvGameState *)ctrl)->resolveVar3 = func_0014BF70;
     total_elines = 0;
     total_bgs = 0;
     for (i = 0; i < count; i++) {
@@ -542,15 +519,15 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *wo
         total_bgs += AtelGetBgNumber(bin);
         total_ns += AtelGetNamespaceNumber(bin);
     }
-    ctrl->x30 = r_arg3;
+    ctrl->vars1 = arg3;
     ctrl->hC = total_actors;
     ctrl->h14 = total_lines;
     ctrl->h16 = total_bgs;
     ctrl->h18 = total_elines;
     ctrl->h10 = total_ns;
-    ctrl->x4C = arg7;
-    ctrl->x1F8 = bins;
-    ctrl->x1FC = arg1;
+    ctrl->onEvent = arg7;
+    ctrl->a1F8 = bins;
+    ctrl->a1FC = arg1;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
 
@@ -609,7 +586,7 @@ void TkCh_Dispose(int v);
 void AtelActorRemove(void)
 {
     int i = 0;
-    int old = AtelChangeCurrentCtrl(0);
+    EvGameState *old = AtelChangeCurrentCtrl(0);
     EvGameState *ctrl;
     int n;
 

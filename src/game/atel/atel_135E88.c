@@ -12,13 +12,13 @@ void func_002DCF48(void *dst, void *src);
 void AtelSetSndCameraPos(void)
 {
     float mat[16];
-    int old;
-    Sys3D8 *ctrl;
+    EvGameState *old;
+    EvGameState *ctrl;
 
     func_001A9EE0(D_0058D1A0);
     D_0058D1E0 = -1;
     old = AtelChangeCurrentCtrl(0);
-    ctrl = (Sys3D8 *)AtelGetCurCtrlWork();
+    ctrl = AtelGetCurCtrlWork();
     if (ctrl->hA != 0xFFFF) {
         ActorState *st;
 

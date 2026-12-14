@@ -589,7 +589,7 @@ void func_0013D9D0(int a, int *p, float f) {
 void func_0013DA08(Actor *a, void *op)
 {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    Sys3D8 *g;
+    EvGameState *g;
 
     st->px = st->x;
     st->py = st->y;
@@ -1414,7 +1414,7 @@ int func_0013F6D8(Actor *a, void *op)
     sx = st->x;
     sz = st->z;
     if (st->h28 == 0xFFFF) {
-        Sys3D8 *g = D_0058E3D8;
+        EvGameState *g = D_0058E3D8;
         prev_x = g->prev[0];
         prev_y = g->prev[1];
         prev_z = g->prev[2];
@@ -1806,7 +1806,7 @@ void func_001402F8(Actor *a, void *op)
     }
 }
 
-void func_00140468(Actor *a, void *op)
+void func_00140468(Actor *a, ActorBind *op)
 {
     ActorState *st;
 
@@ -1822,7 +1822,7 @@ void func_00140468(Actor *a, void *op)
     }
     func_0013DA08(a, op);
     if (a->flags38.raw & 4) {
-        if (D_0058E3D8->flags & 0x3000000) {
+        if (D_0058E3D8->flags.w & 0x3000000) {
             st = AtelGetPosWorkAdrs(a);
             func_0013E850(a);
             st->f34 = st->f20;
@@ -1830,7 +1830,7 @@ void func_00140468(Actor *a, void *op)
     }
 }
 
-void func_00140558(Actor *a, void *op)
+void func_00140558(Actor *a, ActorBind *op)
 {
     u16 id;
 
@@ -2129,19 +2129,19 @@ check_wait:
     dispatch:
     switch (op) {
     case 0x40: {
-        Ent3D8 *e = D_0058E3D8->ent;
+        AtelBreakpoint *e = D_0058E3D8->breakpoints;
         int i;
         a->flags34.w &= ~0x1C00;
         advance = 0;
         running = 0;
         for (i = 0; i < 4; i++, e++) {
             char *pc = func_0013CBF8(a, bind);
-            savedOp = e->bE;
-            if (e->w0 >= 0 && (char *)e->w8 == pc) {
-                if (e->bF != 0 || mode == 1) {
+            savedOp = e->savedOpcode;
+            if (e->key >= 0 && e->address == pc) {
+                if (e->resume != 0 || mode == 1) {
                     int raw;
                     int flg;
-                    e->bF = 0;
+                    e->resume = 0;
                     advance = 1;
                     running = 1;
                     raw = savedOp;
@@ -2151,7 +2151,7 @@ check_wait:
                     op = (u8)op;
                     goto dispatch;
                 } else {
-                    e->bF = 1;
+                    e->resume = 1;
                     ret |= 0x8000;
                     mode = 1;
                     break;

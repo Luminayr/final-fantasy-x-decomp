@@ -44,7 +44,7 @@ int func_00135640(Actor *a, void *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
     EvGameState *g = AtelGetCurCtrlWork();
 
-    g->w210 = (g->w210 & ~8) | (on << 3);
+    g->f210.w = (g->f210.w & ~8) | (on << 3);
     return on;
 }
 
@@ -52,7 +52,7 @@ int func_00135690(Actor *a, void *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
     EvGameState *g = AtelGetCurCtrlWork();
 
-    g->w210 = (g->w210 & ~0x40) | (on << 6);
+    g->f210.w = (g->f210.w & ~0x40) | (on << 6);
     return on;
 }
 
