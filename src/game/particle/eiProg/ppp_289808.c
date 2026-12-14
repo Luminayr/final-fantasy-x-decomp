@@ -1,6 +1,7 @@
 /* tu_309 0x289808-0x28b480: low; ~ppp (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/haze.h"
 #include "vu0.h"
 #include "ffx/w9.h"
 #include "ffx/u4.h"
@@ -466,24 +467,8 @@ void func_0028A388(u8 *base, PppTailArg27 *arg, T6_PrEnt *ctx)
     }
 }
 
-typedef struct {
-    float v00[4];
-    float v10[4];
-    void *p20;
-    u8 *p24;
-    void *p28;
-    s32 w2C;
-    float v30[4];
-    u64 q40;
-    u64 q48;
-    u64 q50;
-    float f58;
-    float f5C;
-} Ppp28B148Ctx;
 
 void func_002DCE08(void *, void *, void *);
-void func_002830A0(void *);
-int func_002832F0(void *);
 void func_002B2A28(void *, u32, int, int);
 void func_002B2AD8(void *, u32, int, int);
 
@@ -523,7 +508,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         Vec4 next;
         Vec4 col;
         Vec4 dcol;
-        Ppp28B148Ctx ctx;
+        KeHazeArg ctx;
         ShapeDrawParams draw;
         u8 padDraw[16];
         float sx;
@@ -568,9 +553,9 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     }
     c = SLOT_WORK(u16, base, ctx, 1);
     w = SLOT_WORK(PppTailWork27, base, ctx, 0);
-    wk.ctx.v10[0] = (s16)c[0] >> 7;
-    wk.ctx.v10[1] = (s16)c[1] >> 7;
-    wk.ctx.v10[2] = (s16)c[2] >> 7;
+    wk.ctx.color[0] = (s16)c[0] >> 7;
+    wk.ctx.color[1] = (s16)c[1] >> 7;
+    wk.ctx.color[2] = (s16)c[2] >> 7;
     al = (s16)c[3] >> 7;
     step = al * (1.0f / 128.0f);
     wk.col.x = (s16)w->v0[0] >> 7;
@@ -582,7 +567,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     wk.cur.y = (s16)q[1] >> 7;
     wk.cur.z = (s16)q[2] >> 7;
     wk.cur.w = ((s16)q[3] >> 7) * step;
-    wk.ctx.v10[3] = al;
+    wk.ctx.color[3] = al;
     n = ev->n - 1;
     seg = n;
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
@@ -599,24 +584,24 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     wk.draw.secondMatrix = 0;
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
-    wk.ctx.p28 = D_006A3A70;
-    wk.ctx.p20 = D_006A3A70;
+    wk.ctx.mtx = D_006A3A70;
+    wk.ctx.tbl = D_006A3A70;
     wk.sx = ev->f28 * mng->pose.scale[0];
     wk.sy = ev->f2C * mng->pose.scale[1];
     dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
-    wk.ctx.v30[0] = wk.ctx.v30[2] = wk.ctx.v30[3] = 0.0f;
-    wk.ctx.v30[1] = -w->f1E0;
+    wk.ctx.offset[0] = wk.ctx.offset[2] = *(float *)&wk.ctx.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
+    wk.ctx.offset[1] = -w->f1E0;
     ent = dbuf + (((dbIdx + ev->b63) & 1) * 0x170 + 0x60);
     fbp = *(u64 *)ent;
     {
         u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
         u64 t1 = (((fbp >> 24) & 0x3F) << 20) | (((fbp >> 16) & 0x3F) << 14);
-        wk.ctx.q40 = (t0 | t1) | (10ULL << 26);
+        wk.ctx.tex0 = (t0 | t1) | (10ULL << 26);
     }
-    wk.ctx.q48 = *(u64 *)(ent + 0x30);
-    wk.ctx.q50 = *(u64 *)(ent + 0x20);
-    func_002DCE08(wk.ctx.v30, w2, wk.ctx.v30);
-    *(s32 *)&wk.ctx.v30[3] = ev->b64;
+    wk.ctx.scissor = *(u64 *)(ent + 0x30);
+    wk.ctx.xyoffset = *(u64 *)(ent + 0x20);
+    func_002DCE08(wk.ctx.offset, w2, wk.ctx.offset);
+    wk.ctx.flags = ev->b64;
     t = ev->fC;
     step = ev->f18;
     dt = (t - ev->f10) / seg;
@@ -673,7 +658,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0] * r);
         VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1] * r);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
-        *(u_long128 *)wk.ctx.v00 = *(u_long128 *)&wk.m1[3];
+        *(u_long128 *)wk.ctx.pos = *(u_long128 *)&wk.m1[3];
         if (ev->b62 != 0) {
             sn = eff_sin_t[seed >> 4];
             cs = eff_sin_t[((seed + 0x4000) >> 4) & 0xFFF];
@@ -686,15 +671,15 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
         wk.draw.packet = D_006A3BCC;
         p = func_002CD590(shape, &wk.draw);
-        wk.ctx.p24 = p + 0x10;
-        wk.ctx.v10[3] = wk.col.w;
+        wk.ctx.out = p + 0x10;
+        wk.ctx.color[3] = wk.col.w;
         D_006A3BCC = p;
-        wk.ctx.f58 = wk.sx * t * r;
-        wk.ctx.f5C = wk.sy * t * r;
+        wk.ctx.width = wk.sx * t * r;
+        wk.ctx.height = wk.sy * t * r;
         func_002830A0(&wk.ctx);
         if (func_002832F0(&wk.ctx) != 0) {
-            func_002B2AD8(D_006A3BCC, (u32)(wk.ctx.p24 - (u8 *)D_006A3BCC) >> 4, wk.ctx.w2C / 0x3000, 0);
-            D_006A3BCC = wk.ctx.p24;
+            func_002B2AD8(D_006A3BCC, (u32)(wk.ctx.out - (u8 *)D_006A3BCC) >> 4, wk.ctx.depth / 0x3000, 0);
+            D_006A3BCC = wk.ctx.out;
         }
     skip:
         if (n == 0) {
@@ -801,7 +786,7 @@ typedef struct {
 
 void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
 {
-    Ppp28B148Ctx sp;
+    KeHazeArg sp;
     s32 dbIdx;
     s32 *slots = ctx->slot;
     u8 *mng = (u8 *)ppvMng;
@@ -824,48 +809,48 @@ void func_0028B148(char *base, Ppp28B148Arg *arg, T6_PrEnt *ctx)
     w1 = SLOT_WORK(s16, base, ctx, 1);
     {
         u8 *m = (u8 *)ppvMng;
-        sp.v10[0] = (float)(w1[0] * *(u16 *)(m + 0x70)) * (1.0f / 524288.0f);
-        sp.v10[1] = (float)(w1[1] * *(u16 *)(m + 0x72)) * (1.0f / 524288.0f);
-        sp.v10[2] = (float)(w1[2] * *(u16 *)(m + 0x74)) * (1.0f / 524288.0f);
-        sp.v10[3] = (float)(w1[3] * *(u16 *)(m + 0x76)) * (1.0f / 524288.0f);
+        sp.color[0] = (float)(w1[0] * *(u16 *)(m + 0x70)) * (1.0f / 524288.0f);
+        sp.color[1] = (float)(w1[1] * *(u16 *)(m + 0x72)) * (1.0f / 524288.0f);
+        sp.color[2] = (float)(w1[2] * *(u16 *)(m + 0x74)) * (1.0f / 524288.0f);
+        sp.color[3] = (float)(w1[3] * *(u16 *)(m + 0x76)) * (1.0f / 524288.0f);
     }
     if (arg->b19 & 2) {
         float *w3 = SLOT_WORK(float, base, ctx, 3);
-        sp.v00[2] = 512.0f;
-        sp.v00[0] = w3[0];
-        sp.v00[1] = w3[1];
-        sp.v00[3] = 1.0f;
-        sp.p28 = D_006A3A70;
+        sp.pos[2] = 512.0f;
+        sp.pos[0] = w3[0];
+        sp.pos[1] = w3[1];
+        sp.pos[3] = 1.0f;
+        sp.mtx = D_006A3A70;
     } else {
-        *(u_long128 *)sp.v00 = *(u_long128 *)(w2 + 0x30);
-        sp.p28 = D_006A3A70;
+        *(u_long128 *)sp.pos = *(u_long128 *)(w2 + 0x30);
+        sp.mtx = D_006A3A70;
     }
-    sp.p20 = D_006A3A70;
-    sp.p24 = (u8 *)D_006A3BCC + 0x10;
-    sp.f58 = arg->f10 * *(float *)(mng + 0x60);
-    sp.f5C = arg->f14 * *(float *)(mng + 0x64);
+    sp.tbl = D_006A3A70;
+    sp.out = (u8 *)D_006A3BCC + 0x10;
+    sp.width = arg->f10 * *(float *)(mng + 0x60);
+    sp.height = arg->f14 * *(float *)(mng + 0x64);
     dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
-    sp.v30[0] = sp.v30[2] = sp.v30[3] = 0.0f;
-    sp.v30[1] = -w0[0];
+    sp.offset[0] = sp.offset[2] = *(float *)&sp.flags = 0.0f; /* DEBT(CAST): Zero the fourth lane as a float before the vector transform overwrites it. */
+    sp.offset[1] = -w0[0];
     ent = dbuf + (((dbIdx + arg->b18) & 1) * 0x170 + 0x60);
     fbp = *(u64 *)ent;
     {
         u64 t0 = ((fbp & 0xFF) << 5) | (10ULL << 30);
         u64 t1 = (((fbp >> 24) & 0x3F) << 20) | (((fbp >> 16) & 0x3F) << 14);
-        sp.q40 = (t0 | t1) | (10ULL << 26);
+        sp.tex0 = (t0 | t1) | (10ULL << 26);
     }
-    sp.q48 = *(u64 *)(ent + 0x30);
-    sp.q50 = *(u64 *)(ent + 0x20);
-    func_002DCE08(sp.v30, w2, sp.v30);
-    *(s32 *)&sp.v30[3] = arg->b19;
+    sp.scissor = *(u64 *)(ent + 0x30);
+    sp.xyoffset = *(u64 *)(ent + 0x20);
+    func_002DCE08(sp.offset, w2, sp.offset);
+    sp.flags = arg->b19;
     func_002830A0(&sp);
     if (func_002832F0(&sp) != 0) {
         if (arg->b19 & 2) {
-            func_002B2A28(D_006A3BCC, (u32)(sp.p24 - (u8 *)D_006A3BCC) >> 4, 4, 0);
+            func_002B2A28(D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, 4, 0);
         } else {
-            func_002B2AD8(D_006A3BCC, (u32)(sp.p24 - (u8 *)D_006A3BCC) >> 4, sp.w2C / 0x3000, 0);
+            func_002B2AD8(D_006A3BCC, (u32)(sp.out - (u8 *)D_006A3BCC) >> 4, sp.depth / 0x3000, 0);
         }
-        D_006A3BCC = sp.p24;
+        D_006A3BCC = sp.out;
     }
 }
 

@@ -1,6 +1,7 @@
 /* tu_306 0x2803c0-0x2856f0: low; ~KeThBP_Update (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/haze.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/r6.h"
@@ -2277,22 +2278,6 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
-typedef struct KeHazeArg {
-    float pos[4];       /* 0x00 */
-    float col[4];       /* 0x10 */
-    void *tbl;          /* 0x20 */
-    u8 *pkt;            /* 0x24 */
-    void *mtx;          /* 0x28 */
-    s32 z;              /* 0x2C */
-    float size[3];      /* 0x30 */
-    s32 flags;          /* 0x3C */
-    u64 tex0;           /* 0x40 */
-    u64 scissor;        /* 0x48 */
-    u64 xyoffset;       /* 0x50 */
-    float f58;
-    float f5C;
-} KeHazeArg;
-
 /* Builds the GS setup packet of the haze sprite in scratch memory and loads it, with the constants of
  * func_002832F0, into VU0 registers. */
 void func_002830A0(KeHazeArg *a)
@@ -2381,24 +2366,14 @@ void func_002830A0(KeHazeArg *a)
 }
 
 
-typedef struct {
-    /* 0x00 */ float pos[4];
-    /* 0x10 */ float col[4];
-    /* 0x20 */ s32 pad20;
-    /* 0x24 */ u8 *out;
-    /* 0x28 */ s32 pad28;
-    /* 0x2C */ s32 depth;
-    /* 0x30 */ s32 pad30[3];
-    /* 0x3C */ s8 flags;
-} Ke2832F0Arg;
 
 /* Tier 1: the VU0 block is one macro per instruction with its branches written as C control flow. */
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for explicit nop padding. */
-int func_002832F0(void *arg)
+int func_002832F0(KeHazeArg *arg)
 {
     s32 pos[4];
     /* DEBT(REG): $a2 (input), $a1/$a0 (results) and $v0 (scratch) are the registers the original VU0 block names */
-    register Ke2832F0Arg *p __asm__("$6") = (Ke2832F0Arg *)arg;
+    register KeHazeArg *p __asm__("$6") = arg; /* DEBT(REG): Retain the haze input in a2 while projecting the sprite. */
     u8 *out = p->out;
     register s32 clip __asm__("$5");
     register s32 rejected __asm__("$4");

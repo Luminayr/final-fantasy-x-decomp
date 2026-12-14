@@ -1,5 +1,6 @@
 /* tu_323 0x2ac750-0x2ae320: low; ~opp (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/haze.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/r7.h"
@@ -289,10 +290,88 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
 }
 
 
-extern u8 _acd_drawoff[] __asm__("owu_chr_drawoff_back");
-void _acd_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
-void _acd_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
-void _acd_op_m_copy(void *a, void *b) __asm__("op_m_copy");
+typedef struct {
+    u8 pad00[4];
+    u16 count;
+    u16 startIndex;
+    u16 limit;
+    u16 otherIndex;
+    u8 pad0C[4];
+    u8 data[0];
+} OppTrailWork;
+
+typedef struct {
+    float scale;
+    float scaleStep;
+    u32 phase;
+    u32 pad0C;
+    union {
+        u32 packed;
+        float channels[4];
+    } color;
+    float colorStep[4];
+} OppTrailDrawState;
+
+/* DEBT(CAST): A byte pointer load keeps the pool spill after the slot lookup. */
+#define TRAIL_SLOT(th) ((ScriptSub *)*(u8 **)((u8 *)(th) + offsetof(ScriptThread, sub)))
+
+/* The two callbacks keep the draw state in different saved registers.
+ * Expand the VU blocks in place to preserve those operands. */
+#define DRAW_TRAIL_SEGMENT(result, w, sub, buffer, th) { \
+    u32 md; \
+    register u8 *dst __asm__("$4"); /* DEBT(REG): Load the draw buffer into a0 before the VU transfer. */ \
+    u32 c; \
+    { \
+        u32 fr = (w)->phase; \
+        u32 dv = (sub)->data.draw.playback.yodare.count; \
+        register u32 *tbl __asm__("$3"); /* DEBT(REG): Load the frame table into v1 before indexing. */ \
+        u32 r; \
+        fr >>= 8; \
+        r = fr % dv; \
+        tbl = (sub)->data.draw.playback.yodare.packets; \
+        md = tbl[r]; \
+    } \
+    __asm__ volatile(""); /* DEBT(ORDER): Select the frame before reloading the draw buffer. */ \
+    dst = (*(u8 *volatile *)&(buffer)); /* DEBT(ORDER): Reload the saved draw pointer at the color transfer. */ \
+    VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md); \
+    VU0_LQC2(30, 0x20, w); \
+    VU0_OP("vftoi0.xyzw $vf29, $vf31"); \
+    VU0_OP("vadd.xyzw $vf28, $vf31, $vf30"); \
+    VU0_QMFC2_NI(c, 29); \
+    MMI_OP2Z("ppach", c, c); \
+    MMI_OP2Z("ppacb", c, c); \
+    MIPS_ASM_SW(c, 4, dst); \
+    VU0_SQC2(28, 0x10, w); \
+    (result) = func_002CD590((void *)md, (ShapeDrawParams *)(th)); \
+}
+
+#define INIT_TRAIL_COLOR(w, start, end, count, first) { \
+    u32 firstColor; \
+    register u32 lastColor __asm__("$3"); /* DEBT(REG): Expand the second packed color in v1. */ \
+    firstColor = (start)->data.draw.color.word; \
+    lastColor = (end)->data.draw.color.word; \
+    (w)->color.packed = firstColor; \
+    MMI_OP2Z("pextlb", firstColor, firstColor); \
+    MMI_OP2Z("pextlh", firstColor, firstColor); \
+    MMI_OP2Z("pextlb", lastColor, lastColor); \
+    MMI_OP2Z("pextlh", lastColor, lastColor); \
+    VU0_QMTC2_NI(29, count); \
+    VU0_QMTC2_NI(30, lastColor); \
+    VU0_QMTC2_NI(31, firstColor); \
+    VU0_OP("vitof0.xyzw $vf29, $vf29"); \
+    VU0_OP("vitof0.xyzw $vf30, $vf30"); \
+    VU0_OP("vitof0.xyzw $vf31, $vf31"); \
+    VU0_OP("vdiv Q, $vf0w, $vf29x"); \
+    VU0_OP("vsub.xyzw $vf28, $vf30, $vf31"); \
+    VU0_QMTC2_NI(27, first); \
+    VU0_OP("vitof0.xyzw $vf27, $vf27"); \
+    VU0_OP("vwaitq"); \
+    VU0_OP("vmulq.xyzw $vf28, $vf28, Q"); \
+    VU0_SQC2(28, 0x20, w); \
+    VU0_OP("vmulx.xyzw $vf28, $vf28, $vf27x"); \
+    VU0_OP("vadd.xyzw $vf31, $vf31, $vf28"); \
+    VU0_SQC2(31, 0x10, w); \
+}
 
 /* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use.
  * Not volatile: the epilogue sharing of the early returns depends on plain memory accesses. */
@@ -308,11 +387,6 @@ typedef struct {
 } AcdSpill;
 /* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
 #define ACD_MEM() __asm__ volatile("" : : : "memory")
-/* DEBT(FAKE): one union type for the type-punned accesses the original does not disambiguate */
-typedef union {
-    s16 h;
-    u8 *p;
-} AcdAny;
 /* DEBT(FAKE): volatile read of a spill slot (reload at this use) */
 #define ACD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
@@ -327,73 +401,71 @@ typedef union {
 #define ACD_REORDER() __asm__ volatile(".set reorder")
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for assembler delay-slot control, explicit nop padding. */
-void func_002ACD20(u8 *th_, u8 *b_)
+void func_002ACD20(ScriptThread *th_, OpusPool *b_)
 {
     AcdSpill sp;
-    /* DEBT(REG): long-lived values pinned to the registers of the original */
-    register u8 *th __asm__("$17") = th_;
-    u8 *sub;
-    u8 *res;
-    register u8 *w __asm__("$19");
-    register s32 n0 __asm__("$16");
-    register u8 *m100 __asm__("$16");
-    register u8 *m2C0 __asm__("$18");
-    register u32 idx __asm__("$21");
+    register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread in s1 across matrix and draw calls. */
+    ScriptSub *sub;
+    OppTrailWork *res;
+    register OppTrailDrawState *w __asm__("$19"); /* DEBT(REG): Keep the scale and color state in s3 throughout the loop. */
+    register s32 n0 __asm__("$16"); /* DEBT(REG): Keep the initial sample count in s0 before matrix setup. */
+    register u8 *m100 __asm__("$16"); /* DEBT(REG): Reuse s0 for the segment matrix. */
+    register u8 *m2C0 __asm__("$18"); /* DEBT(REG): Hold the projection matrix in s2 across calls. */
+    register u32 idx __asm__("$21"); /* DEBT(REG): Keep the ring index in s5 across draws. */
     s32 s7;
     u8 *pkt; /* not pinned: $30 (frame pointer) liveness is not tracked for explicit register variables */
     float t;
     float dt;
-    u8 *other;
-    register s32 a2 __asm__("$6");
-    register s32 a1 __asm__("$5");
+    ScriptSub *other;
+    register s32 a2 __asm__("$6"); /* DEBT(REG): Retain the sample count in a2 for VU interpolation. */
+    register s32 a1 __asm__("$5"); /* DEBT(REG): Pass the starting sample through a1 to VU0. */
     float f3;
     u32 cnt;
     u8 *rv;
 
-    sub = *(u8 **)(th + 0x220);
-    sp.b = b_;
+    sub = TRAIL_SLOT(th);
+    sp.b = (u8 *)b_;
     {
-        register u32 m __asm__("$5") = sub[0xB3];
-        register u32 ix __asm__("$3") = sub[0x18];
-        register u8 *tb __asm__("$4");
+        register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the visibility mask after spilling the pool. */
+        register u32 ix __asm__("$3") = sub->b18; /* DEBT(REG): Use v1 for the visibility table index. */
+        register u8 *tb __asm__("$4"); /* DEBT(REG): Form the visibility table address in a0. */
         MIPS_LUI_HI(tb, owu_chr_drawoff_back);
         MIPS_ADDIU_LO(tb, tb, owu_chr_drawoff_back);
         if (*(u8 *)(ix + (u32)tb) & m) {
             return;
         }
     }
-    res = *(u8 **)(sub + 0xBC);
+    res = sub->pBC;
     {
         u32 k;
-        register u8 *bb __asm__("$4");
-        register u8 *bs __asm__("$5");
-        u8 *o;
+        register u8 *bb __asm__("$4"); /* DEBT(REG): Reload the pool before accessing its slots or packet cursor. */
+        register u8 *bs __asm__("$5"); /* DEBT(REG): Pass the ring base through a1 before spilling it. */
+        ScriptSub *o;
         u32 h;
         k = 0x70000000;
         sp.k = k;
         ACD_MEM();
         bb = sp.b;
-        bs = res + 0x10;
+        bs = res->data;
         k |= 0x3F00;
-        o = *(u8 **)(bb + 0x20);
+        o = ((OpusPool *)bb)->slots.subs;
         sp.base = bs;
         sp.k = k;
-        h = *(u16 *)(res + 0xA);
+        h = res->otherIndex;
         ACD_SEQ();
-        cnt = *(u16 *)(res + 8);
+        cnt = res->limit;
         ACD_SEQ();
-        h <<= 8;
         other = o + h;
     }
     if (cnt == 0) {
         return;
     }
-    f3 = *(float *)(sub + 0x30);
+    f3 = sub->v30[0];
     a2 = (s32)f3;
     if (a2 <= 0) {
         return;
     }
-    a1 = (s32)*(float *)(sub + 0x4C);
+    a1 = (s32)sub->f4C;
     {
         s32 nv = a2 - a1;
         sp.n = nv;
@@ -404,36 +476,36 @@ void func_002ACD20(u8 *th_, u8 *b_)
     }
     {
         u32 x;
-        register u32 dv __asm__("$3");
+        register u32 dv __asm__("$3"); /* DEBT(REG): Use v1 as the divisor for the initial ring lookup. */
         float s;
         float k;
-        register float zero __asm__("$f4");
-        register float f2 __asm__("$f2");
-        register u32 r __asm__("$4");
-        register u8 *bp __asm__("$4");
-        register u8 *p __asm__("$3");
+        register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
+        register float f2 __asm__("$f2"); /* DEBT(REG): Retain the scalar input in f2 during conversion and comparison. */
+        register u32 r __asm__("$4"); /* DEBT(REG): Hold the remainder until the point offset is formed. */
+        register u8 *bp __asm__("$4"); /* DEBT(REG): Reuse a0 for the ring base after the division. */
+        register u8 *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
         float f1;
         float fa;
-        register float f0 __asm__("$f0");
+        register float f0 __asm__("$f0"); /* DEBT(REG): Keep the starting scale in f0 for interpolation. */
         u32 e4;
 
-        x = *(u16 *)(res + 6);
-        w = th + 0x140;
-        dv = *(u16 *)(res + 4);
+        x = res->startIndex;
+        w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
+        dv = res->count;
         x -= cnt;
-        s = *(float *)(sub + 0x34);
+        s = sub->v30[1];
         x += 1;
         k = 0.00390625f;
         x &= 0xFFFF;
         r = x % dv;
-        __asm__("" : "+r"(r)); /* DEBT(REG): non-volatile empty asm, keeps the value in its pinned register */
+        __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
         dt = s * k;
         zero = 0.0f;
         t = dt * f3;
         x = r << 4;
         __asm__("lw %0, %1" : "=r"(bp) : "m"(sp.base)); /* DEBT(FAKE): reload of the spilled base pointer */
         p = bp + x;
-        __asm__("" : "+r"(p));
+        __asm__("" : "+r"(p)); /* DEBT(ORDER): Compute the point address before loading its distance. */
         f2 = *(float *)(p + 0xC);
         if (zero < dt) {
             if (f2 < t) {
@@ -442,96 +514,71 @@ void func_002ACD20(u8 *th_, u8 *b_)
         } else {
             dt = zero;
         }
-        f1 = *(float *)(other + 0x3C);
+        f1 = other->f3C;
         fa = (float)a1;
-        f0 = *(float *)(sub + 0x3C);
-        e4 = *(u32 *)(sub + 0xE4);
+        f0 = sub->f3C;
+        e4 = sub->data.draw.playback.yodare.phase;
         f1 -= f0;
-        *(u32 *)(w + 8) = e4;
+        w->phase = e4;
         f1 /= f3;
-        *(float *)(w + 4) = f1;
+        w->scaleStep = f1;
         f1 *= fa;
-        f0 = *(float *)(other + 0x3C);
+        f0 = other->f3C;
         f0 -= f1;
-        *(float *)(w + 0) = f0;
+        w->scale = f0;
     }
     {
-        u32 c0;
-        register u32 c1 __asm__("$3");
-        ACD_SEQ();
-        c0 = *(u32 *)(other + 0xC8);
-        c1 = *(u32 *)(sub + 0xC8);
-        *(u32 *)(w + 0x10) = c0;
-        MMI_OP2Z("pextlb", c0, c0);
-        MMI_OP2Z("pextlh", c0, c0);
-        MMI_OP2Z("pextlb", c1, c1);
-        MMI_OP2Z("pextlh", c1, c1);
-        VU0_QMTC2_NI(29, a2);
-        VU0_QMTC2_NI(30, c1);
-        VU0_QMTC2_NI(31, c0);
-        VU0_OP("vitof0.xyzw $vf29, $vf29");
-        VU0_OP("vitof0.xyzw $vf30, $vf30");
-        VU0_OP("vitof0.xyzw $vf31, $vf31");
-        VU0_OP("vdiv Q, $vf0w, $vf29x");
-        VU0_OP("vsub.xyzw $vf28, $vf30, $vf31");
-        VU0_QMTC2_NI(27, a1);
-        VU0_OP("vitof0.xyzw $vf27, $vf27");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyzw $vf28, $vf28, Q");
-        VU0_SQC2(28, 0x20, w);
-        VU0_OP("vmulx.xyzw $vf28, $vf28, $vf27x");
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf28");
-        VU0_SQC2(31, 0x10, w);
+        INIT_TRAIL_COLOR(w, other, sub, a2, a1);
     }
-    sp.dst = th;
+    sp.dst = (u8 *)th;
     t = 0.0f;
     {
         void *l;
         u32 c80;
         u8 *m80;
-        register u32 c4 __asm__("$2");
-        register u8 *bb __asm__("$5");
-        l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        register u32 c4 __asm__("$2"); /* DEBT(REG): Carry the packed draw parameters in v0 until the matrix store. */
+        register u8 *bb __asm__("$5"); /* DEBT(REG): Reload the pool before accessing its slots or packet cursor. */
+        l = opus_local_get(th, sub);
         sp.l = l;
         {
-            u8 *m40 = th + 0x40;
-            __asm__ volatile("" : "+r"(m40));
+            u8 *m40 = (u8 *)th->m40;
+            __asm__ volatile("" : "+r"(m40)); /* DEBT(ORDER): Prepare the matrix destination before the copy. */
             sp.i = 0;
             ACD_SEQ();
             sp.j = 0;
-            _acd_op_m_copy(m40, l);
+            op_m_copy(m40, l);
         }
-        *(u32 *)(th + 8) = 0;
+        th->result.words[2] = 0;
         ACD_SEQ();
         c80 = 0x80;
-        *(u16 *)(th + 2) = c80;
+        ((ShapeDrawParams *)th)->flags = c80;
         ACD_SEQ();
-        m80 = th + 0x80;
-        c4 = *(u32 *)(sub + 0xC4);
+        m80 = (u8 *)th->m80;
+        c4 = sub->data.draw.params.word;
         ACD_SEQ();
-        th[0x18] = 0;
-        *(u8 **)(th + 0x10) = m80;
-        *(u32 *)(th + 0xC) = c4;
-        idx = *(u16 *)(res + 6);
+        ((ShapeDrawParams *)th)->field18 = 0;
+        *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
+        *(u32 *)((u8 *)th + offsetof(ShapeDrawParams, params[2])) = c4;
+        idx = res->startIndex;
         bb = ACD_V(u8 *, sp.b);
         pkt = ((OpusPool *)bb)->packetCursor;
     }
     if (n0 > 0) {
         u32 d;
-        register u32 a0 __asm__("$4");
+        register u32 a0 __asm__("$4"); /* DEBT(REG): Use a0 for the masked ring index. */
         u8 *base;
         u8 *q;
 
-        d = *(u16 *)(res + 4);
+        d = res->count;
         s7 = idx - 1;
         goto top;
     next:
-        d = *(u16 *)(res + 4);
+        d = res->count;
         goto top;
     skip:
         s7 = a0 - 1;
     top:
-        __asm__ volatile("" : "+r"(s7));
+        __asm__ volatile("" : "+r"(s7)); /* DEBT(ORDER): Materialize the previous index before masking it. */
         a0 = s7 & 0xFFFF;
         {
             u32 r = a0 % d;
@@ -540,15 +587,15 @@ void func_002ACD20(u8 *th_, u8 *b_)
             q = base + r;
         }
         {
-            register float fq __asm__("$f2") = *(float *)(q + 0xC);
+            register float fq __asm__("$f2") = *(float *)(q + 0xC); /* DEBT(REG): Use f2 for the point distance in the VU interpolation block. */
             if (!(t <= fq)) {
                 goto other_path;
             }
         }
         {
-            register u32 r __asm__("$2") = idx % d;
+            register u32 r __asm__("$2") = idx % d; /* DEBT(REG): Hold the remainder until the point offset is formed. */
             u32 kk = ACD_V(u32, sp.k);
-            register u8 *p __asm__("$3");
+            register u8 *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
             long z;
             r <<= 4;
             p = base + r;
@@ -581,96 +628,68 @@ void func_002ACD20(u8 *th_, u8 *b_)
             VU0_SQC2(26, 0xF0, th);
             MIPS_NOP();
         }
-        m100 = th + 0x100;
-        m2C0 = th + 0x2C0;
-        op_unit_m_scale(m100, *(float *)w * 0.000244140625f);
-        _acd_func_002B5880(th + 0x130, ACD_V(void *, sp.l), th + 0xF0);
+        m100 = th->scratch.bytes;
+        m2C0 = (u8 *)th->m2C0;
+        op_unit_m_scale(m100, w->scale * 0.000244140625f);
+        func_002B5880((Vec4 *)th->scratch.matrix[3], ACD_V(void *, sp.l), (Vec4 *)th->mC0[3]);
         {
-            u8 *m80a = th;
+            u8 *m80a = (u8 *)th;
             m80a += 0x80;
-            _acd_func_002B56D8(m80a, m2C0, m100);
+            func_002B56D8(m80a, m2C0, m100);
         }
         {
-            register u8 *a0m __asm__("$4") = m100;
-            if (((AcdAny *)(sub + 0xC6))->h != 0) {
-                register float k16 __asm__("$f0");
-                register float cv __asm__("$f2");
-                __asm__ volatile("" : "+r"(a0m));
-                ((AcdAny *)(th + 0x1C))->p = m100;
+            register u8 *a0m __asm__("$4") = m100; /* DEBT(REG): Prepare the matrix destination in a0 before the adjustment test. */
+            if (sub->data.draw.params.half[1] != 0) {
+                register float k16 __asm__("$f0"); /* DEBT(REG): Place the translation conversion factor in f0. */
+                register float cv __asm__("$f2"); /* DEBT(REG): Convert the translation adjustment in f2. */
+                __asm__ volatile("" : "+r"(a0m)); /* DEBT(ORDER): Prepare the destination before loading the translation. */
+                ((ShapeDrawParams *)th)->secondMatrix = m100;
                 {
-                    register u8 *a1m __asm__("$5");
+                    register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
                     u8 *a2m;
                     s32 h;
                     float f1v;
                     k16 = 0.0625f;
-                    __asm__ volatile("" : "+f"(k16));
+                    __asm__ volatile("" : "+f"(k16)); /* DEBT(ORDER): Load the scale factor before converting the translation. */
                     a1m = m2C0;
                     ACD_SEQ();
-                    h = ((AcdAny *)(sub + 0xC6))->h;
+                    h = sub->data.draw.params.half[1];
                     a2m = a0m;
-                    f1v = *(float *)(th + 0x138);
+                    f1v = th->scratch.matrix[3][2];
                     cv = (float)h;
-                    *(float *)(th + 0x138) = f1v + cv * k16;
-                    _acd_func_002B56D8(a0m, a1m, a2m);
+                    th->scratch.matrix[3][2] = f1v + cv * k16;
+                    func_002B56D8(a0m, a1m, a2m);
                 }
             } else {
-                *(u8 **)(th + 0x1C) = 0;
+                ((ShapeDrawParams *)th)->secondMatrix = 0;
             }
         }
-        *(u8 **)(th + 0x14) = pkt;
-        ACD_SEQ();
+        ((ShapeDrawParams *)th)->packet = pkt;
         {
-            u32 md;
-            register u8 *dst __asm__("$4");
-            u32 c;
-            {
-                u32 fr = *(u32 *)(w + 8);
-                u32 dv = *(u16 *)(sub + 0xE8);
-                register u32 *tbl __asm__("$3");
-                u32 r;
-                fr >>= 8;
-                r = fr % dv;
-                tbl = *(u32 **)(sub + 0xE0);
-                md = *(u32 *)((r << 2) + (u32)tbl);
-            }
-            ACD_SEQ();
-            dst = ACD_V(u8 *, sp.dst);
-            VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md);
-            VU0_LQC2(30, 0x20, w);
-            VU0_OP("vftoi0.xyzw $vf29, $vf31");
-            VU0_OP("vadd.xyzw $vf28, $vf31, $vf30");
-            VU0_QMFC2_NI(c, 29);
-            MMI_OP2Z("ppach", c, c);
-            MMI_OP2Z("ppacb", c, c);
-            MIPS_ASM_SW(c, 4, dst);
-            VU0_SQC2(28, 0x10, w);
-            {
-                u32 a0p = md;
-                rv = func_002CD590((void *)a0p, (ShapeDrawParams *)th);
-            }
+            DRAW_TRAIL_SEGMENT(rv, w, sub, sp.dst, th);
         }
         t += dt;
         {
-            register s32 i __asm__("$5");
-            register s32 nn __asm__("$6");
-            register float f2 __asm__("$f2");
+            register s32 i __asm__("$5"); /* DEBT(REG): Update the segment index in a1 before the loop test. */
+            register s32 nn __asm__("$6"); /* DEBT(REG): Reload the iteration limit in a2. */
+            register float f2 __asm__("$f2"); /* DEBT(REG): Retain the scalar input in f2 during conversion and comparison. */
             float f0;
-            register float f1 __asm__("$f1");
-            register float f3t __asm__("$f3");
+            register float f1 __asm__("$f1"); /* DEBT(REG): Use f1 for the scale decrement. */
+            register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
             s32 sh;
             u32 e;
-            register s32 lt __asm__("$4");
+            register s32 lt __asm__("$4"); /* DEBT(REG): Retain the loop test in a0 while updating the state. */
             i = ACD_V(s32, sp.i);
             pkt = rv;
             i += 1;
             sp.i = i;
             ACD_SEQ();
-            f2 = *(float *)(sub + 0x38);
-            f0 = *(float *)(w + 0);
+            f2 = sub->v30[2];
+            f0 = w->scale;
             MIPS_CVT_W_S(f3t, f2);
             MIPS_MFC1(sh, f3t);
-            f1 = *(float *)(w + 4);
-            e = *(u32 *)(w + 8);
+            f1 = w->scaleStep;
+            e = w->phase;
             f0 -= f1;
             ACD_SEQ();
             nn = ACD_V(s32, sp.n);
@@ -678,8 +697,8 @@ void func_002ACD20(u8 *th_, u8 *b_)
             e -= sh;
             lt = i < nn;
             ACD_SEQ();
-            *(u32 *)(w + 8) = e;
-            *(float *)(w + 0) = f0;
+            w->phase = e;
+            w->scale = f0;
             if (lt) {
                 goto next;
             }
@@ -687,12 +706,12 @@ void func_002ACD20(u8 *th_, u8 *b_)
         goto done;
     other_path:
         {
-            register u32 j __asm__("$2") = sp.j;
+            register u32 j __asm__("$2") = sp.j; /* DEBT(REG): Increment the scan index in v0. */
             u32 j1;
-            register u32 lim __asm__("$2");
+            register u32 lim __asm__("$2"); /* DEBT(REG): Reuse v0 for the scan limit. */
             idx = a0;
             j1 = j + 1;
-            lim = *(u16 *)(res + 8);
+            lim = res->limit;
             ACD_SEQ();
             j1 &= 0xFFFF;
             sp.j = j1;
@@ -703,39 +722,17 @@ void func_002ACD20(u8 *th_, u8 *b_)
     }
 done:
     {
-        register s32 f __asm__("$2") = *(u16 *)(sub + 0xC0) & 0x4000;
-        *(u16 *)(sub + 0xC0) = f;
+        register s32 f __asm__("$2") = sub->data.draw.flags & 0x4000; /* DEBT(REG): Keep the retained flag in v0 for the phase update test. */
+        sub->data.draw.flags = f;
         if (f == 0) {
-            *(u32 *)(sub + 0xE4) += 0x200;
+            sub->data.draw.playback.yodare.phase += 0x200;
         }
     }
     {
-        register u8 *bb __asm__("$3") = ACD_V(u8 *, sp.b);
+        register u8 *bb __asm__("$3") = ACD_V(u8 *, sp.b); /* DEBT(REG): Reload the pool before accessing its slots or packet cursor. */
         ((OpusPool *)bb)->packetCursor = pkt;
     }
 }
-
-
-typedef struct {
-    u8 pad00[4];
-    u16 count;
-    u16 startIndex;
-    u16 limit;
-    u8 pad0A[6];
-    u8 data[0];
-} YodWork;
-
-typedef struct {
-    float scale;
-    float scaleStep;
-    u32 phase;
-    u32 pad0C;
-    union {
-        u32 packed;
-        float channels[4];
-    } color;
-    float colorStep[4];
-} YodDrawState;
 
 
 typedef struct {
@@ -768,13 +765,13 @@ typedef struct {
 void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
 {
     YodSpill sp;
-    register u8 *th __asm__("$17") = (u8 *)th_; /* DEBT(REG): Keep the thread base in s1 across calls. */
+    register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread base in s1 across calls. */
     ScriptSub *sub;
-    YodWork *res;
+    OppTrailWork *res;
     u8 *s3;
     u8 *base;
     u8 *m100;
-    register YodDrawState *w __asm__("$18"); /* DEBT(REG): Keep the per-segment draw state in s2 across matrix calls. */
+    register OppTrailDrawState *w __asm__("$18"); /* DEBT(REG): Keep the per-segment draw state in s2 across matrix calls. */
     register s32 n0 __asm__("$20"); /* DEBT(REG): Keep the initial segment count in s4. */
     register u8 *m2C0 __asm__("$20"); /* DEBT(REG): Reuse s4 for the projection matrix. */
     u32 idx;
@@ -789,8 +786,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     u8 *rv;
     float big;
 
-    /* DEBT(CAST): The byte pointer load keeps the pool spill after the slot lookup. */
-    sub = (ScriptSub *)*(u8 **)(th + offsetof(ScriptThread, sub));
+    sub = TRAIL_SLOT(th);
     sp.b = (u8 *)b_;
     {
         register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the mask after spilling the pool. */
@@ -834,7 +830,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         float f2;
         float f0;
         float f12;
-        m40 = th + 0x40;
+        m40 = (u8 *)th->m40;
         sp.m40 = m40;
         YOD_SEQ();
         a0 = m40;
@@ -859,7 +855,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         dt = f0 * f2;
         func_002B5978((float *)a0, (Vec4 *)o40, f12);
     }
-    *(u32 *)(th + 0x50) = 0;
+    *(u32 *)&th->m40[1][0] = 0;
     YOD_SEQ();
     a2 = res->count;
     {
@@ -880,7 +876,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         if (lim <= y) {
             *(float *)(s3 + 4) = lim;
             YOD_SEQ();
-            *(u32 *)(th + 0x50) += 1;
+            *(u32 *)&th->m40[1][0] += 1;
             YOD_SEQ();
             a2 = res->count;
         }
@@ -989,7 +985,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             __asm__ volatile("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
             s3 = base + x;
             f0 = o->v30[1];
-            w = (YodDrawState *)(((ScriptThread *)th)->scratch.bytes + 0x40);
+            w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
             zero = 0.0f;
             __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
             f0 /= f3;
@@ -1017,35 +1013,11 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             f0 -= f1;
             w->scale = f0;
             {
-                u32 q0;
-                register u32 q1 __asm__("$3"); /* DEBT(REG): Expand the second packed color in v1. */
-                q0 = sub->data.draw.color.word;
-                q1 = o2->data.draw.color.word;
-                w->color.packed = q0;
-                MMI_OP2Z("pextlb", q0, q0);
-                MMI_OP2Z("pextlh", q0, q0);
-                MMI_OP2Z("pextlb", q1, q1);
-                MMI_OP2Z("pextlh", q1, q1);
-                VU0_QMTC2_NI(29, c1);
-                VU0_QMTC2_NI(30, q1);
-                VU0_QMTC2_NI(31, q0);
-                VU0_OP("vitof0.xyzw $vf29, $vf29");
-                VU0_OP("vitof0.xyzw $vf30, $vf30");
-                VU0_OP("vitof0.xyzw $vf31, $vf31");
-                VU0_OP("vdiv Q, $vf0w, $vf29x");
-                VU0_OP("vsub.xyzw $vf28, $vf30, $vf31");
-                VU0_QMTC2_NI(27, c0);
-                VU0_OP("vitof0.xyzw $vf27, $vf27");
-                VU0_OP("vwaitq");
-                VU0_OP("vmulq.xyzw $vf28, $vf28, Q");
-                VU0_SQC2(28, 0x20, w);
-                VU0_OP("vmulx.xyzw $vf28, $vf28, $vf27x");
-                VU0_OP("vadd.xyzw $vf31, $vf31, $vf28");
-                VU0_SQC2(31, 0x10, w);
+                INIT_TRAIL_COLOR(w, sub, o2, c1, c0);
             }
         }
     }
-    sp.dst = th;
+    sp.dst = (u8 *)th;
     t = 0.0f;
     {
         void *l;
@@ -1055,7 +1027,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         register u32 x __asm__("$2"); /* DEBT(REG): Form the point offset in v0. */
         register OpusPool *bb __asm__("$2"); /* DEBT(REG): Reload the pool into the cursor access register. */
         register u8 *pk __asm__("$2"); /* DEBT(REG): Hold the packet cursor for the pool transfer. */
-        l = opus_local_get((ScriptThread *)th, sub);
+        l = opus_local_get(th, sub);
         i = 0;
         sp.l = l;
         YOD_SEQ();
@@ -1065,16 +1037,16 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             op_m_copy(m40, l);
         }
         c80 = 0x80;
-        th[0x18] = 0;
-        *(u16 *)(th + 2) = c80;
-        m80 = th + 0x80;
+        ((ShapeDrawParams *)th)->field18 = 0;
+        ((ShapeDrawParams *)th)->flags = c80;
+        m80 = (u8 *)th->m80;
         __asm__ volatile("" : "+r"(m80)); /* DEBT(ORDER): Set the matrix address before the next draw setup. */
-        *(u8 **)(th + 0x10) = m80;
+        *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
         YOD_SEQ();
         c4 = res->count;
-        *(u32 *)(th + 8) = 0;
+        th->result.words[2] = 0;
         a2 = c4 & 0xFFFF;
-        *(u32 *)(th + 0xC) = 0;
+        th->result.words[3] = 0;
         x = a2 << 4;
         c4 -= 1;
         s3 = base + x;
@@ -1156,12 +1128,12 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 VU0_SQC2(26, 0xF0, th);
                 MIPS_NOP();
             }
-            m100 = th + 0x100;
-            m2C0 = th + 0x2C0;
+            m100 = th->scratch.bytes;
+            m2C0 = (u8 *)th->m2C0;
             op_unit_m_scale(m100, w->scale * 0.000244140625f);
-            func_002B5880((Vec4 *)(th + 0x130), YOD_V(void *, sp.l), (Vec4 *)(th + 0xF0));
+            func_002B5880((Vec4 *)th->scratch.matrix[3], YOD_V(void *, sp.l), (Vec4 *)th->mC0[3]);
             {
-                u8 *m80a = th;
+                u8 *m80a = (u8 *)th;
                 m80a += 0x80;
                 func_002B56D8(m80a, m2C0, m100);
             }
@@ -1183,46 +1155,19 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                     h = sub->data.draw.params.half[1];
                     a2m = a0m;
                     __asm__ volatile("" : "+r"(a2m)); /* DEBT(ORDER): Prepare the source before reading the translation. */
-                    f1v = *(float *)(th + 0x138);
+                    f1v = th->scratch.matrix[3][2];
                     __asm__ volatile("" : "+f"(f1v)); /* DEBT(ORDER): Read the translation before converting the depth adjustment. */
                     cv = (float)h;
-                    *(float *)(th + 0x138) = f1v + cv * k16;
+                    th->scratch.matrix[3][2] = f1v + cv * k16;
                     func_002B56D8(a0m, a1m, a2m);
                 } else {
-                    *(u8 **)(th + 0x1C) = 0;
+                    ((ShapeDrawParams *)th)->secondMatrix = 0;
                 }
             }
-            *(u8 **)(th + 0x14) = sp.pkt;
+            ((ShapeDrawParams *)th)->packet = sp.pkt;
             YOD_SEQ();
             {
-                u32 md;
-                register u8 *dst __asm__("$4"); /* DEBT(REG): Prepare the draw parameters in a0 before the VU color transfer. */
-                u32 c;
-                {
-                    u32 fr = w->phase;
-                    u32 dv = sub->data.draw.playback.yodare.count;
-                    register u32 *tbl __asm__("$3"); /* DEBT(REG): Load the frame table into v1 before indexing. */
-                    u32 r;
-                    fr >>= 8;
-                    r = fr % dv;
-                    tbl = sub->data.draw.playback.yodare.packets;
-                    md = tbl[r];
-                }
-                YOD_SEQ();
-                dst = YOD_V(u8 *, sp.dst);
-                VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md);
-                VU0_LQC2(30, 0x20, w);
-                VU0_OP("vftoi0.xyzw $vf29, $vf31");
-                VU0_OP("vadd.xyzw $vf28, $vf31, $vf30");
-                VU0_QMFC2_NI(c, 29);
-                MMI_OP2Z("ppach", c, c);
-                MMI_OP2Z("ppacb", c, c);
-                MIPS_ASM_SW(c, 4, dst);
-                VU0_SQC2(28, 0x10, w);
-                {
-                    u32 a0p = md;
-                    rv = func_002CD590((void *)a0p, (ShapeDrawParams *)th);
-                }
+                DRAW_TRAIL_SEGMENT(rv, w, sub, sp.dst, th);
             }
             i += 1;
             {
@@ -1295,9 +1240,9 @@ done:
 
 void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3);
 
-void func_002AD890(ScriptThread *o, void *b)
+void func_002AD890(ScriptThread *o, OpusPool *b)
 {
-    u8 *t = (u8 *)o->sub;
+    ScriptSub *t = o->sub;
     unsigned int limit;
     register int rgba __asm__("$6"); /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
 
@@ -1311,49 +1256,43 @@ void func_002AD890(ScriptThread *o, void *b)
     VU0_QMFC2_NI(rgba, 31);
     __asm__ volatile("ppach %0, $0, %0" : "+r"(rgba));
     __asm__ volatile("ppacb %0, $0, %0" : "+r"(rgba));
-    ((OpusPool *)b)->packetCursor = func_002B2F30(((OpusPool *)b)->packetCursor, rgba, t[0xA8], t[0xA9]);
+    b->packetCursor = func_002B2F30(b->packetCursor, rgba, t->a8.ub[0], t->a8.ub[1]);
 }
 
-extern u8 _dtt_drawoff[] __asm__("owu_chr_drawoff_back");
-void _dtt_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
-void _dtt_op_unit_m(void *m) __asm__("op_unit_m");
-void _dtt_func_002B52C0(void *a, void *b, void *c) __asm__("func_002B52C0");
-void _dtt_func_002830A0(void *a) __asm__("func_002830A0");
-int _dtt_func_002832F0(void *a) __asm__("func_002832F0");
-void _dtt_func_002B2AD8(void *p, s32 n, s32 a, s32 b) __asm__("func_002B2AD8");
+void op_unit_m(float *m);
+void func_002B2AD8(OpChain10 *pkt, int qwc, int prio, int unused);
 
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
 #define DTT_SEQ() __asm__ volatile("")
 
-void opp_dtt(u8 *th, u8 *b)
+void opp_dtt(ScriptThread *th, OpusPool *b)
 {
-    u8 *sub = *(u8 **)(th + 0x220);
+    ScriptSub *sub = th->sub;
     u16 *tp;
     GsEnvPacket *g;
-    u8 *w;
-    u8 *m80;
-    u8 *m40;
+    KeHazeArg *w;
+    Vec4 *m80;
+    Vec4 *m40;
     u8 *pkt;
     float one;
     float k;
     float fx, fy;
     s32 fl;
-    register u32 c __asm__("$2");
+    register u32 c __asm__("$2"); /* DEBT(REG): Expand packed color in v0 before the VU transfer. */
     u_long128 q;
 
-    if (_dtt_drawoff[sub[0x18]] & sub[0xB3]) {
+    if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
         return;
     }
-    tp = *(u16 **)(sub + 0xA8);
+    tp = sub->a8.p;
     g = &D_006F2CE0;
-    w = th + 0x100;
+    w = (KeHazeArg *)th->scratch.bytes;
     MMI_SQ_ZERO(0, w);
     one = 1.0f;
     {
-        /* DEBT(REG)/DEBT(ORDER): both operands of the original asm block are prepared before the store */
-        register u8 *dst __asm__("$5") = th + 0x110;
-        register u8 *src __asm__("$4") = sub + 0xC8;
-        *(float *)(w + 0xC) = one;
+        register float *dst __asm__("$5") = w->color; /* DEBT(REG): Prepare the floating-point color destination in a1. */
+        register u32 *src __asm__("$4") = &sub->data.draw.color.word; /* DEBT(REG): Prepare the packed color source in a0. */
+        w->pos[3] = one;
         MIPS_ASM_LW(c, 0, src);
         MMI_OP2Z("pextlb", c, c);
         MMI_OP2Z("pextlh", c, c);
@@ -1362,71 +1301,70 @@ void opp_dtt(u8 *th, u8 *b)
         VU0_SQC2(31, 0, dst);
     }
     k = 0.0625f;
-    m80 = th + 0x80;
+    m80 = (Vec4 *)th->m80;
     op_unit_m_scale(m80, k);
-    *(u_long128 *)(th + 0x40) = *(u_long128 *)(sub + 0x90);
+    *(u_long128 *)th->m40 = *(u_long128 *)sub->pos;
     DTT_SEQ();
     {
-        void *l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
-        m40 = th + 0x40;
-        _dtt_func_002B5880(th + 0xB0, l, m40);
+        void *l = opus_local_get(th, sub);
+        m40 = (Vec4 *)th->m40;
+        func_002B5880((Vec4 *)th->m80[3], l, m40);
     }
-    q = *(u_long128 *)(th + 0xB0);
-    *(float *)(w + 0xC) = one;
-    *(u_long128 *)(th + 0x100) = q;
-    _dtt_op_unit_m(th);
-    _dtt_func_002B52C0(th, th, sub + 0x30);
+    q = *(u_long128 *)th->m80[3];
+    w->pos[3] = one;
+    *(u_long128 *)w->pos = q;
+    op_unit_m(th->result.v00);
+    func_002B52C0(th, th, sub->v30);
     MMI_SQ_ZERO(0x40, th);
-    *(float *)(th + 0x48) = *(float *)(sub + 0x4C) * k;
-    _dtt_func_002B5880(m40, th, m40);
+    th->m40[0][2] = sub->f4C * k;
+    func_002B5880(m40, (Vec4 *)th, m40);
     MMI_SQ_ZERO(0xB0, th);
-    _dtt_func_002B5880(th, m80, m40);
+    func_002B5880((Vec4 *)th, m80, m40);
     {
-        /* DEBT(REG)/DEBT(ORDER): this block follows the original instruction order with pinned temporaries */
         u8 *v0p;
         u64 v0q;
-        register u32 v1 __asm__("$3");
+        register u32 v1 __asm__("$3"); /* DEBT(REG): Reuse v1 for the two dimensions and texture selector. */
         float f0;
-        register float f1 __asm__("$f1");
-        register float f2 __asm__("$f2");
-        register float f3 __asm__("$f3");
-        register float f4 __asm__("$f4");
+        register float f1 __asm__("$f1"); /* DEBT(REG): Scale height in f1 while width remains in f2. */
+        register float f2 __asm__("$f2"); /* DEBT(REG): Retain width in f2 across the height conversion. */
+        register float f3 __asm__("$f3"); /* DEBT(REG): Keep the Z offset in f3 until the flags store. */
+        register float f4 __asm__("$f4"); /* DEBT(REG): Keep the shared fixed-point conversion factor in f4. */
 
-        v0p = th + 0x2C0;
+        v0p = (u8 *)th->m2C0;
         v1 = tp[1];
-        *(u8 **)(w + 0x28) = v0p;
+        w->mtx = v0p;
         DTT_SEQ();
-        *(u8 **)(w + 0x20) = v0p;
+        w->tbl = v0p;
         DTT_SEQ();
         f2 = (float)(s32)v1;
         f4 = 0.00390625f;
-        f0 = *(float *)(th + 0);
+        f0 = th->result.v00[0];
         f2 *= k;
         DTT_SEQ();
         v1 = tp[2];
-        *(float *)(w + 0x30) = f0;
+        w->offset[0] = f0;
         f1 = (float)(s32)v1;
         DTT_SEQ();
         v0q = g->frame.ad.data;
-        f0 = *(float *)(th + 4);
+        f0 = th->result.v00[1];
         v0q &= 0x1FF;
         v1 = tp[0];
-        *(float *)(w + 0x34) = f0;
+        w->offset[1] = f0;
         DTT_SEQ();
         f1 *= k;
         fl = (s32)v0q;
-        __asm__ volatile("" : "+r"(fl));
-        f3 = *(float *)(th + 8);
-        *(u32 *)(w + 0x3C) = 0;
-        *(float *)(w + 0x38) = f3;
-        f0 = *(float *)(sub + 0x3C);
+        __asm__ volatile("" : "+r"(fl)); /* DEBT(ORDER): Mask the framebuffer index before reading the Z offset. */
+        f3 = th->result.v00[2];
+        w->flags = 0;
+        w->offset[2] = f3;
+        f0 = sub->f3C;
         f2 *= f0;
         f2 *= f4;
-        *(float *)(w + 0x58) = f2;
-        f0 = *(float *)(sub + 0x3C);
+        w->width = f2;
+        f0 = sub->f3C;
         f1 *= f0;
         f1 *= f4;
-        *(float *)(w + 0x5C) = f1;
+        w->height = f1;
         if (v1 != 0) {
             if (fl == 0) {
                 fl = 0xD00;
@@ -1443,28 +1381,28 @@ void opp_dtt(u8 *th, u8 *b)
         u64 bits = 0x24020000;
         u64 hi = 0x200000000ULL;
         bits = fl | bits;
-        pkt = ((OpusPool *)b)->packetCursor;
+        pkt = b->packetCursor;
         {
-            u8 *wa = w;
+            KeHazeArg *wa = w;
             u8 *e;
             u64 q50;
             u64 q40;
-            __asm__ volatile("" : "+r"(wa));
+            __asm__ volatile("" : "+r"(wa)); /* DEBT(ORDER): Prepare the haze argument before finishing TEX0. */
             bits |= hi;
             e = pkt + 0x10;
-            *(u64 *)(w + 0x40) = bits;
-            *(u8 **)(w + 0x24) = e;
+            w->tex0 = bits;
+            w->out = e;
             q50 = g->scissor.ad.data;
-            *(u64 *)(w + 0x48) = q50;
+            w->scissor = q50;
             q40 = g->xyoffset.ad.data;
-            *(u64 *)(w + 0x50) = q40;
-            _dtt_func_002830A0(wa);
+            w->xyoffset = q40;
+            func_002830A0(wa);
         }
     }
-    if (_dtt_func_002832F0(w)) {
-        u8 *e = *(u8 **)(w + 0x24);
-        ((OpusPool *)b)->packetCursor = e;
-        _dtt_func_002B2AD8(pkt, (s32)(e - pkt) >> 4, *(s32 *)(w + 0x2C) / 0x3000, 0);
+    if (func_002832F0(w)) {
+        u8 *e = w->out;
+        b->packetCursor = e;
+        func_002B2AD8((OpChain10 *)pkt, (s32)(e - pkt) >> 4, w->depth / 0x3000, 0);
     }
 }
 
