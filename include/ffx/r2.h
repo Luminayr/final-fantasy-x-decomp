@@ -9,8 +9,7 @@
 
 /* ---- r2 area (0x17B178-0x1BA050) ---- */
 
-typedef struct R2Cam30 { u8 pad0[0x30]; float f30; float f34; u8 pad38[8]; float f40, f44, f48, f4C; float f50, f54, f58, f5C; u8 pad60[0xC1 - 0x60]; u8 bC1; u8 padC2[2]; int wC4; } R2Cam30;
-extern R2Cam30 *ms_screen_now;
+extern MsScreen *ms_screen_now;
 
 void func_0018F260(float *m, float x, float y, float z);
 void func_2038588(void);

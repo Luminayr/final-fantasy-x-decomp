@@ -2161,6 +2161,23 @@ typedef struct R2Fade {
     s16 time;
 } R2Fade;
 
+typedef struct {
+    u8 mode;
+    u8 rnd;
+    u16 amp;
+    s16 timer;
+    s16 total;
+    float prev;
+    float fC;
+    float pos;
+    float vel;
+    float acc;
+    float f1C;
+    u8 steps;
+    u8 decay;
+    s16 h22;
+} MsShakeParam;
+
 typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A9918/MsCameraGetPosNow */
     u8 b0;
     s8 b1;
@@ -2181,10 +2198,14 @@ typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A
     float v80[3];
     float *origin;
     float v90[3];
-    u8 pad9C[0xC0 - 0x9C];
+    u8 pad9C[4];
+    float shakePhase[3];
+    u8 padAC[4];
+    float shakeStep[3];
+    u8 padBC[4];
     R2Area area[4];
     R2Fade fade[3];
-    struct { u8 on; u8 pad1[0x23]; } e5B0[3]; /* DEBT(NAME): 0x24-byte entries, only the first byte is known */
+    MsShakeParam e5B0[3];
     u8 pad61C[0x620 - 0x61C];
 } Unk317120Rec;
 
@@ -2267,7 +2288,28 @@ typedef struct Obj4900 { void *p0; u8 pad4[0x3C - 4]; u16 f3C; } Obj4900;
 
 typedef struct PairU16 { u16 v; u16 pad; } PairU16;
 
-typedef struct Rec142F0 { u8 pad0[0x8]; float f08, f0C, f10, f14; u8 pad18[0x4]; float f1C; u8 pad20[0x10]; s32 w30[2]; u8 pad38[8]; float f40[2][4]; u8 pad60[0x20]; float f80[2][4]; u8 padA0[0x20]; u8 fC0; u8 fC1; u8 fC2[14]; s32 fD0; u8 padD4[0xDC - 0xD4]; struct Rec142F0Slot { s16 h0; u8 pad2[10]; s16 hC; s16 hE; } sl[2][4]; u8 pad15C[0x10]; struct { u8 b; u8 pad1[0x23]; } e16C[2]; u8 pad1B4[0x1C0 - 0x1B4]; } Rec142F0; /* DEBT(TYPE): stride 0x1C0 inferred from loop */
+typedef struct MsScreen {
+    float f00, f04, f08, f0C;
+    float f10, f14, f18, f1C;
+    float f20, f24, f28;
+    u8 pad2C[4];
+    float shakeOffset[2];
+    float f38, f3C;
+    float current[2][4];
+    float offset[2][4];
+    float base[2][4];
+    float target[2][4];
+    u8 fC0, fC1;
+    u8 fC2[2];
+    s32 wC4;
+    u8 padC8[8];
+    s32 fD0, fD4, fD8;
+    R2Fade fade[2][4];
+    float shakePhase[2];
+    float shakeStep[2];
+    MsShakeParam shake[2];
+    u8 pad1B4[0x1C0 - 0x1B4];
+} MsScreen; /* 0x1C0 bytes, three entries before ms_screen_now */
 
 typedef struct Obj436Ent { /* 0x2C-byte entry, merged by MsMergeDamage; DEBT(NAME) */
     s8 b0;

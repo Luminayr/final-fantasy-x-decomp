@@ -476,7 +476,7 @@ void rcbgSceneSetMatrix(W3Pool *pool)
     float m1[16];
     float fov;
     Chr *chr;
-    Rec142F0 *scr = ms_screen;
+    MsScreen *scr = ms_screen;
 
     if (p->fB0 != 0.0f) {
         chr = Sg_GetPlayer();
