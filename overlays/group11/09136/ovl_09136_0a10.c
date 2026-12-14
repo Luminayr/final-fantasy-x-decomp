@@ -12,28 +12,16 @@
     MMI_COPY_SQ_A3(_d); \
 }
 
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[8];
-    u_long128 vD0;
-    u8 padE0[0x28];
-    void *p108;
-    u8 pad10C[4];
-    void *p110;
-    u8 pad114[0x1C];
-} OvlObj; /* size 0x130 */
-
 extern u8 g_heap_base[];
 extern u8 *g_ptr_51f0;
 extern u8 *g_ptr_55d0;
 extern u8 *g_ptr_55d4;
 extern P8PppMgr g_work_51f8;
-extern OvlObj g_obj_5240[];
+extern P8PObj g_obj_5240[];
 extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
-extern void *g_tbl_450[];
-extern void *g_tbl_4d8[];
+extern ScriptSlotCallback g_tbl_450[];
+extern ScriptSlotCallback g_tbl_4d8[];
 extern u8 g_tbl_5a0[];
 extern P8Fade g_fade_5170[];
 extern void fn_ovl_0cf0(P8Task *);
@@ -45,7 +33,7 @@ extern void fn_ovl_3a70(P8PppMgr *, void *, void *, int);
 extern float fn_ovl_1100(int);
 extern void fn_ovl_1228(int, void *, int);
 extern int fn_ovl_1b68(int);
-extern void fn_ovl_3b48(P8PppMgr *, void *, int, int, int, P8PObjFn, float);
+extern void fn_ovl_3b48(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_32d0(void *, void *, void *);
 extern float fn_ovl_1678(int);
 extern void fn_ovl_4648(float, float);
@@ -59,7 +47,7 @@ int ovl_09136_0a10(void)
     u_long128 pos;
     u8 *s3 = g_heap_base;
     P8PppMgr *s2;
-    OvlObj *s1;
+    P8PObj *s1;
     P8Fade *fade;
     float f20;
 
@@ -77,58 +65,39 @@ int ovl_09136_0a10(void)
 
         s1 = &g_obj_5240[1];
         fn_ovl_3b48(s2, s1, 1, 0, 0x12, fn_ovl_40e8, 0.4f);
-        copy_vec(&s1->vD0, &pos);
-        s1->fC4 = f20;
+        copy_vec(&s1->trans, &pos);
+        *(s1->rot.f + 1) = f20;
         s0 = s3 + 0x140000;
         fn_ovl_32d0(s0, &g_res_data, g_tbl_5a0);
-        s1->p110 = s0;
+        s1->attachment = s0;
 
         s1 = &g_obj_5240[0];
         fn_ovl_3b48(s2, s1, 0, 0x14, 0, 0, 0.3f);
-        copy_vec(&s1->vD0, &pos);
+        copy_vec(&s1->trans, &pos);
         {
             float y = fn_ovl_1678(0) - 0.5f;
-            void **tbl = g_tbl_450;
-            void *fn = fn_ovl_0d78;
-            float f12;
-            float f13;
-            s1->fC4 = f20;
-            /* DEBT(ORDER): Keep tbl, fn live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(tbl), "+r"(fn), "+f"(y) : : "memory");
-            f12 = 0.94f;
-            f13 = 0.0f;
-            /* DEBT(ORDER): Keep f12, f13 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+f"(f12), "+f"(f13) : "r"(tbl), "r"(fn));
-            s1->p108 = tbl;
-            *(float *)((u8 *)&s1->vD0 + 4) = y;
-            tbl[30] = fn;
-            fn_ovl_4648(f12, f13);
+            ScriptSlotCallback *tbl = g_tbl_450;
+            *(s1->rot.f + 1) = f20;
+            *(s1->trans.f + 1) = y;
+            tbl[30] = fn_ovl_0d78;
+            s1->slotCallbacks = tbl;
+            fn_ovl_4648(0.94f, 0.0f);
         }
     } else {
         u8 *s0;
 
         s1 = &g_obj_5240[2];
         fn_ovl_3b48(s2, s1, 2, 0, 0x12, fn_ovl_40e8, 0.3f);
-        copy_vec(&s1->vD0, &pos);
-        s1->fC4 = f20;
+        copy_vec(&s1->trans, &pos);
+        *(s1->rot.f + 1) = f20;
         s0 = s3 + 0x140000;
         fn_ovl_32d0(s0, &g_res_data, g_tbl_5a0);
         {
-            float f0 = 0.0f;
-            float f13;
-            void **tbl;
-            void *fn;
-            tbl = g_tbl_4d8;
-            fn = fn_ovl_0df0;
-            /* DEBT(ORDER): Keep tbl, fn live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(tbl), "+r"(fn) : "f"(f0));
-            s1->p110 = s0;
-            f13 = f0;
-            /* DEBT(ORDER): Keep f13, tbl live at this point to preserve instruction scheduling. */
-            __asm__("" : "+f"(f13) : "r"(tbl) : "memory");
-            s1->p108 = tbl;
-            tbl[30] = fn;
-            fn_ovl_4648(f0, f13);
+            ScriptSlotCallback *tbl = g_tbl_4d8;
+            s1->attachment = s0;
+            tbl[30] = fn_ovl_0df0;
+            s1->slotCallbacks = tbl;
+            fn_ovl_4648(0.0f, 0.0f);
         }
     }
 

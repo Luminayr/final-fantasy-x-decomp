@@ -7,10 +7,10 @@ extern u8 *g_ptr_4f20;
 extern u8 *g_ptr_50a0;
 extern u8 *g_ptr_50a4;
 extern P8PppMgr g_work_4f28;
-extern u8 g_obj_4f70[];
+extern P8PObj g_obj_4f70;
 extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
-extern void *g_tbl_428[];
+extern ScriptSlotCallback g_tbl_428[];
 extern u8 g_tbl_480[];
 extern P8Fade g_fade_4ea0[];
 extern void fn_ovl_0aa0(P8Task *);
@@ -18,7 +18,7 @@ extern void fn_ovl_0b28(struct ScriptWork *, int);
 extern void fn_ovl_3e20(P8PObj *);
 
 extern void fn_ovl_37a8(P8PppMgr *, void *, void *, int);
-extern void fn_ovl_3880(P8PppMgr *, void *, int, int, int, P8PObjFn, float);
+extern void fn_ovl_3880(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_0f60(int, void *, int);
 extern float fn_ovl_0e38(int);
 extern void fn_ovl_3008(void *, void *, void *);
@@ -32,7 +32,7 @@ int ovl_09129_08f0(void)
 {
     u8 *s2 = g_heap_base;
     P8PppMgr *s1;
-    u8 *s0;
+    P8PObj *s0;
 
     {
         u8 *p1 = s2 + 0x40000;
@@ -45,27 +45,19 @@ int ovl_09129_08f0(void)
     s1->cfg = op_oef2_a_get(&g_res_data, 8, 0);
     fn_ovl_37a8(s1, g_hdr_40, g_ptr_50a0, 0x40000);
 
-    s0 = g_obj_4f70;
+    s0 = &g_obj_4f70;
     fn_ovl_3880(s1, s0, 0, 0, 0x14, fn_ovl_3e20, 0.2f);
-    fn_ovl_0f60(0, s0 + 0xD0, 5);
-    *(float *)(s0 + 0xC4) = fn_ovl_0e38(-1);
+    fn_ovl_0f60(0, &s0->trans, 5);
+    s0->rot.v.y = fn_ovl_0e38(-1);
 
     s2 = s2 + 0x140000;
     fn_ovl_3008(s2, &g_res_data, g_tbl_480);
     {
-        float f0 = 0.0f;
-        void **tbl;
-        void *fn;
-        /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+f"(f0));
-        tbl = g_tbl_428;
-        fn = fn_ovl_0b28;
-        /* DEBT(ORDER): Keep tbl, fn live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(tbl), "+r"(fn) : "f"(f0));
-        *(void **)(s0 + 0x110) = s2;
-        *(void **)(s0 + 0x108) = tbl;
-        tbl[15] = fn;
-        fn_ovl_4380(f0, f0);
+        ScriptSlotCallback *tbl = g_tbl_428;
+        s0->attachment = s2;
+        tbl[15] = fn_ovl_0b28;
+        s0->slotCallbacks = tbl;
+        fn_ovl_4380(0.0f, 0.0f);
     }
     fn_ovl_4c50(g_fade_4ea0, 8, 0, 1.0f, 0.5f);
     fn_ovl_4c50(&g_fade_4ea0[1], 0x10, 0x28, 0.5f, 1.0f);

@@ -7,8 +7,8 @@ extern u8 *g_ptr_5060;
 extern u8 *g_ptr_5440;
 extern u8 *g_ptr_5444;
 extern P8PppMgr g_work_5068;
-extern u8 g_obj_50b0[];
-extern u8 g_obj_51e0[];
+extern P8PObj g_obj_50b0;
+extern P8PObj g_obj_51e0;
 extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
 extern ScriptSlotCallback g_tbl_428[];
@@ -22,7 +22,7 @@ extern void fn_ovl_3f60(P8PObj *);
 
 extern void fn_ovl_38e8(P8PppMgr *, void *, void *, int);
 extern int fn_ovl_19e0(int);
-extern void fn_ovl_39c0(P8PppMgr *, void *, int, int, int, P8PObjFn, float);
+extern void fn_ovl_39c0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_10a0(int, void *, int);
 extern float fn_ovl_0f78(int);
 extern void fn_ovl_3148(void *, void *, void *);
@@ -36,7 +36,7 @@ int ovl_09128_0930(void)
 {
     u8 *s3 = g_heap_base;
     P8PppMgr *s2;
-    u8 *s1;
+    P8PObj *s1;
     u8 *s0;
 
     g_ptr_5440 = s3;
@@ -48,27 +48,27 @@ int ovl_09128_0930(void)
 
     if (fn_ovl_19e0(0) == 0) {
         ScriptSlotCallback *tbl;
-        s1 = g_obj_50b0;
+        s1 = &g_obj_50b0;
         fn_ovl_39c0(s2, s1, 0, 0, 0x14, fn_ovl_3f60, 0.2f);
-        fn_ovl_10a0(0, s1 + 0xD0, 7);
-        *(float *)(s1 + 0xD4) -= 0.5f;
+        fn_ovl_10a0(0, &s1->trans, 7);
+        *(s1->trans.f + 1) -= 0.5f;
         tbl = g_tbl_428;
         tbl[10] = fn_ovl_0bf0;
-        *(ScriptSlotCallback **)(s1 + 0x108) = tbl;
+        s1->slotCallbacks = tbl;
     } else {
         ScriptSlotCallback *tbl;
-        s1 = g_obj_51e0;
+        s1 = &g_obj_51e0;
         fn_ovl_39c0(s2, s1, 1, 0, 0x14, fn_ovl_3f60, 0.2f);
-        fn_ovl_10a0(0, s1 + 0xD0, 5);
+        fn_ovl_10a0(0, &s1->trans, 5);
         tbl = g_tbl_470;
         tbl[13] = fn_ovl_0c68;
-        *(ScriptSlotCallback **)(s1 + 0x108) = tbl;
+        s1->slotCallbacks = tbl;
     }
 
-    *(float *)(s1 + 0xC4) = fn_ovl_0f78(-1);
+    s1->rot.v.y = fn_ovl_0f78(-1);
     s0 = s3 + 0x140000;
     fn_ovl_3148(s0, &g_res_data, g_tbl_4c0);
-    *(void **)(s1 + 0x110) = s0;
+    s1->attachment = s0;
     fn_ovl_44c0(-0.2f, 0.0f);
     fn_ovl_4d90(g_fade_4fe0, 8, 0, 1.0f, 0.5f);
     fn_ovl_4d90(&g_fade_4fe0[1], 0x10, 0x28, 0.5f, 1.0f);
