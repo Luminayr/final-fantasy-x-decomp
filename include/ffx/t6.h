@@ -104,13 +104,54 @@ typedef ChrSub T6_MenuEnt;
 extern char D_005739D0[]; /* "addMenuPrim error!!!  menu->mprimn >= MAXMENUPRIM\n" */
 
 /* ---- func_002671C0 ---- */
-/* DEBT(NAME): object/class views of the 0x2671C0 family (class def with a 0x10-byte property table at 0x28) */
-typedef struct T6_PrOps { u8 pad0[0x1C]; void (*f1C)(); void (*f20)(); void (*f24)(); } T6_PrOps;
-typedef struct T6_PrEnt { T6_PrOps *ops; u8 pad4[4]; int init; u8 padC[4]; } T6_PrEnt;
-typedef struct T6_PrDef { u8 pad0[0x20]; int ofs; u8 pad24[2]; s16 n; T6_PrEnt ent[1]; } T6_PrDef;
-typedef struct T6_PrObj T6_PrObj;
-typedef struct T6_PrCls { T6_PrDef *def; T6_PrObj *last; u8 pad8[4]; u16 refs; } T6_PrCls;
-struct T6_PrObj { T6_PrObj *next; u8 pad4[4]; T6_PrCls *cls; };
+/* Each class definition ends in n property descriptors. Each live object
+ * stores its current event pointers at the byte offset specified by ofs. */
+typedef struct T6_PrCls T6_PrCls;
+typedef struct T6_PrDef T6_PrDef;
+typedef struct T6_PrEnt T6_PrEnt;
+typedef void (*PropertyFrameCb)(ScriptWork *object, void *event, T6_PrEnt *property);
+typedef void (*PropertyObjectCb)(ScriptWork *object, T6_PrEnt *property);
+
+typedef struct T6_PrOps {
+    u8 pad0[4];
+    void (*fn4)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
+    PropertyFrameCb fn8;
+    PropertyFrameCb fnC;
+    u8 pad10[0xC];
+    PropertyObjectCb f1C;
+    PropertyObjectCb f20;
+    PropertyObjectCb f24;
+} T6_PrOps;
+
+struct T6_PrEnt {
+    T6_PrOps *ops;
+    u16 eventSize;
+    u8 pad6[2];
+    u8 *init;
+    u8 padC[4];
+};
+
+struct T6_PrDef {
+    u8 pad0[0xC];
+    s32 flag : 1;
+    u8 pad10[4];
+    s32 w14;
+    s32 w18;
+    s32 w1C;
+    s32 ofs;
+    s16 prio;
+    s16 n;
+    T6_PrEnt ent[1];
+};
+
+/* Objects of a class are contiguous in the manager list. */
+struct T6_PrCls {
+    T6_PrDef *def;
+    ScriptWork *first;
+    int w8;
+    u16 count;
+    u16 padE;
+};
 
 /* ---- pppFpSaveStat ---- */
 typedef struct T6_Slot50 { u32 flags; u32 id; u32 idx; u8 padC[0x44]; } T6_Slot50; /* DEBT(NAME): view of Slot50 with the words printed by pppFpDispDebug */
@@ -217,30 +258,25 @@ float func_002700A8(u8 range);
 s8 func_00270080(s8 a, float s);
 
 /* ---- func_002851D8 ---- */
-/* DEBT(NAME): 16-byte entries of the table at ppvMng->p3C; base points at another script memory */
-typedef struct T6_MemEnt {
-    int w0;
-    char *base;
-    int w8;
-    int wC;
-} T6_MemEnt;
 /* DEBT(NAME): object at ppvMng; table at 0x3C, block at 0x60 handed to func_002DD0B0, colour scale (4.12 fixed) at 0x70 */
 typedef struct T6_ColMgr {
     u8 pad0[8];
-    int w8;                     /* age limit compared with T6_MemEnt.w8 (func_00267F10) */
+    int w8;                     /* age limit compared with T6_PrCls.w8 (func_00267F10) */
     u8 padC[0x18 - 0xC];
     int count;                  /* 0x18: entries in p3C */
     u8 pad1C;
     u8 b1D;
-    u8 pad1E[0x3C - 0x1E];
-    T6_MemEnt *p3C;
+    u8 pad1E[0x30 - 0x1E];
+    ScriptWork *list;
+    u8 pad34[8];
+    T6_PrCls *p3C;
     u8 pad40[0x20];
     float m60[4];
     u16 scale[4];
     int w78;
 } T6_ColMgr;
 extern T6_ColMgr *ppvMng;
-ScriptWork *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e);
+ScriptWork *func_00267320(T6_ColMgr *mgr, T6_PrCls *cls);
 void func_00282798(void *dst, void *src);
 void func_002DCE08(void *out, void *m, void *in);
 void func_002DD068(void *dst, void *v, float s);

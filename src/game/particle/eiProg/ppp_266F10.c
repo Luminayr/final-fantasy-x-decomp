@@ -102,10 +102,16 @@ void func_00267150(ObjGroup *grp)
     }
 }
 
-void func_002671C0(T6_PrObj *o)
+/* Unlike work slots, the event table offset is measured from the object start. */
+static inline u8 **scriptEvents(ScriptWork *object, T6_PrDef *def)
+{
+    return (u8 **)((u8 *)object + def->ofs); /* DEBT(CAST): class-specific offset to the event pointer table */
+}
+
+void func_002671C0(ScriptWork *o)
 {
     T6_PrDef *def = o->cls->def;
-    int *w = (int *)((char *)o + def->ofs); /* DEBT(CAST): property words at a class-given offset */
+    u8 **w = scriptEvents(o, def);
     T6_PrEnt *e;
     int i;
 
@@ -118,10 +124,10 @@ void func_002671C0(T6_PrObj *o)
     }
 }
 
-void func_00267270(T6_PrObj *o)
+void func_00267270(ScriptWork *o)
 {
     T6_PrDef *def = o->cls->def;
-    int *w = (int *)((char *)o + def->ofs); /* DEBT(CAST): property words at a class-given offset */
+    u8 **w = scriptEvents(o, def);
     T6_PrEnt *e;
     int i;
 
@@ -134,68 +140,38 @@ void func_00267270(T6_PrObj *o)
     }
 }
 
-typedef struct PppObj {
-    struct PppObj *next;
-    u8 pad4[4];
-    struct PppCls *cls;
-    int wC;
-    u8 pad10[0x80];
-    int w90;
-    int w94;
-} PppObj;
-
-typedef struct PppDef {
-    u8 pad0[0x20];
-    int ofs;
-    s16 prio;
-    s16 n;
-} PppDef;
-
-typedef struct PppCls {
-    PppDef *def;
-    PppObj *last;
-    int w8;
-    u16 refs;
-} PppCls;
-
-typedef struct PppMgr {
-    u8 pad0[0x30];
-    PppObj *list;
-} PppMgr;
-
-ScriptWork *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e)
+ScriptWork *func_00267320(T6_ColMgr *m, T6_PrCls *cls)
 {
-    PppMgr *m = (PppMgr *)mgr;
-    PppCls *cls = (PppCls *)e;
-    PppDef *def = cls->def;
-    PppObj *o;
-    PppObj *cur;
-    PppObj **prev;
+    T6_PrDef *def = cls->def;
+    ScriptWork *o;
+    ScriptWork *cur;
+    ScriptWork **prev;
     int prio;
 
-    o = pppMemAlloc(D_006A3924, &D_006A3924->sub, def->ofs + def->n * 4);
+    o = pppMemAlloc(D_006A3924, &D_006A3924->sub, def->ofs + def->n * sizeof(u8 *));
     if (o == 0) {
         return 0;
     }
     cur = m->list;
-    o->wC = 0;
-    o->w90 = 0;
+    o->owner = 0;
+    o->pts = 0;
     o->w94 = 0;
     o->cls = cls;
     if (cur == 0) {
-        cls->last = o;
+        cls->first = o;
         m->list = o;
         o->next = 0;
-    } else if (cls->last != 0) {
-        *(PppObj **)o = cls->last->next;
-        cls->last->next = o;
+    } else if (cls->first != 0) {
+        ScriptWork **next = &o->next;
+        *next = cls->first->next;
+        cls->first->next = o;
     } else {
         prio = def->prio;
         prev = &m->list;
         cur = m->list;
         do {
             if (cur->cls->def->prio >= prio) {
-                cls->last = o;
+                cls->first = o;
                 *prev = o;
                 o->next = cur;
                 goto done;
@@ -203,17 +179,17 @@ ScriptWork *func_00267320(T6_ColMgr *mgr, T6_MemEnt *e)
             prev = &cur->next;
             cur = cur->next;
         } while (cur != 0);
-        cls->last = o;
+        cls->first = o;
         *prev = o;
         o->next = 0;
     }
 done:
-    cls->refs++;
-    func_00267270((T6_PrObj *)o);
-    return (ScriptWork *)o;
+    cls->count++;
+    func_00267270(o);
+    return o;
 }
 
-void pppDeletePObject(T6_PrObj *o)
+void pppDeletePObject(ScriptWork *o)
 {
     T6_PrCls *cls = o->cls;
     T6_PrDef *def = cls->def;
@@ -226,18 +202,18 @@ void pppDeletePObject(T6_PrObj *o)
             e->ops->f24(o, e);
         }
     }
-    if (--cls->refs == 0) {
-        cls->last = 0;
-    } else if (cls->last == o) {
-        cls->last = o->next;
+    if (--cls->count == 0) {
+        cls->first = 0;
+    } else if (cls->first == o) {
+        cls->first = o->next;
     }
     func_00267028(D_006A3924, D_006A3924->sub, o);
 }
 
 void _pppAllFreePObject(Slot80 *s)
 {
-    T6_PrObj *o;
-    T6_PrObj *next;
+    ScriptWork *o;
+    ScriptWork *next;
 
     for (o = s->objs; o != 0; o = next) {
         next = o->next;
@@ -545,63 +521,18 @@ void func_00267AC0(void) {
 extern s32 D_0036F20C;
 extern char D_00573FD0[];
 
-typedef struct PppOps {
-    u8 pad0[4];
-    void (*fn4)(void *, void *, void *, int);
-    void (*fn8)(void *, void *, void *);
-    void (*fnC)(void *, void *, void *);
-} PppOps;
-
-typedef struct PppPrEnt {
-    PppOps *ops;
-    u16 h4;
-    u8 pad6[10];
-} PppPrEnt;
-
-typedef struct PppDefFull {
-    u8 pad0[0xC];
-    s32 flag : 1;
-    u8 pad10[4];
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 ofs;
-    s16 prio;
-    s16 n;
-    PppPrEnt ent[1];
-} PppDefFull;
-
-typedef struct PppClsFull {
-    PppDefFull *def;
-    PppObj *first;
-    s32 w8;
-    u16 count;
-    u16 padE;
-} PppClsFull;
-
-typedef struct PppMgrFull {
-    u8 pad0[0x18];
-    s32 count;
-    u8 b1C;
-    u8 b1D;
-    u8 pad1E[0x12];
-    PppObj *list;
-    u8 pad34[8];
-    PppClsFull *cls;
-} PppMgrFull;
-
 void func_00267AC8(void *arg0)
 {
-    PppMgrFull *m = (PppMgrFull *)arg0;
+    T6_ColMgr *m = (T6_ColMgr *)arg0;
     int i;
     int j;
     u32 mask;
-    PppObj *obj;
-    PppObj **prev;
+    ScriptWork *obj;
+    ScriptWork **prev;
 
     for (i = 0; i < m->count; i++) {
-        PppClsFull *cls = &m->cls[i];
-        PppDefFull *def;
+        T6_PrCls *cls = &m->p3C[i];
+        T6_PrDef *def;
 
         if (cls == 0) {
             continue;
@@ -615,11 +546,11 @@ void func_00267AC8(void *arg0)
             continue;
         }
         for (j = 0; j < def->n; j++) {
-            PppPrEnt *pr = &def->ent[j];
-            PppOps *ops = pr->ops;
-            void (*fn8)(void *, void *, void *);
-            void (*fnC)(void *, void *, void *);
-            PppObj *cur;
+            T6_PrEnt *pr = &def->ent[j];
+            T6_PrOps *ops = pr->ops;
+            PropertyFrameCb fn8;
+            PropertyFrameCb fnC;
+            ScriptWork *cur;
             int cnt;
 
             if (ops != 0) {
@@ -633,12 +564,12 @@ void func_00267AC8(void *arg0)
                         if (fnC == 0) {
                             cnt = cls->count;
                             do {
-                                u8 **pp = (u8 **)((u8 *)cur + def->ofs) + j;
+                                u8 **pp = scriptEvents(cur, def) + j;
                                 u8 *p = *pp;
-                                u8 *np = p + pr->h4;
-                                PppObj *next;
+                                u8 *np = p + pr->eventSize;
+                                ScriptWork *next;
 
-                                if (*(s32 *)np == cur->wC) {
+                                if (*(s32 *)np == cur->owner) {
                                     p = np;
                                     *pp = p;
                                 }
@@ -649,12 +580,12 @@ void func_00267AC8(void *arg0)
                         } else {
                             cnt = cls->count;
                             do {
-                                u8 **pp = (u8 **)((u8 *)cur + def->ofs) + j;
+                                u8 **pp = scriptEvents(cur, def) + j;
                                 u8 *p = *pp;
-                                u8 *np = p + pr->h4;
-                                PppObj *next;
+                                u8 *np = p + pr->eventSize;
+                                ScriptWork *next;
 
-                                if (*(s32 *)np == cur->wC) {
+                                if (*(s32 *)np == cur->owner) {
                                     p = np;
                                     *pp = p;
                                 }
@@ -670,11 +601,11 @@ void func_00267AC8(void *arg0)
                         if (!def->flag) {
                             cnt = cls->count;
                             do {
-                                u8 **pp = (u8 **)((u8 *)cur + def->ofs) + j;
+                                u8 **pp = scriptEvents(cur, def) + j;
                                 u8 *p = *pp;
-                                u8 *np = p + pr->h4;
+                                u8 *np = p + pr->eventSize;
 
-                                if (*(s32 *)np == cur->wC) {
+                                if (*(s32 *)np == cur->owner) {
                                     p = np;
                                     *pp = p;
                                 }
@@ -689,11 +620,11 @@ void func_00267AC8(void *arg0)
             }
         }
         if (D_006A3BC4 == 0) {
-            PppObj *cur = cls->first;
+            ScriptWork *cur = cls->first;
             int cnt = cls->count;
 
             do {
-                cur->wC += 0x1000;
+                cur->owner += 0x1000;
                 cur = cur->next;
             } while (--cnt != 0);
         }
@@ -705,18 +636,18 @@ void func_00267AC8(void *arg0)
     obj = m->list;
     prev = &m->list;
     while (obj != 0) {
-        PppObj *next = obj->next;
-        PppDefFull *def = ((PppClsFull *)obj->cls)->def;
+        ScriptWork *next = obj->next;
+        T6_PrDef *def = obj->cls->def;
 
-        if (m->b1D == 0 && obj->wC >= def->w1C) {
-            obj->wC = def->w18;
-            func_002671C0((T6_PrObj *)obj);
+        if (m->b1D == 0 && obj->owner >= def->w1C) {
+            obj->owner = def->w18;
+            func_002671C0(obj);
         } else {
             u32 lim = def->w14;
             mask |= lim;
-            if ((u32)obj->wC >= lim) {
+            if ((u32)obj->owner >= lim) {
                 *prev = next;
-                pppDeletePObject((T6_PrObj *)obj);
+                pppDeletePObject(obj);
                 goto next_obj;
             }
         }
@@ -727,9 +658,9 @@ void func_00267AC8(void *arg0)
     if (m->b1D != 0 && mask == 0x70000000) {
         obj = m->list;
         while (obj != 0) {
-            PppObj *del = obj;
+            ScriptWork *del = obj;
             obj = obj->next;
-            pppDeletePObject((T6_PrObj *)del);
+            pppDeletePObject(del);
         }
         m->list = 0;
     }
@@ -737,7 +668,7 @@ void func_00267AC8(void *arg0)
 
 void func_00267F10(T6_ColMgr *m)
 {
-    T6_MemEnt *e;
+    T6_PrCls *e;
     int i;
 
     for (i = 0; i < m->count; i++) {
@@ -806,18 +737,18 @@ extern s32 D_0036F204;
 
 void func_00268080(void *arg0)
 {
-    PppMgrFull *m = (PppMgrFull *)arg0;
+    T6_ColMgr *m = (T6_ColMgr *)arg0;
     int i;
     int j;
     u32 mask;
-    PppObj *obj;
-    PppObj **prev;
+    ScriptWork *obj;
+    ScriptWork **prev;
 
     for (i = 0; i < m->count; i++) {
-        PppClsFull *cls = &m->cls[i];
-        PppDefFull *def;
+        T6_PrCls *cls = &m->p3C[i];
+        T6_PrDef *def;
 
-        if (m->cls == 0) {
+        if (m->p3C == 0) {
             continue;
         }
         if (cls == 0) {
@@ -832,11 +763,11 @@ void func_00268080(void *arg0)
             continue;
         }
         for (j = 0; j < def->n; j++) {
-            PppPrEnt *pr = &def->ent[j];
-            PppOps *ops = pr->ops;
-            void (*fn8)(void *, void *, void *);
-            void (*fnC)(void *, void *, void *);
-            PppObj *cur;
+            T6_PrEnt *pr = &def->ent[j];
+            T6_PrOps *ops = pr->ops;
+            PropertyFrameCb fn8;
+            PropertyFrameCb fnC;
+            ScriptWork *cur;
             int cnt;
 
             if (ops != 0) {
@@ -850,12 +781,12 @@ void func_00268080(void *arg0)
                         if (fnC == 0) {
                             cnt = cls->count;
                             do {
-                                u8 **pp = (u8 **)((u8 *)cur + def->ofs) + j;
+                                u8 **pp = scriptEvents(cur, def) + j;
                                 u8 *p = *pp;
-                                u8 *np = p + pr->h4;
-                                PppObj *next;
+                                u8 *np = p + pr->eventSize;
+                                ScriptWork *next;
 
-                                if (*(s32 *)np == cur->wC) {
+                                if (*(s32 *)np == cur->owner) {
                                     p = np;
                                     *pp = p;
                                 }
@@ -869,12 +800,12 @@ void func_00268080(void *arg0)
                         } else {
                             cnt = cls->count;
                             do {
-                                u8 **pp = (u8 **)((u8 *)cur + def->ofs) + j;
+                                u8 **pp = scriptEvents(cur, def) + j;
                                 u8 *p = *pp;
-                                u8 *np = p + pr->h4;
-                                PppObj *next;
+                                u8 *np = p + pr->eventSize;
+                                ScriptWork *next;
 
-                                if (*(s32 *)np == cur->wC) {
+                                if (*(s32 *)np == cur->owner) {
                                     p = np;
                                     *pp = p;
                                 }
@@ -896,11 +827,11 @@ void func_00268080(void *arg0)
                         if (!def->flag) {
                             cnt = cls->count;
                             do {
-                                u8 **pp = (u8 **)((u8 *)cur + def->ofs) + j;
+                                u8 **pp = scriptEvents(cur, def) + j;
                                 u8 *p = *pp;
-                                u8 *np = p + pr->h4;
+                                u8 *np = p + pr->eventSize;
 
-                                if (*(s32 *)np == cur->wC) {
+                                if (*(s32 *)np == cur->owner) {
                                     p = np;
                                     *pp = p;
                                 }
@@ -918,11 +849,11 @@ void func_00268080(void *arg0)
             }
         }
         if (D_006A3BC4 == 0) {
-            PppObj *cur = cls->first;
+            ScriptWork *cur = cls->first;
             int cnt = cls->count;
 
             do {
-                cur->wC += 0x1000;
+                cur->owner += 0x1000;
                 cur = cur->next;
             } while (--cnt != 0);
         }
@@ -934,18 +865,18 @@ void func_00268080(void *arg0)
     obj = m->list;
     prev = &m->list;
     while (obj != 0) {
-        PppObj *next = obj->next;
-        PppDefFull *def = ((PppClsFull *)obj->cls)->def;
+        ScriptWork *next = obj->next;
+        T6_PrDef *def = obj->cls->def;
 
-        if (m->b1D == 0 && obj->wC >= def->w1C) {
-            obj->wC = def->w18;
-            func_002671C0((T6_PrObj *)obj);
+        if (m->b1D == 0 && obj->owner >= def->w1C) {
+            obj->owner = def->w18;
+            func_002671C0(obj);
         } else {
             u32 lim = def->w14;
             mask |= lim;
-            if ((u32)obj->wC >= lim) {
+            if ((u32)obj->owner >= lim) {
                 *prev = next;
-                pppDeletePObject((T6_PrObj *)obj);
+                pppDeletePObject(obj);
                 goto next_obj;
             }
         }
@@ -956,9 +887,9 @@ void func_00268080(void *arg0)
     if (m->b1D != 0 && mask == 0x70000000) {
         obj = m->list;
         while (obj != 0) {
-            PppObj *del = obj;
+            ScriptWork *del = obj;
             obj = obj->next;
-            pppDeletePObject((T6_PrObj *)del);
+            pppDeletePObject(del);
         }
         m->list = 0;
     }

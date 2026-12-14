@@ -137,8 +137,7 @@ void pppCreateHeap(HHead *h, HBlk *buf, int size);
 
 /* DEBT(NAME): per-slot callback table, indexed by the script header's byte 0xE (func_0026ABD8) */
 extern void (**D_006A3BC8)(char *base, int arg);
-struct T6_PrObj;
-void pppDeletePObject(struct T6_PrObj *o);
+void pppDeletePObject(ScriptWork *o);
 
 /* DEBT(NAME): views used by func_0026ABD8: event word 4, script memory header with an info block at +8 */
 typedef struct ScrInfoE {

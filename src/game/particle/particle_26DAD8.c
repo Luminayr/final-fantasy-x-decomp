@@ -18,7 +18,7 @@ void func_0026DAD8(ScriptWork *base, u32 *k, ScriptCtx *ctx)
         w = SLOT_WORK(U4VecSrc, base, ctx, 0);
         if (k[0] == (u32)base->owner) {
             if (k[1] != 0xFFFFFFFF) {
-                w->src = (float *)(ppvMng->p3C[k[1]].base + (k[2] + 0xA0));
+                w->src = (float *)(ppvMng->p3C[k[1]].first->data + k[2]);
             } else {
                 w->src = (float *)D_006EA450;
             }
@@ -52,7 +52,7 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, ScriptCtx *ctx)
 {
     float *w0 = SLOT_WORK(float, base, ctx, 0);
     Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
-    T6_MemEnt *ent;
+    T6_PrCls *ent;
     ScriptWork *mem;
     float *dst;
 
@@ -116,7 +116,7 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, ScriptCtx *ctx)
 {
     Db88Flags *w1 = SLOT_WORK(Db88Flags, base, ctx, 1);
     float *w0;
-    T6_MemEnt *ent;
+    T6_PrCls *ent;
     ScriptWork *mem;
     float *pos;
     float *vel;

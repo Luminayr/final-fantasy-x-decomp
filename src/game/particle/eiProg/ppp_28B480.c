@@ -683,7 +683,7 @@ void pppKeHmgEff(ScriptWork *base, void *m, ScriptCtx *ctx)
     if (base->owner == msg->id) {
         w->f0 = msg->f4;
         if (msg->idx != 0xFFFFFFFF) {
-            w->p4 = ppvMng->p3C[msg->idx].base + (msg->ofs + 0xA0);
+            w->p4 = ppvMng->p3C[msg->idx].first->data + msg->ofs;
         } else {
             w->p4 = D_006EA450;
         }
@@ -753,7 +753,7 @@ void func_0028CC18(ScriptWork *base, void *m, ScriptCtx *ctx)
 
     if (owner == msg->id) {
         if (msg->idx != 0xFFFFFFFF) {
-            wk->p0 = (R6FPPtr *)(ppvMng->p3C[msg->idx].base + (msg->ofs + 0xA0));
+            wk->p0 = (R6FPPtr *)(ppvMng->p3C[msg->idx].first->data + msg->ofs);
         } else {
             wk->p0 = (R6FPPtr *)D_006EA450;
         }
@@ -799,7 +799,7 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
 {
     u8 *flags = SLOT_WORK(u8, base, ctx, 2);
     T6_WkB10 *w;
-    T6_MemEnt *e;
+    T6_PrCls *e;
     ScriptWork *m;
     char *dst;
     void *src;
@@ -879,7 +879,7 @@ void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, ScriptCtx *ctx)
     }
     if (base->owner == msg->id) {
         if (msg->idx != 0xFFFFFFFF) {
-            s1->p14 = (R6FPtr *)(ppvMng->p3C[msg->idx].base + (msg->ofs + 0xA0));
+            s1->p14 = (R6FPtr *)(ppvMng->p3C[msg->idx].first->data + msg->ofs);
         } else {
             s1->p14 = (R6FPtr *)D_006EA450;
         }

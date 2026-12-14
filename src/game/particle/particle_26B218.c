@@ -48,7 +48,7 @@ void func_0026B318(char *base, ScriptCtx *ctx) {
 
 void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
 {
-    T6_MemEnt *e;
+    T6_PrCls *e;
     ScriptWork *m;
     R6Vec3 *dst;
     Vec4 v;
@@ -149,7 +149,7 @@ void func_0026B658(char *base, ScriptCtx *ctx) {
 void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
 {
     ScriptWork *child;
-    T6_MemEnt *entry;
+    T6_PrCls *entry;
     R6Vec3 *dst;
 
     if (ev->idx != 0xFFFFFFFF) {
@@ -222,7 +222,7 @@ void func_0026B948(char *base, ScriptCtx *ctx) {
 
 void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
 {
-    T6_MemEnt *e;
+    T6_PrCls *e;
     ScriptWork *m;
 
     if (ev->idx != 0xFFFFFFFF) {

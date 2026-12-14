@@ -556,7 +556,7 @@ void func_00279BF0(char *base, ScriptCtx *ctx) {
 
 void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
 {
-    T6_MemEnt *e;
+    T6_PrCls *e;
     ScriptWork *m;
     R6Vec3 *dst;
     Vec4 v;

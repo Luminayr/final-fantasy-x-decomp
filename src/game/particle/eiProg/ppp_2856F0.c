@@ -48,7 +48,7 @@ typedef struct {
 void func_00282830(void *a0, void *a1, void *a2);
 
 void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, ScriptCtx *ctx, ScriptWork **out) {
-    T6_MemEnt *e = &ppvMng->p3C[p->w8];
+    T6_PrCls *e = &ppvMng->p3C[p->w8];
     ScriptWork *m;
     char *s7;
     WkBornCmlp *s5;
@@ -794,7 +794,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, ScriptCtx *ctx)
         return;
     }
     if (arg->idx != 0xFFFFFFFF) {
-        dst = ppvMng->p3C[arg->idx].base + (arg->ofs + 0xA0);
+        dst = ppvMng->p3C[arg->idx].first->data + arg->ofs;
     } else {
         dst = (char *)D_006EA450;
     }

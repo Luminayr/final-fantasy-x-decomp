@@ -324,7 +324,7 @@ void func_00291C40(Vec4 *pos, Vec4 *rot, EvRef *ref)
     s16 *r;
 
     if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->p3C[ref->idx].base + (ref->ofs + 0xA0));
+        w = (WkPosRot *)(ppvMng->p3C[ref->idx].first->data + ref->ofs);
         r = w->rot;
         pos->x = w->pos->x;
         pos->y = w->pos->y;
@@ -419,7 +419,7 @@ void func_00291DA8(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x3C = *(u32 *)(base + 0x94);
     idx = *(u32 *)(param + 0x28);
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->p3C[idx].base + (*(s32 *)(param + 0x2C) + 0xA0);
+        u8 *p = ppvMng->p3C[idx].first->data + *(s32 *)(param + 0x2C);
         draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
         draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
         func_00291C40(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0x8));
@@ -446,7 +446,7 @@ void func_00292008(Vec4 *pos, Vec4 *rot, EvRef *ref)
     s16 *r;
 
     if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->p3C[ref->idx].base + (ref->ofs + 0xA0));
+        w = (WkPosRot *)(ppvMng->p3C[ref->idx].first->data + ref->ofs);
         r = w->rot;
         pos->x = w->pos->x;
         pos->y = w->pos->y;
@@ -488,7 +488,7 @@ void func_00292170(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x3C = *(u32 *)(base + 0x94);
     idx = *(u32 *)(param + 0x2C);
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->p3C[idx].base + (*(s32 *)(param + 0x30) + 0xA0);
+        u8 *p = ppvMng->p3C[idx].first->data + *(s32 *)(param + 0x30);
         draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
         draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
         func_00292008(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0xC));
@@ -522,7 +522,7 @@ void func_002923F0(Vec4 *pos, Vec4 *rot, EvRef *ref)
     s16 *r;
 
     if (ref->idx != 0xFFFFFFFF) {
-        w = (WkPosRot *)(ppvMng->p3C[ref->idx].base + (ref->ofs + 0xA0));
+        w = (WkPosRot *)(ppvMng->p3C[ref->idx].first->data + ref->ofs);
         r = w->rot;
         pos->x = w->pos->x;
         pos->y = w->pos->y;
@@ -583,7 +583,7 @@ void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x3C = *(u32 *)(base + 0x94);
     idx = *(u32 *)(param + 0x40);
     if (idx != 0xFFFFFFFFU) {
-        u8 *p = ppvMng->p3C[idx].base + (*(s32 *)(param + 0x44) + 0xA0);
+        u8 *p = ppvMng->p3C[idx].first->data + *(s32 *)(param + 0x44);
         draw.x4D = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 8)), 128.0));
         draw.x4C = func_002EC338(func_002EBC70(func_002ED038(*(float *)(p + 0x14)), 128.0));
         func_002923F0(&D_006A3B30[0], &D_006A3B70[0], (EvRef *)(param + 0x20));
@@ -627,7 +627,7 @@ void func_002928A0(u8 *base, u32 *param, float *out)
     }
     {
         register T6_ColMgr *mng __asm__("$4") = ppvMng;
-        src = mng->p3C[param[0]].base + (param[1] + 0xA0);
+        src = mng->p3C[param[0]].first->data + param[1];
     }
     b40 = base + 0x40;
     p = *(float **)(src + 0xC);
@@ -851,7 +851,7 @@ void func_00293010(u8 *arg0, Ppp3010Param *arg1, ScriptCtx *arg2) {
     if (idx != 0xFFFFFFFF) {
         s2 = SLOT_WORK(Ppp3010Work, arg0, arg2, 0);
         if (s2->enabled != 0) {
-            s0 = (Ppp3010Src *)(ppvMng->p3C[idx].base + (arg1->ofs + 0xA0));
+            s0 = (Ppp3010Src *)(ppvMng->p3C[idx].first->data + arg1->ofs);
             s2->f88 = func_002EC338(func_002EBC70(func_002ED038(s0->f08), 128.0));
             s2->f89 = func_002EC338(func_002EBC70(func_002ED038(s0->f14), 128.0));
             func_00292E70(s2->pos[0], s2->rot[0], arg1->refs[0]);

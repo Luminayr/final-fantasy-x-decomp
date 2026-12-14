@@ -311,12 +311,12 @@ void func_002709B0(u8 *base, u8 *param, ScriptCtx *ctx)
     float dot;
 
     if (*(u32 *)(param + 4) != 0xFFFFFFFF) {
-        src1 = (float *)(ppvMng->p3C[*(u32 *)(param + 4)].base + (*(s32 *)(param + 8) + 0xA0));
+        src1 = (float *)(ppvMng->p3C[*(u32 *)(param + 4)].first->data + *(s32 *)(param + 8));
     } else {
         src1 = (float *)D_006EA450;
     }
     if (*(u32 *)(param + 0xC) != 0xFFFFFFFF) {
-        src2 = (float *)(ppvMng->p3C[*(u32 *)(param + 0xC)].base + (*(s32 *)(param + 0x10) + 0xA0));
+        src2 = (float *)(ppvMng->p3C[*(u32 *)(param + 0xC)].first->data + *(s32 *)(param + 0x10));
     } else {
         src2 = (float *)D_006EA450;
     }
