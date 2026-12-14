@@ -995,7 +995,7 @@ u16 *func_0029C360(ScriptThread *th) {
 }
 
 u16 *func_0029C378(ScriptThread *th, u16 *pc) {
-    th->sub->h1A = pc[1];
+    th->sub->serial = pc[1];
     return pc + 2;
 }
 
@@ -1003,7 +1003,7 @@ u16 *opu_et_no(ScriptThread *th, u16 *pc) {
     ScriptSub *sub = th->sub;
     SlotEntry *e = &owu_eff_status[sub->h14];
 
-    sub->h1A = pc[1] + (e->sub->h1A & 0x7FF0);
+    sub->serial = pc[1] + (e->sub->serial & 0x7FF0);
     return pc + 2;
 }
 
@@ -1304,29 +1304,29 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
     ScriptThread *th = arg0;
     ScriptSub *sub = th->sub;
     int sw = th->flags >> 12;
-    int cam = *(int *)((u8 *)th + 0x35C);
+    int cam = th->pool.camera;
     s16 s1;
 
     s1 = (s16)pc[1];
     switch (sw) {
     case 0:
-        func_002B5978((float *)th, (float *)((u8 *)sub + 0x90), 1.0f);
+        func_002B5978(th->result.v00, sub->pos, 1.0f);
         if (s1 == 0) {
-            func_002B5978((float *)((u8 *)th + 0x10), (float *)((u8 *)sub + 0x30), 0.0625f);
+            func_002B5978(th->v10, sub->v30, 0.0625f);
         } else {
-            func_002B5978((float *)((u8 *)th + 0x10), (float *)((u8 *)opus_no_get((IdList *)((u8 *)th + 0x300), sub, s1) + 0x90), 1.0f);
+            func_002B5978(th->v10, opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
         }
-        MsCameraSetRect(cam, 1, (void *)th);
-        MsCameraSetRect(cam, 0, (void *)((u8 *)th + 0x10));
-        MsCameraSetRoll(cam, *(float *)((u8 *)sub + 0x4C) * 3.141592f * 0.00048828125f);
-        MsCameraSetScrDpt(cam, *(float *)((u8 *)sub + 0x3C) + 1024.0f);
+        MsCameraSetRect(cam, 1, th->result.v00);
+        MsCameraSetRect(cam, 0, th->v10);
+        MsCameraSetRoll(cam, sub->f4C * 3.141592f * 0.00048828125f);
+        MsCameraSetScrDpt(cam, sub->f3C + 1024.0f);
         break;
     case 1:
         func_001CB798(0);
         MsBattleSpecialCameraPause(1);
-        *(int *)((u8 *)th + 0x35C) = MsEffectCameraGet(3, 0, 7);
-        MsCameraResetMove(*(int *)((u8 *)th + 0x35C), 0);
-        MsCameraResetMove(*(int *)((u8 *)th + 0x35C), 1);
+        th->pool.camera = MsEffectCameraGet(3, 0, 7);
+        MsCameraResetMove(th->pool.camera, 0);
+        MsCameraResetMove(th->pool.camera, 1);
         break;
     case 2:
         if (D_007649A0 != 0) {
@@ -1338,18 +1338,18 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
                 MsEffectCameraEnd(0);
             }
         }
-        *(int *)((u8 *)th + 0x35C) = 0;
+        th->pool.camera = 0;
         break;
     case 3:
-        func_001AAC18(*(float *)((u8 *)sub + 0x90), *(float *)((u8 *)sub + 0x94));
+        func_001AAC18(*sub->pos, *(float *)((u8 *)sub + 0x94));
         break;
     case 4:
-        MsCameraGetPosNow(1, (float *)((u8 *)sub + 0x90));
-        func_002B5978((float *)((u8 *)sub + 0x40), (float *)((u8 *)sub + 0x90), 16.0f);
+        MsCameraGetPosNow(1, sub->pos);
+        func_002B5978((float *)((u8 *)sub + 0x40), sub->pos, 16.0f);
         break;
     case 5:
-        MsCameraGetPosNow(0, (float *)((u8 *)sub + 0x90));
-        func_002B5978((float *)((u8 *)sub + 0x40), (float *)((u8 *)sub + 0x90), 16.0f);
+        MsCameraGetPosNow(0, sub->pos);
+        func_002B5978((float *)((u8 *)sub + 0x40), sub->pos, 16.0f);
         break;
     case 6: {
         register float d __asm__("$f1") = (s16)pc[1];
@@ -1364,20 +1364,20 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         break;
     }
     case 7:
-        func_002B5978((float *)th, (float *)((u8 *)sub + 0x90), 1.0f);
+        func_002B5978(th->result.v00, sub->pos, 1.0f);
         if (s1 == 0) {
-            func_002B5978((float *)((u8 *)th + 0x10), (float *)((u8 *)sub + 0x30), 0.0625f);
+            func_002B5978(th->v10, sub->v30, 0.0625f);
         } else {
-            func_002B5978((float *)((u8 *)th + 0x10), (float *)((u8 *)opus_no_get((IdList *)((u8 *)th + 0x300), sub, s1) + 0x90), 1.0f);
+            func_002B5978(th->v10, opus_no_get(&th->pool, sub, s1)->pos, 1.0f);
         }
-        func_001AA360((float *)((u8 *)th + 0x10), (float *)th, *(float *)((u8 *)sub + 0x3C) + 1024.0f, *(float *)((u8 *)sub + 0x4C) * 3.141592f * 0.00048828125f);
+        func_001AA360(th->v10, th->result.v00, sub->f3C + 1024.0f, sub->f4C * 3.141592f * 0.00048828125f);
         break;
     case 8:
         func_001AA3A8();
         break;
     case 9:
         D_00703FFC = pc[1] + 0x1000;
-        ((void (*)(void *))opus_camera_limit)((u8 *)th + 0x300);
+        ((void (*)(void *))opus_camera_limit)(&th->pool);
         break;
     case 10:
         D_00703FFC = 0;
@@ -1385,7 +1385,7 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
     case 11:
         MsBattleSpecialCameraPause(0);
         MsEffectCameraEnd(0);
-        *(int *)((u8 *)th + 0x35C) = 0;
+        th->pool.camera = 0;
         break;
     case 12:
         if (cam != 0 && func_001A6828(cam) != 0) {
@@ -1447,7 +1447,7 @@ u8 *op_heap_init(u8 *buf, int size);
 void op_free(void *a, void *ptr);
 
 u16 *opu_mem(ScriptThread *th, u16 *pc) {
-    OpuMemObj300 *o = (OpuMemObj300 *)th->obj300;
+    OpuMemObj300 *o = (OpuMemObj300 *)&th->pool;
     ScriptSub *sub = th->sub;
     int s1, s2, s3;
     int p1, p2;
@@ -1484,9 +1484,9 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
 
 u16 *opu_mfifo(ScriptThread *th, u16 *pc)
 {
-    T6_Th300Subs *o = (T6_Th300Subs *)th->obj300; /* DEBT(CAST) */
+    OpusPool *o = &th->pool;
     ScriptSub *sub = th->sub;
-    ScriptSub *tgt = opus_no_get(th->obj300, sub, (s16)pc[1]);
+    ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
     int self;
     u32 idx;
 
@@ -1497,15 +1497,15 @@ u16 *opu_mfifo(ScriptThread *th, u16 *pc)
             idx = 0;
         } else {
             self = 0;
-            idx = (u32)((u8 *)sub - o->subs) >> 8;
+            idx = (u32)((u8 *)sub - (u8 *)o->slots.subs) >> 8;
         }
         if (th->h212 == 0) {
-            _opu_mfifo_set(tgt->pBC, &sub->f90, self, (u16)idx);
+            _opu_mfifo_set(tgt->pBC, sub->pos, self, (u16)idx);
         }
         break;
     case 17:
         if (th->h212 == 0) {
-            _opu_mfifo_set(sub->pBC, &sub->f90, 0, 0);
+            _opu_mfifo_set(sub->pBC, sub->pos, 0, 0);
         }
         break;
     }
@@ -1586,9 +1586,9 @@ u16 *func_0029D3A8(ScriptThread *th, u16 *pc)
         break;
     case 2:
         pc += 2;
-        D_0054B7C0.x = sub->f90;
-        D_0054B7C0.y = sub->f94;
-        D_0054B7C0.z = sub->f98;
+        D_0054B7C0.x = sub->pos[0];
+        D_0054B7C0.y = sub->pos[1];
+        D_0054B7C0.z = sub->pos[2];
         break;
     case 3:
         func_0029D9C0(th, sub, SCRIPT_JUMP_AT(pc, 2));
@@ -1609,7 +1609,7 @@ u16 *func_0029D478(ScriptThread *th, u16 *pc)
 
     sub->a8.p = pc + 2;
     sub->bBB = 8;
-    opus_draw_on((IdList *)th->obj300, th->h214); /* DEBT(CAST): obj300 is described as bytes */
+    opus_draw_on(&th->pool.slots, th->h214);
     return pc + 3 + n;
 }
 
@@ -1620,13 +1620,13 @@ u16 *func_0029D4D8(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        other = opus_no_get(th->obj300, sub, (s16)pc[1]);
+        other = opus_no_get(&th->pool, sub, (s16)pc[1]);
         pc += 2;
         sub->v40[2] = op_deg_get(sub->v40, sub->v40[0], sub->v40[2], other->v40[0], other->v40[2]);
         break;
     case 0x1000:
         sub->bBA = 0;
-        func_002B5978(sub->v40, &sub->f90, 16.0f);
+        func_002B5978(sub->v40, sub->pos, 16.0f);
         pc += 2;
         break;
     }

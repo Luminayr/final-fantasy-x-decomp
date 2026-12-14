@@ -145,18 +145,6 @@ extern V6Env D_00703FA0;
 void func_00173828(float *x, float *y, float *z); /* as in t2.h */
 void func_00173888(int *v); /* as in t2.h */
 
-/* DEBT(NAME): view of ScriptThread.obj300 (current sub at 0x20) */
-typedef struct V6Obj300 {
-    u8 pad0[0x20];
-    ScriptSub *cur;
-    u8 pad24[4];
-    int w28;
-    u8 pad2C[0x54 - 0x2C];
-    int w54;
-    u8 pad58[8];
-    int res[4];                 /* = ScriptThread.res */
-} V6Obj300;
-
 void func_00262740(void);
 void func_00262360(void);
 

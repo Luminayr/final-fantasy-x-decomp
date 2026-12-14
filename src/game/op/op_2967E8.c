@@ -1856,13 +1856,11 @@ int func_00299840(Chr *key) {
     return func_00299770(key, 1);
 }
 
-T6_Blk *func_002A0820(T6_BlkPool *p, int arg, int w, int key);
-
 void func_00299860(Chr *key, float *src, int unused1, int unused2)
 {
     int i;
     int e;
-    T6_Blk *b;
+    ScriptSub *b;
 
     if (D_00703FFB != 0) {
         i = opus_get_chr_status_index(key, 0, 0);
@@ -1871,9 +1869,9 @@ void func_00299860(Chr *key, float *src, int unused1, int unused2)
             if (e > 0) {
                 SlotEntry *se = &owu_eff_status[e];
 
-                b = func_002A0820((T6_BlkPool *)D_0054D5E8[0], (int)se->sub, op_oef2_obj_a_get(D_00703E28, 0, 0x20), 1);
+                b = func_002A0820((OpusPool *)D_0054D5E8[0], se->sub, op_oef2_obj_a_get(D_00703E28, 0, 0x20), 1);
                 if (b != 0) {
-                    func_002B5978((float *)((u8 *)b + 0x40), src, 16.0f);
+                    func_002B5978(b->v40, src, 16.0f);
                 }
             }
         }
@@ -2427,13 +2425,13 @@ void op_et_astatus_effect_change(Chr *key, int v)
         if (!(bits & 8)) {
             if (!(sub->hB0 & 0xF)) {
                 MMI_SQ_SW_ZERO(sub);
-                sub->reg[0] = (int)((char *)p + *p);
+                sub->tasks[0].pc = (u16 *)((char *)p + *p);
             }
         } else {
             if (!(sub->hB0 & 8)) {
                 p++;
                 MMI_SQ_SW_ZERO(sub);
-                sub->reg[0] = (int)((char *)p + *p);
+                sub->tasks[0].pc = (u16 *)((char *)p + *p);
             }
         }
         sub->hB0 = bits;

@@ -404,12 +404,6 @@ void MsEffectTerminate(int key);
 /* ---- func_00295418 ---- */
 int func_002B3D68(int n);
 ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id); /* same as s6.h */ /* random number below n (role guess) */
-/* DEBT(NAME): view of the sub-object at ScriptThread.obj300 with its current entry at 0x20 */
-typedef struct T6_Th300c {
-    u8 pad0[0x20];
-    ScriptSub *cur;
-} T6_Th300c;
-
 /* ---- opus_cscale_get ---- */
 float MsGetChrHeight(int id); /* same as q4.h */
 float MsGetChrWidth(int id);
@@ -417,7 +411,6 @@ float MsGetChrWidth(int id);
 #define T6_INTCALL(f, a) (((int (*)(Chr *))(f))(a))
 
 /* ---- opu_mfifo ---- */
-typedef struct T6_Th300Subs { u8 pad00[0x20]; u8 *subs; } T6_Th300Subs; /* DEBT(NAME): obj300 + 0x20 = base of the 0x100-byte sub blocks */
 void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter);
 
 /* ---- opu_damage ---- */
@@ -434,7 +427,6 @@ float op_length_get(float *a, float *b);
 int op_deg_in_check(float v, float lo, float hi);
 
 /* ---- opu_s_div ---- */
-typedef struct T6_SubVel { u8 pad00[0x50]; float a[4]; float b[4]; float da[4]; float db[4]; } T6_SubVel; /* DEBT(NAME): ScriptSub 0x50..0x8F as two value/step vector pairs */
 
 /* ---- func_0029FF10 ---- */
 extern s16 D_003735B0[]; /* byte offsets of the vectors inside ScriptSub */
@@ -445,42 +437,11 @@ int MsSetChrDirF(int id, float v);
 int MsSetChrPos(int id, float *pos);
 
 /* ---- func_002A0820 ---- */
-/* DEBT(NAME): pool of 0x100-byte script blocks (func_002A0820) */
-typedef struct T6_Blk { int w0; u8 pad04[0x14]; u8 b18; u8 pad19; u16 serial; u8 pad1C[0x14]; float f30[8]; } T6_Blk;
-typedef struct T6_BlkPool { u8 pad00[2]; s16 serial; u8 pad04[0x1C]; u8 *blocks; } T6_BlkPool;
-int func_00295D58(T6_BlkPool *p, int key);
-void func_00295C50(T6_Blk *b);
-void func_00295CA0(T6_BlkPool *p, T6_Blk *b, int arg);
+int func_00295D58(OpusPool *pool, int key);
+void func_00295C50(ScriptSub *sub);
+void func_00295CA0(OpusPool *pool, ScriptSub *sub, ScriptSub *parent);
+ScriptSub *func_002A0820(OpusPool *pool, ScriptSub *parent, int w, int key);
 
-/* ---- func_002A0FF0 ---- */
-/* DEBT(NAME): view of ScriptThread.sub used by the move opcodes (0x2A0FF0) */
-typedef struct T6_SubMove {
-    u8 pad00[0x40];
-    float v40[3];
-    u8 pad4C[0x44];
-    float pos[3];
-    u8 pad9C[4];
-    u16 hA0;
-    u16 hA2;
-    float fA4;
-    u8 padA8[0x12];
-    u8 bBA;
-} T6_SubMove;
-
-/* ---- func_002A1538 ---- */
-/* DEBT(NAME): ScriptSub as seen by the motion opcodes (0x2A1538); 0xF2/0xF4 lie past ScriptSub's known end */
-typedef struct T6_SubAnim {
-    u8 pad00[0x18];
-    u8 b18;
-    u8 pad19[0xA7];
-    u16 hC0;
-    u16 hC2;
-    s16 hC4;
-    s16 hC6;
-    u8 padC8[0x2A];
-    s16 hF2;
-    s16 hF4;
-} T6_SubAnim;
 float opus_cwidth_scale_get(int id, int v);
 
 /* ---- func_002A3BD8 ---- */
@@ -495,7 +456,6 @@ extern char D_005756A0[];
 void func_002EA328(int a) __attribute__((noreturn)); /* exit(): never returns */
 
 /* ---- opu_unit_ex ---- */
-typedef struct T6_ThBlk { T6_Blk *blk; } T6_ThBlk; /* DEBT(NAME): ScriptThread word 0 used as the current block by 0x2A08D8 */
 u16 *opu_unit(ScriptThread *th, u16 *pc);
 
 /* ---- func_00251EE8 ---- */

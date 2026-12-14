@@ -1139,7 +1139,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     ScriptSub *sub = th->sub;
     u8 b1e = sub->b1E;
     u16 pc1 = (u16)pc[1];
-    int res = th->res[b1e];
+    int res = th->pool.res[b1e];
     int mask = 8;
     int i;
 
@@ -1176,11 +1176,11 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             break;
         case 0x4000:
             pc += 3;
-            op_oef2_se_3d_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)&sub->f90, 0x100);
+            op_oef2_se_3d_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)sub->pos, 0x100);
             break;
         case 0x5000:
             pc += 3;
-            op_oef2_se_3d_move(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)&sub->f90, 0x100);
+            op_oef2_se_3d_move(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)sub->pos, 0x100);
             break;
         case 0x6000:
             op_oef2_stream_cue(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), pc[2], mask);
@@ -1235,7 +1235,7 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
     int *r;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        r = op_oef2_a_get((struct Oef2Hdr *)th->res[sub->b1E], 5, pc[1]);
+        r = op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 5, pc[1]);
         func_0014D468(7);
         _opu_func_0014D3F0(7, pc[2], (int)r);
         pc += 3;
@@ -1256,7 +1256,7 @@ u16 *opu_et_ovl(ScriptThread *th, u16 *pc)
         sub->a8.h = v;
         sub->pAC = dst;
         sub->bBB = 11;
-        opus_draw_on((IdList *)th->obj300, th->h214); /* DEBT(CAST): obj300 is described as bytes */
+        opus_draw_on(&th->pool.slots, th->h214);
         break;
     }
     return pc + 3;
@@ -1448,7 +1448,7 @@ u16 *opu_mdmap(ScriptThread *th, u16 *pc)
     case 0x1000:
         pc += 1;
         op_unit_m_scale(th->m80, sub->f3C * (1.0f / 1024));
-        func_002B5348(th->m80, th->m80, sub->v30, &sub->f90);
+        func_002B5348(th->m80, th->m80, sub->v30, sub->pos);
         func_002B56D8(th->m80, opus_local_get(th, sub), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
         op_md_draw_map_test(0x6800000, (int)th->mC0, 0x1F00000); /* DEBT(TYPE): takes the matrix as an int */
@@ -1494,7 +1494,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     ScriptSub *sub = th->sub;
     register s16 *pc __asm__("$19") = pc_arg;
     s16 mode = pc[1];
-    int res = th->res[sub->b1E];
+    int res = th->pool.res[sub->b1E];
     u8 stack_pad[0x20];
 
     switch (mode) {

@@ -32,7 +32,7 @@ void func_002B5978(float *dst, float *src, float s);
 int func_002B0FE8(ScriptThread *th, int a1)
 {
     ScriptSub *sub = th->sub;
-    register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
+    register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(&th->pool, sub, *(s16 *)((u8 *)sub + 0xA0));
     u32 ang;
     float *sin_tbl;
     float f1;
@@ -85,7 +85,7 @@ int func_002B0FE8(ScriptThread *th, int a1)
 int func_002B10B0(ScriptThread *th, int a1)
 {
     ScriptSub *sub = th->sub;
-    register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
+    register u8 *other_v0 __asm__("$2") = (u8 *)opus_no_get(&th->pool, sub, *(s16 *)((u8 *)sub + 0xA0));
     u32 ang;
     float *sin_tbl;
     register float f1 __asm__("$f1");
@@ -159,8 +159,8 @@ int func_002B1170(ScriptThread *th, int a1)
     u32 bits;
     register float d __asm__("$f20");
 
-    s1 = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA0));
-    s2 = (u8 *)opus_no_get(R6_TH300(th), sub, *(s16 *)((u8 *)sub + 0xA2));
+    s1 = (u8 *)opus_no_get(&th->pool, sub, *(s16 *)((u8 *)sub + 0xA0));
+    s2 = (u8 *)opus_no_get(&th->pool, sub, *(s16 *)((u8 *)sub + 0xA2));
     ang = *(u32 *)((u8 *)sub + 0x48);
     VU0_FTOI0(ang, ang);
     sin_tbl = eff_sin_t;

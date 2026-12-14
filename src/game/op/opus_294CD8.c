@@ -314,14 +314,14 @@ u16 *opu_end(ScriptThread *th, u16 *pc)
     SlotEntry *e;
 
     if (th->sp == 0) {
-        *(u_long128 *)sub->reg = 0; /* DEBT(CAST): the four registers are cleared with one quadword store */
+        *(u_long128 *)sub->tasks = 0; /* DEBT(CAST): clear all four task addresses in one quadword store. */
         e = &owu_eff_status[sub->h14];
         if (e->sub == sub && (e->key & 0xF0000000) == 0x40000000) {
             th->f210 = 0x78;
             return pc;
         }
-        func_00295EB8(th->obj300, th->h214);
-        opus_draw_off((IdList *)th->obj300, th->h214); /* DEBT(CAST): obj300 is an IdList */
+        func_00295EB8(&th->pool, th->h214);
+        opus_draw_off(&th->pool.slots, th->h214);
         if (D_007649A0) {
             func_2069EB8(th->h214);
         }
@@ -364,9 +364,9 @@ u16 *opu_et_end(ScriptThread *th, u16 *pc)
 
 u16 *func_00295390(ScriptThread *th, u16 *pc)
 {
-    V6Obj300 *o = (V6Obj300 *)th->obj300; /* DEBT(CAST): obj300 is described as bytes */
+    OpusPool *o = &th->pool;
 
-    if (opus_no_get(o, th->sub, (s16)pc[1]) == o->cur) {
+    if (opus_no_get(o, th->sub, (s16)pc[1]) == o->slots.subs) {
         return opu_end(th, pc);
     }
     th->f210 = 1;
@@ -403,7 +403,7 @@ u16 *func_00295418(ScriptThread *th, u16 *pc)
         }
         break;
     case 0x8000:
-        if (opus_no_get(th->obj300, sub, (s16)pc[1]) == ((T6_Th300c *)th->obj300)->cur) { /* DEBT(CAST): see T6_Th300c */
+        if (opus_no_get(&th->pool, sub, (s16)pc[1]) == th->pool.slots.subs) {
             pc += 2;
         } else {
             th->f210 = 1;
@@ -432,7 +432,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     s16 op2;
 
     if (flags & 0x400) {
-        tgt = opus_no_get(th->obj300, sub, (s16)pc[1]);
+        tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
         pc += 1;
         flags = th->flags;
     } else {
@@ -540,7 +540,7 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
     float *dp;
 
     if (flags & 0x400) {
-        src = opus_no_get(th->obj300, th->sub, (s16)pc[1]);
+        src = opus_no_get(&th->pool, th->sub, (s16)pc[1]);
         flags = th->flags;
         if ((flags & 0xFF) == 0xA9) {
             dst = src;
@@ -618,7 +618,7 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
         __asm__("" : "+r"(p));
         no = *(s16 *)(p + 4);
         __asm__("" : "+r"(th) : "r"(no));
-        _a0 = th->obj300;
+        _a0 = &th->pool;
         __asm__("" : "+r"(th) : "r"(_a0));
         __asm__("" : "+r"(p) : "r"(th));
         sub = opus_no_get(_a0, th->sub, no);
@@ -776,7 +776,7 @@ void func_00295C00(u16 i, u16 n) {
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 #endif
 /* DEBT(CAST) */
-void func_00295C50(T6_Blk *b) {
+void func_00295C50(ScriptSub *b) {
     MMI_SQ_ZERO(0, b);
     MMI_SQ_ZERO(0x10, b);
     MMI_SQ_ZERO(0x20, b);
@@ -793,24 +793,21 @@ void func_00295C50(T6_Blk *b) {
     MMI_SQ_ZERO(0xD0, b);
     MMI_SQ_ZERO(0xE0, b);
     MMI_SQ_ZERO(0xF0, b);
-    (*(s32 *)((u8 *)(b) + (0xC8))) = 0x80808080;
+    b->wC8 = 0x80808080;
 }
 
 /* DEBT(CAST): 0x100-byte script block copied field by field, raw byte offsets */
-void func_00295CA0(T6_BlkPool *p, T6_Blk *b, int arg)
+void func_00295CA0(OpusPool *p, ScriptSub *b, ScriptSub *parent)
 {
-    u8 *d = (u8 *)b;
-    u8 *s = (u8 *)arg;
-
-    *(u_long128 *)(d + 0x30) = *(u_long128 *)(s + 0x30);
-    *(u16 *)(d + 0x1C) = (u32)(s - p->blocks) >> 8;
-    *(u_long128 *)(d + 0x40) = *(u_long128 *)(s + 0x40);
-    *(u_long128 *)(d + 0x90) = *(u_long128 *)(s + 0x90);
-    d[0x1E] = s[0x1E];
-    *(u16 *)(d + 0x14) = *(u16 *)(s + 0x14);
-    d[0x18] = s[0x18];
-    d[0xBA] = s[0xBA];
-    d[0xB3] = s[0xB3];
+    *(u_long128 *)b->v30 = *(u_long128 *)parent->v30;
+    b->parentIndex = (u32)((u8 *)parent - (u8 *)p->slots.subs) >> 8;
+    *(u_long128 *)b->v40 = *(u_long128 *)parent->v40;
+    *(u_long128 *)b->pos = *(u_long128 *)parent->pos;
+    b->b1E = parent->b1E;
+    b->h14 = parent->h14;
+    b->b18 = parent->b18;
+    b->bBA = parent->bBA;
+    b->bB3 = parent->bB3;
 }
 
 void func_00295CF8(u_long128 *a, u_long128 *b)
@@ -831,31 +828,11 @@ void func_00295D28(u_long128 *a, u_long128 *b)
     } while (--n >= 0);
 }
 
-typedef struct OpusVt54 {
-    u8 pad00[0x54];
-    void (*f54)(ScriptSub *);
-} OpusVt54;
-
-typedef struct OpusPool {
-    u8 pad00[0x10];
-    s16 *lists[3];
-    s16 *draw_list;
-    u8 *subs;
-    u8 pad24[0x10];
-    u16 count;
-    u16 max_used;
-    u16 cur_used;
-    u8 pad3A[0x16];
-    OpusVt54 *vt50;
-    u8 pad54[0x54];
-    void *pA8;
-} OpusPool;
-
-int func_00295D58(T6_BlkPool *pool, int key)
+int func_00295D58(OpusPool *pool, int key)
 {
-    OpusPool *o = (OpusPool *)pool;
-    u16 max = o->count - 1;
-    s16 *list = o->lists[key];
+    OpusPool *o = pool;
+    u16 max = o->slots.count - 1;
+    s16 *list = o->slots.lists[key];
     s16 i;
     s16 j;
 
@@ -867,7 +844,7 @@ int func_00295D58(T6_BlkPool *pool, int key)
     return -1;
 found_slot:
     for (j = 0; j < max; j++) {
-        if (*(int *)(o->subs + (j << 8)) == 0) {
+        if (*(int *)((u8 *)o->slots.subs + (j << 8)) == 0) {
             goto found_blk;
         }
     }
@@ -875,17 +852,17 @@ found_slot:
 found_blk:
     list[i] = j;
     o->cur_used++;
-    if (o->max_used < o->cur_used) {
-        o->max_used = o->cur_used;
+    if (o->slots.max_used < o->cur_used) {
+        o->slots.max_used = o->cur_used;
     }
     return j;
 }
 
-int func_00295E28(T6_BlkPool *pool, s16 id, int key)
+int func_00295E28(OpusPool *pool, s16 id, int key)
 {
-    OpusPool *o = (OpusPool *)pool;
-    u16 max = o->count - 1;
-    s16 *list = o->lists[key];
+    OpusPool *o = pool;
+    u16 max = o->slots.count - 1;
+    s16 *list = o->slots.lists[key];
     s16 *p;
     s16 i;
     s16 j;
@@ -904,8 +881,8 @@ found_slot:
     p = &list[i];
     *p = id;
     o->cur_used++;
-    if (o->max_used < o->cur_used) {
-        o->max_used = o->cur_used;
+    if (o->slots.max_used < o->cur_used) {
+        o->slots.max_used = o->cur_used;
     }
     /* DEBT(FAKE): j is never assigned. On this path the original returns whatever $t2 happens to hold, so the
        result has no defined value. Returning an unassigned local reproduces that code, but in C it is undefined
@@ -924,21 +901,21 @@ void func_00295EB8(void *obj300, s16 id)
     } else {
         o = (OpusPool *)obj300;
     }
-    p = o->lists[1];
+    p = o->slots.lists[1];
     while ((v = *p) >= 0) {
         if (v == id) {
             goto found;
         }
         p++;
     }
-    p = o->lists[0];
+    p = o->slots.lists[0];
     while ((v = *p) >= 0) {
         if (v == id) {
             goto found;
         }
         p++;
     }
-    p = o->lists[2];
+    p = o->slots.lists[2];
     while ((v = *p) >= 0) {
         if (v == id) {
             goto found;
@@ -954,7 +931,7 @@ found:
             p++;
         }
         *p = -1;
-        sub = (ScriptSub *)(o->subs + (id << 8));
+        sub = &o->slots.subs[id];
         *(u_long128 *)sub = 0;
         if (sub->pBC != 0) {
             if (sub->bBB != 3) {
@@ -972,7 +949,7 @@ found:
 void opus_draw_on(IdList *o, s16 id)
 {
     u16 n = o->count - 1;
-    s16 *list = o->list;
+    s16 *list = o->draw_list;
     int i;
 
     for (i = 0; i < n; i++) {
@@ -988,7 +965,7 @@ done:
 }
 
 void opus_draw_off(IdList *o, s16 id) {
-    s16 *p = o->list;
+    s16 *p = o->draw_list;
     int value;
     while ((value = *p) >= 0) {
         if (value == id) {
@@ -1006,85 +983,76 @@ found:
     *p = -1;
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    s16 *list10;
-    s16 *list14;
-    s16 *list18;
-    u8 pad1C[4];
-    u8 *subs;
-} OpusPoolView; /* DEBT(TYPE): list pointers inside OpusPool */
-
 ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id)
 {
-    OpusPoolView *o = (OpusPoolView *)obj300;
+    OpusPool *o = obj300;
     ScriptSub *cur;
     s16 *p;
     int idx;
 
     if (id >= 0) {
     search:
-        p = o->list14;
+        p = o->slots.lists[1];
         while ((idx = *p) >= 0) {
-            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->h1A compare */
-            cur = (ScriptSub *)(o->subs + (idx << 8));
+            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->serial compare */
+            cur = &o->slots.subs[idx];
             p++;
-            h1a = cur->h1A;
+            h1a = cur->serial;
             if (h1a == id && cur->b1E == sub->b1E) {
                 return cur;
             }
         }
-        p = o->list10;
+        p = o->slots.lists[0];
         while ((idx = *p) >= 0) {
-            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->h1A compare */
-            cur = (ScriptSub *)(o->subs + (idx << 8));
+            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->serial compare */
+            cur = &o->slots.subs[idx];
             p++;
-            h1a = cur->h1A;
+            h1a = cur->serial;
             if (h1a == id && cur->b1E == sub->b1E) {
                 return cur;
             }
         }
-        p = o->list18;
+        p = o->slots.lists[2];
         while ((idx = *p) >= 0) {
-            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->h1A compare */
-            cur = (ScriptSub *)(o->subs + (idx << 8));
+            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->serial compare */
+            cur = &o->slots.subs[idx];
             p++;
-            h1a = cur->h1A;
+            h1a = cur->serial;
             if (h1a == id && cur->b1E == sub->b1E) {
                 return cur;
             }
         }
-        return (ScriptSub *)o->subs;
+        return o->slots.subs;
     }
     if (id == -0x100) {
         return sub;
     }
     if (id == -1) {
-        cur = (ScriptSub *)(o->subs + (*(u16 *)((u8 *)sub + 0x1C) << 8));
+        cur = &o->slots.subs[sub->parentIndex];
         goto check_live; /* DEBT(GOTO): shares live-check tail with parent-walk loop */
     }
     if (id < -0x3000) {
         if (id >= -0x4FFF) {
-            id += (s16)(sub->h1A + 0x4000);
+            id += (s16)(sub->serial + 0x4000);
             goto search; /* DEBT(GOTO): jumps back to positive-id search */
         }
     }
     if ((id & 0xFF00) == 0xFE00) {
         SlotEntry *tbl = owu_eff_status;
         cur = tbl[sub->h14].sub;
-        id = (cur->h1A & 0x7FF0) | (id & 0xF);
+        id = (cur->serial & 0x7FF0) | (id & 0xF);
         goto search; /* DEBT(GOTO): jumps back to positive-id search */
     }
     cur = sub;
     while (id < 0) {
-        cur = (ScriptSub *)(o->subs + (*(u16 *)((u8 *)cur + 0x1C) << 8));
+        cur = &o->slots.subs[cur->parentIndex];
         id++;
     }
 check_live:
     if (*(s32 *)cur != 0) {
         return cur;
     }
-    return (ScriptSub *)o->subs;
+    return o->slots.subs;
 }
 
 ScriptSub *opus_get_osu_by_draw(OpusPool *o, ScriptSub *sub, u8 type, int any)
@@ -1097,7 +1065,7 @@ ScriptSub *opus_get_osu_by_draw(OpusPool *o, ScriptSub *sub, u8 type, int any)
     if (o == 0) {
         o = (OpusPool *)D_0054D5E8[0];
         any = 1;
-        sub = (ScriptSub *)o->subs;
+        sub = o->slots.subs;
         goto start; /* DEBT(GOTO): return block sits between the default-arg block and the loop */
     } else {
         goto start;
@@ -1105,10 +1073,10 @@ ScriptSub *opus_get_osu_by_draw(OpusPool *o, ScriptSub *sub, u8 type, int any)
 found:
     return cur;
 start:
-    p = o->draw_list;
+    p = o->slots.draw_list;
     id = sub->b1E;
     for (; (idx = *p) >= 0; p++) {
-        cur = (ScriptSub *)(o->subs + (idx << 8));
+        cur = &o->slots.subs[idx];
         if (cur->bBB == type) {
             if (any != 0 || cur->b1E == id) {
                 goto found;
@@ -1121,7 +1089,7 @@ start:
 /* NAME guess: find slot index of thread's id in its list */
 int opus_en_index(ScriptSub *sub) {
     SlotEntry *e = &owu_eff_status[sub->h14];
-    int n = sub->h1A & 7;
+    int n = sub->serial & 7;
     int i;
 
     if (n < e->b8) {

@@ -63,7 +63,7 @@ extern float D_0054B7A0[];
 
 u16 *func_002A4540(ScriptThread *s2, u16 *s4)
 {
-    register u8 *s0 __asm__("$16") = (u8 *)s2 + 0x300;
+    register void *s0 __asm__("$16") = &s2->pool; /* DEBT(REG): retain the pool across both script lookups. */
     ScriptSub *s3 = s2->sub;
     ScriptSub *s1 = opus_no_get(s0, s3, (s16)s4[1]);
     register ScriptSub *a0 __asm__("$4") = opus_no_get(s0, s3, (s16)s4[2]); /* DEBT(REG): a0 in $4 holds the incoming vector address for the initial VU load. */
@@ -77,7 +77,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         VU0_LQC2(30, 0x90, a0);
         VU0_OP("vsub.xyzw $vf31, $vf30, $vf31");
         VU0_SQC2(31, 0, s2);
-        *(u32 *)&s2->v00[3] = one;
+        *(u32 *)&s2->result.v00[3] = one;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of flag. */
     }
     flag = s2->flags & 0x400;
@@ -240,7 +240,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     ScriptSub *state;
 
     state = thread->sub;
-    entry = op_oef2_a_get((struct Oef2Hdr *)thread->res[state->b1E], 4, op[1]);
+    entry = op_oef2_a_get((struct Oef2Hdr *)thread->pool.res[state->b1E], 4, op[1]);
     state->bBB = 2;
     state->pE0 = entry;
     state->hC0 = 0x80;
@@ -249,8 +249,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     state->a8.ub[0] = ((s16)thread->flags & 0xE000) >> 13;
     state->a8.ub[1] = ((u32)thread->flags & 0xE00) >> 9;
 
-    /* DEBT(CAST): the embedded object at 0x300 begins with an IdList. */
-    opus_draw_on((IdList *)thread->obj300, thread->h214);
+    opus_draw_on(&thread->pool.slots, thread->h214);
     return op + 2;
 }
 
@@ -282,7 +281,7 @@ static inline u64 opuReadTex0(const s16 *words)
 u16 *func_002A4B40(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    int res = th->res[sub->b1E];
+    int res = th->pool.res[sub->b1E];
     void *md = op_oef2_a_get((struct Oef2Hdr *)res, 4, pc[1]);
     u64 tex0;
 
@@ -370,7 +369,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         *(u16 *)((u8 *)sub + 0xA8) = pc[2];
         *(u16 *)((u8 *)sub + 0xAA) = pc[3];
         pc += 4;
-        opus_draw_on((IdList *)th->obj300, th->h214);
+        opus_draw_on(&th->pool.slots, th->h214);
         break;
     }
     case 0x1000:
@@ -380,7 +379,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
     case 0x2000:
         sub->bBB = pc[1];
         *(u16 **)((u8 *)sub + 0xA8) = pc + 3;
-        opus_draw_on((IdList *)th->obj300, th->h214);
+        opus_draw_on(&th->pool.slots, th->h214);
         pc = (u16 *)((u8 *)pc + (u16)((s16)pc[2] * 2) + 6);
         break;
     case 0x3000:
@@ -389,7 +388,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         break;
     case 0x4000:
         sub->bBB = 0;
-        opus_draw_off((IdList *)th->obj300, th->h214);
+        opus_draw_off(&th->pool.slots, th->h214);
         pc += 1;
         break;
     }
@@ -399,7 +398,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
 u16 *opu_part_init(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    int res = th->res[sub->b1E];
+    int res = th->pool.res[sub->b1E];
     int (**ops)(void *);
     float h, w;
     int v;

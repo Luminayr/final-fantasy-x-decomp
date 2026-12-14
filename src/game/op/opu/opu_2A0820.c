@@ -1,61 +1,59 @@
 /* tu_319 0x2a0820-0x2a2220: medium; ~opu (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
-#define opu_unit _hdr_opu_unit
 #include "common.h"
 #include "ffx/q7.h"
 #include "ffx/w9.h"
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 #include "ffx/w10.h"
-#undef opu_unit
 
-T6_Blk *func_002A0820(T6_BlkPool *p, int arg, int w, int key)
+ScriptSub *func_002A0820(OpusPool *p, ScriptSub *arg, int w, int key)
 {
     int i = func_00295D58(p, key);
-    T6_Blk *b;
+    ScriptSub *b;
 
     if (i < 0) {
         return 0;
     }
-    b = (T6_Blk *)(p->blocks + (i << 8));
+    b = &p->slots.subs[i];
     func_00295C50(b);
     func_00295CA0(p, b, arg);
-    b->serial = p->serial;
-    if ((u16)++p->serial > 0xFFEF) {
-        p->serial = -0x8000;
+    b->serial = p->slots.serial;
+    if ((u16)++p->slots.serial > 0xFFEF) {
+        p->slots.serial = -0x8000;
     }
-    b->w0 = w;
+    b->tasks[0].tagged = w;
     return b;
 }
 
 void func_002A08D0(void) {
 }
 
-/* DEBT(CAST) */
-void *opu_unit(void *arg0, void *arg1) {
-    s32 temp_17;
-    s32 temp_2;
-    void *temp_16;
-    void *temp_19;
+u16 *opu_unit(ScriptThread *th, u16 *pc)
+{
+    OpusPool *pool;
+    ScriptSub *parent;
+    ScriptSub *unit;
+    int serial;
 
-    if ((*(s16 *)((u8 *)(arg0) + (0x212))) != 0) {
-        (*(void **)((u8 *)(arg0) + (0))) = arg0;
-        return arg1 + 4;
+    if (th->h212 != 0) {
+        th->result.self = th;
+        return pc + 2;
     }
-    temp_16 = arg0 + 0x300;
-    temp_17 = (*(s32 *)((u8 *)(arg0) + (0x220)));
-    temp_19 = (*(s32 *)((u8 *)(arg0) + (0x320))) + (func_00295D58(temp_16, (u32) ((*(u16 *)((u8 *)(arg0) + (0x21A))) & 0x3000) >> 0xC) << 8);
-    func_00295C50(temp_19);
-    func_00295CA0(temp_16, temp_19, temp_17);
-    (*(u16 *)((u8 *)(temp_19) + (0x1A))) = (u16) (*(u16 *)((u8 *)(arg0) + (0x302)));
-    temp_2 = (*(u16 *)((u8 *)(arg0) + (0x302))) + 1;
-    (*(u16 *)((u8 *)(arg0) + (0x302))) = temp_2;
-    if ((u32) (temp_2 & 0xFFFF) > 0xFFEFU) {
-        (*(s16 *)((u8 *)(arg0) + (0x302))) = -0x8000;
+    pool = &th->pool;
+    parent = th->sub;
+    unit = &th->pool.slots.subs[func_00295D58(pool, (th->flags & 0x3000) >> 12)];
+    func_00295C50(unit);
+    func_00295CA0(pool, unit, parent);
+    unit->serial = (u16)th->pool.slots.serial;
+    serial = (u16)th->pool.slots.serial + 1;
+    th->pool.slots.serial = serial;
+    if ((u16)serial > 0xFFEF) {
+        th->pool.slots.serial = -0x8000;
     }
-    (*(void **)((u8 *)(temp_19) + (0))) = (void *) (arg1 + (*(s16 *)((u8 *)(arg1) + (2))));
-    (*(void **)((u8 *)(arg0) + (0))) = temp_19;
-    return arg1 + 4;
+    unit->tasks[0].pc = (u16 *)((u8 *)pc + (s16)pc[1]);
+    th->result.unit = unit;
+    return pc + 2;
 }
 
 u16 *opu_unit_en(ScriptThread *th, u16 *pc)
@@ -65,28 +63,28 @@ u16 *opu_unit_en(ScriptThread *th, u16 *pc)
     u16 base;
     int i;
     u8 id;
-    T6_Blk *b;
+    ScriptSub *b;
 
     switch ((s16)th->flags & 0xC000) {
     case 0:
-        base = (((T6_BlkPool *)th->obj300)->serial + 0x10) & 0xFFF0;
+        base = (th->pool.slots.serial + 0x10) & 0xFFF0;
         if (base > 0xFF7F) {
             base = 0x8000;
         }
         for (i = 0; i < e->b8; i++) {
             opu_unit(th, pc);
-            b = ((T6_ThBlk *)th)->blk;
+            b = th->result.unit;
             id = e->list[i];
             b->serial = base + i;
             b->b18 = id;
         }
-        ((T6_BlkPool *)th->obj300)->serial = base + 0x10;
+        th->pool.slots.serial = base + 0x10;
         pc += 2;
         break;
     case 0x4000:
         opu_unit(th, pc);
-        b = ((T6_ThBlk *)th)->blk;
-        b->serial = sub->h1A + pc[2];
+        b = th->result.unit;
+        b->serial = sub->serial + pc[2];
         pc += 3;
         break;
     }
@@ -96,21 +94,21 @@ u16 *opu_unit_en(ScriptThread *th, u16 *pc)
 u16 *opu_unit_ex(ScriptThread *th, u16 *pc)
 {
     s16 *tbl;
-    T6_Blk *b;
+    ScriptSub *b;
 
     if ((th->flags & 0xF00) == 0) {
         opu_unit(th, pc);
         tbl = (s16 *)((char *)pc + (s16)pc[2]);
-        b = ((T6_ThBlk *)th)->blk; /* DEBT(CAST): see T6_ThBlk */
+        b = th->result.unit;
         pc += 3;
-        b->f30[0] = tbl[0];
-        b->f30[1] = tbl[1];
-        b->f30[2] = tbl[2];
-        b->f30[3] = tbl[3];
-        b->f30[4] = tbl[4];
-        b->f30[5] = tbl[5];
-        b->f30[6] = tbl[6];
-        b->f30[7] = tbl[7];
+        b->v30[0] = tbl[0];
+        b->v30[1] = tbl[1];
+        b->v30[2] = tbl[2];
+        b->f3C = tbl[3];
+        b->v40[0] = tbl[4];
+        b->v40[1] = tbl[5];
+        b->v40[2] = tbl[6];
+        b->f4C = tbl[7];
     }
     return pc;
 }
@@ -123,13 +121,13 @@ u16 *opu_task(ScriptThread *th, u16 *pc)
 
     if (i == 0) {
         for (i = 1; i < 4; i++) {
-            if (sub->reg[i] == 0) {
+            if (sub->tasks[i].tagged == 0) {
                 goto found; /* DEBT(GOTO): free slot shares the store with the explicit-slot path */
             }
         }
     } else {
 found:
-        sub->reg[i] = (int)((u8 *)pc + (s16)pc[1]) | flag;
+        sub->tasks[i].tagged = (int)((u8 *)pc + (s16)pc[1]) | flag;
         sub->b10[i] = 0;
     }
     return pc + 2;
@@ -140,11 +138,11 @@ u16 *func_002A0C58(ScriptThread *th, u16 *pc) {
     ScriptSub *sub = th->sub;
 
     if (idx == 0) {
-        sub->reg[3] = 0;
-        sub->reg[2] = 0;
-        sub->reg[1] = 0;
+        sub->tasks[3].tagged = 0;
+        sub->tasks[2].tagged = 0;
+        sub->tasks[1].tagged = 0;
     } else {
-        sub->reg[idx] = 0;
+        sub->tasks[idx].tagged = 0;
     }
     return pc + 1;
 }
@@ -313,7 +311,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 
 u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
 {
-    T6_SubMove *sub = (T6_SubMove *)th->sub; /* DEBT(CAST): see T6_SubMove */
+    ScriptSub *sub = th->sub;
     int mode;
 
     sub->bBA = ((u8 *)pc)[2];
@@ -535,7 +533,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
 
 u16 *func_002A1538(ScriptThread *th, u16 *pc)
 {
-    T6_SubAnim *sub = (T6_SubAnim *)th->sub; /* DEBT(CAST): see T6_SubAnim */
+    ScriptSub *sub = th->sub;
     u16 flags = th->flags;
     int a;
     int b;

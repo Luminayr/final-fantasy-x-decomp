@@ -3913,27 +3913,31 @@ typedef struct Pair {
 } Pair;
 
 /* Script thread (actor) record used by the 0x29xxxx/0x2Axxxx opcode handlers. */
+/* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
-    int reg[4];
-    u8 b10[4];                  /* per-reg byte, cleared with reg[] by opu_task */
+    union {
+        u16 *pc;
+        int tagged;             /* opu_task combines a bytecode address with a flag */
+    } tasks[4];
+    u8 b10[4];                  /* per-task byte cleared by opu_task */
     u16 h14;                    /* NAME guess: index into owu_eff_status */
     u8 pad16[2];
     u8 b18;
     u8 b19;
-    u16 h1A;
-    u8 pad1C[2];
-    u8 b1E;                     /* index into ScriptThread.res (opu_vibration) */
+    u16 serial;
+    u16 parentIndex;
+    u8 b1E;                     /* index into OpusPool.res (opu_vibration) */
     u8 pad1F[1];
     u16 *stk[4];                /* NAME guess: return-address stack; depth guessed (members from 0x30 on are used by 0x29CBD0) */
     float v30[3];               /* NAME guess: vectors/angles handed to the 0x1A7840 family by func_0029CBD0 */
     float f3C;
     float v40[3];
     float f4C;
-    u8 pad50[0x40];
-    float f90;                  /* NAME guess: position */
-    float f94;
-    float f98;
-    u8 pad9C[0xC];
+    float value[2][4];          /* opu_s_div computes steps toward zero */
+    float step[2][4];
+    float pos[4];
+    u16 hA0, hA2;
+    float fA4;
     union {
         u16 *p;
         int w;
@@ -3956,10 +3960,48 @@ typedef struct ScriptSub {
     int wC8;                    /* copied into the draw request by func_002B0178 */
     u8 padCC[0x14];
     int *pE0;                   /* resource entry looked up by func_002A4AA0 */
+    u8 padE4[0xE];
+    s16 hF2, hF4;
+    u8 padF6[0xA];
 } ScriptSub;
 
+typedef struct OpusVt54 {
+    u8 pad00[0x54];
+    void (*f54)(ScriptSub *);
+} OpusVt54;
+
+/* Three execution lists and one draw list share the same 0x100-byte slots. */
+typedef struct IdList {
+    u8 pad00[2];
+    s16 serial;
+    u32 flags;
+    u8 pad08[8];
+    s16 *lists[3];
+    s16 *draw_list;
+    ScriptSub *subs;
+    u8 pad24[0x10];
+    u16 count;
+    u16 max_used;
+} IdList;
+
+typedef struct OpusPool {
+    IdList slots;
+    u16 cur_used;
+    u8 pad3A[0x16];
+    OpusVt54 *vt50;
+    u8 pad54[8];
+    int camera;
+    int res[4];
+    u8 pad70[0x38];
+    void *pA8;
+} OpusPool;
+
 typedef struct ScriptThread {
-    float v00[4];               /* NAME guess: two vectors at the start (func_0029CBD0) */
+    union {
+        float v00[4];
+        ScriptSub *unit;
+        struct ScriptThread *self;
+    } result;
     float v10[4];
     u8 pad20[0x60];
     float m80[4][4];            /* matrices built by opu_mdmap */
@@ -3978,10 +4020,8 @@ typedef struct ScriptThread {
     ScriptSub *sub;
     u8 pad224[0x9C];
     float m2C0[4][4];
-    u8 obj300[0x5C];            /* NAME guess: embedded sub-object at 0x300 */
-    int h35C;                   /* handle inside the sub-object (func_0029CBD0) */
-    int res[4];                 /* 0x360: resource handles indexed by ScriptSub.b1E (count guessed) */
-    u8 pad370[0x48];
+    OpusPool pool;
+    u8 pad3AC[0xC];
     u16 h3B8;
 } ScriptThread;
 
@@ -4082,14 +4122,6 @@ typedef struct SysFlags {
     u8 b22;
     u8 b23;
 } SysFlags;
-
-/* NAME guess: list of s16 ids (-1 terminated) at +0x1C, capacity count at +0x34 */
-typedef struct IdList {
-    u8 pad0[0x1C];
-    s16 *list;
-    u8 pad20[0x14];
-    u16 count;
-} IdList;
 
 /* Message passed to the attach-style opcode handlers. */
 typedef struct ScriptMsg {

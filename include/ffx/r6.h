@@ -189,12 +189,6 @@ void func_206C440(int a, int b);
 
 typedef struct R6Vec3 { float x; float y; float z; } R6Vec3;
 
-typedef struct R6Th300 {    /* embedded object at ScriptThread.obj300 */
-    int w0;
-    u32 flags4;
-} R6Th300;
-#define R6_TH300(th) ((R6Th300 *)(th)->obj300)
-
 /* jump with the byte offset in operand n. DEBT(CAST): byte arithmetic on a u16 stream */
 #define SCRIPT_JUMP_AT(pc, n) ((u16 *)((char *)(pc) + (s16)(pc)[n]))
 

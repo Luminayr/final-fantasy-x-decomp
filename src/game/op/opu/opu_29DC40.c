@@ -15,7 +15,7 @@
 
 u16 *func_0029DC40(ScriptThread *th, u16 *pc)
 {
-    R6Th300 *t = R6_TH300(th);
+    IdList *t = &th->pool.slots;
     ScriptSub *sub = th->sub;
     u32 mask = pc[1];
     int n;
@@ -25,36 +25,36 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
     }
     switch ((th->flags & 0x7000) >> 12) {
     case 0:
-        t->flags4 |= mask;
+        t->flags |= mask;
         pc += 2;
         break;
     case 1:
-        t->flags4 &= ~mask;
+        t->flags &= ~mask;
         pc += 2;
         break;
     case 2:
-        if (t->flags4 & mask) {
+        if (t->flags & mask) {
             pc = SCRIPT_JUMP_AT(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 3:
-        if (!(t->flags4 & mask)) {
+        if (!(t->flags & mask)) {
             pc = SCRIPT_JUMP_AT(pc, 2);
         } else {
             pc += 3;
         }
         break;
     case 4:
-        if (t->flags4 & mask) {
+        if (t->flags & mask) {
             th->f210 = 1;
         } else {
             pc += 2;
         }
         break;
     case 5:
-        if (t->flags4 & mask) {
+        if (t->flags & mask) {
             pc += 2;
         } else {
             th->f210 = 1;
@@ -63,7 +63,7 @@ u16 *func_0029DC40(ScriptThread *th, u16 *pc)
     case 6:
         n = opus_en_index(sub) + 1;
         if (owu_eff_status[sub->h14].b8 == n) {
-            t->flags4 |= mask;
+            t->flags |= mask;
         }
         pc += 2;
         break;
@@ -127,7 +127,7 @@ u16 *func_0029DD98(ScriptThread *th, u16 *pc)
 
 u16 *func_0029DED8(ScriptThread *th, u16 *pc)
 {
-    ScriptSub *sub = opus_no_get(th->obj300, th->sub, (s16)pc[1]);
+    ScriptSub *sub = opus_no_get(&th->pool, th->sub, (s16)pc[1]);
     s16 mask = pc[2];
     int n;
 
@@ -400,7 +400,7 @@ u16 *func_0029E8F0(ScriptThread *th, u16 *pc)
 u16 *opu_v_get(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    ScriptSub *tgt = opus_no_get(th->obj300, sub, (s16)pc[2]);
+    ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[2]);
     s16 op = pc[1];
     int ofs = ((op & 7) << 4) + 0x30;
     int *src = (int *)((char *)tgt + ofs);
@@ -426,13 +426,13 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
     }
     if (op & 0x10) {
         if (fx) {
-            sub->f90 = tgt->f90;
+            sub->pos[0] = tgt->pos[0];
         }
         if (fy) {
-            sub->f94 = tgt->f94;
+            sub->pos[1] = tgt->pos[1];
         }
         if (fz) {
-            sub->f98 = tgt->f98;
+            sub->pos[2] = tgt->pos[2];
         }
     }
     return pc + 3;
@@ -455,57 +455,57 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        func_002A06A0(sub->b18, th->v00);
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        func_002A06A0(sub->b18, th->result.v00);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x1000:
         h = _opu_func_002965F8(sub->b18, th->b21E) * 0.5f;
-        func_002A06A0(sub->b18, th->v00);
+        func_002A06A0(sub->b18, th->result.v00);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
         if (th->b21E != 0 && _opu_MsGetChrFly(sub->b18) == 0 && _opu_func_001ADA00() == 0) {
-            th->v00[1] -= h;
+            th->result.v00[1] -= h;
         }
         _opu_opus_get_bone_vertex(th->v10, owu_chr_hd[sub->b18], 0x8003);
-        th->v00[0] = th->v10[0];
-        th->v00[2] = th->v10[2];
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        th->result.v00[0] = th->v10[0];
+        th->result.v00[2] = th->v10[2];
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x2000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->h14], th->v00, 0);
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        opus_v_en_all(&owu_eff_status[sub->h14], th->result.v00, 0);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x3000:
         func_002967E8(th, pc);
-        _opu_MsGetChrBtlPos(sub->b18, th->v00);
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        _opu_MsGetChrBtlPos(sub->b18, th->result.v00);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x4000:
-        func_002A06A0(sub->b18, th->v00);
+        func_002A06A0(sub->b18, th->result.v00);
         h = _opu_func_002965F8(sub->b18, th->b21E) * 0.5f;
         if (_opu_func_002966E8(sub->b18) != 0) {
-            th->v00[1] += h;
+            th->result.v00[1] += h;
         }
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x5000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->h14], th->v00, 1);
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        opus_v_en_all(&owu_eff_status[sub->h14], th->result.v00, 1);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x6000:
     case 0x7000:
         bone = (th->flags & 0x1000) ? 0x11 : 0x10;
-        _opu_opus_get_bone_vertex(th->v00, owu_chr_hd[sub->b18], bone | 0x8000);
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        _opu_opus_get_bone_vertex(th->result.v00, owu_chr_hd[sub->b18], bone | 0x8000);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     case 0x8000:
         func_002967E8(th, pc);
-        opus_v_chara_all(th->v00);
-        func_002B5978(sub->v40, th->v00, 16.0f);
+        opus_v_chara_all(th->result.v00);
+        func_002B5978(sub->v40, th->result.v00, 16.0f);
         break;
     }
-    func_002B5978(&sub->f90, sub->v40, 0.0625f);
+    func_002B5978(sub->pos, sub->v40, 0.0625f);
     return pc + 1;
 }
 
@@ -534,7 +534,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        _opu_opus_set_chr_pos(sub->b18, &sub->f90);
+        _opu_opus_set_chr_pos(sub->b18, sub->pos);
         pc += 1;
         break;
     case 0x2000:
@@ -565,8 +565,8 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0x5000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_MsGetChrBtlPos(sub->b18, th->v00);
-        _opu_opus_set_chr_pos(sub->b18, th->v00);
+        _opu_MsGetChrBtlPos(sub->b18, th->result.v00);
+        _opu_opus_set_chr_pos(sub->b18, th->result.v00);
         dir = _opu_MsGetChrBtlDir(sub->b18);
         _opu_opus_set_chr_dirf(sub->b18, func_002ED038(dir));
         break;
@@ -618,7 +618,7 @@ u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
     case 0xA000:
         func_002967E8(th, pc);
         pc += 1;
-        _opu_func_001B6C30(sub->b18, &sub->f90);
+        _opu_func_001B6C30(sub->b18, sub->pos);
         break;
     case 0xB000:
         func_002967E8(th, pc);
@@ -658,8 +658,8 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
     {
         u8 *p;
         s32 idx;
-        s1 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[2]);
-        s2 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[3]);
+        s1 = (ScriptSub *)opus_no_get(&th->pool, sub, (s16)pc[2]);
+        s2 = (ScriptSub *)opus_no_get(&th->pool, sub, (s16)pc[3]);
         idx = (s16)pc[1];
         f0 = 0.0f;
         pc += 4;
@@ -671,8 +671,8 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
     {
         u32 b7;
         u32 b6;
-        s1 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[1]);
-        s2 = (ScriptSub *)opus_no_get(R6_TH300(th), sub, (s16)pc[2]);
+        s1 = (ScriptSub *)opus_no_get(&th->pool, sub, (s16)pc[1]);
+        s2 = (ScriptSub *)opus_no_get(&th->pool, sub, (s16)pc[2]);
         b7 = ((u8 *)pc)[7];
         b6 = ((u8 *)pc)[6];
         f2 = *(float *)((u8 *)sub + b6);
@@ -732,8 +732,8 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
     u8 ofs1;
     u8 ofs2;
 
-    _opu_func_002A06D0(sub->b18, th->v00);
-    dir = _opu_func_002A0618(th->v00[0]);
+    _opu_func_002A06D0(sub->b18, th->result.v00);
+    dir = _opu_func_002A0618(th->result.v00[0]);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         sub->v30[1] = dir;
@@ -756,8 +756,8 @@ u16 *opu_r_en(ScriptThread *th, u16 *pc)
         break;
     case 0x4000:
         func_002967E8(th, pc);
-        opus_v_en_all(&owu_eff_status[sub->h14], th->v00, 0);
-        dir = op_deg_get(th->v10, sub->f90, sub->f98, th->v00[0], th->v00[2]);
+        opus_v_en_all(&owu_eff_status[sub->h14], th->result.v00, 0);
+        dir = op_deg_get(th->v10, sub->pos[0], sub->pos[2], th->result.v00[0], th->result.v00[2]);
         ofs1 = ((u8 *)pc)[2];
         ofs2 = ((u8 *)pc)[3];
         *(float *)((char *)sub + ofs1) = dir;
@@ -786,8 +786,8 @@ int _opu_op_deg_in_check(float a, float min, float max) __asm__("op_deg_in_check
 u16 *func_0029F5F8(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    ScriptSub *tgt = opus_no_get(th->obj300, sub, (s16)pc[1]);
-    float deg = _opu_op_deg_get(th, sub->f90, sub->f98, tgt->f90, tgt->f98);
+    ScriptSub *tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
+    float deg = _opu_op_deg_get(th, sub->pos[0], sub->pos[2], tgt->pos[0], tgt->pos[2]);
     u8 ofs1 = ((u8 *)pc)[4];
     u8 ofs2 = ((u8 *)pc)[5];
 
@@ -1007,8 +1007,8 @@ u16 *opu_v_scale(ScriptThread *th, u16 *pc)
         break;
     case 0x2000:
         if (th->b21E != 0) {
-            _opu_MsGetChrScale(sub->b18, th->v00);
-            s = th->v00[1];
+            _opu_MsGetChrScale(sub->b18, th->result.v00);
+            s = th->result.v00[1];
             if (s < 0.0f) {
                 s = -s;
             }
@@ -1055,14 +1055,14 @@ u16 *func_0029FD20(ScriptThread *th, u16 *pc)
     h = MsGetChrGround(sub->b18);
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        if (sub->f94 <= h) {
+        if (sub->pos[1] <= h) {
             pc = (u16 *)((char *)pc + (s16)pc[1]);
         } else {
             pc += 2;
         }
         break;
     case 0x1000:
-        if (h <= sub->f94) {
+        if (h <= sub->pos[1]) {
             pc = (u16 *)((char *)pc + (s16)pc[1]);
         } else {
             pc += 2;
@@ -1074,36 +1074,36 @@ u16 *func_0029FD20(ScriptThread *th, u16 *pc)
 
 u16 *opu_s_div(ScriptThread *th, u16 *pc)
 {
-    T6_SubVel *sub = (T6_SubVel *)th->sub; /* DEBT(CAST): see T6_SubVel */
+    ScriptSub *sub = th->sub;
     float n = pc[1];
 
     switch (th->flags & 0xE00) {
     case 0x000:
         if (th->flags & 0x1000) {
-            sub->da[0] = -(sub->a[0] / n);
+            sub->step[0][0] = -(sub->value[0][0] / n);
         }
         if (th->flags & 0x2000) {
-            sub->da[1] = -(sub->a[1] / n);
+            sub->step[0][1] = -(sub->value[0][1] / n);
         }
         if (th->flags & 0x4000) {
-            sub->da[2] = -(sub->a[2] / n);
+            sub->step[0][2] = -(sub->value[0][2] / n);
         }
         if (th->flags & 0x8000) {
-            sub->da[3] = -(sub->a[3] / n);
+            sub->step[0][3] = -(sub->value[0][3] / n);
         }
         break;
     case 0x200:
         if (th->flags & 0x1000) {
-            sub->db[0] = -(sub->b[0] / n);
+            sub->step[1][0] = -(sub->value[1][0] / n);
         }
         if (th->flags & 0x2000) {
-            sub->db[1] = -(sub->b[1] / n);
+            sub->step[1][1] = -(sub->value[1][1] / n);
         }
         if (th->flags & 0x4000) {
-            sub->db[2] = -(sub->b[2] / n);
+            sub->step[1][2] = -(sub->value[1][2] / n);
         }
         if (th->flags & 0x8000) {
-            sub->db[3] = -(sub->b[3] / n);
+            sub->step[1][3] = -(sub->value[1][3] / n);
         }
         break;
     }
@@ -1137,7 +1137,7 @@ u16 *func_0029FF10(ScriptThread *th, u16 *pc)
         v[3] = 0.0f - v[3];
     }
     if (pos) {
-        v = &sub->f90;
+        v = sub->pos;
         if (fx) {
             v[0] = 0.0f - v[0];
         }
@@ -1166,26 +1166,26 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
     case 0x0000: {
         int idx;
         float *v30;
-        _opu_op_unit_m(th->v00);
+        _opu_op_unit_m(th->result.v00);
         ((float *)th->m80)[0] = _opu_func_002B3DB0(4096.0f);
         ((float *)th->m80)[1] = _opu_func_002B3DB0(4096.0f);
         ((float *)th->m80)[2] = _opu_func_002B3DB0(4096.0f);
-        _opu_func_002B5348(th->v00, th->v00, th->m80, sub->v40);
+        _opu_func_002B5348(th->result.v00, th->result.v00, th->m80, sub->v40);
         idx = pc[1] & 0xF;
         v30 = sub->v30;
         MMI_SQ_ZERO(0x90, th);
         *(float *)((char *)th + 0x98) = v30[idx];
         pc += 2;
-        _opu_func_002B5880(sub->v40, th->v00, (char *)th + 0x90);
-        func_002B5978(&sub->f90, sub->v40, 0.0625f);
+        _opu_func_002B5880(sub->v40, th->result.v00, (char *)th + 0x90);
+        func_002B5978(sub->pos, sub->v40, 0.0625f);
         break;
     }
     case 0x1000:
-        th->v00[0] = _opu_func_002B3DB0(sub->v30[0]) + sub->v40[0];
+        th->result.v00[0] = _opu_func_002B3DB0(sub->v30[0]) + sub->v40[0];
         pc += 1;
-        th->v00[1] = _opu_func_002B3DB0(sub->v30[1]) + sub->v40[1];
-        th->v00[2] = _opu_func_002B3DB0(sub->v30[2]) + sub->v40[2];
-        func_002B5978(&sub->f90, th->v00, 0.0625f);
+        th->result.v00[1] = _opu_func_002B3DB0(sub->v30[1]) + sub->v40[1];
+        th->result.v00[2] = _opu_func_002B3DB0(sub->v30[2]) + sub->v40[2];
+        func_002B5978(sub->pos, th->result.v00, 0.0625f);
         break;
     case 0x2000: {
         float r0 = (float)(s16)pc[4] * 0.00390625f;
@@ -1194,15 +1194,15 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         u64 v;
         u32 v32;
 
-        th->v00[0] = _opu_func_002B3E38((float)(s16)pc[1], r0);
-        th->v00[1] = _opu_func_002B3E38((float)(s16)pc[2], r1);
-        th->v00[2] = _opu_func_002B3E38((float)(s16)pc[3], r2);
+        th->result.v00[0] = _opu_func_002B3E38((float)(s16)pc[1], r0);
+        th->result.v00[1] = _opu_func_002B3E38((float)(s16)pc[2], r1);
+        th->result.v00[2] = _opu_func_002B3E38((float)(s16)pc[3], r2);
         {
             u16 ofs;
-            void *a0 = th->v00;
+            void *a0 = th->result.v00;
             void *a1;
             __asm__ volatile("" : "+r"(a0));
-            a1 = th->v00;
+            a1 = th->result.v00;
             __asm__ volatile("" : "+r"(a1));
             ofs = pc[7];
             _opu_func_002B6440(a0, a1, *(float *)((char *)sub + ofs));
@@ -1215,7 +1215,7 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         __asm__ volatile("pexew %0, %1" : "=r"(v32) : "r"(v));
         *(u32 *)&sub->v40[2] = v32;
         __asm__ volatile("" : : : "memory");
-        func_002B5978(&sub->f90, sub->v40, 0.0625f);
+        func_002B5978(sub->pos, sub->v40, 0.0625f);
         pc += 8;
         break;
     }
@@ -1231,9 +1231,9 @@ u16 *opu_length(ScriptThread *th, u16 *pc)
 
     if (((s16)th->flags & 0xF000) == 0) {
         ofs = pc[2];
-        tgt = opus_no_get(th->obj300, sub, (s16)pc[1]);
+        tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
         pc += 3;
-        *(float *)((char *)sub + ofs) = op_length_get(&sub->f90, &tgt->f90) * 16.0f; /* DEBT(CAST): operand is a byte offset into ScriptSub */
+        *(float *)((char *)sub + ofs) = op_length_get(sub->pos, tgt->pos) * 16.0f; /* DEBT(CAST): operand is a byte offset into ScriptSub */
     }
     return pc;
 }
@@ -1249,16 +1249,16 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
     ScriptSub *tgt;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        tgt = opus_no_get(th->obj300, sub, (s16)pc[1]);
+        tgt = opus_no_get(&th->pool, sub, (s16)pc[1]);
         _opu_op_unit_m(th->m80);
-        _opu_func_002B5318(th->m80, th->m80, &tgt->f90);
+        _opu_func_002B5318(th->m80, th->m80, tgt->pos);
         func_002B56D8(th->m80, _opu_opus_local_get(th, tgt), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
         MMI_SQ_ZERO(0x0, th);
         pc += 2;
-        _opu_func_002B58B0(th->v00, th->mC0, th->v00);
-        sub->f90 = (float)((((int *)th)[0] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
-        sub->f94 = (float)((((int *)th)[1] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
+        _opu_func_002B58B0(th->result.v00, th->mC0, th->result.v00);
+        sub->pos[0] = (float)((((int *)th)[0] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
+        sub->pos[1] = (float)((((int *)th)[1] - 0x8000) >> 4) * sub->v40[0] * 0.00390625f;
     }
     return pc;
 }
