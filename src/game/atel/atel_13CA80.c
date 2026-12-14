@@ -599,15 +599,15 @@ void func_0013DA08(Actor *a, void *op)
         a->config.bytes.bAC = func_00110560(a->ptr9C);
     }
     g = D_0058E3D8;
-    if (a->id == g->hA) {
-        g->prev[0] = g->cur[0];
-        g->prev[1] = g->cur[1];
-        g->prev[2] = g->cur[2];
-        g->prev[3] = g->cur[3];
-        g->cur[0] = st->x;
-        g->cur[1] = st->y;
-        g->cur[2] = st->z;
-        g->cur[3] = 1.0f;
+    if (a->id == g->controlledActorId) {
+        g->motion.previous[0] = g->motion.current[0];
+        g->motion.previous[1] = g->motion.current[1];
+        g->motion.previous[2] = g->motion.current[2];
+        g->motion.previous[3] = g->motion.current[3];
+        g->motion.current[0] = st->x;
+        g->motion.current[1] = st->y;
+        g->motion.current[2] = st->z;
+        g->motion.current[3] = 1.0f;
         if (a->ptr9C != 0) {
             AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
             AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
@@ -1224,12 +1224,12 @@ void func_0013EF90(Actor *a, void *op, int id, ObjPoolSlot *entry) {
     float f1C;
 
     if (id == 0xFFFF) {
-        v2[0] = D_0058E3D8->prev[0];
-        v2[1] = D_0058E3D8->prev[1];
-        v2[2] = D_0058E3D8->prev[2];
-        v3[0] = D_0058E3D8->cur[0];
-        v3[1] = D_0058E3D8->cur[1];
-        v3[2] = D_0058E3D8->cur[2];
+        v2[0] = D_0058E3D8->motion.previous[0];
+        v2[1] = D_0058E3D8->motion.previous[1];
+        v2[2] = D_0058E3D8->motion.previous[2];
+        v3[0] = D_0058E3D8->motion.current[0];
+        v3[1] = D_0058E3D8->motion.current[1];
+        v3[2] = D_0058E3D8->motion.current[2];
     } else {
         ActorState *st2 = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
         v2[0] = st2->px;
@@ -1322,12 +1322,12 @@ void func_0013F288(Actor *a, void *op, Actor *target) {
     v1[0] = st->f30;
     v1[1] = st->f34;
     v1[2] = st->f38;
-    v2[0] = D_0058E3D8->prev[0];
-    v2[1] = D_0058E3D8->prev[1];
-    v2[2] = D_0058E3D8->prev[2];
-    v3[0] = D_0058E3D8->cur[0];
-    v3[1] = D_0058E3D8->cur[1];
-    v3[2] = D_0058E3D8->cur[2];
+    v2[0] = D_0058E3D8->motion.previous[0];
+    v2[1] = D_0058E3D8->motion.previous[1];
+    v2[2] = D_0058E3D8->motion.previous[2];
+    v3[0] = D_0058E3D8->motion.current[0];
+    v3[1] = D_0058E3D8->motion.current[1];
+    v3[2] = D_0058E3D8->motion.current[2];
     f1C = st->f1C;
     if (v2[0] != v3[0] || v2[2] != v3[2] || (a->flags34.w & 0x10000)) {
         a->flags34.w &= ~0x10000;
@@ -1415,12 +1415,12 @@ int func_0013F6D8(Actor *a, void *op)
     sz = st->z;
     if (st->h28 == 0xFFFF) {
         EvGameState *g = D_0058E3D8;
-        prev_x = g->prev[0];
-        prev_y = g->prev[1];
-        prev_z = g->prev[2];
-        cur_x = g->cur[0];
-        cur_y = g->cur[1];
-        cur_z = g->cur[2];
+        prev_x = g->motion.previous[0];
+        prev_y = g->motion.previous[1];
+        prev_z = g->motion.previous[2];
+        cur_x = g->motion.current[0];
+        cur_y = g->motion.current[1];
+        cur_z = g->motion.current[2];
     } else {
         ActorState *st2 = AtelGetPosWorkAdrs(AtelGetBasicWork(st->h28));
         prev_x = st2->px;
@@ -1546,18 +1546,18 @@ void func_0013FB40(Actor *a, void *op, Actor *target)
     st2 = AtelGetPosWorkAdrs(target);
     angle = -st->f34;
     t = st->x;
-    prev_x = D_0058E3D8->prev[0];
-    prev_y = D_0058E3D8->prev[1];
+    prev_x = D_0058E3D8->motion.previous[0];
+    prev_y = D_0058E3D8->motion.previous[1];
     prev_x -= t;
-    cur_y = D_0058E3D8->cur[1];
+    cur_y = D_0058E3D8->motion.current[1];
     p1 = st->z;
     prev_y -= st->y;
-    prev_z = D_0058E3D8->prev[2];
+    prev_z = D_0058E3D8->motion.previous[2];
     cur_y -= st->y;
-    cur_z = D_0058E3D8->cur[2];
+    cur_z = D_0058E3D8->motion.current[2];
     hx = st->f30;
     prev_z -= p1;
-    cur_x = D_0058E3D8->cur[0];
+    cur_x = D_0058E3D8->motion.current[0];
     cur_z -= p1;
     hz = st->f38;
     f1C = st->f1C;
@@ -1667,7 +1667,7 @@ void func_0013FB40(Actor *a, void *op, Actor *target)
             }
             if (hit) {
                 if (D_0058E3D8->h1E8 == 0xFFFF || r2 < D_0058E3D8->f1EC) {
-                    if (func_002D47E8(st2->f34, st->f3C, D_0058E3D8->cur[0], D_0058E3D8->cur[2], st->x, st->z)) {
+                    if (func_002D47E8(st2->f34, st->f3C, D_0058E3D8->motion.current[0], D_0058E3D8->motion.current[2], st->x, st->z)) {
                         D_0058E3D8->f1EC = r2;
                         D_0058E3D8->h1E8 = a->id;
                     }
@@ -1701,9 +1701,9 @@ int func_00140038(Actor *a, void *op, Actor *a2)
         px = st->x;
         py = st->y;
         pz = st->z;
-        cx = D_0058E3D8->cur[0];
-        cy = D_0058E3D8->cur[1];
-        cz = D_0058E3D8->cur[2];
+        cx = D_0058E3D8->motion.current[0];
+        cy = D_0058E3D8->motion.current[1];
+        cz = D_0058E3D8->motion.current[2];
         if (stAA != one) {
             return 0;
         }
@@ -1728,9 +1728,9 @@ int func_00140038(Actor *a, void *op, Actor *a2)
             px = st->x;
             py = st->y;
             pz = st->z;
-            cx = D_0058E3D8->cur[0];
-            cy = D_0058E3D8->cur[1];
-            cz = D_0058E3D8->cur[2];
+            cx = D_0058E3D8->motion.current[0];
+            cy = D_0058E3D8->motion.current[1];
+            cz = D_0058E3D8->motion.current[2];
             if (st->f2C < 0.0f) {
                 dist = func_002D4278(cx - px, cy - py, cz - pz);
             } else {
@@ -1837,7 +1837,7 @@ void func_00140558(Actor *a, ActorBind *op)
     if (!(a->flags34.w & 0x80)) {
         return;
     }
-    id = D_0058E3D8->hA;
+    id = D_0058E3D8->controlledActorId;
     switch (a->hdr->type) {
     case 2:
         if (id != 0xFFFF) {

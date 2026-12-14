@@ -453,7 +453,7 @@ void func_00149E88(ScrBlobQ *p, int on)
         if (flags & 2) {
             int play = 0;
 
-            if ((D_0058E3D8->flags.u & 0x80000) && (u32)D_0058E3D8->w1F4 >= 4) {
+            if ((D_0058E3D8->flags.u & 0x80000) && (u32)D_0058E3D8->activeFrames >= 4) {
                 if (flags & 0x100) {
                     play = on ? play : 1;
                 }
@@ -516,7 +516,7 @@ void AtelExecEventSound(void)
         if (((flags & 0x03000008) == 8) && (MsBattleCheck() == 0))
         {
             table = func_00139228(D_0058E3D8->script);
-            context = D_0058E3D8->w1F4;
+            context = D_0058E3D8->activeFrames;
             if (table != 0)
             {
                 for (i = 0; i < table->count; i++)

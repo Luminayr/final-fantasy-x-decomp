@@ -299,7 +299,6 @@ int func_0014B8B8(void);
 AtelOperation *func_0014B8C0(u32 v);
 void func_0014B8E8(int group, AtelOperation *ops);
 void func_0014BF60(void);
-void func_0014C7F8(u64 *buffer, s32 size, struct OpTim2 *texture);
 void func_0014C828(s32 v);
 void func_0014CB88(void);
 void func_0014CE48(AtelRumbleChannel *r);

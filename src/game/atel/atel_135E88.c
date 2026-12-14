@@ -19,11 +19,11 @@ void AtelSetSndCameraPos(void)
     D_0058D1E0 = -1;
     old = AtelChangeCurrentCtrl(0);
     ctrl = AtelGetCurCtrlWork();
-    if (ctrl->hA != 0xFFFF) {
+    if (ctrl->controlledActorId != 0xFFFF) {
         ActorState *st;
 
         func_002DCF48(mat, D_0058D1A0);
-        st = AtelGetPosWorkAdrs(AtelGetBasicWork(ctrl->hA));
+        st = AtelGetPosWorkAdrs(AtelGetBasicWork(ctrl->controlledActorId));
         mat[12] = st->x;
         mat[13] = st->y;
         mat[14] = st->z;
@@ -39,7 +39,6 @@ void func_00135F50(void) {
 }
 
 extern float func_002D5AE8(void *p0, void *p1, void *p2);
-extern void func_00142FF0(s32 id, float *x, float *y, float *z);
 extern s32 func_00148A38(s32 id);
 extern void func_001430B0(s32 id, float *x, float *y, float *z);
 extern void SndSepVolumeDirect(s32 id, s32 vol);
@@ -69,7 +68,7 @@ void func_00135F60(Snd3dWork *work, int b, int c)
     }
     flags = param->flags;
     v0[3] = 1.0f;
-    if (flags & 4) {
+    if (flags & ATEL_SOUND_LISTEN_AT_ACTOR) {
         if (D_0058D1E0 != 1) {
             float *m = D_0058D160;
             VU0_LQC2(16, 0, m);
@@ -88,14 +87,14 @@ void func_00135F60(Snd3dWork *work, int b, int c)
         }
         D_0058D1E0 = 0;
     }
-    if (flags & 2) {
+    if (flags & ATEL_SOUND_ACTOR) {
         u16 id = w->source.actorId;
         s32 kind;
         func_00142FF0(id, &v0[0], &v0[1], &v0[2]);
         kind = func_00148A38(id);
         if (kind == 2 || kind == 5) {
             func_001430B0(id, &v1[0], &v1[1], &v1[2]);
-            flags |= 1;
+            flags |= ATEL_SOUND_SEGMENT;
         }
     } else {
         float x = w->source.pos.start[0];
@@ -104,7 +103,7 @@ void func_00135F60(Snd3dWork *work, int b, int c)
         v0[0] = x;
         v0[1] = y;
         v0[2] = z;
-        if (flags & 1) {
+        if (flags & ATEL_SOUND_SEGMENT) {
             float x2 = w->source.pos.end[0];
             float y2 = w->source.pos.end[1];
             float z2 = w->source.pos.end[2];
@@ -118,7 +117,7 @@ void func_00135F60(Snd3dWork *work, int b, int c)
     VU0_OP("vmadday.xyzw ACC, $vf17, $vf24y");
     VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf24z");
     VU0_OP("vmaddw.xyzw $vf24, $vf19, $vf24w");
-    if (flags & 1) {
+    if (flags & ATEL_SOUND_SEGMENT) {
         v1[3] = 1.0f;
         VU0_LQC2(25, 0, v1);
         VU0_OP("vmulax.xyzw ACC, $vf16, $vf25x");
@@ -139,7 +138,7 @@ void func_00135F60(Snd3dWork *work, int b, int c)
     VU0_OP("vmulax.xyz ACC, $vf24, $vf26x");
     VU0_OP("vmaddy.xyz $vf24, $vf25, $vf26y");
     VU0_SQC2(24, 0, v0);
-    if (flags & 0x8000) {
+    if (flags & ATEL_SOUND_DISTANCE_XZ) {
         VU0_OP("vmul.xyzw $vf26, $vf24, $vf24");
         VU0_OP("vaddz.x $vf26, $vf26, $vf26z");
         VU0_OP("vsqrt Q, $vf26x");
@@ -240,15 +239,15 @@ void func_00136450(void)
         next++;
         func_00135F60(entry, 0, 0x100);
         entry = next;
-    } while ((s32) next < (s32) (D_0058D1F0 + 16));
+    } while ((s32) next < (s32) (D_0058D1F0 + ATEL_SOUND_SLOTS));
 }
 
 Snd3dWork *AtelGetSnd3dWork(s32 id) {
     s32 n;
 
     if (id >= 0) {
-        if (id > 15) {
-            n = 15;
+        if (id >= ATEL_SOUND_SLOTS) {
+            n = ATEL_SOUND_SLOTS - 1;
         } else {
             n = id;
         }
@@ -264,8 +263,8 @@ void func_00136520(int i)
     Snd3dWork *e;
 
     if (i >= 0) {
-        if (i > 15) {
-            idx = 15;
+        if (i >= ATEL_SOUND_SLOTS) {
+            idx = ATEL_SOUND_SLOTS - 1;
         } else {
             idx = i;
         }
@@ -282,7 +281,7 @@ void func_00136520(int i)
 void AtelClearSnd3dWorkAll(void) {
     int i;
 
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < ATEL_SOUND_SLOTS; i++) {
         func_00136520(i);
     }
     D_0058D1E4 = 0;

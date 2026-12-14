@@ -542,19 +542,19 @@ void func_00144968(int id)
     EvGameState *s;
     float x, y, z;
 
-    D_0058E3D8->hA = id;
+    D_0058E3D8->controlledActorId = id;
     if (id != 0xFFFF) {
         st = AtelGetPosWorkAdrs(AtelGetBasicWork(id));
         s = D_0058E3D8;
         x = st->x;
         y = st->y;
         z = st->z;
-        s->prev[0] = x;
-        s->prev[1] = y;
-        s->prev[2] = z;
-        s->cur[0] = x;
-        s->cur[1] = y;
-        s->cur[2] = z;
+        s->motion.previous[0] = x;
+        s->motion.previous[1] = y;
+        s->motion.previous[2] = z;
+        s->motion.current[0] = x;
+        s->motion.current[1] = y;
+        s->motion.current[2] = z;
     }
 }
 
@@ -740,25 +740,25 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorW
     r->sepHeader = 0;
     r->scripts = 0;
     r->scriptFlags = 0;
-    r->w1F4 = 0;
+    r->activeFrames = 0;
     r->resolveLocal = 0;
     r->b08 = 0;
-    r->hA = 0xFFFF;
+    r->controlledActorId = 0xFFFF;
     r->script = a1;
-    r->prev[0] = 0;
-    r->prev[1] = 0;
-    r->prev[2] = 0;
-    r->prev[3] = 1.0f;
-    r->cur[3] = 1.0f;
+    r->motion.previous[0] = 0;
+    r->motion.previous[1] = 0;
+    r->motion.previous[2] = 0;
+    r->motion.previous[3] = 1.0f;
+    r->motion.current[3] = 1.0f;
     r->h1E8 = 0xFFFF;
     r->flags.init.b28 = 1;
     r->flags.init.b29 = 1;
     r->flags.init.b30 = 0;
     r->f210.b.b6 = 1;
     r->w214 = -1;
-    r->cur[0] = 0;
-    r->cur[1] = 0;
-    r->cur[2] = 0;
+    r->motion.current[0] = 0;
+    r->motion.current[1] = 0;
+    r->motion.current[2] = 0;
     r->b1E4 = 0;
     r->f1EC = 0;
     r->f1F0 = 0;
@@ -823,7 +823,7 @@ void func_00145148(int id)
 
     func_0013AC00();
     r = AtelGetCtrlWork(id);
-    r->w1F4 = 0;
+    r->activeFrames = 0;
     r->flags.w &= ~1;
 }
 
@@ -875,7 +875,7 @@ void AtelUcOn(void)
                 }
                 if (a->stateAA == 1 && *(u32 *)((u8 *)a + 0x40) != 0xFFFFFFFFL && ok) {
                     a->flags34.b.b5 = 1;
-                    if (a->id == D_0058E3D8->hA && a->ptr9C) {
+                    if (a->id == D_0058E3D8->controlledActorId && a->ptr9C) {
                         Sg_SetPlayer((s32)a->ptr9C);
                         set = 1;
                     }
@@ -929,7 +929,7 @@ int func_001454F8(Actor *a, int on)
 
 int AtelGetNowCtrlTopId(void)
 {
-    int h = D_0058E3D8->hA;
+    int h = D_0058E3D8->controlledActorId;
 
     if (h == 0xFFFF) {
         h = -1;
@@ -979,18 +979,18 @@ void AtelSetCtrlChar(int v)
     if (v >= 0) {
         if (!(D_0058E3D8->flags.u & 0x40)) {
             D_0058E3D8->flags.u |= 0x40;
-            D_0058E3D8->hE = D_0058E3D8->hA;
+            D_0058E3D8->savedActorId = D_0058E3D8->controlledActorId;
         }
     } else {
         if (D_0058E3D8->flags.u & 0x40) {
-            v = D_0058E3D8->hE;
+            v = D_0058E3D8->savedActorId;
             D_0058E3D8->flags.w &= ~0x40;
         } else {
             v = -1;
         }
     }
-    if (D_0058E3D8->hA != 0xFFFF) {
-        func_001454F8(AtelGetBasicWork(D_0058E3D8->hA), 0);
+    if (D_0058E3D8->controlledActorId != 0xFFFF) {
+        func_001454F8(AtelGetBasicWork(D_0058E3D8->controlledActorId), 0);
         func_00145470();
     }
     if (v >= 0 && v != 0xFFFF) {
@@ -1016,7 +1016,7 @@ void func_00145760(int from, int to)
             if (D_0058E3D8->flags.u & 1) {
                 D_0058E3D8->onEvent(D_0058E3D8);
                 if (D_0058E3D8->flags.u & 8) {
-                    D_0058E3D8->w1F4++;
+                    D_0058E3D8->activeFrames++;
                 }
             }
             if (D_0058E3D8->b08 == 1 || D_0058E3D8->b08 == 2) {

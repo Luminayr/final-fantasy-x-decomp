@@ -699,10 +699,10 @@ void AtelUpdateBattleStatus(void)
             MsBattleExeClear();
         }
         dist = func_002D4290(func_002D4278(
-            D_0058E3D8->prev[0] - D_0058E3D8->cur[0],
-            D_0058E3D8->prev[1] - D_0058E3D8->cur[1],
-            D_0058E3D8->prev[2] - D_0058E3D8->cur[2]));
-        if (D_0058E3D8->hA != 0xFFFF && (D_0058E3D8->flags.w & 0x8400051AU) == 0xA && D_0058E3D8->w1F4 >= 7) {
+            D_0058E3D8->motion.previous[0] - D_0058E3D8->motion.current[0],
+            D_0058E3D8->motion.previous[1] - D_0058E3D8->motion.current[1],
+            D_0058E3D8->motion.previous[2] - D_0058E3D8->motion.current[2]));
+        if (D_0058E3D8->controlledActorId != 0xFFFF && (D_0058E3D8->flags.w & 0x8400051AU) == 0xA && D_0058E3D8->activeFrames >= 7) {
             u32 w = D_0058E3D8->f210.w;
             if ((w & 1) && (rec->control10.flags & 0x6000000)) {
                 if (!((w >> 2) & 1)) {

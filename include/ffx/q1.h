@@ -157,7 +157,7 @@ extern float D_0058D1E8;
 extern char D_0056A520[];
 extern char D_0056A518[];
 extern char D_0030B2C0[];
-extern Snd3dWork D_0058D1F0[16];
+extern Snd3dWork D_0058D1F0[ATEL_SOUND_SLOTS];
 void func_00139748(int v);
 void AtelMapLoadBtl(int v);
 void AtelMapLoadNoCache(int v);
@@ -178,7 +178,6 @@ int yiLoadFieldParticleNo(int v);
 int yiLoadBattleFieldParticleNo(int v);
 void SndStandbyStream(int v);
 void SndStartStream(void);
-void func_00136520(int i);
 
 void func_002D6E48(int a, int b, int c, int d);
 
@@ -548,7 +547,6 @@ void func_00143C60(Actor *a);
 void func_00143CD8(int id, char *vars);
 
 extern int D_0058E3DC;
-void func_00142FF0(int id, float *px, float *py, float *pz);
 int func_00143DB8(ScrBlobQ *a);
 void func_00143E18(Actor *a);
 void func_00143E78(Actor *a);

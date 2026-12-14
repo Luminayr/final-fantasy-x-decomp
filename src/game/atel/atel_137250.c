@@ -101,7 +101,7 @@ int func_001375B8(void) {
     EvGameState *g = AtelGetCurCtrlWork();
 
     TkIsDebug();
-    return g->w1F4;
+    return g->activeFrames;
 }
 
 int func_001375E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {

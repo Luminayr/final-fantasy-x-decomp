@@ -1057,10 +1057,10 @@ int func_001478B8(int *state)
 
     D_0058E3D8->flags.w &= ~0x03000000;
     func_001478A8();
-    D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
-    D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
-    D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
-    D_0058E3D8->prev[3] = D_0058E3D8->cur[3];
+    D_0058E3D8->motion.previous[0] = D_0058E3D8->motion.current[0];
+    D_0058E3D8->motion.previous[1] = D_0058E3D8->motion.current[1];
+    D_0058E3D8->motion.previous[2] = D_0058E3D8->motion.current[2];
+    D_0058E3D8->motion.previous[3] = D_0058E3D8->motion.current[3];
     AtelClearMenuOtakaraFlag();
     AtelSetCurrentCtrl(saved);
     func_001387D0(-1, 0, 0);

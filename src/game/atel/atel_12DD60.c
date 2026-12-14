@@ -47,7 +47,7 @@ int func_0012DE58(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     Snd3dWork *e = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
 
     if (e->param) {
-        e->param->flags |= 2;
+        e->param->flags |= ATEL_SOUND_ACTOR;
         e->source.actorId = n;
     }
     return 1;
@@ -66,7 +66,7 @@ int func_0012DED0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     r = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
 
     if (r->param != 0) {
-        r->param->flags &= ~2;
+        r->param->flags &= ~ATEL_SOUND_ACTOR;
         if (k) {
             r->source.pos.end[0] = x;
             r->source.pos.end[1] = y;

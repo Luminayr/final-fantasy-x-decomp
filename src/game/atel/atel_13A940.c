@@ -557,22 +557,22 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
         Ch_SetPos(a->ptr9C, x, z);
         Ch_ClothReset(a->ptr9C);
     }
-    if (a->id == D_0058E3D8->hA) {
+    if (a->id == D_0058E3D8->controlledActorId) {
         st2 = AtelGetPosWorkAdrs(a);
         g = D_0058E3D8;
-        g->prev[0] = g->cur[0];
-        g->prev[1] = g->cur[1];
-        g->prev[2] = g->cur[2];
-        g->prev[3] = g->cur[3];
-        g->cur[0] = st2->x;
-        g->cur[1] = st2->y;
-        g->cur[2] = st2->z;
-        g->cur[3] = 1.0f;
+        g->motion.previous[0] = g->motion.current[0];
+        g->motion.previous[1] = g->motion.current[1];
+        g->motion.previous[2] = g->motion.current[2];
+        g->motion.previous[3] = g->motion.current[3];
+        g->motion.current[0] = st2->x;
+        g->motion.current[1] = st2->y;
+        g->motion.current[2] = st2->z;
+        g->motion.current[3] = 1.0f;
         if (!(a->flags34.w & 0x10) || flag) {
-            g->prev[0] = g->cur[0];
-            g->prev[1] = g->cur[1];
-            g->prev[2] = g->cur[2];
-            g->prev[3] = g->cur[3];
+            g->motion.previous[0] = g->motion.current[0];
+            g->motion.previous[1] = g->motion.current[1];
+            g->motion.previous[2] = g->motion.current[2];
+            g->motion.previous[3] = g->motion.current[3];
         }
         if (a->ptr9C != 0) {
             AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
@@ -619,20 +619,20 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         MsCameraSetRect(a->w3C, 1, v);
         break;
     }
-    if (a->id == D_0058E3D8->hA) {
-        D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
-        D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
-        D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
-        D_0058E3D8->prev[3] = D_0058E3D8->cur[3];
-        D_0058E3D8->cur[0] = st->x;
-        D_0058E3D8->cur[1] = st->y;
-        D_0058E3D8->cur[2] = st->z;
-        D_0058E3D8->cur[3] = 1.0f;
+    if (a->id == D_0058E3D8->controlledActorId) {
+        D_0058E3D8->motion.previous[0] = D_0058E3D8->motion.current[0];
+        D_0058E3D8->motion.previous[1] = D_0058E3D8->motion.current[1];
+        D_0058E3D8->motion.previous[2] = D_0058E3D8->motion.current[2];
+        D_0058E3D8->motion.previous[3] = D_0058E3D8->motion.current[3];
+        D_0058E3D8->motion.current[0] = st->x;
+        D_0058E3D8->motion.current[1] = st->y;
+        D_0058E3D8->motion.current[2] = st->z;
+        D_0058E3D8->motion.current[3] = 1.0f;
         if (!(a->flags34.w & 0x10) || flag) {
-            D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
-            D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
-            D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
-            D_0058E3D8->prev[3] = D_0058E3D8->cur[3];
+            D_0058E3D8->motion.previous[0] = D_0058E3D8->motion.current[0];
+            D_0058E3D8->motion.previous[1] = D_0058E3D8->motion.current[1];
+            D_0058E3D8->motion.previous[2] = D_0058E3D8->motion.current[2];
+            D_0058E3D8->motion.previous[3] = D_0058E3D8->motion.current[3];
         }
         if (a->ptr9C != 0) {
             AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));

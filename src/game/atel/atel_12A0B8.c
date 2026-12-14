@@ -420,7 +420,7 @@ int func_0012AE80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 }
 
 int func_0012AF10(void) {
-    return AtelGetCurCtrlWork()->w1F4;
+    return AtelGetCurCtrlWork()->activeFrames;
 }
 
 float func_0012AF30(Actor *a, AtelOpState *op, ScriptCtx *ctx) {

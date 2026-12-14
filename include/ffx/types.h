@@ -918,6 +918,14 @@ typedef struct ActorHdr {
     int embeddedDataOffset;
 } ActorHdr;
 
+enum {
+    ATEL_SOUND_SLOTS = 16,
+    ATEL_SOUND_SEGMENT = 1,
+    ATEL_SOUND_ACTOR = 2,
+    ATEL_SOUND_LISTEN_AT_ACTOR = 4,
+    ATEL_SOUND_DISTANCE_XZ = 0x8000
+};
+
 /* Shared by ATEL sound slots, event resources and footstep playback. */
 typedef struct Snd3dParam {
     u16 flags;
@@ -1481,11 +1489,17 @@ typedef struct AtelRumbleKey {
 struct EvGameState;
 typedef void (*AtelCtrlHook)(struct EvGameState *);
 
+/* Samples of the controlled actor used for movement and encounter distance. */
+typedef struct AtelActorMotion {
+    float current[4];
+    float previous[4];
+} AtelActorMotion;
+
 typedef struct EvGameState {
     GameFlags flags;
     u16 h4, h6;
     u8 b08, pad09;
-    u16 hA, actorCount, hE;
+    u16 controlledActorId, actorCount, savedActorId;
     u16 namespaceCount, h12, lineCount, backgroundCount, eventLineCount, controllerId;
     u8 *actorWork;
     Actor *(*getActor)(int id);
@@ -1515,7 +1529,7 @@ typedef struct EvGameState {
     u16 h1E8;
     u8 b1EA, pad1EB;
     float f1EC, f1F0;
-    u32 w1F4;
+    u32 activeFrames;
     ScrBlobQ **scripts;
     s32 *scriptFlags;
     int w200;
@@ -1536,8 +1550,7 @@ typedef struct EvGameState {
         } b;
     } f210;
     s32 w214;
-    float cur[4];
-    float prev[4];
+    AtelActorMotion motion;
 } EvGameState;
 extern EvGameState *D_0058E3D8;
 

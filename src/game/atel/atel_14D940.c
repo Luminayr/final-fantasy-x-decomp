@@ -595,7 +595,7 @@ void AtelDrawSemiTrans(void)
     if (gs->flags.u & 0x8000000) {
         on = 1;
     }
-    if (gs->w1F4 < 3) {
+    if (gs->activeFrames < 3) {
         on = 0;
     }
     func_0019CD38(on);
