@@ -308,7 +308,7 @@ void func_002715A8(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
         }
         s->done = 1;
     }
-    if (D_006A3BC4 == 0 && ppvMng->b1D == 0) {
+    if (D_006A3BC4 == 0 && ppvMng->stopMode == 0) {
         func_002718A0(o, k, ctx);
     }
     func_00271988(o, k, ctx, s);
@@ -1969,7 +1969,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         if (w->b8F == 0) {
-            if (k->frame == (u32)base->owner) {
+            if (k->frame == (u32)base->frameTime) {
                 w->u += k->u;
                 w->du += k->du;
                 w->ddu += k->ddu;
@@ -2179,7 +2179,7 @@ void func_00275C20(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
         s->done = 1;
     }
     if (D_006A3BC4 == 0) {
-        if (ppvMng->b1D == 0) {
+        if (ppvMng->stopMode == 0) {
             func_00275F00(o, k, ctx);
         }
         func_00276008(o, k, ctx, s);

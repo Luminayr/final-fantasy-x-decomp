@@ -2641,7 +2641,7 @@ void pppKeTh(u8 *base, KeThEv *ev, T6_PrEnt *ctx)
     if (*(s32 *)(base + 0xC) == ev->w00) {
         if (*(s32 *)(base + 0xC) == 0) {
             Pool *pool = SLOT_WORK(Pool, base, ctx, 1);
-            void *src = (ev->w04 != 0xFFFFFFFFU) ? (void *)(ppvMng->p3C[ev->w04].first->data + ev->w08) : (void *)D_006EA450;
+            void *src = (ev->w04 != 0xFFFFFFFFU) ? (void *)(ppvMng->classes[ev->w04].first->data + ev->w08) : (void *)D_006EA450;
             if (w->paths == (void *)D_006EA450) {
                 return;
             }
@@ -2816,11 +2816,11 @@ void func_00283BA0(ScriptWork *base, Ke3BA0Key *k, T6_PrEnt *ctx)
 {
     Ke3BA0Work *w = SLOT_WORK(Ke3BA0Work, base, ctx, 0);
 
-    if (base->owner == k->owner) {
+    if (base->frameTime == k->owner) {
         w->f10 = k->f8;
         w->f18 = k->f4;
         w->f14 = k->fC;
-        w->src = (k->idx != 0xFFFFFFFF) ? (void *)(ppvMng->p3C[k->idx].first->data + k->ofs) : (void *)D_006EA450;
+        w->src = (k->idx != 0xFFFFFFFF) ? (void *)(ppvMng->classes[k->idx].first->data + k->ofs) : (void *)D_006EA450;
         if (w->src == D_006EA450) {
             w->src = 0;
         }
@@ -3015,7 +3015,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
     if (*flag & 2) {
         while (o != 0) {
             if (o->flags & 0x800) {
-                T6_PrCls *e = &ppvMng->p3C[ev->memIdx];
+                T6_PrCls *e = &ppvMng->classes[ev->memIdx];
                 ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -3033,7 +3033,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
     } else {
         while (o != 0) {
             if ((*(u64 *)&o->activeTail & 0x0840000000000000ULL) == 0x0800000000000000ULL) { /* DEBT(TYPE): 64-bit mask on activeTail..flags (bits 0x0840 of flags) */
-                T6_PrCls *e = &ppvMng->p3C[ev->memIdx];
+                T6_PrCls *e = &ppvMng->classes[ev->memIdx];
                 ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -3219,7 +3219,7 @@ void func_00284638(u8 *base, Ke4638Ev *ev, T6_PrEnt *ctx)
     }
     cnt = ev->b08;
     for (; cnt > 0; cnt--) {
-        T6_PrCls *e = &ppvMng->p3C[ev->w0C];
+        T6_PrCls *e = &ppvMng->classes[ev->w0C];
         u16 vi = entB->p04[idx];
         ScriptWork *m;
         void *dst1;
@@ -3269,7 +3269,7 @@ void func_00284920(char *base, T6_PrEnt *ctx) {
 
 static inline void spawnPointDirection(ScriptWork *base, EvMsgA *ev, const T6_LtPt *point, ScriptWork **out)
 {
-    T6_PrCls *e = &ppvMng->p3C[ev->w10];
+    T6_PrCls *e = &ppvMng->classes[ev->w10];
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3325,7 +3325,7 @@ void func_00284B20(char *base, T6_PrEnt *ctx) {
 void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     EvMsgB *ev = p;
-    T6_PrCls *e = &ppvMng->p3C[ev->wC];
+    T6_PrCls *e = &ppvMng->classes[ev->wC];
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3392,7 +3392,7 @@ typedef struct Ke4E70Ev {
 void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     Ke4E70Ev *ev = p;
-    T6_PrCls *e = &ppvMng->p3C[ev->w10];
+    T6_PrCls *e = &ppvMng->classes[ev->w10];
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3476,7 +3476,7 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
         }
         cnt = ev->b0C;
         for (; cnt > 0; cnt--) {
-            T6_PrCls *e = &ppvMng->p3C[ev->w10];
+            T6_PrCls *e = &ppvMng->classes[ev->w10];
             ScriptWork *m;
             u16 vi;
             T6_LtPt *vp;
@@ -3610,7 +3610,7 @@ int func_002EC2A0(double a);
 void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     EvMsgB *ev = p;
-    T6_PrCls *e = &ppvMng->p3C[ev->wC];
+    T6_PrCls *e = &ppvMng->classes[ev->wC];
     ScriptWork *m;
     int *rot;
     char *at;

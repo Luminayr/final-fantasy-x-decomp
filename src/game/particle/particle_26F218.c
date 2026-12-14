@@ -47,7 +47,7 @@ void func_0026F248(ScriptWork *base, FxKeyB *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         __asm__("" : "+r"(kp), "+r"(base));
-        if (kp->key == base->owner) {
+        if (kp->key == base->frameTime) {
             float a = rand_01();
             if (kp->range != 0) {
                 a += rand_01();
@@ -81,7 +81,7 @@ void func_0026F3A8(ScriptWork *base, FxKeyB *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         __asm__("" : "+r"(kp), "+r"(base));
-        if (kp->key == base->owner) {
+        if (kp->key == base->frameTime) {
             float a = rand_01();
             if (kp->range != 0) {
                 a = (a + rand_01()) * 0.5f;
@@ -113,7 +113,7 @@ void func_0026F510(ScriptWork *base, FxKeyB *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         __asm__("" : "+r"(kp), "+r"(base));
-        if (kp->key == base->owner) {
+        if (kp->key == base->frameTime) {
             float a = rand_01();
             a = -a;
             if (kp->range != 0) {
@@ -146,7 +146,7 @@ void func_0026F680(ScriptWork *base, FxKeyH *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         __asm__("" : "+r"(kp), "+r"(base));
-        if (kp->key == base->owner) {
+        if (kp->key == base->frameTime) {
             float a = rand_01();
             if (kp->range != 0) {
                 a += rand_01();
@@ -180,7 +180,7 @@ void func_0026F7E0(ScriptWork *base, FxKeyH *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         __asm__("" : "+r"(kp), "+r"(base));
-        if (kp->key == base->owner) {
+        if (kp->key == base->frameTime) {
             float a = rand_01();
             if (kp->range != 0) {
                 a = (a + rand_01()) * 0.5f;
@@ -212,7 +212,7 @@ void func_0026F948(ScriptWork *base, FxKeyH *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         __asm__("" : "+r"(kp), "+r"(base));
-        if (kp->key == base->owner) {
+        if (kp->key == base->frameTime) {
             float a = rand_01();
             a = -a;
             if (kp->range != 0) {
@@ -271,12 +271,12 @@ void func_0026FAF0(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
     float *dst;
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_0026FA98(k->range);
             v[1] = func_0026FA98(k->range);
             v[2] = func_0026FA98(k->range);
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;

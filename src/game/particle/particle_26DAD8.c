@@ -16,9 +16,9 @@ void func_0026DAD8(ScriptWork *base, u32 *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(U4VecSrc, base, ctx, 0);
-        if (k[0] == (u32)base->owner) {
+        if (k[0] == (u32)base->frameTime) {
             if (k[1] != 0xFFFFFFFF) {
-                w->src = (float *)(ppvMng->p3C[k[1]].first->data + k[2]);
+                w->src = (float *)(ppvMng->classes[k[1]].first->data + k[2]);
             } else {
                 w->src = (float *)D_006EA450;
             }
@@ -61,7 +61,7 @@ void func_0026DB88(ScriptWork *base, Db88Key *k, T6_PrEnt *ctx)
         if (k->idx == 0xFFFFFFFF) {
             return;
         }
-        ent = &ppvMng->p3C[k->idx];
+        ent = &ppvMng->classes[k->idx];
         if (ent == 0) {
             mem = 0;
         } else {
@@ -128,7 +128,7 @@ void func_0026DC88(ScriptWork *base, Dc88Key *k, T6_PrEnt *ctx)
         if (k->idx == 0xFFFFFFFF) {
             return;
         }
-        ent = &ppvMng->p3C[k->idx];
+        ent = &ppvMng->classes[k->idx];
         if (ent == 0) {
             mem = 0;
         } else {
@@ -175,7 +175,7 @@ void func_0026DE80(ScriptWork *base, FxKey1F *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -185,7 +185,7 @@ void func_0026DE80(ScriptWork *base, FxKey1F *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -207,7 +207,7 @@ void func_0026DF60(ScriptWork *base, FxKey1F *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -215,7 +215,7 @@ void func_0026DF60(ScriptWork *base, FxKey1F *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -237,7 +237,7 @@ void func_0026E048(ScriptWork *base, FxKey1F *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             a = -a;
             if (k->range != 0) {
@@ -246,7 +246,7 @@ void func_0026E048(ScriptWork *base, FxKey1F *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -268,7 +268,7 @@ void func_0026E130(ScriptWork *base, FxKey1B *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -278,7 +278,7 @@ void func_0026E130(ScriptWork *base, FxKey1B *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -300,7 +300,7 @@ void func_0026E220(ScriptWork *base, FxKey1B *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -308,7 +308,7 @@ void func_0026E220(ScriptWork *base, FxKey1B *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -330,7 +330,7 @@ void func_0026E318(ScriptWork *base, FxKey1B *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             a = -a;
             if (k->range != 0) {
@@ -339,7 +339,7 @@ void func_0026E318(ScriptWork *base, FxKey1B *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -361,7 +361,7 @@ void func_0026E410(ScriptWork *base, FxKey1H *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -371,7 +371,7 @@ void func_0026E410(ScriptWork *base, FxKey1H *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -393,7 +393,7 @@ void func_0026E500(ScriptWork *base, FxKey1H *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -401,7 +401,7 @@ void func_0026E500(ScriptWork *base, FxKey1H *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -423,7 +423,7 @@ void func_0026E5F8(ScriptWork *base, FxKey1H *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             a = -a;
             if (k->range != 0) {
@@ -432,7 +432,7 @@ void func_0026E5F8(ScriptWork *base, FxKey1H *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -454,7 +454,7 @@ void func_0026E6F0(ScriptWork *base, FxKey1W *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -464,7 +464,7 @@ void func_0026E6F0(ScriptWork *base, FxKey1W *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -486,7 +486,7 @@ void func_0026E838(ScriptWork *base, FxKey1W *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -494,7 +494,7 @@ void func_0026E838(ScriptWork *base, FxKey1W *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -516,7 +516,7 @@ void func_0026E958(ScriptWork *base, FxKey1W *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             a = -a;
             if (k->range != 0) {
@@ -525,7 +525,7 @@ void func_0026E958(ScriptWork *base, FxKey1W *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -551,7 +551,7 @@ void func_0026EA88(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -561,7 +561,7 @@ void func_0026EA88(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -589,7 +589,7 @@ void func_0026EBC0(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             if (k->range != 0) {
                 VU0_RAND(b, t);
@@ -597,7 +597,7 @@ void func_0026EBC0(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -625,7 +625,7 @@ void func_0026ED08(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
     register int t __asm__("$8");
 
     if (D_006A3BC4 == 0) {
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             VU0_RAND(a, t);
             a = -a;
             if (k->range != 0) {
@@ -634,7 +634,7 @@ void func_0026ED08(ScriptWork *base, T6_FxKeyF *k, T6_PrEnt *ctx)
             }
             v = SLOT_WORK(float, base, ctx, 0);
             *v = a;
-        } else if (k->key == base->owner) {
+        } else if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
         } else {
             return;
@@ -661,7 +661,7 @@ void func_0026EE68(ScriptWork *base, FxKey3I *k, T6_PrEnt *ctx)
     float a, b;
     register int t __asm__("$8");
 
-    if (D_006A3BC4 == 0 && k->key == base->owner) {
+    if (D_006A3BC4 == 0 && k->key == base->frameTime) {
         VU0_RAND(a, t);
         if (k->range != 0) {
             VU0_RAND(b, t);
@@ -693,7 +693,7 @@ void func_0026EFA8(ScriptWork *base, FxKey3I *k, T6_PrEnt *ctx)
     float a, b;
     register int t __asm__("$8");
 
-    if (D_006A3BC4 == 0 && k->key == base->owner) {
+    if (D_006A3BC4 == 0 && k->key == base->frameTime) {
         VU0_RAND(a, t);
         if (k->range != 0) {
             VU0_RAND(b, t);
@@ -723,7 +723,7 @@ void func_0026F0F0(ScriptWork *base, FxKey3I *k, T6_PrEnt *ctx)
     float a, b;
     register int t __asm__("$8");
 
-    if (D_006A3BC4 == 0 && k->key == base->owner) {
+    if (D_006A3BC4 == 0 && k->key == base->frameTime) {
         VU0_RAND(a, t);
         a = -a;
         if (k->range != 0) {

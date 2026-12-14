@@ -450,7 +450,7 @@ void func_0027C6A8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
         }
         s->done = 1;
     }
-    if (D_006A3BC4 == 0 && ppvMng->b1D == 0) {
+    if (D_006A3BC4 == 0 && ppvMng->stopMode == 0) {
         func_0027C9C8(o, k, ctx);
     }
     func_0027CAB0(o, k, ctx, s);
@@ -832,7 +832,7 @@ void func_0027DC40(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
         }
         s->done = 1;
     }
-    if (D_006A3BC4 == 0 && ppvMng->b1D == 0) {
+    if (D_006A3BC4 == 0 && ppvMng->stopMode == 0) {
         func_0027DF48(o, k, ctx);
     }
     func_0027E080(o, k, ctx, s);

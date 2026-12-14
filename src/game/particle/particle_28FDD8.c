@@ -18,7 +18,7 @@ void func_0028FDD8(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(WkRing, base, ctx, 0);
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             p = w->v;
             func_002DD0B0(&v, &base->position);
             v.w = 1.0f;
@@ -313,7 +313,7 @@ void func_00290578(ScriptWork *base, Ev290578 *ev, T6_PrEnt *ctx)
         return;
     }
     w = SLOT_WORK(Wk290578, base, ctx, 0);
-    if (base->owner == 0) {
+    if (base->frameTime == 0) {
         p = w->ring;
         func_002DD0B0(&v, &base->position);
         v.w = 1.0f;
@@ -343,7 +343,7 @@ void func_00290578(ScriptWork *base, Ev290578 *ev, T6_PrEnt *ctx)
     w->b[2] += w->vb[2];
     w->vb[3] += w->ab[3];
     w->b[3] += w->vb[3];
-    if (base->owner == ev->frame) {
+    if (base->frameTime == ev->frame) {
         w->a[0] += ev->a[0];
         w->a[1] += ev->a[1];
         w->a[2] += ev->a[2];

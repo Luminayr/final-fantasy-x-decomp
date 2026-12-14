@@ -54,7 +54,7 @@ void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
     Vec4 v;
 
     if (ev->idx != 0xFFFFFFFF) {
-        e = &ppvMng->p3C[ev->idx];
+        e = &ppvMng->classes[ev->idx];
         if (e == 0) {
             m = 0;
         } else {
@@ -153,7 +153,7 @@ void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
     R6Vec3 *dst;
 
     if (ev->idx != 0xFFFFFFFF) {
-        entry = &ppvMng->p3C[ev->idx];
+        entry = &ppvMng->classes[ev->idx];
         if (entry == 0) {
             child = 0;
         } else {
@@ -226,7 +226,7 @@ void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
     ScriptWork *m;
 
     if (ev->idx != 0xFFFFFFFF) {
-        e = &ppvMng->p3C[ev->idx];
+        e = &ppvMng->classes[ev->idx];
         if (e == 0) {
             m = 0;
         } else {

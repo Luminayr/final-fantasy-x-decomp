@@ -189,7 +189,7 @@ void func_00288910(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(WkRing, base, ctx, 0);
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             p = w->v;
             func_002DD0B0(&v, &base->position);
             v.w = 1.0f;
@@ -435,7 +435,7 @@ void func_00289080(ScriptWork *base, void *ev, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(WkRing, base, ctx, 0);
-        if (base->owner == 0) {
+        if (base->frameTime == 0) {
             p = w->v;
             func_002DD0B0(&v, &base->position);
             v.w = 1.0f;

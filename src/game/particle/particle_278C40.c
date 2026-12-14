@@ -186,7 +186,7 @@ void func_00279080(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
         if (v->key == 0) {
             func_00279008(k, v);
         }
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v->x += k->d[0];
             v->y += k->d[1];
             v->z += k->d[2];
@@ -223,7 +223,7 @@ void func_002791A0(ScriptWork *base, T6_VKeyI *k, T6_PrEnt *ctx)
         if (v->key == 0) {
             func_00279128(k, v);
         }
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v->x += k->d[0];
             v->y += k->d[1];
             v->z += k->d[2];
@@ -258,7 +258,7 @@ void func_002792C0(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
         if (v->key == 0) {
             func_00279248(k, v);
         }
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v->x += k->d[0];
             v->y += k->d[1];
             v->z += k->d[2];
@@ -286,7 +286,7 @@ void func_002793B0(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
     float *d = SLOT_WORK(float, base, ctx, 1);
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             d[0] += k->d[0];
             d[1] += k->d[1];
             d[2] += k->d[2];
@@ -315,7 +315,7 @@ void func_00279480(ScriptWork *base, T6_VKeyI *k, T6_PrEnt *ctx)
     int *d = SLOT_WORK(int, base, ctx, 1);
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             d[0] += k->d[0];
             d[1] += k->d[1];
             d[2] += k->d[2];
@@ -342,7 +342,7 @@ void func_00279558(ScriptWork *base, T6_VKeyF *k, T6_PrEnt *ctx)
     float *d = SLOT_WORK(float, base, ctx, 1);
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             d[0] += k->d[0];
             d[1] += k->d[1];
             d[2] += k->d[2];
@@ -438,7 +438,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         if (w->scrolling != 0) {
-            if (k->frame == (u32)base->owner) {
+            if (k->frame == (u32)base->frameTime) {
                 w->du += k->du;
                 w->ddu += k->ddu;
                 w->dv += k->dv;
@@ -544,7 +544,7 @@ void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
     Vec4 v;
 
     if (ev->idx != 0xFFFFFFFF) {
-        e = &ppvMng->p3C[ev->idx];
+        e = &ppvMng->classes[ev->idx];
         if (e == 0) {
             m = 0;
         } else {

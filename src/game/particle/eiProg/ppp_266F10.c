@@ -101,23 +101,36 @@ void func_00267150(T6_ColMgr *grp)
 }
 
 /* Unlike work slots, the event table offset is measured from the object start. */
-static inline u8 **scriptEvents(ScriptWork *object, T6_PrDef *def)
+static inline PropertyEvent **scriptEvents(ScriptWork *object, T6_PrDef *def)
 {
-    return (u8 **)((u8 *)object + def->ofs); /* DEBT(CAST): class-specific offset to the event pointer table */
+    return (PropertyEvent **)((u8 *)object + def->eventTableOffset); /* DEBT(CAST): class-specific offset to the event pointer table */
+}
+
+static inline PropertyEvent *currentEvent(ScriptWork *object, T6_PrDef *def, T6_PrEnt *property, int index)
+{
+    PropertyEvent **cursor = scriptEvents(object, def) + index;
+    PropertyEvent *event = *cursor;
+    PropertyEvent *next = (PropertyEvent *)((u8 *)event + property->eventSize);
+
+    if (next->frameTime == object->frameTime) {
+        event = next;
+        *cursor = event;
+    }
+    return event;
 }
 
 void func_002671C0(ScriptWork *o)
 {
     T6_PrDef *def = o->cls->def;
-    u8 **w = scriptEvents(o, def);
+    PropertyEvent **w = scriptEvents(o, def);
     T6_PrEnt *e;
     int i;
 
     for (i = 0; i < def->n; i++) {
         e = &def->ent[i];
-        *w++ = e->init;
-        if (e->ops != 0 && e->ops->f20 != 0) {
-            e->ops->f20(o, e);
+        *w++ = e->initialEvent;
+        if (e->ops != 0 && e->ops->onLoop != 0) {
+            e->ops->onLoop(o, e);
         }
     }
 }
@@ -125,15 +138,15 @@ void func_002671C0(ScriptWork *o)
 void func_00267270(ScriptWork *o)
 {
     T6_PrDef *def = o->cls->def;
-    u8 **w = scriptEvents(o, def);
+    PropertyEvent **w = scriptEvents(o, def);
     T6_PrEnt *e;
     int i;
 
     for (i = 0; i < def->n; i++) {
         e = &def->ent[i];
-        *w++ = e->init;
-        if (e->ops != 0 && e->ops->f1C != 0) {
-            e->ops->f1C(o, e);
+        *w++ = e->initialEvent;
+        if (e->ops != 0 && e->ops->onCreate != 0) {
+            e->ops->onCreate(o, e);
         }
     }
 }
@@ -146,12 +159,12 @@ ScriptWork *func_00267320(T6_ColMgr *m, T6_PrCls *cls)
     ScriptWork **prev;
     int prio;
 
-    o = pppMemAlloc(D_006A3924, &D_006A3924->sub, def->ofs + def->n * sizeof(u8 *));
+    o = pppMemAlloc(D_006A3924, &D_006A3924->sub, def->eventTableOffset + def->n * sizeof(PropertyEvent *));
     if (o == 0) {
         return 0;
     }
     cur = m->list;
-    o->owner = 0;
+    o->frameTime = 0;
     o->pts = 0;
     o->w94 = 0;
     o->cls = cls;
@@ -196,8 +209,8 @@ void pppDeletePObject(ScriptWork *o)
 
     for (i = 0; i < def->n; i++) {
         e = &def->ent[i];
-        if (e->ops != 0 && e->ops->f24 != 0) {
-            e->ops->f24(o, e);
+        if (e->ops != 0 && e->ops->onDelete != 0) {
+            e->ops->onDelete(o, e);
         }
     }
     if (--cls->count == 0) {
@@ -218,9 +231,9 @@ void _pppAllFreePObject(Slot80 *s)
         pppDeletePObject(o);
     }
     s->list = 0;
-    if (s->p3C != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->p3C);
-        s->p3C = 0;
+    if (s->classes != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, s->classes);
+        s->classes = 0;
     }
     D_006A3BC8 = 0;
 }
@@ -302,7 +315,7 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
     mng->scale[3] = 0x1000;
     base = (u8 *)pdt;
     mng->duration = *pdt++;
-    mng->b1C = *(u8 *)pdt;
+    mng->looping = *(u8 *)pdt;
     pdt++;
     {
         register u32 off __asm__("$2") = *pdt++; /* DEBT(REG): use v0 for the first table offset */
@@ -316,20 +329,20 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
     mng->count = cnt;
     if (cnt != 0) {
         void *mem = pppMemAlloc(D_006A3924, D_006A3924->sub, cnt * sizeof(T6_PrCls));
-        mng->p3C = mem;
+        mng->classes = mem;
         if (mem == 0) {
             mng->status = -0x1000;
             return;
         }
     } else {
-        mng->p3C = 0;
+        mng->classes = 0;
     }
     node = (T6_PrDef *)pdt;
     if (node->next != 0) {
         mng->p2C = 0;
     }
-    mng->w8 = 0;
-    mng->b1D = 0;
+    mng->currentTime = 0;
+    mng->stopMode = 0;
     if (mng->count == 0) {
         mng->p2C = 0;
     } else {
@@ -337,13 +350,13 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
     }
     mng->step = a1;
     mng->list = 0;
-    slot = mng->p3C;
+    slot = mng->classes;
     idx = 0;
     do {
         s32 w10 = node->startTime;
         slot->callbackIndex = idx++;
         slot->def = node;
-        slot->w8 = w10;
+        slot->spawnTime = w10;
         slot->first = 0;
         slot->count = 0;
         node = node->next;
@@ -373,7 +386,7 @@ void _pppInitPdt(PppPdt *pdt, T6_PrOps *ops)
         node->next = (T6_PrDef *)(base + (u32)node->next);
         for (i = 0; i < node->n; i++) {
             T6_PrEnt *item = &node->ent[i];
-            item->init = base + (u32)item->init;
+            item->initialEvent = (PropertyEvent *)(base + (u32)item->initialEvent);
             item->ops = &ops[(u32)item->ops];
             item->slot = (s32 *)(base + (u32)item->slot);
         }
@@ -481,7 +494,8 @@ void func_00267AC0(void) {
 extern s32 D_0036F20C;
 extern char D_00573FD0[];
 
-void func_00267AC8(T6_ColMgr *m)
+/* The FP runner aborts immediately if a callback exhausts both heaps. */
+static inline void advanceProperties(T6_ColMgr *m, int fp)
 {
     int i;
     int j;
@@ -490,9 +504,12 @@ void func_00267AC8(T6_ColMgr *m)
     ScriptWork **prev;
 
     for (i = 0; i < m->count; i++) {
-        T6_PrCls *cls = &m->p3C[i];
+        T6_PrCls *cls = &m->classes[i];
         T6_PrDef *def;
 
+        if (fp && m->classes == 0) {
+            continue;
+        }
         if (cls == 0) {
             continue;
         }
@@ -507,68 +524,59 @@ void func_00267AC8(T6_ColMgr *m)
         for (j = 0; j < def->n; j++) {
             T6_PrEnt *pr = &def->ent[j];
             T6_PrOps *ops = pr->ops;
-            PropertyFrameCb fn8;
-            PropertyFrameCb fnC;
+            PropertyFrameCb onFrame;
+            PropertyFrameCb afterFrame;
             ScriptWork *cur;
             int cnt;
 
             if (ops != 0) {
-                if (ops->fn4 != 0) {
-                    ops->fn4(cls, def, pr, j);
+                if (ops->runClass != 0) {
+                    ops->runClass(cls, def, pr, j);
                 } else {
-                    fn8 = ops->fn8;
-                    fnC = ops->fnC;
+                    onFrame = ops->onFrame;
+                    afterFrame = ops->afterFrame;
                     cur = cls->first;
-                    if (fn8 != 0) {
-                        if (fnC == 0) {
+                    if (onFrame != 0) {
+                        if (afterFrame == 0) {
                             cnt = cls->count;
                             do {
-                                u8 **pp = scriptEvents(cur, def) + j;
-                                u8 *p = *pp;
-                                u8 *np = p + pr->eventSize;
+                                PropertyEvent *p = currentEvent(cur, def, pr, j);
                                 ScriptWork *next;
-
-                                if (*(s32 *)np == cur->owner) {
-                                    p = np;
-                                    *pp = p;
-                                }
                                 next = cur->next;
-                                fn8(cur, p, pr);
+                                onFrame(cur, p, pr);
+                                if (fp && D_0036F204 != 0) {
+                                    return;
+                                }
                                 cur = next;
                             } while (--cnt != 0);
                         } else {
                             cnt = cls->count;
                             do {
-                                u8 **pp = scriptEvents(cur, def) + j;
-                                u8 *p = *pp;
-                                u8 *np = p + pr->eventSize;
+                                PropertyEvent *p = currentEvent(cur, def, pr, j);
                                 ScriptWork *next;
-
-                                if (*(s32 *)np == cur->owner) {
-                                    p = np;
-                                    *pp = p;
-                                }
                                 next = cur->next;
-                                fn8(cur, p, pr);
-                                if (!def->flag) {
-                                    fnC(cur, p, pr);
+                                onFrame(cur, p, pr);
+                                if (fp && D_0036F204 != 0) {
+                                    return;
+                                }
+                                if (!def->skipAfterFrame) {
+                                    afterFrame(cur, p, pr);
+                                }
+                                if (fp && D_0036F204 != 0) {
+                                    return;
                                 }
                                 cur = next;
                             } while (--cnt != 0);
                         }
-                    } else if (fnC != 0) {
-                        if (!def->flag) {
+                    } else if (afterFrame != 0) {
+                        if (!def->skipAfterFrame) {
                             cnt = cls->count;
                             do {
-                                u8 **pp = scriptEvents(cur, def) + j;
-                                u8 *p = *pp;
-                                u8 *np = p + pr->eventSize;
-
-                                if (*(s32 *)np == cur->owner) {
-                                    p = np;
-                                    *pp = p;
+                                PropertyEvent *p = currentEvent(cur, def, pr, j);
+                                afterFrame(cur, p, pr);
+                                if (fp && D_0036F204 != 0) {
+                                    return;
                                 }
-                                fnC(cur, p, pr);
                                 cur = cur->next;
                             } while (--cnt != 0);
                         }
@@ -583,7 +591,7 @@ void func_00267AC8(T6_ColMgr *m)
             int cnt = cls->count;
 
             do {
-                cur->owner += 0x1000;
+                cur->frameTime += 0x1000;
                 cur = cur->next;
             } while (--cnt != 0);
         }
@@ -598,13 +606,13 @@ void func_00267AC8(T6_ColMgr *m)
         ScriptWork *next = obj->next;
         T6_PrDef *def = obj->cls->def;
 
-        if (m->b1D == 0 && obj->owner >= def->w1C) {
-            obj->owner = def->w18;
+        if (m->stopMode == 0 && obj->frameTime >= def->loopEnd) {
+            obj->frameTime = def->loopStart;
             func_002671C0(obj);
         } else {
-            u32 lim = def->w14;
+            u32 lim = def->endTime;
             mask |= lim;
-            if ((u32)obj->owner >= lim) {
+            if ((u32)obj->frameTime >= lim) {
                 *prev = next;
                 pppDeletePObject(obj);
                 goto next_obj;
@@ -614,7 +622,7 @@ void func_00267AC8(T6_ColMgr *m)
     next_obj:
         obj = next;
     }
-    if (m->b1D != 0 && mask == 0x70000000) {
+    if (m->stopMode != 0 && mask == 0x70000000) {
         obj = m->list;
         while (obj != 0) {
             ScriptWork *del = obj;
@@ -624,6 +632,10 @@ void func_00267AC8(T6_ColMgr *m)
         m->list = 0;
     }
 }
+void func_00267AC8(T6_ColMgr *m)
+{
+    advanceProperties(m, 0);
+}
 
 void func_00267F10(T6_ColMgr *m)
 {
@@ -631,18 +643,38 @@ void func_00267F10(T6_ColMgr *m)
     int i;
 
     for (i = 0; i < m->count; i++) {
-        e = &m->p3C[i];
-        if (m->p3C == 0 || e == 0) {
+        e = &m->classes[i];
+        if (m->classes == 0 || e == 0) {
             continue;
         }
-        if (m->w8 < e->w8) {
+        if (m->currentTime < e->spawnTime) {
             continue;
         }
-        e->w8 = 0x7FFFFFFF;
+        e->spawnTime = 0x7FFFFFFF;
         if (func_00267320(m, e) == 0) {
             break;
         }
     }
+}
+
+static inline int advanceManagerTime(T6_ColMgr *m)
+{
+    if (D_006A3BC4 != 0) {
+        return 0;
+    }
+    m->previousTime = m->currentTime;
+    m->currentTime += m->step;
+    if (m->looping != 0) {
+        if (m->stopMode != 0) {
+            return m->list == 0;
+        }
+        if (m->currentTime > 0x6FFFFFFF) {
+            m->currentTime = 0x70000000;
+            m->previousTime = 0x70000000 - m->step;
+        }
+        return 0;
+    }
+    return m->currentTime >= m->duration;
 }
 
 int _pppRunPart(void *a, int flags)
@@ -658,184 +690,14 @@ int _pppRunPart(void *a, int flags)
     if (flags & 0x20) {
         func_00267150(m);
     }
-    if (D_006A3BC4 != 0) {
-        return 0;
-    }
-    m->previousTime = m->w8;
-    m->w8 += m->step;
-    if (m->b1C != 0) {
-        if (m->b1D != 0) {
-            return m->list == 0;
-        }
-        if (m->w8 > 0x6FFFFFFF) {
-            m->w8 = 0x70000000;
-            m->previousTime = 0x70000000 - m->step;
-        }
-        return 0;
-    }
-    return m->w8 >= m->duration;
+    return advanceManagerTime(m);
 }
-
-extern s32 D_0036F204;
 
 void func_00268080(T6_ColMgr *m)
 {
-    int i;
-    int j;
-    u32 mask;
-    ScriptWork *obj;
-    ScriptWork **prev;
-
-    for (i = 0; i < m->count; i++) {
-        T6_PrCls *cls = &m->p3C[i];
-        T6_PrDef *def;
-
-        if (m->p3C == 0) {
-            continue;
-        }
-        if (cls == 0) {
-            continue;
-        }
-        def = cls->def;
-        if (def == 0) {
-            continue;
-        }
-        D_0036F20C += cls->count;
-        if (cls->count == 0) {
-            continue;
-        }
-        for (j = 0; j < def->n; j++) {
-            T6_PrEnt *pr = &def->ent[j];
-            T6_PrOps *ops = pr->ops;
-            PropertyFrameCb fn8;
-            PropertyFrameCb fnC;
-            ScriptWork *cur;
-            int cnt;
-
-            if (ops != 0) {
-                if (ops->fn4 != 0) {
-                    ops->fn4(cls, def, pr, j);
-                } else {
-                    fn8 = ops->fn8;
-                    fnC = ops->fnC;
-                    cur = cls->first;
-                    if (fn8 != 0) {
-                        if (fnC == 0) {
-                            cnt = cls->count;
-                            do {
-                                u8 **pp = scriptEvents(cur, def) + j;
-                                u8 *p = *pp;
-                                u8 *np = p + pr->eventSize;
-                                ScriptWork *next;
-
-                                if (*(s32 *)np == cur->owner) {
-                                    p = np;
-                                    *pp = p;
-                                }
-                                next = cur->next;
-                                fn8(cur, p, pr);
-                                if (D_0036F204 != 0) {
-                                    return;
-                                }
-                                cur = next;
-                            } while (--cnt != 0);
-                        } else {
-                            cnt = cls->count;
-                            do {
-                                u8 **pp = scriptEvents(cur, def) + j;
-                                u8 *p = *pp;
-                                u8 *np = p + pr->eventSize;
-                                ScriptWork *next;
-
-                                if (*(s32 *)np == cur->owner) {
-                                    p = np;
-                                    *pp = p;
-                                }
-                                next = cur->next;
-                                fn8(cur, p, pr);
-                                if (D_0036F204 != 0) {
-                                    return;
-                                }
-                                if (!def->flag) {
-                                    fnC(cur, p, pr);
-                                }
-                                if (D_0036F204 != 0) {
-                                    return;
-                                }
-                                cur = next;
-                            } while (--cnt != 0);
-                        }
-                    } else if (fnC != 0) {
-                        if (!def->flag) {
-                            cnt = cls->count;
-                            do {
-                                u8 **pp = scriptEvents(cur, def) + j;
-                                u8 *p = *pp;
-                                u8 *np = p + pr->eventSize;
-
-                                if (*(s32 *)np == cur->owner) {
-                                    p = np;
-                                    *pp = p;
-                                }
-                                fnC(cur, p, pr);
-                                if (D_0036F204 != 0) {
-                                    return;
-                                }
-                                cur = cur->next;
-                            } while (--cnt != 0);
-                        }
-                    }
-                }
-            } else {
-                func_002EF240(D_00573FD0);
-            }
-        }
-        if (D_006A3BC4 == 0) {
-            ScriptWork *cur = cls->first;
-            int cnt = cls->count;
-
-            do {
-                cur->owner += 0x1000;
-                cur = cur->next;
-            } while (--cnt != 0);
-        }
-    }
-    if (D_006A3BC4 != 0) {
-        return;
-    }
-    mask = 0;
-    obj = m->list;
-    prev = &m->list;
-    while (obj != 0) {
-        ScriptWork *next = obj->next;
-        T6_PrDef *def = obj->cls->def;
-
-        if (m->b1D == 0 && obj->owner >= def->w1C) {
-            obj->owner = def->w18;
-            func_002671C0(obj);
-        } else {
-            u32 lim = def->w14;
-            mask |= lim;
-            if ((u32)obj->owner >= lim) {
-                *prev = next;
-                pppDeletePObject(obj);
-                goto next_obj;
-            }
-        }
-        prev = &obj->next;
-    next_obj:
-        obj = next;
-    }
-    if (m->b1D != 0 && mask == 0x70000000) {
-        obj = m->list;
-        while (obj != 0) {
-            ScriptWork *del = obj;
-            obj = obj->next;
-            pppDeletePObject(del);
-        }
-        m->list = 0;
-    }
+    advanceProperties(m, 1);
 }
+
 int _pppRunPartFp(void *a, int flags)
 {
     T6_ColMgr *m = a;
@@ -862,22 +724,7 @@ int _pppRunPartFp(void *a, int flags)
     if (flags & 0x20) {
         func_00267150(m);
     }
-    if (D_006A3BC4 != 0) {
-        return 0;
-    }
-    m->previousTime = m->w8;
-    m->w8 += m->step;
-    if (m->b1C != 0) {
-        if (m->b1D != 0) {
-            return m->list == 0;
-        }
-        if (m->w8 > 0x6FFFFFFF) {
-            m->w8 = 0x70000000;
-            m->previousTime = 0x70000000 - m->step;
-        }
-        return 0;
-    }
-    return m->w8 >= m->duration;
+    return advanceManagerTime(m);
 }
 
 void func_00268610(NodeOwner *owner, void (**tbl)(), int c)

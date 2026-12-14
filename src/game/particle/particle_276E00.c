@@ -95,7 +95,7 @@ void func_00276FB8(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
         s->done = 1;
     }
     if (D_006A3BC4 == 0) {
-        if (ppvMng->b1D == 0) {
+        if (ppvMng->stopMode == 0) {
             func_00277298(o, k, ctx);
         }
         func_002773A0(o, k, ctx, s);

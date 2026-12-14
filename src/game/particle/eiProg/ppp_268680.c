@@ -136,7 +136,7 @@ void pppSetFpPdt(Ent50Tbl *pdt)
         Slot50 *s50 = &D_006E7C00[i];
 
         dst->list = 0;
-        dst->p3C = 0;
+        dst->classes = 0;
         /* The EE copies each aligned vector as one quadword. */
         *(u_long128 *)&dst->pose.position = *(u_long128 *)&src->pose.position;
         dst->bounds[0] = src->bounds[0];
@@ -574,14 +574,14 @@ void pppFpLoop(void)
             s32 t = s80->status - 1;
             s80->status = t;
             if (t < 0) {
-                s32 is_2 = (s80->b1D == 2);
+                s32 is_2 = (s80->stopMode == 2);
                 D_006A3924 = (HeapMgr *)&D_006E7BD0;
                 _pppAllFreePObject(s80);
                 D_006A3924 = (HeapMgr *)&D_006E7BD0;
                 ent = &D_006E7BFC->ents[i];
                 _pppStartPart(s80, 0x1000, D_006E7BFC->parts[ent->partIndex], 1);
                 if (is_2) {
-                    s80->b1D = 1;
+                    s80->stopMode = 1;
                 }
                 goto run_part;
             }
@@ -655,7 +655,7 @@ void pppFpIDon(int arg)
         while (--n != -1) {
             if (e->f44 == id) {
                 s->status = 0;
-                s->b1D = 0;
+                s->stopMode = 0;
             }
             e++;
             s++;
@@ -676,7 +676,7 @@ void pppFpIDoff(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                s->b1D = 1;
+                s->stopMode = 1;
             }
             e++;
             s++;
@@ -766,7 +766,7 @@ void func_00269B08(u16 id)
         while (--n != -1) {
             if (e->f44 == id) {
                 s->status = 0;
-                s->b1D = 2;
+                s->stopMode = 2;
             }
             e++;
             s++;
@@ -786,7 +786,7 @@ int func_00269B78(Slot80 *s)
     if (s->status == -0x1000) {
         r = 0;
     } else {
-        if (s->b1D != 0) {
+        if (s->stopMode != 0) {
             r = 2;
         } else {
             r = 1;
@@ -1219,7 +1219,7 @@ void func_0026A6B8(u16 id)
         while (--n != -1) {
             if (e->f46 == id) {
                 s->status = 0;
-                s->b1D = 0;
+                s->stopMode = 0;
             }
             e++;
             s++;
@@ -1240,7 +1240,7 @@ void func_0026A710(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f46 == id) {
-                s->b1D = 1;
+                s->stopMode = 1;
             }
             e++;
             s++;
@@ -1327,7 +1327,7 @@ void func_0026A900(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                s->w8 = 0;
+                s->currentTime = 0;
             }
             e++;
             s++;

@@ -48,7 +48,7 @@ typedef struct {
 void func_00282830(void *a0, void *a1, void *a2);
 
 void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) {
-    T6_PrCls *e = &ppvMng->p3C[p->w8];
+    T6_PrCls *e = &ppvMng->classes[p->w8];
     ScriptWork *m;
     char *s7;
     WkBornCmlp *s5;
@@ -79,7 +79,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) 
             char *s0;
             float t;
 
-            e = &ppvMng->p3C[p->w8];
+            e = &ppvMng->classes[p->w8];
             if (e == 0) {
                 *out = 0;
             } else {
@@ -478,7 +478,7 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
         s0->f4 += s0->u.f8;
         s0->f0 += s0->f4;
-        if (base->owner == msg->id) {
+        if (base->frameTime == msg->id) {
             s0->f0 += msg->f8;
             s0->f4 += msg->fC;
             if (msg->b14 < 4) {
@@ -690,7 +690,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
     int i0, i1, i2;
     int flag;
 
-    if (D_006A3BC4 == 0 && base->owner == arg->id && base->owner == 0) {
+    if (D_006A3BC4 == 0 && base->frameTime == arg->id && base->frameTime == 0) {
         if (arg->shape == 0xFFFF) {
             return;
         }
@@ -794,7 +794,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
         return;
     }
     if (arg->idx != 0xFFFFFFFF) {
-        dst = ppvMng->p3C[arg->idx].first->data + arg->ofs;
+        dst = ppvMng->classes[arg->idx].first->data + arg->ofs;
     } else {
         dst = (char *)D_006EA450;
     }

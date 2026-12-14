@@ -47,7 +47,7 @@ void func_002702B0(ScriptWork *base, T6_FxKeyB *k, T6_PrEnt *ctx)
     u8 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_00270248(k->range);
             v[1] = func_00270248(k->range);
@@ -103,7 +103,7 @@ void func_00270448(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
     u16 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_002703F0(k->range);
             v[1] = func_002703F0(k->range);
@@ -157,7 +157,7 @@ void func_002705E8(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
     u16 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_00270580(k->range);
             v[1] = func_00270580(k->range);
@@ -212,7 +212,7 @@ void func_00270788(ScriptWork *base, T6_FxKeyH *k, T6_PrEnt *ctx)
     u16 *dst;
 
     if (D_006A3BC4 == 0) {
-        if (k->key == base->owner) {
+        if (k->key == base->frameTime) {
             v = SLOT_WORK(float, base, ctx, 0);
             v[0] = func_00270720(k->range);
             v[1] = func_00270720(k->range);
@@ -274,7 +274,7 @@ void func_002708C8(ScriptWork *base, FxKey2708C8 *k, T6_PrEnt *ctx)
         w->f20 += w->f24;
         w->f1C += w->f20;
     }
-    if (k->key == base->owner) {
+    if (k->key == base->frameTime) {
         float r2, r;
         int bits;
 
@@ -311,12 +311,12 @@ void func_002709B0(u8 *base, u8 *param, T6_PrEnt *ctx)
     float dot;
 
     if (*(u32 *)(param + 4) != 0xFFFFFFFF) {
-        src1 = (float *)(ppvMng->p3C[*(u32 *)(param + 4)].first->data + *(s32 *)(param + 8));
+        src1 = (float *)(ppvMng->classes[*(u32 *)(param + 4)].first->data + *(s32 *)(param + 8));
     } else {
         src1 = (float *)D_006EA450;
     }
     if (*(u32 *)(param + 0xC) != 0xFFFFFFFF) {
-        src2 = (float *)(ppvMng->p3C[*(u32 *)(param + 0xC)].first->data + *(s32 *)(param + 0x10));
+        src2 = (float *)(ppvMng->classes[*(u32 *)(param + 0xC)].first->data + *(s32 *)(param + 0x10));
     } else {
         src2 = (float *)D_006EA450;
     }

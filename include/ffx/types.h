@@ -755,7 +755,7 @@ typedef struct ScriptWork {
     struct ScriptWork *next;
     struct ScriptWork *user;    /* script that spawned this object */
     struct T6_PrCls *cls;
-    int owner;
+    s32 frameTime;              /* advances by 0x1000 per unpaused frame */
     Vec4 m10[3];                /* basis vectors of the local transform */
     Vec4 position;              /* 0x40: translation of the local transform */
     float m50[4][4];
@@ -2706,11 +2706,16 @@ typedef struct ParticlePose {
 } __attribute__((aligned(16))) ParticlePose;
 
 /* Each class definition ends in n property descriptors. Each live object
- * stores its current event pointers at the byte offset specified by ofs. */
+ * stores its current event pointers at the byte offset specified by eventTableOffset. */
 typedef struct T6_PrCls T6_PrCls;
 typedef struct T6_PrDef T6_PrDef;
 typedef struct T6_PrEnt T6_PrEnt;
-typedef void (*PropertyFrameCb)(ScriptWork *object, void *event, T6_PrEnt *property);
+/* Event stride includes this timestamp and a property-specific payload. */
+typedef struct PropertyEvent {
+    s32 frameTime;
+    u8 payload[0];
+} PropertyEvent;
+typedef void (*PropertyFrameCb)(ScriptWork *object, PropertyEvent *event, T6_PrEnt *property);
 typedef void (*PropertyObjectCb)(ScriptWork *object, T6_PrEnt *property);
 
 typedef struct PppMngFull T6_ColMgr;
@@ -2718,34 +2723,34 @@ typedef void (*PropertyManagerCb)(T6_ColMgr *manager);
 
 typedef struct T6_PrOps {
     u8 pad0[4];
-    void (*fn4)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
-    PropertyFrameCb fn8;
-    PropertyFrameCb fnC;
+    void (*runClass)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
+    PropertyFrameCb onFrame;
+    PropertyFrameCb afterFrame;
     PropertyManagerCb onStart;
     PropertyManagerCb beforeStep;
     PropertyManagerCb afterStep;
-    PropertyObjectCb f1C;
-    PropertyObjectCb f20;
-    PropertyObjectCb f24;
+    PropertyObjectCb onCreate;
+    PropertyObjectCb onLoop;
+    PropertyObjectCb onDelete;
 } T6_PrOps;
 
 struct T6_PrEnt {
     T6_PrOps *ops;
     u16 eventSize;
     u8 pad6[2];
-    u8 *init;
+    PropertyEvent *initialEvent;
     s32 *slot;                 /* byte offsets into ScriptWork.data */
 };
 
 struct T6_PrDef {
     T6_PrDef *next;
     u8 pad4[8];
-    s32 flag : 1;
+    s32 skipAfterFrame : 1;
     s32 startTime;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 ofs;
+    s32 endTime;
+    s32 loopStart;
+    s32 loopEnd;
+    s32 eventTableOffset;
     s16 prio;
     s16 n;
     T6_PrEnt ent[1];
@@ -2755,7 +2760,7 @@ struct T6_PrDef {
 struct T6_PrCls {
     T6_PrDef *def;
     ScriptWork *first;
-    int w8;
+    s32 spawnTime;
     u16 count;
     u8 callbackIndex;
     u8 padF;
@@ -2764,20 +2769,20 @@ struct T6_PrCls {
 typedef struct PppMngFull {
     s32 status;
     s32 duration;
-    s32 w8;
+    s32 currentTime;
     s32 previousTime;
     s32 step;
     s32 callbackCount;
-    s32 count;                 /* classes in p3C */
-    u8 b1C;
-    u8 b1D;
+    s32 count;                 /* runtime classes */
+    u8 looping;
+    u8 stopMode;
     u16 h1E;
     float bounds[3];
     T6_PrDef *p2C;
     ScriptWork *list;
     T6_PrOps **callbacks;
     T6_PrDef **definitions;
-    T6_PrCls *p3C;
+    T6_PrCls *classes;
     ParticlePose pose;
     u16 scale[4];              /* 4.12 fixed-point colour multipliers */
     int w78;
