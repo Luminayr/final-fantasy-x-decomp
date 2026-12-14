@@ -779,8 +779,6 @@ int func_001E6718(Actor *ctx, void *unused, ScriptCtx *arg)
     return r;
 }
 
-extern void _ms_Ch_SetSysMotion(int chr_i, int grp, int idx) __asm__("Ch_SetSysMotion");
-
 int func_001E6778(Actor *a, void *unused, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     u8 id = *func_00144158(a);
@@ -795,7 +793,7 @@ int func_001E6778(Actor *a, void *unused, ScriptCtx *ctx) {
             s8 s;
             Ch_ResetMotion(chr);
             s = c->f20;
-            _ms_Ch_SetSysMotion((int)chr, s, ms_motion_trans(c, 1));
+            Ch_SetSysMotion(chr, s, ms_motion_trans(c, 1));
         }
         func_001B57F0(id, 0);
         if (v != 0) {
@@ -988,7 +986,6 @@ s32 func_001E6E08(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
     return 0;
 }
 
-extern void _ms_Ch_SetSysMotion(int chr_i, int grp, int idx) __asm__("Ch_SetSysMotion");
 extern void _ms_func_002176B0(int w, int x) __asm__("func_002176B0");
 extern void _ms_func_002177B0(int w, int x) __asm__("func_002177B0");
 

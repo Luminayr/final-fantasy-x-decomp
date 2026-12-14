@@ -373,7 +373,7 @@ void Ch_ClothSetAtariJimenCheck(Chr *chr)
 {
     chr->u828.flags2 &= ~(1UL << 35);
     if (chr->h00 == 2 || chr->h00 == 0x66) {
-        switch (chr->w738) {
+        switch (chr->vm.sequence) {
         case 0x2113D:
         case 0x2113E:
         case 0x2113F:

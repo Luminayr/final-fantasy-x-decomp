@@ -257,7 +257,6 @@ extern char D_005756C0[];
 extern char D_005756F0[];
 extern char D_00575728[];
 extern char D_00575760[];
-int Ch_SetSequence(Chr *chr, int seq);
 int Ch_GetSeqFrame(Chr *chr);
 
 int func_002A7620(int id, int seq, int flag)
@@ -276,7 +275,7 @@ int func_002A7620(int id, int seq, int flag)
         } else if (chr != 0) {
             func_00120108(D_005756F0, chr, seq);
             Ch_ResetMotion(chr);
-            Ch_SetSysMotion((int)chr, 1, seq);
+            Ch_SetSysMotion(chr, 1, seq);
             ret = Ch_GetSeqFrame(chr);
             goto out;
         }

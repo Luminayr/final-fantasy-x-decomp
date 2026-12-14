@@ -88,7 +88,7 @@ void func_001109F0(float fparg0) {
 void Ch_MotionSetHokan(Chr *chr, int v)
 {
     chr->flags &= ~0x10000;
-    chr->h746 = v;
+    chr->vm.h2E = v;
     if (v == 0) {
         chr->u828.flags2 |= 1L << 34;
     }
@@ -97,11 +97,11 @@ void Ch_MotionSetHokan(Chr *chr, int v)
 void Ch_MotionSetNextHokan(Chr *chr, s32 v)
 {
     if (v == -1) {
-        chr->h748 = 0;
+        chr->vm.h30 = 0;
     } else if (v != 0) {
-        chr->h748 = v;
+        chr->vm.h30 = v;
     } else {
-        chr->h748 = 1;
+        chr->vm.h30 = 1;
     }
 }
 

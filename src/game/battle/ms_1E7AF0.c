@@ -157,7 +157,7 @@ int func_001E7D80(Actor *a, void *unused, ScriptCtx *ctx, int flag) {
             mot = ms_motion_trans(c, mot & ~0x8000);
             if (c->fB3 == 0 && mot >= 0) {
                 Ch_ResetMotion(w);
-                Ch_SetSysMotion((int)w, c->f20, mot);
+                Ch_SetSysMotion(w, c->f20, mot);
                 if (hi != 0) {
                     Ch_MotionSetNextHokan(w, 0);
                     Ch_MotionSetHokan(w, 0);

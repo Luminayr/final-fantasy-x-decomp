@@ -131,9 +131,9 @@ s32 Ch_EnRotHokan(Chr *chr, s32 v)
 
 void Ch_ResetMotion(Chr *chr)
 {
-    chr->h734 = 0;
-    chr->b742 = 0; /* DEBT(ORDER): scheduler needs this order to emit the original sequence */
-    chr->w73C = 1;
+    chr->vm.h1C = 0;
+    chr->vm.b2A = 0; /* DEBT(ORDER): scheduler needs this order to emit the original sequence */
+    chr->vm.w24 = 1;
 }
 
 void func_00110390(FloatTween *t, float v, s32 frames)

@@ -777,7 +777,7 @@ int func_001CE050(int id, int b) {
             MsEffectSetSpeed(id, c->fBC);
         }
         Ch_ResetMotion(chr);
-        Ch_SetSysMotion((int)chr, c->f20, b);
+        Ch_SetSysMotion(chr, c->f20, b);
         if (flag != 0) {
             Ch_MotionSetNextHokan(chr, 0);
             Ch_MotionSetHokan(chr, 0);

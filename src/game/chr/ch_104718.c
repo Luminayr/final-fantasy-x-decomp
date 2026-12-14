@@ -1,5 +1,4 @@
 /* tu_004 0x104718-0x106380: low; ~Ch (config/tu_map.tsv) */
-#define Ch_SetSysMotion _hdr_Ch_SetSysMotion
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -7,7 +6,6 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 #include "ffx/g0.h"
-#undef Ch_SetSysMotion
 
 ChrVmRec *func_00105A88(Chr *chr);
 
@@ -354,80 +352,52 @@ typedef struct MotionTblEntryOld {
     SysMotOldPair *ptr;
 } MotionTblEntryOld;
 
-typedef struct MotionTblOld1 {
+struct MotionTblOld1 {
     struct MotionTblOld1 *self;
     s32 w4;
     MotionTblEntryOld entries[4];
-} MotionTblOld1;
+};
 
-typedef struct MotionTblOld2 {
+struct MotionTblOld2 {
     struct MotionTblOld2 *self;
     s32 count;
     s32 w8;
     s32 wC;
-    void *ptrs[1];
-} MotionTblOld2;
-
-typedef struct SysMotNewEntry {
-    s32 *seqs;
-    s32 w4;
-} SysMotNewEntry;
-
-typedef struct SysMotNewTbl {
-    u8 pad00[0x10];
-    SysMotNewEntry entries[1];
-} SysMotNewTbl;
+    ChrBoneMap *ptrs[0];
+};
 
 extern s8 D_003035A8[];
 void func_00117D38(Chr *chr, int group, int index);
 
-typedef struct {
-    s32 w0;
-    u8 pad04[0x68];
-    SysMotNewTbl *p6C;
-    s32 w70;
-    u8 pad74[0x108 - 0x74];
-    MotionTblOld1 *p108;
-} SysMotModel;
-
-typedef struct {
-    u8 pad000[0x1A0];
-    u64 d1A0;
-    u8 pad1A8[0x1D0 - 0x1A8];
-    SysMotModel *p1D0;
-} SysMotChr;
-
-int _sys_Ch_SetSequence(Chr *chr, int seq) __asm__("Ch_SetSequence");
-
-void Ch_SetSysMotion(int chr_i, int grp, int idx)
+void Ch_SetSysMotion(Chr *chr, int grp, int idx)
 {
-    SysMotChr *chr = (SysMotChr *)chr_i;
-    SysMotModel *m;
+    ChrParam *m;
 
     __asm__("" : "+r"(idx));
-    m = chr->p1D0;
+    m = chr->param;
 
     if (m->w70 & 1) {
         s32 seq;
-        register SysMotModel *m2 __asm__("$3") = m;
+        register ChrParam *m2 __asm__("$3") = m;
     retry:
         {
-            s32 *seqs = *(s32 **)((D_003035A8[grp] << 3) + (u32)m2->p6C + 0x10);
+            ParamTblEntry *entry = &m2->tbl6C->entries[D_003035A8[grp]];
+            s32 *seqs = entry->payload.data;
             if (seqs == 0) {
                 return;
             }
-            if (((int)(chr->d1A0 >> 41) & 1) && grp == 1 && idx == 0x10) {
-                func_00117D38((Chr *)chr, 4, 1);
+            if (((int)((u64)chr->flags >> 41) & 1) && grp == 1 && idx == 0x10) {
+                func_00117D38(chr, 4, 1);
             }
             seq = seqs[idx];
             if (seq != 0) {
-                _sys_Ch_SetSequence((Chr *)chr, seq);
+                Ch_SetSequence(chr, seq);
                 return;
             }
             if (grp != 0) {
                 grp = 0;
                 idx = 0;
-                m2 = chr->p1D0;
+                m2 = chr->param;
                 goto retry;
             }
         }
@@ -441,7 +411,7 @@ void Ch_SetSysMotion(int chr_i, int grp, int idx)
                 u32 i;
                 for (i = 0; i < count; i++) {
                     if (idx == p[i].id) {
-                        Ch_SetSequence((Chr *)chr, p[i].seq | (m->w0 << 16));
+                        Ch_SetSequence(chr, p[i].seq | ((u32)m->w0 << 16));
                         return;
                     }
                 }
@@ -456,7 +426,7 @@ void Ch_SetSysMotion(int chr_i, int grp, int idx)
 
 void func_00105320(Chr *c)
 {
-    Ch_SetSysMotion((int)c, c->b191, 0); /* DEBT(TYPE): funcs.h declares Ch_SetSysMotion(int, int, int) */
+    Ch_SetSysMotion(c, c->b191, 0);
 }
 
 void func_00105330(void)
@@ -478,9 +448,9 @@ void func_00105330(void)
     }
 }
 
-void func_001053C0(OfsList *l, u32 base)
+void func_001053C0(ParamTblEntry *l, u32 base)
 {
-    u32 *p = l->arr;
+    u32 *p = l->payload.data;
     u32 i;
 
     for (i = 0; i < l->count; i++) {
@@ -490,10 +460,10 @@ void func_001053C0(OfsList *l, u32 base)
 
 extern char D_00569498[], D_005694B0[];
 
-void Chb_AttachMotionTBL_OLD(Rec12C *blk)
+void Chb_AttachMotionTBL_OLD(ChrParam *blk)
 {
     char buf[0x100];
-    u8 *name = (u8 *)blk + 0xB8;
+    u8 *name = blk->motionName;
     MotionTblOld1 *p1;
     MotionTblOld2 *p2;
     s32 diff;
@@ -501,7 +471,7 @@ void Chb_AttachMotionTBL_OLD(Rec12C *blk)
 
     func_002F0008(buf, D_00569498, name);
     p1 = (MotionTblOld1 *)Sg_PcRead((s32)buf);
-    blk->w108 = (s32)p1;
+    blk->p108 = p1;
     if (p1 != 0) {
         diff = (s32)p1 - (s32)p1->self;
         p1->self = p1;
@@ -513,26 +483,26 @@ void Chb_AttachMotionTBL_OLD(Rec12C *blk)
     }
     func_002F0008(buf, D_005694B0, name);
     p2 = (MotionTblOld2 *)Sg_PcRead((s32)buf);
-    blk->w10C = (s32)p2;
+    blk->p10C = p2;
     if (p2 != 0) {
         diff = (s32)p2 - (s32)p2->self;
         p2->self = p2;
         if (diff != 0) {
             for (i = 0; i < p2->count; i++) {
-                p2->ptrs[i] = (void *)((s32)p2->ptrs[i] + diff);
+                p2->ptrs[i] = (ChrBoneMap *)((s32)p2->ptrs[i] + diff);
             }
         }
     }
 }
 
-extern u8 D_003035B1;
+extern s8 D_003035B1;
 
 s32 func_00105500(Chr *chr, s32 seq, s32 unused, s32 id, s32 x, s32 y)
 {
     ChrVmRec *rec;
 
-    Ch_ResetMotion((int)chr);
-    if (Ch_SetSequence((int)chr, seq) != 0) {
+    Ch_ResetMotion(chr);
+    if (Ch_SetSequence(chr, seq) != 0) {
         return -1;
     }
     rec = func_00105A88(chr);
@@ -540,9 +510,9 @@ s32 func_00105500(Chr *chr, s32 seq, s32 unused, s32 id, s32 x, s32 y)
         return -1;
     }
     func_00112A70(chr, rec->arg, id, x << 8, y << 8);
-    chr->b742 = 1;
-    chr->w720 = (s32)&D_003035B1;
-    chr->pad744[0] = 1;
+    chr->vm.b2A = 1;
+    chr->vm.pc = &D_003035B1;
+    chr->vm.b2C = 1;
     return 0;
 }
 
@@ -550,8 +520,8 @@ s32 func_001055B0(Chr *chr, s32 seq, s32 unused, s32 id, s32 x, s32 y)
 {
     ChrVmRec *rec;
 
-    Ch_ResetMotion((int)chr);
-    if (Ch_SetSequence((int)chr, seq) != 0) {
+    Ch_ResetMotion(chr);
+    if (Ch_SetSequence(chr, seq) != 0) {
         return -1;
     }
     rec = func_00105A88(chr);
@@ -564,9 +534,9 @@ s32 func_001055B0(Chr *chr, s32 seq, s32 unused, s32 id, s32 x, s32 y)
         }
     }
     func_00112A70(chr, rec->arg, id, x << 8, y << 8);
-    chr->b742 = 1;
-    chr->w720 = (s32)&D_003035B1;
-    chr->pad744[0] = 1;
+    chr->vm.b2A = 1;
+    chr->vm.pc = &D_003035B1;
+    chr->vm.b2C = 1;
     return 0;
 }
 
@@ -575,8 +545,8 @@ s32 func_00105670(Chr *chr, s32 seq, s32 unused, s32 id, s32 idx1, s32 idx2)
     ChrVmRec *rec;
     s32 x, y;
 
-    Ch_ResetMotion((int)chr);
-    if (Ch_SetSequence((int)chr, seq) != 0) {
+    Ch_ResetMotion(chr);
+    if (Ch_SetSequence(chr, seq) != 0) {
         return -1;
     }
     rec = func_00105A88(chr);
@@ -591,21 +561,21 @@ s32 func_00105670(Chr *chr, s32 seq, s32 unused, s32 id, s32 idx1, s32 idx2)
         }
     }
     func_00112A70(chr, rec->arg, id, x << 8, y << 8);
-    chr->b742 = 1;
-    chr->w720 = (s32)&D_003035B1;
-    chr->pad744[0] = 1;
+    chr->vm.b2A = 1;
+    chr->vm.pc = &D_003035B1;
+    chr->vm.b2C = 1;
     return 0;
 }
 
 s32 func_00105750(Chr *chr, s8 v)
 {
-    chr->b743 = v;
+    chr->vm.b2B = v;
     return 0;
 }
 
 s32 func_00105760(Chr *chr)
 {
-    ChrVm *vm = CHR_VM(chr);
+    ChrVm *vm = &chr->vm;
     s8 *pc = vm->pc;
     s32 r = 0;
 
@@ -672,7 +642,7 @@ s32 func_00105760(Chr *chr)
 
 int Ch_GetSeqFrame(Chr *chr)
 {
-    ChrVm *vm = CHR_VM(chr);
+    ChrVm *vm = &chr->vm;
     s8 *pc = vm->pc;
     int sum = 0;
 
@@ -726,7 +696,7 @@ int Ch_GetSeqFrame(Chr *chr)
 
 ChrVmRec *func_00105A88(Chr *chr)
 {
-    ChrVm *vm = CHR_VM(chr);
+    ChrVm *vm = &chr->vm;
     s8 *pc = vm->pc;
 
     if (pc != 0) {
@@ -789,13 +759,13 @@ void Ch_SeqFrame(Chr *chr)
     }
     if (r == 2) {
         Ch_IncrementFrame(chr);
-        if (chr->h734 == 0) {
-            chr->b742 = 0;
+        if (chr->vm.h1C == 0) {
+            chr->vm.b2A = 0;
         }
     }
     if (r == 3) {
-        chr->b742 = 0;
-        chr->pad740[0] = 1;
+        chr->vm.b2A = 0;
+        chr->vm.b28 = 1;
     }
 }
 
@@ -864,112 +834,44 @@ char *Ch_MotionGetName(int id)
 
 void func_00105E08(Chr *chr)
 {
-    chr->w720 = 0;
-    chr->w738 = 0;
+    chr->vm.pc = 0;
+    chr->vm.sequence = 0;
     chr->w7F4 = 0;
 }
 
 int func_00105E18(Chr *chr)
 {
-    return ((chr->b74A != 0) ? ~Ch_GetSeqFrame(chr) : chr->h730) == 0;
+    return ((chr->vm.b32 != 0) ? ~Ch_GetSeqFrame(chr) : chr->vm.h18) == 0;
 }
 
 s32 func_00105E48(Chr *chr)
 {
-    return chr->w738;
+    return chr->vm.sequence;
 }
-
-typedef struct SeqModel {
-    s32 w0;
-    u8 pad04[0x6C];
-    s32 w70;
-    u8 pad74[0x10C - 0x74];
-    MotionTblOld2 *p10C;
-    s16 h110;
-    s16 h112;
-    s16 **p114;
-} SeqModel;
-
-typedef struct SeqEntry {
-    u16 h0;
-    u8 pad02[0xA];
-    s8 *pc;
-} SeqEntry;
-
-typedef struct SeqRelObj {
-    s32 w0;
-    u16 h4;
-    u16 h6;
-    s16 h8;
-    u16 hA;
-    SeqEntry *entries;
-    s32 w10;
-} SeqRelObj;
-
-typedef struct ChrSeqVm {
-    SeqEntry *hdr;
-    SeqRelObj *res;
-    s8 *pc;
-    u8 pad0C[0xE];
-    s16 h1A;
-    s16 h1C;
-    s16 h1E;
-    u32 w20;
-    s32 w24;
-    u8 pad28[2];
-    s8 b2A;
-    s8 b2B;
-    s8 b2C;
-    u8 pad2D;
-    s16 h2E;
-    s16 h30;
-    s8 b32;
-} ChrSeqVm;
-
-typedef struct ChrSeqView {
-    u16 h0;
-    u8 pad02[0x19E];
-    u64 d1A0;
-    u8 pad1A8[0x28];
-    SeqModel *p1D0;
-    u8 pad1D4[0x718 - 0x1D4];
-    ChrSeqVm vm;
-    u8 pad74C[0x764 - 0x74C];
-    s32 p764;
-    u8 pad768[0x7F0 - 0x768];
-    s32 w7F0;
-    s32 w7F4;
-    u8 pad7F8;
-    s8 b7F9;
-    s8 b7FA;
-    u8 pad7FB[0x828 - 0x7FB];
-    u64 d828;
-} ChrSeqView;
 
 void Ch_ClothSetAtariJimenCheck(Chr *chr);
 
-int Ch_SetSequence(Chr *chr_arg, u32 seq)
+int Ch_SetSequence(Chr *chr, u32 seq)
 {
     char buf[0x80]; /* DEBT(PADDING): unused 0x80-byte frame slot in the original */
-    ChrSeqView *chr = (ChrSeqView *)chr_arg;
-    ChrSeqVm *vm = &chr->vm;
+    ChrVm *vm = &chr->vm;
     u32 grp = seq >> 16;
     HdlRec *hdl;
-    SeqModel *m;
+    ChrParam *m;
 
     chr->p764 = 0;
-    m = chr->p1D0;
-    if (chr->h0 != grp) {
+    m = chr->param;
+    if (chr->h00 != grp) {
         if (m->w70 & 1) {
-            s16 **arr = m->p114;
+            ChrBoneMap **arr = m->p114;
             if (arr != 0) {
                 register s32 v __asm__("$2") = m->h110;
                 s32 i = 0;
                 if (v > 0) {
                     s32 n = v;
                     do {
-                        if (**arr == (s32)grp) {
-                            chr->p764 = (s32)*arr;
+                        if ((*arr)->id == (s32)grp) {
+                            chr->p764 = *arr;
                             break;
                         }
                         i++;
@@ -983,12 +885,12 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
             if (old != 0) {
                 s32 i = 0;
                 if (old->count > 0) {
-                    s16 *p0 = (s16 *)old->ptrs[0];
-                    if (*p0 == (s32)grp) {
-                        chr->p764 = (s32)p0;
+                    ChrBoneMap *p0 = old->ptrs[0];
+                    if (p0->id == (s32)grp) {
+                        chr->p764 = p0;
                     } else {
                         s32 hv;
-                        register s16 *pi __asm__("$2");
+                        register ChrBoneMap *pi __asm__("$2");
                         do {
                             register s32 cnt __asm__("$2") = old2->count;
                             i++;
@@ -998,11 +900,11 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
                             {
                                 register u32 addr __asm__("$2") = (u32)old + (i << 2);
                                 __asm__("" : "+r"(addr));
-                                pi = *(s16 **)(addr + 16);
+                                pi = *(ChrBoneMap **)(addr + 16);
                             }
-                            hv = *pi;
+                            hv = pi->id;
                         } while (hv != (s32)grp);
-                        chr->p764 = (s32)pi;
+                        chr->p764 = pi;
                     done_old:;
                     }
                 }
@@ -1014,23 +916,16 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
             return 1;
         }
     }
-    if (vm->w20 == seq && vm->w24 == 0) {
+    if (vm->sequence == seq && vm->w24 == 0) {
         return 1;
     }
-    {
-        u64 d = chr->d828 | 0x200000000ULL;
-        u16 h0 = chr->h0;
-        chr->d828 = d;
-        __asm__("" : : : "memory");
-        vm->w24 = 0;
-        if ((h0 & 0xF000) == 0) {
-            if ((vm->w20 & 0xFFFF0000) != (seq & 0xFFFF0000)) {
-                vm->h30 = 1;
-            }
-        }
+    chr->u828.flags2 |= 0x200000000ULL;
+    vm->w24 = 0;
+    if ((chr->h00 & 0xF000) == 0 && (vm->sequence & 0xFFFF0000) != (seq & 0xFFFF0000)) {
+        vm->h30 = 1;
     }
-    vm->w20 = seq;
-    Ch_ClothSetAtariJimenCheck(chr_arg);
+    vm->sequence = seq;
+    Ch_ClothSetAtariJimenCheck(chr);
     seq &= 0xFFFF;
     {
         register int dummy __asm__("$2");
@@ -1049,14 +944,14 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
         s32 c_m1a = -1;
         s32 c_m1b = -1;
         for (; hdl != 0; hdl = hdl->next) {
-            SeqRelObj *obj = (SeqRelObj *)hdl->w0;
+            ChrVmRes *obj = (ChrVmRes *)hdl->w0;
             s32 i;
             for (i = 0; i < obj->h8; i++) {
-                SeqEntry *ent = (SeqEntry *)((i << 4) + (u32)obj->entries);
+                ChrVmHdr *ent = (ChrVmHdr *)((i << 4) + (u32)obj->entries);
                 if (ent->h0 == seq) {
                     u64 d1a0;
                     s32 w10;
-                    vm->pc = ent->pc;
+                    vm->pc = ent->base;
                     vm->res = obj;
                     vm->b2B = c_m1a;
                     vm->h1A = c_m1b;
@@ -1068,25 +963,19 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
                     if (vm->h30 != 0) {
                         vm->h2E = vm->h30;
                         vm->h30 = 0;
-                        __asm__("" : : : "memory");
-                        chr->d828 |= 0x400000000ULL;
+                        chr->u828.flags2 |= 0x400000000ULL;
                     } else {
                         vm->h2E = 4;
                     }
-                    {
-                        register s32 ret __asm__("$2");
-                        d1a0 = chr->d1A0 | 0x1000000;
-                        ret = 0;
-                        w10 = hdl->w10;
-                        chr->w7F0 = c_neg1;
-                        chr->w7F4 = w10;
-                        chr->d1A0 = d1a0;
-                        chr->b7FA = 0;
-                        __asm__("" : : : "memory");
-                        chr->b7F9 = 0;
-                        vm->b32 = c_1;
-                        return ret;
-                    }
+                    d1a0 = chr->flags | 0x1000000;
+                    w10 = hdl->w10;
+                    chr->w7F0 = c_neg1;
+                    chr->w7F4 = w10;
+                    chr->flags = d1a0;
+                    chr->b7F9 = 0;
+                    chr->b7FA = 0;
+                    vm->b32 = c_1;
+                    return 0;
                 }
             }
         }
@@ -1097,33 +986,18 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
     return 1;
 }
 
-typedef struct ChrRelView {
-    u8 pad000[0x718];
-    s32 w718;
-    s32 w71C;
-    s32 w720;
-    u8 pad724[0x20];
-    s8 b744;
-    u8 pad745[0x13];
-    ChrUpdateLink *p758;
-    u8 pad75C[0x98];
-    s32 w7F4;
-    u8 pad7F8[0x8];
-    s32 w800;
-} ChrRelView;
-
-void func_00106108(ChrRelView *chr, s32 d)
+void func_00106108(Chr *chr, s32 d)
 {
     ChrUpdateLink *p;
 
     chr->w7F4 += d;
-    chr->w718 += d;
-    chr->w71C += d;
-    if (chr->w720 != 0 && chr->b744 == 0) {
-        chr->w720 += d;
+    chr->vm.hdr = (ChrVmHdr *)((u32)chr->vm.hdr + d);
+    chr->vm.res = (ChrVmRes *)((u32)chr->vm.res + d);
+    if (chr->vm.pc != 0 && chr->vm.b2C == 0) {
+        chr->vm.pc += d;
     }
-    if (chr->w800 != 0) {
-        chr->w800 += d;
+    if (chr->p800 != 0) {
+        chr->p800 = (u8 *)chr->p800 + d;
     }
     for (p = chr->p758; p != 0; p = p->next) {
         p->value08 = (s8 *)((u32)p->value08 + d);
@@ -1153,7 +1027,7 @@ void func_00106198(s32 a, s32 b)
     if (D_00300664 != 0) {
         for (chr = D_00300664; chr != D_00300664 + D_00300668; chr++) {
             if (chr->active != 0 && chr->w7F4 == b) {
-                func_00106108((ChrRelView *)chr, diff);
+                func_00106108(chr, diff);
             }
         }
     }

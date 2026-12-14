@@ -23,39 +23,6 @@ typedef struct OpMove {
     u8 b0F;
 } OpMove;
 
-/* Animation/command-stream interpreter state embedded in Chr at +0x718
- * (overlaps Chr.w720 = pc, Chr.h734, Chr.b743 in types.h). DEBT(CAST): viewed through CHR_VM. */
-typedef struct ChrVmRec { /* 16 bytes */
-    u8 pad00[8];
-    s16 *tab;
-    void *arg;
-} ChrVmRec;
-
-typedef struct ChrVmRes {
-    u8 pad00[0x10];
-    ChrVmRec *recs;
-} ChrVmRes;
-
-typedef struct ChrVmHdr {
-    u8 pad00[8];
-    s16 *ofs;
-    s8 *base;
-} ChrVmHdr;
-
-typedef struct ChrVm {
-    ChrVmHdr *hdr;
-    ChrVmRes *res;
-    s8 *pc;
-    u8 pad0C[0x10];
-    s16 h1C;
-    s16 h1E;
-    u8 pad20[0xB];
-    s8 b2B;
-    u8 pad2C[6];
-    u8 b32;
-} ChrVm;
-#define CHR_VM(c) ((ChrVm *)((u8 *)(c) + 0x718)) /* DEBT(CAST) */
-
 s32 func_00112A70(Chr *chr, void *arg, s32 id, s32 x, s32 y);
 
 /* c_126830 */
@@ -179,10 +146,8 @@ void func_0011BA60(void *p);
 void func_0011C140(R0Blk *blk, char *msg, int c);
 
 /* c_101B70: character pool setup */
-typedef struct ChrSrc { u16 h00; u8 pad02[2]; ChrHdr *hdr; } ChrSrc; /* DEBT(NAME): only the fields func_00102AF8 reads */
 ChrSlotData *func_00100178(int i, int a, int b);
 extern u8 D_00569338[];
-void func_00102AF8(Chr *chr, ChrSrc *src);
 void Ch_Allocate_InitAll(int n);
 void ChN_DisposeSystemMGRP(int, int);
 int Sg_CacheDisposeChr(int);

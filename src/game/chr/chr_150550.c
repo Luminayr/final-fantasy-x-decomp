@@ -120,5 +120,5 @@ int func_00150868(Actor *a)
     if (c == 0) {
         return 0;
     }
-    return c->b742 != 0 ? 0 : 5;
+    return c->vm.b2A != 0 ? 0 : 5;
 }

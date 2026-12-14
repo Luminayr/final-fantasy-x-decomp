@@ -20,33 +20,6 @@ s32 SgRealloc(s32 a, s32 b);
 void Ch_Dispose(s32 v);
 
 typedef struct {
-    u16 h00;
-    s16 h02;
-    s16 h04;
-    s16 h06;
-    s16 h08;
-    s16 h0A;
-    s16 h0C;
-    s16 h0E;
-    s16 h10;
-    s16 h12;
-} ChrBoneInit;
-
-typedef struct {
-    u8 pad00[0x4];
-    u16 h04;
-    u16 h06;
-    u8 pad08[0x2];
-    u16 h0A;
-    u8 pad0C[0x4];
-    s32 w10;
-    u8 pad14[0x8];
-    ChrBoneInit *p1C;
-    u8 pad20[0xC];
-    u16 h2C;
-} ChrHdrFull;
-
-typedef struct {
     void *parent;
     s32 idx;
     u8 pad08[0xE8];
@@ -65,13 +38,6 @@ typedef struct {
 } ChrBoneObj;
 
 typedef struct {
-    void *p00;
-    u8 pad04[0x10];
-    float f14;
-    u8 pad18[0x18];
-} ChrPartObj;
-
-typedef struct {
     u8 pad00[0x4];
     s32 w04;
     u8 pad08[0x198];
@@ -79,8 +45,8 @@ typedef struct {
         s64 flags;
     } u1A0;
     u8 pad1A8[0x20];
-    ChrPartObj *p1C8;
-    ChrHdrFull *hdr;
+    ChrEnt *p1C8;
+    ChrHdr *hdr;
     u8 pad1D0[0x10];
     ChrBoneObj rootBone;
     ChrBoneObj *p320;
@@ -93,7 +59,7 @@ void func_001008D8(Chr *chr_in)
 {
     char buf[0x20];
     ChrSetupView *chr = (ChrSetupView *)chr_in;
-    ChrHdrFull *hdr = chr->hdr;
+    ChrHdr *hdr = chr->hdr;
     s32 i;
 
     chr->p320 = user_malloc(hdr->h0A * sizeof(ChrBoneObj), 6, D_00568F00, 0xE1);
@@ -108,11 +74,11 @@ void func_001008D8(Chr *chr_in)
     func_0011CFB8(chr->p754, 1);
     func_002ED0E0((u8 *)chr->p754, hdr->h0A * 9 * sizeof(ChrUpdateLink));
 
-    chr->p1C8 = user_malloc(hdr->h06 * sizeof(ChrPartObj), 6, D_00568F00, 0xED);
+    chr->p1C8 = user_malloc(hdr->h06 * sizeof(ChrEnt), 6, D_00568F00, 0xED);
     func_002F0008(buf, D_00568F38, chr->w04);
     func_0011BB08(chr->p1C8, buf, -1);
     func_0011CFB8(chr->p1C8, 1);
-    CALL_func_002ED0E0_INT(chr->p1C8, hdr->h06 * sizeof(ChrPartObj));
+    CALL_func_002ED0E0_INT(chr->p1C8, hdr->h06 * sizeof(ChrEnt));
 
     if (hdr->h2C != 0) {
         chr->p324 = user_malloc(hdr->h2C * 0x60, 6, D_00568F00, 0xF4);
@@ -176,11 +142,11 @@ void func_001008D8(Chr *chr_in)
     }
 
     for (i = 0; i < chr->hdr->h06; i++) {
-        ChrPartObj *p = &chr->p1C8[i];
+        ChrEnt *p = &chr->p1C8[i];
         ChrSlotData *res;
         s32 flag;
 
-        p->p00 = res = func_00100178(i, hdr->w10, hdr->h04);
+        p->data = res = func_00100178(i, hdr->w10, hdr->h04);
         p->f14 = 1.0f;
         flag = FLAGS_BIT(&chr->u1A0, 21);
         if (*(u16 *)((u8 *)res + 0x18) != 0) {
@@ -191,23 +157,10 @@ void func_001008D8(Chr *chr_in)
     Ch_ModelCreatePacket(chr);
 }
 
-typedef struct {
-    s32 ptr;
-    u32 count;
-} ArcEnt;
-
-typedef struct {
-    s32 base;
-    u32 count;
-    s32 pad8;
-    s32 padC;
-    ArcEnt ents[5];
-} ArcHdr;
-
 void func_001001B8(s32);
-void func_001053C0(ArcEnt *, s32);
+void func_001053C0(ParamTblEntry *, u32);
 
-void Ch_ArcMapping(ArcHdr *arc)
+void Ch_ArcMapping(ParamTbl *arc)
 {
     s32 diff = (s32)arc - arc->base;
     s32 i;
@@ -215,17 +168,17 @@ void Ch_ArcMapping(ArcHdr *arc)
     if (diff != 0) {
         arc->base = (s32)arc;
         for (i = 0; (u32)i < arc->count; i++) {
-            if (arc->ents[i].ptr != 0) {
-                arc->ents[i].ptr += diff;
+            if (arc->entries[i].payload.address != 0) {
+                arc->entries[i].payload.address += diff;
                 switch (i) {
                 case 0:
-                    func_001001B8(arc->ents[0].ptr);
+                    func_001001B8(arc->entries[0].payload.address);
                     break;
                 case 4:
-                    func_001053C0(&arc->ents[4], diff);
+                    func_001053C0(&arc->entries[4], diff);
                     break;
                 case 1:
-                    Ch_TexDataMapping((ChrParamSub *)arc->ents[1].ptr);
+                    Ch_TexDataMapping(arc->entries[1].payload.data);
                     break;
                 }
             }
@@ -321,12 +274,12 @@ typedef struct {
     void *p120;
 } CbRecView;
 
-void Ch_CbArcMapping(Rec12C *r_in, s32 arc_in)
+void Ch_CbArcMapping(ChrParam *r_in, s32 arc_in)
 {
     CbRecView *r = (CbRecView *)r_in;
     CbArcHdr *arc = (CbArcHdr *)arc_in;
 
-    Ch_ArcMapping((ArcHdr *)arc);
+    Ch_ArcMapping((ParamTbl *)arc);
     r->p14 = arc->p18;
     r->p04 = arc->p10;
     r->w18 = arc->w1C;
@@ -397,36 +350,25 @@ void Ch_CbArcMapping(Rec12C *r_in, s32 arc_in)
     }
 }
 
-typedef struct {
-    s32 w0;
-    u8 pad04[0x6C];
-    s32 w70;
-    u8 pad74[0xAC];
-    s32 w120;
-    s32 w124;
-    s32 w128;
-} Rec12CView;
-
 extern char D_00308100[];
 extern char D_00568F50[];
-void Ch_CbArcMapping(Rec12C *r, s32 arc);
 int Sg_MemGetSize(u8 *p);
 
-Rec12C *func_00101210(s32 id, s32 arc)
+ChrParam *func_00101210(s32 id, s32 arc)
 {
-    Rec12CView *r = 0;
+    ChrParam *r = 0;
     s32 i;
 
     for (i = 0; i < 40; i++) {
         if (chrblk[i].w0 == -1) {
-            r = (Rec12CView *)&chrblk[i];
+            r = &chrblk[i];
             break;
         }
     }
-    CALL_func_002ED0E0_INT((u8 *)r, sizeof(Rec12C));
+    CALL_func_002ED0E0_INT((u8 *)r, sizeof(ChrParam));
     r->w0 = id;
     r->w70 |= 1;
-    Ch_CbArcMapping((Rec12C *)r, arc);
+    Ch_CbArcMapping(r, arc);
     if (r->w120 != 0) {
         s32 size = Sg_MemGetSize((u8 *)arc) - (r->w120 - arc);
 
@@ -437,12 +379,12 @@ Rec12C *func_00101210(s32 id, s32 arc)
         func_0011CFB8(r->w124, 5);
         func_002EEF1C(r->w124, r->w120, r->w128);
     }
-    return (Rec12C *)r;
+    return r;
 }
 
-Rec12C *func_00101368(s32 id, s32 a1, s32 a2)
+ChrParam *func_00101368(s32 id, s32 a1, s32 a2)
 {
-    Rec12C *r = 0;
+    ChrParam *r = 0;
     s32 i;
 
     for (i = 0; i < 40; i++) {
@@ -451,14 +393,14 @@ Rec12C *func_00101368(s32 id, s32 a1, s32 a2)
             break;
         }
     }
-    CALL_func_002ED0E0_INT((u8 *)r, sizeof(Rec12C));
+    CALL_func_002ED0E0_INT((u8 *)r, sizeof(ChrParam));
     r->w0 = id;
-    r->w4 = a1;
+    r->hdr = (ChrHdr *)a1;
     func_001001B8(a1);
-    r->w14 = a2;
-    ((CbRecView *)r)->f30 = 1.0f;
-    ((CbRecView *)r)->f34 = 1.0f;
-    ((CbRecView *)r)->f38 = 0.1f;
+    r->sub14 = (ChrParamSub *)a2;
+    r->f30 = 1.0f;
+    r->f34 = 1.0f;
+    r->f38 = 0.1f;
     return r;
 }
 
@@ -558,7 +500,7 @@ s32 func_00101590(char *s4, char *s2)
     return i + 0xF000;
 }
 
-Rec12C *Ch_BlkGetHandleFast(s32 id)
+ChrParam *Ch_BlkGetHandleFast(s32 id)
 {
     s32 i;
 
@@ -588,7 +530,7 @@ extern ChrDbEnt *_db_D_0057CD48[] __asm__("D_0057CD48");
 extern s32 D_0057CD68[];
 extern s8 ffx_debugmode;
 
-void Chb_AttachMotionTBL_OLD(Rec12C *r);
+void Chb_AttachMotionTBL_OLD(ChrParam *r);
 char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);
 s32 Cache_Exist3(s32 a, s32 id);
@@ -596,11 +538,11 @@ s32 Ch_DataRead(s32 id);
 s32 func_00113480(s32 a);
 s32 Cache_CheckYet(s32 a, s32 id);
 
-Rec12C *Ch_BlkGetHandle(s32 id)
+ChrParam *Ch_BlkGetHandle(s32 id)
 {
     char buf0[0x100];
     char buf1[0x40];
-    Rec12C *r;
+    ChrParam *r;
     s32 p;
     s32 tex;
     char *name;
@@ -628,7 +570,7 @@ Rec12C *Ch_BlkGetHandle(s32 id)
         p = Sg_PcRead(buf0);
         if (p != 0) {
             r = func_00101210(id, p);
-            *(char **)((u8 *)r + 0xB4) = tag;
+            r->tag = tag;
             r->w70 |= 2;
             func_002F0008(buf0, D_00569238, buf1, name);
             func_0011C348(0x80);
@@ -638,10 +580,10 @@ Rec12C *Ch_BlkGetHandle(s32 id)
                 func_0011BB08((void *)tex, buf0, -1);
                 Ch_TexDataMapping((ChrParamSub *)tex);
                 f = r->w70;
-                r->w14 = tex;
+                r->sub14 = (ChrParamSub *)tex;
                 r->w70 = f | 4;
             }
-            func_002F072C((char *)r + 0xB8, buf1);
+            func_002F072C((char *)r->motionName, buf1);
             func_002F072C((char *)r + 0x71, name);
             func_002F072C((char *)r + 0x91, sec);
             fmt = D_00569248;
@@ -660,8 +602,8 @@ Rec12C *Ch_BlkGetHandle(s32 id)
             func_0011BB08((void *)tex, buf0, -1);
             Ch_TexDataMapping((ChrParamSub *)tex);
             r = func_00101368(id, p, tex);
-            *(char **)((u8 *)r + 0xB4) = tag;
-            func_002F072C((char *)r + 0xB8, buf1);
+            r->tag = tag;
+            func_002F072C((char *)r->motionName, buf1);
             func_002F072C((char *)r + 0x71, name);
             func_002F072C((char *)r + 0x91, sec);
             Chb_AttachMotionTBL_OLD(r);
@@ -705,12 +647,12 @@ Rec12C *Ch_BlkGetHandle(s32 id)
         }
         Cache_Use(1, id);
         r = func_00101210(id, p);
-        *(char **)((u8 *)r + 0xB4) = tag;
+        r->tag = tag;
         if (ffx_debugmode != 0) {
             func_002F0008(buf1, D_00569280, sec, name);
-            func_002F072C((char *)r + 0xB8, buf1);
+            func_002F072C((char *)r->motionName, buf1);
         } else {
-            *((u8 *)r + 0xB8) = D_00568F00[0];
+            r->motionName[0] = D_00568F00[0];
         }
         func_002F072C((char *)r + 0x71, ch_create_name(id));
         func_002F072C((char *)r + 0x91, ch_create_section(id));
@@ -721,10 +663,10 @@ Rec12C *Ch_BlkGetHandle(s32 id)
 
 u8 *func_00101B70(Chr *chr)
 {
-    return chr->param->bB8;
+    return chr->param->motionName;
 }
 
-void Ch_BlkDispose(Rec12C *r)
+void Ch_BlkDispose(ChrParam *r)
 {
     if (r->w0 != -1) {
         if (r->w70 & 1) {
@@ -738,21 +680,21 @@ void Ch_BlkDispose(Rec12C *r)
                 r->w124 = 0;
             }
         } else {
-            func_0011D590(r->w4, 6);
-            func_0011D590(r->w14, 6);
-            func_0011D590(r->w10C, 6);
-            func_0011D590(r->w108, 6);
+            func_0011D590((s32)r->hdr, 6);
+            func_0011D590((s32)r->sub14, 6);
+            func_0011D590((s32)r->p10C, 6);
+            func_0011D590((s32)r->p108, 6);
         }
         if ((r->w70 & 3) == 3) {
-            func_0011D590(r->w6C, 6);
+            func_0011D590((s32)r->tbl6C, 6);
             if (r->w70 & 4) {
-                func_0011D590(r->w14, 6);
+                func_0011D590((s32)r->sub14, 6);
             }
         }
         func_0011D590(r->w11C, 6);
         func_0011D590(r->w68, 6);
-        func_0011D590(r->w100, 6);
-        r->w100 = 0;
+        func_0011D590((s32)r->viewer.data, 6);
+        r->viewer.data = 0;
         r->w0 = -1;
     }
 }
@@ -771,7 +713,7 @@ Chr *func_00101CB0(s32 id)
 
 int ChN_DataDispose(int id, int quiet)
 {
-    Rec12C *r;
+    ChrParam *r;
     s32 w;
 
     if (func_00101CB0(id) != 0) {
@@ -804,7 +746,7 @@ void func_00101DA8(void)
 void Ch_BlkDisposeHandle(int id)
 {
     int i;
-    Rec12C *r;
+    ChrParam *r;
 
     for (i = 0; i < 40; i++) {
         r = &chrblk[i];
@@ -822,22 +764,22 @@ extern char D_005692F8[];
 void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
 {
     char buf[0x80];
-    u8 *blk;
-    register u8 *slot __asm__("$20");
+    ChrParam *blk;
+    ChrMotionSlot *slot;
     u16 *p;
     s32 id;
     s32 i;
-    s16 **tbl;
+    ChrBoneMap **tbl;
     char *a2_r = a2;
     register char *a3_r __asm__("$19") = a3;
 
     chr->flags &= ~(1ULL << 31);
-    blk = *(u8 **)((u8 *)chr + 0x1D0);
-    if (((s8 *)blk)[0xF8] != 0) {
+    blk = chr->param;
+    if (blk->bF8 != 0) {
         return;
     }
     if ((chr->h00 & 0xF000) == 0xF000) {
-        func_002F0008(buf, D_005692E8, blk + 0xB8);
+        func_002F0008(buf, D_005692E8, blk->motionName);
     } else {
         func_002F0008(buf, D_005692F8, a1, a2_r, a3_r);
     }
@@ -845,34 +787,33 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     if (p == 0) {
         return;
     }
-    slot = blk + 0xFC;
-    __asm__("" : "+r"(slot));
-    if (*(s32 *)(slot + 4) != 0) {
-        func_0011D590(*(s32 *)(slot + 4), 6);
-        *(s32 *)(slot + 4) = 0;
+    slot = &blk->viewer;
+    if (slot->data != 0) {
+        func_0011D590((s32)slot->data, 6);
+        slot->data = 0;
     }
-    *(u16 **)(slot + 4) = p;
-    *(char **)(slot + 8) = func_0011D6D0(a3_r);
+    slot->data = p;
+    slot->name = func_0011D6D0(a3_r);
     if (p[4] < 2) {
         u16 h = p[0];
         u64 bit31 = 1ULL << 31;
         register u16 c256 __asm__("$3") = 0x100;
-        *(s32 *)((u8 *)chr + 0x74C) = 0;
+        chr->w74C = 0;
         __asm__ volatile("" ::: "memory");
-        *(u16 *)(blk + 0xFC) = h;
-        *(u16 *)((u8 *)chr + 0x760) = c256;
+        blk->viewer.h00 = h;
+        chr->h760 = c256;
         __asm__ volatile("" ::: "memory");
         chr->flags |= bit31;
     } else {
-        func_00112A70(chr, *(void **)(slot + 4), 0, 0, -1);
+        func_00112A70(chr, slot->data, 0, 0, -1);
     }
     id = (func_001014C0(a2_r[0]) << 12) | func_002ED098(a2_r + 1);
-    *(s32 *)((u8 *)chr + 0x764) = 0;
-    tbl = *(s16 ***)(blk + 0x114);
+    chr->p764 = 0;
+    tbl = blk->p114;
     if (tbl != 0) {
-        for (i = 0; i < *(s16 *)(blk + 0x110); i++) {
-            if (tbl[i][0] == id) {
-                *(s16 **)((u8 *)chr + 0x764) = tbl[i];
+        for (i = 0; i < blk->h110; i++) {
+            if (tbl[i]->id == id) {
+                chr->p764 = tbl[i];
                 break;
             }
         }
@@ -880,10 +821,10 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     {
         u64 f = chr->flags | 0x40;
         s16 four = 4;
-        *(u8 **)((u8 *)chr + 0x80C) = slot;
+        chr->p80C = slot;
         chr->flags = f;
         __asm__ volatile("" ::: "memory");
-        *(s16 *)((u8 *)chr + 0x75E) = four;
+        chr->h75E = four;
     }
 }
 
@@ -1147,33 +1088,19 @@ Chr *Ch_Allocate2(s32 id, s32 v)
 }
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_00102AF8(Chr *arg0, ChrSrc *arg1) {
-    s32 temp_4;
-    s32 var_16;
-    s32 var_19;
-    register void *temp_17 __asm__("$17");
-    register s32 p71 __asm__("$3");
-    u32 h0;
-    s32 c8;
+void func_00102AF8(Chr *chr, ChrParam *blk)
+{
+    s32 i;
+    ChrHdr *hdr;
+    s32 name = (s32)blk + 0x71;
 
-    p71 = (s32) ((u8 *)arg1 + 0x71);
-    h0 = (*(u16 *)((u8 *)(arg1) + (0)));
-    __asm__ volatile("" : "+r"(h0));
-    temp_17 = (*(void **)((u8 *)(arg1) + (4)));
-    c8 = (*(s32 *)((u8 *)(arg0) + (0x1C8)));
-    (*(u16 *)((u8 *)(arg0) + (0))) = h0;
-    (*(s32 *)((u8 *)(arg0) + (4))) = p71;
-    (*(void **)((u8 *)(arg0) + (0x1CC))) = temp_17;
-    if (c8 != 0) {
-        var_16 = 0;
-        if ((*(u16 *)((u8 *)(temp_17) + (6))) != 0) {
-            var_19 = 0;
-            do {
-                temp_4 = var_16;
-                var_16 += 1;
-                *(s32 *)(var_19 + (*(s32 *)((u8 *)(arg0) + (0x1C8)))) = (s32) func_00100178(temp_4, (*(s32 *)((u8 *)(temp_17) + (0x10))), (*(u16 *)((u8 *)(temp_17) + (4))));
-                var_19 += 0x30;
-            } while (var_16 < (s32) (*(u16 *)((u8 *)(temp_17) + (6))));
+    hdr = blk->hdr;
+    chr->h00 = (u16)blk->w0;
+    chr->w04 = name;
+    chr->hdr = hdr;
+    if (chr->ents != 0) {
+        for (i = 0; i < hdr->h06; i++) {
+            chr->ents[i].data = func_00100178(i, hdr->w10, hdr->h04);
         }
     }
 }
@@ -1201,7 +1128,7 @@ Chr *func_00102B98(s32 id)
 {
     u8 pad[0x40];
     Chr *chr = 0;
-    Rec12C *blk;
+    ChrParam *blk;
     s32 i;
 
     func_0011BD70(0);
@@ -1222,9 +1149,9 @@ Chr *func_00102B98(s32 id)
     }
     D_0057CE80 = 0;
     func_002EF0D0(chr, 0, sizeof(Chr));
-    *(Rec12C **)((u8 *)chr + 0x1D0) = blk;
+    chr->param = blk;
     chr->active = 1;
-    func_00102AF8(chr, (ChrSrc *)blk);
+    func_00102AF8(chr, blk);
     *(volatile s32 *)((u8 *)chr + 0x1C4) = -1;
     *(volatile s32 *)((u8 *)chr + 0x7F0) = -1;
     *(volatile s32 *)((u8 *)chr + 0x19C) = -1;
@@ -1239,7 +1166,7 @@ Chr *func_00102B98(s32 id)
     Ch_SetMotionSpeed(chr, 0x100);
     Ch_SetClipZ(chr, 50.0f);
     Ch_SetWeight(chr, 1.0f);
-    func_00110770(chr, *(float *)((u8 *)blk + 0x34));
+    func_00110770(chr, blk->f34);
     func_00110988(chr, -1.0f);
     func_001109B8(chr, -1.0f);
     Ch_SetThickness(chr, -1.0f);
@@ -1538,7 +1465,7 @@ void Ch_InitAll(void)
     char buf[100];
     s32 i;
 
-    func_002ED0E0((u8 *)chrblk, 40 * sizeof(Rec12C));
+    func_002ED0E0((u8 *)chrblk, 40 * sizeof(ChrParam));
     for (i = 0; i < 40; i++) {
         chrblk[i].w0 = -1;
     }
