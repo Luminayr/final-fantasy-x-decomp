@@ -94,8 +94,8 @@ extern void func_01B08B18(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, fl
 extern float func_01B09638(float a0, float a1, float a2, float a3, float a4);
 extern void func_01B08F88(void *a0, void *a1);
 extern AnimatedParticleSlot *func_01B0CD08(void);
-extern void **func_01B090A8(void *a0, s32 a1);
-extern void func_01B09EE0(void *a0, void *a1);
+extern ShapeAnimation **func_01B090A8(void *a0, s32 a1);
+extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float a0);
 extern void func_01B08838(void *a0);
 extern void func_01B09848(float *a0);

@@ -28,8 +28,8 @@ extern void DRAW_SHARD(struct OmdH *, struct OmdH *, Matrix, Matrix, u64, u64, i
 extern int func_002EFD78(void);
 extern float func_002B3DB0(float), func_002B3DF8(float);
 extern AnimatedParticleSlot *ALLOC_PARTICLE(void);
-extern void **GET_MATERIAL(void *, int);
-extern void INIT_MATERIAL(ParticleSlotAnimation *, void *);
+extern ShapeAnimation **GET_MATERIAL(void *, int);
+extern void INIT_MATERIAL(ShapePlayer *, ShapeAnimation *);
 static inline void add(float *d, const float *a, const float *b)
 {
     __asm__ volatile("lqc2 $vf1, 0(%1)\n\tlqc2 $vf2, 0(%2)\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0(%0)"
@@ -182,7 +182,7 @@ void UPDATE_SHARDS(void)
         p->colorDuration = 0;
     }
     for (i = 0; i < 2; i++) {
-        void **m;
+        ShapeAnimation **m;
         s = &w->shards[func_002EFD78() % 100];
         if (s->delay > 0 || s->scaleLeft < 51)
             continue;

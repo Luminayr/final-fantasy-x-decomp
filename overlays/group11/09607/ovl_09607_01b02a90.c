@@ -24,8 +24,8 @@ void func_002DD318(float *a0, float *a1, float a2);
 float func_01B04E20(int a0);
 void func_01B04E70(int a0, int a1, int a2, float *a3);
 void func_01B07010(void *a0);
-int *func_01B07880(void *a0, int a1);
-void func_01B086B8(void *a0, int a1);
+ShapeAnimation **func_01B07880(void *a0, int a1);
+void func_01B086B8(ShapePlayer *, ShapeAnimation *);
 AnimatedParticleSlot *func_01B0B1C8(void);
 
 static inline void copy_vec(void *dst, void *src)

@@ -20,8 +20,8 @@ extern void func_002DCE08(float *, float (*)[4], float *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern AnimatedParticleSlot *func_01B0CD08(void);
-extern void **func_01B090A8(void *, s32);
-extern void func_01B09EE0(void *, void *);
+extern ShapeAnimation **func_01B090A8(void *, s32);
+extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);
 
 void func_01B03A78(Item3A78 *s2)
 {

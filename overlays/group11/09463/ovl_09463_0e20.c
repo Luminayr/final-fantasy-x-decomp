@@ -11,7 +11,7 @@ extern int func_002EFD78(void);
 
 extern void func_01B018D0(int, int, int, AnimatedParticleSlot *);
 extern void func_01B03A70(void);
-extern void func_01B05118(void *, void *);
+extern void func_01B05118(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B05F38(void);
 
 void ovl_09463_0e20(void)

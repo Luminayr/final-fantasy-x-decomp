@@ -1,16 +1,7 @@
 #ifndef FFX_ANIMATED_PARTICLE_SLOT_H
 #define FFX_ANIMATED_PARTICLE_SLOT_H
 
-#include "common.h"
-
-/* The embedded player occupies exactly 12 bytes. The next word is the
- * particle's base scale and is written by the emitter. */
-typedef struct {
-    u8 *data;
-    s32 playing;
-    s16 frame;
-    s16 timer;
-} ParticleSlotAnimation;
+#include "p9_motion_types.h"
 
 typedef union {
     u32 packed;
@@ -21,7 +12,7 @@ typedef struct {
     float pos[4];
     float velocity[3], angle;         /* 0x10: angle occupies the W lane */
     float acceleration[3], accelerationScale;
-    ParticleSlotAnimation animation; /* 0x30 */
+    ShapePlayer animation; /* 0x30 */
     float baseScale, scaleFactor;    /* 0x3C, 0x40 */
     float zOffset, angularVelocity;
     s32 life, colorDuration, colorFrame;

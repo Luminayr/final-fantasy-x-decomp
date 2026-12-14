@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 
 typedef struct {
@@ -35,8 +36,7 @@ extern u8 D_01B0DBB0[];
 extern void func_01B03FE8(void *);
 extern AnimatedParticleSlot *func_01B07E00(void);
 extern void func_01B019A8(int, float *, int);
-extern int func_002B49A0(void *, int, int);
-extern void func_01B05690(void *, int);
+extern void func_01B05690(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void func_01B02B28(int, int, float, float, float);
@@ -56,7 +56,7 @@ void func_01B010F0(Timer9360 *a0)
     if ((a0->w14 & 1) == 0) {
         AnimatedParticleSlot *s1 = func_01B07E00();
         if (s1 != 0) {
-            void *s0 = &s1->animation;
+            ShapePlayer *s0 = &s1->animation;
             func_01B019A8(-1, pos, 3);
             func_01B05690(s0, func_002B49A0(D_01B0DBB0, 9, 0));
             s1->pos[0] = pos[0] + func_002B3DB0(35.0f);

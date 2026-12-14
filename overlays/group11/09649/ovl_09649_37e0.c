@@ -12,7 +12,7 @@ extern u8 D_01B10960[];
 extern void func_01B046E0(float *);
 extern AnimatedParticleSlot *func_01B0A788(void);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_01B07D80(void *, void *);
+extern void func_01B07D80(ShapePlayer *, ShapeAnimation *);
 extern void func_002DD128(float (*)[4]);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);

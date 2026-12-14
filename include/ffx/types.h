@@ -7,6 +7,7 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 #include "ffx/model_draw_types.h"
+#include "ffx/shape_animation.h"
 
 typedef long s64; /* EE: long is 64 bit */
 typedef unsigned long u64;
@@ -1540,23 +1541,6 @@ typedef struct ShapeDrawWork {
     ShapeDrawParams draw;
     u8 pad20[16];
 } ShapeDrawWork;
-
-/* Shape animation and texture relocation share the same eight-byte entries.
-   ATEL wraps at frameCount. Effects and texture relocation use packetCount. */
-typedef struct ShapeFrame {
-    s16 offset;
-    s16 duration;
-    s8 flags;
-    u8 pad05[3];
-} ShapeFrame;
-
-typedef struct ShapeAnimation {
-    u8 pad00[4];
-    s16 frameCount;
-    s16 packetCount;
-    u8 pad08[8];
-    ShapeFrame frames[0];
-} ShapeAnimation;
 
 typedef struct RcefAnimation {
     u32 flags;

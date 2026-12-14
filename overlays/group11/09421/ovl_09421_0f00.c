@@ -23,7 +23,7 @@ extern u8 g_ovl_mgr[];
 
 extern void fn_ovl_3b58(OvlTaskObj *);
 extern OvlTex *fn_ovl_43c8(void *, s32);
-extern void fn_ovl_4960(void *, void *);
+extern void fn_ovl_4960(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_5068(void);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);

@@ -2,7 +2,8 @@
 #include "vu0.h"
 
 typedef struct Ovl09224Item {
-    P9MotHead head;     /* 0x00 */
+    ShapePlayer head;
+    u8 pad0C[4];
     P9Vec pos;          /* 0x10 */
     float vel[3];       /* 0x20 */
     float rotZ;         /* 0x2C */
@@ -50,8 +51,8 @@ void func_01B056E8(void)
 
     for (i = 0; i < D_01B0AFF8; i++, item++) {
         if (item->used != 0) {
-            P9MotData *data;
-            P9MotKey *key;
+            ShapeAnimation *data;
+            ShapeFrame *key;
             float sc;
 
             active++;
@@ -93,32 +94,14 @@ void func_01B056E8(void)
             }
 
             data = item->head.data;
-            key = &data->key[item->head.frame];
-            if (item->head.active != 0) {
-                item->head.timer -= 0x200;
-                if (item->head.timer <= 0) {
-                    item->head.frame++;
-                    if (item->head.frame >= data->count) {
-                        if (key->flags & 0x80) {
-                            item->head.frame = 0;
-                        } else {
-                            item->head.frame--;
-                            item->head.active = 0;
-                            goto done_key;
-                        }
-                    }
-                    key = &data->key[item->head.frame];
-                    item->head.timer = key->dur;
-                }
-            }
-        done_key:
+            key = ShapePlayerTick(&item->head);
             {
                 int draw = 1;
                 if (item->life < 0) {
-                    draw = item->head.active;
+                    draw = item->head.playing;
                 }
                 if (draw == 1) {
-                    ctx->result = func_002CD590((u8 *)data + key->ofs, ctx);
+                    ctx->result = func_002CD590((u8 *)data + key->offset, ctx);
                 } else {
                     item->life = 1;
                 }

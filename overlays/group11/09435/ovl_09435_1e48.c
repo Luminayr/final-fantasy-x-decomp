@@ -51,7 +51,7 @@ extern void func_01B03F98(Vec4 *);
 extern int func_01B03FC8(u8 *);
 extern float func_01B06070(float, float, float, float, float, float);
 extern float func_01B06410(Vec4 *, Vec4 *);
-extern void func_01B068C0(void *, void *);
+extern void func_01B068C0(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B08C40(void);
 
 int func_01B01E48(Sub9435 *sub)
@@ -120,7 +120,7 @@ int func_01B01FF0(Sub9435 *sub)
 void func_01B02078(void)
 {
     Vec4 pos;
-    void *tex;
+    ShapeAnimation *tex;
     int i;
 
     tex = func_002B49A0(D_01B0ED00, 9, 0);

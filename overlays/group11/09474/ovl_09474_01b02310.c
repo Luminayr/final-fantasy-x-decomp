@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 #include "ffx/op_timed.h"
 
@@ -49,16 +50,15 @@ extern int D_01B0A48C;
 extern u8 D_01B0FA30;
 
 extern float func_002B3DB0(float);
-extern int func_002B49A0(void *, int, int);
 extern void func_01B016B0(float, int);
 extern void func_01B022D8(void *);
 extern void func_01B060D0(void *, void *, int, int, int, int, float);
-extern void func_01B07498(void *, int);
+extern void func_01B07498(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B09D10(void);
 
 void func_01B02310(OvlObj *a0) {
     AnimatedParticleSlot *p;
-    int t;
+    ShapeAnimation *t;
     float vz;
 
     if (a0->f118 >= 0x79) {
@@ -71,7 +71,7 @@ void func_01B02310(OvlObj *a0) {
         return;
     }
     t = func_002B49A0(&D_01B0FA30, 9, 0);
-    func_01B07498((u8 *)p + 0x30, t);
+    func_01B07498(&p->animation, t);
     copy_vec(p->pos, a0->pos);
     p->velocity[0] = func_002B3DB0(0.03f);
     p->velocity[1] = func_002B3DB0(0.04f) + 0.1f;

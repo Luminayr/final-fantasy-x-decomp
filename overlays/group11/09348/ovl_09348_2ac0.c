@@ -11,8 +11,8 @@ extern float func_002B3DB0(float scale);
 extern float func_002B3DF8(float scale);
 extern s32 func_002EFD78(void);
 extern AnimatedParticleSlot *func_01B0A018(void);
-extern u32 *func_01B06840(void *a0, s32 a1);
-extern void func_01B07678(void *a0, u32 a1);
+extern ShapeAnimation **func_01B06840(void *a0, s32 a1);
+extern void func_01B07678(ShapePlayer *, ShapeAnimation *);
 
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);

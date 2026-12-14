@@ -18,7 +18,7 @@ extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern int func_002EFD78(void);
 extern void **fn_ovl_43c8(void *, int);
-extern void fn_ovl_4960(void *, void *);
+extern void fn_ovl_4960(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_5068(void);
 
 void ovl_09421_0d00(OvlObj *obj)

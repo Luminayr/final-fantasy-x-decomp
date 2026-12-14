@@ -10,8 +10,8 @@ extern Work4300 *D_01B0BC98;
 extern u8 D_01B0BB70[];
 
 extern AnimatedParticleSlot *func_01B0B1C8(void);
-extern void **func_01B07880(void *, s32);
-extern void func_01B086B8(void *, void *);
+extern ShapeAnimation **func_01B07880(void *, s32);
+extern void func_01B086B8(ShapePlayer *, ShapeAnimation *);
 
 extern void func_002DD128(float *);
 extern void func_002DD318(float *, float *, float);

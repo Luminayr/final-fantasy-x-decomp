@@ -4,7 +4,8 @@
 #include "p9_motion_types.h"
 
 typedef struct {
-    P9MotHead animation;
+    ShapePlayer animation;
+    u8 pad0C[4];
     P9Vec position[32];  /* 0x010: most recent sample is at head */
     u8 startColor[4], endColor[4];
     float startScale, endScale;

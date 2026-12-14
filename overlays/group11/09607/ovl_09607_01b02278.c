@@ -41,9 +41,9 @@ float func_002B3DB0(float a0);
 void func_01B07010(P8Task *task);
 void func_01B072F0(void *a0, void *a1, int a2, int a3, int a4, int a5, float a6);
 void func_01B07760(void *a0, void *a1);
-int *func_01B07880(void *a0, int a1);
+ShapeAnimation **func_01B07880(void *a0, int a1);
 float func_01B07E10(float a0, float a1, float a2, float a3, float a4);
-void func_01B086B8(void *a0, int a1);
+void func_01B086B8(ShapePlayer *, ShapeAnimation *);
 AnimatedParticleSlot *func_01B0B1C8(void);
 
 static inline void copy_vec(void *dst, void *src)

@@ -42,8 +42,8 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 extern void func_01B062B0(void *, void *, int, int, int, int, float);
-extern int *func_01B06840(void *, int);
-extern void func_01B07678(void *, int);
+extern ShapeAnimation **func_01B06840(void *, int);
+extern void func_01B07678(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0A018(void);
 
 void func_01B02D98(void) {
@@ -62,13 +62,13 @@ void func_01B02D98(void) {
     for (i = 0; i < 25; i++) {
         for (j = 0; j < 8; j++) {
             AnimatedParticleSlot *p = func_01B0A018();
-            int *tex;
+            ShapeAnimation **tex;
             float r;
             if (p == 0) {
                 break;
             }
             tex = func_01B06840(&D_01B0AA08, 2);
-            func_01B07678((u8 *)p + 0x30, *tex);
+            func_01B07678(&p->animation, *tex);
             copy_vec(p->pos, s->vec1560);
             p->pos[1] += func_002B3DB0(20.0f) - 30.0f;
             r = func_002B3DB0(3.14159274f);

@@ -5,7 +5,7 @@ extern u32 D_00307F2C;
 
 extern void **func_01B0A1D8(void *a0, s32 a1);
 extern AnimatedParticleSlot *func_01B0D678(void);
-extern void func_01B0B188(void *a0, void *a1);
+extern void func_01B0B188(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float a0);
 extern float func_002B3DF8(float a0);
 
@@ -15,7 +15,7 @@ void func_01B03C28(float *a0)
     AnimatedParticleSlot *p = func_01B0D678();
 
     if (p != 0) {
-        func_01B0B188((u8 *)p + 0x30, tex);
+        func_01B0B188(&p->animation, tex);
         p->pos[0] = a0[0] + func_002B3DB0(2.0f);
         p->pos[1] = a0[1];
         p->pos[2] = a0[2] + func_002B3DB0(2.0f);
@@ -43,7 +43,7 @@ void func_01B03C28(float *a0)
             p = func_01B0D678();
             if (p != 0) {
                 tex = *func_01B0A1D8(D_01B0DBE0, 13);
-                func_01B0B188((u8 *)p + 0x30, tex);
+                func_01B0B188(&p->animation, tex);
                 p->pos[0] = a0[0] + func_002B3DB0(2.0f);
                 p->pos[1] = a0[1];
                 p->pos[2] = a0[2] + func_002B3DB0(2.0f);
@@ -67,13 +67,13 @@ void func_01B03C28(float *a0)
 void func_01B03EA8(float *a0)
 {
     AnimatedParticleSlot *p;
-    void *tex;
+    ShapeAnimation *tex;
 
     if ((D_00307F2C & 3) == 0) {
         p = func_01B0D678();
         if (p != 0) {
             tex = *func_01B0A1D8(D_01B0DBE0, 10);
-            func_01B0B188((u8 *)p + 0x30, tex);
+            func_01B0B188(&p->animation, tex);
             p->pos[0] = a0[0] + func_002B3DB0(2.0f);
             p->pos[1] = a0[1];
             p->pos[2] = a0[2] + func_002B3DB0(2.0f);

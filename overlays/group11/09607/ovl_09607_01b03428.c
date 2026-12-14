@@ -34,9 +34,9 @@ extern void func_002DD318(float *, float *, float);
 
 extern float func_01B04E20(s32);
 extern void func_01B04E70(s32, s32, s32, float *);
-extern void **func_01B07880(void *, s32);
+extern ShapeAnimation **func_01B07880(void *, s32);
 extern void func_01B08248(float *, float *);
-extern void func_01B086B8(void *, void *);
+extern void func_01B086B8(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0B1C8(void);
 
 static __inline__ void wrap_ang_9607(float *p, float d) {
@@ -58,7 +58,7 @@ void func_01B03428(void) {
     float pts[2][4];
     Ovl09607Work *work = D_01B0BC98;
     Ovl09607Sub *sub = &work->sub;
-    void *tex;
+    ShapeAnimation *tex;
     float baseY;
     s32 i;
     AnimatedParticleSlot *elem;

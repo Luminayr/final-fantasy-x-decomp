@@ -30,8 +30,8 @@ extern void func_002DD128(float (*)[4]);
 extern void func_01B02FF0(float *);
 extern void func_01B08C70(void *, float (*)[4], float *);
 extern AnimatedParticleSlot *func_01B0B288(void);
-extern void **func_01B07BD8(void *, s32);
-extern void func_01B08A10(void *, void *);
+extern ShapeAnimation **func_01B07BD8(void *, s32);
+extern void func_01B08A10(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float);
 extern void func_01B08BF0(void *, void *, float *);
 extern P8Task *func_01B072E8(P8TaskFn);
@@ -94,7 +94,7 @@ void ovl_09209_01b031f8(void)
     float pos[4];             /* sp+0x00 */
     Global3008 *g = D_01B0BD58;
     Sub6040 *s0 = &g->sub6040;
-    void *tex;
+    ShapeAnimation *tex;
 
     tex = *func_01B07BD8(D_01B0BC30, 2);
     func_01B02FF0(pos);

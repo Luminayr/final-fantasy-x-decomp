@@ -1,11 +1,7 @@
+#include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 #include "p8_types.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    int w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x60];
@@ -134,7 +130,7 @@ typedef struct {
 } OvlEvt;
 
 extern int g_ovl_9880;
-extern OvlMgr g_ovl_9888;
+extern P8PppMgr g_ovl_9888;
 extern void *g_ovl_98c8;
 extern void *g_ovl_98cc;
 extern u8 g_ovl_98d0[];
@@ -153,8 +149,7 @@ extern float g_tbl_0c20[][4];
 extern OvlTblD00 g_tbl_0d00[];
 
 extern void func_01B02618(int);
-extern int func_002B49A0(void *, int, int);
-extern void func_01B051B0(void *, void *, void *, int);
+extern void func_01B051B0(P8PppMgr *, void *, void *, int);
 extern void func_01B08818(void *, void *);
 extern P8Task *func_01B04F28(P8TaskFn);
 extern void func_01B050F0(P8Task *);
@@ -166,7 +161,7 @@ extern int func_01B05368(void *, void *);
 extern void func_001CDDD8(int);
 extern void func_01B05758(void *);
 extern AnimatedParticleSlot *func_01B08EE0(void);
-extern void func_01B06650(void *, int);
+extern void func_01B06650(ShapePlayer *, ShapeAnimation *);
 extern void func_01B02E08(int, int, int, void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
@@ -189,7 +184,7 @@ void ovl_09717_1c60(void);
 int ovl_09717_1a20(void)
 {
     u8 *p;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     P8Task *t;
 
     p = g_work_1beb540;
@@ -201,7 +196,7 @@ int ovl_09717_1a20(void)
     g_ovl_1540[1] = 0;
     func_01B02618(g_ovl_9880);
     mgr = &g_ovl_9888;
-    mgr->w2C = func_002B49A0(g_ovl_f140, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_f140, 0);
     func_01B051B0(mgr, g_data_0040, g_ovl_98c8, 0x100000);
     ovl_09717_1c50();
     func_01B08818(g_ovl_98d0, g_data_0f40);

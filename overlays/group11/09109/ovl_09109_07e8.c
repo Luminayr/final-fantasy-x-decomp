@@ -18,7 +18,7 @@ extern void fn_1840(int, int);
 extern void fn_1318(int, int, Vec4 *);
 extern AnimatedParticleSlot *fn_4b40(void);
 extern void *func_002B49A0(void *, int, int);
-extern void fn_4438(void *, void *);
+extern void fn_4438(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float);
 
 void ovl_09109_07e8(void)

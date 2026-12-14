@@ -7,13 +7,13 @@ extern u8 D_01B17DF0[];
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void *func_002B49A0(void *, s32, s32);
-extern void **func_01B0A4A8(void *, s32);
-extern void func_01B0B458(void *, void *);
+extern ShapeAnimation **func_01B0A4A8(void *, s32);
+extern void func_01B0B458(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0D948(void);
 
 void func_01B03A10(float *pos) {
     AnimatedParticleSlot *p;
-    void *tex;
+    ShapeAnimation *tex;
 
     p = func_01B0D948();
     if (p == 0) {

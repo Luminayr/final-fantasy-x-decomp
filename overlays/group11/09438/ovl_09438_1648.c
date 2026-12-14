@@ -33,9 +33,9 @@ void func_00297CE8(struct Chr *key);
 void func_01B02878(int a0, void *a1);
 float func_01B05F80(void *a0, void *a1);
 void func_01B08E20(SceneEffect *a0, void *a1, void *a2, int a3);
-void **func_01B055F8(P8PppMgr *a0, int a1);
+ShapeAnimation **func_01B055F8(P8PppMgr *a0, int a1);
 AnimatedParticleSlot *func_01B08920(void);
-void func_01B06430(ParticleSlotAnimation *a0, void *a1);
+void func_01B06430(ShapePlayer *, ShapeAnimation *);
 float func_002B3DB0(float f0);
 float func_002B3DF8(float f0);
 void *func_002B49A0(void *a0, int a1, int a2);
@@ -156,7 +156,7 @@ void func_01B018B8(MovementCommand *command)
 void func_01B019B8(void)
 {
     float pos[4];
-    void *animation;
+    ShapeAnimation *animation;
     AnimatedParticleSlot *slot;
     int i;
 

@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 
 typedef struct {
@@ -7,9 +8,8 @@ typedef struct {
 extern u8 g_sym_67a0[];
 extern void g_fn_8d70(int, void *, int);
 extern AnimatedParticleSlot *g_fn_f728(void);
-extern void g_fn_cfb8(void *, int);
+extern void g_fn_cfb8(ShapePlayer *, ShapeAnimation *);
 
-extern int func_002B49A0(void *, int, int);
 extern float func_002B3DB0(float);
 
 void func_01B05238(int a0, int a1, float f12)

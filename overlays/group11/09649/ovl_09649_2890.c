@@ -43,7 +43,7 @@ typedef struct S4738Global {
 extern S4738Global *D_01B0B1F8;
 extern u8 D_01B0B130[];
 
-extern void **func_01B06F48(void *a0, s32 a1);
+extern ShapeAnimation **func_01B06F48(void *a0, s32 a1);
 extern float func_01B044E8(s32 a0);
 extern void func_01B04538(s32 a0, s32 a1, s32 a2, float *a3);
 extern void func_002DD128(float (*m)[4]);
@@ -53,7 +53,7 @@ extern void func_002DD318(float (*dst)[4], float (*src)[4], float a0);
 extern void func_002DCE38(float (*dst)[4], float (*a1)[4], float (*a2)[4]);
 extern void func_002DCE08(float *dst, float (*m)[4], float *src);
 extern AnimatedParticleSlot *func_01B0A788(void);
-extern void func_01B07D80(void *a0, void *a1);
+extern void func_01B07D80(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float a0);
 
 void func_01B02890(void)
@@ -66,7 +66,7 @@ void func_01B02890(void)
     float pts[2][4];
     S4738Global *g = D_01B0B1F8;
     S4738Sub1730 *sub = &g->sub;
-    void *tex;
+    ShapeAnimation *tex;
     float floor_y;
     float (*pt)[4];
     /* DEBT(REG): Keep i in $21 across particle allocation calls. */

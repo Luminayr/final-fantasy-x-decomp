@@ -5,7 +5,7 @@ extern u8 D_01B0DBB0[];
 
 extern float func_01B01880(s32);
 extern void func_01B019A8(s32, float *, s32);
-extern void func_01B05690(void *, void *);
+extern void func_01B05690(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B07E00(void);
 
 extern void func_002DD128(float *);

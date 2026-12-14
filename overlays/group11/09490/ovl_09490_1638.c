@@ -5,12 +5,12 @@ extern u8 D_01B0B2D0;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
-extern s32 *func_01B07948(void *, s32);
-extern void func_01B08760(void *, s32);
+extern ShapeAnimation **func_01B07948(void *, s32);
+extern void func_01B08760(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0AD18(void);
 
 void func_01B01638(float *arg0) {
-    s32 val;
+    ShapeAnimation *val;
     AnimatedParticleSlot *p;
 
     val = *func_01B07948(&D_01B0B2D0, 0);
@@ -64,7 +64,7 @@ void func_01B01638(float *arg0) {
 
 void func_01B018B8(float *arg0) {
     AnimatedParticleSlot *p;
-    s32 val;
+    ShapeAnimation *val;
 
     if ((D_00307F2C & 3) == 0) {
         p = func_01B0AD18();

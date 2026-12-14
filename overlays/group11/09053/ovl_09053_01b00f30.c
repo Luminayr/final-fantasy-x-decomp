@@ -4,7 +4,8 @@
 
 typedef float Matrix[4][4];
 typedef struct {
-    P9MotHead player;
+    ShapePlayer player;
+    u8 pad0C[4];
     float position[4];
     u32 color;
     float scale;
@@ -92,7 +93,7 @@ void func_01B00F30(void *task)
         cursor = seg;
         for (; i >= 0; seg++, i--, cursor++) {
             BeamSegment *active = cursor;
-            P9MotKey *frame;
+            ShapeFrame *frame;
             /* DEBT(REG): Keep the segment position in $20 across the transform and trail callbacks. */
             register float *point __asm__("$20");
             float angle = active->angle + step;
@@ -123,22 +124,8 @@ void func_01B00F30(void *task)
             func_002DCE08(object[3], projection, active->position);
             func_002DCE38(object, view, object);
 
-            frame = &seg->player.data->key[seg->player.frame];
-            if (seg->player.active && (seg->player.timer -= 512) <= 0) {
-                if (++seg->player.frame >= seg->player.data->count) {
-                    if (frame->flags & 0x80)
-                        seg->player.frame = 0;
-                    else {
-                        seg->player.frame--;
-                        seg->player.active = 0;
-                        goto draw;
-                    }
-                }
-                frame = &seg->player.data->key[seg->player.frame];
-                seg->player.timer = frame->dur;
-            }
-draw:
-            D_01B007A0.packet = func_002CD590((u8 *)seg->player.data + frame->ofs, &D_01B007A0);
+            frame = ShapePlayerTick(&seg->player);
+            D_01B007A0.packet = func_002CD590((u8 *)seg->player.data + frame->offset, &D_01B007A0);
             func_01B05730(&seg->trail, (P9Vec *)scale, (P9Vec *)point);
         }
         /* DEBT(FAKE): Two extra uses of the Z-axis address around the sequence-state copy raise its allocation

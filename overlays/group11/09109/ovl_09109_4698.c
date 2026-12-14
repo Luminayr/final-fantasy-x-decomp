@@ -42,28 +42,10 @@ void ovl_09286_51d8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
     int idx;
     float acc;
     float segLen;
-    P9MotKey *fr;
+    ShapeFrame *fr;
 
     fn_ovl_2960(m1, m2);
-    fr = &tr->animation.data->key[tr->animation.frame];
-    if (tr->animation.active != 0) {
-        tr->animation.timer -= 512;
-        if (tr->animation.timer <= 0) {
-            tr->animation.frame++;
-            if (tr->animation.frame >= tr->animation.data->count) {
-                if (fr->flags & 0x80) {
-                    tr->animation.frame = 0;
-                } else {
-                    tr->animation.frame--;
-                    tr->animation.active = 0;
-                    goto done_anim;
-                }
-            }
-            fr = &tr->animation.data->key[tr->animation.frame];
-            tr->animation.timer = fr->dur;
-        }
-    }
-done_anim:
+    fr = ShapePlayerTick(&tr->animation);
     {
         int h = tr->head + 1;
         draw = &g_ovl_draw;
@@ -144,7 +126,7 @@ done_anim:
         }
 
         if (draw->rgba[3] != 0) {
-            draw->w14 = func_002CD590((u8 *)tr->animation.data + fr->ofs, draw);
+            draw->w14 = func_002CD590((u8 *)tr->animation.data + fr->offset, draw);
         }
     }
 }

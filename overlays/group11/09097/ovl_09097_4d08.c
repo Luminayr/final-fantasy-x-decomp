@@ -3,13 +3,6 @@
 
 typedef float Mtx44[4][4];
 
-typedef struct AnimEntry {
-    s16 off;
-    u16 dur;
-    s8 flags;
-    u8 pad[3];
-} AnimEntry;
-
 typedef struct DrawCtx {
     u32 w00;
     u8 col[4];          /* 0x04 */
@@ -73,9 +66,9 @@ void func_01B04D08(void)
     for (i = 0; i < D_01B0A198; i++, p++) {
         float sc;
         float rot;
-        ParticleSlotAnimation *anim;
-        u8 *data;
-        AnimEntry *entry;
+        ShapePlayer *anim;
+        ShapeAnimation *data;
+        ShapeFrame *entry;
         s16 prevFrame;
 
         if (!p->active) {
@@ -149,35 +142,14 @@ void func_01B04D08(void)
 
         anim = &p->animation;
         data = anim->data;
-        entry = (AnimEntry *)(data + ((anim->frame << 3) + 0x10));
-        {
-            u16 prev = anim->frame;
-            if (anim->playing != 0) {
-                anim->timer -= 0x200;
-                if (anim->timer <= 0) {
-                    anim->frame = prev + 1;
-                    if (anim->frame >= *(s16 *)(data + 6)) {
-                        if (entry->flags & 0x80) {
-                            anim->frame = 0;
-                        } else {
-                            anim->frame = prev;
-                            anim->playing = 0;
-                            goto after_anim;
-                        }
-                    }
-                    entry = (AnimEntry *)(data + ((anim->frame << 3) + 0x10));
-                    anim->timer = entry->dur;
-                }
-            }
-        }
-after_anim:
+        entry = ShapePlayerTick(anim);
         {
             s32 draw = 1;
             if (p->life < 0) {
                 draw = p->animation.playing;
             }
             if (draw == 1) {
-                ctx->w14 = func_002CD590(data + entry->off, ctx);
+                ctx->w14 = func_002CD590((u8 *)data + entry->offset, ctx);
             } else {
                 p->life = 1;
             }

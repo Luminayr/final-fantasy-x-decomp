@@ -90,7 +90,7 @@ extern void func_01B04A40(void *, int, Vec4 *, int);
 extern void func_01B04AD8(void *, void *, void *);
 extern void func_01B04CE0(void *, int, int);
 extern void func_01B05350(void *, Entry130 *, int, int, int, void *, float);
-extern void **func_01B058E0(void *, int);
+extern ShapeAnimation **func_01B058E0(void *, int);
 extern void func_01B05910(void);
 extern float func_01B05EC8(float, float, float, float, float, float);
 extern void func_01B06080(Vec4 *, Vec4 *, Vec4 *);
@@ -98,7 +98,7 @@ extern void func_01B06188(Vec4 *, Vec4 *, Vec4 *);
 extern float func_01B06228(Vec4 *, Vec4 *);
 extern float func_01B06268(Vec4 *, Vec4 *);
 extern float func_01B06358(float, float);
-extern void func_01B06718(void *, void *);
+extern void func_01B06718(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B08A98(void);
 
 static inline void copy_vec(Vec4 *dst, const Vec4 *src)
@@ -180,7 +180,7 @@ int func_01B01E18(Sub9492 *sub)
 void func_01B01ED0(void)
 {
     Vec4 pos;
-    void *tex;
+    ShapeAnimation *tex;
     int i;
 
     tex = *func_01B058E0(D_01B08FD0, 3);

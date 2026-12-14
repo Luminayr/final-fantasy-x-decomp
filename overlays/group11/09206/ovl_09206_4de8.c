@@ -20,9 +20,9 @@ extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern int func_002EFD78(void);
 extern void func_01B05A00(int, int, int, void *);
-extern int *func_01B08410(void *, int);
+extern ShapeAnimation **func_01B08410(void *, int);
 extern void func_01B08CB8(void *, void *, void *);
-extern void func_01B09248(void *, int);
+extern void func_01B09248(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0BD58(void);
 
 void func_01B04DE8(void)
@@ -43,8 +43,8 @@ void func_01B04DE8(void)
     func_01B08CB8(&v0, &w->v960, &v1);
 
     if (w->fD64 > 0) {
-        int *ptr;
-        int tex;
+        ShapeAnimation **ptr;
+        ShapeAnimation *tex;
         int i;
 
         w->fD64--;

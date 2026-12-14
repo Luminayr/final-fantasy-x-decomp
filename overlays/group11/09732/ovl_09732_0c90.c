@@ -27,7 +27,7 @@ extern int g_510[];
 
 extern void ovl_3bc0(void *, void *, int, int, float, int, int);
 extern AnimatedParticleSlot *ovl_7308(void);
-extern void ovl_4f88(void *, void *);
+extern void ovl_4f88(ShapePlayer *, ShapeAnimation *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern int func_002EFD78(void);

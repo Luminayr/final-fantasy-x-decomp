@@ -11,8 +11,8 @@ typedef struct {
 extern u8 g_ovl_mgr[];
 
 extern float func_002B3DB0(float);
-extern void **fn_ovl_45a0(void *, int);
-extern void fn_ovl_53d8(void *, void *);
+extern ShapeAnimation **fn_ovl_45a0(void *, int);
+extern void fn_ovl_53d8(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_6078(void);
 
 void ovl_09349_11a0(OvlObj *obj)

@@ -10,10 +10,10 @@ void func_01B05490(void)
     D_01B007A0.flags |= 0x80;
 }
 
-void func_01B054D0(P9MotHead *head, P9MotData *data)
+void func_01B054D0(ShapePlayer *head, ShapeAnimation *data)
 {
     head->data = data;
-    head->active = 1;
+    head->playing = 1;
     head->frame = -1;
     head->timer = 0x200;
 }

@@ -86,8 +86,8 @@ extern void func_01B07F38(void *, s32);
 extern void func_01B07000(s32);
 
 extern void func_01B06840(void *);
-extern s32 *func_01B090A8(void *, s32);
-extern void func_01B09EE0(void *, s32);
+extern ShapeAnimation **func_01B090A8(void *, s32);
+extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);
 extern void func_002DD128(void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
@@ -191,7 +191,7 @@ void ovl_09351_01b05948(void)
 
     for (i = 0; i < 3; i++) {
         AnimatedParticleSlot *p;
-        s32 *tex;
+        ShapeAnimation **tex;
         float r;
 
         p = func_01B0CD08();
