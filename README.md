@@ -8,7 +8,7 @@ with compiled code that matches the original game.
 ## Progress
 
 All catalogued decompilable functions in the main executable and all 584 battle-effect overlays have matching C code.
-The [code map](docs/codemap.svg) shows where the remaining handwritten assembly lives.
+The [code map](docs/codemap.svg) shows where handwritten assembly lives and how much of each binary is built from C.
 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
@@ -18,15 +18,25 @@ The [code map](docs/codemap.svg) shows where the remaining handwritten assembly 
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
 C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
-C accounts for **91.92% of known EE function bytes** across the main ELF and overlays. Overlay sizes are estimates.
-Counting repeated code in every container gives 91.60% C across overlays, or 98.07% when counting distinct bodies once.
+C accounts for **91.92% of known EE function bytes** across the main ELF and overlays.
+
+| Scope | Bytes matched in C | Known function bytes | C share |
+|---|---:|---:|---:|
+| Main ELF | 1,959,152 | 2,070,928 | 94.60% |
+| Overlays, counting every copy | 15,886,056 | 17,342,680 | 91.60% |
+| Combined EE | 17,845,208 | 19,413,608 | 91.92% |
+
+Overlay sizes are [estimates](docs/overlay-progress.json). Counting each distinct overlay function body once
+gives 1,546,400 of 1,576,788 bytes in C (98.07%).
 
 A matching C body can still contain inline assembly and compiler workarounds. The remaining work includes
 recovering types, naming fields and reducing [decompilation debt](docs/STYLE.md) while preserving the original bytes.
 
 The [script executor](src/game/op/opus_294CD8.c) and [draw loop](src/game/op/opp_2AC750.c) now share
-[typed callback tables and thread state](include/ffx/types.h). The draw loop also uses a 16-byte trail point
-with three coordinates and a distance. These changes improve readability without changing C coverage.
+[typed callback tables and thread state](include/ffx/types.h). Scripts, particles and scene renderers use the same
+[timed callback declarations](include/ffx/op_timed.h). The [trail emitter](overlays/trail_effect.h) and renderers
+share a [ring buffer layout](overlays/trail_ring.h) that describes how to read points when a trail wraps
+around the end of the buffer.
 
 Run `python3 -P tools/status.py` for current numbers and `python3 -P tools/codemap.py` to regenerate the map.
 See the [IOP and VU1 inventory](docs/IOP_VU_INVENTORY.md) for the other processors.

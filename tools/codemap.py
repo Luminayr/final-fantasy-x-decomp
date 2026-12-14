@@ -221,9 +221,9 @@ def build_svg():
 
     # KPI Cards
     cards = [
-        ("Main ELF (SCES_504.90)", f"{elf_decomp:.2f}%", f"C · {stats['open_bytes']/1024:.1f} KB open", f"{stats['c_funcs']:,} / {stats['total_funcs'] - stats['policy_funcs']:,} funcs  |  + {stats['policy_funcs']} HASM outside", C_MATCH),
-        ("584 EE Overlays", f"{ovl_decomp:.2f}%", f"C · {ovl['open_bytes']:,} open bytes", f"{ovl_full} / {ovl_tot} all-C containers ({100*ovl_full/ovl_tot:.1f}%)", C_CYAN),
-        ("Combined Known EE", f"~{comb_decomp:.2f}%", f"C · {(comb_tot-comb_decomp_tot)/1e6:.2f} MB proven asm excluded", f"{comb_num/1e6:.2f} / {comb_decomp_tot/1e6:.2f} MB  |  open {(comb_decomp_tot-comb_num)/1e6:.2f} MB", "#38bdf8"),
+        ("Main ELF (SCES_504.90)", f"{elf_decomp:.2f}%", f"{elf_raw:.2f}% of all function bytes in C", f"{stats['c_funcs']:,} / {stats['total_funcs'] - stats['policy_funcs']:,} funcs  |  + {stats['policy_funcs']} HASM outside", C_MATCH),
+        (f"{ovl_tot} EE Overlays", f"{ovl_decomp:.2f}%", f"{100 * ovl['matched_bytes'] / ovl['code_bytes']:.2f}% of bytes in C (all copies)", f"{ovl_full} / {ovl_tot} all-C containers ({100*ovl_full/ovl_tot:.1f}%)", C_CYAN),
+        ("Combined Known EE", f"~{comb_decomp:.2f}%", f"{comb_raw:.2f}% of all function bytes in C", f"{comb_num/1e6:.2f} / {comb_decomp_tot/1e6:.2f} MB  |  open {(comb_decomp_tot-comb_num)/1e6:.2f} MB", "#38bdf8"),
         ("IOP & VU1", f"VU1 {vu_pct:.0f}% · IOP {iop_decomp:.1f}%", f"VU1: {vu['total_instructions']:,} insns | IOP: {iop_mfuncs}/{iop_tfuncs} funcs", f"IOPSOUND {iop_mbytes/1024:.1f}/{iop_cbytes/1024:.1f} KB C89  |  + 24 SDK IRX", C_MATCH if vu_from_src else C_PURPLE),
     ]
     cw = 322
