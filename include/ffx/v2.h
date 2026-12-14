@@ -72,7 +72,6 @@ extern float D_00317128;
 extern float D_0065FDF0;
 extern u_long128 D_0065FE00;
 extern u_long128 D_0065FE10;
-typedef union V2Vec4 { u_long128 q; float f[4]; } V2Vec4;
 extern V2Vec4 D_0065FE20;
 
 

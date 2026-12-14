@@ -60,7 +60,7 @@ extern u8 D_00314260[];
 extern u8 D_003142A0[]; /* DEBT(NAME): unknown block */
 extern Rec142F0 ms_screen[];
 extern Unk314840 D_00314840[];
-extern Unk317120 *ms_camera_now;
+extern Unk314840 *ms_camera_now;
 extern s32 ms_effect_camera_flag;
 extern s32 D_00317130; /* seed of the LCG in c_1ABFD8.c (x * 0x5D588B65 + 0x3C35) */
 extern s8 D_003172E0[];
