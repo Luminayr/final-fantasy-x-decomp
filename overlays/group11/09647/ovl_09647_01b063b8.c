@@ -1,18 +1,10 @@
 #include "common.h"
+#include "p6_messages.h"
 
 typedef struct {
     void *task;
     u8 *work;
 } TaskArg63B8;
-
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-    void *pC;
-    void *p10;
-    void *p14;
-} Msg63B8;
 
 extern void *D_01B00668;
 extern u8 D_01B007A0[];
@@ -40,8 +32,7 @@ extern void func_01B14798(void *);
 extern void func_01B16060(void *);
 
 void func_01B063B8(TaskArg63B8 *s2) {
-    void *m00[4];
-    Msg63B8 m10;
+    P6Messages6 args;
     void *m30[1];
     void *m34[1];
     void *m38[1];
@@ -61,27 +52,29 @@ void func_01B063B8(TaskArg63B8 *s2) {
         *(u8 *)(s4 + 0x1C) = 2;
     case 2: {
         u8 *s1 = s4 + 0x390;
-        m00[0] = s1;
-        m00[1] = D_01B00A78;
-        func_01B0FC38(m00);
+        args[0] = s1;
+        args[1] = D_01B00A78;
+        func_01B0FC38(args);
 
         {
-            Msg63B8 *p = &m10;
+            void **p = &args[P6_SECOND];
+            /* DEBT(REG): Keep the fourth link argument in v1 across scale setup. */
             register u8 *dF80 __asm__("$3") = D_01B00F80;
-            *(volatile void **)&m10.p0 = s4 + 0x3C0;
-            *(volatile void **)&p->pC = dF80;
+            *(volatile void **)&args[P6_SECOND] = s4 + 0x3C0;
+            *(volatile void **)&p[3] = dF80;
             *(float *)(s4 + 0x3B0) = 1.0f;
             *(float *)(s4 + 0x3B4) = 1.0f;
             *(float *)(s4 + 0x3B8) = 1.0f;
             *(float *)(s4 + 0x3BC) = 0.6f;
-            *(volatile void **)&p->p4 = D_01B00A78;
+            *(volatile void **)&p[1] = D_01B00A78;
             {
+                /* DEBT(REG): Preserve v0 for the third argument while loading the fifth. */
                 register u8 *d830 __asm__("$2") = D_01B00830;
                 u8 *d800 = D_01B00800;
-                *(volatile void **)&p->p8 = d830;
-                *(volatile void **)&p->p10 = d800;
+                *(volatile void **)&p[2] = d830;
+                *(volatile void **)&p[4] = d800;
             }
-            m10.p14 = s1;
+            args[P6_SECOND + 5] = s1;
             func_01B12030(p);
         }
 
@@ -102,13 +95,13 @@ void func_01B063B8(TaskArg63B8 *s2) {
     case 4: {
         u8 *p110 = s4 + 0x110;
         u8 *pE0 = s4 + 0xE0;
-        m00[0] = p110;
-        m00[1] = D_01B00A78;
-        func_01B107A0(m00);
+        args[0] = p110;
+        args[1] = D_01B00A78;
+        func_01B107A0(args);
 
-        m00[0] = pE0;
-        m00[1] = D_01B00A78;
-        func_01B0FC38(m00);
+        args[0] = pE0;
+        args[1] = D_01B00A78;
+        func_01B0FC38(args);
 
         *(float *)(s4 + 0x100) = 1.0f;
         *(float *)(s4 + 0x104) = 1.0f;
@@ -116,7 +109,7 @@ void func_01B063B8(TaskArg63B8 *s2) {
         *(float *)(s4 + 0x10C) = 0.13f;
 
         {
-            void **p = m00;
+            void **p = args;
             p[0] = s4 + 0x140;
             p[1] = D_01B00A78;
             p[2] = D_01B00830;
@@ -127,11 +120,11 @@ void func_01B063B8(TaskArg63B8 *s2) {
         }
 
         *(u8 *)(s4 + 0x28C) = 1;
-        m00[0] = s4 + 0x80;
-        m00[1] = p110;
-        m00[2] = D_01B00CB0;
-        m00[3] = D_01B01000;
-        func_01B08028(m00);
+        args[0] = s4 + 0x80;
+        args[1] = p110;
+        args[2] = D_01B00CB0;
+        args[3] = D_01B01000;
+        func_01B08028(args);
 
         *(float *)(s4 + 0xC4) = 1.0f;
         *(float *)(s4 + 0xC8) = 1.0f;
@@ -143,7 +136,7 @@ void func_01B063B8(TaskArg63B8 *s2) {
         u8 *p140 = s4 + 0x140;
         func_01B054A0(s4 + 0x620, p140);
         {
-            void **p = m00;
+            void **p = args;
             p[0] = D_01B01490;
             p[1] = D_01B00A78;
             p[2] = p140;
@@ -152,9 +145,9 @@ void func_01B063B8(TaskArg63B8 *s2) {
             p[5] = (void *)2;
             func_01B14798(p);
         }
-        m00[0] = D_01B01490;
-        m00[1] = 0;
-        func_01B14760(m00);
+        args[0] = D_01B01490;
+        args[1] = 0;
+        func_01B14760(args);
         *(u8 *)(s4 + 0x1C) += 1;
         break;
     }

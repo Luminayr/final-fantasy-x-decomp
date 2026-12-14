@@ -1,52 +1,44 @@
-#include "common.h"
-
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-    void *pC;
-    void *p10;
-} MsgBF88;
+#include "p6_fade_model.h"
+#include "p6_messages.h"
 
 extern void *D_00303550;
 extern void *D_01B004D8;
 extern u8 D_01B00960[];
 extern u8 D_01B00998[];
 
-extern void func_01B0BDA8(void *);
+extern void func_01B0BDA8(P6FadeTask *);
 extern void func_01B174D8(void *);
 extern void func_01B178E0(void *);
 extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B0D0D8(void *);
 extern void func_01B0CEE0(void *);
 
-void func_01B0BF88(u8 *s0, void *s3, void *s2, void *s4, void *s5) {
-    void *a00[4];
-    MsgBF88 a10;
-    u8 *s1 = s0 + 0x50;
+void func_01B0BF88(P6FadeModel *s0, void *s3, void *s2, void *s4, void *s5) {
+    P6Messages5 args;
+    P6FadeDraw *s1 = &s0->draw;
 
-    a00[0] = s0;
-    a00[1] = (void *)func_01B0BDA8;
-    a00[2] = s0;
-    func_01B174D8(a00);
+    args[0] = s0;
+    args[1] = (void *)func_01B0BDA8;
+    args[2] = s0;
+    func_01B174D8(args);
 
-    a00[0] = D_01B00960;
-    a00[1] = s0;
-    func_01B178E0(a00);
+    args[0] = D_01B00960;
+    args[1] = s0;
+    func_01B178E0(args);
 
     {
         void *v0 = func_002B49A0(D_01B004D8, 2, 2);
-        MsgBF88 *p = &a10;
-        a10.p0 = s1;
-        *(volatile void **)&p->p4 = D_01B00998;
-        a10.p8 = s3;
-        a10.pC = s2;
-        a10.p10 = v0;
+        void **p = &args[P6_SECOND];
+        args[P6_SECOND] = s1;
+        *(volatile void **)&p[1] = D_01B00998;
+        args[P6_SECOND + 2] = s3;
+        args[P6_SECOND + 3] = s2;
+        args[P6_SECOND + 4] = v0;
         func_01B0D0D8(p);
     }
 
     {
-        void **p = a00;
+        void **p = args;
         p[0] = s1;
         p[1] = s4;
         p[2] = s5;
@@ -58,11 +50,11 @@ void func_01B0BF88(u8 *s0, void *s3, void *s2, void *s4, void *s5) {
         func_01B0CEE0(p);
     }
 
-    *(void **)(s0 + 0x44) = s3;
-    *(u8 *)(s0 + 0xC8) = 0x80;
-    *(u8 *)(s0 + 0xC9) = 0x20;
-    *(u8 *)(s0 + 0xCA) = 0x80;
-    *(u8 *)(s0 + 0xCB) = 0;
-    *(s32 *)(s0 + 0x30) = 0;
-    *(s32 *)(s0 + 0x18) = 0;
+    s0->target = s3;
+    s0->draw.red = 0x80;
+    s0->draw.green = 0x20;
+    s0->draw.blue = 0x80;
+    s0->draw.alpha = 0;
+    s0->speed0 = 0;
+    s0->state = 0;
 }

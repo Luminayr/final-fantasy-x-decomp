@@ -1,13 +1,5 @@
 #include "common.h"
-
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-    void *pC;
-    void *p10;
-    void *p14;
-} MsgB3B8;
+#include "p6_messages.h"
 
 extern u8 D_01B00720[];
 extern u8 D_01B00750[];
@@ -25,51 +17,50 @@ extern void func_01B13550(void *);
 extern void func_01B16528(void *);
 
 void func_01B0B3B8(u8 *s0, void *s2) {
-    void *a00[4];
-    MsgB3B8 a10;
+    P6Messages6 args;
     u8 *s3 = s0 + 0x20;
     u8 *s4 = s0 + 0x60;
     u8 *s5 = s0 + 0x90;
 
-    a00[0] = s0;
-    a00[1] = (void *)func_01B0B278;
-    a00[2] = s0;
-    func_01B174D8(a00);
+    args[0] = s0;
+    args[1] = (void *)func_01B0B278;
+    args[2] = s0;
+    func_01B174D8(args);
 
-    a00[0] = D_01B00960;
-    a00[1] = s0;
-    func_01B178E0(a00);
+    args[0] = D_01B00960;
+    args[1] = s0;
+    func_01B178E0(args);
 
-    a00[0] = s3;
-    a00[1] = D_01B00998;
-    a00[2] = s2;
-    func_01B0DA18(a00);
+    args[0] = s3;
+    args[1] = D_01B00998;
+    args[2] = s2;
+    func_01B0DA18(args);
 
     *(float *)(s0 + 0x54) = 80.0f;
 
-    a00[0] = s4;
-    a00[1] = D_01B00998;
-    func_01B11D30(a00);
+    args[0] = s4;
+    args[1] = D_01B00998;
+    func_01B11D30(args);
 
     {
-        MsgB3B8 *p = &a10;
-        *(volatile void **)&a10.p0 = s5;
+        void **p = &args[P6_SECOND];
+        *(volatile void **)&args[P6_SECOND] = s5;
         *(float *)(s0 + 0x80) = 1.0f;
         *(float *)(s0 + 0x84) = 1.0f;
         *(float *)(s0 + 0x88) = 1.0f;
         *(float *)(s0 + 0x8C) = 0.15f;
-        *(volatile void **)&p->p8 = D_01B00750;
-        a10.pC = s3;
-        *(volatile void **)&p->p10 = D_01B00720;
-        a10.p14 = s4;
-        *(volatile void **)&p->p4 = D_01B00998;
+        *(volatile void **)&p[2] = D_01B00750;
+        args[P6_SECOND + 3] = s3;
+        *(volatile void **)&p[4] = D_01B00720;
+        args[P6_SECOND + 5] = s4;
+        *(volatile void **)&p[1] = D_01B00998;
         func_01B13550(p);
     }
 
     s0[0x1DC] = 1;
 
     {
-        void **p = a00;
+        void **p = args;
         p[0] = s0 + 0x1E0;
         p[1] = D_01B00998;
         p[2] = s5;

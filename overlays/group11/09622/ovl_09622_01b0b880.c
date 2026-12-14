@@ -1,4 +1,5 @@
 #include "common.h"
+#include "p6_messages.h"
 
 typedef struct {
     u8 raw[0x50];
@@ -31,8 +32,7 @@ extern void func_01B174D8(void *);
 extern void func_01B178E0(void *);
 
 void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
-    void *m0[4];
-    void *m10[5];
+    P6Messages5 args;
     u8 *pE0 = s0 + 0xE0;
     u8 *p140 = s0 + 0x140;
     u8 *p1A0 = s0 + 0x1A0;
@@ -49,21 +49,21 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     s32 s2;
     float fs1;
 
-    m0[0] = s0;
-    m0[1] = (void *)func_01B0B518;
-    m0[2] = s0;
-    func_01B174D8(m0);
+    args[0] = s0;
+    args[1] = (void *)func_01B0B518;
+    args[2] = s0;
+    func_01B174D8(args);
 
     p40 = s0 + 0x40;
-    m0[0] = D_01B00960;
-    m0[1] = s0;
-    func_01B178E0(m0);
+    args[0] = D_01B00960;
+    args[1] = s0;
+    func_01B178E0(args);
 
     s1 = D_01B00978;
     p300 = s0 + 0x300;
     {
-        void **p = m10;
-        *(volatile void **)&m10[0] = p1A0;
+        void **p = &args[P6_SECOND];
+        *(volatile void **)&args[P6_SECOND] = p1A0;
         *(volatile void **)&p[2] = D_01B006C0;
         *(volatile void **)&p[1] = s1;
         *(volatile void **)&p[3] = D_01B00720;
@@ -76,10 +76,10 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
 
     p90 = s0 + 0x90;
     p170 = s0 + 0x170;
-    m0[0] = p40;
-    m0[1] = s1;
-    m0[2] = p1A0;
-    func_01B12200(m0);
+    args[0] = p40;
+    args[1] = s1;
+    args[2] = p1A0;
+    func_01B12200(args);
 
     p110 = s0 + 0x110;
     p450 = s0 + 0x450;
@@ -91,20 +91,20 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     *(float *)(s0 + 0x74) = 0.5f;
     *(float *)(s0 + 0x78) = fs1 * 5.0f;
 
-    m0[0] = p140;
-    m0[1] = s1;
-    func_01B12898(m0);
+    args[0] = p140;
+    args[1] = s1;
+    func_01B12898(args);
 
-    m0[0] = a1;
-    m0[1] = s0 + 0x160;
-    func_01B0EF20(m0);
+    args[0] = a1;
+    args[1] = s0 + 0x160;
+    func_01B0EF20(args);
 
     s2 = fp * 2 - 1;
     *(s32 *)(s0 + 0x164) += s2 * 0x4000;
 
-    m0[0] = pE0;
-    m0[1] = s1;
-    func_01B11D30(m0);
+    args[0] = pE0;
+    args[1] = s1;
+    func_01B11D30(args);
 
     *(float *)(s0 + 0x100) = 1.0f;
     *(float *)(s0 + 0x104) = 1.0f;
@@ -112,7 +112,7 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     *(float *)(s0 + 0x10C) = 0.5f;
 
     {
-        void **p = m0;
+        void **p = args;
         p[0] = p300;
         p[1] = s1;
         p[2] = D_01B00750;
@@ -125,7 +125,7 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     *(u8 *)(s0 + 0x44C) = 1;
 
     {
-        void **p = m0;
+        void **p = args;
         p[0] = s0 + 0x5A0;
         p[1] = D_01B00998;
         p[2] = p300;
@@ -135,10 +135,10 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
         func_01B16528(p);
     }
 
-    m0[0] = p90;
-    m0[1] = s1;
-    m0[2] = p1A0;
-    func_01B12200(m0);
+    args[0] = p90;
+    args[1] = s1;
+    args[2] = p1A0;
+    func_01B12200(args);
 
     {
         float f = 1.0f - (float)fp;
@@ -147,19 +147,19 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
         *(float *)(s0 + 0xC8) = fs1 * 7.5f;
     }
 
-    m0[0] = p170;
-    m0[1] = s1;
-    func_01B12898(m0);
+    args[0] = p170;
+    args[1] = s1;
+    func_01B12898(args);
 
-    m0[0] = a1;
-    m0[1] = s0 + 0x190;
-    func_01B0EF20(m0);
+    args[0] = a1;
+    args[1] = s0 + 0x190;
+    func_01B0EF20(args);
 
     *(s32 *)(s0 + 0x194) += s2 * 0x6000;
 
-    m0[0] = p110;
-    m0[1] = s1;
-    func_01B11D30(m0);
+    args[0] = p110;
+    args[1] = s1;
+    func_01B11D30(args);
 
     *(float *)(s0 + 0x130) = 1.0f;
     *(float *)(s0 + 0x134) = 1.0f;
@@ -167,7 +167,7 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     *(float *)(s0 + 0x13C) = 0.5f;
 
     {
-        void **p = m0;
+        void **p = args;
         p[0] = p450;
         p[1] = s1;
         p[2] = D_01B00750;
@@ -180,7 +180,7 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     *(u8 *)(s0 + 0x59C) = 1;
 
     {
-        void **p = m0;
+        void **p = args;
         p[0] = s0 + 0x6A0;
         p[1] = D_01B00998;
         p[2] = p450;
@@ -190,11 +190,11 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
         func_01B16528(p);
     }
 
-    m0[0] = p860;
-    m0[1] = s1;
-    m0[2] = t0;
-    m0[3] = 0;
-    func_01B0D3F8(m0);
+    args[0] = p860;
+    args[1] = s1;
+    args[2] = t0;
+    args[3] = 0;
+    func_01B0D3F8(args);
 
     *(float *)(s0 + 0x894) = 1.0f;
     *(float *)(s0 + 0x890) = 100.0f;
@@ -202,7 +202,7 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     func_00282060(p8B0, 2, 0x40);
 
     {
-        void **p = m0;
+        void **p = args;
         p[0] = s0 + 0x7A0;
         p[1] = D_01B00998;
         p[2] = p860;
@@ -218,7 +218,7 @@ void func_01B0B880(u8 *s0, u8 *a1, s32 a2, s32 fp, void *t0) {
     func_00282060(p2160, 2, 0x40);
 
     {
-        void **p = m0;
+        void **p = args;
         s32 idx = fp ^ (s32)s0;
         idx ^= (s32)s0;
         p[0] = s0 + 0x800;

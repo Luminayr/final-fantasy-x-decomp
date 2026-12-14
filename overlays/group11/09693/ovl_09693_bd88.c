@@ -1,84 +1,71 @@
-#include "common.h"
-
-typedef struct {
-    void *task;
-    u8 *work;
-} TaskArgBD88;
-
-typedef struct {
-    void *p0;
-    float f4;
-    float f8;
-    float fC;
-    s32 w10;
-} MsgBD88;
+#include "p6_fade_model.h"
 
 extern void func_01B0E858(void *);
 extern void func_01B0CEC8(void *);
 extern void func_01B16D00(void *);
 
-void func_01B0BD88(TaskArgBD88 *s1) {
-    MsgBD88 m;
+void func_01B0BD88(P6FadeTask *s1) {
+    P6FadeScale m;
     void *m0[1];
     void *m1[1];
-    u8 *s0 = s1->work;
+    P6FadeModel *s0 = s1->work;
 
 loop:
-    switch (*(u32 *)(s0 + 0x18)) {
+    switch (s0->state) {
     case 0:
-        *(s32 *)(s0 + 0x30) = -0x9C40;
-        *(s32 *)(s0 + 0x38) = 0x13880;
-        *(s32 *)(s0 + 0x3C) = 0;
-        *(s32 *)(s0 + 0x40) = 0;
-        m.p0 = *(void **)(s0 + 0x44);
-        m.f4 = 3.0f;
-        m.f8 = 3.0f;
-        m.fC = 3.0f;
-        m.w10 = 0x3C;
+        s0->speed0 = -0x9C40;
+        s0->speed1 = 0x13880;
+        s0->accel0 = 0;
+        s0->accel1 = 0;
+        m.target = s0->target;
+        m.x = 3.0f;
+        m.y = 3.0f;
+        m.z = 3.0f;
+        m.frames = 0x3C;
         func_01B0E858(&m);
-        *(s32 *)(s0 + 0x18) += 1;
+        s0->state += 1;
     case 1:
-        s0[0xCB] += 4;
-        if (s0[0xCB] == 0x40) {
-            *(s32 *)(s0 + 0x34) = 0x28;
-            *(s32 *)(s0 + 0x18) += 1;
+        s0->draw.alpha += 4;
+        if (s0->draw.alpha == 0x40) {
+            s0->timer = 0x28;
+            s0->state += 1;
         }
         break;
     case 2:
-        if (*(s32 *)(s0 + 0x34) <= 0) {
-            m.p0 = *(void **)(s0 + 0x44);
-            m.f4 = 1.0f;
-            m.f8 = 1.0f;
-            m.fC = 1.0f;
-            m.w10 = 0x28;
+        if (s0->timer <= 0) {
+            m.target = s0->target;
+            m.x = 1.0f;
+            m.y = 1.0f;
+            m.z = 1.0f;
+            m.frames = 0x28;
             func_01B0E858(&m);
-            *(s32 *)(s0 + 0x18) += 1;
+            s0->state += 1;
         }
         break;
     case 3:
-        s0[0xCB] -= 4;
-        if (s0[0xCB] == 0) {
-            *(s32 *)(s0 + 0x18) = 10;
+        s0->draw.alpha -= 4;
+        if (s0->draw.alpha == 0) {
+            s0->state = 10;
             goto loop;
         }
         break;
     case 10:
-        m0[0] = s0 + 0x50;
+        m0[0] = &s0->draw;
         func_01B0CEC8(m0);
-        *(s32 *)(s0 + 0x34) = 2;
-        *(s32 *)(s0 + 0x18) += 1;
+        s0->timer = 2;
+        s0->state += 1;
     case 11:
-        if (*(s32 *)(s0 + 0x34) <= 0) {
+        if (s0->timer <= 0) {
             m1[0] = s1->task;
             func_01B16D00(m1);
-            *(s32 *)(s0 + 0x18) = 20000;
+            s0->state = 20000;
         }
         break;
     }
 
-    *(s32 *)(s0 + 0xE8) += *(s32 *)(s0 + 0x30);
-    *(s32 *)(s0 + 0xEC) += *(s32 *)(s0 + 0x38);
-    *(s32 *)(s0 + 0x30) += *(s32 *)(s0 + 0x3C);
-    *(s32 *)(s0 + 0x38) += *(s32 *)(s0 + 0x40);
-    *(s32 *)(s0 + 0x34) -= 1;
+    s0->draw.offset0 += s0->speed0;
+    s0->draw.offset1 += s0->speed1;
+    s0->speed0 += s0->accel0;
+    s0->speed1 += s0->accel1;
+    s0->timer -= 1;
 }

@@ -1,18 +1,10 @@
 #include "common.h"
+#include "p6_messages.h"
 
 typedef struct {
     void *task;
     u8 *work;
 } TaskArgAE48;
-
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-    void *pC;
-    void *p10;
-    void *p14;
-} MsgAE48;
 
 typedef struct {
     s32 a;
@@ -37,8 +29,7 @@ extern void func_01B16528(void *);
 extern void func_01B17580(void *);
 
 void func_01B0AE48(TaskArgAE48 *s0) {
-    void *a00[4];
-    MsgAE48 a10;
+    P6Messages6 args;
     void *m30[1];
     u8 *s4 = s0->work;
 
@@ -59,40 +50,40 @@ loop:
             chr = *(u8 **)(s4 + 0x24);
             func_001CE050((int)(*(void **)(chr + 0x54)), 179);
 
-            a00[0] = s2;
-            a00[1] = D_01B00978;
-            func_01B11D30(a00);
+            args[0] = s2;
+            args[1] = D_01B00978;
+            func_01B11D30(args);
 
-            a00[0] = *(void **)(s4 + 0x24);
-            a00[1] = s4 + 0x50;
-            func_01B0EBD8(a00);
+            args[0] = *(void **)(s4 + 0x24);
+            args[1] = s4 + 0x50;
+            func_01B0EBD8(args);
 
             *(float *)(s4 + 0x50) -= ((float)*(s32 *)(s4 + 0x20) * 2.0f + -1.0f) * 12.0f;
             *(float *)(s4 + 0x54) += 25.0f;
             *(float *)(s4 + 0x58) -= 4.0f;
             *(float *)(s4 + 0x5C) = 1.0f;
 
-            a00[0] = s1;
-            a00[1] = D_01B00978;
-            func_01B11D30(a00);
+            args[0] = s1;
+            args[1] = D_01B00978;
+            func_01B11D30(args);
 
             {
-                MsgAE48 *p = &a10;
-                *(volatile void **)&a10.p0 = s3;
+                void **p = &args[P6_SECOND];
+                *(volatile void **)&args[P6_SECOND] = s3;
                 *(float *)(s4 + 0x80) = 1.0f;
                 *(float *)(s4 + 0x84) = 1.0f;
                 *(float *)(s4 + 0x88) = 1.0f;
                 *(float *)(s4 + 0x8C) = 0.13f;
-                *(volatile void **)&p->p4 = D_01B00978;
-                *(volatile void **)&p->p8 = D_01B00750;
-                a10.pC = s2;
-                *(volatile void **)&p->p10 = D_01B00720;
-                a10.p14 = s1;
+                *(volatile void **)&p[1] = D_01B00978;
+                *(volatile void **)&p[2] = D_01B00750;
+                args[P6_SECOND + 3] = s2;
+                *(volatile void **)&p[4] = D_01B00720;
+                args[P6_SECOND + 5] = s1;
                 func_01B13550(p);
             }
 
             {
-                void **p = a00;
+                void **p = args;
                 p[0] = s4 + 0x370;
                 p[1] = D_01B00998;
                 p[2] = s3;
@@ -116,9 +107,9 @@ loop:
     case 10: {
         u8 *s1 = s4 + 0xA0;
         u8 *s2 = s4 + 0x220;
-        a00[0] = s1;
-        a00[1] = D_01B00978;
-        func_01B11D30(a00);
+        args[0] = s1;
+        args[1] = D_01B00978;
+        func_01B11D30(args);
 
         *(float *)(s4 + 0xC0) = 1.0f;
         *(float *)(s4 + 0xC4) = 1.0f;
@@ -126,7 +117,7 @@ loop:
         *(float *)(s4 + 0xCC) = 0.6f;
 
         {
-            void **p = a00;
+            void **p = args;
             *(volatile void **)&p[1] = D_01B00978;
             *(volatile void **)&p[2] = D_01B00750;
             p[3] = *(void **)(s4 + 0x90);
@@ -137,7 +128,7 @@ loop:
         }
 
         {
-            void **p = a00;
+            void **p = args;
             p[0] = s4 + 0x470;
             p[1] = D_01B00998;
             p[2] = s2;
