@@ -142,13 +142,13 @@ void func_01B1F7D8(TrailEffect *e)
         register u32 mask asm("$3");
         register u32 fp_raw asm("$4");
         register int vc asm("$5");
-        OmdH *h1;
+        volatile OmdH *h1;
         register Prim *g0 asm("$4");
         register u32 va asm("$6");
         register u32 pa asm("$3");
         register u8 alpha_v asm("$2");
         u16 pc1;
-        OmdH *h2;
+        volatile OmdH *h2;
         register s8 pt asm("$7");
         register Prim *g1 asm("$3");
         h = (OmdH *)D_01B2E100;
@@ -175,7 +175,7 @@ void func_01B1F7D8(TrailEffect *e)
         }
         {
             OmdH *h1_loc = (OmdH *)D_01B2E100;
-            OmdH *ha;
+            volatile OmdH *ha;
             g0 = group;
             __asm__("" : "+r"(h1_loc), "+r"(g0) : : "$3", "$6");
             va = (u32)firstPoint - (u32)h1_loc;
@@ -185,23 +185,23 @@ void func_01B1F7D8(TrailEffect *e)
             pa = (u32)g0 - (u32)h1_loc;
             alpha_v = 0x44;
             pc1 = 1;
-            *((volatile u8 *)&ha->alpha) = alpha_v;
+            ha->blend.bytes.alpha = alpha_v;
             __asm__("" : "+r"(pa), "+r"(pc1));
         }
         h2 = (OmdH *)D_01B2E100;
         pt = 4;
-        *((volatile u32 *)&h2->pa) = pa;
+        h2->pa = pa;
         g1 = group;
         __asm__("" : "+r"(g1));
-        *((volatile u8 *)&h2->alphafix) = 0;
-        *((volatile u32 *)&h2->va) = va;
+        h2->blend.bytes.alphafix = 0;
+        h2->va = va;
         faces = (QuadPair *)(g1 + 1);
         __asm__ volatile("" : "+r"(faces));
-        *((volatile s16 *)&h2->pc) = pc1;
-        *((volatile s16 *)&h2->vc) = vc;
-        *((volatile u32 *)&h2->na) = 0;
-        *((volatile s16 *)&h2->nc) = 0;
-        *((volatile u32 *)&h2->vna) = 0;
+        h2->pc = pc1;
+        h2->vc = vc;
+        h2->na = 0;
+        h2->nc = 0;
+        h2->vna = 0;
         *((volatile s8 *)&g1->ptype) = pt;
         *((volatile s8 *)&g1->flag) = 0;
         *((volatile s16 *)&g1->pc) = 0;

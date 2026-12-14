@@ -240,7 +240,7 @@ void DRAW_SHARD(OmdH *mesh, OmdH *overlayMesh, ShardMatrix model, ShardMatrix no
     depth = (float *)((u8 *)func_001038F8() + 0x80000);
     PROJECT_VERTICES(vertices, projected, depth, mesh->vc);
     for (left = mesh->pc; left > 0; left -= group->pc, group = (OmdPrimH *)tri) {
-        tex = ((u64)group->tex0[1] << 32) | group->tex0[0];
+        tex = ((u64)group->tex0.words[1] << 32) | group->tex0.words[0];
         tri = (ShardTriangle *)(group + 1);
         overlay = (ShardTriangle *)(otherGroup + 1);
         if (group->ptype == 3) {

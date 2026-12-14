@@ -1697,7 +1697,10 @@ typedef struct OmdPrimH {
     s16 pc;
     u8 tno, timposx;
     u8 res[2];
-    u32 tex0[2];
+    union {
+        u32 words[2];
+        u16 halves[4];
+    } tex0;
 } OmdPrimH;
 
 /* A G3 record can leave the next header only word aligned. The textured
@@ -1714,7 +1717,10 @@ typedef struct OmdH {
     s32 flag;
     s32 pa, va, na;
     s16 pc, vc, nc;
-    u8 alpha, alphafix;
+    union {
+        struct { u8 alpha, alphafix; } bytes;
+        u16 drawId;
+    } blend;
     s16 res[2];
     s32 vna;
     OmdPrimH prim[1];
@@ -1732,8 +1738,7 @@ typedef struct OmdGT4 { u32 col[4]; u16 v[4]; u32 uv[4]; } OmdGT4;
 
 static inline u16 omdDrawId(const OmdH *model)
 {
-    /* DEBT(CAST): EE GCC loads both alpha bytes as a single aligned halfword. */
-    return *(const u16 *)&model->alpha;
+    return model->blend.drawId;
 }
 
 static inline OmdPrimH *omdPrimitives(OmdH *model)

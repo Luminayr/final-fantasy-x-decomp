@@ -138,7 +138,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
             register u32 mask asm("$3");
             register u32 fp_raw asm("$4");
             register int vc asm("$5");
-            OmdH *h1;
+            volatile OmdH *h1;
             register Prim *g_v0 asm("$2");
             register u32 pa asm("$3");
             register u32 va asm("$4");
@@ -146,7 +146,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
             register u16 pc1 asm("$6");
             register Prim *g0 asm("$2");
             register s8 pt asm("$7");
-            OmdH *h2;
+            volatile OmdH *h2;
             register Prim *g1 asm("$3");
             asm volatile("" : "+r"(h0), "+r"(cnt) : : "$4", "$5");
             mask = ~15u;
@@ -171,8 +171,8 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
             asm volatile("" : "+r"(pa), "+r"(alpha_v));
             va = (u32)firstPoint - (u32)h1;
             asm volatile("" : "+r"(pa), "+r"(va), "+r"(alpha_v));
-            *((volatile u8 *)&h1->alpha) = alpha_v;
-            asm volatile("" : : "m"(h1->alpha));
+            h1->blend.bytes.alpha = alpha_v;
+            asm volatile("" : : "m"(h1->blend.bytes.alpha)); /* DEBT(ORDER): keep the alpha byte store ahead of the remaining header writes */
             pc1 = 1;
             g0 = group;
             pt = 4;
@@ -184,14 +184,14 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
             h2 = (OmdH *)GAP_TRAIL_HEADER;
             f1_0 = 1.0f;
             asm("" : "+r"(h2), "+f"(f1_0));
-            *((volatile u8 *)&h2->alphafix) = 0;
-            *((volatile u32 *)&h2->va) = va;
-            *((volatile u32 *)&h2->na) = 0;
-            *((volatile u32 *)&h2->vna) = 0;
-            *((volatile s16 *)&h2->vc) = vc;
-            *((volatile s16 *)&h2->pc) = pc1;
-            *((volatile s16 *)&h2->nc) = 0;
-            *((volatile u32 *)&h2->pa) = pa;
+            h2->blend.bytes.alphafix = 0;
+            h2->va = va;
+            h2->na = 0;
+            h2->vna = 0;
+            h2->vc = vc;
+            h2->pc = pc1;
+            h2->nc = 0;
+            h2->pa = pa;
             g1 = group;
             asm volatile("" : "+r"(g1));
             *((volatile s8 *)&g1->ptype) = pt;

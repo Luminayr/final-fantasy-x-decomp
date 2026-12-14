@@ -72,8 +72,8 @@ void op_md_tex0_change_limit(s32 a, u64 tex0, s32 c, s32 e)
 {
     u16 lo = c;
     u16 hi = e;
-    u8 *p;
-    u8 *start;
+    OmdPrimH *p;
+    OmdPrimH *start;
     int tbp;
     int cbp;
     s16 d;
@@ -86,62 +86,62 @@ void op_md_tex0_change_limit(s32 a, u64 tex0, s32 c, s32 e)
 
     __asm__ volatile("andi %0,%2,0x3fff\n\tdsrl32 %1,%2,5\n\tandi %1,%1,0x3fff"
                      : "=&r"(tbp), "=&r"(cbp) : "r"(tex0));
-    p = (u8 *)a + 0x20;
+    p = ((OmdH *)a)->prim;
     start = p;
     cmin = 0x3FFF;
     tmin = 0x3FFF;
     while (1) {
-        flag = p[1];
-        switch (*(s8 *)(p + 1)) {
+        flag = (u8)p->ptype;
+        switch (p->ptype) {
         case -1:
             goto done1;
         }
         if (flag & 2) {
-            d = *(u16 *)(p + 8) & 0x3FFF;
+            d = p->tex0.halves[0] & 0x3FFF;
             d -= tbp;
             if (d < tmin) {
                 tmin = d;
             }
-            d = (*(u32 *)(p + 0xC) >> 5) & 0x3FFF;
+            d = (p->tex0.words[1] >> 5) & 0x3FFF;
             d -= cbp;
             if (d < cmin) {
                 cmin = d;
             }
         }
         k = D_004F4140[flag & 7];
-        n = *(s16 *)(p + 2);
-        p = k * n + p;
-        p += 0x10;
+        n = p->pc;
+        p = (OmdPrimH *)(k * n + (u8 *)p);
+        p++;
     }
 
 done1:
     p = start;
     while (1) {
-        flag2 = p[1];
-        switch (*(s8 *)(p + 1)) {
+        flag2 = (u8)p->ptype;
+        switch (p->ptype) {
         case -1:
             return;
         }
         if (flag2 & 2) {
-            d = *(u16 *)(p + 8) & 0x3FFF;
+            d = p->tex0.halves[0] & 0x3FFF;
             if (d >= lo && d <= hi) {
                 d = d - tmin;
                 if (d < 0) {
                     d = 0;
                 }
-                *(u32 *)(p + 8) = (*(u32 *)(p + 8) & 0xFFFFC000) | d;
-                d = (*(u32 *)(p + 0xC) >> 5) & 0x3FFF;
+                p->tex0.words[0] = (p->tex0.words[0] & 0xFFFFC000) | d;
+                d = (p->tex0.words[1] >> 5) & 0x3FFF;
                 d = d - cmin;
                 if (d < 0) {
                     d = 0;
                 }
-                *(u32 *)(p + 0xC) = (*(u32 *)(p + 0xC) & 0xFFF8001F) | (d << 5);
+                p->tex0.words[1] = (p->tex0.words[1] & 0xFFF8001F) | (d << 5);
             }
         }
         k = D_004F4140[flag2 & 7];
-        n = *(s16 *)(p + 2);
-        p = k * n + p;
-        p += 0x10;
+        n = p->pc;
+        p = (OmdPrimH *)(k * n + (u8 *)p);
+        p++;
     }
 }
 
@@ -181,49 +181,49 @@ void func_002B6E40(s32 a0, u16 a1, u16 a2, u16 a3, u16 a4) {
     op_md_tex0_change_limit(a0, res, a3, a4);
 }
 
-/* DEBT(CAST): raw MD primitive packet offsets */
 void op_md_tex0_reset(void *p, u64 v)
 {
-    u8 *q = (u8 *)p + 0x20;
+    OmdPrimH *q = ((OmdH *)p)->prim;
 
     while (1) {
-        register u8 flags __asm__("$4");
+        register u8 flags __asm__("$4"); /* DEBT(REG): keep the type in a0 across the TEX0 stores */
         u32 hi;
-        if (*(s8 *)(q + 1) == -1) {
+        if (q->ptype == -1) {
             return;
         }
-        flags = q[1];
+        flags = (u8)q->ptype;
+        /* DEBT(FAKE): reproduce the in-loop split and stores. EE GCC hoists both halves in C. */
         __asm__ volatile("dsrl32 %0, %1, 0\n\tsw %1, 0x8(%2)\n\tsw %0, 0xC(%2)"
                          : "=&r"(hi) : "r"(v), "r"(q) : "memory");
-        q = D_004F4140[flags & 7] * *(s16 *)(q + 2) + q + 0x10;
+        q = (OmdPrimH *)(D_004F4140[flags & 7] * q->pc + (u8 *)q) + 1;
     }
 }
 
-/* DEBT(CAST) */
-void func_002B6EC8(void *arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
-    register u32 temp_2 __asm__("$2");
-    u32 temp_4;
-    u8 *var_9;
+void func_002B6EC8(void *arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4)
+{
+    register u32 word __asm__("$2"); /* DEBT(REG): reuse v0 for both TEX0 loads and masked stores */
+    u32 type;
+    OmdPrimH *group;
     u32 s2 = arg2 << 5;
     u32 s4 = arg4 << 5;
 
-    var_9 = (u8 *)arg0 + 0x20;
+    group = ((OmdH *)arg0)->prim;
     while (1) {
-        if (M2C_FIELD(var_9, s8 *, 1) == -1) {
+        if (group->ptype == -1) {
             return;
         }
-        temp_4 = M2C_FIELD(var_9, u8 *, 1) & 7;
-        if (temp_4 & 2) {
-            temp_2 = M2C_FIELD(var_9, u32 *, 8);
-            if ((temp_2 & 0x3FFF) == arg1) {
-                M2C_FIELD(var_9, u32 *, 8) = (temp_2 & 0xFFFFC000) | arg3;
+        type = (u8)group->ptype & 7;
+        if (type & 2) {
+            word = group->tex0.words[0];
+            if ((word & 0x3FFF) == arg1) {
+                group->tex0.words[0] = (word & 0xFFFFC000) | arg3;
             }
-            temp_2 = M2C_FIELD(var_9, u32 *, 0xC);
-            if ((temp_2 & 0x7FFE0) == s2) {
-                M2C_FIELD(var_9, u32 *, 0xC) = (temp_2 & 0xFFF8001F) | s4;
+            word = group->tex0.words[1];
+            if ((word & 0x7FFE0) == s2) {
+                group->tex0.words[1] = (word & 0xFFF8001F) | s4;
             }
         }
-        var_9 = var_9 + D_004F4140[temp_4] * M2C_FIELD(var_9, s16 *, 2) + 0x10;
+        group = (OmdPrimH *)((u8 *)group + D_004F4140[type] * group->pc) + 1;
     }
 }
 

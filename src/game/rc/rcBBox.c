@@ -203,7 +203,7 @@ void func_0018F900(OmdH *h) {
     func_0018F5E8(D_0056D518, h->flag);
     func_0018F5E8(D_0056D520, h->pa, h->va, h->na);
     func_0018F5E8(D_0056D538, h->pc, h->vc, h->nc);
-    func_0018F5E8(D_0056D550, h->alpha, h->alphafix);
+    func_0018F5E8(D_0056D550, h->blend.bytes.alpha, h->blend.bytes.alphafix);
     func_0018F5E8(D_0056D568, h->res[0], h->res[1]);
     func_0018F5E8(D_0056D578, h->vna);
     while (p->flag != -1) {
@@ -212,7 +212,7 @@ void func_0018F900(OmdH *h) {
         func_0018F5E8(D_0056D5A8, p->pc);
         func_0018F5E8(D_0056D5B0, p->tno, p->timposx);
         func_0018F5E8(D_0056D568, p->res[0], p->res[1]);
-        func_0018F5E8(D_0056D5C8, p->tex0[0], p->tex0[1]);
+        func_0018F5E8(D_0056D5C8, p->tex0.words[0], p->tex0.words[1]);
         data = (u8 *)(p + 1); /* primitive data follows the header */
         p = (OmdPrimH *)(data + size.size[p->ptype] * p->pc);
     }
