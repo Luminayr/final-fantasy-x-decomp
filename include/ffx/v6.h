@@ -272,8 +272,7 @@ typedef struct EvPointSpawn {
     u8 wait;
     u8 mode;
     u8 pad9[3];
-    s32 idx;
-    s32 ofs;
+    ScriptWorkRef destination;
 } EvPointSpawn;
 
 typedef struct PointSpawnState {

@@ -653,8 +653,7 @@ void func_0028C9C8(char *base, T6_PrEnt *ctx) {
 typedef struct {
     s32 id;
     float f4;
-    u32 idx;
-    s32 ofs;
+    ScriptWorkRef target;
 } HmgMsg;
 
 typedef struct {
@@ -682,8 +681,8 @@ void pppKeHmgEff(ScriptWork *base, void *m, T6_PrEnt *ctx)
 
     if (base->frameTime == msg->id) {
         w->f0 = msg->f4;
-        if (msg->idx != 0xFFFFFFFF) {
-            w->p4 = ppvMng->classes[msg->idx].first->data + msg->ofs;
+        if (msg->target.classIndex != 0xFFFFFFFF) {
+            w->p4 = scriptWorkRef(&msg->target);
         } else {
             w->p4 = D_006EA450;
         }
@@ -734,8 +733,7 @@ void func_0028CC00(char *base, T6_PrEnt *ctx) {
 
 typedef struct {
     s32 id;
-    u32 idx;
-    s32 ofs;
+    ScriptWorkRef target;
 } PullMsg;
 
 typedef struct {
@@ -752,8 +750,8 @@ void func_0028CC18(ScriptWork *base, void *m, T6_PrEnt *ctx)
     s32 owner = b->frameTime;
 
     if (owner == msg->id) {
-        if (msg->idx != 0xFFFFFFFF) {
-            wk->p0 = (R6FPPtr *)(ppvMng->classes[msg->idx].first->data + msg->ofs);
+        if (msg->target.classIndex != 0xFFFFFFFF) {
+            wk->p0 = scriptWorkRef(&msg->target);
         } else {
             wk->p0 = (R6FPPtr *)D_006EA450;
         }
@@ -807,7 +805,7 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
     if (*flags & 2) {
         return;
     }
-    if (base->frameTime == msg->id) {
+    if (base->frameTime == msg->frameTime) {
         if (msg->bC != 0) {
             *flags |= 1;
         } else {
@@ -816,8 +814,8 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         w = SLOT_WORK(T6_WkB10, base, ctx, 1);
-        if ((w->b10 & 1) && msg->idx != 0xFFFFFFFF) {
-            e = &ppvMng->classes[msg->idx];
+        if ((w->b10 & 1) && msg->target.classIndex != 0xFFFFFFFF) {
+            e = &ppvMng->classes[msg->target.classIndex];
             if (e == 0) {
                 m = 0;
             } else {
@@ -828,7 +826,7 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
                 m->user = base;
             }
             src = SLOT_WORK(void, base, ctx, 0);
-            dst = m->data + msg->ofs;
+            dst = m->data + msg->target.offset;
             if (!(*flags & 1)) {
                 *flags |= 2;
                 func_00282798(dst, w);
@@ -877,9 +875,9 @@ void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
     if (s1->b10 & 1) {
         return;
     }
-    if (base->frameTime == msg->id) {
-        if (msg->idx != 0xFFFFFFFF) {
-            s1->p14 = (R6FPtr *)(ppvMng->classes[msg->idx].first->data + msg->ofs);
+    if (base->frameTime == msg->frameTime) {
+        if (msg->target.classIndex != 0xFFFFFFFF) {
+            s1->p14 = scriptWorkRef(&msg->target);
         } else {
             s1->p14 = (R6FPtr *)D_006EA450;
         }

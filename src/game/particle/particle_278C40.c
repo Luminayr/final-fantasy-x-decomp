@@ -519,8 +519,8 @@ void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
     R6Vec3 *dst;
     Vec4 v;
 
-    if (ev->idx != 0xFFFFFFFF) {
-        e = &ppvMng->classes[ev->idx];
+    if (ev->destination.classIndex != 0xFFFFFFFF) {
+        e = &ppvMng->classes[ev->destination.classIndex];
         if (e == 0) {
             m = 0;
         } else {
@@ -535,7 +535,7 @@ void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
         v.z = pt->z;
         v.w = 1.0f;
         func_002DCE08(&v, base->m10, &v);
-        dst = (R6Vec3 *)(m->data + ev->ofs);
+        dst = (R6Vec3 *)(m->data + ev->destination.offset);
         dst->x = v.x - D_006A3930->x;
         dst->y = v.y - D_006A3930->y;
         dst->z = v.z - D_006A3930->z;

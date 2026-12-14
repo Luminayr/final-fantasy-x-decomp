@@ -22,7 +22,7 @@ void func_002856F0(ScriptWork *base, EvMsgB *ev, T6_PrEnt *ctx) {
                 w->b2--;
             } else {
                 w->b2 = cnt;
-                if (ev->wC != 0xFFFFFFFF && ev->w14 != 0xFFFFFFFF) {
+                if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
                     if (func_0027F180(base, ev, func_00285540, &w->h0, ev->h4, ev->b8, ev->b6)) {
                         w->b2--;
                     }
@@ -48,7 +48,7 @@ typedef struct {
 void func_00282830(void *a0, void *a1, void *a2);
 
 void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) {
-    T6_PrCls *e = &ppvMng->classes[p->w8];
+    T6_PrCls *e = &ppvMng->classes[p->position.classIndex];
     ScriptWork *m;
     char *s7;
     WkBornCmlp *s5;
@@ -65,7 +65,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) 
         }
         m->user = base;
     }
-    s7 = (*out)->data + p->positionOffset;
+    s7 = (*out)->data + p->position.offset;
     func_00282798(s7, SLOT_WORK(void, base, ctx, 1));
     s5 = SLOT_WORK(WkBornCmlp, base, ctx, 0);
     if (s5->p0 == 0) {
@@ -79,7 +79,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) 
             char *s0;
             float t;
 
-            e = &ppvMng->classes[p->w8];
+            e = &ppvMng->classes[p->position.classIndex];
             if (e == 0) {
                 *out = 0;
             } else {
@@ -91,7 +91,7 @@ void KeBornPtCmlp(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx, ScriptWork **out) 
                 m->user = base;
             }
             t = f21 * f20;
-            s0 = (*out)->data + p->positionOffset;
+            s0 = (*out)->data + p->position.offset;
             f20 -= 1.0f;
             func_002DD068(&sp20, &sp10, t);
             func_00282830(s0, &sp0, &sp20);
@@ -104,7 +104,7 @@ void func_002859B8(ScriptWork *base, EvMsgC *p, T6_PrEnt *ctx) {
     ScriptWork *out;
 
     if (D_006A3BC4 == 0) {
-        if (p->w8 != 0xFFFFFFFF && p->w10 != 0xFFFFFFFF) {
+        if (p->position.classIndex != 0xFFFFFFFF && p->w10 != 0xFFFFFFFF) {
             KeBornPtCmlp(base, p, ctx, &out);
         }
     }
@@ -623,8 +623,7 @@ typedef struct Ev287058 {
     u8 pad4[0x20];
     int shape;      /* 0x24 */
     int tri;        /* 0x28 */
-    int idx;        /* 0x2C */
-    int ofs;        /* 0x30 */
+    ScriptWorkRef target; /* 0x2C */
     u8 pad34[8];
     int dbg;        /* 0x3C */
 } Ev287058;
@@ -793,8 +792,8 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
     if (arg->tri == 0xFFFF) {
         return;
     }
-    if (arg->idx != 0xFFFFFFFF) {
-        dst = ppvMng->classes[arg->idx].first->data + arg->ofs;
+    if (arg->target.classIndex != 0xFFFFFFFF) {
+        dst = scriptWorkRef(&arg->target);
     } else {
         dst = (char *)D_006EA450;
     }

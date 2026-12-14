@@ -1501,8 +1501,7 @@ done:
 
 typedef struct KeTh4138Ev {
     int frameId;
-    u32 memIdx;
-    int memOfs;
+    ScriptWorkRef tailPosition;
     u8 enable;
 } KeTh4138Ev;
 
@@ -2555,8 +2554,7 @@ int func_002832F0(void *arg)
 
 typedef struct KeThEv {
     s32 w00;
-    u32 w04;
-    s32 w08;
+    ScriptWorkRef source;
     s32 pad0C;
     u16 h10[16];
     float f30;
@@ -2616,7 +2614,7 @@ void pppKeTh(u8 *base, KeThEv *ev, T6_PrEnt *ctx)
     if (*(s32 *)(base + 0xC) == ev->w00) {
         if (*(s32 *)(base + 0xC) == 0) {
             Pool *pool = SLOT_WORK(Pool, base, ctx, 1);
-            void *src = (ev->w04 != 0xFFFFFFFFU) ? (void *)(ppvMng->classes[ev->w04].first->data + ev->w08) : (void *)D_006EA450;
+            void *src = (ev->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&ev->source) : (void *)D_006EA450;
             if (w->paths == (void *)D_006EA450) {
                 return;
             }
@@ -2775,8 +2773,7 @@ typedef struct Ke3BA0Key {
     float f4;
     float f8;
     float fC;
-    u32 idx;
-    int ofs;
+    ScriptWorkRef source;
 } Ke3BA0Key;
 
 typedef struct Ke3BA0Work {
@@ -2795,7 +2792,7 @@ void func_00283BA0(ScriptWork *base, Ke3BA0Key *k, T6_PrEnt *ctx)
         w->f10 = k->f8;
         w->f18 = k->f4;
         w->f14 = k->fC;
-        w->src = (k->idx != 0xFFFFFFFF) ? (void *)(ppvMng->classes[k->idx].first->data + k->ofs) : (void *)D_006EA450;
+        w->src = (k->source.classIndex != 0xFFFFFFFFU) ? scriptWorkRef(&k->source) : (void *)D_006EA450;
         if (w->src == D_006EA450) {
             w->src = 0;
         }
@@ -2983,14 +2980,14 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (ev->memIdx == 0xFFFFFFFFU) {
+    if (ev->tailPosition.classIndex == 0xFFFFFFFFU) {
         return;
     }
     o = *SLOT_WORK(KeThBP *, frame, ctx, 0);
     if (*flag & 2) {
         while (o != 0) {
             if (o->flags & 0x800) {
-                T6_PrCls *e = &ppvMng->classes[ev->memIdx];
+                T6_PrCls *e = &ppvMng->classes[ev->tailPosition.classIndex];
                 ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -3001,14 +2998,14 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798(m->data + ev->memOfs, o->v[o->tailIdx].pos);
+                func_00282798(m->data + ev->tailPosition.offset, o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
     } else {
         while (o != 0) {
             if ((*(u64 *)&o->activeTail & 0x0840000000000000ULL) == 0x0800000000000000ULL) { /* DEBT(TYPE): 64-bit mask on activeTail..flags (bits 0x0840 of flags) */
-                T6_PrCls *e = &ppvMng->classes[ev->memIdx];
+                T6_PrCls *e = &ppvMng->classes[ev->tailPosition.classIndex];
                 ScriptWork *m;
                 if (e != 0) {
                     m = func_00267320(ppvMng, e);
@@ -3019,7 +3016,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, T6_PrEnt *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798(m->data + ev->memOfs, o->v[o->tailIdx].pos);
+                func_00282798(m->data + ev->tailPosition.offset, o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
@@ -3117,43 +3114,22 @@ typedef struct Ke4638Ev {
     u8 b09;
     u8 b0A;
     u8 pad0B;
-    u32 w0C;
-    s32 w10;
-    u32 w14;
-    s32 w18;
+    ScriptWorkRef position;
+    ScriptWorkRef direction;
 } Ke4638Ev;
 
-typedef struct Ke4638Ent {
-    s16 h00;
-    s16 h02;
-    u16 *p04;
-} Ke4638Ent;
-
-typedef struct Ke4638Tbl20 {
-    u8 pad00[0x14];
-    T6_LtPt *p14;
-    u8 pad18[0x8];
-} Ke4638Tbl20;
-
-typedef struct Ke4638Res {
-    u8 pad00[0x20];
-    Ke4638Tbl20 *tbl20;
-    u8 pad24[0x4];
-    Ke4638Ent *tbl28;
-} Ke4638Res;
-
-void func_00284638(u8 *base, Ke4638Ev *ev, T6_PrEnt *ctx)
+void func_00284638(ScriptWork *base, Ke4638Ev *ev, T6_PrEnt *ctx)
 {
     u8 mat[0x40];
     Vec4 v;
     u16 *wk;
-    u8 *ptrA;
+    T6_LtPt *ptrA;
     u32 mode;
     void *base10;
-    Ke4638Res *res;
-    Ke4638Ent *entA;
-    Ke4638Ent *entB;
-    u8 *ptrB;
+    HeapMgr *res;
+    T6_LtGrp *entA;
+    T6_LtGrp *entB;
+    T6_LtPt *ptrB;
     s32 r;
     s32 idx;
     s32 cnt;
@@ -3168,34 +3144,34 @@ void func_00284638(u8 *base, Ke4638Ev *ev, T6_PrEnt *ctx)
     if ((r >> 8) & ev->b09) {
         return;
     }
-    if (ev->w0C == 0xFFFFFFFFU || ev->w14 == 0xFFFFFFFFU) {
+    if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU) {
         return;
     }
-    res = (Ke4638Res *)D_006A3924;
-    entA = (Ke4638Ent *)((s32)(ev->h06 << 3) + (s32)res->tbl28);
+    res = D_006A3924;
+    entA = (T6_LtGrp *)(ev->h06 * sizeof(T6_LtGrp) + (u32)res->grp); /* DEBT(CAST): preserve the EE add operand order for the source group */
     wk = SLOT_WORK(u16, base, ctx, 0);
-    ptrA = (u8 *)res->tbl20[entA->h00].p14;
-    entB = &res->tbl28[ev->h04];
-    ptrB = *(u8 **)(base + 0x90);
-    if (entB->h02 != entA->h02) {
+    ptrA = res->res[entA->res].pts;
+    entB = &res->grp[ev->h04];
+    ptrB = base->pts;
+    if (entB->n != entA->n) {
         return;
     }
     if (ptrB == 0) {
-        ptrB = (u8 *)res->tbl20[entB->h00].p14;
+        ptrB = res->res[entB->res].pts;
     }
-    base10 = base + 0x10;
+    base10 = base->m10;
     mode = ev->b0A;
     v.w = 1.0f;
     func_002DD0C0(mat, base10);
     if (mode != 0) {
-        idx = r % entB->h02;
+        idx = r % entB->n;
     } else {
         idx = *wk;
     }
     cnt = ev->b08;
     for (; cnt > 0; cnt--) {
-        T6_PrCls *e = &ppvMng->classes[ev->w0C];
-        u16 vi = entB->p04[idx];
+        T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
+        u16 vi = entB->idx[idx];
         ScriptWork *m;
         void *dst1;
 
@@ -3206,29 +3182,28 @@ void func_00284638(u8 *base, Ke4638Ev *ev, T6_PrEnt *ctx)
             if (m == 0) {
                 return;
             }
-            m->user = (ScriptWork *)base;
+            m->user = base;
         }
         {
-            s32 off = vi * 6;
-            void *dst0 = m->data + ev->w10;
-            s16 *vp = (s16 *)(ptrB + off);
-            dst1 = m->data + ev->w18;
-            v.x = vp[0];
-            v.y = vp[1];
-            v.z = vp[2];
+            void *dst0 = m->data + ev->position.offset;
+            T6_LtPt *vp = &ptrB[vi];
+            dst1 = m->data + ev->direction.offset;
+            v.x = vp->x;
+            v.y = vp->y;
+            v.z = vp->z;
             func_002DCE08(dst0, base10, &v);
-            vp = (s16 *)(ptrA + off);
-            v.x = vp[0];
-            v.y = vp[1];
-            v.z = vp[2];
+            vp = &ptrA[vi];
+            v.x = vp->x;
+            v.y = vp->y;
+            v.z = vp->z;
         }
         func_002DCE08(&v, mat, &v);
-        func_00282810((s32)dst1, (s32)&v, (s32)(base + 0x40));
+        func_00282810(dst1, &v, &base->position);
         if (mode != 0) {
-            idx = func_00282628() % entB->h02;
+            idx = func_00282628() % entB->n;
         } else {
             idx++;
-            if (idx >= entB->h02) {
+            if (idx >= entB->n) {
                 idx = 0;
             }
         }
@@ -3244,7 +3219,7 @@ void func_00284920(char *base, T6_PrEnt *ctx) {
 
 static inline void spawnPointDirection(ScriptWork *base, EvMsgA *ev, const T6_LtPt *point, ScriptWork **out)
 {
-    T6_PrCls *e = &ppvMng->classes[ev->w10];
+    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3264,8 +3239,8 @@ static inline void spawnPointDirection(ScriptWork *base, EvMsgA *ev, const T6_Lt
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->positionOffset;
-    dir = (*out)->data + ev->directionOffset;
+    at = (*out)->data + ev->position.offset;
+    dir = (*out)->data + ev->direction.offset;
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
     func_002DD038(&v, &v, &base->position);
@@ -3283,7 +3258,7 @@ int func_00284A60(ScriptWork *base, EvMsgA *ev, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
         if (ev->bD != 0xFF) {
             if (!((func_00282628() >> 8) & ev->bD)) {
-                if (ev->w10 != 0xFFFFFFFF && ev->w18 != 0xFFFFFFFF) {
+                if (ev->position.classIndex != 0xFFFFFFFF && ev->direction.classIndex != 0xFFFFFFFF) {
                     return func_0027F180(base, ev, func_00284938, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h4, ev->bE, ev->bC);
                 }
             }
@@ -3300,7 +3275,7 @@ void func_00284B20(char *base, T6_PrEnt *ctx) {
 void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     EvMsgB *ev = p;
-    T6_PrCls *e = &ppvMng->classes[ev->wC];
+    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3320,8 +3295,8 @@ void func_00284B38(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->positionOffset;
-    dir = (*out)->data + ev->orientationOffset;
+    at = (*out)->data + ev->position.offset;
+    dir = (*out)->data + ev->orientation.offset;
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
     func_002DD038(&v, &v, &base->position);
@@ -3333,7 +3308,7 @@ int func_00284C50(ScriptWork *base, EvMsgB *ev, T6_PrEnt *ctx) {
     if (D_006A3BC4 == 0) {
         if (ev->b7 != 0xFF) {
             if (!((func_00282628() >> 8) & ev->b7)) {
-                if (ev->wC != 0xFFFFFFFF && ev->w14 != 0xFFFFFFFF) {
+                if (ev->position.classIndex != 0xFFFFFFFF && ev->orientation.classIndex != 0xFFFFFFFF) {
                     return func_0027F180(base, ev, func_00284B38, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h4, ev->b8, ev->b6);
                 }
             }
@@ -3356,18 +3331,15 @@ typedef struct Ke4E70Ev {
     u8 b0D;
     u8 b0E;
     u8 pad0F;
-    u32 w10;
-    s32 w14;
-    u32 w18;
-    s32 w1C;
-    u32 w20;
-    s32 w24;
+    ScriptWorkRef position;
+    ScriptWorkRef direction;
+    ScriptWorkRef normal;
 } Ke4E70Ev;
 
 void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     Ke4E70Ev *ev = p;
-    T6_PrCls *e = &ppvMng->classes[ev->w10];
+    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     char *dir;
     char *at;
@@ -3388,9 +3360,9 @@ void func_00284D28(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->w14;
-    dir = (*out)->data + ev->w1C;
-    norm = (*out)->data + ev->w24;
+    at = (*out)->data + ev->position.offset;
+    dir = (*out)->data + ev->direction.offset;
+    norm = (*out)->data + ev->normal.offset;
     func_002DCE08(&v, base->m10, &v);
     func_00282798(at, &v);
     func_002DD038(&v, &v, &base->position);
@@ -3405,8 +3377,8 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
     Vec4 v;
     u16 *wk;
     u32 mode;
-    Ke4638Res *res;
-    Ke4638Ent *ent;
+    HeapMgr *res;
+    T6_LtGrp *ent;
     T6_LtPt *ptr;
     s32 r;
     s32 idx;
@@ -3415,7 +3387,7 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
     if (D_006A3BC4 == 0) {
         if (ev->b0D != 0xFF) {
             if (!((func_00282628() >> 8) & ev->b0D)) {
-                if (ev->w10 == 0xFFFFFFFFU || ev->w18 == 0xFFFFFFFFU || ev->w20 == 0xFFFFFFFFU) {
+                if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU || ev->normal.classIndex == 0xFFFFFFFFU) {
                     return;
                 }
                 if (func_0027F180(base, ev, func_00284D28, &SLOT_WORK(Wkh0h2, base, ctx, 0)->h0, ev->h04, ev->b0E, ev->b0C) == 0) {
@@ -3433,25 +3405,25 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
         if ((r >> 8) & ev->b0D) {
             return;
         }
-        if (ev->w10 == 0xFFFFFFFFU || ev->w18 == 0xFFFFFFFFU || ev->w20 == 0xFFFFFFFFU) {
+        if (ev->position.classIndex == 0xFFFFFFFFU || ev->direction.classIndex == 0xFFFFFFFFU || ev->normal.classIndex == 0xFFFFFFFFU) {
             return;
         }
-        res = (Ke4638Res *)D_006A3924;
+        res = D_006A3924;
         wk = SLOT_WORK(u16, base, ctx, 0);
-        ent = &res->tbl28[ev->h04];
+        ent = &res->grp[ev->h04];
         ptr = base->pts;
         if (ptr == 0) {
-            ptr = res->tbl20[ent->h00].p14;
+            ptr = res->res[ent->res].pts;
         }
         mode = ev->b0E;
         if (mode != 0) {
-            idx = r % ent->h02;
+            idx = r % ent->n;
         } else {
             idx = *wk;
         }
         cnt = ev->b0C;
         for (; cnt > 0; cnt--) {
-            T6_PrCls *e = &ppvMng->classes[ev->w10];
+            T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
             ScriptWork *m;
             u16 vi;
             T6_LtPt *vp;
@@ -3468,10 +3440,10 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
                 }
                 m->user = base;
             }
-            vi = ent->p04[idx];
-            at = m->data + ev->w14;
-            dir = m->data + ev->w1C;
-            norm = m->data + ev->w24;
+            vi = ent->idx[idx];
+            at = m->data + ev->position.offset;
+            dir = m->data + ev->direction.offset;
+            norm = m->data + ev->normal.offset;
             vp = &ptr[vi];
             v.x = vp->x;
             v.y = vp->y;
@@ -3485,10 +3457,10 @@ void func_00284E70(ScriptWork *base, Ke4E70Ev *ev, T6_PrEnt *ctx)
             func_002DD068(&v, &v, ev->f08);
             func_00282798(dir, &v);
             if (mode != 0) {
-                idx = func_00282628() % ent->h02;
+                idx = func_00282628() % ent->n;
             } else {
                 idx++;
-                if (idx >= ent->h02) {
+                if (idx >= ent->n) {
                     idx = 0;
                 }
             }
@@ -3520,7 +3492,7 @@ void func_00285300(ScriptWork *base, EvMsgA *ev, T6_PrEnt *ctx) {
                 w->b2--;
             } else {
                 w->b2 = cnt;
-                if (ev->w10 != 0xFFFFFFFF && ev->w18 != 0xFFFFFFFF) {
+                if (ev->position.classIndex != 0xFFFFFFFF && ev->direction.classIndex != 0xFFFFFFFF) {
                     if (func_0027F180(base, ev, func_002851D8, &w->h0, ev->h4, ev->bE, ev->bC)) {
                         w->b2--;
                     }
@@ -3585,7 +3557,7 @@ int func_002EC2A0(double a);
 void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork **out)
 {
     EvMsgB *ev = p;
-    T6_PrCls *e = &ppvMng->classes[ev->wC];
+    T6_PrCls *e = &ppvMng->classes[ev->position.classIndex];
     ScriptWork *m;
     int *rot;
     char *at;
@@ -3608,10 +3580,10 @@ void func_00285540(ScriptWork *base, void *p, const T6_LtPt *point, ScriptWork *
     v.y = point->y;
     v.z = point->z;
     v.w = 1.0f;
-    at = (*out)->data + ev->positionOffset;
+    at = (*out)->data + ev->position.offset;
     func_00282798(at, &v);
     vy = v.y;
-    rot = (int *)((*out)->data + ev->orientationOffset);
+    rot = (int *)((*out)->data + ev->orientation.offset);
     vx = v.x;
     v.y = vx;
     v.x = -vy;

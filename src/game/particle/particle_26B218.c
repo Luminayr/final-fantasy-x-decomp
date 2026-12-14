@@ -53,8 +53,8 @@ void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
     R6Vec3 *dst;
     Vec4 v;
 
-    if (ev->idx != 0xFFFFFFFF) {
-        e = &ppvMng->classes[ev->idx];
+    if (ev->destination.classIndex != 0xFFFFFFFF) {
+        e = &ppvMng->classes[ev->destination.classIndex];
         if (e == 0) {
             m = 0;
         } else {
@@ -69,7 +69,7 @@ void func_0026B338(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
         v.z = pt->z;
         v.w = 1.0f;
         func_002DCE08(&v, base->m10, &v);
-        dst = (R6Vec3 *)(m->data + ev->ofs);
+        dst = (R6Vec3 *)(m->data + ev->destination.offset);
         dst->x = v.x;
         dst->y = v.y;
         dst->z = v.z;
@@ -152,8 +152,8 @@ void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
     T6_PrCls *entry;
     R6Vec3 *dst;
 
-    if (ev->idx != 0xFFFFFFFF) {
-        entry = &ppvMng->classes[ev->idx];
+    if (ev->destination.classIndex != 0xFFFFFFFF) {
+        entry = &ppvMng->classes[ev->destination.classIndex];
         if (entry == 0) {
             child = 0;
         } else {
@@ -163,7 +163,7 @@ void func_0026B678(ScriptWork *base, EvPointSpawn *ev, const T6_LtPt *point)
             }
             child->user = base;
         }
-        dst = (R6Vec3 *)(child->data + ev->ofs);
+        dst = (R6Vec3 *)(child->data + ev->destination.offset);
         dst->x = point->x;
         dst->y = point->y;
         dst->z = point->z;
@@ -225,8 +225,8 @@ void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
     T6_PrCls *e;
     ScriptWork *m;
 
-    if (ev->idx != 0xFFFFFFFF) {
-        e = &ppvMng->classes[ev->idx];
+    if (ev->destination.classIndex != 0xFFFFFFFF) {
+        e = &ppvMng->classes[ev->destination.classIndex];
         if (e == 0) {
             m = 0;
         } else {
@@ -236,7 +236,7 @@ void func_0026B968(ScriptWork *base, EvPointSpawn *ev, u16 h)
             }
             m->user = base;
         }
-        *(u16 *)(m->data + ev->ofs) = h; /* DEBT(CAST): work field of the other memory */
+        *(u16 *)(m->data + ev->destination.offset) = h; /* DEBT(CAST): work field of the other memory */
     }
 }
 

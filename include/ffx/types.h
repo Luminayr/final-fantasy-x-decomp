@@ -3230,7 +3230,14 @@ typedef struct AttachMsg {
     u8 b17;
 } AttachMsg;
 
-/* NAME guess: event-trigger message, two layouts (A used by 0x284A60, B by 0x284C50) */
+/* Offsets are relative to ScriptWork.data. Readers use the first live
+ * object of the class. Spawn events write into the newly created child. */
+typedef struct ScriptWorkRef {
+    u32 classIndex;
+    s32 offset;
+} ScriptWorkRef;
+
+/* Position and direction are written into the same spawned object. */
 typedef struct EvMsgA {
     u8 pad0[4];
     s16 h4;
@@ -3240,10 +3247,8 @@ typedef struct EvMsgA {
     u8 bD;
     u8 bE;
     u8 padF;
-    u32 w10;
-    int positionOffset;
-    u32 w18;
-    int directionOffset;
+    ScriptWorkRef position;
+    ScriptWorkRef direction;
 } EvMsgA;
 
 typedef struct EvMsgB {
@@ -3253,10 +3258,8 @@ typedef struct EvMsgB {
     u8 b7;
     u8 b8;
     u8 pad9[3];
-    u32 wC;
-    int positionOffset;
-    u32 w14;
-    int orientationOffset;
+    ScriptWorkRef position;
+    ScriptWorkRef orientation;
 } EvMsgB;
 
 /* NAME guess: event message, third layout (used by 0x2859B8) */
@@ -3264,8 +3267,7 @@ typedef struct EvMsgC {
     u8 pad0[4];
     u8 count;
     u8 pad5[3];
-    u32 w8;
-    int positionOffset;
+    ScriptWorkRef position;
     u32 w10;
 } EvMsgC;
 
