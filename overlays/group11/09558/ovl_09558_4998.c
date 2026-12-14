@@ -1,13 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-    void *pC;
-    void *p10;
-    void *p14;
-} Msg4998;
+#include "model_node.h"
 
 extern void *D_01B007A8;
 extern u8 D_01B00940[];
@@ -15,71 +6,70 @@ extern u8 D_01B00B80[];
 extern u8 D_01B00B98[];
 extern u8 D_01B00BB8[];
 
-extern void func_01B04870(void *);
 extern void func_01B0FBF0(void *);
 extern void func_01B0FFF8(void *);
 extern void func_01B0B2C0(void *);
 extern void func_01B0CAE0(void *);
 extern void *func_002B49A0(void *, s32, s32);
-extern void func_01B05998(void *);
 
-static inline void set_p4(Msg4998 *p, void *p4) { p->p4 = p4; }
-static inline void set_p10(Msg4998 *p, void *p10) { p->p10 = p10; }
+void func_01B04998(MeshEffect *effect, P6Obj150 *parent, P6Node30 *origin) {
+    union {
+        void *words[4];
+        MeshInit mesh;
+        struct { MeshEffect *effect; void (*callback)(MeshTask *); MeshEffect *work; } task;
+    } arg;
+    P6LinkArg link;
+    P6Obj150 *transform = &effect->transform;
+    P6Node30 *position = &effect->position;
+    P6Node30 *scale = &effect->scale;
 
-void func_01B04998(u8 *s0, void *s6, float *s2) {
-    void *a00[4];
-    Msg4998 a10;
-    u8 *s5 = s0 + 0x20;
-    u8 *s4 = s0 + 0x170;
-    u8 *s3 = s0 + 0x1A0;
+    arg.task.effect = effect;
+    arg.task.callback = func_01B04870;
+    arg.task.work = effect;
+    func_01B0FBF0(&arg);
 
-    a00[0] = s0;
-    a00[1] = (void *)func_01B04870;
-    a00[2] = s0;
-    func_01B0FBF0(a00);
+    arg.words[0] = D_01B00B80;
+    arg.words[1] = effect;
+    func_01B0FFF8(&arg);
 
-    a00[0] = D_01B00B80;
-    a00[1] = s0;
-    func_01B0FFF8(a00);
+    arg.words[0] = position;
+    arg.words[1] = D_01B00B98;
+    func_01B0B2C0(&arg);
 
-    a00[0] = s4;
-    a00[1] = D_01B00B98;
-    func_01B0B2C0(a00);
+    effect->position.v.x = origin->v.x;
+    effect->position.v.y = -0.5f;
+    effect->position.v.z = origin->v.z;
+    effect->position.v.w = 1.0f;
 
-    *(float *)(s0 + 0x190) = s2[8];
-    *(float *)(s0 + 0x194) = -0.5f;
-    *(float *)(s0 + 0x198) = s2[10];
-    *(float *)(s0 + 0x19C) = 1.0f;
+    arg.words[0] = scale;
+    arg.words[1] = D_01B00B98;
+    func_01B0B2C0(&arg);
 
-    a00[0] = s3;
-    a00[1] = D_01B00B98;
-    func_01B0B2C0(a00);
-
-    *(float *)(s0 + 0x1C0) = 1.0f;
-    *(float *)(s0 + 0x1C4) = 1.0f;
-    *(float *)(s0 + 0x1C8) = 1.0f;
-    *(volatile float *)(s0 + 0x1CC) = 0.049999997f;
+    effect->scale.v.x = 1.0f;
+    effect->scale.v.y = 1.0f;
+    effect->scale.v.z = 1.0f;
+    effect->scale.v.w = 0.049999997f;
 
     {
-        Msg4998 *p = &a10;
-        *(volatile void **)&p->p4 = D_01B00B98;
-        a10.p8 = s6;
-        a10.pC = s4;
-        *(volatile void **)&p->p10 = D_01B00940;
-        a10.p14 = s3;
-        a10.p0 = s5;
+        P6LinkArg *p = &link;
+        p->ringParent = (P6Node *)D_01B00B98;
+        link.parent = parent;
+        link.n0 = position;
+        p->n1 = (P6RotNode30 *)D_01B00940;
+        link.n2 = scale;
+        link.obj = transform;
         func_01B0CAE0(p);
     }
 
     {
-        void *v0 = func_002B49A0(D_01B007A8, 4, 0);
-        a00[0] = s0 + 0x1D0;
-        a00[1] = D_01B00BB8;
-        a00[2] = s5;
-        a00[3] = v0;
-        func_01B05998(a00);
+        MeshData *mesh = func_002B49A0(D_01B007A8, 4, 0);
+        arg.mesh.draw = &effect->draw;
+        arg.mesh.parent = (P6Node *)D_01B00BB8;
+        arg.mesh.transform = transform;
+        arg.mesh.mesh = mesh;
+        func_01B05998(&arg.mesh);
     }
 
-    *(s32 *)(s0 + 0x18) = 0;
-    s0[0x1F7] = 0x40;
+    effect->state = 0;
+    ((u8 *)&effect->draw.color)[3] = 0x40;
 }

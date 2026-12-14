@@ -1,15 +1,9 @@
-#include "common.h"
+#include "model_node.h"
 
 typedef struct {
     void *task;
-    u8 *work;
+    struct Work4B18 *work;
 } TaskArg4B18;
-
-typedef struct {
-    u8 pad00[0x18];
-    s32 state;
-    u8 pad1C[0x1E4];
-} SubA4B18;
 
 typedef struct {
     u8 pad00[0x18];
@@ -17,28 +11,28 @@ typedef struct {
     u8 pad1C[0x2C4];
 } SubB4B18;
 
-typedef struct {
+typedef struct Work4B18 {
     u8 pad00[0x18];
     u32 state;
     s32 timer;
     s32 count;
     u8 pad24[0x0C];
-    u8 f30[0x150];
-    void *p180;
+    P6Obj150 transform;
+    P6Obj150 *p180;
     void *p184;
     u8 pad188[0x08];
-    u8 f190[0x30];
-    u8 f1C0[0x118];
+    P6Node30 origin;
+    P6Node30 scale;
+    u8 pad1F0[0xE8];
     u32 flags2D8;
     u8 pad2DC[0x14];
     void *p2F0;
     void *p2F4;
     u8 pad2F8[0x08];
-    SubA4B18 a[5];
+    MeshEffect a[5];
     SubB4B18 b[5];
 } Work4B18;
 
-extern void func_01B04998(void *, void *, void *);
 extern void func_01B045A8(void *, void *, void *, void *, s32);
 extern void func_01B0CBD8(void *);
 extern void func_01B0CB30(void *);
@@ -47,6 +41,7 @@ extern void func_01B0B310(void *);
 extern void func_01B0FC98(void *);
 
 void func_01B04B18(TaskArg4B18 *s4) {
+    /* DEBT(PADDING): Reserve the first stack quadword before the teardown messages. */
     u8 pad00[0x10];
     void *m10[1];
     void *m14[1];
@@ -55,7 +50,7 @@ void func_01B04B18(TaskArg4B18 *s4) {
     void *m20[1];
     void *m24[1];
     void *m28[1];
-    Work4B18 *s3 = (Work4B18 *)s4->work;
+    Work4B18 *s3 = s4->work;
     s32 i;
     s32 v;
     (void)pad00;
@@ -78,14 +73,9 @@ loop:
         if (s3->timer > 0) {
             break;
         }
-        {
-            s32 r = s3->count % 5;
-            s32 d;
-            v = r;
-            __asm__("" : "=r"(d) : "0"(r));
-        }
+        v = s3->count % 5;
         if (s3->a[v].state == 20000 && s3->b[v].state == s3->a[v].state) {
-            func_01B04998(&s3->a[v], s3->p180, s3->f190);
+            func_01B04998(&s3->a[v], s3->p180, &s3->origin);
             if (--s3->count != 0) {
                 func_01B045A8(&s3->b[v], s3->p184, s3->p2F0, s3->p2F4, 0);
                 s3->timer = 6;
@@ -105,14 +95,14 @@ loop:
                 for (i = 0; i < 5; i++) {
                     u32 m = v & 20000;
                     s32 st = *(s32 *)p;
-                    p += 0x200;
+                    p += sizeof(MeshEffect);
                     v = m & st;
                 }
             }
             if (v != 0) {
-                u8 *s0 = s3->f30;
-                u8 *s1 = s3->f190;
-                u8 *s2 = s3->f1C0;
+                P6Obj150 *s0 = &s3->transform;
+                P6Node30 *s1 = &s3->origin;
+                P6Node30 *s2 = &s3->scale;
                 m10[0] = s0;
                 func_01B0CBD8(m10);
                 m14[0] = s0;

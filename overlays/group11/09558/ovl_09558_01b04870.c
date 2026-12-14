@@ -1,20 +1,4 @@
-#include "common.h"
-
-typedef struct OvlTask {
-    void *p0;
-    void *work;
-} OvlTask;
-
-typedef struct Ovl9558Sub4 {
-    u8 pad00[0x18];
-    u32 state;          /* 0x18 */
-    int timer;          /* 0x1C */
-    u8 sub20[0x150];    /* 0x20 */
-    u8 sub170[0x30];    /* 0x170 */
-    u8 sub1A0[0x30];    /* 0x1A0 */
-    u8 sub1D0[0x27];    /* 0x1D0 */
-    u8 b1F7;            /* 0x1F7 */
-} Ovl9558Sub4;
+#include "model_node.h"
 
 void func_01B05A18(void *a0);
 void func_01B05B90(void *a0);
@@ -24,28 +8,29 @@ void func_01B0CB30(void *a0);
 void func_01B0CBD8(void *a0);
 void func_01B0FC98(void *a0);
 
-void func_01B04870(OvlTask *task)
+void func_01B04870(MeshTask *task)
 {
+    /* DEBT(PADDING): Keep teardown arguments at their original stack offsets. */
     volatile u32 pad[4];
-    Ovl9558Sub4 *s = task->work;
+    MeshEffect *s = task->work;
 
 top:
     switch (s->state) {
     case 0:
         s->state++;
     case 1:
-        s->b1F7 -= 0x10;
-        if (s->b1F7 != 0) {
+        ((u8 *)&s->draw.color)[3] -= 0x10;
+        if (((u8 *)&s->draw.color)[3] != 0) {
             break;
         }
         s->state = 0x2710;
         goto top;
     case 0x2710:
         {
-            void *p1D0 = s->sub1D0;
-            void *p20 = s->sub20;
-            void *p170 = s->sub170;
-            void *p1A0 = s->sub1A0;
+            void *p1D0 = &s->draw;
+            void *p20 = &s->transform;
+            void *p170 = &s->position;
+            void *p1A0 = &s->scale;
             void *a0 = p1D0;
             void *a1;
             void *a2;
@@ -70,7 +55,7 @@ top:
             func_01B0B408(&a6);
             a7 = p1A0;
             func_01B0B310(&a7);
-            a8 = task->p0;
+            a8 = task->task;
             func_01B0FC98(&a8);
             s->state = 0x4E20;
         }

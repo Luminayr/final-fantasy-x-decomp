@@ -1,69 +1,39 @@
-#include "common.h"
+#include "model_node.h"
 
-typedef struct Node5998 {
-    void *p00;            /* 0x00 */
-    struct Node5998 *p04; /* 0x04 */
-    struct Node5998 *p08; /* 0x08 */
-    struct Node5998 *p0C; /* 0x0C */
-    struct Node5998 *p10; /* 0x10 */
-    struct Node5998 *p14; /* 0x14 */
-    u16 u18;              /* 0x18 */
-    u8 b1A;               /* 0x1A */
-    u8 b1B;               /* 0x1B */
-    u32 w1C;              /* 0x1C */
-    u32 w20;              /* 0x20 */
-    u32 w24;              /* 0x24 */
-} Node5998;
-
-typedef struct {
-    Node5998 *node;
-    Node5998 *parent;
-    u32 w08;
-    u32 w0C;
-} Arg5998;
-
-void func_01B05998(Arg5998 *arg)
+void func_01B05998(MeshInit *arg)
 {
-    Node5998 *node = arg->node;
-    Node5998 *parent = arg->parent;
-
-    node->b1A = 0xFF;
-    node->p10 = node;
-    node->p0C = node;
-    node->p14 = parent;
-    node->b1B = 0;
-    if (parent != 0) {
-        node->p04 = parent;
-        node->p08 = parent->p10;
-        if (parent->p10 == parent) {
-            parent->p0C = node;
-        } else {
-            parent->p10->p04 = node;
-        }
-        parent->p10 = node;
-        parent->u18++;
-    }
+    MeshDraw *draw = arg->draw;
+    P6Node *parent = arg->parent;
+    attachDrawNode(&draw->node, parent);
     {
-        Node5998 *n = arg->node;
+        /* DEBT(ORDER): Preserve the table, color and transform store order. */
+        volatile MeshDraw *n = arg->draw;
+        volatile MeshDraw *ordered = draw;
         u32 col;
-        u32 w08;
+        P6Obj150 *transform;
         u8 *vt;
-        u32 w0C;
+        MeshData *mesh;
         col = 0x80800000;
+        /* DEBT(ORDER): Reload the draw node before completing its color constant. */
         __asm__("" : "+r"(col) : "r"(n));
-        w08 = arg->w08;
-        __asm__("" : "+r"(arg) : "r"(w08), "r"(col));
+        transform = ((volatile MeshInit *)arg)->transform;
+        /* DEBT(ORDER): Fetch the transform before forming the table address. */
+        __asm__("" : "+r"(arg) : "r"(transform), "r"(col));
         vt = (u8 *)0x01B00000;
-        w0C = arg->w0C;
-        __asm__("" : "+r"(vt) : "r"(w0C));
+        mesh = arg->mesh;
+        /* DEBT(ORDER): Split the overlay table address around the mesh load. */
+        __asm__("" : "+r"(vt) : "r"(mesh));
         vt += 0x3650;
+        /* DEBT(ORDER): Complete the table address before the color low half. */
         __asm__("" : "+r"(col) : "r"(vt));
         col |= 0x8080;
+        /* DEBT(ORDER): Keep the color live across the table store. */
         __asm__("" : "+r"(vt) : "r"(col));
-        *(void * volatile *)&n->p00 = vt;
-        *(volatile u32 *)&node->w24 = col;
-        *(volatile u32 *)&node->w1C = w08;
-        __asm__("" : "+r"(w0C) : "m"(node->w1C));
-        node->w20 = w0C;
+        n->node.vt = (P6NodeVt *)vt;
+        ordered->color = col;
+        ordered->transform = transform;
+        /* DEBT(ORDER): Store the transform before the mesh pointer. */
+        __asm__("" : "+r"(mesh) : "m"(draw->transform));
+        draw->mesh = mesh;
     }
 }
