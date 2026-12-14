@@ -4062,7 +4062,7 @@ void func_001577A8(void *a, void *b, int line);
 
 void func_00171530(void *a, int b, void (*fn)(void), void *arg);
 
-void func_002FC768(int a);
+s32 func_002FC768(s32 fd);
 
 int func_002FC8E8(int a, int b, int c);
 
