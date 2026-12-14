@@ -220,7 +220,7 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, ScriptCtx *ctx)
         *(u_long128 *)(u32)&buf->proj[3] = ((u_long128 *)D_006A3A70)[3];
         buf->out[0].w = 0.0f;
         buf->out[1].w = 0.0f;
-        VU0_TAIL_SETUP(buf, base->m10, mng->m60);
+        VU0_TAIL_SETUP(buf, base->m10, mng->pose.scale);
     }
 
     if (D_006A3BC4 != 0) {
@@ -625,8 +625,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
     func_002DD128(wk.m1);
     wk.ctx.p28 = D_006A3A70;
     wk.ctx.p20 = D_006A3A70;
-    wk.sx = ev->f28 * mng->m60[0];
-    wk.sy = ev->f2C * mng->m60[1];
+    wk.sx = ev->f28 * mng->pose.scale[0];
+    wk.sy = ev->f2C * mng->pose.scale[1];
     dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
     wk.ctx.v30[0] = wk.ctx.v30[2] = wk.ctx.v30[3] = 0.0f;
     wk.ctx.v30[1] = -w->f1E0;
@@ -694,8 +694,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, ScriptCtx *ctx)
         shape = (u8 *)anm + anm->ent[((time + seed) / div) % frames].ofs;
         VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
         r = 1.0f - r * ev->f14;
-        VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->m60[0] * r);
-        VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->m60[1] * r);
+        VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0] * r);
+        VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1] * r);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         *(u_long128 *)wk.ctx.v00 = *(u_long128 *)&wk.m1[3];
         if (ev->b62 != 0) {

@@ -504,7 +504,7 @@ void func_00286630(ScriptWork *base, Ev6630 *msg, ScriptCtx *ctx) {
     req.x34 = col;
     req.x18 = D_006A3BCC_6630;
     req.x1C = D_006A3924->res[msg->idx].shape;
-    req.x20 = s0->f0 * mgr->m60[0];
+    req.x20 = s0->f0 * mgr->pose.scale[0];
     req.x24 = msg->b15;
     req.x44 = base->pts;
     if (msg->b14 >= 4 && s0->u.p8 != 0) {

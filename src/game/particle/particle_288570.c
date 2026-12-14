@@ -331,8 +331,8 @@ void func_002889F0(ScriptWork *base, Ev2889F0 *ev, ScriptCtx *ctx)
     wk.draw.x0E = 0;
     shape = (u8 *)anm + ent->ofs;
     func_002DD0C0(wk.m0, base->m10);
-    VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->m60[0]);
-    VU0_KE_SCALE_XYZ(&wk.m0[1], &wk.m0[1], mng->m60[1]);
+    VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->pose.scale[0]);
+    VU0_KE_SCALE_XYZ(&wk.m0[1], &wk.m0[1], mng->pose.scale[1]);
     t = 1.0f;
     func_002DD128(wk.m1);
     step = ev->f1C;
@@ -535,8 +535,8 @@ void func_00289160(ScriptWork *base, Ev289160 *ev, ScriptCtx *ctx)
     wk.draw.x1C = 0;
     shape = (u8 *)anm + ent->ofs;
     func_002DD0C0(wk.m0, base->m10);
-    VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->m60[0]);
-    VU0_KE_SCALE_XYZ(&wk.m0[1], &wk.m0[1], mng->m60[1]);
+    VU0_KE_SCALE_XYZ(&wk.m0[0], &wk.m0[0], mng->pose.scale[0]);
+    VU0_KE_SCALE_XYZ(&wk.m0[1], &wk.m0[1], mng->pose.scale[1]);
     func_002DD128(wk.m1);
     t = ev->fC;
     step = ev->f1C;

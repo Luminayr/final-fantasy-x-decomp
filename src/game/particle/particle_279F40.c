@@ -270,9 +270,9 @@ void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input
     frame->matrix[3][0] = (float) position[0];
     frame->matrix[3][1] = (float) position[1];
     frame->matrix[3][2] = (float) position[2];
-    func_002DD068(world, matrix, manager->m60[0]);
-    func_002DD068(frame->world[1], frame->matrix[1], manager->m60[1]);
-    func_002DD068(frame->world[2], frame->matrix[2], manager->m60[2]);
+    func_002DD068(world, matrix, manager->pose.scale[0]);
+    func_002DD068(frame->world[1], frame->matrix[1], manager->pose.scale[1]);
+    func_002DD068(frame->world[2], frame->matrix[2], manager->pose.scale[2]);
     func_002DCE08(frame->world[3], D_006A39B0, frame->matrix[3]);
     func_002DCE38(world, D_006A3A70, world);
 }

@@ -213,14 +213,14 @@ void _pppAllFreePObject(Slot80 *s)
     ScriptWork *o;
     ScriptWork *next;
 
-    for (o = s->objs; o != 0; o = next) {
+    for (o = s->list; o != 0; o = next) {
         next = o->next;
         pppDeletePObject(o);
     }
-    s->objs = 0;
-    if (s->buf != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->buf);
-        s->buf = 0;
+    s->list = 0;
+    if (s->p3C != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, s->p3C);
+        s->p3C = 0;
     }
     D_006A3BC8 = 0;
 }
@@ -235,19 +235,19 @@ void pppSetMatrix(void *arg)
     float yPos;
 
     pppGetRotMatrixXYZ(matrix, slot->pose.angles);
-    VU0_QMTC2_NI(9, slot->pose.scale.x);
+    VU0_QMTC2_NI(9, slot->pose.scale[0]);
     VU0_LQC2(10, 0, matrix);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, matrix);
 
     y = &matrix->basis[1];
-    VU0_QMTC2_NI(9, slot->pose.scale.y);
+    VU0_QMTC2_NI(9, slot->pose.scale[1]);
     VU0_LQC2(10, 0, y);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, y);
 
     z = &matrix->basis[2];
-    VU0_QMTC2_NI(9, slot->pose.scale.z);
+    VU0_QMTC2_NI(9, slot->pose.scale[2]);
     VU0_LQC2(10, 0, z);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, z);
@@ -260,11 +260,34 @@ void pppSetMatrix(void *arg)
     matrix->z = outer;
 }
 
+/* PDT fixups replace indices and byte offsets in place. The final node
+ * is a sentinel and never enters the live definition chain. */
+typedef struct PppPdt {
+    s32 duration;
+    u8 flags;
+    u8 pad5[3];
+    u32 callbackOffset;
+    u32 classOffset;
+    T6_PrDef first;
+} PppPdt;
+
+typedef union PdtCallback {
+    s32 count;
+    u32 index;
+    T6_PrOps *ops;
+} PdtCallback;
+
+typedef union PdtClass {
+    s32 count;
+    u32 offset;
+    T6_PrDef *def;
+} PdtClass;
+
 void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
 {
     register u8 *base __asm__("$4"); /* DEBT(REG): retain PDT base in a0 while advancing the header cursor */
-    u32 *p34;
-    u32 *p38;
+    u32 *callbackWords;
+    u32 *classWords;
     s32 cnt;
     T6_PrDef *node;
     T6_PrCls *slot;
@@ -283,13 +306,13 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
     pdt++;
     {
         register u32 off __asm__("$2") = *pdt++; /* DEBT(REG): use v0 for the first table offset */
-        p34 = (u32 *)(base + off);
+        callbackWords = (u32 *)(base + off);
     }
-    p38 = (u32 *)(base + *pdt++);
-    mng->callbackCount = *p34++;
-    mng->callbacks = (T6_PrOps **)p34;
-    cnt = *p38++;
-    mng->p38 = p38;
+    classWords = (u32 *)(base + *pdt++);
+    mng->callbackCount = *callbackWords++;
+    mng->callbacks = (T6_PrOps **)callbackWords;
+    cnt = *classWords++;
+    mng->definitions = (T6_PrDef **)classWords;
     mng->count = cnt;
     if (cnt != 0) {
         void *mem = pppMemAlloc(D_006A3924, D_006A3924->sub, cnt * sizeof(T6_PrCls));
@@ -331,29 +354,14 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
     }
 }
 
-typedef struct PppPdtItem {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-} PppPdtItem;
-
-typedef struct PppPdtNode {
-    struct PppPdtNode *next;
-    u8 pad04[0x22];
-    s16 count;
-    PppPdtItem items[1];
-} PppPdtNode;
-
-void _pppInitPdt(void *arg0, void *arg1)
+void _pppInitPdt(PppPdt *pdt, T6_PrOps *ops)
 {
-    s32 base = (s32)arg0;
-    s32 tbl = (s32)arg1;
-    PppPdtNode *node = (PppPdtNode *)(base + 0x10);
-    s32 *p1 = (s32 *)(base + *(s32 *)(base + 0x08));
-    s32 *p2 = (s32 *)(base + *(s32 *)(base + 0x0C));
-    s32 n1 = *p1++;
-    s32 n2 = *p2++;
+    u8 *base = (u8 *)pdt;
+    T6_PrDef *node = &pdt->first;
+    PdtCallback *callbacks = (PdtCallback *)(base + pdt->callbackOffset);
+    PdtClass *classes = (PdtClass *)(base + pdt->classOffset);
+    s32 callbackCount = (callbacks++)->count;
+    s32 classCount = (classes++)->count;
     s32 i, j;
 
     if (node->next == 0) {
@@ -361,13 +369,13 @@ void _pppInitPdt(void *arg0, void *arg1)
     }
 
     for (;;) {
-        PppPdtNode *next;
-        node->next = (PppPdtNode *)(base + (s32)node->next);
-        for (i = 0; i < node->count; i++) {
-            PppPdtItem *item = &node->items[i];
-            item->w08 = base + item->w08;
-            item->w00 = item->w00 * sizeof(T6_PrOps) + tbl;
-            item->w0C = base + item->w0C;
+        T6_PrDef *next;
+        node->next = (T6_PrDef *)(base + (u32)node->next);
+        for (i = 0; i < node->n; i++) {
+            T6_PrEnt *item = &node->ent[i];
+            item->init = base + (u32)item->init;
+            item->ops = &ops[(u32)item->ops];
+            item->slot = (s32 *)(base + (u32)item->slot);
         }
         next = node->next;
         if (next->next == 0) {
@@ -377,11 +385,11 @@ void _pppInitPdt(void *arg0, void *arg1)
     }
     node->next = 0;
 
-    for (j = 0; j < n1; j++) {
-        p1[j] = p1[j] * sizeof(T6_PrOps) + tbl;
+    for (j = 0; j < callbackCount; j++) {
+        callbacks[j].ops = &ops[callbacks[j].index];
     }
-    for (j = 0; j < n2; j++) {
-        p2[j] = p2[j] + base;
+    for (j = 0; j < classCount; j++) {
+        classes[j].def = (T6_PrDef *)(classes[j].offset + (u32)base);
     }
 }
 
@@ -409,8 +417,6 @@ typedef struct PppDataHdr {
     s32 *p2;
     PppDataSub3 *p3;
 } PppDataHdr;
-
-void _pppInitPdt(void *arg0, void *arg1);
 
 void _pppInitData(void *arg0, void *arg1)
 {

@@ -2738,8 +2738,8 @@ void func_002839F8(char *base, u8 *ev, ScriptCtx *ctx)
     u64 a6;
     float inv = 1.0f / 4096.0f;
 
-    sc[0] = ((float *)ppvMng->m60)[0];
-    sc[1] = ((float *)ppvMng->m60)[1] * (13.0f / 12.0f);
+    sc[0] = ppvMng->pose.scale[0];
+    sc[1] = ppvMng->pose.scale[1] * (13.0f / 12.0f);
     switch (ev[0x58]) {
     case 0:
         a5 = 0x48;

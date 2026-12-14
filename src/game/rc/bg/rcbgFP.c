@@ -148,20 +148,20 @@ int func_0019A9F8(S2Ent *e, int n) {
 W3Obj *func_0019AB50(int id, int i, int j)
 {
     Slot80 *s;
-    V2Mdl *m;
-    V2MdlHdr *h;
-    V2MdlEnt *e;
+    ScriptWork *m;
+    T6_PrDef *h;
+    T6_PrEnt *e;
     u8 *r = 0;
 
     pppFpGetMngPtr(id, &s, 0);
     if (s != 0) {
-        m = s->objs;
-        if (m != 0 && m->hdr != 0) {
-            h = *m->hdr;
+        m = s->list;
+        if (m != 0 && m->cls != 0) {
+            h = m->cls->def;
             if (h != 0) {
                 e = &h->ent[i];
                 if (e != 0) {
-                    r = (u8 *)m + (e->offs[j] + 0xA0);
+                    r = (u8 *)m->data + e->slot[j];
                 }
             }
         }
@@ -172,26 +172,26 @@ W3Obj *func_0019AB50(int id, int i, int j)
 W3Obj *rcbgFpGetWork2(int id, int n, int i, int j)
 {
     Slot80 *s;
-    V2Mdl *m;
-    V2MdlHdr *h;
-    V2MdlEnt *e;
+    ScriptWork *m;
+    T6_PrDef *h;
+    T6_PrEnt *e;
     int k;
     u8 *r = 0;
 
     pppFpGetMngPtr(id, &s, 0);
     if (s != 0) {
-        m = s->objs;
+        m = s->list;
         for (k = 0; k < n; k++) {
             if (m != 0) {
-                m = *(V2Mdl **)m;
+                m = m->next;
             }
         }
-        if (m != 0 && m->hdr != 0) {
-            h = *m->hdr;
+        if (m != 0 && m->cls != 0) {
+            h = m->cls->def;
             if (h != 0) {
                 e = &h->ent[i];
                 if (e != 0) {
-                    r = (u8 *)m + (e->offs[j] + 0xA0);
+                    r = (u8 *)m->data + e->slot[j];
                 }
             }
         }

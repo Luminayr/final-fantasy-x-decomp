@@ -733,9 +733,9 @@ void func_0027D888(ScriptWork *o, ParticleTransformKey *k, ScriptCtx *ctx)
         break;
     case 2:
         func_002DCE38(m, cam, m);
-        m[3][0] += k->local.translation.x * mng->m60[0];
-        m[3][1] += k->local.translation.y * mng->m60[1];
-        m[3][2] += k->local.translation.z * mng->m60[2];
+        m[3][0] += k->local.translation.x * mng->pose.scale[0];
+        m[3][1] += k->local.translation.y * mng->pose.scale[1];
+        m[3][2] += k->local.translation.z * mng->pose.scale[2];
         func_002DCE38(m, D_006A3970, m);
         break;
     }

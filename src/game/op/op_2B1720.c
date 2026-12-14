@@ -193,7 +193,7 @@ found:
     _op_cur_heap = &D_006F2CB0;
     D_006EA8B0[i] = (void *)key;
     o->slot = &D_006EACB0[i];
-    _pppStartPart((struct PppMngFull *)&D_006EACB0[i], 0x1000, (u32 *)((*(int **)((u8 *)o->cfg.p + 0x10))[o->subIdx]), 1);
+    _pppStartPart(&D_006EACB0[i], 0x1000, (u32 *)((*(int **)((u8 *)o->cfg.p + 0x10))[o->subIdx]), 1);
 }
 
 int op_part_run(V6HeapOwner *o)

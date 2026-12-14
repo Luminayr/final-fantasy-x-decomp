@@ -135,15 +135,15 @@ void pppSetFpPdt(Ent50Tbl *pdt)
         Ent50 *src = &D_006E7BFC->ents[i];
         Slot50 *s50 = &D_006E7C00[i];
 
-        dst->objs = 0;
-        dst->buf = 0;
+        dst->list = 0;
+        dst->p3C = 0;
         /* The EE copies each aligned vector as one quadword. */
         *(u_long128 *)&dst->pose.position = *(u_long128 *)&src->pose.position;
         dst->bounds[0] = src->bounds[0];
         *(u_long128 *)&dst->pose.angles = *(u_long128 *)&src->pose.angles;
         dst->bounds[1] = src->bounds[1];
         *(u_long128 *)&dst->pose.scale = *(u_long128 *)&src->pose.scale;
-        dst->f0 = src->f30;
+        dst->status = src->f30;
         dst->bounds[2] = src->bounds[2];
         s50->flags = 0;
         s50->target = 0;
@@ -281,7 +281,7 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
         pppGetRotMatrixXYZ(D_006A3930, slot->pose.angles);
         break;
     }
-    f0 = slot->pose.scale.x;
+    f0 = slot->pose.scale[0];
     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
     m = D_006A3930;
     MIPS_MFC1(v3, f0);
@@ -290,7 +290,7 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, m);
 
-    f0 = slot->pose.scale.y;
+    f0 = slot->pose.scale[1];
     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
     p1 = &m->basis[1];
     MIPS_MFC1(v4, f0);
@@ -299,7 +299,7 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
     VU0_SQC2(10, 0, p1);
 
-    f0 = slot->pose.scale.z;
+    f0 = slot->pose.scale[2];
     p2 = &m->basis[2];
     MIPS_MFC1(v3, f0);
     VU0_QMTC2_NI(9, v3);
@@ -413,7 +413,7 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
             VU0_OP("vaddq.x $vf10, $vf0, Q");
             VU0_SQC2(10, 0, out);
             v = tmp[0];
-            s80->pose.scale.x = v;
+            s80->pose.scale[0] = v;
 
             r1 = gm + 0x10;
             VU0_LQC2(10, 0, r1);
@@ -426,7 +426,7 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
             VU0_OP("vaddq.x $vf10, $vf0, Q");
             VU0_SQC2(10, 0, out);
             gm += 0x20;
-            s80->pose.scale.y = v;
+            s80->pose.scale[1] = v;
             VU0_LQC2(10, 0, gm);
             VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
             VU0_OP("vmove.xyz $vf9, $vf10");
@@ -436,7 +436,7 @@ void func_00269050(Slot80 *s80, Slot50 *s50, Ent50 *ent)
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf10, $vf0, Q");
             VU0_SQC2(10, 0, out);
-            s80->pose.scale.z = v;
+            s80->pose.scale[2] = v;
         } else {
             u8 *gm = (u8 *)D_006A3930;
             func_002DCE38(gm, s50->mtx, gm);
@@ -534,7 +534,7 @@ void pppFpLoop(void)
         if (s50->flags & 0x10) {
             continue;
         }
-        if (s80->f0 == -0x1000) {
+        if (s80->status == -0x1000) {
             continue;
         }
         ent = &D_006E7BFC->ents[i];
@@ -543,7 +543,7 @@ void pppFpLoop(void)
                 continue;
             }
         }
-        if (s80->f0 < 0) {
+        if (s80->status < 0) {
         run_part:
             func_00269050(s80, s50, ent);
             func_00173730(col);
@@ -560,28 +560,28 @@ void pppFpLoop(void)
                 col[3] = 1.0f;
             }
             func_002DD068(col, col, 4096.0f);
-            s80->color[0] = (s16)col[0];
-            s80->color[1] = (s16)col[1];
-            s80->color[2] = (s16)col[2];
-            s80->color[3] = (s16)col[3];
+            s80->scale[0] = (s16)col[0];
+            s80->scale[1] = (s16)col[1];
+            s80->scale[2] = (s16)col[2];
+            s80->scale[3] = (s16)col[3];
             D_006A3924 = (HeapMgr *)&D_006E7BD0;
             if (_pppRunPartFp(s80, 0x30) != 0) {
                 D_006A3924 = (HeapMgr *)&D_006E7BD0;
                 _pppAllFreePObject(s80);
-                s80->f0 = -0x1000;
+                s80->status = -0x1000;
             }
         } else {
-            s32 t = s80->f0 - 1;
-            s80->f0 = t;
+            s32 t = s80->status - 1;
+            s80->status = t;
             if (t < 0) {
-                s32 is_2 = (s80->f1D == 2);
+                s32 is_2 = (s80->b1D == 2);
                 D_006A3924 = (HeapMgr *)&D_006E7BD0;
                 _pppAllFreePObject(s80);
                 D_006A3924 = (HeapMgr *)&D_006E7BD0;
                 ent = &D_006E7BFC->ents[i];
-                _pppStartPart((void *)s80, 0x1000, D_006E7BFC->parts[ent->partIndex], 1);
+                _pppStartPart(s80, 0x1000, D_006E7BFC->parts[ent->partIndex], 1);
                 if (is_2) {
-                    s80->f1D = 1;
+                    s80->b1D = 1;
                 }
                 goto run_part;
             }
@@ -654,8 +654,8 @@ void pppFpIDon(int arg)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                s->f0 = 0;
-                s->f1D = 0;
+                s->status = 0;
+                s->b1D = 0;
             }
             e++;
             s++;
@@ -676,7 +676,7 @@ void pppFpIDoff(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                s->f1D = 1;
+                s->b1D = 1;
             }
             e++;
             s++;
@@ -700,7 +700,7 @@ void func_00269978(u16 id)
             if (e->f44 == id) {
                 D_006A3924 = &_fp_heap;
                 _pppAllFreePObject(s);
-                s->f0 = -0x1000;
+                s->status = -0x1000;
             }
             e++;
             s++;
@@ -765,8 +765,8 @@ void func_00269B08(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                s->f0 = 0;
-                s->f1D = 2;
+                s->status = 0;
+                s->b1D = 2;
             }
             e++;
             s++;
@@ -783,10 +783,10 @@ int func_00269B78(Slot80 *s)
 {
     int r;
 
-    if (s->f0 == -0x1000) {
+    if (s->status == -0x1000) {
         r = 0;
     } else {
-        if (s->f1D != 0) {
+        if (s->b1D != 0) {
             r = 2;
         } else {
             r = 1;
@@ -951,7 +951,7 @@ void func_00269EC0(void)
             if (e->f44 != 0) {
                 D_006A3924 = &_fp_heap;
                 _pppAllFreePObject(s);
-                s->f0 = -0x1000;
+                s->status = -0x1000;
             }
             e++;
             s++;
@@ -1218,8 +1218,8 @@ void func_0026A6B8(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f46 == id) {
-                s->f0 = 0;
-                s->f1D = 0;
+                s->status = 0;
+                s->b1D = 0;
             }
             e++;
             s++;
@@ -1240,7 +1240,7 @@ void func_0026A710(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f46 == id) {
-                s->f1D = 1;
+                s->b1D = 1;
             }
             e++;
             s++;
@@ -1264,7 +1264,7 @@ void func_0026A770(u16 id)
             if (e->f46 == id) {
                 D_006A3924 = &_fp_heap;
                 _pppAllFreePObject(s);
-                s->f0 = -0x1000;
+                s->status = -0x1000;
             }
             e++;
             s++;
@@ -1331,7 +1331,7 @@ void func_0026A900(u16 id)
         s = D_006E3BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                s->f8 = 0;
+                s->w8 = 0;
             }
             e++;
             s++;
@@ -1348,7 +1348,7 @@ void func_0026A958(void)
         n = D_006E7BFC->count;
         s = D_006E3BD0;
         while (--n != -1) {
-            s->f0 = 0;
+            s->status = 0;
             s++;
         }
     }

@@ -103,63 +103,6 @@ void func_002992B8(Chr *key, u16 v);
 typedef ChrSub T6_MenuEnt;
 extern char D_005739D0[]; /* "addMenuPrim error!!!  menu->mprimn >= MAXMENUPRIM\n" */
 
-/* ---- func_002671C0 ---- */
-/* Each class definition ends in n property descriptors. Each live object
- * stores its current event pointers at the byte offset specified by ofs. */
-typedef struct T6_PrCls T6_PrCls;
-typedef struct T6_PrDef T6_PrDef;
-typedef struct T6_PrEnt T6_PrEnt;
-typedef void (*PropertyFrameCb)(ScriptWork *object, void *event, T6_PrEnt *property);
-typedef void (*PropertyObjectCb)(ScriptWork *object, T6_PrEnt *property);
-
-typedef struct PppMngFull T6_ColMgr;
-typedef void (*PropertyManagerCb)(T6_ColMgr *manager);
-
-typedef struct T6_PrOps {
-    u8 pad0[4];
-    void (*fn4)(T6_PrCls *cls, T6_PrDef *def, T6_PrEnt *property, int index);
-    PropertyFrameCb fn8;
-    PropertyFrameCb fnC;
-    PropertyManagerCb onStart;
-    PropertyManagerCb beforeStep;
-    PropertyManagerCb afterStep;
-    PropertyObjectCb f1C;
-    PropertyObjectCb f20;
-    PropertyObjectCb f24;
-} T6_PrOps;
-
-struct T6_PrEnt {
-    T6_PrOps *ops;
-    u16 eventSize;
-    u8 pad6[2];
-    u8 *init;
-    u8 padC[4];
-};
-
-struct T6_PrDef {
-    T6_PrDef *next;
-    u8 pad4[8];
-    s32 flag : 1;
-    s32 startTime;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 ofs;
-    s16 prio;
-    s16 n;
-    T6_PrEnt ent[1];
-};
-
-/* Objects of a class are contiguous in the manager list. */
-struct T6_PrCls {
-    T6_PrDef *def;
-    ScriptWork *first;
-    int w8;
-    u16 count;
-    u8 callbackIndex;
-    u8 padF;
-};
-
 /* ---- pppFpSaveStat ---- */
 int func_00269BA8(u16 id);
 
@@ -267,31 +210,6 @@ typedef struct T6_RKey { u8 pad0[0xD]; u8 bD; u8 bE; u8 bF; } T6_RKey; /* DEBT(N
 float func_002700A8(u8 range);
 s8 func_00270080(s8 a, float s);
 
-/* ---- func_002851D8 ---- */
-/* DEBT(NAME): object at ppvMng; table at 0x3C, block at 0x60 handed to func_002DD0B0, colour scale (4.12 fixed) at 0x70 */
-struct PppMngFull {
-    s32 status;
-    s32 duration;
-    s32 w8;
-    s32 previousTime;
-    s32 step;
-    s32 callbackCount;
-    s32 count;                 /* classes in p3C */
-    u8 b1C;
-    u8 b1D;
-    u16 h1E;
-    float bounds[3];
-    T6_PrDef *p2C;
-    ScriptWork *list;
-    T6_PrOps **callbacks;
-    u32 *p38;
-    T6_PrCls *p3C;
-    u8 pad40[0x20];
-    float m60[4];
-    u16 scale[4];
-    int w78;
-    u8 pad7C[4];
-};
 void func_00267070(T6_ColMgr *grp);
 void func_002670E0(T6_ColMgr *grp);
 void func_00267150(T6_ColMgr *grp);

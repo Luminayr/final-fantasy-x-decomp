@@ -133,9 +133,9 @@ void func_0026D0B8(U4Xform *o)
 {
     T6_ColMgr *mgr = ppvMng;
 
-    func_002DD068(o->m[0], o->axis[0], mgr->m60[0]);
-    func_002DD068(o->m[1], o->axis[1], mgr->m60[1]);
-    func_002DD068(o->m[2], o->axis[2], mgr->m60[2]);
+    func_002DD068(o->m[0], o->axis[0], mgr->pose.scale[0]);
+    func_002DD068(o->m[1], o->axis[1], mgr->pose.scale[1]);
+    func_002DD068(o->m[2], o->axis[2], mgr->pose.scale[2]);
     func_002DCE08(o->m[3], D_006A39B0, o->axis[3]);
     func_002DCE38(o->m, D_006A3A70, o->m);
 }
@@ -146,10 +146,10 @@ void func_0026D148(U4Xform *o)
 {
     T6_ColMgr *mgr = ppvMng;
 
-    func_002DD068(o->m[0], o->axis[0], mgr->m60[0]);
-    func_002DD068(o->m[1], o->axis[1], mgr->m60[1]);
-    func_002DD068(o->m[2], o->axis[2], mgr->m60[2]);
-    func_002DD050(o->m[3], o->axis[3], mgr->m60);
+    func_002DD068(o->m[0], o->axis[0], mgr->pose.scale[0]);
+    func_002DD068(o->m[1], o->axis[1], mgr->pose.scale[1]);
+    func_002DD068(o->m[2], o->axis[2], mgr->pose.scale[2]);
+    func_002DD050(o->m[3], o->axis[3], mgr->pose.scale);
     o->m[3][0] += ((T6_LtCam *)D_006A39B0)->x;
     o->m[3][1] += ((T6_LtCam *)D_006A39B0)->y;
     o->m[3][2] += ((T6_LtCam *)D_006A39B0)->z;
@@ -193,9 +193,9 @@ void func_0026D310(ScriptTransformWork *work)
     T6_ColMgr *manager = ppvMng;
     u_long128 *output = work->output;
 
-    func_002DD068(output, &work->input[0], manager->m60[0]);
-    func_002DD068(&work->output[1], &work->input[1], manager->m60[1]);
-    func_002DD068(&work->output[2], &work->input[2], manager->m60[2]);
+    func_002DD068(output, &work->input[0], manager->pose.scale[0]);
+    func_002DD068(&work->output[1], &work->input[1], manager->pose.scale[1]);
+    func_002DD068(&work->output[2], &work->input[2], manager->pose.scale[2]);
     work->output[3] = work->input[3];
     func_002DCE38(output, D_006A3AF0, output);
     func_002DCE08(&work->output[3], D_006A3AB0, &work->input[3]);

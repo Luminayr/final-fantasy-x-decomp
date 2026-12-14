@@ -86,7 +86,7 @@ void func_0028B658(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     req.col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
     req.tbl = D_006A3A70;
     req.fC = msg->fC;
-    req.sub = mgr->m60;
+    req.sub = mgr->pose.scale;
     req.self = SLOT_WORK(void, base, ctx, 0);
     func_0027FD60(&req, 0);
 }
@@ -129,7 +129,7 @@ void func_0028B808(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     req.fC = msg->fC;
     req.f10 = msg->h14;
     req.tbl = D_006A3A70;
-    req.sub = mgr->m60;
+    req.sub = mgr->pose.scale;
     req.self = SLOT_WORK(void, base, ctx, 0);
     func_0027F960(&req, 0);
 }
@@ -173,7 +173,7 @@ void func_0028B9B8(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     req.h12 = msg->h12;
     req.fC = msg->fC;
     req.tbl = D_006A3A70;
-    req.sub = mgr->m60;
+    req.sub = mgr->pose.scale;
     req.self = SLOT_WORK(void, base, ctx, 0);
     func_0027FF18(&req, 0);
 }
@@ -216,7 +216,7 @@ void func_0028BB48(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     req.tbl = D_006A3A70;
     req.h10 = msg->h10;
     req.h12 = msg->h12;
-    req.sub = mgr->m60;
+    req.sub = mgr->pose.scale;
     req.self = SLOT_WORK(void, base, ctx, 0);
     func_00280180(&req, 0);
 }
@@ -467,7 +467,7 @@ void func_0028C230(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     w->col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
     w->col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
     w->col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    func_002DD0B0(w->m10, mgr->m60);
+    func_002DD0B0(w->m10, mgr->pose.scale);
 }
 
 void func_0028C310(void *p) {
@@ -507,7 +507,7 @@ void func_0028C3D0(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     w->col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
     w->col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
     w->col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    func_002DD0B0(w->m30, mgr->m60);
+    func_002DD0B0(w->m30, mgr->pose.scale);
 }
 
 void func_0028C4C0(void *p) {
@@ -550,7 +550,7 @@ void func_0028C590(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     w->col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
     w->col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
     w->col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    func_002DD0B0(w->m10, mgr->m60);
+    func_002DD0B0(w->m10, mgr->pose.scale);
 }
 
 void func_0028C690(void *p)
@@ -594,7 +594,7 @@ void func_0028C770(ScriptWork *base, T6_ColMsg *msg, ScriptCtx *ctx)
     w->col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
     w->col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
     w->col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    func_002DD0B0(w->m10, mgr->m60);
+    func_002DD0B0(w->m10, mgr->pose.scale);
 }
 
 void func_0028C868(void *p)

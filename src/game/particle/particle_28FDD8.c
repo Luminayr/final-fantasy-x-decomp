@@ -210,8 +210,8 @@ void func_0028FEB8(ScriptWork *base, Ev28FEB8 *ev, ScriptCtx *ctx)
     }
     for (;;) {
         VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
-        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->m60[0]);
-        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->m60[1]);
+        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0]);
+        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1]);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
         wk.draw.x14 = D_006A3BCC;
@@ -468,7 +468,7 @@ void func_002908D0(ScriptWork *base, Ev2908D0 *ev, ScriptCtx *ctx)
         *(u_long128 *)(u32)&buf->proj[3] = ((u_long128 *)D_006A3A70)[3];
         buf->out[0].w = 0.0f;
         buf->out[1].w = 0.0f;
-        VU0_TAIL_SETUP(buf, base->m10, mng->m60);
+        VU0_TAIL_SETUP(buf, base->m10, mng->pose.scale);
     }
 
     if (ev->id == 0xFFFF) {

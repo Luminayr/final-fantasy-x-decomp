@@ -31,9 +31,9 @@ void func_0028D7D0(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     T6_ColMgr *mgr = ppvMng;
     void *dst = SLOT_WORK(void, base, ctx, 1);
 
-    func_002DD068(base->b[0], base->a[0], mgr->m60[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->m60[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->m60[2]);
+    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
+    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
+    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
     func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
     func_002DD0C0(dst, base->b);
     func_002DCE38(base->b, D_006A3A70, base->b);
@@ -78,9 +78,9 @@ void func_0028D990(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     T6_ColMgr *mgr = ppvMng;
 
     func_002DCE38(SLOT_WORK(void, base, ctx, 1), D_006A39B0, SLOT_WORK(void, base, ctx, 0));
-    func_002DD068(base->b[0], base->a[0], mgr->m60[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->m60[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->m60[2]);
+    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
+    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
+    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
     func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
@@ -91,13 +91,13 @@ void func_0028DA50(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
     T6_Row *dst = SLOT_WORK(T6_Row, base, ctx, 1);
     T6_Row *src = SLOT_WORK(T6_Row, base, ctx, 0);
 
-    func_002DD068(dst[0], src[0], mgr->m60[0]);
-    func_002DD068(dst[1], src[1], mgr->m60[1]);
-    func_002DD068(dst[2], src[2], mgr->m60[2]);
+    func_002DD068(dst[0], src[0], mgr->pose.scale[0]);
+    func_002DD068(dst[1], src[1], mgr->pose.scale[1]);
+    func_002DD068(dst[2], src[2], mgr->pose.scale[2]);
     func_002DCE08(dst[3], D_006A39B0, src[3]);
-    func_002DD068(base->b[0], base->a[0], mgr->m60[0]);
-    func_002DD068(base->b[1], base->a[1], mgr->m60[1]);
-    func_002DD068(base->b[2], base->a[2], mgr->m60[2]);
+    func_002DD068(base->b[0], base->a[0], mgr->pose.scale[0]);
+    func_002DD068(base->b[1], base->a[1], mgr->pose.scale[1]);
+    func_002DD068(base->b[2], base->a[2], mgr->pose.scale[2]);
     func_002DCE08(base->b[3], D_006A39B0, base->a[3]);
     func_002DCE38(base->b, D_006A3A70, base->b);
 }
@@ -1293,8 +1293,8 @@ void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
     seg = acc;
     for (;;) {
         VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
-        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->m60[0]);
-        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->m60[1]);
+        KeScaleRowXyz(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0]);
+        KeScaleRowXyz(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1]);
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
         wk.draw.x14 = D_006A3BCC;

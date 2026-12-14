@@ -152,11 +152,6 @@ void func_00198888(W3Blk *b, int n);
 
 u8 *func_00193C80(W3Voice *v);
 
-/* ======== 0x19AB50: model data reached through an entity slot (DEBT(NAME): guesses) ======== */
-typedef struct V2MdlEnt { u8 pad00[0xC]; int *offs; } V2MdlEnt; /* 0x10 */
-typedef struct V2MdlHdr { u8 pad00[0x28]; V2MdlEnt ent[1]; } V2MdlHdr;
-typedef struct V2Mdl { u8 pad00[8]; V2MdlHdr **hdr; } V2Mdl;
-
 void func_0019B4F8(V2Obj7C *o);
 void rcbgFPm173ProcJect(V2Obj7C *o);
 void rcbgFPm173ProcKonjyo(V2Obj7C *o);
