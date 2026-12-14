@@ -1953,7 +1953,7 @@ void func_0024F400(void)
 extern Task *D_0069BE64;
 int TkMenuMainGetMenuActiveMask(void);
 Task *func_002376B0(int a, int b, int c, int d, int e);
-int func_00237858(int a);
+void func_00237858(int a);
 int func_00237870(int a);
 void func_002377F0(void);
 void func_002377C8(void);
@@ -2225,6 +2225,7 @@ loop:
     case 52:
         func_002377C8();
         func_00237858(0x199);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00237858. */
         *state = 53;
         break;
     case 53:

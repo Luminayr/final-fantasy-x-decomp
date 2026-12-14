@@ -438,7 +438,7 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
     return pc + 3;
 }
 
-int _opu_func_002A06A0(int id, float *out) __asm__("func_002A06A0");
+void func_002A06A0(int id, float *out);
 float _opu_func_002965F8(int id, int v) __asm__("func_002965F8");
 int _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
 s8 _opu_func_001ADA00(void) __asm__("func_001ADA00");
@@ -455,12 +455,13 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        _opu_func_002A06A0(sub->b18, th->v00);
+        func_002A06A0(sub->b18, th->v00);
         func_002B5978(sub->v40, th->v00, 16.0f);
         break;
     case 0x1000:
         h = _opu_func_002965F8(sub->b18, th->b21E) * 0.5f;
-        _opu_func_002A06A0(sub->b18, th->v00);
+        func_002A06A0(sub->b18, th->v00);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
         if (th->b21E != 0 && _opu_MsGetChrFly(sub->b18) == 0 && _opu_func_001ADA00() == 0) {
             th->v00[1] -= h;
         }
@@ -480,7 +481,7 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
         func_002B5978(sub->v40, th->v00, 16.0f);
         break;
     case 0x4000:
-        _opu_func_002A06A0(sub->b18, th->v00);
+        func_002A06A0(sub->b18, th->v00);
         h = _opu_func_002965F8(sub->b18, th->b21E) * 0.5f;
         if (_opu_func_002966E8(sub->b18) != 0) {
             th->v00[1] += h;
@@ -818,7 +819,6 @@ extern void op_unit_m(void *);
 extern void op_rt_m_6(void *, void *, void *, void *, s32);
 extern void func_002B5880(void *, void *, void *);
 extern float Sg_GetSuimen(void);
-extern void func_002A06A0(s32, void *);
 
 u16 *opu_v_etc(ScriptThread *th, u16 *pc)
 {
@@ -940,7 +940,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
         {
             u8 *eff = (u8 *)owu_eff_status + (*(u16 *)((u8 *)sub + 0x14) << 5);
             register s32 n __asm__("$3");
-            func_002A06A0(eff[0x10], th);
+            func_002A06A0(eff[0x10], (float *)th);
             n = (s16)pc[1];
             y = (float)n;
             y *= 0.0625f;
@@ -1264,7 +1264,6 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
 }
 
 s8 _opu_MsEffectGetTargetFlag(u8 id) __asm__("MsEffectGetTargetFlag");
-int _opu_func_002A06A0(int id, float *out) __asm__("func_002A06A0");
 s8 *_opu_MsGetBattleList(int a, int *cnt) __asm__("MsGetBattleList");
 
 void opus_v_en_all(SlotEntry *e, float *out, int check_flag)
@@ -1278,7 +1277,7 @@ void opus_v_en_all(SlotEntry *e, float *out, int check_flag)
     x = y = z = 0.0f;
     for (i = 0; i < e->b8; i++) {
         if (check_flag == 0 || _opu_MsEffectGetTargetFlag(e->list[i]) != 0) {
-            _opu_func_002A06A0(e->list[i], out);
+            func_002A06A0(e->list[i], out);
             n++;
             x += out[0];
             y += out[1];
@@ -1303,7 +1302,7 @@ void opus_v_chara_all(float *out)
     x = y = z = 0.0f;
     list = _opu_MsGetBattleList(0x10, &cnt);
     for (i = 0; i < cnt; i++) {
-        _opu_func_002A06A0(*list++, out);
+        func_002A06A0(*list++, out);
         n++;
         x += out[0];
         y += out[1];

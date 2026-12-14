@@ -137,7 +137,7 @@ typedef struct {
     void *pC48;
 } Chr1C6050;
 
-extern int MsMenuCloseTitleWindow(int);
+extern void MsMenuCloseTitleWindow(int);
 extern int func_001CF6A8(int, int);
 extern int MsPayGIL(int);
 extern int func_001CF6D0(int, int);

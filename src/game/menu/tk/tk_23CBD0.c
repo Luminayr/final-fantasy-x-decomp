@@ -14,7 +14,7 @@
 #undef func_002D9030
 void TkMenuCtrlSelFileWindow(Task *t);
 int TOMenuCloseYesNoWindow(void);
-int func_002D9030(int);
+void func_002D9030(int);
 
 void func_0023CBD0(char *dst, int n)
 {
@@ -1330,6 +1330,7 @@ loop:
             if (D_0069A660[D_0069A65C] != 0) {
                 PLAY_SE(0x80000001);
                 func_002D9030(D_0069A65C);
+                __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D9030. */
                 *state = 0x10;
             } else {
                 PLAY_SE(0x80000003);

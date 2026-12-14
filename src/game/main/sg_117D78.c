@@ -615,7 +615,7 @@ void func_00118EE0(void)
     }
 }
 
-void Sg_AccSetClear(u8 a, u8 b, u8 c, u8 d)
+void Sg_AccSetClear(int a, int b, int c, int d)
 {
     D_00580449 = a;
     D_0058044A = b;

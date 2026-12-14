@@ -9,6 +9,7 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #include "ffx/s5.h"
+#include "ffx/menu_transition.h"
 #include "ffx/s6.h"
 #include "ffx/u3.h"
 #undef func_00238718
@@ -857,7 +858,6 @@ void func_002394F8(void)
     _tk_D_00693FF0 = i;
 }
 
-extern int _tk_RestartSelFileWindow(Task *) __asm__("TkMenuRestartSelFileWindow");
 extern void _tk_func_00225920(void) __asm__("func_00225920");
 
 void func_002395F8(void)
@@ -865,7 +865,8 @@ void func_002395F8(void)
     Task *t;
 
     if (D_00693FD0 != 0) {
-        _tk_RestartSelFileWindow(D_00693FD0);
+        TkMenuRestartSelFileWindow(D_00693FD0);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMenuRestartSelFileWindow. */
         t = D_00693FD0;
         t->state = 0;
         t->b45 = 0;
@@ -888,7 +889,8 @@ void func_00239638(void)
             }
         }
         D_00693FD4->x34 = D_00693FD4->x32;
-        _tk_RestartSelFileWindow(D_00693FD4);
+        TkMenuRestartSelFileWindow(D_00693FD4);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMenuRestartSelFileWindow. */
         D_00693FD4->state = 0;
         D_00693FD4->b45 = 0;
     }
@@ -945,7 +947,6 @@ extern s32 D_00693FE4, D_00693FE8, D_00693FEC;
 extern u8 *_tk_D_00694088 __asm__("D_00694088");
 extern u8 *_tk_D_0069408C __asm__("D_0069408C");
 extern u8 *_tk_D_00694090 __asm__("D_00694090");
-int _tk_SndSepPlaySimple(u32) __asm__("SndSepPlaySimple");
 int _tk_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
 void func_00239840(Sub1C *t)
@@ -1077,11 +1078,11 @@ again:
                 u16 *p = (u16 *)func_00228220(D_00694080, (s32)_tk_D_0069408C);
                 p += D_00693FD0->x48;
                 if (func_002383F8(func_00237E00(p[1])) != 0) {
-                    _tk_SndSepPlaySimple(0x80000001);
+                    SndSepPlaySimple(0x80000001);
                     st = 0xD;
                     goto again;
                 }
-                _tk_SndSepPlaySimple(0x80000003);
+                SndSepPlaySimple(0x80000003);
                 st = 0xF;
                 goto again;
             }
@@ -1175,10 +1176,11 @@ again:
                 int sel = yn->x48;
                 _tk_TOMenuCloseYesNoWindow();
                 if (sel == 0) {
-                    _tk_SndSepPlaySimple(0x80000038);
+                    SndSepPlaySimple(0x80000038);
+                    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after SndSepPlaySimple. */
                     func_00237D88(D_00693FF8);
                 } else {
-                    _tk_SndSepPlaySimple(0x80000001);
+                    SndSepPlaySimple(0x80000001);
                 }
                 func_002394F8();
                 func_002394E8();
@@ -1209,11 +1211,9 @@ again:
             tbl = &tbl[D_00693FD4->x48];
             b = tbl->b3;
             if (b == 0) {
-                _tk_SndSepPlaySimple(0x80000003);
-                *st_p = 0x1C;
+                MENU_SOUND_AND_STATE(st_p, 0x80000003, 0x1C);
             } else {
-                _tk_SndSepPlaySimple(0x80000001);
-                *st_p = 0x1E;
+                MENU_SOUND_AND_STATE(st_p, 0x80000001, 0x1E);
             }
             return;
         }
@@ -1269,7 +1269,8 @@ again:
             u16 id;
             int price;
             SysEntry *tbl;
-            _tk_SndSepPlaySimple(0x8000000E);
+            SndSepPlaySimple(0x8000000E);
+            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after SndSepPlaySimple. */
             tbl = SYS_TBL;
             id = *(u16 *)&tbl[D_00693FD4->x48];
             price = func_002382D0((s32)MsGetSaveWeapon(id, &buf));

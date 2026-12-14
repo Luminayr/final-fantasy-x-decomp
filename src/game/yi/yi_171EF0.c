@@ -339,7 +339,6 @@ typedef struct ObjLoadReq {
 } ObjLoadReq;
 
 extern int _int_func_002D41E8(int) __asm__("func_002D41E8"); /* DEBT(TYPE): funcs.h declares void; caller reserves $v0 */
-extern int _int_yiAnimAttachDefault(void *) __asm__("yiAnimAttachDefault"); /* DEBT(TYPE): funcs.h declares void; caller reserves $v0 */
 
 void yiObjReadCallback(ObjLoadReq *req)
 {
@@ -410,7 +409,8 @@ void yiObjReadCallback(ObjLoadReq *req)
     } else {
         D_00597F00.w67F24 = 0xFFFFFFF7;
     }
-    _int_yiAnimAttachDefault(&D_00597F00);
+    yiAnimAttachDefault(&D_00597F00);
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after yiAnimAttachDefault. */
     D_00597F00.w67F48 = req->n;
     D_00597F00.w67F20 &= 0xFFFFFFDF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;

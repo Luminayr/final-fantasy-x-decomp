@@ -2056,6 +2056,7 @@ int func_002659F8(void) /* DEBT(TYPE): funcs.h says int; nothing is returned */
         func_00260980();
         func_002B2810();
         func_00293740();
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep the manager address in v1 after reset. */
         lpamng->f1156B = 0;
     }
 }

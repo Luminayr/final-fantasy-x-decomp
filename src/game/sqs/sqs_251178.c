@@ -1,5 +1,4 @@
 /* tu_276 0x251178-0x254028: medium; ~Sqs (config/tu_map.tsv) */
-#define func_00252AB8 _hdr_func_00252AB8
 #define SqsIopCommandSend _hdr_SqsIopCommandSend
 #include "common.h"
 #include "ffx/r6.h"
@@ -8,11 +7,8 @@
 #include "ffx/s6.h"
 #include "ffx/t6.h"
 #include "ffx/u4.h"
-#define func_00252AB8 func_00252AB8_orig /* DEBT(TYPE): funcs.h has u8 d */
 #include "ffx/v6.h"
 #include "ffx/g4.h"
-#undef func_00252AB8
-#undef func_00252AB8
 #undef SqsIopCommandSend
 
 int SqsIopCommandSend(void);

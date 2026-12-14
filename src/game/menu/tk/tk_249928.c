@@ -123,7 +123,7 @@ int func_00249AA8(void)
     return r;
 }
 
-int TkMn2SetMainFrameRatioDiff(int a);
+void TkMn2SetMainFrameRatioDiff(int a);
 int func_0024AE50(int i);
 int func_0024AE78(int i);
 int func_0024AE68(void);
@@ -159,6 +159,7 @@ again:
     switch (st) {
     case 0:
         TkMn2SetMainFrameRatioDiff(-0x10);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2SetMainFrameRatioDiff. */
         *state = 1;
         break;
     case 1:
@@ -429,6 +430,7 @@ again:
     case 36:
         if (TOMenuGetFirstReadEndFlag() != 0) {
             TkMn2SetMainFrameRatioDiff(0x10);
+            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2SetMainFrameRatioDiff. */
             *state = 0x25;
         }
         break;

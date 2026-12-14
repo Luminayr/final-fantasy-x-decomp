@@ -197,7 +197,7 @@ void func_002D8698(int handle, s8 a, int b)
 
 void func_002D8700(int handle, int a, s8 b, int c)
 {
-    func_00252AB8(func_002D7090(handle), func_002D70A0(handle), a, b, c);
+    func_00252AB8(func_002D7090(handle), func_002D70A0(handle), a, (u8)b, c);
 }
 
 void func_002D8778(int a)

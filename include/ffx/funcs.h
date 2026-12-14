@@ -3973,7 +3973,7 @@ int func_002FFDB8(const char *a, const char *b, int c);
 int func_0014AC20(void);
 int SqsMusicDataSend(); /* DEBT(TYPE): takes the music block (SqsMusicDataSend); c_2D72F8.c calls it without arguments */
 void SqsSeSeparateDataSend(int a, int b, int c);
-int func_00252AB8(int a, int b, int c, u8 d, int e);
+void func_00252AB8(int a, int b, int c, s32 d, int e);
 int func_00252FA8(void);
 void func_002D62F8(int id);
 void func_002D7F88(void *p);

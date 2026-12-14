@@ -1,20 +1,14 @@
 /* tu_255 0x22ce70-0x22fb30: high; ~Tk (config/tu_map.tsv) */
 #define func_0022F720 _hdr_func_0022F720
-#define TkMn2CalcStatusBGRatio _hdr_TkMn2CalcStatusBGRatio
-#define TMn2SetStatusBGDiff _hdr_TMn2SetStatusBGDiff
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
 #include "ffx/w7.h"
 #include "ffx/s5.h"
+#include "ffx/menu_transition.h"
 #include "ffx/u3.h"
 #include "ffx/v5.h"
-#undef TMn2SetStatusBGDiff
-#undef TkMn2CalcStatusBGRatio
 #undef func_0022F720
-
-int TkMn2CalcStatusBGRatio(void);
-int TMn2SetStatusBGDiff(int a);
 
 void func_0022CE70(void)
 {
@@ -352,6 +346,7 @@ void func_0022DB10(Task *t)
     TOMenuGetControlPadRep();
     trg = TOMenuGetControlPadTrg();
     TkMn2CalcStatusBGRatio();
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2CalcStatusBGRatio. */
     st = &D_00693C00;
     s = D_00693C00;
 again:
@@ -362,6 +357,7 @@ again:
         goto again; /* DEBT(GOTO): re-enter switch on state 0 -> 2 */
     case 1:
         TMn2SetStatusBGDiff(-0x155);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TMn2SetStatusBGDiff. */
         *st = 2;
     case 2:
         TkMenuCtrlSelFileWindow(t);
@@ -773,7 +769,6 @@ void func_0022FAD0(void);
 int func_00220A78(int);
 int func_00249520(int);
 int func_002EF240(const char *, ...);
-int _ret_SndSepPlaySimple(int) __asm__("SndSepPlaySimple");
 int _ret_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
 void TkMenuCtrlSummon(Task *t)
@@ -920,8 +915,7 @@ again:
                     yn = TOMenuGetYesNoWindow();
                     yn->b3E = 3;
                     yn->b37 = 0;
-                    _ret_SndSepPlaySimple(0x80000001);
-                    *st = 0x15;
+                    MENU_SOUND_AND_STATE(st, 0x80000001, 0x15);
                     break;
             case 5:
                 m0 = func_00249520(8);
@@ -936,8 +930,7 @@ again:
                 func_00236940(m0, 0, 0);
                 yn = TOMenuGetYesNoWindow();
                 yn->b3E = 3;
-                _ret_SndSepPlaySimple(0x80000003);
-                *st = 0x14;
+                MENU_SOUND_AND_STATE(st, 0x80000003, 0x14);
                 break;
             }
         }
@@ -965,14 +958,13 @@ again:
                         MsSaveItemUse(*(u16 *)(g + 4), -g[6]);
                         func_002EF240(D_00571BB8, chr, e->h0, e->h0, r);
                         func_002EF240(D_00571BF8);
-                        _ret_SndSepPlaySimple(0x80000066);
+                        SndSepPlaySimple(0x80000066);
                         func_002253E8(3);
                         s = 0x16;
                         goto again;
                     }
                 case 1:
-                    _ret_SndSepPlaySimple(0x80000001);
-                    *st = 0x11;
+                    MENU_SOUND_AND_STATE(st, 0x80000001, 0x11);
                     break;
                 }
             }
@@ -1030,8 +1022,7 @@ again:
                 yn = TOMenuGetYesNoWindow();
                 yn->b3E = 3;
                 yn->b37 = 0;
-                _ret_SndSepPlaySimple(0x80000001);
-                *st = 0x1D;
+                MENU_SOUND_AND_STATE(st, 0x80000001, 0x1D);
             } else {
                 if ((D_00693BF4 >> idx) & 1) {
                     m0 = func_00249520(9);
@@ -1041,8 +1032,7 @@ again:
                 func_00236940(m0, 0, 0);
                 yn = TOMenuGetYesNoWindow();
                 yn->b3E = 3;
-                _ret_SndSepPlaySimple(0x80000003);
-                *st = 0x1C;
+                MENU_SOUND_AND_STATE(st, 0x80000003, 0x1C);
             }
         }
         break;
@@ -1059,12 +1049,11 @@ again:
                     int idx = D_00693B84->x48;
                     func_0022E2A0(idx, func_00242940());
                     func_002EF240(D_00571C08);
-                    _ret_SndSepPlaySimple(0x80000067);
+                    SndSepPlaySimple(0x80000067);
                     func_0022E468(func_00242940());
                     *st = 0x1E;
                 } else {
-                    _ret_SndSepPlaySimple(0x80000001);
-                    *st = 0x19;
+                    MENU_SOUND_AND_STATE(st, 0x80000001, 0x19);
                 }
             }
         }

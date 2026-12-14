@@ -761,7 +761,6 @@ extern s32 D_00694108;
 extern s32 D_0069410C;
 extern u8 *_wshop_D_00694118 __asm__("D_00694118");
 extern u8 *_wshop_D_0069411C __asm__("D_0069411C");
-int _wshop_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 
 void TkMenuCtrlWShop(Task *o)
 {
@@ -903,7 +902,8 @@ again:
         Task *yn = TOMenuGetYesNoWindow();
 
         if (yn != 0 && yn->b45 != 0) {
-            _wshop_TOMenuCloseYesNoWindow();
+            TOMenuCloseYesNoWindow();
+            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TOMenuCloseYesNoWindow. */
             *state = 9;
         }
         break;

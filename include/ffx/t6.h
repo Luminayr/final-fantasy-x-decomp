@@ -655,7 +655,7 @@ void func_002D0408(void);
 void func_002D0698(u32 mask);
 void func_00260980(void);
 void func_002B2810(void);
-int func_00293740(void);
+void func_00293740(void);
 
 /* ---- func_00251178 ---- */
 extern u8 D_0069BF20[];
