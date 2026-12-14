@@ -12,20 +12,20 @@ The [code map](docs/codemap.svg) shows where handwritten assembly lives and how 
 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
-| Main ELF | 1 | 100% | 11,411 / 11,411 functions | 201 functions using `INCLUDE_HASM`, 72,928 bytes |
+| Main ELF | 1 | 100% | 11,412 / 11,412 functions | 200 functions using `INCLUDE_HASM`, 55,292 bytes |
 | Battle-effect overlays | 584 | 100% | 451 entirely in C (77.2%), 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
 C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
-C accounts for **92.12% of known EE function bytes** across the main ELF and overlays.
-The remaining **1,529,552 bytes** belong to functions classified as handwritten assembly.
+C accounts for **92.21% of known EE function bytes** across the main ELF and overlays.
+The remaining **1,511,916 bytes** belong to functions classified as handwritten assembly.
 
 | Scope | Bytes matched in C | Known function bytes | C share |
 |---|---:|---:|---:|
-| Main ELF | 1,998,000 | 2,070,928 | 96.48% |
+| Main ELF | 2,015,636 | 2,070,928 | 97.33% |
 | Overlays, counting every copy | 15,886,056 | 17,342,680 | 91.60% |
-| Combined EE | 17,884,056 | 19,413,608 | 92.12% |
+| Combined EE | 17,901,692 | 19,413,608 | 92.21% |
 
 Overlay sizes are [estimates](docs/overlay-progress.json). Counting each distinct overlay function body once
 gives 1,546,400 of 1,576,788 bytes in C (98.07%).
@@ -44,6 +44,11 @@ The [script executor](src/game/op/opus_294CD8.c) and [draw loop](src/game/op/opp
 [timed callback declarations](include/ffx/op_timed.h). The [trail emitter](overlays/trail_effect.h) and renderers
 share a [ring buffer layout](overlays/trail_ring.h) that describes how to read points when a trail wraps
 around the end of the buffer.
+
+[Scene 09088](overlays/group11/09088/scene.h) runs separate command streams for motion and sound.
+The [motion interpreter](overlays/group11/09088/ovl_09088_18a8.c) can change playback speed before
+starting the next motion. The [sound interpreter](overlays/group11/09088/ovl_09088_1b20.c) plays
+successive cues in one tick until it reaches a wait or stop command.
 
 The [particle runtime](overlays/particle_runtime.h) shows how five effects decide when a fade ends.
 For example, [effect 09708](overlays/group11/09708/ovl_09708_open_10f8.c) subtracts 409 from the
