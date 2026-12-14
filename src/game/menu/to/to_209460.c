@@ -644,7 +644,7 @@ void TOInitMessageWindow(int i)
     R4PT(i)->p10->h2 = i;
     R4PT(i)->p14->id = i;
     D_0068F0A8[i]->w04 = -1;
-    R4PT(i)->p14->fDC = (MenuFn)func_00207AA0;
+    R4PT(i)->p14->handlePad = func_00207AA0;
 }
 
 int TOOpenMessageWindow(int w)
@@ -913,7 +913,7 @@ void TOSetSelectMessageWindow(int i, int a, int b, int c)
     R4PT(i)->p18->b3 = b;
     R4PT(i)->p18->b7 = 0;
     R4PT(i)->p18->b6 = c;
-    R4PT(i)->p14->fDC = TOFuncPadMessageSelect;
+    R4PT(i)->p14->handlePad = TOFuncPadMessageSelect;
 }
 
 void func_0020B478(int i, int x, int y, int v)
@@ -938,7 +938,7 @@ void func_0020B478(int i, int x, int y, int v)
     R4PT(i)->p18->b2 = n;
     R4PT(i)->p18->b3 = y;
     R4PT(i)->p18->w10 = v;
-    R4PT(i)->p14->fDC = TOFuncPadMessageInputValue;
+    R4PT(i)->p14->handlePad = TOFuncPadMessageInputValue;
     R4PT(i)->p18->wC = v;
 }
 

@@ -2562,54 +2562,23 @@ typedef struct TblEntry {
 /* Entry of the table at func_0020EC90(), reached by byte offset from the table base. */
 #define TBL_ENTRY(base, off) ((TblEntry *)((u8 *)(base) + (off)))
 
-/* Text window / label (c_2020A0 .. c_2040E8). DEBT(NAME): member names guessed from use. */
-typedef struct TextWin {
-    /* 0x00 */ s16 f00;
-    /* 0x02 */ u8 pad02[2];
-    /* 0x04 */ s16 font;
-    /* 0x06 */ u8 pad06[0x14];
-    /* 0x1A */ s16 style;
-    /* 0x1C */ u8 pad1C[8];
-    /* 0x24 */ s16 f24;
-    /* 0x26 */ u8 pad26[6];
-    /* 0x2C */ s16 f2C;
-    /* 0x2E */ s16 f2E;
-    /* 0x30 */ u8 pad30[8];
-    /* 0x38 */ s16 textW;
-    /* 0x3A */ s16 textH;
-    /* 0x3C */ u8 pad3C[4];
-    /* 0x40 */ s16 x0;
-    /* 0x42 */ s16 y0;
-    /* 0x44 */ s16 x1;
-    /* 0x46 */ u8 pad46[2];
-    /* 0x48 */ u8 col[4]; /* rgba, 0x80 = neutral */
-    /* 0x4C */ u8 pad4C[0x30];
-    /* 0x7C */ u8 *cur;
-    /* 0x80 */ u8 *text;
-    /* 0x84 */ u8 *f84;
-    /* 0x88 */ u8 pad88[4];
-    /* 0x8C */ s32 f8C;
-    /* 0x90 */ s32 f90;
-    /* 0x94 */ u8 pad94[4];
-    /* 0x98 */ s32 f98;
-    /* 0x9C */ s32 f9C;
-    /* 0xA0 */ u8 padA0[4];
-    /* 0xA4 */ s32 fA4;
-    /* 0xA8 */ u8 padA8[0x3C];
-    /* 0xE4 */ s32 fE4;
-    /* 0xE8 */ u8 padE8[0xC];
-    /* 0xF4 */ s32 fF4;
-    /* 0xF8 */ int (*fF8)(struct TextWin *);
-} TextWin;
+typedef struct U3Rect {
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+} U3Rect;
+typedef struct V4Rgba4 {
+    u8 c[4];
+} V4Rgba4;
 
-/* Text draw item built on the stack by the label code (0x14 bytes). DEBT(NAME): names guessed. */
+/* Font packet state also saved in the current and previous page slots. */
 typedef struct TextItem {
-    /* 0x00 */ u8 col[4]; /* rgba, 0x80 = neutral */
-    /* 0x04 */ s16 x;
-    /* 0x06 */ s16 y;
-    /* 0x08 */ u8 pad08[0xA];
-    /* 0x12 */ u8 f12;
-    /* 0x13 */ u8 f13;
+    V4Rgba4 col;
+    U3Rect box;
+    u8 pad0C[6];
+    u8 f12;
+    u8 f13;
 } TextItem;
 
 /* Small frame-counter record (c_213EF8). DEBT(NAME): all names guessed. */
@@ -4043,8 +4012,11 @@ typedef union {
 } GsDmaPkt;
 
 /* Menu command object, one per slot of D_00668740 (state machine driven through the
-   handler slots h[]). DEBT(NAME): member names are guesses from use. */
+   handlers in fn[]). DEBT(NAME): member names are guesses from use. */
 typedef s32 (*MenuFn)();
+struct MenuCmd;
+typedef s32 (*MessageHandler)(struct MenuCmd *window);
+typedef void (*MessagePadHandler)(int id);
 typedef struct MenuCmd {
     /* 0x00 */ s16 w00;
     /* 0x02 */ s16 h02;
@@ -4052,7 +4024,7 @@ typedef struct MenuCmd {
     /* 0x06 */ u8 pad06[0x08 - 0x06];
     /* 0x08 */ s32 x08;
     /* 0x0C */ s16 h0C;
-    /* 0x0E */ u8 pad0E[2];
+    /* 0x0E */ s16 h0E;
     /* 0x10 */ u16 h10;
     /* 0x12 */ s16 w12;
     /* 0x14 */ s16 h14;
@@ -4077,15 +4049,17 @@ typedef struct MenuCmd {
     /* 0x3A */ s16 h;
     /* 0x3C */ s16 h3C;
     /* 0x3E */ s16 h3E;
-    /* 0x40 */ s16 rect[4];
-    /* 0x48 */ u8 pad48[3];
-    /* 0x4B */ u8 b4B;
+    /* 0x40 */ U3Rect box;
+    /* 0x48 */ V4Rgba4 color;
     /* 0x4C */ u8 *primaryText;
     /* 0x50 */ u8 *primaryPage;
-    /* 0x54 */ u8 pad54[0x10];
+    /* 0x54 */ u8 *primaryEnd;
+    /* 0x58 */ u8 pad58[0xC];
     /* 0x64 */ u8 *alternateText;
     /* 0x68 */ u8 *alternatePage;
-    /* 0x6C */ u8 pad6C[0x14];
+    /* 0x6C */ u8 *alternateEnd;
+    /* 0x70 */ u8 pad70[0xC];
+    /* 0x7C */ u8 *cursor;
     /* 0x80 */ u8 *messageStart;
     /* 0x84 */ u8 *pageStart;
     /* 0x88 */ u8 *text;
@@ -4096,14 +4070,15 @@ typedef struct MenuCmd {
     /* 0x9C */ s32 x9C;
     /* 0xA0 */ s32 xA0; /* accumulated message reveal time */
     /* 0xA4 */ s32 xA4;
-    /* 0xA8 */ u8 padA8[0xD0 - 0xA8];
+    /* 0xA8 */ TextItem pageItem;
+    /* 0xBC */ TextItem nextItem;
     /* 0xD0 */ struct SlotZ *slot;
-    /* 0xD4 */ MenuFn fD4;
-    /* 0xD8 */ MenuFn fD8;
-    /* 0xDC */ MenuFn fDC;
-    /* 0xE0 */ MenuFn fn[10];
-    /* 0x108 */ MenuFn f108;
-    /* 0x10C */ MenuFn f10C;
+    /* 0xD4 */ MessageHandler initText;
+    /* 0xD8 */ MessageHandler initWindow;
+    /* 0xDC */ MessagePadHandler handlePad;
+    /* 0xE0 */ MessageHandler fn[10];
+    /* 0x108 */ MessageHandler f108;
+    /* 0x10C */ MessageHandler draw;
 } MenuCmd;
 
 /* Smaller menu slot object of D_0066B508. */

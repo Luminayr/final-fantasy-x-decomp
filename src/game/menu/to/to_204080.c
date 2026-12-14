@@ -138,7 +138,7 @@ void TOOpenMessage(int i)
     D_00668740[i]->state = 0;
     D_00668740[i]->fn[0](D_00668740[i]);
     D_00668740[i]->fn[5] = D_00668740[i]->fn[1];
-    D_00668740[i]->fD8(D_00668740[i]);
+    D_00668740[i]->initWindow(D_00668740[i]);
 }
 
 int TOControlMessage(int i)
@@ -180,7 +180,7 @@ void TODrawMessage(int id)
         if (TOGetMessageWindowMode() == 1) {
             _TODrawMovieMessageWaitNamesp(D_00668740[id]);
         } else {
-            D_00668740[id]->f10C(D_00668740[id]);
+            D_00668740[id]->draw(D_00668740[id]);
         }
         if (D_00668740[id]->w1E == 1 && TOGetWindowStatus(id) == 2 && D_00668740[id]->w1C == 1) {
             TODrawSelectCursor(id);
@@ -188,12 +188,12 @@ void TODrawMessage(int id)
     }
 }
 
-extern UiFrame D_00323918;
+extern TextItem D_00323918;
 void func_001F0328(int x, int y, int w, int h, u32 c0, u32 c1);
 
 void TODrawSelectCursor(int i)
 {
-    UiFrame *p = &D_00323918;
+    TextItem *p = &D_00323918;
 
     func_002EF0D0(p, 0, 0x14);
     if (D_00668740[i]->state == 2) {
@@ -202,12 +202,12 @@ void TODrawSelectCursor(int i)
         }
     }
     if (D_00669AE0[i]->b1 == 1) {
-        p->col.r = 0x70;
-        p->col.g = 0x70;
-        p->col.b = 0x10;
-        p->col.a = 0x80;
-        p->box.x0 = ((TextWin *)D_00668740[i])->x0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h4;
-        p->box.y0 = ((TextWin *)D_00668740[i])->y0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h6 - 2;
+        p->col.c[0] = 0x70;
+        p->col.c[1] = 0x70;
+        p->col.c[2] = 0x10;
+        p->col.c[3] = 0x80;
+        p->box.x0 = D_00668740[i]->box.x0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h4;
+        p->box.y0 = D_00668740[i]->box.y0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h6 - 2;
         p->box.x1 = p->box.x0 + D_00669AE0[i]->ent[D_00669AE0[i]->b2].h2;
         p->box.y1 = p->box.y0 + 2;
         if (D_00668740[i]->w1C == 2) {
@@ -335,7 +335,7 @@ void func_00204C60(int i)
     MenuCmd *m = D_00668740[i];
 
     if (*m->text != 0) {
-        m->fD8(m);
+        m->initWindow(m);
     }
 }
 
@@ -605,7 +605,7 @@ s32 TOSetMessageAuto(s32 w, u8 *a, u8 *b) {
         D_00668740[w]->creditName = 0;
     }
     temp_4 = D_00668740[w];
-    return temp_4->fD4(temp_4);
+    return temp_4->initText(temp_4);
 }
 
 extern u8 D_00323910[];
@@ -620,7 +620,7 @@ int TOSwapRenewMessage(MenuCmd *m)
     s16 h = 0;
     u8 *p;
 
-    m->fD4(m);
+    m->initText(m);
     p = m->pageStart;
     if (m->x08 == 0) {
         int cnt;
@@ -639,7 +639,7 @@ int TOSwapRenewMessage(MenuCmd *m)
             gx = m->x + (m->w - m->h3C) / 2;
             gy = m->y + (m->h - m->h3E) / 2;
         }
-        graphicFontGetScreenWH(m->rect, gx, gy, m->h3C, m->h3E);
+        graphicFontGetScreenWH(&m->box.x0, gx, gy, m->h3C, m->h3E);
         if (m->w1E == 1) {
             _TOScanSelecterWH(m->id, m->pageStart, m->h1A, 1);
         }
@@ -662,7 +662,7 @@ int TOSwapRenewMessage(MenuCmd *m)
             p = (u8 *)_TOGetMessageWH(m->id, p, &w, &h, m->h1A, m->h10 | 3);
             _TOGetMessageWH(m->id, p, &m->h3C, &m->h3E, m->h1A, m->h10 | 1);
         }
-        graphicFontGetScreenWH(m->rect, (s16)(m->x + (m->w - m->h3C) / 2), (s16)(m->y + (m->h - m->h3E) / 2), m->h3C, m->h3E);
+        graphicFontGetScreenWH(&m->box.x0, (s16)(m->x + (m->w - m->h3C) / 2), (s16)(m->y + (m->h - m->h3E) / 2), m->h3C, m->h3E);
         m->x98 = TOGetWordCount(m->id, m->pageStart);
         if (m->creditName == 1 && m->prefixWords > 0) {
             m->x98 += TOGetWordCount(0, TOGetChangeMacroAddress(0, D_00323910));
@@ -815,7 +815,7 @@ void TOGetControlPadStatus(int i)
     MenuCmd *m = D_00668740[i];
 
     if (m->state == 2) {
-        m->fDC(i);
+        m->handlePad(i);
     }
 }
 
@@ -1453,7 +1453,7 @@ int func_002070A8(int id, u8 *s, TextItem *item, int count, int limit)
     while (*s != 0 && count < limit) {
         if (*s == 7) {
             if (s[1] >= 0xE0 && s[1] < 0xF0) {
-                item->x += s[1] - 0xE0;
+                item->box.x0 += s[1] - 0xE0;
             }
             s = TOSkipCode(s);
         } else if (TOGetGroup(*s) == 3) {
@@ -1481,7 +1481,7 @@ void TODrawChangeMacro2(MenuCmd *m, u8 *s, TextItem *item)
     while (*s != 0 && m->x8C < m->x90) {
         if (*s == 7) {
             if (s[1] >= 0xE0 && s[1] < 0xF0) {
-                item->x += s[1] - 0xE0;
+                item->box.x0 += s[1] - 0xE0;
             }
             s = TOSkipCode(s);
         } else if (TOGetGroup(*s) == 3) {
@@ -1509,7 +1509,7 @@ void TODrawMovieChangeMacro2(MenuCmd *m, u8 *s, TextItem *item)
     while (*s != 0 && m->x8C < m->x90) {
         if (*s == 7) {
             if (s[1] >= 0xE0 && s[1] < 0xF0) {
-                item->x += s[1] - 0xE0;
+                item->box.x0 += s[1] - 0xE0;
             }
             s = TOSkipCode(s);
         } else if (TOGetGroup(*s) == 3) {

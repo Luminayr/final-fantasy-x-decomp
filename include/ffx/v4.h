@@ -49,10 +49,10 @@ extern u16 D_00692028[];
 
 /* 0x24-byte menu command definitions: handlers copied into MenuCmd.fn[0..4], fD4, fD8, f10C */
 typedef struct V4MenuDef {
-    s32 (*fn[5])();
-    s32 (*f14)();
-    s32 (*f18)();
-    s32 (*f1C)();
+    MessageHandler fn[5];
+    MessageHandler draw;
+    MessageHandler initText;
+    MessageHandler initWindow;
     u8 pad20[4];
 } V4MenuDef;
 extern V4MenuDef D_00323648[];
@@ -81,9 +81,7 @@ extern void *D_0066AF40; /* last block returned by TODVDFileReadAuto */
 typedef struct V4Rect4 {
     s16 v[4];
 } V4Rect4;
-typedef struct V4Rgba4 {
-    u8 c[4];
-} V4Rgba4;
+
 typedef struct V4ColRect {
     V4Rgba4 col;
     s16 rc[4];
@@ -138,7 +136,7 @@ extern char D_0056FD48[];
 
 void *func_001FE1C8(void *list, int b, int c, int d, int e, int f, u32 g, u32 h); /* as defined in c_1FDD78.c */
 
-s32 TOFuncPadMessageInputValue();
+void TOFuncPadMessageInputValue(int id);
 
 extern V4Rgba4 D_00570A60; /* replacement characters for '-', '.', '/' (func_0020E508) */
 

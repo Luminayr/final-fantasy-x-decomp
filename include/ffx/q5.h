@@ -181,7 +181,7 @@ extern s32 D_006632BC;
 
 s32 TOGetWordCount(s32 id, u8 *text);
 int TOGetWordCountLimit(int id, u8 *text, int limit);
-s32 func_00202A10();
+s32 func_00202A10(MenuCmd *win);
 s32 func_00202B18();
 
 void *func_001F6EC8(void *list);

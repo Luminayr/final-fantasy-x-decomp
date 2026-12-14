@@ -22,7 +22,7 @@ void func_001F1F60(TextItem *it, R4CharInfo *ci)
     if ((ci->h16 & 1) || (ci->h16 & 2)) {
         func_001F22B8(it, ci);
     }
-    it->x += ci->h10 + 1;
+    it->box.x0 += ci->h10 + 1;
 }
 
 void func_001F1FD8(TextItem *it, R4CharInfo *ci)
@@ -34,11 +34,11 @@ void func_001F1FD8(TextItem *it, R4CharInfo *ci)
     GIF_AD(0x3000F, 0x47);
     GIF_AD(0x2005D705A1313D80UL, 6);
     GIF_AD(((u64)ci->h2 << 20) | ((u64)0x2EB8 << 37) | ((u64)((it->f13 & 0xF) * 2 + ci->h4) << 56), 0x16);
-    locNameTmpSetLanguage(it->col[0], it->col[1], it->col[2], it->col[3]);
+    locNameTmpSetLanguage(it->col.c[0], it->col.c[1], it->col.c[2], it->col.c[3]);
     func_001FB550(ci->h6, ci->h8);
-    func_001FB678(it->x, it->y);
+    func_001FB678(it->box.x0, it->box.y0);
     func_001FB550(ci->hA, ci->hC);
-    func_001FB678(it->x + ci->h10, it->y + ci->h12);
+    func_001FB678(it->box.x0 + ci->h10, it->box.y0 + ci->h12);
     func_001EFA30();
 }
 
@@ -53,9 +53,9 @@ void func_001F2140(TextItem *it, R4CharInfo *ci)
     GIF_AD(((u64)((it->f13 >> 4) * 2 + ci->h4) << 56) | 0x5D785A1413D80UL, 6);
     locNameTmpSetLanguage(0x80, 0x80, 0x80, 0x80);
     func_001FB550(ci->h6, ci->h8);
-    func_001FB678(it->x + 2, it->y + 1);
+    func_001FB678(it->box.x0 + 2, it->box.y0 + 1);
     func_001FB550(ci->hA, ci->hC);
-    func_001FB678(it->x + ci->h10 + 2, it->y + ci->h12 + 1);
+    func_001FB678(it->box.x0 + ci->h10 + 2, it->box.y0 + ci->h12 + 1);
     func_001EFA30();
 }
 
@@ -70,8 +70,8 @@ void func_001F22B8(TextItem *it, R4CharInfo *ci)
         ci->hC = 0x10;
         ci->h10 = 0xC;
         ci->h4 = 0;
-        tmp.y -= 7;
-        tmp.x += 5;
+        tmp.box.y0 -= 7;
+        tmp.box.x0 += 5;
         func_001F2140(&tmp, ci);
         func_001F1FD8(&tmp, ci);
     } else {
@@ -81,12 +81,12 @@ void func_001F22B8(TextItem *it, R4CharInfo *ci)
         ci->hC = 0x10;
         ci->h10 = 0xC;
         ci->h4 = 1;
-        tmp.y -= 7;
-        tmp.x += 5;
+        tmp.box.y0 -= 7;
+        tmp.box.x0 += 5;
         func_001F2140(&tmp, ci);
         func_001F1FD8(&tmp, ci);
     }
-    it->x += 5;
+    it->box.x0 += 5;
 }
 
 void func_001F23E8(void)
