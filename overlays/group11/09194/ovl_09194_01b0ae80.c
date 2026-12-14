@@ -1,3 +1,4 @@
+#include "p6_visit.h"
 #include "../../trail_effect.h"
 
 /* The stack slot is reused for transform visits, matrix lookup and ring queries. */
@@ -73,21 +74,8 @@ static inline void fadeTrail(TrailQuery *query)
 void func_01B0AE80(P6Iter *visit)
 {
     TrailUpdateFrame frame;
-    P6Node *node = visit->cur;
 
-    if (node->mark == visit->mark) {
-        visit->done = 0;
-    } else {
-        P6Node *child = node->last;
-        while (child != node) {
-            visit->cur = child;
-            child = child->prev;
-            visit->cur->vt->fn[7](visit);
-        }
-        visit->cur = node;
-        node->mark = visit->mark;
-        visit->done = 1;
-    }
+    P6VisitChildren(visit);
 
     {
         TrailUpdateFrame *tf = trail_frame(&frame);

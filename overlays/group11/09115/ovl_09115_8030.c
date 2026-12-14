@@ -1,38 +1,20 @@
+#include "p6_short_visit.h"
 #include "script.h"
 
-typedef struct {
-    P6Node *node;
-    u8 dirty;
-    u8 mark;
-} WalkArg8030;
+extern void func_01B07E80(P6ShortVisit *);
 
-extern void func_01B07E80(void *);
-
-void func_01B08030(WalkArg8030 *arg)
+void func_01B08030(P6ShortVisit *arg)
 {
-    P6Node *n = arg->node;
-    if (n->mark == arg->mark) {
-        arg->dirty = 0;
-    } else {
-        P6Node *c = n->last;
-        while (c != n) {
-            arg->node = c;
-            c = c->prev;
-            arg->node->vt->fn[7](arg);
-        }
-        arg->node = n;
-        n->mark = arg->mark;
-        arg->dirty = 1;
-    }
-    if (arg->dirty & 1) {
-        OrbitFollower *o = (OrbitFollower *)arg->node;
+    P6VisitShortChildren(arg);
+    if (arg->done & 1) {
+        OrbitFollower *o = (OrbitFollower *)arg->cur;
         union {
-            WalkArg8030 w;
+            P6ShortVisit w;
             OrbitCommand s;
         } tmp;
-        tmp.w.node = &o->basis->node;
+        tmp.w.cur = &o->basis->node;
         tmp.w.mark = arg->mark;
-        func_01B07E80(&tmp);
+        func_01B07E80(&tmp.w);
         o->progress += o->step;
         o->step *= o->multiplier;
         if (o->progress * o->progress >= 1.0f) {

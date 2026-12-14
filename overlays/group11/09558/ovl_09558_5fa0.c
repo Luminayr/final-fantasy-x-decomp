@@ -25,18 +25,18 @@ void func_01B05FA0(P6Iter *visit) {
     CharacterDraw *detach[1];
     CharacterDraw *restore[1];
     CharacterDraw *draw;
-    visitDrawChildren(visit);
+    P6VisitChildren(visit);
     if (visit->done & 1) {
         draw = (CharacterDraw *)visit->cur;
         if (draw->delay-- <= 0) {
             if (((u8 *)&draw->color)[3] != 0) {
                 transformVisit.cur = &draw->transform->node;
                 transformVisit.mark = visit->mark;
-                transformVisit.cur->vt->fn[7](&transformVisit);
+                P6VisitNode(&transformVisit);
 
                 lightVisit.cur = &draw->light->node;
                 lightVisit.mark = visit->mark;
-                lightVisit.cur->vt->fn[7](&lightVisit);
+                P6VisitNode(&lightVisit);
 
                 func_0010D4A0(draw->source->character, -1);
                 {

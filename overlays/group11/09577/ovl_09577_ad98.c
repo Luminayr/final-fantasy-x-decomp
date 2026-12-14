@@ -1,3 +1,4 @@
+#include "p6_short_visit.h"
 #include "p6_consume.h"
 
 void func_01B0AC60(P6Reservation *);
@@ -12,19 +13,19 @@ void func_01B0AE18(void)
 {
 }
 
-void func_01B0AE20(P6RingVisit *m)
+void func_01B0AE20(P6ShortVisit *m)
 {
-    VisitRingChildren(m);
+    P6VisitShortChildren(m);
     if (m->done & 1) {
         P6SourceRing *o = (P6SourceRing *)m->cur;
         P6Reservation arg;
-        P6RingVisit sub;
+        P6ShortVisit sub;
         P6Node *src;
 
         src = o->source;
         sub.mark = m->mark;
         sub.cur = src;
-        VisitRingNode(src, &sub);
+        P6VisitShortNode(src, &sub);
         arg.ring = &o->ring;
         arg.count = 1;
         func_01B0AC60(&arg);

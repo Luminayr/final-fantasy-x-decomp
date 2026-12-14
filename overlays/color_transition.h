@@ -1,7 +1,7 @@
 #ifndef FFX_COLOR_TRANSITION_H
 #define FFX_COLOR_TRANSITION_H
 
-#include "common.h"
+#include "p6_node.h"
 
 typedef struct {
     float r, g, b, a;
@@ -10,7 +10,8 @@ typedef struct {
 /* Initialization computes target - current. The updater adds delta * step to
  * current and packs the four channels into a single RGBA word. */
 typedef struct {
-    u8 pad00[0x20];
+    P6Node node;
+    u8 pad1C[4];
     EffectColor current;
     EffectColor target;
     EffectColor delta;
@@ -18,6 +19,8 @@ typedef struct {
     float step;
     s32 remaining;
     u16 flags;
+    u8 drawMode;
+    u8 pad5F;
 } ColorTransition;
 
 typedef struct {

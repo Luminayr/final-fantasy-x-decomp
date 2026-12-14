@@ -10,7 +10,7 @@ void func_01B05E38(CharacterInit *arg)
     /* DEBT(ORDER): Preserve the interleaved integer and floating-point stores. */
     volatile CharacterDraw *ordered = draw;
     draw->node.vt = (P6NodeVt *)D_01B03670;
-    attachDrawNode(&draw->node, arg->parent);
+    P6LinkChild(&draw->node, arg->parent);
     func_002DD128(draw->matrix);
     {
         P6Node30 *light = arg->light;

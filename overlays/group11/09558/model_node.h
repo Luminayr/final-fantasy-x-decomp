@@ -2,6 +2,8 @@
 #define FFX_09558_MODEL_NODE_H
 
 #include "p6_overlay.h"
+#include "p6_attach.h"
+#include "p6_visit.h"
 #include "ffx/mdc_model.h"
 #include "ffx/model_draw_types.h"
 
@@ -147,43 +149,5 @@ void func_01B05F48(CharacterDraw **);
 s32 func_0010D380(struct Chr *, s32, s32);
 s32 func_0010D3A8(struct Chr *, s32, s32);
 s32 func_00107BE8(struct Chr *, s32);
-
-/* Each callback may unlink its own node. Save the previous sibling first. */
-static __inline__ void visitDrawChildren(P6Iter *visit)
-{
-    P6Node *parent = visit->cur;
-    if (parent->mark == visit->mark) {
-        visit->done = 0;
-    } else {
-        P6Node *child = parent->last;
-        while (child != parent) {
-            visit->cur = child;
-            child = child->prev;
-            visit->cur->vt->fn[7](visit);
-        }
-        visit->cur = parent;
-        parent->mark = visit->mark;
-        visit->done = 1;
-    }
-}
-
-static __inline__ void attachDrawNode(P6Node *node, P6Node *parent)
-{
-    node->mark = 0xFF;
-    node->last = node;
-    node->first = node;
-    node->parent = parent;
-    node->b1B = 0;
-    if (parent) {
-        node->next = parent;
-        node->prev = parent->last;
-        if (parent->last == parent)
-            parent->first = node;
-        else
-            parent->last->next = node;
-        parent->last = node;
-        parent->count++;
-    }
-}
 
 #endif

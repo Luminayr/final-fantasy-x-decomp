@@ -4,7 +4,7 @@ void func_01B05998(MeshInit *arg)
 {
     MeshDraw *draw = arg->draw;
     P6Node *parent = arg->parent;
-    attachDrawNode(&draw->node, parent);
+    P6LinkChild(&draw->node, parent);
     {
         /* DEBT(ORDER): Preserve the table, color and transform store order. */
         volatile MeshDraw *n = arg->draw;

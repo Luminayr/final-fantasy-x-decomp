@@ -10,7 +10,7 @@ extern void func_002DCE38(void *, void *, void *);
 void func_01B05A20(P6Iter *visit) {
     float mat[16];
     NodeDrawRequest pkt;
-    visitDrawChildren(visit);
+    P6VisitChildren(visit);
     if (visit->done & 1) {
         MeshDraw *draw = (MeshDraw *)visit->cur;
         MeshData *mesh = draw->mesh;

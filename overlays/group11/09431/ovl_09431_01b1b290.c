@@ -1,6 +1,7 @@
 /* Draw a trail along four recorded positions, interpolating sprites at decreasing intervals. */
 #include "vu0.h"
 #include "position_trail.h"
+#include "p6_visit.h"
 
 typedef float Vector[4];
 typedef struct {
@@ -51,10 +52,12 @@ void func_01B1B290(PositionTrailTask *task)
     float scale, spacing, remaining, distance, length;
     u8 *image;
     int firstSample;
+    P6VisitCallback update;
 
     work.visit.cur = &trail->source->node;
     work.visit.mark = D_01B00B04;
-    work.visit.cur->vt->fn[7](&work.visit);
+    update = work.visit.cur->vt->fn[7];
+    update(&work.visit);
     switch (trail->state) {
     case 0:
         trail->state++;
