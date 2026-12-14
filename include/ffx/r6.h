@@ -55,10 +55,6 @@ extern char D_005753B0[];
 extern u8 D_00704012;
 extern R6Obj *D_0054D5E8[];
 
-typedef struct R6Hb {       /* DEBT(NAME): small work block, h + b */
-    u16 h0;
-    u8 b2;
-} R6Hb;
 
 /* The slot retains the key whose delta is subtracted at teardown. */
 typedef struct T6_VKeyF { int key; u8 pad4[0xC]; float d[3]; } T6_VKeyF;
@@ -80,7 +76,7 @@ extern u8 D_006EA450[];
 
 void func_00297210(R6Obj *obj, int a);
 void func_002973B8(R6Obj *obj, int a);
-void func_0027F2E8(R6Hb *dst, DataRef **p);
+void func_0027F2E8(ParticleFrameCursor *dst, ShapeAnimation **p);
 
 typedef struct R6Wkw0w1C {
     int w0;
@@ -191,22 +187,6 @@ extern R6Ent8 D_006EA550[32];
 
 typedef struct R6W8 { u8 pad0[8]; int *p8; int hC; } R6W8;
 
-/* Request block built on the stack by the 0x28C310 family. DEBT(NAME): guessed */
-typedef struct R6Req5 {
-    void *self;
-    int w4;
-    void *tbl;
-    float fC;
-    void *sub;
-} R6Req5;
-typedef struct R6Req6 {
-    void *self;
-    int w4;
-    void *tbl;
-    float fC;
-    float f10;
-    void *sub;
-} R6Req6;
 typedef struct R6EmitA {    /* DEBT(NAME): object handed to func_0027FD60 */
     u8 pad0[0x10];
     u8 sub[0x20];
@@ -221,8 +201,6 @@ typedef struct R6EmitB {    /* DEBT(NAME): object handed to func_0027F960 */
     int w58;
 } R6EmitB;
 extern u8 D_006A3A70[];
-void func_0027FD60(void *req, int n);
-void func_0027F960(void *req, int n);
 
 
 

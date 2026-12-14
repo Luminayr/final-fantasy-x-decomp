@@ -376,21 +376,10 @@ void func_002718A0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the delay before restoring ra */
 }
 
-typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *mtx2;
-    /* 0x20 */ u32 pad20[4];
-} Pkt271988;
 
 void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
 {
-    Pkt271988 pkt;
+    ShapeDrawWork shapeWork;
     float m30[4][4] __attribute__((aligned(16)));
     float m70[4][4] __attribute__((aligned(16)));
     float mB0[4][4] __attribute__((aligned(16)));
@@ -399,9 +388,9 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     float m170[4][4] __attribute__((aligned(16)));
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
-    PtAnim **entry;
+    ShapeAnimation **entry;
     u8 *shape;
-    PtAnim *data;
+    ShapeAnimation *data;
     Particle *part;
     float *w;
     s32 n;
@@ -412,23 +401,23 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
         return;
     }
     entry = D_006A3924->tbl + k->id;
-    pkt.flags = 0;
+    shapeWork.draw.flags = 0;
     if (k->draw.flag800 != 0) {
-        pkt.flags = 0x800;
+        shapeWork.draw.flags = 0x800;
     }
     if (k->draw.flag400 != 0) {
-        pkt.flags |= 0x400;
+        shapeWork.draw.flags |= 0x400;
     }
     if (k->draw.secondMatrix != 0) {
-        pkt.mtx2 = m70;
+        shapeWork.draw.secondMatrix = m70;
     } else {
-        pkt.mtx2 = 0;
+        shapeWork.draw.secondMatrix = 0;
     }
-    pkt.unk18 = 0;
+    shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    pkt.unk08 = 0;
-    pkt.mtx = m30;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
     mF0[3][1] = zero;
@@ -464,8 +453,8 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->keys)->ofs;
-            MMI_MUL_COLOR(pkt.col, &s->rec[part->age], ppvMng->scale);
+            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;
@@ -500,8 +489,8 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
                     break;
                 }
             }
-            pkt.pkt = D_006A3BCC;
-            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+            shapeWork.draw.packet = D_006A3BCC;
+            D_006A3BCC = func_002CD590(shape, &shapeWork.draw);
         }
     }
 }
@@ -509,9 +498,9 @@ void func_00271988(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx, T6_PSysW *s)
 
 void func_002725B8(PtEmitter *e, PtOwner *o)
 {
-    PtAnim *anim = D_006A3924->tbl[e->id];
+    ShapeAnimation *anim = D_006A3924->tbl[e->id];
     Particle *p = o->parts;
-    PtKey *k;
+    ShapeFrame *k;
     int i;
     u16 f;
     int n = e->count;
@@ -519,7 +508,7 @@ void func_002725B8(PtEmitter *e, PtOwner *o)
     for (i = 0; i < n; i++, p++) {
         if (p->flags & 1) {
             p->age++;
-            k = &anim->keys[p->frame];
+            k = &anim->frames[p->frame];
             if (p->age >= o->nrec) {
                 p->flags &= ~1;
             }
@@ -534,10 +523,10 @@ void func_002725B8(PtEmitter *e, PtOwner *o)
             p->scale.y += p->scaleStep.y;
             p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
-            if (p->time >= k->dur) {
-                p->time -= k->dur;
+            if (p->time >= k->duration) {
+                p->time -= k->duration;
                 f = p->frame;
-                if (++p->frame >= anim->frames) {
+                if (++p->frame >= anim->packetCount) {
                     if (k->flags & 0x80) {
                         p->frame = 0;
                     } else {
@@ -2211,21 +2200,10 @@ void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the delay before restoring ra */
 }
 
-typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *mtx2;
-    /* 0x20 */ u32 pad20[4];
-} Pkt276008;
 
 void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
 {
-    Pkt276008 pkt;
+    ShapeDrawWork shapeWork;
     float m30[4][4] __attribute__((aligned(16)));
     float m70[4][4] __attribute__((aligned(16)));
     float mB0[4][4] __attribute__((aligned(16)));
@@ -2234,9 +2212,9 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     float m170[4][4] __attribute__((aligned(16)));
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
-    PtAnim **entry;
+    ShapeAnimation **entry;
     u8 *shape;
-    PtAnim *data;
+    ShapeAnimation *data;
     Particle *part;
     float *w;
     s32 n;
@@ -2247,23 +2225,23 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
         return;
     }
     entry = D_006A3924->tbl + k->id;
-    pkt.flags = 0;
+    shapeWork.draw.flags = 0;
     if (k->draw.flag800 != 0) {
-        pkt.flags = 0x800;
+        shapeWork.draw.flags = 0x800;
     }
     if (k->draw.flag400 != 0) {
-        pkt.flags |= 0x400;
+        shapeWork.draw.flags |= 0x400;
     }
     if (k->draw.secondMatrix != 0) {
-        pkt.mtx2 = m70;
+        shapeWork.draw.secondMatrix = m70;
     } else {
-        pkt.mtx2 = 0;
+        shapeWork.draw.secondMatrix = 0;
     }
-    pkt.unk18 = 0;
+    shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    pkt.unk08 = 0;
-    pkt.mtx = m30;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
     mF0[3][1] = zero;
@@ -2299,8 +2277,8 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->keys)->ofs;
-            MMI_MUL_COLOR(pkt.col, &s->rec[part->age], ppvMng->scale);
+            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->rec[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;
@@ -2335,8 +2313,8 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
                     break;
                 }
             }
-            pkt.pkt = D_006A3BCC;
-            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+            shapeWork.draw.packet = D_006A3BCC;
+            D_006A3BCC = func_002CD590(shape, &shapeWork.draw);
         }
     }
 }
@@ -2344,9 +2322,9 @@ void func_00276008(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx, T6_PSysB *s)
 
 void func_00276C38(PtEmitterB *e, PtOwnerB *o)
 {
-    PtAnim *anim = D_006A3924->tbl[e->id];
+    ShapeAnimation *anim = D_006A3924->tbl[e->id];
     Particle *p = o->parts;
-    PtKey *k;
+    ShapeFrame *k;
     int i;
     u16 f;
     int n = e->count;
@@ -2354,7 +2332,7 @@ void func_00276C38(PtEmitterB *e, PtOwnerB *o)
     for (i = 0; i < n; i++, p++) {
         if (p->flags & 1) {
             p->age++;
-            k = &anim->keys[p->frame];
+            k = &anim->frames[p->frame];
             if (p->age >= o->nrec) {
                 p->flags &= ~1;
             }
@@ -2369,10 +2347,10 @@ void func_00276C38(PtEmitterB *e, PtOwnerB *o)
             p->scale.y += p->scaleStep.y;
             p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
-            if (p->time >= k->dur) {
-                p->time -= k->dur;
+            if (p->time >= k->duration) {
+                p->time -= k->duration;
                 f = p->frame;
-                if (++p->frame >= anim->frames) {
+                if (++p->frame >= anim->packetCount) {
                     if (k->flags & 0x80) {
                         p->frame = 0;
                     } else {

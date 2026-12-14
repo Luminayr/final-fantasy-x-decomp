@@ -15,8 +15,6 @@ extern R2Cam30 *ms_screen_now;
 void func_0018F260(float *m, float x, float y, float z);
 void func_2038588(void);
 
-/* 0x58-byte record initialised by func_001A1780 */
-typedef struct R2Rec1A17 { int f0; int f4; u8 pad8[0x18]; void *f20; u8 pad24[0x24]; void *f48; void *f4C; u8 f50[1]; } R2Rec1A17;
 
 typedef struct R2Pair08 { int f0; int f4; int f8; } R2Pair08;
 typedef struct R2Obj6C { u8 pad0[0x6C]; float f6C; } R2Obj6C;

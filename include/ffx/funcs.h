@@ -3479,10 +3479,14 @@ void *pppAlloc(struct HHead *h, int size);
 typedef void (*EvFrameCb)(ScriptWork *base, void *ev, const T6_LtPt *point, ScriptWork **out);
 int func_0027F180(ScriptWork *base, void *ev, EvFrameCb cb, u16 *work, int a, int b, int c);
 void func_0027F928(void *w);
-void func_0027FC48(AttachWork *w, DataRef **p, int b);
+void func_0027F960(ParticleLineDraw *req, int flags);
+void func_0027FD60(ParticleAttachDraw *req, int flags);
+void func_0027FF18(ParticleTimedDraw *req, int flags);
+void func_00280180(ParticleTimedDraw *req, int flags);
+void func_0027FC48(KeLnsSlot *slot, ShapeAnimation **anim, int seed);
 void func_0027FD48(R6VObj *w);
 void func_0027FF00(R6VObj *w);
-void func_00280150(AttachWork *w, DataRef **p);
+void func_00280150(AttachWork *w, ShapeAnimation **p);
 void func_00280168(R6VObj *w);
 void func_002803A8(R6VObj *w);
 void KeThBP_Quit(KeThBP *o);
@@ -3772,7 +3776,7 @@ void func_002B2FF0(s32 a, s32 b, s32 c);
 void func_002B40E8(int *p, int b, int size);
 void op_oef2_set(void *a, void *b);
 void op_md_tex0_change_limit(s32 a, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
-int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); callers pass differently typed draw blocks */
+void *func_002CD590(void *shape, ShapeDrawParams *draw);
 void func_002CEDD8(ShapeAnimation *address, s64 value, int first, int last);
 void func_002CEE70(ShapeAnimation *a, s32 b, s32 c, s32 d, s32 e);
 struct OpD07A0Out;
@@ -4221,9 +4225,9 @@ void func_00198F88(int a);
 
 void rcbgGuideUpdateEx(void);
 
-void func_001A17E8(u32 *o);
+void func_001A17E8(RcefAnimation *o);
 
-void func_001A1948(u32 *o);
+void func_001A1948(RcefAnimation *o);
 
 void pppFpLoop(void);
 

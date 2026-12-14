@@ -13,27 +13,13 @@ int func_00257A08(int ch);
 u8 *func_001FE2F8(void *a, int b, int c, int d);
 
 /* ---- #84, #85 c_27EBD8 ---- */
-typedef struct G4Hb { /* DEBT(NAME): particle frame/key cursor */
-    u16 h0;
-    u8 b2;
-} G4Hb;
 
-typedef struct G4PtSub { /* DEBT(NAME): sub-block at +0x10 of G4PtPlayer */
-    u8 pad0[2];
-    u16 h2;
-    u8 pad4[4];
-    int w8;
-    u16 hC;
-    u8 padE[6];
-    u8 *p14;
-    u8 b18;
-} G4PtSub;
 
 typedef struct G4PtPlayer { /* DEBT(NAME): particle player passed to func_0027F300/func_0027F3A0 */
-    PtAnim **anim;
-    G4Hb *pos;
+    ShapeAnimation **anim;
+    ParticleFrameCursor *pos;
     u8 pad8[8];
-    G4PtSub sub;
+    ShapeDrawParams draw;
 } G4PtPlayer;
 
 void func_0027F300(G4PtPlayer *p);

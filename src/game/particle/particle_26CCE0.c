@@ -373,37 +373,18 @@ void func_0026D890(char *base, T6_PrEnt *ctx) {
 }
 
 typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *unk1C;
-    /* 0x20 */ u32 pad20[2];
-} Pkt26D8B0;
-
-typedef struct {
-    /* 0x00 */ s16 ofs;
-    /* 0x02 */ s16 dur;
-    /* 0x04 */ s8 flag;
-    /* 0x05 */ u8 pad[3];
-} Frame26D8B0;
-
-typedef struct {
     /* 0x00 */ u16 h0;
     /* 0x02 */ u16 h2;
 } Work26D8B0;
 
 void func_0026D8B0(u8 *base, u8 *k, T6_PrEnt *ctx)
 {
-    Pkt26D8B0 pkt;
+    ShapeDrawWork shapeWork;
     u8 *col_src;
     Work26D8B0 *w;
-    u8 **entry;
-    u8 *data;
-    Frame26D8B0 *frame;
+    ShapeAnimation **entry;
+    ShapeAnimation *data;
+    ShapeFrame *frame;
     s32 ofs;
 
     w = SLOT_WORK(Work26D8B0, base, ctx, 0);
@@ -411,28 +392,28 @@ void func_0026D8B0(u8 *base, u8 *k, T6_PrEnt *ctx)
     if (*(u32 *)(k + 4) == 0xFFFF) {
         return;
     }
-    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(k + 4);
-    pkt.unk1C = base + 0x50;
-    pkt.mtx = base + 0x50;
-    pkt.flags = 0x80;
-    pkt.unk08 = 0;
-    pkt.unk18 = 0;
-    MMI_MUL_COLOR(pkt.col, col_src, (u8 *)ppvMng + 0x70);
+    entry = D_006A3924->tbl + *(u32 *)(k + 4);
+    shapeWork.draw.secondMatrix = base + 0x50;
+    shapeWork.draw.matrix = base + 0x50;
+    shapeWork.draw.flags = 0x80;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.field18 = 0;
+    MMI_MUL_COLOR(shapeWork.draw.color.channel, col_src, (u8 *)ppvMng + 0x70);
     data = *entry;
-    frame = (Frame26D8B0 *)(data + ((w->h2 << 3) + 0x10));
-    ofs = frame->ofs;
-    pkt.pkt = D_006A3BCC;
-    D_006A3BCC = (u8 *)func_002CD590(data + ofs, &pkt);
+    frame = &data->frames[w->h2];
+    ofs = frame->offset;
+    shapeWork.draw.packet = D_006A3BCC;
+    D_006A3BCC = func_002CD590((u8 *)data + ofs, &shapeWork.draw);
     if (D_006A3BC4 == 0) {
         w->h0 += *(u16 *)(k + 8);
-        if (w->h0 >= frame->dur) {
+        if (w->h0 >= frame->duration) {
             u16 old = w->h2;
-            w->h0 -= (u16)frame->dur;
+            w->h0 -= (u16)frame->duration;
             w->h2 = old + 1;
-            if (w->h2 >= *(s16 *)(data + 6)) {
-                if (frame->flag & 0x80) {
+            if (w->h2 >= data->packetCount) {
+                if (frame->flags & 0x80) {
                     w->h0 = 0;
-                    __asm__("" : : : "memory");
+                    __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
                     w->h2 = 0;
                 } else {
                     w->h2 = old;

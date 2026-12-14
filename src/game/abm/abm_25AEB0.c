@@ -977,19 +977,6 @@ void func_0025CB68(void)
     op1_md_draw((int)mdl, &param);
 }
 
-/* draw parameter block of func_002CD590 (same layout as Draw256A90 in abmap_256098.c) */
-typedef struct {
-    u16 x00;
-    u16 x02;
-    u32 col;
-    u64 x08;
-    void *x10;
-    void *x14;
-    u8 x18;
-    u8 pad19[3];
-    void *x1C;
-    u8 pad20[0x10];
-} Draw25CD18;
 
 typedef struct { u32 edge, core, glow, accent, unused10; } AbmLinkPalette;
 extern AbmLinkPalette D_00327820[];
@@ -1000,7 +987,7 @@ void func_0025CD18(void)
     float modelMatrix[16] __attribute__((aligned(16)));
     float viewMatrix[16] __attribute__((aligned(16)));
     float placementMatrix[16] __attribute__((aligned(16)));
-    Draw25CD18 draw;
+    ShapeDrawWork shapeWork;
     u8 *base = (u8 *)lpamng;
     int mask;
     int flag;
@@ -1048,15 +1035,15 @@ void func_0025CD18(void)
     MMI_OP2Z("ppacb", col, col);
     view = viewMatrix;
     placement = placementMatrix;
-    draw.x08 = 0;
-    draw.x18 = 0;
-    draw.x10 = view;
-    draw.x1C = placement;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.field18 = 0;
+    shapeWork.draw.matrix = view;
+    shapeWork.draw.secondMatrix = placement;
     MMI_SQ_ZERO(0x0, placement);
     MMI_SQ_ZERO(0x10, placement);
     MMI_SQ_ZERO(0x20, placement);
     MMI_SQ_ZERO(0x30, placement);
-    draw.x02 = 0x14;
+    shapeWork.draw.flags = 0x14;
     placementMatrix[14] = 16384.0f;
     placementMatrix[15] = 1.0f;
     if (n-- != 0) {
@@ -1069,7 +1056,7 @@ void func_0025CD18(void)
 
             if (ent->parameterId != none && vis[ent->cell] != 0) {
                 u8 *mat;
-                u32 a0;
+                void *a0;
 
                 MMI_SQ_ZERO(0x0, modelMatrix);
                 MMI_SQ_ZERO(0x10, modelMatrix);
@@ -1134,17 +1121,17 @@ void func_0025CD18(void)
                     e = (AbmNodeIcon *)((u8 *)tbl + ent->parameterId * k);
                 }
                 if (ent->flags & mask) {
-                    draw.col = c1;
-                    a0 = (u32)e->active;
+                    shapeWork.draw.color.word = c1;
+                    a0 = e->active;
                 } else {
-                    draw.col = c2;
-                    a0 = (u32)e->inactive;
+                    shapeWork.draw.color.word = c2;
+                    a0 = e->inactive;
                 }
-                func_002CD590(a0, &draw);
+                func_002CD590(a0, &shapeWork.draw);
                 if (flag && (ent->selectionFlags & 2)) {
-                    a0 = (u32)e->highlight;
-                    draw.col = col;
-                    func_002CD590(a0, &draw);
+                    a0 = e->highlight;
+                    shapeWork.draw.color.word = col;
+                    func_002CD590(a0, &shapeWork.draw);
                 }
             }
             ent++;

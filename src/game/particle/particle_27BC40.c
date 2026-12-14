@@ -503,21 +503,10 @@ void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
     }
 }
 
-typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *mtx2;
-    /* 0x20 */ u32 pad20[4];
-} Pkt27CAB0;
 
 void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrackWork *s)
 {
-    Pkt27CAB0 pkt;
+    ShapeDrawWork shapeWork;
     float m30[4][4] __attribute__((aligned(16)));
     float m70[4][4] __attribute__((aligned(16)));
     float mB0[4][4] __attribute__((aligned(16)));
@@ -526,9 +515,9 @@ void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrack
     float m170[4][4] __attribute__((aligned(16)));
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
-    PtAnim **entry;
+    ShapeAnimation **entry;
     u8 *shape;
-    PtAnim *data;
+    ShapeAnimation *data;
     Particle *part;
     float *w;
     s32 n;
@@ -539,23 +528,23 @@ void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrack
         return;
     }
     entry = D_006A3924->tbl + k->id;
-    pkt.flags = 0;
+    shapeWork.draw.flags = 0;
     if (k->draw.flag800 != 0) {
-        pkt.flags = 0x800;
+        shapeWork.draw.flags = 0x800;
     }
     if (k->draw.flag400 != 0) {
-        pkt.flags |= 0x400;
+        shapeWork.draw.flags |= 0x400;
     }
     if (k->draw.secondMatrix != 0) {
-        pkt.mtx2 = m70;
+        shapeWork.draw.secondMatrix = m70;
     } else {
-        pkt.mtx2 = 0;
+        shapeWork.draw.secondMatrix = 0;
     }
-    pkt.unk18 = 0;
+    shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    pkt.unk08 = 0;
-    pkt.mtx = m30;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
     mF0[3][1] = zero;
@@ -591,8 +580,8 @@ void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrack
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->keys)->ofs;
-            MMI_MUL_COLOR(pkt.col, &s->colors[part->age], ppvMng->scale);
+            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;
@@ -627,8 +616,8 @@ void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrack
                     break;
                 }
             }
-            pkt.pkt = D_006A3BCC;
-            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+            shapeWork.draw.packet = D_006A3BCC;
+            D_006A3BCC = func_002CD590(shape, &shapeWork.draw);
         }
     }
 }
@@ -636,16 +625,16 @@ void func_0027CAB0(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx, ParticleTrack
 
 void func_0027D6E0(ParticleTrackKey *e, ParticleTrackWork *o)
 {
-    PtAnim *anim = D_006A3924->tbl[e->id];
+    ShapeAnimation *anim = D_006A3924->tbl[e->id];
     Particle *p = o->parts;
-    PtKey *k;
+    ShapeFrame *k;
     int i;
     u16 f;
     int n = e->count;
 
     for (i = 0; i < n; i++, p++) {
         if (p->flags & 1) {
-            k = &anim->keys[p->frame];
+            k = &anim->frames[p->frame];
             func_002DD020(&p->position, &p->position, &o->velocities[p->age]);
             p->scaleStep.x += e->scaleAccel.x;
             p->scaleStep.y += e->scaleAccel.y;
@@ -654,10 +643,10 @@ void func_0027D6E0(ParticleTrackKey *e, ParticleTrackWork *o)
             p->scale.y += p->scaleStep.y;
             p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
-            if (p->time >= k->dur) {
-                p->time -= k->dur;
+            if (p->time >= k->duration) {
+                p->time -= k->duration;
                 f = p->frame;
-                if (++p->frame >= anim->frames) {
+                if (++p->frame >= anim->packetCount) {
                     if (k->flags & 0x80) {
                         p->frame = 0;
                     } else {
@@ -888,21 +877,10 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
     }
 }
 
-typedef struct {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 col[4];
-    /* 0x08 */ u64 unk08;
-    /* 0x10 */ void *mtx;
-    /* 0x14 */ u8 *pkt;
-    /* 0x18 */ u8 unk18;
-    /* 0x1C */ void *mtx2;
-    /* 0x20 */ u32 pad20[4];
-} Pkt27E080;
 
 void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccelWork *s)
 {
-    Pkt27E080 pkt;
+    ShapeDrawWork shapeWork;
     float m30[4][4] __attribute__((aligned(16)));
     float m70[4][4] __attribute__((aligned(16)));
     float mB0[4][4] __attribute__((aligned(16)));
@@ -911,9 +889,9 @@ void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccel
     float m170[4][4] __attribute__((aligned(16)));
     float m1B0[4][4] __attribute__((aligned(16)));
     float m1F0[4][4] __attribute__((aligned(16)));
-    PtAnim **entry;
+    ShapeAnimation **entry;
     u8 *shape;
-    PtAnim *data;
+    ShapeAnimation *data;
     ParticleExt *part;
     float *w;
     s32 n;
@@ -924,23 +902,23 @@ void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccel
         return;
     }
     entry = D_006A3924->tbl + k->id;
-    pkt.flags = 0;
+    shapeWork.draw.flags = 0;
     if (k->draw.flag800 != 0) {
-        pkt.flags = 0x800;
+        shapeWork.draw.flags = 0x800;
     }
     if (k->draw.flag400 != 0) {
-        pkt.flags |= 0x400;
+        shapeWork.draw.flags |= 0x400;
     }
     if (k->draw.secondMatrix != 0) {
-        pkt.mtx2 = m70;
+        shapeWork.draw.secondMatrix = m70;
     } else {
-        pkt.mtx2 = 0;
+        shapeWork.draw.secondMatrix = 0;
     }
-    pkt.unk18 = 0;
+    shapeWork.draw.field18 = 0;
     data = *entry;
     zero = 0.0f;
-    pkt.unk08 = 0;
-    pkt.mtx = m30;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.matrix = m30;
     func_002DD0C0(mF0, D_006A3970);
     mF0[3][2] = zero;
     mF0[3][1] = zero;
@@ -966,8 +944,8 @@ void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccel
     n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
-            shape = (u8 *)data + (part->frame + data->keys)->ofs;
-            MMI_MUL_COLOR(pkt.col, &s->colors[part->age], ppvMng->scale);
+            shape = (u8 *)data + (part->frame + data->frames)->offset;
+            MMI_MUL_COLOR(shapeWork.draw.color.channel, &s->colors[part->age], ppvMng->scale);
             func_002DD128(mB0);
             mB0[0][0] = part->scale.x;
             mB0[1][1] = part->scale.y;
@@ -1002,8 +980,8 @@ void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccel
                     break;
                 }
             }
-            pkt.pkt = D_006A3BCC;
-            D_006A3BCC = (u8 *)func_002CD590(shape, &pkt);
+            shapeWork.draw.packet = D_006A3BCC;
+            D_006A3BCC = func_002CD590(shape, &shapeWork.draw);
         }
     }
 }
@@ -1011,9 +989,9 @@ void func_0027E080(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx, ParticleAccel
 
 void func_0027EBD8(ParticleAccelKey *e, ParticleAccelWork *o)
 {
-    PtAnim *anim = D_006A3924->tbl[e->id];
+    ShapeAnimation *anim = D_006A3924->tbl[e->id];
     ParticleExt *p = o->parts;
-    PtKey *k;
+    ShapeFrame *k;
     int i;
     u16 f;
     int n = e->count;
@@ -1021,7 +999,7 @@ void func_0027EBD8(ParticleAccelKey *e, ParticleAccelWork *o)
     for (i = 0; i < n; i++, p++) {
         if (p->flags & 1) {
             p->age++;
-            k = &anim->keys[p->frame];
+            k = &anim->frames[p->frame];
             if (p->age >= o->nrec) {
                 p->flags &= ~1;
             }
@@ -1034,10 +1012,10 @@ void func_0027EBD8(ParticleAccelKey *e, ParticleAccelWork *o)
             p->scale.y += p->scaleStep.y;
             p->scale.z += p->scaleStep.z;
             p->time += e->speed.h;
-            if (p->time >= k->dur) {
-                p->time -= k->dur;
+            if (p->time >= k->duration) {
+                p->time -= k->duration;
                 f = p->frame;
-                if (++p->frame >= anim->frames) {
+                if (++p->frame >= anim->packetCount) {
                     if (k->flags & 0x80) {
                         p->frame = 0;
                     } else {

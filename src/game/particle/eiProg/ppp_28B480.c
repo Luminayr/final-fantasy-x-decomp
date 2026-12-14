@@ -57,7 +57,7 @@ void func_0028B5B8(char *base, T6_PrEnt *ctx) {
 void func_0028B5D8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     ScriptMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
-    DataRef **p;
+    ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
         w->ref = SLOT_WORK(char, base, ctx, 1);
@@ -67,8 +67,8 @@ void func_0028B5D8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
             p = D_006A3924->tbl + msg->idx;
             if (p != w->cur) {
                 w->cur = p;
-                w->h8 = (*p)->keys[0].dur;
-                w->a.b = 0;
+                w->cursor.elapsed = (*p)->frames[0].duration;
+                w->cursor.frame.index = 0;
             }
         }
     }
@@ -77,17 +77,17 @@ void func_0028B5D8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
 void func_0028B658(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
-    T6_ColReq req;
+    ParticleAttachDraw req;
 
     func_0028B5D8(base, msg, ctx);
-    req.col[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.tbl = D_006A3A70;
-    req.fC = msg->fC;
-    req.sub = mgr->pose.scale;
-    req.self = SLOT_WORK(void, base, ctx, 0);
+    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    req.matrix = D_006A3A70;
+    req.scale = msg->fC;
+    req.axisScale = mgr->pose.scale;
+    req.work = SLOT_WORK(void, base, ctx, 0);
     func_0027FD60(&req, 0);
 }
 
@@ -97,20 +97,20 @@ void func_0028B740(char *base, T6_PrEnt *ctx) {
 
 void func_0028B758(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     AttachMsg *msg = m;
-    AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
-    DataRef **p;
+    KeLnsSlot *w = SLOT_WORK(KeLnsSlot, base, ctx, 0);
+    ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
-        w->ref = SLOT_WORK(char, base, ctx, 1);
+        w->w = SLOT_WORK(char, base, ctx, 1);
         if (msg->idx == 0xFFFF) {
-            w->cur = 0;
+            w->anim = 0;
         } else {
             p = D_006A3924->tbl + msg->idx;
-            if (p != w->cur) {
+            if (p != w->anim) {
                 func_0027FC48(w, p, msg->b16);
             }
         }
-        w->a.h = msg->h12;
+        w->hA = msg->h12;
         w->hC = msg->h10;
         w->bE = msg->b17;
     }
@@ -119,18 +119,18 @@ void func_0028B758(ScriptWork *base, void *m, T6_PrEnt *ctx) {
 void func_0028B808(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
-    T6_ColReq6 req;
+    ParticleLineDraw req;
 
     func_0028B758(base, msg, ctx);
-    req.col[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.fC = msg->fC;
-    req.f10 = msg->h14;
-    req.tbl = D_006A3A70;
-    req.sub = mgr->pose.scale;
-    req.self = SLOT_WORK(void, base, ctx, 0);
+    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    req.scale = msg->fC;
+    req.length = msg->h14;
+    req.matrix = D_006A3A70;
+    req.axisScale = mgr->pose.scale;
+    req.slot = SLOT_WORK(void, base, ctx, 0);
     func_0027F960(&req, 0);
 }
 
@@ -144,7 +144,7 @@ void func_0028B900(char *base, T6_PrEnt *ctx) {
 void func_0028B940(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     ScriptMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
-    DataRef **p;
+    ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
         w->ref = SLOT_WORK(char, base, ctx, 1);
@@ -162,19 +162,19 @@ void func_0028B940(ScriptWork *base, void *m, T6_PrEnt *ctx) {
 void func_0028B9B8(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
-    T6_ColReqH req;
+    ParticleTimedDraw req;
 
     func_0028B940(base, msg, ctx);
-    req.col[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.h10 = msg->h10;
-    req.h12 = msg->h12;
-    req.fC = msg->fC;
-    req.tbl = D_006A3A70;
-    req.sub = mgr->pose.scale;
-    req.self = SLOT_WORK(void, base, ctx, 0);
+    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    req.duration = msg->h10;
+    req.mode = msg->h12;
+    req.scale = msg->fC;
+    req.matrix = D_006A3A70;
+    req.axisScale = mgr->pose.scale;
+    req.work = SLOT_WORK(void, base, ctx, 0);
     func_0027FF18(&req, 0);
 }
 
@@ -185,7 +185,7 @@ void func_0028BAB0(char *base, T6_PrEnt *ctx) {
 void func_0028BAC8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
     ScriptMsg *msg = m;
     AttachWork *w = SLOT_WORK(AttachWork, base, ctx, 0);
-    DataRef **p;
+    ShapeAnimation **p;
 
     if (msg->id == base->frameTime) {
         w->ref = SLOT_WORK(char, base, ctx, 1);
@@ -195,8 +195,8 @@ void func_0028BAC8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
             p = D_006A3924->tbl + msg->idx;
             if (p != w->cur) {
                 w->cur = p;
-                w->h8 = (*p)->keys[0].dur;
-                w->a.b = 0;
+                w->cursor.elapsed = (*p)->frames[0].duration;
+                w->cursor.frame.index = 0;
             }
         }
     }
@@ -205,19 +205,19 @@ void func_0028BAC8(ScriptWork *base, void *m, T6_PrEnt *ctx) {
 void func_0028BB48(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 {
     T6_ColMgr *mgr = ppvMng;
-    T6_ColReqH req;
+    ParticleTimedDraw req;
 
     func_0028BAC8(base, msg, ctx);
-    req.col[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
-    req.col[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
-    req.col[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
-    req.col[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
-    req.fC = msg->fC;
-    req.tbl = D_006A3A70;
-    req.h10 = msg->h10;
-    req.h12 = msg->h12;
-    req.sub = mgr->pose.scale;
-    req.self = SLOT_WORK(void, base, ctx, 0);
+    req.color.channel[0] = (msg->col[0] * ppvMng->scale[0]) >> 12;
+    req.color.channel[1] = (msg->col[1] * ppvMng->scale[1]) >> 12;
+    req.color.channel[2] = (msg->col[2] * ppvMng->scale[2]) >> 12;
+    req.color.channel[3] = (msg->col[3] * ppvMng->scale[3]) >> 12;
+    req.scale = msg->fC;
+    req.matrix = D_006A3A70;
+    req.duration = msg->h10;
+    req.mode = msg->h12;
+    req.axisScale = mgr->pose.scale;
+    req.work = SLOT_WORK(void, base, ctx, 0);
     func_00280180(&req, 0);
 }
 
@@ -472,13 +472,13 @@ void func_0028C230(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 
 void func_0028C310(void *p) {
     R6EmitA *o = p;
-    R6Req5 req;
+    ParticleAttachDraw req;
 
-    req.self = o;
-    req.w4 = o->w34;
-    req.fC = o->f30;
-    req.tbl = D_006A3A70;
-    req.sub = o->sub;
+    req.work = (void *)o;
+    req.color.word = o->w34;
+    req.scale = o->f30;
+    req.matrix = D_006A3A70;
+    req.axisScale = (float *)o->sub;
     func_0027FD60(&req, 4);
 }
 
@@ -512,14 +512,14 @@ void func_0028C3D0(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 
 void func_0028C4C0(void *p) {
     R6EmitB *o = p;
-    R6Req6 req;
+    ParticleLineDraw req;
 
-    req.self = o;
-    req.f10 = o->f50;
-    req.w4 = o->w58;
-    req.fC = o->f54;
-    req.tbl = D_006A3A70;
-    req.sub = o->sub;
+    req.slot = (void *)o;
+    req.length = o->f50;
+    req.color.word = o->w58;
+    req.scale = o->f54;
+    req.matrix = D_006A3A70;
+    req.axisScale = (float *)o->sub;
     func_0027F960(&req, 4);
 }
 
@@ -556,15 +556,15 @@ void func_0028C590(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 void func_0028C690(void *p)
 {
     V6EmitH *o = p;
-    T6_ColReqH req;
+    ParticleTimedDraw req;
 
-    req.self = o;
-    *(int *)req.col = o->w34; /* DEBT(CAST): colour bytes copied as one word */
-    req.h10 = o->f38;
-    req.h12 = o->f3C;
-    req.fC = o->f30;
-    req.tbl = D_006A3A70;
-    req.sub = o->sub;
+    req.work = (void *)o;
+    req.color.word = o->w34;
+    req.duration = o->f38;
+    req.mode = o->f3C;
+    req.scale = o->f30;
+    req.matrix = D_006A3A70;
+    req.axisScale = (float *)o->sub;
     func_0027FF18(&req, 4);
 }
 
@@ -600,15 +600,15 @@ void func_0028C770(ScriptWork *base, T6_ColMsg *msg, T6_PrEnt *ctx)
 void func_0028C868(void *p)
 {
     V6EmitH2 *o = p;
-    T6_ColReqH req;
+    ParticleTimedDraw req;
 
-    req.self = o;
-    *(int *)req.col = o->w34; /* DEBT(CAST): colour bytes copied as one word */
-    req.fC = o->f30;
-    req.h10 = o->f38;
-    req.h12 = o->h3C;
-    req.tbl = D_006A3A70;
-    req.sub = o->sub;
+    req.work = (void *)o;
+    req.color.word = o->w34;
+    req.scale = o->f30;
+    req.duration = o->f38;
+    req.mode = o->h3C;
+    req.matrix = D_006A3A70;
+    req.axisScale = (float *)o->sub;
     func_00280180(&req, 4);
 }
 

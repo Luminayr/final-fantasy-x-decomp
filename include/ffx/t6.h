@@ -295,40 +295,6 @@ typedef struct T6_WkCol50 {
     float f54;
     u8 col[4];
 } T6_WkCol50;
-/* DEBT(NAME): R6Req5 with its word at 4 filled byte by byte (colour) */
-typedef struct T6_ColReq {
-    void *self;
-    u8 col[4];
-    void *tbl;
-    float fC;
-    void *sub;
-} T6_ColReq;
-
-/* ---- func_0028B808 ---- */
-/* DEBT(NAME): R6Req6 with its word at 4 filled byte by byte (colour) */
-typedef struct T6_ColReq6 {
-    void *self;
-    u8 col[4];
-    void *tbl;
-    float fC;
-    float f10;
-    void *sub;
-} T6_ColReq6;
-
-/* ---- func_0028B9B8 ---- */
-/* DEBT(NAME): request of func_0027FF18/func_00280180 */
-typedef struct T6_ColReqH {
-    void *self;
-    u8 col[4];
-    void *tbl;
-    float fC;
-    u16 h10;
-    u16 h12;
-    void *sub;
-} T6_ColReqH;
-void func_0027FF18(T6_ColReqH *req, int n);
-void func_00280180(T6_ColReqH *req, int n);
-
 /* ---- pppKeLnsLpTDraw ---- */
 /* DEBT(NAME): message of pppKeLnsLpTDraw */
 typedef struct T6_MsgBC58 {

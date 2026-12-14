@@ -1081,8 +1081,6 @@ typedef struct AtelBreakpoint {
     u8 savedOpcode;
     u8 resume;
 } AtelBreakpoint;
-/* Shape animation and texture relocation share the same eight-byte entries.
-   Playback wraps at frameCount. Relocation visits packetCount entries. */
 typedef union W10TextureTag {
     s64 value;
     u32 words[2];
@@ -1095,6 +1093,28 @@ typedef struct W10TexturePacket {
     W10TextureTag tag;
 } W10TexturePacket;
 
+/* Shared by ATEL, animated effects and particle trails. */
+typedef struct ShapeDrawParams {
+    u16 field00;
+    u16 flags;
+    union { u32 word; u8 channel[4]; } color;
+    s16 params[4] __attribute__((aligned(8)));
+    void *matrix;
+    void *packet;
+    u8 field18;
+    u8 pad19[3];
+    void *secondMatrix;
+} ShapeDrawParams;
+
+/* Standalone callers reserve a trailing quadword. Particle players embed
+   just the 0x20-byte parameter block. */
+typedef struct ShapeDrawWork {
+    ShapeDrawParams draw;
+    u8 pad20[16];
+} ShapeDrawWork;
+
+/* Shape animation and texture relocation share the same eight-byte entries.
+   ATEL wraps at frameCount. Effects and texture relocation use packetCount. */
 typedef struct ShapeFrame {
     s16 offset;
     s16 duration;
@@ -1109,6 +1129,21 @@ typedef struct ShapeAnimation {
     u8 pad08[8];
     ShapeFrame frames[0];
 } ShapeAnimation;
+
+typedef struct RcefAnimation {
+    u32 flags;
+    ShapeAnimation *animation;
+    u8 pad08[8];
+    ShapeDrawParams draw;
+    u8 pad30[16];
+    s16 elapsed;
+    s16 frame;
+    s16 step;
+    u8 pad46[2];
+    void *matrix;
+    float *color;
+    float transformed[16];
+} RcefAnimation;
 
 /* Byte offsets are relative to the bank. Zero denotes an absent effect.
    Each effect starts with two channel lengths followed by packed keys. */
@@ -3544,12 +3579,6 @@ typedef struct ScriptMsg {
     int idx;
 } ScriptMsg;
 
-typedef struct PtKey {      /* one frame of a particle animation */
-    s16 ofs;                /* shape offset from the animation header */
-    s16 dur;
-    s8 flags;               /* 0x80: loop */
-    u8 pad5[3];
-} PtKey;
 
 /* The renderer indexes the color history by particle age. */
 typedef struct Particle {   /* 0xA0 bytes */
@@ -3579,12 +3608,10 @@ typedef struct ParticleExt { /* 0xB0 bytes, with per-particle acceleration */
     float transform[4][4];
 } ParticleExt;
 
-typedef struct DataRef {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    PtKey keys[1];
-} DataRef, PtAnim;
+typedef struct ParticleFrameCursor {
+    u16 elapsed;
+    union { u16 word; u8 index; } frame;
+} ParticleFrameCursor;
 
 /* DEBT(TYPE): the speed load must alias float stores for the original schedule. */
 typedef union ParticleSpeed {
@@ -3598,6 +3625,41 @@ typedef struct ParticleTransform {
     u8 mode;
     u8 flipMask;
 } ParticleTransform;
+
+/* Slot zero of the trail renderers combines the point ring and frame clock. */
+typedef struct ParticleTrail {
+    u8 count;
+    u8 cur;
+    u16 time;
+    u16 frame;
+    u8 pad06[10];
+    Vec4 points[0];
+} ParticleTrail;
+
+typedef struct ParticleTrailKey {
+    u8 pad00[4];
+    u32 id;
+    u16 rate;
+    u8 pad0A[6];
+    s16 color[4];
+    float endScale;
+    float spacing;
+    u16 copies;
+    u8 flag800, flag400, secondMatrix;
+} ParticleTrailKey;
+
+typedef struct ParticleGradientKey {
+    u8 pad00[4];
+    u32 id;
+    u16 rate;
+    u8 pad0A[2];
+    float startScale, endScale;
+    u8 startColor[4], endColor[4];
+    float spacing;
+    u16 copies;
+    u8 drawFirst;
+    u8 flag800, flag400, secondMatrix;
+} ParticleGradientKey;
 
 typedef struct ParticleDrawKey {
     u8 burst, interval;
@@ -3669,21 +3731,66 @@ typedef struct HeapMgr {
     u8 pad00[0x10];
     u8 sub[0x10];
     struct T6_LtRes *res;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     struct T6_LtGrp *grp;
 } HeapMgr;
 
+typedef struct {
+    ParticleFrameCursor hb;
+    float f4;
+} KeLnsItem;
+
+typedef struct {
+    void *w;
+    ShapeAnimation **anim;
+    u8 cnt;
+    u8 flags;
+    s16 hA;
+    s16 hC;
+    u8 bE;
+    u8 padF;
+    KeLnsItem items[0];
+} KeLnsSlot;
+
 typedef struct AttachWork {
     void *ref;
-    DataRef **cur;
-    u16 h8;
-    union {
-        u16 h;
-        u8 b;
-    } a;                        /* 0xA, accessed as byte or halfword */
+    ShapeAnimation **cur;
+    ParticleFrameCursor cursor;
     u16 hC;
     u8 bE;
 } AttachWork;
+
+typedef union ParticleDrawColor {
+    u32 word;
+    u8 channel[4];
+} ParticleDrawColor;
+
+typedef struct ParticleAttachDraw {
+    AttachWork *work;
+    ParticleDrawColor color;
+    void *matrix;
+    float scale;
+    float *axisScale;
+} ParticleAttachDraw;
+
+typedef struct ParticleLineDraw {
+    KeLnsSlot *slot;
+    ParticleDrawColor color;
+    void *matrix;
+    float scale;
+    float length;
+    float *axisScale;
+} ParticleLineDraw;
+
+typedef struct ParticleTimedDraw {
+    AttachWork *work;
+    ParticleDrawColor color;
+    void *matrix;
+    float scale;
+    u16 duration;
+    u16 mode; /* fade duration or two per-axis scale modes */
+    float *axisScale;
+} ParticleTimedDraw;
 
 /* NAME guess: attach message with extra fields, see func_0028B758 */
 typedef struct AttachMsg {

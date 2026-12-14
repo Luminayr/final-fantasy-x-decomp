@@ -641,33 +641,6 @@ typedef struct {
     u16 frame;
 } Wk292B20;
 
-typedef struct {
-    s16 ofs;
-    s16 dur;
-    s8 flags;
-    u8 pad5[3];
-} ShpKey292B20;
-
-typedef struct {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    ShpKey292B20 keys[1];
-} ShpHdr292B20;
-
-typedef struct {
-    u16 pad0;
-    u16 flags;
-    u8 col[4];
-    u64 x08;
-    void *matA;
-    void *pkt;
-    u8 x18;
-    u8 pad19[3];
-    void *matB;
-    u8 pad20[0x10];
-} ShpDraw292B20;
-
 #define MUL_COL_292B20(dst, src, mng) \
     { \
         u8 *_s = (src); \
@@ -694,15 +667,15 @@ typedef struct ShapeLightEvent {
 
 void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
 {
-    ShpDraw292B20 draw;
+    ShapeDrawWork shapeWork;
     union {
         float f[4];
         u_long128 q;
     } col;
     Wk292B20 *w = SLOT_WORK(Wk292B20, base, ctx, 0);
     s16 *colSrc = SLOT_WORK(s16, base, ctx, 1);
-    ShpHdr292B20 *hdr;
-    ShpKey292B20 *key;
+    ShapeAnimation *hdr;
+    ShapeFrame *key;
 
     if (param->shape == 0xFFFF) {
         return;
@@ -726,42 +699,42 @@ void func_00292B20(ScriptWork *base, ShapeLightEvent *param, T6_PrEnt *ctx)
             mng = ppvMng;
             c = ((colSrc[0] * (s32)baseLevel) >> 7) + (s32)col.f[0] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
-            draw.col[0] = (c * mng->scale[0]) >> 19;
+            shapeWork.draw.color.channel[0] = (c * mng->scale[0]) >> 19;
             c = ((colSrc[1] * (s32)baseLevel) >> 7) + (s32)col.f[1] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
-            draw.col[1] = (c * mng->scale[1]) >> 19;
+            shapeWork.draw.color.channel[1] = (c * mng->scale[1]) >> 19;
             c = ((colSrc[2] * (s32)baseLevel) >> 7) + (s32)col.f[2] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
-            draw.col[2] = (c * mng->scale[2]) >> 19;
+            shapeWork.draw.color.channel[2] = (c * mng->scale[2]) >> 19;
             c = ((colSrc[3] * (s32)baseLevel) >> 7) + (s32)col.f[3] * (s32)lightLevel;
             if (c > 0x7FFF) c = 0x7FFF;
-            draw.col[3] = (c * mng->scale[3]) >> 19;
+            shapeWork.draw.color.channel[3] = (c * mng->scale[3]) >> 19;
         } else {
-            MUL_COL_292B20(draw.col, (u8 *)colSrc, (u8 *)ppvMng->scale);
+            MUL_COL_292B20(shapeWork.draw.color.channel, (u8 *)colSrc, (u8 *)ppvMng->scale);
         }
     }
 
     {
-        DataRef **entry = D_006A3924->tbl + param->shape;
+        ShapeAnimation **entry = D_006A3924->tbl + param->shape;
         s32 ofs;
-        draw.x18 = 0;
-        draw.x08 = 0;
-        draw.matA = draw.matB = base->m50;
-        draw.flags = 0x80;
-        hdr = (ShpHdr292B20 *)*entry;
-        key = &hdr->keys[w->frame];
-        ofs = key->ofs;
-        draw.pkt = D_006A3BCC;
-        D_006A3BCC = (void *)func_002CD590((u8 *)hdr + ofs, &draw);
+        shapeWork.draw.field18 = 0;
+        *(u64 *)shapeWork.draw.params = 0; /* DEBT(CAST): preserve the aligned 64-bit store after the frame lookup. */
+        shapeWork.draw.matrix = shapeWork.draw.secondMatrix = base->m50;
+        shapeWork.draw.flags = 0x80;
+        hdr = *entry;
+        key = &hdr->frames[w->frame];
+        ofs = key->offset;
+        shapeWork.draw.packet = D_006A3BCC;
+        D_006A3BCC = func_002CD590((u8 *)hdr + ofs, &shapeWork.draw);
     }
     if (D_006A3BC4 == 0) {
         w->time += param->step;
-        if (w->time >= key->dur) {
+        if (w->time >= key->duration) {
             u16 prev;
-            w->time -= key->dur;
+            w->time -= key->duration;
             prev = w->frame;
             w->frame++;
-            if (w->frame >= hdr->frames) {
+            if (w->frame >= hdr->packetCount) {
                 if (key->flags & 0x80) {
                     w->frame = 0;
                     w->time = 0;

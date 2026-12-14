@@ -107,7 +107,7 @@ int pppFree(HHead *h, HBlk *p);
 typedef struct HeapCfg {
     u8 pad0[0x14];
     int w14;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     char *p1C;
 } HeapCfg;
 
@@ -115,7 +115,7 @@ typedef struct HeapMgrV {
     HHead main;
     HHead sub;
     int w20;
-    DataRef **tbl;
+    ShapeAnimation **tbl;
     char *p28;
 } HeapMgrV;
 
@@ -198,7 +198,7 @@ typedef struct V6Obj300 {
     int res[4];                 /* = ScriptThread.res */
 } V6Obj300;
 
-/* DEBT(NAME): objects whose frame callbacks fill a T6_ColReqH (func_0028C690, func_0028C868) */
+/* DEBT(NAME): objects whose frame callbacks fill a ParticleTimedDraw (func_0028C690, func_0028C868) */
 typedef struct V6EmitH {
     u8 pad0[0x10];
     u8 sub[0x20];

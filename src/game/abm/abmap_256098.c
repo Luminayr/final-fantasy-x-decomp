@@ -307,36 +307,22 @@ void func_00256970(int x0, int y0, int x1, int y1, u64 c0, u64 c1, u64 c2, u64 c
     func_002B2AD8(q, 11, 0, 0);
 }
 
-typedef struct {
-    u16 x00;
-    u16 x02;
-    union {
-        u32 w;
-        u8 b[4];
-    } col;
-    u64 x08;
-    void *x10;
-    void *x14;
-    u8 x18;
-    u8 pad19[3];
-    void *x1C;
-    u8 pad20[0x10];
-} Draw256A90;
 
 void func_00256A90(u8 *arg0, float x, float y, float z)
 {
     float mats[3][4][4] __attribute__((aligned(16)));
-    Draw256A90 draw;
+    ShapeDrawWork shapeWork;
     float (*mat)[4] = mats[1];
+    /* DEBT(REG): keep the second matrix in v1 across the four quadword stores. */
     register float (*m2)[4] __asm__("$3") = mats[2];
 
-    draw.x02 = 0x90;
-    draw.col.w = 0x80808080;
-    draw.col.b[3] = *((u8 *)lpamng + 0x11569);
-    draw.x10 = mat;
-    draw.x1C = m2;
-    draw.x08 = 0;
-    draw.x18 = 0;
+    shapeWork.draw.flags = 0x90;
+    shapeWork.draw.color.word = 0x80808080;
+    shapeWork.draw.color.channel[3] = *((u8 *)lpamng + 0x11569);
+    shapeWork.draw.matrix = mat;
+    shapeWork.draw.secondMatrix = m2;
+    __builtin_memset(shapeWork.draw.params, 0, sizeof(shapeWork.draw.params));
+    shapeWork.draw.field18 = 0;
     MMI_SQ_ZERO(0, m2);
     MMI_SQ_ZERO(0x10, m2);
     MMI_SQ_ZERO(0x20, m2);
@@ -355,11 +341,12 @@ void func_00256A90(u8 *arg0, float x, float y, float z)
     mats[1][3][0] = x + 1792.0f;
     mats[1][3][1] = y + 1840.0f;
     {
+        /* DEBT(REG): keep the packet cursor in v1 while v0 holds the first frame offset. */
         register u8 *q __asm__("$3") = D_006A3BCC;
-        __asm__("" : "+r"(q));
-        draw.x14 = q;
+        __asm__("" : "+r"(q)); /* DEBT(ORDER): place the packet store in the draw call delay slot. */
+        shapeWork.draw.packet = q;
     }
-    D_006A3BCC = (u8 *)func_002CD590(arg0 + *(s16 *)(arg0 + 0x10), &draw);
+    D_006A3BCC = func_002CD590(arg0 + ((ShapeAnimation *)arg0)->frames[0].offset, &shapeWork.draw);
 }
 
 extern u8 D_0033ADB0[];

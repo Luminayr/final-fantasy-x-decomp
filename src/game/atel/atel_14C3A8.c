@@ -70,33 +70,14 @@ typedef struct {
     float m[4][4];
 } __attribute__((aligned(8))) ShapeMat;
 
-typedef struct {
-    s16 h00;
-    s16 h02;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-    s16 h08;
-    s16 h0A;
-    s16 h0C;
-    s16 h0E;
-    void *p10;
-    void *p14;
-    u8 b18;
-    u8 pad19[3];
-    s32 w1C;
-    u8 pad20[0x10];
-} ShapeCtx;
 
 extern ShapeMat _ds_D_0030BA40 __asm__("D_0030BA40");
 struct OpTim2;
 extern void *_ds_func_002CFC70(u8 *arg0, int a1, struct OpTim2 *tim2, s16 tbp, s16 cbp) __asm__("func_002CFC70");
-extern u64 *_ds_func_002CD590(void *, ShapeCtx *) __asm__("func_002CD590");
 
 void AtelExecDrawShape(void) {
     ShapeMat mat;
-    ShapeCtx ctx;
+    ShapeDrawWork shapeWork;
     u64 *ptr;
     AtelShapeSlot *e;
     int mode;
@@ -113,15 +94,15 @@ void AtelExecDrawShape(void) {
     }
     e = IsAtelTextureLoaded;
     ptr = D_0058F7E8;
-    ctx.h02 = 0x70;
+    shapeWork.draw.flags = 0x70;
     mode = 1;
-    ctx.h00 = 0;
-    ctx.p10 = &mat;
-    ctx.w1C = 0;
-    ctx.h08 = 0;
-    ctx.h0A = 0;
-    ctx.b18 = 0;
-    ctx.h0E = 0;
+    shapeWork.draw.field00 = 0;
+    shapeWork.draw.matrix = &mat;
+    shapeWork.draw.secondMatrix = 0;
+    shapeWork.draw.params[0] = 0;
+    shapeWork.draw.params[1] = 0;
+    shapeWork.draw.field18 = 0;
+    shapeWork.draw.params[3] = 0;
     if (D_0058F7F0 != 0) {
         ptr = _ds_func_002CFC70((u8 *)ptr, 8, D_0058F7F0, 0x1A00, 0x1B00);
     }
@@ -135,11 +116,11 @@ void AtelExecDrawShape(void) {
             mat.m[3][0] += (float)e->x;
             mat.m[3][1] += (float)e->y;
             shape = (W10TexturePacket *)((u8 *)base + (e->frame + base->frames)->offset);
-            ctx.r = (u32)(e->brightness * e->red) / 0xFFU;
-            ctx.g = (u32)(e->brightness * e->green) / 0xFFU;
-            ctx.b = (u32)(e->brightness * e->blue) / 0xFFU;
-            ctx.a = e->alpha;
-            ctx.h0C = 0x1030;
+            shapeWork.draw.color.channel[0] = (u32)(e->brightness * e->red) / 0xFFU;
+            shapeWork.draw.color.channel[1] = (u32)(e->brightness * e->green) / 0xFFU;
+            shapeWork.draw.color.channel[2] = (u32)(e->brightness * e->blue) / 0xFFU;
+            shapeWork.draw.color.channel[3] = e->alpha;
+            shapeWork.draw.params[2] = 0x1030;
             if (e->drawMode != mode) {
                 if (e->drawMode != 0) {
                     ptr = func_0014C4E0(0x1030, ptr);
@@ -148,16 +129,16 @@ void AtelExecDrawShape(void) {
                 }
                 mode = e->drawMode;
             }
-            ctx.p14 = ptr;
+            shapeWork.draw.packet = ptr;
             if (D_0058F7EC > (u32)ptr + func_002CEF70(shape)) {
-                ptr = _ds_func_002CD590(shape, &ctx);
+                ptr = func_002CD590(shape, &shapeWork.draw);
             } else {
                 break;
             }
         }
     }
     if (mode == 0) {
-        func_0014C4E0(ctx.h0C, ptr);
+        func_0014C4E0(shapeWork.draw.params[2], ptr);
     }
 }
 

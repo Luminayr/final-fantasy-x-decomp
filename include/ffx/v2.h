@@ -157,7 +157,7 @@ void func_001A0C70(S2Obj1A *o);
 /* ======== 0x1A0Bxx ======== */
 void func_001A0B38(void *p);
 void rcefParInit(R2Obj1A14 *o);
-void rcefAnimeInit(Obj1A1740 *o);
+void rcefAnimeInit(RcefAnimation *o);
 void func_001A19F0(void *b);
 #endif
 

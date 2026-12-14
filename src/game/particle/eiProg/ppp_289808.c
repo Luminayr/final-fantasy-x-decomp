@@ -124,33 +124,7 @@ typedef struct Ev289B68 {
 } Ev289B68;
 
 /* Shape set header as read here: per frame the offset of the shape. */
-typedef struct TailAnm {
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    struct {
-        s16 ofs;
-        s16 div;    /* frames per shape; only entry 0's is read */
-        u8 pad4[4];
-    } ent[1];
-} TailAnm;
 
-/* draw parameter block of func_002CD590 (see Draw25CD18 in abm_25AEB0.c) */
-typedef struct TailDraw {
-    u16 x00;
-    u16 x02;
-    u8 col[4];
-    u16 x08;
-    u16 x0A;
-    u16 x0C;
-    u16 x0E;
-    void *x10;
-    u8 *x14;
-    u8 x18;
-    u8 pad19[3];
-    void *x1C;
-    u8 pad20[0x10];
-} TailDraw;
 
 /* Scratch block of the tail drawers (0x180 bytes from func_002B3888): the two matrices, the scaled axes, the
  * matrix handed to func_002CD590 and the VU0 registers saved around that call. */
@@ -178,14 +152,15 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
         Vec4 tmp;
         Vec4 col;
         Vec4 dcol;
-        TailDraw draw;
+        ShapeDrawParams draw;
+        u8 padDraw[16];
     } wk;
     T6_ColMgr *mng = ppvMng;
     PppTailWork28 *w;
     TailBuf *buf;
     Vec4 *pts;
-    TailAnm *anm;
-    TailAnm **ref;
+    ShapeAnimation *anm;
+    ShapeAnimation **ref;
     u8 *shape;
     int n;
     int idx0;
@@ -247,16 +222,16 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
     /* DEBT(ORDER): the table slot's address in a variable puts the x18 store before the load */
-    ref = (TailAnm **)&D_006A3924->tbl[ev->id];
-    wk.draw.x18 = 0;
+    ref = &D_006A3924->tbl[ev->id];
+    wk.draw.field18 = 0;
     anm = *ref;
-    wk.draw.x10 = buf->out;
-    wk.draw.x02 = 0x80;
-    wk.draw.x0E = 0;
-    wk.draw.x0C = 0;
-    wk.draw.x0A = 0;
-    wk.draw.x08 = 0;
-    wk.draw.x1C = 0;
+    wk.draw.matrix = buf->out;
+    wk.draw.flags = 0x80;
+    wk.draw.params[3] = 0;
+    wk.draw.params[2] = 0;
+    wk.draw.params[1] = 0;
+    wk.draw.params[0] = 0;
+    wk.draw.secondMatrix = 0;
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
     t = ev->fC;
@@ -281,8 +256,8 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
     time = w->w1F0;
-    div = anm->ent[0].div;
-    frames = anm->frames;
+    div = anm->frames[0].duration;
+    frames = anm->packetCount;
     seed = (u16)w->h1F6;
     setup();
     VU0_TAIL_LOAD_RING(&wk.cur, &wk.prev, &wk.diff, &wk.next);
@@ -292,8 +267,8 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->ent[((time + seed) / div) % frames].ofs;
-        VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
+        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
         r = 1.0f - r * ev->f14;
         wk.tmp.x = t * r;
@@ -305,9 +280,9 @@ void func_00289B68(ScriptWork *base, Ev289B68 *ev, T6_PrEnt *ctx)
         }
         /* the original never builds the third column (vf4) but still projects and stores it: see VU0_TAIL_PROJECT */
         VU0_TAIL_PROJECT();
-        wk.draw.x14 = D_006A3BCC;
+        wk.draw.packet = D_006A3BCC;
         VU0_TAIL_STORE(buf);
-        D_006A3BCC = (u8 *)func_002CD590(shape, &wk.draw);
+        D_006A3BCC = func_002CD590(shape, &wk.draw);
         VU0_TAIL_LOAD_STATE(buf);
     skip:
         if (n == 0) {
@@ -549,13 +524,14 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
         Vec4 col;
         Vec4 dcol;
         Ppp28B148Ctx ctx;
-        TailDraw draw;
+        ShapeDrawParams draw;
+        u8 padDraw[16];
         float sx;
         float sy;
     } wk;
     s32 dbIdx;
     Vec4 *pts;
-    TailAnm *anm;
+    ShapeAnimation *anm;
     int idx0;
     u32 time;
     int div;
@@ -565,7 +541,7 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     u16 *q;         /* second colour of the work area (w->v1) */
     float al;
     PppTailWork27 *w;
-    TailAnm **ref;
+    ShapeAnimation **ref;
     u8 *shape;
     u8 *dbuf;
     u8 *ent;
@@ -611,16 +587,16 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     seg = n;
     func_002DD038(&wk.prev, &wk.col, &wk.cur);
     func_002DCFB8(&wk.dcol, &wk.prev, seg);
-    ref = (TailAnm **)&D_006A3924->tbl[ev->id];
-    wk.draw.x18 = 0;
-    wk.draw.x02 = 0x80;
+    ref = &D_006A3924->tbl[ev->id];
+    wk.draw.field18 = 0;
+    wk.draw.flags = 0x80;
     anm = *ref;
-    wk.draw.x0E = 0;
-    wk.draw.x0C = 0;
-    wk.draw.x0A = 0;
-    wk.draw.x08 = 0;
-    wk.draw.x10 = wk.m1;
-    wk.draw.x1C = 0;
+    wk.draw.params[3] = 0;
+    wk.draw.params[2] = 0;
+    wk.draw.params[1] = 0;
+    wk.draw.params[0] = 0;
+    wk.draw.matrix = wk.m1;
+    wk.draw.secondMatrix = 0;
     func_002DD0C0(wk.m0, base->m10);
     func_002DD128(wk.m1);
     wk.ctx.p28 = D_006A3A70;
@@ -662,9 +638,9 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     func_002DD038(&wk.diff, &wk.next, &wk.prev);
     acc = KeVu0VecLen(&wk.diff);
     seg = acc;
-    div = anm->ent[0].div;
+    div = anm->frames[0].duration;
     time = w->w1EC;
-    frames = anm->frames;
+    frames = anm->packetCount;
     /* roll matrix: the z/w part is constant, the 2x2 rotation is filled in per copy.
      * DEBT(FAKE): the two 1.0 stores go through a block-scope pointer, as in the original (register-relative stores,
      * and the address temporary is created here, after those of the vectors above). */
@@ -691,8 +667,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
         r = (float)seed / 65535.0f;
-        shape = (u8 *)anm + anm->ent[((time + seed) / div) % frames].ofs;
-        VU0_KE_FTOI0_SB4(&wk.draw.col[0], &wk.col);
+        shape = (u8 *)anm + anm->frames[((time + seed) / div) % frames].offset;
+        VU0_KE_FTOI0_SB4(&wk.draw.color.channel[0], &wk.col);
         r = 1.0f - r * ev->f14;
         VU0_KE_SCALE_XYZ(&wk.m1[0], &wk.m0[0], t * mng->pose.scale[0] * r);
         VU0_KE_SCALE_XYZ(&wk.m1[1], &wk.m0[1], t * mng->pose.scale[1] * r);
@@ -708,8 +684,8 @@ void pppKeShpTailPhtDraw(ScriptWork *base, EvTailPht *ev, T6_PrEnt *ctx)
             VU0_MUL_MATRIX(wk.m1, wk.m1, wk.rot);
         }
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
-        wk.draw.x14 = D_006A3BCC;
-        p = (u8 *)func_002CD590(shape, &wk.draw);
+        wk.draw.packet = D_006A3BCC;
+        p = func_002CD590(shape, &wk.draw);
         wk.ctx.p24 = p + 0x10;
         wk.ctx.v10[3] = wk.col.w;
         D_006A3BCC = p;

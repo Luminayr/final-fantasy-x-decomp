@@ -388,11 +388,6 @@ typedef struct Obj190E38 { /* DEBT(NAME): named after its chunk */
     u8 pad_18[8];
 } Obj190E38;
 
-typedef struct Obj1A1740 { /* DEBT(NAME): named after its chunk */
-    u8 pad_00[0x44];
-    s16 h44;
-    u8 pad_46[0x4A];
-} Obj1A1740;
 
 typedef struct S58FE54 { /* DEBT(NAME): named after D_0058FE54; large object, only these words are known */
     u8 pad_00000[0x10100];
