@@ -50,7 +50,6 @@ extern void func_001AACA0(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern void func_002675B0(void *);
 extern int func_0029B830(int);
 extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);

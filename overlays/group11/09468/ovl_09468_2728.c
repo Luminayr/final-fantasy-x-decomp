@@ -2,7 +2,7 @@
 #include "vu0.h"
 #include "ovl_09468_node.h"
 
-extern void *D_006A3924;
+extern HeapMgr *D_006A3924;
 extern float D_006A3930[16];
 extern float D_006A3970[16];
 extern float D_006A39B0[16];

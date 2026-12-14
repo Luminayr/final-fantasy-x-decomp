@@ -29,7 +29,6 @@ extern char D_01B1B0C0[];
 
 void func_01B187C0(void *, void *, float *);
 int func_01B1A348(char *, ...);
-void func_002675B0(void *);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
 void func_00108910(int, int, float *);

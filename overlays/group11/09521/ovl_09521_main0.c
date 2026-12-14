@@ -64,7 +64,6 @@ int func_01B1A348(char *, ...);
 int func_002EFD78(void);
 float func_002D56C0(float);
 void func_002DCEC8(float *, float *);
-void func_002675B0(void *);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
 void func_00108910(int, int, float *);

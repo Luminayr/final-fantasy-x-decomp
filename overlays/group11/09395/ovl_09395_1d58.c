@@ -19,7 +19,6 @@ extern s32 D_01B011F0;
 
 extern void func_00294B70(void *, s32, s32);
 extern void func_00117F58(s32, s32, s32, s32);
-extern void func_002675B0(Slot80 *);
 extern void func_002DCE38(void *, void *, void *);
 
 s32 func_01B01D58(Slot80 *s1) {

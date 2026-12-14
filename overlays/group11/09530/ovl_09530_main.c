@@ -51,7 +51,6 @@ void func_01B016D0(char *);
 void func_01B01740(void *, void *, int);
 void func_01B017F0(void *);
 int func_01B01948(void *);
-void func_002675B0(void *);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00108910(int, int, float *);

@@ -11,7 +11,6 @@ extern float D_01B007AC;
 extern HeapMgr D_01B00808;
 extern s32 D_01B009C4;
 
-extern void func_002675B0(Slot80 *);
 extern void func_002DCE38(void *, void *, void *);
 
 s32 func_01B01648(Slot80 *s1) {

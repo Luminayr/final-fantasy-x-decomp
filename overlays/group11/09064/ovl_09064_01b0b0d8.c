@@ -1,31 +1,32 @@
+#include "particle_runtime.h"
 #include "common.h"
 
-extern u8 *D_01B004F4;
-extern u8 D_01B004F8[];
-extern void *D_006A3924;
-extern void func_00267658(void *, int, void *, int);
+extern HeapCfg *D_01B004F4;
+extern HeapMgr D_01B004F8;
 
-void func_01B0B0D8(u8 *a0)
+void func_01B0B0D8(Slot80 *a0)
 {
-    void **p = *(void ***)(D_01B004F4 + 0x10);
-    D_006A3924 = D_01B004F8;
+    PppPdt **p = D_01B004F4->parts;
+    D_006A3924 = &D_01B004F8;
     func_00267658(a0, 0x1000, p[0], 1);
-    *(int *)(a0 + 0x40) = 0;
+    a0->pose.position.x = 0;
     {
         float f0 = 0.13197001f;
         float f1 = 1.0f;
-        *(int *)(a0 + 0x5C) = 1;
-        *(float *)(a0 + 0x6C) = f1;
-        *(float *)(a0 + 0x68) = f0;
-        *(int *)(a0 + 0x44) = 0;
-        *(int *)(a0 + 0x48) = 0;
+        a0->pose.angles[3] = 1;
+        a0->pose.scale[3] = f1;
+        a0->pose.scale[2] = f0;
+        a0->pose.position.y = 0;
+        a0->pose.position.z = 0;
+        /* DEBT(ORDER): finish XYZ before writing the homogeneous coordinate. */
         __asm__ volatile("");
-        *(float *)(a0 + 0x4C) = f1;
-        *(int *)(a0 + 0x50) = 0;
-        *(int *)(a0 + 0x54) = 0;
-        *(int *)(a0 + 0x58) = 0;
-        *(float *)(a0 + 0x60) = f0;
+        a0->pose.position.w = f1;
+        a0->pose.angles[0] = 0;
+        a0->pose.angles[1] = 0;
+        a0->pose.angles[2] = 0;
+        a0->pose.scale[0] = f0;
+        /* DEBT(ORDER): keep the Y scale store after X. */
         __asm__ volatile("");
-        *(float *)(a0 + 0x64) = f0;
+        a0->pose.scale[1] = f0;
     }
 }

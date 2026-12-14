@@ -1,7 +1,7 @@
 #ifndef OVL_09468_NODE_H
 #define OVL_09468_NODE_H
 
-#include "ffx/types.h"
+#include "particle_node_config.h"
 #include "ffx/script_slot.h"
 
 typedef struct {
@@ -28,7 +28,7 @@ struct Ovl9468Node {
     float col30[4];         /* 0x30 */
     float dst40[4];         /* 0x40 */
     Ovl9468Owner *owner;    /* 0x50 */
-    void *mgr;              /* 0x54 */
+    HeapMgr *mgr;           /* 0x54 */
     u8 pad58[8];            /* 0x58 */
     Slot80 particle;        /* 0x60 */
     PartCallback *partCallbacks;              /* 0xE0 */
@@ -41,16 +41,9 @@ struct Ovl9468Node {
     void *wF8;              /* 0xF8 */
 };
 
-typedef struct {
-    u8 pad00[0x10];
-    PppPdt **pdt;
-    u8 pad14[0xC];
-    u8 vecs[16][16];
-} Ovl9468Cfg;
-
 typedef struct { Ovl9468Node *obj; int val; } MsgSet;
 typedef struct { Ovl9468Node *obj; void *vec; u16 h08; } Msg2A18;
-typedef struct { Ovl9468Node *obj; Ovl9468Node *parent; void *w08; Ovl9468Cfg *cfg; void *mgr; int idx; } Msg2AC8;
+typedef struct { Ovl9468Node *obj; Ovl9468Node *parent; Ovl9468Owner *owner; ParticleNodeConfig *cfg; HeapMgr *mgr; int idx; } Msg2AC8;
 typedef struct { Ovl9468Node *obj; } MsgObj;
 
 #endif

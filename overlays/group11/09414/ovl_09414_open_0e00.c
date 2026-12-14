@@ -40,7 +40,6 @@ extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec
 extern int func_0014AA50(int);
 extern void func_001A9EE0(void *);
 extern void func_001AACA0(void *);
-extern void func_002675B0(void *);
 extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
 extern void func_002DCE38(void *, void *, void *);

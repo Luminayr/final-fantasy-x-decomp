@@ -16,7 +16,6 @@ extern char D_01B02B90[];
 
 extern void func_01B020A0(const char *, int);
 extern void func_01B02430(float *, int, float *, int, float, float);
-extern void func_002675B0(void *);
 extern void func_002DCE38(void *, void *, void *);
 
 int func_01B01058(Slot80 *o)

@@ -14,7 +14,6 @@ extern u8 D_006A3AB0;
 
 extern int func_01B03408(char *, ...);
 extern int func_0014AA50(int);
-extern void func_002675B0(void *);
 extern void func_002DCE38(void *, void *, void *);
 
 void func_01B02D30(Slot80 *p)

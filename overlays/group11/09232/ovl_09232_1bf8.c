@@ -9,7 +9,6 @@ extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern HeapMgr D_01B00808;
 
-extern void func_002675B0(Slot80 *);
 extern void func_002DCE38(void *, void *, void *);
 
 s32 func_01B01BF8(Slot80 *s1) {

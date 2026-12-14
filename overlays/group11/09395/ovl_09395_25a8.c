@@ -13,7 +13,6 @@ extern u8 D_006A39B0;
 extern u8 D_006A3A70;
 extern u8 D_006A3AB0;
 
-extern void func_002675B0(void *);
 extern void func_002DCE38(void *, void *, void *);
 
 int func_01B025A8(Slot80 *p)

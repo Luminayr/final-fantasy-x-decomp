@@ -16,7 +16,6 @@ extern u8 D_006A3AB0;
 extern int func_01B063F0(char *, ...);
 extern void func_001A9EE0(void *);
 extern void func_001AACA0(void *);
-extern void func_002675B0(void *);
 extern void func_002DCE38(void *, void *, void *);
 
 void func_01B057B0(void)

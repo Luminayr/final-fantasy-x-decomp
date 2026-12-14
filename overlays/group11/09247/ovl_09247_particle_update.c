@@ -1,45 +1,5 @@
-#include "particle_step.h"
-#include "ffx/script_slot.h"
+#include "particle_node.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0xA0];
-    float mtx[16];      /* 0xA0 */
-    u8 padE0[0x50];
-    float vec130[3];    /* 0x130 */
-    float f13C;         /* 0x13C */
-} Transform;
-
-typedef struct EffectNode EffectNode;
-typedef struct { EffectNode *node; u8 dirty, tick; } Update;
-typedef struct { u8 pad[0x1C]; void (*update)(Update *); } Vtable;
-
-struct EffectNode {
-    Vtable *vt;
-    u8 pad04[4];
-    EffectNode *next;
-    u8 pad0C[4];
-    EffectNode *child;
-    u8 pad14[6];
-    u8 tick;
-    u8 pad1B[5];
-    float pos20[4];     /* 0x20 */
-    float col30[4];     /* 0x30 */
-    float dst40[4];     /* 0x40 */
-    float color[4];
-    Transform *owner;  /* 0x60 */
-    HeapMgr *mgr;          /* 0x64 */
-    u8 pad58[8];        /* 0x68 */
-    Slot80 particle;    /* 0x70 */
-    PartCallback *partCallbacks;          /* 0xF0 */
-    s16 remaining;            /* 0xF4 */
-    s16 duration;            /* 0xF6 */
-    u32 flags;          /* 0xF8 */
-    int delay;          /* 0xFC */
-    void *w100;          /* 0x100 */
-    void *parameter;            /* 0x104 */
-    EffectNode *modulator;          /* 0x108 */
-};
 
 extern HeapMgr *D_006A3924;
 extern float D_006A3930[16];
@@ -70,10 +30,11 @@ void func_01B04280(Update *ctx)
     if (o->tick == ctx->tick) {
         ctx->dirty = 0;
     } else {
-        EffectNode *child = o->child;
+        /* Visit children from the tail back to the parent sentinel. */
+        EffectNode *child = o->tail;
         while (child != o) {
             ctx->node = child;
-            child = child->next;
+            child = child->prev;
             ctx->node->vt->update(ctx);
         }
         ctx->node = o;

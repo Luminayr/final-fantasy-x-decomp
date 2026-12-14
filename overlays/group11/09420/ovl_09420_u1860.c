@@ -16,7 +16,6 @@ extern int D_01B01590;
 extern char D_01B04478[];
 
 int func_01B03858(char *, ...);
-void func_002675B0(void *);
 void func_002DCE38(void *, void *, void *);
 void func_002DD020(float *, float *, float *);
 void func_002DD038(float *, float *, float *);

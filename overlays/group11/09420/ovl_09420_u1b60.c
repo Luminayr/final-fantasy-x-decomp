@@ -18,7 +18,6 @@ extern char D_01B044C0[];
 int func_01B03858(char *, ...);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-void func_002675B0(void *);
 void func_002DCE38(void *, void *, void *);
 
 int func_01B01B60(Slot80 *p)
