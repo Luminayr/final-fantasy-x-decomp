@@ -88,9 +88,8 @@ double func_002EBC70(double a, double b); /* libgcc fp-bit.c __muldf3 */
 
 extern char D_005723C0[];
 extern char D_005726C0[];
-/* 2-byte string ("x\0") copied as an array initializer by func_0023CDB0 */
-typedef struct U4Str2 { char c[2]; } U4Str2;
-extern U4Str2 D_00572CB0;
+/* Memory card path separator including its terminator. */
+extern char D_00572CB0[2];
 
 extern u8 D_0069A688;
 extern s16 D_003261D0[2];

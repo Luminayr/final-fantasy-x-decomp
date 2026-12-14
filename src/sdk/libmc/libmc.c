@@ -120,9 +120,8 @@ int func_002DF190(int port)
     return D_0078D5C0[0];
 }
 
-int func_002DF250(int port, int slot, int name, int flags)
+int func_002DF250(int port, int slot, const char *path, int flags)
 {
-    char *path = (char *)name; /* DEBT(TYPE): shared prototype passes the path as int */
     int ret;
 
     if (func_002F8430(D_0056638C) < 0) {
@@ -150,9 +149,9 @@ int func_002DF250(int port, int slot, int name, int flags)
     return ret;
 }
 
-int func_002DF388(int port, int slot, int name)
+int func_002DF388(int port, int slot, const char *path)
 {
-    int ret = func_002DF250(port, slot, name, 0x40);
+    int ret = func_002DF250(port, slot, path, 0x40);
 
     if (ret == 0) {
         D_00566388 = 0xB;
@@ -224,7 +223,7 @@ void func_002DF550(McReadEnd *p)
     }
 }
 
-int func_002DF5E0(int fd, int buf, int size)
+int func_002DF5E0(int fd, void *buf, int size)
 {
     int ret;
 
@@ -237,9 +236,9 @@ int func_002DF5E0(int fd, int buf, int size)
     }
     D_0078C080.fd = fd;
     D_0078C080.param = &D_0078C500;
-    D_0078C080.buffer = (u8 *)buf; /* DEBT(TYPE): shared prototype passes the buffer as int */
+    D_0078C080.buffer = buf;
     D_0078C080.size = size;
-    func_002FABD8((void *)buf, size);
+    func_002FABD8(buf, size);
     func_002FABD8(&D_0078C500, 0xC0);
     ret = func_002FB4C8(&D_0078C000, 5, 1, &D_0078C080, 0x30, D_0078D5C0, 4, func_002DF550, &D_0078C500);
     if (ret == 0) {
@@ -250,9 +249,9 @@ int func_002DF5E0(int fd, int buf, int size)
     return ret;
 }
 
-int func_002DF700(int fd, int buf, int size)
+int func_002DF700(int fd, void *buf, int size)
 {
-    u8 *src = (u8 *)buf; /* DEBT(TYPE): shared prototype passes the buffer as int */
+    u8 *src = buf;
     u8 *base;
     int ret;
     u32 i;
@@ -434,9 +433,8 @@ void func_002DFD08(char *dst)
     }
 }
 
-int func_002DFD90(int port, int slot, int name, int dst)
+int func_002DFD90(int port, int slot, const char *path, char *dst)
 {
-    char *path = (char *)name; /* DEBT(TYPE): shared prototype passes the path as int */
     int ret;
 
     if (func_002F8430(D_0056638C) < 0) {
@@ -456,7 +454,7 @@ int func_002DFD90(int port, int slot, int name, int dst)
     func_002F0C10(D_0078C0B0.name, path, 0x3FF);
     D_0078C0B0.name[0x3FF] = 0;
     func_002FABD8(D_0078C5C0, 0x400);
-    ret = func_002FB4C8(&D_0078C000, 0xC, 1, &D_0078C0B0, 0x414, D_0078D5C0, 4, func_002DFD08, (void *)dst);
+    ret = func_002FB4C8(&D_0078C000, 0xC, 1, &D_0078C0B0, 0x414, D_0078D5C0, 4, func_002DFD08, dst);
     if (ret == 0) {
         D_00566388 = 0xC;
     } else {
@@ -487,9 +485,8 @@ int func_002DFEE0(int port, int slot)
     return ret;
 }
 
-int func_002DFFA8(int port, int slot, int name)
+int func_002DFFA8(int port, int slot, const char *path)
 {
-    char *path = (char *)name; /* DEBT(TYPE): shared prototype passes the path as int */
     int ret;
 
     if (func_002F8430(D_0056638C) < 0) {
@@ -571,10 +568,8 @@ int func_002E0188(int port, int slot, const char *name, McTblGetDir *info, u32 f
     return ret;
 }
 
-int func_002E0360(int port, int slot, int name, int newname)
+int func_002E0360(int port, int slot, const char *path, const char *dst)
 {
-    char *path = (char *)name; /* DEBT(TYPE): shared prototype passes the paths as int */
-    char *dst = (char *)newname;
     int ret;
 
     if (func_002F8430(D_0056638C) < 0) {
@@ -628,9 +623,8 @@ int func_002E04C8(int port, int slot)
     return ret;
 }
 
-int func_002E0590(int port, int slot, int name)
+int func_002E0590(int port, int slot, const char *path)
 {
-    char *path = (char *)name; /* DEBT(TYPE): shared prototype passes the path as int */
     int ret;
 
     if (func_002F8430(D_0056638C) < 0) {

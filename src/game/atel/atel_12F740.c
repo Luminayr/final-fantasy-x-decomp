@@ -1344,17 +1344,12 @@ extern s32 D_0058CF04;
 extern s32 D_0058CF08;
 extern s32 D_0058CF0C;
 extern s32 D_0058CF40;
-typedef struct {
-    u8 pad00[0x10];
-    s32 size;
-    u8 pad14[0x0C];
-    u8 name[0x20];
-} McDirEnt;
+
 
 extern s32 D_0030B170[4];
-extern u8 D_0030B180[];
-extern McDirEnt D_0030B280;
-extern u8 D_00326F58[];
+extern char D_0030B180[];
+extern McTblGetDir D_0030B280;
+extern char D_00326F58[];
 
 int func_00132588(Actor *a, AtelOpState *op)
 {
@@ -1557,7 +1552,7 @@ again:
             break;
         }
         if (res9 == 1) {
-            if (D_0030B280.size == 0x64F8) {
+            if (D_0030B280.size == sizeof(SaveFile)) {
                 if (op->card.mode == 1) {
                     op->card.result = 4;
                     state = 0x12;
@@ -1633,7 +1628,7 @@ again:
         goto again;
     }
     case 0xE:
-        if (func_002D8CD0(D_0058CF0C, &D_0058CF40, 4) != 0) {
+        if (func_002D8CD0(D_0058CF0C, &D_0058CF40, sizeof(D_0058CF40)) != 0) {
             op->card.phase = 2;
             break;
         }

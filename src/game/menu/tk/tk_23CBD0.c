@@ -1,6 +1,5 @@
 /* tu_266 0x23cbd0-0x2414f0: medium; ~Tk (config/tu_map.tsv) */
 #define TOMenuCloseYesNoWindow _hdr_TOMenuCloseYesNoWindow
-#define func_002D9030 _hdr_func_002D9030
 #include "common.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -9,18 +8,16 @@
 #include "ffx/u4.h"
 #include "ffx/v5.h"
 #undef TOMenuCloseYesNoWindow
-#undef func_002D9030
 int TOMenuCloseYesNoWindow(void);
-void func_002D9030(int);
 
 void func_0023CBD0(char *dst, int n)
 {
     char buf[64];
 
     func_002F0008(buf, D_00326F58, n);
-    *(U4Str2 *)dst = D_00572CB0; /* DEBT(CAST): strcpy(dst, "/") expanded by the builtin */
+    __builtin_memcpy(dst, D_00572CB0, sizeof(D_00572CB0));
     func_002F032C(dst, buf);
-    func_002F032C(dst, D_00572CB0.c);
+    func_002F032C(dst, D_00572CB0);
     func_002F032C(dst, buf);
 }
 
@@ -29,9 +26,9 @@ void func_0023CC50(char *dst, int n)
     char buf[64];
 
     func_002F0008(buf, D_00326F58, n);
-    *(U4Str2 *)dst = D_00572CB0; /* DEBT(CAST): dst starts as a copy of the 2-byte string */
+    __builtin_memcpy(dst, D_00572CB0, sizeof(D_00572CB0));
     func_002F032C(dst, buf);
-    func_002F032C(dst, D_00572CB0.c);
+    func_002F032C(dst, D_00572CB0);
     func_002F0008(buf, D_00326EF0, n);
     func_002F032C(dst, buf);
 }
@@ -49,9 +46,9 @@ void func_0023CD30(char *dst, int n)
     char buf[64];
 
     func_002F0008(buf, D_00326F58, n);
-    *(U4Str2 *)dst = D_00572CB0; /* DEBT(CAST): dst starts as a copy of the 2-byte string */
+    __builtin_memcpy(dst, D_00572CB0, sizeof(D_00572CB0));
     func_002F032C(dst, buf);
-    func_002F032C(dst, D_00572CB0.c);
+    func_002F032C(dst, D_00572CB0);
     func_002F032C(dst, D_00572CB8);
 }
 
@@ -60,7 +57,7 @@ void func_0023CDB0(char *dst, int n)
     char buf[64];
 
     func_002F0008(buf, D_00326F58, n);
-    *(U4Str2 *)dst = D_00572CB0; /* DEBT(CAST): dst starts as a copy of the 2-byte string */
+    __builtin_memcpy(dst, D_00572CB0, sizeof(D_00572CB0));
     func_002F032C(dst, buf);
 }
 
@@ -235,6 +232,7 @@ typedef struct McIconSys {
     char icon1[0x40];
     char icon2[0x40];
     char icon3[0x40];
+    u8 reserved[0x200];
 } McIconSys;
 
 void func_0023D4B8(int arg0, int arg1, int arg2)
@@ -242,7 +240,7 @@ void func_0023D4B8(int arg0, int arg1, int arg2)
     char buf[0x100];
     McIconSys *sys = (McIconSys *)0x01D5E000;
 
-    func_002EF0D0(sys, 0, 0x3C4);
+    func_002EF0D0(sys, 0, sizeof(*sys));
     sys->head[0] = 'P';
     sys->head[1] = 'S';
     sys->head[2] = '2';
@@ -1023,16 +1021,13 @@ void func_0023ED58(int v) {
 
 extern s32 D_0030B170[];
 extern u8 D_0069A6F8[];
-extern u8 D_0069A780[];
-extern u32 D_0069A790;
+extern McTblGetDir D_0069A780;
 extern s32 D_0032648C;
 extern s32 D_0069A7C4;
 extern s32 D_0069A66C;
 extern s32 D_0069A668;
 extern s32 D_0069A674;
 extern s32 D_0069A65C;
-int func_002D8E40(char *, int, int, void *);
-int func_002D8D28(int a, int b);
 int func_002D8FA0(int);
 
 int func_0023ED88(int port)
@@ -1063,7 +1058,7 @@ loop:
             D_0069A7C1 = 9;
             goto loop;
         }
-        r = func_002D8E40(path, 0, 1, D_0069A780);
+        r = func_002D8E40(path, 0, 1, &D_0069A780);
         if (r != 0) {
             if (r < 0) {
                 ret = -1;
@@ -1077,11 +1072,11 @@ loop:
             break;
         }
         if (res2 > 0) {
-            D_0069A6F8[D_0069A7C0] += ((u32)D_0069A790 + 0x3FF) / 1024;
+            D_0069A6F8[D_0069A7C0] += ((u32)D_0069A780.size + 0x3FF) / 1024;
             D_0069A6F8[D_0069A7C0] += 1;
             D_0069A6F8[D_0069A7C0] += (D_0032648C + 0x3FF) / 1024;
             D_0069A6F8[D_0069A7C0] += 4;
-            if (D_0069A790 == sizeof(SaveFile)) {
+            if (D_0069A780.size == sizeof(SaveFile)) {
                 D_0069A7C1 = 3;
             } else {
                 D_0069A690[D_0069A7C0] = 2;
@@ -1098,7 +1093,7 @@ loop:
             break;
         }
     case 3: {
-        int r = func_002D8D28((int)path, 1);
+        int r = func_002D8D28(path, 1);
 
         if (r != 0) {
             if (r < 0) {
@@ -1119,7 +1114,7 @@ loop:
         D_0069A7C4 = res4;
         D_0069A7C1 = 5;
     case 5: {
-        int r = func_002D8CD0(D_0069A7C4, (s32)func_0023CE08(D_0069A7C0), sizeof(SaveSummary));
+        int r = func_002D8CD0(D_0069A7C4, func_0023CE08(D_0069A7C0), sizeof(SaveSummary));
 
         if (r != 0) {
             if (r < 0) {
@@ -1221,15 +1216,12 @@ loop:
 }
 
 extern char D_0030B180[];
-extern u8 D_0030B280[];
-extern char D_0030B2A0[];
+extern McTblGetDir D_0030B280;
 extern Task *D_0069A7D0;
 extern s32 D_0069A75C;
 extern s32 D_0069A680;
 void func_00242620(int);
-void func_002D9208(char *, char *);
 int func_002D8EC8(void);
-int func_002D8D90(int a);
 int func_002510A0(int, void *);
 void TOMenuHelpSetExtMode(int, int);
 int TkMn2GetMenuMode(void);
@@ -1293,7 +1285,7 @@ loop:
         st = 9;
         goto loop;
     case 9:
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x2000));
+        TkMenuSetHelpMessage(func_002493D0(0x2000));
         *state = 10;
         func_0023DA90((int)t);
         break;
@@ -1403,7 +1395,7 @@ loop:
         func_00242620(0x200);
         func_0023ED58(D_0069A65C);
         func_0023DB10();
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x2011));
+        TkMenuSetHelpMessage(func_002493D0(0x2011));
         *state = 0x14;
         break;
     }
@@ -1415,7 +1407,7 @@ loop:
         TOSeqStopScene(1, D_00572CE0);
         TOSeqStopScene(1, D_00572CE8);
         TOSeqStopScene(1, D_00572CF0);
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x2011));
+        TkMenuSetHelpMessage(func_002493D0(0x2011));
         *state = 0x12;
         break;
     case 0x12: {
@@ -1464,7 +1456,7 @@ loop:
             D_0030B170[i] = 0;
         }
         func_002D9208(D_0030B180, D_00326F58);
-        if (func_002D8E40(D_0030B180, 0, 1, D_0030B280) == 0) {
+        if (func_002D8E40(D_0030B180, 0, 1, &D_0030B280) == 0) {
             *state = 0x18;
             st = 0x18;
             goto loop;
@@ -1473,7 +1465,7 @@ loop:
         break;
     }
     case 0x17:
-        if (func_002D8E40(D_0030B180, 1, 1, D_0030B280) == 0) {
+        if (func_002D8E40(D_0030B180, 1, 1, &D_0030B280) == 0) {
             *state = 0x18;
             st = 0x18;
             goto loop;
@@ -1491,7 +1483,7 @@ loop:
             *state = 0xE;
         }
         if (res == 1) {
-            int n = func_002D9270(D_0030B2A0);
+            int n = func_002D9270(D_0030B280.name);
 
             D_0030B170[n / 32] |= 1 << n;
             *state = 0x17;
@@ -1664,9 +1656,9 @@ loop:
         func_002433B8(D_0069A644);
         func_0023ED40();
         if (D_0069A688 != 0) {
-            TkMenuSetHelpMessage((u8 *)func_002493D0(0x2004));
+            TkMenuSetHelpMessage(func_002493D0(0x2004));
         } else {
-            TkMenuSetHelpMessage((u8 *)func_002493D0(0x201F));
+            TkMenuSetHelpMessage(func_002493D0(0x201F));
         }
         *state = 0x25;
     case 0x25:
@@ -1878,7 +1870,7 @@ loop:
         Task **p_d0 = &D_0069A7D0;
         int r = func_002D8EC8();
 
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x200D));
+        TkMenuSetHelpMessage(func_002493D0(0x200D));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         if (r == 0) {
             *state = 0x3A;
@@ -1922,7 +1914,7 @@ loop:
     case 0x3F: {
         Task **p_d0 = &D_0069A7D0;
 
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x2009));
+        TkMenuSetHelpMessage(func_002493D0(0x2009));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         func_0023EC50();
         *state = 0x40;
@@ -1940,7 +1932,7 @@ loop:
         int r;
 
         func_0023CDB0(buf, D_0069A75C);
-        r = func_002D8E40(buf, 0, 1, D_0069A780);
+        r = func_002D8E40(buf, 0, 1, &D_0069A780);
         if (r == 0) {
             *state = 0x42;
             st = 0x42;
@@ -1978,7 +1970,7 @@ loop:
         int r;
 
         func_0023CDB0(buf, D_0069A75C);
-        r = func_002D8D90((int)buf);
+        r = func_002D8D90(buf);
         if (r == 0) {
             *state = 0x44;
             st = 0x44;
@@ -2011,7 +2003,7 @@ loop:
         int r;
 
         func_0023CC50(buf, D_0069A75C);
-        r = func_002D8E40(buf, 0, 1, D_0069A780);
+        r = func_002D8E40(buf, 0, 1, &D_0069A780);
         if (r == 0) {
             *state = 0x46;
             st = 0x46;
@@ -2028,7 +2020,7 @@ loop:
 
         if (r == 1) {
             if (res > 0) {
-                if ((D_0069A790 + 0x3FF) / 1024 == (D_0032648C + 0x3FF) / 1024) {
+                if ((D_0069A780.size + 0x3FF) / 1024 == (D_0032648C + 0x3FF) / 1024) {
                     *state = 0x4D;
                     st = 0x4D;
                     goto loop;
@@ -2054,7 +2046,7 @@ loop:
         int r;
 
         func_0023CC50(buf, D_0069A75C);
-        r = func_002D8D28((int)buf, 0x202);
+        r = func_002D8D28(buf, 0x202);
         if (r == 0) {
             *state = 0x48;
             st = 0x48;
@@ -2085,7 +2077,7 @@ loop:
     }
     case 0x49: {
         int sz = D_0032648C;
-        int r = func_002D8C78(D_0069A7C4, 0x01D60000, sz);
+        int r = func_002D8C78(D_0069A7C4, (void *)0x01D60000, sz);
 
         if (r == 0) {
             *state = 0x4A;
@@ -2149,7 +2141,7 @@ loop:
         int r;
 
         func_0023CD30(buf, D_0069A75C);
-        r = func_002D8D28((int)buf, 0x202);
+        r = func_002D8D28(buf, 0x202);
         if (r == 0) {
             *state = 0x4E;
             st = 0x4E;
@@ -2185,7 +2177,7 @@ loop:
         int r;
 
         func_0023D4B8(D_0069A75C, secs, area);
-        r = func_002D8C78(D_0069A7C4, 0x01D5E000, 0x3C4);
+        r = func_002D8C78(D_0069A7C4, (McIconSys *)0x01D5E000, sizeof(McIconSys));
         if (r == 0) {
             *state = 0x50;
             st = 0x50;
@@ -2248,7 +2240,7 @@ loop:
         int r;
 
         func_0023CBD0(buf, D_0069A75C);
-        r = func_002D8D28((int)buf, 0x202);
+        r = func_002D8D28(buf, 0x202);
         if (r == 0) {
             *state = 0x54;
             st = 0x54;
@@ -2278,7 +2270,7 @@ loop:
         break;
     }
     case 0x55: {
-        int r = func_002D8C78(D_0069A7C4, 0x01D57B00, sizeof(SaveFile));
+        int r = func_002D8C78(D_0069A7C4, (SaveFile *)0x01D57B00, sizeof(SaveFile));
 
         if (r == 0) {
             *state = 0x56;
@@ -2400,10 +2392,10 @@ loop:
         char buf[0x80];
         int r;
 
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x2008));
+        TkMenuSetHelpMessage(func_002493D0(0x2008));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         func_0023CBD0(buf, D_0069A75C);
-        r = func_002D8D28((int)buf, 1);
+        r = func_002D8D28(buf, 1);
         if (r == 0) {
             *state = 0x63;
             st = 0x63;
@@ -2433,7 +2425,7 @@ loop:
         break;
     }
     case 0x64: {
-        int r = func_002D8CD0(D_0069A7C4, 0x01D57B00, sizeof(SaveFile));
+        int r = func_002D8CD0(D_0069A7C4, (SaveFile *)0x01D57B00, sizeof(SaveFile));
 
         if (r == 0) {
             *state = 0x65;
@@ -2516,7 +2508,7 @@ loop:
         func_0023EA48();
         TOMenuCloseYesNoWindow();
         func_0023D190(func_00124828(), (SaveFile *)0x01D57B00);
-        TkMenuSetHelpMessage((u8 *)func_002493D0(0x2008));
+        TkMenuSetHelpMessage(func_002493D0(0x2008));
         TkRefreshSoundMode();
         TkRefreshHDD();
         TOSeqStopScene(1, D_00572CE0);

@@ -79,11 +79,7 @@ typedef struct SndReq { /* DEBT(NAME): request block built on the stack, 0x70 by
 } SndReq;
 
 extern int D_0078BC08; /* DEBT(NAME): copy of D_0078BC04/D_0078BC00 made before each sound command */
-int func_002DF388(int a, int b, int c);
-int func_002E0590(int a, int b, int c);
 int func_002DFEE0(int a, int b);
-int func_002DFFA8(int a, int b, int c);
-int func_002DFD90(int a, int b, int c, int d);
 int func_002D9050(int port, u32 *type, u32 *free, u32 *format);
 
 float func_002D46B0(float a, float b, float c);

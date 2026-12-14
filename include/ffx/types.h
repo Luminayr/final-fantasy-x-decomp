@@ -2755,6 +2755,18 @@ typedef struct SaveFile {
     SaveData body;
 } SaveFile;
 
+typedef struct McTblGetDir {    /* 0x40-byte directory entry */
+    u8 create[8];               /* 0x00 */
+    u8 modify[8];               /* 0x08 */
+    u32 size;                   /* 0x10 */
+    u16 attr;                   /* 0x14 */
+    u16 reserve1;               /* 0x16 */
+    u32 reserve2;               /* 0x18 */
+    u32 pda_apl_no;             /* 0x1C */
+    char name[32];                /* 0x20 */
+} McTblGetDir;
+
+
 /* Table of {u16 start, u16 end, u32 pad[2]} ranges after an 8 byte header, stride 0xC. */
 typedef struct RangeEnt { u16 start; u16 end; u16 stride; u16 extra; s32 off; } RangeEnt;
 

@@ -123,8 +123,6 @@ void func_002B5568(void *a, void *b, void *c, void *d);
 void func_002B55F0(void *a, void *b, void *c, void *d);
 
 
-int func_002E0360(int a, int b, int c, int d);
-int func_002DF250(int a, int b, int c, int d);
 void func_002E06A8(void);
 long func_002F7418(W11Reent *ptr, int fd, int buf, int n);
 extern int D_0078BF80[];

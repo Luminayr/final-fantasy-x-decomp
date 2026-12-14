@@ -49,7 +49,7 @@ u64 *func_0014C478(int a, u64 *p)
     next = p + 6;
     p[4] = 1;
     p[5] = D_006F2CE0.tex1.ad.reg;
-    func_002B2B30((int)p, 3, a, 0);
+    func_002B2B30(p, 3, a, 0);
     return next;
 }
 
@@ -62,7 +62,7 @@ u64 *func_0014C4E0(int a, u64 *p)
     next = p + 6;
     p[4] = D_006F2CE0.tex1.ad.data;
     p[5] = D_006F2CE0.tex1.ad.reg;
-    func_002B2B30((int)p, 3, a, 0);
+    func_002B2B30(p, 3, a, 0);
     return next;
 }
 

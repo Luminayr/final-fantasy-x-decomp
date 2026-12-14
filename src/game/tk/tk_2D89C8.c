@@ -82,56 +82,56 @@ int func_002D8BB8(int a, int b, int c)
     return func_002DF478(a, b, c);
 }
 
-int func_002D8C10(int a, int b)
+int func_002D8C10(const char *path, const char *newName)
 {
     D_0078BC08 = D_0078BC04;
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002E0360(D_0078BC04, 0, a, b);
+    return func_002E0360(D_0078BC04, 0, path, newName);
 }
 
-int func_002D8C78(int a, int b, int c)
+int func_002D8C78(int fd, void *buffer, int size)
 {
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002DF700(a, b, c);
+    return func_002DF700(fd, buffer, size);
 }
 
-int func_002D8CD0(int a, int b, int c)
+int func_002D8CD0(int fd, void *buffer, int size)
 {
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002DF5E0(a, b, c);
+    return func_002DF5E0(fd, buffer, size);
 }
 
-int func_002D8D28(int a, int b)
-{
-    D_0078BC08 = D_0078BC04;
-    if (TkGetTGS() != 0) {
-        return 0;
-    }
-    return func_002DF250(D_0078BC04, 0, a, b);
-}
-
-int func_002D8D90(int a)
+int func_002D8D28(const char *path, int flags)
 {
     D_0078BC08 = D_0078BC04;
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002DF388(D_0078BC04, 0, a);
+    return func_002DF250(D_0078BC04, 0, path, flags);
 }
 
-int func_002D8DE8(int a)
+int func_002D8D90(const char *path)
 {
     D_0078BC08 = D_0078BC04;
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002E0590(D_0078BC04, 0, a);
+    return func_002DF388(D_0078BC04, 0, path);
+}
+
+int func_002D8DE8(const char *path)
+{
+    D_0078BC08 = D_0078BC04;
+    if (TkGetTGS() != 0) {
+        return 0;
+    }
+    return func_002E0590(D_0078BC04, 0, path);
 }
 
 int func_002D8E40(const char *name, int flags, int maxent, McTblGetDir *table)
@@ -160,13 +160,13 @@ int func_002D8F10(int a)
     return func_002E00D0(a);
 }
 
-int func_002D8F48(int a)
+int func_002D8F48(const char *path)
 {
     D_0078BC08 = D_0078BC04;
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002DFFA8(D_0078BC04, 0, a);
+    return func_002DFFA8(D_0078BC04, 0, path);
 }
 
 int func_002D8FA0(int a)
@@ -177,13 +177,13 @@ int func_002D8FA0(int a)
     return func_002DF3C0(a);
 }
 
-int func_002D8FD8(int a)
+int func_002D8FD8(const char *path)
 {
     D_0078BC08 = D_0078BC04;
     if (TkGetTGS() != 0) {
         return 0;
     }
-    return func_002DFD90(D_0078BC04, 0, a, 0);
+    return func_002DFD90(D_0078BC04, 0, path, 0);
 }
 
 void func_002D9030(int v)

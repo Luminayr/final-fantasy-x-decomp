@@ -163,16 +163,6 @@ typedef struct U5Blk12 {        /* 12 bytes, byte aligned */
     u8 b[12];
 } U5Blk12;
 
-typedef struct McTblGetDir {    /* 0x40-byte directory entry */
-    u8 create[8];               /* 0x00 */
-    u8 modify[8];               /* 0x08 */
-    u32 size;                   /* 0x10 */
-    u16 attr;                   /* 0x14 */
-    u16 reserve1;               /* 0x16 */
-    u32 reserve2;               /* 0x18 */
-    u32 pda_apl_no;             /* 0x1C */
-    u8 name[32];                /* 0x20 */
-} McTblGetDir;
 extern McTblGetDir D_0078C040;
 void func_002DF9D0(u32 addr);
 
