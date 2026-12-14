@@ -406,17 +406,9 @@ typedef struct {
     u16 hEE[8];
 } BtlGetData;
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s16 h8;
-    s16 hA;
-    s32 wC;
-} BtlGetState;
-
 #define BTLGET ((BtlGetData *)&btlgetdata)
 
-void func_00130400(Actor *a, BtlGetState *st, ScriptCtx *ctx)
+void func_00130400(Actor *a, AtelOpState *st, ScriptCtx *ctx)
 {
     s32 buf[2];
     u16 wpn;
@@ -485,16 +477,16 @@ void func_00130400(Actor *a, BtlGetState *st, ScriptCtx *ctx)
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0);
     func_0012A238(a, st, ctx);
-    st->wC = wpn;
-    st->w4 = 1;
-    st->w0 = win;
+    st->reward.equipment = wpn;
+    st->reward.wait = 1;
+    st->reward.window = win;
     {
-        /* DEBT(FAKE): barrier keeps buf[1] load after st->w0 store. */
+        /* DEBT(FAKE): barrier keeps buf[1] load after st->reward.window store. */
         s32 f;
         __asm__ volatile("" : : : "memory");
         f = buf[1];
-        st->hA = 0;
-        st->h8 = f;
+        st->reward.phase = 0;
+        st->reward.inventoryFull = f;
         if (f == 0) {
             MsBtlGetInit();
         }
@@ -503,22 +495,22 @@ void func_00130400(Actor *a, BtlGetState *st, ScriptCtx *ctx)
     AtelGetMesWinWork(win)->b1D |= 0x10;
 }
 
-int func_00130768(Actor *a, OpBlkH *op, ScriptCtx *ctx)
+int func_00130768(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int r = 0;
-    int bits = func_0012A7E0(a, op, ctx);
+    int bits = func_0012A7E0(a, op);
 
-    switch (op->hA) {
+    switch (op->reward.phase) {
     case 0:
         if (bits & 1) {
-            op->hA = 1;
+            op->reward.phase = 1;
         }
         break;
     case 1:
-        if (op->h8 != 0) {
+        if (op->reward.inventoryFull != 0) {
             SaveDataIsScreenClosed(0x10001);
         }
-        op->hA = 2;
+        op->reward.phase = 2;
         break;
     case 2:
         r = 1;
@@ -685,12 +677,12 @@ int func_00130D90(Actor *a, void *op, ScriptCtx *ctx) {
     return func_0014AA50(AtelPopStackInteger(a, ctx));
 }
 
-void func_00130DB8(Actor *a, OpArgs *op, ScriptCtx *ctx) {
-    op->v0 = AtelPopStackInteger(a, ctx);
+void func_00130DB8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    op->args.v0 = AtelPopStackInteger(a, ctx);
 }
 
-int func_00130DE8(Actor *a, OpArgs *op) {
-    return func_0014AA50(op->v0) ? 5 : 0;
+int func_00130DE8(Actor *a, AtelOpState *op) {
+    return func_0014AA50(op->args.v0) ? 5 : 0;
 }
 
 int func_00130E18(Actor *a, void *op, ScriptCtx *ctx) {
@@ -1115,7 +1107,7 @@ out:
     return 1;
 }
 
-void func_00131E60(Actor *a, BtlGetState *st, ScriptCtx *ctx)
+void func_00131E60(Actor *a, AtelOpState *st, ScriptCtx *ctx)
 {
     s32 buf[2];
     u16 wpn = 0;
@@ -1141,19 +1133,19 @@ void func_00131E60(Actor *a, BtlGetState *st, ScriptCtx *ctx)
     if (BTLGET->gil != 0) {
         MsPayGIL(-BTLGET->gil);
     }
-    st->wC = wpn;
-    st->hA = 0;
-    st->h8 = f;
+    st->reward.equipment = wpn;
+    st->reward.phase = 0;
+    st->reward.inventoryFull = f;
     if (f == 0) {
         MsBtlGetInit();
     }
 }
 
-int func_00131F48(Actor *a, OpBlkH *op) {
+int func_00131F48(Actor *a, AtelOpState *op) {
     int r = 0;
-    u16 st = op->hA;
+    u16 st = op->reward.phase;
 
-    if (op->h8 == 0) {
+    if (op->reward.inventoryFull == 0) {
         r = 5;
     } else {
         switch (st) {
@@ -1166,12 +1158,12 @@ int func_00131F48(Actor *a, OpBlkH *op) {
             break;
         }
     }
-    op->hA = st;
+    op->reward.phase = st;
     return r;
 }
 
-int func_00131FB8(Actor *a, OpBlk *op) {
-    if (op->h8 != 0) {
+int func_00131FB8(Actor *a, AtelOpState *op) {
+    if (op->reward.inventoryFull != 0) {
         MsBtlGetInit();
     }
     return 1;
@@ -1329,7 +1321,7 @@ int func_001324C0(Actor *a, void *op, ScriptCtx *ctx) {
     return func_00132488(a, op, ctx);
 }
 
-void func_001324E0(Actor *a, OpBlk *op, ScriptCtx *ctx) {
+void func_001324E0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     EvGameState *g = AtelGetCurCtrlWork();
     int x;
     int y;
@@ -1337,15 +1329,15 @@ void func_001324E0(Actor *a, OpBlk *op, ScriptCtx *ctx) {
     g->f210.w &= ~0x10;
     x = AtelPopStackInteger(a, ctx);
     y = AtelPopStackInteger(a, ctx);
-    op->bA = y;
-    op->bB = x;
-    op->w0 = 0;
-    op->w4 = 0;
-    op->h8 = 0;
-    op->bF = 0;
-    op->bC = 2;
-    op->bD = 1;
-    op->bE = 4;
+    op->card.port = y;
+    op->card.mode = x;
+    op->card.phase = 0;
+    op->card.dictionary = 0;
+    op->card.slot = 0;
+    op->card.found = 0;
+    op->card.result = 2;
+    op->card.firstAttempt = 1;
+    op->card.retries = 4;
     func_002D9030(y);
 }
 
@@ -1366,7 +1358,7 @@ extern u8 D_0030B180[];
 extern McDirEnt D_0030B280;
 extern u8 D_00326F58[];
 
-int func_00132588(Actor *a, OpBlk *op)
+int func_00132588(Actor *a, AtelOpState *op)
 {
     s32 res4;
     s32 res6;
@@ -1375,33 +1367,33 @@ int func_00132588(Actor *a, OpBlk *op)
     s32 res15;
     s32 res17;
     int ret = 0;
-    int state = op->w0;
+    int state = op->card.phase;
 
 again:
     switch (state) {
     case 0:
-        op->w0 = 1;
+        op->card.phase = 1;
         /* fallthrough */
     case 1:
         if (func_002D8AC8(1, 0, 0) != 0) {
-            op->w0 = 3;
+            op->card.phase = 3;
             state = 3;
             goto again;
         }
         break;
     case 2:
-        op->bE = 4;
-        op->w0 = 3;
+        op->card.retries = 4;
+        op->card.phase = 3;
         /* fallthrough */
     case 3:
         D_0058CF00 = 0;
         D_0058CF04 = 0;
         D_0058CF08 = 0;
         if (func_002D9050(func_002D9040(), &D_0058CF00, &D_0058CF04, &D_0058CF08) != 0) {
-            op->w0 = 1;
+            op->card.phase = 1;
             break;
         }
-        op->w0 = 4;
+        op->card.phase = 4;
         /* fallthrough */
     case 4: {
         int st = func_002D8AC8(1, 0, &res4);
@@ -1409,77 +1401,77 @@ again:
             break;
         }
         if (st < 0) {
-            if ((s8)(--op->bE) < 0) {
-                if (op->h8 != 0) {
-                    op->bC = 5;
+            if ((s8)(--op->card.retries) < 0) {
+                if (op->card.slot != 0) {
+                    op->card.result = 5;
                 } else {
-                    op->bC = 0;
+                    op->card.result = 0;
                 }
                 state = 0x12;
                 goto again;
             }
-            op->w0 = 2;
+            op->card.phase = 2;
         }
         switch (res4) {
         case -2:
-            if (op->bB == 1) {
-                op->bC = 4;
+            if (op->card.mode == 1) {
+                op->card.result = 4;
             } else {
-                op->bC = 2;
+                op->card.result = 2;
             }
             if (D_0058CF00 != 2) {
-                op->bC = 0;
+                op->card.result = 0;
             }
             state = 0x12;
             goto again;
         case -1:
-            if (op->bD == 0) {
-                op->bC = 5;
+            if (op->card.firstAttempt == 0) {
+                op->card.result = 5;
                 if (D_0058CF00 != 2) {
-                    op->bC = 0;
+                    op->card.result = 0;
                 }
                 state = 0x12;
                 goto again;
             }
             /* fallthrough */
         case 0:
-            op->bD = 0;
+            op->card.firstAttempt = 0;
             if (D_0058CF08 == 0) {
-                if (op->bB == 1) {
+                if (op->card.mode == 1) {
                     if (D_0058CF00 != 2) {
-                        op->bC = 0;
+                        op->card.result = 0;
                     } else {
-                        op->bC = 4;
+                        op->card.result = 4;
                     }
                 } else {
                     if (D_0058CF00 != 2) {
-                        op->bC = 0;
+                        op->card.result = 0;
                     } else {
-                        op->bC = 2;
+                        op->card.result = 2;
                     }
                 }
                 state = 0x12;
                 goto again;
             }
             if (D_0058CF00 != 2) {
-                op->bC = 0;
+                op->card.result = 0;
                 state = 0x12;
                 goto again;
             }
-            if (op->bB == 1 && D_0058CF04 >= func_0014F168()) {
-                op->bC = 4;
+            if (op->card.mode == 1 && D_0058CF04 >= func_0014F168()) {
+                op->card.result = 4;
                 state = 0x12;
                 goto again;
             }
-            op->h8 = 0;
-            op->w0 = 5;
+            op->card.slot = 0;
+            op->card.phase = 5;
             state = 5;
             goto again;
         default:
-            if (op->h8 != 0) {
-                op->bC = 5;
+            if (op->card.slot != 0) {
+                op->card.result = 5;
             } else {
-                op->bC = 0;
+                op->card.result = 0;
             }
             state = 0x12;
             goto again;
@@ -1492,20 +1484,20 @@ again:
         }
         func_002D9208(D_0030B180, D_00326F58);
         if (func_002D8E40(D_0030B180, 0, 1, &D_0030B280) == 0) {
-            op->w0 = 6;
+            op->card.phase = 6;
             state = 6;
             goto again;
         }
-        op->w0 = 2;
+        op->card.phase = 2;
         break;
     }
     case 7:
         if (func_002D8E40(D_0030B180, 1, 1, &D_0030B280) == 0) {
-            op->w0 = 6;
+            op->card.phase = 6;
             state = 6;
             goto again;
         }
-        op->w0 = 2;
+        op->card.phase = 2;
         break;
     case 6: {
         int st = func_002D8AC8(1, 0, &res6);
@@ -1513,44 +1505,44 @@ again:
             break;
         }
         if (st < 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
         if (res6 == 1) {
             int idx = func_002D9270(D_0030B280.name);
             D_0030B170[idx / 32] |= 1 << idx;
-            op->w0 = 7;
+            op->card.phase = 7;
             state = 7;
             goto again;
         }
         if (res6 != 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 8;
+        op->card.phase = 8;
         state = 8;
         goto again;
     }
     case 8: {
         int idx;
-        if (op->h8 >= 0x63) {
-            op->bC = 6;
+        if (op->card.slot >= 0x63) {
+            op->card.result = 6;
             state = 0x12;
             goto again;
         }
-        idx = op->h8;
+        idx = op->card.slot;
         if (!((D_0030B170[idx / 32] >> idx) & 1)) {
-            op->h8 = idx + 1;
+            op->card.slot = idx + 1;
             state = 8;
             goto again;
         }
         func_002D9198(D_0030B180, D_00326F58, idx);
         if (func_002D8E40(D_0030B180, 0, 1, &D_0030B280) == 0) {
-            op->w0 = 9;
+            op->card.phase = 9;
             state = 9;
             goto again;
         }
-        op->w0 = 2;
+        op->card.phase = 2;
         break;
     }
     case 9: {
@@ -1559,47 +1551,47 @@ again:
             break;
         }
         if (st < 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
         }
         if (res9 == 0) {
-            op->w0 = 8;
-            op->h8++;
+            op->card.phase = 8;
+            op->card.slot++;
             break;
         }
         if (res9 == 1) {
             if (D_0030B280.size == 0x64F8) {
-                if (op->bB == 1) {
-                    op->bC = 4;
+                if (op->card.mode == 1) {
+                    op->card.result = 4;
                     state = 0x12;
                     goto again;
                 }
-                op->w0 = 0xA;
+                op->card.phase = 0xA;
                 state = 0xA;
                 goto again;
             }
-            if (op->bB == 1 && D_0058CF04 + (int)((u32)(D_0030B280.size + 0x3FF) >> 10) >= 0x1A) {
-                op->bC = 4;
+            if (op->card.mode == 1 && D_0058CF04 + (int)((u32)(D_0030B280.size + 0x3FF) >> 10) >= 0x1A) {
+                op->card.result = 4;
                 state = 0x12;
                 goto again;
             }
-            op->w0 = 8;
-            op->h8++;
+            op->card.phase = 8;
+            op->card.slot++;
             break;
         }
         if (res9 != -4) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 8;
-        op->h8++;
+        op->card.phase = 8;
+        op->card.slot++;
         break;
     }
     case 0xA:
         if (func_002D8D28(D_0030B180, 1) != 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 0xB;
+        op->card.phase = 0xB;
         state = 0xB;
         goto again;
     case 0xB: {
@@ -1608,22 +1600,22 @@ again:
             break;
         }
         if (st < 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
         }
         if (D_0058CF0C < 0) {
-            op->w0 = 8;
-            op->h8++;
+            op->card.phase = 8;
+            op->card.slot++;
         }
-        op->w0 = 0xC;
+        op->card.phase = 0xC;
         state = 0xC;
         goto again;
     }
     case 0xC:
         if (func_002D8BB8(D_0058CF0C, 0x3D50, 0) != 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 0xD;
+        op->card.phase = 0xD;
         state = 0xD;
         goto again;
     case 0xD: {
@@ -1632,22 +1624,22 @@ again:
             break;
         }
         if (st < 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
         }
         if (res13 != 0x3D50) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 0xE;
+        op->card.phase = 0xE;
         state = 0xE;
         goto again;
     }
     case 0xE:
         if (func_002D8CD0(D_0058CF0C, &D_0058CF40, 4) != 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 0xF;
+        op->card.phase = 0xF;
         state = 0xF;
         goto again;
     case 0xF: {
@@ -1656,23 +1648,23 @@ again:
             break;
         }
         if (st < 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
         if (res15 != 4) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 0x10;
+        op->card.phase = 0x10;
         state = 0x10;
         goto again;
     }
     case 0x10:
         if (func_002D8FA0(D_0058CF0C) != 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
             break;
         }
-        op->w0 = 0x11;
+        op->card.phase = 0x11;
         state = 0x11;
         goto again;
     case 0x11: {
@@ -1681,16 +1673,16 @@ again:
             break;
         }
         if (st < 0) {
-            op->w0 = 2;
+            op->card.phase = 2;
         }
         if (res17 == 0) {
-            op->h8++;
-            op->w4 |= D_0058CF40;
-            op->bF = 1;
-            op->w0 = 8;
+            op->card.slot++;
+            op->card.dictionary |= D_0058CF40;
+            op->card.found = 1;
+            op->card.phase = 8;
             break;
         }
-        op->w0 = 2;
+        op->card.phase = 2;
         break;
     }
     case 0x12:
@@ -1701,12 +1693,12 @@ done:
     return ret;
 }
 
-int func_00132CB8(Actor *a, OpMove *op)
+int func_00132CB8(Actor *a, AtelOpState *op)
 {
     EvGameState *g = AtelGetCurCtrlWork();
-    int r = op->mode;
+    int r = op->card.result;
 
-    if (op->kind == 1) {
+    if (op->card.mode == 1) {
         switch (r) {
         case 6:
             r = 3;
@@ -1721,8 +1713,8 @@ int func_00132CB8(Actor *a, OpMove *op)
             break;
         }
     } else if (r == 6) {
-        AtelRegistAlbhedDic(op->b0F, op->w4);
-        if (op->b0F == 0) {
+        AtelRegistAlbhedDic(op->card.found, op->card.dictionary);
+        if (op->card.found == 0) {
             r = 2;
         }
     }
@@ -1847,19 +1839,19 @@ int func_00133100(Actor *a, void *op, ScriptCtx *ctx) {
     return func_001330B8(a, op, ctx);
 }
 
-void func_00133158(Actor *a, OpArgs *op, ScriptCtx *ctx) {
-    op->v0 = AtelPopStackInteger(a, ctx);
+void func_00133158(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    op->args.v0 = AtelPopStackInteger(a, ctx);
 }
 
-int func_00133188(Actor *a, OpArgs *op) {
+int func_00133188(Actor *a, AtelOpState *op) {
     if (D_00576479 == 0) {
         return 5;
     }
     if (D_005661F4 != 0) {
         return 5;
     }
-    op->v0 -= 1;
-    return op->v0 < 1;
+    op->args.v0 -= 1;
+    return op->args.v0 < 1;
 }
 
 int func_001331C0(Actor *a, void *op, ScriptCtx *ctx)
@@ -2029,20 +2021,20 @@ int func_001337E0(Actor *a, void *op, ScriptCtx *ctx) {
     return func_001336F8(a, op, ctx);
 }
 
-void func_00133838(Actor *a, OpArgs *op, ScriptCtx *ctx) {
-    op->v0 = AtelPopStackInteger(a, ctx);
+void func_00133838(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    op->args.v0 = AtelPopStackInteger(a, ctx);
 }
 
-int func_00133868(Actor *a, OpArgs *op) {
-    return func_0014CEB0(op->v0) ? 0 : 5;
+int func_00133868(Actor *a, AtelOpState *op) {
+    return func_0014CEB0(op->args.v0) ? 0 : 5;
 }
 
-void func_00133898(Actor *a, OpArgs *op, ScriptCtx *ctx) {
+void func_00133898(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelPushStackInteger(a, ctx, 3);
     func_00133838(a, op, ctx);
 }
 
-int func_001338E8(Actor *a, OpArgs *op) {
+int func_001338E8(Actor *a, AtelOpState *op) {
     return func_00133868(a, op);
 }
 
@@ -2285,20 +2277,20 @@ int func_00134108(Actor *a, void *op, ScriptCtx *ctx) {
     return v;
 }
 
-void func_00134140(Actor *a, OpArgs *op, ScriptCtx *ctx) {
+void func_00134140(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     int m = 1 << v;
 
-    op->v1 = func_00265EE0();
-    op->v0 = m;
+    op->args.v1 = func_00265EE0();
+    op->args.v0 = m;
 }
 
-int func_00134188(Actor *a, OpArgs *op) {
-    int h = op->v0;
+int func_00134188(Actor *a, AtelOpState *op) {
+    int h = op->args.v0;
     int r;
 
-    op->v1 -= 1;
-    r = op->v1 > 0 ? 0 : 5;
+    op->args.v1 -= 1;
+    r = op->args.v1 > 0 ? 0 : 5;
     func_002415B8(h);
     return r;
 }
@@ -2336,7 +2328,7 @@ int func_00134300(Actor *a, void *op, ScriptCtx *ctx) {
     return func_0014F380(y, x, 1);
 }
 
-void func_00134360(Actor *a, OpBlkR *op, ScriptCtx *ctx)
+void func_00134360(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int cmd = AtelPopStackInteger(a, ctx);
     int chr = AtelPopStackInteger(a, ctx);
@@ -2346,7 +2338,7 @@ void func_00134360(Actor *a, OpBlkR *op, ScriptCtx *ctx)
     AtelMessageWindow *eff;
 
     if (MsGetSaveCommand(chr, cmd)) {
-        op->hE = 2;
+        op->learn.phase = 2;
         return;
     }
     SndSepPlaySimple(0x80000026);
@@ -2375,28 +2367,28 @@ void func_00134360(Actor *a, OpBlkR *op, ScriptCtx *ctx)
     AtelPushStackInteger(a, ctx, win);
     AtelPushStackInteger(a, ctx, 0);
     func_0012A238(a, op, ctx);
-    op->hC = cmd;
-    op->w8 = chr;
-    op->hE = 0;
-    op->w0 = win;
-    op->w4 = 1;
+    op->learn.command = cmd;
+    op->learn.character = chr;
+    op->learn.phase = 0;
+    op->learn.window = win;
+    op->learn.wait = 1;
     func_00145400();
     eff = AtelGetMesWinWork(win);
     eff->b1D |= 0x10;
 }
 
-int func_001345D0(Actor *a, OpBlkR *op) {
-    int bits = CALL_func_0012A7E0();
+int func_001345D0(Actor *a, AtelOpState *op) {
+    int bits = func_0012A7E0(a, op);
     int r = 0;
 
-    switch (op->hE) {
+    switch (op->learn.phase) {
     case 0:
         if (bits & 1) {
-            op->hE = 1;
+            op->learn.phase = 1;
         }
         break;
     case 1:
-        op->hE = 2;
+        op->learn.phase = 2;
         break;
     case 2:
         r = 5;
@@ -2405,9 +2397,9 @@ int func_001345D0(Actor *a, OpBlkR *op) {
     return r;
 }
 
-int func_00134660(Actor *a, OpBlkR *op) {
-    int h = op->w8;
-    int k = op->hC;
+int func_00134660(Actor *a, AtelOpState *op) {
+    int h = op->learn.character;
+    int k = op->learn.command;
     GameFlags *f = &AtelGetCurCtrlWork()->flags;
 
     f->b.b26 = 0;
@@ -2659,19 +2651,19 @@ int func_00135030(Actor *a) {
     return 1;
 }
 
-void func_00135048(Actor *a, OpArgs *op) {
-    op->v0 = 0;
-    op->v1 = 10;
+void func_00135048(Actor *a, AtelOpState *op) {
+    op->args.v0 = 0;
+    op->args.v1 = 10;
 }
 
-s32 func_00135058(s32 arg0, OpArgs *arg1) {
+s32 func_00135058(s32 arg0, AtelOpState *arg1) {
     s32 var_16;
     s32 var_17;
     s32 var_3;
 
     var_3 = 0;
-    var_17 = arg1->v0;
-    var_16 = arg1->v1;
+    var_17 = arg1->args.v0;
+    var_16 = arg1->args.v1;
     switch (var_17) {                               /* irregular */
     case 0:
         if (var_16 != 0) {
@@ -2684,8 +2676,8 @@ s32 func_00135058(s32 arg0, OpArgs *arg1) {
         var_3 = (func_00265ED0() == 0) ? 0 : 5;
         break;
     }
-    arg1->v0 = var_17;
-    arg1->v1 = var_16;
+    arg1->args.v0 = var_17;
+    arg1->args.v1 = var_16;
     return var_3;
 }
 int func_001350D8(Actor *a, void *op, ScriptCtx *ctx) {
@@ -2696,12 +2688,12 @@ int func_001350D8(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-void func_00135138(Actor *a, OpArgs *op, ScriptCtx *ctx) {
-    op->v0 = AtelPopStackInteger(a, ctx);
+void func_00135138(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    op->args.v0 = AtelPopStackInteger(a, ctx);
 }
 
-int func_00135168(Actor *a, OpArgs *op) {
-    int mask = op->v0;
+int func_00135168(Actor *a, AtelOpState *op) {
+    int mask = op->args.v0;
 
     return (func_002D26C8(0, 0, func_0013AB18()) & mask) ? 5 : 0;
 }

@@ -12,17 +12,6 @@ extern char D_00568F80[];
 extern char D_00568F88[];
 extern char D_00568F90[];
 
-/* DEBT(NAME): view of an opcode record used by func_00132CB8 */
-typedef struct OpMove {
-    s32 w0;
-    s32 w4;
-    u8 pad08[3];
-    u8 kind;
-    s8 mode;
-    u8 pad0D[2];
-    u8 b0F;
-} OpMove;
-
 /* Animation/command-stream interpreter state embedded in Chr at +0x718
  * (overlaps Chr.w720 = pc, Chr.h734, Chr.b743 in types.h). DEBT(CAST): viewed through CHR_VM. */
 typedef struct ChrVmRec { /* 16 bytes */

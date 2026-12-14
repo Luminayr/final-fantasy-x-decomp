@@ -874,6 +874,46 @@ typedef struct ScriptCtx {
     u8 tag[ATEL_STACK_SLOTS];
 } ScriptCtx;
 
+/* Each binding keeps one 16-byte slot across invoke, poll and result.
+ * Signal waits reuse it while the external operation is inactive. */
+typedef struct AtelMessageState {
+    s32 window;
+    s16 selection;
+    u16 count;
+    s32 saved[2];
+} AtelMessageState;
+
+typedef union AtelOpState {
+    struct { s32 v0, v1; } args;
+    struct { u16 entry, actor, level; } signal;
+    AtelMessageState message;
+    struct {
+        s32 window, wait;
+        u16 inventoryFull, phase;
+        s32 equipment;
+    } reward;
+    struct {
+        s32 window, wait;
+        s32 character;
+        u16 command, phase;
+    } learn;
+    struct {
+        s32 phase;
+        s32 dictionary;
+        u16 slot;
+        u8 port, mode;
+        s8 result;
+        u8 firstAttempt, retries, found;
+    } card;
+    struct { s32 phase, group, delay; } sound;
+} AtelOpState;
+
+enum AtelPollFlags {
+    ATEL_POLL_DONE = 1,
+    ATEL_POLL_CLEAR_FLAG_3 = 2,
+    ATEL_POLL_CONTINUE = 4
+};
+
 typedef struct ActorBind {
     /* Four entries are reserved. Opcode 0x33 rejects a call at depth 3. */
     u32 returnOffsets[4];
@@ -885,7 +925,7 @@ typedef struct ActorBind {
     u8 waitKind;
     int intRegs[2];
     float floatReg;
-    u16 waitArgs[8];
+    AtelOpState pending;
     u16 index;
     u16 bin;
     u16 controller;
@@ -1039,11 +1079,16 @@ typedef struct Actor {
 typedef char *(*AtelVarResolver)(Actor *actor, u32 offset);
 
 /* Each opcode group is indexed by the low twelve bits of the operation ID. */
+typedef void (*AtelInvoke)(Actor *, AtelOpState *, ScriptCtx *);
+typedef int (*AtelPoll)(Actor *, AtelOpState *);
+typedef float (*AtelFloatResult)(Actor *, AtelOpState *, ScriptCtx *);
+typedef int (*AtelIntResult)(Actor *, AtelOpState *, ScriptCtx *);
+
 typedef struct AtelOperation {
-    int (*invoke)(Actor *, void *, ScriptCtx *);
-    int (*poll)(Actor *, void *);
-    float (*floatResult)(Actor *, void *, ScriptCtx *);
-    int (*intResult)(Actor *, void *, ScriptCtx *);
+    AtelInvoke invoke;
+    AtelPoll poll;
+    AtelFloatResult floatResult;
+    AtelIntResult intResult;
 } AtelOperation;
 
 /* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
@@ -1069,19 +1114,6 @@ typedef struct AtelMessageWindow {
     /* 0x24 */ int w24;
     /* 0x28 */ int w28;
 } AtelMessageWindow;
-
-/* DEBT(TYPE): per-opcode state blocks; the real layout is probably one union */
-typedef struct OpArgs {
-    int v0;
-    int v1;
-} OpArgs;
-
-typedef struct OpList {
-    int v0;
-    s16 h4;
-    u16 count;
-    int arg[2];
-} OpList;
 
 typedef struct CamInfo {
     s16 mapIndex;

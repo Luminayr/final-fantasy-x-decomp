@@ -54,12 +54,12 @@ void func_0012F540(Actor *a, void *b, ScriptCtx *c)
     func_0012F2F8(a, b, c, 0);
 }
 
-s32 func_0012F548(Actor *a, OpList *op)
+s32 func_0012F548(Actor *a, AtelOpState *op)
 {
     return func_0012A5D8(a, op);
 }
 
-s32 func_0012F568(Actor *a, OpList *op, ScriptCtx *ctx)
+s32 func_0012F568(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return func_0012A6B0(a, op, ctx);
 }
@@ -69,21 +69,21 @@ void func_0012F588(Actor *a, void *b, ScriptCtx *c)
     func_0012F2F8(a, b, c, 8);
 }
 
-s32 func_0012F590(Actor *a, OpList *op)
+s32 func_0012F590(Actor *a, AtelOpState *op)
 {
     return func_0012A5D8(a, op);
 }
 
-s32 func_0012F5B0(Actor *a, OpList *op, ScriptCtx *ctx)
+s32 func_0012F5B0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return func_0012A6B0(a, op, ctx);
 }
 
-s32 func_0012F5D0(Actor *a, Triple *op, ScriptCtx *ctx)
+void func_0012F5D0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    op->w4 = AtelPopStackInteger(a, ctx);
-    op->w8 = 2;
-    op->w0 = 0;
+    op->sound.group = AtelPopStackInteger(a, ctx);
+    op->sound.delay = 2;
+    op->sound.phase = 0;
 }
 
 typedef struct {
@@ -96,12 +96,12 @@ int func_002D6768(void);
 int AtelSndTransSepSPKDataGroup(ScrBlobQ *a, AtelSepHeader *b, int c);
 void SndStandbySepWave(void);
 
-int func_0012F608(Actor *a, Triple *op)
+int func_0012F608(Actor *a, AtelOpState *op)
 {
     int ret = 0;
     EvGameState *ctrl = AtelGetCurCtrlWork();
-    int state = op->w0;
-    int val = op->w4;
+    int state = op->sound.phase;
+    int val = op->sound.group;
 
     switch (state) {
     case 0:
@@ -126,11 +126,11 @@ int func_0012F608(Actor *a, Triple *op)
         }
         break;
     case 3:
-        if (--op->w8 <= -1) {
+        if (--op->sound.delay <= -1) {
             ret = 1;
         }
         break;
     }
-    op->w0 = state;
+    op->sound.phase = state;
     return ret;
 }

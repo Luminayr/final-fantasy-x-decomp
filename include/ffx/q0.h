@@ -27,9 +27,9 @@ void func_0012F2F8(Actor *a, void *op, ScriptCtx *ctx, s32 d);
 s32 func_00126F20(Actor *a, void *op, ScriptCtx *ctx);
 s32 func_001296B8(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
 s32 func_00129738(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
-int func_0012A5D8(Actor *a, OpList *op);
-s32 func_0012A6B0(Actor *a, OpList *op, ScriptCtx *ctx);
-s32 func_0012F208(Actor *a, OpList *op, ScriptCtx *ctx);
+int func_0012A5D8(Actor *a, AtelOpState *op);
+s32 func_0012A6B0(Actor *a, AtelOpState *op, ScriptCtx *ctx);
+s32 func_0012F208(Actor *a, AtelOpState *op, ScriptCtx *ctx);
 s32 func_00138520(void);
 s32 func_0014A190(void);
 s32 AtelPopMember(void);

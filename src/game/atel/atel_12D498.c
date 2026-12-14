@@ -114,18 +114,18 @@ int func_0012D850(Actor *a, void *op, ScriptCtx *ctx) {
     return v;
 }
 
-void func_0012D888(Actor *a, OpArgs *op, ScriptCtx *ctx) {
+void func_0012D888(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    op->v0 = x;
-    op->v1 = (y > 0) ? y : 1;
+    op->args.v0 = x;
+    op->args.v1 = (y > 0) ? y : 1;
 }
 
-int func_0012D8F8(Actor *a, OpArgs *op)
+int func_0012D8F8(Actor *a, AtelOpState *op)
 {
-    int x = op->v0;
-    int y = op->v1;
+    int x = op->args.v0;
+    int y = op->args.v1;
     int r;
 
     if (x < 0) {
@@ -138,18 +138,18 @@ int func_0012D8F8(Actor *a, OpArgs *op)
     return r;
 }
 
-void func_0012D938(Actor *a, OpArgs *op, ScriptCtx *ctx) {
+void func_0012D938(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    op->v0 = func_0013B008(x);
+    op->args.v0 = func_0013B008(x);
     if (y <= 0) {
         y = 1;
     }
-    op->v1 = y;
+    op->args.v1 = y;
 }
 
-int func_0012D9B0(Actor *a, OpArgs *op) {
+int func_0012D9B0(Actor *a, AtelOpState *op) {
     return func_0012D8F8(a, op);
 }
 
@@ -190,8 +190,8 @@ int func_0012DB08(Actor *a, void *op, ScriptCtx *ctx) {
     return func_00138C98(AtelPopStackInteger(a, ctx));
 }
 
-void func_0012DB30(Actor *a, OpArgs *op, ScriptCtx *ctx) {
-    op->v0 = AtelPopStackInteger(a, ctx);
+void func_0012DB30(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    op->args.v0 = AtelPopStackInteger(a, ctx);
 }
 
 int func_0012DB60(void) {
@@ -206,8 +206,8 @@ int func_0012DB60(void) {
     return r;
 }
 
-int func_0012DBB8(Actor *a, OpArgs *op) {
-    int v = op->v0;
+int func_0012DBB8(Actor *a, AtelOpState *op) {
+    int v = op->args.v0;
 
     SndMusicRead(v);
     return v;

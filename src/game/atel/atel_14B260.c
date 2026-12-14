@@ -270,10 +270,10 @@ void func_0014B8E8(int i, AtelOperation *p)
     }
 }
 
-void func_0014B920(u32 opcode, Actor *a, void *operand, ScriptCtx *ctx)
+void func_0014B920(u32 opcode, Actor *a, AtelOpState *operand, ScriptCtx *ctx)
 {
-    float (*floatResult)(Actor *, void *, ScriptCtx *);
-    int (*intResult)(Actor *, void *, ScriptCtx *);
+    AtelFloatResult floatResult;
+    AtelIntResult intResult;
     int result;
 
     floatResult = func_0014B8C0(opcode)->floatResult;
@@ -290,19 +290,19 @@ void func_0014B920(u32 opcode, Actor *a, void *operand, ScriptCtx *ctx)
     AtelPushStackInteger(a, ctx, result);
 }
 
-int func_0014B9E0(u32 id, Actor *a, void *state)
+int func_0014B9E0(u32 id, Actor *a, AtelOpState *state)
 {
     AtelOperation *o = func_0014B8C0(id);
 
     if (o->poll) {
         return o->poll(a, state);
     }
-    return 5;
+    return ATEL_POLL_DONE | ATEL_POLL_CONTINUE;
 }
 
-void func_0014BA30(u32 opcode, Actor *actor, void *state, ScriptCtx *ctx)
+void func_0014BA30(u32 opcode, Actor *actor, AtelOpState *state, ScriptCtx *ctx)
 {
-    int (*invoke)(Actor *, void *, ScriptCtx *);
+    AtelInvoke invoke;
     int flags;
 
     if ((opcode >> 12) == 6) {

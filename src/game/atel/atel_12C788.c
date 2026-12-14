@@ -105,8 +105,8 @@ int func_0012CB28(Actor *a, void *op, ScriptCtx *ctx) {
     return func_00128B50(a, op, ctx);
 }
 
-void func_0012CB80(Actor *a, OpArgs *op, ScriptCtx *ctx) {
-    op->v0 = AtelPopStackInteger(a, ctx);
+void func_0012CB80(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    op->args.v0 = AtelPopStackInteger(a, ctx);
 }
 
 int func_0012CBB0(void) {
@@ -139,12 +139,12 @@ void func_0012CC50(Actor *a, void *op, ScriptCtx *ctx) {
     g->w214 = AtelPopStackInteger(a, ctx);
 }
 
-void func_0012CCA0(Actor *a, OpArgs *op)
+void func_0012CCA0(Actor *a, AtelOpState *op)
 {
     EvGameState *g = AtelGetCurCtrlWork();
     int v;
 
-    op->v1 = 0;
+    op->args.v1 = 0;
     if (g->w214 < 0) {
         v = func_002D5BA0();
     } else if (func_002D9868()) {
@@ -152,25 +152,25 @@ void func_0012CCA0(Actor *a, OpArgs *op)
     } else {
         v = 0;
     }
-    op->v0 = v;
+    op->args.v0 = v;
     g->w214 = -1;
 }
 
-int func_0012CD10(Actor *a, OpArgs *op)
+int func_0012CD10(Actor *a, AtelOpState *op)
 {
     int r = 0;
     SysVt *cd = GetCD();
     int v = func_002D87A0();
 
-    switch (op->v1) {
+    switch (op->args.v1) {
     case 0:
         if (!(v & 0x10000) && cd->f8(1) == 0 && TkSndReportStatus() == 0 && func_0015A550() == 0) {
-            op->v1 = 1;
+            op->args.v1 = 1;
         case 1:
-            if (op->v0 <= 0) {
+            if (op->args.v0 <= 0) {
                 r = 5;
             } else {
-                op->v0--;
+                op->args.v0--;
             }
         }
         break;

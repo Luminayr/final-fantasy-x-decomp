@@ -505,10 +505,10 @@ void func_0013D7A0(ScriptCtx *p) {
 }
 
 AtelSignal *func_0013D7A8(Actor *a, ActorBind *op) {
-    u16 *q = op->waitArgs;
-    u16 x = q[0];
-    u16 z = q[2];
-    u16 y = q[1];
+    AtelOpState *q = &op->pending;
+    u16 x = q->signal.entry;
+    u16 z = q->signal.level;
+    u16 y = q->signal.actor;
     AtelSignal *r = 0;
     AtelSignal *n;
     AtelSignal *next;
@@ -2013,9 +2013,6 @@ int func_0013CA30(Actor *a, int n);
 int func_0013B008(int id);
 void func_0013A3B8(Actor *a, int x, int y, int z);
 int func_00143FB8(Actor *a, int x, int y);
-void func_0014BA30(u32 opcode, Actor *actor, void *state, ScriptCtx *ctx);
-int func_0014B9E0(u32 id, Actor *a, void *state);
-void func_0014B920(u32 opcode, Actor *a, void *operand, ScriptCtx *ctx);
 
 int func_00140B48(Actor *a, int mode, int cbFlag)
 {
@@ -2031,7 +2028,7 @@ int func_00140B48(Actor *a, int mode, int cbFlag)
     u32 arg;
     int res;
     int b;
-    u16 *slot;
+    AtelOpState *slot;
 
     if (!(a->flags34.w & 2)) {
         return 0;
@@ -2076,7 +2073,7 @@ int func_00140B48(Actor *a, int mode, int cbFlag)
 check_wait:
     switch (bind->waitKind) {
     case 2:
-        if (func_00142748(bind->waitArgs[1], bind->waitArgs[0]) != 0) {
+        if (func_00142748(bind->pending.signal.actor, bind->pending.signal.entry) != 0) {
             goto done;
         }
         bind->waitKind = 0;
@@ -2608,12 +2605,12 @@ check_wait:
         }
         break;
     ext_0:
-        slot = bind->waitArgs;
+        slot = &bind->pending;
         bind->externalState = one;
         func_0014BA30(arg, a, slot, ctx);
         goto ext_poll;
     ext_1:
-        slot = bind->waitArgs;
+        slot = &bind->pending;
     ext_poll:
         {
             /* DEBT(REG): the poll result is consumed in a0. */
@@ -2621,16 +2618,16 @@ check_wait:
             __asm__("" : "+r"(r4)); /* DEBT(ORDER): keep the move before testing the result. */
             r = r4;
         }
-        if (r & 2) {
+        if (r & ATEL_POLL_CLEAR_FLAG_3) {
             flag10 = 0;
         }
-        if (r & 4) {
+        if (r & ATEL_POLL_CONTINUE) {
             running = 1;
         } else {
             running = 0;
         }
         {
-            register int r1 __asm__("$2") = r & 1; /* DEBT(REG): test the completion bit in v0 before fetching the result */
+            register int r1 __asm__("$2") = r & ATEL_POLL_DONE; /* DEBT(REG): test the completion bit in v0 before fetching the result */
             if (r1) {
                 func_0014B920(arg, a, slot, ctx);
                 advance = 1;
@@ -2680,10 +2677,10 @@ check_wait:
         }
         AtelPushStackInteger(a, ctx, r);
         if (r != 0) {
-            slot = bind->waitArgs;
-            slot[0] = x;
-            slot[1] = id;
-            slot[2] = z;
+            slot = &bind->pending;
+            slot->signal.entry = x;
+            slot->signal.actor = id;
+            slot->signal.level = z;
             bind->waitKind = 1;
         }
         running = 0;
@@ -2712,10 +2709,10 @@ check_wait:
         }
         AtelPushStackInteger(a, ctx, r);
         if (r != 0) {
-            slot = bind->waitArgs;
-            slot[0] = x;
-            slot[1] = id;
-            slot[2] = z;
+            slot = &bind->pending;
+            slot->signal.entry = x;
+            slot->signal.actor = id;
+            slot->signal.level = z;
             bind->waitKind = 1;
         }
         running = 0;
@@ -2736,8 +2733,8 @@ check_wait:
         int y = AtelPopStackInteger(a, ctx);
         int id = func_0013B008(y);
         if (func_00142748(id, x) != 0 && id >= 0) {
-            bind->waitArgs[1] = id;
-            bind->waitArgs[0] = x;
+            bind->pending.signal.actor = id;
+            bind->pending.signal.entry = x;
             running = 0;
             a->flags34.w = (a->flags34.w & ~0x1C00) | 0x400;
             bind->waitKind = 2;
@@ -2748,8 +2745,8 @@ check_wait:
         int x = AtelPopStackInteger(a, ctx);
         int id = AtelPopStackInteger(a, ctx);
         if (func_00142748(id, x) != 0) {
-            bind->waitArgs[1] = id;
-            bind->waitArgs[0] = x;
+            bind->pending.signal.actor = id;
+            bind->pending.signal.entry = x;
             running = 0;
             a->flags34.w = (a->flags34.w & ~0x1C00) | 0x400;
             bind->waitKind = 2;

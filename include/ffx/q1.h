@@ -44,19 +44,6 @@ int func_0014ACC0(int v);
 #define CALL_func_002D8698 ((void (*)(int, int, int))func_002D8698)
 #define CALL_func_002D8700 ((void (*)(int, int, int, int))func_002D8700)
 
-/* DEBT(NAME): 0x10-byte per-opcode state block (fields named by offset) */
-typedef struct OpBlk {
-    int w0;
-    int w4;
-    u16 h8;
-    u8 bA;
-    u8 bB;
-    u8 bC;
-    u8 bD;
-    u8 bE;
-    u8 bF;
-} OpBlk;
-
 void func_00174810(int a, int b);
 void MsBtlGetInit(void);
 void func_0014E0A8(int a, int b);
@@ -74,14 +61,6 @@ void func_0014DCB8(int v);
 void func_0014DC70(int v);
 void SaveDataIsScreenClosed(s32 v);
 
-/* DEBT(NAME): per-opcode state block of the 0x131F48 handler */
-typedef struct OpBlkH {
-    int w0;
-    int w4;
-    u16 h8;
-    u16 hA;
-    int wC;
-} OpBlkH;
 
 
 int func_001C0598(Unk1BFED8 *p);
@@ -131,9 +110,7 @@ void func_0014AF68(int v);
 int func_0014AF40(int v);
 void AtelSetHelpEventFlag(int a, int b);
 int AtelGetHelpEventFlag(int v);
-typedef struct OpBlkR { int w0; int w4; int w8; u16 hC; u16 hE; } OpBlkR; /* DEBT(NAME): state block of the 0x134360 handler family */
 
-#define CALL_func_0012A7E0 ((int (*)(void))func_0012A7E0) /* DEBT(CAST): funcs.h declares (a, op, ctx); this caller passes nothing */
 
 int func_00227FD8(int a, int b);
 int func_0014F228(int a, int b, int c, int d);

@@ -104,20 +104,20 @@ int func_0012A3D0(Actor *a, void *op, ScriptCtx *ctx) {
     return id;
 }
 
-void func_0012A408(Actor *a, OpArgs *op, ScriptCtx *ctx)
+void func_0012A408(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1 = AtelPopStackInteger(a, ctx);
 
-    op->v0 = AtelPopStackInteger(a, ctx);
-    op->v1 = v1;
-    func_0013A6D8(op->v0);
+    op->args.v0 = AtelPopStackInteger(a, ctx);
+    op->args.v1 = v1;
+    func_0013A6D8(op->args.v0);
 }
 
-int func_0012A470(Actor *a, OpArgs *op) {
-    int kind = AtelGetMesWinWork(op->v0)->kind;
+int func_0012A470(Actor *a, AtelOpState *op) {
+    int kind = AtelGetMesWinWork(op->args.v0)->kind;
     int ret = 0;
 
-    if (op->v1 == 0) {
+    if (op->args.v1 == 0) {
         ret = 5;
     } else {
         switch (kind) {
@@ -133,36 +133,37 @@ int func_0012A470(Actor *a, OpArgs *op) {
     return ret;
 }
 
-int func_0012A4E0(Actor *a, OpArgs *op) {
-    return op->v0;
+int func_0012A4E0(Actor *a, AtelOpState *op) {
+    return op->args.v0;
 }
 
-void func_0012A4E8(Actor *a, OpList *op, ScriptCtx *ctx) {
+void func_0012A4E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+    AtelMessageState *message = &op->message;
     int n = AtelPopStackInteger(a, ctx);
     int cnt;
     int i;
 
     n = (n < 0) ? 0 : (n >= 8) ? 7 : n;
-    op->v0 = n;
-    op->count = 0;
+    message->window = n;
+    message->count = 0;
     cnt = ctx->argc;
     if (cnt != 0) {
         if (cnt >= 3) {
             cnt = 2;
         }
         for (i = 0; i < cnt; i++) {
-            op->arg[i] = AtelPopStackInteger(a, ctx);
-            op->count++;
+            message->saved[i] = AtelPopStackInteger(a, ctx);
+            message->count++;
         }
     }
     AtelGetMesWinWork(n)->b1D |= 0x20;
 }
 
-int func_0012A5D8(Actor *a, OpList *op)
+int func_0012A5D8(Actor *a, AtelOpState *op)
 {
     int h = -1;
     int r = 0;
-    int id = op->v0;
+    int id = op->message.window;
     int kind = AtelGetMesWinWork(id)->kind;
 
     switch (kind) {
@@ -173,51 +174,50 @@ int func_0012A5D8(Actor *a, OpList *op)
             if (func_00205A68(id) > 0) {
                 h = *p;
             }
-            op->h4 = h;
+            op->message.selection = h;
             r = 1;
         }
         break;
     case 0:
     case 3:
     case 4:
-        op->h4 = h;
+        op->message.selection = h;
         r = 1;
         break;
     }
     return r;
 }
 
-s32 func_0012A6B0(Actor *a, OpList *op, ScriptCtx *ctx)
+s32 func_0012A6B0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int i;
     int r;
 
-    AtelPushStackInteger(a, ctx, op->v0);
+    AtelPushStackInteger(a, ctx, op->message.window);
     func_0012A3D0(a, op, ctx);
-    i = op->count;
-    r = op->h4;
+    i = op->message.count;
+    r = op->message.selection;
     while (i > 0) {
         i--;
-        AtelPushStackInteger(a, ctx, op->arg[i]);
+        AtelPushStackInteger(a, ctx, op->message.saved[i]);
     }
     return r;
 }
 
-void func_0012A750(Actor *a, OpArgs *op, ScriptCtx *ctx) {
+void func_0012A750(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int n = AtelPopStackInteger(a, ctx);
 
     n = (n < 0) ? 0 : (n < 8) ? n : 7;
-    op->v0 = n;
-    op->v1 = x;
+    op->args.v0 = n;
+    op->args.v1 = x;
     AtelGetMesWinWork(n)->b1D |= 0x10;
 }
 
-int func_0012A7E0(Actor *a, void *op_, ScriptCtx *ctx)
+int func_0012A7E0(Actor *a, AtelOpState *op)
 {
-    OpArgs *op = op_;
     int r = 0;
-    int id = op->v0;
+    int id = op->args.v0;
 
     switch (AtelGetMesWinWork(id)->kind) {
     case 2:
@@ -231,7 +231,7 @@ int func_0012A7E0(Actor *a, void *op_, ScriptCtx *ctx)
         }
         break;
     case 3:
-        r = op->v1 == 0;
+        r = op->args.v1 == 0;
         break;
     case 0:
     case 4:
@@ -241,9 +241,9 @@ int func_0012A7E0(Actor *a, void *op_, ScriptCtx *ctx)
     return r;
 }
 
-int func_0012A8C0(Actor *a, OpArgs *op, ScriptCtx *ctx)
+int func_0012A8C0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    AtelPushStackInteger(a, ctx, op->v0); /* op was filled by func_0012A750 (same opcode record) */
+    AtelPushStackInteger(a, ctx, op->args.v0); /* op was filled by func_0012A750 (same opcode record) */
     func_0012A3D0(a, op, ctx);
     return 0;
 }
@@ -254,7 +254,7 @@ void func_0012A918(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_0012A968(Actor *a, void *op, ScriptCtx *ctx) {
-    return func_0012A7E0(a, op, ctx);
+    return func_0012A7E0(a, op);
 }
 
 int func_0012A988(Actor *a, void *op, ScriptCtx *ctx) {

@@ -7,9 +7,9 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
-void func_0012CE80(Actor *a, OpArgs *op, ScriptCtx *ctx)
+void func_0012CE80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    op->v0 = AtelPopStackInteger(a, ctx);
+    op->args.v0 = AtelPopStackInteger(a, ctx);
     func_0014AA00();
     func_00138BF8(1);
     AtelGetCurCtrlWork();

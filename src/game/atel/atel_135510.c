@@ -158,25 +158,25 @@ int func_00135A10(Actor *a, void *op, ScriptCtx *ctx) {
     return v;
 }
 
-void func_00135A48(Actor *a, OpArgs *op, ScriptCtx *ctx) {
+void func_00135A48(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
 
     if (on != func_00138240()) {
-        op->v0 = 0;
+        op->args.v0 = 0;
         MsSetSaveConfigEnglish(on);
         TOSwapInternationalEnvInit(func_00138240());
     } else {
-        op->v0 = -1;
+        op->args.v0 = -1;
     }
 }
 
-int func_00135AB8(Actor *a, OpArgs *op) {
+int func_00135AB8(Actor *a, AtelOpState *op) {
     int r = 0;
 
-    if (op->v0 == 0) {
+    if (op->args.v0 == 0) {
         if (TOSwapInternationalEnvExec()) {
             r = 5;
-            op->v0 = -1;
+            op->args.v0 = -1;
         }
     } else {
         r = 5;
