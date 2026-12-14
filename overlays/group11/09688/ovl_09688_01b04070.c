@@ -3,20 +3,13 @@
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
-extern u8 D_01B0DBE0[];
 extern s32 D_01B00B20[];
 
 extern void func_01B066A0(float *dst);
-extern void func_01B09968(P8Task *);
 extern void func_01B04018(s32 a0, float *a1);
 extern void func_002DD128(float (*m)[4]);
 extern void func_01B067B8(SeededTrail *a0, float (*m)[4], float *v);
-extern void **func_01B0A1D8(void *a0, s32 a1);
-extern void func_01B06738(SeededTrail *a0, void *tex);
-extern P8Task *func_01B098E8(P8TaskFn);
-extern void func_01B09AB0(P8Task *);
-extern void func_01B0A0B8(void *a0, void *a1);
-extern void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
+extern void func_01B06738(SeededTrail *a0, ShapeAnimation *tex);
 
 void func_01B04070(P8Task *a0)
 {
@@ -55,7 +48,7 @@ void func_01B04070(P8Task *a0)
 
 void func_01B04168(SeededTrail *a0)
 {
-    void *tex = *func_01B0A1D8(D_01B0DBE0, 11);
+    ShapeAnimation *tex = *func_01B0A1D8(&D_01B0DBE0, 11);
     func_01B06738(a0, tex);
     a0->steps = 0x10;
     a0->spacing = 1.0f;
@@ -85,10 +78,10 @@ void func_01B04240(void)
     P8PObj *it;
     float f;
 
-    func_01B0A0B8(D_01B0DBE0, sub->source);
+    func_01B0A0B8(&D_01B0DBE0, sub->source);
     idx = D_01B00B20[sub->mode];
     it = &g->items[idx];
-    func_01B09C48(D_01B0DBE0, it, idx, 0, 0, 0, 0.2f);
+    func_01B09C48(&D_01B0DBE0, it, idx, 0, 0, 0, 0.2f);
     func_01B066A0(it->trans.f);
     it->rot.v.y = g->heading;
     it->offset.v.y = 3.0f;

@@ -10,7 +10,6 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-extern u8 D_01B0DBE0[];
 extern s32 D_01B00C78[];
 extern void D_01B04400(P8Task *);
 extern void D_01B06F08(P8PObj *);
@@ -21,11 +20,8 @@ extern void func_01B0AAF0(float *a0, float *a1, float *a2);
 extern float func_01B0AC98(float *a0, float *a1);
 extern void func_01B04168(SeededTrail *a0);
 extern void func_01B045E0(SceneMotion *a0, s32 a1);
-extern P8Task *func_01B098E8(P8TaskFn);
-extern void func_01B09AB0(P8Task *);
 extern void func_01B066E8(void);
 extern void *func_01B06578(void);
-extern void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
 
 void func_01B04620(void *a0)
 {
@@ -82,7 +78,7 @@ void func_01B047F0(void)
 {
     Scene9688 *g = D_01B0DCA8;
     P8PObj *it = &g->items[16];
-    func_01B09C48(D_01B0DBE0, it, 16, 0, 0, 0, 0.1f);
+    func_01B09C48(&D_01B0DBE0, it, 16, 0, 0, 0, 0.1f);
     {
         /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
         register void *dst __asm__("$4") = g->items[16].trans.f;
@@ -93,6 +89,6 @@ void func_01B047F0(void)
         register u32 off __asm__("$3") = 0x8000;
         u8 *hi;
         hi = (u8 *)g + off;
-        it->rot.v.y = *(float *)(hi + 0x6AD0);
+        it->rot.v.y = *(float *)(hi + (offsetof(Scene9688, heading) - 0x8000));
     }
 }

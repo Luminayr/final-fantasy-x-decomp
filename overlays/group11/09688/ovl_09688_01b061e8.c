@@ -12,7 +12,6 @@ extern void func_01B06418(void);
 extern void func_01B06678(void);
 extern s32 func_01B070D8(s32);
 extern void func_01B08DC8(void *);
-extern void func_01B09968(P8Task *);
 extern void func_01B0A730(void);
 extern void func_01B0B148(void);
 extern void func_01B0D350(P9Vm *, P9Word *);

@@ -21,7 +21,6 @@ static inline void wrap_angle(float *dst, float delta)
     *dst = a;
 }
 
-extern P8PppMgr D_01B0DBE0;
 extern u8 D_01B17B30[];
 extern u8 D_01BFC030[];
 extern s32 D_01B00DB0[];
@@ -35,19 +34,14 @@ void func_01B0AAF0(void *a0, void *a1, void *a2);
 float func_01B0AC98(void *a0, void *a1);
 void func_01B04B40(void *a0, s32 a1);
 void func_01B04A10(P8Task *);
-P8Task *func_01B098E8(P8TaskFn fn);
-void func_01B09AB0(P8Task *t);
-void func_01B0A0B8(void *a0, void *a1);
 void func_01B066E8(void);
 void *func_01B06578(void);
-void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 t0, void *t1, float f12);
 void *func_01B070D8(s32 a0);
 s32 func_001C00A0(void *a0);
-void func_01B0A208(void);
+void func_01B0A208(P8PObj *);
 void func_01B095D8(void *a0, s32 a1, s32 a2);
 void func_01B09338(void *a0, s32 a1, void *a2, s32 a3);
 void func_01B06CD8(void *a0, void *a1, s32 a2);
-void func_01B09968(P8Task *a0);
 void func_01B08D10(s32 a0, void *a1, void *a2);
 void func_01B06710(void);
 float func_01B0A8A8(float f0, float f1, float f2, float f3);
@@ -126,8 +120,8 @@ void func_01B04D48(void)
         /* DEBT(ORDER): Form the high offset before adding the work pointer. */
         __asm__("" : "+r"(off));
         hi = (u8 *)base + off;
-        *(s32 *)(hi + 0x5628) = 0;
-        w->rot.v.y = *(float *)(hi + 0x6AD0);
+        *(s32 *)(hi + (offsetof(Scene9688, subC.mode) - 0x8000)) = 0;
+        w->rot.v.y = *(float *)(hi + (offsetof(Scene9688, heading) - 0x8000));
     }
 }
 
@@ -135,19 +129,15 @@ void func_01B04DC8(SceneMotion *sub, float *ang)
 {
     P8PObj *w = &sub->impact;
     s32 idx;
-    s32 id, target;
-    /* DEBT(REG): Keep pitch in f1 so yaw uses f0 in the call delay slot. */
-    register float pitch __asm__("$f1");
+    s32 id;
 
     idx = func_001C00A0(func_01B070D8(-1)) - 16425;
     func_01B09C48(&D_01B0DBE0, w, D_01B00DB0[idx], 0, 0, func_01B0A208, D_01B00DC8[idx]);
     copy_vec(&w->trans.q, sub->end);
-    pitch = ang[0];
-    target = sub->target;
-    w->rot.v.x = pitch;
-    w->rot.v.y = ang[1];
+    *w->rot.f = ang[0];
+    *(w->rot.f + 1) = ang[1];
     {
-        u8 *p120 = func_01B070D8(target);
+        u8 *p120 = func_01B070D8(sub->target);
         Scene9688 *base;
         s32 flag;
         /* DEBT(ORDER): Form the vector pointer separately from the v1 temporary. */

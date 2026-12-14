@@ -12,8 +12,6 @@ extern void func_01B0ABF8(float *dst, float *a1, float *a2);
 extern void func_01B07328(s32 a0, float *a1, s32 a2);
 extern void func_01B0AAF0(float *a0, float *a1, float *a2);
 extern float func_01B0AC98(float *a0, float *a1);
-extern P8Task *func_01B098E8(P8TaskFn);
-extern void func_01B09AB0(P8Task *);
 extern s32 func_001ACEA0(void);
 
 void func_01B05650(P9Vm *a0)

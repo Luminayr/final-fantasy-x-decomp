@@ -8,12 +8,9 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-extern P8PppMgr D_01B0DBE0;
 extern u8 D_01B17B30[];
 extern u8 D_01BFC030[];
 
-void func_01B0A0B8(void *a0, void *a1);
-void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 t0, s32 t1, float f12);
 void func_01B06F08(P8PObj *);
 void func_01B066A0(void *a0);
 void func_01B06CD8(void *a0, void *a1, s32 a2);
@@ -21,13 +18,10 @@ void *func_01B070D8(u32 a0);
 void func_01B08688(void *a0, s32 a1);
 void func_01B095D8(void *a0, s32 a1, s32 a2);
 void func_01B09338(void *a0, s32 a1, void *a2, s32 a3);
-void func_01B09968(P8Task *a0);
 void func_01B07970(void *a0);
 void func_01B0ABF8(void *a0, void *a1, void *a2);
 void func_01B0AAF0(void *a0, void *a1, void *a2);
 float func_01B0AC98(void *a0, void *a1);
-P8Task *func_01B098E8(P8TaskFn fn);
-void func_01B09AB0(P8Task *t);
 void func_01B066E8(void);
 void *func_01B06578(void);
 float func_002B3DB0(float f);
@@ -132,7 +126,7 @@ void func_01B05B60(P8Task *task)
         __asm__ volatile("sq $7, 0(%0)" : : "r"(&w->trans.q) : "memory");
         w->rot.v.y = base->heading;
         w->trans.v.y -= 0.5f;
-        func_01B0A0B8(&D_01B0DBE0, sub);
+        func_01B0A0B8(&D_01B0DBE0, &sub->object);
         {
             /* DEBT(REG): Keep the final group in v0 for the completion counter. */
             register FinalGroup *ab __asm__("$2") = group;
@@ -195,7 +189,7 @@ void func_01B05DC0(void)
             sub->remaining += 2;
         }
         sub->duration = sub->remaining;
-        func_01B09C48(&D_01B0DBE0, sub, 3, 0, 0, 0, 0.08f);
+        func_01B09C48(&D_01B0DBE0, &sub->object, 3, 0, 0, 0, 0.08f);
         {
             /* DEBT(REG): Keep the vector destination in v1 through the quadword copy. */
             register void *dst __asm__("$3") = &sub->object.rot.q;

@@ -3,13 +3,9 @@
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
-extern u8 D_01B0DBE0[];
-
 extern void func_01B04018(s32 a0, float *a1);
 extern void func_01B06CD8(float *a0, float *a1, s32 a2);
 extern void func_01B04308(SceneMotion *a0, float *a1, s32 a2);
-extern void func_01B0A0B8(void *a0, void *a1);
-extern void func_01B09968(P8Task *);
 extern void func_002DD128(float (*m)[4]);
 extern void func_01B067B8(SeededTrail *a0, float (*m)[4], float *v);
 
@@ -42,7 +38,7 @@ void func_01B04400(P8Task *a0)
             /* DEBT(REG): Keep the mode load in v1 before task removal. */
             register s32 mode __asm__("$3");
             func_01B04308(ent, v280, sub->mode);
-            func_01B0A0B8(D_01B0DBE0, ent);
+            func_01B0A0B8(&D_01B0DBE0, &ent->object);
             mode = sub->mode;
             if (mode == 0) {
                 ent->remaining--;
