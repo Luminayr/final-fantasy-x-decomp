@@ -1,3 +1,5 @@
+#include "ffx/types.h"
+#include "ffx/script_slot.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09385
  * Load base: 0x01B00000, .text: 0x01B00698..0x01B01220 (11 functions)
  */
@@ -9,7 +11,7 @@ extern u8 D_01B00040[];
 extern int D_01B0063C;
 extern int D_01B00640;
 extern int D_01B00644;
-extern void *D_01B00630[];
+extern PartCallback D_01B00630[];
 extern V3 D_01B00650;
 extern V3 D_01B00660;
 extern V3 D_01B00670;
@@ -45,7 +47,6 @@ struct Vec4;
 int func_00107428_i(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out) __asm__("func_00107428");
 void func_00110220(void *chr, float *x, float *y, float *z);
 void func_0026BE48(float *mtx, int angle);
-void func_00268610(void *o, void *a1, int a2);
 void func_001CDDD8(int eff_id);
 
 #define ROW_SCALE(row, ki) \
@@ -137,11 +138,11 @@ int func_01B00920(void)
     return 0;
 }
 
-void func_01B009C8(u8 *obj)
+void func_01B009C8(struct ScriptWork *obj, void *context)
 {
     float a[4];
     float b[4];
-    float *out = (float *)(obj + 0xA0);
+    float *out = (float *)obj->data;
 
     func_00107428(D_01B01574, 19, 0, (struct Vec4 *)a);
     func_00107428(D_01B01574, 35, 0, (struct Vec4 *)b);
@@ -222,7 +223,7 @@ int func_01B00A80(void)
             ROW_SCALE(r, kj);
             D_01B015C0[14] = -D_01B01440.position[2] * inv;
         }
-        func_00268610(&D_01B01440, D_01B00630, 0);
+        func_00268610((struct PppMngFull *)&D_01B01440, D_01B00630, 0);
         func_01B007A8(&D_01B01440);
         func_01B007A8(&D_01B01340);
         func_01B007A8(&D_01B012C0);

@@ -139,7 +139,7 @@ typedef struct SceneParticle {
     void (*onFrame)(struct SceneParticle *);
     void (*onTick)(struct SceneParticle *);
     ScriptSlotCallback *slotCallbacks;
-    void *partData;
+    PartCallback *partCallbacks;
     SoundSequence *sound;
     s32 delay;
     s32 frame;

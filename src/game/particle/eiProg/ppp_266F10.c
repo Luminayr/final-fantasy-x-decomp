@@ -685,17 +685,17 @@ int _pppRunPartFp(void *a, int flags)
     return advanceManagerTime(m);
 }
 
-void func_00268610(NodeOwner *owner, void (**tbl)(), int c)
+void func_00268610(Slot80 *owner, PartCallback *tbl, void *context)
 {
-    Node8 *n = owner->list;
-    Node8 *next;
+    ScriptWork *n = owner->list;
+    ScriptWork *next;
 
     while (n != 0) {
-        void (*fn)() = tbl[n->info->b0E];
+        PartCallback fn = tbl[n->cls->callbackIndex];
 
         next = n->next;
         if (fn != 0) {
-            fn(n, c);
+            fn(n, context);
         }
         n = next;
     }

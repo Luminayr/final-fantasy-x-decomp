@@ -20,7 +20,6 @@ void _pppStartPart(P8PObj *o, int a1, void *pdt, int a3);
 void _pppInitData(P8PppCfg *cfg, void *data);
 void pppInitEnv(P8PppMgr *mgr, P8PppCfg *cfg, void *buf, int size);
 int _pppRunPart(P8PObj *o, int stride);
-void func_00268610(P8PObj *o, void *a1, P8PObj *a2);
 void func_002DCE08(P8Vec *out, P8Mtx *m, P8Vec *v);
 void func_002DCE38(P8Mtx *dst, P8Mtx *a, P8Mtx *b);
 void func_002DD0C0(P8Mtx *dst, P8Mtx *src);

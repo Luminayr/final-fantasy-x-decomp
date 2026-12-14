@@ -7,4 +7,9 @@ struct ScriptWork;
 typedef void (*ScriptSlotCallback)(struct ScriptWork *base, int arg);
 extern ScriptSlotCallback *D_006A3BC8;
 
+/* The part walker passes the caller's context to each live script. */
+struct PppMngFull;
+typedef void (*PartCallback)(struct ScriptWork *work, void *context);
+void func_00268610(struct PppMngFull *owner, PartCallback *table, void *context);
+
 #endif

@@ -1,3 +1,4 @@
+#include "ffx/script_slot.h"
 #include "vu0.h"
 
 typedef struct {
@@ -35,7 +36,7 @@ struct EffectNode {
     u16 blue;            /* 0xE4 */
     u16 alpha;            /* 0xE6 */
     u8 padE8[8];        /* 0xE8 */
-    void *effect;          /* 0xF0 */
+    PartCallback *partCallbacks;          /* 0xF0 */
     s16 remaining;            /* 0xF4 */
     s16 duration;            /* 0xF6 */
     u32 flags;          /* 0xF8 */
@@ -64,7 +65,6 @@ extern void func_002DCE38(float *, float *, float *);
 extern int func_00267FA0(void *, int);
 extern void func_00267530(void *);
 extern void func_01B04618(void *);
-extern void func_00268610(void *, void *, void *);
 
 void func_01B04280(Update *ctx)
 {
@@ -172,7 +172,7 @@ void func_01B04280(Update *ctx)
         o->flags |= 4U;
     }
     D_01B00048 = D_006A3BCC;
-    if (D_006A3BC4 == 0 && o->effect != 0) {
-        func_00268610(pobj, o->effect, o->parameter);
+    if (D_006A3BC4 == 0 && o->partCallbacks != 0) {
+        func_00268610((struct PppMngFull *)pobj, o->partCallbacks, o->parameter);
     }
 }

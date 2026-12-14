@@ -2,6 +2,7 @@
 #define OVL_09468_NODE_H
 
 #include "ffx/types.h"
+#include "ffx/script_slot.h"
 
 typedef struct {
     u8 pad00[0xA0];
@@ -30,7 +31,7 @@ struct Ovl9468Node {
     void *mgr;              /* 0x54 */
     u8 pad58[8];            /* 0x58 */
     Slot80 particle;        /* 0x60 */
-    void *wE0;              /* 0xE0 */
+    PartCallback *partCallbacks;              /* 0xE0 */
     s16 framesLeft;         /* 0xE4 */
     s16 duration;           /* 0xE6 */
     u32 flags;              /* 0xE8 */

@@ -60,6 +60,6 @@ void ovl_09468_2ac8(Msg2AC8 *m) {
         func_002DD0B0(node->pos20, cfg->vecs[idx]);
     }
     o->wF8 = 0;
-    o->wE0 = 0;
+    o->partCallbacks = 0;
     o->callbackId = func_002B2E30(fn_ovl_2728, o, 0, 0);
 }

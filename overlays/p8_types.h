@@ -114,7 +114,7 @@ struct P8PObj {
     P8PObjFn on_frame; /* 0x100: called when frame == trigger */
     P8PObjFn on_tick;  /* 0x104 */
     ScriptSlotCallback *slotCallbacks;          /* 0x108 */
-    void *partCallbacks;        /* 0x10C */
+    PartCallback *partCallbacks;        /* 0x10C */
     void *attachment;  /* 0x110 */
     int delay;         /* 0x114 */
     int frame;         /* 0x118 */

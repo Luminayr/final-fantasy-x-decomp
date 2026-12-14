@@ -31,7 +31,6 @@ extern void func_002DD0C0(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern int func_00267FA0(void *, int);
 extern void func_00267530(void *);
-extern void func_00268610(void *, void *, void *);
 
 static __inline__ void copy_vec(void *dst, const void *src)
 {
@@ -168,7 +167,7 @@ int ovl_09053_pppcalc(P8PppMgr *arg0_in, void *arg1)
                         node->flags &= 0x7FFF;
                         fn_ovl_3fa0(list, node);
                     } else if (node->partCallbacks != 0) {
-                        func_00268610(node, node->partCallbacks, node);
+                        func_00268610((struct PppMngFull *)node, node->partCallbacks, node);
                     }
                     if (node->attachment != 0) {
                         fn_ovl_30e0(node->attachment, rm3);

@@ -28,15 +28,4 @@ typedef struct EvtCtl {
     int f4;
 } EvtCtl;
 
-typedef struct NodeOwner {
-    u8 pad[0x30];
-    struct Node8 *list;
-} NodeOwner;
-
-typedef struct Node8 {
-    struct Node8 *next;
-    u8 pad4[4];
-    struct { u8 pad[0xE]; u8 b0E; } *info;
-} Node8;
-
 #endif

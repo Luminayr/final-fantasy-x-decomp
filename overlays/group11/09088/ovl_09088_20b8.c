@@ -31,7 +31,6 @@ extern void func_002DD0C0(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern s32 func_00267FA0(void *, s32);
 extern void func_00267530(void *);
-extern void func_00268610(void *, void *, s32);
 extern s32 func_01B01B20(SoundSequence *);
 
 SceneParticle *ovl_09088_20b8(ParticleManager *mgr, SceneParticle *obj, s32 idx, s32 a3, s32 t0, s32 t1, float scale)
@@ -130,8 +129,8 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
                         func_00267530(e);
                         e->flags &= 0x7FFF;
                         func_01B02820(list, e);
-                    } else if (e->partData != 0) {
-                        func_00268610(e, e->partData, 0);
+                    } else if (e->partCallbacks != 0) {
+                        func_00268610((struct PppMngFull *)e, e->partCallbacks, 0);
                     }
                     if (e->sound != 0) {
                         if (func_01B01B20(e->sound) == 1) {

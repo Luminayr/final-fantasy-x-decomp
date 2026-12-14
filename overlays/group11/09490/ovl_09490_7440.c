@@ -1,3 +1,4 @@
+#include "ffx/script_slot.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -17,8 +18,8 @@ typedef struct {
     float unkF0[4];
     void (*unk100)(void *);
     void (*unk104)(void *);
-    void *unk108;
-    void *unk10C;
+    ScriptSlotCallback *slotCallbacks;
+    PartCallback *partCallbacks;
     void *unk110;
     s32 unk114;
     s32 unk118;
@@ -47,13 +48,11 @@ extern float D_006A3A70[4][4];
 extern float D_006A3AB0[4][4];
 extern float D_006A3BB0[4];
 extern s32 D_006A3BC4;
-extern void *D_006A3BC8;
 extern void *D_006A3BCC;
 
 extern s32 func_00116068(void);
 extern void func_00267530(void *);
 extern s32 func_00267FA0(void *, s32);
-extern void func_00268610(void *, void *, void *);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCE38(float *, float *, float *);
 extern void func_002DD0C0(float *, float *);
@@ -78,6 +77,7 @@ s32 func_01B07440(Unk7440Arg0 *arg0, Unk7440Item *arg1) {
     s32 count;
     Unk7440Item *cur;
     Unk7440List *list;
+    /* DEBT(REG): retain the identity matrix in s6 across matrix calls. */
     register float *id_p __asm__("$22");
 
     list = &arg0->unk30;
@@ -118,6 +118,7 @@ s32 func_01B07440(Unk7440Arg0 *arg0, Unk7440Item *arg1) {
                     case 2:
                         MMI_COPY_LQ_A3(mat[0], cur->unk80);
                         MMI_COPY_SQ_A3(mat[0]);
+                        /* DEBT(FAKE): hand-scheduled row copy uses the destination already in s2. */
                         __asm__ volatile("lq $7, 0(%1)" : : "r"(mat[1]), "r"(cur->unk90), "g"(mat[1]) : "$7");
                         __asm__ volatile("sq $7, 0($18)" : : : "memory");
                         MMI_COPY_LQ_A3(mat[2], cur->unkA0);
@@ -141,8 +142,8 @@ s32 func_01B07440(Unk7440Arg0 *arg0, Unk7440Item *arg1) {
                     mat[3][2] = cur->unkD0[2] + vec[2];
                     func_002DD948(cur->unk40, mat[3]);
                     func_002DD0C0(&D_006A3930[0][0], &mat[0][0]);
-                    if (cur->unk108 != 0) {
-                        D_006A3BC8 = cur->unk108;
+                    if (cur->slotCallbacks != 0) {
+                        D_006A3BC8 = cur->slotCallbacks;
                     }
                     MMI_COPY_LQ_A3(D_006A3BB0, cur->unkF0);
                     MMI_COPY_SQ_A3(D_006A3BB0);
@@ -162,8 +163,8 @@ s32 func_01B07440(Unk7440Arg0 *arg0, Unk7440Item *arg1) {
                         func_00267530(cur);
                         cur->unk124 &= ~0x8000;
                         func_01B07BF8(list, cur);
-                    } else if (cur->unk10C != 0) {
-                        func_00268610(cur, cur->unk10C, cur);
+                    } else if (cur->partCallbacks != 0) {
+                        func_00268610((struct PppMngFull *)cur, cur->partCallbacks, cur);
                     }
 
                     if (func_00116068() != 0) {

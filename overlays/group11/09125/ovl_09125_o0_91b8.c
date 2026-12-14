@@ -1,3 +1,4 @@
+#include "ffx/script_slot.h"
 /* Shared P6 -O0 helper (115 instances): P6 ppp effect update node. */
 #include "p6_overlay.h"
 
@@ -13,7 +14,7 @@ typedef struct P6PppObj {
     P6Vec wC0;          /* 0xC0 */
     u16 hD0[4];         /* 0xD0..0xD8 */
     u8 padD8[0x08];
-    void *wE0;          /* 0xE0 */
+    PartCallback *partCallbacks;          /* 0xE0 */
     s16 hE4;            /* 0xE4 */
     s16 hE6;            /* 0xE6 */
     u32 flags;          /* 0xE8 */
@@ -33,7 +34,6 @@ extern void func_01B096B0(P6Iter *it);
 extern void func_01B09888(P6Vec *dst, P6Vec *src, float s);
 extern int func_01B098D0(void *mgr, void *pobj, int stride);
 extern void func_01B09948(P6PppObj *o);
-extern void func_00268610(void *a0, void *a1, void *a2);
 
 void func_01B091B8(register P6Iter *it)
 {
@@ -102,8 +102,8 @@ void func_01B091B8(register P6Iter *it)
         o->flags |= 4;
     }
     D_01B00048 = D_006A3BCC;
-    if (D_006A3BC4 == 0 && o->wE0 != 0) {
-        func_00268610(pobj, o->wE0, o->wF4);
+    if (D_006A3BC4 == 0 && o->partCallbacks != 0) {
+        func_00268610((struct PppMngFull *)pobj, o->partCallbacks, o->wF4);
     }
     dummy = 0;
 }

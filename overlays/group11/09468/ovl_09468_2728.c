@@ -21,7 +21,6 @@ extern void func_002DCE38(float *, float *, float *);
 extern int func_00267FA0(void *, int);
 extern void func_00267530(Slot80 *);
 extern void fn_ovl_2ce0(void *);
-extern void func_00268610(void *, void *, void *);
 
 void ovl_09468_2728(void *node, void *unused)
 {
@@ -116,7 +115,7 @@ void ovl_09468_2728(void *node, void *unused)
         o->flags |= 4U;
     }
     g_ovl_w_48 = D_006A3BCC;
-    if (D_006A3BC4 == 0 && o->wE0 != 0) {
-        func_00268610(pobj, o->wE0, o->wF8);
+    if (D_006A3BC4 == 0 && o->partCallbacks != 0) {
+        func_00268610(pobj, o->partCallbacks, o->wF8);
     }
 }
