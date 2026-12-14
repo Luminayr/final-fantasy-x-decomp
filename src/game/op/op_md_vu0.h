@@ -4154,4 +4154,1624 @@
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
         : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
 
+/* INLINE_ASM: Scroll texture UVs for OT-buffered model primitives. Evidence: MMI/128-bit instructions (sq, dsll/dsra),
+ * trapping add, and hand-scheduled 64-bit division sequence. */
+#define OP_MD_OT_UV_SCROLL(spr, tex_tab, scroll_u, scroll_v) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        ".set noat\n\t" \
+        "sq $0, 0x360(%0)\n\t" \
+        "ld $2, 0x120(%0)\n\t" \
+        "dsra $2, $2, 24\n\t" \
+        "andi $3, $2, 0x3C\n\t" \
+        "dsra $2, $2, 4\n\t" \
+        "andi $4, $2, 0x3C\n\t" \
+        "add $3, $3, %1\n\t" \
+        "add $4, $4, %1\n\t" \
+        "lw $3, 0x0($3)\n\t" \
+        "lw $4, 0x0($4)\n\t" \
+        "dsll $5, $3, 16\n\t" \
+        "bnez $5, 1f\n\t" \
+        "div $0, %2, $5\n\t" \
+        "break 0, 7\n\t" \
+        "1:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $5, $1, 2f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne %2, $1, 2f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "2:\n\t" \
+        "mflo %2\n\t" \
+        "mfhi $5\n\t" \
+        "dsra $5, $5, 4\n\t" \
+        "bnez $3, 3f\n\t" \
+        "div $0, $5, $3\n\t" \
+        "break 0, 7\n\t" \
+        "3:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $3, $1, 4f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $5, $1, 4f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "4:\n\t" \
+        "mflo $5\n\t" \
+        "mflo $5\n\t" \
+        "sw $5, 0x360(%0)\n\t" \
+        "dsll $5, $4, 16\n\t" \
+        "bnez $5, 5f\n\t" \
+        "div $0, %3, $5\n\t" \
+        "break 0, 7\n\t" \
+        "5:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $5, $1, 6f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne %3, $1, 6f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "6:\n\t" \
+        "mflo %3\n\t" \
+        "mfhi $5\n\t" \
+        "dsra $5, $5, 4\n\t" \
+        "bnez $4, 7f\n\t" \
+        "div $0, $5, $4\n\t" \
+        "break 0, 7\n\t" \
+        "7:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $4, $1, 8f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $5, $1, 8f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "8:\n\t" \
+        "mflo $5\n\t" \
+        "mflo $5\n\t" \
+        "sw $5, 0x364(%0)\n\t" \
+        ".set at\n\t" \
+        ".set reorder\n\t" \
+        : : "r"(spr), "r"(tex_tab), "r"(scroll_u), "r"(scroll_v) \
+        : "$1", "$2", "$3", "$4", "$5", "memory")
+
+/* INLINE_ASM: Initialise scratchpad OT buffers and kick the initial GS state packet over SPR-to-RAM DMA. Evidence:
+ * .set noreorder with hand-filled delay slots, trapping add/addi, and MMI/128-bit lq/sq. */
+#define OP_MD_INIT_ONE8_OT(spr) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        "lui $2, 0x1000\n\t" \
+        "ori $2, $2, 0xd000\n\t" \
+        "1:\n\t" \
+        "lw $3, 0x0($2)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 1b\n\t" \
+        "addiu $3, $0, 0x7\n\t" \
+        "sw $3, 0x20($2)\n\t" \
+        "lw $4, 0x334(%0)\n\t" \
+        "sw $4, 0x10($2)\n\t" \
+        "addiu $5, %0, 0x100\n\t" \
+        "sw $5, 0x80($2)\n\t" \
+        "addiu $6, $0, 0x100\n\t" \
+        "sw $6, 0x0($2)\n\t" \
+        "sq $0, 0x2D0(%0)\n\t" \
+        "sw $4, 0x2D0(%0)\n\t" \
+        "sll $3, $3, 4\n\t" \
+        "add $3, $3, $4\n\t" \
+        "sw $3, 0x334(%0)\n\t" \
+        "lw $2, 0x344(%0)\n\t" \
+        "lqc2 $vf1, 0x30($2)\n\t" \
+        "vdiv Q, $vf0w, $vf1w\n\t" \
+        "vwaitq\n\t" \
+        "vmulq.z $vf2, $vf1, Q\n\t" \
+        "vftoi4.z $vf2, $vf2\n\t" \
+        "qmfc2.ni $2, $vf2\n\t" \
+        "pexew $2, $2\n\t" \
+        "addiu $3, $0, 0x3000\n\t" \
+        "pdivw $2, $3\n\t" \
+        "lw $7, 0x180(%0)\n\t" \
+        "pmflo $2\n\t" \
+        "sltiu $3, $2, 0x1000\n\t" \
+        "bnez $3, 3f\n\t" \
+        "slt $4, $2, $0\n\t" \
+        "bnez $4, 2f\n\t" \
+        "addiu $2, $0, 0xFFF\n\t" \
+        "b 3f\n\t" \
+        "nop\n\t" \
+        "2:\n\t" \
+        "daddu $2, $0, $0\n\t" \
+        "3:\n\t" \
+        "sll $2, $2, 4\n\t" \
+        "add $7, $7, $2\n\t" \
+        "sw $7, 0x2D8(%0)\n\t" \
+        ".set reorder\n\t" \
+        : : "r"(spr) \
+        : "$2", "$3", "$4", "$5", "$6", "$7", "memory")
+
+/* INLINE_ASM: Flush remaining OT-buffered primitives and wait for SPR-to-RAM DMA completion. Evidence: .set noreorder
+ * with hand-filled delay slots, trapping add/addi, and MMI/128-bit lq/sq. */
+#define OP_MD_FLUSH_ONE8_OT(spr) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        ".set noat\n\t" \
+        "lw $6, 0x334(%0)\n\t" \
+        "lw $5, 0x2D4(%0)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%0)\n\t" \
+        "bnez $7, 1f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "1:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 2f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 2f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "2:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "beq $0, $2, 4f\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xd000\n\t" \
+        "3:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 3b\n\t" \
+        "lw $4, 0x2D0(%0)\n\t" \
+        "sq $0, 0x0($4)\n\t" \
+        "sub $2, $6, $4\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "addi $2, $2, -0x1\n\t" \
+        "sw $2, 0x0($4)\n\t" \
+        "addiu $2, $0, 0x2000\n\t" \
+        "sh $2, 0x2($4)\n\t" \
+        "lw $2, 0x2D8(%0)\n\t" \
+        "lw $3, 0x8($2)\n\t" \
+        "sw $4, 0x8($2)\n\t" \
+        "addiu $2, $2, 0x10\n\t" \
+        "sw $4, 0x4($3)\n\t" \
+        "sw $2, 0x4($4)\n\t" \
+        "4:\n\t" \
+        "nop\n\t" \
+        ".set at\n\t" \
+        ".set reorder\n\t" \
+        : : "r"(spr) \
+        : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "memory")
+
+/* INLINE_ASM: Clip, project and emit fogged untextured triangles into OT buffers. Evidence: vnop padding for VU0
+ * pipeline hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
+ * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
+#define OP_MD_DRAW_ONE8_FOG_TRI_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        ".set noat\n\t" \
+        "sq $16, 0x3F0(%2)\n\t" \
+        "sq $17, 0x3E0(%2)\n\t" \
+        "sq $18, 0x3D0(%2)\n\t" \
+        "lw $18, 0x300(%2)\n\t" \
+        "daddu $17, %3, $0\n\t" \
+        "addiu $12, $0, 0x1000\n\t" \
+        "lui $10, 0xffff\n\t" \
+        "dsrl32 $10, $10, 0\n\t" \
+        "dsll32 $11, $10, 0\n\t" \
+        "or $11, $11, $10\n\t" \
+        "pcpyld $11, $10, $11\n\t" \
+        "lbu $2, 0x1F7(%2)\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "sh $2, 0x2C2(%2)\n\t" \
+        "sll $2, $2, 4\n\t" \
+        "sh $2, 0x2C0(%2)\n\t" \
+        "daddu $13, $0, $0\n\t" \
+        "lui $2, 0x100\n\t" \
+        "lui $3, 0xffff\n\t" \
+        "ori $3, $3, 0xffff\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "qmtc2.ni $2, $vf19\n\t" \
+        "qmtc2.ni $3, $vf20\n\t" \
+        "vitof0.xyzw $vf19, $vf19\n\t" \
+        "vitof0.xyzw $vf20, $vf20\n\t" \
+        "lw $3, 0x334(%2)\n\t" \
+        "sw $3, 0x2D4(%2)\n\t" \
+        "addiu $3, $3, 0x10\n\t" \
+        "sw $3, 0x334(%2)\n\t" \
+        "1:\n\t" \
+        "beqz %1, 11f\n\t" \
+        "andi $13, $13, 0x1\n\t" \
+        "sll $3, $13, 12\n\t" \
+        "add $15, %2, $3\n\t" \
+        "addi $15, $15, 0x800\n\t" \
+        "daddu $14, $0, $0\n\t" \
+        "2:\n\t" \
+        "daddu $8, $0, $0\n\t" \
+        "lhu $2, 0xC(%0)\n\t" \
+        "lhu $3, 0xE(%0)\n\t" \
+        "lhu $4, 0x10(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "add $2, $2, $17\n\t" \
+        "add $3, $3, $17\n\t" \
+        "add $4, $4, $17\n\t" \
+        "lqc2 $vf15, 0x0($2)\n\t" \
+        "lqc2 $vf16, 0x0($3)\n\t" \
+        "lqc2 $vf17, 0x0($4)\n\t" \
+        "andi $2, $18, 0x10\n\t" \
+        "beqz $2, 3f\n\t" \
+        "nop\n\t" \
+        "vsub.xyzw $vf7, $vf15, $vf16\n\t" \
+        "vsub.xyzw $vf8, $vf17, $vf16\n\t" \
+        "vopmula.xyz ACC, $vf7, $vf8\n\t" \
+        "vopmsub.xyz $vf9, $vf8, $vf7\n\t" \
+        "vftoi4.z $vf9, $vf9\n\t" \
+        "qmfc2.ni $6, $vf9\n\t" \
+        "pextuw $2, $0, $6\n\t" \
+        "sll $2, $2, 0\n\t" \
+        "bgez $2, 4f\n\t" \
+        "nop\n\t" \
+        "3:\n\t" \
+        "daddu $9, $0, $0\n\t" \
+        "vsub.xyz $vf1, $vf15, $vf27\n\t" \
+        "vsub.xyz $vf2, $vf16, $vf27\n\t" \
+        "vsub.xyz $vf3, $vf17, $vf27\n\t" \
+        "vnop\n\t" \
+        "vmax.xyz $vf5, $vf1, $vf2\n\t" \
+        "vmax.xyz $vf5, $vf5, $vf3\n\t" \
+        "vmini.xyz $vf6, $vf1, $vf2\n\t" \
+        "vmini.xyz $vf6, $vf6, $vf3\n\t" \
+        ".word 0x4B9C29FF # vclipw.xy $vf5xy, $vf28w\n\t" \
+        ".word 0x4B9C31FF # vclipw.xy $vf6xy, $vf28w\n\t" \
+        ".word 0x4B9D29FF # vclipw.xy $vf5xy, $vf29w\n\t" \
+        ".word 0x4B9D31FF # vclipw.xy $vf6xy, $vf29w\n\t" \
+        "lui $2, 0x28\n\t" \
+        "ori $2, $2, 0x514a\n\t" \
+        "addiu $3, $0, 0x810\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        ".word 0x4A5B29FF # vclipw.z $vf5z, $vf27w\n\t" \
+        ".word 0x4A5B31FF # vclipw.z $vf6z, $vf27w\n\t" \
+        "and $4, $4, $2\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        "and $4, $4, $3\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "qmfc2.ni $6, $vf21\n\t" \
+        "lw $2, 0x0(%0)\n\t" \
+        "lw $3, 0x4(%0)\n\t" \
+        "lw $4, 0x8(%0)\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlb $4, $0, $4\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "pextlh $4, $0, $4\n\t" \
+        "qmtc2.ni $2, $vf4\n\t" \
+        "qmtc2.ni $3, $vf5\n\t" \
+        "qmtc2.ni $4, $vf6\n\t" \
+        "lhu $2, 0xC(%0)\n\t" \
+        "lhu $3, 0xE(%0)\n\t" \
+        "lhu $4, 0x10(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "add $2, $2, %4\n\t" \
+        "add $3, $3, %4\n\t" \
+        "add $4, $4, %4\n\t" \
+        "lqc2 $vf22, 0x0($2)\n\t" \
+        "lqc2 $vf23, 0x0($3)\n\t" \
+        "lqc2 $vf24, 0x0($4)\n\t" \
+        "lqc2 $vf9, 0x370(%2)\n\t" \
+        "lqc2 $vf10, 0x350(%2)\n\t" \
+        "vitof0.xyzw $vf4, $vf4\n\t" \
+        "vitof0.xyzw $vf5, $vf5\n\t" \
+        "vitof0.xyzw $vf6, $vf6\n\t" \
+        "vmul.xyzw $vf1, $vf4, $vf10\n\t" \
+        "vmul.xyzw $vf2, $vf5, $vf10\n\t" \
+        "vmul.xyzw $vf3, $vf6, $vf10\n\t" \
+        "vmulz.xyzw $vf1, $vf1, $vf22z\n\t" \
+        "vmulz.xyzw $vf2, $vf2, $vf23z\n\t" \
+        "vmulz.xyzw $vf3, $vf3, $vf24z\n\t" \
+        "vadd.xyzw $vf1, $vf1, $vf9\n\t" \
+        "vadd.xyzw $vf2, $vf2, $vf9\n\t" \
+        "vadd.xyzw $vf3, $vf3, $vf9\n\t" \
+        "vmini.xyzw $vf1, $vf1, $vf20\n\t" \
+        "vmini.xyzw $vf2, $vf2, $vf20\n\t" \
+        "vmini.xyzw $vf3, $vf3, $vf20\n\t" \
+        "vmax.xyzw $vf1, $vf1, $vf19\n\t" \
+        "vmax.xyzw $vf2, $vf2, $vf19\n\t" \
+        "vmax.xyzw $vf3, $vf3, $vf19\n\t" \
+        "vftoi0.xyzw $vf1, $vf1\n\t" \
+        "vftoi0.xyzw $vf2, $vf2\n\t" \
+        "vftoi0.xyzw $vf3, $vf3\n\t" \
+        "sqc2 $vf1, 0x0($15)\n\t" \
+        "sqc2 $vf2, 0x20($15)\n\t" \
+        "sqc2 $vf3, 0x40($15)\n\t" \
+        "vmove.w $vf15, $vf22\n\t" \
+        "vmove.w $vf16, $vf23\n\t" \
+        "vmove.w $vf17, $vf24\n\t" \
+        "vftoi4.xyzw $vf15, $vf15\n\t" \
+        "vftoi4.xyzw $vf16, $vf16\n\t" \
+        "vftoi4.xyzw $vf17, $vf17\n\t" \
+        "qmfc2.ni $2, $vf15\n\t" \
+        "qmfc2.ni $3, $vf16\n\t" \
+        "qmfc2.ni $4, $vf17\n\t" \
+        "sqc2 $vf15, 0x10($15)\n\t" \
+        "sqc2 $vf16, 0x30($15)\n\t" \
+        "sqc2 $vf17, 0x50($15)\n\t" \
+        "addi $15, $15, 0x60\n\t" \
+        "addi $14, $14, 0x1\n\t" \
+        "4:\n\t" \
+        "addi %1, %1, -0x1\n\t" \
+        "addi $2, $14, -0x8\n\t" \
+        "addi %0, %0, 0x14\n\t" \
+        "bgez $2, 5f\n\t" \
+        "addi $3, $3, 0x1\n\t" \
+        "bgtz %1, 2b\n\t" \
+        "nop\n\t" \
+        "5:\n\t" \
+        "lw $2, 0x1E0(%2)\n\t" \
+        "add $2, $2, $14\n\t" \
+        "sw $2, 0x1E0(%2)\n\t" \
+        "beqz $14, 1b\n\t" \
+        "sll $4, $13, 12\n\t" \
+        "add $4, %2, $4\n\t" \
+        "addi $4, $4, 0x800\n\t" \
+        "lui $2, 0x1000\n\t" \
+        "ori $2, $2, 0xd000\n\t" \
+        "6:\n\t" \
+        "lw $3, 0x0($2)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 6b\n\t" \
+        "lhu $6, 0x2C2(%2)\n\t" \
+        "multu $6, $14\n\t" \
+        "sw $4, 0x80($2)\n\t" \
+        "lw $5, 0x334(%2)\n\t" \
+        "sw $5, 0x10($2)\n\t" \
+        "mflo $6\n\t" \
+        "sw $6, 0x20($2)\n\t" \
+        "sll $6, $6, 4\n\t" \
+        "add $6, $6, $5\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "addiu $4, $0, 0x100\n\t" \
+        "sw $4, 0x0($2)\n\t" \
+        "addi $13, $13, 0x1\n\t" \
+        "lw $3, 0x2D0(%2)\n\t" \
+        "sub $4, $6, $3\n\t" \
+        "lui $7, 0xf\n\t" \
+        "sltu $7, $4, $7\n\t" \
+        "bnez $7, 1b\n\t" \
+        "nop\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 7f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "7:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 8f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 8f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "8:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "beq $0, $2, 10f\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xd000\n\t" \
+        "9:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 9b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "lw $4, 0x2D0(%2)\n\t" \
+        "sq $0, 0x0($4)\n\t" \
+        "sub $2, $6, $4\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "addi $2, $2, -0x1\n\t" \
+        "sw $2, 0x0($4)\n\t" \
+        "addiu $2, $0, 0x2000\n\t" \
+        "sh $2, 0x2($4)\n\t" \
+        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $3, 0x8($2)\n\t" \
+        "sw $4, 0x8($2)\n\t" \
+        "addiu $2, $2, 0x10\n\t" \
+        "sw $4, 0x4($3)\n\t" \
+        "sw $2, 0x4($4)\n\t" \
+        "sw $6, 0x2D0(%2)\n\t" \
+        "addiu $6, $6, 0x10\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "10:\n\t" \
+        "nop\n\t" \
+        "b 2b\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "11:\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 12f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "12:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 13f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 13f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "13:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "bne $0, $2, 14f\n\t" \
+        "nop\n\t" \
+        "sw $5, 0x334(%2)\n\t" \
+        "b 16f\n\t" \
+        "14:\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xD000\n\t" \
+        "15:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 15b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "16:\n\t" \
+        "lq $18, 0x3D0(%2)\n\t" \
+        "lq $17, 0x3E0(%2)\n\t" \
+        "lq $16, 0x3F0(%2)\n\t" \
+        ".set at\n\t" \
+        ".set reorder\n\t" \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+
+/* INLINE_ASM: Clip, project and emit fogged textured triangles into OT buffers. Evidence: vnop padding for VU0
+ * pipeline hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
+ * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
+#define OP_MD_DRAW_ONE8_FOG_TRI_TEX(prim, count, spr, vtx_buf, fog_buf) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        ".set noat\n\t" \
+        "sq $16, 0x3F0(%2)\n\t" \
+        "sq $17, 0x3E0(%2)\n\t" \
+        "sq $18, 0x3D0(%2)\n\t" \
+        "lw $18, 0x300(%2)\n\t" \
+        "daddu $17, %3, $0\n\t" \
+        "addiu $12, $0, 0x1000\n\t" \
+        "lui $10, 0xffff\n\t" \
+        "dsrl32 $10, $10, 0\n\t" \
+        "dsll32 $11, $10, 0\n\t" \
+        "or $11, $11, $10\n\t" \
+        "pcpyld $11, $10, $11\n\t" \
+        "lbu $2, 0x1F7(%2)\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "sh $2, 0x2C2(%2)\n\t" \
+        "sll $2, $2, 4\n\t" \
+        "sh $2, 0x2C0(%2)\n\t" \
+        "daddu $13, $0, $0\n\t" \
+        "lui $2, 0x100\n\t" \
+        "lui $3, 0xffff\n\t" \
+        "ori $3, $3, 0xffff\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "qmtc2.ni $2, $vf19\n\t" \
+        "qmtc2.ni $3, $vf20\n\t" \
+        "vitof0.xyzw $vf19, $vf19\n\t" \
+        "vitof0.xyzw $vf20, $vf20\n\t" \
+        "lui $2, 0x2000\n\t" \
+        "lw $3, 0x334(%2)\n\t" \
+        "or $4, $3, $2\n\t" \
+        "lq $5, 0x2E0(%2)\n\t" \
+        "lq $6, 0x120(%2)\n\t" \
+        "sq $5, 0x0($4)\n\t" \
+        "sq $6, 0x10($4)\n\t" \
+        "addiu $3, $3, 0x20\n\t" \
+        "sw $3, 0x2D4(%2)\n\t" \
+        "addiu $3, $3, 0x10\n\t" \
+        "sw $3, 0x334(%2)\n\t" \
+        "1:\n\t" \
+        "beqz %1, 11f\n\t" \
+        "andi $13, $13, 0x1\n\t" \
+        "sll $3, $13, 12\n\t" \
+        "add $15, %2, $3\n\t" \
+        "addi $15, $15, 0x800\n\t" \
+        "daddu $14, $0, $0\n\t" \
+        "2:\n\t" \
+        "daddu $8, $0, $0\n\t" \
+        "lhu $2, 0xC(%0)\n\t" \
+        "lhu $3, 0xE(%0)\n\t" \
+        "lhu $4, 0x10(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "add $2, $2, $17\n\t" \
+        "add $3, $3, $17\n\t" \
+        "add $4, $4, $17\n\t" \
+        "lqc2 $vf15, 0x0($2)\n\t" \
+        "lqc2 $vf16, 0x0($3)\n\t" \
+        "lqc2 $vf17, 0x0($4)\n\t" \
+        "andi $2, $18, 0x10\n\t" \
+        "beqz $2, 3f\n\t" \
+        "nop\n\t" \
+        "vsub.xyzw $vf7, $vf15, $vf16\n\t" \
+        "vsub.xyzw $vf8, $vf17, $vf16\n\t" \
+        "vopmula.xyz ACC, $vf7, $vf8\n\t" \
+        "vopmsub.xyz $vf9, $vf8, $vf7\n\t" \
+        "vftoi4.z $vf9, $vf9\n\t" \
+        "qmfc2.ni $6, $vf9\n\t" \
+        "pextuw $2, $0, $6\n\t" \
+        "sll $2, $2, 0\n\t" \
+        "bgez $2, 4f\n\t" \
+        "nop\n\t" \
+        "3:\n\t" \
+        "daddu $9, $0, $0\n\t" \
+        "vsub.xyz $vf1, $vf15, $vf27\n\t" \
+        "vsub.xyz $vf2, $vf16, $vf27\n\t" \
+        "vsub.xyz $vf3, $vf17, $vf27\n\t" \
+        "vnop\n\t" \
+        "vmax.xyz $vf5, $vf1, $vf2\n\t" \
+        "vmax.xyz $vf5, $vf5, $vf3\n\t" \
+        "vmini.xyz $vf6, $vf1, $vf2\n\t" \
+        "vmini.xyz $vf6, $vf6, $vf3\n\t" \
+        ".word 0x4B9C29FF # vclipw.xy $vf5xy, $vf28w\n\t" \
+        ".word 0x4B9C31FF # vclipw.xy $vf6xy, $vf28w\n\t" \
+        ".word 0x4B9D29FF # vclipw.xy $vf5xy, $vf29w\n\t" \
+        ".word 0x4B9D31FF # vclipw.xy $vf6xy, $vf29w\n\t" \
+        "lui $2, 0x28\n\t" \
+        "ori $2, $2, 0x514a\n\t" \
+        "addiu $3, $0, 0x810\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        ".word 0x4A5B29FF # vclipw.z $vf5z, $vf27w\n\t" \
+        ".word 0x4A5B31FF # vclipw.z $vf6z, $vf27w\n\t" \
+        "and $4, $4, $2\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        "and $4, $4, $3\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "qmfc2.ni $6, $vf21\n\t" \
+        "lw $2, 0x0(%0)\n\t" \
+        "lw $3, 0x4(%0)\n\t" \
+        "lw $4, 0x8(%0)\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlb $4, $0, $4\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "pextlh $4, $0, $4\n\t" \
+        "qmtc2.ni $2, $vf4\n\t" \
+        "qmtc2.ni $3, $vf5\n\t" \
+        "qmtc2.ni $4, $vf6\n\t" \
+        "lhu $2, 0xC(%0)\n\t" \
+        "lhu $3, 0xE(%0)\n\t" \
+        "lhu $4, 0x10(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "add $2, $2, %4\n\t" \
+        "add $3, $3, %4\n\t" \
+        "add $4, $4, %4\n\t" \
+        "lqc2 $vf22, 0x0($2)\n\t" \
+        "lqc2 $vf23, 0x0($3)\n\t" \
+        "lqc2 $vf24, 0x0($4)\n\t" \
+        "lqc2 $vf9, 0x370(%2)\n\t" \
+        "lqc2 $vf10, 0x350(%2)\n\t" \
+        "vitof0.xyzw $vf4, $vf4\n\t" \
+        "vitof0.xyzw $vf5, $vf5\n\t" \
+        "vitof0.xyzw $vf6, $vf6\n\t" \
+        "vmul.xyzw $vf1, $vf4, $vf10\n\t" \
+        "vmul.xyzw $vf2, $vf5, $vf10\n\t" \
+        "vmul.xyzw $vf3, $vf6, $vf10\n\t" \
+        "vmulz.xyzw $vf1, $vf1, $vf22z\n\t" \
+        "vmulz.xyzw $vf2, $vf2, $vf23z\n\t" \
+        "vmulz.xyzw $vf3, $vf3, $vf24z\n\t" \
+        "vadd.xyzw $vf1, $vf1, $vf9\n\t" \
+        "vadd.xyzw $vf2, $vf2, $vf9\n\t" \
+        "vadd.xyzw $vf3, $vf3, $vf9\n\t" \
+        "vmini.xyzw $vf1, $vf1, $vf20\n\t" \
+        "vmini.xyzw $vf2, $vf2, $vf20\n\t" \
+        "vmini.xyzw $vf3, $vf3, $vf20\n\t" \
+        "vmax.xyzw $vf1, $vf1, $vf19\n\t" \
+        "vmax.xyzw $vf2, $vf2, $vf19\n\t" \
+        "vmax.xyzw $vf3, $vf3, $vf19\n\t" \
+        "vftoi0.xyzw $vf1, $vf1\n\t" \
+        "vftoi0.xyzw $vf2, $vf2\n\t" \
+        "vftoi0.xyzw $vf3, $vf3\n\t" \
+        "sqc2 $vf1, 0x10($15)\n\t" \
+        "sqc2 $vf2, 0x40($15)\n\t" \
+        "sqc2 $vf3, 0x70($15)\n\t" \
+        "lq $6, 0x360(%2)\n\t" \
+        "lw $2, 0x14(%0)\n\t" \
+        "lw $3, 0x18(%0)\n\t" \
+        "lw $4, 0x1C(%0)\n\t" \
+        "and $2, $2, $10\n\t" \
+        "and $3, $3, $10\n\t" \
+        "and $4, $4, $10\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "pextlh $4, $0, $4\n\t" \
+        "psllw $2, $2, 16\n\t" \
+        "psllw $3, $3, 16\n\t" \
+        "psllw $4, $4, 16\n\t" \
+        "psraw $2, $2, 16\n\t" \
+        "psraw $3, $3, 16\n\t" \
+        "psraw $4, $4, 16\n\t" \
+        "pcpyld $2, $12, $2\n\t" \
+        "pcpyld $3, $12, $3\n\t" \
+        "pcpyld $4, $12, $4\n\t" \
+        "paddw $2, $2, $6\n\t" \
+        "paddw $3, $3, $6\n\t" \
+        "paddw $4, $4, $6\n\t" \
+        "qmtc2.ni $2, $vf1\n\t" \
+        "qmtc2.ni $3, $vf2\n\t" \
+        "qmtc2.ni $4, $vf3\n\t" \
+        "vitof12.xyz $vf1, $vf1\n\t" \
+        "vitof12.xyz $vf2, $vf2\n\t" \
+        "vitof12.xyz $vf3, $vf3\n\t" \
+        "vmulw.xyz $vf4, $vf1, $vf15w\n\t" \
+        "vmulw.xyz $vf5, $vf2, $vf16w\n\t" \
+        "vmulw.xyz $vf6, $vf3, $vf17w\n\t" \
+        "sqc2 $vf4, 0x0($15)\n\t" \
+        "sqc2 $vf5, 0x30($15)\n\t" \
+        "sqc2 $vf6, 0x60($15)\n\t" \
+        "vmove.w $vf15, $vf22\n\t" \
+        "vmove.w $vf16, $vf23\n\t" \
+        "vmove.w $vf17, $vf24\n\t" \
+        "vftoi4.xyzw $vf15, $vf15\n\t" \
+        "vftoi4.xyzw $vf16, $vf16\n\t" \
+        "vftoi4.xyzw $vf17, $vf17\n\t" \
+        "qmfc2.ni $2, $vf15\n\t" \
+        "qmfc2.ni $3, $vf16\n\t" \
+        "qmfc2.ni $4, $vf17\n\t" \
+        "sqc2 $vf15, 0x20($15)\n\t" \
+        "sqc2 $vf16, 0x50($15)\n\t" \
+        "sqc2 $vf17, 0x80($15)\n\t" \
+        "addi $15, $15, 0x90\n\t" \
+        "addi $14, $14, 0x1\n\t" \
+        "4:\n\t" \
+        "addi %1, %1, -0x1\n\t" \
+        "addi $2, $14, -0x8\n\t" \
+        "addi %0, %0, 0x20\n\t" \
+        "bgez $2, 5f\n\t" \
+        "addi $3, $3, 0x1\n\t" \
+        "bgtz %1, 2b\n\t" \
+        "nop\n\t" \
+        "5:\n\t" \
+        "lw $2, 0x1E0(%2)\n\t" \
+        "add $2, $2, $14\n\t" \
+        "sw $2, 0x1E0(%2)\n\t" \
+        "beqz $14, 1b\n\t" \
+        "sll $4, $13, 12\n\t" \
+        "add $4, %2, $4\n\t" \
+        "addi $4, $4, 0x800\n\t" \
+        "lui $2, 0x1000\n\t" \
+        "ori $2, $2, 0xd000\n\t" \
+        "6:\n\t" \
+        "lw $3, 0x0($2)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 6b\n\t" \
+        "lhu $6, 0x2C2(%2)\n\t" \
+        "multu $6, $14\n\t" \
+        "sw $4, 0x80($2)\n\t" \
+        "lw $5, 0x334(%2)\n\t" \
+        "sw $5, 0x10($2)\n\t" \
+        "mflo $6\n\t" \
+        "sw $6, 0x20($2)\n\t" \
+        "sll $6, $6, 4\n\t" \
+        "add $6, $6, $5\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "addiu $4, $0, 0x100\n\t" \
+        "sw $4, 0x0($2)\n\t" \
+        "addi $13, $13, 0x1\n\t" \
+        "lw $3, 0x2D0(%2)\n\t" \
+        "sub $4, $6, $3\n\t" \
+        "lui $7, 0xf\n\t" \
+        "sltu $7, $4, $7\n\t" \
+        "bnez $7, 1b\n\t" \
+        "nop\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 7f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "7:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 8f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 8f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "8:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "beq $0, $2, 10f\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xd000\n\t" \
+        "9:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 9b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "lw $4, 0x2D0(%2)\n\t" \
+        "sq $0, 0x0($4)\n\t" \
+        "sub $2, $6, $4\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "addi $2, $2, -0x1\n\t" \
+        "sw $2, 0x0($4)\n\t" \
+        "addiu $2, $0, 0x2000\n\t" \
+        "sh $2, 0x2($4)\n\t" \
+        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $3, 0x8($2)\n\t" \
+        "sw $4, 0x8($2)\n\t" \
+        "addiu $2, $2, 0x10\n\t" \
+        "sw $4, 0x4($3)\n\t" \
+        "sw $2, 0x4($4)\n\t" \
+        "sw $6, 0x2D0(%2)\n\t" \
+        "addiu $6, $6, 0x10\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "10:\n\t" \
+        "nop\n\t" \
+        "b 2b\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "11:\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 12f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "12:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 13f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 13f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "13:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "bne $0, $2, 14f\n\t" \
+        "nop\n\t" \
+        "sw $5, 0x334(%2)\n\t" \
+        "b 16f\n\t" \
+        "14:\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xD000\n\t" \
+        "15:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 15b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "16:\n\t" \
+        "lq $18, 0x3D0(%2)\n\t" \
+        "lq $17, 0x3E0(%2)\n\t" \
+        "lq $16, 0x3F0(%2)\n\t" \
+        ".set at\n\t" \
+        ".set reorder\n\t" \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+
+/* INLINE_ASM: Clip, project and emit fogged untextured quads into OT buffers. Evidence: vnop padding for VU0
+ * pipeline hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
+ * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
+#define OP_MD_DRAW_ONE8_FOG_QUAD_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        ".set noat\n\t" \
+        "sq $16, 0x3F0(%2)\n\t" \
+        "sq $17, 0x3E0(%2)\n\t" \
+        "sq $18, 0x3D0(%2)\n\t" \
+        "lw $18, 0x300(%2)\n\t" \
+        "daddu $17, %3, $0\n\t" \
+        "addiu $12, $0, 0x1000\n\t" \
+        "lui $10, 0xffff\n\t" \
+        "dsrl32 $10, $10, 0\n\t" \
+        "dsll32 $11, $10, 0\n\t" \
+        "or $11, $11, $10\n\t" \
+        "pcpyld $11, $10, $11\n\t" \
+        "lbu $2, 0x1F7(%2)\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "sh $2, 0x2C2(%2)\n\t" \
+        "sll $2, $2, 4\n\t" \
+        "sh $2, 0x2C0(%2)\n\t" \
+        "daddu $13, $0, $0\n\t" \
+        "lui $2, 0x100\n\t" \
+        "lui $3, 0xffff\n\t" \
+        "ori $3, $3, 0xffff\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "qmtc2.ni $2, $vf19\n\t" \
+        "qmtc2.ni $3, $vf20\n\t" \
+        "vitof0.xyzw $vf19, $vf19\n\t" \
+        "vitof0.xyzw $vf20, $vf20\n\t" \
+        "lw $3, 0x334(%2)\n\t" \
+        "sw $3, 0x2D4(%2)\n\t" \
+        "addiu $3, $3, 0x10\n\t" \
+        "sw $3, 0x334(%2)\n\t" \
+        "1:\n\t" \
+        "beqz %1, 11f\n\t" \
+        "andi $13, $13, 0x1\n\t" \
+        "sll $3, $13, 12\n\t" \
+        "add $15, %2, $3\n\t" \
+        "addi $15, $15, 0x800\n\t" \
+        "daddu $14, $0, $0\n\t" \
+        "2:\n\t" \
+        "daddu $8, $0, $0\n\t" \
+        "lhu $2, 0x10(%0)\n\t" \
+        "lhu $3, 0x12(%0)\n\t" \
+        "lhu $4, 0x14(%0)\n\t" \
+        "lhu $5, 0x16(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "dsll $5, $5, 4\n\t" \
+        "add $2, $2, $17\n\t" \
+        "add $3, $3, $17\n\t" \
+        "add $4, $4, $17\n\t" \
+        "add $5, $5, $17\n\t" \
+        "lqc2 $vf15, 0x0($2)\n\t" \
+        "lqc2 $vf16, 0x0($3)\n\t" \
+        "lqc2 $vf17, 0x0($4)\n\t" \
+        "lqc2 $vf18, 0x0($5)\n\t" \
+        "andi $2, $18, 0x10\n\t" \
+        "beqz $2, 3f\n\t" \
+        "nop\n\t" \
+        "vsub.xyzw $vf7, $vf15, $vf16\n\t" \
+        "vsub.xyzw $vf8, $vf17, $vf16\n\t" \
+        "vopmula.xyz ACC, $vf7, $vf8\n\t" \
+        "vopmsub.xyz $vf9, $vf8, $vf7\n\t" \
+        "vftoi4.z $vf9, $vf9\n\t" \
+        "qmfc2.ni $6, $vf9\n\t" \
+        "pextuw $2, $0, $6\n\t" \
+        "sll $2, $2, 0\n\t" \
+        "bgez $2, 4f\n\t" \
+        "nop\n\t" \
+        "3:\n\t" \
+        "daddu $9, $0, $0\n\t" \
+        "vsub.xyz $vf1, $vf15, $vf27\n\t" \
+        "vsub.xyz $vf2, $vf16, $vf27\n\t" \
+        "vsub.xyz $vf3, $vf17, $vf27\n\t" \
+        "vsub.xyz $vf4, $vf18, $vf27\n\t" \
+        "vmax.xyz $vf5, $vf1, $vf2\n\t" \
+        "vmax.xyz $vf5, $vf5, $vf3\n\t" \
+        "vmax.xyz $vf5, $vf5, $vf4\n\t" \
+        "vmini.xyz $vf6, $vf1, $vf2\n\t" \
+        "vmini.xyz $vf6, $vf6, $vf3\n\t" \
+        "vmini.xyz $vf6, $vf6, $vf4\n\t" \
+        ".word 0x4B9C29FF # vclipw.xy $vf5xy, $vf28w\n\t" \
+        ".word 0x4B9C31FF # vclipw.xy $vf6xy, $vf28w\n\t" \
+        ".word 0x4B9D29FF # vclipw.xy $vf5xy, $vf29w\n\t" \
+        ".word 0x4B9D31FF # vclipw.xy $vf6xy, $vf29w\n\t" \
+        "lui $2, 0x28\n\t" \
+        "ori $2, $2, 0x514a\n\t" \
+        "addiu $3, $0, 0x810\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        ".word 0x4A5B29FF # vclipw.z $vf5z, $vf27w\n\t" \
+        ".word 0x4A5B31FF # vclipw.z $vf6z, $vf27w\n\t" \
+        "and $4, $4, $2\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        "and $4, $4, $3\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "qmfc2.ni $6, $vf21\n\t" \
+        "lw $2, 0x0(%0)\n\t" \
+        "lw $3, 0x4(%0)\n\t" \
+        "lw $4, 0x8(%0)\n\t" \
+        "lw $5, 0xC(%0)\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlb $4, $0, $4\n\t" \
+        "pextlb $5, $0, $5\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "pextlh $4, $0, $4\n\t" \
+        "pextlh $5, $0, $5\n\t" \
+        "qmtc2.ni $2, $vf5\n\t" \
+        "qmtc2.ni $3, $vf6\n\t" \
+        "qmtc2.ni $4, $vf7\n\t" \
+        "qmtc2.ni $5, $vf8\n\t" \
+        "lhu $2, 0x10(%0)\n\t" \
+        "lhu $3, 0x12(%0)\n\t" \
+        "lhu $4, 0x14(%0)\n\t" \
+        "lhu $5, 0x16(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "dsll $5, $5, 4\n\t" \
+        "add $2, $2, %4\n\t" \
+        "add $3, $3, %4\n\t" \
+        "add $4, $4, %4\n\t" \
+        "add $5, $5, %4\n\t" \
+        "lqc2 $vf22, 0x0($2)\n\t" \
+        "lqc2 $vf23, 0x0($3)\n\t" \
+        "lqc2 $vf24, 0x0($4)\n\t" \
+        "lqc2 $vf25, 0x0($5)\n\t" \
+        "lqc2 $vf9, 0x370(%2)\n\t" \
+        "lqc2 $vf10, 0x350(%2)\n\t" \
+        "vitof0.xyzw $vf5, $vf5\n\t" \
+        "vitof0.xyzw $vf6, $vf6\n\t" \
+        "vitof0.xyzw $vf7, $vf7\n\t" \
+        "vitof0.xyzw $vf8, $vf8\n\t" \
+        "vmul.xyzw $vf1, $vf5, $vf10\n\t" \
+        "vmul.xyzw $vf2, $vf6, $vf10\n\t" \
+        "vmul.xyzw $vf3, $vf7, $vf10\n\t" \
+        "vmul.xyzw $vf4, $vf8, $vf10\n\t" \
+        "vmulz.xyzw $vf1, $vf1, $vf22z\n\t" \
+        "vmulz.xyzw $vf2, $vf2, $vf23z\n\t" \
+        "vmulz.xyzw $vf3, $vf3, $vf24z\n\t" \
+        "vmulz.xyzw $vf4, $vf4, $vf25z\n\t" \
+        "vadd.xyzw $vf1, $vf1, $vf9\n\t" \
+        "vadd.xyzw $vf2, $vf2, $vf9\n\t" \
+        "vadd.xyzw $vf3, $vf3, $vf9\n\t" \
+        "vadd.xyzw $vf4, $vf4, $vf9\n\t" \
+        "vmini.xyzw $vf1, $vf1, $vf20\n\t" \
+        "vmini.xyzw $vf2, $vf2, $vf20\n\t" \
+        "vmini.xyzw $vf3, $vf3, $vf20\n\t" \
+        "vmini.xyzw $vf4, $vf4, $vf20\n\t" \
+        "vmax.xyzw $vf1, $vf1, $vf19\n\t" \
+        "vmax.xyzw $vf2, $vf2, $vf19\n\t" \
+        "vmax.xyzw $vf3, $vf3, $vf19\n\t" \
+        "vmax.xyzw $vf4, $vf4, $vf19\n\t" \
+        "vftoi0.xyzw $vf1, $vf1\n\t" \
+        "vftoi0.xyzw $vf2, $vf2\n\t" \
+        "vftoi0.xyzw $vf3, $vf3\n\t" \
+        "vftoi0.xyzw $vf4, $vf4\n\t" \
+        "sqc2 $vf1, 0x0($15)\n\t" \
+        "sqc2 $vf2, 0x20($15)\n\t" \
+        "sqc2 $vf3, 0x40($15)\n\t" \
+        "sqc2 $vf4, 0x60($15)\n\t" \
+        "vmove.w $vf15, $vf22\n\t" \
+        "vmove.w $vf16, $vf23\n\t" \
+        "vmove.w $vf17, $vf24\n\t" \
+        "vmove.w $vf18, $vf25\n\t" \
+        "vftoi4.xyzw $vf15, $vf15\n\t" \
+        "vftoi4.xyzw $vf16, $vf16\n\t" \
+        "vftoi4.xyzw $vf17, $vf17\n\t" \
+        "vftoi4.xyzw $vf18, $vf18\n\t" \
+        "qmfc2.ni $2, $vf15\n\t" \
+        "qmfc2.ni $3, $vf16\n\t" \
+        "qmfc2.ni $4, $vf17\n\t" \
+        "qmfc2.ni $5, $vf18\n\t" \
+        "sqc2 $vf15, 0x10($15)\n\t" \
+        "sqc2 $vf16, 0x30($15)\n\t" \
+        "sqc2 $vf17, 0x50($15)\n\t" \
+        "sqc2 $vf18, 0x70($15)\n\t" \
+        "lw $6, 0x1C($15)\n\t" \
+        "lw $7, 0x3C($15)\n\t" \
+        "ori $6, $6, 0x8000\n\t" \
+        "ori $7, $7, 0x8000\n\t" \
+        "sw $6, 0x1C($15)\n\t" \
+        "sw $7, 0x3C($15)\n\t" \
+        "addi $15, $15, 0x80\n\t" \
+        "addi $14, $14, 0x1\n\t" \
+        "4:\n\t" \
+        "addi %1, %1, -0x1\n\t" \
+        "addi $2, $14, -0x8\n\t" \
+        "addi %0, %0, 0x18\n\t" \
+        "bgez $2, 5f\n\t" \
+        "addi $3, $3, 0x1\n\t" \
+        "bgtz %1, 2b\n\t" \
+        "nop\n\t" \
+        "5:\n\t" \
+        "lw $2, 0x1E4(%2)\n\t" \
+        "add $2, $2, $14\n\t" \
+        "sw $2, 0x1E4(%2)\n\t" \
+        "beqz $14, 1b\n\t" \
+        "sll $4, $13, 12\n\t" \
+        "add $4, %2, $4\n\t" \
+        "addi $4, $4, 0x800\n\t" \
+        "lui $2, 0x1000\n\t" \
+        "ori $2, $2, 0xd000\n\t" \
+        "6:\n\t" \
+        "lw $3, 0x0($2)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 6b\n\t" \
+        "lhu $6, 0x2C2(%2)\n\t" \
+        "multu $6, $14\n\t" \
+        "sw $4, 0x80($2)\n\t" \
+        "lw $5, 0x334(%2)\n\t" \
+        "sw $5, 0x10($2)\n\t" \
+        "mflo $6\n\t" \
+        "sw $6, 0x20($2)\n\t" \
+        "sll $6, $6, 4\n\t" \
+        "add $6, $6, $5\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "addiu $4, $0, 0x100\n\t" \
+        "sw $4, 0x0($2)\n\t" \
+        "addi $13, $13, 0x1\n\t" \
+        "lw $3, 0x2D0(%2)\n\t" \
+        "sub $4, $6, $3\n\t" \
+        "lui $7, 0xf\n\t" \
+        "sltu $7, $4, $7\n\t" \
+        "bnez $7, 1b\n\t" \
+        "nop\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 7f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "7:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 8f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 8f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "8:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "beq $0, $2, 10f\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xd000\n\t" \
+        "9:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 9b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "lw $4, 0x2D0(%2)\n\t" \
+        "sq $0, 0x0($4)\n\t" \
+        "sub $2, $6, $4\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "addi $2, $2, -0x1\n\t" \
+        "sw $2, 0x0($4)\n\t" \
+        "addiu $2, $0, 0x2000\n\t" \
+        "sh $2, 0x2($4)\n\t" \
+        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $3, 0x8($2)\n\t" \
+        "sw $4, 0x8($2)\n\t" \
+        "addiu $2, $2, 0x10\n\t" \
+        "sw $4, 0x4($3)\n\t" \
+        "sw $2, 0x4($4)\n\t" \
+        "sw $6, 0x2D0(%2)\n\t" \
+        "addiu $6, $6, 0x10\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "10:\n\t" \
+        "nop\n\t" \
+        "b 2b\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "11:\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 12f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "12:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 13f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 13f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "13:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "bne $0, $2, 14f\n\t" \
+        "nop\n\t" \
+        "sw $5, 0x334(%2)\n\t" \
+        "b 16f\n\t" \
+        "14:\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xD000\n\t" \
+        "15:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 15b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "16:\n\t" \
+        "lq $18, 0x3D0(%2)\n\t" \
+        "lq $17, 0x3E0(%2)\n\t" \
+        "lq $16, 0x3F0(%2)\n\t" \
+        ".set at\n\t" \
+        ".set reorder\n\t" \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+
+/* INLINE_ASM: Clip, project and emit fogged textured quads into OT buffers. Evidence: vnop padding for VU0
+ * pipeline hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
+ * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
+#define OP_MD_DRAW_ONE8_FOG_QUAD_TEX(prim, count, spr, vtx_buf, fog_buf) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        ".set noat\n\t" \
+        "sq $16, 0x3F0(%2)\n\t" \
+        "sq $17, 0x3E0(%2)\n\t" \
+        "sq $18, 0x3D0(%2)\n\t" \
+        "lw $18, 0x300(%2)\n\t" \
+        "daddu $17, %3, $0\n\t" \
+        "addiu $12, $0, 0x1000\n\t" \
+        "lui $10, 0xffff\n\t" \
+        "dsrl32 $10, $10, 0\n\t" \
+        "dsll32 $11, $10, 0\n\t" \
+        "or $11, $11, $10\n\t" \
+        "pcpyld $11, $10, $11\n\t" \
+        "lbu $2, 0x1F7(%2)\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "sh $2, 0x2C2(%2)\n\t" \
+        "sll $2, $2, 4\n\t" \
+        "sh $2, 0x2C0(%2)\n\t" \
+        "daddu $13, $0, $0\n\t" \
+        "lui $2, 0x100\n\t" \
+        "lui $3, 0xffff\n\t" \
+        "ori $3, $3, 0xffff\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "qmtc2.ni $2, $vf19\n\t" \
+        "qmtc2.ni $3, $vf20\n\t" \
+        "vitof0.xyzw $vf19, $vf19\n\t" \
+        "vitof0.xyzw $vf20, $vf20\n\t" \
+        "lui $2, 0x2000\n\t" \
+        "lw $3, 0x334(%2)\n\t" \
+        "or $4, $3, $2\n\t" \
+        "lq $5, 0x2E0(%2)\n\t" \
+        "lq $6, 0x120(%2)\n\t" \
+        "sq $5, 0x0($4)\n\t" \
+        "sq $6, 0x10($4)\n\t" \
+        "addiu $3, $3, 0x20\n\t" \
+        "sw $3, 0x2D4(%2)\n\t" \
+        "addiu $3, $3, 0x10\n\t" \
+        "sw $3, 0x334(%2)\n\t" \
+        "1:\n\t" \
+        "beqz %1, 11f\n\t" \
+        "andi $13, $13, 0x1\n\t" \
+        "sll $3, $13, 12\n\t" \
+        "add $15, %2, $3\n\t" \
+        "addi $15, $15, 0x800\n\t" \
+        "daddu $14, $0, $0\n\t" \
+        "2:\n\t" \
+        "daddu $8, $0, $0\n\t" \
+        "lhu $2, 0x10(%0)\n\t" \
+        "lhu $3, 0x12(%0)\n\t" \
+        "lhu $4, 0x14(%0)\n\t" \
+        "lhu $5, 0x16(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "dsll $5, $5, 4\n\t" \
+        "add $2, $2, $17\n\t" \
+        "add $3, $3, $17\n\t" \
+        "add $4, $4, $17\n\t" \
+        "add $5, $5, $17\n\t" \
+        "lqc2 $vf15, 0x0($2)\n\t" \
+        "lqc2 $vf16, 0x0($3)\n\t" \
+        "lqc2 $vf17, 0x0($4)\n\t" \
+        "lqc2 $vf18, 0x0($5)\n\t" \
+        "andi $2, $18, 0x10\n\t" \
+        "beqz $2, 3f\n\t" \
+        "nop\n\t" \
+        "vsub.xyzw $vf7, $vf15, $vf16\n\t" \
+        "vsub.xyzw $vf8, $vf17, $vf16\n\t" \
+        "vopmula.xyz ACC, $vf7, $vf8\n\t" \
+        "vopmsub.xyz $vf9, $vf8, $vf7\n\t" \
+        "vftoi4.z $vf9, $vf9\n\t" \
+        "qmfc2.ni $6, $vf9\n\t" \
+        "pextuw $2, $0, $6\n\t" \
+        "sll $2, $2, 0\n\t" \
+        "bgez $2, 4f\n\t" \
+        "nop\n\t" \
+        "3:\n\t" \
+        "daddu $9, $0, $0\n\t" \
+        "vsub.xyz $vf1, $vf15, $vf27\n\t" \
+        "vsub.xyz $vf2, $vf16, $vf27\n\t" \
+        "vsub.xyz $vf3, $vf17, $vf27\n\t" \
+        "vsub.xyz $vf4, $vf18, $vf27\n\t" \
+        "vmax.xyz $vf5, $vf1, $vf2\n\t" \
+        "vmax.xyz $vf5, $vf5, $vf3\n\t" \
+        "vmax.xyz $vf5, $vf5, $vf4\n\t" \
+        "vmini.xyz $vf6, $vf1, $vf2\n\t" \
+        "vmini.xyz $vf6, $vf6, $vf3\n\t" \
+        "vmini.xyz $vf6, $vf6, $vf4\n\t" \
+        ".word 0x4B9C29FF # vclipw.xy $vf5xy, $vf28w\n\t" \
+        ".word 0x4B9C31FF # vclipw.xy $vf6xy, $vf28w\n\t" \
+        ".word 0x4B9D29FF # vclipw.xy $vf5xy, $vf29w\n\t" \
+        ".word 0x4B9D31FF # vclipw.xy $vf6xy, $vf29w\n\t" \
+        "lui $2, 0x28\n\t" \
+        "ori $2, $2, 0x514a\n\t" \
+        "addiu $3, $0, 0x810\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        ".word 0x4A5B29FF # vclipw.z $vf5z, $vf27w\n\t" \
+        ".word 0x4A5B31FF # vclipw.z $vf6z, $vf27w\n\t" \
+        "and $4, $4, $2\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2.ni $4, $vi18\n\t" \
+        "and $4, $4, $3\n\t" \
+        "bnez $4, 4f\n\t" \
+        "nop\n\t" \
+        "qmfc2.ni $6, $vf21\n\t" \
+        "lw $2, 0x0(%0)\n\t" \
+        "lw $3, 0x4(%0)\n\t" \
+        "lw $4, 0x8(%0)\n\t" \
+        "lw $5, 0xC(%0)\n\t" \
+        "pextlb $2, $0, $2\n\t" \
+        "pextlb $3, $0, $3\n\t" \
+        "pextlb $4, $0, $4\n\t" \
+        "pextlb $5, $0, $5\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "pextlh $4, $0, $4\n\t" \
+        "pextlh $5, $0, $5\n\t" \
+        "qmtc2.ni $2, $vf5\n\t" \
+        "qmtc2.ni $3, $vf6\n\t" \
+        "qmtc2.ni $4, $vf7\n\t" \
+        "qmtc2.ni $5, $vf8\n\t" \
+        "lhu $2, 0x10(%0)\n\t" \
+        "lhu $3, 0x12(%0)\n\t" \
+        "lhu $4, 0x14(%0)\n\t" \
+        "lhu $5, 0x16(%0)\n\t" \
+        "dsll $2, $2, 4\n\t" \
+        "dsll $3, $3, 4\n\t" \
+        "dsll $4, $4, 4\n\t" \
+        "dsll $5, $5, 4\n\t" \
+        "add $2, $2, %4\n\t" \
+        "add $3, $3, %4\n\t" \
+        "add $4, $4, %4\n\t" \
+        "add $5, $5, %4\n\t" \
+        "lqc2 $vf22, 0x0($2)\n\t" \
+        "lqc2 $vf23, 0x0($3)\n\t" \
+        "lqc2 $vf24, 0x0($4)\n\t" \
+        "lqc2 $vf25, 0x0($5)\n\t" \
+        "lqc2 $vf9, 0x370(%2)\n\t" \
+        "lqc2 $vf10, 0x350(%2)\n\t" \
+        "vitof0.xyzw $vf5, $vf5\n\t" \
+        "vitof0.xyzw $vf6, $vf6\n\t" \
+        "vitof0.xyzw $vf7, $vf7\n\t" \
+        "vitof0.xyzw $vf8, $vf8\n\t" \
+        "vmul.xyzw $vf1, $vf5, $vf10\n\t" \
+        "vmul.xyzw $vf2, $vf6, $vf10\n\t" \
+        "vmul.xyzw $vf3, $vf7, $vf10\n\t" \
+        "vmul.xyzw $vf4, $vf8, $vf10\n\t" \
+        "vmulz.xyzw $vf1, $vf1, $vf22z\n\t" \
+        "vmulz.xyzw $vf2, $vf2, $vf23z\n\t" \
+        "vmulz.xyzw $vf3, $vf3, $vf24z\n\t" \
+        "vmulz.xyzw $vf4, $vf4, $vf25z\n\t" \
+        "vadd.xyzw $vf1, $vf1, $vf9\n\t" \
+        "vadd.xyzw $vf2, $vf2, $vf9\n\t" \
+        "vadd.xyzw $vf3, $vf3, $vf9\n\t" \
+        "vadd.xyzw $vf4, $vf4, $vf9\n\t" \
+        "vmini.xyzw $vf1, $vf1, $vf20\n\t" \
+        "vmini.xyzw $vf2, $vf2, $vf20\n\t" \
+        "vmini.xyzw $vf3, $vf3, $vf20\n\t" \
+        "vmini.xyzw $vf4, $vf4, $vf20\n\t" \
+        "vmax.xyzw $vf1, $vf1, $vf19\n\t" \
+        "vmax.xyzw $vf2, $vf2, $vf19\n\t" \
+        "vmax.xyzw $vf3, $vf3, $vf19\n\t" \
+        "vmax.xyzw $vf4, $vf4, $vf19\n\t" \
+        "vftoi0.xyzw $vf1, $vf1\n\t" \
+        "vftoi0.xyzw $vf2, $vf2\n\t" \
+        "vftoi0.xyzw $vf3, $vf3\n\t" \
+        "vftoi0.xyzw $vf4, $vf4\n\t" \
+        "sqc2 $vf1, 0x10($15)\n\t" \
+        "sqc2 $vf2, 0x40($15)\n\t" \
+        "sqc2 $vf3, 0x70($15)\n\t" \
+        "sqc2 $vf4, 0xA0($15)\n\t" \
+        "lq $6, 0x360(%2)\n\t" \
+        "lw $2, 0x18(%0)\n\t" \
+        "lw $3, 0x1C(%0)\n\t" \
+        "lw $4, 0x20(%0)\n\t" \
+        "lw $5, 0x24(%0)\n\t" \
+        "and $2, $2, $10\n\t" \
+        "and $3, $3, $10\n\t" \
+        "and $4, $4, $10\n\t" \
+        "and $5, $5, $10\n\t" \
+        "pextlh $2, $0, $2\n\t" \
+        "pextlh $3, $0, $3\n\t" \
+        "pextlh $4, $0, $4\n\t" \
+        "pextlh $5, $0, $5\n\t" \
+        "psllw $2, $2, 16\n\t" \
+        "psllw $3, $3, 16\n\t" \
+        "psllw $4, $4, 16\n\t" \
+        "psllw $5, $5, 16\n\t" \
+        "psraw $2, $2, 16\n\t" \
+        "psraw $3, $3, 16\n\t" \
+        "psraw $4, $4, 16\n\t" \
+        "psraw $5, $5, 16\n\t" \
+        "pcpyld $2, $12, $2\n\t" \
+        "pcpyld $3, $12, $3\n\t" \
+        "pcpyld $4, $12, $4\n\t" \
+        "pcpyld $5, $12, $5\n\t" \
+        "paddw $2, $2, $6\n\t" \
+        "paddw $3, $3, $6\n\t" \
+        "paddw $4, $4, $6\n\t" \
+        "paddw $5, $5, $6\n\t" \
+        "qmtc2.ni $2, $vf1\n\t" \
+        "qmtc2.ni $3, $vf2\n\t" \
+        "qmtc2.ni $4, $vf3\n\t" \
+        "qmtc2.ni $5, $vf4\n\t" \
+        "vitof12.xyz $vf1, $vf1\n\t" \
+        "vitof12.xyz $vf2, $vf2\n\t" \
+        "vitof12.xyz $vf3, $vf3\n\t" \
+        "vitof12.xyz $vf4, $vf4\n\t" \
+        "vmulw.xyz $vf5, $vf1, $vf15w\n\t" \
+        "vmulw.xyz $vf6, $vf2, $vf16w\n\t" \
+        "vmulw.xyz $vf7, $vf3, $vf17w\n\t" \
+        "vmulw.xyz $vf8, $vf4, $vf18w\n\t" \
+        "sqc2 $vf5, 0x0($15)\n\t" \
+        "sqc2 $vf6, 0x30($15)\n\t" \
+        "sqc2 $vf7, 0x60($15)\n\t" \
+        "sqc2 $vf8, 0x90($15)\n\t" \
+        "vmove.w $vf15, $vf22\n\t" \
+        "vmove.w $vf16, $vf23\n\t" \
+        "vmove.w $vf17, $vf24\n\t" \
+        "vmove.w $vf18, $vf25\n\t" \
+        "vftoi4.xyzw $vf15, $vf15\n\t" \
+        "vftoi4.xyzw $vf16, $vf16\n\t" \
+        "vftoi4.xyzw $vf17, $vf17\n\t" \
+        "vftoi4.xyzw $vf18, $vf18\n\t" \
+        "qmfc2.ni $2, $vf15\n\t" \
+        "qmfc2.ni $3, $vf16\n\t" \
+        "qmfc2.ni $4, $vf17\n\t" \
+        "qmfc2.ni $5, $vf18\n\t" \
+        "sqc2 $vf15, 0x20($15)\n\t" \
+        "sqc2 $vf16, 0x50($15)\n\t" \
+        "sqc2 $vf17, 0x80($15)\n\t" \
+        "sqc2 $vf18, 0xB0($15)\n\t" \
+        "lw $6, 0x2C($15)\n\t" \
+        "lw $7, 0x5C($15)\n\t" \
+        "ori $6, $6, 0x8000\n\t" \
+        "ori $7, $7, 0x8000\n\t" \
+        "sw $6, 0x2C($15)\n\t" \
+        "sw $7, 0x5C($15)\n\t" \
+        "addi $15, $15, 0xC0\n\t" \
+        "addi $14, $14, 0x1\n\t" \
+        "4:\n\t" \
+        "addi %1, %1, -0x1\n\t" \
+        "addi $2, $14, -0x8\n\t" \
+        "addi %0, %0, 0x28\n\t" \
+        "bgez $2, 5f\n\t" \
+        "addi $3, $3, 0x1\n\t" \
+        "bgtz %1, 2b\n\t" \
+        "nop\n\t" \
+        "5:\n\t" \
+        "lw $2, 0x1E4(%2)\n\t" \
+        "add $2, $2, $14\n\t" \
+        "sw $2, 0x1E4(%2)\n\t" \
+        "beqz $14, 1b\n\t" \
+        "sll $4, $13, 12\n\t" \
+        "add $4, %2, $4\n\t" \
+        "addi $4, $4, 0x800\n\t" \
+        "lui $2, 0x1000\n\t" \
+        "ori $2, $2, 0xd000\n\t" \
+        "6:\n\t" \
+        "lw $3, 0x0($2)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 6b\n\t" \
+        "lhu $6, 0x2C2(%2)\n\t" \
+        "multu $6, $14\n\t" \
+        "sw $4, 0x80($2)\n\t" \
+        "lw $5, 0x334(%2)\n\t" \
+        "sw $5, 0x10($2)\n\t" \
+        "mflo $6\n\t" \
+        "sw $6, 0x20($2)\n\t" \
+        "sll $6, $6, 4\n\t" \
+        "add $6, $6, $5\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "addiu $4, $0, 0x100\n\t" \
+        "sw $4, 0x0($2)\n\t" \
+        "addi $13, $13, 0x1\n\t" \
+        "lw $3, 0x2D0(%2)\n\t" \
+        "sub $4, $6, $3\n\t" \
+        "lui $7, 0xf\n\t" \
+        "sltu $7, $4, $7\n\t" \
+        "bnez $7, 1b\n\t" \
+        "nop\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 7f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "7:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 8f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 8f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "8:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "beq $0, $2, 10f\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xd000\n\t" \
+        "9:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 9b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "lw $4, 0x2D0(%2)\n\t" \
+        "sq $0, 0x0($4)\n\t" \
+        "sub $2, $6, $4\n\t" \
+        "srl $2, $2, 4\n\t" \
+        "addi $2, $2, -0x1\n\t" \
+        "sw $2, 0x0($4)\n\t" \
+        "addiu $2, $0, 0x2000\n\t" \
+        "sh $2, 0x2($4)\n\t" \
+        "lw $2, 0x2D8(%2)\n\t" \
+        "lw $3, 0x8($2)\n\t" \
+        "sw $4, 0x8($2)\n\t" \
+        "addiu $2, $2, 0x10\n\t" \
+        "sw $4, 0x4($3)\n\t" \
+        "sw $2, 0x4($4)\n\t" \
+        "sw $6, 0x2D0(%2)\n\t" \
+        "addiu $6, $6, 0x10\n\t" \
+        "sw $6, 0x334(%2)\n\t" \
+        "10:\n\t" \
+        "nop\n\t" \
+        "b 2b\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "11:\n\t" \
+        "lw $6, 0x334(%2)\n\t" \
+        "lw $5, 0x2D4(%2)\n\t" \
+        "sub $2, $6, $5\n\t" \
+        "lhu $7, 0x2C0(%2)\n\t" \
+        "bnez $7, 12f\n\t" \
+        "div $0, $2, $7\n\t" \
+        "break 0, 7\n\t" \
+        "12:\n\t" \
+        "addiu $1, $0, -0x1\n\t" \
+        "bne $7, $1, 13f\n\t" \
+        "lui $1, 0x8000\n\t" \
+        "bne $2, $1, 13f\n\t" \
+        "nop\n\t" \
+        "break 0, 6\n\t" \
+        "13:\n\t" \
+        "mflo $2\n\t" \
+        "mflo $2\n\t" \
+        "bne $0, $2, 14f\n\t" \
+        "nop\n\t" \
+        "sw $5, 0x334(%2)\n\t" \
+        "b 16f\n\t" \
+        "14:\n\t" \
+        "lui $7, 0x1000\n\t" \
+        "ori $7, $7, 0xD000\n\t" \
+        "15:\n\t" \
+        "lw $3, 0x0($7)\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "nop\n\t" \
+        "andi $3, $3, 0x100\n\t" \
+        "bne $0, $3, 15b\n\t" \
+        "lq $3, 0x1F0(%2)\n\t" \
+        "sq $3, 0x0($5)\n\t" \
+        "ori $2, $2, 0x8000\n\t" \
+        "sw $2, 0x0($5)\n\t" \
+        "16:\n\t" \
+        "lq $18, 0x3D0(%2)\n\t" \
+        "lq $17, 0x3E0(%2)\n\t" \
+        "lq $16, 0x3F0(%2)\n\t" \
+        ".set at\n\t" \
+        ".set reorder\n\t" \
+        : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf) \
+        : "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+
 #endif

@@ -197,7 +197,6 @@ func_002F9080 sdk,syscall
 func_002FABD8 cop0,sdk
 func_002FAC84 convention lone jr $ra (4 bytes): its delay slot is the first instruction of func_002FAC88; not referenced
 op_md_one8 cop2,mmi,sdk
-op_md_one8_fog cop2,mmi,sdk
 op_rot_m_z cop2,mmi,sdk
 op_rt_m_yxz cop2,mmi
 opp_anmm_v cop2,mmi
