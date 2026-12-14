@@ -407,8 +407,8 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     {
@@ -462,8 +462,8 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0xC0;
@@ -536,8 +536,8 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     if (param->model == 0xFFFF) {
         return;
     }
-    PPP_MUL_COL(draw.col, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
-    if (draw.col[3] == 0) {
+    PPP_MUL_COL(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     {

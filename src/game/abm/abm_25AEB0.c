@@ -1,6 +1,7 @@
 /* tu_283 0x25aeb0-0x260a70: low; unk_25AEB0 (config/tu_map.tsv) */
 #define func_0025B558 _hdr_func_0025B558
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/w8.h"
 #include "ffx/q6.h"
@@ -893,38 +894,12 @@ extern u8 D_0033CA20[];
 extern u8 D_00355630[];
 void func_002DD128(void *);
 void func_002DCE38(void *, void *, void *);
-struct OpMdDrawReq;
-int op1_md_draw(int a, struct OpMdDrawReq *req);
-
-typedef struct {
-    u32 f00;
-    u32 f04;
-    s16 f08;
-    u8 f0A;
-    u8 pad0B;
-    u32 f0C;
-    u64 f10;
-    u32 f18;
-    u32 f1C;
-    void *f20;
-    u32 f24;
-    u32 f28;
-    void *f2C;
-    u32 pad30;
-    u32 pad34;
-    u32 f38;
-    u32 f3C;
-    u32 f40;
-    void *f44;
-    u32 pad48[10];
-} Op1MdDrawParam;
-
 void func_0025CB68(void)
 {
     float modelMatrix[16] __attribute__((aligned(16)));
     float viewMatrix[16] __attribute__((aligned(16)));
     float placementMatrix[16] __attribute__((aligned(16)));
-    Op1MdDrawParam param;
+    OpMdDrawReq param;
     u8 *base = (u8 *)lpamng;
     u8 *mdl = D_00338260;
     register float *view __asm__("$11");
@@ -932,25 +907,25 @@ void func_0025CB68(void)
     u8 *mat;
     float s;
 
-    param.f00 = 4;
-    param.f18 = D_00327800[((GlobalWork *)base)->currentPlayer];
-    ((u8 *)&param.f18)[3] = *(u8 *)(base + 0x11575) >> 1;
-    param.f08 = 0x48;
-    param.f04 = 0x01F00000;
+    param.flags = 4;
+    param.color.packed = D_00327800[((GlobalWork *)base)->currentPlayer];
+    param.color.channel[3] = *(u8 *)(base + 0x11575) >> 1;
+    param.drawId = 0x48;
+    param.x04 = 0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
-    param.f1C = 0;
-    param.f0A = 0;
-    param.f3C = 0;
-    param.f38 = 0;
-    param.f0C = 0;
-    param.f10 = 0;
-    param.f40 = 0;
-    param.f20 = view;
-    param.f44 = placement;
-    param.f2C = 0;
-    param.f28 = 0;
-    param.f24 = 0;
+    param.x1C = 0;
+    param.x0A = 0;
+    param.x3C = 0;
+    param.points = 0;
+    param.x0C.word = 0;
+    param.uv.packed = 0;
+    param.x40 = 0;
+    param.matrix = view;
+    param.x44 = placement;
+    param.localMatrix = 0;
+    param.lightPositions = 0;
+    param.lightColors = 0;
     MMI_SQ_ZERO(0x0, placement);
     MMI_SQ_ZERO(0x10, placement);
     MMI_SQ_ZERO(0x20, placement);
@@ -999,7 +974,7 @@ void func_0025CB68(void)
     VU0_SQC2(25, 0x10, view);
     VU0_SQC2(26, 0x20, view);
     VU0_SQC2(27, 0x30, view);
-    op1_md_draw((int)mdl, (struct OpMdDrawReq *)&param);
+    op1_md_draw((int)mdl, &param);
 }
 
 /* draw parameter block of func_002CD590 (same layout as Draw256A90 in abmap_256098.c) */
@@ -1190,14 +1165,14 @@ void func_0025D050(void)
     float modelMatrix[16] __attribute__((aligned(16)));
     float viewMatrix[16] __attribute__((aligned(16)));
     float placementMatrix[16] __attribute__((aligned(16)));
-    Op1MdDrawParam param;
+    OpMdDrawReq param;
     int alpha;
     int ang;
     u8 *tbl;
     int alpha8;
     float *view;
     int matoff;
-    Op1MdDrawParam *pp;
+    OpMdDrawReq *pp;
     u_long128 bright;
     u8 *base = (u8 *)lpamng;
     u8 *hi = base + 0x10000;
@@ -1220,21 +1195,21 @@ void func_0025D050(void)
     }
     alpha8 = (alpha << 8) & 0xFFFF;
     ang = lpamng->frameCounter << 11;
-    param.f04 = 0x01F00000;
+    param.x04 = 0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
-    param.f1C = 0;
-    param.f0A = 0;
-    param.f3C = 0;
-    param.f38 = 0;
-    param.f0C = 0;
-    param.f10 = 0;
-    param.f40 = 0;
-    param.f20 = view;
-    param.f44 = placement;
-    param.f28 = 0;
-    param.f24 = 0;
-    param.f2C = modelMatrix;
+    param.x1C = 0;
+    param.x0A = 0;
+    param.x3C = 0;
+    param.points = 0;
+    param.x0C.word = 0;
+    param.uv.packed = 0;
+    param.x40 = 0;
+    param.matrix = view;
+    param.x44 = placement;
+    param.lightPositions = 0;
+    param.lightColors = 0;
+    param.localMatrix = modelMatrix;
     MMI_SQ_ZERO(0x0, placement);
     MMI_SQ_ZERO(0x10, placement);
     MMI_SQ_ZERO(0x20, placement);
@@ -1243,10 +1218,10 @@ void func_0025D050(void)
     {
         u8 *b = (u8 *)lpamng;
         float f = *(float *)(b + 0x11550);
-        param.f28 = (u32)(b + 0x114D0);
+        param.lightPositions = (Vec4 *)(b + 0x114D0);
         r2 = f * f;
         rinv = 65536.0f / f;
-        param.f24 = (u32)(b + 0x11510);
+        param.lightColors = (Vec4 *)(b + 0x11510);
     }
     n--;
     if (n != -1) {
@@ -1280,7 +1255,7 @@ void func_0025D050(void)
                     int q;
                     float l;
 
-                    param.f00 = 0x44;
+                    param.flags = 0x44;
                     VU0_ABM_SQRT(q, bits);
                     l = *(float *)&q;
                     l *= rinv;
@@ -1298,29 +1273,29 @@ void func_0025D050(void)
 
                         d = k10000 - d;
                         e = (k60 * d) >> 16;
-                        param.f08 = 0x48;
-                        param.f18 = 0x80808080;
+                        param.drawId = 0x48;
+                        param.color.packed = 0x80808080;
                         d = e & 0xFF;
                         placementMatrix[14] = 16896.0f;
-                        ((u8 *)&param)[0x4D] = d;
-                        ((u8 *)&param.f18)[3] = (u32)d >> 1;
+                        param.lightLevel = d;
+                        param.color.channel[3] = (u32)d >> 1;
                     }
-                    ((u8 *)&param)[0x4C] = 0;
+                    param.baseLevel = 0;
                     {
                         u8 *mat = (u8 *)lpamng + matoff;
                         VU0_ABM_MUL_MATRIX(view, mat, modelMatrix);
                     }
                     pp = &param;
                     {
-                        register Op1MdDrawParam *arg __asm__("$5") = pp; /* DEBT(REG) */
+                        register OpMdDrawReq *arg __asm__("$5") = pp; /* DEBT(REG): keep the request in a1 while preparing the model argument */
 
                         /* DEBT(ORDER): no instruction (arg = arg); makes the scheduler load the argument before
                          * the model address, as in the original */
                         __asm__("" : "=r"(arg) : "0"(arg));
-                        op1_md_draw((int)D_003395E0, (struct OpMdDrawReq *)arg);
+                        op1_md_draw((int)D_003395E0, arg);
                     }
                 } else {
-                    ((u8 *)&param)[0x4D] = 0;
+                    param.lightLevel = 0;
                 }
             skip:
                 if (alpha != 0 && obj->offsets[0].x != 0x1000) {
@@ -1348,7 +1323,7 @@ void func_0025D050(void)
                         MMI_OP3("pextlw", bright, v, v);
                     }
                     n1 = n - 1;
-                    param.f08 = alpha8 | 0x64;
+                    param.drawId = alpha8 | 0x64;
                     fc = 0.0008f;
                     fa = 28928.0f;
                     fb = 12544.0f;
@@ -1362,13 +1337,13 @@ void func_0025D050(void)
                         if (mask & 1) {
                             u32 c;
                             MMI_ABM_COLOR_SCALE(c, pb, bright);
-                            param.f18 = c;
-                            ((u8 *)&param.f18)[3] = k80;
-                            param.f00 = k2c;
+                            param.color.packed = c;
+                            param.color.channel[3] = k80;
+                            param.flags = k2c;
                             placementMatrix[14] = fa;
                         } else {
-                            param.f00 = k24;
-                            param.f18 = *pd;
+                            param.flags = k24;
+                            param.color.packed = *pd;
                             placementMatrix[14] = fb;
                         }
                         s = obj->scale;
@@ -1392,7 +1367,7 @@ void func_0025D050(void)
                             u8 *mat = (u8 *)lpamng + matoff;
                             VU0_ABM_MUL_MATRIX(view, mat, modelMatrix);
                         }
-                        op1_md_draw((int)D_0033A3F0, (struct OpMdDrawReq *)&param);
+                        op1_md_draw((int)D_0033A3F0, &param);
                     }
                     goto adv;
                 }
@@ -2464,31 +2439,31 @@ void func_0025F770(void)
     float modelMatrix[16] __attribute__((aligned(16)));
     float viewMatrix[16] __attribute__((aligned(16)));
     float placementMatrix[16] __attribute__((aligned(16)));
-    Op1MdDrawParam param;
+    OpMdDrawReq param;
     float *view;
     register float *placement __asm__("$6");
     int flags;
     GlobalWork **manager = &lpamng;
     s32 *save = MsGetSaveMenu();
 
-    param.f00 = 0x34;
+    param.flags = 0x34;
     flags = 0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
-    param.f18 = 0x40808080;
-    param.f04 = flags;
-    param.f44 = placement;
-    param.f1C = 0;
-    param.f0A = 0;
-    param.f3C = 0;
-    param.f38 = 0;
-    param.f0C = 0;
-    param.f10 = 0;
-    param.f40 = 0;
-    param.f20 = view;
-    param.f28 = 0;
-    param.f24 = 0;
-    param.f2C = modelMatrix;
+    param.color.packed = 0x40808080;
+    param.x04 = flags;
+    param.x44 = placement;
+    param.x1C = 0;
+    param.x0A = 0;
+    param.x3C = 0;
+    param.points = 0;
+    param.x0C.word = 0;
+    param.uv.packed = 0;
+    param.x40 = 0;
+    param.matrix = view;
+    param.lightPositions = 0;
+    param.lightColors = 0;
+    param.localMatrix = modelMatrix;
     MMI_SQ_ZERO(0x0, placement);
     MMI_SQ_ZERO(0x10, placement);
     MMI_SQ_ZERO(0x20, placement);
@@ -2498,11 +2473,11 @@ void func_0025F770(void)
     func_002DD128(modelMatrix);
     func_002DCE38(view, (u8 *)(*manager) + 0x113D0, modelMatrix);
     if (((*save >> 14) & 3) != 2) {
-        param.f08 = 0x44;
-        op1_md_draw((int)D_0033CA20, (struct OpMdDrawReq *)&param);
+        param.drawId = 0x44;
+        op1_md_draw((int)D_0033CA20, &param);
     } else {
-        param.f08 = 0x48;
-        op1_md_draw((int)D_00355630, (struct OpMdDrawReq *)&param);
+        param.drawId = 0x48;
+        op1_md_draw((int)D_00355630, &param);
     }
 }
 
@@ -2529,7 +2504,7 @@ void func_0025F898(void)
     float modelMatrix[16] __attribute__((aligned(16)));
     float viewMatrix[16] __attribute__((aligned(16)));
     float placementMatrix[16] __attribute__((aligned(16)));
-    Op1MdDrawParam param;
+    OpMdDrawReq param;
     u8 pad[0x80];
     u8 *w;
     u8 *base;
@@ -2559,24 +2534,24 @@ void func_0025F898(void)
         key = ((S6Pt50 *)(record + offsetof(GlobalWork, points)))->h44;
     }
     flags = 0x01F00000;
-    param.f04 = flags;
-    param.f1C = 0;
+    param.x04 = flags;
+    param.x1C = 0;
     ang0 = (*(u16 *)(base + 0x1164C) << 11) & 0xFFFF;
     e = lpamng->points;
-    param.f3C = 0;
+    param.x3C = 0;
     view = viewMatrix;
-    param.f08 = 0x48;
+    param.drawId = 0x48;
     placement = placementMatrix;
-    param.f0A = 0;
-    param.f38 = 0;
-    param.f0C = 0;
-    param.f10 = 0;
-    param.f40 = 0;
-    param.f20 = view;
-    param.f44 = placement;
-    param.f2C = 0;
-    param.f28 = 0;
-    param.f24 = 0;
+    param.x0A = 0;
+    param.points = 0;
+    param.x0C.word = 0;
+    param.uv.packed = 0;
+    param.x40 = 0;
+    param.matrix = view;
+    param.x44 = placement;
+    param.localMatrix = 0;
+    param.lightPositions = 0;
+    param.lightColors = 0;
     MMI_SQ_ZERO(0x0, placement);
     MMI_SQ_ZERO(0x10, placement);
     MMI_SQ_ZERO(0x20, placement);
@@ -2603,7 +2578,7 @@ void func_0025F898(void)
         vp = x;
         z = *(volatile float *)&modelMatrix[14]; /* DEBT(FAKE): the original reloads the zero it just stored */
         hi16 = 0x10000;
-        param.f00 = c;
+        param.flags = c;
         ang = ang0;
         modelMatrix[15] = 1.0f;
         MIPS_ADDIU_LO(tblp, thi, D_003278F0);
@@ -2623,12 +2598,12 @@ void func_0025F898(void)
                     continue;
                 }
             }
-            param.f18 = *tblp;
+            param.color.packed = *tblp;
             a = (int)((eff_sin_t[(ang >> 4) & 0xFFF] + 1.0f) * 16.0f) + 0x60;
-            ((u8 *)&param.f18)[3] = a;
+            param.color.channel[3] = a;
             f = *(float *)((u8 *)lpamng + hi16 + 0x15A4);
             if (f < 1.0f) {
-                ((u8 *)&param.f18)[3] = (int)((float)(a & 0xFF) * f);
+                param.color.channel[3] = (int)((float)(a & 0xFF) * f);
             }
             s = e->f3C * 0.00125f;
             mat = lpamng->m113D0;
@@ -2662,7 +2637,7 @@ void func_0025F898(void)
             VU0_SQC2(25, 0x10, view);
             VU0_SQC2(26, 0x20, view);
             VU0_SQC2(27, 0x30, view);
-            op1_md_draw((int)D_003389D0, (struct OpMdDrawReq *)&param);
+            op1_md_draw((int)D_003389D0, &param);
         }
     }
     func_00256650(0x3F80000080FFFFFF, 1);

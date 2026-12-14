@@ -756,8 +756,8 @@ void func_00272A28(char *base, void *k, T6_PrEnt *ctx)
             }
         }
     }
-    MUL_COL_272A28(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_272A28(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl2 = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
@@ -1166,8 +1166,8 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
         ofs[0] = (float)((double)ofs[0] - func_002E8D40((double)ofs[0], (double)stepx));
         ofs[2] = (float)((double)ofs[2] - func_002E8D40((double)ofs[2], (double)stepz));
     }
-    MMI_MUL_COLOR(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 4;
@@ -1465,8 +1465,8 @@ void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
     draw = (OpMdDrawReq *)func_00198860(w->p00);
-    MMI_MUL_COLOR(draw->col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw->col[3] == 0) {
+    MMI_MUL_COLOR(draw->color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw->color.channel[3] == 0) {
         return;
     }
     draw->x04 = D_00303550;
@@ -1985,8 +1985,8 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
         scale[3] = one;
     }
     func_002DD128(matA);
-    MUL_COL_275500(draw.col, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_275500(draw.color.channel, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;

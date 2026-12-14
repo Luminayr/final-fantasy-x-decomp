@@ -2224,9 +2224,9 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     u8 *mdl;
 
     (void)arg8;
-    KE_MUL_COL(draw.col, col_src, (u8 *)ppvMng + 0x70);
+    KE_MUL_COL(draw.color.channel, col_src, (u8 *)ppvMng + 0x70);
     {
-        register int alpha __asm__("$3") = draw.col[3];
+        register int alpha __asm__("$3") = draw.color.channel[3]; /* DEBT(REG): test the unpacked alpha in v1 before loading the model */
         if (alpha == 0) {
             return;
         }

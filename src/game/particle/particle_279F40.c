@@ -153,8 +153,8 @@ void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
     if (*w == 0) {
         func_0027A078(k, (Wkb0b1b2b3 *)w);
     }
-    MUL_COL_27A178(draw.col, SLOT_WORK(u8, base, ctx, 3), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_27A178(draw.color.channel, SLOT_WORK(u8, base, ctx, 3), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     mdl = *(u8 **)(*(u8 **)((u8 *)D_006A3924 + 0x20) + (*(u32 *)((u8 *)k + 4) << 5) + 0x1C);

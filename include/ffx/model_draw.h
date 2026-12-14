@@ -18,7 +18,10 @@ typedef struct OpMdDrawReq {
         u64 packed;
         struct { s32 u, v; } offset; /* 16.16 texture coordinates */
     } uv;
-    u8 col[4];
+    union {
+        u32 packed;
+        u8 channel[4];
+    } color;
     u32 x1C;
     void *matrix;
     Vec4 *lightColors;

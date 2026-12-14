@@ -83,8 +83,8 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_27BCB8(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;
@@ -195,8 +195,8 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_27BCB8(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_27BCB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     func_002DD128(mat2);

@@ -83,8 +83,8 @@ void func_00278CB8(char *base, R6Src *k, T6_PrEnt *ctx)
         w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    MUL_COL_278CB8(draw.col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_278CB8(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 0;
@@ -442,8 +442,8 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
             }
         }
     }
-    MUL_COL_278CB8(draw.col, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
-    if (draw.col[3] == 0) {
+    MUL_COL_278CB8(draw.color.channel, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    if (draw.color.channel[3] == 0) {
         return;
     }
     if (k->billboard != 0) {
