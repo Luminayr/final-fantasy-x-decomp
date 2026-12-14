@@ -1,75 +1,15 @@
-/* WIP for PAL overlay 09194 at 0x01B0AE80. */
-#include "common.h"
+#include "../../trail_effect.h"
 
-typedef struct NodeA770 NodeA770;
-
-typedef struct {
-    u8 pad00[0x1C];
-    void (*fn1C)(void *);
-} VtblA770;
-
-typedef struct {
-    u8 pad00[0x58];
-    void *p58;
-} ChrA770;
-
-struct NodeA770 {
-    VtblA770 *vtbl;
-    NodeA770 *prev;
-    NodeA770 *next;
-    NodeA770 *tail;
-    NodeA770 *head;
-    NodeA770 *parent;
-    u16 nchild;
-    u8 b1A;
-    u8 b1B;
-    u8 pad1C[0x14];
-    float f30[10][4]; /* 0x30..0xCF */
-    float fD0[4];     /* 0xD0 */
-    u8 *pE0;          /* 0xE0 */
-    u8 *pE4;          /* 0xE4 */
-    float fE8;        /* 0xE8 */
-    float fEC;        /* 0xEC */
-    u16 hF0;          /* 0xF0 */
-    u16 hF2;          /* 0xF2 */
-    ChrA770 *pF4;     /* 0xF4 */
-    u32 wF8;          /* 0xF8 */
-    s32 wFC;          /* 0xFC */
-    void *p100;       /* 0x100 */
-};
-
-typedef struct {
-    NodeA770 *node;
-    u8 flag4;
-    u8 stamp5;
-} CtxA770;
-
+/* The stack slot is reused for transform visits, matrix lookup and ring queries. */
 typedef union {
+    P6Iter visit;
     struct {
-        void *p0;
-        u8 b4;
-        u8 b5;
-    } a;
-    struct {
-        void *p0;
-        void *p4;
-    } b;
-    struct {
-        void *p0;
-        u16 cnt[2];
-        float (*ptr[2])[4];
-    } c;
-} Msg120;
+        TrailCharacter *character;
+        float *matrix;
+    } lookup;
+    TrailQuery query;
+} TrailMessage;
 
-typedef struct {
-    void *p0;
-    u16 h4;
-    u16 pad6;
-    void *p8;
-    void *pC;
-} Msg130;
-
-extern u8 D_01B00000[];
 extern s32 D_01B00040;
 extern float D_01B00688;
 
@@ -83,281 +23,305 @@ extern void func_002DD038(void *, void *, void *);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD0B0(void *, void *);
 extern s32 func_01B0A998(void *, void *, void *, void *, s32);
-extern void func_01B0B430(void *);
-extern void func_01B0B508(void *);
+extern void func_01B0B430(TrailReservation *);
+extern void func_01B0B508(TrailQuery *);
 extern void func_01B0C730(void *);
-extern void func_01B127C8(void *);
+extern void func_01B127C8(P6Iter *);
 
 typedef struct {
     u8 pad00[0x40];
-    float mat40[16];
-    float mat80[16];
-    float vecC0[4];
+    float inverse[16];
+    float transform[16];
+    float point[4];
     float vecD0[4];
     float vecE0[4];
     float vecF0[4];
-    float vec100[4];
+    float delta[4];
     u8 pad110[0x10];
-    Msg120 m120;
-    Msg130 m130;
-    u8 pad140[0x10];
-} TrailFrame;
-static __inline__ TrailFrame *trail_frame(TrailFrame *frame)
+    TrailMessage message;
+    TrailReservation reservation;
+    u8 pad144[0xC];
+} TrailUpdateFrame;
+
+static inline TrailUpdateFrame *trail_frame(TrailUpdateFrame *frame)
 {
-    register TrailFrame *ptr __asm__("$29") = frame;
+    /* DEBT(REG): Use sp as the base for the fixed stack slots passed to the helpers. */
+    register TrailUpdateFrame *ptr __asm__("$29") = frame;
+    /* DEBT(FAKE): Use the current stack pointer for this fixed layout at each call site. */
     __asm__("" : "+r"(ptr));
     return ptr;
 }
 
-void func_01B0AE80(CtxA770 *s1)
+/* A value of 1 keeps a live sample opaque. Values at or below 0.98 fade. */
+static inline void fadeTrail(TrailQuery *query)
 {
-    TrailFrame frame;
-    NodeA770 *s2 = s1->node;
-
-    if (s2->b1A == s1->stamp5) {
-        s1->flag4 = 0;
-    } else {
-        NodeA770 *s0 = s2->head;
-        while (s0 != s2) {
-            s1->node = s0;
-            s0 = s0->next;
-            s1->node->vtbl->fn1C(s1);
+    s32 span, j;
+    for (span = 0; span < 2; span++) {
+        for (j = 0; j < query->count[span]; j++) {
+            P6Vec *point = (P6Vec *)((u32)j * sizeof(P6Vec) + (u32)query->points[span]);
+            if (point->w <= 0.98f) {
+                float opacity = point->w - 0.03f;
+                point->w = opacity;
+                if (opacity < 0.0f) {
+                    point->w = 0.0f;
+                }
+            }
         }
-        s1->node = s2;
-        s2->b1A = s1->stamp5;
-        s1->flag4 = 1;
+    }
+}
+
+void func_01B0AE80(P6Iter *visit)
+{
+    TrailUpdateFrame frame;
+    P6Node *node = visit->cur;
+
+    if (node->mark == visit->mark) {
+        visit->done = 0;
+    } else {
+        P6Node *child = node->last;
+        while (child != node) {
+            visit->cur = child;
+            child = child->prev;
+            visit->cur->vt->fn[7](visit);
+        }
+        visit->cur = node;
+        node->mark = visit->mark;
+        visit->done = 1;
     }
 
     {
-        TrailFrame *tf = trail_frame(&frame);
-        if (s1->flag4 & 1) {
-            NodeA770 *s0 = s1->node;
+        TrailUpdateFrame *tf = trail_frame(&frame);
+        if (visit->done & 1) {
+            TrailAttachment *trail = (TrailAttachment *)visit->cur;
             s32 hitFlag;
             {
-                Msg120 *msg = &tf->m120;
-                frame.m120.a.p0 = s0->pE0;
-                frame.m120.a.b5 = s1->stamp5;
-                func_01B127C8(msg);
+                TrailMessage *msg = &tf->message;
+                frame.message.visit.cur = &trail->root->node;
+                frame.message.visit.mark = visit->mark;
+                func_01B127C8(&msg->visit);
             }
 
             {
-                u8 stamp = s1->stamp5;
-                Msg120 *msg = &trail_frame(&frame)->m120;
-                void *node;
-                __asm__("" : "+r"(s0) : "r"(msg));
-                node = s0->pE4;
-                frame.m120.a.b5 = stamp;
-                frame.m120.a.p0 = node;
-                func_01B127C8(msg);
-            }
-
-        if (D_01B00040 == 0) {
-            if (s0->hF2 != 0) {
-                frame.m130.p0 = s0;
-                frame.m130.h4 = 1;
-                hitFlag = 0;
-                s0->wFC = 0;
-
-                {
-                    register float height __asm__("$f0");
-                    switch (s0->wF8) {
-                    case 0x1089:
-                        hitFlag = 1;
-                    case 0x1071:
-                    case 0x1088:
-                    case 0x108C: {
-                        float f;
-                        float *mat;
-                        float *dst;
-                        height = s0->fE8;
-                        dst = frame.vecC0;
-                        {
-                            float c30 = 30.0f;
-                            float *a2p;
-                            register u8 *a1p __asm__("$5");
-                            float f20;
-                            a2p = frame.vec100;
-                            a1p = s0->pE0;
-                            height = height * c30;
-                            f20 = 1.0f;
-                            {
-                                register float c10 __asm__("$f1") = 10.0f;
-                                a1p += 0xA0;
-                                frame.vec100[2] = 0.0f;
-                                __asm__ volatile("" : : "r"(a1p), "f"(c10) : "memory");
-                                frame.vec100[1] = height;
-                                frame.vec100[0] = c10;
-                                __asm__ volatile("" : : : "memory");
-                            }
-                            frame.vec100[3] = f20;
-                            func_002DCE08(dst, a1p, a2p);
-                        }
-
-                        {
-                            void *p0 = s0->pF4;
-                            Msg120 *msg;
-                            mat = frame.mat80;
-                            msg = &frame.m120;
-                            frame.m120.b.p0 = p0;
-                            msg->b.p4 = mat;
-                            func_01B0C730(msg);
-                        }
-                        frame.vec100[0] = 1.0f / func_00110AF0(s0->pF4->p58);
-                        {
-                            float *dest;
-                            float c100;
-                            float v100_0;
-                            register float *a1m __asm__("$5");
-                            f = func_001107C0(s0->pF4->p58);
-                            c100 = 100.0f;
-                            dest = frame.mat40;
-                            v100_0 = frame.vec100[0];
-                            a1m = mat;
-                            __asm__ volatile("" : : "f"(v100_0), "r"(a1m));
-                            f *= c100;
-                            frame.vec100[0] = v100_0 * f;
-                            func_002DCF48(dest, a1m);
-                        }
-                        func_002DCE08(trail_frame(&frame)->vecD0, trail_frame(&frame)->mat40,
-                                      trail_frame(&frame)->vecC0);
-                        {
-                            float *dst = frame.vecD0;
-                            float scale = frame.vec100[0];
-                            func_002DD068(dst, dst, scale);
-                        }
-                        {
-                            u8 *pos = (u8 *)(s0->pE4);
-                            register u8 *dest __asm__("$4") = (u8 *)(trail_frame(&frame)->vecE0);
-                            u8 *matr;
-                            __asm__ volatile("" : : "r"(pos), "r"(dest));
-                            frame.vecD0[3] = 1.0f;
-                            matr = (u8 *)(trail_frame(&frame)->mat40);
-                            __asm__("" : "+r"(pos) : "r"(matr));
-                            func_002DCE08(dest, matr, pos + 0xd0);
-                        }
-                        {
-                            float *dst = frame.vecE0;
-                            float scale = frame.vec100[0];
-                            func_002DD068(dst, dst, scale);
-                        }
-                        frame.vecD0[3] = 1.0f;
-
-                        func_002DD038(trail_frame(&frame)->vecF0, trail_frame(&frame)->vecD0,
-                                      trail_frame(&frame)->vecE0);
-                        {
-                            float *dst = frame.vecF0;
-                            float scale = 2.0f;
-                            func_002DD068(dst, dst, scale);
-                        }
-                        func_002DD020(trail_frame(&frame)->vecD0, trail_frame(&frame)->vecE0,
-                                      trail_frame(&frame)->vecF0);
-
-                        {
-                            void *arg0 = s0->p100;
-                            s32 arg4;
-                            arg4 = hitFlag;
-                            __asm__ volatile("" : : "r"(arg4));
-                            s0->wFC = func_01B0A998(arg0, trail_frame(&frame)->vecF0,
-                                                    trail_frame(&frame)->vecE0, trail_frame(&frame)->vecD0,
-                                                    arg4);
-                        }
-                        if (s0->wFC != 0) {
-                            frame.vecD0[3] = 1.0f;
-                            func_002DCE08(trail_frame(&frame)->vecC0, mat, trail_frame(&frame)->vecD0);
-                            frame.vecC0[3] = 0.98f;
-                        } else {
-                            frame.vecD0[3] = 1.0f;
-                            func_002DCE08(trail_frame(&frame)->vecC0, mat, trail_frame(&frame)->vecD0);
-                            {
-                                u8 *dest = (u8 *)(trail_frame(&frame)->vec100);
-                                u8 *matr = (u8 *)(trail_frame(&frame)->vecC0);
-                                u8 *pos = (u8 *)(s0->pE4);
-                                __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
-                                func_002DD038(dest, matr, pos + 0xd0);
-                            }
-                            {
-                                u8 *dest = (u8 *)(trail_frame(&frame)->vecC0);
-                                u8 *matr = (u8 *)(s0->pE4);
-                                u8 *pos = (u8 *)(trail_frame(&frame)->vec100);
-                                __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
-                                func_002DD020(dest, matr + 0xd0, pos);
-                            }
-                            frame.vecC0[3] = 1.0f;
-                        }
-                        break;
-                    }
-                    default: {
-                        float *dst = frame.vecC0;
-                        float c30 = 30.0f;
-                        register float c10 __asm__("$f2") = 10.0f;
-                        height = s0->fE8;
-                        frame.vecC0[1] = height * c30;
-                        frame.vecC0[0] = c10;
-                        frame.vecC0[3] = 1.0f;
-                        frame.vecC0[2] = 0.0f;
-                        func_002DCE08(dst, s0->pE0 + 0xA0, dst);
-                        frame.vecC0[1] = D_01B00688;
-                        frame.vecC0[3] = 0.98f;
-                        s0->wFC = 1;
-                        break;
-                    }
-                    }
-                }
-                func_01B0B430(&trail_frame(&frame)->m130);
-                func_002DD0B0(frame.m130.pC, trail_frame(&frame)->vecC0);
-                {
-                    u8 *dest = (u8 *)(trail_frame(&frame)->vec100);
-                    u8 *matr = (u8 *)(trail_frame(&frame)->vecC0);
-                    u8 *pos = (u8 *)(s0->pE4);
-                    __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
-                    func_002DD038(dest, matr, pos + 0xd0);
-                }
-                func_002DCEC8(s0->fD0, trail_frame(&frame)->vec100);
-                s0->fD0[3] = 1.0f;
-
-                if (s0->hF0 < 10) {
-                    if ((float)s0->hF0 * 0.1f <= s0->fE8) {
-                        if (s0->wFC != 0) {
-                            frame.vecC0[3] = 1.0f;
-                        } else {
-                            frame.vecC0[3] = 0.0f;
-                        }
-                        {
-                            u32 off = (u32)s0->hF0 << 4;
-                            float *src = trail_frame(&frame)->vecC0;
-                            __asm__ volatile("" : : "r"(off), "r"(src));
-                            func_002DD0B0((u8 *)s0 + (off + 0x30), src);
-                        }
-                        s0->hF0++;
-                    }
-                }
+                u8 stamp = visit->mark;
+                TrailMessage *msg = &trail_frame(&frame)->message;
+                P6Node *node;
+                /* DEBT(ORDER): Prepare the visit message before reloading the tip. */
+                __asm__("" : "+r"(trail) : "r"(msg));
+                node = &trail->tip->node;
+                frame.message.visit.mark = stamp;
+                frame.message.visit.cur = node;
+                func_01B127C8(&msg->visit);
             }
 
             if (D_01B00040 == 0) {
-                frame.m120.c.p0 = s0;
-                func_01B0B508(&trail_frame(&frame)->m120);
-                {
-                    s32 i, j;
-                    for (i = 0; i < 2; i++) {
-                        for (j = 0; j < frame.m120.c.cnt[i]; j++) {
-                            float *v = (float *)((j << 4) + (u32)frame.m120.c.ptr[i]);
-                            if (v[3] <= 0.98f) {
-                                float t = v[3] - 0.03f;
-                                v[3] = t;
-                                if (t < 0.0f) {
-                                    v[3] = 0.0f;
+                if (trail->recording != 0) {
+                    frame.reservation.ring = &trail->ring;
+                    frame.reservation.requested = 1;
+                    hitFlag = 0;
+                    trail->hit = 0;
+
+                    {
+                        /* DEBT(REG): Keep the height calculation in f0 through the mode switch. */
+                        register float height __asm__("$f0");
+                        switch (trail->mode) {
+                        case 0x1089:
+                            hitFlag = 1;
+                        case 0x1071:
+                        case 0x1088:
+                        case 0x108C: {
+                            float f;
+                            float *mat;
+                            float *dst;
+                            height = trail->elapsedSquared;
+                            dst = frame.point;
+                            {
+                                float c30 = 30.0f;
+                                float *a2p;
+                                /* DEBT(REG): Use a1 for the world transform passed to the vector helper. */
+                                register void *a1p __asm__("$5");
+                                float f20;
+                                a2p = frame.delta;
+                                a1p = trail->root;
+                                height = height * c30;
+                                f20 = 1.0f;
+                                {
+                                    /* DEBT(REG): Hold the local X offset in f1 while multiplying the height. */
+                                    register float c10 __asm__("$f1") = 10.0f;
+                                    a1p = ((TrailTransform *)a1p)->world;
+                                    frame.delta[2] = 0.0f;
+                                    /* DEBT(ORDER): Store Z before Y and X as the transform argument becomes live. */
+                                    __asm__ volatile("" : : "r"(a1p), "f"(c10) : "memory");
+                                    frame.delta[1] = height;
+                                    frame.delta[0] = c10;
+                                    /* DEBT(ORDER): Finish the XYZ stores before writing the homogeneous coordinate. */
+                                    __asm__ volatile("" : : : "memory");
                                 }
+                                frame.delta[3] = f20;
+                                func_002DCE08(dst, a1p, a2p);
                             }
+
+                            {
+                                TrailCharacter *p0 = trail->character;
+                                TrailMessage *msg;
+                                mat = frame.transform;
+                                msg = &frame.message;
+                                frame.message.lookup.character = p0;
+                                msg->lookup.matrix = mat;
+                                func_01B0C730(msg);
+                            }
+                            frame.delta[0] = 1.0f / func_00110AF0(trail->character->p58);
+                            {
+                                float *dest;
+                                float c100;
+                                float v100_0;
+                                /* DEBT(REG): Keep the input matrix in a1 through the scale calculation. */
+                                register float *a1m __asm__("$5");
+                                f = func_001107C0(trail->character->p58);
+                                c100 = 100.0f;
+                                dest = frame.inverse;
+                                v100_0 = frame.delta[0];
+                                a1m = mat;
+                                /* DEBT(ORDER): Load the original X value before scaling the character extent. */
+                                __asm__ volatile("" : : "f"(v100_0), "r"(a1m));
+                                f *= c100;
+                                frame.delta[0] = v100_0 * f;
+                                func_002DCF48(dest, a1m);
+                            }
+                            func_002DCE08(trail_frame(&frame)->vecD0, trail_frame(&frame)->inverse,
+                                          trail_frame(&frame)->point);
+                            {
+                                float *dst = frame.vecD0;
+                                float scale = frame.delta[0];
+                                func_002DD068(dst, dst, scale);
+                            }
+                            {
+                                TrailTransform *pos = trail->tip;
+                                /* DEBT(REG): Pass the transformed tip destination in a0 before setting W. */
+                                register u8 *dest __asm__("$4") = (u8 *)(trail_frame(&frame)->vecE0);
+                                u8 *matr;
+                                /* DEBT(ORDER): Load the tip and destination before writing the homogeneous coordinate. */
+                                __asm__ volatile("" : : "r"(pos), "r"(dest));
+                                frame.vecD0[3] = 1.0f;
+                                matr = (u8 *)(trail_frame(&frame)->inverse);
+                                /* DEBT(ORDER): Prepare the matrix before taking the translation row. */
+                                __asm__("" : "+r"(pos) : "r"(matr));
+                                func_002DCE08(dest, matr, pos->world[3]);
+                            }
+                            {
+                                float *dst = frame.vecE0;
+                                float scale = frame.delta[0];
+                                func_002DD068(dst, dst, scale);
+                            }
+                            frame.vecD0[3] = 1.0f;
+
+                            func_002DD038(trail_frame(&frame)->vecF0, trail_frame(&frame)->vecD0,
+                                          trail_frame(&frame)->vecE0);
+                            {
+                                float *dst = frame.vecF0;
+                                float scale = 2.0f;
+                                func_002DD068(dst, dst, scale);
+                            }
+                            func_002DD020(trail_frame(&frame)->vecD0, trail_frame(&frame)->vecE0,
+                                          trail_frame(&frame)->vecF0);
+
+                            {
+                                void *arg0 = trail->collision;
+                                s32 arg4;
+                                arg4 = hitFlag;
+                                /* DEBT(ORDER): Preserve the fifth collision argument while addressing the stack vectors. */
+                                __asm__ volatile("" : : "r"(arg4));
+                                trail->hit = func_01B0A998(arg0, trail_frame(&frame)->vecF0,
+                                                        trail_frame(&frame)->vecE0, trail_frame(&frame)->vecD0,
+                                                        arg4);
+                            }
+                            if (trail->hit != 0) {
+                                frame.vecD0[3] = 1.0f;
+                                func_002DCE08(trail_frame(&frame)->point, mat, trail_frame(&frame)->vecD0);
+                                frame.point[3] = 0.98f;
+                            } else {
+                                frame.vecD0[3] = 1.0f;
+                                func_002DCE08(trail_frame(&frame)->point, mat, trail_frame(&frame)->vecD0);
+                                {
+                                    u8 *dest = (u8 *)(trail_frame(&frame)->delta);
+                                    u8 *matr = (u8 *)(trail_frame(&frame)->point);
+                                    TrailTransform *pos = trail->tip;
+                                    /* DEBT(ORDER): Set both vector arguments before adding the translation offset. */
+                                    __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
+                                    func_002DD038(dest, matr, pos->world[3]);
+                                }
+                                {
+                                    u8 *dest = (u8 *)(trail_frame(&frame)->point);
+                                    TrailTransform *matr = trail->tip;
+                                    u8 *pos = (u8 *)(trail_frame(&frame)->delta);
+                                    /* DEBT(ORDER): Keep the second vector address live before selecting the tip translation. */
+                                    __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
+                                    func_002DD020(dest, matr->world[3], pos);
+                                }
+                                frame.point[3] = 1.0f;
+                            }
+                            break;
+                        }
+                        default: {
+                            float *dst = frame.point;
+                            float c30 = 30.0f;
+                            /* DEBT(REG): Load the default X coordinate in f2 before scaling the height. */
+                            register float c10 __asm__("$f2") = 10.0f;
+                            height = trail->elapsedSquared;
+                            frame.point[1] = height * c30;
+                            frame.point[0] = c10;
+                            frame.point[3] = 1.0f;
+                            frame.point[2] = 0.0f;
+                            func_002DCE08(dst, trail->root->world, dst);
+                            frame.point[1] = D_01B00688;
+                            frame.point[3] = 0.98f;
+                            trail->hit = 1;
+                            break;
+                        }
+                        }
+                    }
+                    func_01B0B430(&trail_frame(&frame)->reservation);
+                    func_002DD0B0(frame.reservation.points[0], trail_frame(&frame)->point);
+                    {
+                        u8 *dest = (u8 *)(trail_frame(&frame)->delta);
+                        u8 *matr = (u8 *)(trail_frame(&frame)->point);
+                        TrailTransform *pos = trail->tip;
+                        /* DEBT(ORDER): Set both vector arguments before adding the translation offset. */
+                        __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
+                        func_002DD038(dest, matr, pos->world[3]);
+                    }
+                    func_002DCEC8(trail->direction, trail_frame(&frame)->delta);
+                    trail->direction[3] = 1.0f;
+
+                    if (trail->sampleCount < 10) {
+                        if ((float)trail->sampleCount * 0.1f <= trail->elapsedSquared) {
+                            if (trail->hit != 0) {
+                                frame.point[3] = 1.0f;
+                            } else {
+                                frame.point[3] = 0.0f;
+                            }
+                            {
+                                u32 off = (u32)trail->sampleCount * sizeof(trail->samples[0]);
+                                float *src = trail_frame(&frame)->point;
+                                /* DEBT(ORDER): Scale the sample index before forming the history destination. */
+                                __asm__ volatile("" : : "r"(off), "r"(src));
+                                func_002DD0B0((u8 *)trail->samples + off, src);
+                            }
+                            trail->sampleCount++;
                         }
                     }
                 }
 
                 if (D_01B00040 == 0) {
-                    s0->fEC += 1.0f / 30.0f;
-                    s0->fE8 = s0->fEC * s0->fEC;
+                    frame.message.query.ring = &trail->ring;
+                    func_01B0B508(&trail_frame(&frame)->message.query);
+                    fadeTrail(&frame.message.query);
+
+                    if (D_01B00040 == 0) {
+                        trail->elapsed += 1.0f / 30.0f;
+                        trail->elapsedSquared = trail->elapsed * trail->elapsed;
+                    }
                 }
             }
-        }
         }
     }
 }

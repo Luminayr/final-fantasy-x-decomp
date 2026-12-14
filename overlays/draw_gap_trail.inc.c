@@ -49,7 +49,7 @@ static inline void section(Vec *delta, Vec *side, const Vec *next, const Vec *pr
         : "=&r"(tmp) : "r"(side), "r"(delta), "r"(prev), "r"(next) : "memory");
 }
 
-void DRAW_GAP_TRAIL(TrailEffect *e)
+void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
 {
     Vec tip, prev, next, delta, side, center, edge, older;
     TrailQuery q;
@@ -81,7 +81,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e)
     register int c0 asm("$4");
     /* DEBT(REG): Retain the next sample address in s5 across vector copies. */
     register Vec *nextPtr asm("$21");
-    trail = e->trail;
+    trail = &e->trail->ring;
     if (trail->count < 2)
         return;
     q.ring = trail;

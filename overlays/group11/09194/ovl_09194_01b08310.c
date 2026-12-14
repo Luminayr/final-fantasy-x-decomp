@@ -1,18 +1,18 @@
 #include "../../trail_ring.h"
 
-void func_01B08310(TrailQuery *a2)
+void func_01B08310(TrailQuery *query)
 {
-    TrailRing *a1 = a2->ring;
-    u8 *buf = a1->buf;
+    TrailRing *ring = query->ring;
+    u8 *buf = ring->buf;
 
-    a2->points[0] = buf + a1->tail * a1->stride;
-    if (a1->max < (u16)(a1->tail + a1->count)) {
-        a2->count[0] = a1->max - a1->tail;
-        a2->count[1] = a1->count - a2->count[0];
-        a2->points[1] = buf;
+    query->points[0] = buf + ring->tail * ring->stride;
+    if (ring->max < (u16)(ring->tail + ring->count)) {
+        query->count[0] = ring->max - ring->tail;
+        query->count[1] = ring->count - query->count[0];
+        query->points[1] = buf;
     } else {
-        a2->count[0] = a1->count;
-        a2->count[1] = 0;
-        a2->points[1] = buf + a1->count * a1->stride;
+        query->count[0] = ring->count;
+        query->count[1] = 0;
+        query->points[1] = buf + ring->count * ring->stride;
     }
 }

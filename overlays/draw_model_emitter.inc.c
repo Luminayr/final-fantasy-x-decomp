@@ -1,55 +1,8 @@
 #include "p6_overlay.h"
-#include "trail_ring.h"
+#include "trail_effect.h"
 #include "vu0.h"
 
 typedef float Matrix[4][4];
-typedef struct {
-    u16 frame, timer;
-} FrameState;
-typedef struct {
-    s16 offset, duration;
-    u32 unused;
-} Frame;
-typedef struct {
-    u8 pad0[6];
-    s16 count;
-    u8 pad8[8];
-    Frame frames[0];
-} Animation;
-typedef struct {
-    u8 pad0[0xA0];
-    Matrix transform;
-    u8 padE0[0x1C];
-    int enabled;
-} Attachment;
-typedef struct {
-    TrailRing ring;
-    u8 pad2C[0xA0 - 0x2C];
-    Matrix transform;
-    u8 padE0[0x1C];
-    int enabled;
-} TrailAttachment;
-typedef struct {
-    u32 flags, unused04, offset08, offset0C;
-    u8 pad10[6];
-    u16 material;
-} Model;
-typedef struct {
-    P6Node node;
-    u32 unused1C;
-    P6Vec positions[64], velocities[64];
-    FrameState animation[64];
-    Attachment *root;
-    TrailAttachment *trail;
-    Attachment *tip;
-    Animation *sprite;
-    Model *model;
-    float opacity;
-    u32 unused938;
-    s8 cooldown;
-    u8 cursor, pad93E[10];
-    int directional;
-} Emitter;
 typedef struct {
     u32 flags, drawContext;
     u16 material, pad0A;
@@ -85,10 +38,10 @@ extern void *D_01B00048;
 extern u32 D_00303550;
 extern void (*ROTATIONS[])(void *, u32 *);
 extern void VISIT_ATTACHMENT(P6Iter *), VISIT_TRAIL(P6Iter *);
-extern void QUERY_TRAIL(TrailQuery *), UPDATE_EMITTER(Emitter *, int);
+extern void QUERY_TRAIL(TrailQuery *), UPDATE_EMITTER(TrailEffect *, int);
 extern u32 func_001ACEA0(void);
 extern float func_001ACED8(void);
-extern void *op1_md_draw(Model *, ModelDraw *);
+extern void *op1_md_draw(TrailModel *, ModelDraw *);
 extern void *func_002CD590(void *, SpriteDraw *);
 
 static inline void visit_attachment(P6Node *node, u8 mark)
@@ -116,7 +69,7 @@ static inline void random_rotation(Matrix m)
 
 static inline void draw_emitter(P6Iter *it)
 {
-    Emitter *e;
+    TrailEffect *e;
     TrailQuery query;
     P6Vec unusedQ[3];
     Matrix world;
@@ -125,30 +78,30 @@ static inline void draw_emitter(P6Iter *it)
     P6Vec unusedT;
     ModelDraw modelDraw;
     TrailAttachment *trail;
-    Animation *animation;
+    TrailAnimation *animation;
     float opacity;
     int i, j, count;
     P6Vec *p, *v;
-    FrameState *state;
+    TrailFrameState *state;
 
-    e = (Emitter *)it->cur;
-    opacity = e->opacity;
+    e = (TrailEffect *)it->cur;
+    opacity = e->stripOpacity;
     visit_attachment((P6Node *)e->root, it->mark);
     visit_trail((P6Node *)e->trail, it->mark);
     visit_attachment((P6Node *)e->tip, it->mark);
-    e = (Emitter *)it->cur;
+    e = (TrailEffect *)it->cur;
     trail = e->trail;
     query.ring = &trail->ring;
     QUERY_TRAIL(&query);
     func_002DD0B0(&position, (P6Vec *)query.points[1] + query.count[1] - 1);
     position.w = 1.0f;
-    func_002DD0B0(&tip, e->tip->transform[3]);
-    func_002DCE38(world, D_01B00A00, e->root->transform);
-    if (trail->enabled) {
-        Model *m;
+    func_002DD0B0(&tip, e->tip->world[3]);
+    func_002DCE38(world, D_01B00A00, trailWorldMatrix(e));
+    if (trail->hit) {
+        TrailModel *m;
         struct { Matrix effect; } matrices;
         random_rotation(matrices.effect);
-        func_002DCE38(matrices.effect, matrices.effect, e->root->transform);
+        func_002DCE38(matrices.effect, matrices.effect, trailWorldMatrix(e));
         func_002DD068(matrices.effect[0], matrices.effect[0], 0.0004f);
         func_002DD068(matrices.effect[1], matrices.effect[1], 0.0004f);
         func_002DD068(matrices.effect[2], matrices.effect[2], 0.0004f);
@@ -180,7 +133,7 @@ static inline void draw_emitter(P6Iter *it)
         D_01B00048 = op1_md_draw(m, &modelDraw);
     }
     UPDATE_EMITTER(e, 0);
-    if (!trail->enabled)
+    if (!trail->hit)
         return;
     {
     struct { Matrix local, projected; } matrices;
@@ -199,8 +152,8 @@ static inline void draw_emitter(P6Iter *it)
             __asm__("" : "+r"(i));
             state[i].timer = state[i].frame = 0;
             func_002DD0B0(&p[i], &position);
-            if (e->directional) {
-                func_002DD068(&v[i], trail->transform[3], -((func_001ACED8() - 0.99f) * 5.0f + 3.0f));
+            if (e->projected) {
+                func_002DD068(&v[i], trail->direction, -((func_001ACED8() - 0.99f) * 5.0f + 3.0f));
                 v[i].x += (func_001ACED8() - 1.49f) * 3.0f;
                 v[i].y += (func_001ACED8() - 1.49f) * 3.0f;
                 v[i].z += (func_001ACED8() - 1.49f) * 3.0f;
@@ -214,7 +167,7 @@ static inline void draw_emitter(P6Iter *it)
             e->cursor++;
         }
     }
-    func_002DCE38(world, D_01B00980, e->root->transform);
+    func_002DCE38(world, D_01B00980, trailWorldMatrix(e));
     matrices.local[0][1] = 0;
     matrices.local[0][2] = 0;
     matrices.local[0][3] = 0;
@@ -242,7 +195,7 @@ static inline void draw_emitter(P6Iter *it)
         func_002DCE08(matrices.local[3], world, p);
         func_002DCE38(matrices.projected, D_01B009C0, matrices.local);
         if ((int)state->frame < animation->count) {
-            Frame *f = &animation->frames[state->frame];
+            TrailFrame *f = &animation->frames[state->frame];
             spriteDraw.packet = func_002CD590((u8 *)animation + f->offset, &spriteDraw);
             state->timer += 256;
             if (state->timer >= f->duration) {
@@ -260,7 +213,7 @@ static inline void draw_emitter(P6Iter *it)
             VU0_LQC2(3, 0, p);
             VU0_OP("vadd.xyz $vf3, $vf1, $vf2");
             VU0_SQC2(3, 0, p);
-            if (e->directional) {
+            if (e->projected) {
                 v->x = 0.85f;
                 VU0_LQC2(1, 0, v);
                 VU0_LQC2(2, 0, v);

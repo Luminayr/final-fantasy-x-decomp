@@ -64,7 +64,7 @@ void func_01B09360(void *node, void *unused)
       return;
     }
     {
-      TrailRing *ring = effect->trail;
+      TrailRing *ring = &effect->trail->ring;
       /* DEBT(REG): Clamp the sample count in the segment register. */
       register s32 n0 asm("$17");
       query.ring = ring;

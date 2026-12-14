@@ -245,7 +245,7 @@ void DRAW_GRADED_STRIP(void *node, void *unused) {
         func_002B2F18(e->gradedCallbackId);
         return;
     }
-    q.ring = e->trail;
+    q.ring = &e->trail->ring;
     QUERY_TRAIL(&q);
     func_002DD0B0(&last, (P6Vec *)q.points[1] + q.count[1] - 1);
     last.w = 1.0f;

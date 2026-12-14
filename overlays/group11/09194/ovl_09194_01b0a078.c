@@ -2,68 +2,69 @@
 
 typedef struct {
     TrailEffect *obj;
-    TrailEffect *parent;
+    P6Node *parent;
     TrailTransform *root;
     void *trail;
     TrailTransform *tip;
-    void *f14;
-    void *f18;
+    TrailAnimation *sprite;
+    void *model;
     u32 projected;
 } ArgA078;
 
-extern u8 g_vtbl_a078[];
+extern P6NodeVt g_vtbl_a078;
 extern void fn_01b09900(void *arg0, void *arg1);
 extern void fn_01b09360(void *arg0, void *arg1);
 
 void ovl_09194_01b0a078(ArgA078 *a0) {
     TrailEffect *n = a0->obj;
-    TrailEffect *p = a0->parent;
+    P6Node *p = a0->parent;
+    P6Node *node = &n->node;
 
-    n->flag_1a = 0xFF;
-    n->head = n;
-    n->tail = n;
-    n->parent = p;
-    n->flag_1b = 0;
+    node->mark = 0xFF;
+    node->last = node;
+    node->first = node;
+    node->parent = p;
+    node->b1B = 0;
     if (p != 0) {
-        n->prev = p;
-        n->next = p->head;
-        if (p->head == p) {
-            p->tail = n;
+        node->next = p;
+        node->prev = p->last;
+        if (p->last == p) {
+            p->first = node;
         } else {
-            p->head->prev = n;
+            p->last->next = node;
         }
-        p->head = n;
-        p->child_count++;
+        p->last = node;
+        p->count++;
     }
 
     {
         TrailTransform *root = a0->root;
         OpTimedHandler fn0 = fn_01b09900;
-        TrailRing *ring = a0->trail;
+        TrailAttachment *ring = a0->trail;
         register void *a1 __asm__("$5"); /* DEBT(REG): Keep the node in a1 while loading the setup fields. */
-        void *t0;
+        TrailAnimation *t0;
         register void *a2 __asm__("$6"); /* DEBT(REG): Prepare the null second argument in a2 before the last field loads. */
         TrailTransform *tip;
         register s32 a3 __asm__("$7"); /* DEBT(REG): Keep the repeat count in a3 across initialization. */
         n->root = root;
         a1 = n;
-        __asm__ volatile("" : : "r"(a1)); /* DEBT(ORDER): Establish the node argument before loading f14. */
-        t0 = a0->f14;
+        __asm__ volatile("" : : "r"(a1)); /* DEBT(ORDER): Establish the node argument before loading the animation. */
+        t0 = a0->sprite;
         a2 = 0;
         tip = a0->tip;
         a3 = 0;
-        n->f93D = 0;
-        n->f93C = 0;
+        n->cursor = 0;
+        n->cooldown = 0;
         {
             float f0 = 1.0f;
-            void *f18;
-            f18 = a0->f18;
+            TrailModel *model;
+            model = a0->model;
             n->trail = ring;
             n->tip = tip;
-            n->f92C = t0;
+            n->sprite = t0;
             n->gapOpacity = f0;
-            __asm__ volatile("" : : "f"(f0), "r"(f18) : "memory"); /* DEBT(ORDER): Separate the two scale stores. */
-            n->f930 = f18;
+            __asm__ volatile("" : : "f"(f0), "r"(model) : "memory"); /* DEBT(ORDER): Separate the two opacity stores. */
+            n->model = model;
             n->stripOpacity = f0;
         }
         n->gradedCallbackId = func_002B2E10(fn0, a1, a2, a3);
@@ -76,5 +77,5 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
         n->center = 0x28;
         n->edge = 0x32;
     }
-    a0->obj->vtbl = g_vtbl_a078;
+    a0->obj->node.vt = &g_vtbl_a078;
 }

@@ -1,10 +1,10 @@
 #ifndef FFX_TRAIL_RING_H
 #define FFX_TRAIL_RING_H
 
-#include "common.h"
+#include "p6_node.h"
 
 typedef struct {
-    u8 pad00[0x1C];
+    P6Node node;
     u8 *buf;
     s16 max;
     u16 stride;
@@ -13,10 +13,20 @@ typedef struct {
     u16 tail;
 } TrailRing;
 
+/* Read spans start at tail and continue from the buffer base on wrap. */
 typedef struct {
     TrailRing *ring;
     u16 count[2];
     u8 *points[2];
 } TrailQuery;
+
+/* A write can wrap into a second span. The first pointer is at +0x0C. */
+typedef struct {
+    TrailRing *ring;
+    u16 requested;
+    u16 count[2];
+    u16 pad0A;
+    u8 *points[2];
+} TrailReservation;
 
 #endif

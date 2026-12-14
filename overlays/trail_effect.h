@@ -4,25 +4,67 @@
 #include "trail_ring.h"
 #include "ffx/op_timed.h"
 
-/* Only the world matrix is used here. The tip is its translation row. */
 typedef struct {
-    u8 pad00[0xA0];
+    P6Node node;
+    u8 pad1C[0x84];
     float world[4][4];
 } TrailTransform;
 
-typedef struct TrailEffect {
-    void *vtbl;
-    struct TrailEffect *prev, *next, *tail, *head, *parent;
-    u16 child_count;
-    u8 flag_1a, flag_1b;
-    u8 pad1C[0x904];
-    void *root;
-    TrailRing *trail;
+typedef struct {
+    u8 pad00[0x58];
+    void *p58;
+} TrailCharacter;
+
+/* The emitter reads the direction immediately after the ten recorded samples. */
+typedef struct {
+    TrailRing ring;
+    u8 pad2C[4];
+    float samples[10][4];
+    float direction[4];
+    TrailTransform *root;
     TrailTransform *tip;
-    void *f92C, *f930;
+    float elapsedSquared;
+    float elapsed;
+    u16 sampleCount;
+    u16 recording;
+    TrailCharacter *character;
+    u32 mode;
+    s32 hit;
+    void *collision;
+} TrailAttachment;
+
+typedef struct {
+    u16 frame, timer;
+} TrailFrameState;
+typedef struct {
+    s16 offset, duration;
+    u32 unused;
+} TrailFrame;
+typedef struct {
+    u8 pad0[6];
+    s16 count;
+    u8 pad8[8];
+    TrailFrame frames[0];
+} TrailAnimation;
+typedef struct {
+    u32 flags, unused04, offset08, offset0C;
+    u8 pad10[6];
+    u16 material;
+} TrailModel;
+typedef struct TrailEffect {
+    P6Node node;
+    u32 unused1C;
+    P6Vec positions[64], velocities[64];
+    TrailFrameState animation[64];
+    void *root;                 /* TrailTransform, accessed via trailWorldMatrix */
+    TrailAttachment *trail;
+    TrailTransform *tip;
+    void *sprite;               /* TrailAnimation, kept opaque for initialization order */
+    TrailModel *model;
     float stripOpacity;
     float gapOpacity;
-    u8 f93C, f93D;
+    s8 cooldown;
+    u8 cursor;
     u16 pad93E;
     s32 gradedCallbackId;
     s32 stripCallbackId;
