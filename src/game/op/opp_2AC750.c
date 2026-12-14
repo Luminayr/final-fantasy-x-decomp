@@ -128,20 +128,19 @@ void func_002AC750(u16 id)
 }
 
 
-extern u8 _anm_drawoff[] __asm__("owu_chr_drawoff_back");
-void _anm_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
-void _anm_func_002B52C0(void *a, void *b, void *c) __asm__("func_002B52C0");
-void _anm_op_rot_m_z(void *a, void *b, float f) __asm__("op_rot_m_z");
-void _anm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
-void _anm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
-void _anm_opus_draw_off(void *o, s16 id) __asm__("opus_draw_off");
+void func_002B52C0(void *a, void *b, void *c);
+void op_rot_m_z(Vec4 *dst, const Vec4 *src, float angle);
+float MsGetChrGround(int id);
+void func_002B5880(Vec4 *dst, const Vec4 *matrix, const Vec4 *src);
+void func_002B56D8(void *a, void *b, void *c);
+void func_002B5978(float *dst, const Vec4 *src, float scale);
 
 /* one float of the sub, clamped to 0..255 and stored as a byte (alpha); a plain block, not do/while(0): a loop end
  * would get an 8-byte label alignment */
 #define ANM_CLAMP_BYTE(src_, off_, dst_) \
     { \
         u32 v_; \
-        register u32 k_ __asm__("$3"); \
+        register u32 k_ __asm__("$3"); /* DEBT(REG): Transfer the clamp limit from v1 into I. */ \
         MIPS_ASM_LW(v_, off_, src_); \
         k_ = 0x437F0000; \
         VU0_QMTC2_NI(31, v_); \
@@ -154,33 +153,31 @@ void _anm_opus_draw_off(void *o, s16 id) __asm__("opus_draw_off");
         MIPS_ASM_SB(v_, 7, dst_); \
     }
 
-void opp_anm(u8 *th, u8 *b)
+void opp_anm(ScriptThread *thread, OpusPool *b)
 {
-    /* DEBT(REG): callee-saved registers pinned as in the original */
-    u8 *sub = *(u8 **)(th + 0x220);
-    /* DEBT(REG): destination operand of the original asm blocks, prepared at function entry */
-    u8 *dst = th;
+    ScriptSub *sub = thread->sub;
+    ShapeDrawParams *dst = (ShapeDrawParams *)thread;
     s8 *t;
     float f0;
     s32 c;
     float rot;
-    register u8 *m80 __asm__("$19");
-    register u8 *m80b __asm__("$22");
-    register u8 *p __asm__("$16");
+    register u8 *m80 __asm__("$19"); /* DEBT(REG): Keep the scale matrix in s3 across local transform calls. */
+    register u8 *m80b __asm__("$22"); /* DEBT(REG): Preserve the matrix argument in s6 for the projection call. */
+    register u8 *p __asm__("$16"); /* DEBT(REG): Reuse s0 for the two output matrices. */
     u8 *m2C0;
 
-    *(u32 *)(th + 4) = *(u32 *)(sub + 0xC8);
+    dst->color.word = sub->data.draw.color.word;
     {
-        s32 h = *(s16 *)(sub + 0xF2);
-        t = (s8 *)(sub + 0xA8);
+        s32 h = sub->data.draw.playback.anim.scale;
+        t = (s8 *)sub->a8.ub;
         c = t[0];
         f0 = (float)h;
-        h = *(s16 *)(sub + 0xF4);
+        h = sub->data.draw.playback.anim.rotation;
         rot = (float)h;
     }
     switch (c) {
     case 1:
-        f0 = *(float *)(sub + 0x3C);
+        f0 = sub->f3C;
         break;
     case 2:
         ANM_CLAMP_BYTE(sub, 0x3C, dst)
@@ -188,109 +185,106 @@ void opp_anm(u8 *th, u8 *b)
     }
     switch (t[1]) {
     case 1:
-        f0 = *(float *)(sub + 0x4C);
+        f0 = sub->f4C;
         break;
     case 2:
         ANM_CLAMP_BYTE(sub, 0x4C, dst)
         break;
     }
-    m80 = th + 0x80;
+    m80 = (u8 *)thread->m80;
     {
-        u32 c0 = *(u16 *)(sub + 0xC0);
-        u32 d0 = *(u32 *)(sub + 0xD0);
-        *(u16 *)(th + 2) = c0;
-        *(u32 *)(th + 8) = d0;
+        u32 c0 = sub->data.draw.flags;
+        u32 d0 = sub->data.draw.wD0;
+        dst->flags = c0;
+        thread->result.words[2] = d0;
     }
     m80b = m80;
     op_unit_m_scale(m80, f0 * 0.000244140625f);
     if (t[2] != 0) {
-        _anm_func_002B52C0(m80, m80, sub + 0x30);
+        func_002B52C0(m80, m80, sub->v30);
     } else if (rot != 0.0f) {
-        _anm_op_rot_m_z(m80, m80, rot);
+        op_rot_m_z((Vec4 *)m80, (Vec4 *)m80, rot);
     }
     MMI_ASM_LQ(2, 0x90, sub);
-    MMI_ASM_SQ(2, 0x40, th);
+    MMI_ASM_SQ(2, 0x40, thread);
     {
-        /* DEBT(REG): the result is moved to its argument register first */
-        void *l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
-        __asm__ volatile("" : "+r"(l));
-        _anm_func_002B5880(th + 0xB0, l, th + 0x40);
+        void *l = opus_local_get(thread, sub);
+        __asm__ volatile("" : "+r"(l)); /* DEBT(ORDER): Prepare the local transform before the destination vector. */
+        func_002B5880((Vec4 *)thread->m80[3], l, (Vec4 *)thread->m40);
     }
-    __asm__ volatile(""); /* DEBT(ORDER) */
-    p = th + 0xC0;
-    if (*(u16 *)(sub + 0xC0) & 0x100) {
+    __asm__ volatile(""); /* DEBT(ORDER): Finish the transform before preparing the projection matrix. */
+    p = (u8 *)thread->mC0;
+    if (sub->data.draw.flags & 0x100) {
         float k = 0.0625f;
-        float x = *(float *)(th + 0xB0);
-        float y = *(float *)(th + 0xB4);
-        float z = *(float *)(th + 0xB8);
-        *(float *)(th + 0xB0) = x + *(float *)(sub + 0x30) * k;
-        *(float *)(th + 0xB4) = y + *(float *)(sub + 0x34) * k;
-        *(float *)(th + 0xB8) = z + *(float *)(sub + 0x38) * k;
+        float x = thread->m80[3][0];
+        float y = thread->m80[3][1];
+        float z = thread->m80[3][2];
+        thread->m80[3][0] = x + sub->v30[0] * k;
+        thread->m80[3][1] = y + sub->v30[1] * k;
+        thread->m80[3][2] = z + sub->v30[2] * k;
     }
-    m2C0 = th + 0x2C0;
+    m2C0 = (u8 *)thread->m2C0;
     {
-        /* DEBT(REG): third argument loaded first */
         u8 *a2 = m80b;
-        __asm__ volatile("" : "+r"(a2));
-        _anm_func_002B56D8(p, m2C0, a2);
+        __asm__ volatile("" : "+r"(a2)); /* DEBT(ORDER): Set the third matrix argument before the other two. */
+        func_002B56D8(p, m2C0, a2);
     }
     {
-        register u32 v __asm__("$3") = (u32)((OpusPool *)b)->packetCursor; /* DEBT(REG) */
-        *(u8 **)(th + 0x10) = p;
-        *(u32 *)(th + 0x14) = v;
+        register u32 v __asm__("$3") = (u32)b->packetCursor; /* DEBT(REG): Read the packet cursor into v1 before storing the draw pointers. */
+        dst->matrix = p;
+        dst->packet = (void *)v;
     }
-    p = th + 0x100;
-    if (*(s16 *)(sub + 0xC6) != 0) {
+    p = thread->scratch.bytes;
+    if (sub->data.draw.params.half[1] != 0) {
         {
             u8 *a1 = m80;
-            __asm__ volatile("" : "+r"(a1));
-            *(u8 **)(th + 0x1C) = p;
-            _anm_op_m_copy(p, a1);
+            __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): Set the copy source before storing the secondary matrix pointer. */
+            dst->secondMatrix = p;
+            op_m_copy(p, a1);
         }
-        *(float *)(th + 0x138) += (float)*(s16 *)(sub + 0xC6) * 0.0625f;
-        _anm_func_002B56D8(p, m2C0, p);
+        thread->scratch.matrix[3][2] += (float)sub->data.draw.params.half[1] * 0.0625f;
+        func_002B56D8(p, m2C0, p);
     } else {
-        *(u8 **)(th + 0x1C) = 0;
+        dst->secondMatrix = 0;
     }
-    *(u16 *)(th + 0xC) = *(u16 *)(sub + 0xC4);
-    if (*(s16 *)(th + 0x212) == 0) {
-        u8 *a = *(u8 **)(sub + 0xE0);
-        *(u16 *)(sub + 0xEE) -= *(u16 *)(sub + 0xF0);
-        if (*(s16 *)(sub + 0xEE) == 0) {
-            register s32 n1 __asm__("$2") = *(u16 *)(sub + 0xEC) + 1; /* DEBT(REG) */
+    dst->params[2] = sub->data.draw.params.half[0];
+    if (thread->h212 == 0) {
+        ShapeAnimation *a = sub->data.draw.playback.anim.animation;
+        sub->data.draw.playback.anim.delay -= sub->data.draw.playback.anim.tick;
+        if ((s16)sub->data.draw.playback.anim.delay == 0) {
+            register s32 n1 __asm__("$2") = sub->data.draw.playback.anim.index + 1; /* DEBT(REG): Increment the frame index in v0 before masking. */
             u32 n;
-            register s16 *e __asm__("$2"); /* DEBT(REG) */
-            *(u16 *)(sub + 0xEC) = n1;
+            register ShapeFrame *e __asm__("$2"); /* DEBT(REG): Reuse v0 for the selected frame address. */
+            sub->data.draw.playback.anim.index = n1;
             n = n1 & 0xFFFF;
-            if ((s32)n >= *(s16 *)(a + 4)) {
-                if (*(s8 *)(a + ((n - 1) & 0xFFFF) * 8 + 0x14) & 0x80) {
-                    *(u16 *)(sub + 0xEC) = 0;
+            if ((s32)n >= a->frameCount) {
+                if ((((n - 1) & 0xFFFF) + a->frames)->flags & 0x80) {
+                    sub->data.draw.playback.anim.index = 0;
                 zero:
                     n = 0;
                 } else {
-                    if (*(u16 *)(sub + 0xC0) & 0x8000) {
-                        *(u16 *)(sub + 0xEC) = 0;
+                    if (sub->data.draw.flags & 0x8000) {
+                        sub->data.draw.playback.anim.index = 0;
                         goto zero;
                     }
-                    _anm_opus_draw_off(b, *(s16 *)(th + 0x214));
-                    --*(u16 *)(th + 0x218);
-                    *(u16 *)(sub + 0xB0) |= 0x8000;
+                    opus_draw_off(&b->slots, thread->h214);
+                    --thread->h218;
+                    sub->hB0 |= 0x8000;
                     return;
                 }
             }
-            e = (s16 *)(a + (n * 8 + 0x10));
-            __asm__ volatile("" : "+r"(e));
-            *(s16 **)(sub + 0xE4) = e;
-            *(s32 *)(sub + 0xE8) = e[0] + (s32)a;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            e = n + a->frames;
+            __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): Compute the frame address before storing it in the slot. */
+            sub->data.draw.playback.anim.current = e;
+            sub->data.draw.playback.anim.packet = (u8 *)(e->offset + (s32)a);
             {
-                register u32 w __asm__("$2") = (u16)e[1]; /* DEBT(REG) */
-                *(u16 *)(sub + 0xEE) = w;
+                register u32 w __asm__("$2") = (u16)e->duration; /* DEBT(REG): Load the frame duration through v0. */
+                sub->data.draw.playback.anim.delay = w;
             }
         }
     }
-    if (!(_anm_drawoff[sub[0x18]] & sub[0xB3])) {
-        ((OpusPool *)b)->packetCursor = func_002CD590(*(void **)(sub + 0xE8), (ShapeDrawParams *)th);
+    if (!(owu_chr_drawoff_back[sub->b18] & sub->bB3)) {
+        b->packetCursor = func_002CD590(sub->data.draw.playback.anim.packet, dst);
     }
 }
 
@@ -722,18 +716,31 @@ done:
 }
 
 
-extern u8 _yod_drawoff[] __asm__("owu_chr_drawoff_back");
-void _yod_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
-void _yod_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
-void _yod_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
-void _yod_op_m_copy(void *a, void *b) __asm__("op_m_copy");
-u8 *_yod_opus_no_get(void *o, void *sub, s16 id) __asm__("opus_no_get");
-float _yod_MsGetChrGround(s32 id) __asm__("MsGetChrGround");
+typedef struct {
+    u8 pad00[4];
+    u16 count;
+    u16 startIndex;
+    u16 limit;
+    u8 pad0A[6];
+    u8 data[0];
+} YodWork;
 
-/* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use */
+typedef struct {
+    float scale;
+    float scaleStep;
+    u32 phase;
+    u32 pad0C;
+    union {
+        u32 packed;
+        float channels[4];
+    } color;
+    float colorStep[4];
+} YodDrawState;
+
+
 typedef struct {
     u8 *b;
-    u8 *other;
+    ScriptSub *other;
     u8 *dst;
     u8 *pkt;
     void *l;
@@ -756,30 +763,24 @@ typedef struct {
  * (LEV 11, same as func_002ACD20). Kept by user decision (2026-12-08). */
 #define YOD_NOREORDER() __asm__ volatile(".set noreorder")
 #define YOD_REORDER() __asm__ volatile(".set reorder")
-/* DEBT(FAKE): one union type for the type-punned accesses the original does not disambiguate */
-typedef union {
-    s16 h;
-    u8 *p;
-} YodAny;
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for assembler delay-slot control, explicit nop padding. */
-void opp_anm_yodare(u8 *th_, u8 *b_)
+void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
 {
     YodSpill sp;
-    /* DEBT(REG): long-lived values pinned to the registers of the original */
-    register u8 *th __asm__("$17") = th_;
-    u8 *sub;
-    u8 *res;
+    register u8 *th __asm__("$17") = (u8 *)th_; /* DEBT(REG): Keep the thread base in s1 across calls. */
+    ScriptSub *sub;
+    YodWork *res;
     u8 *s3;
     u8 *base;
     u8 *m100;
-    register u8 *w __asm__("$18");
-    register s32 n0 __asm__("$20");
-    register u8 *m2C0 __asm__("$20");
+    register YodDrawState *w __asm__("$18"); /* DEBT(REG): Keep the per-segment draw state in s2 across matrix calls. */
+    register s32 n0 __asm__("$20"); /* DEBT(REG): Keep the initial segment count in s4. */
+    register u8 *m2C0 __asm__("$20"); /* DEBT(REG): Reuse s4 for the projection matrix. */
     u32 idx;
     s32 i; /* not pinned: $30 liveness is not tracked for explicit register variables */
     float lim;
-    register float t __asm__("$f21");
+    register float t __asm__("$f21"); /* DEBT(REG): Accumulate the sampling distance in f21. */
     float dt;
     float f3;
     u32 a2;
@@ -788,12 +789,13 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
     u8 *rv;
     float big;
 
-    sub = *(u8 **)(th + 0x220);
-    sp.b = b_;
+    /* DEBT(CAST): The byte pointer load keeps the pool spill after the slot lookup. */
+    sub = (ScriptSub *)*(u8 **)(th + offsetof(ScriptThread, sub));
+    sp.b = (u8 *)b_;
     {
-        register u32 m __asm__("$5") = sub[0xB3];
-        register u32 ix __asm__("$3") = sub[0x18];
-        register u8 *tb __asm__("$4");
+        register u32 m __asm__("$5") = sub->bB3; /* DEBT(REG): Use a1 for the mask after spilling the pool. */
+        register u32 ix __asm__("$3") = sub->b18; /* DEBT(REG): Use v1 for the character index in the visibility lookup. */
+        register u8 *tb __asm__("$4"); /* DEBT(REG): Build the visibility table address in a0. */
         MIPS_LUI_HI(tb, owu_chr_drawoff_back);
         MIPS_ADDIU_LO(tb, tb, owu_chr_drawoff_back);
         if (*(u8 *)(ix + (u32)tb) & m) {
@@ -802,31 +804,31 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
     }
     YOD_MEM();
     {
-        s32 id = *(s16 *)(sub + 0xA8);
-        u8 *a1v;
+        s32 id = sub->a8.h;
+        ScriptSub *a1v;
         a1v = sub;
-        sp.other = _yod_opus_no_get(sp.b, a1v, id);
+        sp.other = opus_no_get(sp.b, a1v, id);
     }
     {
-        s32 h = *(s16 *)(sub + 0xAA);
-        __asm__ volatile("" : "+r"(h));
+        s32 h = (s16)sub->a8.operands[1];
+        __asm__ volatile("" : "+r"(h)); /* DEBT(ORDER): Load the height before the threshold constant. */
         big = 10000.0f;
-        __asm__ volatile("" : "+f"(big));
+        __asm__ volatile("" : "+f"(big)); /* DEBT(ORDER): Materialize the threshold before converting the height. */
         lim = (float)h;
     }
-    res = *(u8 **)(sub + 0xBC);
+    res = sub->pBC;
     if (big <= lim) {
         lim = 65536.0f;
     } else {
-        float g = _yod_MsGetChrGround(sub[0x18]);
+        float g = MsGetChrGround(sub->b18);
         float pr = lim * 0.0625f;
         lim = g + pr;
     }
     {
-        u32 c = *(u16 *)(res + 4);
-        register u8 *m40 __asm__("$3");
-        register u8 *a0 __asm__("$4");
-        register u8 *o __asm__("$6");
+        u32 c = res->count;
+        register u8 *m40 __asm__("$3"); /* DEBT(REG): Store the scratch matrix address from v1. */
+        register u8 *a0 __asm__("$4"); /* DEBT(REG): Set a0 before computing the scale argument. */
+        register ScriptSub *o __asm__("$6"); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
         u8 *o40;
         float f1;
         float f2;
@@ -839,36 +841,36 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
         YOD_SEQ();
         f1 = (float)(s32)c;
         f2 = 0.0625f;
-        f0 = *(float *)(sub + 0x4C);
+        f0 = sub->f4C;
         YOD_SEQ();
         c <<= 5;
-        o = YOD_V(u8 *, sp.other);
-        s3 = res + c;
-        __asm__ volatile("" : "+r"(s3));
+        o = YOD_V(ScriptSub *, sp.other);
+        s3 = (u8 *)res + c;
+        __asm__ volatile("" : "+r"(s3)); /* DEBT(ORDER): Set the end pointer before dividing the distance. */
         f0 /= f1;
         f12 = 0.00390625f;
-        idx = *(u16 *)(res + 6);
+        idx = res->startIndex;
         YOD_SEQ();
-        o40 = o + 0x40;
+        o40 = (u8 *)o->v40;
         YOD_SEQ();
-        base = res + 0x10;
+        base = res->data;
         t = 0.0f;
-        __asm__ volatile("" : "+f"(t));
+        __asm__ volatile("" : "+f"(t)); /* DEBT(ORDER): Zero the sample distance before scaling the vector. */
         dt = f0 * f2;
-        _yod_func_002B5978(a0, o40, f12);
+        func_002B5978((float *)a0, (Vec4 *)o40, f12);
     }
     *(u32 *)(th + 0x50) = 0;
     YOD_SEQ();
-    a2 = *(u16 *)(res + 4);
+    a2 = res->count;
     {
-        register u32 r __asm__("$2");
-        register u32 ro __asm__("$5");
-        register u8 *pp __asm__("$3");
+        register u32 r __asm__("$2"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
+        register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
+        register u8 *pp __asm__("$3"); /* DEBT(REG): Use v1 for the aligned point address. */
         r = idx % a2;
-        __asm__("" : "+r"(r)); /* DEBT(REG): non-volatile empty asm, keeps the value in its pinned register */
+        __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
         ro = r << 4;
         pp = base + ro;
-        __asm__("" : "+r"(pp));
+        __asm__("" : "+r"(pp)); /* DEBT(ORDER): Complete the point address before loading the quadword. */
         *(u_long128 *)s3 = *(u_long128 *)pp;
     }
     YOD_MEM();
@@ -880,7 +882,7 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             YOD_SEQ();
             *(u32 *)(th + 0x50) += 1;
             YOD_SEQ();
-            a2 = *(u16 *)(res + 4);
+            a2 = res->count;
         }
     }
     YOD_MEM();
@@ -889,14 +891,14 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
     t = dt + t;
     if (i < (s32)a2) {
         {
-            u8 *o = YOD_V(u8 *, sp.other);
-            pB0 = sub + 0xB0;
-            a1 = *(u16 *)(res + 4);
-            f3 = *(float *)(o + 0x30);
+            ScriptSub *o = YOD_V(ScriptSub *, sp.other);
+            pB0 = (u8 *)&sub->hB0;
+            a1 = res->count;
+            f3 = o->v30[0];
         }
         do {
             u32 v;
-            register float f12 __asm__("$f12");
+            register float f12 __asm__("$f12"); /* DEBT(REG): Keep the height in f12 during the VU update. */
             VU0_LQC2(16, 0x10, s3);
             VU0_LQC2(17, 0, s3);
             VU0_LQC2(18, 0x40, th);
@@ -934,14 +936,14 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             MIPS_ASM_ADDIU(s3, -0x10);
         } while (i < (s32)a2);
     } else {
-        register u8 *o __asm__("$3") = YOD_V(u8 *, sp.other);
-        pB0 = sub + 0xB0;
-        a1 = *(u16 *)(res + 4);
-        f3 = *(float *)(o + 0x30);
+        register ScriptSub *o __asm__("$3") = YOD_V(ScriptSub *, sp.other); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
+        pB0 = (u8 *)&sub->hB0;
+        a1 = res->count;
+        f3 = o->v30[0];
     }
     {
         u32 v;
-        register s32 fl __asm__("$3");
+        register s32 fl __asm__("$3"); /* DEBT(REG): Set the completion bit in v1 after the segment count check. */
         MIPS_ASM_LW(v, 0x50, th);
         if (v != a1) {
             goto no_flag;
@@ -953,12 +955,12 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
     }
     {
         s32 c1;
-        register s32 c0 __asm__("$4");
+        register s32 c0 __asm__("$4"); /* DEBT(REG): Pass the starting segment through a0. */
         c1 = (s32)f3;
         if (c1 <= 0) {
             return;
         }
-        c0 = (s32)*(float *)(sp.other + 0x4C);
+        c0 = (s32)sp.other->f4C;
         {
             s32 nv = c1 - c0;
             sp.n = nv;
@@ -968,28 +970,28 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             }
         }
         {
-            u8 *o;
+            ScriptSub *o;
             u32 x;
             float k;
-            register float f0 __asm__("$f0");
+            register float f0 __asm__("$f0"); /* DEBT(REG): Use f0 for the initial scale interpolation. */
             float zero;
-            register float lim2 __asm__("$f20");
-            register float tt __asm__("$f21");
-            register u8 *o2 __asm__("$6");
+            register float lim2 __asm__("$f20"); /* DEBT(REG): Hold the distance limit in f20 across the comparison. */
+            register float tt __asm__("$f21"); /* DEBT(REG): Compare the total distance in f21. */
+            register ScriptSub *o2 __asm__("$6"); /* DEBT(REG): Keep the second slot in a2 for scale and color loads. */
             float fa;
             float f1;
             u32 e4;
 
-            o = YOD_V(u8 *, sp.other);
+            o = YOD_V(ScriptSub *, sp.other);
             YOD_SEQ();
             x = a2 << 4;
             k = 0.0625f;
-            __asm__ volatile("" : "+f"(k));
+            __asm__ volatile("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
             s3 = base + x;
-            f0 = *(float *)(o + 0x34);
-            w = th + 0x140;
+            f0 = o->v30[1];
+            w = (YodDrawState *)(((ScriptThread *)th)->scratch.bytes + 0x40);
             zero = 0.0f;
-            __asm__ volatile("" : "+f"(zero));
+            __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
             f0 /= f3;
             lim2 = *(float *)(s3 + 0xC);
             dt = f0 * k;
@@ -1003,24 +1005,23 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             }
             o2 = sp.other;
             fa = (float)c0;
-            f1 = *(float *)(sub + 0x3C);
-            f0 = *(float *)(o2 + 0x3C);
-            e4 = *(u32 *)(sub + 0xE4);
+            f1 = sub->f3C;
+            f0 = o2->f3C;
+            e4 = sub->data.draw.playback.yodare.phase;
             f1 -= f0;
-            *(u32 *)(w + 8) = e4;
+            w->phase = e4;
             f1 /= f3;
-            *(float *)(w + 4) = f1;
+            w->scaleStep = f1;
             f1 *= fa;
-            f0 = *(float *)(sub + 0x3C);
+            f0 = sub->f3C;
             f0 -= f1;
-            *(float *)(w + 0) = f0;
+            w->scale = f0;
             {
                 u32 q0;
-                register u32 q1 __asm__("$3");
-                YOD_SEQ();
-                q0 = *(u32 *)(sub + 0xC8);
-                q1 = *(u32 *)(o2 + 0xC8);
-                *(u32 *)(w + 0x10) = q0;
+                register u32 q1 __asm__("$3"); /* DEBT(REG): Expand the second packed color in v1. */
+                q0 = sub->data.draw.color.word;
+                q1 = o2->data.draw.color.word;
+                w->color.packed = q0;
                 MMI_OP2Z("pextlb", q0, q0);
                 MMI_OP2Z("pextlh", q0, q0);
                 MMI_OP2Z("pextlb", q1, q1);
@@ -1051,26 +1052,26 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
         u32 c80;
         u8 *m80;
         u32 c4;
-        register u32 x __asm__("$2");
-        register u8 *bb __asm__("$2");
-        register u8 *pk __asm__("$2");
-        l = opus_local_get((ScriptThread *)th, (ScriptSub *)sub);
+        register u32 x __asm__("$2"); /* DEBT(REG): Form the point offset in v0. */
+        register OpusPool *bb __asm__("$2"); /* DEBT(REG): Reload the pool into the cursor access register. */
+        register u8 *pk __asm__("$2"); /* DEBT(REG): Hold the packet cursor for the pool transfer. */
+        l = opus_local_get((ScriptThread *)th, sub);
         i = 0;
         sp.l = l;
         YOD_SEQ();
         {
             u8 *m40 = YOD_V(u8 *, sp.m40);
             sp.j = 0;
-            _yod_op_m_copy(m40, l);
+            op_m_copy(m40, l);
         }
         c80 = 0x80;
         th[0x18] = 0;
         *(u16 *)(th + 2) = c80;
         m80 = th + 0x80;
-        __asm__ volatile("" : "+r"(m80));
+        __asm__ volatile("" : "+r"(m80)); /* DEBT(ORDER): Set the matrix address before the next draw setup. */
         *(u8 **)(th + 0x10) = m80;
         YOD_SEQ();
-        c4 = *(u16 *)(res + 4);
+        c4 = res->count;
         *(u32 *)(th + 8) = 0;
         a2 = c4 & 0xFFFF;
         *(u32 *)(th + 0xC) = 0;
@@ -1078,16 +1079,16 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
         c4 -= 1;
         s3 = base + x;
         idx = c4 & 0xFFFF;
-        bb = YOD_V(u8 *, sp.b);
-        pk = ((OpusPool *)bb)->packetCursor;
+        bb = (OpusPool *)YOD_V(u8 *, sp.b);
+        pk = bb->packetCursor;
         sp.pkt = pk;
     }
     if (n0 > 0) {
         u32 a0;
-        register u8 *q __asm__("$7");
+        register u8 *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
 
         {
-            register s32 s7i __asm__("$3") = idx - 1;
+            register s32 s7i __asm__("$3") = idx - 1; /* DEBT(REG): Compute the previous index in v1 before spilling it. */
             sp.s7 = s7i;
         }
         goto top;
@@ -1097,7 +1098,7 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
         } while (0);
         for (;;) {
         next:
-            a2 = *(u16 *)(res + 4);
+            a2 = res->count;
             goto top;
         skip:
             a0 -= 1;
@@ -1105,7 +1106,7 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
         top:
             {
                 u32 sv = YOD_V(s32, sp.s7);
-                register u32 r __asm__("$2");
+                register u32 r __asm__("$2"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
                 a0 = sv & 0xFFFF;
                 r = a0 % a2;
                 r <<= 4;
@@ -1117,13 +1118,13 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             }
             {
                 u32 kk;
-                register u32 r __asm__("$3");
-                register u32 ro __asm__("$5");
-                register u8 *p __asm__("$3");
+                register u32 r __asm__("$3"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
+                register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
+                register u8 *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
                 long z;
                 kk = 0x70003F00;
                 r = idx % a2;
-                __asm__("" : "+r"(r)); /* DEBT(REG) */
+                __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
                 ro = r << 4;
                 p = s3 + ro;
                 VU0_LQC2_IN3(31, 0, p, q, kk);
@@ -1157,36 +1158,36 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             }
             m100 = th + 0x100;
             m2C0 = th + 0x2C0;
-            op_unit_m_scale(m100, *(float *)w * 0.000244140625f);
-            _yod_func_002B5880(th + 0x130, YOD_V(void *, sp.l), th + 0xF0);
+            op_unit_m_scale(m100, w->scale * 0.000244140625f);
+            func_002B5880((Vec4 *)(th + 0x130), YOD_V(void *, sp.l), (Vec4 *)(th + 0xF0));
             {
                 u8 *m80a = th;
                 m80a += 0x80;
-                _yod_func_002B56D8(m80a, m2C0, m100);
+                func_002B56D8(m80a, m2C0, m100);
             }
             {
                 u8 *a0m = m100;
-                if (((YodAny *)(sub + 0xC6))->h != 0) {
-                    register float k16 __asm__("$f0");
-                    register float cv __asm__("$f20");
-                    register u8 *a1m __asm__("$5");
-                    register u8 *a2m __asm__("$6");
+                if (sub->data.draw.params.half[1] != 0) {
+                    register float k16 __asm__("$f0"); /* DEBT(REG): Hold the conversion factor in f0. */
+                    register float cv __asm__("$f20"); /* DEBT(REG): Convert the depth adjustment in f20. */
+                    register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
+                    register u8 *a2m __asm__("$6"); /* DEBT(REG): Pass the source matrix in a2. */
                     s32 h;
                     float f1v;
-                    __asm__ volatile("" : "+r"(a0m));
-                    ((YodAny *)(th + 0x1C))->p = m100;
+                    __asm__ volatile("" : "+r"(a0m)); /* DEBT(ORDER): Prepare the destination before loading the depth adjustment. */
+                    ((ShapeDrawParams *)th)->secondMatrix = m100;
                     k16 = 0.0625f;
-                    __asm__ volatile("" : "+f"(k16));
+                    __asm__ volatile("" : "+f"(k16)); /* DEBT(ORDER): Materialize the scale before copying the source pointer. */
                     a1m = m2C0;
                     YOD_SEQ();
-                    h = ((YodAny *)(sub + 0xC6))->h;
+                    h = sub->data.draw.params.half[1];
                     a2m = a0m;
-                    __asm__ volatile("" : "+r"(a2m));
+                    __asm__ volatile("" : "+r"(a2m)); /* DEBT(ORDER): Prepare the source before reading the translation. */
                     f1v = *(float *)(th + 0x138);
-                    __asm__ volatile("" : "+f"(f1v));
+                    __asm__ volatile("" : "+f"(f1v)); /* DEBT(ORDER): Read the translation before converting the depth adjustment. */
                     cv = (float)h;
                     *(float *)(th + 0x138) = f1v + cv * k16;
-                    _yod_func_002B56D8(a0m, a1m, a2m);
+                    func_002B56D8(a0m, a1m, a2m);
                 } else {
                     *(u8 **)(th + 0x1C) = 0;
                 }
@@ -1195,17 +1196,17 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             YOD_SEQ();
             {
                 u32 md;
-                register u8 *dst __asm__("$4");
+                register u8 *dst __asm__("$4"); /* DEBT(REG): Prepare the draw parameters in a0 before the VU color transfer. */
                 u32 c;
                 {
-                    u32 fr = *(u32 *)(w + 8);
-                    u32 dv = *(u16 *)(sub + 0xE8);
-                    register u32 *tbl __asm__("$3");
+                    u32 fr = w->phase;
+                    u32 dv = sub->data.draw.playback.yodare.count;
+                    register u32 *tbl __asm__("$3"); /* DEBT(REG): Load the frame table into v1 before indexing. */
                     u32 r;
                     fr >>= 8;
                     r = fr % dv;
-                    tbl = *(u32 **)(sub + 0xE0);
-                    md = *(u32 *)((r << 2) + (u32)tbl);
+                    tbl = sub->data.draw.playback.yodare.packets;
+                    md = tbl[r];
                 }
                 YOD_SEQ();
                 dst = YOD_V(u8 *, sp.dst);
@@ -1225,33 +1226,33 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             }
             i += 1;
             {
-                register u8 *o __asm__("$6");
-                register float f2 __asm__("$f2");
+                register ScriptSub *o __asm__("$6"); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
+                register float f2 __asm__("$f2"); /* DEBT(REG): Keep the phase step in f2 before conversion. */
                 float f0;
                 float f1;
-                register float f3t __asm__("$f3");
+                register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
                 s32 sh;
-                register s32 nn __asm__("$2");
+                register s32 nn __asm__("$2"); /* DEBT(REG): Reload the segment count in v0. */
                 u32 e;
-                register s32 lt __asm__("$4");
-                register s32 sh2 __asm__("$2");
-                o = YOD_V(u8 *, sp.other);
+                register s32 lt __asm__("$4"); /* DEBT(REG): Retain the loop test in a0 while updating phase. */
+                register s32 sh2 __asm__("$2"); /* DEBT(REG): Reuse v0 for twice the phase step. */
+                o = YOD_V(ScriptSub *, sp.other);
                 t += dt;
-                f2 = *(float *)(o + 0x38);
+                f2 = o->v30[2];
                 YOD_SEQ();
                 sp.pkt = rv;
                 MIPS_CVT_W_S(f3t, f2);
                 MIPS_MFC1(sh, f3t);
                 nn = YOD_V(s32, sp.n);
-                f0 = *(float *)(w + 0);
-                f1 = *(float *)(w + 4);
+                f0 = w->scale;
+                f1 = w->scaleStep;
                 lt = i < nn;
-                e = *(u32 *)(w + 8);
+                e = w->phase;
                 sh2 = sh << 1;
                 f0 -= f1;
                 e -= sh2;
-                *(u32 *)(w + 8) = e;
-                *(float *)(w + 0) = f0;
+                w->phase = e;
+                w->scale = f0;
                 if (lt) {
                     goto next;
                 }
@@ -1259,12 +1260,12 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
             goto done;
         other_path:
             {
-                register u32 j __asm__("$2") = sp.j;
+                register u32 j __asm__("$2") = sp.j; /* DEBT(REG): Reload the scan index into v0. */
                 u32 j1;
-                register u32 lm __asm__("$2");
+                register u32 lm __asm__("$2"); /* DEBT(REG): Reuse v0 for the scan limit. */
                 idx = a0;
                 j1 = j + 1;
-                lm = *(u16 *)(res + 8);
+                lm = res->limit;
                 YOD_SEQ();
                 j1 &= 0xFFFF;
                 sp.j = j1;
@@ -1277,17 +1278,17 @@ void opp_anm_yodare(u8 *th_, u8 *b_)
     }
 done:
     {
-        register s32 f __asm__("$2") = *(u16 *)(sub + 0xC0) & 0x4000;
-        *(u16 *)(sub + 0xC0) = f;
+        register s32 f __asm__("$2") = sub->data.draw.flags & 0x4000; /* DEBT(REG): Keep the remaining flag bit in v0 for the branch. */
+        sub->data.draw.flags = f;
         if (f == 0) {
-            u8 *o = YOD_V(u8 *, sp.other);
-            *(u32 *)(o + 0xE4) += 0x200;
+            ScriptSub *o = YOD_V(ScriptSub *, sp.other);
+            o->data.draw.playback.yodare.phase += 0x200;
         }
     }
     {
-        register u8 *pk __asm__("$6") = YOD_V(u8 *, sp.pkt);
-        register u8 *bb __asm__("$4") = YOD_V(u8 *, sp.b);
-        ((OpusPool *)bb)->packetCursor = pk;
+        register u8 *pk __asm__("$6") = YOD_V(u8 *, sp.pkt); /* DEBT(REG): Hold the packet cursor for the pool transfer. */
+        register OpusPool *bb __asm__("$4") = (OpusPool *)YOD_V(u8 *, sp.b); /* DEBT(REG): Reload the pool into the cursor access register. */
+        bb->packetCursor = pk;
     }
 }
 
@@ -1470,9 +1471,6 @@ void opp_dtt(u8 *th, u8 *b)
 
 extern OppAnimHandler D_00373728[];
 extern float eff_sin_t[];
-void func_002B5880(Vec4 *dst, const Vec4 *matrix, const Vec4 *src);
-void func_002B56D8(void *a, void *b, void *c);
-void func_002B5978(float *dst, const Vec4 *src, float scale);
 void opus_chara_root_m_get(void *dst, Chr *chr);
 void opus_get_bone_matrix(void *dst, Chr *chr, int id);
 

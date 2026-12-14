@@ -239,7 +239,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     state = thread->sub;
     entry = op_oef2_a_get((struct Oef2Hdr *)thread->pool.res[state->b1E], 4, op[1]);
     state->bBB = 2;
-    state->data.draw.resource = entry;
+    state->data.draw.playback.resource = entry;
     state->data.draw.flags = 0x80;
     state->data.draw.mode.drawId = 0x48;
 

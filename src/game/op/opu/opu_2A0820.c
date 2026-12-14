@@ -451,7 +451,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
 u16 *ope_anm(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
-    u8 *a = (u8 *)op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 4, pc[1]);
+    ShapeAnimation *a = (ShapeAnimation *)op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 4, pc[1]);
     int c80 = 0x80;
     int c1 = 1;
     register int c48 __asm__("$4") = 0x48; /* DEBT(REG): load the initial draw parameter in a0. */
@@ -461,25 +461,25 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
 
     __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100)); /* DEBT(ORDER): materialize the four initial values before the stores. */
     sub->data.draw.mode.drawId = c48;
-    sub->data.draw.resource = (int *)a;
+    sub->data.draw.playback.anim.animation = a;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the resource before computing the argument address. */
     p = sub->a8.ub;
     __asm__ volatile("" : "+r"(p)); /* DEBT(ORDER): keep one base register for the two byte stores. */
     sub->bBB = c1;
     slots = &th->pool.slots;
     sub->data.draw.flags = c80;
-    sub->data.draw.hF2 = c100;
-    sub->data.draw.hF4 = 0;
+    sub->data.draw.playback.anim.scale = c100;
+    sub->data.draw.playback.anim.rotation = 0;
     sub->data.draw.params.word = 0;
     sub->a8.ub[0] = ((s16)th->flags & 0xE000) >> 13;
     p[1] = (th->flags & 0xE00) >> 9;
     p[2] = *(u8 *)&th->flags - 0x24;
     opus_draw_on(slots, th->h214);
-    sub->data.draw.offsets = (s16 *)(a + 0x10);
-    sub->data.draw.frame = (u8 *)(*(s16 *)(a + 0x10) + (s32)a);
-    sub->data.draw.hEC = 0xFFFF;
-    sub->data.draw.hEE = 0x200;
-    sub->data.draw.hF0 = 0x200;
+    sub->data.draw.playback.anim.current = a->frames;
+    sub->data.draw.playback.anim.packet = (u8 *)(a->frames[0].offset + (s32)a);
+    sub->data.draw.playback.anim.index = 0xFFFF;
+    sub->data.draw.playback.anim.delay = 0x200;
+    sub->data.draw.playback.anim.tick = 0x200;
     return pc + 2;
 }
 
@@ -502,10 +502,10 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
         b = ((u8 *)pc)[3];
         if (a != 0) {
             f = *(float *)((u8 *)sub + a); /* DEBT(CAST): operand is a byte offset; DEBT(FAKE): temp f only on this path (keeps it in $f20) */
-            sub->data.draw.hF2 = f;
+            sub->data.draw.playback.anim.scale = f;
         }
         if (b != 0) {
-            sub->data.draw.hF4 = *(float *)((u8 *)sub + b);
+            sub->data.draw.playback.anim.rotation = *(float *)((u8 *)sub + b);
         }
         pc += 3;
         break;

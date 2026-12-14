@@ -4171,13 +4171,25 @@ typedef struct ScriptSub {
             u8 padCC[4];
             u32 wD0;                    /* copied into OpMdDrawReq.x0C */
             u8 padD4[0xC];
-            int *resource;
-            s16 *offsets;
-            u8 *frame;
-            u16 hEC;
-            s16 hEE, hF0;
-            s16 hF2, hF4;
-            u8 padF6[0xA];
+            union {
+                int *resource;
+                struct {
+                    ShapeAnimation *animation;
+                    ShapeFrame *current;
+                    u8 *packet;
+                    u16 index;
+                    u16 delay;
+                    u16 tick;
+                    s16 scale;
+                    s16 rotation;
+                } anim;
+                struct {
+                    u32 *packets;
+                    u32 phase;
+                    u16 count;
+                } yodare;
+            } playback;
+            u8 padF8[8];
         } draw;
         struct {
             u16 flags;
