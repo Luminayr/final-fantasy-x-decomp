@@ -319,21 +319,21 @@ int func_0027C478(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
+    s->parts = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->aux = pppMemAlloc(D_006A3924, D_006A3924->sub, 0xC);
+    s->aux = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, 0xC);
     if (s->aux == 0) {
         return 0;
     }
-    s->colors = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->colors));
+    s->colors = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->colors));
     if (s->colors == 0) {
         return 0;
     }
     func_002EF0D0(s->colors, 0, s->nrec * sizeof(*s->colors));
-    s->velocities = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->velocities));
+    s->velocities = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->velocities));
     if (s->velocities == 0) {
         return 0;
     }
@@ -362,16 +362,16 @@ void func_0027C618(T6_PObj *o, T6_PrEnt *ctx)
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
 
     if (s->parts != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->parts);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->parts);
         s->parts = 0;
     }
-    func_00267028(D_006A3924, D_006A3924->sub, s->aux);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, s->aux);
     if (s->colors != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->colors);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->colors);
         s->colors = 0;
     }
     if (s->velocities != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->velocities);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->velocities);
         s->velocities = 0;
     }
 }
@@ -711,12 +711,12 @@ int func_0027DA88(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
+    s->parts = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->colors = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->colors));
+    s->colors = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->colors));
     if (s->colors == 0) {
         return 0;
     }
@@ -743,11 +743,11 @@ void func_0027DBD8(ScriptWork *base, T6_PrEnt *ctx)
     ParticleAccelWork *w = SLOT_WORK(ParticleAccelWork, base, ctx, 0);
 
     if (w->parts != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->parts);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->parts);
         w->parts = 0;
     }
     if (w->colors != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->colors);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->colors);
         w->colors = 0;
     }
 }

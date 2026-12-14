@@ -3356,14 +3356,6 @@ typedef struct PppMngFull {
     int w78;
     u8 pad7C[4];
 } Slot80;
-typedef struct SizeInfo {
-    u8 pad0[4];
-    u8 *f4;
-    u8 *f8;
-    u8 pad0C[8];
-    u8 *f14;
-    u8 *f18;
-} SizeInfo;
 
 typedef struct Ent50 {
     ParticlePose pose;
@@ -3378,7 +3370,7 @@ typedef struct Ent50 {
     u8 pad4C[4];
 } Ent50;
 
-typedef struct FpPdtTbl {
+typedef struct HeapCfg {
     u8 b0;
     u8 heapPages;
     u8 bufTier;
@@ -3386,7 +3378,13 @@ typedef struct FpPdtTbl {
     u16 count;
     u8 pad6[0xA];
     u32 **parts;
-    u8 pad14[0xC];
+    struct T6_LtRes *res;
+    ShapeAnimation **tbl;
+    struct T6_LtGrp *grp;
+} HeapCfg;
+
+typedef struct FpPdtTbl {
+    HeapCfg header;
     Ent50 ents[1];
 } Ent50Tbl;
 
@@ -3785,11 +3783,24 @@ typedef struct T6_PSysB {
     int done;
 } T6_PSysB, PtOwnerB;
 
-/* Heap manager object at D_006A3924. DEBT(NAME): merged from w3 "W3Heap" (sub allocator at +0x10, passed by address
-   to pppMemAlloc/func_00267028) and w9 "DataCache" (tbl at +0x24); the unused w8 "HeapHead" guess is dropped. */
+/* Each allocation has a 16-byte header. The last block is a used sentinel. */
+typedef struct HBlk {
+    struct HBlk *next;
+    struct HBlk *prev;
+    int used;
+    int pad;
+} HBlk;
+
+typedef struct HHead {
+    HBlk *cur;
+    HBlk *first;
+    HBlk *last;
+    int used;
+} HHead;
+
 typedef struct HeapMgr {
-    u8 pad00[0x10];
-    u8 sub[0x10];
+    HHead main;
+    HHead sub;
     struct T6_LtRes *res;
     ShapeAnimation **tbl;
     struct T6_LtGrp *grp;

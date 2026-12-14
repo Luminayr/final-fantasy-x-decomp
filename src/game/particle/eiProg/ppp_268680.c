@@ -79,7 +79,6 @@ void pppSetFpTex(int h)
 
 extern char *_fp_tex_buf __asm__("D_003708C8");
 extern int _fp_func_002D02E8(char *, u16, u16, int) __asm__("func_002D02E8");
-extern HeapMgr _fp_heap __asm__("D_006E7BD0");
 
 
 void pppSetFpTex2(char *src, int n)
@@ -102,10 +101,6 @@ extern u8 D_0036F210[];
 extern u8 D_006A3BD0[];
 extern char D_00574000[];
 extern char D_00574008[];
-struct HHead;
-struct HBlk;
-void _ppp_pppCreateHeap(struct HHead *h, struct HBlk *buf, int size) __asm__("pppCreateHeap");
-void pppInitEnv(void *, void *, void *, s32);
 void func_00268BC8(int);
 void func_002DD128(void *);
 
@@ -116,13 +111,13 @@ void pppSetFpPdt(Ent50Tbl *pdt)
     D_003708B8 = 1;
     D_006E7BFC = pdt;
     _pppInitData(pdt, D_0036F210);
-    pppInitEnv(&D_006E7BD0, D_006E7BFC, D_006A3BD0, 0x40000);
+    pppInitEnv(&D_006E7BD0, &D_006E7BFC->header, D_006A3BD0, 0x40000);
 
     if (D_003708EC == 0) {
-        if (D_006E7BFC->heapPages != 0) {
-            s32 sz = D_006E7BFC->heapPages << 13;
+        if (D_006E7BFC->header.heapPages != 0) {
+            s32 sz = D_006E7BFC->header.heapPages << 13;
             D_003708EC = (s32)user_malloc(sz, 8, D_00574000, 0);
-            _ppp_pppCreateHeap((struct HHead *)((u8 *)&D_006E7BD0 + 0x10), (struct HBlk *)D_003708EC, sz);
+            pppCreateHeap(&D_006E7BD0.sub, (HBlk *)D_003708EC, sz);
         }
     }
 
@@ -130,7 +125,7 @@ void pppSetFpPdt(Ent50Tbl *pdt)
     func_00268BC8((int)&D_006E7BD0);
     D_006EA400 = 0;
 
-    for (i = 0; i < D_006E7BFC->count; i++) {
+    for (i = 0; i < D_006E7BFC->header.count; i++) {
         Slot80 *dst = &D_006E3BD0[i];
         Ent50 *src = &D_006E7BFC->ents[i];
         Slot50 *s50 = &D_006E7C00[i];
@@ -155,7 +150,7 @@ void pppSetFpPdt(Ent50Tbl *pdt)
     }
 
     if (D_003708E8 == 0) {
-        switch (D_006E7BFC->bufTier) {
+        switch (D_006E7BFC->header.bufTier) {
         case 0:
             D_003708D4 = 0xC0000;
             break;
@@ -185,11 +180,11 @@ int func_00268C08(void)
 {
     int size = 0;
 
-    if (D_006E7BD0.f8 != 0 && D_006E7BD0.f4 != 0) {
-        size = D_006E7BD0.f8 - D_006E7BD0.f4 + 0x10;
+    if (D_006E7BD0.main.last != 0 && D_006E7BD0.main.first != 0) {
+        size = (u8 *)D_006E7BD0.main.last - (u8 *)D_006E7BD0.main.first + 0x10;
     }
-    if (D_006E7BD0.f18 != 0 && D_006E7BD0.f14 != 0) {
-        size += 0x10 + (D_006E7BD0.f18 - D_006E7BD0.f14);
+    if (D_006E7BD0.sub.last != 0 && D_006E7BD0.sub.first != 0) {
+        size += 0x10 + ((u8 *)D_006E7BD0.sub.last - (u8 *)D_006E7BD0.sub.first);
     }
     return size;
 }
@@ -524,9 +519,9 @@ void pppFpLoop(void)
         }
     }
     D_006A3BCC = (void *)D_003708E8;
-    D_006A3924 = (HeapMgr *)&D_006E7BD0;
+    D_006A3924 = &D_006E7BD0;
     func_0026A450();
-    for (i = 0; i < D_006E7BFC->count; i++) {
+    for (i = 0; i < D_006E7BFC->header.count; i++) {
         Slot50 *s50 = &D_006E7C00[i];
         Slot80 *s80 = &D_006E3BD0[i];
         Ent50 *ent;
@@ -564,9 +559,9 @@ void pppFpLoop(void)
             s80->scale[1] = (s16)col[1];
             s80->scale[2] = (s16)col[2];
             s80->scale[3] = (s16)col[3];
-            D_006A3924 = (HeapMgr *)&D_006E7BD0;
+            D_006A3924 = &D_006E7BD0;
             if (_pppRunPartFp(s80, 0x30) != 0) {
-                D_006A3924 = (HeapMgr *)&D_006E7BD0;
+                D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s80);
                 s80->status = -0x1000;
             }
@@ -575,11 +570,11 @@ void pppFpLoop(void)
             s80->status = t;
             if (t < 0) {
                 s32 is_2 = (s80->stopMode == 2);
-                D_006A3924 = (HeapMgr *)&D_006E7BD0;
+                D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s80);
-                D_006A3924 = (HeapMgr *)&D_006E7BD0;
+                D_006A3924 = &D_006E7BD0;
                 ent = &D_006E7BFC->ents[i];
-                _pppStartPart(s80, 0x1000, D_006E7BFC->parts[ent->partIndex], 1);
+                _pppStartPart(s80, 0x1000, D_006E7BFC->header.parts[ent->partIndex], 1);
                 if (is_2) {
                     s80->stopMode = 1;
                 }
@@ -599,10 +594,7 @@ void pppFpLoop(void)
         D_003708DC = used;
     }
     D_006A3BCC = 0;
-    {
-        s32 *h = (s32 *)&D_006E7BD0;
-        tot = h[3] + h[7];
-    }
+    tot = D_006E7BD0.main.used + D_006E7BD0.sub.used;
     sz = func_00268C08();
     D_003708E0 = tot;
     if (tot > D_003708E4) {
@@ -622,9 +614,9 @@ void func_002697B8(void) {
 
     op_fp_effect_free();
     if (D_006E7BFC != 0) {
-        D_006A3924 = &_fp_heap;
-        for (i = 0; i < D_006E7BFC->count; i++) {
-            D_006A3924 = &_fp_heap;
+        D_006A3924 = &D_006E7BD0;
+        for (i = 0; i < D_006E7BFC->header.count; i++) {
+            D_006A3924 = &D_006E7BD0;
             _pppAllFreePObject(&D_006E3BD0[i]);
         }
         D_006E7BFC = 0;
@@ -649,7 +641,7 @@ void pppFpIDon(int arg)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -671,7 +663,7 @@ void pppFpIDoff(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -692,13 +684,13 @@ void func_00269978(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
-        D_006A3924 = &_fp_heap;
+        D_006A3924 = &D_006E7BD0;
         while (--n != -1) {
             if (e->f44 == id) {
-                D_006A3924 = &_fp_heap;
+                D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
                 s->status = -0x1000;
             }
@@ -717,7 +709,7 @@ void pppFpIDdispOn(int arg)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
@@ -739,7 +731,7 @@ void pppFpIDdispOff(int arg)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
@@ -760,7 +752,7 @@ void func_00269B08(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -803,7 +795,7 @@ int func_00269BA8(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -833,7 +825,7 @@ void pppFpGetMngPtr(int id, Slot80 **ps, Slot50 **pe)
     }
     info = D_006E7BFC;
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         t = D_006E7C00;
@@ -924,7 +916,7 @@ void func_00269E50(void)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         while (--n != -1) {
             if (e->f44 != 0) {
@@ -943,13 +935,13 @@ void func_00269EC0(void)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
-        D_006A3924 = &_fp_heap;
+        D_006A3924 = &D_006E7BD0;
         while (--n != -1) {
             if (e->f44 != 0) {
-                D_006A3924 = &_fp_heap;
+                D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
                 s->status = -0x1000;
             }
@@ -972,7 +964,7 @@ void pppFpSaveStat(u8 *buf)
         w = D_006E7C00;
         e = D_006E7BFC->ents;
         bit = 0;
-        n = D_006E7BFC->count;
+        n = D_006E7BFC->header.count;
         *out = 0;
         while (--n != -1) {
             if (e->f44 != 0) {
@@ -1005,7 +997,7 @@ void pppFpLoadStat(u8 *buf)
 
     if (buf != 0 && D_006E7BFC != 0) {
         w = D_006E7C00;
-        n = D_006E7BFC->count;
+        n = D_006E7BFC->header.count;
         e = D_006E7BFC->ents;
         in = buf;
         bit = 0;
@@ -1047,7 +1039,7 @@ void pppFpDispDebug(void)
     func_002EF240(D_005740C8);
     func_002EF240(D_005740F8);
     if (D_006E7BFC != 0) {
-        n = D_006E7BFC->count;
+        n = D_006E7BFC->header.count;
         s = D_006E3BD0;
         e = D_006E7BFC->ents;
         w = D_006E7C00;
@@ -1082,7 +1074,7 @@ void pppFpDispDebug(void)
 }
 
 u16 func_0026A380(void) {
-    return D_006E7BFC->count;
+    return D_006E7BFC->header.count;
 }
 
 void func_0026A390(int idx, Slot80 **ps, Slot50 **pe)
@@ -1101,7 +1093,7 @@ void func_0026A390(int idx, Slot80 **ps, Slot50 **pe)
     }
     info = D_006E7BFC;
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         s = D_006E3BD0;
         t = D_006E7C00;
         for (i = 0; i < n; i++) {
@@ -1213,7 +1205,7 @@ void func_0026A6B8(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -1235,7 +1227,7 @@ void func_0026A710(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -1256,13 +1248,13 @@ void func_0026A770(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
-        D_006A3924 = &_fp_heap;
+        D_006A3924 = &D_006E7BD0;
         while (--n != -1) {
             if (e->f46 == id) {
-                D_006A3924 = &_fp_heap;
+                D_006A3924 = &D_006E7BD0;
                 _pppAllFreePObject(s);
                 s->status = -0x1000;
             }
@@ -1280,7 +1272,7 @@ void func_0026A838(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
@@ -1301,7 +1293,7 @@ void func_0026A8A0(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E7C00;
         while (--n != -1) {
@@ -1322,7 +1314,7 @@ void func_0026A900(u16 id)
     int n;
 
     if (info != 0) {
-        n = info->count;
+        n = info->header.count;
         e = info->ents;
         s = D_006E3BD0;
         while (--n != -1) {
@@ -1341,7 +1333,7 @@ void func_0026A958(void)
     int n;
 
     if (D_006E7BFC != 0) {
-        n = D_006E7BFC->count;
+        n = D_006E7BFC->header.count;
         s = D_006E3BD0;
         while (--n != -1) {
             s->status = 0;

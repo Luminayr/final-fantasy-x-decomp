@@ -85,13 +85,6 @@ typedef struct R6Wkw0w1C {
 } R6Wkw0w1C;
 
 
-typedef struct R6WkwD0wD4wD8wDC {
-    u8 pad0[0xD0];
-    int wD0;
-    int wD4;
-    int wD8;
-    int wDC;
-} R6WkwD0wD4wD8wDC;
 
 
 extern char D_005735F8[];   /* "rect_iscroll" */

@@ -90,7 +90,7 @@ search:
     }
 }
 
-int pppFree(HHead *h, HBlk *p) /* DEBT(TYPE): returns no value, but func_00267028 returns its result */
+void pppFree(HHead *h, HBlk *p)
 {
     HBlk *b = p - 1;
     HBlk *prev;

@@ -219,16 +219,16 @@ int func_002713C0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
+    s->parts = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->aux = pppMemAlloc(D_006A3924, D_006A3924->sub, 0xC);
+    s->aux = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, 0xC);
     if (s->aux == 0) {
         return 0;
     }
-    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->rec));
+    s->rec = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->rec));
     if (s->rec == 0) {
         return 0;
     }
@@ -256,15 +256,15 @@ void func_00271528(T6_PObj *o, T6_PrEnt *ctx)
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
     if (s->parts != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->parts);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->parts);
         s->parts = 0;
     }
     if (s->aux != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->aux);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->aux);
         s->aux = 0;
     }
     if (s->rec != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->rec);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->rec);
         s->rec = 0;
     }
 }
@@ -543,13 +543,17 @@ typedef struct YanagiScroll {
     float offset, velocity, acceleration;
 } YanagiScroll;
 
+typedef struct YanagiWave {
+    Vec4 amplitude;
+    Vec4 phaseStep;
+    Vec4 frequency;
+} YanagiWave;
+
 typedef struct YanagiWaveKey {
     s32 frameTime;
     u32 model;
     YanagiScroll u, v;
-    Vec4 amplitude;
-    Vec4 phaseStep;
-    Vec4 frequency;
+    YanagiWave wave;
     u8 texture;
     u8 interval;
     u16 drawId;
@@ -604,18 +608,18 @@ int func_00272780(YanagiWaveKey *key, YanagiWaveWork *work)
         func_0019D030(anim, omdTextureGroup(shape)->texture.tex0.reg);
         work->frameCount = work->frame = func_0019D010(anim);
     }
-    if (key->amplitude.x == f0 && key->amplitude.y == f0 && key->amplitude.z == f0) {
+    if (key->wave.amplitude.x == f0 && key->wave.amplitude.y == f0 && key->wave.amplitude.z == f0) {
         work->deform = 0;
     } else {
         work->deform = 1;
     }
     if (work->deform != 0) {
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->vc * sizeof(T6_LtPt));
+        p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, shape->vc * sizeof(T6_LtPt));
         work->vertices = p;
         if (p == 0) {
             return 0;
         }
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->vc);
+        p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, shape->vc);
         work->enabled = p;
         if (p == 0) {
             return 0;
@@ -656,11 +660,11 @@ void func_002729C0(char *base, T6_PrEnt *ctx)
     YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
     if (w->vertices != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->vertices);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->vertices);
         w->vertices = 0;
     }
     if (w->enabled != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->enabled);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->enabled);
         w->enabled = 0;
     }
 }
@@ -729,17 +733,17 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
             for (i = 0; i < mdl->vc; i++, src++, dst++, flag++) {
                 if (*flag != 0) {
                     float t = (float)(src->x + src->z);
-                    u32 ix = (s32)((t + w->phase.x) * k->frequency.x);
-                    u32 iy = (s32)((t + w->phase.y) * k->frequency.y);
-                    u32 iz = (s32)((t + w->phase.z) * k->frequency.z);
-                    dst->x = src->x + (s32)(eff_sin_t[(ix >> 4) & 0xFFF] * k->amplitude.x);
-                    dst->y = src->y + (s32)(eff_sin_t[(iy >> 4) & 0xFFF] * k->amplitude.y);
-                    dst->z = src->z + (s32)(eff_sin_t[(iz >> 4) & 0xFFF] * k->amplitude.z);
+                    u32 ix = (s32)((t + w->phase.x) * k->wave.frequency.x);
+                    u32 iy = (s32)((t + w->phase.y) * k->wave.frequency.y);
+                    u32 iz = (s32)((t + w->phase.z) * k->wave.frequency.z);
+                    dst->x = src->x + (s32)(eff_sin_t[(ix >> 4) & 0xFFF] * k->wave.amplitude.x);
+                    dst->y = src->y + (s32)(eff_sin_t[(iy >> 4) & 0xFFF] * k->wave.amplitude.y);
+                    dst->z = src->z + (s32)(eff_sin_t[(iz >> 4) & 0xFFF] * k->wave.amplitude.z);
                 }
             }
-            w->phase.x += k->phaseStep.x;
-            w->phase.y += k->phaseStep.y;
-            w->phase.z += k->phaseStep.z;
+            w->phase.x += k->wave.phaseStep.x;
+            w->phase.y += k->wave.phaseStep.y;
+            w->phase.z += k->wave.phaseStep.z;
         }
         if (k->interval != 0) {
             w->elapsed++;
@@ -801,7 +805,46 @@ void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
     D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
 }
 
-int func_00272F80(u8 *k, u8 *w)
+typedef struct YanagiGridKey {
+    s32 frameTime;
+    u32 model;
+    YanagiScroll u, v;
+    YanagiWave waveXZ;
+    YanagiWave waveX;
+    u8 texture, interval;
+    u16 drawId;
+    u8 flag10, localMatrix, flag200, flag8;
+    u8 disableFlag20, includeCenter;
+    u8 pad8A[2];
+    float radius;
+    u8 followCamera;
+} YanagiGridKey;
+
+typedef struct YanagiGridWork {
+    Vec4 matrix[4];
+    Vec4 translation;
+    Vec4 rotation;
+    Vec4 scrollStep;
+    Vec4 phaseXZ;
+    Vec4 phaseX;
+    Vec4 minimum;
+    Vec4 maximum;
+    float width, depth;
+    YanagiScroll u, v;
+    T6_LtPt *vertices;
+    u16 *xPhase, *zPhase;
+    YanagiGridKey *key;
+    u8 elapsed, frame, frameCount, waves;
+    u8 overrideScroll, useMatrix;
+} YanagiGridWork;
+
+enum {
+    YANAGI_WAVE_XZ = 1,
+    YANAGI_WAVE_X = 2,
+    YANAGI_RESTORE_VERTICES = 4
+};
+
+int func_00272F80(YanagiGridKey *k, YanagiGridWork *w)
 {
     s16 minv[8];
     s16 maxv[8];
@@ -812,8 +855,8 @@ int func_00272F80(u8 *k, u8 *w)
 
     u32 id;
 
-    *(void **)&D_00372FF4 = w;
-    id = *(u32 *)(k + 4);
+    D_00372FF4 = w;
+    id = k->model;
     if (id == 0xFFFF) {
         return;
     }
@@ -821,11 +864,11 @@ int func_00272F80(u8 *k, u8 *w)
     if (mdl == 0) {
         return;
     }
-    func_002DD128(w);
-    VU0_SQC2(0, 0, w + 0x40);
-    VU0_SQC2(0, 0, w + 0x50);
-    VU0_SQC2(0, 0, w + 0x60);
-    *(float *)(w + 0x80) = *(float *)(w + 0x84) = *(float *)(w + 0x88) = *(float *)(w + 0x70) = *(float *)(w + 0x74) = *(float *)(w + 0x78) = 0.0f;
+    func_002DD128(w->matrix);
+    VU0_SQC2(0, 0, &w->translation);
+    VU0_SQC2(0, 0, &w->rotation);
+    VU0_SQC2(0, 0, &w->scrollStep);
+    w->phaseX.x = w->phaseX.y = w->phaseX.z = w->phaseXZ.x = w->phaseXZ.y = w->phaseXZ.z = 0.0f;
     if (mdl->vc > 0) {
         vtx = omdVertices(mdl);
         minv[0] = maxv[0] = vtx[0].x;
@@ -843,116 +886,105 @@ int func_00272F80(u8 *k, u8 *w)
                 maxv[2] = vtx[i].z;
             }
         }
-        *(float *)(w + 0x90) = (float)minv[0];
-        *(float *)(w + 0x94) = (float)minv[1];
-        *(float *)(w + 0x98) = (float)minv[2];
-        *(float *)(w + 0xA0) = (float)maxv[0];
-        *(float *)(w + 0xA4) = (float)maxv[1];
-        *(float *)(w + 0xA8) = (float)maxv[2];
-        *(float *)(w + 0xB0) = *(float *)(w + 0xA0) - *(float *)(w + 0x90);
-        *(float *)(w + 0xB4) = *(float *)(w + 0xA8) - *(float *)(w + 0x98);
+        w->minimum.x = (float)minv[0];
+        w->minimum.y = (float)minv[1];
+        w->minimum.z = (float)minv[2];
+        w->maximum.x = (float)maxv[0];
+        w->maximum.y = (float)maxv[1];
+        w->maximum.z = (float)maxv[2];
+        w->width = w->maximum.x - w->minimum.x;
+        w->depth = w->maximum.z - w->minimum.z;
     }
-    *(u32 *)(w + 0xD0) = 0;
-    *(float *)(w + 0xB8) = *(float *)(w + 0xBC) = *(float *)(w + 0xC0) = *(float *)(w + 0xC4) = *(float *)(w + 0xC8) = *(float *)(w + 0xCC) = 0.0f;
-    *(u8 **)(w + 0xDC) = k;
-    w[0xE0] = k[0x81];
-    w[0xE2] = 0;
-    w[0xE1] = 0;
-    anim = func_0019CFE0(k[0x80]);
+    w->vertices = 0;
+    w->u.offset = w->u.velocity = w->u.acceleration = w->v.offset = w->v.velocity = w->v.acceleration = 0.0f;
+    w->key = k;
+    w->elapsed = k->interval;
+    w->frameCount = 0;
+    w->frame = 0;
+    anim = func_0019CFE0(k->texture);
     if (anim != 0) {
         func_0019D030(anim, omdTextureGroup(mdl)->texture.tex0.reg);
-        w[0xE2] = w[0xE1] = func_0019D010(anim);
+        w->frameCount = w->frame = func_0019D010(anim);
     }
-    w[0xE3] = 0;
-    if (*(float *)(k + 0x20) != 0.0f || *(float *)(k + 0x24) != 0.0f || *(float *)(k + 0x28) != 0.0f) {
-        w[0xE3] |= 1;
+    w->waves = 0;
+    if (k->waveXZ.amplitude.x != 0.0f || k->waveXZ.amplitude.y != 0.0f || k->waveXZ.amplitude.z != 0.0f) {
+        w->waves |= YANAGI_WAVE_XZ;
     }
-    if (*(float *)(k + 0x50) != 0.0f || *(float *)(k + 0x54) != 0.0f || *(float *)(k + 0x58) != 0.0f) {
-        w[0xE3] |= 2;
+    if (k->waveX.amplitude.x != 0.0f || k->waveX.amplitude.y != 0.0f || k->waveX.amplitude.z != 0.0f) {
+        w->waves |= YANAGI_WAVE_X;
     }
-    w[0xE5] = 0;
-    w[0xE4] = 0;
-    if (w[0xE3] != 0 && vtx != 0) {
-        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->vc * 6);
-        if (*(T6_LtPt **)(w + 0xD0) == 0) {
+    w->useMatrix = 0;
+    w->overrideScroll = 0;
+    if (w->waves != 0 && vtx != 0) {
+        w->vertices = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, mdl->vc * sizeof(*w->vertices));
+        if (w->vertices == 0) {
             return 0;
         }
         for (i = 0; i < mdl->vc; i++) {
-            (*(T6_LtPt **)(w + 0xD0))[i].x = vtx[i].x;
-            (*(T6_LtPt **)(w + 0xD0))[i].y = vtx[i].y;
-            (*(T6_LtPt **)(w + 0xD0))[i].z = vtx[i].z;
+            w->vertices[i].x = vtx[i].x;
+            w->vertices[i].y = vtx[i].y;
+            w->vertices[i].z = vtx[i].z;
         }
-        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->vc * 2);
-        if (*(s16 **)(w + 0xD4) == 0) {
+        w->xPhase = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, mdl->vc * sizeof(u16));
+        if (w->xPhase == 0) {
             return 0;
         }
-        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->vc * 2);
-        if (*(s16 **)(w + 0xD8) == 0) {
+        w->zPhase = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, mdl->vc * sizeof(u16));
+        if (w->zPhase == 0) {
             return 0;
         }
         for (i = 0; i < mdl->vc; i++) {
-            (*(s16 **)(w + 0xD4))[i] = (s16)(((float)vtx[i].x - *(float *)(w + 0x90)) * 65536.0f / *(float *)(w + 0xB0));
-            (*(s16 **)(w + 0xD8))[i] = (s16)(((float)vtx[i].z - *(float *)(w + 0x98)) * 65536.0f / *(float *)(w + 0xB4));
+            w->xPhase[i] = (s16)(((float)vtx[i].x - w->minimum.x) * 65536.0f / w->width);
+            w->zPhase[i] = (s16)(((float)vtx[i].z - w->minimum.z) * 65536.0f / w->depth);
         }
     }
     return 1;
 }
 
 void func_00273488(char *base, T6_PrEnt *ctx) {
-    R6WkwD0wD4wD8wDC *w = SLOT_WORK(R6WkwD0wD4wD8wDC, base, ctx, 2);
+    YanagiGridWork *w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
 
-    w->wDC = w->wD8 = w->wD4 = w->wD0 = 0;
+    w->vertices = 0;
+    w->zPhase = w->xPhase = 0;
+    w->key = 0;
 }
 
 void func_002734B0(char *base, T6_PrEnt *ctx)
 {
-    WkfBCfC0fC8fCC *w = SLOT_WORK(WkfBCfC0fC8fCC, base, ctx, 2);
+    YanagiGridWork *w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
 
-    w->fBC = w->fC0 = w->fC8 = w->fCC = 0.0f;
+    w->u.velocity = w->u.acceleration = w->v.velocity = w->v.acceleration = 0.0f;
 }
-
-typedef struct Yanagi34D8Key {
-    int w0;
-    int id;
-} Yanagi34D8Key;
-
-typedef struct Yanagi34D8Work {
-    u8 pad0[0xD0];
-    T6_LtPt *pD0;
-    void *pD4;
-    void *pD8;
-    Yanagi34D8Key *pDC;
-} Yanagi34D8Work;
 
 void func_002734D8(char *base, T6_PrEnt *ctx)
 {
-    Yanagi34D8Work *w = SLOT_WORK(Yanagi34D8Work, base, ctx, 2);
+    YanagiGridWork *w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
     OmdH *shape;
     T6_LtPt *dst;
     T6_LtPt *src;
     int i;
 
-    if (w->pD0 != 0) {
-        src = w->pD0;
-        shape = D_006A3924->res[w->pDC->id].shape;
+    if (w->vertices != 0) {
+        src = w->vertices;
+        shape = D_006A3924->res[w->key->model].shape;
         dst = omdVertices(shape);
         for (i = 0; i < shape->vc; i++) {
             dst[i].x = src[i].x;
             dst[i].y = src[i].y;
             dst[i].z = src[i].z;
         }
-        if (w->pD0 != 0) {
-            func_00267028(D_006A3924, D_006A3924->sub, w->pD0);
-            w->pD0 = 0;
+        if (w->vertices != 0) {
+            func_00267028(&D_006A3924->main, &D_006A3924->sub, w->vertices);
+            w->vertices = 0;
         }
     }
-    if (w->pD4 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->pD4);
-        w->pD4 = 0;
+    if (w->xPhase != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->xPhase);
+        w->xPhase = 0;
     }
-    if (w->pD8 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->pD8);
-        w->pD8 = 0;
+    if (w->zPhase != 0) {
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->zPhase);
+        w->zPhase = 0;
     }
     D_00372FF4 = 0;
 }
@@ -973,7 +1005,7 @@ extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern void func_002DD0C0(void *, void *);
 
-void func_002735F8(void *base_, void *k_, void *ctx_)
+void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
 {
     OpMdDrawReq draw;
     float pos[4] __attribute__((aligned(16)));
@@ -990,31 +1022,32 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     float matE[16] __attribute__((aligned(16)));
     float matF[16] __attribute__((aligned(16)));
     float matG[16] __attribute__((aligned(16)));
-    char *base = base_;
-    u8 *k = k_;
+    ScriptWork *base = base_;
+    YanagiGridKey *k = k_;
     T6_PrEnt *ctx = ctx_;
-    u8 *w;
-    u8 *mdl;
-    u8 *mdl2;
+    YanagiGridWork *w;
+    OmdH *mdl;
+    OmdH *mdl2;
     float len, stepx, stepz;
     int nz, nx, ix;
     int i;
     int t;
     u32 jx;
     u32 jy, jz;
-    u16 *dst, *src, *d4, *d8;
+    T6_LtPt *dst, *src;
+    u16 *xPhase, *zPhase;
     float px, py, pz;
     int ax, ay, az, mx, my, mz;
 
-    w = SLOT_WORK(u8, base, ctx, 2);
-    if (*(u32 *)(k + 4) == 0xFFFF) {
+    w = SLOT_WORK(YanagiGridWork, base, ctx, 2);
+    if (k->model == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)(k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->model].shape;
     if (mdl == 0) {
         return;
     }
-    if (*(u32 *)(w + 0xDC) == 0) {
+    if (w->key == 0) {
         if (func_00272F80(k, w) == 0) {
             return;
         }
@@ -1023,142 +1056,142 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
      * pointer is allocated differently (LEV 50). */
     mdl2 = mdl;
     if (D_006A3BC4 == 0) {
-        if (w[0xE4] == 0) {
-            if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-                *(float *)(w + 0xB8) += *(float *)(k + 0x08);
-                *(float *)(w + 0xBC) += *(float *)(k + 0x0C);
-                *(float *)(w + 0xC0) += *(float *)(k + 0x10);
-                *(float *)(w + 0xC4) += *(float *)(k + 0x14);
-                *(float *)(w + 0xC8) += *(float *)(k + 0x18);
-                *(float *)(w + 0xCC) += *(float *)(k + 0x1C);
+        if (w->overrideScroll == 0) {
+            if (k->frameTime == base->frameTime) {
+                w->u.offset += k->u.offset;
+                w->u.velocity += k->u.velocity;
+                w->u.acceleration += k->u.acceleration;
+                w->v.offset += k->v.offset;
+                w->v.velocity += k->v.velocity;
+                w->v.acceleration += k->v.acceleration;
             }
-            *(float *)(w + 0xBC) += *(float *)(w + 0xC0);
-            *(float *)(w + 0xB8) += *(float *)(w + 0xBC);
-            *(float *)(w + 0xC8) += *(float *)(w + 0xCC);
-            *(float *)(w + 0xC4) += *(float *)(w + 0xC8);
+            w->u.velocity += w->u.acceleration;
+            w->u.offset += w->u.velocity;
+            w->v.velocity += w->v.acceleration;
+            w->v.offset += w->v.velocity;
         } else {
-            *(float *)(w + 0xB8) += *(float *)(w + 0x60);
-            *(float *)(w + 0xC4) += *(float *)(w + 0x64);
+            w->u.offset += w->scrollStep.x;
+            w->v.offset += w->scrollStep.y;
         }
-        *(float *)(w + 0xB8) = (float)func_002E8D40((double)*(float *)(w + 0xB8), 32768.0);
-        *(float *)(w + 0xC4) = (float)func_002E8D40((double)*(float *)(w + 0xC4), 32768.0);
-        if (w[0xE3] & 4) {
-            dst = (u16 *)(mdl + *(u32 *)(mdl + 8));
-            src = *(u16 **)(w + 0xD0);
-            for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
-                dst[0] = src[0];
-                dst[1] = src[1];
-                dst[2] = src[2];
-                src += 3;
-                dst += 3;
+        w->u.offset = (float)func_002E8D40((double)w->u.offset, 32768.0);
+        w->v.offset = (float)func_002E8D40((double)w->v.offset, 32768.0);
+        if (w->waves & YANAGI_RESTORE_VERTICES) {
+            dst = omdVertices(mdl);
+            src = w->vertices;
+            for (i = 0; i < mdl->vc; i++) {
+                dst->x = src->x;
+                dst->y = src->y;
+                dst->z = src->z;
+                src++;
+                dst++;
             }
         } else {
-            if (w[0xE3] & 1) {
-                dst = (u16 *)(mdl + *(u32 *)(mdl + 8));
-                px = *(float *)(w + 0x70);
-                py = *(float *)(w + 0x74);
-                pz = *(float *)(w + 0x78);
+            if (w->waves & YANAGI_WAVE_XZ) {
+                dst = omdVertices(mdl);
+                px = w->phaseXZ.x;
+                py = w->phaseXZ.y;
+                pz = w->phaseXZ.z;
                 ax = (int)px;
                 ay = (int)py;
                 az = (int)pz;
-                mx = (int)*(float *)(k + 0x40);
-                my = (int)*(float *)(k + 0x44);
-                mz = (int)*(float *)(k + 0x48);
-                src = *(u16 **)(w + 0xD0);
-                d4 = *(u16 **)(w + 0xD4);
-                d8 = *(u16 **)(w + 0xD8);
-                for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
-                    t = d4[i] + d8[i];
+                mx = (int)k->waveXZ.frequency.x;
+                my = (int)k->waveXZ.frequency.y;
+                mz = (int)k->waveXZ.frequency.z;
+                src = w->vertices;
+                xPhase = w->xPhase;
+                zPhase = w->zPhase;
+                for (i = 0; i < mdl->vc; i++) {
+                    t = xPhase[i] + zPhase[i];
                     jx = (t + ax) * mx;
                     jy = (t + ay) * my;
                     jz = (t + az) * mz;
-                    dst[0] = src[0] + (s32)(eff_sin_t[(jx >> 4) & 0xFFF] * *(float *)(k + 0x20));
-                    dst[1] = src[1] + (s32)(eff_sin_t[(jy >> 4) & 0xFFF] * *(float *)(k + 0x24));
-                    dst[2] = src[2] + (s32)(eff_sin_t[(jz >> 4) & 0xFFF] * *(float *)(k + 0x28));
-                    src += 3;
-                    dst += 3;
+                    dst->x = src->x + (s32)(eff_sin_t[(jx >> 4) & 0xFFF] * k->waveXZ.amplitude.x);
+                    dst->y = src->y + (s32)(eff_sin_t[(jy >> 4) & 0xFFF] * k->waveXZ.amplitude.y);
+                    dst->z = src->z + (s32)(eff_sin_t[(jz >> 4) & 0xFFF] * k->waveXZ.amplitude.z);
+                    src++;
+                    dst++;
                 }
-                *(float *)(w + 0x70) = px + *(float *)(k + 0x30) * 256.0f;
-                *(float *)(w + 0x74) = py + *(float *)(k + 0x34) * 256.0f;
-                *(float *)(w + 0x78) = pz + *(float *)(k + 0x38) * 256.0f;
+                w->phaseXZ.x = px + k->waveXZ.phaseStep.x * 256.0f;
+                w->phaseXZ.y = py + k->waveXZ.phaseStep.y * 256.0f;
+                w->phaseXZ.z = pz + k->waveXZ.phaseStep.z * 256.0f;
             }
-            if (w[0xE3] & 2) {
-                dst = (u16 *)(mdl + *(u32 *)(mdl + 8));
-                px = *(float *)(w + 0x80);
-                py = *(float *)(w + 0x84);
-                pz = *(float *)(w + 0x88);
+            if (w->waves & YANAGI_WAVE_X) {
+                dst = omdVertices(mdl);
+                px = w->phaseX.x;
+                py = w->phaseX.y;
+                pz = w->phaseX.z;
                 ax = (int)px;
                 ay = (int)py;
                 az = (int)pz;
-                mx = (int)*(float *)(k + 0x70);
-                my = (int)*(float *)(k + 0x74);
-                mz = (int)*(float *)(k + 0x78);
-                src = *(u16 **)(w + 0xD0);
-                d4 = *(u16 **)(w + 0xD4);
-                for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
-                    t = d4[i];
+                mx = (int)k->waveX.frequency.x;
+                my = (int)k->waveX.frequency.y;
+                mz = (int)k->waveX.frequency.z;
+                src = w->vertices;
+                xPhase = w->xPhase;
+                for (i = 0; i < mdl->vc; i++) {
+                    t = xPhase[i];
                     jx = (t + ax) * mx;
                     jy = (t + ay) * my;
                     jz = (t + az) * mz;
-                    dst[0] = src[0] + (s32)(eff_sin_t[(jx >> 4) & 0xFFF] * *(float *)(k + 0x50));
-                    dst[1] = src[1] + (s32)(eff_sin_t[(jy >> 4) & 0xFFF] * *(float *)(k + 0x54));
-                    dst[2] = src[2] + (s32)(eff_sin_t[(jz >> 4) & 0xFFF] * *(float *)(k + 0x58));
-                    src += 3;
-                    dst += 3;
+                    dst->x = src->x + (s32)(eff_sin_t[(jx >> 4) & 0xFFF] * k->waveX.amplitude.x);
+                    dst->y = src->y + (s32)(eff_sin_t[(jy >> 4) & 0xFFF] * k->waveX.amplitude.y);
+                    dst->z = src->z + (s32)(eff_sin_t[(jz >> 4) & 0xFFF] * k->waveX.amplitude.z);
+                    src++;
+                    dst++;
                 }
-                *(float *)(w + 0x80) = px + *(float *)(k + 0x60) * 256.0f;
-                *(float *)(w + 0x84) = py + *(float *)(k + 0x64) * 256.0f;
-                *(float *)(w + 0x88) = pz + *(float *)(k + 0x68) * 256.0f;
+                w->phaseX.x = px + k->waveX.phaseStep.x * 256.0f;
+                w->phaseX.y = py + k->waveX.phaseStep.y * 256.0f;
+                w->phaseX.z = pz + k->waveX.phaseStep.z * 256.0f;
             }
         }
-        if (k[0x81] != 0) {
-            w[0xE0]++;
-            if (w[0xE0] >= k[0x81]) {
-                W3ImgPair *anim = func_0019CFE0(k[0x80]);
+        if (k->interval != 0) {
+            w->elapsed++;
+            if (w->elapsed >= k->interval) {
+                W3ImgPair *anim = func_0019CFE0(k->texture);
                 if (anim != 0) {
-                    w[0xE0] = 0;
-                    w[0xE1]++;
-                    if (w[0xE1] >= w[0xE2]) {
-                        w[0xE1] = 0;
+                    w->elapsed = 0;
+                    w->frame++;
+                    if (w->frame >= w->frameCount) {
+                        w->frame = 0;
                     }
-                    func_0019D008(anim, w[0xE1]);
+                    func_0019D008(anim, w->frame);
                 }
             }
         }
     }
     func_00270CD8((void *)matA);
-    box[0][0] = *(float *)(w + 0x90);
-    box[0][1] = *(float *)(w + 0x94);
-    box[0][2] = *(float *)(w + 0x98);
+    box[0][0] = w->minimum.x;
+    box[0][1] = w->minimum.y;
+    box[0][2] = w->minimum.z;
     box[0][3] = 1.0f;
-    box[1][0] = *(float *)(w + 0xA0);
-    box[1][1] = *(float *)(w + 0xA4);
-    box[1][2] = *(float *)(w + 0xA8);
+    box[1][0] = w->maximum.x;
+    box[1][1] = w->maximum.y;
+    box[1][2] = w->maximum.z;
     box[1][3] = 1.0f;
-    box[2][0] = *(float *)(w + 0x90);
-    box[2][1] = *(float *)(w + 0x94);
-    box[2][2] = *(float *)(w + 0xA8);
+    box[2][0] = w->minimum.x;
+    box[2][1] = w->minimum.y;
+    box[2][2] = w->maximum.z;
     box[2][3] = 1.0f;
-    box[3][0] = *(float *)(w + 0xA0);
-    box[3][1] = *(float *)(w + 0xA4);
-    box[3][2] = *(float *)(w + 0x98);
+    box[3][0] = w->maximum.x;
+    box[3][1] = w->maximum.y;
+    box[3][2] = w->minimum.z;
     box[3][3] = 1.0f;
-    rot[0] = *(float *)(w + 0x50) * 651.89862060546875f;
-    rot[1] = *(float *)(w + 0x54) * 651.89862060546875f;
-    rot[2] = *(float *)(w + 0x58) * 651.89862060546875f;
+    rot[0] = w->rotation.x * 651.89862060546875f;
+    rot[1] = w->rotation.y * 651.89862060546875f;
+    rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
     VU0_SQC2(0, 0, trans);
-    YANAGI_VEC_LENGTH(tmp, base + 0x10);
+    YANAGI_VEC_LENGTH(tmp, base->m10);
     len = tmp[0];
     scale[0] = len;
-    YANAGI_VEC_LENGTH(tmp, base + 0x20);
+    YANAGI_VEC_LENGTH(tmp, &base->m10[1]);
     scale[1] = len;
-    YANAGI_VEC_LENGTH(tmp, base + 0x30);
+    YANAGI_VEC_LENGTH(tmp, &base->m10[2]);
     scale[2] = len;
     scale[3] = 1.0f;
-    stepx = *(float *)(w + 0xB0) * len;
-    stepz = *(float *)(w + 0xB4) * len;
-    if (k[0x90] == 0) {
+    stepx = w->width * len;
+    stepz = w->depth * len;
+    if (k->followCamera == 0) {
         VU0_SQC2(0, 0, ofs);
     } else {
         func_002DCF48(matD, D_006A3970);
@@ -1166,46 +1199,46 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
         ofs[0] = (float)((double)ofs[0] - func_002E8D40((double)ofs[0], (double)stepx));
         ofs[2] = (float)((double)ofs[2] - func_002E8D40((double)ofs[2], (double)stepz));
     }
-    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MMI_MUL_COLOR(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
     draw.flags = 4;
-    if (k[0x84] != 0) {
+    if (k->flag10 != 0) {
         draw.flags |= 0x10;
     }
-    if (k[0x85] != 0) {
+    if (k->localMatrix != 0) {
         draw.flags &= ~0x10;
     }
-    if (k[0x86] != 0) {
+    if (k->flag200 != 0) {
         draw.flags |= 0x200;
     }
-    if (k[0x87] != 0) {
+    if (k->flag8 != 0) {
         draw.flags |= 0x8;
     }
-    if (k[0x88] == 0) {
+    if (k->disableFlag20 == 0) {
         draw.flags |= 0x20;
     }
     draw.x04 = D_00303550;
-    if (k[0x82] == 0xFF) {
-        draw.drawId = *(u16 *)(mdl + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw.drawId = omdDrawId(mdl);
     } else {
-        draw.drawId = *(u16 *)(k + 0x82);
+        draw.drawId = k->drawId;
     }
     draw.lightColors = D_006A3B70;
-    draw.points = *(T6_LtPt **)(base + 0x90);
+    draw.points = base->pts;
     draw.lightPositions = D_006A3B30;
-    draw.uv.offset.u = (s32)(*(float *)(w + 0xB8) * 65536.0f);
-    nz = (s32)(*(float *)(k + 0x8C) / stepz + 1.0f);
-    nx = (s32)(*(float *)(k + 0x8C) / stepx + 1.0f);
-    draw.uv.offset.v = (s32)(*(float *)(w + 0xC4) * 65536.0f);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.uv.offset.u = (s32)(w->u.offset * 65536.0f);
+    nz = (s32)(k->radius / stepz + 1.0f);
+    nx = (s32)(k->radius / stepx + 1.0f);
+    draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
+    draw.x3C = base->w94;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
     draw.matrix = matE;
     draw.x44 = 0;
-    draw.localMatrix = base + 0x10;
+    draw.localMatrix = base->m10;
     draw.x30 = matF;
     draw.x40 = 0;
     pos[1] = pos[3] = 0.0f;
@@ -1214,31 +1247,31 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
             pos[2] = (float)i * stepz;
             pos[0] = (float)ix * stepx;
             YANAGI_VEC_LENGTH(tmp, pos);
-            if (tmp[0] <= *(float *)(k + 0x8C)) {
-                if (i == 0 && ix == 0 && k[0x89] == 0) {
+            if (tmp[0] <= k->radius) {
+                if (i == 0 && ix == 0 && k->includeCenter == 0) {
                     continue;
                 }
-                if (k[0x85] != 0) {
+                if (k->localMatrix != 0) {
                     if (ix < -1 || ix > 1 || i < -1 || i > 1) {
                         draw.flags &= ~0x2000;
                     } else {
                         draw.flags |= 0x2000;
                     }
                 }
-                if (w[0xE5] == 0) {
+                if (w->useMatrix == 0) {
                     func_002DD128(matC);
-                    matC[12] = *(float *)(w + 0x40) + ofs[0] + pos[0];
-                    matC[13] = *(float *)(w + 0x44);
-                    matC[14] = *(float *)(w + 0x48) + ofs[2] + pos[2];
-                    op_rt_m_yxz(w, matC, rot, trans);
-                    func_002DCE38(matF, w, base + 0x10);
+                    matC[12] = w->translation.x + ofs[0] + pos[0];
+                    matC[13] = w->translation.y;
+                    matC[14] = w->translation.z + ofs[2] + pos[2];
+                    op_rt_m_yxz(w->matrix, matC, rot, trans);
+                    func_002DCE38(matF, w->matrix, base->m10);
                 } else {
                     func_002DD128(matC);
                     matC[12] = ofs[0] + pos[0];
                     matC[14] = ofs[2] + pos[2];
-                    func_002DD0C0(matG, w);
+                    func_002DD0C0(matG, w->matrix);
                     func_002DCE38(matG, matG, matC);
-                    func_002DCE38(matF, matG, base + 0x10);
+                    func_002DCE38(matF, matG, base->m10);
                 }
                 func_002DCE38(matF, D_006A3970, matF);
                 func_002DCE38(matE, D_006A3A70, matF);
@@ -1253,17 +1286,15 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
 }
 
 
-int func_00274340(void)
+struct YanagiGridWork *func_00274340(void)
 {
     return D_00372FF4;
 }
 
-extern void _274350_free(void *, void *, void *) __asm__("func_00267028");
-
 typedef struct SimulationEvent {
     s32 frameTime;
     u32 model;
-    float uvDelta[2][3];
+    YanagiScroll u, v;
     u16 drawId;
     u8 anchorCount;
     u8 useDamping;
@@ -1287,20 +1318,15 @@ typedef struct SimulationEvent {
 
 typedef struct {
     R2ObjA8 *simulation;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
+    YanagiScroll u, v;
     SimulationEvent *event;
-} Work274350;
+} YanagiSimulationWork;
 
-s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
+s32 func_00274350(ScriptWork *base, SimulationEvent *key, YanagiSimulationWork *w)
 {
     float v0[4] __attribute__((aligned(16)));
-    float v1[4] __attribute__((aligned(16)));
-    float v2[4] __attribute__((aligned(16)));
+    Vec4 v1 __attribute__((aligned(16)));
+    Vec4 v2 __attribute__((aligned(16)));
     s32 id = key->model;
     OmdH *mdl;
     register R2ObjA8 *sim __asm__("$4"); /* DEBT(REG): retain the handle in a0 for model initialization */
@@ -1354,7 +1380,7 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
             grp = &D_006A3924->grp[key->group[3]];
             break;
         }
-        buf = pppMemAlloc(D_006A3924, D_006A3924->sub, grp->n * sizeof(*buf));
+        buf = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, grp->n * sizeof(*buf));
         if (buf == 0) {
             return 0;
         }
@@ -1362,7 +1388,7 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
             buf[j] = grp->idx[j];
         }
         rcbgPSimAddNail(w->simulation, i, buf, grp->n);
-        _274350_free(D_006A3924, D_006A3924->sub, buf);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, buf);
     }
     if (key->useDamping != 0) {
         rcbgPSimAddDamp(w->simulation, key->damping);
@@ -1375,15 +1401,15 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
         rcbgPSimAddGravity(w->simulation, v0);
     }
     if (key->useWind != 0) {
-        v1[0] = key->direction.x;
-        v1[1] = key->direction.y;
-        v1[2] = key->direction.z;
-        *(u32 *)&v1[3] = 0;
-        v2[0] = key->variation.x;
-        v2[1] = key->variation.y;
-        v2[2] = key->variation.z;
-        *(u32 *)&v2[3] = 0;
-        rcbgPSimAddWind(w->simulation, (Vec4 *)v1, (Vec4 *)v2, key->windInterval);
+        v1.x = key->direction.x;
+        v1.y = key->direction.y;
+        v1.z = key->direction.z;
+        *(u32 *)&v1.w = 0;
+        v2.x = key->variation.x;
+        v2.y = key->variation.y;
+        v2.z = key->variation.z;
+        *(u32 *)&v2.w = 0;
+        rcbgPSimAddWind(w->simulation, &v1, &v2, key->windInterval);
     }
     drawFlags = &func_00198860(w->simulation)->flags;
     *drawFlags = 4;
@@ -1403,12 +1429,12 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
         *drawFlags |= 0x20;
     }
     w->event = key;
-    w->f04 = w->f08 = w->f0C = w->f10 = w->f14 = w->f18 = 0.0f;
+    w->u.offset = w->u.velocity = w->u.acceleration = w->v.offset = w->v.velocity = w->v.acceleration = 0.0f;
     return 1;
 }
 
 void func_002746A8(char *base, T6_PrEnt *ctx) {
-    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
+    YanagiSimulationWork *w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
 
     w->simulation = 0;
     w->event = 0;
@@ -1416,13 +1442,13 @@ void func_002746A8(char *base, T6_PrEnt *ctx) {
 
 void func_002746C8(char *base, T6_PrEnt *ctx)
 {
-    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
+    YanagiSimulationWork *w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
 
-    w->f08 = w->f0C = w->f14 = w->f18 = 0.0f;
+    w->u.velocity = w->u.acceleration = w->v.velocity = w->v.acceleration = 0.0f;
 }
 
 void func_002746F0(char *base, T6_PrEnt *ctx) {
-    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
+    YanagiSimulationWork *w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
 
     if (w->simulation != 0) {
         func_00198318(w->simulation);
@@ -1442,13 +1468,13 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
 {
     R2ObjA8 *sim;
     float mat[16] __attribute__((aligned(16)));
-    Work274350 *w;
+    YanagiSimulationWork *w;
     OmdH *mdl;
     OpMdDrawReq *draw;
     u32 packetAddress;
     T6_LtPt *points;
 
-    w = SLOT_WORK(Work274350, base, ctx, 2);
+    w = SLOT_WORK(YanagiSimulationWork, base, ctx, 2);
     if (k->model == 0xFFFF) {
         return;
     }
@@ -1463,22 +1489,22 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     }
     if (D_006A3BC4 == 0) {
         if (k->frameTime == base->frameTime) {
-            w->f04 += k->uvDelta[0][0];
-            w->f08 += k->uvDelta[0][1];
-            w->f0C += k->uvDelta[0][2];
-            w->f10 += k->uvDelta[1][0];
-            w->f14 += k->uvDelta[1][1];
-            w->f18 += k->uvDelta[1][2];
+            w->u.offset += k->u.offset;
+            w->u.velocity += k->u.velocity;
+            w->u.acceleration += k->u.acceleration;
+            w->v.offset += k->v.offset;
+            w->v.velocity += k->v.velocity;
+            w->v.acceleration += k->v.acceleration;
         }
-        w->f08 += w->f0C;
-        w->f04 += w->f08;
-        w->f14 += w->f18;
-        w->f10 += w->f14;
-        w->f04 = (float)func_002E8D40((double)w->f04, 32768.0);
-        w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+        w->u.velocity += w->u.acceleration;
+        w->u.offset += w->u.velocity;
+        w->v.velocity += w->v.acceleration;
+        w->v.offset += w->v.velocity;
+        w->u.offset = (float)func_002E8D40((double)w->u.offset, 32768.0);
+        w->v.offset = (float)func_002E8D40((double)w->v.offset, 32768.0);
     }
     draw = func_00198860(w->simulation);
-    MMI_MUL_COLOR(draw->color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MMI_MUL_COLOR(draw->color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw->color.channel[3] == 0) {
         return;
     }
@@ -1490,8 +1516,8 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     }
     draw->x0A = 0;
     {
-        float u = w->f04 * 65536.0f;
-        float v = w->f10 * 65536.0f;
+        float u = w->u.offset * 65536.0f;
+        float v = w->v.offset * 65536.0f;
         draw->x0C.word = 0;
         draw->uv.offset.u = (s32)u;
         draw->uv.offset.v = (s32)v;
@@ -1576,7 +1602,7 @@ int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w)
     u32 i;
 
     func_00275320(buf);
-    m = pppMemAlloc(D_006A3924, D_006A3924->sub, key->count * sizeof(*m));
+    m = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, key->count * sizeof(*m));
     w->particles = m;
     if (m == 0) {
         return 0;
@@ -1600,7 +1626,7 @@ void func_00274CA0(ScriptWork *base, T6_PrEnt *ctx) {
     YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
     if (w->particles != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->particles);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->particles);
         w->particles = 0;
     }
 }
@@ -2062,12 +2088,12 @@ int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
+    s->parts = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->rec));
+    s->rec = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->rec));
     if (s->rec == 0) {
         return 0;
     }
@@ -2094,11 +2120,11 @@ void func_00275BB8(char *base, T6_PrEnt *ctx)
     Wkp40p4C *w = SLOT_WORK(Wkp40p4C, base, ctx, 0);
 
     if (w->p40 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->p40);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->p40);
         w->p40 = 0;
     }
     if (w->p4C != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->p4C);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->p4C);
         w->p4C = 0;
     }
 }

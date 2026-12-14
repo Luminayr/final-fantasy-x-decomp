@@ -365,16 +365,16 @@ int func_0027A7F0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
+    s->parts = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
     func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
-    s->aux = pppMemAlloc(D_006A3924, D_006A3924->sub, 0xC);
+    s->aux = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, 0xC);
     if (s->aux == 0) {
         return 0;
     }
-    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->rec));
+    s->rec = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, s->nrec * sizeof(*s->rec));
     if (s->rec == 0) {
         return 0;
     }
@@ -402,12 +402,12 @@ void func_0027A958(T6_PObj *o, T6_PrEnt *ctx)
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
     if (s->parts != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->parts);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->parts);
         s->parts = 0;
     }
-    func_00267028(D_006A3924, D_006A3924->sub, s->aux);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, s->aux);
     if (s->rec != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->rec);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->rec);
         s->rec = 0;
     }
 }

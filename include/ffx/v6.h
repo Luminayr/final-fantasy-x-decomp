@@ -80,42 +80,6 @@ typedef struct WkRing {
 /* ---- particle update (func_002725B8, func_0027BA78). DEBT(NAME): names guessed from the use ---- */
 void func_002DD020(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs);
 
-/* DEBT(NAME): simple block heap (pppCreateHeap init, pppAlloc alloc). Blocks are 16-byte headers
- * chained by next/prev; the last block is a used sentinel. */
-typedef struct HBlk {
-    struct HBlk *next;
-    struct HBlk *prev;
-    int used;
-    int pad;
-} HBlk;
-
-typedef struct HHead {
-    HBlk *cur;
-    HBlk *first;
-    HBlk *last;
-    int used;
-} HHead;
-
-int pppFree(HHead *h, HBlk *p);
-
-/* DEBT(NAME): heap manager setup block (pppInitEnv) and a full view of HeapMgr (types.h keeps sub as bytes) */
-typedef struct HeapCfg {
-    u8 pad0[0x14];
-    int w14;
-    ShapeAnimation **tbl;
-    char *p1C;
-} HeapCfg;
-
-typedef struct HeapMgrV {
-    HHead main;
-    HHead sub;
-    int w20;
-    ShapeAnimation **tbl;
-    char *p28;
-} HeapMgrV;
-
-void pppCreateHeap(HHead *h, HBlk *buf, int size);
-
 typedef void (*ScriptSlotCallback)(ScriptWork *base, int arg);
 extern ScriptSlotCallback *D_006A3BC8;
 void pppDeletePObject(ScriptWork *o);
@@ -214,7 +178,6 @@ void func_00298D80(void);
 void op_et_battle_init(int h);
 
 /* DEBT(NAME): heap manager used by the 0x2B1448 wrappers; owner block holding its setup at +0xD0 */
-extern HeapMgrV D_006F2CB0;
 extern u8 D_0036F210[];
 typedef struct V6HeapOwner {
     u8 pad0[0xBC];

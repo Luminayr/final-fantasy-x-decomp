@@ -26,19 +26,13 @@ void func_00266F48(R6Link *n) {
     }
 }
 
-typedef struct {
-    void *first;
-    void *last;
-} PppSubHeap;
-
-void *pppMemAlloc(void *heap, void *sub, int size)
+void *pppMemAlloc(HHead *heap, HHead *sub, int size)
 {
-    PppSubHeap *sh = sub;
     void *p = pppAlloc(heap, size);
 
     D_0036F204 = 0;
     if (p == 0) {
-        if (sh->last == 0 || (p = pppAlloc(sub, size)) == 0) {
+        if (sub->first == 0 || (p = pppAlloc(sub, size)) == 0) {
             func_002EF240(D_00573FB0, size);
             D_0036F204 = 1;
             return 0;
@@ -47,16 +41,17 @@ void *pppMemAlloc(void *heap, void *sub, int size)
     return p;
 }
 
-int func_00267028(void *heap, void *sub, void *p)
+void func_00267028(HHead *heap, HHead *sub, void *p)
 {
-    HHead *hh = heap;
     HBlk *blk = p;
 
     if (p != 0) {
-        if (blk <= hh->last) {
-            return pppFree(heap, p);
+        if (blk <= heap->last) {
+            pppFree(heap, p);
+            __asm__ volatile(""); /* DEBT(ORDER): keep the primary free from becoming a tail call. */
         } else {
-            return pppFree(sub, p);
+            pppFree(sub, p);
+            __asm__ volatile(""); /* DEBT(ORDER): keep the secondary free from becoming a tail call. */
         }
     }
 }
@@ -159,7 +154,7 @@ ScriptWork *func_00267320(T6_ColMgr *m, T6_PrCls *cls)
     ScriptWork **prev;
     int prio;
 
-    o = pppMemAlloc(D_006A3924, &D_006A3924->sub, def->eventTableOffset + def->n * sizeof(PropertyEvent *));
+    o = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, def->eventTableOffset + def->n * sizeof(PropertyEvent *));
     if (o == 0) {
         return 0;
     }
@@ -218,7 +213,7 @@ void pppDeletePObject(ScriptWork *o)
     } else if (cls->first == o) {
         cls->first = o->next;
     }
-    func_00267028(D_006A3924, D_006A3924->sub, o);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, o);
 }
 
 void _pppAllFreePObject(Slot80 *s)
@@ -232,7 +227,7 @@ void _pppAllFreePObject(Slot80 *s)
     }
     s->list = 0;
     if (s->classes != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, s->classes);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, s->classes);
         s->classes = 0;
     }
     D_006A3BC8 = 0;
@@ -328,7 +323,7 @@ void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
     mng->definitions = (T6_PrDef **)classWords;
     mng->count = cnt;
     if (cnt != 0) {
-        void *mem = pppMemAlloc(D_006A3924, D_006A3924->sub, cnt * sizeof(T6_PrCls));
+        void *mem = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, cnt * sizeof(T6_PrCls));
         mng->classes = mem;
         if (mem == 0) {
             mng->status = -0x1000;
@@ -476,16 +471,14 @@ void _pppInitData(void *arg0, void *arg1)
 
 void pppInitEnv(HeapMgr *m, HeapCfg *cfg, void *buf, int size)
 {
-    HeapMgrV *v = (HeapMgrV *)m; /* DEBT(CAST): HeapMgr describes sub as bytes */
-
     D_006A3924 = m;
     if (cfg != 0) {
-        v->w20 = cfg->w14;
-        v->tbl = cfg->tbl;
-        v->p28 = cfg->p1C;
+        m->res = cfg->res;
+        m->tbl = cfg->tbl;
+        m->grp = cfg->grp;
     }
-    pppCreateHeap(&v->main, buf, size);
-    v->sub.first = 0;
+    pppCreateHeap(&m->main, buf, size);
+    m->sub.first = 0;
 }
 
 void func_00267AC0(void) {

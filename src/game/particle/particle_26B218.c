@@ -316,7 +316,7 @@ void func_0026BB78(char *base, u8 *k, T6_PrEnt *ctx)
     n = *(s32 *)ra;
     dst = *(s16 **)&w[3];
     if (dst == 0) {
-        s16 *p = pppMemAlloc(D_006A3924, (u8 *)D_006A3924 + 0x10, n << 3);
+        s16 *p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, n << 3);
         *(s16 **)&w[3] = p;
         if (p == 0) {
             return;
@@ -359,7 +359,7 @@ void func_0026BD98(char *base, T6_PrEnt *ctx) {
     R6HeapRef1 *w = SLOT_WORK(R6HeapRef1, base, ctx, 0);
 
     if (w->pC != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->pC);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, w->pC);
         w->pC = 0;
     }
 }

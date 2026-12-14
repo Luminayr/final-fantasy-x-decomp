@@ -167,7 +167,7 @@ extern s8 D_003271BC;
 extern int D_003271C0;
 extern int D_00327910;
 extern int D_00327928;
-extern int D_00327970;
+extern HeapCfg D_00327970;
 extern u8 D_0036E698[][0x20]; /* 0x20-byte entries (asm indexes with sll 5) */
 extern ObjTable D_0036F1F0;
 extern int D_003708B8;
@@ -180,7 +180,7 @@ extern int D_003708D8;
 extern int D_003708DC;
 extern int D_003708E0;
 extern int D_003708E4;
-extern int D_00372FF4;
+extern struct YanagiGridWork *D_00372FF4;
 extern u32 D_00373050;
 extern u8 D_003730E4;
 extern ResEntry owu_chr_status[0xF0];
@@ -420,7 +420,8 @@ extern HeapMgr *D_006A3924;
 extern int D_006A3BC4;
 extern u8 *D_006A3BCC; /* write cursor of a packet buffer (read at start, written back at end: c_2567F0.c) */
 extern Slot80 D_006E3BD0[];
-extern SizeInfo D_006E7BD0;
+extern HeapMgr D_006E7BD0;
+extern HeapMgr D_006F2CB0;
 extern Ent50Tbl *D_006E7BFC;
 extern Slot50 D_006E7C00[];
 extern PtrSlots D_006EA790;

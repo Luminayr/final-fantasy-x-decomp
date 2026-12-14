@@ -19,9 +19,6 @@ struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 void Sg_Blur(int);
-struct HeapMgr;
-struct HeapCfg;
-void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
 int MsGetEff2Chr(int);
 
 typedef struct RcefMainCtx {
@@ -67,7 +64,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
     o->p0C = t1;
     o->w10 = env;
     o->w14 = t2;
-    o->w18 = (void **)pppMemAlloc(env, env->sub, t2 * 4);
+    o->w18 = (void **)pppMemAlloc(&env->main, &env->sub, t2 * 4);
     func_001A1ED8(&o->sched);
     if (rcefIsBattle() != 0) {
         s8 *list;
@@ -107,7 +104,7 @@ void rcefMainProcRunAfter(void *p) {
     temp_6 = o->w18;
     D_006A3924 = temp_4;
     if (temp_6 != 0) {
-        func_00267028(temp_4, temp_4->sub, temp_6);
+        func_00267028(&temp_4->main, &temp_4->sub, temp_6);
         o->w18 = 0;
     }
     func_001A1F28(&o->sched);
@@ -630,7 +627,7 @@ void func_001A0AB0(void) {
 
 void *rcefObjNew(void)
 {
-    void *p = pppMemAlloc(D_006A3924, D_006A3924->sub, 0x490);
+    void *p = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, 0x490);
 
     rcefObjInit(p);
     return p;
@@ -639,7 +636,7 @@ void *rcefObjNew(void)
 void func_001A0B38(void *p)
 {
     rcefObjProc(p);
-    func_00267028(D_006A3924, D_006A3924->sub, p);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, p);
 }
 
 void rcefObjInit(void *p)
@@ -1436,7 +1433,7 @@ void rcefTaskKill(W3Task *t)
     t->prev->next = t->next;
     t->next->prev = t->prev;
     func_001A1CE0(t);
-    func_00267028(D_006A3924, D_006A3924->sub, t);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, t);
 }
 
 void func_001A1ED8(W3Sched *s)

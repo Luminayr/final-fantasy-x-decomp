@@ -87,7 +87,7 @@ void *func_001A2388(void)
 {
     void *obj;
 
-    obj = pppMemAlloc(D_006A3924, D_006A3924->sub, 0x100);
+    obj = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, 0x100);
     func_001A2400(obj);
     return obj;
 }
@@ -95,7 +95,7 @@ void *func_001A2388(void)
 void func_001A23C8(void *obj)
 {
     func_001A24C8(obj);
-    func_00267028(D_006A3924, D_006A3924->sub, obj);
+    func_00267028(&D_006A3924->main, &D_006A3924->sub, obj);
 }
 
 typedef struct RcefSub10 {
@@ -163,7 +163,7 @@ void func_001A24C8(void *arg0) {
     Ch_DrawEnEffect(obj->chr, 0);
     buf = obj->buf;
     if (buf != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, buf);
+        func_00267028(&D_006A3924->main, &D_006A3924->sub, buf);
         obj->buf = 0;
     }
 }
@@ -176,7 +176,7 @@ void func_001A2530(RcefObj100 *o, int id, int a2, int a3)
 
     o->chr = rcefGetChrHandle(id);
     size = func_002A7120((int)o->chr, a2, a3);
-    o->buf = pppMemAlloc(D_006A3924, D_006A3924->sub, size);
+    o->buf = pppMemAlloc(&D_006A3924->main, &D_006A3924->sub, size);
     Ch_TextureSetImageBase(o->chr, -1, 0x3C00);
     Ch_TextureSetClutBase(o->chr, -1, 0x2EE0);
     if (a3 == 0) {

@@ -1598,8 +1598,11 @@ void func_001A2698(int a, int b, int c, int d);
 int MsEffectMotionLevel(int id);
 int MsEffectCheckMotion(int v);
 int func_001D4578(int v);
-void *pppMemAlloc(void *heap, void *sub, int size);
-int func_00267028(void *heap, void *sub, void *p); /* DEBT(TYPE): returns pppFree() (no value) */
+void pppInitEnv(HeapMgr *m, HeapCfg *cfg, void *buf, int size);
+void pppCreateHeap(HHead *h, HBlk *buf, int size);
+void pppFree(HHead *h, HBlk *p);
+void *pppMemAlloc(HHead *heap, HHead *sub, int size);
+void func_00267028(HHead *heap, HHead *sub, void *p);
 void pppFpDispDebug(void);
 int op_oef2_sound_cue_check(int a); /* callee asm reads no argument register (unused parameter); C callers c_293C08.c:81,c_29B560.c:59,... pass 1 */
 void func_002DD128(void *w);
@@ -3147,7 +3150,7 @@ void func_0026DB70(ScriptWork *base, T6_PrEnt *ctx);
 void func_0026DC70(ScriptWork *base, T6_PrEnt *ctx);
 void func_00270C80(int a);
 void func_00271788(int *a);
-int func_00274340(void);
+struct YanagiGridWork *func_00274340(void);
 int func_00275360(int a0, int *p); /* DEBT(TYPE): see c_2746A8.c */
 void func_00275368(ScriptWork *base, T6_PrEnt *ctx);
 void func_00275380(void);
