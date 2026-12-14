@@ -3,11 +3,6 @@
 
 #include "p9_motion_types.h"
 
-typedef union {
-    u32 packed;
-    u8 rgba[4];
-} ParticleSlotColor;
-
 typedef struct {
     float pos[4];
     float velocity[3], angle;         /* 0x10: angle occupies the W lane */
@@ -17,7 +12,7 @@ typedef struct {
     float zOffset, angularVelocity;
     s32 life, colorDuration, colorFrame;
     s32 scaleDuration, scaleFrame, delay;
-    ParticleSlotColor startColor, endColor;
+    ShapeColor startColor, endColor;
     s32 active;
     u16 flags;
     u8 pad72[0x0E];

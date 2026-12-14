@@ -1,39 +1,28 @@
 /* Shared 32-vector quadword init (124 B, 99 containers). */
 
 #include "vu0.h"
+#include "animated_trail.h"
 
-typedef unsigned int u128 __attribute__((mode(TI)));
+extern void fn_ovl_5488(ShapePlayer *, ShapeAnimation *);
 
-typedef struct {
-    u128 pad00;
-    u128 vecs[0x20];
-    u32 w210;
-    int w214;
-    float f218;
-    float f21C;
-    int pad220;
-    float w224;
-} OvlObj5668;
-
-extern void fn_ovl_5488(OvlObj5668 *, int);
-
-void ovl_09176_5668(OvlObj5668 *obj, int a1, u128 *src)
+void ovl_09176_5668(AnimatedTrail *trail, ShapeAnimation *data, float *src)
 {
     int i;
     int cond;
 
-    fn_ovl_5488(obj, a1);
-    obj->w214 = 0;
-    obj->w210 = 0x80808080U;
-    obj->w224 = 0.0f;
-    obj->f218 = 1.0f;
-    obj->f21C = 1.0f;
+    fn_ovl_5488(&trail->animation, data);
+    trail->endColor.packed = 0;
+    trail->startColor.packed = 0x80808080U;
+    trail->head = 0;
+    trail->startScale = 1.0f;
+    trail->endScale = 1.0f;
     i = 0;
     do {
-        MMI_COPY_LQ_A3(&obj->vecs[i], src);
-        MMI_COPY_SQ_A3(&obj->vecs[i]);
+        MMI_COPY_LQ_A3(&trail->position[i], src);
+        MMI_COPY_SQ_A3(&trail->position[i]);
         i++;
         cond = (i < 0x20);
+        /* DEBT(FAKE): Explicit nop reproduces the original copy loop timing before the branch. */
         VU0_OP("nop");
     } while (cond);
 }

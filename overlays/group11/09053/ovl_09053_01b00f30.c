@@ -1,25 +1,7 @@
 /* Update four rotating beam segments along the moving centerline. */
 #include "vu0.h"
-#include "../../animated_trail.h"
+#include "rotating_beam.h"
 
-typedef float Matrix[4][4];
-typedef struct {
-    ShapePlayer player;
-    u8 pad0C[4];
-    float position[4];
-    u32 color;
-    float scale;
-    u8 pad28[8];
-    AnimatedTrail trail;
-    float angle;
-    u8 pad264[12];
-} BeamSegment;
-typedef struct {
-    Matrix transform;
-    float start[4], end[4], origin[4];
-    BeamSegment segments[4];
-    int padA30[2], timer;
-} Beam;
 typedef struct {
     u32 pad00, color;
     u8 pad08[8];
@@ -27,7 +9,6 @@ typedef struct {
     u32 pad18, flags;
 } BeamDraw;
 
-extern Beam *D_01B05B58;
 extern BeamDraw D_01B007A0;
 extern u8 D_01B05B60[];
 extern void func_002DD968(void *, const void *, const void *, float);
@@ -116,7 +97,7 @@ void func_01B00F30(void *task)
             __asm__("" : "+r"(point));
             MMI_COPY_LQ_A3(active->position, position);
             MMI_COPY_SQ_A3(point);
-            D_01B007A0.color = active->color;
+            D_01B007A0.color = active->color.packed;
             func_002DD128(object);
             func_002DD998(object[0], object[0], active->scale);
             func_002DD998(object[1], object[1], active->scale);

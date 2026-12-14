@@ -7,7 +7,7 @@ typedef struct {
     ShapePlayer animation;
     u8 pad0C[4];
     P9Vec position[32];  /* 0x010: most recent sample is at head */
-    u8 startColor[4], endColor[4];
+    ShapeColor startColor, endColor;
     float startScale, endScale;
     float spacing;
     int head;

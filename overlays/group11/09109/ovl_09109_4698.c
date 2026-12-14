@@ -5,6 +5,12 @@
 
 #include "../../animated_trail.h"
 
+/* EE GCC schedules the address differently for direct array indexing. */
+static inline P9Vec *trail_sample(AnimatedTrail *tr, int index)
+{
+    return (P9Vec *)(index * sizeof(P9Vec) + (u32)tr + sizeof(tr->animation) + sizeof(tr->pad0C));
+}
+
 typedef struct {
     u8 pad00[4];
     u8 rgba[4];
@@ -57,7 +63,7 @@ void ovl_09286_51d8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
         }
     }
     {
-        P9Vec *dst = (P9Vec *)((u32)(tr->head << 4) + (u32)tr + 16);
+        P9Vec *dst = trail_sample(tr, tr->head);
         MMI_COPY_LQ_A3(dst, curPos);
         MMI_COPY_SQ_A3(dst);
     }
@@ -75,7 +81,7 @@ void ovl_09286_51d8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
                 prev = 31;
             }
             acc -= segLen;
-            MMI_COPY_LQ_A3(&p0, (P9Vec *)((u32)(idx << 4) + (u32)tr + 16));
+            MMI_COPY_LQ_A3(&p0, trail_sample(tr, idx));
             MMI_COPY_SQ_A3(&p0);
             func_002DD038(&diff, &tr->position[prev], &p0);
             VU0_LQC2(1, 0, &diff);
@@ -99,10 +105,10 @@ void ovl_09286_51d8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
             }
         }
 
-        draw->rgba[0] = (tr->endColor[0] * i + tr->startColor[0] * (tr->steps - i)) / tr->steps;
-        draw->rgba[1] = (tr->endColor[1] * i + tr->startColor[1] * (tr->steps - i)) / tr->steps;
-        draw->rgba[2] = (tr->endColor[2] * i + tr->startColor[2] * (tr->steps - i)) / tr->steps;
-        draw->rgba[3] = (tr->endColor[3] * i + tr->startColor[3] * (tr->steps - i)) / tr->steps;
+        draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+        draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+        draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+        draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
             MMI_COPY_LQ_A3(&interp, &p0);

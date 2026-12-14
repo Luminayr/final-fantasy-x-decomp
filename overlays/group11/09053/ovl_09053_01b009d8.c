@@ -1,3 +1,4 @@
+#include "rotating_beam.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -7,7 +8,6 @@ extern void D_01B00CB8(P8Task *);
 extern void D_01B00CE8(P8Task *);
 extern void D_01B00F30(P8Task *);
 extern u8 D_01B046C8[];
-extern u8 *D_01B05B58;
 extern u8 D_01B05B60[];
 extern u8 *D_01B05BA0;
 extern P8PppMgr D_01B05BA8;
@@ -44,7 +44,7 @@ int func_01B009D8(void)
     D_01B05E50 = base;
     D_01B05E54 = base + 0x40000;
     D_01B05BA0 = base + 0x140000;
-    D_01B05B58 = base + 0x160000;
+    D_01B05B58 = (Beam *)(base + 0x160000);
 
     mgr = &D_01B05BA8;
     mgr->cfg = P8ParticleConfig(D_01B0B670, 0);

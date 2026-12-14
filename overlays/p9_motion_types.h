@@ -7,6 +7,11 @@ typedef struct P9Vec {
     float x, y, z, w;
 } __attribute__((aligned(16))) P9Vec;
 
+typedef union {
+    u32 packed;
+    u8 rgba[4];
+} ShapeColor;
+
 /* The player ends at 0x0C. Trails align the next vector to 0x10,
  * while particles store baseScale immediately after the timer. */
 typedef struct {

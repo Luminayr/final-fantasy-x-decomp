@@ -20,7 +20,7 @@ extern void fn_ovl_17a0(int, void *, int);
 extern float fn_ovl_1bf0(int);
 extern void fn_ovl_3848(void *, void *, void *);
 extern void fn_ovl_4df0(void *, void *, void *);
-extern void fn_ovl_5668(AnimatedTrail *, struct ShapeAnimation *, void *);
+extern void fn_ovl_5668(AnimatedTrail *, ShapeAnimation *, float *);
 
 void ovl_09177_0c30(BeamWork *work)
 {
@@ -87,10 +87,10 @@ void ovl_09177_0c30(BeamWork *work)
         struct ShapeAnimation *animation = *fn_ovl_4650(&g_ovl_mgr, 8);
         fn_ovl_5668(&work->trail, animation, p0);
     }
-    work->trail.startColor[3] = 64;
-    work->trail.startColor[2] = 64;
-    work->trail.startColor[1] = 64;
-    work->trail.startColor[0] = 64;
+    work->trail.startColor.rgba[3] = 64;
+    work->trail.startColor.rgba[2] = 64;
+    work->trail.startColor.rgba[1] = 64;
+    work->trail.startColor.rgba[0] = 64;
     work->trail.spacing = 0.5f;
     work->trail.steps = 128;
 }
