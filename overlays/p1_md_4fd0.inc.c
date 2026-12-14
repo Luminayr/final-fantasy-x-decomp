@@ -3,27 +3,25 @@
 
 extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);
-extern void *func_002B73D8(void *omd, void *req, u8 *spr);
-extern void func_002D1AB8(void *omd, void *req, u8 *spr, void *uv_buf, s32 a4, s32 a5, s32 a6);
+extern void *func_002B73D8(void *omd, void *req, void *spr);
+extern void func_002D1AB8(void *omd, void *req, void *spr, void *uv_buf, s32 a4, s32 a5, s32 a6);
 
 extern u32 D_003F3900[];
 extern u8 D_004F43A0[];
 extern s32 D_006F2E60[];
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
-
 void P1_MD_4FD0_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void *arg4Arg)
 {
     /* DEBT(REG): match original register layout across VU0/MMI asm blocks. */
-    register u8 *omd __asm__("$16");
-    register u8 *arg2 __asm__("$17");
+    register P1MdOmd *omd __asm__("$16");
+    register P1MdArg2 *arg2 __asm__("$17");
     register s32 keep_s2 __asm__("$18");
     register s32 count __asm__("$19");
-    register u8 *spr __asm__("$20");
-    register u8 *req __asm__("$21");
+    register P1MdSprTex *spr __asm__("$20");
+    register P1MdReq *req __asm__("$21");
     register void *nrm_buf __asm__("$22");
-    register u8 *arg4 __asm__("$23");
-    register u8 *prim __asm__("$24");
+    register P1MdArg4Tex *arg4 __asm__("$23");
+    register P1MdPrim *prim __asm__("$24");
     register void *vtx_buf __asm__("$25");
     u8 *uv_buf;
 
@@ -35,42 +33,42 @@ void P1_MD_4FD0_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void
     spr = func_002B3888(0x1800);
     __asm__("" : "+r"(spr), "=r"(keep_s2)); /* DEBT(CSE): keep spr in $s4 and save $s2 */
     {
-        register u32 f __asm__("$2") = M2C_FIELD(omd, u32 *, 0);
-        M2C_FIELD(omd, u32 *, 0) = f | 4;
+        register u32 f __asm__("$2") = omd->flags;
+        omd->flags = f | 4;
     }
     req = func_002B73D8(omd, req, spr);
     __asm__("" : "+r"(req)); /* DEBT(CSE): keep req in $s5 */
     {
-        register u32 col __asm__("$6") = M2C_FIELD(req, u32 *, 0x18);
+        register u32 col __asm__("$6") = req->color;
         P1_MD_UNPACK_COLOR(col);
     }
     P1_MD_SQC2_VF31(0x350, spr);
     {
-        register u8 *amb_ptr __asm__("$7") = req + 0x1C;
+        register u8 *amb_ptr __asm__("$7") = req->ambient;
         P1_MD_UNPACK_AMBIENT_COLOR(amb_ptr, spr);
     }
     {
-        register s32 n_off __asm__("$4") = M2C_FIELD(omd, s16 *, 0x14) << 4;
-        uv_buf = M2C_FIELD(spr, u8 **, 0x390) + n_off;
+        register s32 n_off __asm__("$4") = omd->nrm_cnt << 4;
+        uv_buf = spr->nrm_buf + n_off;
     }
-    M2C_FIELD(spr, u8 **, 0x400) = uv_buf;
+    spr->uv_buf = uv_buf;
     P1_MD_TRANSFORM_VERTS_NOFOG(omd, req, spr);
     {
-        s32 u0 = (s32)(M2C_FIELD(arg2, float *, 0x3C) * 16.0f);
-        s32 u1 = M2C_FIELD(arg4, u8 *, 0xA) << 4;
-        s32 u2 = M2C_FIELD(arg4, u8 *, 0xB) << 4;
+        s32 u0 = (s32)(arg2->scale * 16.0f);
+        s32 u1 = arg4->u1 << 4;
+        s32 u2 = arg4->u2 << 4;
         func_002D1AB8(omd, req, spr, uv_buf, u0, u1, u2);
     }
-    vtx_buf = M2C_FIELD(spr, void **, 0x394);
-    nrm_buf = M2C_FIELD(spr, void **, 0x390);
-    prim = omd + M2C_FIELD(omd, s32 *, 4);
+    vtx_buf = spr->vtx_buf;
+    nrm_buf = spr->nrm_buf;
+    prim = (P1MdPrim *)((u8 *)omd + omd->prim_off);
     {
         register u8 *clip_tab __asm__("$3") = D_004F43A0;
         P1_MD_LOAD_CLIP_BOUNDS(clip_tab);
     }
     __asm__("" : "+r"(omd), "+r"(arg2), "+r"(nrm_buf)); /* DEBT(REG): occupy $s0/$s1/$s6 across loop */
 next_prim:
-    switch (M2C_FIELD(prim, s8 *, 1)) {
+    switch (prim->type) {
     case 0x10:
         {
             register unsigned long tag0 __asm__("$2") = 0x902DC00000008001UL;
@@ -80,28 +78,28 @@ next_prim:
 #else
             register unsigned long tex0 __asm__("$6");
 #endif
-            M2C_FIELD(spr, unsigned long *, 0x1F0) = tag0;
-            M2C_FIELD(spr, unsigned long *, 0x1F8) = reglist;
-            tex0 = M2C_FIELD(arg4, unsigned long *, 0);
-            M2C_FIELD(spr, unsigned long *, 0x120) = tex0;
+            spr->tag0 = tag0;
+            spr->reglist0 = reglist;
+            tex0 = arg4->tex0;
+            spr->tex0 = tex0;
         }
 #ifdef P1_MD_4FD0_UNPACK_PRIM_COLOR
         P1_MD_UNPACK_PRIM_COLOR(prim, spr);
 #endif
         {
             register u32 *uv_tab __asm__("$8") = D_003F3900;
-            register s32 uv_u __asm__("$19") = M2C_FIELD(req, s32 *, 0x10);
-            register s32 uv_v __asm__("$9") = M2C_FIELD(req, s32 *, 0x14);
+            register s32 uv_u __asm__("$19") = req->uv_u;
+            register s32 uv_v __asm__("$9") = req->uv_v;
             P1_MD_UV_SCROLL_AND_KICK_STATE(spr, uv_tab, uv_u, uv_v);
         }
         {
             register s32 *st __asm__("$8") = D_006F2E60;
             register s32 prev __asm__("$2");
-            count = M2C_FIELD(prim, s16 *, 2);
+            count = prim->tri_cnt;
             prev = st[1];
             st[1] = prev + count;
         }
-        prim += 0x20;
+        prim++;
         P1_MD_DRAW_TRIS_4FD0(prim, count, vtx_buf, spr, P1_MD_4FD0_VTX_SHIFT);
         goto next_prim;
     default:
@@ -109,7 +107,7 @@ next_prim:
     }
     {
         register s32 *st __asm__("$4") = D_006F2E60;
-        register s32 n __asm__("$3") = M2C_FIELD(spr, s32 *, 0x1E0);
+        register s32 n __asm__("$3") = spr->tri_stat;
         register s32 prev __asm__("$2") = st[4];
         st[4] = prev + n;
     }

@@ -6,6 +6,173 @@
  * each carries its mnemonic in a comment.
  */
 
+typedef struct {
+    u32 flags;
+    s32 prim_off;
+    s32 vtx_off;
+    s32 nrm_off;
+    u16 pad10;
+    s16 vtx_cnt;
+    s16 nrm_cnt;
+    u8 alpha_lo;
+    u8 alpha_hi;
+} P1MdOmd;
+
+typedef struct {
+    u32 pad00;
+    u8 *vtx_base;
+    union {
+        s16 half;
+        struct {
+            u8 lo;
+            u8 hi;
+        } b;
+    } alpha;
+    u16 pad0A;
+    u16 tex_off_lo;
+    u16 tex_off_hi;
+    s32 uv_u;
+    s32 uv_v;
+    u32 color;
+    u8 ambient[0x0C];
+    void *m1;
+    void *m2;
+    u8 pad30[8];
+    u8 *vtx_src;
+    u8 *nrm_src;
+    u8 pad40[0x0C];
+    u8 fog_alpha;
+    u8 pad4D[3];
+} P1MdReq;
+
+typedef struct {
+    u8 pad00;
+    s8 type;
+    s16 tri_cnt;
+    u32 color;
+    u32 tex0_lo;
+    u32 tex0_hi;
+    u8 pad10[0x10];
+} P1MdPrim;
+
+typedef struct {
+    u8 pad000[0x100];         /* 0x000 */
+    unsigned long dma_tag;    /* 0x100 */
+    unsigned long dma_pad;    /* 0x108 */
+    unsigned long state_tag;  /* 0x110 */
+    unsigned long state_regs; /* 0x118 */
+    u32 tex0_lo;              /* 0x120 */
+    u32 tex0_hi;              /* 0x124 */
+    unsigned long tex0_reg;   /* 0x128 */
+    u32 alpha_lo;             /* 0x130 */
+    u32 alpha_hi;             /* 0x134 */
+    unsigned long alpha_reg;  /* 0x138 */
+    u_long128 env_q30;        /* 0x140 */
+    unsigned long clamp_val;  /* 0x150 */
+    unsigned long clamp_reg;  /* 0x158 */
+    u8 pad160[0x80];          /* 0x160 */
+    unsigned long tag1;       /* 0x1E0 */
+    unsigned long reglist1;   /* 0x1E8 */
+    unsigned long tag0;       /* 0x1F0 */
+    unsigned long reglist0;   /* 0x1F8 */
+    u8 pad200[0xC0];          /* 0x200 */
+    u8 mtx_dst[0x20];         /* 0x2C0 */
+    u32 prim_col[4];          /* 0x2E0 */
+    u8 pad2F0[0x10];          /* 0x2F0 */
+    P1MdReq req;              /* 0x300 */
+    u8 pad350[0x40];          /* 0x350 */
+    u8 *nrm_buf;              /* 0x390 */
+    u8 *vtx_buf;              /* 0x394 */
+    u8 pad398[0x68];          /* 0x398 */
+    u8 *uv_buf;               /* 0x400 */
+    u8 pad404[0x0C];          /* 0x404 */
+    float f410;               /* 0x410 */
+    float f414;               /* 0x414 */
+    float f418;               /* 0x418 */
+    u32 pad41C;               /* 0x41C */
+    float f420;               /* 0x420 */
+    float f424;               /* 0x424 */
+    float f428;               /* 0x428 */
+    u32 pad42C;               /* 0x42C */
+    u16 h430;                 /* 0x430 */
+} P1MdSpr;
+
+typedef struct {
+    u8 pad000[0x120];         /* 0x000 */
+    unsigned long tex0;       /* 0x120 */
+    u8 pad128[0xB8];          /* 0x128 */
+    s32 tri_stat;             /* 0x1E0 */
+    u8 pad1E4[0x0C];          /* 0x1E4 */
+    unsigned long tag0;       /* 0x1F0 */
+    unsigned long reglist0;   /* 0x1F8 */
+    u8 pad200[0x190];         /* 0x200 */
+    u8 *nrm_buf;              /* 0x390 */
+    u8 *vtx_buf;              /* 0x394 */
+    u8 pad398[0x68];          /* 0x398 */
+    u8 *uv_buf;               /* 0x400 */
+} P1MdSprTex;
+
+typedef struct {
+    u8 pad000[0x120];         /* 0x000 */
+    u32 tex0_lo;              /* 0x120 */
+    u32 tex0_hi;              /* 0x124 */
+    u8 pad128[0xB8];          /* 0x128 */
+    unsigned long tag1;       /* 0x1E0 */
+    unsigned long reglist1;   /* 0x1E8 */
+    unsigned long tag0;       /* 0x1F0 */
+    unsigned long reglist0;   /* 0x1F8 */
+    u8 pad200[0x190];         /* 0x200 */
+    u8 *nrm_buf;              /* 0x390 */
+    u8 *vtx_buf;              /* 0x394 */
+    u8 pad398[0x68];          /* 0x398 */
+    u8 *uv_buf;               /* 0x400 */
+    u8 pad404[0x1C];          /* 0x404 */
+    u32 u420;                 /* 0x420 */
+    s32 s424;                 /* 0x424 */
+    u8 pad428[8];             /* 0x428 */
+    u32 u430;                 /* 0x430 */
+} P1MdSprExt;
+
+typedef struct {
+    u8 pad00[0x3C];
+    float scale;
+} P1MdArg2;
+
+typedef struct {
+    float a;
+    float b;
+} P1MdFogRange;
+
+typedef struct {
+    u8 pad00[0x44];
+    P1MdFogRange range44;
+    u8 pad4C[0x48];
+    P1MdFogRange range94;
+} P1MdArg3;
+
+typedef struct {
+    unsigned long tex0;
+    u16 pad08;
+    u8 u1;
+    u8 u2;
+} P1MdArg4Tex;
+
+typedef struct {
+    u32 pad00;
+    float min_z;
+    u32 pad08;
+    u32 u0C;
+    u32 pad10;
+    float max_z;
+    u8 pad18[0x18];
+    u8 data30[1];
+} P1MdArg4Range;
+
+typedef struct {
+    u8 pad00[0x30];
+    u_long128 q30;
+} P1MdEnv;
+
 /* Tier 1 (docs/ASM_POLICY.md section 4): one sqc2 instruction. */
 #define P1_MD_SQC2_VF31(off, base) \
     __asm__ volatile("sqc2 $vf31, " #off "(%0)" : : "r"(base))
