@@ -358,11 +358,11 @@ int func_001C6050(int a0, int a1, int id, int *out, int flags)
 int func_001C6878(int a, int b, int id) {
     int r = 0;
     BtlChr *c = MsGetChr(id);
-    u8 *p = (u8 *)c + 0x434; /* DEBT(CAST): two 0x2D8-byte records */
+    BtlDamageSlot *p = c->damage;
     int i;
-    for (i = 1; i >= 0; i--, p += 0x2D8) {
-        if (p[2] == a && p[3] == b) {
-            r |= p[0] < p[1];
+    for (i = 1; i >= 0; i--, p++) {
+        if (p->id == a && p->sub == b) {
+            r |= p->first < p->count;
         }
     }
     return r;
@@ -519,7 +519,7 @@ void MsSetDamageMotion(int a, int kind, int arg) {
     int i;
     int k;
     BtlChr *c;
-    struct Obj436Slot *s;
+    BtlDamageSlot *s;
 
     if (MsBtlChrNumCheck(id)) {
         MsGetChr(id);
@@ -537,9 +537,9 @@ void MsSetDamageMotion(int a, int kind, int arg) {
             if (c->fA8C != 0) {
                 continue;
             }
-            s = ((Obj436 *)c)->slot; /* DEBT(CAST): the slot area of the BtlChr record */
+            s = c->damage;
             for (k = 0; k < 2; k++, s++) {
-                if (s->v == id && s->sub == sub) {
+                if (s->id == id && s->sub == sub) {
                     MsDamageSetMotion(i, arg, 1);
                 }
             }
@@ -1119,9 +1119,9 @@ void MsCalcDamageCTB(GsEnt48 *e, int *ctb, int arg2, u8 *p3, u8 *p4) {
                     int old_ctb;
                     BtlChr *cb = MsGetChr(j);
 
-                    *(s32 *)&cb->pad3A2[2] = cb->f290;
-                    *(s32 *)&cb->pad3A2[6] = cb->f294;
-                    *(s32 *)&cb->pad3A2[10] = cb->f31C;
+                    cb->f3A4 = cb->f290;
+                    cb->f3A8 = cb->f294;
+                    cb->f3AC = cb->f31C;
                     if (cmd->pad2E[0x45 - 0x2E] != 0 || (ca->pad29E[0x2B5 - 0x29E] != 0 && flg != 0)) {
                         int c2 = ca->pad29E[0x2C2 - 0x29E];
                         v_s7 = cmd->pad2E[0x52 - 0x2E];

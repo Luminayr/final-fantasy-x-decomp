@@ -91,7 +91,7 @@ void func_001AC200(Vec4 *dst, const Vec4 *matrix, const Vec4 *src)
     VU0_SQC2(12, 0, dst);
 }
 
-void func_001AC230(u8 *dst, u8 *src)
+void func_001AC230(float *dst, const float *src)
 {
     VU0_LQC2(4, 0, src);
     msNormalizeVector();

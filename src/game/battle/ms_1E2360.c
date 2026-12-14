@@ -561,63 +561,13 @@ s32 func_001E35D8(s32 a, s32 b, float x, float y) {
     return r;
 }
 
-typedef struct {
-    u8 pad00[0x20];
-    s32 val[3];
-} DmgSub1E3698;
-
-typedef struct {
-    u8 b00;
-    u8 b01;
-    u8 b02;
-    u8 b03;
-    u8 b04;
-    u8 pad05[0x10];
-    u8 b15;
-    u8 b16;
-    u8 pad17[0x1];
-    DmgSub1E3698 sub[16];
-    u8 pad2D8_fix[0x2D8 - 0x18 - 16 * 0x2C];
-} DmgRec1E3698;
-
-typedef struct {
-    u8 pad00[0x1C];
-    u32 w1C;
-    u8 pad20[0xB];
-    u8 b2B;
-    u8 pad2C[0x2C];
-    u8 b58;
-} Cmd1E3698;
-
-typedef struct {
-    u8 pad00[0x9E6];
-    u8 b9E6;
-    u8 pad9E7[0x99];
-    u32 wA80;
-    u8 padA84[0x198];
-    u16 hC1C;
-} Chr1E3698;
-
-typedef struct {
-    u8 pad00[0x2];
-    u8 f2;
-    u8 f3;
-    u8 pad04[0xC];
-    struct {
-        u32 w00;
-        u8 pad04[0xC];
-    } ent[4];
-} Cc1E3698;
-
-extern int MsCalcDamage(int a0, BtlChr *a1, int a2, BtlChr *a3, OfsTbl *a4, int a5, u8 *a6, void *a7, int *a8, int *a9, int count);
 extern u8 *MsGetTargetRandomList(int, int *, int);
-extern void MsCalcDrainResult(int, void *, void *, void *, int *, int);
 
 int func_001E3698(int id, BtlChr *chr, int flag, int unused)
 {
     s8 hits[31];
     s32 drain[4];
-    DmgRec1E3698 *recs[31];
+    BtlDamageSlot *recs[31];
     s32 cmd_id;
     s32 sub_cmd_id;
     s32 out0;
@@ -626,21 +576,21 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     int cnt;
     int sub;
     int kind;
-    Cc1E3698 *cc;
-    DmgRec1E3698 *drain_rec;
-    Cmd1E3698 *cmd;
-    Cmd1E3698 *sub_cmd;
-    DmgRec1E3698 *r;
+    GsEnt48 *cc;
+    BtlDamageSlot *drain_rec;
+    OfsTbl *cmd;
+    OfsTbl *sub_cmd;
+    BtlDamageSlot *r;
     int i, j;
     int diff;
     u32 mask;
 
-    cc = (Cc1E3698 *)MsGetChrCommand(id);
+    cc = MsGetChrCommand(id);
     cnt = 0;
     sub = cc->f2;
-    cmd_id = ((Chr1E3698 *)chr)->hC1C;
+    cmd_id = chr->fC1C;
     drain_rec = 0;
-    cmd = (Cmd1E3698 *)MsGetCommand(id, 0, -1, 0, &cmd_id);
+    cmd = MsGetCommand(id, 0, -1, 0, &cmd_id);
     kind = cmd->b58;
 
     for (i = 0; i < 31; i++) {
@@ -648,15 +598,15 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
         hits[i] = 0;
         recs[i] = 0;
         for (j = 0; j < 2; j++) {
-            r = (DmgRec1E3698 *)((u8 *)c + 0x434 + j * 0x2D8);
-            if (r->b02 == id && r->b03 == sub) {
+            r = &c->damage[j];
+            if (r->id == id && r->sub == sub) {
                 recs[i] = r;
                 cnt++;
-                if (!(r->b04 & 4)) {
-                    hits[i] = r->b01 - r->b00;
+                if (!(r->flags & 4)) {
+                    hits[i] = r->count - r->first;
                 } else {
                     drain_rec = r;
-                    r->b01 = 0;
+                    r->count = 0;
                 }
                 break;
             }
@@ -664,7 +614,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     }
 
     if (id == 0 || id == 2) {
-        ((Chr1E3698 *)chr)->b9E6 = 1;
+        chr->f9E6 = 1;
     }
 
     diff = 0;
@@ -673,14 +623,14 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     case 0x30:
         if (flag == 0) {
             sub_cmd_id = 0x30EC;
-            sub_cmd = (Cmd1E3698 *)MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
+            sub_cmd = MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
             diff = cmd->b2B - sub_cmd->b2B;
         }
         break;
     case 0x52:
         if (flag == 0) {
             sub_cmd_id = 0x310D;
-            sub_cmd = (Cmd1E3698 *)MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
+            sub_cmd = MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
             diff = cmd->b2B - sub_cmd->b2B;
         }
         break;
@@ -697,13 +647,13 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     }
 
     if (diff != 0) {
-        if (sub_cmd != 0 && !((sub_cmd->w1C >> 15) & 1)) {
+        if (sub_cmd != 0 && !((sub_cmd->flags >> 15) & 1)) {
             for (j = 0; j < 31; j++) {
                 if (hits[j] > 0) {
                     hits[j] -= diff;
                     if (hits[j] <= 0) {
                         hits[j] = 0;
-                        recs[j]->b01 = recs[j]->b00;
+                        recs[j]->count = recs[j]->first;
                     }
                 }
             }
@@ -735,7 +685,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
                                 hits[j]--;
                                 if (hits[j] <= 0) {
                                     hits[j] = 0;
-                                    recs[j]->b01 = recs[j]->b00;
+                                    recs[j]->count = recs[j]->first;
                                 }
                                 break;
                             }
@@ -788,7 +738,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
                     sub_cmd_id = 0x3112;
                 } else {
                     hits[i] = 0;
-                    r->b01 = r->b00;
+                    r->count = r->first;
                 }
                 break;
             case 0x22:
@@ -849,18 +799,18 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
             }
             r->b15 = mode;
             if (sub_cmd_id != 0) {
-                r->b00 = 0;
-                cmd = (Cmd1E3698 *)MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
-                MsCalcDamage(id, chr, i, tc, (OfsTbl *)cmd, sub_cmd_id, (u8 *)r, 0, &out0, &out1, hits[i]);
+                r->first = 0;
+                cmd = MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
+                MsCalcDamage(id, chr, i, tc, cmd, sub_cmd_id, r, 0, &out0, &out1, hits[i]);
             }
         }
     }
 
-    ((Chr1E3698 *)chr)->wA80 = mask;
+    chr->fA80 = mask;
     if (sub < cc->f3) {
-        cc->ent[sub].w00 = mask;
+        cc->f8[sub].targets = mask;
     }
-    ((Chr1E3698 *)chr)->b9E6 = 0;
+    chr->f9E6 = 0;
 
     if (drain_rec != 0 && cmd != 0) {
         u8 *rlist;
@@ -873,7 +823,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
             u8 tid = rlist[i];
             r = recs[tid];
             for (j = 0; j < 3; j++) {
-                drain[j] = -r->sub[hits[tid]].val[j];
+                drain[j] = -r->ent[hits[tid]].value[j];
             }
             MsCalcDrainResult(id, chr, cmd, drain_rec, drain, 0);
             hits[tid]++;
@@ -1020,16 +970,6 @@ void MsSetLimitParty(int id, BtlChr *c) {
     }
 }
 
-typedef struct {
-    u8 pad0[0x9E6];
-    u8 f9E6;
-    u8 pad9E7[5];
-    float f9EC;
-    float f9F0;
-    u8 pad9F4[0x4C];
-    u8 fA40[0x40];
-} ReelChr;
-
 extern u16 D_00320080[];
 int func_001E47B8(u8 *symbols, s32 *out_value);
 void *func_001E4A30(u32 i);
@@ -1037,7 +977,7 @@ void *func_001E4A30(u32 i);
 void MsSetReelResult(int id, u8 *reels, float f0, float f1)
 {
     u8 ids[0x20];
-    u8 *ptrs[0x20];
+    BtlDamageSlot *ptrs[0x20];
     s32 cnt;
     s32 cmd_id;
     s32 out1;
@@ -1047,31 +987,31 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
     int j;
     int res;
     int hit_idx;
-    ReelChr *chr;
+    BtlChr *chr;
     u8 cmd_idx;
-    u8 *slot;
-    u8 *cmd;
+    BtlDamageSlot *slot;
+    OfsTbl *cmd;
     u8 *rec;
     u8 *hit_list;
 
     id = (u8)id;
-    chr = (ReelChr *)MsGetChr(id);
+    chr = MsGetChr(id);
     if (id == 4) {
         chr->f9EC = f0;
         chr->f9E6 = 1;
         chr->f9F0 = f1;
     }
-    cmd_idx = ((u8 *)MsGetChrCommand(id))[2];
+    cmd_idx = MsGetChrCommand(id)->f2;
     for (i = 0; i < 0x1F; i++) {
-        u8 *c = (u8 *)MsGetChr(i);
+        BtlChr *c = MsGetChr(i);
         for (j = 0; j < 2; j++) {
-            slot = c + 0x434 + j * 0x2D8;
-            if (slot[2] == id && slot[3] == cmd_idx) {
+            slot = &c->damage[j];
+            if (slot->id == id && slot->sub == cmd_idx) {
                 ids[n] = i;
                 ptrs[n] = slot;
                 n++;
-                slot[0] = 0;
-                slot[1] = 0;
+                slot->first = 0;
+                slot->count = 0;
                 break;
             }
         }
@@ -1085,8 +1025,8 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
         cmd_id = 0;
         if (res != 0 && n != 0) {
             cmd_id = D_00320080[res - 1];
-            cmd = (u8 *)MsGetCommand(id, 0, -1, 0, &cmd_id);
-            switch ((*(u16 *)(cmd + 0x1A) >> 2) & 3) {
+            cmd = MsGetCommand(id, 0, -1, 0, &cmd_id);
+            switch ((cmd->h1A >> 2) & 3) {
             case 0:
                 for (j = 0; j < cnt; j++) {
                     int k = brnd(0x13) % n;
@@ -1096,9 +1036,9 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
                     slot = ptrs[k];
                     tc = MsGetChr(tid);
                     hit_list[hit_idx] = tid;
-                    MsCalcDamage(id, (BtlChr *)chr, tid, tc, (OfsTbl *)cmd, cmd_id, slot, 0, &out1, &out2, 1);
+                    MsCalcDamage(id, chr, tid, tc, cmd, cmd_id, slot, 0, &out1, &out2, 1);
                     hit_idx++;
-                    slot[0]++;
+                    slot->first++;
                 }
                 break;
             case 1:
@@ -1111,9 +1051,9 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
                     slot = ptrs[j];
                     tc = MsGetChr(tid);
                     hit_list[hit_idx] = tid;
-                    MsCalcDamage(id, (BtlChr *)chr, tid, tc, (OfsTbl *)cmd, cmd_id, slot, 0, &out1, &out2, 1);
+                    MsCalcDamage(id, chr, tid, tc, cmd, cmd_id, slot, 0, &out1, &out2, 1);
                     hit_idx++;
-                    slot[0]++;
+                    slot->first++;
                 }
                 break;
             }
@@ -1127,7 +1067,7 @@ void MsSetReelResult(int id, u8 *reels, float f0, float f1)
     }
     for (j = 0; j < n; j++) {
         slot = ptrs[j];
-        slot[0] = 0;
+        slot->first = 0;
     }
     chr->f9E6 = 0;
 }

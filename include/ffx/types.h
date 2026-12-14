@@ -2000,6 +2000,44 @@ typedef struct MsAtelEntryList {
     u16 entries[1];
 } MsAtelEntryList;
 
+typedef struct BtlDamageEntry { /* 0x2C-byte entry, merged by MsMergeDamage; DEBT(NAME) */
+    s8 b0;
+    s8 b1;
+    u8 b2;
+    u8 pad3;
+    u8 b4;
+    u8 pad5;
+    u8 b6;
+    u8 b7[13];
+    u16 h14;
+    u16 h16;
+    u16 h18;
+    u16 h1A;
+    s32 w1C;
+    s32 value[3];
+} BtlDamageEntry;
+
+typedef struct BtlDamageSlot {
+    u8 first;
+    u8 count;
+    u8 id; /* 0xFF when free */
+    u8 sub;
+    u8 flags;
+    u8 b5;
+    u8 b6;
+    u8 b7;
+    s16 h8;
+    u16 hA;
+    u8 bC;
+    u8 padD[3];
+    s32 f10;
+    u8 b14;
+    u8 b15;
+    u8 b16;
+    u8 b17;
+    BtlDamageEntry ent[16];
+} BtlDamageSlot;
+
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
     s32 f04;
@@ -2030,7 +2068,7 @@ typedef struct BtlChr {
     s8 f2A[3];
     s8 f2D;         /* all f2E set (msSetChrBodyHit) */
     s8 f2E[4];
-    u8 f32;
+    s8 f32;
     s8 f33;
     s8 f34;
     s8 f35;
@@ -2317,7 +2355,8 @@ typedef struct BtlChr {
     u8 f39E;
     u8 pad39F[0x2];
     u8 f3A1;
-    u8 pad3A2[0xE];
+    u8 pad3A2[2];
+    s32 f3A4, f3A8, f3AC;
     s32 f3B0;
     s32 f3B4;
     s32 f3B8;
@@ -2335,11 +2374,7 @@ typedef struct BtlChr {
     s8 f3E8[2];
     u8 pad3EA[0x2];
     GsEnt48 f3EC;
-    u8 pad434[0x38C];
-    u8 f7C0[16];
-    u8 f7D0[16];
-    u8 f7E0[16];
-    u8 pad7F0[0x1F4];
+    BtlDamageSlot damage[2];
     u8 f9E4;
     u8 f9E5;
     u8 f9E6;
@@ -2347,7 +2382,7 @@ typedef struct BtlChr {
     s32 f9E8;
     float f9EC;
     float f9F0;
-    u8 pad9F4[0xC];
+    s32 f9F4, f9F8, f9FC;
     u8 fA00[0x20]; /* DEBT(NAME): id list filled by MsGetTargetListWakka */
     u8 fA20[0x20]; /* DEBT(NAME): id list rebuilt by MsGetTargetLinkList */
     u8 fA40[0x40]; /* DEBT(NAME): id list copied out by MsGetTargetListWakka */
@@ -2843,22 +2878,6 @@ typedef struct MsScreen {
     MsShakeParam shake[2];
     u8 pad1B4[0x1C0 - 0x1B4];
 } MsScreen; /* 0x1C0 bytes, three entries before ms_screen_now */
-
-typedef struct Obj436Ent { /* 0x2C-byte entry, merged by MsMergeDamage; DEBT(NAME) */
-    s8 b0;
-    s8 b1;
-    u8 b2;
-    u8 pad3;
-    u8 b4;
-    u8 pad5[0x18 - 0x5];
-    u16 h18;
-    u16 h1A;
-    s32 w1C;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-} Obj436Ent;
-typedef struct Obj436 { u8 pad0[0x434]; struct Obj436Slot { u8 first; u8 count; u8 v; u8 sub; u8 pad4[0x14]; Obj436Ent ent[16]; } slot[2]; } Obj436; /* DEBT(TYPE): layout inferred from loop stride */
 
 typedef struct Rec2D8 { u8 pad0[0x2D8]; u16 f2D8; u8 f2DA[13]; u8 pad2E7; u16 f2E8; } Rec2D8;
 
@@ -3461,7 +3480,8 @@ typedef struct OfsTbl {
     /* 0x28 */ u8 b28;
     /* 0x29 */ u8 pad29;
     /* 0x2A */ u8 b2A;
-    /* 0x2B */ u8 pad2B[2];
+    /* 0x2B */ u8 b2B;
+    /* 0x2C */ u8 pad2C;
     /* 0x2D */ u8 b2D;
     /* 0x2E */ u8 pad2E[0x58 - 0x2E];
     /* 0x58 */ u8 b58;
