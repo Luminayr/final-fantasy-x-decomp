@@ -198,7 +198,7 @@ int func_001422A0(AtelSignalRequest *r, int x)
             }
         }
     }
-    if (D_0058E3D8->h1A == 0 && w0 != 0xFFFF) {
+    if (D_0058E3D8->controllerId == 0 && w0 != 0xFFFF) {
         Actor *src = AtelGetBasicWork(w0);
 
         if (src->flags34.w & ATEL_PROPAGATE_CYCLE) {

@@ -120,10 +120,10 @@ void func_00145950(void)
 void func_00145C10(void)
 {
     SaveData *r = func_00124828();
-    u8 *p = &r->buf1EC[0xFFF];
+    u8 *p = &r->eventVars.bytes[ATEL_SAVE_VAR_BYTES - 1];
     int i;
 
-    for (i = 0xFFF; i >= 0; i--) {
+    for (i = ATEL_SAVE_VAR_BYTES - 1; i >= 0; i--) {
         *p-- = 0;
     }
     func_00149200();

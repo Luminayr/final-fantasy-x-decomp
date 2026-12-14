@@ -92,7 +92,7 @@ s32 func_00126F20(Actor *actor, void *op, ScriptCtx *script)
     actor->hA8 = (u16) resource;
     actor->stateAA = 1;
     AtelSetPos3d(actor, 0, state->x, state->y, state->z);
-    if (game->h1A == 0)
+    if (game->controllerId == 0)
     {
         if (actor->stateAA == 1)
         {

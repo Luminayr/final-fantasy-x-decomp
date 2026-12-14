@@ -677,18 +677,45 @@ typedef union GameFlags {
     } init;
 } GameFlags;
 
+/* The high nibble selects the scalar type. Bits 25..27 select the
+ * base address. The low 24 bits are a byte displacement, even for arrays. */
+enum AtelVarKind {
+    ATEL_VAR_U8, ATEL_VAR_S8, ATEL_VAR_U16, ATEL_VAR_S16,
+    ATEL_VAR_U32, ATEL_VAR_S32, ATEL_VAR_FLOAT, ATEL_VAR_BYTE7
+};
+
+enum AtelVarBank {
+    ATEL_BANK_SAVE, ATEL_BANK_EXTERNAL, ATEL_BANK_OFFSETS,
+    ATEL_BANK_LOCAL, ATEL_BANK_4, ATEL_BANK_REGISTERS, ATEL_BANK_SHARED
+};
+
+enum {
+    ATEL_VAR_KIND_SHIFT = 28,
+    ATEL_VAR_BANK_SHIFT = 25,
+    ATEL_VAR_BANK_MASK = 7,
+    ATEL_VAR_ADDRESS_MASK = 0x0FFFFFFF,
+    ATEL_VAR_CLEAR_BANK = 0xF0FFFFFF, /* clear bits 24..27 after stripping the scalar type */
+    ATEL_SAVE_VAR_BYTES = 0x1000
+};
+
+typedef struct AtelVarDescriptor {
+    u32 operand;
+    u16 count;
+    u16 h06;
+} AtelVarDescriptor;
+
 typedef struct ActorHdr {
     u8 type;
     u8 pad01[0xF];
     int localBytes;
-    int o14;
+    int varDescriptorsOffset;
     int intConstantsOffset;
     int floatConstantsOffset;
-    int o20;
-    int o24;
-    int o28;
+    int entryPointsOffset;
+    int jumpTargetsOffset;
+    int offsetTableOffset;
     int localsOffset;
-    int o30;
+    int bank4Offset;
 } ActorHdr;
 
 /* Shared by ATEL sound slots, event resources and footstep playback. */
@@ -1168,13 +1195,13 @@ typedef struct EvGameState {
     u16 h4, h6;
     u8 b08, pad09;
     u16 hA, actorCount, hE;
-    u16 namespaceCount, h12, lineCount, backgroundCount, eventLineCount, h1A;
+    u16 namespaceCount, h12, lineCount, backgroundCount, eventLineCount, controllerId;
     u8 *actorWork;
     Actor *(*getActor)(int id);
     int actorWorkSize;
     void (*onOpcode)(int id, u32 op);
-    char *vars0;
-    char *vars1;
+    char *saveVars;
+    char *externalVars;
     AtelTextEntry *messages;
     AtelTextEntry *alternateMessages;
     u8 pad3C[8];
@@ -1182,7 +1209,7 @@ typedef struct EvGameState {
     ScrBlobQ *script;
     AtelCtrlHook onEvent;
     AtelCtrlHook onInit;
-    AtelVarResolver resolveVar3;
+    AtelVarResolver resolveLocal;
     AtelExecHook beforeExec;
     AtelExecHook afterExec;
     int (*allowSignal)(void);
@@ -2148,6 +2175,17 @@ typedef struct PartySlot {
 /* The ATEL event state is the start of the save body at D_003194D0.
  * A memory card file prefixes this body with a separate 64-byte summary. */
 typedef char SaveCharacterName[0x14];
+
+/* The script reset clears this entire bank, including the halfword
+ * read by func_0014AC00 at SaveData + 0xBEC. */
+typedef union AtelSaveVars {
+    u8 bytes[ATEL_SAVE_VAR_BYTES];
+    struct {
+        u8 pad00[0xA00];
+        u16 hA00;
+    } fields;
+} AtelSaveVars;
+
 typedef struct SaveData {
     /* 0x00 */ u16 x00;
     /* 0x02 */ u16 x02;
@@ -2200,9 +2238,8 @@ typedef struct SaveData {
     /* 0xE8 */ u16 xE8;
     /* 0xEA */ u16 xEA;
     /* 0xEC */ u8 padEC[0x1EC - 0xEC];
-    /* 0x1EC */ u8 buf1EC[0xBEC - 0x1EC];
-    /* 0xBEC */ u16 xBEC;
-    u8 padBEE[0x3D10 - 0xBEE];
+    /* 0x1EC */ AtelSaveVars eventVars;
+    u8 pad11EC[0x3D10 - 0x11EC];
     u32 alBhedFlags;
     u8 pad3D14[0x3D48 - 0x3D14];
     s32 f3D48; /* gil, same storage as D_0031D218 */

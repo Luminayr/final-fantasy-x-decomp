@@ -124,7 +124,7 @@ int func_00128DE8(Actor *a, void *op, ScriptCtx *ctx)
     } else {
         s = v;
     }
-    if (g->h1A == 0) {
+    if (g->controllerId == 0) {
         if (a->stateAA == 1 && a->ptr9C != 0) {
             ((void (*)(Chr *, int))Ch_SoundSetId)(a->ptr9C, s);
         }
@@ -138,7 +138,7 @@ int func_00128EC8(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
 
-    if (AtelGetCurCtrlWork()->h1A == 0) {
+    if (AtelGetCurCtrlWork()->controllerId == 0) {
         if (a->stateAA == 1 && a->ptr9C != 0) {
             ((void (*)(Chr *, int))Ch_SoundSetId)(a->ptr9C, v); /* DEBT(CAST): declared with an s8, the original passes the int */
         }
@@ -154,7 +154,7 @@ int func_00128F48(Actor *a, void *op, ScriptCtx *ctx)
     int v = AtelPopStackInteger(a, ctx);
     Actor *o = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
-    if (g->h1A == 0) {
+    if (g->controllerId == 0) {
         if (o->stateAA == 1 && o->ptr9C != 0) {
             ((void (*)(Chr *, int))Ch_SoundSetId)(o->ptr9C, v); /* DEBT(CAST): declared with an s8, the original passes the int */
         }

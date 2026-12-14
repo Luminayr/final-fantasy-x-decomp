@@ -164,7 +164,7 @@ void func_0014C928(int v, int b, int c, int d); /* DEBT(TYPE): asm (c_14C478); a
 void func_002D4D58(float *out, float a, float b, float c); /* DEBT(TYPE): asm, argument roles from the caller */
 
 float sqrtf(float x); /* libm, linked at 0x2E9708 */
-void func_001495A8(int id, float *px, float *py, float *pz); /* DEBT(TYPE): argument roles unknown */
+void func_001495A8(int id, float *px, float *py, float *pz);
 
 int func_002D47E8(float a, float b, float c, float d, float e, float f);
 

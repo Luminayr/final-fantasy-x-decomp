@@ -385,7 +385,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->freeSignals.next = 0;
     a->activeSignal = 0;
     a->wBC = 0;
-    if (D_0058E3D8->h1A < 2) {
+    if (D_0058E3D8->controllerId < 2) {
         a->flags34.bits.b22 = 0;
     } else {
         a->flags34.bits.b22 = 1;
@@ -625,7 +625,7 @@ void AtelUpdateWindowStatus(void)
             }
         }
     }
-    if (D_0058E3D8->h1A == 0) {
+    if (D_0058E3D8->controllerId == 0) {
         if (D_0058E3D8->b1EA != 0 && !func_0014F158() && !func_00138C68() && !MsBattleCheck()) {
             int c = D_0058E3D8->b1EA;
             c--;
@@ -728,14 +728,14 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorW
     r->w20C = 0;
     r->getActor = 0;
     r->onOpcode = 0;
-    r->vars0 = 0;
-    r->vars1 = 0;
+    r->saveVars = 0;
+    r->externalVars = 0;
     r->onEvent = 0;
     r->beforeExec = 0;
     r->afterExec = 0;
     r->allowSignal = 0;
     r->messages = 0;
-    r->h1A = a0;
+    r->controllerId = a0;
     r->rumbleBank = 0;
     r->b1EA = 0;
     r->w200 = 0;
@@ -743,7 +743,7 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorW
     r->scripts = 0;
     r->scriptFlags = 0;
     r->w1F4 = 0;
-    r->resolveVar3 = 0;
+    r->resolveLocal = 0;
     r->b08 = 0;
     r->hA = 0xFFFF;
     r->script = a1;
@@ -802,8 +802,8 @@ void AtelSetUpCtrlWork(int i) {
     if (w->getActor == 0) {
         w->getActor = AtelGetBasicWork;
     }
-    if (w->vars0 == 0) {
-        w->vars0 = (char *)func_00124828()->buf1EC;
+    if (w->saveVars == 0) {
+        w->saveVars = (char *)func_00124828()->eventVars.bytes;
     }
     if (w->onEvent == 0) {
         w->onEvent = func_0013C920;

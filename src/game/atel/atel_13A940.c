@@ -109,10 +109,10 @@ Actor *AtelGetBasicWork(int id) {
     u8 *res;
     int lines, backgrounds, eventLines, fullActors;
 
-    if (D_0058E99C != 0 && D_0058E3D8->h1A == D_0058E998 && id == D_0058E99A) {
+    if (D_0058E99C != 0 && D_0058E3D8->controllerId == D_0058E998 && id == D_0058E99A) {
         return D_0058E99C;
     }
-    D_0058E998 = D_0058E3D8->h1A;
+    D_0058E998 = D_0058E3D8->controllerId;
     base = D_0058E3D8->actorWork;
     D_0058E99A = id;
     if (id < 0) {
@@ -156,54 +156,54 @@ Actor *AtelGetBasicWork(int id) {
     return (Actor *)res;
 }
 
-void *AtelGetRealVarAdrs(Actor *a, int var) {
+void *AtelGetRealVarAdrs(Actor *a, u32 var) {
     char *res = 0;
     u32 uvar = var;
-    u32 kind = (uvar >> 25) & 7;
-    uvar &= 0xFFFFFFF;
+    enum AtelVarBank bank = (uvar >> ATEL_VAR_BANK_SHIFT) & ATEL_VAR_BANK_MASK;
+    uvar &= ATEL_VAR_ADDRESS_MASK;
 
-    switch (kind) {
-    case 0:
-        uvar &= 0xF0FFFFFF;
-        res = D_0058E3D8->vars0 + uvar;
+    switch (bank) {
+    case ATEL_BANK_SAVE:
+        uvar &= ATEL_VAR_CLEAR_BANK;
+        res = D_0058E3D8->saveVars + uvar;
         break;
-    case 1:
-        uvar &= 0xF0FFFFFF;
-        res = D_0058E3D8->vars1 + uvar;
+    case ATEL_BANK_EXTERNAL:
+        uvar &= ATEL_VAR_CLEAR_BANK;
+        res = D_0058E3D8->externalVars + uvar;
         break;
-    case 6:
+    case ATEL_BANK_SHARED:
         res = (char *)a->blob + a->blob->sharedVarsOffset;
-        uvar &= 0xF0FFFFFF;
+        uvar &= ATEL_VAR_CLEAR_BANK;
         res += uvar;
         break;
-    case 2:
-        res = (char *)a->blob + a->hdr->o28;
-        uvar &= 0xF0FFFFFF;
+    case ATEL_BANK_OFFSETS:
+        res = (char *)a->blob + a->hdr->offsetTableOffset;
+        uvar &= ATEL_VAR_CLEAR_BANK;
         res += uvar;
         break;
-    case 3:
-        if (D_0058E3D8->resolveVar3 == 0) {
+    case ATEL_BANK_LOCAL:
+        if (D_0058E3D8->resolveLocal == 0) {
             res = (char *)a->blob + a->hdr->localsOffset;
-            uvar &= 0xF0FFFFFF;
+            uvar &= ATEL_VAR_CLEAR_BANK;
             res += uvar;
         } else {
-            res = D_0058E3D8->resolveVar3(a, uvar & 0xF0FFFFFF);
+            res = D_0058E3D8->resolveLocal(a, uvar & ATEL_VAR_CLEAR_BANK);
         }
         break;
-    case 4:
-        res = (char *)a->blob + a->hdr->o30;
-        uvar &= 0xF0FFFFFF;
+    case ATEL_BANK_4:
+        res = (char *)a->blob + a->hdr->bank4Offset;
+        uvar &= ATEL_VAR_CLEAR_BANK;
         res += uvar;
         break;
-    case 5:
-        uvar &= 0xF0FFFFFF;
-        res = (char *)a + (uvar + 0x48);
+    case ATEL_BANK_REGISTERS:
+        uvar &= ATEL_VAR_CLEAR_BANK;
+        res = (char *)a + (uvar + offsetof(Actor, intRegs));
         break;
     default:
         func_0013C9C8(a, a->slotIdx);
         break;
     }
-    if (D_0058E3D8->h1A == 0) {
+    if (D_0058E3D8->controllerId == 0) {
         char *base = (char *)func_00124828();
         char *blob = (char *)a->blob;
         if (!(res < blob + a->blob->byteSize && res >= blob)) {

@@ -5,7 +5,7 @@
 #include "ffx/u0.h"
 
 int func_0013CA30(Actor *s, int i) {
-    return ((int *)((char *)s->blob + s->hdr->o20))[i];
+    return ((int *)((char *)s->blob + s->hdr->entryPointsOffset))[i];
 }
 
 int func_0013CA50(int id, int i) {

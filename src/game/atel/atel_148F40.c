@@ -952,7 +952,7 @@ void func_0014ABD0(int v)
 
 u16 func_0014AC00(void)
 {
-    return func_00124828()->xBEC;
+    return func_00124828()->eventVars.fields.hA00;
 }
 
 int func_0014AC20(void)

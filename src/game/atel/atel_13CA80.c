@@ -15,7 +15,7 @@ int func_002D47E8(float a, float b, float c, float d, float e, float f);
 void func_00110270(Chr *chr, float v);
 
 int func_0013CA80(Actor *s, int i) {
-    return ((int *)((char *)s->blob + s->hdr->o24))[i];
+    return ((int *)((char *)s->blob + s->hdr->jumpTargetsOffset))[i];
 }
 
 int func_0013CAA0(int id, int i) {
@@ -56,30 +56,30 @@ char *func_0013CC00(Actor *s, int off) {
 char *func_0013CC18(Actor *s, int i) {
     ActorHdr *h = s->hdr;
     char *b = (char *)s->blob;
-    char *t = b + h->o28;
-    t += i * 4;
-    return b + *(int *)t;
+    u32 *offset = (u32 *)(b + h->offsetTableOffset);
+    offset += i;
+    return b + *offset;
 }
 
 int func_0013CC40(Actor *s, int i) {
     ActorHdr *h = s->hdr;
-    char *t = (char *)s->blob + h->o14;
-    t += i * 8;
-    return *(u16 *)(t + 4);
+    AtelVarDescriptor *table = (AtelVarDescriptor *)((char *)s->blob + h->varDescriptorsOffset);
+    table += i;
+    return table->count;
 }
 
 int func_0013CC60(Actor *s, int i) {
     ActorHdr *h = s->hdr;
-    char *t = (char *)s->blob + h->o14;
-    t += i * 8;
-    return *(u16 *)(t + 6);
+    AtelVarDescriptor *table = (AtelVarDescriptor *)((char *)s->blob + h->varDescriptorsOffset);
+    table += i;
+    return table->h06;
 }
 
-int func_0013CC80(Actor *s, int i) {
+u32 func_0013CC80(Actor *s, int i) {
     ActorHdr *h = s->hdr;
-    char *t = (char *)s->blob + h->o14;
-    t += i * 8;
-    return *(int *)t;
+    AtelVarDescriptor *table = (AtelVarDescriptor *)((char *)s->blob + h->varDescriptorsOffset);
+    table += i;
+    return table->operand;
 }
 
 int func_0013CCA0(int v) {
@@ -226,30 +226,30 @@ void *func_0013D068(Actor *a, int i) {
     return AtelGetRealVarAdrs(a, func_0013CC80(a, i));
 }
 
-int func_0013D098(Actor *s, int i) {
-    return (unsigned)func_0013CC80(s, i) >> 28;
+enum AtelVarKind func_0013D098(Actor *s, int i) {
+    return func_0013CC80(s, i) >> ATEL_VAR_KIND_SHIFT;
 }
 
 int func_0013D0B8(Actor *s, int i) {
     return func_0013CC40(s, i);
 }
 
-int func_0013D0D8(unsigned int kind) {
+int func_0013D0D8(enum AtelVarKind kind) {
     int r = 0;
 
     switch (kind) {
-    case 2:
-    case 3:
+    case ATEL_VAR_U16:
+    case ATEL_VAR_S16:
         r = 2;
         break;
-    case 4:
-    case 5:
-    case 6:
+    case ATEL_VAR_U32:
+    case ATEL_VAR_S32:
+    case ATEL_VAR_FLOAT:
         r = 4;
         break;
-    case 0:
-    case 1:
-    case 7:
+    case ATEL_VAR_U8:
+    case ATEL_VAR_S8:
+    case ATEL_VAR_BYTE7:
         r = 1;
         break;
     }
@@ -257,8 +257,8 @@ int func_0013D0D8(unsigned int kind) {
 }
 
 void *func_0013D120(Actor *a, int idx, int n) {
-    int w = func_0013CC80(a, idx);
-    int kind = (unsigned)w >> 28;
+    u32 w = func_0013CC80(a, idx);
+    enum AtelVarKind kind = w >> ATEL_VAR_KIND_SHIFT;
     int cnt = func_0013CC40(a, idx);
     char *addr = AtelGetRealVarAdrs(a, w);
 
@@ -274,10 +274,10 @@ void *func_0013D120(Actor *a, int idx, int n) {
 void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)
 {
     void *p = func_0013D120(a, idx, n);
-    int kind = func_0013D098(a, idx);
+    enum AtelVarKind kind = func_0013D098(a, idx);
 
     switch (kind) {
-    case 0:
+    case ATEL_VAR_U8:
         if (clamp) {
             int hi = 255;
             int t = val > -1 ? val : 0;
@@ -289,7 +289,7 @@ void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)
         }
         *(u8 *)p = val;
         break;
-    case 1:
+    case ATEL_VAR_S8:
         if (clamp) {
             int hi = 127;
             int t = val > -129 ? val : -128;
@@ -301,7 +301,7 @@ void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)
         }
         *(s8 *)p = val;
         break;
-    case 2:
+    case ATEL_VAR_U16:
         if (clamp) {
             int hi = 65535;
             int t = val > -1 ? val : 0;
@@ -313,7 +313,7 @@ void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)
         }
         *(u16 *)p = val;
         break;
-    case 3:
+    case ATEL_VAR_S16:
         if (clamp) {
             int hi = 32767;
             int t = val > -32769 ? val : -32768;
@@ -325,11 +325,11 @@ void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)
         }
         *(s16 *)p = val;
         break;
-    case 4:
-    case 5:
+    case ATEL_VAR_U32:
+    case ATEL_VAR_S32:
         *(s32 *)p = val;
         break;
-    case 6:
+    case ATEL_VAR_FLOAT:
         *(float *)p = val;
         break;
     }
@@ -338,11 +338,11 @@ void func_0013D1C0(Actor *a, int idx, int n, int val, int clamp)
 void func_0013D2E8(Actor *a, int idx, int n, int clamp, float f)
 {
     void *p = func_0013D120(a, idx, n);
-    int kind = func_0013D098(a, idx);
+    enum AtelVarKind kind = func_0013D098(a, idx);
     int val = (int)f;
 
     switch (kind) {
-    case 0:
+    case ATEL_VAR_U8:
         if (clamp) {
             int hi = 255;
             int t = val > -1 ? val : 0;
@@ -354,7 +354,7 @@ void func_0013D2E8(Actor *a, int idx, int n, int clamp, float f)
         }
         *(u8 *)p = val;
         break;
-    case 1:
+    case ATEL_VAR_S8:
         if (clamp) {
             int hi = 127;
             int t = val > -129 ? val : -128;
@@ -366,7 +366,7 @@ void func_0013D2E8(Actor *a, int idx, int n, int clamp, float f)
         }
         *(s8 *)p = val;
         break;
-    case 2:
+    case ATEL_VAR_U16:
         if (clamp) {
             int hi = 65535;
             int t = val > -1 ? val : 0;
@@ -378,7 +378,7 @@ void func_0013D2E8(Actor *a, int idx, int n, int clamp, float f)
         }
         *(u16 *)p = val;
         break;
-    case 3:
+    case ATEL_VAR_S16:
         if (clamp) {
             int hi = 32767;
             int t = val > -32769 ? val : -32768;
@@ -390,11 +390,11 @@ void func_0013D2E8(Actor *a, int idx, int n, int clamp, float f)
         }
         *(s16 *)p = val;
         break;
-    case 4:
-    case 5:
+    case ATEL_VAR_U32:
+    case ATEL_VAR_S32:
         *(s32 *)p = val;
         break;
-    case 6:
+    case ATEL_VAR_FLOAT:
         *(float *)p = f;
         break;
     }
@@ -406,23 +406,23 @@ int func_0013D410(Actor *a, int idx, int n)
     int r = 0;
 
     switch (func_0013D098(a, idx)) {
-    case 0:
+    case ATEL_VAR_U8:
         r = *(u8 *)p;
         break;
-    case 1:
+    case ATEL_VAR_S8:
         r = *(s8 *)p;
         break;
-    case 2:
+    case ATEL_VAR_U16:
         r = *(u16 *)p;
         break;
-    case 3:
+    case ATEL_VAR_S16:
         r = *(s16 *)p;
         break;
-    case 4:
-    case 5:
+    case ATEL_VAR_U32:
+    case ATEL_VAR_S32:
         r = *(s32 *)p;
         break;
-    case 6:
+    case ATEL_VAR_FLOAT:
         r = (int)*(float *)p;
         break;
     }
@@ -432,29 +432,29 @@ int func_0013D410(Actor *a, int idx, int n)
 float func_0013D4C8(Actor *a, int idx, int n)
 {
     void *p = func_0013D120(a, idx, n);
-    int kind = func_0013D098(a, idx);
+    enum AtelVarKind kind = func_0013D098(a, idx);
     float r = 0;
 
     switch (kind) {
-    case 0:
+    case ATEL_VAR_U8:
         r = *(u8 *)p;
         break;
-    case 1:
+    case ATEL_VAR_S8:
         r = *(s8 *)p;
         break;
-    case 2:
+    case ATEL_VAR_U16:
         r = *(u16 *)p;
         break;
-    case 3:
+    case ATEL_VAR_S16:
         r = *(s16 *)p;
         break;
-    case 4:
+    case ATEL_VAR_U32:
         r = *(u32 *)p;
         break;
-    case 5:
+    case ATEL_VAR_S32:
         r = *(s32 *)p;
         break;
-    case 6:
+    case ATEL_VAR_FLOAT:
         r = *(float *)p;
         break;
     }
@@ -462,7 +462,7 @@ float func_0013D4C8(Actor *a, int idx, int n)
 }
 
 void func_0013D5D8(Actor *a, ScriptCtx *ctx, int idx, int v) {
-    if (((unsigned)func_0013CC80(a, idx) >> 28) == 6) {
+    if ((func_0013CC80(a, idx) >> ATEL_VAR_KIND_SHIFT) == ATEL_VAR_FLOAT) {
         func_0013CE10(a, ctx, func_0013D4C8(a, idx, v));
     } else {
         AtelPushStackInteger(a, ctx, func_0013D410(a, idx, v));
@@ -479,7 +479,7 @@ void func_0013D688(Actor *a, ScriptCtx *ctx, int idx) {
 
 void func_0013D6D8(Actor *a, ScriptCtx *ctx, int idx) {
     int base = func_0013CC80(a, idx);
-    int kind = func_0013D098(a, idx);
+    enum AtelVarKind kind = func_0013D098(a, idx);
     int n = AtelPopStackInteger(a, ctx);
     int cnt = func_0013CC40(a, idx);
 
@@ -2414,10 +2414,10 @@ check_wait:
         break;
     case 0x23: {
         u32 v = func_0013CC80(a, arg);
-        u32 kind = v >> 28;
+        enum AtelVarKind kind = v >> ATEL_VAR_KIND_SHIFT;
         func_0013CC40(a, arg);
         AtelGetRealVarAdrs(a, v);
-        if (kind != 6) {
+        if (kind != ATEL_VAR_FLOAT) {
             int val = AtelPopStackInteger(a, ctx);
             int idx = AtelPopStackInteger(a, ctx);
             func_0013D1C0(a, arg, idx, val, 0);
@@ -2430,10 +2430,10 @@ check_wait:
     }
     case 0x24: {
         u32 v = func_0013CC80(a, arg);
-        u32 kind = v >> 28;
+        enum AtelVarKind kind = v >> ATEL_VAR_KIND_SHIFT;
         func_0013CC40(a, arg);
         AtelGetRealVarAdrs(a, v);
-        if (kind != 6) {
+        if (kind != ATEL_VAR_FLOAT) {
             int val = AtelPopStackInteger(a, ctx);
             int idx = AtelPopStackInteger(a, ctx);
             func_0013D1C0(a, arg, idx, val, 1);
@@ -2449,10 +2449,10 @@ check_wait:
         break;
     case 0x20: {
         u32 v = func_0013CC80(a, arg);
-        u32 kind = v >> 28;
+        enum AtelVarKind kind = v >> ATEL_VAR_KIND_SHIFT;
         func_0013CC40(a, arg);
         AtelGetRealVarAdrs(a, v);
-        if (kind != 6) {
+        if (kind != ATEL_VAR_FLOAT) {
             int val = AtelPopStackInteger(a, ctx);
             func_0013D1C0(a, arg, 0, val, 0);
         } else {
@@ -2463,10 +2463,10 @@ check_wait:
     }
     case 0x21: {
         u32 v = func_0013CC80(a, arg);
-        u32 kind = v >> 28;
+        enum AtelVarKind kind = v >> ATEL_VAR_KIND_SHIFT;
         func_0013CC40(a, arg);
         AtelGetRealVarAdrs(a, v);
-        if (kind != 6) {
+        if (kind != ATEL_VAR_FLOAT) {
             int val = AtelPopStackInteger(a, ctx);
             func_0013D1C0(a, arg, 0, val, 1);
         } else {

@@ -497,7 +497,7 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, v
 
     ctrl = AtelRequireCtrlWork(ctrl_id, 0, actorWork, -1);
     ((volatile EvGameState *)ctrl)->messages = 0;
-    ((volatile EvGameState *)ctrl)->resolveVar3 = func_0014BF70;
+    ((volatile EvGameState *)ctrl)->resolveLocal = func_0014BF70;
     total_elines = 0;
     total_bgs = 0;
     for (i = 0; i < count; i++) {
@@ -509,7 +509,7 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, v
         total_bgs += AtelGetBgNumber(bin);
         total_ns += AtelGetNamespaceNumber(bin);
     }
-    ctrl->vars1 = vars;
+    ctrl->externalVars = vars;
     ctrl->actorCount = total_actors;
     ctrl->lineCount = total_lines;
     ctrl->backgroundCount = total_bgs;

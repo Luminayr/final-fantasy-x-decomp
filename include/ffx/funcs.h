@@ -769,7 +769,7 @@ void AtelStopSoundAll(void);
 void TOReset1(void);
 void func_00209B68(void);
 void op_event_effect_free(void);
-void *AtelGetRealVarAdrs(Actor *a, int v);
+void *AtelGetRealVarAdrs(Actor *a, u32 operand);
 int func_0013B008(int v);
 int func_0013B2E0(Actor *a, int slot, int v);
 int func_0013B2F8(Actor *a, int slot, int v);
