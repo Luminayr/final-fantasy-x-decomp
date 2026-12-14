@@ -1,18 +1,15 @@
-#include "common.h"
+#include "triangle_scene.h"
 #include "vu0.h"
 
-extern u8 *D_01B0A068;
 extern u8 D_01B0FCB0[];
 extern void func_01B03EF8(s32, float (*)[4]);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DCE08(void *, float (*)[4], float *);
 extern void func_01B05C58(void *, s32, s32);
 
-#include "triangle_selection.h"
-
-void func_01B03110(u8 *actor) {
+void func_01B03110(TriangleActor *actor) {
     float base[4][4], transform[4][4], center[4];
-    Selected *item = (Selected *)(D_01B0A068 + (0xCD0 + 0x30 * *(s32 *)(actor + 0x120)));
+    Selected *item = &D_01B0A068->selected[actor->selectionIndex];
     func_01B03EF8(0, base);
     func_002DCE38(transform, base, *item->matrix);
     /* DEBT(ORDER): Require center at this point to constrain instruction scheduling. The memory clobber also constrains loads and stores. */
@@ -49,8 +46,8 @@ void func_01B03110(u8 *actor) {
         VU0_OP("vmulq.xyz $vf1, $vf1, Q");
         VU0_SQC2(1, 0, center);
     }
-    func_002DCE08(actor + 0xD0, transform, center);
-    *(float *)(actor + 0xDC) = 1.0f;
+    func_002DCE08(actor->position, transform, center);
+    actor->position[3] = 1.0f;
     func_01B05C58(D_01B0FCB0, 0, 1);
-    *(s32 *)(actor + 0x104) = 0;
+    actor->update = 0;
 }

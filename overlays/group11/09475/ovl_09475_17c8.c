@@ -1,7 +1,4 @@
-#include "common.h"
-
-extern void *D_01B0A074;
-extern void *D_01B0A078;
+#include "triangle_scene.h"
 
 extern void *func_01B037F0(s32);
 extern void func_0010D380(void *, s32, s32);
@@ -11,7 +8,7 @@ extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_01B04A98(s32, s32);
 
 void func_01B017C8(void) {
-    void *p;
+    struct Chr *p;
 
     p = func_01B037F0(1);
     func_0010D380(p, -1, 0x3C00);

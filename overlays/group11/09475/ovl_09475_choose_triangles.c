@@ -1,17 +1,6 @@
+#include "triangle_scene.h"
 #include "vu0.h"
 
-#include "triangle_selection.h"
-
-typedef struct {
-    u8 pad000[0x760];
-    Matrix matrices[3];
-    u8 pad820[0x10];
-    Vec a[3], b[3], c[3];
-    u8 pad8C0[0x410];
-    Selected selected[3];
-} Work;
-
-extern Work *D_01B0A068;
 extern void *func_001038F8(void);
 extern float func_002B3DB0(float);
 extern int func_002EFD78(void);
@@ -51,7 +40,7 @@ void ovl_09475_choose_triangles(void)
 {
     Matrix world, matrix;
     Vec origin, position, angles, a, b, c;
-    Work *work = D_01B0A068;
+    TriangleScene *work = D_01B0A068;
     Hit *hits = (Hit *)((u8 *)func_001038F8() + 0x80000);
     Selected *item;
     Hit *hit;

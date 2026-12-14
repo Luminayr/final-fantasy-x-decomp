@@ -1,123 +1,86 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad000[0xD70];
-    int wD70;
-} State9475;
-
-typedef struct {
-    int w00;
-    void *p04;
-    u8 b08;
-    u8 b09;
-    u8 b0A;
-    u8 pad0B;
-    u16 h0C;
-    u16 h0E;
-    int w10;
-    int w14;
-    u8 b18;
-    u8 b19;
-    u8 b1A;
-    u8 b1B;
-    u8 b1C;
-    u8 b1D;
-    u8 b1E;
-    u8 b1F;
-    void *p20;
-    void *p24;
-    void *p28;
-    void *p2C;
-    int w30;
-    int w34;
-    int w38;
-    int w3C;
-    u16 h40;
-    u16 h42;
-    int w44;
-    int w48;
-    u8 b4C;
-    u8 b4D;
-    u8 pad4E[0x22];
-} DrawParam9475;
-
-extern State9475 *D_01B0A068;
-extern void *D_01B0A078;
+#include "triangle_scene.h"
+#include "ffx/model_draw_types.h"
 
 extern s32 Sg_PacketGetPtr(void);
 extern void func_01B05078(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_01B05258(void *);
 extern void func_01B05228(void *);
-extern int op1_mdc_draw(void *, void *, void *, void *, void *);
+extern u8 *op1_mdc_draw(MdcHdr *, OpMdDrawReq *, void *, void *, void *);
 
-void func_01B02AF8(void *arg0)
+void func_01B02AF8(Matrix model)
 {
-    DrawParam9475 draw;
+    OpMdDrawReq draw;
     float mat0[4][4];
     float mat1[4][4];
     float mat2[4][4];
     float mat3[4][4];
     float mat4[4][4];
-    State9475 *s = D_01B0A068;
+    TriangleScene *s = D_01B0A068;
     void *p1;
     void *p2;
 
     {
+        /* DEBT(REG): Load the request flags in v1 before fetching the packet. */
         register int c28 __asm__("$3") = 28;
-        draw.w00 = c28;
+        draw.flags = c28;
     }
     {
-        void *pkt = (void *)Sg_PacketGetPtr();
+        void *pkt = (void *) Sg_PacketGetPtr();
         int c128 = 128;
         int c68 = 68;
-        int c20;
+        int fadeDuration;
+        /* DEBT(REG): Keep the base level in v1 across the alpha calculation. */
         register int t __asm__("$3");
         void *a0m;
         void *a1m;
+        /* DEBT(ORDER): Prepare both draw ID bytes before the color stores. */
         __asm__("" : "+r"(c68) : "r"(c128) : "$7");
-        draw.b08 = c68;
-        c20 = 20;
-        __asm__ volatile("" : "+r"(c20));
-        *(volatile u8 *)&draw.b1A = c128;
+        /* DEBT(ORDER): Preserve the byte and halfword stores and the packet write before alpha. */
+        ((u8 *)&draw.drawId)[0] = c68;
+        fadeDuration = TRIANGLE_FADE_FRAMES;
+        /* DEBT(ORDER): Keep the fade divisor live instead of folding the division. */
+        __asm__ volatile("" : "+r"(fadeDuration));
+        *(volatile u8 *)&draw.color.channel[2] = c128;
         p1 = mat1;
-        *(volatile u8 *)&draw.b09 = c128;
+        ((volatile u8 *)&draw.drawId)[1] = c128;
         p2 = mat2;
-        *(volatile u8 *)&draw.b0A = 0;
+        *(volatile u8 *)&draw.x0A = 0;
         t = 128;
-        *(volatile int *)&draw.w10 = 0;
+        *(volatile int *)&draw.uv.offset.u = 0;
         a0m = p1;
-        *(volatile int *)&draw.w14 = 0;
+        *(volatile int *)&draw.uv.offset.v = 0;
         a1m = p2;
-        *(volatile u8 *)&draw.b18 = c128;
-        draw.b19 = c128;
-        *(void * volatile *)&draw.p04 = pkt;
-        draw.h0C = 0;
-        draw.h0E = 0;
-        draw.b1B = (s->wD70 * 128) / c20;
-        draw.b4C = t;
-        draw.b1C = 0;
-        draw.b1D = 0;
-        draw.b1E = 0;
-        draw.b1F = 0;
-        draw.w34 = 0;
-        draw.w38 = 0;
-        draw.w3C = 0;
-        draw.h40 = 0;
-        draw.h42 = 0;
-        draw.w44 = 0;
-        draw.w48 = 0;
-        draw.b4D = 0;
+        *(volatile u8 *)&draw.color.channel[0] = c128;
+        draw.color.channel[1] = c128;
+        /* DEBT(CAST): The EE packet address uses a pointer store into the 32-bit request slot. */
+        *(void * volatile *)&draw.x04 = pkt;
+        ((u16 *)&draw.x0C)[0] = 0;
+        ((u16 *)&draw.x0C)[1] = 0;
+        draw.color.channel[3] = (s->fadeFrames * 128) / fadeDuration;
+        draw.baseLevel = t;
+        ((u8 *)&draw.x1C)[0] = 0;
+        ((u8 *)&draw.x1C)[1] = 0;
+        ((u8 *)&draw.x1C)[2] = 0;
+        ((u8 *)&draw.x1C)[3] = 0;
+        draw.packet = 0;
+        draw.points = 0;
+        draw.x3C = 0;
+        ((u16 *)&draw.x40)[0] = 0;
+        ((u16 *)&draw.x40)[1] = 0;
+        draw.x44 = 0;
+        draw.x48 = 0;
+        draw.lightLevel = 0;
         func_01B05078(a0m, a1m);
     }
-    func_002DCE38(mat0, p2, arg0);
+    func_002DCE38(mat0, p2, model);
     func_002DCE38(mat0, p1, mat0);
     func_01B05258(mat3);
     func_01B05228(mat4);
 
-    draw.p20 = mat0;
-    draw.p24 = mat3;
-    draw.p28 = mat4;
-    draw.p2C = arg0;
-    op1_mdc_draw(D_01B0A078, &draw, arg0, p2, p1);
+    draw.matrix = mat0;
+    draw.lightColors = (struct Vec4 *)mat3;
+    draw.lightPositions = (struct Vec4 *)mat4;
+    draw.localMatrix = model;
+    op1_mdc_draw(D_01B0A078, &draw, model, p2, p1);
 }

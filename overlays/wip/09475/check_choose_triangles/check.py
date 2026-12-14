@@ -32,7 +32,7 @@ def main():
             shutil.copyfile(HERE / name, temp / name)
         shutil.copyfile(SHARED / "build.sh", temp / "build.sh")
         shutil.copyfile(ROOT / "overlays/group11/09475/ovl_09475_choose_triangles.c", temp / "trial.c")
-        for name in ("triangle_selection.h", "textured_mesh_geometry.h"):
+        for name in ("triangle_scene.h", "triangle_selection.h", "textured_mesh_geometry.h"):
             shutil.copyfile(ROOT / "overlays" / name, temp / name)
         overlay = ROOT / "build/overlay-audit/overlay-group11-file09475.bin"
         (temp / "original.bin").write_bytes(overlay.read_bytes()[0x22E0:0x284C])
