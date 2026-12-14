@@ -1,4 +1,4 @@
-#include "p8_particle_setup.h"
+#include "beam_projectile.h"
 /* Shared 09176/09391 impact burst (608 B). */
 
 #include "vu0.h"
@@ -28,8 +28,6 @@ typedef struct {
 } OvlPart;
 
 extern u8 g_ovl_res[];
-extern u8 g_ovl_dat_4680[];
-extern u8 g_ovl_mgr[];
 
 extern float func_001ACED8(void);
 extern void func_002DCEC8(void *, void *);
@@ -37,11 +35,10 @@ extern int fn_ovl_0bd0(void);
 extern int fn_ovl_1550(int);
 extern float fn_ovl_1678(int);
 extern void fn_ovl_17a0(int, void *, int);
-extern int fn_ovl_40c0(void *, void *, int, int, int, void *, float);
 extern void fn_ovl_5488(void *, void *);
 extern OvlPart *fn_ovl_5e10(void);
 
-void ovl_09178_0fa0(P8PObj *work)
+void ovl_09178_0fa0(BeamWork *work)
 {
     sceVu0FVECTOR vec;
     int type;
@@ -66,8 +63,8 @@ void ovl_09178_0fa0(P8PObj *work)
             break;
     }
 
-    ctx = work + 1;
-    fn_ovl_40c0(g_ovl_mgr, ctx, type, 0, 0, g_ovl_dat_4680, 0.06f);
+    ctx = &work->impact;
+    fn_ovl_40c0(&g_ovl_mgr, ctx, type, 0, 0, g_ovl_dat_4680, 0.06f);
     MMI_COPY_LQ_A3(ctx->trans.f, vec);
     MMI_COPY_SQ_A3(ctx->trans.f);
     ctx->rot.v.y = fn_ovl_1678(-1);
