@@ -1,32 +1,9 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09755
  * .text: 0x01B00630..0x01B00D88 (13 functions: GS tex-transfer + ppp part + tt_scene main + matrix norm).
  */
-#include "common.h"
+#include "particle_runtime.h"
 #include "ffx/op_timed.h"
 
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
-
-typedef struct TtPObj {
-    u8 pad00[0x40];
-    float x, y, z, w;
-    int rx, ry, rz, rw;
-    float sx, sy, sz, sw;
-} TtPObj;
-
-extern void *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -35,7 +12,7 @@ extern u8 D_006A3AB0[];
 extern int D_006A3BC4;
 extern void *D_006A3BCC;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B003B0;
 extern u8 D_01B003B8[];
 extern int D_01B003D0;
@@ -50,11 +27,10 @@ extern u8 *D_01B003F0;
 extern void *D_01B003F4;
 extern void *D_01B003F8;
 extern int D_01B003FC;
-extern TtCfg *D_01B00404;
-extern TtHeap D_01B00408;
+extern HeapCfg *D_01B00404;
+extern HeapMgr D_01B00408;
 extern int D_01B004C0;
 extern float D_01B004D0[16];
-extern int D_01B00510;
 extern int D_01B00518;
 extern u8 D_01B01510[];
 extern u8 D_01B016D0[];
@@ -75,15 +51,12 @@ extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 extern void func_00267530(void *);
-extern void func_00267658(void *, int, int, int);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern int func_00267FA0(void *, int);
 extern int func_0029B830(int);
 extern void func_002B2730(int);
 extern void func_002B2C50(int);
 extern void func_002B4980(void *);
-extern TtCfg *func_002B49A0(void *, int, int);
+extern HeapCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
 extern void func_002D0698(int);
@@ -124,26 +97,26 @@ void func_01B00630(void *arg0, void *arg1)
     func_002DAC50(D_01B016D0 + 0x60, D_01B003E8);
 }
 
-int func_01B007B8(TtPObj *o)
+int func_01B007B8(Slot80 *o)
 {
     D_006A3924 = &D_01B00408;
-    func_00267658(o, 0x1000, D_01B00404->w10[0], 1);
-    o->x = -16.0f;
-    o->y = -13.0f;
-    o->z = 259.0f;
-    o->w = 1.0f;
-    o->rx = 0;
-    o->ry = 0;
-    o->rz = 0;
-    o->rw = 1;
-    o->sx = 0.091646f;
-    o->sy = 0.091646f;
-    o->sz = 0.091646f;
-    o->sw = 1.0f;
+    func_00267658(o, 0x1000, D_01B00404->parts[0], 1);
+    o->pose.position.x = -16.0f;
+    o->pose.position.y = -13.0f;
+    o->pose.position.z = 259.0f;
+    o->pose.position.w = 1.0f;
+    o->pose.angles[0] = 0;
+    o->pose.angles[1] = 0;
+    o->pose.angles[2] = 0;
+    o->pose.angles[3] = 1;
+    o->pose.scale[0] = 0.091646f;
+    o->pose.scale[1] = 0.091646f;
+    o->pose.scale[2] = 0.091646f;
+    o->pose.scale[3] = 1.0f;
     return 1;
 }
 
-int func_01B00870(TtPObj *o)
+int func_01B00870(Slot80 *o)
 {
     float m0[16];
     float m1[16];
@@ -154,9 +127,9 @@ int func_01B00870(TtPObj *o)
     func_001A9EE0(m0);
     func_002DCF48(m1, m0);
     func_002DD0C0(D_01B004D0, m1);
-    func_002DCE08(v, m1, &o->x);
+    func_002DCE08(v, m1, &o->pose.position.x);
     func_002DD0B0(&D_01B004D0[12], v);
-    func_01B00E68(m3, o->sx);
+    func_01B00E68(m3, o->pose.scale[0]);
     func_002DCE38(D_01B004D0, D_01B004D0, m3);
     func_002DD0C0(D_006A3930, D_01B004D0);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
@@ -169,12 +142,12 @@ int func_01B00870(TtPObj *o)
         D_006A3924 = &D_01B00408;
         func_00267530(o);
         D_006A3924 = &D_01B00408;
-        func_00267658(o, 0x1000, D_01B00404->w10[0], 1);
+        func_00267658(o, 0x1000, D_01B00404->parts[0], 1);
     }
     return 1;
 }
 
-int func_01B009D8(TtPObj *o)
+int func_01B009D8(Slot80 *o)
 {
     D_006A3924 = &D_01B00408;
     func_00267530(o);
@@ -183,7 +156,7 @@ int func_01B009D8(TtPObj *o)
 
 int func_01B00A08(void *arg)
 {
-    TtCfg *c;
+    HeapCfg *c;
 
     D_01B003F8 = arg;
     D_01B003DC = D_01BB9DC0;
@@ -198,9 +171,7 @@ int func_01B00A08(void *arg)
     func_002678E0(D_01B00404, D_01B00040);
     func_00267A68(&D_01B00408, D_01B00404, D_01B003DC, 0x80000);
     c = D_01B00404;
-    D_01B00408.w20 = c->w14;
-    D_01B00408.w24 = c->w18;
-    D_01B00408.w28 = c->w1c;
+    BindParticleResources(&D_01B00408, c);
     func_01B01288(&D_01B00518, D_01B003B8, 1);
     return 1;
 }

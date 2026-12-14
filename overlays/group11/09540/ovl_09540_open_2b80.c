@@ -1,22 +1,6 @@
 /* Battle-effect overlay 09540: 0x01B02B80..0x01B02F20 */
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
-
-extern void *D_006A3924;
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern void *D_006A3BCC;
@@ -28,9 +12,9 @@ extern void *D_01B00AE4;
 extern void *D_01B00AE8;
 extern int D_01B00AEC;
 extern void *D_01B00AF0;
-extern TtCfg *D_01B00AF4;
-extern TtHeap D_01B00AF8;
-extern u8 D_01B00040[];
+extern HeapCfg *D_01B00AF4;
+extern HeapMgr D_01B00AF8;
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B00730[];
 extern u8 D_01B007D8[];
 extern u8 D_01B008B0[];
@@ -57,9 +41,7 @@ void func_01B03130(void *);
 int func_01B03288(void *);
 void func_002B4980(void *);
 int func_002D02E8(void *, unsigned short, unsigned short, int);
-TtCfg *func_002B49A0(void *, int, int);
-void func_002678E0(void *, void *);
-void func_00267A68(TtHeap *, TtCfg *, void *, int);
+HeapCfg *func_002B49A0(void *, int, int);
 struct Chr;
 struct Chr *func_0013B150(int id);
 int func_0029B830(int);
@@ -72,7 +54,7 @@ void func_001CDDD8(int);
 
 int func_01B02B80(int a0)
 {
-    TtCfg *cfg;
+    HeapCfg *cfg;
     u8 *mem;
 
     func_01B02FE0(D_01B03440);
@@ -86,9 +68,7 @@ int func_01B02B80(int a0)
     D_01B00AF4 = func_002B49A0(D_01B00AF0, 8, 0);
     func_002678E0(D_01B00AF4, D_01B00040);
     func_00267A68(&D_01B00AF8, D_01B00AF4, D_01B00AE4, 0x80000);
-    D_01B00AF8.w20 = D_01B00AF4->w14;
-    D_01B00AF8.w24 = D_01B00AF4->w18;
-    D_01B00AF8.w28 = D_01B00AF4->w1c;
+    BindParticleResources(&D_01B00AF8, D_01B00AF4);
     func_01B03080(D_01B01EB8, D_01B008B0, 0x17);
     func_01B03080(D_01B01FC8, D_01B007D8, 9);
     func_01B03080(D_01B020D8, D_01B00730, 7);

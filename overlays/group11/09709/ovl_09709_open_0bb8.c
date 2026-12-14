@@ -1,22 +1,8 @@
 /* Battle-effect overlay 09709: 0x01B00BB8..0x01B00D30 */
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct PppObj {
-    u8 pad00[0x40];
-    float pos[4];
-    s32 rot[4];
-    float scale[4];
-    u8 pad70[0x10];
-} PppObj;
-
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-extern void *D_006A3924;
-extern TtCfg *D_01B00654;
-extern u8 D_01B00658[];
+extern HeapCfg *D_01B00654;
+extern HeapMgr D_01B00658;
 extern int D_01B00A90;
 extern char D_01B02508[];
 
@@ -26,7 +12,6 @@ void func_01B01E08(float (*)[4], float);
 void func_002DD0B0(float *, float *);
 void func_002DCE38(void *, void *, void *);
 int func_01B02170(char *, ...);
-void func_00267658(PppObj *, int, int, int);
 
 void func_01B00BB8(float (*out)[4], int chr, int bone, float y, float s)
 {
@@ -45,20 +30,20 @@ void func_01B00BB8(float (*out)[4], int chr, int bone, float y, float s)
     func_002DCE38(out, m0, m2);
 }
 
-int func_01B00C58(PppObj *p)
+int func_01B00C58(Slot80 *p)
 {
     func_01B02170(D_01B02508, D_01B00A90);
-    D_006A3924 = D_01B00658;
-    func_00267658(p, 0x1000, D_01B00654->w10[11], 1);
-    p->pos[0] = 1.90999699f;
-    p->pos[1] = -0.00999999978f;
-    p->pos[2] = -4.17999887f;
-    p->pos[3] = 1.0f;
-    p->rot[0] = 0;
-    p->rot[1] = 0x4AA6;
-    p->rot[2] = 0;
-    p->rot[3] = 1;
-    p->scale[2] = p->scale[1] = p->scale[0] = 0.00545400009f;
-    p->scale[3] = 1.0f;
+    D_006A3924 = &D_01B00658;
+    func_00267658(p, 0x1000, D_01B00654->parts[11], 1);
+    p->pose.position.x = 1.90999699f;
+    p->pose.position.y = -0.00999999978f;
+    p->pose.position.z = -4.17999887f;
+    p->pose.position.w = 1.0f;
+    p->pose.angles[0] = 0;
+    p->pose.angles[1] = 0x4AA6;
+    p->pose.angles[2] = 0;
+    p->pose.angles[3] = 1;
+    p->pose.scale[2] = p->pose.scale[1] = p->pose.scale[0] = 0.00545400009f;
+    p->pose.scale[3] = 1.0f;
     return 1;
 }

@@ -1,7 +1,7 @@
 #ifndef FFX_V6_RUNTIME_H
 #define FFX_V6_RUNTIME_H
 
-#include "ffx/types.h"
+#include "particle_runtime.h"
 
 /* A controller looks up its particle slot by a 24-bit key and selects
  * a part from the active configuration at start time. */
@@ -58,21 +58,6 @@ typedef struct V6DebugState {
     u8 pad42[0x66];
     Oef2Res *wA8;
 } V6DebugState;
-
-/* Switching a particle set preserves both allocation lists. */
-static inline void V6BindResources(HeapMgr *heap, HeapCfg *config)
-{
-    heap->res = config->res;
-    heap->tbl = config->tbl;
-    heap->grp = config->grp;
-}
-
-extern HeapMgr *D_006A3924;
-void pppInitEnv(HeapMgr *m, HeapCfg *cfg, void *buf, int size);
-void _pppAllFreePObject(Slot80 *s);
-void _pppStartPart(Slot80 *s, int a, PppPdt *part, int c);
-void _pppInitData(HeapCfg *cfg, T6_PrOps *ops);
-int _pppRunPart(void *slot, int flags);
 
 extern int D_003F3944;
 extern OvlR6Obj *D_0054D5E8[];

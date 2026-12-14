@@ -28,7 +28,7 @@ void func_01B00BA0(V6HeapOwner *o)
     int key;
 
     c = o->u.cfg;
-    V6BindResources(&D_01B0A8D0, c);
+    BindParticleResources(&D_01B0A8D0, c);
     D_006A3924 = &D_01B0A8D0;
     key = (o->keyHigh << 16) + o->keyLow;
     for (i = 0; i < 64; i++) {
@@ -61,7 +61,7 @@ int func_01B00D38(V6HeapOwner *o)
     int r;
 
     D_006A3924 = m;
-    V6BindResources(m, c);
+    BindParticleResources(m, c);
     r = _pppRunPart(s, 0x30);
     if (r != 0) {
         D_006A3924 = m;

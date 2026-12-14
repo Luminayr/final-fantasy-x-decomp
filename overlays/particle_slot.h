@@ -12,7 +12,7 @@
     register int slot __asm__("$3"); \
     unsigned offset; \
     cfg = (owner)->u.cfg; \
-    V6BindResources(&(heap), cfg); \
+    BindParticleResources(&(heap), cfg); \
     D_006A3924 = &(heap); \
     slot = lookup((owner)->u.cfg); \
     offset = (unsigned)slot * sizeof(*(configs)); \

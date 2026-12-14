@@ -1,25 +1,11 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09541
  * .text: 0x01B005E8..0x01B008C4 (4 functions).
  */
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-typedef struct TtPObj {
-    u8 pad00[0x40];
-    float x, y, z, w;
-    int rx, ry, rz, rw;
-    float sx, sy, sz, sw;
-    u8 pad70[0x10];
-} TtPObj;
-
-extern void *D_006A3924;
 extern float D_01B003B8;
-extern TtCfg *D_01B003D8;
-extern u8 D_01B003E0[];
+extern HeapCfg *D_01B003D8;
+extern HeapMgr D_01B003E0;
 extern int D_01B00490;
 extern void *D_01B00494;
 extern float D_01B004A0[4];
@@ -35,7 +21,6 @@ extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, int, int, int, int, float, float, float, float);
 extern void func_0010DC38(void *, int);
-extern void func_00267658(void *, int, int, int);
 
 int func_01B005E8(void)
 {
@@ -76,22 +61,22 @@ int func_01B007A0(void)
     return 1;
 }
 
-int func_01B007F8(TtPObj *o)
+int func_01B007F8(Slot80 *o)
 {
     func_01B010B8(D_01B022E8, D_01B00490);
-    D_006A3924 = D_01B003E0;
-    func_00267658(o, 0x1000, D_01B003D8->w10[0], 1);
-    o->x = -13.0f;
-    o->y = -81.0f;
-    o->z = 49.0f;
-    o->w = 1.0f;
-    o->rx = 0;
-    o->ry = 0x2000;
-    o->rz = 0;
-    o->rw = 1;
-    o->sx = 0.175595999f;
-    o->sy = 0.175595999f;
-    o->sz = 0.175595999f;
-    o->sw = 1.0f;
+    D_006A3924 = &D_01B003E0;
+    func_00267658(o, 0x1000, D_01B003D8->parts[0], 1);
+    o->pose.position.x = -13.0f;
+    o->pose.position.y = -81.0f;
+    o->pose.position.z = 49.0f;
+    o->pose.position.w = 1.0f;
+    o->pose.angles[0] = 0;
+    o->pose.angles[1] = 0x2000;
+    o->pose.angles[2] = 0;
+    o->pose.angles[3] = 1;
+    o->pose.scale[0] = 0.175595999f;
+    o->pose.scale[1] = 0.175595999f;
+    o->pose.scale[2] = 0.175595999f;
+    o->pose.scale[3] = 1.0f;
     return 1;
 }

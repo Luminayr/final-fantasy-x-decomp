@@ -1,18 +1,6 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-typedef struct TtPart {
-    u8 pad00[0x40];
-    float pos[4];
-    int rot[4];
-    float scale[4];
-} TtPart;
-
-typedef struct Particle {
+typedef struct SpawnParticle {
     int active;         /* 0x00 */
     u8 pad04[0xC];
     float pos[3];       /* 0x10 */
@@ -29,20 +17,19 @@ typedef struct Particle {
     int c80;            /* 0x80 */
     float f84;          /* 0x84 */
     u8 pad88[0x38];     /* total 0xC0 */
-} Particle;
+} SpawnParticle;
 
 typedef struct PPool {
     int count;          /* 0x00 */
-    Particle *items;    /* 0x04 */
+    SpawnParticle *items;    /* 0x04 */
     u8 pad08[0x68];
 } PPool;
 
-extern void *D_006A3924;
 extern float D_01B007D0[];
 extern void *D_01B00868;
 extern void *D_01B00874;
-extern TtCfg *D_01B00878;
-extern u8 D_01B00880[];
+extern HeapCfg *D_01B00878;
+extern HeapMgr D_01B00880;
 extern u8 D_01B01130[];
 extern int D_01B01164;
 extern void *D_01B01168;
@@ -66,19 +53,17 @@ int func_01B03858(char *, ...);
 void func_01B03888(char *, ...);
 void func_01B03DE8(void *, void *, int);
 void func_01B03E60(void *);
-Particle *func_01B03F98(void *, void *);
+SpawnParticle *func_01B03F98(void *, void *);
 void *func_01B03FF8(void *, void *, void *, float);
 void func_01B040D0(void *, int, float, float);
 struct Chr;
-struct Vec4;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-void func_00267658(void *, int, int, int);
 void *func_002B49A0(void *, int, int);
 int func_002EFD78(void);
 
-Particle *func_01B024D0(void *a0, int a1, float *a2)
+SpawnParticle *func_01B024D0(void *a0, int a1, float *a2)
 {
-    Particle *p = func_01B03F98(a0, (void *)a1);
+    SpawnParticle *p = func_01B03F98(a0, (void *)a1);
 
     if (p == 0) {
         func_01B03858(D_01B04580);
@@ -111,7 +96,7 @@ int func_01B02758(PPool *pool)
 {
     float pos[4];
     int i;
-    Particle *p;
+    SpawnParticle *p;
 
     func_00107428((struct Chr *)D_01B01250, 0x85, 0, (struct Vec4 *)pos);
     if (D_01B01590 < 100) {
@@ -154,7 +139,7 @@ int func_01B029F8(PPool *pool)
 {
     float pos[4];
     int i;
-    Particle *p;
+    SpawnParticle *p;
 
     func_00107428((struct Chr *)D_01B01254, 0xA, 0, (struct Vec4 *)pos);
     if (D_01B01260 < 0x235 && D_01B01260 % 5 == 0) {
@@ -180,19 +165,19 @@ int func_01B029F8(PPool *pool)
     return 1;
 }
 
-void func_01B02B48(TtPart *p)
+void func_01B02B48(Slot80 *p)
 {
     func_01B03858(D_01B045C8, D_01B01258);
-    D_006A3924 = D_01B00880;
-    func_00267658(p, 0x1000, D_01B00878->w10[5], 1);
-    p->scale[2] = p->scale[1] = p->scale[0] = 0.03114929982f;
-    p->scale[3] = 1.0f;
-    p->pos[0] = -29.0f;
-    p->pos[1] = -121.0f;
-    p->pos[2] = -6.0f;
-    p->pos[3] = 0.0f;
-    p->rot[0] = 0;
-    p->rot[1] = 0;
-    p->rot[2] = 0;
-    p->rot[3] = 1;
+    D_006A3924 = &D_01B00880;
+    func_00267658(p, 0x1000, D_01B00878->parts[5], 1);
+    p->pose.scale[2] = p->pose.scale[1] = p->pose.scale[0] = 0.03114929982f;
+    p->pose.scale[3] = 1.0f;
+    p->pose.position.x = -29.0f;
+    p->pose.position.y = -121.0f;
+    p->pose.position.z = -6.0f;
+    p->pose.position.w = 0.0f;
+    p->pose.angles[0] = 0;
+    p->pose.angles[1] = 0;
+    p->pose.angles[2] = 0;
+    p->pose.angles[3] = 1;
 }

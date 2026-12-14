@@ -1,24 +1,8 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09685
  * .text: 0x01B01778..0x01B02080 (11 functions).
  */
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-typedef struct TtPObj {
-    u8 pad00[0x40];
-    float x, y, z, w;
-    int rx, ry, rz, rw;
-    float sx, sy, sz, sw;
-    u8 pad70[0x6];
-    s16 h76;
-    u8 pad78[0x8];
-} TtPObj;
-
-extern void *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -29,8 +13,8 @@ extern float D_01B00384;
 extern float D_01B00390[9][4];
 extern float D_01B00420;
 extern float D_01B00428[9];
-extern TtCfg *D_01B00474;
-extern u8 D_01B00478[];
+extern HeapCfg *D_01B00474;
+extern HeapMgr D_01B00478;
 extern int D_01B00E70;
 extern s32 D_01B00E80[9];
 extern s32 D_01B00EA8[9];
@@ -52,7 +36,6 @@ extern int func_01B02910(const char *, int);
 extern void func_01B04080(void *, float);
 extern void func_001A9EE0(float *);
 extern void func_00267530(void *);
-extern void func_00267658(void *, int, int, int);
 extern void func_00267FA0(void *, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCE38(void *, void *, void *);
@@ -112,25 +95,25 @@ void func_01B01778(int flag)
     }
 }
 
-void func_01B019A8(TtPObj *o)
+void func_01B019A8(Slot80 *o)
 {
-    D_006A3924 = D_01B00478;
-    func_00267658(o, 0x1000, D_01B00474->w10[0], 1);
-    o->x = 0.0f;
-    o->y = 0.0f;
-    o->z = 0.0f;
-    o->w = 1.0f;
-    o->rx = 0;
-    o->ry = 0;
-    o->rz = 0;
-    o->rw = 1;
-    o->sx = 1.0f;
-    o->sy = 1.0f;
-    o->sz = 1.0f;
-    o->sw = 1.0f;
+    D_006A3924 = &D_01B00478;
+    func_00267658(o, 0x1000, D_01B00474->parts[0], 1);
+    o->pose.position.x = 0.0f;
+    o->pose.position.y = 0.0f;
+    o->pose.position.z = 0.0f;
+    o->pose.position.w = 1.0f;
+    o->pose.angles[0] = 0;
+    o->pose.angles[1] = 0;
+    o->pose.angles[2] = 0;
+    o->pose.angles[3] = 1;
+    o->pose.scale[0] = 1.0f;
+    o->pose.scale[1] = 1.0f;
+    o->pose.scale[2] = 1.0f;
+    o->pose.scale[3] = 1.0f;
 }
 
-void func_01B01A30(int idx, TtPObj *o)
+void func_01B01A30(int idx, Slot80 *o)
 {
     float m0[16];
     float m1[16];
@@ -138,10 +121,10 @@ void func_01B01A30(int idx, TtPObj *o)
     float m3[4][4];
     float v1[4];
 
-    o->sx = D_01B00384;
-    o->sy = D_01B00384;
-    o->sz = D_01B00384;
-    o->sw = 1.0f;
+    o->pose.scale[0] = D_01B00384;
+    o->pose.scale[1] = D_01B00384;
+    o->pose.scale[2] = D_01B00384;
+    o->pose.scale[3] = 1.0f;
     func_001A9EE0(m0);
     func_002DCF48(m1, m0);
     func_002DD0C0(m3, m1);
@@ -154,11 +137,11 @@ void func_01B01A30(int idx, TtPObj *o)
     func_01B04080(D_006A3930, 50.0f);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
-    D_006A3924 = D_01B00478;
+    D_006A3924 = &D_01B00478;
     func_00267FA0(o, 0x30);
 }
 
-void func_01B01B90(TtPObj *o)
+void func_01B01B90(Slot80 *o)
 {
     int i;
 
@@ -167,7 +150,7 @@ void func_01B01B90(TtPObj *o)
     }
 }
 
-int func_01B01BD0(TtPObj *o)
+int func_01B01BD0(Slot80 *o)
 {
     int i;
 
@@ -182,37 +165,37 @@ int func_01B01BD0(TtPObj *o)
     return 1;
 }
 
-int func_01B01C90(TtPObj *o)
+int func_01B01C90(Slot80 *o)
 {
     int i;
 
     func_01B02910(D_01B04470, D_01B00E70);
     for (i = 0; i < 9; i++) {
-        D_006A3924 = D_01B00478;
+        D_006A3924 = &D_01B00478;
         func_00267530(&o[i]);
     }
     return 1;
 }
 
-void func_01B01D10(TtPObj *o)
+void func_01B01D10(Slot80 *o)
 {
-    D_006A3924 = D_01B00478;
-    func_00267658(o, 0x1000, D_01B00474->w10[1], 1);
-    o->x = 0.0f;
-    o->y = 0.0f;
-    o->z = 0.0f;
-    o->w = 1.0f;
-    o->rx = 0;
-    o->ry = 0;
-    o->rz = 0;
-    o->rw = 1;
-    o->sx = 1.0f;
-    o->sy = 1.0f;
-    o->sz = 1.0f;
-    o->sw = 1.0f;
+    D_006A3924 = &D_01B00478;
+    func_00267658(o, 0x1000, D_01B00474->parts[1], 1);
+    o->pose.position.x = 0.0f;
+    o->pose.position.y = 0.0f;
+    o->pose.position.z = 0.0f;
+    o->pose.position.w = 1.0f;
+    o->pose.angles[0] = 0;
+    o->pose.angles[1] = 0;
+    o->pose.angles[2] = 0;
+    o->pose.angles[3] = 1;
+    o->pose.scale[0] = 1.0f;
+    o->pose.scale[1] = 1.0f;
+    o->pose.scale[2] = 1.0f;
+    o->pose.scale[3] = 1.0f;
 }
 
-void func_01B01D98(int idx, TtPObj *o, float alpha)
+void func_01B01D98(int idx, Slot80 *o, float alpha)
 {
     float m0[16];
     float m1[16];
@@ -220,10 +203,10 @@ void func_01B01D98(int idx, TtPObj *o, float alpha)
     float m3[4][4];
     float v1[4];
 
-    o->sx = D_01B00428[idx];
-    o->sy = D_01B00420;
-    o->sz = D_01B00420;
-    o->sw = 1.0f;
+    o->pose.scale[0] = D_01B00428[idx];
+    o->pose.scale[1] = D_01B00420;
+    o->pose.scale[2] = D_01B00420;
+    o->pose.scale[3] = 1.0f;
     func_001A9EE0(m0);
     func_002DCF48(m1, m0);
     func_002DD0C0(m3, m1);
@@ -237,12 +220,12 @@ void func_01B01D98(int idx, TtPObj *o, float alpha)
     func_01B04080(D_006A3930, 50.0f);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
-    o->h76 = (s16)(alpha * 4096.0f);
-    D_006A3924 = D_01B00478;
+    o->scale[3] = (s16)(alpha * 4096.0f);
+    D_006A3924 = &D_01B00478;
     func_00267FA0(o, 0x30);
 }
 
-void func_01B01F40(TtPObj *o)
+void func_01B01F40(Slot80 *o)
 {
     int i;
 
@@ -251,7 +234,7 @@ void func_01B01F40(TtPObj *o)
     }
 }
 
-int func_01B01F80(TtPObj *o)
+int func_01B01F80(Slot80 *o)
 {
     int i;
 
@@ -263,13 +246,13 @@ int func_01B01F80(TtPObj *o)
     return 1;
 }
 
-int func_01B02000(TtPObj *o)
+int func_01B02000(Slot80 *o)
 {
     int i;
 
     func_01B02910(D_01B04488, D_01B00E70);
     for (i = 0; i < 9; i++) {
-        D_006A3924 = D_01B00478;
+        D_006A3924 = &D_01B00478;
         func_00267530(&o[i]);
     }
     return 1;

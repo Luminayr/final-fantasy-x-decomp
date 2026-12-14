@@ -1,19 +1,4 @@
-#include "common.h"
-
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
+#include "particle_runtime.h"
 
 typedef struct PPool {
     u8 data[0x70];
@@ -34,7 +19,7 @@ typedef struct RenderCfg {
     } u;
 } RenderCfg;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B00428[];
 extern u8 D_01B00440[];
 extern u8 D_01B00470[];
@@ -45,8 +30,8 @@ extern void *D_01B004F8;
 extern void *D_01B004FC;
 extern int D_01B00504;
 extern void *D_01B00508;
-extern TtCfg *D_01B0050C;
-extern TtHeap D_01B00510;
+extern HeapCfg *D_01B0050C;
+extern HeapMgr D_01B00510;
 extern void *D_01B009C0;
 extern RenderCfg D_01B009D0;
 extern PBuf D_01B00A00[2];
@@ -73,11 +58,8 @@ void func_01B1A8D8(void *, void *, int);
 void func_01B1ABC0(void *, int, float, float);
 void func_01B1AC68(void *, void *, int);
 struct Chr;
-struct Vec4;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 struct Chr *func_0013B150(int id);
-void func_002678E0(void *, void *);
-void func_00267A68(void *, void *, void *, int);
 void func_002B4980(void *);
 void *func_002B49A0(void *, int, int);
 int func_002D02E8(void *, unsigned short, unsigned short, int);
@@ -111,9 +93,7 @@ int func_01B19CD0(int a0)
     D_01B0050C = func_002B49A0(D_01B00508, 8, 0);
     func_002678E0(D_01B0050C, D_01B00040);
     func_00267A68(&D_01B00510, D_01B0050C, D_01B004F4, 0x80000);
-    D_01B00510.w20 = D_01B0050C->w14;
-    D_01B00510.w24 = D_01B0050C->w18;
-    D_01B00510.w28 = D_01B0050C->w1c;
+    BindParticleResources(&D_01B00510, D_01B0050C);
     func_01B1AC68(D_01B181F0, D_01B00428, 1);
     func_01B1AC68(D_01B18300, D_01B00440, 2);
     func_01B1AC68(D_01B18410, D_01B00470, 2);

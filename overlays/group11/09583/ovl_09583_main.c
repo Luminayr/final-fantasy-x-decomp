@@ -1,44 +1,21 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09583
  * .text: 0x01B00FB8..0x01B013B0 (6 functions: two ppp part init/run/free triples).
  */
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
-
-typedef struct TtPObj {
-    u8 pad00[0x40];
-    float x, y, z, w;
-    int rx, ry, rz, rw;
-    float sx, sy, sz, sw;
-} TtPObj;
-
-extern void *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 
-extern u8 D_01B004A0[];
+extern T6_PrOps D_01B004A0[];
 extern void *D_01B00BAC;
 extern void *D_01B00BB8;
-extern TtCfg *D_01B00BBC;
-extern TtCfg *D_01B00BC0;
-extern TtHeap D_01B00BC8;
-extern TtPObj D_01B00D00;
+extern HeapCfg *D_01B00BBC;
+extern HeapCfg *D_01B00BC0;
+extern HeapMgr D_01B00BC8;
+extern Slot80 D_01B00D00;
 extern int D_01B00D84;
 extern int D_01B00E98;
 extern char D_01B01B28[];
@@ -50,12 +27,9 @@ extern u8 D_01B30E00[];
 extern int func_01B017B8(char *, ...);
 extern void func_00267530(void *);
 extern void func_002675B0(void *);
-extern void func_00267658(void *, int, int, int);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern int func_00267FA0(void *, int);
 extern void func_002B4980(void *);
-extern TtCfg *func_002B49A0(void *, int, int);
+extern HeapCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
 extern void func_002DCE38(void *, void *, void *);
@@ -65,26 +39,26 @@ int func_01B00FB0(void)
     return 1;
 }
 
-void func_01B00FB8(TtPObj *o)
+void func_01B00FB8(Slot80 *o)
 {
     func_01B017B8(D_01B01B28, D_01B00D84);
     D_006A3924 = &D_01B00BC8;
-    func_00267658(o, 0x1000, D_01B00BBC->w10[0], 1);
-    o->x = 977.0f;
-    o->y = -31.0f;
-    o->z = -1463.5f;
-    o->w = 1.0f;
-    o->rx = 0;
-    o->ry = 0x8400;
-    o->rz = 0;
-    o->rw = 1;
-    o->sx = 0.0625f;
-    o->sy = 0.0625f;
-    o->sz = 0.0625f;
-    o->sw = 1.0f;
+    func_00267658(o, 0x1000, D_01B00BBC->parts[0], 1);
+    o->pose.position.x = 977.0f;
+    o->pose.position.y = -31.0f;
+    o->pose.position.z = -1463.5f;
+    o->pose.position.w = 1.0f;
+    o->pose.angles[0] = 0;
+    o->pose.angles[1] = 0x8400;
+    o->pose.angles[2] = 0;
+    o->pose.angles[3] = 1;
+    o->pose.scale[0] = 0.0625f;
+    o->pose.scale[1] = 0.0625f;
+    o->pose.scale[2] = 0.0625f;
+    o->pose.scale[3] = 1.0f;
 }
 
-int func_01B01088(TtPObj *o)
+int func_01B01088(Slot80 *o)
 {
     func_002675B0(o);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
@@ -96,7 +70,7 @@ int func_01B01088(TtPObj *o)
     return D_01B00E98 != 0x1F;
 }
 
-int func_01B01120(TtPObj *o)
+int func_01B01120(Slot80 *o)
 {
     func_01B017B8(D_01B01B40, D_01B00D84);
     D_006A3924 = &D_01B00BC8;
@@ -106,7 +80,7 @@ int func_01B01120(TtPObj *o)
 
 void func_01B01170(void)
 {
-    TtCfg *c;
+    HeapCfg *c;
 
     func_01B017B8(D_01B01B58, D_01B00D84);
     D_01B00BB8 = D_01B30E00;
@@ -117,23 +91,21 @@ void func_01B01170(void)
     func_002678E0(D_01B00BC0, D_01B004A0);
     func_00267A68(&D_01B00BC8, D_01B00BC0, D_01B00BAC, 0x80000);
     c = D_01B00BC0;
-    D_01B00BC8.w20 = c->w14;
-    D_01B00BC8.w24 = c->w18;
-    D_01B00BC8.w28 = c->w1c;
+    BindParticleResources(&D_01B00BC8, c);
     D_006A3924 = &D_01B00BC8;
-    func_00267658(&D_01B00D00, 0x1000, c->w10[0], 1);
-    D_01B00D00.x = 1153.0f;
-    D_01B00D00.y = -30.0f;
-    D_01B00D00.z = -1444.0f;
-    D_01B00D00.w = 1.0f;
-    D_01B00D00.rx = 0;
-    D_01B00D00.ry = 0;
-    D_01B00D00.rz = 0;
-    D_01B00D00.rw = 1;
-    D_01B00D00.sx = 0.1f;
-    D_01B00D00.sy = 0.1f;
-    D_01B00D00.sz = 0.1f;
-    D_01B00D00.sw = 1.0f;
+    func_00267658(&D_01B00D00, 0x1000, c->parts[0], 1);
+    D_01B00D00.pose.position.x = 1153.0f;
+    D_01B00D00.pose.position.y = -30.0f;
+    D_01B00D00.pose.position.z = -1444.0f;
+    D_01B00D00.pose.position.w = 1.0f;
+    D_01B00D00.pose.angles[0] = 0;
+    D_01B00D00.pose.angles[1] = 0;
+    D_01B00D00.pose.angles[2] = 0;
+    D_01B00D00.pose.angles[3] = 1;
+    D_01B00D00.pose.scale[0] = 0.1f;
+    D_01B00D00.pose.scale[1] = 0.1f;
+    D_01B00D00.pose.scale[2] = 0.1f;
+    D_01B00D00.pose.scale[3] = 1.0f;
 }
 
 int func_01B012D8(void)

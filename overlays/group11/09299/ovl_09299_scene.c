@@ -1,40 +1,6 @@
 /* Overlay 09299: scene lifecycle. */
-#include "common.h"
-
-typedef struct TtEnt {
-    int start;
-    int len;
-    void (*on_start)(int);
-    int (*on_run)(int);
-    void (*on_end)(int);
-    int arg;
-} TtEnt;
-
-typedef struct TtRing {
-    int frame;
-    int n;
-    int active;
-    struct {
-        int on;
-        int pad;
-    } slot[32];
-    TtEnt *tbl;
-} TtRing;
-
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    int w14;
-    void **w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    int w20;
-    void **w24;
-    char *w28;
-} TtHeap;
+#include "timed_effect.h"
+#include "particle_runtime.h"
 
 extern int D_01B00728;
 extern int D_01B0072C;
@@ -43,33 +9,27 @@ extern u8 *D_01B00734;
 extern u8 *D_01B00738;
 extern int D_01B0073C;
 extern int *D_01B00740;
-extern TtCfg *D_01B00744;
-extern TtHeap D_01B00748;
+extern HeapCfg *D_01B00744;
+extern HeapMgr D_01B00748;
 extern void *D_01B00904;
 extern char D_01B01B08[];
-extern char D_01B014E0[];
 void *func_0013B150(int);
 extern int D_01B00900;
 extern TtRing D_01B00908;
 extern TtEnt D_01B006F8[];
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B01B80[];
 extern u8 D_01B5D360[];
 extern char D_01B01AF8[];
-extern char D_01B014E0[];
 extern char D_01B01B18[];
 
-extern void *D_006A3924;
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern int D_006A3BCC;
 
-void _pppInitData(void *a, void *b);
-void pppInitEnv(void *heap, void *cfg, void *base, int size);
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
 int *op_oef2_a_get(void *tbl, int a, int b);
-int Sg_GetCurExecFrames(void);
 int func_0029B830(int a);
 void MsEffectReady(int id, int flag);
 int MsEffectMotionLevel(int id);
@@ -87,7 +47,7 @@ int func_01B01998(TtRing *r);
 int func_01B00F58(int a)
 {
     u8 *base;
-    TtCfg *c;
+    HeapCfg *c;
 
     func_01B016D8(D_01B01AF8);
     base = D_01B5D360;
@@ -97,13 +57,11 @@ int func_01B00F58(int a)
     D_01B00740 = (int *)D_01B01B80;
     op_oef2_set2(D_01B00740);
     func_002D02E8(D_01B00740, 0, 1000, 0x2000);
-    D_01B00744 = (TtCfg *)op_oef2_a_get(D_01B00740, 8, 0);
+    D_01B00744 = (HeapCfg *)op_oef2_a_get(D_01B00740, 8, 0);
     _pppInitData(D_01B00744, D_01B00040);
     pppInitEnv(&D_01B00748, D_01B00744, D_01B00734, 0x80000);
     c = D_01B00744;
-    D_01B00748.w20 = c->w14;
-    D_01B00748.w24 = c->w18;
-    D_01B00748.w28 = c->w1c;
+    BindParticleResources(&D_01B00748, c);
     func_01B01790(&D_01B00908, D_01B006F8, 2);
     D_01B00904 = func_0013B150(23);
     if (D_01B00904 == 0) {

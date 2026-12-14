@@ -4,58 +4,8 @@
  * Particle scene shell ("tt_scene"): ppp part start/run/free, a small timed-callback ring
  * (24-byte entries, 8-byte slots) and debug-print stubs.
  */
-#include "common.h"
-
-typedef struct TtEnt {
-    int start;
-    int len;
-    void (*on_start)(int);
-    int (*on_run)(int);
-    void (*on_end)(int);
-    int arg;
-} TtEnt;
-
-typedef struct TtRing {
-    int frame;
-    int n;
-    int active;
-    struct {
-        int on;
-        int pad;
-    } slot[32];
-    TtEnt *tbl;
-} TtRing;
-
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    int w14;
-    void **w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    int w20;
-    void **w24;
-    char *w28;
-} TtHeap;
-
-typedef struct TtPart {
-    u8 pad00[0x40];
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
-    int w50;
-    int w54;
-    int w58;
-    int w5C;
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-} TtPart;
+#include "timed_effect.h"
+#include "particle_runtime.h"
 
 extern int D_01B005D0;
 extern int D_01B005D4;
@@ -64,9 +14,9 @@ extern u8 *D_01B005E8;
 extern u8 *D_01B005EC;
 extern int D_01B005DC;
 extern int *D_01B005E4;
-extern TtCfg *D_01B005F0;
-extern TtHeap D_01B005F8;
-extern TtPart D_01B00630;
+extern HeapCfg *D_01B005F0;
+extern HeapMgr D_01B005F8;
+extern Slot80 D_01B00630;
 extern float D_01B007C0[4];
 extern char D_01B01160[];
 s32 func_0014AE18(int idx);
@@ -75,7 +25,7 @@ void func_002DD0B0(void *, void *);
 extern int D_01B005E0;
 extern TtRing D_01B006B0;
 extern TtEnt D_01B005B8[];
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B011F0[];
 extern u8 D_01B233F0[];
 extern char D_01B01170[];
@@ -85,7 +35,6 @@ extern char D_01B011A8[];
 extern char D_01B011C0[];
 extern char D_01B011D0[];
 
-extern void *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -93,18 +42,10 @@ extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern int D_006A3BCC;
 
-struct PppMngFull;
-void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
-void pppSetMatrix(void *part);
-int _pppRunPart(void *part, int n);
-void _pppAllFreePObject(void *part);
-void _pppInitData(void *a, void *b);
-void pppInitEnv(void *heap, void *cfg, void *base, int size);
 void op_oef2_set2(void *tbl);
 int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
 int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
-int Sg_GetCurExecFrames(void);
 int func_0029B830(int a);
 void MsEffectReady(int id, int flag);
 int MsEffectMotionLevel(int id);
@@ -118,7 +59,6 @@ double func_002E9290(double d);
 float func_002EC440(double d);
 
 int func_01B00DF0(char *fmt, ...);
-void func_01B00E20(char *fmt, ...);
 int func_01B00E48(char *fmt, ...);
 void func_01B00E88(int a, int b);
 void func_01B00E90(TtRing *r, TtEnt *tbl, int n);
@@ -128,22 +68,22 @@ int func_01B01098(TtRing *r);
 int func_01B007D8(void)
 {
     float matrix[16];
-    TtPart *p;
+    Slot80 *p;
     float one = 1.0f;
     int flag = 1;
     func_01B00DF0(D_01B01160, D_01B005E0);
     D_006A3924 = &D_01B005F8;
     p = &D_01B00630;
-    _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)*D_01B005F0->w10, 1);
-    p->f40 = 0; p->f44 = 0; p->f48 = 0; p->f4C = one;
-    p->w50 = 0; p->w54 = 0; p->w58 = 0; p->w5C = flag;
-    p->f60 = 0.25f; p->f64 = 0.25f; p->f68 = 0.25f; p->f6C = one;
+    _pppStartPart(p, 0x1000, *D_01B005F0->parts, 1);
+    p->pose.position.x = 0; p->pose.position.y = 0; p->pose.position.z = 0; p->pose.position.w = one;
+    p->pose.angles[0] = 0; p->pose.angles[1] = 0; p->pose.angles[2] = 0; p->pose.angles[3] = flag;
+    p->pose.scale[0] = 0.25f; p->pose.scale[1] = 0.25f; p->pose.scale[2] = 0.25f; p->pose.scale[3] = one;
     func_00174218((void *)func_0014AE18(0), matrix);
     func_002DD0B0(D_01B007C0, matrix + 12);
     D_01B007C0[1] += 20.0f;
-    p->f40 = 840.8070068359375f; p->f44 = -330.510986328125f; p->f48 = 2760.027099609375f; p->f4C = one;
-    p->w50 = 0; p->w54 = 0; p->w58 = 0; p->w5C = flag;
-    p->f60 = 0.2619990110397339f; p->f64 = 0.2619990110397339f; p->f68 = 0.2619990110397339f; p->f6C = one;
+    p->pose.position.x = 840.8070068359375f; p->pose.position.y = -330.510986328125f; p->pose.position.z = 2760.027099609375f; p->pose.position.w = one;
+    p->pose.angles[0] = 0; p->pose.angles[1] = 0; p->pose.angles[2] = 0; p->pose.angles[3] = flag;
+    p->pose.scale[0] = 0.2619990110397339f; p->pose.scale[1] = 0.2619990110397339f; p->pose.scale[2] = 0.2619990110397339f; p->pose.scale[3] = one;
     return 1;
 }
 
@@ -158,7 +98,7 @@ int func_01B00940(void)
         D_006A3924 = &D_01B005F8;
         _pppAllFreePObject(&D_01B00630);
         D_006A3924 = &D_01B005F8;
-        _pppStartPart((struct PppMngFull *)&D_01B00630, 0x1000, (u32 *)*D_01B005F0->w10, 1);
+        _pppStartPart(&D_01B00630, 0x1000, *D_01B005F0->parts, 1);
     }
     return 1;
 }
@@ -176,7 +116,7 @@ int func_01B00A58(void) { return 1; }
 int func_01B00A60(int a)
 {
     u8 *base;
-    TtCfg *c;
+    HeapCfg *c;
 
     func_01B00DF0(D_01B01188);
     D_01B005DC = a;
@@ -186,13 +126,11 @@ int func_01B00A60(int a)
     D_01B005E4 = (int *)D_01B011F0;
     op_oef2_set2(D_01B005E4);
     func_002D02E8(D_01B005E4, 0, 1000, 0x2000);
-    D_01B005F0 = (TtCfg *)op_oef2_a_get(D_01B005E4, 8, 0);
+    D_01B005F0 = (HeapCfg *)op_oef2_a_get(D_01B005E4, 8, 0);
     _pppInitData(D_01B005F0, D_01B00040);
     pppInitEnv(&D_01B005F8, D_01B005F0, D_01B005E8, 0x80000);
     c = D_01B005F0;
-    D_01B005F8.w20 = c->w14;
-    D_01B005F8.w24 = c->w18;
-    D_01B005F8.w28 = c->w1c;
+    BindParticleResources(&D_01B005F8, c);
     func_01B00E90(&D_01B006B0, D_01B005B8, 1);
     return 1;
 }
@@ -317,84 +255,37 @@ void func_01B00E90(TtRing *r, TtEnt *tbl, int n)
     if (n > 32) {
         func_01B00E20(D_01B011C0);
     }
-    func_002EF0D0(r, 0, 0x110);
-    r->tbl = tbl;
-    r->n = n;
+    func_002EF0D0(r, 0, sizeof(*r));
+    r->entries = tbl;
+    r->count = n;
     r->active = n;
     for (i = 0; i < n; i++) {
-        r->slot[i].on = 1;
+        r->slot[i].enabled = 1;
     }
 }
 
-#define TT_RING_END(r, e, sl)         \
-    if ((e)->on_end != 0) {           \
-        (e)->on_end((e)->arg);        \
-    }                                 \
-    *(sl) = 0;                        \
-    (r)->active = (r)->active - 1;    \
-    if ((r)->active == 0) {           \
-        return 0;                     \
-    }
-
 int func_01B00F40(TtRing *r)
 {
-    int i;
-    int res;
-    TtEnt *e;
-    int *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = &r->slot[0].on;
-    e = r->tbl;
-    for (i = 0; i < r->n; i++, sl += 2, e++) {
-        res = 777;
-        if (*sl != 0) {
-            if (r->frame < e->start) {
-                continue;
-            }
-            if (r->frame == e->start) {
-                if (e->on_start != 0) {
-                    e->on_start(e->arg);
-                }
-            }
-            if (e->on_run != 0) {
-                res = e->on_run(e->arg);
-            }
-            if (e->len != -1) {
-                if (r->frame == e->start + e->len - 1) {
-                    TT_RING_END(r, e, sl)
-                }
-            } else if (res == 0) {
-                TT_RING_END(r, e, sl)
-            }
-        }
-    }
-    if (Sg_GetCurExecFrames() == 0) {
-        return 1;
-    }
-    r->frame = r->frame + 1;
-    return 1;
+#include "timed_effect_update.inc"
 }
 
 int func_01B01098(TtRing *r)
 {
     int i;
     TtEnt *e;
-    int *sl;
+    TtSlot *sl;
 
     if (r->active == 0) {
         return 0;
     }
-    sl = &r->slot[0].on;
-    e = r->tbl;
-    for (i = 0; i < r->n; i++, sl += 2, e++) {
-        if (*sl != 0) {
+    sl = r->slot;
+    e = r->entries;
+    for (i = 0; i < r->count; i++, sl++, e++) {
+        if (sl->enabled != 0) {
             if (e->on_end != 0) {
                 e->on_end(e->arg);
             }
-            *sl = 0;
+            sl->enabled = 0;
             r->active = r->active - 1;
         }
     }

@@ -1,30 +1,6 @@
 /* Battle-effect overlay 09530: 0x01B00BB8..0x01B015E0 (17 functions) */
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct PppObj {
-    u8 pad00[0x40];
-    float pos[4];
-    s32 rot[4];
-    float scale[4];
-    u8 pad70[0x10];
-} PppObj;
-
-typedef struct TtCfg {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
-
-extern void *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -32,7 +8,7 @@ extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern void *D_006A3BCC;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B00428[];
 extern u8 D_01B00440[];
 extern int D_01B00470;
@@ -44,11 +20,11 @@ extern void *D_01B00484;
 extern void *D_01B00488;
 extern int D_01B0048C;
 extern void *D_01B00490;
-extern TtCfg *D_01B00494;
-extern TtHeap D_01B00498;
-extern PppObj D_01B004D0;
-extern PppObj D_01B00550;
-extern PppObj D_01B005D0;
+extern HeapCfg *D_01B00494;
+extern HeapMgr D_01B00498;
+extern Slot80 D_01B004D0;
+extern Slot80 D_01B00550;
+extern Slot80 D_01B005D0;
 extern struct Chr *D_01B00950;
 extern int D_01B00954;
 extern u8 D_01B00958[];
@@ -75,12 +51,8 @@ void func_01B017F0(void *);
 int func_01B01948(void *);
 void func_00267530(void *);
 void func_002675B0(void *);
-void func_00267658(void *, int, int, int);
-void func_002678E0(void *, void *);
-void func_00267A68(void *, void *, void *, int);
 void func_00267FA0(void *, int);
 struct Chr;
-struct Vec4;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_00108910(int, int, float *);
 void func_001AACA0(void *);
@@ -88,7 +60,7 @@ void func_001A9EE0(void *);
 void func_002DCE38(void *, void *, void *);
 void func_002B4980(void *);
 int func_002D02E8(void *, unsigned short, unsigned short, int);
-TtCfg *func_002B49A0(void *, int, int);
+HeapCfg *func_002B49A0(void *, int, int);
 struct Chr *func_0013B0F8(int id);
 int func_0029B830(int);
 void func_001CDC58(int, int);
@@ -106,17 +78,17 @@ int func_01B00BC0(void)
 {
     func_01B016A0(D_01B01A10);
     D_006A3924 = &D_01B00498;
-    func_00267658(&D_01B004D0, 0x1000, D_01B00494->w10[0], 1);
-    D_01B004D0.pos[0] = 0.0f;
-    D_01B004D0.pos[1] = 0.0f;
-    D_01B004D0.pos[2] = 0.0f;
-    D_01B004D0.pos[3] = 1.0f;
-    D_01B004D0.rot[0] = 0;
-    D_01B004D0.rot[1] = 0;
-    D_01B004D0.rot[2] = 0;
-    D_01B004D0.rot[3] = 1;
-    D_01B004D0.scale[2] = D_01B004D0.scale[1] = D_01B004D0.scale[0] = 0.0125f;
-    D_01B004D0.scale[3] = 1.0f;
+    func_00267658(&D_01B004D0, 0x1000, D_01B00494->parts[0], 1);
+    D_01B004D0.pose.position.x = 0.0f;
+    D_01B004D0.pose.position.y = 0.0f;
+    D_01B004D0.pose.position.z = 0.0f;
+    D_01B004D0.pose.position.w = 1.0f;
+    D_01B004D0.pose.angles[0] = 0;
+    D_01B004D0.pose.angles[1] = 0;
+    D_01B004D0.pose.angles[2] = 0;
+    D_01B004D0.pose.angles[3] = 1;
+    D_01B004D0.pose.scale[2] = D_01B004D0.pose.scale[1] = D_01B004D0.pose.scale[0] = 0.0125f;
+    D_01B004D0.pose.scale[3] = 1.0f;
     return 1;
 }
 
@@ -127,9 +99,9 @@ int func_01B00C70(void)
     D_006A3924 = &D_01B00498;
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    D_01B004D0.pos[0] = D_01B00B80[0];
-    D_01B004D0.pos[1] = D_01B00B80[1];
-    D_01B004D0.pos[2] = D_01B00B80[2];
+    D_01B004D0.pose.position.x = D_01B00B80[0];
+    D_01B004D0.pose.position.y = D_01B00B80[1];
+    D_01B004D0.pose.position.z = D_01B00B80[2];
     func_002675B0(&D_01B004D0);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
@@ -150,17 +122,17 @@ int func_01B00DD8(void)
 {
     func_01B016A0(D_01B01A38, D_01B00954);
     D_006A3924 = &D_01B00498;
-    func_00267658(&D_01B00550, 0x1000, D_01B00494->w10[1], 1);
-    D_01B00550.pos[0] = 0.0f;
-    D_01B00550.pos[1] = 0.0f;
-    D_01B00550.pos[2] = 0.0f;
-    D_01B00550.pos[3] = 1.0f;
-    D_01B00550.rot[0] = 0;
-    D_01B00550.rot[1] = 0;
-    D_01B00550.rot[2] = 0;
-    D_01B00550.rot[3] = 1;
-    D_01B00550.scale[2] = D_01B00550.scale[1] = D_01B00550.scale[0] = 0.03125f;
-    D_01B00550.scale[3] = 1.0f;
+    func_00267658(&D_01B00550, 0x1000, D_01B00494->parts[1], 1);
+    D_01B00550.pose.position.x = 0.0f;
+    D_01B00550.pose.position.y = 0.0f;
+    D_01B00550.pose.position.z = 0.0f;
+    D_01B00550.pose.position.w = 1.0f;
+    D_01B00550.pose.angles[0] = 0;
+    D_01B00550.pose.angles[1] = 0;
+    D_01B00550.pose.angles[2] = 0;
+    D_01B00550.pose.angles[3] = 1;
+    D_01B00550.pose.scale[2] = D_01B00550.pose.scale[1] = D_01B00550.pose.scale[0] = 0.03125f;
+    D_01B00550.pose.scale[3] = 1.0f;
     func_00108910((int)D_01B00950, 6, D_01B00B90);
     return 1;
 }
@@ -170,9 +142,9 @@ int func_01B00EA0(void)
     D_006A3924 = &D_01B00498;
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    D_01B00550.pos[0] = D_01B00B90[0];
-    D_01B00550.pos[1] = D_01B00B90[1] - 0.5f + 0.2f;
-    D_01B00550.pos[2] = D_01B00B90[2] + 1.0f;
+    D_01B00550.pose.position.x = D_01B00B90[0];
+    D_01B00550.pose.position.y = D_01B00B90[1] - 0.5f + 0.2f;
+    D_01B00550.pose.position.z = D_01B00B90[2] + 1.0f;
     func_002675B0(&D_01B00550);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
@@ -193,17 +165,17 @@ int func_01B00FF0(void)
 {
     func_01B016A0(D_01B01A68);
     D_006A3924 = &D_01B00498;
-    func_00267658(&D_01B005D0, 0x1000, D_01B00494->w10[2], 1);
-    D_01B005D0.pos[0] = 0.0f;
-    D_01B005D0.pos[1] = 0.0f;
-    D_01B005D0.pos[2] = 0.0f;
-    D_01B005D0.pos[3] = 1.0f;
-    D_01B005D0.rot[0] = 0;
-    D_01B005D0.rot[1] = 0;
-    D_01B005D0.rot[2] = 0;
-    D_01B005D0.rot[3] = 1;
-    D_01B005D0.scale[2] = D_01B005D0.scale[1] = D_01B005D0.scale[0] = 0.0234375f;
-    D_01B005D0.scale[3] = 1.0f;
+    func_00267658(&D_01B005D0, 0x1000, D_01B00494->parts[2], 1);
+    D_01B005D0.pose.position.x = 0.0f;
+    D_01B005D0.pose.position.y = 0.0f;
+    D_01B005D0.pose.position.z = 0.0f;
+    D_01B005D0.pose.position.w = 1.0f;
+    D_01B005D0.pose.angles[0] = 0;
+    D_01B005D0.pose.angles[1] = 0;
+    D_01B005D0.pose.angles[2] = 0;
+    D_01B005D0.pose.angles[3] = 1;
+    D_01B005D0.pose.scale[2] = D_01B005D0.pose.scale[1] = D_01B005D0.pose.scale[0] = 0.0234375f;
+    D_01B005D0.pose.scale[3] = 1.0f;
     func_00108910((int)D_01B00950, 6, D_01B00BA0);
     return 1;
 }
@@ -213,9 +185,9 @@ int func_01B010B0(void)
     D_006A3924 = &D_01B00498;
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    D_01B005D0.pos[0] = D_01B00BA0[0];
-    D_01B005D0.pos[1] = D_01B00BA0[1] - 0.2f - 0.1f;
-    D_01B005D0.pos[2] = D_01B00BA0[2] + 1.0f;
+    D_01B005D0.pose.position.x = D_01B00BA0[0];
+    D_01B005D0.pose.position.y = D_01B00BA0[1] - 0.2f - 0.1f;
+    D_01B005D0.pose.position.z = D_01B00BA0[2] + 1.0f;
     func_002675B0(&D_01B005D0);
     func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
     func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
@@ -247,9 +219,7 @@ int func_01B01208(int a0)
     D_01B00494 = func_002B49A0(D_01B00490, 8, 0);
     func_002678E0(D_01B00494, D_01B00040);
     func_00267A68(&D_01B00498, D_01B00494, D_01B0047C, 0x80000);
-    D_01B00498.w20 = D_01B00494->w14;
-    D_01B00498.w24 = D_01B00494->w18;
-    D_01B00498.w28 = D_01B00494->w1c;
+    BindParticleResources(&D_01B00498, D_01B00494);
     func_01B01740(D_01B00958, D_01B00428, 1);
     func_01B01740(D_01B00A68, D_01B00440, 2);
     D_01B00950 = func_0013B0F8(0);
@@ -295,14 +265,19 @@ void func_01B01418(void)
     int i;
 
     i = 1000000;
+    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
     do { i--; __asm__ volatile("nop"); } while (i != 0);
     i = 1000000;
+    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
     do { i--; __asm__ volatile("nop"); } while (i != 0);
     i = 1000000;
+    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
     do { i--; __asm__ volatile("nop"); } while (i != 0);
     i = 1000000;
+    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
     do { i--; __asm__ volatile("nop"); } while (i != 0);
     i = 1000000;
+    /* DEBT(FAKE): Reproduce the explicit nop in this delay loop. */
     do { i--; __asm__ volatile("nop"); } while (i != 0);
 }
 

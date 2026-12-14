@@ -1,51 +1,21 @@
 /* Battle-effect overlay 09580: byte-exact C helpers and callbacks. */
-#include "common.h"
-
-typedef struct TtEnt {
-    int start;
-    int len;
-    void (*on_start)(int);
-    int (*on_run)(int);
-    void (*on_end)(int);
-    int arg;
-} TtEnt;
-
-typedef struct TtRing {
-    int frame;
-    int n;
-    int active;
-    struct {
-        int on;
-        int pad;
-    } slot[32];
-    TtEnt *tbl;
-} TtRing;
-
-
-typedef struct TtHeap {
-    u8 pad00[0x20];
-    int w20;
-    void **w24;
-    char *w28;
-} TtHeap;
-
+#include "timed_effect.h"
+#include "particle_runtime.h"
 
 extern int D_01B00598;
 extern int D_01B0059C;
 extern int D_01B005A0;
 extern u8 *D_01B005A8;
 extern int D_01B005AC;
-extern TtHeap D_01B005B8;
+extern HeapMgr D_01B005B8;
 extern int D_01B008F4;
 extern TtRing D_01B008F8;
 extern char D_01B01978[];
 
-extern void *D_006A3924;
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern int D_006A3BCC;
 
-int Sg_GetCurExecFrames(void);
 int func_0029B830(int a);
 void MsEffectReady(int id, int flag);
 int MsEffectMotionLevel(int id);
