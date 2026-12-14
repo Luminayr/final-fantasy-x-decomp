@@ -9,29 +9,71 @@ typedef struct {
     float max[4];
 } ModelParticleBounds;
 
-typedef struct {
-    u8 pad00[0xC4];
+typedef struct ParticleModel ParticleModel;
+typedef void (*ParticleModelUpdate)(ParticleModel *);
+
+struct ParticleModel {
+    u8 pad00[0x60];
+    float modelScale[4];
+    u8 pad70[0x10];
+    float matrix[4][4];
+    float pitch;
     float heading;
     u8 padC8[8];
     float position[4];
     float scale[4];
     u8 padF0[0x10];
     void (*onEvent)(void);
-    void (*update)(void);
-    u8 pad108[0x18];
+    ParticleModelUpdate update;
+    u8 pad108[0x10];
+    s32 frame;
+    u8 pad11C[4];
     union {
         void *ptr;
         s32 value;
     } arg;
     u16 flags;
     u8 mode, pad127[9];
-} ParticleModel;
+};
+
+/* The model is the first member so the model pool can operate on a path.
+ * Adjacent paths are 0x190 bytes apart in both scene layouts. */
+typedef struct {
+    ParticleModel model;
+    float control[4][4];
+    float initialPosition[4];
+    float progress;
+    float step;
+    s32 remaining;
+    u8 pad18C[4];
+} BeamPath;
+
+typedef struct {
+    u8 pad00[4];
+    float start[3];
+    float end[3];
+    u8 pad1C[8];
+    s32 delay;
+    u8 pad28[4];
+    u16 flags;
+    u8 pad2E[2];
+} ParticleShake;
+
+typedef struct {
+    float phase;
+    s32 duration;
+    s32 delay;
+    s32 mode;
+    u8 pad10[12];
+} ParticleTimer;
 
 /* Scenes 09607 and 09656 share this layout. */
 typedef struct {
-    u8 pad00[0x5F0];
+    u8 pad00[0x4C0];
+    ParticleModel groundModel;
     ParticleModel sourceModel;
-    u8 pad720[0x260];
+    ParticleModel burstModel;
+    u8 pad850[0x130];
     ParticleModel model;
     u8 padAB0[0x130];
     ParticleModel targetModels[24]; /* Three staggered instances per target. */
@@ -46,11 +88,17 @@ typedef struct {
     float offsetPoint[4];
     u8 pad2B60[0x20];
     ModelParticleBounds bounds;
-    u8 pad2BA0[0x320];
+    BeamPath beams[2];
     Emitter emitter;
     u8 pad3668[0x8];
     ColorTrack colors[2];
-    u8 pad37B0[0x290];
+    ParticleTimer phaseTimer;
+    ParticleTimer beamTimer;
+    ParticleTimer impactTimer;
+    ParticleShake shakes[2];
+    u8 pad3864[0x9C];
+    Burst impact;
+    u8 pad3A28[0x18];
     Burst burst;
     u8 pad3B68[0x88];
     P8Task *updateTask;
@@ -89,7 +137,39 @@ typedef struct {
 } ParticleScene9649;
 
 typedef struct {
-    u8 pad00[0xBE0];
+    u8 pad00[0x14];
+    s32 active;
+    u8 pad18[8];
+    float matrix[16];
+    float velocity[4], acceleration[4];
+    float rotation[4], position[4], scale[4];
+    float angle, angularVelocity, startRadius, endRadius;
+    s32 remaining, delay, slowRotation, mode, finished;
+    u8 padD4[12];
+} ParticleTarget;
+
+typedef struct {
+    float acceleration[4], velocity[4];
+    int remaining;
+} ParticleModelMotion;
+
+typedef struct ParticleImpactModel ParticleImpactModel;
+struct ParticleImpactModel {
+    ParticleModel model;
+    u8 pad130[0x230];
+    float target[4];
+    u8 pad370[0x10];
+    void *resources;
+    s32 state;
+    void (*callback)(ParticleImpactModel *);
+    u8 pad38C[8];
+    s32 field394, field398;
+    u16 flags;
+    u8 pad39E[2];
+};
+
+typedef struct {
+    ParticleModel items[10];
     u8 transform[0x30];
     float frontCopy[4];
     float facing[4];
@@ -98,23 +178,68 @@ typedef struct {
     float ground[4];
     float origin[4];
     float offsetPoint[4];
-    u8 padC80[0x10];
+    float launchPoint[4];
     float rear[4];
-    u8 padCA0[0x20];
+    float velocity[4], acceleration[4];
     ModelParticleBounds bounds;
-    u8 padCE0[0xA50];
+    BeamPath beams[2];
+    ParticleTarget targets[8];
+    ParticleModelMotion motion;
+    u8 pad1724[12];
     Emitter emitter;
-    u8 pad1ED8[0x3A8];
+    u8 pad1ED8[8];
+    ParticleImpactModel impactModel;
     ColorTrack colors[2];
-    u8 pad23C0[0x3C0];
+    ParticleTimer phaseTimer;
+    ParticleTimer beamTimer;
+    ParticleTimer impactTimer;
+    ParticleShake shakes[2];
+    u8 pad2474[0x1CC];
+    Burst impact;
+    u8 pad2768[0x18];
     Burst burst;
     u8 pad28A8[0x88];
-    void *object;
+    P8Task *targetTask;
     P8Task *updateTask;
     float heading;
     int finished;
     int acknowledged;
 } ParticleScene9351;
+
+static inline void BindSecondBeamModel(ParticleModel *model, ParticleModelUpdate update)
+{
+    /* DEBT(REG): Keep the second joint index in v1 while storing the callback. */
+    register s32 joint __asm__("$3") = 0x37;
+    model->update = update;
+    model->arg.value = joint;
+}
+
+static inline void SetImpactShake(volatile ParticleShake *shake)
+{
+    /* DEBT(ORDER): Preserve the retail shake parameter store order. */
+    shake->flags |= 3;
+    shake->end[2] = 1.0f;
+    shake->start[2] = 1.0f;
+    shake->end[0] = 1.5f;
+    shake->start[0] = 1.5f;
+    shake->start[1] = 0.0f;
+    shake->end[1] = 0.0f;
+    shake->delay = 124;
+}
+
+static inline void SetImpactBurst(Burst *impact, int timer)
+{
+    impact->color[0] = 0x80;
+    impact->color[1] = 0x80;
+    impact->color[2] = 0x80;
+    impact->color[3] = 0x40;
+    impact->mode = 4;
+    impact->timer = timer;
+    impact->scale = 0.05f;
+    impact->phase = 0;
+    impact->start = 0.0f;
+    impact->end = 0.0f;
+}
 
 static inline void RestoreParticleSource(ParticleScene9607 *scene)
 {

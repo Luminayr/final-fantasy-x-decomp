@@ -62,7 +62,7 @@ void ovl_09351_01b01a20(void)
     func_01B09950(v30, g->rear, v20);
 
     g->finished = 0;
-    g->object = 0;
+    g->targetTask = 0;
     g->updateTask = 0;
     g->acknowledged = 0;
     D_01B0E81C = 1;

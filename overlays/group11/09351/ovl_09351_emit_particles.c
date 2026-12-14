@@ -13,7 +13,7 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD998(void *, void *, float);
 extern float func_002B3DB0(float);
 extern void func_01B08B18(void *, ParticleModel *, int, int, int, int, float);
-extern void func_01B04ED8(void);
+extern void func_01B04ED8(ParticleModel *);
 extern void func_01B0C4E0(ColorTrack *, int);
 extern void func_01B07588(int, int);
 extern void func_01B0D208(Burst *, int);
@@ -73,7 +73,7 @@ void func_01B04F20(void) {
     func_01B08B18(D_01B0D6B8, model, 0, 0, 0, 0, 0.2f);
     {
         /* DEBT(REG): Keep the update routine address in v1 until it is stored in the model. */
-        register void (*callback)(void) __asm__("$3") = func_01B04ED8;
+        register ParticleModelUpdate callback __asm__("$3") = func_01B04ED8;
         /* DEBT(REG): Keep position in $2 for the update position = model->position. */
         register float *position __asm__("$2");
         /* DEBT(REG): Keep phase in $3 for the assignment from 2. */

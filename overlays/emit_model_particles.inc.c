@@ -12,7 +12,7 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DD998(void *, void *, float);
 extern float func_002B3DB0(float);
 extern void INIT_MODEL(void *, ParticleModel *, int, int, int, int, float);
-extern void MODEL_UPDATE(void);
+extern void MODEL_UPDATE(ParticleModel *);
 extern void INIT_COLOR(ColorTrack *, int);
 extern void SET_OBJECT(int, int);
 extern void INIT_BURST(Burst *, int);
@@ -98,7 +98,7 @@ void EMIT_PARTICLES(void) {
 
         INIT_MODEL(RESOURCES, model, MODEL_ID, 0, 0, 0, 0.2f);
         {
-            void (*callback)(void) = MODEL_UPDATE;
+            ParticleModelUpdate callback = MODEL_UPDATE;
             /* DEBT(REG): Keep position in $2 for the assignment from refs[0]. */
             register float *position __asm__("$2");
             int phase;

@@ -1,16 +1,8 @@
+#include "model_particle_scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
-
-typedef struct {
-    u8 pad00[0xD0];
-    float vD0[4];
-    u8 padE0[0x24];
-    void *p104;
-    u8 pad108[0x10];
-    s32 s118;
-} Item3A78;
 
 extern u8 D_01B0D6B8[];
 
@@ -23,7 +15,7 @@ extern AnimatedParticleSlot *func_01B0CD08(void);
 extern ShapeAnimation **func_01B090A8(void *, s32);
 extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);
 
-void func_01B03A78(Item3A78 *s2)
+void func_01B03A78(ParticleModel *s2)
 {
     float m00[4][4];
     float m40[4][4];
@@ -33,8 +25,8 @@ void func_01B03A78(Item3A78 *s2)
     register s32 i __asm__("$17");
     s32 n;
 
-    if (s2->s118 >= 0x15) {
-        s2->p104 = 0;
+    if (s2->frame >= 0x15) {
+        s2->update = 0;
         return;
     }
 
@@ -46,7 +38,7 @@ void func_01B03A78(Item3A78 *s2)
     {
         float *pos;
         i = 0;
-        pos = s2->vD0;
+        pos = s2->position;
         for (; i < 8; i++) {
             AnimatedParticleSlot *p = func_01B0CD08();
             if (p == 0) {
@@ -87,11 +79,11 @@ void func_01B03A78(Item3A78 *s2)
         }
     }
 
-    n = s2->s118;
+    n = s2->frame;
     /* DEBT(ORDER): Keep s2 live across the adjacent particle writes. */
     __asm__ volatile("" : "+r"(s2));
     if (n < 0xB) {
-        float *pos = s2->vD0;
+        float *pos = s2->position;
         for (i = 0; i < 2; i++) {
             AnimatedParticleSlot *p = func_01B0CD08();
             if (p == 0) {

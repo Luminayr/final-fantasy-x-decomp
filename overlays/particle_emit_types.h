@@ -30,9 +30,9 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0xF0], color[4], padF4[4];
-    int start;
+    float start;
     float scale;
-    int end;
+    float end;
     u8 pad104[12];
     int timer;
     u8 pad114[12];

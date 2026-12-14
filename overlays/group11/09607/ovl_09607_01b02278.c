@@ -1,40 +1,10 @@
+#include "model_particle_scene.h"
 #include "animated_particle_slot.h"
-#include "p8_types.h"
 #include "vu0.h"
 
-typedef struct Ovl09607Sub {
-    u8 pad00[0x104];
-    void *p104;         /* 0x104 */
-    u8 pad108[0x18];
-    int w120;           /* 0x120 */
-    u8 pad124[0xC];
-} Ovl09607Sub; /* size 0x130 */
-
-typedef struct Ovl09607Item {
-    u8 pad00[0xD0];
-    float pos[4];       /* 0xD0 */
-    u8 padE0[0x50];
-    float p0[4];        /* 0x130 */
-    float p1[4];        /* 0x140 */
-    float p2[4];        /* 0x150 */
-    float p3[4];        /* 0x160 */
-    u8 pad170[0x10];
-    float t;            /* 0x180 */
-    float dt;           /* 0x184 */
-    int cnt;            /* 0x188 */
-    u8 pad18C[0x4];
-} Ovl09607Item; /* size 0x190 */
-
-typedef struct Ovl09607Work {
-    u8 pad00[0x2860];
-    Ovl09607Sub sub[2]; /* 0x2860, 0x2990 */
-    u8 pad2AC0[0xE0];
-    Ovl09607Item item[2]; /* 0x2BA0 */
-} Ovl09607Work;
-
-extern u8 D_01B02260[];
+extern void D_01B02260(ParticleModel *);
 extern u8 D_01B0BB70[];
-extern Ovl09607Work *D_01B0BC98;
+extern ParticleScene9607 *D_01B0BC98;
 
 float func_002B3DB0(float a0);
 
@@ -54,50 +24,45 @@ static inline void copy_vec(void *dst, void *src)
 
 void func_01B02278(void)
 {
-    Ovl09607Work *w = D_01B0BC98;
-    Ovl09607Sub *s;
+    ParticleScene9607 *w = D_01B0BC98;
+    ParticleModel *s;
 
-    s = &w->sub[0];
+    s = &w->pair[0];
     func_01B072F0(D_01B0BB70, s, 1, 0, 0, 0, 0.05f);
-    s->w120 = 0x11;
-    s->p104 = D_01B02260;
+    s->arg.value = 0x11;
+    s->update = D_01B02260;
 
-    s = &w->sub[1];
+    s = &w->pair[1];
     func_01B072F0(D_01B0BB70, s, 1, 0, 0, 0, 0.05f);
-    {
-        /* DEBT(REG): Keep v in $3 to avoid an extra move. */
-        register int v __asm__("$3") = 0x37;
-        s->p104 = D_01B02260;
-        s->w120 = v;
-    }
+    BindSecondBeamModel(s, D_01B02260);
 }
 
 void func_01B02338(P8Task *task)
 {
     float v[4];
-    Ovl09607Work *w = D_01B0BC98;
-    Ovl09607Item *it;
+    ParticleScene9607 *w = D_01B0BC98;
+    BeamPath *it;
     int i;
     int done = 0;
 
-    it = w->item;
+    it = w->beams;
     for (i = 0; i < 2; i++, it++) {
         int j;
-        it->t += it->dt;
-        if (it->t > 1.0f) {
-            it->t = 1.0f;
+        it->progress += it->step;
+        if (it->progress > 1.0f) {
+            it->progress = 1.0f;
         }
-        v[0] = func_01B07E10(it->p0[0], it->p1[0], it->p2[0], it->p3[0], it->t);
-        v[1] = func_01B07E10(it->p0[1], it->p1[1], it->p2[1], it->p3[1], it->t);
-        v[2] = func_01B07E10(it->p0[2], it->p1[2], it->p2[2], it->p3[2], it->t);
+        v[0] = func_01B07E10(it->control[0][0], it->control[1][0], it->control[2][0], it->control[3][0], it->progress);
+        v[1] = func_01B07E10(it->control[0][1], it->control[1][1], it->control[2][1], it->control[3][1], it->progress);
+        v[2] = func_01B07E10(it->control[0][2], it->control[1][2], it->control[2][2], it->control[3][2], it->progress);
         v[3] = 1.0f;
-        copy_vec(it->pos, v);
+        copy_vec(it->model.position, v);
 
-        if (it->cnt == 0) {
+        if (it->remaining == 0) {
             func_01B07760(D_01B0BB70, it);
             done = 1;
         } else {
-            it->cnt--;
+            it->remaining--;
         }
 
         for (j = 0; j < 4; j++) {
