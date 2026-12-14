@@ -1,4 +1,4 @@
-#include "common.h"
+#include "p9_vm.h"
 
 typedef struct S38C8Item {
     u8 pad00[0xC4];
@@ -25,11 +25,6 @@ typedef struct S38C8Global {
     float fEAD0; /* 0xEAD0 */
 } S38C8Global;
 
-typedef struct S38C8Task {
-    u8 pad00[0x2C];
-    s32 s2C;
-} S38C8Task;
-
 extern S38C8Global *D_01B0DCA8;
 extern u8 D_01B0DBE0[];
 extern s32 D_01B00B10[];
@@ -38,11 +33,11 @@ extern void D_01B03820(void);
 
 extern void func_01B09C48(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
 
-void func_01B038C8(S38C8Task *a0)
+void func_01B038C8(P9Vm *a0)
 {
     S38C8Global *g = D_01B0DCA8;
     S38C8Sub *sub = &g->sub;
-    s32 mode = a0->s2C;
+    s32 mode = a0->reg[0].number;
     s32 idx;
     S38C8Item *it;
 
@@ -55,6 +50,7 @@ void func_01B038C8(S38C8Task *a0)
     {
         s32 m = sub->s2B68;
         if (m == 2) {
+            /* DEBT(REG): Load the secondary tick callback in v1 across the mode store. */
             register void *fn __asm__("$3");
             it = &g->items[9];
             func_01B09C48(D_01B0DBE0, it, 9, 0x14, 0, 0, 0.06f);
