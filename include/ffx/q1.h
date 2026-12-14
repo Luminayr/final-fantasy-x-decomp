@@ -169,6 +169,7 @@ int func_2058538(char *name);
 void func_20585F0(int h, void *buf, int size);
 void func_2058698(int h);
 int func_2058460(char *name);
+int func_2058630(int handle);
 void func_20585B8(int h, void *buf, int size);
 
 extern char D_0056A538[];
@@ -205,8 +206,6 @@ void func_2059B48(void);
 
 #define CALL_func_00124618(v) (((void (*)(int))func_00124618)(v)) /* DEBT(CAST): funcs.h declares a u8 parameter, the original caller passes a full int */
 
-s32 TkMalloc(s32 size);
-void TkFree(s32 h);
 int MsGetSaveCommandMenuPanel(int v);
 int func_001BF888(int a, int b);
 int func_002F0008(char *buf, const char *fmt, ...);
@@ -237,7 +236,7 @@ extern s8 D_0058E930;
 
 extern char D_0056A5E0[];
 extern char D_0056A5F8[];
-void func_00125268(s32 a, s32 b, s32 c);
+void func_00125268(s32 group, s32 index, void *buffer);
 
 void Sg_LightGetColor(int i, float *v);
 void Sg_LightGetDir(int i, float *v);

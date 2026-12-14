@@ -279,9 +279,9 @@ void SndStartBattleStream(int a, int b, int c)
     D_0078BA1C |= D_0078BB70.pend;
 }
 
-void func_002D7738(int a, int b)
+void func_002D7738(void *buffer, int size)
 {
-    func_00253788(a, b);
+    func_00253788((int)buffer, size);
 }
 
 void SndStartShoutStream(s32 arg0, s32 arg1, s32 arg2) {

@@ -58,46 +58,46 @@ void movie_stop_prog(void)
 
 void func_0014D9F8(int i)
 {
-    int *p = &D_0030BDD0[i];
-    int h = *p;
+    void **p = &D_0030BDD0[i];
+    void *buffer = *p;
 
-    if (h != 0) {
+    if (buffer != 0) {
         func_002F8660(0);
-        TkFree(h);
+        TkFree(buffer);
         func_002F8660(0);
         *p = 0;
     }
 }
 
-int func_0014DA58(int i, int v)
+void *func_0014DA58(int i, int v)
 {
-    int h;
+    void *buffer;
 
     func_0014D9F8(i);
     func_002F8660(0);
-    h = TkMalloc(v);
+    buffer = TkMalloc(v);
     func_002F8660(0);
-    D_0030BDD0[i] = h;
-    return h;
+    D_0030BDD0[i] = buffer;
+    return buffer;
 }
 
 void func_0014DAC0(int i)
 {
-    int *p = &D_0030BDD8[i];
-    int h = *p;
+    void **p = &D_0030BDD8[i];
+    void *buffer = *p;
 
-    if (h != 0) {
+    if (buffer != 0) {
         func_002F8660(0);
-        TkFree(h);
+        TkFree(buffer);
         *p = 0;
         func_002F8660(0);
     }
 }
 
-void func_0014DB28(int i, int v)
+void func_0014DB28(int i, void *event)
 {
     func_0014DAC0(i);
-    D_0030BDD8[i] = v;
+    D_0030BDD8[i] = event;
 }
 
 void func_0014DB70(s32 v)
@@ -214,7 +214,7 @@ int func_0014DE28(void)
     case 3:
     case 4:
         r = 1;
-        func_00159CE8(func_0014DC28(), (void *)D_0058F924, D_0058F920, (void *)D_0058F92C, (void *)D_0058F928);
+        func_00159CE8(func_0014DC28(), D_0058F924, D_0058F920, D_0058F92C, D_0058F928);
         func_0014DB70(5);
         break;
     }
@@ -233,7 +233,7 @@ void func_0014DEA0(void)
         break;
     case 1: {
         s32 *p0 = &D_0058F920;
-        s32 *p1 = &D_0058F924;
+        void **p1 = &D_0058F924;
         AtelPs2DebugString(D_0056B0E8);
         func_0014DD38(1);
         func_00159E80(func_0014DC08(), &a, &b);
@@ -668,7 +668,6 @@ extern void func_0014AD58(int);
 extern void func_0014ADA8(void);
 extern void func_0014ADC8(void);
 extern void func_2058750(void);
-extern int TkCdReadWithMallocWithMessage(int a, int b);
 extern void func_0014D7B8(char *);
 extern int func_00138E60(ScrBlobQ *);
 extern int AtelGetMapIndex(ScrBlobQ *, int);
@@ -739,7 +738,7 @@ void AtelEventSetUp(int id)
         func_2058750();
     }
     AtelPs2DebugString(D_0056B2B8);
-    ev = (void *)TkCdReadWithMallocWithMessage(0xC, id * 0x12);
+    ev = TkCdReadWithMallocWithMessage(0xC, id * 0x12);
     AtelPs2DebugString(D_0056B2C8);
     if (ev[0] != 'E' || ev[1] != 'V') {
         AtelPs2DebugString(D_0056B2D8);
@@ -749,7 +748,7 @@ void AtelEventSetUp(int id)
     p8 = 0;
     p14 = 0;
     AtelPs2DebugString(D_0056B2E8);
-    func_0014DB28(0, (int)ev);
+    func_0014DB28(0, ev);
     header = (AtelEventHeader *)ev;
     s3 = (ScrBlobQ *)(ev + header->scriptOffset);
     func_0014D7B8((char *)s3 + s3->initOffset);
@@ -761,7 +760,7 @@ void AtelEventSetUp(int id)
     AtelPs2DebugString(D_0056B320);
     AtelPs2DebugString(D_0056B338);
     bufSize = AtelGetActorBufferSize(s3);
-    buf = (u8 *)func_0014DA58(0, bufSize);
+    buf = func_0014DA58(0, bufSize);
     AtelPs2DebugString(D_0056B348);
     if (header->textOffset != 0) {
         p8 = (AtelTextEntry *)(ev + header->textOffset);

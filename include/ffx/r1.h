@@ -85,9 +85,9 @@ void func_0013AC00(void);
 
 int func_00171680(int a, int b, int c, int d);
 
-extern s32 D_0058F924;
-extern s32 D_0058F928;
-extern s32 D_0058F92C;
+extern void *D_0058F924;
+extern void *D_0058F928;
+extern void *D_0058F92C;
 
 /* DEBT(NAME): script I/O work fields inferred from func_0015FC20. */
 typedef struct ScriptIoWork {

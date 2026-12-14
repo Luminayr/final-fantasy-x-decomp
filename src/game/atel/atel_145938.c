@@ -356,7 +356,7 @@ again:
         break;
     case 6:
         {
-            int a = func_001245D8();
+            SqsMusicHeader *a = func_001245D8();
             int b = func_001245E8();
             SndMusicStandby(a, b);
             *st = 7;

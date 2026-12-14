@@ -61,14 +61,12 @@ extern int D_0030DE54;
 
 /* ---- c_14D4B0 ---- */
 extern u16 D_0030BBB0[256]; /* character code conversion table */
-extern int D_0030BDD0[2]; /* DEBT(TYPE): handles freed with TkFree; length unknown */
-extern int D_0030BDD8[2]; /* DEBT(TYPE): handles freed with TkFree; length unknown */
+extern void *D_0030BDD0[2]; /* Actor work buffers. */
+extern void *D_0030BDD8[2]; /* Loaded event files. */
 void func_00174A90(int a);
 void func_00174AF8(int a);
 void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4);
 void func_00158D60(void);
-s32 TkMalloc(s32 size);
-void TkFree(s32 h);
 void TkSetEventJumpMapNo(int a, int b);
 int TkGetNowEventJumpMapNo(void);
 
@@ -77,7 +75,7 @@ int TkCheckSoftWareReset(void);
 
 /* ---- c_14E5E0 ---- */
 extern int D_0030BDCC;
-extern int D_0030BDE0[2]; /* DEBT(TYPE): cleared together with D_0030BDD0/D_0030BDD8 */
+extern int D_0030BDE0[2]; /* DEBT(TYPE): reset with the buffer slots, payload still unknown. */
 extern char D_0058F950[];
 EvGameState *AtelGetCtrlWork(int i); /* same as q1.h */
 void func_0014D4F8(void);

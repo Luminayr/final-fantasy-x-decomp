@@ -117,11 +117,11 @@ int func_00137DC0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 }
 
 int func_00137E20(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    return TkMalloc(AtelPopStackInteger(a, ctx));
+    return (s32)TkMalloc(AtelPopStackInteger(a, ctx));
 }
 
 int func_00137E48(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    TkFree(AtelPopStackInteger(a, ctx));
+    TkFree((void *)AtelPopStackInteger(a, ctx));
     return 1;
 }
 
@@ -140,7 +140,7 @@ int func_00137F88(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int z = AtelPopStackInteger(a, ctx);
 
     func_002EF240(D_0056A5F8, z, y, x);
-    func_00125268(z, y, x);
+    func_00125268(z, y, (void *)x);
     return 1;
 }
 

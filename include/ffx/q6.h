@@ -176,7 +176,6 @@ extern int D_006A3910;
 extern int D_006A3914;
 extern int D_006A3918;
 extern int D_0069BF7C;
-extern int D_0069C910[];
 extern int D_00327000;
 extern int D_0069CD44;
 

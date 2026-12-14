@@ -105,7 +105,7 @@ void func_001245C0(SaveData *r)
     r->x0A = r->hCA;
 }
 
-s32 *func_001245D8(void)
+SqsMusicHeader *func_001245D8(void)
 {
     return &D_00580E80;
 }
@@ -160,12 +160,12 @@ u8 func_001246A0(void)
     return D_00580E64;
 }
 
-s32 TkMalloc(s32 size)
+void *TkMalloc(s32 size)
 {
     s32 n = (size + 0x7FF) / 0x800 * 0x800;
 
     func_0011C348(0x40);
-    return (s32)user_malloc(n, 4, 0, -1);
+    return user_malloc(n, 4, 0, -1);
 }
 
 void func_00124708(int unused)
@@ -180,9 +180,9 @@ void func_00124748(int unused)
     func_0011C328(1, D_0056A080, 0x17F);
 }
 
-void TkFree(s32 h)
+void TkFree(void *buffer)
 {
-    func_0011D590(h, 4);
+    func_0011D590((s32)buffer, 4);
     func_0011C328(0, D_0056A080, 0x18E);
     func_0011C328(1, D_0056A080, 0x18F);
 }
@@ -307,25 +307,20 @@ void func_001248C8(u8 *s)
     }
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
 void func_00124A98(void)
 {
-    s32 value0;
-    s32 value1;
-    s32 value2;
-    void *value3;
+    int handle = func_2058460(D_00308918);
 
-    value1 = func_2058460(&D_00308918);
-    if (value1 >= 0)
-    {
-        value2 = func_2058630(value1);
-        value0 = value2 + 4;
-        value3 = (void *)TkMalloc(value0);
-        func_002EF0D0(value3, 0, value0);
-        func_20585B8(value1, value3, value2);
-        func_2058698(value1);
-        func_001248C8(value3);
-        TkFree((s32) value3);
+    if (handle >= 0) {
+        int size = func_2058630(handle);
+        int capacity = size + 4;
+        u8 *buffer = TkMalloc(capacity);
+
+        func_002EF0D0(buffer, 0, capacity);
+        func_20585B8(handle, buffer, size);
+        func_2058698(handle);
+        func_001248C8(buffer);
+        TkFree(buffer);
     }
 }
 
@@ -429,9 +424,11 @@ void func_00124DA0(void)
     }
 }
 
-u32 func_00124DE0(u32 a, u32 b)
+void *func_00124DE0(void *buffer, u32 alignment)
 {
-    return (a + b - 1) / b * b;
+    u32 addr = (u32)buffer;
+
+    return (void *)((addr + alignment - 1) / alignment * alignment);
 }
 
 void func_00124E00(int v)
@@ -563,29 +560,27 @@ void TkRemove(void)
     func_0020A818();
 }
 
-/* DEBT(CAST): allocation and I/O APIs expose buffer addresses as integer handles. */
-int func_001250E8(int a, int b)
+void *func_001250E8(int a, int b)
 {
     SysVt *api = GetCD();
     u8 *buffer;
 
     api->f10(a);
-    buffer = (u8 *)TkMalloc(api->f14(b));
+    buffer = TkMalloc(api->f14(b));
     buffer[0] = 0;
     buffer[1] = 0;
     buffer[2] = 0;
     buffer[3] = 0;
     func_002F8660(0);
-    api->f0(b, (int)buffer, 0, 0);
+    api->f0(b, buffer, 0, 0);
     api->f8(0);
-    return (int)buffer;
+    return buffer;
 }
 
-/* DEBT(CAST): allocation and I/O APIs expose buffer addresses as integer handles. */
-int TkCdReadWithMallocWithMessage(int a, int b)
+void *TkCdReadWithMallocWithMessage(int a, int b)
 {
     SysVt *api = GetCD();
-    int buffer;
+    u8 *buffer;
     int size;
 
     api->f10(a);
@@ -593,10 +588,10 @@ int TkCdReadWithMallocWithMessage(int a, int b)
     AtelPs2DebugString(D_0056A088);
     buffer = TkMalloc(size);
     AtelPs2DebugString(D_0056A098);
-    ((u8 *)buffer)[0] = 0;
-    ((u8 *)buffer)[1] = 0;
-    ((u8 *)buffer)[2] = 0;
-    ((u8 *)buffer)[3] = 0;
+    buffer[0] = 0;
+    buffer[1] = 0;
+    buffer[2] = 0;
+    buffer[3] = 0;
     func_002F8660(0);
     AtelPs2DebugString(D_0056A0B0);
     api->f0(b, buffer, 0, 0);
@@ -606,7 +601,7 @@ int TkCdReadWithMallocWithMessage(int a, int b)
     return buffer;
 }
 
-void func_00125268(s32 a, s32 b, s32 c)
+void func_00125268(s32 a, s32 b, void *buffer)
 {
     SysVt *api;
 
@@ -614,7 +609,7 @@ void func_00125268(s32 a, s32 b, s32 c)
     api->f10(a);
     api->f14(b);
     func_002F8660(0);
-    api->f0(b, c, 0, 0);
+    api->f0(b, buffer, 0, 0);
     api->f8(0);
     func_002F8660(0);
 }
@@ -633,8 +628,7 @@ int TkCdReadSync(int v)
     return GetCD()->f8(v);
 }
 
-/* DEBT(CAST): allocation and I/O APIs expose buffer addresses as integer handles. */
-int func_001253A0(int a, int b, int minimum)
+void *func_001253A0(int a, int b, int minimum)
 {
     SysVt *api = GetCD();
     int size;
@@ -642,16 +636,16 @@ int func_001253A0(int a, int b, int minimum)
 
     api->f10(a);
     size = api->f14(b);
-    buffer = (u8 *)TkMalloc(size >= minimum ? size : minimum);
+    buffer = TkMalloc(size >= minimum ? size : minimum);
     buffer[0] = 0;
     buffer[1] = 0;
     buffer[2] = 0;
     buffer[3] = 0;
     func_002F8660(0);
-    api->f0(b, (int)buffer, 0, 0);
+    api->f0(b, buffer, 0, 0);
     api->f8(0);
     func_002F8660(0);
-    return (int)buffer;
+    return buffer;
 }
 
 s32 TkCdSize(int a, int b)
@@ -754,19 +748,19 @@ void func_00125638(void)
 
 void func_001256F0(void)
 {
-    s32 value0;
-    s32 value1;
+    int size;
+    void *buffer;
 
     func_00125558(D_0056A158);
-    value0 = TkCdSize(0x18, 5);
-    value1 = func_001250E8(0x18, 5);
+    size = TkCdSize(0x18, 5);
+    buffer = func_001250E8(0x18, 5);
     func_00125558(D_0056A160);
-    func_002D7738(value1, value0);
+    func_002D7738(buffer, size);
     func_00125558(D_0056A168);
     SndDataSendSync(1);
-    if (value1 != 0)
+    if (buffer != 0)
     {
-        TkFree(value1);
+        TkFree(buffer);
     }
     func_00125558(D_0056A170);
 }
@@ -784,18 +778,18 @@ void func_00125788(void)
 
 void func_001257F0(void)
 {
-    s32 value0;
+    SqsSeBlockHeader *buffer;
 
     func_00125558(D_0056A198);
     TkCdSize(0x18, 0);
-    value0 = func_001250E8(0x18, 0);
+    buffer = func_001250E8(0x18, 0);
     func_00125558(D_0056A1A8);
-    func_00252598(value0);
+    func_00252598(buffer);
     func_00125558(D_0056A1B8);
     SndDataSendSync(1);
     func_002518C8(1);
     func_00125558(D_0056A1C8);
-    TkFree(value0);
+    TkFree(buffer);
 }
 
 void func_00125878(void)
@@ -818,12 +812,10 @@ extern const char D_0056A250[];
 extern const char D_0056A268[];
 extern const char D_0056A280[];
 extern const char D_0056A298[];
-void func_00251EE8(int buf, int size, int addr);
-void func_00251F60(int buf, int size, int addr);
 
 void func_001258D0(int a)
 {
-    int buf;
+    void *buf;
     int size;
     SysVt *cd;
     int addr;
@@ -852,7 +844,7 @@ void func_001258D0(int a)
 
 void func_001259B8(int a)
 {
-    int buf;
+    void *buf;
     int size;
     SysVt *cd;
     int addr;

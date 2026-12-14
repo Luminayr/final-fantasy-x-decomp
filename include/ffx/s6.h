@@ -19,20 +19,29 @@ typedef struct S6Pt { s16 x; s16 y; } S6Pt; /* DEBT(NAME) */
 extern S6Pt D_00326DA0;
 extern s16 D_00326DAE;
 typedef struct S6Task { u8 pad0[0x1E]; u16 h1E; } S6Task; /* DEBT(NAME) */
-typedef struct S6Rpc { int w0; int w4; int w8; int wC; } S6Rpc; /* DEBT(NAME) */
-extern S6Rpc D_0069BF00;
+/* SIF DMA consumes pairs of 32-bit EE and IOP addresses. */
+typedef struct SqsDmaTransfer {
+    int eeAddress;
+    int iopAddress;
+    int size;
+    int attributes;
+} SqsDmaTransfer;
+extern SqsDmaTransfer D_0069BF00[2];
 extern int D_0069C8C0;
 void func_002014E0(int a, int b, int c);
 u16 func_00220318(void);
 u16 TOMenuGetControlPadRep(void);
 u16 TOMenuGetControlPadTrg(void);
-int func_002F87A0(S6Rpc *p, int n);
+int func_002F87A0(SqsDmaTransfer *p, int n);
 int func_00242900(void);
 int TkMenuGetCurrentPlayer(void);
 
-int func_00251720(int unused, int a, int b, int c);
-typedef struct S6Q4 { int w0; int w4; int w8; int wC; } S6Q4; /* DEBT(NAME) */
-extern S6Q4 D_0069C900;
+int func_00251720(int unused, const void *source, int iopAddress, int size);
+/* Four successive IOP replies, oldest first. */
+typedef struct SqsStatusHistory {
+    int oldest, older, previous, current;
+} SqsStatusHistory;
+extern SqsStatusHistory D_0069C900;
 extern int D_0069BFC0;
 extern char D_00573770[];
 extern char D_005736D8[];
@@ -71,7 +80,7 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int id);
 void func_002B56D8(void *a, void *b, void *c);
 
 extern int D_0069C8C4;
-extern int D_0069C8D0;
+extern SqsStreamStatus D_0069C8D0;
 extern char D_005737C8[];
 long func_002E9C38(long a, long b); /* DEBT(TYPE): guessed 64-bit divide */
 

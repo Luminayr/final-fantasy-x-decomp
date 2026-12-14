@@ -83,9 +83,9 @@ int func_00149080(ScrBlobQ *p, AtelSepHeader *hdr, int sep_only, int idx, int fl
             if (size != 0) {
                 ret = 1;
                 if (flag != 0 && sep_only != 0) {
-                    SndSepTransSepOnly((int)data, size);
+                    SndSepTransSepOnly(data, size);
                 } else {
-                    SndSepTransNonblock((int)data, size);
+                    SndSepTransNonblock(data, size);
                 }
             }
         }

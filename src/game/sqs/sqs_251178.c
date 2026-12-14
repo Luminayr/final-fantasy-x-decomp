@@ -102,9 +102,9 @@ void func_00251360(int cmd, int a, int b, int c, int d, int e, int f, int g)
     }
 }
 
-extern S6Q4 _s_C910 __asm__("D_0069C910");
-extern S6Q4 _s_C920 __asm__("D_0069C920");
-extern S6Q4 _s_C930 __asm__("D_0069C930");
+extern SqsStatusHistory _s_C910 __asm__("D_0069C910");
+extern SqsStatusHistory _s_C920 __asm__("D_0069C920");
+extern SqsStatusHistory _s_C930 __asm__("D_0069C930");
 extern u32 D_0069C880[];
 extern u8 D_0069C940[];
 extern s32 D_0069BFCC;
@@ -124,36 +124,36 @@ int SqsIopCommandSend(void)
         }
     }
     _pkt_D_0032702C = (SqsCmdPkt *)D_00327028;
-    D_0069C900.w0 = D_0069C900.w4;
-    D_0069C900.w4 = D_0069C900.w8;
-    D_0069C900.w8 = D_0069C900.wC;
-    _s_C910.w0 = _s_C910.w4;
-    _s_C910.w4 = _s_C910.w8;
-    _s_C910.w8 = _s_C910.wC;
-    _s_C920.w0 = _s_C920.w4;
-    _s_C920.w4 = _s_C920.w8;
-    _s_C920.w8 = _s_C920.wC;
-    _s_C930.w0 = _s_C930.w4;
-    _s_C930.w4 = _s_C930.w8;
-    _s_C930.w8 = _s_C930.wC;
-    D_0069C900.wC = D_0069C880[4];
-    _s_C910.wC = D_0069C880[6];
-    _s_C920.wC = D_0069C880[12];
-    _s_C930.wC = D_0069C880[13];
+    D_0069C900.oldest = D_0069C900.older;
+    D_0069C900.older = D_0069C900.previous;
+    D_0069C900.previous = D_0069C900.current;
+    _s_C910.oldest = _s_C910.older;
+    _s_C910.older = _s_C910.previous;
+    _s_C910.previous = _s_C910.current;
+    _s_C920.oldest = _s_C920.older;
+    _s_C920.older = _s_C920.previous;
+    _s_C920.previous = _s_C920.current;
+    _s_C930.oldest = _s_C930.older;
+    _s_C930.older = _s_C930.previous;
+    _s_C930.previous = _s_C930.current;
+    D_0069C900.current = D_0069C880[4];
+    _s_C910.current = D_0069C880[6];
+    _s_C920.current = D_0069C880[12];
+    _s_C930.current = D_0069C880[13];
     return D_00327010[1];
 }
 
-int func_00251720(int unused, int a, int b, int c)
+int func_00251720(int unused, const void *source, int iopAddress, int size)
 {
     int r;
 
     func_002F8660(0);
-    D_0069BF00.w0 = a;
-    D_0069BF00.w4 = b;
-    D_0069BF00.w8 = c;
-    D_0069BF00.wC = 0;
+    D_0069BF00[0].eeAddress = (int)source;
+    D_0069BF00[0].iopAddress = iopAddress;
+    D_0069BF00[0].size = size;
+    D_0069BF00[0].attributes = 0;
     do {
-        r = func_002F87A0(&D_0069BF00, 1);
+        r = func_002F87A0(D_0069BF00, 1);
     } while (r == 0);
     D_0069C8C0 = r;
     return r;
@@ -182,7 +182,7 @@ void func_00251828(void)
 {
     volatile s32 *cnt = T6_REQ_CNT;
 
-    cnt[1] = *(s32 *)D_00327024; /* DEBT(CAST): D_00327024 is a pointer to s32 */
+    cnt[1] = *D_00327024;
     if (D_0069C8F4 != 0) {
         D_0069C8F4(D_0069C8F8);
     }
@@ -400,12 +400,12 @@ void func_00251E08(SqsBankHdr *p)
         func_002EF240(D_005736A8, D_005736D8, D_005736F0, size, D_005736F8);
         size = 0x31000;
     }
-    func_00251720(1, (int)p, D_0069BFC4, size);
+    func_00251720(1, p, D_0069BFC4, size);
     func_00251360(0x11, 0, 0, 0, 0, 0, 0, 0);
     SqsIopCommandSend();
 }
 
-void func_00251EE8(int src, int unused, int v)
+void func_00251EE8(void *src, int unused, int v)
 {
     if (D_00327000 == 0) {
         if (src != 0) {
@@ -417,7 +417,7 @@ void func_00251EE8(int src, int unused, int v)
     }
 }
 
-void func_00251F60(int a, int b, int c) {
+void func_00251F60(void *a, int b, int c) {
     if (D_00327000 == 0) {
         if (a != 0) {
             func_00251720(1, a, D_0069CD44, 0x800);
@@ -429,7 +429,6 @@ void func_00251F60(int a, int b, int c) {
 }
 
 extern char *_sqs_arg_str __asm__("D_00327018");
-extern int _sqs_func_00251720(int unused, int a, int b, int c) __asm__("func_00251720");
 
 void SqsInitWaveInfoHdd(const char *a)
 {
@@ -448,19 +447,21 @@ void iMusicClear(int a)
     func_00251360(0x13, a, 0, 0, 0, 0, 0, 0);
 }
 
-int SqsMusicDataSend(T6_Music *m)
+int SqsMusicDataSend(SqsMusicHeader *m)
 {
-    u8 *head = m->head;
+    u32 magic = m->magic;
     int size = m->size;
 
-    if ((int)head != 0x204D4742) { /* DEBT(TYPE): the first word is tested against "BGM " but dumped through as a pointer */
+    if (magic != 0x204D4742) {
         if (D_00327008 & 1) {
+            /* DEBT(CAST): the original error path dereferences the invalid magic as an address. */
+            u8 *head = (u8 *)magic;
             func_002EF240(D_00573700, head[0], head[1], head[2], head[3]);
         }
         size = -1;
     } else if (size > 0 && size <= 0x10000) {
         func_002519A0();
-        _sqs_func_00251720(1, (int)m, D_0069BFC0, size);
+        func_00251720(1, m, D_0069BFC0, size);
         func_00251360(0x14, 0, 0, 0, 0, 0, 0, 0);
         SqsIopCommandSend();
     } else if (D_00327008 & 1) {
@@ -563,13 +564,13 @@ void func_00252488(int a)
 int func_002524B8(int shift)
 {
     if (shift != 0) {
-        D_0069C900.w0 = D_0069C900.w4;
-        D_0069C900.w4 = D_0069C900.w8;
-        D_0069C900.w8 = D_0069C900.wC;
+        D_0069C900.oldest = D_0069C900.older;
+        D_0069C900.older = D_0069C900.previous;
+        D_0069C900.previous = D_0069C900.current;
         func_00251178(8, 1);
-        D_0069C900.wC = *D_00327020;
+        D_0069C900.current = *D_00327020;
     }
-    return D_0069C900.w0 | D_0069C900.w4 | D_0069C900.w8 | D_0069C900.wC;
+    return D_0069C900.oldest | D_0069C900.older | D_0069C900.previous | D_0069C900.current;
 }
 
 void func_00252548(int a0)
@@ -591,15 +592,15 @@ void func_00252560(int a, int b, int c, int d, int e, int f, int g, int h)
     func_00251178(0xA, 0);
 }
 
-void func_00252598(int *a)
+void func_00252598(SqsSeBlockHeader *data)
 {
-    if (a[3] > 0 && a[3] <= 0x10000) {
+    if (data->size > 0 && data->size <= 0x10000) {
         func_002519A0();
-        func_00251720(1, (int)a, D_0069BFC0, a[3]);
+        func_00251720(1, data, D_0069BFC0, data->size);
         func_00251360(0x26, 0, 0, 0, 0, 0, 0, 0);
         SqsIopCommandSend();
     } else if (D_00327008 & 1) {
-        func_002EF240(D_00573770, D_005736D8, a[3]);
+        func_002EF240(D_00573770, D_005736D8, data->size);
     }
 }
 
@@ -612,7 +613,7 @@ int func_00252650(int a)
 
 extern char D_005737A0[];
 
-void SqsSeSeparateDataSend(int a, int b, int c)
+void SqsSeSeparateDataSend(void *a, int b, int c)
 {
     if (b > 0 && b <= 0x10000) {
         func_002519A0();
@@ -662,7 +663,7 @@ int func_00252888(s32 a, s32 b, s32 c, s32 d)
         D_0069BF7C = 1;
     }
     func_00251360(0x29, a, D_0069BF7C, b, c & 0x7F, d & 0x7F, 0, 0);
-    D_0069C910[3] |= 1;
+    _s_C910.current |= 1;
     return D_0069BF7C;
 }
 
@@ -672,7 +673,7 @@ int func_00252908(int a, int b, int c, int d, int e) {
         D_0069BF7C = 1;
     }
     func_00251360(0x2A, a, D_0069BF7C, b, c & 0x7F, d & 0x7F, e, 0);
-    D_0069C910[3] |= 1;
+    _s_C910.current |= 1;
     return D_0069BF7C;
 }
 
@@ -711,25 +712,24 @@ void func_00252A88(int a, int b, int c, int d)
     func_00251360(0x2F, a, b, ((c << 8) | d) & 0xFFFF, 0, 0, 0, 0);
 }
 
-/* DEBT(FAKE) */
 void func_00252AB8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 v0 = arg3 << 8;
-    register s32 v1 __asm__("$3") = arg1;
+    register s32 v1 __asm__("$3") = arg1; /* DEBT(REG): stage the second command argument in v1 before moving it to a2. */
     s32 a3 = arg2;
-    __asm__ volatile("" : "+r"(v0), "+r"(v1), "+r"(a3));
+    __asm__ volatile("" : "+r"(v0), "+r"(v1), "+r"(a3)); /* DEBT(ORDER): prepare the command arguments before combining the packed bytes. */
     func_00251360(0x30, arg0, v1, a3, (v0 | arg4) & 0xFFFF, 0, 0, 0);
 }
 
 int func_00252AE8(int shift)
 {
     if (shift != 0) {
-        D_0069C910[0] = D_0069C910[1];
-        D_0069C910[1] = D_0069C910[2];
-        D_0069C910[2] = D_0069C910[3];
+        _s_C910.oldest = _s_C910.older;
+        _s_C910.older = _s_C910.previous;
+        _s_C910.previous = _s_C910.current;
         func_00251178(0xE, 1);
-        D_0069C910[3] = *D_00327020;
+        _s_C910.current = *D_00327020;
     }
-    return D_0069C910[0] | D_0069C910[1] | D_0069C910[2] | D_0069C910[3];
+    return _s_C910.oldest | _s_C910.older | _s_C910.previous | _s_C910.current;
 }
 
 void func_00252B78(void)
@@ -879,7 +879,7 @@ int func_00252FA8(void)
     if (D_00327008 & 2) {
         func_002EF240(D_005737C8, D_005736D8, D_0069C8C4);
     }
-    D_0069C8D0 = D_0069C8C4;
+    D_0069C8D0.playbackIndex = D_0069C8C4;
     if (D_0069C8CC != 0) {
         b = D_0069C8C4 & 1;
         if (!((D_0069C8EC >> b) & 1)) {
@@ -899,22 +899,21 @@ int func_00253050(int a)
 }
 
 extern int D_0069C8F0;
-extern int _arr_D_0069C8D0[] __asm__("D_0069C8D0");
 
 int SqsStraightStreamingDataEnableStatus(void)
 {
     int r;
 
-    _arr_D_0069C8D0[6] = 0;
+    D_0069C8D0.missedHalf = 0;
     D_0069C8C4 = D_0069BF90;
     if (D_00327008 & 2) {
         func_002EF240(D_005737C8, D_005736D8, D_0069C8C4);
     }
-    _arr_D_0069C8D0[0] = D_0069C8C4;
+    D_0069C8D0.playbackIndex = D_0069C8C4;
     if (D_0069C8CC != 0) {
         if (D_0069C8F0 != D_0069C8C4) {
             if ((D_0069C8EC >> (D_0069C8C4 & 1)) & 1) {
-                _arr_D_0069C8D0[6] = 1;
+                D_0069C8D0.missedHalf = 1;
             }
         }
         D_0069C8F0 = D_0069C8C4;
@@ -927,12 +926,12 @@ int SqsStraightStreamingDataEnableStatus(void)
     return r;
 }
 
-int *func_002531B0(void)
+SqsStreamStatus *func_002531B0(void)
 {
-    int *p = &D_0069C8D0; /* DEBT(TYPE): D_0069C8D0 is a block of words, layout unknown */
+    SqsStreamStatus *stream = &D_0069C8D0;
 
-    p[5] = D_0069BFA0;
-    return p;
+    stream->iopStatus = D_0069BFA0;
+    return stream;
 }
 
 extern int D_00327004;
@@ -946,10 +945,10 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
 {
     int dst = D_0069BFC4;
     int buf_addr = D_0069BFC0 + 0x8000;
-    register int half __asm__("$22") = 0;
-    register int mode __asm__("$23");
+    register int half __asm__("$22") = 0; /* DEBT(REG): preserve the write half in s6 across DMA submission. */
+    register int mode __asm__("$23"); /* DEBT(REG): keep the stream mode in s7 until the IOP command. */
     int n;
-    S6Rpc *rpc;
+    SqsDmaTransfer *transfer;
     int d04 = D_00327004;
 
     if (d04 != 0) {
@@ -957,14 +956,14 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
     }
     if (D_0069C8CC == 0 && D_0069C8EC == 3) {
         int *p3180 = D_006A3180;
-        __asm__("" : "+r"(p3180));
+        __asm__("" : "+r"(p3180)); /* DEBT(ORDER): keep the reset cursor separate from the direct global store. */
         *(volatile int *)(p3180 + 1) = 0;
         *(volatile int *)&D_006A3180[0] = 0;
         *(volatile int *)&D_0069C8C8 = 0;
         *(volatile int *)(p3180 + 3) = 0;
         *(volatile int *)(p3180 + 2) = 0;
         D_0069BF70 = 0;
-        __asm__("" : "+r"(half));
+        __asm__("" : "+r"(half)); /* DEBT(ORDER): copy the initial half to mode after resetting stream flags. */
         mode = half;
         D_0069C8C4 = 0;
         if (a0 != 0) {
@@ -978,7 +977,7 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         }
         D_0069BF90 = 0;
     } else {
-        register int c4 __asm__("$3");
+        register int c4 __asm__("$3"); /* DEBT(REG): test the playback index in v1 before toggling halves. */
         mode = 1;
         c4 = D_0069C8C4;
         half = (c4 & 1) ^ 1;
@@ -995,14 +994,14 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         }
     }
     if (a0 != 0 && D_00327004 == 2) {
-        register int len __asm__("$3") = D_0069BFC8;
-        register int half_sz __asm__("$16") = len / 2;
+        register int len __asm__("$3") = D_0069BFC8; /* DEBT(REG): load the stream length in v1 before halving it. */
+        register int half_sz __asm__("$16") = len / 2; /* DEBT(REG): keep the byte count in s0 across the mixing loop. */
         s16 *p = (s16 *)a0;
         s16 *end = (s16 *)(a0 + half_sz);
 
         do {
-            register s16 *next __asm__("$7") = p + 0x200;
-            register s16 *blk_end __asm__("$6") = p + 0x100;
+            register s16 *next __asm__("$7") = p + 0x200; /* DEBT(REG): keep the next block in a3 until the inner loop finishes. */
+            register s16 *blk_end __asm__("$6") = p + 0x100; /* DEBT(REG): compare the sample cursor against a2. */
 
             do {
                 int avg = (u32)(p[0] + p[0x100]) >> 1;
@@ -1014,36 +1013,36 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         } while (p < end);
     }
     n = 0;
-    rpc = &D_0069BF00;
+    transfer = D_0069BF00;
     if (a1 != 0) {
-        D_0069BF00.w0 = a1;
-        rpc->w4 = buf_addr;
+        D_0069BF00[0].eeAddress = a1;
+        transfer->iopAddress = buf_addr;
         n = 1;
         if (D_0069BFC8 % 0x3000 != 0) {
-            rpc->w8 = (a3 % 6 == 0) ? 0x2300 : 0x1C00;
+            transfer->size = (a3 % 6 == 0) ? 0x2300 : 0x1C00;
         } else {
-            rpc->w8 = (D_0069BFC8 / 0x3000) * 0x700;
+            transfer->size = (D_0069BFC8 / 0x3000) * 0x700;
         }
-        rpc->wC = 0;
-        rpc++;
+        transfer->attributes = 0;
+        transfer++;
     }
     if (a0 != 0) {
-        rpc->w0 = a0;
-        rpc->w4 = dst;
+        transfer->eeAddress = a0;
+        transfer->iopAddress = dst;
         n++;
-        rpc->w8 = D_0069BFC8 / 2;
-        rpc->wC = 0;
+        transfer->size = D_0069BFC8 / 2;
+        transfer->attributes = 0;
     } else if (a2 != 0) {
-        rpc->w0 = a2;
-        rpc->w4 = D_0069BFC0;
+        transfer->eeAddress = a2;
+        transfer->iopAddress = D_0069BFC0;
         n++;
-        rpc->w8 = 0x5000;
-        rpc->wC = 0;
+        transfer->size = 0x5000;
+        transfer->attributes = 0;
     }
     if (n != 0) {
         int r;
         do {
-            r = func_002F87A0(&D_0069BF00, n);
+            r = func_002F87A0(D_0069BF00, n);
         } while (r == 0);
         D_0069C8C0 = r;
     }
@@ -1055,10 +1054,10 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         if (D_00327008 & 2) {
             func_002EF240(D_005737D0, D_005736D8, half, D_0069C8C8, D_0069C8C4, *(int *)a0);
         }
-        _arr_D_0069C8D0[1] = half;
-        _arr_D_0069C8D0[2] = a3;
-        _arr_D_0069C8D0[3] = D_0069C8C4;
-        _arr_D_0069C8D0[4] = *(int *)a0;
+        D_0069C8D0.writeHalf = half;
+        D_0069C8D0.blockIndex = a3;
+        D_0069C8D0.playbackAtWrite = D_0069C8C4;
+        D_0069C8D0.firstWord = *(int *)a0;
     }
     D_0069C8C8++;
 }
@@ -1068,7 +1067,7 @@ void func_00253580(void)
     func_00251360(0x38, D_0069BF70, 0, 0, 0, 0, 0, 0);
     D_0069BF90 = 0;
     D_0069C8CC = 1;
-    D_0069C8E8 = 0;
+    D_0069C8D0.missedHalf = 0;
 }
 
 void func_002535D8(int a)
@@ -1085,7 +1084,7 @@ extern int D_0069BFC4;
 
 void func_00253628(int a, int b)
 {
-    S6Rpc *p;
+    SqsDmaTransfer *p;
     int n;
     int r;
 
@@ -1096,26 +1095,26 @@ void func_00253628(int a, int b)
         }
         func_002F8660(0);
         n = 0;
-        p = &D_0069BF00;
+        p = D_0069BF00;
         if (a != 0) {
-            D_0069BF00.w0 = a;
-            p->w4 = D_0069BFC4;
+            D_0069BF00[0].eeAddress = a;
+            p->iopAddress = D_0069BFC4;
             n = 1;
-            p->w8 = ((int *)a)[3] << 11;
-            p->wC = 0;
+            p->size = ((int *)a)[3] << 11;
+            p->attributes = 0;
         }
         if (b != 0) {
             if (n != 0) {
                 p++;
             }
-            p->w0 = b;
-            p->w4 = D_0069BFC4 + 0x10000;
+            p->eeAddress = b;
+            p->iopAddress = D_0069BFC4 + 0x10000;
             n++;
-            p->w8 = ((int *)b)[3] << 11;
-            p->wC = 0;
+            p->size = ((int *)b)[3] << 11;
+            p->attributes = 0;
         }
         do {
-            r = func_002F87A0(&D_0069BF00, n);
+            r = func_002F87A0(D_0069BF00, n);
         } while (r == 0);
         D_0069C8C0 = r;
     }
@@ -1128,33 +1127,33 @@ void SqsBattleStreamingStart(int a, int b, int c)
     D_0069BF98 = 1;
 }
 
-void func_00253788(s32 a, s32 b) {
-    S6Rpc *p;
+void func_00253788(int a, int b) {
+    SqsDmaTransfer *p;
     s32 n;
     s32 r;
 
     if (a != 0) {
         func_002F8660(0);
-        p = &D_0069BF00;
+        p = D_0069BF00;
         if (b > 0xA0000) {
-            D_0069BF00.w0 = a;
-            D_0069BF00.w8 = 0x80000;
-            D_0069BF00.w4 = D_0069BFCC;
-            D_0069BF00.wC = 0;
+            D_0069BF00[0].eeAddress = a;
+            D_0069BF00[0].size = 0x80000;
+            D_0069BF00[0].iopAddress = D_0069BFCC;
+            D_0069BF00[0].attributes = 0;
             p++;
             n = 2;
-            p->w0 = a + 0x80000;
-            p->w4 = D_0069BFCC + 0x80000;
-            p->w8 = b - 0x80000;
+            p->eeAddress = a + 0x80000;
+            p->iopAddress = D_0069BFCC + 0x80000;
+            p->size = b - 0x80000;
         } else {
-            D_0069BF00.w0 = a;
+            D_0069BF00[0].eeAddress = a;
             n = 1;
-            D_0069BF00.w8 = b;
-            D_0069BF00.w4 = D_0069BFCC;
+            D_0069BF00[0].size = b;
+            D_0069BF00[0].iopAddress = D_0069BFCC;
         }
-        p->wC = 0;
+        p->attributes = 0;
         do {
-            r = func_002F87A0(&D_0069BF00, n);
+            r = func_002F87A0(D_0069BF00, n);
         } while (r == 0);
         D_0069C8C0 = r;
     }
@@ -1295,9 +1294,8 @@ int func_00253C98(void)
     int result = 0;
     int total;
     long prod;
-    /* DEBT(FAKE): register pins steer allocation of the remainder and pointer temporaries. */
-    register long a __asm__("$2");
-    register int *p __asm__("$3");
+    register long a __asm__("$2"); /* DEBT(REG): load the dividend into v0 and reuse it for the remainder. */
+    register int *p __asm__("$3"); /* DEBT(REG): keep the IOP reply pointer in v1 across both word loads. */
     func_00251178(30, 1);
     p = D_00327020;
     total = p[0];

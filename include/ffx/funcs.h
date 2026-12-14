@@ -425,7 +425,7 @@ void func_001244A8(u8 v);
 u8 TkGetTGS(void);
 u8 *TkGetFFXCofingAdrs(void);
 u8 func_00124540(void);
-s32 *func_001245D8(void);
+SqsMusicHeader *func_001245D8(void);
 s32 func_001245E8(void);
 void func_001245F8(u8 v);
 u8 func_00124608(void);
@@ -3866,13 +3866,13 @@ void func_002D7C28(int unused);
 void SndSepClear(int handle);
 int SndSyncTrans(int a);
 int SndSyncWaveTrans(int a);
-void func_002D7D08(int a, int b);
-void SndSepTransNonblock(int a, int b);
+void func_002D7D08(void *a, int b);
+void SndSepTransNonblock(void *a, int b);
 void SndSepTransSepOnly(void *a, int b);
 void func_002D7F70(void *p);
 void func_002D8008(void *p);
 u8 *func_002D8040(W11Grid *g);
-void SndMusicStandby(int a, int b);
+void SndMusicStandby(SqsMusicHeader *music, int size);
 int func_002D8110(void);
 int SndSyncMusicStandby(int a);
 void SndMusicStart(u32 id);
@@ -4022,8 +4022,9 @@ int func_002FFC90(int a, int b, int c, int *d);
 int func_002FFDB8(const char *a, const char *b, int c);
 /* Callees below are partly INCLUDE_ASM. For those, argument count, void/int return and pointer-vs-int were read from the disassembly; widths stay `int` (narrowing parameters to u8/u16 changes caller codegen, tested). Prototypes that still disagree with the asm carry their own DEBT(TYPE). */
 int func_0014AC20(void);
-int SqsMusicDataSend(); /* DEBT(TYPE): takes the music block (SqsMusicDataSend); c_2D72F8.c calls it without arguments */
-void SqsSeSeparateDataSend(int a, int b, int c);
+SqsStreamStatus *func_002531B0(void);
+int SqsMusicDataSend(SqsMusicHeader *music);
+void SqsSeSeparateDataSend(void *a, int b, int c);
 void func_00252AB8(int a, int b, int c, s32 d, int e);
 int func_00252FA8(void);
 void func_002D62F8(int id);
@@ -4150,6 +4151,16 @@ void func_00175F58(void *p);
 s32 func_0011D718(s32 a, s32 b);
 
 /* allocator taking (size, kind, source-file string, line) */
+void *TkMalloc(s32 size);
+void TkFree(void *buffer);
+void *func_00124DE0(void *buffer, u32 alignment);
+void *func_001250E8(int group, int index);
+void *TkCdReadWithMallocWithMessage(int group, int index);
+void *func_001253A0(int group, int index, int minimum);
+void func_002D7738(void *buffer, int size);
+void func_00252598(SqsSeBlockHeader *data);
+void func_00251EE8(void *buffer, int size, int addr);
+void func_00251F60(void *buffer, int size, int addr);
 void *user_malloc(int size, int kind, const char *file, int line);
 
 void *_rcAlloc(int size, const char *file, int line);

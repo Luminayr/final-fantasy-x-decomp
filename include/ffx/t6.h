@@ -603,10 +603,6 @@ int func_002F8780(int a);
 extern int *D_00327028;
 extern int *D_0032702C;
 
-/* ---- SqsMusicDataSend ---- */
-/* NOTE: funcs.h declares `int SqsMusicDataSend(void);` -- needs `int SqsMusicDataSend(T6_Music *m);` (declare T6_Music first) */
-/* DEBT(NAME): music data block sent to the IOP by SqsMusicDataSend */
-typedef struct T6_Music { u8 *head; int pad4[3]; int size; } T6_Music;
 extern char D_00573700[]; /* "Music Data Head Error !! ( Head = %2.2X %2.2X %2.2X %2.2X )\n" */
 extern char D_00573740[]; /* "Music Data Size Error !! ( Size = 0x%8.8X )\n" */
 

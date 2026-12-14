@@ -173,28 +173,22 @@ int func_00136B50(void) {
     return MsGetSaveConfigCreditName() != 0;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
-s32 func_00136B70(Actor *arg0, AtelOpState *unused1, ScriptCtx *arg2)
+s32 func_00136B70(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    s8 *path;
-    s32 value1;
-    s32 value2;
-    s32 value3;
-    void *value4;
+    char *path = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
 
-    path = AtelGetRealVarAdrs(arg0, AtelPopStackInteger(arg0, arg2));
-    if (TkIsDebug() != 0)
-    {
-        value1 = func_2058460(path);
-        if (value1 >= 0)
-        {
-            value2 = func_2058630(value1);
-            value3 = TkMalloc(value2 + 0x40);
-            value4 = func_00124DE0(value3, 0x40);
-            func_20585B8(value1, value4, value2);
-            func_2058698(value1);
-            func_002D7D08((s32) value4, value2);
-            TkFree(value3);
+    if (TkIsDebug()) {
+        int handle = func_2058460(path);
+
+        if (handle >= 0) {
+            int size = func_2058630(handle);
+            void *buffer = TkMalloc(size + 0x40);
+            void *data = func_00124DE0(buffer, 0x40);
+
+            func_20585B8(handle, data, size);
+            func_2058698(handle);
+            func_002D7D08(data, size);
+            TkFree(buffer);
         }
     }
     return 1;

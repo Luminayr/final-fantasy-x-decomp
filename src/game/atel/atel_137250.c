@@ -23,7 +23,7 @@ int func_001372D8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    SndMusicStandby((int)AtelGetRealVarAdrs(a, y), x);
+    SndMusicStandby(AtelGetRealVarAdrs(a, y), x);
     return 1;
 }
 

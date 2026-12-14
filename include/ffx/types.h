@@ -761,6 +761,29 @@ typedef struct AtelSoundTable {
     AtelSoundRecord records[1];
 } AtelSoundTable;
 
+/* File headers consumed by the EE sound transfer routines. */
+typedef struct SqsMusicHeader {
+    u32 magic; /* "BGM " */
+    u32 w04, w08, w0C;
+    s32 size;
+} SqsMusicHeader;
+
+typedef struct SqsSeBlockHeader {
+    char magic[8]; /* "SeBlock " */
+    u32 w08;
+    s32 size;
+} SqsSeBlockHeader;
+
+typedef struct SqsStreamStatus {
+    int playbackIndex;
+    int writeHalf;
+    int blockIndex;
+    int playbackAtWrite;
+    int firstWord;
+    int iopStatus;
+    int missedHalf; /* Also addressed directly at D_0069C8E8. */
+} SqsStreamStatus;
+
 typedef struct AtelSepHeader {
     s32 sizes[8]; /* Top two bits of the first size encode format flags. */
 } AtelSepHeader;

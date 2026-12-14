@@ -50,13 +50,13 @@ int SndSyncWaveTrans(int a)
     return SndSyncTrans(a);
 }
 
-void func_002D7D08(int a, int b)
+void func_002D7D08(void *a, int b)
 {
     SqsSeSeparateDataSend(a, b, 1);
     func_002D5EA8(1);
 }
 
-void SndSepTransNonblock(int a, int b)
+void SndSepTransNonblock(void *a, int b)
 {
     SqsSeSeparateDataSend(a, b, 1);
     D_0078BB70.pend |= 1;
@@ -65,7 +65,7 @@ void SndSepTransNonblock(int a, int b)
 
 void SndSepTransSepOnly(void *a, int b)
 {
-    SqsSeSeparateDataSend((int)a, b, 0);
+    SqsSeSeparateDataSend(a, b, 0);
     D_0078BB70.pend |= 1;
     D_0078BA1C |= D_0078BB70.pend;
 }
@@ -191,9 +191,9 @@ void SndInitWork(void)
     D_0078BB90.w8 = 0;
 }
 
-void SndMusicStandby(int a, int b)
+void SndMusicStandby(SqsMusicHeader *music, int size)
 {
-    D_0078BBA8 = SqsMusicDataSend();
+    D_0078BBA8 = SqsMusicDataSend(music);
 }
 
 int func_002D8110(void)

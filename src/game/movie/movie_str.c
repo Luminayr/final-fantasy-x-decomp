@@ -1203,7 +1203,7 @@ typedef struct {
     s32 w50720;
     s32 w50724[2];
     u8 pad5072C[4];
-    s32 w50730[7];
+    SqsStreamStatus stream;
     u8 pad5074C[12];
     s32 w50758;
     u8 pad5075C[9];
@@ -1223,7 +1223,6 @@ void func_0015A828(int a);
 void func_0015A790(int a, int b, int c, int d, struct S58FE54 *s);
 void SndDataSendSync(int);
 int SqsStraightStreamingDataEnableStatus(void);
-int *func_002531B0(void);
 
 void func_0015E910(void)
 {
@@ -1315,16 +1314,16 @@ void func_0015E910(void)
     }
 
     {
-        int *st = func_002531B0();
+        SqsStreamStatus *st = func_002531B0();
         MovStrAudioCtx *s2 = _movaud_D_0030DDF0;
-        s2->w50730[0] = st[0];
-        s2->w50730[1] = st[1];
-        s2->w50730[2] = st[2];
-        s2->w50730[3] = st[3];
-        s2->w50730[4] = st[4];
-        s2->w50730[5] = st[5];
-        s2->w50730[6] = st[6];
-        if (s2->b50765 != 0 && s2->w50730[6] != 0) {
+        s2->stream.playbackIndex = st->playbackIndex;
+        s2->stream.writeHalf = st->writeHalf;
+        s2->stream.blockIndex = st->blockIndex;
+        s2->stream.playbackAtWrite = st->playbackAtWrite;
+        s2->stream.firstWord = st->firstWord;
+        s2->stream.iopStatus = st->iopStatus;
+        s2->stream.missedHalf = st->missedHalf;
+        if (s2->b50765 != 0 && s2->stream.missedHalf != 0) {
             s2->b50771++;
         }
     }
