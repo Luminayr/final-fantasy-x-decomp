@@ -256,12 +256,12 @@ int func_0014B8B8(void)
     return 0;
 }
 
-u8 *func_0014B8C0(u32 v)
+AtelOperation *func_0014B8C0(u32 v)
 {
-    return D_0058E9A8[v >> 12] + (v & 0xFFF) * 16;
+    return D_0058E9A8[v >> 12] + (v & 0xFFF);
 }
 
-void func_0014B8E8(int i, u8 *p)
+void func_0014B8E8(int i, AtelOperation *p)
 {
     if (p) {
         D_0058E9A8[i] = p;
@@ -270,19 +270,18 @@ void func_0014B8E8(int i, u8 *p)
     }
 }
 
-/* DEBT(CAST): func_0014B8C0 exposes the operation descriptor as a byte pointer. */
-void func_0014B920(u32 opcode, Actor *a, int operand, ScriptCtx *ctx)
+void func_0014B920(u32 opcode, Actor *a, void *operand, ScriptCtx *ctx)
 {
-    float (*floatResult)(Actor *, int, ScriptCtx *);
-    int (*intResult)(Actor *, int, ScriptCtx *);
+    float (*floatResult)(Actor *, void *, ScriptCtx *);
+    int (*intResult)(Actor *, void *, ScriptCtx *);
     int result;
 
-    floatResult = ((U0Ops *)func_0014B8C0(opcode))->floatResult;
+    floatResult = func_0014B8C0(opcode)->floatResult;
     if (floatResult != 0) {
         func_0013CE10(a, ctx, floatResult(a, operand, ctx));
         return;
     }
-    intResult = ((U0Ops *)func_0014B8C0(opcode))->intResult;
+    intResult = func_0014B8C0(opcode)->intResult;
     if (intResult != 0) {
         result = intResult(a, operand, ctx);
     } else {
@@ -291,21 +290,19 @@ void func_0014B920(u32 opcode, Actor *a, int operand, ScriptCtx *ctx)
     AtelPushStackInteger(a, ctx, result);
 }
 
-int func_0014B9E0(u32 id, int a, int b)
+int func_0014B9E0(u32 id, Actor *a, void *state)
 {
-    U0Ops *o = (U0Ops *)func_0014B8C0(id); /* DEBT(CAST) */
+    AtelOperation *o = func_0014B8C0(id);
 
-    if (o->fn4) {
-        return o->fn4(a, b);
+    if (o->poll) {
+        return o->poll(a, state);
     }
     return 5;
 }
 
-/* DEBT(CAST): operation descriptors and Actor share the existing untyped dispatch interface. */
-void func_0014BA30(u32 opcode, void *arg, int b, int c)
+void func_0014BA30(u32 opcode, Actor *actor, void *state, ScriptCtx *ctx)
 {
-    int (*invoke)(void *, int, int);
-    Actor *actor = arg;
+    int (*invoke)(Actor *, void *, ScriptCtx *);
     int flags;
 
     if ((opcode >> 12) == 6) {
@@ -314,9 +311,9 @@ void func_0014BA30(u32 opcode, void *arg, int b, int c)
             actor->flags34.w = flags | 0x200000;
         }
     }
-    invoke = ((U0Ops *)func_0014B8C0(opcode))->invoke;
+    invoke = func_0014B8C0(opcode)->invoke;
     if (invoke != 0) {
-        invoke(arg, b, c);
+        invoke(actor, state, ctx);
     }
 }
 
@@ -345,7 +342,7 @@ typedef struct {
     u8 pad3C[0x4C - 0x3C];
     void *x4C;
     int x50;
-    void *x54;
+    AtelVarResolver volatile resolveVar3;
     u8 pad58[0x1F8 - 0x58];
     void **x1F8;
     void **x1FC;
@@ -519,31 +516,31 @@ void AtelCtrlRemove(int a)
     func_00145148(a);
 }
 
-u8 *func_0014BF70(U0Args *p, int off)
+char *func_0014BF70(Actor *actor, u32 off)
 {
-    return (u8 *)p->wB8 + off; /* DEBT(CAST) */
+    return actor->localVars + off;
 }
 
 int AtelGetLineNumber(void *bin);
 int AtelGetELineNumber(void *bin);
 int AtelGetBgNumber(void *bin);
-void func_00143CD8(int idx, int work_ptr);
+void func_00143CD8(int idx, char *work_ptr);
 int AtelGetMyWorkSize(int idx);
 int MsAtelChrInit(int ctrl_id);
 
-void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr, int arg5, int ctrl_id, void *arg7)
+void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, void *work_ptr, int arg5, int ctrl_id, void *arg7)
 {
     AtelBasicInitInfo info;
     AtelCtrlWorkLocal *ctrl;
     int r_arg3 = arg3;
-    int r_work = work_ptr;
-    register int total_actors __asm__("$20") = 0;
+    char *r_work = work_ptr;
+    register int total_actors __asm__("$20") = 0; /* DEBT(REG): accumulate the actor count in s4 across bin queries */
     int total_lines = 0;
     int total_bgs;
     int total_elines;
-    register int total_ns __asm__("$22") = 0;
-    register int actor_num __asm__("$20");
-    register int ns_num __asm__("$22");
+    register int total_ns __asm__("$22") = 0; /* DEBT(REG): accumulate the namespace count in s6 across bin queries */
+    register int actor_num __asm__("$20"); /* DEBT(REG): reuse s4 for the actor bound during initialization */
+    register int ns_num __asm__("$22"); /* DEBT(REG): reuse s6 for the namespace bound during initialization */
     int i;
     int j;
     void *bin;
@@ -551,7 +548,7 @@ void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr
 
     ctrl = AtelRequireCtrlWork(ctrl_id, 0, arg5, -1);
     *(volatile int *)&ctrl->x34 = 0;
-    *(void *volatile *)&ctrl->x54 = func_0014BF70;
+    ctrl->resolveVar3 = func_0014BF70;
     total_elines = 0;
     total_bgs = 0;
     for (i = 0; i < count; i++) {

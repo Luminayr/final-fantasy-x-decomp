@@ -181,7 +181,7 @@ void *AtelGetRealVarAdrs(Actor *a, int var) {
         break;
     case 3:
         if (D_0058E3D8->resolveVar3 == 0) {
-            res = (char *)a->blob + a->hdr->o2C;
+            res = (char *)a->blob + a->hdr->localsOffset;
             uvar &= 0xF0FFFFFF;
             res += uvar;
         } else {
@@ -353,11 +353,11 @@ float func_0013B2D8(Actor *a) {
 }
 
 int func_0013B2E0(Actor *a, int slot, int v) {
-    OBJR(a)->slot[slot].h4 = v;
+    a->slot[slot].frameLimit = v;
 }
 
 int func_0013B2F8(Actor *a, int slot, int v) {
-    OBJR(a)->slotB[slot].h4 = v;
+    a->slotB[slot].frameLimit = v;
 }
 
 Chr *AtelGetCharHandle(Actor *a) {
@@ -389,19 +389,19 @@ int func_0013B398(Actor *a, int v) {
 }
 
 void func_0013B3F8(Actor *a, int i, float f) {
-    OBJR(a)->slot[i].f38 = f;
+    a->slot[i].f38 = f;
 }
 
 void func_0013B410(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        OBJR(a)->slot[i].f38 = f;
+        a->slot[i].f38 = f;
     }
 }
 
 void func_0013B440(Actor *a, float f) {
-    OBJR(a)->slot[a->slotIdx].f10 = f;
+    a->slot[a->slotIdx].f10 = f;
 }
 
 void func_0013B458(Actor *a, void *data) {
@@ -417,39 +417,39 @@ void func_0013B488(Actor *a, float v) {
 }
 
 void func_0013B4A0(Actor *a, float f) {
-    OBJR(a)->slot[a->slotIdx].f34 = f;
+    a->slot[a->slotIdx].f34 = f;
 }
 
 void func_0013B4B8(Actor *a, float f) {
     int i;
 
     for (i = 8; i >= 0; i--) {
-        OBJR(a)->slot[i].f10 = f;
+        a->slot[i].f10 = f;
     }
 }
 
 float func_0013B4E8(Actor *a, int i, float v) {
-    return OBJR(a)->slot[i].f3C = v;
+    return a->slot[i].f3C = v;
 }
 
 float func_0013B500(Actor *a, int i, float v) {
-    return OBJR(a)->slot[i].f40 = v;
+    return a->slot[i].f40 = v;
 }
 
 float func_0013B518(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f10 = v;
+    return a->slotB[i].f10 = v;
 }
 
 float func_0013B530(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f14 = v;
+    return a->slotB[i].f14 = v;
 }
 
 float func_0013B548(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f18 = v;
+    return a->slotB[i].f18 = v;
 }
 
 float func_0013B560(Actor *a, int i, float v) {
-    return OBJR(a)->slotB[i].f1C = v;
+    return a->slotB[i].f1C = v;
 }
 
 void func_0013B578(Actor *a, float f) {
@@ -649,20 +649,20 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
     D_0058E3D8->flags |= 0x100000;
 }
 
-ObjSlotR *func_0013BCC8(Actor *a) {
-    return &OBJR(a)->slot[a->slotIdx];
+ActorSlot *func_0013BCC8(Actor *a) {
+    return &a->slot[a->slotIdx];
 }
 
 void func_0013BCE0(Actor *a, float x, float y, float z) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ObjSlotR *s = &OBJR(a)->slot[a->slotIdx];
+    ActorSlot *s = &a->slot[a->slotIdx];
 
-    s->f28 = x;
-    s->f2C = y;
-    s->f30 = z;
-    s->f1C = st->x;
-    s->f20 = st->y;
-    s->f24 = st->z;
+    s->target.x = x;
+    s->target.y = y;
+    s->target.z = z;
+    s->start.x = st->x;
+    s->start.y = st->y;
+    s->start.z = st->z;
 }
 
 void func_0013BD60(Actor *a, float x, float z) {
@@ -683,7 +683,7 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
     {
         selected = (s32) actor->slotIdx;
     }
-    source = func_0013C9C8(actor, selected)->slotInfo44;
+    source = func_0013C9C8(actor, selected)->movement;
     if (source->flags & 0x4000)
     {
         func_0013BE58(actor, selected);
@@ -694,13 +694,13 @@ s32 func_0013BD70(Actor *actor, s32 slotIndex)
     for (; (more = i < 9); i++)
     {
         bind = func_0013C9C8(actor, i);
-        if (bind->slotInfo44 == source)
+        if (bind->movement == source)
         {
-            bind->slotInfo44 = destination;
-            destination->f28 = source->f28;
+            bind->movement = destination;
+            destination->target.x = source->target.x;
             destination->flags = 0;
-            destination->f2C = source->f2C;
-            destination->f30 = source->f30;
+            destination->target.y = source->target.y;
+            destination->target.z = source->target.z;
             destination->f38 = (float) source->f38;
             destination->f44 = source->f44;
             destination->f48 = source->f48;
@@ -716,7 +716,7 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
 {
     ActorBind *bind;
     ActorSlotB *destination;
-    BindInfo *source;
+    ActorSlotB *source;
     s32 more;
     s32 i;
     s32 selected;
@@ -728,24 +728,23 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
     }
     i = 0;
     destination = actor->slotB;
-    source = func_0013C9C8(actor, selected)->info;
+    source = func_0013C9C8(actor, selected)->rotation;
     /* DEBT(ORDER): retain the loop condition as the returned completion status. */
     for (; (more = i < 9); i++)
     {
         bind = func_0013C9C8(actor, i);
-        if (bind->info == source)
+        if (bind->rotation == source)
         {
-            /* DEBT(CAST): embedded slot storage is exposed through the shared BindInfo view. */
-            bind->info = (BindInfo *) destination;
-            destination->f20 = source->f20;
+            bind->rotation = destination;
+            destination->target.yaw = source->target.yaw;
             destination->flags = 0;
-            destination->f24 = source->f24;
-            destination->f28 = source->f28;
-            destination->f2C = source->f2C;
-            destination->f30 = source->f30;
-            destination->f34 = source->f34;
-            destination->f0C = (float) source->scale;
-            destination->f08 = (float) source->offset;
+            destination->target.pitch = source->target.pitch;
+            destination->target.roll = source->target.roll;
+            destination->delta.yaw = source->delta.yaw;
+            destination->delta.pitch = source->delta.pitch;
+            destination->delta.roll = source->delta.roll;
+            destination->f0C = source->f0C;
+            destination->f08 = source->f08;
         }
         destination++;
     }
@@ -753,21 +752,21 @@ s32 func_0013BE58(Actor *actor, s32 slotIndex)
 }
 
 void func_0013BF20(Actor *a, int n, int mask, int flags) {
-    ObjSlotR *slot;
+    ActorSlot *slot;
     int i = 0;
 
-    OBJBIND(a, n)->s44 = slot = &OBJR(a)->slot[n];
+    func_0013C9C8(a, n)->movement = slot = &a->slot[n];
     mask |= 1 << n;
     if (flags & 0x20) {
         n = 7;
     }
     if (n >= 0) {
         do {
-            ObjBindR *b = OBJBIND(a, i);
+            ActorBind *b = func_0013C9C8(a, i);
 
             if ((mask >> i) & 1) {
-                if (!(flags & 0x100) || !(b->s44->h2 & 0xFF80)) {
-                    b->s44 = slot;
+                if (!(flags & 0x100) || !(b->movement->flags & 0xFF80)) {
+                    b->movement = slot;
                 }
             }
             i++;
@@ -776,21 +775,21 @@ void func_0013BF20(Actor *a, int n, int mask, int flags) {
 }
 
 void func_0013C000(Actor *a, int n, int mask, int flags) {
-    ObjSlotBR *slot;
+    ActorSlotB *slot;
     int i = 0;
 
-    OBJBIND(a, n)->s48 = slot = &OBJR(a)->slotB[n];
+    func_0013C9C8(a, n)->rotation = slot = &a->slotB[n];
     mask |= 1 << n;
     if (flags & 0x20) {
         n = 7;
     }
     if (n >= 0) {
         do {
-            ObjBindR *b = OBJBIND(a, i);
+            ActorBind *b = func_0013C9C8(a, i);
 
             if ((mask >> i) & 1) {
-                if (!(flags & 0x100) || !(b->s48->h2 & 0xFFE0)) {
-                    b->s48 = slot;
+                if (!(flags & 0x100) || !(b->rotation->flags & 0xFFE0)) {
+                    b->rotation = slot;
                 }
             }
             i++;
@@ -800,31 +799,31 @@ void func_0013C000(Actor *a, int n, int mask, int flags) {
 
 void func_0013C0E0(Actor *a, int p, int q, int h) {
     func_0013C9C8(a, a->slotIdx);
-    OBJR(a)->slot[a->slotIdx].h0 = h;
-    OBJR(a)->slot[a->slotIdx].h2 = q;
-    OBJR(a)->slot[a->slotIdx].h6 = 0;
+    a->slot[a->slotIdx].targetActor = h;
+    a->slot[a->slotIdx].flags = q;
+    a->slot[a->slotIdx].elapsedFrames = 0;
     func_0013BF20(a, a->slotIdx, p, q);
 }
 
 void func_0013C170(Actor *a, int p, int q, int h) {
-    OBJR(a)->slotB[a->slotIdx].h0 = h;
-    OBJR(a)->slotB[a->slotIdx].h2 = q;
-    OBJR(a)->slotB[a->slotIdx].h6 = 0;
+    a->slotB[a->slotIdx].targetActor = h;
+    a->slotB[a->slotIdx].flags = q;
+    a->slotB[a->slotIdx].elapsedFrames = 0;
     func_0013C000(a, a->slotIdx, p, q);
 }
 
 int func_0013C1C0(Actor *a, int mask) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ObjSlotBR *b = OBJBIND(a, a->slotIdx)->s48;
+    ActorSlotB *b = func_0013C9C8(a, a->slotIdx)->rotation;
 
     if (mask & 1) {
-        b->f38 = st->f34;
+        b->saved.yaw = st->f34;
     }
     if (mask & 2) {
-        b->f3C = st->f30;
+        b->saved.pitch = st->f30;
     }
     if (mask & 4) {
-        b->f40 = st->f38;
+        b->saved.roll = st->f38;
     }
 }
 
@@ -1115,9 +1114,9 @@ ActorBind *func_0013C9C8(Actor *a, int slot) {
     if (t < 7) {
         if (t >= 5) {
             slot = slot < 2 ? slot : 1;
-            return (ActorBind *)((char *)a + (slot * 0x4C + 0x12C)); /* DEBT(CAST): bind table inside the actor */
+            return &a->work.compact.bindings[slot];
         }
     }
     slot = slot < 9 ? slot : 8;
-    return (ActorBind *)((char *)a + (slot * 0x4C + 0x12C)); /* DEBT(CAST): bind table inside the actor */
+    return &a->work.bindings[slot];
 }

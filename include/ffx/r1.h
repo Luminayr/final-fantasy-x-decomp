@@ -72,7 +72,7 @@ static inline int Ent24Idx(int i)
 void func_0014D078(Rec14CE48 *r, u8 *p);
 #endif /* FFX_Q2_H */
 
-extern u8 D_0030B9C0[];
+extern AtelOperation D_0030B9C0[];
 
 /* DEBT(CAST)/DEBT(NAME): bit view of the flag word at +0 of the block behind D_0058E3D8 (Sys3D8.flags is a plain u32) */
 typedef union SysFlagsR1 {

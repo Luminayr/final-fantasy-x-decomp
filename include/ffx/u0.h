@@ -6,8 +6,8 @@
 #include "ffx/funcs.h"
 /* ---- worker u0: chunks c_1008D8 .. c_14C478 ---- */
 
-/* DEBT(NAME): word-array view of the records handled by Ch_RomReadChrCB / func_0014BF70 (callers are function tables) */
-typedef struct U0Args { s32 w0; s32 w4; s32 w8; s32 wC; s32 w10; s32 w14; u8 pad18[0xB8 - 0x18]; s32 wB8; } U0Args;
+/* DEBT(NAME): word-array view of the records handled by Ch_RomReadChrCB */
+typedef struct U0Args { s32 w0; s32 w4; s32 w8; s32 wC; s32 w10; s32 w14; } U0Args;
 
 void func_00104F28(int a, int b);
 struct R0Heap;
@@ -59,7 +59,6 @@ extern char D_00569BD8[];
 int TkGetControlerBindAnalogIndex(int a, int b, int c);
 void func_0019CE30(int v);
 extern s32 D_00307F30;
-typedef struct U0Ops { int (*invoke)(void *, int, int); int (*fn4)(int a, int b); float (*floatResult)(Actor *, int, ScriptCtx *); int (*intResult)(Actor *, int, ScriptCtx *); } U0Ops; /* DEBT(NAME): record returned by func_0014B8C0 */
 void func_0014CED0(int a, int b);
 void func_00252768(int a, int b);
 int func_00126DA0(Actor *a, void *op, ScriptCtx *ctx);

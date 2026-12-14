@@ -84,15 +84,15 @@ int func_00128D08(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 float func_00128D40(Actor *a) {
-    return func_0013C9C8(a, a->slotIdx)->info->f38;
+    return func_0013C9C8(a, a->slotIdx)->rotation->saved.yaw;
 }
 
 float func_00128D68(Actor *a) {
-    return func_0013C9C8(a, a->slotIdx)->info->f3C;
+    return func_0013C9C8(a, a->slotIdx)->rotation->saved.pitch;
 }
 
 float func_00128D90(Actor *a) {
-    return func_0013C9C8(a, a->slotIdx)->info->f40;
+    return func_0013C9C8(a, a->slotIdx)->rotation->saved.roll;
 }
 
 int func_00128DB8(Actor *a) {

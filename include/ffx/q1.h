@@ -360,7 +360,48 @@ typedef union Flg210 {
     } b;
 } Flg210; /* DEBT(NAME): flag word at +0x210 of the block behind D_0058E3D8 */
 typedef struct Ent3D8 { int w0; int w4; int w8; u8 pC[2]; u8 bE; u8 bF; } Ent3D8; /* DEBT(NAME): four 16-byte entries at +0x64 of the block behind D_0058E3D8 */
-typedef struct Sys3D8 { s32 flags; u8 pad4[6]; u16 hA; u16 hC; u8 padE[0x14 - 0xE]; u16 h14; u16 h16; u16 h18; u16 h1A; u8 pad1C[0x2C - 0x1C]; char *vars0; char *vars1; char *p34; char *p38; u8 pad3C[8]; void *scriptData44; char *p48; u8 pad4C[0x54 - 0x4C]; char *(*resolveVar3)(Actor *a, u32 offset); u8 pad58[8]; int (*f60)(void); Ent3D8 ent[4]; u8 padA4[0x1E4 - 0xA4]; u8 b1E4; u8 pad1E5; u8 b1E6; u8 pad1E7; u16 h1E8; u8 pad1EA[2]; float f1EC; float f1F0; u8 pad1F4[0x204 - 0x1F4]; int w204; u8 pad208[8]; Flg210 f210; u8 pad214[4]; float cur[4]; float prev[4]; } Sys3D8; /* DEBT(NAME): block at *D_0058E3D8, only the used members */
+typedef struct Sys3D8 {
+    s32 flags;
+    u8 pad4[6];
+    u16 hA;
+    u16 hC;
+    u8 padE[0x14 - 0xE];
+    u16 h14;
+    u16 h16;
+    u16 h18;
+    u16 h1A;
+    u8 pad1C[0x28 - 0x1C];
+    void (*onOpcode)(int id, u32 op);
+    char *vars0;
+    char *vars1;
+    char *p34;
+    char *p38;
+    u8 pad3C[8];
+    void *scriptData44;
+    char *p48;
+    u8 pad4C[0x54 - 0x4C];
+    AtelVarResolver resolveVar3;
+    void (*beforeExec)(Actor *, ActorBind *);
+    void (*afterExec)(Actor *, ActorBind *);
+    int (*f60)(void);
+    Ent3D8 ent[4];
+    u8 padA4[0x1E4 - 0xA4];
+    u8 b1E4;
+    u8 pad1E5;
+    u8 b1E6;
+    u8 pad1E7;
+    u16 h1E8;
+    u8 pad1EA[2];
+    float f1EC;
+    float f1F0;
+    u8 pad1F4[0x204 - 0x1F4];
+    int w204;
+    u8 pad208[8];
+    Flg210 f210;
+    u8 pad214[4];
+    float cur[4];
+    float prev[4];
+} Sys3D8; /* DEBT(NAME): block at *D_0058E3D8, only the used members */
 extern Sys3D8 *D_0058E3D8;
 int func_00172FC8(int a, int b);
 int func_00172F80(int a, int b);
@@ -436,10 +477,6 @@ extern char D_0056A6C0[];
 int AtelGetMapIndex(char *p, int i);
 
 /* DEBT(CAST): accessor view of the object handled by 0x13B068..0x13B330; members the shared Actor leaves as padding */
-typedef struct ObjSlotR { u16 h0; u16 h2; s16 h4; u16 h6; float f08; float fC; float f10; int w14; u8 p18[4]; float f1C; float f20; float f24; float f28; float f2C; float f30; float f34; float f38; float f3C; float f40; float f44; float f48; } ObjSlotR;
-typedef struct ObjSlotBR { u16 h0; u16 h2; s16 h4; u16 h6; float f08; float fC; float f10; float f14; float f18; float f1C; float f20; float f24; float f28; float f2C; float f30; float f34; float f38; float f3C; float f40; } ObjSlotBR;
-typedef struct ObjBindR { u8 p00[0x44]; ObjSlotR *s44; ObjSlotBR *s48; } ObjBindR; /* DEBT(CAST): ActorBind members at 0x44/0x48 */
-#define OBJBIND(a, i) ((ObjBindR *)func_0013C9C8((a), (i)))
 typedef struct NodeQ { struct NodeQ *next; struct NodeQ *prev; } NodeQ; /* DEBT(NAME): doubly linked list node, next at 0 and prev at 4 */
 typedef struct ObjNodeR {
     struct ObjNodeR *next;
@@ -497,8 +534,8 @@ typedef struct ObjR {
     u8 pad2E8[0xF0];
     ObjPoolNode node3D8[16];
     u8 pad558[0x60];
-    ObjSlotR slot[9];
-    ObjSlotBR slotB[9];
+    ActorSlot slot[9];
+    ActorSlotB slotB[9];
     u8 pAC8[0xAF4 - 0xAC8];
     int wAF4[4];
 } ObjR;
@@ -520,7 +557,7 @@ void func_0013B3F8(Actor *a, int i, float f);
 
 
 void func_0013B458(Actor *a, void *data);
-ObjSlotR *func_0013BCC8(Actor *a);
+ActorSlot *func_0013BCC8(Actor *a);
 
 int func_0013AF90(int id);
 float func_0013B7B8(int id);
@@ -597,9 +634,9 @@ int func_0013D0D8(unsigned n);
 void func_0013D5D8(Actor *a, ScriptCtx *ctx, int idx, int v);
 void func_0013D680(Actor *a, ScriptCtx *ctx, int idx);
 void func_0013D688(Actor *a, ScriptCtx *ctx, int idx);
-int func_0013D790(int *p);
-void func_0013D798(int *p, int v);
-void func_0013D7A0(int *p);
+int func_0013D790(ScriptCtx *p);
+void func_0013D798(ScriptCtx *p, int v);
+void func_0013D7A0(ScriptCtx *p);
 float func_0013D818(Actor *a);
 void func_0013D830(int id, float f);
 void func_0013D858(float f);
@@ -610,7 +647,7 @@ void func_0013D960(int a, int *p, float f);
 void func_0013D998(int a, int *p, float f);
 void func_0013D9D0(int a, int *p, float f);
 
-ObjNodeR *func_0013D7A8(Actor *a, u8 *op);
+ObjNodeR *func_0013D7A8(Actor *a, ActorBind *op);
 
 float func_0013D4C8(Actor *a, int idx, int v);
 int func_0013D410(Actor *a, int idx, int v);
@@ -667,7 +704,7 @@ void func_00141FF0(Actor *a, ActorBind *s);
 void func_00142B50(Actor *a, ActorBind *s, int n);
 void func_00142070(Actor *a, ObjNodeR *n);
 
-void func_00142C40(Actor *a, ObjBindR *b, int n);
+void func_00142C40(Actor *a, ActorBind *b, int n);
 
 void func_00143270(int v);
 int func_001432B8(void);
@@ -680,7 +717,7 @@ int func_00143AF8(void);
 void func_00143BD0(int id);
 int AtelGetMyWorkSize(int id);
 void func_00143C60(Actor *a);
-void func_00143CD8(int id, int v);
+void func_00143CD8(int id, char *vars);
 void AtelInitInternalActorWork(int id);
 
 extern int D_0058E3DC;

@@ -15,21 +15,21 @@ void func_00143BD0(int id) {
 }
 
 int AtelGetMyWorkSize(int id) {
-    return (OBJR(AtelGetBasicWork(id))->hdr[4] + 15) / 16 * 16;
+    return (AtelGetBasicWork(id)->hdr->localBytes + 15) / 16 * 16;
 }
 
 void func_00143C60(Actor *a) {
-    int *hdr = OBJR(a)->hdr;
-    u8 *p = 0;
+    ActorHdr *hdr = a->hdr;
+    char *p = 0;
     int n = 0;
 
-    if (hdr[0x2C / 4] != 0) {
-        p = OBJR(a)->p4 + hdr[0x2C / 4];
-        n = hdr[0x10 / 4];
+    if (hdr->localsOffset != 0) {
+        p = (char *)a->blob + hdr->localsOffset;
+        n = hdr->localBytes;
     }
-    if (OBJR(a)->pB8 != 0) {
-        n = hdr[0x10 / 4];
-        p = OBJR(a)->pB8;
+    if (a->localVars != 0) {
+        n = hdr->localBytes;
+        p = a->localVars;
     }
     if (p != 0 && n != 0 && n > 0) {
         do {
@@ -39,10 +39,10 @@ void func_00143C60(Actor *a) {
     }
 }
 
-void func_00143CD8(int id, int v) {
+void func_00143CD8(int id, char *vars) {
     Actor *a = AtelGetBasicWork(id);
 
-    OBJR(a)->pB8 = (u8 *)v;
+    a->localVars = vars;
     func_00143C60(a);
 }
 
@@ -219,7 +219,7 @@ int func_00144080(Actor *a, struct PoolEntQ *v) {
 
     if (type < 7) {
         if (type >= 5) {
-            a->poolEntries = v;
+            a->work.compact.poolEntries = v;
         }
     }
     func_00143E18(a);
@@ -395,13 +395,6 @@ typedef struct {
 } AtelInitView;
 
 typedef struct {
-    u8 pad0[0x3C];
-    u16 h3C;
-    u16 h3E;
-    u16 h40;
-} AtelBindInitView;
-
-typedef struct {
     int flag;
     int id;
     int p2;
@@ -429,7 +422,7 @@ void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
     int j;
     int type;
     ActorState *pos;
-    AtelBindInitView *bind;
+    ActorBind *bind;
     int sig[8];
 
     a->blob = blob;
@@ -445,7 +438,7 @@ void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
     a->wAC.b.b16_19 = p2;
     a->wAC.b.b20_23 = p3;
     a->wB8 = 0;
-    func_0013D7A0(&a->wC4);
+    func_0013D7A0(&((Actor *)a)->stack);
     {
         u8 *h = a->hdr;
         int t;
@@ -459,7 +452,7 @@ void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
         if (t < 7) {
             if (t >= 5) {
                 for (j = 0; j < 2; j++) {
-                    AtelBindInitView *b = (AtelBindInitView *)func_0013C9C8((Actor *)a, j);
+                    ActorBind *b = func_0013C9C8((Actor *)a, j);
                     b->h40 = p2;
                     b->h3E = p3;
                     b->h3C = p4;
@@ -469,13 +462,13 @@ void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
             }
         }
         for (j = 0; j < 9; j++) {
-            bind = (AtelBindInitView *)func_0013C9C8((Actor *)a, j);
+            bind = func_0013C9C8((Actor *)a, j);
             bind->h40 = p2;
             bind->h3E = p3;
             bind->h3C = p4;
             func_00142CC0((Actor *)a, j);
             if (*a->hdr == 1) {
-                func_00142C40((Actor *)a, (ActorBind *)bind, j);
+                func_00142C40((Actor *)a, bind, j);
             }
         }
     after_bind:;
@@ -623,7 +616,7 @@ void AtelInitBasicWork(AtelInitArg *arg, int clearMyWork)
         func_00143C60((Actor *)a);
     }
     {
-        AtelBindInitView *b0 = (AtelBindInitView *)func_0013C9C8((Actor *)a, 0);
+        ActorBind *b0 = func_0013C9C8((Actor *)a, 0);
         sig[0] = 0xFFFF;
         sig[5] = b0->h40;
         sig[6] = b0->h3E;

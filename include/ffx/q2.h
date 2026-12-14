@@ -148,7 +148,7 @@ typedef struct Ent24 {
 } Ent24;
 extern Ent1C IsAtelTextureLoaded[];
 extern Ent24 D_0058F7F8[];
-extern u8 *D_0058E9A8[];
+extern AtelOperation *D_0058E9A8[];
 extern s32 D_0058E3E8;
 extern s32 D_0058E3EC;
 extern char D_0056AE88[];
@@ -317,7 +317,8 @@ int func_0014B740(int a, int b, int c);
 int func_0014B760(int a, int b, int c);
 int func_0014B780(int a, int b, int c, int d);
 int func_0014B8B8(void);
-u8 *func_0014B8C0(u32 v);
+AtelOperation *func_0014B8C0(u32 v);
+void func_0014B8E8(int group, AtelOperation *ops);
 void func_0014BF60(void);
 void func_0014C7F8(u64 *buffer, s32 size, struct OpTim2 *texture);
 void func_0014C828(s32 v);

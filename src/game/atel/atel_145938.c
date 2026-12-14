@@ -37,17 +37,17 @@ extern char D_0056AD48[];
 extern s32 D_0058E994;
 extern void func_00138260(void);
 extern void func_00138AA8(void);
-extern u8 D_003089C8[];
-extern u8 D_00308BC0[];
-extern u8 D_0030B2D8[];
-extern u8 D_0030CB48[];
-extern u8 D_00321318[];
-extern u8 D_0030C258[];
-extern u8 D_0030BDE8[];
-extern u8 D_0030D4B8[];
-extern u8 D_003200A8[];
-extern u8 D_00312F00[];
-extern u8 D_00327058[];
+extern AtelOperation D_003089C8[];
+extern AtelOperation D_00308BC0[];
+extern AtelOperation D_0030B2D8[];
+extern AtelOperation D_0030CB48[];
+extern AtelOperation D_00321318[];
+extern AtelOperation D_0030C258[];
+extern AtelOperation D_0030BDE8[];
+extern AtelOperation D_0030D4B8[];
+extern AtelOperation D_003200A8[];
+extern AtelOperation D_00312F00[];
+extern AtelOperation D_00327058[];
 
 void func_00145950(void)
 {

@@ -28,7 +28,7 @@ ActorState *AtelGetPosWorkAdrs(Actor *a) {
     switch (a->hdr->type) {
     case 5:
     case 6:
-        return &a->st284;
+        return &a->work.compact.position;
     case 4:
         return 0;
     default:

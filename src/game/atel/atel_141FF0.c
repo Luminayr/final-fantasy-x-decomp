@@ -32,7 +32,7 @@ void func_00142070(Actor *a, ObjNodeR *n) {
         s = func_0013C9C8(a, slot);
         a->slotIdx = slot;
         a->h2C = w;
-        func_0013C9C8(a, slot)->b1D = 0;
+        func_0013C9C8(a, slot)->callDepth = 0;
         s->h3E = n->h12;
         s->h3C = n->h10;
         s->h40 = n->h14;
@@ -470,75 +470,75 @@ int AtelGetActorType(int id) {
 
 void func_00142B50(Actor *a, ActorBind *s, int n) {
     ActorState *st = AtelGetPosWorkAdrs(a);
-    ObjSlotR *temp_v0;
-    ObjSlotBR *temp_v1;
+    ActorSlot *temp_v0;
+    ActorSlotB *temp_v1;
 
     if (a->hdr->type == 1) {
-        temp_v0 = &OBJR(a)->slot[n];
-        temp_v1 = &OBJR(a)->slotB[n];
-        ((ObjBindR *)s)->s44 = temp_v0;
-        ((ObjBindR *)s)->s48 = temp_v1;
+        temp_v0 = &a->slot[n];
+        temp_v1 = &a->slotB[n];
+        s->movement = temp_v0;
+        s->rotation = temp_v1;
         temp_v0->f08 = 0.0f;
-        temp_v0->fC = 0.0f;
-        temp_v0->h0 = 0;
-        temp_v1->h0 = 0;
-        temp_v0->h2 = 0;
-        temp_v1->h2 = 0;
-        temp_v0->f1C = st->x;
-        temp_v0->f20 = st->y;
-        temp_v0->f24 = st->z;
-        temp_v0->w14 = 0;
-        temp_v0->f28 = st->x;
-        temp_v0->f2C = st->y;
-        temp_v0->f30 = st->z;
+        temp_v0->f0C = 0.0f;
+        temp_v0->targetActor = 0;
+        temp_v1->targetActor = 0;
+        temp_v0->flags = 0;
+        temp_v1->flags = 0;
+        temp_v0->start.x = st->x;
+        temp_v0->start.y = st->y;
+        temp_v0->start.z = st->z;
+        temp_v0->scriptData = 0;
+        temp_v0->target.x = st->x;
+        temp_v0->target.y = st->y;
+        temp_v0->target.z = st->z;
         temp_v0->f34 = 0.0f;
-        *(float *)temp_v0->p18 = 0.0f;
+        temp_v0->f18 = 0.0f;
         temp_v0->f44 = 0.0f;
         temp_v0->f48 = 0.0f;
-        temp_v1->f20 = 0.0f;
-        temp_v1->f24 = 0.0f;
-        temp_v1->f28 = 0.0f;
-        temp_v1->f2C = 0.0f;
-        temp_v1->f30 = 0.0f;
-        temp_v1->f34 = 0.0f;
+        temp_v1->target.yaw = 0.0f;
+        temp_v1->target.pitch = 0.0f;
+        temp_v1->target.roll = 0.0f;
+        temp_v1->delta.yaw = 0.0f;
+        temp_v1->delta.pitch = 0.0f;
+        temp_v1->delta.roll = 0.0f;
     }
 }
 
-void func_00142C40(Actor *a, ObjBindR *b, s32 n) {
-    ObjSlotR *temp_3;
-    ObjSlotBR *temp_4;
+void func_00142C40(Actor *a, ActorBind *b, s32 n) {
+    ActorSlot *temp_3;
+    ActorSlotB *temp_4;
 
-    temp_3 = &OBJR(a)->slot[n];
+    temp_3 = &a->slot[n];
     temp_3->f10 = 0.0f;
     temp_3->f3C = 3.1415927f;
     temp_3->f40 = 3.1415927f;
-    temp_4 = &OBJR(a)->slotB[n];
+    temp_4 = &a->slotB[n];
     temp_4->f10 = 0.049087387f;
     temp_4->f14 = 0.049087387f;
     temp_4->f18 = 0.049087387f;
-    temp_3->h4 = 0x5A;
-    temp_3->h6 = 0;
+    temp_3->frameLimit = 0x5A;
+    temp_3->elapsedFrames = 0;
     temp_4->f1C = 0.049087387f;
-    temp_4->h4 = 0x5A;
-    temp_4->h6 = 0;
-    b->s44 = temp_3;
+    temp_4->frameLimit = 0x5A;
+    temp_4->elapsedFrames = 0;
+    b->movement = temp_3;
     temp_3->f38 = 1.0f;
-    b->s48 = temp_4;
+    b->rotation = temp_4;
 }
 
 void func_00142CC0(Actor *a, int n)
 {
     ActorBind *slot;
 
-    func_0013C9C8(a, n)->b1D = 0;
+    func_0013C9C8(a, n)->callDepth = 0;
     slot = func_0013C9C8(a, n);
     func_00141FF0(a, slot);
     func_0013CAD0(a, slot, func_0013CA30(a, 0));
-    slot->b1F = 0;
+    slot->waitKind = 0;
     if (a->hdr->type == 1) {
         func_00142B50(a, slot, n);
     }
-    slot->pending = 0;
+    slot->floatReg = 0.0f;
 }
 
 void AtelExecReturn(s32 id, s32 b, s32 c)

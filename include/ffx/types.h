@@ -512,39 +512,39 @@ typedef struct {
  * DEBT(TYPE): the "op" parameter type differs per opcode family, so unknown ones are void *.
  */
 
+/* Movement and rotation use separate slots. Several bindings can share one slot. */
+typedef struct AtelPosition {
+    float x, y, z;
+} AtelPosition;
+
+typedef struct AtelAngles {
+    float yaw, pitch, roll;
+} AtelAngles;
+
 typedef struct ActorSlot {
-    /* 0x00 */ u8 pad0[2];
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 pad4[4];
-    /* 0x08 */ float f08;
-    /* 0x0C */ float f0C;
-    /* 0x10 */ float f10;
-    /* 0x14 */ void *scriptData;
-    /* 0x18 */ float f18;
-    /* 0x1C */ u8 pad1C[0xC];
-    /* 0x28 */ float f28;
-    /* 0x2C */ float f2C;
-    /* 0x30 */ float f30;
-    /* 0x34 */ u8 pad34[4];
-    float f38;
-    u8 pad3C[8];
-    /* 0x44 */ float f44;
-    /* 0x48 */ float f48;
+    u16 targetActor;
+    u16 flags;
+    s16 frameLimit;
+    s16 elapsedFrames;
+    float f08, f0C, f10;
+    void *scriptData;
+    float f18;
+    AtelPosition start;
+    AtelPosition target;
+    float f34, f38, f3C, f40;
+    float f44, f48;
 } ActorSlot; /* size 0x4C */
 
 typedef struct ActorSlotB {
-    u8 pad0[2];
+    u16 targetActor;
     u16 flags;
-    u8 pad4[4];
+    s16 frameLimit;
+    s16 elapsedFrames;
     float f08, f0C;
-    u8 pad10[0x10];
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    u8 pad38[0xC];
+    float f10, f14, f18, f1C;
+    AtelAngles target;
+    AtelAngles delta;
+    AtelAngles saved;
 } ActorSlotB; /* size 0x44 */
 
 /* flag word of an Actor at 0x34 (DEBT(NAME): bit meanings unknown; fields named by bit position).
@@ -597,13 +597,15 @@ typedef union GameFlags {
 
 typedef struct ActorHdr {
     u8 type;
-    u8 pad01[0x13];
+    u8 pad01[0xF];
+    int localBytes;
     int o14;
-    u8 p18[8];
+    int intConstantsOffset;
+    int floatConstantsOffset;
     int o20;
     int o24;
     int o28;
-    int o2C;
+    int localsOffset;
     int o30;
 } ActorHdr;
 
@@ -636,6 +638,45 @@ typedef struct ActorState {
     float f4C;
 } ActorState;
 
+/* Atel operand stack. Values and type tags use the same stack index. */
+typedef struct ScriptCtx {
+    int argc;
+    int v[20];
+    u8 tag[20];
+} ScriptCtx;
+
+typedef struct ActorBind {
+    /* Four entries are reserved. Opcode 0x33 rejects a call at depth 3. */
+    u32 returnOffsets[4];
+    u16 callActors[4];
+    char *pc;
+    u8 b1C;
+    s8 callDepth;
+    u8 externalState;
+    u8 waitKind;
+    int intRegs[2];
+    float floatReg;
+    u16 waitArgs[8];
+    u16 h3C;
+    u16 h3E;
+    u16 h40;
+    u8 pad42[2];
+    ActorSlot *movement;
+    ActorSlotB *rotation;
+} ActorBind;
+
+/* Types 5 and 6 have two bindings and reuse the rest of the work area. */
+typedef union ActorWork {
+    ActorBind bindings[9];
+    struct {
+        ActorBind bindings[2];
+        u8 pad1C4[0x284 - 0x1C4];
+        ActorState position;
+        u8 pad2D4[0x2E4 - 0x2D4];
+        struct PoolEntQ *poolEntries;
+    } compact;
+} ActorWork;
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
@@ -652,9 +693,12 @@ typedef struct Actor {
     /* 0x03C */ int w3C;
     /* 0x040 */ int w40;
     /* 0x044 */ int w44;
-    /* 0x048 */ u8 pad48[0x90 - 0x48];
+    /* 0x048 */ int intRegs[4];
+    /* 0x058 */ float floatRegs[10];
+    /* 0x080 */ u8 pad80[0x10];
     /* 0x090 */ struct ObjNodeR *node90; /* DEBT(NAME): list passed to func_001426F0/00142218. */
-    /* 0x094 */ u8 pad94[8];
+    /* 0x094 */ float f94;
+    /* 0x098 */ float frameAccumulator;
     /* 0x09C */ Chr *ptr9C;
     /* 0x0A0 */ s32 wA0; /* hide-event state saved by AtelEventRemoveForBattle */
     /* 0x0A4 */ s32 wA4; /* DEBT(NAME): argument passed to func_00102288. */
@@ -663,18 +707,18 @@ typedef struct Actor {
     /* 0x0AB */ u8 flagsAB;
     /* 0x0AC */ u8 padAC[3];
     /* 0x0AF */ u8 bAF;
-    /* 0x0B0 */ u8 padB0[0xBC - 0xB0];
+    /* 0x0B0 */ u8 padB0[8];
+    /* 0x0B8 */ char *localVars;
     /* 0x0BC */ u32 wBC;
     /* 0x0C0 */ u8 idC0; /* DEBT(NAME): name guessed; func_00144158 returns &idC0 and callers pass it to MsGetChr */
-    /* 0x0C1 */ u8 padC1[0x284 - 0xC1];
-    /* 0x284 */ ActorState st284; /* position work of type 5/6 actors (AtelGetPosWorkAdrs) */
-    /* 0x2D4 */ u8 pad2D4[0x2E4 - 0x2D4];
-    /* 0x2E4 */ struct PoolEntQ *poolEntries;
-    /* 0x2E8 */ u8 pad2E8[0x558 - 0x2E8];
+    /* 0x0C1 */ u8 padC1[3];
+    /* 0x0C4 */ ScriptCtx stack;
+    /* 0x12C */ ActorWork work;
+    /* 0x3D8 */ u8 pad3D8[0x558 - 0x3D8];
     /* 0x558 */ ActorState st558; /* position work of the other actor types */
     /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
-    /* 0x5B8 */ ActorSlot slot[9]; /* DEBT(TYPE): length 9 inferred from next array at 0x864 */
-    /* 0x864 */ ActorSlotB slotB[9]; /* DEBT(TYPE): length 9 guessed from the gap up to 0xAC8 */
+    /* 0x5B8 */ ActorSlot slot[9];
+    /* 0x864 */ ActorSlotB slotB[9];
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
@@ -689,37 +733,15 @@ typedef struct Actor {
     /* 0xB18 */ struct ActorFp { u16 id; u16 h2; float x, y, z; } fp[4]; /* particles bound by AtelBindFp; id bit 15 = position set */
 } Actor;
 
-typedef struct BindInfo {
-    u8 pad0[2];
-    u16 flags;
-    u8 pad4[4];
-    float offset; /* DEBT(NAME): interpretation inferred from func_001279E0. */
-    float scale;
-    u8 pad10[0x10];
-    float f20, f24, f28, f2C, f30, f34;
-    float f38;
-    float f3C;
-    float f40;
-} BindInfo;
+typedef char *(*AtelVarResolver)(Actor *actor, u32 offset);
 
-typedef struct ActorBind {
-    u8 p00[0x10];
-    u16 h10[4];
-    char *p18;
-    u8 b1C;
-    s8 b1D;
-    u8 b1E;
-    u8 b1F;
-    u8 pad20[8];
-    int pending;
-    u8 pad2C[0x10];
-    u16 h3C;
-    u16 h3E;
-    u16 h40;
-    u8 pad42[2];
-    ActorSlot *slotInfo44;
-    BindInfo *info;
-} ActorBind;
+/* Each opcode group is indexed by the low twelve bits of the operation ID. */
+typedef struct AtelOperation {
+    int (*invoke)(Actor *, void *, ScriptCtx *);
+    int (*poll)(Actor *, void *);
+    float (*floatResult)(Actor *, void *, ScriptCtx *);
+    int (*intResult)(Actor *, void *, ScriptCtx *);
+} AtelOperation;
 
 /* effect/particle record returned by AtelGetMesWinWork (DEBT(NAME): guess, member names too) */
 typedef struct Effect {
@@ -829,13 +851,6 @@ typedef union AtelVarRef {
     char *text;
     char **strings;
 } AtelVarRef;
-
-/* Atel operand stack. Values and type tags use the same stack index. */
-typedef struct ScriptCtx {
-    int argc;
-    int v[20];
-    u8 tag[20];
-} ScriptCtx;
 
 typedef struct T6_LtPt { s16 x; s16 y; s16 z; } T6_LtPt;
 

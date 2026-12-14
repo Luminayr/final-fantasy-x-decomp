@@ -7,7 +7,7 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
-struct ObjSlotR *func_0013BCC8(Actor *a);
+struct ActorSlot *func_0013BCC8(Actor *a);
 
 void func_00127970(Actor *a, void *op, ScriptCtx *ctx) {
     ActorSlot *s = &a->slot[a->slotIdx];
@@ -20,16 +20,16 @@ void func_00127970(Actor *a, void *op, ScriptCtx *ctx) {
 
 float func_001279E0(Actor *a, int unused, ScriptCtx *ctx)
 {
-    BindInfo *info = func_0013C9C8(a, a->slotIdx)->info;
+    ActorSlotB *info = func_0013C9C8(a, a->slotIdx)->rotation;
     float scale = AtelPopStackFloat(a, ctx);
     float offset = AtelPopStackFloat(a, ctx);
 
     if (scale > 0.0f) {
-        info->scale = scale;
+        info->f0C = scale;
     } else {
-        info->scale = 1.0f;
+        info->f0C = 1.0f;
     }
-    info->offset = offset;
+    info->f08 = offset;
     return offset;
 }
 
@@ -60,35 +60,19 @@ float func_00127B38(Actor *a, void *op, ScriptCtx *ctx) {
     return s->f18 = AtelPopStackFloat(a, ctx);
 }
 
-typedef struct MoveWork {
-    u8 pad0[8];
-    float f08;
-    float f0C;
-    u8 pad10[8];
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    u8 pad28[4];
-    float f2C;
-    u8 pad30[4];
-    float f34;
-    float f38;
-} MoveWork;
-
 int func_00127B78(Actor *a, void *op, ScriptCtx *ctx) {
     int p3 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int p1 = AtelPopStackInteger(a, ctx);
-    MoveWork *w = (MoveWork *)func_0013BCC8(a);
+    ActorSlot *w = func_0013BCC8(a);
 
     AtelSetMoveHokanMode(a, 0);
     switch (p2 & (int)0xFFFF007F) {
     case 7: {
         ActorState *st = AtelGetPosWorkAdrs(a);
-        w->f1C = st->x;
-        w->f20 = st->y;
-        w->f24 = st->z;
+        w->start.x = st->x;
+        w->start.y = st->y;
+        w->start.z = st->z;
         w->f18 = 0.0f;
         w->f08 = 0.0f;
         break;
@@ -100,7 +84,7 @@ int func_00127B78(Actor *a, void *op, ScriptCtx *ctx) {
     case 9: {
         float dy, h, t;
         AtelGetPosWorkAdrs(a);
-        dy = w->f2C - w->f20;
+        dy = w->target.y - w->start.y;
         if (dy > 0.0f) {
             h = -w->f18;
         } else {
@@ -133,28 +117,28 @@ int func_00127D40(Actor *a, void *op, ScriptCtx *ctx) {
     int p3 = AtelPopStackInteger(a, ctx);
     int p2 = AtelPopStackInteger(a, ctx);
     int p1 = AtelPopStackInteger(a, ctx);
-    BindInfo *info = func_0013C9C8(a, a->slotIdx)->info;
+    ActorSlotB *info = func_0013C9C8(a, a->slotIdx)->rotation;
 
     AtelSetMoveHokanMode(a, 0);
     switch (p2 & (int)0xFFFF001F) {
     case 2: {
-        int v = (int)info->f2C;
+        int v = (int)info->delta.yaw;
         if ((p2 & 0x800) && (float)v > 0.0f) {
             v = (int)((float)v - 6.2831854820251465f);
         }
         if ((p2 & 0x400) && (float)v < 0.0f) {
             v = (int)((float)v + 6.2831854820251465f);
         }
-        info->offset = 0.0f;
-        info->scale = __builtin_fabsf((*(float *)&info->pad10[0] * 0.8333333134651184f) / (float)v);
+        info->f08 = 0.0f;
+        info->f0C = __builtin_fabsf((info->f10 * 0.8333333134651184f) / (float)v);
         break;
     }
     case 3:
     case 4:
         break;
     default:
-        if (info->scale != 0.0f) {
-            info->scale = 1.0f / info->scale;
+        if (info->f0C != 0.0f) {
+            info->f0C = 1.0f / info->f0C;
         }
         break;
     }
@@ -167,7 +151,7 @@ int func_00127F08(Actor *a) {
 }
 
 int func_00127F30(Actor *a) {
-    return (func_0013C9C8(a, a->slotIdx)->info->flags & 0x1F) ? 0 : 5;
+    return (func_0013C9C8(a, a->slotIdx)->rotation->flags & 0x1F) ? 0 : 5;
 }
 
 float func_00127F60(Actor *a, void *op, ScriptCtx *ctx) {
@@ -227,7 +211,7 @@ float func_001281B8(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorSlot *s = &a->slot[a->slotIdx];
 
-    return func_002D4520(st->x, st->z, s->f28, s->f30);
+    return func_002D4520(st->x, st->z, s->target.x, s->target.z);
 }
 
 float func_00128208(Actor *a, void *op, ScriptCtx *ctx) {
@@ -245,7 +229,7 @@ float func_00128288(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorSlot *s = &a->slot[a->slotIdx];
 
-    func_002D45C0(&outA, &outB, st->x, st->y, st->z, s->f28, s->f2C, s->f30);
+    func_002D45C0(&outA, &outB, st->x, st->y, st->z, s->target.x, s->target.y, s->target.z);
     return outB;
 }
 
@@ -289,8 +273,8 @@ float func_001284B8(Actor *a, void *op, ScriptCtx *ctx) {
     float v = func_002D4338(AtelPopStackFloat(a, ctx));
     ActorSlotB *s = &a->slotB[a->slotIdx];
 
-    s->f20 = v;
-    s->f2C = func_002D4338(st->f34 - v);
+    s->target.yaw = v;
+    s->delta.yaw = func_002D4338(st->f34 - v);
     return v;
 }
 
@@ -299,8 +283,8 @@ float func_00128540(Actor *a, void *op, ScriptCtx *ctx) {
     float v = func_002D4338(AtelPopStackFloat(a, ctx));
     ActorSlotB *s = &a->slotB[a->slotIdx];
 
-    s->f24 = v;
-    s->f30 = func_002D4338(st->f30 - v);
+    s->target.pitch = v;
+    s->delta.pitch = func_002D4338(st->f30 - v);
     return v;
 }
 
@@ -309,8 +293,8 @@ float func_001285C8(Actor *a, void *op, ScriptCtx *ctx) {
     float v = func_002D4338(AtelPopStackFloat(a, ctx));
     ActorSlotB *s = &a->slotB[a->slotIdx];
 
-    s->f28 = v;
-    s->f34 = func_002D4338(st->f38 - v);
+    s->target.roll = v;
+    s->delta.roll = func_002D4338(st->f38 - v);
     return v;
 }
 
