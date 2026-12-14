@@ -291,9 +291,7 @@ void func_0026A770(u16 id);
 /* debug dumps of c_18EF98 (printf stub func_0018F5E8) */
 typedef struct RsdPoly { s32 type; s32 v[4]; u8 pad14[0x10]; s32 w24; u8 pad28[0x38]; } RsdPoly; /* 0x60 bytes */
 typedef struct Rsd { s32 nvert; float (*vert)[4]; s32 nnorm; float (*norm)[4]; s32 npoly; RsdPoly *poly; } Rsd;
-typedef struct OmdPrimH { s8 flag; s8 ptype; s16 pc; u8 tno; u8 timposx; u8 res[2]; u32 tex0[2]; } OmdPrimH; /* header of a variable-size primitive record */
-typedef struct OmdH { s32 flag; s32 pa, va, na; s16 pc, vc, nc; u8 alpha, alphafix; s16 res[2]; s32 vna; OmdPrimH prim[1]; } OmdH;
-typedef struct OmdPrimSize { u8 size[8]; } OmdPrimSize;   /* per-ptype word count of a primitive */
+typedef struct OmdPrimSize { u8 size[8]; } OmdPrimSize;   /* byte stride for each primitive type */
 typedef struct OmdPrimName { char *name[8]; } OmdPrimName; /* "OMD_G3", "OMD_G3L", ... */
 extern OmdPrimSize D_0056D490;
 extern OmdPrimName D_0056D4E8;

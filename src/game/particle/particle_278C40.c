@@ -347,7 +347,7 @@ typedef struct TextureMotionWork {
 
 void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
 {
-    T6_LtShape *shape;
+    OmdH *shape;
     W3ImgPair *h;
 
     shape = D_006A3924->res[s->id].shape;
@@ -364,7 +364,7 @@ void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
     if (s->animate != 0) {
         h = func_0019CFE0(s->animId);
         if (h != 0) {
-            func_0019D030(h, T6_GetShapeTexture(shape)->tex0);
+            func_0019D030(h, omdTextureGroup(shape)->texture.tex0.reg);
             d->frameCount = d->animFrame = func_0019D010(h);
         }
     }
@@ -399,7 +399,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     float mat3[16] __attribute__((aligned(16)));
     float mat4[16] __attribute__((aligned(16)));
     TextureMotionWork *w;
-    T6_LtShape *mdl;
+    OmdH *mdl;
 
     w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
     if (k->id == 0xFFFF) {
@@ -463,10 +463,10 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     } else if (k->mode & 1) {
         draw.flags = 0x80;
     }
-    if (!(mdl->flags & 1)) {
+    if (!(mdl->flag & 1)) {
         draw.flags |= 8;
     }
-    if (!(mdl->flags & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
     if (k->flag200 != 0) {
@@ -484,7 +484,7 @@ void func_00279770(ScriptWork *base, TextureMotionKey *k, T6_PrEnt *ctx)
     }
     draw.x04 = D_00303550;
     if ((u8)k->drawId == 0xFF) {
-        draw.drawId = mdl->drawId;
+        draw.drawId = omdDrawId(mdl);
     } else {
         draw.drawId = k->drawId;
     }
@@ -544,7 +544,7 @@ void func_00279C10(ScriptWork *base, EvPointSpawn *ev, T6_LtPt *pt)
 
 static inline float rand_01(void) {
     float a;
-    register int t __asm__("$8");
+    register int t __asm__("$8"); /* DEBT(REG): feed the VU random seed through t0. */
 
     MIPS_ADDI0(t, -1);
     VU0_QMTC2_NI(2, t);
@@ -589,7 +589,7 @@ void func_00279D28(ScriptWork *base, EvPointSpawn *ev, T6_PrEnt *ctx)
             break;
         case 1:
             while (i-- != 0) {
-                register float r __asm__("$f1") = rand_01();
+                register float r __asm__("$f1") = rand_01(); /* DEBT(REG): leave f0 for converting the group size. */
                 pt = pts[grp->idx[(int)(r * (float)grp->n)]];
                 func_00279C10(base, ev, &pt);
             }

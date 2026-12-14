@@ -10,58 +10,44 @@
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 
-void func_002DCFD8(Vec4 *dst, Vec4 *src, float k); /* DEBT(NAME): DivVectorXYZ (vdiv reciprocal, xyz only) */
+void func_002DCFD8(void *dst, const void *src, float divisor);
 
-/* DEBT(NAME): local views of include/ffx/t2.h's OmdH / OmdPrimH (t2.h conflicts with this unit's headers) */
-typedef struct OfsPtOmdH { s32 flag; s32 pa, va, na; s16 pc; } OfsPtOmdH;
-typedef struct OfsPtPrimH { s8 flag; s8 ptype; s16 pc; u8 pad4[0xC]; } OfsPtPrimH;
-
-/* DEBT(NAME): OMD primitive records after an OmdPrimH; colour words, then u16 vertex indices */
-typedef struct OmdG3 { u32 col[3]; u16 v[3]; u16 pad; } OmdG3;              /* 0x14 */
-typedef struct OmdGT3 { u32 col[3]; u16 v[3]; u16 pad; u32 uv[3]; } OmdGT3; /* 0x20 */
-typedef struct OmdG4 { u32 col[4]; u16 v[4]; } OmdG4;                       /* 0x18 */
-typedef struct OmdGT4 { u32 col[4]; u16 v[4]; u32 uv[4]; } OmdGT4;          /* 0x28 */
-typedef struct OmdVtx { s16 x, y, z; } OmdVtx;
-
-/* DEBT(NAME): key and work views of pppKeOfsPt */
 typedef struct KeOfsPtKey {
-    int owner;                  /* 0x00 */
+    int frameTime;
     u8 pad4[0xC];
-    float ofs[3];               /* 0x10 */
+    float translationDelta[3];
     u8 pad1C[4];
-    float f20[3];               /* 0x20 */
-    u32 id;                     /* 0x2C */
+    float pivotOffset[3];
+    u32 model;
 } KeOfsPtKey;
 
 typedef struct KeOfsPtWork {
-    float ofs[3];               /* 0x00 */
-    float padC;
-    Vec4 center;                /* 0x10 */
-    float f20[3];               /* 0x20 */
-    float f2C;                  /* 0x2C: zeroed by the constructor; not read here */
+    Vec4 translation;
+    Vec4 center;
+    Vec4 pivotOffset;
 } KeOfsPtWork;
 
-/* DEBT(NAME): mean face centre of an OMD model; one caller */
-static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
+/* Mean of the face centers. Each face has the same weight. */
+static inline void KeOfsPtCenter(Vec4 *out, OmdH *h)
 {
     Vec4 sum;
     Vec4 c;
-    OfsPtPrimH *g;
-    OfsPtPrimH *next;
-    OmdVtx *vb;
+    OmdPrimH *g;
+    OmdPrimH *next;
+    T6_LtPt *vb;
     int left;
     int i;
 
     c.w = 0.0f;
     sum.x = sum.y = sum.z = sum.w = 0.0f;
-    g = (OfsPtPrimH *)((u8 *)h + h->pa);
-    vb = (OmdVtx *)((u8 *)h + h->va);
+    g = omdPrimitives(h);
+    vb = omdVertices(h);
     left = h->pc;
     if (left > 0) {
         do {
             next = g + 1;
             switch (g->ptype) {
-            case 0: {
+            case OMD_G3: {
                 OmdG3 *p = (OmdG3 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -77,10 +63,10 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 3.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
-            case 2: {
+            case OMD_GT3: {
                 OmdGT3 *p = (OmdGT3 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -96,10 +82,10 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 3.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
-            case 4: {
+            case OMD_G4: {
                 OmdG4 *p = (OmdG4 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -118,10 +104,10 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 4.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
-            case 6: {
+            case OMD_GT4: {
                 OmdGT4 *p = (OmdGT4 *)(g + 1);
 
                 for (i = 0; i < g->pc; i++, p++) {
@@ -140,7 +126,7 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
                     func_002DCFD8(&c, &c, 4.0f);
                     func_002DD020(&sum, &sum, &c);
                 }
-                next = (OfsPtPrimH *)p;
+                next = (OmdPrimH *)p;
                 break;
             }
             default:
@@ -160,119 +146,117 @@ static inline void KeOfsPtCenter(Vec4 *out, OfsPtOmdH *h)
 void pppKeOfsPt(ScriptWork *base, KeOfsPtKey *key, T6_PrEnt *ctx)
 {
     KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
-    OfsPtOmdH *h;
+    OmdH *h;
 
     if (D_006A3BC4 != 0) {
         return;
     }
-    if (base->frameTime != key->owner) {
+    if (base->frameTime != key->frameTime) {
         return;
     }
     if (base->frameTime == 0) {
-        if (key->id == 0xFFFF) {
+        if (key->model == 0xFFFF) {
             return;
         }
-        h = (OfsPtOmdH *)D_006A3924->res[key->id].shape; /* DEBT(CAST): the shape is an OMD model */
+        h = D_006A3924->res[key->model].shape;
         KeOfsPtCenter(&w->center, h);
     }
-    w->ofs[0] += key->ofs[0];
-    w->ofs[1] += key->ofs[1];
-    w->ofs[2] += key->ofs[2];
-    w->f20[0] = key->f20[0];
-    w->f20[1] = key->f20[1];
-    w->f20[2] = key->f20[2];
+    w->translation.x += key->translationDelta[0];
+    w->translation.y += key->translationDelta[1];
+    w->translation.z += key->translationDelta[2];
+    w->pivotOffset.x = key->pivotOffset[0];
+    w->pivotOffset.y = key->pivotOffset[1];
+    w->pivotOffset.z = key->pivotOffset[2];
 }
 
 void func_002918F0(char *base, T6_PrEnt *ctx) {
-    Wkf0f4f8f2C *w = SLOT_WORK(Wkf0f4f8f2C, base, ctx, 0);
+    KeOfsPtWork *w = SLOT_WORK(KeOfsPtWork, base, ctx, 0);
 
-    w->f2C = w->f0 = w->f4 = w->f8 = 0.0f;
+    w->pivotOffset.w = w->translation.x = w->translation.y = w->translation.z = 0.0f;
 }
 
 void func_00291918(void) {
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void pppKeOfsMatXYZ(u8 *s1, void *arg1, u8 *arg2) {
-    float sp0[4];
-    float sp10[4];
-    register u8 *s0 __asm__("$16");
-    register u8 *s2 __asm__("$18");
-    u8 *s3;
-    s32 *v0_p;
-    u8 *v0;
-    void *a0;
-    register u8 *a1 __asm__("$5");
-    u8 *a2;
-    float f20;
-    float f0;
-    register float f1 __asm__("$f1");
+/* Rotate and scale around the model center plus the scripted pivot offset. */
+void pppKeOfsMatXYZ(ScriptWork *base, void *event, T6_PrEnt *ctx)
+{
+    Vec4 pivot;
+    Vec4 transformed;
+    Vec4 *matrix = base->m10;
+    s32 *slots = ctx->slot;
+    s32 scaleOffset = slots[2];
+    register s32 workOffset __asm__("$18") = slots[0]; /* DEBT(REG): start the pivot offset in s2. */
+    s32 angleOffset = slots[1];
+    Vec4 *scale;
+    register KeOfsPtWork *work __asm__("$18"); /* DEBT(REG): reuse s2 for the resolved pivot. */
+    Vec4 *row;
+    float zero;
+    float one;
+    Vec4 *offset;
+    Vec4 *sum;
+    Vec4 *center;
+    register float scaleZ __asm__("$f1"); /* DEBT(REG): z scale crosses into the VU through f1. */
 
-    s3 = s1 + 0x10;
-    v0_p = *(s32 **)(arg2 + 0xC);
-    s0 = (u8 *)v0_p[2];
-    s2 = (u8 *)v0_p[0];
-    a1 = (u8 *)v0_p[1];
-    s0 += 0xA0;
-    s2 += 0xA0;
-    __asm__("" : "+r"(s0), "+r"(s2), "+r"(a1));
-    s0 = s1 + (s32)s0;
-    a1 += 0xA0;
-    __asm__("" : "+r"(s0), "+r"(a1) : "r"(s2));
-    s2 = s1 + (s32)s2;
-    __asm__("" : "+r"(s2), "+r"(a1));
-    a1 = s1 + (s32)a1;
-    pppGetRotMatrixXYZ((void *)s3, (void *)a1);
-
-    VU0_QMTC2_NI(9, *(float *)(s0 + 0));
-    VU0_LQC2(10, 0, s3);
+    scaleOffset += sizeof(ScriptWork);
+    workOffset += sizeof(ScriptWork);
+    /* DEBT(ORDER): compute both work offsets before adding the object base. */
+    __asm__("" : "+r"(scaleOffset), "+r"(workOffset), "+r"(angleOffset));
+    scale = (Vec4 *)((char *)base + scaleOffset);
+    angleOffset += sizeof(ScriptWork);
+    /* DEBT(ORDER): form the rotation address in the delay slot of the call. */
+    __asm__("" : "+r"(scale), "+r"(angleOffset) : "r"(workOffset));
+    work = (KeOfsPtWork *)((char *)base + workOffset);
+    __asm__("" : "+r"(work), "+r"(angleOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
+    pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));
+    VU0_QMTC2_NI(9, scale->x);
+    VU0_LQC2(10, 0, matrix);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, s3);
+    VU0_SQC2(10, 0, matrix);
 
-    v0 = s1 + 0x20;
-    VU0_QMTC2_NI(9, *(float *)(s0 + 4));
-    VU0_LQC2(10, 0, v0);
+    row = &matrix[1];
+    VU0_QMTC2_NI(9, scale->y);
+    VU0_LQC2(10, 0, row);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, v0);
+    VU0_SQC2(10, 0, row);
 
-    f1 = *(float *)(s0 + 8);
-    v0 = s1 + 0x30;
-    VU0_QMTC2_NI(9, f1);
-    VU0_LQC2(10, 0, v0);
+    scaleZ = scale->z;
+    row = &matrix[2];
+    VU0_QMTC2_NI(9, scaleZ);
+    VU0_LQC2(10, 0, row);
     VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, v0);
+    VU0_SQC2(10, 0, row);
 
-    f20 = 1.0f;
-    a1 = s2 + 0x10;
-    f0 = 0.0f;
-    a2 = s2 + 0x20;
-    *(float *)(s1 + 0x4C) = f20;
-    __asm__ volatile("" : "+r"(a2) : : "memory");
-    a0 = sp0;
-    __asm__("" : "+r"(a0), "+f"(f0));
-    *(float *)(s1 + 0x40) = f0;
-    *(float *)(s1 + 0x48) = f0;
-    __asm__ volatile("" : "+f"(f0) : "r"(a0), "r"(a1), "r"(a2) : "memory");
-    *(float *)(s1 + 0x44) = f0;
-    func_002DD020((void *)a0, (void *)a1, (void *)a2);
-    func_002DCE08(sp10, s3, sp0);
-    *(float *)(s1 + 0x40) = (sp0[0] + *(float *)(s2 + 0)) - sp10[0];
-    *(float *)(s1 + 0x44) = (sp0[1] + *(float *)(s2 + 4)) - sp10[1];
-    *(float *)(s1 + 0x48) = (sp0[2] + *(float *)(s2 + 8)) - sp10[2];
-    *(float *)(s1 + 0x4C) = f20;
+    one = 1.0f;
+    center = &work->center;
+    zero = 0.0f;
+    offset = &work->pivotOffset;
+    base->position.w = one;
+    __asm__ volatile("" : "+r"(offset) : : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
+    sum = &pivot;
+    __asm__("" : "+r"(sum), "+f"(zero)); /* DEBT(ORDER): prepare the output before the translation stores. */
+    base->position.x = zero;
+    base->position.z = zero;
+    __asm__ volatile("" : "+f"(zero) : "r"(sum), "r"(center), "r"(offset) : "memory"); /* DEBT(ORDER): store y in the vector add delay slot. */
+    base->position.y = zero;
+    func_002DD020(sum, center, offset);
+    func_002DCE08(&transformed, matrix, &pivot);
+    base->position.x = (pivot.x + work->translation.x) - transformed.x;
+    base->position.y = (pivot.y + work->translation.y) - transformed.y;
+    base->position.z = (pivot.z + work->translation.z) - transformed.z;
+    base->position.w = one;
 }
 
 void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 {
-    s32 *slots = ctx->slot;
     ScriptAxisWork *work = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
     float velocity;
 
     if (D_006A3BC4 == 0) {
         if (event->owner == base->frameTime) {
             work->axis.acceleration += event->delta[0][0];
-            work->velocitySource = (char *)base + (slots[1] + 0xA0);
-            work->positionSource = (char *)base + (slots[2] + 0xA0);
+            work->velocitySource = SLOT_WORK(void, base, ctx, 1);
+            work->positionSource = SLOT_WORK(void, base, ctx, 2);
             work->axis.velocity += event->delta[0][1];
             work->axis.position += event->delta[0][2];
         }
@@ -283,9 +267,9 @@ void func_00291A70(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 }
 
 void func_00291B18(char *base, T6_PrEnt *ctx) {
-    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
+    ScriptAxisWork *w = SLOT_WORK(ScriptAxisWork, base, ctx, 0);
 
-    w->f0 = w->f4 = w->f8 = 0.0f;
+    w->axis.acceleration = w->axis.velocity = w->axis.position = 0.0f;
 }
 
 void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
@@ -314,9 +298,10 @@ void func_00291B40(ScriptWork *base, ScriptAxisEvent *event, T6_PrEnt *ctx)
 
 void func_00291C10(char *base, T6_PrEnt *ctx)
 {
-    Wkf0f4f8fCf10f14 *w = SLOT_WORK(Wkf0f4f8fCf10f14, base, ctx, 0);
+    ScriptAxisPair *w = SLOT_WORK(ScriptAxisPair, base, ctx, 0);
 
-    w->fC = w->f10 = w->f14 = w->f0 = w->f4 = w->f8 = 0.0f;
+    w->axis[1].acceleration = w->axis[1].velocity = w->axis[1].position =
+        w->axis[0].acceleration = w->axis[0].velocity = w->axis[0].position = 0.0f;
 }
 
 typedef struct PointLightWork {
@@ -360,7 +345,7 @@ void name(Vec4 *pos, Vec4 *color, ScriptWorkRef *ref) \
     s16 *channels; \
  \
     if (ref->classIndex != 0xFFFFFFFF) { \
-        w = (PointLightWork *)(ppvMng->classes[ref->classIndex].first->data + ref->offset); \
+        w = scriptWorkRef(ref); \
         channels = w->color; \
         pos->x = w->pos->x; \
         pos->y = w->pos->y; \
@@ -401,7 +386,7 @@ extern Vec4 D_006A3B70[4];
 void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
-    T6_LtShape *mdl;
+    OmdH *mdl;
     u32 idx;
 
     if (param->model == 0xFFFF) {
@@ -415,15 +400,15 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
         T6_LtRes *res = &D_006A3924->res[param->model];
         mdl = res->shape;
     }
-    if (mdl->flags & 1) {
+    if (mdl->flag & 1) {
         draw.flags = 0xC0;
     } else {
         draw.flags = 0x4C;
     }
-    if (!(mdl->flags & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    draw.drawId = mdl->drawId;
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
     draw.points = base->pts;
@@ -456,7 +441,7 @@ DEFINE_MODEL_LIGHT(func_00292008)
 void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
-    T6_LtShape *mdl;
+    OmdH *mdl;
     u32 idx;
 
     if (param->model == 0xFFFF) {
@@ -471,7 +456,7 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
         T6_LtRes *res = &D_006A3924->res[param->model];
         mdl = res->shape;
     }
-    if (!(mdl->flags & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
     draw.x0A = 0;
@@ -516,7 +501,7 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float *work = SLOT_WORK(float, base, ctx, 2);
-    T6_LtShape *mdl;
+    OmdH *mdl;
     u32 idx;
 
     if (D_006A3BC4 == 0) {
@@ -544,15 +529,15 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
         T6_LtRes *res = &D_006A3924->res[param->model];
         mdl = res->shape;
     }
-    if (mdl->flags & 1) {
+    if (mdl->flag & 1) {
         draw.flags = 0xC0;
     } else {
         draw.flags = 0x4C;
     }
-    if (!(mdl->flags & 2)) {
+    if (!(mdl->flag & 2)) {
         draw.flags |= 0x10;
     }
-    draw.drawId = mdl->drawId;
+    draw.drawId = omdDrawId(mdl);
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
     draw.points = base->pts;

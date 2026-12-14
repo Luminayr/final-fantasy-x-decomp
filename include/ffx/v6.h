@@ -68,11 +68,6 @@ typedef struct Wkp40p4C {
     void *p4C;
 } Wkp40p4C;
 
-typedef struct Wkp68p6C {
-    u8 pad0[0x68];
-    void *p68;
-    void *p6C;
-} Wkp68p6C;
 
 /* DEBT(NAME): ring of positions at slot[0]: count, current index, then the entries */
 typedef struct WkRing {

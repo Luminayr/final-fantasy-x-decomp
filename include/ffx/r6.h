@@ -84,12 +84,6 @@ typedef struct R6Wkw0w1C {
     int w1C;
 } R6Wkw0w1C;
 
-typedef struct R6Wkw68w6Cw70 {
-    u8 pad0[0x68];
-    int w68;
-    int w6C;
-    int w70;
-} R6Wkw68w6Cw70;
 
 typedef struct R6WkwD0wD4wD8wDC {
     u8 pad0[0xD0];

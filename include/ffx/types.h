@@ -1341,6 +1341,73 @@ typedef struct V2Tex0 {
     u64 cbp : 14; u64 cpsm : 4; u64 csm : 1; u64 csa : 5; u64 cld : 3;
 } V2Tex0;
 
+/* OMD offsets are relative to the model header. Each primitive group
+   has a 16-byte header followed by pc records of the selected type. */
+enum {
+    OMD_G3 = 0, OMD_G3L, OMD_GT3, OMD_GT3L,
+    OMD_G4, OMD_G4L, OMD_GT4, OMD_GT4L
+};
+
+typedef struct OmdPrimH {
+    s8 flag;
+    s8 ptype;
+    s16 pc;
+    u8 tno, timposx;
+    u8 res[2];
+    u32 tex0[2];
+} OmdPrimH;
+
+/* A G3 record can leave the next header only word aligned. The textured
+   groups used for animation and bump mapping carry a doubleword TEX0. */
+typedef union OmdTexturedGroup {
+    OmdPrimH header;
+    struct {
+        u32 prefix[2];
+        union { V2Tex0 reg; u64 packed; } tex0;
+    } texture;
+} OmdTexturedGroup;
+
+typedef struct OmdH {
+    s32 flag;
+    s32 pa, va, na;
+    s16 pc, vc, nc;
+    u8 alpha, alphafix;
+    s16 res[2];
+    s32 vna;
+    OmdPrimH prim[1];
+} OmdH;
+
+typedef struct OmdG3 { u32 col[3]; u16 v[3]; u16 pad; } OmdG3;
+typedef struct OmdGT3 {
+    float normal[3]; /* bump mapping reuses the color words for a face normal */
+    u16 v[3];
+    u16 pad;
+    u16 st[3][2];
+} OmdGT3;
+typedef struct OmdG4 { u32 col[4]; u16 v[4]; } OmdG4;
+typedef struct OmdGT4 { u32 col[4]; u16 v[4]; u32 uv[4]; } OmdGT4;
+
+static inline u16 omdDrawId(const OmdH *model)
+{
+    /* DEBT(CAST): EE GCC loads both alpha bytes as a single aligned halfword. */
+    return *(const u16 *)&model->alpha;
+}
+
+static inline OmdPrimH *omdPrimitives(OmdH *model)
+{
+    return (OmdPrimH *)((u8 *)model + model->pa);
+}
+
+static inline OmdTexturedGroup *omdTextureGroup(OmdH *model)
+{
+    return (OmdTexturedGroup *)((u8 *)model + model->pa);
+}
+
+static inline T6_LtPt *omdVertices(OmdH *model)
+{
+    return (T6_LtPt *)((u8 *)model + model->va);
+}
+
 /* Shared by resource types 0x20003 and 0x20006. */
 typedef struct W3ImgPair {
     u32 id;

@@ -82,7 +82,7 @@ void func_00270CD8(struct W3Whole *arg0) {
 }
 
 int func_00270DD8(char *m, char *v, int n) {
-    register int f __asm__("$2");
+    register int f __asm__("$2"); /* DEBT(REG): accumulate the clip mask in the return register. */
     int c;
 
     VU0_LQC2(4, 0, m);
@@ -539,119 +539,129 @@ void func_002725B8(PtEmitter *e, PtOwner *o)
     }
 }
 
-typedef struct {
-    u8 pad00[0x40];
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
-    float f50;
-    float f54;
-    float f58;
-    float f5C;
-    float f60;
-    float f64;
-    void *p68;
-    void *p6C;
-    void *p70;
-    u8 b74;
-    u8 b75;
-    u8 b76;
-    u8 b77;
-} YanagiWork272780;
+typedef struct YanagiScroll {
+    float offset, velocity, acceleration;
+} YanagiScroll;
 
-int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
+typedef struct YanagiWaveKey {
+    s32 frameTime;
+    u32 model;
+    YanagiScroll u, v;
+    Vec4 amplitude;
+    Vec4 phaseStep;
+    Vec4 frequency;
+    u8 texture;
+    u8 interval;
+    u16 drawId;
+    u8 flag10, useLocalMatrix, flag200, flag8;
+} YanagiWaveKey;
+
+typedef struct YanagiWaveWork {
+    Vec4 matrix[4];
+    Vec4 phase;
+    YanagiScroll u, v;
+    T6_LtPt *vertices;
+    u8 *enabled;
+    YanagiWaveKey *key;
+    u8 elapsed, frame, frameCount, deform;
+} YanagiWaveWork;
+
+int func_00272780(YanagiWaveKey *key, YanagiWaveWork *work)
 {
-    volatile u8 pad[0x20];
-    T6_LtShape *shape;
+    volatile u8 pad[0x20]; /* DEBT(PADDING): preserve the wave initializer stack frame. */
+    OmdH *shape;
     W3ImgPair *anim;
     void *p;
     int i;
-    u8 *src;
-    u16 *d;
-    u16 *s;
+    T6_LtPt *src;
+    T6_LtPt *d;
+    T6_LtPt *s;
     float f0;
 
-    u8 b51;
+    u8 interval;
 
     (void)pad;
-    shape = D_006A3924->res[*(s32 *)(arg0 + 4)].shape;
+    shape = D_006A3924->res[key->model].shape;
     f0 = 0.0f;
-    arg1->f48 = f0;
-    arg1->f44 = f0;
-    arg1->f40 = f0;
-    arg1->f64 = f0;
-    arg1->f60 = f0;
-    arg1->f5C = f0;
-    arg1->f58 = f0;
-    arg1->f54 = f0;
-    arg1->f50 = f0;
-    arg1->p68 = 0;
-    arg1->p6C = 0;
-    arg1->p70 = arg0;
-    b51 = *(u8 *)(arg0 + 0x51);
-    arg1->b76 = 0;
-    arg1->b74 = b51;
-    arg1->b75 = 0;
-    anim = func_0019CFE0(*(u8 *)(arg0 + 0x50));
+    work->phase.z = f0;
+    work->phase.y = f0;
+    work->phase.x = f0;
+    work->v.acceleration = f0;
+    work->v.velocity = f0;
+    work->v.offset = f0;
+    work->u.acceleration = f0;
+    work->u.velocity = f0;
+    work->u.offset = f0;
+    work->vertices = 0;
+    work->enabled = 0;
+    work->key = key;
+    interval = key->interval;
+    work->frameCount = 0;
+    work->elapsed = interval;
+    work->frame = 0;
+    anim = func_0019CFE0(key->texture);
     if (anim != 0) {
-        func_0019D030(anim, T6_GetShapeTexture(shape)->tex0);
-        arg1->b76 = arg1->b75 = func_0019D010(anim);
+        func_0019D030(anim, omdTextureGroup(shape)->texture.tex0.reg);
+        work->frameCount = work->frame = func_0019D010(anim);
     }
-    if (*(float *)(arg0 + 0x20) == f0 && *(float *)(arg0 + 0x24) == f0 && *(float *)(arg0 + 0x28) == f0) {
-        arg1->b77 = 0;
+    if (key->amplitude.x == f0 && key->amplitude.y == f0 && key->amplitude.z == f0) {
+        work->deform = 0;
     } else {
-        arg1->b77 = 1;
+        work->deform = 1;
     }
-    if (arg1->b77 != 0) {
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->n * 6);
-        arg1->p68 = p;
+    if (work->deform != 0) {
+        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->vc * sizeof(T6_LtPt));
+        work->vertices = p;
         if (p == 0) {
             return 0;
         }
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->n);
-        arg1->p6C = p;
+        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->vc);
+        work->enabled = p;
         if (p == 0) {
             return 0;
         }
-        func_002EF0D0(p, 1, shape->n);
-        src = (u8 *)shape + shape->ofs;
-        for (i = 0; i < shape->n; i++) {
-            s = (u16 *)((int)(i * 6) + (int)src);
-            d = (u16 *)((int)(i * 6) + (int)arg1->p68);
-            d[0] = s[0];
-            d[1] = s[1];
-            d[2] = s[2];
+        func_002EF0D0(p, 1, shape->vc);
+        src = omdVertices(shape);
+        for (i = 0; i < shape->vc; i++) {
+            /* DEBT(CAST): EE GCC needs the byte offset first in both vertex address additions. */
+            u32 offset = i * sizeof(*src);
+            s = (T6_LtPt *)(offset + (u32)src);
+            d = (T6_LtPt *)(offset + (u32)work->vertices);
+            d->x = s->x;
+            d->y = s->y;
+            d->z = s->z;
         }
     }
-    func_002DD128(arg1);
+    func_002DD128(work->matrix);
     return 1;
 }
 
 void func_00272978(char *base, T6_PrEnt *ctx) {
-    R6Wkw68w6Cw70 *w = SLOT_WORK(R6Wkw68w6Cw70, base, ctx, 2);
+    YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
-    w->w70 = w->w6C = w->w68 = 0;
+    w->vertices = 0;
+    w->enabled = 0;
+    w->key = 0;
 }
 
 void func_00272998(char *base, T6_PrEnt *ctx)
 {
-    Wkf54f58f60f64 *w = SLOT_WORK(Wkf54f58f60f64, base, ctx, 2);
+    YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
-    w->f54 = w->f58 = w->f60 = w->f64 = 0.0f;
+    w->u.velocity = w->u.acceleration = w->v.velocity = w->v.acceleration = 0.0f;
 }
 
 void func_002729C0(char *base, T6_PrEnt *ctx)
 {
-    Wkp68p6C *w = SLOT_WORK(Wkp68p6C, base, ctx, 2);
+    YanagiWaveWork *w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
 
-    if (w->p68 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->p68);
-        w->p68 = 0;
+    if (w->vertices != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, w->vertices);
+        w->vertices = 0;
     }
-    if (w->p6C != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->p6C);
-        w->p6C = 0;
+    if (w->enabled != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, w->enabled);
+        w->enabled = 0;
     }
 }
 
@@ -664,7 +674,7 @@ extern float eff_sin_t[];
 
 
 #define MUL_COL_272A28(dst_p, src_p, mng_p) { \
-        register void *_d __asm__("$16") = (dst_p); \
+        register void *_d __asm__("$16") = (dst_p); /* DEBT(REG): retain the packed draw color destination in s0. */ \
         void *_s = (src_p); \
         void *_m = (mng_p); \
         __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
@@ -678,111 +688,111 @@ extern float eff_sin_t[];
         __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
     }
 
-void func_00272A28(char *base, void *k, T6_PrEnt *ctx)
+void func_00272A28(ScriptWork *base, YanagiWaveKey *k, T6_PrEnt *ctx)
 {
     OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
-    u8 *w;
-    u8 *mdl;
-    u8 *mdl2;
+    YanagiWaveWork *w;
+    OmdH *mdl;
+    OmdH *mdl2;
 
-    w = SLOT_WORK(u8, base, ctx, 2);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    w = SLOT_WORK(YanagiWaveWork, base, ctx, 2);
+    if (k->model == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
-    if (*(u32 *)(w + 0x70) == 0) {
+    mdl = D_006A3924->res[k->model].shape;
+    if (w->key == 0) {
         if (func_00272780(k, w) == 0) {
             return;
         }
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-            *(float *)(w + 0x50) += *(float *)((u8 *)k + 0x08);
-            *(float *)(w + 0x54) += *(float *)((u8 *)k + 0x0C);
-            *(float *)(w + 0x58) += *(float *)((u8 *)k + 0x10);
-            *(float *)(w + 0x5C) += *(float *)((u8 *)k + 0x14);
-            *(float *)(w + 0x60) += *(float *)((u8 *)k + 0x18);
-            *(float *)(w + 0x64) += *(float *)((u8 *)k + 0x1C);
+        if (k->frameTime == base->frameTime) {
+            w->u.offset += k->u.offset;
+            w->u.velocity += k->u.velocity;
+            w->u.acceleration += k->u.acceleration;
+            w->v.offset += k->v.offset;
+            w->v.velocity += k->v.velocity;
+            w->v.acceleration += k->v.acceleration;
         }
-        *(float *)(w + 0x54) += *(float *)(w + 0x58);
-        *(float *)(w + 0x50) += *(float *)(w + 0x54);
-        *(float *)(w + 0x60) += *(float *)(w + 0x64);
-        *(float *)(w + 0x5C) += *(float *)(w + 0x60);
-        *(float *)(w + 0x50) = (float)func_002E8D40((double)*(float *)(w + 0x50), 32768.0);
-        *(float *)(w + 0x5C) = (float)func_002E8D40((double)*(float *)(w + 0x5C), 32768.0);
-        if (w[0x77] != 0) {
-            s16 *dst = (s16 *)(mdl + *(u32 *)(mdl + 8));
-            s16 *src = *(s16 **)(w + 0x68);
-            u8 *flag = *(u8 **)(w + 0x6C);
+        w->u.velocity += w->u.acceleration;
+        w->u.offset += w->u.velocity;
+        w->v.velocity += w->v.acceleration;
+        w->v.offset += w->v.velocity;
+        w->u.offset = (float)func_002E8D40((double)w->u.offset, 32768.0);
+        w->v.offset = (float)func_002E8D40((double)w->v.offset, 32768.0);
+        if (w->deform != 0) {
+            T6_LtPt *dst = omdVertices(mdl);
+            T6_LtPt *src = w->vertices;
+            u8 *flag = w->enabled;
             int i;
-            for (i = 0; i < *(s16 *)(mdl + 0x12); i++, src += 3, dst += 3, flag++) {
+            for (i = 0; i < mdl->vc; i++, src++, dst++, flag++) {
                 if (*flag != 0) {
-                    float t = (float)(src[0] + src[2]);
-                    u32 ix = (s32)((t + *(float *)(w + 0x40)) * *(float *)((u8 *)k + 0x40));
-                    u32 iy = (s32)((t + *(float *)(w + 0x44)) * *(float *)((u8 *)k + 0x44));
-                    u32 iz = (s32)((t + *(float *)(w + 0x48)) * *(float *)((u8 *)k + 0x48));
-                    dst[0] = src[0] + (s32)(eff_sin_t[(ix >> 4) & 0xFFF] * *(float *)((u8 *)k + 0x20));
-                    dst[1] = src[1] + (s32)(eff_sin_t[(iy >> 4) & 0xFFF] * *(float *)((u8 *)k + 0x24));
-                    dst[2] = src[2] + (s32)(eff_sin_t[(iz >> 4) & 0xFFF] * *(float *)((u8 *)k + 0x28));
+                    float t = (float)(src->x + src->z);
+                    u32 ix = (s32)((t + w->phase.x) * k->frequency.x);
+                    u32 iy = (s32)((t + w->phase.y) * k->frequency.y);
+                    u32 iz = (s32)((t + w->phase.z) * k->frequency.z);
+                    dst->x = src->x + (s32)(eff_sin_t[(ix >> 4) & 0xFFF] * k->amplitude.x);
+                    dst->y = src->y + (s32)(eff_sin_t[(iy >> 4) & 0xFFF] * k->amplitude.y);
+                    dst->z = src->z + (s32)(eff_sin_t[(iz >> 4) & 0xFFF] * k->amplitude.z);
                 }
             }
-            *(float *)(w + 0x40) += *(float *)((u8 *)k + 0x30);
-            *(float *)(w + 0x44) += *(float *)((u8 *)k + 0x34);
-            *(float *)(w + 0x48) += *(float *)((u8 *)k + 0x38);
+            w->phase.x += k->phaseStep.x;
+            w->phase.y += k->phaseStep.y;
+            w->phase.z += k->phaseStep.z;
         }
-        if (((u8 *)k)[0x51] != 0) {
-            w[0x74]++;
-            if (w[0x74] >= ((u8 *)k)[0x51]) {
-                W3ImgPair *anim = func_0019CFE0(((u8 *)k)[0x50]);
+        if (k->interval != 0) {
+            w->elapsed++;
+            if (w->elapsed >= k->interval) {
+                W3ImgPair *anim = func_0019CFE0(k->texture);
                 if (anim != 0) {
-                    w[0x75]++;
-                    if (w[0x75] >= w[0x76]) {
-                        w[0x75] = 0;
+                    w->frame++;
+                    if (w->frame >= w->frameCount) {
+                        w->frame = 0;
                     }
-                    func_0019D008(anim, w[0x75]);
+                    func_0019D008(anim, w->frame);
                 }
-                w[0x74] = 0;
+                w->elapsed = 0;
             }
         }
     }
-    MUL_COL_272A28(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
+    MUL_COL_272A28(draw.color.channel, SLOT_WORK(u8, base, ctx, 0), ppvMng->scale);
     if (draw.color.channel[3] == 0) {
         return;
     }
-    mdl2 = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl2 = D_006A3924->res[k->model].shape;
     draw.flags = 4;
-    if (((u8 *)k)[0x54] != 0) {
+    if (k->flag10 != 0) {
         draw.flags |= 0x10;
     }
-    if (((u8 *)k)[0x55] != 0) {
+    if (k->useLocalMatrix != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
         draw.x30 = 0;
     }
-    if (((u8 *)k)[0x56] != 0) {
+    if (k->flag200 != 0) {
         draw.flags |= 0x200;
     }
-    if (((u8 *)k)[0x57] != 0) {
+    if (k->flag8 != 0) {
         draw.flags |= 0x8;
     }
     draw.x04 = D_00303550;
-    if (((u8 *)k)[0x52] == 0xFF) {
-        draw.drawId = *(u16 *)(mdl2 + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw.drawId = omdDrawId(mdl2);
     } else {
-        draw.drawId = *(u16 *)((u8 *)k + 0x52);
+        draw.drawId = k->drawId;
     }
-    draw.matrix = base + 0x50;
+    draw.matrix = base->m50;
     draw.lightColors = D_006A3B70;
     draw.lightPositions = D_006A3B30;
-    draw.uv.offset.u = (s32)(*(float *)(w + 0x50) * 65536.0f);
-    draw.localMatrix = base + 0x10;
-    draw.uv.offset.v = (s32)(*(float *)(w + 0x5C) * 65536.0f);
+    draw.uv.offset.u = (s32)(w->u.offset * 65536.0f);
+    draw.localMatrix = base->m10;
+    draw.uv.offset.v = (s32)(w->v.offset * 65536.0f);
     draw.packet = D_006A3BCC;
-    draw.points = *(T6_LtPt **)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.points = base->pts;
+    draw.x3C = base->w94;
     draw.x0A = 0;
     draw.x0C.word = 0;
     draw.x1C = 0;
@@ -796,7 +806,7 @@ int func_00272F80(u8 *k, u8 *w)
     s16 minv[8];
     s16 maxv[8];
     T6_LtPt *vtx = 0;
-    T6_LtShape *mdl;
+    OmdH *mdl;
     int i;
     W3ImgPair *anim;
 
@@ -816,12 +826,12 @@ int func_00272F80(u8 *k, u8 *w)
     VU0_SQC2(0, 0, w + 0x50);
     VU0_SQC2(0, 0, w + 0x60);
     *(float *)(w + 0x80) = *(float *)(w + 0x84) = *(float *)(w + 0x88) = *(float *)(w + 0x70) = *(float *)(w + 0x74) = *(float *)(w + 0x78) = 0.0f;
-    if (mdl->n > 0) {
-        vtx = (T6_LtPt *)((u8 *)mdl + mdl->ofs);
+    if (mdl->vc > 0) {
+        vtx = omdVertices(mdl);
         minv[0] = maxv[0] = vtx[0].x;
         minv[1] = maxv[1] = vtx[0].y;
         minv[2] = maxv[2] = vtx[0].z;
-        for (i = 1; i < mdl->n; i++) {
+        for (i = 1; i < mdl->vc; i++) {
             if (vtx[i].x < minv[0]) {
                 minv[0] = vtx[i].x;
             } else if (vtx[i].z < minv[2]) {
@@ -850,7 +860,7 @@ int func_00272F80(u8 *k, u8 *w)
     w[0xE1] = 0;
     anim = func_0019CFE0(k[0x80]);
     if (anim != 0) {
-        func_0019D030(anim, T6_GetShapeTexture(mdl)->tex0);
+        func_0019D030(anim, omdTextureGroup(mdl)->texture.tex0.reg);
         w[0xE2] = w[0xE1] = func_0019D010(anim);
     }
     w[0xE3] = 0;
@@ -863,24 +873,24 @@ int func_00272F80(u8 *k, u8 *w)
     w[0xE5] = 0;
     w[0xE4] = 0;
     if (w[0xE3] != 0 && vtx != 0) {
-        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 6);
+        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->vc * 6);
         if (*(T6_LtPt **)(w + 0xD0) == 0) {
             return 0;
         }
-        for (i = 0; i < mdl->n; i++) {
+        for (i = 0; i < mdl->vc; i++) {
             (*(T6_LtPt **)(w + 0xD0))[i].x = vtx[i].x;
             (*(T6_LtPt **)(w + 0xD0))[i].y = vtx[i].y;
             (*(T6_LtPt **)(w + 0xD0))[i].z = vtx[i].z;
         }
-        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 2);
+        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->vc * 2);
         if (*(s16 **)(w + 0xD4) == 0) {
             return 0;
         }
-        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 2);
+        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->vc * 2);
         if (*(s16 **)(w + 0xD8) == 0) {
             return 0;
         }
-        for (i = 0; i < mdl->n; i++) {
+        for (i = 0; i < mdl->vc; i++) {
             (*(s16 **)(w + 0xD4))[i] = (s16)(((float)vtx[i].x - *(float *)(w + 0x90)) * 65536.0f / *(float *)(w + 0xB0));
             (*(s16 **)(w + 0xD8))[i] = (s16)(((float)vtx[i].z - *(float *)(w + 0x98)) * 65536.0f / *(float *)(w + 0xB4));
         }
@@ -917,7 +927,7 @@ typedef struct Yanagi34D8Work {
 void func_002734D8(char *base, T6_PrEnt *ctx)
 {
     Yanagi34D8Work *w = SLOT_WORK(Yanagi34D8Work, base, ctx, 2);
-    T6_LtShape *shape;
+    OmdH *shape;
     T6_LtPt *dst;
     T6_LtPt *src;
     int i;
@@ -925,8 +935,8 @@ void func_002734D8(char *base, T6_PrEnt *ctx)
     if (w->pD0 != 0) {
         src = w->pD0;
         shape = D_006A3924->res[w->pDC->id].shape;
-        dst = (T6_LtPt *)((char *)shape + shape->ofs);
-        for (i = 0; i < shape->n; i++) {
+        dst = omdVertices(shape);
+        for (i = 0; i < shape->vc; i++) {
             dst[i].x = src[i].x;
             dst[i].y = src[i].y;
             dst[i].z = src[i].z;
@@ -1292,7 +1302,7 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
     float v1[4] __attribute__((aligned(16)));
     float v2[4] __attribute__((aligned(16)));
     s32 id = key->model;
-    T6_LtShape *mdl;
+    OmdH *mdl;
     register R2ObjA8 *sim __asm__("$4"); /* DEBT(REG): retain the handle in a0 for model initialization */
     s32 n;
     s32 i;
@@ -1433,7 +1443,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     R2ObjA8 *sim;
     float mat[16] __attribute__((aligned(16)));
     Work274350 *w;
-    T6_LtShape *mdl;
+    OmdH *mdl;
     OpMdDrawReq *draw;
     u32 packetAddress;
     T6_LtPt *points;
@@ -1474,7 +1484,7 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
     }
     draw->x04 = D_00303550;
     if ((u8)k->drawId == 0xFF) {
-        draw->drawId = mdl->drawId;
+        draw->drawId = omdDrawId(mdl);
     } else {
         draw->drawId = k->drawId;
     }
@@ -1815,7 +1825,7 @@ typedef struct YanagiMotion {
 } YanagiMotion;
 
 void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
-    T6_LtShape *shape;
+    OmdH *shape;
     W3ImgPair *anim;
     float f0;
     u32 delay;
@@ -1843,7 +1853,7 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
         w->animFrame = 0;
         anim = func_0019CFE0(k->animId);
         if (anim != 0) {
-            func_0019D030(anim, T6_GetShapeTexture(shape)->tex0);
+            func_0019D030(anim, omdTextureGroup(shape)->texture.tex0.reg);
             w->frameCount = w->animFrame = func_0019D010(anim);
         }
         w->b8F = 0;
@@ -1910,7 +1920,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     float matC[16] __attribute__((aligned(16)));
     float matD[16] __attribute__((aligned(16)));
     YanagiMotion *w;
-    T6_LtShape *mdl;
+    OmdH *mdl;
     Vec4 *b10;
     register float *tmp_p __asm__("$4"); /* DEBT(REG): keep the VU length result address in a0 across all three stores */
     float len;
@@ -2015,7 +2025,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     }
     draw.x04 = D_00303550;
     if ((u8)k->drawId == 0xFF) {
-        draw.drawId = mdl->drawId;
+        draw.drawId = omdDrawId(mdl);
     } else {
         draw.drawId = k->drawId;
     }

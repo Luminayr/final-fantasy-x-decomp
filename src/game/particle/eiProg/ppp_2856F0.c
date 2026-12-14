@@ -408,7 +408,7 @@ typedef struct {
     void *x10;
     void *x14;
     u8 *x18;
-    T6_LtShape *x1C;
+    OmdH *x1C;
     float x20;
     int x24;
     u64 x28;
@@ -628,64 +628,49 @@ typedef struct Ev287058 {
     int dbg;        /* 0x3C */
 } Ev287058;
 
-typedef struct Tri287058 {
-    float n[3];
-    u16 v[3];       /* 0x0C */
-    u16 pad12;
-    u16 st[3][2];   /* 0x14 */
-} Tri287058;
-
-typedef struct TriHead287058 {
-    u8 b0;
-    u8 type;
-    s16 n;
-    u8 pad4[0xC];
-} TriHead287058;
-
 typedef struct Buf287058 {
     float f[8];
     int i[12];
 } Buf287058;
 
-typedef struct Req287058 {
-    float (*x00)[4];
-    float (*x04)[4];
-    u8 *x08;
-    T6_LtShape *x0C;
-    T6_LtShape *x10;
-    int pad14;
-    float *x18;
-    float *x1C;
-    float *x20;
-    int x24;
-} Req287058;
+typedef struct KeBmpReq_s {
+    void *mtx;
+    void *proj;
+    u8 *out;
+    OmdH *mdl;
+    OmdH *mdl2;
+    u32 pad14;
+    void *col;
+    void *v1C;
+    void *light;
+    s32 dbg;
+} KeBmpReq;
 
 extern char D_00574450[], D_00574460[], D_00574470[], D_00574480[], D_00574488[], D_00574490[], D_00574498[];
 void func_002DCF48(void *, void *);
-struct KeBmpReq_s;
-void pppKeMdlBmpDraw(struct KeBmpReq_s *);
+void pppKeMdlBmpDraw(KeBmpReq *req);
 
 #define FABS287(x) ({ double _d = (x); if (func_002EC198(_d, 0.0) < 0) _d = func_002EBC08(0.0, _d); _d; })
-#define VTX287(o, k) { _v = (s16 *)((char *)vtx + k * 6); buf->i[o] = _v[0]; buf->i[o + 1] = _v[1]; buf->i[o + 2] = _v[2]; }
+#define VTX287(o, k) { _v = &vtx[k]; buf->i[o] = _v->x; buf->i[o + 1] = _v->y; buf->i[o + 2] = _v->z; }
 
 void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
 {
-    Req287058 req;
+    KeBmpReq req;
     float m[4][4];
     float col[4];
     float v[4];
     float m2[4][4];
-    TriHead287058 *p;
+    OmdPrimH *p;
     Buf287058 *buf;
-    Tri287058 *ent;
-    char *vtx;
+    OmdGT3 *ent;
+    T6_LtPt *vtx;
     char *dst;
-    char *q;
+    OmdH *q;
     int i;
     int a, b, c;
     int iz;
     u8 type;
-    s16 *_v;
+    T6_LtPt *_v;
     int i0, i1, i2;
     int flag;
 
@@ -697,18 +682,18 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
             return;
         }
         buf = func_002B3888(0x50);
-        q = (char *)D_006A3924->res[arg->shape].shape;
-        vtx = q + *(int *)(q + 8);
-        q = (char *)D_006A3924->res[arg->tri].shape;
-        p = (TriHead287058 *)(q + *(int *)(q + 4));
+        q = D_006A3924->res[arg->shape].shape;
+        vtx = omdVertices(q);
+        q = D_006A3924->res[arg->tri].shape;
+        p = omdPrimitives(q);
         do {
-            ent = (Tri287058 *)(p + 1);
-            i = p->n;
-            if ((s8)p->type != 2) {
+            ent = (OmdGT3 *)(p + 1);
+            i = p->pc;
+            if (p->ptype != OMD_GT3) {
                 func_002B39C0(0x50);
                 return;
             }
-            p = (TriHead287058 *)(ent + i);
+            p = (OmdPrimH *)(ent + i);
             for (; i > 0; i--, ent++) {
                 /* DEBT(ORDER): the three u coordinates are read again into a, b, c after their first use (the
                  * original has the raw loads plus register copies) */
@@ -776,14 +761,14 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
                     pppReverseTextureGradient();
                 }
                 pppStoreTextureNormal(buf);
-                ent->n[0] = ((float *)buf->i)[0];
-                ent->n[1] = ((float *)buf->i)[1];
-                ent->n[2] = ((float *)buf->i)[2];
+                ent->normal[0] = ((float *)buf->i)[0];
+                ent->normal[1] = ((float *)buf->i)[1];
+                ent->normal[2] = ((float *)buf->i)[2];
                 if (i == arg->dbg) {
-                    func_002EF240(D_00574498, func_002ED038(ent->n[0]), func_002ED038(ent->n[1]), func_002ED038(ent->n[2]));
+                    func_002EF240(D_00574498, func_002ED038(ent->normal[0]), func_002ED038(ent->normal[1]), func_002ED038(ent->normal[2]));
                 }
             }
-        } while ((s8)p->type != -1);
+        } while (p->ptype != -1);
         func_002B39C0(0x50);
     }
     if (arg->shape == 0xFFFF) {
@@ -811,20 +796,20 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
     func_002DCE38(m, D_006A3930, base->m10);
     func_002DD038((Vec4 *)v, (Vec4 *)m[3], (Vec4 *)dst);
     func_002DCEC8(v, v);
-    req.x04 = base->m50;
-    req.x0C = D_006A3924->res[arg->shape].shape;
-    req.x10 = D_006A3924->res[arg->tri].shape;
-    req.x00 = m;
-    req.x18 = col;
-    req.x1C = col;
-    req.x08 = D_006A3BCC;
+    req.proj = base->m50;
+    req.mdl = D_006A3924->res[arg->shape].shape;
+    req.mdl2 = D_006A3924->res[arg->tri].shape;
+    req.mtx = m;
+    req.col = col;
+    req.v1C = col;
+    req.out = D_006A3BCC;
     func_002DCF48(m2, m);
     func_002DCE08(v, m2, v);
     func_002DCEC8(v, v);
-    req.x24 = arg->dbg;
-    req.x20 = v;
-    pppKeMdlBmpDraw((struct KeBmpReq_s *)&req);
-    D_006A3BCC = req.x08;
+    req.dbg = arg->dbg;
+    req.light = v;
+    pppKeMdlBmpDraw(&req);
+    D_006A3BCC = req.out;
 }
 
 void func_00287948(void) {
@@ -832,18 +817,6 @@ void func_00287948(void) {
 
 void func_00287950(void) {
 }
-
-typedef struct {
-    s16 x, y, z;
-} KeBmpS16V;
-
-typedef struct {
-    u8 b0;
-    u8 type;
-    s16 n;
-    u32 pad4;
-    u64 tex0;
-} KeBmpPolyHdr;
 
 typedef struct {
     u8 col[12];
@@ -855,41 +828,8 @@ typedef struct {
 } KeBmpTri;
 
 typedef struct {
-    u8 b0;
-    s8 type;
-    s16 pad2;
-    u32 pad4;
-    u64 tex0;
-} KeBmpFaceHdr;
-
-typedef struct {
     float f[8];
 } KeBmpFace;
-
-typedef struct {
-    u32 w0;
-    u32 polyOfs;
-    u32 vtxOfs;
-    u32 nrmOfs;
-} KeBmpMdl;
-
-typedef struct {
-    u32 w0;
-    u32 faceOfs;
-} KeBmpMdl2;
-
-typedef struct KeBmpReq_s {
-    void *mtx;
-    void *proj;
-    u8 *out;
-    KeBmpMdl *mdl;
-    KeBmpMdl2 *mdl2;
-    u32 pad14;
-    void *col;
-    void *v1C;
-    void *light;
-    s32 dbg;
-} KeBmpReq;
 
 typedef struct {
     u64 tag[22];
@@ -1170,17 +1110,17 @@ void func_002B2AD8(void *, s32, s32, s32);
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-scheduled VU0 packet stages combine projection, lighting, stores and scalar constant loading. */
 void pppKeMdlBmpDraw(KeBmpReq *req)
 {
-    KeBmpMdl *mdl = req->mdl;
-    KeBmpMdl2 *mdl2 = req->mdl2;
-    KeBmpPolyHdr *ph = (KeBmpPolyHdr *)((u8 *)mdl + mdl->polyOfs);
-    KeBmpFaceHdr *fh = (KeBmpFaceHdr *)((u8 *)mdl2 + mdl2->faceOfs);
-    KeBmpS16V *vtx = (KeBmpS16V *)((u8 *)mdl + mdl->vtxOfs);
-    KeBmpS16V *nrm = (KeBmpS16V *)((u8 *)mdl + mdl->nrmOfs);
+    OmdH *mdl = req->mdl;
+    OmdH *mdl2 = req->mdl2;
+    OmdTexturedGroup *ph = omdTextureGroup(mdl);
+    OmdTexturedGroup *fh = omdTextureGroup(mdl2);
+    T6_LtPt *vtx = omdVertices(mdl);
+    T6_LtPt *nrm = (T6_LtPt *)((u8 *)mdl + mdl->na);
     u8 *out = req->out;
     KeBmpWork *wk = func_002B3888(0x1A0);
     KeBmpTri *tri;
     KeBmpFace *fc;
-    KeBmpS16V *v;
+    T6_LtPt *v;
     s16 n;
     s32 clip;
     u64 tex0;
@@ -1212,16 +1152,16 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     do {
         tri = (KeBmpTri *)(ph + 1);
         fc = (KeBmpFace *)(fh + 1);
-        n = ph->n;
-        if ((s8)ph->type != 3 || fh->type != 2) {
+        n = ph->header.pc;
+        if (ph->header.ptype != OMD_GT3L || fh->header.ptype != OMD_GT3) {
             func_002B39C0(0x1A0);
             return;
         }
-        tex0 = ph->tex0;
+        tex0 = ph->texture.tex0.packed;
         wk->tag[14] = tex0;
-        ph = (KeBmpPolyHdr *)&tri[n];
-        wk->tag[2] = fh->tex0;
-        fh = (KeBmpFaceHdr *)&fc[n];
+        ph = (OmdTexturedGroup *)&tri[n];
+        wk->tag[2] = fh->texture.tex0.packed;
+        fh = (OmdTexturedGroup *)&fc[n];
         wk->tw[0] = 1 << (s32)((tex0 >> 26) & 0xF);
         wk->tw[1] = 1 << (s32)((tex0 >> 30) & 0xF);
         VU0_LQC2(6, 0x10, wk);
@@ -1305,7 +1245,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
         next:
             KE_BMP_BARRIER();
         }
-    } while ((s8)ph->type != -1);
+    } while (ph->header.ptype != -1);
     if (D_003730E0 != req->dbg) {
         D_003730E0 = req->dbg;
     }

@@ -42,14 +42,6 @@ typedef struct WkfCw1C {
 } WkfCw1C;
 
 
-typedef struct Wkf54f58f60f64 {
-    u8 pad0[0x54];
-    float f54;
-    float f58;
-    u8 pad5C[4];
-    float f60;
-    float f64;
-} Wkf54f58f60f64;
 
 typedef struct WkfBCfC0fC8fCC {
     u8 pad0[0xBC];

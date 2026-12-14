@@ -86,14 +86,6 @@ typedef struct Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4 {
     s8 b1F4;
 } Wkq0q8q10q18q20q28f1E0f1E4f1E8w1ECh1F0b1F4;
 
-typedef struct Wkf0f4f8f2C {
-    float f0;
-    float f4;
-    float f8;
-    u8 padC[0x20];
-    float f2C;
-} Wkf0f4f8f2C;
-
 typedef struct Wkw0w4w8 {
     int w0;
     int w4;

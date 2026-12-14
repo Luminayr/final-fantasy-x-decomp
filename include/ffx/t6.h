@@ -133,24 +133,13 @@ typedef struct T6_PObj { u8 pad0[8]; T6_PLife **life; int t; } T6_PObj;
 /* DEBT(NAME): views used by the 0x278000 point-light emitters */
 typedef struct T6_LtKey { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; u32 id; } T6_LtKey;
 typedef struct T6_LtRot { s16 x; s16 y; s16 z; u16 s; } T6_LtRot;
-typedef struct T6_LtShape { u32 flags; int animOffset; int ofs; u8 padC[6]; s16 n; u8 pad14[2]; u16 drawId; } T6_LtShape;
-typedef struct T6_ShapeTexture {
-    u8 pad0[8];
-    V2Tex0 tex0;
-} T6_ShapeTexture;
-
-static inline T6_ShapeTexture *T6_GetShapeTexture(T6_LtShape *shape)
-{
-    return (T6_ShapeTexture *)((u8 *)shape + shape->animOffset);
-}
-
 typedef struct T6_LtRes {
     u8 pad0[0xC];
     s32 tex0Lo;
     s32 tex0Hi;
     T6_LtPt *pts;
     u8 pad18[4];
-    T6_LtShape *shape;
+    OmdH *shape;
 } T6_LtRes;
 typedef struct T6_LtGrp { s16 res; s16 n; u16 *idx; } T6_LtGrp;
 typedef struct T6_LtKeyG { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; s16 grp; } T6_LtKeyG;
