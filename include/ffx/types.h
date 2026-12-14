@@ -4206,6 +4206,7 @@ typedef struct ScriptSub {
 
 struct OpusPool;
 struct ScriptThread;
+typedef void (*OpTimedHandler)(s32 arg0, s32 arg1);
 typedef void (*OpusDrawHandler)(struct ScriptThread *, struct OpusPool *);
 typedef u16 *(*OpusCommandHandler)(struct ScriptThread *, u16 *);
 typedef void (*OpusUpdateHandler)(struct ScriptThread *, u16 *);
@@ -4229,7 +4230,8 @@ typedef struct OpusCallbacks {
     int (*init)(int);
     u8 pad04[0x3C];
     OpusPoolCallbacks pool;
-    u8 pad64[0x14];
+    u8 pad64[0x10];
+    OpTimedHandler timed;
     OpusDrawHandler *draw;         /* slot draw selector has bit 7 set */
     OpusCommandHandler *commands;  /* opcode has bit 8 set */
 } OpusCallbacks;
@@ -4346,9 +4348,13 @@ typedef struct AnimWork {
 
 typedef struct OppAnimList {
     u16 count;
-    u16 h02;
-    u32 w04;
-    u8 pad08[0x18];
+    u16 writeCursor;
+    union {
+        u32 word;
+        s16 half[2];
+    } drawParams;
+    OppAnimColor color;
+    u8 pad0C[0x14];
     AnimWork entries[0];
 } OppAnimList;
 
@@ -4879,7 +4885,7 @@ typedef struct SemaParam {      /* EE kernel SemaParam (sceSemaParam layout) */
 
 /* ---- c_2B24F8: timed callback queue (4 banks of 0x20 entries) + DMA helpers ---- */
 typedef struct W10Callback {    /* DEBT(NAME): guessed; 16-byte record */
-    void (*fn)(s32, s32);
+    OpTimedHandler fn;
     s32 arg0;
     s32 arg1;
     u16 count;      /* remaining runs, 0 = unlimited */

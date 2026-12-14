@@ -169,37 +169,37 @@ s16 *opu_et_eff(ScriptThread *th, s16 *pc)
 }
 
 extern int func_00295E28(void *, s16, int);
-extern void func_002B2DF0(void *, int, int, int);
-extern void func_002B2E10(void *, int, int, int);
-extern void func_002B2E30(void *, int, int, int);
-extern void func_002B2E50(void *, void *, void *, s32);
+extern s32 func_002B2DF0(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
+extern s32 func_002B2E10(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
+extern s32 func_002B2E30(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
+extern s32 func_002B2E50(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count);
 
 s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
 {
-    u8 *obj300 = (u8 *)th + 0x300;
+    OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
     s16 flags = th->flags;
 
     switch (flags & 0xF000) {
     case 0: {
         int id = pc[1];
-        register int off __asm__("$16") = pc[2];
-        u8 *p = (u8 *)opus_no_get(obj300, sub, id);
-        register u8 *p20 __asm__("$3") = *(u8 **)(obj300 + 0x20);
+        register int off __asm__("$16") = pc[2]; /* DEBT(REG): Preserve the relative branch offset across slot comparisons. */
+        ScriptSub *p = opus_no_get(pool, sub, id);
+        register ScriptSub *first __asm__("$3") = pool->slots.subs; /* DEBT(REG): Compare the selected slot with the pool base in v1. */
 
-        if (p == p20) {
+        if (p == first) {
             if (id != 0) {
                 pc += 3;
-            } else if ((u8 *)sub == p) {
+            } else if (sub == p) {
                 pc += 3;
-            } else if (*(u16 *)(p + 0x1A) == 0) {
+            } else if (p->serial == 0) {
                 pc = (s16 *)((u8 *)pc + off);
                 break;
             } else {
                 pc += 3;
             }
         } else {
-            if ((u8 *)sub != p) {
+            if (sub != p) {
                 pc = (s16 *)((u8 *)pc + off);
             } else {
                 pc += 3;
@@ -208,9 +208,9 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         break;
     }
     case 0x1000: {
-        u8 *p20 = *(u8 **)(obj300 + 0x20);
-        s16 *tbl = *(s16 **)(obj300 + 0x10);
-        int idx = (s16)(((u8 *)sub - p20) >> 8);
+        ScriptSub *first = pool->slots.subs;
+        s16 *tbl = pool->slots.lists[0];
+        int idx = (s16)(sub - first);
         int v = *tbl;
 
         if (v >= 0) {
@@ -226,49 +226,49 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         pc += 1;
         break;
     case1_found:
-        func_00295EB8(obj300, v);
-        func_00295E28(obj300, v, 1);
-        *(u8 *)((u8 *)th + 0x210) = 1;
-        *(s16 *)((u8 *)th + 0x216) = 0;
+        func_00295EB8(pool, v);
+        func_00295E28(pool, v, 1);
+        th->f210 = 1;
+        th->sp = 0;
         th->listCursor--;
         break;
     }
     case 0x2000: {
-        u8 *p = (u8 *)opus_no_get(obj300, sub, pc[1]);
-        register int off __asm__("$16") = pc[2];
+        u8 *p = (u8 *)opus_no_get(pool, sub, pc[1]);
+        register int off __asm__("$16") = pc[2]; /* DEBT(REG): Keep the destination field offset in s0 after lookup. */
 
         *(u16 *)(p + off) = (u16)th->slotIndex;
         pc += 3;
         break;
     }
     case 0x3000: {
-        register int idx __asm__("$16") = pc[1];
+        register int idx __asm__("$16") = pc[1]; /* DEBT(REG): Reuse s0 for the field offset and indirect slot number. */
         {
-            register u8 *ptr __asm__("$2") = (u8 *)sub + idx;
-            __asm__("" : "+r"(ptr));
+            register u8 *ptr __asm__("$2") = (u8 *)sub + idx; /* DEBT(REG): Load the indirect slot through v0. */
+            __asm__("" : "+r"(ptr)); /* DEBT(ORDER): Form the field address before reading the indirect slot. */
             idx = *(s16 *)ptr;
         }
 
         if (idx != 0) {
-            register int sh __asm__("$5") = idx << 8;
+            register int sh __asm__("$5") = idx * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
             int pc2 = (u16)pc[2];
-            register u8 *p20 __asm__("$4") = *(u8 **)(obj300 + 0x20);
+            register ScriptSub *first __asm__("$4") = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
             u32 mask = 0x80000000;
-            register int slot __asm__("$16") = pc2 & 3;
+            register int slot __asm__("$16") = pc2 & 3; /* DEBT(REG): Retain the task number in s0 across both address calculations. */
             int off = pc[3];
-            register u8 *base __asm__("$2") = p20 + sh;
-            register u32 *wp __asm__("$3") = &((u32 *)base)[slot];
-            register u8 *bp __asm__("$6");
-            register u32 old __asm__("$4");
+            register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
+            register int *wp __asm__("$3") = &base->tasks[slot].tagged; /* DEBT(REG): Address the tagged command pointer through v1. */
+            register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
+            register u32 old __asm__("$4"); /* DEBT(REG): Retain the previous task tag in a0 during the branch update. */
             int one;
             u32 nv;
-            __asm__("" : "+r"(wp));
-            bp = base + slot;
-            __asm__("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off));
+            __asm__("" : "+r"(wp)); /* DEBT(ORDER): Compute the command address before the counter address. */
+            bp = (u8 *)base + slot;
+            __asm__("" : "+r"(wp), "+r"(bp), "+r"(mask), "+r"(off)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *wp;
-            __asm__ volatile("" : "+r"(old));
+            __asm__ volatile("" : "+r"(old)); /* DEBT(ORDER): Read the old command tag before preparing the counter reset. */
             one = 1;
-            __asm__("" : "+r"(old), "+r"(one));
+            __asm__("" : "+r"(old), "+r"(one)); /* DEBT(ORDER): Materialize the reset value before masking the old tag. */
             nv = old & mask;
             nv = (u32)pc + nv + off;
             *wp = nv;
@@ -278,14 +278,14 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         break;
     }
     case 0x4000: {
-        void *fn = *(void **)(*(u8 **)(obj300 + 0x50) + 0x74);
+        OpTimedHandler fn = pool->callbacks->timed;
         int mode = pc[1];
 
         if (mode == 0) {
             func_002B2DF0(fn, 0, 0, 1);
         }
         if (mode == 1) {
-            __asm__("" : "+r"(mode));
+            __asm__("" : "+r"(mode)); /* DEBT(ORDER): Retain the bank selector across the second callback registration. */
             func_002B2E10(fn, 0, 0, 1);
         }
         if (mode == 2) {
@@ -543,7 +543,6 @@ u16 *func_002A1680(ScriptThread *th, u16 *pc) {
     return pc + 2;
 }
 
-void func_002B2E50(void *, void *, void *, s32);
 #include "vu0.h"
 
 #define OPU_PACK_COLOR(rgba, sub) do { \
@@ -558,20 +557,20 @@ void func_002B2E50(void *, void *, void *, s32);
     MMI_OP2Z("ppacb", rgba, rgba); \
 } while (0)
 
-void func_002A1778(u8 *a, u8 *b);
+void func_002A1778(s32 slot, s32 command);
 
 u16 *func_002A1698(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
 
-    *(u16 *)((u8 *)sub + 0xA8) = pc[1];
-    switch (*(s16 *)((u8 *)th + 0x21A) & 0xF000) {
+    sub->a8.operands[0] = pc[1];
+    switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        ((u8 *)sub)[0xBB] = 4;
+        sub->bBB = 4;
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     case 0x1000: {
-        register u32 rgba __asm__("$7");
+        register u32 rgba __asm__("$7"); /* DEBT(REG): Pack the VU color in a3 before loading the command arguments. */
         u32 arg;
         u32 color;
         OPU_PACK_COLOR(rgba, sub);
@@ -581,14 +580,16 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x2000:
-        ((void (*)(void *, void *, void *, s32))func_002B2E50)(func_002A1778, sub, pc, 1);
+        func_002B2E50(func_002A1778, (s32)sub, (s32)pc, 1);
         break;
     }
     return pc + 2;
 }
 
-void func_002A1778(u8 *sub, u8 *params)
+void func_002A1778(s32 slot, s32 command)
 {
+    ScriptSub *sub = (ScriptSub *)slot;
+    u8 *params = (u8 *)command;
     register u32 rgba __asm__("$3"); /* DEBT(REG): rgba in $3 holds the packed command color held until the conversion call. */
     u32 arg;
     u32 color;
@@ -697,37 +698,37 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     ScriptSub *orig_sub = sub;
-    u8 *entry;
+    AnimWork *entry;
     s32 step;
 
     switch (th->flags & 0x7000) {
     case 0x0000: {
         u16 cnt;
-        register u8 *mem __asm__("$7");
+        /* DEBT(ORDER): Preserve the individual header stores before publishing the list. */
+        register volatile OppAnimList *mem __asm__("$7"); /* DEBT(REG): Keep the list base in a3 across header stores. */
 
-        ((u8 *)sub)[0xBB] = 9;
+        sub->bBB = 9;
         cnt = pc[1];
         {
-            u8 *p = (u8 *)op_malloc(*(void **)((u8 *)th + 0x3A8), cnt * 0x50 + 0x70);
-            *(u8 * volatile *)((u8 *)sub + 0xBC) = p;
+            OppAnimList *p = op_malloc(th->pool.heap, cnt * sizeof(AnimWork) + sizeof(OppAnimList) + sizeof(AnimWork));
+            ((volatile ScriptSub *)sub)->pBC = p;
             mem = p;
         }
-        *(volatile u16 *)mem = cnt;
-        entry = mem + 0x20;
-        *(volatile u16 *)(mem + 2) = 0;
-        *(volatile u16 *)(mem + 4) = *(u16 *)((u8 *)sub + 0xC4);
-        *(volatile u16 *)(mem + 6) = *(u16 *)((u8 *)sub + 0xC6);
-        *(volatile u32 *)(mem + 8) = *(volatile u32 *)((u8 *)sub + 0xC8);
-        __asm__("" : "+r"(mem));
-        *(u8 **)((u8 *)sub + 0xA8) = mem;
+        mem->count = cnt;
+        entry = (AnimWork *)mem->entries;
+        mem->writeCursor = 0;
+        mem->drawParams.half[0] = sub->data.draw.params.half[0];
+        mem->drawParams.half[1] = sub->data.draw.params.half[1];
+        mem->color.word = ((volatile ScriptSub *)sub)->data.draw.color.word;
+        sub->a8.animations = (OppAnimList *)mem;
         while (cnt != 0) {
-            *(u32 *)entry = 0;
+            entry->pc = 0;
             cnt--;
-            entry += 0x50;
+            entry++;
         }
         {
-            register u16 *npc __asm__("$18") = pc + 2;
-            __asm__("" : "+r"(npc));
+            register u16 *npc __asm__("$18") = pc + 2; /* DEBT(REG): Save the next command in s2 across opus_draw_on. */
+            __asm__("" : "+r"(npc)); /* DEBT(ORDER): Advance the command pointer before enabling drawing. */
             pc = npc;
         }
         opus_draw_on(&th->pool.slots, th->slotIndex);
@@ -737,48 +738,51 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         step = 4;
     common:
         if (th->updatesPaused == 0) {
-            if (((u8 *)sub)[0xBB] == 9) {
-                register u8 *hdr __asm__("$7") = *(u8 **)((u8 *)sub + 0xA8);
-                u16 cur = *(u16 *)(hdr + 2);
-                u16 max = *(u16 *)hdr;
+            if (sub->bBB == 9) {
+                register OppAnimList *hdr __asm__("$7") = sub->a8.animations; /* DEBT(REG): Keep the header in a3 during cursor wrap. */
+                u16 cur = hdr->writeCursor;
+                u16 max = hdr->count;
                 u32 next_cur = cur + 1;
                 u32 idx = cur % max;
 
-                *(u16 *)(hdr + 2) = next_cur;
-                entry = hdr + (idx * 0x50 + 0x20);
+                hdr->writeCursor = next_cur;
+                entry = &hdr->entries[idx];
                 MMI_SQ_ZERO(0, entry);
                 {
                     s32 off = (s16)pc[1];
-                    entry[9] = 1;
-                    *(u32 *)(entry + 4) = 0;
-                    *(u8 **)entry = (u8 *)pc + off;
+                    entry->control.state.commandDelay = 1;
+                    entry->animation = 0;
+                    entry->pc = (u8 *)pc + off;
                 }
+                /* SQ aligns down to clear the final quadword, including subIndex. */
                 MMI_SQ_ZERO(0x4C, entry);
                 {
-                    register u32 d __asm__("$3") = ((u32)((u8 *)orig_sub - *(u8 **)((u8 *)th + 0x320))) >> 8;
-                    *(volatile u16 *)(entry + 0x4C) = d;
+                    register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
+                    ((volatile AnimWork *)entry)->subIndex = d;
                 }
-                __asm__ volatile("" : : : "memory");
-                *(u_long128 *)(entry + 0x20) = *(u_long128 *)((u8 *)orig_sub + 0x60);
+                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
+                *(u_long128 *)entry->velocity = *(u_long128 *)orig_sub->value[1];
                 {
-                    register u_long128 q80 __asm__("$2") = *(u_long128 *)((u8 *)orig_sub + 0x80);
-                    *(u_long128 *)(entry + 0x30) = q80;
+                    register u_long128 q80 __asm__("$2") = *(u_long128 *)orig_sub->step[1]; /* DEBT(REG): Transfer the acceleration vector through v0. */
+                    *(u_long128 *)entry->acceleration = q80;
                 }
                 {
-                    register s32 fl __asm__("$3") = *(s16 *)((u8 *)th + 0x21A);
+                    register s32 fl __asm__("$3") = (s16)th->flags; /* DEBT(REG): Test the position flag in v1 before the scale call. */
                     if (fl & 0x8000) {
-                        ((void (*)(void *, void *, float))func_002B5978)(entry + 0x10, (u8 *)orig_sub + 0x90, 16.0f);
+                        func_002B5978(entry->position, orig_sub->pos, 16.0f);
                     } else {
-                        *(u_long128 *)(entry + 0x10) = *(u_long128 *)((u8 *)orig_sub + 0x40);
+                        *(u_long128 *)entry->position = *(u_long128 *)orig_sub->v40;
                     }
                 }
             }
-            *(u32 *)(entry + 0x3C) = 0;
+            /* DEBT(FAKE): Preserve the original unconditional store. If the target
+             * lacks draw selector 9, entry is uninitialized on this path. */
+            entry->angle.word = 0;
         }
         pc = (u16 *)((u8 *)pc + step);
         break;
     case 0x2000:
-        sub = opus_no_get((u8 *)th + 0x300, sub, (s16)pc[2]);
+        sub = opus_no_get(&th->pool, sub, (s16)pc[2]);
         step = 6;
         goto common;
     }
@@ -786,35 +790,35 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
 }
 
 u16 *func_002A1C90(ScriptThread *th, s16 *pc) {
-    register ScriptThread *s1 __asm__("$17") = th;
-    register s16 *s0 __asm__("$16") = pc;
-    u8 *obj300 = (u8 *)s1 + 0x300;
+    register ScriptThread *s1 __asm__("$17") = th; /* DEBT(REG): Retain the thread in s1 across slot lookups. */
+    register s16 *s0 __asm__("$16") = pc; /* DEBT(REG): Advance the color command in s0 across lookups. */
+    OpusPool *pool = &s1->pool;
     ScriptSub *sub = s1->sub;
-    register ScriptSub *p __asm__("$3");
+    register ScriptSub *p __asm__("$3"); /* DEBT(REG): Use v1 for the VU load base after slot lookup. */
     u32 rgba;
 
     switch (s1->flags >> 12) {
     case 0:
-        p = opus_no_get(obj300, sub, s0[1]);
+        p = opus_no_get(pool, sub, s0[1]);
         VU0_LQC2(31, 0x40, p);
         s0 += 2;
         break;
     case 1:
-        p = opus_no_get(obj300, sub, s0[1]);
+        p = opus_no_get(pool, sub, s0[1]);
         VU0_CTC2_NI(21, 0x3C000000);
         VU0_LQC2(31, 0x40, p);
         VU0_OP("vmulw.xyz $vf31, $vf31, $vf31w");
         VU0_OP("vmuli.xyz $vf31, $vf31, I");
-        *(u32 *)((u8 *)s1 + 0xC) = 0x43000000;
+        s1->result.words[3] = 0x43000000;
         VU0_LQC2(30, 0, s1);
         VU0_OP("vmove.w $vf31, $vf30");
         s0 += 2;
         break;
     case 2:
-        ((s32 *)s1)[0] = s0[1];
-        ((s32 *)s1)[1] = s0[2];
-        ((s32 *)s1)[2] = s0[3];
-        ((s32 *)s1)[3] = s0[4];
+        s1->result.words[0] = s0[1];
+        s1->result.words[1] = s0[2];
+        s1->result.words[2] = s0[3];
+        s1->result.words[3] = s0[4];
         VU0_LQC2(31, 0, s1);
         VU0_OP("vitof0.xyzw $vf31, $vf31");
         s0 += 5;
@@ -824,15 +828,15 @@ u16 *func_002A1C90(ScriptThread *th, s16 *pc) {
         s0 += 1;
         break;
     case 4:
-        p = opus_no_get(obj300, sub, s0[1]);
+        p = opus_no_get(pool, sub, s0[1]);
         VU0_LQC2(31, 0x30, p);
         s0 += 2;
         break;
     case 5:
-        ((s32 *)s1)[0] = ((u8 *)sub)[0xC8];
-        ((s32 *)s1)[1] = ((u8 *)sub)[0xC9];
-        ((s32 *)s1)[2] = ((u8 *)sub)[0xCA];
-        ((s32 *)s1)[3] = s0[1];
+        s1->result.words[0] = sub->data.draw.color.channel[0];
+        s1->result.words[1] = sub->data.draw.color.channel[1];
+        s1->result.words[2] = sub->data.draw.color.channel[2];
+        s1->result.words[3] = s0[1];
         VU0_LQC2(31, 0, s1);
         VU0_OP("vitof0.xyzw $vf31, $vf31");
         s0 += 2;
@@ -847,7 +851,7 @@ u16 *func_002A1C90(ScriptThread *th, s16 *pc) {
     VU0_QMFC2_NI(rgba, 31);
     MMI_OP2Z("ppach", rgba, rgba);
     MMI_OP2Z("ppacb", rgba, rgba);
-    *(u32 *)((u8 *)sub + 0xC8) = rgba;
+    sub->data.draw.color.word = rgba;
     return (u16 *)s0;
 }
 

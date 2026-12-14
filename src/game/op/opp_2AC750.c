@@ -1498,7 +1498,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
         draw->flags = c80;
         AMM_SEQ(); /* DEBT(ORDER): Set the flags before computing the matrix address. */
         m80 = (u8 *)th->m80;
-        h4 = hd->w04;
+        h4 = hd->drawParams.word;
         n = 0;
         __asm__ volatile("" : "+r"(n)); /* DEBT(ORDER): Initialize the counter before storing the draw pointers. */
         draw->field18 = 0;

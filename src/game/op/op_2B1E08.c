@@ -715,7 +715,7 @@ void op_wot_triger(s32 on) {
 
 void func_002B2C70(s32 bank) {
     W10Callback *e;
-    void (*fn)(s32, s32);
+    OpTimedHandler fn;
     s8 *list = &D_006F2F60[bank];
     s8 id;
     s32 i = 0;
@@ -754,7 +754,7 @@ void func_002B2D50(void) {
     func_002B2C70(0x60);
 }
 
-s32 func_002B2D58(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count, s32 bank)
+s32 func_002B2D58(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count, s32 bank)
 {
     s8 *p = &D_006F2F60[bank];
     s8 *end = p + 0x20;
@@ -785,18 +785,18 @@ search:
     return -1;
 }
 
-s32 func_002B2DF0(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count) {
+s32 func_002B2DF0(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
     return func_002B2D58(fn, arg0, arg1, count, 0);
 }
 
-s32 func_002B2E10(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count) {
+s32 func_002B2E10(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
     return func_002B2D58(fn, arg0, arg1, count, 0x20);
 }
 
-s32 func_002B2E30(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count) {
+s32 func_002B2E30(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
     return func_002B2D58(fn, arg0, arg1, count, 0x40);
 }
 
-s32 func_002B2E50(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count) {
+s32 func_002B2E50(OpTimedHandler fn, s32 arg0, s32 arg1, u16 count) {
     return func_002B2D58(fn, arg0, arg1, count, 0x60);
 }
