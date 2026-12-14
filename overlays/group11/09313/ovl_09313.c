@@ -1,7 +1,8 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09313 (0x01B007A8..0x01B01750)
  * .text: 10 functions (4,000 bytes)
  */
-#include "common.h"
+#include "p8_types.h"
+#include "mdc_draw.h"
 #include "vu0.h"
 
 typedef struct Particle9313 {
@@ -19,16 +20,6 @@ typedef struct Particle9313 {
     int state;        /* 0x5C */
 } Particle9313;
 
-typedef struct Task9313 Task9313;
-struct Task9313 {
-    u8 pad00[8];
-    Task9313 *p08;    /* 0x08 */
-    u8 pad0C[4];
-    int cb;           /* 0x10 */
-    int timer;        /* 0x14 */
-    u8 prio;          /* 0x18 */
-};
-
 typedef struct Spawner9313 {
     int idx;          /* 0x00 */
     int wait;         /* 0x04 */
@@ -41,7 +32,7 @@ extern u8 *D_01B0637C;
 extern u8 *D_01B0632C;
 extern u8 *D_01B06330;
 extern Particle9313 *D_01B06328;
-extern u8 D_01B06338[];
+extern P8PppMgr D_01B06338;
 extern u8 D_01B0B6E0[];
 extern u8 D_01B00040[];
 extern u8 D_01B06240[];
@@ -49,38 +40,38 @@ extern u8 D_01B062C0[];
 extern u8 D_01B00338[];
 extern u8 D_01B05C88[];
 extern u8 D_01B00350[];
-extern u8 D_01B061D0[];
-extern u8 D_01B05CB0[];
-extern u8 D_01B06040[];
+extern OverlayDraw D_01B061D0;
+extern P8PObj D_01B05CB0[3];
+extern P8PObj D_01B06040;
 extern s8 D_01B06320[];
 extern Spawner9313 D_01B06170;
 extern int D_01B003B0[];
-extern u8 D_01B049F0[];
-extern void func_01B00788(void);
+extern void D_01B049F0(P8PObj *);
+extern void func_01B00788(P8Task *task);
 
 int func_002B49A0(void *a0, int a1, int a2);
-void func_01B04358(void *a0, void *a1, void *a2, int a3);
+void func_01B04358(P8PppMgr *a0, void *a1, void *a2, int a3);
 void func_01B05800(void *a0, float f0, float f1, int a1, int a2);
 void func_01B03940(int a0);
 void func_01B05A38(void *a0, int a1);
 void func_01B05B10(void *a0, void *a1, void *a2, int a3);
 void func_01B034F8(int a0, void *a1, void *a2);
-Task9313 *func_01B040D0(void *fn);
-void func_01B04298(Task9313 *t);
-int func_001038F8(void);
+P8Task *func_01B040D0(P8TaskFn fn);
+void func_01B04298(P8Task *t);
+void *func_001038F8(void);
 int func_01B035B0(void *a0);
 float func_01B019E8(int a0);
-void func_01B04430(void *a0, void *a1, int a2, float f0, int a3, int a4, void *a5);
+P8PObj *func_01B04430(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 void func_01B01B10(int a0, void *a1, int a2);
 void func_01B02F00(void *a0);
 int func_002EFD78(void);
-int func_01B04510(void *a0, void *a1);
+int func_01B04510(P8PppMgr *a0, void *a1);
 int func_01B018C0(int a0);
 void func_001CE2F0(int a0, int a1);
 void func_01B031E0(void *a0, void *a1);
 void func_002DCE38(void *dst, void *a, void *b);
-u8 *func_002B7B20(int a0, void *a1);
-void func_01B04150(void *a0);
+u8 *func_002B7B20(int a0, OpMdDrawReq *a1);
+void func_01B04150(P8Task *a0);
 float func_002B3DB0(float a0);
 float func_002B3DF8(float a0);
 void func_01B05268(void *a0, void *a1, void *a2);
@@ -89,30 +80,30 @@ void func_002DD318(void *dst, void *src, float a);
 void func_002DCE08(void *dst, void *m, void *v);
 void func_002DD270(void *dst, void *src, float a);
 void func_002DD1C8(void *dst, void *src, float a);
-u8 *func_01B05A88(void);
+P8PObj *func_01B05A88(void);
 
 void func_01B00988(void);
-void func_01B00A28(void);
-void func_01B00A40(Task9313 *a0);
-void func_01B00CF8(Task9313 *a0);
+void func_01B00A28(P8Task *task);
+void func_01B00A40(P8Task *a0);
+void func_01B00CF8(P8Task *a0);
 void func_01B00DD0(void *a0, u8 a1);
 Particle9313 *func_01B00E98(void);
-void func_01B00ED0(Task9313 *a0);
-void func_01B01140(void);
-void func_01B015D0(Task9313 *a0);
+void func_01B00ED0(P8Task *a0);
+void func_01B01140(P8Task *task);
+void func_01B015D0(P8Task *a0);
 
 int func_01B007A8(void)
 {
     u8 *base = D_01B88B40;
-    u8 *s0 = D_01B06338;
+    P8PppMgr *s0 = &D_01B06338;
     int i;
-    Task9313 *t;
+    P8Task *t;
 
     D_01B0637C = base + 0x40000;
     D_01B0632C = base + 0x140000;
     D_01B06328 = (Particle9313 *)(base + 0x165000);
     D_01B06378 = base;
-    *(int *)(s0 + 0x2C) = func_002B49A0(D_01B0B6E0, 8, 0);
+    s0->cfg = (P8PppCfg *)func_002B49A0(D_01B0B6E0, 8, 0);
     func_01B04358(s0, D_01B00040, D_01B06378, 0x40000);
     func_01B05800(D_01B06240, 1.0f, 0.75f, 0x10, 0);
     func_01B05800(D_01B06240 + 0x40, 0.75f, 1.0f, 0x10, 0xBD);
@@ -126,93 +117,93 @@ int func_01B007A8(void)
     *(int *)(D_01B062C0 + 0x54) = -1;
     func_01B034F8(-1, D_01B05C88, D_01B00350);
     t = func_01B040D0(func_01B00A28);
-    t->prio = 1;
+    t->group = 1;
     func_01B04298(t);
     t = func_01B040D0(func_01B00A40);
-    t->timer = 0x55;
-    t->prio = 2;
+    t->arg.value = 0x55;
+    t->group = 2;
     func_01B04298(t);
     return 0;
 }
 
 void func_01B00988(void)
 {
-    u8 *p = D_01B061D0;
+    OverlayDraw *p = &D_01B061D0;
 
-    *(int *)(p + 0x00) = 0x80;
-    *(int *)(p + 0x04) = func_001038F8();
-    p[0x09] = 0x80;
-    p[0x18] = 0x80;
-    p[0x19] = 0x80;
-    p[0x1A] = 0x80;
-    p[0x1B] = 0x80;
-    p[0x08] = 0x44;
-    *(u16 *)(p + 0x42) = 9;
-    p[0x0A] = 0;
-    *(u16 *)(p + 0x0C) = 0;
-    *(u16 *)(p + 0x0E) = 0;
-    *(int *)(p + 0x10) = 0;
-    *(int *)(p + 0x14) = 0;
-    p[0x1C] = 0;
-    p[0x1D] = 0;
-    p[0x1E] = 0;
-    p[0x1F] = 0;
-    *(int *)(p + 0x20) = 0;
-    *(int *)(p + 0x34) = 0;
-    *(int *)(p + 0x38) = 0;
-    *(int *)(p + 0x3C) = 0;
-    *(u16 *)(p + 0x40) = 0;
-    *(int *)(p + 0x44) = 0;
-    *(int *)(p + 0x48) = 0;
+    p->flags = 0x80;
+    p->packetStart = func_001038F8();
+    p->drawIdHi = 0x80;
+    p->red = 0x80;
+    p->green = 0x80;
+    p->blue = 0x80;
+    p->alpha = 0x80;
+    p->drawIdLo = 0x44;
+    p->x42 = 9;
+    p->x0A = 0;
+    p->x0C = 0;
+    p->x0E = 0;
+    p->u = 0;
+    p->v = 0;
+    p->x1C = 0;
+    p->x1D = 0;
+    p->x1E = 0;
+    p->x1F = 0;
+    p->matrix = 0;
+    mdcRequest(p)->packet = 0;
+    mdcRequest(p)->points = 0;
+    mdcRequest(p)->x3C = 0;
+    p->x40 = 0;
+    mdcRequest(p)->x44 = 0;
+    mdcRequest(p)->x48 = 0;
 }
 
-void func_01B00A28(void)
+void func_01B00A28(P8Task *task)
 {
     D_01B06330 = D_01B0632C;
 }
 
-void func_01B00A40(Task9313 *a0)
+void func_01B00A40(P8Task *a0)
 {
-    u8 *s0;
+    P8PppMgr *s0;
     float ang;
-    u8 *s1;
-    Task9313 *t;
+    P8PObj *s1;
+    P8Task *t;
 
     func_01B035B0(D_01B05C88);
-    if (--a0->timer > 0) {
+    if (--a0->arg.value > 0) {
         return;
     }
-    s0 = D_01B06338;
+    s0 = &D_01B06338;
     ang = func_01B019E8(-1);
     s1 = D_01B05CB0;
     func_01B04430(s0, s1, 3, 0.12f, 0, 0, 0);
-    func_01B01B10(-1, s1 + 0xD0, 0);
-    *(float *)(s1 + 0xC4) = ang;
-    *(float *)(s1 + 0xD4) -= 21.6f;
-    *(float *)(s1 + 0xE8) = -19.2f;
-    s1 += 0x130;
+    func_01B01B10(-1, s1->trans.f, 0);
+    s1->rot.v.y = ang;
+    s1->trans.v.y -= 21.6f;
+    s1->offset.v.z = -19.2f;
+    s1++;
 
     func_01B04430(s0, s1, 3, 0.07f, 0, 0, 0);
-    func_01B01B10(-1, s1 + 0xD0, 0);
-    *(float *)(s1 + 0xC4) = ang;
-    *(float *)(s1 + 0xD4) -= 19.2f;
-    *(float *)(s1 + 0xE0) = -8.4f;
-    *(float *)(s1 + 0xE8) = -10.8f;
-    s1 += 0x130;
+    func_01B01B10(-1, s1->trans.f, 0);
+    s1->rot.v.y = ang;
+    s1->trans.v.y -= 19.2f;
+    s1->offset.v.x = -8.4f;
+    s1->offset.v.z = -10.8f;
+    s1++;
 
     func_01B04430(s0, s1, 3, 0.07f, 0, 0, 0);
-    func_01B01B10(-1, s1 + 0xD0, 0);
-    *(float *)(s1 + 0xC4) = ang;
-    *(float *)(s1 + 0xD4) -= 19.2f;
-    *(float *)(s1 + 0xE0) = 8.4f;
-    *(float *)(s1 + 0xE8) = -10.8f;
+    func_01B01B10(-1, s1->trans.f, 0);
+    s1->rot.v.y = ang;
+    s1->trans.v.y -= 19.2f;
+    s1->offset.v.x = 8.4f;
+    s1->offset.v.z = -10.8f;
 
-    s1 = D_01B06040;
+    s1 = &D_01B06040;
     func_01B04430(s0, s1, 0, 0.2f, 0, 0, 0);
-    func_01B01B10(-1, s1 + 0xD0, 3);
-    *(float *)(s1 + 0xC4) = ang;
-    *(float *)(s1 + 0xD4) -= 1.0f;
-    *(float *)(s1 + 0xE8) = -19.2f;
+    func_01B01B10(-1, s1->trans.f, 3);
+    s1->rot.v.y = ang;
+    s1->trans.v.y -= 1.0f;
+    s1->offset.v.z = -19.2f;
 
     func_01B02F00(D_01B06320);
     D_01B06170.idx = 0;
@@ -220,31 +211,31 @@ void func_01B00A40(Task9313 *a0)
     D_01B06170.count = 8;
 
     t = func_01B040D0(func_01B015D0);
-    t->timer = (int)&D_01B06170;
+    t->arg.work = &D_01B06170;
     func_01B04298(t);
 
     t = func_01B040D0(func_01B00ED0);
-    t->timer = 0x68;
+    t->arg.value = 0x68;
     func_01B04298(t);
 
     t = func_01B040D0(func_01B01140);
     func_01B04298(t);
 
-    a0->p08->cb = (int)func_01B00CF8;
+    a0->top->fn = func_01B00CF8;
 }
 
-void func_01B00CF8(Task9313 *a0)
+void func_01B00CF8(P8Task *a0)
 {
     int r0 = func_01B035B0(D_01B05C88);
-    int r1 = func_01B04510(D_01B06338, D_01B0637C);
+    int r1 = func_01B04510(&D_01B06338, D_01B0637C);
     int i;
 
     if (r1 == 1 && r0 == 1) {
         for (i = 0; i < D_01B003B0[1]; i++) {
             func_001CE2F0(func_01B018C0(i), 0);
         }
-        a0->timer = 3;
-        a0->p08->cb = (int)func_01B00788;
+        a0->arg.value = 3;
+        a0->top->fn = func_01B00788;
     }
 }
 
@@ -254,16 +245,16 @@ void func_01B00DD0(void *a0, u8 a1)
     float m1[16];
     float m2[16];
     int h = func_002B49A0(D_01B0B6E0, 4, 0);
-    u8 *p;
+    OpMdDrawReq *p;
 
     func_01B031E0(m1, m2);
     func_002DCE38(m0, m2, a0);
     func_002DCE38(m0, m1, m0);
-    p = D_01B061D0;
-    p[0x1B] = a1;
-    *(u8 **)(p + 0x34) = D_01B06330;
-    *(void **)(p + 0x20) = m0;
-    *(void **)(p + 0x44) = m0;
+    p = mdcRequest(&D_01B061D0);
+    p->color.channel[3] = a1;
+    p->packet = D_01B06330;
+    p->matrix = m0;
+    p->x44 = m0;
     D_01B06330 = func_002B7B20(h, p);
 }
 
@@ -280,14 +271,14 @@ Particle9313 *func_01B00E98(void)
     return 0;
 }
 
-void func_01B00ED0(Task9313 *a0)
+void func_01B00ED0(P8Task *a0)
 {
     float m[16];
     float v[4];
     float rot[4];
     Particle9313 *p;
 
-    if (--a0->timer <= 0) {
+    if (--a0->arg.value <= 0) {
         func_01B04150(a0);
         return;
     }
@@ -357,7 +348,7 @@ static inline void wrap_angle(float *dst, float delta)
     *dst = r;
 }
 
-void func_01B01140(void)
+void func_01B01140(P8Task *task)
 {
     float base[16];
     float mat[16];
@@ -446,11 +437,11 @@ void func_01B01140(void)
     }
 }
 
-void func_01B015D0(Task9313 *a0)
+void func_01B015D0(P8Task *a0)
 {
-    Spawner9313 *sp = (Spawner9313 *)a0->timer;
+    Spawner9313 *sp = a0->arg.work;
     s8 id;
-    u8 *s0;
+    P8PObj *s0;
 
     if (sp->wait > 0) {
         sp->wait--;
@@ -462,21 +453,21 @@ void func_01B015D0(Task9313 *a0)
     }
     id = D_01B06320[sp->idx];
     {
-        int r = (int)func_01B05A88();
+        P8PObj *r = func_01B05A88();
         if (r != 0) {
-            s0 = (u8 *)r;
-            func_01B04430(D_01B06338, s0, 1, 0.2f, 0, 0, D_01B049F0);
-            func_01B01B10(id, s0 + 0xD0, 1);
-            *(float *)(s0 + 0xC4) = func_01B019E8(id);
-            *(int *)(s0 + 0x120) = func_01B018C0(id);
+            s0 = r;
+            func_01B04430(&D_01B06338, s0, 1, 0.2f, 0, 0, D_01B049F0);
+            func_01B01B10(id, s0->trans.f, 1);
+            s0->rot.v.y = func_01B019E8(id);
+            s0->param.chr = func_01B018C0(id);
         }
-        r = (int)func_01B05A88();
+        r = func_01B05A88();
         if (r != 0) {
-            s0 = (u8 *)r;
-            func_01B04430(D_01B06338, s0, 2, 0.15f, 2, 0, 0);
-            func_01B01B10(id, s0 + 0xD0, 3);
-            *(float *)(s0 + 0xC4) = func_01B019E8(id);
-            *(float *)(s0 + 0xD4) -= 1.0f;
+            s0 = r;
+            func_01B04430(&D_01B06338, s0, 2, 0.15f, 2, 0, 0);
+            func_01B01B10(id, s0->trans.f, 3);
+            s0->rot.v.y = func_01B019E8(id);
+            s0->trans.v.y -= 1.0f;
         }
     }
     sp->idx++;

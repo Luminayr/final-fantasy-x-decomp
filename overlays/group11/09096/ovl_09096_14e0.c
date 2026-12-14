@@ -1,16 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x10];
-    s32 fn10;
-} TaskSub;
-
-typedef struct {
-    u8 pad00[0x08];
-    TaskSub *p08;
-    u8 pad0C[0x08];
-    s32 w14;
-} Task14E0;
+#include "task_transition.h"
 
 extern u8 D_01B054A8[];
 extern int D_01B05544;
@@ -26,9 +14,9 @@ extern void func_01B01778(void);
 extern int MsVoiceStatus(void);
 extern void func_01B01730(void);
 extern void func_01B02DF0(int, int);
-extern void func_01B004C8(void);
+extern void func_01B004C8(P8Task *);
 
-void ovl_09096_14e0(Task14E0 *t)
+void ovl_09096_14e0(P8Task *t)
 {
     int done = func_01B037F8(D_01B054A8);
 
@@ -64,8 +52,7 @@ void ovl_09096_14e0(Task14E0 *t)
                 func_01B01730();
                 func_01B02DF0(0, 0);
             }
-            t->w14 = 3;
-            t->p08->fn10 = (s32)func_01B004C8;
+            SetTaskCountdown(t, 3, func_01B004C8);
         }
     }
 }

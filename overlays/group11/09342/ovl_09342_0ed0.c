@@ -1,4 +1,4 @@
-#include "common.h"
+#include "task_transition.h"
 #include "vu0.h"
 
 typedef struct {
@@ -21,21 +21,8 @@ typedef struct {
     u8 pad54[0x0C];
 } Obj5670;
 
-typedef struct {
-    u8 pad00[0x10];
-    s32 p10;
-} TaskSub;
-
-typedef struct {
-    u8 pad00[0x08];
-    TaskSub *p08;
-    u8 pad0C[0x08];
-    void *w14;
-    u8 b18;
-} OvlTask;
-
 extern s32 D_01B0058C;
-extern u8 D_01B00970[];
+extern void D_01B00970(P8Task *);
 extern u8 D_01B055F8[];
 extern Obj5670 D_01B05670[];
 extern u8 D_01B05970[];
@@ -52,13 +39,13 @@ extern void func_01B016D0(int, Vec4 *);
 extern s32 func_01B02098(int, int);
 extern void func_01B02900(s32, int);
 extern int func_01B03040(void *);
-extern void func_01B03BE0(OvlTask *);
+extern void func_01B03BE0(P8Task *);
 extern int func_01B03FA0(void *, void *);
 
 void ovl_09342_10d0(int a0);
 void ovl_09342_1128(u8 *a0, int a1, int a2);
 
-void ovl_09342_0ed0(OvlTask *a0)
+void ovl_09342_0ed0(P8Task *a0)
 {
     int r1 = func_01B03040(D_01B055F8);
     int r2 = func_01B03FA0(D_01B05970, D_01B05AE4);
@@ -74,19 +61,16 @@ void ovl_09342_0ed0(OvlTask *a0)
             }
         }
         if (i == n) {
-            TaskSub *sub;
             ovl_09342_10d0(0);
-            sub = a0->p08;
-            *(void *volatile *)&a0->w14 = (void *)3;
-            *(volatile s32 *)&sub->p10 = (s32)D_01B00970;
+            SetTaskCountdown(a0, 3, D_01B00970);
         }
     }
 }
 
-void ovl_09342_0fb0(OvlTask *a0)
+void ovl_09342_0fb0(P8Task *a0)
 {
     Vec4 v00;
-    Obj5670 *e = (Obj5670 *)a0->w14;
+    Obj5670 *e = a0->arg.work;
 
     if (e->w40 > 0) {
         e->w40--;

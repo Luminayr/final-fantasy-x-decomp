@@ -1,16 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x10];
-    s32 fn10;
-} SubTask;
-
-typedef struct {
-    u8 pad00[0x8];
-    SubTask *sub08;
-    u8 pad0C[0x8];
-    s32 state14;
-} Task0BD0;
+#include "task_transition.h"
 
 typedef struct {
     u8 pad00[0x46C];
@@ -25,19 +13,18 @@ typedef struct {
 extern Work62B0 *D_01B062B0;
 extern u8 D_01B062C0[];
 extern void *D_01B06304;
-extern u8 D_01B00A10[];
+extern void D_01B00A10(P8Task *);
 extern s32 D_01B062A4;
 
 extern s32 func_01B040F8(void *, void *);
 
-void ovl_09249_0bd0(Task0BD0 *s1)
+void ovl_09249_0bd0(P8Task *s1)
 {
     Work62B0 *s0 = D_01B062B0;
     s32 r = func_01B040F8(D_01B062C0, D_01B06304);
 
     if (r == 1 && s0->w558 == 1 && s0->w46C <= 0) {
-        s1->state14 = 3;
-        s1->sub08->fn10 = (s32)D_01B00A10;
+        SetTaskCountdown(s1, 3, D_01B00A10);
     }
 }
 
