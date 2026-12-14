@@ -100,7 +100,7 @@ typedef struct FxSlot {
     s16 hA;
     u8 pad0C[4];
 } FxSlot;
-extern Cmd16 D_0057F7D0[];
+extern GsDmaPkt D_0057F7D0[];
 void Sg_GsStart(void);
 void Sg_GsEnd(void);
 void func_0011DF70(int a, int b, int c, int d, int e, int f, int g, int h);

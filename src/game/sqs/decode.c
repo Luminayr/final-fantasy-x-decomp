@@ -4,6 +4,7 @@
 #define spline_get_near_point _hdr_spline_get_near_point
 #define spline_get_near_point_init _hdr_spline_get_near_point_init
 #include "common.h"
+#include "ffx/q3.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
 #include "ffx/q6.h"
@@ -181,31 +182,13 @@ float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, in
     return spline_get_near_point(sp, rx, ry, rz, &diff[0], &diff[1], &diff[2], flag);
 }
 
-typedef struct Decode503E0 {
-    u8 pad0[0x503E0];
-    float m0[16];
-    float m1[16];
-    float m2[16];
-    float m3[16];
-    float v0[4];
-    float v1[4];
-    float v2[4];
-    float f50510;
-    u8 pad50514[0x14];
-    s32 w50528;
-    u8 pad5052C[0x5076C - 0x5052C];
-    s8 b5076C;
-    u8 pad5076D[6];
-    s8 b50773;
-} Decode503E0;
-
 extern float D_0031430C;
 void func_001ACB48(void *a, void *b, void *c, void *d, float f);
 void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e);
 void yiRenderEnable(int a);
 void func_00173450(void *a, void *b);
 
-void func_002545E0(Decode503E0 *a)
+void func_002545E0(S58FE54 *a)
 {
     int i;
 
@@ -246,7 +229,7 @@ extern MsScreen _dec_ms_screen __asm__("ms_screen");
 float func_002E8AB0(float);
 void func_002DD610(float *, float, float, float, float, float, float, float, float, float);
 
-void func_00254730(float *a0, int a1, int a2, Decode503E0 *a3)
+void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
 {
     MsScreen *scr = &_dec_ms_screen;
     float f20 = (float)a1;

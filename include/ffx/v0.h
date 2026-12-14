@@ -125,8 +125,14 @@ void func_0011D9E0(int r, int g, int b, int a, int q);
 void Sg_GsZBUF(int zmsk);
 void func_0011DAA8(int zmsk);
 
+/* Clear a command with one quadword store before the cursor is read again. */
+static inline void sgClearQword(u_long128 *slot)
+{
+    *slot = 0;
+}
+
 extern s32 D_00580924;    /* index of the open GIF tag in D_00580928 */
-extern Cmd16 *D_0058092C; /* the open GIF tag (NLOOP patched when the list is closed) */
+extern GsDmaPkt *D_0058092C; /* the open GIF tag (NLOOP patched when the list is closed) */
 
 s32 func_0012E140(Actor *a, void *op, ScriptCtx *ctx);
 

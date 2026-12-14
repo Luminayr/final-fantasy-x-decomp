@@ -378,8 +378,8 @@ void func_0011BD80(u8 v);
 void func_0011BF40(s32 v);
 void func_0011D228(void);
 char *func_0011D640(const char *s);
-Cmd16 *func_0011D740(void);
-void Sg_GsSetPacket(Cmd16 *buf);
+GsDmaPkt *func_0011D740(void);
+void Sg_GsSetPacket(GsDmaPkt *buf);
 void func_0011D800(void);
 void func_0011E3E0(s32 a, s32 b, s32 c);
 void func_0011E420(void);
@@ -4062,7 +4062,7 @@ void func_001577A8(void *a, void *b, int line);
 
 void func_00171530(void *a, int b, void (*fn)(void), void *arg);
 
-void func_002FC768(int a);
+s32 func_002FC768(s32 fd);
 
 int func_002FC8E8(int a, int b, int c);
 

@@ -108,12 +108,12 @@ void func_0015C810(void)
     S58FE54 *s = (S58FE54 *)D_0030DDF0;
     u8 *p = s->p5059C;
     int sz = *(int *)p;
-    u8 *data = p + 0x10;
+    float *data = (float *)(p + 0x10);
     int n = sz + 0x10;
 
     s->p5059C = p + n;
     if (n != 0x10) {
-        func_00254730((float *)data, s->w5051C, 0x1C0, (struct Decode503E0 *)s);
+        func_00254730(data, s->w5051C, 0x1C0, s);
         ((S58FE54 *)D_0030DDF0)->b5076D = 1;
     }
 }
@@ -1593,7 +1593,7 @@ void func_0015F508(int a0, int a1)
                 func_001577A8(D_0056B908, D_0056B848, 0x86D);
             }
             func_0015B798(_movopen_D_0030DDF0->w506EC, _movopen_D_0030DDF0->w506F0, _movopen_D_0030DDF0->b10080, _movopen_D_0030DDF0);
-            ((int (*)(int))func_002FC768)(_movopen_D_0030DDF0->w50544); /* DEBT(TYPE): header declares void, compiled as returning int */
+            func_002FC768(_movopen_D_0030DDF0->w50544);
             _movopen_D_0030DDF0->w50544 = -1;
         }
     } else {

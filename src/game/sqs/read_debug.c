@@ -267,7 +267,6 @@ extern void func_00162E00(int);
 extern PcFileEntry *func_00165D20(int, int);
 extern void func_0017135C(int);
 extern void func_002F8660(int);
-extern void func_002FC768(int);
 extern int Sa_CdRead_task(int, int, void *, void *, int);
 extern void TkSignalSemaBGThread(void);
 extern void cd_decode_data(s32);
