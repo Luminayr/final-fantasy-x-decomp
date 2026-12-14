@@ -13,9 +13,8 @@ extern s32 D_006F2E60[];
 
 u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
 {
-    /* DEBT(REG): match original register layout across VU0/MMI asm blocks. */
-    register P1MdOmd *omd __asm__("$16");
-    register P1MdArg3 *arg3 __asm__("$17");
+    P1MdOmd *omd;
+    P1MdArg3 *arg3;
     register P1MdReq *req __asm__("$18");
     register P1MdSpr *spr __asm__("$20");
     register void *nrm_buf __asm__("$21");
@@ -51,28 +50,23 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
         void *a0_dst = spr->mtx_dst;
         void *m1;
         void *m2;
-        __asm__("" : "+r"(a0_dst)); /* DEBT(ORDER): compute spr+0x2C0 at start of block */
 #ifdef P1_MD_5F98_HAS_FOG
-        *(volatile float *)&spr->f414 = arg3->range94.a;
+        *(float *)&spr->f414 = arg3->range94.a;
         base = req->vtx_base;
         g = arg3->range94.b;
 #else
-        *(volatile float *)&spr->f414 = arg3->range44.a;
+        *(float *)&spr->f414 = arg3->range44.a;
         base = req->vtx_base;
         g = arg3->range44.b;
 #endif
-        __asm__("" : "+f"(g), "+r"(base)); /* DEBT(ORDER): load base and g before swc1 0x428 */
         *(volatile float *)&spr->f428 = f1;
         *(volatile float *)&spr->f418 = g;
-        *(volatile float *)&spr->f424 = f1;
+        *(float *)&spr->f424 = f1;
         m1 = req->m1;
         {
             s32 n12 = omd->vtx_cnt;
-            __asm__("" : "+r"(m1), "+r"(n12)); /* DEBT(ORDER): load m1 and n12 before sw 0x394 */
             spr->vtx_buf = base;
-            __asm__ volatile("" : "+r"(n12) : : "memory"); /* DEBT(ORDER): sw 0x394 before sll and lw m2 */
             n12 <<= P1_MD_5F98_VTX_SHIFT;
-            __asm__("" : "+r"(n12)); /* DEBT(ORDER): sll before lw m2 */
             m2 = req->m2;
             base += n12;
         }
@@ -98,36 +92,34 @@ next_prim:
     case 0x10:
 #ifdef P1_MD_5F98_HAS_FOG
         {
-            register u32 c128 __asm__("$2") = 0x43000000;
+            u32 c128 = 0x43000000;
             register unsigned long tag0 __asm__("$4") = 0x903DC00000008001UL;
-            register unsigned long reglist __asm__("$5");
+            unsigned long reglist;
             register u32 t8 __asm__("$3");
             register u32 t12 __asm__("$2");
-            __asm__("" : "+r"(c128), "+r"(tag0)); /* DEBT(ORDER): build c128 and tag0 before sw 0x2EC */
-            *(volatile u32 *)&spr->prim_col[3] = c128;
+            *(u32 *)&spr->prim_col[3] = c128;
             __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): sw 0x2EC before building reglist */
             reglist = 0x0000000412412412UL;
             __asm__("" : "+r"(c128) : "r"(reglist)); /* DEBT(ORDER): build reglist before sw 0x2E0..0x2E8 */
             *(volatile u32 *)&spr->prim_col[0] = c128;
             *(volatile u32 *)&spr->prim_col[1] = c128;
-            *(volatile u32 *)&spr->prim_col[2] = c128;
+            *(u32 *)&spr->prim_col[2] = c128;
             *(volatile unsigned long *)&spr->tag0 = tag0;
             t8 = prim->tex0_lo;
-            __asm__("" : "+r"(t8)); /* DEBT(ORDER): load prim+8 before sd 0x1F8 */
             *(volatile unsigned long *)&spr->reglist0 = reglist;
-            *(volatile u32 *)&spr->tex0_lo = t8;
+            *(u32 *)&spr->tex0_lo = t8;
             t12 = prim->tex0_hi;
-            *(volatile u32 *)&spr->tex0_hi = t12;
+            *(u32 *)&spr->tex0_hi = t12;
         }
 #else
         {
-            register u32 t8 __asm__("$4") = prim->tex0_lo;
+            u32 t8 = prim->tex0_lo;
             register u32 t12 __asm__("$2");
-            *(volatile unsigned long *)&spr->tag0 = 0x902DC00000008001UL;
-            *(volatile u32 *)&spr->tex0_lo = t8;
-            *(volatile unsigned long *)&spr->reglist0 = 0x0000000412412412UL;
+            *(unsigned long *)&spr->tag0 = 0x902DC00000008001UL;
+            *(u32 *)&spr->tex0_lo = t8;
+            *(unsigned long *)&spr->reglist0 = 0x0000000412412412UL;
             t12 = prim->tex0_hi;
-            *(volatile u32 *)&spr->tex0_hi = t12;
+            *(u32 *)&spr->tex0_hi = t12;
         }
 #endif
         P1_MD_KICK_STATE_ZERO_UV(spr);

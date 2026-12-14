@@ -826,7 +826,7 @@ static inline int mov_ipu_not_eof(void)
     if (((*(volatile u32 *)0x10002010 >> 14) & 1) != 0) {
         return 0;
     }
-    b15 = (*(volatile u32 *)0x10002010 >> 15) & 1;
+    b15 = (*(u32 *)0x10002010 >> 15) & 1;
     return b15 ^ 1;
 }
 
@@ -892,7 +892,7 @@ int func_0015DE90(void)
             register u32 ic5 __asm__("$5") = ipu_ctrl;
             *(volatile u32 *)0x10002010 = ic5;
         }
-        *(volatile u32 *)0x10002000 = p9 | (mb == 0 ? 0x2C000000 : 0x28000000);
+        *(u32 *)0x10002000 = p9 | (mb == 0 ? 0x2C000000 : 0x28000000);
         mb = next_mb;
         while (*(volatile s32 *)0x10002010 < 0)
             ;
@@ -943,7 +943,7 @@ void func_0015F028(int idx, int mvx, int mvy, int type);
 
 int func_0015E1D0(void)
 {
-    register u8 *hdr __asm__("$4") = *(u8 **)(D_0030DDF0 + 0x5059C);
+    u8 *hdr = *(u8 **)(D_0030DDF0 + 0x5059C);
     volatile int b9;
     int sz;
     register u32 bE __asm__("$7");
@@ -1007,26 +1007,26 @@ int func_0015E1D0(void)
                 while (*p4 < 0)
                     ;
             }
-            mvx = ((s32)(*(volatile u32 *)0x10002000 << 20)) >> 16;
-            *(volatile u32 *)0x10002000 = 0x38000000;
+            mvx = ((s32)(*(u32 *)0x10002000 << 20)) >> 16;
+            *(u32 *)0x10002000 = 0x38000000;
             {
                 volatile s32 *p6 = (volatile s32 *)0x10002010;
                 __asm__ volatile("" : "+r"(p6));
                 while (*p6 < 0)
                     ;
             }
-            mvy = ((s32)(*(volatile u32 *)0x10002000 << 20)) >> 16;
-            *(volatile u32 *)0x10002000 = 0x38000000;
+            mvy = ((s32)(*(u32 *)0x10002000 << 20)) >> 16;
+            *(u32 *)0x10002000 = 0x38000000;
             {
                 register volatile s32 *p6b __asm__("$6") = (volatile s32 *)0x10002010;
                 while (*p6b < 0)
                     ;
             }
             {
-                u32 t = *(volatile u32 *)0x10002000;
+                u32 t = *(u32 *)0x10002000;
                 mvx = (s16)(mvx + t);
             }
-            *(volatile u32 *)0x10002000 = 0x38000000;
+            *(u32 *)0x10002000 = 0x38000000;
             {
                 register volatile s32 *p5b __asm__("$5") = (volatile s32 *)0x10002010;
                 while (*p5b < 0)
@@ -1044,7 +1044,7 @@ int func_0015E1D0(void)
                 volatile u32 *p6 = (volatile u32 *)0x10002010;
                 register u32 c3 __asm__("$3") = 0x01000000;
                 register u32 c5 __asm__("$5");
-                volatile u32 *p4;
+                u32 *p4;
                 register u32 v2 __asm__("$2");
                 c3 = ctrl_flags + c3;
                 c5 = 0x20000000;
@@ -1053,7 +1053,7 @@ int func_0015E1D0(void)
                 v2 = bA << 16;
                 *p6 = c3;
                 v2 |= c5;
-                p4 = (volatile u32 *)((u32)p4 | 0x2000);
+                p4 = (u32 *)((u32)p4 | 0x2000);
                 *p4 = v2;
             }
             {
@@ -1086,7 +1086,7 @@ int func_0015E1D0(void)
                 v5 = v9 << 16;
                 c4 = ctrl_flags + c4;
                 __asm__ volatile("" : "+r"(c4), "+r"(v3), "+r"(v5));
-                p6 = (volatile u32 *)((u32)p6 | 0x2010);
+                p6 = (u32 *)((u32)p6 | 0x2010);
                 v5 |= 0x28000000;
                 *p6 = c4;
                 v3 |= v5;
@@ -1478,7 +1478,7 @@ void func_0015F1F8(int addr, int size)
 void func_0015F258(int a, int b, int c)
 {
     *(volatile int *)0x1000E030 = 0xFF0000;
-    *(volatile int *)0x1000E000 &= 0x7CF;
+    *(int *)0x1000E000 &= 0x7CF;
     *(volatile int *)0x1000D410 = b;
     *(volatile int *)0x1000D480 = a;
     *(volatile int *)0x1000D420 = c / 16;
@@ -1488,7 +1488,7 @@ void func_0015F258(int a, int b, int c)
 void func_0015F2C8(int a, int b, int c)
 {
     *(volatile int *)0x1000E030 = 0xFF0000;
-    *(volatile int *)0x1000E000 &= 0x7CF;
+    *(int *)0x1000E000 &= 0x7CF;
     *(volatile int *)0x1000D010 = a;
     *(volatile int *)0x1000D080 = b;
     *(volatile int *)0x1000D020 = c / 16;
@@ -1806,7 +1806,7 @@ void func_0015FB30(void)
 {
     *(volatile int *)0x1000F590 = 0x10000;
     *(volatile int *)0x1000B000 &= 0xFFFFFEFF;
-    *(volatile int *)0x1000F590 = 0;
+    *(int *)0x1000F590 = 0;
     *(volatile int *)0x10002010 = 0x40000000;
     func_002E2528(0, 0);
     *(volatile int *)0x10002000 = 0;
@@ -1909,12 +1909,12 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
         func_002F8660(0);
         data = (u8 *)(p + 1);
         func_0015C328((u32)arg->inputTags, (u32)data, p->bytes);
-        *(volatile u32 *)0x10002010 = 0x40000000;
+        *(u32 *)0x10002010 = 0x40000000;
         func_002E2528(0, 0);
         *(volatile u32 *)0x10002000 = 0;
         func_002E2528(0, 0);
         func_0015FCB8((int)arg->inputTags);
-        *(volatile u32 *)0x10002010 = ipu_ctrl | 0x1200000;
+        *(u32 *)0x10002010 = ipu_ctrl | 0x1200000;
         frame = 0;
         if (p->frames != 0) {
             do {
@@ -2014,12 +2014,12 @@ void func_001600E0(ChrMovieBuf *arg)
         func_002F8660(0);
         data = (u8 *)(p + 1);
         func_0015C328((u32)arg->state.inputTags, (u32)data, p->bytes);
-        *(volatile u32 *)0x10002010 = 0x40000000;
+        *(u32 *)0x10002010 = 0x40000000;
         func_002E2528(0, 0);
         *(volatile u32 *)0x10002000 = 0;
         func_002E2528(0, 0);
         func_0015FCB8((int)arg->state.inputTags);
-        *(volatile u32 *)0x10002010 = ipu_ctrl | 0x1200000;
+        *(u32 *)0x10002010 = ipu_ctrl | 0x1200000;
         frame = 0;
         if (p->frames != 0) {
             do {

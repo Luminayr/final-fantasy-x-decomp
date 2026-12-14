@@ -115,7 +115,7 @@ u16 *opu_unit_ex(ScriptThread *th, u16 *pc)
 
 u16 *opu_task(ScriptThread *th, u16 *pc)
 {
-    ScriptSub *sub = th->sub; /* DEBT(ORDER): read before flag/i for register allocation */
+    ScriptSub *sub = th->sub;
     u32 flag = (u32)((s16)th->flags & 0x8000) << 16;
     u8 i = (th->flags & 0x3000) >> 12;
 
@@ -452,7 +452,7 @@ u16 *ope_anm(ScriptThread *th, u16 *pc)
     int c1 = 1;
     register int c48 __asm__("$4") = 0x48; /* DEBT(REG): load the initial draw parameter in a0. */
     register int c100 __asm__("$5") = 0x100; /* DEBT(REG): keep the scale in a1 through the flag store. */
-    register u8 *p __asm__("$6"); /* DEBT(REG): keep the argument bytes in a2 while a0 and a1 are prepared for opus_draw_on. */
+    u8 *p;
     IdList *slots;
 
     __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100)); /* DEBT(ORDER): materialize the four initial values before the stores. */
@@ -701,13 +701,13 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
     case 0x0000: {
         u16 cnt;
         /* DEBT(ORDER): Preserve the individual header stores before publishing the list. */
-        register volatile OppAnimList *mem __asm__("$7"); /* DEBT(REG): Keep the list base in a3 across header stores. */
+        register OppAnimList *mem __asm__("$7"); /* DEBT(REG): Keep the list base in a3 across header stores. */
 
         sub->bBB = 9;
         cnt = pc[1];
         {
             OppAnimList *p = op_malloc(th->pool.heap, cnt * sizeof(AnimWork) + sizeof(OppAnimList) + sizeof(AnimWork));
-            ((volatile ScriptSub *)sub)->pBC = p;
+            ((ScriptSub *)sub)->pBC = p;
             mem = p;
         }
         mem->count = cnt;
@@ -715,7 +715,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
         mem->writeCursor = 0;
         mem->drawParams.half[0] = sub->data.draw.params.half[0];
         mem->drawParams.half[1] = sub->data.draw.params.half[1];
-        mem->color.word = ((volatile ScriptSub *)sub)->data.draw.color.word;
+        mem->color.word = ((ScriptSub *)sub)->data.draw.color.word;
         sub->a8.animations = (OppAnimList *)mem;
         while (cnt != 0) {
             entry->pc = 0;
@@ -754,7 +754,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                 MMI_SQ_ZERO(0x4C, entry);
                 {
                     register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
-                    ((volatile AnimWork *)entry)->subIndex = d;
+                    ((AnimWork *)entry)->subIndex = d;
                 }
                 __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
                 *(u_long128 *)entry->velocity = *(u_long128 *)orig_sub->value[1];

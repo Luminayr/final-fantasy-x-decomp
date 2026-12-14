@@ -84,7 +84,6 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             }
         }
         {
-            /* DEBT(REG): constants reloaded on every pass (the original loop is too large for invariant motion) */
             float one = 1.0f;
             pv[3] = one;
         }
@@ -576,7 +575,6 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
             head = fifo->head;
             if (!shortUsed) { /* Read the architectural zero used for the first prepend. */
                 register u32 zero __asm__("$0"); /* DEBT(REG): Read architectural zero when resetting the point offset at the ring head. */
-                __asm__("" : "=r"(zero)); /* DEBT(FAKE): Model the implicit value of zero without emitting a definition. */
                 off = zero;
                 __asm__("" : "+r"(head), "+r"(off)); /* DEBT(ORDER): Keep head, off live here before the store to fifo->head. */
                 fifo->head = head + 1;

@@ -13,15 +13,14 @@ extern s32 D_006F2E60[];
 
 s32 P1_MD_7938_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3, void *arg4Arg, s32 arg5Arg)
 {
-    /* DEBT(REG): match original register layout across VU0/MMI asm blocks. */
-    register P1MdOmd *omd __asm__("$16");
-    register P1MdArg4Range *arg4 __asm__("$17");
-    register s32 arg5 __asm__("$18");
-    register P1MdSprExt *spr __asm__("$20");
-    register P1MdReq *req __asm__("$21");
+    P1MdOmd *omd;
+    P1MdArg4Range *arg4;
+    s32 arg5;
+    P1MdSprExt *spr;
+    P1MdReq *req;
     register void *nrm_buf __asm__("$22");
     register P1MdPrim *prim __asm__("$24");
-    register void *vtx_buf __asm__("$25");
+    void *vtx_buf;
     s32 fog;
 
     (void)arg2;
@@ -31,9 +30,7 @@ s32 P1_MD_7938_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3, void *ar
     __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s6..s3 */
 
     spr = func_002B3888(0x1800);
-    __asm__("" : "+r"(spr)); /* DEBT(CSE): keep spr in $s4 */
     req = func_002B73D8(omd, req, spr);
-    __asm__("" : "+r"(req)); /* DEBT(CSE): keep req in $s5 */
     P1_MD_ZERO_QW(0x1E0, spr);
     {
         register u32 col __asm__("$6") = req->color;
@@ -63,7 +60,7 @@ next_prim:
     case 0x10:
         {
             unsigned long reglist = 0x0000000412412412UL;
-            register u32 off0 __asm__("$4") = req->tex_off_lo; /* DEBT(REG): swap $v1/$a0 */
+            u32 off0 = req->tex_off_lo;
             register u32 off1 __asm__("$3") = req->tex_off_hi; /* DEBT(REG): swap $v1/$a0 */
             spr->tag0 = P1_MD_7938_TAG0;
             spr->reglist0 = reglist;

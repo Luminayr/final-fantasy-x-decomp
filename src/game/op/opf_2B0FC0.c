@@ -151,7 +151,7 @@ int func_002B1170(ScriptThread *th, int a1)
     register u32 off __asm__("$3");
     register float f0 __asm__("$f0");
     float f1;
-    register float f2 __asm__("$f2");
+    float f2;
     register float f3 __asm__("$f3");
     register float sc __asm__("$f4");
     register float r __asm__("$f5");

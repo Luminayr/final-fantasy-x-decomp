@@ -37,7 +37,6 @@ void P1_MD_4FD0_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void
         omd->flags = f | 4;
     }
     req = func_002B73D8(omd, req, spr);
-    __asm__("" : "+r"(req)); /* DEBT(CSE): keep req in $s5 */
     {
         register u32 col __asm__("$6") = req->color;
         P1_MD_UNPACK_COLOR(col);
@@ -63,16 +62,15 @@ void P1_MD_4FD0_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void
     nrm_buf = spr->nrm_buf;
     prim = (P1MdPrim *)((u8 *)omd + omd->prim_off);
     {
-        register u8 *clip_tab __asm__("$3") = D_004F43A0;
+        u8 *clip_tab = D_004F43A0;
         P1_MD_LOAD_CLIP_BOUNDS(clip_tab);
     }
-    __asm__("" : "+r"(omd), "+r"(arg2), "+r"(nrm_buf)); /* DEBT(REG): occupy $s0/$s1/$s6 across loop */
 next_prim:
     switch (prim->type) {
     case 0x10:
         {
-            register unsigned long tag0 __asm__("$2") = 0x902DC00000008001UL;
-            register unsigned long reglist __asm__("$3") = 0x0000000412412412UL;
+            unsigned long tag0 = 0x902DC00000008001UL;
+            unsigned long reglist = 0x0000000412412412UL;
 #ifdef P1_MD_4FD0_UNPACK_PRIM_COLOR
             register unsigned long tex0 __asm__("$4");
 #else
@@ -94,7 +92,7 @@ next_prim:
         }
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 prev __asm__("$2");
+            s32 prev;
             count = prim->tri_cnt;
             prev = st[1];
             st[1] = prev + count;
@@ -106,9 +104,9 @@ next_prim:
         break;
     }
     {
-        register s32 *st __asm__("$4") = D_006F2E60;
-        register s32 n __asm__("$3") = spr->tri_stat;
-        register s32 prev __asm__("$2") = st[4];
+        s32 *st = D_006F2E60;
+        s32 n = spr->tri_stat;
+        s32 prev = st[4];
         st[4] = prev + n;
     }
     __asm__("" : : "r"(omd), "r"(arg2), "r"(keep_s2), "r"(nrm_buf));

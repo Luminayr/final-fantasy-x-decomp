@@ -64,20 +64,18 @@ void P1_MD_4818_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void
         s32 u1 = arg4->u1 << 4;
         s32 u2 = arg4->u2 << 4;
         void *uv = spr->uv_buf;
-        __asm__("" : "+r"(uv)); /* DEBT(ORDER): load uv from spr ($s4) instead of $a2 */
         func_002D1AB8(omd, req, spr, uv, u0, u1, u2);
     }
     vtx_buf = spr->vtx_buf;
     nrm_buf = spr->nrm_buf;
     prim = (P1MdPrim *)((u8 *)omd + omd->prim_off);
     P1_MD_LOAD_CLIP_BOUNDS(D_004F43A0);
-    __asm__("" : "+r"(omd), "+r"(arg2)); /* DEBT(REG): occupy $s0/$s1 across loop so D_006F2E60 hi lands in $s8 */
 next_prim:
     switch (prim->type) {
     case 0x10:
         {
-            register unsigned long tag0 __asm__("$2") = 0x902DC00000008001UL;
-            register unsigned long reglist __asm__("$3") = 0x0000000412412412UL;
+            unsigned long tag0 = 0x902DC00000008001UL;
+            unsigned long reglist = 0x0000000412412412UL;
 #ifdef P1_MD_4818_UNPACK_PRIM_COLOR
             register unsigned long tex0 __asm__("$4");
 #else
@@ -99,7 +97,7 @@ next_prim:
         }
         {
             register s32 *st __asm__("$8") = D_006F2E60;
-            register s32 prev __asm__("$2");
+            s32 prev;
             count = prim->tri_cnt;
             prev = st[1];
             st[1] = prev + count;
@@ -111,9 +109,9 @@ next_prim:
         break;
     }
     {
-        register s32 *st __asm__("$4") = D_006F2E60;
-        register s32 n __asm__("$3") = spr->tri_stat;
-        register s32 prev __asm__("$2") = st[4];
+        s32 *st = D_006F2E60;
+        s32 n = spr->tri_stat;
+        s32 prev = st[4];
         st[4] = prev + n;
     }
     __asm__("" : : "r"(omd), "r"(arg2), "r"(keep_s2));

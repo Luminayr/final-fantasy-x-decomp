@@ -15,7 +15,6 @@ void func_002DCE38(void *dst, const void *left, const void *right)
     VU0_LQC2(6, 0x20, left);
     VU0_LQC2(7, 0x30, left);
     MIPS_ADDIU0(columns, 4);
-    __asm__ volatile("" : "=r"(zero)); /* DEBT(FAKE): Model the implicit value of zero without emitting a definition. */
     do {
         VU0_LQC2(8, 0, right);
         VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
@@ -52,7 +51,7 @@ float func_002DCEA0(const void *lhs, const void *rhs)
     VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
     VU0_QMFC2_NI(bits, 5);
     MIPS_ASM_MTC1(r, bits);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    MIPS_NOP();
     return r;
 }
 
@@ -101,7 +100,7 @@ void func_002DCF00(volatile u_long128 *dst, const volatile u_long128 *src)
     dst[3] = row3;
 }
 
-void func_002DCF48(volatile u_long128 *dst, const volatile u_long128 *src)
+void func_002DCF48(u_long128 *dst, const u_long128 *src)
 {
     register u_long128 row0 __asm__("$8"); /* DEBT(REG): row0 in $8 holds an input quadword for the packed transpose. */
     register u_long128 row1 __asm__("$9"); /* DEBT(REG): row1 in $9 holds an input quadword for the packed transpose. */
@@ -228,9 +227,9 @@ void func_002DD080(Blk64 *dst, Blk64 *src, float *offset)
     row1 = ((const volatile u_long128 *)src)[1];
     row2 = ((const volatile u_long128 *)src)[2];
     VU0_OP("vadd.xyz $vf5, $vf5, $vf4");
-    ((volatile u_long128 *)dst)[0] = row0;
-    ((volatile u_long128 *)dst)[1] = row1;
-    ((volatile u_long128 *)dst)[2] = row2;
+    ((u_long128 *)dst)[0] = row0;
+    ((u_long128 *)dst)[1] = row1;
+    ((u_long128 *)dst)[2] = row2;
     VU0_SQC2(5, 0x30, dst);
 }
 
@@ -452,7 +451,6 @@ void func_002DD8A8(void *dst, const void *matrix, const void *src, int count, in
     VU0_LQC2(5, 0x10, matrix);
     VU0_LQC2(6, 0x20, matrix);
     VU0_LQC2(7, 0x30, matrix);
-    __asm__ volatile("" : "=r"(zero)); /* DEBT(FAKE): Model the implicit value of zero without emitting a definition. */
     do {
         VU0_LQC2(8, 0, src);
         VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
@@ -590,7 +588,6 @@ int func_002DDA58(const void *lower, const void *upper, const void *matrix, cons
     VU0_LQC2(10, 0, upper);
     VU0_LQC2(11, 0, lower);
     VU0_LQC2(12, 0, upper);
-    __asm__ volatile("" : "=r"(zero)); /* DEBT(FAKE): Model the implicit value of zero without emitting a definition. */
     do {
         VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
         VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
@@ -617,7 +614,6 @@ int func_002DDA58(const void *lower, const void *upper, const void *matrix, cons
     } while (zero != count);
     MIPS_ADDI0(flags, 1);
 done:
-    __asm__ volatile("" : "+r"(flags)); /* DEBT(ORDER): Keep flags live here before the return of flags. */
     return flags;
 }
 
@@ -635,5 +631,5 @@ void func_002DDAE8(void)
     VU0_CTC2_NI(28, t0);
     SYNC_P();
     *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[0];
-    *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[1];
+    *(u_long128 *)0x10004000 = _ffx_D_00566310[1];
 }

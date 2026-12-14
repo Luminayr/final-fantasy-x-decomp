@@ -15,13 +15,12 @@ extern s32 D_006F2E60[];
 void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void *arg4Arg)
 {
     u8 stack_pad[0xA0];
-    /* DEBT(REG): match original register layout across VU0/MMI asm blocks. */
-    register u8 *req_in __asm__("$16");
-    register P1MdArg4Range *arg4 __asm__("$17");
-    register P1MdArg3 *arg3 __asm__("$18");
-    register P1MdOmd *omd __asm__("$19");
-    register P1MdSpr *spr __asm__("$20");
-    register P1MdReq *req __asm__("$21");
+    u8 *req_in;
+    P1MdArg4Range *arg4;
+    P1MdArg3 *arg3;
+    P1MdOmd *omd;
+    P1MdSpr *spr;
+    P1MdReq *req;
     register void *nrm_buf __asm__("$22");
     register P1MdPrim *prim __asm__("$24");
     register void *vtx_buf __asm__("$25");
@@ -34,9 +33,7 @@ void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void
     __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a1 and before sd s6..s4 */
 
     spr = func_002B3888(0x1800);
-    __asm__("" : "+r"(spr)); /* DEBT(CSE): keep spr in $s4 */
     req = &spr->req;
-    __asm__("" : "+r"(req)); /* DEBT(CSE): keep req in $s5 */
     P1_MD_COPY_QW(req, req_in);
     P1_MD_COPY_QW((u8 *)spr + 0x310, req_in + 0x10);
     P1_MD_COPY_QW((u8 *)spr + 0x320, req_in + 0x20);
@@ -51,8 +48,8 @@ void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void
         float f2 = f0 * arg3->range44.a;
         float f3 = 0.05f;
         float f4 = 0.00390625f;
-        register s32 off8 __asm__("$2") = omd->vtx_off;
-        register s32 offc __asm__("$3") = omd->nrm_off;
+        s32 off8 = omd->vtx_off;
+        s32 offc = omd->nrm_off;
         req->vtx_src = (u8 *)omd + off8;
         req->nrm_src = (u8 *)omd + offc;
         f0 *= f3;
@@ -106,7 +103,7 @@ void P1_MD_3078_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg, void
         register u_long128 q30 __asm__("$3") = env->q30;
         register unsigned long r5 __asm__("$5") = 5UL;
         register unsigned long r42 __asm__("$4") = 0x42UL;
-        register unsigned long r8 __asm__("$6") = 8UL;
+        unsigned long r8 = 8UL;
         spr->alpha_reg = r42;
         spr->env_q30 = q30;
         spr->clamp_val = r5;
@@ -119,9 +116,9 @@ next_prim:
     case 0x10:
 #ifdef P1_MD_3078_UNPACK_PRIM_COLOR
         {
-            register unsigned long reglist __asm__("$4") = 0x0000000412412412UL;
-            register unsigned long tag0 __asm__("$2") = 0x903DC00000008001UL;
-            register unsigned long tag1 __asm__("$3") = 0x9035C00000008001UL;
+            unsigned long reglist = 0x0000000412412412UL;
+            unsigned long tag0 = 0x903DC00000008001UL;
+            unsigned long tag1 = 0x9035C00000008001UL;
             spr->tag0 = tag0;
             spr->tag1 = tag1;
             spr->reglist1 = reglist;
@@ -133,9 +130,9 @@ next_prim:
         spr->tex0_hi = prim->tex0_hi + (req->tex_off_hi << 5);
 #else
         {
-            register unsigned long reglist __asm__("$7") = 0x0000000412412412UL;
-            register unsigned long tag0 __asm__("$5") = 0x902DC00000008001UL;
-            register unsigned long tag1 __asm__("$6") = 0x9025C00000008001UL;
+            unsigned long reglist = 0x0000000412412412UL;
+            unsigned long tag0 = 0x902DC00000008001UL;
+            unsigned long tag1 = 0x9025C00000008001UL;
             spr->tex0_lo = prim->tex0_lo + req->tex_off_lo;
             spr->tag0 = tag0;
             spr->tag1 = tag1;
