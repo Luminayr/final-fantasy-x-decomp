@@ -3945,6 +3945,7 @@ typedef struct ScriptSub {
     float fA4;
     union {
         u16 *p;
+        u16 operands[2];
         s16 *drawArgs;
         struct OppAnimList *animations;
         struct MdcBreakWork *breakWork;
@@ -4066,7 +4067,8 @@ typedef struct ScriptThread {
         struct ScriptThread *self;
     } result;
     float v10[4];
-    u8 pad20[0x20];
+    float v20[4];
+    float translation[4];
     float m40[4][4];
     float m80[4][4];            /* matrices built by opu_mdmap */
     float mC0[4][4];
