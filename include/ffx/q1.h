@@ -100,8 +100,8 @@ void Ch_Vu1SetClipmode(Chr *chr, int v);
 void func_0014D2F8(int a, int b, int c, int d, int e);
 void func_0014D468(int v);
 int func_0014CEB0(int v);
-void func_00144D48(void *v);
-void func_0014D3F0(int a, int b, int c);
+void func_00144D48(AtelRumbleBank *v);
+void func_0014D3F0(int slot, int effect, AtelRumbleBank *bank);
 void func_00173150(void);
 void func_00173190(void);
 void func_001731C0(int id, float a, float b, float c);
@@ -362,7 +362,15 @@ extern u16 D_0058E98E;
 extern u16 D_0058E990;
 extern u16 D_0058E992;
 extern int D_0058E994;
-extern int D_0058E99C;
+/* The actor buffer stores full actors, backgrounds, lines, event lines and
+   namespace-only records in that order. Each group uses a different prefix. */
+#define ATEL_ACTOR_BYTES ((int)sizeof(Actor))
+#define ATEL_BACKGROUND_BYTES ((int)offsetof(Actor, st558))
+#define ATEL_LINE_BYTES ((int)offsetof(Actor, slot))
+#define ATEL_EVENT_LINE_BYTES ((int)(offsetof(Actor, work.compact.extraPool) + sizeof(ObjExtraPool *)))
+#define ATEL_NAMESPACE_BYTES ((int)offsetof(Actor, h30))
+
+extern Actor *D_0058E99C;
 char *func_0013A820(int a, int b, int c);
 
 extern AtelMessageWindow D_0058E630[][8];

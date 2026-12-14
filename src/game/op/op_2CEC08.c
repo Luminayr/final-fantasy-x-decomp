@@ -1,16 +1,14 @@
 /* tu_332 0x2cec08-0x2ceff0: medium; unk_2CEC08 (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: bitfield/size helpers and wrappers (see w10.h). */
-#define func_002CEDD8 _hdr_func_002CEDD8
 #include "common.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
-#undef func_002CEDD8
-void func_002CEDD8(s32 arg0, s64 arg1, int arg2, int arg3);
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 
 #define UNIT_MAT(q) do { \
+    /* DEBT(REG): load the diagonal constant into v0 before the four stores. */ \
     register s32 _one __asm__("$2") = 0x3F800000; \
     MMI_SQ_ZERO(0x0, q); \
     MMI_SQ_ZERO(0x10, q); \
@@ -51,6 +49,7 @@ void func_002CEC08(void *a0, void *a1, void *a2) {
     u_long128 q[4];
     OpDrawCtx *ctx = a1;
     OpPos4 *pos = a2;
+    /* DEBT(REG): keep the position w store separate from the matrix diagonal in v0. */
     register s32 _one3 __asm__("$3");
 
     UNIT_MAT(q);
@@ -67,6 +66,7 @@ void func_002CEC98(void *a0, void *a1, void *a2) {
     u_long128 q[4];
     OpDrawCtx *ctx = a1;
     OpPos4 *pos = a2;
+    /* DEBT(REG): keep the position w store separate from the matrix diagonal in v0. */
     register s32 _one3 __asm__("$3");
 
     UNIT_MAT(q);
@@ -94,22 +94,20 @@ void func_002CED28(void *a0, void *a1, void *a2, void *a3) {
     func_002CEFE8(a0, ctx);
 }
 
-void func_002CEDD8(int address, s64 value, int first, int last) {
-    /* DEBT(CAST): the shared resource API passes addresses as integers. */
-    W10TextureTable *table = (W10TextureTable *)address;
-    int count = table->count;
-    s16 *start = &table->entries[0][0];
-    s16 *entry;
+void func_002CEDD8(ShapeAnimation *table, s64 value, int first, int last) {
+    int count = table->packetCount;
+    ShapeFrame *start = table->frames;
+    ShapeFrame *entry;
 
     first &= 0xFFFF;
     last &= 0xFFFF;
     /* The original makes a count-only pass before updating packets. */
     for (; count > 0; count--) {
     }
-    count = table->count;
+    count = table->packetCount;
     entry = start;
-    for (; count > 0; count--, entry += 4) {
-        W10TexturePacket *packet = (W10TexturePacket *)(address + *entry);
+    for (; count > 0; count--, entry++) {
+        W10TexturePacket *packet = (W10TexturePacket *)((u8 *)table + entry->offset);
         int id = packet->tag.words[0] & 0x3FFF;
 
         if (id >= (u16)first && id <= last) {
@@ -119,13 +117,12 @@ void func_002CEDD8(int address, s64 value, int first, int last) {
 }
 
 
-void func_002CEE60(s32 a, s32 b) {
+void func_002CEE60(ShapeAnimation *a, s32 b) {
     func_002CEDD8(a, b, 0, 0x4000);
 }
 
-void func_002CEE70(s32 address, s32 x, s32 y, s32 first, s32 last)
+void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
 {
-    W10TextureTable *table = (W10TextureTable *)address;
     u32 start = (u16)first;
     register int offset __asm__("$9"); /* DEBT(REG): offset in $9 holds the texture-table entry's packet address. */
     register u32 stop __asm__("$7"); /* DEBT(REG): stop in $7 holds one end of the texture entry range. */
@@ -140,11 +137,11 @@ void func_002CEE70(s32 address, s32 x, s32 y, s32 first, s32 last)
     register u64 low __asm__("$2"); /* DEBT(REG): low in $2 holds the coordinate field widened and positioned for the packet tag. */
     u64 high;
 
-    offset = table->entries[0][0];
+    offset = table->frames[0].offset;
     stop = (u16)last;
     v = (u16)y;
     u = (u16)x;
-    packet = (W10TexturePacket *)(address + offset);
+    packet = (W10TexturePacket *)((u8 *)table + offset);
     value = packet->tag.value;
     __asm__ volatile("addi %0, $0, -1" : "=r"(all));
     mask = 0x3fff;
@@ -161,30 +158,31 @@ void func_002CEE70(s32 address, s32 x, s32 y, s32 first, s32 last)
     low |= high;
     __asm__ volatile("" : "+r"(low)); /* DEBT(ORDER): Keep low live here before the update of value. */
     value |= low;
-    func_002CEDD8(address, value, start, stop);
+    func_002CEDD8(table, value, start, stop);
 }
 
-void func_002CEEC0(s32 a, u16 b, u16 c) {
+void func_002CEEC0(ShapeAnimation *a, u16 b, u16 c) {
     func_002CEE70(a, b, c, 0, 0x4000);
 }
 
-void func_002CEED8(s32 a, s32 b) {
+void func_002CEED8(ShapeAnimation *a, s32 b) {
     func_002CEE60(a, b);
 }
 
 void func_002CEEE0(void *arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
-    W10TextureTable *table = arg0;
-    s16 *entry;
+    ShapeAnimation *table = arg0;
+    ShapeFrame *entry;
     s32 count;
+    /* DEBT(REG): reuse v0 when patching the two halves of the texture tag. */
     register u32 word __asm__("$2");
     W10TexturePacket *packet;
     u32 s2 = arg2 << 5;
     u32 s4 = arg4 << 5;
 
-    count = table->count;
-    entry = &table->entries[0][0];
-    for (; count > 0; count--, entry += 4) {
-        packet = (W10TexturePacket *)((u8 *)arg0 + *entry);
+    count = table->packetCount;
+    entry = table->frames;
+    for (; count > 0; count--, entry++) {
+        packet = (W10TexturePacket *)((u8 *)arg0 + entry->offset);
         word = packet->tag.words[0];
         if ((word & 0x3FFF) == arg1) {
             packet->tag.words[0] = (word & 0xFFFFFC00) | arg3;
@@ -196,12 +194,11 @@ void func_002CEEE0(void *arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
     }
 }
 
-/* DEBT(CAST): explicit width views follow the existing shared interfaces. */
-int func_002CEF70(W10SoundVoice *voice)
+int func_002CEF70(W10TexturePacket *packet)
 {
     int multiplier = 7;
-    if (voice->header.half[0] & 8) multiplier = 14;
-    return (multiplier * (s16)voice->header.half[1] + 7) * 16;
+    if (packet->flags & 8) multiplier = 14;
+    return (multiplier * packet->count + 7) * 16;
 }
 
 void *func_002CEF98(u8 *resource, int index) {

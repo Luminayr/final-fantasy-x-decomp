@@ -359,7 +359,7 @@ extern u8 D_00580E68;
 extern s32 D_00580E6C;
 extern s32 D_00580E80;
 extern u8 D_00588E80[];
-extern s32 D_00588EC0;
+extern AtelRumbleBank D_00588EC0;
 extern s32 D_0058CEC0;
 extern struct W3Whole D_0065FD40; /* DEBT(NAME): guess: global object operated on by func_002DD0C0 */
 extern s32 D_0065FF40;

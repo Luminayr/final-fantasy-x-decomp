@@ -260,7 +260,7 @@ int func_0012E568(Actor *a, void *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
     int m = AtelPopStackInteger(a, ctx);
 
-    AtelRegistShape(m, (int)AtelGetRealVarAdrs(a, n));
+    AtelRegistShape(m, AtelGetRealVarAdrs(a, n));
     return m;
 }
 

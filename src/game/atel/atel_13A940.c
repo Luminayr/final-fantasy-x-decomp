@@ -81,7 +81,7 @@ AtelMessageWindow *AtelGetMesWinWork(int id)
 }
 
 int AtelGetCtrlworkActorTotal(EvGameState *p) {
-    return p->hC;
+    return p->actorCount;
 }
 
 void func_0013ABD0(int v) {
@@ -92,7 +92,7 @@ int AtelGetCurrentActorTotal(void) {
     int r = 0;
 
     if (s->flags.w & 1) {
-        r = s->hC;
+        r = s->actorCount;
     }
     return r;
 }
@@ -107,52 +107,52 @@ extern s16 D_0058E99A;
 Actor *AtelGetBasicWork(int id) {
     u8 *base;
     u8 *res;
-    int n14, n16, n18, n0;
+    int lines, backgrounds, eventLines, fullActors;
 
     if (D_0058E99C != 0 && D_0058E3D8->h1A == D_0058E998 && id == D_0058E99A) {
-        return (Actor *)D_0058E99C;
+        return D_0058E99C;
     }
     D_0058E998 = D_0058E3D8->h1A;
-    base = *(u8 **)((u8 *)D_0058E3D8 + 0x1C);
+    base = D_0058E3D8->actorWork;
     D_0058E99A = id;
     if (id < 0) {
         id = 0;
         func_0013AB38(0, 9);
     }
-    if (id >= *(u16 *)((u8 *)D_0058E3D8 + 0x10)) {
+    if (id >= D_0058E3D8->namespaceCount) {
         id = 0;
         func_0013AB38(0, 10);
     }
-    n14 = D_0058E3D8->h14;
-    n18 = D_0058E3D8->h18;
-    n16 = D_0058E3D8->h16;
-    n0 = D_0058E3D8->hC - (n14 + n18 + n16);
-    if (id < n0) {
-        res = base + id * 0xB58;
+    lines = D_0058E3D8->lineCount;
+    eventLines = D_0058E3D8->eventLineCount;
+    backgrounds = D_0058E3D8->backgroundCount;
+    fullActors = D_0058E3D8->actorCount - (lines + eventLines + backgrounds);
+    if (id < fullActors) {
+        res = base + id * ATEL_ACTOR_BYTES;
     } else {
-        id -= n0;
-        res = base + n0 * 0xB58;
-        if (id < n16) {
-            res += id * 0x558;
+        id -= fullActors;
+        res = base + fullActors * ATEL_ACTOR_BYTES;
+        if (id < backgrounds) {
+            res += id * ATEL_BACKGROUND_BYTES;
         } else {
-            id -= n16;
-            res += n16 * 0x558;
-            if (id < n14) {
-                res += id * 0x5B8;
+            id -= backgrounds;
+            res += backgrounds * ATEL_BACKGROUND_BYTES;
+            if (id < lines) {
+                res += id * ATEL_LINE_BYTES;
             } else {
-                id -= n14;
-                res += n14 * 0x5B8;
-                if (id < n18) {
-                    res += id * 0x2E8;
+                id -= lines;
+                res += lines * ATEL_LINE_BYTES;
+                if (id < eventLines) {
+                    res += id * ATEL_EVENT_LINE_BYTES;
                 } else {
-                    id -= n18;
-                    res += n18 * 0x2E8;
-                    res += id * 0x30;
+                    id -= eventLines;
+                    res += eventLines * ATEL_EVENT_LINE_BYTES;
+                    res += id * ATEL_NAMESPACE_BYTES;
                 }
             }
         }
     }
-    D_0058E99C = (int)res;
+    D_0058E99C = (Actor *)res;
     return (Actor *)res;
 }
 
@@ -216,7 +216,7 @@ void *AtelGetRealVarAdrs(Actor *a, int var) {
 }
 
 int func_0013AF90(int id) {
-    int n = D_0058E3D8->hC;
+    int n = D_0058E3D8->actorCount;
     int i;
 
     for (i = 0; i < n; i++) {

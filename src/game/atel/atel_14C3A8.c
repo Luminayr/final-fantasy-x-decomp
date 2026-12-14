@@ -6,36 +6,33 @@
 #include "ffx/s1.h"
 #include "ffx/u0.h"
 
-typedef struct AtelTexFrame { u8 pad0[2]; s16 duration; s8 flags; u8 pad5[3]; } AtelTexFrame; /* DEBT(NAME) */
-typedef struct AtelTexAnim { u8 pad0[4]; s16 count; } AtelTexAnim; /* DEBT(NAME): header of the frame table at Ent1C.w14 */
-
 void func_0014C3A8(void) {
-    Ent1C *e = IsAtelTextureLoaded;
-    AtelTexAnim *anim;
-    AtelTexFrame *f;
+    AtelShapeSlot *e = IsAtelTextureLoaded;
+    ShapeAnimation *anim;
+    ShapeFrame *f;
     int i;
     int frame;
     int t;
 
     if (D_0058F7E8 != 0 && MsBattleCheck() == 0 && D_0058F7F4 != 0) {
         for (i = 0x7F; i >= 0; i--, e++) {
-            if (e->b0 != 0) {
-                frame = e->hC;
-                anim = (AtelTexAnim *)e->w14;
-                f = (AtelTexFrame *)((u8 *)anim + (frame * 8 + 0x10)); /* DEBT(CAST): frame table after the 0x10-byte header */
-                t = e->w18 + 0x100;
+            if (e->active != 0) {
+                frame = e->frame;
+                anim = e->animation;
+                f = &anim->frames[frame];
+                t = e->elapsed + 0x100;
                 if (t >= f->duration) {
                     frame++;
                     t = 0;
-                    if (frame >= anim->count) {
+                    if (frame >= anim->frameCount) {
                         frame = 0;
                         if (!(f->flags & 0x80)) {
-                            e->b0 = 0;
+                            e->active = 0;
                         }
                     }
-                    e->hC = frame;
+                    e->frame = frame;
                 }
-                e->w18 = t;
+                e->elapsed = t;
             }
         }
     }
@@ -92,38 +89,16 @@ typedef struct {
     u8 pad20[0x10];
 } ShapeCtx;
 
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 b3;
-    s16 h4;
-    s16 h6;
-    u16 h8;
-    u16 hA;
-    u16 hC;
-    u16 hE;
-    u8 b10;
-    u8 b11;
-    u8 b12;
-    u8 b13;
-    u8 *p14;
-    s32 w18;
-} ShapeEnt;
-
 extern ShapeMat _ds_D_0030BA40 __asm__("D_0030BA40");
-extern ShapeEnt _ds_IsAtelTextureLoaded[] __asm__("IsAtelTextureLoaded");
-extern volatile u32 _ds_D_0058F7EC __asm__("D_0058F7EC");
 struct OpTim2;
 extern void *_ds_func_002CFC70(u8 *arg0, int a1, struct OpTim2 *tim2, s16 tbp, s16 cbp) __asm__("func_002CFC70");
-extern int _ds_func_002CEF70(void *) __asm__("func_002CEF70");
 extern u64 *_ds_func_002CD590(void *, ShapeCtx *) __asm__("func_002CD590");
 
 void AtelExecDrawShape(void) {
     ShapeMat mat;
     ShapeCtx ctx;
     u64 *ptr;
-    ShapeEnt *e;
+    AtelShapeSlot *e;
     int mode;
     int i;
 
@@ -136,7 +111,7 @@ void AtelExecDrawShape(void) {
     if (D_0058F7F4 == 0) {
         return;
     }
-    e = _ds_IsAtelTextureLoaded;
+    e = IsAtelTextureLoaded;
     ptr = D_0058F7E8;
     ctx.h02 = 0x70;
     mode = 1;
@@ -151,30 +126,30 @@ void AtelExecDrawShape(void) {
         ptr = _ds_func_002CFC70((u8 *)ptr, 8, D_0058F7F0, 0x1A00, 0x1B00);
     }
     for (i = 0; i < 0x80; i++, e++) {
-        if (e->b0 != 0 && e->p14 != 0) {
-            u8 *base = e->p14;
-            u8 *shape;
+        if (e->active != 0 && e->animation != 0) {
+            ShapeAnimation *base = e->animation;
+            W10TexturePacket *shape;
             mat = _ds_D_0030BA40;
-            mat.m[0][0] = (float)e->h8 * (1.0f / 256.0f);
-            mat.m[1][1] = (float)e->hA * (1.0f / 256.0f);
-            mat.m[3][0] += (float)e->h4;
-            mat.m[3][1] += (float)e->h6;
-            shape = base + *(s16 *)(base + e->hC * 8 + 0x10);
-            ctx.r = (u32)(e->b1 * e->b10) / 0xFFU;
-            ctx.g = (u32)(e->b1 * e->b11) / 0xFFU;
-            ctx.b = (u32)(e->b1 * e->b12) / 0xFFU;
-            ctx.a = e->b13;
+            mat.m[0][0] = (float)e->scaleX * (1.0f / 256.0f);
+            mat.m[1][1] = (float)e->scaleY * (1.0f / 256.0f);
+            mat.m[3][0] += (float)e->x;
+            mat.m[3][1] += (float)e->y;
+            shape = (W10TexturePacket *)((u8 *)base + (e->frame + base->frames)->offset);
+            ctx.r = (u32)(e->brightness * e->red) / 0xFFU;
+            ctx.g = (u32)(e->brightness * e->green) / 0xFFU;
+            ctx.b = (u32)(e->brightness * e->blue) / 0xFFU;
+            ctx.a = e->alpha;
             ctx.h0C = 0x1030;
-            if (e->b3 != mode) {
-                if (e->b3 != 0) {
+            if (e->drawMode != mode) {
+                if (e->drawMode != 0) {
                     ptr = func_0014C4E0(0x1030, ptr);
                 } else {
                     ptr = func_0014C478(0x1030, ptr);
                 }
-                mode = e->b3;
+                mode = e->drawMode;
             }
             ctx.p14 = ptr;
-            if (_ds_D_0058F7EC > (u32)ptr + _ds_func_002CEF70(shape)) {
+            if (D_0058F7EC > (u32)ptr + func_002CEF70(shape)) {
                 ptr = _ds_func_002CD590(shape, &ctx);
             } else {
                 break;
@@ -199,23 +174,23 @@ void func_0014C828(s32 v)
     D_0058F7F4 = v;
 }
 
-void AtelRegistShape(int i, int v)
+void AtelRegistShape(int i, ShapeAnimation *animation)
 {
-    Ent1C *e;
+    AtelShapeSlot *e;
 
-    i = Ent1CIdx(i);
-    func_002CEEC0(v, 0x1A00, 0x1B00);
+    i = AtelShapeIndex(i);
+    func_002CEEC0(animation, 0x1A00, 0x1B00);
     e = &IsAtelTextureLoaded[i];
-    e->w14 = v;
-    e->b0 = 1;
-    e->b1 = 0xFF;
-    e->b10 = 0x80;
-    e->b11 = 0x80;
-    e->b12 = 0x80;
-    e->b13 = 0x80;
-    e->b3 = 1;
-    e->w18 = 0;
-    e->hC = 0;
+    e->animation = animation;
+    e->active = 1;
+    e->brightness = 0xFF;
+    e->red = 0x80;
+    e->green = 0x80;
+    e->blue = 0x80;
+    e->alpha = 0x80;
+    e->drawMode = 1;
+    e->elapsed = 0;
+    e->frame = 0;
 }
 
 static inline int ClampU8(int i)
@@ -231,18 +206,18 @@ static inline int ClampU8(int i)
 
 void func_0014C8D8(int i, int v)
 {
-    i = Ent1CIdx(i);
+    i = AtelShapeIndex(i);
     v = ClampU8(v);
-    IsAtelTextureLoaded[i].b1 = v;
+    IsAtelTextureLoaded[i].brightness = v;
 }
 
 void func_0014C928(int i, int r, int g, int b)
 {
     int max;
     int b0;
-    Ent1C *e;
+    AtelShapeSlot *e;
 
-    i = Ent1CIdx(i);
+    i = AtelShapeIndex(i);
     if (r >= 0) {
         max = 0xFF;
         if (r >= 0x100) {
@@ -269,22 +244,22 @@ void func_0014C928(int i, int r, int g, int b)
         b0 = 0;
     }
     e = &IsAtelTextureLoaded[i];
-    e->b10 = r;
-    e->b11 = g;
-    e->b12 = b0;
+    e->red = r;
+    e->green = g;
+    e->blue = b0;
 }
 
 void func_0014C9B0(int i, int v)
 {
-    ENT1C(i)->b13 = v;
+    ATEL_SHAPE(i)->alpha = v;
 }
 
 void func_0014C9E8(int i, int a, int b)
 {
-    Ent1C *e = ENT1C(i);
+    AtelShapeSlot *e = ATEL_SHAPE(i);
 
-    e->h4 = a;
-    e->h6 = b;
+    e->x = a;
+    e->y = b;
 }
 
 void func_0014CA20(s32 a, float x, float y)
@@ -300,8 +275,8 @@ void func_0014CA20(s32 a, float x, float y)
     } else {
         n = 0;
     }
-    IsAtelTextureLoaded[n].h8 = x * 256.0f;
-    IsAtelTextureLoaded[n].hA = y * 256.0f;
+    IsAtelTextureLoaded[n].scaleX = x * 256.0f;
+    IsAtelTextureLoaded[n].scaleY = y * 256.0f;
 }
 
 void func_0014CA78(s32 a, s32 b)
@@ -320,37 +295,37 @@ void func_0014CA78(s32 a, s32 b)
     if (b) {
         b = 1;
     }
-    IsAtelTextureLoaded[n].b3 = b;
+    IsAtelTextureLoaded[n].drawMode = b;
 }
 
 void func_0014CAB8(int i)
 {
-    ENT1C(i)->b0 = 0;
+    ATEL_SHAPE(i)->active = 0;
 }
 
-Ent1C *func_0014CAF0(int i)
+AtelShapeSlot *func_0014CAF0(int i)
 {
-    return ENT1C(i);
+    return ATEL_SHAPE(i);
 }
 
 void func_0014CB20(void)
 {
-    Ent1C *e = IsAtelTextureLoaded;
+    AtelShapeSlot *e = IsAtelTextureLoaded;
     int i;
 
     for (i = 0; i < 128; i++, e++) {
-        e->b0 = 0;
+        e->active = 0;
         e->b2 = 0;
-        e->b1 = 0x80;
-        e->h4 = 0;
-        e->h6 = 0;
-        e->h8 = 0x100;
-        e->hA = 0x100;
-        e->b13 = 0x80;
-        e->b10 = 0x80;
-        e->b11 = 0x80;
-        e->b12 = 0x80;
-        e->w14 = 0;
+        e->brightness = 0x80;
+        e->x = 0;
+        e->y = 0;
+        e->scaleX = 0x100;
+        e->scaleY = 0x100;
+        e->alpha = 0x80;
+        e->red = 0x80;
+        e->green = 0x80;
+        e->blue = 0x80;
+        e->animation = 0;
     }
     func_0014C7F8(0, 0, 0);
 }

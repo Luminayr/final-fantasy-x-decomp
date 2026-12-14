@@ -18,7 +18,6 @@ int func_0012F740(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
-extern u32 *_atel_GetCurCtrlFlags(void) __asm__("AtelGetCurCtrlWork");
 extern s32 _atel_func_00130110(Actor *a, s32 unused, ScriptCtx *ctx) __asm__("func_00130110");
 extern s32 _atel_func_00130140(Actor *a, s32 unused, ScriptCtx *ctx) __asm__("func_00130140");
 
@@ -198,9 +197,9 @@ int func_0012FC70(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012FCE0(Actor *a, void *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
-    u32 *w = _atel_GetCurCtrlFlags();
+    EvGameState *ctrl = AtelGetCurCtrlWork();
 
-    *w = (*w & ~0x800000) | (on << 23);
+    ctrl->flags.init.b23 = on;
     return on;
 }
 
@@ -1957,44 +1956,44 @@ int func_001334F0(Actor *a, void *op, ScriptCtx *ctx) {
     return v;
 }
 
-/* DEBT(FAKE) */
-s32 func_00133550(Actor *arg0, void *arg1, ScriptCtx *arg2) {
-    s32 temp_18;
-    s32 temp_19;
-    s32 temp_20;
-    register s32 temp_21 __asm__("$19");
-    s32 temp_2;
-    s32 var_4;
-    s32 var_5;
-    s32 var_6;
-    s32 var_7;
+s32 func_00133550(Actor *actor, void *op, ScriptCtx *ctx) {
+    s32 channel;
+    s32 duration;
+    s32 start;
+    /* DEBT(REG): retain the target strength in s3 across the remaining stack pops. */
+    register s32 target __asm__("$19");
+    s32 slot;
+    s32 slotIndex;
+    s32 channelIndex;
+    s32 startStrength;
+    s32 targetStrength;
 
-    temp_19 = AtelPopStackInteger(arg0, arg2);
-    temp_21 = AtelPopStackInteger(arg0, arg2);
-    temp_20 = AtelPopStackInteger(arg0, arg2);
-    temp_18 = AtelPopStackInteger(arg0, arg2);
-    temp_2 = AtelPopStackInteger(arg0, arg2);
-    if (temp_2 >= 0) {
-        var_4 = (temp_2 >= 8) ? 7 : temp_2;
+    duration = AtelPopStackInteger(actor, ctx);
+    target = AtelPopStackInteger(actor, ctx);
+    start = AtelPopStackInteger(actor, ctx);
+    channel = AtelPopStackInteger(actor, ctx);
+    slot = AtelPopStackInteger(actor, ctx);
+    if (slot >= 0) {
+        slotIndex = (slot >= 8) ? 7 : slot;
     } else {
-        var_4 = 0;
+        slotIndex = 0;
     }
-    if (temp_18 >= 0) {
-        var_5 = (temp_18 >= 2) ? 1 : temp_18;
+    if (channel >= 0) {
+        channelIndex = (channel >= 2) ? 1 : channel;
     } else {
-        var_5 = 0;
+        channelIndex = 0;
     }
-    if (temp_20 >= 0) {
-        var_6 = (temp_20 >= 0x80) ? 0x7F : temp_20;
+    if (start >= 0) {
+        startStrength = (start >= 0x80) ? 0x7F : start;
     } else {
-        var_6 = 0;
+        startStrength = 0;
     }
-    if (temp_21 >= 0) {
-        var_7 = (temp_21 >= 0x80) ? 0x7F : temp_21;
+    if (target >= 0) {
+        targetStrength = (target >= 0x80) ? 0x7F : target;
     } else {
-        var_7 = 0;
+        targetStrength = 0;
     }
-    func_0014D2F8(var_4, var_5, var_6, var_7, temp_19);
+    func_0014D2F8(slotIndex, channelIndex, startStrength, targetStrength, duration);
     return 1;
 }
 
@@ -2055,7 +2054,7 @@ int func_00133908(Actor *a, void *op, ScriptCtx *ctx) {
 int func_00133948(Actor *a, void *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
-    int w = (int)AtelGetCurCtrlWork()->scriptData44;
+    AtelRumbleBank *w = AtelGetCurCtrlWork()->rumbleBank;
 
     if (w != 0) {
         func_0014D3F0(y, x, w);
@@ -2071,15 +2070,14 @@ void func_001339B8(Actor *actor, void *op, ScriptCtx *ctx)
         AtelPushStackInteger(actor,ctx,value);
     }
 }
-extern void _atel_func_0014D3F0(int a, int b, int c) __asm__("func_0014D3F0");
 extern int _atel_func_00133A50(int x) __asm__("func_00133A50");
 extern char *_atel_MsGetSaveChrName(int) __asm__("MsGetSaveChrName");
 
 int func_00133A10(Actor *actor, void *op, ScriptCtx *ctx)
 {
     int value = AtelPopStackInteger(actor,ctx);
-    s32 *handle = func_00124498();
-    _atel_func_0014D3F0(1, value, (int)handle);
+    AtelRumbleBank *bank = func_00124498();
+    func_0014D3F0(1, value, bank);
     return 1;
 }
 

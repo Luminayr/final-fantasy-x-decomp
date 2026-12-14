@@ -86,16 +86,15 @@ extern char D_0056AE98[];
 extern char D_0056AEA0[];
 extern u8 D_0056B590[];
 
-/* small zeroable record at func_0014CE48 / func_0014D028 (DEBT(NAME): fields unnamed, layout from stores) */
-typedef struct Rec14CE48 {
-    u8 *x0;
-    s16 x4;
-    s16 x6;
-    u8 x8;
-    u8 x9;
-    u8 xA;
+typedef struct AtelRumbleChannel {
+    AtelRumbleKey *next;
+    s16 elapsed;
+    s16 duration;
+    u8 start;
+    u8 target;
+    u8 current;
     u8 padB[5]; /* DEBT(PADDING): records are 0x10 apart (func_0014D0A0) */
-} Rec14CE48;
+} AtelRumbleChannel;
 
 /* table accessor header at func_0014B428 / func_0014B448 (DEBT(NAME)) */
 typedef struct TblHdr {
@@ -121,46 +120,46 @@ int Ch_DataRead(int);
 void func_001AAA38(int, int);
 void MsScreenResetShake(int);
 
-/* 0x1C-byte and 0x24-byte table entries (DEBT(NAME)) */
-typedef struct Ent1C {
-    u8 b0;
-    u8 b1;
+typedef struct AtelShapeSlot {
+    u8 active;
+    u8 brightness;
     u8 b2;
-    u8 b3;
-    s16 h4;
-    s16 h6;
-    u16 h8;
-    u16 hA;
-    u16 hC;
+    u8 drawMode;
+    s16 x;
+    s16 y;
+    u16 scaleX;
+    u16 scaleY;
+    u16 frame;
     u8 padE[2];
-    u8 b10;
-    u8 b11;
-    u8 b12;
-    u8 b13;
-    int w14;
-    int w18;
-} Ent1C;
-typedef struct Ent24 {
-    Rec14CE48 rec[2];
-    u16 x20;
-    u8 x22;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
+    ShapeAnimation *animation;
+    int elapsed;
+} AtelShapeSlot;
+
+typedef struct AtelRumbleSlot {
+    AtelRumbleChannel channels[2];
+    u16 starts;
+    u8 mode;
     u8 pad23;
-} Ent24;
-extern Ent1C IsAtelTextureLoaded[];
-extern Ent24 D_0058F7F8[];
+} AtelRumbleSlot;
+extern AtelShapeSlot IsAtelTextureLoaded[128];
+extern AtelRumbleSlot D_0058F7F8[8];
 extern AtelOperation *D_0058E9A8[];
 extern s32 D_0058E3E8;
 extern s32 D_0058E3EC;
 extern char D_0056AE88[];
 extern u64 *D_0058F7E8;
-extern s32 D_0058F7EC;
+extern volatile u32 D_0058F7EC;
 extern struct OpTim2 *D_0058F7F0;
 
 int func_00147A28(s32 *state);
 int func_0013CCA0(int a);
 int MsEventEffectRead(int a);
 void func_00173190(void);
-Ent24 *func_0014CE18(int i);
+AtelRumbleSlot *func_0014CE18(int i);
 void func_001478A8(void);
 void func_001387D0(int, int, int);
 void TkSetVibrateMask(int);
@@ -322,9 +321,9 @@ void func_0014BF60(void);
 void func_0014C7F8(u64 *buffer, s32 size, struct OpTim2 *texture);
 void func_0014C828(s32 v);
 void func_0014CB88(void);
-void func_0014CE48(Rec14CE48 *r);
+void func_0014CE48(AtelRumbleChannel *r);
 int func_0014CEB0(int i);
-void func_0014D3F0(int a, int b, int c);
+void func_0014D3F0(int slot, int effect, AtelRumbleBank *bank);
 void func_0014D4E8(u8 v);
 void AtelPs2DebugString(const char *a);
 void func_0014D7B8(char *a);

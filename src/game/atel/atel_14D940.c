@@ -682,7 +682,7 @@ extern int func_2058D08(int, int);
 extern void func_00124748(int);
 extern void func_00124708(int);
 extern int func_2058CF0(int);
-extern void AtelActorSetUp2(int a, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g);
+extern void AtelActorSetUp2(u8 *actorWork, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g);
 extern int TkCdReadSync(int);
 extern void AtelEventLoadMusic(ScrBlobQ *script);
 extern void AtelEventSetUpSep(ScrBlobQ *a, AtelSepHeader *b, int c);
@@ -707,7 +707,7 @@ void AtelEventSetUp(int id)
     ScrBlobQ *s3;
     int s1;
     int bufSize;
-    int buf;
+    u8 *buf;
     AtelTextEntry *p8;
     AtelTextEntry *p14;
 
@@ -761,7 +761,7 @@ void AtelEventSetUp(int id)
     AtelPs2DebugString(D_0056B320);
     AtelPs2DebugString(D_0056B338);
     bufSize = AtelGetActorBufferSize(s3);
-    buf = func_0014DA58(0, bufSize);
+    buf = (u8 *)func_0014DA58(0, bufSize);
     AtelPs2DebugString(D_0056B348);
     if (header->textOffset != 0) {
         p8 = (AtelTextEntry *)(ev + header->textOffset);

@@ -221,7 +221,7 @@ s32 func_0014B7A0(s32 ptr)
     s32 i = 0;
     EvGameState *ctrl = AtelGetCurCtrlWork();
 
-    for (; i < ctrl->hC; i++) {
+    for (; i < ctrl->actorCount; i++) {
         Actor *a = AtelGetBasicWork(i);
 
         if (a->stateAA == 1 && a->ptr9C == (Chr *)ptr) {
@@ -327,7 +327,7 @@ void AtelSetBattleSceneGroup(int i);
 extern char D_0056AFA8[];
 extern char D_0056AFB8[];
 
-void AtelCommonSetUp(int ctrl_id, int arg1, ScrBlobQ *bin, AtelTextEntry *messages, int arg4, AtelDbgWork *dbg)
+void AtelCommonSetUp(int ctrl_id, u8 *actorWork, ScrBlobQ *bin, AtelTextEntry *messages, int arg4, AtelDbgWork *dbg)
 {
     int actor_num = AtelGetActorNumber(bin);
     int ns_num = AtelGetNamespaceNumber(bin);
@@ -348,7 +348,7 @@ void AtelCommonSetUp(int ctrl_id, int arg1, ScrBlobQ *bin, AtelTextEntry *messag
             }
         }
     }
-    ctrl = AtelRequireCtrlWork(ctrl_id, bin, arg1, -1);
+    ctrl = AtelRequireCtrlWork(ctrl_id, bin, actorWork, -1);
     ctrl->messages = messages;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
@@ -382,9 +382,9 @@ void AtelCommonSetUp(int ctrl_id, int arg1, ScrBlobQ *bin, AtelTextEntry *messag
 void AtelCharSetUp(ScrBlobQ *p)
 {
     EvGameState *res = AtelGetCtrlWork(0);
-    int n = res->hC;
+    int n = res->actorCount;
 
-    n -= res->h14 + res->h18 + res->h16;
+    n -= res->lineCount + res->eventLineCount + res->backgroundCount;
     n += AtelGetBinHdrExpandAddChr(p);
     n += 8;
     if (n < 0x24) {
@@ -394,7 +394,7 @@ void AtelCharSetUp(ScrBlobQ *p)
     func_00103AA8(n);
 }
 
-void AtelActorSetUp2(int a, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g)
+void AtelActorSetUp2(u8 *actorWork, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry *secondary, int e, AtelDbgWork *dbg, int g)
 {
     ScrBlobQ *bin = b;
     AtelTextEntry *alternate = secondary ? secondary : messages;
@@ -413,7 +413,7 @@ void AtelActorSetUp2(int a, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry 
             func_20594F8(source, size, e, buffer, 0x100000);
         }
     }
-    ctrl = AtelRequireCtrlWork(0, bin, a, g);
+    ctrl = AtelRequireCtrlWork(0, bin, actorWork, g);
     ctrl->onEvent = AtelExecCtrlEvent;
     ctrl->messages = messages;
     ctrl->alternateMessages = alternate;
@@ -453,9 +453,9 @@ void AtelActorSetUp2(int a, ScrBlobQ *b, AtelTextEntry *messages, AtelTextEntry 
     AtelInitActor();
 }
 
-void AtelActorSetUp(int a, ScrBlobQ *b, AtelTextEntry *c, int d, AtelDbgWork *e, int f)
+void AtelActorSetUp(u8 *actorWork, ScrBlobQ *b, AtelTextEntry *c, int d, AtelDbgWork *e, int f)
 {
-    AtelActorSetUp2(a, b, c, c, d, e, f);
+    AtelActorSetUp2(actorWork, b, c, c, d, e, f);
 }
 
 void func_0014BF60(void)
@@ -477,12 +477,12 @@ void func_00143CD8(int idx, char *work_ptr);
 int AtelGetMyWorkSize(int idx);
 int MsAtelChrInit(int ctrl_id);
 
-void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *work_ptr, void *arg5, int ctrl_id, AtelCtrlHook arg7)
+void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, void *localWork, void *actorWork, int ctrl_id, AtelCtrlHook onEvent)
 {
     AtelBasicInitInfo info;
     EvGameState *ctrl;
-    int r_arg3 = (int)arg3;
-    char *r_work = work_ptr;
+    int actorId;
+    char *localVars = localWork;
     register int total_actors __asm__("$20") = 0; /* DEBT(REG): accumulate the actor count in s4 across bin queries */
     int total_lines = 0;
     int total_bgs;
@@ -492,10 +492,10 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *wo
     register int ns_num __asm__("$22"); /* DEBT(REG): reuse s6 for the namespace bound during initialization */
     int i;
     int j;
-    void *bin;
+    ScrBlobQ *bin;
     s32 sub;
 
-    ctrl = AtelRequireCtrlWork(ctrl_id, 0, (int)arg5, -1);
+    ctrl = AtelRequireCtrlWork(ctrl_id, 0, actorWork, -1);
     ((volatile EvGameState *)ctrl)->messages = 0;
     ((volatile EvGameState *)ctrl)->resolveVar3 = func_0014BF70;
     total_elines = 0;
@@ -509,24 +509,24 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *wo
         total_bgs += AtelGetBgNumber(bin);
         total_ns += AtelGetNamespaceNumber(bin);
     }
-    ctrl->vars1 = arg3;
-    ctrl->hC = total_actors;
-    ctrl->h14 = total_lines;
-    ctrl->h16 = total_bgs;
-    ctrl->h18 = total_elines;
-    ctrl->h10 = total_ns;
-    ctrl->onEvent = arg7;
-    ctrl->a1F8 = bins;
-    ctrl->a1FC = arg1;
+    ctrl->vars1 = vars;
+    ctrl->actorCount = total_actors;
+    ctrl->lineCount = total_lines;
+    ctrl->backgroundCount = total_bgs;
+    ctrl->eventLineCount = total_elines;
+    ctrl->namespaceCount = total_ns;
+    ctrl->onEvent = onEvent;
+    ctrl->scripts = bins;
+    ctrl->scriptFlags = scriptFlags;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
 
-    r_arg3 = 0;
+    actorId = 0;
     info.initialize = 1;
     info.controller = ctrl_id;
     for (i = 0; i < count; i++) {
         bin = bins[i];
-        sub = arg1 ? arg1[i] : 0;
+        sub = scriptFlags ? scriptFlags[i] : 0;
         actor_num = AtelGetActorNumber(bin);
         ns_num = AtelGetNamespaceNumber(bin);
         info.w1C = sub;
@@ -535,20 +535,20 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *wo
         for (j = 0; j < actor_num; j++) {
             ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
-            info.id = r_arg3;
+            info.id = actorId;
             info.index = j;
             info.hdr = idx_work;
             AtelInitBasicWork(&info, 0);
-            func_00143CD8(r_arg3, r_work);
-            r_work += AtelGetMyWorkSize(r_arg3);
-            r_arg3++;
+            func_00143CD8(actorId, localVars);
+            localVars += AtelGetMyWorkSize(actorId);
+            actorId++;
         }
     }
 
     info.initialize = 0;
     for (i = 0; i < count; i++) {
         bin = bins[i];
-        sub = arg1 ? arg1[i] : 0;
+        sub = scriptFlags ? scriptFlags[i] : 0;
         actor_num = AtelGetActorNumber(bin);
         ns_num = AtelGetNamespaceNumber(bin);
         info.w1C = sub;
@@ -557,11 +557,11 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *wo
         for (j = actor_num; j < ns_num; j++) {
             ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
-            info.id = r_arg3;
+            info.id = actorId;
             info.index = j;
             info.hdr = idx_work;
             AtelInitBasicWork(&info, 0);
-            r_arg3++;
+            actorId++;
         }
     }
 
@@ -582,7 +582,7 @@ void AtelActorRemove(void)
 
     AtelSetUpCtrlWork(0);
     ctrl = AtelGetCurCtrlWork();
-    n = ctrl->hC;
+    n = ctrl->actorCount;
     for (; i < n; i++) {
         Actor *a = AtelGetBasicWork(i);
 

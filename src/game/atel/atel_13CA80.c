@@ -1888,7 +1888,7 @@ int func_001406F0(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx, int unusedRunni
     case 0x4C:
     case 0x4D:
     case 0x4E:
-        ok = D_0058E3D8->f60();
+        ok = D_0058E3D8->allowSignal();
         break;
     }
     x = AtelPopStackInteger(a, ctx);
@@ -1934,7 +1934,7 @@ int func_00140878(u8 op, Actor *a, OpRes1406 *r, ScriptCtx *ctx, int unusedRunni
     case 0x51:
     case 0x52:
     case 0x53:
-        ok = D_0058E3D8->f60();
+        ok = D_0058E3D8->allowSignal();
         break;
     }
     x = AtelPopStackInteger(a, ctx);
@@ -1980,7 +1980,7 @@ void func_00140A00(u8 op, void *unused, Actor *a, ScriptCtx *ctx)
     case 0x47:
     case 0x48:
     case 0x49:
-        ok = D_0058E3D8->f60();
+        ok = D_0058E3D8->allowSignal();
         break;
     }
     x = AtelPopStackInteger(a, ctx);

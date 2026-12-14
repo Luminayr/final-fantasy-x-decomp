@@ -39,7 +39,7 @@ void Ch_Dispose(int v);
 
 #ifdef FFX_Q2_H
 /* table indices clamped to the table size */
-static inline int Ent1CIdx(int i)
+static inline int AtelShapeIndex(int i)
 {
     if (i >= 0) {
         if (i >= 0x80) {
@@ -50,7 +50,7 @@ static inline int Ent1CIdx(int i)
     return 0;
 }
 
-static inline int Ent24Idx(int i)
+static inline int RumbleSlotIndex(int i)
 {
     if (i >= 0) {
         if (i >= 8) {
@@ -61,9 +61,9 @@ static inline int Ent24Idx(int i)
     return 0;
 }
 
-#define ENT1C(i) (&IsAtelTextureLoaded[Ent1CIdx(i)])
-#define ENT24(i) (&D_0058F7F8[Ent24Idx(i)])
-void func_0014D078(Rec14CE48 *r, u8 *p);
+#define ATEL_SHAPE(i) (&IsAtelTextureLoaded[AtelShapeIndex(i)])
+#define RUMBLE_SLOT(i) (&D_0058F7F8[RumbleSlotIndex(i)])
+void func_0014D078(AtelRumbleChannel *r, AtelRumbleKey *p);
 #endif /* FFX_Q2_H */
 
 extern AtelOperation D_0030B9C0[];

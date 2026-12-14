@@ -677,11 +677,11 @@ int func_00144CD0(void)
     return 0;
 }
 
-void func_00144D48(void *v) {
-    D_0058E3D8->scriptData44 = v;
+void func_00144D48(AtelRumbleBank *v) {
+    D_0058E3D8->rumbleBank = v;
 }
 
-EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, s32 a2, s32 a3)
+EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, u8 *actorWork, s32 actorWorkSize)
 {
     EvGameState *r = AtelGetCtrlWork(a0);
     int i;
@@ -719,8 +719,8 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, s32 a2, s32 a3)
     r->f210.b.b3 = 1;
     r->f210.b.b4 = 0;
     r->f210.b.b5 = 0;
-    r->w1C = a2;
-    r->w24 = a3;
+    r->actorWork = actorWork;
+    r->actorWorkSize = actorWorkSize;
     r->onInit = AtelExecInitFunc;
     r->h4 = 4;
     r->h6 = 2;
@@ -733,15 +733,15 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, s32 a2, s32 a3)
     r->onEvent = 0;
     r->beforeExec = 0;
     r->afterExec = 0;
-    r->f60 = 0;
+    r->allowSignal = 0;
     r->messages = 0;
     r->h1A = a0;
-    r->scriptData44 = 0;
+    r->rumbleBank = 0;
     r->b1EA = 0;
     r->w200 = 0;
     r->sepHeader = 0;
-    r->a1F8 = 0;
-    r->a1FC = 0;
+    r->scripts = 0;
+    r->scriptFlags = 0;
     r->w1F4 = 0;
     r->resolveVar3 = 0;
     r->b08 = 0;
@@ -766,19 +766,19 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, s32 a2, s32 a3)
     r->f1F0 = 0;
     r->f208 = 0;
     if (a1 != 0) {
-        r->hC = AtelGetActorNumber(a1);
-        r->h10 = AtelGetNamespaceNumber(a1);
-        r->h12 = r->hC;
-        r->h14 = AtelGetLineNumber(a1);
-        r->h18 = AtelGetELineNumber(a1);
-        r->h16 = AtelGetBgNumber(a1);
+        r->actorCount = AtelGetActorNumber(a1);
+        r->namespaceCount = AtelGetNamespaceNumber(a1);
+        r->h12 = r->actorCount;
+        r->lineCount = AtelGetLineNumber(a1);
+        r->eventLineCount = AtelGetELineNumber(a1);
+        r->backgroundCount = AtelGetBgNumber(a1);
     } else {
-        r->hC = 0;
-        r->h10 = 0;
+        r->actorCount = 0;
+        r->namespaceCount = 0;
         r->h12 = 0;
-        r->h14 = 0;
-        r->h18 = 0;
-        r->h16 = 0;
+        r->lineCount = 0;
+        r->eventLineCount = 0;
+        r->backgroundCount = 0;
     }
     func_00143BD0(a0);
     for (i = 0; i < 32; i++) {
@@ -796,7 +796,7 @@ void AtelSetUpCtrlWork(int i) {
     EvGameState *w = AtelGetCtrlWork(i);
 
     w->flags.w |= 1;
-    if (w->w1C == 0) {
+    if (w->actorWork == 0) {
         func_0013AB38(0, 8);
     }
     if (w->getActor == 0) {
@@ -814,8 +814,8 @@ void AtelSetUpCtrlWork(int i) {
     if (w->afterExec == 0) {
         w->afterExec = func_00140558;
     }
-    if (w->f60 == 0) {
-        w->f60 = func_001406E8;
+    if (w->allowSignal == 0) {
+        w->allowSignal = func_001406E8;
     }
 }
 
@@ -951,15 +951,15 @@ int func_00145558(void)
 int func_001455A0(void)
 {
     AtelGetCtrlworkActorTotal(D_0058E3D8);
-    return D_0058E3D8->hC;
+    return D_0058E3D8->actorCount;
 }
 
 int AtelGetTotalActorNumber2(void)
 {
     EvGameState *s = D_0058E3D8;
-    int a = s->h14;
-    int c = s->h16;
-    int b = s->h18;
+    int a = s->lineCount;
+    int c = s->backgroundCount;
+    int b = s->eventLineCount;
 
     return AtelGetCtrlworkActorTotal(s) - (a + b + c);
 }

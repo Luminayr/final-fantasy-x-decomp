@@ -1081,6 +1081,50 @@ typedef struct AtelBreakpoint {
     u8 savedOpcode;
     u8 resume;
 } AtelBreakpoint;
+/* Shape animation and texture relocation share the same eight-byte entries.
+   Playback wraps at frameCount. Relocation visits packetCount entries. */
+typedef union W10TextureTag {
+    s64 value;
+    u32 words[2];
+} W10TextureTag;
+
+typedef struct W10TexturePacket {
+    u16 flags;
+    s16 count;
+    u8 pad04[12];
+    W10TextureTag tag;
+} W10TexturePacket;
+
+typedef struct ShapeFrame {
+    s16 offset;
+    s16 duration;
+    s8 flags;
+    u8 pad05[3];
+} ShapeFrame;
+
+typedef struct ShapeAnimation {
+    u8 pad00[4];
+    s16 frameCount;
+    s16 packetCount;
+    u8 pad08[8];
+    ShapeFrame frames[0];
+} ShapeAnimation;
+
+/* Byte offsets are relative to the bank. Zero denotes an absent effect.
+   Each effect starts with two channel lengths followed by packed keys. */
+typedef struct AtelRumbleBank {
+    s32 offsets[64];
+} AtelRumbleBank;
+
+typedef struct AtelRumbleEffect {
+    u16 lengths[2];
+} AtelRumbleEffect;
+
+typedef struct AtelRumbleKey {
+    u8 strength;
+    u8 duration;
+} AtelRumbleKey;
+
 struct EvGameState;
 typedef void (*AtelCtrlHook)(struct EvGameState *);
 
@@ -1088,25 +1132,25 @@ typedef struct EvGameState {
     GameFlags flags;
     u16 h4, h6;
     u8 b08, pad09;
-    u16 hA, hC, hE;
-    u16 h10, h12, h14, h16, h18, h1A;
-    int w1C;
+    u16 hA, actorCount, hE;
+    u16 namespaceCount, h12, lineCount, backgroundCount, eventLineCount, h1A;
+    u8 *actorWork;
     Actor *(*getActor)(int id);
-    int w24;
+    int actorWorkSize;
     void (*onOpcode)(int id, u32 op);
     char *vars0;
     char *vars1;
     AtelTextEntry *messages;
     AtelTextEntry *alternateMessages;
     u8 pad3C[8];
-    void *scriptData44;
+    AtelRumbleBank *rumbleBank;
     ScrBlobQ *script;
     AtelCtrlHook onEvent;
     AtelCtrlHook onInit;
     AtelVarResolver resolveVar3;
     AtelExecHook beforeExec;
     AtelExecHook afterExec;
-    int (*f60)(void);
+    int (*allowSignal)(void);
     AtelBreakpoint breakpoints[4];
     struct {
         unsigned b0 : 8;
@@ -1119,8 +1163,8 @@ typedef struct EvGameState {
     u8 b1EA, pad1EB;
     float f1EC, f1F0;
     u32 w1F4;
-    ScrBlobQ **a1F8;
-    int *a1FC;
+    ScrBlobQ **scripts;
+    s32 *scriptFlags;
     int w200;
     AtelSepHeader *sepHeader;
     float f208;

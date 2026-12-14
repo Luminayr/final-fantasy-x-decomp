@@ -13,11 +13,11 @@ int AtelGetActorBufferSize(ScrBlobQ *bin)
     int namespaces = AtelGetNamespaceNumber(bin);
     namespaces -= actors;
     actors -= event_lines + lines + backgrounds;
-    actors *= (int)(sizeof(Actor));
-    lines *= (int)(offsetof(Actor, slot));
-    event_lines *= (int)(offsetof(Actor, work.compact.extraPool) + sizeof(ObjExtraPool *));
-    backgrounds *= (int)(offsetof(Actor, st558));
-    namespaces *= (int)(offsetof(Actor, h30));
+    actors *= ATEL_ACTOR_BYTES;
+    lines *= ATEL_LINE_BYTES;
+    event_lines *= ATEL_EVENT_LINE_BYTES;
+    backgrounds *= ATEL_BACKGROUND_BYTES;
+    namespaces *= ATEL_NAMESPACE_BYTES;
     actors += lines;
     actors += event_lines;
     actors += backgrounds;

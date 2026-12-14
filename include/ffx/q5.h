@@ -508,6 +508,6 @@ u32 func_001CF0C0(int id, int v);
 
 int func_001CA948(int id, BtlChr *c);
 
-void AtelCommonSetUp(int ctrl_id, int arg1, ScrBlobQ *bin, AtelTextEntry *messages, int arg4, AtelDbgWork *dbg);
+void AtelCommonSetUp(int ctrl_id, u8 *actorWork, ScrBlobQ *bin, AtelTextEntry *messages, int arg4, AtelDbgWork *dbg);
 
 #endif

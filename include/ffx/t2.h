@@ -233,7 +233,7 @@ void func_00195C58(GuideMap *g);
 /* ---- fork E ---- */
 extern u8 D_00319400;
 int func_00144810(ScrBlobQ *bin);
-void AtelBattleSetUp(ScrBlobQ **list, s32 *flags, int n, void *buf, void *local, void *work, int kind, AtelCtrlHook cb);
+void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, void *localWork, void *actorWork, int ctrl_id, AtelCtrlHook onEvent);
 void MsBattleError(char *name);
 void func_001B1960(EvGameState *ctrl);
 void func_001B1A18(EvGameState *ctrl);

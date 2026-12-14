@@ -6,14 +6,14 @@
 
 void func_00141FF0(Actor *a, ActorBind *s) {
     EvGameState *res = AtelGetCtrlWork(s->controller);
-    ScrBlobQ **tab = res->a1F8;
+    ScrBlobQ **tab = res->scripts;
     ScrBlobQ *first;
     int second;
 
     if (tab) {
         first = tab[s->bin];
-        if (res->a1FC) {
-            second = res->a1FC[s->bin];
+        if (res->scriptFlags) {
+            second = res->scriptFlags[s->bin];
         } else {
             second = 0;
         }
@@ -143,7 +143,7 @@ int func_001422A0(AtelSignalRequest *r, int x)
         return 0;
     }
     func_001421F8((NodeQ *)n);
-    if (((EvGameState *)D_0058E3D8)->a1F8 != 0) {
+    if (D_0058E3D8->scripts != 0) {
         h14 = ((AtelScriptSignal *)r)->controller;
         h12 = ((AtelScriptSignal *)r)->bin;
         h10 = ((AtelScriptSignal *)r)->index;
