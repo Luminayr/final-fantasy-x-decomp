@@ -1,49 +1,11 @@
 /* Set up three curved paths from the effect origin to the battle position. */
-#include "vu0.h"
+#include "paths.h"
 
-typedef float Vec[4];
-typedef struct {
-    Vec control[5];
-    Vec endCopy[2];
-    u8 pad70[0x20];
-    int delay, frames, mode, center;
-} PathSpline;
-typedef struct {
-    u8 pad00[0xc4];
-    float angle;
-    u8 padc8[8];
-    Vec origin;
-    u8 pade0[0x180];
-    u8 sprite[0x210];
-    u8 color[4];
-    u8 pad474[12];
-    float scale;
-    u8 pad484[4];
-    int intensity, pad48c;
-    Vec startCopy;
-    PathSpline spline;
-} CurvedPath;
-typedef struct {
-    u8 pad0000[0xbe0];
-    Vec origin;
-    u8 pad0bf0[0x390];
-    CurvedPath paths[4];
-    float angle;
-} EffectWork;
-typedef union { Vec f; u32 w[4]; } ScratchVector;
-typedef struct { ScratchVector point, offset, rotation; } PathFrame;
-typedef struct {
-    u8 pad00[0x14];
-    void *work;
-} PathTask;
-
-extern u8 *D_01B0A2C0;
 extern u8 D_01B0A1F8[];
 extern void **func_01B06740(void *, int);
-extern void func_01B061B0(void *, void *, int, int, int, void *, float);
 extern void func_01B06FE8(void *, void *, void *), func_01B03890(int, void *, int);
-extern void func_01B07758(void *, void *, void *), func_01B01FF0(u8 *);
-extern PathTask *func_01B05E50(void (*)(u8 *));
+extern void func_01B07758(void *, void *, void *);
+extern PathTask *func_01B05E50(void (*)(PathTask *));
 extern void func_01B06018(PathTask *);
 
 /* Subtract the start point from the endpoint using VU0 XYZ lanes. */
@@ -145,7 +107,6 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
 /* DEBT(REG): Keep the rotation and offset in the transform argument registers. */
 #define SIDE_PATH(sign, finish, current, qInterp, mInterp) do { \
     PathFrame *scratch = (current); \
-    register PathSpline *coords; \
     float dx = (sign) > 0 ? initialX : -2.0f; \
     /* DEBT(REG): Keep dz in $f1 for the assignment to frame.offset.f[2]. */ \
     register float dz __asm__("$f1") = -18.0f; \
@@ -163,7 +124,7 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
     frame.offset.f[2] = dz; \
     func_01B06FE8(rotationArg, frame.point.f, offsetArg); \
     frame.point.f[1] += 1; \
-    objectPosition = path->origin; \
+    objectPosition = path->moving.position; \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
     COPY_POINT(objectPosition, frame.point.f); \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
@@ -172,9 +133,7 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
     COPY_POINT(spline->control[0], frame.point.f); \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
     COPY_POINT(quarter, frame.point.f); \
-    /* DEBT(ORDER): Prevent memory operations from moving across this point. */ \
-    __asm__("" ::: "memory"); \
-    ((Vec *)middle)[-2][1] = work->origin[1] - 18; \
+    middle[-2][1] = work->origin[1] - 18; \
     endpoint = end; \
     func_01B03890(0, end, 4); \
     frame.offset.f[0] = (sign) * 3.0f; \
@@ -188,22 +147,16 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
     frame.offset.w[2] = 0; \
     func_01B06FE8(scratch->rotation.f, frame.point.f, scratch->offset.f); \
     qInterp(quarter, spline->control[0], end, 0.25f); \
-    coords = spline; \
     { \
-        float x = coords->control[1][0], y = coords->control[1][1], z = coords->control[1][2]; \
-        coords->control[1][1] = y - 10; \
-        coords->control[1][0] = x + frame.point.f[0]; \
-        coords->control[1][2] = z + frame.point.f[2]; \
+        float x = spline->control[1][0], y = spline->control[1][1], z = spline->control[1][2]; \
+        spline->control[1][1] = y - 10; \
+        spline->control[1][0] = x + frame.point.f[0]; \
+        spline->control[1][2] = z + frame.point.f[2]; \
     } \
-    /* DEBT(ORDER): Require coords at this point to constrain instruction scheduling. */ \
-    __asm__("" : : "r"(coords)); \
-    mInterp(middle, spline->control[0], end, 0.5f); \
-    coords = spline; \
-    coords->control[2][1] -= 5; \
-    coords->control[2][0] += frame.point.f[0]; \
-    coords->control[2][2] += frame.point.f[2]; \
-    /* DEBT(ORDER): Require coords at this point to constrain instruction scheduling. */ \
-    __asm__("" : : "r"(coords)); \
+    mInterp(*middle, spline->control[0], end, 0.5f); \
+    spline->control[2][1] -= 5; \
+    spline->control[2][0] += frame.point.f[0]; \
+    spline->control[2][2] += frame.point.f[2]; \
     finish(threeQuarter, spline->control[0], end); \
     spline->center = 0; \
 } while (0)
@@ -213,7 +166,7 @@ void func_01B02D18(void)
     PathFrame frame;
     /* DEBT(REG): The work pointer and path cursors span the three path cases. */
     /* DEBT(REG): Keep work in $23 for the assignment to angle. */
-    register EffectWork *work __asm__("$23") = (EffectWork *)D_01B0A2C0;
+    register EffectWork *work __asm__("$23") = D_01B0A2C0;
     /* DEBT(FAKE): Keep the quarter-point address live across the dispatch. */
     int quarterIndex;
     void *shape = *func_01B06740(D_01B0A1F8, 3);
@@ -225,7 +178,7 @@ void func_01B02D18(void)
     /* DEBT(REG): Keep pathBase in $21 for the assignment from &path->startCopy. */
     register Vec *pathBase __asm__("$21");
     float *quarterPoint;
-    register float *middle;
+    Vec *middle;
     CurvedPath *middlePath;
     float *threeQuarter;
     register float *end;
@@ -270,10 +223,10 @@ void func_01B02D18(void)
         spline = &record->spline;
         /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
         COPY_POINT(frame.point.f, originAddress);
-        func_01B061B0(D_01B0A1F8, path, 0, 0, 0, 0, 0.008f);
-        record->angle = work->angle;
+        func_01B061B0(D_01B0A1F8, &path->moving, 0, 0, 0, 0, 0.008f);
+        record->moving.rotation[1] = work->angle;
         pathBase = &path->startCopy;
-        middle = middlePath->spline.control[2];
+        middle = &middlePath->spline.control[2];
         quarterIndex = 1;
         quarterPoint = points[quarterIndex];
         quarter = quarterPoint;
@@ -283,7 +236,7 @@ void func_01B02D18(void)
             frame.offset.f[2] = -20;
             func_01B06FE8(frame.rotation.f, frame.point.f, frame.offset.f);
             frame.point.f[1] += 1;
-            objectPosition = path->origin;
+            objectPosition = path->moving.position;
             /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
             COPY_POINT(objectPosition, frame.point.f);
             /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
@@ -301,7 +254,7 @@ void func_01B02D18(void)
             }
             centerQuarter(quarter, spline->control[0], end, 0.25f);
             spline->control[1][1] -= 30;
-            centerMiddle(middle, spline->control[0], end, 0.5f);
+            centerMiddle(*middle, spline->control[0], end, 0.5f);
             spline->control[2][1] -= 10;
             centerThreeQuarter(threeQuarter, spline->control[0], end);
             {
