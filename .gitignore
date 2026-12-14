@@ -14,3 +14,6 @@ build.ninja
 .ninja_log
 LOCAL_NOTES.md
 external/
+
+# Object files (compiled drafts never belong in the repo)
+*.o
