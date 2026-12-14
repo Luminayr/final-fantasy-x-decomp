@@ -15,7 +15,7 @@ typedef struct Blk662D28 { /* DEBT(NAME): 0x870-byte block allocated by c_1D9F08
     float f804;
     float f808;
     float f80C;
-    s32 f810;
+    Vec4 *up;
     float f814[3];
     float f820;
     float f824[3];
@@ -35,9 +35,8 @@ typedef struct Blk662D28 { /* DEBT(NAME): 0x870-byte block allocated by c_1D9F08
     float f864;
 } Blk662D28;
 extern Blk662D28 *D_00662D28;
-void MsTransSpPos(int a, int b);
-struct Vec4;
-void MsSetNormalUpVector(struct Vec4 *p);
+void MsTransSpPos(int a, float *pos);
+void MsSetNormalUpVector(Vec4 *p);
 void op_et_encount_effect_on(int a, u32 b);
 void MsScreenResetShake(int a);
 

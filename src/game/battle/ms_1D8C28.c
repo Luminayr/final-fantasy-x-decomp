@@ -535,7 +535,7 @@ void func_001D9F58(int mode)
         p = user_malloc(0x870, 5, D_0056F6B0, -1);
         D_00662D28 = p;
         p->f838 = 0.002f;
-        p->f810 = 0;
+        p->up = 0;
         p->f854 = 0;
         p->f850 = 0;
         p->f83C = 0;
@@ -561,13 +561,13 @@ void func_001D9F58(int mode)
     case 2:
         p = user_malloc(0x870, 5, D_0056F6B0, -1);
         D_00662D28 = p;
-        p->f810 = 0;
+        p->up = 0;
         p->f844 = 0;
         break;
     case 3:
         p = user_malloc(0x870, 5, D_0056F6B0, -1);
         D_00662D28 = p;
-        p->f810 = 0;
+        p->up = 0;
         p->f844 = 0;
         break;
     default:
@@ -581,19 +581,19 @@ void MsBattleSpecialFree(void) {
     switch (D_003172F0.f16) {
     case 1:
         MsScreenResetShake(0);
-        MsSetNormalUpVector((struct Vec4 *)D_00662D28->f810);
+        MsSetNormalUpVector(D_00662D28->up);
         func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     case 2:
         Yn_SeaResetMatrix();
-        MsSetNormalUpVector((struct Vec4 *)D_00662D28->f810);
+        MsSetNormalUpVector(D_00662D28->up);
         func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     case 3:
         Yn_SeaResetMatrix();
-        MsSetNormalUpVector((struct Vec4 *)D_00662D28->f810);
+        MsSetNormalUpVector(D_00662D28->up);
         func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
@@ -830,9 +830,8 @@ void func_001DAB90(float *rot, float unused)
     }
 }
 
-void MsTransSpPos(int a, int b) {
+void MsTransSpPos(int a, float *pos) {
     float mat[16];
-    float *pos = (float *)b;
 
     switch (D_00317306) {
     case 1:
@@ -857,13 +856,13 @@ void MsTransSpPos(int a, int b) {
     }
 }
 
-void MsSpCameraProcess(int a, int b, int c) {
+void MsSpCameraProcess(float *at, float *eye, V2Vec4 *up) {
     if (D_0031941C != 0) {
-        MsTransSpPos(0, a);
-        MsTransSpPos(0, b);
-        D_00662D28->f810 = c;
-        MsSetNormalUpVector((struct Vec4 *)c);
-        MsTransSpPos(0, c);
+        MsTransSpPos(0, at);
+        MsTransSpPos(0, eye);
+        D_00662D28->up = &up->vec;
+        MsSetNormalUpVector(&up->vec);
+        MsTransSpPos(0, up->f);
     }
 }
 
