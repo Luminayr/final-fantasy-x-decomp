@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09748
  * Load base: 0x01B00000, .text: 0x01B00738..0x01B01258 (14 functions)
@@ -14,7 +15,7 @@ typedef struct P48Ent {
     short a16;         /* 0x16 */
 } P48Ent;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B00720;
 extern int D_01B00724;
 extern int D_01B00728;
@@ -24,7 +25,7 @@ extern void *D_01B01288;
 extern void *D_01B0128C;
 extern OefParticleSlot D_01B01290;
 extern OefParticleSlot D_01B01310;
-extern OefHeapMgr D_01B01390;
+extern HeapMgr D_01B01390;
 extern u8 D_01B013C0[];
 extern u8 D_01C013C0[];
 extern int D_01D013C0;
@@ -33,7 +34,7 @@ extern int D_01D013C8;
 extern void *D_01D013CC;
 extern void *D_01D013D0;
 extern P48Ent D_01D013F0[3];
-extern OefHeapCfg D_01D01450;
+extern HeapCfg D_01D01450;
 extern u8 D_01D158F0[];
 
 void func_0026BE48(void *mtx, int angle);
@@ -157,7 +158,7 @@ void func_01B00A18(OefParticleSlot *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B01390;
-    _pppStartPart(&o->runtime, 0x1000, (u32 *)D_01D01450.pdt[id], 1);
+    _pppStartPart(&o->runtime, 0x1000, D_01D01450.parts[id], 1);
     o->effect.rotation[0] = (int)rx;
     o->effect.rotation[1] = (int)ry;
     o->effect.position[0] = x;
@@ -238,6 +239,7 @@ int func_01B00CE0(void)
             D_01B00728 += 1;
         } else {
             /* DEBT(ORDER): keep the failed poll on a separate return path. */
+            /* DEBT(ORDER): keep this early return separate from the common exit. */
             __asm__ volatile("");
             return 0;
         }

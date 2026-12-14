@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 #include "oef_overlay.h"
 
@@ -5,8 +6,8 @@ extern int D_01B00578;
 extern int D_01B0057C;
 extern int D_01B00580;
 extern int D_01B057E0;
-extern OefHeapMgr D_01B06270;
-extern OefHeapCfg D_01B06360;
+extern HeapMgr D_01B06270;
+extern HeapCfg D_01B06360;
 
 extern void func_002DD0C0(void *, void *);
 
@@ -36,7 +37,7 @@ void func_01B033A8(OefPartObj *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B06270;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01B06360.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, D_01B06360.parts[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position[0] = x;

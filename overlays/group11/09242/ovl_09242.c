@@ -1,18 +1,19 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09242
  * Load base: 0x01B00000, .text: 0x01B00508..0x01B00CA8 (1952 bytes, 9 functions)
  */
 #include "oef_overlay.h"
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B004F0;
 extern int D_01B004F4;
 extern int D_01B004F8;
 extern void *D_01B00CC0;
 extern int D_01B00CC4;
-extern OefPartObj D_01B00CD0;
+extern Slot80 D_01B00CD0;
 extern u8 D_01B00D10[];
-extern OefHeapMgr D_01B00D50;
+extern HeapMgr D_01B00D50;
 extern u8 D_01B00D80[];
 extern u8 D_01C00D80[];
 extern int D_01D00D80;
@@ -22,7 +23,7 @@ extern void *D_01D00D8C;
 extern void *D_01D00D90;
 extern float D_01D00DA0[4];
 extern float D_01D00DB0[4];
-extern OefHeapCfg D_01D00DD0;
+extern HeapCfg D_01D00DD0;
 extern Oef2Hdr D_01D089F0;
 
 void func_01B00508(Oef2Hdr *res)
@@ -66,15 +67,15 @@ int func_01B005F0(int eff_id)
     _pppInitData(&D_01D00DD0, D_01B00040);
     pppInitEnv(&D_01B00D50, &D_01D00DD0, D_01B00D80, 0x100000);
     D_006A3924 = &D_01B00D50;
-    _pppStartPart((struct PppMngFull *)&D_01B00CD0, 0x1000, (u32 *)D_01D00DD0.pdt[0], 1);
-    D_01B00CD0.rotation[0] = 0;
-    D_01B00CD0.rotation[1] = 0;
-    D_01B00CD0.rotation[2] = 0;
-    D_01B00CD0.flag5C = 1;
-    D_01B00CD0.scale[0] = 0.8f;
-    D_01B00CD0.scale[1] = 0.8f;
-    D_01B00CD0.scale[2] = 0.8f;
-    D_01B00CD0.scale[3] = 0.8f;
+    _pppStartPart(&D_01B00CD0, 0x1000, D_01D00DD0.parts[0], 1);
+    D_01B00CD0.pose.angles[0] = 0;
+    D_01B00CD0.pose.angles[1] = 0;
+    D_01B00CD0.pose.angles[2] = 0;
+    D_01B00CD0.pose.angles[3] = 1;
+    D_01B00CD0.pose.scale[0] = 0.8f;
+    D_01B00CD0.pose.scale[1] = 0.8f;
+    D_01B00CD0.pose.scale[2] = 0.8f;
+    D_01B00CD0.pose.scale[3] = 0.8f;
     return 0;
 }
 
@@ -165,9 +166,7 @@ int func_01B00AD0(void)
         return 0;
     }
     if (t >= 0) {
-        D_01B00D50.w20 = D_01D00DD0.w14;
-        D_01B00D50.tbl = D_01D00DD0.tbl;
-        D_01B00D50.p28 = D_01D00DD0.p1C;
+        BindParticleResources(&D_01B00D50, &D_01D00DD0);
         D_006A3924 = &D_01B00D50;
         func_001AACA0(D_006A3A70);
         func_001A9EE0(D_006A3970);

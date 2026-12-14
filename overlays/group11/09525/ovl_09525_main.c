@@ -25,7 +25,7 @@ extern OefPartObj D_01B06070;
 extern OefPartObj D_01B060F0;
 extern OefPartObj D_01B06170;
 extern OefPartObj D_01B061F0;
-extern OefHeapMgr D_01B06270;
+extern struct HeapMgr D_01B06270;
 extern int D_01B0629C;
 extern void *D_01B062A0;
 extern int D_01B062A4;
@@ -49,7 +49,17 @@ extern int D_01B062EC;
 extern int D_01B062F0;
 extern int D_01B062F8;
 extern int D_01B062FC;
-extern OefHeapCfg D_01B06360;
+/* DEBT(TYPE): this controller still reads the part table as raw words. */
+typedef struct {
+    u8 pad00[0x10];
+    u32 **pdt;
+    u8 pad14[0xC];
+} Scene9525Config;
+extern Scene9525Config D_01B06360;
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *slot, int mode, u32 *part, int flags);
+void _pppInitData(Scene9525Config *cfg, void *ops);
+void pppInitEnv(struct HeapMgr *heap, Scene9525Config *cfg, void *buf, int size);
 extern u8 D_01B650F0[];
 extern u8 D_01BE54F0[];
 

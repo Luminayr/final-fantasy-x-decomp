@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09752
  * Load base: 0x01B00000, .text: 0x01B00698..0x01B01AF0 (22 functions)
@@ -98,7 +99,7 @@ typedef struct DrawCtx {
     u8 pad4E[0x22];
 } DrawCtx;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern s32 D_00303550;
 extern int D_01B00680;
 extern int D_01B00684;
@@ -106,7 +107,7 @@ extern int D_01B00688;
 extern int D_01B01B00;
 extern void *D_01B01B04;
 extern void *D_01B01B08;
-extern OefHeapMgr D_01B01B10;
+extern HeapMgr D_01B01B10;
 extern u8 D_01B01B40[];
 extern u8 D_01D01B40[];
 extern P52Part D_01E01B40[16];
@@ -117,7 +118,7 @@ extern int D_01E023C8;
 extern int D_01E023CC;
 extern int D_01E023D0;
 extern P52Ent D_01E023E0;
-extern OefHeapCfg D_01E024A0;
+extern HeapCfg D_01E024A0;
 extern u8 D_01E13880[];
 
 void func_0026BE48(void *mtx, int angle);
@@ -163,7 +164,7 @@ int func_002A3B48(void *h);
 void func_00110830(void *h, void *m);
 int func_002A7120_v(int a, int b, int c) __asm__("func_002A7120");
 void func_002A7308_v(void *buffer, struct Chr *chr, s32 mode, s32 work) __asm__("func_002A7308");
-void *func_00266FA0(void *mgr, void *sub, int size);
+void *func_00266FA0(HHead *heap, HHead *sub, int size);
 float func_001ACED8(void);
 int func_001B6790(int chr, float *pos);
 void op_chara_hsv_v(void *chr, void *buf, int a, int b, int c, int d) __asm__("op_chara_hsv");
@@ -328,8 +329,10 @@ void func_01B00AA8(void *hnd, void *buf, int cur, int start, int dur, int v0, in
 
 void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float k1)
 {
+    /* DEBT(REG): preserve the output cursor in s6 across vector calls. */
     register float *out __asm__("$22") = out_;
     MdlEnt *e = m->e;
+    /* DEBT(REG): keep the outer model countdown in s2. */
     register int i __asm__("$18") = m->cnt - 1;
     float *w;
     MdlSub *sub;
@@ -338,6 +341,7 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float 
     float *p50;
     float *p60;
     float *q;
+    /* DEBT(REG): preserve the inner vertex countdown in s0 across calls. */
     register int n __asm__("$16");
     int tmp;
     float len;
@@ -420,6 +424,7 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float 
                 VU0_SQC2(10, 0x00, p60);
                 func_002DCFF8(p40, p60, p50, k1);
                 src += 4;
+                /* DEBT(ORDER): compute the next entry and index before the output call. */
                 __asm__("" : : "r"(i2), "r"(en));
                 func_002DD020(out, p40, ref);
                 out += 4;
@@ -460,6 +465,7 @@ int func_01B00E30(Mdl *m)
     int sum = 0;
 
     i--;
+    /* DEBT(ORDER): decrement the entry count before testing for an empty model. */
     __asm__("" : "+r"(i));
     if (i != -1) {
         e = m->e;
@@ -476,7 +482,7 @@ void func_01B00E78(P52Part *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B01B10;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01E024A0.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, D_01E024A0.parts[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position.f[0] = x;
@@ -495,11 +501,11 @@ void func_01B00E78(P52Part *o, int id,
 void func_01B00F88(P52Part *o)
 {
     if (o->enabled != 0) {
-        pppSetMatrix((OefPartObj *)o);
+        pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B01B10;
-        if (_pppRunPart((OefPartObj *)o, PARTICLE_STEP_CALLBACKS) != 0) {
+        if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
             o->enabled = 0;
         }
     }
@@ -556,6 +562,7 @@ int func_01B010C8(void)
         if (func_001CDAF8(D_01B01B00) > 0) {
             D_01B00688 += 1;
         } else {
+            /* DEBT(ORDER): keep this early return separate from the common exit. */
             __asm__ volatile("");
             return 0;
         }
@@ -574,13 +581,13 @@ int func_01B010C8(void)
         func_0010D380(D_01E023E0.hnd, -1, 0x3C00);
         func_0010D3A8(D_01E023E0.hnd, -1, 0x2EE0);
         sz = func_002A7120_v((int)D_01E023E0.hnd, 1, 1);
-        D_01E023E0.p80 = func_00266FA0(&D_01B01B10, &D_01B01B10.sub, sz + 0x400);
+        D_01E023E0.p80 = func_00266FA0(&D_01B01B10.main, &D_01B01B10.sub, sz + 0x400);
         func_002A7308_v(D_01E023E0.p80, D_01E023E0.hnd, 1, 0);
         D_01E023E0.cntA4 = func_01B00E30(D_01E023E0.p80);
-        D_01E023E0.p84 = func_00266FA0(&D_01B01B10, &D_01B01B10.sub, (D_01E023E0.cntA4 << 4) + 0x400);
+        D_01E023E0.p84 = func_00266FA0(&D_01B01B10.main, &D_01B01B10.sub, (D_01E023E0.cntA4 << 4) + 0x400);
         func_01B00950(&D_01E023E0, 0);
         func_00117A68(D_01E023E0.hnd);
-        D_01E023E0.pA8 = func_00266FA0(&D_01B01B10, &D_01B01B10.sub, func_002A3B48(D_01E023E0.hnd) + 0x400);
+        D_01E023E0.pA8 = func_00266FA0(&D_01B01B10.main, &D_01B01B10.sub, func_002A3B48(D_01E023E0.hnd) + 0x400);
         func_00110830(D_01E023E0.hnd, D_01E023E0.m20);
         func_00294B70(D_01B01B04, 64, 256);
     }

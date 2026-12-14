@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/oef2.h"
 #include "oef_overlay.h"
 #include "ffx/op_timed.h"
@@ -11,20 +12,20 @@ typedef struct ChrInfo {
 } ChrInfo;             /* 0xD0 */
 
 extern int D_01B0BAE0;
-extern OefPartObj D_01B0C800;
-extern OefPartObj D_01B0C880;
-extern OefPartObj D_01B0C900;
-extern OefPartObj D_01B0C980[3];
-extern OefPartObj D_01B0CB00;
-extern OefPartObj D_01B0CB80;
-extern OefPartObj D_01B0CC00;
-extern OefPartObj D_01B0CC80;
-extern OefPartObj D_01B0CD00;
-extern OefPartObj D_01B0CD80[3];
-extern OefPartObj D_01B0CF00;
-extern OefPartObj D_01B0CF80;
-extern OefPartObj D_01B0D000;
-extern OefPartObj D_01B0D080;
+extern Slot80 D_01B0C800;
+extern Slot80 D_01B0C880;
+extern Slot80 D_01B0C900;
+extern Slot80 D_01B0C980[3];
+extern Slot80 D_01B0CB00;
+extern Slot80 D_01B0CB80;
+extern Slot80 D_01B0CC00;
+extern Slot80 D_01B0CC80;
+extern Slot80 D_01B0CD00;
+extern Slot80 D_01B0CD80[3];
+extern Slot80 D_01B0CF00;
+extern Slot80 D_01B0CF80;
+extern Slot80 D_01B0D000;
+extern Slot80 D_01B0D080;
 
 extern void *D_01B0C7C4;
 extern void *D_01B0C7C8;
@@ -265,15 +266,15 @@ int func_01B06A08(int eff_id)
 
     MsGetDamageInfo(D_01B0BAE0, D_01B0D510[0].chr, 0, 0, 0);
     {
-        register int t __asm__("$3") = D_01B0D260;
+        int t = D_01B0D260;
         D_01B0D200 = t * 5;
     }
 
-    D_01B0C800.enabled = D_01B0C880.enabled = D_01B0C900.enabled =
-    D_01B0C980[0].enabled = D_01B0C980[1].enabled = D_01B0C980[2].enabled =
-    D_01B0CB00.enabled = D_01B0CB80.enabled = D_01B0CC00.enabled = D_01B0CC80.enabled = D_01B0CD00.enabled =
-    D_01B0CD80[0].enabled = D_01B0CD80[1].enabled = D_01B0CD80[2].enabled =
-    D_01B0CF00.enabled = D_01B0CF80.enabled = D_01B0D000.enabled = D_01B0D080.enabled =
+    D_01B0C800.slotIndex = D_01B0C880.slotIndex = D_01B0C900.slotIndex =
+    D_01B0C980[0].slotIndex = D_01B0C980[1].slotIndex = D_01B0C980[2].slotIndex =
+    D_01B0CB00.slotIndex = D_01B0CB80.slotIndex = D_01B0CC00.slotIndex = D_01B0CC80.slotIndex = D_01B0CD00.slotIndex =
+    D_01B0CD80[0].slotIndex = D_01B0CD80[1].slotIndex = D_01B0CD80[2].slotIndex =
+    D_01B0CF00.slotIndex = D_01B0CF80.slotIndex = D_01B0D000.slotIndex = D_01B0D080.slotIndex =
     D_01B0D202 = 0;
 
     D_01B0D1B4 = 0;

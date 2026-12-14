@@ -1,29 +1,21 @@
+#include "particle_runtime.h"
 #include "oef_overlay.h"
 
-typedef struct PartObjFull {
-    int f00;           /* 0x00 */
-    int dur;           /* 0x04 */
-    int cnt;           /* 0x08 */
-    u8 pad0C[0x12];
-    u16 enabled;       /* 0x1E */
-    u8 pad20[0x60];
-} PartObjFull;         /* 0x80 */
-
 extern int D_01B00A24;
-extern PartObjFull D_01B0C120;
-extern PartObjFull D_01B0C1A0;
-extern PartObjFull D_01B0C220;
-extern PartObjFull D_01B0C2A0[3];
-extern PartObjFull D_01B0C420;
-extern PartObjFull D_01B0C4A0;
-extern PartObjFull D_01B0C520;
-extern PartObjFull D_01B0C5A0;
-extern PartObjFull D_01B0C620;
-extern PartObjFull D_01B0C6A0[3];
-extern PartObjFull D_01B0C820;
-extern PartObjFull D_01B0C8A0;
-extern PartObjFull D_01B0C920;
-extern OefHeapMgr D_01B0CA20;
+extern Slot80 D_01B0C120;
+extern Slot80 D_01B0C1A0;
+extern Slot80 D_01B0C220;
+extern Slot80 D_01B0C2A0[3];
+extern Slot80 D_01B0C420;
+extern Slot80 D_01B0C4A0;
+extern Slot80 D_01B0C520;
+extern Slot80 D_01B0C5A0;
+extern Slot80 D_01B0C620;
+extern Slot80 D_01B0C6A0[3];
+extern Slot80 D_01B0C820;
+extern Slot80 D_01B0C8A0;
+extern Slot80 D_01B0C920;
+extern HeapMgr D_01B0CA20;
 extern int D_01B0CAD0;
 extern int D_01B0CAD4;
 extern int D_01B0CAD8;
@@ -45,6 +37,7 @@ void func_01B05C70(void);
 
 int func_01B0A6C0(void)
 {
+    /* DEBT(REG): reserve s0 to reproduce the saved register set. */
     register u_long128 _s0 __asm__("$16");
     if (D_01B00A24 == 0) {
         return 0;
@@ -54,11 +47,8 @@ int func_01B0A6C0(void)
     }
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
-    {
-        register void *mgr __asm__("$2") = &D_01B0CA20;
-        D_006A3924 = mgr;
-    }
-    if (D_01B0C1A0.enabled != 0) {
+    SelectParticleHeap(&D_01B0CA20);
+    if (D_01B0C1A0.slotIndex != 0) {
         func_002B2730(0);
         func_01B06CB8();
     }
@@ -80,13 +70,13 @@ int func_01B0A6C0(void)
     func_01B044C8(&D_01B0C820);
     func_01B044C8(&D_01B0C8A0);
     func_01B044C8(&D_01B0C920);
-    if (D_01B0C1A0.enabled != 0) {
+    if (D_01B0C1A0.slotIndex != 0) {
         func_00103788(1);
     }
     switch (D_01B0CAD8) {
     case 1:
-        if ((D_01B0C1A0.cnt >> 12) >= (D_01B0C1A0.dur >> 12) - 65) {
-            func_01B04560(D_01B0C1A0.cnt >> 12, (D_01B0C1A0.dur >> 12) - 65, 20, 0, 0, 0);
+        if ((D_01B0C1A0.currentTime >> 12) >= (D_01B0C1A0.duration >> 12) - 65) {
+            func_01B04560(D_01B0C1A0.currentTime >> 12, (D_01B0C1A0.duration >> 12) - 65, 20, 0, 0, 0);
         }
         break;
     case 3:
@@ -120,8 +110,10 @@ int func_01B0A6C0(void)
     }
     {
         void *tmp = D_006A3BCC;
+        /* DEBT(REG): materialize the zero return in v0 before the final store. */
         register int ret __asm__("$2") = 0;
         D_01B1D4AC = tmp;
+        /* DEBT(FAKE): force the original s0 save and restore with a dummy output. */
         __asm__ volatile("" : "=r"(_s0));
         return ret;
     }

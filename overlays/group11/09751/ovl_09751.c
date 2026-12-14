@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09751
  * Load base: 0x01B00000, .text: 0x01B00698..0x01B00F08 (14 functions)
@@ -30,20 +31,20 @@ typedef struct P51Ent {
     short a16;         /* 0x16 */
 } P51Ent;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B00680;
 extern int D_01B00684;
 extern int D_01B00688;
 extern int D_01B00F40;
 extern void *D_01B00F44;
-extern OefHeapMgr D_01B00F48;
+extern HeapMgr D_01B00F48;
 extern u8 D_01B00F80[];
 extern u8 D_01C00F80[];
 extern P51Part D_01D00F80[16];
 extern int D_01D01780;
 extern int D_01D01784;
 extern P51Ent D_01D01788;
-extern OefHeapCfg D_01D017B0;
+extern HeapCfg D_01D017B0;
 extern u8 D_01D12B90[];
 
 void func_0026BE48(void *mtx, int angle);
@@ -64,7 +65,6 @@ void func_002B4980(void *res);
 int func_00116068(void);
 void func_00110BC8(void *h, int a, int b);
 float func_001ACED8(void);
-void func_00267658(void *o, int a, int b, int c);
 
 P51Part *func_01B00698(P51Part *p, int n)
 {
@@ -131,7 +131,7 @@ void func_01B00850(P51Part *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B00F48;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01D017B0.pdt[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, D_01D017B0.parts[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position.f[0] = x;
@@ -150,11 +150,11 @@ void func_01B00850(P51Part *o, int id,
 void func_01B00960(P51Part *o)
 {
     if (o->enabled != 0) {
-        pppSetMatrix((OefPartObj *)o);
+        pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B00F48;
-        if (_pppRunPart((OefPartObj *)o, PARTICLE_STEP_CALLBACKS) != 0) {
+        if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
             o->enabled = 0;
         }
     }
@@ -207,6 +207,7 @@ int func_01B00A98(void)
         if (func_001CDAF8(D_01B00F40) > 0) {
             D_01B00688 += 1;
         } else {
+            /* DEBT(ORDER): keep this early return separate from the common exit. */
             __asm__ volatile("");
             return 0;
         }
@@ -271,6 +272,7 @@ int func_01B00D80(void)
     int i;
 
     if (D_01B00688 == 0 || D_01D01780 < 0) {
+        /* DEBT(ORDER): keep this early return separate from the common exit. */
         __asm__ volatile("");
         return 0;
     }
@@ -296,6 +298,7 @@ int func_01B00D80(void)
         func_001CDDD8(D_01B00F40);
     }
     if (D_006A3BC4 == 0) {
+        /* DEBT(REG): increment the effect frame counter in v1. */
         register int c __asm__("$3");
         c = D_01D01780;
         D_01D01780 = c + 1;

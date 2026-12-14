@@ -16,25 +16,9 @@ typedef struct OefPartObj {
     u8 pad70[0x10];    /* 0x70..0x80 */
 } OefPartObj;
 
-typedef struct OefHeapCfg {
-    u8 pad00[0x10];
-    int *pdt;          /* 0x10 */
-    void *w14;         /* 0x14 */
-    void *tbl;         /* 0x18 */
-    void *p1C;         /* 0x1C */
-} OefHeapCfg;
-
-typedef struct OefHeapMgr {
-    u8 main[0x10];     /* 0x00 */
-    u8 sub[0x10];      /* 0x10 */
-    void *w20;         /* 0x20 */
-    void *tbl;         /* 0x24 */
-    void *p28;         /* 0x28 */
-    int pad2C;         /* 0x2C */
-} OefHeapMgr;
-
 extern float D_004F4610[];
-extern OefHeapMgr *D_006A3924;
+struct HeapMgr;
+extern struct HeapMgr *D_006A3924;
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -73,13 +57,10 @@ int func_001CE050(int chr_id, int motion_id);
 void MsEffectEndMotion(int chr_id, int a1);
 u8 *MsGetTargetList(int eff_id, int *count);
 void func_00266F40(void);
-void *pppMemAlloc(OefHeapMgr *mgr, void *sub, int size);
-void pppSetMatrix(OefPartObj *o);
-struct PppMngFull;
-void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
-void _pppInitData(OefHeapCfg *cfg, void *data);
-void pppInitEnv(OefHeapMgr *mgr, OefHeapCfg *cfg, void *buf, int size);
-int _pppRunPart(OefPartObj *o, int stride);
+struct HHead;
+void *pppMemAlloc(struct HHead *heap, struct HHead *sub, int size);
+void pppSetMatrix(void *part);
+int _pppRunPart(void *slot, int flags);
 void func_0026BDE0(void *mtx, int angle);
 int op_oef2_sound_cue_multi(void *res, unsigned short from, unsigned short to, int flags);
 int op_oef2_se_on(void *se, int vol, int pitch);

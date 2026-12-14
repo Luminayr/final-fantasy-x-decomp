@@ -1,17 +1,18 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09744
  * Load base: 0x01B00000, .text: 0x01B00508..0x01B00B10 (1544 bytes, 10 functions)
  */
 #include "oef_overlay.h"
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B004F0;
 extern int D_01B004F4;
 extern int D_01B004F8;
 extern int D_01B00B40;
 extern void *D_01B00B44;
-extern OefPartObj D_01B00B50;
-extern OefHeapMgr D_01B00BD0;
+extern Slot80 D_01B00B50;
+extern HeapMgr D_01B00BD0;
 extern u8 D_01B00C00[];
 extern u8 D_01C00C00[];
 extern int D_01D00C00;
@@ -20,7 +21,7 @@ extern int D_01D00C08;
 extern void *D_01D00C0C;
 extern void *D_01D00C10;
 extern void *D_01D00C30;
-extern OefHeapCfg D_01D00C50;
+extern HeapCfg D_01D00C50;
 extern u8 D_01D1E710[];
 
 void func_01B00508(void *res)
@@ -33,36 +34,36 @@ void func_01B00508(void *res)
     *p = op_oef2_a_get(res, 6, 0);
 }
 
-void func_01B00578(OefPartObj *o, int id,
+void func_01B00578(Slot80 *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B00BD0;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01D00C50.pdt[id], 1);
-    o->rotation[0] = (int)rx;
-    o->rotation[1] = (int)ry;
-    o->position[0] = x;
-    o->rotation[2] = (int)rz;
-    o->position[1] = y;
-    o->position[2] = z;
-    o->scale[0] = sx;
-    o->scale[1] = sy;
-    o->scale[2] = sz;
-    o->position[3] = 1.0f;
-    o->enabled = 1;
-    o->flag5C = 1;
-    o->scale[3] = 1.0f;
+    _pppStartPart(o, 0x1000, D_01D00C50.parts[id], 1);
+    o->pose.angles[0] = (int)rx;
+    o->pose.angles[1] = (int)ry;
+    o->pose.position.x = x;
+    o->pose.angles[2] = (int)rz;
+    o->pose.position.y = y;
+    o->pose.position.z = z;
+    o->pose.scale[0] = sx;
+    o->pose.scale[1] = sy;
+    o->pose.scale[2] = sz;
+    o->pose.position.w = 1.0f;
+    o->slotIndex = 1;
+    o->pose.angles[3] = 1;
+    o->pose.scale[3] = 1.0f;
 }
 
-void func_01B00688(OefPartObj *o)
+void func_01B00688(Slot80 *o)
 {
-    if (o->enabled != 0) {
+    if (o->slotIndex != 0) {
         pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B00BD0;
         if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
-            o->enabled = 0;
+            o->slotIndex = 0;
         }
     }
 }
@@ -83,11 +84,11 @@ int func_01B00720(int eff_id)
     _pppInitData(&D_01D00C50, D_01B00040);
     pppInitEnv(&D_01B00BD0, &D_01D00C50, D_01B00C00, 0x100000);
     func_01B00578(&D_01B00B50, 3, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.04f, 0.04f, 0.04f);
-    Ch_OptposGet(D_01D00C10, 16, D_01B00B50.position);
-    D_01B00B50.position[3] = 1.0f;
+    Ch_OptposGet(D_01D00C10, 16, &D_01B00B50.pose.position.x);
+    D_01B00B50.pose.position.w = 1.0f;
     Ch_ClutCreate(D_01D00C10);
     size = op_chara_hsv_size_get(D_01D00C10);
-    *p30 = pppMemAlloc(&D_01B00BD0, D_01B00BD0.sub, size + 0x400);
+    *p30 = pppMemAlloc(&D_01B00BD0.main, &D_01B00BD0.sub, size + 0x400);
     func_002A3BD8(D_01D00C10, *p30);
     return 0;
 }
@@ -155,7 +156,7 @@ int func_01B00A40(void)
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);
     func_01B00688(&D_01B00B50);
-    if (D_01B00B50.enabled == 0) {
+    if (D_01B00B50.slotIndex == 0) {
         Ch_ClutDispose(D_01D00C10);
         MsEffectTerminate(D_01B00B40);
     }

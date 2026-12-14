@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 #include "ffx/types.h"
 #include "ffx/script_slot.h"
@@ -8,7 +9,7 @@
 #include "vu0.h"
 
 typedef struct V3 { float x, y, z; } V3;
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B0063C;
 extern int D_01B00640;
 extern int D_01B00644;
@@ -18,13 +19,13 @@ extern V3 D_01B00660;
 extern V3 D_01B00670;
 extern V3 D_01B00680;
 extern int D_01B01230;
-extern OefPartObj D_01B01240;
-extern OefPartObj D_01B012C0;
-extern OefPartObj D_01B01340;
-extern OefPartObj D_01B013C0;
-extern OefPartObj D_01B01440;
-extern OefPartObj D_01B014C0;
-extern OefHeapMgr D_01B01540;
+extern Slot80 D_01B01240;
+extern Slot80 D_01B012C0;
+extern Slot80 D_01B01340;
+extern Slot80 D_01B013C0;
+extern Slot80 D_01B01440;
+extern Slot80 D_01B014C0;
+extern HeapMgr D_01B01540;
 extern int D_01B0156C;
 extern void *D_01B01570;
 extern void *D_01B01574;
@@ -37,7 +38,7 @@ extern int D_01B0158C;
 extern int D_01B01590;
 extern int D_01B01594;
 extern float D_01B015C0[16];
-extern OefHeapCfg D_01B01610;
+extern HeapCfg D_01B01610;
 extern u8 D_01B18910[];
 extern u8 D_01B18920[];
 extern u8 D_01B98D10[];
@@ -54,36 +55,36 @@ void func_001CDDD8(int eff_id);
     __asm__ volatile("qmtc2 %1, $vf9\n\tlqc2 $vf10, 0(%0)\n\tvmulx.xyz $vf10, $vf10, $vf9x\n\tsqc2 $vf10, 0(%0)" \
                      : : "r"(row), "r"(ki) : "memory")
 
-void func_01B00698(OefPartObj *o, int id,
+void func_01B00698(Slot80 *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B01540;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01B01610.pdt[id], 1);
-    o->rotation[0] = (int)rx;
-    o->rotation[1] = (int)ry;
-    o->position[0] = x;
-    o->rotation[2] = (int)rz;
-    o->position[1] = y;
-    o->position[2] = z;
-    o->scale[0] = sx;
-    o->scale[1] = sy;
-    o->scale[2] = sz;
-    o->position[3] = 1.0f;
-    o->enabled = 1;
-    o->flag5C = 1;
-    o->scale[3] = 1.0f;
+    _pppStartPart(o, 0x1000, D_01B01610.parts[id], 1);
+    o->pose.angles[0] = (int)rx;
+    o->pose.angles[1] = (int)ry;
+    o->pose.position.x = x;
+    o->pose.angles[2] = (int)rz;
+    o->pose.position.y = y;
+    o->pose.position.z = z;
+    o->pose.scale[0] = sx;
+    o->pose.scale[1] = sy;
+    o->pose.scale[2] = sz;
+    o->pose.position.w = 1.0f;
+    o->slotIndex = 1;
+    o->pose.angles[3] = 1;
+    o->pose.scale[3] = 1.0f;
 }
 
-void func_01B007A8(OefPartObj *o)
+void func_01B007A8(Slot80 *o)
 {
-    if (o->enabled != 0) {
+    if (o->slotIndex != 0) {
         pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B01540;
         if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
-            o->enabled = 0;
+            o->slotIndex = 0;
         }
     }
 }
@@ -181,9 +182,9 @@ int func_01B00A80(void)
         }
         func_00107428_i(D_01B01574, 19, 0, (struct Vec4 *)a);
         func_00107428_i(D_01B01574, 35, 0, (struct Vec4 *)b);
-        D_01B014C0.position[0] = (a[0] + b[0]) * 0.5f + D_01B00670.x;
-        D_01B014C0.position[1] = (a[1] + b[1]) * 0.5f + D_01B00670.y;
-        D_01B014C0.position[2] = (a[2] + b[2]) * 0.5f + D_01B00670.z;
+        D_01B014C0.pose.position.x = (a[0] + b[0]) * 0.5f + D_01B00670.x;
+        D_01B014C0.pose.position.y = (a[1] + b[1]) * 0.5f + D_01B00670.y;
+        D_01B014C0.pose.position.z = (a[2] + b[2]) * 0.5f + D_01B00670.z;
         func_01B007A8(&D_01B014C0);
         func_01B007A8(&D_01B01340);
         if (D_006A3BC4 == 0) {
@@ -195,36 +196,37 @@ int func_01B00A80(void)
             D_01B00630[2] = func_01B009C8;
             D_01B01590 = 1;
         }
-        func_00107428_i(D_01B01570, 35, 0, (struct Vec4 *)D_01B01340.position);
-        D_01B01340.position[0] += D_01B00650.x;
-        D_01B01340.position[1] += D_01B00650.y;
-        D_01B01340.position[2] += D_01B00650.z;
-        func_00107428_i(D_01B01570, 35, 0, (struct Vec4 *)D_01B01440.position);
-        D_01B01440.position[0] += D_01B00660.x;
-        D_01B01440.position[1] += D_01B00660.y;
-        D_01B01440.position[2] += D_01B00660.z;
-        func_0026BE48(D_01B015C0, -D_01B01440.rotation[1]);
+        func_00107428_i(D_01B01570, 35, 0, &D_01B01340.pose.position);
+        D_01B01340.pose.position.x += D_01B00650.x;
+        D_01B01340.pose.position.y += D_01B00650.y;
+        D_01B01340.pose.position.z += D_01B00650.z;
+        func_00107428_i(D_01B01570, 35, 0, &D_01B01440.pose.position);
+        D_01B01440.pose.position.x += D_01B00660.x;
+        D_01B01440.pose.position.y += D_01B00660.y;
+        D_01B01440.pose.position.z += D_01B00660.z;
+        func_0026BE48(D_01B015C0, -D_01B01440.pose.angles[1]);
         {
             float inv;
             float *r;
             int ki;
+            /* DEBT(REG): reuse v1 for the inverse scale passed to the row operations. */
             register int kj __asm__("$3");
-            inv = 1.0f / D_01B01440.scale[0];
+            inv = 1.0f / D_01B01440.pose.scale[0];
             MIPS_MFC1(ki, inv);
             ROW_SCALE(&D_01B015C0[0], ki);
-            D_01B015C0[12] = -D_01B01440.position[0] * inv;
+            D_01B015C0[12] = -D_01B01440.pose.position.x * inv;
             r = &D_01B015C0[4];
-            inv = 1.0f / D_01B01440.scale[1];
+            inv = 1.0f / D_01B01440.pose.scale[1];
             MIPS_MFC1(kj, inv);
             ROW_SCALE(r, kj);
-            D_01B015C0[13] = -D_01B01440.position[1] * inv;
+            D_01B015C0[13] = -D_01B01440.pose.position.y * inv;
             r = &D_01B015C0[8];
-            inv = 1.0f / D_01B01440.scale[2];
+            inv = 1.0f / D_01B01440.pose.scale[2];
             MIPS_MFC1(kj, inv);
             ROW_SCALE(r, kj);
-            D_01B015C0[14] = -D_01B01440.position[2] * inv;
+            D_01B015C0[14] = -D_01B01440.pose.position.z * inv;
         }
-        func_00268610((struct PppMngFull *)&D_01B01440, D_01B00630, 0);
+        func_00268610(&D_01B01440, D_01B00630, 0);
         func_01B007A8(&D_01B01440);
         func_01B007A8(&D_01B01340);
         func_01B007A8(&D_01B012C0);
@@ -234,7 +236,7 @@ int func_01B00A80(void)
     } else if (func_0014AA50(2)) {
         if (D_01B0157C == 0 && D_01B0158C == 0) {
             func_01B00698(&D_01B012C0, 2, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.03f, 0.03f, 0.03f);
-            func_00110220(D_01B01570, &D_01B012C0.position[0], &D_01B012C0.position[1], &D_01B012C0.position[2]);
+            func_00110220(D_01B01570, &D_01B012C0.pose.position.x, &D_01B012C0.pose.position.y, &D_01B012C0.pose.position.z);
             func_01B00698(&D_01B01340, 3, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.03f, 0.03f, 0.03f);
             func_01B00698(&D_01B013C0, 4, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.038f, 0.038f, 0.038f);
             D_01B0158C = 1;
@@ -243,17 +245,17 @@ int func_01B00A80(void)
             func_01B007A8(&D_01B012C0);
         }
         if (D_01B0157C >= 70) {
-            func_00107428_i(D_01B01570, 35, 0, (struct Vec4 *)D_01B013C0.position);
-            D_01B013C0.position[0] += D_01B00680.x;
-            D_01B013C0.position[1] += D_01B00680.y;
-            D_01B013C0.position[2] += D_01B00680.z;
+            func_00107428_i(D_01B01570, 35, 0, &D_01B013C0.pose.position);
+            D_01B013C0.pose.position.x += D_01B00680.x;
+            D_01B013C0.pose.position.y += D_01B00680.y;
+            D_01B013C0.pose.position.z += D_01B00680.z;
             func_01B007A8(&D_01B013C0);
         }
         if (D_01B0157C >= 80) {
-            func_00107428_i(D_01B01570, 35, 0, (struct Vec4 *)D_01B01340.position);
-            D_01B01340.position[0] += D_01B00650.x;
-            D_01B01340.position[1] += D_01B00650.y;
-            D_01B01340.position[2] += D_01B00650.z;
+            func_00107428_i(D_01B01570, 35, 0, &D_01B01340.pose.position);
+            D_01B01340.pose.position.x += D_01B00650.x;
+            D_01B01340.pose.position.y += D_01B00650.y;
+            D_01B01340.pose.position.z += D_01B00650.z;
             func_01B007A8(&D_01B01340);
         }
         func_01B007A8(&D_01B01240);

@@ -1,12 +1,13 @@
+#include "particle_runtime.h"
 #include "oef_overlay.h"
 #include "ffx/op_timed.h"
 
-typedef struct ChrSlot {
+typedef struct BattleActorSlot {
     int id;            /* 0x00 */
     u8 pad04[0x3C];
     float pos1[4];     /* 0x40 */
     u8 pad50[0x80];
-} ChrSlot;             /* 0xD0 */
+} BattleActorSlot;             /* 0xD0 */
 
 extern int D_01B0B400;
 extern void *D_01B0C0E4;
@@ -23,20 +24,20 @@ extern void *D_01B0C10C;
 extern void *D_01B0C110;
 extern void *D_01B0C114;
 extern void *D_01B0C118;
-extern OefPartObj D_01B0C120;
-extern OefPartObj D_01B0C1A0;
-extern OefPartObj D_01B0C220;
-extern OefPartObj D_01B0C2A0[3];
-extern OefPartObj D_01B0C420;
-extern OefPartObj D_01B0C4A0;
-extern OefPartObj D_01B0C520;
-extern OefPartObj D_01B0C5A0;
-extern OefPartObj D_01B0C620;
-extern OefPartObj D_01B0C6A0[3];
-extern OefPartObj D_01B0C820;
-extern OefPartObj D_01B0C8A0;
-extern OefPartObj D_01B0C920;
-extern OefPartObj D_01B0C9A0;
+extern Slot80 D_01B0C120;
+extern Slot80 D_01B0C1A0;
+extern Slot80 D_01B0C220;
+extern Slot80 D_01B0C2A0[3];
+extern Slot80 D_01B0C420;
+extern Slot80 D_01B0C4A0;
+extern Slot80 D_01B0C520;
+extern Slot80 D_01B0C5A0;
+extern Slot80 D_01B0C620;
+extern Slot80 D_01B0C6A0[3];
+extern Slot80 D_01B0C820;
+extern Slot80 D_01B0C8A0;
+extern Slot80 D_01B0C920;
+extern Slot80 D_01B0C9A0;
 extern int D_01B0CAD0;
 extern int D_01B0CAD4;
 extern s16 D_01B0CADC;
@@ -81,10 +82,10 @@ extern int D_01B0CB80;
 extern int D_01B0CB84;
 extern int D_01B0CB88;
 extern s32 D_01B0CB8C;
-extern ChrSlot D_01B0CBA0[3];
-extern ChrSlot D_01B0CE10[8];
-extern ChrSlot D_01B0D490[8];
-extern ChrSlot D_01B0EDC0;
+extern BattleActorSlot D_01B0CBA0[3];
+extern BattleActorSlot D_01B0CE10[8];
+extern BattleActorSlot D_01B0D490[8];
+extern BattleActorSlot D_01B0EDC0;
 extern u8 D_01BE9720[];
 extern u8 D_01C07760[];
 
@@ -94,8 +95,8 @@ void func_002DD0B0(void *, void *);
 int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
 int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
-void func_01B05010(ChrSlot *);
-int func_01B04FD8(ChrSlot *, int, int);
+void func_01B05010(BattleActorSlot *);
+int func_01B04FD8(BattleActorSlot *, int, int);
 void func_01B04358(void);
 void func_01B02220(int);
 void func_01B02528(int);
@@ -122,7 +123,7 @@ int func_01B06640(int eff_id)
         D_01B0CBA0[2].id = D_01B0CBA0[0].id - 2;
     }
     for (i = 0; i < 3; i++) {
-        ChrSlot *p = &D_01B0CBA0[i];
+        BattleActorSlot *p = &D_01B0CBA0[i];
         func_01B05010(p);
         D_01B0CB30[0] += p->pos1[0];
         D_01B0CB30[2] += p->pos1[2];
@@ -152,7 +153,7 @@ int func_01B06640(int eff_id)
         if (!func_01B04FD8(D_01B0CBA0, 3, id) &&
             !func_01B04FD8(D_01B0CE10, D_01B0CB80, id) &&
             !func_01B04FD8(&D_01B0EDC0, 1, id)) {
-            ChrSlot *q = &D_01B0D490[D_01B0CB84++];
+            BattleActorSlot *q = &D_01B0D490[D_01B0CB84++];
             q->id = id;
             func_01B05010(q);
         }
@@ -188,17 +189,17 @@ int func_01B06640(int eff_id)
     D_01B0CB1E = 0x7FFF;
     MsGetDamageInfo(D_01B0B400, D_01B0CE10[0].id, 0, 0, 0);
     {
-        register int n __asm__("$3") = D_01B0CB80;
+        int n = D_01B0CB80;
         D_01B0CB20 = n * 5;
         D_01B0CB22 = 0;
     }
 
-    D_01B0C120.enabled = D_01B0C1A0.enabled = D_01B0C220.enabled =
-    D_01B0C2A0[0].enabled = D_01B0C2A0[1].enabled = D_01B0C2A0[2].enabled =
-    D_01B0C420.enabled = D_01B0C4A0.enabled = D_01B0C520.enabled =
-    D_01B0C5A0.enabled = D_01B0C620.enabled = D_01B0C6A0[0].enabled =
-    D_01B0C6A0[1].enabled = D_01B0C6A0[2].enabled = D_01B0C820.enabled =
-    D_01B0C8A0.enabled = D_01B0C920.enabled = D_01B0C9A0.enabled = 0;
+    D_01B0C120.slotIndex = D_01B0C1A0.slotIndex = D_01B0C220.slotIndex =
+    D_01B0C2A0[0].slotIndex = D_01B0C2A0[1].slotIndex = D_01B0C2A0[2].slotIndex =
+    D_01B0C420.slotIndex = D_01B0C4A0.slotIndex = D_01B0C520.slotIndex =
+    D_01B0C5A0.slotIndex = D_01B0C620.slotIndex = D_01B0C6A0[0].slotIndex =
+    D_01B0C6A0[1].slotIndex = D_01B0C6A0[2].slotIndex = D_01B0C820.slotIndex =
+    D_01B0C8A0.slotIndex = D_01B0C920.slotIndex = D_01B0C9A0.slotIndex = 0;
 
     D_01B0CAD4 = 0;
     D_01B0CB88 = 0;

@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09543
  * Load base: 0x01B00000, .text: 0x01B00450..0x01B00C58 (2056 bytes, 12 functions)
@@ -7,55 +8,55 @@
 typedef struct OefChrPartGroup {
     void *chr;             /* 0x000 */
     int pad04[3];          /* 0x004 */
-    OefPartObj parts[5];   /* 0x010..0x290 */
+    Slot80 parts[5];   /* 0x010..0x290 */
 } OefChrPartGroup;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B00428[5];
 extern int D_01B0043C;
 extern int D_01B00440;
 extern int D_01B00444;
 extern int D_01B00C60;
-extern OefHeapMgr D_01B00C68;
+extern HeapMgr D_01B00C68;
 extern OefChrPartGroup D_01B00CA0[2];
 extern int D_01B011C0;
 extern int D_01B011C4;
 extern int D_01B011C8;
-extern OefHeapCfg D_01B011E0;
+extern HeapCfg D_01B011E0;
 extern u8 D_01B03650[];
 extern u8 D_01B03660[];
 extern u8 D_01B83A50[];
 
-void func_01B00450(OefPartObj *o, int id,
+void func_01B00450(Slot80 *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B00C68;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_01B011E0.pdt[id], 1);
-    o->rotation[0] = (int)rx;
-    o->rotation[1] = (int)ry;
-    o->position[0] = x;
-    o->rotation[2] = (int)rz;
-    o->position[1] = y;
-    o->position[2] = z;
-    o->scale[0] = sx;
-    o->scale[1] = sy;
-    o->scale[2] = sz;
-    o->position[3] = 1.0f;
-    o->enabled = 1;
-    o->flag5C = 1;
-    o->scale[3] = 1.0f;
+    _pppStartPart(o, 0x1000, D_01B011E0.parts[id], 1);
+    o->pose.angles[0] = (int)rx;
+    o->pose.angles[1] = (int)ry;
+    o->pose.position.x = x;
+    o->pose.angles[2] = (int)rz;
+    o->pose.position.y = y;
+    o->pose.position.z = z;
+    o->pose.scale[0] = sx;
+    o->pose.scale[1] = sy;
+    o->pose.scale[2] = sz;
+    o->pose.position.w = 1.0f;
+    o->slotIndex = 1;
+    o->pose.angles[3] = 1;
+    o->pose.scale[3] = 1.0f;
 }
 
-void func_01B00560(OefPartObj *o)
+void func_01B00560(Slot80 *o)
 {
-    if (o->enabled != 0) {
+    if (o->slotIndex != 0) {
         pppSetMatrix(o);
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
         D_006A3924 = &D_01B00C68;
         if (_pppRunPart(o, PARTICLE_STEP_CALLBACKS) != 0) {
-            o->enabled = 0;
+            o->slotIndex = 0;
         }
     }
 }
@@ -72,7 +73,7 @@ void func_01B00630(OefChrPartGroup *grp, int chr_id)
 
     grp->chr = func_0013B150(chr_id);
     for (i = 0; i < 5; i++) {
-        grp->parts[i].enabled = 0;
+        grp->parts[i].slotIndex = 0;
     }
 }
 
@@ -81,32 +82,32 @@ void func_01B00688(OefChrPartGroup *grp)
     float m0[4][4];
     float m1[4][4];
     float unused[4];
-    OefPartObj *part;
-    OefHeapMgr *heap;
+    Slot80 *part;
+    HeapMgr *heap;
     int i;
 
     for (i = 0; i < 5; i++) {
         part = &grp->parts[i];
-        if (part->enabled != 0) {
+        if (part->slotIndex != 0) {
             if (i < 3) {
                 func_001072F8(grp->chr, D_01B00428[i], m0);
                 m0[3][0] = m0[3][1] = m0[3][2] = 0.0f;
                 m0[3][3] = 1.0f;
                 func_0026BDE0(m1, 0x8000);
                 func_002DCE38(m0, m0, m1);
-                func_002DD068(&D_006A3930[0], m0[0], part->scale[0]);
-                func_002DD068(&D_006A3930[16], m0[1], part->scale[1]);
-                func_002DD068(&D_006A3930[32], m0[2], part->scale[2]);
+                func_002DD068(&D_006A3930[0], m0[0], part->pose.scale[0]);
+                func_002DD068(&D_006A3930[16], m0[1], part->pose.scale[1]);
+                func_002DD068(&D_006A3930[32], m0[2], part->pose.scale[2]);
                 func_00107428(grp->chr, D_01B00428[i], 0, (struct Vec4 *)&D_006A3930[48]);
                 func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
                 heap = &D_01B00C68;
                 func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
                 D_006A3924 = heap;
                 if (_pppRunPart(part, PARTICLE_STEP_CALLBACKS) != 0) {
-                    part->enabled = 0;
+                    part->slotIndex = 0;
                 }
             } else {
-                func_00107428(grp->chr, D_01B00428[i], 0, (struct Vec4 *)part->position);
+                func_00107428(grp->chr, D_01B00428[i], 0, &part->pose.position);
                 func_01B00560(part);
             }
         }

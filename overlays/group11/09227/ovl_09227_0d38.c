@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09227
  * Load base: 0x01B00000, .text: 0x01B00648..0x01B012A8 (9 functions)
@@ -5,16 +6,16 @@
 #include "oef_overlay.h"
 #include "vu0.h"
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B00630;
 extern int D_01B00634;
 extern int D_01B00638;
 extern int D_01B012C0;
 extern void *D_01B012C4;
 extern void *D_01B012C8;
-extern OefPartObj D_01B012D0;
-extern OefPartObj D_01B01350;
-extern OefHeapMgr D_01B013D0;
+extern Slot80 D_01B012D0;
+extern Slot80 D_01B01350;
+extern HeapMgr D_01B013D0;
 extern u8 D_01B01400[];
 extern u8 D_01C01400[];
 extern int D_01D01400;
@@ -35,7 +36,7 @@ extern float D_01D01514;
 extern float D_01D01520[4];
 extern float D_01D01530[4];
 extern float D_01D01520b[4] __asm__("D_01D01520");
-extern OefHeapCfg D_01D01550;
+extern HeapCfg D_01D01550;
 extern u8 D_01D15500[];
 
 void func_002B4980(void *res);
@@ -76,9 +77,11 @@ int func_01B00D38(void)
     float tb2;
     float z;
     float one;
+    /* DEBT(REG): hold the zero quadword in v1 for the work buffer store. */
     register u_long128 zz __asm__("$3");
+    /* DEBT(REG): transfer the VU result through a0. */
     register int tmp __asm__("$4");
-    OefHeapMgr *hm;
+    HeapMgr *hm;
     int ia;
     int ib;
 
@@ -127,24 +130,23 @@ int func_01B00D38(void)
             dz = ta2 - tb2;
             q = dx * dx + dz * dz;
             D_01D01514 = q;
+            /* DEBT(ORDER): finish the matrix stores before issuing the VU calculation. */
             __asm__ volatile("" : : : "memory");
             __asm__ volatile("mfc1 %1, %2\n\tqmtc2 %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2 %1, $vf2\n\tmtc1 %1, %0"
                              : "=f"(q), "=&r"(tmp) : "f"(q));
             D_01D01514 = q;
         }
         hm = &D_01B013D0;
-        hm->w20 = D_01D01550.w14;
-        hm->tbl = D_01D01550.tbl;
-        hm->p28 = D_01D01550.p1C;
+        BindParticleResources(hm, &D_01D01550);
         D_006A3924 = hm;
         func_001AACA0(D_006A3A70);
         func_001A9EE0(D_006A3970);
         D_006A3BCC = D_01C01400;
-        if (D_01B012D0.enabled != 0 && ib >= 0) {
-            D_01B012D0.scale[0] = D_01B012D0.scale[1] = D_01B012D0.scale[2] = D_01B012D0.scale[3] = 0.35f;
-            func_002DD068(D_006A3930, &m[0], D_01B012D0.scale[0]);
-            func_002DD068(D_006A3930 + 0x10, &m[4], D_01B012D0.scale[1]);
-            func_002DD068(D_006A3930 + 0x20, &m[8], D_01B012D0.scale[2]);
+        if (D_01B012D0.slotIndex != 0 && ib >= 0) {
+            D_01B012D0.pose.scale[0] = D_01B012D0.pose.scale[1] = D_01B012D0.pose.scale[2] = D_01B012D0.pose.scale[3] = 0.35f;
+            func_002DD068(D_006A3930, &m[0], D_01B012D0.pose.scale[0]);
+            func_002DD068(D_006A3930 + 0x10, &m[4], D_01B012D0.pose.scale[1]);
+            func_002DD068(D_006A3930 + 0x20, &m[8], D_01B012D0.pose.scale[2]);
             *(u_long128 *)(D_006A3930 + 0x30) = *(u_long128 *)&m[12];
             func_002DD068(d, D_01D01520, 5.0f);
             ((float *)(D_006A3930 + 0x30))[0] += d[0];
@@ -154,20 +156,20 @@ int func_01B00D38(void)
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             D_006A3924 = &D_01B013D0;
             if (_pppRunPart(&D_01B012D0, PARTICLE_STEP_CALLBACKS) != 0) {
-                D_01B012D0.enabled = 0;
+                D_01B012D0.slotIndex = 0;
             }
         }
-        if (D_01B01350.enabled != 0 && ia >= 0) {
-            D_01B01350.scale[0] = D_01B01350.scale[1] = D_01B01350.scale[2] = D_01B01350.scale[3] = 0.3f;
-            func_002DD068(D_006A3930, &m[0], D_01B01350.scale[0]);
-            func_002DD068(D_006A3930 + 0x10, &m[4], D_01B01350.scale[1]);
-            func_002DD068(D_006A3930 + 0x20, &m[8], D_01B01350.scale[2]);
+        if (D_01B01350.slotIndex != 0 && ia >= 0) {
+            D_01B01350.pose.scale[0] = D_01B01350.pose.scale[1] = D_01B01350.pose.scale[2] = D_01B01350.pose.scale[3] = 0.3f;
+            func_002DD068(D_006A3930, &m[0], D_01B01350.pose.scale[0]);
+            func_002DD068(D_006A3930 + 0x10, &m[4], D_01B01350.pose.scale[1]);
+            func_002DD068(D_006A3930 + 0x20, &m[8], D_01B01350.pose.scale[2]);
             *(u_long128 *)(D_006A3930 + 0x30) = *(u_long128 *)&m[12];
             func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
             func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
             D_006A3924 = &D_01B013D0;
             if (_pppRunPart(&D_01B01350, PARTICLE_STEP_CALLBACKS) != 0) {
-                D_01B01350.enabled = 0;
+                D_01B01350.slotIndex = 0;
             }
         }
     }

@@ -1,19 +1,20 @@
+#include "particle_runtime.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09227
  * Load base: 0x01B00000, .text: 0x01B00648..0x01B012A8 (9 functions)
  */
 #include "oef_overlay.h"
 #include "vu0.h"
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B00630;
 extern int D_01B00634;
 extern int D_01B00638;
 extern int D_01B012C0;
 extern void *D_01B012C4;
 extern void *D_01B012C8;
-extern OefPartObj D_01B012D0;
-extern OefPartObj D_01B01350;
-extern OefHeapMgr D_01B013D0;
+extern Slot80 D_01B012D0;
+extern Slot80 D_01B01350;
+extern HeapMgr D_01B013D0;
 extern u8 D_01B01400[];
 extern u8 D_01C01400[];
 extern int D_01D01400;
@@ -34,7 +35,7 @@ extern float D_01D01514;
 extern float D_01D01520[4];
 extern float D_01D01530[4];
 extern float D_01D01520b[4] __asm__("D_01D01520");
-extern OefHeapCfg D_01D01550;
+extern HeapCfg D_01D01550;
 extern u8 D_01D15500[];
 
 void func_002B4980(void *res);
@@ -86,11 +87,11 @@ int func_01B006D8(int eff_id)
     _pppInitData(&D_01D01550, D_01B00040);
     pppInitEnv(&D_01B013D0, &D_01D01550, D_01B01400, 0x100000);
     D_006A3924 = &D_01B013D0;
-    _pppStartPart((struct PppMngFull *)&D_01B012D0, 0x1000, (u32 *)D_01D01550.pdt[0], 1);
+    _pppStartPart(&D_01B012D0, 0x1000, D_01D01550.parts[0], 1);
     D_006A3924 = &D_01B013D0;
-    _pppStartPart((struct PppMngFull *)&D_01B01350, 0x1000, (u32 *)D_01D01550.pdt[1], 1);
-    D_01B01350.enabled = 1;
-    D_01B012D0.enabled = 1;
+    _pppStartPart(&D_01B01350, 0x1000, D_01D01550.parts[1], 1);
+    D_01B01350.slotIndex = 1;
+    D_01B012D0.slotIndex = 1;
     return 0;
 }
 

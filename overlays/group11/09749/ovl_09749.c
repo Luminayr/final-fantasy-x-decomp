@@ -1,3 +1,4 @@
+#include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09749
  * Load base: 0x01B00000, .text: 0x01B00618..0x01B019A8 (20 functions)
@@ -20,7 +21,7 @@ typedef struct Blk176 {
     unsigned long long q[22];
 } Blk176;
 
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern int D_01B00540;
 extern int D_01B00544;
 extern int D_01B00548;
@@ -38,7 +39,7 @@ extern OefParticleSlot D_01B01C50;
 extern OefParticleSlot D_01B01CD0[16];
 extern OefParticleSlot D_01B024D0[12];
 extern void *D_01B019B0[5];
-extern OefHeapMgr D_01B02AD0;
+extern HeapMgr D_01B02AD0;
 extern u8 D_01B02B00[];
 extern u8 D_01C02B00[];
 extern int D_01D02B00;
@@ -50,7 +51,7 @@ extern float D_01D02B20[4];
 extern P49Ent D_01D02B30;
 extern P49Ent D_01D02B60[];
 extern int D_01D02BF0;
-extern OefHeapCfg D_01D02C10;
+extern HeapCfg D_01D02C10;
 extern u8 D_01D13500[];
 extern Blk176 D_006F2CE0;
 
@@ -75,9 +76,6 @@ void *func_002B49A0(void *res, int a, int b);
 void func_002B4980(void *res);
 int func_00116068(void);
 void func_00110BC8(void *h, int a, int b);
-void func_002678E0(void *a, void *b);
-void func_00267A68(void *a, void *b, void *c, int d);
-void func_00267658(Slot80 *o, int a, int b, int c);
 int func_001B6790(int chr, float *pos);
 void func_00173720(float *v);
 void func_00173A70(int n);
@@ -298,7 +296,7 @@ void func_01B00CC8(OefParticleSlot *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = &D_01B02AD0;
-    func_00267658(&o->runtime, 0x1000, D_01D02C10.pdt[id], 1);
+    func_00267658(&o->runtime, 0x1000, D_01D02C10.parts[id], 1);
     o->effect.rotation[0] = (int)rx;
     o->effect.rotation[1] = (int)ry;
     o->effect.position[0] = x;
