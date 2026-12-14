@@ -12,20 +12,20 @@ The [code map](docs/codemap.svg) shows where handwritten assembly lives and how 
 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
-| Main ELF | 1 | 100% | 11,412 / 11,412 functions | 200 functions using `INCLUDE_HASM`, 55,292 bytes |
+| Main ELF | 1 | 100% | 11,413 / 11,413 functions | 199 functions using `INCLUDE_HASM`, 41,720 bytes |
 | Battle-effect overlays | 584 | 100% | 451 entirely in C (77.2%), 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
 C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
-C accounts for **92.21% of known EE function bytes** across the main ELF and overlays.
-The remaining **1,511,916 bytes** belong to functions classified as handwritten assembly.
+C accounts for **92.28% of known EE function bytes** across the main ELF and overlays.
+The remaining **1,498,344 bytes** belong to functions classified as handwritten assembly.
 
 | Scope | Bytes matched in C | Known function bytes | C share |
 |---|---:|---:|---:|
-| Main ELF | 2,015,636 | 2,070,928 | 97.33% |
+| Main ELF | 2,029,208 | 2,070,928 | 97.99% |
 | Overlays, counting every copy | 15,886,056 | 17,342,680 | 91.60% |
-| Combined EE | 17,901,692 | 19,413,608 | 92.21% |
+| Combined EE | 17,915,264 | 19,413,608 | 92.28% |
 
 Overlay sizes are [estimates](docs/overlay-progress.json). Counting each distinct overlay function body once
 gives 1,546,400 of 1,576,788 bytes in C (98.07%).
@@ -55,6 +55,11 @@ at offset `0x108`. The [dispatcher](src/game/particle/eiProg/ppp_26A9A8.c) uses 
 `callbackIndex` to select an entry. The [shared effect layouts](overlays/p8_effects.h) also describe
 how a [sound task](overlays/group11/09193/ovl_09193_4f28.c) follows a target and how a
 [fade task](overlays/group11/09116/ovl_09116_6110.c) interpolates colors after its delay expires.
+
+The [part callback walker](src/game/particle/eiProg/ppp_266F10.c) passes a context to each live script.
+[Scene 09168](overlays/group11/09168/ovl_09168_1298.c) uses that context to select up to 13 pointers
+into the script’s work area. The [binding helper](overlays/particle_bindings.h) leaves an existing
+pointer in place when its offset is zero.
 
 The [particle runtime](overlays/particle_runtime.h) shows how five effects decide when a fade ends.
 For example, [effect 09708](overlays/group11/09708/ovl_09708_open_10f8.c) subtracts 409 from the
