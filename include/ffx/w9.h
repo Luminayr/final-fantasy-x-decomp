@@ -150,12 +150,6 @@ typedef struct Wkw0w4 {
     int w4;
 } Wkw0w4;
 
-typedef struct Wkw80w84w88 {
-    u8 pad0[0x80];
-    int w80;
-    int w84;
-    int w88;
-} Wkw80w84w88;
 
 
 /*W9STRUCTSEND*/

@@ -3733,6 +3733,15 @@ typedef struct {
     float fraction;
 } KeLnsItem;
 
+/* Position is relative to the sphere center. The intersection parameter
+   is measured in units of one displacement vector. */
+typedef struct BallLine {
+    Vec4 origin;
+    Vec4 displacement;
+    float radius;
+    float t;
+} __attribute__((aligned(16))) BallLine;
+
 typedef struct ParticleLensWork {
     Vec4 transform[4];
     union {

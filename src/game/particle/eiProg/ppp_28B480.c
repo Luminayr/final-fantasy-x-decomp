@@ -632,16 +632,17 @@ void func_0028C9C8(char *base, T6_PrEnt *ctx) {
 
 typedef struct {
     s32 id;
-    float f4;
+    float blend;
     ScriptWorkRef target;
 } HmgMsg;
 
 typedef struct {
-    float f0;
-    void *p4;
+    float blend;
+    Vec4 *target;
 } HmgWk;
 
 typedef union {
+    Vec4 vector;
     float f[4];
     u64 d[2];
 } Vec4U;
@@ -651,43 +652,42 @@ void func_002DCFF8(void *dst, void *a, void *b, float t);
 int func_00282628(void);
 void func_00282830(void *dst, void *a, void *b);
 
-void pppKeHmgEff(ScriptWork *base, void *m, T6_PrEnt *ctx)
+void pppKeHmgEff(ScriptWork *base, HmgMsg *msg, T6_PrEnt *ctx)
 {
-    Vec4U v0;
-    Vec4U v10;
-    Vec4U v20;
-    HmgMsg *msg = m;
+    Vec4U toward;
+    Vec4U sum;
+    Vec4U direction;
     HmgWk *w = SLOT_WORK(HmgWk, base, ctx, 2);
 
     if (base->frameTime == msg->id) {
-        w->f0 = msg->f4;
+        w->blend = msg->blend;
         if (msg->target.classIndex != 0xFFFFFFFF) {
-            w->p4 = scriptWorkRef(&msg->target);
+            w->target = scriptWorkRef(&msg->target);
         } else {
-            w->p4 = D_006EA450;
+            w->target = (void *)D_006EA450;
         }
         if (base->frameTime == 0) {
             return;
         }
     }
-    if (D_006A3BC4 == 0 && w->p4 != D_006EA450) {
-        void *p0 = SLOT_WORK(void, base, ctx, 0);
-        void *p1 = SLOT_WORK(void, base, ctx, 1);
-        float len;
+    if (D_006A3BC4 == 0 && w->target != (void *)D_006EA450) {
+        Vec4 *position = SLOT_WORK(Vec4, base, ctx, 0);
+        Vec4 *velocity = SLOT_WORK(Vec4, base, ctx, 1);
+        float speed;
 
-        func_002DD038(&v0, w->p4, p0);
-        func_002DCEC8(&v0, &v0);
-        func_002DD0B0(&v20, p1);
-        len = KeVu0VecLen(&v20);
-        func_002DCEC8(&v20, &v20);
-        func_002DD020(&v10, &v20, &v0);
-        if (v10.d[0] == 0 && v10.d[1] == 0) {
-            v0.f[func_00282628() % 3] += 0.05f;
+        func_002DD038(&toward.vector, w->target, position);
+        func_002DCEC8(&toward.vector, &toward.vector);
+        func_002DD0B0(&direction.vector, velocity);
+        speed = KeVu0VecLen(&direction.vector);
+        func_002DCEC8(&direction.vector, &direction.vector);
+        func_002DD020(&sum.vector, &direction.vector, &toward.vector);
+        if (sum.d[0] == 0 && sum.d[1] == 0) {
+            toward.f[func_00282628() % 3] += 0.05f;
         }
-        func_002DCFF8(&v0, &v0, &v20, w->f0);
-        func_002DCEC8(&v0, &v0);
-        func_002DD068(&v0, &v0, len);
-        func_00282798(p1, &v0);
+        func_002DCFF8(&toward.vector, &toward.vector, &direction.vector, w->blend);
+        func_002DCEC8(&toward.vector, &toward.vector);
+        func_002DD068(&toward.vector, &toward.vector, speed);
+        func_00282798(velocity, &toward.vector);
     }
 }
 
@@ -695,20 +695,20 @@ void func_0028CBA8(void) {
 }
 
 void func_0028CBB0(ScriptWork *base, R6FMsg2 *msg, T6_PrEnt *ctx) {
-    R6FPPtr *w;
+    ParticlePullField *w;
 
     if (base->frameTime == msg->id) {
-        w = SLOT_WORK(R6FPPtr, base, ctx, 1);
-        w->f0 = msg->f4;
-        w->p8 = SLOT_WORK(void, base, ctx, 0);
-        w->f4 = msg->f8;
+        w = SLOT_WORK(ParticlePullField, base, ctx, 1);
+        w->radius = msg->f4;
+        w->center = SLOT_WORK(Vec4, base, ctx, 0);
+        w->strength = msg->f8;
     }
 }
 
 void func_0028CC00(char *base, T6_PrEnt *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 1);
+    ParticlePullField *w = SLOT_WORK(ParticlePullField, base, ctx, 1);
 
-    w->w8 = 0;
+    w->center = 0;
 }
 
 typedef struct {
@@ -717,41 +717,40 @@ typedef struct {
 } PullMsg;
 
 typedef struct {
-    R6FPPtr *p0;
+    ParticlePullField *field;
 } PullWk;
 
-void func_0028CC18(ScriptWork *base, void *m, T6_PrEnt *ctx)
+void func_0028CC18(ScriptWork *object, PullMsg *msg, T6_PrEnt *ctx)
 {
-    Vec4U v0;
-    PullMsg *msg = m;
-    register ScriptWork *b __asm__("$7") = base;
-    register s32 *slot __asm__("$8") = ctx->slot; /* DEBT(REG): keep the slot table in t0 across the owner check */
-    PullWk *wk = (PullWk *)((u8 *)b + (slot[2] + 0xA0));
-    s32 owner = b->frameTime;
+    Vec4 delta;
+    register ScriptWork *base __asm__("$7") = object; /* DEBT(REG): keep the script base in a3 across the frame check. */
+    register s32 *slots __asm__("$8") = ctx->slot; /* DEBT(REG): retain slot offsets in t0 across target lookup. */
+    PullWk *wk = (PullWk *)(base->data + slots[2]);
+    s32 frame = base->frameTime;
 
-    if (owner == msg->id) {
+    if (frame == msg->id) {
         if (msg->target.classIndex != 0xFFFFFFFF) {
-            wk->p0 = scriptWorkRef(&msg->target);
+            wk->field = scriptWorkRef(&msg->target);
         } else {
-            wk->p0 = (R6FPPtr *)D_006EA450;
+            wk->field = (void *)D_006EA450;
         }
-        if (owner == 0) {
+        if (frame == 0) {
             return;
         }
     }
     if (D_006A3BC4 == 0) {
-        R6FPPtr *tgt = wk->p0;
-        if (tgt != (R6FPPtr *)D_006EA450) {
-            void *p0 = (u8 *)b + (slot[0] + 0xA0);
-            void *p1 = (u8 *)b + (slot[1] + 0xA0);
+        ParticlePullField *tgt = wk->field;
+        if (tgt != (void *)D_006EA450) {
+            Vec4 *position = (Vec4 *)(base->data + slots[0]);
+            Vec4 *velocity = (Vec4 *)(base->data + slots[1]);
             float len;
 
-            func_002DD038(&v0, tgt->p8, p0);
-            len = KeVu0VecLen(&v0);
-            func_002DCEC8(&v0, &v0);
-            if (len < tgt->f0) {
-                func_002DD068(&v0, &v0, (1.0f - len / tgt->f0) * tgt->f4);
-                func_00282830(p1, p1, &v0);
+            func_002DD038(&delta, tgt->center, position);
+            len = KeVu0VecLen(&delta);
+            func_002DCEC8(&delta, &delta);
+            if (len < tgt->radius) {
+                func_002DD068(&delta, &delta, (1.0f - len / tgt->radius) * tgt->strength);
+                func_00282830(velocity, velocity, &delta);
             }
         }
     }
@@ -761,40 +760,40 @@ void func_0028CD58(void) {
 }
 
 void func_0028CD60(ScriptWork *base, R6FMsg *msg, T6_PrEnt *ctx) {
-    R6FPtr *w;
+    ParticleSphere *w;
 
     if (base->frameTime == msg->id) {
-        w = SLOT_WORK(R6FPtr, base, ctx, 1);
-        w->p4 = SLOT_WORK(void, base, ctx, 0);
-        w->f0 = msg->f4;
+        w = SLOT_WORK(ParticleSphere, base, ctx, 1);
+        w->center = SLOT_WORK(Vec4, base, ctx, 0);
+        w->radius = msg->f4;
     }
 }
 
 void func_0028CDA8(void) {
 }
 
-void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
+void func_0028CDB0(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
 {
     u8 *flags = SLOT_WORK(u8, base, ctx, 2);
-    T6_WkB10 *w;
+    ParticleHit *w;
     T6_PrCls *e;
     ScriptWork *m;
     char *dst;
-    void *src;
+    Vec4 *src;
 
-    if (*flags & 2) {
+    if (*flags & PARTICLE_SPAWN_DONE) {
         return;
     }
     if (base->frameTime == msg->frameTime) {
-        if (msg->bC != 0) {
-            *flags |= 1;
+        if (msg->option != 0) {
+            *flags |= PARTICLE_SPAWN_AT_SOURCE;
         } else {
-            *flags &= ~1;
+            *flags &= ~PARTICLE_SPAWN_AT_SOURCE;
         }
     }
     if (D_006A3BC4 == 0) {
-        w = SLOT_WORK(T6_WkB10, base, ctx, 1);
-        if ((w->b10 & 1) && msg->target.classIndex != 0xFFFFFFFF) {
+        w = SLOT_WORK(ParticleHit, base, ctx, 1);
+        if ((w->flags & PARTICLE_HIT_FOUND) && msg->target.classIndex != 0xFFFFFFFF) {
             e = &ppvMng->classes[msg->target.classIndex];
             if (e == 0) {
                 m = 0;
@@ -805,11 +804,11 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
                 }
                 m->user = base;
             }
-            src = SLOT_WORK(void, base, ctx, 0);
+            src = SLOT_WORK(Vec4, base, ctx, 0);
             dst = m->data + msg->target.offset;
-            if (!(*flags & 1)) {
-                *flags |= 2;
-                func_00282798(dst, w);
+            if (!(*flags & PARTICLE_SPAWN_AT_SOURCE)) {
+                *flags |= PARTICLE_SPAWN_DONE;
+                func_00282798(dst, &w->position);
             } else {
                 func_00282798(dst, src);
             }
@@ -818,73 +817,54 @@ void func_0028CDB0(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
 }
 
 void func_0028CEF8(char *base, T6_PrEnt *ctx) {
-    Wkb0b1b2b3 *w = SLOT_WORK(Wkb0b1b2b3, base, ctx, 2);
-
-    w->b0 = 0;
+    *SLOT_WORK(u8, base, ctx, 2) = 0;
 }
 
-typedef struct {
-    Vec4 pos;
-    u8 b10;
-    u8 pad11[3];
-    R6FPtr *p14;
-} WkHitChkPxB;
-
-typedef struct {
-    Vec4 p;
-    Vec4 d;
-    float r;
-    float t;
-    float pad[2];
-} BallLineReq;
-
 extern float D_005744A8;
-extern int _hit_D_006A3BC4 __asm__("D_006A3BC4.NON_MATCHING");
-int KeVu0ItrsBallLine(BallLineReq *req);
 void func_00282810(void *a, void *b, void *c);
 
-void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
+void pppKeHitChkPxB(ScriptWork *base, ParticleHitMessage *msg, T6_PrEnt *ctx)
 {
-    BallLineReq ball;
-    Vec4 sp30;
-    WkHitChkPxB *s1 = SLOT_WORK(WkHitChkPxB, base, ctx, 2);
-    R6FPtr *a1;
-    Vec4 *s4;
-    Vec4 *s5;
+    BallLine ball;
+    Vec4 offset;
+    ParticleHit *hit = SLOT_WORK(ParticleHit, base, ctx, 2);
+    ParticleSphere *sphere;
+    Vec4 *velocity;
+    Vec4 *position;
 
-    if (s1->b10 & 1) {
+    if (hit->flags & PARTICLE_HIT_FOUND) {
         return;
     }
     if (base->frameTime == msg->frameTime) {
         if (msg->target.classIndex != 0xFFFFFFFF) {
-            s1->p14 = scriptWorkRef(&msg->target);
+            hit->sphere = scriptWorkRef(&msg->target);
         } else {
-            s1->p14 = (R6FPtr *)D_006EA450;
+            hit->sphere = (void *)D_006EA450;
         }
-        if (msg->bC != 0) {
-            s1->b10 |= 2;
+        if (msg->option != 0) {
+            hit->flags |= PARTICLE_HIT_STOP;
         }
         if (base->frameTime == 0) {
             return;
         }
     }
-    if (_hit_D_006A3BC4 == 0) {
-        a1 = s1->p14;
-        if (a1 != (R6FPtr *)D_006EA450) {
-            s5 = SLOT_WORK(Vec4, base, ctx, 0);
-            s4 = SLOT_WORK(Vec4, base, ctx, 1);
-            if (a1->f0 != 0.0f) {
-                ball.r = a1->f0;
-                func_002DD038(&ball.p, s5, a1->p4);
-                func_002DD0B0(&ball.d, s4);
+    if (D_006A3BC4 == 0) {
+        sphere = hit->sphere;
+        if (sphere != (void *)D_006EA450) {
+            position = SLOT_WORK(Vec4, base, ctx, 0);
+            velocity = SLOT_WORK(Vec4, base, ctx, 1);
+            if (sphere->radius != 0.0f) {
+                ball.radius = sphere->radius;
+                func_002DD038(&ball.origin, position, sphere->center);
+                func_002DD0B0(&ball.displacement, velocity);
                 if (KeVu0ItrsBallLine(&ball) != 0) {
                     if (!(ball.t < D_005744A8) && !(ball.t > 1.0f)) {
-                        s1->b10 |= 1;
-                        func_002DD068(&sp30, &ball.d, ball.t);
-                        func_002DD020(&sp30, &sp30, &ball.p);
-                        func_002DD020(&s1->pos, s1->p14->p4, &sp30);
-                        if (s1->b10 & 2) {
-                            func_00282810(s4, &s1->pos, s5);
+                        hit->flags |= PARTICLE_HIT_FOUND;
+                        func_002DD068(&offset, &ball.displacement, ball.t);
+                        func_002DD020(&offset, &offset, &ball.origin);
+                        func_002DD020(&hit->position, hit->sphere->center, &offset);
+                        if (hit->flags & PARTICLE_HIT_STOP) {
+                            func_00282810(velocity, &hit->position, position);
                             base->frameTime = 0xFFFF0000;
                         }
                     }
@@ -896,60 +876,72 @@ void pppKeHitChkPxB(ScriptWork *base, T6_MsgCDB0 *msg, T6_PrEnt *ctx)
 
 void func_0028D100(char *base, T6_PrEnt *ctx)
 {
-    WkfCb10 *w = SLOT_WORK(WkfCb10, base, ctx, 2);
+    ParticleHit *w = SLOT_WORK(ParticleHit, base, ctx, 2);
 
-    w->fC = 1.0f;
-    w->b10 = 0;
+    w->position.w = 1.0f;
+    w->flags = 0;
 }
 
-void func_0028D128(ScriptWork *base, R6FMsg3 *msg, T6_PrEnt *ctx) {
-    Wkf0f4f8 *w;
+typedef struct ParticlePositionMessage {
+    int frameTime;
+    u8 pad4[0xC];
+    float x, y, z;
+} ParticlePositionMessage;
 
-    if (base->frameTime == msg->id) {
-        w = SLOT_WORK(Wkf0f4f8, base, ctx, 0);
-        w->f0 = msg->f10;
-        w->f4 = msg->f14;
-        w->f8 = msg->f18;
+void func_0028D128(ScriptWork *base, ParticlePositionMessage *msg, T6_PrEnt *ctx) {
+    Vec4 *position;
+
+    if (base->frameTime == msg->frameTime) {
+        position = SLOT_WORK(Vec4, base, ctx, 0);
+        position->x = msg->x;
+        position->y = msg->y;
+        position->z = msg->z;
     }
 }
 
 void func_0028D168(char *base, T6_PrEnt *ctx)
 {
-    SLOT_WORK(WkfCw1C, base, ctx, 0)->fC = 1.0f;
+    SLOT_WORK(Vec4, base, ctx, 0)->w = 1.0f;
 }
 
 typedef struct IVec4 {
     int x, y, z, w;
 } __attribute__((aligned(8))) IVec4;
 
+typedef struct ParticleRotationWork {
+    u8 pad0[0x40];
+    Qword rotation[4];
+    IVec4 previous;
+} ParticleRotationWork;
+
 extern u_long128 D_003730A0;
 
 void func_0028D188(char *base, int unused, T6_PrEnt *ctx) {
     IVec4 t;
     IVec4 *s = SLOT_WORK(IVec4, base, ctx, 1);
-    IVec4 *d = SLOT_WORK(IVec4, base, ctx, 0);
+    ParticleRotationWork *d = SLOT_WORK(ParticleRotationWork, base, ctx, 0);
     int x, y, z;
 
     x = s->x;
-    t = d[8];
-    d[8].x = x;
+    t = d->previous;
+    d->previous.x = x;
     y = s->y;
-    d[8].y = y;
+    d->previous.y = y;
     z = s->z;
     t.x -= x;
     t.y -= y;
     t.z -= z;
-    d[8].z = z;
-    pppGetRotMatrixXYZ(d + 4, &t.x);
-    *(u_long128 *)(d + 7) = D_003730A0;
+    d->previous.z = z;
+    pppGetRotMatrixXYZ(d->rotation, &t.x);
+    d->rotation[3].ul128 = D_003730A0;
 }
 
 void func_0028D230(char *base, T6_PrEnt *ctx) {
-    Wkw80w84w88 *w = SLOT_WORK(Wkw80w84w88, base, ctx, 0);
+    ParticleRotationWork *w = SLOT_WORK(ParticleRotationWork, base, ctx, 0);
 
-    w->w80 = 0;
-    w->w84 = 0;
-    w->w88 = 0;
+    w->previous.x = 0;
+    w->previous.y = 0;
+    w->previous.z = 0;
 }
 
 void func_0028D250(T6_MtxNode *o)
@@ -967,42 +959,22 @@ void func_0028D250(T6_MtxNode *o)
 }
 
 typedef struct ClutGradWork {
-    float f0;
-    float f4;
-    float f8;
+    float position;
+    float velocity;
+    float acceleration;
 } ClutGradWork;
 
 typedef struct ClutGradMsg {
     s32 id;
     u32 idx;
-    float f8;
-    float fC;
-    float f10;
+    float positionDelta;
+    float velocityDelta;
+    float accelerationDelta;
     u32 col1;
     u32 col0;
 } ClutGradMsg;
 
-typedef struct ClutTexEntry {
-    u8 pad0[0xC];
-    s32 lo;
-    s32 hi;
-    u8 pad14[0xC];
-} ClutTexEntry;
 
-typedef struct ClutTex0 {
-    u64 tbp0 : 14;
-    u64 tbw : 6;
-    u64 psm : 6;
-    u64 tw : 4;
-    u64 th : 4;
-    u64 tcc : 1;
-    u64 tfx : 2;
-    u64 cbp : 14;
-    u64 cpsm : 4;
-    u64 csm : 1;
-    u64 csa : 5;
-    u64 cld : 3;
-} ClutTex0;
 
 extern s32 D_006A3BC4;
 extern u_long128 D_00373060[2];
@@ -1025,8 +997,8 @@ typedef struct ClutBuf {
 
 void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
 {
-    register ClutGradMsg *msg __asm__("$17") = (ClutGradMsg *)p_v;
     ClutGradWork *w = SLOT_WORK(ClutGradWork, base, ctx, 0);
+    register ClutGradMsg *msg __asm__("$17") = p_v; /* DEBT(REG): preserve the gradient key in s1 across allocation. */
     ClutBuf *buf;
     u32 *dst;
     s32 pos;
@@ -1034,53 +1006,57 @@ void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
     u32 col1;
     u32 col0;
     float span;
-    float delta[4];
-    float cur[4];
-    u8 gs_img[0x60];
-    ClutTex0 tex0;
-    ClutTexEntry *ent;
+    Vec4 delta;
+    Vec4 cur;
+    Qword gs_img[6];
+    V2Tex0 tex0;
 
     if (D_006A3BC4 == 0) {
+        /* DEBT(ORDER): Read the key after checking the update flag. */
         __asm__("" : "+r"(msg));
-        w->f4 += w->f8;
-        w->f0 += w->f4;
+        w->velocity += w->acceleration;
+        w->position += w->velocity;
         if (base->frameTime == msg->id) {
-            w->f0 += msg->f8;
-            w->f4 += msg->fC;
-            w->f8 += msg->f10;
+            w->position += msg->positionDelta;
+            w->velocity += msg->velocityDelta;
+            w->acceleration += msg->accelerationDelta;
         }
     }
     if (msg->idx == 0xFFFF) {
         return;
     }
-    buf = (ClutBuf *)func_002B3888(0x420);
+    buf = (ClutBuf *)func_002B3888(sizeof(ClutBuf));
     {
         u_long128 *src = D_00373060;
-        register u_long128 q __asm__("$2");
-        u32 idx_off;
-        u8 *g;
-        ClutTexEntry *e;
+        register u_long128 q __asm__("$2"); /* DEBT(REG): load both palette stride quadwords through v0. */
+        T6_LtRes *e;
         float f0;
         u32 idx;
 
-        f0 = w->f0;
+        f0 = w->position;
         q = src[0];
+        /* DEBT(ORDER): Read the palette index after position and the first stride quadword. */
         __asm__("" : "+r"(msg) : "f"(f0), "r"(q));
         idx = msg->idx;
         buf->tbl.q[0] = q;
-        idx_off = idx << 5;
         col1 = msg->col1;
-        __asm__("" : "+r"(src) : "r"(col1), "r"(idx_off));
+        /* DEBT(ORDER): Load the second stride quadword after the color and texture offset. */
+        __asm__("" : "+r"(src) : "r"(col1), "r"(idx * sizeof(T6_LtRes)));
         q = src[1];
+        /* DEBT(ORDER): Convert the gradient position after the second stride load. */
         __asm__("" : "+f"(f0) : "r"(q));
         pos = (s32)f0;
+        /* DEBT(ORDER): Read the first color after converting the position. */
         __asm__("" : "+r"(msg) : "r"(pos));
         col0 = msg->col0;
         buf->tbl.q[1] = q;
+        /* DEBT(ORDER): Store both stride quadwords before loading texture metadata. */
         __asm__("" : "+r"(col0) : "r"(q), "r"(pos) : "memory");
-        g = (u8 *)D_006A3924;
-        e = (ClutTexEntry *)(*(u8 **)(g + 0x20) + idx_off);
-        *(u64 *)&tex0 = ((u64)e->hi << 32) | (u64)e->lo;
+        e = &D_006A3924->res[idx];
+        {
+            u64 packed = ((u64)e->tex0Hi << 32) | (u64)e->tex0Lo;
+            __builtin_memcpy(&tex0, &packed, sizeof(tex0));
+        }
     }
     if (pos < 0) {
         if (pos < -0x100) {
@@ -1107,30 +1083,30 @@ void func_0028D2F0(ScriptWork *base, void *p_v, T6_PrEnt *ctx)
         span = 256.0f - (float)pos;
         pos = 0x100;
     }
-    cur[0] = (float)(s32)(col0 & 0xFF);
-    cur[1] = (float)(s32)((col0 >> 8) & 0xFF);
-    cur[2] = (float)(s32)((col0 >> 16) & 0xFF);
-    cur[3] = (float)(s32)(col0 >> 24);
-    delta[0] = (float)(s32)(col1 & 0xFF);
-    delta[1] = (float)(s32)((col1 >> 8) & 0xFF);
-    delta[2] = (float)(s32)((col1 >> 16) & 0xFF);
-    delta[3] = (float)(s32)(col1 >> 24);
-    func_002DD038((void *)delta, (void *)delta, (void *)cur);
-    func_002DCFB8(delta, delta, span);
+    cur.x = (float)(s32)(col0 & 0xFF);
+    cur.y = (float)(s32)((col0 >> 8) & 0xFF);
+    cur.z = (float)(s32)((col0 >> 16) & 0xFF);
+    cur.w = (float)(s32)(col0 >> 24);
+    delta.x = (float)(s32)(col1 & 0xFF);
+    delta.y = (float)(s32)((col1 >> 8) & 0xFF);
+    delta.z = (float)(s32)((col1 >> 16) & 0xFF);
+    delta.w = (float)(s32)(col1 >> 24);
+    func_002DD038(&delta, &delta, &cur);
+    func_002DCFB8(&delta, &delta, span);
     for (; i < pos; i++) {
-        u32 c = func_002ECF38(cur[3]) << 24;
+        u32 c = func_002ECF38(cur.w) << 24;
         u32 gb;
 
-        c |= func_002ECF38(cur[0]);
-        gb = func_002ECF38(cur[1]) << 8;
-        gb |= func_002ECF38(cur[2]) << 16;
+        c |= func_002ECF38(cur.x);
+        gb = func_002ECF38(cur.y) << 8;
+        gb |= func_002ECF38(cur.z) << 16;
         *dst = c | gb;
-        func_002DD020((void *)cur, (void *)cur, (void *)delta);
+        func_002DD020(&cur, &cur, &delta);
         dst += buf->tbl.b[i & 0x1F];
     }
     func_002DA928(gs_img, (u16)tex0.cbp, 4, (u16)tex0.cpsm, 0, 0, 16, 16);
     func_002F8660(0);
     func_002DAC50(gs_img, buf);
     func_002DA610(0, 0);
-    func_002B39C0(0x420);
+    func_002B39C0(sizeof(ClutBuf));
 }

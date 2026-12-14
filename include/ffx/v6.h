@@ -83,7 +83,7 @@ typedef struct WkRing {
 } WkRing;
 
 /* ---- particle update (func_002725B8, func_0027BA78). DEBT(NAME): names guessed from the use ---- */
-void func_002DD020(Vec4 *dst, Vec4 *a, Vec4 *b); /* DEBT(NAME): dst = a + b guess */
+void func_002DD020(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs);
 
 /* DEBT(NAME): simple block heap (pppCreateHeap init, pppAlloc alloc). Blocks are 16-byte headers
  * chained by next/prev; the last block is a used sentinel. */

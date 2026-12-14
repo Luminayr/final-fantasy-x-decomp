@@ -1792,30 +1792,23 @@ int func_00282628(void) {
 
 float func_00282A58(float x);
 
-typedef struct BallLine {
-    Vec4 p;
-    Vec4 d;
-    float r;
-    float t;
-} BallLine;
-
 int KeVu0ItrsBallLine(BallLine *bl) {
     float a;
     float b;
     float c;
     float d;
 
-    a = bl->d.x * bl->d.x;
-    a += bl->d.y * bl->d.y;
-    a += bl->d.z * bl->d.z;
-    b = bl->d.x * bl->p.x;
-    b += bl->d.y * bl->p.y;
-    b += bl->d.z * bl->p.z;
+    a = bl->displacement.x * bl->displacement.x;
+    a += bl->displacement.y * bl->displacement.y;
+    a += bl->displacement.z * bl->displacement.z;
+    b = bl->displacement.x * bl->origin.x;
+    b += bl->displacement.y * bl->origin.y;
+    b += bl->displacement.z * bl->origin.z;
     b *= 2.0f;
-    c = bl->p.x * bl->p.x;
-    c += bl->p.y * bl->p.y;
-    c += bl->p.z * bl->p.z;
-    c -= bl->r * bl->r;
+    c = bl->origin.x * bl->origin.x;
+    c += bl->origin.y * bl->origin.y;
+    c += bl->origin.z * bl->origin.z;
+    c -= bl->radius * bl->radius;
     d = b * b - 4.0f * a * c;
     c = -b;
     b = 2.0f * a;

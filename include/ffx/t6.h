@@ -144,9 +144,15 @@ static inline T6_ShapeTexture *T6_GetShapeTexture(T6_LtShape *shape)
     return (T6_ShapeTexture *)((u8 *)shape + shape->animOffset);
 }
 
-typedef struct T6_LtRes { u8 pad0[0x14]; T6_LtPt *pts; u8 pad18[4]; T6_LtShape *shape; } T6_LtRes;
+typedef struct T6_LtRes {
+    u8 pad0[0xC];
+    s32 tex0Lo;
+    s32 tex0Hi;
+    T6_LtPt *pts;
+    u8 pad18[4];
+    T6_LtShape *shape;
+} T6_LtRes;
 typedef struct T6_LtGrp { s16 res; s16 n; u16 *idx; } T6_LtGrp;
-typedef struct T6_LtHeap { u8 pad0[0x20]; T6_LtRes *res; u8 pad24[4]; T6_LtGrp *grp; } T6_LtHeap;
 typedef struct T6_LtKeyG { u8 pad0[4]; float f4; u8 b8; u8 pad9[3]; float size; s16 grp; } T6_LtKeyG;
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 
@@ -310,16 +316,36 @@ typedef struct ParticleLensDelta {
     float rangeDelta;
 } ParticleLensDelta;
 
-/* ---- func_0028CDB0 ---- */
-typedef struct T6_MsgCDB0 {
+/* Shared by the sphere test and the follow-up spawn command. */
+typedef struct ParticleHitMessage {
     int frameTime;
     ScriptWorkRef target;
-    u8 bC;
-} T6_MsgCDB0;
-typedef struct T6_WkB10 {
-    u8 pad0[0x10];
-    u8 b10;
-} T6_WkB10;
+    u8 option;
+} ParticleHitMessage;
+
+typedef struct ParticleSphere {
+    float radius;
+    Vec4 *center;
+} ParticleSphere;
+
+typedef struct ParticleHit {
+    Vec4 position;
+    u8 flags;
+    ParticleSphere *sphere;
+} ParticleHit;
+
+enum {
+    PARTICLE_HIT_FOUND = 1,
+    PARTICLE_HIT_STOP = 2,
+    PARTICLE_SPAWN_AT_SOURCE = 1,
+    PARTICLE_SPAWN_DONE = 2
+};
+
+typedef struct ParticlePullField {
+    float radius;
+    float strength;
+    Vec4 *center;
+} ParticlePullField;
 
 /* ---- func_0028D250 ---- */
 /* DEBT(NAME): object with a parent pointer at 4 and a matrix at 0x10 (rows 0x10..0x4F) */

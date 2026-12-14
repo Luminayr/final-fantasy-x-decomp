@@ -3479,6 +3479,7 @@ void *pppAlloc(struct HHead *h, int size);
 /* The callback stores the spawned object in out, or null on allocation failure. */
 typedef void (*EvFrameCb)(ScriptWork *base, void *ev, const T6_LtPt *point, ScriptWork **out);
 int func_0027F180(ScriptWork *base, void *ev, EvFrameCb cb, u16 *work, int a, int b, int c);
+int KeVu0ItrsBallLine(BallLine *bl);
 void KeLnsLp_Update(ParticleLensUpdate *arg);
 void func_0027F928(ParticleLensWork *w);
 void func_0027F960(ParticleLineDraw *req, int flags);

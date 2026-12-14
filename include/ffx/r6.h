@@ -117,18 +117,7 @@ typedef struct R6FMsg2 {
     float f8;
 } R6FMsg2;
 
-typedef struct R6FMsg3 {
-    int id;
-    u8 pad4[0xC];
-    float f10;
-    float f14;
-    float f18;
-} R6FMsg3;
 
-typedef struct R6FPtr {     /* work area: float + pointer to another work area */
-    float f0;
-    void *p4;
-} R6FPtr;
 
 typedef struct R6TypedObj {
     u8 type;
@@ -174,11 +163,6 @@ typedef struct R6Req {
 
 typedef struct R6Ptr0 { void *p0; } R6Ptr0;
 
-typedef struct R6FPPtr {
-    float f0;
-    float f4;
-    void *p8;
-} R6FPPtr;
 
 void func_002607D8(int a, int b);
 
