@@ -333,7 +333,7 @@ int MsAtelRequestExe(int controller, int source, int tag, int flags, Actor *call
             AtelGetBattleIdAdrs(ent->actor + off)[1] = 0;
             AtelSkipReqLevel2(ent->actor + off, 0);
             {
-                register int id2 __asm__("$2") = ent->actor; /* DEBT(REG): keep the receiver in v0 after the level reset. */
+                int id2 = ent->actor;
                 AtelExecReturn2(id2 + off, 0, 0);
             }
             sig.request.sender = 0xFFFF;

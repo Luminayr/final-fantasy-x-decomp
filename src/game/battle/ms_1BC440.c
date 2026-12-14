@@ -241,7 +241,6 @@ void func_001BCE30(void) {
     register int j __asm__("$6");
     register int next_i __asm__("$10");
 
-    __asm__("" : "=r"(dummy_a1));
     __asm__("" : "+r"(i), "+r"(s), "+r"(c99) : "r"(dummy_a1));
     do {
         u32 h0 = s->h3ECC[0];
