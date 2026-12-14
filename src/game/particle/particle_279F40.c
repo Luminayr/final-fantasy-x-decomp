@@ -1,6 +1,7 @@
 /* tu_302 0x279f40-0x27bc40: medium; unk_279F40 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
@@ -117,35 +118,11 @@ void func_0027A150(char *base, T6_PrEnt *ctx) {
 }
 
 extern void func_00279F40(void *, void *, void *);
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern u8 *D_006A3BCC;
 extern s32 D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 
-typedef struct {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ u64 x10;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 pad48[10];
-} Draw27A178;
 
 #define MUL_COL_27A178(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -164,7 +141,7 @@ typedef struct {
 
 void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
 {
-    Draw27A178 draw;
+    OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
     u8 *w;
     u8 *mdl;
@@ -215,21 +192,21 @@ void func_0027A178(char *base, T6_RKey *k, T6_PrEnt *ctx)
     } else {
         draw.x44 = 0;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x0A = 0;
     draw.x1C = *(u32 *)((u8 *)ppvMng + 0x78);
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
-    draw.x10 = 0;
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 void func_0027A3F0(T6TransformFrame *frame, int unused1, T6TransformInput *input)

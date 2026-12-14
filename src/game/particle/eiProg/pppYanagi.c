@@ -1,5 +1,6 @@
 /* tu_298 0x270bb8-0x276e00: medium; pppYanagi (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
@@ -665,37 +666,12 @@ void func_002729C0(char *base, T6_PrEnt *ctx)
 }
 
 extern double func_002E8D40(double, double);
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern u8 *D_006A3BCC;
 extern s32 D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 extern float eff_sin_t[];
 
-typedef struct {
-    /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 pad48[10];
-} Draw272A28;
 
 #define MUL_COL_272A28(dst_p, src_p, mng_p) { \
         register void *_d __asm__("$16") = (dst_p); \
@@ -714,7 +690,7 @@ typedef struct {
 
 void func_00272A28(char *base, void *k, T6_PrEnt *ctx)
 {
-    Draw272A28 draw;
+    OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
     u8 *w;
     u8 *mdl;
@@ -804,25 +780,25 @@ void func_00272A28(char *base, void *k, T6_PrEnt *ctx)
     }
     draw.x04 = D_00303550;
     if (((u8 *)k)[0x52] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl2 + 0x16);
+        draw.drawId = *(u16 *)(mdl2 + 0x16);
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x52);
+        draw.drawId = *(u16 *)((u8 *)k + 0x52);
     }
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x10 = (s32)(*(float *)(w + 0x50) * 65536.0f);
-    draw.x2C = base + 0x10;
-    draw.x14 = (s32)(*(float *)(w + 0x5C) * 65536.0f);
-    draw.x34 = D_006A3BCC;
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.uv.offset.u = (s32)(*(float *)(w + 0x50) * 65536.0f);
+    draw.localMatrix = base + 0x10;
+    draw.uv.offset.v = (s32)(*(float *)(w + 0x5C) * 65536.0f);
+    draw.packet = D_006A3BCC;
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x0A = 0;
-    draw.x0C = 0;
+    draw.x0C.word = 0;
     draw.x1C = 0;
     draw.x44 = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl2, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
 }
 
 int func_00272F80(u8 *k, u8 *w)
@@ -999,7 +975,7 @@ extern void func_002DD0C0(void *, void *);
 
 void func_002735F8(void *base_, void *k_, void *ctx_)
 {
-    Draw272A28 draw;
+    OpMdDrawReq draw;
     float pos[4] __attribute__((aligned(16)));
     float box[4][4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
@@ -1212,24 +1188,24 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
     }
     draw.x04 = D_00303550;
     if (k[0x82] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+        draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw.x08 = *(u16 *)(k + 0x82);
+        draw.drawId = *(u16 *)(k + 0x82);
     }
-    draw.x24 = D_006A3B70;
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x28 = D_006A3B30;
-    draw.x10 = (s32)(*(float *)(w + 0xB8) * 65536.0f);
+    draw.lightColors = D_006A3B70;
+    draw.points = *(T6_LtPt **)(base + 0x90);
+    draw.lightPositions = D_006A3B30;
+    draw.uv.offset.u = (s32)(*(float *)(w + 0xB8) * 65536.0f);
     nz = (s32)(*(float *)(k + 0x8C) / stepz + 1.0f);
     nx = (s32)(*(float *)(k + 0x8C) / stepx + 1.0f);
-    draw.x14 = (s32)(*(float *)(w + 0xC4) * 65536.0f);
+    draw.uv.offset.v = (s32)(*(float *)(w + 0xC4) * 65536.0f);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x0A = 0;
-    draw.x0C = 0;
+    draw.x0C.word = 0;
     draw.x1C = 0;
-    draw.x20 = matE;
+    draw.matrix = matE;
     draw.x44 = 0;
-    draw.x2C = base + 0x10;
+    draw.localMatrix = base + 0x10;
     draw.x30 = matF;
     draw.x40 = 0;
     pos[1] = pos[3] = 0.0f;
@@ -1268,8 +1244,8 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
                 func_002DCE38(matE, D_006A3A70, matF);
                 func_002DCE38(matB, matA, matF);
                 if (func_00270DD8((char *)matB, (char *)box, 4) == 0) {
-                    draw.x34 = D_006A3BCC;
-                    D_006A3BCC = (void *)op1_md_draw((int)mdl2, (struct OpMdDrawReq *)&draw);
+                    draw.packet = D_006A3BCC;
+                    D_006A3BCC = (void *)op1_md_draw((int)mdl2, &draw);
                 }
             }
         }
@@ -1442,30 +1418,6 @@ void func_002746F0(char *base, T6_PrEnt *ctx) {
     }
 }
 
-/* op1_md_draw parameter block as this function fills it (same layout as Draw272A28). DEBT(FAKE): x34 is an integer and
- * x3C a pointer here; the field types decide which loads the scheduler may move across the stores. */
-typedef struct {
-    /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u32 x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ void *x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-} Draw274740;
 
 /* DEBT(FAKE): the simulation handle read through a union (alias set 0), so that the load stays behind the stores */
 typedef union {
@@ -1478,9 +1430,9 @@ void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
     float mat[16] __attribute__((aligned(16)));
     Work274350 *w;
     u8 *mdl;
-    Draw274740 *draw;
-    u32 bcc;
-    u32 v90;
+    OpMdDrawReq *draw;
+    u32 packetAddress;
+    T6_LtPt *points;
     void *sim;
 
     w = SLOT_WORK(Work274350, base, ctx, 2);
@@ -1512,21 +1464,25 @@ void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
         w->f04 = (float)func_002E8D40((double)w->f04, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    draw = (Draw274740 *)func_00198860(w->p00);
+    draw = (OpMdDrawReq *)func_00198860(w->p00);
     MMI_MUL_COLOR(draw->col, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw->col[3] == 0) {
         return;
     }
     draw->x04 = D_00303550;
     if (k[0x20] == 0xFF) {
-        draw->x08 = *(u16 *)(mdl + 0x16);
+        draw->drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw->x08 = *(u16 *)(k + 0x20);
+        draw->drawId = *(u16 *)(k + 0x20);
     }
     draw->x0A = 0;
-    draw->x0C = 0;
-    draw->x10 = (s32)(w->f04 * 65536.0f);
-    draw->x14 = (s32)(w->f10 * 65536.0f);
+    {
+        float u = w->f04 * 65536.0f;
+        float v = w->f10 * 65536.0f;
+        draw->x0C.word = 0;
+        draw->uv.offset.u = (s32)u;
+        draw->uv.offset.v = (s32)v;
+    }
     if (k[0x75] != 0) {
         draw->x30 = mat;
         func_002DCE38(mat, D_006A39B0, base + 0x10);
@@ -1534,21 +1490,21 @@ void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
         draw->x30 = 0;
     }
     draw->x1C = 0;
-    /* DEBT(ORDER): the two integer values are read before the stores (as arguments of an inline setter would be) */
-    bcc = *(u32 *)&D_006A3BCC;
-    v90 = *(u32 *)(base + 0x90);
-    draw->x34 = bcc;
-    draw->x38 = v90;
-    draw->x3C = *(void **)(base + 0x94);
-    draw->x2C = base + 0x10;
+    /* DEBT(ORDER): read the packet address and point table before updating the borrowed request. */
+    packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
+    points = *(T6_LtPt **)(base + 0x90);
+    draw->packet = (u8 *)packetAddress;
+    draw->points = points;
+    draw->x3C = (u32)*(void **)(base + 0x94); /* DEBT(CAST): preserve the pointer load order for the simulation request */
+    draw->localMatrix = base + 0x10;
     sim = ((Sim274740 *)w)->p;
     draw->x44 = 0;
     draw->x40 = 0;
-    draw->x20 = base + 0x50;
-    draw->x24 = D_006A3B70;
-    draw->x28 = D_006A3B30;
+    draw->matrix = base + 0x50;
+    draw->lightColors = D_006A3B70;
+    draw->lightPositions = D_006A3B30;
     func_00198690(sim);
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, draw);
 }
 
 
@@ -1941,7 +1897,7 @@ extern u8 D_006A3A70[];
 
 void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
-    Draw272A28 draw;
+    OpMdDrawReq draw;
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
     float scale[4] __attribute__((aligned(16)));
@@ -2056,25 +2012,25 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     }
     draw.x04 = D_00303550;
     if ((u8)k->drawId == 0xFF) {
-        draw.x08 = mdl->drawId;
+        draw.drawId = mdl->drawId;
     } else {
-        draw.x08 = k->drawId;
+        draw.drawId = k->drawId;
     }
-    draw.x28 = D_006A3B30;
+    draw.lightPositions = D_006A3B30;
     {
-        register u32 s90 __asm__("$5") = (u32)base->pts; /* DEBT(REG): stage the point table in a1 before setting up the draw call */
-        draw.x38 = s90;
+        register T6_LtPt *s90 __asm__("$5") = base->pts; /* DEBT(REG): stage the point table in a1 before setting up the draw call */
+        draw.points = s90;
     }
-    draw.x24 = D_006A3B70;
+    draw.lightColors = D_006A3B70;
     draw.x3C = base->w94;
-    draw.x10 = (s32)(w->u * 65536.0f);
+    draw.uv.offset.u = (s32)(w->u * 65536.0f);
     draw.x0A = 0;
-    draw.x14 = (s32)(w->v * 65536.0f);
-    draw.x0C = 0;
+    draw.uv.offset.v = (s32)(w->v * 65536.0f);
+    draw.x0C.word = 0;
     draw.x1C = 0;
-    draw.x20 = matC;
+    draw.matrix = matC;
     draw.x44 = 0;
-    draw.x2C = b10;
+    draw.localMatrix = b10;
     draw.x30 = matD;
     draw.x40 = 0;
     func_002DCF48(matB, D_006A3970);
@@ -2085,8 +2041,8 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     func_002DCE38(matD, w->matrix, b10);
     func_002DCE38(matD, D_006A3970, matD);
     func_002DCE38(matC, D_006A3A70, matD);
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 int func_00275A68(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)

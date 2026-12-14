@@ -1,6 +1,7 @@
 /* tu_313 0x291120-0x2931b0: medium; ~ppp (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
@@ -380,37 +381,7 @@ DEFINE_MODEL_LIGHT(func_00291C40)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
-typedef struct {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ union {
-        u64 d;
-        struct { s32 a, b; } w;
-    } x10;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ u32 x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ T6_LtPt *x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 x48;
-    /* 0x4C */ u8 x4C;
-    /* 0x4D */ u8 x4D;
-    /* 0x4E */ u8 pad4E[0x1A];
-} MdDrawParam;
 
 #define PPP_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -429,7 +400,7 @@ typedef struct {
 
 void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
 {
-    MdDrawParam draw;
+    OpMdDrawReq draw;
     T6_LtShape *mdl;
     u32 idx;
 
@@ -452,39 +423,39 @@ void func_00291DA8(ScriptWork *base, ModelEvent *param, T6_PrEnt *ctx)
     if (!(mdl->flags & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = mdl->drawId;
+    draw.drawId = mdl->drawId;
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
-    draw.x38 = base->pts;
+    draw.points = base->pts;
     draw.x3C = base->w94;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
         func_00291C40(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
         func_00291C40(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
         func_00291C40(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
         func_00291C40(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x04 = D_00303550;
-    draw.x20 = base->m50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base->m10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.matrix = base->m50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base->m10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 DEFINE_MODEL_LIGHT(func_00292008)
 
 void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
 {
-    MdDrawParam draw;
+    OpMdDrawReq draw;
     T6_LtShape *mdl;
     u32 idx;
 
@@ -504,31 +475,31 @@ void func_00292170(ScriptWork *base, ModelDrawEvent *param, T6_PrEnt *ctx)
         draw.flags |= 0x10;
     }
     draw.x0A = 0;
-    draw.x08 = param->drawId;
+    draw.drawId = param->drawId;
     draw.x1C = ppvMng->w78;
-    draw.x38 = base->pts;
+    draw.points = base->pts;
     draw.x3C = base->w94;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
         func_00292008(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
         func_00292008(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
         func_00292008(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
         func_00292008(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
-    draw.x0C = 0;
-    draw.x10.d = 0;
+    draw.x0C.word = 0;
+    draw.uv.packed = 0;
     draw.x40 = 0;
     draw.x04 = D_00303550;
-    draw.x20 = base->m50;
+    draw.matrix = base->m50;
     draw.x44 = base->m50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base->m10;
-    draw.x34 = D_006A3BCC;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base->m10;
+    draw.packet = D_006A3BCC;
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 void func_002923C0(char *base, T6_PrEnt *ctx)
@@ -543,7 +514,7 @@ DEFINE_MODEL_LIGHT(func_002923F0)
 
 void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
 {
-    MdDrawParam draw;
+    OpMdDrawReq draw;
     float *work = SLOT_WORK(float, base, ctx, 2);
     T6_LtShape *mdl;
     u32 idx;
@@ -581,33 +552,33 @@ void func_00292558(ScriptWork *base, ModelScrollEvent *param, T6_PrEnt *ctx)
     if (!(mdl->flags & 2)) {
         draw.flags |= 0x10;
     }
-    draw.x08 = mdl->drawId;
+    draw.drawId = mdl->drawId;
     draw.x0A = 0;
     draw.x1C = ppvMng->w78;
-    draw.x38 = base->pts;
+    draw.points = base->pts;
     draw.x3C = base->w94;
     idx = param->lights.levels.classIndex;
     if (idx != 0xFFFFFFFFU) {
         ScriptAxisPair *p = scriptWorkRef(&param->lights.levels);
-        draw.x4D = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
-        draw.x4C = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
+        draw.lightLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[0].position), 128.0));
+        draw.baseLevel = func_002EC338(func_002EBC70(func_002ED038(p->axis[1].position), 128.0));
         func_002923F0(&D_006A3B30[0], &D_006A3B70[0], &param->lights.light[0]);
         func_002923F0(&D_006A3B30[1], &D_006A3B70[1], &param->lights.light[1]);
         func_002923F0(&D_006A3B30[2], &D_006A3B70[2], &param->lights.light[2]);
         func_002923F0(&D_006A3B30[3], &D_006A3B70[3], &param->lights.light[3]);
     }
     draw.x04 = D_00303550;
-    draw.x20 = base->m50;
-    draw.x24 = D_006A3B70;
-    draw.x10.w.a = (s32)(work[0] * 65536.0f);
-    draw.x28 = D_006A3B30;
-    draw.x10.w.b = (s32)(work[3] * 65536.0f);
-    draw.x2C = base->m10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
+    draw.matrix = base->m50;
+    draw.lightColors = D_006A3B70;
+    draw.uv.offset.u = (s32)(work[0] * 65536.0f);
+    draw.lightPositions = D_006A3B30;
+    draw.uv.offset.v = (s32)(work[3] * 65536.0f);
+    draw.localMatrix = base->m10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.word = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 void func_00292880(char *base, T6_PrEnt *ctx) {

@@ -1,6 +1,7 @@
 /* tu_306 0x2803c0-0x2856f0: low; ~KeThBP_Update (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
@@ -2200,33 +2201,7 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 extern u8 D_006A39B0[];
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
-typedef struct {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u16 x0C;
-    /* 0x0E */ u16 x0E;
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ s32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u8 pad48[0x20];
-} MdDrawParam282E;
 
 #define KE_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -2246,7 +2221,7 @@ typedef struct {
 void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags_in, void *arg7, u16 *arg8, s32 arg9)
 {
     float mat[4][4];
-    MdDrawParam282E draw;
+    OpMdDrawReq draw;
     u8 *mdl;
 
     (void)arg8;
@@ -2291,23 +2266,23 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     } else {
         draw.x44 = 0;
     }
-    draw.x08 = *(u16 *)(mdl + 0x16);
+    draw.drawId = *(u16 *)(mdl + 0x16);
     draw.x1C = arg9;
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x04 = D_00303550;
-    draw.x0E = arg3;
-    draw.x10 = u_off << 16;
-    draw.x14 = v_off << 16;
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x0C = 0;
+    draw.x0C.half.hi = arg3;
+    draw.uv.offset.u = u_off << 16;
+    draw.uv.offset.v = v_off << 16;
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    draw.x0C.half.lo = 0;
     draw.x40 = 0;
     draw.x0A = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 typedef struct KeHazeArg {

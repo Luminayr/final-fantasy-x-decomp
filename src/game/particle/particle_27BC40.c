@@ -1,6 +1,7 @@
 /* tu_303 0x27bc40-0x27ed88: low; unk_27BC40 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "ffx/r6.h"
 #include "ffx/w9.h"
 #include "ffx/q6.h"
@@ -32,36 +33,11 @@ void func_0027BCB0(void) {
 }
 
 extern double func_002E8D40(double, double);
-struct OpMdDrawReq;
-extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern u8 *D_006A3BCC;
 extern s32 D_00303550;
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 
-typedef struct {
-    /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 x04;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u8 x0A;
-    /* 0x0B */ u8 pad0B;
-    /* 0x0C */ u32 x0C;
-    /* 0x10 */ s32 x10;
-    /* 0x14 */ s32 x14;
-    /* 0x18 */ u8 col[4];
-    /* 0x1C */ u32 x1C;
-    /* 0x20 */ void *x20;
-    /* 0x24 */ void *x24;
-    /* 0x28 */ void *x28;
-    /* 0x2C */ void *x2C;
-    /* 0x30 */ void *x30;
-    /* 0x34 */ u8 *x34;
-    /* 0x38 */ u32 x38;
-    /* 0x3C */ u32 x3C;
-    /* 0x40 */ u32 x40;
-    /* 0x44 */ void *x44;
-    /* 0x48 */ u32 pad48[10];
-} Draw27BCB8;
 
 #define MUL_COL_27BCB8(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
@@ -80,7 +56,7 @@ typedef struct {
 
 void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
 {
-    Draw27BCB8 draw;
+    OpMdDrawReq draw;
     float mat[16] __attribute__((aligned(16)));
     R6Dst *w;
     u8 *mdl;
@@ -138,29 +114,29 @@ void func_0027BCB8(char *base, R6Src *k, T6_PrEnt *ctx)
     }
     draw.x04 = D_00303550;
     if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+        draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x20);
+        draw.drawId = *(u16 *)((u8 *)k + 0x20);
     }
     draw.x0A = 0;
-    draw.x0C = 0;
-    draw.x10 = (s32)(w->f4 * 65536.0f);
-    draw.x14 = (s32)(w->f10 * 65536.0f);
+    draw.x0C.word = 0;
+    draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
+    draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
     if (*(u8 *)((u8 *)k + 0x26) != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
     }
-    draw.x20 = base + 0x50;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = base + 0x10;
-    draw.x34 = D_006A3BCC;
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.matrix = base + 0x50;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = base + 0x10;
+    draw.packet = D_006A3BCC;
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x1C = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 void func_0027C028(R6Src *s, R6Dst *d) {
@@ -189,7 +165,7 @@ extern u8 D_006A3960[];
 
 void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
 {
-    Draw27BCB8 draw;
+    OpMdDrawReq draw;
     float mat0[16] __attribute__((aligned(16)));
     float mat1[16] __attribute__((aligned(16)));
     float mat2[16] __attribute__((aligned(16)));
@@ -257,29 +233,29 @@ void func_0027C0A0(char *base, R6Src *k, T6_PrEnt *ctx)
     }
     draw.x04 = D_00303550;
     if (*(u8 *)((u8 *)k + 0x20) == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+        draw.drawId = *(u16 *)(mdl + 0x16);
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x20);
+        draw.drawId = *(u16 *)((u8 *)k + 0x20);
     }
     draw.x0A = 0;
-    draw.x0C = 0;
-    draw.x10 = (s32)(w->f4 * 65536.0f);
-    draw.x14 = (s32)(w->f10 * 65536.0f);
+    draw.x0C.word = 0;
+    draw.uv.offset.u = (s32)(w->f4 * 65536.0f);
+    draw.uv.offset.v = (s32)(w->f10 * 65536.0f);
     if (*(u8 *)((u8 *)k + 0x26) != 0) {
         draw.x44 = SLOT_WORK(u8, base, ctx, 3);
     } else {
         draw.x44 = 0;
     }
-    draw.x20 = mat1;
-    draw.x24 = D_006A3B70;
-    draw.x28 = D_006A3B30;
-    draw.x2C = mat0;
-    draw.x34 = D_006A3BCC;
-    draw.x38 = *(u32 *)(base + 0x90);
+    draw.matrix = mat1;
+    draw.lightColors = D_006A3B70;
+    draw.lightPositions = D_006A3B30;
+    draw.localMatrix = mat0;
+    draw.packet = D_006A3BCC;
+    draw.points = *(T6_LtPt **)(base + 0x90);
     draw.x3C = *(u32 *)(base + 0x94);
     draw.x1C = 0;
     draw.x40 = 0;
-    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, &draw);
 }
 
 /* One emitter samples velocity by age. The extended form integrates
