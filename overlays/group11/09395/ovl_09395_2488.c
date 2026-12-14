@@ -1,36 +1,20 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x40];
-    float pos[4];
-    s32 rot[4];
-    float scale[4];
-    u8 pad70[0x10];
-} PppObj;
+#include "particle_runtime.h"
 
 extern float D_01B00954;
-extern PppObj D_01B00B10[];
+extern Slot80 D_01B00B10[];
 extern s32 D_01B00F58;
 extern s32 D_01B00F60[];
 
-typedef struct {
-    u8 pad00[0x10];
-    int *params;
-} Config;
-
-extern Config *D_01B009D0;
+extern HeapCfg *D_01B009D0;
 extern int D_01B009BC;
-extern void *D_006A3924;
-extern u8 D_01B009D8[];
+extern HeapMgr D_01B009D8;
 extern u8 *D_01B00F54;
 extern void *MsGetChrHandle(int);
 extern int func_001C5E90(int, int, int);
-struct PppMngFull;
-extern void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 struct Chr;
 extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
-int func_01B02488(PppObj *p)
+int func_01B02488(Slot80 *p)
 {
     int index = p - D_01B00B10;
     void *actor;
@@ -45,28 +29,32 @@ int func_01B02488(PppObj *p)
     }
     actor = MsGetChrHandle(D_01B00F54[index]);
     {
-        Config *cfg;
-        int *args;
-        void **slot;
+        HeapCfg *cfg;
+        PppPdt **args;
+        HeapMgr **slot;
         slot = &D_006A3924;
         cfg = D_01B009D0;
-        args = cfg->params;
-        *slot = D_01B009D8;
-        _pppStartPart((struct PppMngFull *)p, 0x1000, (u32 *)args[2], 1);
+        args = cfg->parts;
+        *slot = &D_01B009D8;
+        _pppStartPart(p, 0x1000, args[2], 1);
     }
-    Ch_OptposGet(actor, 16, p->pos);
+    Ch_OptposGet(actor, 16, &p->pose.position.x);
     {
         int one;
-        p->rot[0] = 0;
+        p->pose.angles[0] = 0;
         one = 1;
         scale = D_01B00954;
-        *(volatile float *)&p->scale[3] = 1.0f;
-        p->rot[3] = one;
-        *(volatile float *)&p->scale[2] = scale;
-        p->rot[1] = 0;
-        *(volatile int *)&p->rot[2] = 0;
-        p->scale[0] = scale;
-        *(volatile float *)&p->scale[1] = scale;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile float *)&p->pose.scale[3] = 1.0f;
+        p->pose.angles[3] = one;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile float *)&p->pose.scale[2] = scale;
+        p->pose.angles[1] = 0;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile int *)&p->pose.angles[2] = 0;
+        p->pose.scale[0] = scale;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile float *)&p->pose.scale[1] = scale;
     }
     return 1;
 }

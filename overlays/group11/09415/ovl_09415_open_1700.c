@@ -1,27 +1,7 @@
-#include "common.h"
+#include "particle_runtime.h"
+#include "animated_particle.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
-
-typedef struct {
-    u16 h00;
-    u16 h02;
-    u8 pad04[0x2C];
-} SprParam;
-
-extern u8 D_01B00040;
+extern T6_PrOps D_01B00040;
 extern u8 D_01B00400;
 extern void *D_01B0057C;
 extern struct Chr *D_01B00580;
@@ -32,10 +12,10 @@ extern void *D_01B0059C;
 extern void *D_01B005A0;
 extern void *D_01B005A4;
 extern void *D_01B005AC;
-extern TtCfg *D_01B005B0;
-extern TtHeap D_01B005B8;
+extern HeapCfg *D_01B005B0;
+extern HeapMgr D_01B005B8;
 extern u8 D_01B00AF0;
-extern SprParam D_01B00C10;
+extern ShapeDrawWork D_01B00C10;
 extern void *D_01B00C40;
 extern char D_01B02958[];
 extern char D_01B02970[];
@@ -51,10 +31,8 @@ extern void func_01B01CD8(char *, ...);
 extern void func_01B025C8(void *, void *, int);
 struct Chr;
 extern struct Chr *func_0013B150(int id);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern void func_002B4980(void *);
-extern TtCfg *func_002B49A0(void *, int, int);
+extern HeapCfg *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void *func_002EF0D0(void *, int, int);
 
@@ -73,9 +51,7 @@ int func_01B01700(void *a0)
     D_01B005B0 = func_002B49A0(D_01B00598, 8, 0);
     func_002678E0(D_01B005B0, &D_01B00040);
     func_00267A68(&D_01B005B8, D_01B005B0, D_01B0059C, 0x80000);
-    D_01B005B8.w20 = D_01B005B0->w14;
-    D_01B005B8.w24 = D_01B005B0->w18;
-    D_01B005B8.w28 = D_01B005B0->w1c;
+    BindParticleResources(&D_01B005B8, D_01B005B0);
     func_01B025C8(&D_01B00AF0, &D_01B00400, 10);
     D_01B00580 = func_0013B150(0);
     if (D_01B00580 == 0) {
@@ -94,7 +70,7 @@ int func_01B01700(void *a0)
         func_01B01CD8(D_01B029A0);
     }
     func_002EF0D0(&D_01B00C10, 0, 0x30);
-    D_01B00C10.h02 = 0x80;
+    D_01B00C10.draw.flags = 0x80;
     return 1;
 }
 

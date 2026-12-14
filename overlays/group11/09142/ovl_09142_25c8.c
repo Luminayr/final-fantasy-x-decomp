@@ -1,23 +1,8 @@
 typedef struct { void * v; } ASlot;
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x14];
-    int w14;
-    void **w18;
-    char *w1C;
-} OvlObj7D8;
-
-typedef struct {
-    u8 pad00[0x20];
-    int w20;
-    void **w24;
-    char *w28;
-} TtHeap;
-
-
-
-extern u8 D_01B8BE20[], D_01B06B70[], D_01B00040[];
+extern u8 D_01B8BE20[], D_01B06B70[];
+extern T6_PrOps D_01B00040[];
 extern u8 *D_01B0084C;
 extern u8 *D_01B00850;
 extern u8 *D_01B00854;
@@ -25,8 +10,8 @@ extern u8 *D_01B00858;
 extern void *D_01B00860;
 extern int D_01B0085C;
 extern void *D_01B00864, *D_01B00868;
-extern OvlObj7D8 *D_01B00874;
-extern TtHeap D_01B00878;
+extern HeapCfg *D_01B00874;
+extern HeapMgr D_01B00878;
 extern int D_01B00AB8, D_01B00A98;
 extern void *D_01B00B30, *D_01B00A9C;
 extern float D_01B00B70[4];
@@ -35,8 +20,6 @@ extern void op_oef2_set2(char *);
 extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
 extern void *op_oef2_a_get(void *, int, int);
-extern void _pppInitData(void *, void *);
-extern void pppInitEnv(void *, void *, void *, int);
 extern int func_001134A8(int);
 extern void func_00105018(int, int);
 extern int MsGetEff2Chr(int);
@@ -44,7 +27,6 @@ extern void *MsGetChrHandle(int);
 extern void *func_001E5728(int, int *, int);
 extern void func_01B03700(void *, void *);
 extern void func_01B03300(void *, void *, int);
-
 
 extern void *D_01B0086C, *D_01B00870;
 extern int D_01B00B34, D_01B00AB4;
@@ -77,6 +59,7 @@ static __inline__ void init_resources(u8 **work, int id, u8 **middle, u8 *arena,
     *middle = arena + 0x80000;
     *end = arena + 0x100000;
     *last = arena + 0x180000;
+    /* DEBT(ORDER): Preserve the original memory access order during initialization. */
     *(void *volatile *)&(D_01B00860) = D_01B06B70;
     *id_slot = id;
 }
@@ -85,6 +68,7 @@ int func_01B025C8(int id)
 {
     float transform[4][4] __attribute__((aligned(16)));
     float scale[4] __attribute__((aligned(16)));
+    /* DEBT(ORDER): Preserve the original memory access order during initialization. */
     volatile int source_type, target_type;
     struct { int count; int flags; } info __attribute__((aligned(16)));
     u8 *targets;
@@ -99,9 +83,7 @@ int func_01B025C8(int id)
     D_01B00874 = op_oef2_a_get(D_01B00860, 8, 0);
     _pppInitData(D_01B00874, D_01B00040);
     pppInitEnv(&D_01B00878, D_01B00874, D_01B0084C, 0x80000);
-    D_01B00878.w20 = D_01B00874->w14;
-    D_01B00878.w24 = D_01B00874->w18;
-    D_01B00878.w28 = D_01B00874->w1C;
+    BindParticleResources(&D_01B00878, D_01B00874);
     func_00105018(0x3015, 1);
     func_001134A8(0x3015);
     D_01B00AB8 = MsGetEff2Chr(D_01B0085C);

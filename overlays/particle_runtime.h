@@ -12,6 +12,21 @@ static inline void BindParticleResources(HeapMgr *heap, HeapCfg *config)
 }
 
 extern HeapMgr *D_006A3924;
+
+static inline void SelectParticleHeap(HeapMgr *heap)
+{
+    HeapMgr **active = &D_006A3924;
+    *active = heap;
+}
+
+/* The colour channels use 4.12 fixed point. Fades test the signed
+ * result so that a step past zero also ends the effect. */
+static inline s16 FadeParticleAlpha(Slot80 *slot, int step)
+{
+    *(s16 *)&slot->scale[3] -= step;
+    return (s16)slot->scale[3];
+}
+
 void pppInitEnv(HeapMgr *m, HeapCfg *cfg, void *buf, int size);
 void _pppAllFreePObject(Slot80 *s);
 void _pppStartPart(Slot80 *s, int a, PppPdt *part, int c);

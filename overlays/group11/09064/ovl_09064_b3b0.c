@@ -1,52 +1,38 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
+extern HeapCfg *D_01B004F4;
+extern HeapMgr D_01B004F8;
+extern Slot80 D_01B00530[];
 
-typedef struct {
-    u8 pad00[0x40];
-    float pos[4];
-    int rot[4];
-    float scale[4];
-    u8 pad70[0x10];
-} TtPart;
-
-extern TtCfg *D_01B004F4;
-extern u8 D_01B004F8[];
-extern TtPart D_01B00530[];
-extern void *D_006A3924;
-extern void func_00267658(TtPart *, int, int, int);
-
-void func_01B0B3B0(TtPart *p) {
+void func_01B0B3B0(Slot80 *p) {
     int idx = p - D_01B00530;
     if (idx == 0) {
-        TtCfg *cfg = D_01B004F4;
-        int *w10 = cfg->w10;
-        u8 *env = D_01B004F8;
-        void **slot = &D_006A3924;
+        HeapCfg *cfg = D_01B004F4;
+        PppPdt **parts = cfg->parts;
+        HeapMgr *env = &D_01B004F8;
+        HeapMgr **slot = &D_006A3924;
         *slot = env;
-        func_00267658(p, 0x1000, w10[1], 1);
+        func_00267658(p, 0x1000, parts[1], 1);
     } else if (idx == 1) {
-        TtCfg *cfg = D_01B004F4;
-        int *w10 = cfg->w10;
-        u8 *env = D_01B004F8;
-        void **slot = &D_006A3924;
+        HeapCfg *cfg = D_01B004F4;
+        PppPdt **parts = cfg->parts;
+        HeapMgr *env = &D_01B004F8;
+        HeapMgr **slot = &D_006A3924;
         *slot = env;
-        func_00267658(p, 0x1000, w10[0], 1);
+        func_00267658(p, 0x1000, parts[0], 1);
     }
-    p->rot[3] = 1;
-    p->pos[0] = 0.0f;
-    p->pos[1] = 0.0f;
-    p->pos[3] = 1.0f;
-    p->pos[2] = 0.0f;
-    p->rot[0] = 0;
-    p->rot[1] = 0;
-    p->rot[2] = 0;
-    p->scale[3] = 1.0f;
-    p->scale[0] = 0.13197001f;
-    p->scale[1] = 0.13197001f;
-    p->scale[2] = 0.13197001f;
-    __asm__("" : "+m"(p->rot[3]));
+    p->pose.angles[3] = 1;
+    p->pose.position.x = 0.0f;
+    p->pose.position.y = 0.0f;
+    p->pose.position.w = 1.0f;
+    p->pose.position.z = 0.0f;
+    p->pose.angles[0] = 0;
+    p->pose.angles[1] = 0;
+    p->pose.angles[2] = 0;
+    p->pose.scale[3] = 1.0f;
+    p->pose.scale[0] = 0.13197001f;
+    p->pose.scale[1] = 0.13197001f;
+    p->pose.scale[2] = 0.13197001f;
+    /* DEBT(ORDER): Keep p->pose.angles[3] live across this instruction boundary. */
+    __asm__("" : "+m"(p->pose.angles[3]));
 }

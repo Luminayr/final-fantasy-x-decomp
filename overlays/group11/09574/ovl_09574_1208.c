@@ -1,22 +1,8 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x14];
-    int w14;
-    void **w18;
-    char *w1C;
-} OvlObj7D8;
-
-typedef struct {
-    u8 pad00[0x20];
-    int w20;
-    void **w24;
-    char *w28;
-} TtHeap;
+#include "particle_runtime.h"
 
 extern u8 D_01B8BC10[];
 extern u8 D_01B04890[];
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B006A8[];
 extern u8 D_01B00720[];
 extern u8 D_01B00930[];
@@ -28,8 +14,8 @@ extern int D_01B007C8;
 extern u8 *D_01B007CC;
 extern void *D_01B007D0;
 extern void *D_01B007D4;
-extern OvlObj7D8 *D_01B007D8;
-extern TtHeap D_01B007E0;
+extern HeapCfg *D_01B007D8;
+extern HeapMgr D_01B007E0;
 extern int D_01B00914;
 extern void *D_01B00918;
 extern int D_01B0091C;
@@ -41,8 +27,6 @@ extern void op_oef2_set2(char *);
 extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
 extern void *op_oef2_a_get(void *, int, int);
-extern void _pppInitData(void *, void *);
-extern void pppInitEnv(void *, void *, void *, int);
 extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
 extern u8 *MsGetTargetList(int, int *);
@@ -98,9 +82,7 @@ int func_01B01208(int a0)
     D_01B007D8 = op_oef2_a_get(D_01B007CC, 8, 0);
     _pppInitData(D_01B007D8, D_01B00040);
     pppInitEnv(&D_01B007E0, D_01B007D8, D_01B007C0, 0x80000);
-    D_01B007E0.w20 = D_01B007D8->w14;
-    D_01B007E0.w24 = D_01B007D8->w18;
-    D_01B007E0.w28 = D_01B007D8->w1C;
+    BindParticleResources(&D_01B007E0, D_01B007D8);
     D_01B00914 = MsGetEff2Chr(D_01B007C8);
     D_01B00918 = MsGetChrHandle(D_01B00914);
     p = MsGetTargetList(D_01B007C8, &sp00);

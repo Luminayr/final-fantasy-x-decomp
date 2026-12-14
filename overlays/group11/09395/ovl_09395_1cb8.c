@@ -1,39 +1,34 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-extern void *D_006A3924;
 extern const float D_01B00970;
-extern TtCfg *D_01B009D0;
-extern u8 D_01B009D8[];
+extern HeapCfg *D_01B009D0;
+extern HeapMgr D_01B009D8;
 extern u8 D_01B01010[];
 extern int D_01B011F0;
 
-extern void func_00267658(void *, int, int, int);
 extern void func_002DD0B0(void *, void *);
 
-int func_01B01CB8(u8 *a0)
+int func_01B01CB8(Slot80 *a0)
 {
-    TtCfg *cfg = D_01B009D0;
-    int *w10 = cfg->w10;
+    HeapCfg *cfg = D_01B009D0;
+    PppPdt **parts = cfg->parts;
     float f;
 
-    *(volatile void **)&D_006A3924 = D_01B009D8;
-    func_00267658(a0, 0x1000, w10[4], 1);
-    func_002DD0B0(a0 + 0x40, D_01B01010);
-    *(volatile int *)(a0 + 0x50) = 0;
+    SelectParticleHeap(&D_01B009D8);
+    func_00267658(a0, 0x1000, parts[4], 1);
+    func_002DD0B0(&a0->pose.position.x, D_01B01010);
+    a0->pose.angles[0] = 0;
     f = D_01B00970;
-    *(volatile int *)(a0 + 0x54) = 0;
-    *(volatile int *)(a0 + 0x5C) = 1;
-    *(volatile int *)(a0 + 0x58) = 0;
-    *(volatile float *)(a0 + 0x6C) = 1.0f;
-    *(volatile float *)(a0 + 0x68) = f;
-    *(volatile float *)(a0 + 0x60) = f;
-    __asm__("" : "+f"(f) : "m"(*(float *)(a0 + 0x60)));
-    *(float *)(a0 + 0x64) = f;
+    /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+    ((volatile Slot80 *)a0)->pose.angles[1] = 0;
+    ((volatile Slot80 *)a0)->pose.angles[3] = 1;
+    ((volatile Slot80 *)a0)->pose.angles[2] = 0;
+    ((volatile Slot80 *)a0)->pose.scale[3] = 1.0f;
+    ((volatile Slot80 *)a0)->pose.scale[2] = f;
+    ((volatile Slot80 *)a0)->pose.scale[0] = f;
+    /* DEBT(ORDER): Keep f, a0->pose.scale[0] live across the preceding stores. */
+    __asm__("" : "+f"(f) : "m"(a0->pose.scale[0]));
+    a0->pose.scale[1] = f;
     D_01B011F0 = 0x80;
     return 1;
 }

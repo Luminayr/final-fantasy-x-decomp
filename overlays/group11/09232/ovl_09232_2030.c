@@ -1,22 +1,8 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x14];
-    int w14;
-    void **w18;
-    char *w1C;
-} OvlObj800;
-
-typedef struct {
-    u8 pad00[0x20];
-    int w20;
-    void **w24;
-    char *w28;
-} TtHeap;
+#include "particle_runtime.h"
 
 extern u8 D_01BC9520[];
 extern u8 D_01B06160[];
-extern u8 D_01B00040[];
+extern T6_PrOps D_01B00040[];
 extern u8 D_01B009D0[];
 extern u8 D_01B00A50[];
 extern u8 D_01B00A60[];
@@ -31,8 +17,8 @@ extern int D_01B007F0;
 extern u8 *D_01B007F4;
 extern void *D_01B007F8;
 extern void *D_01B007FC;
-extern OvlObj800 *D_01B00800;
-extern TtHeap D_01B00808;
+extern HeapCfg *D_01B00800;
+extern HeapMgr D_01B00808;
 extern int D_01B009C4;
 extern int D_01B00A40;
 extern void *D_01B00A44;
@@ -45,8 +31,6 @@ extern void func_002B4980(void *);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002944B0(void *, int, int, int);
 extern void *func_002B49A0(void *, int, int);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern void func_001134A8(int);
 extern void func_00105018(int, int);
 extern int func_001CE048(int);
@@ -94,9 +78,7 @@ int func_01B02030(int a0)
     D_01B00800 = func_002B49A0(D_01B007F4, 8, 0);
     func_002678E0(D_01B00800, D_01B00040);
     func_00267A68(&D_01B00808, D_01B00800, D_01B007E0, 0x80000);
-    D_01B00808.w20 = D_01B00800->w14;
-    D_01B00808.w24 = D_01B00800->w18;
-    D_01B00808.w28 = D_01B00800->w1C;
+    BindParticleResources(&D_01B00808, D_01B00800);
     func_001134A8(0x3015);
     func_00105018(0x3015, 1);
     D_01B00A40 = func_001CE048(D_01B007F0);

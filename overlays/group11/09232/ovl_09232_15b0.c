@@ -1,34 +1,27 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-extern void *D_006A3924;
 extern float D_01B007AC;
-extern TtCfg *D_01B00800;
-extern u8 D_01B00808[];
+extern HeapCfg *D_01B00800;
+extern HeapMgr D_01B00808;
 extern int D_01B00A4C;
 
-extern void func_00267658(void *, int, int, int);
 extern void func_00108910(int, int, void *);
 
-int func_01B015B0(u8 *a0)
+int func_01B015B0(Slot80 *a0)
 {
-    TtCfg *cfg = D_01B00800;
-    int *w10 = cfg->w10;
+    HeapCfg *cfg = D_01B00800;
+    PppPdt **parts = cfg->parts;
     float f;
 
-    *(volatile void **)&D_006A3924 = D_01B00808;
-    func_00267658(a0, 0x1000, w10[1], 1);
-    func_00108910(D_01B00A4C, 0x10, a0 + 0x40);
-    *(int *)(a0 + 0x50) = 0;
+    SelectParticleHeap(&D_01B00808);
+    func_00267658(a0, 0x1000, parts[1], 1);
+    func_00108910(D_01B00A4C, 0x10, &a0->pose.position.x);
+    a0->pose.angles[0] = 0;
     f = D_01B007AC;
-    *(int *)(a0 + 0x5C) = 1;
-    *(int *)(a0 + 0x54) = 0;
-    *(int *)(a0 + 0x58) = 0;
-    *(float *)(a0 + 0x68) = *(float *)(a0 + 0x64) = *(float *)(a0 + 0x60) = f;
-    *(float *)(a0 + 0x6C) = 1.0f;
+    a0->pose.angles[3] = 1;
+    a0->pose.angles[1] = 0;
+    a0->pose.angles[2] = 0;
+    a0->pose.scale[2] = a0->pose.scale[1] = a0->pose.scale[0] = f;
+    a0->pose.scale[3] = 1.0f;
     return 1;
 }

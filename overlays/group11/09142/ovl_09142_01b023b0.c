@@ -1,36 +1,29 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-extern void *D_006A3924;
-extern TtCfg *D_01B00874;
-extern u8 D_01B00878[];
+extern HeapCfg *D_01B00874;
+extern HeapMgr D_01B00878;
 extern u8 D_01B00AC0[];
 
-extern void func_00267658(void *, int, int, int);
 extern void func_002DD0B0(void *, void *);
 
-int func_01B023B0(u8 *s0)
+int func_01B023B0(Slot80 *s0)
 {
-    TtCfg *cfg = D_01B00874;
-    int *w10 = cfg->w10;
+    HeapCfg *cfg = D_01B00874;
+    PppPdt **parts = cfg->parts;
     float y;
 
-    *(volatile void **)&D_006A3924 = D_01B00878;
-    func_00267658(s0, 0x1000, w10[0], 1);
-    func_002DD0B0(s0 + 0x40, D_01B00AC0);
-    y = *(float *)(s0 + 0x44) + 1.0f;
-    *(int *)(s0 + 0x5C) = 1;
-    *(int *)(s0 + 0x50) = 0;
-    *(int *)(s0 + 0x54) = 0;
-    *(float *)(s0 + 0x44) = y;
-    *(int *)(s0 + 0x58) = 0;
-    *(float *)(s0 + 0x60) = 0.057000001f;
-    *(float *)(s0 + 0x64) = 0.057000001f;
-    *(float *)(s0 + 0x68) = 0.057000001f;
-    *(float *)(s0 + 0x6C) = 1.0f;
+    SelectParticleHeap(&D_01B00878);
+    func_00267658(s0, 0x1000, parts[0], 1);
+    func_002DD0B0(&s0->pose.position.x, D_01B00AC0);
+    y = s0->pose.position.y + 1.0f;
+    s0->pose.angles[3] = 1;
+    s0->pose.angles[0] = 0;
+    s0->pose.angles[1] = 0;
+    s0->pose.position.y = y;
+    s0->pose.angles[2] = 0;
+    s0->pose.scale[0] = 0.057000001f;
+    s0->pose.scale[1] = 0.057000001f;
+    s0->pose.scale[2] = 0.057000001f;
+    s0->pose.scale[3] = 1.0f;
     return 1;
 }

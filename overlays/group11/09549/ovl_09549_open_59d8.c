@@ -1,28 +1,7 @@
-#include "common.h"
+#include "particle_runtime.h"
+#include "animated_particle.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-    float *w14;
-    s16 *w18;
-    char *w1c;
-} TtCfg;
-
-typedef struct {
-    u8 pad00[0x20];
-    float *w20;
-    s16 *w24;
-    char *w28;
-} TtHeap;
-
-typedef struct {
-    u16 h00;
-    u16 h02;
-    u32 w04;
-    u8 pad08[0x28];
-} SprParam;
-
-extern u8 D_01B00040;
+extern T6_PrOps D_01B00040;
 extern u8 D_01B00450;
 extern u8 D_01B00468;
 extern void *D_01B004A4;
@@ -31,10 +10,10 @@ extern void *D_01B004AC;
 extern void *D_01B004B0;
 extern void *D_01B004B4;
 extern void *D_01B004B8;
-extern TtCfg *D_01B004BC;
-extern TtHeap D_01B004C0;
+extern HeapCfg *D_01B004BC;
+extern HeapMgr D_01B004C0;
 extern void *D_01B005F0;
-extern SprParam D_01B00600;
+extern ShapeDrawWork D_01B00600;
 extern u8 D_01B00630;
 extern u8 D_01B05130;
 extern struct Chr *D_01B051A0;
@@ -58,8 +37,6 @@ struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern struct Chr *func_0013B150(int id);
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
 extern void func_002B4980(void *);
 extern void *func_002B49A0(void *, int, int);
 extern int func_002D02E8(void *, unsigned short, unsigned short, int);
@@ -70,8 +47,8 @@ void func_01B059D8(void)
     func_01B063F0(D_01B07068);
     D_01B005F0 = func_002B49A0(D_01B004B8, 4, 0);
     func_002EF0D0(&D_01B00600, 0, 0x30);
-    D_01B00600.h02 = 0x80;
-    D_01B00600.w04 = 0x80808080;
+    D_01B00600.draw.flags = 0x80;
+    D_01B00600.draw.color.word = 0x80808080;
     func_01B06998(&D_01B05130, &D_01B00630, 100);
     func_01B06C80(&D_01B05130, 0, 0.100000001f, 0.0f);
 }
@@ -104,9 +81,7 @@ int func_01B05B60(void *a0)
     D_01B004BC = func_002B49A0(D_01B004B8, 8, 0);
     func_002678E0(D_01B004BC, &D_01B00040);
     func_00267A68(&D_01B004C0, D_01B004BC, D_01B004A4, 0x80000);
-    D_01B004C0.w20 = D_01B004BC->w14;
-    D_01B004C0.w24 = D_01B004BC->w18;
-    D_01B004C0.w28 = D_01B004BC->w1c;
+    BindParticleResources(&D_01B004C0, D_01B004BC);
     func_01B06D28(&D_01B051A8, &D_01B00450, 1);
     func_01B06D28(&D_01B052B8, &D_01B00468, 2);
     D_01B051A0 = func_0013B150(0x14);
@@ -115,8 +90,8 @@ int func_01B05B60(void *a0)
     }
     D_01B005F0 = func_002B49A0(D_01B004B8, 4, 0);
     func_002EF0D0(&D_01B00600, 0, 0x30);
-    D_01B00600.h02 = 0x80;
-    D_01B00600.w04 = 0x80808080;
+    D_01B00600.draw.flags = 0x80;
+    D_01B00600.draw.color.word = 0x80808080;
     func_01B06998(&D_01B05130, &D_01B00630, 100);
     func_01B06C80(&D_01B05130, 0, 0.100000001f, 0.0f);
     return 1;

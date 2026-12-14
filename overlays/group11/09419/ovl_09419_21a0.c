@@ -1,41 +1,25 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-typedef struct {
-    u8 pad00[0x40];
-    float pos[4];
-    s32 rot[4];
-    float scale[4];
-    u8 pad70[0x10];
-} PppObj;
-
-extern TtCfg *D_01B007E0;
-extern u8 D_01B007E8;
+extern HeapCfg *D_01B007E0;
+extern HeapMgr D_01B007E8;
 extern int D_01B01058;
 extern char D_01B040E0[];
 
-extern void *D_006A3924;
-
 extern int func_01B03408(char *, ...);
-extern void func_00267658(void *, int, int, int);
 
-void func_01B021A0(PppObj *p)
+void func_01B021A0(Slot80 *p)
 {
     func_01B03408(D_01B040E0, D_01B01058);
     D_006A3924 = &D_01B007E8;
-    func_00267658(p, 0x1000, D_01B007E0->w10[3], 1);
-    p->pos[0] = 8.0f;
-    p->pos[1] = -34.5f;
-    p->pos[2] = 26.0f;
-    p->pos[3] = 1.0f;
-    p->rot[0] = 0;
-    p->rot[1] = -0xF800;
-    p->rot[2] = 0;
-    p->rot[3] = 1;
-    p->scale[2] = p->scale[1] = p->scale[0] = 0.1104919985f;
-    p->scale[3] = 1.0f;
+    func_00267658(p, 0x1000, D_01B007E0->parts[3], 1);
+    p->pose.position.x = 8.0f;
+    p->pose.position.y = -34.5f;
+    p->pose.position.z = 26.0f;
+    p->pose.position.w = 1.0f;
+    p->pose.angles[0] = 0;
+    p->pose.angles[1] = -0xF800;
+    p->pose.angles[2] = 0;
+    p->pose.angles[3] = 1;
+    p->pose.scale[2] = p->pose.scale[1] = p->pose.scale[0] = 0.1104919985f;
+    p->pose.scale[3] = 1.0f;
 }

@@ -1,32 +1,18 @@
-#include "common.h"
+#include "particle_runtime.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    int *w10;
-} TtCfg;
-
-typedef struct {
-    s32 pad00[0x10];
-    float pos[4];
-    s32 rot[4];
-    float scale[4];
-} Obj1DF0;
-
-extern void *D_006A3924;
 extern s32 D_01B00658;
 extern const s32 D_01B0082C;
 extern s32 D_01B00830;
 extern float D_01B00834;
 extern void *D_01B00868;
 extern void *D_01B00870;
-extern TtCfg *D_01B00874;
-extern u8 D_01B00878[];
+extern HeapCfg *D_01B00874;
+extern HeapMgr D_01B00878;
 extern s32 D_01B00AB4;
 extern u8 D_01B00AC0[];
 extern void * const D_01B00B34;
 extern u8 D_01B00BB0[];
 
-extern void func_00267658(void *, int, int, int);
 extern void func_001C69C8(void *, s32, s32);
 struct Chr;
 struct Vec4;
@@ -41,34 +27,41 @@ extern void func_01B02ED0(void *, void *);
 extern void func_002DD080(void *, void *, void *);
 extern void func_00294968(void *, void *, s32);
 
-s32 func_01B01DF0(Obj1DF0 *a0)
+s32 func_01B01DF0(Slot80 *a0)
 {
     float m0[16];
     float m1[16];
     float v80[4];
     float v90[4];
-    TtCfg *cfg = D_01B00874;
-    int *w10 = cfg->w10;
+    HeapCfg *cfg = D_01B00874;
+    PppPdt **parts = cfg->parts;
 
-    *(volatile void **)&D_006A3924 = D_01B00878;
-    func_00267658(a0, 0x1000, w10[1], 1);
-    a0->pos[0] = 0.0f;
-    *(volatile float *)&a0->scale[3] = 1.0f;
-    a0->pos[3] = 1.0f;
+    SelectParticleHeap(&D_01B00878);
+    func_00267658(a0, 0x1000, parts[1], 1);
+    a0->pose.position.x = 0.0f;
+    /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+    *(volatile float *)&a0->pose.scale[3] = 1.0f;
+    a0->pose.position.w = 1.0f;
     {
         void *p = D_01B00B34;
+        /* DEBT(REG): Keep one in $2 to avoid an extra move. */
         register s32 one __asm__("$2") = 1;
         float sc = 0.04f;
-        a0->rot[3] = one;
+        a0->pose.angles[3] = one;
+        /* DEBT(ORDER): Keep a0, p live across this instruction boundary. */
         __asm__("" : "+r"(a0) : "r"(p));
-        *(volatile float *)&a0->scale[2] = sc;
-        a0->scale[0] = sc;
-        *(volatile float *)&a0->scale[1] = sc;
-        a0->pos[1] = 0.0f;
-        *(volatile float *)&a0->pos[2] = 0.0f;
-        a0->rot[0] = 0;
-        *(volatile s32 *)&a0->rot[1] = 0;
-        *(volatile s32 *)&a0->rot[2] = 0;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile float *)&a0->pose.scale[2] = sc;
+        a0->pose.scale[0] = sc;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile float *)&a0->pose.scale[1] = sc;
+        a0->pose.position.y = 0.0f;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile float *)&a0->pose.position.z = 0.0f;
+        a0->pose.angles[0] = 0;
+        /* DEBT(ORDER): Preserve the original memory access order during initialization. */
+        *(volatile s32 *)&a0->pose.angles[1] = 0;
+        *(volatile s32 *)&a0->pose.angles[2] = 0;
         func_001C69C8(p, 5, 1);
     }
     v90[0] = D_01B00834;
@@ -76,8 +69,10 @@ s32 func_01B01DF0(Obj1DF0 *a0)
     v90[2] = 0.0f;
     v90[3] = 0.0f;
     {
+        /* DEBT(REG): Keep a1 in $5 to avoid an extra move. */
         register s32 a1 __asm__("$5") = D_01B0082C;
         s32 a0_val = D_01B00658;
+        /* DEBT(ORDER): Keep a0_val, a1 live across this instruction boundary. */
         __asm__("" : "+r"(a0_val) : "r"(a1));
         func_00107428((struct Chr *)a0_val, a1, 0, (struct Vec4 *)v80);
     }
