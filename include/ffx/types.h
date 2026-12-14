@@ -3942,6 +3942,7 @@ typedef struct ScriptSub {
         u16 *p;
         s16 *drawArgs;
         struct OppAnimList *animations;
+        struct MdcBreakWork *breakWork;
         int w;
         s16 h;
         s8 b;
@@ -4038,7 +4039,8 @@ typedef struct OpusPool {
     IdList slots;
     u16 cur_used;
     u8 b3A;
-    u8 pad3B[0x15];
+    s8 breakSlots;              /* one bit per active MDC break buffer */
+    u8 pad3C[0x14];
     OpusCallbacks *callbacks;
     u8 *packetCursor;
     u8 *packetBase;             /* NULL selects the shared packet buffer at D_003F3940 */
@@ -4059,7 +4061,8 @@ typedef struct ScriptThread {
         struct ScriptThread *self;
     } result;
     float v10[4];
-    u8 pad20[0x60];
+    u8 pad20[0x20];
+    float m40[4][4];
     float m80[4][4];            /* matrices built by opu_mdmap */
     float mC0[4][4];
     u8 pad100[0x110];

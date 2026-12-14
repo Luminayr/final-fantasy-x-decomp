@@ -231,41 +231,36 @@ s32 op_md_packet_size_check(void) {
     return 0;
 }
 
-typedef struct OpMdVnHdr {
-    u16 idx[3];
-    u8 pad6[0xE];
-    u16 val[3];
-} OpMdVnHdr;
-
-void func_002B7128(OpMdVnHdr *a, u8 *b);
+void func_002B7128(MdcTriangle *a, u8 *b);
 
 s32 op_md_vn_index(u8 *md, u16 *out, u16 *work)
 {
     int i;
-    u8 *p;
-    u8 *q;
+    OmdH *model = (OmdH *)md;
+    MdcTriangleGroup *p;
+    MdcTriangle *q;
     u16 *dst;
     u16 *src;
     s16 n;
 
-    *(s32 *)(md + 0x1C) = (u8 *)out - md;
-    *(u32 *)md |= 8;
+    model->vna = (u8 *)out - md;
+    model->flag |= 8;
     src = work;
-    for (i = 0; i < *(s16 *)(md + 0x12); i++, src += 0x20) {
+    for (i = 0; i < model->vc; i++, src += 0x20) {
         *src = 0;
     }
-    p = md + 0x20;
-    while (*(s8 *)(p + 1) != -1) {
-        q = p + 0x20;
-        for (i = 0; i < *(s16 *)(p + 2); i++, q += 0x1C) {
-            func_002B7128((OpMdVnHdr *)q, (u8 *)work);
+    p = (MdcTriangleGroup *)model->prim;
+    while (p->type != -1) {
+        q = p->triangles;
+        for (i = 0; i < p->count; i++, q++) {
+            func_002B7128(q, (u8 *)work);
         }
-        p = q;
+        p = (MdcTriangleGroup *)q;
     }
     dst = out;
-    *dst = *(u16 *)(md + 0x14);
+    *dst = model->nc;
     dst += 8;
-    for (i = 0; i < *(s16 *)(md + 0x12); i++) {
+    for (i = 0; i < model->vc; i++) {
         src = (u16 *)((i << 6) + (int)work);
         n = *src++;
         *dst++ = n;
@@ -276,7 +271,7 @@ s32 op_md_vn_index(u8 *md, u16 *out, u16 *work)
     return ((s32)dst + 0xF) & 0xFFFFFF0;
 }
 
-void func_002B7128(OpMdVnHdr *a, u8 *b)
+void func_002B7128(MdcTriangle *a, u8 *b)
 {
     s16 *list;
     s16 n;
@@ -284,39 +279,39 @@ void func_002B7128(OpMdVnHdr *a, u8 *b)
     int i;
 
     i = 0;
-    list = (s16 *)(b + (a->idx[0] << 6));
+    list = (s16 *)(b + ((u16)a->vertex[0] << 6));
     n = list[0];
     p = list + 1;
     for (; i < n; i++, p++) {
-        if (*p == a->val[0]) {
+        if (*p == a->normal[0]) {
             goto next1;
         }
     }
-    *p = a->val[0];
+    *p = a->normal[0];
     list[0] = n + 1;
 next1:
     i = 0;
-    list = (s16 *)(b + (a->idx[1] << 6));
+    list = (s16 *)(b + ((u16)a->vertex[1] << 6));
     n = list[0];
     p = list + 1;
     for (; i < n; i++, p++) {
-        if (*p == a->val[1]) {
+        if (*p == a->normal[1]) {
             goto next2;
         }
     }
-    *p = a->val[1];
+    *p = a->normal[1];
     list[0] = n + 1;
 next2:
     i = 0;
-    list = (s16 *)(b + (a->idx[2] << 6));
+    list = (s16 *)(b + ((u16)a->vertex[2] << 6));
     n = list[0];
     p = list + 1;
     for (; i < n; i++, p++) {
-        if (*p == a->val[2]) {
+        if (*p == a->normal[2]) {
             goto next3;
         }
     }
-    *p = a->val[2];
+    *p = a->normal[2];
     list[0] = n + 1;
 next3:;
 }
@@ -674,37 +669,37 @@ int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, v
 
 int func_002B7E18(MdcHdr *mdc)
 {
-    register int n __asm__("$2") = mdc->count;
+    register int n __asm__("$2") = mdc->count; /* DEBT(REG): read the model count in v0 */
     int i = 0;
     MdcModelEntry *e = mdc->entries;
-    register int total __asm__("$6") = 0;
+    register int total __asm__("$6") = 0; /* DEBT(REG): accumulate triangle counts in a2 */
 
     if (n != 0) {
         int count = n;
         int c10 = 0x10;
-        int c1c = 0x1C;
+        int stride = sizeof(MdcTriangle);
 
         do {
             u8 *md = e->pkt;
-            u8 *p = md + 0x20;
-            register int tag __asm__("$3");
+            MdcTriangleGroup *p = (MdcTriangleGroup *)((OmdH *)md)->prim;
+            register int tag __asm__("$3"); /* DEBT(REG): test the primitive type through v1 */
 
             e++;
-            tag = *(s8 *)(p + 1);
+            tag = p->type;
             if (tag == c10) {
                 int next_i = i + 1;
 
                 do {
-                    int k = *(s16 *)(p + 2);
+                    int k = p->count;
 
                     total += k;
-                    p += k * c1c;
-                    p += 0x20;
-                } while (*(s8 *)(p + 1) == c10);
+                    p = (MdcTriangleGroup *)((u8 *)p + k * stride);
+                    p++;
+                } while (p->type == c10);
                 i = next_i;
             } else {
-                register int next_i __asm__("$3") = i + 1;
-                __asm__ volatile("" : "+r"(next_i));
+                register int next_i __asm__("$3") = i + 1; /* DEBT(REG): reuse v1 for the next model index */
+                __asm__ volatile("" : "+r"(next_i)); /* DEBT(ORDER): finish the index increment on the skipped group path */
                 i = next_i;
             }
         } while (i < count);

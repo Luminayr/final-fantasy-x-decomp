@@ -61,7 +61,6 @@ int func_002A7120(int a, int b, int c)
 void *Ch_ModelGetBaseMatrix(Chr *chr, s32 i, void *dst);
 void func_002A7420(int id, int val);
 void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work);
-s32 op_md_vn_index(u8 *md, u16 *out, u16 *work);
 
 void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, s32 work)
 {
@@ -300,44 +299,44 @@ out:
  * `cvt.s.w` of the int->float conversions into the unfilled `jal` delay slots); the rest of the unit is unchanged by it.
  * DEBT(REG)/DEBT(ORDER): the record loop is written with gotos and pinned registers: in the original the -1 terminator
  * constant was rematerialised by reload at both loop tests. */
-void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, u8 *out, s16 *prm, void *m, u_long128 *center, float f)
+void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams *prm, void *m, u_long128 *center, float f)
 {
     u8 mtx[0x40];
-    u8 *e;
+    MdcBreakPiece *e;
     MdcModelEntry *ent;
     int i;
 
-    *(float *)(out + 0x20) = f;
-    *(s32 *)(out + 4) = 0;
-    *(s16 **)(out + 0xC) = prm;
-    *(u_long128 *)(out + 0x10) = *center;
-    *(MdcHdr **)(out + 8) = mdc;
+    out->ground = f;
+    out->count = 0;
+    out->params = prm;
+    out->center = *center;
+    out->model = mdc;
     VU0_LQC2(12, 0, center);
-    e = out + 0x30;
+    e = out->pieces;
     ent = mdc->entries;
     for (i = 0; i < mdc->count; i++, ent++) {
-        u8 *obj;
+        OmdH *obj;
         s32 w8;
         /* DEBT(REG): record type byte, loaded ahead of the loop branches */
         u8 c;
         u8 *vtx;
-        u8 *h;
-        u8 *t;
+        MdcTriangleGroup *h;
+        MdcTriangle *t;
 
         func_002B56D8(mtx, m, ent->mat);
         VU0_LQC2(16, 0x0, mtx);
         VU0_LQC2(17, 0x10, mtx);
         VU0_LQC2(18, 0x20, mtx);
         VU0_LQC2(19, 0x30, mtx);
-        obj = ent->pkt;
-        w8 = *(s32 *)(obj + 8);
-        h = obj + 0x20;
+        obj = (OmdH *)ent->pkt;
+        w8 = obj->va;
+        h = (MdcTriangleGroup *)obj->prim;
         {
-            s32 b = *(s8 *)(h + 1);
+            s32 b = h->type;
             s32 term;
             vtx = (u8 *)w8 + (s32)obj;
             term = -1;
-            c = *(u8 *)(h + 1);
+            c = (u8)h->type;
             if (b == term) {
                 goto next_ent;
             }
@@ -352,21 +351,21 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, u8 *out, s16 *prm, void *m, u_lon
             if (sc != 0x10) {
                 func_002EA328(1);
             }
-            n = *(s16 *)(h + 2);
-            tot = *(s32 *)(out + 4) + n;
-            t = h + 0x20;
+            n = h->count;
+            tot = out->count + n;
+            t = h->triangles;
             if (tot >= 0x1000) {
-                t += n * 0x1C;
+                t += n;
             } else {
-                *(s32 *)(out + 4) = tot;
-                for (j = 0; j < *(s16 *)(h + 2); e += 0xC0) {
+                out->count = tot;
+                for (j = 0; j < h->count; e++) {
                     u32 w0, w1, w2;
                     float a;
 
-                    w0 = *(u32 *)(t + 8);
-                    w1 = *(u32 *)(t + 0xC);
-                    w2 = *(u32 *)(t + 0x10);
-                    __asm__ volatile("" : : "r"(w0), "r"(w1), "r"(w2));
+                    w0 = t->uv[0];
+                    w1 = t->uv[1];
+                    w2 = t->uv[2];
+                    __asm__ volatile("" : : "r"(w0), "r"(w1), "r"(w2)); /* DEBT(ORDER): load all three UV pairs before unpacking */
                     MMI_OP2Z("pextlh", w0, w0);
                     MMI_OP2Z("pextlh", w1, w1);
                     MMI_OP2Z("pextlh", w2, w2);
@@ -384,15 +383,15 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, u8 *out, s16 *prm, void *m, u_lon
                         float x0, y0, z0;
                         float x1, y1, z1;
                         float x2, y2, z2;
-                        register float cx, cy, cz __asm__("$f2");
+                        register float cx, cy, cz __asm__("$f2"); /* DEBT(REG): accumulate the centroid Z component in f2 */
                         float *p;
-                        register int i0 __asm__("$5");
+                        register int i0 __asm__("$5"); /* DEBT(REG): load the first vertex index into a1 */
                         int i1;
                         int i2;
 
-                        i0 = *(s16 *)(t + 0);
-                        i1 = *(s16 *)(t + 2);
-                        i2 = *(s16 *)(t + 4);
+                        i0 = t->vertex[0];
+                        i1 = t->vertex[1];
+                        i2 = t->vertex[2];
                         p = (float *)(vtx + i0 * 16);
                         x0 = p[0];
                         y0 = p[1];
@@ -411,27 +410,27 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, u8 *out, s16 *prm, void *m, u_lon
                         cx = (cx + x2) / 3.0f;
                         cy = (cy + y2) / 3.0f;
                         cz = (cz + z2) / 3.0f;
-                        *(float *)(e + 0x60) = cx;
-                        *(float *)(e + 0x64) = cy;
-                        *(float *)(e + 0x68) = cz;
+                        e->centroid[0] = cx;
+                        e->centroid[1] = cy;
+                        e->centroid[2] = cz;
                         x0 -= cx;
-                        *(float *)(e + 0x0) = x0;
+                        e->vertices[0][0] = x0;
                         y0 -= cy;
-                        *(float *)(e + 0x4) = y0;
+                        e->vertices[0][1] = y0;
                         z0 -= cz;
-                        *(float *)(e + 0x8) = z0;
+                        e->vertices[0][2] = z0;
                         x1 -= cx;
-                        *(float *)(e + 0x10) = x1;
+                        e->vertices[1][0] = x1;
                         y1 -= cy;
-                        *(float *)(e + 0x14) = y1;
+                        e->vertices[1][1] = y1;
                         z1 -= cz;
-                        *(float *)(e + 0x18) = z1;
+                        e->vertices[1][2] = z1;
                         x2 -= cx;
-                        *(float *)(e + 0x20) = x2;
+                        e->vertices[2][0] = x2;
                         y2 -= cy;
-                        *(float *)(e + 0x24) = y2;
+                        e->vertices[2][1] = y2;
                         z2 -= cz;
-                        *(float *)(e + 0x28) = z2;
+                        e->vertices[2][2] = z2;
                     }
                     VU0_LQC2(24, 0x60, e);
                     VU0_LQC2(25, 0x0, e);
@@ -471,29 +470,29 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, u8 *out, s16 *prm, void *m, u_lon
                     MMI_SQ_ZERO(0xB4, e);
                     MMI_SQ_ZERO(0x90, e);
                     j++;
-                    t += 0x1C;
-                    a = prm[2];
-                    *(float *)(e + 0x80) = (a + func_002B3DB0(prm[3])) * 0.00390625f;
-                    a = prm[4];
-                    *(float *)(e + 0x84) = (a + func_002B3DB0(prm[5])) * 0.00390625f;
-                    a = prm[6];
-                    *(float *)(e + 0xB8) = (a + func_002B3DB0(prm[7])) * 0.00390625f;
-                    a = prm[8];
-                    *(float *)(e + 0xBC) = (a + func_002B3DB0(prm[9])) * 0.00390625f;
-                    *(float *)(e + 0xA0) = func_002B3DB0(prm[11]);
-                    *(float *)(e + 0xA4) = func_002B3DB0(prm[12]);
-                    *(float *)(e + 0xA8) = func_002B3DB0(prm[13]);
-                    *(s32 *)(e + 0x48) = prm[14] + func_002B3D68(prm[15]) + 0x10;
-                    *(s32 *)(e + 0x38) = *(s32 *)(h + 8);
-                    *(s32 *)(e + 0x3C) = *(s32 *)(h + 0xC);
-                    *(s32 *)(e + 0x58) = *(s32 *)(h + 4);
+                    t++;
+                    a = prm->radialSpeed;
+                    e->radialSpeed = (a + func_002B3DB0(prm->radialSpeedRange)) * 0.00390625f;
+                    a = prm->radialAccel;
+                    e->radialAccel = (a + func_002B3DB0(prm->radialAccelRange)) * 0.00390625f;
+                    a = prm->verticalSpeed;
+                    e->verticalSpeed = (a + func_002B3DB0(prm->verticalSpeedRange)) * 0.00390625f;
+                    a = prm->verticalAccel;
+                    e->verticalAccel = (a + func_002B3DB0(prm->verticalAccelRange)) * 0.00390625f;
+                    e->spin[0] = func_002B3DB0(prm->spinRange[0]);
+                    e->spin[1] = func_002B3DB0(prm->spinRange[1]);
+                    e->spin[2] = func_002B3DB0(prm->spinRange[2]);
+                    e->framesLeft = prm->lifetime + func_002B3D68(prm->lifetimeRange) + 0x10;
+                    e->tex0[0] = h->tex0[0];
+                    e->tex0[1] = h->tex0[1];
+                    e->color = h->color;
                 }
             }
-            h = t;
+            h = (MdcTriangleGroup *)t;
             {
                 s32 term = -1;
-                s32 b = *(s8 *)(h + 1);
-                c = *(u8 *)(h + 1);
+                s32 b = h->type;
+                c = (u8)h->type;
                 if (b != term) {
                     goto top;
                 }
@@ -2290,7 +2289,7 @@ int func_002AA6C8(int res, int start, int n)
     int i;
 
     for (i = 0; i < n; i++) {
-        total += ((s16 *)op_oef2_a_get((struct Oef2Hdr *)res, 4, start++))[9]; /* DEBT(CAST): s16 count at 0x12 of the entry */
+        total += ((OmdH *)op_oef2_a_get((struct Oef2Hdr *)res, 4, start++))->vc;
     }
     return total * 16 + (0x110 + n * 0x70);
 }

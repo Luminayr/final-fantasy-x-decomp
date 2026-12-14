@@ -254,7 +254,6 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
 
 void func_002B6E20(s32 a0, u16 a1, u16 a2);
 void op_md_tex0_reset(void *md, u64 tex0);
-s32 op_md_vn_index(void *md, void *a1, void *a2);
 void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg);
 extern int D_00373684;
 extern float D_004F4010[];
@@ -1236,85 +1235,90 @@ u16 *func_002A6878(ScriptThread *s2, u16 *s3)
 
 void op_mdc_mem_transfer_cue_free(int id);
 float MsGetChrGround(int a);
-void func_002A7BA8(void *a, void *b, void *c, void *d, int e);
+enum {
+    MDC_BREAK_BASE = 0x1B00000,
+    MDC_BREAK_STRIDE = 0x100000,
+    MDC_BREAK_SLOTS = 3,
+    MDC_BREAK_MODEL = MDC_BREAK_BASE + MDC_BREAK_SLOTS * MDC_BREAK_STRIDE
+};
 void MsEffectWaitFlag(int a);
 
 u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
 {
-    s8 *s6 = (s8 *)th + 0x300;
+    OpusPool *pool = &th->pool;
     ScriptSub *sub = th->sub;
     Chr *chr = owu_chr_hd[sub->b18];
-    void *s7;
+    MdcBreakWork *work;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
         {
             s8 bit;
             int i;
-            void *s0;
-            void *s1;
+            MdcBreakParams *params;
+            void *center;
 
             func_002967E8(th, pc);
             bit = 1;
-            for (i = 0; i < 3; i++) {
-                if ((bit & s6[0x3B]) == 0) {
+            for (i = 0; i < MDC_BREAK_SLOTS; i++) {
+                if ((bit & pool->breakSlots) == 0) {
                     goto found;
                 }
                 bit <<= 1;
             }
-            *(s8 *)((u8 *)th + 0x210) = 1;
+            th->f210 = 1;
             return pc;
         found:
-            s7 = (void *)(0x1B00000 + (i << 20));
-            s6[0x3B] |= bit;
+            work = (MdcBreakWork *)(MDC_BREAK_BASE + i * MDC_BREAK_STRIDE);
+            pool->breakSlots |= bit;
             Ch_TextureSetImageBase(chr, -1, 0x3C00);
-            s1 = (u8 *)th + 0x40;
+            center = th->m40;
             Ch_TextureSetClutBase(chr, -1, 0x2EE0);
-            func_002A7308((void *)0x1E00000, chr, 0, *(void **)(s6 + 0x28));
+            func_002A7308((MdcHdr *)MDC_BREAK_MODEL, chr, 0, pool->slots.w28);
             op_mdc_mem_transfer_cue_free((int)chr);
-            s0 = (u8 *)pc + (s16)pc[1];
-            *(void **)((u8 *)sub + 0xA8) = s7;
-            opus_rt_m_chara(th, sub->b18, *(float *)((u8 *)sub + 0x3C), (u8 *)sub + 0x30, (u8 *)sub + 0x90, *(s8 *)((u8 *)th + 0x21E));
+            params = (MdcBreakParams *)((u8 *)pc + (s16)pc[1]);
+            sub->a8.breakWork = work;
+            opus_rt_m_chara(th, sub->b18, sub->f3C, sub->v30, sub->pos, th->b21E);
             pc += 2;
-            opus_get_bone_vertex(s1, chr, 0x8010);
-            opus_mdc_break_make_VitaSafe((void *)0x1E00000, s7, s0, th, s1, MsGetChrGround(sub->b18));
+            opus_get_bone_vertex(center, chr, 0x8010);
+            opus_mdc_break_make_VitaSafe((MdcHdr *)MDC_BREAK_MODEL, work, params, th, center, MsGetChrGround(sub->b18));
         }
         break;
     case 0x1000:
-        s7 = *(void **)((u8 *)sub + 0xA8);
+        work = sub->a8.breakWork;
         Ch_TextureLoadImage(chr, -1);
         pc += 1;
         func_0010D4D8(chr, -1);
-        func_002A7BA8(s7, sub, (u8 *)th + 0x280, (u8 *)th + 0x2C0, *(s16 *)((u8 *)th + 0x212));
+        func_002A7BA8(work, sub, th->localMatrix, th->m2C0, th->h212);
         MsEffectWaitFlag(1);
-        ((u8 *)sub)[0xB2] |= 1;
+        sub->bB2 |= 1;
         break;
     case 0x2000:
         {
-            register s32 bit __asm__("$3");
-            register int n __asm__("$4");
+            register s32 bit __asm__("$3"); /* DEBT(REG): keep the release mask in v1 */
+            register int n __asm__("$4"); /* DEBT(REG): count down the buffer index in a0 */
 
             func_002967E8(th, pc);
             Ch_TextureSetImageBase(chr, -1, -1);
             Ch_TextureSetClutBase(chr, -1, -1);
-            n = *(s32 *)((u8 *)sub + 0xA8);
-            n = (n - 0x1B00000) / 0x100000;
+            n = sub->a8.w;
+            n = (n - MDC_BREAK_BASE) / MDC_BREAK_STRIDE;
             bit = 1;
             while (n > 0) {
-                register s32 t __asm__("$2") = (s32)((u32)bit << 25);
-                __asm__("" : "+r"(t));
+                register s32 t __asm__("$2") = (s32)((u32)bit << 25); /* DEBT(REG): shift the mask through v0 before sign extension */
+                __asm__("" : "+r"(t)); /* DEBT(ORDER): keep the left shift separate from the signed right shift */
                 bit = t >> 24;
                 n--;
             }
             {
                 u32 ub = (u8)bit;
-                register s32 inv __asm__("$3");
+                register s32 inv __asm__("$3"); /* DEBT(REG): reuse v1 for the inverted byte mask */
                 ub = (~ub) << 24;
                 inv = (s32)ub >> 24;
-                s6[0x3B] = inv & s6[0x3B];
+                pool->breakSlots = inv & pool->breakSlots;
             }
-            ((u8 *)sub)[0xB2] &= ~1;
-            if (s6[0x3B] == 0) {
+            sub->bB2 &= ~1;
+            if (pool->breakSlots == 0) {
                 MsEffectWaitFlag(0);
             }
             pc += 1;
