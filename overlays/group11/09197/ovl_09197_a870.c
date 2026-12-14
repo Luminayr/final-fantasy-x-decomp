@@ -1,89 +1,50 @@
-#include "p6_overlay.h"
+#include "anchor_emitter.h"
 
 extern P6NodeVt D_01B08C30;
 
-typedef struct {
-    P6Node node;
-    u16 h1C;
-    u16 h1E;
-    void *p20;
-    u8 pad24[0x0C];
-    u16 h30;
-    u16 h32;
-    u16 h34;
-    u8 pad36[0x1A];
-    u32 w50;
-    u32 w54;
-    u8 pad58[0x08];
-    u32 w60;
-    u8 pad64[0x0C];
-} ObjA870;
-
-typedef struct {
-    ObjA870 *obj;
-    P6Node *parent;
-    void *p08;
-    u16 h0C;
-    u16 h0E;
-    u32 w10;
-    u32 w14;
-} ArgA870;
-
-void func_01B0A870(ArgA870 *a)
+void func_01B0A870(AnchorEmitterInit *a)
 {
-    ArgA870 *ap = a;
+    AnchorEmitterInit *ap = a;
     P6NodeVt *vt = &D_01B08C30;
-    ObjA870 *o = ap->obj;
-    u16 c80 = 0x80;
+    AnchorEmitter *o = ap->object;
+    u16 maxParticles = sizeof(o->particles) / sizeof(o->particles[0]);
     P6Node *p = ap->parent;
-    u16 c40 = 0x40;
-    u8 cff;
+    u16 particleSize = sizeof(o->particles[0]);
 
-    ap->p08 = (u8 *)o + 0x70;
-    ap->h0C = c80;
-    ap->h0E = c40;
+    ap->storage = o->particles;
+    ap->capacity = maxParticles;
+    ap->stride = particleSize;
 
-    cff = 0xFF;
-    o->node.vt = vt;
-    o->node.mark = cff;
-    o->node.last = &o->node;
-    o->node.first = &o->node;
-    o->node.parent = p;
-    o->node.b1B = 0;
-    if (p != 0) {
-        o->node.next = p;
-        o->node.prev = p->last;
-        if (p->last == p) {
-            p->first = &o->node;
-        } else {
-            p->last->next = &o->node;
-        }
-        p->last = &o->node;
-        p->count++;
-    }
+    P6AttachNode(&o->ring.node, p, vt);
 
     {
-        ObjA870 *v0 = ap->obj;
-        u16 h0c = ap->h0C;
-        u32 w14 = ap->w14;
-        register void *p08 __asm__("$4");
-        u16 h0e;
-        register u32 w10 __asm__("$5");
-        __asm__ volatile("" : "+r"(w14));
-        v0->h1C = h0c;
-        p08 = ap->p08;
-        __asm__ volatile("" : "+r"(p08));
-        h0e = ap->h0E;
-        w10 = ap->w10;
-        v0->p20 = p08;
-        v0->h1E = h0e;
-        v0->h30 = 0;
+        P6RingNode *ring = &ap->object->ring;
+        u16 capacity = ap->capacity;
+        SpriteAnchor *transform = ap->transform;
+        /* DEBT(REG): Hold the storage pointer in a0 until stride and origin are loaded. */
+        register SpriteParticle *storage __asm__("$4");
+        u16 stride;
+        /* DEBT(REG): Keep the origin in a1 across the ring stores. */
+        register SpriteOrigin *origin __asm__("$5");
+        /* DEBT(ORDER): Load the transform before publishing capacity. */
+        __asm__ volatile("" : "+r"(transform));
+        ring->capacity = capacity;
+        storage = ap->storage;
+        /* DEBT(ORDER): Load storage before the stride and origin. */
+        __asm__ volatile("" : "+r"(storage));
+        stride = ap->stride;
+        origin = ap->origin;
+        ring->storage = (u8 *)storage;
+        ring->stride = stride;
+        ring->writeIndex = 0;
+        /* DEBT(ORDER): Reset the write index before storing the anchors. */
         __asm__ volatile("");
-        o->w50 = w10;
-        o->w54 = w14;
-        o->w60 = 0;
-        v0->h34 = 0;
+        o->origin = origin;
+        o->transform = transform;
+        o->age = 0.0f;
+        ring->readIndex = 0;
+        /* DEBT(ORDER): Reset the read index before the count. */
         __asm__ volatile("");
-        v0->h32 = 0;
+        ring->usedCount = 0;
     }
 }

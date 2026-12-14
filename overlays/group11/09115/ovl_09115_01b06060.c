@@ -1,6 +1,7 @@
 /* PAL 0x01B06060 (1880 B): effect script state machine (task->work->state). */
 #include "ffx/oef2.h"
 #include "script.h"
+#include "sprite_emitter.h"
 
 typedef struct {
     P6TaskObj task;
@@ -61,12 +62,6 @@ typedef struct {
     s32 w154;
 } Obj158;
 
-typedef struct {
-    u8 pad00[0x50];
-    void *p50;
-    void *p54;
-} ObjB90;
-
 extern void *D_01B00690;
 extern s32 D_01B006A8;
 extern u8 D_01B006B8;
@@ -74,9 +69,9 @@ extern u8 D_01B007D0[];
 extern u8 D_01B00830[];
 extern u8 D_01B00860[];
 extern u8 D_01B00A88[];
-extern u8 D_01B00AA8[];
+extern P6Node D_01B00AA8;
 extern Fade D_01B00AD0;
-extern ObjB90 D_01B00B90;
+extern SpriteEmitter D_01B00B90;
 extern ObjA0 D_01B02C00[2];
 extern Obj50 D_01B02D40;
 extern Obj60 D_01B02D90;
@@ -107,7 +102,6 @@ extern void func_01B11798(void *);
 extern void func_01B095E8(void *);
 extern void func_01B0E7C0(void *);
 extern void func_01B096F0(void *);
-extern void func_01B07048(void *);
 extern void func_01B079B0(void *);
 extern void func_0014D3F0(int a, int b, int c);
 extern int func_001CE050(s32, s32);
@@ -119,6 +113,10 @@ void func_01B06060(SceneTask *task)
     /* The position query writes the first four words as the starting point. */
     union {
         Word words[20];
+        struct {
+            Word prefix[12];
+            SpriteEmitterInit init;
+        } emitter;
         float start[4];
     } scratch;
     void *t0;
@@ -146,10 +144,10 @@ again:
         scratch.words[2].i = D_01B006B8;
         scratch.words[3].b[0] = 0;
         func_01B09548(scratch.words);
-        scratch.words[1].p = D_01B00AA8;
+        scratch.words[1].p = &D_01B00AA8;
         scratch.words[0].p = &D_01B02D90;
         func_01B079B0(scratch.words);
-        scratch.words[1].p = D_01B00AA8;
+        scratch.words[1].p = &D_01B00AA8;
         scratch.words[0].p = &D_01B00AD0;
         func_01B0C2E8(scratch.words);
         work->state = 10;
@@ -257,7 +255,7 @@ again:
         func_01B0E7C0(scratch.words);
         p3280->order = 1;
         scratch.words[0].p = p40f0;
-        scratch.words[1].p = D_01B00AA8;
+        scratch.words[1].p = &D_01B00AA8;
         scratch.words[2].p = p3280;
         scratch.words[3].i = D_01B13B5C;
         scratch.words[4].p = D_01B13B30;
@@ -336,7 +334,7 @@ again:
                     func_01B0E7C0(p);
                     p33d0->order = one;
                     scratch.words[4].p = p41f0;
-                    p[1].p = D_01B00AA8;
+                    p[1].p = &D_01B00AA8;
                     scratch.words[6].p = p33d0;
                     scratch.words[7].i = D_01B13B5C;
                     p[4].p = D_01B13B30;
@@ -362,7 +360,7 @@ again:
         break;
     case 21:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
-            ObjB90 *pB90;
+            SpriteEmitter *pB90;
             func_001CE050(D_01B006A8, 0x59);
             pB90 = &D_01B00B90;
             {
@@ -376,17 +374,17 @@ again:
                 func_01B09040(q);
             }
             {
-                Word *q = &scratch.words[12];
-                q[4].p = &scratch.words[4];
-                q[1].p = D_01B00AA8;
-                scratch.words[12].p = pB90;
-                scratch.words[14].i = 0;
-                scratch.words[15].h[0] = 0;
-                scratch.words[15].h[1] = 0;
-                func_01B07048(q);
+                SpriteEmitterInit *init = &scratch.emitter.init;
+                init->direction = &scratch.words[4];
+                init->parent = &D_01B00AA8;
+                init->node = pB90;
+                scratch.emitter.init.storage = 0;
+                scratch.emitter.init.capacity = 0;
+                scratch.emitter.init.stride = 0;
+                func_01B07048(init);
             }
-            pB90->p50 = op_oef2_a_get(D_01B00690, 9, 0);
-            pB90->p54 = op_oef2_a_get(D_01B00690, 9, 0);
+            pB90->anims[0] = op_oef2_a_get(D_01B00690, 9, 0);
+            pB90->anims[1] = op_oef2_a_get(D_01B00690, 9, 0);
             work->state = 60;
         }
         break;

@@ -4,7 +4,7 @@
 #include "../../sprite_ring.h"
 
 typedef struct {
-    SpriteRing ring;
+    P6RingNode ring;
     u8 pad38[8];
     float v40[4];
     ShapeAnimation *anims[2];
@@ -14,5 +14,16 @@ typedef struct {
     u8 pad64[0x0C];
     SpriteParticle particles[128]; /* The constructor points storage here, at +0x70. */
 } SpriteEmitter;
+
+typedef struct SpriteEmitterInit {
+    SpriteEmitter *node;
+    P6Node *parent;
+    SpriteParticle *storage;
+    u16 capacity;
+    u16 stride;
+    void *direction;
+} SpriteEmitterInit;
+
+void func_01B07048(SpriteEmitterInit *init);
 
 #endif

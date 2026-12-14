@@ -1,55 +1,30 @@
 #include "sprite_emitter.h"
 
-typedef struct Arg7048 {
-    SpriteEmitter *node;
-    P6Node *parent;
-    void *f8;
-    u16 fC;
-    u16 fE;
-    void *f10;
-} Arg7048;
-
-extern u8 D_01B04FA8[];
+extern P6NodeVt D_01B04FA8;
 extern void func_002DD0B0(void *, void *);
 
-void func_01B07048(Arg7048 *a0)
+void func_01B07048(SpriteEmitterInit *a0)
 {
-    void *vt = D_01B04FA8;
+    P6NodeVt *vt = &D_01B04FA8;
     SpriteEmitter *n = a0->node;
     P6Node *p = a0->parent;
 
-    a0->fC = 0x80;
-    a0->f8 = n->particles;
-    a0->fE = 0x40;
+    a0->capacity = sizeof(n->particles) / sizeof(n->particles[0]);
+    a0->storage = n->particles;
+    a0->stride = sizeof(n->particles[0]);
 
-    n->ring.node.vt = vt;
-    n->ring.node.mark = 0xFF;
-    n->ring.node.last = &n->ring.node;
-    n->ring.node.first = &n->ring.node;
-    n->ring.node.parent = p;
-    n->ring.node.b1B = 0;
-    if (p != 0) {
-        n->ring.node.next = p;
-        n->ring.node.prev = p->last;
-        if (p->last == p) {
-            p->first = &n->ring.node;
-        } else {
-            p->last->next = &n->ring.node;
-        }
-        p->last = &n->ring.node;
-        p->count += 1;
-    }
+    P6AttachNode(&n->ring.node, p, vt);
 
     {
         SpriteEmitter *m = a0->node;
-        void *f10 = a0->f10;
-        m->ring.capacity = a0->fC;
-        m->ring.storage = a0->f8;
-        m->ring.stride = a0->fE;
+        void *direction = a0->direction;
+        m->ring.capacity = a0->capacity;
+        m->ring.storage = (u8 *)a0->storage;
+        m->ring.stride = a0->stride;
         m->ring.readIndex = 0;
         m->ring.usedCount = 0;
         m->ring.writeIndex = 0;
-        func_002DD0B0(n->v40, f10);
+        func_002DD0B0(n->v40, direction);
     }
 
     n->age = 0;

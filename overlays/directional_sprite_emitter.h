@@ -4,7 +4,7 @@
 #include "sprite_ring.h"
 
 typedef struct {
-    SpriteRing ring;
+    P6RingNode ring;
     u8 pad38[8];
     float origin[4];
     float velocity[4];

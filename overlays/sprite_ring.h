@@ -1,7 +1,7 @@
 #ifndef FFX_SPRITE_RING_H
 #define FFX_SPRITE_RING_H
 
-#include "p6_node.h"
+#include "p6_ring.h"
 #include "sprite_animation.h"
 
 typedef struct {
@@ -27,22 +27,10 @@ typedef struct {
     u8 pad35[11];
 } SpriteParticle; /* Each ring entry occupies 0x40 bytes. */
 
-typedef struct {
-    P6Node node;
-    u16 capacity, stride;
-    SpriteParticle *storage;
-    SpriteParticle *p[2];
-    u16 n[2];
-    u16 writeIndex, usedCount, readIndex;
-    u8 pad36[2];
-} SpriteRing;
-
-typedef struct {
-    SpriteRing *ring;
-    u16 n;
-    u16 out_n[2];
-    u16 pad0A;
-    SpriteParticle *out_p[2];
-} SpriteSpawnBatch;
+/* Both new reservations and live spans are split at the ring boundary. */
+static inline SpriteParticle *SpriteSegment(u8 *segment)
+{
+    return (SpriteParticle *)segment;
+}
 
 #endif

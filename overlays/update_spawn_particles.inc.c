@@ -8,7 +8,7 @@ extern float eff_sin_t[4096];
 
 extern int func_001ACEA0(void);
 extern float func_001ACED8(void);
-extern void SPAWN_BATCH(SpriteSpawnBatch *arg);
+extern void SPAWN_BATCH(P6Reservation *arg);
 extern void RELEASE_PARTICLES(DirectionalSpriteEmitter **arg);
 extern void func_002DCE08(void *dst, void *m, void *v);
 extern void func_002DCE38(void *dst, void *a, void *b);
@@ -18,9 +18,9 @@ void UPDATE_PARTICLES(P6Iter *arg)
 {
     float mat[4][4];
     float mtx[4][4];
-    SpriteSpawnBatch spawn;
+    P6Reservation spawn;
     SpriteDraw spr;
-    SpriteParticle **spawned;
+    u8 **spawned;
     u16 *counts;
     float sc[4];
     u8 padE0[32];
@@ -53,16 +53,16 @@ void UPDATE_PARTICLES(P6Iter *arg)
 
     st = (DirectionalSpriteEmitter *)arg->cur;
     if (st->age < 0.5f) {
-        spawn.n = (func_001ACEA0() & 31) + 16;
+        spawn.count = (func_001ACEA0() & 31) + 16;
         spawn.ring = &st->ring;
         SPAWN_BATCH(&spawn);
 
-        spawned = spawn.out_p;
+        spawned = spawn.segments;
         for (k = 0; k < 2; k++) {
             u32 offset = k * sizeof(*spawned);
-            SpriteParticle **base = spawned;
-            SpriteParticle *p = *(SpriteParticle **)((u32)base + offset);
-            for (i = 0; i < (s32)spawn.out_n[k]; i++, p++) {
+            u8 **base = spawned;
+            SpriteParticle *p = SpriteSegment(*(u8 **)((u8 *)base + offset));
+            for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
                 float r;
                 u32 rnd;
                 p->anim.frame = 0;
@@ -111,7 +111,7 @@ void UPDATE_PARTICLES(P6Iter *arg)
     mat[2][0] = 0.0f;
     mat[2][1] = 0.0f;
     mat[2][3] = 0.0f;
-    counts = st->ring.n;
+    counts = st->ring.lengths;
     spr.secondMatrix = mtx;
     spr.packedParams = 0;
     {
@@ -121,7 +121,7 @@ void UPDATE_PARTICLES(P6Iter *arg)
     }
 
     for (k = 0; k < 2; k++) {
-        SpriteParticle *p = st->ring.p[k];
+        SpriteParticle *p = SpriteSegment(st->ring.segments[k]);
         for (i = 0; i < (s32)*(u16 *)((u32)counts + (k << 1)); i++, p++) {
             if (p->active && p->c.rgba.a != 0) {
                 float scale;

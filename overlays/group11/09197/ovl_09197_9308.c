@@ -1,4 +1,4 @@
-#include "common.h"
+#include "anchor_emitter.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -59,21 +59,11 @@ typedef struct {
 } Obj150;
 
 typedef struct {
-    u8 pad00[0x150];
+    SpriteAnchor anchor;
+    u8 padE0[0x70];
     void *w150;
     int w154;
 } Obj1180;
-
-typedef struct {
-    u8 pad00[0x40];
-    float f40;
-    float f44;
-    float f48;
-    float f4C;
-    u8 pad50[0x08];
-    void *p58;
-    void *p5C;
-} Obj12E0;
 
 typedef struct {
     void *p00;
@@ -96,21 +86,11 @@ typedef struct {
     void *p14;
 } Cmd6;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    u16 h0C;
-    u16 h0E;
-    void *p10;
-    void *p14;
-} CmdA870;
-
 typedef union {
     Cmd2 c2;
     Cmd4F c4f;
     Cmd6 c6;
-    CmdA870 ca870;
+    AnchorEmitterInit emitter;
     struct {
         u8 pad00[0x10];
         Cmd6 c6_10;
@@ -126,18 +106,18 @@ extern u8 D_01B00840[];
 extern u8 D_01B00870[];
 extern u8 D_01B008A0[];
 extern u8 D_01B00AC8[];
-extern u8 D_01B00AE8[];
+extern P6Node D_01B00AE8;
 extern Elem30 D_01B00B10[];
 extern Elem30 D_01B00B70[];
 extern Obj150 D_01B00C00;
 extern Obj150 D_01B00D50;
-extern u8 D_01B00EA0[];
+extern SpriteOrigin D_01B00EA0;
 extern ObjEE0 D_01B00EE0;
 extern ObjF20 D_01B00F20;
 extern u8 D_01B00F80[];
 extern u8 D_01B01080[];
 extern Obj1180 D_01B01180;
-extern Obj12E0 D_01B012E0;
+extern AnchorEmitter D_01B012E0;
 extern ObjFade D_01B03350;
 extern ObjFade D_01B033B0;
 extern ObjFade D_01B03470;
@@ -158,7 +138,6 @@ extern void func_001CE2F0(int, int);
 extern void *func_002B49A0(void *, int, int);
 
 extern void func_01B0A000(void *);
-extern void func_01B0A870(void *);
 extern void func_01B0B208(void *);
 extern void func_01B0B290(void *);
 extern void func_01B0B850(void *);
@@ -211,7 +190,7 @@ void func_01B09308(Arg9308 *arg)
         D_01B00EE0.b31 |= 1;
         D_01B08AF0 = func_001B4E58(D_01B006E8);
 
-        sc.c6.p00 = D_01B00EA0;
+        sc.c6.p00 = &D_01B00EA0;
         sc.c6.p04 = D_01B00AC8;
         sc.c6.p08 = D_01B08AF0;
         sc.c6.p0C = (void *)2;
@@ -252,8 +231,8 @@ void func_01B09308(Arg9308 *arg)
         func_01B0CBA8(&sc.c4f);
 
         sc.c6.p00 = &D_01B03470;
-        sc.c6.p04 = D_01B00AE8;
-        sc.c6.p08 = D_01B00EA0;
+        sc.c6.p04 = &D_01B00AE8;
+        sc.c6.p08 = &D_01B00EA0;
         sc.c6.p0C = D_01B008A0;
         func_01B0B208(&sc.c6);
 
@@ -286,7 +265,7 @@ void func_01B09308(Arg9308 *arg)
         sc.c6.p00 = &D_01B00F20;
         sc.c6.p04 = &D_01B00B10[0];
         sc.c6.p08 = &D_01B00EE0;
-        sc.c6.p0C = D_01B00EA0;
+        sc.c6.p0C = &D_01B00EA0;
         func_01B0A000(&sc.c6);
 
         D_01B00F20.f44 = 1.0f;
@@ -299,6 +278,7 @@ void func_01B09308(Arg9308 *arg)
 
         {
             Cmd6 *c = &sc.s.c6_10;
+            /* DEBT(ORDER): Preserve interleaved command and scale stores before linking. */
             ((volatile Cmd6 *)c)->p00 = &D_01B00C00;
             ((volatile float *)&D_01B00B70[0].v20.f[0])[2] = 1.0f;
             ((volatile float *)&D_01B00B70[0].v20.f[0])[3] = 0.14f;
@@ -306,8 +286,8 @@ void func_01B09308(Arg9308 *arg)
             ((volatile float *)&D_01B00B70[0].v20.f[0])[0] = 1.0f;
             ((volatile float *)&D_01B00B70[0].v20.f[0])[1] = 1.0f;
             ((volatile Cmd6 *)c)->p08 = D_01B008A0;
-            ((volatile Cmd6 *)c)->p0C = D_01B00EA0;
-            ((volatile Cmd6 *)c)->p10 = &D_01B00B10[0];
+            c->p0C = &D_01B00EA0;
+            c->p10 = &D_01B00B10[0];
             c->p04 = D_01B00AC8;
             func_01B0F4F0(c);
         }
@@ -336,7 +316,7 @@ void func_01B09308(Arg9308 *arg)
             break;
         }
         sc.c6.p00 = D_01B00F80;
-        sc.c6.p04 = D_01B00AE8;
+        sc.c6.p04 = &D_01B00AE8;
         sc.c6.p08 = &D_01B00C00;
         sc.c6.p0C = D_01B1488C;
         sc.c6.p10 = D_01B14860;
@@ -359,21 +339,21 @@ void func_01B09308(Arg9308 *arg)
         D_01B01180.w150 = D_01B08AF0;
         D_01B01180.w154 = 14;
 
-        sc.ca870.p00 = &D_01B012E0;
-        sc.ca870.p04 = D_01B00AE8;
-        sc.ca870.p08 = 0;
-        sc.ca870.h0C = 0;
-        sc.ca870.h0E = 0;
-        sc.ca870.p10 = D_01B00EA0;
-        sc.ca870.p14 = &D_01B01180;
-        func_01B0A870(&sc.ca870);
+        sc.emitter.object = &D_01B012E0;
+        sc.emitter.parent = &D_01B00AE8;
+        sc.emitter.storage = 0;
+        sc.emitter.capacity = 0;
+        sc.emitter.stride = 0;
+        sc.emitter.origin = &D_01B00EA0;
+        sc.emitter.transform = &D_01B01180.anchor;
+        func_01B0A870(&sc.emitter);
 
-        D_01B012E0.p58 = func_002B49A0(D_01B006E0, 9, 0);
-        D_01B012E0.p5C = func_002B49A0(D_01B006E0, 9, 1);
-        D_01B012E0.f40 = 0.0f;
-        D_01B012E0.f44 = -1.0f;
-        D_01B012E0.f48 = -1.0f;
-        D_01B012E0.f4C = 1.0f;
+        D_01B012E0.anims[0] = func_002B49A0(D_01B006E0, 9, 0);
+        D_01B012E0.anims[1] = func_002B49A0(D_01B006E0, 9, 1);
+        D_01B012E0.direction[0] = 0.0f;
+        D_01B012E0.direction[1] = -1.0f;
+        D_01B012E0.direction[2] = -1.0f;
+        D_01B012E0.direction[3] = 1.0f;
 
         D_01B033B0.f30 = 0.005f;
         D_01B033B0.f34 = 0.005f;
@@ -445,7 +425,7 @@ void func_01B09308(Arg9308 *arg)
         D_01B00D50.b14C = 1;
 
         sc.c6.p00 = D_01B01080;
-        sc.c6.p04 = D_01B00AE8;
+        sc.c6.p04 = &D_01B00AE8;
         sc.c6.p08 = &D_01B00D50;
         sc.c6.p0C = D_01B1488C;
         sc.c6.p10 = D_01B14860;
@@ -469,7 +449,7 @@ void func_01B09308(Arg9308 *arg)
         func_001C5E90(D_01B006E8, -5, 0);
 
         {
-            register ObjFade *f33b0 __asm__("$3") = &D_01B033B0;
+            ObjFade *f33b0 = &D_01B033B0;
             f33b0->f30 = 1.0f;
             f33b0->f34 = 1.0f;
             f33b0->f38 = 1.0f;

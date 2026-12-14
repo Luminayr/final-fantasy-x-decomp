@@ -12,23 +12,7 @@ void func_01B0FEF8(DirectionalSpriteEmitterInit *init)
     init->capacity = sizeof(emitter->particles) / sizeof(emitter->particles[0]);
     init->storage = emitter->particles;
     init->stride = sizeof(emitter->particles[0]);
-    emitter->ring.node.vt = vt;
-    emitter->ring.node.mark = 0xFF;
-    emitter->ring.node.last = &emitter->ring.node;
-    emitter->ring.node.first = &emitter->ring.node;
-    emitter->ring.node.parent = parent;
-    emitter->ring.node.b1B = 0;
-    if (parent != 0) {
-        emitter->ring.node.next = parent;
-        emitter->ring.node.prev = parent->last;
-        if (parent->last == parent) {
-            parent->first = &emitter->ring.node;
-        } else {
-            parent->last->next = &emitter->ring.node;
-        }
-        parent->last = &emitter->ring.node;
-        parent->count++;
-    }
+    P6AttachNode(&emitter->ring.node, parent, vt);
     {
         DirectionalSpriteEmitter *ringOwner = init->object;
         u16 capacity = init->capacity;
@@ -38,7 +22,7 @@ void func_01B0FEF8(DirectionalSpriteEmitterInit *init)
         ringOwner->ring.capacity = capacity;
         velocity = init->velocity;
         stride = init->stride;
-        ringOwner->ring.storage = storage;
+        ringOwner->ring.storage = (u8 *)storage;
         ringOwner->ring.stride = stride;
         ringOwner->ring.readIndex = 0;
         ringOwner->ring.usedCount = 0;

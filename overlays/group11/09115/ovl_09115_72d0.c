@@ -8,7 +8,7 @@ extern float eff_sin_t[4096];
 
 extern int func_001ACEA0(void);
 extern float func_001ACED8(void);
-extern void func_01B07118(SpriteSpawnBatch *arg);
+extern void func_01B07118(P6Reservation *arg);
 extern void func_01B07948(SpriteEmitter **arg);
 extern void func_002DCE08(void *dst, void *m, void *v);
 extern void func_002DCE38(void *dst, void *a, void *b);
@@ -18,7 +18,7 @@ void func_01B072D0(P6Iter *arg)
 {
     float mat[4][4];
     float mtx[4][4];
-    SpriteSpawnBatch spawn;
+    P6Reservation spawn;
     SpriteDraw spr;
     float sc[4];
     u8 padE0[32];
@@ -57,7 +57,7 @@ void func_01B072D0(P6Iter *arg)
         register s32 random __asm__("$3");
         if (st->cooldown-- != 0) goto draw;
         random = func_001ACEA0();
-        spawn.n = ((random >> 2) & 31) + 16;
+        spawn.count = ((random >> 2) & 31) + 16;
         st->cooldown = (random & 3) + 1;
         spawn.ring = &st->ring;
         func_01B07118(&spawn);
@@ -67,8 +67,8 @@ void func_01B072D0(P6Iter *arg)
         /* DEBT(ORDER): Keep center live across this point. */
         __asm__("" : "+f"(center));
         for (k = 0; k < 2; k++) {
-            SpriteParticle *p = spawn.out_p[k];
-            for (i = 0; i < (s32)spawn.out_n[k]; i++, p++) {
+            SpriteParticle *p = SpriteSegment(spawn.segments[k]);
+            for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
                 float r, size;
                 /* DEBT(REG): Keep rnd in $3 for the assignment from func_001ACEA0(). */
                 register u32 rnd __asm__("$3");
@@ -134,8 +134,8 @@ draw:
     }
 
     for (k = 0; k < 2; k++) {
-        SpriteParticle *p = st->ring.p[k];
-        for (i = 0; i < (s32)st->ring.n[k]; i++, p++) {
+        SpriteParticle *p = SpriteSegment(st->ring.segments[k]);
+        for (i = 0; i < (s32)st->ring.lengths[k]; i++, p++) {
             if (p->active && p->c.rgba.a != 0) {
                 float scale;
                 u32 rot;

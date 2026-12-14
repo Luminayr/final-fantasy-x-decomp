@@ -8,7 +8,7 @@
 #include "vu0.h"
 
 typedef struct {
-    SpriteRing ring;
+    P6RingNode ring;
     u8 pad38[8];
     float v40[4];
     P5Chr *attached;
@@ -24,7 +24,7 @@ extern float eff_sin_t[4096];
 
 extern u32 func_001ACEA0(void);
 extern float func_001ACED8(void);
-extern void func_01B041C8(SpriteSpawnBatch *arg);
+extern void func_01B041C8(P6Reservation *arg);
 extern void func_01B04B40(P6Node **arg);
 extern void func_002DCE08(void *dst, void *m, void *v);
 
@@ -117,7 +117,7 @@ void func_01B04380(P6Iter *arg)
 {
     float mat[4][4];
     float mtx[4][4];
-    SpriteSpawnBatch spawn;
+    P6Reservation spawn;
     SpriteDraw spr;
     P6Iter child;
     P5Vec origin;
@@ -172,7 +172,7 @@ void func_01B04380(P6Iter *arg)
             if (--st->cooldown != (u32)-1)
                 goto draw;
             random = func_001ACEA0();
-            spawn.n = ((random >> 2) & 3) + 2;
+            spawn.count = ((random >> 2) & 3) + 2;
             st->cooldown = (random & 3) + 1;
             spawn.ring = &st->ring;
             func_01B041C8(&spawn);
@@ -192,9 +192,9 @@ void func_01B04380(P6Iter *arg)
             offset[3] = 1;
             angles[0] = 0;
             for (k = 0; k < 2; k++) {
-                SpriteParticle *p = spawn.out_p[k];
+                SpriteParticle *p = SpriteSegment(spawn.segments[k]);
 
-                for (i = 0; i < (s32)spawn.out_n[k]; i++, p++) {
+                for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
                     float r, size;
                     /* DEBT(REG): retail keeps the random word in v1 and tests it from v0. */
                     register u32 rnd __asm__("$3");
@@ -253,8 +253,8 @@ draw:
         st->live = 0;
 
         for (k = 0; k < 2; k++) {
-            SpriteParticle *p = st->ring.p[k];
-            for (i = 0; i < (s32)st->ring.n[k]; i++, p++) {
+            SpriteParticle *p = SpriteSegment(st->ring.segments[k]);
+            for (i = 0; i < (s32)st->ring.lengths[k]; i++, p++) {
                 if (p->active) {
                     float scale;
                     u32 rot;

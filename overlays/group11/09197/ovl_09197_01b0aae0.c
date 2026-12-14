@@ -1,24 +1,5 @@
-#include "sprite_ring.h"
+#include "anchor_emitter.h"
 #include "vu0.h"
-
-typedef struct {
-    P6Node node;
-    u8 pad1C[4];
-    float position[4];
-    u8 pad30[0x70];
-    float basis[12];
-    float translation[4];
-} SpriteAnchor;
-
-typedef struct {
-    SpriteRing ring;
-    u8 pad38[8];
-    float direction[4];
-    SpriteAnchor *origin, *transform;
-    ShapeAnimation *anims[2];
-    float age;
-    int live;
-} State;
 
 extern void *D_01B00048;
 extern float D_01B009F0[16];
@@ -27,8 +8,8 @@ extern float eff_sin_t[4096];
 
 extern u32 func_001ACEA0(void);
 extern float func_001ACED8(void);
-extern void func_01B0A928(SpriteSpawnBatch *arg);
-extern void func_01B0B1A0(State **arg);
+extern void func_01B0A928(P6Reservation *arg);
+extern void func_01B0B1A0(AnchorEmitter **arg);
 extern void func_002DCE08(void *dst, void *m, void *v);
 extern void func_002DCE38(void *dst, void *a, void *b);
 extern void func_002DD038(void *dst, void *a, void *b);
@@ -38,15 +19,15 @@ void func_01B0AAE0(P6Iter *arg)
 {
     float mat[4][4];
     float mtx[4][4];
-    SpriteSpawnBatch spawn;
+    P6Reservation spawn;
     SpriteDraw spr;
     P6Iter a1;
     P6Iter a2;
     float dir[4];
     float sc[4];
-    State *kill_arg;
+    AnchorEmitter *kill_arg;
     P6Node *node;
-    State *st;
+    AnchorEmitter *st;
     s32 k;
     s32 i;
 
@@ -71,7 +52,7 @@ void func_01B0AAE0(P6Iter *arg)
         return;
     }
 
-    st = (State *)arg->cur;
+    st = (AnchorEmitter *)arg->cur;
     a1.cur = &st->origin->node;
     a1.mark = arg->mark;
     a1.cur->vt->fn[7](&a1);
@@ -81,7 +62,7 @@ void func_01B0AAE0(P6Iter *arg)
     a2.cur->vt->fn[7](&a2);
 
     if (st->age < 0.4f) {
-        spawn.n = ((s32)func_001ACEA0() >> 2 & 3) + 2;
+        spawn.count = ((s32)func_001ACEA0() >> 2 & 3) + 2;
         spawn.ring = &st->ring;
         func_01B0A928(&spawn);
 
@@ -89,8 +70,8 @@ void func_01B0AAE0(P6Iter *arg)
         func_002DD038(dir, dir, st->transform->translation);
 
         for (k = 0; k < 2; k++) {
-            SpriteParticle *p = spawn.out_p[k];
-            for (i = 0; i < (s32)spawn.out_n[k]; i++, p++) {
+            SpriteParticle *p = SpriteSegment(spawn.segments[k]);
+            for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
                 float r;
                 u32 rnd;
                 p->anim.frame = 0;
@@ -143,8 +124,8 @@ void func_01B0AAE0(P6Iter *arg)
     }
 
     for (k = 0; k < 2; k++) {
-        SpriteParticle *p = st->ring.p[k];
-        for (i = 0; i < (s32)st->ring.n[k]; i++, p++) {
+        SpriteParticle *p = SpriteSegment(st->ring.segments[k]);
+        for (i = 0; i < (s32)st->ring.lengths[k]; i++, p++) {
             if (p->c.rgba.a != 0) {
                 float scale;
                 u32 rot;
