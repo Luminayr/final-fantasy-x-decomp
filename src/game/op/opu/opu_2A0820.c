@@ -599,94 +599,92 @@ void func_002A1778(u8 *sub, u8 *params)
 }
 
 extern u8 owu_chr_drawoff_back[];
-void func_002B3EA8(void *, u16, u16, s32);
-struct ObjH4;
-void func_002B3ED0(struct ObjH4 *o, int q, u16 r);
 
 u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
 {
-    u8 *sub = (u8 *)th->sub;
-    u8 *a = (u8 *)op_oef2_a_get((struct Oef2Hdr *)(*(int *)((u8 *)th + (sub[0x1E] << 2) + 0x360)), 4, pc[1]);
+    ScriptSub *sub = th->sub;
+    ShapeAnimation *a = op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 4, pc[1]);
     int i;
     int cnt;
     int extra;
     int base_sz;
 
     opus_draw_on(&th->pool.slots, th->slotIndex);
-    *(s16 *)(sub + 0xC0) = 0x80;
-    *(s16 *)(sub + 0xC2) = 0x48;
-    *(s32 *)(sub + 0xC4) = 0;
-    *(s16 *)(sub + 0xE8) = 0;
+    sub->data.draw.flags = 0x80;
+    sub->data.draw.mode.drawId = 0x48;
+    sub->data.draw.params.word = 0;
+    sub->data.draw.playback.yodare.count = 0;
 
     {
-        s16 *p = (s16 *)(a + 0x10);
-        s16 *p0 = p;
+        ShapeFrame *p = a->frames;
+        ShapeFrame *p0 = p;
         int sum = 0;
-        register int tmp __asm__("$3");
-        register int n __asm__("$5");
-        register int mask __asm__("$4");
+        register int rounded __asm__("$3"); /* DEBT(REG): Stage the signed division bias in v1 before shifting into a1. */
+        register int n __asm__("$5"); /* DEBT(REG): Carry the tick count into the allocation size in a1. */
+        int mask;
         int sz;
 
-        for (i = 0; i < *(s16 *)(a + 6); i++) {
-            sum += p[1];
-            p += 4;
+        for (i = 0; i < a->packetCount; i++) {
+            sum += p->duration;
+            p++;
         }
+        /* Signed 8.8 durations truncate toward zero. */
         {
-            int m1 = -1;
-            tmp = sum + 255;
-            if (m1 < sum) {
-                tmp = sum;
+            int minusOne = -1;
+            rounded = sum + 255;
+            if (minusOne < sum) {
+                rounded = sum;
             }
         }
         mask = 0x7FFFFFF0;
-        n = tmp >> 8;
-        *(s16 *)(sub + 0xE8) = n;
-        sz = (n * 4 + 0xF) & mask;
+        n = rounded >> 8;
+        sub->data.draw.playback.yodare.count = n;
+        sz = (n * (int)sizeof(u32) + 0xF) & mask;
         cnt = (s16)pc[2];
-        extra = cnt << 4;
-        base_sz = extra + 0x10;
-        if ((*(u16 *)((u8 *)th + 0x21A) & 0x1000) == 0) {
+        extra = cnt * (int)sizeof(OpFifoPoint);
+        base_sz = extra + sizeof(OpPointFifo);
+        if ((th->flags & 0x1000) == 0) {
             extra = 0;
         }
-        *(void **)(sub + 0xBC) = op_malloc(*(void **)((u8 *)th + 0x3A8), base_sz + sz + extra);
-        func_002B3EA8(*(void **)(sub + 0xBC), 0, 0x8001, cnt);
+        sub->pBC = op_malloc(th->pool.heap, base_sz + sz + extra);
+        func_002B3EA8(sub->pBC, 0, 0x8001, cnt);
         {
-            register u8 *base __asm__("$2") = *(u8 **)(sub + 0xBC);
-            register u8 **dst __asm__("$8");
+            register u8 *base __asm__("$2") = sub->pBC; /* DEBT(REG): Add both ring sizes in v0 before setting the packet cursor. */
+            register u32 *dst __asm__("$8"); /* DEBT(REG): Advance the packet table cursor in t0 across frame repeats. */
             p = p0;
             i = 0;
-            dst = (u8 **)((base + base_sz) + extra);
-            ((union { u8 **p; s16 h; } *)(sub + 0xE0))->p = dst;
-            for (; i < *(s16 *)(a + 6); i++) {
-                u8 *ent = a + p[0];
+            dst = (u32 *)((base + base_sz) + extra);
+            sub->data.draw.playback.yodare.packets = dst;
+            for (; i < a->packetCount; i++) {
+                u32 ent = (u32)a + p->offset;
                 int j;
-                for (j = 0; j < p[1]; j += 0x100) {
+                for (j = 0; j < p->duration; j += 0x100) {
                     *dst++ = ent;
                 }
-                p += 4;
+                p++;
             }
         }
     }
 
-    switch (*(u16 *)((u8 *)th + 0x21A) & 0xF000) {
+    switch (th->flags & 0xF000) {
     case 0x0000:
-        sub[0xBB] = 10;
+        sub->bBB = 10;
         pc += 3;
         break;
     case 0x1000: {
-        register u8 *base __asm__("$3");
-        register u_long128 *q __asm__("$8");
-        sub[0xBB] = 17;
-        func_002B3ED0(*(void **)(sub + 0xBC), (int)(sub + 0x90), 0);
-        base = *(u8 **)(sub + 0xBC);
+        register u8 *base __asm__("$3"); /* DEBT(REG): Use v1 for the ring base while v0 carries the position. */
+        register u_long128 *q __asm__("$8"); /* DEBT(REG): Keep the second point cursor in t0 while copying the initial position. */
+        sub->bBB = 17;
+        func_002B3ED0(sub->pBC, (const u_long128 *)sub->pos, 0);
+        base = sub->pBC;
         q = (u_long128 *)(base + base_sz);
         for (i = 0; i < cnt; i++) {
-            *q++ = *(u_long128 *)(sub + 0x90);
+            *q++ = *(u_long128 *)sub->pos;
         }
-        *(u16 *)(sub + 0xA8) = pc[3];
-        *(u16 *)(sub + 0xAA) = pc[4];
-        if (owu_chr_drawoff_back[sub[0x18]] & sub[0xB3]) {
-            *(u16 *)(sub + 0xB0) |= 1;
+        sub->a8.operands[0] = pc[3];
+        sub->a8.operands[1] = pc[4];
+        if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
+            sub->hB0 |= 1;
         }
         pc += 5;
         break;

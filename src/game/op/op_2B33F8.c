@@ -1,6 +1,5 @@
 /* tu_328 0x2b33f8-0x2b4630: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: EE kernel thread/semaphore wrappers (SDK) (see w10.h). */
-#define func_002B3EA8 _hdr_func_002B3EA8
 #define func_002B3938 _hdr_func_002B3938
 #define func_002B39C0 _hdr_func_002B39C0
 #define func_002B3A48 _hdr_func_002B3A48
@@ -17,7 +16,6 @@
 #undef func_002B3A48
 #undef func_002B3C88
 #undef func_002B40E8
-#undef func_002B3EA8
 
 extern u32 D_00551BD0;
 extern char D_00575B50[];
@@ -523,35 +521,23 @@ INCLUDE_HASM("game/op/op_2B33F8", func_002B3E38);
 
 
 /* DEBT(CAST) */
-void func_002B3EA8(void *arg0, u16 arg1, u16 arg2, s32 arg3) {
-    s32 ffff;
-    MMI_SQ_ZERO(0, arg0);
-    __asm__("ori %0, $0, 0xffff" : "=r"(ffff));
-    (*(s16 *)((u8 *)(arg0) + (0))) = arg1;
-    (*(s16 *)((u8 *)(arg0) + (2))) = arg2;
-    (*(s16 *)((u8 *)(arg0) + (4))) = arg3;
-    (*(s16 *)((u8 *)(arg0) + (6))) = ffff;
+void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity)
+{
+    MMI_SQ_ZERO(0, fifo);
+    fifo->type = type;
+    fifo->flags = flags;
+    fifo->capacity = capacity;
+    fifo->head = 0xFFFF;
 }
 
-void func_002B3ED0(ObjH4 *o, int q, u16 r)
+void func_002B3ED0(OpPointFifo *fifo, const u_long128 *point, u16 parameter)
 {
     int i;
 
-    for (i = 0; i < o->n; i++) {
-        op_mfifo_set(o, (const u_long128 *)q, 0, r);
+    for (i = 0; i < fifo->capacity; i++) {
+        op_mfifo_set(fifo, point, 0, parameter);
     }
 }
-
-typedef struct {
-    u16 type, flags, capacity, head, count, parameter;
-    u32 reserved;
-    u_long128 points[0];
-} OpPointFifo;
-
-typedef struct {
-    float xyz[3];
-    u32 distance;
-} OpFifoPoint;
 
 void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter)
 {
@@ -569,7 +555,7 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
         register unsigned slot __asm__("$4"); /* DEBT(REG): slot in $4 holds the slot index selecting a point in the circular buffer. */
         slot = head % cap;
         data = *point;
-        slot *= 16;
+        slot *= sizeof(OpFifoPoint);
         offset = slot;
         output = (u_long128 *)(points + offset);
         newCount = (u16)(fifo->count + 1);
@@ -602,7 +588,7 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
                 __asm__("" : "+r"(cap) : "r"(off)); /* DEBT(ORDER): Keep cap, off live here before the update of slot. */
                 __asm__("" : "+r"(off)); /* DEBT(ORDER): Keep off live here before the update of slot. */
                 slot = off % cap;
-                slot *= 16;
+                slot *= sizeof(OpFifoPoint);
                 __asm__("" : "+r"(slot)); /* DEBT(ORDER): Keep slot live here before the update of off. */
                 off = (u16)slot;
             }
@@ -630,10 +616,10 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
             remaining = 1;
             more = remaining < length;
             __asm__("" : "+r"(slot)); /* DEBT(ORDER): Keep slot live here before the update of offset. */
-            offset = slot * 16;
+            offset = slot * sizeof(OpFifoPoint);
             latest = (OpFifoPoint *)(points + offset);
-            __asm__("" : "+r"(latest)); /* DEBT(ORDER): Keep latest live here before the store to latest->distance. */
-            latest->distance = 0;
+            __asm__("" : "+r"(latest)); /* DEBT(ORDER): Keep latest live here before the store to latest->point.distance.bits. */
+            latest->point.distance.bits = 0;
             if (more) {
                 remaining = length - 1;
                 do {
@@ -646,9 +632,9 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
                     register OpFifoPoint *previous __asm__("$3"); /* DEBT(REG): previous in $3 holds the point address used to advance or compare adjacent ring entries. */
                     u32 distance;
                     __asm__("" : "+r"(currentSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
-                    currentOffset = currentSlot * 16;
+                    currentOffset = currentSlot * sizeof(OpFifoPoint);
                     __asm__("" : "+r"(previousSlot)); /* DEBT(ORDER): Keep previousSlot live here before the update of previousOffset. */
-                    previousOffset = previousSlot * 16;
+                    previousOffset = previousSlot * sizeof(OpFifoPoint);
                     MIPS_ADD(current, points, currentOffset);
                     MIPS_ADD(previous, points, previousOffset);
                     VU0_LQC2(31, 0, current);
@@ -661,7 +647,7 @@ void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parame
                     VU0_OP("vwaitq");
                     VU0_OP("vaddq.x $vf28, $vf28, Q");
                     VU0_QMFC2_NI(distance, 28);
-                    previous->distance = distance;
+                    previous->point.distance.bits = distance;
                     index = previousIndex;
                 } while (--remaining);
             }

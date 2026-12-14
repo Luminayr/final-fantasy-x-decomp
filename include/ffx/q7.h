@@ -193,10 +193,27 @@ typedef struct EvSlots { /* DEBT(NAME) */
 } EvSlots;
 extern EvSlots D_00764740;
 
-typedef struct ObjH4 { /* DEBT(NAME): only the u16 count at +4 is known */
-    u8 pad00[4];
-    u16 n;
-} ObjH4;
+/* Each trail contains a ring, optional ground-clamped points and a packet table.
+ * The VU writes cumulative distance from the newest point as raw float bits. */
+typedef union {
+    u_long128 quad;
+    struct {
+        float x, y, z;
+        union {
+            float value;
+            u32 bits;
+        } distance;
+    } point;
+} OpFifoPoint;
+
+typedef struct {
+    u16 type, flags, capacity, head, count, parameter;
+    u32 reserved;
+    OpFifoPoint points[0];
+} OpPointFifo;
+
+void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity);
+void func_002B3ED0(OpPointFifo *fifo, const u_long128 *point, u16 parameter);
 
 /* String tables selected by func_002DE320 / func_002DE410. */
 extern char *D_00566348[8];

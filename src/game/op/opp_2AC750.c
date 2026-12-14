@@ -273,27 +273,8 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
 }
 
 
-typedef union {
-    u_long128 quad;
-    struct {
-        float x, y, z;
-        float distance;
-    } point;
-} OppTrailPoint;
-
 /* Keep byte offsets separate where the index calculation is interleaved with VU setup. */
-#define TRAIL_POINT_AT(base, offset) ((OppTrailPoint *)((u8 *)(base) + (offset)))
-
-/* The ring is followed by a second set of count points for the ground-clamped trail. */
-typedef struct {
-    u8 pad00[4];
-    u16 count;
-    u16 startIndex;
-    u16 limit;
-    u16 otherIndex;
-    u8 pad0C[4];
-    OppTrailPoint points[0];
-} OppTrailWork;
+#define TRAIL_POINT_AT(base, offset) ((OpFifoPoint *)((u8 *)(base) + (offset)))
 
 typedef struct {
     float scale;
@@ -373,7 +354,7 @@ typedef struct {
 typedef struct {
     u8 *b;
     u8 *dst;
-    OppTrailPoint *base;
+    OpFifoPoint *base;
     void *l;
     s32 i;
     s32 j;
@@ -401,7 +382,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     AcdSpill sp;
     register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread in s1 across matrix and draw calls. */
     ScriptSub *sub;
-    OppTrailWork *res;
+    OpPointFifo *res;
     register OppTrailDrawState *w __asm__("$19"); /* DEBT(REG): Keep the scale and color state in s3 throughout the loop. */
     register s32 n0 __asm__("$16"); /* DEBT(REG): Keep the initial sample count in s0 before matrix setup. */
     register u8 *m100 __asm__("$16"); /* DEBT(REG): Reuse s0 for the segment matrix. */
@@ -434,7 +415,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     {
         u32 k;
         register u8 *bb __asm__("$4"); /* DEBT(REG): Reload the pool before accessing its slots or packet cursor. */
-        register OppTrailPoint *bs __asm__("$5"); /* DEBT(REG): Pass the ring base through a1 before spilling it. */
+        register OpFifoPoint *bs __asm__("$5"); /* DEBT(REG): Pass the ring base through a1 before spilling it. */
         ScriptSub *o;
         u32 h;
         k = 0x70000000;
@@ -446,9 +427,9 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         o = ((OpusPool *)bb)->slots.subs;
         sp.base = bs;
         sp.k = k;
-        h = res->otherIndex;
+        h = res->parameter;
         ACD_SEQ();
-        cnt = res->limit;
+        cnt = res->count;
         ACD_SEQ();
         other = o + h;
     }
@@ -477,16 +458,16 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
         register float f2 __asm__("$f2"); /* DEBT(REG): Retain the scalar input in f2 during conversion and comparison. */
         register u32 r __asm__("$4"); /* DEBT(REG): Hold the remainder until the point offset is formed. */
-        register OppTrailPoint *bp __asm__("$4"); /* DEBT(REG): Reuse a0 for the ring base after the division. */
-        register OppTrailPoint *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
+        register OpFifoPoint *bp __asm__("$4"); /* DEBT(REG): Reuse a0 for the ring base after the division. */
+        register OpFifoPoint *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
         float f1;
         float fa;
         register float f0 __asm__("$f0"); /* DEBT(REG): Keep the starting scale in f0 for interpolation. */
         u32 e4;
 
-        x = res->startIndex;
+        x = res->head;
         w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
-        dv = res->count;
+        dv = res->capacity;
         x -= cnt;
         s = sub->v30[1];
         x += 1;
@@ -501,7 +482,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         __asm__("lw %0, %1" : "=r"(bp) : "m"(sp.base)); /* DEBT(FAKE): reload of the spilled base pointer */
         p = TRAIL_POINT_AT(bp, x);
         __asm__("" : "+r"(p)); /* DEBT(ORDER): Compute the point address before loading its distance. */
-        f2 = p->point.distance;
+        f2 = p->point.distance.value;
         if (zero < dt) {
             if (f2 < t) {
                 dt = f2 / f3;
@@ -554,21 +535,21 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         ((ShapeDrawParams *)th)->field18 = 0;
         *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
         *(u32 *)((u8 *)th + offsetof(ShapeDrawParams, params[2])) = c4;
-        idx = res->startIndex;
+        idx = res->head;
         bb = ACD_V(u8 *, sp.b);
         pkt = ((OpusPool *)bb)->packetCursor;
     }
     if (n0 > 0) {
         u32 d;
         register u32 a0 __asm__("$4"); /* DEBT(REG): Use a0 for the masked ring index. */
-        OppTrailPoint *base;
-        OppTrailPoint *q;
+        OpFifoPoint *base;
+        OpFifoPoint *q;
 
-        d = res->count;
+        d = res->capacity;
         s7 = idx - 1;
         goto top;
     next:
-        d = res->count;
+        d = res->capacity;
         goto top;
     skip:
         s7 = a0 - 1;
@@ -577,11 +558,11 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         a0 = s7 & 0xFFFF;
         {
             u32 r = a0 % d;
-            base = ACD_V(OppTrailPoint *, sp.base);
+            base = ACD_V(OpFifoPoint *, sp.base);
             q = &base[r];
         }
         {
-            register float fq __asm__("$f2") = q->point.distance; /* DEBT(REG): Use f2 for the point distance in the VU interpolation block. */
+            register float fq __asm__("$f2") = q->point.distance.value; /* DEBT(REG): Use f2 for the point distance in the VU interpolation block. */
             if (!(t <= fq)) {
                 goto other_path;
             }
@@ -589,9 +570,9 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         {
             register u32 r __asm__("$2") = idx % d; /* DEBT(REG): Hold the remainder until the point offset is formed. */
             u32 kk = ACD_V(u32, sp.k);
-            register OppTrailPoint *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
+            register OpFifoPoint *p __asm__("$3"); /* DEBT(REG): Form the point address in v1 before loading its distance. */
             long z;
-            r *= sizeof(OppTrailPoint);
+            r *= sizeof(OpFifoPoint);
             p = TRAIL_POINT_AT(base, r);
             VU0_LQC2_IN3(31, 0, p, q, kk);
             VU0_LQC2(30, 0, q);
@@ -705,7 +686,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             register u32 lim __asm__("$2"); /* DEBT(REG): Reuse v0 for the scan limit. */
             idx = a0;
             j1 = j + 1;
-            lim = res->limit;
+            lim = res->count;
             ACD_SEQ();
             j1 &= 0xFFFF;
             sp.j = j1;
@@ -761,9 +742,9 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     YodSpill sp;
     register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread base in s1 across calls. */
     ScriptSub *sub;
-    OppTrailWork *res;
-    OppTrailPoint *s3;
-    OppTrailPoint *base;
+    OpPointFifo *res;
+    OpFifoPoint *s3;
+    OpFifoPoint *base;
     u8 *m100;
     register OppTrailDrawState *w __asm__("$18"); /* DEBT(REG): Keep the per-segment draw state in s2 across matrix calls. */
     register s32 n0 __asm__("$20"); /* DEBT(REG): Keep the initial segment count in s4. */
@@ -815,7 +796,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         lim = g + pr;
     }
     {
-        u32 c = res->count;
+        u32 c = res->capacity;
         register u8 *m40 __asm__("$3"); /* DEBT(REG): Store the scratch matrix address from v1. */
         register u8 *a0 __asm__("$4"); /* DEBT(REG): Set a0 before computing the scale argument. */
         register ScriptSub *o __asm__("$6"); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
@@ -838,7 +819,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         __asm__ volatile("" : "+r"(s3)); /* DEBT(ORDER): Set the end pointer before dividing the distance. */
         f0 /= f1;
         f12 = 0.00390625f;
-        idx = res->startIndex;
+        idx = res->head;
         YOD_SEQ();
         o40 = (u8 *)o->v40;
         YOD_SEQ();
@@ -850,14 +831,14 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     *(u32 *)&th->m40[1][0] = 0;
     YOD_SEQ();
-    a2 = res->count;
+    a2 = res->capacity;
     {
         register u32 r __asm__("$2"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
         register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
-        register OppTrailPoint *pp __asm__("$3"); /* DEBT(REG): Use v1 for the aligned point address. */
+        register OpFifoPoint *pp __asm__("$3"); /* DEBT(REG): Use v1 for the aligned point address. */
         r = idx % a2;
         __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
-        ro = r * sizeof(OppTrailPoint);
+        ro = r * sizeof(OpFifoPoint);
         pp = TRAIL_POINT_AT(base, ro);
         __asm__("" : "+r"(pp)); /* DEBT(ORDER): Complete the point address before loading the quadword. */
         s3->quad = pp->quad;
@@ -865,13 +846,13 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     YOD_MEM();
     {
         float y = s3->point.y;
-        s3->point.distance = t;
+        s3->point.distance.value = t;
         if (lim <= y) {
             s3->point.y = lim;
             YOD_SEQ();
             *(u32 *)&th->m40[1][0] += 1;
             YOD_SEQ();
-            a2 = res->count;
+            a2 = res->capacity;
         }
     }
     YOD_MEM();
@@ -882,7 +863,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         {
             ScriptSub *o = YOD_V(ScriptSub *, sp.other);
             pB0 = (u8 *)&sub->hB0;
-            a1 = res->count;
+            a1 = res->capacity;
             f3 = o->v30[0];
         }
         do {
@@ -927,7 +908,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     } else {
         register ScriptSub *o __asm__("$3") = YOD_V(ScriptSub *, sp.other); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
         pB0 = (u8 *)&sub->hB0;
-        a1 = res->count;
+        a1 = res->capacity;
         f3 = o->v30[0];
     }
     {
@@ -982,7 +963,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             zero = 0.0f;
             __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
             f0 /= f3;
-            lim2 = s3->point.distance;
+            lim2 = s3->point.distance.value;
             dt = f0 * k;
             tt = dt * f3;
             if (zero < dt) {
@@ -1036,7 +1017,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         __asm__ volatile("" : "+r"(m80)); /* DEBT(ORDER): Set the matrix address before the next draw setup. */
         *(u8 **)&((ShapeDrawParams *)th)->matrix = m80;
         YOD_SEQ();
-        c4 = res->count;
+        c4 = res->capacity;
         th->result.words[2] = 0;
         a2 = c4 & 0xFFFF;
         th->result.words[3] = 0;
@@ -1050,7 +1031,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     if (n0 > 0) {
         u32 a0;
-        register OppTrailPoint *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
+        register OpFifoPoint *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
 
         {
             register s32 s7i __asm__("$3") = idx - 1; /* DEBT(REG): Compute the previous index in v1 before spilling it. */
@@ -1063,7 +1044,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         } while (0);
         for (;;) {
         next:
-            a2 = res->count;
+            a2 = res->capacity;
             goto top;
         skip:
             a0 -= 1;
@@ -1074,10 +1055,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register u32 r __asm__("$2"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
                 a0 = sv & 0xFFFF;
                 r = a0 % a2;
-                r *= sizeof(OppTrailPoint);
+                r *= sizeof(OpFifoPoint);
                 q = TRAIL_POINT_AT(s3, r);
             }
-            lim = q->point.distance;
+            lim = q->point.distance.value;
             if (!(t <= lim)) {
                 goto other_path;
             }
@@ -1085,12 +1066,12 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 u32 kk;
                 register u32 r __asm__("$3"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
                 register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
-                register OppTrailPoint *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
+                register OpFifoPoint *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
                 long z;
                 kk = 0x70003F00;
                 r = idx % a2;
                 __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
-                ro = r * sizeof(OppTrailPoint);
+                ro = r * sizeof(OpFifoPoint);
                 p = TRAIL_POINT_AT(s3, ro);
                 VU0_LQC2_IN3(31, 0, p, q, kk);
                 VU0_LQC2(30, 0, q);
@@ -1203,7 +1184,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register u32 lm __asm__("$2"); /* DEBT(REG): Reuse v0 for the scan limit. */
                 idx = a0;
                 j1 = j + 1;
-                lm = res->limit;
+                lm = res->count;
                 YOD_SEQ();
                 j1 &= 0xFFFF;
                 sp.j = j1;
