@@ -33,19 +33,19 @@ int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC) {
 
     if (MsBtlChrNumCheck(id)) {
         int sub = MsGetChrCommand(id)->f2;
-        Obj436 *o = (Obj436 *)MsGetChr(b);
+        BtlChr *o = MsGetChr(b);
         int i;
         for (i = 0; i < 2; i++) {
-            struct Obj436Slot *s = &o->slot[i];
+            BtlDamageSlot *s = &o->damage[i];
             int k;
-            if (s->v != id || s->sub != sub) {
+            if (s->id != id || s->sub != sub) {
                 continue;
             }
             n += s->count - s->first;
             for (k = s->first; k < s->count; k++) {
-                x += s->ent[k].w20;
-                y += s->ent[k].w24;
-                z += s->ent[k].w28;
+                x += s->ent[k].value[0];
+                y += s->ent[k].value[1];
+                z += s->ent[k].value[2];
             }
         }
     }
@@ -65,20 +65,20 @@ int MsMergeDamage(int a, int b) {
     u8 id = a;
     int n = 0;
     int sub;
-    Obj436 *o;
-    struct Obj436Slot *s;
-    Obj436Ent acc;
-    Obj436Ent *e;
+    BtlChr *o;
+    BtlDamageSlot *s;
+    BtlDamageEntry acc;
+    BtlDamageEntry *e;
     int i;
     int k;
     int f;
 
     if (MsBtlChrNumCheck(id)) {
         sub = MsGetChrCommand(id)->f2;
-        o = (Obj436 *)MsGetChr(b); /* DEBT(CAST): the slot area of the BtlChr record */
+        o = MsGetChr(b);
         for (i = 0; i < 2; i++) {
-            s = &o->slot[i];
-            if (s->v != id || s->sub != sub) {
+            s = &o->damage[i];
+            if (s->id != id || s->sub != sub) {
                 continue;
             }
             acc = s->ent[s->count - 1];
@@ -87,9 +87,9 @@ int MsMergeDamage(int a, int b) {
             acc.h18 = 0;
             acc.h1A = 0;
             acc.w1C = 0;
-            acc.w20 = 0;
-            acc.w24 = 0;
-            acc.w28 = 0;
+            acc.value[0] = 0;
+            acc.value[1] = 0;
+            acc.value[2] = 0;
             f = 1;
             for (k = s->first; k < s->count; k++) {
                 e = &s->ent[k];
@@ -97,10 +97,10 @@ int MsMergeDamage(int a, int b) {
                 acc.b4 |= e->b4;
                 acc.w1C += e->w1C;
                 acc.h18 |= e->h18;
-                acc.w20 += e->w20;
+                acc.value[0] += e->value[0];
                 acc.h1A |= e->h1A;
-                acc.w24 += e->w24;
-                acc.w28 += e->w28;
+                acc.value[1] += e->value[1];
+                acc.value[2] += e->value[2];
                 n++;
                 if (e->b1 == 0 && f == 1) {
                     f = 0;
@@ -126,19 +126,19 @@ int func_001BB7F8(int a, int b, int *outA, int *outB, int *outC) {
 
     if (MsBtlChrNumCheck(id)) {
         int sub = MsGetChrCommand(id)->f2;
-        Obj436 *o = (Obj436 *)MsGetChr(b);
+        BtlChr *o = MsGetChr(b);
         int i;
         for (i = 0; i < 2; i++) {
-            struct Obj436Slot *s = &o->slot[i];
+            BtlDamageSlot *s = &o->damage[i];
             int k;
-            if (s->v != id || s->sub != sub) {
+            if (s->id != id || s->sub != sub) {
                 continue;
             }
             k = s->first;
             n += s->count - k;
-            x += s->ent[k].w20;
-            y += s->ent[k].w24;
-            z += s->ent[k].w28;
+            x += s->ent[k].value[0];
+            y += s->ent[k].value[1];
+            z += s->ent[k].value[2];
         }
     }
     if (outA) {
@@ -167,23 +167,22 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
     if (MsBtlChrNumCheck(id)) {
         int sub = MsGetChrCommand(id)->f2;
         BtlChr *chr = MsGetChr(b);
-        Obj436 *o = (Obj436 *)chr;
-        int hp = *(s32 *)((u8 *)chr + 0x290);
-        u16 st1 = *(u16 *)((u8 *)chr + 0x2C6);
-        u16 st2 = *(u16 *)((u8 *)chr + 0x2D6);
+        int hp = chr->f290;
+        u16 st1 = chr->f2C6;
+        u16 st2 = chr->f2D6;
         int i;
 
         for (i = 0; i < 2; i++) {
-            struct Obj436Slot *s = &o->slot[i];
-            if (s->v == id && s->sub == sub) {
+            BtlDamageSlot *s = &chr->damage[i];
+            if (s->id == id && s->sub == sub) {
                 int k;
                 for (k = s->first; k < s->count; k++) {
-                    u8 *e = (u8 *)&s->ent[k];
-                    u16 n1 = *(u16 *)(e + 0x14);
-                    u16 n2 = *(u16 *)(e + 0x16);
+                    BtlDamageEntry *e = &s->ent[k];
+                    u16 n1 = e->h14;
+                    u16 n2 = e->h16;
                     int j;
 
-                    dmg += *(s32 *)(e + 0x20);
+                    dmg += e->value[0];
                     for (j = 0; j < 16; j++) {
                         if (((st1 >> j) & 1) != ((n1 >> j) & 1)) {
                             if ((n1 >> j) & 1) {
@@ -202,7 +201,7 @@ int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32
                     }
                     for (j = 0; j < 13; j++) {
                         u8 *p = (u8 *)chr + 0x2C8;
-                        u8 *q = e + 7;
+                        u8 *q = e->b7;
                         if (p[j] != q[j]) {
                             if (q[j] != 0) {
                                 v17 |= 1 << j;
@@ -250,14 +249,14 @@ int MsGetDamageResult(int a, int b, int *outA, int *outB, int *outC) {
     int sub;
     int i;
     int k;
-    struct Obj436Slot *s;
-    Obj436Ent *e;
+    BtlDamageSlot *s;
+    BtlDamageEntry *e;
 
     if (MsBtlChrNumCheck(id)) {
         sub = MsGetChrCommand(id)->f2;
-        s = ((Obj436 *)MsGetChr(b))->slot; /* DEBT(CAST): the slot area of the BtlChr record */
+        s = MsGetChr(b)->damage;
         for (i = 0; i < 2; i++, s++) {
-            if (s->v != id || s->sub != sub) {
+            if (s->id != id || s->sub != sub) {
                 continue;
             }
             k = s->first;
@@ -288,11 +287,11 @@ int MsGetDamageLimit(int arg, int other) {
     int r = 0;
     if (MsBtlChrNumCheck(id) != 0) {
         u8 k = MsGetChrCommand(id)->f2;
-        BtlChrRecs *c = (BtlChrRecs *)MsGetChr(other); /* DEBT(CAST): see BtlChrRecs */
+        BtlChr *c = MsGetChr(other);
         int i;
         for (i = 0; i < 2; i++) {
-            BtlRec434 *e = &c->rec[i];
-            if (e->b2 == id && e->b3 == k) {
+            BtlDamageSlot *e = &c->damage[i];
+            if (e->id == id && e->sub == k) {
                 r = e->b15;
                 break;
             }
