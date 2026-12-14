@@ -1,9 +1,6 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x40];
-} OvlFade;
 
 typedef struct {
     float x, y, z, w;
@@ -31,7 +28,7 @@ extern Cfg808 D_01B00808;
 extern void D_01B00BD8(P8Task *);
 extern s32 D_01B04AA0;
 extern u8 D_01B04AA8[];
-extern OvlFade D_01B04AD0[];
+extern P8Fade D_01B04AD0[];
 extern u8 *D_01B04B50;
 extern s32 D_01B04B54;
 extern P8PppMgr D_01B04B58;
@@ -61,7 +58,7 @@ extern void func_01B03B98(P8Task *);
 extern void func_01B03C58(void *, void *, void *, int);
 extern int func_01B03D30(void *, void *, float, int, int, int, void *);
 extern int func_01B03E10(void *, void *);
-extern void func_01B04860(void *, float, float, int, int);
+extern void func_01B04860(P8Fade *, float, float, int, int);
 
 extern void func_01B00F68(P8Task *);
 void ovl_09520_0ed8(P8Task *a0);

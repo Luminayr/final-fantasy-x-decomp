@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;                /* 0x54 */
-} SubA340_P28;
+#include "effect_character.h"
 
 typedef struct {
     u8 pad00[0x520];
@@ -16,7 +11,7 @@ typedef struct {
     s32 w1C;                /* 0x01C */
     s32 timer;              /* 0x020 */
     u32 pad24;
-    SubA340_P28 *p28;       /* 0x028 */
+    P5Chr *p28;       /* 0x028 */
     SubA340_P2C *p2C;       /* 0x02C */
     u8 pad30[0x660];
     u8 sub690[0x30];        /* 0x690 */
@@ -108,39 +103,49 @@ retry:
         if (m0[1] != 0) {
             u8 *m0_0 = (u8 *)m0[0];
             u8 *sub6f0;
+            /* DEBT(REG): Keep s0b08 in $17 to match the original register allocation. */
             register u8 *s0b08 __asm__("$17");
             void **p1;
+            /* DEBT(REG): Keep s2 in $18 to match the original register allocation. */
             register u8 *s2 __asm__("$18");
             u8 *sub720;
             u8 *sub8d0;
             sub6f0 = o->sub6F0;
+            /* DEBT(ORDER): Keep sub6f0 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(sub6f0));
             s0b08 = (u8 *)0x01B00000;
+            /* DEBT(ORDER): Keep s0b08 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(s0b08));
             p1 = m1;
+            /* DEBT(ORDER): Keep p1 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(p1));
             s2 = *(u8 **)(m0_0 + 0x30);
             s0b08 += 0xB08;
             m1[0] = sub6f0;
             {
                 void **a0r = p1;
+                /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(a0r));
                 p1[1] = s0b08;
                 func_01B261F0(a0r);
             }
 
             sub720 = o->sub720;
+            /* DEBT(ORDER): Keep sub720 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(sub720));
             sub8d0 = o->sub8D0;
+            /* DEBT(ORDER): Keep sub8d0 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(sub8d0));
             func_00282798(o->v710, s2 + (*(u8 *)(s2 + 0x36) * 0x30 + 0x40));
             {
                 float f1 = 1.0f;
                 void **a0r;
                 a0r = p1;
+                /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(a0r));
                 *(void * volatile *)&m1[0] = sub720;
                 *(volatile float *)&o->v710[3] = f1;
+                /* DEBT(ORDER): Keep o->v710[3] live through the access to o->v710[3]. */
                 __asm__ volatile("" : : "m"(o->v710[3]));
                 p1[1] = s0b08;
                 func_01B261F0(a0r);
@@ -149,10 +154,14 @@ retry:
             func_002DD0B0(o->v740, o->sub6E0);
             {
                 float f74c = o->v740[3];
+                /* DEBT(REG): Keep s8e0 in $3 to match the original register allocation. */
                 register u8 *s8e0 __asm__("$3") = (u8 *)0x01B00000;
+                /* DEBT(REG): Keep f65 in $f1 to match the original register allocation. */
                 register float f65 __asm__("$f1") = 0.65f;
                 void **p2;
+                /* DEBT(REG): Keep s8b0 in $5 to match the original register allocation. */
                 register u8 *s8b0 __asm__("$5");
+                /* DEBT(ORDER): Keep f74c, s8e0 live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+f"(f74c), "+r"(s8e0), "+f"(f65));
                 p2 = m2;
                 m2[0] = sub8d0;
@@ -160,11 +169,15 @@ retry:
                 f74c *= f65;
                 p2[1] = s0b08;
                 p2[2] = s8e0;
+                /* DEBT(ORDER): Keep p2[2] live through the access to p2[2]. */
                 __asm__ volatile("" : : "m"(p2[2]));
                 s8b0 = g_sym_08b0;
+                /* DEBT(ORDER): Keep s8b0 live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(s8b0));
                 {
+                    /* DEBT(REG): Keep a0r in $4 to match the original register allocation. */
                     register void **a0r __asm__("$4") = p2;
+                    /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(a0r));
                     *(volatile float *)&o->v740[3] = f74c;
                     m2[3] = sub6f0;
@@ -177,26 +190,36 @@ retry:
             {
                 void *ptr = g_ptr_2e0d4;
                 u8 *s0b28 = g_sym_0b28;
+                /* DEBT(REG): Keep subb20 in $2 to match the original register allocation. */
                 register u8 *subb20 __asm__("$2");
                 u8 *s2e0a8;
+                /* DEBT(REG): Keep c3 in $6 to match the original register allocation. */
                 register void *c3 __asm__("$6");
+                /* DEBT(REG): Keep a0r in $4 to match the original register allocation. */
                 register void **a0r __asm__("$4");
+                /* DEBT(ORDER): Keep ptr, s0b28 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(ptr), "+r"(s0b28));
                 subb20 = o->subB20;
+                /* DEBT(ORDER): Keep subb20, s0b28 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(subb20) : "r"(s0b28));
                 s2e0a8 = (u8 *)0x01B30000;
                 m1[0] = subb20;
+                /* DEBT(ORDER): Keep s2e0a8 live through the access to m1[0]. */
                 __asm__("" : "+r"(s2e0a8) : "m"(m1[0]));
                 s2e0a8 -= 0x1F58;
                 p1[1] = s0b28;
+                /* DEBT(ORDER): Keep p1[1] live through the access to p1[1]. */
                 __asm__ volatile("" : : "m"(p1[1]));
                 c3 = (void *)3;
+                /* DEBT(ORDER): Keep c3 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(c3));
                 m1[2] = sub8d0;
                 a0r = p1;
+                /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(a0r));
                 m1[3] = ptr;
                 p1[4] = s2e0a8;
+                /* DEBT(ORDER): Keep c3 live through the access to p1[4]. */
                 __asm__("" : "+r"(c3) : "m"(p1[4]));
                 p1[5] = c3;
                 func_01B2BC98(a0r);
@@ -213,7 +236,7 @@ retry:
                     }
                 }
             } else {
-                func_001C69C8(o->p28->w54, g_tbl_06a0[func_001ACEA0() & 1], 1);
+                func_001C69C8(o->p28->id, g_tbl_06a0[func_001ACEA0() & 1], 1);
             }
             o->state = 0x1000;
         }
@@ -222,11 +245,15 @@ retry:
         {
             u32 b08 = o->wB08;
             u32 c08;
+            /* DEBT(REG): Keep cond in $19 to match the original register allocation. */
             register u32 cond __asm__("$19");
+            /* DEBT(ORDER): Keep b08 live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(b08));
             c08 = o->wC08;
+            /* DEBT(ORDER): Keep c08, b08 live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(c08) : "r"(b08));
             cond = b08 & 4;
+            /* DEBT(ORDER): Keep cond live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(cond));
             cond &= c08;
             if (cond) {

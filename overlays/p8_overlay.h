@@ -13,7 +13,6 @@ extern P8Mtx D_006A39B0;
 extern P8Mtx D_006A3A70;
 extern P8Mtx D_006A3AB0;
 extern P8Vec D_006A3BB0;
-extern int D_006A3BC8;
 extern void *D_006A3BCC;
 
 void _pppAllFreePObject(P8PObj *o);

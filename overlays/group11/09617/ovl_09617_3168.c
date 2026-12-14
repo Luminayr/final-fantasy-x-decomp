@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} ChrWork;
+#include "effect_character.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -12,7 +7,7 @@ typedef struct {
     s32 cnt20;
     s32 idx24;
     float f28;
-    ChrWork *chr2C;
+    P5Chr *chr2C;
     u8 f30[0x150];
     u8 f180[0x20];
     float f1A0;
@@ -59,7 +54,7 @@ extern void func_01B0AA58(void *);
 extern void func_01B05808(void *);
 extern s32 func_001D3A70(s32);
 
-void func_01B03168(Ovl09617Work *a0, ChrWork *a1) {
+void func_01B03168(Ovl09617Work *a0, P5Chr *a1) {
     u8 pad00[0x10];
     Args10 a10;
     Args20 a20;
@@ -116,7 +111,7 @@ void func_01B03168(Ovl09617Work *a0, ChrWork *a1) {
     a10.p04 = a0->f30;
     func_01B05808(s0);
 
-    if (func_001D3A70(a1->w54) == 201) {
+    if (func_001D3A70(a1->id) == 201) {
         a0->idx24 = 0;
     } else {
         a0->idx24 = 1;

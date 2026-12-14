@@ -2,6 +2,7 @@
 #define FFX_09088_SCENE_H
 
 #include "common.h"
+#include "ffx/script_slot.h"
 
 struct Chr;
 
@@ -137,7 +138,7 @@ typedef struct SceneParticle {
     float color[4];
     void (*onFrame)(struct SceneParticle *);
     void (*onTick)(struct SceneParticle *);
-    void *drawData;
+    ScriptSlotCallback *slotCallbacks;
     void *partData;
     SoundSequence *sound;
     s32 delay;

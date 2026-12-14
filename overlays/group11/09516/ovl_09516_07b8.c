@@ -1,7 +1,6 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09516 effect initializer (428 B). */
-
-typedef struct { u8 pad00[0x54]; int w54; } OvlObj;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -13,13 +12,13 @@ extern void *g_ovl_ptr_4ef0;
 extern void *g_ovl_ptr_4ef4;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
-extern OvlObj g_ovl_obj;
+extern P8SoundFollower g_ovl_obj;
 
 extern void fn_ovl_35f0(void *, void *, void *, int);
 extern void fn_ovl_36c8(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_0da8(int, void *, int);
 extern float fn_ovl_0c80(int);
-extern void fn_ovl_4a50(void *, void *, void *, int);
+extern void fn_ovl_4a50(P8SoundFollower *, void *, void *, int);
 extern void fn_ovl_1a40(int, int);
 extern void fn_ovl_2790(int, void *, void *);
 extern P8Task *fn_ovl_3368(P8TaskFn);
@@ -31,7 +30,7 @@ int ovl_09516_07b8(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    OvlObj *obj;
+    P8SoundFollower *obj;
 
     g_ovl_ptr_4ef0 = p;
     g_ovl_ptr_4ef4 = p + 0x40000;
@@ -50,7 +49,7 @@ int ovl_09516_07b8(void)
     ctx->trans.v.y -= 0.5f;
     obj = &g_ovl_obj;
     fn_ovl_4a50(obj, g_ovl_res, g_ovl_dat_0360, 1);
-    obj->w54 = -1;
+    obj->target = -1;
     fn_ovl_1a40(-1, 0);
     fn_ovl_2790(-1, g_ovl_dat_4bc8, g_ovl_dat_0378);
     fn_ovl_3530(fn_ovl_3368(fn_ovl_0968));

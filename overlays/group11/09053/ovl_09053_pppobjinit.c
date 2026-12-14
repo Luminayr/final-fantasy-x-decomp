@@ -7,8 +7,8 @@ void func_01B04088(P8PObj *o, int delay, int trigger, P8PObjFn on_frame)
     o->on_frame = on_frame;
     o->flags = 0x8000;
     o->on_tick = 0;
-    o->w108 = 0;
-    o->w10C = 0;
+    o->slotCallbacks = 0;
+    o->partCallbacks = 0;
     o->attachment = 0;
     o->frame = 0;
     o->param.chr = 0;

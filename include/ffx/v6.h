@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "ffx/types.h"
+#include "ffx/script_slot.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 
@@ -60,8 +61,6 @@ typedef struct WkRing {
 /* ---- particle update (func_002725B8, func_0027BA78). DEBT(NAME): names guessed from the use ---- */
 void func_002DD020(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs);
 
-typedef void (*ScriptSlotCallback)(ScriptWork *base, int arg);
-extern ScriptSlotCallback *D_006A3BC8;
 void pppDeletePObject(ScriptWork *o);
 
 typedef struct EvW4 {

@@ -1,3 +1,4 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -25,11 +26,6 @@ typedef struct Ovl09293Fade {
     u8 pad18[0x28];
 } Ovl09293Fade;
 
-typedef struct Ovl09293Snd {
-    u8 pad00[0x54];
-    int w54;
-} Ovl09293Snd;
-
 typedef union Ovl09293Vec {
     float f[4];
     u_long128 q;
@@ -49,7 +45,7 @@ extern u8 D_01B074D8[];
 extern P8PObj D_01B07760[];
 extern Ovl09293Fog D_01B08000;
 extern Ovl09293Fade D_01B080A0[];
-extern Ovl09293Snd D_01B08120;
+extern P8SoundFollower D_01B08120;
 extern u8 *D_01B08180;
 extern u8 *D_01B08184;
 extern int D_01B08188;
@@ -75,7 +71,7 @@ void *func_01B050E0(void *a0, void *a1, int a2, int a3, int a4, void *a5, float 
 void func_01B06B18(void *a0, int a1);
 void func_01B06F70(void *a0, int a1);
 void func_01B07128(void *a0, int a1, int a2, float a3, float a4);
-void func_01B07360(void *a0, void *a1, void *a2, int a3);
+void func_01B07360(P8SoundFollower *a0, void *a1, void *a2, int a3);
 
 int func_01B01898(void)
 {
@@ -152,7 +148,7 @@ int func_01B01898(void)
     D_01B0818C = 0;
 
     func_01B07360(&D_01B08120, D_01B0D520, D_01B00658, 1);
-    D_01B08120.w54 = -1;
+    D_01B08120.target = -1;
 
     D_01B08000.b82 = 0x40;
     D_01B08000.b81 = 0x40;

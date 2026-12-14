@@ -1,3 +1,4 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -25,11 +26,6 @@ typedef struct {
     float f68;
 } CamObj;
 
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Obj7E20;
-
 extern s32 D_01B07D10;
 extern Pair7E8 D_01B007E8;
 extern u8 D_01B92C00[];
@@ -46,7 +42,7 @@ extern u8 D_01B07D18[];
 extern u8 D_01B00720[];
 extern u8 D_01B07D78[];
 extern u8 D_01B00748[];
-extern Obj7E20 D_01B07E20;
+extern P8SoundFollower D_01B07E20;
 extern u8 D_01B00680[];
 extern void D_01B00F08(P8Task *);
 extern void D_01B00F38(P8Task *);
@@ -61,7 +57,7 @@ extern void func_01B064A8(void *, void *);
 extern void func_01B065C8(s32);
 extern void func_01B068B0(s32);
 extern CamObj *func_01B068F8(s32);
-extern void func_01B07BA0(void *, void *, void *, s32);
+extern void func_01B07BA0(P8SoundFollower *, void *, void *, s32);
 extern P8Task *func_01B03C30(P8TaskFn);
 extern void func_01B03DF8(P8Task *);
 extern void func_01B07640(void *, s32);
@@ -107,7 +103,7 @@ s32 ovl_09347_0ce0(void)
         cam->f68 = z;
     }
     func_01B07BA0(&D_01B07E20, s2, D_01B00680, 1);
-    D_01B07E20.w54 = -1;
+    D_01B07E20.target = -1;
     n = func_01B03C30(D_01B00F08);
     n->group = 1;
     func_01B03DF8(n);

@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_effects.h"
 typedef struct {
     int pad0[11];
     int w2C;
@@ -23,11 +23,6 @@ typedef struct {
     unsigned char pad114[0x1C];
 } OvlObj;
 
-typedef struct {
-    unsigned char pad0[0x54];
-    int w54;
-} OvlCam;
-
 extern unsigned char g_ovl_buf[];
 extern unsigned char g_ovl_dat_0040[];
 extern unsigned char g_ovl_dat_0568[];
@@ -36,7 +31,7 @@ extern unsigned char g_ovl_dat_05a8[];
 extern unsigned char g_ovl_dat_40f0[];
 extern unsigned char g_ovl_dat_5048[];
 extern OvlObj g_ovl_obj_5070;
-extern OvlCam g_ovl_cam;
+extern P8SoundFollower g_ovl_cam;
 extern int g_ovl_t0;
 extern int g_ovl_t1;
 extern OvlMgr g_ovl_mgr;
@@ -56,7 +51,7 @@ extern void fn_ovl_39b8(P8Task *);
 extern void fn_ovl_3a78(OvlMgr *, void *, void *, int);
 extern void fn_ovl_3b50(OvlMgr *, OvlObj *, int, float, int, int, void *);
 extern void fn_ovl_4880(OvlVec4 *, OvlVec4 *, OvlVec4 *);
-extern void fn_ovl_4ed8(OvlCam *, void *, void *, int);
+extern void fn_ovl_4ed8(P8SoundFollower *, void *, void *, int);
 
 int ovl_09193_09e8(void) {
     OvlVec4 ang;
@@ -64,7 +59,7 @@ int ovl_09193_09e8(void) {
     unsigned char *p;
     OvlMgr *mgr;
     OvlObj *obj;
-    OvlCam *cam;
+    P8SoundFollower *cam;
     void *slot;
     float a;
 
@@ -86,7 +81,7 @@ int ovl_09193_09e8(void) {
 
     cam = &g_ovl_cam;
     fn_ovl_4ed8(cam, g_ovl_res, g_ovl_dat_0568, 1);
-    cam->w54 = -1;
+    cam->target = -1;
 
     obj--;
     fn_ovl_3b50(mgr, obj, 2, 0.06f, 48, 2, g_ovl_dat_40f0);

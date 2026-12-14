@@ -1,14 +1,9 @@
+#include "effect_character.h"
 /* 09662 sub-effect update (708 B, shared with 9455, 9662, 9718). */
-#include "common.h"
 
 typedef struct {
     float x, y, z, w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Target9662;
 
 typedef struct {
     u8 pad00[0x108];
@@ -30,7 +25,7 @@ typedef struct {
     float f584;
     s32 w588;
     s32 state;
-    Target9662 *w590;
+    P5Chr *w590;
     u8 sub594[0x40];
 } Work9662;
 
@@ -99,25 +94,33 @@ void ovl_09662_3a00(Task9662 *a0)
                 void *p6a0 = g_ovl_dat_6a0;
                 float f0 = 1.0f;
                 void **v0;
+                /* DEBT(ORDER): Keep f0, f1 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+f"(f0) : "f"(f1));
                 v0 = &p[4];
                 *(void *volatile *)&p[4] = sub430;
+                /* DEBT(ORDER): Keep v0, f0 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(v0) : "f"(f0));
                 *(volatile float *)&w->scale2D0.z = f0;
+                /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
                 __asm__("" : : : "memory");
                 {
+                    /* DEBT(REG): Keep p670 in $5 to match the original register allocation. */
                     register void *p670 __asm__("$5") = g_ovl_dat_670;
                     w->scale2D0.w = f1;
                     v0[1] = p8c8;
+                    /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
                     __asm__("" : : : "memory");
                     {
+                        /* DEBT(REG): Keep a0_ in $4 to match the original register allocation. */
                         register void **a0_ __asm__("$4") = v0;
+                        /* DEBT(ORDER): Keep a0_ live at this point to preserve instruction scheduling. */
                         __asm__("" : "+r"(a0_) : : "memory");
                         v0[2] = p6a0;
                         p[7] = sub250;
                         v0[4] = p670;
                         p[9] = sub2B0;
                         w->scale2D0.x = f0;
+                        /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
                         __asm__("" : : "f"(f0) : "memory");
                         w->scale2D0.y = f0;
                         fn_ovl_a8b8(a0_);
@@ -133,9 +136,9 @@ void ovl_09662_3a00(Task9662 *a0)
             p[5] = (void *)1;
             fn_ovl_ca18(p);
 
-            func_001C5E90(g_ovl_ptr_4f4, w->w590->w54, 32);
+            func_001C5E90(g_ovl_ptr_4f4, w->w590->id, 32);
             {
-                register s32 next __asm__("$3") = w->state + 1;
+                s32 next = w->state + 1;
                 w->state = next;
             }
         }

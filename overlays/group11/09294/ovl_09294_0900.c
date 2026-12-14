@@ -1,3 +1,4 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -18,11 +19,6 @@ typedef struct {
     u8 padAC[0x14];
 } EntryC0;
 
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Obj7B40;
-
 extern u8 D_01B6F3C0[];
 extern void *D_01B07F80;
 extern s32 *D_01B07F84;
@@ -34,7 +30,7 @@ extern P8PObj D_01B07BF0;
 extern P8PObj D_01B071C0[];
 extern EntryC0 D_01B06A40[];
 extern s32 D_01B004D8[];
-extern Obj7B40 D_01B07B40;
+extern P8SoundFollower D_01B07B40;
 extern u8 D_01B00450[];
 extern u8 D_01B00468[];
 extern u8 D_01B00478[];
@@ -50,7 +46,7 @@ extern int func_001B5298(s32, s32);
 extern void func_01B017D8(s32, void *, s32);
 extern void func_01B019B0(s32, void *);
 extern void func_01B031C0(s32, void *, void *);
-extern void func_01B068A8(void *, void *, void *, s32);
+extern void func_01B068A8(P8SoundFollower *, void *, void *, s32);
 extern P8Task *func_01B03D98(P8TaskFn);
 extern void func_01B03F60(P8Task *);
 extern void func_01B05B30(void *, s32);
@@ -118,9 +114,9 @@ s32 ovl_09294_0900(void)
     }
 
     {
-        Obj7B40 *o = &D_01B07B40;
+        P8SoundFollower *o = &D_01B07B40;
         func_01B068A8(o, D_01B0D2E0, D_01B00450, 1);
-        o->w54 = -1;
+        o->target = -1;
     }
     func_01B031C0(-1, D_01B06A18, D_01B00478);
 

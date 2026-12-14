@@ -1,15 +1,9 @@
+#include "effect_character.h"
 /* 09718 sub-effect init (900 B, shared by 9455 and 9718). */
-
-#include "common.h"
 
 typedef struct {
     float x, y, z, w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Target9718;
 
 typedef struct {
     u8 pad00[0x20];
@@ -51,11 +45,13 @@ extern u8 g_ovl_dat_edb0[];
 extern void *g_ovl_ptr_4d8;
 extern void *g_ovl_ptr_eddc;
 
-void ovl_09718_3cc8(Work9718 *w, Target9718 *target, float scale)
+void ovl_09718_3cc8(Work9718 *w, P5Chr *target, float scale)
 {
     void *p[10];
     u8 *sub220;
+    /* DEBT(REG): Keep sub280 in $17 to match the original register allocation. */
     register u8 *sub280 __asm__("$17");
+    /* DEBT(REG): Keep sub2E0 in $18 to match the original register allocation. */
     register u8 *sub2E0 __asm__("$18");
     u8 *sub594;
     u8 *p8c8;
@@ -63,7 +59,7 @@ void ovl_09718_3cc8(Work9718 *w, Target9718 *target, float scale)
     float c10;
     float cm5;
 
-    if (fn_ovl_3568(target->w54) != 0) {
+    if (fn_ovl_3568(target->id) != 0) {
         p[0] = w;
         p[1] = (void *)fn_ovl_38b8;
         p[2] = w;
@@ -94,18 +90,25 @@ void ovl_09718_3cc8(Work9718 *w, Target9718 *target, float scale)
             float f1 = 1.0f;
             void *p670 = g_ovl_dat_670;
             void **v0;
+            /* DEBT(ORDER): Keep f1 live at this point to preserve instruction scheduling. */
             __asm__("" : "+f"(f1));
             p[4] = sub2E0;
             v0 = &p[4];
+            /* DEBT(ORDER): Keep f1, v0 live at this point to preserve instruction scheduling. */
             __asm__("" : "+f"(f1) : "r"(v0) : "memory");
             {
+                /* DEBT(REG): Keep p6a0 in $5 to match the original register allocation. */
                 register void *p6a0 __asm__("$5") = g_ovl_dat_6a0;
+                /* DEBT(ORDER): Keep p670 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(p670));
+                /* DEBT(ORDER): Keep p6a0, v0 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(p6a0) : "r"(v0), "r"(p670), "f"(f1));
                 w->scale2A0.w = scale;
+                /* DEBT(ORDER): Keep v0, p6a0 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(v0) : "r"(p6a0) : "memory");
                 {
                     void **a0_ = v0;
+                    /* DEBT(ORDER): Keep a0_, f1 live at this point to preserve instruction scheduling. */
                     __asm__("" : "+r"(a0_), "+f"(f1) : "r"(p6a0), "f"(scale));
                     *(volatile float *)&w->scale2A0.z = f1;
                     *(void *volatile *)&v0[1] = p8c8;
@@ -157,15 +160,18 @@ void ovl_09718_3cc8(Work9718 *w, Target9718 *target, float scale)
         {
             float f1 = 1.0f;
             void *p670;
+            /* DEBT(REG): Keep p6a0 in $3 to match the original register allocation. */
             register void *p6a0 __asm__("$3");
             p670 = g_ovl_dat_670;
             *(volatile float *)&w->scale2A0.w = scale;
             *(volatile float *)&w->scale2A0.z = f1;
             p6a0 = g_ovl_dat_6a0;
+            /* DEBT(ORDER): Keep p6a0, p670 live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(p6a0) : "r"(p670));
             *(void *volatile *)&p[1] = p8c8;
             {
                 void **a0_ = p;
+                /* DEBT(ORDER): Keep a0_, p6a0 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(a0_) : "r"(p6a0) : "memory");
                 *(void *volatile *)&p[2] = p6a0;
                 *(void *volatile *)&p[4] = p670;

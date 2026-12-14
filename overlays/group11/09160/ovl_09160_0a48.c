@@ -1,8 +1,9 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09160 effect initializer (672 B). */
 
 typedef struct { int w0; int count; } OvlHdr;
-typedef struct { u8 pad00[0x40]; } OvlFade;
+
 typedef struct { u8 pad00[0x64]; float f64; } OvlObj;
 
 extern u8 g_ovl_buf[];
@@ -16,14 +17,14 @@ extern void *g_ovl_ptr_5b10;
 extern void *g_ovl_ptr_5b14;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
-extern OvlFade g_ovl_fade[];
+extern P8Fade g_ovl_fade[];
 
 extern void fn_ovl_38f0(void *, void *, void *, int);
 extern void fn_ovl_10a8(int, void *, int);
 extern OvlObj *fn_ovl_39c8(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_3150(void *, void *, void *);
 extern int fn_ovl_0e58(int);
-extern void fn_ovl_44f8(void *, int, int, float, float);
+extern void fn_ovl_44f8(P8Fade *, int, int, float, float);
 extern void fn_ovl_2ed8(int);
 extern P8Task *fn_ovl_3668(P8TaskFn);
 extern void fn_ovl_3830(P8Task *);

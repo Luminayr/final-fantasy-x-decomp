@@ -4,25 +4,6 @@
 #include "vu0.h"
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float pos[4];
-    u8 padE0[0x28];
-    void *w108;
-    u8 pad10C[0x04];
-    void *w110;
-    u8 pad114[0x0C];
-    int w120;
-    u8 pad124[0x0C];
-} OvlCtx;
-
-typedef struct {
-    u8 pad00[0x78];
-    void *w78;
-} OvlParam;
-
-typedef struct {
     u8 pad00[0x1E4];
     int count;
 } OvlCount;
@@ -38,8 +19,8 @@ typedef struct {
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern OvlParam g_ovl_dat_0450;
-extern OvlParam g_ovl_dat_04d8;
+extern ScriptSlotCallback g_ovl_dat_0450[];
+extern ScriptSlotCallback g_ovl_dat_04d8[];
 extern u8 g_ovl_dat_05a0[];
 extern OvlCount g_ovl_dat_05f0;
 extern u8 g_ovl_dat_4230[];
@@ -47,15 +28,15 @@ extern OvlLight g_ovl_5290[];
 extern void *g_ovl_ptr_5310;
 extern float g_ovl_ang;
 extern P8PppMgr g_ovl_mgr;
-extern OvlCtx g_ovl_5360[];
+extern P8PObj g_ovl_5360[];
 extern void *g_ovl_ptr_7960;
 extern void *g_ovl_ptr_7964;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
 extern void fn_ovl_0d88(P8Task *);
-extern void fn_ovl_0e78(void);
-extern void fn_ovl_0f08(void);
+extern void fn_ovl_0e78(struct ScriptWork *, int);
+extern void fn_ovl_0f08(struct ScriptWork *, int);
 extern int fn_ovl_1100(int);
 extern void fn_ovl_1228(int);
 extern void fn_ovl_1350(int, void *, int);
@@ -82,7 +63,7 @@ int ovl_09724_09f0(void)
     signed char ids[16];
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    P8PObj *ctx;
     OvlLight *l;
     int delay;
     int i;
@@ -97,8 +78,8 @@ int ovl_09724_09f0(void)
     ctx = g_ovl_5360;
     fn_ovl_1228(-1);
 
-    g_ovl_dat_0450.w78 = (void *)fn_ovl_0e78;
-    g_ovl_dat_04d8.w78 = (void *)fn_ovl_0f08;
+    g_ovl_dat_0450[30] = fn_ovl_0e78;
+    g_ovl_dat_04d8[30] = fn_ovl_0f08;
 
     delay = 0;
     for (i = 0; i < g_ovl_dat_05f0.count; i++, delay += 45) {
@@ -111,31 +92,31 @@ int ovl_09724_09f0(void)
             u8 *sub;
 
             fn_ovl_3c70(mgr, ctx, scale * 0.4f, 1, delay, 18, g_ovl_dat_4230);
-            copy_vec(ctx->pos, pos);
-            ctx->fC4 = ang;
-            ctx->w120 = fn_ovl_1100(id);
+            copy_vec(ctx->trans.f, pos);
+            ctx->rot.v.y = ang;
+            ctx->param.chr = fn_ovl_1100(id);
             sub = p + ((i << 6) + 0x200000);
             fn_ovl_33f8(sub, g_ovl_res, g_ovl_dat_05a0);
-            ctx->w110 = sub;
+            ctx->attachment = sub;
 
             ctx++;
             fn_ovl_3c70(mgr, ctx, scale * 0.3f, 0, delay + 20, 0, 0);
-            copy_vec(ctx->pos, pos);
-            ctx->pos[1] = fn_ovl_17a0(id) - 0.5f;
-            ctx->fC4 = ang;
-            ctx->w108 = &g_ovl_dat_0450;
+            copy_vec(ctx->trans.f, pos);
+            ctx->trans.f[1] = fn_ovl_17a0(id) - 0.5f;
+            ctx->rot.v.y = ang;
+            ctx->slotCallbacks = g_ovl_dat_0450;
             ctx++;
         } else {
             u8 *sub;
 
             fn_ovl_3c70(mgr, ctx, scale * 0.3f, 2, delay, 18, g_ovl_dat_4230);
-            copy_vec(ctx->pos, pos);
-            ctx->fC4 = ang;
-            ctx->w120 = fn_ovl_1100(id);
+            copy_vec(ctx->trans.f, pos);
+            ctx->rot.v.y = ang;
+            ctx->param.chr = fn_ovl_1100(id);
             sub = p + ((i << 6) + 0x200000);
             fn_ovl_33f8(sub, g_ovl_res, g_ovl_dat_05a0);
-            ctx->w110 = sub;
-            ctx->w108 = &g_ovl_dat_04d8;
+            ctx->attachment = sub;
+            ctx->slotCallbacks = g_ovl_dat_04d8;
             ctx++;
         }
     }

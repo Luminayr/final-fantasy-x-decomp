@@ -2,6 +2,7 @@
 #define FFX_P8_TYPES_H
 
 #include "common.h"
+#include "ffx/script_slot.h"
 
 /* Effect task node (0x1C bytes; 0x100 of them in a pool, see the F3 init at 0x01B03C78). */
 typedef struct P8Task P8Task;
@@ -112,8 +113,8 @@ struct P8PObj {
     P8Vec color;       /* 0xF0 */
     P8PObjFn on_frame; /* 0x100: called when frame == trigger */
     P8PObjFn on_tick;  /* 0x104 */
-    int w108;          /* 0x108 */
-    void *w10C;        /* 0x10C */
+    ScriptSlotCallback *slotCallbacks;          /* 0x108 */
+    void *partCallbacks;        /* 0x10C */
     void *attachment;  /* 0x110 */
     int delay;         /* 0x114 */
     int frame;         /* 0x118 */

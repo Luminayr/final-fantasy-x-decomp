@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_effects.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -13,11 +13,6 @@ typedef struct {
     s32 w120;
     u8 pad124[0xC];
 } Entry130;
-
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Obj6990;
 
 typedef struct {
     u8 d[0x10];
@@ -35,7 +30,7 @@ extern Entry130 D_01B06CA0;
 extern Entry130 D_01B06010[];
 extern s32 D_01B00618[];
 extern Vec10 D_01B00500[];
-extern Obj6990 D_01B06990;
+extern P8SoundFollower D_01B06990;
 extern u8 D_01B004C8[];
 extern u8 D_01B05FE8[];
 extern u8 D_01B004E0[];
@@ -48,7 +43,7 @@ extern s32 func_01B01470(s32);
 extern void func_001D43A8(s32);
 extern void func_001D43D0(s32, s32, s32, void *);
 extern void func_001D4490(s32, s32, s32, s32, float);
-extern void func_01B05E70(void *, void *, void *, s32);
+extern void func_01B05E70(P8SoundFollower *, void *, void *, s32);
 extern void func_01B030A8(s32, void *, void *);
 extern P8Task *func_01B03C80(P8TaskFn);
 extern void func_01B03E48(P8Task *);
@@ -99,9 +94,9 @@ s32 ovl_09287_0a40(void)
     func_001D4490(0, s2, 0x80, 0, 0.5f);
 
     {
-        Obj6990 *o = &D_01B06990;
+        P8SoundFollower *o = &D_01B06990;
         func_01B05E70(o, D_01B0C120, D_01B004C8, 1);
-        o->w54 = -1;
+        o->target = -1;
     }
     {
         void *a2_4e0 = D_01B004E0;

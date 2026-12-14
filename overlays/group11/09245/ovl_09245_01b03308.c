@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct Ovl09245Actor {
-    u8 pad00[0x54];
-    s32 w54;
-} Ovl09245Actor;
+#include "effect_character.h"
 
 typedef struct Ovl09245Entry {
     u8 data[0xA0];
@@ -18,7 +13,7 @@ typedef struct Ovl09245Table {
 typedef struct Ovl09245Task {
     u8 pad00[0x18];
     s32 w18;
-    Ovl09245Actor *p1C;
+    P5Chr *p1C;
     s32 w20;
     Ovl09245Table *p24;
     float f28;
@@ -117,7 +112,7 @@ static __inline__ void call_func_01B05768(void *a, u8 b)
     func_01B05768(&m);
 }
 
-void func_01B03308(Ovl09245Task *a0, Ovl09245Actor *a1, Ovl09245Table *a2, s32 a3)
+void func_01B03308(Ovl09245Task *a0, P5Chr *a1, Ovl09245Table *a2, s32 a3)
 {
     s32 i;
 
@@ -156,8 +151,8 @@ void func_01B03308(Ovl09245Task *a0, Ovl09245Actor *a1, Ovl09245Table *a2, s32 a
     call_func_01B05848(a1, &D_01B015C0);
 
     a0->f2C = a0->f38 = D_01B01260.f54;
-    a0->f2C -= func_001B73C8(a1->w54);
-    a0->f2C += -func_001B63B8(a1->w54) * 0.2f;
+    a0->f2C -= func_001B73C8(a1->id);
+    a0->f2C += -func_001B63B8(a1->id) * 0.2f;
     a0->f34 = 1.0f;
     a0->f30 = 0.05f;
     a0->f28 = 25.0f;

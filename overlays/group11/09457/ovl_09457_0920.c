@@ -2,28 +2,6 @@
 /* 09457 effect init + main update (924 B). */
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float fD0;
-    float fD4;
-    u8 padD8[0x30];
-    void *w108;
-    int pad10C;
-    void *w110;
-    u8 pad114[0x0C];
-    void *w120;
-    u8 pad124[0x0C];
-} OvlCtx;
-
-typedef struct {
-    u8 pad00[0x28];
-    void *w28;
-    u8 pad2C[0x08];
-    void *w34;
-} OvlCb;
-
-typedef struct {
     u8 pad00[0x1E4];
     int count;
 } OvlTargetInfo;
@@ -31,8 +9,8 @@ typedef struct {
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern OvlCb g_ovl_dat_0428;
-extern OvlCb g_ovl_dat_0470;
+extern ScriptSlotCallback g_ovl_dat_0428[];
+extern ScriptSlotCallback g_ovl_dat_0470[];
 extern u8 g_ovl_dat_04c0[];
 extern int g_ovl_dat_04d8[];
 extern OvlTargetInfo g_ovl_dat_0528;
@@ -42,15 +20,15 @@ extern u8 g_ovl_50d0[];
 extern int g_ovl_513c;
 extern void *g_ovl_ptr_5150;
 extern P8PppMgr g_ovl_mgr;
-extern OvlCtx g_ovl_ctx[];
+extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_64a0;
 extern void *g_ovl_ptr_64a4;
 
 extern float func_002B3DF8(float);
 extern void fn_ovl_0900(P8Task *);
-extern void fn_ovl_0cc0(void);
-extern void fn_ovl_0d38(void);
-extern void *fn_ovl_0f20(int);
+extern void fn_ovl_0cc0(struct ScriptWork *, int);
+extern void fn_ovl_0d38(struct ScriptWork *, int);
+extern int fn_ovl_0f20(int);
 extern float fn_ovl_1048(int);
 extern void fn_ovl_1170(int, void *, int);
 extern int fn_ovl_1ab0(int);
@@ -76,7 +54,7 @@ int ovl_09457_0920(void)
     signed char buf[16];
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    P8PObj *ctx;
     int i;
     int delay;
     float f21;
@@ -90,8 +68,8 @@ int ovl_09457_0920(void)
     fn_ovl_2560(buf);
     ctx = g_ovl_ctx;
     f21 = fn_ovl_1048(-1);
-    g_ovl_dat_0428.w28 = (void *)fn_ovl_0cc0;
-    g_ovl_dat_0470.w34 = (void *)fn_ovl_0d38;
+    g_ovl_dat_0428[10] = fn_ovl_0cc0;
+    g_ovl_dat_0470[13] = fn_ovl_0d38;
 
     delay = 0;
     for (i = 0; i < g_ovl_dat_0528.count; i++, ctx++) {
@@ -102,20 +80,20 @@ int ovl_09457_0920(void)
         f20 = func_002B3DF8(f20) * f20 + f20;
         if (fn_ovl_1ab0(id) == 0) {
             fn_ovl_3a90(mgr, ctx, 0, delay, f20, 20, g_ovl_dat_4050);
-            fn_ovl_1170(id, &ctx->fD0, 7);
-            ctx->w108 = &g_ovl_dat_0428;
-            ctx->fD4 -= 0.5f;
+            fn_ovl_1170(id, &ctx->trans.v.x, 7);
+            ctx->slotCallbacks = g_ovl_dat_0428;
+            ctx->trans.v.y -= 0.5f;
         } else {
             fn_ovl_3a90(mgr, ctx, 1, delay, f20, 20, g_ovl_dat_4050);
-            fn_ovl_1170(id, &ctx->fD0, 5);
-            ctx->w108 = &g_ovl_dat_0470;
+            fn_ovl_1170(id, &ctx->trans.v.x, 5);
+            ctx->slotCallbacks = g_ovl_dat_0470;
         }
-        ctx->fC4 = f21;
-        ctx->w120 = fn_ovl_0f20(id);
+        ctx->rot.v.y = f21;
+        ctx->param.chr = fn_ovl_0f20(id);
         delay += 20;
         sub = p + ((i << 6) + 0x1c0000);
         fn_ovl_3218(sub, g_ovl_res, g_ovl_dat_04c0);
-        ctx->w110 = sub;
+        ctx->attachment = sub;
     }
 
     {

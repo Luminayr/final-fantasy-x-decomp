@@ -1,11 +1,5 @@
+#include "effect_character.h"
 /* Shared 09662/09455/09718 state machine A (328 B, 09662 @ 0x01B038B8). */
-
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-} Sub590;
 
 typedef struct {
     u8 pad00[0x108];
@@ -17,7 +11,7 @@ typedef struct {
     float f580;
     u8 pad584[0x08];
     int state;
-    Sub590 *p590;
+    P5Chr *p590;
     u8 b594[4];
 } OvlObj;
 
@@ -40,7 +34,7 @@ void ovl_09662_38b8(void **arg)
     switch (o->state) {
     case 0:
         if (o->f580 >= 0.25f) {
-            func_001C5E90((int)g_4f4, o->p590->w54, 0x20);
+            func_001C5E90((int)g_4f4, o->p590->id, 0x20);
             o->state++;
         }
         break;

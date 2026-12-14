@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_effects.h"
 /* 09109 effect init (400 B). */
 
 typedef struct {
@@ -13,11 +13,6 @@ typedef struct {
     int w28;
 } OvlParam;
 
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-} OvlObj5330;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern int g_ovl_tab_0040[];
@@ -27,7 +22,7 @@ extern u8 g_ovl_dat_00b0[];
 extern int g_ovl_210;
 extern u8 g_ovl_52d8[];
 extern OvlParam g_ovl_52f8;
-extern OvlObj5330 g_ovl_5330;
+extern P8SoundFollower g_ovl_5330;
 extern void *g_ovl_5390;
 extern int g_ovl_5394;
 extern int g_ovl_5398;
@@ -42,7 +37,7 @@ extern P8Task *fn_ovl_33d8(P8TaskFn);
 extern void fn_ovl_35a0(P8Task *);
 extern void *fn_ovl_4aa8(void *, int);
 extern void fn_ovl_5040(OvlParam *);
-extern void fn_ovl_5168(OvlObj5330 *, void *, int *, int);
+extern void fn_ovl_5168(P8SoundFollower *, void *, int *, int);
 
 int ovl_09109_0578(void)
 {
@@ -80,7 +75,7 @@ int ovl_09109_0578(void)
     }
     dat[1] = g_ovl_5398;
     fn_ovl_5168(&g_ovl_5330, g_ovl_res, dat, 1);
-    g_ovl_5330.w54 = 0;
+    g_ovl_5330.target = 0;
     fn_ovl_2800(-1, g_ovl_52d8, g_ovl_dat_00b0);
     t = fn_ovl_33d8(fn_ovl_0708);
     t->group = 1;

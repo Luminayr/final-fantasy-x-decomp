@@ -1,12 +1,6 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09148 effect initializer (608 B). */
-
-typedef struct {
-    float f00;
-    u8 pad04[0x0C];
-    float f10;
-    u8 pad14[0x2C];
-} OvlFade;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -18,7 +12,7 @@ extern void *g_ovl_ptr_4920;
 extern void *g_ovl_ptr_4924;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
-extern OvlFade g_ovl_fade[];
+extern P8Fade g_ovl_fade[];
 
 extern void fn_ovl_38d0(void *, void *, void *, int);
 extern int fn_ovl_1500(int);
@@ -26,7 +20,7 @@ extern void fn_ovl_39a8(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_1088(int, void *, int);
 extern float fn_ovl_14d8(int);
 extern void fn_ovl_3130(void *, void *, void *);
-extern void fn_ovl_44d8(void *, int, int, float, float);
+extern void fn_ovl_44d8(P8Fade *, int, int, float, float);
 extern void fn_ovl_2eb8(int);
 extern P8Task *fn_ovl_3648(P8TaskFn);
 extern void fn_ovl_3810(P8Task *);
@@ -37,7 +31,7 @@ int ovl_09148_0a68(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr = &g_ovl_mgr;
     P8PObj *ctx;
-    OvlFade *fade;
+    P8Fade *fade;
     int id;
     int mode = 7;
     int *tbl;
@@ -66,9 +60,9 @@ int ovl_09148_0a68(void)
     ctx->attachment = q;
     fade = g_ovl_fade;
     fn_ovl_44d8(&fade[0], 8, 0, 1.0f, 0.33f);
-    fade[0].f10 = 0.45f;
+    fade[0].end[0] = 0.45f;
     fn_ovl_44d8(&fade[1], 16, 69, 0.33f, 1.0f);
-    fade[1].f00 = 0.45f;
+    fade[1].start[0] = 0.45f;
     fn_ovl_2eb8(1);
     fn_ovl_3810(fn_ovl_3648(fn_ovl_0a10));
     return 0;

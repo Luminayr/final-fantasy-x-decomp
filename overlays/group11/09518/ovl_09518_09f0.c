@@ -1,7 +1,7 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09518 effect initializer (704 B). */
 
-typedef struct { u8 pad00[0x40]; } OvlFade;
 typedef struct { u8 r, g, b, a; } OvlRgba;
 typedef struct {
     u8 pad00[0x80];
@@ -24,7 +24,7 @@ extern u8 g_ovl_dat_0558[];
 extern void *g_ovl_tab_0570[];
 extern u8 g_ovl_dat_4908[];
 extern OvlObj g_ovl_obj;
-extern OvlFade g_ovl_fade[];
+extern P8Fade g_ovl_fade[];
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_4cf0;
@@ -37,7 +37,7 @@ extern float fn_ovl_0fd8(int);
 extern void fn_ovl_31a8(void *, void *, void *);
 extern int fn_ovl_0eb0(int);
 extern void fn_ovl_4508(void *, int);
-extern void fn_ovl_46c0(void *, int, int, float, float);
+extern void fn_ovl_46c0(P8Fade *, int, int, float, float);
 extern void fn_ovl_2f30(int);
 extern int fn_ovl_1d70(int);
 extern void fn_ovl_2ae8(int, void *, void *);
@@ -50,7 +50,7 @@ int ovl_09518_09f0(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    OvlFade *fade;
+    P8Fade *fade;
     /* DEBT(REG): pin q to s0 to match original callee-saved register allocation. */
     register u8 *q __asm__("s0");
     float scale;

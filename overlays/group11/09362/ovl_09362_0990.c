@@ -1,8 +1,8 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09362 effect initializer (400 B). */
 
 typedef struct { int w0; int w4; } OvlPair;
-typedef struct { u8 pad00[0x54]; int w54; } OvlObj;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -13,7 +13,7 @@ extern OvlPair g_ovl_dat_05a0;
 extern u8 g_ovl_dat_0ba8[];
 extern int g_ovl_w4da0;
 extern u8 g_ovl_dat_4da8[];
-extern OvlObj g_ovl_obj;
+extern P8SoundFollower g_ovl_obj;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_50d0;
@@ -23,7 +23,7 @@ extern void fn_ovl_0c40(int);
 extern void fn_ovl_37d8(void *, void *, void *, int);
 extern void fn_ovl_38b0(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_0f90(int, void *, int);
-extern void fn_ovl_4c38(void *, void *, void *, int);
+extern void fn_ovl_4c38(P8SoundFollower *, void *, void *, int);
 extern void fn_ovl_2978(int, void *, void *);
 extern P8Task *fn_ovl_3550(P8TaskFn);
 extern void fn_ovl_3718(P8Task *);
@@ -35,7 +35,7 @@ int ovl_09362_0990(void)
     u8 *res;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    OvlObj *obj;
+    P8SoundFollower *obj;
 
     g_ovl_ptr_50d0 = p;
     g_ovl_ptr_50d4 = p + 0x40000;
@@ -55,7 +55,7 @@ int ovl_09362_0990(void)
     ctx->trans.v.y -= 5.0f;
     obj = &g_ovl_obj;
     fn_ovl_4c38(obj, res, g_ovl_dat_0540, 1);
-    obj->w54 = -1;
+    obj->target = -1;
     fn_ovl_2978(-1, g_ovl_dat_4da8, g_ovl_dat_0558);
     fn_ovl_3718(fn_ovl_3550(fn_ovl_0b20));
     return 0;

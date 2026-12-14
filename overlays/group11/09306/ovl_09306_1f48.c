@@ -1,5 +1,5 @@
+#include "effect_character.h"
 /* PAL 0x01B01F48: effect state machine (particle setup, fades, target messages). */
-#include "common.h"
 
 typedef struct Obj1F48 {
     u8 pad00[0x18];
@@ -35,11 +35,6 @@ typedef struct Sub14F0 {
     u8 b14C;    /* 0x14C */
 } Sub14F0;
 
-typedef struct Sub09F0 {
-    u8 pad00[0x54];
-    s32 w54; /* 0x54 */
-} Sub09F0;
-
 typedef struct Sub0FF0 {
     u8 pad00[0x30];
     s32 w30; /* 0x30 */
@@ -61,11 +56,11 @@ extern s32 D_01B005A8;
 extern u8 D_01B005B8;
 extern u8 D_01B00760[];
 extern u8 D_01B00988[];
-extern Sub09F0 D_01B009F0;
-extern Sub09F0 D_01B009F0_b;
-extern Sub09F0 D_01B009F0_c;
-extern Sub09F0 D_01B009F0_d;
-extern Sub09F0 D_01B009F0_e;
+extern P5Chr D_01B009F0;
+extern P5Chr D_01B009F0_b;
+extern P5Chr D_01B009F0_c;
+extern P5Chr D_01B009F0_d;
+extern P5Chr D_01B009F0_e;
 extern void *D_01B00F68;
 extern u8 D_01B00FB0[];
 extern Sub0FF0 D_01B00FF0;
@@ -97,9 +92,9 @@ extern void func_01B080C8(void *msg);
 extern void func_01B0AA78(void *msg);
 extern void func_01B0EAA8(void *msg);
 
-static inline Sub09F0 *get_09f0(void)
+static inline P5Chr *get_09f0(void)
 {
-    Sub09F0 *p = &D_01B009F0;
+    P5Chr *p = &D_01B009F0;
     return p;
 }
 
@@ -113,6 +108,7 @@ static inline void set_1340(Sub1340 *s, float a, float b, float c)
 static __inline__ void init_particle_msg(void *data, void **q, float one, void *node)
 {
     q[0] = node;
+    /* DEBT(ORDER): Keep q live at this point to preserve instruction scheduling. */
     __asm__("" : : "r"(q));
 }
 void func_01B01F48(Arg1F48 *a0)
@@ -125,6 +121,7 @@ void func_01B01F48(Arg1F48 *a0)
     void *msg3C;   /* sp+0x3C */
     Obj1F48 *fp = a0->p04;
     u32 st = fp->state;
+    /* DEBT(REG): Keep c12 in $3 to match the original register allocation. */
     register u32 c12 __asm__("$3") = 12;
 
     if (st == c12) {
@@ -159,6 +156,7 @@ void func_01B01F48(Arg1F48 *a0)
     {
         u32 next;
     case_0:
+        /* DEBT(ORDER): Keep st live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(st));
         next = st + 1;
         goto set_state_timer0;
@@ -173,12 +171,15 @@ void func_01B01F48(Arg1F48 *a0)
         fp->state = 11;
     case_11:
         if (fp->timer >= 45) {
+            /* DEBT(REG): Keep s1 in $17 to match the original register allocation. */
             register Sub1340 *s1 __asm__("$17") = &D_01B01340;
             u8 *v0 = D_01B011E0;
+            /* DEBT(REG): Keep s2 in $18 to match the original register allocation. */
             register u8 *s2 __asm__("$18") = D_01B00988;
             Sub14F0 *s3 = &D_01B014F0;
             Sub12E0 *s0 = &D_01B012E0;
             u8 *s4 = D_01B00FB0;
+            /* DEBT(ORDER): Keep s3, s0 live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(s3) : "r"(s0));
             msg0[0] = s1;
             msg0[1] = s2;
@@ -186,6 +187,7 @@ void func_01B01F48(Arg1F48 *a0)
             func_01B02D90(msg0);
 
             {
+                /* DEBT(REG): Keep p in $3 to match the original register allocation. */
                 register void *p __asm__("$3") = &D_01B009F0;
                 msg0[1] = s1->sub30;
                 msg0[0] = p;
@@ -199,8 +201,11 @@ void func_01B01F48(Arg1F48 *a0)
 
             {
                 float f0 = 0.001f;
+                /* DEBT(REG): Keep d760 in $3 to match the original register allocation. */
                 register void *d760 __asm__("$3");
+                /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */
                 register float f1 __asm__("$f1");
+                /* DEBT(REG): Keep q in $2 to match the original register allocation. */
                 register void **q __asm__("$2");
                 f1 = 1.0f;
                 init_particle_msg(D_01B00760, msg1, 1.0f, s3);
@@ -209,13 +214,16 @@ void func_01B01F48(Arg1F48 *a0)
                 s0->f28 = f0;
                 {
                     void **a0m = q;
+                    /* DEBT(ORDER): Keep a0m, f1 live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(a0m), "+f"(f1));
                     s0->f2C = f1;
+                    /* DEBT(ORDER): Keep a0m, q live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(a0m), "+r"(q), "+r"(d760) : : "memory");
                     q[2] = d760;
                     q[1] = s2;
                     msg1[4] = s4;
                     msg1[5] = s0;
+                    /* DEBT(ORDER): Keep a0m, f0 live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(a0m), "+f"(f0) : : "memory");
                     s0->f24 = f0;
                     s0->f20 = f0;
@@ -230,12 +238,14 @@ void func_01B01F48(Arg1F48 *a0)
                 msg0[1] = s3;
                 s3->b14C = one;
                 a0m = msg0;
+                /* DEBT(ORDER): Keep a0m live at this point to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(a0m) : : "memory");
                 msg0[0] = &D_01B009F0_b;
                 func_01B041A8(a0m);
             }
 
             {
+                /* DEBT(REG): Keep p in $3 to match the original register allocation. */
                 register void *p __asm__("$3") = &D_01B009F0_c;
                 msg0[1] = (void *)0x51;
                 msg0[0] = p;
@@ -243,14 +253,16 @@ void func_01B01F48(Arg1F48 *a0)
             }
 
             {
-                Sub09F0 *p = &D_01B009F0_d;
+                P5Chr *p = &D_01B009F0_d;
+                /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(p));
-                func_001CE050(p->w54, 0x51);
+                func_001CE050(p->id, 0x51);
             }
             {
-                register Sub09F0 *p __asm__("$3") = &D_01B009F0_e;
+                P5Chr *p = &D_01B009F0_e;
+                /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(p));
-                MsEffectSetSpeed(p->w54, 0x200);
+                MsEffectSetSpeed(p->id, 0x200);
             }
             s1->f50 = 0.000005f;
             fp->state++;
@@ -260,9 +272,10 @@ void func_01B01F48(Arg1F48 *a0)
 
     case_12:
         if (fp->timer >= 90) {
-            Sub09F0 *p = &D_01B009F0;
+            P5Chr *p = &D_01B009F0;
+            /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
             __asm__("" : "+r"(p));
-            MsEffectSetSpeed(p->w54, 0x300);
+            MsEffectSetSpeed(p->id, 0x300);
             D_01B01340.f50 = 0.00008f;
             fp->state++;
             fp->timer = 0;
@@ -341,14 +354,17 @@ void func_01B01F48(Arg1F48 *a0)
                 s7->p148 = s1;
                 {
                     void *v0;
+                    /* DEBT(REG): Keep s2r in $18 to match the original register allocation. */
                     register s32 s2r __asm__("$18") = one - r;
                     void *v1 = (void *)0x10;
                     void **a0m3;
+                    /* DEBT(ORDER): Keep s2r, v1 live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(s2r), "+r"(v1));
                     v0 = &D_01B009F0;
                     s2r <<= 14;
                     a0m3 = msg0;
                     msg0[0] = v0;
+                    /* DEBT(ORDER): Keep s2r, a0m3 live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(s2r), "+r"(a0m3) : : "memory");
                     s1->w44 = s2r;
                     msg0[1] = v1;
@@ -374,12 +390,14 @@ void func_01B01F48(Arg1F48 *a0)
 
     case_22:
         if (fp->timer >= 50) {
+            /* DEBT(REG): Keep v in $3 to match the original register allocation. */
             register void *v __asm__("$3") = &D_01B009F0;
             msg30 = v;
             func_01B04410(&msg30);
             next = 10000;
         set_state_timer0:
             fp->timer = 0;
+            /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
             __asm__("");
             fp->state = next;
         }
@@ -390,13 +408,16 @@ case_10000:
     {
         u32 a;
         s32 b;
+        /* DEBT(REG): Keep c in $6 to match the original register allocation. */
         register s32 c __asm__("$6");
+        /* DEBT(REG): Keep p in $2 to match the original register allocation. */
         register u8 *p __asm__("$2");
         u8 *s0;
         s32 *src;
         src = &D_01B005A8;
         c = 15;
         a = D_01B005B8;
+        /* DEBT(ORDER): Keep a live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(a));
         p = (u8 *)&D_01B009F0;
         s0 = p - 0x20;

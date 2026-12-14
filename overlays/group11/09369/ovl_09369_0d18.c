@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_effects.h"
 
 typedef struct {
     float x;
@@ -34,11 +34,6 @@ typedef struct {
     unsigned char b99;
 } OvlColor;
 
-typedef struct {
-    unsigned char pad0[0x54];
-    int w54;
-} OvlCam;
-
 extern int g_ovl_delays[];
 extern float g_ovl_fx[];
 extern float g_ovl_fy[];
@@ -49,7 +44,7 @@ extern unsigned char g_ovl_dat_0738[];
 extern unsigned char g_ovl_dat_5628[];
 extern OvlObj g_ovl_objs[];
 extern OvlColor g_ovl_color;
-extern OvlCam g_ovl_cam;
+extern P8SoundFollower g_ovl_cam;
 extern int g_ovl_t0;
 extern unsigned char g_ovl_mgr[];
 extern OvlObj g_ovl_obj0;
@@ -62,13 +57,13 @@ extern void fn_ovl_1418(int, OvlVec3 *, int);
 extern void fn_ovl_2e00(int, void *, void *);
 extern void fn_ovl_3d38(void *, OvlObj *, int, float, int, int, void *);
 extern void fn_ovl_50c0(OvlColor *, int);
-extern void fn_ovl_54b0(OvlCam *, void *, void *, int);
+extern void fn_ovl_54b0(P8SoundFollower *, void *, void *, int);
 
 void ovl_09369_0d18(P8Task *t) {
     unsigned char *mgr;
     OvlObj *obj;
     OvlColor *c;
-    OvlCam *cam;
+    P8SoundFollower *cam;
     float rot;
     int i;
 
@@ -119,7 +114,7 @@ void ovl_09369_0d18(P8Task *t) {
     g_ovl_t0 = 180;
     cam = &g_ovl_cam;
     fn_ovl_54b0(cam, g_ovl_res, g_ovl_dat_0720, 1);
-    cam->w54 = -1;
+    cam->target = -1;
     fn_ovl_2e00(-1, g_ovl_dat_5628, g_ovl_dat_0738);
     t->top->fn = fn_ovl_0fb0;
 }

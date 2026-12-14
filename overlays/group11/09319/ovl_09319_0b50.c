@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_effects.h"
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
@@ -22,19 +22,14 @@ typedef struct {
 } ObjEff;
 
 typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} SubA0;
-
-typedef struct {
     s32 w00;
     float f04;
     s32 w08;
     s32 w0C;
     Vec4 v10;
     u8 pad20[0x80];
-    SubA0 subA0;
-    u8 padF8[0x10];
+    P8SoundFollower subA0;
+    u8 padFC[0x0C];
     s32 w108;
     s32 w10C;
     s32 w110;
@@ -70,7 +65,7 @@ extern P8Task *func_01B03E70(P8TaskFn);
 extern void func_01B04038(P8Task *);
 extern void func_01B040F8(OvlMgr *, void *, void *, int);
 extern void func_01B041D0(OvlMgr *, ObjEff *, int, float, int, int, void *);
-extern void func_01B05558(void *, void *, void *, int);
+extern void func_01B05558(P8SoundFollower *, void *, void *, int);
 
 int ovl_09319_0b50(void)
 {
@@ -135,9 +130,9 @@ int ovl_09319_0b50(void)
     func_01B01200();
     func_01B01318();
     {
-        SubA0 *sub = &w->subA0;
+        P8SoundFollower *sub = &w->subA0;
         func_01B05558(sub, D_01B0B310, D_01B006A8, 1);
-        sub->w54 = -1;
+        sub->target = -1;
     }
     func_01B03298(-1, D_01B056C8, D_01B00700);
     func_01B04038(func_01B03E70(D_01B00E80));

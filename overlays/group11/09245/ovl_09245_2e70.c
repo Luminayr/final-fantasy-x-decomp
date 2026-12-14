@@ -1,14 +1,9 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-} Sub1C;
+#include "effect_character.h"
 
 typedef struct {
     u8 pad00[0x18];
     u32 state;
-    Sub1C *p1C;
+    P5Chr *p1C;
     u8 pad20[0x08];
     float f28;
     float f2C;
@@ -194,7 +189,7 @@ retry:
                 func_01B0BFD0(&sc.c6);
             }
 
-            func_001CE428(ctx->p1C->w54, 0);
+            func_001CE428(ctx->p1C->id, 0);
 
             sc.c44d0.p00 = D_01B00FC0;
             sc.c44d0.w04 = 0;
@@ -241,11 +236,11 @@ retry:
             D_01B01000.w84 = 0;
             D_01B01000.w88 = 0;
             D_01B01260.f54 = ctx->f38;
-            func_001CE428(ctx->p1C->w54, 0x100);
-            func_001CE050(ctx->p1C->w54, 0x38);
-            func_001C5E90((int)D_01B00670, ctx->p1C->w54, 2);
+            func_001CE428(ctx->p1C->id, 0x100);
+            func_001CE050(ctx->p1C->id, 0x38);
+            func_001C5E90((int)D_01B00670, ctx->p1C->id, 2);
             {
-                register u32 st __asm__("$3") = ctx->state;
+                u32 st = ctx->state;
                 ctx->timer = 0;
                 ctx->state = st + 1;
             }

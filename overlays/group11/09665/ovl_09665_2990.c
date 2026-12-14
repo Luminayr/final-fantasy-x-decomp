@@ -1,5 +1,4 @@
-typedef unsigned char u8;
-typedef unsigned short u16;
+#include "effect_character.h"
 
 extern void fn_ovl_28c8(void);
 extern void fn_ovl_c790(void *msg);
@@ -23,11 +22,6 @@ extern u8 g_ovl_dat_db80[];
 extern void *g_ovl_ptr_500;
 
 typedef struct {
-    u8 pad00[0x54];
-    int w54;
-} Ovl9458Target;
-
-typedef struct {
     u8 pad00[0x20];
     u8 b20[0x100];      /* 0x20 */
     u8 b120[0x20];      /* 0x120 = 288 */
@@ -49,7 +43,7 @@ typedef struct {
     u8 b2E4[0x40];      /* 0x2E4 = 740 */
 } Ovl9458Eff;
 
-void ovl_09665_2990(Ovl9458Eff *eff, Ovl9458Target *tgt, float scale)
+void ovl_09665_2990(Ovl9458Eff *eff, P5Chr *tgt, float scale)
 {
     void *m0[10];
     void **m16;
@@ -81,18 +75,25 @@ void ovl_09665_2990(Ovl9458Eff *eff, Ovl9458Target *tgt, float scale)
         /* DEBT(ORDER): volatile stores preserve 9680 sw/swc1 schedule */
         float f0 = 1.1f;
         void *p6a0 = g_ovl_dat_6a0;
+        /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */
         register float f1 __asm__("$f1") = 1.0f;
+        /* DEBT(REG): Keep v0 in $2 to match the original register allocation. */
         register void **v0 __asm__("$2");
         f0 = scale * f0;
+        /* DEBT(ORDER): Keep f1, f0 live at this point to preserve instruction scheduling. */
         __asm__("" : "+f"(f1) : "f"(f0));
         v0 = m0 + 4;
         m0[4] = p180;
         {
             void *p6d0 = g_ovl_dat_6d0;
+            /* DEBT(ORDER): Keep p6a0 live through the access to m0[4]. */
             __asm__("" : "+r"(p6a0), "+r"(p6d0), "+f"(f1) : "r"(v0), "m"(m0[4]));
             eff->f178 = f1;
+            /* DEBT(ORDER): Keep v0 live through the access to eff->f178. */
             __asm__("" : "+r"(v0) : "m"(eff->f178));
+            /* DEBT(REG): Keep a0 in $4 to match the original register allocation. */
             { register void **a0 __asm__("$4") = v0;
+              /* DEBT(ORDER): Keep f0, a0 live at this point to preserve instruction scheduling. */
               __asm__("" : "+f"(f0) : "r"(a0));
               *(volatile float *)&eff->f17C = f0;
               m16 = a0; }
@@ -107,7 +108,7 @@ void ovl_09665_2990(Ovl9458Eff *eff, Ovl9458Target *tgt, float scale)
     }
     fn_ovl_9680(m16);
 
-    if (fn_ovl_2578(tgt->w54) != 0) {
+    if (fn_ovl_2578(tgt->id) != 0) {
         m0[0] = tgt;
         m0[1] = &eff->f140;
         m0[2] = 0;

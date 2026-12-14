@@ -1,14 +1,5 @@
+#include "p8_effects.h"
 #include "p8_overlay.h"
-
-typedef struct P8Group {
-    u8 pad00[0x10];
-    P8List list;       /* 0x10 */
-    int w20;           /* 0x20 */
-    int w24;           /* 0x24 */
-    int w28;           /* 0x28 */
-    int w2C;           /* 0x2C */
-    u16 h30;           /* 0x30 */
-} P8Group;
 
 void yiRenderEnable(int a);
 void yiRenderDisable(int a);
@@ -22,8 +13,8 @@ int op_oef2_sound_cue_multi(void *res, unsigned short from, unsigned short to, i
 int op_oef2_sound_cue_check(int a);
 void op_oef2_sound_cue_trans(int a);
 int op_oef2_se_on(void *se, int a, int b);
-int op_oef2_se_3d_on(void *se, int a, int b);
-int op_oef2_se_3d_move(void *se, int a, int b);
+int op_oef2_se_3d_on(void *se, P8SoundSequence *a, int b);
+int op_oef2_se_3d_move(void *se, P8SoundSequence *a, int b);
 
 void func_01B03638(int on)
 {
@@ -81,22 +72,22 @@ void func_01B037B0(void *res, int idx, int a, int b)
     op_oef2_se_on(op_oef2_a_get(res, 6, idx), a, b);
 }
 
-void func_01B037F8(void *res, int idx, int a, int b)
+void func_01B037F8(void *res, int idx, P8SoundSequence *a, int b)
 {
     op_oef2_se_3d_on(op_oef2_a_get(res, 6, idx), a, b);
 }
 
-int func_01B03840(void *res, int idx, int a, int b)
+int func_01B03840(void *res, int idx, P8SoundSequence *a, int b)
 {
     return op_oef2_se_3d_move(op_oef2_a_get(res, 6, idx), a, b) == 0;
 }
 
-void func_01B03890(P8Group *g, int a, int b)
+void func_01B03890(P8SoundSequence *g, void *resource, P8SeqCmd *commands)
 {
     func_01B04750(&g->list);
-    g->w20 = a;
-    g->w24 = b;
-    g->w28 = 0;
-    g->w2C = 0;
-    g->h30 = 0;
+    g->resource = resource;
+    g->commands = commands;
+    g->pc = 0;
+    g->wait = 0;
+    g->flags = 0;
 }

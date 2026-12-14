@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_effects.h"
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
@@ -20,11 +20,6 @@ typedef struct {
 } Obj6360;
 
 typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Obj6420;
-
-typedef struct {
     u8 pad00[0xC4];
     float fC4;
     u8 padC8[0x08];
@@ -43,7 +38,7 @@ extern u8 D_01B00F08[];
 extern u8 D_01B04468[];
 extern u8 D_01B06338[];
 extern Obj6360 D_01B06360;
-extern Obj6420 D_01B06420;
+extern P8SoundFollower D_01B06420;
 extern s32 D_01B06480;
 extern s32 D_01B06484;
 extern u8 *D_01B06488;
@@ -69,7 +64,7 @@ extern void func_01B04BF8(Vec4 *, Vec4 *, Vec4 *);
 extern float func_01B04DA0(Vec4 *, Vec4 *);
 extern void func_01B05900(Obj6360 *, int, Vec4 *, float, float, float, int);
 extern void func_01B05C28(void *, int);
-extern void func_01B061C0(Obj6420 *, void *, void *, int);
+extern void func_01B061C0(P8SoundFollower *, void *, void *, int);
 
 int ovl_09398_0a90(void)
 {
@@ -129,14 +124,14 @@ int ovl_09398_0a90(void)
     VEC_COPY(&eff->vD0, &v1);
     {
         float f1 = eff->vD0.y;
-        Obj6420 *o6420 = &D_01B06420;
+        P8SoundFollower *o6420 = &D_01B06420;
         /* DEBT(ORDER): Keep f1, o6420 live at this point to preserve instruction scheduling. */
         __asm__("" : "+f"(f1) : "r"(o6420));
         f1 -= 0.5f;
         eff->vD0.y = f1;
         eff->fC4 = v2.y;
         func_01B061C0(o6420, D_01B0BF40, D_01B005E0, 1);
-        o6420->w54 = -1;
+        o6420->target = -1;
     }
     func_01B02F90(-1, D_01B06338, D_01B00610);
     t = func_01B03B68(D_01B00DF8);

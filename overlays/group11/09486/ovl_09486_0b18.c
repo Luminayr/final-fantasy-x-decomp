@@ -1,3 +1,4 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -14,10 +15,6 @@ typedef struct {
     s32 w00;
     s32 w04;
 } Cfg6D0;
-
-typedef struct {
-    u8 pad00[0x40];
-} OvlFade;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -43,7 +40,7 @@ extern Cfg6D0 D_01B006D0[];
 extern Cfg824 D_01B00824;
 extern u8 D_01B04180[];
 extern u8 D_01B04958[];
-extern OvlFade D_01B04980[];
+extern P8Fade D_01B04980[];
 extern void D_01B00E70(P8Task *);
 
 extern float func_002B3DB0(float);
@@ -57,7 +54,7 @@ extern float func_01B01198(s32);
 extern void func_01B03BE0(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B03368(void *, void *, void *);
 extern void func_01B02CA8(s32, void *, void *);
-extern void func_01B04710(void *, float, float, s32, s32);
+extern void func_01B04710(P8Fade *, float, float, s32, s32);
 extern void func_01B030F0(s32);
 extern P8Task *func_01B03880(P8TaskFn);
 extern void func_01B03A48(P8Task *);
@@ -70,7 +67,7 @@ s32 ovl_09486_0b18(void)
     P8PppMgr *mgr = &D_01B04A00;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
     register OvlCtx *ctx __asm__("$17");
-    OvlFade *fade;
+    P8Fade *fade;
     s32 id;
     s32 found;
     s32 *tbl;

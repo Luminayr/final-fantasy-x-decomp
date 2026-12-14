@@ -1,3 +1,4 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09343 effect init (916 B). */
 
@@ -25,11 +26,6 @@ typedef struct {
     u8 pad10[0x0C];
 } OvlFade;
 
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-} OvlObj5d70;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -43,7 +39,7 @@ extern u8 g_ovl_5308[];
 extern P8PObj g_ovl_5330[];
 extern OvlFade g_ovl_5cb0[];
 extern OvlLight g_ovl_5cf0[];
-extern OvlObj5d70 g_ovl_5d70;
+extern P8SoundFollower g_ovl_5d70;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_5f40;
 extern void *g_ovl_ptr_6070;
@@ -64,7 +60,7 @@ extern void fn_ovl_47b0(void *, void *, void *);
 extern float fn_ovl_4958(void *, void *);
 extern void fn_ovl_4e08(void *, int);
 extern void fn_ovl_4f58(void *, float, float, int, int);
-extern void fn_ovl_5190(void *, void *, void *, int);
+extern void fn_ovl_5190(P8SoundFollower *, void *, void *, int);
 
 int ovl_09343_0988(void)
 {
@@ -138,7 +134,7 @@ int ovl_09343_0988(void)
     fn_ovl_4e08(f, 16);
 
     fn_ovl_5190(&g_ovl_5d70, g_ovl_res, g_ovl_dat_04f0, 1);
-    g_ovl_5d70.w54 = -1;
+    g_ovl_5d70.target = -1;
     fn_ovl_2b48(-1, g_ovl_5308, g_ovl_dat_0538);
     fn_ovl_38e8(fn_ovl_3720(fn_ovl_0d20));
     return 0;

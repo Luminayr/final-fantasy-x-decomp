@@ -1,9 +1,4 @@
-#include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-} Obj5420;
+#include "p8_effects.h"
 
 extern int D_01B001E8;
 extern int D_01B00040[];
@@ -11,7 +6,7 @@ extern int D_01B00060[];
 extern u8 D_01B00088[];
 extern u8 D_01B053E8[];
 extern u8 D_01B05410[];
-extern Obj5420 D_01B05420;
+extern P8SoundFollower D_01B05420;
 extern void *D_01B05480;
 extern int D_01B05484;
 extern int D_01B05488;
@@ -23,7 +18,7 @@ extern int func_01B015F0(void);
 extern void func_01B01C98(int, void *, int);
 extern void func_01B01610(void);
 extern void func_01B02D30(int, int);
-extern void func_01B05278(Obj5420 *, void *, int *, int);
+extern void func_01B05278(P8SoundFollower *, void *, int *, int);
 extern void func_01B03680(int, void *, void *);
 extern P8Task *func_01B04258(P8TaskFn);
 extern void func_01B04420(P8Task *);
@@ -48,7 +43,7 @@ int ovl_09108_1378(void)
         func_01B02D30(0, 1);
         D_01B00060[1] = D_01B05488;
         func_01B05278(&D_01B05420, D_01B0B510, D_01B00060, 1);
-        D_01B05420.w54 = 0;
+        D_01B05420.target = 0;
     } else {
         D_01B05488 = val + 0xF;
     }

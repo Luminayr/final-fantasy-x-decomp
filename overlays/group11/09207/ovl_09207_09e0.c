@@ -1,3 +1,4 @@
+#include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -35,10 +36,6 @@ typedef struct {
 } Obj5820;
 
 typedef struct {
-    u8 pad00[0x40];
-} OvlFade;
-
-typedef struct {
     u8 pad00[0x80];
     u8 b80;
     u8 b81;
@@ -54,11 +51,6 @@ typedef struct {
     u8 b99;
 } Obj5780;
 
-typedef struct {
-    u8 pad00[0x54];
-    s32 w54;
-} Obj58D0;
-
 extern u8 D_01B00040[];
 extern u8 D_01B00568[];
 extern u8 D_01B00580[];
@@ -66,8 +58,8 @@ extern void D_01B009C0(P8Task *);
 extern u8 D_01B04198[];
 extern Obj5780 D_01B05780;
 extern Obj5820 D_01B05820;
-extern OvlFade D_01B05850[];
-extern Obj58D0 D_01B058D0;
+extern P8Fade D_01B05850[];
+extern P8SoundFollower D_01B058D0;
 extern OvlCtx D_01B05930[];
 extern float D_01B05CC0;
 extern s32 D_01B05CC4;
@@ -92,8 +84,8 @@ extern int func_01B03BF8(void *, void *, float, int, int, int, void *);
 extern int func_01B03CD8(void *, void *);
 extern void func_01B04F80(void *, int);
 extern void func_01B050F0(void *, int);
-extern void func_01B053D0(void *, float, float, int, int);
-extern void func_01B05608(void *, void *, void *, int);
+extern void func_01B053D0(P8Fade *, float, float, int, int);
+extern void func_01B05608(P8SoundFollower *, void *, void *, int);
 
 void ovl_09207_0e30(P8Task *a0);
 void ovl_09207_0eb0(OvlCtx *a0);
@@ -206,7 +198,7 @@ int ovl_09207_09e0(void)
     func_01B04F80(&D_01B05780, 32);
 
     func_01B05608(&D_01B058D0, D_01B0C030, D_01B00568, 1);
-    D_01B058D0.w54 = 0;
+    D_01B058D0.target = 0;
     t = func_01B03898(ovl_09207_0e30);
     t->group = 2;
     func_01B03A60(t);

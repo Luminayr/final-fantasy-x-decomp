@@ -1,7 +1,7 @@
+#include "p8_effects.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09244 (0x01B00820..0x01B00AF4)
  * Load base: 0x01B00000, .text: 0x01B00820..0x01B00AF4 (1 function)
  */
-#include "common.h"
 #include "vu0.h"
 
 typedef struct Vec4 {
@@ -38,11 +38,6 @@ typedef struct SubC0 {
     u8 padB2[0x0E];
 } SubC0;
 
-typedef struct Sub5790 {
-    u8 pad00[0x54];
-    int w54;
-} Sub5790;
-
 extern u8 D_01B00040[];
 extern int D_01B00388[4];
 extern u8 D_01B00398[];
@@ -50,7 +45,7 @@ extern u8 D_01B003C8[];
 extern u8 D_01B05128[];
 extern OvlCtx D_01B05150[4];
 extern SubC0 D_01B05610[2];
-extern Sub5790 D_01B05790;
+extern P8SoundFollower D_01B05790;
 extern int D_01B057F0;
 extern OvlMgr D_01B057F8;
 extern void *D_01B05838;
@@ -71,7 +66,7 @@ int func_01B00D90(int);
 void func_01B04630(void *, void *, void *);
 void func_01B04738(void *, void *, void *);
 void func_01B04C88(void *, int, void *, int, float, float, float);
-void func_01B04FB0(void *, void *, void *, int);
+void func_01B04FB0(P8SoundFollower *, void *, void *, int);
 void func_01B029C8(int, void *, void *);
 u8 *func_01B035A0(void *);
 void func_01B03768(void *);
@@ -99,6 +94,7 @@ int func_01B00820(void)
         func_01B03900(mgr, ctx, 0, D_01B00388[i], 0.15f, 0,
                       (i == 3) ? func_01B03EC0 : func_01B03ED0);
         {
+            /* DEBT(REG): Keep vp in $3 to match the original register allocation. */
             register Vec4 *vp __asm__("$3") = &ctx->pos;
             MMI_COPY_LQ_A3(vp, &v0);
             MMI_COPY_SQ_A3(vp);
@@ -128,7 +124,7 @@ int func_01B00820(void)
     D_01B057F0 = 0;
     D_01B05610[0].w14 = 1;
     func_01B04FB0(&D_01B05790, D_01B0B1B0, D_01B00398, 1);
-    D_01B05790.w54 = -1;
+    D_01B05790.target = -1;
     func_01B029C8(-1, D_01B05128, D_01B003C8);
     t = func_01B035A0(func_01B00AF8);
     t[0x18] = 2;
