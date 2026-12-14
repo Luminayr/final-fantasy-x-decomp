@@ -1,24 +1,4 @@
-#include "common.h"
-
-typedef struct CamDbg {
-    u8 pad00[0x80];
-    float pitch;       /* 0x80 */
-    float yaw;         /* 0x84 */
-    float roll;        /* 0x88 */
-    u8 pad8C[4];
-    float eye[4];      /* 0x90 */
-    float ref[4];      /* 0xA0 */
-    u8 padB0[0xCC];
-    float dist;        /* 0x17C */
-    float scr_dpt;     /* 0x180 */
-    int active;        /* 0x184 */
-    u8 mode;           /* 0x188 */
-    s8 tgt_sel;        /* 0x189 */
-    s8 use_mtx;        /* 0x18A */
-    s8 pad18B;
-    s16 frame;         /* 0x18C */
-    s16 pad18E;
-} CamDbg;
+#include "scene_camera.h"
 
 typedef struct Vec3 {
     float x, y, z;
@@ -53,11 +33,11 @@ int func_01B023D8(int);
 int func_01B02408(int);
 int func_01B02800(void);
 void func_01B02780(int);
-CamDbg *func_01B02810(int);
+SceneCamera *func_01B02810(int);
 void func_01B01C50(float *, float *, float *);
-void func_01B02928(CamDbg *, int, Vec3 *, int, int);
-void func_01B02C00(CamDbg *, float *, int, int);
-void func_01B02C80(CamDbg *, float *, int, int);
+void func_01B02928(SceneCamera *, int, Vec3 *, int, int);
+void func_01B02C00(SceneCamera *, float *, int, int);
+void func_01B02C80(SceneCamera *, float *, int, int);
 void func_01B02420(float *);
 float func_01B01DF8(float *, float *);
 
@@ -92,7 +72,7 @@ void func_01B02D80(void)
     float v70[4];
     int p0, t0, p1, t1;
     int t1_2;
-    CamDbg *cam;
+    SceneCamera *cam;
     float da, dv;
     int i;
 
@@ -123,9 +103,9 @@ void func_01B02D80(void)
 
     cam = func_01B02810(-1);
     if (t0 & 0x10) {
-        cam->tgt_sel = (cam->tgt_sel + 1) & 1;
+        cam->targetSelect = (cam->targetSelect + 1) & 1;
     }
-    if (cam->tgt_sel == 0) {
+    if (cam->targetSelect == 0) {
         func_002B41B0(D_01B0B558);
     } else {
         func_002B41B0(D_01B0B568);
@@ -155,13 +135,13 @@ void func_01B02D80(void)
 
     if (!(p0 & 4)) {
         if (!(p0 & 1)) {
-            float *dst = (cam->tgt_sel == 0) ? cam->eye : cam->ref;
+            float *dst = (cam->targetSelect == 0) ? cam->eye : cam->ref;
             if (p0 & 0x2000) {
                 vec[0] = -dv;
             } else if (p0 & 0x8000) {
                 vec[0] = dv;
             }
-            if (cam->tgt_sel == 1) {
+            if (cam->targetSelect == 1) {
                 vec[0] = -vec[0];
             }
             if (p0 & 8) {
@@ -174,7 +154,7 @@ void func_01B02D80(void)
             } else if (p0 & 0x4000) {
                 dst[1] += dv;
             }
-            if (cam->tgt_sel == 0) {
+            if (cam->targetSelect == 0) {
                 func_002DD128(mtx);
                 func_002DD318(mtx, mtx, cam->yaw);
                 func_002DCE08(vec, mtx, vec);
@@ -213,9 +193,9 @@ void func_01B02D80(void)
     }
 
     if (p1 & 0x1000) {
-        cam->scr_dpt += 10.0f;
+        cam->screenDepth += 10.0f;
     } else if (p1 & 0x4000) {
-        cam->scr_dpt -= 10.0f;
+        cam->screenDepth -= 10.0f;
     }
 
     if (t1 & 0x80) {
@@ -223,7 +203,7 @@ void func_01B02D80(void)
         func_002EF240(D_01B0B588, (double)cam->pitch, (double)cam->yaw, (double)cam->roll);
         func_002EF240(D_01B0B5A0, (double)cam->eye[0], (double)cam->eye[1], (double)cam->eye[2]);
         func_002EF240(D_01B0B5B8, (double)cam->ref[0], (double)cam->ref[1], (double)cam->ref[2]);
-        func_002EF240(D_01B0B5D0, (double)cam->dist, (double)cam->scr_dpt);
+        func_002EF240(D_01B0B5D0, (double)cam->dist, (double)cam->screenDepth);
     } else if (t1 & 8) {
         if (D_01B0C7C0 >= 0) {
             D_01B0C7C0--;
@@ -244,7 +224,7 @@ void func_01B02D80(void)
     func_002B41B0(D_01B0B5E8, (double)cam->pitch, (double)cam->yaw, (double)cam->roll);
     func_002B41B0(D_01B0B5F8, (double)cam->eye[0], (double)cam->eye[1], (double)cam->eye[2]);
     func_002B41B0(D_01B0B608, (double)cam->ref[0], (double)cam->ref[1], (double)cam->ref[2]);
-    func_002B41B0(D_01B0B618, (double)cam->dist, (double)cam->scr_dpt);
+    func_002B41B0(D_01B0B618, (double)cam->dist, (double)cam->screenDepth);
 
     v70[0] = 0.0f;
     v70[1] = 0.0f;

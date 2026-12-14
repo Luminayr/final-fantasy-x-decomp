@@ -1,24 +1,4 @@
-#include "common.h"
-
-typedef struct CamDbg {
-    u8 pad00[0x80];
-    float pitch;       /* 0x80 */
-    float yaw;         /* 0x84 */
-    float roll;        /* 0x88 */
-    u8 pad8C[4];
-    float eye[4];      /* 0x90 */
-    float ref[4];      /* 0xA0 */
-    u8 padB0[0xCC];
-    float dist;        /* 0x17C */
-    float scr_dpt;     /* 0x180 */
-    int active;        /* 0x184 */
-    u8 mode;           /* 0x188 */
-    s8 b189;           /* 0x189 */
-    s8 use_mtx;        /* 0x18A */
-    u8 pad18B;
-    s16 counter;       /* 0x18C */
-    s16 pad18E;
-} CamDbg;
+#include "scene_camera.h"
 
 typedef struct Vec3 {
     float x, y, z;
@@ -53,7 +33,7 @@ int func_01B02180(int);
 int func_01B021B0(int);
 int func_01B025A8(void);
 void func_01B02528(int);
-CamDbg *func_01B025B8(int);
+SceneCamera *func_01B025B8(int);
 void func_002B41B0(const char *, ...);
 int func_002EF240(const char *, ...);
 void func_002DD128(void *);
@@ -61,9 +41,9 @@ void func_002DD270(void *, void *, float);
 void func_002DD318(void *, void *, float);
 void func_002DCE08(void *, void *, void *);
 void func_01B019F8(float *, float *, float *);
-void func_01B026D0(CamDbg *, int, Vec3 *, int, int);
-void func_01B029A8(CamDbg *, float *, int, int);
-void func_01B02A28(CamDbg *, float *, int, int);
+void func_01B026D0(SceneCamera *, int, Vec3 *, int, int);
+void func_01B029A8(SceneCamera *, float *, int, int);
+void func_01B02A28(SceneCamera *, float *, int, int);
 void func_002DD038(float *, float *, float *);
 double func_002E9290(double);
 double fptodp(float);
@@ -94,7 +74,7 @@ void func_01B02B28(void)
     int pad1_h;
     int pad1_t;
     int btn_b;
-    CamDbg *c;
+    SceneCamera *c;
     float rot_step;
     float mov_step;
     int i;
@@ -124,9 +104,9 @@ void func_01B02B28(void)
     }
     c = func_01B025B8(-1);
     if (pad0_t & 0x10) {
-        c->b189 = (c->b189 + 1) & 1;
+        c->targetSelect = (c->targetSelect + 1) & 1;
     }
-    if (c->b189 == 0) {
+    if (c->targetSelect == 0) {
         func_002B41B0(D_01B0AE98);
     } else {
         func_002B41B0(D_01B0AEA8);
@@ -152,13 +132,13 @@ void func_01B02B28(void)
     delta[2] = 0.0f;
     if (!(pad0_h & 0x4)) {
         if (!(pad0_h & 0x1)) {
-            float *tgt = (c->b189 == 0) ? c->eye : c->ref;
+            float *tgt = (c->targetSelect == 0) ? c->eye : c->ref;
             if (pad0_h & 0x2000) {
                 delta[0] = -mov_step;
             } else if (pad0_h & 0x8000) {
                 delta[0] = mov_step;
             }
-            if (c->b189 == 1) {
+            if (c->targetSelect == 1) {
                 delta[0] = -delta[0];
             }
             if (pad0_h & 0x8) {
@@ -171,7 +151,7 @@ void func_01B02B28(void)
             } else if (pad0_h & 0x4000) {
                 tgt[1] += mov_step;
             }
-            if (c->b189 == 0) {
+            if (c->targetSelect == 0) {
                 func_002DD128(mtx);
                 func_002DD318(mtx, mtx, c->yaw);
                 func_002DCE08(delta, mtx, delta);
@@ -209,16 +189,16 @@ void func_01B02B28(void)
         }
     }
     if (pad1_h & 0x1000) {
-        c->scr_dpt += 10.0f;
+        c->screenDepth += 10.0f;
     } else if (pad1_h & 0x4000) {
-        c->scr_dpt -= 10.0f;
+        c->screenDepth -= 10.0f;
     }
     if (pad1_t & 0x80) {
-        func_002EF240(D_01B0AEB8, c->counter);
+        func_002EF240(D_01B0AEB8, c->frame);
         func_002EF240(D_01B0AEC8, (double)c->pitch, (double)c->yaw, (double)c->roll);
         func_002EF240(D_01B0AEE0, (double)c->eye[0], (double)c->eye[1], (double)c->eye[2]);
         func_002EF240(D_01B0AEF8, (double)c->ref[0], (double)c->ref[1], (double)c->ref[2]);
-        func_002EF240(D_01B0AF10, (double)c->dist, (double)c->scr_dpt);
+        func_002EF240(D_01B0AF10, (double)c->dist, (double)c->screenDepth);
     } else if (pad1_t & 0x8) {
         if (D_01B0C0E0 >= 0) {
             D_01B0C0E0--;
@@ -237,7 +217,7 @@ void func_01B02B28(void)
     func_002B41B0(D_01B0AF28, (double)c->pitch, (double)c->yaw, (double)c->roll);
     func_002B41B0(D_01B0AF38, (double)c->eye[0], (double)c->eye[1], (double)c->eye[2]);
     func_002B41B0(D_01B0AF48, (double)c->ref[0], (double)c->ref[1], (double)c->ref[2]);
-    func_002B41B0(D_01B0AF58, (double)c->dist, (double)c->scr_dpt);
+    func_002B41B0(D_01B0AF58, (double)c->dist, (double)c->screenDepth);
     v1[0] = 0.0f;
     v1[1] = 0.0f;
     v1[2] = 0.0f;
