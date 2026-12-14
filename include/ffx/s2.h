@@ -135,14 +135,13 @@ extern char D_00319438[], D_0056E048[], D_0056E078[];
 #define S2_PcFileTblSet(s, n) (((void (*)(char *, int))PcFileTblSet)((s), (n))) /* DEBT(CAST): C definition takes one int, the original callers pass a string and a count */
 extern void func_001A46E8(void *o);
 extern char D_0056DB70[], D_0056DE30[], D_0056DE40[];
-typedef struct S2Obj9A { int w0; void *p4; int w8; void *pC; s16 h10; s16 h12; int w14; u64 f18; u8 sub20[0x40]; u8 sub60[0x40]; } S2Obj9A; /* DEBT(NAME): guessed */
-extern void func_0019A4E8(void *p);
+extern void func_0019A4E8(W3ImgPair *p);
 extern void func_001A4A78(void *p);
 extern void func_001A4E18(void *p);
-extern void func_0019A510(void *p);
+extern void func_0019A510(W3ImgPair *p);
 extern void func_001A4AA0(void *p);
 extern void func_001A4E40(void *p);
-extern void func_0019A578(void *p);
+extern void func_0019A578(W3ImgPair *p);
 struct RcfxSpring;
 void func_001A4B60(struct RcfxSpring *o, s32 n);
 void func_001A4F20(void *arg0, s32 n);

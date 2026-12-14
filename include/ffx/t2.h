@@ -100,18 +100,9 @@ void rcbgPreLoad(W3Reader *r);
 void rcbgSceneLoad(W3Pool *p, W3Reader *r);
 void rcbgSceneModelLoad(void *owner, W3Reader *r);
 void func_001941A0(void *owner, W3Reader *r);
-void *func_0019A6D8(void);
+W3ImgPair *func_0019A6D8(void);
 void func_001949E0(void *o);
 #define W3_CORE() (g_pMainWork != 0 ? g_pMainWork->core : 0) /* core of the global owner, or 0 */
-/* object read by func_001944C0: two image blocks */
-typedef struct W3ImgPair {
-    u8 pad0[0x10];
-    s16 h10;
-    s16 h12;
-    u8 pad14[0xC];
-    W3Img img20;
-    W3Img img60;
-} W3ImgPair;
 void func_00194420(W3Img *o, W3Reader *r);
 void func_001944C0(W3ImgPair *o, W3Reader *r);
 W3Item *func_00199288(W3Pool *p, int id, int n);

@@ -618,8 +618,8 @@ typedef struct {
 int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
 {
     volatile u8 pad[0x20];
-    u8 *s2;
-    void *s1;
+    T6_LtShape *shape;
+    W3ImgPair *anim;
     void *p;
     int i;
     u8 *src;
@@ -630,7 +630,7 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
     u8 b51;
 
     (void)pad;
-    s2 = (u8 *)D_006A3924->res[*(s32 *)(arg0 + 4)].shape;
+    shape = D_006A3924->res[*(s32 *)(arg0 + 4)].shape;
     f0 = 0.0f;
     arg1->f48 = f0;
     arg1->f44 = f0;
@@ -648,10 +648,10 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
     arg1->b76 = 0;
     arg1->b74 = b51;
     arg1->b75 = 0;
-    s1 = (void *)func_0019CFE0(*(u8 *)(arg0 + 0x50));
-    if (s1 != 0) {
-        func_0019D030(s1, *(unsigned long *)(s2 + *(s32 *)(s2 + 4) + 8));
-        arg1->b76 = arg1->b75 = func_0019D010(s1);
+    anim = func_0019CFE0(*(u8 *)(arg0 + 0x50));
+    if (anim != 0) {
+        func_0019D030(anim, T6_GetShapeTexture(shape)->tex0);
+        arg1->b76 = arg1->b75 = func_0019D010(anim);
     }
     if (*(float *)(arg0 + 0x20) == f0 && *(float *)(arg0 + 0x24) == f0 && *(float *)(arg0 + 0x28) == f0) {
         arg1->b77 = 0;
@@ -659,19 +659,19 @@ int func_00272780(u8 *arg0, YanagiWork272780 *arg1)
         arg1->b77 = 1;
     }
     if (arg1->b77 != 0) {
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(s2 + 0x12) * 6);
+        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->n * 6);
         arg1->p68 = p;
         if (p == 0) {
             return 0;
         }
-        p = pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(s2 + 0x12));
+        p = pppMemAlloc(D_006A3924, D_006A3924->sub, shape->n);
         arg1->p6C = p;
         if (p == 0) {
             return 0;
         }
-        func_002EF0D0(p, 1, *(s16 *)(s2 + 0x12));
-        src = s2 + *(s32 *)(s2 + 8);
-        for (i = 0; i < *(s16 *)(s2 + 0x12); i++) {
+        func_002EF0D0(p, 1, shape->n);
+        src = (u8 *)shape + shape->ofs;
+        for (i = 0; i < shape->n; i++) {
             s = (u16 *)((int)(i * 6) + (int)src);
             d = (u16 *)((int)(i * 6) + (int)arg1->p68);
             d[0] = s[0];
@@ -814,7 +814,7 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
         if (((u8 *)k)[0x51] != 0) {
             w[0x74]++;
             if (w[0x74] >= ((u8 *)k)[0x51]) {
-                int anim = func_0019CFE0(((u8 *)k)[0x50]);
+                W3ImgPair *anim = func_0019CFE0(((u8 *)k)[0x50]);
                 if (anim != 0) {
                     w[0x75]++;
                     if (w[0x75] >= w[0x76]) {
@@ -876,9 +876,9 @@ int func_00272F80(u8 *k, u8 *w)
     s16 minv[8];
     s16 maxv[8];
     T6_LtPt *vtx = 0;
-    u8 *mdl;
+    T6_LtShape *mdl;
     int i;
-    int anim;
+    W3ImgPair *anim;
 
     u32 id;
 
@@ -887,7 +887,7 @@ int func_00272F80(u8 *k, u8 *w)
     if (id == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(id << 3) + 7];
+    mdl = D_006A3924->res[id].shape;
     if (mdl == 0) {
         return;
     }
@@ -896,12 +896,12 @@ int func_00272F80(u8 *k, u8 *w)
     VU0_SQC2(0, 0, w + 0x50);
     VU0_SQC2(0, 0, w + 0x60);
     *(float *)(w + 0x80) = *(float *)(w + 0x84) = *(float *)(w + 0x88) = *(float *)(w + 0x70) = *(float *)(w + 0x74) = *(float *)(w + 0x78) = 0.0f;
-    if (*(s16 *)(mdl + 0x12) > 0) {
-        vtx = (T6_LtPt *)(mdl + *(u32 *)(mdl + 8));
+    if (mdl->n > 0) {
+        vtx = (T6_LtPt *)((u8 *)mdl + mdl->ofs);
         minv[0] = maxv[0] = vtx[0].x;
         minv[1] = maxv[1] = vtx[0].y;
         minv[2] = maxv[2] = vtx[0].z;
-        for (i = 1; i < *(s16 *)(mdl + 0x12); i++) {
+        for (i = 1; i < mdl->n; i++) {
             if (vtx[i].x < minv[0]) {
                 minv[0] = vtx[i].x;
             } else if (vtx[i].z < minv[2]) {
@@ -930,7 +930,7 @@ int func_00272F80(u8 *k, u8 *w)
     w[0xE1] = 0;
     anim = func_0019CFE0(k[0x80]);
     if (anim != 0) {
-        func_0019D030(anim, *(u64 *)(mdl + *(u32 *)(mdl + 4) + 8));
+        func_0019D030(anim, T6_GetShapeTexture(mdl)->tex0);
         w[0xE2] = w[0xE1] = func_0019D010(anim);
     }
     w[0xE3] = 0;
@@ -943,24 +943,24 @@ int func_00272F80(u8 *k, u8 *w)
     w[0xE5] = 0;
     w[0xE4] = 0;
     if (w[0xE3] != 0 && vtx != 0) {
-        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(mdl + 0x12) * 6);
+        *(T6_LtPt **)(w + 0xD0) = (T6_LtPt *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 6);
         if (*(T6_LtPt **)(w + 0xD0) == 0) {
             return 0;
         }
-        for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
+        for (i = 0; i < mdl->n; i++) {
             (*(T6_LtPt **)(w + 0xD0))[i].x = vtx[i].x;
             (*(T6_LtPt **)(w + 0xD0))[i].y = vtx[i].y;
             (*(T6_LtPt **)(w + 0xD0))[i].z = vtx[i].z;
         }
-        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(mdl + 0x12) * 2);
+        *(s16 **)(w + 0xD4) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 2);
         if (*(s16 **)(w + 0xD4) == 0) {
             return 0;
         }
-        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, *(s16 *)(mdl + 0x12) * 2);
+        *(s16 **)(w + 0xD8) = (s16 *)pppMemAlloc(D_006A3924, D_006A3924->sub, mdl->n * 2);
         if (*(s16 **)(w + 0xD8) == 0) {
             return 0;
         }
-        for (i = 0; i < *(s16 *)(mdl + 0x12); i++) {
+        for (i = 0; i < mdl->n; i++) {
             (*(s16 **)(w + 0xD4))[i] = (s16)(((float)vtx[i].x - *(float *)(w + 0x90)) * 65536.0f / *(float *)(w + 0xB0));
             (*(s16 **)(w + 0xD8))[i] = (s16)(((float)vtx[i].z - *(float *)(w + 0x98)) * 65536.0f / *(float *)(w + 0xB4));
         }
@@ -1184,7 +1184,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
         if (k[0x81] != 0) {
             w[0xE0]++;
             if (w[0xE0] >= k[0x81]) {
-                int anim = func_0019CFE0(k[0x80]);
+                W3ImgPair *anim = func_0019CFE0(k[0x80]);
                 if (anim != 0) {
                     w[0xE0] = 0;
                     w[0xE1]++;
@@ -1903,7 +1903,7 @@ typedef struct YanagiMotion {
 
 void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
     T6_LtShape *shape;
-    void *anim;
+    W3ImgPair *anim;
     float f0;
     u32 delay;
 
@@ -1928,9 +1928,9 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
         w->frameCount = 0;
         w->timer = delay;
         w->animFrame = 0;
-        anim = (void *)func_0019CFE0(k->animId);
+        anim = func_0019CFE0(k->animId);
         if (anim != 0) {
-            func_0019D030(anim, *(unsigned long *)((u8 *)shape + shape->animOffset + 8));
+            func_0019D030(anim, T6_GetShapeTexture(shape)->tex0);
             w->frameCount = w->animFrame = func_0019D010(anim);
         }
         w->b8F = 0;
@@ -2036,7 +2036,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, ScriptCtx *ctx)
         if (k->frameDelay != 0) {
             w->timer++;
             if (w->timer >= k->frameDelay) {
-                int anim = func_0019CFE0(k->animId);
+                W3ImgPair *anim = func_0019CFE0(k->animId);
                 if (anim != 0) {
                     w->timer = 0;
                     w->animFrame++;

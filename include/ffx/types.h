@@ -850,6 +850,28 @@ typedef struct W3Img {
     int i3C;
 } W3Img;
 
+/* GS TEX0 register (sceGsTex0 layout) */
+typedef struct V2Tex0 {
+    u64 tbp0 : 14; u64 tbw : 6; u64 psm : 6; u64 tw : 4; u64 th : 4; u64 tcc : 1; u64 tfx : 2;
+    u64 cbp : 14; u64 cpsm : 4; u64 csm : 1; u64 csa : 5; u64 cld : 3;
+} V2Tex0;
+
+/* Shared by resource types 0x20003 and 0x20006. */
+typedef struct W3ImgPair {
+    u32 id;
+    void (*dtor)(struct W3ImgPair *);
+    void (*update)(struct W3ImgPair *);
+    void (*draw)(struct W3ImgPair *);
+    s16 width, height;
+    int w14;
+    union {
+        u64 raw;
+        V2Tex0 fields;
+    } tex0;
+    W3Img image;
+    W3Img palette;
+} W3ImgPair;
+
 typedef struct W3Blk { /* DEBT(NAME): guess: 0x10-byte member handled by func_002DD948 */
     u32 flags;           /* bit0: hidden (func_00198908) */
     u16 h04;

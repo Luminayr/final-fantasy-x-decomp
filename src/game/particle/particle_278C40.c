@@ -353,75 +353,57 @@ void func_00279558(ScriptWork *base, T6_VKeyF *k, ScriptCtx *ctx)
     }
 }
 
-typedef struct P279600Src {
-    int w0;
-    int id;
-    float f8;
-    float fC;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    u8 b20;
-    u8 b21;
-    u8 b22;
-    u8 b23;
-} P279600Src;
+typedef struct TextureMotionKey {
+    u32 frame, id;
+    float u, du, ddu;
+    float v, dv, ddv;
+    u8 billboard, animate, animId, frameDelay;
+    u16 drawId;
+    u8 mode, flag200, flag100, flag2000;
+} TextureMotionKey;
 
-typedef struct P279600Dst {
-    P279600Src *src;
-    float f4;
-    float f8;
-    float fC;
-    float f10;
-    float f14;
-    float f18;
-    s8 b1C;
-    u8 b1D;
-    s8 b1E;
-    s8 b1F;
-} P279600Dst;
+typedef struct TextureMotionWork {
+    TextureMotionKey *src;
+    float u, du, ddu;
+    float v, dv, ddv;
+    u8 scrolling, timer, animFrame, frameCount;
+} TextureMotionWork;
 
-typedef struct P279600Shape {
-    int w0;
-    int ofs4;
-} P279600Shape;
-
-void func_00279600(P279600Src *s, P279600Dst *d)
+void func_00279600(TextureMotionKey *s, TextureMotionWork *d)
 {
-    P279600Shape *shape;
-    int h;
+    T6_LtShape *shape;
+    W3ImgPair *h;
 
-    shape = (P279600Shape *)D_006A3924->res[s->id].shape;
-    d->f4 = s->f8;
-    d->f10 = s->f14;
-    d->f8 = d->fC = d->f14 = d->f18 = 0.0f;
-    d->b1C = 0;
+    shape = D_006A3924->res[s->id].shape;
+    d->u = s->u;
+    d->v = s->v;
+    d->du = d->ddu = d->dv = d->ddv = 0.0f;
+    d->scrolling = 0;
     d->src = s;
-    if (s->fC != 0.0f || s->f10 != 0.0f || s->f18 != 0.0f || s->f1C != 0.0f) {
-        d->b1C = 1;
+    if (s->du != 0.0f || s->ddu != 0.0f || s->dv != 0.0f || s->ddv != 0.0f) {
+        d->scrolling = 1;
     }
-    d->b1D = s->b23;
-    d->b1E = d->b1F = 0;
-    if (s->b21 != 0) {
-        h = func_0019CFE0(s->b22);
+    d->timer = s->frameDelay;
+    d->animFrame = d->frameCount = 0;
+    if (s->animate != 0) {
+        h = func_0019CFE0(s->animId);
         if (h != 0) {
-            func_0019D030(h, *(u64 *)((char *)shape + shape->ofs4 + 8));
-            d->b1F = d->b1E = func_0019D010(h);
+            func_0019D030(h, T6_GetShapeTexture(shape)->tex0);
+            d->frameCount = d->animFrame = func_0019D010(h);
         }
     }
 }
 
-void func_00279728(char *base, ScriptCtx *ctx) {
-    Wkw0w4w8 *w = SLOT_WORK(Wkw0w4w8, base, ctx, 2);
+void func_00279728(ScriptWork *base, ScriptCtx *ctx) {
+    TextureMotionWork *w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
 
-    w->w0 = 0;
+    w->src = 0;
 }
 
-void func_00279740(char *base, ScriptCtx *ctx) {
-    Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
+void func_00279740(ScriptWork *base, ScriptCtx *ctx) {
+    TextureMotionWork *w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
 
-    w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
+    w->du = w->ddu = w->dv = w->ddv = 0.0f;
 }
 
 void func_00279768(void) {
@@ -432,7 +414,7 @@ extern void func_002DD0C0(void *, void *);
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 
-void func_00279770(char *base, R6Src *k, ScriptCtx *ctx)
+void func_00279770(ScriptWork *base, TextureMotionKey *k, ScriptCtx *ctx)
 {
     Draw278CB8 draw;
     float mat0[16] __attribute__((aligned(16)));
@@ -440,14 +422,14 @@ void func_00279770(char *base, R6Src *k, ScriptCtx *ctx)
     float mat2[16] __attribute__((aligned(16)));
     float mat3[16] __attribute__((aligned(16)));
     float mat4[16] __attribute__((aligned(16)));
-    R6Dst *w;
-    u8 *mdl;
+    TextureMotionWork *w;
+    T6_LtShape *mdl;
 
-    w = SLOT_WORK(R6Dst, base, ctx, 2);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    w = SLOT_WORK(TextureMotionWork, base, ctx, 2);
+    if (k->id == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->id].shape;
     if (mdl == 0) {
         return;
     }
@@ -455,90 +437,90 @@ void func_00279770(char *base, R6Src *k, ScriptCtx *ctx)
         func_00279600(k, w);
     }
     if (D_006A3BC4 == 0) {
-        if (((u8 *)w)[0x1C] != 0) {
-            if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-                w->f8 += *(float *)((u8 *)k + 0xC);
-                w->fC += *(float *)((u8 *)k + 0x10);
-                w->f14 += *(float *)((u8 *)k + 0x18);
-                w->f18 += *(float *)((u8 *)k + 0x1C);
+        if (w->scrolling != 0) {
+            if (k->frame == (u32)base->owner) {
+                w->du += k->du;
+                w->ddu += k->ddu;
+                w->dv += k->dv;
+                w->ddv += k->ddv;
             }
-            w->f8 += w->fC;
-            w->f4 += w->f8;
-            w->f14 += w->f18;
-            w->f10 += w->f14;
-            w->f4 = (float)func_002E8D40((double)w->f4, 32768.0);
-            w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
+            w->du += w->ddu;
+            w->u += w->du;
+            w->dv += w->ddv;
+            w->v += w->dv;
+            w->u = (float)func_002E8D40((double)w->u, 32768.0);
+            w->v = (float)func_002E8D40((double)w->v, 32768.0);
         }
-        if (((u8 *)k)[0x21] != 0) {
-            ((u8 *)w)[0x1D]++;
-            if (((u8 *)w)[0x1D] >= ((u8 *)k)[0x23]) {
-                int anim = func_0019CFE0(((u8 *)k)[0x22]);
+        if (k->animate != 0) {
+            w->timer++;
+            if (w->timer >= k->frameDelay) {
+                W3ImgPair *anim = func_0019CFE0(k->animId);
                 if (anim != 0) {
-                    ((u8 *)w)[0x1D] = 0;
-                    ((u8 *)w)[0x1E]++;
-                    if (((u8 *)w)[0x1E] >= ((u8 *)w)[0x1F]) {
-                        ((u8 *)w)[0x1E] = 0;
+                    w->timer = 0;
+                    w->animFrame++;
+                    if (w->animFrame >= w->frameCount) {
+                        w->animFrame = 0;
                     }
-                    func_0019D008(anim, ((u8 *)w)[0x1E]);
+                    func_0019D008(anim, w->animFrame);
                 }
             }
         }
     }
-    MUL_COL_278CB8(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MUL_COL_278CB8(draw.col, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
-    if (((u8 *)k)[0x20] != 0) {
+    if (k->billboard != 0) {
         func_002DCF48(mat0, D_006A3970);
         func_002DD0C0(mat1, D_006A3930);
         func_002DD948(&mat1[12], &mat0[12]);
-        func_002DCE38(mat3, mat1, base + 0x10);
+        func_002DCE38(mat3, mat1, base->m10);
         func_002DCE38(mat2, D_006A3970, mat3);
         func_002DCE38(mat2, D_006A3A70, mat2);
     } else {
-        func_002DD0C0(mat2, base + 0x50);
-        func_002DD0C0(mat3, base + 0x10);
+        func_002DD0C0(mat2, base->m50);
+        func_002DD0C0(mat3, base->m10);
     }
     draw.flags = 0;
-    if (((u8 *)k)[0x26] & 2) {
+    if (k->mode & 2) {
         draw.flags = 4;
-    } else if (((u8 *)k)[0x26] & 1) {
+    } else if (k->mode & 1) {
         draw.flags = 0x80;
     }
-    if (!(*(u32 *)mdl & 1)) {
+    if (!(mdl->flags & 1)) {
         draw.flags |= 8;
     }
-    if (!(*(u32 *)mdl & 2)) {
+    if (!(mdl->flags & 2)) {
         draw.flags |= 0x10;
     }
-    if (((u8 *)k)[0x27] != 0) {
+    if (k->flag200 != 0) {
         draw.flags |= 0x200;
     }
-    if (((u8 *)k)[0x28] != 0) {
+    if (k->flag100 != 0) {
         draw.flags |= 0x100;
     }
-    if (((u8 *)k)[0x29] != 0) {
+    if (k->flag2000 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
         draw.x30 = mat4;
-        func_002DCE38(mat4, D_006A39B0, base + 0x10);
+        func_002DCE38(mat4, D_006A39B0, base->m10);
     } else {
         draw.x30 = 0;
     }
     draw.x04 = D_00303550;
-    if (((u8 *)k)[0x24] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw.x08 = mdl->drawId;
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x24);
+        draw.x08 = k->drawId;
     }
     draw.x24 = D_006A3B70;
     draw.x20 = mat2;
     draw.x28 = D_006A3B30;
     draw.x2C = mat3;
-    draw.x10 = (s32)(w->f4 * 65536.0f);
+    draw.x10 = (s32)(w->u * 65536.0f);
     draw.x34 = D_006A3BCC;
-    draw.x14 = (s32)(w->f10 * 65536.0f);
-    draw.x38 = *(u32 *)(base + 0x90);
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x14 = (s32)(w->v * 65536.0f);
+    draw.x38 = (u32)base->pts;
+    draw.x3C = base->w94;
     draw.x0A = 0;
     draw.x0C = 0;
     draw.x1C = 0;

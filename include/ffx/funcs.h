@@ -1532,7 +1532,7 @@ void func_0018F310(W3Obj20 *o);
 void func_0018FC10(void *p);
 int rcbgIDLoad(void);
 void *func_00194AB0(int a, int b);
-int func_00194B10(int a, int b);
+W3Item *func_00194B10(int a, int b);
 void rcbgGuideSetModelFromIdMap(struct W3Sub *sub, void *item);
 void func_00196638(struct W3Sub *sub);
 void func_00196640(struct W3Sub *sub, int a);
@@ -1552,9 +1552,14 @@ void func_00198760(void *p, int a, float *v);
 void func_00198CA8(W3Blk *blk, int a);
 void rcbgSceneSetMatrix(W3Pool *pool);
 void func_0019A2E0(W3Img *img);
-void func_0019A5B0(void *p, int v);
-int func_0019A5F0(void *o);
-void func_0019A6A8(void *o);
+void func_0019A5B0(W3ImgPair *p, int v);
+int func_0019A5F0(W3ImgPair *o);
+void func_0019A610(W3ImgPair *o, V2Tex0 tex);
+W3ImgPair *func_0019CFE0(int id);
+void func_0019D008(W3ImgPair *o, int frame);
+int func_0019D010(W3ImgPair *o);
+void func_0019D030(W3ImgPair *o, V2Tex0 tex);
+void func_0019A6A8(W3ImgPair *o);
 W3Obj *func_0019AB50(int a, int b, int c); /* DEBT(TYPE): returns an object by (group, table, index); the W3Obj return type is a guess (groups 0x5A and 0x5B+n share one layout here) */
 void func_0019B810(void *p, int a, int b, int c);
 void func_0019B878(void *p);
@@ -3219,8 +3224,8 @@ void func_00279458(char *base, ScriptCtx *ctx);
 void func_00279478(char *base, ScriptCtx *ctx);
 void func_00279528(char *base, ScriptCtx *ctx);
 void func_00279550(char *base, ScriptCtx *ctx);
-void func_00279728(char *base, ScriptCtx *ctx);
-void func_00279740(char *base, ScriptCtx *ctx);
+void func_00279728(ScriptWork *base, ScriptCtx *ctx);
+void func_00279740(ScriptWork *base, ScriptCtx *ctx);
 void func_00279768(void);
 void func_00279BF0(char *base, ScriptCtx *ctx);
 void func_0027A150(char *base, ScriptCtx *ctx);
@@ -4136,7 +4141,7 @@ void func_00171568(void (*fn)(void));
 
 s32 func_002FE048(u8 *a, void *buf);
 
-void *func_0019A4A8(void);
+W3ImgPair *func_0019A4A8(void);
 
 void func_00174A08(int a);
 

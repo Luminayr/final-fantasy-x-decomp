@@ -152,14 +152,6 @@ void func_00198888(W3Blk *b, int n);
 
 u8 *func_00193C80(W3Voice *v);
 
-/* GS TEX0 register (sceGsTex0 layout) */
-typedef struct V2Tex0 {
-    u64 tbp0 : 14; u64 tbw : 6; u64 psm : 6; u64 tw : 4; u64 th : 4; u64 tcc : 1; u64 tfx : 2;
-    u64 cbp : 14; u64 cpsm : 4; u64 csm : 1; u64 csa : 5; u64 cld : 3;
-} V2Tex0;
-
-void func_0019A610(void *o, V2Tex0 tex); /* (moved here from funcs.h: needs V2Tex0) */
-
 /* ======== 0x19AB50: model data reached through an entity slot (DEBT(NAME): guesses) ======== */
 typedef struct V2MdlEnt { u8 pad00[0xC]; int *offs; } V2MdlEnt; /* 0x10 */
 typedef struct V2MdlHdr { u8 pad00[0x28]; V2MdlEnt ent[1]; } V2MdlHdr;
