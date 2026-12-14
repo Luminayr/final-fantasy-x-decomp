@@ -333,7 +333,7 @@ extern s32 D_005808BC;
 extern u8 D_00580914;
 extern u8 D_00580915;
 extern s32 D_00580920;
-extern Cmd16 *D_00580928;
+extern GsDmaPkt *D_00580928;
 extern u8 *D_00580934; /* write cursor of a record stream (advanced by 4 in c_11E180.c) */
 extern s32 D_00580B00;
 extern s8 D_00580B04;

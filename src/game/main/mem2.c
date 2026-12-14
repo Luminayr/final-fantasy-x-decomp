@@ -67,7 +67,7 @@ s32 func_0011D718(s32 a, s32 b)
     return func_0011C6E0(0, 0xD, a, b);
 }
 
-Cmd16 *func_0011D740(void)
+GsDmaPkt *func_0011D740(void)
 {
     return D_00580928;
 }

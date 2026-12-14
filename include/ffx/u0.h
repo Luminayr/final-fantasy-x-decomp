@@ -102,7 +102,7 @@ extern u64 D_006F2D58;
 void func_002B2B30(void *p, int a, int b, int c);
 extern u16 D_0058F91C;
 void func_00118CD8(void);
-Cmd16 *Sg_GsEnd2(void);
+GsDmaPkt *Sg_GsEnd2(void);
 void Sg_GsFRAME(int a, int b);
 void Sg_GsFRAME2(int a, int b);
 void Sg_GsFRAME_16(int a, int b);
