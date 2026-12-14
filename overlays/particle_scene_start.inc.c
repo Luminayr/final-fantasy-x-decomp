@@ -1,0 +1,70 @@
+#include "model_particle_scene.h"
+
+extern u8 D_01BABFD0[];
+/* Both scenes use the same arena layout. units.json relocates the symbols per scene. */
+typedef struct {
+    u8 heap[0x40000];
+    u8 work[0x100000];
+    u8 scriptBuffer[0x30000];
+    u8 meshBuffer[0x80000];
+    u8 scratch[0x10000];
+    ParticleScene9607 scene;
+} ParticleSceneArena;
+
+extern ParticleSceneArena D_01BC7140;
+extern u8 D_01B100E0[];
+extern u8 D_01B00040[];
+extern u8 D_01B00810[];
+extern u8 D_01B009B0[];
+extern P8PppMgr D_01B0A860[];
+extern u32 D_01B0A8A0;
+extern void *D_01B0A8A4;
+extern u8 D_01B0A8A8[];
+extern u8 D_01B0A908[];
+extern ParticleScene9607 *D_01B0A988;
+extern struct YiMesh1854D8 *D_01B0A98C;
+extern u8 *D_01B0A990;
+
+void func_002B4980(void *a0);
+P8PppCfg *func_002B49A0(void *a0, int a1, int a2);
+void func_01B06010(P8PppMgr *a0, void *a1, void *a2, int a3);
+void func_01B012B8(void);
+void func_01B01A90(void);
+void func_01B055F8(int a0);
+void func_01B09678(void *a0, void *a1);
+P8Task *func_01B05D88(P8TaskFn fn);
+void func_01B05F50(P8Task *task);
+void func_01B09E20(void *a0, int a1);
+void func_01B011A0(P8Task *task);
+void func_01B01250(P8Task *task);
+
+int func_01B01058(void)
+{
+    ParticleSceneArena *arena;
+    P8PppMgr *manager;
+    P8Task *task;
+
+    func_002B4980(D_01BABFD0);
+    arena = &D_01BC7140;
+    D_01B0A8A0 = 0;
+    D_01B0A8A4 = arena->work;
+    D_01B0A990 = arena->scriptBuffer;
+    D_01B0A98C = (struct YiMesh1854D8 *)arena->meshBuffer;
+    D_01B0A988 = &arena->scene;
+    manager = D_01B0A860;
+    manager->cfg = func_002B49A0(D_01B100E0, 8, 0);
+    func_01B06010(manager, D_01B00040, arena->heap, sizeof(arena->heap));
+    func_01B012B8();
+    func_01B01A90();
+    func_01B055F8(1);
+    func_01B09678(D_01B0A8A8, D_01B00810);
+    func_01B09678(D_01B0A908, D_01B009B0);
+    task = func_01B05D88(func_01B011A0);
+    task->group = 1;
+    func_01B05F50(task);
+    func_01B09E20(arena->scratch, 0x200);
+    task = func_01B05D88(func_01B01250);
+    task->group = 2;
+    func_01B05F50(task);
+    return 0;
+}

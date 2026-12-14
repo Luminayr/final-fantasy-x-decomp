@@ -6,7 +6,7 @@ extern ParticleScene9607 *D_01B0A988;
 
 void func_01B05E08(P8Task *a0);
 void func_01B06558(void *a0, void *a1);
-void func_01B060E8(void *, ParticleModel *, int, int, int, int, float);
+extern s32 func_01B060E8(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 
 void func_01B02E48(void)
 {

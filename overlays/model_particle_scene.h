@@ -86,7 +86,8 @@ typedef struct {
 
 /* Scenes 09607 and 09656 share this layout. */
 typedef struct {
-    u8 pad00[0x4C0];
+    ParticleModel startModel;
+    u8 pad130[0x390];
     ParticleModel groundModel;
     ParticleModel sourceModel;
     ParticleModel burstModel;
@@ -103,7 +104,8 @@ typedef struct {
     float ground[4];
     float origin[4];
     float offsetPoint[4];
-    u8 pad2B60[0x20];
+    float sourceVelocity[4];
+    float sourceAcceleration[4];
     ModelParticleBounds bounds;
     BeamPath beams[2];
     Emitter emitter;
@@ -113,7 +115,9 @@ typedef struct {
     ParticleTimer beamTimer;
     ParticleTimer impactTimer;
     ParticleShake shakes[2];
-    u8 pad3864[0x9C];
+    u8 pad3864[0xC];
+    u8 effect[0x10];
+    u8 pad3880[0x80];
     Burst impact;
     u8 pad3A28[0x18];
     Burst burst;

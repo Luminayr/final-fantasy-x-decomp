@@ -4,12 +4,12 @@
 extern ParticleScene9607 *D_01B0BC98;
 extern u8 D_01B0BB70[];
 extern u8 D_01B0BC78[];
-extern int D_01B00E98[];
+extern ParticleObjectConfig D_01B00E98;
 extern void func_01B049D0(int, float *, int);
 extern float func_01B048A8(int);
 extern int func_001ACEA0(void);
 extern float func_002B3DB0(float);
-extern int func_01B072F0(void *, ParticleModel *, int, int, int, int, float);
+extern s32 func_01B072F0(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 extern void func_01B078B0(void);
 extern void *func_01B04780(int);
 extern void func_01B05C40(int, void *);
@@ -22,7 +22,7 @@ void func_01B04108(void)
     ParticleModel *obj = D_01B0BC98->targetModels;
     int target;
 
-    for (target = 0; target < D_01B00E98[1]; target++) {
+    for (target = 0; target < D_01B00E98.count; target++) {
         float heading;
         int delay;
         int j;

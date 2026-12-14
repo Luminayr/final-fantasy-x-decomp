@@ -7,7 +7,7 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 extern ParticleScene9607 *D_01B0A988;
-extern s32 D_01B00B50[];
+extern ParticleObjectConfig D_01B00B50;
 extern u8 D_01B0A860[];
 extern u8 D_01B0A968[];
 
@@ -15,7 +15,7 @@ extern void func_01B037C8(s32, float *, s32);
 extern float func_01B036A0(s32);
 extern s32 func_001ACEA0(void);
 extern float func_002B3DB0(float);
-extern s32 func_01B060E8(void *, ParticleModel *, int, int, int, int, float);
+extern s32 func_01B060E8(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 extern void func_01B066A8(void);
 extern s32 func_01B03578(s32);
 extern void func_01B04A38(s32, s32);
@@ -27,7 +27,7 @@ void func_01B02F40(void) {
     ParticleModel *obj = D_01B0A988->targetModels;
     s32 i;
 
-    for (i = 0; i < D_01B00B50[1]; i++) {
+    for (i = 0; i < D_01B00B50.count; i++) {
         float heading;
         s32 delay;
         s32 j;

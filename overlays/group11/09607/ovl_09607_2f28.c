@@ -5,7 +5,7 @@ extern u8 D_01B0BB70[];
 extern ParticleScene9607 *D_01B0BC98;
 
 extern void func_01B061C0(s32, void *, void *);
-extern s32 func_01B072F0(void *, ParticleModel *, s32, s32, s32, s32, float);
+extern s32 func_01B072F0(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 extern void func_01B0AC18(ParticleShake *, s32);
 extern void func_01B0B6C8(Burst *, s32);
 extern P8Task *func_01B06F90(P8TaskFn);

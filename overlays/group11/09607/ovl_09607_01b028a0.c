@@ -1,17 +1,12 @@
 #include "model_particle_scene.h"
 #include "vu0.h"
 
-typedef struct Ovl09607Info {
-    int w00;
-    int w04;
-} Ovl09607Info;
-
-extern Ovl09607Info D_01B00E98;
+extern ParticleObjectConfig D_01B00E98;
 extern u8 D_01B0BB70[];
 extern ParticleScene9607 *D_01B0BC98;
 
 void func_01B05D60(int a0, int a1);
-void func_01B072F0(void *a0, void *a1, int a2, int a3, int a4, int a5, float a6);
+extern s32 func_01B072F0(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 void func_01B0A9A0(ColorTrack *a0, int a1);
 void func_01B0AB10(ParticleTimer *a0, int a1);
 void func_01B0AC18(ParticleShake *a0, int a1);
@@ -65,8 +60,7 @@ void func_01B028A0(void)
     s = &w->sourceModel;
     func_01B072F0(D_01B0BB70, s, 5, 0, 0, 0, 0.15f);
     {
-        /* DEBT(REG): Keep the model position in v1 across the quadword copy. */
-        register float *p __asm__("$3") = s->position;
+        float *p = s->position;
         copy_vec(p, w->ground);
         s->heading = w->heading;
         s->position[1] -= 60.0f;
@@ -76,15 +70,14 @@ void func_01B028A0(void)
     s = &w->groundModel;
     func_01B072F0(D_01B0BB70, s, 4, 0, 0, 0, 0.5f);
     {
-        /* DEBT(REG): Keep the model position in v1 across the quadword copy. */
-        register float *p __asm__("$3") = s->position;
+        float *p = s->position;
         MMI_COPY_LQ_A3(p, w->ground);
         MMI_COPY_SQ_A3(p);
     }
     s->heading = w->heading;
     s->position[1] -= 20.0f;
 
-    for (i = 0; i < D_01B00E98.w04; i++) {
+    for (i = 0; i < D_01B00E98.count; i++) {
         func_01B05D60(i, 6);
     }
 }
