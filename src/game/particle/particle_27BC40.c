@@ -284,19 +284,6 @@ void func_0027C0A0(char *base, R6Src *k, ScriptCtx *ctx)
 
 /* One emitter samples velocity by age. The extended form integrates
  * acceleration in each particle and shifts the draw parameters by 0x10. */
-typedef struct ParticleTransform {
-    Vec4 translation;
-    Vec4 scale;
-    u8 mode;
-} ParticleTransform;
-
-typedef struct ParticleDrawKey {
-    u8 burst, interval;
-    u8 flag800, flag400, secondMatrix;
-    u8 pad5[11];
-    ParticleTransform local;
-} ParticleDrawKey;
-
 typedef struct ParticleTrackKey {
     u32 frame, id;
     int count;
@@ -478,8 +465,6 @@ void func_0027C8B0(int *a) {
 }
 
 #include "vu0.h"
-void func_00270E40(float *v, float *d, int mode);
-void func_00270EE8(float *v, float *d, int mode);
 extern void op_rot_m_z(void *, void *, float);
 
 void func_0027C8B8(Particle *p, ParticleTrackKey *k, ParticleTrackWork *s)
@@ -519,7 +504,7 @@ void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, ScriptCtx *ctx)
         if (k->draw.burst != 0) {
             do {
                 Particle *p = &s->parts[s->next];
-                register u32 idx __asm__("$2"); /* DEBT(REG): increment the circular slot in v0 before comparing with capacity */
+                u32 idx;
                 func_0027C8B8(p, k, s);
                 VU0_SQC2(0, 0, &p->position);
                 func_00270E40(&p->position.x, k->spread, k->spreadMode);

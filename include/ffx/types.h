@@ -3056,18 +3056,53 @@ typedef union ParticleSpeed {
     float f;
 } ParticleSpeed;
 
-typedef struct T6_PKey {
-    u8 pad0[4];
-    u32 id;
+typedef struct ParticleTransform {
+    Vec4 translation;
+    Vec4 scale;
+    u8 mode;
+    u8 flipMask;
+} ParticleTransform;
+
+typedef struct ParticleDrawKey {
+    u8 burst, interval;
+    u8 flag800, flag400, secondMatrix;
+    u8 pad5[11];
+    ParticleTransform local;
+} ParticleDrawKey;
+
+typedef struct PtEmitter {
+    u32 frame, id;
     int count;
     ParticleSpeed speed;
-    u8 pad10[0x40];
-    Vec4 velB;
-    Vec4 vel;
-    u8 pad70[0x20];
-    Vec4 accB;
-    Vec4 acc;
-} T6_PKey, PtEmitter, PtEmitterB;
+    float spread[4];
+    u8 spreadMode;
+    u8 pad21[0x1F];
+    Vec4 velocity;
+    float velocityRange[4];
+    Vec4 acceleration;
+    Vec4 scale;
+    float scaleRange[4];
+    Vec4 scaleStep, scaleAccel;
+    float rotationRange[4];
+    ParticleDrawKey draw;
+} PtEmitter;
+
+typedef struct PtEmitterB {
+    u32 frame, id;
+    int count;
+    ParticleSpeed speed;
+    float spread[4];
+    u8 spreadMode;
+    u8 pad21[0xF];
+    Vec4 velocity;
+    float velocityRange[4];
+    Vec4 acceleration;
+    Vec4 scale;
+    float scaleRange[4];
+    Vec4 scaleStep, scaleAccel;
+    float rotationRange[4];
+    ParticleDrawKey draw;
+} PtEmitterB;
 
 typedef struct T6_PRec { u16 h[4]; } T6_PRec;
 
@@ -3075,8 +3110,8 @@ typedef struct T6_PSysW {
     u8 pad0[0x40];
     Particle *parts;            /* 0xA0-byte particles, flag word first */
     void *aux;
-    int w48;
-    int w4C;
+    int delay;
+    u32 next;
     T6_PRec *rec;
     u32 nrec;
     int done;
@@ -3085,8 +3120,8 @@ typedef struct T6_PSysW {
 typedef struct T6_PSysB {
     u8 pad0[0x40];
     Particle *parts;
-    int w44;
-    int w48;
+    int delay;
+    u32 next;
     T6_PRec *rec;
     u32 nrec;
     int done;

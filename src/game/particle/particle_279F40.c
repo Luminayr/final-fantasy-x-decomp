@@ -403,24 +403,24 @@ void func_0027A600(char *base, T6_RKey *k, ScriptCtx *ctx)
     }
 }
 
-int func_0027A7F0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+int func_0027A7F0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
-    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * 0xA0);
+    s->parts = pppMemAlloc(D_006A3924, D_006A3924->sub, k->count * sizeof(*s->parts));
     if (s->parts == 0) {
         return 0;
     }
-    func_002EF0D0(s->parts, 0, k->count * 0xA0);
+    func_002EF0D0(s->parts, 0, k->count * sizeof(*s->parts));
     s->aux = pppMemAlloc(D_006A3924, D_006A3924->sub, 0xC);
     if (s->aux == 0) {
         return 0;
     }
-    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * 8);
+    s->rec = pppMemAlloc(D_006A3924, D_006A3924->sub, s->nrec * sizeof(*s->rec));
     if (s->rec == 0) {
         return 0;
     }
-    func_002EF0D0(s->rec, 0, s->nrec * 8);
+    func_002EF0D0(s->rec, 0, s->nrec * sizeof(*s->rec));
     return 1;
 }
 
@@ -430,9 +430,9 @@ void func_0027A8D0(T6_PObj *o, ScriptCtx *ctx)
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
 
     func_002DD128(s);
-    s->w48 = 0;
+    s->delay = 0;
     s->parts = 0;
-    s->w4C = 0;
+    s->next = 0;
     s->aux = 0;
     s->nrec = (life->len - life->start) / 4096 + 1;
     s->rec = 0;
@@ -454,7 +454,7 @@ void func_0027A958(T6_PObj *o, ScriptCtx *ctx)
     }
 }
 
-void func_0027A9D0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
+void func_0027A9D0(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx)
 {
     T6_PLife *life = *o->life;
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
@@ -508,74 +508,71 @@ void func_0027A9D0(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)
 extern void op_rot_m_z(void *, void *, float);
 extern float func_002B3DB0(float);
 
-void func_0027ABB0(u8 *a0, u8 *a1, void *a2)
+void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)
 {
-    *(s16 *)(a0 + 0x4) = 0;
-    *(s16 *)(a0 + 0x6) = 0;
-    *(s32 *)(a0 + 0x8) = 0;
-    *(u32 *)(a0 + 0x0) |= 1;
-    VU0_SQC2(0, 0, a0 + 0x10);
-    *(float *)(a0 + 0x20) = *(float *)(a1 + 0x40);
-    *(float *)(a0 + 0x24) = *(float *)(a1 + 0x44);
-    *(float *)(a0 + 0x28) = *(float *)(a1 + 0x48);
-    *(float *)(a0 + 0x2C) = 0.0f;
-    func_00270E40(a0 + 0x20, a1 + 0x50, 0);
-    *(float *)(a0 + 0x30) = *(float *)(a1 + 0x70);
-    *(float *)(a0 + 0x34) = *(float *)(a1 + 0x74);
-    *(float *)(a0 + 0x38) = *(float *)(a1 + 0x78);
-    *(float *)(a0 + 0x3C) = 0.0f;
-    func_00270EE8(a0 + 0x30, a1 + 0x80, 0);
-    *(float *)(a0 + 0x40) = *(float *)(a1 + 0x90);
-    *(float *)(a0 + 0x44) = *(float *)(a1 + 0x94);
-    *(float *)(a0 + 0x48) = *(float *)(a1 + 0x98);
-    *(float *)(a0 + 0x4C) = 0.0f;
-    VU0_SQC2(0, 0, a0 + 0x50);
-    func_00270E40(a0 + 0x50, a1 + 0xB0, 0);
-    func_002DD128(a0 + 0x60);
-    op_rot_m_z(a0 + 0x60, a0 + 0x60, *(float *)(a0 + 0x58) * 4096.0f / 360.0f);
-    if ((a1[0xF1] & 2) && func_002B3DB0(1.0f) > 0.0f) {
-        *(float *)(a0 + 0x30) = -*(float *)(a0 + 0x30);
-        *(float *)(a0 + 0x40) = -*(float *)(a0 + 0x40);
+    p->time = 0;
+    p->frame = 0;
+    p->age = 0;
+    p->flags |= 1;
+    VU0_SQC2(0, 0, &p->position);
+    p->vel.x = k->velocity.x;
+    p->vel.y = k->velocity.y;
+    p->vel.z = k->velocity.z;
+    p->vel.w = 0.0f;
+    func_00270E40(&p->vel.x, k->velocityRange, 0);
+    p->scale.x = k->scale.x;
+    p->scale.y = k->scale.y;
+    p->scale.z = k->scale.z;
+    p->scale.w = 0.0f;
+    func_00270EE8(&p->scale.x, k->scaleRange, 0);
+    p->scaleStep.x = k->scaleStep.x;
+    p->scaleStep.y = k->scaleStep.y;
+    p->scaleStep.z = k->scaleStep.z;
+    p->scaleStep.w = 0.0f;
+    VU0_SQC2(0, 0, &p->rotation);
+    func_00270E40(&p->rotation.x, k->rotationRange, 0);
+    func_002DD128(p->transform);
+    op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
+    if ((k->draw.local.flipMask & 2) && func_002B3DB0(1.0f) > 0.0f) {
+        p->scale.x = -p->scale.x;
+        p->scaleStep.x = -p->scaleStep.x;
     }
-    if ((a1[0xF1] & 1) && func_002B3DB0(1.0f) > 0.0f) {
-        *(float *)(a0 + 0x34) = -*(float *)(a0 + 0x34);
-        *(float *)(a0 + 0x44) = -*(float *)(a0 + 0x44);
+    if ((k->draw.local.flipMask & 1) && func_002B3DB0(1.0f) > 0.0f) {
+        p->scale.y = -p->scale.y;
+        p->scaleStep.y = -p->scaleStep.y;
     }
 }
 
-void func_0027AD60(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx)
+void func_0027AD60(struct T6_PObj *o, struct PtEmitter *k, ScriptCtx *ctx)
 {
-    u8 *a0 = (u8 *)o;
-    u8 *a1 = (u8 *)k;
-    u8 *a2 = (u8 *)ctx;
-    u8 *s1 = a0 + (**(u32 **)(a2 + 0xC) + 0xA0);
-    register int i __asm__("$19");
+    T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
+    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across calls */
 
-    if (*(s32 *)(s1 + 0x48) == 0) {
+    if (s->delay == 0) {
         i = 0;
-        if (a1[0xC0] != 0) {
+        if (k->draw.burst != 0) {
             do {
-                u8 *p = *(u8 **)(s1 + 0x40) + *(u32 *)(s1 + 0x4C) * 0xA0;
-                register u32 idx __asm__("$2");
-                func_0027ABB0(p, a1, s1);
-                VU0_SQC2(0, 0, p + 0x10);
-                func_00270E40(p + 0x10, a1 + 0x10, a1[0x20]);
-                idx = *(u32 *)(s1 + 0x4C) + 1;
-                *(u32 *)(s1 + 0x4C) = idx;
-                if (idx >= *(u32 *)(a1 + 0x8)) {
-                    *(u32 *)(s1 + 0x4C) = 0;
+                Particle *p = &s->parts[s->next];
+                u32 idx;
+                func_0027ABB0(p, k, s);
+                VU0_SQC2(0, 0, &p->position.x);
+                func_00270E40(&p->position.x, k->spread, k->spreadMode);
+                idx = s->next + 1;
+                s->next = idx;
+                if (idx >= (u32)k->count) {
+                    s->next = 0;
                 }
                 {
-                    register int lim __asm__("$2") = a1[0xC0];
+                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
                     if (++i >= lim) {
                         break;
                     }
                 }
             } while (1);
         }
-        *(s32 *)(s1 + 0x48) = a1[0xC1] - 1;
+        s->delay = k->draw.interval - 1;
     } else {
-        (*(s32 *)(s1 + 0x48))--;
+        s->delay--;
     }
 }
 
@@ -591,8 +588,7 @@ typedef struct {
     /* 0x20 */ u32 pad20[4];
 } Pkt27AE48;
 
-#define k ((u8 *)k_)
-void func_0027AE48(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s)
+void func_0027AE48(T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, T6_PSysW *s)
 {
     Pkt27AE48 pkt;
     float m30[4][4] __attribute__((aligned(16)));
@@ -612,18 +608,18 @@ void func_0027AE48(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s)
     s32 i;
     float zero;
 
-    if (*(u32 *)(k + 4) == 0xFFFF) {
+    if (k->id == 0xFFFF) {
         return;
     }
-    entry = D_006A3924->tbl + *(u32 *)(k + 4);
+    entry = D_006A3924->tbl + k->id;
     pkt.flags = 0;
-    if (k[0xC2] != 0) {
+    if (k->draw.flag800 != 0) {
         pkt.flags = 0x800;
     }
-    if (k[0xC3] != 0) {
+    if (k->draw.flag400 != 0) {
         pkt.flags |= 0x400;
     }
-    if (k[0xC4] != 0) {
+    if (k->draw.secondMatrix != 0) {
         pkt.mtx2 = m70;
     } else {
         pkt.mtx2 = 0;
@@ -648,24 +644,24 @@ void func_0027AE48(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s)
     func_002DCF48(m170, m170);
     func_002DCE38(mF0, m170, mF0);
     func_002DD128(m170);
-    if (*(float *)(k + 0xE0) != zero || *(float *)(k + 0xE4) != zero || *(float *)(k + 0xE8) != zero) {
-        m170[0][0] = *(float *)(k + 0xE0);
-        m170[1][1] = *(float *)(k + 0xE4);
-        m170[2][2] = *(float *)(k + 0xE8);
+    if (k->draw.local.scale.x != zero || k->draw.local.scale.y != zero || k->draw.local.scale.z != zero) {
+        m170[0][0] = k->draw.local.scale.x;
+        m170[1][1] = k->draw.local.scale.y;
+        m170[2][2] = k->draw.local.scale.z;
     } else {
         m170[2][2] = 1.0f;
         m170[1][1] = 1.0f;
         m170[0][0] = 1.0f;
     }
-    m170[3][0] = *(float *)(k + 0xD0);
-    m170[3][1] = *(float *)(k + 0xD4);
-    m170[3][2] = *(float *)(k + 0xD8);
+    m170[3][0] = k->draw.local.translation.x;
+    m170[3][1] = k->draw.local.translation.y;
+    m170[3][2] = k->draw.local.translation.z;
     func_002DD128(m130);
     VU0_MUL_MATRIX(m1B0, D_006A3A70, D_006A3970);
     VU0_MUL_MATRIX(m1F0, m1B0, D_006A3930);
     part = s->parts;
     w = SLOT_WORK(float, o, ctx, 2);
-    n = *(s32 *)(k + 8);
+    n = k->count;
     for (i = 0; i < n; i++, part++) {
         if (part->flags & 1) {
             shape = (u8 *)data + (part->frame + data->keys)->ofs;
@@ -681,9 +677,9 @@ void func_0027AE48(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s)
             VU0_MUL_MATRIX(m30, mF0, mB0);
             VU0_MUL_MATRIX(m30, m130, m30);
             VU0_MUL_MATRIX(m30, m1F0, m30);
-            if (k[0xC4] != 0) {
+            if (k->draw.secondMatrix != 0) {
                 VU0_MUL_MATRIX(m70, mF0, mB0);
-                switch (k[0xF0]) {
+                switch (k->draw.local.mode) {
                 case 0:
                     VU0_MUL_MATRIX(m70, m170, m70);
                     VU0_MUL_MATRIX(m70, m130, m70);
@@ -709,7 +705,6 @@ void func_0027AE48(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysW *s)
         }
     }
 }
-#undef k
 
 
 void func_0027BA78(PtEmitter *e, PtOwner *o)
@@ -728,13 +723,13 @@ void func_0027BA78(PtEmitter *e, PtOwner *o)
             if (p->age >= o->nrec) {
                 p->flags &= ~1;
             }
-            p->vel.x += e->vel.x;
-            p->vel.y += e->vel.y;
-            p->vel.z += e->vel.z;
+            p->vel.x += e->acceleration.x;
+            p->vel.y += e->acceleration.y;
+            p->vel.z += e->acceleration.z;
             func_002DD020(&p->position, &p->position, &p->vel);
-            p->scaleStep.x += e->acc.x;
-            p->scaleStep.y += e->acc.y;
-            p->scaleStep.z += e->acc.z;
+            p->scaleStep.x += e->scaleAccel.x;
+            p->scaleStep.y += e->scaleAccel.y;
+            p->scaleStep.z += e->scaleAccel.z;
             p->scale.x += p->scaleStep.x;
             p->scale.y += p->scaleStep.y;
             p->scale.z += p->scaleStep.z;

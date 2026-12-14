@@ -311,21 +311,22 @@ void *opus_local_get(ScriptThread *th, ScriptSub *sub);
 u16 *func_002A4AA0(ScriptThread *thread, u16 *op);
 void op_md_draw_map_test(int a, int b, int c); /* defined in c_2B7AC0.c */
 
+void func_00270E40(float *v, float *d, int mode);
+void func_00270EE8(float *v, float *d, int mode);
 struct T6_PObj;
-struct T6_PKey;
 struct T6_PSysB;
-void func_00275F00(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_00276008(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysB *s);
+void func_00275F00(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx);
+void func_00276008(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx, struct T6_PSysB *s);
 
-void func_00277298(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_002773A0(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysB *s);
+void func_00277298(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx);
+void func_002773A0(struct T6_PObj *o, PtEmitterB *k, ScriptCtx *ctx, struct T6_PSysB *s);
 void func_00278000(PtEmitterB *e, PtOwnerB *o);
 
 struct T6_PSysW;
-void func_002718A0(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_00271988(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysW *s);
-void func_0027AD60(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx);
-void func_0027AE48(struct T6_PObj *o, struct T6_PKey *k, ScriptCtx *ctx, struct T6_PSysW *s);
+void func_002718A0(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx);
+void func_00271988(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, struct T6_PSysW *s);
+void func_0027AD60(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx);
+void func_0027AE48(struct T6_PObj *o, PtEmitter *k, ScriptCtx *ctx, struct T6_PSysW *s);
 void func_0027BA78(PtEmitter *e, PtOwner *o);
 void func_002725B8(PtEmitter *e, PtOwner *o);
 
