@@ -166,7 +166,7 @@ u32 func_00138A98(void) {
 
 void func_00138AA8(void)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     u32 limit;
     int v;
 
@@ -252,7 +252,7 @@ float func_00138C88(void) {
 }
 
 int func_00138C98(int bit) {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int i = bit / 32;
 
     bit -= i * 32;
@@ -574,7 +574,7 @@ void func_00139588(void) {
 }
 
 void func_001395A8(int id, int b) {
-    Rec124828 *r;
+    SaveData *r;
     int add;
     int v;
     int i;
@@ -610,7 +610,7 @@ void func_001395A8(int id, int b) {
                 return;
             }
             r->w4C[i] |= 1 << bit;
-            r->w2C[id] += add;
+            r->loveParams[id] += add;
             D_0058E3D8->b1E7 = id;
         }
     }
@@ -835,7 +835,7 @@ void AtelEventKickBGSep(ScrBlobQ *p, int flag)
 }
 
 void func_00139D48(int a, int b, int c) {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     EvGameState *old = AtelChangeCurrentCtrl(0);
 
     if (D_0058E3D8->flags.w & 1) {

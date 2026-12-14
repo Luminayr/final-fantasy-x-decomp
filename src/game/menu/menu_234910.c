@@ -23,7 +23,7 @@ void func_00234950(int a, int b)
     char *name;
 
     if (b == 11) {
-        name = (char *)MsGetSaveChrName(11); /* DEBT(CAST): name buffer of party slot 11 */
+        name = MsGetSaveChrName(11);
         if (func_0020B850() == 0 && func_001BD360() == 0) {
             func_0014D610((u8 *)TOMenuGetNameMes(D_00325B18[11].id), name);
         } else {

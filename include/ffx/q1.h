@@ -9,7 +9,7 @@
 
 /* ======== 0x130AD8-0x145148: script-VM opcode handlers (continued) ======== */
 
-void func_00124550(Rec124828 *r);
+void func_00124550(SaveData *r);
 void AtelSetEffectFlag(int v);
 void func_0014AA30(int v);
 void SndMusicCrossStart(u32 id, int v);

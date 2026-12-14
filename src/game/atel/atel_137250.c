@@ -9,10 +9,10 @@ int func_00137250(Actor *a, void *op, ScriptCtx *ctx) {
     int room = func_001BDDC8(0);
 
     if ((u32)func_002F0840(s) < (u32)room) {
-        Rec14 *r = MsGetSaveChrName(0);
+        char *r = MsGetSaveChrName(0);
 
         if (r != 0) {
-            func_002F072C((char *)r, s); /* DEBT(CAST): record used as a string buffer */
+            func_002F072C(r, s);
             ok = 1;
         }
     }

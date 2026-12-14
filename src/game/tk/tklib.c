@@ -76,7 +76,7 @@ u8 func_00124540(void)
     return D_00308935;
 }
 
-void func_00124550(Rec124828 *r)
+void func_00124550(SaveData *r)
 {
     r->hC0 = r->x00;
     r->hC2 = r->x02;
@@ -88,18 +88,18 @@ void func_00124550(Rec124828 *r)
     r->vCE.h = r->x0D;
 }
 
-void TkSetEvSaveStatus(Rec124828 *r)
+void TkSetEvSaveStatus(SaveData *r)
 {
     r->x2A = 1;
 }
 
-void func_001245A8(Rec124828 *r)
+void func_001245A8(SaveData *r)
 {
     r->x02 = r->hC2;
     r->x0D = r->vCE.b;
 }
 
-void func_001245C0(Rec124828 *r)
+void func_001245C0(SaveData *r)
 {
     r->x06 = r->hC6;
     r->x0A = r->hCA;
@@ -199,7 +199,7 @@ void TkSetMapGroupDrawStatus(s32 bit, s32 on)
     yiSetDrawMask(m);
 }
 
-Rec124828 *func_00124828(void)
+SaveData *func_00124828(void)
 {
     return func_001BE338();
 }
@@ -336,7 +336,7 @@ s32 func_00124B50(void)
 
 void TkSetEventJumpMapNo(int a, int b)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     r->x06 = r->x04;
     r->x0A = r->x08;
@@ -390,7 +390,7 @@ int func_00124CA8(void)
 
 void func_00124CC8(int a, int b)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int old_a = a;
 
     if (old_a < 0) {
@@ -703,7 +703,7 @@ void func_00125560(void)
 
 void func_001255A8(void)
 {
-    Rec124828 *save;
+    SaveData *save;
 
     func_00125510();
     D_00580E70 = 0;

@@ -43,7 +43,7 @@ void func_00148758(int v)
 
 void func_00148780(u16 v)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     r->xD4 = v;
     r->xD6 = 1;
@@ -56,7 +56,7 @@ void func_001487B0(void)
 
 u16 func_001487D0(void)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     if (r->xD6) {
         return r->xD4;

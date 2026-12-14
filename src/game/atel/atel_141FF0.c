@@ -638,7 +638,7 @@ int func_001432B8(void) {
 }
 
 int func_001432E0(void) {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int v;
 
     if (MsBattleCheck() != 0) {

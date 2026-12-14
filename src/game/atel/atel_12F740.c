@@ -619,7 +619,7 @@ int func_00130AD8(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00130B48(Actor *a, void *op, ScriptCtx *ctx) {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
@@ -629,7 +629,7 @@ int func_00130B48(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00130BB8(Actor *a, void *op, ScriptCtx *ctx) {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int v = AtelPopStackInteger(a, ctx);
 
     r->xB8 = v;
@@ -639,7 +639,7 @@ int func_00130BB8(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00130C20(Actor *a, void *op, ScriptCtx *ctx) {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
@@ -1864,7 +1864,7 @@ int func_00133188(Actor *a, OpArgs *op) {
 
 int func_001331C0(Actor *a, void *op, ScriptCtx *ctx)
 {
-    Rec124828 *p = func_00124828();
+    SaveData *p = func_00124828();
     int v = AtelPopStackInteger(a, ctx);
     char *s;
     int r;
@@ -2071,7 +2071,6 @@ void func_001339B8(Actor *actor, void *op, ScriptCtx *ctx)
     }
 }
 extern int _atel_func_00133A50(int x) __asm__("func_00133A50");
-extern char *_atel_MsGetSaveChrName(int) __asm__("MsGetSaveChrName");
 
 int func_00133A10(Actor *actor, void *op, ScriptCtx *ctx)
 {
@@ -2093,7 +2092,7 @@ int func_00133A88(void) {
         func_0014D610((u8 *)s, buf);
         s = buf;
     }
-    func_002F072C(_atel_MsGetSaveChrName(6), s);
+    func_002F072C(MsGetSaveChrName(6), s);
     return 1;
 }
 

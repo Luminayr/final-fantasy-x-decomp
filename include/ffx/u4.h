@@ -136,7 +136,7 @@ extern Task *D_0069A640;
 extern u8 D_0069A660[2];
 void func_0023ED40(void);
 
-extern Rec124828 *D_0069A60C; /* backup copy of the save block taken before a menu edits it */
+extern SaveData *D_0069A60C; /* backup copy of the save block taken before a menu edits it */
 
 extern s16 D_00325878[2];
 void func_00226D88(int x, int y, int a);

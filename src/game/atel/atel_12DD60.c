@@ -396,7 +396,7 @@ int func_0012EAF8(Actor *a, void *op, ScriptCtx *ctx) {
 
 int func_0012EB68(Actor *a, void *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int k;
 
     if (n >= 0) {
@@ -408,14 +408,14 @@ int func_0012EB68(Actor *a, void *op, ScriptCtx *ctx) {
     } else {
         k = 0;
     }
-    return r->w2C[k];
+    return r->loveParams[k];
 }
 
 int func_0012EBC0(Actor *a, void *op, ScriptCtx *ctx)
 {
     int n = AtelPopStackInteger(a, ctx);
     int i = AtelPopStackInteger(a, ctx);
-    Rec124828 *p = func_00124828();
+    SaveData *p = func_00124828();
     int k;
 
     if (i >= 0) {
@@ -427,8 +427,8 @@ int func_0012EBC0(Actor *a, void *op, ScriptCtx *ctx)
     } else {
         k = 0;
     }
-    n += p->w2C[k];
-    p->w2C[k] = n;
+    n += p->loveParams[k];
+    p->loveParams[k] = n;
     return n;
 }
 
@@ -436,7 +436,7 @@ int func_0012EC50(Actor *a, void *op, ScriptCtx *ctx)
 {
     int n = AtelPopStackInteger(a, ctx);
     int i = AtelPopStackInteger(a, ctx);
-    Rec124828 *p = func_00124828();
+    SaveData *p = func_00124828();
     int k;
 
     if (i >= 0) {
@@ -448,11 +448,11 @@ int func_0012EC50(Actor *a, void *op, ScriptCtx *ctx)
     } else {
         k = 0;
     }
-    n = p->w2C[k] - n;
+    n = p->loveParams[k] - n;
     if (n < 0) {
         n = 0;
     }
-    p->w2C[k] = n;
+    p->loveParams[k] = n;
     return n;
 }
 
@@ -476,7 +476,7 @@ int func_0012ECE8(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
     int i = AtelPopStackInteger(a, ctx);
-    Rec124828 *p;
+    SaveData *p;
 
     i = Clamp8(i);
     p = func_00124828();
@@ -484,13 +484,13 @@ int func_0012ECE8(Actor *a, void *op, ScriptCtx *ctx)
     if (v < 0) {
         v = 0;
     }
-    p->w2C[i] = v;
+    p->loveParams[i] = v;
     return i;
 }
 
 int func_0012ED78(Actor *a, void *op, ScriptCtx *ctx)
 {
-    Rec124828 *p = func_00124828();
+    SaveData *p = func_00124828();
     u32 v = AtelPopStackInteger(a, ctx);
     int bit = v & 0x1F;
     u32 i = v >> 5;
@@ -503,7 +503,7 @@ int func_0012ED78(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012EDF8(Actor *a, void *op, ScriptCtx *ctx)
 {
-    Rec124828 *p = func_00124828();
+    SaveData *p = func_00124828();
     u32 v = AtelPopStackInteger(a, ctx);
     int bit = v & 0x1F;
     u32 i = v >> 5;
@@ -516,7 +516,7 @@ int func_0012EDF8(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012EE78(Actor *a, void *op, ScriptCtx *ctx)
 {
-    Rec124828 *p = func_00124828();
+    SaveData *p = func_00124828();
     u32 v = AtelPopStackInteger(a, ctx);
     int bit = v & 0x1F;
     u32 i = v >> 5;

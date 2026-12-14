@@ -126,10 +126,10 @@ int func_00137E48(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00137E70(Actor *a, void *op, ScriptCtx *ctx) {
-    char *src = (char *)AtelPopStackInteger(a, ctx);
+    SaveFile *src = (SaveFile *)AtelPopStackInteger(a, ctx);
 
     func_002EF240(D_0056A5E0);
-    __builtin_memcpy(&D_003194D0, src + 0x40, 0x64B8); /* DEBT(CAST): script-supplied buffer */
+    __builtin_memcpy(&D_003194D0, &src->body, sizeof(src->body));
     func_002560C0();
     return 1;
 }

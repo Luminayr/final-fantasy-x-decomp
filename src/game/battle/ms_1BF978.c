@@ -68,10 +68,10 @@ u32 MsAddLoveParam(int i, u32 add) {
     u32 v = 0;
 
     if ((u32)(i - 1) < 7) {
-        v = D_003194D0.w2C[i];
+        v = D_003194D0.loveParams[i];
         v += add;
         if (v < 0xFFFFFFF) {
-            D_003194D0.w2C[i] = v;
+            D_003194D0.loveParams[i] = v;
         }
     }
     return v;

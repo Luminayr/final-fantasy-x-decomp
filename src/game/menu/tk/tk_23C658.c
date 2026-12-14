@@ -14,23 +14,20 @@ void TkMenuSetDummyControlerFlag(int a);
 
 void func_0023C658(void)
 {
-    Rec124828 *rec = func_00124828();
-    Rec124828 *bak = D_0069A60C;
+    SaveData *rec = func_00124828();
+    SaveData *bak = D_0069A60C;
     char *name;
     int ofs;
     int i;
 
     for (i = 0; i < 18; i++) {
-        name = (char *)MsGetSaveChrName(i);
+        name = MsGetSaveChrName(i);
         ofs = name - (char *)&D_003194D0;
         func_002F072C(name, (char *)D_0069A60C + ofs); /* DEBT(CAST): same offset inside the backup copy of D_003194D0 */
     }
     rec->xD1 = bak->xD1;
 }
 
-typedef struct SaveCopy64B8 {
-    u64 q[0x64B8 / 8];
-} SaveCopy64B8; /* DEBT(TYPE): 0x64B8-byte save block copy */
 
 typedef struct TutoEntry {
     s32 w0;
@@ -39,8 +36,13 @@ typedef struct TutoEntry {
     s32 wC;
 } TutoEntry;
 
-extern void *D_0069A608;
-extern SaveCopy64B8 D_00694150;
+extern SaveFile *D_0069A608;
+/* Both in-memory copies use doubleword transfers. */
+typedef union AlignedSaveData {
+    SaveData data;
+    u64 alignment;
+} AlignedSaveData;
+extern AlignedSaveData D_00694150;
 extern TutoEntry D_00326290[];
 extern char D_00572BD0[];
 extern char D_00572BE8[];
@@ -86,9 +88,9 @@ void TkMenuCtrlTuto(Task *o)
         }
         break;
     case 3:
-        D_0069A608 = (void *)func_002281E0();
-        D_0069A60C = (Rec124828 *)&D_00694150;
-        D_00694150 = *(SaveCopy64B8 *)&D_003194D0; /* DEBT(CAST): 0x64B8-byte save block copy */
+        D_0069A608 = (SaveFile *)func_002281E0();
+        D_0069A60C = &D_00694150.data;
+        D_00694150 = *(AlignedSaveData *)&D_003194D0; /* DEBT(CAST): preserve aligned doubleword backup transfers. */
         MENU_READ_AND_SET_STATE(D_00326290[D_0069A610].w8, D_00326290[D_0069A610].wC, (int)D_0069A608, st, 4);
         break;
     case 4:
@@ -98,7 +100,7 @@ void TkMenuCtrlTuto(Task *o)
                 break;
             }
             func_002EF240(D_00572BD0);
-            __builtin_memcpy(&D_003194D0, (u8 *)D_0069A608 + 0x40, 0x64B8);
+            __builtin_memcpy(&D_003194D0, &D_0069A608->body, sizeof(SaveData));
             MsSetSaveConfigEnglish(cfg);
             func_0023C658();
             TkMenuRefreshPartyList();
@@ -140,7 +142,7 @@ void TkMenuCtrlTuto(Task *o)
         *st = 10;
     case 10:
         TkMenuSetDummyControlerFlag(0);
-        *(SaveCopy64B8 *)&D_003194D0 = *(SaveCopy64B8 *)D_0069A60C; /* DEBT(CAST): restore 0x64B8-byte save block */
+        *(AlignedSaveData *)&D_003194D0 = *(AlignedSaveData *)D_0069A60C; /* DEBT(CAST): preserve aligned doubleword restore transfers. */
         TkMenuRefreshPartyList();
         func_00242668();
         TkMsSetSaveParamAll();

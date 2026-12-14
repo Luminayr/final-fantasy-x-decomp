@@ -874,7 +874,7 @@ extern int D_0058E3E0;
 void func_0013C340(EvGameState *w, int flag, int clear_flag)
 {
     int b8;
-    Rec124828 *save;
+    SaveData *save;
     int total;
     int res;
     int i;

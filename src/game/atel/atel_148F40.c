@@ -486,7 +486,7 @@ void func_00149E88(ScrBlobQ *p, int on)
 
 void func_0014A000(int v)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     if (v != r->x28) {
         r->x28 = v;
@@ -545,7 +545,7 @@ s32 func_0014A190(void)
 {
     int member[3];
     int i;
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     u8 prev = r->x20;
     u8 *dst;
     int *src;
@@ -579,7 +579,7 @@ s32 AtelPopMember(void)
     int member[3];
     int i;
     int sentinel;
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     int prev = r->x20;
     u8 *src;
     int *dst;
@@ -941,7 +941,7 @@ u8 func_0014ABB0(void)
 
 void func_0014ABD0(int v)
 {
-    Rec124828 *r;
+    SaveData *r;
 
     r = func_00124828();
     if (v != 0) {
@@ -1011,7 +1011,7 @@ int func_0014AD28(int a)
 
 void func_0014AD58(int v)
 {
-    Rec124828 *r;
+    SaveData *r;
 
     r = func_00124828();
     if (v != 0) {

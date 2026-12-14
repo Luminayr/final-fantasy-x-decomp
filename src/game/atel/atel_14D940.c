@@ -132,7 +132,7 @@ s32 func_0014DC28(void)
 
 void func_0014DC48(void)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
 
     r->xE4 = 0;
     r->xE8 = 0;
@@ -970,7 +970,7 @@ char *func_0014F1C0(int id)
     if (id >= 15) {
         s = (char *)TkMn2GetCommandName(0x30FF); /* DEBT(CAST): funcs.h declares an int result */
     } else {
-        s = (char *)MsGetSaveChrName(id); /* DEBT(CAST): funcs.h declares a Rec14 result */
+        s = MsGetSaveChrName(id);
         if (func_00138240() == 0) {
             func_0014D718((u8 *)s, (u8 *)D_0058F950);
             s = D_0058F950;

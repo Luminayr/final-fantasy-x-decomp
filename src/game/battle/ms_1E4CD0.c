@@ -59,7 +59,7 @@ int func_001E4E30(void) {
         if (MsGetRamChrFemale(i) != 0 && MsGetSavePlyJoin(i) != 0 &&
             MsGetChrStatDeath(i) == 0 && MsGetChrStatStone(i) == 0 &&
             (D_003172F0.f20FE == 0 || i == 6)) {
-            int val = D_003194D0.w2C[i];
+            int val = D_003194D0.loveParams[i];
             if (best_val < val) {
                 best_val = val;
                 best_id = i;

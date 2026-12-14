@@ -2145,14 +2145,65 @@ typedef struct PartySlot {
     u8 pad8C[0x94 - 0x8C];
 } PartySlot;
 
-/* Big save/progress block at D_003194D0 (0x6034+ bytes): party slots, gil, event flag bytes/bits.
-   DEBT(NAME): was "PartyBlock" (party slots, gil; w4) and "W5Flags" (event flags; w5) -- same global, no overlapping
-   members, merged. The name is a guess from the content (the layout is what the save code copies around). */
+/* The ATEL event state is the start of the save body at D_003194D0.
+ * A memory card file prefixes this body with a separate 64-byte summary. */
+typedef char SaveCharacterName[0x14];
 typedef struct SaveData {
-    u8 pad0[0x2C];
-    u32 w2C[8];
-    u8 pad4C[0x3D10 - 0x4C];
-    u32 f3D10; /* DEBT(NAME): bit mask, bit n set by TOSetAlbhedFlg(n) */
+    /* 0x00 */ u16 x00;
+    /* 0x02 */ u16 x02;
+    /* 0x04 */ u16 x04;
+    /* 0x06 */ u16 x06;
+    /* 0x08 */ u16 x08;
+    /* 0x0A */ u16 x0A;
+    /* 0x0C */ u8 x0C;
+    /* 0x0D */ u8 x0D;
+    /* 0x0E */ u16 x0E;
+    /* 0x10 */ union {
+        u32 flags;
+        u8 bytes[4];
+        struct {
+            unsigned lo : 25;
+            unsigned b25 : 1;
+            unsigned b26 : 1;
+            unsigned hi : 5;
+        } b;
+    } control10;
+    /* 0x14 */ u8 pad14[4];
+    /* 0x18 */ s32 w18[2];
+    /* 0x20 */ u8 x20;
+    /* 0x21 */ u8 pad21[0x07];
+    /* 0x28 */ u8 x28;
+    /* 0x29 */ u8 x29;
+    /* 0x2A */ u8 x2A;
+    /* 0x2B */ u8 x2B;
+    /* 0x2C */ s32 loveParams[8];
+    /* 0x4C */ u32 w4C[20];
+    /* 0x9C */ u8 pad9C[0x18];
+    /* 0xB4 */ u16 xB4;
+    /* 0xB6 */ u16 xB6;
+    /* 0xB8 */ u16 xB8;
+    /* 0xBA */ u16 xBA;
+    /* 0xBC */ s32 vBC;
+    /* 0xC0 */ u16 hC0, hC2, hC4, hC6, hC8, hCA, hCC;
+    /* 0xCE */ union { u16 h; u8 b; } vCE;
+    /* 0xD0 */ u8 xD0;
+    /* 0xD1 */ u8 xD1;
+    /* 0xD2 */ u8 xD2;
+    /* 0xD3 */ u8 padD3;
+    /* 0xD4 */ u16 xD4;
+    /* 0xD6 */ u8 xD6;
+    /* 0xD7 */ u8 xD7;
+    /* 0xD8 */ s32 xD8;
+    /* 0xDC */ s32 xDC;
+    /* 0xE0 */ s32 xE0;
+    /* 0xE4 */ s32 xE4;
+    /* 0xE8 */ u16 xE8;
+    /* 0xEA */ u16 xEA;
+    /* 0xEC */ u8 padEC[0x1EC - 0xEC];
+    /* 0x1EC */ u8 buf1EC[0xBEC - 0x1EC];
+    /* 0xBEC */ u16 xBEC;
+    u8 padBEE[0x3D10 - 0xBEE];
+    u32 alBhedFlags;
     u8 pad3D14[0x3D48 - 0x3D14];
     s32 f3D48; /* gil, same storage as D_0031D218 */
     u8 pad3D4C[0x3D5B - 0x3D4C];
@@ -2169,7 +2220,31 @@ typedef struct SaveData {
     u8 flag2[0xD70];
     u8 pad520C[0x55CC - 0x520C];
     PartySlot slot[18]; /* DEBT(TYPE): count from loops (0x12) */
+    u8 pad6034[0x634C - 0x6034];
+    SaveCharacterName names[18];
+    u32 checksum;
 } SaveData;
+
+typedef struct SaveSummary {
+    u32 sequence;
+    u8 slot;
+    u8 party[7];
+    u8 pad0C[4];
+    s32 seconds;
+    s32 w14;
+    u16 area;
+    u16 checksum;
+    u8 b1C;
+    u8 version;
+    u8 alternatePortrait;
+    u8 language;
+    char name[0x20];
+} SaveSummary;
+
+typedef struct SaveFile {
+    SaveSummary summary;
+    SaveData body;
+} SaveFile;
 
 /* Table of {u16 start, u16 end, u32 pad[2]} ranges after an 8 byte header, stride 0xC. */
 typedef struct RangeEnt { u16 start; u16 end; u16 stride; u16 extra; s32 off; } RangeEnt;
@@ -2321,7 +2396,6 @@ typedef struct Unk314840 {
     R2Fade fadeD80[2];
 } Unk314840;
 
-typedef struct Rec14 { u8 pad[0x14]; } Rec14;
 
 typedef struct Sub1C { u8 pad0[0x1C]; u32 f1C; } Sub1C;
 
@@ -2842,64 +2916,6 @@ typedef struct SgTimer {
     s32 counters[14];
 } SgTimer;
 
-/* record returned by func_00124828; DEBT(NAME): save/event state block at D_00580CB8 */
-typedef struct Rec124828 {
-    /* 0x00 */ u16 x00;
-    /* 0x02 */ u16 x02;
-    /* 0x04 */ u16 x04;
-    /* 0x06 */ u16 x06;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u16 x0A;
-    /* 0x0C */ u8 x0C;
-    /* 0x0D */ u8 x0D;
-    /* 0x0E */ u16 x0E;
-    /* 0x10 */ union {
-        u32 flags;
-        u8 bytes[4];
-        struct {
-            unsigned lo : 25;
-            unsigned b25 : 1;
-            unsigned b26 : 1;
-            unsigned hi : 5;
-        } b;
-    } control10;
-    /* 0x14 */ u8 pad14[4];
-    /* 0x18 */ s32 w18[2];
-    /* 0x20 */ u8 x20;
-    /* 0x21 */ u8 pad21[0x07];
-    /* 0x28 */ u8 x28;
-    /* 0x29 */ u8 x29;
-    /* 0x2A */ u8 x2A;
-    /* 0x2B */ u8 x2B;
-    /* 0x2C */ s32 w2C[8];
-    /* 0x4C */ u32 w4C[20];
-    /* 0x9C */ u8 pad9C[0x18];
-    /* 0xB4 */ u16 xB4;
-    /* 0xB6 */ u16 xB6;
-    /* 0xB8 */ u16 xB8;
-    /* 0xBA */ u16 xBA;
-    /* 0xBC */ s32 vBC;
-    /* 0xC0 */ u16 hC0, hC2, hC4, hC6, hC8, hCA, hCC;
-    /* 0xCE */ union { u16 h; u8 b; } vCE;
-    /* 0xD0 */ u8 xD0;
-    /* 0xD1 */ u8 xD1;
-    /* 0xD2 */ u8 xD2;
-    /* 0xD3 */ u8 padD3;
-    /* 0xD4 */ u16 xD4;
-    /* 0xD6 */ u8 xD6;
-    /* 0xD7 */ u8 xD7;
-    /* 0xD8 */ s32 xD8;
-    /* 0xDC */ s32 xDC;
-    /* 0xE0 */ s32 xE0;
-    /* 0xE4 */ s32 xE4;
-    /* 0xE8 */ u16 xE8;
-    /* 0xEA */ u16 xEA;
-    /* 0xEC */ u8 padEC[0x1EC - 0xEC];
-    /* 0x1EC */ u8 buf1EC[0xBEC - 0x1EC];
-    /* 0xBEC */ u16 xBEC;
-    /* 0xBEE */ u8 padBEE[0x3D48 - 0xBEE];
-    /* 0x3D48 */ u8 blk3D48[1];
-} Rec124828;
 
 /* Entry of the tables handed out by MsGetExcelData (idx, table handle D_003173xx, pos out).
    DEBT(NAME)/DEBT(TYPE): merged from the w5 "W5Ent" (f69), the w6 "ResEntry" (u16 ofs at 0 == a[0].x, flags at 0x1C)

@@ -145,7 +145,7 @@ extern u8 D_0031D8DC[];
 extern u8 D_0031D91C[];
 extern W5Ent16 D_0031D96C[200];
 extern PartySlot D_0031EA9C[];
-extern Rec14 D_0031F81C[];
+extern SaveCharacterName D_0031F81C[];
 extern u8 D_0031F988[];
 extern Ent4 D_0031FA18[];
 extern Ent4 D_0031FA50[];

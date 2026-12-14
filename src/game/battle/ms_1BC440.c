@@ -74,7 +74,7 @@ void MsSetSaveStartGame(void)
     int i, j;
     u8 *str_tbl;
 
-    MsStructClear(&D_003194D0, 0x64B8);
+    MsStructClear(&D_003194D0, sizeof(SaveData));
     GetCD()->f10(0xD);
 
     sz = GetCD()->f14(3);
@@ -721,9 +721,9 @@ void *MsGetSaveWindow(int id, int kind, int *out_cnt) {
     return res;
 }
 
-Rec14 *MsGetSaveChrName(int id) {
+char *MsGetSaveChrName(int id) {
     if (MsBtlChrNumCheck(id)) {
-        return &D_0031F81C[id];
+        return D_0031F81C[id];
     }
     return 0;
 }
@@ -895,7 +895,7 @@ void MsSetSavePartyMember(int a, int b, int c) {
     MsExchangeSaveParty(c, 2);
 }
 
-void *func_001BE338(void) {
+SaveData *func_001BE338(void) {
     return &D_003194D0;
 }
 

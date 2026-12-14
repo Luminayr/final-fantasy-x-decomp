@@ -119,7 +119,7 @@ void func_00145950(void)
 
 void func_00145C10(void)
 {
-    Rec124828 *r = func_00124828();
+    SaveData *r = func_00124828();
     u8 *p = &r->buf1EC[0xFFF];
     int i;
 
@@ -1472,7 +1472,7 @@ void func_00148320(void)
 
 int func_00148390(int a, int b, int c, int d)
 {
-    Rec124828 *r;
+    SaveData *r;
     EvGameState *saved;
     int ok;
 
