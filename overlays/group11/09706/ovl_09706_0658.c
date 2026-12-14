@@ -25,7 +25,7 @@ void func_01B00658(void) {
     func_002DAB10(D_01B01650 + 0x70, 0x3200, 4, 0, 0, 0, 0x100, 0x100);
     func_002F8660(0);
     func_002DADD0(D_01B01650 + 0x70, D_01B00410);
-    { /* DEBT(FAKE): pin v1 for D_01B00648 comparison */ register int c __asm__("$3") = D_01B00648; if (c >= 302) {
+    { int c = D_01B00648; if (c >= 302) {
         func_002D02E8(D_01B0041C, 0, 1000, 0x2000);
     } else {
         func_002D02E8(D_01B0041C, 0, 14, 0x2000);

@@ -271,15 +271,9 @@ again:
                     motion = (Trail *)((u8 *)st + offset16);
                     accel = 0.03f;
                     x = motion->pos[0][0];
-                    /* DEBT(ORDER): Keep x live across this point. */
-                    __asm__("" : "+f"(x));
                     {
-                        /* DEBT(REG): Keep vy in $f6 for the assignment to ny. */
-                        register float vy __asm__("$f6") = motion->velocity[0][1];
-                        /* DEBT(REG): Keep ny in $f2 for the assignment from motion->pos[0][1] + vy. */
-                        register float ny __asm__("$f2");
-                        /* DEBT(ORDER): Keep x live across this point with vy available. */
-                        __asm__("" : "+f"(x) : "f"(vy));
+                        float vy = motion->velocity[0][1];
+                        float ny;
                         ny = motion->pos[0][1] + vy;
                         motion->pos[0][0] = x + motion->velocity[0][0];
                         motion->pos[0][2] += motion->velocity[0][2];
@@ -290,8 +284,6 @@ again:
                     }
                     i++;
                     cont = i < st->count;
-                    /* DEBT(ORDER): Keep cont live across this point with motion, motion->pos[0][1] available. */
-                    __asm__("" : "+r"(cont) : "r"(motion), "m"(motion->pos[0][1]));
                 }
                 if (!cont) {
                     break;

@@ -16,7 +16,7 @@ int func_01B00C98(void) {
     if (D_01B00400 == 0) {
         return 0;
     }
-    { /* DEBT(FAKE): pin s0 for &D_01B00530 across call */ register void **p530 __asm__("$16") = &D_01B00530; *p530 = func_002D28E8(0, 0, 0); }
+    { void **p530 = &D_01B00530; *p530 = func_002D28E8(0, 0, 0); }
     D_006A3924 = D_01B00430;
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);

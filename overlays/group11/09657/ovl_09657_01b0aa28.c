@@ -171,15 +171,12 @@ void func_01B0AA28(MsgAA28 *a0)
 
             {
                 u8 *ta0;
-                register u8 *ta1 __asm__("$5"); /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+                u8 *ta1;
                 f20 = 1.0f;
                 ta0 = (u8 *)0x01B10000;
                 __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta0 = (u8 *)0x01B10000`. */
                 ta1 = r3;
-                __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
                 f21 = -40.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `f21 = -40.0f`. */
                 func_01B0A6C0(ta0 - 0x6418, ta1);
             }
 
@@ -270,11 +267,8 @@ void func_01B0AA28(MsgAA28 *a0)
                 frame.u.s.m1.p[4] = ta2;
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.s.m1.p[4] = ta2`. */
                 c_r3 += 0xA60;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `c_r3 += 0xA60`. */
                 ta0 = (u8 *)m1;
-                __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
                 m1->p[1] = c_r2;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m1->p[1] = c_r2`. */
                 m1->p[5] = c_r3;
                 func_01B16068(ta0);
             }
@@ -334,9 +328,7 @@ void func_01B0AA28(MsgAA28 *a0)
                 t2 = (u8 *)0x01B00000;
                 __asm__("" : "+r"(t2)); /* DEBT(ORDER): Keep t2 live in a register at this instruction boundary. */
                 t1 += 0x6E10;
-                __asm__("" : "+r"(t1)); /* DEBT(ORDER): Keep t1 live in a register at this instruction boundary. */
                 t2 += 0x5450;
-                __asm__("" : "+r"(t2)); /* DEBT(ORDER): Keep t2 live in a register at this instruction boundary. */
                 frame.u.m0.p[0] = t1;
                 m->p[1] = c_r2;
                 frame.u.m0.p[2] = t2;
@@ -567,9 +559,7 @@ void func_01B0AA28(MsgAA28 *a0)
                 __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p7440 + 0x28) = 0.0f`. */
                 *(void **)(p7240 + 0x40) = ta2;
                 *(float *)(p71f0 + 0x38) = f21;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `*(float *)(p71f0 + 0x38) = f21`. */
                 ta2 = D_01B077A0_c;
-                __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `ta2 = D_01B077A0_c`. */
                 *(float *)(p7440 + 0x20) = 0.0f;
                 *(int *)(ta2 + 0x20) = tv1;
                 *(int *)(ta2 + 0x24) = tv0;
@@ -742,10 +732,8 @@ void func_01B0AA28(MsgAA28 *a0)
             func_002DD0B0(p7270, t + 0x20);
 
             c_r1 = (u8 *)&frame.u.m0;
-            __asm__("" : "+r"(c_r1)); /* DEBT(ORDER): Keep c_r1 live in a register at this instruction boundary. */
             {
                 float *vp = frame.vec;
-                __asm__("" : "+r"(vp)); /* DEBT(ORDER): Keep vp live in a register at this instruction boundary. */
                 frame.u.m0.p[0] = r3;
                 ((CallMsg *)c_r1)->p[1] = vp;
                 func_01B10C68(c_r1);
@@ -827,17 +815,13 @@ void func_01B0AA28(MsgAA28 *a0)
 
         if (func_001AF358() == 0x02380000) {
             int val = 2048;
-            __asm__("" : "+r"(val)); /* DEBT(ORDER): Keep val live in a register at this instruction boundary. */
             frame.u.m0.p[0] = p5310;
             ((CallMsg *)c_r1)->w[1] = val;
-            __asm__("" : : "m"(frame.u.m0)); /* DEBT(ORDER): Materialize the stack message before passing its aliased address to the callback. */
             func_01B0DF58(c_r1);
         } else {
             int val = 512;
-            __asm__("" : "+r"(val)); /* DEBT(ORDER): Keep val live in a register at this instruction boundary. */
             frame.u.m0.p[0] = p5310;
             ((CallMsg *)c_r1)->w[1] = val;
-            __asm__("" : : "m"(frame.u.m0)); /* DEBT(ORDER): Materialize the stack message before passing its aliased address to the callback. */
             func_01B0DF58(c_r1);
         }
         obj->state++;

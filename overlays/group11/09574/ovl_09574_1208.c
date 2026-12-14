@@ -68,8 +68,7 @@ static __inline__ void finish_setup(int input)
 {
     int value;
     int *out;
-    /* DEBT(FAKE): keep the branch selector in the call argument register. */
-    register int mode __asm__("$4");
+    int mode;
     out = &D_01B00928;
     value = input;
     mode = D_01B00924;

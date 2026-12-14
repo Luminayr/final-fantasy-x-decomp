@@ -68,20 +68,11 @@ void func_01B100E8(CenterCommand *cmd)
             register CenterFrame *current __asm__("$29") = &buffers;
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */
-                /* DEBT(REG): Keep stride in $2 for the assignment to offset. */
-                register int stride __asm__("$2") = sizeof(Target);
-                /* DEBT(REG): Keep offset in $3 for the assignment from i * stride. */
-                register int offset __asm__("$3");
-                /* DEBT(REG): Keep entry in $2 for the assignment from (TargetGroup *)((unsigned)offset + (unsigned)group). */
-                register TargetGroup *entry __asm__("$2");
-                /* DEBT(ORDER): Require stride at this point to constrain instruction scheduling. */
-                __asm__("" : : "r"(stride));
+                int stride = sizeof(Target);
+                int offset;
+                TargetGroup *entry;
                 buffers.query.result = buffers.position;
-                /* DEBT(ORDER): Keep stride live across this point with buffers.query.result available. */
-                __asm__("" : "+r"(stride) : "m"(buffers.query.result));
                 offset = i * stride;
-                /* DEBT(ORDER): Keep current live across this point with offset available. */
-                __asm__("" : "+r"(current) : "r"(offset));
                 entry = (TargetGroup *)((unsigned)offset + (unsigned)group);
                 buffers.query.target = entry->targets;
             }

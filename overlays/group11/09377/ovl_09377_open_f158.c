@@ -216,8 +216,7 @@ void func_01B0F158(Eff9377CbArg *arg)
             P6ChrGroup64 *grp = &D_01B008B0;
             func_001C5E90(D_01B0048C, *(int *)(((u8 *)grp + eff->idx * sizeof(P6ChrSlot)) + 0x74), 0);
             {
-                /* DEBT(FAKE): pin incremented idx to $v1 to match ee-gcc regalloc */
-                register int next __asm__("$3") = eff->idx + 1;
+                int next = eff->idx + 1;
                 eff->idx = next;
                 if (next >= grp->count) {
                     void *end_msg[1];

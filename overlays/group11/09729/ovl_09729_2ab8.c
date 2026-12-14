@@ -86,9 +86,7 @@ void ovl_09729_2ab8(Ovl9729Eff *eff, void *tgt, float scale) {
             *(void *volatile *)&m0[9] = p336;
             {
                 void **a0;
-                __asm__("" : "+r"(v1) : "m"(m0[9]));
                 a0 = v1;
-                __asm__("" : "+r"(v1), "+f"(f0) : "r"(a0));
                 *(volatile float *)&eff->f170 = f0;
                 *(volatile float *)&eff->f174 = f0;
                 *(void *volatile *)&v1[1] = p998;

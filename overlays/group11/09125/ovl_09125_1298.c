@@ -34,8 +34,7 @@ void func_01B01298(Ovl9125Msg1298 *msg)
     t = eff->f2D0 + (1.0f / 30.0f);
     eff->f2D0 = t;
     if (eff->h2D4 == 0 && t >= 0.5f) {
-        /* DEBT(FAKE): pin msg->p00 to v1 to match ee-gcc register choice */
-        register void *p0 __asm__("$3");
+        void *p0;
         func_001C5E90((int)D_01B00468, -5, 0);
         p0 = msg->p00;
         call_9cb8(p0);

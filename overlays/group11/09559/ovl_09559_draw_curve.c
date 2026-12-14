@@ -33,8 +33,7 @@ extern int func_002EC198(double, double);
         __asm__("" : : "r"(arg), "f"(sample));                                                     \
         if (cmp <= 0) {                                                                            \
             float (*projection)[4];                                                                \
-            /* DEBT(REG): Keep row in $2 for the assignment from translation_row. */ \
-            register float *row __asm__("$2");                                                     \
+            float *row;                                                     \
             func_002B5FE8(arg, curve->points, curve->tangents, curve->segments, sample);           \
             point[3] = 1.0f;                                                                       \
             model[0][0] = model[1][1] = model[2][2] = scale;                                       \

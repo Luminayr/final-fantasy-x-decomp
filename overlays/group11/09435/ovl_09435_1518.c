@@ -111,9 +111,7 @@ void func_01B01518(State9435_1518 *s1)
             p760 = s1->v760;
             *(volatile float *)&v3[2] = 0.0f;
             pv2 = v2;
-            __asm__ volatile("" : "+r"(pv2));
             half = 0.5f;
-            __asm__ volatile("" : "+f"(half));
             f2 = p0[0];
             v2[0] = f2 + (p0[2] - f2) * half;
             f1 = v0[1];

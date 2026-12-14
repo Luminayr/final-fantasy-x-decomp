@@ -427,11 +427,7 @@ next_chr:
                 register Msg70 *a0b __asm__("$4");
                 p7420->coord[0] = 0.0f;
                 k1000 = -0x1000;
-                /* DEBT(ORDER): Order the -0x1000 rotation constant after clearing the 0x7420 x coordinate. */
-                __asm__("" : "+r"(k1000) : "m"(p7420->coord[0]));
                 fm10 = -10.0f;
-                /* DEBT(ORDER): Order the x-coordinate reload after materializing -10.0f so lui a1 schedules first. */
-                __asm__("" : "+f"(fm10) : : "$f1");
 
                 z = p7420->coord[0];
                 /* DEBT(ORDER): Materialize -1.0f after reloading the cleared x coordinate. */
@@ -747,14 +743,10 @@ next_chr:
 
         v1c = v1c + c15;
         cameraAngle = s1->cameraAngle;
-        /* DEBT(ORDER): Keep the loaded controller integer live before reducing the speed. */
-        __asm__ volatile("" : "+r"(cameraAngle));
         v20a = v20a - c10;
         c07 = 0.7f;
 
         cameraAngle = (s32)((u32)cameraAngle - 0x10U);
-        /* DEBT(ORDER): Materialize the decremented integer before writing updated controller fields. */
-        __asm__ volatile("" : "+r"(cameraAngle));
         *(float volatile *)&s1->f1C = v1c;
         *(float volatile *)&s1->f20 = v20a;
         s1->cameraAngle = cameraAngle;

@@ -63,8 +63,7 @@ void func_01B01668(Ovl9141Msg1668 *msg)
     switch (eff->h2D4) {
     case 0:
         if (t >= 0.25f) {
-            /* DEBT(FAKE): pin h2D4 load to v1 to match ee-gcc register choice */
-            register u16 h __asm__("$3");
+            u16 h;
             func_001C5E90((int)D_01B004E0, -5, 0);
             h = eff->h2D4;
             eff->h2D4 = h + 1;

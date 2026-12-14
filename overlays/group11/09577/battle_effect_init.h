@@ -97,12 +97,9 @@ static __inline__ void init_battle_effect(ArgB708 *a0, int prepare)
         }
 
         {
-            /* DEBT(REG): Keep p0C in $2 for the assignment to a2->p140. */
-            register void *p0C __asm__("$2") = a0->p0C;
-            /* DEBT(REG): Keep mp in $4 for the func_01B0BCE8 operands. */
-            register void **mp __asm__("$4") = m;
-            /* DEBT(REG): Keep p10 in $3 for the assignment to a2->p148. */
-            register void *p10 __asm__("$3") = a0->p10;
+            void *p0C = a0->p0C;
+            void **mp = m;
+            void *p10 = a0->p10;
             /* DEBT(REG): Keep p08 in $5 for the update p08 = a0->p08. */
             register void *p08 __asm__("$5");
             void *p14;
@@ -115,8 +112,6 @@ static __inline__ void init_battle_effect(ArgB708 *a0, int prepare)
             /* DEBT(ORDER): Keep p10, p14, p08 live across this point with a2->b14C available. */
             __asm__ volatile("" : "+r"(p10), "+r"(p14), "+r"(p08) : "m"(a2->b14C));
             a2->p148 = p10;
-            /* DEBT(ORDER): Keep p14, p08 live across this point with a2->p148 available. */
-            __asm__ volatile("" : "+r"(p14), "+r"(p08) : "m"(a2->p148));
             a2->p144 = p14;
             /* DEBT(ORDER): Keep p08 live across this point with a2->p144 available. */
             __asm__ volatile("" : "+r"(p08) : "m"(a2->p144));
@@ -136,14 +131,11 @@ static __inline__ void init_battle_effect(ArgB708 *a0, int prepare)
     func_01B0BCE8(m);
 
     {
-        /* DEBT(REG): Keep p200 in $4 for the VU0_SQC2 operands. */
-        register void *p200 __asm__("$4") = s0->x200;
+        void *p200 = s0->x200;
         /* DEBT(REG): Keep p1D0 in $3 for the assignment from s0->x1D0. */
         register void *p1D0 __asm__("$3");
         /* DEBT(REG): Keep p1A0 in $2 for the assignment from s0->x1A0. */
         register void *p1A0 __asm__("$2");
-        /* DEBT(ORDER): Keep p200 live across this point. */
-        __asm__("" : "+r"(p200));
         p1D0 = s0->x1D0;
         p1A0 = s0->x1A0;
         VU0_OP("vaddw.xyz $vf31xyz, $vf0xyz, $vf0w");

@@ -700,9 +700,7 @@ static inline void do_case_94(void) {
     v0r = 0x01B00000;
     __asm__ volatile("" : "+r"(v0r));
     m.a5 = p4DF0;
-    __asm__ volatile("" : : "m"(m.a5));
     v0r += 19664;
-    __asm__ volatile("" : "+r"(v0r));
     *(volatile float *)&p4DF0->x = f0;
     *(volatile float *)&p4DF0->y = f0;
     s1->a1 = p0F70;

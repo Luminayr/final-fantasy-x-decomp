@@ -48,8 +48,7 @@ void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Tex
     {
         /* DEBT(FAKE): pin 0x44C/0x01F80000 to v1/v0 to match ee-gcc register choice */
         s32 w00 = 0x44C;
-        /* DEBT(REG): Keep the draw flags in v0 for the store at offset 4. */
-        register s32 w04 __asm__("$2") = 0x01F80000;
+        s32 w04 = 0x01F80000;
         ctx->w00 = w00;
         ctx->w1C = 0;
         ctx->w04 = w04;

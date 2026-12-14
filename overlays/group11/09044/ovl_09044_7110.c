@@ -134,12 +134,8 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     y0 = v0[1];
                     i2 <<= 4;
                     y1 = v1[1];
-                    /* DEBT(ORDER): Read the second vertex height before computing the third vertex address. */
-                    __asm__ volatile("" : "+f"(y1));
                     v2 = (float *)((u8 *)vb + i2);
                     y2 = v2[1];
-                    /* DEBT(ORDER): Read the third vertex height before summing the first two. */
-                    __asm__ volatile("" : "+f"(y2));
                     y0 += y1;
                     c3 = 3.0f;
                     y0 += y2;
@@ -185,19 +181,14 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                         VU0_SQC2(3, 0x40, ent);
                         MMI_SQ_ZERO(0x50, ent);
                         {
-                            /* DEBT(REG): The initial fixed-point alpha is stored from v0. */
-                            register s32 c4096 __asm__("$2") = 4096;
+                            s32 c4096 = 4096;
                             ent->h1C = 0;
                             ent->faceIndex = tri_idx;
                             ent->age = 0;
-                            /* DEBT(ORDER): Store the face index and age before initializing the slot alpha. */
-                            __asm__ volatile("" : : : "memory");
                             ent->alpha = c4096;
                         }
 
                         a2_chk = a2;
-                        /* DEBT(ORDER): Finish initializing the slot before branching to optional particle emission. */
-                        __asm__ volatile("" : "+r"(a2_chk));
                         if (a2_chk != 0) {
                             s32 k;
                             for (k = 0; k < 8; k++) {

@@ -124,10 +124,8 @@ int func_01B01F50(PppObj *obj)
             register int unit __asm__("$2");
             __asm__("" : "+r"(positions), "+r"(vector_offset) : "m"(obj->rot[0]));
             ((volatile PppObj *)obj)->rot[0] = 0;
-            __asm__("" : "+r"(positions) : "m"(obj->rot[0]));
             page = EFFECT_RESOURCES;
             scale = ((volatile EffectResources *)page)->scale;
-            __asm__("" : "+f"(scale));
             unit = 1;
             position = (float *)(vector_offset + (int)positions);
             __asm__("" : "+r"(position));

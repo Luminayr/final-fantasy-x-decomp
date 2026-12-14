@@ -121,8 +121,19 @@ void func_01B1F7D8(TrailEffect *e)
     func_01B1F758(&q);
     {
         void *m980 = D_01B00980;
-        { void *a2 = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(world, D_01B00AB0, a2); }
-        { void *a1 = D_01B00A30; register void *a2 asm("$6") = m980; __asm__("" : "+r"(a2) : "r"(m980)); func_002DCE38(view, a1, a2); }
+        /* DEBT(ORDER): each matrix call needs a separate copy of m980
+         * while the original pointer stays live across the first call. */
+        {
+            void *a2 = m980;
+            __asm__("" : "+r"(a2) : "r"(m980));
+            func_002DCE38(world, D_01B00AB0, a2);
+        }
+        {
+            void *a1 = D_01B00A30;
+            void *a2 = m980;
+            __asm__("" : "+r"(a2) : "r"(m980));
+            func_002DCE38(view, a1, a2);
+        }
     }
     {
         float f1_0;

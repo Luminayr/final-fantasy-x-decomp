@@ -376,12 +376,9 @@ retry:
             SceneTranslationInit *message = &m60.h.translation;
             ((SceneTranslationInit *)&m60.h)->source = p5600;
             message->parent = &D_01B00F70;
-            /* DEBT(ORDER): Keep the translation object address live at the parent store. */
-            asm("" : "+m"(m60.h.translation.parent) : "r"(&D_01B04C80[0]));
             /* DEBT(ORDER): Prepare the translation argument before the object store
              * so the store fills the call delay slot. */
             init = message;
-            asm("" : "+r"(init) : "m"(m60.h));
             m60.h.translation.object = &D_01B04C80[0];
             func_01B16EE0(init);
         }
