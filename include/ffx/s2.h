@@ -2,6 +2,7 @@
 #define FFX_S2_H
 
 #include "common.h"
+#include "ffx/rcef_obj.h"
 #include "ffx/types.h"
 
 typedef struct S2Load {
@@ -90,7 +91,6 @@ extern void func_0018F5E8(char *fmt, ...);extern void rcbgPreDummyInit(void);
 extern void rcbgFpSaveSub(void);
 extern void func_00194948(int a);
 extern int func_001AEBD8(void);
-typedef struct S2Obj1C { u8 pad0[8]; s32 w8; u8 padC[4]; HeapMgr *w10; u8 pad14[4]; Ent50Tbl **w18; W3Sched sched; } S2Obj1C;
 extern void *rcefObjNew(void);
 extern void rcefObjInit(void *p);
 extern void func_001A1FF0(W3Task *t, W3Task *n);/* DEBT(CAST): the 32 twelve-byte command records at D_003172F0 + 0x15D0 (GameState.ent starts 8 bytes earlier) */
@@ -99,12 +99,17 @@ typedef struct S2Cmd { u8 b0, b1, b2, b3, b4, pad5; u16 h6; int w8; } S2Cmd;
 extern void MsBtlReadCueManage(void);typedef struct S2RecTail { u8 pad0[0x5B0]; struct { u8 b0; u8 pad1[0x23]; } e[3]; } S2RecTail;
 extern void func_001B3160(int a, int b, int c, int d);extern char D_0056D810[], D_0056DB00[];
 extern float eff_sin_t[];
-extern void rcbgSceneInit(W3Pool *p);extern float D_00313910[16];typedef struct S2Obj1A { W3Task task; u32 flagsBC; struct S2Obj1A *pC0; struct S2Obj1A *pC4; struct S2Obj1A *pC8; struct S2Obj1A *pCC; u8 padD0[0x130 - 0xD0]; float v130[3]; int i13C; u8 pad140[0x160 - 0x140]; float v160[3]; int i16C; float v170[4]; u8 pad180[0x1B0 - 0x180]; float m1B0[16]; float m1F0[16]; float m230[16]; int f270; int f274; u8 pad278[8]; u8 b280[0xB0]; RcefAnimation animation; u8 b3C0[1]; } S2Obj1A;
-extern void rcefObjCalcLocalMatrix(S2Obj1A *o);
-extern void func_001A0F58(S2Obj1A *o);
+extern void rcbgSceneInit(W3Pool *p);
+extern float D_00313910[16];
+
+extern void rcefObjCalcLocalMatrix(RcefObj *o);
+extern void func_001A0F58(RcefObj *o);
 extern void rcefParProc(void *b);
 extern void func_001A17A0(void *b);
-extern void func_001A1A68(void *b);
+void rcefParInit(RcefPar *o);
+void rcefAnimeInit(RcefAnimation *o);
+void func_001A19F0(RcefDrawObj *o);
+void func_001A1A68(RcefDrawObj *o);
 extern void func_001A1A00(void *b);
 extern void func_001A14C8(void *b);
 extern void func_001A1778(void *b);

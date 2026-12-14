@@ -224,23 +224,23 @@ void func_01B00C50(W3Task *t)
     o->scale[1] = sc;
     o->scale[2] = sc;
     o->scale[3] = 0;
-    o->unk140[0] = spd;
-    o->unk140[1] = spd;
-    o->unk140[2] = spd;
-    o->unk140[3] = 0;
+    o->scale_vel[0] = spd;
+    o->scale_vel[1] = spd;
+    o->scale_vel[2] = spd;
+    o->scale_vel[3] = 0;
     s = (float)func_002EFD78() * 4.656612873077393e-10f * 0.4f + 0.6f;
     o->vel[0] = D_01B01500[0] * s;
     o->vel[1] = D_01B01500[1] * s;
     o->vel[2] = D_01B01500[2] * s;
     o->vel[3] = 0;
-    o->unk18C = 0;
-    o->unk170[0] = 0.609375f;
-    o->unk170[1] = 0.6640625f;
-    o->unk170[2] = 0.4140625f;
-    o->unk170[3] = 1.0f;
-    o->unk180[0] = -0.546875f / (float)D_01B014C4;
-    o->unk180[1] = -0.5859375f / (float)D_01B014C4;
-    o->unk180[2] = -0.390625f / (float)D_01B014C4;
+    o->rgba_vel[3] = 0;
+    o->rgba[0] = 0.609375f;
+    o->rgba[1] = 0.6640625f;
+    o->rgba[2] = 0.4140625f;
+    o->rgba[3] = 1.0f;
+    o->rgba_vel[0] = -0.546875f / (float)D_01B014C4;
+    o->rgba_vel[1] = -0.5859375f / (float)D_01B014C4;
+    o->rgba_vel[2] = -0.390625f / (float)D_01B014C4;
     func_001A0000(&D_00313CB0, o, 0);
     func_001A1D20(t, func_01B00EA8);
 }
@@ -286,7 +286,7 @@ void func_01B00EA8(W3Task *t)
         o->acc[3] = 0;
     }
     if (i == D_01B014C4 - 10) {
-        o->unk18C = -0.09f;
+        o->rgba_vel[3] = -0.09f;
     }
     if (i < D_01B014CC) {
         x = (float)i;

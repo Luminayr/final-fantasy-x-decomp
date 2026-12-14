@@ -44,8 +44,8 @@ void func_01B01080(W3Task *t)
     o->rot[3] = 0;
     o->scale[2] = o->scale[1] = o->scale[0] = sc;
     o->scale[3] = 0;
-    o->unk170[2] = o->unk170[1] = o->unk170[0] = 1.0f;
-    o->unk170[3] = 0.3f;
+    o->rgba[2] = o->rgba[1] = o->rgba[0] = 1.0f;
+    o->rgba[3] = 0.3f;
     o->flagsBC |= 0x4000;
     func_001A0000(&D_00313CB0, o, 0);
     func_001A1D08(t, func_01B00BE8);

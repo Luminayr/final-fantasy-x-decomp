@@ -2,6 +2,7 @@
 #define FFX_V2_H
 
 #include "common.h"
+#include "ffx/rcef_obj.h"
 #include "ffx/types.h"
 
 /* ======== 0x197xxx: helper object behind W3Owner.sub ======== */
@@ -149,15 +150,12 @@ void func_0019B6F0(V2Obj7C *o);
 typedef union V2Word { u32 u; float f; u8 b[4]; } V2Word;
 
 #ifdef FFX_S2_H
-void rcefObjProc(S2Obj1A *o);
-void func_001A0C70(S2Obj1A *o);
+void rcefObjProc(RcefObj *o);
+void func_001A0C70(RcefObj *o);
 #endif
 #if defined(FFX_R2_H) && defined(FFX_Q3_H) && defined(FFX_S2_H)
 /* ======== 0x1A0Bxx ======== */
 void func_001A0B38(void *p);
-void rcefParInit(R2Obj1A14 *o);
-void rcefAnimeInit(RcefAnimation *o);
-void func_001A19F0(void *b);
 #endif
 
 /* ======== 0x1A2400: GS draw block (DEBT(NAME): guesses) ======== */

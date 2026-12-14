@@ -41,12 +41,10 @@ void yiClutAlloc_makepacket(void *ctx, const R2Quad *src, int count, u32 mode);
 typedef struct R2Rec460 { u8 pad0[0x60]; R2Quad q[64]; } R2Rec460; /* DEBT(NAME): guess, from func_0018B558 */
 typedef struct R2Sys460 { u8 pad0[0x10]; R2Rec460 rec[1]; } R2Sys460;
 typedef struct R2Buf { void *base; void *cur; u8 pad8[8]; } R2Buf;
-typedef struct R2Obj1A14 { u8 pad0[0x5C]; float f5C; u8 pad60[0xC]; int w6C; u8 pad70[0x30]; float fA0, fA4, fA8; int wAC; } R2Obj1A14;
 void func_00190408(int a, float *v, int n, int b);
 
 
 /* ---- batch 7 ---- */
-typedef struct R2Obj1A14D0 { int f0, f4, f8; void *fC; u8 pad10[0x60]; float f70, f74, f78; u8 pad7C[0x14]; void *f90, *f94, *f98; } R2Obj1A14D0;
 typedef struct R2Hdr0 { int w0; int w4; int w8; int wC; u8 pad10[8]; int w18; int w1C; } R2Hdr0;
 typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;
 typedef struct R2Obj3A { void *p0; u8 pad4[0x36]; s8 b3A; } R2Obj3A;

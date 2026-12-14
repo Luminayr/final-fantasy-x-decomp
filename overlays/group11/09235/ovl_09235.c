@@ -242,10 +242,10 @@ void func_01B00B40(W3Task *t)
     o->rot[1] = 0;
     o->rot[3] = 0;
     o->scale[3] = 0;
-    o->unk140[0] = 0.008f;
-    o->unk140[1] = 0.008f;
-    o->unk140[2] = 0.008f;
-    o->unk140[3] = 0;
+    o->scale_vel[0] = 0.008f;
+    o->scale_vel[1] = 0.008f;
+    o->scale_vel[2] = 0.008f;
+    o->scale_vel[3] = 0;
     func_001A0000(&D_00313CB0, o, 0);
     func_001A1D08(t, func_01B00CF8);
     func_001A1DF0(t, 20);
@@ -255,10 +255,10 @@ void func_01B00CF8(W3Task *t)
 {
     RcefObj *o = (RcefObj *)t;
 
-    o->unk180[0] = 0;
-    o->unk180[1] = 0;
-    o->unk180[2] = 0;
-    o->unk18C = -0.08f;
+    o->rgba_vel[0] = 0;
+    o->rgba_vel[1] = 0;
+    o->rgba_vel[2] = 0;
+    o->rgba_vel[3] = -0.08f;
     func_001A1D08(t, func_01B007D0);
     func_001A1DF0(t, 12);
 }
@@ -298,10 +298,10 @@ void func_01B00D48(W3Task *t)
     o->scale[1] = b;
     o->scale[2] = b;
     o->scale[3] = 0;
-    o->unk170[0] = 1.42f;
-    o->unk170[1] = 1.11f;
-    o->unk170[2] = 0.8f;
-    o->unk170[3] = 1.0f;
+    o->rgba[0] = 1.42f;
+    o->rgba[1] = 1.11f;
+    o->rgba[2] = 0.8f;
+    o->rgba[3] = 1.0f;
     func_001A0000(&D_00313CB0, o, 1);
     func_001A1D08(t, func_01B00EF0);
     func_001A1DF0(t, 10);
@@ -311,10 +311,10 @@ void func_01B00EF0(W3Task *t)
 {
     RcefObj *o = (RcefObj *)t;
 
-    o->unk180[0] = 0;
-    o->unk180[1] = 0;
-    o->unk180[2] = 0;
-    o->unk18C = -0.16f;
+    o->rgba_vel[0] = 0;
+    o->rgba_vel[1] = 0;
+    o->rgba_vel[2] = 0;
+    o->rgba_vel[3] = -0.16f;
     func_001A1D08(t, func_01B007D0);
     func_001A1DF0(t, 6);
 }

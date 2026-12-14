@@ -55,7 +55,7 @@ void func_01B00AA8(W3Task *t)
 }
 void func_01B00B50(W3Task *t)
 {
-    ((RcefObj *)t)->unk18C = -0.1f;
+    ((RcefObj *)t)->rgba_vel[3] = -0.1f;
     func_001A1D08(t, func_01B00A98);
     func_001A1DF0(t, 10);
 }

@@ -56,7 +56,7 @@ void func_01B00E10(W3Task *t)
         o->acc[3] = 0;
     }
     if (i == D_01B01394 - 10) {
-        o->unk18C = -0.09f;
+        o->rgba_vel[3] = -0.09f;
     }
     if (i < D_01B0139C) {
         x = (float)i;

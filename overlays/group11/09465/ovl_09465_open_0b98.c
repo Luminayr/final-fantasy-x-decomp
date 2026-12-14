@@ -130,14 +130,14 @@ void func_01B00B98(RcefObj *o, float ang, int idx, int count)
     o->scale[1] = sc;
     o->scale[2] = sc;
     o->scale[3] = 0.0f;
-    o->unk140[0] = sc_v;
-    o->unk140[1] = sc_v;
-    o->unk140[2] = sc_v;
-    o->unk140[3] = 0;
-    o->unk170[0] = 0.7f;
-    o->unk170[1] = 1.1f;
-    o->unk170[2] = one_f;
-    o->unk170[3] = 0.4f;
+    o->scale_vel[0] = sc_v;
+    o->scale_vel[1] = sc_v;
+    o->scale_vel[2] = sc_v;
+    o->scale_vel[3] = 0;
+    o->rgba[0] = 0.7f;
+    o->rgba[1] = 1.1f;
+    o->rgba[2] = one_f;
+    o->rgba[3] = 0.4f;
     o->task.frame[o->task.sp].arg1 = idx;
     func_001A0000(&D_00313CB0, o, 0);
 }

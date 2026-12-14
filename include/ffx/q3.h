@@ -2,6 +2,7 @@
 #define FFX_Q3_H
 
 #include "common.h"
+#include "ffx/rcef_obj.h"
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
@@ -208,16 +209,7 @@ extern int D_00307F2C;
 
 extern u8 D_00313850[]; /* DEBT(TYPE): element type unknown, only its address is used */
 
-typedef struct Obj1A0B70 { /* DEBT(NAME): named after its chunk; only flag words are known */
-    u8 pad_000[0xBC];
-    u32 flagsBC;
-    u8 pad_0C0[0x1C0];
-    u32 flags280;
-    u8 pad_284[0xAC];
-    u32 flags330;
-} Obj1A0B70;
-
-void func_001A1460(Obj1A0B70 *o);
+void func_001A1460(RcefObj *o);
 
 extern int D_00591EC0;
 

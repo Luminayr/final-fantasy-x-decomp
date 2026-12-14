@@ -54,5 +54,5 @@ void func_01B01300(W3Task *t)
         }
         t->frame[t->sp].count = cnt;
     }
-    o->unk170[3] = alpha;
+    o->rgba[3] = alpha;
 }

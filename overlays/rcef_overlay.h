@@ -2,60 +2,13 @@
 #define FFX_RCEF_OVERLAY_H
 
 #include "common.h"
+#include "ffx/rcef_obj.h"
 #include "ffx/oef2.h"
 #include "ffx/w3.h"
-
-/* Resident rcef effect-runtime context at 0x00313CB0 (0x240 bytes, see func_0019FC00). */
-typedef struct RcefMainCtx {
-    s32 state;              /* 0x000 */
-    s32 eff_id;             /* 0x004 (D_00313CB4) */
-    void *res;              /* 0x008 (D_00313CB8): embedded resource payload + 0x10 */
-    s32 unk0C;              /* 0x00C */
-    void *work;             /* 0x010: overlay particle work block (0x38 bytes) */
-    s32 par_count;          /* 0x014 */
-    void **par_tbl;         /* 0x018 */
-    W3Sched sched;          /* 0x01C (D_00313CCC, 0x17C bytes) */
-    s32 caster;             /* 0x198 (D_00313E48): MsGetEff2Chr(eff_id) */
-    s32 target_count;       /* 0x19C (D_00313E4C) */
-    s32 targets[22];        /* 0x1A0 (D_00313E50): target character IDs */
-    u8 unk1F8;              /* 0x1F8 */
-    u8 pad1F9[0x3F];        /* 0x1F9 */
-    s32 unk238;             /* 0x238 */
-    s32 unk23C;             /* 0x23C */
-} RcefMainCtx;
-
-/* Effect scene object (0x490 bytes, allocated by rcefObjNew / initialized by rcefObjInit). */
-typedef struct RcefObj {
-    W3Task task;            /* 0x000..0x0BC */
-    u32 flagsBC;            /* 0x0BC */
-    u8 padC0[0x10];         /* 0x0C0..0x0D0 */
-    float pos[4];           /* 0x0D0..0x0DC */
-    float vel[4];           /* 0x0E0..0x0EC */
-    float acc[4];           /* 0x0F0..0x0FC */
-    float rot[4];           /* 0x100..0x10C */
-    float rot_vel[4];       /* 0x110..0x11C */
-    float rot_acc[4];       /* 0x120..0x12C */
-    float scale[4];         /* 0x130..0x13C */
-    float unk140[4];        /* 0x140..0x14C */
-    u8 pad150[0x20];        /* 0x150..0x170 */
-    float unk170[4];        /* 0x170..0x17C */
-    float unk180[3];        /* 0x180..0x18C */
-    float unk18C;           /* 0x18C */
-    u8 pad190[0x3C];        /* 0x190..0x1CC */
-    u32 flags1CC;           /* 0x1CC: used via |= 0x10 / |= 0x2000 by overlays */
-    u8 pad1D0[0x10];        /* 0x1D0..0x1E0 */
-    u8 pad1E0[0x18];        /* 0x1E0..0x1F8 */
-    u8 b1F8;                /* 0x1F8: written by the 09400 wave spawner (effect id byte) */
-    u8 pad1F9[0x3F];        /* 0x1F9 */
-    s32 unk238;             /* 0x238 */
-    s32 unk23C;             /* 0x23C */
-} RcefObj;
 
 extern RcefMainCtx D_00313CB0;
 extern s32 D_00313E50;
 
-struct RcefMainCtx;
-struct HeapMgr;
 void func_0019FC00(struct RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t2, int *t3, struct HeapMgr *env);
 void func_0019FE38(RcefMainCtx *ctx);
 void func_0019FE48(RcefMainCtx *ctx);
