@@ -62,7 +62,7 @@ int func_0012CFA0(Actor *a) {
     return func_0014A498(a->id);
 }
 
-int func_0012CFC0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012CFC0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     SndSepPlaySimple(v);
@@ -72,7 +72,7 @@ int func_0012CFC0(Actor *a, void *op, ScriptCtx *ctx) {
 int SndIsSepPlay(int a);
 void SndSepVolumeTranslate(int a, int b, int c);
 
-int func_0012CFF8(Actor *a, void *op, ScriptCtx *ctx)
+int func_0012CFF8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
     int flag;
@@ -109,7 +109,7 @@ int func_0012CFF8(Actor *a, void *op, ScriptCtx *ctx)
 
 void func_002D7B80(int a, int b, int c);
 
-int func_0012D0E8(Actor *a, void *op, ScriptCtx *ctx)
+int func_0012D0E8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int vol = AtelPopStackInteger(a, ctx);
     int pan = AtelPopStackInteger(a, ctx);
@@ -145,7 +145,7 @@ int func_0012D0E8(Actor *a, void *op, ScriptCtx *ctx)
     return v;
 }
 
-int func_0012D230(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012D230(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
@@ -154,7 +154,7 @@ int func_0012D230(Actor *a, void *op, ScriptCtx *ctx) {
     return z;
 }
 
-int func_0012D2B0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012D2B0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
@@ -162,7 +162,7 @@ int func_0012D2B0(Actor *a, void *op, ScriptCtx *ctx) {
     return x;
 }
 
-int func_0012D310(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012D310(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
@@ -170,7 +170,7 @@ int func_0012D310(Actor *a, void *op, ScriptCtx *ctx) {
     return x;
 }
 
-int func_0012D370(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012D370(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
@@ -179,7 +179,7 @@ int func_0012D370(Actor *a, void *op, ScriptCtx *ctx) {
     return x;
 }
 
-int func_0012D3E8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012D3E8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
@@ -188,7 +188,7 @@ int func_0012D3E8(Actor *a, void *op, ScriptCtx *ctx) {
     return x;
 }
 
-int func_0012D460(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012D460(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     SndSepStop(v);

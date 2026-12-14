@@ -504,12 +504,11 @@ typedef struct {
 /* ======== types from the 0x127880-0x13xxxx field-script opcode handlers (w1) ======== */
 
 /*
- * Script-VM opcode handlers (chunks 0x127880-0x12DD80).  Every handler is
- * int/float f(Actor *a, <per-opcode state block> *op, ScriptCtx *ctx); operands
- * are popped from the script stream with AtelPopStackInteger (int) / AtelPopStackFloat (float).
+ * ATEL dispatch gives each callback the active Actor and its binding's
+ * AtelOpState. Invoke and result handlers also receive the operand stack
+ * (ScriptCtx). Poll handlers only need the actor and pending state.
  * DEBT(NAME): all type names below (Actor, ActorSlot, AtelMessageWindow, ScriptCtx, ...) are guesses
  * made from field usage only.
- * DEBT(TYPE): the "op" parameter type differs per opcode family, so unknown ones are void *.
  */
 
 /* Movement and rotation use separate slots. Several bindings can share one slot. */
@@ -887,6 +886,13 @@ typedef union AtelOpState {
     struct { s32 v0, v1; } args;
     struct { u16 entry, actor, level; } signal;
     AtelMessageState message;
+    struct { s32 screen; } battleMessage;
+    struct {
+        union { s32 value; u16 id; } effect;
+        s32 wait;
+    } particle;
+    struct { s32 character, phase; } characterLoad;
+    struct { s32 flags; u8 *path; } movie;
     struct {
         s32 window, wait;
         u16 inventoryFull, phase;

@@ -24,7 +24,7 @@ int func_001570D0(int a)
     return 0;
 }
 
-int func_00157100(Actor *a, void *op, ScriptCtx *ctx)
+int func_00157100(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     MsScreenResetShake(AtelPopStackInteger(a, ctx));
     return 0;
@@ -95,12 +95,12 @@ int func_00157278(Actor *a, void *op, ScriptCtx *ctx, int which)
     return h;
 }
 
-int func_00157350(Actor *a, void *op, ScriptCtx *ctx)
+int func_00157350(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return func_00157278(a, op, ctx, 1);
 }
 
-int func_00157370(Actor *a, void *op, ScriptCtx *ctx)
+int func_00157370(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     return func_00157278(a, op, ctx, 0);
 }
@@ -172,7 +172,7 @@ void func_001574F8(int h, int which) {
     }
 }
 
-int func_001575D8(Actor *a, void *op, ScriptCtx *ctx)
+int func_001575D8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
     ScriptSpline *v2;
@@ -185,7 +185,7 @@ int func_001575D8(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00157668(Actor *a, void *op, ScriptCtx *ctx)
+int func_00157668(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
     float f;
@@ -200,7 +200,7 @@ int func_00157668(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00157710(Actor *a, void *op, ScriptCtx *ctx)
+int func_00157710(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
     ScriptSpline *v2;

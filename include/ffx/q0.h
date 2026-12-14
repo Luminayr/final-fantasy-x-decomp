@@ -24,9 +24,9 @@ void func_0012EFA0(Actor *a, void *op, ScriptCtx *ctx, s32 d);
 void func_0012F2F8(Actor *a, void *op, ScriptCtx *ctx, s32 d);
 
 
-s32 func_00126F20(Actor *a, void *op, ScriptCtx *ctx);
-s32 func_001296B8(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
-s32 func_00129738(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
+s32 func_00126F20(Actor *a, AtelOpState *op, ScriptCtx *ctx);
+s32 func_001296B8(Actor *a, AtelOpState *op, ScriptCtx *ctx); /* v0: was (void) */
+s32 func_00129738(Actor *a, AtelOpState *op, ScriptCtx *ctx); /* v0: was (void) */
 int func_0012A5D8(Actor *a, AtelOpState *op);
 s32 func_0012A6B0(Actor *a, AtelOpState *op, ScriptCtx *ctx);
 s32 func_0012F208(Actor *a, AtelOpState *op, ScriptCtx *ctx);
@@ -151,10 +151,10 @@ extern s32 D_00308938;
 int func_0014AD28(s32 v);
 void func_001103B0(Chr *chr, float v, s32 frames);
 s32 AtelGetElemId(s32 a, s32 v);
-s32 func_001300A0(Actor *a, void *op, ScriptCtx *ctx);
-s32 func_001300D8(Actor *a, void *op, ScriptCtx *ctx);
-s32 func_00130170(Actor *a, void *op, ScriptCtx *ctx);
-s32 func_001301A8(Actor *a, void *op, ScriptCtx *ctx);
+s32 func_001300A0(Actor *a, AtelOpState *op, ScriptCtx *ctx);
+s32 func_001300D8(Actor *a, AtelOpState *op, ScriptCtx *ctx);
+s32 func_00130170(Actor *a, AtelOpState *op, ScriptCtx *ctx);
+s32 func_001301A8(Actor *a, AtelOpState *op, ScriptCtx *ctx);
 s32 MsCameraGet(s32 a, s32 b, s32 c);
 void MsCameraSetRect(s32 h, s32 i, float *v);
 extern float D_00307EC0[];

@@ -773,7 +773,7 @@ int func_00158E80(int a, int b, Arg68 r)
     return 0;
 }
 
-int func_00158F48(Actor *actor, int unused, ScriptCtx *op)
+int func_00158F48(Actor *actor, AtelOpState *unused, ScriptCtx *op)
 {
     if (D_0058FE50 != 0)
     {
@@ -787,7 +787,7 @@ int func_00158F48(Actor *actor, int unused, ScriptCtx *op)
     return 0;
 }
 
-int func_00158FA8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00158FA8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     D_0030D3F0 = v % 2;
@@ -807,7 +807,7 @@ void func_00158FE8(void) {
     }
 }
 
-s32 func_00159050(Actor *arg0, int unused1, ScriptCtx *arg2)
+s32 func_00159050(Actor *arg0, AtelOpState *unused1, ScriptCtx *arg2)
 {
     s32 value0;
     s32 value1;
@@ -819,17 +819,16 @@ s32 func_00159050(Actor *arg0, int unused1, ScriptCtx *arg2)
     return 0;
 }
 
-void func_001590B0(Actor *a, void *op, ScriptCtx *ctx)
+void func_001590B0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
-    int first = AtelPopStackInteger(a, ctx);
-    int second = (int)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
-    int *out = op;
+    int flags = AtelPopStackInteger(a, ctx);
+    u8 *path = AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx));
 
-    out[0] = first;
-    out[1] = second;
+    op->movie.flags = flags;
+    op->movie.path = path;
 }
 
-int func_00159120(void) {
+int func_00159120(Actor *a, AtelOpState *op) {
     return func_002D6788() ? 0 : 5;
 }
 
@@ -931,22 +930,21 @@ extern char D_0056B7F0[];
 void func_00159148(char *, char *, int);
 void func_0015FC20(ScriptIoWork *work);
 
-int func_00159368(int unused, int *arg1)
+int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     char buf0[0x40];
     char buf1[0x40];
-    register MovCdObj *cd __asm__("$18");
+    register MovCdObj *cd __asm__("$18"); /* DEBT(REG): retain the CD interface in s2 across task setup. */
     s32 s0;
     u8 *str;
     int flags;
-    int *a1 = arg1;
-    register int *p __asm__("$19") = a1;
+    register AtelOpState *p __asm__("$19") = op; /* DEBT(REG): keep the flags base in s3 across CD setup. */
     int i;
     int j;
 
-    __asm__("" : "+r"(p));
+    __asm__("" : "+r"(p)); /* DEBT(ORDER): separate the flags base from the path base before GetCD. */
     cd = (MovCdObj *)GetCD();
-    __asm__("" : "+r"(cd));
+    __asm__("" : "+r"(cd)); /* DEBT(ORDER): capture the CD interface before checking movie state. */
     if (D_0058FE50 != 0) {
         func_001577A8(D_0056B778, D_0056B5C0, 0x5A0);
     }
@@ -969,20 +967,20 @@ int func_00159368(int unused, int *arg1)
     }
     *(volatile s32 *)&D_0058FE50 = s0;
     D_0058FE54 = (S58FE54 *)s0;
-    str = (u8 *)a1[1];
-    flags = *p;
+    str = op->movie.path;
+    flags = p->movie.flags;
     if (str == 0) {
         func_001577A8(D_0056B7E0, D_0056B5C0, 0x5BC);
     }
     {
-        register void (*f10)(int) __asm__("$2");
+        register void (*f10)(int) __asm__("$2"); /* DEBT(REG): keep the indirect CD call target in v0. */
         if (str[0] == 0) {
             func_001577A8(D_0056B7F0, D_0056B5C0, 0x5BD);
             f10 = cd->f10;
         } else {
             f10 = cd->f10;
         }
-        __asm__("" : "+r"(f10));
+        __asm__("" : "+r"(f10)); /* DEBT(ORDER): fetch the CD callback before clearing playback counters. */
         D_0058FE68 = 0;
         D_0058FE6C = 0;
         f10(0x15);
@@ -1002,7 +1000,7 @@ int func_00159368(int unused, int *arg1)
         j--;
         if (j > 0 && (u8)buf1[j] != '/' && (u8)buf1[j] != '.') {
             u8 *bp = (u8 *)buf1;
-            __asm__("" : "+r"(bp));
+            __asm__("" : "+r"(bp)); /* DEBT(ORDER): materialize the path base before the reverse scan. */
             do {
                 j--;
             } while (j > 0 && bp[j] != '/' && bp[j] != '.');
@@ -1266,7 +1264,7 @@ void func_00159E80(int c, int *a, int *b)
     }
 }
 
-int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
+int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
 {
     int v0;
     int v4;

@@ -3,7 +3,7 @@
 #include "ffx/q1.h"
 #include "ffx/r0.h"
 
-int func_00135510(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135510(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelSetDolby(AtelPopStackInteger(a, ctx));
     return 1;
 }
@@ -15,21 +15,21 @@ int func_00135538(void) {
     return 1;
 }
 
-int func_00135568(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135568(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     SndSepLock(v);
     return v;
 }
 
-int func_001355A0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_001355A0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_0014C828(v);
     return v;
 }
 
-int func_001355D8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_001355D8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
@@ -40,7 +40,7 @@ int func_001355D8(Actor *a, void *op, ScriptCtx *ctx) {
     return x;
 }
 
-int func_00135640(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135640(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
     EvGameState *g = AtelGetCurCtrlWork();
 
@@ -48,7 +48,7 @@ int func_00135640(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
-int func_00135690(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135690(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
     EvGameState *g = AtelGetCurCtrlWork();
 
@@ -94,7 +94,7 @@ int func_001357C0(void) {
     return 1;
 }
 
-int func_001357E0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_001357E0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     u32 *flags = MsGetSaveMenu();
     int on = AtelPopStackInteger(a, ctx) != 0;
 
@@ -103,7 +103,7 @@ int func_001357E0(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
-int func_00135850(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135850(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int i = AtelPopStackInteger(a, ctx);
 
@@ -135,7 +135,7 @@ int func_00135928(void) {
     return (*flags >> 14) & 3;
 }
 
-int func_00135950(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135950(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     u32 *flags = MsGetSaveMenu();
     int v = AtelPopStackInteger(a, ctx);
 
@@ -144,14 +144,14 @@ int func_00135950(Actor *a, void *op, ScriptCtx *ctx) {
     return v;
 }
 
-int func_001359D0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_001359D0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     AtelGetMesWinWork(v)->w28 = 0x8000;
     return v;
 }
 
-int func_00135A10(Actor *a, void *op, ScriptCtx *ctx) {
+int func_00135A10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     AtelGetMesWinWork(v)->w28 = 0;
@@ -184,7 +184,7 @@ int func_00135AB8(Actor *a, AtelOpState *op) {
     return r;
 }
 
-float func_00135B10(Actor *a, void *op, ScriptCtx *ctx) {
+float func_00135B10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float f = AtelPopStackFloat(a, ctx);
 
     func_001382C0(AtelPopStackInteger(a, ctx), f);

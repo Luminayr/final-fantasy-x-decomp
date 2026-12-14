@@ -9,7 +9,7 @@
 
 u8 *func_00205AA0(int i);
 
-int func_0012A0B8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A0B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
     AtelMessageWindow *e = AtelGetMesWinWork(AtelPopStackInteger(a, ctx));
@@ -19,7 +19,7 @@ int func_0012A0B8(Actor *a, void *op, ScriptCtx *ctx) {
     return 0;
 }
 
-int func_0012A138(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A138(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     AtelPushStackInteger(a, ctx, v & 0xFFFF);
@@ -27,7 +27,7 @@ int func_0012A138(Actor *a, void *op, ScriptCtx *ctx) {
     return func_0012A0B8(a, op, ctx);
 }
 
-int func_0012A1B8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A1B8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int p = AtelPopStackInteger(a, ctx);
     int q = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
@@ -50,7 +50,7 @@ extern int _w238_func_0020B6A8(int) __asm__("func_0020B6A8");
 extern void TOSetSelectMessageWindow(int, int, int, int);
 extern int _w238_TOOpenMessageWindow(int) __asm__("TOOpenMessageWindow");
 
-int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A238(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     Actor *c_a0 = a;
     ScriptCtx *c_a1 = ctx;
     int flags;
@@ -97,7 +97,7 @@ int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
     return id;
 }
 
-int func_0012A3D0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A3D0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
 
     func_0013A6D8(id);
@@ -248,55 +248,55 @@ int func_0012A8C0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 0;
 }
 
-void func_0012A918(Actor *a, void *op, ScriptCtx *ctx) {
+void func_0012A918(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelPushStackInteger(a, ctx, 0);
     func_0012A750(a, op, ctx);
 }
 
-int func_0012A968(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A968(Actor *a, AtelOpState *op) {
     return func_0012A7E0(a, op);
 }
 
-int func_0012A988(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A988(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return func_0012A8C0(a, op, ctx);
 }
 
-int func_0012A9A8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A9A8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_0013B2E0(a, a->slotIdx, v);
     return v;
 }
 
-int func_0012A9F0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012A9F0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_0013B2F8(a, a->slotIdx, v);
     return v;
 }
 
-int func_0012AA38(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012AA38(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_0013B338(a, v);
     return v;
 }
 
-int func_0012AA80(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012AA80(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_0013B398(a, v);
     return v;
 }
 
-int func_0012AAC8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012AAC8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return AtelPopStackInteger(a, ctx);
 }
 
 extern float func_002D4278(float, float, float);
 extern float func_002D4290(float);
 
-int func_0012AAE8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012AAE8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float *pos = (float *)AtelGetPosWorkAdrs(a);
     float f30 = AtelPopStackFloat(a, ctx);
     float f29 = AtelPopStackFloat(a, ctx);
@@ -340,7 +340,7 @@ int func_0012AC80(void) {
     return AtelGetNowCtrlTopId();
 }
 
-int func_0012ACA0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012ACA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     int type = a->hdr->type;
 
@@ -399,7 +399,7 @@ int func_0012AE38(Actor *a)
     return r != 3 ? r : -1;
 }
 
-int func_0012AE80(Actor *a, void *op, ScriptCtx *ctx)
+int func_0012AE80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int id = AtelPopStackInteger(a, ctx);
     int r = func_00143ED8(a, id);
@@ -423,7 +423,7 @@ int func_0012AF10(void) {
     return AtelGetCurCtrlWork()->w1F4;
 }
 
-float func_0012AF30(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0012AF30(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
     return st->f1C = AtelPopStackFloat(a, ctx);

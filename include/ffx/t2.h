@@ -248,8 +248,7 @@ extern char D_0056E2C0[]; /* "cam" */
 /* ---- fork B ---- */
 #include "ffx/r2.h"
 #include "ffx/s2.h"
-/* event-script opcode handlers of c_18D310 (table at D_00312F00): int f(Actor *a, void *op, ScriptCtx *ctx) */
-typedef struct ScrOpId { u16 id; u16 pad; int w4; } ScrOpId; /* DEBT(NAME): op block of func_0018D310, layout from use */
+/* Event-script operation table D_00312F00. */
 int func_002EF240(char *fmt, ...);
 extern char D_0056D378[]; /* "**** mpfpbindpos id:%d pos:%f,%f,%f" */
 void AtelBindFp(Actor *a, int b, int c);
@@ -265,7 +264,7 @@ int func_00173B30(int v);
 void func_001750A8(int v);
 void func_001750E8(float a, float b, float c, float d);
 void func_00175110(float a, float b, float c, float d, float e, float f);
-void func_0018D2B0(Actor *a, void *op, ScriptCtx *ctx);
+void func_0018D2B0(Actor *a, AtelOpState *op, ScriptCtx *ctx);
 void func_0019BBA0(int v);
 int func_0019C280(int idx);
 void func_0019C580(float a, float b);

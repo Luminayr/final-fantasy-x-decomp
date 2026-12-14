@@ -49,7 +49,7 @@ void func_0012F2F8(Actor *a, void *b, ScriptCtx *c, s32 d)
     func_0012A4E8(a, b, c);
 }
 
-void func_0012F540(Actor *a, void *b, ScriptCtx *c)
+void func_0012F540(Actor *a, AtelOpState *b, ScriptCtx *c)
 {
     func_0012F2F8(a, b, c, 0);
 }
@@ -64,7 +64,7 @@ s32 func_0012F568(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return func_0012A6B0(a, op, ctx);
 }
 
-void func_0012F588(Actor *a, void *b, ScriptCtx *c)
+void func_0012F588(Actor *a, AtelOpState *b, ScriptCtx *c)
 {
     func_0012F2F8(a, b, c, 8);
 }

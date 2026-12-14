@@ -27,7 +27,7 @@ int func_001508D0(Actor *a)
     return 0;
 }
 
-int func_00150900(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150900(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *r1;
     float r2;
@@ -47,7 +47,7 @@ int func_00150900(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_001509B0(Actor *a, void *op, ScriptCtx *ctx)
+int func_001509B0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *r1;
     float r2;
@@ -61,7 +61,7 @@ int func_001509B0(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150A10(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150A10(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *chr;
     int v1;
@@ -75,7 +75,7 @@ int func_00150A10(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-float func_00150A70(Actor *a, void *op, ScriptCtx *ctx)
+float func_00150A70(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *c = AtelGetCharHandle(a);
     float v = AtelPopStackFloat(a, ctx);
@@ -86,7 +86,7 @@ float func_00150A70(Actor *a, void *op, ScriptCtx *ctx)
     return Ch_SetWeight(c, v);
 }
 
-int func_00150AD8(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150AD8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *r1;
     float r2;
@@ -100,7 +100,7 @@ int func_00150AD8(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150B38(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150B38(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *c = AtelGetCharHandle(a);
     float v = AtelPopStackFloat(a, ctx);
@@ -112,7 +112,7 @@ int func_00150B38(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150BA0(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150BA0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *chr;
     int v1;
@@ -126,7 +126,7 @@ int func_00150BA0(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150C00(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150C00(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *c = AtelGetCharHandle(a);
 
@@ -137,7 +137,7 @@ int func_00150C00(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150C50(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150C50(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *chr;
     int v1;
@@ -151,7 +151,7 @@ int func_00150C50(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150CB0(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150CB0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *chr;
     int v1;
@@ -165,7 +165,7 @@ int func_00150CB0(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_00150D10(Actor *a, void *op, ScriptCtx *ctx)
+int func_00150D10(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Chr *c = AtelGetCharHandle(a);
     int v = AtelPopStackInteger(a, ctx);

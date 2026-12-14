@@ -9,7 +9,7 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
-int func_00254028(Actor *a, int b, ScriptCtx *ctx) {
+int func_00254028(Actor *a, AtelOpState *b, ScriptCtx *ctx) {
     AtelPopStackInteger(a, ctx);
     return 0;
 }

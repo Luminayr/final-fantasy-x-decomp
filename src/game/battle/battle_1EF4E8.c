@@ -23,7 +23,7 @@ int func_001EF548(Actor *ctx, int *p)
     return r;
 }
 
-int func_001EF580(Actor *a, void *op, ScriptCtx *ctx)
+int func_001EF580(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
 
@@ -57,7 +57,7 @@ int func_001EF678(Actor *ctx, int *p)
     return r;
 }
 
-int func_001EF6B0(Actor *a, void *op, ScriptCtx *ctx)
+int func_001EF6B0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v = AtelPopStackInteger(a, ctx);
 
@@ -84,7 +84,7 @@ int func_001EF748(Actor *ctx)
     return 0;
 }
 
-int func_001EF780(Actor *a, void *op, ScriptCtx *ctx)
+int func_001EF780(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
@@ -93,7 +93,7 @@ int func_001EF780(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_001EF800(Actor *a, void *op, ScriptCtx *ctx)
+int func_001EF800(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);

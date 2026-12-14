@@ -3,7 +3,7 @@
 #include "ffx/t2.h"
 #include "ffx/v2.h"
 
-int func_0018E788(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E788(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int n0;
     float f0, f1;
 
@@ -14,7 +14,7 @@ int func_0018E788(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-int func_0018E800(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E800(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float f = AtelPopStackFloat(a, ctx);
     int idx = AtelPopStackInteger(a, ctx);
 
@@ -22,7 +22,7 @@ int func_0018E800(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-int func_0018E870(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E870(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float f = AtelPopStackFloat(a, ctx);
     int idx = AtelPopStackInteger(a, ctx);
 
@@ -30,7 +30,7 @@ int func_0018E870(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-int func_0018E8E0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E8E0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int n0, n1;
     float f0, f1;
 
@@ -42,10 +42,10 @@ int func_0018E8E0(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-float func_0018E978(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018E978(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return func_0019CC38(AtelPopStackInteger(a, ctx));
 }
 
-float func_0018E9A0(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018E9A0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return func_0019CC98(AtelPopStackInteger(a, ctx));
 }

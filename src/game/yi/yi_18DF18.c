@@ -3,12 +3,12 @@
 #include "ffx/t2.h"
 #include "ffx/v2.h"
 
-int func_0018DF18(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018DF18(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     func_0019D038();
     return 1;
 }
 
-int func_0018DF38(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018DF38(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
 
@@ -20,7 +20,7 @@ int func_0018DF38(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
-int func_0018DFA8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018DFA8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx);
     int id = AtelPopStackInteger(a, ctx);
 
@@ -32,7 +32,7 @@ int func_0018DFA8(Actor *a, void *op, ScriptCtx *ctx) {
     return on;
 }
 
-int func_0018E018(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E018(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float f0, f1, f2;
 
     f2 = AtelPopStackFloat(a, ctx);
@@ -42,7 +42,7 @@ int func_0018E018(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-int func_0018E090(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E090(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float x, y, z;
 
     func_00173828(&x, &y, &z);
@@ -51,14 +51,14 @@ int func_0018E090(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-float func_0018E0F0(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018E0F0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float x, y, z;
 
     func_00173828(&x, &y, &z);
     return x;
 }
 
-int func_0018E118(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E118(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float x, y, z;
 
     func_00173828(&x, &y, &z);
@@ -67,14 +67,14 @@ int func_0018E118(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-float func_0018E178(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018E178(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float x, y, z;
 
     func_00173828(&x, &y, &z);
     return y;
 }
 
-int func_0018E1A0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0018E1A0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float x, y, z;
 
     func_00173828(&x, &y, &z);
@@ -83,7 +83,7 @@ int func_0018E1A0(Actor *a, void *op, ScriptCtx *ctx) {
     return 1;
 }
 
-float func_0018E200(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0018E200(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     float x, y, z;
 
     func_00173828(&x, &y, &z);

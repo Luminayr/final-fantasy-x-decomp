@@ -14,7 +14,7 @@ int func_0014F3E8(void)
     return 0;
 }
 
-int func_0014F3F0(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F3F0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
     int v2;
@@ -27,31 +27,31 @@ int func_0014F3F0(Actor *a, void *op, ScriptCtx *ctx)
     return 0;
 }
 
-int func_0014F488(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F488(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00117DB0(AtelPopStackInteger(a, ctx), 1, 0);
     return 0;
 }
 
-int func_0014F4B8(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F4B8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00117DB0(AtelPopStackInteger(a, ctx), 0, 0);
     return 0;
 }
 
-int func_0014F4E8(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F4E8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00117DB0(AtelPopStackInteger(a, ctx), 1, 1);
     return 0;
 }
 
-int func_0014F518(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F518(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00117DB0(AtelPopStackInteger(a, ctx), 0, 1);
     return 0;
 }
 
-int func_0014F548(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F548(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     Sg_Blur(AtelPopStackInteger(a, ctx));
     return 0;
@@ -63,7 +63,7 @@ int func_0014F570(void)
     return 0;
 }
 
-int func_0014F590(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F590(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
     int v2;
@@ -78,7 +78,7 @@ int func_0014F590(Actor *a, void *op, ScriptCtx *ctx)
 
 /* Script/event opcode stubs: thin handlers that forward to a helper and return 0 or its result. */
 
-int func_0014F628(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F628(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int v1;
     int v2;

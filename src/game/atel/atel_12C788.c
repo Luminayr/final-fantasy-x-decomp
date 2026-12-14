@@ -7,14 +7,14 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
-int func_0012C788(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C788(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     MsSetSavePlyJoin(v, 1);
     return v;
 }
 
-int func_0012C7C0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C7C0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
     int v[3];
     int i;
@@ -30,7 +30,7 @@ int func_0012C7C0(Actor *a, void *op, ScriptCtx *ctx) {
     return id;
 }
 
-int func_0012C848(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C848(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return MsGetSavePlyJoin(AtelPopStackInteger(a, ctx)) == 1;
 }
 
@@ -48,7 +48,7 @@ int func_0012C878(Actor *a) {
     return 0;
 }
 
-int func_0012C8E0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C8E0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
     int w = AtelPopStackInteger(a, ctx);
 
@@ -59,7 +59,7 @@ int func_0012C8E0(Actor *a, void *op, ScriptCtx *ctx) {
     return v;
 }
 
-int func_0012C948(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C948(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
     int v[3];
     int i;
@@ -85,22 +85,22 @@ int func_0012CA18(Actor *a) {
     return a->wAF0;
 }
 
-int func_0012CA20(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012CA20(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelPushStackInteger(a, ctx, a->id);
     return func_00128A58(a, op, ctx);
 }
 
-int func_0012CA78(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012CA78(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelPushStackInteger(a, ctx, a->id);
     return func_00128AF0(a, op, ctx);
 }
 
-int func_0012CAD0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012CAD0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelPushStackInteger(a, ctx, a->id);
     return func_00128AB8(a, op, ctx);
 }
 
-int func_0012CB28(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012CB28(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelPushStackInteger(a, ctx, a->id);
     return func_00128B50(a, op, ctx);
 }
@@ -178,7 +178,7 @@ int func_0012CD10(Actor *a, AtelOpState *op)
     return r;
 }
 
-s32 func_0012CDD8(Actor *a, void *op, ScriptCtx *ctx)
+s32 func_0012CDD8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     s32 v = func_0014D990();
 

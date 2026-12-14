@@ -38,7 +38,7 @@ int func_001559F0(int a)
     return func_001A9C98(func_00154218(a, 0, 0), 0);
 }
 
-int func_00155A20(Actor *a, void *op, ScriptCtx *ctx)
+int func_00155A20(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int h = func_00154218(a, 0, 0);
     float r = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
@@ -47,7 +47,7 @@ int func_00155A20(Actor *a, void *op, ScriptCtx *ctx)
     return h;
 }
 
-int func_00155AD0(Actor *a, void *op, ScriptCtx *ctx)
+int func_00155AD0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int h = func_00154218(a, 0, 0);
     float r = AtelPopStackFloat(a, ctx) * 3.1415927f / 180.0f;
@@ -56,7 +56,7 @@ int func_00155AD0(Actor *a, void *op, ScriptCtx *ctx)
     return h;
 }
 
-int func_00155B80(Actor *a, void *op, ScriptCtx *ctx)
+int func_00155B80(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int h = func_00154218(a, 0, 0);
     float z = AtelPopStackFloat(a, ctx);
@@ -67,7 +67,7 @@ int func_00155B80(Actor *a, void *op, ScriptCtx *ctx)
     return h;
 }
 
-int func_00155C68(Actor *a, void *op, ScriptCtx *ctx)
+int func_00155C68(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int h = func_00154218(a, 0, 0);
     float z = AtelPopStackFloat(a, ctx);
@@ -78,7 +78,7 @@ int func_00155C68(Actor *a, void *op, ScriptCtx *ctx)
     return h;
 }
 
-int func_00155D50(Actor *a, void *op, ScriptCtx *ctx)
+int func_00155D50(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int h = func_00154218(a, 0, 0);
 
@@ -86,7 +86,7 @@ int func_00155D50(Actor *a, void *op, ScriptCtx *ctx)
     return h;
 }
 
-int func_00155DB8(Actor *a, void *op, ScriptCtx *ctx)
+int func_00155DB8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int h = func_00154218(a, 0, 0);
 
@@ -123,49 +123,49 @@ int func_00155F00(Actor *a, void *op, ScriptCtx *ctx, int which, int mode)
     return h;
 }
 
-int func_00156070(Actor *a, void *op, ScriptCtx *ctx)
+int func_00156070(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155E20(a, op, ctx, 1);
     return 0;
 }
 
-int func_00156090(Actor *a, void *op, ScriptCtx *ctx)
+int func_00156090(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155E20(a, op, ctx, 0);
     return 0;
 }
 
-int func_001560B0(Actor *a, void *op, ScriptCtx *ctx)
+int func_001560B0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155F00(a, op, ctx, 1, 1);
     return 0;
 }
 
-int func_001560D8(Actor *a, void *op, ScriptCtx *ctx)
+int func_001560D8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155F00(a, op, ctx, 0, 1);
     return 0;
 }
 
-int func_00156100(Actor *a, void *op, ScriptCtx *ctx)
+int func_00156100(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155F00(a, op, ctx, 1, 2);
     return 0;
 }
 
-int func_00156128(Actor *a, void *op, ScriptCtx *ctx)
+int func_00156128(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155F00(a, op, ctx, 0, 2);
     return 0;
 }
 
-int func_00156150(Actor *a, void *op, ScriptCtx *ctx)
+int func_00156150(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155F00(a, op, ctx, 1, 3);
     return 0;
 }
 
-int func_00156178(Actor *a, void *op, ScriptCtx *ctx)
+int func_00156178(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     func_00155F00(a, op, ctx, 1, 4);
     return 0;

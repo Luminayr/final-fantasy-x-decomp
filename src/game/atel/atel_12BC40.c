@@ -7,7 +7,7 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
-int func_0012BC40(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BC40(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
     int k = n > 0 ? n : 1;
 
@@ -18,21 +18,21 @@ int func_0012BC90(void) {
     return brnd(2) & 0xFFFF;
 }
 
-int func_0012BCB0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BCB0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
     t->flags34.b.b1 = 0;
     return 0;
 }
 
-int func_0012BCF0(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BCF0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
     t->flags34.b.b1 = 1;
     return 1;
 }
 
-int func_0012BD28(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BD28(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_00143170(v);
@@ -43,7 +43,7 @@ int func_0012BD60(void) {
     return func_001431C0();
 }
 
-int func_0012BD80(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BD80(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_00143200(v);
@@ -54,14 +54,14 @@ int func_0012BDB8(void) {
     return func_00143248();
 }
 
-int func_0012BDD8(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BDD8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     func_00148758(v);
     return v;
 }
 
-int func_0012BE10(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BE10(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     AtelSetSaveDicIndex(v);
@@ -72,7 +72,7 @@ int func_0012BE48(void) {
     return func_001487D0();
 }
 
-int func_0012BE68(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012BE68(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
     AtelSetBattleSceneGroup(v);

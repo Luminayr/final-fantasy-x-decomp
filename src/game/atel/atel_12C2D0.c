@@ -15,7 +15,7 @@ int func_0012C300(Actor *a) {
     return (a->slot[a->slotIdx].flags & 0x7F) != 0;
 }
 
-int func_0012C320(Actor *a, void *op, ScriptCtx *ctx)
+int func_0012C320(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     int d = AtelPopStackInteger(a, ctx);
     int c = AtelPopStackInteger(a, ctx);
@@ -46,13 +46,13 @@ s32 func_0012C3B0(Actor *a) {
     return r;
 }
 
-int func_0012C450(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C450(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return a->arrAE0[AtelPopStackInteger(a, ctx)];
 }
 
 float fabsf(float x);
 
-int func_0012C488(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C488(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *s = AtelGetPosWorkAdrs(a);
     ActorSlotB *slot = &a->slotB[a->slotIdx];
     int p1 = AtelPopStackInteger(a, ctx);
@@ -86,7 +86,7 @@ int func_0012C488(Actor *a, void *op, ScriptCtx *ctx) {
     }
 }
 
-int func_0012C610(Actor *a, void *op, ScriptCtx *ctx) {
+int func_0012C610(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *st = AtelGetPosWorkAdrs(a);
     ActorSlotB *s = &a->slotB[a->slotIdx];
     int v1 = AtelPopStackInteger(a, ctx);
@@ -111,6 +111,6 @@ int func_0012C610(Actor *a, void *op, ScriptCtx *ctx) {
     return (int)res;
 }
 
-float func_0012C748(Actor *a, void *op, ScriptCtx *ctx) {
+float func_0012C748(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return func_0013A378(a, AtelPopStackInteger(a, ctx))->h06;
 }
