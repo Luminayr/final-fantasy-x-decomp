@@ -339,8 +339,9 @@ u8 *MsGetTargetRandomList(int characterId, int *out, int shuffle) {
     return res;
 }
 
-u8 *func_001E58F8(u8 id, int *out)
+u8 *func_001E58F8(int arg, int *out)
 {
+    u8 id = arg;
     u8 *r = 0;
 
     if (MsBtlChrNumCheck(id)) {

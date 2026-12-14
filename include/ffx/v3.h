@@ -85,7 +85,7 @@ int MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
 extern Unk1BFED8 D_0031FCEE[8];
 extern Unk1BFED8 D_0031FE9E[8];
 extern s32 D_0031FA14;
-void MsSetChrPos(int id, float *pos);
+int MsSetChrPos(int id, float *pos);
 
 extern char D_0056E960[];
 extern char D_0056E970[];

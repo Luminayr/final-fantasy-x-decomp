@@ -307,8 +307,9 @@ void func_001F3028(u8 *s, int b, int c)
     func_001EFA30();
 }
 
-void func_001F3068(int a, int b, u8 c)
+void func_001F3068(int a, int b, int cArg)
 {
+    u8 c = cArg;
     InvokedFromSelectCursor = TOAddPktMenuIcon(InvokedFromSelectCursor, a, b, c);
     func_001EFA30();
 }

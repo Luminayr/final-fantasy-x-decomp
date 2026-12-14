@@ -405,8 +405,9 @@ void MsResetDirMove(BtlChr *c)
     c->fEC = 0;
 }
 
-void func_001D3480(u8 id)
+void func_001D3480(int arg)
 {
+    u8 id = arg;
     func_001D34A0(MsGetChr(id));
 }
 
@@ -579,8 +580,9 @@ s32 MsSetMotion(s32 a, s32 b, s32 c, s32 d, s32 e, Actor *f, s32 *g)
     return result;
 }
 
-u8 MsGetMotionNum(u8 id)
+int MsGetMotionNum(int arg)
 {
+    u8 id = arg;
     return MsGetChr(id)->fB0;
 }
 

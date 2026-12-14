@@ -746,7 +746,8 @@ int MsEffectCheck(void) {
     return n;
 }
 
-u8 MsGetEff2Chr(u8 x) {
+u8 MsGetEff2Chr(int xArg) {
+    u8 x = xArg;
     return x;
 }
 
@@ -903,7 +904,8 @@ void MsResetAfterImage(BtlChr *p) {
     }
 }
 
-void func_001CE4F8(u8 id) {
+void func_001CE4F8(int arg) {
+    u8 id = arg;
     BtlChr *c;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);

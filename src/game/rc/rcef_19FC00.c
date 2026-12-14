@@ -21,7 +21,7 @@ void Sg_Blur(int);
 struct HeapMgr;
 struct HeapCfg;
 void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
-int MsGetEff2Chr(int);
+u8 MsGetEff2Chr(int);
 
 typedef struct RcefMainCtx {
     s32 w00;

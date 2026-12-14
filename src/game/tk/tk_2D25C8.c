@@ -46,7 +46,7 @@ int TkGetControlerBindAnalogIndex(int a, int b, int c) {
     }
 }
 
-u16 func_002D26C8(s32 a, s32 b, int maskArg) {
+int func_002D26C8(s32 a, s32 b, int maskArg) {
     u16 mask = maskArg;
     u8 *map = D_0078B0C0[a][b];
     u16 v = 0;

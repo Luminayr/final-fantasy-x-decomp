@@ -27,8 +27,9 @@ void TkMn2InitStatusBG(void)
     D_00693A76 = 0;
 }
 
-void TMn2SetStatusBGDiff(s16 v)
+void TMn2SetStatusBGDiff(int vArg)
 {
+    s16 v = vArg;
     D_00693A74 = v;
 }
 

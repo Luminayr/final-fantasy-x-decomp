@@ -1130,8 +1130,9 @@ void MsSetReelResult(u8 id, u8 *reels, float f0, float f1)
     chr->f9E6 = 0;
 }
 
-int func_001E4640(u8 id)
+int func_001E4640(int arg)
 {
+    u8 id = arg;
     return MsAtelRequestMagicCamera(0, id, 0, 0x88, 0xFFFF, 0, 1, 0, 0);
 }
 

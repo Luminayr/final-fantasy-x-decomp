@@ -709,8 +709,9 @@ void func_002697B8(void) {
     Sg_PLightDispose();
 }
 
-void pppFpIDon(u16 id)
+void pppFpIDon(int arg)
 {
+    u16 id = arg;
     Ent50Tbl *info = D_006E7BFC;
     Ent50 *e;
     Slot80 *s;
@@ -776,8 +777,9 @@ void func_00269978(u16 id)
     }
 }
 
-void pppFpIDdispOn(u16 id)
+void pppFpIDdispOn(int arg)
 {
+    u16 id = arg;
     Ent50Tbl *info = D_006E7BFC;
     Ent50 *e;
     Slot50 *s;
@@ -797,8 +799,9 @@ void pppFpIDdispOn(u16 id)
     }
 }
 
-void pppFpIDdispOff(u16 id)
+void pppFpIDdispOff(int arg)
 {
+    u16 id = arg;
     Ent50Tbl *info = D_006E7BFC;
     Ent50 *e;
     Slot50 *s;

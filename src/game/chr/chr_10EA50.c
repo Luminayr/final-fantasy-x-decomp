@@ -11,18 +11,21 @@ void func_0010EA50(s32 v)
     D_0057EB58 = v;
 }
 
-void func_0010EA60(s8 v)
+void func_0010EA60(int vArg)
 {
+    s8 v = vArg;
     D_0057EB40 = v;
 }
 
-void func_0010EA70(s8 v)
+void func_0010EA70(int vArg)
 {
+    s8 v = vArg;
     D_0057EB44 = v;
 }
 
-void func_0010EA80(s8 v)
+void func_0010EA80(int vArg)
 {
+    s8 v = vArg;
     D_0057EB41 = v;
 }
 
@@ -38,13 +41,15 @@ void func_0010EAA0(s8 a, s8 b, s8 c)
     D_0057EB48 = c;
 }
 
-void func_0010EAC0(s8 v)
+void func_0010EAC0(int vArg)
 {
+    s8 v = vArg;
     D_0057EB43 = v;
 }
 
-void func_0010EAD0(s8 v)
+void func_0010EAD0(int vArg)
 {
+    s8 v = vArg;
     D_0057EB45 = v;
 }
 

@@ -1240,7 +1240,8 @@ void func_00164A40(void)
     }
 }
 
-void func_00164A70(u8 v) {
+void func_00164A70(int vArg) {
+    u8 v = vArg;
     D_0030DE41 = v;
 }
 

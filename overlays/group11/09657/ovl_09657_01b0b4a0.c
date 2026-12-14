@@ -76,7 +76,7 @@ extern AnimationPrograms *D_01B1B42C;
 extern void func_0014D3F0(s32, s32, s32);
 extern s32 func_001AF358(void);
 extern int func_001B6790(int, float *);
-extern int MsSetChrPos(u8, float *);
+extern int MsSetChrPos(int, float *);
 extern int func_001C5E90(s32, s32, s32);
 extern void MsEffectEndMotion(s32, s32);
 extern int MsGetSummonerNum(int);

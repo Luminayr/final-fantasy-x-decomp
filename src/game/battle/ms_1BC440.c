@@ -1042,7 +1042,7 @@ u32 func_001BE690(int a, int b) {
     return next;
 }
 
-u8 func_001BE7B8(int id) {
+int func_001BE7B8(int id) {
     return D_003194D0.slot[(u8)id].f3B;
 }
 

@@ -59,7 +59,8 @@ float func_001B7448(int id) {
     return r;
 }
 
-void func_001B7498(u8 id, int dir) {
+void func_001B7498(int arg, int dir) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         Chr *p = c->chr;
@@ -95,7 +96,8 @@ int MsGetChrEscapePos(int id, int v) {
     return 0;
 }
 
-void MsGetChrTargetPos(u8 id, s32 *a, s32 *b) {
+void MsGetChrTargetPos(int arg, s32 *a, s32 *b) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (a != 0) {
@@ -107,7 +109,8 @@ void MsGetChrTargetPos(u8 id, s32 *a, s32 *b) {
     }
 }
 
-void MsGetChrGroundPos(u8 id, s32 *a, s32 *b) {
+void MsGetChrGroundPos(int arg, s32 *a, s32 *b) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (a != 0) {
@@ -547,7 +550,8 @@ u8 func_001B84B8(u8 id) {
     return 0;
 }
 
-u16 func_001B84F8(u8 id) {
+int func_001B84F8(int arg) {
+    u8 id = arg;
     u16 r = 0;
     if (MsBtlChrNumCheck(id)) {
         r = MsGetChr(id)->fC0;
@@ -569,7 +573,8 @@ int func_001B8548(int id) {
     return r;
 }
 
-u8 func_001B85B0(u8 id) {
+u8 func_001B85B0(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->fDF;
     }

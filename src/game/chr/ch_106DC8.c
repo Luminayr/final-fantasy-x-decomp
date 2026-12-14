@@ -6,8 +6,9 @@
 #include "ffx/v0.h"
 #include "ffx/g0.h"
 
-void Ch_SoundSetId(Chr *chr, s8 v)
+void Ch_SoundSetId(Chr *chr, int vArg)
 {
+    s8 v = vArg;
     chr->b190 = v;
 }
 

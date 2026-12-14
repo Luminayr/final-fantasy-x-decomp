@@ -17,7 +17,7 @@ int op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
 void MsEffectReady(int id, int flag);
 void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,
                float offset, float scale, float z, float accel);
-void MsSetChrPos(int id, float *pos);
+int MsSetChrPos(int id, float *pos);
 struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int op_oef2_se_on(PtrHolder8 *ent, int vol, int b);

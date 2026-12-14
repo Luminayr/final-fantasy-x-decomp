@@ -57,7 +57,8 @@ int MsGetChrStatDeath(int id) {
     return 0;
 }
 
-int MsGetChrStatPoison(u8 id) {
+int MsGetChrStatPoison(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return (MsGetChr(id)->f2C6 >> 3) & 1;
     }
@@ -72,14 +73,16 @@ s8 MsGetChrStatStone(int id) {
     return 0;
 }
 
-int func_001B65D8(u8 id) {
+int func_001B65D8(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return (MsGetChr(id)->f2C6 >> 1) & 1;
     }
     return 0;
 }
 
-u8 func_001B6620(u8 id) {
+int func_001B6620(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->f2FD;
     }
@@ -269,7 +272,8 @@ int MsGetChrScale(int arg, float *out) {
     return 0;
 }
 
-int MsSetChrPos(u8 id, float *v) {
+int MsSetChrPos(int arg, float *v) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (c->chr != 0) {
@@ -316,7 +320,8 @@ int MsSetChrPosReset(int id, float *v) {
     return 0;
 }
 
-void MsSetBindToElem(u8 a, int b, int c) {
+void MsSetBindToElem(int aArg, int b, int c) {
+    u8 a = aArg;
     Chr *s1;
     Chr *s0;
     float v[4];
@@ -366,7 +371,8 @@ int func_001B6E48(int arg, float *out) {
     return 0;
 }
 
-float MsGetChrBtlDir(u8 id) {
+float MsGetChrBtlDir(int arg) {
+    u8 id = arg;
     BtlChr *c;
 
     if (MsBtlChrNumCheck(id) != 0) {
@@ -404,7 +410,8 @@ s8 func_001B6FB8(u8 id) {
     return MsGetChr(id)->fE0;
 }
 
-int func_001B6FD8(u8 id, int v) {
+int func_001B6FD8(int arg, int v) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         MsGetChr(id)->fE0 = v;
         return -1;

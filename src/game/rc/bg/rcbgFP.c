@@ -136,7 +136,7 @@ int func_0019A9F8(S2Ent *e, int n) {
         obj->flags |= 0x60;
         func_0019A910(e, obj->sub);
         if (e->active) {
-            pppFpIDon(e->id);
+            pppFpIDon((u16)e->id);
         } else {
             pppFpIDoff(e->id);
         }
@@ -277,7 +277,7 @@ void func_0019ADC0(FPm097 *o)
             if (e->type == 4) {
                 chr = rcuiMotionProc(e->arg);
                 if (chr != 0) {
-                    pppFpIDon(e->id);
+                    pppFpIDon((u16)e->id);
                     if (o->w10 == 0) {
                         func_0019A988(ma, chr, e->arg2);
                         o->f14 = 0.0f;
@@ -444,7 +444,7 @@ void func_0019B420(int id, Chr *chr, int bone)
     pppFpGetMngPtr(id, 0, &obj);
     if (obj != 0) {
         obj->flags |= 0x100;
-        pppFpIDon(id);
+        pppFpIDon((u16)id);
         func_001072F8(chr, bone, obj->sub);
     }
 }

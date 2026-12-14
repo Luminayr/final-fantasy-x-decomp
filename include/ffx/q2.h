@@ -188,7 +188,7 @@ void Sg_AccSetAlpha(int, int);
 void Sg_PLightGetColor(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3);
 void func_00114910(float *x, float *y, float *z);
 int Sg_AccSetClear(int, int, int, int);
-int func_00121C28(int, int);
+void func_00121C28(int, int);
 void Sg_PlayerSetDirFix(int, float);
 void func_001163C8(float);
 void func_0010C198(int, int);

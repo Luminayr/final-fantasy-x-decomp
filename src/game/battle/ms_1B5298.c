@@ -6,7 +6,8 @@
 #include "ffx/v2.h"
 #include "ffx/g2.h"
 
-int func_001B5298(u8 id, int v) {
+int func_001B5298(int arg, int v) {
+    u8 id = arg;
     BtlChr *c;
     if (MsBtlChrNumCheck(id)) {
         c = MsGetChr(id);
@@ -16,7 +17,8 @@ int func_001B5298(u8 id, int v) {
     return 0;
 }
 
-int MsSetChrMoveFlag(u8 id, int v) {
+int MsSetChrMoveFlag(int arg, int v) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         MsGetChr(id)->fD2 = v;
         return -1;
@@ -24,7 +26,8 @@ int MsSetChrMoveFlag(u8 id, int v) {
     return 0;
 }
 
-s8 MsGetChrDist(u8 id) {
+int MsGetChrDist(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->f1BF;
     }
@@ -71,7 +74,8 @@ int MsGetChrEventFlag(int a, int b) {
     return r;
 }
 
-s8 MsGetChrCursorFlag(u8 id) {
+int MsGetChrCursorFlag(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->fA99;
     }
@@ -89,7 +93,8 @@ u8 func_001B5510(u8 id) {
     return 0;
 }
 
-u8 func_001B5560(u8 id) {
+u8 func_001B5560(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->fACC;
     }
@@ -103,21 +108,24 @@ u8 func_001B55A0(u8 id) {
     return 0;
 }
 
-u8 MsGetChrLimitGauge(u8 id) {
+int MsGetChrLimitGauge(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->f27C;
     }
     return 0;
 }
 
-s32 MsGetChrMotionSignal(u8 id) {
+s32 MsGetChrMotionSignal(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->f5C;
     }
     return 0;
 }
 
-u8 MsGetChrLimitGaugeMax(u8 id) {
+int MsGetChrLimitGaugeMax(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->f27D;
     }
@@ -296,7 +304,8 @@ int MsSetChrVisibleBtl2Event(u8 id, int idx, int v) {
     return r;
 }
 
-int MsSetChrVisibleEvent(u8 id, s32 v) {
+int MsSetChrVisibleEvent(int arg, s32 v) {
+    u8 id = arg;
     int r = 0;
     int i;
     BtlChr *c;

@@ -266,8 +266,9 @@ int MsMenuCheckChrLook(int id)
     return 1;
 }
 
-int MsMenuCheckChrLive(u8 id)
+int MsMenuCheckChrLive(int arg)
 {
+    u8 id = arg;
     return MsGetChr(id)->f2D6 & 1;
 }
 
@@ -291,18 +292,21 @@ u8 func_001DC280(u8 id)
     return MsGetChr(id)->f29D;
 }
 
-u16 MsMenuBitStatus(u8 id)
+int MsMenuBitStatus(int arg)
 {
+    u8 id = arg;
     return MsGetChr(id)->f2C6;
 }
 
-u8 *MsMenuCountStatus(u8 id)
+u8 *MsMenuCountStatus(int arg)
 {
+    u8 id = arg;
     return &MsGetChr(id)->f2C8;
 }
 
-u16 MsMenuBitStatus2(u8 id)
+int MsMenuBitStatus2(int arg)
 {
+    u8 id = arg;
     return MsGetChr(id)->f2D6;
 }
 

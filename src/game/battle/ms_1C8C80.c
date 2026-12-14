@@ -22,8 +22,8 @@
 
 int MsInsertInputCue(int id, int a, int b, int c, int d, int e);
 int MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
-s8 MsGetChrCursorFlag(int id);
-s8 MsGetChrDist(int id);
+int MsGetChrCursorFlag(int id);
+int MsGetChrDist(int id);
 
 extern const s8 _d_00576479 __asm__("D_00576479");
 extern void MsBtlReadManage(void);

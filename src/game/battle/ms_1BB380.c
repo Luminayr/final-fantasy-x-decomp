@@ -484,7 +484,8 @@ u8 func_001BC1B0(int id) {
     return MsGetChr(id)->f283;
 }
 
-int func_001BC1D0(u8 id) {
+int func_001BC1D0(int arg) {
+    u8 id = arg;
     return (MsGetChr(id)->flags278 >> 9) & 1;
 }
 

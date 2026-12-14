@@ -189,7 +189,8 @@ int func_001BFE30(int id) {
     return r;
 }
 
-void func_001BFEA8(s16 v) {
+void func_001BFEA8(int vArg) {
+    s16 v = vArg;
     D_00319368 = v;
 }
 

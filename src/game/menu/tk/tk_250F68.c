@@ -74,7 +74,7 @@ void func_00251090(void) {
 void func_00251098(void) {
 }
 
-u16 func_002510A0(int n, u8 *p)
+int func_002510A0(int n, u8 *p)
 {
     u16 tab[256];
     int i;
@@ -103,5 +103,5 @@ u16 func_002510A0(int n, u8 *p)
     for (; n > 0; n--) {
         crc = (tab[*p++ ^ (crc >> 8)] ^ (crc << 8)) & 0xFFFF;
     }
-    return ~crc;
+    return (u16)~crc;
 }

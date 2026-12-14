@@ -546,7 +546,7 @@ int MsSystemMessageCheck(void) {
     return r;
 }
 
-u8 MsGetMonsterCapture(int i)
+int MsGetMonsterCapture(int i)
 {
     return D_003194D0.flag[i & 0xFFF];
 }

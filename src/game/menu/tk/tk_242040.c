@@ -9,7 +9,7 @@
 #include "ffx/r5.h"
 #undef func_00243088
 
-u8 func_00242040(void) {
+int func_00242040(void) {
     return D_0069A804;
 }
 
@@ -74,13 +74,13 @@ int TkMenuSummonEnableMask(void) {
 
 s32 func_002423B0(int idx) { return func_00124828()->vBC; }
 
-u8 TkMenuGetWeapon(int idx) { return MsGetSavePlayerPtr(idx)->f2D; }
+int TkMenuGetWeapon(int idx) { return MsGetSavePlayerPtr(idx)->f2D; }
 
 u8 *func_002423F0(void) { return func_00124828()->blk3D48; }
 
 int func_00242410(u16 *a0, int a1) { return (a0[a1 / 16] >> (a1 % 16)) & 1; }
 
-u8 TkMenuGetArmor(int idx) { return MsGetSavePlayerPtr(idx)->f2E; }
+int TkMenuGetArmor(int idx) { return MsGetSavePlayerPtr(idx)->f2E; }
 
 int func_00242468(int id) { return func_001BE7B8(id); }
 

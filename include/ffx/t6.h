@@ -159,7 +159,7 @@ typedef struct T6_VKeyI { int key; u8 pad4[0xC]; int d[3]; } T6_VKeyI;
 void func_00279008(int a, R6Fvec *v);
 
 /* ---- pppFpLoadStat ---- */
-void pppFpIDon(u16 id);
+void pppFpIDon(int id);
 
 /* ---- pppFpDispDebug ---- */
 extern char D_00574088[];   /* "---- FP Disp Status Start\n\n" */
@@ -514,7 +514,7 @@ extern s16 D_003735B0[]; /* byte offsets of the vectors inside ScriptSub */
 /* ---- opus_set_chr_pos ---- */
 void Ch_SetPos3(Chr *chr, float x, float y, float z);
 int MsSetChrDirF(int id, float v);
-void MsSetChrPos(int id, float *pos);
+int MsSetChrPos(int id, float *pos);
 
 /* ---- func_002A0820 ---- */
 /* DEBT(NAME): pool of 0x100-byte script blocks (func_002A0820) */

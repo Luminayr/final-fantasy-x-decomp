@@ -86,13 +86,15 @@ void func_002D8480(int a, int b)
     iMusicTempoTranslate(a, b);
 }
 
-void func_002D8488(u8 a, int b)
+void func_002D8488(int aArg, int b)
 {
+    u8 a = aArg;
     iMusicPitchDirect(a, b);
 }
 
-void func_002D8490(int a, u8 b, int c)
+void func_002D8490(int a, int bArg, int c)
 {
+    u8 b = bArg;
     func_00252430(a, b, c);
 }
 

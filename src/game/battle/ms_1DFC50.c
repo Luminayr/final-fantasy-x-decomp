@@ -141,8 +141,9 @@ u32 func_001DFD60(u32 id, int idx)
     return res;
 }
 
-void MsChrSEfoot(u8 id, int v)
+void MsChrSEfoot(int arg, int v)
 {
+    u8 id = arg;
     MsGetChr(id)->fCF = v;
 }
 

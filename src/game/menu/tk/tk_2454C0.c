@@ -118,7 +118,7 @@ void func_00247640(void *a, int b, int c, int d);
 void func_00247A20(int a, int b, int c, int d);
 void func_00247490(int a, int b, int c, int d);
 void func_00247408(int a, int b, int c);
-u8 func_00242040(void);
+int func_00242040(void);
 
 void func_00245658(int x, int y, int h, int top, int page, int total)
 {

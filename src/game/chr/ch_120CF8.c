@@ -547,8 +547,9 @@ void Sg_IdSetEffectTableIndex(s8 v)
     D_00580BA0 = v;
 }
 
-void func_00121C28(s32 i, u8 v)
+void func_00121C28(s32 i, int vArg)
 {
+    u8 v = vArg;
     D_00580B98[i + D_00580BA0 * 4] = v;
 }
 

@@ -511,7 +511,8 @@ int MsAtelChrInit(int ctrl)
     return total;
 }
 
-void AtelGetEventActorPos(u8 id, int kind, float *out) {
+void AtelGetEventActorPos(int arg, int kind, float *out) {
+    u8 id = arg;
     float v[3];
 
     switch (kind) {
