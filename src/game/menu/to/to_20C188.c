@@ -266,6 +266,6 @@ void func_0020CC20(int group, int id, void *buf)
     SysVt *vt = GetCD();
 
     vt->f10(group);
-    vt->f0(id, buf, 0, 0);
+    vt->readFile(id, buf, 0, 0);
     vt->f8(0);
 }

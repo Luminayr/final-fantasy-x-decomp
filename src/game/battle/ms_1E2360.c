@@ -883,26 +883,26 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
     return cnt;
 }
 
-void func_001E3DA8(BtlChr *c)
+void func_001E3DA8(CdReadRequest *req)
 {
-    MsGetChr(c->f0C)->fABD = 0;
+    MsGetChr(req->user.character.id)->fABD = 0;
 }
 
 int MsCheckRikkuLimit(int id, BtlChr *c, GsEnt48 *e) {
-    int arg[8];
+    CdReadArgs arg;
     int tmp;
     int r = 0;
     MsGetCommand(id, 0, -1, &e->f8[e->f2], &tmp);
     if (tmp == 0x311E) {
         r = 1;
         msSetEndDir(c);
-        arg[3] = id;
+        arg.key = id;
         e->f4 = 4;
         c->fABD = 1;
         c->f280 = 1;
         GetCD()->f10(0xD);
         GetCD()->f14(0x20);
-        GetCD()->f0(0x20, 0x1EF0000, func_001E3DA8, arg);
+        GetCD()->readFile(0x20, (void *)0x1EF0000, func_001E3DA8, &arg);
     }
     return r;
 }

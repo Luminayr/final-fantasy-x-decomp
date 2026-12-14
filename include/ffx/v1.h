@@ -84,17 +84,8 @@ typedef struct SecHdr {
     u8 pad0[0x10];
     int ofs[0x1C];
 } SecHdr;
-/* DEBT(NAME): request block handed to SysVt.f0 together with the completion callback yiTexReadCallback */
-typedef struct LoadReq {
-    u8 pad0[0xC];
-    int wC;
-    void *buf;
-    u8 pad14[4];
-    int n;
-    u8 pad1C[0x24];
-} LoadReq;
 void *func_0017DBC8(int size);
-void yiTexReadCallback(LoadReq *req);
+void yiTexReadCallback(CdReadRequest *req);
 extern Blk64 D_005FFFD0[2]; /* DEBT(TYPE): two matrices built by yiGetLightInfo */
 int func_00184AA8(struct Sys597F00 *s, void *buf, u32 size, void *aux, u32 flags, void *matrix, float *min, float *max, int debug);
 

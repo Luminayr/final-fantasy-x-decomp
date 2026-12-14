@@ -406,23 +406,23 @@ void MsFieldItemRead(void) {
     GetCD()->f10(0xD);
     D_00662DFC = GetCD()->f14(0x19);
     func_0011C348(0x40);
-    D_00662E00 = (s32)user_malloc(D_00662DFC, 5, D_0056F7B8, -1);
-    MsMemCheckRegist((void *)D_00662E00, D_00662DFC);
-    GetCD()->f0(0x19, D_00662E00, 0, 0);
+    D_00662E00 = user_malloc(D_00662DFC, 5, D_0056F7B8, -1);
+    MsMemCheckRegist(D_00662E00, D_00662DFC);
+    GetCD()->readFile(0x19, D_00662E00, 0, 0);
     D_00662E04 = GetCD()->f14(0x1A);
     func_0011C348(0x40);
-    D_00662E08 = (s32)user_malloc(D_00662E04, 5, D_0056F7C0, -1);
-    MsMemCheckRegist((void *)D_00662E08, D_00662E04);
-    GetCD()->f0(0x1A, D_00662E08, 0, 0);
+    D_00662E08 = user_malloc(D_00662E04, 5, D_0056F7C0, -1);
+    MsMemCheckRegist(D_00662E08, D_00662E04);
+    GetCD()->readFile(0x1A, D_00662E08, 0, 0);
 }
 
 void func_001DD520(void) {
     if (D_00662E00 != 0) {
-        func_0011D590(D_00662E00, 5);
+        func_0011D590((s32)D_00662E00, 5);
         D_00662E00 = 0;
     }
     if (D_00662E08 != 0) {
-        func_0011D590(D_00662E08, 5);
+        func_0011D590((s32)D_00662E08, 5);
         D_00662E08 = 0;
     }
 }
@@ -445,7 +445,7 @@ void func_001DD5F8(int idx, W5Buf *buf)
     u8 *ent;
     int slot;
 
-    ent = (u8 *)MsGetExcelData(idx, (void *)D_00662E00, 0); /* DEBT(CAST): table ptr as s32 */
+    ent = (u8 *)MsGetExcelData(idx, D_00662E00, 0);
     switch (ent[0]) {
     case 2:
         func_001DC968(*(u16 *)(ent + 2), ent[1], buf);
@@ -457,7 +457,7 @@ void func_001DD5F8(int idx, W5Buf *buf)
     case 5:
         slot = func_001DCA38(buf);
         if (slot >= 0) {
-            u8 *wrom = (u8 *)MsGetExcelData(*(u16 *)(ent + 2), (void *)D_00662E08, 0);
+            u8 *wrom = (u8 *)MsGetExcelData(*(u16 *)(ent + 2), D_00662E08, 0);
             Unk1BFED8 *w = (Unk1BFED8 *)((u8 *)buf + 0xFE + slot * 0x16);
             int slots;
             int n;

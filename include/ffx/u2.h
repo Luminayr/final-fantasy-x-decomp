@@ -25,7 +25,7 @@ int MsThreatProcess(int id, BtlChr *c);
 /* c_1E1930 */
 extern char D_0056F8D0[]; /* source file name string passed to user_malloc */
 void Ch_RegMotionEntryCache(s32 h);
-void func_001E1AA8();
+void func_001E1AA8(CdReadRequest *req);
 
 /* c_1E5EF8, c_1C3578, c_1DC060 */
 int MsDeathEffectStart(int id, int kind);
@@ -133,7 +133,7 @@ void op_et_astatus_effect_change(Chr *chr, int v);
 
 /* c_1B0528 */
 extern char D_0056E248[];
-void func_001B07A8();
+void func_001B07A8(CdReadRequest *req);
 void *func_001E4A30(u32 i);
 
 /* c_1BF2B8, c_1CB4E0 */

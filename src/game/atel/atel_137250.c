@@ -152,7 +152,7 @@ int func_00137718(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     x = (int)AtelGetRealVarAdrs(a, x);
     vt = GetCD();
     vt->f10(z);
-    vt->f0(y, x, 0, 0);
+    vt->readFile(y, (void *)x, 0, 0);
     return 1;
 }
 

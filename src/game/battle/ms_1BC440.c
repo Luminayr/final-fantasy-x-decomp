@@ -80,7 +80,7 @@ void MsSetSaveStartGame(void)
     sz = GetCD()->f14(3);
     func_0011C348(0x40);
     buf = user_malloc(sz, 5, D_0056E500, -1);
-    GetCD()->f0(3, buf, 0, 0);
+    GetCD()->readFile(3, buf, 0, 0);
     GetCD()->f8(0);
     SAVE1->b3D0C = *(Blk1C *)MsGetExcelData(0, buf, 0);
     func_0011D590((s32)buf, 5);
@@ -88,7 +88,7 @@ void MsSetSaveStartGame(void)
     sz = GetCD()->f14(4);
     func_0011C348(0x40);
     buf = user_malloc(sz, 5, D_0056E508, -1);
-    GetCD()->f0(4, buf, 0, 0);
+    GetCD()->readFile(4, buf, 0, 0);
     GetCD()->f8(0);
     SAVE1->b3D48 = *(Blk84 *)MsGetExcelData(0, buf, 0);
     func_0011D590((s32)buf, 5);
@@ -96,7 +96,7 @@ void MsSetSaveStartGame(void)
     sz = GetCD()->f14(5);
     func_0011C348(0x40);
     buf = user_malloc(sz, 5, D_0056E518, -1);
-    GetCD()->f0(5, buf, 0, 0);
+    GetCD()->readFile(5, buf, 0, 0);
     GetCD()->f8(0);
     {
         void *first = 0;
@@ -123,7 +123,7 @@ void MsSetSaveStartGame(void)
     sz = GetCD()->f14(1);
     func_0011C348(0x40);
     buf = user_malloc(sz, 5, D_0056E528, -1);
-    GetCD()->f0(1, buf, 0, 0);
+    GetCD()->readFile(1, buf, 0, 0);
     GetCD()->f8(0);
     for (i = 0; i < 0x12; i++) {
         u8 *p = MsGetExcelData(i, buf, (s32 *)&str_tbl);
@@ -141,7 +141,7 @@ void MsSetSaveStartGame(void)
     sz = GetCD()->f14(0x1F);
     func_0011C348(0x40);
     buf = user_malloc(sz, 5, D_0056E538, -1);
-    GetCD()->f0(0x1F, buf, 0, 0);
+    GetCD()->readFile(0x1F, buf, 0, 0);
     GetCD()->f8(0);
     SAVE1->b3D28 = *(Blk20 *)MsGetExcelData(0, buf, 0);
     func_0011D590((s32)buf, 5);
@@ -213,7 +213,7 @@ void MsDebugFullCommand(void) {
     sz = GetCD()->f14(1);
     func_0011C348(0x40);
     buf = user_malloc(sz, 5, D_0056E528, -1);
-    GetCD()->f0(1, buf, 0, 0);
+    GetCD()->readFile(1, buf, 0, 0);
     GetCD()->f8(0);
     for (i = 0; i < 0x12; i++) {
         PartySlot *p = &D_0031EA9C[i];

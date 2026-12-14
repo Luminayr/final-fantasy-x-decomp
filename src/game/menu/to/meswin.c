@@ -31,7 +31,7 @@ void func_0020CD30(int a, int b, int c)
     D_0068F420 = GetCD();
     D_0068F420->f10(a);
     if (D_0068F420->f14(b) != 0) {
-        D_0068F420->f0(b, c, 0, 0);
+        D_0068F420->readFile(b, (void *)c, 0, 0);
     }
 }
 
@@ -74,7 +74,7 @@ void func_0020CDE0(int id, int dbp, int dpsm, int dsax, int dsay, int rrw, int r
     pkt[5].ul64[1] = 0x53;
     pkt[6].ul64[0] = (qwc | 0x8000) | 0x0800000000000000UL;
     pkt[6].ul64[1] = 0x54;
-    vt->f0(id, &pkt[7], 0, 0);
+    vt->readFile(id, &pkt[7], 0, 0);
     vt->f8(0);
     func_002F8660(0);
     func_002DA610(0, 0);

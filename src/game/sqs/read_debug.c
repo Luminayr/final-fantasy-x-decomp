@@ -494,7 +494,7 @@ s32 func_00255920(void)
     return func_00255020((const char *)&D_00327190, 0);
 }
 
-int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadRequest *args)
+int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadArgs *args)
 {
     return func_00164648(sector, dst, size, callback, args);
 }

@@ -29,7 +29,6 @@ extern u8 D_00663280;
 extern u8 D_00663281;
 
 typedef struct Q4Obj176 { u8 pad[0x176]; u8 f176; } Q4Obj176;
-typedef struct Q4Link { u8 pad[0xC]; int fC; } Q4Link;
 
 extern s32 D_00662660[];
 extern float D_00663200[];
@@ -42,8 +41,13 @@ void func_002156C0(s8);
 void MsRegMotionDispose(void);
 int MsGetVoiceEventFlag(void);
 
-typedef struct Q4Rec12 { s8 f0; u8 pad1[3]; s32 f4; s32 f8; } Q4Rec12; /* DEBT(NAME): 12-byte records at D_00662D30 */
-extern Q4Rec12 D_00662D30[];
+typedef struct BattleExcelFile {
+    s8 loading;
+    u8 pad1[3];
+    s32 size;
+    void *data;
+} BattleExcelFile;
+extern BattleExcelFile D_00662D30[17];
 extern s32 D_00662D1C;
 typedef struct Q4Node { u8 b0; u8 b1; u8 b2; u8 b3; s16 h4; s16 h6; s32 key; struct Q4Node *next; float pos[4]; } Q4Node; /* pos: DEBT(TYPE) length guessed (MsSEP3Dprocess) */ /* DEBT(NAME): list at D_00662FF0 */
 
@@ -70,10 +74,9 @@ int func_001E8DF0(int a, int b, int c);
 void MsRelife(int a, BtlChr *chr, int on);
 void func_001B09F0(int a);
 int func_001B0940(void);
-typedef struct Q4Link2 { u8 pad0[0xC]; int fC; int f10; } Q4Link2;
 extern s32 D_00317134;
-extern s32 D_00662E00;
-extern s32 D_00662E08;
+extern void *D_00662E00;
+extern void *D_00662E08;
 int func_001EC5D0(int a, int b);
 int func_001CF6F8(int a, int b, int c, int d, int e);
 typedef struct Q4Cnt { u8 pad0[0x10]; int w10; int w14; } Q4Cnt; /* DEBT(NAME) */
@@ -86,7 +89,6 @@ typedef struct MsAtelCandidate {
 extern MsAtelCandidate D_00661890[16];
 int MsSetChrWeak(int a, int b);
 s32 MsCameraGet(s32 a, s32 b, s32 c);
-typedef struct Q4ObjC { u8 pad0[0xC]; u8 fC; } Q4ObjC; /* DEBT(NAME) */
 void Ch_SetPos(Chr *chr, float x, float z);
 void func_00299218(Chr *chr);
 int op_et_eff(int a, int b, int c, int d);

@@ -127,15 +127,16 @@ void MsEtEffectReadInit(void) {
 }
 
 void func_001CECA8(void) {
-    s32 buf;
+    int size;
+    void *buf;
     GetCD()->f10(0xD);
-    buf = GetCD()->f14(6);
+    size = GetCD()->f14(6);
     func_0011C348(0x40);
-    buf = (s32)user_malloc(buf, 5, D_0056E958, -1); /* DEBT(TYPE): handle/pointer kept as int */
-    GetCD()->f0(6, buf, 0, 0);
+    buf = user_malloc(size, 5, D_0056E958, -1);
+    GetCD()->readFile(6, buf, 0, 0);
     GetCD()->f8(0);
-    ((void (*)(s32))func_002D0938)(buf); /* DEBT(TYPE): called with the buffer although defined without parameters */
-    func_0011D590(buf, 5);
+    ((void (*)(void *))func_002D0938)(buf); /* DEBT(TYPE): called with the buffer although defined without parameters */
+    func_0011D590((s32)buf, 5);
 }
 
 void MsEtEffectRead(void)
@@ -147,7 +148,7 @@ void MsEtEffectRead(void)
     }
     func_0011C348(0x40);
     D_00662624 = user_malloc(0x50FF0, 5, D_0056E970, -1);
-    GetCD()->f0(7, D_00662624, 0, 0);
+    GetCD()->readFile(7, (void *)D_00662624, 0, 0);
     GetCD()->f8(0);
     op_et_battle_init(D_00662624);
 }

@@ -1662,7 +1662,7 @@ int func_001AF948(int idx);
 s8 func_001AF9E8(int flag);
 int func_001AFA00(void);
 void func_001AFA80(void);
-void func_001B0100(void);
+void func_001B0100(CdReadRequest *req);
 void MsBtlReadSceneFree(void);
 void MsBtlReadPlayerModelProcess(int id);
 u8 MsBtlReadCueLevel(void);
@@ -1849,7 +1849,7 @@ void MsResetAfterImage(BtlChr *p);
 void func_001CE4F8(int id);
 void MsEffectWaitFlag(int flag);
 void MsEventEffectInit(void);
-void func_001CE5F0(void);
+void func_001CE5F0(CdReadRequest *req);
 s8 MsEventEffectGetStat(void);
 s32 func_001CE8E0(void);
 int MsEffectGetLastMagicNum2(PackedCmd cmd);
@@ -2025,7 +2025,7 @@ int MsLimitTypeEscapeCheck(int a, BtlChr *c);
 void MsSummonLimitSave(BtlChr *c);
 void MsSummonLimitLoad(BtlChr *c);
 int MsEffectLimitSync(u8 id);
-void func_001E3DA8(BtlChr *c);
+void func_001E3DA8(CdReadRequest *req);
 void MsCheckLimitUp(int a, BtlChr *c);
 int func_001E4640(int id);
 int func_001E49F8(u8 *p, int v);
@@ -3037,7 +3037,7 @@ int func_00254FD0(int a);
 void PcFileTblSet(int a);
 u8 *func_002558E0(void);
 s32 func_00255920(void);
-int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadRequest *args);
+int func_00255960(int sector, u8 *dst, int size, CdCompletion callback, const CdReadArgs *args);
 int func_00255980(int group, int index);
 int func_00255988(int sector);
 void func_00256098(void);
@@ -3175,7 +3175,7 @@ SysVt *GetCD(void);
 int func_00163158(int index);
 void cd_decode_data(CdReadRequest *rec);
 void func_00163958(CdReadRequest *rec);
-int func_00164648(int sector, u8 *dst, int size, CdCompletion callback, const CdReadRequest *args);
+int func_00164648(int sector, u8 *dst, int size, CdCompletion callback, const CdReadArgs *args);
 void func_001660B0(void);
 void func_00198318(void *a);
 int MsSetCountryName(void *a);
@@ -4116,7 +4116,7 @@ void func_0018B7A0(void *p, int a, int b);
 
 void func_001577A8(void *a, void *b, int line);
 
-void func_00171530(void *a, int b, void (*fn)(void), void *arg);
+void func_00171530(void *a, int b, void (*fn)(), void *arg); /* Assembly trampoline passes arg in a0. */
 
 s32 func_002FC768(s32 fd);
 

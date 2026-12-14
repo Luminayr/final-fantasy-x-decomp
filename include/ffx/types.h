@@ -26,14 +26,34 @@ typedef struct W3Whole {
     float m[4][4];
 } W3Whole;
 
-/* GetCD() owns one dispatch table and a pool of 64 asynchronous requests.
- * The callback receives the queued copy, including four caller words at +0x0C. */
-typedef void (*CdCompletion)();
+typedef struct CdModelArgs {
+    s32 is_object;
+    void *data;
+    s32 level, index;
+} CdModelArgs;
+
+/* Only the four caller words at 0x0C..0x1B are copied into the queue. */
+typedef struct CdReadArgs {
+    s32 header[3];
+    s32 key, value, kind, index;
+    s32 sector;
+} CdReadArgs;
+
+/* Completion runs on the queued copy, with the caller words interpreted by each handler. */
+struct CdReadRequest;
+typedef void (*CdCompletion)(struct CdReadRequest *);
 typedef struct CdReadRequest {
     s32 size;
     union { u8 *dst; s32 address; } buffer;
     s32 file_id;
-    s32 w0C, w10, w14, w18;
+    union {
+        s32 words[4];
+        struct { s32 id, mode; } battle;
+        struct { u8 id; } character;
+        struct { s32 key; void *data; s32 kind; } cache;
+        struct { s32 id, address; } event;
+        CdModelArgs model;
+    } user;
     s32 lsn;
     union { CdCompletion callback; s32 address; } completion;
     s32 id;
@@ -51,7 +71,7 @@ typedef struct CdDecodeWork {
 } CdDecodeWork;
 
 typedef struct SysVt {
-    int (*f0)();
+    int (*readFile)(int index, void *dst, CdCompletion callback, const CdReadArgs *args);
     int (*f04)(int);
     int (*f8)(int);
     void (*setMode)(int);
@@ -84,13 +104,13 @@ typedef struct SysVt {
     int (*groupSectorOf)(int, int);
     int reading;
     int request_index;
-    int (*readSectors)(int, u8 *, int, CdCompletion, const CdReadRequest *);
+    int (*readSectors)(int, u8 *, int, CdCompletion, const CdReadArgs *);
     void (*f7C)(int);
     int (*f80)(int, int);
     void (*f84)(int);
     int (*f88)(int, int);
     int (*f8C)(int);
-    int (*readRange)(int, u8 *, int, int, CdCompletion, const CdReadRequest *);
+    int (*readRange)(int, u8 *, int, int, CdCompletion, const CdReadArgs *);
 } SysVt;
 
 /* ======== types from the 0x100000-0x127880 chr/entity accessors (w0) ======== */

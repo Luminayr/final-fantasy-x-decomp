@@ -902,7 +902,7 @@ extern s32 _f4648_D_0030DDF8 __asm__("D_0030DDF8.NON_MATCHING");
 extern SysVt _f4648_D_0078E498 __asm__("D_0078E498.NON_MATCHING");
 extern char _f4648_D_0078F330[][0x80] __asm__("D_0078F330");
 
-int func_00164060(int a0, u8 *a1, CdCompletion a2, const CdReadRequest *a3)
+int func_00164060(int a0, void *a1, CdCompletion a2, const CdReadArgs *a3)
 {
     int i;
     CdReadRequest *rec;
@@ -919,15 +919,15 @@ int func_00164060(int a0, u8 *a1, CdCompletion a2, const CdReadRequest *a3)
     rec->file_type = _f4648_D_0078E498.group;
     rec->file_id = a0;
     if (a3 == 0) {
-        rec->w0C = 0;
-        rec->w10 = 0;
-        rec->w14 = 0;
-        rec->w18 = 0;
+        rec->user.words[0] = 0;
+        rec->user.words[1] = 0;
+        rec->user.words[2] = 0;
+        rec->user.words[3] = 0;
     } else {
-        rec->w0C = a3->w0C;
-        rec->w10 = a3->w10;
-        rec->w14 = a3->w14;
-        rec->w18 = a3->w18;
+        rec->user.words[0] = a3->key;
+        rec->user.words[1] = a3->value;
+        rec->user.words[2] = a3->kind;
+        rec->user.words[3] = a3->index;
     }
     rec->kind = 0;
     rec->completion.callback = a2;
@@ -977,7 +977,7 @@ int func_00164060(int a0, u8 *a1, CdCompletion a2, const CdReadRequest *a3)
     return _f4648_D_0030DDF8;
 }
 
-int func_00164340(int a0, u8 *a1, int a2, int a3, CdCompletion a4, const CdReadRequest *a5)
+int func_00164340(int a0, u8 *a1, int a2, int a3, CdCompletion a4, const CdReadArgs *a5)
 {
     int i;
     CdReadRequest *rec;
@@ -994,15 +994,15 @@ int func_00164340(int a0, u8 *a1, int a2, int a3, CdCompletion a4, const CdReadR
     rec->file_type = _f4648_D_0078E498.group;
     rec->file_id = a0;
     if (a5 == 0) {
-        rec->w0C = 0;
-        rec->w10 = 0;
-        rec->w14 = 0;
-        rec->w18 = 0;
+        rec->user.words[0] = 0;
+        rec->user.words[1] = 0;
+        rec->user.words[2] = 0;
+        rec->user.words[3] = 0;
     } else {
-        rec->w0C = a5->w0C;
-        rec->w10 = a5->w10;
-        rec->w14 = a5->w14;
-        rec->w18 = a5->w18;
+        rec->user.words[0] = a5->key;
+        rec->user.words[1] = a5->value;
+        rec->user.words[2] = a5->kind;
+        rec->user.words[3] = a5->index;
     }
     rec->kind = 0;
     rec->completion.callback = a4;
@@ -1053,7 +1053,7 @@ int func_00164340(int a0, u8 *a1, int a2, int a3, CdCompletion a4, const CdReadR
     return _f4648_D_0030DDF8;
 }
 
-int func_00164648(int a0, u8 *a1, int a2, CdCompletion a3, const CdReadRequest *a4)
+int func_00164648(int a0, u8 *a1, int a2, CdCompletion a3, const CdReadArgs *a4)
 {
     int i;
     CdReadRequest *rec;
@@ -1070,15 +1070,15 @@ int func_00164648(int a0, u8 *a1, int a2, CdCompletion a3, const CdReadRequest *
     rec->file_id = -1;
     rec->file_type = -1;
     if (a4 == 0) {
-        rec->w0C = 0;
-        rec->w10 = 0;
-        rec->w14 = 0;
-        rec->w18 = 0;
+        rec->user.words[0] = 0;
+        rec->user.words[1] = 0;
+        rec->user.words[2] = 0;
+        rec->user.words[3] = 0;
     } else {
-        rec->w0C = a4->w0C;
-        rec->w10 = a4->w10;
-        rec->w14 = a4->w14;
-        rec->w18 = a4->w18;
+        rec->user.words[0] = a4->key;
+        rec->user.words[1] = a4->value;
+        rec->user.words[2] = a4->kind;
+        rec->user.words[3] = a4->index;
     }
     rec->completion.callback = a3;
     _f4648_D_0030DDF8++;
@@ -1475,10 +1475,10 @@ s32 func_00165408(s32 a, s32 b, s32 c) {
     rec->buffer.address = 0;
     id = D_0030DDF8 + 1;
     rec->file_type = b;
-    rec->w0C = 0;
-    rec->w10 = 0;
-    rec->w14 = 0;
-    rec->w18 = 0;
+    rec->user.words[0] = 0;
+    rec->user.words[1] = 0;
+    rec->user.words[2] = 0;
+    rec->user.words[3] = 0;
     rec->size = 0;
     rec->completion.address = 0;
     D_0030DDF8 = id;
@@ -1524,7 +1524,7 @@ void func_001655A8(int a)
     }
     D_0078E498.f8 = func_00164990;
     D_0078E498.cancel = func_00165320;
-    D_0078E498.f0 = func_00164060;
+    D_0078E498.readFile = func_00164060;
     D_0078E498.readRange = func_00164340;
     D_0078E498.resetQueue = func_00162E68;
     D_0078E498.setMode = func_001655A8;

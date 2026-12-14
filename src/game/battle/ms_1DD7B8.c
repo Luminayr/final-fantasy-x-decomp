@@ -18,7 +18,7 @@ int MsImportantRead(void) {
         D_00662E10 = user_malloc(D_00662E0C, 5, D_0056F7D0, -1);
         MsMemCheckRegist(D_00662E10, D_00662E0C);
     }
-    GetCD()->f0(0x18, D_00662E10, 0, 0);
+    GetCD()->readFile(0x18, D_00662E10, 0, 0);
     return 0;
 }
 
@@ -86,7 +86,7 @@ void MsWeaponNameRead(void)
         D_00662E18 = value0;
         MsMemCheckRegist(value0, D_00662E14);
     }
-    GetCD()->f0(0x1B, D_00662E18, 0, 0);
+    GetCD()->readFile(0x1B, D_00662E18, 0, 0);
 }
 
 void MsWeaponNameFree(void) {

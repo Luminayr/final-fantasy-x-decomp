@@ -601,7 +601,7 @@ int MsMonsterCapture(int a, int id) {
     return r;
 }
 
-void func_001E1AA8(void) {
+void func_001E1AA8(CdReadRequest *req) {
     D_003193EF = 1;
     Ch_RegMotionSetup(D_00662FE8);
 }
@@ -623,7 +623,7 @@ int MsRegMotionRead(int a) {
         func_0011C348(0x40);
         D_00662FE8 = (s32)user_malloc(size, 5, D_0056F8D0, -1);
         Ch_RegMotionEntryCache(D_00662FE8);
-        GetCD()->f0(0, D_00662FE8, func_001E1AA8, 0);
+        GetCD()->readFile(0, (void *)D_00662FE8, func_001E1AA8, 0);
     }
     return D_003172F0.f20FF;
 }

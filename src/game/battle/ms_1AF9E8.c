@@ -50,7 +50,7 @@ void func_001AFA80(void) {
 }
 
 void MsBtlReadCueManage(void);
-void func_001B0100(void);
+void func_001B0100(CdReadRequest *req);
 int AtelIsCallbackQue(void);
 int func_001AE4A8(int, int);
 void func_002F8660(int);
@@ -106,7 +106,7 @@ void MsBtlReadManage(void)
             void *p = (void *)s->handle;
             D_003172F0.f10 = 6;
             func_001AE4A8(D_003172F0.f2109, D_003172F0.f1C);
-            GetCD()->f0(D_003172F0.f1C, p, func_001B0100, 0);
+            GetCD()->readFile(D_003172F0.f1C, p, func_001B0100, 0);
         }
         break;
     case 7:
@@ -263,7 +263,7 @@ void MsBtlReadManage(void)
     MsBtlReadCueManage();
 }
 
-void func_001B0100(void) {
+void func_001B0100(CdReadRequest *req) {
     D_00317300 = 7;
 }
 
@@ -276,7 +276,7 @@ void AtelEventRemoveForBattle(int v);
 extern char D_0056E230[];
 extern char D_0056E248[];
 int MsGetChrID(BtlChr *c);
-void func_001B0460(Q4Link *p);
+void func_001B0460(CdReadRequest *req);
 
 int MsBtlReadSetScene(void) {
     s8 flag = D_003172F0.f2109;
@@ -330,16 +330,9 @@ int MsBtlReadSetScene(void) {
     return next;
 }
 
-typedef struct {
-    int f0[3];
-    int fC;
-    int f10;
-    int f14[3];
-} CdMonArg;
-
 int func_001B0290(void) {
     int i = (s8)D_003172F0.f5A;
-    CdMonArg sp0;
+    CdReadArgs sp0;
 
     D_003172F0.f10 = 0xD;
     for (; i < 8; i++) {
@@ -366,10 +359,10 @@ int func_001B0290(void) {
                 if (buf == 0) {
                     func_0011C348(0x40);
                     buf = user_malloc(sz, 5, D_0056E230, -1);
-                    sp0.fC = i;
+                    sp0.key = i;
                     m->p48 = buf;
                     D_003172F0.f5A = i + 1;
-                    GetCD()->f0(id, buf, func_001B0460, &sp0);
+                    GetCD()->readFile(id, buf, func_001B0460, &sp0);
                     return -1;
                 } else {
                     m->p48 = buf;
@@ -383,8 +376,8 @@ int func_001B0290(void) {
     return 0;
 }
 
-void func_001B0460(Q4Link *p) {
-    func_001B0480(p->fC);
+void func_001B0460(CdReadRequest *req) {
+    func_001B0480(req->user.battle.id);
     func_001B0290();
 }
 
@@ -476,9 +469,9 @@ void func_001B05F8(void) {
     }
 }
 
-void func_001B07A8(Q4Link2 *p) {
-    int m = p->f10;
-    func_001B09F0(p->fC);
+void func_001B07A8(CdReadRequest *req) {
+    int m = req->user.battle.mode;
+    func_001B09F0(req->user.battle.id);
     switch (m) {
     case 0:
         func_001B0940();
@@ -490,7 +483,7 @@ void func_001B07A8(Q4Link2 *p) {
 }
 
 int MsCDreadWeapon(int id, BtlChr *c, int mode) {
-    CdMonArg sp0;
+    CdReadArgs sp0;
 
     if (c->p48 == 0) {
         int file;
@@ -511,10 +504,10 @@ int MsCDreadWeapon(int id, BtlChr *c, int mode) {
         sz = GetCD()->f14(file);
         func_0011C348(0x40);
         buf = user_malloc(sz, 5, D_0056E248, id);
-        sp0.fC = id;
+        sp0.key = id;
         c->p48 = buf;
-        sp0.f10 = mode;
-        GetCD()->f0(file, buf, func_001B07A8, &sp0);
+        sp0.value = mode;
+        GetCD()->readFile(file, buf, func_001B07A8, &sp0);
         return 0;
     } else {
         func_001B09F0(id);
@@ -563,7 +556,7 @@ void func_001B09F0(int id) {
     }
 }
 
-void func_001B0B50(void);
+void func_001B0B50(CdReadRequest *req);
 
 void func_001B0AB0(int arg) {
     int sz;
@@ -572,10 +565,10 @@ void func_001B0AB0(int arg) {
     sz = GetCD()->f14(arg);
     func_0011C348(0x40);
     D_0065FF74 = user_malloc(sz, 5, D_0056E258, -1);
-    GetCD()->f0(arg, D_0065FF74, func_001B0B50, 0);
+    GetCD()->readFile(arg, D_0065FF74, func_001B0B50, 0);
 }
 
-void func_001B0B50(void) {
+void func_001B0B50(CdReadRequest *req) {
     R2Hdr0 *p = D_0065FF74;
     int off = p->w4;
 

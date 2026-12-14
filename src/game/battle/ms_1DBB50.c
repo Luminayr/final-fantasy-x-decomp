@@ -12,10 +12,10 @@ int func_001DBB50(BtlChr *c)
     return c->fF2 == 0;
 }
 
-void func_001DBB60(Q4Link *p) {
-    u32 i = p->fC;
+void func_001DBB60(CdReadRequest *req) {
+    u32 i = req->user.battle.id;
     if (i < 0x11) {
-        D_00662D30[i].f0 = 0;
+        D_00662D30[i].loading = 0;
     }
 }
 
@@ -28,31 +28,31 @@ void func_001DBB90(void) {
 
 int func_001DBBE0(int i, int flag) {
     if ((u32)i < 0x11) {
-        int arg[8];
-        Q4Rec12 *r = &D_00662D30[i];
-        arg[3] = i;
-        r->f0 = 1;
-        r->f4 = MsGetFileSize(0x27, flag ? 9 : 0x27, i);
-        if (r->f8 == 0) {
+        CdReadArgs arg;
+        BattleExcelFile *r = &D_00662D30[i];
+        arg.key = i;
+        r->loading = 1;
+        r->size = MsGetFileSize(0x27, flag ? 9 : 0x27, i);
+        if (r->data == 0) {
             func_0011C348(0x40);
-            r->f8 = (s32)user_malloc(r->f4, 5, D_0056F710, i); /* DEBT(TYPE): handle/pointer kept as int */
-            MsMemCheckRegist((void *)r->f8, r->f4); /* DEBT(TYPE): handle/pointer kept as int */
+            r->data = user_malloc(r->size, 5, D_0056F710, i);
+            MsMemCheckRegist(r->data, r->size);
         }
-        GetCD()->f0(i, r->f8, func_001DBB60, arg);
+        GetCD()->readFile(i, r->data, func_001DBB60, &arg);
         return 0;
     }
     return -1;
 }
 
 int func_001DBCB8(u32 i) {
-    Q4Rec12 *r;
+    BattleExcelFile *r;
     if (i <= 16) {
         r = &D_00662D30[i];
-        if (r->f8 != 0) {
-            if (r->f0 != 0) {
+        if (r->data != 0) {
+            if (r->loading != 0) {
                 return -1;
             }
-            func_0011D590(r->f8, 5);
+            func_0011D590((s32)r->data, 5);
             MsStructClear(&r, 0xC); /* clears the local pointer, not the record (as compiled) */
             return 0;
         }
@@ -62,9 +62,9 @@ int func_001DBCB8(u32 i) {
 
 int func_001DBD20(u32 i) {
     if (i < 0x11) {
-        Q4Rec12 *r = &D_00662D30[i];
-        if (r->f8 != 0) {
-            return r->f0;
+        BattleExcelFile *r = &D_00662D30[i];
+        if (r->data != 0) {
+            return r->loading;
         }
     }
     return 0;
@@ -73,20 +73,20 @@ int func_001DBD20(u32 i) {
 int MsMenuGetText(int kind, int id, int hira)
 {
     s32 pos;
-    Q4Rec12 *r = &D_00662D30[kind];
+    BattleExcelFile *r = &D_00662D30[kind];
     int res;
 
     id &= 0xFFF;
     res = 0;
-    if (r->f8 != 0 && r->f0 == 0) {
+    if (r->data != 0 && r->loading == 0) {
         switch (kind) {
         case 3:
         case 16:
             if (func_001BD360() == 1) {
                 r = &D_00662D30[16];
             }
-            if (r->f8 != 0 && r->f0 == 0) {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+            if (r->data != 0 && r->loading == 0) {
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
@@ -95,8 +95,8 @@ int MsMenuGetText(int kind, int id, int hira)
             if (func_001BD360() == 1) {
                 r = &D_00662D30[14];
             }
-            if (r->f8 != 0 && r->f0 == 0) {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+            if (r->data != 0 && r->loading == 0) {
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
@@ -105,20 +105,20 @@ int MsMenuGetText(int kind, int id, int hira)
             if (func_001BD360() == 1) {
                 r = &D_00662D30[15];
             }
-            if (r->f8 != 0 && r->f0 == 0) {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+            if (r->data != 0 && r->loading == 0) {
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
         case 0:
             {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
         case 1:
             {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
@@ -132,7 +132,7 @@ int MsMenuGetText(int kind, int id, int hira)
         case 12:
         case 13:
             {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
@@ -147,16 +147,16 @@ int MsMenuGetText(int kind, int id, int hira)
 int MsMenuGetHelp(int kind, int id, int hira)
 {
     s32 pos;
-    Q4Rec12 *r = &D_00662D30[kind];
+    BattleExcelFile *r = &D_00662D30[kind];
     int res;
 
     id &= 0xFFF;
     res = 0;
-    if (r->f8 != 0 && r->f0 == 0) {
+    if (r->data != 0 && r->loading == 0) {
         switch (kind) {
         case 0:
             {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->a[hira & 1].x;
             }
             break;
@@ -165,8 +165,8 @@ int MsMenuGetHelp(int kind, int id, int hira)
             if (func_001BD360() == 1) {
                 r = &D_00662D30[16];
             }
-            if (r->f8 != 0 && r->f0 == 0) {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+            if (r->data != 0 && r->loading == 0) {
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->b[hira & 1].x;
             }
             break;
@@ -175,8 +175,8 @@ int MsMenuGetHelp(int kind, int id, int hira)
             if (func_001BD360() == 1) {
                 r = &D_00662D30[14];
             }
-            if (r->f8 != 0 && r->f0 == 0) {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+            if (r->data != 0 && r->loading == 0) {
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->b[hira & 1].x;
             }
             break;
@@ -185,14 +185,14 @@ int MsMenuGetHelp(int kind, int id, int hira)
             if (func_001BD360() == 1) {
                 r = &D_00662D30[15];
             }
-            if (r->f8 != 0 && r->f0 == 0) {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+            if (r->data != 0 && r->loading == 0) {
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->b[hira & 1].x;
             }
             break;
         case 1:
             {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->b[hira & 1].x;
             }
             break;
@@ -206,7 +206,7 @@ int MsMenuGetHelp(int kind, int id, int hira)
         case 12:
         case 13:
             {
-                OfsTbl *p = MsGetExcelData(id, (void *)r->f8, &pos);
+                OfsTbl *p = MsGetExcelData(id, r->data, &pos);
                 res = pos + p->b[hira & 1].x;
             }
             break;

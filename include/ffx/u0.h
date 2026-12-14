@@ -6,8 +6,6 @@
 #include "ffx/funcs.h"
 /* ---- worker u0: chunks c_1008D8 .. c_14C478 ---- */
 
-/* DEBT(NAME): word-array view of the records handled by Ch_RomReadChrCB */
-typedef struct U0Args { s32 w0; s32 w4; s32 w8; s32 wC; s32 w10; s32 w14; } U0Args;
 
 void func_00104F28(int a, int b);
 struct R0Heap;

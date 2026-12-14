@@ -2,14 +2,7 @@
 #define FFX_V0_H
 /* declarations added by worker v0 (round 8) */
 
-/* argument block of func_00113810: two words at 0xC/0x10 forwarded to func_00104F28 */
-typedef struct V0Pair {
-    /* 0x00 */ u8 pad0[0xC];
-    /* 0x0C */ int a;
-    /* 0x10 */ int b;
-} V0Pair; /* DEBT(NAME): field names unknown */
-
-void func_00113810(V0Pair *p);
+void func_00113810(CdReadRequest *req);
 
 /* GS register images (field layout of the Sony libgraph sceGs* types) */
 typedef struct V0GifTag {

@@ -4,9 +4,7 @@
 #include "ffx/w2.h"
 #include "ffx/r1.h"
 #include "ffx/b0.h"
-#define yiTexReadCallback _hdr_yiTexReadCallback
 #include "ffx/v1.h"
-#undef yiTexReadCallback
 #include "ffx/s1.h"
 
 void yiInit(void)
@@ -238,7 +236,7 @@ void func_00172550(int a, int b)
 
 struct Q3Ent *func_001725A8(int a, int b)
 {
-    u8 req[0x20]; /* DEBT(TYPE): request block handed to SysVt.f0, never filled here */
+    CdReadArgs req; /* No completion handler consumes the uninitialized caller words. */
     SysVt *vt = GetCD();
     int size;
     void *buf;
@@ -249,7 +247,7 @@ struct Q3Ent *func_001725A8(int a, int b)
         return 0;
     }
     buf = func_0017DBC8(size);
-    vt->f0(b, buf, 0, req);
+    vt->readFile(b, buf, 0, &req);
     vt->f8(0);
     return buf;
 }
@@ -329,18 +327,9 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
     yiAnimAttachDefault(&D_00597F00);
 }
 
-typedef struct ObjLoadReq {
-    u8 pad0[0xC];
-    int wC;
-    void *buf;
-    int w14;
-    int n;
-    u8 pad1C[4];
-} ObjLoadReq;
-
 extern int _int_func_002D41E8(int) __asm__("func_002D41E8"); /* DEBT(TYPE): funcs.h declares void; caller reserves $v0 */
 
-void yiObjReadCallback(ObjLoadReq *req)
+void yiObjReadCallback(CdReadRequest *req)
 {
     int sync[16]; /* DEBT(PADDING): only 7 elements written, frame size 0xB0 */
     struct Q3Ent *p;
@@ -350,8 +339,8 @@ void yiObjReadCallback(ObjLoadReq *req)
     int n = 0;
 
     func_002D41F0(5);
-    p = req->buf;
-    e = req->w14;
+    p = req->user.model.data;
+    e = req->user.model.level;
     D_00597F00.p9F1EC = p;
     func_002D41F0(5);
     _int_func_002D41E8(5);
@@ -411,7 +400,7 @@ void yiObjReadCallback(ObjLoadReq *req)
     }
     yiAnimAttachDefault(&D_00597F00);
     __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after yiAnimAttachDefault. */
-    D_00597F00.w67F48 = req->n;
+    D_00597F00.w67F48 = req->user.model.index;
     D_00597F00.w67F20 &= 0xFFFFFFDF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;
     func_002D41F0(5);
@@ -421,9 +410,9 @@ void yiObjReadCallback(ObjLoadReq *req)
     }
 }
 
-void yiTexReadCallback(LoadReq *req)
+void yiTexReadCallback(CdReadRequest *req)
 {
-    struct Q3Ent *p = req->buf;
+    struct Q3Ent *p = req->user.model.data;
     int h;
 
     func_001723D8(p, 0);
@@ -440,7 +429,7 @@ void yiTexReadCallback(LoadReq *req)
     func_0017DC70((s32)p);
     D_00597F00.w67F20 &= 0xFFFFFFBF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;
-    D_00597F00.w67F4C = req->n;
+    D_00597F00.w67F4C = req->user.model.index;
 }
 
 int yiObjReadNB(int id, int n, int c)
@@ -450,7 +439,7 @@ int yiObjReadNB(int id, int n, int c)
     SysVt *vt;
     int size;
     void *buf;
-    ObjLoadReq req;
+    CdReadArgs req;
 
     vt = GetCD();
     func_002DA610(0, 0);
@@ -464,12 +453,12 @@ int yiObjReadNB(int id, int n, int c)
         }
         buf = func_0017DBC8(size);
         D_00597F00.w67F20 |= 0xA0;
-        req.wC = 1;
-        req.w14 = c;
-        req.n = n;
-        req.buf = buf;
+        req.key = 1;
+        req.kind = c;
+        req.index = n;
+        req.value = (int)buf;
         vt->f10(id);
-        return vt->f0(file, buf, yiObjReadCallback, &req);
+        return vt->readFile(file, buf, yiObjReadCallback, &req);
     }
     /* DEBT(TYPE): no return value when already loaded */
 }
@@ -480,7 +469,7 @@ int func_00172DA0(int id, int n)
     SysVt *vt;
     int size;
     void *buf;
-    LoadReq req;
+    struct { CdReadArgs args; u8 pad[0x20]; } req; /* DEBT(PADDING): texture loader reserves 0x40 bytes. */
 
     vt = GetCD();
     func_002DA610(0, 0);
@@ -494,11 +483,11 @@ int func_00172DA0(int id, int n)
         }
         buf = func_0017DBC8(size);
         D_00597F00.w67F20 |= 0xC0;
-        req.n = n;
-        req.wC = 0;
-        req.buf = buf;
+        req.args.index = n;
+        req.args.key = 0;
+        req.args.value = (int)buf;
         vt->f10(id);
-        return vt->f0(file, buf, yiTexReadCallback, &req);
+        return vt->readFile(file, buf, yiTexReadCallback, &req.args);
     }
     /* DEBT(TYPE): no return value here, as in the original (v0 is whatever func_00174A08 left) */
 }

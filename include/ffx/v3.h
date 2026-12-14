@@ -103,7 +103,7 @@ int MsCheckWrongStatus(Q4Act *act);
 
 int MsGetNextCTB(BtlChr *c, int a, int b, int d);
 extern char D_0056F710[];
-void func_001DBB60(Q4Link *p);
+void func_001DBB60(CdReadRequest *req);
 
 void func_001B96E8(int id, int a, int b);
 void func_001CDB68(BtlChr *c, int a, int b, int d);

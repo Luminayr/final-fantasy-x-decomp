@@ -31,7 +31,7 @@ void Ch_RomDataReadInit(void)
         buf = user_malloc(size, 6, D_00569748, 0x19);
         *p = buf;
         func_0011BB08(buf, D_00569750, i);
-        D_0078E498.f0(i, *p, 0, 0);
+        D_0078E498.readFile(i, *p, 0, 0);
         i++;
         p++;
     } while (i < 7);
@@ -72,9 +72,9 @@ int func_001133A8(int id)
     return idx;
 }
 
-void Ch_RomReadChrCB(U0Args *p)
+void Ch_RomReadChrCB(CdReadRequest *req)
 {
-    Cache_Entry_NotYet(p->w14, p->wC, 0);
+    Cache_Entry_NotYet(req->user.cache.kind, req->user.cache.key, 0);
 }
 
 s32 func_00113480(int unused)
@@ -89,20 +89,9 @@ void Cache_Entry(s32 a, s32 b, s32 c);
 char *ch_create_name(int id);
 int ch_create_chrname(int id);
 
-typedef struct ChReadReq {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    void *w10;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-} ChReadReq;
-
 s32 Ch_DataRead(s32 id)
 {
-    ChReadReq req;
+    CdReadArgs req;
     char buf[0x40];
     s32 idx;
     s32 size;
@@ -119,10 +108,10 @@ s32 Ch_DataRead(s32 id)
     mem = func_0011D4B8(((size + 0x8F) & 0xFFFFFF80) - 0x10, 6, D_00569748, 0x60);
     func_002F0008(buf, D_00569760, ch_create_section(id), ch_create_name(id));
     func_0011BB08(mem, (u8 *)buf, -1);
-    req.w14 = 1;
-    req.wC = id;
-    req.w10 = mem;
-    D_0078E498.f0(idx, mem, Ch_RomReadChrCB, &req);
+    req.kind = 1;
+    req.key = id;
+    req.value = (int)mem;
+    D_0078E498.readFile(idx, mem, Ch_RomReadChrCB, &req);
     Cache_Entry(1, id, (s32)mem);
     Cache_Entry_NotYet(1, id, 1);
     return 0;
@@ -142,7 +131,7 @@ s32 Ch_DataReadSync(s32 h)
 
 s32 Ch_MgrpRead(int id, int grp)
 {
-    ChReadReq req;
+    CdReadArgs req;
     char buf[0x40];
     int key = (grp << 16) | id;
     int idx;
@@ -168,18 +157,18 @@ s32 Ch_MgrpRead(int id, int grp)
     func_002F0008(buf, D_005697A8, ch_create_chrname(id), grp);
     func_0011BB08(mem, (u8 *)buf, -1);
     func_0011CFB8((int)mem, 3);
-    req.w14 = 2;
-    req.wC = key;
-    req.w10 = mem;
-    D_0078E498.f0(idx, mem, Ch_RomReadChrCB, &req);
+    req.kind = 2;
+    req.key = key;
+    req.value = (int)mem;
+    D_0078E498.readFile(idx, mem, Ch_RomReadChrCB, &req);
     Cache_Entry(2, key, (s32)mem);
     Cache_Entry_NotYet(2, key, 1);
     return 0;
 }
 
-void func_00113810(V0Pair *p)
+void func_00113810(CdReadRequest *req)
 {
-    func_00104F28(p->b, p->a);
+    func_00104F28(req->user.event.address, req->user.event.id);
 }
 
 s32 func_00113820(s32 a)
@@ -190,12 +179,7 @@ s32 func_00113820(s32 a)
 int Ch_RomReadEventMGRP(int file, int x)
 {
     char buf[0x40];
-    struct {
-        u8 pad[0xC];
-        int wC;
-        int w10;
-        u8 pad14[0xC];
-    } req;
+    CdReadArgs req;
     int size;
     int mem;
 
@@ -212,8 +196,8 @@ int Ch_RomReadEventMGRP(int file, int x)
     func_002F0008(buf, D_005697C0, x);
     func_0011BB08((void *)mem, (u8 *)buf, -1);
     func_0011CFB8(mem, 3);
-    req.wC = x;
-    req.w10 = mem;
-    D_0078E498.f0(file, mem, func_00113810, &req);
+    req.key = x;
+    req.value = mem;
+    D_0078E498.readFile(file, (void *)mem, func_00113810, &req);
     return mem;
 }

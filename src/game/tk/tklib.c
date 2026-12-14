@@ -572,7 +572,7 @@ void *func_001250E8(int a, int b)
     buffer[2] = 0;
     buffer[3] = 0;
     func_002F8660(0);
-    api->f0(b, buffer, 0, 0);
+    api->readFile(b, buffer, 0, 0);
     api->f8(0);
     return buffer;
 }
@@ -594,7 +594,7 @@ void *TkCdReadWithMallocWithMessage(int a, int b)
     buffer[3] = 0;
     func_002F8660(0);
     AtelPs2DebugString(D_0056A0B0);
-    api->f0(b, buffer, 0, 0);
+    api->readFile(b, buffer, 0, 0);
     AtelPs2DebugString(D_0056A0C0);
     api->f8(0);
     func_002F8660(0);
@@ -609,7 +609,7 @@ void func_00125268(s32 a, s32 b, void *buffer)
     api->f10(a);
     api->f14(b);
     func_002F8660(0);
-    api->f0(b, buffer, 0, 0);
+    api->readFile(b, buffer, 0, 0);
     api->f8(0);
     func_002F8660(0);
 }
@@ -620,7 +620,7 @@ int TkCdReadNB(int a, int b, int c)
 
     vt->f10(a);
     func_002F8660(0);
-    return vt->f0(b, c, 0, 0);
+    return vt->readFile(b, (void *)c, 0, 0);
 }
 
 int TkCdReadSync(int v)
@@ -642,7 +642,7 @@ void *func_001253A0(int a, int b, int minimum)
     buffer[2] = 0;
     buffer[3] = 0;
     func_002F8660(0);
-    api->f0(b, buffer, 0, 0);
+    api->readFile(b, buffer, 0, 0);
     api->f8(0);
     func_002F8660(0);
     return buffer;

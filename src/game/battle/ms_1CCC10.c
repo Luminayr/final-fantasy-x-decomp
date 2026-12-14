@@ -44,8 +44,8 @@ void MsEffectWeaponFree(int id) {
     }
 }
 
-void func_001CCD10(Q4ObjC *o) {
-    MsGetChr(o->fC)->fABD = 0;
+void func_001CCD10(CdReadRequest *req) {
+    MsGetChr(req->user.character.id)->fABD = 0;
     D_003193F8 = 0;
 }
 
@@ -107,7 +107,7 @@ int MsEffectRead(int chr_id, int eff_id)
     int err;
     int idx;
     int sz;
-    u32 req[8]; /* DEBT(TYPE): 0x20-byte CD callback arg struct (Q4ObjC has fC at +0xC) */
+    CdReadArgs req;
 
     chr_id = (u8)chr_id;
     err = 0;
@@ -139,9 +139,9 @@ int MsEffectRead(int chr_id, int eff_id)
                 _gs_eff_read.f2108 = 1;
                 *(volatile s32 *)&chr->fC4C = 0x01B00000; /* DEBT(ORDER): keep sw before sb */
                 *(volatile s8 *)&chr->fABD = 1;
-                req[3] = chr_id;
+                req.key = chr_id;
                 op_ovl_effect_init();
-                GetCD()->f0(idx, (void *)0x01B00000, func_001CCD10, req);
+                GetCD()->readFile(idx, (void *)0x01B00000, func_001CCD10, &req);
             }
         }
     } else {
@@ -937,7 +937,7 @@ void MsEventEffectInit(void) {
     D_00662620 = 0;
 }
 
-void func_001CE5F0(void) {
+void func_001CE5F0(CdReadRequest *req) {
     if (D_00662614 != 0 && D_00662618 == 1) {
         D_00662618 = 3;
     }
@@ -956,7 +956,7 @@ int MsEventEffectRead(int a) {
             D_00662618 = 1;
             D_00662614 = addr;
             op_ovl_effect_init();
-            GetCD()->f0(a, 0x1B00000, func_001CE5F0, 0);
+            GetCD()->readFile(a, (void *)0x1B00000, func_001CE5F0, 0);
         }
     } else {
         MsBattleError(D_0056E8A0);

@@ -1062,7 +1062,7 @@ void func_0025A158(int id, void *buf)
     SysVt *vt = GetCD();
 
     vt->f10(0x25);
-    vt->f0(id + 8, buf, 0, 0);
+    vt->readFile(id + 8, buf, 0, 0);
     vt->f8(0);
 }
 

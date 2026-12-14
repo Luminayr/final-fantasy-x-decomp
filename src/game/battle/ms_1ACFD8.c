@@ -179,42 +179,42 @@ void MsBattleInit(void)
     func_0011C348(0x40);
     D_003172F0.pF4 = user_malloc(D_003172F0.h102, 5, D_0056E0B0, -1);
     MsMemCheckRegist(D_003172F0.pF4, D_003172F0.h102);
-    GetCD()->f0(0, D_003172F0.pF4, 0, 0);
+    GetCD()->readFile(0, D_003172F0.pF4, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hA4 = GetCD()->f14(0xB);
     func_0011C348(0x40);
     D_003172F0.p7C = user_malloc(D_003172F0.hA4, 5, D_0056E0C0, -1);
     MsMemCheckRegist(D_003172F0.p7C, D_003172F0.hA4);
-    GetCD()->f0(0xB, D_003172F0.p7C, 0, 0);
+    GetCD()->readFile(0xB, D_003172F0.p7C, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hA2 = GetCD()->f14(0xE);
     func_0011C348(0x40);
     D_003172F0.p78 = user_malloc(D_003172F0.hA2, 5, D_0056E0D0, -1);
     MsMemCheckRegist(D_003172F0.p78, D_003172F0.hA2);
-    GetCD()->f0(0xE, D_003172F0.p78, 0, 0);
+    GetCD()->readFile(0xE, D_003172F0.p78, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hA6 = GetCD()->f14(0x1C);
     func_0011C348(0x40);
     D_003172F0.p80 = user_malloc(D_003172F0.hA6, 5, D_0056E0D8, -1);
     MsMemCheckRegist(D_003172F0.p80, D_003172F0.hA6);
-    GetCD()->f0(0x1C, D_003172F0.p80, 0, 0);
+    GetCD()->readFile(0x1C, D_003172F0.p80, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hA8 = GetCD()->f14(0x1D);
     func_0011C348(0x40);
     D_003172F0.p88 = user_malloc(D_003172F0.hA8, 5, D_0056E0E8, -1);
     MsMemCheckRegist(D_003172F0.p88, D_003172F0.hA8);
-    GetCD()->f0(0x1D, D_003172F0.p88, 0, 0);
+    GetCD()->readFile(0x1D, D_003172F0.p88, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hAA = GetCD()->f14(0x1E);
     func_0011C348(0x40);
     D_003172F0.p84 = user_malloc(D_003172F0.hAA, 5, D_0056E0F8, -1);
     MsMemCheckRegist(D_003172F0.p84, D_003172F0.hAA);
-    GetCD()->f0(0x1E, D_003172F0.p84, 0, 0);
+    GetCD()->readFile(0x1E, D_003172F0.p84, 0, 0);
     GetCD()->f8(0);
 
     GetCD()->f10(0x2F);
@@ -222,14 +222,14 @@ void MsBattleInit(void)
     func_0011C348(0x40);
     D_003172F0.p94 = user_malloc(D_003172F0.hB0, 5, D_0056E100, -1);
     MsMemCheckRegist(D_003172F0.p94, D_003172F0.hB0);
-    GetCD()->f0(5, D_003172F0.p94, 0, 0);
+    GetCD()->readFile(5, D_003172F0.p94, 0, 0);
     GetCD()->f8(0);
 
     D_003172F0.hAE = GetCD()->f14(6);
     func_0011C348(0x40);
     D_003172F0.p90 = user_malloc(D_003172F0.hAE, 5, D_0056E108, -1);
     MsMemCheckRegist(D_003172F0.p90, D_003172F0.hAE);
-    GetCD()->f0(6, D_003172F0.p90, 0, 0);
+    GetCD()->readFile(6, D_003172F0.p90, 0, 0);
     GetCD()->f8(0);
 
     while (func_001AF648(i) != 0) {
@@ -1561,7 +1561,7 @@ int func_001AF648(int which) {
             D_003172F0.p5C = user_malloc(D_003172F0.h98, 5, D_0056E170, -1);
             MsMemCheckRegist(D_003172F0.p5C, D_003172F0.h98);
         }
-        GetCD()->f0(2, D_003172F0.p5C, 0, 0);
+        GetCD()->readFile(2, D_003172F0.p5C, 0, 0);
         break;
     case 1:
         D_003172F0.h9A = MsGetFileSize(13, 7, 8);
@@ -1570,7 +1570,7 @@ int func_001AF648(int which) {
             D_003172F0.p68 = user_malloc(D_003172F0.h9A, 5, D_0056E178, -1);
             MsMemCheckRegist(D_003172F0.p68, D_003172F0.h9A);
         }
-        GetCD()->f0(8, D_003172F0.p68, 0, 0);
+        GetCD()->readFile(8, D_003172F0.p68, 0, 0);
         break;
     case 2:
         D_003172F0.hA0 = MsGetFileSize(13, 7, 9);
@@ -1579,7 +1579,7 @@ int func_001AF648(int which) {
             D_003172F0.p74 = user_malloc(D_003172F0.hA0, 5, D_0056E180, -1);
             MsMemCheckRegist(D_003172F0.p74, D_003172F0.hA0);
         }
-        GetCD()->f0(9, D_003172F0.p74, 0, 0);
+        GetCD()->readFile(9, D_003172F0.p74, 0, 0);
         break;
     case 3:
         D_003172F0.h9E = MsGetFileSize(13, 7, 13);
@@ -1588,7 +1588,7 @@ int func_001AF648(int which) {
             D_003172F0.p70 = user_malloc(D_003172F0.h9E, 5, D_0056E190, -1);
             MsMemCheckRegist(D_003172F0.p70, D_003172F0.h9E);
         }
-        GetCD()->f0(13, D_003172F0.p70, 0, 0);
+        GetCD()->readFile(13, D_003172F0.p70, 0, 0);
         break;
     case 4:
         id = MsGetFileSize(13, 7, 19);
@@ -1597,7 +1597,7 @@ int func_001AF648(int which) {
             D_003172F0.p60 = user_malloc(id, 5, D_0056E198, -1);
             MsMemCheckRegist(D_003172F0.p60, id);
         }
-        GetCD()->f0(19, D_003172F0.p60, 0, 0);
+        GetCD()->readFile(19, D_003172F0.p60, 0, 0);
         break;
     case 5:
         id = MsGetFileSize(13, 7, 20);
@@ -1606,7 +1606,7 @@ int func_001AF648(int which) {
             D_003172F0.p64 = user_malloc(id, 5, D_0056E1A8, -1);
             MsMemCheckRegist(D_003172F0.p64, id);
         }
-        GetCD()->f0(20, D_003172F0.p64, 0, 0);
+        GetCD()->readFile(20, D_003172F0.p64, 0, 0);
         break;
     default:
         r = 0;
