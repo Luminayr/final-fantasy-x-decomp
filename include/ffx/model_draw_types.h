@@ -39,4 +39,10 @@ typedef struct OpMdDrawReq {
     u8 pad4E[0x1A];
 } OpMdDrawReq;
 
+/* The script and character renderers reserve a whole number of quadwords. */
+typedef struct OpMdDrawBlock {
+    OpMdDrawReq request;
+    u8 pad68[8];
+} OpMdDrawBlock;
+
 #endif

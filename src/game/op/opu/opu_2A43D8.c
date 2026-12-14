@@ -1,6 +1,7 @@
 /* tu_321 0x2a43d8-0x2a6fe8: low; ~opu (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: script/event flag helpers (see w10.h). */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -986,10 +987,7 @@ void opus_mdc_free(int res, Chr *chr, int addr);
 int func_002A7120(int a, int b, int c);
 void *op_malloc(void *, int);
 int opus_get_chr_status_index(Chr *, int, int);
-void *rcefChrDraw(void *, void *, void *, void *, int);
-void *opps_mdc_init_notc(void *, void *, void *, void *, int);
 void func_002B0DC8(void *, void *, void *, void *, void *);
-u8 *op1_mdc_draw(void *, void *, void *, void *, void *);
 void func_002C9B78(void *, void *);
 
 u16 *opu_mdc(ScriptThread *th, u16 *pc)
@@ -1000,9 +998,9 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
     Chr *chr = owu_chr_hd[sub->b18];
     void *m80;
     void *mC0;
-    u32 *m100;
+    OpMdDrawReq *m100;
     void *loc;
-    void *mdc;
+    OpMdcHdr *mdc;
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
@@ -1050,19 +1048,19 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
     case 0x2000:
         slot = (u8 *)th + 0x80;
         mC0 = (u8 *)th + 0xC0;
-        m100 = (u32 *)((u8 *)th + 0x100);
-        __asm__ volatile("");
+        m100 = (OpMdDrawReq *)th->pad100;
+        __asm__ volatile(""); /* DEBT(ORDER): compute request address before copying rotation */
         *(u_long128 *)th = *(u_long128 *)((u8 *)sub + 0x30);
         *(u32 *)th = 0;
-        __asm__ volatile("");
+        __asm__ volatile(""); /* DEBT(ORDER): clear the first component before preparing arguments */
         {
-            register void *_a0 __asm__("$4") = slot;
+            register void *_a0 __asm__("$4") = slot; /* DEBT(REG): pass the actor matrix in a0 */
             int _t0 = *(s8 *)((u8 *)th + 0x21E);
             void *_a2 = th;
             int _a1;
             void *_a3;
             float _f12;
-            __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2));
+            __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2)); /* DEBT(ORDER): prepare matrix and rotation before character fields */
             _a1 = sub->b18;
             _a3 = (u8 *)sub + 0x90;
             _f12 = *(float *)((u8 *)sub + 0x3C);
@@ -1071,8 +1069,8 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         loc = opus_local_get(th, sub);
         func_002B56D8(mC0, loc, slot);
         func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
-        mdc = rcefChrDraw(m100, th, s300, sub, (s16)pc[1]);
-        *(u32 *)((u8 *)th + 0x100) |= 0x40;
+        mdc = rcefChrDraw(m100, (u8 *)th, s300, (u8 *)sub, (s16)pc[1]);
+        m100->flags |= 0x40;
         func_002B0DC8(m100, th, s300, sub, pc + 1);
         pc += 6;
         ((OpusPool *)s300)->packetCursor = op1_mdc_draw(mdc, m100, slot, (u8 *)th + 0x280, (u8 *)th + 0x2C0);
@@ -1092,18 +1090,18 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         break;
     case 0x6000:
         {
-            u32 *ent;
-            int ofs;
+            OpMdcEntry *ent;
+            int entryIndex;
             float *fp;
             u_long128 tmp;
 
             slot = (u8 *)th + 0x80;
             mC0 = (u8 *)th + 0xC0;
-            m100 = (u32 *)((u8 *)th + 0x100);
-            __asm__ volatile("");
+            m100 = (OpMdDrawReq *)th->pad100;
+            __asm__ volatile(""); /* DEBT(ORDER): form request address before loading rotation */
             tmp = *(u_long128 *)((u8 *)sub + 0x30);
             *(u_long128 *)th = tmp;
-            __asm__ volatile("" : : "r"(tmp));
+            __asm__ volatile("" : : "r"(tmp)); /* DEBT(ORDER): finish the rotation copy before testing flags */
             if ((th->flags & 0x200) == 0) {
                 *(u32 *)th = 0;
             } else {
@@ -1114,39 +1112,39 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
             if ((th->flags & 0x200) == 0) {
-                mdc = rcefChrDraw(m100, th, s300, sub, (s16)pc[1]);
+                mdc = rcefChrDraw(m100, (u8 *)th, s300, (u8 *)sub, (s16)pc[1]);
             } else {
-                mdc = opps_mdc_init_notc(m100, th, s300, sub, (s16)pc[1]);
+                mdc = opps_mdc_init_notc(m100, (u8 *)th, s300, (u8 *)sub, (s16)pc[1]);
             }
-            m100[0] |= 0x40;
+            m100->flags |= 0x40;
             {
                 u16 *_t0 = pc + 1;
                 void *_a1 = th;
-                register void *_a2 __asm__("$6") = s300;
+                register void *_a2 __asm__("$6") = s300; /* DEBT(REG): keep pool argument in a2 */
                 void *_a0 = m100;
-                __asm__("" : "+r"(_a1) : "r"(_t0));
-                __asm__("" : "+r"(_a2) : "r"(_a1));
-                __asm__("" : "+r"(_a0) : "r"(_a2));
+                __asm__("" : "+r"(_a1) : "r"(_t0)); /* DEBT(ORDER): prepare operands before thread argument */
+                __asm__("" : "+r"(_a2) : "r"(_a1)); /* DEBT(ORDER): prepare thread before pool */
+                __asm__("" : "+r"(_a0) : "r"(_a2)); /* DEBT(ORDER): prepare pool before draw request */
                 func_002B0DC8(_a0, _a1, _a2, sub, _t0);
             }
             {
-                register float *fp_v1 __asm__("$3") = (float *)((u8 *)sub + (s16)pc[6]);
+                register float *fp_v1 __asm__("$3") = (float *)((u8 *)sub + (s16)pc[6]); /* DEBT(REG): address the model index through v1 */
                 float fv, fv2;
-                m100[8] = (u32)mC0;
-                __asm__("" : "+r"(m100) : "r"(fp_v1));
-                m100[11] = (u32)slot;
+                m100->matrix = mC0;
+                __asm__("" : "+r"(m100) : "r"(fp_v1)); /* DEBT(ORDER): load the index address between matrix stores */
+                m100->localMatrix = slot;
                 fv = *fp_v1;
-                __asm__("" : "+r"(pc) : "f"(fv));
+                __asm__("" : "+r"(pc) : "f"(fv)); /* DEBT(ORDER): read the index before advancing pc */
                 pc += 7;
                 fv2 = fv;
-                __asm__("" : "+f"(fv2) : "r"(pc));
-                ofs = ((int)fv2 << 4) + 0x10;
+                __asm__("" : "+f"(fv2) : "r"(pc)); /* DEBT(ORDER): advance pc before converting the index */
+                entryIndex = (int)fv2;
             }
-            ent = (u32 *)((u8 *)mdc + ofs);
-            func_002B56D8(slot, slot, (void *)ent[1]);
+            ent = &mdc->entries[entryIndex];
+            func_002B56D8(slot, slot, ent->mtx);
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
-            func_002C9B78((void *)ent[0], m100);
+            func_002C9B78(ent->md, m100);
             break;
         }
     }

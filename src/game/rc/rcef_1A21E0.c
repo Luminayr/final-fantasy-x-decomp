@@ -1,5 +1,6 @@
 /* tu_170 0x1a21e0-0x1a43b0: low; ~rcef (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "ffx/r2.h"
 #include "ffx/w3.h"
 #include "ffx/u2.h"
@@ -13,7 +14,6 @@ Chr *func_00102A60(void);
 /* character, battle and oef2 entry points used by the effect script commands below */
 void Ch_TextureLoadImage(Chr *chr, int v);
 void func_0010D4D8(Chr *chr, int v);
-u8 *op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
 void MsEffectReady(int id, int flag);
 void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,
                float offset, float scale, float z, float accel);
@@ -98,32 +98,12 @@ void func_001A23C8(void *obj)
     func_00267028(&D_006A3924->main, &D_006A3924->sub, obj);
 }
 
-typedef struct RcefSub10 {
-    s32 w00;
-    s32 w04;
-    u8 b08;
-    u8 pad09[0xF];
-    u8 b18;
-    u8 b19;
-    u8 b1A;
-    u8 b1B;
-    u8 pad1C[4];
-    void *p20;
-    s32 *p24;
-    s32 *p28;
-    void *p2C;
-    u8 pad30[0x1C];
-    u8 b4C;
-    u8 b4D;
-    u8 pad4E[0x22];
-} RcefSub10;
-
 typedef struct RcefObj100 {
     s32 w00;
     Chr *chr;
-    void *buf;
+    OpMdcHdr *buf;
     u8 pad0C[4];
-    RcefSub10 sub;
+    OpMdDrawBlock draw;
     float m80[16];
     float mC0[16];
 } RcefObj100;
@@ -131,25 +111,25 @@ typedef struct RcefObj100 {
 void func_001A2400(void *arg0)
 {
     RcefObj100 *obj = arg0;
-    RcefSub10 *sub = &obj->sub;
+    OpMdDrawReq *sub = &obj->draw.request;
 
     obj->w00 = 0;
     obj->chr = 0;
     obj->buf = 0;
-    func_002EF0D0(sub, 0, sizeof(RcefSub10));
-    sub->w00 = 0x1C;
-    sub->w04 = D_00303550;
-    sub->b08 = 0x44;
-    sub->b1B = 0x80;
-    sub->b1A = 0x80;
-    sub->b19 = 0x80;
-    sub->b18 = 0x80;
-    sub->p20 = obj->m80;
-    sub->p24 = func_00106460();
-    sub->p28 = func_00106470();
-    sub->p2C = obj->mC0;
-    sub->b4D = 0x80;
-    sub->b4C = 0x80;
+    func_002EF0D0(&obj->draw, 0, sizeof(obj->draw));
+    sub->flags = 0x1C;
+    sub->x04 = D_00303550;
+    *(u8 *)&sub->drawId = 0x44;
+    sub->color.channel[3] = 0x80;
+    sub->color.channel[2] = 0x80;
+    sub->color.channel[1] = 0x80;
+    sub->color.channel[0] = 0x80;
+    sub->matrix = obj->m80;
+    sub->lightColors = (Vec4 *)func_00106460();
+    sub->lightPositions = (Vec4 *)func_00106470();
+    sub->localMatrix = obj->mC0;
+    sub->lightLevel = 0x80;
+    sub->baseLevel = 0x80;
     func_002DD128(obj->m80);
     func_002DD128(obj->mC0);
 }
@@ -196,7 +176,7 @@ void func_001A2608(RcefObj100 *obj) {
     func_002DCE38(m80, D_00314260, m80);
     Ch_TextureLoadImage(obj->chr, -1);
     func_0010D4D8(obj->chr, -1);
-    op1_mdc_draw(obj->buf, &obj->sub, mC0, 0, 0);
+    op1_mdc_draw(obj->buf, &obj->draw.request, mC0, 0, 0);
 }
 
 typedef struct RcefSlot30 {

@@ -582,21 +582,6 @@ void op_md_draw_map_test(int a, int b, int c)
     func_002BCB60(a, &req);
 }
 
-typedef struct OpMdcEntry {
-    u8 *md;
-    void *mtx;
-    s32 w8;
-    s32 wC;
-} OpMdcEntry;
-
-typedef struct OpMdcHdr {
-    s32 w0;
-    u16 count;
-    u16 h6;
-    s32 w8;
-    s32 wC;
-    OpMdcEntry entries[1];
-} OpMdcHdr;
 
 extern s32 D_004F4380;
 extern u8 D_004F3FD0[];

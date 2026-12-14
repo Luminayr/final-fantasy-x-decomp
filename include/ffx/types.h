@@ -3971,7 +3971,9 @@ typedef struct ScriptSub {
                 s16 half[2];
             } params;
             int wC8;                    /* copied into the draw request by func_002B0178 */
-            u8 padCC[0x14];
+            u8 padCC[4];
+            u32 wD0;                    /* copied into OpMdDrawReq.x0C */
+            u8 padD4[0xC];
             int *resource;
             s16 *offsets;
             u8 *frame;

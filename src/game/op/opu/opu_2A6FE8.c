@@ -2,6 +2,7 @@
 /* DEBT(NAME): module and names guessed: script call wrappers (see w10.h). */
 #define func_002A74A8 _hdr_func_002A74A8
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -1668,118 +1669,60 @@ void func_002A9960(void *p_arg)
     }
 }
 
-typedef union {
-    u32 w;
-    u8 b[4];
-} Enc4Rgba;
-
-typedef struct {
-    u32 w0;
-    void *p4;
-    u16 h8;
-    u16 hA;
-    u32 wC;
-    union {
-        u64 q;
-        s32 w[2];
-    } u10;
-    u32 w18;
-    u32 w1C;
-    void *p20;
-    void *p24;
-    void *p28;
-    void *p2C;
-    void *p30;
-    void *p34;
-    union {
-        u64 q;
-        struct {
-            u32 w38;
-            u32 w3C;
-        } s;
-    } u38;
-    u32 w40;
-    u32 w44;
-    u8 pad48[0x28];
-} Enc4DrawCtx;
-
-struct OpMdDrawReq;
-int _enc_op1_md_draw_ret(int a, struct OpMdDrawReq *req) __asm__("op1_md_draw");
-
-typedef struct Sub2A9A70 {
-    u8 pad00[0x3C];
-    float f3C;
-    u8 pad40[0x0C];
-    float f4C;
-    float rx;
-    float ry;
-    float rz;
-    u8 pad5C[4];
-    float dx;
-    float dy;
-    float dz;
-    u8 pad6C[0x54];
-    u16 hC0;
-    u16 hC2;
-    u32 wC4;
-    u8 padC8[8];
-    u32 wD0;
-} Sub2A9A70;
-
 void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
 {
     u8 *th = (u8 *)th_arg;
-    Sub2A9A70 *sub = (Sub2A9A70 *)sub_arg;
-    register u8 *w __asm__("$22") = (u8 *)p_arg;
-    u8 *obj300 = th + 0x300;
+    ScriptSub *sub = sub_arg;
+    register u8 *w __asm__("$22") = (u8 *)p_arg; /* DEBT(REG): retain grid work in s6 across matrix calls */
+    OpusPool *pool = &th_arg->pool;
     u8 *mC0;
     u8 *m40;
-    Enc4DrawCtx *ctx = (Enc4DrawCtx *)(th + 0x100);
+    OpMdDrawReq *ctx = (OpMdDrawReq *)th_arg->pad100;
     float *p = (float *)(w + 0x30);
-    float dx = sub->dx;
-    float dy = sub->dy;
-    float dz = sub->dz;
-    float rx = sub->rx;
-    float ry = sub->ry;
+    float dx = sub->value[1][0];
+    float dy = sub->value[1][1];
+    float dz = sub->value[1][2];
+    float rx = sub->value[0][0];
+    float ry = sub->value[0][1];
     float rz;
     s32 s1;
     s32 s7;
     s32 i;
 
     {
-        register float k_sc __asm__("$f12") = 1.0f / 2097152.0f;
-        register u16 h8 __asm__("$3");
+        register float k_sc __asm__("$f12") = 1.0f / 2097152.0f; /* DEBT(REG): scale constant starts in the float argument register */
+        register u16 h8 __asm__("$3"); /* DEBT(REG): copy draw ID through v1 */
         float sc;
         u32 p4;
-        ((Enc4Rgba *)&ctx->w18)->w = 0x80808080;
+        ctx->color.packed = 0x80808080;
         mC0 = th + 0xC0;
         m40 = th + 0x40;
-        h8 = sub->hC2;
-        *(volatile u16 *)&ctx->h8 = h8;
-        *(volatile u64 *)&ctx->u10.q = 0;
+        h8 = sub->data.draw.hC2;
+        *(volatile u16 *)&ctx->drawId = h8;
+        *(volatile u64 *)&ctx->uv.packed = 0;
         sc = sub->f3C * k_sc;
-        ctx->w0 = *(volatile u16 *)&sub->hC0;
-        rz = sub->rz;
+        ctx->flags = *(volatile u16 *)&sub->data.draw.flags;
+        rz = sub->value[0][2];
         {
-            u32 wC = sub->wD0;
-            p4 = *(u32 *)(obj300 + 0x28);
-            *(volatile u32 *)&ctx->w1C = 0;
-            ctx->wC = wC;
+            register u32 wC __asm__("$2") = sub->data.draw.wD0; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
+            p4 = pool->slots.w28;
+            *(volatile u32 *)&ctx->x1C = 0;
+            ctx->x0C.word = wC;
         }
-        ctx->u38.q = 0;
-        *(volatile u32 *)&((u32 *)ctx)[17] = 0;
+        OP_MD_CLEAR_POINTS(ctx);
+        *(volatile u32 *)&ctx->x44 = 0;
         {
-            u32 w40 = sub->wC4;
-            __asm__("" : "+r"(w40));
-            ctx->w40 = w40;
-            ((u32 *)ctx)[8] = (u32)mC0;
-            __asm__("" : "+r"(p4) : "r"(w40));
-            ((u32 *)ctx)[1] = p4;
+            u32 w40 = sub->data.draw.params.word;
+            __asm__("" : "+r"(w40)); /* DEBT(ORDER): load parameters before writing the matrix */
+            ctx->x40 = w40;
+            ctx->matrix = mC0;
+            __asm__("" : "+r"(p4) : "r"(w40)); /* DEBT(ORDER): store the pool word after the parameters */
+            ctx->x04 = p4;
         }
         op_unit_m_scale(m40, sc);
     }
     *(volatile float *)(th + 0x54) *= sub->f4C * (1.0f / 256.0f);
-    __asm__("" : "+r"(w) : "m"(*(volatile float *)(th + 0x54)));
+    __asm__("" : "+r"(w) : "m"(*(volatile float *)(th + 0x54))); /* DEBT(ORDER): finish scaling before loading grid dimensions */
 
     s1 = *(u16 *)(w + 2) << 6;
     s7 = (u32)s1 >> 1;
@@ -1794,19 +1737,19 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
             p[6] += rz;
         }
         {
-            register s32 x __asm__("$9") = (s32)p[0];
-            register s32 r __asm__("$2") = x % s1;
-            __asm__("" : "+r"(r));
+            register s32 x __asm__("$9") = (s32)p[0]; /* DEBT(REG): reuse t1 for wrapped coordinates */
+            register s32 r __asm__("$2") = x % s1; /* DEBT(REG): collect remainders in v0 */
+            __asm__("" : "+r"(r)); /* DEBT(ORDER): finish X remainder before correcting its sign */
             x = (r >= 0) ? r : r + s1;
             ((float *)th)[0] = (float)(x - s7);
             x = (s32)p[1];
             r = x % s1;
-            __asm__("" : "+r"(r));
+            __asm__("" : "+r"(r)); /* DEBT(ORDER): finish Y remainder before correcting its sign */
             x = (r >= 0) ? r : r + s1;
             ((float *)th)[1] = (float)(x - s7);
             x = (s32)p[2];
             r = x % s1;
-            __asm__("" : "+r"(r));
+            __asm__("" : "+r"(r)); /* DEBT(ORDER): finish Z remainder before correcting its sign */
             x = (r >= 0) ? r : r + s1;
             ((float *)th)[2] = (float)(x - s7);
             ((float *)th)[3] = 1.0f;
@@ -1816,15 +1759,14 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         func_002B56D8(th + 0x80, opus_local_get(th_arg, sub_arg), th + 0x80);
         func_002B56D8(mC0, th + 0x2C0, th + 0x80);
         {
-            typedef struct { u8 pad[0x28]; void *p28; u8 pad2[0x28]; void *p54; } Obj300;
             typedef struct { u8 pad[8]; void *p8; } Work8;
-            void *p54;
+            u8 *packet;
             void *mdl;
-            ((u32 *)ctx)[12] = (u32)(th + 0x80);
-            p54 = *(void *volatile *)&((Obj300 *)obj300)->p54;
+            *(u32 *)&ctx->x30 = (u32)(th + 0x80);
+            packet = *(u8 *volatile *)&pool->packetCursor;
             mdl = *(void *volatile *)&((Work8 *)w)->p8;
-            ctx->p34 = p54;
-            ((Obj300 *)obj300)->p54 = (void *)_enc_op1_md_draw_ret((int)mdl, (struct OpMdDrawReq *)ctx);
+            ctx->packet = packet;
+            pool->packetCursor = (u8 *)op1_md_draw((int)mdl, ctx);
         }
     }
 }
@@ -1833,12 +1775,10 @@ void *func_002B3888(int);
 void func_002B39C0(int);
 void _enc_func_002D07A0(int, s16, void *) __asm__("func_002D07A0");
 void func_002A9F10(void *, void *, void *, void *, void *);
-void *_enc_func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4) __asm__("func_002B0178");
 void _enc_func_002B0400(void *, void *, void *, void *, void *) __asm__("func_002B0400");
 void _enc_op_m_copy(void *, void *) __asm__("op_m_copy");
 void _enc_func_002B56D8(void *, void *, void *) __asm__("func_002B56D8");
 void _enc_func_002B2730(int) __asm__("func_002B2730");
-int _enc_op1_md_draw(int a, struct OpMdDrawReq *req) __asm__("op1_md_draw");
 
 void op_ota_encount1_draw(void *arg0)
 {
@@ -1874,7 +1814,7 @@ void op_ota_encount1_draw(void *arg0)
         void *_a1 = mem;
         void *_a2 = p0;
         void *_a3 = p4;
-        _enc_func_002B0178(_a0, _a1, _a2, _a3, -1);
+        func_002B0178(_a0, _a1, _a2, _a3, -1);
     }
     {
         u32 c44c = 0x44C;
@@ -1904,7 +1844,7 @@ void op_ota_encount1_draw(void *arg0)
     _enc_func_002B56D8(pC0, (u8 *)w + 0x60, p80);
     _enc_func_002B56D8(pC0, (u8 *)w + 0xA0, pC0);
     _enc_func_002B2730(0);
-    _enc_op1_md_draw((int)mdl, (struct OpMdDrawReq *)p100);
+    op1_md_draw((int)mdl, (OpMdDrawReq *)p100);
     func_002B39C0(0x400);
 }
 
@@ -2729,7 +2669,7 @@ void func_002AAF30(void *p_arg, s16 *pc)
     u8 mat_90[0x40];
     u8 mat_d0[0x40];
     u8 mat_110[0x40];
-    Enc4DrawCtx draw_ctx;
+    OpMdDrawBlock block;
     float vec_rot[4];
     float vec_pos[4];
     u8 *a0 = (u8 *)p_arg;
@@ -2739,30 +2679,30 @@ void func_002AAF30(void *p_arg, s16 *pc)
     u8 *no;
     int i = 0;
     float sc = 1.0f / 512.0f;
-    Enc4DrawCtx *ctx;
+    OpMdDrawReq *ctx;
     u8 *m_110;
     u8 *m_d0;
     s16 *pc_arg4;
 
-    __asm__("" : "+r"(i));
+    __asm__("" : "+r"(i)); /* DEBT(ORDER): initialize the loop index before resolving the script slot */
     no = (u8 *)opus_no_get(s1, (ScriptSub *)s2, pc[2]);
     func_002A4A38(mat_cam);
 
-    draw_ctx.w0 = 0x45C;
-    ctx = &draw_ctx;
-    ctx->p4 = *(void **)(s1 + 0x28);
-    ctx->h8 = *(u16 *)(no + 0xC2);
-    ctx->wC = 0;
-    ctx->u10.q = 0;
-    ctx->w18 = 0x80808080;
-    ctx->w1C = ((Enc4Rgba *)(no + 0xC8))->w;
+    block.request.flags = 0x45C;
+    ctx = &block.request;
+    ctx->x04 = (s32)*(void **)(s1 + 0x28);
+    ctx->drawId = *(u16 *)(no + 0xC2);
+    ctx->x0C.word = 0;
+    ctx->uv.packed = 0;
+    ctx->color.packed = 0x80808080;
+    ctx->x1C = ((OppAnimColor *)(no + 0xC8))->word;
     m_d0 = mat_d0;
     m_110 = mat_110;
-    ctx->p24 = mat_50;
-    ctx->p28 = mat_90;
-    ctx->p20 = m_110;
-    ctx->p2C = m_d0;
-    ctx->w44 = 0;
+    ctx->lightColors = (Vec4 *)mat_50;
+    ctx->lightPositions = (Vec4 *)mat_90;
+    ctx->matrix = m_110;
+    ctx->localMatrix = m_d0;
+    ctx->x44 = 0;
     pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
     _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
@@ -2785,9 +2725,9 @@ void func_002AAF30(void *p_arg, s16 *pc)
                     _enc_func_002B56D8(m_110, m_110, m_d0);
                     w8 = *(u32 *)(p + 0x8);
                     wC = *(u32 *)(p + 0xC);
-                    ctx->u38.s.w38 = w8;
-                    ctx->u38.s.w3C = wC;
-                    _enc_op1_md_draw((int)(*(void **)(p + 0x4)), (struct OpMdDrawReq *)ctx);
+                    ctx->points = (T6_LtPt *)w8;
+                    ctx->x3C = wC;
+                    op1_md_draw((int)(*(void **)(p + 0x4)), ctx);
                     n = *(u16 *)(a0 + 6);
                 }
                 i++;
@@ -2807,7 +2747,7 @@ void func_002AB178(void *p_arg, s16 *pc)
     u8 mat_90[0x40];
     u8 mat_d0[0x40];
     u8 mat_110[0x40];
-    Enc4DrawCtx draw_ctx;
+    OpMdDrawBlock block;
     float vec_rot[4];
     float vec_pos[4];
     u8 *a0 = (u8 *)p_arg;
@@ -2818,7 +2758,7 @@ void func_002AB178(void *p_arg, s16 *pc)
     void *tex;
     int i = 0;
     float sc = 1.0f / 512.0f;
-    Enc4DrawCtx *ctx;
+    OpMdDrawReq *ctx;
     u8 *m_110;
     u8 *m_d0;
     s16 *pc_arg4;
@@ -2827,34 +2767,34 @@ void func_002AB178(void *p_arg, s16 *pc)
     func_002A4A38(mat_cam);
 
     {
-        draw_ctx.w0 = 0x45C;
-        ctx = &draw_ctx;
-        ctx->p4 = *(void **)(s1 + 0x28);
-        ctx->h8 = *(u16 *)(no + 0xC2);
-        ctx->wC = 0;
-        ((s32 *)ctx)[4] = (s32)(*(float *)(no + 0x30) * 65536.0f);
-        ((s32 *)ctx)[5] = (s32)(*(float *)(no + 0x34) * 65536.0f);
-        ctx->w18 = ((Enc4Rgba *)(no + 0xC8))->w;
-        ctx->w1C = 0;
+        block.request.flags = 0x45C;
+        ctx = &block.request;
+        ctx->x04 = (s32)*(void **)(s1 + 0x28);
+        ctx->drawId = *(u16 *)(no + 0xC2);
+        *(u32 *)&ctx->x0C = 0;
+        ((s32 *)&ctx->uv)[0] = (s32)(*(float *)(no + 0x30) * 65536.0f);
+        ((s32 *)&ctx->uv)[1] = (s32)(*(float *)(no + 0x34) * 65536.0f);
+        *(u32 *)&ctx->color = ((OppAnimColor *)(no + 0xC8))->word;
+        ctx->x1C = 0;
         m_d0 = mat_d0;
         m_110 = mat_110;
-        ctx->p24 = mat_50;
-        ctx->p28 = mat_90;
-        ctx->p20 = m_110;
-        ctx->p2C = m_d0;
-        ctx->w44 = 0;
+        ctx->lightColors = (Vec4 *)mat_50;
+        ctx->lightPositions = (Vec4 *)mat_90;
+        ctx->matrix = m_110;
+        ctx->localMatrix = m_d0;
+        ctx->x44 = 0;
     }
     pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
     _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
     {
-        register u32 idx __asm__("$3") = *(u8 *)(s2 + 0x1E);
+        register u32 idx __asm__("$3") = *(u8 *)(s2 + 0x1E); /* DEBT(REG): load the resource index in v1 */
         s1 += idx * 4;
         tex = op_oef2_a_get((struct Oef2Hdr *)(*(int *)(s1 + 0x60)), 2, 1);
     }
 
     {
-        register u32 n __asm__("$3") = *(u16 *)(a0 + 6);
+        register u32 n __asm__("$3") = *(u16 *)(a0 + 6); /* DEBT(REG): reload the entry count in v1 */
         if (n != 0) {
             do {
                 if (*p != 0) {
@@ -2872,8 +2812,8 @@ void func_002AB178(void *p_arg, s16 *pc)
                     _enc_func_002B56D8(m_110, m_110, m_d0);
                     {
                         float f = *(float *)(no + 0x4C) * 16.0f;
-                        ctx->u38.s.w38 = *(u32 *)(p + 0x8);
-                        ctx->u38.s.w3C = *(u32 *)(p + 0xC);
+                        ctx->points = (T6_LtPt *)*(u32 *)(p + 0x8);
+                        ctx->x3C = *(u32 *)(p + 0xC);
                         func_002CA930(*(void **)(p + 0x4), ctx, tex, f);
                     }
                     n = *(u16 *)(a0 + 6);
@@ -3323,8 +3263,6 @@ int _mm_Ch_GetNbModel(void *chr) __asm__("Ch_GetNbModel");
 s32 _mm_func_00110C18(void *chr, int i) __asm__("func_00110C18");
 s32 _mm_func_00110C00(void *chr, int i) __asm__("func_00110C00");
 void _mm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
-struct OppsMdcDraw;
-void *_mm_opps_mdc_init_notc(struct OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4) __asm__("opps_mdc_init_notc");
 void _mm_func_002B0DC8(void *req, void *th, void *o300, void *e, void *buf) __asm__("func_002B0DC8");
 void _mm_func_002C9B78(void *md, void *req) __asm__("func_002C9B78");
 
@@ -3527,7 +3465,7 @@ void opp_mimic(u8 *th_)
         t2C0 = th + 0x2C0;
         do {
             e = *(u8 **)p;
-            _mm_opps_mdc_init_notc((struct OppsMdcDraw *)req, th, o300, e, -1);
+            opps_mdc_init_notc((OpMdDrawReq *)req, th, o300, e, -1);
             i++;
             _mm_func_002B0DC8(req, th, o300, e, buf);
             {
