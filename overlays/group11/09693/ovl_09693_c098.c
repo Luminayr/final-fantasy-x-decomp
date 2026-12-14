@@ -73,7 +73,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
     SLOT_COUNT
   };
   OvlObjC098 *obj = ctx->obj;
-  volatile u32 *messageHead;
+  u32 *messageHead;
   /* DEBT(PADDING): Reserve the quadword before the setup message. */
   u32 pad00[4];
   union
@@ -374,7 +374,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
         t3 = (u32) st.slots[FIRST_POSITION_V];
         msg.w[0] = (u32) &obj->actors[0];
         msg.w[1] = t3;
-        messageHead = (volatile u32 *) (&msg.w[0]);
+        messageHead = (u32 *) (&msg.w[0]);
         func_01B0EC10(mp);
         *((volatile float *) (&obj->positions[0].v.w)) = f20;
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
@@ -496,7 +496,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *((volatile float *) (&obj->origins[1].v.w)) = f20;
           fm12 = -12.0f;
           origin = st.slots[FIRST_ORIGIN];
-          *(volatile float *)&obj->origins[1].v.z = 0.0f;
+          *(float *)&obj->origins[1].v.z = 0.0f;
           transform = st.slots[FIRST_TRANSFORM];
           /* DEBT(ORDER): Form the transform argument before the last position store. */
           asm volatile("" : "+r"(transform));

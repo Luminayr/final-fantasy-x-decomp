@@ -360,8 +360,7 @@ retry:
             /* DEBT(REG): Hold the high half in $3 until the overlay offset is added. */
             register u32 hv1_1 __asm__("$3") = 0x01B00000;
             s32 arg1;
-            /* DEBT(REG): Keep the node address in $3 while filling the message. */
-            register CharacterTransform *p1 __asm__("$3");
+            CharacterTransform *p1;
             /* DEBT(REG): Use $5 for one during argument setup. */
             register s32 one __asm__("$5");
             struct Chr *h;

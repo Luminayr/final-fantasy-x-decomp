@@ -435,7 +435,7 @@ again:
             }
             func_001C5E90(D_01B00530, -5, 0);
             {
-                register u32 sv __asm__("$3") = st->state;
+                u32 sv = st->state;
                 st->state = sv + 1;
             }
         }

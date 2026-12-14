@@ -142,7 +142,7 @@ void func_01B1F7D8(TrailEffect *e)
         register u32 mask asm("$3");
         register u32 fp_raw asm("$4");
         register int vc asm("$5");
-        volatile OmdH *h1;
+        OmdH *h1;
         register Prim *g0 asm("$4");
         register u32 va asm("$6");
         register u32 pa asm("$3");

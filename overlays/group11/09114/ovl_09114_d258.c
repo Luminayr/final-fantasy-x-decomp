@@ -457,7 +457,7 @@ retry:
                 float cy;
                 float cx;
                 rot = &D_01B051B0;
-                *(volatile float *)&pos->v.w = 1.0f;
+                *(float *)&pos->v.w = 1.0f;
                 cz = c80->translation[2]; f45 = 45.0f; cz += f45;
                 cy = c80->translation[1] + 5.0f;
                 cx = c80->translation[0];
@@ -468,7 +468,7 @@ retry:
                 t20 = pos - 9;
                 t17 = pos - 8;
             }
-            *(P6RotNode30 *volatile *)&m60.m70.p0 = rot;
+            *(P6RotNode30**)&m60.m70.p0 = rot;
             (&m->p)->p4 = f70;
             func_01B18B00(m);
             rot->v.y = 0;
@@ -531,8 +531,8 @@ retry:
             t20->v.z += vec40[2];
             func_01B17A08(m2);
             xf = &D_01B05210[0];
-            ((volatile P6TransformCommand *)&m60.transform)->object = xf;
-            ((volatile P6TransformCommand *)&m60.transform)->scale = t17;
+            ((P6TransformCommand *)&m60.transform)->object = xf;
+            ((P6TransformCommand *)&m60.transform)->scale = t17;
             t17->v.x = 1.0f;
             t17->v.w = 0.175f;
             (&m2->transform)->parent = f70;
@@ -579,8 +579,8 @@ retry:
             {
                 ComponentTransformNode *data = &D_01B00D30;
                 P6RotNode30 *angles = p5120;
-                ((volatile P6TransformCommand *)&m60.transform)->object = xf;
-                ((volatile P6TransformCommand *)&m60.transform)->scale = scale;
+                ((P6TransformCommand *)&m60.transform)->object = xf;
+                ((P6TransformCommand *)&m60.transform)->scale = scale;
                 scale->v.z = 1.0f;
                 scale->v.w = 0.35f;
                 (&m->transform)->componentData = data;
@@ -902,12 +902,12 @@ retry:
                 scale2 = base + 11;
                 func_01B17A08(arg7a);
             }
-            *(volatile float *)&scale->v.x = f1;
+            *(float *)&scale->v.x = f1;
             /* DEBT(ORDER): Form the second scale address after storing the first X component. */
             asm("" : "+r"(scale2));
-            *(volatile float *)&scale->v.y = f1;
-            *(volatile float *)&scale->v.z = f1;
-            *(volatile float *)&scale->v.w = f06;
+            *(float *)&scale->v.y = f1;
+            *(float *)&scale->v.z = f1;
+            *(float *)&scale->v.w = f06;
             (&m60.p)->p0 = rot;
             m->p.p4 = f70;
             func_01B18B00(m);
@@ -923,7 +923,7 @@ retry:
                 u32 halfTurn = 0x8000u;
                 /* DEBT(ORDER): Materialize the Y address before reading the rotation. */
                 asm("" : "+r"(py));
-                /* DEBT(ORDER): Form the Z address before the volatile Y load. */
+                /* DEBT(ORDER): Form the Z address before the Y load. */
                 asm("" : "+r"(pz));
                 y = *(volatile s32 *)&py->v.y;
                 z = pz->v.z;
@@ -1027,7 +1027,7 @@ retry:
                 arg981 = m;
                 *(volatile float *)&pos->v.y = 0.0f;
                 *(volatile float *)&pos->v.w = f1;
-                *(void *volatile *)&m60.p.p0 = angle;
+                *(void**)&m60.p.p0 = angle;
                 m->p.p4 = f70;
                 func_01B18B00(arg981);
             }
@@ -1103,7 +1103,7 @@ retry:
                 m->joint.position = pos52;
                 m->joint.rotation = rot52;
                 (&m->joint)->scale = scl52;
-                *(ComponentTransformNode *volatile *)&m60.joint.object = (ComponentTransformNode *)&joint->transform.node;
+                *(ComponentTransformNode**)&m60.joint.object = (ComponentTransformNode *)&joint->transform.node;
                 (&m->joint)->parent = f70;
                 func_01B1B070(&m->joint);
                 /* DEBT(ORDER): Store the weapon handle before clearing its joint index. */
@@ -1181,16 +1181,14 @@ retry:
             (&command->translation)->parent = f70;
             m60.translation.source = &attachment->transform.node;
             func_01B18468(&command->translation);
-            /* DEBT(ORDER): Write Y, X and Z before publishing the next translation object. */
-            *(volatile float *)&p4cd0->translation[1] = 5.0f;
+            *(float *)&p4cd0->translation[1] = 5.0f;
             /* DEBT(ORDER): Keep the joint pointer in s2 until the first translation call. */
             asm("" : "+r"(attachment));
             attachment--;
-            /* DEBT(ORDER): Publish the decremented joint source before writing X and Z. */
-            ((volatile SceneTranslationInit *)&m60.translation)->source = &attachment->transform.node;
-            *(volatile float *)&p4cd0->translation[0] = half;
+            ((SceneTranslationInit *)&m60.translation)->source = &attachment->transform.node;
+            *(float *)&p4cd0->translation[0] = half;
             c30 = &D_01B04C30;
-            *(volatile float *)&p4cd0->translation[2] = 0.0f;
+            *(float *)&p4cd0->translation[2] = 0.0f;
             link = D_01B04570;
             (&m60.translation)->object = c30;
             {
@@ -1202,8 +1200,8 @@ retry:
             secondLink = &D_01B04570[1];
             func_01B18468(&command->translation);
             c30->translation[1] = 0.0f;
-            *(volatile float *)&c30->translation[0] = 50.0f;
-            *(volatile s32 *)&c30->translation[2] = 0;
+            *(float *)&c30->translation[0] = 50.0f;
+            *(s32 *)&c30->translation[2] = 0;
             (&command->p)->p4 = f70;
             m60.p.p8 = c30;
             m60.p.p0 = secondLink;
@@ -1609,11 +1607,11 @@ retry:
                     {
                         /* DEBT(REG): Use v0 for activation before loading the animation data address. */
                         register int flag asm("$2") = 1;
-                        *(volatile u8 *)&transform->state = flag;
+                        *(u8 *)&transform->state = flag;
                     }
-                    *(AnimationNode *volatile *)&m60.particle.object = &D_01B061D0[5 + i];
-                    *(ComponentTransformNode *volatile *)&m60.particle.transform = transform;
-                    *(AnimationPrograms *volatile *)&m60.particle.resource = D_01B1EB7C;
+                    *(AnimationNode**)&m60.particle.object = &D_01B061D0[5 + i];
+                    *(ComponentTransformNode**)&m60.particle.transform = transform;
+                    *(AnimationPrograms**)&m60.particle.resource = D_01B1EB7C;
                     command->particle.parent = owner;
                     command->particle.data = data;
                     (&command->particle)->index = 5;
@@ -1698,7 +1696,6 @@ retry:
             func_01B1C790(message);
             {
                 ResourceNodeInit *message = &m60.resource;
-                /* DEBT(REG): Keep the resource header in a2 while setting up the source. */
                 /* DEBT(ORDER): Load the header before writing the parent pointer. */
                 register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00960;
                 /* DEBT(REG): Hold resource index 4 in a1 until the index store. */

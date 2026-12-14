@@ -153,7 +153,7 @@ loop:
                 register u8 *t20 __asm__("$3") = fp + 0x20;
                 __asm__("" : "+r"(t730), "+r"(t20) : "m"(a10.p[0]));
                 p730 = t730;
-                *(volatile float *)(fp + 0x66C) = 1.0f;
+                *(float *)(fp + 0x66C) = 1.0f;
                 __asm__ volatile("");
                 p20 = t20;
             }
@@ -264,7 +264,6 @@ loop:
                 register u8 *d800 __asm__("$16");
                 a10.p[3] = s4;
                 a10.p[0] = fp + 0x8F0;
-                __asm__("" : "=r"(d800));
                 *(volatile void **)&p[2] = d800;
                 a10.p[4] = s3;
                 a10.p[5] = s5;
@@ -284,7 +283,7 @@ loop:
                 float f6c4 = *(float *)(fp + 0x6C4);
                 u8 *p770 = fp + 0x770;
                 void **p_arg;
-                *(volatile s32 *)(fp + 0x760) = 0;
+                *(s32 *)(fp + 0x760) = 0;
                 p_arg = a10.p;
                 __asm__ volatile("" : "+r"(p_arg));
                 *(volatile s32 *)(fp + 0x764) = 0;
@@ -323,9 +322,9 @@ loop:
                     __asm__ volatile("" : "+f"(f5), "+r"(p_arg), "+r"(s0));
                     f03 = 0.03f;
                     __asm__ volatile("" : "+f"(f03));
-                    *(volatile float *)(s0 + 0x30) = f5;
+                    *(float *)(s0 + 0x30) = f5;
                     a10.m8b.p00 = s0;
-                    *(volatile float *)&p[2] = f03;
+                    *(float *)&p[2] = f03;
                     *(volatile float *)(s0 + 0x6C) = f5;
                     *(volatile float *)(s0 + 0x68) = f5;
                     *(volatile float *)(s0 + 0x64) = f5;
@@ -477,9 +476,9 @@ loop:
                 s3 = fp + 0xAB0;
                 f1 = 1.0f;
                 __asm__ volatile("" : "+r"(s3), "+f"(f1));
-                *(volatile float *)&((float *)p)[4] = f12;
-                *(volatile float *)&((float *)p)[3] = f5;
-                *(volatile float *)&((float *)p)[5] = f1;
+                *(float *)&((float *)p)[4] = f12;
+                *(float *)&((float *)p)[3] = f5;
+                *(float *)&((float *)p)[5] = f1;
                 {
                     float f20 = 20.0f;
                     __asm__ volatile("" : "+f"(f20));
