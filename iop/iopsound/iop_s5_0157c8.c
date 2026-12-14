@@ -52,7 +52,7 @@ extern char D_016C28[];
 extern char D_016C58[];
 
 extern s32 func_00FE3C(s32, s32);
-extern void func_00EB80(s32);
+extern s32 func_00EB80(s32);
 extern void func_00DEE4(s32, s32);
 extern void func_00E54C(s32, s32, s32);
 extern void func_00E6D0(s32, s32, s32);

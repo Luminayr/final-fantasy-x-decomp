@@ -10,7 +10,7 @@ typedef struct {
 extern u8 *D_018FB4;
 extern u32 D_019394;
 
-extern void func_00FC2C(s32, s32, void *, u32, s32);
+extern s32 func_00FC2C(s32, s32, void *, u32, s32);
 extern void func_00FDF4(s32, void *, void *);
 
 s32 func_014CC8(s32 ch, S_Defrag *df) {

@@ -38,8 +38,6 @@ extern s8 *D_019384;
 
 extern void func_00D014(s32, void *);
 extern void func_00EFBC(s32, s32);
-extern void func_00F0D4(s32);
-extern void func_00F120(s32);
 
 void func_00DEE4(s32 a0, s32 a1) {
     if ((D_019350 & 3) != 0) {

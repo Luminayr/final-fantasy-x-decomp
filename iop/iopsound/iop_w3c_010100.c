@@ -43,8 +43,8 @@ extern u8 D_06D3F0[];
 extern u8 D_09E3F0[];
 
 extern void func_00FDF4(s32, s32, s32);
-extern void func_00FC2C(s32, s32, void *, s32, s32);
-extern void func_00FE3C(s32, s32);
+extern s32 func_00FC2C(s32, s32, void *, s32, s32);
+extern s32 func_00FE3C(s32, s32);
 extern void func_000000(void);
 extern void func_00F2A0(void);
 

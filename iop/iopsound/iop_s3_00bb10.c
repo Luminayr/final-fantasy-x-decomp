@@ -83,11 +83,11 @@ extern char D_016360[];
 
 extern s32 func_009BB0(s32);
 extern void func_009B28(s32);
-extern void func_00AAA8(s32, s32);
+extern s32 func_00AAA8(s32, s32);
 extern s32 func_00B870(s32);
 extern SepData *func_00BA1C(SepData *);
 extern void func_013F30(s32);
-extern void func_0072F4(s32);
+extern s32 func_0072F4(s32);
 extern s32 func_00B8D4(SepSlot *);
 extern void func_00B5EC(u32, s32);
 extern s32 func_00F4C8(char *);

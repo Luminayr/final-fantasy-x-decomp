@@ -36,7 +36,7 @@ extern BankSlot *D_019308;
 extern MusicCtrl *D_01936C;
 extern SepSlot *D_01938C;
 
-extern s32 func_009A9C(void);
+extern void func_009A9C(void);
 extern void func_009B28(s32);
 extern s32 func_009BB0(s32);
 

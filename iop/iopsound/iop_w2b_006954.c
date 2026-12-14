@@ -45,9 +45,8 @@ extern void (*D_017500[])(SeqCtrl *, void *, Track *);
 
 extern void func_005BFC(Track *, s32);
 extern void func_002E70(void *, Track *);
-extern void func_00F0D4(s32);
 extern s32 func_006118(Track *);
-extern s32 func_009330(void);
+extern u8 func_009330(void);
 
 s32 func_006954(SeqCtrl *ctrl, void *arg1, Track *trk, s32 step) {
     do {

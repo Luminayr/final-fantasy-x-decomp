@@ -44,7 +44,7 @@ extern char D_0164A8[];
 extern char D_0164B0[];
 extern char D_0164F4[];
 
-extern void func_00C938(s32, s32);
+extern s32 func_00C938(s32, s32);
 extern void func_00D014(s32, void *);
 extern void func_00EFBC(s32, s32);
 

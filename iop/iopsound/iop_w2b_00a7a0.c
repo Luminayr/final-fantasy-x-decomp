@@ -40,7 +40,6 @@ extern s32 func_009EDC(void);
 extern s32 func_00A038(void);
 extern s32 func_00A200(s32);
 extern void func_00A4B8(s32);
-extern void func_00F0D4(s32);
 
 s32 func_00A7A0(s32 slot_idx, WaveHdr *hdr, s32 wave_id) {
     BankSlot *slot;

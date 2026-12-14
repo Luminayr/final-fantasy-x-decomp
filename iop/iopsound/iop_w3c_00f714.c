@@ -14,7 +14,6 @@ extern u8 D_122570;
 
 extern s32 func_00F520(void);
 extern s32 func_00F66C(void);
-extern void func_00F0D4(s32);
 
 s32 func_00F714(void *file, u8 *buf, s32 offset, s32 size) {
     s32 ret = 0;

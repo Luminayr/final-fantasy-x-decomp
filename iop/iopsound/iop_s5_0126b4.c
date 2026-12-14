@@ -8,10 +8,10 @@ typedef struct {
 extern S_019300 D_019300;
 extern s32 D_122400[];
 
-extern void func_00E9A0(s32);
+extern s32 func_00E9A0(s32);
 extern s32 func_00EE2C(void);
-extern void func_00EECC(s32);
-extern void func_00EF44(s32, s32);
+extern s32 func_00EECC(s32);
+extern s32 func_00EF44(s32, s32);
 
 s32 func_0126B4(s32 *arg) {
     func_00E9A0(arg[0]);

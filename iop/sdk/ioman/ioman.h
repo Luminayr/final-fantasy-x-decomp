@@ -106,10 +106,10 @@ extern char _exp_ioman[];
 /* imports */
 extern int Kprintf(const char *, ...);                 /* sysmem 14 */
 extern int RegisterLibraryEntries(void *);             /* loadcore 6 */
-extern void SetRebootTimeLibraryHandlingMode(void *, int); /* loadcore 27 */
+extern int SetRebootTimeLibraryHandlingMode(void *, int); /* loadcore 27 */
 extern int CpuSuspendIntr(int *);                      /* intrman 17 */
 extern int CpuResumeIntr(int);                         /* intrman 18 */
-extern char look_ctype_table(char);                    /* sysclib 8 */
+extern char look_ctype_table(int);                    /* sysclib 8 */
 extern void bzero(void *, int);                        /* sysclib 17 */
 extern int strcmp(const char *, const char *);         /* sysclib 22 */
 extern char *index(const char *, int);                 /* sysclib 25 */

@@ -16,9 +16,8 @@ extern s32 D_019354;
 extern s32 *D_019384;
 extern s32 D_06D2E0[];
 
-extern void func_00C938(s32, s32);
-extern void func_00F084(s32);
-extern s32 func_00FB48(char *, s32);
+extern s32 func_00C938(s32, s32);
+extern s32 func_00FB48(char *, char);
 
 void func_00DDA0(char *name, s32 a1, s32 a2) {
     func_00C938(2, 0);

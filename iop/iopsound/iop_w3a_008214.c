@@ -120,7 +120,6 @@ extern void *func_006CC0(s32);
 extern s32 func_006118(Track *);
 extern void func_00B5EC(s32, s32);
 extern void func_00C1C8(s32, s32);
-extern void func_00F084(s32);
 
 s32 func_008214(s32 a0, ReverbArgs *a1) {
     s8 *hdr;

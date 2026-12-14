@@ -14,12 +14,8 @@ extern char D_0165F0[];
 extern char D_016604[];
 extern char D_01660C[];
 
-extern void func_00F038(s32);
-extern void func_00F120(s32);
 struct SepData;
 extern struct SepData *func_00BB90(struct SepData *);
-extern void func_00F0D4(s32);
-extern void func_00F084(s32);
 
 void func_0149F4(void) {
     while (1) {

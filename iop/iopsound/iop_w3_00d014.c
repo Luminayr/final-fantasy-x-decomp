@@ -53,14 +53,11 @@ extern s32 D_01932C;
 extern u8 D_06D2B0[];
 extern s32 D_018F88[];
 
-extern void func_00F084(s32);
-extern void func_00F038(s32);
 extern s32 func_00CBB4(StreamCtrl *, s32);
-extern void func_00F0D4(s32);
-extern void func_00E9A0(s32);
+extern s32 func_00E9A0(s32);
 extern void func_00FDF4(s32, void *, s32);
 extern s32 func_00FC2C(s32, s32, void *, s32, s32);
-extern void func_00CFB4(StreamCtrl *, u32 *);
+extern u32 func_00CFB4(StreamCtrl *, u32 *);
 extern s32 func_00D6B4(s32 ch);
 extern s32 func_00D5EC(s32 ch);
 

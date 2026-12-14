@@ -11,8 +11,8 @@ extern s32 *D_01936C;
 extern S_Fade D_122460;
 
 extern s32 func_0111F4(s32);
-extern void func_009040(s32, s32);
-extern void func_008D48(s32, s32);
+extern s32 func_009040(s32, s32);
+extern s32 func_008D48(s32, s32);
 
 s32 func_011594(s32 *arg) {
     u8 *p = D_019374;

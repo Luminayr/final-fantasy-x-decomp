@@ -1,6 +1,6 @@
 #include "iopsound.h"
 
-extern void func_00DAC4(void);
+extern s32 func_00DAC4(void);
 
 extern u8 *D_018754;
 extern u8 *D_0192F0;

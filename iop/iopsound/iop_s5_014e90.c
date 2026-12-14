@@ -56,9 +56,7 @@ extern S_WaveInfo *D_019308;
 extern s32 D_01939C;
 extern S_SpuBlock *D_019334;
 
-extern void func_00F038(s32);
-extern void func_00F084(s32);
-extern void func_00FC2C(s32, s32, void *, u32, s32);
+extern s32 func_00FC2C(s32, s32, void *, u32, s32);
 extern void func_00FDF4(s32, void *, void *);
 extern s32 func_014CC8(s32, S_Defrag *);
 

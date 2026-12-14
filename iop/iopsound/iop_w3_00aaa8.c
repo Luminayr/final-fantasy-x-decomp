@@ -42,12 +42,11 @@ extern char D_0162A8[];
 extern char D_0162D4[];
 extern char D_0162F0[];
 
-extern void func_009C14(WaveSlot *);
+extern s32 func_009C14(WaveSlot *);
 extern s32 func_009BB0(s32);
 extern void func_009B74(WaveSlot *);
 extern s32 func_00F4C8(char *);
 extern s32 func_00F714(void *, void *, s32, s32);
-extern void func_00F0D4(s32);
 extern void func_00EFBC(s32, s32);
 extern s32 func_00A7A0(s32, void *, s32);
 extern void func_00FDF4(s32, void *, s32);

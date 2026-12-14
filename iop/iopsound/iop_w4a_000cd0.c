@@ -57,7 +57,7 @@ extern void func_0025E8(void);
 extern void func_002BEC(void);
 struct Track;
 extern s32 func_006954(S000CD0_A *, void *, struct Track *, s32);
-extern void func_00DAC4(void);
+extern s32 func_00DAC4(void);
 extern void func_00E394(s32, s32);
 extern void func_00EFEC(void);
 extern void func_013D8C(void);

@@ -1,6 +1,5 @@
 #include "iopsound.h"
 
-extern void func_00F0D4(s32);
 
 s32 func_00F520(void) {
     s32 timeout = 1000;

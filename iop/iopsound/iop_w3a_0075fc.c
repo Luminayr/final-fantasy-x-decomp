@@ -105,10 +105,9 @@ extern char D_0160C4[];
 
 extern s16 *func_006CC0(u32);
 extern void func_00B5EC(s32, s32);
-extern void func_00F0D4(s32);
 extern Track *func_0071C8(s32, u32, u32);
 extern s32 func_006118(Track *);
-extern void func_00747C(s32);
+extern s32 func_00747C(s32);
 
 s32 func_0075FC(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     s16 *wave;

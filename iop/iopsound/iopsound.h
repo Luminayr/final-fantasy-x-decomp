@@ -12,6 +12,12 @@ typedef unsigned int u32;
 #define NULL ((void *)0)
 #endif
 
+/* Status bit operations return the updated mask. */
+s32 func_00F038(s32 bit);
+s32 func_00F084(s32 bit);
+s32 func_00F0D4(s32 bit);
+s32 func_00F120(s32 bit);
+
 /* Memory and DMA services shared by the sound driver. */
 s32 func_009360(const void *source, void *target, s32 size);
 s32 func_0093C8(void *dst, s32 size, s32 val);

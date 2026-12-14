@@ -37,7 +37,6 @@ extern s32 func_00C054(s32);
 extern void func_00BFE8(MusicSlot *);
 extern s32 func_00F4C8(char *);
 extern s32 func_00F714(void *, void *, s32, s32);
-extern void func_00F0D4(s32);
 
 BgmHdr *func_00C564(s32 id) {
     s32 idx;

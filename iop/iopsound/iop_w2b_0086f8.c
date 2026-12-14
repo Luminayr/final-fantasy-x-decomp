@@ -14,7 +14,7 @@ extern DmaState D_06D270;
 extern u8 D_017700[];
 
 extern void func_00FDF4(s32, s32, void *);
-extern void func_00FC2C(s32, s32, void *, s32, s32);
+extern s32 func_00FC2C(s32, s32, void *, s32, s32);
 
 s32 func_0086F8(s32 ch) {
     s32 size;

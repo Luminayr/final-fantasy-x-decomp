@@ -11,7 +11,6 @@ extern volatile s32 D_018718;
 extern s32 D_06D2E0[];
 
 extern s32 func_00F714(void *, u8 *, s32, s32);
-extern void func_00F038(s32);
 
 void func_014BA4(void) {
     s32 ret;

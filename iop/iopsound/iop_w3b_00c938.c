@@ -50,7 +50,6 @@ extern DmaState D_06D2B0;
 
 extern void func_00FDF4(s32, s32, s32);
 extern void func_00EFBC(s32, s32);
-extern void func_00F084(s32);
 
 s32 func_00C938(s32 mask, s32 no_notify) {
     StreamCh *s;

@@ -50,9 +50,7 @@ extern char D_0160C4[];
 extern char D_0160CC[];
 extern char D_0160F4[];
 
-extern void func_00F120(s32);
-extern void func_00F0D4(s32);
-extern void func_0075FC(u8 *, s32, s32, s32, s32);
+extern s32 func_0075FC(u8 *, s32, s32, s32, s32);
 
 s32 func_0079A0(s32 a0, s32 a1, s32 a2, s32 a3) {
     SeHeader *hdr;

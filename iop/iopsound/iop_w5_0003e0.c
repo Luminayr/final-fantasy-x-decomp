@@ -72,9 +72,9 @@ extern Voice *D_0192F0;
 extern StreamCh *D_018754;
 extern s32 D_06D2A8;
 
-extern void func_008AC4(s32);
+extern s32 func_008AC4(s32);
 extern s32 func_0013E4(s32, s32, u32, s32);
-extern void func_00C7A4(s32);
+extern s32 func_00C7A4(s32);
 extern void func_00E0A4(StreamCh *);
 extern void func_00EE60(void);
 

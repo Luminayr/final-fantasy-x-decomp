@@ -1,11 +1,9 @@
 #include "iopsound.h"
 
-extern void func_008AC4(s32);
-extern void func_008D48(s32, s32);
+extern s32 func_008AC4(s32);
+extern s32 func_008D48(s32, s32);
 extern s32 func_009BB0(s32);
 extern s32 func_00C054(s32);
-extern void func_00F0D4(s32);
-extern void func_00F120(s32);
 
 extern char D_0165B0[];
 extern char D_0165F0[];

@@ -25,7 +25,7 @@ extern SeqCtrl *D_01936C;
 
 extern void func_00C1C8(s32, s32);
 extern void *func_006CC0(s32);
-extern void func_008AC4(s32);
+extern s32 func_008AC4(s32);
 extern void func_008824(s8 *, s32, s32, s32);
 
 s32 func_008D48(s32 seq_id, s32 arg1) {

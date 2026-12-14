@@ -46,10 +46,10 @@ extern u8 *D_019384;
 extern S00D818_Req D_06D2E0;
 
 extern s32 func_00C938(s32 mask, s32 no_notify);
-extern void func_00CFB4(S00D818_Stream *, u32 *);
+extern u32 func_00CFB4(S00D818_Stream *, u32 *);
 extern s32 func_00D760(s32 ch);
-extern void func_00DAC4(void);
-extern void func_00FC2C(s32, s32, void *, u32, u32);
+extern s32 func_00DAC4(void);
+extern s32 func_00FC2C(s32, s32, void *, u32, u32);
 extern void func_00FDF4(s32, void *, void *);
 
 u32 func_00D818(s32 ch, u32 *a1) {

@@ -94,7 +94,7 @@ extern int SetEventFlag(int, u32);                                 /* thevent 6 
 extern int iSetEventFlag(int, u32);                                /* thevent 7 */
 extern int ClearEventFlag(int, u32);                               /* thevent 8 */
 extern int WaitEventFlag(int, u32, int, u32 *);                    /* thevent 10 */
-extern int look_ctype_table(int);                                  /* sysclib 8 */
+extern char look_ctype_table(int);                                  /* sysclib 8 */
 extern int strncmp(const char *, const char *, int);               /* sysclib 29 */
 extern long strtol(const char *s, char **endp, int base);                     /* sysclib 36 */
 

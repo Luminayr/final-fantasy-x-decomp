@@ -35,12 +35,9 @@ extern s32 D_01877C;
 extern volatile s32 D_019350;
 extern S008824_State D_06D270;
 
-extern void func_008214(s32, void *);
+extern s32 func_008214(s32, void *);
 extern s32 func_0086F8(s32 ch);
-extern void func_00F038(s32);
-extern void func_00F0D4(s32);
-extern void func_00F120(s32);
-extern void func_00FC2C(s32, s32, void *, s32, s32);
+extern s32 func_00FC2C(s32, s32, void *, s32, s32);
 extern void func_00FDF4(s32, void *, void *);
 
 void func_008824(s8 *a0, s32 a1, s32 a2, s32 a3) {

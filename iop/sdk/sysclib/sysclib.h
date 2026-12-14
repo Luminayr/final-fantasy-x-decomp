@@ -26,7 +26,7 @@ typedef void (*print_callback_t)(void *context, int c);
 
 /* The table lookup itself is defined with an int argument (it does not narrow it); see ctype.c. */
 #ifndef SYSCLIB_CTYPE_C
-char look_ctype_table(char c);
+char look_ctype_table(int c);
 #endif
 void *get_ctype_table(void);
 char toupper(char c);

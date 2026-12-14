@@ -111,7 +111,7 @@ extern char D_016B0C[];
 extern char D_016B5C[];
 
 extern void func_00FDF4(s32, void *, s32);
-extern void func_00FC2C(s32, s32, void *, s32, s32);
+extern s32 func_00FC2C(s32, s32, void *, s32, s32);
 extern s32 func_00FE3C(s32, s32);
 extern s32 func_00EFB0(void);
 extern void func_015AA0(void);

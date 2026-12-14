@@ -64,37 +64,37 @@ extern volatile s32 D_06D264;
 extern volatile s32 D_06D268;
 extern s32 D_0193A8;
 
-extern void func_008E60(s32, s32);
-extern void func_008F64(s32, s32, s32);
-extern void func_009040(s32, s32);
+extern s32 func_008E60(s32, s32);
+extern s32 func_008F64(s32, s32, s32);
+extern s32 func_009040(s32, s32);
 extern void func_009120(s32);
 extern void func_009148(s32, s32);
 extern void func_0091E4(s32);
 extern void func_009298(s32, s32);
-extern void func_00BC2C(s32, s32);
-extern s32 func_00BEC4(s32);
+extern s32 func_00BC2C(s32, s32);
+extern void func_00BEC4(s32);
 extern void func_013F30(s32);
 extern s32 func_007A84(s32, s32, s32, s32);
 extern s32 func_0079A0(s32, s32, s32, s32);
-extern void func_0072F4(s32);
-extern void func_007B8C(s32, s32);
-extern void func_007C30(s32, s32, s32);
-extern void func_007D38(s32, s32);
-extern void func_007E44(s32, s32);
-extern void func_007EEC(s32, s32, s32);
-extern void func_007FF8(s32, s32);
-extern void func_00810C(s32, s32, s32);
-extern void func_00C938(s32, s32);
+extern s32 func_0072F4(s32);
+extern s32 func_007B8C(s32, s32);
+extern s32 func_007C30(s32, s32, s32);
+extern s32 func_007D38(s32, s32);
+extern s32 func_007E44(s32, s32);
+extern s32 func_007EEC(s32, s32, s32);
+extern s32 func_007FF8(s32, s32);
+extern s32 func_00810C(s32, s32, s32);
+extern s32 func_00C938(s32, s32);
 extern s32 func_00C908(void);
 extern void func_00DDA0(void *, s32, s32);
 extern void func_00E260(s32);
 extern void func_00E2A8(s32, s32);
 extern void func_00E308(s32);
 extern void func_00E344(s32, s32);
-extern void func_00E9A0(s32);
+extern s32 func_00E9A0(s32);
 extern s32 func_00EE2C(void);
-extern void func_00EECC(s32);
-extern void func_00EF44(s32, s32);
+extern s32 func_00EECC(s32);
+extern s32 func_00EF44(s32, s32);
 extern void func_00FDF4(s32, void *, s32);
 extern s32 func_00C920(void);
 extern s32 func_00B818(s32);
@@ -217,8 +217,8 @@ s32 func_011E14(s32 *arg) {
     return arg[0];
 }
 
-s32 func_011E48(s32 *arg) {
-    return func_00BEC4(arg[0]);
+void func_011E48(s32 *arg) {
+    func_00BEC4(arg[0]);
 }
 
 s32 func_011E6C(s32 *arg) {

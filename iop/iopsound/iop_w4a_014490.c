@@ -17,10 +17,7 @@ extern u32 D_06CE70[];
 extern u32 *D_06CEF0;
 
 extern s32 func_00AAA8(s32, u32);
-extern void func_00E9A0(s32);
-extern void func_00F038(s32);
-extern void func_00F084(s32);
-extern void func_00F0D4(s32);
+extern s32 func_00E9A0(s32);
 
 void func_014490(void) {
     u32 status;

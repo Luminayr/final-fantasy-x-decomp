@@ -2,8 +2,6 @@
 
 extern volatile s32 D_06D230[2];
 
-extern void func_00F0D4(s32);
-extern void func_00F120(s32);
 
 s32 func_00FC2C(s32 ch, s32 mode, void *iop_addr, u32 spu_addr, u32 size) {
     s32 ret;

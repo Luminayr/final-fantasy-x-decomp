@@ -21,10 +21,8 @@ extern char D_016200[];
 extern char D_016184[];
 
 extern BgmSlot *func_00C170(void);
-extern void func_00C100(void);
+extern s32 func_00C100(void);
 extern void func_00BF5C(void);
-extern void func_00F0D4(s32);
-extern void func_00F120(s32);
 extern s32 func_00C054(s32);
 extern void func_00BFE8(BgmSlot *);
 

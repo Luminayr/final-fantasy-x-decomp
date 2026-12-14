@@ -22,8 +22,6 @@ extern S_122460 D_122460;
 extern s32 D_019378;
 extern s32 D_019310;
 
-extern void func_00F038(s32);
-extern void func_00F084(s32);
 
 void func_014788(void) {
     while (1) {

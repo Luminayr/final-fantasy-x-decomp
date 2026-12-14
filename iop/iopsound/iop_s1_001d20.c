@@ -116,7 +116,7 @@ extern s32 D_122440;
 
 extern s32 func_002CC0(s32 *, s32, s32 *);
 extern u32 func_0013E4(s32, s32, s32, s32);
-extern s32 func_009330(void);
+extern u8 func_009330(void);
 
 void func_001D20(Track *trk, Voice *v, u32 *nv, u32 *kon) {
     s32 tmp;

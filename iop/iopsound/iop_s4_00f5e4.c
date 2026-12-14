@@ -1,6 +1,5 @@
 #include "iopsound.h"
 
-extern void func_00F0D4(s32);
 
 extern s32 D_019380;
 

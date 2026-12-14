@@ -31,7 +31,6 @@ extern s32 D_05A050;
 
 extern s32 func_009BB0(s32);
 extern void func_009B74(WaveSlot *);
-extern void func_00F0D4(s32);
 extern void func_00EFBC(s32, s32);
 extern s32 func_00A7A0(s32, WaveHdr *, s32);
 extern s32 func_00B160(s32 ch);

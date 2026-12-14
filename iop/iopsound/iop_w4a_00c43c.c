@@ -18,8 +18,6 @@ extern s32 D_019358[];
 
 extern void func_00BFE8(S00C43C_Entry *);
 extern s32 func_00C054(s32);
-extern void func_00F0D4(s32);
-extern void func_00F120(s32);
 
 BgmHdr *func_00C43C(BgmHdr *hdr) {
     s32 res;

@@ -25,10 +25,8 @@ extern char D_016458[];
 extern char D_016460[];
 
 extern void func_00FDF4(s32, void *, s32);
-extern void func_00E930(void);
-extern void func_00F0D4(s32);
+extern s32 func_00E930(void);
 extern void func_00E858(void);
-extern void func_00F038(s32);
 
 s32 func_00EB80(s32 mode) {
     s32 buf;
