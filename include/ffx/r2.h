@@ -47,7 +47,6 @@ void func_00190408(int a, float *v, int n, int b);
 
 
 /* ---- batch 7 ---- */
-typedef struct R2Tbl50 { u8 pad0[0x20]; struct { u8 b[0x50]; } ent[1]; } R2Tbl50;
 typedef struct R2Obj1A14D0 { int f0, f4, f8; void *fC; u8 pad10[0x60]; float f70, f74, f78; u8 pad7C[0x14]; void *f90, *f94, *f98; } R2Obj1A14D0;
 typedef struct R2Hdr0 { int w0; int w4; int w8; int wC; u8 pad10[8]; int w18; int w1C; } R2Hdr0;
 typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;

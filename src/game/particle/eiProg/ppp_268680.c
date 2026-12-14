@@ -97,7 +97,7 @@ extern s32 D_003708DC;
 extern s32 D_003708E8;
 extern s32 D_003708EC;
 extern s32 D_006EA400;
-extern u8 D_0036F210[];
+extern T6_PrOps D_0036F210[];
 extern u8 D_006A3BD0[];
 extern char D_00574000[];
 extern char D_00574008[];
@@ -110,7 +110,7 @@ void pppSetFpPdt(Ent50Tbl *pdt)
 
     D_003708B8 = 1;
     D_006E7BFC = pdt;
-    _pppInitData(pdt, D_0036F210);
+    _pppInitData(&pdt->header, D_0036F210);
     pppInitEnv(&D_006E7BD0, &D_006E7BFC->header, D_006A3BD0, 0x40000);
 
     if (D_003708EC == 0) {

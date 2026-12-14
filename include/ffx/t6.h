@@ -138,7 +138,7 @@ typedef struct T6_LtRes {
     s32 tex0Lo;
     s32 tex0Hi;
     T6_LtPt *pts;
-    u8 pad18[4];
+    void *data18;
     OmdH *shape;
 } T6_LtRes;
 typedef struct T6_LtGrp { s16 res; s16 n; u16 *idx; } T6_LtGrp;
@@ -637,8 +637,7 @@ typedef struct T6TransformRecord {
     int flag5C;
     float scale[4];
 } T6TransformRecord;
-extern int *D_00327980; /* DEBT(TYPE): table of word-sized resource handles. */
-void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3);
+extern PppPdt **D_00327980;
 
 /* DEBT(NAME): language-bearing resource configurations used by pc_fat_index_filename_set. */
 typedef struct T6LanguageConfig {

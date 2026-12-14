@@ -178,7 +178,7 @@ void func_00298D80(void);
 void op_et_battle_init(int h);
 
 /* DEBT(NAME): heap manager used by the 0x2B1448 wrappers; owner block holding its setup at +0xD0 */
-extern u8 D_0036F210[];
+extern T6_PrOps D_0036F210[];
 typedef struct V6HeapOwner {
     u8 pad0[0xBC];
     Slot80 *slot;

@@ -5,9 +5,7 @@
 #include "ffx/w8.h"
 #include "ffx/q6.h"
 #include "ffx/s6.h"
-#define _pppStartPart _hdr__pppStartPart
 #include "ffx/t6.h"
-#undef _pppStartPart
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
@@ -268,17 +266,6 @@ void pppSetMatrix(void *arg)
     matrix->z = outer;
 }
 
-/* PDT fixups replace indices and byte offsets in place. The final node
- * is a sentinel and never enters the live definition chain. */
-typedef struct PppPdt {
-    s32 duration;
-    u8 flags;
-    u8 pad5[3];
-    u32 callbackOffset;
-    u32 classOffset;
-    T6_PrDef first;
-} PppPdt;
-
 typedef union PdtCallback {
     s32 count;
     u32 index;
@@ -291,8 +278,9 @@ typedef union PdtClass {
     T6_PrDef *def;
 } PdtClass;
 
-void _pppStartPart(T6_ColMgr *mng, s32 a1, u32 *pdt, s32 a3)
+void _pppStartPart(T6_ColMgr *mng, s32 a1, PppPdt *part, s32 a3)
 {
+    u32 *pdt = (u32 *)part;
     register u8 *base __asm__("$4"); /* DEBT(REG): retain PDT base in a0 while advancing the header cursor */
     u32 *callbackWords;
     u32 *classWords;
@@ -378,12 +366,12 @@ void _pppInitPdt(PppPdt *pdt, T6_PrOps *ops)
 
     for (;;) {
         T6_PrDef *next;
-        node->next = (T6_PrDef *)(base + (u32)node->next);
+        node->next = (T6_PrDef *)((u32)node->next + base);
         for (i = 0; i < node->n; i++) {
             T6_PrEnt *item = &node->ent[i];
-            item->initialEvent = (PropertyEvent *)(base + (u32)item->initialEvent);
+            item->initialEvent = (PropertyEvent *)((u32)item->initialEvent + base);
             item->ops = &ops[(u32)item->ops];
-            item->slot = (s32 *)(base + (u32)item->slot);
+            item->slot = (s32 *)((u32)item->slot + base);
         }
         next = node->next;
         if (next->next == 0) {
@@ -401,71 +389,48 @@ void _pppInitPdt(PppPdt *pdt, T6_PrOps *ops)
     }
 }
 
-typedef struct PppDataSub1 {
-    u8 pad0[0x14];
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-} PppDataSub1;
-
-typedef struct PppDataSub3 {
-    s32 w0;
-    s32 w4;
-} PppDataSub3;
-
-typedef struct PppDataHdr {
-    u8 pad0[6];
-    u16 n0;
-    u16 n1;
-    u16 n2;
-    u16 n3;
-    u8 padE[2];
-    s32 *p0;
-    PppDataSub1 *p1;
-    s32 *p2;
-    PppDataSub3 *p3;
-} PppDataHdr;
-
-void _pppInitData(void *arg0, void *arg1)
+/* The four tables and their entries store byte offsets from the same
+ * file header. Resolve them once before starting any particle instance. */
+void _pppInitData(HeapCfg *file, T6_PrOps *ops)
 {
-    PppDataHdr *a = (PppDataHdr *)arg0;
-    s32 base = (s32)arg0;
-    s32 *p0;
-    PppDataSub1 *p1;
-    s32 *p2;
-    PppDataSub3 *p3;
+    HeapCfg *cfg = file;
+    u32 base = (u32)file;
+    PppPdt **part;
+    T6_LtRes *resource;
+    ShapeAnimation **animation;
+    T6_LtGrp *group;
     int i, j, k, l;
 
-    a->p0 = (s32 *)((s32)a->p0 + base);
-    a->p1 = (PppDataSub1 *)((s32)a->p1 + base);
-    a->p2 = (s32 *)((s32)a->p2 + base);
-    a->p3 = (PppDataSub3 *)((s32)a->p3 + base);
-    p0 = a->p0;
-    i = a->n0;
+    cfg->parts = (PppPdt **)((u32)cfg->parts + base);
+    cfg->res = (T6_LtRes *)((u32)cfg->res + base);
+    cfg->tbl = (ShapeAnimation **)((u32)cfg->tbl + base);
+    cfg->grp = (T6_LtGrp *)((u32)cfg->grp + base);
+    part = cfg->parts;
+    i = cfg->partCount;
     while (i-- != 0) {
-        *p0 += base;
-        _pppInitPdt((void *)*p0, arg1);
-        p0++;
+        *part = (PppPdt *)((u32)*part + base);
+        _pppInitPdt(*part, ops);
+        part++;
     }
-    p1 = a->p1;
-    j = a->n1;
+    resource = cfg->res;
+    j = cfg->resourceCount;
     while (j-- != 0) {
-        p1->w14 += base;
-        p1->w18 += base;
-        p1->w1C += base;
-        p1++;
+        resource->pts = (T6_LtPt *)((u32)resource->pts + base);
+        resource->data18 = (void *)((u32)resource->data18 + base);
+        resource->shape = (OmdH *)((u32)resource->shape + base);
+        resource++;
     }
-    p2 = a->p2;
-    k = a->n2;
+    animation = cfg->tbl;
+    k = cfg->animationCount;
     while (k-- != 0) {
-        *p2 += base;
-        p2++;
+        *animation = (ShapeAnimation *)((u32)*animation + base);
+        animation++;
     }
-    p3 = a->p3;
-    l = a->n3;
+    group = cfg->grp;
+    l = cfg->groupCount;
     while (l-- != 0) {
-        p3->w4 += base;
-        p3++;
+        group->idx = (u16 *)((u32)group->idx + base);
+        group++;
     }
 }
 

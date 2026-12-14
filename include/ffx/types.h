@@ -3370,14 +3370,29 @@ typedef struct Ent50 {
     u8 pad4C[4];
 } Ent50;
 
+/* PDT fixups replace indices and byte offsets in place. The final node
+ * is a sentinel and never enters the live definition chain. */
+typedef struct PppPdt {
+    s32 duration;
+    u8 flags;
+    u8 pad5[3];
+    u32 callbackOffset;
+    u32 classOffset;
+    T6_PrDef first;
+} PppPdt;
+
 typedef struct HeapCfg {
     u8 b0;
     u8 heapPages;
     u8 bufTier;
     u8 pad3;
     u16 count;
-    u8 pad6[0xA];
-    u32 **parts;
+    u16 partCount;
+    u16 resourceCount;
+    u16 animationCount;
+    u16 groupCount;
+    u8 padE[2];
+    PppPdt **parts;
     struct T6_LtRes *res;
     ShapeAnimation **tbl;
     struct T6_LtGrp *grp;

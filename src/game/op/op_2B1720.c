@@ -145,7 +145,6 @@ void func_002B1A48(V6HeapOwner *o)
 
 extern char D_00575AF0[];
 struct PppMngFull;
-void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 
 typedef struct OpPartOwner {
     u8 pad0[0x1A];

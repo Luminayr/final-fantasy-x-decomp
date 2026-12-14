@@ -164,7 +164,7 @@ extern void (*D_00327070[])(u8 *p, int a, int *out);
 extern CfgBlock D_00327160;
 extern CfgBlock D_00327190;
 extern s8 D_003271BC;
-extern int D_003271C0;
+extern T6_PrOps D_003271C0;
 extern int D_00327910;
 extern int D_00327928;
 extern HeapCfg D_00327970;

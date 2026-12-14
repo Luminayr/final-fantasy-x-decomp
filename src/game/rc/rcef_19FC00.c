@@ -28,7 +28,7 @@ typedef struct RcefMainCtx {
     u8 *p0C;
     HeapMgr *w10;
     s32 w14;
-    void **w18;
+    Ent50Tbl **w18;
     W3Sched sched;
     s32 w198;
     s32 w19C;
@@ -52,7 +52,7 @@ typedef struct RcefMainCtx {
     s32 w238;
 } RcefMainCtx;
 
-void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t2, int *t3, HeapMgr *env)
+void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t2, T6_PrOps **t3, HeapMgr *env)
 {
     int i;
 
@@ -64,7 +64,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
     o->p0C = t1;
     o->w10 = env;
     o->w14 = t2;
-    o->w18 = (void **)pppMemAlloc(&env->main, &env->sub, t2 * 4);
+    o->w18 = pppMemAlloc(&env->main, &env->sub, t2 * sizeof(*o->w18));
     func_001A1ED8(&o->sched);
     if (rcefIsBattle() != 0) {
         s8 *list;
@@ -78,15 +78,15 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
     o->w238 = 0;
     o->b1F8 = 0x44;
     for (i = 0; i < t2; i++) {
-        u32 *d;
+        Ent50Tbl *d;
 
         op_oef2_set2(o->w08);
         d = op_oef2_a_get((struct Oef2Hdr *)o->w08, 8, i);
         o->w18[i] = d;
-        o->w10->res = (struct T6_LtRes *)d[5]; /* DEBT(CAST): untyped header fields */
-        o->w10->tbl = (ShapeAnimation **)d[6];
-        o->w10->grp = (struct T6_LtGrp *)d[7];
-        _pppInitData(d, t3[i]);
+        o->w10->res = d->header.res;
+        o->w10->tbl = d->header.tbl;
+        o->w10->grp = d->header.grp;
+        _pppInitData(&d->header, t3[i]);
     }
     if (FFXIsDebug() != 0 && FFXIsPC() != 0) {
         *(RcefMainCtx **)0x01B0003C = o;
@@ -170,7 +170,7 @@ void *func_0019FF90(S2Obj1C *o, int fn) {
 }
 
 /* DEBT(CAST): the effects at b280 and b3C0 still use local layouts. */
-void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, void *a, void *b, void *c);
+void func_001A14D0(R2Obj1A14D0 *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c);
 void func_001A1780(RcefAnimation *r, void *mdl, void *mtx, void *col);
 struct RcefDrawObj;
 void func_001A1A08(struct RcefDrawObj *o, int *mdl, float *mtx, float *col);
@@ -1026,24 +1026,16 @@ void rcefParInit(R2Obj1A14 *o) {
 void func_001A14C8(void *b) {
 }
 
-void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, void *a, void *b, void *c) {
+void func_001A14D0(R2Obj1A14D0 *o, Ent50Tbl *tbl, int n, void *a, void *b, void *c) {
     o->f0 = 1;
     o->f4 = (int)tbl;
     o->f8 = n;
     o->f70 = o->f74 = o->f78 = 1.0f;
-    o->fC = tbl->ent[n].b;
+    o->fC = &tbl->ents[n];
     o->f90 = a;
     o->f94 = b;
     o->f98 = c;
 }
-
-typedef struct RcefParTbl {
-    u8 pad00[0x10];
-    s32 *ids;
-    struct T6_LtRes *res;
-    ShapeAnimation **tbl;
-    struct T6_LtGrp *grp;
-} RcefParTbl; /* DEBT(NAME) */
 
 typedef struct RcefPart {
     u8 pad00[0x60];
@@ -1055,7 +1047,7 @@ typedef struct RcefPart {
 
 typedef struct RcefPar {
     u32 flags;
-    RcefParTbl *tbl;
+    HeapCfg *tbl;
     s32 idx;
     void *fC;
     RcefPart part;
@@ -1072,7 +1064,6 @@ extern float D_006A39B0_m[16] __asm__("D_006A39B0");
 extern float D_006A3AB0_m[16] __asm__("D_006A3AB0");
 extern float D_006A3BB0_v[4] __asm__("D_006A3BB0");
 struct PppMngFull;
-void _pppStartPart_(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3) __asm__("_pppStartPart");
 void pppSetMatrix_(void *) __asm__("pppSetMatrix");
 int _pppRunPart_(void *, int) __asm__("_pppRunPart");
 void _pppAllFreePObject_(void *) __asm__("_pppAllFreePObject");
@@ -1082,7 +1073,7 @@ void rcefParProc(void *b)
 {
     RcefPar *o = b;
     HeapMgr *h;
-    RcefParTbl *t;
+    HeapCfg *t;
     float *s;
     float *c;
     int i;
@@ -1103,7 +1094,7 @@ void rcefParProc(void *b)
         h->grp = grp;
         if (!(o->flags & 2)) {
             D_006A3924 = h;
-            _pppStartPart_((struct PppMngFull *)pp, 0x1000, (u32 *)t->ids[o->idx], 1);
+            _pppStartPart((struct PppMngFull *)pp, 0x1000, t->parts[o->idx], 1);
             o->flags |= 2;
         }
         pppSetMatrix_(pp);

@@ -38,7 +38,7 @@ void func_002560D0(T6TransformRecord *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = D_006A3690;
-    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_00327980[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, D_00327980[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position[0] = x;
