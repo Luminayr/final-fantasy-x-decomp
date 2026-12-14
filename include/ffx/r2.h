@@ -66,8 +66,6 @@ extern char D_0056D3A0[];
 void func_00192708(u64 *pkt);
 typedef union R2Qw { struct { u64 lo, hi; } d; u_long128 q; u32 w[4]; struct { u16 qwc; u16 id; u32 addr; u64 pad; } tag; } R2Qw; /* one quadword of a DMA packet */
 typedef struct R2Pkt { R2Qw *base; R2Qw *cur; } R2Pkt; /* DMA packet being built: base is the tag quadword */
-typedef struct R2Sub195 { int w0; int w4; int w8; int wC; s16 h10; s16 h12; s16 h14; } R2Sub195;
-typedef struct R2Obj195b { u8 pad0[0x14]; R2Sub195 *f14; } R2Obj195b;
 typedef struct R2Vt { u32 id; void *fn4; void *fn8; int wC; } R2Vt;
 
 

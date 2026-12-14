@@ -1,8 +1,4 @@
 /* tu_152 0x195378-0x197cd8: medium; rcbgGuide (config/tu_map.tsv) */
-#define func_00195750 _hdr_func_00195750
-#define func_00195378 _hdr_func_00195378
-#define rcbgGuideSetModelSub _hdr_rcbgGuideSetModelSub
-#define func_001956B0 _hdr_func_001956B0
 #include "ffx/model_draw.h"
 #include "common.h"
 #include "ffx/r2.h"
@@ -12,35 +8,30 @@
 #include "ffx/v2.h"
 #include "ffx/g2.h"
 #include "vu0.h"
-#undef func_001956B0
-#undef rcbgGuideSetModelSub
-#undef func_00195750
-#undef func_00195378
 
-void func_001950B0(void *, void *);
-void func_00195378(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 sp0[3];
-    s32 sp10[4];
+void func_00195378(S2Vt *model, int type, int count, int vertices, int normals) {
+    RcModelPartDesc part;
+    RcModelDesc desc;
 
-    sp0[0] = arg1;
-    sp10[2] = arg3;
-    sp10[0] = 1;
-    sp10[3] = arg4;
-    sp0[1] = arg2;
-    sp10[1] = (s32)sp0;
-    sp0[2] = 0;
-    func_001950B0(arg0, sp10);
+    part.type = type;
+    desc.num_vtx = vertices;
+    desc.num_parts = 1;
+    desc.num_nrm = normals;
+    part.count = count;
+    desc.parts = &part;
+    part.flags = 0;
+    func_001950B0(model, &desc);
 }
 
-void func_001953B8(u8 *o, s32 n, float size)
+void func_001953B8(S2Vt *o, s32 n, float size)
 {
     float fv[4];
     s32 iv[4];
     float half;
     float sc;
     float inv;
-    u8 *p;
-    u8 *omd;
+    RcQuad *p;
+    RcModelHdr *omd;
     s16 *vtx;
     float *bbox;
     s32 y;
@@ -48,53 +39,53 @@ void func_001953B8(u8 *o, s32 n, float size)
 
     half = size * 0.5f;
     func_00195378(o, 6, n * n, (n + 1) * (n + 1), 0);
-    p = func_001958F0((R2Obj195b *)o, 0);
+    p = (RcQuad *)func_001958F0(o, 0);
     for (y = 0; y < n; y++) {
         for (x = 0; x < n; x++) {
             s32 v0 = y * (n + 1) + x;
             s32 v1 = (y + 1) * (n + 1) + x;
 
-            p[0] = 0x80;
-            p[1] = 0x80;
-            p[2] = 0x80;
-            p[3] = 0x80;
-            p[4] = 0x80;
-            p[5] = 0x80;
-            p[6] = 0x80;
-            p[7] = 0x80;
-            p[8] = 0x80;
-            p[9] = 0x80;
-            p[10] = 0x80;
-            p[11] = 0x80;
-            p[12] = 0x80;
-            p[13] = 0x80;
-            p[14] = 0x80;
-            p[15] = 0x80;
-            *(s16 *)(p + 0x10) = v0;
-            *(s16 *)(p + 0x12) = v0 + 1;
-            *(s16 *)(p + 0x14) = v1;
-            *(s16 *)(p + 0x16) = v1 + 1;
-            *(s16 *)(p + 0x18) = 0;
-            *(s16 *)(p + 0x1A) = 0;
-            *(s16 *)(p + 0x1C) = 0x1000;
-            *(s16 *)(p + 0x1E) = 0;
-            *(s16 *)(p + 0x20) = 0;
-            *(s16 *)(p + 0x22) = 0x1000;
-            *(s16 *)(p + 0x24) = 0x1000;
-            *(s16 *)(p + 0x26) = 0x1000;
-            p += 0x28;
+            p->color[0] = 0x80;
+            p->color[1] = 0x80;
+            p->color[2] = 0x80;
+            p->color[3] = 0x80;
+            p->color[4] = 0x80;
+            p->color[5] = 0x80;
+            p->color[6] = 0x80;
+            p->color[7] = 0x80;
+            p->color[8] = 0x80;
+            p->color[9] = 0x80;
+            p->color[10] = 0x80;
+            p->color[11] = 0x80;
+            p->color[12] = 0x80;
+            p->color[13] = 0x80;
+            p->color[14] = 0x80;
+            p->color[15] = 0x80;
+            p->v[0] = v0;
+            p->v[1] = v0 + 1;
+            p->v[2] = v1;
+            p->v[3] = v1 + 1;
+            p->uv[0][0] = 0;
+            p->uv[0][1] = 0;
+            p->uv[1][0] = 0x1000;
+            p->uv[1][1] = 0;
+            p->uv[2][0] = 0;
+            p->uv[2][1] = 0x1000;
+            p->uv[3][0] = 0x1000;
+            p->uv[3][1] = 0x1000;
+            p++;
         }
     }
 
-    bbox = (float *)(o + 0x90);
+    bbox = o->v90.v;
     bbox[0] = bbox[2] = -half;
     bbox[4] = bbox[6] = half;
     bbox[1] = bbox[5] = 0.0f;
-    sc = func_0018F458((W3Obj20 *)bbox);
+    sc = func_0018F458(&o->v90);
 
     inv = 1.0f / sc;
-    omd = *(u8 **)(o + 0x14);
-    vtx = (s16 *)(omd + *(s32 *)(omd + 8));
+    omd = o->data;
+    vtx = (s16 *)((u8 *)omd + omd->verticesOffset);
     fv[1] = fv[3] = 0.0f;
     for (y = 0; y <= n; y++) {
         for (x = 0; x <= n; x++) {
@@ -136,43 +127,34 @@ void func_001956A8(void *p, u64 v) {
     op_md_tex0_reset(o->data, v);
 }
 
-/* DEBT(CAST) */
-void func_001956B0(void *arg0, s32 arg1) {
-    s32 var_10;
-    s32 var_9;
-    s32 temp_5;
-    void *temp_2;
-    void *var_6;
-    void *var_7;
+void func_001956B0(S2Vt *model, s32 alpha) {
+    RcModelHdr *hdr = model->data;
+    int value = alpha & 0xFF;
+    int remaining = hdr->primitiveCount;
+    RcModelPartHdr *part = (RcModelPartHdr *)(hdr + 1);
 
-    temp_2 = (*(void **)((u8 *)(arg0) + (0x14)));
-    temp_5 = arg1 & 0xFF;
-    var_10 = (*(s16 *)((u8 *)(temp_2) + (0x10)));
-    var_7 = temp_2 + 0x20;
-    if (var_10 > 0) {
+    if (remaining > 0) {
         do {
-            var_6 = var_7 + 0x10;
-            for (var_9 = 0; var_9 < (*(s16 *)((u8 *)(var_7) + (2))); var_9 += 1) {
-                (*(s8 *)((u8 *)(var_6) + (3))) = temp_5;
-                (*(s8 *)((u8 *)(var_6) + (7))) = temp_5;
-                (*(s8 *)((u8 *)(var_6) + (0xB))) = temp_5;
-                if ((*(s8 *)((u8 *)(var_7) + (1))) >= 4) {
-                    (*(s8 *)((u8 *)(var_6) + (0xF))) = temp_5;
+            u8 *color = (u8 *)(part + 1);
+            int i;
+            for (i = 0; i < part->count; i++) {
+                color[3] = value;
+                color[7] = value;
+                color[11] = value;
+                if (part->type >= 4) {
+                    color[15] = value;
                 }
-                var_6 += D_00313710[(s8) (u8) (*(s8 *)((u8 *)(var_7) + (1)))];
+                color += D_00313710[part->type];
             }
-            var_10 -= (s16) (u16) (*(s16 *)((u8 *)(var_7) + (2)));
-            var_7 = var_6;
-        } while (var_10 > 0);
+            remaining -= part->count;
+            part = (RcModelPartHdr *)color;
+        } while (remaining > 0);
     }
 }
 
-void func_00195750(void)
+void func_00195750(S2Vt *model)
 {
 }
-
-#include "vu0.h"
-extern float func_00195688(void *);
 
 void rcbgModelDraw(S2Vt *o)
 {
@@ -222,28 +204,29 @@ void rcbgModelDraw(S2Vt *o)
     func_001927F8();
 }
 
-u8 *rcbgModelGetPrimHeader(R2Obj195b *o, int n) {
-    u8 *p = (u8 *)o->f14 + o->f14->w4;
+RcModelPartHdr *rcbgModelGetPrimHeader(S2Vt *o, int n) {
+    RcModelHdr *hdr = o->data;
+    RcModelPartHdr *p = (RcModelPartHdr *)((u8 *)hdr + hdr->partsOffset);
     int i;
 
     for (i = 0; i < n; i++) {
-        p += D_00313710[(s8)p[1]] * *(s16 *)(p + 2) + 0x10;
+        p = (RcModelPartHdr *)((u8 *)p + (D_00313710[p->type] * p->count + sizeof(*p)));
     }
     return p;
 }
 
-u8 *func_001958F0(R2Obj195b *o, int n) {
-    return rcbgModelGetPrimHeader(o, n) + 0x10;
+u8 *func_001958F0(S2Vt *o, int n) {
+    return (u8 *)(rcbgModelGetPrimHeader(o, n) + 1);
 }
 
-u8 *func_00195910(R2Obj195b *o) {
-    R2Sub195 *s = o->f14;
-    int size = s->h14 * 6;
+u8 *func_00195910(S2Vt *o) {
+    RcModelHdr *s = o->data;
+    int size = s->normalCount * 6;
 
     if ((size & 0xF) != 0) {
         size = (size & ~0xF) + 0x10;
     }
-    return (u8 *)s->wC + size;
+    return (u8 *)s->normalsOffset + size;
 }
 
 void func_00195948(int a) {
@@ -305,20 +288,20 @@ void rcbgModelDump(float *dst, s16 *src, int n, float scale)
 }
 
 extern char D_0056D968[];
-void func_00195A88(R2Obj195b *m) {
-    R2Sub195 *d = m->f14;
-    s16 n = d->h12;
-    s16 *v = (s16 *)((u8 *)d + d->w8); /* DEBT(CAST): x/y/z s16 triples at data + w8 */
+void func_00195A88(S2Vt *m) {
+    RcModelHdr *d = m->data;
+    s16 n = d->vertexCount;
+    s16 (*v)[3] = (s16 (*)[3])((u8 *)d + d->verticesOffset);
     int i;
 
     for (i = 0; i < n; i++) {
-        func_0018F5E8(D_0056D968, i, v[0], v[2]);
-        v += 3;
+        func_0018F5E8(D_0056D968, i, (*v)[0], (*v)[2]);
+        v++;
     }
 }
 
 void *rcbgGuideNew(void) {
-    void *p = _rcAlloc(0x80, D_0056D980, 0x6F);
+    void *p = _rcAlloc(sizeof(GuideMap), D_0056D980, 0x6F);
 
     func_00195B68(p);
     return p;
@@ -330,35 +313,33 @@ void func_00195B40(void *p) {
 }
 
 void func_00195B68(void *p) {
-    Obj195B68 *o = p;
+    GuideMap *o = p;
 
-    func_002EF0D0(o, 0, 0x80);
+    func_002EF0D0(o, 0, sizeof(*o));
     o->f6C = 350.0f;
     D_00313720 |= 0x100;
     rcbgGuideUpdateEx();
 }
 
 void func_00195BB0(void *p) {
-    Q3Slot8 *o = p;
+    GuideMap *o = p;
 
-    if (o->buf != 0) {
-        rcbgModelDelete(o->buf);
-        o->buf = 0;
+    if (o->model != 0) {
+        rcbgModelDelete(o->model);
+        o->model = 0;
     }
 }
 
 void func_00195BE8(void) {
 }
 
-void rcbgGuideSetModelFromIdMap(struct W3Sub *sub, void *item) {
-    GuideMap *g = (GuideMap *)sub; /* DEBT(CAST): W3Sub is the opaque view */
-
+void rcbgGuideSetModelFromIdMap(GuideMap *g, void *item) {
     if (g->model != 0) {
         rcbgModelDelete(g->model);
         g->model = 0;
     }
     if (item != 0) {
-        g->id = (int)item; /* DEBT(TYPE): declared as a pointer, it is an id */
+        g->borrowedModel = item;
         g->src = 0;
         rcbgGuideSetModelSub(g);
     } else {
@@ -384,7 +365,7 @@ void func_00195C58(GuideMap *g) {
         rcbgModelDelete(g->model);
         g->model = 0;
     }
-    g->id = 0;
+    g->borrowedModel = 0;
     src = (GuideSrc *)Sg_IdGetPtr(); /* DEBT(TYPE): declared returning s32 */
     g->src = src;
     if (src != 0) {
@@ -407,11 +388,11 @@ void func_00195C58(GuideMap *g) {
             v[i].z = src->vtx[i].z * inv;
         }
         rcBBoxSet(&m->v90, v, nv);
-        data = (u8 *)((R2Obj195b *)m)->f14 + ((R2Obj195b *)m)->f14->w8; /* DEBT(CAST): the model is also seen as R2Obj195b */
+        data = (u8 *)m->data + m->data->verticesOffset;
         f = func_0018F458(&m->v90);
         rcbgModelFToS0(data, v, nv, f);
         rcbgModelSetScale(m, f);
-        q = (GuidePoly *)func_001958F0((R2Obj195b *)m, 0);
+        q = (GuidePoly *)func_001958F0(m, 0);
         for (i = 0; i < src->ngrp; i++) {
             tri = src->grp[i].tri;
             for (j = 0; j < src->grp[i].ntri; j++) {
@@ -439,36 +420,26 @@ void func_00195C58(GuideMap *g) {
 
 void func_0018F410(float *a, float *out);
 void func_00195FF8(GuideMap *g);
-/* DEBT(CAST) */
-void rcbgGuideSetModelSub(void *arg0) {
-    float temp_f0;
-    float temp_f2;
-    float var_f1;
-    void *temp_17;
-    void *temp_2;
+void rcbgGuideSetModelSub(GuideMap *g) {
+    S2Vt *model = func_00197C90(g);
+    float *bounds = model->v90.v;
+    float width, depth, extent;
 
-    temp_2 = func_00197C90(arg0);
-    (*(s32 *)((u8 *)(temp_2) + (0x40))) = (s32) (arg0 + 0x10);
-    temp_17 = temp_2 + 0x90;
-    func_001956B0(temp_2, 0x80);
-    func_0018F410(temp_17, arg0 + 0x50);
-    temp_f2 = (*(float *)((u8 *)(temp_17) + (0x10))) - (*(float *)((u8 *)(temp_2) + (0x90)));
-    (*(float *)((u8 *)(arg0) + (0x64))) = temp_f2;
-    temp_f0 = (*(float *)((u8 *)(temp_17) + (0x18))) - (*(float *)((u8 *)(temp_17) + (8)));
-    (*(float *)((u8 *)(arg0) + (0x68))) = temp_f0;
-    var_f1 = temp_f0 < temp_f2 ? temp_f2 : temp_f0;
-    (*(float *)((u8 *)(arg0) + (0x60))) = var_f1;
-    func_00195FF8(arg0);
+    model->drawState.request.matrix = g->matrix;
+    func_001956B0(model, 0x80);
+    func_0018F410(bounds, g->center);
+    width = bounds[4] - bounds[0];
+    g->width = width;
+    depth = bounds[6] - bounds[2];
+    g->depth = depth;
+    extent = depth < width ? width : depth;
+    g->extent = extent;
+    func_00195FF8(g);
 }
 
 typedef struct {
     s16 a[5];
 } GuideTbl5;
-
-typedef struct {
-    u8 pad0[0x10];
-    u32 w10;
-} GuideModelBits;
 
 extern GuideTbl5 D_0056D9D0;
 int _rcbgGuide_func_0013A278(void) __asm__("func_0013A278");
@@ -478,7 +449,7 @@ void func_00195FF8(GuideMap *g) {
     int idx = -1;
     int id = _rcbgGuide_func_0013A278();
     int i;
-    GuideModelBits *m;
+    S2Vt *m;
 
     for (i = 0; tbl.a[i] != 0; i++) {
         if (id == tbl.a[i]) {
@@ -487,11 +458,11 @@ void func_00195FF8(GuideMap *g) {
         }
     }
     if (idx >= 0) {
-        m = func_00197C90((struct W3Sub *)g);
+        m = func_00197C90(g);
         if (m != 0) {
-            m->w10 &= 0xFFFFFFFDL;
+            m->flags &= 0xFFFFFFFDL;
         }
-        *(int *)((u8 *)g + 0x70) = func_001BE510() + (idx << 9);
+        g->walkBits = (u8 *)func_001BE510() + (idx << 9);
     }
 }
 
@@ -502,7 +473,7 @@ int func_001960D0(float *p0, float *p1, float *q0, float *q1, float *out)
     float dy1 = p1[1] - p0[1];
     float dx2 = q1[0] - q0[0];
     float dy2 = q1[1] - q0[1];
-    register float det __asm__("$f2") = dx2 * dy1 - dy2 * dx1;
+    register float det __asm__("$f2") = dx2 * dy1 - dy2 * dx1; /* DEBT(REG): keep the determinant in f2 for the sign test */
     float t;
     float s;
 
@@ -528,7 +499,7 @@ extern float func_002E93A0(float a);
 extern void func_00190698(int a, float cx, float cy, float r, float rot);
 void func_00190BF0(int a3, float cx, float cy, float r);
 
-void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unused, float alpha)
+void func_001961F8(GuideMap *obj, float *p0, float *p1, float *rect, float f12_unused, float alpha)
 {
     float c0[4];
     float c1[4];
@@ -584,7 +555,7 @@ void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unuse
         ang = 6.2831854820251465f - ang;
     }
 
-    t = (float)(*(s32 *)((u8 *)obj + 0x74) & 0xF) / 15.0f;
+    t = (float)(obj->frame & 0xF) / 15.0f;
     base = D_00313750;
     col[0] = (base[4] - 204.0f) * t + 204.0f;
     col[1] = (base[5] - 96.0f) * t + 96.0f;
@@ -685,7 +656,7 @@ extern s32 _g640_D_00313720 __asm__("D_00313720");
 extern s32 _g640_D_00313748 __asm__("D_00313748");
 float _g640_func_001496F0(int) __asm__("func_001496F0");
 int _g640_func_001499A8(int, G640Info *) __asm__("func_001499A8");
-void _g640_func_00197A00(void *, float *, float *) __asm__("func_00197A00");
+void func_00197A00(void *, float *, float *);
 void _g640_rcbgSetViewMatrix(float *, float *, float *, float *, float) __asm__("rcbgSetViewMatrix");
 float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy);
 void _g640_rcMat4fSetTranslate(void *, float, float, float) __asm__("rcMat4fSetTranslate");
@@ -695,10 +666,10 @@ void func_00190588(float cx, float cy, float w, float h, int a);
 void func_00190DE8(float x0, float y0, float x1, float y1, int a);
 void _g640_func_00190C98(int a, float cx, float cy, float r) __asm__("func_00190C98");
 void _g640_func_002DCFD8(void *, void *, float) __asm__("func_002DCFD8");
-void _g640_rcbgGuideUpdateWalk(void *, void *, float *) __asm__("rcbgGuideUpdateWalk");
+void rcbgGuideUpdateWalk(GuideMap *, void *, float *);
 void _g640_AtelGetActorStartPos(int, float *, float *, float *) __asm__("AtelGetActorStartPos");
 void _g640_AtelGetActorEndPos(int, float *, float *, float *) __asm__("AtelGetActorEndPos");
-void _g640_func_00197868(void *, float, float) __asm__("func_00197868");
+void func_00197868(GuideMap *, float, float);
 void _g640_func_001927F8(void) __asm__("func_001927F8");
 /* GS SCISSOR_1 register value (the libgraph SCE_GS_SET_SCISSOR form). */
 #define G640_SCISSOR(a, b, c, d) ((u64)(a) | ((u64)(b) << 16) | ((u64)(c) << 32) | ((u64)(d) << 48))
@@ -772,16 +743,16 @@ void func_00196640(struct W3Sub *sub, int a)
     pool = (W3_CORE() != 0) ? W3_CORE()->pool : 0;
     zoom = pool->fFC;
     rot = _g640_func_001496F0(pool->curItem);
-    _g640_func_00197A00((u8 *)sub, &scale, pos);
+    func_00197A00(sub, &scale, pos);
     up[0] = 0.0f;
     up[2] = 1.0f;
     up[1] = 0.0f;
     up[3] = 0.0f;
-    RC_VEC4_COPY(v, (u8 *)sub + 0x50);
-    RC_VEC4_COPY(tgt, (u8 *)sub + 0x50);
-    v[1] -= *(float *)((u8 *)sub + 0x60) * 4.0f / scale;
-    if (v[1] < -*(float *)((u8 *)sub + 0x6C)) {
-        v[1] = -*(float *)((u8 *)sub + 0x6C);
+    RC_VEC4_COPY(v, sub->center);
+    RC_VEC4_COPY(tgt, sub->center);
+    v[1] -= sub->extent * 4.0f / scale;
+    if (v[1] < -sub->f6C) {
+        v[1] = -sub->f6C;
         n = func_001497E0();
         for (i = 0; i < n; i++) {
             if (_g640_func_001499A8(i, &info) && (info.flags & 0x800)) {
@@ -808,9 +779,9 @@ void func_00196640(struct W3Sub *sub, int a)
     _g640_func_001AC5E0(mr, mr, rot);
     func_002DCE38(m->mat100, mr, mt);
     func_002DCE38(m->mat100, ms, m->mat100);
-    func_002DCE38((u8 *)sub + 0x10, m->mat100, m->matC0);
-    func_002DCE38((u8 *)sub + 0x10, view, (u8 *)sub + 0x10);
-    func_002DCE38((u8 *)sub + 0x10, proj, (u8 *)sub + 0x10);
+    func_002DCE38(sub->matrix, m->mat100, m->matC0);
+    func_002DCE38(sub->matrix, view, sub->matrix);
+    func_002DCE38(sub->matrix, proj, sub->matrix);
     func_002DCE38(mvp, view, m->mat100);
     func_002DCE38(mvp, proj, mvp);
     gs0[0] = 0x30000;
@@ -877,10 +848,10 @@ void func_00196640(struct W3Sub *sub, int a)
         func_00190DE8(fx, fy, fx1, fy, (int)col);
         fy += (float)gh;
     }
-    if (*(int *)((u8 *)sub + 0x70) != 0) {
+    if (sub->walkBits != 0) {
         gs0[4] = 0x48;
         func_00192708(&gs0[4]);
-        _g640_rcbgGuideUpdateWalk((u8 *)sub, mvp, rect);
+        rcbgGuideUpdateWalk(sub, mvp, rect);
         gs0[4] = 0x44;
     }
     if (_g640_D_00313720 & 0x100) {
@@ -889,7 +860,7 @@ void func_00196640(struct W3Sub *sub, int a)
     idx = -1;
     func_00192708(gs0);
     flag = 0;
-    n = *(int *)((u8 *)sub + 0x74) % 30;
+    n = sub->frame % 30;
     if (n >= 16) {
         n = 30 - n;
     }
@@ -970,7 +941,7 @@ void func_00196640(struct W3Sub *sub, int a)
                 v[1] = 0.0f;
                 func_002DCE08(v, mvp, v);
                 _g640_func_002DCFD8(v, v, v[3]);
-                func_001961F8((u8 *)sub, cur, v, rect, rot, alpha);
+                func_001961F8(sub, cur, v, rect, rot, alpha);
             }
         }
         gs1[0] = G640_SCISSOR(x0, xe, y0, ye);
@@ -985,19 +956,19 @@ void func_00196640(struct W3Sub *sub, int a)
         RC_VEC4_COPY(col, c + 8);
         col[3] *= alpha;
         func_00190BF0((int)col, cur[0], cur[1], 10.0f);
-        if (*(int *)((u8 *)sub + 0x70) != 0) {
-            _g640_func_00197868((u8 *)sub, info.x, info.z);
+        if (sub->walkBits != 0) {
+            func_00197868(sub, info.x, info.z);
         }
     }
     gs1[0] = G640_SCISSOR(0, 511, 0, 415);
     func_00192708(gs1);
     _g640_func_001927F8();
-    (*(int *)((u8 *)sub + 0x74))++;
+    sub->frame++;
 }
 
 void func_002DCFD8(void *, void *, float);
 
-void rcbgGuideUpdateWalk(void *arg0, void *mtx, float *pos)
+void rcbgGuideUpdateWalk(GuideMap *arg0, void *mtx, float *pos)
 {
     R2Pkt pkt;
     float va[4];
@@ -1005,7 +976,7 @@ void rcbgGuideUpdateWalk(void *arg0, void *mtx, float *pos)
     float vc[4];
     float vd[4];
     int vi[4];
-    float *m;
+    S2Vt *m;
     R2Qw *q;
     R2Qw *next;
     float hi;
@@ -1021,9 +992,9 @@ void rcbgGuideUpdateWalk(void *arg0, void *mtx, float *pos)
     float step = 40.0f;
 
     m = func_00197C90(arg0);
-    va[0] = (m[0x24] - 2.0f) * 10.0f;
+    va[0] = (m->v90.v[0] - 2.0f) * 10.0f;
     va[1] = 0.0f;
-    va[2] = (m[0x2A] + 2.0f) * 10.0f;
+    va[2] = (m->v90.v[6] + 2.0f) * 10.0f;
     va[3] = 1.0f;
     func_0018FCE0(&pkt);
     func_0018FD88(&pkt, (void *)D_00303550);
@@ -1058,7 +1029,7 @@ void rcbgGuideUpdateWalk(void *arg0, void *mtx, float *pos)
         if (vd[1] < lo) {
             continue;
         }
-        bits = *(u8 **)((u8 *)arg0 + 0x70) + i * 8;
+        bits = arg0->walkBits + i * 8;
         mask = 1;
         byte = *bits++;
         q->d.lo = 0x40 | ((u64)0x40224000 << 32);
@@ -1129,16 +1100,16 @@ typedef struct GuideOff13 {
 extern GuideOff13 D_0056DA48;
 extern GuideOff13 D_0056DA58;
 
-void func_00197868(void *arg0, float fx, float fz) {
+void func_00197868(GuideMap *arg0, float fx, float fz) {
     GuideOff13 ox = D_0056DA48;
     GuideOff13 oz = D_0056DA58;
     float v[4];
-    float *m = func_00197C90(arg0);
+    S2Vt *m = func_00197C90(arg0);
     int gx, gz, i;
 
-    v[0] = m[0x24] * 10.0f;
+    v[0] = m->v90.v[0] * 10.0f;
     v[1] = 0.0f;
-    v[2] = m[0x2A] * 10.0f;
+    v[2] = m->v90.v[6] * 10.0f;
     v[3] = 1.0f;
     gx = (int)((fx - v[0]) / 40.0f);
     gz = (int)((v[2] - fz) / 40.0f);
@@ -1150,7 +1121,7 @@ void func_00197868(void *arg0, float fx, float fz) {
         z = gz + oz.b[i];
         z = (z < 0) ? 0 : (z > 63 ? 63 : z);
         idx = x + (z << 6);
-        (*(u8 **)((u8 *)arg0 + 0x70))[idx >> 3] |= 1 << (idx & 7);
+        arg0->walkBits[idx >> 3] |= 1 << (idx & 7);
     }
 }
 
@@ -1231,13 +1202,13 @@ int func_00197C70(struct W3Sub *sub) {
     return func_00197C90(sub) != 0;
 }
 
-void *func_00197C90(struct W3Sub *sub) {
-    int v = sub->w00;
+S2Vt *func_00197C90(struct W3Sub *sub) {
+    S2Vt *model = sub->borrowedModel;
 
-    if (v == 0) {
-        v = sub->w08;
+    if (model == 0) {
+        model = sub->model;
     }
-    return (void *)v;
+    return model;
 }
 
 void func_00197CA8(struct W3Sub *sub, float f) {

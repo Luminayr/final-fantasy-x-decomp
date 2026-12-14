@@ -54,22 +54,15 @@ typedef struct {
 
 extern const PSimStrideTbl D_0056DA98;
 
-typedef struct {
-    u8 b00;
-    s8 type;
-    s16 count;
-} PSimPrimHdr;
-
 void rcbgModelDump(void *dst, void *src, int n, float scale);
-void *rcbgModelGetPrimHeader(void *o, int n);
 
 void func_00197E10(R2ObjA8 *o, S2Vt *model)
 {
     R2Obj1A44 *part;
-    V2PartData *hdr;
+    RcModelHdr *hdr;
     RcfxSpring *spring;
     PSimStrideTbl tbl;
-    PSimPrimHdr *p;
+    RcModelPartHdr *p;
     RcfxEdge *edges;
     RcfxEdge *dst;
     s32 *dup;
@@ -84,62 +77,64 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     part = func_001A43B8();
     o->particles = part;
     hdr = model->data;
-    func_001A4508(part, hdr->count);
+    func_001A4508(part, hdr->vertexCount);
     pos = o->particles->positions;
     {
         float sc = func_00195688(model);
-        V2PartData *h = model->data;
-        rcbgModelDump(pos, (u8 *)h + h->off8, hdr->count, sc);
+        RcModelHdr *h = model->data;
+        rcbgModelDump(pos, (u8 *)h + h->verticesOffset, hdr->vertexCount, sc);
     }
     spring = func_001A4A38();
     tbl = D_0056DA98;
 
-    p = (PSimPrimHdr *)rcbgModelGetPrimHeader(model, 0);
+    p = rcbgModelGetPrimHeader(model, 0);
     while (p->type != -1) {
         if (p->type < 4) {
             n_edges += p->count * 3;
         } else {
             n_edges += p->count * 4;
         }
-        p = (PSimPrimHdr *)((u8 *)p + (tbl.b[p->type] * p->count + 0x10));
+        p = (RcModelPartHdr *)((u8 *)p + (tbl.b[p->type] * p->count + 0x10));
     }
 
     edges = (RcfxEdge *)_rcAlloc(n_edges * sizeof(*edges), D_0056DA88, 0x7E);
     dst = edges;
-    p = (PSimPrimHdr *)rcbgModelGetPrimHeader(model, 0);
+    p = rcbgModelGetPrimHeader(model, 0);
     while (p->type != -1) {
-        u8 *q = (u8 *)p + 0x10;
+        u8 *q = (u8 *)(p + 1);
         if (p->type < 4) {
             for (i = 0; i < p->count; i++) {
-                dst->a = *(u16 *)(q + 0xC);
-                dst->b = *(u16 *)(q + 0xE);
+                GuidePoly *poly = (GuidePoly *)q;
+                dst->a = poly->v[0];
+                dst->b = poly->v[1];
                 dst++;
-                dst->a = *(u16 *)(q + 0xE);
-                dst->b = *(u16 *)(q + 0x10);
+                dst->a = poly->v[1];
+                dst->b = poly->v[2];
                 dst++;
-                dst->a = *(u16 *)(q + 0x10);
-                dst->b = *(u16 *)(q + 0xC);
+                dst->a = poly->v[2];
+                dst->b = poly->v[0];
                 dst++;
                 q += tbl.b[p->type];
             }
         } else {
             for (i = 0; i < p->count; i++) {
-                dst->a = *(u16 *)(q + 0x10);
-                dst->b = *(u16 *)(q + 0x12);
+                RcQuad *poly = (RcQuad *)q;
+                dst->a = poly->v[0];
+                dst->b = poly->v[1];
                 dst++;
-                dst->a = *(u16 *)(q + 0x12);
-                dst->b = *(u16 *)(q + 0x16);
+                dst->a = poly->v[1];
+                dst->b = poly->v[3];
                 dst++;
-                dst->a = *(u16 *)(q + 0x16);
-                dst->b = *(u16 *)(q + 0x14);
+                dst->a = poly->v[3];
+                dst->b = poly->v[2];
                 dst++;
-                dst->a = *(u16 *)(q + 0x14);
-                dst->b = *(u16 *)(q + 0x10);
+                dst->a = poly->v[2];
+                dst->b = poly->v[0];
                 dst++;
                 q += tbl.b[p->type];
             }
         }
-        p = (PSimPrimHdr *)q;
+        p = (RcModelPartHdr *)q;
     }
 
     dup = (s32 *)_rcAlloc(n_edges * 4, D_0056DA88, 0xAD);
@@ -308,7 +303,7 @@ void rcbgPSimAddWind(R2ObjA8 *o, const Vec4 *direction, const Vec4 *variation, f
 
 void func_00198690(R2ObjA8 *o) {
     S2Vt *part;
-    V2PartData *d;
+    RcModelHdr *d;
     float f;
 
     if (o->flags & 1) {
@@ -318,7 +313,7 @@ void func_00198690(R2ObjA8 *o) {
     part = o->model;
     f = func_00195688(part);
     d = part->data;
-    rcbgModelFToS0((u8 *)d + d->off8, o->particles->positions, d->count, f);
+    rcbgModelFToS0((u8 *)d + d->verticesOffset, o->particles->positions, d->vertexCount, f);
     if (o->model->update != 0) {
         o->model->update(o->model);
     }

@@ -117,16 +117,84 @@ extern void func_001A1778(void *b);
 
 extern void func_0019A078(void *o, int a, int b, int c, int d, int e, int f, int g);
 extern void func_0019A100(void *o, short a, short b, short c, int d);
+typedef struct RcModelPartDesc {
+    s32 type;
+    s32 count;
+    s32 flags;
+} RcModelPartDesc;
+
+typedef struct RcModelDesc {
+    s32 num_parts;
+    RcModelPartDesc *parts;
+    s32 num_vtx;
+    s32 num_nrm;
+} RcModelDesc;
+
+typedef struct RcModelHdr {
+    s32 w00;
+    s32 partsOffset;
+    s32 verticesOffset;
+    s32 normalsOffset;
+    s16 primitiveCount;
+    s16 vertexCount;
+    s16 normalCount;
+    u8 b16;
+    u8 b17;
+    s16 h18;
+    s16 h1A;
+    s32 w1C;
+} RcModelHdr;
+
+typedef struct RcModelPartHdr {
+    s8 b00;
+    s8 type;
+    s16 count;
+    u8 flags;
+    u8 b05;
+    u8 b06;
+    u8 b07;
+    u64 d08;
+} RcModelPartHdr;
+
+typedef struct RcQuad {
+    u8 color[16];
+    u16 v[4];
+    s16 uv[4][2];
+} RcQuad;
+
+/* The model constructor writes draw ID and color components byte by byte. */
+typedef struct RcDrawSetup {
+    s32 w00;
+    s32 p04;
+    u8 b08;
+    u8 b09;
+    u8 b0A;
+    u8 b0B;
+    s16 h0C;
+    s16 h0E;
+    s32 w10;
+    s32 w14;
+    u8 c18[4];
+    u8 c1C[4];
+    void *p20;
+    u8 pad24[0xC];
+    void *p30;
+    u8 pad34[0x10];
+    s32 w44;
+    u8 pad48[0x28];
+} RcDrawSetup;
+
 typedef struct S2Vt {
     u32 id;
     void (*destroy)(void *);
     void (*update)(struct S2Vt *);
     void (*draw)(struct S2Vt *);
     u32 flags;
-    void *data;
+    RcModelHdr *data;
     u8 pad18[8];
     union {
         OpMdDrawReq request;
+        RcDrawSetup setup;
         u8 bytes[0x70];       /* complete block read by rcbgModelLoad */
     } drawState;
     W3Obj20 v90;
@@ -135,7 +203,11 @@ typedef struct S2Vt {
     float mat100[16];
 } S2Vt;
 extern void rcbgModelDelete(void *p);
-void func_001956B0(void *arg0, s32 arg1);
+void func_001950B0(S2Vt *o, RcModelDesc *desc);
+void func_001956B0(S2Vt *model, s32 alpha);
+void func_00195750(S2Vt *model);
+RcModelPartHdr *rcbgModelGetPrimHeader(S2Vt *model, int n);
+u8 *func_001958F0(S2Vt *model, int n);
 void rcbgModelDraw(S2Vt *model);
 extern void rcbgModelInit(void *p);
 extern char D_0056E258[];

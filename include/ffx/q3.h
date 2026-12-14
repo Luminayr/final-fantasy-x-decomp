@@ -526,11 +526,6 @@ extern char D_0056DE20[]; /* "rcfxParticle.c", source file name handed to the al
 
 extern char D_0056DE70[]; /* "rcfxDamp.c", source file name handed to the allocator */
 
-typedef struct Q3Slot8 { /* DEBT(NAME): guessed: owner of a sub-object at 8 */
-    u8 pad_00[8];
-    void *buf;
-} Q3Slot8;
-
 typedef struct Obj199038 { /* DEBT(NAME): named after its chunk; 0x120 bytes */
     s32 w00;
     u8 pad_04[0xF8];
@@ -543,12 +538,6 @@ extern char D_0056DE50[]; /* "rcfxWind.c", source file name handed to the alloca
 extern char D_0056DE60[]; /* "rcfxGravity.c", source file name handed to the allocator */
 
 extern int D_00313720;
-
-typedef struct Obj195B68 { /* DEBT(NAME): named after its chunk; 0x80 bytes */
-    u8 pad_00[0x6C];
-    float f6C;
-    u8 pad_70[0x10];
-} Obj195B68;
 
 void func_00188E40(Sys597F00 *s, int a);
 

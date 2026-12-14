@@ -229,18 +229,13 @@ typedef struct GuideSrc {
 /* polygon written into the model by func_00195C58 */
 typedef struct GuidePoly { u8 col[3][4]; u16 v[3]; u16 h12; } GuidePoly;
 /* the W3Sub object (0x80 bytes, see rcbgGuideNew). DEBT(NAME): guess */
-typedef struct GuideMap {
-    int id;
-    GuideSrc *src;
-    S2Vt *model;
-} GuideMap;
+typedef struct W3Sub GuideMap;
 extern char D_0056D980[];
 extern char D_0056D990[]; /* "Guide Map Error:ID MAP no POLYGON oosugi desu!! [%d MAX:%d]" */
-void func_00195378(S2Vt *m, int type, int n, int nvtx, int nidx);
+void func_00195378(S2Vt *m, int type, int n, int nvtx, int normals);
 void rcBBoxSet(W3Obj20 *box, Vec4 *v, int n);
 float func_0018F458(W3Obj20 *box);
 void rcbgModelFToS0(void *dst, Vec4 *v, int n, float f);
-u8 *func_001958F0(R2Obj195b *o, int n);
 void rcbgGuideSetModelSub(GuideMap *g);
 void func_00195C58(GuideMap *g);
 /* ---- end fork C ---- */
