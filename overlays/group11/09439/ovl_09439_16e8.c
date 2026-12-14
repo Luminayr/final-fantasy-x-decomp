@@ -1,15 +1,11 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09439 (0x01B016E8..0x01B01D5C)
  * .text: 9 functions (1,644 bytes)
  */
-#include "common.h"
-#include "vu0.h"
+#include "scene.h"
 
-extern u8 *D_01B0811C;
-extern u8 *D_01B081A0;
 extern int D_01B080D0;
 extern int D_01B08194;
 extern int D_01B081B4;
-extern u8 D_01B080D8[];
 extern u8 D_01B08120[];
 extern u8 D_01B08180[];
 extern u8 D_01B0DF70[];
@@ -18,13 +14,13 @@ extern u8 D_01B00558[];
 extern u8 D_01B00570[];
 extern u8 D_01B00600[];
 extern u8 D_01B00610[];
-extern int D_01B00658[];
-extern u8 D_01B05000[];
+extern P8Targets D_01B00658;
+extern void D_01B05000(P8PObj *);
 
 int func_01B07940(void *a0);
 int func_0011ABB8(void);
 int func_01B03BC0(void *a0);
-void func_01B04760(void *a0);
+void func_01B04760(P8Task *a0);
 int func_01B04B20(void *a0, void *a1);
 void func_001CDDD8(int a0);
 void func_01B02120(int a0, void *a1, int a2);
@@ -33,60 +29,60 @@ void func_01B00B08(void);
 void func_0011ABA8(signed char a0);
 int func_01B01F68(int a0);
 int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
-void func_01B04A40(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+void func_01B04A40(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 void func_01B041C8(void *a0, void *a1, void *a2);
-void func_01B07A40(void *a0, int a1);
+void func_01B07A40(ColorTrack *a0, int a1);
 void func_01B03B08(int a0, void *a1, void *a2);
-void func_01B07E90(void *a0, int a1, int a2, float f0, float f1);
+void func_01B07E90(P8EffectTrack *a0, int a1, int a2, float f0, float f1);
 void func_01B043D0(void *a0, int a1, int a2);
 void func_01B03510(u8 *buf);
 int func_01B02A60(int a0);
 int func_01B01ED0(int a0);
-void func_01B07BB0(void *a0, int a1);
+void func_01B07BB0(TargetTrack *a0, int a1);
 int func_002EFD78(void);
 struct Chr;
 void func_00297CE8(struct Chr *key);
 
 void func_01B01848(void);
 
-void func_01B016E8(void *a0)
+void func_01B016E8(P8Task *a0)
 {
-    u8 *w = D_01B081A0;
+    SceneWork *w = D_01B081A0;
     int r = func_01B07940(D_01B08120);
 
     if (func_0011ABB8() == 0) {
         int r2 = func_01B03BC0(D_01B08180);
         if (r != 0 && r2 != 0) {
-            *(int *)(w + 0x15AC) = 1;
+            w->ready = 1;
             func_01B01848();
             func_01B04760(a0);
         }
     }
 }
 
-void func_01B01780(void)
+void func_01B01780(P8Task *task)
 {
-    u8 *w = D_01B081A0;
+    SceneWork *w = D_01B081A0;
     int r;
 
     if (func_0011ABB8() == 0) {
-        r = func_01B04B20(D_01B080D8, D_01B0811C);
+        r = func_01B04B20(&D_01B080D8, D_01B0811C);
     } else {
         r = 0;
     }
-    if (r == 1 && *(int *)(w + 0x15AC) == 1) {
+    if (r == 1 && w->ready == 1) {
         func_001CDDD8(D_01B080D0);
     }
 }
 
 void func_01B017F0(void)
 {
-    u8 *w = D_01B081A0;
+    SceneWork *w = D_01B081A0;
 
-    func_01B02120(-1, w + 0x10A0, 0);
-    *(float *)(w + 0x15A0) = func_01B01FF8(-1);
-    *(int *)(w + 0x15AC) = 0;
-    *(int *)(w + 0x15A8) = -1;
+    func_01B02120(-1, w->origin, 0);
+    w->yaw = func_01B01FF8(-1);
+    w->ready = 0;
+    w->characterKey = -1;
     D_01B08194 = 1;
     func_01B00B08();
 }
@@ -98,53 +94,53 @@ void func_01B01848(void)
 
 void func_01B01850(void)
 {
-    u8 *w = D_01B081A0;
+    SceneWork *w = D_01B081A0;
 
-    *(int *)(w + 0x15A8) = func_00297C28(func_01B01F68(-1), 0, 0, 0, 0, 0, 0);
+    w->characterKey = func_00297C28(func_01B01F68(-1), 0, 0, 0, 0, 0, 0);
 }
 
 void func_01B018A0(void)
 {
-    u8 *w = D_01B081A0;
-    u8 *p = w + 0x4C0;
-    u8 *s1;
-    u8 *v0;
+    SceneWork *w = D_01B081A0;
+    P8PObj *p = &w->objects[4];
+    u8 *attachment;
+    ColorTrack *color;
 
-    func_01B04A40(D_01B080D8, p, 4, 8, 0, 0, 0.05f);
+    func_01B04A40(&D_01B080D8, p, 4, 8, 0, 0, 0.05f);
     {
-        u8 *dst = w + 0x590;
-        u8 *src = w + 0x10A0;
+        float *dst = p->trans.f;
+        float *src = w->origin;
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }
-    *(float *)(p + 0xC4) = *(float *)(w + 0x15A0);
-    *(float *)(p + 0xD4) -= 0.5f;
-    *(float *)(p + 0xE0) = -1.7f;
-    *(float *)(p + 0xE8) = -10.0f;
-    s1 = w + 0x1360;
-    func_01B041C8(s1, D_01B0DF70, D_01B00540);
-    *(u8 **)(p + 0x110) = s1;
-    v0 = w + 0x10C0;
-    *(int *)(v0 + 0x88) = 8;
-    v0[0x98] = 0x48;
-    v0[0x83] = 0x80;
-    v0[0x82] = 0x80;
-    v0[0x81] = 0x80;
-    v0[0x80] = 0x80;
-    v0[0x84] = 0x80;
-    v0[0x85] = 0x80;
-    v0[0x86] = 0x80;
-    v0[0x87] = 0;
-    v0[0x99] = 0;
-    func_01B07A40(v0, 0x14);
+    p->rot.v.y = w->yaw;
+    p->trans.v.y -= 0.5f;
+    p->offset.v.x = -1.7f;
+    p->offset.v.z = -10.0f;
+    attachment = w->attachment;
+    func_01B041C8(attachment, D_01B0DF70, D_01B00540);
+    p->attachment = attachment;
+    color = &w->color;
+    color->flags = 8;
+    color->opacity = 0x48;
+    color->start[3] = 0x80;
+    color->start[2] = 0x80;
+    color->start[1] = 0x80;
+    color->start[0] = 0x80;
+    color->end[0] = 0x80;
+    color->end[1] = 0x80;
+    color->end[2] = 0x80;
+    color->end[3] = 0;
+    color->step = 0;
+    func_01B07A40(color, 0x14);
     if (D_01B081B4 == 0) {
         func_01B03B08(-1, D_01B08180, D_01B00610);
     } else {
-        u8 *q;
+        P8EffectTrack *q;
         func_01B03B08(-1, D_01B08180, D_01B00600);
-        q = w + 0x12E0;
+        q = &w->tracks[0];
         func_01B07E90(q, 0x14, 8, 1.0f, 0.5f);
-        *(float *)(q + 0x10) = 0.6f;
+        q->value10 = 0.6f;
     }
 }
 
@@ -161,17 +157,17 @@ void func_01B01A70(void)
 {
     u8 buf[16];
     u8 *tbl;
-    u8 *w = D_01B081A0;
-    u8 *s2 = w + 0x720;
-    u8 *s1 = w + 0x1160;
-    int s5 = 0;
+    SceneWork *w = D_01B081A0;
+    P8PObj *object = &w->objects[6];
+    TargetTrack *track = w->targets;
+    int delay = 0;
     int i;
 
     func_01B03510(buf);
     tbl = (D_01B081B4 != 0) ? D_01B00558 : D_01B00570;
-    for (i = 0; i < D_01B00658[1]; i++) {
+    for (i = 0; i < D_01B00658.count; i++) {
         u8 id = buf[i];
-        u8 *s0;
+        u8 *attachment;
         if (func_01B02A60(id) == 0) {
             int a2;
             float f0;
@@ -182,49 +178,49 @@ void func_01B01A70(void)
                 a2 = 3;
                 f0 = 0.09f;
             }
-            func_01B04A40(D_01B080D8, s2, a2, s5, 0, D_01B05000, f0);
-            func_01B02120(id, s2 + 0xD0, 6);
-            *(float *)(s2 + 0xD4) -= 0.5f;
+            func_01B04A40(&D_01B080D8, object, a2, delay, 0, D_01B05000, f0);
+            func_01B02120(id, object->trans.f, 6);
+            object->trans.v.y -= 0.5f;
         } else {
-            func_01B04A40(D_01B080D8, s2, D_01B081B4 == 0, s5, 0, D_01B05000, 0.09f);
-            func_01B02120(id, s2 + 0xD0, 4);
+            func_01B04A40(&D_01B080D8, object, D_01B081B4 == 0, delay, 0, D_01B05000, 0.09f);
+            func_01B02120(id, object->trans.f, 4);
         }
-        *(float *)(s2 + 0xC4) = *(float *)(w + 0x15A0);
-        *(int *)(s2 + 0x120) = func_01B01ED0(id);
-        s0 = w + 0x13A0 + (i << 6);
-        func_01B041C8(s0, D_01B0DF70, tbl);
-        *(u8 **)(s2 + 0x110) = s0;
-        s2 += 0x130;
+        object->rot.v.y = w->yaw;
+        object->param.chr = func_01B01ED0(id);
+        attachment = w->targetAttachments[i];
+        func_01B041C8(attachment, D_01B0DF70, tbl);
+        object->attachment = attachment;
+        object++;
         if (D_01B081B4 != 0) {
-            func_01B07BB0(s1, 0x1E);
-            *(float *)(s1 + 0x04) = 1.0f;
-            *(float *)(s1 + 0x08) = 0.5f;
-            *(float *)(s1 + 0x10) = 4.0f;
-            *(float *)(s1 + 0x14) = 2.0f;
+            func_01B07BB0(track, 0x1E);
+            track->start[0] = 1.0f;
+            track->start[1] = 0.5f;
+            track->end[0] = 4.0f;
+            track->end[1] = 2.0f;
         } else {
-            func_01B07BB0(s1, 0x14);
-            *(float *)(s1 + 0x04) = 0.5f;
-            *(float *)(s1 + 0x08) = 0.25f;
-            *(float *)(s1 + 0x10) = 2.0f;
-            *(float *)(s1 + 0x14) = 1.0f;
+            func_01B07BB0(track, 0x14);
+            track->start[0] = 0.5f;
+            track->start[1] = 0.25f;
+            track->end[0] = 2.0f;
+            track->end[1] = 1.0f;
         }
-        *(int *)(s1 + 0x24) = s5;
-        *(float *)(s1 + 0x0C) = 0.0f;
-        *(float *)(s1 + 0x18) = 0.0f;
-        *(u16 *)(s1 + 0x2C) |= 3;
-        s5 += 8 + (func_002EFD78() % 3);
-        s1 += 0x30;
+        track->delay = delay;
+        track->start[2] = 0.0f;
+        track->end[2] = 0.0f;
+        track->flags |= 3;
+        delay += 8 + (func_002EFD78() % 3);
+        track++;
     }
     if (D_01B081B4 != 0) {
-        func_01B07E90(w + 0x1320, 0x1E, 0x3C, 0.5f, 1.0f);
-        *(float *)(w + 0x1320) = 0.6f;
+        func_01B07E90(&w->tracks[1], 0x1E, 0x3C, 0.5f, 1.0f);
+        w->tracks[1].value = 0.6f;
     }
 }
 
 void func_01B01D28(void)
 {
-    u8 *w = D_01B081A0;
+    SceneWork *w = D_01B081A0;
 
-    func_00297CE8((struct Chr *)(*(int *)(w + 0x15A8)));
-    *(int *)(w + 0x15A8) = -1;
+    func_00297CE8((struct Chr *)w->characterKey);
+    w->characterKey = -1;
 }

@@ -7,9 +7,9 @@
 extern u8 D_01B0F660[];
 extern u8 D_01B00440[];
 extern int D_01B09070;
-extern void D_01B01D98(OvlTask *);
+extern void D_01B01D98(P8Task *);
 
-void func_01B05068(OvlMgr *a0, SceneObject *a1, int a2, int a3, int a4, void *a5, float f0);
+void func_01B05068(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 void func_01B047F0(void *a0, void *a1, void *a2);
 void func_01B03AA8(int a0, int a1);
 void func_01B034B0(int a0, int a1);
@@ -33,21 +33,21 @@ void func_01B01F80(void)
 
     func_01B05068(&D_01B08F90, &w->object, 0, 0, 0, 0, 0.35f);
     {
-        float *dst = w->object.position;
+        float *dst = w->object.trans.f;
         float *src = w->target;
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }
-    w->object.position[1] = w->origin[1] - 10.0f;
-    w->object.offset[2] = 8.0f;
-    w->object.rotation[0] = 0.25132743f;
+    w->object.trans.f[1] = w->origin[1] - 10.0f;
+    w->object.offset.f[2] = 8.0f;
+    w->object.rot.f[0] = 0.25132743f;
     ang = w->yaw + 3.1415927f;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    w->object.rotation[1] = ang;
+    w->object.rot.f[1] = ang;
     attachment = w->attachment;
     func_01B047F0(attachment, D_01B0F660, D_01B00440);
     w->object.attachment = attachment;
@@ -55,7 +55,7 @@ void func_01B01F80(void)
     if (D_01B09070 == 1) {
         float rot[4];
         float ofs[4];
-        OvlTask *t;
+        P8Task *t;
 
         func_01B034B0(0, 1);
         func_01B039B8(0, w->matrix);
@@ -84,7 +84,7 @@ void func_01B01F80(void)
         w->flightFrames = 0x41;
         func_01B037B0(0, 0);
         t = func_01B04D08(D_01B01D98);
-        t->b18 = 1;
+        t->group = 1;
         func_01B04ED0(t);
     }
     color = &w->color;

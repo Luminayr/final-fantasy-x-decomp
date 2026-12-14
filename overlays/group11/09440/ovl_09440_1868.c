@@ -10,12 +10,11 @@ extern u8 *D_01B0A23C;
 extern int D_01B0A1F0;
 extern int D_01B0A2B4;
 extern int D_01B0A2D8;
-extern u8 D_01B0A1F8[];
 extern u8 D_01B0A240[];
 extern u8 D_01B0A2A0[];
 extern u8 D_01B10910[];
 extern u8 D_01B00658[];
-extern void D_01B06750(PathObject *);
+extern void D_01B06750(P8PObj *);
 
 void func_01B07538(void);
 int func_01B09760(void *a0);
@@ -77,7 +76,7 @@ void func_01B01910(void)
     int r;
 
     if (func_0011ABB8() == 0) {
-        r = func_01B06290(D_01B0A1F8, D_01B0A23C);
+        r = func_01B06290(&D_01B0A1F8, D_01B0A23C);
     } else {
         r = 0;
     }
@@ -149,35 +148,35 @@ void func_01B01AF8(void)
     EffectWork *w = D_01B0A2C0;
 
     if (D_01B0A2D8 != 0) {
-        PathObject *s1 = &w->objects[6];
+        P8PObj *s1 = &w->objects[6];
         float ang;
         u8 *s0;
 
-        func_01B061B0(D_01B0A1F8, s1, 6, 0, 0, 0, 0.2f);
+        func_01B061B0(&D_01B0A1F8, s1, 6, 0, 0, 0, 0.2f);
         {
-            float *dst = s1->position;
+            float *dst = s1->trans.f;
             float *src = w->origin;
             MMI_COPY_LQ_A3(dst, src);
             MMI_COPY_SQ_A3(dst);
         }
-        s1->position[1] -= 14.8f;
-        s1->offset[0] = 0.5f;
-        s1->offset[2] = -4.8f;
-        s1->rotation[0] = -0.47123894f;
+        s1->trans.f[1] -= 14.8f;
+        s1->offset.f[0] = 0.5f;
+        s1->offset.f[2] = -4.8f;
+        s1->rot.f[0] = -0.47123894f;
         ang = w->angle + 0.3455752f;
         if (ang > 3.1415927f) {
             ang -= 6.2831855f;
         } else if (ang < -3.1415927f) {
             ang += 6.2831855f;
         }
-        s1->rotation[1] = ang;
+        s1->rot.f[1] = ang;
         s0 = w->attachment;
         func_01B05938(s0, D_01B10910, D_01B00658);
         s1->attachment = s0;
     }
 }
 
-void func_01B01C48(PathObject *obj)
+void func_01B01C48(P8PObj *obj)
 {
     float m0[4][4];
     float m1[4][4];
@@ -192,37 +191,37 @@ void func_01B01C48(PathObject *obj)
     func_002DD998(m0[2], m0[2], sc);
     func_002DD128(m1);
     func_002DD1C8(m1, m1, 1.5707964f);
-    func_002DCE38(obj->matrix, m0, m1);
-    func_00108910(s1, 0xE, obj->position);
+    func_002DCE38(obj->basis.matrix, m0, m1);
+    func_00108910(s1, 0xE, obj->trans.f);
 }
 
-void func_01B01D30(PathObject *obj)
+void func_01B01D30(P8PObj *obj)
 {
-    int c = obj->countdown - 1;
+    int c = obj->param.countdown - 1;
     int v;
 
-    obj->countdown = c;
+    obj->param.countdown = c;
     v = (c << 12) / 30;
     obj->channels[3] = v;
     obj->channels[2] = v;
     obj->channels[1] = v;
     obj->channels[0] = v;
     if (c == 0) {
-        obj->update = 0;
+        obj->on_tick = 0;
     }
 }
 
-void func_01B01D78(PathObject *obj)
+void func_01B01D78(P8PObj *obj)
 {
-    obj->countdown = 0x1E;
-    obj->update = func_01B01D30;
+    obj->param.countdown = 0x1E;
+    obj->on_tick = func_01B01D30;
 }
 
 void func_01B01D90(void)
 {
     EffectWork *w = D_01B0A2C0;
     int idx;
-    PathObject *s0;
+    P8PObj *s0;
 
     if (D_01B0A2D8 != 0) {
         idx = 8;
@@ -231,35 +230,35 @@ void func_01B01D90(void)
         idx = 7;
     }
     s0 = &w->objects[idx];
-    func_01B061B0(D_01B0A1F8, s0, idx, 0, 0x9B, func_01B01D78, 0.02f);
-    s0->rotation[1] = w->angle;
-    s0->update = func_01B01C48;
+    func_01B061B0(&D_01B0A1F8, s0, idx, 0, 0x9B, func_01B01D78, 0.02f);
+    s0->rot.f[1] = w->angle;
+    s0->on_tick = func_01B01C48;
     s0->mode = 2;
 }
 
 void func_01B01E60(void)
 {
     EffectWork *w = D_01B0A2C0;
-    PathObject *s0 = &w->objects[9];
+    P8PObj *s0 = &w->objects[9];
     float ang;
     u8 *v0;
 
-    func_01B061B0(D_01B0A1F8, s0, 9, 0, 0, 0, 0.08f);
+    func_01B061B0(&D_01B0A1F8, s0, 9, 0, 0, 0, 0.08f);
     {
-        float *dst = s0->position;
+        float *dst = s0->trans.f;
         float *src = w->origin;
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }
-    s0->position[1] -= 0.5f;
-    s0->offset[2] = -20.0f;
+    s0->trans.f[1] -= 0.5f;
+    s0->offset.f[2] = -20.0f;
     ang = w->angle - 0.31415927f;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    s0->rotation[1] = ang;
+    s0->rot.f[1] = ang;
     v0 = w->effect;
     v0[0x80] = 0x80;
     v0[0x81] = 0x40;
@@ -274,7 +273,7 @@ void func_01B01E60(void)
     v0[0x99] = 0;
     func_01B09860(v0, 0x14);
     if (D_01B0A2D8 != 0) {
-        EffectTrack *track = &w->tracks[1];
+        P8EffectTrack *track = &w->tracks[1];
         func_01B09A18(track, 0.7f, 0.6f, 0x28, 0);
         track->value10 = 0.7f;
     }
@@ -301,18 +300,18 @@ void func_01B01FF0(PathTask *arg)
         pos[1] = func_01B06D90(t, &path->startCopy[1], 7, 4);
         pos[2] = func_01B06D90(t, &path->startCopy[2], 7, 4);
         if (path->spline.mode == 2) {
-            if (func_01B07088(path->moving.position, pos) > 0.0f) {
-                func_01B06EE0(path->moving.rotation, path->moving.position, pos);
+            if (func_01B07088(path->moving.trans.f, pos) > 0.0f) {
+                func_01B06EE0(path->moving.rot.f, path->moving.trans.f, pos);
             }
         }
-        MMI_COPY_LQ_A3(path->moving.position, pos);
-        MMI_COPY_SQ_A3(path->moving.position);
+        MMI_COPY_LQ_A3(path->moving.trans.f, pos);
+        MMI_COPY_SQ_A3(path->moving.trans.f);
     } else {
         if (path->intensity < 2) {
             goto kill;
         }
         path->intensity -= 2;
-        MMI_COPY_LQ_A3(pos, path->moving.position);
+        MMI_COPY_LQ_A3(pos, path->moving.trans.f);
         MMI_COPY_SQ_A3(pos);
     }
     if (path->spline.mode == 2) {
@@ -322,10 +321,10 @@ void func_01B01FF0(PathTask *arg)
     }
     if (path->spline.frames == 0) {
         int effectId;
-        PathUpdate cb;
-        PathObject *impact;
+        P8PObjFn cb;
+        P8PObj *impact;
 
-        func_01B06620(D_01B0A1F8, &path->moving);
+        func_01B06620(&D_01B0A1F8, &path->moving);
         switch (path->spline.mode) {
         case 0:
             effectId = 4;
@@ -339,10 +338,10 @@ void func_01B01FF0(PathTask *arg)
         }
         cb = (path->spline.center == 1) ? D_01B06750 : 0;
         impact = &path->impact;
-        func_01B061B0(D_01B0A1F8, impact, effectId, 0, 0, cb, 0.05f);
-        impact->rotation[1] = path->moving.rotation[1];
+        func_01B061B0(&D_01B0A1F8, impact, effectId, 0, 0, cb, 0.05f);
+        impact->rot.f[1] = path->moving.rot.f[1];
         {
-            float *dst = path->impact.position;
+            float *dst = path->impact.trans.f;
             MMI_COPY_LQ_A3(dst, pos);
             MMI_COPY_SQ_A3(dst);
         }

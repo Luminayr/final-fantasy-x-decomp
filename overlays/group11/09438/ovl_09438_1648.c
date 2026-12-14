@@ -18,7 +18,7 @@ void func_01B063F0(void);
 int func_01B08618(void *a0);
 int func_0011ABB8(void);
 int func_01B041E8(void *a0);
-int func_01B05148(OvlMgr *a0, void *a1);
+int func_01B05148(P8PppMgr *a0, void *a1);
 void func_001CDDD8(int a0);
 void func_01B02748(int a0, void *a1, int a2);
 float func_01B02620(int a0);
@@ -33,7 +33,7 @@ void func_00297CE8(struct Chr *key);
 void func_01B02878(int a0, void *a1);
 float func_01B05F80(void *a0, void *a1);
 void func_01B08E20(SceneEffect *a0, void *a1, void *a2, int a3);
-void **func_01B055F8(OvlMgr *a0, int a1);
+void **func_01B055F8(P8PppMgr *a0, int a1);
 AnimatedParticleSlot *func_01B08920(void);
 void func_01B06430(ParticleSlotAnimation *a0, void *a1);
 float func_002B3DB0(float f0);
@@ -43,7 +43,7 @@ float func_01B05BE0(float f0, float f1, float f2, float f3, float f4, float f5);
 
 void func_01B01828(void);
 
-void func_01B01648(OvlTask *a0)
+void func_01B01648(P8Task *a0)
 {
     SceneWork *w = D_01B09058;
     int r;
@@ -61,7 +61,7 @@ void func_01B01648(OvlTask *a0)
     }
 }
 
-void func_01B016F0(OvlTask *task)
+void func_01B016F0(P8Task *task)
 {
     SceneWork *w = D_01B09058;
     int r;

@@ -1,8 +1,7 @@
 /* Set up three curved paths from the effect origin to the battle position. */
 #include "paths.h"
 
-extern u8 D_01B0A1F8[];
-extern void **func_01B06740(void *, int);
+extern void **func_01B06740(P8PppMgr *, int);
 extern void func_01B06FE8(void *, void *, void *), func_01B03890(int, void *, int);
 extern void func_01B07758(void *, void *, void *);
 extern PathTask *func_01B05E50(void (*)(PathTask *));
@@ -124,7 +123,7 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
     frame.offset.f[2] = dz; \
     func_01B06FE8(rotationArg, frame.point.f, offsetArg); \
     frame.point.f[1] += 1; \
-    objectPosition = path->moving.position; \
+    objectPosition = path->moving.trans.f; \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
     COPY_POINT(objectPosition, frame.point.f); \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
@@ -169,7 +168,7 @@ void func_01B02D18(void)
     register EffectWork *work __asm__("$23") = D_01B0A2C0;
     /* DEBT(FAKE): Keep the quarter-point address live across the dispatch. */
     int quarterIndex;
-    void *shape = *func_01B06740(D_01B0A1F8, 3);
+    void *shape = *func_01B06740(&D_01B0A1F8, 3);
     float angle;
     /* DEBT(REG): Keep path in $22 for the assignment from work->paths. */
     register CurvedPath *path __asm__("$22");
@@ -223,8 +222,8 @@ void func_01B02D18(void)
         spline = &record->spline;
         /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
         COPY_POINT(frame.point.f, originAddress);
-        func_01B061B0(D_01B0A1F8, &path->moving, 0, 0, 0, 0, 0.008f);
-        record->moving.rotation[1] = work->angle;
+        func_01B061B0(&D_01B0A1F8, &path->moving, 0, 0, 0, 0, 0.008f);
+        record->moving.rot.f[1] = work->angle;
         pathBase = &path->startCopy;
         middle = &middlePath->spline.control[2];
         quarterIndex = 1;
@@ -236,7 +235,7 @@ void func_01B02D18(void)
             frame.offset.f[2] = -20;
             func_01B06FE8(frame.rotation.f, frame.point.f, frame.offset.f);
             frame.point.f[1] += 1;
-            objectPosition = path->moving.position;
+            objectPosition = path->moving.trans.f;
             /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */
             COPY_POINT(objectPosition, frame.point.f);
             /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */

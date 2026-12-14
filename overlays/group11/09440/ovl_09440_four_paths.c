@@ -1,8 +1,7 @@
 /* Set up four curved paths from the effect origin to the battle position. */
 #include "paths.h"
 
-extern u8 D_01B0A1F8[];
-extern void **func_01B06740(void *, int);
+extern void **func_01B06740(P8PppMgr *, int);
 extern void func_01B06FE8(void *, void *, void *), func_01B03890(int, void *, int);
 extern void func_01B07758(void *, void *, void *);
 extern PathTask *func_01B05E50(void (*)(PathTask *));
@@ -54,12 +53,12 @@ static __inline__ void addStart(float *out, float *start)
     if ((type) == 2) { \
         /* DEBT(REG): Keep scale in $f12 for the assignment from 0.012f. */ \
         register float scale __asm__("$f12"); \
-        u8 *asset; \
+        P8PppMgr *asset; \
         scale = 0.012f; \
-        asset = D_01B0A1F8; \
+        asset = &D_01B0A1F8; \
         func_01B061B0(asset, &path->moving, 2, 0, 0, 0, scale); \
-    } else func_01B061B0(D_01B0A1F8, &path->moving, (type), 0, 0, 0, (narrow) ? 0.012f : 0.008f); \
-    record->moving.rotation[1] = work->angle; \
+    } else func_01B061B0(&D_01B0A1F8, &path->moving, (type), 0, 0, 0, (narrow) ? 0.012f : 0.008f); \
+    record->moving.rot.f[1] = work->angle; \
     if (narrow) { \
         frame.offset.w[0] = 0; \
         frame.offset.f[2] = -20; \
@@ -71,7 +70,7 @@ static __inline__ void addStart(float *out, float *start)
     /* DEBT(ORDER): Require 1.0f at this point to constrain instruction scheduling. */ \
     __asm__("" : : "f"(1.0f)); \
     frame.point.f[1] += 1; \
-    objectPosition = path->moving.position; \
+    objectPosition = path->moving.trans.f; \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
     COPY_POINT(objectPosition, frame.point.f); \
     /* DEBT(FAKE): COPY_POINT supplies the handwritten lq, sq sequence at this use. */ \
@@ -136,7 +135,7 @@ void func_01B02280(void)
 {
     PathFrame frame;
     EffectWork *work = D_01B0A2C0;
-    void *shape = *func_01B06740(D_01B0A1F8, 3);
+    void *shape = *func_01B06740(&D_01B0A1F8, 3);
     float angle;
     CurvedPath *cursor;
     /* DEBT(REG): Retain the EE register assignments for path and mode operands. */
