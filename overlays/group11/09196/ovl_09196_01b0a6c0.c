@@ -1,27 +1,7 @@
 #include "blur_node.h"
+#include "p6_attach.h"
 
 extern P6NodeVt g_vt_a6c0;
-
-static inline void attach_node(P6Node *n, P6Node *p, P6NodeVt *vt)
-{
-    n->vt = vt;
-    n->mark = 0xFF;
-    n->last = n;
-    n->first = n;
-    n->parent = p;
-    n->b1B = 0;
-    if (p != 0) {
-        n->next = p;
-        n->prev = p->last;
-        if (p->last == p) {
-            p->first = n;
-        } else {
-            p->last->next = n;
-        }
-        p->last = n;
-        p->count++;
-    }
-}
 
 void func_01B0A6C0(BlurNodeInit *a)
 {
@@ -32,7 +12,7 @@ void func_01B0A6C0(BlurNodeInit *a)
     register ComponentTransformNode *transform __asm__("$4");
     BlurPositionNode *position;
 
-    attach_node(&ap->object->node, ap->parent, &g_vt_a6c0);
+    P6AttachNode(&ap->object->node, ap->parent, &g_vt_a6c0);
     o = ap->object;
     two = 2;
     transform = ap->transform;

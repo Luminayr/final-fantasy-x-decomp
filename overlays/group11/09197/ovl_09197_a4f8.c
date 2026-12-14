@@ -1,138 +1,93 @@
-#include "p6_overlay.h"
+#include "p6_attach.h"
 
 extern P6NodeVt D_01B08C10;
 
 typedef struct {
-    P6Node node;
-    u16 cap;
-    u16 stride;
-    u32 base;
-    u32 p24;
-    u32 p28;
-    u16 h2C;
-    u16 h2E;
-    u16 widx;
-    u16 used;
-    u16 ridx;
-} ObjA4F8;
-
-typedef struct {
-    ObjA4F8 *obj;
-    P6Node *parent;
-    u32 base;
-    u16 cap;
-    u16 stride;
-} ArgA4F8;
-
-typedef struct {
-    ObjA4F8 *obj;
+    P6RingNode *obj;
     u16 n;
     u16 out_n1;
     u16 out_n2;
     u16 pad0A;
-    u32 out_p1;
-    u32 out_p2;
+    u8 *out_p1;
+    u8 *out_p2;
 } ArgA588;
 
-static inline void attach_node(P6Node *n, P6Node *p, P6NodeVt *vt)
+void func_01B0A4F8(P6RingInit *a)
 {
-    n->vt = vt;
-    n->mark = 0xFF;
-    n->last = n;
-    n->first = n;
-    n->parent = p;
-    n->b1B = 0;
-    if (p != 0) {
-        n->next = p;
-        n->prev = p->last;
-        if (p->last == p) {
-            p->first = n;
-        } else {
-            p->last->next = n;
-        }
-        p->last = n;
-        p->count++;
-    }
-}
-
-void func_01B0A4F8(ArgA4F8 *a)
-{
-    attach_node(&a->obj->node, a->parent, &D_01B08C10);
-    a->obj->cap = a->cap;
-    a->obj->base = a->base;
-    a->obj->stride = a->stride;
-    a->obj->ridx = 0;
-    a->obj->used = 0;
-    a->obj->widx = 0;
+    P6AttachRing(a, &D_01B08C10);
 }
 
 void func_01B0A588(ArgA588 *a)
 {
-    ObjA4F8 *o = a->obj;
+    P6RingNode *o = a->obj;
     u16 n = a->n;
     u16 widx;
     u16 end;
 
-    if (n > o->cap) {
+    if (n > o->capacity) {
         a->out_n1 = 0;
         return;
     }
 
-    widx = o->widx;
+    widx = o->writeIndex;
+    /* DEBT(ORDER): Read the write index before loading stride and storage. */
     __asm__("" : "+r"(widx));
     {
         u32 st = o->stride;
-        register u32 bs __asm__("$3") = o->base;
+        /* DEBT(REG): Keep storage in v1 while computing the first output address. */
+        register u8 *bs __asm__("$3") = o->storage;
         a->out_p1 = bs + widx * st;
     }
     end = widx + n;
 
-    if (end <= o->cap) {
+    if (end <= o->capacity) {
         a->out_n1 = n;
         a->out_n2 = 0;
-        if (end == o->cap) {
-            o->widx = 0;
+        if (end == o->capacity) {
+            o->writeIndex = 0;
         } else {
-            o->widx = end;
+            o->writeIndex = end;
         }
     } else {
-        u16 tmp1 = o->cap - widx;
-        u16 tmp2 = n - (o->cap - widx);
+        u16 tmp1 = o->capacity - widx;
+        u16 tmp2 = n - (o->capacity - widx);
         a->out_n1 = tmp1;
         a->out_n2 = tmp2;
-        a->out_p2 = o->base;
-        o->widx = end - o->cap;
+        a->out_p2 = o->storage;
+        o->writeIndex = end - o->capacity;
     }
 
-    if (o->used < o->cap) {
-        o->used += a->n;
-        if (o->used > o->cap) {
-            o->used = o->cap;
+    if (o->usedCount < o->capacity) {
+        o->usedCount += a->n;
+        if (o->usedCount > o->capacity) {
+            o->usedCount = o->capacity;
         }
     } else {
-        o->ridx = o->widx;
+        o->readIndex = o->writeIndex;
     }
 
     {
-        u32 r0 = o->ridx;
+        u32 r0 = o->readIndex;
         u32 stride2 = o->stride;
-        u32 base2 = o->base;
+        u8 *base2 = o->storage;
+        /* DEBT(REG): Pass the truncated read end in a3 to the wrap comparison. */
         register u32 sum16 __asm__("$7");
+        /* DEBT(REG): Use a0 for the wrap condition before splitting the segments. */
         register int cmp __asm__("$4");
+        /* DEBT(REG): Truncate the index sum in v0 before comparing against capacity. */
         register u16 tmp __asm__("$2");
-        r0 = base2 + r0 * stride2;
-        o->p24 = r0;
-        tmp = o->ridx + o->used;
+        o->segments[0] = base2 + r0 * stride2;
+        tmp = o->readIndex + o->usedCount;
         sum16 = tmp;
-        cmp = ((u16)sum16 > o->cap);
+        cmp = ((u16)sum16 > o->capacity);
         if (cmp) {
-            o->h2C = o->cap - o->ridx;
-            o->h2E = o->used - (o->cap - o->ridx);
-            o->p28 = base2;
+            o->lengths[0] = o->capacity - o->readIndex;
+            o->lengths[1] = o->usedCount - (o->capacity - o->readIndex);
+            o->segments[1] = base2;
         } else {
-            o->h2C = o->used;
-            o->h2E = 0;
-            o->p28 = o->used * stride2 + base2;
+            o->lengths[0] = o->usedCount;
+            o->lengths[1] = 0;
+            o->segments[1] = o->usedCount * stride2 + base2;
         }
     }
 }

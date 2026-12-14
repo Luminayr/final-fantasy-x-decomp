@@ -1,64 +1,30 @@
-#include "p6_overlay.h"
+#include "blur_node.h"
+#include "p6_attach.h"
 
 extern P6NodeVt D_01B08C50;
 
-typedef struct {
-    P6Node node;
-    u8 pad1C[0x50];
-    int w6C;
-    void *p70;
-    void *p74;
-    u8 b78;
-} ObjB208;
-
-typedef struct {
-    ObjB208 *obj;
-    P6Node *parent;
-    void *p08;
-    void *p0C;
-} ArgB208;
-
-static inline void attach_node(P6Node *n, P6Node *p, P6NodeVt *vt)
+void func_01B0B208(BlurNodeInit *a)
 {
-    n->vt = vt;
-    n->mark = 0xFF;
-    n->last = n;
-    n->first = n;
-    n->parent = p;
-    n->b1B = 0;
-    if (p != 0) {
-        n->next = p;
-        n->prev = p->last;
-        if (p->last == p) {
-            p->first = n;
-        } else {
-            p->last->next = n;
-        }
-        p->last = n;
-        p->count++;
-    }
-}
-
-void func_01B0B208(ArgB208 *a)
-{
-    ArgB208 *ap = a;
-    ObjB208 *o;
+    BlurNodeInit *ap = a;
+    BlurNode *o;
     int one;
-    register void *p0c __asm__("$4");
-    void *p08;
+    /* DEBT(REG): Load the transform child in a0 before the position child. */
+    register ComponentTransformNode *transform __asm__("$4");
+    BlurPositionNode *position;
 
-    attach_node(&ap->obj->node, ap->parent, &D_01B08C50);
-    o = ap->obj;
+    P6AttachNode(&ap->object->node, ap->parent, &D_01B08C50);
+    o = ap->object;
     one = 1;
-    p0c = ap->p0C;
-    p08 = ap->p08;
-    o->b78 = 0;
-    __asm__ volatile("");
-    o->p74 = p0c;
+    transform = ap->transform;
+    position = ap->position;
+    o->bufferOffset = 0;
+    o->transform = transform;
     {
-        register ObjB208 *o2 __asm__("$3") = ap->obj;
+        /* DEBT(REG): Reload the blur object in v1 for the final flags store. */
+        register BlurNode *o2 __asm__("$3") = ap->object;
+        /* DEBT(ORDER): Keep the second object pointer live through the position store. */
         __asm__ volatile("" : "+r"(o2));
-        o->p70 = p08;
-        o2->w6C = one;
+        o->position = position;
+        o2->fade.flags = one;
     }
 }
