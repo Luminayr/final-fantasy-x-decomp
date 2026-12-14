@@ -1,3 +1,4 @@
+#include "p8_character_path.h"
 #include "ffx/oef2.h"
 #include "p8_effects.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09244 (0x01B00820..0x01B00AF4)
@@ -24,23 +25,13 @@ typedef struct OvlCtx {
     u8 pad124[0x0C];
 } OvlCtx;
 
-typedef struct SubC0 {
-    u8 pad00[0x14];
-    int w14;
-    u8 pad18[0x90];
-    int wA8;
-    u8 padAC[0x04];
-    u16 hB0;
-    u8 padB2[0x0E];
-} SubC0;
-
 extern u8 D_01B00040[];
 extern int D_01B00388[4];
 extern u8 D_01B00398[];
 extern u8 D_01B003C8[];
 extern u8 D_01B05128[];
 extern OvlCtx D_01B05150[4];
-extern SubC0 D_01B05610[2];
+extern P8CharacterPath D_01B05610[2];
 extern P8SoundFollower D_01B05790;
 extern int D_01B057F0;
 extern P8PppMgr D_01B057F8;
@@ -60,7 +51,7 @@ void func_01B03900(void *, void *, int, int, float, int, void *);
 int func_01B00D90(int);
 void func_01B04630(void *, void *, void *);
 void func_01B04738(void *, void *, void *);
-void func_01B04C88(void *, int, void *, int, float, float, float);
+void func_01B04C88(P8CharacterPath *, int, void *, int, float, float, float);
 void func_01B04FB0(P8SoundFollower *, void *, void *, int);
 void func_01B029C8(int, void *, void *);
 u8 *func_01B035A0(void *);
@@ -117,7 +108,7 @@ int func_01B00820(void)
 
     func_01B04C88(&D_01B05610[0], -1, &v0, 0x1E, 0.5f, 0.7f, 0.99f);
     D_01B057F0 = 0;
-    D_01B05610[0].w14 = 1;
+    D_01B05610[0].sequenceDone = 1;
     func_01B04FB0(&D_01B05790, &D_01B0B1B0, D_01B00398, 1);
     D_01B05790.target = -1;
     func_01B029C8(-1, D_01B05128, D_01B003C8);

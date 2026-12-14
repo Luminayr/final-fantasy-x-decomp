@@ -109,7 +109,7 @@ void ovl_09355_0bf8(P8Task *a0)
             func_01B01D10(-1, 0);
         }
     }
-    if (func_01B03A48(&D_01B05608, D_01B05784) == 1 && (D_01B05420.flags & 0x8000)) {
+    if (func_01B03A48(&D_01B05608, D_01B05784) == 1 && (D_01B05420.flags & P8_PATH_COMPLETE)) {
         a0->arg.value = 3;
         a0->top->fn = D_01B00928;
     }

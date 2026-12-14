@@ -103,7 +103,7 @@ int ovl_09552_0a58(void)
 
     func_01B05120(&D_01B059F0[0], -1, &v00, 27, 0.2f, 1.0f, 1.0f);
     D_01B05CA8 = 120;
-    D_01B059F0[0].mode = 1;
+    D_01B059F0[0].sequenceDone = 1;
     D_01B059F0[0].delay = 56;
     D_01B059F0[1].flags = 0;
 
@@ -232,7 +232,7 @@ void ovl_09552_0f30(P8Task *a0)
         if (--D_01B05CA8 == 0) {
             func_01B01650(-1, &v00);
             func_01B05120(&D_01B059F0[1], -1, &v00, 19, 0.1f, 1.2f, 1.0f);
-            D_01B059F0[1].mode = 1;
+            D_01B059F0[1].sequenceDone = 1;
         }
     }
     if (D_01B05CA4 > 0) {
@@ -241,7 +241,7 @@ void ovl_09552_0f30(P8Task *a0)
         }
     }
     r = func_01B02F18(D_01B059C8);
-    if (func_01B03E78(&D_01B05CB0, D_01B061B4) == 1 && r == 1 && D_01B05CA4 == 0 && (D_01B059F0[1].flags & 0x8000)) {
+    if (func_01B03E78(&D_01B05CB0, D_01B061B4) == 1 && r == 1 && D_01B05CA4 == 0 && (D_01B059F0[1].flags & P8_PATH_COMPLETE)) {
         func_01B031B8(D_01B059C8, 0);
         a0->arg.value = 3;
         a0->top->fn = D_01B00A38;

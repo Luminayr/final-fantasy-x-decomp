@@ -1,4 +1,5 @@
-#include "burst_controller.h"
+#include "bounce_particle.h"
+#include "p8_character_path.h"
 #include "blur_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
@@ -38,7 +39,7 @@ extern P8PppMgr D_01B084D8;
 extern u8 D_01B0DC20[];
 extern u8 D_01B00040[];
 extern P8PObj D_01B08520;
-extern BurstController D_01B06D10;
+extern P8CharacterPath D_01B06D10;
 extern s32 D_01B00510[];
 extern P8PObj D_01B07AD0[];
 extern EntryE0 D_01B073D0[];
@@ -52,7 +53,7 @@ extern void func_01B04208(void *, void *, void *, s32);
 extern void func_01B02008(void *);
 extern void func_01B042E0(void *, void *, s32, s32, s32, void *, float);
 extern float func_01B01898(s32);
-extern void func_01B06768(BurstController *, s32, float *, s32, float, float, float);
+extern void func_01B06768(P8CharacterPath *, s32, float *, s32, float, float, float);
 extern void func_01B033A8(s32, void *, void *);
 extern void func_01B019C0(s32, void *, s32);
 extern void func_01B02C30(s32, void *);
@@ -69,7 +70,7 @@ extern void func_01B06A90(BlurTrack *, s32);
 extern void func_01B00E20(P8Task *);
 extern void func_01B00E50(P8Task *);
 extern void func_01B00F88(P8Task *);
-extern void func_01B01130(BurstController *);
+extern void func_01B01130(P8CharacterPath *);
 extern void func_01B04890(void);
 
 s32 ovl_09295_0940(void)
@@ -103,12 +104,12 @@ s32 ovl_09295_0940(void)
     }
 
     {
-        BurstController *o = &D_01B06D10;
+        P8CharacterPath *o = &D_01B06D10;
         func_01B06768(o, -1, v00, 0x1E, 0.02f, 0.03f, 0.99f);
         func_01B033A8(-1, o, D_01B004A0);
-        o->wA8 = 0xE;
-        o->onTick = func_01B01130;
-        o->flags |= 1;
+        o->delay = 0xE;
+        o->onStep = func_01B01130;
+        o->flags |= P8_PATH_RUN_SEQUENCE_DURING_DELAY;
     }
 
     e = D_01B07AD0;
@@ -167,8 +168,7 @@ s32 ovl_09295_0940(void)
     func_01B06170((BounceParticle *)(p + 0x166000), 0x80);
 
     {
-        /* DEBT(REG): Keep o in $3 to avoid an extra move. */
-        register BlurTrack *o __asm__("$3") = &D_01B08450;
+        BlurTrack *o = &D_01B08450;
         o->onFinish = 0;
         o->start = 0x3C;
         o->end = 0;

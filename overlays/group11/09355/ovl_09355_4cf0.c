@@ -75,7 +75,7 @@ void ovl_09355_4e78(P8Task *a0)
     int r;
 
     if (s0->delay > 0) {
-        if (s0->flags & 1) {
+        if (s0->flags & P8_PATH_RUN_SEQUENCE_DURING_DELAY) {
             func_01B02AE8(s0);
         }
         s0->delay--;
@@ -110,7 +110,7 @@ void ovl_09355_4e78(P8Task *a0)
 
     r = func_01B02AE8(s0);
     if (s0->remaining <= 0 && r == 1) {
-        s0->flags |= 0x8000;
+        s0->flags |= P8_PATH_COMPLETE;
         func_01B03688(a0);
     }
 }

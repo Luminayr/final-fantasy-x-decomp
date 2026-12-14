@@ -1,3 +1,4 @@
+#include "p8_character_path.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 
@@ -15,13 +16,6 @@ typedef struct {
     u8 pad118[0x18];
 } OvlCtx;
 
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-    u8 pad18[0x98];
-    u16 hB0;
-} Obj5520;
-
 extern u8 D_01B00040[];
 extern u8 D_01B004A0[];
 extern u8 D_01B004B8[];
@@ -29,7 +23,7 @@ extern void D_01B008E0(P8Task *);
 extern u8 D_01B03EE0[];
 extern u8 D_01B05168[];
 extern OvlCtx D_01B05190[];
-extern Obj5520 D_01B05520;
+extern P8CharacterPath D_01B05520;
 extern P8SoundFollower D_01B056A0;
 extern P8PppMgr D_01B05700;
 extern u8 *D_01B05740;
@@ -51,7 +45,7 @@ extern void func_01B03940(void *, void *, float, int, int, int, void *);
 extern int func_01B03A20(void *, void *);
 extern void func_01B04670(Vec4 *, Vec4 *, Vec4 *);
 extern void func_01B04778(Vec4 *, Vec4 *, Vec4 *);
-extern void func_01B04CC8(void *, int, Vec4 *, int, float, float, float);
+extern void func_01B04CC8(P8CharacterPath *, int, Vec4 *, int, float, float, float);
 extern void func_01B04FF0(P8SoundFollower *, void *, void *, int);
 
 void ovl_09243_0bd0(P8Task *a0);
@@ -99,7 +93,7 @@ int ovl_09243_0900(void)
     func_01B04778(&v20, &v10, &v30);
 
     func_01B04CC8(&D_01B05520, -1, &v10, 28, 0.5f, 1.2f, 0.99f);
-    D_01B05520.w14 = 1;
+    D_01B05520.sequenceDone = 1;
     func_01B04FF0(&D_01B056A0, D_01B0AAA0, D_01B004A0, 1);
     D_01B056A0.target = -1;
     func_01B02A08(-1, D_01B05168, D_01B004B8);
@@ -110,7 +104,7 @@ int ovl_09243_0900(void)
 void ovl_09243_0bd0(P8Task *a0)
 {
     int r = func_01B02AC0(D_01B05168);
-    if (func_01B03A20(&D_01B05700, D_01B05744) == 1 && r == 1 && (D_01B05520.hB0 & 0x8000)) {
+    if (func_01B03A20(&D_01B05700, D_01B05744) == 1 && r == 1 && (D_01B05520.flags & P8_PATH_COMPLETE)) {
         a0->arg.value = 3;
         a0->top->fn = D_01B008E0;
     }

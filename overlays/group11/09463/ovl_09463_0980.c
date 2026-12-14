@@ -1,18 +1,12 @@
+#include "p8_character_path.h"
 #include "color_track.h"
 #include "p8_particle_setup.h"
-
-typedef struct {
-    u8 pad00[0xA8];
-    s32 wA8;
-    u8 padAC[0x4];
-    s16 hB0;
-} Struct6450;
 
 extern u8 D_01B00040[];
 extern u8 D_01B004F0[];
 extern u8 D_01B00508[];
 extern u8 D_01B042F0[];
-extern Struct6450 D_01B06450;
+extern P8CharacterPath D_01B06450;
 extern ColorTrack D_01B06510;
 extern u8 D_01B065B0[];
 extern s32 D_01B06630;
@@ -42,7 +36,7 @@ extern void func_01B03D50(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B04A80(float *, float *, float *);
 extern void func_01B04B88(float *, float *, float *);
 extern float func_01B04C28(float *, float *);
-extern void func_01B05788(void *, s32, float *, float, float, float, s32);
+extern void func_01B05788(P8CharacterPath *, s32, float *, float, float, float, s32);
 extern void func_01B05AB0(void *, s32, s32);
 extern void func_01B05C68(void *, float, float, s32, s32);
 extern void func_01B05EA0(void *, s32);
@@ -96,8 +90,8 @@ s32 func_01B00980(void) {
         func_01B05788(&D_01B06450, -1, pvec1, 0.25f, 0.7f, 1.0f, n);
     }
     func_01B02E18(-1, &D_01B06450, D_01B00508);
-    D_01B06450.hB0 = 1;
-    D_01B06450.wA8 = 9;
+    D_01B06450.flags = P8_PATH_RUN_SEQUENCE_DURING_DELAY;
+    D_01B06450.delay = 9;
     func_01B025B0(-1, n, 2.0f, 0.3f, 0.3f);
 
     {

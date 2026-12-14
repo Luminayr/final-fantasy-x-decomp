@@ -1,4 +1,5 @@
-#include "burst_controller.h"
+#include "bounce_particle.h"
+#include "p8_character_path.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
@@ -18,7 +19,7 @@ extern u8 D_01B0D2E0[];
 extern u8 D_01B00040[];
 extern P8PObj D_01B07BF0;
 extern P8PObj D_01B071C0[];
-extern BurstController D_01B06A40[];
+extern P8CharacterPath D_01B06A40[];
 extern s32 D_01B004D8[];
 extern P8SoundFollower D_01B07B40;
 extern u8 D_01B00450[];
@@ -30,7 +31,7 @@ extern void func_01B04020(void *, void *, void *, s32);
 extern void func_01B01E20(void *);
 extern void func_01B040F8(void *, void *, s32, s32, s32, void *, float);
 extern float func_01B016B0(s32);
-extern void func_01B06580(BurstController *, s32, float *, s32, float, float, float);
+extern void func_01B06580(P8CharacterPath *, s32, float *, s32, float, float, float);
 extern signed char func_001B5258(s32);
 extern int func_001B5298(s32, s32);
 extern void func_01B017D8(s32, void *, s32);
@@ -43,9 +44,9 @@ extern void func_01B05B30(void *, s32);
 extern P8Task *func_01B05F88(BounceParticle *, s32);
 extern void func_01B00C48(P8Task *);
 extern void func_01B00C78(P8Task *);
-extern void func_01B00DA0(BurstController *);
-extern void func_01B00EC8(BurstController *);
-extern void func_01B013A8(void);
+extern void func_01B00DA0(P8CharacterPath *);
+extern void func_01B00EC8(P8CharacterPath *);
+extern void func_01B013A8(P8CharacterPath *);
 extern void func_01B046A8(void);
 
 s32 ovl_09294_0900(void)
@@ -54,7 +55,7 @@ s32 ovl_09294_0900(void)
     u8 *p = D_01B6F3C0;
     P8PppMgr *mgr;
     P8PObj *e;
-    BurstController *c;
+    P8CharacterPath *c;
     s32 i;
     P8Task *t;
 
@@ -80,10 +81,10 @@ s32 ovl_09294_0900(void)
 
     c = D_01B06A40;
     func_01B06580(c, -1, v00, 0x1E, 0.02f, 0.03f, 0.99f);
-    c->w14 = 1;
-    c->wA8 = 0xE;
-    c->onTick = func_01B00EC8;
-    c->onFinish = func_01B013A8;
+    c->sequenceDone = 1;
+    c->delay = 0xE;
+    c->onStep = func_01B00EC8;
+    c->onArrival = func_01B013A8;
     c++;
 
     for (i = 0; i < 18; i++) {
@@ -99,8 +100,8 @@ s32 ovl_09294_0900(void)
         e++;
         func_01B06580(c, i, v00, 0x10, 0.6f, 1.2f, 1.0f);
         func_01B031C0(i, c, D_01B00468);
-        c->wA8 = 0x25;
-        c->onTick = func_01B00DA0;
+        c->delay = 0x25;
+        c->onStep = func_01B00DA0;
     }
 
     {

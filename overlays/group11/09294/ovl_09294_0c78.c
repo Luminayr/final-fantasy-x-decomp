@@ -1,4 +1,4 @@
-#include "burst_controller.h"
+#include "p8_character_path.h"
 #include "task_transition.h"
 #include "shape_particle.h"
 
@@ -8,7 +8,7 @@ typedef struct {
 } OvlHdr;
 
 extern OvlHdr g_04d8;
-extern BurstController g_6a40[];
+extern P8CharacterPath g_6a40[];
 extern u8 g_6a18[];
 extern int g_7f84;
 extern P8PppMgr g_7ba8;
@@ -32,7 +32,7 @@ void ovl_09294_0c78(P8Task *task)
 
     ok = 1;
     for (i = 0; i < g_04d8.count + 1; i++) {
-        if (!(g_6a40[i].flags & 0x8000)) {
+        if (!(g_6a40[i].flags & P8_PATH_COMPLETE)) {
             ok = 0;
             break;
         }
@@ -44,19 +44,19 @@ void ovl_09294_0c78(P8Task *task)
     }
 }
 
-void ovl_09294_0da0(BurstController *arg)
+void ovl_09294_0da0(P8CharacterPath *arg)
 {
     float pos[4];
     ShapeParticle *p;
 
-    if (arg->frame & 1) {
+    if (arg->remaining & 1) {
         return;
     }
     p = func_01B05BC8();
     if (p == 0) {
         return;
     }
-    func_001B6790(arg->actor, pos);
+    func_001B6790(arg->characterId, pos);
     func_01B054C0(&p->animation, *func_01B04688(&g_7ba8, 3));
     p->position[0] = pos[0];
     p->position[1] = pos[1] - 4.0f;

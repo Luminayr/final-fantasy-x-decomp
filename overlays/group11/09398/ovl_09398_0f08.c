@@ -1,3 +1,4 @@
+#include "p8_character_path.h"
 #include "animated_particle_slot.h"
 
 typedef unsigned int qword __attribute__((mode(TI)));
@@ -22,7 +23,7 @@ extern ShapeAnimation **func_01B04458(void *, int);
 extern void func_01B05290(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B05CC0(void);
 
-void ovl_09398_0f08(void)
+void ovl_09398_0f08(P8CharacterPath *path)
 {
     Vec4 v0;
     AnimatedParticleSlot *p;

@@ -1,4 +1,5 @@
-#include "burst_controller.h"
+#include "bounce_particle.h"
+#include "p8_character_path.h"
 #include "common.h"
 #include "shape_particle.h"
 #include "vu0.h"
@@ -21,7 +22,7 @@ extern void func_01B05118(void *, void *, void *);
 extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B056A8(ShapePlayer *, ShapeAnimation *);
 
-void ovl_09295_1130(BurstController *arg)
+void ovl_09295_1130(P8CharacterPath *arg)
 {
     float v00[4];
     float v10[4];
@@ -31,14 +32,14 @@ void ovl_09295_1130(BurstController *arg)
     float ang;
     float f10;
 
-    if (arg->frame >= 19) {
+    if (arg->remaining >= 19) {
         return;
     }
 
-    func_001B6790(arg->actor, v00);
+    func_001B6790(arg->characterId, v00);
     v30[0] = 0.0f;
     v30[2] = 0.0f;
-    func_001B6E48(arg->actor, &v30[1]);
+    func_001B6E48(arg->characterId, &v30[1]);
     ang = 4.712389f - v30[1];
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;

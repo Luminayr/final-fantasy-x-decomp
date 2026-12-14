@@ -1,15 +1,9 @@
+#include "p8_character_path.h"
 #include "ffx/oef2.h"
 #include "p8_effects.h"
 #include "vu0.h"
 
 #define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
-
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-    u8 pad18[0x78];
-    void *p90;
-} Obj6360;
 
 extern u8 D_01B00040[];
 extern u8 D_01B005E0[];
@@ -17,10 +11,10 @@ extern u8 D_01B005F8[];
 extern u8 D_01B00610[];
 extern void D_01B00DF8(P8Task *);
 extern void D_01B00E28(P8Task *);
-extern u8 D_01B00F08[];
+extern void D_01B00F08(P8CharacterPath *);
 extern u8 D_01B04468[];
 extern u8 D_01B06338[];
-extern Obj6360 D_01B06360;
+extern P8CharacterPath D_01B06360;
 extern P8SoundFollower D_01B06420;
 extern s32 D_01B06480;
 extern s32 D_01B06484;
@@ -43,7 +37,7 @@ extern void func_01B03DF0(P8PppMgr *, void *, void *, int);
 extern void func_01B03EC8(P8PppMgr *, P8PObj *, int, float, int, int, void *);
 extern void func_01B04BF8(P8Vec *, P8Vec *, P8Vec *);
 extern float func_01B04DA0(P8Vec *, P8Vec *);
-extern void func_01B05900(Obj6360 *, int, P8Vec *, float, float, float, int);
+extern void func_01B05900(P8CharacterPath *, int, P8Vec *, float, float, float, int);
 extern void func_01B05C28(void *, int);
 extern void func_01B061C0(P8SoundFollower *, void *, void *, int);
 
@@ -54,7 +48,7 @@ int ovl_09398_0a90(void)
     P8Vec v2;
     u8 *heap = D_01BA7F40;
     P8PppMgr *mgr;
-    Obj6360 *o6360;
+    P8CharacterPath *o6360;
     P8PObj *eff;
     P8Task *t;
     s32 s0;
@@ -73,8 +67,8 @@ int ovl_09398_0a90(void)
     s0 = (s32)(func_01B04DA0(&v0, &v1) / 5.0f);
     o6360 = &D_01B06360;
     func_01B05900(o6360, -1, &v1, 0.2f, 1.1f, 1.0f, s0);
-    o6360->w14 = 1;
-    o6360->p90 = D_01B00F08;
+    o6360->sequenceDone = 1;
+    o6360->onStep = D_01B00F08;
     func_01B04BF8(&v2, &v0, &v1);
     /* DEBT(ORDER): Keep s0 live through the access to v2. */
     __asm__("" : "+r"(s0) : "m"(v2));

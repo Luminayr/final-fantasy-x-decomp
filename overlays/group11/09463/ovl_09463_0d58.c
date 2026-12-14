@@ -1,3 +1,4 @@
+#include "p8_character_path.h"
 /* 09463 wait/transition task (200 B, 09463 @ 0x01B00D58). */
 
 #include "task_transition.h"
@@ -26,7 +27,7 @@ void ovl_09463_0d58(P8Task *t)
         }
     }
 
-    if (func_01B03E30(g_data_6638, g_ptr_67b4) == 1 && (g_flags_6500 & 0x8000) && g_val_661c <= 0) {
+    if (func_01B03E30(g_data_6638, g_ptr_67b4) == 1 && (g_flags_6500 & P8_PATH_COMPLETE) && g_val_661c <= 0) {
         SetTaskCountdown(t, 3, g_fn_0960);
     }
 }
