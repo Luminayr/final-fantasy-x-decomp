@@ -1,4 +1,4 @@
-#include "common.h"
+#include "model_trail.h"
 
 typedef struct {
     float x, y, z, w;
@@ -15,12 +15,6 @@ static inline void wrap_angle(float *p, float d) {
 }
 
 typedef struct {
-    u8 pad00[0x813];
-    u8 b813;
-    u8 pad814[0x9C];
-} OvlSub8B0; /* size 0x8B0 = 2224 */
-
-typedef struct {
     u8 pad00[0x980];
     u8 f980[0xC0]; /* 0x980 */
     Vec4 vA40;     /* 0xA40 */
@@ -30,9 +24,7 @@ typedef struct {
     u8 padA88[0xC];
     float fA94;    /* 0xA94 */
     u8 padA98[0x3E8];
-    OvlSub8B0 sE80[4]; /* 0xE80 */
-    u8 pad3140[0x10];
-    s32 w3150;     /* 0x3150 */
+    ModelTrailSet set;
 } Ovl09631Work;
 
 extern Ovl09631Work *D_01B0A1E0;
@@ -51,10 +43,10 @@ void func_01B02C88(void) {
     w->vA50.y += 15.0f;
 
     {
-        OvlSub8B0 *p = w->sE80;
+        ModelTrail *p = w->set.trails;
         for (i = 3; i >= 0; i--, p++) {
-            if (p->b813 < 24) {
-                p->b813++;
+            if (p->startColor.rgba[3] < 24) {
+                p->startColor.rgba[3]++;
             }
         }
     }
@@ -63,8 +55,8 @@ void func_01B02C88(void) {
 void func_01B02D70(void) {
     Ovl09631Work *w = D_01B0A1E0;
 
-    if (w->w3150 > 0) {
-        w->w3150--;
+    if (w->set.fadeFrames > 0) {
+        w->set.fadeFrames--;
     }
     func_01B01AE0();
 }

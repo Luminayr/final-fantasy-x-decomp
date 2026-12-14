@@ -1,4 +1,4 @@
-#include "common.h"
+#include "model_trail.h"
 
 extern u8 *D_01B0A1E0;
 extern int D_01B00838[];
@@ -24,22 +24,23 @@ void func_01B02228(void)
     float m[4][4];
     float pos[4];
     u8 *s3 = D_01B0A1E0;
-    u8 *s0;
+    CompactFadeScene *scene = (CompactFadeScene *)s3;
+    ModelTrail *trail;
     int i;
 
     func_002DD128(m);
-    s0 = s3 + 0xE80;
+    trail = scene->set.trails;
     m[0][0] = m[1][1] = m[2][2] = 0.3f;
     for (i = 0; i < 4; i++) {
         func_01B03DE8(-1, D_01B00838[i], 0, pos);
-        if (*(int *)(s3 + 0x3154) == 0) {
-            if (s0[0x813] >= 2) {
-                s0[0x813]--;
+        if (scene->set.enabled == 0) {
+            if (trail->startColor.rgba[3] >= 2) {
+                trail->startColor.rgba[3]--;
             } else {
-                s0[0x813] = 0;
+                trail->startColor.rgba[3] = 0;
             }
         }
-        func_01B01D18(s0, m, pos);
-        s0 += 0x8B0;
+        func_01B01D18(trail, m, pos);
+        trail++;
     }
 }

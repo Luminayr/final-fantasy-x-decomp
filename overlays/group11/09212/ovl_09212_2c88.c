@@ -1,4 +1,4 @@
-#include "common.h"
+#include "model_trail.h"
 #include "vu0.h"
 
 #define MMI_COPY_LQ_A3_V0(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
@@ -43,6 +43,7 @@ void func_01B02C88(u8 *a0)
 void func_01B02D38(void)
 {
     u8 *s1 = D_01B0A8E8;
+    FadeScene *scene = (FadeScene *)s1;
     u8 *s0 = s1 + 0x130;
     float ang;
 
@@ -52,7 +53,7 @@ void func_01B02D38(void)
         u8 *src = s1 + 0xAC0;
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
-        *(float *)(s0 + 0xC4) = *(float *)(s1 + 0x31C8);
+        *(float *)(s0 + 0xC4) = scene->set.yaw;
         *(float *)(s0 + 0xD4) -= 200.0f;
         {
             u8 *dst2 = s1 + 0xAB0;
@@ -62,7 +63,7 @@ void func_01B02D38(void)
     }
     *(float *)(s1 + 0xAB4) -= 260.0f;
     func_01B04D78(-1, 1, 0.0f);
-    ang = *(float *)(s1 + 0x31C8) + 0.62831855f;
+    ang = scene->set.yaw + 0.62831855f;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
@@ -71,7 +72,7 @@ void func_01B02D38(void)
     *(float *)(s1 + 0xAA4) = ang;
     *(float *)(s1 + 0xAE4) = 0.15707964f;
     *(float *)(s1 + 0xAF4) = 0.0031415927f;
-    *(int *)(s1 + 0x31D4) = 1;
+    scene->set.enabled = 1;
 }
 
 void func_01B02E80(void)
@@ -85,7 +86,7 @@ void func_01B02E98(void)
     float *p;
     float vel;
     float ang;
-    u8 *v1;
+    ModelTrail *trail;
     int i;
 
     p = (float *)(s0 + 0xAA4);
@@ -100,11 +101,11 @@ void func_01B02E98(void)
     *p = ang;
     func_01B05388(-1, s0 + 0x9C0, s0 + 0xAA0);
     *(float *)(s0 + 0xAB4) += 15.0f;
-    v1 = s0 + 0xF00;
+    trail = ((FadeScene *)s0)->set.trails;
     for (i = 3; i >= 0; i--) {
-        if (v1[0x813] < 0x18) {
-            v1[0x813]++;
+        if (trail->startColor.rgba[3] < 0x18) {
+            trail->startColor.rgba[3]++;
         }
-        v1 += 0x8B0;
+        trail++;
     }
 }

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "model_trail.h"
 #include "vu0.h"
 
 #define MMI_COPY_LQ_A3_V0(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
@@ -15,7 +15,7 @@ void func_002DCE38(void *a0, void *a1, void *a2);
 void func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B06928(void *a0, void *a1);
 void **func_01B06A48(void *a0, int a1);
-void func_01B01DC8(void *a0, void *a1);
+void func_01B01DC8(ModelTrail *trail, TrailRes *resource);
 void func_01B04D18(int a0, int a1, float f0, float f1, float f2);
 void func_01B09CD8(void *a0, int a1);
 
@@ -65,36 +65,39 @@ void func_01B02A20(void)
     func_01B064B8(D_01B0A7A0, s1, 4, 0, 0, 0, 0.8f);
     {
         u8 *dst = s0 + 0x590;
+        /* DEBT(REG): Load the source through v0 before storing the actor position. */
         register u8 *src __asm__("$2") = s0 + 0xAC0;
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }
-    *(float *)(s1 + 0xC4) = *(float *)(s0 + 0x31C8);
+    *(float *)(s1 + 0xC4) = ((FadeScene *)s0)->set.yaw;
 }
 
 void func_01B02A98(void)
 {
     u8 *s3 = D_01B0A8E8;
+    FadeScene *scene = (FadeScene *)s3;
     u8 *s1 = s3 + 0x390;
     u8 *s2 = s3 + 0xAC0;
     void *tex;
-    u8 *s0;
+    ModelTrail *trail;
     u8 *s4;
     int i;
 
     func_01B06928(D_01B0A7A0, s3 + 0x5F0);
     func_01B064B8(D_01B0A7A0, s1, 3, 0, 0, 0, 0.8f);
     {
+        /* DEBT(REG): Keep the actor position in v1 across the quadword copy. */
         register u8 *dst __asm__("$3") = s3 + 0x460;
         MMI_COPY_LQ_A3(dst, s2);
         MMI_COPY_SQ_A3(dst);
     }
-    *(float *)(s1 + 0xC4) = *(float *)(s3 + 0x31C8);
+    *(float *)(s1 + 0xC4) = scene->set.yaw;
     *(float *)(s3 + 0xAA0) = 0.0f;
     *(float *)(s3 + 0xAA8) = 0.0f;
     *(float *)(s3 + 0xAE4) = 15.0f;
     *(float *)(s3 + 0xAF4) = 0.75f;
-    *(float *)(s3 + 0xAA4) = *(float *)(s3 + 0x31C8);
+    *(float *)(s3 + 0xAA4) = scene->set.yaw;
     func_01B05388(-1, s3 + 0x9C0, s3 + 0xAA0);
     {
         u8 *dst = s3 + 0xAB0;
@@ -103,13 +106,13 @@ void func_01B02A98(void)
     }
     *(float *)(s3 + 0xAB4) += 100.0f;
     tex = *func_01B06A48(D_01B0A7A0, 8);
-    s0 = s3 + 0xF00;
+    trail = scene->set.trails;
     for (i = 0; i < 4; i++) {
-        func_01B01DC8(s0, tex);
-        *(int *)(s0 + 0x828) = 0x96;
-        *(float *)(s0 + 0x820) = 4.0f;
-        s0[0x813] = 0x18;
-        s0 += 0x8B0;
+        func_01B01DC8(trail, tex);
+        trail->steps = 0x96;
+        trail->spacing = 4.0f;
+        trail->startColor.rgba[3] = 0x18;
+        trail++;
     }
     s4 = s3 + 0xC40;
     func_01B04D18(-1, 1, 1.0f, 1.0f, 1.0f);

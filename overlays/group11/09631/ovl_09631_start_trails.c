@@ -9,8 +9,5 @@
 #define UPDATE_TRAILS func_01B02228
 #define CREATE_TASK func_01B05F08
 #define QUEUE_TASK func_01B060D0
-#define ANGLES 0xa40
-#define MODEL 0x980
-#define TASK 0x3140
-#define TRAILS 0xe80
+#define SCENE_TYPE CompactFadeScene
 #include "start_trails.inc.c"

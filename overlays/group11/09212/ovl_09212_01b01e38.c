@@ -1,40 +1,13 @@
-#include "common.h"
+#include "model_trail.h"
 #include "vu0.h"
 
-typedef struct {
-    float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
+typedef TrailPoint4 Vec4;
 
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s8 b04;
-    u8 pad05[3];
-} TrailFrame;
-
-typedef struct {
-    u8 pad00[6];
-    s16 count;
-    u8 pad08[8];
-    TrailFrame frames[1];
-} TrailRes;
-
-typedef struct {
-    TrailRes *res;
-    int active;
-    s16 frame;
-    s16 timer;
-    u8 pad0C[4];
-    Vec4 pos[128];
-    u8 c0[4];
-    u8 c1[4];
-    float f818;
-    float f81C;
-    float f820;
-    int head;
-    int steps;
-    s8 valid[128];
-} OvlTrail;
+static __inline__ Vec4 *trailPosition(ModelTrail *trail, int index)
+{
+    /* DEBT(ORDER): Add the scaled index to the record before the position array offset. */
+    return (Vec4 *)(index * sizeof(Vec4) + (u32)trail + (u32)&((ModelTrail *)0)->pos);
+}
 
 typedef struct {
     u8 pad00[4];
@@ -57,7 +30,7 @@ extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, void *);
 
-void func_01B01E38(OvlTrail *tr, Vec4 *basis, Vec4 *curPos)
+void func_01B01E38(ModelTrail *tr, Vec4 *basis, Vec4 *curPos)
 {
     Vec4 mat0[4];
     Vec4 mat1[4];
@@ -69,7 +42,9 @@ void func_01B01E38(OvlTrail *tr, Vec4 *basis, Vec4 *curPos)
     int remain;
     Vec4 *m1 = mat1;
     Vec4 *m2 = mat2;
+    /* DEBT(REG): Keep the basis in s7 throughout the interpolation loop. */
     register Vec4 *b __asm__("$23") = basis;
+    /* DEBT(REG): Carry the draw step in s2 between segments. */
     register int i __asm__("$18");
     int idx;
     float acc;
@@ -83,7 +58,7 @@ void func_01B01E38(OvlTrail *tr, Vec4 *basis, Vec4 *curPos)
         if (tr->timer <= 0) {
             tr->frame++;
             if (tr->frame >= tr->res->count) {
-                if (fr->b04 & 0x80) {
+                if (fr->flags & 0x80) {
                     tr->frame = 0;
                 } else {
                     tr->frame--;
@@ -92,12 +67,12 @@ void func_01B01E38(OvlTrail *tr, Vec4 *basis, Vec4 *curPos)
                 }
             }
             fr = &tr->res->frames[tr->frame];
-            tr->timer = fr->h02;
+            tr->timer = fr->duration;
         }
     }
 done_anim:
     {
-        Vec4 *dst = (Vec4 *)((u32)(tr->head << 4) + (u32)tr + 16);
+        Vec4 *dst = trailPosition(tr, tr->head);
         draw = &D_01B012F0;
         draw->mat = mat0;
         draw->w1C = 0;
@@ -119,6 +94,7 @@ done_anim:
     i = 0;
     if (tr->steps > 0) {
         int prev;
+        /* DEBT(REG): Compare the previous ring index against -1 in v1. */
         register int neg1 __asm__("$3") = -1;
         int c127 = 127;
         prev = idx - 1;
@@ -126,11 +102,13 @@ done_anim:
             prev = c127;
         }
         if (tr->valid[prev] != 0) {
+            /* DEBT(REG): Keep the first endpoint in s4 across vector calls. */
             register Vec4 *pp0 __asm__("$20") = &p0;
 next_seg:
             {
+                /* DEBT(REG): Transfer the VU length to the FPU through a3. */
                 register u32 lenBits __asm__("$7");
-                MMI_COPY_LQ_A3(pp0, (Vec4 *)((u32)(idx << 4) + (u32)tr + 16));
+                MMI_COPY_LQ_A3(pp0, trailPosition(tr, idx));
                 MMI_COPY_SQ_A3(pp0);
                 func_002DD038(&diff, &tr->pos[prev], pp0);
                 VU0_LQC2(1, 0, &diff);
@@ -152,10 +130,10 @@ next_seg:
             }
             if (segLen != 0.0f) {
 draw_step:
-                draw->rgba[0] = (tr->c1[0] * i + tr->c0[0] * (tr->steps - i)) / tr->steps;
-                draw->rgba[1] = (tr->c1[1] * i + tr->c0[1] * (tr->steps - i)) / tr->steps;
-                draw->rgba[2] = (tr->c1[2] * i + tr->c0[2] * (tr->steps - i)) / tr->steps;
-                draw->rgba[3] = (tr->c1[3] * i + tr->c0[3] * (tr->steps - i)) / tr->steps;
+                draw->rgba[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+                draw->rgba[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+                draw->rgba[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+                draw->rgba[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
                 if (acc >= segLen) {
                     MMI_COPY_LQ_A3(&interp, pp0);
@@ -163,13 +141,13 @@ draw_step:
                 } else {
                     func_002DD998(&interp, &diff, acc / segLen);
                     func_002DD020(&interp, pp0, &interp);
-                    acc += tr->f820;
+                    acc += tr->spacing;
                 }
                 i++;
 
                 {
                     float t = (float)i / (float)tr->steps;
-                    float scale = tr->f818 * (1.0f - t) + tr->f81C * t;
+                    float scale = tr->startScale * (1.0f - t) + tr->endScale * t;
                     interp.w = 1.0f;
                     func_002DD128(mat0);
                     func_002DD998(&mat0[0], &b[0], scale);
@@ -180,17 +158,20 @@ draw_step:
                 }
 
                 if (draw->rgba[3] != 0) {
-                    draw->w14 = func_002CD590((u8 *)tr->res + fr->h00, draw);
+                    draw->w14 = func_002CD590((u8 *)tr->res + fr->shapeOffset, draw);
                 }
             } else {
                 i++;
             }
 
             {
+                /* DEBT(REG): Reserve v0 for the loop bound comparison. */
                 register int cmp __asm__("$2");
                 int steps;
+                /* DEBT(FAKE): Reserve v0 with a dummy output during the steps reload. */
                 __asm__("" : "=r"(cmp));
                 steps = tr->steps;
+                /* DEBT(ORDER): Release v0 before the comparison. */
                 __asm__("" : : "r"(cmp));
                 cmp = (i < steps);
                 if (cmp) {

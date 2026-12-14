@@ -1,45 +1,9 @@
-#include "common.h"
+#include "mdc_draw.h"
 #include "vu0.h"
-
-typedef struct {
-    u32 unk00;
-    void *pkt;
-    u8 unk08;
-    u8 unk09;
-    u8 unk0A;
-    u8 pad0B;
-    u16 unk0C;
-    u16 unk0E;
-    u32 unk10;
-    u32 unk14;
-    u8 unk18;
-    u8 unk19;
-    u8 unk1A;
-    u8 unk1B;
-    u8 unk1C;
-    u8 unk1D;
-    u8 unk1E;
-    u8 unk1F;
-    void *unk20;
-    void *unk24;
-    void *unk28;
-    void *unk2C;
-    u32 unk30;
-    u32 unk34;
-    u32 unk38;
-    u32 unk3C;
-    u16 unk40;
-    u16 unk42;
-    u32 unk44;
-    u32 unk48;
-    u8 unk4C;
-    u8 unk4D;
-    u8 pad4E[0x22];
-} MdcParam;
 
 typedef float Mtx4[4][4];
 
-extern void *D_01B0B39C;
+extern MdcHdr *D_01B0B39C;
 
 extern s32 Sg_PacketGetPtr(void);
 extern void *func_01B03CD8(void);
@@ -57,10 +21,9 @@ extern int Ch_TextureSetImageBase(void *, s32, s32);
 extern int Ch_TextureSetClutBase(void *, s32, s32);
 extern void Ch_TextureLoadImage(void *, s32);
 extern void func_0010D4D8(void *, s32);
-extern int op1_mdc_draw(void *, MdcParam *, Mtx4, Mtx4, Mtx4);
 
 void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
-    MdcParam param;
+    OverlayDraw draw;
     Mtx4 mtx0;
     Mtx4 mtx1;
     Mtx4 mtx2;
@@ -70,32 +33,32 @@ void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
     void *ch;
     float s;
 
-    param.unk00 = 0x1C;
-    param.pkt = (void *)Sg_PacketGetPtr();
-    param.unk08 = 0x44;
-    param.unk1B = arg2;
-    param.unk09 = 0x80;
-    param.unk18 = 0x80;
-    param.unk19 = 0x80;
-    param.unk1A = 0x80;
-    param.unk4C = 0x80;
-    param.unk0A = 0;
-    param.unk0C = 0;
-    param.unk0E = 0;
-    param.unk10 = 0;
-    param.unk14 = 0;
-    param.unk1C = 0;
-    param.unk1D = 0;
-    param.unk1E = 0;
-    param.unk1F = 0;
-    param.unk34 = 0;
-    param.unk38 = 0;
-    param.unk3C = 0;
-    param.unk40 = 0;
-    param.unk42 = 0;
-    param.unk44 = 0;
-    param.unk48 = 0;
-    param.unk4D = 0;
+    draw.flags = 0x1C;
+    draw.packetStart = (void *)Sg_PacketGetPtr();
+    draw.drawIdLo = 0x44;
+    draw.alpha = arg2;
+    draw.drawIdHi = 0x80;
+    draw.red = 0x80;
+    draw.green = 0x80;
+    draw.blue = 0x80;
+    draw.baseLevel = 0x80;
+    draw.x0A = 0;
+    draw.x0C = 0;
+    draw.x0E = 0;
+    draw.u = 0;
+    draw.v = 0;
+    draw.x1C = 0;
+    draw.x1D = 0;
+    draw.x1E = 0;
+    draw.x1F = 0;
+    draw.clearPacket = 0.0f;
+    draw.clearPoints = 0.0f;
+    draw.clear3C = 0.0f;
+    draw.x40 = 0;
+    draw.x42 = 0;
+    draw.clear44 = 0.0f;
+    draw.clear48 = 0.0f;
+    draw.lightLevel = 0;
 
     ch = func_01B03CD8();
     func_002DD128(mtx0);
@@ -115,16 +78,16 @@ void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
     func_01B062D0(mtx4);
     func_01B062A0(mtx5);
 
-    param.unk20 = mtx1;
-    param.unk24 = mtx4;
-    param.unk28 = mtx5;
-    param.unk2C = mtx0;
+    draw.matrix = mtx1;
+    draw.lightColors = mtx4;
+    draw.lightPositions = mtx5;
+    draw.localMatrix = mtx0;
 
     Ch_TextureSetImageBase(ch, -1, 0x3C00);
     Ch_TextureSetClutBase(ch, -1, 0x2EE0);
     Ch_TextureLoadImage(ch, -1);
     func_0010D4D8(ch, -1);
-    op1_mdc_draw(D_01B0B39C, &param, mtx0, mtx3, mtx2);
+    op1_mdc_draw(D_01B0B39C, mdcRequest(&draw), mtx0, mtx3, mtx2);
     Ch_TextureSetImageBase(ch, -1, -1);
     Ch_TextureSetClutBase(ch, -1, -1);
 }
