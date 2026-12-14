@@ -111,11 +111,11 @@ void func_01B072D0(P6Iter *arg)
     }
 
 draw:
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile SpriteDraw *)&spr)->h02. */
-    ((volatile SpriteDraw *)&spr)->h02 = 0x80;
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile SpriteDraw *)&spr)->b18. */
-    ((volatile SpriteDraw *)&spr)->b18 = 0;
-    spr.p10 = mtx;
+    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile SpriteDraw *)&spr)->flags. */
+    ((volatile SpriteDraw *)&spr)->flags = 0x80;
+    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile SpriteDraw *)&spr)->field18. */
+    ((volatile SpriteDraw *)&spr)->field18 = 0;
+    spr.matrix = mtx;
     mat[0][1] = 0.0f;
     mat[0][2] = 0.0f;
     mat[0][3] = 0.0f;
@@ -125,8 +125,8 @@ draw:
     mat[2][0] = 0.0f;
     mat[2][1] = 0.0f;
     mat[2][3] = 0.0f;
-    spr.p1C = mtx;
-    spr.u08 = 0;
+    spr.secondMatrix = mtx;
+    spr.packedParams = 0;
     {
         void *tmp = D_01B00048;
         st->live = 0;
@@ -172,7 +172,7 @@ draw:
                     }
                 }
                 spr.color = p->c.color;
-                p->active = step_sprite_animation(&p->anim, st->anims[p->animationIndex], &spr);
+                p->active = step_sprite_animation(&p->anim, st->anims[p->animationIndex], &spr, 0);
                 p->c.rgba.a -= 4;
                 p->pos[0] += p->vx;
                 p->pos[1] += p->vy;

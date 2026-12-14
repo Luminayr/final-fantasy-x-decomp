@@ -8,7 +8,7 @@ typedef struct {
     u8 pad38[8];
     float origin[4];
     float velocity[4];
-    SpriteAnimation *anims[2];
+    ShapeAnimation *anims[2];
     float age;
     s32 live;
     u32 field70;

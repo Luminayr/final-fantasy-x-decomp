@@ -1422,7 +1422,7 @@ retry:
             m60.emitter.stride = 0;
             func_01B0FEF8(&command->emitter);
             emitter->anims[0] = op_oef2_a_get(D_01B00960, 9, 0);
-            *(SpriteAnimation *volatile *)&emitter->anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
+            *(ShapeAnimation *volatile *)&emitter->anims[1] = op_oef2_a_get(D_01B00960, 9, 0);
             {
                 /* DEBT(REG): Load the starting intensity into f0 before the fade step. */
                 register float intensity asm("$f0") = 180.0f;

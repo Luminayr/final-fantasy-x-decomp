@@ -20,4 +20,9 @@ typedef struct ShapeAnimation {
     ShapeFrame frames[0];
 } ShapeAnimation;
 
+/* Sprite emitters share the animation data but time each particle separately. */
+typedef struct {
+    u16 frame, timer;
+} SpriteFrameCursor;
+
 #endif

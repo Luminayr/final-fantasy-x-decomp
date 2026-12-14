@@ -1,4 +1,5 @@
-#include "common.h"
+#include "ffx/types.h"
+#include "sprite_animation.h"
 
 typedef struct Node200D8 Node200D8;
 
@@ -14,31 +15,6 @@ typedef struct {
     void (*visit)(Visit *);
 } NodeVtable;
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec4;
-
-typedef struct {
-    u16 frame;
-    u16 timer;
-} AnimState;
-
-typedef struct {
-    s16 offset;
-    s16 duration;
-    u32 unk4;
-} SheetEntry;
-
-typedef struct {
-    u8 pad00[6];
-    s16 num_frames;
-    u8 pad08[8];
-    SheetEntry entries[1];
-} SpriteSheet;
-
 struct Node200D8 {
     NodeVtable *vt;
     Node200D8 *next;
@@ -51,12 +27,12 @@ struct Node200D8 {
     u8 flags;
     u8 pad1C[4];
     Vec4 pos[48];           /* 0x020 */
-    AnimState anim[48];     /* 0x320 */
+    SpriteFrameCursor anim[48];     /* 0x320 */
     void *source;           /* 0x3E0 */
     u8 pad3E4[8];           /* 0x3E4 */
     u8 count;               /* 0x3EC */
     u8 pad3ED[3];           /* 0x3ED */
-    SpriteSheet *sheet;     /* 0x3F0 */
+    ShapeAnimation *sheet;     /* 0x3F0 */
     u8 pad3F4[8];           /* 0x3F4 */
     s32 prev_count;         /* 0x3FC */
 };
@@ -68,19 +44,6 @@ typedef struct {
     Vec4 *samples;
     u32 pad0C;
 } SampleRequest;
-
-typedef struct {
-    u16 unk00;
-    u16 unk02;
-    u32 rgba;
-    unsigned long unk08;
-    void *mat0;
-    void *out;
-    u8 unk18;
-    u8 pad19[3];
-    void *mat1;
-    u8 pad20[16];
-} SpriteArgs;
 
 extern int D_01B00040;
 extern void *D_01B00048;
@@ -98,7 +61,6 @@ extern void func_002DD0B0(Vec4 *, Vec4 *);
 extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002CD590(void *, SpriteArgs *);
 
 static __inline__ void update_particles(Visit *ctx)
 {
@@ -110,7 +72,7 @@ static __inline__ void update_particles(Visit *ctx)
     Vec4 vec192;
     Vec4 pad_vec;
     Vec4 dir;
-    SpriteArgs sprite;
+    SpriteDraw sprite;
     Visit visit;
     Node200D8 *n = ctx->node;
 
@@ -134,7 +96,7 @@ static __inline__ void update_particles(Visit *ctx)
         int limit;
         int i;
         int step_flag;
-        AnimState *anim;
+        SpriteFrameCursor *anim;
 
         visit.node = (Node200D8 *)node->source;
         visit.mark = ctx->mark;
@@ -175,13 +137,13 @@ static __inline__ void update_particles(Visit *ctx)
         mat[2][0] = 0.0f;
         mat[2][1] = 0.0f;
         mat[2][3] = 0.0f;
-        sprite.unk02 = 0x80;
-        sprite.mat1 = dst_mat;
-        sprite.mat0 = dst_mat;
-        sprite.rgba = 0x80808080;
-        sprite.unk08 = 0;
-        sprite.unk18 = 0;
-        sprite.out = D_01B00048;
+        sprite.flags = 0x80;
+        sprite.secondMatrix = dst_mat;
+        sprite.matrix = dst_mat;
+        sprite.color = 0x80808080;
+        sprite.packedParams = 0;
+        sprite.field18 = 0;
+        sprite.packet = D_01B00048;
 
         step_flag = (D_01B00040 == 0);
         anim = node->anim;
@@ -190,13 +152,15 @@ static __inline__ void update_particles(Visit *ctx)
         } else {
             limit = req.count;
         }
+        /* DEBT(ORDER): Finish clamping the sample count before entering the draw loop. */
         __asm__("" : "+r"(limit));
 
         for (i = 0; i < limit; i++) {
-            SpriteSheet *sheet = node->sheet;
+            ShapeAnimation *sheet = node->sheet;
+            /* DEBT(ORDER): Reload the animation for each sample before testing its frame. */
             __asm__("" : "+r"(sheet));
-            if (anim->frame < sheet->num_frames) {
-                SheetEntry *entry;
+            if (anim->frame < sheet->packetCount) {
+                ShapeFrame *entry;
                 Vec4 *sample;
                 Node200D8 *p;
                 float scale;
@@ -211,7 +175,7 @@ static __inline__ void update_particles(Visit *ctx)
                 p->pos[0].x += dir.x;
                 p->pos[0].y += dir.y;
                 p->pos[0].z += dir.z;
-                entry = &sheet->entries[anim->frame];
+                entry = &sheet->frames[anim->frame];
                 sample = (Vec4 *)((int)(i << 4) + (int)req.samples);
                 sample->w -= 0.2f;
                 if (sample->w <= 0.0f) {
@@ -227,7 +191,8 @@ static __inline__ void update_particles(Visit *ctx)
                 func_002DCE08(mat[3], D_01B00A30, &vec176);
                 mat[3][2] -= 10.0f;
                 func_002DCE38(dst_mat, D_01B00A70, mat);
-                sprite.out = func_002CD590((u8 *)sheet + entry->offset, &sprite);
+                sprite.packet = func_002CD590((u8 *)sheet + entry->offset, &sprite);
+                /* DEBT(ORDER): Keep the sheet live through submission of the transformed point. */
                 __asm__("" : "+r"(sheet) : "m"(mat[3][2]));
                 anim->timer += step_flag << 9;
                 if (anim->timer >= entry->duration) {
@@ -237,7 +202,7 @@ static __inline__ void update_particles(Visit *ctx)
             }
             anim++;
         }
-        D_01B00048 = sprite.out;
+        D_01B00048 = sprite.packet;
     }
 }
 

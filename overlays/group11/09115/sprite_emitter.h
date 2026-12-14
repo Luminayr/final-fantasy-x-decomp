@@ -7,7 +7,7 @@ typedef struct {
     SpriteRing ring;
     u8 pad38[8];
     float v40[4];
-    SpriteAnimation *anims[2];
+    ShapeAnimation *anims[2];
     float age;
     s32 live;
     u32 cooldown;

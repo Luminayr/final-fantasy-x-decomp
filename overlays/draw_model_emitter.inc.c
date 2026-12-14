@@ -1,5 +1,6 @@
 #include "p6_overlay.h"
 #include "trail_effect.h"
+#include "sprite_animation.h"
 #include "vu0.h"
 
 typedef float Matrix[4][4];
@@ -19,19 +20,6 @@ typedef struct {
     u32 field48;
     u8 field4C, field4D, reserved4E[26];
 } ModelDraw;
-typedef struct {
-    u16 unused, drawFlags;
-    union {
-        u32 rgba;
-        u8 channel[4];
-    } color;
-    unsigned long offset;
-    void *matrix, *packet;
-    u8 field18, padding[3];
-    void *secondMatrix;
-    u8 reserved20[16];
-} SpriteDraw;
-
 extern Matrix D_01B00980, D_01B009C0, D_01B00A00;
 extern int D_01B00040;
 extern void *D_01B00048;
@@ -42,7 +30,6 @@ extern void QUERY_TRAIL(TrailQuery *), UPDATE_EMITTER(TrailEffect *, int);
 extern u32 func_001ACEA0(void);
 extern float func_001ACED8(void);
 extern void *op1_md_draw(TrailModel *, ModelDraw *);
-extern void *func_002CD590(void *, SpriteDraw *);
 
 static inline void visit_attachment(P6Node *node, u8 mark)
 {
@@ -78,11 +65,11 @@ static inline void draw_emitter(P6Iter *it)
     P6Vec unusedT;
     ModelDraw modelDraw;
     TrailAttachment *trail;
-    TrailAnimation *animation;
+    ShapeAnimation *animation;
     float opacity;
     int i, j, count;
     P6Vec *p, *v;
-    TrailFrameState *state;
+    SpriteFrameCursor *state;
 
     e = (TrailEffect *)it->cur;
     opacity = e->stripOpacity;
@@ -177,36 +164,24 @@ static inline void draw_emitter(P6Iter *it)
     matrices.local[2][0] = 0;
     matrices.local[2][1] = 0;
     matrices.local[2][3] = 0;
-    spriteDraw.color.rgba = 0x80808080;
+    spriteDraw.color = 0x80808080;
     spriteDraw.secondMatrix = matrices.projected;
-    spriteDraw.offset = 0;
+    spriteDraw.packedParams = 0;
     spriteDraw.matrix = matrices.projected;
     spriteDraw.field18 = 0;
-    spriteDraw.drawFlags = 128;
+    spriteDraw.flags = 128;
     spriteDraw.packet = D_01B00048;
     i = e->cursor;
     if (i > 64)
         i = 64;
     for (; i > 0; state++, p++, i--, v++) {
-        spriteDraw.color.channel[3] = (int)(v->w * 255.0f);
-        if (!spriteDraw.color.channel[3])
+        ((u8 *)&spriteDraw.color)[3] = (int)(v->w * 255.0f);
+        if (!((u8 *)&spriteDraw.color)[3])
             continue;
         matrices.local[0][0] = matrices.local[1][1] = matrices.local[2][2] = (1.0f - v->w) * 0.04f + 0.015f;
         func_002DCE08(matrices.local[3], world, p);
         func_002DCE38(matrices.projected, D_01B009C0, matrices.local);
-        if ((int)state->frame < animation->count) {
-            TrailFrame *f = &animation->frames[state->frame];
-            spriteDraw.packet = func_002CD590((u8 *)animation + f->offset, &spriteDraw);
-            state->timer += 256;
-            if (state->timer >= f->duration) {
-                state->timer = state->timer - f->duration;
-                state->frame++;
-                if (state->frame >= animation->count) {
-                    state->frame = 0;
-                    state->timer = 0;
-                }
-            }
-        }
+        step_sprite_animation(state, animation, &spriteDraw, 1);
         if (!D_01B00040) {
             VU0_LQC2(1, 0, p);
             VU0_LQC2(2, 0, v);

@@ -6,7 +6,7 @@ typedef struct {
     TrailTransform *root;
     void *trail;
     TrailTransform *tip;
-    TrailAnimation *sprite;
+    ShapeAnimation *sprite;
     void *model;
     u32 projected;
 } ArgA078;
@@ -42,7 +42,7 @@ void ovl_09194_01b0a078(ArgA078 *a0) {
         OpTimedHandler fn0 = fn_01b09900;
         TrailAttachment *ring = a0->trail;
         register void *a1 __asm__("$5"); /* DEBT(REG): Keep the node in a1 while loading the setup fields. */
-        TrailAnimation *t0;
+        ShapeAnimation *t0;
         register void *a2 __asm__("$6"); /* DEBT(REG): Prepare the null second argument in a2 before the last field loads. */
         TrailTransform *tip;
         register s32 a3 __asm__("$7"); /* DEBT(REG): Keep the repeat count in a3 across initialization. */

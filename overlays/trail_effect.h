@@ -1,6 +1,7 @@
 #ifndef FFX_TRAIL_EFFECT_H
 #define FFX_TRAIL_EFFECT_H
 
+#include "ffx/shape_animation.h"
 #include "trail_ring.h"
 #include "trail_trace.h"
 #include "ffx/op_timed.h"
@@ -35,19 +36,6 @@ typedef struct {
 } TrailAttachment;
 
 typedef struct {
-    u16 frame, timer;
-} TrailFrameState;
-typedef struct {
-    s16 offset, duration;
-    u32 unused;
-} TrailFrame;
-typedef struct {
-    u8 pad0[6];
-    s16 count;
-    u8 pad8[8];
-    TrailFrame frames[0];
-} TrailAnimation;
-typedef struct {
     u32 flags, unused04, offset08, offset0C;
     u8 pad10[6];
     u16 material;
@@ -56,11 +44,11 @@ typedef struct TrailEffect {
     P6Node node;
     u32 unused1C;
     P6Vec positions[64], velocities[64];
-    TrailFrameState animation[64];
+    SpriteFrameCursor animation[64];
     void *root;                 /* TrailTransform, accessed via trailWorldMatrix */
     TrailAttachment *trail;
     TrailTransform *tip;
-    void *sprite;               /* TrailAnimation, kept opaque for initialization order */
+    void *sprite;               /* ShapeAnimation, kept opaque for initialization order */
     TrailModel *model;
     float stripOpacity;
     float gapOpacity;

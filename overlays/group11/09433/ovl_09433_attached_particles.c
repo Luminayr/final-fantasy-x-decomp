@@ -12,7 +12,7 @@ typedef struct {
     u8 pad38[8];
     float v40[4];
     P5Chr *attached;
-    SpriteAnimation *anims[2];
+    ShapeAnimation *anims[2];
     s32 live;
     u32 cooldown, finished;
 } State;
@@ -235,8 +235,8 @@ void func_01B04380(P6Iter *arg)
         }
 
 draw:
-        spr.h02 = 0x80;
-        spr.b18 = 0;
+        spr.flags = 0x80;
+        spr.field18 = 0;
         mat[0][1] = 0.0f;
         mat[0][2] = 0.0f;
         mat[0][3] = 0.0f;
@@ -246,9 +246,9 @@ draw:
         mat[2][0] = 0.0f;
         mat[2][1] = 0.0f;
         mat[2][3] = 0.0f;
-        spr.p1C = mtx;
-        spr.p10 = mtx;
-        spr.u08 = 0;
+        spr.secondMatrix = mtx;
+        spr.matrix = mtx;
+        spr.packedParams = 0;
         spr.packet = D_01B00048;
         st->live = 0;
 
@@ -285,7 +285,7 @@ draw:
                         }
                     }
                     spr.color = p->c.color;
-                    p->active = step_sprite_animation(&p->anim, st->anims[p->animationIndex], &spr);
+                    p->active = step_sprite_animation(&p->anim, st->anims[p->animationIndex], &spr, 0);
                     p->pos[1] += p->vy;
                     p->vy += 0.03f;
                     st->live++;
