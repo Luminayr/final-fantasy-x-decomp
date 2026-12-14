@@ -3,16 +3,7 @@
 
 #include "p8_types.h"
 #include "particle_emit_types.h"
-
-typedef struct {
-    u8 pad00[4];
-    float start[3], end[3];
-    u8 pad1C[8];
-    int delay;
-    u8 pad28[4];
-    u16 flags;
-    u8 pad2E[2];
-} TargetTrack;
+#include "target_track.h"
 
 typedef struct {
     P8PObj objects[14];

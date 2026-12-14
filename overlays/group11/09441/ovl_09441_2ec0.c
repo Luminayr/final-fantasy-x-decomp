@@ -1,10 +1,15 @@
-#include "common.h"
+#include "scene.h"
 
 extern u8 *func_001E4F58(s32, s32 *);
 extern s32 func_01B030D8(s32);
 extern s32 func_001E4E08(unsigned char);
 
-void func_01B02EC0(u8 *a0) {
+typedef struct {
+    u8 pad00[0x56];
+    u8 done;
+} WaitCommand;
+
+void func_01B02EC0(WaitCommand *command) {
     s32 n;
     u8 *list;
     u8 self;
@@ -20,6 +25,6 @@ void func_01B02EC0(u8 *a0) {
         }
     }
     if (done == 1) {
-        a0[0x56] = 1;
+        command->done = 1;
     }
 }

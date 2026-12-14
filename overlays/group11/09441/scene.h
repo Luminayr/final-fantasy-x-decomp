@@ -1,0 +1,61 @@
+#ifndef FFX_09441_SCENE_H
+#define FFX_09441_SCENE_H
+
+#include "p8_types.h"
+#include "particle_emit_types.h"
+#include "target_track.h"
+
+/* The orbit and return callbacks reuse the same eight transform records. */
+typedef struct {
+    float matrix[4][4];
+    float velocity[4], acceleration[4], rotation[4], position[4], scale[4];
+    float angle, angularVelocity, angularAcceleration;
+    float startRadius, endRadius;
+    int frames, delay;
+    u8 padAC[4];
+} TargetMotion;
+
+typedef struct {
+    P8PObj objects[5];
+    P8PObj followers[8], impacts[8];
+    float origin[4], center[4], destination[4];
+    ColorTrack colors[3];
+    TargetTrack tracks[8];
+    P8EffectTrack effects[2];
+    u8 attachments[8][0x40];
+    TargetMotion motion[8];
+    P8Task *motionTask;
+    float initialYaw, targetYaw;
+    int turnFrames, moveFrames, characterKey, ready;
+} SceneWork;
+
+typedef struct {
+    u8 pad00[0x14];
+    int word14;
+} SceneState;
+
+extern SceneState D_01B09388;
+extern SceneWork *D_01B093A8;
+extern P8PppMgr D_01B092E0;
+extern P8Targets D_01B007C0;
+
+P8Task *func_01B058E8(P8TaskFn);
+void func_01B05AB0(P8Task *);
+void func_01B05968(P8Task *);
+void func_01B01850(P8Task *);
+void func_01B018E8(P8Task *);
+void func_01B01F40(P8Task *);
+void func_01B02460(P8Task *);
+void func_01B02738(P8PObj *);
+void func_01B02750(P8PObj *);
+s32 func_01B05C48(P8PppMgr *, P8PObj *, float, int, int, int, P8PObjFn);
+void func_01B060B8(P8PppMgr *, P8PObj *);
+
+void func_01B03328(int, float *, int);
+void func_01B04B18(int, float (*)[4], float *);
+void func_01B06978(float *, float *, float *);
+void func_01B06A80(float *, float *, float *);
+void func_01B09098(P8EffectTrack *, int, int, float, float);
+void func_01B08C48(ColorTrack *, int);
+
+#endif

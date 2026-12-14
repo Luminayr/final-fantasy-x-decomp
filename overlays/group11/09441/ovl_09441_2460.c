@@ -1,14 +1,10 @@
-#include "common.h"
-
-extern u8 *D_01B093A8;
-extern s32 D_01B007C0[];
+#include "scene.h"
 
 extern void func_01B04598(s32, void *);
 extern void func_01B04448(s32, s32);
 extern void func_002DD128(float (*)[4]);
 extern void func_002DD318(float (*)[4], float (*)[4], float);
 extern void func_002DCE08(float *, float (*)[4], float *);
-extern void func_01B04B18(s32, void *, void *);
 extern void func_002DD998(void *, void *, float);
 
 static inline void add_angle(float *dst, float delta) {
@@ -21,59 +17,59 @@ static inline void add_angle(float *dst, float delta) {
     *dst = a;
 }
 
-void func_01B02460(void) {
+void func_01B02460(P8Task *task) {
     float mat[4][4];
     float v0[4];
     float v1[4];
-    u8 *p = D_01B093A8 + 0x1F00;
+    TargetMotion *p = D_01B093A8->motion;
     s32 i;
 
     v0[0] = 0.0f;
     v0[1] = 0.0f;
     v0[3] = 0.0f;
 
-    for (i = 0; i < D_01B007C0[1]; i++, p += 0xB0) {
+    for (i = 0; i < D_01B007C0.count; i++, p++) {
         float ratio;
         float r;
 
-        if (*(s32 *)(p + 0xA8) > 0) {
-            *(s32 *)(p + 0xA8) -= 1;
+        if (p->delay > 0) {
+            p->delay -= 1;
             continue;
         }
-        if (*(s32 *)(p + 0xA4) <= 0) {
+        if (p->frames <= 0) {
             continue;
         }
-        ratio = (float)(*(s32 *)(p + 0xA4)) / 500.0f;
-        r = *(float *)(p + 0xA0) * (1.0f - ratio) + *(float *)(p + 0x9C) * ratio;
-        *(s32 *)(p + 0xA4) -= 1;
+        ratio = (float)(p->frames) / 500.0f;
+        r = p->endRadius * (1.0f - ratio) + p->startRadius * ratio;
+        p->frames -= 1;
 
-        *(float *)(p + 0x44) += *(float *)(p + 0x54);
-        *(float *)(p + 0x74) += *(float *)(p + 0x44);
-        *(float *)(p + 0x94) += *(float *)(p + 0x98);
-        if (*(float *)(p + 0x94) < -0.12566371f) {
-            *(float *)(p + 0x94) = -0.12566371f;
+        p->velocity[1] += p->acceleration[1];
+        p->position[1] += p->velocity[1];
+        p->angularVelocity += p->angularAcceleration;
+        if (p->angularVelocity < -0.12566371f) {
+            p->angularVelocity = -0.12566371f;
         }
 
-        add_angle((float *)(p + 0x90), *(float *)(p + 0x94));
+        add_angle(&p->angle, p->angularVelocity);
 
-        if (*(s32 *)(p + 0xA4) == 0) {
+        if (p->frames == 0) {
             func_01B04598(i, 0);
             func_01B04448(i, 1);
         }
 
-        add_angle((float *)(p + 0x60), 0.31415927f);
-        add_angle((float *)(p + 0x64), -0.31415927f);
+        add_angle(&p->rotation[0], 0.31415927f);
+        add_angle(&p->rotation[1], -0.31415927f);
 
         v0[2] = -r;
         func_002DD128(mat);
-        func_002DD318(mat, mat, *(float *)(p + 0x90));
+        func_002DD318(mat, mat, p->angle);
         func_002DCE08(v1, mat, v0);
-        func_01B04B18(i, p, p + 0x60);
-        func_002DD998(p, p, *(float *)(p + 0x80));
-        func_002DD998(p + 0x10, p + 0x10, *(float *)(p + 0x84));
-        func_002DD998(p + 0x20, p + 0x20, *(float *)(p + 0x88));
-        *(float *)(p + 0x30) = *(float *)(p + 0x70);
-        *(float *)(p + 0x34) = *(float *)(p + 0x74);
-        *(float *)(p + 0x38) = *(float *)(p + 0x78);
+        func_01B04B18(i, p->matrix, p->rotation);
+        func_002DD998(p->matrix[0], p->matrix[0], p->scale[0]);
+        func_002DD998(p->matrix[1], p->matrix[1], p->scale[1]);
+        func_002DD998(p->matrix[2], p->matrix[2], p->scale[2]);
+        p->matrix[3][0] = p->position[0];
+        p->matrix[3][1] = p->position[1];
+        p->matrix[3][2] = p->position[2];
     }
 }

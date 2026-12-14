@@ -1,38 +1,34 @@
-#include "common.h"
-
-extern u8 *D_01B093A8;
-
-extern void func_01B08C48(void *, s32);
+#include "scene.h"
 
 void func_01B02CC8(void) {
-    u8 *s = D_01B093A8;
-    u8 *p = s + 0x19C0;
+    SceneWork *s = D_01B093A8;
+    ColorTrack *p = &s->colors[1];
 
-    p[0x86] = 0xFF;
-    p[0x85] = 0xFF;
-    p[0x84] = 0xFF;
-    p[0x87] = 0x80;
-    p[0x98] = 0x48;
-    p[0x83] = 0;
-    p[0x82] = 0;
-    p[0x81] = 0;
-    p[0x80] = 0;
-    *(s32 *)(p + 0x88) = 0;
-    p[0x99] = 0;
+    p->end[2] = 0xFF;
+    p->end[1] = 0xFF;
+    p->end[0] = 0xFF;
+    p->end[3] = 0x80;
+    p->opacity = 0x48;
+    p->start[3] = 0;
+    p->start[2] = 0;
+    p->start[1] = 0;
+    p->start[0] = 0;
+    p->flags = 0;
+    p->step = 0;
     func_01B08C48(p, 0x1E);
-    *(s32 *)(p + 0x94) = 1;
+    p->mode = 1;
 
-    p = s + 0x1A60;
-    p[0x82] = 0xFF;
-    p[0x81] = 0xFF;
-    p[0x80] = 0xFF;
-    p[0x83] = 0x80;
-    p[0x98] = 0x48;
-    p[0x87] = 0;
-    p[0x86] = 0;
-    p[0x85] = 0;
-    p[0x84] = 0;
-    p[0x99] = 0;
-    *(s32 *)(p + 0x88) = 0x1F;
+    p = &s->colors[2];
+    p->start[2] = 0xFF;
+    p->start[1] = 0xFF;
+    p->start[0] = 0xFF;
+    p->start[3] = 0x80;
+    p->opacity = 0x48;
+    p->end[3] = 0;
+    p->end[2] = 0;
+    p->end[1] = 0;
+    p->end[0] = 0;
+    p->step = 0;
+    p->flags = 0x1F;
     func_01B08C48(p, 0x3C);
 }
