@@ -479,8 +479,42 @@ extern float D_004F4120[4];
 extern float D_004F4130[4];
 void func_002DCE80(void *a, void *b, void *c);
 
-int func_002B6278(float *a, void *b, float *c);
-INCLUDE_HASM("game/op/op_2B4FF8", func_002B6278);
+void func_002DD080(void *dst, void *a, void *b);
+
+/* Builds a frame whose third row is c and multiplies it into b. */
+int func_002B6278(float *a, void *b, float *c)
+{
+    float m[4][4];
+    float t[4];
+    /* DEBT(REG): Count the nonzero test in a3 and keep a and b in s2/s3. */
+    register int nz asm("$7");
+    int x0, x2;
+    register float *pa asm("$18") = a;
+    register void *pb asm("$19") = b;
+
+    x0 = ((int *)c)[0];
+    x2 = ((int *)c)[2];
+    /* DEBT(ORDER): Clear the counter only after both loads. */
+    __asm__ volatile("");
+    nz = 0;
+    if (x0 | x2) {
+        /* DEBT(FAKE): The two nops and the opaque counter keep the original's explicit flag test. */
+        __asm__ volatile("nop" : "+r"(nz));
+        nz++;
+    }
+    __asm__ volatile("nop");
+    if (nz) {
+        func_002DCE80(t, D_004F4120, c);
+    } else {
+        func_002DCE80(t, D_004F4130, c);
+    }
+    func_002DD128(m);
+    func_002DCEC8(m[0], t);
+    func_002DCEC8(m[2], c);
+    func_002DCE80(m[1], m[2], m[0]);
+    /* DEBT(TYPE): Callers read an int result, but the original leaves v0 from the multiply. */
+    func_002DD080(pa, m, pb);
+}
 
 int func_002B6358(float *a, void *b, void *c)
 {

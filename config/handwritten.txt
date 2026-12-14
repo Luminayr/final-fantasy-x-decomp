@@ -412,7 +412,6 @@ func_002B53D0 cop2,mmi
 func_002B5458 cop2,mmi
 func_002B5568 cop2,mmi
 func_002B55F0 cop2,mmi
-func_002B6278 convention assembler delay-slot control, assembly control flow
 func_002B7208 cop2,mmi
 func_002B7320 cop2,mmi
 func_002B73D8 mmi
