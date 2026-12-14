@@ -344,28 +344,13 @@ typedef struct {
     int x50;
     AtelVarResolver volatile resolveVar3;
     u8 pad58[0x1F8 - 0x58];
-    void **x1F8;
-    void **x1FC;
+    ScrBlobQ **x1F8;
+    s32 *x1FC;
 } AtelCtrlWorkLocal;
 
-typedef struct {
-    int x0;
-    int x4;
-    int x8;
-    int xC;
-    int x10;
-    void *x14;
-    void *x18;
-    int x1C;
-} AtelBasicInitInfo;
-
-int AtelGetActorNumber(void *bin);
-int AtelGetNamespaceNumber(void *bin);
 void func_20594F8(int a, int b, int c, int d, int e);
-AtelCtrlWorkLocal *AtelRequireCtrlWork(int id, void *bin, int a, int b);
+AtelCtrlWorkLocal *AtelRequireCtrlWork(int id, ScrBlobQ *bin, int a, int b);
 void AtelSetUpCtrlWork(int id);
-void *AtelGetIndexWork(void *bin, int i);
-void AtelInitBasicWork(AtelBasicInitInfo *info, int a);
 void AtelInitSourceCodeDebugWork(int i, AtelDbgWork *dbg);
 void AtelInitActor(void);
 void AtelExecCtrlEvent(int *w);
@@ -399,27 +384,27 @@ void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, AtelD
     ctrl->x34 = arg3;
     AtelSetUpCtrlWork(ctrl_id);
     AtelChangeCurrentCtrl(ctrl_id);
-    info.x0 = 1;
-    info.x8 = ctrl_id;
-    info.xC = 0;
-    info.x18 = bin;
-    info.x1C = arg4;
+    info.initialize = 1;
+    info.controller = ctrl_id;
+    info.bin = 0;
+    info.blob = bin;
+    info.w1C = arg4;
     for (i = 0; i < actor_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
-    info.x0 = 0;
+    info.initialize = 0;
     for (; i < ns_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
@@ -468,27 +453,27 @@ void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
     ctrl->x50 = 0;
     AtelSetUpCtrlWork(0);
     AtelChangeCurrentCtrl(0);
-    info.x0 = 1;
-    info.x8 = 0;
-    info.xC = 0;
-    info.x18 = bin;
-    info.x1C = e;
+    info.initialize = 1;
+    info.controller = 0;
+    info.bin = 0;
+    info.blob = bin;
+    info.w1C = e;
     for (i = 0; i < actor_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
-    info.x0 = 0;
+    info.initialize = 0;
     for (; i < ns_num; i++) {
-        void *idx_work = AtelGetIndexWork(bin, i);
+        ActorHdr *idx_work = AtelGetIndexWork(bin, i);
 
-        info.x4 = i;
-        info.x10 = i;
-        info.x14 = idx_work;
+        info.id = i;
+        info.index = i;
+        info.hdr = idx_work;
         AtelInitBasicWork(&info, 1);
         AtelInitSourceCodeDebugWork(i, dbg);
     }
@@ -521,18 +506,15 @@ char *func_0014BF70(Actor *actor, u32 off)
     return actor->localVars + off;
 }
 
-int AtelGetLineNumber(void *bin);
-int AtelGetELineNumber(void *bin);
-int AtelGetBgNumber(void *bin);
 void func_00143CD8(int idx, char *work_ptr);
 int AtelGetMyWorkSize(int idx);
 int MsAtelChrInit(int ctrl_id);
 
-void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, void *work_ptr, int arg5, int ctrl_id, void *arg7)
+void AtelBattleSetUp(ScrBlobQ **bins, s32 *arg1, int count, void *arg3, void *work_ptr, void *arg5, int ctrl_id, void (*arg7)(void))
 {
     AtelBasicInitInfo info;
     AtelCtrlWorkLocal *ctrl;
-    int r_arg3 = arg3;
+    int r_arg3 = (int)arg3;
     char *r_work = work_ptr;
     register int total_actors __asm__("$20") = 0; /* DEBT(REG): accumulate the actor count in s4 across bin queries */
     int total_lines = 0;
@@ -544,9 +526,9 @@ void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, void *work_p
     int i;
     int j;
     void *bin;
-    void *sub;
+    s32 sub;
 
-    ctrl = AtelRequireCtrlWork(ctrl_id, 0, arg5, -1);
+    ctrl = AtelRequireCtrlWork(ctrl_id, 0, (int)arg5, -1);
     *(volatile int *)&ctrl->x34 = 0;
     ctrl->resolveVar3 = func_0014BF70;
     total_elines = 0;
@@ -573,22 +555,22 @@ void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, void *work_p
     AtelChangeCurrentCtrl(ctrl_id);
 
     r_arg3 = 0;
-    info.x0 = 1;
-    info.x8 = ctrl_id;
+    info.initialize = 1;
+    info.controller = ctrl_id;
     for (i = 0; i < count; i++) {
         bin = bins[i];
         sub = arg1 ? arg1[i] : 0;
         actor_num = AtelGetActorNumber(bin);
         ns_num = AtelGetNamespaceNumber(bin);
-        info.x1C = (int)sub;
-        info.xC = i;
-        info.x18 = bin;
+        info.w1C = sub;
+        info.bin = i;
+        info.blob = bin;
         for (j = 0; j < actor_num; j++) {
-            void *idx_work = AtelGetIndexWork(bin, j);
+            ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
-            info.x4 = r_arg3;
-            info.x10 = j;
-            info.x14 = idx_work;
+            info.id = r_arg3;
+            info.index = j;
+            info.hdr = idx_work;
             AtelInitBasicWork(&info, 0);
             func_00143CD8(r_arg3, r_work);
             r_work += AtelGetMyWorkSize(r_arg3);
@@ -596,21 +578,21 @@ void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, void *work_p
         }
     }
 
-    info.x0 = 0;
+    info.initialize = 0;
     for (i = 0; i < count; i++) {
         bin = bins[i];
         sub = arg1 ? arg1[i] : 0;
         actor_num = AtelGetActorNumber(bin);
         ns_num = AtelGetNamespaceNumber(bin);
-        info.x1C = (int)sub;
-        info.xC = i;
-        info.x18 = bin;
+        info.w1C = sub;
+        info.bin = i;
+        info.blob = bin;
         for (j = actor_num; j < ns_num; j++) {
-            void *idx_work = AtelGetIndexWork(bin, j);
+            ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
-            info.x4 = r_arg3;
-            info.x10 = j;
-            info.x14 = idx_work;
+            info.id = r_arg3;
+            info.index = j;
+            info.hdr = idx_work;
             AtelInitBasicWork(&info, 0);
             r_arg3++;
         }
@@ -639,7 +621,7 @@ void AtelActorRemove(void)
 
         if (a->stateAA == 1) {
             int j;
-            Chr **p = &AR(a)->arrAF4[0];
+            Chr **p = &a->attachments.parts.characters[0];
 
             for (j = 1; j >= 0; j--, p++) {
                 if (*p != 0) {
@@ -650,7 +632,7 @@ void AtelActorRemove(void)
             if (a->ptr9C != 0) {
                 TkCh_Dispose((int)a->ptr9C);
                 a->ptr9C = 0;
-                a->w38 &= ~0x10;
+                a->flags38.raw &= ~0x10;
             }
         }
     }

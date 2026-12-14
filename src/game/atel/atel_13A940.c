@@ -218,7 +218,7 @@ int func_0013AF90(int id) {
     int i;
 
     for (i = 0; i < n; i++) {
-        if (id == OBJR(AtelGetBasicWork(i))->w40) {
+        if (id == AtelGetBasicWork(i)->w40) {
             return i;
         }
     }
@@ -244,7 +244,7 @@ int func_0013B008(int v) {
 }
 
 int func_0013B068(Actor *a) {
-    return OBJR(a)->w40;
+    return a->w40;
 }
 
 int AtelGetBindPCFromID(int id) {
@@ -252,19 +252,19 @@ int AtelGetBindPCFromID(int id) {
 }
 
 int func_0013B098(Actor *a) {
-    return OBJR(a)->wA0;
+    return a->wA0;
 }
 
 int AtelGetHideStatusFromID(int id) {
-    return OBJR(AtelGetBasicWork(id))->wA0;
+    return AtelGetBasicWork(id)->wA0;
 }
 
 int func_0013B0C0(Actor *a) {
-    return (OBJR(a)->w38 >> 8) & 1;
+    return ((u32)a->flags38.raw >> 8) & 1;
 }
 
 int AtelGetKeepBattlePartyFromID(int id) {
-    return (OBJR(AtelGetBasicWork(id))->w38 >> 8) & 1;
+    return ((u32)AtelGetBasicWork(id)->flags38.raw >> 8) & 1;
 }
 
 Chr *func_0013B0F8(int id) {
@@ -276,7 +276,7 @@ Chr *func_0013B0F8(int id) {
     }
     a = AtelGetBasicWork(i);
     if (AtelIsBind(i)) {
-        return AQ(a)->ptr9C;
+        return a->ptr9C;
     }
     return 0;
 }
@@ -290,7 +290,7 @@ Chr *func_0013B150(int id) {
     }
     a = AtelGetBasicWork(i);
     if (AtelIsBind(i)) {
-        return AQ(a)->ptr9C;
+        return a->ptr9C;
     }
     return 0;
 }
@@ -319,37 +319,36 @@ int func_0013B210(int id, int idx) {
     return 0;
 }
 
-int AtelGetActorNumber(Actor *a) {
-    return OBJR(a)->h36;
+int AtelGetActorNumber(ScrBlobQ *bin) {
+    return bin->actorCount;
 }
 
-int AtelGetLineNumber(Actor *a) {
-    return OBJR(a)->h14;
+int AtelGetLineNumber(ScrBlobQ *bin) {
+    return bin->lineCount;
 }
 
-int AtelGetELineNumber(Actor *a) {
-    return OBJR(a)->h1C;
+int AtelGetELineNumber(ScrBlobQ *bin) {
+    return bin->eventLineCount;
 }
 
-int AtelGetBgNumber(Actor *a) {
-    return OBJR(a)->h16;
+int AtelGetBgNumber(ScrBlobQ *bin) {
+    return bin->backgroundCount;
 }
 
-int func_0013B298(Actor *a) {
-    return AtelGetBgNumber(a);
+int func_0013B298(ScrBlobQ *bin) {
+    return AtelGetBgNumber(bin);
 }
 
-int AtelGetNamespaceNumber(Actor *a) {
-    return OBJR(a)->h34;
+int AtelGetNamespaceNumber(ScrBlobQ *bin) {
+    return bin->namespaceCount;
 }
 
-char *AtelGetIndexWork(Actor *a, int i) {
-    int *t = (int *)((char *)a + i * 4);
-    return (char *)a + t[0x38 / 4];
+ActorHdr *AtelGetIndexWork(ScrBlobQ *bin, int i) {
+    return (ActorHdr *)((u8 *)bin + bin->actorOffsets[i]);
 }
 
-float func_0013B2D8(Actor *a) {
-    return OBJR(a)->f28;
+float func_0013B2D8(ScrBlobQ *bin) {
+    return bin->f28;
 }
 
 int func_0013B2E0(Actor *a, int slot, int v) {
@@ -365,11 +364,11 @@ Chr *AtelGetCharHandle(Actor *a) {
 }
 
 int func_0013B318(Actor *a, int i) {
-    return OBJR(a)->wAF4[i];
+    return a->attachments.entries[i].value;
 }
 
 void func_0013B328(Actor *a, int i, int v) {
-    OBJR(a)->wAF4[i] = v;
+    a->attachments.entries[i].value = v;
 }
 
 int func_0013B338(Actor *a, int v) {
@@ -538,7 +537,7 @@ int AtelIsBind(int id) {
 int func_0013B8C0(int id, int idx) {
     Actor *a = AtelGetBasicWork(id);
 
-    if (a->stateAA == 1 && a->ptr9C && OBJR(a)->wAF4[idx]) {
+    if (a->stateAA == 1 && a->ptr9C && a->attachments.entries[idx].value) {
         return 1;
     }
     return 0;
@@ -552,11 +551,11 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
     st->x = x;
     st->y = 0.0f;
     st->z = z;
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        Ch_SetPos(AQ(a)->ptr9C, x, z);
-        Ch_ClothReset(AQ(a)->ptr9C);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        Ch_SetPos(a->ptr9C, x, z);
+        Ch_ClothReset(a->ptr9C);
     }
-    if (AQ(a)->id == D_0058E3D8->hA) {
+    if (a->id == D_0058E3D8->hA) {
         st2 = AtelGetPosWorkAdrs(a);
         g = D_0058E3D8;
         g->prev[0] = g->cur[0];
@@ -567,21 +566,21 @@ void AtelSetPos(Actor *a, int flag, float x, float z) {
         g->cur[1] = st2->y;
         g->cur[2] = st2->z;
         g->cur[3] = 1.0f;
-        if (!(AQ(a)->w34.w & 0x10) || flag) {
+        if (!(a->flags34.w & 0x10) || flag) {
             g->prev[0] = g->cur[0];
             g->prev[1] = g->cur[1];
             g->prev[2] = g->cur[2];
             g->prev[3] = g->cur[3];
         }
-        if (AQ(a)->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(AQ(a)->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(AQ(a)->ptr9C));
+        if (a->ptr9C != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
+            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
         }
     }
-    if (!(AQ(a)->w34.w & 0x10) || flag) {
+    if (!(a->flags34.w & 0x10) || flag) {
         st->px = st->x;
         st->py = st->y;
         st->pz = st->z;
@@ -603,11 +602,11 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
     st->x = x;
     st->y = y;
     st->z = z;
-    switch (AQ(a)->stateAA) {
+    switch (a->stateAA) {
     case 1:
-        if (AQ(a)->ptr9C != 0) {
-            graphicPreviousLevelGetNameHash(AQ(a)->ptr9C, x, y, z);
-            Ch_ClothReset(AQ(a)->ptr9C);
+        if (a->ptr9C != 0) {
+            graphicPreviousLevelGetNameHash(a->ptr9C, x, y, z);
+            Ch_ClothReset(a->ptr9C);
         }
         break;
     case 2:
@@ -615,10 +614,10 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         v[1] = y;
         v[2] = z;
         v[3] = 1.0f;
-        MsCameraSetRect(AQ(a)->w3C, 1, v);
+        MsCameraSetRect(a->w3C, 1, v);
         break;
     }
-    if (AQ(a)->id == D_0058E3D8->hA) {
+    if (a->id == D_0058E3D8->hA) {
         D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
         D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
         D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
@@ -627,21 +626,21 @@ void AtelSetPos3d(Actor *a, int flag, float x, float y, float z) {
         D_0058E3D8->cur[1] = st->y;
         D_0058E3D8->cur[2] = st->z;
         D_0058E3D8->cur[3] = 1.0f;
-        if (!(AQ(a)->w34.w & 0x10) || flag) {
+        if (!(a->flags34.w & 0x10) || flag) {
             D_0058E3D8->prev[0] = D_0058E3D8->cur[0];
             D_0058E3D8->prev[1] = D_0058E3D8->cur[1];
             D_0058E3D8->prev[2] = D_0058E3D8->cur[2];
             D_0058E3D8->prev[3] = D_0058E3D8->cur[3];
         }
-        if (AQ(a)->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(AQ(a)->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(AQ(a)->ptr9C));
+        if (a->ptr9C != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
+            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
         }
     }
-    if (!(AQ(a)->w34.w & 0x10) || flag) {
+    if (!(a->flags34.w & 0x10) || flag) {
         st->px = st->x;
         st->py = st->y;
         st->pz = st->z;

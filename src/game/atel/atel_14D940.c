@@ -673,7 +673,6 @@ extern void func_0014D7B8(char *);
 extern int func_00138E60(char *);
 extern int AtelGetMapIndex(char *, int);
 extern void MsBattleInitAtEvent(int);
-extern int AtelGetActorBufferSize(char *);
 extern int TOFTCTransfer(char *);
 extern int func_20590E8(int, int);
 extern void func_2058FE8(int, int);
@@ -768,7 +767,7 @@ void AtelEventSetUp(int id)
     MsBattleInitAtEvent(mapIdx);
     AtelPs2DebugString(D_0056B320);
     AtelPs2DebugString(D_0056B338);
-    bufSize = AtelGetActorBufferSize(s3);
+    bufSize = AtelGetActorBufferSize((ScrBlobQ *)s3);
     buf = func_0014DA58(0, bufSize);
     AtelPs2DebugString(D_0056B348);
     if (*(int *)(ev + 8) != 0) {

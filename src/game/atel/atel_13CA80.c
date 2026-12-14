@@ -504,18 +504,18 @@ void func_0013D7A0(ScriptCtx *p) {
     func_0013D798(p, 0);
 }
 
-ObjNodeR *func_0013D7A8(Actor *a, ActorBind *op) {
+AtelSignal *func_0013D7A8(Actor *a, ActorBind *op) {
     u16 *q = op->waitArgs;
     u16 x = q[0];
     u16 z = q[2];
     u16 y = q[1];
-    ObjNodeR *r = 0;
-    ObjNodeR *n;
-    ObjNodeR *next;
+    AtelSignal *r = 0;
+    AtelSignal *n;
+    AtelSignal *next;
 
-    for (n = OBJR(a)->head80; n != 0; n = next) {
+    for (n = a->signals.first; n != 0; n = next) {
         next = n->next;
-        if (n->u0E.b.hi == 3 && n->h0A == y && n->h08 == x && (n->u0E.h & 0xF) == z) {
+        if (n->meta.bytes.kind == 3 && n->sender == y && n->entry == x && (n->meta.half.flags & 0xF) == z) {
             r = n;
         }
     }
@@ -523,11 +523,11 @@ ObjNodeR *func_0013D7A8(Actor *a, ActorBind *op) {
 }
 
 float func_0013D818(Actor *a) {
-    return OBJR(a)->f94 * D_0058E590;
+    return a->f94 * D_0058E590;
 }
 
 void func_0013D830(int id, float f) {
-    OBJR(AtelGetBasicWork(id))->f94 = f;
+    AtelGetBasicWork(id)->f94 = f;
 }
 
 void func_0013D858(float f) {
@@ -594,12 +594,12 @@ void func_0013DA08(Actor *a, void *op)
     st->px = st->x;
     st->py = st->y;
     st->pz = st->z;
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        Ch_GetPos(AQ(a)->ptr9C, &st->x, &st->y, &st->z);
-        AQ(a)->bAC = func_00110560(AQ(a)->ptr9C);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        Ch_GetPos(a->ptr9C, &st->x, &st->y, &st->z);
+        a->config.bytes.bAC = func_00110560(a->ptr9C);
     }
     g = D_0058E3D8;
-    if (AQ(a)->id == g->hA) {
+    if (a->id == g->hA) {
         g->prev[0] = g->cur[0];
         g->prev[1] = g->cur[1];
         g->prev[2] = g->cur[2];
@@ -608,9 +608,9 @@ void func_0013DA08(Actor *a, void *op)
         g->cur[1] = st->y;
         g->cur[2] = st->z;
         g->cur[3] = 1.0f;
-        if (AQ(a)->ptr9C != 0) {
-            AtelSetBattleSceneGroup(Ch_IdGetEncount(AQ(a)->ptr9C));
-            AtelSetSaveDicIndex(func_00121AB0(AQ(a)->ptr9C));
+        if (a->ptr9C != 0) {
+            AtelSetBattleSceneGroup(Ch_IdGetEncount(a->ptr9C));
+            AtelSetSaveDicIndex(func_00121AB0(a->ptr9C));
         } else {
             AtelSetBattleSceneGroup(0);
             AtelSetSaveDicIndex(0);
@@ -681,7 +681,7 @@ void func_0013DB38(Actor *a, ActorBind *op)
             float spd = s->f10;
             float len = func_002D4290(func_002D4278(d[0], d[1], d[2]));
             float div = 10.0f;
-            if (AQ(a)->stateAA == 4 || AQ(a)->stateAA == 5) {
+            if (a->stateAA == 4 || a->stateAA == 5) {
                 div = 1.0f;
             }
             if (len <= spd / div) {
@@ -1006,32 +1006,32 @@ void func_0013E150(Actor *a, void *op)
 void func_0013E850(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        st->f20 = func_001102F8(AQ(a)->ptr9C);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        st->f20 = func_001102F8(a->ptr9C);
     }
 }
 
 void func_0013E8A8(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        st->f34 = func_002D4338(func_00110288(AQ(a)->ptr9C));
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        st->f34 = func_002D4338(func_00110288(a->ptr9C));
     }
 }
 
 void func_0013E908(Actor *a) {
     ActorState *st = AtelGetPosWorkAdrs(a);
 
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        st->f34 = func_002D4338(func_001102F8(AQ(a)->ptr9C));
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        st->f34 = func_002D4338(func_001102F8(a->ptr9C));
     }
 }
 
 void func_0013E968(Actor *a, void *op) {
     float f = AtelGetPosWorkAdrs(a)->f20;
 
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        func_00110308(AQ(a)->ptr9C, f);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        func_00110308(a->ptr9C, f);
     }
 }
 
@@ -1041,8 +1041,8 @@ void func_0013E9B8(Actor *a, ActorBind *op) {
     float f = st->f34;
     u16 h2 = s->flags;
 
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        func_00110300(AQ(a)->ptr9C, f);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        func_00110300(a->ptr9C, f);
     }
     switch (h2 & 0x1F) {
     case 5:
@@ -1115,8 +1115,8 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
     if (s->flags != 0) {
         spd = st->f0C;
     }
-    if (AQ(a)->stateAA == 1 && AQ(a)->ptr9C != 0) {
-        int m = func_00110560(AQ(a)->ptr9C);
+    if (a->stateAA == 1 && a->ptr9C != 0) {
+        int m = func_00110560(a->ptr9C);
         if (m != 0) {
             if (m != 2) {
                 goto set_sp;
@@ -1130,7 +1130,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         do_dir:
             sx = func_002E89C0(st->f24) * spd;
             spd *= func_002E8648(st->f24);
-            func_00110270(AQ(a)->ptr9C, sx);
+            func_00110270(a->ptr9C, sx);
             break;
         }
         case 5:
@@ -1139,27 +1139,27 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
             spd *= func_002E8648(st->f24);
             sx = func_002E89C0(st->f24) * spd;
             spd *= 10.0f;
-            func_00110270(AQ(a)->ptr9C, sx * 10.0f);
+            func_00110270(a->ptr9C, sx * 10.0f);
             break;
         }
         case 7:
         case 9:
-            if (AQ(a)->ptr9C != 0) {
+            if (a->ptr9C != 0) {
                 spd = 0.0f;
-                graphicPreviousLevelGetNameHash(AQ(a)->ptr9C, st->x, st->y, st->z);
+                graphicPreviousLevelGetNameHash(a->ptr9C, st->x, st->y, st->z);
             }
             break;
         }
     set_sp:
-        Ch_SetSp(AQ(a)->ptr9C, spd);
+        Ch_SetSp(a->ptr9C, spd);
     }
 
     switch (AtelMoveMode(s->flags)) {
     case 0:
-        switch (AQ(a)->stateAA) {
+        switch (a->stateAA) {
         case 1:
-            if (AQ(a)->ptr9C != 0 && (s->flags & 0x800)) {
-                graphicPreviousLevelGetNameHash(AQ(a)->ptr9C, s->target.x, s->target.y, s->target.z);
+            if (a->ptr9C != 0 && (s->flags & 0x800)) {
+                graphicPreviousLevelGetNameHash(a->ptr9C, s->target.x, s->target.y, s->target.z);
                 s->flags &= ~0x800;
             }
             break;
@@ -1215,7 +1215,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
 int func_002D5458(float *a, float *b, float *c, float *d);
 float func_002D5540(float *a, float *b, float *c, float *d);
 
-void func_0013EF90(Actor *a, void *op, int id, PoolEntQ *entry) {
+void func_0013EF90(Actor *a, void *op, int id, ObjPoolSlot *entry) {
     float v0[4];
     float v1[4];
     float v2[4];
@@ -1262,11 +1262,11 @@ void func_0013EF90(Actor *a, void *op, int id, PoolEntQ *entry) {
                     func_0014B720(0xFFFF, a->id, 4);
                 } else {
                     if (res > 0) {
-                        entry->b4 = 1;
+                        entry->flags = 1;
                     } else {
-                        entry->b4 = 0;
+                        entry->flags = 0;
                     }
-                    func_0014B780(0xFFFF, a->id, 4, entry->h2);
+                    func_0014B780(0xFFFF, a->id, 4, entry->count);
                 }
             }
         }
@@ -1274,21 +1274,22 @@ void func_0013EF90(Actor *a, void *op, int id, PoolEntQ *entry) {
 }
 
 void func_0013F1D8(Actor *a, void *op) {
-    PoolEntQ *pool, *entry;
+    ObjExtraPool *pool;
+    ObjPoolSlot *entry;
     u16 *flags;
     int left;
     u16 id, enabled, sentinel;
 
     func_0013EF90(a, op, AtelGetPosWorkAdrs(a)->h28, 0);
-    pool = a->work.compact.poolEntries;
+    pool = a->work.compact.extraPool;
     if (pool) {
         /* DEBT(ORDER): initialize the flag stream before the record cursor. */
         sentinel = 0xFFFF;
-        flags = &pool->h2;
-        entry = pool;
+        flags = &pool->slot[0].count;
+        entry = pool->slot;
         left = 7;
         do {
-            id = entry->h0;
+            id = entry->id;
             enabled = *flags;
             if (id != sentinel && enabled)
                 func_0013EF90(a, op, id, entry);
@@ -1812,15 +1813,15 @@ void func_00140468(Actor *a, void *op)
     if (a->hdr->type != 1) {
         return;
     }
-    if (a->ptr9C != 0 && (a->w38 & 1)) {
+    if (a->ptr9C != 0 && (a->flags38.raw & 1)) {
         ActorState *pos = AtelGetPosWorkAdrs(a);
 
         graphicPreviousLevelGetNameHash(a->ptr9C, pos->x, pos->y - 0.1f, pos->z);
         Ch_ClothReset(a->ptr9C);
-        a->w38 &= ~1;
+        a->flags38.raw &= ~1;
     }
     func_0013DA08(a, op);
-    if (a->w38 & 4) {
+    if (a->flags38.raw & 4) {
         if (D_0058E3D8->flags & 0x3000000) {
             st = AtelGetPosWorkAdrs(a);
             func_0013E850(a);

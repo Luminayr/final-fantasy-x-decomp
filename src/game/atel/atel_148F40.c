@@ -1169,7 +1169,7 @@ void func_0014B0B0(Actor *actor, s32 index)
 
     /* DEBT(ORDER): calculate the slot displacement before resolving its base. */
     offset = index * sizeof(Chr *);
-    base = actor->chrAF4;
+    base = actor->attachments.parts.characters;
     /* DEBT(CAST): byte displacement; indexing base[index] schedules the address add differently. */
     entry = (Chr **)((u8 *)base + offset);
     chr = *entry;

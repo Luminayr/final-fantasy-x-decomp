@@ -4,20 +4,20 @@
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 
-int AtelGetActorBufferSize(Actor *actor)
+int AtelGetActorBufferSize(ScrBlobQ *bin)
 {
-    int actors = AtelGetActorNumber(actor);
-    int lines = AtelGetLineNumber(actor);
-    int event_lines = AtelGetELineNumber(actor);
-    int backgrounds = AtelGetBgNumber(actor);
-    int namespaces = AtelGetNamespaceNumber(actor);
+    int actors = AtelGetActorNumber(bin);
+    int lines = AtelGetLineNumber(bin);
+    int event_lines = AtelGetELineNumber(bin);
+    int backgrounds = AtelGetBgNumber(bin);
+    int namespaces = AtelGetNamespaceNumber(bin);
     namespaces -= actors;
     actors -= event_lines + lines + backgrounds;
-    actors *= 0xB58;
-    lines *= 0x5B8;
-    event_lines *= 0x2E8;
-    backgrounds *= 0x558;
-    namespaces *= 0x30;
+    actors *= (int)(sizeof(Actor));
+    lines *= (int)(offsetof(Actor, slot));
+    event_lines *= (int)(offsetof(Actor, work.compact.extraPool) + sizeof(ObjExtraPool *));
+    backgrounds *= (int)(offsetof(Actor, st558));
+    namespaces *= (int)(offsetof(Actor, h30));
     actors += lines;
     actors += event_lines;
     actors += backgrounds;

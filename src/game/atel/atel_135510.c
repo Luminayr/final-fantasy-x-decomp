@@ -110,10 +110,10 @@ int func_00135850(Actor *a, void *op, ScriptCtx *ctx) {
     if (x != 0) {
         x = 1;
     }
-    if ((AQ(a)->hB14 >> i) & 1) {
-        if (AQ(a)->hB04[i] != 0xFF) {
-            if (AQ(a)->arrAF4[i] != 0) {
-                graphicLevelGetNameHash(AQ(a)->arrAF4[i], x);
+    if ((a->hB14 >> i) & 1) {
+        if (a->hB04[i] != 0xFF) {
+            if (a->attachments.parts.characters[i] != 0) {
+                graphicLevelGetNameHash(a->attachments.parts.characters[i], x);
             }
         }
     }
@@ -121,7 +121,7 @@ int func_00135850(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_001358F0(Actor *a) {
-    AQ(a)->w38 |= 0x1000;
+    a->flags38.raw |= 0x1000;
     return 1;
 }
 

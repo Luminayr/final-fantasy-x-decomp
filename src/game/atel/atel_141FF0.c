@@ -5,37 +5,37 @@
 #include "ffx/u0.h"
 
 void func_00141FF0(Actor *a, ActorBind *s) {
-    EvGameState *res = AtelGetCtrlWork(s->h40);
-    int *tab = res->a1F8;
-    int first;
+    EvGameState *res = AtelGetCtrlWork(s->controller);
+    ScrBlobQ **tab = res->a1F8;
+    ScrBlobQ *first;
     int second;
 
     if (tab) {
-        first = tab[s->h3E];
+        first = tab[s->bin];
         if (res->a1FC) {
-            second = res->a1FC[s->h3E];
+            second = res->a1FC[s->bin];
         } else {
             second = 0;
         }
-        func_001458B0(a->id, first, second, s->h3C);
+        func_001458B0(a->id, first, second, s->index);
     }
 }
 
-void func_00142070(Actor *a, ObjNodeR *n) {
+void func_00142070(Actor *a, AtelSignal *n) {
     ActorBind *s;
     int slot;
     int w;
 
     if (n) {
-        slot = n->u0E.h & 0xF;
-        w = n->h08;
+        slot = n->meta.half.flags & 0xF;
+        w = n->entry;
         s = func_0013C9C8(a, slot);
         a->slotIdx = slot;
         a->h2C = w;
         func_0013C9C8(a, slot)->callDepth = 0;
-        s->h3E = n->h12;
-        s->h3C = n->h10;
-        s->h40 = n->h14;
+        s->bin = n->bin;
+        s->index = n->index;
+        s->controller = n->controller;
         func_00142B50(a, s, slot);
         func_00141FF0(a, s);
         func_0013CAD0(a, s, func_0013CA30(a, w));
@@ -95,7 +95,7 @@ void func_00142218(Actor *a, void *p) {
 
     if (n) {
         func_001421F8(n);
-        head = OBJR(a)->p88;
+        head = a->freeSignals.next;
         next = head->next;
         if (next) {
             next->prev = n;
@@ -110,35 +110,15 @@ void AtelDeleteSignal(int id, NodeQ *n) {
     func_00142218(AtelGetBasicWork(id), n);
 }
 
-typedef struct ObjNodeR_Bits2 {
-    struct ObjNodeR_Bits2 *next;
-    struct ObjNodeR_Bits2 *prev;
-    u16 h08;
-    u16 h0A;
-    union {
-        u32 w0C;
-        struct {
-            unsigned h0C : 16;
-            unsigned level : 4;
-            unsigned kind : 3;
-            unsigned flag : 1;
-            unsigned b0F : 8;
-        } b;
-    } u0C;
-    u16 h10;
-    u16 h12;
-    u16 h14;
-} ObjNodeR_Bits2;
-
-int func_001422A0(Req142 *r, int x)
+int func_001422A0(AtelSignalRequest *r, int x)
 {
-    int w4 = r->w4;
-    int w0 = r->w0;
-    int w8 = r->w8;
-    int w10 = r->w10;
-    int wC = r->wC;
+    int w4 = r->receiver;
+    int w0 = r->sender;
+    int w8 = r->kind;
+    int w10 = r->entry;
+    int wC = r->level;
     Actor *a;
-    ObjNodeR_Bits2 *n;
+    AtelSignal *n;
     int h14;
     int h12;
     int h10;
@@ -149,7 +129,7 @@ int func_001422A0(Req142 *r, int x)
         return 0;
     }
     a = AtelGetBasicWork(w4);
-    type = *(u8 *)*(void **)a;
+    type = a->hdr->type;
     if (type < 7) {
         if (type >= 5) {
             if (wC >= 2) {
@@ -157,54 +137,54 @@ int func_001422A0(Req142 *r, int x)
             }
         }
     }
-    n = (ObjNodeR_Bits2 *)OBJR(a)->p88;
+    n = (AtelSignal *)a->freeSignals.next;
     if (n == 0) {
         func_0013AB38((int)a, 3);
         return 0;
     }
     func_001421F8((NodeQ *)n);
     if (((EvGameState *)D_0058E3D8)->a1F8 != 0) {
-        h14 = ((int *)r)[5];
-        h12 = ((int *)r)[6];
-        h10 = ((int *)r)[7];
+        h14 = ((AtelScriptSignal *)r)->controller;
+        h12 = ((AtelScriptSignal *)r)->bin;
+        h10 = ((AtelScriptSignal *)r)->index;
     } else {
         ActorBind *s = func_0013C9C8(a, 0);
 
-        h14 = s->h40;
-        h12 = s->h3E;
-        h10 = s->h3C;
+        h14 = s->controller;
+        h12 = s->bin;
+        h10 = s->index;
     }
-    n->u0C.b.level = wC;
-    n->u0C.b.h0C = w4;
-    n->u0C.b.b0F = w8;
-    n->h08 = w10;
-    n->h14 = h14;
-    n->h12 = h12;
-    n->h10 = h10;
-    n->h0A = w0;
-    n->u0C.b.kind = 1;
-    n->u0C.b.flag = 1;
+    n->meta.bits.level = wC;
+    n->meta.bits.receiver = w4;
+    n->meta.bits.kind = w8;
+    n->entry = w10;
+    n->controller = h14;
+    n->bin = h12;
+    n->index = h10;
+    n->sender = w0;
+    n->meta.bits.state = 1;
+    n->meta.bits.fresh = 1;
     if (w8 == 3) {
-        func_001421B0((NodeQ *)&OBJR(a)->head80, (NodeQ *)n);
+        func_001421B0((NodeQ *)&a->signals, (NodeQ *)n);
     } else {
-        int lv = (n->u0C.w0C >> 16) & 0xF;
-        ObjNodeR_Bits2 *cur = (ObjNodeR_Bits2 *)OBJR(a)->head80;
+        int lv = (n->meta.raw >> 16) & 0xF;
+        AtelSignal *cur = a->signals.first;
 
         if (cur == 0) {
-            ObjNodeR_Bits2 *head = (ObjNodeR_Bits2 *)&OBJR(a)->head80;
+            AtelSignal *head = (AtelSignal *)&a->signals.first;
 
             head->next = n;
             n->prev = head;
             n->next = 0;
         } else {
             for (; cur != 0; ) {
-                ObjNodeR_Bits2 *next = cur->next;
+                AtelSignal *next = cur->next;
 
-                if (cur->u0C.b.b0F == 3) {
+                if (cur->meta.bits.kind == 3) {
                     func_00142190((NodeQ *)cur, (NodeQ *)n);
                     break;
                 }
-                if (cur->u0C.b.level < lv) {
+                if (cur->meta.bits.level < lv) {
                     func_00142190((NodeQ *)cur, (NodeQ *)n);
                     break;
                 }
@@ -228,32 +208,32 @@ int func_001422A0(Req142 *r, int x)
     return 1;
 }
 
-int AtelRegistSignal2(Req142 *r) {
-    if (r->w4 == 0xFFFF) {
+int AtelRegistSignal2(AtelSignalRequest *r) {
+    if (r->receiver == 0xFFFF) {
         return 0;
     }
     return func_001422A0(r, -1);
 }
 
 int func_00142530(int a, int b, int c, int d, int e) {
-    Req142 r;
+    AtelSignalRequest r;
 
-    r.w0 = a;
-    r.w4 = b;
-    r.w8 = c;
-    r.wC = d;
-    r.w10 = e;
+    r.sender = a;
+    r.receiver = b;
+    r.kind = c;
+    r.level = d;
+    r.entry = e;
     return AtelRegistSignal2(&r);
 }
 
-int func_00142560(Req142 *r) {
-    ObjNodeR *n;
+int func_00142560(AtelSignalRequest *r) {
+    AtelSignal *n;
 
-    if (r->w4 == 0xFFFF) {
+    if (r->receiver == 0xFFFF) {
         return 0;
     }
-    for (n = OBJR(AtelGetBasicWork(r->w4))->head80; n != 0; n = n->next) {
-        if (n->u0E.b.hi != 3 && (n->u0E.h & 0xF) == r->wC) {
+    for (n = AtelGetBasicWork(r->receiver)->signals.first; n != 0; n = n->next) {
+        if (n->meta.bytes.kind != 3 && (n->meta.half.flags & 0xF) == r->level) {
             return 0;
         }
     }
@@ -261,24 +241,24 @@ int func_00142560(Req142 *r) {
 }
 
 int func_001425E0(int a, int b, int c, int d, int e) {
-    Req142 r;
+    AtelSignalRequest r;
 
-    r.w0 = a;
-    r.w4 = b;
-    r.w8 = c;
-    r.wC = d;
-    r.w10 = e;
+    r.sender = a;
+    r.receiver = b;
+    r.kind = c;
+    r.level = d;
+    r.entry = e;
     return func_00142560(&r);
 }
 
-int func_00142610(Req142 *r) {
-    ObjNodeR *n;
+int func_00142610(AtelSignalRequest *r) {
+    AtelSignal *n;
 
-    if (r->w4 == 0xFFFF) {
+    if (r->receiver == 0xFFFF) {
         return 0;
     }
-    for (n = OBJR(AtelGetBasicWork(r->w4))->head80; n != 0; n = n->next) {
-        if (n->u0E.b.hi != 3 && n->h08 == r->w10) {
+    for (n = AtelGetBasicWork(r->receiver)->signals.first; n != 0; n = n->next) {
+        if (n->meta.bytes.kind != 3 && n->entry == r->entry) {
             return 0;
         }
     }
@@ -286,25 +266,25 @@ int func_00142610(Req142 *r) {
 }
 
 int func_00142688(int a, int b, int c, int d, int e) {
-    Req142 r;
+    AtelSignalRequest r;
 
-    r.w0 = a;
-    r.w4 = b;
-    r.w8 = c;
-    r.wC = d;
-    r.w10 = e;
+    r.sender = a;
+    r.receiver = b;
+    r.kind = c;
+    r.level = d;
+    r.entry = e;
     return func_00142610(&r);
 }
 
-void func_001426B8(Actor *a, ObjNodeR *n) {
-    if (n && n->u0E.b.hi == 1) {
-        func_00142530(a->id, n->h0A, 3, n->u0E.h & 0xF, n->h08);
+void func_001426B8(Actor *a, AtelSignal *n) {
+    if (n && n->meta.bytes.kind == 1) {
+        func_00142530(a->id, n->sender, 3, n->meta.half.flags & 0xF, n->entry);
     }
 }
 
-void func_001426F0(Actor *a, ObjNodeR *n) {
-    if (n && n->u0E.b.hi == 2) {
-        func_00142530(a->id, n->h0A, 3, n->u0E.h & 0xF, n->h08);
+void func_001426F0(Actor *a, AtelSignal *n) {
+    if (n && n->meta.bytes.kind == 2) {
+        func_00142530(a->id, n->sender, 3, n->meta.half.flags & 0xF, n->entry);
     }
 }
 
@@ -313,13 +293,13 @@ int AtelGetRequestLevel(int id) {
 }
 
 int func_00142748(int id, int x) {
-    ObjNodeR *n = OBJR(AtelGetBasicWork(id))->head80;
-    ObjNodeR *next;
+    AtelSignal *n = AtelGetBasicWork(id)->signals.first;
+    AtelSignal *next;
     int r = 0;
 
     while (n != 0) {
         next = n->next;
-        if (n->u0E.b.hi != 3 && n->h08 == x) {
+        if (n->meta.bytes.kind != 3 && n->entry == x) {
             r = 1;
             break;
         }
@@ -329,13 +309,13 @@ int func_00142748(int id, int x) {
 }
 
 int func_001427A8(int id, int x) {
-    ObjNodeR *n = OBJR(AtelGetBasicWork(id))->head80;
-    ObjNodeR *next;
+    AtelSignal *n = AtelGetBasicWork(id)->signals.first;
+    AtelSignal *next;
     int r = 0;
 
     while (n != 0) {
         next = n->next;
-        if (n->u0E.b.hi != 3 && (n->u0E.h & 0xF) >= x) {
+        if (n->meta.bytes.kind != 3 && (n->meta.half.flags & 0xF) >= x) {
             r = 1;
             break;
         }
@@ -347,8 +327,8 @@ int func_001427A8(int id, int x) {
 void AtelDecodeSignal(int id, int level)
 {
     Actor *a = AtelGetBasicWork(id);
-    ObjNodeR *head;
-    ObjNodeR *pick;
+    AtelSignal *head;
+    AtelSignal *pick;
 
     if (!(a->flags34.w & 2)) {
         return;
@@ -376,64 +356,49 @@ check_b3:
     if (level >= 10) {
         level = -1;
     }
-    head = OBJR(a)->head80;
-    if (head != 0 && head->u0E.b.hi != 3 && (head->u0E.h & 0xF) > level) {
+    head = a->signals.first;
+    if (head != 0 && head->meta.bytes.kind != 3 && (head->meta.half.flags & 0xF) > level) {
         pick = head;
     }
     if (pick != 0) {
-        if ((((ObjNodeR_Bits2 *)pick)->u0C.w0C & 0x700000) == 0x100000) {
+        if ((pick->meta.raw & 0x700000) == 0x100000) {
             func_00142070(a, pick);
             func_001426B8(a, pick);
-            ((ObjNodeR_Bits2 *)pick)->u0C.b.kind = 2;
+            pick->meta.bits.state = 2;
         } else {
-            a->slotIdx = ((ObjNodeR_Bits2 *)pick)->u0C.b.level;
+            a->slotIdx = pick->meta.bits.level;
             func_00141FF0(a, func_0013C9C8(a, a->slotIdx));
         }
-        a->node90 = pick;
+        a->activeSignal = pick;
     }
-    head = OBJR(a)->head80;
+    head = a->signals.first;
     while (head != 0) {
-        ObjNodeR *next = head->next;
-        ((ObjNodeR_Bits2 *)head)->u0C.w0C &= ~0x800000;
+        AtelSignal *next = head->next;
+        head->meta.raw &= ~0x800000;
         head = next;
     }
 }
 
-typedef struct ObjNodeR_Bits {
-    struct ObjNodeR_Bits *next;
-    u8 p04[8];
-    union {
-        u32 w0C;
-        struct {
-            unsigned pad0C : 16;
-            unsigned level : 4;
-            unsigned kind : 3;
-            unsigned flag : 1;
-            unsigned pad0F : 8;
-        } b;
-    } u0C;
-} ObjNodeR_Bits;
-
 int func_00142988(Actor *a, int b, int c) {
-    ObjNodeR_Bits *n = (ObjNodeR_Bits *)OBJR(a)->head80;
-    ObjNodeR_Bits *next;
+    AtelSignal *n = a->signals.first;
+    AtelSignal *next;
     int kind;
 
     b++;
     while (n != 0) {
         next = n->next;
-        if (n->u0C.b.level >= b) {
-            kind = (n->u0C.w0C >> 20) & 7;
-            if (c != 2 || (n->u0C.w0C & 0x800000) == 0) {
+        if (n->meta.bits.level >= b) {
+            kind = (n->meta.raw >> 20) & 7;
+            if (c != 2 || (n->meta.raw & 0x800000) == 0) {
                 switch (kind) {
                 case 1:
-                    func_001426B8(a, (ObjNodeR *)n);
+                    func_001426B8(a, (AtelSignal *)n);
                     /* fallthrough */
                 case 2:
                     if (c == 1) {
                         goto check_kind;
                     }
-                    func_001426F0(a, (ObjNodeR *)n);
+                    func_001426F0(a, (AtelSignal *)n);
                     break;
                 }
                 if (c == 1) {
@@ -443,8 +408,8 @@ int func_00142988(Actor *a, int b, int c) {
                     }
                 }
                 func_00142218(a, n);
-                if (a->node90 == (ObjNodeR *)n) {
-                    a->node90 = 0;
+                if (a->activeSignal == n) {
+                    a->activeSignal = 0;
                 }
             }
         }
@@ -547,9 +512,9 @@ void AtelExecReturn(s32 id, s32 b, s32 c)
     ActorBind *binding;
 
     actor = AtelGetBasicWork(id);
-    func_001426F0(actor, actor->node90);
-    func_00142218(actor, actor->node90);
-    actor->node90 = 0;
+    func_001426F0(actor, actor->activeSignal);
+    func_00142218(actor, actor->activeSignal);
+    actor->activeSignal = 0;
     if (b >= 0)
     {
         func_00142988(actor, b, 2);
@@ -577,9 +542,9 @@ void func_00142EA8(s32 arg0, s32 arg1, s32 arg2)
     ActorBind *binding;
 
     actor = AtelGetBasicWork(arg0);
-    func_001426F0(actor, actor->node90);
-    func_00142218(actor, actor->node90);
-    actor->node90 = 0;
+    func_001426F0(actor, actor->activeSignal);
+    func_00142218(actor, actor->activeSignal);
+    actor->activeSignal = 0;
     if (arg1 >= 0)
     {
         func_00142988(actor, arg1, 0);

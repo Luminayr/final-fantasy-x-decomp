@@ -49,7 +49,7 @@ s32 func_00126DA0(Actor *a, void *op, ScriptCtx *ctx) {
                 var_6 = var_17;
             } while ((_cond = (var_17 < 2)) != 0);
             TkCh_Dispose((s32) a->ptr9C);
-            a->w38 &= ~0x10;
+            a->flags38.raw &= ~0x10;
             if (temp_20 != 0) {
                 ChN_DataDispose((s32) a->hA8, 0);
                 temp_5 = a->hA8;
@@ -86,7 +86,7 @@ s32 func_00126F20(Actor *actor, void *op, ScriptCtx *script)
     resource = AtelPopStackInteger(actor, script);
     actor->ptr9C = TkCh_Allocate2(resource, actor->id);
     TkChSetBattleChrNum(actor);
-    CALL_Ch_SoundSetId_U8(actor->ptr9C, actor->bAF);
+    CALL_Ch_SoundSetId_U8(actor->ptr9C, actor->config.bytes.soundId);
     Ch_SetDirF(actor->ptr9C, state->f20);
     func_00110300(actor->ptr9C, state->f20);
     actor->hA8 = (u16) resource;
@@ -99,20 +99,20 @@ s32 func_00126F20(Actor *actor, void *op, ScriptCtx *script)
             chr = actor->ptr9C;
             if (chr != 0)
             {
-                CALL_Ch_SoundSetId_U8(chr, actor->bAF);
+                CALL_Ch_SoundSetId_U8(chr, actor->config.bytes.soundId);
             }
         }
-        SndEventSetPcToActorFoot((s32) actor->bAF, (s32) actor->id);
+        SndEventSetPcToActorFoot((s32) actor->config.bytes.soundId, (s32) actor->id);
     }
-    if (actor->w38 & 0x20)
+    if (actor->flags38.raw & 0x20)
     {
         AtelBindEff2On(actor, 0);
     }
-    if (actor->w38 & 0x40)
+    if (actor->flags38.raw & 0x40)
     {
         AtelBindEff2On(actor, 1);
     }
-    if (actor->w38 & 0x80)
+    if (actor->flags38.raw & 0x80)
     {
         AtelBindEff2On(actor, 2);
     }
@@ -186,21 +186,13 @@ int func_001271F8(Actor *a, Pair32 *op, ScriptCtx *ctx) {
 extern Chr *TkCh_Allocate(int id);
 extern void TkCh_BindToElem(int a, Chr *b, Chr *c, int d, int e);
 
-typedef struct {
-    u8 pad0[0xAF4];
-    Chr *chrAF4[2];
-    s32 valAFC[2];
-    u16 hB04[2];
-    u32 wB08[2];
-} Actor127260;
-
 s32 func_00127260(Actor *a, void *op, ScriptCtx *ctx) {
     int v22 = AtelPopStackInteger(a, ctx);
     int v21 = AtelPopStackInteger(a, ctx);
     u32 v20 = AtelPopStackInteger(a, ctx);
-    s32 tmp;
-    s32 *pchr;
-    s32 *pval;
+    Chr *tmp;
+    ActorAttachment *pchr;
+    ActorAttachment *pval;
 
     AtelPushStackInteger(a, ctx, v20);
     func_00126D68(a, op, ctx);
@@ -210,28 +202,25 @@ s32 func_00127260(Actor *a, void *op, ScriptCtx *ctx) {
     if (v21 == 0) {
         return 0;
     }
-    tmp = (s32)TkCh_Allocate(v21);
+    tmp = TkCh_Allocate(v21);
     {
-        s32 *chr_arr = (s32 *)((Actor127260 *)a)->chrAF4;
-        s32 *val_arr = ((Actor127260 *)a)->valAFC;
+        ActorAttachment *chr_arr = a->attachments.entries;
+        ActorAttachment *val_arr = a->attachments.entries + 2;
         pchr = &chr_arr[v20];
         pval = &val_arr[v20];
-        *pchr = tmp;
-        *pval = v22;
+        pchr->character = tmp;
+        pval->value = v22;
     }
-    CALL_Ch_SoundSetId_U8((Chr *)*pchr, 0xF);
-    if (*pchr != 0) {
-        u8 *p = (u8 *)a + v20 * 4;
-        u8 *p2;
-        TkCh_BindToElem(a->hA8, (Chr *)*pchr, a->ptr9C, *pval, v20);
-        ((void (*)(Chr *, int))Ch_SetGravMode)((Chr *)*pchr, 0);
-        Ch_EnMapID((Chr *)*pchr, 0);
-        ((s8 (*)(Chr *, int))func_001108B8)((Chr *)*pchr, 0);
-        Ch_EnClip((Chr *)*pchr, *(u32 *)(p + 0xB08) & 1);
-        Ch_Vu1SetClipmode((Chr *)*pchr, (*(u32 *)(p + 0xB08) >> 1) & 1);
+    CALL_Ch_SoundSetId_U8(pchr->character, 0xF);
+    if (pchr->character != 0) {
+        TkCh_BindToElem(a->hA8, pchr->character, a->ptr9C, pval->value, v20);
+        Ch_SetGravMode(pchr->character, 0);
+        Ch_EnMapID(pchr->character, 0);
+        func_001108B8(pchr->character, 0);
+        Ch_EnClip(pchr->character, a->clipFlags[v20].enabled);
+        Ch_Vu1SetClipmode(pchr->character, a->clipFlags[v20].mode);
         a->hB14 |= 1 << v20;
-        p2 = (u8 *)a + v20 * 2;
-        *(u16 *)(p2 + 0xB04) = v21;
+        a->hB04[v20] = v21;
     }
     return 1;
 }

@@ -45,7 +45,7 @@ int MsAtelRegist(int a, int b, int c) {
     if (n < 8) {
         D_0065FF88[a].count = n + 1;
         D_0065FF88[a].a34[n] = 0;
-        D_0065FF88[a].a14[n] = (void *)c; /* DEBT(TYPE): s2.h passes it as int */
+        D_0065FF88[a].a14[n] = (ScrBlobQ *)c; /* DEBT(TYPE): s2.h passes it as int */
         return 0;
     }
     return -1;
@@ -283,7 +283,7 @@ void func_001B2940(void);
 
 int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
 {
-    int sig[8];
+    AtelScriptSignal sig;
     int off;
     int req_val;
     int flags = a3;
@@ -354,15 +354,15 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
                 register int id2 __asm__("$2") = *ent;
                 AtelExecReturn2(id2 + off, 0, 0);
             }
-            sig[0] = 0xFFFF;
-            sig[1] = *ent + off;
-            sig[2] = 0;
-            sig[3] = 7;
-            sig[4] = req_val;
-            sig[5] = D_00661890[i].h0;
-            sig[6] = arg18;
-            sig[7] = *found;
-            AtelRegistSignal2((int)sig);
+            sig.request.sender = 0xFFFF;
+            sig.request.receiver = *ent + off;
+            sig.request.kind = 0;
+            sig.request.level = 7;
+            sig.request.entry = req_val;
+            sig.controller = D_00661890[i].h0;
+            sig.bin = arg18;
+            sig.index = *found;
+            AtelRegistSignal2(&sig.request);
             if (flags & 4) {
                 func_001B2940();
             }

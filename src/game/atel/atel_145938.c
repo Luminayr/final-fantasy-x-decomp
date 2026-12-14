@@ -153,7 +153,7 @@ void func_00145CA0(Actor *a)
     int v;
 
     for (i = 0; i < 4; i++) {
-        v = AR(a)->ent[i].h0 & ~0x8000;
+        v = a->fp[i].id & ~0x8000;
         if (v) {
             func_00269DA8(v);
         }
@@ -167,27 +167,27 @@ void AtelRecoverFPFromBattle(Actor *a)
     float vec[4];
 
     for (i = 0; i < 4; i++) {
-        v = AR(a)->ent[i].h0 & ~0x8000;
+        v = a->fp[i].id & ~0x8000;
         if (v) {
-            switch (AR(a)->stateAA) {
+            switch (a->stateAA) {
             case 1:
-                if (AR(a)->ptr9C) {
-                    pppFpSetStickChr(v, AR(a)->ptr9C, AR(a)->ent[i].h2);
+                if (a->ptr9C) {
+                    pppFpSetStickChr(v, a->ptr9C, a->fp[i].h2);
                 }
                 break;
             case 5:
-                func_00269D60(v, AR(a)->ent[i].h2);
+                func_00269D60(v, a->fp[i].h2);
                 break;
             case 4:
-                pppFpSetStickMap(v, AR(a)->ent[i].h2);
+                pppFpSetStickMap(v, a->fp[i].h2);
                 break;
             default:
                 return;
             }
-            if (AR(a)->ent[i].h0 & 0x8000) {
-                vec[0] = AR(a)->ent[i].f4;
-                vec[1] = AR(a)->ent[i].f8;
-                vec[2] = AR(a)->ent[i].fC;
+            if (a->fp[i].id & 0x8000) {
+                vec[0] = a->fp[i].x;
+                vec[1] = a->fp[i].y;
+                vec[2] = a->fp[i].z;
                 vec[3] = 1.0f;
                 pppFpSetStickPos(v, vec);
             }
@@ -197,11 +197,11 @@ void AtelRecoverFPFromBattle(Actor *a)
 
 void func_00145E58(Actor *a)
 {
-    if (AR(a)->w34.b.f29 & 2) {
-        ChN_ReadSystemMGRP(AR(a)->hA8, 2);
+    if (a->flags34.b.f29 & 2) {
+        ChN_ReadSystemMGRP(a->hA8, 2);
     }
-    if (AR(a)->w34.b.f29 & 1) {
-        ChN_ReadSystemMGRP(AR(a)->hA8, 0);
+    if (a->flags34.b.f29 & 1) {
+        ChN_ReadSystemMGRP(a->hA8, 0);
     }
 }
 
@@ -210,11 +210,11 @@ void func_00145EC0(Actor *a, int v)
     int i;
 
     for (i = 0; i < 2; i++) {
-        if ((AR(a)->hB14 >> i) & 1) {
-            if (AR(a)->hB04[i] != 0xFF) {
-                if (AR(a)->arrAF4[i]) {
-                    graphicLevelGetNameHash(AR(a)->arrAF4[i], v);
-                    func_001108B8(AR(a)->arrAF4[i], 0);
+        if ((a->hB14 >> i) & 1) {
+            if (a->hB04[i] != 0xFF) {
+                if (a->attachments.parts.characters[i]) {
+                    graphicLevelGetNameHash(a->attachments.parts.characters[i], v);
+                    func_001108B8(a->attachments.parts.characters[i], 0);
                 }
             }
         }
@@ -245,14 +245,14 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
         actor->b33 = flags & 0xBF;
         if (actor->ptr9C != 0)
         {
-            if (actor->w38 & 0x1000)
+            if (actor->flags38.raw & 0x1000)
             {
                 func_002EF240(D_0056AD50, actor->id);
                 graphicLevelGetNameHash(actor->ptr9C, 0);
                 func_00145EC0(actor, 0);
             }
         }
-        actor->w38 &= ~0x1000;
+        actor->flags38.raw &= ~0x1000;
         if (arg2 != 0)
         {
             chrForMask = actor->ptr9C;
@@ -289,7 +289,7 @@ void func_001460E0(void)
         saved = AtelChangeCurrentCtrl(0);
         n = AtelGetCtrlworkActorTotal((char *)AtelGetCurCtrlWork());
         for (; i < n; i++) {
-            AR(AtelGetBasicWork(i))->w34.w |= 4;
+            AtelGetBasicWork(i)->flags34.w |= 4;
         }
         AtelSetCurrentCtrl(saved);
     }
@@ -421,7 +421,7 @@ void func_001463F0(int unused)
             ((s8 *)a)[0xAC] = func_00110560(a->ptr9C);
             ((s8 *)a)[0xB0] = func_00110818(a->ptr9C);
             a->wA4 = (s32)func_00102220(a->ptr9C);
-            if (a->w38 & 8) {
+            if (a->flags38.raw & 8) {
                 a->b33 |= 0x80;
             }
         }
@@ -507,13 +507,13 @@ void AtelEventRemoveForBattle(int v)
             w->flags34.b.f29 |= 2;
         }
         w->wA0 = Ch_GetHideEvent(w->ptr9C);
-        if (w->w38 & 0x1000) {
+        if (w->flags38.raw & 0x1000) {
             w->wA0 = 0;
         }
-        if (!(w->w38 & 0x800)) {
+        if (!(w->flags38.raw & 0x800)) {
             func_00110908(w->ptr9C, 0);
         }
-        w->w38 &= ~0x800;
+        w->flags38.raw &= ~0x800;
         func_00145CA0(w);
         if (w->ptr9C == 0) {
             continue;
@@ -534,12 +534,12 @@ void AtelEventRemoveForBattle(int v)
         }
         if (w->b33 & 0x10) {
             if (!(w->flags34.w & 0x400000)) {
-                if (w->chrAF4[0] != 0) {
-                    TkCh_Dispose((int)w->chrAF4[0]);
+                if (w->attachments.parts.characters[0] != 0) {
+                    TkCh_Dispose((int)w->attachments.parts.characters[0]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[0], 0);
                     }
-                    w->chrAF4[0] = 0;
+                    w->attachments.parts.characters[0] = 0;
                 }
             }
             w->b33 &= ~0x10;
@@ -549,12 +549,12 @@ void AtelEventRemoveForBattle(int v)
         }
         if (w->b33 & 0x20) {
             if (!(w->flags34.w & 0x400000)) {
-                if (w->chrAF4[1] != 0) {
-                    TkCh_Dispose((int)w->chrAF4[1]);
+                if (w->attachments.parts.characters[1] != 0) {
+                    TkCh_Dispose((int)w->attachments.parts.characters[1]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[1], 0);
                     }
-                    w->chrAF4[1] = 0;
+                    w->attachments.parts.characters[1] = 0;
                 }
             }
             w->b33 &= ~0x20;
@@ -566,12 +566,12 @@ void AtelEventRemoveForBattle(int v)
             int j;
             w->b33 &= ~1;
             for (j = 0; j < 2; j++) {
-                if (w->chrAF4[j] != 0) {
-                    TkCh_Dispose((int)w->chrAF4[j]);
+                if (w->attachments.parts.characters[j] != 0) {
+                    TkCh_Dispose((int)w->attachments.parts.characters[j]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[j], 0);
                     }
-                    w->chrAF4[j] = 0;
+                    w->attachments.parts.characters[j] = 0;
                 }
             }
             TkCh_Dispose((int)w->ptr9C);
@@ -807,19 +807,19 @@ void func_00146FB8(int a)
 extern u8 D_0058E431;
 
 void func_00147048(Actor *a, s32 arg1) {
-    u32 w38 = a->w38;
+    u32 w38 = a->flags38.raw;
     int b2 = (w38 >> 2) & 1;
     int b8 = (w38 >> 8) & 1;
     int b3 = (w38 >> 3) & 1;
     float *pos;
     int i;
 
-    a->w38 &= ~4;
-    a->w38 &= ~8;
-    a->w38 &= ~0x100;
+    a->flags38.raw &= ~4;
+    a->flags38.raw &= ~8;
+    a->flags38.raw &= ~0x100;
     pos = (float *)AtelGetPosWorkAdrs(a);
     if (arg1 == 0 || (u32)(*(u8 *)&D_0058E3FC - 3) >= 2 || a->w40 != D_0058E404) {
-        if (b2 && AR(a)->stateAA == 1 && a->ptr9C != 0) {
+        if (b2 && a->stateAA == 1 && a->ptr9C != 0) {
             Ch_GetPos(a->ptr9C, &pos[0], &pos[1], &pos[2]);
             func_0013E850(a);
             pos[13] = pos[8];
@@ -833,26 +833,26 @@ void func_00147048(Actor *a, s32 arg1) {
         Ch_SoundSetId(a->ptr9C, *((u8 *)a + 0xAF));
         SndEventSetPcToActorFoot(*((u8 *)a + 0xAF), a->id);
         AtelRecoverFPFromBattle(a);
-        if (AR(a)->hA8 == 3 && D_0058E431 == 0) {
+        if (a->hA8 == 3 && D_0058E431 == 0) {
             TkChPatchM160(a->ptr9C, 1);
         }
-        if (AR(a)->hA8 == 7 && a->ptr9C != 0) {
-            if (AR(a)->hB14 & 1) {
+        if (a->hA8 == 7 && a->ptr9C != 0) {
+            if (a->hB14 & 1) {
                 graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 1);
             } else {
                 graphicCharacterInstanceSetMeshSegmentAlpha(a->ptr9C, 1, 0);
             }
         }
-        if (AR(a)->hA8 == 0x5001) {
+        if (a->hA8 == 0x5001) {
             for (i = 0; i < 4; i++) {
-                int v = AR(a)->ent[i].h0 & ~0x8000;
+                int v = a->fp[i].id & ~0x8000;
                 if (v) {
                     pppFpIDdispOn(v);
                 }
             }
         }
         *(s32 *)((u8 *)a + 0xB10) |= 1;
-        a->w38 |= 1;
+        a->flags38.raw |= 1;
     }
 }
 
@@ -887,7 +887,7 @@ again:
         *st = 1;
     case 1: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (AR(a)->stateAA == 1) {
+        if (a->stateAA == 1) {
             s = 2;
             goto again;
         }
@@ -914,33 +914,33 @@ again:
         goto again;
     case 4: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (a->w38 & 0x200) {
+        if (a->flags38.raw & 0x200) {
             func_0014B0B0(a, 0);
-            a->w38 &= ~0x200;
+            a->flags38.raw &= ~0x200;
         }
-        if (AR(a)->arrAF4[0] != 0 || !(AR(a)->hB14 & 1)) {
+        if (a->attachments.parts.characters[0] != 0 || !(a->hB14 & 1)) {
             s = 6;
             goto again;
         }
-        Ch_DataRead(AR(a)->hB04[0]);
+        Ch_DataRead(a->hB04[0]);
         *st = 5;
         s = 5;
         goto again;
     }
     case 5:
-        if (Ch_DataReadSync(AR(AtelGetBasicWork(D_0058D434))->hB04[0]) == 1) {
+        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->hB04[0]) == 1) {
             break;
         }
         s = 6;
         goto again;
     case 6: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (a->w38 & 0x400) {
+        if (a->flags38.raw & 0x400) {
             func_0014B0B0(a, 1);
-            a->w38 &= ~0x400;
+            a->flags38.raw &= ~0x400;
         }
-        if (AR(a)->arrAF4[1] == 0 && (AR(a)->hB14 & 2) && AR(a)->hB04[1] != 0) {
-            Ch_DataRead(AR(a)->hB04[1]);
+        if (a->attachments.parts.characters[1] == 0 && (a->hB14 & 2) && a->hB04[1] != 0) {
+            Ch_DataRead(a->hB04[1]);
             *st = 7;
             s = 7;
             goto again;
@@ -949,14 +949,14 @@ again:
         goto again;
     }
     case 7:
-        if (Ch_DataReadSync(AR(AtelGetBasicWork(D_0058D434))->hB04[1]) == 1) {
+        if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->hB04[1]) == 1) {
             break;
         }
         s = 8;
         goto again;
     case 8: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (!(AR(a)->w34.b.f29 & 1)) {
+        if (!(a->flags34.b.f29 & 1)) {
             s = 10;
             goto again;
         }
@@ -973,7 +973,7 @@ again:
         goto again;
     case 10: {
         Actor *a = AtelGetBasicWork(D_0058D434);
-        if (!(AR(a)->w34.b.f29 & 2)) {
+        if (!(a->flags34.b.f29 & 2)) {
             s = 12;
             goto again;
         }
@@ -991,49 +991,39 @@ again:
     case 12: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         int i;
-        typedef struct {
-            u8 pad0[0xAF4];
-            Chr *arrAF4[2];
-            int arrAFC[2];
-            u16 hB04[2];
-            ActorBits2 arrB08[2];
-            int wB10;
-            u16 hB14;
-        } ActorElemView;
-        ActorElemView *ev = (ActorElemView *)a;
         if (a->ptr9C == 0 || (a->b33 & 4)) {
             a->ptr9C = TkCh_Allocate2(a->hA8, a->id);
             TkChSetBattleChrNum(a);
-            if (a->w38 & 0x10) {
+            if (a->flags38.raw & 0x10) {
                 op_et_bindeff(a->ptr9C);
                 func_002994B8(a->ptr9C);
             }
-            if (a->w38 & 0x20) {
+            if (a->flags38.raw & 0x20) {
                 AtelBindEff2On(a, 0);
             }
-            if (a->w38 & 0x40) {
+            if (a->flags38.raw & 0x40) {
                 AtelBindEff2On(a, 1);
             }
-            if (a->w38 & 0x80) {
+            if (a->flags38.raw & 0x80) {
                 AtelBindEff2On(a, 2);
             }
         }
         a->b33 &= ~4;
         for (i = 0; i < 2; i++) {
-            if (ev->arrAF4[i] == 0 && ((ev->hB14 >> i) & 1)) {
-                ev->hB04[i] = AtelGetElemId(a->w40, i);
-                if (ev->hB04[i] != 0) {
-                    ev->arrAF4[i] = TkCh_Allocate(ev->hB04[i]);
-                    Ch_SoundSetId(ev->arrAF4[i], 0xF);
-                    TkCh_BindToElem(a->hA8, ev->arrAF4[i], a->ptr9C, ev->arrAFC[i], i);
+            if (a->attachments.parts.characters[i] == 0 && ((a->hB14 >> i) & 1)) {
+                a->hB04[i] = AtelGetElemId(a->w40, i);
+                if (a->hB04[i] != 0) {
+                    a->attachments.parts.characters[i] = TkCh_Allocate(a->hB04[i]);
+                    Ch_SoundSetId(a->attachments.parts.characters[i], 0xF);
+                    TkCh_BindToElem(a->hA8, a->attachments.parts.characters[i], a->ptr9C, a->attachments.parts.values[i], i);
                 }
             }
-            if (ev->arrAF4[i] != 0) {
-                Ch_EnClip(ev->arrAF4[i], ev->arrB08[i].b0);
-                Ch_Vu1SetClipmode(ev->arrAF4[i], ev->arrB08[i].b1);
+            if (a->attachments.parts.characters[i] != 0) {
+                Ch_EnClip(a->attachments.parts.characters[i], a->clipFlags[i].enabled);
+                Ch_Vu1SetClipmode(a->attachments.parts.characters[i], a->clipFlags[i].mode);
             }
         }
-        if (!(AR(a)->w34.w & 0x400000) && a->ptr9C != 0 && !(ev->wB10 & 1)) {
+        if (!(a->flags34.w & 0x400000) && a->ptr9C != 0 && !(a->wB10 & 1)) {
             func_00147048(a, 1);
         }
         *st = 13;
@@ -1054,7 +1044,7 @@ again:
     case 15: {
         int i;
         for (i = 0; i < D_0058D438; i++) {
-            AR(AtelGetBasicWork(i))->w34.w |= 4;
+            AtelGetBasicWork(i)->flags34.w |= 4;
         }
         ((u8 *)D_0058E3D8)[0x1EA] = 3;
         ret = 1;

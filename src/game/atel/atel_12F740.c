@@ -1742,12 +1742,12 @@ int func_00132D90(void) {
 int func_00132DB0(Actor *a, void *op, ScriptCtx *ctx) {
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
-    AQ(t)->w38 |= 4;
+    t->flags38.raw |= 4;
     return 1;
 }
 
 int func_00132DE8(Actor *a, void *op, ScriptCtx *ctx) {
-    AtelPushStackInteger(a, ctx, AQ(a)->id);
+    AtelPushStackInteger(a, ctx, a->id);
     return func_00132DB0(a, op, ctx);
 }
 
@@ -1760,29 +1760,29 @@ int func_00132E60(void) {
 }
 
 int func_00132E80(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
-            op_et_bindeff(AQ(a)->ptr9C);
-            func_002994B8(AQ(a)->ptr9C);
-            AQ(a)->w38 |= 0x10;
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
+            op_et_bindeff(a->ptr9C);
+            func_002994B8(a->ptr9C);
+            a->flags38.raw |= 0x10;
         }
     }
     return 1;
 }
 
 int func_00132EE0(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
-            func_002994D8(AQ(a)->ptr9C);
-            AQ(a)->w38 &= ~0x10;
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
+            func_002994D8(a->ptr9C);
+            a->flags38.raw &= ~0x10;
         }
     }
     return 1;
 }
 
 int func_00132F38(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
             AtelBindEff2On(a, 0);
         }
     }
@@ -1790,8 +1790,8 @@ int func_00132F38(Actor *a) {
 }
 
 int func_00132F78(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
             func_00138970(a, 0);
         }
     }
@@ -1799,8 +1799,8 @@ int func_00132F78(Actor *a) {
 }
 
 int func_00132FB8(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
             AtelBindEff2On(a, 1);
         }
     }
@@ -1808,8 +1808,8 @@ int func_00132FB8(Actor *a) {
 }
 
 int func_00132FF8(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
             func_00138970(a, 1);
         }
     }
@@ -1817,8 +1817,8 @@ int func_00132FF8(Actor *a) {
 }
 
 int func_00133038(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
             AtelBindEff2On(a, 2);
         }
     }
@@ -1826,8 +1826,8 @@ int func_00133038(Actor *a) {
 }
 
 int func_00133078(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
             func_00138970(a, 2);
         }
     }
@@ -1837,14 +1837,14 @@ int func_00133078(Actor *a) {
 int func_001330B8(Actor *a, void *op, ScriptCtx *ctx) {
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
-    if (AQ(t)->stateAA == 1) {
-        AQ(t)->w38 |= 8;
+    if (t->stateAA == 1) {
+        t->flags38.raw |= 8;
     }
     return 1;
 }
 
 int func_00133100(Actor *a, void *op, ScriptCtx *ctx) {
-    AtelPushStackInteger(a, ctx, AQ(a)->id);
+    AtelPushStackInteger(a, ctx, a->id);
     return func_001330B8(a, op, ctx);
 }
 
@@ -1898,12 +1898,12 @@ int func_00133280(Actor *a, void *op, ScriptCtx *ctx) {
     if (x != 0) {
         x = 1;
     }
-    if (AQ(a)->arrAF4[i] != 0) {
-        if ((AQ(a)->hB14 >> i) & 1) {
-            Ch_EnClip(AQ(a)->arrAF4[i], x);
+    if (a->attachments.parts.characters[i] != 0) {
+        if ((a->hB14 >> i) & 1) {
+            Ch_EnClip(a->attachments.parts.characters[i], x);
         }
     }
-    AQ(a)->arrB08[i].b0 = x;
+    a->clipFlags[i].enabled = x;
     return x;
 }
 
@@ -1914,12 +1914,12 @@ int func_00133328(Actor *a, void *op, ScriptCtx *ctx) {
     if (x != 0) {
         x = 1;
     }
-    if (AQ(a)->arrAF4[i] != 0) {
-        if ((AQ(a)->hB14 >> i) & 1) {
-            Ch_Vu1SetClipmode(AQ(a)->arrAF4[i], x);
+    if (a->attachments.parts.characters[i] != 0) {
+        if ((a->hB14 >> i) & 1) {
+            Ch_Vu1SetClipmode(a->attachments.parts.characters[i], x);
         }
     }
-    AQ(a)->arrB08[i].b1 = x;
+    a->clipFlags[i].mode = x;
     return x;
 }
 
@@ -2102,9 +2102,9 @@ int func_00133A88(void) {
 int func_00133AE0(Actor *a, void *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
-            Ch_EffectSetEffectLevel(AQ(a)->ptr9C, v);
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
+            Ch_EffectSetEffectLevel(a->ptr9C, v);
             return 1;
         }
     }
@@ -2112,9 +2112,9 @@ int func_00133AE0(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00133B38(Actor *a) {
-    if (AQ(a)->stateAA == 1) {
-        if (AQ(a)->ptr9C != 0) {
-            return func_00110B78(AQ(a)->ptr9C);
+    if (a->stateAA == 1) {
+        if (a->ptr9C != 0) {
+            return func_00110B78(a->ptr9C);
         }
     }
     return 0;
@@ -2435,13 +2435,13 @@ int func_00134718(Actor *a, void *op, ScriptCtx *ctx) {
 int func_00134770(Actor *a, void *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
 
-    AQ(AtelGetBasicWork(id))->w38 |= 0x100;
+    AtelGetBasicWork(id)->flags38.raw |= 0x100;
     AtelPushStackInteger(a, ctx, id);
     return func_00132DB0(a, op, ctx);
 }
 
 int func_001347F0(Actor *a, void *op, ScriptCtx *ctx) {
-    AQ(a)->w38 |= 0x100;
+    a->flags38.raw |= 0x100;
     return func_00132DE8(a, op, ctx);
 }
 
@@ -2511,9 +2511,9 @@ int func_00134A60(Actor *a, void *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     Actor *t = AtelGetBasicWork(AtelPopStackInteger(a, ctx));
 
-    if (AQ(t)->stateAA == 1) {
-        if (AQ(t)->ptr9C != 0) {
-            return Ch_OptposGetElement(AQ(t)->ptr9C, x, 0);
+    if (t->stateAA == 1) {
+        if (t->ptr9C != 0) {
+            return Ch_OptposGetElement(t->ptr9C, x, 0);
         }
     }
     return 0;
@@ -2522,7 +2522,7 @@ int func_00134A60(Actor *a, void *op, ScriptCtx *ctx) {
 int func_00134AE8(Actor *a, void *op, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
 
-    AtelPushStackInteger(a, ctx, AQ(a)->id);
+    AtelPushStackInteger(a, ctx, a->id);
     AtelPushStackInteger(a, ctx, v);
     return func_00134A60(a, op, ctx);
 }
@@ -2653,12 +2653,12 @@ int func_00134FE0(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00135018(Actor *a) {
-    AQ(a)->w38 |= 0x200;
+    a->flags38.raw |= 0x200;
     return 1;
 }
 
 int func_00135030(Actor *a) {
-    AQ(a)->w38 |= 0x400;
+    a->flags38.raw |= 0x400;
     return 1;
 }
 
@@ -2720,12 +2720,12 @@ int func_001351A8(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 int func_00135240(Actor *a) {
-    AQ(a)->w38 |= 0x800;
+    a->flags38.raw |= 0x800;
     return 1;
 }
 
 int func_00135258(Actor *a, void *op, ScriptCtx *ctx) {
-    AQ(AtelGetBasicWork(AtelPopStackInteger(a, ctx)))->w38 |= 0x800;
+    AtelGetBasicWork(AtelPopStackInteger(a, ctx))->flags38.raw |= 0x800;
     return 1;
 }
 

@@ -231,7 +231,7 @@ void AtelSetEventElemPosFromID(int id, int index, int value)
     Actor *actor;
     saved = AtelChangeCurrentCtrl(0);
     actor = AtelGetBasicWork(id);
-    actor->valueAFC[index] = value;
+    actor->attachments.parts.values[index] = value;
     AtelSetCurrentCtrl(saved);
 }
 
@@ -249,7 +249,7 @@ void AtelSetEventElemCharIDFromID(int id, int idx, int val)
 {
     int old = AtelChangeCurrentCtrl(0);
 
-    AR(AtelGetBasicWork(id))->hB04[idx] = val;
+    AtelGetBasicWork(id)->hB04[idx] = val;
     AtelSetCurrentCtrl(old);
 }
 

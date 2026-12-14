@@ -86,32 +86,6 @@ typedef struct OpBlkH {
 
 int func_001C0598(Unk1BFED8 *p);
 
-/* DEBT(CAST)/DEBT(NAME): overlay of Actor with the members the shared Actor type still has as padding
-   (offset-derived names). Use through AQ(a). */
-typedef struct ActorBits2 { unsigned b0 : 1; unsigned b1 : 1; unsigned rest : 30; } ActorBits2;
-
-typedef union WordFQ { u32 w; float f; } WordFQ; /* DEBT(FAKE): float member only so float stores are not reordered across reads of the word, as the original does */
-typedef struct ActorQ {
-    u8 pad00[0x2C];
-    u16 h2C;
-    u16 id;
-    u8 pad30[4];
-    WordFQ w34;
-    s32 w38;
-    int w3C;
-    u8 pad40[0x9C - 0x40];
-    Chr *ptr9C;
-    u8 padA0[8];
-    u16 hA8;
-    u8 stateAA;
-    u8 padAB; s8 bAC; u8 padAD[0xAF4 - 0xAD];
-    Chr *arrAF4[4];
-    u16 hB04[2];
-    ActorBits2 arrB08[3];
-    u16 hB14;
-} ActorQ;
-#define AQ(a) ((ActorQ *)(a))
-
 extern s8 D_005661F4;
 
 int func_00124530(void);
@@ -320,8 +294,6 @@ extern int D_0032631C;
 
 void func_002996E0(Chr *key);
 
-typedef struct ActorBits38 { unsigned lo : 5; unsigned b5 : 1; unsigned b6 : 1; unsigned b7 : 1; unsigned hi : 24; } ActorBits38; /* DEBT(CAST): bit view of the word at Actor+0x38 */
-#define ACTOR_BITS38(a) ((ActorBits38 *)&AQ(a)->w38)
 
 extern u32 D_0058E93C;
 
@@ -456,12 +428,6 @@ char *func_0013A2E8(char *p, int k);
 u16 *func_0014B4F8(int type);
 void func_0013A3B8(Actor *a, int b, int i, int v);
 
-int AtelGetActorNumber(Actor *a);
-int AtelGetLineNumber(Actor *a);
-int AtelGetELineNumber(Actor *a);
-int AtelGetBgNumber(Actor *a);
-int AtelGetNamespaceNumber(Actor *a);
-int AtelGetActorBufferSize(Actor *a);
 
 int AtelSetUpMesWin(Effect *e, int flags);
 
@@ -476,79 +442,14 @@ extern char D_0056A6E0[];
 extern char D_0056A6C0[];
 int AtelGetMapIndex(char *p, int i);
 
-/* DEBT(CAST): accessor view of the object handled by 0x13B068..0x13B330; members the shared Actor leaves as padding */
-typedef struct NodeQ { struct NodeQ *next; struct NodeQ *prev; } NodeQ; /* DEBT(NAME): doubly linked list node, next at 0 and prev at 4 */
-typedef struct ObjNodeR {
-    struct ObjNodeR *next;
-    u8 p04[4];
-    u16 h08;
-    u16 h0A;
-    u8 p0C[2];
-    union {
-        u16 h;
-        struct {
-            u8 lo;
-            u8 hi;
-        } b;
-    } u0E;
-    u16 h10;
-    u16 h12;
-    u16 h14;
-} ObjNodeR; /* DEBT(NAME): list node; byte 0xF aliases the high byte of u0E */
-/* DEBT(NAME): free-node pool and slot metadata reconstructed from func_001440C8 / func_00143E18. */
-typedef struct ObjPoolNode { NodeQ link; u8 payload[0x10]; } ObjPoolNode;
-typedef struct ObjPoolSlot { u16 id; u16 count; u8 flags; u8 pad5[3]; } ObjPoolSlot;
-typedef struct ObjExtraPool { ObjPoolSlot slot[8]; ObjPoolNode node[16]; } ObjExtraPool;
-typedef struct ObjR {
-    int *hdr;
-    u8 *p4;
-    u8 p08[0xC];
-    u16 h14;
-    u16 h16;
-    u16 h18;
-    u8 p1A[2];
-    u16 h1C;
-    u8 p1E[0x28 - 0x1E];
-    float f28;
-    u8 p2C[0x34 - 0x2C];
-    u16 h34;
-    u16 h36;
-    u32 w38;
-    u8 p3C[4];
-    int w40;
-    u8 p44[0x80 - 0x44];
-    struct ObjNodeR *head80;
-    u8 p84[4];
-    struct NodeQ *p88;
-    u8 p8C[0x94 - 0x8C];
-    float f94;
-    u8 p98[4];
-    int w9C;
-    int wA0;
-    u8 pA4[0xB8 - 0xA4];
-    u8 *pB8;
-    u8 pBC[0x1C4 - 0xBC];
-    ObjPoolNode node1C4[8];
-    u8 pad284[0x60];
-    ObjExtraPool *extraPool;
-    u8 pad2E8[0xF0];
-    ObjPoolNode node3D8[16];
-    u8 pad558[0x60];
-    ActorSlot slot[9];
-    ActorSlotB slotB[9];
-    u8 pAC8[0xAF4 - 0xAC8];
-    int wAF4[4];
-} ObjR;
-#define OBJR(a) ((ObjR *)(a))
 int func_0013B068(Actor *a);
 int AtelGetBindPCFromID(int id);
 int func_0013B098(Actor *a);
 int AtelGetHideStatusFromID(int id);
 int func_0013B0C0(Actor *a);
 int AtelGetKeepBattlePartyFromID(int id);
-int func_0013B298(Actor *a);
-char *AtelGetIndexWork(Actor *a, int i);
-float func_0013B2D8(Actor *a);
+int func_0013B298(ScrBlobQ *bin);
+float func_0013B2D8(ScrBlobQ *bin);
 int func_0013B318(Actor *a, int i);
 void func_0013B328(Actor *a, int i, int v);
 
@@ -647,7 +548,7 @@ void func_0013D960(int a, int *p, float f);
 void func_0013D998(int a, int *p, float f);
 void func_0013D9D0(int a, int *p, float f);
 
-ObjNodeR *func_0013D7A8(Actor *a, ActorBind *op);
+AtelSignal *func_0013D7A8(Actor *a, ActorBind *op);
 
 float func_0013D4C8(Actor *a, int idx, int v);
 int func_0013D410(Actor *a, int idx, int v);
@@ -670,22 +571,20 @@ void func_0013E908(Actor *a);
 void func_0013E968(Actor *a, void *op);
 void func_0013EB88(Actor *a, float x, float y, float z);
 
-typedef struct Req142 { int w0, w4, w8, wC, w10; } Req142; /* DEBT(NAME): request block built on the stack by the 0x142530/0x1425E0 wrappers */
 int AtelDecodeCommand(int id, int c);
 void func_00142190(NodeQ *p, NodeQ *n);
 void func_001421B0(NodeQ *p, NodeQ *n);
 void func_001421F8(NodeQ *n);
 void func_00142218(Actor *a, void *n);
 void AtelDeleteSignal(int id, NodeQ *n);
-int func_001422A0(Req142 *r, int x);
-int AtelRegistSignal2(Req142 *r);
+int func_001422A0(AtelSignalRequest *r, int x);
 int func_00142530(int a, int b, int c, int d, int e);
-int func_00142560(Req142 *r);
+int func_00142560(AtelSignalRequest *r);
 int func_001425E0(int a, int b, int c, int d, int e);
 
-int func_00142610(Req142 *r);
-void func_001426B8(Actor *a, ObjNodeR *n);
-void func_001426F0(Actor *a, ObjNodeR *n);
+int func_00142610(AtelSignalRequest *r);
+void func_001426B8(Actor *a, AtelSignal *n);
+void func_001426F0(Actor *a, AtelSignal *n);
 int AtelGetRequestLevel(int id);
 int func_00142748(int id, int x);
 
@@ -698,11 +597,11 @@ void func_00142F88(int id, int b, int c);
 
 int func_00142988_v(Actor *a, int b, int c) __asm__("func_00142988");
 
-void func_001458B0(int id, int a, int b, int c);
+void func_001458B0(int id, ScrBlobQ *bin, int aux, int index);
 void func_00141FF0(Actor *a, ActorBind *s);
 
 void func_00142B50(Actor *a, ActorBind *s, int n);
-void func_00142070(Actor *a, ObjNodeR *n);
+void func_00142070(Actor *a, AtelSignal *n);
 
 void func_00142C40(Actor *a, ActorBind *b, int n);
 
@@ -726,10 +625,9 @@ int func_00143DB8(Actor *a);
 void func_00143E18(Actor *a);
 void func_00143E78(Actor *a);
 
-typedef struct PoolEntQ { u16 h0; u16 h2; u8 b4; u8 p5[3]; } PoolEntQ; /* DEBT(NAME): 8-byte entry of the pool at Actor+0x2E4 */
 
 /* DEBT(TYPE): callers use only the side effects; no return-value contract recovered. */
-void func_0013EF90(Actor *a, void *op, int id, PoolEntQ *entry);
+void func_0013EF90(Actor *a, void *op, int id, ObjPoolSlot *entry);
 
 void func_001430B0(int id, float *a, float *b, float *c);
 void func_00143608(int id, float x, float y, float z);

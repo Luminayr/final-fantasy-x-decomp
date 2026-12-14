@@ -569,6 +569,34 @@ typedef struct ActorFlags {
 } ActorFlags;
 
 typedef union ActorFlagWord {
+    struct {
+        unsigned b0 : 1;
+        unsigned b1 : 1;
+        unsigned b2 : 1;
+        unsigned b3 : 1;
+        unsigned b4 : 1;
+        unsigned b5 : 1;
+        unsigned b6 : 1;
+        unsigned b7 : 1;
+        unsigned b8 : 1;
+        unsigned b9 : 1;
+        unsigned b10_12 : 3;
+        unsigned b13_14 : 2;
+        unsigned b15 : 1;
+        unsigned b16 : 1;
+        unsigned b17_18 : 2;
+        unsigned b19 : 1;
+        unsigned b20 : 1;
+        unsigned b21 : 1;
+        unsigned b22 : 1;
+        unsigned b23_24 : 2;
+        unsigned b25_26 : 2;
+        unsigned b27 : 1;
+        unsigned b28 : 1;
+        unsigned b29_30 : 2;
+        unsigned b31 : 1;
+    } init;
+
     ActorFlags b;
     float f; /* DEBT(FAKE): union member only so the type-based alias analysis keeps float stores before flag updates */
     s32 w; /* whole word, for updates of bits that have no single member (bit 7 lies inside b6) */
@@ -612,11 +640,48 @@ typedef struct ActorHdr {
 typedef struct ScrBlobQ {
     u8 p00[0x10];
     int byteSize;
-    u8 p14[0xC];
+    u16 lineCount;
+    u16 backgroundCount;
+    u16 h18;
+    u16 h1A;
+    u16 eventLineCount;
+    u16 h1E;
     int sharedVarsOffset;
-    u8 p24[0xC];
+    int w24;
+    float f28;
+    int expansionOffset;
     int codeOffset;
+    u16 namespaceCount;
+    u16 actorCount;
+    int actorOffsets[1];
 } ScrBlobQ;
+
+typedef struct AtelSignalRequest {
+    int sender;
+    int receiver;
+    int kind;
+    int level;
+    int entry;
+} AtelSignalRequest;
+
+/* Multi-bin controllers take the script location from the request. */
+typedef struct AtelScriptSignal {
+    AtelSignalRequest request;
+    int controller;
+    int bin;
+    int index;
+} AtelScriptSignal;
+
+typedef struct AtelBasicInitInfo {
+    int initialize;
+    int id;
+    int controller;
+    int bin;
+    int index;
+    ActorHdr *hdr;
+    ScrBlobQ *blob;
+    int w1C;
+} AtelBasicInitInfo;
 
 typedef struct ActorState {
     float x, y, z;
@@ -657,46 +722,107 @@ typedef struct ActorBind {
     int intRegs[2];
     float floatReg;
     u16 waitArgs[8];
-    u16 h3C;
-    u16 h3E;
-    u16 h40;
+    u16 index;
+    u16 bin;
+    u16 controller;
     u8 pad42[2];
     ActorSlot *movement;
     ActorSlotB *rotation;
 } ActorBind;
 
+typedef struct NodeQ { struct NodeQ *next; struct NodeQ *prev; } NodeQ; /* DEBT(NAME): doubly linked list node, next at 0 and prev at 4 */
+typedef struct AtelSignal {
+    struct AtelSignal *next;
+    struct AtelSignal *prev;
+    u16 entry;
+    u16 sender;
+    union {
+        u32 raw;
+        struct { u16 receiver, flags; } half;
+        struct { u8 pad[3], kind; } bytes;
+        struct {
+            unsigned receiver : 16;
+            unsigned level : 4;
+            unsigned state : 3;
+            unsigned fresh : 1;
+            unsigned kind : 8;
+        } bits;
+    } meta;
+    u16 index;
+    u16 bin;
+    u16 controller;
+} AtelSignal;
+
+/* Free nodes use the same first two words as a queued signal. */
+typedef union ObjPoolNode { NodeQ link; AtelSignal signal; } ObjPoolNode;
+typedef struct ObjPoolSlot { u16 id; u16 count; u8 flags; u8 pad5[3]; } ObjPoolSlot;
+typedef struct ObjExtraPool { ObjPoolSlot slot[8]; ObjPoolNode node[16]; } ObjExtraPool;
 /* Types 5 and 6 have two bindings and reuse the rest of the work area. */
 typedef union ActorWork {
     ActorBind bindings[9];
     struct {
         ActorBind bindings[2];
-        u8 pad1C4[0x284 - 0x1C4];
+        ObjPoolNode signalNodes[8];
         ActorState position;
         u8 pad2D4[0x2E4 - 0x2D4];
-        struct PoolEntQ *poolEntries;
+        ObjExtraPool *extraPool;
     } compact;
 } ActorWork;
+
+typedef struct ActorClipFlags { unsigned enabled : 1; unsigned mode : 1; unsigned rest : 30; } ActorClipFlags;
+
+typedef union ActorAttachment {
+    Chr *character;
+    int value;
+} ActorAttachment;
 
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
-    /* 0x008 */ u8 pad8[0x18 - 8];
-    /* 0x018 */ u16 h18; /* id passed to func_00142530 by func_00143DB8, 0xFFFF = none */
-    /* 0x01A */ u8 pad1A[0x2C - 0x1A];
+    /* 0x008 */ int w8;
+    /* 0x00C */ union {
+        int debugWords[8];
+        struct {
+            u8 pad0C[0xC];
+            u16 h18;
+        } fields;
+    } data;
     /* 0x02C */ u16 h2C;
     /* 0x02E */ u16 id;
-    /* 0x030 */ u8 pad30[2];
+    /* 0x030 */ u16 h30;
     /* 0x032 */ u8 slotIdx;
     /* 0x033 */ u8 b33;
     /* 0x034 */ ActorFlagWord flags34;
-    /* 0x038 */ s32 w38;
+    /* 0x038 */ union {
+        s32 raw;
+        struct {
+            unsigned b0 : 1;
+            unsigned b1 : 1;
+            unsigned b2 : 1;
+            unsigned b3 : 1;
+            unsigned b4 : 1;
+            unsigned b5 : 1;
+            unsigned b6 : 1;
+            unsigned b7 : 1;
+            unsigned b8 : 1;
+            unsigned b9 : 1;
+            unsigned b10 : 1;
+            unsigned b11 : 1;
+            unsigned b12 : 1;
+            unsigned pad : 19;
+        } bits;
+    } flags38;
     /* 0x03C */ int w3C;
-    /* 0x040 */ int w40;
+    /* 0x040 */ u32 w40;
     /* 0x044 */ int w44;
     /* 0x048 */ int intRegs[4];
     /* 0x058 */ float floatRegs[10];
-    /* 0x080 */ u8 pad80[0x10];
-    /* 0x090 */ struct ObjNodeR *node90; /* DEBT(NAME): list passed to func_001426F0/00142218. */
+    /* 0x080 */ struct {
+        AtelSignal *first;
+        AtelSignal *prev;
+    } signals;
+    /* 0x088 */ NodeQ freeSignals;
+    /* 0x090 */ AtelSignal *activeSignal;
     /* 0x094 */ float f94;
     /* 0x098 */ float frameAccumulator;
     /* 0x09C */ Chr *ptr9C;
@@ -705,8 +831,17 @@ typedef struct Actor {
     /* 0x0A8 */ u16 hA8;
     /* 0x0AA */ u8 stateAA;
     /* 0x0AB */ u8 flagsAB;
-    /* 0x0AC */ u8 padAC[3];
-    /* 0x0AF */ u8 bAF;
+    /* 0x0AC */ union {
+        u32 raw;
+        struct { u16 lo, hi; } half;
+        struct { s8 bAC; u8 bAD, bAE, soundId; } bytes;
+        struct {
+            unsigned pad0 : 16;
+            unsigned controller : 4;
+            unsigned bin : 4;
+            unsigned pad24 : 8;
+        } origin;
+    } config;
     /* 0x0B0 */ u8 padB0[8];
     /* 0x0B8 */ char *localVars;
     /* 0x0BC */ u32 wBC;
@@ -714,7 +849,7 @@ typedef struct Actor {
     /* 0x0C1 */ u8 padC1[3];
     /* 0x0C4 */ ScriptCtx stack;
     /* 0x12C */ ActorWork work;
-    /* 0x3D8 */ u8 pad3D8[0x558 - 0x3D8];
+    /* 0x3D8 */ ObjPoolNode signalNodes[16];
     /* 0x558 */ ActorState st558; /* position work of the other actor types */
     /* 0x5A8 */ u8 pad5A8[0x5B8 - 0x5A8];
     /* 0x5B8 */ ActorSlot slot[9];
@@ -722,11 +857,15 @@ typedef struct Actor {
     /* 0xAC8 */ u8 padAC8[0xAE0 - 0xAC8];
     /* 0xAE0 */ int arrAE0[4]; /* DEBT(TYPE): length guessed from next member */
     /* 0xAF0 */ int wAF0;
-    /* 0xAF4 */ Chr *chrAF4[2]; /* characters bound by func_00127260, freed by func_0014B0B0 */
-    /* 0xAFC */ int valueAFC[2]; /* DEBT(TYPE): indexed words, ending at hB04. */
+    /* 0xAF4 */ union {
+        ActorAttachment entries[4];
+        struct {
+            Chr *characters[2];
+            int values[2];
+        } parts;
+    } attachments;
     /* 0xB04 */ u16 hB04[2]; /* data ids of chrAF4[] */
-    /* 0xB08 */ u32 wB08;
-    /* 0xB0C */ u32 wB0C;
+    /* 0xB08 */ ActorClipFlags clipFlags[2];
     /* 0xB10 */ s32 wB10;
     /* 0xB14 */ u16 hB14;
     /* 0xB16 */ s16 hB16;
@@ -824,7 +963,7 @@ typedef struct EvGameState {
     u8 pad1E4[0x1F0 - 0x1E4];
     float f1F0;
     u32 w1F4; /* counter, compared unsigned */
-    int *a1F8;
+    ScrBlobQ **a1F8;
     int *a1FC;
     u8 pad200[0x208 - 0x200];
     float f208;
@@ -1819,7 +1958,7 @@ typedef struct Unk65FF88 { /* 0x54-byte record, array at D_0065FF88; DEBT(NAME):
     s32 w8;
     void *wC; /* local buffer, w10 bytes */
     s32 w10;
-    void *a14[8]; /* DEBT(TYPE): objects passed to AtelGetActorBufferSize/func_00144810 */
+    ScrBlobQ *a14[8];
     s32 a34[8];
 } Unk65FF88;
 

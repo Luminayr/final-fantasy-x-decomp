@@ -232,8 +232,8 @@ void func_00195C58(GuideMap *g);
 
 /* ---- fork E ---- */
 extern u8 D_00319400;
-int func_00144810(int a);
-void AtelBattleSetUp(void **list, s32 *flags, int n, void *buf, void *local, void *work, int kind, void (*cb)(void));
+int func_00144810(ScrBlobQ *bin);
+void AtelBattleSetUp(ScrBlobQ **list, s32 *flags, int n, void *buf, void *local, void *work, int kind, void (*cb)(void));
 void MsBattleError(char *name);
 void func_001B1960(void);
 void func_001B1A18(void);
