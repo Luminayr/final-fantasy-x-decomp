@@ -1,6 +1,6 @@
-#include "common.h"
+#include "paired_scene.h"
 
-extern u8 *g_state_db20;
+extern Scene9654 *g_state_db20;
 extern u8 g_sym_dae0[];
 
 extern void g_fn_8be0(void *);
@@ -14,17 +14,17 @@ extern void g_fn_af98(void);
 
 int func_01B06058(void)
 {
-    return *(u32 *)(g_state_db20 + 0x1B20) == 0;
+    return g_state_db20->mode == 0;
 }
 
 void func_01B06070(void)
 {
-    u8 *st = g_state_db20;
-    void *p = *(void **)(st + 0x1B04);
+    Scene9654 *st = g_state_db20;
+    P8Task *p = st->scene.reflectionTask;
 
     if (p != 0) {
         g_fn_8be0(p);
-        *(u32 *)(st + 0x1B04) = 0;
+        st->scene.reflectionTask = 0;
     }
     g_fn_7810(-1, 0);
     g_fn_82e0(g_sym_dae0, 0);
@@ -33,5 +33,5 @@ void func_01B06070(void)
     g_fn_7460(1);
     func_001CE9A8(0);
     g_fn_af98();
-    *(u32 *)(st + 0x1B24) = 1;
+    st->cleanedUp = 1;
 }

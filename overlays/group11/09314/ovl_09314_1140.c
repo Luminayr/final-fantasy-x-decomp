@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -5,15 +6,15 @@ typedef struct {
 } Vec4;
 
 extern s32 D_01B008D4;
-extern u8 D_01B006A8[];
-extern u8 D_01B006D8[];
-extern u8 D_01B00758[];
-extern u8 D_01B007D8[];
-extern u8 D_01B08408[];
+extern P9Word D_01B006A8[];
+extern P9Word D_01B006D8[];
+extern P9Word D_01B00758[];
+extern P9Word D_01B007D8[];
+extern P9Vm D_01B08408;
 
 extern void func_01B01BD8(s32, void *, s32);
 extern void func_01B05228(void *, void *, void *);
-extern void func_01B07A88(void *, void *);
+extern void func_01B07A88(P9Vm *, P9Word *);
 
 void ovl_09314_1140(void)
 {
@@ -21,7 +22,7 @@ void ovl_09314_1140(void)
     Vec4 v10;
     Vec4 v20;
     Vec4 v30;
-    void *arg;
+    P9Word *arg;
     s32 ang;
 
     func_01B01BD8(-1, &v00, 3);
@@ -51,5 +52,5 @@ void ovl_09314_1140(void)
     default:
         return;
     }
-    func_01B07A88(D_01B08408, arg);
+    func_01B07A88(&D_01B08408, arg);
 }

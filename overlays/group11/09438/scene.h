@@ -1,13 +1,9 @@
 #ifndef FFX_09438_SCENE_H
 #define FFX_09438_SCENE_H
 
+#include "p9_vm.h"
 #include "particle_emit_types.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x56];
-    u8 done;
-} MovementCommand;
 
 typedef struct {
     u8 pad00[0x54];

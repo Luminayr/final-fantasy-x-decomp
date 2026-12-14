@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -32,6 +33,7 @@ void func_01B015F0(void)
 
     func_01B05548(D_01B09290, s1, 7, 0, 0, 0, 0.15f);
     {
+        /* DEBT(REG): Keep the vector destination in v1 through the quadword copy. */
         register u8 *dst __asm__("$3") = s0 + 0x920;
         MMI_COPY_LQ_A3_V0(s2, dst);
         MMI_COPY_SQ_A3_V1(dst);
@@ -57,7 +59,7 @@ void func_01B015F0(void)
     func_01B03E98(-1, s3);
 }
 
-void func_01B016D0(u8 *a0)
+void func_01B016D0(P9Vm *a0)
 {
     u8 *s0 = D_01B09358;
     float t;
@@ -74,6 +76,6 @@ void func_01B016D0(u8 *a0)
         func_01B04610(-1, D_01B09338, D_01B00898);
     }
     if (*(int *)(s0 + 0x54A8) <= 0) {
-        a0[0x56] = 1;
+        a0->state = P9_RUNNING;
     }
 }

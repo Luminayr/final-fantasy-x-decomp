@@ -1,6 +1,7 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09438 (0x01B01648..0x01B01D98)
  * .text: 9 functions (1,872 bytes)
  */
+#include "p9_vm.h"
 #include "common.h"
 #include "scene.h"
 #include "animated_particle_slot.h"
@@ -9,13 +10,13 @@ extern void *D_01B00764;
 extern void *D_01B09060;
 extern int D_01B08F88;
 extern int D_01B0904C;
-extern u8 D_01B08FD8[];
+extern P9Vm D_01B08FD8;
 extern u8 D_01B09038[];
 extern u8 D_01B0F660[];
 extern u8 D_01B00428[];
 
 void func_01B063F0(void);
-int func_01B08618(void *a0);
+int func_01B08618(P9Vm *);
 int func_0011ABB8(void);
 int func_01B041E8(void *a0);
 int func_01B05148(P8PppMgr *a0, void *a1);
@@ -50,7 +51,7 @@ void func_01B01648(P8Task *a0)
 
     func_01B063F0();
     D_01B00764 = D_01B09060;
-    r = func_01B08618(D_01B08FD8);
+    r = func_01B08618(&D_01B08FD8);
     if (func_0011ABB8() == 0) {
         int r2 = func_01B041E8(D_01B09038);
         if (r != 0 && r2 != 0) {
@@ -122,7 +123,7 @@ void func_01B01880(void)
     w->characterKey = -1;
 }
 
-void func_01B018B8(MovementCommand *command)
+void func_01B018B8(P9Vm *command)
 {
     float pos[4];
     float rot[4];
@@ -149,7 +150,7 @@ void func_01B018B8(MovementCommand *command)
         effect = &w->effect;
         func_01B08E20(effect, D_01B0F660, D_01B00428, 1);
         effect->word54 = -1;
-        command->done = 1;
+        command->state = P9_RUNNING;
     }
 }
 
@@ -210,7 +211,7 @@ void func_01B019B8(void)
     }
 }
 
-void func_01B01C60(MovementCommand *command)
+void func_01B01C60(P9Vm *command)
 {
     float pos[4];
     SceneWork *w = D_01B09058;
@@ -234,6 +235,6 @@ void func_01B01C60(MovementCommand *command)
         func_01B019B8();
     }
     if (w->moveFrames <= 0) {
-        command->done = 1;
+        command->state = P9_RUNNING;
     }
 }

@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
@@ -5,11 +6,6 @@ static __inline__ void copy_vec4_a3(void *dst, void *src)
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
-
-typedef struct {
-    u8 pad00[0x56];
-    u8 b56;
-} Arg23E8;
 
 typedef struct {
     u8 pad00[0x720];
@@ -47,7 +43,7 @@ extern void func_01B04770(void *, int);
 extern void func_01B04A40(void *, int, void *, int);
 extern float func_01B06358(float, float);
 
-void func_01B023E8(Arg23E8 *a0)
+void func_01B023E8(P9Vm *a0)
 {
     float pos[4];
     Sub23E8 *s = &D_01B09098->sub;
@@ -76,17 +72,20 @@ void func_01B023E8(Arg23E8 *a0)
                     s->f968 = 0;
                 } else {
                     func_01B04770(D_01B09078, 0);
-                    a0->b56 = r1;
+                    a0->state = r1;
                 }
             } else if (s->f95C == 0x17) {
                 func_01B02A30(-1, pos, 0);
                 func_01B04A40(D_01B0EA20, 2, pos, 0x100);
                 {
+                    /* DEBT(REG): Use a0 for the vector destination before the copy. */
                     register void *d __asm__("$4") = s->v740;
+                    /* DEBT(ORDER): Materialize the destination address before copying the vector. */
                     __asm__("" : "+r"(d));
                     copy_vec4_a3(d, s->v730);
                 }
                 {
+                    /* DEBT(REG): Keep the countdown constant in v1 across the reset stores. */
                     register int ten __asm__("$3") = 10;
                     s->f964 = ten;
                 }

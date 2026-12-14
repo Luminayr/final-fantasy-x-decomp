@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -32,7 +33,7 @@ extern void *D_01B00CF4;
 extern int D_01B0A220;
 extern u8 D_01B0A228[];
 extern void *D_01B0A26C;
-extern u8 D_01B0A270[];
+extern P9Vm D_01B0A270;
 extern u8 D_01B0A2D0[];
 extern int D_01B0A2E4;
 extern u8 D_01B0A2F0[];
@@ -55,7 +56,7 @@ extern int func_01B05288(void *);
 extern void func_01B05E28(void *);
 extern int func_01B061E8(void *, void *);
 extern void func_01B07490(void);
-extern int func_01B096B8(void *);
+extern int func_01B096B8(P9Vm *);
 
 void func_01B01DE8(void);
 
@@ -66,7 +67,7 @@ void func_01B01C18(void *a0)
 
     func_01B07490();
     D_01B00CF4 = D_01B0A318;
-    r = func_01B096B8(D_01B0A270);
+    r = func_01B096B8(&D_01B0A270);
     if (func_0011ABB8() == 0) {
         int r1 = func_01B05288(D_01B0A2D0);
         func_01B05288(D_01B0A2F0);

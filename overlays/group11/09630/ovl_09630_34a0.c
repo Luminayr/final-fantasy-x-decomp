@@ -1,9 +1,10 @@
+#include "p9_vm.h"
 #include "three_pass_mesh_state.h"
 #include "vu0.h"
 
 extern s32 D_01B00D54;
-extern u8 D_01B0BF90[];
-extern u8 D_01B0BFF0[];
+extern P9Vm D_01B0BF90;
+extern P9Vm D_01B0BFF0;
 extern u8 D_01B0C050[];
 extern u8 D_01B0C070[];
 extern u8 D_01B0C090[];
@@ -11,7 +12,7 @@ extern MeshEffect09630 *D_01B0C0B0;
 extern s32 D_01B0C0B4;
 
 extern void func_01B08A50(void);
-extern s32 func_01B0AC78(void *);
+extern s32 func_01B0AC78(P9Vm *);
 extern void func_01B06848(void *);
 extern void func_01B09278(void);
 extern void func_01B0B2D0(P8Fade *, s32, s32, float, float);
@@ -24,8 +25,8 @@ void func_01B034A0(void *s2) {
 
     func_01B08A50();
     D_01B00D54 = D_01B0C0B4;
-    s0 = func_01B0AC78(D_01B0BF90);
-    func_01B0AC78(D_01B0BFF0);
+    s0 = func_01B0AC78(&D_01B0BF90);
+    func_01B0AC78(&D_01B0BFF0);
     if (s0 == 0) {
         MMI_COPY_LQ_A3(s1->transforms[0].r[3].f, s1->poses[0].position.f);
         MMI_COPY_SQ_A3(s1->transforms[0].r[3].f);

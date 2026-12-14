@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
@@ -47,8 +48,6 @@ typedef struct S5938List {
 typedef struct S5938Task {
     u8 pad00[0x14];
     S5938Sub *sub;
-    u8 pad18[0x3E];
-    u8 b56;
 } S5938Task;
 
 extern u8 *D_01B0DCA8;
@@ -84,6 +83,7 @@ void func_01B05938(void)
 void func_01B05950(void)
 {
     u8 *base = D_01B0DCA8;
+    /* DEBT(REG): Keep the particle manager in s1 across setup calls. */
     register u8 *dbe0 __asm__("$17") = D_01B0DBE0;
     S5938Work *w = (S5938Work *)(base + 0x5F0);
     u8 *b8000;
@@ -127,12 +127,17 @@ void func_01B05AD0(void)
     func_01B09C48(D_01B0DBE0, w, 2, 0, 0, 0, 0.1f);
     func_01B066A0(base + 0x330);
     {
+        /* DEBT(REG): Hold the initial angle in f2 across the work base adjustment. */
         register float f2 __asm__("$f2") = 0.031415928f;
+        /* DEBT(REG): Hold the scale in f1 until the object stores. */
         register float f1 __asm__("$f1");
+        /* DEBT(ORDER): Load the initial angle before adjusting the work base. */
         __asm__ volatile("" : "+f"(f2));
         base += 0x8000;
+        /* DEBT(ORDER): Adjust the work base before accessing the next field. */
         __asm__ volatile("" : "+r"(base));
         f1 = 4.0f;
+        /* DEBT(ORDER): Load the scale before storing the initial angle. */
         __asm__ volatile("" : "+f"(f1));
         w->fC0 = f2;
         w->fC4 = *(float *)(base + 0x6AD0);
@@ -189,7 +194,9 @@ void func_01B05B60(S5938Task *task)
         *(float *)((u8 *)w + 0xD4) -= 0.5f;
         func_01B0A0B8(D_01B0DBE0, sub);
         {
+            /* DEBT(REG): Use v0 for the array base during the indexed lookup. */
             register u8 *ab __asm__("$2") = arr_base;
+            /* DEBT(ORDER): Form the array base before the indexed access. */
             __asm__("" : "+r"(ab));
             *(s32 *)(ab + 0x1484) += 1;
         }
@@ -250,6 +257,7 @@ void func_01B05DC0(void)
         sub->s514 = sub->s510;
         func_01B09C48(D_01B0DBE0, sub, 3, 0, 0, 0, 0.08f);
         {
+            /* DEBT(REG): Keep the vector destination in v1 through the quadword copy. */
             register void *dst __asm__("$3") = &sub->qC0;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(&sub->q280) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
@@ -269,12 +277,12 @@ void func_01B05DC0(void)
     func_00110540(func_01B06578(), 0.0f, 1);
 }
 
-void func_01B06040(S5938Task *task)
+void func_01B06040(P9Vm *task)
 {
     u8 *arr_base = D_01B0DCA8 + 0xD640;
 
     if (*(s32 *)(arr_base + 0x1480) == *(s32 *)(arr_base + 0x1484)) {
         *(s32 *)(arr_base + 0x1488) = 1;
-        task->b56 = 1;
+        task->state = P9_RUNNING;
     }
 }

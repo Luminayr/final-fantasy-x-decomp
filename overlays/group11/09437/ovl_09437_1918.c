@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "ffx/op_timed.h"
 
@@ -22,7 +23,7 @@ void func_01B01918(void) {
     D_01B0A5FC = func_002B2E10(func_01B014C0, 0, 0, 0);
 }
 
-void func_01B01968(u8 *arg0) {
+void func_01B01968(P9Vm *arg0) {
     s32 v = func_01B03878(-1);
 
     switch (D_01B0A604) {
@@ -43,7 +44,7 @@ void func_01B01968(u8 *arg0) {
         D_01B0A600++;
         if (D_01B0A600 >= 10) {
             D_01B0A604 = 3;
-            arg0[0x56] = 1;
+            arg0->state = P9_RUNNING;
         }
         break;
     }

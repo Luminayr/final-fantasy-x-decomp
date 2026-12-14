@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -54,8 +55,6 @@ typedef struct S5650Global {
 typedef struct S5650Task {
     u8 pad00[0x14];
     void *p14;
-    u8 pad18[0x3E];
-    u8 b56;
 } S5650Task;
 
 extern S5650Global *D_01B0DCA8;
@@ -72,7 +71,7 @@ extern S5650Task *func_01B098E8(void (*fn)(void));
 extern void func_01B09AB0(void *a0);
 extern s32 func_001ACEA0(void);
 
-void func_01B05650(S5650Task *a0)
+void func_01B05650(P9Vm *a0)
 {
     float v00[4];
     float v10[4];
@@ -111,6 +110,7 @@ void func_01B05650(S5650Task *a0)
     }
 
     {
+        /* DEBT(REG): Retain the entry vector in s3 across transform calls. */
         register float *v260 __asm__("$19") = ent->v260;
         COPY_VEC(v260, v00);
         target = g->cur_slot->b08[subC->s5204];
@@ -140,15 +140,15 @@ void func_01B05650(S5650Task *a0)
         S5650Item *it = &g->items[15];
         it->p104 = D_01B05608;
         it->s120 = 0x3C;
-        a0->b56 = 1;
+        a0->state = P9_RUNNING;
     }
 }
 
-void func_01B058D0(S5650Task *a0)
+void func_01B058D0(P9Vm *a0)
 {
     S5650SubC *subC = &D_01B0DCA8->subC;
     if (subC->s520C == subC->s5210) {
         subC->s5214 = 1;
-        a0->b56 = 1;
+        a0->state = P9_RUNNING;
     }
 }

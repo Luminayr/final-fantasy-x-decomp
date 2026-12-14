@@ -1,5 +1,6 @@
 /* 09715/09757 camera-locked sprite update, spawn, and cleanup (420 B span / 416 B code, 3 funcs). */
 
+#include "p9_vm.h"
 #include "common.h"
 #include "ffx/op_timed.h"
 
@@ -22,11 +23,6 @@ typedef struct {
     u8 pad108[0x1E];
     u8 b126;
 } OvlCtx;
-
-typedef struct {
-    u8 pad00[0x56];
-    u8 b56;
-} OvlScript;
 
 extern u8 g_ovl_mgr[];
 extern OvlCtx g_ovl_ctx;
@@ -80,12 +76,12 @@ void ovl_09715_0bd0(void)
     g_ovl_w6a14 = func_002B2E10(fn_ovl_0920, 0, 0, 0);
 }
 
-void ovl_09715_0c60(OvlScript *scr)
+void ovl_09715_0c60(P9Vm *scr)
 {
     if (g_ovl_w6a18 == 1) {
         fn_ovl_3e78(g_ovl_mgr);
         func_002B2F18(g_ovl_w6a14);
         g_ovl_w6a14 = -1;
-        scr->b56 = 1;
+        scr->state = P9_RUNNING;
     }
 }

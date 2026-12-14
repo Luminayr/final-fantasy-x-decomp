@@ -1,3 +1,5 @@
+#include "p8_types.h"
+#include "p9_vm.h"
 #include "model_trail.h"
 #include "vu0.h"
 
@@ -12,31 +14,31 @@ void func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f
 void func_01B04D78(int a0, int a1, float f0);
 void func_01B05388(int a0, void *a1, void *a2);
 
-void func_01B02C88(u8 *a0)
+void func_01B02C88(P9Vm *a0)
 {
     u8 *s1 = D_01B0A8E8;
-    int cnt = *(int *)(a0 + 0x2C);
+    int cnt = a0->reg[0].number;
 
     cnt--;
     if (cnt == 0) {
         func_01B06928(D_01B0A7A0, s1 + 0x390);
         func_01B06928(D_01B0A7A0, s1 + 0x4C0);
-        a0[0x56] = 1;
+        a0->state = P9_RUNNING;
     } else {
         int d = 10;
         int val;
-        u8 *v1;
+        P8PObj *obj;
 
-        *(int *)(a0 + 0x2C) = cnt;
+        a0->reg[0].number = cnt;
         val = (cnt << 12) / d;
-        v1 = s1 + 0x390;
-        *(u16 *)(v1 + 0x74) = val;
-        *(u16 *)(v1 + 0x72) = val;
-        *(u16 *)(v1 + 0x70) = val;
-        v1 = s1 + 0x4C0;
-        *(u16 *)(v1 + 0x74) = val;
-        *(u16 *)(v1 + 0x72) = val;
-        *(u16 *)(v1 + 0x70) = val;
+        obj = (P8PObj *)(s1 + 0x390);
+        obj->channels[2] = val;
+        obj->channels[1] = val;
+        obj->channels[0] = val;
+        obj = (P8PObj *)(s1 + 0x4C0);
+        obj->channels[2] = val;
+        obj->channels[1] = val;
+        obj->channels[0] = val;
     }
 }
 

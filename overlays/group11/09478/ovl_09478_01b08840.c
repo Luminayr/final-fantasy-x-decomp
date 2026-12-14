@@ -1,6 +1,6 @@
-#include "common.h"
+#include "paired_scene.h"
 
-extern u8 *D_01B102F0;
+extern Scene9478 *D_01B102F0;
 extern u8 D_01B102B0[];
 
 extern void func_01B0B3B0(void *);
@@ -14,12 +14,12 @@ extern void func_01B0D768(void);
 
 void func_01B08840(void)
 {
-    u8 *s0 = D_01B102F0;
-    void *p = *(void **)(s0 + 0x1B04);
+    Scene9478 *s0 = D_01B102F0;
+    P8Task *p = s0->scene.reflectionTask;
 
     if (p != 0) {
         func_01B0B3B0(p);
-        *(void **)(s0 + 0x1B04) = 0;
+        s0->scene.reflectionTask = 0;
     }
     func_01B09FE0(-1, 0);
     func_01B0AAB0(D_01B102B0, 0);
@@ -28,5 +28,5 @@ void func_01B08840(void)
     func_01B09C30(1);
     func_001CE9A8(0);
     func_01B0D768();
-    *(int *)(s0 + 0x1B28) = 1;
+    s0->cleanedUp = 1;
 }

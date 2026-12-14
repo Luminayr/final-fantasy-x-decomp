@@ -1,3 +1,5 @@
+#include "p8_types.h"
+#include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -11,31 +13,31 @@ int func_01B066D8(void *a0, void *a1);
 void func_01B06268(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B04B28(int a0, int a1, float f0);
 
-void func_01B02A78(u8 *a0)
+void func_01B02A78(P9Vm *a0)
 {
     u8 *s1 = D_01B0A1E0;
-    int cnt = *(int *)(a0 + 0x2C);
+    int cnt = a0->reg[0].number;
 
     cnt--;
     if (cnt == 0) {
         func_01B066D8(D_01B0A0B8, s1 + 0x390);
         func_01B066D8(D_01B0A0B8, s1 + 0x4C0);
-        a0[0x56] = 1;
+        a0->state = P9_RUNNING;
     } else {
         int d = 10;
         int val;
-        u8 *v1;
+        P8PObj *obj;
 
-        *(int *)(a0 + 0x2C) = cnt;
+        a0->reg[0].number = cnt;
         val = (cnt << 12) / d;
-        v1 = s1 + 0x390;
-        *(u16 *)(v1 + 0x74) = val;
-        *(u16 *)(v1 + 0x72) = val;
-        *(u16 *)(v1 + 0x70) = val;
-        v1 = s1 + 0x4C0;
-        *(u16 *)(v1 + 0x74) = val;
-        *(u16 *)(v1 + 0x72) = val;
-        *(u16 *)(v1 + 0x70) = val;
+        obj = (P8PObj *)(s1 + 0x390);
+        obj->channels[2] = val;
+        obj->channels[1] = val;
+        obj->channels[0] = val;
+        obj = (P8PObj *)(s1 + 0x4C0);
+        obj->channels[2] = val;
+        obj->channels[1] = val;
+        obj->channels[0] = val;
     }
 }
 

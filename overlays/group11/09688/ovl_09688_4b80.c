@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
@@ -66,8 +67,6 @@ typedef struct S4b80Task {
     S4b80TaskVtbl *p08;
     u8 pad0C[8];
     S4b80Sub *sub;
-    u8 pad18[0x3E];
-    u8 b56;
 } S4b80Task;
 
 extern u8 *D_01B0DCA8;
@@ -148,13 +147,13 @@ void func_01B04B80(void)
     func_00110540(func_01B06578(), 0.0f, 1);
 }
 
-void func_01B04D18(S4b80Task *task)
+void func_01B04D18(P9Vm *task)
 {
     u8 *arr_base = D_01B0DCA8 + 0x5B00;
 
     if (*(s32 *)(arr_base + 0x2908) == *(s32 *)(arr_base + 0x290C)) {
         *(s32 *)(arr_base + 0x2910) = 1;
-        task->b56 = 1;
+        task->state = P9_RUNNING;
     }
 }
 
@@ -165,12 +164,15 @@ void func_01B04D48(void)
 
     func_01B09C48(D_01B0DBE0, w, 15, 0, 0, 0, 0.5f);
     {
+        /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
         register void *dst __asm__("$4") = &w->qD0;
         COPY_VEC(dst, base + 0x2E50);
     }
     {
+        /* DEBT(REG): Keep the high work offset in v1 for the address calculation. */
         register u32 off __asm__("$3") = 0x8000;
         u8 *hi;
+        /* DEBT(ORDER): Form the high offset before adding the work pointer. */
         __asm__("" : "+r"(off));
         hi = base + off;
         *(s32 *)(hi + 0x5628) = 0;
@@ -194,9 +196,11 @@ void func_01B04DC8(S4b80Sub *sub, float *ang)
         u8 *base;
         u32 off;
         s32 flag;
+        /* DEBT(ORDER): Form the vector pointer separately from the v1 temporary. */
         __asm__("" : "+r"(p120) : : "$3");
         w->p120 = p120;
         base = D_01B0DCA8;
+        /* DEBT(ORDER): Adjust the work base before accessing the next field. */
         __asm__ volatile("" : "+r"(base));
         off = 0x8000;
         flag = *(s32 *)(base + off + 0x5628);
@@ -228,8 +232,10 @@ void func_01B04EE8(S4b80Task *task)
         float *vel;
         COPY_VEC(tmp, pos);
         y = sub->v2A0[1];
+        /* DEBT(ORDER): Compute the height before updating the velocity pointer. */
         __asm__ volatile("" : "+f"(y));
         vel = sub->v2A0;
+        /* DEBT(ORDER): Keep the velocity address live until the height update. */
         __asm__ volatile("" : "+r"(vel));
         sub->v2A0[1] = y + 0.05f;
         VU0_LQC2(1, 0, pos);
@@ -343,6 +349,7 @@ void func_01B05230(S4b80Task *task)
             func_01B07828(-1, 11, sub->v260);
             task->p08->fn10 = (void *)func_01B050A0;
         } else {
+            /* DEBT(REG): Preserve the random rotation increment in f3 through the clamp. */
             register float r __asm__("$f3");
             float *v2a0;
             float *v2b0;
@@ -362,21 +369,27 @@ void func_01B05230(S4b80Task *task)
                 r = 0.05f;
             }
             {
+                /* DEBT(REG): Hold the velocity multiplier in f0 for the product. */
                 register float c10 __asm__("$f0") = 10.0f;
+                /* DEBT(REG): Prepare the first transform argument in a0 before the multiply. */
                 register float *p0 __asm__("$4");
                 float *p1;
                 float *p2;
                 float one;
                 float prod;
                 p0 = sub->v280;
+                /* DEBT(ORDER): Form the first transform argument before loading the unit constant. */
                 __asm__ volatile("" : "+r"(p0));
                 one = 1.0f;
                 p1 = v2a0;
+                /* DEBT(ORDER): Prepare the second transform argument before the multiply. */
                 __asm__ volatile("" : "+r"(p1));
                 prod = r * c10;
                 p2 = tmp;
+                /* DEBT(ORDER): Finish the product and third argument before the vector stores. */
                 __asm__ volatile("" : "+f"(prod), "+r"(p2));
                 tmp[3] = one;
+                /* DEBT(ORDER): Store the homogeneous component before the Z component. */
                 __asm__ volatile("" : : : "memory");
                 tmp[2] = -prod;
                 func_01B0ABF8(p0, p1, p2);
@@ -384,8 +397,10 @@ void func_01B05230(S4b80Task *task)
                 {
                     float nz = -0.7f;
                     v2b0 = sub->v2B0;
+                    /* DEBT(ORDER): Prepare the second output vector before the component stores. */
                     __asm__ volatile("" : "+r"(v2b0));
                     tmp[3] = one;
+                    /* DEBT(ORDER): Store the homogeneous component before the Z component. */
                     __asm__ volatile("" : : : "memory");
                     tmp[2] = nz;
                     tmp[0] = 0.0f;
@@ -398,6 +413,7 @@ void func_01B05230(S4b80Task *task)
             __asm__ volatile("lq $7, 0(%0)" : : "r"(v2a0) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->v270) : "memory");
             {
+                /* DEBT(REG): Receive the squared length from VU0 in a3. */
                 register u32 len_bits __asm__("$7");
                 float len;
                 VU0_LQC2(1, 0, v2a0);

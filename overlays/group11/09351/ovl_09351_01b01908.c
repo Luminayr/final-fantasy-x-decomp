@@ -1,10 +1,11 @@
+#include "p9_vm.h"
 #include "model_particle_scene.h"
 
 extern void *D_01B01404;
 extern int D_01B0D6B0;
 extern u8 D_01B0D6B8[];
 extern void *D_01B0E7A4;
-extern u8 D_01B0E7A8[];
+extern P9Vm D_01B0E7A8;
 extern u8 D_01B0E808[];
 extern ParticleScene9351 *D_01B0E828;
 extern void *D_01B0E830;
@@ -17,7 +18,7 @@ extern void func_01B08838(P8Task *);
 extern int func_01B08BF8(void *, void *);
 extern void func_01B09EA0(void);
 extern void func_01B0A6C8(void);
-extern int func_01B0C0C8(void *);
+extern int func_01B0C0C8(P9Vm *);
 
 void func_01B01908(P8Task *a0)
 {
@@ -26,7 +27,7 @@ void func_01B01908(P8Task *a0)
     func_01B09EA0();
     D_01B01404 = D_01B0E834;
     D_01B0E830 = D_01B0E7A4;
-    if (func_01B0C0C8(D_01B0E7A8) == 0) {
+    if (func_01B0C0C8(&D_01B0E7A8) == 0) {
         func_01B07C98(D_01B0E808);
         func_01B0A6C8();
     } else if (s->finished == 1) {

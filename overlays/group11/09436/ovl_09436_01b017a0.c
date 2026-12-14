@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "vu0.h"
 
 typedef struct {
@@ -26,11 +27,6 @@ typedef struct {
     s32 i54B0;
 } Work17A0;
 
-typedef struct {
-    char pad00[0x56];
-    u8 b56;
-} Arg17A0;
-
 extern Work17A0 *D_01B09358;
 extern u8 D_01B09338[];
 extern u8 D_01B008A0[];
@@ -39,7 +35,7 @@ extern void func_01B04610(s32, void *, void *);
 extern void func_01B05548(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B03FB8(s32, s32);
 
-void ovl_09436_01b017a0(Arg17A0 *a0)
+void ovl_09436_01b017a0(P9Vm *a0)
 {
     Work17A0 *s1 = D_01B09358;
     float *s2;
@@ -50,6 +46,7 @@ void ovl_09436_01b017a0(Arg17A0 *a0)
     s2 = s1->vF60;
     {
         float *pfd0 = s1->vFD0;
+        /* DEBT(ORDER): Compute the vector address before the transform setup. */
         __asm__ volatile("" : "+r"(pfd0));
         VU0_LQC2(1, 0, s2);
         VU0_LQC2(2, 0, pfd0);
@@ -73,6 +70,6 @@ void ovl_09436_01b017a0(Arg17A0 *a0)
     if (s1->i54B0 <= 0) {
         MMI_COPY_LQ_A3(s2, s1->vF90);
         MMI_COPY_SQ_A3(s2);
-        a0->b56 = 1;
+        a0->state = P9_RUNNING;
     }
 }

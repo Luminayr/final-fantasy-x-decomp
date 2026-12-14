@@ -1,17 +1,18 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 /* 09523 effect initializer (168 B). */
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern u8 g_ovl_dat_0540[];
-extern u8 g_ovl_script[];
+extern P9Word g_ovl_dat_0540[];
+extern P9Vm g_ovl_script;
 extern void *g_ovl_ptr_6ee0;
 extern void *g_ovl_ptr_6ee4;
 extern P8PppMgr g_ovl_mgr;
 
 extern void fn_ovl_3888(void *, void *, void *, int);
-extern void fn_ovl_6840(void *, void *);
+extern void fn_ovl_6840(P9Vm *, P9Word *);
 extern P8Task *fn_ovl_3600(P8TaskFn);
 extern void fn_ovl_37c8(P8Task *);
 extern void fn_ovl_0b50(P8Task *);
@@ -25,7 +26,7 @@ int ovl_09523_0aa8(void)
     g_ovl_ptr_6ee0 = p;
     mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3888(mgr, g_ovl_dat_0040, g_ovl_ptr_6ee0, 0x40000);
-    fn_ovl_6840(g_ovl_script, g_ovl_dat_0540);
+    fn_ovl_6840(&g_ovl_script, g_ovl_dat_0540);
     fn_ovl_37c8(fn_ovl_3600(fn_ovl_0b50));
     return 0;
 }

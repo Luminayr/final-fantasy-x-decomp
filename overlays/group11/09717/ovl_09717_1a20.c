@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "blur_track.h"
 #include "particle_shake.h"
 #include "color_track.h"
@@ -96,8 +97,8 @@ extern int g_ovl_9880;
 extern P8PppMgr g_ovl_9888;
 extern void *g_ovl_98c8;
 extern void *g_ovl_98cc;
-extern u8 g_ovl_98d0[];
-extern u8 g_ovl_9930[];
+extern P9Vm g_ovl_98d0;
+extern P9Vm g_ovl_9930;
 extern OvlWork *g_ovl_998c;
 extern void *g_ovl_9990;
 extern u8 g_ovl_f140[];
@@ -105,20 +106,20 @@ extern u8 g_work_1beb540[];
 extern int g_ovl_1540[2];
 extern void *g_ovl_1754;
 extern u8 g_data_0040[];
-extern u8 g_data_0f40[];
-extern u8 g_data_0f90[];
+extern P9Word g_data_0f40[];
+extern P9Word g_data_0f90[];
 extern OvlTbl660 g_tbl_0660[];
 extern float g_tbl_0c20[][4];
 extern OvlTblD00 g_tbl_0d00[];
 
 extern void func_01B02618(int);
 extern void func_01B051B0(P8PppMgr *, void *, void *, int);
-extern void func_01B08818(void *, void *);
+extern void func_01B08818(P9Vm *, P9Word *);
 extern P8Task *func_01B04F28(P8TaskFn);
 extern void func_01B050F0(P8Task *);
 extern void func_01B08E48(void *, int);
 extern void func_01B06610(void);
-extern int func_01B08838(void *);
+extern int func_01B08838(P9Vm *);
 extern void func_01B04FA8(void *);
 extern int func_01B05368(void *, void *);
 extern void func_001CDDD8(int);
@@ -162,8 +163,8 @@ int ovl_09717_1a20(void)
     mgr->cfg = P8ParticleConfig(g_ovl_f140, 0);
     func_01B051B0(mgr, g_data_0040, g_ovl_98c8, 0x100000);
     ovl_09717_1c50();
-    func_01B08818(g_ovl_98d0, g_data_0f40);
-    func_01B08818(g_ovl_9930, g_data_0f90);
+    func_01B08818(&g_ovl_98d0, g_data_0f40);
+    func_01B08818(&g_ovl_9930, g_data_0f90);
     t = func_01B04F28(ovl_09717_1b60);
     t->group = 1;
     func_01B050F0(t);
@@ -181,8 +182,8 @@ void ovl_09717_1b60(P8Task *a0)
     w = g_ovl_998c;
     func_01B06610();
     g_ovl_1754 = g_ovl_9990;
-    func_01B08838(g_ovl_98d0);
-    if (func_01B08838(g_ovl_9930)) {
+    func_01B08838(&g_ovl_98d0);
+    if (func_01B08838(&g_ovl_9930)) {
         w->w5EC4 = 1;
         ovl_09717_1c60();
         func_01B04FA8(a0);

@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -24,10 +25,10 @@ extern u8 *g_ptr_2f0;
 extern Sym01A8 g_sym_01a8;
 extern u8 g_sym_67a0[];
 extern u8 g_sym_0040[];
-extern u8 g_data_01f0[];
-extern u8 g_dat_0778[];
-extern u8 g_sym_0250[];
-extern u8 g_sym_0b30[];
+extern P9Vm g_data_01f0;
+extern P9Word g_dat_0778[];
+extern P9Vm g_sym_0250;
+extern P9Word g_sym_0b30[];
 extern u8 g_sym_5d58[];
 extern u8 g_sym_5e28[];
 
@@ -36,7 +37,7 @@ extern void func_01B0B5B8(void *a0, void *a1, void *a2, s32 a3);
 extern void func_01B05E90(void);
 extern void func_01B0FC28(void *a0, s32 a1);
 extern void func_01B05F80(void);
-extern void func_01B0F180(void *a0, void *a1);
+extern void func_01B0F180(P9Vm *, P9Word *);
 extern void func_01B0ABA0(s32 a0);
 extern u8 *func_01B0B330(void *a0);
 extern void func_01B0B4F8(u8 *a0);
@@ -70,8 +71,8 @@ s32 ovl_09478_01b05b40(void)
     func_01B05E90();
     func_01B0FC28(base + 0x228000, 100);
     func_01B05F80();
-    func_01B0F180(g_data_01f0, g_dat_0778);
-    func_01B0F180(g_sym_0250, g_sym_0b30);
+    func_01B0F180(&g_data_01f0, g_dat_0778);
+    func_01B0F180(&g_sym_0250, g_sym_0b30);
     func_01B0ABA0(1);
 
     p = func_01B0B330(g_sym_5d58);

@@ -1,12 +1,13 @@
+#include "p9_vm.h"
 #include "common.h"
 
 extern u8 D_01C00A80[];
 extern u8 D_01B00040[];
-extern u8 D_01B00788[];
+extern P9Word D_01B00788[];
 extern u8 D_01B0A508[];
 extern s32 D_01B0A548;
 extern u8 *D_01B0A54C;
-extern u8 D_01B0A550[];
+extern P9Vm D_01B0A550;
 extern u8 *D_01B0A5F0;
 extern u8 *D_01B0A5F4;
 extern u8 *D_01B0A5F8;
@@ -20,7 +21,7 @@ extern void func_01B058F8(s32);
 extern u8 *func_01B06088(void (*)(void));
 extern void func_01B06250(void *);
 extern void func_01B06310(void *, void *, void *, s32);
-extern void func_01B09978(void *, void *);
+extern void func_01B09978(P9Vm *, P9Word *);
 extern void func_01B09E88(void *, s32);
 extern void func_01B0A420(void *, s32);
 
@@ -40,7 +41,7 @@ s32 func_01B01AE0(void)
     func_01B06310(s0, D_01B00040, s1, 0x40000);
     func_01B01D98();
     func_01B0A420(s1 + 0x1F0000, 0x40);
-    func_01B09978(D_01B0A550, D_01B00788);
+    func_01B09978(&D_01B0A550, D_01B00788);
     func_01B058F8(1);
     p = func_01B06088(func_01B01C18);
     p[0x18] = 1;

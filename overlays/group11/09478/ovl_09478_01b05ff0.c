@@ -1,7 +1,7 @@
-#include "common.h"
+#include "paired_scene.h"
 
 extern int g_cnt_aa8[2];
-extern u8 *g_state_db20;
+extern Scene9478 *g_state_db20;
 extern u8 g_sym_dae0[];
 
 extern void *g_fn_63e8(int);
@@ -23,7 +23,7 @@ void func_01B05FF0(void)
     for (i = 1; i < g_cnt_aa8[1]; i++) {
         g_fn_7198(i);
     }
-    if (*(int *)(g_state_db20 + 0x1B28) == 0) {
+    if (g_state_db20->cleanedUp == 0) {
         g_fn_7460(1);
         g_fn_7810(-1, 0);
         g_fn_82e0(g_sym_dae0, 0);

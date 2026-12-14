@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 static inline void copy_vec(void *src, void *dst)
@@ -30,8 +31,8 @@ extern void *D_01B00D74;
 extern int D_01B09550;
 extern u8 D_01B09558[];
 extern void *D_01B0959C;
-extern u8 D_01B095A0[];
-extern u8 D_01B09600[];
+extern P9Vm D_01B095A0;
+extern P9Vm D_01B09600;
 extern u8 D_01B09660[];
 extern u8 D_01B09680[];
 extern OvlState *D_01B096A0;
@@ -44,7 +45,7 @@ extern void func_01B05050(void *);
 extern int func_01B05410(void *, void *);
 extern void func_01B066B8(void);
 extern void func_01B06EE0(void);
-extern int func_01B088E0(void *);
+extern int func_01B088E0(P9Vm *);
 
 void func_01B01A20(void *a0)
 {
@@ -53,13 +54,15 @@ void func_01B01A20(void *a0)
 
     func_01B066B8();
     D_01B00D74 = D_01B096A4;
-    r = func_01B088E0(D_01B095A0);
-    func_01B088E0(D_01B09600);
+    r = func_01B088E0(&D_01B095A0);
+    func_01B088E0(&D_01B09600);
     if (r == 0) {
         copy_vec(s->vecBE0, s->vecB00);
         {
+            /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
             register void *src __asm__("$4") = s->vecC00;
             void *dst;
+            /* DEBT(ORDER): Materialize the source address before the vector load. */
             __asm__("" : "+r"(src));
             dst = s->vecB40;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");

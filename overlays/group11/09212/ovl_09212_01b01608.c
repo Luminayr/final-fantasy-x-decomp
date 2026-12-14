@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p9_camera.h"
 #include "p8_types.h"
 
@@ -57,15 +58,15 @@ typedef struct Ovl09212Work {
 } Ovl09212Work;
 
 extern u8 D_01B00040[];
-extern u8 D_01B00848[];
-extern u8 D_01B00CF0[];
+extern P9Word D_01B00848[];
+extern P9Word D_01B00CF0[];
 extern void *D_01B01304;
 extern s32 D_01B0A798;
 extern Ovl09212Mgr D_01B0A7A0;
 extern s32 D_01B0A7E0;
 extern void *D_01B0A7E4;
-extern u8 D_01B0A7E8[];
-extern u8 D_01B0A848[];
+extern P9Vm D_01B0A7E8;
+extern P9Vm D_01B0A848;
 extern u8 D_01B0A8A8[];
 extern s32 D_01B0A8BC;
 extern u8 D_01B0A8C8[];
@@ -112,8 +113,8 @@ void func_01B07EF0(s32);
 void func_01B08030(void);
 void func_01B08068(void);
 P9Camera *func_01B08220(s32);
-void func_01B09A48(void *, void *);
-s32 func_01B09A68(void *);
+void func_01B09A48(P9Vm *, P9Word *);
+s32 func_01B09A68(P9Vm *);
 
 void func_01B01748(P8Task *a0);
 void func_01B01820(P8Task *);
@@ -141,8 +142,8 @@ s32 func_01B01608(void)
     func_01B01888();
     func_01B01B90();
     func_01B019E8();
-    func_01B09A48(D_01B0A7E8, D_01B00848);
-    func_01B09A48(D_01B0A848, D_01B00CF0);
+    func_01B09A48(&D_01B0A7E8, D_01B00848);
+    func_01B09A48(&D_01B0A848, D_01B00CF0);
     func_01B059C8(1);
     t = func_01B06158(func_01B01748);
     t->group = 1;
@@ -160,8 +161,8 @@ void func_01B01748(P8Task *a0)
 
     func_01B07840();
     D_01B01304 = D_01B0A8F0;
-    ret = func_01B09A68(D_01B0A7E8);
-    func_01B09A68(D_01B0A848);
+    ret = func_01B09A68(&D_01B0A7E8);
+    func_01B09A68(&D_01B0A848);
     if (ret == 0) {
         copy_q(&w->q9B0, &w->qA90);
         copy_q(&w->q9F0, &w->qAB0);

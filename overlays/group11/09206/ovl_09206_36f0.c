@@ -1,8 +1,9 @@
+#include "p9_vm.h"
 #include "three_pass_mesh_state.h"
 
 extern u8 *D_01B00F94;
-extern u8 D_01B0C748[];
-extern u8 D_01B0C7A8[];
+extern P9Vm D_01B0C748;
+extern P9Vm D_01B0C7A8;
 extern u8 D_01B0C808[];
 extern u8 D_01B0C828[];
 extern u8 D_01B0C848[];
@@ -14,7 +15,7 @@ extern void func_01B07000(void *);
 extern void func_01B07BA0(P8Task *);
 extern void func_01B09208(void);
 extern void func_01B09A30(void);
-extern s32 func_01B0B430(void *);
+extern s32 func_01B0B430(P9Vm *);
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
@@ -28,8 +29,8 @@ void func_01B036F0(P8Task *a0)
 
     func_01B09208();
     D_01B00F94 = D_01B0C88C;
-    s0 = func_01B0B430(D_01B0C748);
-    func_01B0B430(D_01B0C7A8);
+    s0 = func_01B0B430(&D_01B0C748);
+    func_01B0B430(&D_01B0C7A8);
     if (s0 == 0) {
         copy_vec(s1->transforms[0].r[3].f, s1->poses[0].position.f);
         copy_vec(s1->transforms[1].r[3].f, s1->poses[1].position.f);

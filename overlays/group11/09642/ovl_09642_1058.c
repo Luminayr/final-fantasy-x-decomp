@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "scene.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
@@ -7,8 +8,8 @@ static __inline__ void copy_vec4_a3(void *dst, void *src)
 }
 
 extern void *D_01B00BC4;
-extern u8 D_01B09028[];
-extern u8 D_01B09088[];
+extern P9Vm D_01B09028;
+extern P9Vm D_01B09088;
 extern u8 D_01B090E8[];
 extern u8 D_01B09108[];
 extern u8 D_01B09128[];
@@ -19,7 +20,7 @@ extern void func_01B03B78(void *);
 extern void func_01B04718(P8Task *);
 extern void func_01B05D80(void);
 extern void func_01B065A8(void);
-extern int func_01B07FA8(void *);
+extern int func_01B07FA8(P9Vm *);
 
 void func_01B01058(P8Task *a0)
 {
@@ -28,8 +29,8 @@ void func_01B01058(P8Task *a0)
 
     func_01B05D80();
     D_01B00BC4 = D_01B0914C;
-    r = func_01B07FA8(D_01B09028);
-    func_01B07FA8(D_01B09088);
+    r = func_01B07FA8(&D_01B09028);
+    func_01B07FA8(&D_01B09088);
     if (r == 0) {
         copy_vec4_a3(w->transforms[0].r[3].f, w->poses[0].position.f);
         copy_vec4_a3(w->transforms[1].r[3].f, w->poses[1].position.f);

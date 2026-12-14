@@ -1,45 +1,31 @@
-#include "common.h"
+#include "p9_vm.h"
 
-typedef struct VmCtx VmCtx;
-typedef u8 *(*VmOpFn)(VmCtx *vm, u8 *pc);
-typedef void (*VmCbFn)(VmCtx *vm);
+extern P9Opcode D_01B00FB0[];
 
-struct VmCtx {
-    u8 *pc;             /* 0x00 */
-    u8 pad04[0x20];
-    VmCbFn cb24;        /* 0x24 */
-    VmCbFn cb28;        /* 0x28 */
-    u8 pad2C[0x28];
-    u16 wait;           /* 0x54 */
-    u8 state;           /* 0x56 */
-};
-
-extern VmOpFn D_01B00FB0[];
-
-s32 func_01B0B430(VmCtx *vm)
+s32 func_01B0B430(P9Vm *vm)
 {
-    u8 *pc = vm->pc;
+    P9Word *pc = vm->pc;
 
-    while (vm->state == 1) {
-        pc = D_01B00FB0[*(u16 *)pc](vm, pc);
+    while (vm->state == P9_RUNNING) {
+        pc = D_01B00FB0[pc->cmd.opcode](vm, pc);
     }
     vm->pc = pc;
 
     switch (vm->state) {
-    case 0:
+    case P9_STOPPED:
         return 1;
-    case 2:
+    case P9_WAIT_FRAMES:
         if (vm->wait != 0xFFFF) {
             if (--vm->wait == 0) {
-                vm->state = 1;
+                vm->state = P9_RUNNING;
             }
         }
-        goto run_cb28;
-    case 3:
-        vm->cb24(vm);
-    run_cb28:
-        if (vm->cb28 != 0) {
-            vm->cb28(vm);
+        goto run_tick;
+    case P9_WAIT_CALLBACK:
+        vm->onWait(vm);
+    run_tick:
+        if (vm->onTick != 0) {
+            vm->onTick(vm);
         }
         break;
     }

@@ -1,6 +1,7 @@
+#include "paired_scene.h"
 #include "vu0.h"
 
-extern u8 *g_state_ptr;
+extern Scene9654 *g_state_ptr;
 extern s32 g_flag_daf4;
 extern s32 g_flag_db14;
 
@@ -20,42 +21,43 @@ void ovl_09654_01b04160(void)
 {
     float v0[4];
     float v1[4];
-    u8 *base = g_state_ptr;
-    u8 *p_be0;
-    u8 *p_c70;
+    Scene9654 *base = g_state_ptr;
+    P8Vec *matrix;
+    float *position;
+    /* DEBT(REG): Preserve the rotation vector in s2 across the matrix calls. */
     register float *p_v1 __asm__("$18");
 
     g_fn_65a0(-1, v0, 0);
-    copy_vec(base + 0xCA0, v0);
+    copy_vec(base->scene.origin.f, v0);
 
     v1[0] = 0.0f;
     v1[1] = g_fn_6478(-1);
     {
-        u8 *p_c60 = base + 0xC60;
+        float *rotation = base->scene.poses[0].rotation.f;
         v1[2] = 0.0f;
         p_v1 = v1;
         v1[3] = 0.0f;
-        copy_vec(p_c60, p_v1);
+        copy_vec(rotation, p_v1);
     }
-    p_c70 = base + 0xC70;
-    copy_vec(p_c70, v0);
+    position = base->scene.poses[0].position.f;
+    copy_vec(position, v0);
 
-    p_be0 = base + 0xBE0;
-    g_fn_7810(-1, p_be0);
-    g_fn_7d90(-1, p_be0, p_v1);
+    matrix = base->scene.transforms[0].r;
+    g_fn_7810(-1, matrix);
+    g_fn_7d90(-1, matrix, p_v1);
 
-    copy_vec(base + 0xC10, p_c70);
-    *(float *)(base + 0x1B08) = v1[1];
+    copy_vec(base->scene.transforms[0].r[3].f, position);
+    base->scene.heading = v1[1];
 
     g_fn_73a8(0);
 
-    *(s32 *)(base + 0x1B28) = 0;
-    *(s32 *)(base + 0x1B24) = 0;
+    base->finished = 0;
+    base->cleanedUp = 0;
     {
         s32 one = 1;
         g_flag_daf4 = one;
-        *(float *)(base + 0x1B04) = 0.0f;
-        *(float *)(base + 0x1B00) = 0.0f;
+        base->scene.reflectionTask = 0;
+        base->scene.poseTask = 0;
         g_flag_db14 = one;
     }
 }

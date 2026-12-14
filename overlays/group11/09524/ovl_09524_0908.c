@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -45,18 +46,18 @@ extern void *g_7884;
 extern P8PppMgr g_7840;
 extern u8 g_res_data[];
 extern u8 g_hdr_40[];
-extern u8 g_7570[];
-extern u8 g_3b0[];
+extern P9Vm g_7570;
+extern P9Word g_3b0[];
 extern Light9524 g_75d0;
 extern SubObj9524 g_objs[];
 
 extern void ovl_0d20(int);
 extern void ovl_38b8(void *, void *, void *, int);
-extern void ovl_6870(void *, void *);
+extern void ovl_6870(P9Vm *, P9Word *);
 extern void ovl_6990(void *);
 extern P8Task *ovl_3630(P8TaskFn);
 extern void ovl_37f8(P8Task *);
-extern int ovl_6890(void *);
+extern int ovl_6890(P9Vm *);
 extern int ovl_3a70(void *, void *);
 extern void ovl_6b38(void *);
 extern void ovl_08e8(P8Task *);
@@ -81,7 +82,7 @@ int ovl_09524_0908(void)
     mgr = &g_7840;
     mgr->cfg = P8ParticleConfig(g_res_data, 0);
     ovl_38b8(mgr, g_hdr_40, g_7880, 0x40000);
-    ovl_6870(g_7570, g_3b0);
+    ovl_6870(&g_7570, g_3b0);
     ovl_6990(&g_75d0);
     ovl_37f8(ovl_3630(ovl_09524_09d8));
     return 0;
@@ -89,7 +90,7 @@ int ovl_09524_0908(void)
 
 void ovl_09524_09d8(P8Task *task)
 {
-    int a = ovl_6890(g_7570);
+    int a = ovl_6890(&g_7570);
     int b = ovl_3a70(&g_7840, g_7884);
 
     if (b == 1 && a == 1) {

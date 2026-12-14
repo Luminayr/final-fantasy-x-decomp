@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 /* 09411 main init (276 B, 09411 @ 0x01B00B00). */
 
@@ -15,14 +16,14 @@ extern u8 *g_ptr_7f4c;
 extern P8PppMgr g_mgr_7f50;
 extern u8 g_buf_d740[];
 extern u8 g_data_0040[];
-extern u8 g_data_7ef0[];
-extern u8 g_data_0590[];
+extern P9Vm g_data_7ef0;
+extern P9Word g_data_0590[];
 extern void g_fn_0c18(P8Task *);
 extern void g_fn_0c48(P8Task *);
 
 extern void func_01B01298(int);
 extern void func_01B03E30(void *, void *, void *, int);
-extern void func_01B07498(void *, void *);
+extern void func_01B07498(P9Vm *, P9Word *);
 extern P8Task *func_01B03BA8(P8TaskFn);
 extern void func_01B03D70(P8Task *);
 extern void func_01B075B8(void *, int);
@@ -43,7 +44,7 @@ int ovl_09411_0b00(void)
         mgr->cfg = P8ParticleConfig(g_buf_d740, 0);
         func_01B03E30(mgr, g_data_0040, g_ptr_7f90, 0x40000);
     }
-    func_01B07498(g_data_7ef0, g_data_0590);
+    func_01B07498(&g_data_7ef0, g_data_0590);
     t = func_01B03BA8(g_fn_0c18);
     t->group = 1;
     func_01B03D70(t);

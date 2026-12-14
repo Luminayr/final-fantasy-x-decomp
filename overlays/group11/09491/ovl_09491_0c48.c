@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -12,12 +13,12 @@ extern int g_flag0;
 extern P8PppMgr g_mgr;
 extern u8 g_res_data[];
 extern u8 g_hdr_40[];
-extern u8 g_seq[];
-extern u8 g_seq_tbl[];
+extern P9Vm g_seq;
+extern P9Word g_seq_tbl[];
 
 extern void ovl_init_mgr(void *, void *, void *, int);
 extern void ovl_setup(void);
-extern void ovl_init_seq(void *, void *);
+extern void ovl_init_seq(P9Vm *, P9Word *);
 extern void ovl_set_mode(int);
 extern OvlTask *ovl_alloc_task(void (*)(void));
 extern void ovl_add_task(OvlTask *);
@@ -36,7 +37,7 @@ int ovl_09491_0c48(void)
     mgr->cfg = P8ParticleConfig(g_res_data, 0);
     ovl_init_mgr(mgr, g_hdr_40, heap, 0x40000);
     ovl_setup();
-    ovl_init_seq(g_seq, g_seq_tbl);
+    ovl_init_seq(&g_seq, g_seq_tbl);
     ovl_set_mode(1);
 
     t = ovl_alloc_task(ovl_task1);

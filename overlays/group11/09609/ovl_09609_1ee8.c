@@ -1,10 +1,6 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "ffx/op_timed.h"
-
-typedef struct {
-    u8 pad0[0x56];
-    u8 unk56;
-} Arg1F58;
 
 extern s32 D_01B0E194;
 extern s32 D_01B0E198;
@@ -35,7 +31,7 @@ void func_01B01EE8(void) {
     Sg_SetFocus(1, 0);
 }
 
-void func_01B01F58(Arg1F58 *arg0) {
+void func_01B01F58(P9Vm *arg0) {
     func_01B073A8(-1);
     switch (D_01B0E1A0) {
     case 0:
@@ -65,7 +61,7 @@ void func_01B01F58(Arg1F58 *arg0) {
         D_01B0E19C++;
         if (D_01B0E19C >= 10) {
             D_01B0E1A0 = 4;
-            arg0->unk56 = 1;
+            arg0->state = P9_RUNNING;
         }
         break;
     case 4:

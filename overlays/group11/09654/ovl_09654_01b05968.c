@@ -1,43 +1,10 @@
-#include "common.h"
+#include "paired_scene.h"
 
-typedef struct {
-    u8 pad00[0x40];  /* 0x00 */
-    u8 m40[0x40];    /* 0x40 */
-    int w80;         /* 0x80 */
-    int w84;         /* 0x84 */
-    int w88;         /* 0x88 */
-    float f8C;       /* 0x8C */
-    int w90;         /* 0x90 */
-    float f94;       /* 0x94 */
-    float f98;       /* 0x98 */
-    float f9C;       /* 0x9C */
-    int wA0;         /* 0xA0 */
-    int wA4;         /* 0xA4 */
-    void *pA8;       /* 0xA8 */
-    int wAC;         /* 0xAC */
-    float fB0;       /* 0xB0 */
-    int wB4;         /* 0xB4 */
-    int wB8;         /* 0xB8 */
-    int wBC;         /* 0xBC */
-    int wC0;         /* 0xC0 */
-    int wC4;         /* 0xC4 */
-    u8 padC8[8];
-} Item8138;          /* 0xD0 */
-
-typedef struct {
-    u8 pad00[0xCD0];
-    Item8138 items[1]; /* 0xCD0 */
-    u8 padDA0[0xD64];
-    void *p1B04;     /* 0x1B04 */
-    u8 pad1B08[0x1C];
-    int w1B24;       /* 0x1B24 */
-} State8138;
-
-extern State8138 *g_state_2f0;
+extern Scene9478 *g_state_2f0;
 extern void *g_sym_2f4;
 extern void *g_sym_2f8;
 extern int g_cnt_ee8[2];
-extern u8 g_sym_7cd8[];
+extern void g_sym_7cd8(P8Task *);
 
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
@@ -57,8 +24,8 @@ extern void g_fn_92c0(int, void *);
 extern void g_fn_9ad8(int, int);
 extern void g_fn_9948(int);
 extern void g_fn_9a38(int, int);
-extern void *g_fn_b330(void *);
-extern void g_fn_b4f8(void *);
+extern P8Task *g_fn_b330(P8TaskFn);
+extern void g_fn_b4f8(P8Task *);
 
 void func_01B05968(void)
 {
@@ -70,23 +37,23 @@ void func_01B05968(void)
     float v120[4];
     float v130[4];
     void *p140;
-    State8138 *st;
-    Item8138 *it;
+    Scene9478 *st;
+    ReflectionItem *it;
     void *s6;
     int i;
 
     p140 = g_sym_2f4;
     st = g_state_2f0;
     s6 = g_sym_2f8;
-    it = st->items;
+    it = st->scene.effects.items;
     func_002DD128(m10);
     g_fn_8d70(-1, v110, 0);
 
     for (i = 1; i < g_cnt_ee8[1]; i++, it++) {
         int mode;
         g_fn_9798(i, 0);
-        mode = st->w1B24;
-        it->wC4 = mode;
+        mode = st->mode;
+        it->mode = mode;
         if (mode == 1) {
             float *p_m50 = m50;
             float *p_m90;
@@ -107,35 +74,35 @@ void func_01B05968(void)
             func_002DD318(p_m90, m10, ang);
             func_002DCE38(p_m50, p_m90, p_m50);
             it->pA8 = p140;
-            s6 = g_fn_13e8(g_fn_8bb8(i), p_m50, mD0, s6, &p140, &it->wA0, &it->wA4, &it->wAC, &it->fB0);
+            s6 = g_fn_13e8(g_fn_8bb8(i), p_m50, mD0, s6, &p140, &it->pA0, &it->pA4, &it->planeY, &it->height);
             g_fn_92c0(i, it);
-            g_fn_92c0(i, it->m40);
+            g_fn_92c0(i, it->m1);
             v120[0] = 0.0f;
-            v120[1] = it->fB0;
+            v120[1] = it->height;
             v120[2] = 0.0f;
             v120[3] = 1.0f;
             func_002DCE08(v120, it, v120);
-            it->fB0 = v120[1];
-            it->w80 = 0;
-            it->w84 = 0;
-            it->w88 = 0;
-            it->w90 = 0;
-            it->f94 = func_002B3DB0(0.08f);
-            it->f98 = func_002B3DB0(0.1f);
+            it->height = v120[1];
+            it->rot[0] = 0;
+            it->rot[1] = 0;
+            it->rot[2] = 0;
+            it->drot[0] = 0;
+            it->drot[1] = func_002B3DB0(0.08f);
+            it->drot[2] = func_002B3DB0(0.1f);
             r = func_002B3DF8(1.0f) + 2.0f;
-            it->wBC = 0x14;
-            it->wC0 = 0x1E;
-            it->wB4 = 0x80;
-            it->f9C = r;
-            it->f8C = r * 0.02f;
+            it->fadeDelay = 0x14;
+            it->fadeFrames = 0x1E;
+            it->alpha = 0x80;
+            it->speed = r;
+            it->deceleration = r * 0.02f;
             g_fn_9ad8(i, 0);
             g_fn_9948(i);
         } else {
             g_fn_9a38(i, 1);
         }
-        it->wB8 = 0x37;
+        it->delay = 0x37;
     }
 
-    st->p1B04 = g_fn_b330(g_sym_7cd8);
-    g_fn_b4f8(st->p1B04);
+    st->scene.reflectionTask = g_fn_b330(g_sym_7cd8);
+    g_fn_b4f8(st->scene.reflectionTask);
 }

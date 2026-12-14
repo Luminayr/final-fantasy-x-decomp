@@ -5,7 +5,7 @@
 #include "p9_camera_shake.inc.c"
 
 P9Word *ovl_09478_01b0e6a0(P9Vm *a0, P9Word *a1) {
-    a0->state = 2;
+    a0->state = P9_WAIT_FRAMES;
     a0->wait = a1->cmd.arg;
     return a1 + 1;
 }

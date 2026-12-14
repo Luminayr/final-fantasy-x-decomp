@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -13,19 +14,19 @@ typedef struct {
 } Task12C8;
 
 extern u8 D_01B08468[];
-extern u8 D_01B08408[];
+extern P9Vm D_01B08408;
 extern u8 D_01B085F8[];
 extern void *D_01B089D4;
 extern u8 D_01B00DB8[];
 
 extern s32 func_01B03678(void *);
-extern s32 func_01B07AA8(void *);
+extern s32 func_01B07AA8(P9Vm *);
 extern s32 func_01B045D8(void *, void *);
 
 void ovl_09314_12c8(Task12C8 *s2)
 {
     s32 s0 = func_01B03678(D_01B08468);
-    s32 s1 = func_01B07AA8(D_01B08408);
+    s32 s1 = func_01B07AA8(&D_01B08408);
 
     if (func_01B045D8(D_01B085F8, D_01B089D4) == 1 && s0 == 1 && s1 == 1) {
         Sub08 *p08 = s2->p08;

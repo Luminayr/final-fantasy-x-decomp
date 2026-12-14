@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -55,12 +56,12 @@ extern void *g_7cf4;
 extern P8PppMgr g_7590;
 extern Sub7440 g_7440;
 extern Sub7500 g_7500;
-extern u8 g_7530[];
+extern P9Vm g_7530;
 extern SubObj9297 g_objs[6];
 extern u8 g_res_data[];
 extern u8 g_hdr_40[];
 extern u8 g_5e0[];
-extern u8 g_568[];
+extern P9Word g_568[];
 extern u8 g_630[];
 extern u8 g_648[];
 
@@ -71,10 +72,10 @@ extern void ovl_20c0(int);
 extern void ovl_51f0(int);
 extern void ovl_54d8(int);
 extern Cam9297 *ovl_5520(int);
-extern void ovl_6d48(void *, void *);
+extern void ovl_6d48(P9Vm *, P9Word *);
 extern P8Task *ovl_3b08(P8TaskFn);
 extern void ovl_3cd0(P8Task *);
-extern int ovl_6d68(void *);
+extern int ovl_6d68(P9Vm *);
 extern int ovl_3f48(void *, void *);
 extern void ovl_3288(void *, int);
 extern void ovl_22b0(int, int);
@@ -122,14 +123,14 @@ int ovl_09297_0b68(void)
     cam->f64 = -5.0f;
     cam->f68 = 64.0f;
 
-    ovl_6d48(g_7530, g_568);
+    ovl_6d48(&g_7530, g_568);
     ovl_3cd0(ovl_3b08(ovl_09297_0cf8));
     return 0;
 }
 
 void ovl_09297_0cf8(P8Task *task)
 {
-    int a = ovl_6d68(g_7530);
+    int a = ovl_6d68(&g_7530);
     int b = ovl_3f48(&g_7590, g_7cf4);
 
     if (b == 1 && a == 1) {

@@ -4,7 +4,7 @@ void func_01B06F48(int a, u32 b, u32 c);
 
 P9Word *func_01B0A930(P9Vm *vm, P9Word *pc)
 {
-    vm->state = 2;
+    vm->state = P9_WAIT_FRAMES;
     vm->wait = pc->cmd.arg;
     return pc + 1;
 }
@@ -62,14 +62,14 @@ P9Word *func_01B0AA58(P9Vm *vm, P9Word *pc)
 
 P9Word *func_01B0AA88(P9Vm *vm, P9Word *pc)
 {
-    vm->state = 3;
-    vm->w24 = pc[1].value;
+    vm->state = P9_WAIT_CALLBACK;
+    vm->onWait = pc[1].vmCallback;
     return pc + 2;
 }
 
 P9Word *func_01B0AAA0(P9Vm *vm, P9Word *pc)
 {
-    vm->w28 = pc[1].value;
+    vm->onTick = pc[1].vmCallback;
     return pc + 2;
 }
 
@@ -88,7 +88,7 @@ P9Word *func_01B0AAD0(P9Vm *vm, P9Word *pc)
 
 P9Word *func_01B0AAF0(P9Vm *vm, P9Word *pc)
 {
-    vm->state = 0;
+    vm->state = P9_STOPPED;
     return pc;
 }
 

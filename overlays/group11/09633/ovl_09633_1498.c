@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p9_camera.h"
 #include "color_track.h"
 #include "p8_types.h"
@@ -69,16 +70,16 @@ typedef struct {
 extern u8 D_01BEB920[];
 extern u8 D_01C501C0[];
 extern u8 D_01B00040[];
-extern u8 D_01B007D0[];
-extern u8 D_01B00C20[];
+extern P9Word D_01B007D0[];
+extern P9Word D_01B00C20[];
 extern ObjF98 D_01B00F98;
 extern u8 *D_01B011A4;
 extern s32 D_01B0A0E0;
 extern MgrA0E8 D_01B0A0E8;
 extern s32 D_01B0A128;
 extern u8 *D_01B0A12C;
-extern u8 D_01B0A130[];
-extern u8 D_01B0A190[];
+extern P9Vm D_01B0A130;
+extern P9Vm D_01B0A190;
 extern u8 D_01B0A1F0[];
 extern s32 D_01B0A204;
 extern u8 D_01B0A210[];
@@ -96,13 +97,13 @@ extern s32 func_01B03098(s32);
 extern s32 func_001B4E58(s32);
 extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B05B30(void *, void *, void *, s32);
-extern void func_01B09198(void *, void *);
+extern void func_01B09198(P9Vm *, P9Word *);
 extern void func_01B05118(s32);
 extern P8Task *func_01B058A8(P8TaskFn);
 extern void func_01B05A70(P8Task *);
 extern void func_01B096A8(void *, s32);
 extern void func_01B06F90(void);
-extern s32 func_01B091B8(void *);
+extern s32 func_01B091B8(P9Vm *);
 extern void func_01B04D88(void *);
 extern void func_01B077B8(void);
 extern void func_01B05928(void *);
@@ -168,8 +169,8 @@ s32 ovl_09633_1498(void)
     func_01B05B30(mgr, D_01B00040, p, 0x40000);
     ovl_09633_17c8();
     ovl_09633_1980();
-    func_01B09198(D_01B0A130, D_01B007D0);
-    func_01B09198(D_01B0A190, D_01B00C20);
+    func_01B09198(&D_01B0A130, D_01B007D0);
+    func_01B09198(&D_01B0A190, D_01B00C20);
     func_01B05118(1);
 
     t = func_01B058A8(ovl_09633_1638);
@@ -191,8 +192,8 @@ void ovl_09633_1638(P8Task *a0)
 
     func_01B06F90();
     D_01B011A4 = D_01B0A274;
-    r = func_01B091B8(D_01B0A130);
-    func_01B091B8(D_01B0A190);
+    r = func_01B091B8(&D_01B0A130);
+    func_01B091B8(&D_01B0A190);
     if (r == 0) {
         copy_vec(w->v17F0, w->v1950);
         copy_vec(w->v1830, w->v1970);

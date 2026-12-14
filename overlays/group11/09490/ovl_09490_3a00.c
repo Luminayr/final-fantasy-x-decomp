@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "trail_scene.h"
 #include "ffx/oef2.h"
 
@@ -5,11 +6,11 @@ extern u8 D_01BF1130[];
 extern u8 D_01C334C0[];
 extern u8 D_01B00040[];
 extern Oef2Hdr D_01B10AB0;
-extern s32 *D_01B00C78[];
+extern P9Word **D_01B00C78[];
 extern void *D_01B00F34;
 extern s32 D_01B0B310;
 extern u8 *D_01B0B314;
-extern u8 D_01B0B318[];
+extern P9Vm D_01B0B318;
 extern u8 D_01B0B378[];
 extern u8 *D_01B0B3A0;
 
@@ -23,8 +24,8 @@ extern void func_01B06860(s32);
 extern void func_01B07288(P8PppMgr *, void *, void *, s32);
 extern s32 func_01B07440(P8PppMgr *, u8 *);
 extern void func_01B08720(void);
-extern void func_01B0A9A0(void *, s32);
-extern s32 func_01B0A9C0(void *);
+extern void func_01B0A9A0(P9Vm *, P9Word *);
+extern s32 func_01B0A9C0(P9Vm *);
 
 void func_01B03B50(P8Task *task);
 void func_01B03C58(P8Task *task);
@@ -72,12 +73,12 @@ void func_01B03B50(P8Task *task) {
 
     switch (work->sequenceState) {
     case 0:
-        func_01B0A9A0(D_01B0B318, *D_01B00C78[work->sequenceIndex]);
+        func_01B0A9A0(&D_01B0B318, *D_01B00C78[work->sequenceIndex]);
         work->sequenceState = 1;
         work->sequenceIndex++;
         /* fallthrough */
     case 1:
-        if (func_01B0A9C0(D_01B0B318) == 1) {
+        if (func_01B0A9C0(&D_01B0B318) == 1) {
             if (work->sequenceIndex > 0) {
                 work->sequenceDone = 1;
                 func_01B03DD8();

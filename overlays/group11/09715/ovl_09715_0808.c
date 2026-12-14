@@ -1,11 +1,12 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 /* 09715/09757 init, script task, and flag setter (276 B span / 272 B code, 3 funcs). */
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern u8 g_ovl_dat_0310[];
-extern u8 g_ovl_script[];
+extern P9Word g_ovl_dat_0310[];
+extern P9Vm g_ovl_script;
 extern int g_ovl_arg0;
 extern int g_ovl_w6a14;
 extern int g_ovl_w6a18;
@@ -14,10 +15,10 @@ extern void *g_ovl_ptr_6b94;
 extern P8PppMgr g_ovl_mgr;
 
 extern void fn_ovl_38d0(void *, void *, void *, int);
-extern void fn_ovl_6888(void *, void *);
+extern void fn_ovl_6888(P9Vm *, P9Word *);
 extern P8Task *fn_ovl_3648(P8TaskFn);
 extern void fn_ovl_3810(P8Task *);
-extern int fn_ovl_68a8(void *);
+extern int fn_ovl_68a8(P9Vm *);
 extern void func_001CDDD8(int);
 
 void ovl_09715_08d0(P8Task *);
@@ -34,7 +35,7 @@ int ovl_09715_0808(void)
     fn_ovl_38d0(mgr, g_ovl_dat_0040, g_ovl_ptr_6b90, 0x40000);
     g_ovl_w6a14 = -1;
     g_ovl_w6a18 = 0;
-    fn_ovl_6888(g_ovl_script, g_ovl_dat_0310);
+    fn_ovl_6888(&g_ovl_script, g_ovl_dat_0310);
     task = fn_ovl_3648(ovl_09715_08d0);
     task->group = 2;
     fn_ovl_3810(task);
@@ -43,7 +44,7 @@ int ovl_09715_0808(void)
 
 void ovl_09715_08d0(P8Task *task)
 {
-    if (fn_ovl_68a8(g_ovl_script) == 1) {
+    if (fn_ovl_68a8(&g_ovl_script) == 1) {
         func_001CDDD8(g_ovl_arg0);
     }
 }

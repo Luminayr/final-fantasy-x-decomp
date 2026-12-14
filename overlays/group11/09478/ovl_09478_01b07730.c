@@ -1,8 +1,6 @@
-#include "p8_types.h"
-#include "screen_projection.h"
-#include "common.h"
+#include "paired_scene.h"
 
-extern u8 *g_state_ptr;
+extern Scene9478 *g_state_ptr;
 extern u8 g_sym_1a8[];
 extern void g_sym_7680(P8PObj *);
 
@@ -12,8 +10,8 @@ extern void g_fn_fd00(void *, s32);
 
 void ovl_09478_01b07730(void)
 {
-    u8 *base = g_state_ptr;
-    P8PObj *p1 = (P8PObj *)(base + 0x850);
+    Scene9478 *base = g_state_ptr;
+    P8PObj *p1 = &base->scene.particles.objects[7];
     ScreenProjection *p2;
     float s = g_fn_67d0() * 0.0018f;
 
@@ -21,7 +19,7 @@ void ovl_09478_01b07730(void)
     p1->on_tick = g_sym_7680;
     p1->mode = 2;
 
-    p2 = (ScreenProjection *)(base + 0x19C0);
+    p2 = &base->scene.effects.screen.projections[1];
     p2->rgba[0] = 0x80;
     p2->rgba[1] = 0x80;
     p2->rgba[2] = 0x80;

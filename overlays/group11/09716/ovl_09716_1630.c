@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -15,12 +16,12 @@ typedef struct {
 extern int D_01B07E00;
 extern u8 D_01B07E08[];
 extern int D_01B07E4C;
-extern u8 D_01B07E50[];
+extern P9Vm D_01B07E50;
 extern u8 D_01B07EB0[];
 extern int D_01B07EC4;
 extern Obj9716 *D_01B07ED0;
 
-extern int func_01B07AB0(void *);
+extern int func_01B07AB0(P9Vm *);
 extern int func_01B03D30(void *);
 extern void func_01B048D0(void *);
 extern int func_01B04C90(void *, int);
@@ -32,7 +33,7 @@ extern void func_01B02290(int, void *, int);
 void func_01B01630(void *a0)
 {
     Obj9716 *s1 = D_01B07ED0;
-    int s0 = func_01B07AB0(D_01B07E50);
+    int s0 = func_01B07AB0(&D_01B07E50);
     func_01B03D30(D_01B07EB0);
     if (s0 == 1) {
         s1->w5D0 = 1;

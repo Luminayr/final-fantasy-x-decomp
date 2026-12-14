@@ -1,4 +1,4 @@
-#include "color_track.h"
+#include "paired_scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
@@ -11,39 +11,6 @@ typedef struct Emitter6B70 {
     s32 timer;                /* 0x2C */
 } Emitter6B70;
 
-typedef struct Sub5F0 {
-    u8 pad00[0xC4];
-    float fC4;                /* 0xC4 */
-    u8 padC8[0x08];
-    float vD0[4];             /* 0xD0 */
-} Sub5F0;
-
-typedef struct Global6B70 {
-    u8 pad00[0x5F0];
-    Sub5F0 sub5F0;            /* 0x05F0 */
-    u8 pad6D0[0x3E0];
-    Sub5F0 subAB0;            /* 0x0AB0 */
-    u8 padB90[0x90];
-    float mC20[4][4];         /* 0x0C20 */
-    float vC60[4];            /* 0x0C60 */
-    u8 padC70[0x10];
-    float vC80[4];            /* 0x0C80 */
-    float vC90[4];            /* 0x0C90 */
-    float vCA0[4];            /* 0x0CA0 */
-    u8 padCB0[0x7E0];
-    ColorTrack sub1490;          /* 0x1490 */
-    u8 pad1530[0x2C0];
-    u8 sub17F0[0x310];        /* 0x17F0 */
-    void *p1B00;              /* 0x1B00 */
-    u8 pad1B04[0x04];
-    float f1B08;              /* 0x1B08 */
-    float f1B0C;              /* 0x1B0C */
-    float f1B10;              /* 0x1B10 */
-    float f1B14;              /* 0x1B14 */
-    s32 w1B18;                /* 0x1B18 */
-    s32 w1B1C;                /* 0x1B1C */
-} Global6B70;
-
 typedef struct Res300 {
     u8 pad00[0x10];
     u8 sub10[0x10];
@@ -51,7 +18,7 @@ typedef struct Res300 {
     u8 sub30[0x10];
 } Res300;
 
-extern Global6B70 *D_01B102F0;
+extern Scene9478 *D_01B102F0;
 extern Res300 *D_01B10300;
 extern u8 D_01B101A8[];
 extern u8 D_01B167A0[];
@@ -140,21 +107,21 @@ void ovl_09478_01b06b70(Emitter6B70 *em)
 
 void ovl_09478_01b06d48(void)
 {
-    Global6B70 *g = D_01B102F0;
-    Sub5F0 *s2 = &g->sub5F0;
+    Scene9478 *g = D_01B102F0;
+    ParticlePoseView *s2 = &g->scene.particles.poses[5];
     ColorTrack *v0;
 
     func_01B0B690(D_01B101A8, s2, 5, 0, 0, 0, 0.006f);
-    s2->fC4 = g->f1B08;
-    func_01B09210(-1, 76, 0, s2->vD0);
+    s2->rotation[1] = g->scene.heading;
+    func_01B09210(-1, 76, 0, s2->translation);
 
-    s2 = &g->subAB0;
+    s2 = &g->scene.particles.poses[9];
     func_01B0B690(D_01B101A8, s2, 9, 60, 0, 0, 0.03f);
-    COPY_VEC(s2->vD0, g->vCA0);
-    s2->vD0[1] -= 0.5f;
-    s2->fC4 = g->f1B08;
+    COPY_VEC(s2->translation, g->scene.origin.f);
+    s2->translation[1] -= 0.5f;
+    s2->rotation[1] = g->scene.heading;
 
-    v0 = &g->sub1490;
+    v0 = &g->scene.effects.screen.color;
     v0->start[3] = 128;
     v0->start[2] = 128;
     v0->start[1] = 128;
@@ -167,7 +134,7 @@ void ovl_09478_01b06d48(void)
     v0->blend = 72;
     v0->fix = 0;
     func_01B0F2A0(v0, 20);
-    func_01B0F458(g->sub17F0, 30, 0, 0.7f, 0.5f);
+    func_01B0F458(g->scene.effects.screen.sub17F0, 30, 0, 0.7f, 0.5f);
 }
 
 void ovl_09478_01b06e90(void)
@@ -179,7 +146,7 @@ void ovl_09478_01b06e90(void)
     float m100[4][4];         /* sp+0x100 */
     u8 st140[0x40];           /* sp+0x140 */
     float v180[4];            /* sp+0x180 */
-    Global6B70 *g = D_01B102F0;
+    Scene9478 *g = D_01B102F0;
     void *s8 = func_01B08BB8(0);
     Res300 *res;
     u64 *tex;
@@ -191,21 +158,21 @@ void ovl_09478_01b06e90(void)
     func_002DA610(0, 0);
     func_01B04F78();
 
-    g->f1B0C -= 0.08f;
-    g->f1B10 -= 0.004f;
-    if (g->w1B18 > 0) {
-        g->w1B18--;
-    } else if (g->w1B1C > 0) {
-        g->w1B1C--;
-        wrap_angle(&g->f1B14, 0.031415928f);
+    g->scene.offsetY -= 0.08f;
+    g->scene.offsetZ -= 0.004f;
+    if (g->scene.spinDelay > 0) {
+        g->scene.spinDelay--;
+    } else if (g->scene.spinFrames > 0) {
+        g->scene.spinFrames--;
+        wrap_angle(&g->scene.angle, 0.031415928f);
     }
 
     v180[0] = 0.0f;
-    v180[1] = -g->f1B0C;
-    v180[2] = -g->f1B10;
+    v180[1] = -g->scene.offsetY;
+    v180[2] = -g->scene.offsetZ;
     v180[3] = 1.0f;
     func_002DD128(m00);
-    func_01B0C5E8(m00, g->vC80);
+    func_01B0C5E8(m00, g->scene.poses[1].rotation.f);
     func_002DCE08(v180, m00, v180);
     {
         float half = 0.5f;
@@ -216,19 +183,19 @@ void ovl_09478_01b06e90(void)
         VU0_OP("vmulx.xyzw $vf1xyzw, $vf1xyzw, $vf2x");
         VU0_SQC2(1, 0, v180);
     }
-    VU0_LQC2(1, 0, g->mC20[3]);
+    VU0_LQC2(1, 0, g->scene.transforms[1].m[3]);
     VU0_LQC2(2, 0, v180);
     VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, g->mC20[3]);
+    VU0_SQC2(1, 0, g->scene.transforms[1].m[3]);
 
     v180[0] = 0.0f;
-    v180[1] = g->f1B0C;
-    v180[2] = g->f1B10;
+    v180[1] = g->scene.offsetY;
+    v180[2] = g->scene.offsetZ;
     v180[3] = 1.0f;
     func_002DD128(m00);
-    func_01B0C5E8(m00, g->vC80);
+    func_01B0C5E8(m00, g->scene.poses[1].rotation.f);
     func_002DCE08(v180, m00, v180);
-    func_002DD0C0(m00, g->mC20);
+    func_002DD0C0(m00, g->scene.transforms[1].m);
     VU0_LQC2(1, 0, m00[3]);
     VU0_LQC2(2, 0, v180);
     VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
@@ -239,9 +206,9 @@ void ovl_09478_01b06e90(void)
     {
         void *sub10 = res->sub10;
         func_002DD128(m100);
-        func_01B0C5E8(m100, g->vC60);
+        func_01B0C5E8(m100, g->scene.poses[0].rotation.f);
 
-        func_01B05138(s8, sub10, g->mC20, m100, st140, 128);
+        func_01B05138(s8, sub10, g->scene.transforms[1].m, m100, st140, 128);
         func_01B05138(s8, res->sub20, m00, m100, st140, 128);
         func_01B05138(s8, res->sub30, m00, m100, st140, 128);
     }
@@ -252,13 +219,13 @@ void ovl_09478_01b06e90(void)
     func_002DD270(m40, m40, -1.5707964f);
     func_002DD318(m40, m40, 1.5707964f);
     m40[3][0] = 1400.0f;
-    m40[3][1] = -900.0f - g->f1B0C * 80.0f;
+    m40[3][1] = -900.0f - g->scene.offsetY * 80.0f;
     m40[3][2] = -420.0f;
 
     func_002DD128(m80);
-    func_01B0C5E8(m80, g->vC80);
+    func_01B0C5E8(m80, g->scene.poses[1].rotation.f);
     func_002DD128(mC0);
-    func_002DD318(mC0, mC0, g->f1B14);
+    func_002DD318(mC0, mC0, g->scene.angle);
 
     {
         Res300 *res2 = D_01B10300;

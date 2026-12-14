@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "screen_projection.h"
 #include "p9_camera.h"
 #include "color_track.h"
@@ -85,16 +86,16 @@ extern u8 D_01BC3630[];
 extern u8 D_01BDE680[];
 extern u8 D_01B00040[];
 extern float D_01B007C0[];
-extern u8 D_01B007D0[];
-extern u8 D_01B00AE8[];
+extern P9Word D_01B007D0[];
+extern P9Word D_01B00AE8[];
 extern ObjD78 D_01B00D78;
 extern u8 *D_01B00F84;
 extern s32 D_01B09710;
 extern P8PppMgr D_01B09718;
 extern s32 D_01B09758;
 extern u8 *D_01B0975C;
-extern u8 D_01B09760[];
-extern u8 D_01B097C0[];
+extern P9Vm D_01B09760;
+extern P9Vm D_01B097C0;
 extern u8 D_01B09820[];
 extern s32 D_01B09834;
 extern u8 D_01B09840[];
@@ -113,13 +114,13 @@ extern void func_002B4980(void *);
 extern s32 func_01B026C8(s32);
 extern s32 func_001B4E58(s32);
 extern void func_01B05160(void *, void *, void *, s32);
-extern void func_01B087C8(void *, void *);
+extern void func_01B087C8(P9Vm *, P9Word *);
 extern void func_01B04748(s32);
 extern P8Task *func_01B04ED8(P8TaskFn);
 extern void func_01B050A0(P8Task *);
 extern void func_01B08CD8(void *, s32);
 extern void func_01B065C0(void);
-extern s32 func_01B087E8(void *);
+extern s32 func_01B087E8(P9Vm *);
 extern void func_01B043B8(void *);
 extern void func_01B06DE8(void);
 extern void func_01B04F58(void *);
@@ -213,8 +214,8 @@ s32 ovl_09646_1328(void)
     func_01B05160(mgr, D_01B00040, p, 0x40000);
     ovl_09646_1668();
     ovl_09646_1868();
-    func_01B087C8(D_01B09760, D_01B007D0);
-    func_01B087C8(D_01B097C0, D_01B00AE8);
+    func_01B087C8(&D_01B09760, D_01B007D0);
+    func_01B087C8(&D_01B097C0, D_01B00AE8);
     func_01B04748(1);
 
     t = func_01B04ED8(ovl_09646_14c8);
@@ -236,8 +237,8 @@ void ovl_09646_14c8(P8Task *a0)
 
     func_01B065C0();
     D_01B00F84 = D_01B098A4;
-    r = func_01B087E8(D_01B09760);
-    func_01B087E8(D_01B097C0);
+    r = func_01B087E8(&D_01B09760);
+    func_01B087E8(&D_01B097C0);
     if (r == 0) {
         copy_vec(w->v17F0, w->v1990);
         copy_vec(w->v1830, w->v19B0);

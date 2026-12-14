@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -56,11 +57,6 @@ typedef struct {
     Obj5958 *unk14;
 } Task5958;
 
-typedef struct {
-    u8 pad0[0x56];
-    u8 unk56;
-} Arg5958;
-
 extern State5958 *D_01B0DF78;
 
 extern s32 func_001ACEA0(void);
@@ -75,7 +71,7 @@ extern void func_01B0ADC0(void *, void *, void *);
 extern void func_01B0AEC8(void *, void *, void *);
 extern float func_01B0AF68(void *, void *);
 
-void func_01B05958(Arg5958 *arg0) {
+void func_01B05958(P9Vm *arg0) {
     Vec4 v0;
     Vec4 v1;
     Vec4 v2;
@@ -83,6 +79,7 @@ void func_01B05958(Arg5958 *arg0) {
     Sub8550_5958 *sub;
     Obj5958 *obj;
     Vec4 *p270;
+    /* DEBT(REG): Retain the position pointer in s3 across transform calls. */
     register Vec4 *p260 __asm__("$19");
     Task5958 *task;
     s32 idx;
@@ -149,6 +146,6 @@ void func_01B05958(Arg5958 *arg0) {
         Work5958 *w = &s->unkF70;
         w->unk104 = func_01B05910;
         w->unk120 = 0x3C;
-        arg0->unk56 = 1;
+        arg0->state = P9_RUNNING;
     }
 }

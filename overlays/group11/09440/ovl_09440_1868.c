@@ -1,6 +1,7 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09440 (0x01B01868..0x01B0227C)
  * .text: 15 functions (2,580 bytes)
  */
+#include "p9_vm.h"
 #include "common.h"
 #include "paths.h"
 
@@ -10,14 +11,14 @@ extern u8 *D_01B0A23C;
 extern int D_01B0A1F0;
 extern int D_01B0A2B4;
 extern int D_01B0A2D8;
-extern u8 D_01B0A240[];
+extern P9Vm D_01B0A240;
 extern u8 D_01B0A2A0[];
 extern u8 D_01B10910[];
 extern u8 D_01B00658[];
 extern void D_01B06750(P8PObj *);
 
 void func_01B07538(void);
-int func_01B09760(void *a0);
+int func_01B09760(P9Vm *);
 int func_0011ABB8(void);
 int func_01B05330(void *a0);
 void func_01B05ED0(void *a0);
@@ -59,7 +60,7 @@ void func_01B01868(void *a0)
 
     func_01B07538();
     D_01B00974 = D_01B0A2C8;
-    r = func_01B09760(D_01B0A240);
+    r = func_01B09760(&D_01B0A240);
     if (func_0011ABB8() == 0) {
         int r2 = func_01B05330(D_01B0A2A0);
         if (r != 0 && r2 != 0) {

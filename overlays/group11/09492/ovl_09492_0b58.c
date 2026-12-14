@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p8_types.h"
 
 typedef struct {
@@ -11,13 +12,13 @@ typedef struct {
 } Work9492;
 
 extern u8 D_01B00040[];
-extern u8 D_01B00558[];
+extern P9Word D_01B00558[];
 extern void *D_01B00884;
 extern int D_01B08FC8;
 extern Ctx8FD0 D_01B08FD0;
 extern int D_01B09010;
 extern void *D_01B09014;
-extern u8 D_01B09018[];
+extern P9Vm D_01B09018;
 extern u8 D_01B09078[];
 extern Work9492 *D_01B09098;
 extern void *D_01B0909C;
@@ -36,8 +37,8 @@ extern void func_01B051B8(P8Task *);
 extern void func_01B05278(Ctx8FD0 *, void *, void *, int);
 extern int func_01B05430(Ctx8FD0 *, void *);
 extern void func_01B066D8(void);
-extern void func_01B088E0(void *, void *);
-extern int func_01B08900(void *);
+extern void func_01B088E0(P9Vm *, P9Word *);
+extern int func_01B08900(P9Vm *);
 extern void func_01B08A00(void *, int);
 extern int func_01B08B38(void);
 
@@ -57,7 +58,7 @@ int func_01B00B58(void)
     ctx->w2C = func_002B49A0(D_01B0EA20, 8, 0);
     func_01B05278(ctx, D_01B00040, base, 0x40000);
     func_01B00D88();
-    func_01B088E0(D_01B09018, D_01B00558);
+    func_01B088E0(&D_01B09018, D_01B00558);
     func_01B04860(1);
     t = func_01B04FF0(func_01B00C68);
     t->group = 1;
@@ -77,7 +78,7 @@ void func_01B00C68(P8Task *a0)
 
     func_01B066D8();
     D_01B00884 = D_01B0909C;
-    r0 = func_01B08900(D_01B09018);
+    r0 = func_01B08900(&D_01B09018);
     r1 = func_01B044D0(D_01B09078);
     if (r0 != 0 && r1 != 0) {
         w->wD38 = 1;

@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -16,14 +17,14 @@ typedef struct {
     s32 unkECB4;
 } Unk64F0Work;
 
-extern u8 D_01B00B10;
-extern void *D_01B00F58[];
+extern P9Word D_01B00B10;
+extern P9Word *D_01B00F58[];
 extern s32 D_01B0104C;
 extern void *D_01B01254;
 extern void *D_01B0DEA8;
 extern u8 D_01B0DEB0;
 extern void *D_01B0DEF4;
-extern u8 D_01B0DEF8;
+extern P9Vm D_01B0DEF8;
 extern u8 D_01B0DF58;
 extern Unk64F0Work *D_01B0DF78;
 extern void *D_01B0DF84;
@@ -39,8 +40,8 @@ extern void func_01B09C38(void *);
 extern s32 func_01B09FF8(void *, void *);
 extern void func_01B0AA00(void);
 extern void func_01B0B418(void);
-extern void func_01B0D620(void *, void *);
-extern s32 func_01B0D640(void *);
+extern void func_01B0D620(P9Vm *, P9Word *);
+extern s32 func_01B0D640(P9Vm *);
 
 void func_01B06720(void);
 

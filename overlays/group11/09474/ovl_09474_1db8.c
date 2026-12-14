@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -7,8 +8,8 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 extern u8 *D_01B010B4;
-extern u8 D_01B0A340[];
-extern u8 D_01B0A3A0[];
+extern P9Vm D_01B0A340;
+extern P9Vm D_01B0A3A0;
 extern u8 D_01B0A400[];
 extern u8 D_01B0A420[];
 extern u8 D_01B0A440[];
@@ -17,7 +18,7 @@ extern u8 *D_01B0A480;
 extern u8 *D_01B0A484;
 
 extern void func_01B07458(void);
-extern s32 func_01B09680(void *);
+extern s32 func_01B09680(P9Vm *);
 extern void func_01B05250(void *);
 extern void func_01B07C80(void);
 extern void func_01B02160(void);
@@ -29,8 +30,8 @@ void func_01B01DB8(void *a0) {
 
     func_01B07458();
     D_01B010B4 = D_01B0A484;
-    r = func_01B09680(D_01B0A340);
-    func_01B09680(D_01B0A3A0);
+    r = func_01B09680(&D_01B0A340);
+    func_01B09680(&D_01B0A3A0);
     if (r == 0) {
         copy_vec(s + 0xB00, s + 0xC60);
         copy_vec(s + 0xB40, s + 0xC80);

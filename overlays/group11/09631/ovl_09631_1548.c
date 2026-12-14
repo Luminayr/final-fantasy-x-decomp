@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p9_camera.h"
 #include "common.h"
 #include "vu0.h"
@@ -9,11 +10,11 @@ extern u8 D_01BEC010[];
 extern u8 D_01CD5A40[];
 extern u8 D_01B0F920[];
 extern u8 D_01B00040[];
-extern u8 D_01B00848[];
-extern u8 D_01B00C88[];
+extern P9Word D_01B00848[];
+extern P9Word D_01B00C88[];
 extern u8 D_01B0A0B8[];
-extern u8 D_01B0A100[];
-extern u8 D_01B0A160[];
+extern P9Vm D_01B0A100;
+extern P9Vm D_01B0A160;
 extern u8 D_01B0A1C0[];
 extern u32 D_01B0A0B0;
 extern u32 D_01B0A0F8;
@@ -30,7 +31,7 @@ void func_01B06190(void *a0, void *a1, void *a2, int a3);
 void func_01B017B8(void);
 void func_01B01A70(void);
 void func_01B018D0(void);
-void func_01B097F8(void *a0, void *a1);
+void func_01B097F8(P9Vm *, P9Word *);
 void func_01B05778(int a0);
 void func_00293F10(int a0);
 int func_001CF840(int a0);
@@ -39,7 +40,7 @@ void func_01B060D0(void *a0);
 void func_01B01698(void *a0);
 void func_01B01750(void);
 void func_01B075F0(void);
-int func_01B09818(void *a0);
+int func_01B09818(P9Vm *);
 void func_01B053E8(void *a0);
 void func_01B019D8(void *a0);
 void func_01B07E18(void);
@@ -84,8 +85,8 @@ int func_01B01548(void)
     func_01B017B8();
     func_01B01A70();
     func_01B018D0();
-    func_01B097F8(D_01B0A100, D_01B00848);
-    func_01B097F8(D_01B0A160, D_01B00C88);
+    func_01B097F8(&D_01B0A100, D_01B00848);
+    func_01B097F8(&D_01B0A160, D_01B00C88);
     func_01B05778(1);
     func_00293F10(0);
     func_001CF840(0);
@@ -105,8 +106,8 @@ void func_01B01698(void *a0)
 
     func_01B075F0();
     D_01B01244 = D_01B0A1E8;
-    s0 = func_01B09818(D_01B0A100);
-    func_01B09818(D_01B0A160);
+    s0 = func_01B09818(&D_01B0A100);
+    func_01B09818(&D_01B0A160);
     if (s0 == 0) {
         {
             u8 *dst = s1 + 0x9B0;

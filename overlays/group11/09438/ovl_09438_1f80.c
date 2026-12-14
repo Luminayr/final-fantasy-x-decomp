@@ -1,6 +1,7 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09438 (0x01B01F80..0x01B02384)
  * .text: 2 functions (1,028 bytes)
  */
+#include "p9_vm.h"
 #include "common.h"
 #include "scene.h"
 
@@ -112,7 +113,7 @@ void func_01B01F80(void)
     }
 }
 
-void func_01B02258(MovementCommand *command)
+void func_01B02258(P9Vm *command)
 {
     float pos[4];
     SceneWork *w = D_01B09058;
@@ -133,6 +134,6 @@ void func_01B02258(MovementCommand *command)
     }
     func_01B02878(-1, pos);
     if (w->moveFrames <= 0) {
-        command->done = 1;
+        command->state = P9_RUNNING;
     }
 }

@@ -1,15 +1,11 @@
+#include "p9_vm.h"
 #include "scene.h"
 
 extern u8 *func_001E4F58(s32, s32 *);
 extern s32 func_01B030D8(s32);
 extern s32 func_001E4E08(unsigned char);
 
-typedef struct {
-    u8 pad00[0x56];
-    u8 done;
-} WaitCommand;
-
-void func_01B02EC0(WaitCommand *command) {
+void func_01B02EC0(P9Vm *command) {
     s32 n;
     u8 *list;
     u8 self;
@@ -25,6 +21,6 @@ void func_01B02EC0(WaitCommand *command) {
         }
     }
     if (done == 1) {
-        command->done = 1;
+        command->state = P9_RUNNING;
     }
 }

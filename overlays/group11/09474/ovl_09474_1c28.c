@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -7,15 +8,15 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 extern u8 D_01B00040[];
-extern u8 D_01B00810[];
-extern u8 D_01B00B28[];
+extern P9Word D_01B00810[];
+extern P9Word D_01B00B28[];
 extern u8 D_01B00EA8[];
 extern u8 *D_01B010B4;
 extern u8 D_01B0A2F8[];
 extern s32 D_01B0A338;
 extern u8 *D_01B0A33C;
-extern u8 D_01B0A340[];
-extern u8 D_01B0A3A0[];
+extern P9Vm D_01B0A340;
+extern P9Vm D_01B0A3A0;
 extern u8 D_01B0A400[];
 extern u8 D_01B0A420[];
 extern u8 D_01B0A440[];
@@ -32,7 +33,7 @@ extern void func_01B05FF8(void *, void *, void *, s32);
 extern void func_01B01F28(void);
 extern void func_01B01F98(void);
 extern void func_01B020F0(void);
-extern void func_01B09660(void *, void *);
+extern void func_01B09660(P9Vm *, P9Word *);
 extern void func_01B055E0(s32);
 extern void func_01B0A210(void *, s32);
 extern u8 *func_01B05D70(void *);
@@ -71,8 +72,8 @@ s32 func_01B01C28(void) {
     func_01B01F98();
     func_01B020F0();
 
-    func_01B09660(D_01B0A340, D_01B00810);
-    func_01B09660(D_01B0A3A0, D_01B00B28);
+    func_01B09660(&D_01B0A340, D_01B00810);
+    func_01B09660(&D_01B0A3A0, D_01B00B28);
     func_01B055E0(1);
 
     D_01B0A48C = -1;

@@ -1,19 +1,20 @@
+#include "p9_vm.h"
 #include "p8_particle_setup.h"
 #include "triangle_scene.h"
 
 extern u8 D_01B00040[];
-extern u8 D_01B00508[];
+extern P9Word D_01B00508[];
 extern u8 D_01B09F20[];
 extern s32 D_01B09F60;
 extern u8 *D_01B09F64;
-extern u8 D_01B09F68[];
+extern P9Vm D_01B09F68;
 extern u8 *D_01B0A06C;
 extern u8 D_01B0FCB0[];
 extern u8 D_01B91140[];
 
 extern void func_01B061F0(void *, void *, void *, s32);
 extern void func_01B01700(void);
-extern void func_01B09858(void *, void *);
+extern void func_01B09858(P9Vm *, P9Word *);
 extern void func_01B057D8(s32);
 extern void func_01B09978(void *, s32);
 
@@ -35,7 +36,7 @@ s32 func_01B01490(void) {
     func_01B061F0(t, D_01B00040, base, 0x40000);
 
     func_01B01700();
-    func_01B09858(D_01B09F68, D_01B00508);
+    func_01B09858(&D_01B09F68, D_01B00508);
     func_01B057D8(1);
 
     p = func_01B05F68(func_01B015D0);

@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 static inline void copy_vec(void *src, void *dst)
@@ -19,8 +20,8 @@ extern void *D_01B00B74;
 extern int D_01B0A348;
 extern u8 D_01B0A350[];
 extern void *D_01B0A394;
-extern u8 D_01B0A398[];
-extern u8 D_01B0A3F8[];
+extern P9Vm D_01B0A398;
+extern P9Vm D_01B0A3F8;
 extern u8 D_01B0A458[];
 extern OvlState *D_01B0A478;
 extern void *D_01B0A480;
@@ -32,7 +33,7 @@ extern void func_01B05F20(void *);
 extern int func_01B062E0(void *, void *);
 extern void func_01B07588(void);
 extern void func_01B07DB0(void);
-extern int func_01B097B0(void *);
+extern int func_01B097B0(P9Vm *);
 
 void func_01B01B98(void *a0)
 {
@@ -41,12 +42,13 @@ void func_01B01B98(void *a0)
 
     func_01B07588();
     D_01B00B74 = D_01B0A480;
-    r = func_01B097B0(D_01B0A398);
-    func_01B097B0(D_01B0A3F8);
+    r = func_01B097B0(&D_01B0A398);
+    func_01B097B0(&D_01B0A3F8);
     if (r == 0) {
         {
             void *src = s->vec9D0;
             void *dst;
+            /* DEBT(ORDER): Materialize the source address before the vector load. */
             __asm__("" : "+r"(src));
             dst = s->vec9B0;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");

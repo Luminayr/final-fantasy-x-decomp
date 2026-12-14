@@ -1,17 +1,18 @@
+#include "p9_vm.h"
 #include "p8_types.h"
 /* Shared 09062-family task completion check (124 B). */
 
-extern unsigned char g_ovl_dat_a[];
+extern P9Vm g_ovl_dat_a;
 extern unsigned char g_ovl_dat_b[];
 extern int g_ovl_cnt;
 
-extern int fn_ovl_3520(void *);
+extern int fn_ovl_3520(P9Vm *);
 extern int fn_ovl_4480(void *, int);
 extern void fn_ovl_next(P8Task *);
 
 void ovl_09062_0e08(P8Task *t)
 {
-    int a = fn_ovl_3520(g_ovl_dat_a);
+    int a = fn_ovl_3520(&g_ovl_dat_a);
     int b = fn_ovl_4480(g_ovl_dat_b, g_ovl_cnt);
     if (b == 1 && a == 1) {
         t->arg.value = 3;

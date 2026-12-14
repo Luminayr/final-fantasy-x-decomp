@@ -1,11 +1,12 @@
+#include "p9_vm.h"
 #include "triangle_scene.h"
 
 extern void *D_01B00834;
 extern int D_01B09F18;
 extern u8 D_01B09F20[];
 extern void *D_01B09F64;
-extern u8 D_01B09F68[];
-extern u8 D_01B09FC8[];
+extern P9Vm D_01B09F68;
+extern P9Vm D_01B09FC8;
 extern u8 D_01B0A028[];
 extern u8 D_01B0A048[];
 extern void *D_01B0A06C;
@@ -15,7 +16,7 @@ extern void func_01B01768(void);
 extern int func_01B05448(void *);
 extern int func_01B063A8(void *, void *);
 extern void func_01B07650(void);
-extern int func_01B09878(void *);
+extern int func_01B09878(P9Vm *);
 
 void func_01B015D0(SceneTask *task)
 {
@@ -24,8 +25,8 @@ void func_01B015D0(SceneTask *task)
 
     func_01B07650();
     D_01B00834 = D_01B0A06C;
-    r0 = func_01B09878(D_01B09F68);
-    func_01B09878(D_01B09FC8);
+    r0 = func_01B09878(&D_01B09F68);
+    func_01B09878(&D_01B09FC8);
     r1 = func_01B05448(D_01B0A028);
     func_01B05448(D_01B0A048);
     if (r0 != 0 && r1 != 0) {

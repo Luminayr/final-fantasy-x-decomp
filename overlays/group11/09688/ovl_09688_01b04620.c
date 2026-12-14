@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
@@ -76,8 +77,6 @@ typedef struct S4620Task {
     void *p14;
     u8 pad18[0x14];
     s32 s2C;
-    u8 pad30[0x26];
-    u8 b56;
 } S4620Task;
 
 extern S4620Global *D_01B0DCA8;
@@ -140,12 +139,12 @@ void func_01B04620(void *a0)
     func_00110540(func_01B06578(), 0.0f, 1);
 }
 
-void func_01B047C0(S4620Task *a0)
+void func_01B047C0(P9Vm *a0)
 {
     S4620SubA *subA = &D_01B0DCA8->subA;
     if (subA->s2B6C == subA->s2B70) {
         subA->s2B74 = 1;
-        a0->b56 = 1;
+        a0->state = P9_RUNNING;
     }
 }
 
@@ -155,10 +154,12 @@ void func_01B047F0(void)
     S4620Item *it = &g->items[16];
     func_01B09C48(D_01B0DBE0, it, 16, 0, 0, 0, 0.1f);
     {
+        /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
         register void *dst __asm__("$4") = g->items[16].vD0;
         COPY_VEC(dst, g->v2E50);
     }
     {
+        /* DEBT(REG): Keep the high work offset in v1 for the address calculation. */
         register u32 off __asm__("$3") = 0x8000;
         u8 *hi;
         hi = (u8 *)g + off;

@@ -1,15 +1,16 @@
+#include "p9_vm.h"
 #include "model_particle_scene.h"
 #include "vu0.h"
 
 extern ParticleScene9607 *D_01B0A988;
 extern u8 *D_01B0A990;
 extern u8 *D_01B00D64;
-extern u8 D_01B0A8A8[];
-extern u8 D_01B0A908[];
+extern P9Vm D_01B0A8A8;
+extern P9Vm D_01B0A908;
 extern u8 D_01B0A968[];
 
 extern void func_01B07470(void);
-extern s32 func_01B09698(void *);
+extern s32 func_01B09698(P9Vm *);
 extern void func_01B05268(void *);
 extern void func_01B07C98(void);
 extern void func_01B01D88(void);
@@ -21,8 +22,8 @@ void func_01B011A0(P8Task *a0) {
 
     func_01B07470();
     D_01B00D64 = D_01B0A990;
-    s0 = func_01B09698(D_01B0A8A8);
-    func_01B09698(D_01B0A908);
+    s0 = func_01B09698(&D_01B0A8A8);
+    func_01B09698(&D_01B0A908);
     if (s0 == 0) {
         RestoreParticleSource(s1);
         func_01B05268(D_01B0A968);

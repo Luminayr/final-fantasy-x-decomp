@@ -1,9 +1,5 @@
+#include "p9_vm.h"
 #include "common.h"
-
-typedef struct {
-    u8 pad00[0x56];
-    u8 b56;
-} OvlArg;
 
 typedef struct {
     u8 pad00[0xD10];
@@ -26,7 +22,7 @@ extern void func_01B03EE8(int, void *, void *);
 extern float func_01B05B90(float, float, float, float, float, float);
 extern float func_01B06020(float, float);
 
-void ovl_09493_13a0(OvlArg *arg)
+void ovl_09493_13a0(P9Vm *arg)
 {
     OvlWork *s2 = D_01B08E28;
     float t;
@@ -53,13 +49,18 @@ void ovl_09493_13a0(OvlArg *arg)
         func_01B012E8();
     }
     if (s2->w5720 <= 0) {
+        /* DEBT(REG): Keep the vector source in s6 through the quadword copy. */
         register u_long128 *src __asm__("$22") = (u_long128 *)s2->fFA0;
+        /* DEBT(REG): Keep the vector destination in s5 through the quadword copy. */
         register u_long128 *dst __asm__("$21") = (u_long128 *)s2->fF60;
+        /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
         register u_long128 _t __asm__("$7");
+        /* DEBT(ORDER): Form both vector addresses before the quadword load. */
         __asm__("" : "+r"(src), "+r"(dst));
         _t = *src;
         *dst = _t;
+        /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         __asm__("" : : : "memory");
-        arg->b56 = 1;
+        arg->state = P9_RUNNING;
     }
 }

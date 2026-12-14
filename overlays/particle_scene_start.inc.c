@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "model_particle_scene.h"
 
 extern u8 D_01BABFD0[];
@@ -14,13 +15,13 @@ typedef struct {
 extern ParticleSceneArena D_01BC7140;
 extern u8 D_01B100E0[];
 extern u8 D_01B00040[];
-extern u8 D_01B00810[];
-extern u8 D_01B009B0[];
+extern P9Word D_01B00810[];
+extern P9Word D_01B009B0[];
 extern P8PppMgr D_01B0A860[];
 extern u32 D_01B0A8A0;
 extern void *D_01B0A8A4;
-extern u8 D_01B0A8A8[];
-extern u8 D_01B0A908[];
+extern P9Vm D_01B0A8A8;
+extern P9Vm D_01B0A908;
 extern ParticleScene9607 *D_01B0A988;
 extern struct YiMesh1854D8 *D_01B0A98C;
 extern u8 *D_01B0A990;
@@ -31,7 +32,7 @@ void func_01B06010(P8PppMgr *a0, void *a1, void *a2, int a3);
 void func_01B012B8(void);
 void func_01B01A90(void);
 void func_01B055F8(int a0);
-void func_01B09678(void *a0, void *a1);
+void func_01B09678(P9Vm *, P9Word *);
 P8Task *func_01B05D88(P8TaskFn fn);
 void func_01B05F50(P8Task *task);
 void func_01B09E20(void *a0, int a1);
@@ -57,8 +58,8 @@ int func_01B01058(void)
     func_01B012B8();
     func_01B01A90();
     func_01B055F8(1);
-    func_01B09678(D_01B0A8A8, D_01B00810);
-    func_01B09678(D_01B0A908, D_01B009B0);
+    func_01B09678(&D_01B0A8A8, D_01B00810);
+    func_01B09678(&D_01B0A908, D_01B009B0);
     task = func_01B05D88(func_01B011A0);
     task->group = 1;
     func_01B05F50(task);

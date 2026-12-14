@@ -1,6 +1,7 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09393 (shared 0x01B00DB8..0x01B00EB4, also in 09635)
  * Load base: 0x01B00000, .text: 0x01B00DB8..0x01B00EB4 (1 function)
  */
+#include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -26,12 +27,12 @@ typedef struct Work09393 {
     int unk1C60;         /* 0x1C60 */
 } Work09393;
 
-extern u8 D_01B07B30[];
+extern P9Vm D_01B07B30;
 extern u8 D_01B07B90[];
 extern Sub20 D_01B07BB0[3];
 extern Work09393 *D_01B07C10;
 
-int func_01B074C0(void *a0);
+int func_01B074C0(P9Vm *);
 int func_01B03740(void *a0);
 void func_01B00FB0(void);
 void func_01B042E0(void *a0);
@@ -39,19 +40,23 @@ void func_01B042E0(void *a0);
 void func_01B00DB8(void *a0)
 {
     Work09393 *w = D_01B07C10;
+    /* DEBT(REG): Keep the VM result in s4 across motion updates. */
     register int r1 __asm__("$20");
+    /* DEBT(REG): Preserve the first motion result in s3 until the completion test. */
     register int r2 __asm__("$19");
     int i;
 
-    r1 = func_01B074C0(D_01B07B30);
+    r1 = func_01B074C0(&D_01B07B30);
     r2 = func_01B03740(D_01B07B90);
     {
         Sub20 *p = D_01B07BB0;
+        /* DEBT(ORDER): Form the table base before entering the motion loop. */
         __asm__("" : "+r"(p));
         for (i = 0; i < 3; i++) {
             func_01B03740(&p[i]);
         }
     }
+    /* DEBT(ORDER): Reload the work fields after the motion calls. */
     __asm__("" : "+r"(w) : : "memory");
     {
         Vec4 *src = w->unk19E0;
@@ -60,12 +65,15 @@ void func_01B00DB8(void *a0)
             MMI_COPY_LQ_A3(dp, src);
             MMI_COPY_SQ_A3(dp);
             i++;
+            /* DEBT(ORDER): Advance the loop count before updating the vector pointers. */
             __asm__("" : "+r"(i));
             src++;
             dp += 0x40;
+            /* DEBT(ORDER): Form both vector addresses before the quadword load. */
             __asm__("" : "+r"(dp) : "r"(src));
         }
     }
+    /* DEBT(ORDER): Finish the copy loop before testing the script result. */
     __asm__("" : "+r"(r1));
     if (r1 == 1 && r2 == r1) {
         w->unk1C60 = 1;

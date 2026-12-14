@@ -1,12 +1,13 @@
 /* EE Battle-Effect Overlay: group 0x11, file 09439 (0x01B016E8..0x01B01D5C)
  * .text: 9 functions (1,644 bytes)
  */
+#include "p9_vm.h"
 #include "scene.h"
 
 extern int D_01B080D0;
 extern int D_01B08194;
 extern int D_01B081B4;
-extern u8 D_01B08120[];
+extern P9Vm D_01B08120;
 extern u8 D_01B08180[];
 extern u8 D_01B0DF70[];
 extern u8 D_01B00540[];
@@ -17,7 +18,7 @@ extern u8 D_01B00610[];
 extern P8Targets D_01B00658;
 extern void D_01B05000(P8PObj *);
 
-int func_01B07940(void *a0);
+int func_01B07940(P9Vm *);
 int func_0011ABB8(void);
 int func_01B03BC0(void *a0);
 void func_01B04760(P8Task *a0);
@@ -48,7 +49,7 @@ void func_01B01848(void);
 void func_01B016E8(P8Task *a0)
 {
     SceneWork *w = D_01B081A0;
-    int r = func_01B07940(D_01B08120);
+    int r = func_01B07940(&D_01B08120);
 
     if (func_0011ABB8() == 0) {
         int r2 = func_01B03BC0(D_01B08180);

@@ -1,3 +1,4 @@
+#include "p9_vm.h"
 #include "common.h"
 
 typedef struct {
@@ -21,7 +22,7 @@ typedef struct {
 } Work9434;
 
 extern Work9434 *g_work;
-extern u8 g_seq[];
+extern P9Vm g_seq;
 extern u8 g_77e8[];
 extern u8 g_mgr[];
 extern void *g_ptr1;
@@ -30,7 +31,7 @@ extern u8 g_res_data[];
 extern u8 g_680[];
 extern int g_77fc;
 
-extern int ovl_seq_step(void *);
+extern int ovl_seq_step(P9Vm *);
 extern int ovl_check_77e8(void *);
 extern void ovl_0ed0(void);
 extern void ovl_kill_task(void *);
@@ -45,7 +46,7 @@ extern void ovl_init_bf0(void *, void *, void *, int);
 void ovl_09434_0d38(void *task)
 {
     Work9434 *w = g_work;
-    int a = ovl_seq_step(g_seq);
+    int a = ovl_seq_step(&g_seq);
     int b = ovl_check_77e8(g_77e8);
 
     if (a != 0 && b != 0) {
