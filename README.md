@@ -12,13 +12,14 @@ The [code map](docs/codemap.svg) shows where handwritten assembly lives and how 
 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
-| Main ELF | 1 | 100% | 11,402 / 11,402 functions | 210 functions using `INCLUDE_HASM` |
-| Battle-effect overlays | 584 | 100% | 451 entirely in C, 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
+| Main ELF | 1 | 100% | 11,402 / 11,402 functions | 210 functions using `INCLUDE_HASM`, 111,776 bytes |
+| Battle-effect overlays | 584 | 100% | 451 entirely in C (77.2%), 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
 C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
 C accounts for **91.92% of known EE function bytes** across the main ELF and overlays.
+The remaining **1,568,400 bytes** belong to functions classified as handwritten assembly.
 
 | Scope | Bytes matched in C | Known function bytes | C share |
 |---|---:|---:|---:|
@@ -42,6 +43,10 @@ The [MDC draw request](overlays/mdc_draw.h) describes the 112-byte block that ov
 with color, matrix and lighting data. In [overlay 09558](overlays/group11/09558/model_node.h), character
 and mesh effects share a linked list of draw nodes. The renderer walks backwards from the last node
 and calls each node’s draw callback.
+
+In [scene 09657](overlays/group11/09657/controller.h), the controller tracks elapsed frames for both the
+scene and its current state. The [paired effect in 09693](overlays/group11/09693/paired_effect.h) shares
+[actor and emitter types](overlays/p6_pair.h) with scene 09622 but activates only the first emitter.
 
 Run `python3 -P tools/status.py` for current numbers and `python3 -P tools/codemap.py` to regenerate the map.
 See the [IOP and VU1 inventory](docs/IOP_VU_INVENTORY.md) for the other processors.

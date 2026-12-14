@@ -27,13 +27,13 @@
 <text x="48" y="110" class="kpi-lbl">Main ELF (SCES_504.90)</text>
 <text x="48" y="142" class="kpi-val" style="fill:#22c55e">100.00%</text>
 <text x="48" y="162" class="kpi-sub">94.60% of all function bytes in C</text>
-<text x="48" y="178" class="tiny muted">11,402 / 11,402 funcs  |  + 210 HASM outside</text>
+<text x="48" y="178" class="tiny muted">11,402 / 11,402 funcs  |  210 HASM (111,776 B)</text>
 <rect x="370" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="370" y="84" width="322" height="4" rx="2" fill="#06b6d4"/>
 <text x="386" y="110" class="kpi-lbl">584 EE Overlays</text>
 <text x="386" y="142" class="kpi-val" style="fill:#06b6d4">100.00%</text>
 <text x="386" y="162" class="kpi-sub">91.60% of bytes in C (all copies)</text>
-<text x="386" y="178" class="tiny muted">451 / 584 all-C containers (77.2%)</text>
+<text x="386" y="178" class="tiny muted">451 / 584 all-C (77.2%)  |  1,456,624 B asm</text>
 <rect x="708" y="84" width="322" height="104" rx="8" fill="#161b22" stroke="#30363d"/>
 <rect x="708" y="84" width="322" height="4" rx="2" fill="#38bdf8"/>
 <text x="724" y="110" class="kpi-lbl">Combined Known EE</text>
