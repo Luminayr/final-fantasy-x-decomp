@@ -1247,8 +1247,8 @@ void func_0025A730(void)
     for (k = 0; k < 7; k++) {
         lpamng->points[k].h44 = save->pos[k];
     }
-    lpamng->f1157B = save->bF18;
-    lpamng->f1157C = save->bF19;
+    lpamng->tiltPreset = save->bF18;
+    lpamng->zoomPreset = save->bF19;
     lpamng->rotation[0] = func_00260D50();
     lpamng->scale[0] = lpamng->scale[1] = func_00260B68();
 }
@@ -1272,8 +1272,8 @@ void func_0025A8D0(void)
     for (j = 0; j < 7; j++) {
         save->pos[j] = lpamng->points[j].h44;
     }
-    save->bF18 = lpamng->f1157B;
-    save->bF19 = lpamng->f1157C;
+    save->bF18 = lpamng->tiltPreset;
+    save->bF19 = lpamng->zoomPreset;
 }
 
 void func_0025AA20(int a)

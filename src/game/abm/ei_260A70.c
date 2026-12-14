@@ -30,7 +30,8 @@ void func_00258410(int n, u8 mode);
 
 
 
-#define LPA(type, off) (*(type *)((char *)lpamng + (off)))
+/* EE quadword copies of aligned Sphere Grid vectors. */
+#define ABM_QUAD(ptr) (*(u_long128 *)(ptr))
 extern u_long128 D_00327790[];
 extern float eff_sin_t[];
 
@@ -54,7 +55,7 @@ void func_00260A70(Slot80 *arg0) {
 
 float func_00260B68(void)
 {
-    switch (lpamng->f1157C) {
+    switch (lpamng->zoomPreset) {
     case 0:
         return 1.0f;
     case 1:
@@ -74,27 +75,28 @@ void func_00260C08(void)
 
     if (D_006A391C[12].a.req.id < 0) {
         if (lpamng->f11622 & 0x100) {
-            lpamng->f1157C++;
-            if (lpamng->f1157C >= 3) {
-                lpamng->f1157C = 0;
+            lpamng->zoomPreset++;
+            if (lpamng->zoomPreset >= 3) {
+                lpamng->zoomPreset = 0;
             }
-            lpamng->f11580 = 30;
-            lpamng->f1158C = lpamng->scale[0];
-            lpamng->f11590 = func_00260B68();
+            lpamng->zoomFrames = 30;
+            lpamng->zoom.start = lpamng->scale[0];
+            lpamng->zoom.target = func_00260B68();
         }
     }
     w = lpamng;
-    if (w->f11580 > 0) {
-        if (--w->f11580 == 0) {
-            float v = w->f11590;
+    if (w->zoomFrames > 0) {
+        if (--w->zoomFrames == 0) {
+            float v = w->zoom.target;
             w->f11577 = 1;
             w->scale[2] = v;
             w->scale[1] = v;
             w->scale[0] = v;
         } else {
-            int idx = ((30 - w->f11580) * 0x4000) / 30;
-            register float s __asm__("$f2") = eff_sin_t[((u32)idx >> 4) & 0xFFF];
-            register float v __asm__("$f2") = (w->f11590 - w->f1158C) * s + w->f1158C;
+            int angle = ((30 - w->zoomFrames) * 0x4000) / 30;
+            /* DEBT(REG): keep the sine and final zoom in f2 while f0 holds the scaled difference. */
+            register float v __asm__("$f2") = eff_sin_t[((u32)angle >> 4) & 0xFFF];
+            v = (w->zoom.target - w->zoom.start) * v + w->zoom.start;
             w->scale[2] = v;
             w->scale[1] = v;
             w->scale[0] = v;
@@ -104,7 +106,7 @@ void func_00260C08(void)
 
 float func_00260D50(void)
 {
-    switch (lpamng->f1157B) {
+    switch (lpamng->tiltPreset) {
     case 0:
         return 0.0f;
     case 1:
@@ -122,29 +124,30 @@ void func_00260DD8(void)
 
     if (D_006A391C[12].a.req.id < 0) {
         if (lpamng->f11622 & 2) {
-            if (++lpamng->f1157B >= 3) {
-                lpamng->f1157B = 0;
+            if (++lpamng->tiltPreset >= 3) {
+                lpamng->tiltPreset = 0;
             }
             goto set_rot;
         } else if (lpamng->f11622 & 1) {
-            if (--lpamng->f1157B >= 3) {
-                lpamng->f1157B = 2;
+            if (--lpamng->tiltPreset >= 3) {
+                lpamng->tiltPreset = 2;
             }
         set_rot:
-            lpamng->f1157E = 30;
-            lpamng->f11584 = (float)lpamng->rotation[0];
-            lpamng->f11588 = func_00260D50();
+            lpamng->tiltFrames = 30;
+            lpamng->tilt.start = (float)lpamng->rotation[0];
+            lpamng->tilt.target = func_00260D50();
         }
     }
     w = lpamng;
-    if (w->f1157E > 0) {
-        if (--w->f1157E == 0) {
+    if (w->tiltFrames > 0) {
+        if (--w->tiltFrames == 0) {
             w->f11577 = 1;
-            w->rotation[0] = (int)w->f11588;
+            w->rotation[0] = (int)w->tilt.target;
         } else {
-            int idx = ((30 - w->f1157E) * 0x4000) / 30;
-            register float s __asm__("$f2") = eff_sin_t[((u32)idx >> 4) & 0xFFF];
-            register float v __asm__("$f2") = (w->f11588 - w->f11584) * s + w->f11584;
+            int angle = ((30 - w->tiltFrames) * 0x4000) / 30;
+            /* DEBT(REG): keep the sine and final tilt in f2 while f0 holds the scaled difference. */
+            register float v __asm__("$f2") = eff_sin_t[((u32)angle >> 4) & 0xFFF];
+            v = (w->tilt.target - w->tilt.start) * v + w->tilt.start;
             w->rotation[0] = (int)v;
         }
     }
@@ -152,8 +155,8 @@ void func_00260DD8(void)
 
 void func_00260F60(void)
 {
-    u_long128 *src = (u_long128 *)((char *)lpamng + 0x112C0);
-    LPA(u_long128, 0x11310) = *src;
+    S6Pt50 *cursor = &lpamng->points[7];
+    ABM_QUAD(lpamng->position) = ABM_QUAD(cursor);
 }
 
 float func_002DCEA0(float *, float *);
@@ -296,7 +299,7 @@ void func_002613B8(int id, float step)
     GlobalWork *w;
     float v;
 
-    LPA(u_long128, 0x115F0) = LPA(u_long128, 0x112C0);
+    ABM_QUAD(lpamng->moveStart) = ABM_QUAD(&lpamng->points[7]);
     lpamng->moveStep = step;
     lpamng->startRadius = lpamng->points[7].f3C;
     lpamng->moveProgress = 0.0f;
@@ -449,7 +452,7 @@ void func_002618E0(void)
             lpamng->u11600.b.b11600 = 2;
             lpamng->u11600.b.f11601 = 0;
             SndSepPlaySimple(0x80000070);
-            LPA(u_long128, 0x11310) = *(u_long128 *)v0;
+            ABM_QUAD(lpamng->position) = ABM_QUAD(v0);
             pppCreateHeap(&D_006A3690->main, (HBlk *)0x1E81000, 0x7D000);
             func_002560D0(&D_006A3610, 1, v0[0], v0[1], 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f);
             {
@@ -599,7 +602,7 @@ void func_00262258(void)
 {
     float f;
 
-    lpamng->f11554 = f = eff_sin_t[(lpamng->frameCounter << 7) & 0xF80];
+    lpamng->pulseSine = f = eff_sin_t[(lpamng->frameCounter << 7) & 0xF80];
     f += 1.0f;
     f *= 8.0f;
     lpamng->f11575 = (int)f + 0x70;
@@ -610,12 +613,12 @@ void func_002622D0(void)
 {
     u_long128 *src;
 
-    lpamng->f11550 = 256.0f;
-    src = (u_long128 *)((char *)lpamng + (lpamng->currentPlayer * sizeof(S6Pt50) + offsetof(GlobalWork, points)));
-    LPA(u_long128, 0x114D0) = *src;
-    lpamng->f114D8 = ((float *)src)[2] - 32.0f;
-    LPA(u_long128, 0x11510) = D_00327790[lpamng->currentPlayer];
-    lpamng->f114DC = lpamng->f11550 + lpamng->f11550;
+    lpamng->lightRadius = 256.0f;
+    src = (u_long128 *)&lpamng->points[lpamng->currentPlayer];
+    ABM_QUAD(lpamng->lightPositions) = *src;
+    lpamng->lightPositions[0].z = ((float *)src)[2] - 32.0f;
+    ABM_QUAD(lpamng->lightColors) = D_00327790[lpamng->currentPlayer];
+    lpamng->lightPositions[0].w = lpamng->lightRadius + lpamng->lightRadius;
     func_00262258();
 }
 
@@ -650,7 +653,7 @@ loop:
             lpamng->animatingLink = 0;
             if (lpamng->moveNode == lpamng->moveTarget) {
 finish:
-                *(u_long128 *)pt = *(u_long128 *)v0;
+                *(u_long128 *)pt = ABM_QUAD(v0);
                 lpamng->f11577 = 1;
                 lpamng->cb_a = lpamng->next_a;
                 lpamng->next_a = 0;
@@ -1700,11 +1703,11 @@ void func_00264988(void)
     func_0025AEB0((ChrWork *)0x1E6A998);
     lpamng = (GlobalWork *)0x1E6D0A0;
     func_00256408((void *)0x1E6D0A0, 0, 0x4BD8);
-    func_002DD610((char *)lpamng + 0x11390, 512.0f, 1.0f, 1.0833334f, 2048.0f, 2048.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
-    func_002DD610((char *)lpamng + 0x11450, 512.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
-    func_002DD128((char *)lpamng + 0x11350);
+    func_002DD610(lpamng->m11390, 512.0f, 1.0f, 1.0833334f, 2048.0f, 2048.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
+    func_002DD610(lpamng->m11450, 512.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 16777215.0f, 1.0f, 65536.0f);
+    func_002DD128(lpamng->transform.matrix);
     lpamng->position[3] = 1.0f;
-    LPA(u_long128, 0x11320) = LPA(u_long128, 0x11310);
+    ABM_QUAD(lpamng->previousPosition) = ABM_QUAD(lpamng->position);
     lpamng->scale[0] = lpamng->scale[1] = lpamng->scale[2] = lpamng->scale[3] = 1.0f;
     func_002628F0();
     lpamng->f11576 = 0x80;
@@ -1850,7 +1853,6 @@ void func_002653D8(void) {
 extern s32 D_00327910;
 extern void func_0025AFA0(int);
 extern void func_00257A78(int, void *);
-extern void func_00260C08(void);
 extern void func_00260DD8(void);
 extern void func_00264108(void);
 extern void func_00263580(void);
@@ -1867,7 +1869,7 @@ void eiAbmCalc(void)
     Vec4 v1;
 
     D_00327910 = 1;
-    LPA(u_long128, 0x11320) = LPA(u_long128, 0x11310);
+    ABM_QUAD(lpamng->previousPosition) = ABM_QUAD(lpamng->position);
     if (lpamng->f11568 == 0) {
         func_0025AFA0(6);
     }
@@ -1902,10 +1904,10 @@ void eiAbmCalc(void)
         lpamng->f11568++;
     } else {
         func_00257A78(0, &lpamng->f11620);
-        if (D_006A391C[12].a.req.id < 0 || lpamng->f11580 > 0) {
+        if (D_006A391C[12].a.req.id < 0 || lpamng->zoomFrames > 0) {
             func_00260C08();
         }
-        if (D_006A391C[12].a.req.id < 0 || lpamng->f1157E > 0) {
+        if (D_006A391C[12].a.req.id < 0 || lpamng->tiltFrames > 0) {
             func_00260DD8();
         }
         if (D_006A391C[12].a.req.id < 0) {

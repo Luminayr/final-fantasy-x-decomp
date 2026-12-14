@@ -3801,6 +3801,11 @@ typedef struct AbmNotice {
     s16 framesLeft;
 } AbmNotice;
 
+typedef struct AbmViewTransition {
+    float start;
+    float target;
+} AbmViewTransition;
+
 typedef struct GlobalWork {
     s16 markerCount;          /* entries starting at offset 8, drawn by func_0025C350 */
     s16 count;
@@ -3829,12 +3834,10 @@ typedef struct GlobalWork {
     u8 m11410[0x40];
     u8 m11450[0x40];
     u8 m11490[0x40];
-    u8 pad114D0[8];
-    float f114D8;
-    float f114DC;
-    u8 pad114E0[0x11550 - 0x114E0];
-    float f11550;
-    float f11554;
+    Vec4 lightPositions[4];
+    Vec4 lightColors[4];
+    float lightRadius;
+    float pulseSine;
     void (*cb_a)(void);       /* 0x11558 */
     void (*cb_b)(void);       /* 0x1155C */
     void (*next_a)(void);     /* 0x11560 */
@@ -3858,16 +3861,14 @@ typedef struct GlobalWork {
     u8 f11578;
     u8 joinedMask;
     u8 f1157A;
-    u8 f1157B;
-    u8 f1157C;
+    u8 tiltPreset;
+    u8 zoomPreset;
     u8 f1157D;
-    s16 f1157E;
-    s16 f11580;
+    s16 tiltFrames;
+    s16 zoomFrames;
     u8 pad11582[2];
-    float f11584;
-    float f11588;
-    float f1158C;
-    float f11590;
+    AbmViewTransition tilt;
+    AbmViewTransition zoom;
     float f11594;
     float f11598;
     float f1159C;

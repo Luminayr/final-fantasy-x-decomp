@@ -937,11 +937,10 @@ void func_0025CB68(void)
     MMI_SQ_ZERO(0x20, modelMatrix);
     MMI_SQ_ZERO(0x30, modelMatrix);
     {
-        u8 *b2 = (u8 *)lpamng;
-        u32 off = 0x113D0;
-        s = (*(float *)(b2 + 0x11554) * 3.0f + 125.0f) * 0.00078125f;
-        *(u64 *)&modelMatrix[12] = *(u64 *)(b2 + 0x114D0);
-        mat = b2 + off;
+        GlobalWork *b2 = lpamng;
+        s = (b2->pulseSine * 3.0f + 125.0f) * 0.00078125f;
+        *(u64 *)&modelMatrix[12] = *(u64 *)b2->lightPositions;
+        mat = b2->m113D0;
     }
     modelMatrix[14] = 0.0f;
     modelMatrix[15] = 1.0f;
@@ -1203,12 +1202,12 @@ void func_0025D050(void)
     MMI_SQ_ZERO(0x30, placement);
     placementMatrix[15] = 1.0f;
     {
-        u8 *b = (u8 *)lpamng;
-        float f = *(float *)(b + 0x11550);
-        param.lightPositions = (Vec4 *)(b + 0x114D0);
+        GlobalWork *b = lpamng;
+        float f = b->lightRadius;
+        param.lightPositions = b->lightPositions;
         r2 = f * f;
         rinv = 65536.0f / f;
-        param.lightColors = (Vec4 *)(b + 0x11510);
+        param.lightColors = b->lightColors;
     }
     n--;
     if (n != -1) {
@@ -1235,7 +1234,7 @@ void func_0025D050(void)
                 modelMatrix[0] = s;
                 VU0_ABM_PACK_XYZ1(pos, rec);
                 {
-                    u8 *c = (u8 *)lpamng + 0x114D0;
+                    Vec4 *c = lpamng->lightPositions;
                     VU0_ABM_DIST2(bits, pos, c);
                 }
                 if (*(float *)&bits < r2) {

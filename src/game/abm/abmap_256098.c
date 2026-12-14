@@ -107,42 +107,25 @@ int func_00256440(char *s)
     return n;
 }
 
-typedef struct AbmapView {
-    u8 pad0[0x114D0];
-    u_long128 q114D0[4];
-    u_long128 q11510[4];
-} AbmapView;
-
-typedef struct AbmapFloatView {
-    u8 pad0[0x114DC];
-    float f114DC;
-    u8 pad1[0xC];
-    float f114EC;
-    u8 pad2[0xC];
-    float f114FC;
-    u8 pad3[0xC];
-    float f1150C;
-} AbmapFloatView;
-
 void func_00256478(void)
 {
-    u_long128 *p1;
-    u_long128 *p2;
+    Vec4 *p1;
+    Vec4 *p2;
 
-    p1 = ((AbmapView *)lpamng)->q11510;
+    p1 = lpamng->lightColors;
     MMI_SQ_ZERO(0x0, p1);
     MMI_SQ_ZERO(0x10, p1);
     MMI_SQ_ZERO(0x20, p1);
     MMI_SQ_ZERO(0x30, p1);
-    p2 = ((AbmapView *)lpamng)->q114D0;
+    p2 = lpamng->lightPositions;
     MMI_SQ_ZERO(0x0, p2);
     MMI_SQ_ZERO(0x10, p2);
     MMI_SQ_ZERO(0x20, p2);
     MMI_SQ_ZERO(0x30, p2);
-    ((AbmapFloatView *)lpamng)->f114DC =
-    ((AbmapFloatView *)lpamng)->f114EC =
-    ((AbmapFloatView *)lpamng)->f114FC =
-    ((AbmapFloatView *)lpamng)->f1150C = 1.0f;
+    lpamng->lightPositions[0].w =
+    lpamng->lightPositions[1].w =
+    lpamng->lightPositions[2].w =
+    lpamng->lightPositions[3].w = 1.0f;
 }
 
 int func_002564E8(WorkEnt *e)
