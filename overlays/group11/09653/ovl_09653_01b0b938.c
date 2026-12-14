@@ -1,3 +1,4 @@
+#include "group_position.h"
 #include "ffx/oef2.h"
 #include "../../scene_translation.h"
 #include "../../scene_controller_state.h"
@@ -34,10 +35,8 @@ extern u8 D_01B00860[];
 extern u8 D_01B008B0[];
 extern s32 D_01B0090C;
 extern u8 D_01B00A30[];
-extern u8 D_01B00A60[];
 extern ComponentTransformNode D_01B00AC0;
 extern u8 D_01B00D00[];
-extern u8 D_01B00D20[];
 extern ParticleNode D_01B00D40;
 struct Pool;
 extern struct Pool D_01B00D80;
@@ -49,7 +48,6 @@ extern ParticleTracker D_01B05290;
 extern ParticleTracker D_01B052D0;
 extern SceneCharacterTransform D_01B06BE0;
 extern ModelLight D_01B06D40;
-extern u8 D_01B06E00[];
 extern BlurNode D_01B06E40;
 extern ColorTransition D_01B06F40;
 extern u8 D_01B07000[];
@@ -57,7 +55,6 @@ extern P5Chr D_01B070A0;
 extern SceneTranslation D_01B07140;
 extern u8 D_01B07190[];
 extern Node30 D_01B07280[9];
-extern u8 D_01B07760[];
 extern ComponentTransformNode D_01B077C0[6];
 extern AnimationNode D_01B08CC0[6];
 extern ResourceNode D_01B09B30[3];
@@ -205,10 +202,10 @@ void func_01B0B938(ArgB938 *arg)
     AnimationNode *firstAnimation = &D_01B08CC0[0];
     AnimationNode *p8ec0 = &D_01B08CC0[2];
     AnimationNode *p8fc0 = &D_01B08CC0[3];
-    u8 *firstLinkedSource = D_01B06E00;
+    GroupPosition *firstLinkedSource = &D_01B06E00;
     AnimationNode *p90c0 = &D_01B08CC0[4];
     AnimationNode *p91c0 = &D_01B08CC0[5];
-    u8 *p7760 = D_01B07760;
+    SceneRotationNode *p7760 = D_01B07760;
     u8 *p7190 = D_01B07190;
     void *p08b0 = D_01B008B0;
     void *p0860 = D_01B00860;
@@ -241,16 +238,16 @@ retry:
                 TransformNodeInit *message;
                 message = &m50.m60.message;
                 m50.m60.message.object = p6be0;
-                message->parent = D_01B00D20;
+                message->parent = &D_01B00D20;
                 message->position = D_01B00A30;
-                message->scale = D_01B00A60;
+                message->scale = &D_01B00A60;
                 m50.m60.message.rotation = p7760;
                 func_01B17C18(message);
             }
             {
                 SceneTranslationInit *tr = &m50.translation;
                 p6be0->character = p70a0->chr;
-                tr->parent = (P6Node *)D_01B00D20;
+                tr->parent = &D_01B00D20;
                 m50.translation.object = p7140;
                 m50.translation.source = &p6be0->node;
                 p6be0->joint = 114;

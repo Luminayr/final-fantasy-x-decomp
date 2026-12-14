@@ -1,10 +1,10 @@
+#include "group_position.h"
+#include "scene_transform.h"
 #include "../../scene_translation.h"
 #include "../../character_node_init.h"
 #include "../../effect_character.h"
 #include "../../model_light_fade.h"
 #include "../../camera_commands.h"
-#define TARGET_GROUP_HEIGHT_OFFSET
-#include "../../target_group.h"
 #include "../../particle_tracker.h"
 
 typedef struct {
@@ -20,34 +20,17 @@ typedef struct {
     ObjB008 *obj;
 } ArgB008;
 
-
-
-
-typedef struct {
-    u8 pad00[0x20];
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    u8 pad2C[4];
-} Obj7760Elem; /* size 0x30 */
-
 extern s32 D_01B0090C;
-extern u8 D_01B00A60[];
 extern ComponentTransformNode D_01B00AC0;
 extern u8 D_01B00D00[];
-extern u8 D_01B00D20[];
-extern u8 D_01B00D60[];
+extern P6Node D_01B00D60;
 extern ParticleTracker D_01B052D0;
-extern u8 D_01B05310[];
+extern CameraTargetState D_01B05310;
 extern TargetGroup D_01B05450;
-extern SceneCharacterTransform D_01B06BE0;
 extern ModelLight D_01B06D40;
-extern u8 D_01B06E00[];
 extern P5Chr D_01B070A0;
 extern SceneTranslation D_01B07190[3];
 extern SceneVectorNode D_01B07340[6];
-extern Obj7760Elem D_01B07760[2];
-extern ComponentTransformNode D_01B07FA0[];
 extern ComponentTransformNode D_01B080F0;
 extern u8 D_01B09BD8[];
 extern u8 D_01B09DD0[];
@@ -62,9 +45,9 @@ extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0A880(void *, void *);
 extern void func_01B0ACA8(void *, void *);
-extern void func_01B0D3C0(void *);
-extern void func_01B0DFF0(void *);
-extern void func_01B0E010(void *);
+extern void func_01B0D3C0(GroupPositionInit *);
+extern void func_01B0DFF0(CameraTarget *);
+extern void func_01B0E010(CameraTarget *);
 extern void func_01B0E090(CameraValue *);
 extern void func_01B0E0A8(CameraValue *);
 extern void func_01B0E250(CameraAngle *);
@@ -73,27 +56,23 @@ extern void func_01B0E430(CameraRange *);
 extern void func_01B0E4C0(CameraInit *);
 extern void func_01B0E5D0(void *);
 extern void func_01B0EBD0(void *);
-extern void func_01B10F60(void *);
 extern void func_01B11078(void *);
 extern void func_01B110E8(CharacterNodeInit *);
 extern void func_01B13E88(ModelLightInit *);
 extern void func_01B13FB8(LightFadeSetup *);
-extern void func_01B14B40(void *);
+extern void func_01B14B40(VectorNodeInit *);
 extern void func_01B15010(SceneTranslationInit *);
-extern void func_01B156A8(void *);
-extern void func_01B16360(ComponentTransformInit *);
+extern void func_01B16360(SceneTransformInit *);
 extern void func_01B1A390(void *);
 
 typedef union {
-    struct { void *object, *argument; } args;
-    float f[2];
-} ObjectMessage;
+    struct { P5Chr *character; float *position; } query;
+    struct { SceneRotationNode *object; P6Node *parent; } rotation;
+    CameraTarget camera;
+} SceneCommand;
 
-typedef union {
-    struct { void *object, *argument, *attachment; } args;
-    float f[3];
-    SceneTranslationInit translation;
-} AttachmentMessage;
+extern void func_01B10F60(SceneCommand *);
+extern void func_01B156A8(SceneCommand *);
 
 extern void func_01B0D728(TargetGroupInit *);
 
@@ -117,51 +96,50 @@ static inline void initCharacterNode(P5Chr *object, void *parent, u8 *base90c, u
     m.flags = flags;
     func_01B110E8(mp);
 }
-typedef struct { SceneVectorNode *object; u8 *parent; } AttachArg;
-static inline void call_14b40(SceneVectorNode *p0, u8 *p4) {
-    AttachArg m;
+
+static inline void initVectorNode(SceneVectorNode *object, P6Node *parent) {
+    VectorNodeInit m;
     /* DEBT(REG): The argument register is live before the message stores, so reload skips a0 for them. */
-    register AttachArg *ap __asm__("$4") = &m;
+    register VectorNodeInit *ap __asm__("$4") = &m;
     /* DEBT(ORDER): Establish the command address before filling the attachment. */
     __asm__("" : "+r"(ap));
-    m.object = p0;
-    m.parent = p4;
+    m.object = object;
+    m.parent = parent;
     func_01B14B40(ap);
 }
-static inline void call_10f60(void *object, void *position) {
-    ObjectMessage message = {{object, position}};
+
+static inline void queryInitialPosition(P5Chr *object, float *position) {
+    SceneCommand message = {{object, position}};
     func_01B10F60(&message);
 }
-static inline void call_10f60_p(void *object, void *position) {
-    ObjectMessage message;
-    message.args.object = object;
-    message.args.argument = position;
+
+static inline void queryPosition(P5Chr *object, float *position) {
+    SceneCommand message;
+    message.query.character = object;
+    message.query.position = position;
     func_01B10F60(&message);
 }
-static inline void call_156a8_v(void *p0, void *p4) {
+
+static inline void initRotation(SceneRotationNode *object, P6Node *parent) {
     /* DEBT(ORDER): Constrain the owner store ahead of the resource field for 156A8. */
-    ObjectMessage m; ObjectMessage *mp = &m; *(void *volatile *)&m.args.object = p0; mp->args.argument = p4; func_01B156A8(mp);
+    SceneCommand message;
+    SceneCommand *command = &message;
+    *(SceneRotationNode *volatile *)&message.rotation.object = object;
+    command->rotation.parent = parent;
+    func_01B156A8(command);
 }
 typedef struct { P5Chr *character; s32 *angles; } CharacterRotation;
-static inline void call_11078(P5Chr *p0, s32 *p4) {
+static inline void queryRotation(P5Chr *p0, s32 *p4) {
     CharacterRotation message;
     message.character = p0;
     message.angles = p4;
     func_01B11078(&message);
 }
-/* 16360 message as this caller fills it: the rotation element is typed, every other field is a generic pointer. */
-typedef struct {
-    void *object;
-    void *parent;
-    void *componentData;
-    void *position;
-    Obj7760Elem *rotation;
-    void *scale;
-} TransformAttachInit;
-static inline void initialize_transform(ComponentTransformNode *object, void *parent, void *componentData,
-                                        SceneVectorNode *position, Obj7760Elem *rotation, void *scale)
+
+static inline void initialize_transform(ComponentTransformNode *object, P6Node *parent, ComponentTransformNode *componentData,
+                                        SceneVectorNode *position, SceneRotationNode *rotation, SceneVectorNode *scale)
 {
-    TransformAttachInit command;
+    SceneTransformInit command;
     /* DEBT(FAKE): The empty output orders both node addresses before the
        component data store. The assignment below supplies the actual value. */
     __asm__("" : "=m"(command.componentData) : "r"(position), "r"(object));
@@ -174,30 +152,32 @@ static inline void initialize_transform(ComponentTransformNode *object, void *pa
     command.rotation = rotation;
     command.parent = parent;
     command.scale = scale;
-    func_01B16360((ComponentTransformInit *)&command);
+    func_01B16360(&command);
 }
-static inline void initialize_transform2(ComponentTransformNode *object, void *parent, void *componentData,
-                                        SceneVectorNode *position, Obj7760Elem *rotation, void *scale)
+
+static inline void initialize_transform2(ComponentTransformNode *object, P6Node *parent, ComponentTransformNode *componentData,
+                                        SceneVectorNode *position, SceneRotationNode *rotation, SceneVectorNode *scale)
 {
-    ComponentTransformInit command;
+    SceneTransformInit command;
     command.position = position;
     command.scale = scale;
-    rotation->w24 = -0x2000;
-    rotation->w20 = 0;
-    rotation->w28 = 0;
+    rotation->angles[1] = -0x2000;
+    rotation->angles[0] = 0;
+    rotation->angles[2] = 0;
     command.object = object;
-    /* DEBT(TYPE): An integer-typed parent store keeps it ordered after the integer rotation stores. */
-    *(s32 *)&command.parent = (s32)parent;
+    command.parent = parent;
     command.componentData = componentData;
     command.rotation = rotation;
     func_01B16360(&command);
 }
+
 static inline void initModelLight(ModelLight *object, struct P6Node *parent) {
     ModelLightInit message;
     message.object = object;
     message.parent = parent;
     func_01B13E88(&message);
 }
+
 static inline void start_light_fade(ModelLight *object, float rate) {
     LightFadeSetup message;
     message.object = object;
@@ -208,6 +188,7 @@ static inline void start_light_fade(ModelLight *object, float rate) {
     message.rate = rate;
     func_01B13FB8(&message);
 }
+
 static inline void initialize_target_group(TargetGroup *group, void *parent, s32 sourceId, s32 groupArg, u8 flags, float heightOffset) {
     TargetGroupInit message;
     TargetGroupInit *command;
@@ -229,14 +210,15 @@ static inline void initialize_target_group(TargetGroup *group, void *parent, s32
     message.w0C = groupArg;
     func_01B0D728(command);
 }
-typedef struct { u8 *object; u8 *parent; TargetGroup *group; } EffectGroupInit;
-static inline void call_0d3c0(u8 *p0, u8 *p4, TargetGroup *p8) {
-    EffectGroupInit message;
-    message.object = p0;
-    message.parent = p4;
-    message.group = p8;
+
+static inline void initGroupPosition(GroupPosition *object, P6Node *parent, TargetGroup *group) {
+    GroupPositionInit message;
+    message.object = object;
+    message.parent = parent;
+    message.group = group;
     func_01B0D3C0(&message);
 }
+
 static inline void call_15010(SceneTranslation *node, void *parent, ComponentTransformNode *source) {
     SceneTranslationInit m;
     m.object = node;
@@ -244,6 +226,7 @@ static inline void call_15010(SceneTranslation *node, void *parent, ComponentTra
     m.source = source;
     func_01B15010(&m);
 }
+
 static inline void call_15010_a(void *object, void *source) {
     SceneTranslationInit m;
     m.source = source;
@@ -252,6 +235,7 @@ static inline void call_15010_a(void *object, void *source) {
     *(P6Node *volatile *)&m.parent = (P6Node *)D_01B00D00;
     func_01B15010(&m);
 }
+
 static inline void initialize_camera(void *object, void *parent, float distance)
 {
     CameraInit message;
@@ -269,18 +253,27 @@ static inline void set_camera_value_64(void *object, float value)
     func_01B0E090(&message);
 }
 
-static inline void call_0dff0(void *p0, void *p4) {
-    ObjectMessage m; m.args.object = p0; m.args.argument = p4; func_01B0DFF0(&m);
+static inline void setCameraSource30(CameraTargetState *camera, void *target) {
+    SceneCommand message;
+    message.camera.object = camera;
+    message.camera.target = target;
+    func_01B0DFF0(&message.camera);
 }
-static inline void call_0e010(void *p0, void *p4) {
-    ObjectMessage m; m.args.object = p0; m.args.argument = p4; func_01B0E010(&m);
+
+static inline void setCameraSource50(CameraTargetState *camera, void *target) {
+    SceneCommand message;
+    message.camera.object = camera;
+    message.camera.target = target;
+    func_01B0E010(&message.camera);
 }
+
 static inline void camera_position(void *object, float *position) {
     CameraPosition m;
     m.position = position;
     m.object = object;
     func_01B0E2E0(&m);
 }
+
 static inline void camera_range(void *object, float distance, float rate, u32 mode) {
     CameraRange m;
     m.object = object;
@@ -289,12 +282,14 @@ static inline void camera_range(void *object, float distance, float rate, u32 mo
     m.mode = mode;
     func_01B0E430(&m);
 }
+
 static inline void camera_angle(void *object, s32 angle) {
     CameraAngle m;
     m.object = object;
     m.angle = angle;
     func_01B0E250(&m);
 }
+
 static inline void set_camera_value_60(void *object, float value)
 {
     CameraValue message;
@@ -313,16 +308,16 @@ void func_01B0B008(ArgB008 *s0)
     SceneVectorNode *p7430;
     u8 *p7430_b;
     P5Chr *p70a0;
-    Obj7760Elem *p7760;
-    Obj7760Elem *p7790;
+    SceneRotationNode *p7760;
+    SceneRotationNode *p7790;
     ModelLight *p6d40;
-    u8 *p5310;
+    CameraTargetState *p5310;
     ParticleTracker *p52d0;
     SceneVectorNode *p7340;
     SceneTranslation *p7190;
     SceneCharacterTransform *p6be0;
     ComponentTransformNode *p80f0;
-    u8 *p6e00;
+    GroupPosition *p6e00;
     TargetGroup *p5450;
     ComponentTransformNode *p7fa0;
     SceneTranslation *p7230;
@@ -330,14 +325,17 @@ void func_01B0B008(ArgB008 *s0)
     s32 clob;
     u8 *p6e00_b;
     p5450 = &D_01B05450;
-    p6be0 = (SceneCharacterTransform *)((u8 *)p5450 + 0x1790);
+    /* DEBT(TYPE): Preserve the group-relative relocation of the character transform. */
+    p6be0 = (SceneCharacterTransform *)((u32)p5450 + 0x1790);
     p7430 = &D_01B07340[5];
     p7430_b = (u8 *)p7430 + 1;
     p71e0 = &D_01B07190[1];
     p80f0 = &D_01B080F0;
-    p7fa0 = p80f0 - 1;
-    p6e00 = D_01B06E00;
-    p6e00_b = p6e00 + 1;
+    /* DEBT(TYPE): The original derives the adjacent transform address
+     * from the relocation for the second object. */
+    p7fa0 = (ComponentTransformNode *)((u32)p80f0 - sizeof(*p80f0));
+    p6e00 = &D_01B06E00;
+    p6e00_b = (u8 *)p6e00 + 1;
     p7760 = &D_01B07760[0];
     /* DEBT(FAKE): This output has no program value. Its sole consumer constrains scheduling of the character pointer. */
     __asm__("" : "=r"(clob));
@@ -346,7 +344,7 @@ void func_01B0B008(ArgB008 *s0)
     /* DEBT(FAKE): Tie the character pointer to the dummy output to reproduce its live range at state dispatch. */
     __asm__("" : "+r"(p70a0) : "r"(clob));
     p6d40 = &D_01B06D40;
-    p5310 = D_01B05310;
+    p5310 = &D_01B05310;
     p52d0 = &D_01B052D0;
     p7340 = &D_01B07340[0];
     p7190 = &D_01B07190[0];
@@ -380,21 +378,21 @@ void func_01B0B008(ArgB008 *s0)
             base90c = (u8 *)0x01B00000;
             /* DEBT(FAKE): Consume the dummy outputs while forming the base used to load D_01B0090C. */
             __asm__ volatile("" : "+r"(base90c) : "r"(dv0), "r"(dv1));
-            initCharacterNode(p70a0, D_01B00D20, base90c, 0);
+            initCharacterNode(p70a0, &D_01B00D20, base90c, 0);
         }
         f1_0 = 1.0f;
         /* DEBT(FAKE): The two unused pointers one byte into each object reproduce register allocation across character setup. */
         __asm__("" : : "g"(p7430_b), "g"(p6e00_b));
         m40 = -40.0f;
         func_01B0A880(D_01B09DD0, p70a0);
-        call_14b40(p7340, D_01B00D20);
-        call_10f60(p70a0, &p7340->vector[0]);
+        initVectorNode(p7340, &D_01B00D20);
+        queryInitialPosition(p70a0, &p7340->vector[0]);
         /* DEBT(ORDER): Constrain the scale store to occur between the output-vector and attachment calls. */
         *(float volatile *)&p7340->vector[3] = f1_0;
-        call_156a8_v(&D_01B07760[0], D_01B00D20);
-        call_11078(p70a0, &p7760->w20);
-        initialize_transform(p7fa0, D_01B00D20, &D_01B00AC0, p7340, p7760, D_01B00A60);
-        initModelLight(p6d40, (struct P6Node *)D_01B00D60);
+        initRotation(&D_01B07760[0], &D_01B00D20);
+        queryRotation(p70a0, &p7760->angles[0]);
+        initialize_transform(p7fa0, &D_01B00D20, &D_01B00AC0, p7340, p7760, &D_01B00A60);
+        initModelLight(p6d40, &D_01B00D60);
         p6d40->factors[3] = 0.5f;
         p6d40->factors[2] = 0.5f;
         p6d40->factors[1] = 0.5f;
@@ -403,12 +401,12 @@ void func_01B0B008(ArgB008 *s0)
         p6d40->color[1] = 0.5f;
         p6d40->color[0] = 0.5f;
         start_light_fade(p6d40, 1.0f);
-        initialize_target_group(p5450, D_01B00D20, D_01B0090C, 0, 0, -112.0f);
+        initialize_target_group(p5450, &D_01B00D20, D_01B0090C, 0, 0, -112.0f);
         func_01B0ACA8(D_01B09BD8, p5450);
-        call_0d3c0(p6e00, D_01B00D20, p5450);
+        initGroupPosition(p6e00, &D_01B00D20, p5450);
         call_15010_a(p7190, p6be0);
         set_translation(p7190, -0.55f, 15.0f, -0.1f);
-        call_14b40(p7430, D_01B00D20);
+        initVectorNode(p7430, &D_01B00D20);
         {
             float f28 = D_01B1B6E8;
             float f1 = -10.0f;
@@ -424,20 +422,20 @@ void func_01B0B008(ArgB008 *s0)
             /* DEBT(ORDER): Finish the vector with its homogeneous coordinate before the attachment call. */
             *(volatile float *)&p7430->vector[3] = f1_0;
         }
-        call_156a8_v(p7790, D_01B00D20);
-        initialize_transform2(&D_01B080F0, D_01B00D20, p7fa0, p7430, p7790, D_01B00A60);
-        call_15010(p7230, D_01B00D20, p7fa0);
+        initRotation(p7790, &D_01B00D20);
+        initialize_transform2(&D_01B080F0, &D_01B00D20, p7fa0, p7430, p7790, &D_01B00A60);
+        call_15010(p7230, &D_01B00D20, p7fa0);
         p7230->translation[0] = p7430->vector[0];
         p7230->translation[1] = p7430->vector[1];
         p7230->translation[2] = p7430->vector[2];
-        call_15010(p71e0, D_01B00D20, p80f0);
+        call_15010(p71e0, &D_01B00D20, p80f0);
         p71e0->translation[0] = 0.0f;
         p71e0->translation[1] = 0.0f;
         p71e0->translation[2] = m40;
-        initialize_camera(p5310, D_01B00D20, 786.0f);
+        initialize_camera(p5310, &D_01B00D20, 786.0f);
         set_camera_value_64(p5310, 0.0f);
-        call_0dff0(p5310, p7230);
-        call_0e010(p5310, p71e0);
+        setCameraSource30(p5310, p7230);
+        setCameraSource50(p5310, p71e0);
         {
             float f0 = 11.155029296875f;
             /* DEBT(REG): Carry the final camera position X value in f3 until the vector store. */
@@ -461,9 +459,9 @@ void func_01B0B008(ArgB008 *s0)
             /* DEBT(ORDER): Publish the attachment after writing the camera position and vertical offset. */
             *(void *volatile *)&p7230->source = p7fa0;
         }
-        p7790->w20 = -0x3000;
-        p7790->w24 = 0x1000;
-        p7790->w28 = 0;
+        p7790->angles[0] = -0x3000;
+        p7790->angles[1] = 0x1000;
+        p7790->angles[2] = 0;
         p71e0->translation[0] = 0.0f;
         p71e0->translation[1] = 0.0f;
         {
@@ -515,9 +513,9 @@ next_chr:
         p7430->vector[1] = -14.0f;
         p7430->vector[0] = 0.0f;
         p7430->vector[2] = 0.0f;
-        p7790->w20 = -0x3000;
-        p7790->w24 = 0x1000;
-        p7790->w28 = 0;
+        p7790->angles[0] = -0x3000;
+        p7790->angles[1] = 0x1000;
+        p7790->angles[2] = 0;
         p71e0->translation[0] = 0.0f;
         p71e0->translation[1] = 0.0f;
         vec40[0] = 0.0f;
@@ -527,7 +525,7 @@ next_chr:
         camera_position(p5310, vec40);
         camera_range(p5310, 786.0f, 0.0f, 0);
         camera_angle(p5310, 0);
-        call_0dff0(p5310, p52d0);
+        setCameraSource30(p5310, p52d0);
         s3->state++;
         break;
 
@@ -540,7 +538,7 @@ next_chr:
         if (p52d0->flags & 1) {
             p7230->source = &D_01B00AC0;
             func_002DD0B0(p7230->translation, p52d0->position);
-            call_0dff0(p5310, p7230);
+            setCameraSource30(p5310, p7230);
             s3->state++;
         }
         break;
@@ -551,20 +549,17 @@ next_chr:
         float *f80;
         set_camera_value_60(p5310, 0.0f);
         f80 = (p71e0 + 1)->translation;
-        func_002DD0B0(f80, p6e00 + 0x20);
-        call_10f60_p(p70a0, vec40);
+        func_002DD0B0(f80, p6e00->position);
+        queryPosition(p70a0, vec40);
         p7230->translation[1] = vec40[1] - 20.0f;
         {
-            /* DEBT(TYPE): The EE addresses the matrix at 0x01B08040 from the next
-             * transform. Use address arithmetic since p80f0 denotes a single node. */
-            ComponentTransformNode *previous = (ComponentTransformNode *)((u32)p80f0 - sizeof(*p80f0));
-            func_002DCF48(mat00, previous->matrix);
+            func_002DCF48(mat00, p7fa0->matrix);
         }
         func_002DCE08(p7430->vector, mat00, f80);
         p71e0->translation[2] = 150.0f;
-        p7790->w20 = 0x2000;
-        p7790->w24 = -0x1000;
-        p7790->w28 = 0;
+        p7790->angles[0] = 0x2000;
+        p7790->angles[1] = -0x1000;
+        p7790->angles[2] = 0;
         p71e0->translation[1] = 0.0f;
         p71e0->translation[0] = 0.0f;
         s3->state++;
