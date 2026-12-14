@@ -331,7 +331,7 @@ void AtelSetUpCtrlWork(int id);
 void AtelInitSourceCodeDebugWork(int i, AtelDbgWork *dbg);
 void AtelInitActor(void);
 void AtelExecCtrlEvent(EvGameState *w);
-int func_00143DB8(void *bin);
+int func_00143DB8(ScrBlobQ *bin);
 void AtelSetBattleSceneGroup(int i);
 extern char D_0056AFA8[];
 extern char D_0056AFB8[];
@@ -388,7 +388,7 @@ void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, AtelD
     AtelInitActor();
 }
 
-void AtelCharSetUp(char *p)
+void AtelCharSetUp(ScrBlobQ *p)
 {
     EvGameState *res = AtelGetCtrlWork(0);
     int n = res->hC;
@@ -403,9 +403,9 @@ void AtelCharSetUp(char *p)
     func_00103AA8(n);
 }
 
-void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
+void AtelActorSetUp2(int a, ScrBlobQ *b, int c, int d, int e, int f, int g)
 {
-    void *bin = (void *)b;
+    ScrBlobQ *bin = b;
     AtelDbgWork *dbg = (AtelDbgWork *)f;
     int x = d ? d : c;
     int actor_num = AtelGetActorNumber(bin);
@@ -463,7 +463,7 @@ void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g)
     AtelInitActor();
 }
 
-void AtelActorSetUp(int a, int b, int c, int d, int e, int f)
+void AtelActorSetUp(int a, ScrBlobQ *b, int c, int d, int e, int f)
 {
     AtelActorSetUp2(a, b, c, c, d, e, f);
 }

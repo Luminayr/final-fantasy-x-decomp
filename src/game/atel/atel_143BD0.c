@@ -68,13 +68,13 @@ int func_00143D78(void) {
     return r;
 }
 
-int func_00143DB8(Actor *a) {
-    int x = a->data.fields.h18;
+int func_00143DB8(ScrBlobQ *a) {
+    int x = a->h18;
     int r = 0;
     int t;
 
     if (x != 0xFFFF) {
-        t = *(s16 *)(func_0013A2E8((char *)a, -1) + 6); /* DEBT(CAST): the actor used as a camera blob */
+        t = func_0013A2E8(a, -1)->h06;
         if (t != 0) {
             func_00142530(0xFFFF, x, 0, 1, t);
             r = 1;
@@ -748,7 +748,7 @@ EvGameState *AtelRequireCtrlWork(int a0, ScrBlobQ *a1, s32 a2, s32 a3)
     r->scriptData44 = 0;
     r->b1EA = 0;
     r->w200 = 0;
-    r->w204 = 0;
+    r->sepHeader = 0;
     r->a1F8 = 0;
     r->a1FC = 0;
     r->w1F4 = 0;

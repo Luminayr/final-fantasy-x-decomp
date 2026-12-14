@@ -703,7 +703,7 @@ int func_00146CB8(s32 *state)
             i = D_0058E3E4;
             D_0058E3E4 = i + 1;
             if ((m >> i) & 1) {
-                func_00149080((char *)D_0058E3D8->script, (int *)D_0058E3D8->w204, 0, i, 1);
+                func_00149080(D_0058E3D8->script, D_0058E3D8->sepHeader, 0, i, 1);
                 *state = 2;
                 goto done;
             }
@@ -717,7 +717,7 @@ int func_00146CB8(s32 *state)
         break;
     case 6:
         {
-            AtelEventKickBGSep((int)D_0058E3D8->script, 0);
+            AtelEventKickBGSep(D_0058E3D8->script, 0);
             ret = 1;
         }
         break;

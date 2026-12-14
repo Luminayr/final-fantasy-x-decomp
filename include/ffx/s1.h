@@ -30,7 +30,7 @@ void func_0014CED0(int a, int b);
 void func_00147FA8(void);
 void func_001481F0(void);
 void func_001460E0(void);
-void AtelEventRegistFootInfo(void *p);
+void AtelEventRegistFootInfo(ScrBlobQ *p);
 void func_00147C38(s32 a, s32 b);
 void func_00146FB8(int a);
 void func_00147988(int a);
@@ -102,6 +102,6 @@ extern s32 D_0058E3E4;
 
 int func_00138C58(void);
 
-int AtelEventKickBGSep();
+void AtelEventKickBGSep(ScrBlobQ *p, int flag);
 
 #endif

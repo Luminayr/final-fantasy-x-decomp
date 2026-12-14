@@ -473,7 +473,7 @@ extern W10Evt D_0078BA30;
 extern W10Evt D_0078BA38;
 extern W10Evt D_0078BA40;
 extern s32 D_0078BA48;
-extern s32 D_0078BA4C;
+extern AtelSoundRecord *D_0078BA4C;
 extern u32 *D_0078BA50; /* table: word 0 = entry count, entries follow (func_002D6E10) */
 extern int D_0078BA58[];
 extern s32 D_0078BA98[16];

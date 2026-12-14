@@ -343,7 +343,7 @@ s32 func_002D63E0(int unused)
     return r;
 }
 
-void func_002D64A0(s32 v) {
+void func_002D64A0(AtelSoundRecord *v) {
     D_0078BA4C = v;
 }
 

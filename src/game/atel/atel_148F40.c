@@ -1,27 +1,25 @@
 /* tu_080 0x148f40-0x14b260: low; ~Atel (config/tu_map.tsv) */
-#define func_00149080 _hdr_func_00149080
 #include "common.h"
 #include "ffx/q2.h"
 #include "ffx/r1.h"
 #include "ffx/s1.h"
 #include "ffx/u0.h"
 #include "ffx/actor_resources.h"
-#undef func_00149080
 
-void func_00148F40(char *p);
+void func_00148F40(ScrBlobQ *p);
 void func_001387F0(void);
 void func_00138800(int a, int b);
-int func_00138E90(char *p);
-int func_00138ED8(char *p, int i);
-int func_001390C8(char *p, int i);
-int func_00139120(char *p, int i);
+int func_00138E90(ScrBlobQ *p);
+int func_00138ED8(ScrBlobQ *p, int i);
+int func_001390C8(ScrBlobQ *p, int i);
+int func_00139120(ScrBlobQ *p, int i);
 int func_00145558(void);
 float func_0013B7B8(int id);
 int func_00139B30(int v);
 
 extern struct { int id; int flags; } D_0058E8F0[];
 
-void func_00148F40(char *p)
+void func_00148F40(ScrBlobQ *p)
 {
     int n = func_00138E90(p);
     int i;
@@ -51,7 +49,7 @@ void func_00148F40(char *p)
     }
 }
 
-int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag)
+int func_00149080(ScrBlobQ *p, AtelSepHeader *hdr, int sep_only, int idx, int flag)
 {
     int ret = 0;
     int saved_idx = idx;
@@ -69,12 +67,12 @@ int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag)
     if (hdr == 0) {
         return 0;
     }
-    q = hdr;
+    q = hdr->sizes;
     {
         int w0 = *q++;
 
         if ((w0 & 0xC0000000) != 0 && w0 >= 0) {
-            char *data = (char *)q + 0x1C;
+            char *data = (char *)q + (sizeof(*hdr) - sizeof(*q));
             int size = w0 & 0x3FFFFFFF;
 
             while (idx > 0) {
@@ -98,9 +96,9 @@ int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag)
     return ret;
 }
 
-int AtelSndTransSepSPKDataGroup(int a, int b, int c)
+int AtelSndTransSepSPKDataGroup(ScrBlobQ *a, AtelSepHeader *b, int c)
 {
-    int r = func_00149080((char *)a, (int *)b, 1, c, 0);
+    int r = func_00149080(a, b, 1, c, 0);
 
     SndSyncTrans(1);
     return r;
@@ -249,7 +247,7 @@ float func_00149678(void) {
     float v;
 
     if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0) {
-        v = func_00138FC8((char *)D_0058E3D8->script);
+        v = func_00138FC8(D_0058E3D8->script);
     } else {
         v = 0.0f;
     }
@@ -262,7 +260,7 @@ float func_001496F0(int i) {
     float v;
 
     if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0) {
-        v = func_00138FF0((char *)D_0058E3D8->script, i);
+        v = func_00138FF0(D_0058E3D8->script, i);
     } else {
         v = 0.0f;
     }
@@ -273,12 +271,12 @@ float func_001496F0(int i) {
 s32 func_00149770(void) {
     EvGameState *temp_17;
     s32 var_16;
-    s8 *temp_4;
+    ScrBlobQ *temp_4;
 
     temp_17 = AtelChangeCurrentCtrl(0);
     if (D_0058E3D8->flags.u & 1) {
         var_16 = 0;
-        temp_4 = (char *)D_0058E3D8->script;
+        temp_4 = D_0058E3D8->script;
         if (temp_4 != 0) {
             var_16 = func_00139080(temp_4);
         }
@@ -300,9 +298,9 @@ int AtelGetGuideMapActorInfo(int idx, GuideMapActorInfo *out)
     EvGameState *old = AtelChangeCurrentCtrl(0);
 
     if ((D_0058E3D8->flags.u & 1) && D_0058E3D8->script != 0 && out != 0) {
-        if (idx < func_00139080((char *)D_0058E3D8->script)) {
-            int id = func_001390C8((char *)D_0058E3D8->script, idx);
-            int flags = func_00139120((char *)D_0058E3D8->script, idx);
+        if (idx < func_00139080(D_0058E3D8->script)) {
+            int id = func_001390C8(D_0058E3D8->script, idx);
+            int flags = func_00139120(D_0058E3D8->script, idx);
             Actor *a = AtelGetBasicWork(id);
             int overrideFlags;
 
@@ -392,7 +390,7 @@ int func_00149A98(int v)
 
 void SndSetFootSep(s32 a, s32 b, s32 c, s32 d);
 /* The two alternating banks share channel 4, set only from the first row. */
-static inline void registerFootBank(void *p, int kind, int ch0, int ch1, int ch2, int ch3) {
+static inline void registerFootBank(ScrBlobQ *p, int kind, int ch0, int ch1, int ch2, int ch3) {
     int slot, i;
 
     for (slot = 0; slot < 16; slot++) {
@@ -412,7 +410,7 @@ static inline void registerFootBank(void *p, int kind, int ch0, int ch1, int ch2
     }
 }
 
-void AtelEventRegistFootInfo(void *p) {
+void AtelEventRegistFootInfo(ScrBlobQ *p) {
     registerFootBank(p, 0, 0, 1, 4, 5);
     registerFootBank(p, 1, 2, 3, 6, 7);
     registerFootBank(p, 2, 8, 9, 4, 13);
@@ -443,7 +441,7 @@ void func_00149E00(int on)
     }
 }
 
-void func_00149E88(char *p, int on)
+void func_00149E88(ScrBlobQ *p, int on)
 {
     int i = 0;
     int n = func_00138E90(p);
@@ -493,7 +491,7 @@ void func_0014A000(int v)
     if (v != r->x28) {
         r->x28 = v;
         if (D_0058E3D8->script) {
-            func_00149E88((char *)D_0058E3D8->script, v);
+            func_00149E88(D_0058E3D8->script, v);
         }
         func_00149E00(v);
     }
@@ -501,8 +499,8 @@ void func_0014A000(int v)
 
 void AtelExecEventSound(void)
 {
-    ActorInitTable *table;
-    ActorInitRecord *record;
+    AtelSoundTable *table;
+    AtelSoundRecord *record;
     s32 context;
     EvGameState *table1;
     s32 i;
@@ -517,17 +515,15 @@ void AtelExecEventSound(void)
     {
         if (((flags & 0x03000008) == 8) && (MsBattleCheck() == 0))
         {
-            /* DEBT(CAST): resource bytes contain a count and typed trailing records. */
-            table = (ActorInitTable *)func_00139228((char *)D_0058E3D8->script);
+            table = func_00139228(D_0058E3D8->script);
             context = D_0058E3D8->w1F4;
             if (table != 0)
             {
                 for (i = 0; i < table->count; i++)
                 {
                     record = &table->records[i];
-                    record->payload.self = record;
-                    /* DEBT(CAST): initializer API takes an integer payload address. */
-                    func_00135F60((s32)&record->payload, 0, context);
+                    record->work.param = &record->params;
+                    func_00135F60(&record->work, 0, context);
                 }
             }
             flagsAfter = D_0058E3D8->flags.u;
@@ -894,9 +890,9 @@ int func_0014AA50(int bit)
     return (D_0058E420 >> bit) & 1;
 }
 
-void AtelEventLoadMusic(char *unused)
+void AtelEventLoadMusic(ScrBlobQ *script)
 {
-    int n = func_00138DF0();
+    int n = func_00138DF0(script);
 
     if (n < 0) {
         n &= 0xFFFF;
@@ -907,9 +903,9 @@ void AtelEventLoadMusic(char *unused)
     }
 }
 
-void AtelEventPlayMusic(char *unused)
+void AtelEventPlayMusic(ScrBlobQ *script)
 {
-    int v = func_00138DF0();
+    int v = func_00138DF0(script);
 
     if (v < 0) {
         int fade = ((u32)v >> 16) & 0x7FFF;

@@ -46,43 +46,17 @@ extern void SndSepVolumeDirect(s32 id, s32 vol);
 extern void SndSepPanDirect(s32 id, s32 pan);
 extern void SndSepPlay(s32 id, s32 pan, s32 vol);
 
-typedef struct {
-    u16 flags;
-    u8 b02;
-    u8 b03;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-} Snd3dParam;
-
-typedef struct {
-    s32 w0;
-    Snd3dParam *param;
-    union {
-        u16 id;
-        struct {
-            float x, y, z;
-            float x2, y2, z2;
-        } pos;
-    } u;
-    u8 b20;
-    u8 b21;
-    u8 pad22[2];
-} Snd3dWork;
-
 extern u_long128 D_0058D150;
 
-void func_00135F60(int a, int b, int c)
+void func_00135F60(Snd3dWork *work, int b, int c)
 {
     float v0[4];
     float v1[4];
     float v2[4];
-    register Snd3dWork *w __asm__("$19") = (Snd3dWork *)a;
+    register Snd3dWork *w __asm__("$19") = work; /* DEBT(REG): retain the sound slot in s3 across actor and camera calls. */
     Snd3dParam *param;
     s32 flags;
-    register float t __asm__("$f4");
+    register float t __asm__("$f4"); /* DEBT(REG): gcc otherwise uses f1 for the interpolation factor. */
     float dist;
     float angle;
     float s;
@@ -90,7 +64,7 @@ void func_00135F60(int a, int b, int c)
     s32 pan;
 
     param = w->param;
-    if (w->w0 == 0 || param == 0) {
+    if (w->sep == 0 || param == 0) {
         return;
     }
     flags = param->flags;
@@ -115,7 +89,7 @@ void func_00135F60(int a, int b, int c)
         D_0058D1E0 = 0;
     }
     if (flags & 2) {
-        u16 id = w->u.id;
+        u16 id = w->source.actorId;
         s32 kind;
         func_00142FF0(id, &v0[0], &v0[1], &v0[2]);
         kind = func_00148A38(id);
@@ -124,16 +98,16 @@ void func_00135F60(int a, int b, int c)
             flags |= 1;
         }
     } else {
-        float x = w->u.pos.x;
-        float y = w->u.pos.y;
-        float z = w->u.pos.z;
+        float x = w->source.pos.start[0];
+        float y = w->source.pos.start[1];
+        float z = w->source.pos.start[2];
         v0[0] = x;
         v0[1] = y;
         v0[2] = z;
         if (flags & 1) {
-            float x2 = w->u.pos.x2;
-            float y2 = w->u.pos.y2;
-            float z2 = w->u.pos.z2;
+            float x2 = w->source.pos.end[0];
+            float y2 = w->source.pos.end[1];
+            float z2 = w->source.pos.end[2];
             v1[0] = x2;
             v1[1] = y2;
             v1[2] = z2;
@@ -186,28 +160,28 @@ void func_00135F60(int a, int b, int c)
     if (angle < -1.5707963705062866f) {
         angle = -3.1415927410125732f - angle;
     }
-    if (dist <= param->f10) {
+    if (dist <= param->panNear) {
         s = 0.0f;
-    } else if (dist >= param->f14 || param->f14 == param->f10) {
+    } else if (dist >= param->panFar || param->panFar == param->panNear) {
         s = 1.0f;
     } else {
-        s = (dist - param->f10) / (param->f14 - param->f10);
+        s = (dist - param->panNear) / (param->panFar - param->panNear);
         s = (s < 0.0f) ? 0.0f : ((s > 1.0f) ? 1.0f : s);
     }
-    s *= param->f04;
+    s *= param->panScale;
     angle *= s;
     {
-        float min_d = param->f08;
+        float min_d = param->volumeNear;
         if (dist < min_d) {
-            vol = (s32)((float)param->b03 * D_0058D1E4);
+            vol = (s32)((float)param->nearVolume * D_0058D1E4);
         } else {
-            float max_d = param->f0C;
+            float max_d = param->volumeFar;
             if (dist > max_d || max_d == min_d) {
-                vol = (s32)((float)param->b02 * D_0058D1E4);
+                vol = (s32)((float)param->farVolume * D_0058D1E4);
             } else {
                 float u = (dist - min_d) / (max_d - min_d);
                 float d = D_0058D1E4;
-                u = (float)param->b03 * (1.0f - u) + (float)param->b02 * u;
+                u = (float)param->nearVolume * (1.0f - u) + (float)param->farVolume * u;
                 vol = (s32)(u * d);
                 vol = (vol < 0) ? 0 : ((vol >= 0x80) ? 0x7F : vol);
             }
@@ -219,17 +193,17 @@ void func_00135F60(int a, int b, int c)
         vol = 0;
     }
     if (b == 0) {
-        SndSepVolumeDirect(w->w0, vol);
-        SndSepPanDirect(w->w0, pan);
-        w->b21 = vol;
+        SndSepVolumeDirect(w->sep, vol);
+        SndSepPanDirect(w->sep, pan);
+        w->volume = vol;
     } else {
-        SndSepPlay(w->w0, pan, vol);
-        w->b21 = vol;
+        SndSepPlay(w->sep, pan, vol);
+        w->volume = vol;
     }
-    w->b20 = pan;
+    w->pan = pan;
 }
 
-void func_00136428(int a, int b) {
+void func_00136428(Snd3dWork *a, int b) {
     func_00135F60(a, b, 0x100);
 }
 
@@ -241,11 +215,11 @@ void func_00136440(float v) {
     D_0058D1E8 = v;
 }
 
-/* DEBT(CAST): this table uses signed address comparisons and an integer-address helper interface. */
+/* DEBT(CAST): the loop compares EE addresses as signed words. */
 void func_00136450(void)
 {
-    Q1F0Ent *next;
-    Q1F0Ent *entry;
+    Snd3dWork *next;
+    Snd3dWork *entry;
     float value;
 
     value = D_0058D1E4 + D_0058D1E8;
@@ -264,12 +238,12 @@ void func_00136450(void)
     do
     {
         next++;
-        func_00135F60((s32) entry, 0, 0x100);
+        func_00135F60(entry, 0, 0x100);
         entry = next;
     } while ((s32) next < (s32) (D_0058D1F0 + 16));
 }
 
-void *AtelGetSnd3dWork(s32 id) {
+Snd3dWork *AtelGetSnd3dWork(s32 id) {
     s32 n;
 
     if (id >= 0) {
@@ -287,7 +261,7 @@ void *AtelGetSnd3dWork(s32 id) {
 void func_00136520(int i)
 {
     int idx;
-    Q1F0Ent *e;
+    Snd3dWork *e;
 
     if (i >= 0) {
         if (i > 15) {
@@ -299,10 +273,10 @@ void func_00136520(int i)
         idx = 0;
     }
     e = &D_0058D1F0[idx];
-    e->w0 = 0;
-    e->w4 = 0;
-    e->b20 = 0;
-    e->b21 = 0;
+    e->sep = 0;
+    e->param = 0;
+    e->pan = 0;
+    e->volume = 0;
 }
 
 void AtelClearSnd3dWorkAll(void) {

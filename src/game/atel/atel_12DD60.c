@@ -33,22 +33,22 @@ int func_0012DDC8(Actor *a, void *op, ScriptCtx *ctx)
     int o = AtelPopStackInteger(a, ctx);
     int v = AtelPopStackInteger(a, ctx);
     int k = AtelPopStackInteger(a, ctx);
-    OpArgs *r;
+    Snd3dWork *r;
 
-    o = (int)AtelGetRealVarAdrs(a, o);
+    o = (int)AtelGetRealVarAdrs(a, o); /* DEBT(CAST): reuse the offset register for the resolved sound parameters across the slot lookup. */
     r = AtelGetSnd3dWork(k);
-    r->v0 = v;
-    r->v1 = o;
+    r->sep = v;
+    r->param = (Snd3dParam *)o;
     return 1;
 }
 
 int func_0012DE58(Actor *a, void *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
-    U0Q1F0 *e = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
+    Snd3dWork *e = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
 
-    if (e->p4) {
-        *e->p4 |= 2;
-        e->h8 = n;
+    if (e->param) {
+        e->param->flags |= 2;
+        e->source.actorId = n;
     }
     return 1;
 }
@@ -57,7 +57,7 @@ int func_0012DED0(Actor *a, void *op, ScriptCtx *ctx)
 {
     float x, y, z;
     int k;
-    V0Rec1364F0 *r;
+    Snd3dWork *r;
 
     z = AtelPopStackFloat(a, ctx);
     y = AtelPopStackFloat(a, ctx);
@@ -65,16 +65,16 @@ int func_0012DED0(Actor *a, void *op, ScriptCtx *ctx)
     k = AtelPopStackInteger(a, ctx);
     r = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
 
-    if (r->flags != 0) {
-        *r->flags &= ~2;
+    if (r->param != 0) {
+        r->param->flags &= ~2;
         if (k) {
-            r->v14[0] = x;
-            r->v14[1] = y;
-            r->v14[2] = z;
+            r->source.pos.end[0] = x;
+            r->source.pos.end[1] = y;
+            r->source.pos.end[2] = z;
         } else {
-            r->v8[0] = x;
-            r->v8[1] = y;
-            r->v8[2] = z;
+            r->source.pos.start[0] = x;
+            r->source.pos.start[1] = y;
+            r->source.pos.start[2] = z;
         }
     }
     return 1;
@@ -82,10 +82,10 @@ int func_0012DED0(Actor *a, void *op, ScriptCtx *ctx)
 
 int func_0012DFB0(Actor *a, void *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
-    U0Q1F0 *e = AtelGetSnd3dWork(n);
+    Snd3dWork *e = AtelGetSnd3dWork(n);
 
-    if (e->w0) {
-        SndSepStop(e->w0);
+    if (e->sep) {
+        SndSepStop(e->sep);
         func_00136520(n);
     }
     return 1;
@@ -93,10 +93,10 @@ int func_0012DFB0(Actor *a, void *op, ScriptCtx *ctx) {
 
 s32 func_0012E000(Actor *a, void *op, ScriptCtx *ctx)
 {
-    s32 *p = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
+    Snd3dWork *p = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
 
-    if (*p != 0) {
-        func_00136428((int)p, 1);
+    if (p->sep != 0) {
+        func_00136428(p, 1);
     }
     return 1;
 }

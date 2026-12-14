@@ -172,7 +172,7 @@ void func_0014AD08(u8 v);
 int AtelGetCurrentActorTotal(void);
 int AtelGetActorType(int);
 int func_0013B318(Actor *a, int i);
-int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag);
+int func_00149080(ScrBlobQ *p, AtelSepHeader *hdr, int sep_only, int idx, int flag);
 int func_00149770(void);
 #include "ffx/guide_actor.h"
 void Sg_Flash(int, int, int, int);

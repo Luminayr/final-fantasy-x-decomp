@@ -13,7 +13,7 @@ void func_00104F28(int a, int b);
 struct R0Heap;
 void func_0011BF50(struct R0Heap *h);
 void Sg_MemCheckHeap(struct R0Heap *h, void *b, s32 c);
-void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g);
+void AtelActorSetUp2(int a, ScrBlobQ *b, int c, int d, int e, int f, int g);
 extern float D_0057F664;
 extern float D_003038F0;
 extern float D_0057F670;
@@ -75,7 +75,7 @@ typedef struct AtelFootTable {
     AtelFootRow rows[1];
 } AtelFootTable;
 
-AtelFootTable *func_00139178(char *script, int kind, int index);
+AtelFootTable *func_00139178(ScrBlobQ *script, int kind, int index);
 
 typedef struct AtelGuideActors {
     s32 count;
@@ -111,9 +111,9 @@ void func_001386A0(int id);
 int func_0015A550(void);
 u32 func_00138638(void);
 void AtelSetPos(Actor *a, int flag, float x, float z);
-void func_00149E88(char *p, int v);
+void func_00149E88(ScrBlobQ *p, int v);
 void func_00149E00(int v);
-int func_00138DF0(); /* DEBT(TYPE): takes the data blob (c_138D78.c); AtelEventLoadMusic passes nothing */
+int func_00138DF0(ScrBlobQ *p);
 extern char D_0056AF30[];
 extern char D_0056AF48[];
 extern u64 D_006F2D58;
@@ -133,12 +133,11 @@ void func_00124DA0(void);
 void AtelEventSetUp(int v);
 void MsCameraGetPosNow(int i, float *out);
 void AtelRegistShape(int a, int b);
-int func_00139080(char *p);
+int func_00139080(ScrBlobQ *p);
 void func_00104248(int idx, char *str);
 extern char D_0057DAA8[];
 extern char D_005693E0[];
 extern char D_005693E8[];
 int func_002F0008(char *buf, const char *fmt, ...);
 float func_002D46B0(float a, float b, float c);
-typedef struct U0Q1F0 { s32 w0; u16 *p4; u16 h8; } U0Q1F0; /* DEBT(CAST): view of Q1F0Ent (q1.h) where that header is not visible */
 #endif

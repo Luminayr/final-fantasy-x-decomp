@@ -166,14 +166,6 @@ void func_002D4D58(float *out, float a, float b, float c); /* DEBT(TYPE): asm, a
 float sqrtf(float x); /* libm, linked at 0x2E9708 */
 void func_001495A8(int id, float *px, float *py, float *pz); /* DEBT(TYPE): argument roles unknown */
 
-/* record returned by AtelGetSnd3dWork as used by func_0012DED0 (DEBT(NAME): field names unknown) */
-typedef struct V0Rec1364F0 {
-    /* 0x00 */ u32 w0;
-    /* 0x04 */ u16 *flags;
-    /* 0x08 */ float v8[3];
-    /* 0x14 */ float v14[3];
-} V0Rec1364F0;
-
 int func_002D47E8(float a, float b, float c, float d, float e, float f);
 
 #endif

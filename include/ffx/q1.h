@@ -181,8 +181,7 @@ extern float D_0058D1E8;
 extern char D_0056A520[];
 extern char D_0056A518[];
 extern char D_0030B2C0[];
-typedef struct Q1F0Ent { int w0; int w4; u8 pad8[0x18]; u8 b20; u8 b21; u8 pad22[2]; } Q1F0Ent; /* DEBT(NAME): 0x24-byte entry at D_0058D1F0 */
-extern Q1F0Ent D_0058D1F0[16];
+extern Snd3dWork D_0058D1F0[16];
 void func_00139748(int v);
 void AtelMapLoadBtl(int v);
 void AtelMapLoadNoCache(int v);
@@ -303,22 +302,22 @@ typedef struct AtelExpansion {
     int addChr, w8, actorsOffset, w10;
     float guideRotation;
     int guideActorsOffset;
-    int footOffset0, footOffset1, w24, w28, w2C, footOffset2, footOffset3, w38;
+    int footOffset0, footOffset1, soundTableOffset, listOffset, footWorkOffset, footOffset2, footOffset3, music;
     int extraOffset;
 } AtelExpansion;
 
 typedef struct AtelExpansionExtra {
     u8 p0[4];
-    int w4, w8, wC;
+    int keyTableOffset, soundEventOffset, localizedMapsOffset;
     u8 p10[0x34];
     float guideRotations[1];
 } AtelExpansionExtra;
 
 extern char D_0056A6A0[];
 
-AtelExpansion *func_00138D60(char *p);
-AtelExpansionExtra *func_00138D78(char *p);
-float func_00138FC8(char *p);
+AtelExpansion *func_00138D60(ScrBlobQ *p);
+AtelExpansionExtra *func_00138D78(ScrBlobQ *p);
+float func_00138FC8(ScrBlobQ *p);
 
 extern int D_0058E40C;
 extern int D_0058E410;
@@ -330,10 +329,10 @@ int func_00172F80(int a, int b);
 void TkSetEventJumpMapNo(int a, int b);
 void func_00139700(int a, int b, int c);
 
-void func_001397F0(char *p, int b, int c);
-int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag);
+void func_001397F0(ScrBlobQ *p, int b, int c);
+int func_00149080(ScrBlobQ *p, AtelSepHeader *hdr, int sep_only, int idx, int flag);
 void func_00136430(float v);
-void func_00139A00(char *p, int b);
+void func_00139A00(ScrBlobQ *p, int b);
 
 int func_00124BC8(void);
 int func_00124BE8(void);
@@ -373,7 +372,7 @@ extern char D_0030B8C0[];
 int func_00138C68(void);
 
 extern char D_0030B908[];
-char *func_0013A2E8(char *p, int k);
+CamInfo *func_0013A2E8(ScrBlobQ *p, int k);
 
 u16 *func_0014B4F8(int type);
 void func_0013A3B8(Actor *a, int b, int i, int v);
@@ -390,7 +389,7 @@ void func_00138B58(void);
 extern char D_0056A6A8[];
 extern char D_0056A6E0[];
 extern char D_0056A6C0[];
-int AtelGetMapIndex(char *p, int i);
+int AtelGetMapIndex(ScrBlobQ *p, int i);
 
 int func_0013B068(Actor *a);
 int AtelGetBindPCFromID(int id);
@@ -571,7 +570,7 @@ void AtelInitInternalActorWork(int id);
 
 extern int D_0058E3DC;
 void func_00142FF0(int id, float *px, float *py, float *pz);
-int func_00143DB8(Actor *a);
+int func_00143DB8(ScrBlobQ *a);
 void func_00143E18(Actor *a);
 void func_00143E78(Actor *a);
 

@@ -670,8 +670,56 @@ typedef struct ActorHdr {
     int o30;
 } ActorHdr;
 
+/* Shared by ATEL sound slots, event resources and footstep playback. */
+typedef struct Snd3dParam {
+    u16 flags;
+    u8 farVolume, nearVolume;
+    float panScale;
+    float volumeNear, volumeFar;
+    float panNear, panFar;
+} Snd3dParam;
+
+typedef struct Snd3dWork {
+    s32 sep;
+    Snd3dParam *param;
+    union {
+        u16 actorId;
+        struct {
+            float start[3];
+            float end[3];
+        } pos;
+    } source;
+    u8 pan, volume;
+    u8 pad22[2];
+} Snd3dWork;
+
+typedef struct AtelSoundRecord {
+    Snd3dParam params;
+    Snd3dWork work;
+} AtelSoundRecord;
+
+typedef struct AtelSoundTable {
+    s32 count;
+    AtelSoundRecord records[1];
+} AtelSoundTable;
+
+typedef struct AtelSepHeader {
+    s32 sizes[8]; /* Top two bits of the first size encode format flags. */
+} AtelSepHeader;
+
+typedef struct AtelEventHeader {
+    char magic[4];
+    int scriptOffset;
+    int textOffset;
+    int sepOffset;
+    int transferOffset;
+    int alternateTextOffset;
+} AtelEventHeader;
+
 typedef struct ScrBlobQ {
-    u8 p00[0xC];
+    u8 p00[4];
+    int cameraOffset;
+    int cameraEnd;
     int initOffset;
     int byteSize;
     u16 lineCount;
@@ -957,12 +1005,14 @@ typedef struct OpList {
 } OpList;
 
 typedef struct CamInfo {
-    u8 pad0[6];
+    s16 mapIndex;
+    u8 pad2[4];
     s16 h06;
     float f08;
     float f0C;
     float f10;
     float f14;
+    u8 pad18[8];
 } CamInfo;
 
 typedef struct Pair32 {
@@ -1019,7 +1069,8 @@ typedef struct EvGameState {
     u32 w1F4;
     ScrBlobQ **a1F8;
     int *a1FC;
-    int w200, w204;
+    int w200;
+    AtelSepHeader *sepHeader;
     float f208;
     int w20C;
     union {

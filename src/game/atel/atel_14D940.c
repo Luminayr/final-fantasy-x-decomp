@@ -670,8 +670,8 @@ extern void func_0014ADC8(void);
 extern void func_2058750(void);
 extern int TkCdReadWithMallocWithMessage(int a, int b);
 extern void func_0014D7B8(char *);
-extern int func_00138E60(char *);
-extern int AtelGetMapIndex(char *, int);
+extern int func_00138E60(ScrBlobQ *);
+extern int AtelGetMapIndex(ScrBlobQ *, int);
 extern void MsBattleInitAtEvent(int);
 extern int TOFTCTransfer(char *);
 extern int func_20590E8(int, int);
@@ -682,18 +682,18 @@ extern int func_2058D08(int, int);
 extern void func_00124748(int);
 extern void func_00124708(int);
 extern int func_2058CF0(int);
-extern void AtelActorSetUp2(int a, int b, int c, int d, int e, int f, int g);
+extern void AtelActorSetUp2(int a, ScrBlobQ *b, int c, int d, int e, int f, int g);
 extern int TkCdReadSync(int);
-extern void AtelEventLoadMusic(char *);
-extern void AtelEventSetUpSep(int a, int b, int c);
-extern void func_00139A08(char *);
+extern void AtelEventLoadMusic(ScrBlobQ *script);
+extern void AtelEventSetUpSep(ScrBlobQ *a, AtelSepHeader *b, int c);
+extern void func_00139A08(ScrBlobQ *);
 extern void AtelMapLoadNoCache(int);
 extern void func_00139748(int);
 extern void func_0014D8A8(void);
 extern void func_00139588(void);
-extern char *func_00139048(char *p);
+extern char *func_00139048(ScrBlobQ *p);
 extern void func_002D6C08(void);
-extern void AtelEventPlayMusic(char *);
+extern void AtelEventPlayMusic(ScrBlobQ *script);
 extern void func_0014AA00(void);
 extern void func_00138A48(void);
 
@@ -712,7 +712,8 @@ void AtelEventSetUp(int id)
     int hasDbg;
     int mapIdx;
     char *ev;
-    char *s3;
+    AtelEventHeader *header;
+    ScrBlobQ *s3;
     int s1;
     int bufSize;
     int buf;
@@ -758,8 +759,9 @@ void AtelEventSetUp(int id)
     p14 = 0;
     AtelPs2DebugString(D_0056B2E8);
     func_0014DB28(0, (int)ev);
-    s3 = ev + *(int *)(ev + 4);
-    func_0014D7B8(s3 + *(int *)(s3 + 0xC));
+    header = (AtelEventHeader *)ev;
+    s3 = (ScrBlobQ *)(ev + header->scriptOffset);
+    func_0014D7B8((char *)s3 + s3->initOffset);
     s1 = func_00138E60(s3);
     mapIdx = AtelGetMapIndex(s3, 0);
     AtelPs2DebugString(D_0056B2F8);
@@ -767,17 +769,17 @@ void AtelEventSetUp(int id)
     MsBattleInitAtEvent(mapIdx);
     AtelPs2DebugString(D_0056B320);
     AtelPs2DebugString(D_0056B338);
-    bufSize = AtelGetActorBufferSize((ScrBlobQ *)s3);
+    bufSize = AtelGetActorBufferSize(s3);
     buf = func_0014DA58(0, bufSize);
     AtelPs2DebugString(D_0056B348);
-    if (*(int *)(ev + 8) != 0) {
-        p8 = ev + *(int *)(ev + 8);
+    if (header->textOffset != 0) {
+        p8 = ev + header->textOffset;
     }
-    if (*(int *)(ev + 0x14) != 0) {
-        p14 = ev + *(int *)(ev + 0x14);
+    if (header->alternateTextOffset != 0) {
+        p14 = ev + header->alternateTextOffset;
     }
-    if (*(int *)(ev + 0x10) != 0) {
-        char *p10 = ev + *(int *)(ev + 0x10);
+    if (header->transferOffset != 0) {
+        char *p10 = ev + header->transferOffset;
         AtelPs2DebugString(D_0056B360);
         func_0014D7D0((int)p10);
         TOFTCTransfer(p10);
@@ -806,16 +808,16 @@ void AtelEventSetUp(int id)
         }
         dbg.count = i;
         if (hasDbg != 0) {
-            AtelActorSetUp2(buf, (int)s3, (int)p8, (int)p14, func_2058CF0(0), (int)&dbg, bufSize);
+            AtelActorSetUp2(buf, s3, (int)p8, (int)p14, func_2058CF0(0), (int)&dbg, bufSize);
             for (i = 0; i < dbg.count; i++) {
                 func_00124708(func_2058D08(0, i));
             }
         } else {
-            AtelActorSetUp2(buf, (int)s3, (int)p8, (int)p14, 0, 0, bufSize);
+            AtelActorSetUp2(buf, s3, (int)p8, (int)p14, 0, 0, bufSize);
         }
     } else {
         AtelPs2DebugString(D_0056B380);
-        AtelActorSetUp2(buf, (int)s3, (int)p8, (int)p14, 0, 0, bufSize);
+        AtelActorSetUp2(buf, s3, (int)p8, (int)p14, 0, 0, bufSize);
         AtelPs2DebugString(D_0056B390);
     }
     AtelPs2DebugString(D_0056B3A8);
@@ -825,10 +827,10 @@ void AtelEventSetUp(int id)
     AtelEventLoadMusic(s3);
     AtelPs2DebugString(D_0056B3E0);
     {
-        int off = *(int *)(ev + 0xC);
-        char *pC = (off != 0) ? (ev + off) : 0;
+        int off = header->sepOffset;
+        AtelSepHeader *pC = off ? (AtelSepHeader *)(ev + off) : 0;
         AtelPs2DebugString(D_0056B3F0);
-        AtelEventSetUpSep((int)s3, (int)pC, 1);
+        AtelEventSetUpSep(s3, pC, 1);
     }
     AtelPs2DebugString(D_0056B400);
     SndSepLock(0);
