@@ -7,7 +7,6 @@
 
 #include "vu0.h"
 
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
 
 int func_002B0FC0(ScriptThread *thread, int result)
 {

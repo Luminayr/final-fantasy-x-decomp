@@ -403,7 +403,6 @@ void MsEffectTerminate(int key);
 
 /* ---- func_00295418 ---- */
 int func_002B3D68(int n);
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id); /* same as s6.h */ /* random number below n (role guess) */
 /* ---- opus_cscale_get ---- */
 float MsGetChrHeight(int id); /* same as q4.h */
 float MsGetChrWidth(int id);

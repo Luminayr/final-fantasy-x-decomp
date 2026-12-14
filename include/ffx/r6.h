@@ -7,29 +7,6 @@
 extern char D_005737F0[];   /* "%s" */
 extern char D_005737F8[];   /* build date string */
 
-/* Object at D_0054D5E8. DEBT(NAME): guessed from field use only. */
-typedef struct R6Vt {
-    u8 pad0[0x50];
-    int (*f50)(int a);
-} R6Vt;
-
-typedef struct R6Obj {
-    u8 pad0[0x20];
-    u_long128 *p20;
-    u8 pad24[4];
-    int w28;
-    int w2C;
-    u8 pad30[8];
-    u16 h38;
-    u8 b3A;
-    u8 pad3B[0x15];
-    R6Vt *vt50;
-    int w54;                    /* saved D_003F3944 (func_002B19C8) */
-    int w58;
-    u8 pad5C[0xA8 - 0x5C];
-    void *pA8;                  /* work buffer set up by opu_et_init */
-} R6Obj;
-
 /* Source/destination pair copied by the 0x27BC40 family. DEBT(NAME): guessed */
 typedef struct R6Src {
     u8 pad0[8];
@@ -53,7 +30,14 @@ extern char D_00574D68[];
 extern char D_00574CA8[];
 extern char D_005753B0[];
 extern u8 D_00704012;
-extern R6Obj *D_0054D5E8[];
+extern OpusPool *D_0054D5E8[];
+ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
+
+/* DEBT(CAST): direct indexing swaps the EE address registers in the removal loops. */
+static inline ScriptSub *opusSlotAt(OpusPool *pool, int index)
+{
+    return (ScriptSub *)((u8 *)pool->slots.subs + (index << 8));
+}
 
 
 /* The slot retains the key whose delta is subtracted at teardown. */
@@ -74,8 +58,8 @@ typedef struct R6Wvec {
 
 extern u8 D_006EA450[];
 
-void func_00297210(R6Obj *obj, int a);
-void func_002973B8(R6Obj *obj, int a);
+void func_00297210(OpusPool *obj, int a);
+void func_002973B8(OpusPool *obj, int a);
 void func_0027F2E8(ParticleFrameCursor *dst, ShapeAnimation **p);
 
 typedef struct R6Wkw0w1C {

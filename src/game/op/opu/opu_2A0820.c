@@ -542,7 +542,7 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
-        sub->hC0 |= 0x8000;
+        sub->data.draw.flags |= 0x8000;
         pc += 1;
         break;
     case 0x1000:
@@ -550,10 +550,10 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
         b = ((u8 *)pc)[3];
         if (a != 0) {
             f = *(float *)((u8 *)sub + a); /* DEBT(CAST): operand is a byte offset; DEBT(FAKE): temp f only on this path (keeps it in $f20) */
-            sub->hF2 = f;
+            sub->data.draw.hF2 = f;
         }
         if (b != 0) {
-            sub->hF4 = *(float *)((u8 *)sub + b);
+            sub->data.draw.hF4 = *(float *)((u8 *)sub + b);
         }
         pc += 3;
         break;
@@ -563,11 +563,11 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
             f = v;
             v = f * opus_cwidth_scale_get(sub->b18, th->b21E);
         }
-        sub->hC6 = v;
+        sub->data.draw.hC6 = v;
         pc += 2;
         break;
     case 0x3000:
-        sub->hC4 = pc[1];
+        sub->data.draw.hC4 = pc[1];
         pc += 2;
         break;
     }
@@ -579,15 +579,15 @@ u16 *func_002A1658(ScriptThread *th, u16 *pc) {
     s16 val = pc[1];
 
     if (th->flags & 0x1000) {
-        sub->hC4 = val;
+        sub->data.draw.hC4 = val;
     } else {
-        sub->hC6 = val;
+        sub->data.draw.hC6 = val;
     }
     return pc + 2;
 }
 
 u16 *func_002A1680(ScriptThread *th, u16 *pc) {
-    th->sub->hC2 = pc[1];
+    th->sub->data.draw.hC2 = pc[1];
     return pc + 2;
 }
 

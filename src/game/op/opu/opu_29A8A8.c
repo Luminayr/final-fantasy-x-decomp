@@ -113,8 +113,8 @@ void opu_debug_check(void)
     s32 flag;
     s32 reload;
     s32 mode;
-    R6Obj *obj0;
-    R6Obj *obj1;
+    OpusPool *obj0;
+    OpusPool *obj1;
     u32 p2;
     u32 p3;
     s32 i;
@@ -160,9 +160,9 @@ void opu_debug_check(void)
     if (!(pad[0] & 0x30)) {
         if (pad[0] & 0x800) {
             if (pad[2] & 0x100) {
-                obj0->vt50->f50(0);
+                obj0->callbacks->pool.f50(0);
                 if (obj1 != 0) {
-                    obj1->vt50->f50(0);
+                    obj1->callbacks->pool.f50(0);
                 }
                 opu_test_data_read(mode);
                 if (*(s8 *)(hw + 0x4) != 0) {
@@ -175,7 +175,7 @@ void opu_debug_check(void)
 do_reload:
             func_206C380();
             flag = 1;
-            ((void (*)(R6Obj *))func_0029B808)(obj0);
+            ((void (*)(OpusPool *))func_0029B808)(obj0);
             func_2069D88();
             op_oef2_tex_clut_ovl_clear(0xFFFFFFFFU);
             if (*(u16 *)(hw + 0x40) & 0x10) {
@@ -219,13 +219,13 @@ do_reload:
                 }
             }
             if (obj1 != 0) {
-                int (**vt)(int) = (int (**)(int))obj1->vt50;
-                void (**vt2)(int) = (void (**)(int))(vt + 16);
+                OpusCallbacks *vt = obj1->callbacks;
+                OpusPoolCallbacks *pool = &vt->pool;
                 s8 saved = DBG.b15;
                 DBG.b15 = 0;
-                vt2[3](0);
-                vt[0](DBG.w34);
-                ((int (*)(int))vt2[7])(0);
+                pool->f4C(0);
+                vt->f00(DBG.w34);
+                pool->f5C(0);
                 DBG.b15 = saved;
             }
             goto tail;
@@ -522,7 +522,7 @@ void opd_camera_change(int a) {
 }
 
 void func_0029B7D8(void) {
-    D_0054D5E8[0]->vt50->f50(0);
+    D_0054D5E8[0]->callbacks->pool.f50(0);
 }
 
 void func_0029B808(void) {
@@ -1026,14 +1026,14 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
 
     switch (flags & 0xE00) {
     case 0x000:
-        sub->loopcnt[idx] = arg;
+        sub->control.loopcnt[idx] = arg;
         pc += 2;
         break;
     case 0x200:
         func_002967E8(th, pc);
         e = &owu_eff_status[sub->h14];
         r = MsGetDamageInfo(e->key, sub->b18, 0, 0, 0);
-        sub->loopcnt[idx] = r;
+        sub->control.loopcnt[idx] = r;
         if (r != 0) {
             pc += 2;
         } else {
@@ -1043,12 +1043,12 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
     case 0x400:
         r = func_002B3D68((s16)pc[2]);
         pc += 3;
-        sub->loopcnt[idx] = arg + r;
+        sub->control.loopcnt[idx] = arg + r;
         break;
     case 0x600:
         f = *(float *)((char *)sub + arg);
         pc += 2;
-        sub->loopcnt[idx] = f;
+        sub->control.loopcnt[idx] = f;
         break;
     case 0x800:
         max = pc[2];
@@ -1061,14 +1061,14 @@ u16 *func_0029C3D0(ScriptThread *th, u16 *pc) {
         if (arg <= 0) {
             arg = 1;
         }
-        sub->loopcnt[idx] = arg;
+        sub->control.loopcnt[idx] = arg;
         break;
     }
     return pc;
 }
 
 u16 *func_0029C550(ScriptThread *th, u16 *pc) {
-    u8 *cnt = th->sub->loopcnt;
+    u8 *cnt = th->sub->control.loopcnt;
 
     cnt += th->flags >> 12;
     if (--*cnt != 0) {
@@ -1420,42 +1420,19 @@ u16 *func_0029CF78(ScriptThread *th, u16 *pc) {
     return pc;
 }
 
-typedef struct {
-    u8 pad00[0x60];
-    void (*f60)(void *);
-} OpuMemVt;
-
-typedef struct {
-    u8 pad00[0x0C];
-    int w0C;
-    u8 pad10[0x18];
-    int w28;
-    int w2C;
-    u8 pad30[0x20];
-    OpuMemVt *vt50;
-    int w54;
-    int w58;
-    u8 pad5C[0x44];
-    int wA0;
-    int wA4;
-    int wA8;
-    int wAC;
-    int wB0;
-} OpuMemObj300;
-
 u8 *op_heap_init(u8 *buf, int size);
 void op_free(void *a, void *ptr);
 
 u16 *opu_mem(ScriptThread *th, u16 *pc) {
-    OpuMemObj300 *o = (OpuMemObj300 *)&th->pool;
+    OpusPool *o = &th->pool;
     ScriptSub *sub = th->sub;
     int s1, s2, s3;
-    int p1, p2;
+    u8 *p1, *p2;
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         if (sub->pBC != 0) {
-            op_free((void *)(*(int *)((u8 *)th + 0x3A8)), sub->pBC);
+            op_free(th->pool.heap, sub->pBC);
             sub->pBC = 0;
         }
         pc += 1;
@@ -1464,19 +1441,19 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
         s1 = pc[1] << 8;
         s2 = pc[2] << 8;
         s3 = pc[3] << 8;
-        o->wA8 = (int)op_heap_init((u8 *)o->w0C, s1);
+        o->heap = op_heap_init(o->slots.memory, s1);
         pc += 4;
-        o->wAC = s1;
-        o->wA4 = s2;
-        o->wB0 = s3;
-        p1 = o->w0C + s1;
-        o->wA0 = p1;
+        o->heapSize = s1;
+        o->bufferSize = s2;
+        o->sizeB0 = s3;
+        p1 = o->slots.memory + s1;
+        o->buffer = p1;
         p2 = p1 + s2;
-        o->w54 = p2;
-        o->w58 = p2;
-        o->w28 = D_00303550;
-        o->w2C = D_00303550;
-        o->vt50->f60(o);
+        o->w54 = (int)p2;
+        o->w58 = (int)p2;
+        o->slots.w28 = D_00303550;
+        o->slots.w2C = D_00303550;
+        o->callbacks->pool.initMemory(o);
         break;
     }
     return pc;

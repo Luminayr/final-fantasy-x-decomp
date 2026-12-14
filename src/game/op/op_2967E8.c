@@ -43,12 +43,12 @@ extern char D_005750E8[];
 extern char D_00575280[];
 extern u8 D_00703FF5;
 
-R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6);
+OpusPool *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6);
 void *op_heap_init(void *buf, int size);
 int func_00297A10(int h);
 int func_00298AF0(u16 *map);
 void func_00298BB8(void);
-void func_00299D40(R6Obj *o);
+void func_00299D40(OpusPool *o);
 void func_0029A1A8(void);
 void func_0029A1F8(void);
 void opus_free_eff_status(int key);
@@ -235,7 +235,7 @@ extern ScriptSub *_oi_D_00551F00 __asm__("D_00551F00");
 void _oi_func_00295C00(u16 a, u16 b) __asm__("func_00295C00");
 void func_00120108(char *fmt, ...);
 
-R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
+OpusPool *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
 {
     u16 kind = a0;
     u8 *obj = a3;
@@ -254,7 +254,7 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
     int idx;
     u8 *sub;
 
-    D_0054D5E8[kind] = (R6Obj *)obj;
+    D_0054D5E8[kind] = (OpusPool *)obj;
     if (a6 >= 0) {
         _oi_D_007649C4 = a6;
     }
@@ -374,7 +374,7 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         sub[0x18] = b;
     }
     func_00120108(_oi_D_00574A80, a6);
-    return (R6Obj *)obj;
+    return (OpusPool *)obj;
 }
 
 
@@ -396,7 +396,7 @@ u32 opu_et_unit(int a0, int a1, int a2, int a3)
     int i;
     s16 v;
 
-    idx = func_00299E68(obj, a0, 1);
+    idx = func_00299E68((OpusPool *)obj, a0, 1);
     if (idx == 0xFF) {
         return 0xFFFFFFFFU;
     }
@@ -455,19 +455,19 @@ extern char _D_00373560[] __asm__("D_00373560");
 
 void opu_et_init(void)
 {
-    R6Obj *o;
+    OpusPool *o;
 
     D_00373550 = 1;
-    o = (R6Obj *)D_00764A30;
+    o = (OpusPool *)D_00764A30;
     func_0029A1A8();
     o = opu_init(0, D_00373560, _D_00373560, o, 0x200, 0, -1);
-    o->pA8 = op_heap_init(D_00704130, 0x60000);
+    o->heap = op_heap_init(D_00704130, 0x60000);
     o->w58 = 0;
-    o->w2C = o->w28 = D_00303550;
+    o->slots.w2C = o->slots.w28 = D_00303550;
     D_00373550 = 0;
     func_00295EB8(o, 0);
-    o->h38 = 0;
-    *(int *)o->p20 = 0;
+    o->cur_used = 0;
+    o->slots.subs[0].tasks[0].tagged = 0;
 }
 
 int func_002971F0(int a, int b, int c, int d) /* DEBT(TYPE): b..d only forwarded */
@@ -475,23 +475,9 @@ int func_002971F0(int a, int b, int c, int d) /* DEBT(TYPE): b..d only forwarded
     return opu_et_unit(a + 0x10, b, c, d);
 }
 
-typedef struct R6Obj10 {
-    u8 pad0[0x10];
-    s16 *p10;
-    s16 *p14;
-    s16 *p18;
-    int w1C;
-    u8 *p20;
-} R6Obj10;
-
-typedef struct OpuEndUnit {
-    u8 pad0[0x14];
-    u16 h14;
-} OpuEndUnit;
-
-void func_00297210(R6Obj *obj, int a)
+void func_00297210(OpusPool *obj, int a)
 {
-    R6Obj10 *o = (R6Obj10 *)obj;
+    OpusPool *o = obj;
     int eff = func_00299E68(o, a, 0);
     SlotEntry *e;
     int i;
@@ -505,26 +491,26 @@ void func_00297210(R6Obj *obj, int a)
                 opus_free_eff_status(e->key);
             }
         }
-        func_00299EE0((char *)o, a);
-        for (p = o->p10; (idx = *p) >= 0; p++) {
-            if (((ScriptSub *)(o->p20 + (idx << 8)))->b1E == eff) {
-                func_00295EB8((IdList *)o, idx);
+        func_00299EE0(o, a);
+        for (p = o->slots.lists[0]; (idx = *p) >= 0; p++) {
+            if (opusSlotAt(o, idx)->b1E == eff) {
+                func_00295EB8(o, idx);
                 p--;
-                opus_draw_off((IdList *)o, idx);
+                opus_draw_off(&o->slots, idx);
             }
         }
-        for (p = o->p14; (idx = *p) >= 0; p++) {
-            if (((ScriptSub *)(o->p20 + (idx << 8)))->b1E == eff) {
-                func_00295EB8((IdList *)o, idx);
+        for (p = o->slots.lists[1]; (idx = *p) >= 0; p++) {
+            if (opusSlotAt(o, idx)->b1E == eff) {
+                func_00295EB8(o, idx);
                 p--;
-                opus_draw_off((IdList *)o, idx);
+                opus_draw_off(&o->slots, idx);
             }
         }
-        for (p = o->p18; (idx = *p) >= 0; p++) {
-            if (((ScriptSub *)(o->p20 + (idx << 8)))->b1E == eff) {
-                func_00295EB8((IdList *)o, idx);
+        for (p = o->slots.lists[2]; (idx = *p) >= 0; p++) {
+            if (opusSlotAt(o, idx)->b1E == eff) {
+                func_00295EB8(o, idx);
                 p--;
-                opus_draw_off((IdList *)o, idx);
+                opus_draw_off(&o->slots, idx);
             }
         }
     }
@@ -534,34 +520,34 @@ void func_002973A8(int a) {
     func_00297210(D_0054D5E8[0], a);
 }
 
-void func_002973B8(R6Obj *obj, int a)
+void func_002973B8(OpusPool *obj, int a)
 {
-    R6Obj10 *o = (R6Obj10 *)obj;
+    OpusPool *o = obj;
     int eff = opus_get_eff_status_index((Chr *)a, 0, 0);
     s16 *p;
     int idx;
 
     if (eff >= 0) {
         opus_free_eff_status(a);
-        for (p = o->p10; (idx = *p) >= 0; p++) {
-            if (((OpuEndUnit *)(o->p20 + (idx << 8)))->h14 == eff) {
-                func_00295EB8((IdList *)o, idx);
+        for (p = o->slots.lists[0]; (idx = *p) >= 0; p++) {
+            if (opusSlotAt(o, idx)->h14 == eff) {
+                func_00295EB8(o, idx);
                 p--;
-                opus_draw_off((IdList *)o, idx);
+                opus_draw_off(&o->slots, idx);
             }
         }
-        for (p = o->p14; (idx = *p) >= 0; p++) {
-            if (((OpuEndUnit *)(o->p20 + (idx << 8)))->h14 == eff) {
-                func_00295EB8((IdList *)o, idx);
+        for (p = o->slots.lists[1]; (idx = *p) >= 0; p++) {
+            if (opusSlotAt(o, idx)->h14 == eff) {
+                func_00295EB8(o, idx);
                 p--;
-                opus_draw_off((IdList *)o, idx);
+                opus_draw_off(&o->slots, idx);
             }
         }
-        for (p = o->p18; (idx = *p) >= 0; p++) {
-            if (((OpuEndUnit *)(o->p20 + (idx << 8)))->h14 == eff) {
-                func_00295EB8((IdList *)o, idx);
+        for (p = o->slots.lists[2]; (idx = *p) >= 0; p++) {
+            if (opusSlotAt(o, idx)->h14 == eff) {
+                func_00295EB8(o, idx);
                 p--;
-                opus_draw_off((IdList *)o, idx);
+                opus_draw_off(&o->slots, idx);
             }
         }
     }
@@ -691,7 +677,7 @@ void op_et_monster_free(Chr *key)
     int i = opus_get_chr_status_index(key, 0, 0);
     ResEntry *e;
     int idx;
-    R6Obj *o;
+    OpusPool *o;
     int n;
     int mask;
     int j;
@@ -716,7 +702,7 @@ void op_et_monster_free(Chr *key)
             if (idx < 0) {
                 func_00120108(D_00574C60);
             } else {
-                o = (R6Obj *)_mfree_D_00764A30;
+                o = (OpusPool *)_mfree_D_00764A30;
                 n = func_00299E68(o, e->w8, 0);
                 mask = 0x10000;
                 for (j = 0; j < n; j++) {
@@ -726,7 +712,7 @@ void op_et_monster_free(Chr *key)
                 func_002973A8(_mfree_D_00703E20.b[idx]);
                 _mfree_D_00703E20.b[idx] = 0;
                 _mfree_D_00703E20.b60[idx] = 0;
-                opus_mdc_free(e->w8, key, (int)o->pA8);
+                opus_mdc_free(e->w8, key, (int)o->heap);
             }
         }
     }
@@ -1779,7 +1765,6 @@ void func_00299558(void) {
     }
 }
 
-u8 _op_et_bindeff2_func_00299E68(V6Keys *o, int key, int add) __asm__("func_00299E68");
 
 void op_et_bindeff2(Chr *key)
 {
@@ -1791,7 +1776,7 @@ void op_et_bindeff2(Chr *key)
 
     if (D_00703FF5 == 0) {
         h = D_00703E28;
-        idx = _op_et_bindeff2_func_00299E68((V6Keys *)D_0054D5E8[0], h, 1);
+        idx = func_00299E68(D_0054D5E8[0], h, 1);
         if (idx != 0xFF) {
             i = opus_get_chr_status_index(key, 0, 0);
             if (i >= 0) {
@@ -1869,7 +1854,7 @@ void func_00299860(Chr *key, float *src, int unused1, int unused2)
             if (e > 0) {
                 SlotEntry *se = &owu_eff_status[e];
 
-                b = func_002A0820((OpusPool *)D_0054D5E8[0], se->sub, op_oef2_obj_a_get(D_00703E28, 0, 0x20), 1);
+                b = func_002A0820(D_0054D5E8[0], se->sub, op_oef2_obj_a_get(D_00703E28, 0, 0x20), 1);
                 if (b != 0) {
                     func_002B5978(b->v40, src, 16.0f);
                 }
@@ -2016,39 +2001,39 @@ void func_00299CE8(void) {
     }
 }
 
-void func_00299D40(R6Obj *arg)
+void func_00299D40(OpusPool *arg)
 {
-    R6Obj10 *o = (R6Obj10 *)arg;
+    OpusPool *o = arg;
     u16 map[0xF0];
     s16 *p;
     int idx;
-    u8 *sub;
+    ScriptSub *sub;
     u32 v;
 
     if (func_00298AF0(map) != 0) {
-        for (p = o->p10; (idx = *p) >= 0; p++) {
-            sub = o->p20 + (idx << 8);
-            v = map[sub[0x18]];
+        for (p = o->slots.lists[0]; (idx = *p) >= 0; p++) {
+            sub = &o->slots.subs[idx];
+            v = map[sub->b18];
             if (v >= 0xFF) {
                 v = 0xFF;
             }
-            sub[0x18] = v;
+            sub->b18 = v;
         }
-        for (p = o->p14; (idx = *p) >= 0; p++) {
-            sub = o->p20 + (idx << 8);
-            v = map[sub[0x18]];
+        for (p = o->slots.lists[1]; (idx = *p) >= 0; p++) {
+            sub = &o->slots.subs[idx];
+            v = map[sub->b18];
             if (v >= 0xFF) {
                 v = 0xFF;
             }
-            sub[0x18] = v;
+            sub->b18 = v;
         }
-        for (p = o->p18; (idx = *p) >= 0; p++) {
-            sub = o->p20 + (idx << 8);
-            v = map[sub[0x18]];
+        for (p = o->slots.lists[2]; (idx = *p) >= 0; p++) {
+            sub = &o->slots.subs[idx];
+            v = map[sub->b18];
             if (v >= 0xFF) {
                 v = 0xFF;
             }
-            sub[0x18] = v;
+            sub->b18 = v;
         }
     }
 }
@@ -2056,7 +2041,7 @@ void func_00299D40(R6Obj *arg)
 void func_00299E60(void) {
 }
 
-u8 func_00299E68(V6Keys *o, int key, int add)
+u8 func_00299E68(OpusPool *o, int key, int add)
 {
     int i;
 
@@ -2064,7 +2049,7 @@ u8 func_00299E68(V6Keys *o, int key, int add)
         return 0xFF;
     }
     for (i = 0; i < 16; i++) {
-        if (o->key[i] == key) {
+        if (o->res[i] == key) {
             return i;
         }
     }
@@ -2072,16 +2057,16 @@ u8 func_00299E68(V6Keys *o, int key, int add)
         return 0xFF;
     }
     for (i = 0; i < 16; i++) {
-        if (o->key[i] == 0) {
-            o->key[i] = key;
+        if (o->res[i] == 0) {
+            o->res[i] = key;
             return i;
         }
     }
     return 0xFF;
 }
 
-void func_00299EE0(char *base, int key) {
-    int *p = (int *)(base + 0x60);
+void func_00299EE0(OpusPool *pool, int key) {
+    int *p = pool->res;
     int i;
 
     for (i = 15; i >= 0; i--) {
@@ -2277,28 +2262,16 @@ void func_0029A3A0(void) {
     }
 }
 
-/* DEBT(NAME): event host record; ffx-rust opu_end_all */
-typedef struct OpuEndHost {
-    u8 pad0[0x210];
-    u8 b210;
-    u8 pad211[3];
-    u16 h214;
-    u16 pad216;
-    u16 h218;
-    u8 pad21A[6];
-    OpuEndUnit *unit;
-} OpuEndHost;
-
-int func_0029A3D8(OpuEndHost *h)
+int func_0029A3D8(ScriptThread *h)
 {
-    OpuEndUnit *u;
+    ScriptSub *u;
     u_long128 z = 0;
 
     h->h218 = 0;
-    u = h->unit;
+    u = h->sub;
     h->h214 = 0;
     *(u_long128 *)u = z;
-    h->b210 = 1;
+    h->f210 = 1;
     opus_end_all_sub(u->h14);
     return 0;
 }

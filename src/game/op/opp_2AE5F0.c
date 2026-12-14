@@ -407,9 +407,9 @@ s16 *opp_anmm_scale_cscale(OppAnimCtx *o, AnimRes *r, s16 *p, AnimWork *w)
     return p + 3;
 }
 
-u8 *func_002AECB8(AnimCtx *o, R6Obj *r, u8 *p, AnimWork *w)
+u8 *func_002AECB8(AnimCtx *o, OpusPool *r, u8 *p, AnimWork *w)
 {
-    int i = opus_get_weapon_index_by_chrid(((ScriptSub *)((u8 *)r->p20 + (w->h4C << 8)))->b18); /* DEBT(CAST): 0x100-byte sub records */
+    int i = opus_get_weapon_index_by_chrid(opusSlotAt(r, w->h4C)->b18);
     int v;
 
     if (!(o->h21A & 0x1000)) {

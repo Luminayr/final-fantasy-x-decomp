@@ -8,7 +8,7 @@ s16 *func_01B05810(P3Thread *th, s16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        sub->hC0 = 0;
+        sub->data.draw.flags = 0;
         pc += 1;
         break;
     case 0x1000:

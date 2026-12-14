@@ -37,7 +37,6 @@ extern HwRegs2008250 D_2008250;
 extern char D_00575AA8[];
 void func_002B41B0(const char *fmt, ...);
 struct ScriptSub;
-struct ScriptSub *opus_no_get(void *obj300, struct ScriptSub *sub, s16 id);
 void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
 
 void opp_dbg_draw_spl(AnimCtx *o, int b)

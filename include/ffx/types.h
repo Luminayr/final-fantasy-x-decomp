@@ -3949,37 +3949,63 @@ typedef struct ScriptSub {
     u16 hB0;                    /* NAME guess: flag bits tested by the 0x29DD98 family */
     u8 bB2;
     u8 bB3;
-    u8 loopcnt[6];              /* NAME guess: loop counters, indexed by flags >> 12 (indices >= 6 run into the next members) */
+    union {
+        u8 loopcnt[6];
+        struct {
+            u8 padB4[4];
+            s16 id;
+        } local;
+    } control;
     u8 bBA;
     u8 bBB;
     void *pBC;
-    u16 hC0;
-    u16 hC2;
-    s16 hC4;
-    s16 hC6;
-    int wC8;                    /* copied into the draw request by func_002B0178 */
-    u8 padCC[0x14];
-    int *pE0;                   /* resource entry looked up by func_002A4AA0 */
-    u8 padE4[0xE];
-    s16 hF2, hF4;
-    u8 padF6[0xA];
+    union {
+        float localMatrix[4][4];
+        struct {
+            u16 flags;
+            u16 hC2;
+            s16 hC4;
+            s16 hC6;
+            int wC8;                    /* copied into the draw request by func_002B0178 */
+            u8 padCC[0x14];
+            int *resource;
+            u8 padE4[0xE];
+            s16 hF2, hF4;
+            u8 padF6[0xA];
+        } draw;
+    } data;
 } ScriptSub;
 
-typedef struct OpusVt54 {
-    u8 pad00[0x54];
-    void (*f54)(ScriptSub *);
-} OpusVt54;
+struct OpusPool;
+typedef struct OpusPoolCallbacks {
+    u8 pad40[0xC];
+    void (*f4C)(int);
+    int (*f50)(int);
+    void (*releaseSub)(ScriptSub *);
+    u8 pad58[4];
+    int (*f5C)(int);
+    void (*initMemory)(struct OpusPool *);
+} OpusPoolCallbacks;
+
+typedef struct OpusCallbacks {
+    int (*f00)(int);
+    u8 pad04[0x3C];
+    OpusPoolCallbacks pool;
+} OpusCallbacks;
 
 /* Three execution lists and one draw list share the same 0x100-byte slots. */
 typedef struct IdList {
-    u8 pad00[2];
+    u16 kind;
     s16 serial;
     u32 flags;
-    u8 pad08[8];
+    void *p08;
+    u8 *memory;
     s16 *lists[3];
     s16 *draw_list;
     ScriptSub *subs;
-    u8 pad24[0x10];
+    struct OpusPool *owner;
+    int w28, w2C;
+    u8 pad30[4];
     u16 count;
     u16 max_used;
 } IdList;
@@ -3987,13 +4013,17 @@ typedef struct IdList {
 typedef struct OpusPool {
     IdList slots;
     u16 cur_used;
-    u8 pad3A[0x16];
-    OpusVt54 *vt50;
-    u8 pad54[8];
+    u8 b3A;
+    u8 pad3B[0x15];
+    OpusCallbacks *callbacks;
+    int w54, w58;
     int camera;
-    int res[4];
-    u8 pad70[0x38];
-    void *pA8;
+    int res[16];                 /* keys searched by func_00299E68 */
+    u8 *buffer;
+    int bufferSize;
+    void *heap;
+    int heapSize;
+    int sizeB0;
 } OpusPool;
 
 typedef struct ScriptThread {
@@ -4018,10 +4048,11 @@ typedef struct ScriptThread {
     s8 b21E;                    /* NAME guess: nonzero = skip debug output (0x29C598) */
     u8 pad21F[1];
     ScriptSub *sub;
-    u8 pad224[0x9C];
+    u8 pad224[0x5C];
+    float localMatrix[4][4];
     float m2C0[4][4];
     OpusPool pool;
-    u8 pad3AC[0xC];
+    u8 pad3B4[4];
     u16 h3B8;
 } ScriptThread;
 

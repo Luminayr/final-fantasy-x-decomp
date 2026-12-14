@@ -148,12 +148,6 @@ void func_00173888(int *v); /* as in t2.h */
 void func_00262740(void);
 void func_00262360(void);
 
-/* DEBT(NAME): object with a 16-entry key table at 0x60 (func_00299E68, see also func_00299EE0) */
-typedef struct V6Keys {
-    u8 pad0[0x60];
-    int key[16];
-} V6Keys;
-
 struct Chr;
 int Ch_CheckHandle(struct Chr *chr); /* as in r1.h */
 

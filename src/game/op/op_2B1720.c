@@ -46,7 +46,7 @@ void func_002B17D0(void)
 {
     u16 t0 = EE_T0_COUNT;
     D2008250View *v = &_op_d2008250;
-    R6Obj *o;
+    OpusPool *o;
 
     if (D_007649A0 != 0 && v->b2 != 0) {
         func_002B4280(v->h42 << 8);
@@ -80,7 +80,7 @@ void op_effect_run_after(void)
 {
     u16 t0 = EE_T0_COUNT;
     D2008250View *v;
-    R6Obj *o;
+    OpusPool *o;
 
     func_002D0408();
     func_002D0698(0xFFFFFFFF);
@@ -116,7 +116,7 @@ void func_002B19C0(void) {
 
 void func_002B19C8(void)
 {
-    R6Obj *o = D_0054D5E8[0];
+    OpusPool *o = D_0054D5E8[0];
 
     if (o->w58 == 0) {
         o->w54 = D_003F3944;

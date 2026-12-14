@@ -87,7 +87,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         func_002B6278(s0, (u8 *)s2 + 0x10, s2);
     } else {
         s0 = (u8 *)s2 + 0x40;
-        func_002B6278(s0, (u8 *)s3 + 0x90, s2);
+        func_002B6278(s0, s3->pos, s2);
         {
             u32 one;
             __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s3), "r"(s0));
@@ -97,11 +97,11 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         }
     }
     if ((s16)s2->flags & 0x8000) {
-        func_002B56D8((u8 *)s3 + 0xC0, (u8 *)s2 + 0x280, s0);
+        func_002B56D8(s3->data.localMatrix, s2->localMatrix, s0);
     } else if (s2->flags & 0x200) {
-        func_002DD438((s32)((u8 *)s3 + 0xC0), (float *)((u8 *)s3 + 0x90), s2, (s32 *)D_0054B7A0);
+        func_002DD438((s32)(s3->data.localMatrix), (float *)(s3->pos), s2, (s32 *)D_0054B7A0);
     } else {
-        op_m_copy((u8 *)s3 + 0xC0, s0);
+        op_m_copy(s3->data.localMatrix, s0);
     }
     return s4 + 3;
 }
@@ -116,22 +116,22 @@ u16 *func_002A4680(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     Chr *chr = owu_chr_hd[sub->b18];
-    u16 save_b8;
+    u16 savedLocalId;
     void *p;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        save_b8 = *(u16 *)((u8 *)sub + 0xB8);
-        *(u16 *)((u8 *)sub + 0xB8) = pc[1];
+        savedLocalId = sub->control.local.id;
+        sub->control.local.id = pc[1];
         p = opus_local_get(th, sub);
         pc += 2;
         func_002DCF48(th, p);
-        func_002B5880((u8 *)sub + 0x90, th, (u8 *)sub + 0x90);
-        func_002B5978((float *)((u8 *)sub + 0x40), (float *)((u8 *)sub + 0x90), 16.0f);
-        *(u16 *)((u8 *)sub + 0xB8) = save_b8;
+        func_002B5880(sub->pos, th, sub->pos);
+        func_002B5978(sub->v40, sub->pos, 16.0f);
+        sub->control.local.id = savedLocalId;
         break;
     case 0x1000:
-        opus_get_bone_matrix((u8 *)sub + 0xC0, chr, (s16)pc[1]);
+        opus_get_bone_matrix(sub->data.localMatrix, chr, (s16)pc[1]);
         pc += 2;
         break;
     case 0x5000:
@@ -139,94 +139,92 @@ u16 *func_002A4680(ScriptThread *th, u16 *pc)
         p = (u8 *)th + 0x40;
         opus_get_bone_matrix(p, chr, (s16)pc[1]);
         pc += 2;
-        func_002B56D8((u8 *)sub + 0xC0, th, p);
+        func_002B56D8(sub->data.localMatrix, th, p);
         break;
     case 0x2000:
-        func_002B5880((u8 *)sub + 0xF0, (u8 *)sub + 0xC0, (u8 *)sub + 0x90);
+        func_002B5880(sub->data.localMatrix[3], sub->data.localMatrix, sub->pos);
         pc += 1;
         break;
     case 0x3000:
         pc += 1;
-        func_002B56D8((u8 *)sub + 0xC0, (u8 *)sub + 0xC0, (u8 *)th + 0x280);
+        func_002B56D8(sub->data.localMatrix, sub->data.localMatrix, th->localMatrix);
         break;
     case 0x4000:
         pc += 1;
-        func_002B5318((u8 *)sub + 0xC0, (u8 *)sub + 0xC0, (u8 *)sub + 0x90);
+        func_002B5318(sub->data.localMatrix, sub->data.localMatrix, sub->pos);
         break;
     case 0x6000:
-        opus_chara_matrix_jack(chr, (int)((u8 *)sub + 0xC0));
+        opus_chara_matrix_jack(chr, (int)(sub->data.localMatrix));
         pc += 1;
         break;
     case 0x7000:
         op_unit_m(th);
         pc += 1;
-        func_002B52C0(th, th, (u8 *)sub + 0x30);
-        func_002B56D8((u8 *)sub + 0xC0, (u8 *)sub + 0xC0, th);
+        func_002B52C0(th, th, sub->v30);
+        func_002B56D8(sub->data.localMatrix, sub->data.localMatrix, th);
         break;
     case 0x8000:
         opus_chara_root_m_get(th, chr);
         pc += 1;
-        func_002B56D8((u8 *)sub + 0xC0, th, (u8 *)sub + 0xC0);
+        func_002B56D8(sub->data.localMatrix, th, sub->data.localMatrix);
         break;
     }
     return pc;
 }
 
-/* DEBT(NAME): module and names guessed: object field helpers (see w10.h). */
-void *opus_local_get(ScriptThread *a0, ScriptSub *a1)
+/* Search the three execution lists in priority order, falling back to slot zero. */
+void *opus_local_get(ScriptThread *th, ScriptSub *sub)
 {
-    u8 *th = (u8 *)a0;
-    u8 *sub = (u8 *)a1;
-    s16 id = *(s16 *)(sub + 0xB8);
-    u8 *obj300 = th + 0x300;
+    s16 id = sub->control.local.id;
+    IdList *slots = &th->pool.slots;
     s16 *p;
     int idx;
 
     if (id == 0) {
-        return th + 0x280;
+        return th->localMatrix;
     }
     if (id >= 0) {
 search:
-        p = *(s16 **)(obj300 + 0x14);
+        p = slots->lists[1];
         for (idx = *p; idx >= 0; idx = *++p) {
-            sub = *(u8 **)(obj300 + 0x20) + (idx << 8);
-            if (*(u16 *)(sub + 0x1A) == id) {
-                return sub + 0xC0;
+            sub = &slots->subs[idx];
+            if (sub->serial == id) {
+                return sub->data.localMatrix;
             }
         }
-        p = *(s16 **)(obj300 + 0x10);
+        p = slots->lists[0];
         for (idx = *p; idx >= 0; idx = *++p) {
-            sub = *(u8 **)(obj300 + 0x20) + (idx << 8);
-            if (*(u16 *)(sub + 0x1A) == id) {
-                return sub + 0xC0;
+            sub = &slots->subs[idx];
+            if (sub->serial == id) {
+                return sub->data.localMatrix;
             }
         }
-        p = *(s16 **)(obj300 + 0x18);
+        p = slots->lists[2];
         for (idx = *p; idx >= 0; idx = *++p) {
-            sub = *(u8 **)(obj300 + 0x20) + (idx << 8);
-            if (*(u16 *)(sub + 0x1A) == id) {
-                return sub + 0xC0;
+            sub = &slots->subs[idx];
+            if (sub->serial == id) {
+                return sub->data.localMatrix;
             }
         }
-        return *(u8 **)(obj300 + 0x20) + 0xC0;
+        return slots->subs[0].data.localMatrix;
     }
     if (id == -0x100) {
-        return sub + 0xC0;
+        return sub->data.localMatrix;
     }
     if (id == -1) {
-        sub = *(u8 **)(obj300 + 0x20) + (*(u16 *)(sub + 0x1C) << 8);
-        return sub + 0xC0;
+        sub = &slots->subs[sub->parentIndex];
+        return sub->data.localMatrix;
     }
     if ((id & 0xFF00) == 0xFE00) {
-        SlotEntry *e = &owu_eff_status[*(u16 *)(sub + 0x14)];
-        sub = (u8 *)e->sub;
-        id = (*(u16 *)(sub + 0x1A) & 0x7FF0) | (id & 0xF);
+        SlotEntry *e = &owu_eff_status[sub->h14];
+        sub = e->sub;
+        id = (sub->serial & 0x7FF0) | (id & 0xF);
         goto search;
     }
     for (; id < 0; id++) {
-        sub = *(u8 **)(obj300 + 0x20) + (*(u16 *)(sub + 0x1C) << 8);
+        sub = &slots->subs[sub->parentIndex];
     }
-    return sub + 0xC0;
+    return sub->data.localMatrix;
 }
 
 void func_002A4A38(void *a)
@@ -242,9 +240,9 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     state = thread->sub;
     entry = op_oef2_a_get((struct Oef2Hdr *)thread->pool.res[state->b1E], 4, op[1]);
     state->bBB = 2;
-    state->pE0 = entry;
-    state->hC0 = 0x80;
-    state->hC2 = 0x48;
+    state->data.draw.resource = entry;
+    state->data.draw.flags = 0x80;
+    state->data.draw.hC2 = 0x48;
 
     state->a8.ub[0] = ((s16)thread->flags & 0xE000) >> 13;
     state->a8.ub[1] = ((u32)thread->flags & 0xE00) >> 9;
@@ -373,7 +371,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x1000:
-        sub->hC0 = pc[1] | sub->hC0;
+        sub->data.draw.flags = pc[1] | sub->data.draw.flags;
         pc += 2;
         break;
     case 0x2000:
@@ -383,7 +381,7 @@ u16 *ope_draw(ScriptThread *th, u16 *pc)
         pc = (u16 *)((u8 *)pc + (u16)((s16)pc[2] * 2) + 6);
         break;
     case 0x3000:
-        sub->hC0 &= ~pc[1];
+        sub->data.draw.flags &= ~pc[1];
         pc += 2;
         break;
     case 0x4000:

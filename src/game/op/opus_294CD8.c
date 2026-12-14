@@ -5,16 +5,13 @@
 #include "ffx/w9.h"
 #include "ffx/q6.h"
 #define func_00295EB8 _proto_func_00295EB8
-#define opus_no_get _proto_opus_no_get
 #include "ffx/t6.h"
 #undef func_00295EB8
-#undef opus_no_get
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
 void func_00295EB8(void *obj300, s16 id);
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
 void op_free(void *heap, void *p);
 
 #include "vu0.h"
@@ -763,7 +760,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
 }
 
 void func_00295C00(u16 i, u16 n) {
-    u_long128 *p = D_0054D5E8[i]->p20;
+    u_long128 *p = (u_long128 *)D_0054D5E8[i]->slots.subs;
     int cnt = n;
 
     for (; cnt != 0; cnt--) {
@@ -793,7 +790,7 @@ void func_00295C50(ScriptSub *b) {
     MMI_SQ_ZERO(0xD0, b);
     MMI_SQ_ZERO(0xE0, b);
     MMI_SQ_ZERO(0xF0, b);
-    b->wC8 = 0x80808080;
+    b->data.draw.wC8 = 0x80808080;
 }
 
 /* DEBT(CAST): 0x100-byte script block copied field by field, raw byte offsets */
@@ -935,10 +932,10 @@ found:
         *(u_long128 *)sub = 0;
         if (sub->pBC != 0) {
             if (sub->bBB != 3) {
-                op_free(o->pA8, sub->pBC);
+                op_free(o->heap, sub->pBC);
                 sub->pBC = 0;
             } else {
-                o->vt50->f54(sub);
+                o->callbacks->pool.releaseSub(sub);
             }
             sub->pBC = 0;
         }
@@ -1063,7 +1060,7 @@ ScriptSub *opus_get_osu_by_draw(OpusPool *o, ScriptSub *sub, u8 type, int any)
     u8 id;
 
     if (o == 0) {
-        o = (OpusPool *)D_0054D5E8[0];
+        o = D_0054D5E8[0];
         any = 1;
         sub = o->slots.subs;
         goto start; /* DEBT(GOTO): return block sits between the default-arg block and the loop */

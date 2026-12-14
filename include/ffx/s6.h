@@ -7,7 +7,6 @@ extern char D_00573DF0[];
 
 void MsEffectReady(int id, int flag);
 
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id); /* DEBT(TYPE): guessed from caller func_0029DED8 */
 
 extern char D_005753E0[];
 extern char D_00575408[];
