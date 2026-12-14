@@ -18,7 +18,7 @@ typedef struct GsGParam {
 
 u8 *func_002D9A38(void);
 void func_002F8720(int mask);
-void func_002F8E08(int irq);
+int func_002F8E08(int irq);
 void func_002F80E0(int irq, int id);
 void func_002F7FE0(int interlace, int omode, int ffmode);
 

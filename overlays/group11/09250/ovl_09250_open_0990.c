@@ -77,7 +77,7 @@ extern void func_00267658(void *, int, int, int);
 extern float func_002B3DF8(float);
 extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 extern void *func_002EF0D0(void *, int, int);
 extern int func_002EFD78(void);
 

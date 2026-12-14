@@ -28,7 +28,7 @@ void func_001CDDD8(int a0);
 void func_01B03890(int a0, void *a1, int a2);
 float func_01B03768(int a0);
 void func_01B00C58(void);
-void func_0011ABA8(int a0);
+void func_0011ABA8(signed char a0);
 int func_01B036D8(int a0);
 int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
 struct Chr;

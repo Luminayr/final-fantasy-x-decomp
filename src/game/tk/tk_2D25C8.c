@@ -578,8 +578,8 @@ int func_002DE3C0(int, int);
 int func_002DE688(int, int, int, int);
 int func_002DE7C0(int, int, int, int);
 int func_002D3180(int, int);
-void func_002DE930(int, int, void *);
-void func_002DE878(int, int, void *);
+int func_002DE930(int, int, void *);
+int func_002DE878(int, int, void *);
 
 void func_002D34E8(s32 port, s32 slot, W10PadInfo *info)
 {

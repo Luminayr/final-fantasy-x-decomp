@@ -20,7 +20,7 @@ typedef struct S38Th {
     void *res360[18];
 } S38Th;
 
-extern S38Sub *opus_no_get(void *obj300, S38Sub *sub, int id);
+extern S38Sub *opus_no_get(void *obj300, S38Sub *sub, short id);
 struct OpD07A0Out;
 extern void func_002D07A0(int a0, s16 id, struct OpD07A0Out *out);
 extern void op_unit_m_scale(void *dst, float scale);

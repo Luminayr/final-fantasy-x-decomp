@@ -3,7 +3,7 @@
 extern void *D_01B0BD5C;
 
 extern int func_01B04B70(int);
-extern void func_002A7120(int, int, int);
+extern int func_002A7120(int, int, int);
 extern void func_01B066B8(int, int, int);
 extern int func_001038F8(void);
 struct Chr;

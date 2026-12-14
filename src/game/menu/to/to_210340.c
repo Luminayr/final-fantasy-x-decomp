@@ -191,7 +191,7 @@ void _func_001F3580(int digits, int val, int x, int y, int color) __asm__("func_
 void _func_001F3808(void *text, int x, int y, int color) __asm__("func_001F3808");
 void _func_001BFEA8(int a) __asm__("func_001BFEA8");
 int _func_001BFE30(int a) __asm__("func_001BFE30");
-void _MsSetBtlCommand(void *a, int b, int c) __asm__("MsSetBtlCommand");
+int _MsSetBtlCommand(void *a, int b, int c) __asm__("MsSetBtlCommand");
 void _func_002184B8(void) __asm__("func_002184B8");
 void _func_0020DC78(int a) __asm__("func_0020DC78");
 

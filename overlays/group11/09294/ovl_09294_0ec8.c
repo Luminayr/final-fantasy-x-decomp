@@ -61,8 +61,8 @@ typedef struct {
 
 extern u8 D_01B0D2E0[];
 
-extern void func_001B6790(s32, void *);
-extern void func_001B6E48(s32, void *);
+extern int func_001B6790(s32, void *);
+extern int func_001B6E48(s32, void *);
 extern PartA *func_01B05BC8(void);
 extern PartB *func_01B06010(void);
 extern float func_002B3DB0(float);

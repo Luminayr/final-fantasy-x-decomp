@@ -16,9 +16,9 @@ extern u64 D_006F2CE0[];
 extern void *D_01B0A5F4;
 
 extern void func_0011A538(s32 *);
-extern void func_002DA610(s32, s32);
-extern void func_002DAB10(GsLoadImage *, s32, s32, s32, s32, s32, s32, s32);
-extern void func_002DADD0(GsLoadImage *, void *);
+extern int func_002DA610(s32, s32);
+extern int func_002DAB10(GsLoadImage *, short, short, short, short, short, short, short);
+extern int func_002DADD0(GsLoadImage *, void *);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);
 extern void func_002F8660(s32);

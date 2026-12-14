@@ -23,7 +23,7 @@ extern void *D_006A3BCC;
 
 extern void func_001AACA0(float (*)[4]);
 extern void func_001A9EE0(float (*)[4]);
-extern void func_001C5E90(s32, s32, s32);
+extern int func_001C5E90(s32, s32, s32);
 extern s32 func_01B0CBB8(void *);
 extern void func_002B2F20(u32 id);
 extern void func_002B2C50(s32);

@@ -14,7 +14,7 @@ extern u8 D_01B02650[]; /* overlay .data (relocated per container) */
 
 /* resident: chr */
 int Ch_SetSequence(Chr *chr, int v);
-int func_001072F8(Chr *chr, int i, void *dst);
+void func_001072F8(Chr *chr, int i, void *dst);
 void *Ch_GetRootGlobalMatrix(Chr *chr, void *src);
 void func_00107428(Chr *chr, int bone, P5Vec *in, P5Vec *out);
 void Ch_CalcElement(Chr *chr);
@@ -55,11 +55,11 @@ int func_001B6790(int id, P5Vec *pos);
 int MsGetChrTopPos(int id, P5Vec *pos);
 int MsGetChrCenterPos(int id, P5Vec *pos);
 int MsGetChrScale(int id, float *out);
-void MsSetChrPos(int id, P5Vec *pos);
+int MsSetChrPos(int id, P5Vec *pos);
 int MsSetChrGravity(int id, int on);
 int func_001B6E48(int id, float *out);
 int func_001B6EF8(int id, float v);
-void MsGetChrBtlPos(int id, P5Vec *v);
+int MsGetChrBtlPos(int id, P5Vec *v);
 float MsGetChrBtlPosHeight(int id);
 int func_001CE050(int id, int motion);
 int MsEffectCheckMotion(int v);

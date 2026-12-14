@@ -71,7 +71,7 @@ extern void _pppStartPart(Slot80 *s, int a, void *b, int c);
 extern int _pppRunPart(Slot80 *s, int b);
 extern void func_00294CD8(int a, int b);
 extern void func_002EA328(int a) __attribute__((noreturn));
-extern void func_002EF240(char *fmt, ...);
+extern int func_002EF240(char *fmt, ...);
 
 void func_01B00B40(void)
 {

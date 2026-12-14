@@ -53,7 +53,7 @@ typedef struct V3TxtEnt { V3TxtOfs a[7]; V3TxtOfs b[7]; u16 n[7]; } V3TxtEnt; /*
 int func_002EF240(char *fmt, ...);
 extern char D_0056FB50[];
 void MsSetRamChrParam(int id);
-void MsSetWeaponEffectAttribute(int id, BtlChr *c);
+int MsSetWeaponEffectAttribute(int id, BtlChr *c);
 
 typedef struct Ent48Tbl { GsEnt48 e[62]; s8 f1170; s8 n; } Ent48Tbl; /* view of D_00317690 == &D_003172F0.ent48 up to GameState.f1511 */
 
@@ -63,7 +63,7 @@ int MsCalcDamageCommand(BtlChr *a, BtlChr *b, int c, int d, int e, int f, int g,
 extern char D_0056F7F8[];
 extern char D_0056F800[];
 
-void MsInsertBtlCommand(GsEnt48 *e, int a, int b, int c);
+int MsInsertBtlCommand(GsEnt48 *e, int a, int b, int c);
 extern s8 D_00319419;
 void MsEffectCameraEnd(int flag);
 typedef struct CbObj { void *f0; int (*f4)(int); } CbObj; /* DEBT(TYPE): callback result is unused; int matches the call site. */ /* DEBT(NAME): object behind the D_00662614 handle, callback at +4 */
@@ -79,8 +79,8 @@ extern char D_0056E958[];
 
 extern char D_0056FBB0[];
 int MsGetCommandTarget(int id, int v, int flag, int d);
-void MsInsertInputCue(int id, int a, int b, int c, int d, int e);
-void MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
+int MsInsertInputCue(int id, int a, int b, int c, int d, int e);
+int MsInsertCommandCue(int id, GsEnt48 *e, int n, int a, int b, int c, int d);
 
 extern Unk1BFED8 D_0031FCEE[8];
 extern Unk1BFED8 D_0031FE9E[8];
@@ -90,7 +90,7 @@ void MsSetChrPos(int id, float *pos);
 extern char D_0056E960[];
 extern char D_0056E970[];
 void op_et_battle_init(int h);
-void MsExchangeChr(int a, int b, int c, int d);
+int MsExchangeChr(int a, int b, int c, int d);
 extern s8 D_00319427;
 int MsEffectLimitStart(int a, int b);
 

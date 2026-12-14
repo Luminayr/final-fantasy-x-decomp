@@ -13,7 +13,7 @@ extern char D_01B02E40[];
 extern u8 D_006A3970[];
 
 extern u16 TkGetControlerHist(int, int, int);
-extern void func_002EF240(const char *, ...);
+extern int func_002EF240(const char *, ...);
 extern void func_002DCF48(void *, void *);
 extern void func_002DCE08(void *, void *, void *);
 

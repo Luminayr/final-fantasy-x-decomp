@@ -62,7 +62,7 @@ void func_01B019B0(float *);
 float func_01B01388(float *, float *);
 
 void func_002B41B0(const char *, ...);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 void func_002DD128(float *);
 void func_002DD270(float *, float *, float);
 void func_002DD318(float *, float *, float);

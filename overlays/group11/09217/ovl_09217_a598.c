@@ -37,7 +37,7 @@ typedef struct {
 } InitArgsB;
 
 extern u8 g_vtable_a598[];
-extern int func_00282478(void *);
+extern void func_00282478(void *);
 
 void ovl_09217_a598(InitArgsB *args)
 {
@@ -49,7 +49,6 @@ void ovl_09217_a598(InitArgsB *args)
     void *p44;
     void *p48;
     void *p50;
-    int r;
 
     node->vtable = g_vtable_a598;
     node->flag1A = 0xFF;
@@ -96,7 +95,7 @@ void ovl_09217_a598(InitArgsB *args)
                 }
             }
         }
-        r = func_00282478(d30);
-        __asm__("" : : "r"(r));
+        func_00282478(d30);
+        __asm__ volatile(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
     }
 }

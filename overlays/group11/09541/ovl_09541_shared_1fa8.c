@@ -4,7 +4,7 @@
 #include "common.h"
 
 extern char D_01B02418[];
-extern void func_002EF240(const char *, ...);
+extern int func_002EF240(const char *, ...);
 
 void func_01B01FA8(float (*m)[4], int n)
 {

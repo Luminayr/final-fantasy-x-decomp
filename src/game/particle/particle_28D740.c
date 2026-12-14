@@ -807,7 +807,7 @@ void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
 
 /* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
 void func_00282B88(s32 c0, s32 c1, u8 *dst, float f);
-void func_00282E68(void *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, s32 flags, void *arg7, u16 *arg8, s32 arg9);
+void func_00282E68(void *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, u8 flags, void *arg7, u16 *arg8, s32 arg9);
 void func_002B2A28(u8 *p, s32 n, s32 a, s32 b); /* DEBT(TYPE): s6.h leaves it unprototyped */
 
 void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)

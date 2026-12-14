@@ -11,7 +11,7 @@ extern void *func_001038F8(void);
 extern void func_01B04E80(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002B7BE8(void *, void *, void *, void *, void *);
-extern void func_002DA610(s32, s32);
+extern int func_002DA610(s32, s32);
 
 typedef struct {
     int w00;

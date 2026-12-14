@@ -373,7 +373,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *info, int a);
 void AtelInitSourceCodeDebugWork(int i, AtelDbgWork *dbg);
 void AtelInitActor(void);
 void AtelExecCtrlEvent(int *w);
-void func_00143DB8(void *bin);
+int func_00143DB8(void *bin);
 void AtelSetBattleSceneGroup(int i);
 extern char D_0056AFA8[];
 extern char D_0056AFB8[];
@@ -530,7 +530,7 @@ int AtelGetELineNumber(void *bin);
 int AtelGetBgNumber(void *bin);
 void func_00143CD8(int idx, int work_ptr);
 int AtelGetMyWorkSize(int idx);
-void MsAtelChrInit(int ctrl_id);
+int MsAtelChrInit(int ctrl_id);
 
 void AtelBattleSetUp(void **bins, void **arg1, int count, int arg3, int work_ptr, int arg5, int ctrl_id, void *arg7)
 {

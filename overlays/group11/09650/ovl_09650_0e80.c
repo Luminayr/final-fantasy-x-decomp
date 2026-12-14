@@ -8,7 +8,7 @@ typedef union {
     u32 w[4];
 } Qword;
 
-extern void func_002DA610(s32, s32);
+extern int func_002DA610(s32, s32);
 extern void func_01B05798(s32 *, s32 *);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);

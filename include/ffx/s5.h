@@ -85,7 +85,7 @@ extern s16 D_0032422A;
 extern s16 D_0032422C;
 extern s16 D_0032422E;
 extern char D_00571280[];
-int func_00125D60(int a);
+u16 func_00125D60(int a);
 void TODrawMenuPlateXYWC2_Rfix(int a, int b, int c, int d, int e, int f, int g);
 void TOMkpShapeXY(int a, int b, int c);
 int func_00221128(int a);

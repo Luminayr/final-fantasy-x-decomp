@@ -28,7 +28,7 @@ typedef struct VisitCtx10518 {
 
 extern void *g_ptr_0048;
 extern void func_002DD0B0(float *dst, float *src);
-extern void *func_002B2F30(void *a0, u32 a1, u32 a2, s32 a3);
+extern void *func_002B2F30(void *a0, u32 a1, unsigned char a2, unsigned char a3);
 extern void g_fn_10750(void *msg);
 
 static inline void iter_children(VisitCtx10518 *it)

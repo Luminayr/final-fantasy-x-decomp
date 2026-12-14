@@ -14,7 +14,7 @@ extern void func_002DD0B0(void *, void *);
 extern s32 func_01B00F48(s32);
 extern void func_002DCEC8(void *, void *);
 extern void func_002DD998(void *, void *, float);
-extern void func_001B6790(s32, void *);
+extern int func_001B6790(s32, void *);
 extern void func_002DD038(void *, void *, void *);
 extern float func_01B00E10(s32);
 extern float func_001109B0(void *);

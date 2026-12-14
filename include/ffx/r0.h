@@ -30,7 +30,7 @@ extern V128 D_003035D0, D_003035E0, D_003035F0, D_00303600, D_00303610, D_003036
 void func_002DD5A8(void *a, void *b, void *c, void *d, void *e);
 void func_002DD4E8(void *a, void *b, void *c, void *d);
 
-void Ch_RomReadEventMGRP(int a, int b);
+int Ch_RomReadEventMGRP(int a, int b);
 int func_00113820(int a);
 void func_0010D3D0(Chr *chr);
 void func_00118150(void);
@@ -66,17 +66,17 @@ typedef struct R0Sort { u8 pad00[4]; s32 w04; u8 pad08[4]; u8 b0C; } R0Sort; /* 
 void func_002E9C18(void);
 void func_0011BE48(void);
 void SgStrdupD(int argc, char **argv);
-void Sg_MainInit(void);
+s32 Sg_MainInit(void);
 void Sg_MainLoop(void);
 /* the original caller passes a second argument that func_0011CB08 ignores */
 void func_0011CB08(); /* DEBT(TYPE): defined with one AllocHdr * parameter in c_11C0B0.c; func_0011C140 passes a second argument */
 
 void func_001385F8(void);
-int func_001458A8(void);
+void func_001458A8(void);
 void func_002D3AA8(int a, int b);
 void func_002D24F8(void);
 void func_2064640(void);
-void func_002DDE58(void);
+s32 func_002DDE58(void);
 void func_00124D70(int a);
 
 

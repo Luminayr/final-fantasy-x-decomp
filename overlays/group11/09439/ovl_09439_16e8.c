@@ -30,7 +30,7 @@ void func_001CDDD8(int a0);
 void func_01B02120(int a0, void *a1, int a2);
 float func_01B01FF8(int a0);
 void func_01B00B08(void);
-void func_0011ABA8(int a0);
+void func_0011ABA8(signed char a0);
 int func_01B01F68(int a0);
 int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
 void func_01B04A40(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);

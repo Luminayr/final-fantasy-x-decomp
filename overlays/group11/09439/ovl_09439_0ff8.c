@@ -16,9 +16,9 @@ extern int D_01B081B8;
 extern u64 D_006F2D40;
 
 void func_01B00B18(void);
-void func_0011ABA8(int);
+void func_0011ABA8(signed char);
 void func_01B00D38(void);
-void func_002DA610(int, int);
+int func_002DA610(int, int);
 void *func_002DB6D8(int);
 void func_002DBA28(void *address, int memory);
 

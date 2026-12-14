@@ -21,7 +21,7 @@ extern u8 D_01B016C0[];
 extern u8 D_01B0C090[];
 extern u32 D_01B0C0BC;
 
-void func_001CE050(u32 a0, int a1);
+int func_001CE050(u32 a0, int a1);
 struct Chr;
 s32 func_00110B78(struct Chr *chr);
 void func_00110B80(u32 a0, s32 a1);

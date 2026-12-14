@@ -87,7 +87,7 @@ extern u8 D_0030DE20[];
 int func_0015B850(void);
 int func_002E1700(int a);
 s32 func_002E1FB8(void);
-void func_001631F0(s32 a, s32 b, s32 c, void *d);
+int func_001631F0(s32 a, s32 b, s32 c, void *d);
 
 /* ---- c_16BB88 (func_0016BC30) ---- */
 extern s32 D_00597A24;

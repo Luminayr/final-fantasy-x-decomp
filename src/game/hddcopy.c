@@ -44,8 +44,8 @@ void func_00168760(int a, int b);
 void func_0016C920(u32 *pkt, int x, int y, int w, int h);
 void func_00170A90(void);
 void func_00170B10(void);
-void func_002DA928(void *buf, short tbp, int bw, int psm, int x, int y, int w, int h);
-void func_002DAC50(void *buf, void *src);
+int func_002DA928(void *buf, short tbp, s16 bw, s16 psm, s16 x, s16 y, s16 w, s16 h);
+int func_002DAC50(void *buf, void *src);
 
 void TkyiAssert(const char *msg)
 {

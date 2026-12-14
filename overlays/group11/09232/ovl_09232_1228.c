@@ -10,7 +10,7 @@ extern void func_002DD128(void *);
 extern s32 func_01B00F80(s32);
 extern void func_002DD0B0(void *, void *);
 extern void func_01B02798(void *, void *, void *);
-extern void func_001B6790(s32, void *);
+extern int func_001B6790(s32, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_002DD080(void *, void *, void *);
 

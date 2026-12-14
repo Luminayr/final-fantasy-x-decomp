@@ -2,7 +2,7 @@
 
 extern u8 D_01B023A0;
 
-extern int func_002DD0B0(void *, void *);
+extern void func_002DD0B0(void *, void *);
 extern void func_002DD0C0(void *, void *);
 
 typedef struct Node {
@@ -29,7 +29,7 @@ typedef struct {
     Node *src;
 } NodeArgs;
 
-int func_01B03BA8(NodeArgs *args)
+void func_01B03BA8(NodeArgs *args)
 {
     Node *n = args->node;
     Node *p = args->parent;
@@ -54,5 +54,6 @@ int func_01B03BA8(NodeArgs *args)
     func_002DD0C0(n->m60, args->src->m60);
     func_002DD0C0(n->mA0, args->src->mA0);
     func_002DD0C0(n->mE0, args->src->mE0);
-    return func_002DD0B0(n->v130, args->src->v130);
+    func_002DD0B0(n->v130, args->src->v130);
+    __asm__ volatile(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
 }

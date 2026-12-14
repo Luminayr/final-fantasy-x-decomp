@@ -31,8 +31,8 @@ extern void *D_01B0F6FC;
 extern u8 D_01B73120[];
 extern u8 D_01C73120[];
 
-extern void func_001B6790(s32, float *);
-extern void func_001B6EF8(s32, float);
+extern int func_001B6790(s32, float *);
+extern int func_001B6EF8(s32, float);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, s32);
 extern void func_00294468(void *, s32, s32);

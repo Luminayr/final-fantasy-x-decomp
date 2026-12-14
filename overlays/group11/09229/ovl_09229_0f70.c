@@ -13,7 +13,7 @@ struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern s32 func_001CDAF8(s32);
 extern void func_001CDC58(s32, s32);
-extern void func_001CE050(s32, s32);
+extern int func_001CE050(s32, s32);
 extern s32 func_0029B830(s32);
 extern void func_01B00D80(float *);
 

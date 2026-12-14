@@ -66,16 +66,16 @@ typedef struct {
 
 extern int AtelSetUpMesWin(void *, int);
 extern void _w238_TOInitMessageWindow(int) __asm__("TOInitMessageWindow");
-extern void func_00209760(int, int, int, int, int);
+extern void func_00209760(int, u8, u8, u8, u8);
 extern void _w238_func_0020AEB8(int, int, u32) __asm__("func_0020AEB8");
 extern void func_0020B478(int, int, int, int);
 extern void _w238_TOSetMessageAuto(int, int, int) __asm__("TOSetMessageAuto");
 extern void TOSetMessageWindowPositionRect(int, int, int, int, int, int);
 extern void TOSetMessageWindowPosition(int, int, int, int);
 extern void TOSetMessageWindowPriority(int, int);
-extern void _w238_func_0020B6A8(int) __asm__("func_0020B6A8");
+extern int _w238_func_0020B6A8(int) __asm__("func_0020B6A8");
 extern void TOSetSelectMessageWindow(int, int, int, int);
-extern void _w238_TOOpenMessageWindow(int) __asm__("TOOpenMessageWindow");
+extern int _w238_TOOpenMessageWindow(int) __asm__("TOOpenMessageWindow");
 
 int func_0012A238(Actor *a, void *op, ScriptCtx *ctx) {
     Actor *c_a0 = a;

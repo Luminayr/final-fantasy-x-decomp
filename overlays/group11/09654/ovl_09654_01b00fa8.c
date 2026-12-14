@@ -32,8 +32,8 @@ typedef struct {
 } TriDst;
 
 extern s32 Sg_PacketGetPtr(void);
-extern void Ch_TextureSetImageBase(void *, s32, s32);
-extern void Ch_TextureSetClutBase(void *, s32, s32);
+extern int Ch_TextureSetImageBase(void *, s32, s32);
+extern int Ch_TextureSetClutBase(void *, s32, s32);
 struct Chr;
 extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern s32 g_fn_2f90(MdcHdr *, void *, void *, float *, float *, void *, void *);

@@ -42,11 +42,11 @@ extern Ovl09228PppData D_01D02620;
 extern u8 D_01D0C970[];
 extern void *D_006A3924;
 
-s32 MsGetEff2Chr(s32);
+unsigned char MsGetEff2Chr(s32);
 u8 *MsGetTargetList(s32, s32 *);
 struct Chr;
 struct Chr *MsGetChrHandle(int arg);
-void func_001B6790(s32, Vec4);
+int func_001B6790(s32, Vec4);
 float MsGetChrHeight(s32);
 struct Chr;
 void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);

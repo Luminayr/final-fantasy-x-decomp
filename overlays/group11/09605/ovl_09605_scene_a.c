@@ -91,7 +91,7 @@ void _pppAllFreePObject(void *part);
 void _pppInitData(void *a, void *b);
 void pppInitEnv(void *heap, void *cfg, void *base, int size);
 void op_oef2_set2(void *tbl);
-void func_002D02E8(void *a, int b, int c, int d);
+int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
 int *op_oef2_a_get(void *tbl, int a, int b);
 void func_002DCE38(void *a, void *b, void *c);
 

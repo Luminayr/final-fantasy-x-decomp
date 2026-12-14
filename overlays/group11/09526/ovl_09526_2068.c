@@ -15,7 +15,7 @@ typedef struct {
 extern int g_ovl_6c0;
 
 extern int func_001D3A70(int);
-extern void func_001CE050(int, int);
+extern int func_001CE050(int, int);
 extern int func_001CE1A8(int);
 extern void func_01B0D6D0(void *);
 

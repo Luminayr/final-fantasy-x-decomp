@@ -66,7 +66,7 @@ extern int D_0030BDD8[2]; /* DEBT(TYPE): handles freed with TkFree; length unkno
 void func_00174A90(int a);
 void func_00174AF8(int a);
 void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4);
-int func_00158D60(void);
+void func_00158D60(void);
 s32 TkMalloc(s32 size);
 void TkFree(s32 h);
 void TkSetEventJumpMapNo(int a, int b);
@@ -109,9 +109,9 @@ void func_00107428(Chr *chr, int bone, Vec4 *in, Vec4 *out); /* same as q7.h */
 void func_00107210(Chr *chr, Chr *target, int v);
 void func_00107250(Chr *chr, Chr *target, int v, float x, float y, float z);
 void Ch_OptposGet(Chr *chr, int index, void *dst);
-void func_00105500(Chr *chr, int a, int b, int c, int d, int e);
-void func_001055B0(Chr *chr, int a, int b, int c, int d, int e);
-void func_00105670(Chr *chr, int a, int b, int c, int d, int e);
+s32 func_00105500(Chr *chr, int a, int b, int c, int d, int e);
+s32 func_001055B0(Chr *chr, int a, int b, int c, int d, int e);
+s32 func_00105670(Chr *chr, int a, int b, int c, int d, int e);
 void func_00108178(Chr *chr, float angle, float v);
 int Ch_DataReadSync(int h);
 
@@ -121,7 +121,7 @@ extern int D_0058FE20[3]; /* kind 0 */
 extern int D_0058FE30[3]; /* kind 2 */
 extern int D_0058FE40[3]; /* kind 3 */
 s32 MsCameraGet(s32 a, s32 b, s32 c);
-void MsCameraFree(int h);
+int MsCameraFree(int h);
 int func_00145628(Actor *a);
 void func_001A9EF0(u32 id, int which, float *x, float *y, float *z);
 void func_001A9F50(u32 id, int which, float *x, float *y, float *z);
@@ -172,7 +172,7 @@ int func_001AC0B8(int h, int which);
 void func_001608D0(void);
 void MsCameraSetSpline(int h, int which, int var, float x, float y, int n);
 void func_00171648(int on);
-void func_002E08F0(int id, void *buf, int size);
+int func_002E08F0(int id, void *buf, int size);
 extern u8 D_0058FE70[0x2000];
 void func_0015B808(int a);
 void CdEnvInit(int a);

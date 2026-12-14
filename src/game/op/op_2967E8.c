@@ -232,7 +232,7 @@ extern int _oi_D_007649C4 __asm__("D_007649C4");
 extern int _oi_D_00704014 __asm__("D_00704014");
 extern char _oi_D_00574A80[] __asm__("D_00574A80");
 extern ScriptSub *_oi_D_00551F00 __asm__("D_00551F00");
-void _oi_func_00295C00(int a, int b) __asm__("func_00295C00");
+void _oi_func_00295C00(u16 a, u16 b) __asm__("func_00295C00");
 void func_00120108(char *fmt, ...);
 
 R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
@@ -1781,7 +1781,7 @@ void func_00299558(void) {
     }
 }
 
-int _op_et_bindeff2_func_00299E68(V6Keys *o, int key, int add) __asm__("func_00299E68");
+u8 _op_et_bindeff2_func_00299E68(V6Keys *o, int key, int add) __asm__("func_00299E68");
 
 void op_et_bindeff2(Chr *key)
 {

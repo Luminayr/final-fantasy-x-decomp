@@ -172,7 +172,7 @@ typedef struct CamProcEnt { u8 pad0[0x1C]; float f1C; float f20; } CamProcEnt;
 extern void _cp_func_001AB838(void *s, float *out, float t) __asm__("func_001AB838");
 extern int _cp_MsCamSetBtl(u32 h, int mode, void *rec_p, void *area_p, void *other_rec_p, void *other_area_p) __asm__("MsCamSetBtl");
 extern void _cp_func_001ACAE8(float *a, float *b, float *c) __asm__("func_001ACAE8");
-extern int _cp_func_001D9ED0(void) __asm__("func_001D9ED0");
+extern s8 _cp_func_001D9ED0(void) __asm__("func_001D9ED0");
 extern void _cp_MsSpCameraProcess(int a, int b, int c) __asm__("MsSpCameraProcess");
 extern u_long128 _cp_D_0065FDD0[2] __asm__("D_0065FDD0");
 extern void _cp_func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other) __asm__("func_001A70F0");

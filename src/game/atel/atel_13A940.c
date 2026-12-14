@@ -887,7 +887,7 @@ extern int func_00144CD0(void);
 extern void func_0013C308(int);
 extern int func_00140B48(Actor *, int, int);
 extern void func_001395A8(int, int);
-extern void func_0014B720(int, int, int);
+extern int func_0014B720(int, int, int);
 extern void AtelDecodeSignal(int, int);
 extern int D_0058E3DC;
 extern int D_0058E3E0;

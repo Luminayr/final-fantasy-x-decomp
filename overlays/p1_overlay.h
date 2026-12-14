@@ -88,7 +88,7 @@ typedef struct P1Ring {
 extern P1Chr *owu_chr_hd[];
 
 void *op_malloc(void *heap, int size);
-P1Sub *opus_no_get(P1Obj300 *obj300, P1Sub *sub, int id);
+P1Sub *opus_no_get(P1Obj300 *obj300, P1Sub *sub, short id);
 void *opus_local_get(P1Th *th, P1Sub *sub);
 void opus_rt_m_chara(P1Th *th, int chr, float scale, float *pos, float *rot, int flag);
 void op_unit_m(void *m);
@@ -97,7 +97,7 @@ void func_002B5318(void *dst, void *src, void *rot);
 void func_002B56D8(void *dst, void *a, void *b);   /* matrix multiply */
 int Ch_TextureSetImageBase(P1Chr *chr, int v, int w);
 int Ch_TextureSetClutBase(P1Chr *chr, int v, int w);
-int Ch_TextureLoadImage(P1Chr *chr, int v);
+void Ch_TextureLoadImage(P1Chr *chr, int v);
 void func_0010D4D8(P1Chr *chr, int v);
 struct Chr;
 void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);

@@ -5,7 +5,7 @@ extern RcefObj *D_01B01370;
 extern s32 D_01B01374;
 extern s32 D_00313E48;
 
-void func_001A3740(int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1, int frames);
+void func_001A3740(unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, int frames);
 
 void func_01B00788(W3Task *t);
 void func_01B007D0(W3Task *t);

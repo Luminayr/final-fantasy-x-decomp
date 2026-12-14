@@ -29,7 +29,7 @@ extern Unk64F0Work *D_01B0DF78;
 extern void *D_01B0DF84;
 
 extern void func_001CDDD8(void *);
-extern void func_001E4640(s32);
+extern int func_001E4640(s32);
 extern u8 *func_001E4680(void *, s32 *, s32, s32 *);
 extern void func_01B06980(void);
 extern void func_01B06A18(void);

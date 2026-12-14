@@ -31,7 +31,7 @@ extern char D_01B0B4D0[];
 extern char D_01B0B6F0[];
 extern double D_01B0B718;
 
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 void func_01B01768(int, const char *, int);
 float func_01B01A98(float, float, float, float, float, float);
 float func_01B01B00(float, float *, int, int);

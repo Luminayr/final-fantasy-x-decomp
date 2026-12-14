@@ -494,7 +494,7 @@ int func_001632D8(void)
 extern s8 _mscd_D_005661F4 __asm__("D_005661F4");
 extern s8 _mscd_D_0030DDFD __asm__("D_0030DDFD");
 extern s8 _mscd_D_0030DDFE __asm__("D_0030DDFE");
-void hd_file_read_th(int lbn, void *buf, int size, int a3);
+int hd_file_read_th(int lbn, void *buf, int size, int a3);
 int get_hdd_err(void);
 
 int Sa_CdRead_task(int lbn, int size, void *buf, void *mode, int a4)
@@ -706,9 +706,9 @@ void func_001667B8(char *path, u8 *buf, int size, s64 offset);
 void _mscd_yiAssert(int a, char *b, char *c, ...) __asm__("yiAssert");
 int CDfileSize_PC(int a);
 void func_00165EF8(void);
-void func_00165FA8(void);
-void func_00166458(void);
-void func_00166390(void);
+int func_00165FA8(void);
+int func_00166458(void);
+int func_00166390(void);
 void func_00254A38(void);
 void pc_fat_index_filename_set(void);
 int hdd_install_check(int a);
@@ -717,7 +717,7 @@ void *sa_task_init(int n);
 void func_00165398(int v);
 void func_001655A8(int a);
 u8 *func_002558E0(void);
-s32 _mscd_func_00255920(void) __asm__("func_00255920");
+s32 func_00255920(void);
 Rec595F6C *func_00165D20(int type, int id);
 
 void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
@@ -1293,7 +1293,7 @@ void CdEnvInit(int mode)
         func_00254A38();
         pc_fat_index_filename_set();
         _mscd_D_00595F68 = func_002558E0();
-        *(s32 *)((u8 *)&D_0057CB80 + 4) = _mscd_func_00255920();
+        *(s32 *)((u8 *)&D_0057CB80 + 4) = func_00255920();
         func_00165FA8();
     } else {
         int fd;

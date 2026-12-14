@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void func_002D02E8(void *, s32, s32, s32);
+extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern s32 func_002D0570(s32);
 extern void func_01B10B58(void *);
 extern void func_01B12B10(void *);

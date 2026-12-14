@@ -13,7 +13,7 @@ extern char D_01B08588[];
 
 extern void func_00294CD8(int, int);
 extern void func_002EA328(int) __attribute__((noreturn));
-extern void func_002EF240(char *, ...);
+extern int func_002EF240(char *, ...);
 
 void func_01B00988(void)
 {

@@ -734,7 +734,7 @@ typedef struct {
 } CdDriverVtable;
 
 extern int func_00145188(int);
-extern void MsBattleExeClear(void);
+extern int MsBattleExeClear(void);
 extern float func_002D4278(float, float, float);
 extern float func_002D4290(float);
 extern int MsBattleCheck(void);
@@ -742,7 +742,7 @@ extern void MsWalkAbilityProcess(float);
 extern int func_002D6768(void);
 extern int func_0013A278(void);
 extern int func_0014AF40(int);
-extern void MsBattleEncountExe(int, int, float);
+extern int MsBattleEncountExe(int, int, float);
 extern AtelBtlWork *_atel_btl_work __asm__("D_0058E3D8");
 extern CdDriverVtable *_atel_GetCD(void) __asm__("GetCD");
 extern u32 *_atel_func_00124828(void) __asm__("func_00124828");

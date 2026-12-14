@@ -36,7 +36,7 @@ extern void func_0019A910(S2Ent *e, void *sub);
 
 extern int D_0065FF44, D_0065FF68, D_0065FF6C;
 extern void MsBattleExe(int a, int b, int c, int d);
-extern void MsBtlReadSetScene(void);
+extern int MsBtlReadSetScene(void);
 extern void func_001AF990(void);
 extern int func_001AF648(int a);
 extern int MsImportantRead(void);
@@ -46,7 +46,7 @@ extern void eiAbmSetLang(void);
 extern char D_0056E170[], D_0056E178[], D_0056E180[], D_0056E190[], D_0056E198[], D_0056E1A8[];
 extern int MsGetFileSize(int a, int b, int c);
 
-extern void func_001B69D0(int id, float *pos);
+extern int func_001B69D0(int id, float *pos);
 extern float func_001B6AD0(int id, float f);
 extern void MsGetChrPredictPos(int id, float *pos);
 extern void func_001AC3E8(float *dst, float *a, float *b);
@@ -75,7 +75,7 @@ struct R2Sys460;
 struct R2Quad;
 extern void func_0018B558(struct R2Sys460 *o, struct R2Quad *src, int idx);
 extern void func_0018B5A8(struct R2Sys460 *o, struct R2Quad *src, int idx, int sub);
-extern int func_002DA928(void *buf, short h, int a, int b, int c, int d, int e, int f);
+extern int func_002DA928(void *buf, short h, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f);
 
 extern void func_001A2CC8(float *v);
 extern int func_001A3080(int a, int b);
@@ -189,7 +189,7 @@ extern float MsNearRag(float a, float b);
 extern char D_0056E370[], D_0056E378[];
 extern void MsBtlChrGetMem(void);
 extern void func_001B51A0(int id, int a);
-extern int graphicCharacterInstanceSetMeshSegmentAlpha(Chr *chr, s32 i, s32 v);
+extern s8 graphicCharacterInstanceSetMeshSegmentAlpha(Chr *chr, s32 i, s32 v);
 extern int func_001B2330(int a, int b, int c, int v);
 extern int MsAtelRegist(int a, int b, int c);
 extern void func_001B3388(void);

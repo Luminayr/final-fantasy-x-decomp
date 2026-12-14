@@ -301,7 +301,7 @@ int func_002FB2F8(SifClientData *cd, u32 sid, int mode) {
     return 0;
 }
 
-void func_002F9318(s32);
+int func_002F9318(s32);
 void func_002FB438(SifRpcPkt *pkt) {
     s32 *p = (s32 *)pkt;
     s32 *sd = (s32 *)pkt->server;

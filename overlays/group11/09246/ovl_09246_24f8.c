@@ -51,7 +51,7 @@ extern void *D_01B0CB7C;
 extern void func_002DD038(Vector, Vector, Vector);
 extern void func_002DCEC8(Vector, Vector);
 extern float func_002DCEA0(Vector, Vector);
-extern void func_001C5E90(int, int, int);
+extern int func_001C5E90(int, int, int);
 extern void func_01B03178(void *);
 extern void func_01B041E8(void *);
 extern void func_01B042C8(void *);

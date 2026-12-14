@@ -30,13 +30,13 @@ extern void MsBtlReadManage(void);
 extern int func_0020D540(void);
 extern int MsSEP3Dprocess(void);
 extern void MsMenuCloseTitleWindow(int);
-extern void MsResetNormalCalc(void);
-extern void MsSEPtransProcess(void);
-extern void func_001E5FF8(void);
+extern int MsResetNormalCalc(void);
+extern int MsSEPtransProcess(void);
+extern int func_001E5FF8(void);
 extern int MsCheckChrHitMotionAll(void);
 extern void TOControlBtlWindow(void);
 extern void MsLimitTypeProcess(void);
-extern void MsMessageCueProcess(void);
+extern int MsMessageCueProcess(void);
 extern void MsNumberCalcProcess(void);
 extern void func_001D25E0(void);
 extern void MsMotionPosCheckAll(void);
@@ -58,9 +58,9 @@ extern void func_0020AE58(void);
 extern void MsBtlGetTerm(void);
 extern void MsSetSaveData(void);
 extern void MsBattleFree(void);
-extern void func_00148390(int, int, int, int);
+extern int func_00148390(int, int, int, int);
 extern int func_204B198(void);
-extern void MsBattleLabelExe(int, int, int);
+extern int MsBattleLabelExe(int, int, int);
 extern void MsEventEffectProcess(void);
 
 typedef struct {
@@ -416,15 +416,15 @@ void msSetEndDir(BtlChr *c) {
 }
 
 extern void MsSetPartyRelifeTime(void);
-extern void MsDeathYoujinbou(int);
-extern void MsInsertChrCommand(int, int, int);
+extern int MsDeathYoujinbou(int);
+extern int MsInsertChrCommand(int, int, int);
 extern void MsReturnSummon(int);
 extern void MsCommandReturnChrStatusAll(int);
 extern int func_002D6730(void);
 extern int SndGetStreamState(void);
 extern int SndIsReadShoutVoiceStatus(void);
 extern int MsSystemMessageCheck(void);
-extern void MsAtelRequestSystemCheckExe(int, int, int, int);
+extern s32 MsAtelRequestSystemCheckExe(int, int, int, int);
 extern void TOAllCloseMessageWindow(void);
 extern int AtelGetPlayStatusFanfare(void);
 extern int AtelGetPlayStatusGameOver(void);
@@ -433,11 +433,11 @@ extern void MsMusicReadStart(int);
 extern int MsMusicSync(int);
 extern void MsEffectSepClearAll(void);
 extern int AtelGetStatusWinFadeOut(void);
-extern void MsLimitTypeWinCheck(void);
+extern s32 MsLimitTypeWinCheck(void);
 extern int op_et_battle_genko_counter_get(void);
-extern void MsSEP3DfadeOutAll(int);
-extern void MsEventEffectRead(int);
-extern void MsEventEffectStart(int);
+extern int MsSEP3DfadeOutAll(int);
+extern int MsEventEffectRead(int);
+extern int MsEventEffectStart(int);
 extern void func_00117E18(int);
 extern void func_00139E98(int, int);
 extern void func_001CEAD8(int);
@@ -791,7 +791,7 @@ void func_001C9920(void)
 
 u8 *MsOrderCalc(int *n);
 int MsRegistInputCue(int id, int a, int b, int c);
-void MsLimitTypeTurnCheck(int id, BtlChr *c);
+int MsLimitTypeTurnCheck(int id, BtlChr *c);
 
 int func_001CA248(void) {
     int count;
@@ -870,7 +870,7 @@ extern void MsSetEscapeFlag(int, BtlChr *, int);
 extern void MsSetEscapeFlagAll(int);
 extern void MsBtlChrFree(int, int);
 extern void MsMusicVolume(int, int);
-extern void func_001CFBC8(int);
+extern int func_001CFBC8(int);
 extern void MsCommandReturnChrStatusAll(int);
 extern void MsBattleSpecialCameraFree(void);
 extern void MsResetAfterImage(BtlChr *);
@@ -1082,7 +1082,7 @@ void func_001CA998(void) {
 
 extern char D_0056E780[];
 extern int func_001DB3B8(BtlChr *);
-extern void MsCheckStatusBeforeAction(int, BtlChr *);
+extern int MsCheckStatusBeforeAction(int, BtlChr *);
 extern int MsGetRamChrSummon(int);
 extern void TOSetBtlActiveChr(int);
 
@@ -1229,20 +1229,20 @@ extern void func_001B8728(void);
 extern int MsCheckSummon(int, BtlChr *, int, GsEnt48 *);
 extern int MsCalcMagic(GsEnt48 *, int);
 extern int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode);
-extern void MsCalcCommand(GsEnt48 *, int);
+extern int MsCalcCommand(GsEnt48 *, int);
 extern void MsDefenseStartProcess(void);
-extern void MsMessageCueRegist(int, int, int, int, int);
+extern int MsMessageCueRegist(int, int, int, int, int);
 extern int func_001D9DF0(int);
-extern void func_001D9D68(int, int);
+extern int func_001D9D68(int, int);
 extern void func_001DBB30(BtlChr *);
-extern void MsParseCommand(GsEnt48 *);
+extern int MsParseCommand(GsEnt48 *);
 extern int func_001CB4E0(int);
 extern int func_001CB560(int, GsEnt48 *, int, int *);
 extern int MsSetChrMimic(int, BtlChr *, GsEnt48 *);
 extern int func_001CB888(int, Q4Obj176 *);
 extern int SndGetStreamState(void);
 extern int MsAutoCommandStatusCheck(BtlChr *, int, int, int);
-extern void msResetHeadTarget(BtlChr *);
+extern s32 msResetHeadTarget(BtlChr *);
 extern int MsUseItem(int, GsEnt48 *, int);
 
 typedef struct {
@@ -1501,7 +1501,7 @@ int func_001CB4E0(int mask) {
 }
 
 extern int MsAutoCommandStatusCheck(BtlChr *, int, int, int);
-extern void msResetHeadTarget(BtlChr *);
+extern s32 msResetHeadTarget(BtlChr *);
 
 int func_001CB560(int id, GsEnt48 *e, int idx, int *out_far)
 {

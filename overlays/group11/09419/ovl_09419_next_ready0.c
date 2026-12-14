@@ -1,7 +1,7 @@
 #include "common.h"
 int Sg_GetCurExecFrames(void);
 int func_0029B830(int);
-int MsEffectReady(int,int);
+void MsEffectReady(int, int);
 int MsEffectMotionLevel(int);
 extern int D_01B007B8;
 extern int D_01B007BC;

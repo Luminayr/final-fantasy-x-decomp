@@ -133,7 +133,7 @@ void MsCheckStatus(void) {
 
 extern u8 D_00662580[];
 void MsSetRamChrParam(int id);
-void MsSetChrImageDamageAttack(void *c);
+int MsSetChrImageDamageAttack(void *c);
 void MsSetRamChrAbility(int id, BtlChr *chr);
 void func_001BA720(int id);
 

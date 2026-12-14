@@ -32,7 +32,7 @@ void func_01B018D0(void);
 void func_01B097F8(void *a0, void *a1);
 void func_01B05778(int a0);
 void func_00293F10(int a0);
-void func_001CF840(int a0);
+int func_001CF840(int a0);
 u8 *func_01B05F08(void *fn);
 void func_01B060D0(void *a0);
 void func_01B01698(void *a0);

@@ -54,7 +54,7 @@ extern u8 D_01C03DD0[];
 
 extern void MsSetReelResult(s32, u8 *, float, float);
 extern void TOBtlInitLimitTimer(void);
-extern void func_0021A7A8(s32, s32);
+extern void func_0021A7A8(short, short);
 extern void func_0021A7C0(float);
 extern void TOBtlStartLimitTimer(void);
 extern void TOBtlStopLimitTimer(void);
@@ -64,7 +64,7 @@ extern float func_0021AA78(void);
 extern void TOBtlStartWakkaSuccessAnm(void);
 extern s32 func_0021BC98(void);
 extern void func_002B2F18(s32);
-extern void func_002DA610(s32, s32);
+extern int func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);
 extern void func_01B02168(SlotMgr *);

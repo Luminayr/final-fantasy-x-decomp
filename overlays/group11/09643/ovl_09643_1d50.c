@@ -15,7 +15,7 @@ void func_002DD128(void *a0);
 void func_01B03090(int a0, int a1, int a2, void *a3);
 void func_01B01908(void *a0, void *a1, void *a2);
 void func_00293F10(int a0);
-void func_001CF840(int a0);
+int func_001CF840(int a0);
 void func_0029A878(void);
 void func_00118098(int a0, int a1);
 void func_01B08BC0(void *a0, int a1);

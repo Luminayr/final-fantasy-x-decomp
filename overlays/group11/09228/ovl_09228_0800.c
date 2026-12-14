@@ -6,8 +6,8 @@ extern void *D_01B0194C;
 extern void *D_01B01950;
 
 extern void op_oef2_set2(void *);
-extern void func_002D02E8(void *, int, int, int);
-extern void op_oef2_sound_cue_multi(void *, int, int, int);
+extern int func_002D02E8(void *, unsigned short, unsigned short, int);
+extern int op_oef2_sound_cue_multi(void *, unsigned short, unsigned short, int);
 extern void *op_oef2_a_get(void *, int, int);
 
 void func_01B00800(void *a0) {

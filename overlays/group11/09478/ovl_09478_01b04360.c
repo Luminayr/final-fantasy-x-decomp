@@ -18,7 +18,7 @@ typedef union {
 extern void *func_001038F8(void);
 extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *, u32);
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 extern void func_002DD128(void *);
 extern u64 *op_oef2_a_get(void *, int, int);
 extern char D_01B167A0[];

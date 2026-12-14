@@ -71,7 +71,7 @@ extern u8 D_01B0E390[];
 extern void *D_01B0E3BC;
 
 void func_001B6210(u8, s32);
-s32 func_001B85B0(s32);
+unsigned char func_001B85B0(s32);
 int func_001C5E90(int a, int v, int z);
 
 void func_01B02C90(void *, void *, void *);

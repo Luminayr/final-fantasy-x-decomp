@@ -23,7 +23,7 @@ void func_002D8508(int v);
 void func_002D8510(int a, int b);
 void func_0014ABD0(int v);
 int func_00138BE8(void);
-void AtelBindFp(Actor *a, int v, u16 h);
+void AtelBindFp(Actor *a, int v, int h);
 void func_0014D890(int v);
 void func_00138A58(int v);
 void func_00138A78(int v);
@@ -33,8 +33,8 @@ void func_002D8490(int a, int b, int c);
 #define CLAMP_S8(v) ((v) < -128 ? -128 : ((v) < 128 ? (v) : 127))
 #define CLAMP_U8(v) ((v) < 0 ? 0 : ((v) < 256 ? (v) : 255))
 
-void func_001746E8(int a, int b, int c);
-void yiDisposeAnimDObj(int a, int b);
+int func_001746E8(int a, int b, int c);
+int yiDisposeAnimDObj(int a, int b);
 void func_001747B0(int a, int b, int c);
 void func_001747D0(int a, Vec4 *v);
 
@@ -57,12 +57,12 @@ typedef struct OpBlk {
     u8 bF;
 } OpBlk;
 
-int func_00174810(int a, int b);
+void func_00174810(int a, int b);
 void MsBtlGetInit(void);
 void func_0014E0A8(int a, int b);
 void func_0014E160(void);
 int func_0014DE28(void);
-void func_001E0DE8(int v);
+int func_001E0DE8(int v);
 void func_00148780(u16 v);
 void func_0014AD58(int v);
 int func_0014AD88(void);
@@ -123,7 +123,7 @@ int func_002F05E8(const void *a, const void *b);
 void func_002D8778(int v);
 void Ch_Vu1SetClipmode(Chr *chr, int v);
 
-int func_0014D2F8(int a, int b, int c, int d, int e);
+void func_0014D2F8(int a, int b, int c, int d, int e);
 void func_0014D468(int v);
 int func_0014CEB0(int v);
 void func_00144D48(int v);
@@ -131,7 +131,7 @@ void func_0014D3F0(int a, int b, int c);
 int func_00173150(void);
 int func_00173190(void);
 int func_001731C0(int id, float a, float b, float c);
-int func_00173240(void);
+void func_00173240(void);
 int func_001731E8(int a, int b, int c);
 void func_002D7430(int a, s32 *b, s32 *c);
 int func_002D71C0(int a);
@@ -139,7 +139,7 @@ s32 func_002D72F8(s32 *sector, s32 *count, s32 *mode, s32 id, u32 pos);
 
 void func_0014D610(u8 *src, u8 *dst);
 
-int func_00173208(int id, float a, float b);
+void func_00173208(int id, float a, float b);
 void func_0014D7F0(float f);
 float func_0014D7E0(void);
 void TkMenuSetDummyControlerFlag(int v);
@@ -176,7 +176,7 @@ int func_0014B240(void);
 
 void AtelSetDolby(int v);
 void MsSetSaveStartGame(void);
-void MsBattleReadData(void);
+int MsBattleReadData(void);
 int TkCdReadSync(int v);
 void func_0014C828(int v);
 void MsChangeWeaponInvisible(int a, int b);
@@ -239,14 +239,14 @@ void func_00136520(int i);
 void func_002D6E48(int a, int b, int c, int d);
 
 int func_0010AE50(int v);
-int func_001BCE30(void);
-int MsDebugFullCommand(void);
+void func_001BCE30(void);
+void MsDebugFullCommand(void);
 
 /* DEBT(CAST): raw byte base of the record returned by func_00124828 (offsets are script-supplied) */
 #define REC124828_BASE() ((char *)func_00124828())
-int SndSepClearAll(void);
+void SndSepClearAll(void);
 int func_0015A550(void);
-int func_00158D60(void);
+void func_00158D60(void);
 
 void TOSetAlbhedFlg(int v);
 void func_00124528(int v);
@@ -264,7 +264,7 @@ void func_2059B48(void);
 s32 TkMalloc(s32 size);
 void TkFree(s32 h);
 int MsGetSaveCommandMenuPanel(int v);
-void func_001BF888(int a, int b);
+int func_001BF888(int a, int b);
 int func_002F0008(char *buf, const char *fmt, ...);
 void func_0014D7B8(char *s);
 void func_002D97C8(int v);
@@ -353,8 +353,8 @@ typedef union Flg210 {
 typedef struct Ent3D8 { int w0; int w4; int w8; u8 pC[2]; u8 bE; u8 bF; } Ent3D8; /* DEBT(NAME): four 16-byte entries at +0x64 of the block behind D_0058E3D8 */
 typedef struct Sys3D8 { s32 flags; u8 pad4[6]; u16 hA; u16 hC; u8 padE[0x14 - 0xE]; u16 h14; u16 h16; u16 h18; u16 h1A; u8 pad1C[0x2C - 0x1C]; int w2C; int w30; char *p34; char *p38; u8 pad3C[8]; int w44; char *p48; u8 pad4C[0x54 - 0x4C]; int (*f54)(Actor *a, u32 off); u8 pad58[8]; int (*f60)(void); Ent3D8 ent[4]; u8 padA4[0x1E4 - 0xA4]; u8 b1E4; u8 pad1E5; u8 b1E6; u8 pad1E7; u16 h1E8; u8 pad1EA[2]; float f1EC; float f1F0; u8 pad1F4[0x204 - 0x1F4]; int w204; u8 pad208[8]; Flg210 f210; u8 pad214[4]; float cur[4]; float prev[4]; } Sys3D8; /* DEBT(NAME): block at *D_0058E3D8, only the used members */
 extern Sys3D8 *D_0058E3D8;
-void func_00172FC8(int a, int b);
-void func_00172F80(int a, int b);
+int func_00172FC8(int a, int b);
+int func_00172F80(int a, int b);
 void TkSetEventJumpMapNo(int a, int b);
 void func_00139700(int a, int b, int c);
 
@@ -416,7 +416,7 @@ int AtelGetActorBufferSize(Actor *a);
 int AtelSetUpMesWin(Effect *e, int flags);
 
 void func_00124CC8(int a, int b);
-void MsBattleExeClear(void);
+int MsBattleExeClear(void);
 void func_00117E18(int v);
 void func_00117E08(int v);
 void func_00138B58(void);
@@ -650,7 +650,7 @@ void AtelExecReturn(int id, int b, int c);
 void AtelExecReturn2(int id, int b, int c);
 void func_00142F88(int id, int b, int c);
 
-void func_00142988_v(Actor *a, int b, int c) __asm__("func_00142988"); /* DEBT(CAST): same symbol seen as returning nothing, so the caller keeps its tail call */
+int func_00142988_v(Actor *a, int b, int c) __asm__("func_00142988");
 
 void func_001458B0(int id, int a, int b, int c);
 void func_00141FF0(Actor *a, ActorBind *s);
@@ -683,7 +683,7 @@ void func_00143E78(Actor *a);
 typedef struct PoolEntQ { u16 h0; u16 h2; u8 b4; u8 p5[3]; } PoolEntQ; /* DEBT(NAME): 8-byte entry of the pool at Actor+0x2E4 */
 
 /* DEBT(TYPE): callers use only the side effects; no return-value contract recovered. */
-void func_0013EF90(Actor *a, void *op, u16 id, PoolEntQ *entry);
+void func_0013EF90(Actor *a, void *op, int id, PoolEntQ *entry);
 
 void func_001430B0(int id, float *a, float *b, float *c);
 void func_00143608(int id, float x, float y, float z);

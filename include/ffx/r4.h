@@ -206,7 +206,7 @@ void func_001F5580(int a, int b, int c, int d);
 int TOControlWindow(int i);
 extern u8 D_00324978[];
 
-void *TOAddPktMenuIconRGBA(void *list, int a, int b, int c, int d, int e, int f, int g);
+void *TOAddPktMenuIconRGBA(void *list, int a, int b, u8 c, u8 d, u8 e, u8 f, u8 g);
 void *func_001F4260(void *list, void *a, int b, int c, int d, int e, int f, int g, int h);
 void *func_001F5918(void *list, int a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F5790(int a, int b, int c);

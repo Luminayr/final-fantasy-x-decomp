@@ -13,8 +13,8 @@
 #include "ffx/q7.h"
 #undef MsCameraSetScrDpt
 void MsCameraSetScrDpt(int h, float a);
-extern void _opu_et_unit_void(int, int, int, int) __asm__("opu_et_unit");
-extern void _opu_mfifo_set(void *, float *, int, int) __asm__("op_mfifo_set");
+extern u32 _opu_et_unit_void(int, int, int, int) __asm__("opu_et_unit");
+extern void _opu_mfifo_set(void *, float *, int, u16) __asm__("op_mfifo_set");
 
 void opu_test_data_read(int unusedMode)
 {
@@ -486,7 +486,7 @@ void func_0029B6D8(void) {
 
 extern int D_007649A8;
 s32 MsCameraGet(s32 a, s32 b, s32 c);
-void MsCameraFree(int h);
+int MsCameraFree(int h);
 
 typedef struct {
     u8 pad00[0x18];
@@ -1820,7 +1820,7 @@ void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
 
 void func_001AF2E8(float *out);
 int op_point_get_line_circle(float *out1, float *out2, float cx, float cz, float r, float x0, float z0, float x1, float z1);
-void func_002B3120(u32 color, int a, int b);
+void func_002B3120(u32 color, u8 a, u8 b);
 
 void opus_camera_limit(void *obj300, int v) {
     float v0[4];

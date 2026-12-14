@@ -288,7 +288,7 @@ int func_002DF700(int fd, int buf, int size)
     return ret;
 }
 
-extern void func_002F9318(s32 sema);
+extern int func_002F9318(s32 sema);
 void func_002DF880_(s32 a, s32 b, s32 sema) __asm__("func_002DF880");
 void func_002DF880_(s32 a, s32 b, s32 sema)
 {

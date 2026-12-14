@@ -95,7 +95,7 @@ void func_00267A68(void *a, void *b, void *c, int d);
 void func_00267658(void *o, int a, int b, int c);
 void func_002675B0(void);
 int func_00267FA0(void *o, int a);
-void func_001B6790(int chr, float *pos);
+int func_001B6790(int chr, float *pos);
 void func_00173720(float *v);
 void func_00173A70(int n);
 void func_00173A90(int n);

@@ -253,7 +253,7 @@ void *func_00200040(void *list, int a, int b, int c, int d, int e, int f, int g)
 
 void *func_00200520(void *list, int a, int b, int c, int d, int e);
 
-void *func_001F9B48(void *list, int a, int b, int c, int d, int e, int f, u8 g);
+void *func_001F9B48(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
 void *func_001F9200(void *list, int a, int b, int c, int d, int e, int f, u8 g);
 
@@ -301,13 +301,13 @@ void TOInitWindowCallBack(MenuSlot *s);
 
 s32 func_00208730();
 
-void *func_001F8418(void *list, int a, int b, int c, int d, int e, int f, int g);
+void *func_001F8418(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
-void *func_001F85D0(void *list, int a, int b, int c, int d, int e, int f, int g);
+void *func_001F85D0(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
-void *func_001F9378(void *list, int a, int b, int c, int d, int e, int f, int g);
+void *func_001F9378(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
-void *func_001F9D78(void *list, int a, int b, int c, int d, int e, int f, int g);
+void *func_001F9D78(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 
 extern OffsetTable D_00321328;
 
@@ -482,7 +482,7 @@ extern s32 D_00693338[];
 
 extern u16 *D_003257B4;
 
-void func_001C03B0(int a, int b);
+int func_001C03B0(int a, int b);
 
 typedef struct FieldDesc {
     u8 pad00[0xC];

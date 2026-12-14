@@ -50,7 +50,7 @@ void func_01B0DB28(Args *);
 void func_01B032E0(Context *context);
 
 extern u8 D_01B00F20[];
-extern void func_001C5E90(int, int, int);
+extern int func_001C5E90(int, int, int);
 extern void func_001C69C8(int, int, int);
 
 void func_01B032E0(Context *context) {

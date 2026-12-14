@@ -13,7 +13,7 @@ extern int func_002DA610(int, int);
 extern void func_00118098(int, int);
 extern void func_01B0CA58(void *);
 extern void func_002B2730(int);
-extern void func_002D02E8(void *, int, int, int);
+extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
 extern void func_002D0698(int);
 extern void func_002D0750(int);

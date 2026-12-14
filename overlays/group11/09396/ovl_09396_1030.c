@@ -16,10 +16,10 @@ extern u8 *D_01B07B6C;
 extern u64 D_006F2CE0[];
 
 void func_01B00F20(void *a0, float *a1);
-void func_002DA610(int a0, int a1);
-void func_002DA928(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
+int func_002DA610(int a0, int a1);
+int func_002DA928(void *a0, short a1, short a2, short a3, short a4, short a5, short a6, short a7);
 void func_002F8660(int a0);
-void func_002DAC50(void *a0, void *a1);
+int func_002DAC50(void *a0, void *a1);
 void *func_002DB6D8(int a0);
 void func_002DBA28(void *address, int memory);
 void func_01B041A8(void *a0);

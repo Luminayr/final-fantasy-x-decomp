@@ -42,7 +42,7 @@ struct Oef2Hdr;
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 extern void func_002944B0(int, int, int, int);
 extern void func_00294468(int, int, int);
-extern void func_001B57F0(int, int);
+extern int func_001B57F0(int, int);
 extern void func_001B5810(int, int);
 extern void g_fn_f278(void *);
 extern void g_fn_d1f8(void *);

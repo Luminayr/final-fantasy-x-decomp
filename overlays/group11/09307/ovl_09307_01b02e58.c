@@ -24,7 +24,7 @@ extern u8 D_01B00A60[];
 extern u8 D_01B00A78[];
 extern Ovl09307Table D_01B00AC0;
 
-s32 func_001B5560(s32);
+unsigned char func_001B5560(s32);
 void func_01B027F8(void *);
 void func_01B04010(void *);
 void func_01B0F188(void *);

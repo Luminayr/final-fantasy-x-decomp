@@ -118,7 +118,7 @@ extern void *D_01B0FE1C;
 
 struct Chr;
 extern struct Chr *MsGetChrHandle(int arg);
-extern void func_001CE050(s32, s32);
+extern int func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void MsEffectEndMotion(s32, s32);
 

@@ -190,7 +190,7 @@ typedef struct U4Xform {
 } U4Xform;
 
 /* also declared in s0.h / r0.h / q5.h (headers these chunks do not include) */
-void func_002DA928(void *ctx, int a, int b, int c, int d, int e, int f, int g);
+int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 int func_002DAC50(void *packet, void *src);
 void *func_001F6F88(void *list, int a, int b, int c, int d);
 
@@ -260,7 +260,7 @@ void func_00238440(Task *t);
 
 
 extern u8 D_0069BC00[]; /* GS image transfer context */
-void func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g);
+int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 struct GsStoreImage;
 int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
 extern DrawArgs D_00693F30;

@@ -100,7 +100,7 @@ typedef struct {
 } CtrlWork12F608;
 
 int func_002D6768(void);
-void AtelSndTransSepSPKDataGroup(int a, int b, int c);
+int AtelSndTransSepSPKDataGroup(int a, int b, int c);
 void SndStandbySepWave(void);
 
 int func_0012F608(Actor *a, Triple *op)

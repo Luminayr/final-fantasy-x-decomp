@@ -643,7 +643,7 @@ float func_001A3170(int a)
     return func_001109E0(rcefGetChrHandle(a)) * 10.0f;
 }
 
-int MsSetChrDirF(int id, float v); /* DEBT(TYPE): defined with u8 id, callers do not mask */
+int MsSetChrDirF(int id, float v);
 void func_001A31A0(s32 arg0, float fparg0) {
     MsSetChrDirF(arg0, func_001A3200(fparg0));
 }

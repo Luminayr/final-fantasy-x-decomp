@@ -64,7 +64,7 @@ extern char D_0056B810[];
 int hd_file_read_no_wait(int unused, char *buf, int size, int i, int fd);
 struct R7CdMode;
 int func_002E19C0(int lbn, int sectors, void *buf, struct R7CdMode *mode);
-void func_002E1FB8(void);
+int func_002E1FB8(void);
 
 void func_0015B4B0(int lsn, int sectors, int buf, u8 *mode, S58FE54 *s)
 {

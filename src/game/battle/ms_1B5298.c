@@ -45,7 +45,8 @@ s8 MsGetChrFly(int id) {
     return 0;
 }
 
-float MsGetChrGround(u8 id) {
+float MsGetChrGround(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (c->chr != 0) {

@@ -95,7 +95,7 @@ void func_001CDDD8(s32);
 void func_002DD128(void *);
 void func_002DD318(void *, void *, float);
 void func_00293F10(s32);
-void func_001CF840(s32);
+int func_001CF840(s32);
 void func_0029A890(void);
 
 void func_01B01AF8(void *);

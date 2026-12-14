@@ -16,7 +16,7 @@ int func_002B2E10(void *fn, int a1, int a2, int a3);
 int func_01B01ED0(int a0);
 void func_001E33E0(int a0, int a1);
 int func_001E34E0(int a0);
-void func_0011ABA8(int a0);
+void func_0011ABA8(signed char a0);
 void func_002B2F18(int a0);
 int func_001BBCF8(int a0, int a1);
 

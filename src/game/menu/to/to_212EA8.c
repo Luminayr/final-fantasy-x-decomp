@@ -610,8 +610,8 @@ typedef struct ChangeTask {
 } ChangeTask;
 
 void TOBtlSetChangeHelpMes(int id);
-void TOBtlSetPrevAction(void);
-void TOBtlSetNextAction(int a, int b);
+int TOBtlSetPrevAction(void);
+int TOBtlSetNextAction(int a, int b);
 
 void _TOBtlGetChangePad(ChangeTask *o)
 {

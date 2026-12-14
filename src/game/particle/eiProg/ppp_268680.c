@@ -78,7 +78,7 @@ void pppSetFpTex(int h)
 }
 
 extern char *_fp_tex_buf __asm__("D_003708C8");
-extern void _fp_func_002D02E8(char *, int, int, int) __asm__("func_002D02E8");
+extern int _fp_func_002D02E8(char *, u16, u16, int) __asm__("func_002D02E8");
 extern HeapMgr _fp_heap __asm__("D_006E7BD0");
 extern T6_Slot50 _fp_slot50[] __asm__("D_006E7C00");
 extern void _fp_func_0010DC38(Chr *, int) __asm__("func_0010DC38");

@@ -10,7 +10,7 @@ extern void func_002B4980(void *);
 extern void *func_002B49A0(void *, s32, s32);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, s32);
-extern void func_002D02E8(void *, s32, s32, s32);
+extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern void func_002944B0(void *, s32, s32, s32);
 extern void func_00105018(s32, s32);
 extern void func_001134A8(s32);

@@ -49,7 +49,7 @@ extern void func_01B05078(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_01B05258(void *);
 extern void func_01B05228(void *);
-extern void op1_mdc_draw(void *, void *, void *, void *, void *);
+extern int op1_mdc_draw(void *, void *, void *, void *, void *);
 
 void func_01B02AF8(void *arg0)
 {

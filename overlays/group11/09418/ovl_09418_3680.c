@@ -26,7 +26,7 @@ extern void func_002DCE08(float *, void *, float *);
 extern void func_002DCE38(float *, void *, void *);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
 extern int func_002DD9B0(float *);
-extern void func_002EF240(const char *, ...);
+extern int func_002EF240(const char *, ...);
 extern int func_01B02F08(void *, int, int);
 extern void func_01B03480(void);
 extern void func_01B034C0(void);

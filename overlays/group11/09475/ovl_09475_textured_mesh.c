@@ -18,7 +18,7 @@ typedef union {
 extern void *func_001038F8(void);
 extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *, u32);
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 extern void func_01B05078(Matrix, Matrix);
 extern void func_01B00CA8(Vec *, Vec *, int);
 

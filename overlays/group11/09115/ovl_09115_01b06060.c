@@ -125,7 +125,7 @@ extern void func_01B096F0(void *);
 extern void func_01B07048(void *);
 extern void func_01B079B0(void *);
 extern void func_0014D3F0(int a, int b, int c);
-extern void func_001CE050(s32, s32);
+extern int func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DD0B0(void *, void *);

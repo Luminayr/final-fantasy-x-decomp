@@ -75,13 +75,13 @@ extern struct Chr *func_00102B98(s32 id);
 extern s8 func_001108B8(struct Chr *chr, int v);
 extern void func_00110378(s32);
 extern void func_00110648(s32, s32);
-extern void func_00110718(s32, s32);
+extern int func_00110718(s32, s32);
 extern void func_00110830(s32, void *);
 extern void func_001051A0(s32, s32, s32);
 extern void func_00110A88(s32, s32);
 extern void func_001B5810(s32, s32);
 extern void func_002DD0B0(void *, void *);
-extern s32 func_002D02E8(void *, s32, s32, s32);
+extern s32 func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern void func_00298F38(s32);
 
 extern void func_01B0EC30(void *);

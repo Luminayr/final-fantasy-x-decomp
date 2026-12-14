@@ -510,14 +510,18 @@ u8 *func_002558E0(void)
     return (u8 *)func_00255020((const char *)&D_00327160, 0);
 }
 
-void func_00255920(void)
+s32 func_00255920(void)
 {
     u8 buf[2];
 
     MsSetCountryName(buf);
-    D_00327190.b1A = buf[0];
+    {
+        /* DEBT(REG): keep the first country byte in v1 while v0 holds the path address. */
+        register u8 first __asm__("$3") = buf[0];
+        D_00327190.b1A = first;
+    }
     D_00327190.b1B = buf[1];
-    func_00255020(&D_00327190, 0);
+    return func_00255020((const char *)&D_00327190, 0);
 }
 
 int func_00255960(void)

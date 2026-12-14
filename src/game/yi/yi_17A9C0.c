@@ -478,7 +478,7 @@ void func_0017B390(void) {
 }
 
 int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-void func_002DAC50(void *ctx, void *buf);
+int func_002DAC50(void *ctx, void *buf);
 void func_0017BC40(void *ctx, void *tex, void *p);
 void func_002DD270(void *dst, void *src, float a);
 void func_002DD318(void *dst, void *src, float a);
@@ -1345,7 +1345,7 @@ wait_finish:
     func_002F8660(0);
 }
 
-void func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g);
+int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 void func_0017CCF8(s32 arg0) {
     u8 sp[0x70];
     func_002DAB10(sp, 0x3C00, 1, 0, 0, 0, 0x40, 0x400);
@@ -1360,7 +1360,7 @@ int func_0017CD60(void *arg0) {
     func_002EF0D0(arg0, 0, 0x40);
 }
 
-void func_002DADD0(void *ctx, void *buf);
+int func_002DADD0(void *ctx, void *buf);
 
 typedef struct {
     u32 w00;

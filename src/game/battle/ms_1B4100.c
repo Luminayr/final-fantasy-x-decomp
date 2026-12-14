@@ -319,11 +319,11 @@ BtlChr *MsGetWeaponSpecial(int kind, int flag) {
 }
 
 extern int MsGetSaveWeaponModel(int);
-extern void MsGetChrBtlPos(int, float *);
-extern void MsSetChrPosReset(int, float *);
-extern void MsSetChrDirF(int, float);
+extern s32 MsGetChrBtlPos(int, float *);
+extern int MsSetChrPosReset(int, float *);
+extern int MsSetChrDirF(int, float);
 extern void func_001B4D48(Chr *, BtlChr *);
-extern void MsSetWeaponEffectAttribute(int, void *);
+extern int MsSetWeaponEffectAttribute(int, void *);
 
 void *MsBtlWeaponRegist(int chr_id, int a1, int slot)
 {
@@ -441,7 +441,8 @@ void func_001B4D48(Chr *chr, BtlChr *c)
     func_001B6310(c, 2, -1);
 }
 
-s32 func_001B4E18(u8 id) {
+s32 func_001B4E18(int arg) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id)) {
         return MsGetChr(id)->f04;
     }

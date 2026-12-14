@@ -227,7 +227,7 @@ typedef struct ChrClothView {
     ClothModelHdr *cloth_hdr;
 } ChrClothView;
 
-s32 Ch_ClothResetRelation(Chr *); /* DEBT(TYPE): non-void prevents sibling tail-call */
+void Ch_ClothResetRelation(Chr *);
 
 /* DEBT(PADDING): stack local padding to match original -0x40 frame */
 void Ch_ClothReset2(void *a)

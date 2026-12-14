@@ -142,7 +142,7 @@ extern void *volatile D_01B1065C_d;
 
 struct Chr;
 extern struct Chr *MsGetChrHandle(int arg);
-extern void func_001C5E90(s32 a0, s32 a1, s32 a2);
+extern int func_001C5E90(s32 a0, s32 a1, s32 a2);
 extern s32 func_001CE050(s32 a0, s32 a1);
 extern s32 MsEffectCheckMotion(s32 a0);
 extern void MsEffectEndMotion(s32 a0, s32 a1);

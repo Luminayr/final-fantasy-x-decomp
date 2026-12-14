@@ -26,7 +26,7 @@ extern OvlState *D_01B096A0;
 
 extern void func_00103208(void *);
 extern void func_00118098(int, int);
-extern void func_001B57F0(int, int);
+extern int func_001B57F0(int, int);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 

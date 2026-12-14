@@ -87,7 +87,7 @@ void func_001AACA0(void *);
 void func_001A9EE0(void *);
 void func_002DCE38(void *, void *, void *);
 void func_002B4980(void *);
-void func_002D02E8(void *, int, int, int);
+int func_002D02E8(void *, unsigned short, unsigned short, int);
 TtCfg *func_002B49A0(void *, int, int);
 struct Chr *func_0013B0F8(int id);
 int func_0029B830(int);

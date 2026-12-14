@@ -18,7 +18,7 @@ typedef struct {
 
 extern void func_01B074F0(Ovl9141Arg7210 *arg);
 extern void func_001B6898(u8 idx, float *v);
-extern void func_001B6790(u8 idx, float *v);
+extern int func_001B6790(int idx, float *v);
 
 void func_01B07210(register Ovl9141Arg7210 *arg)
 {

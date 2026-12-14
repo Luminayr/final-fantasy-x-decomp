@@ -102,7 +102,7 @@ typedef struct OpTim2 {
 
 extern u8 D_004F4600[];
 void func_002DA928(void *buf, int tbp, int bw, int psm, int x, int y, int w, int h);
-void func_002DAC50(void *dst, void *src);
+int func_002DAC50(void *dst, void *src);
 
 void func_002CF258(OpTim2 *tim2)
 {

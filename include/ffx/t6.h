@@ -23,7 +23,7 @@ int func_00242818(void);
 int func_002429D0(void);
 void func_002429F0(void);
 void func_00242980(void);
-void func_0024CD78(int idx);
+int func_0024CD78(int idx);
 int func_0024CD68(void);
 void func_0024E378(Task *t);
 int func_0024D888();
@@ -75,7 +75,7 @@ extern s16 D_00703FFC;
 void func_002B5978(float *dst, float *src, float s);
 void MsCameraSetRect(int h, int i, float *v);
 void MsCameraSetRoll(int h, float a);
-int MsCameraSetScrDpt(int h, float a);
+void MsCameraSetScrDpt(int h, float a);
 int MsCameraResetMove(int h, int i);
 int MsEffectCameraGet(int a, int b, int c);
 void MsEffectCameraEnd(int flag);
@@ -475,7 +475,7 @@ void MsEffectTerminate(int key);
 
 /* ---- func_00295418 ---- */
 int func_002B3D68(int n);
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, int id); /* same as s6.h */ /* random number below n (role guess) */
+ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id); /* same as s6.h */ /* random number below n (role guess) */
 /* DEBT(NAME): view of the sub-object at ScriptThread.obj300 with its current entry at 0x20 */
 typedef struct T6_Th300c {
     u8 pad0[0x20];
@@ -513,7 +513,7 @@ extern s16 D_003735B0[]; /* byte offsets of the vectors inside ScriptSub */
 
 /* ---- opus_set_chr_pos ---- */
 void Ch_SetPos3(Chr *chr, float x, float y, float z);
-int MsSetChrDirF(int id, float v); /* DEBT(TYPE): defined with u8 id, callers do not mask */
+int MsSetChrDirF(int id, float v);
 void MsSetChrPos(int id, float *pos);
 
 /* ---- func_002A0820 ---- */

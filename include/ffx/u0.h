@@ -69,7 +69,7 @@ typedef struct U0Tbl { s32 n; struct { s32 a; s32 b; } e[1]; } U0Tbl; /* DEBT(NA
 typedef struct U0TblH { s32 n; struct { s32 a; u16 h; u16 pad; } e[1]; } U0TblH; /* DEBT(NAME): counted table behind Fmt138.w18 */
 int func_2065BA8(int a, int b, int c);
 int func_0012E998(Actor *a, void *op, ScriptCtx *ctx);
-void func_001478B8(void);
+int func_001478B8(void);
 extern char D_0056AE78[];
 extern char D_0056AE80[];
 void func_0013BD60(Actor *a, float x, float z);

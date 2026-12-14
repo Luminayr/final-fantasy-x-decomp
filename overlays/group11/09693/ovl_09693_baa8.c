@@ -21,7 +21,7 @@ extern void func_01B13B48(void *);
 extern void func_01B15CA8(void *);
 extern void func_01B127C8(void *);
 extern void func_01B0D430(void *);
-extern void func_00282060(void *, s32, s32);
+extern void func_00282060(void *, unsigned char, unsigned char);
 extern void func_01B0D730(void *);
 
 void func_01B0BAA8(u8 *s3, u8 *s6, s32 a2, s32 s4, void *s2, void *t1) {

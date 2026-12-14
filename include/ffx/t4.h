@@ -77,7 +77,7 @@ void TOBtlScanCommandWH(MenuList *list);
 
 extern int D_00324304;
 extern int D_00324308;
-void func_001F3068(int x, int y, int icon); /* DEBT(TYPE): defined with a u8 icon in c_1F24B8 */
+void func_001F3068(int x, int y, u8 icon);
 void func_001F3580(int digits, int value, int x, int y, int dim);
 void func_001FBFB8(int x, int y, int w, int h, int pages, int rows, int page);
 int MsGetCommandMP(int owner, OfsTbl *ent);
@@ -200,7 +200,7 @@ int func_00212F30();
 
 
 void func_00207F60(int text, int x, int y, u8 dim);
-void func_0021F448(int a, int x, int y);
+void func_0021F448(int a, s16 x, s16 y);
 
 void func_001F31A0(int c, int x, int y);
 

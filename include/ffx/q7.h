@@ -135,7 +135,7 @@ int func_002D9050(int port, u32 *type, u32 *free, u32 *format);
 float func_002D46B0(float a, float b, float c);
 void func_002D7430(u32 a, int *b, int *c);
 void func_002D7480(u32 a, int b, int c);
-void func_002DEEF0(void);
+int func_002DEEF0(void);
 void func_002D9118(void);
 int func_002EF240(char *fmt, ...);
 extern char D_00576350[];

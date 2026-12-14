@@ -62,7 +62,7 @@ void func_01B024A8(void *, void *, int);
 void func_01B02558(void *);
 int func_01B026B0(void *);
 void func_002B4980(void *);
-void func_002D02E8(void *, int, int, int);
+int func_002D02E8(void *, unsigned short, unsigned short, int);
 TtCfg *func_002B49A0(void *, int, int);
 void func_002678E0(void *, void *);
 void func_00267A68(void *, void *, void *, int);

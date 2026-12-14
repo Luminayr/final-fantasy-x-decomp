@@ -3,7 +3,7 @@
 extern float D_004F4050[];
 
 s8 func_001CE960(void);
-void func_002D07A0(int res, int id, void *out);
+void func_002D07A0(int res, short id, void *out);
 void op_unit_m_scale(void *m, float scale);
 
 s16 *func_01B03950(P3Thread *th, s16 *pc)

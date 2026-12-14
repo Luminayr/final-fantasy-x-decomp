@@ -27,7 +27,7 @@ extern int D_003F394C;
 extern int D_003F3950;
 
 int TkGetControlerHist(s32 a, s32 b, s32 c);
-void op_pad_set(int a, int b, int c);
+void op_pad_set(int a, int b, u16 c);
 void func_002B2298(void);
 void opu_debug_check(void);
 void func_2058390(void);

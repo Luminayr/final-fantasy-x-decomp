@@ -18,7 +18,7 @@ void func_00173828(float *a, float *b, float *c);
 void func_00173888(void *a);
 void *op_oef2_a_get(void *res, int type, int idx);
 int op_oef2_stream_cue(void *se, int a, int b);
-void op_oef2_sound_cue_multi(void *res, int from, int to, int flags);
+int op_oef2_sound_cue_multi(void *res, unsigned short from, unsigned short to, int flags);
 int op_oef2_sound_cue_check(int a);
 void op_oef2_sound_cue_trans(int a);
 int op_oef2_se_on(void *se, int a, int b);

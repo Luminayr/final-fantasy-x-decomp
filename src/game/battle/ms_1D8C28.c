@@ -12,7 +12,7 @@
 
 extern char D_0056F6B0[];
 extern s8 D_00317306;
-void yiDisposeAnimDObj(int a, int b);
+int yiDisposeAnimDObj(int a, int b);
 void yiSetRotTransDObj(int id, float *rot, float *tr);
 void func_0019D1E8(float x, float z);
 float MsNearRag(float a, float b);

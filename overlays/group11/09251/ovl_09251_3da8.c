@@ -1,6 +1,6 @@
 #include "vu0.h"
 
-extern void func_00300280(void);
+extern int func_00300280(void);
 extern void func_003002C8(void);
 
 void func_01B03DA8(void *dst, void *m1, void *m2)

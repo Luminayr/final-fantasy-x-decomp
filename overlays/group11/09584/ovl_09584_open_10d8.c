@@ -42,7 +42,7 @@ void func_00173A90(int);
 void func_00173A70(int);
 void func_00267658(PppObj *, int, int, int);
 void func_0010C790(int, int);
-void func_002DA610(int, int);
+int func_002DA610(int, int);
 void func_002B2730(int);
 void func_002675B0(void *);
 void func_002DCE38(void *, void *, void *);

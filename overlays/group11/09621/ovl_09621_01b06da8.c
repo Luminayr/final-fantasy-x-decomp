@@ -21,7 +21,7 @@ extern void *D_01B007B8;
 extern u8 D_01B00B80[];
 
 extern s32 func_001CE1A8(s32 a0);
-extern void func_001CE050(s32 a0, s32 a1);
+extern int func_001CE050(s32 a0, s32 a1);
 extern int func_001C5E90(int a, int v, int z);
 extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
 extern void func_001CE2F0(s32 a0, s32 a1);

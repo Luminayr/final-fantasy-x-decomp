@@ -940,7 +940,7 @@ int TOGetEasyMesWHFontL(u8 *text, int *w, int *h)
     return 0;
 }
 
-void func_002021F8(u8 *s, u8 *buf);
+s32 func_002021F8(u8 *s, u8 *buf);
 void func_00207988(int a, int b, int c, int d, int e);
 s32 _TOIntToMes(int a, u8 *b, int c, int d) __asm__("TOIntToMes");
 

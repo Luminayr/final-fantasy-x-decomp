@@ -127,7 +127,7 @@ void func_00293D48(int a, int b);
 void func_00294CD8(int a, int b);
 OvlR6Obj *opu_init(int a, void *b, Oef2Res *c, void *d, int e, int f, int g);
 void opu_test_data_read(int a);
-void func_002AC750(int a);
+void func_002AC750(unsigned short a);
 void func_002B22F8(int a, int b);
 void op_oef2_set2(Oef2Res *a);
 void *op_oef2_a_get(Oef2Res *a, int b, int c);

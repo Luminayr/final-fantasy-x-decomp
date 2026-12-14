@@ -440,10 +440,10 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
 
 int _opu_func_002A06A0(int id, float *out) __asm__("func_002A06A0");
 float _opu_func_002965F8(int id, int v) __asm__("func_002965F8");
-int _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
-int _opu_func_001ADA00(void) __asm__("func_001ADA00");
+s8 _opu_MsGetChrFly(int id) __asm__("MsGetChrFly");
+s8 _opu_func_001ADA00(void) __asm__("func_001ADA00");
 void _opu_opus_get_bone_vertex(float *out, Chr *chr, int id) __asm__("opus_get_bone_vertex");
-void _opu_MsGetChrBtlPos(int id, float *out) __asm__("MsGetChrBtlPos");
+s32 _opu_MsGetChrBtlPos(int id, float *out) __asm__("MsGetChrBtlPos");
 /* DEBT(TYPE): the original call does not reload the live flag in a1 after func_002965F8. */
 int _opu_func_002966E8(int id) __asm__("func_002966E8");
 
@@ -513,13 +513,13 @@ float _opu_func_002A0660(float a) __asm__("func_002A0660");
 
 /* DEBT(TYPE): The original caller promotes dir to double in a GPR. The callee expects a float in f12. */
 void _opu_opus_set_chr_dirf(int id, double dir) __asm__("opus_set_chr_dirf");
-void _opu_MsSetChrMoveFlag(int id, int v) __asm__("MsSetChrMoveFlag");
+int _opu_MsSetChrMoveFlag(u8 id, int v) __asm__("MsSetChrMoveFlag");
 void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
                float f13, float f14, float f15, float f16);
-void _opu_func_001B6C30(int id, float *pos) __asm__("func_001B6C30");
+int _opu_func_001B6C30(u8 id, float *pos) __asm__("func_001B6C30");
 void _opu_func_001D3480(int id) __asm__("func_001D3480");
-void _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
-float _opu_MsGetChrBtlDir(int id) __asm__("MsGetChrBtlDir");
+int _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
+float _opu_MsGetChrBtlDir(u8 id) __asm__("MsGetChrBtlDir");
 
 u16 *opu_v_en_move(ScriptThread *th, u16 *pc)
 {
@@ -721,8 +721,8 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
 
 void _opu_func_002A06D0(int id, float *out) __asm__("func_002A06D0");
 float _opu_func_002A0618(float a) __asm__("func_002A0618");
-void _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
-float _opu_MsGetChrBtlDir(int id) __asm__("MsGetChrBtlDir");
+int _opu_MsSetChrDirTarget(int a, int b, int c, int d, int e, int f) __asm__("MsSetChrDirTarget");
+float _opu_MsGetChrBtlDir(u8 id) __asm__("MsGetChrBtlDir");
 
 u16 *opu_r_en(ScriptThread *th, u16 *pc)
 {
@@ -991,7 +991,7 @@ u16 *func_0029FAC0(ScriptThread *th, u16 *pc)
 }
 
 float _opu_opus_cscale_get(int id, int v) __asm__("opus_cscale_get");
-void _opu_MsGetChrScale(int id, float *out) __asm__("MsGetChrScale");
+int _opu_MsGetChrScale(int id, float *out) __asm__("MsGetChrScale");
 
 u16 *opu_v_scale(ScriptThread *th, u16 *pc)
 {
@@ -1263,7 +1263,7 @@ u16 *opu_v_2d(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-int _opu_MsEffectGetTargetFlag(int id) __asm__("MsEffectGetTargetFlag");
+s8 _opu_MsEffectGetTargetFlag(u8 id) __asm__("MsEffectGetTargetFlag");
 int _opu_func_002A06A0(int id, float *out) __asm__("func_002A06A0");
 s8 *_opu_MsGetBattleList(int a, int *cnt) __asm__("MsGetBattleList");
 

@@ -99,7 +99,7 @@ extern void func_0010D380(void *a0, s32 a1, s32 a2);
 extern void func_0010D3A8(void *a0, s32 a1, s32 a2);
 extern void func_0010D4A0(void *a0, s32 a1);
 extern void func_0010D4D8(void *a0, s32 a1);
-extern void func_002DA610(s32 a0, s32 a1);
+extern int func_002DA610(s32 a0, s32 a1);
 extern void func_01B04F78(void);
 extern void func_002DD128(float (*)[4]);
 extern void func_01B0C5E8(float (*)[4], float *);

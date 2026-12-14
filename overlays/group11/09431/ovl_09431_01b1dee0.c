@@ -48,8 +48,8 @@ extern float D_01B00870[4];
 extern int D_01B00730;
 extern void *D_01B00640;
 extern int D_01B00734;
-extern int MsEffectGetTargetFlag(int);
-extern void MsGetChrBtlPos(int, float *);
+extern signed char MsEffectGetTargetFlag(unsigned char);
+extern int MsGetChrBtlPos(int, float *);
 extern void func_002DD0B0(float *, const float *);
 extern void func_01B22798(void *), func_01B211E8(void *), func_01B1ECC0(void *), func_01B25538(void *),
     func_01B25668(void *), func_01B266C0(void *), func_01B2B428(void *), func_01B2B3F0(void *),

@@ -21,7 +21,7 @@ void func_01B03C30(Track *, void *);
 void func_01B03D08(Track *, void *);
 void func_01B03E40(Track *, void *);
 void func_01B03F70(Track *, void *);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 void func_01B01768(int, const char *, int);
 
 Track *func_01B03AA8(Control *a0, int a1) {

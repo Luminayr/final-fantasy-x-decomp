@@ -28,7 +28,7 @@ void func_01B03860(void *, void *);
 void func_01B03E70(void *, void *);
 void func_01B04030(void *, void *);
 void func_01B04248(void *);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 void func_01B01510(int, const char *, int);
 void func_002DCE08(void *, void *, void *);
 void MsCameraSetRect(int, int, void *);

@@ -20,7 +20,7 @@
 int MsBtlListFieldNum(int a);
 u8 *func_001B3448(int a, int b);
 int func_002D9868(void);
-int func_002D9880(void);
+u8 func_002D9880(void);
 void func_002D97C8(int a);
 int func_204CC78(void *a, int *b);
 extern u8 D_0056E020[];
@@ -631,7 +631,7 @@ extern char D_0065FF48[];
 extern char D_0056E118[];
 extern char D_0056E138[];
 extern char D_0056E140[];
-extern void MsEventEffectFree(void);
+extern int MsEventEffectFree(void);
 extern int func_001B34B8(int, int *, int *);
 extern int func_001AE4A8(int, int);
 extern void Sg_Blur(int);
@@ -657,7 +657,7 @@ extern void MsSetItemWindow(void);
 extern void func_00214790(void);
 extern void MsEtEffectSet(void);
 extern int func_001AE530(int, int *);
-extern void MsEtEffectEncount(int, int);
+extern u32 MsEtEffectEncount(int, int);
 extern void func_001463F0(int);
 extern void MsBtlReadManage(void);
 
@@ -1166,12 +1166,12 @@ extern int _br_AtelGetEventActorLinkWork(int) __asm__("AtelGetEventActorLinkWork
 int AtelGetBindPCFromID(int id);
 int AtelGetHideStatusFromID(int id);
 int AtelGetKeepBattlePartyFromID(int id);
-extern void _br_AtelSetEventActorLinkWork(int, int) __asm__("AtelSetEventActorLinkWork");
+extern void _br_AtelSetEventActorLinkWork(int, u8) __asm__("AtelSetEventActorLinkWork");
 extern BridgeChr *_br_MsGetWeapon(int, int) __asm__("MsGetWeapon");
-extern int _br_func_00148D78(int, int) __asm__("func_00148D78");
+extern u16 _br_func_00148D78(int, int) __asm__("func_00148D78");
 extern int _br_AtelGetEventElemHandleFromID(int id, int i) __asm__("AtelGetEventElemHandleFromID");
 extern int _br_func_00148CB0(int, int) __asm__("func_00148CB0");
-extern void _br_MsStatusEffectClear(int) __asm__("MsStatusEffectClear");
+extern int _br_MsStatusEffectClear(int) __asm__("MsStatusEffectClear");
 float Ch_SetThickness(Chr *chr, float v);
 extern void _br_func_00117D58(void *, int) __asm__("func_00117D58");
 extern void _br_Ch_ClutEnable(void *, int) __asm__("Ch_ClutEnable");
@@ -1184,8 +1184,8 @@ extern void _br_AtelSetEventElemHandleFromID(int a, int b, int c) __asm__("AtelS
 extern void _br_AtelSetEventElemPosFromID(int, int, int) __asm__("AtelSetEventElemPosFromID");
 extern void _br_AtelSetEventElemCharIDFromID(int, int, int) __asm__("AtelSetEventElemCharIDFromID");
 extern void _br_AtelSetEventElemStatus(int, int, int) __asm__("AtelSetEventElemStatus");
-extern void _br_func_001B4538(void *) __asm__("func_001B4538");
-extern void _br_graphicLevelGetNameHash(void *, int) __asm__("graphicLevelGetNameHash");
+extern int _br_func_001B4538(void *) __asm__("func_001B4538");
+extern s32 _br_graphicLevelGetNameHash(void *, int) __asm__("graphicLevelGetNameHash");
 extern void _br_AtelSetEventCharHandleFromID(int, void *) __asm__("AtelSetEventCharHandleFromID");
 
 void MsBtlBridgeEvent2Btl(void)

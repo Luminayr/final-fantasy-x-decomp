@@ -101,7 +101,7 @@ extern void ovl_0b48(void);
 extern void ovl_3e68(void *, void *, int, int, int, int, float);
 extern void ovl_1548(int, void *, int);
 extern float ovl_1420(int);
-extern void func_001B6790(int, void *);
+extern int func_001B6790(int, void *);
 extern void ovl_2040(int, int);
 extern int ovl_1390(int);
 extern void func_00110570(int, int);

@@ -5,7 +5,7 @@ extern u8 D_01D189F0[];
 extern u8 D_01CCF360[];
 
 void func_002B4980(void *);
-int func_002D02E8(void *, int, int, int);
+int func_002D02E8(void *, unsigned short, unsigned short, int);
 
 void func_01B045B0(void) {
     u8 *p;

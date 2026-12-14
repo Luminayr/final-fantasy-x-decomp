@@ -44,14 +44,14 @@ typedef struct YiImage {
 #define SCE_GS_PSMT4HL  0x24
 #define SCE_GS_PSMT4HH  0x2C
 
-void func_0017E5A8(Q3Res *r);
+int func_0017E5A8(Q3Res *r);
 int func_0017E688(Q3Res *r, YiImage *img);
 int func_0017F630(Sys597F00 *s, Q3Res *r, YiImage *img);
 u32 yiImage_printusemem(u32 size, int psm);
 int func_0017EAB0(int mask);
 int func_0017F148(int a);
 int func_0017F448(Q3Res *r, YiImage *list, YiImage *img);
-void func_0017F790(Sys597F00 *s);
+int func_0017F790(Sys597F00 *s);
 /* names of the pixel storage modes, terminated by a NULL name */
 typedef struct YiPsmName { char *name; u32 psm; } YiPsmName;
 extern YiPsmName D_0030EC28[];

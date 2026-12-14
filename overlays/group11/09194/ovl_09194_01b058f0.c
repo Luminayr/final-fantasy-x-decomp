@@ -101,7 +101,7 @@ extern void func_001AAC18(float, float);
 extern float func_001ACED8(void);
 extern s32 func_001AF358(void);
 extern float func_001B5400(s32);
-extern s32 func_001B6FB8(s32);
+extern signed char func_001B6FB8(unsigned char);
 extern int func_001CE050(int id, int b);
 extern s32 func_001CE940(void *);
 extern void func_002DCE08(void *, void *, void *);

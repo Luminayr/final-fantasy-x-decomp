@@ -1968,7 +1968,7 @@ int func_001C4EF0(int x) {
 
 extern int _c4f40_MsGetRndChr(int, int) __asm__("MsGetRndChr");
 extern int _c4f40_brnd(int) __asm__("brnd");
-extern int _c4f40_MsCheckStat2(int) __asm__("MsCheckStat2");
+extern u8 _c4f40_MsCheckStat2(int) __asm__("MsCheckStat2");
 extern int _c4f40_func_001C2800(BtlChr *c, OfsTbl *t, int kind, int *dmg) __asm__("func_001C2800");
 
 typedef struct {

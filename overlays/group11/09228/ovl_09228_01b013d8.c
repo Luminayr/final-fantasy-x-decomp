@@ -77,12 +77,12 @@ void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out)
 void func_00110830(s32, void *);
 void func_001A9EE0(void *);
 void func_001AACA0(void *);
-void func_001B57F0(s32, s32);
-void func_001C5E90(s32, s32, s32);
+int func_001B57F0(s32, s32);
+int func_001C5E90(s32, s32, s32);
 s32 func_001CDAF8(s32);
 void func_001CDC58(s32, s32);
 void func_001CDDD8(s32);
-void func_001CE050(s32, s32);
+int func_001CE050(s32, s32);
 void func_001CE2F0(s32, s32);
 s32 func_001DC7C0(s32);
 s32 func_00267FA0(void *, s32);

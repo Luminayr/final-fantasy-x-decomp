@@ -204,7 +204,7 @@ void func_00285B98(char *base, void *unused, ScriptCtx *ctx) {
 }
 
 void func_00282B88(s32, s32, u8 *, float);
-void func_00282E68(void *, s32, void *, s32, s32, s32, s32, void *, u16 *, s32);
+void func_00282E68(void *, s32, void *, s32, s32, s32, u8, void *, u16 *, s32);
 
 void func_00285CF0(void *arg0, void *arg1, void *arg2) {
     float temp_f1;

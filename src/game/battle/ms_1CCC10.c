@@ -161,7 +161,7 @@ int func_002D6730(void);
 int SndGetStreamState(void);
 int MsSystemMessageCheck(void);
 int func_001E3518(int id, BtlChr *c);
-void func_001CFBC8(int id);
+int func_001CFBC8(int id);
 void Sg_FilterSub(int a, int b, int c, int d);
 void Sg_FilterReset(void);
 void func_001E0A40(int id, int a, int b);
@@ -506,8 +506,8 @@ void func_001CD8A0(int a, BtlChr *c) {
     MsEffectCameraCall(-1, 1);
 }
 
-void MsLimitTypeStatusCheck(int id, BtlChr *c, int tid, BtlChr *t, int a, int b);
-void MsStatusEffectReflect(int tid);
+int MsLimitTypeStatusCheck(int id, BtlChr *c, int tid, BtlChr *t, int a, int b);
+int MsStatusEffectReflect(int tid);
 
 typedef struct {
     u8 id, sub, f2, f3, f4;
@@ -751,7 +751,7 @@ u8 MsGetEff2Chr(u8 x) {
 }
 
 int func_001E1C70(int id, BtlChr *c, int b, int b0);
-int Ch_MotionSetHokan(Chr *chr, int v);
+void Ch_MotionSetHokan(Chr *chr, int v);
 int Ch_GetSeqFrame(Chr *chr);
 
 int func_001CE050(int id, int b) {

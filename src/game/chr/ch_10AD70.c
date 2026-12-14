@@ -914,11 +914,11 @@ extern float D_00303820[4][4];
 s32 func_0010EA60(s32);
 s32 func_0010EA70(s32);
 s32 func_0010EA80(s32);
-s32 func_0010EA90(s32);
+void func_0010EA90(u8);
 s32 func_0010EAA0(s32, s32, s32);
 s32 func_0010EAC0(s32);
 s32 func_0010EAD0(s32);
-void func_0010EAE0(s32);
+void func_0010EAE0(s8);
 void func_0010EAF0(float);
 void func_0010EB00(float);
 void func_0010EB10(s32, s32, s32, s32);
@@ -1196,7 +1196,7 @@ void func_0010C798(s32 use_spad)
 }
 
 void func_00107EC8(Chr *chr);
-void func_00114BA0(Chr *chr);
+s32 func_00114BA0(Chr *chr);
 void func_0010DC60(Chr *chr);
 void func_00107D80(void);
 void *func_0010F060(void *p);

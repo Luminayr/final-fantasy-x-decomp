@@ -39,7 +39,7 @@ extern u8 *func_0011A538(s32 *out);
 extern u32 *func_002DB6D8(s32 ch);
 extern void func_002F8660(s32 a0);
 extern void func_002DBA28(void *address, int memory);
-extern void func_002DA610(s32 a0, s32 a1);
+extern int func_002DA610(s32 a0, s32 a1);
 
 void ovl_09064_01b0e250(PktE250 *pkt)
 {

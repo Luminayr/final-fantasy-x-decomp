@@ -61,7 +61,7 @@ extern void fn_08e0(void);
 extern int func_01B03278(void *);
 extern int func_01B041D8(void *, int);
 extern OvlPart *func_01B05BC8(void);
-extern void func_001B6790(int, void *);
+extern int func_001B6790(int, void *);
 extern void **func_01B04688(void *, int);
 extern void func_01B054C0(void *, void *);
 extern float func_002B3DB0(float);

@@ -27,7 +27,7 @@ extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 extern int func_0029B830(int);
 extern void func_002B4980(void *);
-extern void func_002D02E8(void *, int, int, int);
+extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
 
 int func_01B05D48(void)

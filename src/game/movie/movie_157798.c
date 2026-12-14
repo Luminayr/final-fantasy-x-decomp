@@ -114,7 +114,7 @@ void func_00157948(int a) {
 }
 
 void func_00158D60(void);
-void func_001632B0(void);
+int func_001632B0(void);
 void func_20700F8(void);
 void func_00160978(void);
 void func_20728C0(void);

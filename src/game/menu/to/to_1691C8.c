@@ -929,8 +929,8 @@ done:
 }
 
 extern s32 D_0030E094;
-void func_002DA928(void *, s16, s16, s16, s16, s16, s16, s16);
-void func_002DAC50(void *, void *);
+int func_002DA928(void *, s16, s16, s16, s16, s16, s16, s16);
+int func_002DAC50(void *, void *);
 
 void func_0016AA88(s32 *a0, s32 *a1, s32 *a2)
 {
@@ -1638,7 +1638,7 @@ int sa_task_buff_size_get(int);
 struct SaTaskGroup;
 struct SaTaskGroup *sa_task_init2(int n, struct SaTaskGroup *grp, int owned);
 void func_0016B7D8(void);
-void func_00162CD8(int);
+void func_00162CD8(u8);
 void hdd_ins_size_check(void);
 
 void func_0016BCE0(u32 arg0)

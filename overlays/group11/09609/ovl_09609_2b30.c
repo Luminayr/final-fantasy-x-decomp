@@ -19,7 +19,7 @@ extern SymTex D_01B00A58[];
 extern u8 D_01C03DD0[];
 
 extern void *op_oef2_a_get(void *, s32, s32);
-extern void func_002DA610(s32, s32);
+extern int func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *address, int memory);
 

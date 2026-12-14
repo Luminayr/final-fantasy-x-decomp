@@ -32,7 +32,7 @@ s32 func_0012F208(Actor *a, OpList *op, ScriptCtx *ctx);
 s32 func_00138520(void);
 s32 func_0014A190(void);
 s32 AtelPopMember(void);
-s32 func_0014A330(void);
+u8 func_0014A330(void);
 float func_001A9FB0(void);
 s32 func_002023C0(void);
 
@@ -125,8 +125,8 @@ typedef struct { u8 b[0x40]; } Rec64; /* DEBT(NAME) */
 extern Rec64 D_00580C58[];
 extern Rec64 D_00580D18[];
 extern s32 D_00580E70;
-s32 func_0014D990(void);
-s32 func_0014D980(void);
+u8 func_0014D990(void);
+u8 func_0014D980(void);
 void SndStartStream2(s32 a, s32 b);
 void func_00104358(void);
 extern s32 D_0057DA90;
@@ -147,7 +147,7 @@ void func_00116280(s32 a, float v);
 void func_0013B3F8(Actor *a, s32 slot, float v);
 s32 func_001253A0(s32 a, s32 b, s32 c);
 extern s32 D_00308938;
-void func_0014AD28(s32 v);
+int func_0014AD28(s32 v);
 void func_001103B0(Chr *chr, float v, s32 frames);
 s32 AtelGetElemId(s32 a, s32 v);
 s32 func_001300A0(Actor *a, void *op, ScriptCtx *ctx);

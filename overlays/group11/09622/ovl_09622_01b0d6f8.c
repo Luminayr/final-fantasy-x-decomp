@@ -1,14 +1,13 @@
 #include "../../particle_node_init.h"
 
 extern u8 g_vtable_d6f8[];
-extern int func_00282478(void *);
+extern void func_00282478(void *);
 
 void ovl_09622_d6f8(ParticleNodeInit *args)
 {
     ParticleNodeInit *ap = args;
     ParticleNode *node = ap->node;
     ParticleNode *parent = ap->parent;
-    int r;
 
     node->vtable = g_vtable_d6f8;
     node->flag1A = 0xFF;
@@ -62,8 +61,7 @@ void ovl_09622_d6f8(ParticleNodeInit *args)
                 }
             }
         }
-        r = func_00282478(d30);
-        /* DEBT(ORDER): Keep the initializer call and its result live through the end of the function. */
-        __asm__("" : : "r"(r));
+        func_00282478(d30);
+        __asm__ volatile(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
     }
 }

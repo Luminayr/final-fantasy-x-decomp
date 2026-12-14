@@ -11,7 +11,7 @@ extern char D_01B0B6C8[];
 
 void func_01B04150(Sub130 *, void *);
 void func_01B04208(Sub130 *, void *);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 void func_01B01768(int, const char *, int);
 
 void func_01B040C8(Sub130 *a0, void *a1) {

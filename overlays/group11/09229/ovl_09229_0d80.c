@@ -107,7 +107,7 @@ void func_00110820(void *chr, int v);
 void func_001CDC58(int id, int v);
 int func_001CDAF8(int id);
 void func_001CE2F0(int h, int v);
-void func_001CE050(int h, int v);
+int func_001CE050(int h, int v);
 int func_001CDDD8(int id);
 int func_001DC7C0(int id);
 int func_001C5E90(int id, int v, int z);

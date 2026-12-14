@@ -96,7 +96,7 @@ float func_001B63B8(int id);
 void func_001CDC58(int id, int v);
 int func_001CDAF8(int id);
 void func_001CE2F0(int h, int v);
-void func_001CE050(int h, int v);
+int func_001CE050(int h, int v);
 int func_001CDDD8(int id);
 int func_00294B70(void *h, int a, int b);
 void func_00107378(void *chr, void *dst);

@@ -170,7 +170,7 @@ s16 *opu_et_eff(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-extern void func_00295E28(void *, int, int);
+extern int func_00295E28(void *, s16, int);
 extern void func_002B2DF0(void *, int, int, int);
 extern void func_002B2E10(void *, int, int, int);
 extern void func_002B2E30(void *, int, int, int);
@@ -366,7 +366,7 @@ extern void op_free(void *, void *);
 extern void *op_malloc(void *, int);
 extern void op_spline_xyz_table(float *, float *, int);
 extern void op_spline_xyz(void *, float, float *, float *, int);
-extern void func_002B6358(void *, void *, void *);
+extern int func_002B6358(void *, void *, void *);
 extern void func_002B56D8(void *, void *, void *);
 
 s16 *opu_spl(ScriptThread *th, s16 *pc)
@@ -649,7 +649,7 @@ void func_002A1778(u8 *sub, u8 *params)
 }
 
 extern u8 owu_chr_drawoff_back[];
-void func_002B3EA8(void *, s32, s32, s32);
+void func_002B3EA8(void *, u16, u16, s32);
 struct ObjH4;
 void func_002B3ED0(struct ObjH4 *o, int q, u16 r);
 

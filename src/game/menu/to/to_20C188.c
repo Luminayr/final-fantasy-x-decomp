@@ -171,7 +171,7 @@ void func_0020C660(int dst, int a, int b, int c, int d, int e, int f)
 {
     u8 ctx[0x70];
 
-    func_002DAB10_s(ctx, a, e / 64, b, c, d, e, f);
+    func_002DAB10(ctx, a, e / 64, b, c, d, e, f);
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DADD0(ctx, dst);

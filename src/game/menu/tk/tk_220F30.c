@@ -346,7 +346,7 @@ void func_0020D530(void);
 int func_00147DB8(void);
 int TkSndReportStatus(void);
 int SndSyncMusicStandby(int a);
-int func_0014F158(void);
+s8 func_0014F158(void);
 int func_00147E38(void);
 void func_00117E38(int a);
 

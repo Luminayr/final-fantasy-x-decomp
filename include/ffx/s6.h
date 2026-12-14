@@ -5,9 +5,9 @@
 
 extern char D_00573DF0[];
 
-int MsEffectReady(int id, int flag);
+void MsEffectReady(int id, int flag);
 
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, int id); /* DEBT(TYPE): guessed from caller func_0029DED8 */
+ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id); /* DEBT(TYPE): guessed from caller func_0029DED8 */
 
 extern char D_005753E0[];
 extern char D_00575408[];
@@ -22,7 +22,7 @@ typedef struct S6Task { u8 pad0[0x1E]; u16 h1E; } S6Task; /* DEBT(NAME) */
 typedef struct S6Rpc { int w0; int w4; int w8; int wC; } S6Rpc; /* DEBT(NAME) */
 extern S6Rpc D_0069BF00;
 extern int D_0069C8C0;
-int func_002014E0(int a, int b, int c);
+void func_002014E0(int a, int b, int c);
 u16 func_00220318(void);
 u16 TOMenuGetControlPadRep(void);
 u16 TOMenuGetControlPadTrg(void);

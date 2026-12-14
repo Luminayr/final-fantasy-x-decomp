@@ -611,7 +611,7 @@ typedef struct {
 
 extern int MsCalcDamage(int a0, BtlChr *a1, int a2, BtlChr *a3, OfsTbl *a4, int a5, u8 *a6, void *a7, int *a8, int *a9, int count);
 extern u8 *MsGetTargetRandomList(int, int *, int);
-extern int MsCalcDrainResult(int, void *, void *, void *, int *, int);
+extern void MsCalcDrainResult(int, void *, void *, void *, int *, int);
 
 int func_001E3698(int id, BtlChr *chr, int flag, int unused)
 {

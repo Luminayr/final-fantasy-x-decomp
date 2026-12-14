@@ -2,7 +2,7 @@
 
 extern u8 *func_001E4F58(s32, s32 *);
 extern s32 func_01B030D8(s32);
-extern s32 func_001E4E08(s32);
+extern s32 func_001E4E08(unsigned char);
 
 void func_01B02EC0(u8 *a0) {
     s32 n;

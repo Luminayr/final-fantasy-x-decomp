@@ -57,7 +57,7 @@ extern int MsGetRamChrMonster(int);
 extern void MsAtelRequestInit(void);
 extern void MsAtelRequestAdd(int, int, int, int);
 extern int MsAtelRequestExe(int, int, int, int, int, int);
-extern void MsAtelParseSysTag(int, int, int);
+extern int MsAtelParseSysTag(int, int, int);
 extern GsEnt48 _ent_D_00662CC8 __asm__("D_00662CC8");
 
 int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, GsEnt48 *a5)
@@ -456,42 +456,42 @@ extern int func_001B66DC(int);
 extern int MsGetRamChrMonster(int);
 
 extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
 extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
 extern int _m_func_00110B78(void *) __asm__("func_00110B78");
 
 extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
-extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
-extern int _m_func_001B6620(int) __asm__("func_001B6620");
-extern int _m_func_00110B78(void *) __asm__("func_00110B78");
-
-extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
 extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
 extern int _m_func_001B6620(int) __asm__("func_001B6620");
 extern int _m_func_00110B78(void *) __asm__("func_00110B78");
 
 extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
 extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
 extern int _m_func_001B6620(int) __asm__("func_001B6620");
 extern int _m_func_00110B78(void *) __asm__("func_00110B78");
 
 extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
 extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
 extern int _m_func_001B6620(int) __asm__("func_001B6620");
 extern int _m_func_00110B78(void *) __asm__("func_00110B78");
 
 extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
 extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
 extern int _m_func_001B6620(int) __asm__("func_001B6620");
 extern int _m_func_00110B78(void *) __asm__("func_00110B78");
 
 extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
-extern int _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
+extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
+extern int _m_func_001B6620(int) __asm__("func_001B6620");
+extern int _m_func_00110B78(void *) __asm__("func_00110B78");
+
+extern int _m_MsGetChrStatPoison(int) __asm__("MsGetChrStatPoison");
+extern s8 _m_MsGetChrStatStone(int) __asm__("MsGetChrStatStone");
 extern int _m_func_001B65D8(int) __asm__("func_001B65D8");
 extern int _m_func_001B6620(int) __asm__("func_001B6620");
 extern int _m_func_00110B78(void *) __asm__("func_00110B78");
@@ -1542,10 +1542,10 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
 }
 
 extern int MsCheckRange(int, int, int);
-extern void func_001C7718(int, BtlChr *, int);
+extern int func_001C7718(int, BtlChr *, int);
 extern void Ch_EffectSetEffectLevel(Chr *, int);
 extern int func_001B8198(int, int, int, int);
-extern void MsBlowProcess(int, BtlChr *);
+extern int MsBlowProcess(int, BtlChr *);
 extern void func_001B57B0(int, int);
 extern void func_001B5790(int, int);
 extern void func_001B5770(int, int);
@@ -1554,10 +1554,10 @@ extern void func_00110988(Chr *, float);
 extern void func_001109B8(Chr *, float);
 extern void MsAddYoujinbouCom(int);
 extern void func_001D34A0(BtlChr *);
-extern void MsSetChrImageDamageAttack(BtlChr *);
+extern int MsSetChrImageDamageAttack(BtlChr *);
 extern void MsSetChrImageDamageMagic(BtlChr *);
 extern void MsStatusEffectCheck(int);
-extern void MsDamageCheckDeath(int, int, int, int);
+extern int MsDamageCheckDeath(int, int, int, int);
 extern void MsResetAutoStatus(BtlChr *);
 extern void MsSetRamChrParam(int);
 extern void MsSetAutoStatus(BtlChr *);

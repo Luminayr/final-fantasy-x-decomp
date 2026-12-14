@@ -11,7 +11,7 @@ void func_001E12C8(int id, BtlChr *c);
 void func_001E1120(int id, BtlChr *c, int a);
 void func_001E1418(int id, BtlChr *c, int a);
 void func_001E13D0(int id, BtlChr *c);
-int TOBtlCloseSimpleHelpMes(void);
+void TOBtlCloseSimpleHelpMes(void);
 int func_00217270(int a, int b);
 int func_00217310(int a, int b);
 int func_00217400(int a);
@@ -23,6 +23,6 @@ extern Q4Rec12 D_00662DD8;
 extern Q4Rec12 D_00662DE4;
 int MsResetChrPos(int id, BtlChr *c);
 int MsEffectResetMotionDisable(BtlChr *c);
-void msResetHeadTarget(BtlChr *c);
+s32 msResetHeadTarget(BtlChr *c);
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef FFX_S1_H
 #define FFX_S1_H
 
-void MsEventEffectStart(int v);
+int MsEventEffectStart(int v);
 int func_0014A500(int id); /* id is unused, like func_0014A498 it takes an effect id */
 
 void func_0014DD38(int v);
@@ -70,7 +70,7 @@ void func_00135E28(int a);
 /* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
 #define func_001127E0_I(a0, a1) ((void (*)(Chr *, int))func_001127E0)(a0, a1)
 
-int func_001148F0(float, float, float);
+void func_001148F0(float, float, float);
 
 extern char D_0056B0D0[];
 extern char D_0056B0E8[];

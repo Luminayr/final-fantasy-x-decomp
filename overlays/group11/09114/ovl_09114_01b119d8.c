@@ -37,14 +37,13 @@ typedef struct {
 } InitArgsB;
 
 extern u8 g_vtable_19d8[];
-extern int func_00282478(void *);
+extern void func_00282478(void *);
 
 void func_01B119D8(InitArgsB *args)
 {
     InitArgsB *ap = args;
     OvlNodeB *node = ap->node;
     OvlNodeB *parent = ap->parent;
-    int r;
 
     node->vtable = g_vtable_19d8;
     node->flag1A = 0xFF;
@@ -91,7 +90,7 @@ void func_01B119D8(InitArgsB *args)
                 }
             }
         }
-        r = func_00282478(d30);
-        __asm__("" : : "r"(r));
+        func_00282478(d30);
+        __asm__ volatile(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
     }
 }

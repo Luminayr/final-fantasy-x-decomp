@@ -20,7 +20,7 @@ typedef struct PartEnt {
     s16 s4a;           /* 0x4A */
 } PartEnt;
 
-int func_0010B948(void *);
+unsigned short func_0010B948(void *);
 float func_001ACED8(void);
 int func_001ACEA0(void);
 struct Chr;

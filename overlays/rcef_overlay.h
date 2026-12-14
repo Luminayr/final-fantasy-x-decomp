@@ -73,7 +73,7 @@ void func_001A1420(RcefObj *o, u32 flags);
 void func_001A2B58(int ready);
 void func_001A2B68(void);
 void func_001A2B80(int chr_id, int motion_id);
-void func_001A36D8(int r, int g, int b, int a, int frames);
+void func_001A36D8(unsigned char r, unsigned char g, unsigned char b, unsigned char a, int frames);
 void func_001A37F0(void);
 void func_001A3800(int chr_id, int a1);
 void func_001A4288(int se_id);

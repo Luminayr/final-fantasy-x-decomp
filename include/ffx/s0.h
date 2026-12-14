@@ -136,8 +136,8 @@ extern HdlRec *D_0057E2A8;
 void func_00104718(void);
 
 /* c_103C28: save-block helpers (DEBT(TYPE): argument meanings guessed from register use) */
-void func_002DA928(void *ctx, int a, int b, int c, int d, int e, int f, int g);
-void func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g);
+int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
+int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 struct GsStoreImage;
 int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
 void func_00104248(int idx, char *str);

@@ -191,7 +191,7 @@ void TkSetEvSaveStatus(void *p);
 int TkMenuGetPlayerListMax2(void);
 int TkMenuGetPlayerFromIndex2(int i);
 int func_002424C8(void);
-int func_0014ABB0(void);
+u8 func_0014ABB0(void);
 int func_001BD360(void);
 int func_002510A0(int size, void *p);
 

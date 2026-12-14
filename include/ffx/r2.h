@@ -56,8 +56,8 @@ typedef struct R2Obj1A14D0 { int f0, f4, f8; void *fC; u8 pad10[0x60]; float f70
 typedef struct R2Hdr0 { int w0; int w4; int w8; int wC; u8 pad10[8]; int w18; int w1C; } R2Hdr0;
 typedef struct R2Mark { u8 pad0[0x3A]; s8 b3A; } R2Mark;
 typedef struct R2Obj3A { void *p0; u8 pad4[0x36]; s8 b3A; } R2Obj3A;
-void MsRegistSEdata(void *a, void *p);
-void func_001B0940(void);
+int MsRegistSEdata(void *a, void *p);
+int func_001B0940(void);
 void *func_001B1C70(int a, int b, int c, int *out);
 
 
@@ -115,7 +115,7 @@ void rcfxWindCalc(void *p, const Vec4 *direction, const Vec4 *variation, float s
 void func_001B6660(BtlChr *c, float *v);
 void func_001BF470(int i, int v);
 void func_001BF4C0(int i, int v);
-void MsGetChrBtlPos(int id, float *v);
+s32 MsGetChrBtlPos(int id, float *v);
 void Ch_SetPos3(Chr *chr, float x, float y, float z);
 int MsCameraIDcheck(u32 a);
 int MsSetCheckChange(int a, int b, int c, int d);

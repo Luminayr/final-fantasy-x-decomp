@@ -16,7 +16,7 @@ void *MsGetMenuChrInfo(int id, int kind);
 
 int MsMenuCheckLook(void);
 int MsMenuCheckChrLive(int id);
-void TOBtlSetInfoWinParam(u16 id);
+void TOBtlSetInfoWinParam(int id);
 
 void func_002180A0(void)
 {

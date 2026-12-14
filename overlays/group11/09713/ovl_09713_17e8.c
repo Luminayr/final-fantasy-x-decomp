@@ -19,7 +19,7 @@ extern void func_01B02DF8(void *);
 extern int func_01B030D0(void *);
 extern u8 *func_01B02F90(void *, void *, u8 *, float);
 extern void func_01B02808(char *, ...);
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 
 int func_01B017E8(void)
 {

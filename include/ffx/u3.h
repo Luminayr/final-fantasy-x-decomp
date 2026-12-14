@@ -81,10 +81,7 @@ void TOBtlDrawParamPlate(int a, int b, int c);
 int func_0021F940(int a);
 int MsGetCommandTarget(int id, int v, int flag, int d);
 
-/* DEBT(TYPE): funcs.h gives func_002DAB10 int parameters; func_0020C660 was compiled against a short-parameter prototype */
-void func_002DAB10();
-typedef void (*U3DAB10Fn)(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
-#define func_002DAB10_s ((U3DAB10Fn)func_002DAB10)
+int func_002DAB10(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
 
 extern u16 D_00693A98;
 extern u16 D_00693A9A;

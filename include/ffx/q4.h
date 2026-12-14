@@ -38,7 +38,7 @@ extern s32 D_003188A0[];
 extern u16 D_006632A8;
 extern float D_00318804;
 
-void func_002156C0(int);
+void func_002156C0(s8);
 void MsRegMotionDispose(void);
 int MsGetVoiceEventFlag(void);
 
@@ -69,7 +69,7 @@ void MsSetRamChr(int a, int b);
 int func_001E8DF0(int a, int b, int c);
 void MsRelife(int a, BtlChr *chr, int on);
 void func_001B09F0(int a);
-void func_001B0940(void);
+int func_001B0940(void);
 typedef struct Q4Link2 { u8 pad0[0xC]; int fC; int f10; } Q4Link2;
 extern s32 D_00317134;
 extern s32 D_00662E00;
@@ -89,7 +89,7 @@ void Ch_SetPos3(Chr *chr, float x, float y, float z);
 BtlChr *MsGetWeaponSpecial(int kind, int flag);
 extern float D_00318808;
 int MsSetChrSpecular(int id, float f, int b);
-void func_001E2560(int id);
+int func_001E2560(int id);
 void MsSetChrHeight(int id);
 float MsGetChrHeight(int id);
 float MsGetChrWidth(int id);

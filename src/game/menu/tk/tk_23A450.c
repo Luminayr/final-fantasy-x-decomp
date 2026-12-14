@@ -1021,7 +1021,7 @@ void func_0023C4B0(void) {
 
 /* DEBT(TYPE): both are void (tk_237888); this unit was compiled against implicit int declarations */
 int func_0023A1F8(char *label, Task *t);
-int func_0023A250(char *label, V5Proc *p);
+void func_0023A250(char *label, V5Proc *p);
 
 void func_0023C4B8(void)
 {

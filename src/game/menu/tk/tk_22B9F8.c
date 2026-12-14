@@ -378,7 +378,7 @@ void TOMenuCloseYesNoWindow(void);
 void TkMsSetSaveParamAll(void);
 void AtelRegistCallbackQue2(int, int (*)(int *), void *);
 void TkMenuMainSleepMenu(int);
-void TkMenuMainActiveMenu(int, int);
+int TkMenuMainActiveMenu(int, int);
 
 void TkMenuCtrlEquip(Task *t)
 {

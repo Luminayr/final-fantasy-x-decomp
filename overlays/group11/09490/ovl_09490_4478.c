@@ -53,11 +53,11 @@ extern void func_01B06120(Mtx4, Mtx4);
 extern void func_002DCE38(Mtx4, Mtx4, Mtx4);
 extern void func_01B062D0(Mtx4);
 extern void func_01B062A0(Mtx4);
-extern void Ch_TextureSetImageBase(void *, s32, s32);
-extern void Ch_TextureSetClutBase(void *, s32, s32);
+extern int Ch_TextureSetImageBase(void *, s32, s32);
+extern int Ch_TextureSetClutBase(void *, s32, s32);
 extern void Ch_TextureLoadImage(void *, s32);
 extern void func_0010D4D8(void *, s32);
-extern void op1_mdc_draw(void *, MdcParam *, Mtx4, Mtx4, Mtx4);
+extern int op1_mdc_draw(void *, MdcParam *, Mtx4, Mtx4, Mtx4);
 
 void func_01B04478(void *arg0, u_long128 *arg1, s32 arg2) {
     MdcParam param;

@@ -592,7 +592,7 @@ void Chb_AttachMotionTBL_OLD(Rec12C *r);
 char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);
 s32 Cache_Exist3(s32 a, s32 id);
-void Ch_DataRead(s32 id);
+s32 Ch_DataRead(s32 id);
 s32 func_00113480(s32 a);
 s32 Cache_CheckYet(s32 a, s32 id);
 

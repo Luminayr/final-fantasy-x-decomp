@@ -416,7 +416,7 @@ extern u64 D_006F2CE0[];
 void func_0018FCE0(RcefPktCtx *);
 struct R2Pkt;
 void func_0018FD88(struct R2Pkt *b, void *p);
-void func_0018FDD0(RcefPktCtx *);
+int func_0018FDD0(RcefPktCtx *);
 void func_0018FE28(RcefPktCtx *);
 void func_001A06A8(s32, s32);
 void func_002B2DF0(void *, int, void *, int);
@@ -833,7 +833,7 @@ void func_001A0F58(S2Obj1A *o)
 }
 
 extern void func_001A2E10(int, int, float *);
-extern void yiGetMatrixDObj(int, float *);
+extern int yiGetMatrixDObj(int, float *);
 
 void rcefObjCalcParentMatrix(S2Obj1A *o, float *m)
 {

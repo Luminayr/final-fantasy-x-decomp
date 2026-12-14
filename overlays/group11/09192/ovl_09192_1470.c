@@ -12,7 +12,7 @@ extern Struct4990 D_00764990;
 
 extern int MsGetEff2Chr(int);
 extern float MsGetChrBtlDir(int);
-extern void MsSetChrDirF(int, float);
+extern int MsSetChrDirF(int, float);
 extern void func_0206C3B8(int);
 
 void ovl_09192_1470(void)

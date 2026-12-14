@@ -8,7 +8,7 @@ typedef union {
 
 extern int D_01B000E0;
 extern float D_01B000F0[3][4], D_01B00120;
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 extern void *func_002DB6D8(int);
 extern void func_01B02450(void *, void *);
 extern u8 *func_01B02810(int);

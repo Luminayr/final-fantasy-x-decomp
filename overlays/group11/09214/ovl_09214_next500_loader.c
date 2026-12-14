@@ -98,7 +98,7 @@ extern u8 D_01C39C50[];
 
 void _pppAllFreePObject(Slot80 *s);
 void _pppStartPart(Slot80 *s, int a, void *b, int c);
-int _pppInitData(void *c, void *d);
+void _pppInitData(void *c, void *d);
 struct HeapMgr;
 struct HeapCfg;
 void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);

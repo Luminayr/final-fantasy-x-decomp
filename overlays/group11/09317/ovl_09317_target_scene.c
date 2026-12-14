@@ -48,7 +48,7 @@ extern void *D_01B0EE9C, *D_01B005C8;
 extern u8 D_01B009A8[], D_01B009C8[], D_01B010A0[], D_01B00F78[], D_01B00F20[], D_01B00F48[], D_01B00FB0[],
     D_01B00FD0[], D_01B02238[], D_01B01D00[], D_01B01C00[], D_01B02200[], D_01B00780[], D_01B0EE70[];
 extern u8 *MsGetTargetList(int, int *);
-extern int MsEffectGetTargetFlag(int);
+extern signed char MsEffectGetTargetFlag(unsigned char);
 extern void MsGetChrBtlPos(int, float *), func_002DD0B0(float *, float *);
 extern void func_01B02F70(void *, void *, void *), func_01B039E0(void *, void *, int),
     func_01B03268(void *, void *, int);

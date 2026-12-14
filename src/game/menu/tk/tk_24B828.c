@@ -17,11 +17,11 @@
 #undef TkMenuGetWeapon
 #undef TkMenuGetArmor
 Task *func_002346D8(int a, int b);
-int TkMenuGetArmor(int idx);
+u8 TkMenuGetArmor(int idx);
 u8 TkMenuGetPlayerFromIndex(int i); /* also in t6.h, which conflicts with s5.h here */
 u8 func_00242798(int i);
 extern u16 D_0069BE6A;
-int TkMenuGetWeapon(int idx);
+u8 TkMenuGetWeapon(int idx);
 void func_00237E28(int x, int y, void *w);
 void func_002274A0(int a, int b, int c, int d);
 

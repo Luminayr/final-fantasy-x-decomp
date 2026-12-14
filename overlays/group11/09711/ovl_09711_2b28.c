@@ -55,7 +55,7 @@ int func_01B025A8(void);
 void func_01B02528(int);
 CamDbg *func_01B025B8(int);
 void func_002B41B0(const char *, ...);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 void func_002DD128(void *);
 void func_002DD270(void *, void *, float);
 void func_002DD318(void *, void *, float);

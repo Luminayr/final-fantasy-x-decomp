@@ -141,7 +141,7 @@ int ms_motion_trans(BtlChr *c, int v) {
 }
 
 int func_001E1C70(int id, BtlChr *c, int mot, int old_mot);
-int Ch_MotionSetHokan(Chr *chr, int v);
+void Ch_MotionSetHokan(Chr *chr, int v);
 
 int func_001E7D80(Actor *a, void *unused, ScriptCtx *ctx, int flag) {
     int r = 1;

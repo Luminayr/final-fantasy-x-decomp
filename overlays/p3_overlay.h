@@ -185,7 +185,7 @@ void op_m_copy(void *dst, void *src);
 struct OpMdDrawReq;
 int op1_md_draw(int a, struct OpMdDrawReq *req);
 
-ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, int id);
+ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, short id);
 void *opus_local_get(P3Thread *th, ScriptSub *sub);
 void opus_rt_m_chara(void *dst, int id, float scale, float *v, float *pos, int live);
 P3PartList *rcefChrDraw(P3Req *req, P3Thread *th, void *obj300, ScriptSub *sub, int a4);

@@ -47,8 +47,8 @@ extern void func_01B0A0D0(void *p, int a1);
 extern void func_01B0B3B0(int arg0);
 extern void func_01B0C5E8(float m[4][4], float *rot);
 
-extern void Ch_TextureSetImageBase(void *tex, int a1, int a2);
-extern void Ch_TextureSetClutBase(void *tex, int a1, int a2);
+extern int Ch_TextureSetImageBase(void *tex, int a1, int a2);
+extern int Ch_TextureSetClutBase(void *tex, int a1, int a2);
 extern void Ch_TextureLoadImage(void *tex, int a1);
 extern void func_0010D4D8(void *tex, int a1);
 extern void func_002DD128(float m[4][4]);

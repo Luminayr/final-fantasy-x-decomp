@@ -67,7 +67,7 @@ typedef struct F2Model {
 } F2Model;
 
 void *op_malloc(void *heap, int size);
-F2Sub *opus_no_get(void *obj300, F2Sub *sub, int id);
+F2Sub *opus_no_get(void *obj300, F2Sub *sub, short id);
 void *opus_local_get(F2Th *th, F2Sub *sub);
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 F2Model *rcefChrDraw(F2DrawCtx *ctx, F2Th *th, void *obj300, F2Sub *sub, int id);

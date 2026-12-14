@@ -133,7 +133,7 @@ void _anm_func_002B52C0(void *a, void *b, void *c) __asm__("func_002B52C0");
 void _anm_op_rot_m_z(void *a, void *b, float f) __asm__("op_rot_m_z");
 void _anm_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _anm_op_m_copy(void *a, void *b) __asm__("op_m_copy");
-void _anm_opus_draw_off(void *o, s32 id) __asm__("opus_draw_off");
+void _anm_opus_draw_off(void *o, s16 id) __asm__("opus_draw_off");
 s32 _anm_func_002CD590(void *a, void *b) __asm__("func_002CD590");
 
 /* one float of the sub, clamped to 0..255 and stored as a byte (alpha); a plain block, not do/while(0): a loop end
@@ -729,7 +729,7 @@ void _yod_func_002B56D8(void *a, void *b, void *c) __asm__("func_002B56D8");
 void _yod_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
 void _yod_op_m_copy(void *a, void *b) __asm__("op_m_copy");
 u8 *_yod_func_002CD590(u32 a, void *b) __asm__("func_002CD590");
-u8 *_yod_opus_no_get(void *o, void *sub, s32 id) __asm__("opus_no_get");
+u8 *_yod_opus_no_get(void *o, void *sub, s16 id) __asm__("opus_no_get");
 float _yod_MsGetChrGround(s32 id) __asm__("MsGetChrGround");
 
 /* DEBT(FAKE): values the original keeps in stack slots (spilled by its register allocator) and reloads at each use */

@@ -772,7 +772,7 @@ void func_0022FA48(void);
 void func_0022FAD0(void);
 int func_00220A78(int);
 int func_00249520(int);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 int _ret_SndSepPlaySimple(int) __asm__("SndSepPlaySimple");
 int _ret_TOMenuCloseYesNoWindow(void) __asm__("TOMenuCloseYesNoWindow");
 

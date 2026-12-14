@@ -167,7 +167,7 @@ extern void func_001B5810(int, int);
 extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);
-extern void func_002D02E8(struct Oef2Hdr *, int, int, int);
+extern int func_002D02E8(struct Oef2Hdr *, unsigned short, unsigned short, int);
 extern int func_002D0570(int);
 extern void func_002DD0B0(void *, void *);
 extern void func_01B06C08(void *, void *, void *);

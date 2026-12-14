@@ -28,7 +28,7 @@ typedef struct Visit12998 {
 } Visit12998;
 
 extern void *g_pkt_0048;
-extern void *func_002B2F30(void *, u32, u32, s32);
+extern void *func_002B2F30(void *, u32, unsigned char, unsigned char);
 extern void func_002DD038(float *, float *, float *);
 extern void g_fn_12be0(void *);
 

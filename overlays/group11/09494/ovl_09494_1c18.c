@@ -41,7 +41,7 @@ extern Ovl09494Work *D_01B0A310;
 extern void *D_01B0A318;
 
 extern void func_00103208(int);
-extern void func_0011ABA8(int);
+extern void func_0011ABA8(signed char);
 extern int func_0011ABB8(void);
 extern void func_001CDDD8(int);
 

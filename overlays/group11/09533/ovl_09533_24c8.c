@@ -63,7 +63,7 @@ extern int func_01B02BC0(void *, ...);
 extern int func_01B02BF0(void *, ...);
 extern void func_01B034E0(void *, void *, s32);
 extern void op_oef2_set2(void *);
-extern void func_002D02E8(void *, s32, s32, s32);
+extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern OefData *op_oef2_a_get(void *, s32, s32);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, s32);

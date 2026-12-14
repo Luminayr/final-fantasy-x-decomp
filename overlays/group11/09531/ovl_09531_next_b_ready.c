@@ -14,7 +14,7 @@ extern int D_01B0044C;
 
 int Sg_GetCurExecFrames(void);
 int func_0029B830(int a);
-int MsEffectReady(int id, int flag);
+void MsEffectReady(int id, int flag);
 int MsEffectMotionLevel(int id);
 
 

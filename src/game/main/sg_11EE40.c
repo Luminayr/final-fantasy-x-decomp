@@ -160,7 +160,7 @@ extern char D_00569E30[];
 extern u8 D_00307FA8[];
 extern u8 D_005809B0[];
 extern u8 D_00580A90[];
-void func_002DAB10(void *, int, int, int, int, int, int, int);
+int func_002DAB10(void *, s16, s16, s16, s16, s16, s16, s16);
 void func_002F8660(int);
 void func_202CF08(char *, ...);
 void *user_malloc(int, int, const char *, int);

@@ -21,7 +21,7 @@ extern void func_01B03598(void *, void *, void *);
 extern void func_01B04028(void);
 extern void func_01B04158(void *, int);
 extern void func_002DCE38(void *, void *, void *);
-extern void func_002EF240(const char *, ...);
+extern int func_002EF240(const char *, ...);
 extern void op_spline_xyz_table(void *, void *, int);
 extern void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
 

@@ -37,7 +37,7 @@ void func_001A3848(int a0, int a1, int a2);
 void func_001A3A40(s32 id, float *src, float *dst);
 void func_001A3BB0(int chr_id);
 void func_001A3C50(int chr_id, int a1, void *out, float *in);
-void func_001A3740(int a0, int a1, int a2, int a3, int t0, int t1, int t2, int t3, int s0);
+void func_001A3740(unsigned char a0, unsigned char a1, unsigned char a2, unsigned char a3, unsigned char t0, unsigned char t1, unsigned char t2, unsigned char t3, int s0);
 void func_001C69C8(int chr_id, int a1, int a2);
 
 void func_01B006C8(W3Task *t);

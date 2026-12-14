@@ -619,7 +619,7 @@ extern s32 D_00693C98[16];
 extern char D_00571E10[];
 extern char D_00571E28[];
 int func_002377C8(void);
-void func_002EF240(const char *, ...);
+int func_002EF240(const char *, ...);
 int func_00225648(int);
 void func_00225620(int, int);
 int func_00242818(void);

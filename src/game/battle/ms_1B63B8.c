@@ -257,7 +257,8 @@ float func_001B6AD0(int id, float a) {
     return MsNearRag(a, b);
 }
 
-int MsGetChrScale(u8 id, float *out) {
+int MsGetChrScale(int arg, float *out) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0 && out != 0) {
         BtlChr *c = MsGetChr(id);
         out[0] = c->f60;
@@ -353,7 +354,8 @@ int MsSetChrGravity(int id, int v) {
     return old;
 }
 
-int func_001B6E48(u8 id, float *out) {
+int func_001B6E48(int arg, float *out) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         BtlChr *c = MsGetChr(id);
         if (c->chr != 0) {
@@ -374,7 +376,8 @@ float MsGetChrBtlDir(u8 id) {
     return 0;
 }
 
-int func_001B6EF8(u8 id, float v) {
+int func_001B6EF8(int arg, float v) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         Chr *c = MsGetChr(id)->chr;
         if (c != 0) {
@@ -385,7 +388,8 @@ int func_001B6EF8(u8 id, float v) {
     return 0;
 }
 
-int MsSetChrDirF(u8 id, float v) {
+int MsSetChrDirF(int arg, float v) {
+    u8 id = arg;
     if (MsBtlChrNumCheck(id) != 0) {
         Chr *c = MsGetChr(id)->chr;
         if (c != 0) {

@@ -1127,7 +1127,7 @@ void func_00263580(void)
     func_002622D0();
 }
 
-void func_001BE7D8(int ch, int b);
+int func_001BE7D8(int ch, int b);
 
 void func_002636B8(int a0, int a1, int sel)
 {

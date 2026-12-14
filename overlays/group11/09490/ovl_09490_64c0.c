@@ -19,11 +19,11 @@ typedef struct {
 
 extern s32 Sg_GetCurExecFrames(void);
 extern int MsEffectCheckMotion(int arg);
-extern s32 Ch_GetWaitMotion(void *);
+extern signed char Ch_GetWaitMotion(void *);
 extern void Ch_MotionSetNextHokan(void *, s32);
 extern int func_001CE050(int id, int b);
 extern void Ch_ResetMotion(void *);
-extern void Ch_SetSequence(void *, s32);
+extern int Ch_SetSequence(void *, s32);
 extern void Ch_SetSysMotion(int chr_i, int grp, int idx);
 extern s32 Ch_GetSeqFrame(void *);
 extern void func_01B05528(void *);

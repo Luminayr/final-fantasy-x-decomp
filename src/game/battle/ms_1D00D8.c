@@ -47,11 +47,11 @@ extern BtlChr *MsGetWeaponSpecial(int, int);
 extern void MsMusicVolume(int, int);
 extern void MsSetTargetDir(int, int);
 extern int _m_MsGetMagicEffNum(int, int, void *) __asm__("MsGetMagicEffNum");
-extern void MsSetSaveCommandUse(int, int, int);
+extern int MsSetSaveCommandUse(int, int, int);
 extern int MsLimitCommandProcess(int, BtlChr *, GsEnt48 *, int);
 extern void func_001D0D98(int, BtlChr *);
 extern void MsSetMotionAttackWait(int);
-extern void MsEffectRead(int, int);
+extern int MsEffectRead(int, int);
 extern void MsSetMotionReturn(int);
 extern void func_001E0A18(BtlChr *, int, int);
 extern int MsCalcEscape(int, BtlChr *);
@@ -710,7 +710,7 @@ extern void MsEffectWeaponFree(int);
 extern void MsStatusEffectCheck(int);
 extern void MsBtlReadCueRegist(int, int, int, int, int);
 extern void func_001B1490(int, int);
-extern void MsInsertInputCue(int, int, int, int, int, int);
+extern int MsInsertInputCue(int, int, int, int, int, int);
 
 #define EX_GS ((ExGS *)&D_003172F0) /* DEBT(CAST): GameState offset view */
 
@@ -1179,7 +1179,7 @@ void func_001D1CE0(u16 *src, u16 *dst, int n) {
 }
 
 float MsGetChrWidth(int id);
-void MsGetChrBtlPos(int id, float *pos);
+s32 MsGetChrBtlPos(int id, float *pos);
 float func_001AC348(float *a, float *b);
 
 int func_001D1DF8(int id, BtlChr *c, int mask) {

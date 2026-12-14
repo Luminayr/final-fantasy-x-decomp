@@ -104,8 +104,8 @@ void MsGetChrGroundPos(int id, int *x, int *y);
 int MsGetChrDist(int id);
 int MsGetChrCursorFlag(int id);
 void func_001F56E8(void);
-void func_001F3140(int a, int b, int c, int d, int e, int f, int g);
-void func_001F30E8(int a, int b, int c, int d);
+void func_001F3140(int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
+void func_001F30E8(int a, int b, int c, u8 d);
 
 int TOBtlMakeStatusBuff(int id, s16 *out)
 {
@@ -393,7 +393,7 @@ extern PadDirTbl D_00571148;
 int TOBtlSearchRevNearTarget(void);
 void MsSetBtlTarget(u16, s32);
 void MsResetBtlTarget(int);
-void TOBtlSetPrevAction(void);
+int TOBtlSetPrevAction(void);
 int TOBtlSetNextAction(int, int);
 
 void TOBtlMakeTargetTargetBit(void)

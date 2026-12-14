@@ -94,7 +94,7 @@ extern MotSlot D_01B0DCF0[64];
 extern u8 D_01B192B0[];
 extern void *D_01B192DC;
 
-extern void func_001C5E90(int, int, int);
+extern int func_001C5E90(int, int, int);
 extern int func_01B0EE08(int);
 extern void func_01B0F8D8(void *);
 extern void func_01B10BE8(void *);

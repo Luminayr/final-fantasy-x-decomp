@@ -13,7 +13,7 @@
 #include "ffx/r7.h"
 #undef func_002A74A8
 
-int Ch_ModelGetHide(Chr *chr, int i);
+s8 Ch_ModelGetHide(Chr *chr, int i);
 int Ch_ModelCalcSizeEffectPacket(Chr *chr, int i);
 ResEntry *opus_mimic_check(Chr *key);
 int opus_mdc_size_get_mimic(int mode, int flag);
@@ -1120,7 +1120,7 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
     return cur;
 }
 
-extern void op_oef2_se_on(void *, int, int);
+extern int op_oef2_se_on(void *, int, int);
 struct T6_ResHdr;
 extern int op_oef2_sound_cue_multi(struct T6_ResHdr *res, u16 from, u16 to, int arg);
 extern void op_oef2_sep_free_all(int);
@@ -1831,7 +1831,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
 
 void *func_002B3888(int);
 void func_002B39C0(int);
-void _enc_func_002D07A0(int, int, void *) __asm__("func_002D07A0");
+void _enc_func_002D07A0(int, s16, void *) __asm__("func_002D07A0");
 void func_002A9F10(void *, void *, void *, void *, void *);
 void *_enc_func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4) __asm__("func_002B0178");
 void _enc_func_002B0400(void *, void *, void *, void *, void *) __asm__("func_002B0400");
@@ -3230,12 +3230,12 @@ typedef struct OpuMimicThread {
 
 void *_opu_op_malloc(void *a, int size) __asm__("op_malloc");
 s32 _opu_opus_get_chr_status_index_by_chrno(s32) __asm__("opus_get_chr_status_index_by_chrno");
-void _opu_opus_draw_on(void *, s32) __asm__("opus_draw_on");
-ScriptSub *_opu_opus_no_get(void *, void *, s32) __asm__("opus_no_get");
+void _opu_opus_draw_on(void *, s16) __asm__("opus_draw_on");
+ScriptSub *_opu_opus_no_get(void *, void *, s16) __asm__("opus_no_get");
 struct OpusPool;
 ScriptSub *_opu_opus_get_osu_by_draw(struct OpusPool *o, ScriptSub *sub, u8 type, int any) __asm__("opus_get_osu_by_draw");
-void _opu_Ch_TextureSetImageBase(Chr *, s32, s32) __asm__("Ch_TextureSetImageBase");
-void _opu_Ch_TextureSetClutBase(Chr *, s32, s32) __asm__("Ch_TextureSetClutBase");
+s32 _opu_Ch_TextureSetImageBase(Chr *, s32, s32) __asm__("Ch_TextureSetImageBase");
+s32 _opu_Ch_TextureSetClutBase(Chr *, s32, s32) __asm__("Ch_TextureSetClutBase");
 int _opu_func_001E4F20(int *out) __asm__("func_001E4F20");
 void _opu_op_mdc_mem_transfer_cue_free(int id) __asm__("op_mdc_mem_transfer_cue_free");
 s32 _opu_func_00110C18(Chr *, s32) __asm__("func_00110C18");
@@ -3319,17 +3319,17 @@ s16 *opu_mimic(OpuMimicThread *th, s16 *p)
     return p;
 }
 
-int _mm_Ch_GetMotionSpeed(void *chr) __asm__("Ch_GetMotionSpeed");
+s16 _mm_Ch_GetMotionSpeed(void *chr) __asm__("Ch_GetMotionSpeed");
 void _mm_opus_get_bone_matrix(void *m, void *chr, int bone) __asm__("opus_get_bone_matrix");
 void _mm_op_unit_m(void *m) __asm__("op_unit_m");
 void _mm_func_002B5978(void *dst, void *src, float s) __asm__("func_002B5978");
 void _mm_op_unit_m_scale(void *m, float s) __asm__("op_unit_m_scale");
 void _mm_func_002B5348(void *dst, void *m, void *rot, void *pos) __asm__("func_002B5348");
 void _mm_func_002B56D8(void *dst, void *a, void *b) __asm__("func_002B56D8");
-int _mm_func_00110758(void *chr) __asm__("func_00110758");
+s8 _mm_func_00110758(void *chr) __asm__("func_00110758");
 float _mm_Ch_DrawGetModelAlpha(void *chr, int n) __asm__("Ch_DrawGetModelAlpha");
-void _mm_Ch_TextureSetImageBase(void *chr, int n, int v) __asm__("Ch_TextureSetImageBase");
-void _mm_Ch_TextureSetClutBase(void *chr, int n, int v) __asm__("Ch_TextureSetClutBase");
+s32 _mm_Ch_TextureSetImageBase(void *chr, int n, int v) __asm__("Ch_TextureSetImageBase");
+s32 _mm_Ch_TextureSetClutBase(void *chr, int n, int v) __asm__("Ch_TextureSetClutBase");
 void _mm_Ch_TextureLoadImage(void *chr, int n) __asm__("Ch_TextureLoadImage");
 void _mm_func_0010D4D8(void *chr, int n) __asm__("func_0010D4D8");
 void _mm_Ch_DrawCalcShade(void *chr, void *r, void *g, void *b) __asm__("Ch_DrawCalcShade");

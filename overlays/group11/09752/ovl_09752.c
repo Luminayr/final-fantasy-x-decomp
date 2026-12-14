@@ -151,7 +151,7 @@ int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, 
 struct Chr;
 struct T6_PackBuf;
 void func_002A3BD8_v(struct Chr *chr, struct T6_PackBuf *buf) __asm__("func_002A3BD8");
-void func_001B57F0_v(int chr, int v) __asm__("func_001B57F0");
+int func_001B57F0_v(int chr, int v) __asm__("func_001B57F0");
 void func_0010D380(void *h, int a, int b);
 void func_0010D3A8(void *h, int a, int b);
 void func_0010D4A0(void *h, int a);
@@ -164,7 +164,7 @@ int func_002A7120_v(int a, int b, int c) __asm__("func_002A7120");
 void func_002A7308_v(void *buffer, struct Chr *chr, s32 mode, s32 work) __asm__("func_002A7308");
 void *func_00266FA0(void *mgr, void *sub, int size);
 float func_001ACED8(void);
-void func_001B6790(int chr, float *pos);
+int func_001B6790(int chr, float *pos);
 void op_chara_hsv_v(void *chr, void *buf, int a, int b, int c, int d) __asm__("op_chara_hsv");
 
 void func_01B00698(int cur, int start, int in, int hold_end, int out, u32 color, int max, int prio)

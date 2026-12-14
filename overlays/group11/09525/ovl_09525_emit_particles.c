@@ -12,7 +12,7 @@ typedef struct {
 } Particle;
 
 extern Particle *func_01B02D80(void);
-extern int func_0010B948(void *);
+extern unsigned short func_0010B948(void *);
 struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);

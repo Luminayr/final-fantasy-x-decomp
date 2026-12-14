@@ -10,7 +10,7 @@ extern s8 D_0031FB78[];
 extern s8 D_0031FB80[];
 extern s8 D_0031FB88[];
 extern s8 D_0031FB90[];
-void TOBtlSetDamageValue(s16 x, s16 y, int val, int r, int g, int b, int a);
+int TOBtlSetDamageValue(s16 x, s16 y, int val, u8 r, u8 g, u8 b, u8 a);
 
 void MsNumberInit(void) {
     D_00662D1C = 0;
@@ -46,7 +46,7 @@ void func_001D8128(int a, int b, int *outa, int *outb)
 
 void func_001AC188(void *dst, void *a, void *b);
 float func_001AC458(void *screen, void *matrix, void *vertex, int mode);
-void func_001B69D0(int id, void *pos);
+int func_001B69D0(int id, void *pos);
 struct Chr;
 void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 

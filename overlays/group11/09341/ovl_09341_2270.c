@@ -29,8 +29,8 @@ extern void op_oef2_set2(void *);
 extern void *op_oef2_a_get(void *, int, int);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
-extern void func_002D02E8(void *, int, int, int);
-extern void op_oef2_sound_cue_multi(void *, int, int, int);
+extern int func_002D02E8(void *, unsigned short, unsigned short, int);
+extern int op_oef2_sound_cue_multi(void *, unsigned short, unsigned short, int);
 extern void func_01B02208(void *);
 
 int func_01B02270(void) {

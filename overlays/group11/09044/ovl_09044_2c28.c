@@ -7,7 +7,7 @@ void *rcefChrDraw(void *ctx, void *th, void *obj300, void *sub, int id);
 void func_002B0DC8(void *ctx, void *th, void *obj300, void *sub, s16 *pc);
 void *opus_local_get(void *th, void *sub);
 void func_002B56D8(void *dst, void *a, void *b);
-void *opus_no_get(void *obj300, void *sub, int id);
+void *opus_no_get(void *obj300, void *sub, short id);
 void func_01B02F68(void *a0, void *a1, void *a2, void *a3);
 void func_01B03078(void *p00, void *ctx, void *sub, void *other, void *pD0);
 

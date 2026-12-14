@@ -126,10 +126,10 @@ extern u8 D_01B0CBC0[];
 
 void func_01B00A78(int a0);
 void opu_test_data_read(int a);
-int func_00294CD8(int a, int b);
+void func_00294CD8(int a, int b);
 int func_00293CD8(u8 *p);
 void func_00293D48(int a, int b);
-void func_002AC750(int a);
+void func_002AC750(unsigned short a);
 void func_002B22F8(s32 a, s32 b);
 int func_0029A8A8(int a);
 void func_001A9EE0(void *a0);

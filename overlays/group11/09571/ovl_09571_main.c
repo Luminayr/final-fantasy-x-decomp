@@ -82,7 +82,7 @@ extern int func_00267FA0(void *, int);
 extern int func_0029B830(int);
 extern void func_002B4980(void *);
 extern TtCfg *func_002B49A0(void *, int, int);
-extern void func_002D02E8(void *, int, int, int);
+extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002DCE38(void *, void *, void *);
 
 void func_01B00898(void)

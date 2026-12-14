@@ -82,7 +82,7 @@ void op_oef2_set2(void *tbl);
 int *op_oef2_a_get(void *tbl, int a, int b);
 int Sg_GetCurExecFrames(void);
 int func_0029B830(int a);
-int MsEffectReady(int id, int flag);
+void MsEffectReady(int id, int flag);
 int MsEffectMotionLevel(int id);
 void MsEffectTerminate(int id);
 void func_001AACA0(void *m);

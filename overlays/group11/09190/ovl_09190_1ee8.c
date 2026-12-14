@@ -46,7 +46,7 @@ extern u8 D_01B01180[];
 extern u8 D_01B0E280[];
 extern void *D_01B0E2AC;
 
-extern void func_00282060(void *, int, int);
+extern void func_00282060(void *, unsigned char, unsigned char);
 extern void func_01B090B0(void *);
 extern int func_001ACEA0(void);
 extern void func_01B03518(void *);
@@ -58,7 +58,7 @@ extern float func_001ACED8(void);
 extern void func_01B09D68(void *);
 extern void func_01B0BEC8(void *);
 extern void func_001CE2F0(int, int);
-extern void func_001C5E90(int, int, int);
+extern int func_001C5E90(int, int, int);
 extern void func_001C69C8(int, int, int);
 extern void func_01B0CF20(void *);
 

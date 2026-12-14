@@ -34,7 +34,7 @@ extern void func_00107BE8(void *, int);
 extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, int, int, int, int, float, float, float, float);
-extern void func_0010DC38(void *, int);
+extern void func_0010DC38(void *, signed char);
 extern void func_00267658(void *, int, int, int);
 
 int func_01B005E8(void)

@@ -260,11 +260,11 @@ extern int D_00319478[];
 u8 func_0014ABB0();
 #endif
 
-int MsBattleFree(void);
+void MsBattleFree(void);
 int func_001DBCB8(int);
-int func_001DD520(void);
-int MsWeaponNameFree(void);
-int MsMemCheckFree(void);
+void func_001DD520(void);
+void MsWeaponNameFree(void);
+void MsMemCheckFree(void);
 
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_0017AB10_INT ((int (*)(void *, void *))func_0017AB10)

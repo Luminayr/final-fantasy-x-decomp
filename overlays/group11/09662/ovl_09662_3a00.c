@@ -47,7 +47,7 @@ extern u8 g_ovl_dat_8e8[];
 extern u8 g_ovl_dat_edb0[];
 extern s32 g_ovl_ptr_eddc;
 
-extern void func_001C5E90(s32, s32, s32);
+extern int func_001C5E90(s32, s32, s32);
 
 extern void fn_ovl_5a38(void *);
 extern void fn_ovl_9730(void *);

@@ -14,7 +14,7 @@
 #undef func_0013BE58
 #undef func_00110270
 int func_002D47E8(float a, float b, float c, float d, float e, float f);
-void func_0013BE58(Actor *a, int n);
+s32 func_0013BE58(Actor *a, int n);
 void func_00110270(Chr *chr, float v);
 
 int func_0013CA80(Actor *s, int i) {

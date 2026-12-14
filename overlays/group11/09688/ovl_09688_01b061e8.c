@@ -24,7 +24,7 @@ extern u8 D_01B0DC88;
 extern Unk61E8Work *D_01B0DCA8;
 extern void *D_01B0DCB4;
 
-extern void func_001E4640(s32);
+extern int func_001E4640(s32);
 extern void func_01B06418(void);
 extern void func_01B06678(void);
 extern s32 func_01B070D8(s32);

@@ -39,7 +39,7 @@ extern Sub20 D_01B07BB0[3];
 extern Work09393 *D_01B07C10;
 
 void Ch_Dispose(s32 v);
-void Ch_EnClip(void *chr, int enable);
+int Ch_EnClip(void *chr, int enable);
 void MsEffectTerminate(int eff_id);
 
 void *func_01B01AE8(int idx);

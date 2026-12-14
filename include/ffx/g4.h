@@ -104,7 +104,7 @@ void FFXSetVideoMode(int a);
 /* ---- #97 c_2DB640 ---- */
 #define G4_DMAC_ENABLER (*(volatile u32 *)0x1000F520)
 #define G4_DMAC_ENABLEW (*(volatile u32 *)0x1000F590)
-int func_002DC110(volatile u32 *p);
+void func_002DC110(volatile u32 *p);
 
 /* ---- #98 c_2E9828 ---- */
 double func_002EA450(s64 u);

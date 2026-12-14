@@ -397,7 +397,7 @@ typedef struct {
     SysMotModel *p1D0;
 } SysMotChr;
 
-void _sys_Ch_SetSequence(Chr *chr, int seq) __asm__("Ch_SetSequence");
+int _sys_Ch_SetSequence(Chr *chr, int seq) __asm__("Ch_SetSequence");
 
 void Ch_SetSysMotion(int chr_i, int grp, int idx)
 {

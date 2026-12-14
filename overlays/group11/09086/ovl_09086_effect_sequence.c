@@ -141,7 +141,7 @@ extern void Ch_GetPos(void *, float *, float *, float *);
 extern void Ch_ResetMotion(void *);
 extern s32 graphicLevelGetNameHash(void *, s32);
 extern void Ch_MotionSetHokan(void *, s32);
-extern s32 Ch_GetWaitMotion(void *);
+extern signed char Ch_GetWaitMotion(void *);
 extern s32 op_oef2_sound_cue_check(s32);
 extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_0014D3F0(int a, int b, int c);

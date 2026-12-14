@@ -9,7 +9,7 @@
 #include "ffx/funcs.h"
 
 /* c_1A2D58 */
-int func_001B6E48(int id, float *out); /* DEBT(TYPE): defined with u8 id in c_1B6B40.c; callers here pass int unmasked */
+int func_001B6E48(int id, float *out);
 float func_001A3200(float a);
 float func_002E93A0(float a); /* newlib libm acosf wrapper (wf_acos.c, name "acosf") */
 
@@ -20,7 +20,7 @@ int func_001A65E0(int id);
 int MsSystemMessageOpen(int a);
 
 /* c_1C7090 */
-void MsThreatProcess(int id, BtlChr *c);
+int MsThreatProcess(int id, BtlChr *c);
 
 /* c_1E1930 */
 extern char D_0056F8D0[]; /* source file name string passed to user_malloc */

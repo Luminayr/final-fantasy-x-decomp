@@ -21,8 +21,8 @@ P8Mtx *func_00106470(void);
 struct Chr;
 void *func_001073C0(struct Chr *chr, void *src);
 void Sg_LightGetColor(int i, P8Vec *v);
-void Ch_TextureSetImageBase(void *chr, int a, int b);
-void Ch_TextureSetClutBase(void *chr, int a, int b);
+int Ch_TextureSetImageBase(void *chr, int a, int b);
+int Ch_TextureSetClutBase(void *chr, int a, int b);
 void func_002DD5A8(P8Mtx *out, P8Vec *a, P8Vec *b, P8Vec *c, P8Vec *d);
 
 void func_01B02FD8(int id, P8Mtx *m, float *rot)

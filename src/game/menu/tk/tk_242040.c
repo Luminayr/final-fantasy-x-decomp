@@ -1537,7 +1537,7 @@ extern void TkMn2GetMainPos(void);
 extern void func_00241FA0(int);
 extern void func_00241FB0(int);
 extern void func_00241FD0(int);
-extern void TkCalcImportantListMax(void);
+extern int TkCalcImportantListMax(void);
 extern void func_00244A90(int);
 extern int sa_task_buff_size_get(int);
 extern void *sa_task_init2(int, void *, int);

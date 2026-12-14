@@ -12,7 +12,7 @@ extern void func_01B261F0(void *);
 extern void func_01B28CC0(void *);
 extern void func_01B2BC98(void *);
 extern void func_01B20EC8(void *);
-extern void func_00282060(void *, int, int);
+extern void func_00282060(void *, unsigned char, unsigned char);
 
 void ovl_09431_1cfc0(u8 *obj, void *source, void *target)
 {

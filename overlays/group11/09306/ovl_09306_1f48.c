@@ -79,7 +79,7 @@ extern Sub14F0 D_01B014F0;
 
 extern s32 func_001ACEA0(void);
 extern void MsSetBindToElem(s32 a0, s32 a1, s32 a2);
-extern void func_001CE050(s32 a0, s32 a1);
+extern int func_001CE050(s32 a0, s32 a1);
 extern void MsEffectSetSpeed(s32 a0, s32 a1);
 extern void func_002DD0B0(void *a0, void *a1);
 

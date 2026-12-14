@@ -144,7 +144,7 @@ extern V4Rgba4 D_00570A60; /* replacement characters for '-', '.', '/' (func_002
 
 /* c_21D038 initialisers */
 void func_0021D7A0(int a, int b);
-void func_0021D820(void);
+int func_0021D820(void);
 void TOBtlMakeTargetGroupBit(void);
 void TOBtlMakeTargetChrStatusBit(void);
 void func_0021DBF0(void);

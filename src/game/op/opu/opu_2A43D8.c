@@ -256,7 +256,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
 
 void func_002B6E20(s32 a0, u16 a1, u16 a2);
 void op_md_tex0_reset(void *md, u64 tex0);
-void op_md_vn_index(void *md, void *a1, void *a2);
+s32 op_md_vn_index(void *md, void *a1, void *a2);
 void func_002B7590(int a0, int a1, int a2, void *a3, int a4);
 void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg);
 extern int D_00373684;

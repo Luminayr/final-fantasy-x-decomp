@@ -53,7 +53,7 @@ static inline void add_angle(float *dst, float d) {
     }
     *dst = a;
 }
-extern void func_002DA610(int, int);
+extern int func_002DA610(int, int);
 extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *, u32);
 extern void func_01B04988(Matrix, Matrix);

@@ -8,11 +8,11 @@
 #include "common.h"
 
 /* resident (SCES_504.90) */
-int func_001B4E18(int id);              /* DEBT(TYPE): u8 id in include/ffx/funcs.h; callers pass it unextended */
-int MsGetChrFly(int id);                /* DEBT(TYPE): s8 return in include/ffx/funcs.h */
+int func_001B4E18(int id);
+signed char MsGetChrFly(int id);
 int MsGetEff2Chr(int id);               /* DEBT(TYPE): u8 x / u8 return in include/ffx/funcs.h */
 u8 *MsGetTargetList(int id, int *n);
-void MsGetChrBtlPos(int id, float *v);
+int MsGetChrBtlPos(int id, float *v);
 float MsGetChrGround(int id);
 int Sg_GetCurExecFrames(void);
 void func_001A9EE0(void *m);

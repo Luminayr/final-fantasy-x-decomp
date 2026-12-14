@@ -52,7 +52,7 @@ void func_001AFA80(void) {
 void MsBtlReadCueManage(void);
 void func_001B0100(void);
 int AtelIsCallbackQue(void);
-void func_001AE4A8(int, int);
+int func_001AE4A8(int, int);
 void func_002F8660(int);
 void func_00173068(int, int);
 void func_00173010(int, int);
@@ -66,11 +66,11 @@ void func_001B1490(int id, int mask);
 int func_001B1058(void);
 u8 MsBtlReadCueLevel(void);
 void func_001B0AB0(int arg);
-void MsMessageCueRegist(int, int, int, int, int);
+int MsMessageCueRegist(int, int, int, int, int);
 int MsSEPtransCheck(void);
 int func_001B0FE8(void);
 int _m_func_0010AE48(void) __asm__("func_0010AE48");
-void MsAtelRequestSystemCheckExe(int, int, int, int);
+s32 MsAtelRequestSystemCheckExe(int, int, int, int);
 
 typedef struct {
     u8 pad00[0x10];
@@ -339,7 +339,7 @@ typedef struct {
 } GsScene_View;
 extern GsScene_View _gs_scene __asm__("D_003172F0");
 
-void TOFTCTransfer(void *p);
+int TOFTCTransfer(void *p);
 void func_20471E0(void);
 void MsActionInit(void);
 void MsSetRamChrData(void);
@@ -485,7 +485,7 @@ void func_001B0480(int id) {
 extern char D_0056E240[];
 void MsCheckStatus(void);
 void MsSetRamMonData(void);
-void MsSetFirstCTB(s8 v);
+int MsSetFirstCTB(int v);
 void func_001B05F8(void);
 
 void func_001B0528(void) {
@@ -822,7 +822,7 @@ u8 MsBtlReadCueLevel(void) {
     return D_00318A41;
 }
 
-void Ch_DataRead(int id);
+s32 Ch_DataRead(int id);
 int Ch_DataReadSync(int id);
 void ChN_ReadSystemMGRPstart(int id, int a1);
 int ChN_ReadSystemMGRPsync(int id, int a1);

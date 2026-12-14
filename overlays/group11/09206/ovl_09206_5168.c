@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void func_00110718(int, int);
+extern int func_00110718(int, int);
 extern int func_01B01F58(int, int);
 
 void func_01B01CE0(void)

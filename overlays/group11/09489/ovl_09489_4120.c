@@ -2,7 +2,7 @@
 #include "vu0.h"
 
 extern void *D_01B00048;
-extern void *func_002B2F30(void *, int, int, int);
+extern void *func_002B2F30(void *, int, unsigned char, unsigned char);
 extern void func_002DD038(void *, void *, void *);
 extern void func_01B04368(void *);
 
