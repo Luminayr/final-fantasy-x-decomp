@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "color_track.h"
 #include "p8_particle_setup.h"
 #include "ffx/op_timed.h"
@@ -26,10 +27,10 @@ extern u8 D_01B9D100[];
 extern u8 D_01B0BD20[];
 extern u8 D_01B00040[];
 extern u8 D_01B00770[];
-extern u8 D_01B007A0[];
+extern const P8MotCmd D_01B007A0[];
 extern Work7F0 D_01B007F0;
 extern int D_01B06590;
-extern u8 D_01B06598[];
+extern P8Motion D_01B06598;
 extern OvlWork65C0 D_01B065C0;
 extern ColorTrack D_01B06630;
 extern u8 D_01B066D0[];
@@ -51,7 +52,7 @@ extern float func_01B02648(int);
 extern void func_01B039E0(int, void *);
 extern void func_01B06418(void *, int);
 extern void func_01B04818(void *, void *, void *);
-extern void func_01B04158(int, void *, void *);
+extern void func_01B04158(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B04D30(P8TaskFn);
 extern void func_01B04EF8(P8Task *);
 extern void func_01B01D20(P8Task *);
@@ -142,7 +143,7 @@ int func_01B01A48(void)
     D_01B0671C = 0;
     D_01B06720 = func_002B2E10(func_01B020A0, 0, 0, 0);
     func_01B04818(D_01B066D0, res, D_01B00770);
-    func_01B04158(-1, D_01B06598, D_01B007A0);
+    func_01B04158(-1, &D_01B06598, D_01B007A0);
 
     t = func_01B04D30(func_01B01D20);
     t->group = 1;

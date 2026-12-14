@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "impact_particle.h"
 #include "p8_particle_setup.h"
 
@@ -8,13 +9,13 @@ typedef struct Ovl09116Fade {
 extern u8 D_01B00040[];
 extern u8 D_01B004A0[];
 extern u8 D_01B004B8[];
-extern u8 D_01B004D0[];
+extern const P8MotCmd D_01B004D0[];
 extern int D_01B0052C;
 extern void D_01B00CF8(P8Task *);
 extern void D_01B00D28(P8Task *);
 extern void D_01B01830(P8PObj *);
 extern u8 D_01B04BD8[];
-extern u8 D_01B062E8[];
+extern P8Motion D_01B062E8;
 extern P8PObj D_01B06310[];
 extern Ovl09116Fade D_01B06C90[];
 extern u8 *D_01B06D10;
@@ -34,7 +35,7 @@ int func_002EFD78(void);
 P8Task *func_01B01320(ImpactParticle *a0, int a1);
 int func_01B01AA8(int a0);
 void func_01B01CF8(int a0, float *a1, int a2);
-void func_01B036E0(int a0, void *a1, void *a2);
+extern void func_01B036E0(int, P8Motion *, const P8MotCmd *);
 void func_01B03B28(int a0);
 void func_01B03DA0(void *a0, void *a1, void *a2);
 P8Task *func_01B042B8(P8TaskFn);
@@ -108,7 +109,7 @@ int func_01B00950(void)
     D_01B06D18 = 0x1D;
     D_01B06D1C = 0x59;
     D_01B06D20 = 0x1E;
-    func_01B036E0(-1, D_01B062E8, D_01B004D0);
+    func_01B036E0(-1, &D_01B062E8, D_01B004D0);
 
     t = func_01B042B8(D_01B00CF8);
     t->group = 1;

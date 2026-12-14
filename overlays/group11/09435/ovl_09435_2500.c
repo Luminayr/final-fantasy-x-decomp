@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "common.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
@@ -19,19 +20,19 @@ typedef struct {
     int f964;
 } Sub2500;
 
-extern u8 D_01B006C0[];
-extern u8 D_01B006D0[];
-extern u8 D_01B09228[];
+extern const P8MotCmd D_01B006C0[];
+extern const P8MotCmd D_01B006D0[];
+extern P8Motion D_01B09228;
 
 extern void func_01B01790(Sub2500 *);
 extern void func_01B02BD8(int, void *, int);
-extern void func_01B045C0(int, void *, void *);
+extern void func_01B045C0(int, P8Motion *, const P8MotCmd *);
 extern float func_01B06500(float, float);
 
 void func_01B02500(Sub2500 *s)
 {
     float ang;
-    void *tbl;
+    const P8MotCmd *tbl;
 
     func_01B01790(s);
     ang = func_01B06500(s->v720[1], s->v730[1]);
@@ -40,15 +41,18 @@ void func_01B02500(Sub2500 *s)
     } else {
         tbl = D_01B006D0;
     }
-    func_01B045C0(-1, D_01B09228, tbl);
+    func_01B045C0(-1, &D_01B09228, tbl);
     func_01B02BD8(-1, s->v7B0, 0);
     {
+        /* DEBT(REG): Keep the vector destination in a0 for the quadword copy. */
         register void *d __asm__("$4") = s->v7C0;
         void *src = s->v7A0;
+        /* DEBT(ORDER): Keep the destination live before the quadword copy. */
         __asm__("" : "+r"(d));
         copy_vec4_a3(d, src);
     }
     {
+        /* DEBT(REG): Reuse v1 for both frame counter stores. */
         register int v __asm__("$3") = 0x1A;
         s->f964 = v;
         s->f960 = v;

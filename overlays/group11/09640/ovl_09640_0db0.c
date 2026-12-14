@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
 #include "ffx/oef2.h"
@@ -38,9 +39,9 @@ extern s32 D_01B08838;
 extern u8 *D_01B0883C;
 extern P9Vm D_01B08840;
 extern P9Vm D_01B088A0;
-extern u8 D_01B08900[];
+extern P8Motion D_01B08900;
 extern s32 D_01B08914;
-extern u8 D_01B08920[];
+extern P8Motion D_01B08920;
 extern s32 D_01B08934;
 extern Work09640 *D_01B08940;
 extern u8 *D_01B08944;
@@ -58,7 +59,7 @@ extern void func_01B02490(int, int);
 extern void func_01B02530(int, int);
 extern void func_01B02A38(int, void *);
 extern void func_01B02FB8(int, void *, Vec4 *);
-extern void func_01B03268(void *);
+extern int func_01B03268(P8Motion *);
 extern void func_01B035F8(int);
 extern P8Task *func_01B03D88(P8TaskFn);
 extern void func_01B03E08(void *);
@@ -117,8 +118,8 @@ void ovl_09640_0ee0(P8Task *a0)
     func_01B07698(&D_01B088A0);
     if (s0 == 0) {
         VEC_COPY(&s1->v400, &s1->v440);
-        func_01B03268(D_01B08900);
-        func_01B03268(D_01B08920);
+        func_01B03268(&D_01B08900);
+        func_01B03268(&D_01B08920);
         func_01B05C98();
     } else {
         s1->w74C = 1;

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 
 typedef struct {
@@ -39,10 +40,10 @@ extern unsigned char *g_ovl_ptr_5c00;
 extern unsigned char *g_ovl_ptr_5c04;
 extern unsigned char g_ovl_dat_0040[];
 extern unsigned char g_ovl_dat_0450[];
-extern int g_ovl_cam_cfg[];
+extern P8MotCmd g_ovl_cam_cfg[];
 extern OvlCtx g_ovl_ctx;
 extern unsigned char g_ovl_dat_3f20[];
-extern unsigned char g_ovl_dat_4808[];
+extern P8Motion g_ovl_dat_4808;
 extern OvlFade g_ovl_fades[];
 extern OvlColorFade *g_ovl_cfade_p;
 extern P8PppMgr g_ovl_mgr;
@@ -57,7 +58,7 @@ extern float fn_ovl_0f18(int);
 extern void fn_ovl_1040(int, P8Vec *, int);
 extern int fn_ovl_1980(int);
 extern int fn_ovl_2430(signed char *);
-extern void fn_ovl_2a28(int, void *, int *);
+extern void fn_ovl_2a28(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_2e70(int);
 extern void fn_ovl_30e8(void *, void *, void *);
 extern OvlTask *fn_ovl_3600(int (*)(void));
@@ -130,8 +131,8 @@ int ovl_09536_08b0(void) {
     }
 
     end_delay = delay - 60;
-    g_ovl_cam_cfg[1] = end_delay;
-    fn_ovl_2a28(-1, g_ovl_dat_4808, (end_delay > 0) ? &g_ovl_cam_cfg[0] : &g_ovl_cam_cfg[2]);
+    g_ovl_cam_cfg[0].arg = end_delay;
+    fn_ovl_2a28(-1, &g_ovl_dat_4808, (end_delay > 0) ? &g_ovl_cam_cfg[0] : &g_ovl_cam_cfg[1]);
 
     f = g_ovl_fades;
     fn_ovl_4490(&f[0], 1.0f, 0.5f, 8, 0);

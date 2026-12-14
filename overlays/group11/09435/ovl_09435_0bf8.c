@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p8_types.h"
 
@@ -19,7 +20,7 @@ extern Ctx9180 D_01B09180;
 extern int D_01B091C0;
 extern void *D_01B091C4;
 extern P9Vm D_01B091C8;
-extern u8 D_01B09228[];
+extern P8Motion D_01B09228;
 extern Work9435 *D_01B09248;
 extern void *D_01B0924C;
 extern u8 D_01B0ED00[];
@@ -29,7 +30,7 @@ extern void func_001CDDD8(int);
 extern int func_002B49A0(void *, int, int);
 extern void func_01B00E28(void);
 extern void func_01B01030(void);
-extern int func_01B04678(void *);
+extern int func_01B04678(P8Motion *);
 extern void func_01B04A08(int);
 extern P8Task *func_01B05198(P8TaskFn);
 extern void func_01B05218(void *);
@@ -79,7 +80,7 @@ void func_01B00D08(P8Task *a0)
     func_01B06880();
     D_01B00924 = D_01B0924C;
     r0 = func_01B08AA8(&D_01B091C8);
-    r1 = func_01B04678(D_01B09228);
+    r1 = func_01B04678(&D_01B09228);
     if (r0 != 0 && r1 != 0) {
         w->wD38 = 1;
         func_01B01030();

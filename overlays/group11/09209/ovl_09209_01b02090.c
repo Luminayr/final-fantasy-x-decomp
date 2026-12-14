@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
 
@@ -6,11 +7,11 @@ extern void *D_01B0BD60;
 extern void *D_01B01054;
 extern P9Vm D_01B0BC78;
 extern P9Vm D_01B0BCD8;
-extern u8 D_01B0BD38[];
+extern P8Motion D_01B0BD38;
 
 extern void func_01B089D0(void);
 extern int func_01B0ABF8(P9Vm *);
-extern void func_01B067C8(void *);
+extern int func_01B067C8(P8Motion *);
 extern void func_01B091F8(void);
 extern void func_01B02428(void);
 extern void func_01B07368(void *);
@@ -39,7 +40,7 @@ void func_01B02090(void *a0)
         }
         /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         __asm__ volatile("");
-        func_01B067C8(D_01B0BD38);
+        func_01B067C8(&D_01B0BD38);
         func_01B091F8();
     } else {
         *(int *)(s1 + 0x62B0) = 1;

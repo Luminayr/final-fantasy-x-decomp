@@ -1,10 +1,10 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 #include "p8_types.h"
 /* 09332 task update & completion check (616 B). */
 
-typedef struct { u8 pad00[0x14]; int w14; u8 pad18[0x08]; } OvlSnd;
 
-extern OvlSnd g_ovl_snd[];
+extern P8Motion g_ovl_snd[];
 extern u8 g_ovl_dat_4420[];
 extern int g_ovl_w4460;
 extern int g_ovl_w4464;
@@ -19,7 +19,7 @@ extern void fn_ovl_38e0(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_0fc0(int, void *, int);
 extern void func_001AAC18(float, float);
 extern int fn_ovl_39c0(void *, void *);
-extern void fn_ovl_2a60(void *);
+extern int fn_ovl_2a60(P8Motion *);
 extern void fn_ovl_3260(void *, float *);
 extern int fn_ovl_30c0(void *);
 extern void fn_ovl_1fe8(int, int, int);
@@ -69,7 +69,7 @@ void ovl_09332_0998(P8Task *t)
     fn_ovl_0fc0(-1, pos, 0);
     fn_ovl_3260(g_ovl_dat_4420, pos);
     r1 = fn_ovl_30c0(g_ovl_dat_4420);
-    if (r0 == 1 && r1 == 1 && g_ovl_snd[0].w14 == 1 && g_ovl_snd[1].w14 == 1) {
+    if (r0 == 1 && r1 == 1 && g_ovl_snd[0].done == 1 && g_ovl_snd[1].done == 1) {
         fn_ovl_1fe8(0, 0, 1);
         fn_ovl_1fe8(0, 1, 1);
         fn_ovl_1fe8(0, 2, 1);

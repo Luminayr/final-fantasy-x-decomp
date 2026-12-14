@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09439 (0x01B016E8..0x01B01D5C)
  * .text: 9 functions (1,644 bytes)
  */
@@ -8,19 +9,19 @@ extern int D_01B080D0;
 extern int D_01B08194;
 extern int D_01B081B4;
 extern P9Vm D_01B08120;
-extern u8 D_01B08180[];
+extern P8Motion D_01B08180;
 extern u8 D_01B0DF70[];
 extern u8 D_01B00540[];
 extern u8 D_01B00558[];
 extern u8 D_01B00570[];
-extern u8 D_01B00600[];
-extern u8 D_01B00610[];
+extern const P8MotCmd D_01B00600[];
+extern const P8MotCmd D_01B00610[];
 extern P8Targets D_01B00658;
 extern void D_01B05000(P8PObj *);
 
 int func_01B07940(P9Vm *);
 int func_0011ABB8(void);
-int func_01B03BC0(void *a0);
+extern int func_01B03BC0(P8Motion *);
 void func_01B04760(P8Task *a0);
 int func_01B04B20(void *a0, void *a1);
 void func_001CDDD8(int a0);
@@ -33,7 +34,7 @@ int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
 void func_01B04A40(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 void func_01B041C8(void *a0, void *a1, void *a2);
 void func_01B07A40(ColorTrack *a0, int a1);
-void func_01B03B08(int a0, void *a1, void *a2);
+extern void func_01B03B08(int, P8Motion *, const P8MotCmd *);
 void func_01B07E90(P8EffectTrack *a0, int a1, int a2, float f0, float f1);
 void func_01B043D0(void *a0, int a1, int a2);
 void func_01B03510(u8 *buf);
@@ -52,7 +53,7 @@ void func_01B016E8(P8Task *a0)
     int r = func_01B07940(&D_01B08120);
 
     if (func_0011ABB8() == 0) {
-        int r2 = func_01B03BC0(D_01B08180);
+        int r2 = func_01B03BC0(&D_01B08180);
         if (r != 0 && r2 != 0) {
             w->ready = 1;
             func_01B01848();
@@ -135,10 +136,10 @@ void func_01B018A0(void)
     color->fix = 0;
     func_01B07A40(color, 0x14);
     if (D_01B081B4 == 0) {
-        func_01B03B08(-1, D_01B08180, D_01B00610);
+        func_01B03B08(-1, &D_01B08180, D_01B00610);
     } else {
         P8EffectTrack *q;
-        func_01B03B08(-1, D_01B08180, D_01B00600);
+        func_01B03B08(-1, &D_01B08180, D_01B00600);
         q = &w->tracks[0];
         func_01B07E90(q, 0x14, 8, 1.0f, 0.5f);
         q->value10 = 0.6f;

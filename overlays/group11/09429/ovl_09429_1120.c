@@ -1,9 +1,10 @@
+#include "p8_motion.h"
 #include "blur_track.h"
 #include "particle_shake.h"
 #include "p8_types.h"
 #include "vu0.h"
 
-extern u8 g_68a8[];
+extern P8Motion g_68a8;
 extern P8PppMgr g_68e0;
 extern u8 *g_6924;
 extern int g_68c8;
@@ -14,7 +15,7 @@ extern ParticleShake *g_68d8;
 extern int g_0688[];
 extern void fn_0b50(P8Task *);
 
-extern int func_01B032F0(void *);
+extern int func_01B032F0(P8Motion *);
 extern int func_01B04250(P8PppMgr *, u8 *);
 extern void func_01B01E98(void *);
 extern float func_01B01CA0(int);
@@ -35,7 +36,7 @@ void ovl_09429_1120(P8Task *task)
     int r0;
     int r1;
 
-    r0 = func_01B032F0(g_68a8);
+    r0 = func_01B032F0(&g_68a8);
     r1 = func_01B04250(&g_68e0, g_6924);
     if (r1 == 1 && r0 == 1 && g_68d0 <= 0 && (g_68d8->flags & 0x8000) && (g_68d4->flags & 0x8000)) {
         task->arg.value = 3;

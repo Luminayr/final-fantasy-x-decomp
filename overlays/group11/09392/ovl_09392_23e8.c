@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "particle_shake.h"
 #include "color_track.h"
@@ -74,7 +75,7 @@ extern Ctrl9392 D_01B09848;
 extern u8 *D_01B09888;
 extern u8 *D_01B0988C;
 extern P9Vm D_01B09890;
-extern u8 D_01B098F0[];
+extern P8Motion D_01B098F0;
 extern int D_01B09904;
 extern Obj9392 *D_01B09910;
 extern u8 *D_01B09914;
@@ -88,7 +89,7 @@ extern P8Task *func_01B05878(P8TaskFn);
 extern void func_01B05A40(P8Task *);
 extern void func_01B09260(void *);
 extern int func_01B08AD8(P9Vm *);
-extern int func_01B04D58(void *);
+extern int func_01B04D58(P8Motion *);
 extern void func_01B058F8(void *);
 extern int func_01B05CB8(void *, void *);
 extern void func_001CDDD8(int);
@@ -164,7 +165,7 @@ void func_01B02508(P8Task *a0)
 {
     Obj9392 *s1 = D_01B09910;
     int s0 = func_01B08AD8(&D_01B09890);
-    int v1 = func_01B04D58(D_01B098F0);
+    int v1 = func_01B04D58(&D_01B098F0);
 
     if (s0 == 1 && v1 == 1) {
         s1->wD80C = 1;

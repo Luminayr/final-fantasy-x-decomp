@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "blur_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
@@ -25,10 +26,10 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_04f0[];
 extern u8 g_ovl_dat_0508[];
 extern u8 g_ovl_dat_0520[];
-extern u8 g_ovl_dat_0538[];
+extern const P8MotCmd g_ovl_dat_0538[];
 extern OvlCount g_ovl_dat_0590;
 extern u8 g_ovl_dat_4040[];
-extern u8 g_ovl_5308[];
+extern P8Motion g_ovl_5308;
 extern P8PObj g_ovl_5330[];
 extern BlurTrack g_ovl_5cb0[];
 extern OvlLight g_ovl_5cf0[];
@@ -42,7 +43,7 @@ extern void fn_ovl_0d20(P8Task *);
 extern int fn_ovl_0f10(int);
 extern float fn_ovl_1038(int);
 extern void fn_ovl_1160(int, void *, int);
-extern void fn_ovl_2b48(int, void *, void *);
+extern void fn_ovl_2b48(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_2f90(int);
 extern void fn_ovl_3208(void *, void *, void *);
 extern P8Task *fn_ovl_3720(P8TaskFn);
@@ -128,7 +129,7 @@ int ovl_09343_0988(void)
 
     fn_ovl_5190(&g_ovl_5d70, g_ovl_res, g_ovl_dat_04f0, 1);
     g_ovl_5d70.target = -1;
-    fn_ovl_2b48(-1, g_ovl_5308, g_ovl_dat_0538);
+    fn_ovl_2b48(-1, &g_ovl_5308, g_ovl_dat_0538);
     fn_ovl_38e8(fn_ovl_3720(fn_ovl_0d20));
     return 0;
 }

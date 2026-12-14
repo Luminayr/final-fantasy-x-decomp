@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "scene.h"
 
@@ -10,13 +11,13 @@ static __inline__ void copy_vec4_a3(void *dst, void *src)
 extern void *D_01B00BC4;
 extern P9Vm D_01B09028;
 extern P9Vm D_01B09088;
-extern u8 D_01B090E8[];
-extern u8 D_01B09108[];
-extern u8 D_01B09128[];
+extern P8Motion D_01B090E8;
+extern P8Motion D_01B09108;
+extern P8Motion D_01B09128;
 extern Scene9642 *D_01B09148;
 extern void *D_01B0914C;
 
-extern void func_01B03B78(void *);
+extern int func_01B03B78(P8Motion *);
 extern void func_01B04718(P8Task *);
 extern void func_01B05D80(void);
 extern void func_01B065A8(void);
@@ -44,9 +45,9 @@ void func_01B01058(P8Task *a0)
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
         }
-        func_01B03B78(D_01B090E8);
-        func_01B03B78(D_01B09108);
-        func_01B03B78(D_01B09128);
+        func_01B03B78(&D_01B090E8);
+        func_01B03B78(&D_01B09108);
+        func_01B03B78(&D_01B09128);
         func_01B065A8();
     } else {
         w->finished = 1;

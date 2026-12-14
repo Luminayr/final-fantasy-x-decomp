@@ -1,12 +1,13 @@
+#include "p8_motion.h"
 #include "task_transition.h"
 
-extern u8 D_01B054A8[];
+extern P8Motion D_01B054A8;
 extern int D_01B05544;
 extern int D_01B05548;
 extern int D_01B0554C;
 extern int D_01B05550;
 
-extern int func_01B037F8(void *);
+extern int func_01B037F8(P8Motion *);
 extern void func_01B02780(int, int);
 extern void func_01B01898(void);
 extern void func_01B030B8(int, int);
@@ -18,7 +19,7 @@ extern void func_01B004C8(P8Task *);
 
 void ovl_09096_14e0(P8Task *t)
 {
-    int done = func_01B037F8(D_01B054A8);
+    int done = func_01B037F8(&D_01B054A8);
 
     if (D_01B05550 == 1) {
         if (D_01B05548 > 0) {

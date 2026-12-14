@@ -1,10 +1,6 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 
-typedef struct {
-    u8 pad00[0x14];
-    s32 w14;
-    u8 pad18[0x08];
-} Obj4568;
 
 typedef struct {
     u8 pad00[0x2C];
@@ -13,13 +9,13 @@ typedef struct {
 
 extern s32 D_01B00040[];
 extern void D_01B008B8(P8Task *);
-extern Obj4568 D_01B04568[];
+extern P8Motion D_01B04568[];
 extern s32 D_01B045C8[];
 extern OvlMgr D_01B045D8;
 extern u8 *D_01B04AE4;
 
 extern void func_01B01E18(int, int);
-extern int func_01B02BF0(void *);
+extern int func_01B02BF0(P8Motion *);
 extern int func_01B03B50(void *, void *);
 
 void ovl_09608_0c60(P8Task *a0)

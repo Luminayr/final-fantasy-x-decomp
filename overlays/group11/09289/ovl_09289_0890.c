@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -13,8 +14,8 @@ typedef struct {
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern u8 g_ovl_dat_4dc8[];
-extern u8 g_ovl_dat_0440[];
+extern P8Motion g_ovl_dat_4dc8;
+extern const P8MotCmd g_ovl_dat_0440[];
 extern u8 g_ovl_dat_0428[];
 extern void g_ovl_dat_0ac8(P8Task *);
 extern int g_ovl_obj_4df0[];
@@ -29,7 +30,7 @@ extern void fn_ovl_37f0(void *, void *, void *, int);
 extern OvlNode *fn_ovl_38c8(void *, void *, int, int, float, int, int);
 extern void fn_ovl_0fa8(int, void *, int);
 extern float fn_ovl_0e80(int);
-extern void fn_ovl_2990(int, void *, void *);
+extern void fn_ovl_2990(int, P8Motion *, const P8MotCmd *);
 extern double sqrt(double);
 extern void fn_ovl_4c50(void *, void *, void *, int);
 extern P8Task *fn_ovl_3568(P8TaskFn);
@@ -54,7 +55,7 @@ int ovl_09289_0890(void) {
     ctx->rot.v.y = fn_ovl_0e80(-1);
     ctx->trans.v.y -= 0.2f;
     node->f64 = 0.8f;
-    fn_ovl_2990(-1, g_ovl_dat_4dc8, g_ovl_dat_0440);
+    fn_ovl_2990(-1, &g_ovl_dat_4dc8, g_ovl_dat_0440);
 
     for (i = 0; i < g_ovl_hdr.count; i++) {
         float d;

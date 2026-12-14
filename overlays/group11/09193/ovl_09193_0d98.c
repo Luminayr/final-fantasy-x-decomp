@@ -1,6 +1,7 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 
-extern char g_ovl_dat_5048[];
+extern P8Motion g_ovl_dat_5048;
 extern int g_ovl_t0;
 extern int g_ovl_t1;
 extern char g_ovl_mgr[];
@@ -8,7 +9,7 @@ extern void *g_ovl_ptr_5974;
 extern char g_ovl_res[];
 
 extern void fn_ovl_09c8(P8Task *);
-extern int fn_ovl_2cd0(void *);
+extern int fn_ovl_2cd0(P8Motion *);
 extern void fn_ovl_34e0(void *, int, int);
 extern int fn_ovl_3c30(void *, void *);
 
@@ -28,7 +29,7 @@ void ovl_09193_0d98(P8Task *t) {
             fn_ovl_34e0(g_ovl_res, 0, 1);
         }
     }
-    r0 = fn_ovl_2cd0(g_ovl_dat_5048);
+    r0 = fn_ovl_2cd0(&g_ovl_dat_5048);
     r1 = fn_ovl_3c30(g_ovl_mgr, g_ovl_ptr_5974);
     if (r1 == 1 && r0 == 1) {
         t->arg.value = 3;

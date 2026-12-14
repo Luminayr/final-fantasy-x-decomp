@@ -1,12 +1,13 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 
 extern void func_1B00E18(void);
 extern s32 func_1B04738(void *, void *);
-extern s32 func_1B037D8(void *);
+extern int func_1B037D8(P8Motion *);
 
 extern u8 D_01B06D78;
 extern void *D_01B07024;
-extern u8 D_01B06328;
+extern P8Motion D_01B06328;
 extern s32 D_01B06D74;
 extern s32 D_01B06D3C;
 extern void D_01B00930(P8Task *);

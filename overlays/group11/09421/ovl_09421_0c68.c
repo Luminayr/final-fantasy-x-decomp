@@ -1,18 +1,19 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 /* 09421 main update (148 B). */
 
-extern u8 g_ovl_5578[];
+extern P8Motion g_ovl_5578;
 extern u8 g_ovl_mgr[];
 extern void *g_ovl_ptr_62d4;
 
 extern void fn_ovl_0930(P8Task *);
-extern int fn_ovl_2fb8(void *);
+extern int fn_ovl_2fb8(P8Motion *);
 extern int fn_ovl_3f18(void *, void *);
 extern int fn_ovl_5108(void);
 
 void ovl_09421_0c68(P8Task *task)
 {
-    int r = fn_ovl_2fb8(g_ovl_5578);
+    int r = fn_ovl_2fb8(&g_ovl_5578);
 
     if (fn_ovl_3f18(g_ovl_mgr, g_ovl_ptr_62d4) == 1 && fn_ovl_5108() == 0 && r == 1) {
         task->arg.value = 3;

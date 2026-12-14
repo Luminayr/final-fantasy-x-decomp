@@ -1,14 +1,15 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 /* Shared 09291/09703 task completion check (176 B, 2 containers). */
 
-extern char g_ovl_dat_4e68[];
+extern P8Motion g_ovl_dat_4e68;
 extern int g_ovl_flag_68d0;
 extern char g_ovl_mgr[];
 extern void *g_ovl_ptr_691c;
 
 extern int fn_ovl_3a50(void *, void *);
 extern void fn_ovl_23b0(int, int);
-extern int fn_ovl_2af0(void *);
+extern int fn_ovl_2af0(P8Motion *);
 extern void fn_ovl_08b0(P8Task *);
 
 void ovl_09291_0be0(P8Task *t)
@@ -20,7 +21,7 @@ void ovl_09291_0be0(P8Task *t)
         fn_ovl_23b0(-5, 2);
         g_ovl_flag_68d0 = 1;
     }
-    r1 = fn_ovl_2af0(g_ovl_dat_4e68);
+    r1 = fn_ovl_2af0(&g_ovl_dat_4e68);
     if (r1 == 1 && r0 == 1) {
         t->arg.value = 3;
         t->top->fn = fn_ovl_08b0;

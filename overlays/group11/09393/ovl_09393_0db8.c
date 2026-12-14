@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09393 (shared 0x01B00DB8..0x01B00EB4, also in 09635)
  * Load base: 0x01B00000, .text: 0x01B00DB8..0x01B00EB4 (1 function)
  */
@@ -9,9 +10,6 @@ typedef struct Vec4 {
     float x, y, z, w;
 } Vec4;
 
-typedef struct Sub20 {
-    u8 pad00[0x20];
-} Sub20;
 
 typedef struct Mat40 {
     u8 pad00[0x30];
@@ -28,12 +26,12 @@ typedef struct Work09393 {
 } Work09393;
 
 extern P9Vm D_01B07B30;
-extern u8 D_01B07B90[];
-extern Sub20 D_01B07BB0[3];
+extern P8Motion D_01B07B90;
+extern P8Motion D_01B07BB0[3];
 extern Work09393 *D_01B07C10;
 
 int func_01B074C0(P9Vm *);
-int func_01B03740(void *a0);
+extern int func_01B03740(P8Motion *);
 void func_01B00FB0(void);
 void func_01B042E0(void *a0);
 
@@ -47,9 +45,9 @@ void func_01B00DB8(void *a0)
     int i;
 
     r1 = func_01B074C0(&D_01B07B30);
-    r2 = func_01B03740(D_01B07B90);
+    r2 = func_01B03740(&D_01B07B90);
     {
-        Sub20 *p = D_01B07BB0;
+        P8Motion *p = D_01B07BB0;
         /* DEBT(ORDER): Form the table base before entering the motion loop. */
         __asm__("" : "+r"(p));
         for (i = 0; i < 3; i++) {

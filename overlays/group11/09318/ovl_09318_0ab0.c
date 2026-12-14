@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "color_track.h"
 #include "p8_particle_setup.h"
 /* 09318 effect initializer (612 B). */
@@ -8,8 +9,8 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_4078[];
 extern u8 g_ovl_dat_0630[];
 extern u8 g_ovl_dat_0648[];
-extern u8 g_ovl_dat_0660[];
-extern u8 g_ovl_dat_4748[];
+extern const P8MotCmd g_ovl_dat_0660[];
+extern P8Motion g_ovl_dat_4748;
 extern ColorTrack g_ovl_obj;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
@@ -22,7 +23,7 @@ extern void fn_ovl_11b8(int, void *, int);
 extern float fn_ovl_1090(int);
 extern void fn_ovl_3260(void *, void *, void *);
 extern void fn_ovl_45c0(void *, int);
-extern void fn_ovl_2ba0(int, void *, void *);
+extern void fn_ovl_2ba0(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_3778(P8TaskFn);
 extern void fn_ovl_3940(P8Task *);
 extern void fn_ovl_0d18(P8Task *);
@@ -75,7 +76,7 @@ int ovl_09318_0ab0(void)
     g_ovl_obj.blend = 72;
     g_ovl_obj.fix = 0;
     fn_ovl_45c0(&g_ovl_obj, 16);
-    fn_ovl_2ba0(-1, g_ovl_dat_4748, g_ovl_dat_0660);
+    fn_ovl_2ba0(-1, &g_ovl_dat_4748, g_ovl_dat_0660);
     fn_ovl_3940(fn_ovl_3778(fn_ovl_0d18));
     return 0;
 }

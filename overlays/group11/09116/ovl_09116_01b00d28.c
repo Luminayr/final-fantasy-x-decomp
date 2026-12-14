@@ -1,13 +1,14 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 
 extern void D_01B00930(P8Task *);
-extern u8 D_01B062E8[];
+extern P8Motion D_01B062E8;
 extern int D_01B06D34;
 extern u8 D_01B06D38[];
 extern int D_01B06FE4;
 
 void func_01B00DB8(void);
-int func_01B03798(void *a0);
+extern int func_01B03798(P8Motion *);
 int func_01B046F8(void *a0, int a1);
 
 void func_01B00D28(P8Task *a0)
@@ -17,7 +18,7 @@ void func_01B00D28(P8Task *a0)
 
     func_01B00DB8();
     s0 = func_01B046F8(D_01B06D38, D_01B06FE4);
-    v1 = func_01B03798(D_01B062E8);
+    v1 = func_01B03798(&D_01B062E8);
     if (v1 == 1 && s0 == 1 && D_01B06D34 == 0) {
         a0->arg.value = 3;
         a0->top->fn = D_01B00930;

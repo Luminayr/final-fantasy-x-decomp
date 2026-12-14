@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "vu0.h"
 
@@ -28,10 +29,10 @@ typedef struct {
 } Work17A0;
 
 extern Work17A0 *D_01B09358;
-extern u8 D_01B09338[];
-extern u8 D_01B008A0[];
+extern P8Motion D_01B09338;
+extern const P8MotCmd D_01B008A0[];
 extern u8 D_01B09290[];
-extern void func_01B04610(s32, void *, void *);
+extern void func_01B04610(int, P8Motion *, const P8MotCmd *);
 extern void func_01B05548(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B03FB8(s32, s32);
 
@@ -55,7 +56,7 @@ void ovl_09436_01b017a0(P9Vm *a0)
     }
 
     if (s1->i54B0 == 8) {
-        func_01B04610(-1, D_01B09338, D_01B008A0);
+        func_01B04610(-1, &D_01B09338, D_01B008A0);
     }
     if (s1->i54B0 == 1) {
         Sub17A0 *s0 = &s1->sub;

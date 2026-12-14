@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p8_types.h"
 #include "blur_track.h"
@@ -14,7 +15,7 @@ typedef struct {
     s32 wAC;
 } CamObj;
 
-extern u8 D_01B07DD8[];
+extern P8Motion D_01B07DD8;
 extern P9Vm D_01B07D18;
 extern P9Vm D_01B07D78;
 extern P8PppMgr D_01B07E88;
@@ -26,7 +27,7 @@ extern P8PObj D_01B07ED0;
 extern u8 D_01B006B0[];
 extern u8 D_01B006F0[];
 
-extern s32 func_01B03110(void *);
+extern int func_01B03110(P8Motion *);
 extern s32 func_01B064C8(P9Vm *);
 extern s32 func_01B04070(P8PppMgr *, void *);
 extern void func_01B06708(void);
@@ -44,7 +45,7 @@ extern void func_01B069A8(void *, s32, void *, void *, s32);
 
 void ovl_09347_0f38(P8Task *s3)
 {
-    s32 a = func_01B03110(D_01B07DD8);
+    s32 a = func_01B03110(&D_01B07DD8);
     s32 b = func_01B064C8(&D_01B07D18);
     s32 c = func_01B064C8(&D_01B07D78);
     s32 d = func_01B04070(&D_01B07E88, D_01B08134);

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "common.h"
 #include "ffx/oef2.h"
 #include "p8_types.h"
@@ -47,12 +48,12 @@ extern P8PppMgr g_mgr_69e0;
 extern OvlObj g_objs_6a20[4];
 extern OvlProj g_proj_65b0;
 extern u8 g_fade_6950[];
-extern u8 g_data_6588[];
+extern P8Motion g_data_6588;
 extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
 extern u8 g_data_06a8[];
 extern u8 g_data_06c0[];
-extern u8 g_data_06d8[];
+extern const P8MotCmd g_data_06d8[];
 extern u8 fn_1070[];
 extern u8 fn_10a0[];
 extern u8 fn_1188[];
@@ -70,7 +71,7 @@ extern void fn_5a48(void *, int, float);
 extern float fn_4ee8(void *, void *);
 extern void fn_5da8(void *, float, float, int, int);
 extern void fn_3520(int);
-extern void fn_30d8(int, void *, void *);
+extern void fn_30d8(int, P8Motion *, const P8MotCmd *);
 extern u8 *fn_3cb0(void *);
 extern void fn_3e78(void *);
 extern void fn_5fe0(void *, int);
@@ -132,12 +133,14 @@ int ovl_09349_0b50(void)
     obj = (OvlObj *)&g_proj_65b0;
     fn_4010(mgr, obj, 4, 0.1f, 24, 0, 0);
     {
+        /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
         register void *d __asm__("$3") = ((OvlProj *)obj)->pos;
         MMI_COPY_LQ_A3(d, p10);
         MMI_COPY_SQ_A3(d);
     }
     ((OvlProj *)obj)->fC4 = v00[1];
     {
+        /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
         register int off __asm__("$16") = 0x168000;
         buf = heap + off;
     }
@@ -171,6 +174,7 @@ int ovl_09349_0b50(void)
     }
     obj->fC4 = ang;
     {
+        /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
         register int off __asm__("$16") = 0x168040;
         buf = heap + off;
     }
@@ -180,6 +184,7 @@ int ovl_09349_0b50(void)
     obj = &g_objs_6a20[0];
     fn_4010(mgr, obj, 0, 0.25f, t + 47, 0, 0);
     {
+        /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
         register void *d __asm__("$3") = obj->pos;
         MMI_COPY_LQ_A3(d, p20);
         MMI_COPY_SQ_A3(d);
@@ -198,7 +203,7 @@ int ovl_09349_0b50(void)
     fn_3520(1);
     g_69d4 = 24;
     g_69d8 = t + 45;
-    fn_30d8(-1, g_data_6588, g_data_06d8);
+    fn_30d8(-1, &g_data_6588, g_data_06d8);
     p = fn_3cb0(fn_1070);
     p[0x18] = 1;
     fn_3e78(p);

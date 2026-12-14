@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_effects.h"
 /* 09097 effect init (472 B). */
 
@@ -18,9 +19,9 @@ extern u8 g_ovl_res[];
 extern int g_ovl_tab_0040[];
 extern int g_ovl_dat_0060[];
 extern int g_ovl_dat_0088[];
-extern u8 g_ovl_dat_00b0[];
+extern const P8MotCmd g_ovl_dat_00b0[];
 extern int g_ovl_210;
-extern u8 g_ovl_53f8[];
+extern P8Motion g_ovl_53f8;
 extern OvlParam g_ovl_5418;
 extern P8SoundFollower g_ovl_5450;
 extern void *g_ovl_54b0;
@@ -34,7 +35,7 @@ extern void fn_ovl_07d8(P8Task *);
 extern void fn_ovl_08b8(P8Task *);
 extern void fn_ovl_0900(P8Task *);
 extern int fn_ovl_0b50(int);
-extern void fn_ovl_2918(int, void *, void *);
+extern void fn_ovl_2918(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_34f0(P8TaskFn);
 extern void fn_ovl_36b8(P8Task *);
 extern void *fn_ovl_4bc0(void *, int);
@@ -78,7 +79,7 @@ int ovl_09097_05d0(void)
     dat[1] = g_ovl_54b8;
     fn_ovl_5280(&g_ovl_5450, g_ovl_res, dat, 1);
     g_ovl_5450.target = 0;
-    fn_ovl_2918(-1, g_ovl_53f8, g_ovl_dat_00b0);
+    fn_ovl_2918(-1, &g_ovl_53f8, g_ovl_dat_00b0);
     g_ovl_54bc = 0;
     t = fn_ovl_34f0(fn_ovl_07a8);
     t->group = 1;

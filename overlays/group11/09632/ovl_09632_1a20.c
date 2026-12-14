@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
 
@@ -33,14 +34,14 @@ extern u8 D_01B09558[];
 extern void *D_01B0959C;
 extern P9Vm D_01B095A0;
 extern P9Vm D_01B09600;
-extern u8 D_01B09660[];
-extern u8 D_01B09680[];
+extern P8Motion D_01B09660;
+extern P8Motion D_01B09680;
 extern OvlState *D_01B096A0;
 extern void *D_01B096A4;
 
 extern void func_001CDDD8(int);
 extern void func_01B01CC0(void);
-extern void func_01B044B0(void *);
+extern int func_01B044B0(P8Motion *);
 extern void func_01B05050(void *);
 extern int func_01B05410(void *, void *);
 extern void func_01B066B8(void);
@@ -68,8 +69,8 @@ void func_01B01A20(void *a0)
             __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
         }
-        func_01B044B0(D_01B09660);
-        func_01B044B0(D_01B09680);
+        func_01B044B0(&D_01B09660);
+        func_01B044B0(&D_01B09680);
         func_01B06EE0();
     } else {
         s->wE1C = 1;

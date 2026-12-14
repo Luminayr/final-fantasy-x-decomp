@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "blur_track.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
@@ -22,8 +23,8 @@ typedef struct {
 extern Info510 D_01B00510;
 extern u8 D_01B00040[];
 extern u8 D_01B004A0[];
-extern u8 D_01B004B8[];
-extern u8 D_01B06C48[];
+extern const P8MotCmd D_01B004B8[];
+extern P8Motion D_01B06C48;
 extern Elem90 D_01B06C70[];
 extern BlurTrack D_01B070F0;
 extern u8 D_01B07110[];
@@ -54,7 +55,7 @@ extern void func_01B02378(int, float *, int);
 extern void func_01B03468(int, int);
 extern void func_01B035E8(int, void *);
 extern void func_01B03B68(int, void *, float *);
-extern void func_01B03D60(int, void *, void *);
+extern void func_01B03D60(int, P8Motion *, const P8MotCmd *);
 extern void func_01B04420(void *, void *, void *);
 extern P8Task *func_01B04938(P8TaskFn);
 extern void func_01B04B00(P8Task *);
@@ -146,7 +147,7 @@ int func_01B01278(void)
     func_01B01D88();
     func_01B03468(-1, 1);
     func_01B04420(D_01B07110, D_01B0CBD0, D_01B004A0);
-    func_01B03D60(-1, D_01B06C48, D_01B004B8);
+    func_01B03D60(-1, &D_01B06C48, D_01B004B8);
 
     t = func_01B04938(func_01B01710);
     t->group = 1;

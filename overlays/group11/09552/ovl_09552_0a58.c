@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "particle_shake.h"
 #include "p8_character_path.h"
 #include "color_track.h"
@@ -8,10 +9,10 @@
 extern u8 D_01B00040[];
 extern u8 D_01B005B8[];
 extern u8 D_01B005E0[];
-extern u8 D_01B005F8[];
+extern const P8MotCmd D_01B005F8[];
 extern void D_01B00A38(P8Task *);
 extern void D_01B04338(P8PObj *);
-extern u8 D_01B059C8[];
+extern P8Motion D_01B059C8;
 extern P8CharacterPath D_01B059F0[];
 extern ColorTrack D_01B05B70;
 extern ParticleShake D_01B05C10;
@@ -37,9 +38,9 @@ extern void func_01B01650(int, P8Point *);
 extern float func_01B017E8(int);
 extern int func_01B01DB8(int, int, int);
 extern int func_01B01E78(int);
-extern void func_01B02E60(int, void *, void *);
-extern int func_01B02F18(void *);
-extern void func_01B031B8(void *, int);
+extern void func_01B02E60(int, P8Motion *, const P8MotCmd *);
+extern int func_01B02F18(P8Motion *);
+extern void func_01B031B8(P8Motion *, int);
 extern void func_01B03520(void *, void *, void *);
 extern void func_01B03728(void *, int, int);
 extern P8Task *func_01B03A38(P8TaskFn);
@@ -216,7 +217,7 @@ int ovl_09552_0a58(void)
             func_01B03728(res2, 0, 0);
         }
     }
-    func_01B02E60(-1, D_01B059C8, D_01B005F8);
+    func_01B02E60(-1, &D_01B059C8, D_01B005F8);
     t = func_01B03A38(ovl_09552_0f30);
     t->group = 2;
     func_01B03C00(t);
@@ -240,9 +241,9 @@ void ovl_09552_0f30(P8Task *a0)
             func_00297CE8((struct Chr *)D_01B05CA0);
         }
     }
-    r = func_01B02F18(D_01B059C8);
+    r = func_01B02F18(&D_01B059C8);
     if (func_01B03E78(&D_01B05CB0, D_01B061B4) == 1 && r == 1 && D_01B05CA4 == 0 && (D_01B059F0[1].flags & P8_PATH_COMPLETE)) {
-        func_01B031B8(D_01B059C8, 0);
+        func_01B031B8(&D_01B059C8, 0);
         a0->arg.value = 3;
         a0->top->fn = D_01B00A38;
     }

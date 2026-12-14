@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "particle_flight.h"
 #include "bounce_particle.h"
 #include "p8_particle_setup.h"
@@ -20,8 +21,8 @@ extern float D_01B003D8[];
 extern P8Targets D_01B00478;
 extern u8 D_01B064E0[];
 extern u8 D_01B003F0[];
-extern u8 D_01B064B8[];
-extern u8 D_01B00420[];
+extern P8Motion D_01B064B8;
+extern const P8MotCmd D_01B00420[];
 
 extern void func_01B03FB8(void *, void *, void *, s32);
 extern void func_01B063C8(void *, s32);
@@ -39,7 +40,7 @@ extern void func_01B010D8(Flight *);
 extern int func_01B02B60(s8 *);
 extern s32 func_002EFD78(void);
 extern void func_01B03818(void *, void *, void *);
-extern void func_01B03158(s32, void *, void *);
+extern void func_01B03158(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B03D30(P8TaskFn);
 extern void func_01B03EF8(P8Task *);
 extern P8Task *func_01B05AC8(BounceParticle *, s32);
@@ -158,7 +159,7 @@ s32 ovl_09328_08a0(void)
     }
 
     func_01B03818(D_01B064E0, D_01B0B8E0, D_01B003F0);
-    func_01B03158(-1, D_01B064B8, D_01B00420);
+    func_01B03158(-1, &D_01B064B8, D_01B00420);
     t = func_01B03D30(func_01B00DE8);
     t->group = 1;
     func_01B03EF8(t);

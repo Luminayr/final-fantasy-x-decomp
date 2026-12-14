@@ -1,11 +1,12 @@
+#include "p8_motion.h"
 #include "scene.h"
 #include "vu0.h"
 
 extern s32 D_01B00DF0[];
 extern float D_01B00E08[];
-extern u8 D_01B00FF8[];
+extern const P8MotCmd D_01B00FF8[];
 extern void D_01B0A4D8(P8PObj *);
-extern u8 D_01B0DF58[];
+extern P8Motion D_01B0DF58;
 extern u8 D_01B17DF0[];
 extern u8 D_01C03DD0[];
 
@@ -16,7 +17,7 @@ extern void func_01B06A18(void);
 extern void func_01B06FA8(void *, void *, s32);
 extern s32 func_01B073A8(s32);
 extern void func_01B07AF8(s32, s32, void *);
-extern void func_01B08FE0(s32, void *, void *);
+extern void func_01B08FE0(int, P8Motion *, const P8MotCmd *);
 extern void func_01B09608(void *, s32, void *, s32);
 extern void func_01B098A8(void *, s32, s32);
 extern float func_01B0AB78(float, float, float, float);
@@ -212,7 +213,7 @@ void func_01B053A0(P8Task *arg0) {
     if (obj->remaining > 0) {
         obj->remaining--;
         if (obj->remaining == 8) {
-            func_01B08FE0(-1, D_01B0DF58, D_01B00FF8);
+            func_01B08FE0(-1, &D_01B0DF58, D_01B00FF8);
             sub->delay = 0x1F;
         }
         if (obj->remaining == 0) {

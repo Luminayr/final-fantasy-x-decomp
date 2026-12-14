@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
@@ -37,8 +38,8 @@ extern u8 D_01B0D6B0[];
 extern P8PppMgr D_01B07E88;
 extern u8 D_01B00040[];
 extern Obj8000 D_01B08000;
-extern u8 D_01B07DD8[];
-extern u8 D_01B00790[];
+extern P8Motion D_01B07DD8;
+extern const P8MotCmd D_01B00790[];
 extern P9Vm D_01B07D18;
 extern P9Word D_01B00720[];
 extern P9Vm D_01B07D78;
@@ -53,7 +54,7 @@ extern void func_01B01320(s32);
 extern void func_01B03EB8(void *, void *, void *, s32);
 extern void func_01B03F90(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B01670(s32, void *, s32);
-extern void func_01B03058(s32, void *, void *);
+extern void func_01B03058(int, P8Motion *, const P8MotCmd *);
 extern void func_01B064A8(P9Vm *, P9Word *);
 extern void func_01B065C8(s32);
 extern void func_01B068B0(s32);
@@ -85,7 +86,7 @@ s32 ovl_09347_0ce0(void)
     func_01B03EB8(s1, D_01B00040, D_01B08130, 0x40000);
     func_01B03F90(s1, &D_01B08000, 1, 0, 0, 0, 0.4f);
     func_01B01670(-1, D_01B08000.vecD0, 1);
-    func_01B03058(-1, D_01B07DD8, D_01B00790);
+    func_01B03058(-1, &D_01B07DD8, D_01B00790);
     func_01B064A8(&D_01B07D18, D_01B00720);
     func_01B064A8(&D_01B07D78, D_01B00748);
     func_01B065C8(1);

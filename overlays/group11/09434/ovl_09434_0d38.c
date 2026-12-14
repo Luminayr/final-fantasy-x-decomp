@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
 
@@ -23,7 +24,7 @@ typedef struct {
 
 extern Work9434 *g_work;
 extern P9Vm g_seq;
-extern u8 g_77e8[];
+extern P8Motion g_77e8;
 extern u8 g_mgr[];
 extern void *g_ptr1;
 extern int g_eff_handle;
@@ -32,7 +33,7 @@ extern u8 g_680[];
 extern int g_77fc;
 
 extern int ovl_seq_step(P9Vm *);
-extern int ovl_check_77e8(void *);
+extern int ovl_check_77e8(P8Motion *);
 extern void ovl_0ed0(void);
 extern void ovl_kill_task(void *);
 extern int ovl_mgr_step(void *, void *);
@@ -47,7 +48,7 @@ void ovl_09434_0d38(void *task)
 {
     Work9434 *w = g_work;
     int a = ovl_seq_step(&g_seq);
-    int b = ovl_check_77e8(g_77e8);
+    int b = ovl_check_77e8(&g_77e8);
 
     if (a != 0 && b != 0) {
         w->done = 1;

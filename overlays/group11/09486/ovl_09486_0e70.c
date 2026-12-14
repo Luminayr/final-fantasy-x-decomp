@@ -1,18 +1,19 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 /* Shared 09486-family task completion check (140 B). */
 
-extern unsigned char g_ovl_dat_a[];
+extern P8Motion g_ovl_dat_a;
 extern unsigned char g_ovl_dat_b[];
 extern int g_ovl_cnt;
 extern int g_ovl_rem;
 
-extern int fn_ovl_2d60(void *);
+extern int fn_ovl_2d60(P8Motion *);
 extern int fn_ovl_3cc0(void *, int);
 extern void fn_ovl_next(P8Task *);
 
 void ovl_09486_0e70(P8Task *t)
 {
-    int a = fn_ovl_2d60(g_ovl_dat_a);
+    int a = fn_ovl_2d60(&g_ovl_dat_a);
     int b = fn_ovl_3cc0(g_ovl_dat_b, g_ovl_cnt);
     if (b == 1 && a == 1 && g_ovl_rem <= 0) {
         t->arg.value = 3;

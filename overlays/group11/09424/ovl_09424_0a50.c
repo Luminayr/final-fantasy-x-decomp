@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "blur_track.h"
 #include "particle_shake.h"
 #include "p8_particle_setup.h"
@@ -14,12 +15,6 @@ typedef struct {
     s32 w8;
 } Entry0C;
 
-typedef struct {
-    u8 pad00[0xC];
-    s32 w0C;
-    u8 pad10[0xC];
-    s16 h1C;
-} Obj6378;
 
 extern u8 D_01B99D80[];
 extern u8 *D_01B08800;
@@ -35,10 +30,10 @@ extern s32 D_01B00628[];
 extern Entry0C D_01B081F0[];
 extern u8 D_01B082A0[];
 extern u8 D_01B00580[];
-extern u8 D_01B06358[];
-extern u8 D_01B005B0[];
-extern Obj6378 D_01B06378;
-extern u8 D_01B005C8[];
+extern P8Motion D_01B06358;
+extern const P8MotCmd D_01B005B0[];
+extern P8Motion D_01B06378;
+extern const P8MotCmd D_01B005C8[];
 extern BlurTrack D_01B08250;
 extern ParticleShake D_01B08270;
 
@@ -47,8 +42,8 @@ extern void func_01B040E8(void *, void *, s32, s32, s32, void *, float);
 extern P8Task *func_01B03D88(P8TaskFn);
 extern void func_01B03F50(P8Task *);
 extern void func_01B061D8(void *, void *, void *, s32);
-extern s32 func_01B031B0(s32, void *, void *);
-extern s32 func_01B01330(void);
+extern void func_01B031B0(int, P8Motion *, const P8MotCmd *);
+extern void *func_01B01330(void);
 extern void func_01B05E38(BlurTrack *, s32);
 extern void func_01B05F40(ParticleShake *, s32);
 extern void func_01B00D10(P8Task *);
@@ -105,10 +100,10 @@ s32 ovl_09424_0a50(void)
     }
 
     func_01B061D8(D_01B082A0, D_01B0D9B0, D_01B00580, 0);
-    func_01B031B0(-1, D_01B06358, D_01B005B0);
+    func_01B031B0(-1, &D_01B06358, D_01B005B0);
     func_01B031B0(-1, &D_01B06378, D_01B005C8);
-    D_01B06378.w0C = func_01B01330();
-    D_01B06378.h1C = 2;
+    D_01B06378.handle.chr = func_01B01330();
+    D_01B06378.kind = 2;
 
     D_01B08250.onFinish = 0;
     D_01B08250.start = 0;

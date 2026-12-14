@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
 #include "common.h"
@@ -15,7 +16,7 @@ extern P9Word D_01B00C88[];
 extern u8 D_01B0A0B8[];
 extern P9Vm D_01B0A100;
 extern P9Vm D_01B0A160;
-extern u8 D_01B0A1C0[];
+extern P8Motion D_01B0A1C0;
 extern u32 D_01B0A0B0;
 extern u32 D_01B0A0F8;
 extern void *D_01B0A0FC;
@@ -41,7 +42,7 @@ void func_01B01698(void *a0);
 void func_01B01750(void);
 void func_01B075F0(void);
 int func_01B09818(P9Vm *);
-void func_01B053E8(void *a0);
+extern int func_01B053E8(P8Motion *);
 void func_01B019D8(void *a0);
 void func_01B07E18(void);
 void func_01B01940(void);
@@ -115,7 +116,7 @@ void func_01B01698(void *a0)
             MMI_COPY_LQ_A3_V0(src, dst);
             MMI_COPY_SQ_A3_V1(dst);
         }
-        func_01B053E8(D_01B0A1C0);
+        func_01B053E8(&D_01B0A1C0);
         func_01B019D8(s1 + 0xE40);
         func_01B07E18();
     } else {

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 /* Shared 09285-family effect initializer (732 B, 5 containers). */
 
@@ -18,9 +19,9 @@ extern u8 g_ovl_dat_4040[];
 extern int g_ovl_delays[];
 extern u8 g_ovl_dat_0498[];
 extern u8 g_ovl_dat_04b0[];
-extern u8 g_ovl_dat_04e8[];
+extern const P8MotCmd g_ovl_dat_04e8[];
 extern OvlHdr g_ovl_hdr;
-extern u8 g_ovl_dat_4e38[];
+extern P8Motion g_ovl_dat_4e38;
 extern OvlArc g_ovl_arc;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
@@ -35,7 +36,7 @@ extern float fn_ovl_1058(int);
 extern void fn_ovl_3228(void *, void *, void *);
 extern int fn_ovl_15f8(int);
 extern void fn_ovl_17c8(float *);
-extern void fn_ovl_2b68(int, void *, void *);
+extern void fn_ovl_2b68(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_3740(P8TaskFn);
 extern void fn_ovl_3908(P8Task *);
 extern void fn_ovl_0c88(P8Task *);
@@ -107,7 +108,7 @@ int ovl_09285_0928(void)
     arc->delay = delay;
     arc->idx = idx;
     arc->t = 0.0f;
-    fn_ovl_2b68(-1, g_ovl_dat_4e38, g_ovl_dat_04e8);
+    fn_ovl_2b68(-1, &g_ovl_dat_4e38, g_ovl_dat_04e8);
     fn_ovl_3908(fn_ovl_3740(fn_ovl_0c88));
     fn_ovl_3908(fn_ovl_3740(fn_ovl_0c08));
     return 0;

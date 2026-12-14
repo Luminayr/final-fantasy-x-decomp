@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "blur_track.h"
 #include "particle_shake.h"
 #include "attached_particle.h"
@@ -34,8 +35,8 @@ extern struct { int w00; int w04; } g_738;
 extern int g_tbl_0688[];
 extern u8 g_0630[];
 extern u8 g_0658[];
-extern u8 g_06e0[];
-extern u8 g_68a8[];
+extern const P8MotCmd g_06e0[];
+extern P8Motion g_68a8;
 extern int g_68c8;
 extern int g_68cc;
 extern int g_68d0;
@@ -64,7 +65,7 @@ extern void fn_5ba8(BlurTrack *, int);
 extern void fn_5cb0(ParticleShake *, int);
 extern void fn_6020(void *);
 extern void fn_6738(void *, void *, void *, int);
-extern void fn_3238(int, void *, void *);
+extern void fn_3238(int, P8Motion *, const P8MotCmd *);
 extern u8 *fn_3e10(void *);
 extern void fn_3fd8(void *);
 
@@ -219,7 +220,7 @@ int ovl_09429_0b70(void)
     *(int *)(p + 0x54) = -1;
     fn_6738(p + 0x60, &g_res_data, g_0658, 2);
 
-    fn_3238(-1, g_68a8, g_06e0);
+    fn_3238(-1, &g_68a8, g_06e0);
     q = fn_3e10(fn_10f0);
     q[0x18] = 1;
     fn_3fd8(q);

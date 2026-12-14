@@ -1,14 +1,15 @@
+#include "p8_motion.h"
 #include "particle_flight.h"
 #include "vu0.h"
 
-extern u8 D_01B064B8[];
+extern P8Motion D_01B064B8;
 extern u8 D_01B064E0[];
 extern P8PppMgr D_01B06528;
 extern void *D_01B0656C;
 extern void D_01B00880(P8Task *);
 extern void D_01B04650(P8PObj *);
 
-extern s32 func_01B03210(void *);
+extern int func_01B03210(P8Motion *);
 extern void func_01B01770(s32, void *, s32);
 extern void func_01B03A10(void *, void *);
 extern s32 func_01B03870(void *);
@@ -22,7 +23,7 @@ extern s32 func_01B01520(s32);
 void ovl_09328_0e18(P8Task *s2)
 {
     P9Vec v;
-    s32 s1 = func_01B03210(D_01B064B8);
+    s32 s1 = func_01B03210(&D_01B064B8);
     s32 s0;
     s32 r;
 

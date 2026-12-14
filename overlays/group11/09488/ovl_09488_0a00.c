@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "p8_hit_effect.h"
 
@@ -6,10 +7,10 @@ extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern P8SeqCmd g_ovl_dat_0590[];
 extern int g_ovl_dat_05a8[];
-extern int g_ovl_dat_05b8[];
+extern P8MotCmd g_ovl_dat_05b8[];
 extern P8Targets g_ovl_dat_0608;
 extern void g_ovl_dat_4050(P8PObj *);
-extern u8 g_ovl_4808[];
+extern P8Motion g_ovl_4808;
 extern P8Fade g_ovl_4830[];
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_48f0[];
@@ -23,7 +24,7 @@ extern float fn_ovl_1048(int);
 extern void fn_ovl_1170(int, void *, int);
 extern int fn_ovl_15e8(int);
 extern int fn_ovl_2560(s8 *);
-extern void fn_ovl_2b58(int, void *, void *);
+extern void fn_ovl_2b58(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_2fa0(int);
 extern void fn_ovl_3218(P8SoundSequence *, void *, P8SeqCmd *);
 extern P8Task *fn_ovl_3730(P8TaskFn);
@@ -79,8 +80,8 @@ int ovl_09488_0a00(void)
         ctx->attachment = &hit->sound;
     }
 
-    g_ovl_dat_05b8[1] = delay - 35;
-    fn_ovl_2b58(-1, g_ovl_4808, (delay - 35 > 0) ? &g_ovl_dat_05b8[0] : &g_ovl_dat_05b8[2]);
+    g_ovl_dat_05b8[0].arg = delay - 35;
+    fn_ovl_2b58(-1, &g_ovl_4808, (delay - 35 > 0) ? &g_ovl_dat_05b8[0] : &g_ovl_dat_05b8[1]);
 
     fade = g_ovl_4830;
     fn_ovl_45c0(fade, 1.0f, 0.33f, 8, 0);

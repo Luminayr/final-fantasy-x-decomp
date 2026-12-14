@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
@@ -6,8 +7,8 @@
 #define MMI_COPY_SQ_A3_V1(dst) __asm__ volatile("sq $7, 0(%0)" : "=r"(dst) : "0"(dst) : "memory")
 
 extern u8 D_01B09290[];
-extern u8 D_01B09338[];
-extern u8 D_01B00898[];
+extern P8Motion D_01B09338;
+extern const P8MotCmd D_01B00898[];
 extern u8 *D_01B09358;
 
 int func_01B02A70(int a0);
@@ -15,7 +16,7 @@ int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
 void func_01B05548(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B04418(int a0, void *a1, void *a2);
 void func_01B03E98(int a0, void *a1);
-void func_01B04610(int a0, void *a1, void *a2);
+extern void func_01B04610(int, P8Motion *, const P8MotCmd *);
 
 void func_01B015A0(void)
 {
@@ -73,7 +74,7 @@ void func_01B016D0(P9Vm *a0)
     *(float *)(s0 + 0xF60) = *(float *)(s0 + 0xF80) * omt + *(float *)(s0 + 0xF70) * t;
     *(float *)(s0 + 0xF68) = *(float *)(s0 + 0xF88) * omt + *(float *)(s0 + 0xF78) * t;
     if (*(int *)(s0 + 0x54A8) == 8) {
-        func_01B04610(-1, D_01B09338, D_01B00898);
+        func_01B04610(-1, &D_01B09338, D_01B00898);
     }
     if (*(int *)(s0 + 0x54A8) <= 0) {
         a0->state = P9_RUNNING;

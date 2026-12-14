@@ -1,17 +1,18 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 /* 09289 task update & completion check (284 B). */
 
 typedef struct { int w0; int count; } OvlHdr;
 
 extern OvlHdr g_ovl_hdr;
-extern char g_ovl_dat_4dc8[];
+extern P8Motion g_ovl_dat_4dc8;
 extern int g_ovl_timers[];
 extern char g_ovl_mgr[];
 extern void *g_ovl_ptr_4fe4;
 
 extern int fn_ovl_0d58(int);
 extern void fn_ovl_2308(int, int);
-extern int fn_ovl_2a48(void *);
+extern int fn_ovl_2a48(P8Motion *);
 extern int fn_ovl_39a8(void *, void *);
 extern void fn_ovl_0870(P8Task *);
 
@@ -28,7 +29,7 @@ void ovl_09289_0ac8(P8Task *t)
             }
         }
     }
-    r0 = fn_ovl_2a48(g_ovl_dat_4dc8);
+    r0 = fn_ovl_2a48(&g_ovl_dat_4dc8);
     r1 = fn_ovl_39a8(g_ovl_mgr, g_ovl_ptr_4fe4);
     if (r1 == 1 && r0 == 1) {
         t->arg.value = 3;

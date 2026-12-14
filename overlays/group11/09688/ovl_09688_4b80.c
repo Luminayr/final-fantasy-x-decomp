@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "scene.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
@@ -25,8 +26,8 @@ extern u8 D_01B17B30[];
 extern u8 D_01BFC030[];
 extern s32 D_01B00DB0[];
 extern float D_01B00DC8[];
-extern u8 D_01B0DC88[];
-extern u8 D_01B00FB8[];
+extern P8Motion D_01B0DC88;
+extern const P8MotCmd D_01B00FB8[];
 
 void func_01B066A0(void *a0);
 void func_01B07328(u32 a0, void *a1, s32 a2);
@@ -42,7 +43,7 @@ void func_01B0A208(P8PObj *);
 void func_01B095D8(void *a0, s32 a1, s32 a2);
 void func_01B09338(void *a0, s32 a1, void *a2, s32 a3);
 void func_01B06CD8(void *a0, void *a1, s32 a2);
-void func_01B08D10(s32 a0, void *a1, void *a2);
+extern void func_01B08D10(int, P8Motion *, const P8MotCmd *);
 void func_01B06710(void);
 float func_01B0A8A8(float f0, float f1, float f2, float f3);
 void func_01B07828(s32 a0, s32 a1, void *a2);
@@ -213,7 +214,7 @@ void func_01B050A0(P8Task *task)
     if (sub->remaining > 0) {
         sub->remaining--;
         if (sub->remaining == 8) {
-            func_01B08D10(-1, D_01B0DC88, D_01B00FB8);
+            func_01B08D10(-1, &D_01B0DC88, D_01B00FB8);
             group->delay = 39;
         }
         if (sub->remaining == 0) {

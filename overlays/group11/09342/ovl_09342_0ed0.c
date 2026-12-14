@@ -1,30 +1,11 @@
+#include "target_motion.h"
 #include "task_transition.h"
 #include "vu0.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
-typedef struct {
-    u8 pad00[0x08];
-    s32 w08;
-    u8 pad0C[0x08];
-    s32 w14;
-    u8 pad18[0x08];
-    Vec4 v20;
-    Vec4 v30;
-    s32 w40;
-    s32 w44;
-    s32 w48;
-    s32 w4C;
-    s32 w50;
-    u8 pad54[0x0C];
-} Obj5670;
-
 extern s32 D_01B0058C;
 extern void D_01B00970(P8Task *);
-extern u8 D_01B055F8[];
-extern Obj5670 D_01B05670[];
+extern P8Motion D_01B055F8;
+extern TargetMotion D_01B05670[];
 extern u8 D_01B05970[];
 extern u8 *D_01B05AE4;
 
@@ -34,11 +15,11 @@ extern void *func_001B4E58(u32);
 extern void *func_001B4EA8(u32, int);
 extern u8 *func_001E4F58(int, s32 *);
 
-extern void func_01B015A0(int, Vec4 *, int);
-extern void func_01B016D0(int, Vec4 *);
+extern void func_01B015A0(int, MotionVector *, int);
+extern void func_01B016D0(int, MotionVector *);
 extern s32 func_01B02098(int, int);
 extern void func_01B02900(s32, int);
-extern int func_01B03040(void *);
+extern int func_01B03040(P8Motion *);
 extern void func_01B03BE0(P8Task *);
 extern int func_01B03FA0(void *, void *);
 
@@ -47,7 +28,7 @@ void ovl_09342_1128(u8 *a0, int a1, int a2);
 
 void ovl_09342_0ed0(P8Task *a0)
 {
-    int r1 = func_01B03040(D_01B055F8);
+    int r1 = func_01B03040(&D_01B055F8);
     int r2 = func_01B03FA0(D_01B05970, D_01B05AE4);
     int i;
     int n;
@@ -56,7 +37,7 @@ void ovl_09342_0ed0(P8Task *a0)
     if (r2 == 1 && r1 == 1) {
         n = D_01B0058C;
         for (i = 0; i < n; i++) {
-            if (D_01B05670[i].w50 == 0) {
+            if (D_01B05670[i].done == 0) {
                 break;
             }
         }
@@ -69,40 +50,40 @@ void ovl_09342_0ed0(P8Task *a0)
 
 void ovl_09342_0fb0(P8Task *a0)
 {
-    Vec4 v00;
-    Obj5670 *e = a0->arg.work;
+    MotionVector v00;
+    TargetMotion *e = a0->arg.work;
 
-    if (e->w40 > 0) {
-        e->w40--;
+    if (e->delay > 0) {
+        e->delay--;
         return;
     }
-    if (e->w14 == 0 && func_01B03040(e) == 1) {
-        func_01B02900(e->w08, 2);
+    if (e->motion.done == 0 && func_01B03040(&e->motion) == 1) {
+        func_01B02900(e->motion.slot, 2);
     }
-    VU0_LQC2_INPUTS(1, &e->v20, &e->v30, &e->v30);
-    VU0_LQC2(2, 0, &e->v30);
+    VU0_LQC2_INPUTS(1, &e->velocity, &e->acceleration, &e->acceleration);
+    VU0_LQC2(2, 0, &e->acceleration);
     VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, &e->v20);
+    VU0_SQC2(1, 0, &e->velocity);
 
-    func_01B015A0(e->w48, &v00, 0);
+    func_01B015A0(e->target, &v00, 0);
     VU0_LQC2(1, 0, &v00);
-    VU0_LQC2(2, 0, &e->v20);
+    VU0_LQC2(2, 0, &e->velocity);
     VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
     VU0_SQC2(1, 0, &v00);
-    func_01B016D0(e->w48, &v00);
+    func_01B016D0(e->target, &v00);
 
-    if (e->w44 > 0) {
-        if (--e->w44 > 0) {
+    if (e->remaining > 0) {
+        if (--e->remaining > 0) {
             return;
         }
     }
-    e->v20.x *= 0.9f;
-    e->v20.y = 0.0f;
-    e->v20.z *= 0.9f;
-    e->v30.y = 0.0f;
-    if (e->w14 == 1) {
-        e->w50 = 1;
-        func_01B02098(e->w48, e->w4C);
+    e->velocity.x *= 0.9f;
+    e->velocity.y = 0.0f;
+    e->velocity.z *= 0.9f;
+    e->acceleration.y = 0.0f;
+    if (e->motion.done == 1) {
+        e->done = 1;
+        func_01B02098(e->target, e->savedState);
         func_01B03BE0(a0);
     }
 }

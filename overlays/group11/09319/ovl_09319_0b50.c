@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "ffx/oef2.h"
 #include "p8_effects.h"
 #include "vu0.h"
@@ -33,10 +34,10 @@ typedef struct {
 
 extern u8 D_01B00040[];
 extern u8 D_01B006A8[];
-extern u8 D_01B00700[];
+extern const P8MotCmd D_01B00700[];
 extern void D_01B00DF0(P8Task *);
 extern void D_01B00E80(P8Task *);
-extern u8 D_01B056C8[];
+extern P8Motion D_01B056C8;
 extern u8 *D_01B056E8;
 extern Work09319 *D_01B056EC;
 extern u8 *D_01B056F0;
@@ -55,7 +56,7 @@ extern void func_01B01200(void);
 extern void func_01B01318(void);
 extern float func_01B01788(int);
 extern void func_01B018B0(int, Vec4 *, int);
-extern void func_01B03298(int, void *, void *);
+extern void func_01B03298(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B03E70(P8TaskFn);
 extern void func_01B04038(P8Task *);
 extern void func_01B040F8(P8PppMgr *, void *, void *, int);
@@ -129,7 +130,7 @@ int ovl_09319_0b50(void)
         func_01B05558(sub, &D_01B0B310, D_01B006A8, 1);
         sub->target = -1;
     }
-    func_01B03298(-1, D_01B056C8, D_01B00700);
+    func_01B03298(-1, &D_01B056C8, D_01B00700);
     func_01B04038(func_01B03E70(D_01B00E80));
     t = func_01B03E70(D_01B00DF0);
     t->group = 2;

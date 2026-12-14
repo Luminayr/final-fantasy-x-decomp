@@ -1,10 +1,11 @@
+#include "p8_motion.h"
 #include "haze_scene.h"
 #include "p8_particle_setup.h"
 
 extern u8 D_01B9A340[];
 extern u8 D_01B00040[];
-extern u8 D_01B004E0[];
-extern u8 D_01B062F8[];
+extern const P8MotCmd D_01B004E0[];
+extern P8Motion D_01B062F8;
 extern u8 *D_01B0631C;
 extern P8PObj D_01B06360;
 extern u8 *D_01B066F0;
@@ -21,7 +22,7 @@ extern float func_01B01BE8(int);
 extern void func_01B05360(float *, float *, float *);
 extern void func_01B03B40(int);
 extern void func_01B03CD8(void *, int, int, int);
-extern void func_01B036F8(int, void *, void *);
+extern void func_01B036F8(int, P8Motion *, const P8MotCmd *);
 
 int func_01B00960(void)
 {
@@ -64,7 +65,7 @@ int func_01B00960(void)
     fade->end[2] = 0.7f;
     func_01B03B40(1);
     func_01B03CD8(&D_01B0BCC0, 0, 0x40, 0x100);
-    func_01B036F8(-1, D_01B062F8, D_01B004E0);
+    func_01B036F8(-1, &D_01B062F8, D_01B004E0);
 
     proc = func_01B042D0(func_01B00B78);
     proc->group = 1;

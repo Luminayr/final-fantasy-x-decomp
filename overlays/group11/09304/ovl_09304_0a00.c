@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "particle_projectile.h"
 /* Battle-effect overlay 09304: 0x01B00A00..0x01B00DC4 */
 #include "common.h"
@@ -5,10 +6,10 @@
 extern u8 g_data_0040[];
 extern u8 g_data_0540[];
 extern s32 g_tbl_0558[];
-extern u8 g_data_0588[];
+extern const P8MotCmd g_data_0588[];
 extern void g_data_0dc8(P8Task *);
 extern void g_data_0df8(P8Task *);
-extern u8 g_data_59d8[];
+extern P8Motion g_data_59d8;
 extern ParticleProjectile g_proj_5a00[];
 extern u8 *g_ptr_7250;
 extern P8PppMgr g_mgr_7258;
@@ -30,7 +31,7 @@ extern void func_002DD318(float *, float *, float);
 extern void func_01B00E78(ParticleProjectile *);
 extern float func_01B01228(int);
 extern void func_01B01350(int, float *, int);
-extern void func_01B02D38(int, void *, void *);
+extern void func_01B02D38(int, P8Motion *, const P8MotCmd *);
 extern void func_01B033F8(void *, void *, void *);
 extern P8Task *func_01B03910(P8TaskFn);
 extern void func_01B03AD8(void *);
@@ -132,7 +133,7 @@ int func_01B00A00(void)
         func_01B056A8(proj, 1, 8.0f);
     }
 
-    func_01B02D38(-1, g_data_59d8, g_data_0588);
+    func_01B02D38(-1, &g_data_59d8, g_data_0588);
 
     p = func_01B03910(g_data_0dc8);
     p->group = 1;

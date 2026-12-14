@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
 
@@ -25,13 +26,13 @@ typedef struct {
 extern void *D_01B00CA4;
 extern P9Vm D_01B08990;
 extern P9Vm D_01B089F0;
-extern u8 D_01B08A50[];
-extern u8 D_01B08A70[];
+extern P8Motion D_01B08A50;
+extern P8Motion D_01B08A70;
 extern OvlWork *D_01B08A90;
 extern void *D_01B08A94;
 
 extern void func_01B01478(void);
-extern void func_01B038A0(void *);
+extern int func_01B038A0(P8Motion *);
 extern void func_01B04440(void *);
 extern void func_01B05AA8(void);
 extern void func_01B062D0(void);
@@ -112,8 +113,8 @@ void ovl_09644_1170(void *s2)
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
             __asm__("" : : : "memory");
         }
-        func_01B038A0(D_01B08A50);
-        func_01B038A0(D_01B08A70);
+        func_01B038A0(&D_01B08A50);
+        func_01B038A0(&D_01B08A70);
         func_01B062D0();
     } else {
         s1->wEDC = 1;

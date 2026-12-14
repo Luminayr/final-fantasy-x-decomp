@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 /* 09290 effect init (616 B). */
 
@@ -16,9 +17,9 @@ extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_05c0[];
 extern u8 g_ovl_dat_05d8[];
-extern u8 g_ovl_dat_0600[];
+extern const P8MotCmd g_ovl_dat_0600[];
 extern u8 g_ovl_dat_42e8[];
-extern u8 g_ovl_50e8[];
+extern P8Motion g_ovl_50e8;
 extern OvlArc g_ovl_5110;
 extern int g_ovl_5f9c;
 extern P8PppMgr g_ovl_mgr;
@@ -30,7 +31,7 @@ extern void fn_ovl_0cb8(P8Task *);
 extern void fn_ovl_0d48(P8Task *);
 extern float fn_ovl_1300(int);
 extern void fn_ovl_1428(int, void *, int);
-extern void fn_ovl_2e10(int, void *, void *);
+extern void fn_ovl_2e10(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_34d0(void *, void *, void *);
 extern P8Task *fn_ovl_39e8(P8TaskFn);
 extern void fn_ovl_3bb0(P8Task *);
@@ -104,7 +105,7 @@ int ovl_09290_0a50(void)
     fn_ovl_34d0(p, res, g_ovl_dat_05d8);
     ctx->attachment = p;
 
-    fn_ovl_2e10(-1, g_ovl_50e8, g_ovl_dat_0600);
+    fn_ovl_2e10(-1, &g_ovl_50e8, g_ovl_dat_0600);
     fn_ovl_3bb0(fn_ovl_39e8(fn_ovl_0d48));
     fn_ovl_3bb0(fn_ovl_39e8(fn_ovl_0cb8));
     g_ovl_5f9c = 0;

@@ -1,12 +1,13 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 /* 09097 wait/finish task (224 B, 09097 @ 0x01B007D8). */
 
-extern u8 g_53f8[];
+extern P8Motion g_53f8;
 extern int g_54c0;
 extern int g_54bc;
 extern u16 g_5448;
 
-extern int fn_29d0(void *);
+extern int fn_29d0(P8Motion *);
 extern int fn_4cf8(void);
 extern int fn_0b50(void);
 extern int func_001E1EF0(void);
@@ -18,7 +19,7 @@ void ovl_09097_07d8(P8Task *t)
     int done1;
     int done2;
 
-    if (fn_29d0(g_53f8) != 1) {
+    if (fn_29d0(&g_53f8) != 1) {
         return;
     }
     done1 = 0;

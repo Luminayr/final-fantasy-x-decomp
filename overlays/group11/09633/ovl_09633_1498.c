@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
 #include "color_track.h"
@@ -80,13 +81,13 @@ extern s32 D_01B0A128;
 extern u8 *D_01B0A12C;
 extern P9Vm D_01B0A130;
 extern P9Vm D_01B0A190;
-extern u8 D_01B0A1F0[];
+extern P8Motion D_01B0A1F0;
 extern s32 D_01B0A204;
-extern u8 D_01B0A210[];
+extern P8Motion D_01B0A210;
 extern s32 D_01B0A224;
-extern u8 D_01B0A230[];
+extern P8Motion D_01B0A230;
 extern s32 D_01B0A244;
-extern u8 D_01B0A250[];
+extern P8Motion D_01B0A250;
 extern s32 D_01B0A264;
 extern Work9633 *D_01B0A270;
 extern u8 *D_01B0A274;
@@ -104,7 +105,7 @@ extern void func_01B05A70(P8Task *);
 extern void func_01B096A8(void *, s32);
 extern void func_01B06F90(void);
 extern s32 func_01B091B8(P9Vm *);
-extern void func_01B04D88(void *);
+extern int func_01B04D88(P8Motion *);
 extern void func_01B077B8(void);
 extern void func_01B05928(void *);
 extern s32 func_01B05CE8(void *, void *);
@@ -201,10 +202,10 @@ void ovl_09633_1638(P8Task *a0)
         copy_vec(w->v18B0, w->v19B0);
         copy_vec(w->v18F0, w->v19D0);
         copy_vec(w->v1930, w->v19F0);
-        func_01B04D88(D_01B0A1F0);
-        func_01B04D88(D_01B0A210);
-        func_01B04D88(D_01B0A230);
-        func_01B04D88(D_01B0A250);
+        func_01B04D88(&D_01B0A1F0);
+        func_01B04D88(&D_01B0A210);
+        func_01B04D88(&D_01B0A230);
+        func_01B04D88(&D_01B0A250);
         func_01B077B8();
     } else {
         w->w228C = 1;

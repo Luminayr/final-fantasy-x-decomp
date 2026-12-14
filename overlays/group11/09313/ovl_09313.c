@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09313 (0x01B007A8..0x01B01750)
  * .text: 10 functions (4,000 bytes)
  */
@@ -38,8 +39,8 @@ extern u8 D_01B00040[];
 extern u8 D_01B06240[];
 extern u8 D_01B062C0[];
 extern u8 D_01B00338[];
-extern u8 D_01B05C88[];
-extern u8 D_01B00350[];
+extern P8Motion D_01B05C88;
+extern const P8MotCmd D_01B00350[];
 extern OverlayDraw D_01B061D0;
 extern P8PObj D_01B05CB0[3];
 extern P8PObj D_01B06040;
@@ -55,11 +56,11 @@ void func_01B05800(void *a0, float f0, float f1, int a1, int a2);
 void func_01B03940(int a0);
 void func_01B05A38(void *a0, int a1);
 void func_01B05B10(void *a0, void *a1, void *a2, int a3);
-void func_01B034F8(int a0, void *a1, void *a2);
+extern void func_01B034F8(int, P8Motion *, const P8MotCmd *);
 P8Task *func_01B040D0(P8TaskFn fn);
 void func_01B04298(P8Task *t);
 void *func_001038F8(void);
-int func_01B035B0(void *a0);
+extern int func_01B035B0(P8Motion *);
 float func_01B019E8(int a0);
 P8PObj *func_01B04430(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 void func_01B01B10(int a0, void *a1, int a2);
@@ -115,7 +116,7 @@ int func_01B007A8(void)
     func_01B05A38(base + 0x160000, 0x40);
     func_01B05B10(D_01B062C0, D_01B0B6E0, D_01B00338, 1);
     *(int *)(D_01B062C0 + 0x54) = -1;
-    func_01B034F8(-1, D_01B05C88, D_01B00350);
+    func_01B034F8(-1, &D_01B05C88, D_01B00350);
     t = func_01B040D0(func_01B00A28);
     t->group = 1;
     func_01B04298(t);
@@ -169,7 +170,7 @@ void func_01B00A40(P8Task *a0)
     P8PObj *s1;
     P8Task *t;
 
-    func_01B035B0(D_01B05C88);
+    func_01B035B0(&D_01B05C88);
     if (--a0->arg.value > 0) {
         return;
     }
@@ -226,7 +227,7 @@ void func_01B00A40(P8Task *a0)
 
 void func_01B00CF8(P8Task *a0)
 {
-    int r0 = func_01B035B0(D_01B05C88);
+    int r0 = func_01B035B0(&D_01B05C88);
     int r1 = func_01B04510(&D_01B06338, D_01B0637C);
     int i;
 

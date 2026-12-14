@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -16,8 +17,8 @@ extern float g_4a0[5][4];
 extern int g_57dc;
 extern float g_57d0;
 extern int g_57e0;
-extern u8 g_55e8[];
-extern u8 g_508[];
+extern P8Motion g_55e8;
+extern const P8MotCmd g_508[];
 extern Sub5770 g_5770;
 extern u8 g_res_data[];
 extern u8 g_4f0[];
@@ -28,7 +29,7 @@ extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 extern float ovl_1358(int);
 extern void func_002DCE08(void *, void *, void *);
-extern void ovl_2e68(int, void *, void *);
+extern void ovl_2e68(int, P8Motion *, const P8MotCmd *);
 extern void ovl_5450(void *, void *, void *, int);
 extern OvlTask9111 *ovl_3a40(void (*)(void *));
 extern void ovl_3c08(OvlTask9111 *);
@@ -52,6 +53,7 @@ void ovl_09111_0da0(void)
     float v70[4];
     float v80[4];
     float *dst;
+    /* DEBT(REG): Keep the shared v70 destination in s5 across both transforms. */
     register float *p70 __asm__("$21");
     int i;
     OvlTask9111 *t;
@@ -85,7 +87,7 @@ void ovl_09111_0da0(void)
 
     g_57dc = 60;
     g_57d0 = 0.0f;
-    ovl_2e68(0, g_55e8, g_508);
+    ovl_2e68(0, &g_55e8, g_508);
     ovl_5450(&g_5770, g_res_data, g_4f0, 1);
     g_5770.f54 = 0;
 

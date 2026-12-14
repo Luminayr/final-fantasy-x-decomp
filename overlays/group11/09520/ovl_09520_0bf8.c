@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
@@ -23,11 +24,11 @@ typedef struct {
 } Cfg808;
 
 extern u8 D_01B00040[];
-extern u8 D_01B007C0[];
+extern const P8MotCmd D_01B007C0[];
 extern Cfg808 D_01B00808;
 extern void D_01B00BD8(P8Task *);
 extern s32 D_01B04AA0;
-extern u8 D_01B04AA8[];
+extern P8Motion D_01B04AA8;
 extern P8Fade D_01B04AD0[];
 extern u8 *D_01B04B50;
 extern s32 D_01B04B54;
@@ -48,8 +49,8 @@ extern void *func_01B01258(int);
 extern float func_01B012E8(int);
 extern void func_01B01410(int, Vec4 *, int);
 extern void func_01B01F88(int);
-extern void func_01B02DF8(int, void *, void *);
-extern int func_01B02EB0(void *);
+extern void func_01B02DF8(int, P8Motion *, const P8MotCmd *);
+extern int func_01B02EB0(P8Motion *);
 extern void func_01B03240(int);
 extern void func_01B033D8(void *, int, int, int);
 extern P8Task *func_01B039D0(P8TaskFn);
@@ -123,7 +124,7 @@ int ovl_09520_0bf8(void)
     func_01B03240(1);
     func_01B01F88(-1);
     func_01B033D8(res, 0, 64, 256);
-    func_01B02DF8(-1, D_01B04AA8, D_01B007C0);
+    func_01B02DF8(-1, &D_01B04AA8, D_01B007C0);
     func_01B03B98(func_01B039D0(func_01B00F68));
     func_01B03B98(func_01B039D0(ovl_09520_0ed8));
     return 0;
@@ -131,7 +132,7 @@ int ovl_09520_0bf8(void)
 
 void ovl_09520_0ed8(P8Task *a0)
 {
-    int r = func_01B02EB0(D_01B04AA8);
+    int r = func_01B02EB0(&D_01B04AA8);
     if (func_01B03E10(&D_01B04B58, D_01B05064) == 1 && r == 1) {
         func_001178E0(func_01B01258(-1));
         a0->arg.value = 3;

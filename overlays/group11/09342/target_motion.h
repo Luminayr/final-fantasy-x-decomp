@@ -1,0 +1,17 @@
+#ifndef OVL_09342_TARGET_MOTION_H
+#define OVL_09342_TARGET_MOTION_H
+
+#include "p8_motion.h"
+
+typedef struct {
+    float x, y, z, w;
+} MotionVector;
+
+typedef struct {
+    P8Motion motion;
+    MotionVector velocity, acceleration;
+    int delay, remaining, target, savedState, done;
+    u8 pad54[0x0C];
+} TargetMotion;
+
+#endif

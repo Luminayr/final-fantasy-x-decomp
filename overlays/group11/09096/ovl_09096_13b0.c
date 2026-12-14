@@ -1,10 +1,11 @@
+#include "p8_motion.h"
 #include "p8_effects.h"
 
 extern int D_01B001E8;
 extern int D_01B00040[];
 extern int D_01B00060[];
-extern u8 D_01B00088[];
-extern u8 D_01B054A8[];
+extern const P8MotCmd D_01B00088[];
+extern P8Motion D_01B054A8;
 extern u8 D_01B054D0[];
 extern P8SoundFollower D_01B054E0;
 extern void *D_01B05540;
@@ -20,7 +21,7 @@ extern void func_01B01D58(int, void *, int);
 extern void func_01B016D0(void);
 extern void func_01B02DF0(int, int);
 extern void func_01B05338(P8SoundFollower *, void *, int *, int);
-extern void func_01B03740(int, void *, void *);
+extern void func_01B03740(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B04318(P8TaskFn);
 extern void func_01B044E0(P8Task *);
 extern void func_01B01668(P8Task *);
@@ -51,7 +52,7 @@ int ovl_09096_13b0(void)
         D_01B05548 = val + 0xF;
     }
     D_01B0554C = 0;
-    func_01B03740(-1, D_01B054A8, D_01B00088);
+    func_01B03740(-1, &D_01B054A8, D_01B00088);
     t = func_01B04318(func_01B01668);
     t->group = 1;
     func_01B044E0(t);

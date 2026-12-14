@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
 
@@ -34,9 +35,9 @@ extern int D_01B0A220;
 extern u8 D_01B0A228[];
 extern void *D_01B0A26C;
 extern P9Vm D_01B0A270;
-extern u8 D_01B0A2D0[];
+extern P8Motion D_01B0A2D0;
 extern int D_01B0A2E4;
-extern u8 D_01B0A2F0[];
+extern P8Motion D_01B0A2F0;
 extern int D_01B0A304;
 extern Ovl09494Work *D_01B0A310;
 extern void *D_01B0A318;
@@ -52,7 +53,7 @@ extern float func_01B036C0(int);
 extern void func_01B037E8(int, void *, int);
 extern void func_01B04A58(int, void *);
 extern void func_01B04D80(int);
-extern int func_01B05288(void *);
+extern int func_01B05288(P8Motion *);
 extern void func_01B05E28(void *);
 extern int func_01B061E8(void *, void *);
 extern void func_01B07490(void);
@@ -69,8 +70,8 @@ void func_01B01C18(void *a0)
     D_01B00CF4 = D_01B0A318;
     r = func_01B096B8(&D_01B0A270);
     if (func_0011ABB8() == 0) {
-        int r1 = func_01B05288(D_01B0A2D0);
-        func_01B05288(D_01B0A2F0);
+        int r1 = func_01B05288(&D_01B0A2D0);
+        func_01B05288(&D_01B0A2F0);
         if (r == 0 || r1 == 0) {
             copy_vec(&w->v1B80, &w->v1BA0);
             copy_vec(&w->v1BE0, &w->v1C00);

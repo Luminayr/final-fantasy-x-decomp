@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 /* 09425 effect initializer (580 B). */
@@ -13,13 +14,13 @@ typedef struct {
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern u8 g_ovl_dat_0658[];
-extern u8 g_ovl_dat_0668[];
+extern const P8MotCmd g_ovl_dat_0658[];
+extern const P8MotCmd g_ovl_dat_0668[];
 extern OvlCfg g_ovl_cfg;
 extern u8 g_ovl_dat_0d88[];
 extern int g_ovl_w4820;
-extern u8 g_ovl_snd0[];
-extern u8 g_ovl_snd1[];
+extern P8Motion g_ovl_snd0;
+extern P8Motion g_ovl_snd1;
 extern P8Fade g_ovl_fade[];
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
@@ -34,7 +35,7 @@ extern float fn_ovl_1068(int);
 extern void fn_ovl_45e0(P8Fade *, int, int, float, float);
 extern void fn_ovl_2fc0(int);
 extern void fn_ovl_3158(void *, int, int, int);
-extern void fn_ovl_2b78(int, void *, void *);
+extern void fn_ovl_2b78(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_3750(P8TaskFn);
 extern void fn_ovl_3918(P8Task *);
 extern void fn_ovl_0ce8(P8Task *);
@@ -75,8 +76,8 @@ int ovl_09425_0aa0(void)
     fade->start[0] = 0.75f;
     fn_ovl_2fc0(1);
     fn_ovl_3158(res, 0, 64, 256);
-    fn_ovl_2b78(-1, g_ovl_snd0, g_ovl_dat_0658);
-    fn_ovl_2b78(0, g_ovl_snd1, g_ovl_dat_0668);
+    fn_ovl_2b78(-1, &g_ovl_snd0, g_ovl_dat_0658);
+    fn_ovl_2b78(0, &g_ovl_snd1, g_ovl_dat_0668);
     fn_ovl_3918(fn_ovl_3750(fn_ovl_0ce8));
     return 0;
 }

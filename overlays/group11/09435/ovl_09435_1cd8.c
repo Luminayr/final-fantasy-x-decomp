@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "common.h"
 
 #define COPY_VEC4(dst, src) do { \
@@ -33,12 +34,12 @@ typedef struct {
     int f97C;
 } Sub1CD8;
 
-extern u8 D_01B09228[];
-extern u8 D_01B00650[];
+extern P8Motion D_01B09228;
+extern const P8MotCmd D_01B00650[];
 
 extern void func_01B02BD8(int, void *, int);
 extern void func_01B01790(Sub1CD8 *);
-extern void func_01B045C0(int, void *, void *);
+extern void func_01B045C0(int, P8Motion *, const P8MotCmd *);
 extern float func_01B06410(void *, void *);
 extern void func_01B06330(void *, void *, void *);
 
@@ -67,7 +68,7 @@ void func_01B01CD8(Sub1CD8 *s)
             __asm__("" : : "r"(d));
             s->f968 = six;
             s->f97C = one;
-            func_01B045C0(-1, D_01B09228, D_01B00650);
+            func_01B045C0(-1, &D_01B09228, D_01B00650);
         }
     }
     func_01B02BD8(-1, tmp, 0);
@@ -81,6 +82,7 @@ void func_01B01CD8(Sub1CD8 *s)
         }
         frames++;
         s->f960 = frames;
+        /* DEBT(ORDER): Store the first frame count before the second. */
         __asm__ volatile("" : : : "memory");
         s->f964 = frames;
         copy_vec4_a3(p770, p760);
@@ -101,12 +103,15 @@ void func_01B01CD8(Sub1CD8 *s)
         float *a0;
         float f0;
         float *a2;
+        /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
         __asm__ volatile("" : "+f"(f2), "+r"(a1));
         f1 = -3.5f;
         a0 = v20;
+        /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
         __asm__ volatile("" : "+f"(f1), "+r"(a0));
         f0 = 1.0f;
         a2 = v10;
+        /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
         __asm__ volatile("" : "+f"(f0), "+r"(a2));
         *(volatile float *)&s->v780[0] = 0.0f;
         *(volatile float *)&s->v780[1] = 0.0f;

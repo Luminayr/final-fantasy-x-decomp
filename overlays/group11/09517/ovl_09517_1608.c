@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p8_types.h"
 
@@ -29,7 +30,7 @@ extern Ctrl9517 D_01B086E8;
 extern u8 *D_01B08728;
 extern u8 *D_01B0872C;
 extern P9Vm D_01B08730;
-extern u8 D_01B08790[];
+extern P8Motion D_01B08790;
 extern int D_01B087A4;
 extern Obj9517 *D_01B087B0;
 extern u8 *D_01B087B4;
@@ -44,10 +45,10 @@ extern P8Task *func_01B049B0(P8TaskFn);
 extern void func_01B04B78(P8Task *);
 extern void func_01B08100(void *);
 extern int func_01B07C10(P9Vm *);
-extern int func_01B03E90(void *);
+extern int func_01B03E90(P8Motion *);
 extern void func_01B04A30(void *);
 extern int func_01B04DF0(void *, void *);
-extern void func_01B04130(void *, int);
+extern void func_01B04130(P8Motion *, int);
 extern void func_01B082A8(void *);
 
 void func_01B01720(P8Task *a0);
@@ -90,7 +91,7 @@ void func_01B01720(P8Task *a0)
 {
     Obj9517 *s1 = D_01B087B0;
     int s0 = func_01B07C10(&D_01B08730);
-    int v1 = func_01B03E90(D_01B08790);
+    int v1 = func_01B03E90(&D_01B08790);
 
     if (s0 == 1 && v1 == 1) {
         s1->w664 = 1;
@@ -128,6 +129,6 @@ void func_01B01868(void)
 {
     Obj9517 *s0 = D_01B087B0;
 
-    func_01B04130(D_01B08790, 0);
+    func_01B04130(&D_01B08790, 0);
     func_01B082A8(s0->sub390);
 }

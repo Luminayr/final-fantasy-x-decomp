@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "flight.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
@@ -14,8 +15,8 @@ extern Flight D_01B05D50;
 extern void D_01B00C48(Flight *);
 extern void D_01B00DA0(Flight *);
 extern s32 D_01B06074;
-extern u8 D_01B05D28[];
-extern u8 D_01B00418[];
+extern P8Motion D_01B05D28;
+extern const P8MotCmd D_01B00418[];
 extern void D_01B00B88(P8Task *);
 extern void D_01B00BB8(P8Task *);
 
@@ -26,7 +27,7 @@ extern void func_01B03308(void *, void *, void *);
 extern void func_01B048B0(void *, void *, void *);
 extern void func_01B049B8(void *, void *, void *);
 extern void func_01B05128(AnimatedTrail *, ShapeAnimation *, P9Vec *);
-extern void func_01B02C48(s32, void *, void *);
+extern void func_01B02C48(int, P8Motion *, const P8MotCmd *);
 extern void func_01B055B8(FlightParticle *, s32);
 
 s32 ovl_09224_08b0(void)
@@ -94,7 +95,7 @@ s32 ovl_09224_08b0(void)
     func_01B05A10(w, 8.0f);
 
     D_01B06074 = 0;
-    func_01B02C48(-1, D_01B05D28, D_01B00418);
+    func_01B02C48(-1, &D_01B05D28, D_01B00418);
     n = func_01B03820(D_01B00B88);
     n->group = 1;
     func_01B039E8(n);

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 #include "shape_particle.h"
 
@@ -20,7 +21,7 @@ typedef struct Ovl09293Node {
 
 extern u_long128 D_01B00690[];
 extern void D_01B00B38(P8Task *);
-extern u8 D_01B074D8[];
+extern P8Motion D_01B074D8;
 extern Ovl09293Node D_01B07E80[];
 extern int D_01B08180;
 extern int D_01B08188;
@@ -46,7 +47,7 @@ void func_01B03858(int a0, int a1);
 void func_01B04010(int a0, void *a1);
 void func_01B04070(void *a0);
 void func_01B04150(int a0, int a1, int a2);
-int func_01B04260(void *a0);
+extern int func_01B04260(P8Motion *);
 void func_01B04E00(void);
 int func_01B051C0(void *a0, int a1);
 float func_01B05BC8(float a0, float a1, float a2, float a3);
@@ -63,7 +64,7 @@ void func_01B01DE0(P8Task *a0)
     int s1;
     int v1;
 
-    s0 = func_01B04260(D_01B074D8);
+    s0 = func_01B04260(&D_01B074D8);
     s1 = func_01B02210();
     v1 = func_01B051C0(D_01B08190, D_01B081D4);
     if (v1 == 1 && s0 == 1 && s1 == 1) {

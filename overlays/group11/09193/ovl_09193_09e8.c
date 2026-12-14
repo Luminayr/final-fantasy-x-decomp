@@ -1,12 +1,13 @@
+#include "p8_motion.h"
 #include "p8_effects.h"
 
 extern unsigned char g_ovl_buf[];
 extern unsigned char g_ovl_dat_0040[];
 extern unsigned char g_ovl_dat_0568[];
 extern unsigned char g_ovl_dat_0590[];
-extern unsigned char g_ovl_dat_05a8[];
+extern const P8MotCmd g_ovl_dat_05a8[];
 extern unsigned char g_ovl_dat_40f0[];
-extern unsigned char g_ovl_dat_5048[];
+extern P8Motion g_ovl_dat_5048;
 extern P8PObj g_ovl_obj_5070;
 extern P8SoundFollower g_ovl_cam;
 extern int g_ovl_t0;
@@ -21,7 +22,7 @@ extern void *func_002B49A0(void *, int, int);
 extern void func_002DD968(P8Vec *, P8Vec *, P8Vec *, float);
 extern void fn_ovl_0d98(P8Task *);
 extern void fn_ovl_1230(int, P8Vec *, int);
-extern void fn_ovl_2c18(int, void *, void *);
+extern void fn_ovl_2c18(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_32d8(void *, void *, void *);
 extern P8Task *fn_ovl_37f0(P8TaskFn);
 extern void fn_ovl_39b8(P8Task *);
@@ -100,7 +101,7 @@ int ovl_09193_09e8(void) {
 
     g_ovl_t0 = 25;
     g_ovl_t1 = 48;
-    fn_ovl_2c18(-1, g_ovl_dat_5048, g_ovl_dat_05a8);
+    fn_ovl_2c18(-1, &g_ovl_dat_5048, g_ovl_dat_05a8);
     fn_ovl_39b8(fn_ovl_37f0(fn_ovl_0d98));
     return 0;
 }

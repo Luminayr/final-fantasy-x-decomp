@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 #include "common.h"
 #include "ffx/chr_shade.h"
@@ -34,7 +35,7 @@ extern u8 D_01B00518[];
 extern u8 D_01B00548[];
 extern u8 D_01B045B8[];
 extern u8 D_01B00530[];
-extern u8 D_01B06290[];
+extern P8Motion D_01B06290;
 
 extern void func_01B01068(void);
 extern void func_01B05A98(void *, float, float, s32, s32);
@@ -43,11 +44,11 @@ extern void func_01B037A0(void *, void *, void *);
 extern void func_01B016F8(s32, void *, s32);
 extern float func_01B04B38(float, float, float, float, float);
 extern struct Chr *func_01B01540(s32);
-extern void func_01B03438(void *, s32);
+extern void func_01B03438(P8Motion *, s32);
 extern void func_00103208(struct Chr *);
 extern void func_01B02D40(s32);
 extern void func_01B011B8(void);
-extern void func_01B03198(void *);
+extern int func_01B03198(P8Motion *);
 
 void ovl_09249_0c80(void)
 {
@@ -128,7 +129,7 @@ void ovl_09249_0c80(void)
         s4->w550--;
         s4->w540 = (s4->w550 << 7) / 25;
         if (s4->w550 <= 0) {
-            func_01B03438(D_01B06290, 0);
+            func_01B03438(&D_01B06290, 0);
             func_00103208(func_01B01540(1));
             func_01B02D40(12308);
             func_01B05A98(s4->sub440, 0.3f, 1.0f, 30, 10);
@@ -146,5 +147,5 @@ void ovl_09249_0c80(void)
     }
     MMI_COPY_LQ_A3(&s4->vec3C0, &s4->vec3E0);
     MMI_COPY_SQ_A3(&s4->vec3C0);
-    func_01B03198(D_01B06290);
+    func_01B03198(&D_01B06290);
 }

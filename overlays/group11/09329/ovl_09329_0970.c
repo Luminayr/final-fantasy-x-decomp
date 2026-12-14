@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 #include "vu0.h"
 
@@ -42,8 +43,8 @@ extern P8PObj D_01B06E50[];
 extern float D_01B004C8[];
 extern u8 D_01B004E0[];
 extern Work2A0 D_01B06540[];
-extern u8 D_01B07330[];
-extern u8 D_01B004F8[];
+extern P8Motion D_01B07330;
+extern const P8MotCmd D_01B004F8[];
 extern void D_01B00D40(P8Task *);
 extern void D_01B00D70(P8Task *);
 extern u8 D_01B071E0[];
@@ -61,7 +62,7 @@ extern void func_01B00F60(void *);
 extern void func_01B00DF0(void *);
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
-extern void func_01B03050(s32, void *, void *);
+extern void func_01B03050(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B03C28(P8TaskFn);
 extern void func_01B03DF0(P8Task *);
 extern void func_01B059C0(void *, s32);
@@ -156,7 +157,7 @@ s32 ovl_09329_0970(void)
         }
     }
 
-    func_01B03050(-1, D_01B07330, D_01B004F8);
+    func_01B03050(-1, &D_01B07330, D_01B004F8);
     n = func_01B03C28(D_01B00D40);
     n->group = 1;
     func_01B03DF0(n);

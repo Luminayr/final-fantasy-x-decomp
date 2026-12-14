@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 /* 09358 effect initializer (612 B). */
 
@@ -6,8 +7,8 @@ extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_40a0[];
 extern u8 g_ovl_dat_0658[];
-extern u8 g_ovl_dat_06d0[];
-extern u8 g_ovl_dat_45f8[];
+extern const P8MotCmd g_ovl_dat_06d0[];
+extern P8Motion g_ovl_dat_45f8;
 extern void *g_ovl_ptr_5110;
 extern void *g_ovl_ptr_5114;
 extern P8PppMgr g_ovl_mgr;
@@ -19,7 +20,7 @@ extern float fn_ovl_10b8(int);
 extern void fn_ovl_3b00(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_11e0(int, void *, int);
 extern void fn_ovl_3288(void *, void *, void *);
-extern void fn_ovl_2bc8(int, void *, void *);
+extern void fn_ovl_2bc8(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_37a0(P8TaskFn);
 extern void fn_ovl_3968(P8Task *);
 extern void fn_ovl_0d78(P8Task *);
@@ -68,7 +69,7 @@ int ovl_09358_0b10(void)
         ctx->rot.v.y = ang;
         ctx->on_tick = fn_ovl_0df8;
     }
-    fn_ovl_2bc8(-1, g_ovl_dat_45f8, g_ovl_dat_06d0);
+    fn_ovl_2bc8(-1, &g_ovl_dat_45f8, g_ovl_dat_06d0);
     fn_ovl_3968(fn_ovl_37a0(fn_ovl_0d78));
     return 0;
 }

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 
@@ -24,8 +25,8 @@ extern u8 D_01B00468[];
 extern s32 D_01B068D0;
 extern P8SoundFollower D_01B063F0;
 extern u8 D_01B00450[];
-extern u8 D_01B04E68[];
-extern u8 D_01B00480[];
+extern P8Motion D_01B04E68;
+extern const P8MotCmd D_01B00480[];
 extern void D_01B00BE0(P8Task *);
 
 extern float func_002B3DB0(float);
@@ -37,7 +38,7 @@ extern void func_01B03970(void *, void *, s32, s32, float, s32, void *);
 extern s32 func_01B00E00(s32);
 extern void func_01B030F8(void *, void *, void *);
 extern void func_01B04CF8(P8SoundFollower *, void *, void *, s32);
-extern void func_01B02A38(s32, void *, void *);
+extern void func_01B02A38(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B03610(P8TaskFn);
 extern void func_01B037D8(P8Task *);
 
@@ -90,7 +91,7 @@ s32 ovl_09291_08d0(void)
     D_01B068D0 = 0;
     func_01B04CF8(&D_01B063F0, D_01B0BEC0, D_01B00450, 1);
     D_01B063F0.target = -1;
-    func_01B02A38(-1, D_01B04E68, D_01B00480);
+    func_01B02A38(-1, &D_01B04E68, D_01B00480);
     func_01B037D8(func_01B03610(D_01B00BE0));
     return 0;
 }

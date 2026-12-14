@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 /* Shared 09286/09695/09698/09699/09701 effect init (612 B). */
 
@@ -19,8 +20,8 @@ extern u8 g_ovl_dat_0040[];
 extern int g_ovl_tab_0478[];
 extern u8 g_ovl_dat_0498[];
 extern u8 g_ovl_dat_04b0[];
-extern u8 g_ovl_dat_04e8[];
-extern u8 g_ovl_5a58[];
+extern const P8MotCmd g_ovl_dat_04e8[];
+extern P8Motion g_ovl_5a58;
 extern OvlState g_ovl_state;
 extern void *g_ovl_5ab0;
 extern P8PppMgr g_ovl_mgr;
@@ -35,7 +36,7 @@ extern int fn_ovl_0e88(void);
 extern float fn_ovl_1168(int);
 extern void fn_ovl_1290(int, float *, int);
 extern void fn_ovl_18d8(u128 *);
-extern void fn_ovl_2c78(int, void *, void *);
+extern void fn_ovl_2c78(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_3338(void *, void *, void *);
 extern P8Task *fn_ovl_3850(P8TaskFn);
 extern void fn_ovl_3a18(P8Task *);
@@ -89,7 +90,7 @@ int ovl_09286_0960(void)
     state->w24 = val;
     state->w28 = idx;
     state->w20 = 0;
-    fn_ovl_2c78(-1, g_ovl_5a58, g_ovl_dat_04e8);
+    fn_ovl_2c78(-1, &g_ovl_5a58, g_ovl_dat_04e8);
 
     t = fn_ovl_3850(fn_ovl_0bc8);
     t->group = 1;

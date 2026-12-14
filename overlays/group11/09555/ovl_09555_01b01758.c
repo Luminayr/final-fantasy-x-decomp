@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
 #include "p8_types.h"
@@ -81,13 +82,13 @@ extern s32 D_01B0AAA0;
 extern void *D_01B0AAA4;
 extern P9Vm D_01B0AAA8;
 extern P9Vm D_01B0AB08;
-extern u8 D_01B0AB68[];
+extern P8Motion D_01B0AB68;
 extern s32 D_01B0AB7C;
-extern u8 D_01B0AB88[];
+extern P8Motion D_01B0AB88;
 extern s32 D_01B0AB9C;
-extern u8 D_01B0ABA8[];
+extern P8Motion D_01B0ABA8;
 extern s32 D_01B0ABBC;
-extern u8 D_01B0ABC8[];
+extern P8Motion D_01B0ABC8;
 extern s32 D_01B0ABDC;
 extern Ovl09555Work *D_01B0ABE8;
 extern void *D_01B0ABEC;
@@ -111,7 +112,7 @@ void func_01B04928(s32, s32);
 void func_01B049C8(s32, s32);
 void func_01B04ED0(s32, void *);
 void func_01B05450(s32, void *, void *);
-void func_01B05700(void *);
+extern int func_01B05700(P8Motion *);
 void func_01B05A90(s32);
 P8Task *func_01B06220(P8TaskFn);
 void func_01B062A0(void *);
@@ -189,10 +190,10 @@ void func_01B018F8(P8Task *a0)
         copy_q(&w->q18F0, &w->q1A10);
         copy_q(&w->q1930, &w->q1A30);
         copy_q2(&w->q1970, &w->q1A50);
-        func_01B05700(D_01B0AB68);
-        func_01B05700(D_01B0AB88);
-        func_01B05700(D_01B0ABA8);
-        func_01B05700(D_01B0ABC8);
+        func_01B05700(&D_01B0AB68);
+        func_01B05700(&D_01B0AB88);
+        func_01B05700(&D_01B0ABA8);
+        func_01B05700(&D_01B0ABC8);
         func_01B08130();
     } else {
         w->w230C = 1;

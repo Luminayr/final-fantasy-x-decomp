@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "p8_hit_effect.h"
 /* 09538 effect initializer (472 B). */
@@ -7,9 +8,9 @@ extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern void g_ovl_dat_3cb8(P8PObj *);
 extern P8SeqCmd g_ovl_dat_0360[];
-extern int g_ovl_dat_0378[];
+extern P8MotCmd g_ovl_dat_0378[];
 extern P8Targets g_ovl_info;
-extern u8 g_ovl_dat_41f8[];
+extern P8Motion g_ovl_dat_41f8;
 extern void *g_ovl_ptr_5560;
 extern void *g_ovl_ptr_5564;
 extern P8PppMgr g_ovl_mgr;
@@ -23,7 +24,7 @@ extern P8PObj *fn_ovl_36f8(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float)
 extern void fn_ovl_0dd8(int, void *, int);
 extern int fn_ovl_0b88(int);
 extern void fn_ovl_2e80(P8SoundSequence *, void *, P8SeqCmd *);
-extern void fn_ovl_27c0(int, void *, void *);
+extern void fn_ovl_27c0(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_3398(P8TaskFn);
 extern void fn_ovl_3560(P8Task *);
 extern void fn_ovl_0998(P8Task *);
@@ -59,8 +60,8 @@ int ovl_09538_07c0(void)
         ctx++;
     }
     d = delay - 15;
-    g_ovl_dat_0378[1] = d;
-    fn_ovl_27c0(-1, g_ovl_dat_41f8, d > 0 ? &g_ovl_dat_0378[0] : &g_ovl_dat_0378[2]);
+    g_ovl_dat_0378[0].arg = d;
+    fn_ovl_27c0(-1, &g_ovl_dat_41f8, d > 0 ? &g_ovl_dat_0378[0] : &g_ovl_dat_0378[1]);
     fn_ovl_3560(fn_ovl_3398(fn_ovl_0998));
     return 0;
 }

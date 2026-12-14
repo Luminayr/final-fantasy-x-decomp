@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 
 typedef struct {
@@ -19,14 +20,14 @@ extern void *g_ptr_6008;
 extern OvlSlot40 *g_ptr_600c;
 extern u8 g_res_c2b0[];
 extern u8 g_data_0040[];
-extern u8 g_ovl_5fe8[];
-extern u8 g_data_03b8[];
+extern P8Motion g_ovl_5fe8;
+extern const P8MotCmd g_data_03b8[];
 extern int g_tbl_2e8[];
 
 extern int func_002B49A0(void *, int, int);
 extern void func_01B04190(void *, void *, void *, int);
-extern void func_01B03330(int, void *, void *);
-extern void func_01B033E8(void *);
+extern void func_01B03330(int, P8Motion *, const P8MotCmd *);
+extern int func_01B033E8(P8Motion *);
 extern P8Task *func_01B03F08(P8TaskFn);
 extern void func_01B040D0(P8Task *);
 extern int func_01B01568(void);
@@ -54,8 +55,8 @@ int ovl_09063_0830(void)
     for (i = 0; i < 24; i++, s++) {
         s->w2C = 0;
     }
-    func_01B03330(-1, g_ovl_5fe8, g_data_03b8);
-    func_01B033E8(g_ovl_5fe8);
+    func_01B03330(-1, &g_ovl_5fe8, g_data_03b8);
+    func_01B033E8(&g_ovl_5fe8);
     func_01B040D0(func_01B03F08(fn_1268));
     idx = func_01B01568();
     t = func_01B03F08(fn_0978);

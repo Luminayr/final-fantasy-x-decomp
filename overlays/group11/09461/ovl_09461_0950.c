@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "impact_particle.h"
 #include "p8_particle_setup.h"
 
@@ -10,11 +11,11 @@ extern u8 D_01B0D3E0[];
 extern u8 D_01B00040[];
 extern u8 D_01B004A0[];
 extern u8 D_01B004B8[];
-extern u8 D_01B004D0[];
+extern const P8MotCmd D_01B004D0[];
 extern int D_01B0052C;
 extern u8 D_01B01940[];
 extern u8 D_01B04C18[];
-extern u8 D_01B06328[];
+extern P8Motion D_01B06328;
 extern P8PObj D_01B06350[];
 extern OvlFade6CD0 D_01B06CD0[];
 extern void *D_01B06D50;
@@ -39,7 +40,7 @@ extern float func_01B05530(float *, float *);
 extern void func_01B05388(float *, float *, float *);
 extern void func_01B060D8(void *, float, float, int, int);
 extern void func_01B03B68(int);
-extern void func_01B03720(int, void *, void *);
+extern void func_01B03720(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B042F8(P8TaskFn);
 extern void func_01B044C0(P8Task *);
 extern P8Task *func_01B013A8(ScaledImpactParticle *, int);
@@ -114,7 +115,7 @@ int func_01B00950(void)
     func_01B03B68(1);
     D_01B06D58 = 0x1D;
     D_01B06D5C = 0x59;
-    func_01B03720(-1, D_01B06328, D_01B004D0);
+    func_01B03720(-1, &D_01B06328, D_01B004D0);
 
     task = func_01B042F8(func_01B00D48);
     task->group = 1;

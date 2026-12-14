@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 /* Battle-effect overlay 09608: 0x01B008D8..0x01B00C60 */
 
@@ -11,19 +12,14 @@ typedef struct {
     u32 arr44[8];
 } Obj04E0;
 
-typedef struct {
-    u8 pad00[0x14];
-    u32 unk14;
-    u8 pad18[0x08];
-} Arr4568;
 
 extern s32 g_tbl_0040[];
 extern u8 g_data_0050[];
 extern u32 g_tbl_0488[];
-extern u8 g_data_0498[];
+extern const P8MotCmd g_data_0498[];
 extern Obj04E0 g_obj_04e0;
 extern void g_data_0c60(P8Task *);
-extern Arr4568 g_arr_4568[];
+extern P8Motion g_arr_4568[];
 extern u32 g_arr_45c8[];
 extern P8PppMgr g_mgr_45d8;
 extern P8PObj g_slot_4620[];
@@ -42,7 +38,7 @@ extern float func_01B01028(s32);
 extern void func_01B01150(s32, float *, int);
 extern s32 func_01B01B50(s32);
 extern void func_01B02330(s32, int, float);
-extern void func_01B02B38(s32, void *, void *);
+extern void func_01B02B38(int, P8Motion *, const P8MotCmd *);
 extern void func_01B03118(void *, int, int, int);
 extern P8Task *func_01B03710(P8TaskFn);
 extern void func_01B038D8(P8Task *);
@@ -130,7 +126,7 @@ int func_01B008D8(void)
             }
         } else {
             func_01B02330(who, 0x1E, 0.0f);
-            g_arr_4568[i].unk14 = 1;
+            g_arr_4568[i].done = 1;
             g_arr_45c8[i] = 0;
         }
     }

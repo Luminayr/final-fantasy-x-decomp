@@ -1,3 +1,4 @@
+#include "sequence.h"
 #include "vu0.h"
 
 typedef struct {
@@ -29,20 +30,15 @@ typedef struct Burst {
     u8 pad39E[2];
 } Burst;
 
-typedef struct {
-    u8 pad00[0x20];
-    int index, delay, done;
-    short phase;
-} Sequence;
-
 extern Sequence D_01B06108;
 extern int D_01B005DC;
-extern u8 D_01B00580[], D_01B00588[], D_01B09348[];
+extern const P8MotCmd D_01B00580[], D_01B00588[];
+extern u8 D_01B09348[];
 extern Effect D_01B06140[], D_01B06AC0[];
 extern Burst D_01B07440[];
 extern u8 D_01B09140[][64], D_01B0EBC0[], D_01B00568[];
 extern void func_01B02938(int, int, int);
-extern void func_01B03010(int, Sequence *, void *);
+extern void func_01B03010(int, P8Motion *, const P8MotCmd *);
 extern void func_01B03F48(void *, void *, int, int, int, void (*)(Effect *), float);
 extern void func_01B01628(int, float *, int);
 extern float func_01B01500(int);
@@ -61,7 +57,7 @@ void ovl_09215_sequence(void)
 {
     Sequence *state = &D_01B06108;
     int index, frames;
-    /* DEBT(REG): Keep bits in $7 for the assignment to : ". */
+    /* DEBT(REG): Transfer the VU distance through a3 before mtc1. */
     register int bits __asm__("$7");
     float delta[4] __attribute__((aligned(16)));
     float distance;
@@ -88,9 +84,9 @@ void ovl_09215_sequence(void)
         break;
     case 1:
         if (state->index < D_01B005DC)
-            func_01B03010(-1, state, D_01B00580);
+            func_01B03010(-1, &state->motion, D_01B00580);
         else
-            func_01B03010(-1, state, D_01B00588);
+            func_01B03010(-1, &state->motion, D_01B00588);
         state->delay = 14;
         state->phase = 2;
         break;

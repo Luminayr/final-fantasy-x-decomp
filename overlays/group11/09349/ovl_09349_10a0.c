@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_types.h"
 /* 09349 main update + tail-call helper (232 B + 20 B). */
 
@@ -7,7 +8,7 @@ typedef struct {
 } OvlObj;
 
 extern u8 g_ovl_res[];
-extern u8 g_ovl_6588[];
+extern P8Motion g_ovl_6588;
 extern unsigned short g_ovl_694c;
 extern int g_ovl_69d4;
 extern int g_ovl_69d8;
@@ -16,7 +17,7 @@ extern void *g_ovl_ptr_7014;
 
 extern void fn_ovl_0b30(P8Task *);
 extern void fn_ovl_1b90(int, int, int, void *);
-extern int fn_ovl_3190(void *);
+extern int fn_ovl_3190(P8Motion *);
 extern void fn_ovl_39a0(void *, int, int);
 extern int fn_ovl_40f0(void *, void *);
 
@@ -36,7 +37,7 @@ void ovl_09349_10a0(P8Task *task)
             fn_ovl_39a0(g_ovl_res, 0, 1);
         }
     }
-    r = fn_ovl_3190(g_ovl_6588);
+    r = fn_ovl_3190(&g_ovl_6588);
     if (fn_ovl_40f0(g_ovl_mgr, g_ovl_ptr_7014) == 1 && (g_ovl_694c & 0x8000) && r == 1) {
         task->arg.value = 3;
         task->top->fn = fn_ovl_0b30;

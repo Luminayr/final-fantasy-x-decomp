@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 
 extern u8 g_ovl_buf[];
@@ -9,8 +10,8 @@ extern P8PObj g_ovl_item3;
 extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_a5f0[];
 extern u8 g_ovl_dat_0388[];
-extern u8 g_ovl_dat_4c28[];
-extern u8 g_ovl_dat_03b0[];
+extern P8Motion g_ovl_dat_4c28;
+extern const P8MotCmd g_ovl_dat_03b0[];
 extern void g_ovl_dat_09c8(P8Task *);
 
 extern void fn_ovl_3650(void *, void *, void *, int);
@@ -18,7 +19,7 @@ extern void fn_ovl_3728(void *, void *, int, int, int, int, float);
 extern void fn_ovl_0e08(int, void *, int);
 extern float fn_ovl_0ce0(int);
 extern void fn_ovl_4ab0(void *, void *, void *, int);
-extern void fn_ovl_27f0(int, void *, void *);
+extern void fn_ovl_27f0(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_33c8(P8TaskFn);
 extern void fn_ovl_3590(P8Task *);
 
@@ -60,7 +61,7 @@ int ovl_09292_07f8(void) {
     fn_ovl_4ab0(p2, g_ovl_dat_a5f0, g_ovl_dat_0388, 1);
     p2[21] = -1;
 
-    fn_ovl_27f0(-1, g_ovl_dat_4c28, g_ovl_dat_03b0);
+    fn_ovl_27f0(-1, &g_ovl_dat_4c28, g_ovl_dat_03b0);
     fn_ovl_3590(fn_ovl_33c8(g_ovl_dat_09c8));
     return 0;
 }

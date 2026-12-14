@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "p8_hit_effect.h"
 /* 09457 effect init + main update (924 B). */
@@ -8,10 +9,10 @@ extern u8 g_ovl_dat_0040[];
 extern ScriptSlotCallback g_ovl_dat_0428[];
 extern ScriptSlotCallback g_ovl_dat_0470[];
 extern P8SeqCmd g_ovl_dat_04c0[];
-extern int g_ovl_dat_04d8[];
+extern P8MotCmd g_ovl_dat_04d8[];
 extern P8Targets g_ovl_dat_0528;
 extern void g_ovl_dat_4050(P8PObj *);
-extern u8 g_ovl_50a8[];
+extern P8Motion g_ovl_50a8;
 extern P8Fade g_ovl_50d0[2];
 extern int g_ovl_513c;
 extern void *g_ovl_ptr_5150;
@@ -29,8 +30,8 @@ extern float fn_ovl_1048(int);
 extern void fn_ovl_1170(int, void *, int);
 extern int fn_ovl_1ab0(int);
 extern int fn_ovl_2560(s8 *);
-extern void fn_ovl_2b58(int, void *, void *);
-extern int fn_ovl_2c10(void *);
+extern void fn_ovl_2b58(int, P8Motion *, const P8MotCmd *);
+extern int fn_ovl_2c10(P8Motion *);
 extern void fn_ovl_2fa0(int);
 extern void fn_ovl_3218(P8SoundSequence *, void *, P8SeqCmd *);
 extern P8Task *fn_ovl_3730(P8TaskFn);
@@ -94,8 +95,8 @@ int ovl_09457_0920(void)
 
     {
         int t = delay - 20;
-        g_ovl_dat_04d8[1] = t;
-        fn_ovl_2b58(-1, g_ovl_50a8, (t > 0) ? &g_ovl_dat_04d8[0] : &g_ovl_dat_04d8[2]);
+        g_ovl_dat_04d8[0].arg = t;
+        fn_ovl_2b58(-1, &g_ovl_50a8, (t > 0) ? &g_ovl_dat_04d8[0] : &g_ovl_dat_04d8[1]);
     }
     fn_ovl_4590(-0.2f, 0.0f);
     fn_ovl_4e60(g_ovl_50d0, 1.0f, 0.5f, 8, 0);
@@ -107,7 +108,7 @@ int ovl_09457_0920(void)
 
 void ovl_09457_0c10(P8Task *task)
 {
-    int r = fn_ovl_2c10(g_ovl_50a8);
+    int r = fn_ovl_2c10(&g_ovl_50a8);
 
     fn_ovl_45b0(0.0f, 0.3141592741012573f);
     fn_ovl_4578(g_ovl_ptr_5150);

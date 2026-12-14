@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p9_vm.h"
 #include "particle_part_scene.h"
 #include "vu0.h"
@@ -14,11 +15,11 @@ extern u8 *D_01B0A56C;
 extern u8 *D_01B01874;
 extern P9Vm D_01B0A488;
 extern P9Vm D_01B0A4E8;
-extern u8 D_01B0A548[];
+extern P8Motion D_01B0A548;
 
 extern void func_01B07038(void);
 extern s32 func_01B09260(P9Vm *);
-extern void func_01B04E30(void *);
+extern int func_01B04E30(P8Motion *);
 extern void func_01B07860(void);
 extern void func_01B02010(void);
 extern void func_01B059D0(void *);
@@ -37,7 +38,7 @@ void func_01B01D28(void *a0) {
         float *src = s->vec1500;
         __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
         __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-        func_01B04E30(D_01B0A548);
+        func_01B04E30(&D_01B0A548);
         func_01B07860();
     } else {
         s->finished = 1;

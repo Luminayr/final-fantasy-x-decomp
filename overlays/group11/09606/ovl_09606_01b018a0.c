@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
@@ -18,13 +19,13 @@ typedef union Ovl09606Vec {
 
 extern u8 D_01B00040[];
 extern u8 D_01B00658[];
-extern u8 D_01B006F0[];
+extern const P8MotCmd D_01B006F0[];
 extern void D_01B01D98(P8Task *);
 extern void D_01B01DC8(P8Task *);
 extern void D_01B01E88(P8Task *);
 extern u8 D_01B020B8[];
 extern u8 D_01B02128[];
-extern u8 D_01B074B8[];
+extern P8Motion D_01B074B8;
 extern P8PObj D_01B07740[];
 extern ColorTrack D_01B07FE0;
 extern Ovl09606Fade D_01B08080[];
@@ -44,7 +45,7 @@ void func_01B021A8(void);
 float func_01B02680(int a0);
 void func_01B027A8(int a0, float *a1, int a2);
 void func_01B03840(int a0, int a1);
-void func_01B04190(int a0, void *a1, void *a2);
+extern void func_01B04190(int, P8Motion *, const P8MotCmd *);
 void func_01B045D8(int a0);
 P8Task *func_01B04D68(P8TaskFn);
 void func_01B04F30(P8Task *a0);
@@ -147,7 +148,7 @@ int func_01B018A0(void)
     D_01B08080[1].f04 = 0.5f;
 
     func_01B045D8(1);
-    func_01B04190(-1, D_01B074B8, D_01B006F0);
+    func_01B04190(-1, &D_01B074B8, D_01B006F0);
 
     t = func_01B04D68(D_01B01D98);
     t->group = 1;

@@ -1,3 +1,4 @@
+#include "target_motion.h"
 #include "blur_track.h"
 #include "particle_shake.h"
 #include "p8_particle_setup.h"
@@ -10,36 +11,18 @@ typedef struct {
     int count;
 } OvlCount;
 
-typedef struct {
-    u8 pad00[0x20];
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    float f38;
-    float f3C;
-    int w40;
-    int w44;
-    int w48;
-    int w4C;
-    int w50;
-    u8 pad54[0x0C];
-} OvlWork;
-
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_04f0[];
-extern u8 g_ovl_dat_0520[];
-extern u8 g_ovl_dat_0540[];
+extern const P8MotCmd g_ovl_dat_0520[];
+extern const P8MotCmd g_ovl_dat_0540[];
 extern OvlCount g_ovl_dat_0588;
-extern u8 g_ovl_55f8[];
+extern P8Motion g_ovl_55f8;
 extern BlurTrack g_ovl_5618;
 extern ParticleShake g_ovl_5638;
 extern void *g_ovl_ptr_5668;
-extern OvlWork g_ovl_5670[];
+extern TargetMotion g_ovl_5670[];
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_59b0;
 extern void *g_ovl_ptr_5ae0;
@@ -62,7 +45,7 @@ extern float fn_ovl_1478(int);
 extern void fn_ovl_15a0(int, void *, int);
 extern float fn_ovl_19f0(int);
 extern int fn_ovl_2098(int, int);
-extern void fn_ovl_2f88(int, void *, void *);
+extern void fn_ovl_2f88(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_3648(void *, void *, void *);
 extern P8Task *fn_ovl_3b60(P8TaskFn);
 extern void fn_ovl_3d28(P8Task *);
@@ -90,7 +73,7 @@ int ovl_09342_0990(void)
     u8 *res;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    OvlWork *work;
+    TargetMotion *work;
     ParticleShake *shk;
     BlurTrack *f;
     P8Task *t;
@@ -123,8 +106,8 @@ int ovl_09342_0990(void)
 
     work = g_ovl_5670;
     for (i = 0; i < g_ovl_dat_0588.count; i++, work++) {
-        work->w4C = fn_ovl_2098(i, 0);
-        fn_ovl_2f88(i, work, g_ovl_dat_0540);
+        work->savedState = fn_ovl_2098(i, 0);
+        fn_ovl_2f88(i, &work->motion, g_ovl_dat_0540);
         fn_ovl_15a0(i, pos1, 3);
         pos0[1] = pos1[1];
         fn_ovl_4bf0(rot, pos0p, pos1);
@@ -134,18 +117,18 @@ int ovl_09342_0990(void)
         func_002DD020(tmp, pos1, vec);
         func_002DCFD8(tmp, tmp, 20.0f);
 
-        work->f20 = vec[0] / 20.0f;
-        work->f24 = tmp[1] * 2.0f;
-        work->f28 = vec[2] / 20.0f;
-        work->f2C = 0.0f;
-        work->f30 = 0.0f;
-        work->f34 = (tmp[1] * -4.0f) / 20.0f;
-        work->f38 = 0.0f;
-        work->f3C = 0.0f;
-        work->w40 = 76;
-        work->w44 = 20;
-        work->w48 = i;
-        work->w50 = 0;
+        work->velocity.x = vec[0] / 20.0f;
+        work->velocity.y = tmp[1] * 2.0f;
+        work->velocity.z = vec[2] / 20.0f;
+        work->velocity.w = 0.0f;
+        work->acceleration.x = 0.0f;
+        work->acceleration.y = (tmp[1] * -4.0f) / 20.0f;
+        work->acceleration.z = 0.0f;
+        work->acceleration.w = 0.0f;
+        work->delay = 76;
+        work->remaining = 20;
+        work->target = i;
+        work->done = 0;
 
         t = fn_ovl_3b60(fn_ovl_0fb0);
         t->arg.work = work;
@@ -172,7 +155,7 @@ int ovl_09342_0990(void)
 
     ovl_09342_0d50();
     fn_ovl_10d0(1);
-    fn_ovl_2f88(-1, g_ovl_55f8, g_ovl_dat_0520);
+    fn_ovl_2f88(-1, &g_ovl_55f8, g_ovl_dat_0520);
     t = fn_ovl_3b60(fn_ovl_0ed0);
     t->group = 2;
     fn_ovl_3d28(t);

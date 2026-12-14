@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 /* 09226 effect initializer (424 B). */
 
@@ -8,8 +9,8 @@ extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_3e60[];
 extern u8 g_ovl_dat_0540[];
-extern u8 g_ovl_dat_0568[];
-extern u8 g_ovl_dat_4c58[];
+extern const P8MotCmd g_ovl_dat_0568[];
+extern P8Motion g_ovl_dat_4c58;
 extern void *g_ovl_ptr_4df0;
 extern void *g_ovl_ptr_4df4;
 extern P8PppMgr g_ovl_mgr;
@@ -21,7 +22,7 @@ extern void fn_ovl_0fa0(int, void *, int);
 extern void fn_ovl_15e8(void *);
 extern void fn_ovl_3048(void *, void *, void *);
 extern void fn_ovl_45f0(float *, float *, void *);
-extern void fn_ovl_2988(int, void *, void *);
+extern void fn_ovl_2988(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_3560(P8TaskFn);
 extern void fn_ovl_3728(P8Task *);
 extern void fn_ovl_0b60(P8Task *);
@@ -53,7 +54,7 @@ int ovl_09226_09b8(void)
     ctx->offset.v.z = 45.0f;
     ctx->trans.v.y = pos[1] - 6.0f;
     obj->f68 *= 0.7f;
-    fn_ovl_2988(-1, g_ovl_dat_4c58, g_ovl_dat_0568);
+    fn_ovl_2988(-1, &g_ovl_dat_4c58, g_ovl_dat_0568);
     fn_ovl_3728(fn_ovl_3560(fn_ovl_0b60));
     return 0;
 }

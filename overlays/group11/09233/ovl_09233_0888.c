@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 
 typedef struct {
@@ -20,10 +21,10 @@ extern u8 D_01B88280[];
 extern u8 D_01B0AF10[];
 extern u8 D_01B00040[];
 extern u8 D_01B00400[];
-extern u8 D_01B00428[];
+extern const P8MotCmd D_01B00428[];
 extern void D_01B00AB8(P8Task *);
 extern u8 D_01B03DB8[];
-extern u8 D_01B04BB8[];
+extern P8Motion D_01B04BB8;
 extern Ovl9233Info D_01B00480;
 extern Ovl9233Obj D_01B04BE0[];
 extern P8PppMgr D_01B05560;
@@ -37,7 +38,7 @@ extern void func_01B00EF8(int, void *, int);
 extern float func_01B00DD0(int);
 extern void func_01B02FA0(void *, void *, void *);
 extern void func_01B04548(void *, void *, void *);
-extern void func_01B028E0(int, void *, void *);
+extern void func_01B028E0(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B034B8(P8TaskFn);
 extern void func_01B03680(P8Task *);
 
@@ -76,7 +77,7 @@ int func_01B00888(void)
         ctx->fC4 = v0[1];
     }
 
-    func_01B028E0(-1, D_01B04BB8, D_01B00428);
+    func_01B028E0(-1, &D_01B04BB8, D_01B00428);
     func_01B03680(func_01B034B8(D_01B00AB8));
     return 0;
 }

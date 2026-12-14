@@ -1,17 +1,18 @@
+#include "p8_motion.h"
 #include "scene.h"
 
 extern P9Word D_01B00AE8;
 extern P9Word *D_01B00F18[];
 extern void *D_01B01214;
 extern P9Vm D_01B0DC28;
-extern u8 D_01B0DC88;
+extern P8Motion D_01B0DC88;
 extern void *D_01B0DCB4;
 
 extern int func_001E4640(s32);
 extern void func_01B06418(void);
 extern void func_01B06678(void);
 extern s32 func_01B070D8(s32);
-extern void func_01B08DC8(void *);
+extern int func_01B08DC8(P8Motion *);
 extern void func_01B0A730(void);
 extern void func_01B0B148(void);
 extern void func_01B0D350(P9Vm *, P9Word *);

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "color_track.h"
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
@@ -9,8 +10,8 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_3fc0[];
 extern u8 g_ovl_dat_0540[];
 extern u8 g_ovl_dat_0558[];
-extern void *g_ovl_tab_0570[];
-extern u8 g_ovl_dat_4908[];
+extern const P8MotCmd *g_ovl_tab_0570[];
+extern P8Motion g_ovl_dat_4908;
 extern ColorTrack g_ovl_obj;
 extern P8Fade g_ovl_fade[];
 extern P8PppMgr g_ovl_mgr;
@@ -28,7 +29,7 @@ extern void fn_ovl_4508(void *, int);
 extern void fn_ovl_46c0(P8Fade *, int, int, float, float);
 extern void fn_ovl_2f30(int);
 extern int fn_ovl_1d70(int);
-extern void fn_ovl_2ae8(int, void *, void *);
+extern void fn_ovl_2ae8(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_36c0(P8TaskFn);
 extern void fn_ovl_3888(P8Task *);
 extern void fn_ovl_0cb0(P8Task *);
@@ -87,7 +88,7 @@ int ovl_09518_09f0(void)
     fn_ovl_2f30(1);
     {
         int idx = fn_ovl_1d70(-1);
-        fn_ovl_2ae8(-1, g_ovl_dat_4908, g_ovl_tab_0570[idx]);
+        fn_ovl_2ae8(-1, &g_ovl_dat_4908, g_ovl_tab_0570[idx]);
     }
     fn_ovl_3888(fn_ovl_36c0(fn_ovl_0cb0));
     return 0;

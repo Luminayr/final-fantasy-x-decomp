@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
@@ -27,8 +28,8 @@ typedef struct {
 
 extern Work62B0 *D_01B062B0;
 extern Obj5E8 D_01B005E8;
-extern u8 D_01B06290[];
-extern u8 D_01B00560[];
+extern P8Motion D_01B06290;
+extern const P8MotCmd D_01B00560[];
 extern u8 D_01B0BA10[];
 
 extern s32 func_01B02D00(s32);
@@ -37,7 +38,7 @@ extern float func_01B015D0(s32);
 extern void func_01B016F8(s32, void *, s32);
 extern void func_01B02968(s32, void *);
 extern void func_01B02EE8(s32, void *, void *);
-extern void func_01B03150(s32, void *, void *);
+extern void func_01B03150(int, P8Motion *, const P8MotCmd *);
 extern AnimatedParticleSlot *func_01B05D68(void);
 extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B053E0(ShapePlayer *, ShapeAnimation *);
@@ -77,7 +78,7 @@ void ovl_09249_1068(void)
     s1->vec3E0.y -= 50.0f;
     func_01B02968(1, s1->sub390);
     func_01B02EE8(1, s1->sub390, &s1->w3D0);
-    func_01B03150(1, D_01B06290, D_01B00560);
+    func_01B03150(1, &D_01B06290, D_01B00560);
 }
 
 void ovl_09249_11b8(void)

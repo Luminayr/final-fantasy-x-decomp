@@ -1,12 +1,13 @@
+#include "p8_motion.h"
 #include "task_transition.h"
 
 extern int g_57d4;
 extern int g_57d8;
 extern int g_57e0;
 extern int g_67c;
-extern u8 g_55c8[];
-extern u8 g_55e8[];
-extern u8 g_518[];
+extern P8Motion g_55c8;
+extern P8Motion g_55e8;
+extern const P8MotCmd g_518[];
 extern int g_420[];
 extern int g_440[];
 extern P8PppMgr g_57e8;
@@ -16,7 +17,7 @@ extern u8 g_res_data[];
 extern u8 g_460[];
 extern void *g_5bc4;
 
-extern void ovl_2e68(int, void *, void *);
+extern void ovl_2e68(int, P8Motion *, const P8MotCmd *);
 extern int ovl_0d20(void);
 extern P8PObj *ovl_3da0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern float ovl_1358(int);
@@ -24,7 +25,7 @@ extern void ovl_0d68(P8PObj *);
 extern void ovl_3528(void *, void *, void *);
 extern void ovl_0da0(void);
 extern void ovl_27e0(int, int);
-extern int ovl_2f20(void *);
+extern int ovl_2f20(P8Motion *);
 extern int ovl_3e80(void *, void *);
 extern void ovl_0938(P8Task *);
 
@@ -36,7 +37,7 @@ void ovl_09111_0b20(P8Task *task)
     if (g_57d4 > 0) {
         if (--g_57d4 == 0) {
             int idx;
-            ovl_2e68(-1, g_55c8, g_518);
+            ovl_2e68(-1, &g_55c8, g_518);
             idx = g_420[ovl_0d20()];
             ovl_3da0(&g_57e8, &g_5830, 0, idx, 0, 0, 0.02f);
             g_5830.rot.v.y = ovl_1358(-1);
@@ -56,8 +57,8 @@ void ovl_09111_0b20(P8Task *task)
         }
     }
 
-    a = ovl_2f20(g_55c8);
-    ovl_2f20(g_55e8);
+    a = ovl_2f20(&g_55c8);
+    ovl_2f20(&g_55e8);
     b = ovl_3e80(&g_57e8, g_5bc4);
     if (b == 1 && g_57e0 == 1 && a == 1) {
         SetTaskCountdown(task, 3, ovl_0938);

@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
@@ -24,12 +25,12 @@ typedef struct {
 
 extern u8 D_01B00040[];
 extern Vec4 D_01B005E0[];
-extern u8 D_01B00620[];
-extern u8 D_01B00628[];
+extern const P8MotCmd D_01B00620[];
+extern const P8MotCmd D_01B00628[];
 extern Obj670 D_01B00670;
 extern void D_01B00A48(P8Task *);
-extern u8 D_01B04F88[];
-extern u8 D_01B04FA8[];
+extern P8Motion D_01B04F88;
+extern P8Motion D_01B04FA8;
 extern Vec4 D_01B04FD0[];
 extern float D_01B05010;
 extern s32 D_01B05014;
@@ -53,10 +54,10 @@ extern void func_01B012D0(int, Vec4 *, int);
 extern void func_01B01400(int, float *);
 extern void func_01B01F98(int, int);
 extern void func_01B024B0(int, int, float);
-extern void func_01B02CB8(int, void *, void *);
-extern void func_01B02D28(int, void *, void *);
-extern int func_01B02D70(void *);
-extern void func_01B03010(void *, int);
+extern void func_01B02CB8(int, P8Motion *, const P8MotCmd *);
+extern void func_01B02D28(int, P8Motion *, const P8MotCmd *);
+extern int func_01B02D70(P8Motion *);
+extern void func_01B03010(P8Motion *, int);
 extern void func_01B03298(void *, int, int, int);
 extern P8Task *func_01B03890(P8TaskFn);
 extern void func_01B03910(void *);
@@ -99,7 +100,7 @@ int ovl_09479_0a68(void)
     D_01B05018 = 50;
     D_01B0501C = 0;
     func_01B03298(res, 0, 64, 256);
-    func_01B02CB8(-1, D_01B04F88, D_01B00620);
+    func_01B02CB8(-1, &D_01B04F88, D_01B00620);
     func_01B03A58(func_01B03890(ovl_09479_0be0));
     return 0;
 }
@@ -117,11 +118,11 @@ void ovl_09479_0be0(P8Task *a0)
             func_01B01F98(-1, 0);
         }
     }
-    func_01B02D70(D_01B04F88);
-    func_01B02D70(D_01B04FA8);
+    func_01B02D70(&D_01B04F88);
+    func_01B02D70(&D_01B04FA8);
     if (func_01B03CD0(&D_01B05020, D_01B05194) == 1 && D_01B0501C == 1) {
-        func_01B03010(D_01B04F88, 2);
-        func_01B03010(D_01B04FA8, 0);
+        func_01B03010(&D_01B04F88, 2);
+        func_01B03010(&D_01B04FA8, 0);
         a0->arg.value = 3;
         a0->top->fn = D_01B00A48;
     }
@@ -163,7 +164,7 @@ void ovl_09479_0cb8(void)
 
     D_01B05014 = 40;
     *(s32 *)&D_01B05010 = 0;
-    func_01B02D28(0, D_01B04FA8, D_01B00628);
+    func_01B02D28(0, &D_01B04FA8, D_01B00628);
     t = func_01B03890(ovl_09479_0e10);
     t->group = 1;
     func_01B03A58(t);

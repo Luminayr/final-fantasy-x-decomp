@@ -1,3 +1,4 @@
+#include "p8_motion.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -19,8 +20,8 @@ extern float g_500[5][4];
 extern int g_590c;
 extern float g_5900;
 extern int g_5914;
-extern u8 g_5718[];
-extern u8 g_568[];
+extern P8Motion g_5718;
+extern const P8MotCmd g_568[];
 extern Sub58a0 g_58a0;
 extern u8 g_res_data[];
 extern u8 g_550[];
@@ -32,7 +33,7 @@ extern float ovl_1488(int);
 extern void func_002DD128(void *);
 extern void func_002DD318(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
-extern void ovl_2f98(int, void *, void *);
+extern void ovl_2f98(int, P8Motion *, const P8MotCmd *);
 extern void ovl_5580(void *, void *, void *, int);
 extern OvlTask9099 *ovl_3b70(void (*)(void *));
 extern void ovl_3d38(OvlTask9099 *);
@@ -104,7 +105,7 @@ void ovl_09099_0e08(void)
 
     g_5900 = 0.0f;
     g_590c = 60;
-    ovl_2f98(0, g_5718, g_568);
+    ovl_2f98(0, &g_5718, g_568);
     ovl_5580(&g_58a0, g_res_data, g_550, 1);
     g_58a0.f54 = 0;
 
