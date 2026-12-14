@@ -196,7 +196,6 @@ int yiDObjToOMD(int a, int b); /* defined in c_172DA0.c */
 void op_unit_m_scale(void *m, float a);
 void *opus_local_get(ScriptThread *th, ScriptSub *sub);
 u16 *func_002A4AA0(ScriptThread *thread, u16 *op);
-void op_md_draw_map_test(int a, int b, int c); /* defined in c_2B7AC0.c */
 
 void func_00270E40(float *v, float *d, int mode);
 void func_00270EE8(float *v, float *d, int mode);

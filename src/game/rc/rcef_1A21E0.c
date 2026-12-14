@@ -101,7 +101,7 @@ void func_001A23C8(void *obj)
 typedef struct RcefObj100 {
     s32 w00;
     Chr *chr;
-    OpMdcHdr *buf;
+    MdcHdr *buf;
     u8 pad0C[4];
     OpMdDrawBlock draw;
     float m80[16];

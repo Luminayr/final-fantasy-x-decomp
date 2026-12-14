@@ -79,7 +79,7 @@ void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, 
         i = 0;
         hdr->chr = chr;
         count = 0;
-        dst = (u8 *)hdr + (nb * 16 + 0x10);
+        dst = (u8 *)&hdr->entries[nb];
         hdr->mode = mode;
         for (; i < nb; i++) {
             u32 sz;
@@ -120,9 +120,8 @@ void func_002A7308(void *buffer, Chr *chr, s32 mode, s32 work) {
     func_002A7140(buffer, chr, mode, 1, 1, work);
 }
 
-s32 func_002A7318(char *a, s32 i) {
-    a += i * 16;
-    return *(s32 *)(a + 0x10); /* DEBT(CAST): 16-byte entry type unknown, word at +0x10 (i.e. member 0 of the next entry) */
+u8 *func_002A7318(const MdcHdr *model, s32 index) {
+    return model->entries[index].pkt;
 }
 
 void op_free(void *a, void *ptr);
@@ -144,11 +143,11 @@ void opus_mdc_free(int res, Chr *chr, int addr)
     }
     e = &owu_chr_status[idx];
     if (addr <= 0x1AFFFFF) {
-        slot = e->pad14[0];
-        e->pad14[0] = 0xFF;
+        slot = e->mdcSlot[0];
+        e->mdcSlot[0] = 0xFF;
     } else {
-        slot = e->pad14[1];
-        e->pad14[1] = 0xFF;
+        slot = e->mdcSlot[1];
+        e->mdcSlot[1] = 0xFF;
     }
     Ch_TextureSetImageBase(chr, -1, -1);
     Ch_TextureSetClutBase(chr, -1, -1);
@@ -302,22 +301,22 @@ out:
  * `cvt.s.w` of the int->float conversions into the unfilled `jal` delay slots); the rest of the unit is unchanged by it.
  * DEBT(REG)/DEBT(ORDER): the record loop is written with gotos and pinned registers: in the original the -1 terminator
  * constant was rematerialised by reload at both loop tests. */
-void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128 *center, float f)
+void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, u8 *out, s16 *prm, void *m, u_long128 *center, float f)
 {
     u8 mtx[0x40];
     u8 *e;
-    u8 *ent;
+    MdcModelEntry *ent;
     int i;
 
     *(float *)(out + 0x20) = f;
     *(s32 *)(out + 4) = 0;
     *(s16 **)(out + 0xC) = prm;
     *(u_long128 *)(out + 0x10) = *center;
-    *(u8 **)(out + 8) = mdc;
+    *(MdcHdr **)(out + 8) = mdc;
     VU0_LQC2(12, 0, center);
     e = out + 0x30;
-    ent = mdc + 0x10;
-    for (i = 0; i < *(u16 *)(mdc + 4); i++, ent += 0x10) {
+    ent = mdc->entries;
+    for (i = 0; i < mdc->count; i++, ent++) {
         u8 *obj;
         s32 w8;
         /* DEBT(REG): record type byte, loaded ahead of the loop branches */
@@ -326,12 +325,12 @@ void opus_mdc_break_make_VitaSafe(u8 *mdc, u8 *out, s16 *prm, void *m, u_long128
         u8 *h;
         u8 *t;
 
-        func_002B56D8(mtx, m, *(void **)(ent + 4));
+        func_002B56D8(mtx, m, ent->mat);
         VU0_LQC2(16, 0x0, mtx);
         VU0_LQC2(17, 0x10, mtx);
         VU0_LQC2(18, 0x20, mtx);
         VU0_LQC2(19, 0x30, mtx);
-        obj = *(u8 **)ent;
+        obj = ent->pkt;
         w8 = *(s32 *)(obj + 8);
         h = obj + 0x20;
         {
@@ -1452,7 +1451,7 @@ u16 *opu_mdmap(ScriptThread *th, u16 *pc)
         func_002B5348(th->m80, th->m80, sub->v30, sub->pos);
         func_002B56D8(th->m80, opus_local_get(th, sub), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
-        op_md_draw_map_test(0x6800000, (int)th->mC0, 0x1F00000); /* DEBT(TYPE): takes the matrix as an int */
+        op_md_draw_map_test(0x6800000, th->mC0, 0x1F00000);
         break;
     case 0x2000:
         break;
@@ -3264,7 +3263,6 @@ s32 _mm_func_00110C18(void *chr, int i) __asm__("func_00110C18");
 s32 _mm_func_00110C00(void *chr, int i) __asm__("func_00110C00");
 void _mm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
 void _mm_func_002B0DC8(void *req, void *th, void *o300, void *e, void *buf) __asm__("func_002B0DC8");
-void _mm_func_002C9B78(void *md, void *req) __asm__("func_002C9B78");
 
 #define M80 m80
 /* DEBT(FAKE): plain (non-volatile) access to one of the stack-slot pointers, so the load can sit in a delay slot */
@@ -3289,7 +3287,7 @@ void opp_mimic(u8 *th_)
     u8 *volatile p0;
     u8 *volatile t280;
     register u8 *mC0 __asm__("$23");
-    register u8 *req __asm__("$22");
+    register OpMdDrawReq *req __asm__("$22"); /* DEBT(REG): retain the request in s6 across matrix calls */
     u8 *w;
     register u8 *e __asm__("$16");
     u8 *p;
@@ -3309,7 +3307,7 @@ void opp_mimic(u8 *th_)
         a = th + 0x300;
         b = th + 0x80;
         mC0 = th + 0xC0;
-        req = th + 0x100;
+        req = (OpMdDrawReq *)(th + 0x100);
         s0 = *(u8 **)(th + 0x220);
         OPP_MIMIC_NV(m80) = b; /* DEBT(ORDER): plain store, lets the scheduler emit th + 0x300 first */
         sub = s0;
@@ -3465,7 +3463,7 @@ void opp_mimic(u8 *th_)
         t2C0 = th + 0x2C0;
         do {
             e = *(u8 **)p;
-            opps_mdc_init_notc((OpMdDrawReq *)req, th, o300, e, -1);
+            opps_mdc_init_notc(req, th, o300, e, -1);
             i++;
             _mm_func_002B0DC8(req, th, o300, e, buf);
             {
@@ -3474,7 +3472,7 @@ void opp_mimic(u8 *th_)
                 u8 *q;
                 u8 *rp;
                 register u8 *a0v __asm__("$4");
-                *(s32 *)req = c0;
+                req->flags = c0;
                 __asm__ volatile("");
                 q = p + 0x20;
                 a0v = mC0;
@@ -3485,10 +3483,10 @@ void opp_mimic(u8 *th_)
                     rp = rootp;
                     __asm__ volatile("");
                     col = *(s32 *)(s + 0xC8);
-                    req[0x4C] = c1;
-                    req[0x4D] = 0;
-                    *(s32 *)(req + 0x1C) = 0;
-                    *(u8 **)(req + 0x20) = mC0;
+                    req->baseLevel = c1;
+                    req->lightLevel = 0;
+                    req->x1C = 0;
+                    req->matrix = mC0;
                     __asm__ volatile("");
                     {
                         register u32 n __asm__("$2") = *(u16 *)(p + 4);
@@ -3496,11 +3494,11 @@ void opp_mimic(u8 *th_)
                         register u8 **sl __asm__("$18");
                         p += 0x60;
                         __asm__ volatile("");
-                        *(s32 *)(req + 0x18) = col;
+                        req->color.packed = col;
                         __asm__ volatile("");
                         n <<= 4;
                         __asm__ volatile("");
-                        *(u8 **)(req + 0x2C) = m;
+                        *(u8 **)&req->localMatrix = m;
                         n += 0x10;
                         {
                             register u8 *md __asm__("$3") = mdc;
@@ -3510,7 +3508,7 @@ void opp_mimic(u8 *th_)
                         _mm_func_002B56D8(a0v, rp, q);
                         _mm_func_002B56D8(mC0, t280, mC0);
                         _mm_func_002B56D8(mC0, t2C0, mC0);
-                        _mm_func_002C9B78(*sl, req);
+                        func_002C9B78(*sl, req);
                     }
                 }
             }
@@ -3545,30 +3543,25 @@ ResEntry *opus_mimic_check(Chr *key)
 
 typedef struct MimicEntry {
     u8 pad0[4];
-    u16 h4;
+    u16 modelIndex;
     u8 pad6[0x1A];
-    u8 mat20[0x40];
+    u8 matrix[0x40];
 } MimicEntry;
 
 typedef struct MimicWork {
-    Chr **pp0;
-    Chr **pp4;
+    Chr **owner;
+    Chr **source;
     u8 pad8[6];
-    u16 hE;
+    u16 count;
     u8 pad10[0x110];
     MimicEntry entries[1];
 } MimicWork;
-
-typedef struct MimicOsu {
-    u8 pad0[0xBC];
-    MimicWork *w;
-} MimicOsu;
 
 ScriptSub *opus_get_osu_by_draw(struct OpusPool *o, ScriptSub *sub, u8 type, int any);
 
 int opus_mdc_size_get_mimic(int mode, int flag)
 {
-    MimicOsu *osu = (void *)opus_get_osu_by_draw(0, 0, 0x12, 1);
+    ScriptSub *osu = opus_get_osu_by_draw(0, 0, 0x12, 1);
     MimicWork *w;
     int i;
     int total;
@@ -3578,12 +3571,12 @@ int opus_mdc_size_get_mimic(int mode, int flag)
     if (osu == 0) {
         return 0;
     }
-    w = osu->w;
-    chr = *w->pp4;
+    w = osu->pBC;
+    chr = *w->source;
     e = &w->entries[0];
     total = 0;
-    for (i = 0; i < w->hE; i++, e++) {
-        u32 sz = (Ch_ModelCalcSizeEffectPacket(chr, e->h4) + 0xF) & 0xFFFFFF0;
+    for (i = 0; i < w->count; i++, e++) {
+        u32 sz = (Ch_ModelCalcSizeEffectPacket(chr, e->modelIndex) + 0xF) & 0xFFFFFF0;
         u32 extra = 0;
 
         if (mode == 2) {
@@ -3598,9 +3591,8 @@ int opus_mdc_size_get_mimic(int mode, int flag)
 
 void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work)
 {
-    u8 *fp = (u8 *)hdr;
-    MimicOsu *osu = (void *)opus_get_osu_by_draw(0, 0, 0x12, 1);
-    u8 *s3;
+    ScriptSub *osu = opus_get_osu_by_draw(0, 0, 0x12, 1);
+    MdcModelEntry *entry;
     MimicWork *s5;
     MimicEntry *s2;
     Chr *s4;
@@ -3611,33 +3603,33 @@ void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work)
     if (osu == 0) {
         return;
     }
-    s3 = fp + 0x10;
-    s5 = osu->w;
+    entry = hdr->entries;
+    s5 = osu->pBC;
     s7 = 0;
     s2 = &s5->entries[0];
     {
-        Chr *c0 = *s5->pp0;
-        s4 = *s5->pp4;
-        fp[6] = mode;
-        *(Chr **)fp = c0;
+        Chr *c0 = *s5->owner;
+        s4 = *s5->source;
+        hdr->mode = mode;
+        hdr->chr = c0;
     }
-    s1 = s3 + (s5->hE << 4);
-    for (i = 0; i < s5->hE; i++, s2++, s3 += 0x10, s7++) {
+    s1 = (u8 *)&entry[s5->count];
+    for (i = 0; i < s5->count; i++, s2++, entry++, s7++) {
         u32 sz;
         u8 *next;
-        if (Ch_ModelGetHide(s4, s2->h4) != 0) {
-            *(u16 *)(s3 + 8) |= 1;
+        if (Ch_ModelGetHide(s4, s2->modelIndex) != 0) {
+            entry->flags |= 1;
         }
-        *(u8 **)s3 = s1;
-        *(u8 **)(s3 + 4) = s2->mat20;
-        sz = Ch_ModelCalcSizeEffectPacket(s4, s2->h4);
-        Ch_ModelCreateEffectPacket(s4, s2->h4, s1);
+        entry->pkt = s1;
+        entry->mat = s2->matrix;
+        sz = Ch_ModelCalcSizeEffectPacket(s4, s2->modelIndex);
+        Ch_ModelCreateEffectPacket(s4, s2->modelIndex, s1);
         next = s1 + ((sz + 0xF) & 0xFFFFFF0);
         if (mode == 2) {
             next = (void *)op_md_vn_index(s1, (u16 *)next, (u16 *)work);
         }
         s1 = next;
     }
-    *(s16 *)(fp + 4) = s7;
+    hdr->count = s7;
 }
 

@@ -4137,7 +4137,7 @@ typedef struct ResEntry {
     u16 flags;
     u16 hE;
     u32 color10; /* DEBT(NAME): initialized to packed RGBA 0x80808080. */
-    u8 pad14[2];
+    u8 mdcSlot[2];              /* low and overlay heaps, 0xFF if unassigned */
     u8 b16;
     u8 b17;
     u32 color18; /* DEBT(NAME): same packed color as color10. */

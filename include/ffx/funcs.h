@@ -3581,7 +3581,6 @@ void opus_all_clut_dispose(void);
 u32 func_002A5488(const HeapCfg *config);
 void func_002A72F8(void *buffer, Chr *chr, s32 mode, s32 work);
 void func_002A7308(void *buffer, Chr *chr, s32 mode, s32 work);
-s32 func_002A7318(char *a, s32 i);
 s32 func_002AE200(ScriptThread *thread);
 char *func_002AE228(s32 a, s32 b, s16 *p);
 u8 *func_002AE770(ScriptThread *o, int b, u8 *p, AnimWork *w);

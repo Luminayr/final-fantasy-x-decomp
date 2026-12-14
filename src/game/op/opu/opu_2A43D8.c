@@ -255,7 +255,6 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
 void func_002B6E20(s32 a0, u16 a1, u16 a2);
 void op_md_tex0_reset(void *md, u64 tex0);
 s32 op_md_vn_index(void *md, void *a1, void *a2);
-void func_002B7590(int a0, int a1, int a2, void *a3, int a4);
 void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg);
 extern int D_00373684;
 extern float D_004F4010[];
@@ -330,7 +329,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         func_002B56D8(m40, D_004F4010, D_004F3FD0);
         func_002B56D8(mC0, loc, th);
         func_002B56D8(mC0, D_004F4010, mC0);
-        func_002B7590((int)m, (int)mC0, (int)th, m40, (int)(*(void **)((u8 *)th + 0x328)));
+        func_002B7590(m, mC0, th, m40, th->pool.slots.w28);
         break;
     }
     case 0x6000: {
@@ -988,7 +987,6 @@ int func_002A7120(int a, int b, int c);
 void *op_malloc(void *, int);
 int opus_get_chr_status_index(Chr *, int, int);
 void func_002B0DC8(void *, void *, void *, void *, void *);
-void func_002C9B78(void *, void *);
 
 u16 *opu_mdc(ScriptThread *th, u16 *pc)
 {
@@ -1000,7 +998,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
     void *mC0;
     OpMdDrawReq *m100;
     void *loc;
-    OpMdcHdr *mdc;
+    MdcHdr *mdc;
 
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
@@ -1029,12 +1027,12 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             }
             st = opus_get_chr_status_index(chr, 0, 0);
             {
-                u8 *entry = (u8 *)&owu_chr_status[st];
+                ResEntry *entry = &owu_chr_status[st];
                 if ((th->flags & 0x400) == 0) {
                     if ((u32)sub <= 0x1AFFFFFU) {
-                        entry[0x14] = id;
+                        entry->mdcSlot[0] = id;
                     } else {
-                        entry[0x15] = id;
+                        entry->mdcSlot[1] = id;
                     }
                 }
             }
@@ -1090,7 +1088,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         break;
     case 0x6000:
         {
-            OpMdcEntry *ent;
+            MdcModelEntry *ent;
             int entryIndex;
             float *fp;
             u_long128 tmp;
@@ -1141,10 +1139,10 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 entryIndex = (int)fv2;
             }
             ent = &mdc->entries[entryIndex];
-            func_002B56D8(slot, slot, ent->mtx);
+            func_002B56D8(slot, slot, ent->mat);
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, (u8 *)th + 0x2C0, mC0);
-            func_002C9B78(ent->md, m100);
+            func_002C9B78(ent->pkt, m100);
             break;
         }
     }
@@ -1238,7 +1236,6 @@ u16 *func_002A6878(ScriptThread *s2, u16 *s3)
 
 void op_mdc_mem_transfer_cue_free(int id);
 float MsGetChrGround(int a);
-void opus_mdc_break_make_VitaSafe(void *a, void *b, void *c, void *d, void *e, float f);
 void func_002A7BA8(void *a, void *b, void *c, void *d, int e);
 void MsEffectWaitFlag(int a);
 

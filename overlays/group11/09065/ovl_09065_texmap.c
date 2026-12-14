@@ -65,7 +65,7 @@ void func_002B5348(void *dst, void *src, void *a, void *b);
 void func_002B56D8(void *dst, void *a, void *b);
 void func_002B5978(float *dst, float *src, float s);
 void op_unit_m_scale(void *m, float s);
-void op_md_draw_map_test(int a, int b, int c);
+void op_md_draw_map_test(int model, void *matrix, int packet);
 void func_002CF040(s16 *v, int src);
 void func_002CF1D0(s16 *values, int destination);
 void *opus_local_get(P2TexObj *th, P2Param *sub);
@@ -98,7 +98,7 @@ s16 *func_01B026A8(P2TexObj *th, s16 *pc)
         func_002B5348(th->m80, th->m80, prm->v30, prm->v90);
         func_002B56D8(th->m80, opus_local_get(th, prm), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
-        op_md_draw_map_test(0x06800000, (int)th->mC0, 0x01F00000);
+        op_md_draw_map_test(0x06800000, th->mC0, 0x01F00000);
         break;
     case 0x2000:
         func_002967E8(th, pc);

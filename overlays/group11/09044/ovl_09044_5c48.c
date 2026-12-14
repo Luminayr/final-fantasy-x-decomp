@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/mdc_model.h"
 #include "vu0.h"
 
 typedef unsigned long u_long64;
@@ -51,22 +52,8 @@ typedef struct F3aCtx {
     void *ptrs[1];
 } F3aCtx;
 
-typedef struct F3aListEntry {
-    void *p00;
-    void *p04;
-    u32 pad08;
-    u32 pad0C;
-} F3aListEntry;
-
-typedef struct F3aList {
-    u32 pad00;
-    u16 count;
-    u8 pad06[10];
-    F3aListEntry ents[1];
-} F3aList;
-
 void *func_002960D0(void *a0, void *a1, s32 a2);
-F3aList *func_002B09F8(void *a0, void *a1, void *a2, void *a3, s32 a4);
+MdcHdr *func_002B09F8(void *a0, void *a1, void *a2, void *a3, s32 a4);
 void func_002B0DC8(void *a0, void *a1, void *a2, void *a3, void *a4);
 void *func_002A48D8(void *a0, void *a1);
 void func_002B56D8(void *dst, void *a, void *b);
@@ -75,8 +62,7 @@ s32 func_01B05F98(void *mesh, F3aWork *work, F3aSub *sub, void *object, F3aMat *
 struct T6_Blk;
 struct T6_BlkPool;
 struct T6_Blk *func_002A0820(struct T6_BlkPool *p, int arg, int w, int key);
-F3aList *func_002B49A0(void *a0, s32 a1, s32 a2);
-s32 func_002A7318(char *a, s32 i);
+MdcHdr *func_002B49A0(void *a0, s32 a1, s32 a2);
 void func_002B5880(void *dst, void *a, void *b);
 void func_002B5978(void *dst, void *src, float f0);
 
@@ -92,8 +78,8 @@ u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
     u8 *p300 = ctx->m300;
     void *p0 = ctx->ptrs[sub->b1E];
     u8 *obj;
-    F3aList *list;
-    F3aListEntry *ent;
+    MdcHdr *list;
+    MdcModelEntry *ent;
 
     switch (ctx->h21A & 0xF000) {
     case 0x1000: {
@@ -123,14 +109,14 @@ u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
         func_002A6EB8(&m3, sub->b18, 256.0f, ctx->m04, sub90, ctx->b21E);
         func_002A6EB8(p80, sub->b18, 256.0f, 0, sub90, ctx->b21E);
         work->p2C = &m4;
-        ent = list->ents;
+        ent = list->entries;
         for (i = 0; i < list->count; i++, ent++) {
             u16 vertexIndex;
-            func_002B56D8(&m0, &m2, ent->p04);
+            func_002B56D8(&m0, &m2, ent->mat);
             func_002B56D8(pC0, &m1, &m0);
-            func_002B56D8(&m0, p80, ent->p04);
-            func_002B56D8(&m4, &m3, ent->p04);
-            vertexIndex = (u16)func_01B05F98(ent->p00, work, sub, obj, &m4);
+            func_002B56D8(&m0, p80, ent->mat);
+            func_002B56D8(&m4, &m3, ent->mat);
+            vertexIndex = (u16)func_01B05F98(ent->pkt, work, sub, obj, &m4);
             if (vertexIndex != 0) {
                 sub->selectedVertex = vertexIndex;
                 sub->selectedEntry = i;
@@ -152,13 +138,13 @@ u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
 
                 list = func_002B49A0(p0, 4, *(s16 *)(cmd + 4));
                 idx = sub->selectedEntry;
-                ent = list->ents;
+                ent = list->entries;
                 ent += idx;
-                data = (void *)func_002A7318((char *)list, idx);
+                data = func_002A7318(list, idx);
                 vert = data + *(u32 *)(data + 8) + (sub->selectedVertex << 4);
 
                 func_002A6EB8(ctx, sub->b18, 256.0f, sub->m30, sub->m90, ctx->b21E);
-                func_002B56D8(ctx, ctx, ent->p04);
+                func_002B56D8(ctx, ctx, ent->mat);
                 func_002B5880(obj + 0x90, ctx, vert);
                 func_002B5978(obj + 0x40, obj + 0x90, 16.0f);
                 *(u32 *)(obj + 0x4C) = 0;

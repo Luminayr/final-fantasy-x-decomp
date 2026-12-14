@@ -433,26 +433,6 @@ void *func_002B7388(W10PackedResource *resource, int index)
 
 INCLUDE_HASM("game/op/op_2B6B50", func_002B73D8);
 
-typedef struct OpB7590Req {
-    int w0;
-    int w4;
-    s16 h8;
-    int wC;
-    u64 q10;
-    int w18;
-    int w1C;
-    int w20;
-    void *w24;
-    void *w28;
-    int w2C;
-    int w30;
-    int w34;
-    u64 q38;
-    int w40;
-    int w44;
-    u8 pad48[0x28];
-} OpB7590Req;
-
 extern float D_004F4304;
 extern float D_004F4310[4];
 extern float D_004F4324;
@@ -470,14 +450,13 @@ double _b7590_sin(double) __asm__("func_002E7B28");
 void func_002DD900(void *, void *, void *, int);
 void _b7590_func_002B2A80(void *, int, int, int) __asm__("func_002B2A80");
 void _b7590_func_002DCF48(volatile u_long128 *dst, const volatile u_long128 *src) __asm__("func_002DCF48");
-void _b7590_func_002C9B78(int, void *) __asm__("func_002C9B78");
 
 #define B7590_RAD(a) ((a) * 3.1415920257568359375f * 0.00048828125f)
 
-void func_002B7590(int a0, int a1, int a2, void *a3, int a4)
+void func_002B7590(void *model, void *matrix, void *local, void *transform, int packet)
 {
     u8 pad[0x80]; /* DEBT(FAKE): unused 0x80 bytes of frame below the request block */
-    OpB7590Req req;
+    OpMdDrawBlock block;
     float *m;
     u8 *q;
     u_long128 *src;
@@ -528,10 +507,10 @@ void func_002B7590(int a0, int a1, int a2, void *a3, int a4)
     *(u64 *)((u8 *)m + 0x10) = 0x3003400000008004ULL;
     *(u64 *)((u8 *)m + 0x18) = 0x441;
     q = (u8 *)m + 0x20;
-    func_002DD900((u8 *)m + 0x30, a3, v0, 0);
-    func_002DD900((u8 *)m + 0x60, a3, v1, 0);
-    func_002DD900((u8 *)m + 0x90, a3, v2, 0);
-    func_002DD900((u8 *)m + 0xC0, a3, v3, 0);
+    func_002DD900((u8 *)m + 0x30, transform, v0, 0);
+    func_002DD900((u8 *)m + 0x60, transform, v1, 0);
+    func_002DD900((u8 *)m + 0x90, transform, v2, 0);
+    func_002DD900((u8 *)m + 0xC0, transform, v3, 0);
     src = D_004F4250;
     for (i = 3; i >= 0; i--) {
         *(u_long128 *)(q + 0x20) = *(u_long128 *)(q + 0x10);
@@ -544,42 +523,42 @@ void func_002B7590(int a0, int a1, int a2, void *a3, int a4)
         q += 0x30;
     }
     _b7590_func_002B2A80((u8 *)m, (q - (u8 *)m) / 16, 0, 0);
-    _b7590_func_002DCF48((volatile u_long128 *)a2, (const volatile u_long128 *)a2);
-    req.w0 = 0x41C;
-    req.w4 = a4;
-    req.h8 = 0x88;
-    req.wC = 0;
-    req.w18 = 0x80808080;
-    req.w1C = 0x40404040;
-    req.w44 = a1;
-    req.w20 = a1;
-    req.w24 = D_004F4210;
-    req.w28 = D_007641B0;
-    req.w2C = a2;
-    req.w34 = 0x6C00000;
-    req.q38 = 0;
-    req.w40 = 0;
-    _b7590_func_002C9B78(a0, &req);
+    _b7590_func_002DCF48((volatile u_long128 *)local, (const volatile u_long128 *)local);
+    block.request.flags = 0x41C;
+    block.request.x04 = packet;
+    block.request.drawId = 0x88;
+    block.request.x0C.word = 0;
+    block.request.color.packed = 0x80808080;
+    block.request.x1C = 0x40404040;
+    block.request.x44 = matrix;
+    block.request.matrix = matrix;
+    block.request.lightColors = (Vec4 *)D_004F4210;
+    block.request.lightPositions = (Vec4 *)D_007641B0;
+    block.request.localMatrix = local;
+    block.request.packet = (u8 *)0x6C00000;
+    OP_MD_CLEAR_POINTS(&block.request);
+    block.request.x40 = 0;
+    func_002C9B78(model, &block.request);
 }
 
 
-void op_md_draw_map_test(int a, int b, int c)
+void op_md_draw_map_test(int model, void *matrix, int packet)
 {
-    R7Req req;
+    OpMdDrawReq req;
 
-    req.w20 = b;
-    req.w4 = c;
-    req.h8 = 0x88;
-    req.w18 = 0x80808080;
-    req.w0 = 0x41C;
-    req.wC = 0;
-    req.q10 = 0;
-    req.w1C = 0;
-    req.w44 = 0;
-    req.w34 = 0;
-    req.q38 = 0;
-    req.w40 = 0;
-    func_002BCB60(a, &req);
+    req.matrix = matrix;
+    req.x04 = packet;
+    req.drawId = 0x88;
+    req.color.packed = 0x80808080;
+    req.flags = 0x41C;
+    req.x0C.word = 0;
+    req.uv.packed = 0;
+    req.x1C = 0;
+    req.x44 = 0;
+    req.packet = 0;
+    OP_MD_CLEAR_POINTS(&req);
+    req.x40 = 0;
+    func_002BCB60(model, &req);
 }
 
 
@@ -593,7 +572,6 @@ int func_002BAF68(int a, void *req);
 int func_002B7FB0(int a, void *req);
 int op_md_one8_fog(int a, void *req);
 int op_md_one8(int a, void *req);
-void func_002C9B78(void *md, void *req);
 void func_002CA930(void *md, void *req, void *a2, float f);
 
 int op1_md_draw(int a, OpMdDrawReq *req)
@@ -626,7 +604,7 @@ int op1_md_draw(int a, OpMdDrawReq *req)
 }
 
 
-u8 *op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
+u8 *op1_mdc_draw(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
 {
     u8 m0[0x40];
     u8 m40[0x40];
@@ -634,7 +612,7 @@ u8 *op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
     u8 pad[0x80]; /* DEBT(PADDING): unused stack space */
     void *saved_20;
     void *saved_2C;
-    OpMdcEntry *e;
+    MdcModelEntry *e;
     int i;
     u8 *ret;
 
@@ -652,16 +630,16 @@ u8 *op1_mdc_draw(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4)
     i = mdc->count;
     ret = req->packet;
     for (; i > 0; i--, e++) {
-        func_002B56D8(m80, m2, e->mtx);
+        func_002B56D8(m80, m2, e->mat);
         func_002B56D8(m40, m0, m80);
-        func_002C9B78(e->md, req);
+        func_002C9B78(e->pkt, req);
     }
     req->matrix = saved_20;
     req->localMatrix = saved_2C;
     return ret;
 }
 
-int func_002B7CE8(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, void *a5, float f, void *m6)
+int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, void *a5, float f, void *m6)
 {
     u8 m0[0x40];
     u8 m40[0x40];
@@ -669,7 +647,7 @@ int func_002B7CE8(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4,
     u8 pad[0x80]; /* DEBT(PADDING): unused stack space */
     void *saved_20;
     void *saved_2C;
-    OpMdcEntry *e;
+    MdcModelEntry *e;
     int i;
 
     saved_20 = req->matrix;
@@ -684,21 +662,21 @@ int func_002B7CE8(OpMdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4,
     func_002B56D8(m0, m4, m3);
     e = mdc->entries;
     for (i = mdc->count; i > 0; i--, e++) {
-        func_002B56D8(m80, m2, e->mtx);
+        func_002B56D8(m80, m2, e->mat);
         func_002B56D8(m40, m0, m80);
-        func_002B56D8(m80, m6, e->mtx);
-        func_002CA930(e->md, req, a5, f);
+        func_002B56D8(m80, m6, e->mat);
+        func_002CA930(e->pkt, req, a5, f);
     }
     req->matrix = saved_20;
     req->localMatrix = saved_2C;
     return (int)req->packet;
 }
 
-int func_002B7E18(OpMdcHdr *mdc)
+int func_002B7E18(MdcHdr *mdc)
 {
     register int n __asm__("$2") = mdc->count;
     int i = 0;
-    OpMdcEntry *e = mdc->entries;
+    MdcModelEntry *e = mdc->entries;
     register int total __asm__("$6") = 0;
 
     if (n != 0) {
@@ -707,7 +685,7 @@ int func_002B7E18(OpMdcHdr *mdc)
         int c1c = 0x1C;
 
         do {
-            u8 *md = (u8 *)e->md;
+            u8 *md = e->pkt;
             u8 *p = md + 0x20;
             register int tag __asm__("$3");
 

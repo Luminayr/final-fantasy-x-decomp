@@ -50,7 +50,6 @@ void op_m_copy(void *dst, void *src);
 void func_2067600(void);
 struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
-int func_002BCB60(int a, void *req);
 
 typedef struct SlotTbl18 { /* DEBT(NAME): object with a table at +0x18, either absolute pointer or offset from the object */
     u8 pad00[0x18];

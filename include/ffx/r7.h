@@ -109,25 +109,6 @@ void func_002E09C8(void *data);
 extern int D_00568E80;
 extern int D_00568E84;
 
-/* DEBT(NAME): request block of func_002BCB60 (0x48 bytes), offsets from op_md_draw_map_test */
-typedef struct R7Req {
-    int w0;
-    int w4;
-    s16 h8;
-    u8 padA[2];
-    int wC;
-    u64 q10;
-    int w18;
-    int w1C;
-    int w20;
-    u8 pad24[0x34 - 0x24];
-    int w34;
-    u64 q38;
-    int w40;
-    int w44;
-    u8 pad48[0x20]; /* DEBT(PADDING): frame size of op_md_draw_map_test */
-} R7Req;
-
 /* DEBT(NAME): thread argument of func_002D21A8 */
 typedef struct R7Thr {
     u8 pad00[0x20];

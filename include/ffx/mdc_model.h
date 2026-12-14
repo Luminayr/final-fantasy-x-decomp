@@ -20,4 +20,6 @@ typedef struct MdcHdr {
     MdcModelEntry entries[0];
 } MdcHdr;
 
+u8 *func_002A7318(const MdcHdr *model, s32 index);
+
 #endif

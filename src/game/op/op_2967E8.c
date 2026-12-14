@@ -1278,10 +1278,10 @@ void func_00298740(s32 i) {
         MMI_SQ_ZERO(0, temp_3);
         MMI_SQ_ZERO(0x10, temp_3);
         temp_3->b17 = 0;
-        temp_3->pad14[0] = 0xFF;
+        temp_3->mdcSlot[0] = 0xFF;
         temp_3->b16 = 0;
         temp_3->color10 = 0x80808080;
-        temp_3->pad14[1] = 0xFF;
+        temp_3->mdcSlot[1] = 0xFF;
         temp_3->color18 = 0x80808080;
         temp_3->hE = 0xFFFF;
         if (temp_7 != 0) {

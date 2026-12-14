@@ -1,5 +1,6 @@
 /* tu_133 0x184ea0-0x187260: low; ~yiPacketConvToOMD (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/model_draw.h"
 #include "ffx/v2.h"
 
 typedef struct S2DmaCtl { u8 f0 : 1; u8 f1 : 1; u8 f2 : 2; u8 f4 : 2; u8 f6 : 1; u8 f7 : 1; } S2DmaCtl;
@@ -415,7 +416,6 @@ void func_00184F50(u64, u64, int, int);
 void func_001786F8(int a);
 void func_00178730(int a);
 s32 Sg_PacketGetPtr(void);
-void op_md_draw_map_test(int a, int b, int c);
 void func_001855C0(void *, float *, float *, void *, float, u64, u64);
 
 int yiPacketConvToOMD_DRAWACC(void *a0, YiMesh1854D8 *a1, float *a2, float *a3, void *a4, u64 a5, u64 scissor, float scale)
@@ -506,7 +506,7 @@ int yiPacketConvToOMD_DRAWACC(void *a0, YiMesh1854D8 *a1, float *a2, float *a3, 
     func_00184F50(a5, scissor, w, h);
     func_001786F8((int)a0);
     func_00178730((int)a0);
-    op_md_draw_map_test((int)a1, (int)mat, Sg_PacketGetPtr());
+    op_md_draw_map_test((int)a1, mat, Sg_PacketGetPtr());
     func_002DA610(0, 0);
     func_00185408();
     func_001855C0(a1, min, max, a4, scale, a5, scissor);

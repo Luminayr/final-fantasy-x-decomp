@@ -970,7 +970,7 @@ void opp_gline(void *arg0, OpusPool *arg1)
 void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 
 void func_002B06B0(ScriptThread *thread) {
-    OpMdcHdr *model;
+    MdcHdr *model;
     ScriptSub *sub;
     OpMdDrawReq *draw;
     OpusPool *pool;
@@ -1006,7 +1006,7 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     void *p100 = (u8 *)arg0 + 0x100;
     ScriptSub *t = o->sub;
     register s16 *pA8 __asm__("$22") = t->a8.drawArgs; /* DEBT(REG): retain draw arguments in s6 across matrix calls. */
-    OpMdcHdr *ret;
+    MdcHdr *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100));
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
@@ -1029,7 +1029,7 @@ void opp_mdc_point4(void *arg0, OpusPool *arg1)
     void *p100 = (u8 *)arg0 + 0x100;
     ScriptSub *t = o->sub;
     register s16 *pA8 __asm__("$22") = t->a8.drawArgs; /* DEBT(REG): retain draw arguments in s6 across matrix calls. */
-    OpMdcHdr *ret;
+    MdcHdr *ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100));
     *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
