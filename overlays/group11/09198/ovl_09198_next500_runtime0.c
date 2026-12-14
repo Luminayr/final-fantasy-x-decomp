@@ -1,7 +1,8 @@
+#include "particle_bindings.h"
 #include "v6_runtime.h"
 
 extern u8 D_01B00000[];
-extern char *D_01B00880[];
+extern PartPointers D_01B00880;
 extern char D_01B0A768[];
 extern char D_01B0A798[];
 extern HeapCfg *D_01B0A7B0[64];
@@ -262,49 +263,9 @@ void func_01B01290(OvlR6Obj *o)
     }
 }
 
-void func_01B012F8(char *base, u16 *offs)
+void func_01B012F8(ScriptWork *work, void *context)
 {
-    char **dst = D_01B00880;
-
-    if (offs[2] != 0) {
-        dst[2] = base + (offs[2] + 0xA0);
-    }
-    if (offs[3] != 0) {
-        dst[3] = base + (offs[3] + 0xA0);
-    }
-    if (offs[4] != 0) {
-        dst[4] = base + (offs[4] + 0xA0);
-    }
-    if (offs[5] != 0) {
-        dst[5] = base + (offs[5] + 0xA0);
-    }
-    if (offs[6] != 0) {
-        dst[6] = base + (offs[6] + 0xA0);
-    }
-    if (offs[7] != 0) {
-        dst[7] = base + (offs[7] + 0xA0);
-    }
-    if (offs[8] != 0) {
-        dst[8] = base + (offs[8] + 0xA0);
-    }
-    if (offs[9] != 0) {
-        dst[9] = base + (offs[9] + 0xA0);
-    }
-    if (offs[10] != 0) {
-        dst[10] = base + (offs[10] + 0xA0);
-    }
-    if (offs[11] != 0) {
-        dst[11] = base + (offs[11] + 0xA0);
-    }
-    if (offs[12] != 0) {
-        dst[12] = base + (offs[12] + 0xA0);
-    }
-    if (offs[13] != 0) {
-        dst[13] = base + (offs[13] + 0xA0);
-    }
-    if (offs[14] != 0) {
-        dst[14] = base + (offs[14] + 0xA0);
-    }
+    bindPartData(&D_01B00880, work, context);
 }
 
 void func_01B01410(void)
