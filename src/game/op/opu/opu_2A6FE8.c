@@ -3206,7 +3206,7 @@ s16 *opu_dvd(ScriptThread *th, s16 *pc)
                 pc += 4;
                 break;
             }
-            Ch_Dispose((int)owu_chr_status[i].chr); /* DEBT(TYPE): prototype takes an int */
+            Ch_Dispose(owu_chr_status[i].chr);
             ChN_DataDispose(id, 1);
             ChN_DisposeSystemMGRP(id, pc[3]);
         }

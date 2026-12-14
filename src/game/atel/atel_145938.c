@@ -318,7 +318,7 @@ again:
         }
         break;
     case 2:
-        func_00139A00(*(s32 *)((u8 *)D_0058E3D8 + 0x48), 0);
+        func_00139A00(D_0058E3D8->script, 0);
         *st = 3;
         break;
     case 3:
@@ -459,7 +459,6 @@ extern int func_00145188(int);
 extern void SndStopStream(void);
 extern int ChN_ExistSystemMGRP(int, int);
 extern void ChN_DisposeSystemMGRP(int, int);
-extern void TkCh_Dispose(int v);
 
 void AtelEventRemoveForBattle(int v)
 {
@@ -534,7 +533,7 @@ void AtelEventRemoveForBattle(int v)
         if (w->b33 & 0x10) {
             if (!(w->flags34.w & 0x400000)) {
                 if (w->attachments.parts.characters[0] != 0) {
-                    TkCh_Dispose((int)w->attachments.parts.characters[0]);
+                    TkCh_Dispose(w->attachments.parts.characters[0]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[0], 0);
                     }
@@ -549,7 +548,7 @@ void AtelEventRemoveForBattle(int v)
         if (w->b33 & 0x20) {
             if (!(w->flags34.w & 0x400000)) {
                 if (w->attachments.parts.characters[1] != 0) {
-                    TkCh_Dispose((int)w->attachments.parts.characters[1]);
+                    TkCh_Dispose(w->attachments.parts.characters[1]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[1], 0);
                     }
@@ -566,14 +565,14 @@ void AtelEventRemoveForBattle(int v)
             w->b33 &= ~1;
             for (j = 0; j < 2; j++) {
                 if (w->attachments.parts.characters[j] != 0) {
-                    TkCh_Dispose((int)w->attachments.parts.characters[j]);
+                    TkCh_Dispose(w->attachments.parts.characters[j]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[j], 0);
                     }
                     w->attachments.parts.characters[j] = 0;
                 }
             }
-            TkCh_Dispose((int)w->ptr9C);
+            TkCh_Dispose(w->ptr9C);
             if (dispose != 0) {
                 ChN_DataDispose(w->hA8, 0);
             }
@@ -1031,7 +1030,7 @@ again:
         for (i = 0; i < D_0058D438; i++) {
             AtelGetBasicWork(i)->flags34.w |= 4;
         }
-        ((u8 *)D_0058E3D8)[0x1EA] = 3;
+        D_0058E3D8->b1EA = 3;
         ret = 1;
         func_0014ADA8();
         break;

@@ -103,7 +103,7 @@ int func_001B4350(int id, BtlChr *p, int flags) {
             p->f3A = 1;
         }
         if (flags & 1) {
-            Ch_Dispose((int)chr); /* DEBT(CAST): prototype takes the character as int */
+            Ch_Dispose(chr);
             p->chr = 0;
         }
     }
@@ -140,7 +140,7 @@ void MsBtlChrFreeAll(void)
     for (i = 0; i < 0x5D; i++) {
         c = MsGetChr(i);
         if (c->chr != 0 && c->f12 == 0) {
-            Ch_Dispose((int)c->chr); /* DEBT(TYPE): s2.h takes the Chr as int */
+            Ch_Dispose(c->chr);
         }
     }
     for (i = 0; i < 0x5D; i++) {

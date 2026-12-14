@@ -35,7 +35,6 @@ extern u8 D_0058F919;
 void func_0010A220(Chr *c);
 int func_001AC128(int v);
 int Ch_CheckHandle(Chr *chr);
-void Ch_Dispose(int v);
 
 #ifdef FFX_Q2_H
 /* table indices clamped to the table size */

@@ -239,10 +239,10 @@ again:
     case 9:
         D_00693B70++;
         if (D_00693B70 < total) {
-            u8 *w = AtelGetBasicWork(D_00693B70);
+            Actor *w = AtelGetBasicWork(D_00693B70);
             int id = func_0013B068(w);
             register int ok __asm__("$5") = 0;
-            if (w[0xAA] == 1 && *(void **)(w + 0x9C) != 0) {
+            if (w->stateAA == 1 && w->ptr9C != 0) {
                 ok = (u32)id < 7;
             }
             if (ok) {
@@ -262,17 +262,17 @@ again:
         st = 3;
         goto again;
     case 3: {
-        u8 *w = AtelGetBasicWork(D_00693B70);
+        Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
-        if (*(u16 *)(w + 0xB14) & 1) {
+        if (w->hB14 & 1) {
             if (D_00693AF0[id] != TkMenuGetWeapon(id)) {
-                if (*(void **)(w + 0xAF4) != 0) {
-                    TkCh_Dispose(*(void **)(w + 0xAF4));
+                if (w->attachments.parts.characters[0] != 0) {
+                    TkCh_Dispose(w->attachments.parts.characters[0]);
                 }
-                ChN_DataDispose(*(u16 *)(w + 0xB04), 0);
-                *(void **)(w + 0xAF4) = 0;
-                *(u16 *)(w + 0xB04) = MsGetSaveChrWeaponModel(id);
-                Ch_DataRead(*(u16 *)(w + 0xB04));
+                ChN_DataDispose(w->hB04[0], 0);
+                w->attachments.parts.characters[0] = 0;
+                w->hB04[0] = MsGetSaveChrWeaponModel(id);
+                Ch_DataRead(w->hB04[0]);
                 *stp = 4;
                 goto case_4;
             }
@@ -284,39 +284,39 @@ again:
     }
     case 4:
     case_4: {
-        u8 *w = AtelGetBasicWork(D_00693B70);
-        if (Ch_DataReadSync(*(u16 *)(w + 0xB04)) == 1) {
+        Actor *w = AtelGetBasicWork(D_00693B70);
+        if (Ch_DataReadSync(w->hB04[0]) == 1) {
             break;
         }
         st = 5;
         goto again;
     }
     case 5: {
-        u8 *w = AtelGetBasicWork(D_00693B70);
-        void *ch = TkCh_Allocate(*(u16 *)(w + 0xB04));
-        *(void **)(w + 0xAF4) = ch;
+        Actor *w = AtelGetBasicWork(D_00693B70);
+        Chr *ch = TkCh_Allocate(w->hB04[0]);
+        w->attachments.parts.characters[0] = ch;
         Ch_SoundSetId(ch, 0xF);
-        TkCh_BindToElem(*(u16 *)(w + 0xA8), *(void **)(w + 0xAF4), *(void **)(w + 0x9C), *(int *)(w + 0xAFC), 0);
-        Ch_EnClip(*(void **)(w + 0xAF4), *(u32 *)(w + 0xB08) & 1);
-        Ch_Vu1SetClipmode(*(void **)(w + 0xAF4), (*(u32 *)(w + 0xB08) >> 1) & 1);
+        TkCh_BindToElem(w->hA8, w->attachments.parts.characters[0], w->ptr9C, w->attachments.parts.values[0], 0);
+        Ch_EnClip(w->attachments.parts.characters[0], w->clipFlags[0].enabled);
+        Ch_Vu1SetClipmode(w->attachments.parts.characters[0], w->clipFlags[0].mode);
         st = 6;
         goto again;
     }
     case 6: {
-        u8 *w = AtelGetBasicWork(D_00693B70);
+        Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
-        if (*(u16 *)(w + 0xB14) & 2) {
+        if (w->hB14 & 2) {
             if (D_00693B10[id] != TkMenuGetArmor(id)) {
-                if (*(void **)(w + 0xAF8) != 0) {
-                    TkCh_Dispose(*(void **)(w + 0xAF8));
+                if (w->attachments.parts.characters[1] != 0) {
+                    TkCh_Dispose(w->attachments.parts.characters[1]);
                 }
-                if (*(u16 *)(w + 0xB06) != 0) {
-                    ChN_DataDispose(*(u16 *)(w + 0xB06), 0);
+                if (w->hB04[1] != 0) {
+                    ChN_DataDispose(w->hB04[1], 0);
                 }
-                *(void **)(w + 0xAF8) = 0;
-                *(u16 *)(w + 0xB06) = MsGetSaveChrArmorModel(id);
-                if (*(u16 *)(w + 0xB06) != 0) {
-                    Ch_DataRead(*(u16 *)(w + 0xB06));
+                w->attachments.parts.characters[1] = 0;
+                w->hB04[1] = MsGetSaveChrArmorModel(id);
+                if (w->hB04[1] != 0) {
+                    Ch_DataRead(w->hB04[1]);
                     *stp = 7;
                     break;
                 }
@@ -330,21 +330,21 @@ again:
         goto again;
     }
     case 7: {
-        u8 *w = AtelGetBasicWork(D_00693B70);
-        if (Ch_DataReadSync(*(u16 *)(w + 0xB06)) == 1) {
+        Actor *w = AtelGetBasicWork(D_00693B70);
+        if (Ch_DataReadSync(w->hB04[1]) == 1) {
             break;
         }
         st = 8;
         goto again;
     }
     case 8: {
-        u8 *w = AtelGetBasicWork(D_00693B70);
-        void *ch = TkCh_Allocate(*(u16 *)(w + 0xB06));
-        *(void **)(w + 0xAF8) = ch;
+        Actor *w = AtelGetBasicWork(D_00693B70);
+        Chr *ch = TkCh_Allocate(w->hB04[1]);
+        w->attachments.parts.characters[1] = ch;
         Ch_SoundSetId(ch, 0xF);
-        TkCh_BindToElem(*(u16 *)(w + 0xA8), *(void **)(w + 0xAF8), *(void **)(w + 0x9C), *(int *)(w + 0xB00), 1);
-        Ch_EnClip(*(void **)(w + 0xAF8), *(u32 *)(w + 0xB0C) & 1);
-        Ch_Vu1SetClipmode(*(void **)(w + 0xAF8), (*(u32 *)(w + 0xB0C) >> 1) & 1);
+        TkCh_BindToElem(w->hA8, w->attachments.parts.characters[1], w->ptr9C, w->attachments.parts.values[1], 1);
+        Ch_EnClip(w->attachments.parts.characters[1], w->clipFlags[1].enabled);
+        Ch_Vu1SetClipmode(w->attachments.parts.characters[1], w->clipFlags[1].mode);
         st = 9;
         goto again;
     }

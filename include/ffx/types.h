@@ -733,7 +733,8 @@ struct ChrEnt { /* size 0x30 */
     ChrSlotData *data;
     s32 w04; /* DEBT(NAME): saved by func_00123878. */
     s32 w08; /* DEBT(NAME): saved by func_00123878. */
-    u8 pad0C[8];
+    s32 w0C;
+    u8 pad10[4];
     float f14;
     s8 b18;
     u8 pad19[0x17];

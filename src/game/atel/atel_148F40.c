@@ -847,7 +847,6 @@ Chr *TkCh_Allocate2(int id, int v) {
     return c;
 }
 
-/* DEBT(CAST): shared declarations retain untyped handles or buffers at these calls. */
 void TkCh_BindToElem(s32 a, Chr *b, Chr *c, s32 d, s32 e)
 {
     if (a == 7)
@@ -856,7 +855,7 @@ void TkCh_BindToElem(s32 a, Chr *b, Chr *c, s32 d, s32 e)
         {
             if (e == 0)
             {
-                graphicCharacterInstanceSetMeshSegmentAlpha((s32) c, 1, 1);
+                graphicCharacterInstanceSetMeshSegmentAlpha(c, 1, 1);
             }
         }
     }
@@ -1081,9 +1080,9 @@ void func_0014AEA0(void)
     D_0058E410 = -1;
 }
 
-void TkCh_Dispose(int v)
+void TkCh_Dispose(Chr *v)
 {
-    if (!Ch_CheckHandle((Chr *)v)) {
+    if (!Ch_CheckHandle(v)) {
         Ch_Dispose(v);
     }
 }
@@ -1170,7 +1169,7 @@ void func_0014B0B0(Actor *actor, s32 index)
     entry = (Chr **)((u8 *)base + offset);
     chr = *entry;
     if (chr != 0) {
-        TkCh_Dispose((s32)chr); /* DEBT(CAST): legacy integer character handle. */
+        TkCh_Dispose(chr);
         *entry = 0;
     }
     if ((index == 0) && (actor->hA8 == 7)) {

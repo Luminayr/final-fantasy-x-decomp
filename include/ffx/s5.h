@@ -126,7 +126,6 @@ extern s32 D_00693B70;
 extern s32 D_00693AF0[];
 extern s32 D_00693B10[];
 
-void TkCh_Dispose(int v);
 int Ch_DataReadSync(int v);
 int func_0013B068(Actor *a);
 int ChN_DataDispose(int, int);

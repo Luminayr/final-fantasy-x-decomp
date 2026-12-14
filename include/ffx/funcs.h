@@ -3800,6 +3800,8 @@ void func_002D70D8(u32 a);
 void Ch_ClutEnable(Chr *chr, int v);
 void Ch_ClutMapping(Chr *chr, s32 copy);
 void Ch_ClutCreate(Chr *chr);
+void Ch_Dispose(Chr *chr);
+void TkCh_Dispose(Chr *chr);
 void Ch_ClutDispose(void *p);
 u8 *Ch_ClutGetPtr(Chr *chr, s32 i);
 s32 Ch_ClutGetSize(Chr *a, s32 i);

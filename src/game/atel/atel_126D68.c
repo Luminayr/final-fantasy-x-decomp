@@ -17,7 +17,6 @@ s32 func_00126D68(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return 1;
 }
 
-void TkCh_Dispose(int v);
 /* DEBT(FAKE) */
 s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     s32 _cond;
@@ -48,7 +47,7 @@ s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
                 func_00126D68(a, op, ctx);
                 var_6 = var_17;
             } while ((_cond = (var_17 < 2)) != 0);
-            TkCh_Dispose((s32) a->ptr9C);
+            TkCh_Dispose(a->ptr9C);
             a->flags38.raw &= ~0x10;
             if (temp_20 != 0) {
                 ChN_DataDispose((s32) a->hA8, 0);

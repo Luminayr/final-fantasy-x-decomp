@@ -559,7 +559,6 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, v
 }
 
 void AtelSetUpCtrlWork(int a);
-void TkCh_Dispose(int v);
 
 void AtelActorRemove(void)
 {
@@ -580,12 +579,12 @@ void AtelActorRemove(void)
 
             for (j = 1; j >= 0; j--, p++) {
                 if (*p != 0) {
-                    TkCh_Dispose((int)*p);
+                    TkCh_Dispose(*p);
                     *p = 0;
                 }
             }
             if (a->ptr9C != 0) {
-                TkCh_Dispose((int)a->ptr9C);
+                TkCh_Dispose(a->ptr9C);
                 a->ptr9C = 0;
                 a->flags38.raw &= ~0x10;
             }

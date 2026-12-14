@@ -17,7 +17,6 @@ extern char D_00568F38[];
 extern char D_00568F40[];
 void func_00100108(void *);
 s32 SgRealloc(s32 a, s32 b);
-void Ch_Dispose(s32 v);
 
 void func_001008D8(Chr *chr)
 {
@@ -805,7 +804,7 @@ void Ch_DisposeAll(void)
     if (D_00300664 != 0) {
         for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
             if (p->active) {
-                Ch_Dispose((s32)p);
+                Ch_Dispose(p);
             }
         }
         func_0011D590((s32)D_00300664, 6);
@@ -1259,46 +1258,35 @@ void func_001031F8(void)
     D_0057CE88 = 0x1;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void Ch_Dispose(s32 v) {
-    s32 _cond;
-    s32 temp_4;
-    s32 var_18;
-    register s32 var_19 __asm__("$19");
-    void *temp_16;
-    register void *temp_20 __asm__("$20");
+void Ch_Dispose(Chr *chr)
+{
+    ChrHdr *hdr;
+    int i;
 
-    if (Ch_CheckHandle(v) == 0) {
-        Ch_ClutDispose((void *) v);
-        if (!((*(s32 *)((u8 *)((*(void **)((u8 *)(v) + (0x1D0)))) + (0x70))) & 2)) {
-            op_et_monster_free((Chr *) v);
+    if (Ch_CheckHandle(chr) == 0) {
+        Ch_ClutDispose(chr);
+        if (!(chr->param->w70 & 2)) {
+            op_et_monster_free(chr);
         }
-        (*(s8 *)((u8 *)(v) + (2))) = 0;
-        if (Sg_GetPlayer() == v) {
+        chr->active = 0;
+        if (Sg_GetPlayer() == (s32)chr) {
             Sg_SetPlayer(0);
         }
-        temp_20 = (*(void **)((u8 *)(v) + (0x1CC)));
-        var_18 = 0;
-        if ((*(u16 *)((u8 *)(temp_20) + (6))) != 0) {
-            var_19 = 0;
-            do {
-                var_18 += 1;
-                temp_16 = (*(s32 *)((u8 *)(v) + (0x1C8))) + var_19;
-                temp_4 = (*(s32 *)((u8 *)(temp_16) + (4)));
-                var_19 += 0x30;
-                func_0011D590(temp_4, 6);
-                func_0011D590((*(s32 *)((u8 *)(temp_16) + (8))), 6);
-                func_0011D590((*(s32 *)((u8 *)(temp_16) + (0xC))), 6);
-            } while ((_cond = (var_18 < (s32) (*(u16 *)((u8 *)(temp_20) + (6))))) != 0);
+        hdr = chr->hdr;
+        for (i = 0; i < hdr->h06; i++) {
+            ChrEnt *entry = &chr->ents[i];
+            func_0011D590(entry->w04, 6);
+            func_0011D590(entry->w08, 6);
+            func_0011D590(entry->w0C, 6);
         }
-        if ((*(s32 *)((u8 *)(v) + (0x708))) != 0) {
-            chr_texanim_del((*(s32 *)((u8 *)(v) + (0x70C))));
+        if (chr->textureAnim != 0) {
+            chr_texanim_del(chr->textureAnimSlot);
         }
-        func_0011D590((*(s32 *)((u8 *)(v) + (0x320))), 6);
-        func_0011D590((*(s32 *)((u8 *)(v) + (0x1C8))), 6);
-        func_0011D590((*(s32 *)((u8 *)(v) + (0x754))), 6);
-        func_0011D590((*(s32 *)((u8 *)(v) + (0x6E8))), 6);
-        func_0011D590((*(s32 *)((u8 *)(v) + (0x324))), 6);
+        func_0011D590((s32)chr->slots, 6);
+        func_0011D590((s32)chr->ents, 6);
+        func_0011D590((s32)chr->p754, 6);
+        func_0011D590((s32)chr->work6E8, 6);
+        func_0011D590((s32)chr->p324, 6);
         func_001031F8();
     }
 }
@@ -1349,7 +1337,7 @@ s32 Ch_MemMove(void)
             }
         }
         {
-            int d = func_0011CDE8((u8 *)c + 0x320, &moved);
+            int d = func_0011CDE8(&c->slots, &moved);
             if (d != 0) {
                 func_00103358(c, d);
             }
@@ -1360,25 +1348,25 @@ s32 Ch_MemMove(void)
                 Ch_MotionRemappingFcurve(c, d);
             }
         }
-        func_0011CDE8((u8 *)c + 0x1C8, &moved);
-        func_0011CDE8((u8 *)c + 0x324, &moved);
-        if (*(void **)((u8 *)c + 0x1C8) != 0) {
+        func_0011CDE8(&c->ents, &moved);
+        func_0011CDE8(&c->p324, &moved);
+        if (c->ents != 0) {
             int i;
-            for (i = 0; i < *(u16 *)(*(u8 **)((u8 *)c + 0x1CC) + 6); i++) {
-                u8 *e = *(u8 **)((u8 *)c + 0x1C8) + i * 0x30;
-                func_0011CDE8(e + 8, &moved);
-                func_0011CDE8(e + 4, &moved);
-                func_0011CDE8(e + 0xC, &moved);
+            for (i = 0; i < c->hdr->h06; i++) {
+                ChrEnt *e = &c->ents[i];
+                func_0011CDE8(&e->w08, &moved);
+                func_0011CDE8(&e->w04, &moved);
+                func_0011CDE8(&e->w0C, &moved);
             }
         }
-        if (func_0011CDE8((u8 *)c + 0x6E8, &moved) != 0) {
+        if (func_0011CDE8(&c->work6E8, &moved) != 0) {
             Ch_TextureReMapping(c);
         }
-        if (*(void **)((u8 *)c + 0x708) != 0) {
-            void *p = (void *)texanim_malloc_memory_get((int)(*(void **)((u8 *)c + 0x70C)));
+        if (c->textureAnim != 0) {
+            void *p = (void *)texanim_malloc_memory_get(c->textureAnimSlot);
             int d = func_0011CDE8(&p, &moved);
             if (d != 0) {
-                texanim_malloc_memory_set((int)(*(void **)((u8 *)c + 0x70C)), d);
+                texanim_malloc_memory_set(c->textureAnimSlot, d);
             }
         }
         if (c->cluts != 0) {
