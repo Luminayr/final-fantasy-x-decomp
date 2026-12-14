@@ -982,7 +982,6 @@ void opus_mdc_free(int res, Chr *chr, int addr);
 int func_002A7120(int a, int b, int c);
 void *op_malloc(void *, int);
 int opus_get_chr_status_index(Chr *, int, int);
-void func_002B0DC8(void *, void *, void *, void *, void *);
 
 u16 *opu_mdc(ScriptThread *th, u16 *pc)
 {
@@ -1065,7 +1064,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         func_002B56D8(mC0, th->m2C0[0], mC0);
         mdc = rcefChrDraw(m100, th, pool, sub, (s16)pc[1]);
         m100->flags |= 0x40;
-        func_002B0DC8(m100, th, pool, sub, pc + 1);
+        func_002B0DC8(m100, th, pool, sub, (s16 *)pc + 1);
         pc += 6;
         pool->packetCursor = op1_mdc_draw(mdc, m100, slot, th->localMatrix[0], th->m2C0[0]);
         break;

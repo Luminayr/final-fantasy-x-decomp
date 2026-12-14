@@ -8,7 +8,10 @@
 #define OP_MD_CLEAR_POINTS(req) (*(u64 *)&(req)->points = 0)
 
 u8 *op1_mdc_draw(MdcHdr *mdc, OpMdDrawReq *req, void *model, void *local, void *camera);
-void func_002B0400(void *, void *, void *, void *, void *);
+void func_002B0228(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
+void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
+void func_002B0BF0(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
+void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args);
 void *func_002B0178(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, s32 id);
 void *rcefChrDraw(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, s32 id);
 void *opps_mdc_init_notc(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, int id);

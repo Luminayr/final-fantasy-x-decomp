@@ -1461,9 +1461,41 @@ void func_002A9960(void *p);
 void func_002A9A70(ScriptThread *th, ScriptSub *sub, void *p);
 void op_ota_encount1_draw(void *p);
 int func_001AE5D8(void);
+/* Encounter modes 8-11 append one record per model, then the
+   transformed vertex and normal buffers used by the draw callbacks. */
+typedef struct EncModel {
+    u8 active, flags;
+    u16 age;
+    OmdH *model;
+    float *vertices;
+    float *normals;
+    float position[4];
+    float displacement[4];
+    float velocity[4];
+    float acceleration[4];
+    float spin[4];
+    float radius, angle, initialY;
+    u32 pad6C;
+} EncModel;
+
+typedef struct EncModels {
+    s32 mode;
+    u16 first, count;
+    u8 pad08[8];
+    OpusPool *pool;
+    ScriptSub *sub;
+    u8 pad18[0x48];
+    float local[4][4];
+    u8 padA0[0x40];
+    float upper[4], lower[4];
+    float maxRadius;
+    u8 pad104[0xC];
+    EncModel entries[0];
+} EncModels;
+
 int func_002AA6C8(int res, int start, int n);
-void opus_encount4_init(void *p, int res, void *p324, ScriptSub *sub, s16 *pc);
-int opus_encount4_calc(void *p, ScriptThread *th, void *obj300, ScriptSub *sub, void *no, s16 *pc);
+void opus_encount4_init(EncModels *p, int res, OpusPool *p324, ScriptSub *sub, s16 *pc);
+int opus_encount4_calc(EncModels *p, ScriptThread *th, OpusPool *obj300, ScriptSub *sub, ScriptSub *no, s16 *pc);
 void func_002AAF30(void *p, s16 *pc);
 void func_002AB178(void *p, s16 *pc);
 void func_002B2E10(void (*fn)(void *), void *arg, int a, int b);
@@ -1556,30 +1588,30 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         }
         break;
     case 8: {
-        void *p = op_malloc(*(void **)((u8 *)th + 0x3A8), func_002AA6C8(res, pc[2], pc[3]));
+        EncModels *p = op_malloc(th->pool.heap, func_002AA6C8(res, pc[2], pc[3]));
         s16 *old_pc = pc;
-        void *p324;
-        __asm__("" : "+r"(old_pc));
-        p324 = *(void **)((u8 *)th + 0x324);
-        *(void **)((u8 *)sub + 0xBC) = p;
+        OpusPool *p324;
+        __asm__("" : "+r"(old_pc)); /* DEBT(ORDER): preserve the command start before advancing past the operands */
+        p324 = th->pool.slots.owner;
+        sub->pBC = p;
         pc += 5;
         opus_encount4_init(p, res, p324, sub, old_pc);
         break;
     }
     case 9: {
-        u8 *obj300 = (u8 *)th + 0x300;
+        OpusPool *obj300 = &th->pool;
         void *no = opus_no_get(obj300, sub, pc[2]);
-        if (opus_encount4_calc(*(void **)((u8 *)sub + 0xBC), th, obj300, sub, no, pc) == 0) {
-            *(u16 *)((u8 *)sub + 0xB0) |= 0x8000;
+        if (opus_encount4_calc(sub->pBC, th, obj300, sub, no, pc) == 0) {
+            sub->hB0 |= 0x8000;
         }
         pc += 3;
         break;
     }
     case 10:
     case 11: {
-        void *p = *(void **)((u8 *)sub + 0xBC);
+        EncModels *p = sub->pBC;
         void *m = opus_local_get(th, sub);
-        op_m_copy((u8 *)p + 0x60, m);
+        op_m_copy(p->local, m);
         if (mode == 10) {
             func_002B2E50(func_002AAF30, p, pc, 1);
         } else {
@@ -2271,79 +2303,79 @@ int func_002AA6C8(int res, int start, int n)
     for (i = 0; i < n; i++) {
         total += ((OmdH *)op_oef2_a_get((struct Oef2Hdr *)res, 4, start++))->vc;
     }
-    return total * 16 + (0x110 + n * 0x70);
+    return total * 16 + (sizeof(EncModels) + n * sizeof(EncModel));
 }
 
 float func_002B3E38(float, float);
 
-void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *pc)
+void opus_encount4_init(EncModels *p_arg, int res, OpusPool *p324, ScriptSub *sub, s16 *pc)
 {
-    u8 *w = (u8 *)p_arg;
-    u8 *p = w + 0x110;
+    EncModels *w = p_arg;
+    EncModel *p = w->entries;
     float *vbuf;
-    register int i __asm__("$21");
+    register int i __asm__("$21"); /* DEBT(REG): retain the model index across resource calls */
     int idx;
 
-    *(s32 *)(w + 0x0) = pc[4];
-    *(u16 *)(w + 0x4) = pc[2];
-    *(u16 *)(w + 0x6) = pc[3];
-    *(float *)(w + 0xE8) = -65536.0f;
-    *(float *)(w + 0xE4) = -65536.0f;
-    *(float *)(w + 0xE0) = -65536.0f;
-    *(float *)(w + 0xF8) = 65536.0f;
-    *(float *)(w + 0xF4) = 65536.0f;
-    *(float *)(w + 0xF0) = 65536.0f;
-    *(void **)(w + 0x10) = p324;
-    *(void **)(w + 0x14) = sub;
-    *(float *)(w + 0x100) = 0.0f;
+    w->mode = pc[4];
+    w->first = pc[2];
+    w->count = pc[3];
+    w->upper[2] = -65536.0f;
+    w->upper[1] = -65536.0f;
+    w->upper[0] = -65536.0f;
+    w->lower[2] = 65536.0f;
+    w->lower[1] = 65536.0f;
+    w->lower[0] = 65536.0f;
+    w->pool = p324;
+    w->sub = sub;
+    w->maxRadius = 0.0f;
 
-    vbuf = (float *)(p + *(u16 *)(w + 6) * 0x70);
-    idx = *(u16 *)(w + 4);
+    vbuf = (float *)(p + w->count);
+    idx = w->first;
     i = 0;
-    if (*(u16 *)(w + 6) != 0) {
-        register u32 lim __asm__("$2");
+    if (w->count != 0) {
+        register u32 lim __asm__("$2"); /* DEBT(REG): reuse v0 for the loop bound */
         do {
-        u8 *mdl;
-        register u32 nv1_u __asm__("$8");
+        OmdH *mdl;
+        register u32 nv1_u __asm__("$8"); /* DEBT(REG): hold the unsigned vertex count in t0 */
         s16 *vp;
-        register float sx __asm__("$f2");
-        register float sy __asm__("$f5");
-        register float sz __asm__("$f3");
+        register float sx __asm__("$f2"); /* DEBT(REG): accumulate X in f2 */
+        register float sy __asm__("$f5"); /* DEBT(REG): accumulate Y in f5 */
+        register float sz __asm__("$f3"); /* DEBT(REG): accumulate Z in f3 */
         float cx, cy, cz;
         int j;
-        register int i_next __asm__("$23");
+        register int i_next __asm__("$23"); /* DEBT(REG): preserve the next index across random calls */
 
-        p[0] = 1;
-        p[1] = 0;
-        *(u16 *)(p + 2) = 0;
+        p->active = 1;
+        p->flags = 0;
+        p->age = 0;
         mdl = op_oef2_a_get((struct Oef2Hdr *)res, 4, idx);
 
         {
             u32 voff;
             s32 nv1_sh;
             sz = 0.0f;
-            nv1_u = *(u16 *)(mdl + 0x12);
+            nv1_u = (u16)mdl->vc;
             j = 0;
-            voff = *(u32 *)(mdl + 8);
+            voff = mdl->va;
             sy = sz;
             nv1_sh = (s32)nv1_u << 16;
-            *(u8 **)(p + 4) = mdl;
-            vp = (s16 *)(mdl + voff);
+            p->model = mdl;
+            vp = (s16 *)((u8 *)mdl + voff);
             sx = sz;
             if (nv1_sh > 0) {
                 i_next = i + 1;
                 do {
-                    register s32 tmp __asm__("$5");
+                    register s32 tmp __asm__("$5"); /* DEBT(REG): reuse a1 for each vertex coordinate */
                     float f0;
-                    register float f1 __asm__("$f1");
+                    register float f1 __asm__("$f1"); /* DEBT(REG): convert Y in f1 before accumulating it */
                     s32 lim;
                     s32 cond;
                     tmp = vp[0];
-                    __asm__("" : "+r"(tmp), "+r"(j));
+                    __asm__("" : "+r"(tmp), "+r"(j)); /* DEBT(ORDER): load X before incrementing the index */
                     j++;
-                    __asm__("" : "+r"(j), "+r"(nv1_sh));
+                    __asm__("" : "+r"(j), "+r"(nv1_sh)); /* DEBT(ORDER): increment before sign extending the count */
                     lim = nv1_sh >> 16;
-                    __asm__("" : "+r"(lim), "+r"(tmp));
+                    __asm__("" : "+r"(lim), "+r"(tmp)); /* DEBT(ORDER): finish the loop bound before converting X */
                     f0 = (float)tmp;
                     cond = (j < lim);
                     tmp = vp[1];
@@ -2358,76 +2390,76 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                         break;
                     }
                 } while (1);
-                __asm__("" : "+r"(nv1_u));
+                __asm__("" : "+r"(nv1_u)); /* DEBT(ORDER): keep the raw count live after accumulation */
             } else {
                 i_next = i + 1;
-                __asm__("" : "+r"(nv1_u));
+                __asm__("" : "+r"(nv1_u)); /* DEBT(ORDER): keep the raw count live on the empty path */
             }
         }
         {
-            register s32 nv1_s __asm__("$2");
+            register s32 nv1_s __asm__("$2"); /* DEBT(REG): convert the signed count through v0 */
             nv1_s = (s16)nv1_u;
             cx = sx / (float)nv1_s;
             cy = sy / (float)nv1_s;
             cz = sz / (float)nv1_s;
         }
-        *(float *)(p + 0x10) = cx;
-        *(float *)(p + 0x68) = cy;
-        *(float *)(p + 0x18) = cz;
-        *(float *)(p + 0x14) = cy;
+        p->position[0] = cx;
+        p->initialY = cy;
+        p->position[2] = cz;
+        p->position[1] = cy;
 
-        if (*(float *)(w + 0xE0) < cx) {
-            *(float *)(w + 0xE0) = cx;
+        if (w->upper[0] < cx) {
+            w->upper[0] = cx;
         }
-        if (*(float *)(w + 0xE0) < cy) {
-            *(float *)(w + 0xE4) = cy;
+        if (w->upper[0] < cy) {
+            w->upper[1] = cy;
         }
-        if (*(float *)(w + 0xE0) < cz) {
-            *(float *)(w + 0xE8) = cz;
+        if (w->upper[0] < cz) {
+            w->upper[2] = cz;
         }
-        if (*(float *)(w + 0xF0) > cx) {
-            *(float *)(w + 0xF0) = cx;
+        if (w->lower[0] > cx) {
+            w->lower[0] = cx;
         }
-        if (*(float *)(w + 0xF0) > cy) {
-            *(float *)(w + 0xF4) = cy;
+        if (w->lower[0] > cy) {
+            w->lower[1] = cy;
         }
-        if (*(float *)(w + 0xF0) > cz) {
-            *(float *)(w + 0xF8) = cz;
+        if (w->lower[0] > cz) {
+            w->lower[2] = cz;
         }
 
-        *(float *)(p + 0x64) = op_deg_get((float *)(p + 0x60), 0.0f, 0.0f, cx, cz);
-        if (*(float *)(w + 0x100) < *(float *)(p + 0x60)) {
-            *(float *)(w + 0x100) = *(float *)(p + 0x60);
+        p->angle = op_deg_get(&p->radius, 0.0f, 0.0f, cx, cz);
+        if (w->maxRadius < p->radius) {
+            w->maxRadius = p->radius;
         }
 
         {
-            u32 voff2 = *(u32 *)(mdl + 8);
-            register s32 nv2_sh __asm__("$3") = *(u16 *)(mdl + 0x12);
+            u32 voff2 = mdl->va;
+            register s32 nv2_sh __asm__("$3") = (u16)mdl->vc; /* DEBT(REG): shift the second vertex count in v1 */
             u32 noff;
-            register u32 nn_raw __asm__("$4");
-            vp = (s16 *)(mdl + voff2);
+            register u32 nn_raw __asm__("$4"); /* DEBT(REG): retain the normal count in a0 */
+            vp = (s16 *)((u8 *)mdl + voff2);
             nv2_sh <<= 16;
             j = 0;
-            *(void **)(p + 8) = vbuf;
+            p->vertices = vbuf;
             if (nv2_sh > 0) {
-                noff = *(u32 *)(mdl + 0xC);
-                nn_raw = *(u16 *)(mdl + 0x14);
+                noff = mdl->na;
+                nn_raw = (u16)mdl->nc;
                 do {
                     s32 tmp;
                     float fx;
-                    register float fy __asm__("$f5");
-                    register float fz __asm__("$f3");
-                    register float f1 __asm__("$f1");
-                    register float f0 __asm__("$f0");
+                    register float fy __asm__("$f5"); /* DEBT(REG): convert vertex Y in f5 */
+                    register float fz __asm__("$f3"); /* DEBT(REG): convert vertex Z in f3 */
+                    register float f1 __asm__("$f1"); /* DEBT(REG): subtract the Y centroid in f1 */
+                    register float f0 __asm__("$f0"); /* DEBT(REG): reuse f0 for W and the Z difference */
                     s32 lim;
                     s32 cond;
                     tmp = vp[0];
                     j++;
-                    __asm__ volatile("" : "+r"(j));
+                    __asm__ volatile("" : "+r"(j)); /* DEBT(ORDER): increment before computing the vertex limit */
                     f0 = 1.0f;
-                    __asm__("" : "+f"(f0), "+r"(j), "+r"(nv2_sh));
+                    __asm__("" : "+f"(f0), "+r"(j), "+r"(nv2_sh)); /* DEBT(ORDER): prepare W before sign extending the count */
                     lim = nv2_sh >> 16;
-                    __asm__("" : "+r"(lim), "+r"(tmp));
+                    __asm__("" : "+r"(lim), "+r"(tmp)); /* DEBT(ORDER): finish the vertex bound before converting X */
                     fx = (float)tmp;
                     cond = (j < lim);
                     tmp = vp[1];
@@ -2447,37 +2479,37 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                         break;
                     }
                 } while (1);
-                __asm__("" : "+r"(nn_raw));
+                __asm__("" : "+r"(nn_raw)); /* DEBT(ORDER): retain the normal count after the vertex loop */
             } else {
-                noff = *(u32 *)(mdl + 0xC);
-                nn_raw = *(u16 *)(mdl + 0x14);
+                noff = mdl->na;
+                nn_raw = (u16)mdl->nc;
             }
 
             {
-                register s32 nn_sh __asm__("$2");
+                register s32 nn_sh __asm__("$2"); /* DEBT(REG): shift the normal count in v0 */
                 float *dst;
-                register s32 nn_s __asm__("$4");
+                register s32 nn_s __asm__("$4"); /* DEBT(REG): sign extend the normal count into a0 */
                 nn_sh = (s32)(nn_raw << 16);
                 dst = vbuf;
                 nn_s = nn_sh >> 16;
-                *(void **)(p + 0xC) = dst;
-                __asm__("" : "+r"(nn_s) : : "memory");
+                p->normals = dst;
+                __asm__("" : "+r"(nn_s) : : "memory"); /* DEBT(ORDER): finish the count before publishing the normal buffer */
                 if (nn_s > 0) {
-                    s16 *vp3 = (s16 *)(mdl + noff);
+                    s16 *vp3 = (s16 *)((u8 *)mdl + noff);
                     float scale = 1.0f / 4096.0f;
-                    register s32 cnt __asm__("$7");
+                    register s32 cnt __asm__("$7"); /* DEBT(REG): count down normals in a3 */
                     float one;
-                    __asm__("" : "+r"(vp3), "+f"(scale), "+r"(nn_s));
+                    __asm__("" : "+r"(vp3), "+f"(scale), "+r"(nn_s)); /* DEBT(ORDER): prepare source and scale before the normal loop */
                     cnt = nn_s;
-                    __asm__ volatile("" : "+r"(cnt), "+f"(scale));
+                    __asm__ volatile("" : "+r"(cnt), "+f"(scale)); /* DEBT(ORDER): keep the scale live alongside the counter */
                     one = 1.0f;
                     do {
-                        register s32 tmp __asm__("$5");
-                        register float fx __asm__("$f2");
-                        register float fy __asm__("$f5");
-                        register float fz __asm__("$f3");
-                        register float f1 __asm__("$f1");
-                        register float f0 __asm__("$f0");
+                        register s32 tmp __asm__("$5"); /* DEBT(REG): convert each normal component through a1 */
+                        register float fx __asm__("$f2"); /* DEBT(REG): convert normal X in f2 */
+                        register float fy __asm__("$f5"); /* DEBT(REG): convert normal Y in f5 */
+                        register float fz __asm__("$f3"); /* DEBT(REG): convert normal Z in f3 */
+                        register float f1 __asm__("$f1"); /* DEBT(REG): scale normal Y in f1 */
+                        register float f0 __asm__("$f0"); /* DEBT(REG): reuse f0 for W and scaled Z */
                         tmp = vp3[0];
                         cnt--;
                         fx = (float)tmp;
@@ -2500,16 +2532,16 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
             }
         }
 
-        MMI_SQ_ZERO(0, p + 0x20);
-        MMI_SQ_ZERO(0, p + 0x30);
-        MMI_SQ_ZERO(0, p + 0x40);
-        *(float *)(p + 0x50) = func_002B3E38(16.0f, 0.5f);
+        MMI_SQ_ZERO(0, p->displacement);
+        MMI_SQ_ZERO(0, p->velocity);
+        MMI_SQ_ZERO(0, p->acceleration);
+        p->spin[0] = func_002B3E38(16.0f, 0.5f);
         i = i_next;
-        *(float *)(p + 0x54) = func_002B3E38(16.0f, 0.5f);
-        *(float *)(p + 0x58) = func_002B3E38(16.0f, 0.5f);
-        p += 0x70;
+        p->spin[1] = func_002B3E38(16.0f, 0.5f);
+        p->spin[2] = func_002B3E38(16.0f, 0.5f);
+        p++;
         idx++;
-        lim = *(u16 *)(w + 6);
+        lim = w->count;
         } while (i < (int)lim);
     }
 }
@@ -2517,87 +2549,87 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
 extern float func_002B3DB0(float);
 extern float eff_sin_t[];
 
-int opus_encount4_calc(void *p_arg, ScriptThread *th, void *obj300, ScriptSub *sub, void *no_arg, s16 *pc)
+int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, ScriptSub *sub, ScriptSub *no_arg, s16 *pc)
 {
     u8 unused_mat[0x40];
-    u8 *a0 = (u8 *)p_arg;
-    u8 *no = (u8 *)no_arg;
-    u8 *p;
+    EncModels *a0 = p_arg;
+    ScriptSub *no = no_arg;
+    EncModel *p;
     int i;
     int ret;
     int n;
 
     (void)unused_mat;
-    if ((*(u16 *)((u8 *)sub + 0xB0) & 1) != 0 && *(s16 *)((u8 *)th + 0x212) == 0) {
-        float f21 = *(float *)(a0 + 0xF0) * 1.2f;
-        float f20 = *(float *)(a0 + 0xE0) * 1.2f;
-        register float diff __asm__("$f9") = f20 - f21;
-        u32 mode = *(u32 *)(a0 + 0);
+    if ((sub->hB0 & 1) != 0 && th->h212 == 0) {
+        float f21 = a0->lower[0] * 1.2f;
+        float f20 = a0->upper[0] * 1.2f;
+        register float diff __asm__("$f9") = f20 - f21; /* DEBT(REG): keep the X range in f9 across both modes */
+        u32 mode = a0->mode;
 
         if (mode < 2) {
             float c256 = 0.00390625f;
-            register float t0 __asm__("$f0") = *(float *)(no + 0x40);
+            register float t0 __asm__("$f0") = no->v40[0]; /* DEBT(REG): load the first threshold through f0 */
             t0 = diff * t0;
             t0 = t0 * c256;
             f20 = f21 + t0;
         }
         if (mode - 2 < 2) {
             float c256 = 0.00390625f;
-            register float t0 __asm__("$f0") = *(float *)(no + 0x40);
+            register float t0 __asm__("$f0") = no->v40[0]; /* DEBT(REG): load the opposite threshold through f0 */
             t0 = diff * t0;
             t0 = t0 * c256;
             f21 = f20 - t0;
         }
-        p = a0 + 0x110;
-        for (i = 0; i < *(u16 *)(a0 + 6); i++, p += 0x70) {
-            if (*p != 0) {
-                if ((p[1] & 1) == 0) {
-                    float x = *(float *)(p + 0x10);
+        p = a0->entries;
+        for (i = 0; i < a0->count; i++, p++) {
+            if (p->active != 0) {
+                if ((p->flags & 1) == 0) {
+                    float x = p->position[0];
                     if (x >= f21 && x <= f20) {
-                        switch (*(s32 *)(a0 + 0)) {
+                        switch (a0->mode) {
                         case 0:
                         case 2:
-                            p[1] |= 1;
-                            *(float *)(p + 0x40) = -48.0f;
-                            *(float *)(p + 0x40) += func_002B3DB0(16.0f);
-                            *(float *)(p + 0x34) = -512.0f;
-                            *(float *)(p + 0x34) += func_002B3DB0(128.0f);
-                            *(float *)(p + 0x38) = func_002B3DB0(64.0f);
+                            p->flags |= 1;
+                            p->acceleration[0] = -48.0f;
+                            p->acceleration[0] += func_002B3DB0(16.0f);
+                            p->velocity[1] = -512.0f;
+                            p->velocity[1] += func_002B3DB0(128.0f);
+                            p->velocity[2] = func_002B3DB0(64.0f);
                             break;
                         case 1:
                         case 3:
-                            p[1] |= 1;
-                            *(float *)(p + 0x40) = 48.0f;
-                            *(float *)(p + 0x40) += func_002B3DB0(16.0f);
-                            *(float *)(p + 0x34) = -512.0f;
-                            *(float *)(p + 0x34) += func_002B3DB0(128.0f);
-                            *(float *)(p + 0x38) = func_002B3DB0(64.0f);
+                            p->flags |= 1;
+                            p->acceleration[0] = 48.0f;
+                            p->acceleration[0] += func_002B3DB0(16.0f);
+                            p->velocity[1] = -512.0f;
+                            p->velocity[1] += func_002B3DB0(128.0f);
+                            p->velocity[2] = func_002B3DB0(64.0f);
                             break;
                         }
                     }
                 }
-                if ((p[1] & 1) != 0) {
-                    *(float *)(p + 0x30) += *(float *)(p + 0x40);
-                    *(float *)(p + 0x34) += *(float *)(p + 0x44);
-                    *(float *)(p + 0x38) += *(float *)(p + 0x48);
-                    *(float *)(p + 0x20) += *(float *)(p + 0x30);
-                    *(float *)(p + 0x24) += *(float *)(p + 0x34);
-                    *(float *)(p + 0x28) += *(float *)(p + 0x38);
-                    *(u16 *)(p + 2) += 1;
+                if ((p->flags & 1) != 0) {
+                    p->velocity[0] += p->acceleration[0];
+                    p->velocity[1] += p->acceleration[1];
+                    p->velocity[2] += p->acceleration[2];
+                    p->displacement[0] += p->velocity[0];
+                    p->displacement[1] += p->velocity[1];
+                    p->displacement[2] += p->velocity[2];
+                    p->age += 1;
                 }
             }
         }
     }
-    p = a0 + 0x110;
-    for (i = 0; i < *(u16 *)(a0 + 6); i++, p += 0x70) {
-        int ang = (int)*(float *)(p + 0x64) & 0x3FFF;
-        float r = *(float *)(p + 0x60);
-        register float f2 __asm__("$f2") = *(float *)(no + 0x3C);
+    p = a0->entries;
+    for (i = 0; i < a0->count; i++, p++) {
+        int ang = (int)p->angle & 0x3FFF;
+        float r = p->radius;
+        register float f2 __asm__("$f2") = no->f3C; /* DEBT(REG): retain the radial adjustment in f2 */
         float sc = 0.000244140625f;
-        float f1 = *(float *)(p + 0x24);
-        float f3 = *(float *)(p + 0x68);
-        register float f6 __asm__("$f6") = *(float *)(p + 0x20);
-        float f5 = *(float *)(p + 0x28);
+        float f1 = p->displacement[1];
+        float f3 = p->initialY;
+        register float f6 __asm__("$f6") = p->displacement[0]; /* DEBT(REG): hold X displacement in f6 */
+        float f5 = p->displacement[2];
         float f9;
 
         {
@@ -2608,29 +2640,29 @@ int opus_encount4_calc(void *p_arg, ScriptThread *th, void *obj300, ScriptSub *s
             c20000 = 20000.0f;
             f2 = f9 * f2;
             f2 = f2 * sc;
-            *(volatile float *)(p + 0x10) = f2;
+            *(volatile float *)&p->position[0] = f2;
             f6 = f2 + f6;
             {
                 float c1 = eff_sin_t[(ang + 0x400) & 0xFFF];
-                register float f0 __asm__("$f0") = *(float *)(no + 0x3C);
+                register float f0 __asm__("$f0") = no->f3C; /* DEBT(REG): reload the adjustment in f0 for the active model */
                 f9 = c1 * r;
-                *(float *)(p + 0x14) = f3;
-                *(float *)(p + 0x10) = f6;
+                p->position[1] = f3;
+                p->position[0] = f6;
                 f0 = f9 * f0;
                 f0 = f0 * sc;
                 f0 = f0 + f5;
-                *(float *)(p + 0x18) = f0;
+                p->position[2] = f0;
             }
             if (f6 > c20000 || f6 < -20000.0f) {
-                *p = 0;
+                p->active = 0;
             }
         }
     }
-    p = a0 + 0x110;
-    n = *(u16 *)(a0 + 6);
+    p = a0->entries;
+    n = a0->count;
     ret = 0;
-    for (i = 0; i < n; i++, p += 0x70) {
-        ret |= *p;
+    for (i = 0; i < n; i++, p++) {
+        ret |= p->active;
     }
     return ret;
 }
@@ -2649,11 +2681,11 @@ void func_002AAF30(void *p_arg, s16 *pc)
     OpMdDrawBlock block;
     float vec_rot[4];
     float vec_pos[4];
-    u8 *a0 = (u8 *)p_arg;
-    u8 *p = a0 + 0x110;
-    u8 *s1 = *(u8 **)(a0 + 0x10);
-    u8 *s2 = *(u8 **)(a0 + 0x14);
-    u8 *no;
+    EncModels *a0 = p_arg;
+    EncModel *p = a0->entries;
+    OpusPool *s1 = a0->pool;
+    ScriptSub *s2 = a0->sub;
+    ScriptSub *no;
     int i = 0;
     float sc = 1.0f / 512.0f;
     OpMdDrawReq *ctx;
@@ -2662,17 +2694,17 @@ void func_002AAF30(void *p_arg, s16 *pc)
     s16 *pc_arg4;
 
     __asm__("" : "+r"(i)); /* DEBT(ORDER): initialize the loop index before resolving the script slot */
-    no = (u8 *)opus_no_get(s1, (ScriptSub *)s2, pc[2]);
+    no = opus_no_get(s1, s2, pc[2]);
     func_002A4A38(mat_cam);
 
     block.request.flags = 0x45C;
     ctx = &block.request;
-    ctx->x04 = (s32)*(void **)(s1 + 0x28);
-    ctx->drawId = *(u16 *)(no + 0xC2);
+    ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
+    ctx->drawId = *(u16 *)&no->data.draw.hC2; /* DEBT(CAST): keep the halfword load before the colour stores */
     ctx->x0C.word = 0;
     ctx->uv.packed = 0;
     ctx->color.packed = 0x80808080;
-    ctx->x1C = ((OppAnimColor *)(no + 0xC8))->word;
+    ctx->x1C = no->data.draw.color.word;
     m_d0 = mat_d0;
     m_110 = mat_110;
     ctx->lightColors = (Vec4 *)mat_50;
@@ -2684,31 +2716,31 @@ void func_002AAF30(void *p_arg, s16 *pc)
     func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
     {
-        u32 n = *(u16 *)(a0 + 6);
+        u32 n = a0->count;
         if (n != 0) {
             do {
-                if (*p != 0) {
+                if (p->active != 0) {
                     u32 w8;
                     u32 wC;
-                    func_002B5978(vec_pos, (float *)(p + 0x10), 1.0f / 512.0f);
-                    func_002B5978(vec_rot, (float *)(p + 0x50),
-                                  (*(float *)(no + 0x3C) - 4096.0f) * (1.0f / 64.0f) + (float)*(u16 *)(p + 2) * 4.0f);
+                    func_002B5978(vec_pos, p->position, 1.0f / 512.0f);
+                    func_002B5978(vec_rot, p->spin,
+                                  (no->f3C - 4096.0f) * (1.0f / 64.0f) + (float)p->age * 4.0f);
                     scale[0] = sc;
                     scale[1] = sc * 0.5f;
                     scale[2] = sc;
                     op_unit_m_scale2(m_d0, scale);
                     func_002B5348(m_d0, m_d0, vec_rot, vec_pos);
-                    func_002B56D8(m_110, mat_cam, a0 + 0x60);
+                    func_002B56D8(m_110, mat_cam, a0->local);
                     func_002B56D8(m_110, m_110, m_d0);
-                    w8 = *(u32 *)(p + 0x8);
-                    wC = *(u32 *)(p + 0xC);
+                    w8 = (u32)p->vertices;
+                    wC = (u32)p->normals;
                     ctx->points = (T6_LtPt *)w8;
                     ctx->x3C = wC;
-                    op1_md_draw((int)(*(void **)(p + 0x4)), ctx);
-                    n = *(u16 *)(a0 + 6);
+                    op1_md_draw((int)(p->model), ctx);
+                    n = a0->count;
                 }
                 i++;
-                p += 0x70;
+                p++;
             } while (i < (s32)n);
         }
     }
@@ -2727,11 +2759,11 @@ void func_002AB178(void *p_arg, s16 *pc)
     OpMdDrawBlock block;
     float vec_rot[4];
     float vec_pos[4];
-    u8 *a0 = (u8 *)p_arg;
-    u8 *p = a0 + 0x110;
-    u8 *s1 = *(u8 **)(a0 + 0x10);
-    u8 *s2 = *(u8 **)(a0 + 0x14);
-    u8 *no;
+    EncModels *a0 = p_arg;
+    EncModel *p = a0->entries;
+    OpusPool *s1 = a0->pool;
+    ScriptSub *s2 = a0->sub;
+    ScriptSub *no;
     void *tex;
     int i = 0;
     float sc = 1.0f / 512.0f;
@@ -2740,18 +2772,18 @@ void func_002AB178(void *p_arg, s16 *pc)
     u8 *m_d0;
     s16 *pc_arg4;
 
-    no = (u8 *)opus_no_get(s1, (ScriptSub *)s2, pc[2]);
+    no = opus_no_get(s1, s2, pc[2]);
     func_002A4A38(mat_cam);
 
     {
         block.request.flags = 0x45C;
         ctx = &block.request;
-        ctx->x04 = (s32)*(void **)(s1 + 0x28);
-        ctx->drawId = *(u16 *)(no + 0xC2);
+        ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
+        ctx->drawId = *(u16 *)&no->data.draw.hC2; /* DEBT(CAST): keep the halfword load before the colour stores */
         *(u32 *)&ctx->x0C = 0;
-        ((s32 *)&ctx->uv)[0] = (s32)(*(float *)(no + 0x30) * 65536.0f);
-        ((s32 *)&ctx->uv)[1] = (s32)(*(float *)(no + 0x34) * 65536.0f);
-        *(u32 *)&ctx->color = ((OppAnimColor *)(no + 0xC8))->word;
+        ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
+        ((s32 *)&ctx->uv)[1] = (s32)(no->v30[1] * 65536.0f);
+        *(u32 *)&ctx->color = no->data.draw.color.word;
         ctx->x1C = 0;
         m_d0 = mat_d0;
         m_110 = mat_110;
@@ -2765,38 +2797,37 @@ void func_002AB178(void *p_arg, s16 *pc)
     func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
     {
-        register u32 idx __asm__("$3") = *(u8 *)(s2 + 0x1E); /* DEBT(REG): load the resource index in v1 */
-        s1 += idx * 4;
-        tex = op_oef2_a_get((struct Oef2Hdr *)(*(int *)(s1 + 0x60)), 2, 1);
+        register u32 idx __asm__("$3") = s2->b1E; /* DEBT(REG): load the resource index in v1 */
+        tex = op_oef2_a_get((struct Oef2Hdr *)s1->res[idx], 2, 1);
     }
 
     {
-        register u32 n __asm__("$3") = *(u16 *)(a0 + 6); /* DEBT(REG): reload the entry count in v1 */
+        register u32 n __asm__("$3") = a0->count; /* DEBT(REG): reload the entry count in v1 */
         if (n != 0) {
             do {
-                if (*p != 0) {
+                if (p->active != 0) {
                     u32 w8;
                     u32 wC;
-                    func_002B5978(vec_pos, (float *)(p + 0x10), 1.0f / 512.0f);
-                    func_002B5978(vec_rot, (float *)(p + 0x50),
-                                  (*(float *)(no + 0x3C) - 4096.0f) * (1.0f / 64.0f) + (float)*(u16 *)(p + 2) * 4.0f);
+                    func_002B5978(vec_pos, p->position, 1.0f / 512.0f);
+                    func_002B5978(vec_rot, p->spin,
+                                  (no->f3C - 4096.0f) * (1.0f / 64.0f) + (float)p->age * 4.0f);
                     scale[0] = sc;
                     scale[1] = sc * 0.5f;
                     scale[2] = sc;
                     op_unit_m_scale2(m_d0, scale);
                     func_002B5348(m_d0, m_d0, vec_rot, vec_pos);
-                    func_002B56D8(m_110, mat_cam, a0 + 0x60);
+                    func_002B56D8(m_110, mat_cam, a0->local);
                     func_002B56D8(m_110, m_110, m_d0);
                     {
-                        float f = *(float *)(no + 0x4C) * 16.0f;
-                        ctx->points = (T6_LtPt *)*(u32 *)(p + 0x8);
-                        ctx->x3C = *(u32 *)(p + 0xC);
-                        func_002CA930(*(void **)(p + 0x4), ctx, tex, f);
+                        float f = no->f4C * 16.0f;
+                        ctx->points = (T6_LtPt *)(u32)p->vertices;
+                        ctx->x3C = (u32)p->normals;
+                        func_002CA930(p->model, ctx, tex, f);
                     }
-                    n = *(u16 *)(a0 + 6);
+                    n = a0->count;
                 }
                 i++;
-                p += 0x70;
+                p++;
             } while (i < (s32)n);
         }
     }
@@ -3200,7 +3231,6 @@ void Ch_TextureLoadImage(Chr *chr, int n);
 void func_0010D4D8(Chr *chr, int n);
 void func_002B59A0(Vec4 *dst, const Vec4 *src, float scale);
 void opus_chara_root_m_get(void *dst, Chr *chr);
-void func_002B0DC8(void *req, void *th, void *pool, void *sub, void *buf);
 
 /* DEBT(FAKE): plain (non-volatile) access to one of the stack-slot pointers, so the load can sit in a delay slot */
 #define OPP_MIMIC_NV(x) (*(void **)&(x))
@@ -3402,7 +3432,7 @@ void opp_mimic(u8 *th_)
             e = (u8 *)p->sub;
             opps_mdc_init_notc(req, thread, (OpusPool *)o300, (ScriptSub *)e, -1);
             i++;
-            func_002B0DC8(req, th, o300, e, buf);
+            func_002B0DC8(req, thread, (OpusPool *)o300, (ScriptSub *)e, buf);
             {
                 s32 c0 = 0x21C;
                 register s32 c1 __asm__("$2") = 0x80; /* DEBT(REG): keep the base level in v0 for the byte store */
