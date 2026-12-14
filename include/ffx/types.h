@@ -100,7 +100,7 @@ typedef struct {
     s32 count;
 } ChrClut;
 
-typedef struct { float cur, dst; s32 frames; } FloatTween; /* DEBT(NAME): guessed from func_00110390 */
+typedef struct { float cur, dst; s32 frames; } FloatTween; /* Linear interpolation advanced by JobSchedule_Ch_CalcMiddle_Batch. */
 
 typedef struct GsPt {
     union {
@@ -176,24 +176,53 @@ struct ChrParam {
     s32 w124;
 };
 
+/* Eight-byte alignment allows the EE to copy a vector in two doublewords. */
+typedef struct U0Vec { float x, y, z, w; } __attribute__((aligned(8))) U0Vec;
+
+typedef union ChrVector {
+    V128 packed;
+    U0Vec value;
+} ChrVector;
+
+typedef union ChrFlagWord {
+    s64 raw;
+    struct {
+        u32 pad0 : 5;
+        u32 b5 : 1;
+        u32 pad6 : 1;
+        u32 b7 : 1;
+        u32 b8 : 1;
+        u32 b9 : 1;
+        u32 pad10 : 4;
+        u32 b14 : 1;
+        u32 b15 : 1;
+        u32 pad16 : 14;
+        u32 b30 : 1;
+    } collision;
+} ChrFlagWord;
+
+enum {
+    CHR_TWEEN_SHADE_R,
+    CHR_TWEEN_SHADE_G,
+    CHR_TWEEN_SHADE_B,
+    CHR_TWEEN_ALPHA,
+    CHR_TWEEN_SHADE_SCALE,
+    CHR_TWEEN_LINKED_SCALE,
+    CHR_TWEEN_EFFECT,
+    CHR_TWEEN_COUNT
+};
+
 struct Chr {
     u16 h00;
     s8 active;
     u8 pad03[0x1];
     s32 w04;
     u8 pad08[0x8];
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x4];
-    float f20;
-    float f24;
-    float f28;
-    u8 pad2C[0x4];
-    float f30;
-    float f34;
-    float f38;
-    u8 pad3C[0x24];
+    ChrVector position;
+    ChrVector previousPosition;
+    ChrVector lastDrawPosition;
+    float mapPosition[4];
+    float displacement[4];
     float f60;
     float f64;
     float f68;
@@ -202,13 +231,8 @@ struct Chr {
     float f74;
     float f78;
     u8 pad7C[0x4];
-    s32 w80;
-    float f84;
-    s32 w88;
-    u8 pad8C[0x1C];
-    u16 hA8;
-    u8 bAA;
-    u8 padAB[0x15];
+    float normal[4];
+    float triangle[3][4]; /* ATEL also reads bytes 0xA8 and 0xAA of the second vertex. */
     float fC0;
     float fC4;
     float fC8;
@@ -224,7 +248,7 @@ struct Chr {
     float f178;
     float f17C;
     float f180;
-    u8 pad184[0x4];
+    float cameraDistance;
     float f188;
     s8 b18C;
     s8 b18D;
@@ -238,7 +262,7 @@ struct Chr {
     u8 pad195[0x3];
     s32 w198;
     s32 w19C;
-    s64 flags;
+    ChrFlagWord flags;
     Chr *p1A8;
     s32 w1AC;
     float v1B0[4];
@@ -254,13 +278,7 @@ struct Chr {
     u8 pad270[0xB0];
     ChrSlot * slots;
     u8 pad324[0x4];
-    FloatTween t328;
-    FloatTween t334;
-    FloatTween t340;
-    FloatTween t34C;
-    FloatTween t358;
-    FloatTween t364;
-    FloatTween t370;
+    FloatTween tweens[CHR_TWEEN_COUNT];
     u8 pad37C[0x88];
     s32 w404;
     u8 pad408[0x9];
@@ -281,21 +299,24 @@ struct Chr {
     s8 b4E0;
     u8 pad4E1[0xF];
     float f4F0;
-    u8 pad4F4[0x4];
+    float collisionRadius;
     float f4F8;
     float f4FC;
     float f500;
     float f504;
-    u8 pad508[0x4];
+    float f508;
     float f50C;
     float f510;
-    u8 pad514[0x14];
+    u8 pad514[0xC];
+    float f520;
+    u8 pad524[4];
     float f528;
-    u8 pad52C[0x10];
+    float collisionTop;
+    u8 pad530[0xC];
     ChrFx fx[1];
     u8 pad54C[0x154];
-    V128 v6A0;
-    V128 v6B0;
+    ChrVector v6A0;
+    ChrVector v6B0;
     V128 v6C0;
     u8 pad6D0[0x10];
     s32 w6E0;

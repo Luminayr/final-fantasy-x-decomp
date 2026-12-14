@@ -75,9 +75,7 @@ typedef struct {
     u8 pad00[0x4];
     s32 w04;
     u8 pad08[0x198];
-    union {
-        s64 flags;
-    } u1A0;
+    ChrFlagWord flags;
     u8 pad1A8[0x20];
     ChrPartObj *p1C8;
     ChrHdrFull *hdr;
@@ -182,11 +180,11 @@ void func_001008D8(Chr *chr_in)
 
         p->p00 = res = func_00100178(i, hdr->w10, hdr->h04);
         p->f14 = 1.0f;
-        flag = FLAGS_BIT(&chr->u1A0, 21);
+        flag = FLAGS_BIT(chr, 21);
         if (*(u16 *)((u8 *)res + 0x18) != 0) {
             flag |= 1;
         }
-        FLAGS_SET(&chr->u1A0, 21, flag);
+        FLAGS_SET(chr, 21, flag);
     }
     Ch_ModelCreatePacket(chr);
 }
@@ -831,7 +829,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     char *a2_r = a2;
     register char *a3_r __asm__("$19") = a3;
 
-    chr->flags &= ~(1ULL << 31);
+    chr->flags.raw &= ~(1ULL << 31);
     blk = *(u8 **)((u8 *)chr + 0x1D0);
     if (((s8 *)blk)[0xF8] != 0) {
         return;
@@ -862,7 +860,7 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
         *(u16 *)(blk + 0xFC) = h;
         *(u16 *)((u8 *)chr + 0x760) = c256;
         __asm__ volatile("" ::: "memory");
-        chr->flags |= bit31;
+        chr->flags.raw |= bit31;
     } else {
         func_00112A70(chr, *(void **)(slot + 4), 0, 0, -1);
     }
@@ -878,10 +876,10 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
         }
     }
     {
-        u64 f = chr->flags | 0x40;
+        u64 f = chr->flags.raw | 0x40;
         s16 four = 4;
         *(u8 **)((u8 *)chr + 0x80C) = slot;
-        chr->flags = f;
+        chr->flags.raw = f;
         __asm__ volatile("" ::: "memory");
         *(s16 *)((u8 *)chr + 0x75E) = four;
     }
@@ -1001,10 +999,10 @@ typedef struct {
 Chr *AtelGetEventCharHandleFromID(int id);
 
 #define COPY_FLAG_LO(dst, src, n) \
-    ((dst)->flags = ((dst)->flags & ~(1LL << (n))) | ((s64)(((s32)((s64)(src)->flags >> (n))) & 1) << (n)))
+    ((dst)->flags.raw = ((dst)->flags.raw & ~(1LL << (n))) | ((s64)(((s32)((s64)(src)->flags.raw >> (n))) & 1) << (n)))
 
 #define COPY_FLAG_HI(dst, src, n) \
-    ((dst)->flags = ((dst)->flags & ~(1ULL << (n))) | ((s64)(((s32)((u64)(src)->flags >> (n))) & 1) << (n)))
+    ((dst)->flags.raw = ((dst)->flags.raw & ~(1ULL << (n))) | ((s64)(((s32)((u64)(src)->flags.raw >> (n))) & 1) << (n)))
 
 void func_00102288(Chr *dst, Chr *src)
 {
@@ -1055,7 +1053,7 @@ void func_00102288(Chr *dst, Chr *src)
     COPY_FLAG_HI(dst, src, 35);
     COPY_FLAG_HI(dst, src, 39);
     COPY_FLAG_HI(dst, src, 40);
-    *(volatile s64 *)&dst->flags = (dst->flags & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags >> 41)) & 1) << 41);
+    *(volatile s64 *)&dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
 
     {
         volatile s32 *d_1ac = (volatile s32 *)((u8 *)dst + 0x1AC);
@@ -1270,9 +1268,9 @@ Chr *func_00102B98(s32 id)
     func_00110838(chr, 1.0f);
     func_00111250(1, id, 1);
     {
-        register u64 f __asm__("$3") = chr->flags;
+        register u64 f __asm__("$3") = chr->flags.raw; /* DEBT(REG): update bit 42 in v1 across character initialization */
         f |= (1ULL << 42);
-        chr->flags = f;
+        chr->flags.raw = f;
     }
     func_001008D8(chr);
     Ch_TextureSetup(chr);
@@ -1281,7 +1279,7 @@ Chr *func_00102B98(s32 id)
     op_et_monster_init(chr, id);
     Ch_EffectSetEffectLevel(chr, 1);
     func_00111250(1, id, 0);
-    chr->flags &= ~(1ULL << 42);
+    chr->flags.raw &= ~(1ULL << 42);
     switch (chr->h00 >> 12) {
     case 0:
     case 1:
@@ -1296,7 +1294,7 @@ Chr *func_00102B98(s32 id)
         break;
     case 15:
         func_001108B8(chr, 3);
-        chr->flags |= 0x40;
+        chr->flags.raw |= 0x40;
         break;
     }
     func_00109BF8(chr);
@@ -1311,7 +1309,7 @@ Chr *func_00102B98(s32 id)
         u32 k;
         for (j = 0; j < 0x62; j++, p++) {
             if (chr->h00 == *p) {
-                chr->flags |= 2;
+                chr->flags.raw |= 2;
             }
         }
         *(float *)((u8 *)chr + 0x820) = D_003005C8[0].f4;
@@ -1327,7 +1325,7 @@ Chr *func_00102B98(s32 id)
     case 0x1088:
     case 0x1089:
     case 0x108C:
-        chr->flags |= (1ULL << 39);
+        chr->flags.raw |= (1ULL << 39);
         break;
     }
     switch (chr->h00) {
@@ -1343,7 +1341,7 @@ Chr *func_00102B98(s32 id)
     case 0x3009:
     case 0x300A:
     case 0x300B:
-        chr->flags |= (1ULL << 41);
+        chr->flags.raw |= (1ULL << 41);
         break;
     }
     return chr;

@@ -216,18 +216,18 @@ void *func_0010B230(Chr *chr, void *unused, void *pkt)
     float (*matrix)[4] = chr->matrix120;
 
     func_002DD128(frame.matrix);
-    frame.matrix[0][1] = *(float *)&chr->w80;
-    frame.matrix[1][1] = chr->f84;
-    frame.matrix[2][1] = *(float *)&chr->w88;
-    frame.matrix[3][0] = ((float *)&chr->v6A0)[0];
+    frame.matrix[0][1] = chr->normal[0];
+    frame.matrix[1][1] = chr->normal[1];
+    frame.matrix[2][1] = chr->normal[2];
+    frame.matrix[3][0] = chr->v6A0.value.x;
     frame.matrix[3][1] = chr->f178;
-    frame.matrix[3][2] = ((float *)&chr->v6A0)[2];
+    frame.matrix[3][2] = chr->v6A0.value.z;
     func_002DCE38(matrix, D_0057EA10, frame.matrix);
     radius = func_002EC440(func_002EBC70(func_002ED038(chr->f4F0), 1.3));
     if (chr->h00 == 7 || chr->h00 == 0x6B) {
         radius = 3.9f;
     }
-    return func_0010AF90(matrix, pkt, radius, chr->t34C.cur, chr->f188);
+    return func_0010AF90(matrix, pkt, radius, chr->tweens[CHR_TWEEN_ALPHA].cur, chr->f188);
 }
 
 void func_0010B318(s32 v)
@@ -334,14 +334,14 @@ s32 func_0010B558(Chr *chr)
     s32 r;
 
     chr->b18C &= 0xD7;
-    chr->flags &= ~0x10000000L;
-    v = *(U0Vec *)&chr->v6A0;
+    chr->flags.raw &= ~0x10000000L;
+    v = chr->v6A0.value;
     MsCameraGetPosNow(1, &cam.x);
     v.x -= cam.x;
     v.y -= cam.y;
     v.z -= cam.z;
     d = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-    *(float *)((u8 *)chr + 0x184) = d;
+    chr->cameraDistance = d;
     if (chr->b18C != 0) {
         return 1;
     }
@@ -677,7 +677,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
         }
         D_0057EAD0 = last_end;
         D_0057EACC = first;
-        if (chr->w708 != 0 && ((s32)((u64)chr->flags >> 40) & 1) && D_0057EAE8 != 0) {
+        if (chr->w708 != 0 && ((s32)((u64)chr->flags.raw >> 40) & 1) && D_0057EAE8 != 0) {
             pkt = chr_texanim_draw(chr->w70C, pkt, first);
         }
         func_002F8660(0);
@@ -874,21 +874,21 @@ void Ch_DrawCalcShade(Chr *chr, float *x, float *y, float *z)
     float s;
 
     if (EnableClothSystem) {
-        s = chr->t358.cur * chr->t364.cur;
+        s = chr->tweens[CHR_TWEEN_SHADE_SCALE].cur * chr->tweens[CHR_TWEEN_LINKED_SCALE].cur;
     } else {
-        s = chr->t358.cur;
+        s = chr->tweens[CHR_TWEEN_SHADE_SCALE].cur;
     }
-    *x = chr->t328.cur * s * chr->fC0;
-    *y = chr->t334.cur * s * chr->fC4;
-    *z = chr->t340.cur * s * chr->fC8;
+    *x = chr->tweens[CHR_TWEEN_SHADE_R].cur * s * chr->fC0;
+    *y = chr->tweens[CHR_TWEEN_SHADE_G].cur * s * chr->fC4;
+    *z = chr->tweens[CHR_TWEEN_SHADE_B].cur * s * chr->fC8;
 }
 
 float Ch_DrawGetModelAlpha(Chr *chr, s32 i)
 {
     if (i == -1) {
-        return chr->t34C.cur;
+        return chr->tweens[CHR_TWEEN_ALPHA].cur;
     }
-    return chr->ents[i].f14 * chr->t34C.cur;
+    return chr->ents[i].f14 * chr->tweens[CHR_TWEEN_ALPHA].cur;
 }
 
 extern s32 D_0057EAF0;
@@ -951,7 +951,7 @@ void func_0010C278(Chr *chr)
         mode = 3;
     }
     func_0010B6D0(chr);
-    func_0010EA60((s32)(chr->flags >> 19) & 1);
+    func_0010EA60((s32)(chr->flags.raw >> 19) & 1);
     func_0010EA70(func_0010AEA0());
     if (mode == 2 || mode == 3) {
         func_0010EA80(1);
@@ -968,7 +968,7 @@ void func_0010C278(Chr *chr)
     __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAD0. */
     func_0010EAE0(D_003036A7 == 0);
     if (D_003036A5 == 0) {
-        float f = chr->t370.cur;
+        float f = chr->tweens[CHR_TWEEN_EFFECT].cur;
         if (f == 0.0f) {
             func_0010EAD0(0);
             func_0010EAE0(0);
@@ -988,7 +988,7 @@ void func_0010C278(Chr *chr)
     Ch_DrawCalcShade(chr, &shadeX, &shadeY, &shadeZ);
     func_0010EB90(shadeX, shadeY, shadeZ);
     func_0010EB60(((s32 *)chr->hdr)[6]);
-    Sg_CalcViewClipMatrix(mat180, ((u64)chr->flags >> 35) & 1);
+    Sg_CalcViewClipMatrix(mat180, ((u64)chr->flags.raw >> 35) & 1);
     func_002DCE38(mat140, mat180, func_00106420());
     if (mode == 2 || mode == 3) {
         if (mode == 2) {
@@ -1002,7 +1002,7 @@ void func_0010C278(Chr *chr)
         vec1C0[3] = 1.0f;
         func_002DD718((float *)mat80, vec1C0, 0.0f, -3.0f, 0.0f, 0);
     }
-    alpha = chr->t34C.cur;
+    alpha = chr->tweens[CHR_TWEEN_ALPHA].cur;
     for (i = 0; i < chr->hdr->h06; i++) {
         ChrEnt *ent = &chr->ents[i];
         if (ent->b18 == 0 && ent->f14 != 0.0f) {
@@ -1026,19 +1026,8 @@ void func_0011EA68(s32 a);
 void func_0011E490(void *a);
 void func_0011E788(void *a, float b);
 
-typedef struct ChrDrawView {
-    u8 pad000[0x178];
-    float f178;
-    u8 pad17C[0x378];
-    float f4F4;
-    u8 pad4F8[0x1A8];
-    U0Vec v6A0;
-    U0Vec v6B0;
-} ChrDrawView;
-
-void func_0010C6B0(Chr *chr)
+void func_0010C6B0(Chr *c)
 {
-    ChrDrawView *c = (ChrDrawView *)chr;
     U0Vec tmp;
 
     if (D_0057EABC != 0) {
@@ -1047,10 +1036,10 @@ void func_0010C6B0(Chr *chr)
         func_0011E490(&c->v6B0);
         func_0011E490(&c->v6A0);
         func_0011EA68(6);
-        func_0011E788(&c->v6B0, c->f4F4);
-        tmp = c->v6A0;
+        func_0011E788(&c->v6B0, c->collisionRadius);
+        tmp = c->v6A0.value;
         tmp.y = c->f178;
-        func_0011E788(&tmp, c->f4F4);
+        func_0011E788(&tmp, c->collisionRadius);
     }
 }
 
@@ -1117,7 +1106,7 @@ void func_0010C798(s32 use_spad)
         if (!p->active) {
             continue;
         }
-        if (!(((u64)p->flags >> 36) & 1)) {
+        if (!(((u64)p->flags.raw >> 36) & 1)) {
             continue;
         }
         if (func_0010D648(p) != 0) {
@@ -1214,15 +1203,15 @@ void func_0010CA88(void)
         if (!p->active) {
             continue;
         }
-        p->flags &= ~(1ULL << 38);
-        if ((s32)((u64)p->flags >> 37) & 1) {
+        p->flags.raw &= ~(1ULL << 38);
+        if ((s32)((u64)p->flags.raw >> 37) & 1) {
             continue;
         }
-        p->flags &= ~(1ULL << 36);
+        p->flags.raw &= ~(1ULL << 36);
         if (func_0010B558(p) != 0) {
             continue;
         }
-        if (p->t34C.cur != 0.0f) {
+        if (p->tweens[CHR_TWEEN_ALPHA].cur != 0.0f) {
             count++;
         }
     }
@@ -1242,18 +1231,18 @@ void func_0010CA88(void)
         if (FLAGS_BIT(p, 12)) {
             continue;
         }
-        if (p->t34C.cur == 0.0f) {
+        if (p->tweens[CHR_TWEEN_ALPHA].cur == 0.0f) {
             continue;
         }
-        if ((s32)((u64)p->flags >> 37) & 1) {
+        if ((s32)((u64)p->flags.raw >> 37) & 1) {
             continue;
         }
-        p->flags |= 0x1000;
+        p->flags.raw |= 0x1000;
         func_00107EC8(p);
         func_00114BA0(p);
         func_0010DC60(p);
         if (!FLAGS_BIT(p, 32)) {
-            p->flags |= (1ULL << 32);
+            p->flags.raw |= (1ULL << 32);
             func_002984D8(p);
         }
     }
@@ -1267,7 +1256,7 @@ void func_0010CA88(void)
             continue;
         }
         func_0010C6B0(p);
-        *(U0Vec *)&p->f30 = *(U0Vec *)&p->f10;
+        p->lastDrawPosition = p->position;
     }
 
     list = (void **)0x70000000;
@@ -1280,13 +1269,13 @@ void func_0010CA88(void)
         if (p->b18C != 0) {
             continue;
         }
-        if ((s32)((u64)p->flags >> 37) & 1) {
+        if ((s32)((u64)p->flags.raw >> 37) & 1) {
             continue;
         }
         if (FLAGS_BIT(p, 13)) {
             continue;
         }
-        if (p->t34C.cur == 0.0f) {
+        if (p->tweens[CHR_TWEEN_ALPHA].cur == 0.0f) {
             continue;
         }
         if (p->b193 != D_0057EAF8) {
@@ -1295,11 +1284,11 @@ void func_0010CA88(void)
         ((void * volatile *)list)[count++] = p;
         {
             u8 *param = (u8 *)p->param;
-            u64 fl = *(volatile u64 *)&p->flags;
+            u64 fl = *(volatile u64 *)&p->flags.raw;
             u32 b64;
             fl |= (1ULL << 36);
             fl |= (1ULL << 38);
-            p->flags = fl;
+            p->flags.raw = fl;
             b64 = param[0x64];
             sum += b64;
         }
@@ -1342,7 +1331,7 @@ void func_0010CA88(void)
     for (; p != 0; p = *(Chr **)((u8 *)p + 8)) {
         pkt = func_0010B978((s32)p, (R0Pkt *)Sg_GetSpadPtr());
         pkt = func_0010BA90(p, (Pkt16 *)pkt);
-        if ((s32)((u64)p->flags >> 39) & 1) {
+        if ((s32)((u64)p->flags.raw >> 39) & 1) {
             pkt = func_0010BE38(p, (Pkt16 *)pkt);
         }
         pkt = (void *)func_0010E028((s32)pkt);

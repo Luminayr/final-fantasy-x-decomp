@@ -45,7 +45,7 @@ typedef struct ChrMotionBone {
 typedef struct ChrMotionExt {
     u16 h00;
     u8 pad002[0x19E];
-    s64 flags;
+    ChrFlagWord flags;
     struct ChrMotionExt *p1A8;
     u8 pad1AC[0x20];
     ChrHdr *hdr;
@@ -460,7 +460,7 @@ void Ch_MotionCalcHokan(Chr *chr, int n)
     ChrUpdateLink *p;
     int i;
 
-    if ((int)(ce->flags >> 16) & 1) {
+    if ((int)(ce->flags.raw >> 16) & 1) {
         for (p = ce->p758; p != 0; p = p->next) {
             if (p->b05 != 0) {
                 p->h1E = _ch_HokanAngle(p->h1E, p->h1C, n);
@@ -483,7 +483,7 @@ void Ch_MotionCalcHokan(Chr *chr, int n)
             p[0].b24 = p[1].b24 = p[2].b24 = p[3].b24 = p[4].b24 = p[5].b24 = p[6].b24 = p[7].b24 = p[8].b24 = 1;
         }
         if (n == 1) {
-            ce->flags |= 0x10000;
+            ce->flags.raw |= 0x10000;
         }
     }
 }

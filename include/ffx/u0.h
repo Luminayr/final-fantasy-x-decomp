@@ -92,7 +92,7 @@ int func_001478B8(void);
 extern char D_0056AE78[];
 extern char D_0056AE80[];
 void func_0013BD60(Actor *a, float x, float z);
-typedef struct U0Vec { float x, y, z, w; } __attribute__((aligned(8))) U0Vec; /* DEBT(TYPE): 8-byte aligned float vector (copied with ld/sd) */
+
 extern U0Vec D_00580480;
 extern float D_0057F688;
 extern float D_0057F68C;

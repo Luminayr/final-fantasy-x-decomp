@@ -297,14 +297,24 @@ Chr *func_001275C0(Actor *a)
     return AtelGetCharHandle(a);
 }
 
+typedef union ChrContactWord {
+    float value;
+    u8 bytes[4];
+    u16 halves[2];
+} ChrContactWord;
+
 u8 func_001275E0(Chr *chr)
 {
-    return chr->bAA;
+    ChrContactWord z;
+    z.value = chr->triangle[1][2];
+    return z.bytes[2];
 }
 
 u16 func_001275E8(Chr *chr)
 {
-    return chr->hA8;
+    ChrContactWord z;
+    z.value = chr->triangle[1][2];
+    return z.halves[0];
 }
 
 int func_001275F0(Actor *a)

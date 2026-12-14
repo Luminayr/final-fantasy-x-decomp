@@ -180,7 +180,7 @@ again:
     case 14:
         return chr == (Chr *)Sg_GetPlayer();
     case 13:
-        return (u32)((u64)chr->flags >> 34) & 1;
+        return (u32)((u64)chr->flags.raw >> 34) & 1;
     case 0x30: case 0x31: case 0x32: case 0x33:
     case 0x34: case 0x35: case 0x36: case 0x37:
     case 0x38: case 0x39: case 0x3A: case 0x3B:
@@ -197,68 +197,6 @@ void func_00121418(float v)
     D_00308904 = v;
 }
 
-typedef struct ChrColView {
-    u8 pad00[2];
-    s8 b02;
-    u8 pad03[0xD];
-    float f10;
-    float f14;
-    float f18;
-    u8 pad1C[0x4];
-    float f20;
-    float f24;
-    float f28;
-    u8 pad2C[0x14];
-    float mapPosition[4];
-    float displacement[4];
-    float f60;
-    float f64;
-    float f68;
-    u8 pad6C[0x14];
-    float normal[4];
-    float triangle[3][4];
-    u8 padC0[0xA0];
-    float f160;
-    u8 pad164[0x14];
-    float f178;
-    u8 pad17C[0x10];
-    s8 b18C;
-    s8 b18D;
-    u8 pad18E[0x12];
-    union {
-        s64 raw;
-        struct {
-            u32 pad0 : 5;
-            u32 b5 : 1;
-            u32 pad6 : 1;
-            u32 b7 : 1;
-            u32 b8 : 1;
-            u32 b9 : 1;
-            u32 pad10 : 4;
-            u32 b14 : 1;
-            u32 b15 : 1;
-            u32 pad16 : 14;
-            u32 b30 : 1;
-        } bf;
-    } flg;
-    u8 pad1A8[0x348];
-    float f4F0;
-    float f4F4;
-    u8 pad4F8[0x14];
-    float f50C;
-    u8 pad510[0x18];
-    float f528;
-    float f52C;
-    u8 pad530[0x174];
-    float f6A4;
-    u8 pad6A8[0xC];
-    float f6B4;
-    u8 pad6B8[0x176];
-    s16 triangleIndex;
-    s32 surface;
-    u8 pad834[0xC];
-} ChrColView;
-
 extern s32 D_00580B88;
 extern GuideVtx *D_00580B8C;
 extern GuideVtx *D_00580B90;
@@ -268,7 +206,6 @@ s32 func_00121428(Chr *chr, float *pos, s32 idx)
 {
     GuideVtx *v[3];
     float nrm[4];
-    ChrColView *cv = (ChrColView *)chr;
     GuideTri *poly;
     GuideVtx *verts;
     s32 next_idx;
@@ -296,7 +233,7 @@ s32 func_00121428(Chr *chr, float *pos, s32 idx)
     }
     if ((float)(v[1]->z - v[2]->z) * pos[0] + (float)(v[2]->x - v[1]->x) * pos[2] + (float)(v[1]->x * v[2]->z) - (float)(v[2]->x * v[1]->z) > 0.0f) {
         if (hit != 0) {
-            if ((cv->mapPosition[2] - pos[2]) * (float)v[1]->x + (pos[0] - cv->mapPosition[0]) * (float)v[1]->z + cv->mapPosition[0] * pos[2] - pos[0] * cv->mapPosition[2] < 0.0f) {
+            if ((chr->mapPosition[2] - pos[2]) * (float)v[1]->x + (pos[0] - chr->mapPosition[0]) * (float)v[1]->z + chr->mapPosition[0] * pos[2] - pos[0] * chr->mapPosition[2] < 0.0f) {
                 goto check_next;
             }
         }
@@ -308,11 +245,11 @@ s32 func_00121428(Chr *chr, float *pos, s32 idx)
     if ((float)(v[2]->z - v[0]->z) * pos[0] + (float)(v[0]->x - v[2]->x) * pos[2] + (float)(v[2]->x * v[0]->z) - (float)(v[0]->x * v[2]->z) > 0.0f) {
         switch (hit) {
         case 1:
-            if ((cv->mapPosition[2] - pos[2]) * (float)v[0]->x + (pos[0] - cv->mapPosition[0]) * (float)v[0]->z + cv->mapPosition[0] * pos[2] - pos[0] * cv->mapPosition[2] > 0.0f) {
+            if ((chr->mapPosition[2] - pos[2]) * (float)v[0]->x + (pos[0] - chr->mapPosition[0]) * (float)v[0]->z + chr->mapPosition[0] * pos[2] - pos[0] * chr->mapPosition[2] > 0.0f) {
                 goto check_next;
             }
         case 2:
-            if ((cv->mapPosition[2] - pos[2]) * (float)v[2]->x + (pos[0] - cv->mapPosition[0]) * (float)v[2]->z + cv->mapPosition[0] * pos[2] - pos[0] * cv->mapPosition[2] < 0.0f) {
+            if ((chr->mapPosition[2] - pos[2]) * (float)v[2]->x + (pos[0] - chr->mapPosition[0]) * (float)v[2]->z + chr->mapPosition[0] * pos[2] - pos[0] * chr->mapPosition[2] < 0.0f) {
                 goto check_next;
             }
             break;
@@ -321,16 +258,16 @@ s32 func_00121428(Chr *chr, float *pos, s32 idx)
         e1 = v[0];
         next_idx = poly->neighbor[2];
     } else if (hit == 0) {
-        cv->triangle[0][0] = (float)v[0]->x;
-        cv->triangle[0][1] = (float)v[0]->y;
-        cv->triangle[0][2] = (float)v[0]->z;
-        cv->triangle[1][0] = (float)v[1]->x;
-        cv->triangle[1][1] = (float)v[1]->y;
-        cv->triangle[1][2] = (float)v[1]->z;
-        cv->triangle[2][0] = (float)v[2]->x;
-        cv->triangle[2][1] = (float)v[2]->y;
-        cv->triangle[2][2] = (float)v[2]->z;
-        cv->triangleIndex = idx;
+        chr->triangle[0][0] = (float)v[0]->x;
+        chr->triangle[0][1] = (float)v[0]->y;
+        chr->triangle[0][2] = (float)v[0]->z;
+        chr->triangle[1][0] = (float)v[1]->x;
+        chr->triangle[1][1] = (float)v[1]->y;
+        chr->triangle[1][2] = (float)v[1]->z;
+        chr->triangle[2][0] = (float)v[2]->x;
+        chr->triangle[2][1] = (float)v[2]->y;
+        chr->triangle[2][2] = (float)v[2]->z;
+        chr->u828.s.h82E = idx;
         return 0;
     }
 check_next:
@@ -350,7 +287,7 @@ check_next:
         return 1;
     }
     func_00120EB8(nrm, next_idx);
-    if (nrm[1] != 0.0f && func_00120F28(pos, next_idx) < cv->mapPosition[1] - D_00580B94) {
+    if (nrm[1] != 0.0f && func_00120F28(pos, next_idx) < chr->mapPosition[1] - D_00580B94) {
         D_00580B8C = e0;
         D_00580B90 = e1;
         return 1;
@@ -528,7 +465,7 @@ void func_00121C28(s32 i, int vArg)
 int Ch_IdGetEffectTable(Chr *chr)
 {
     if (chr->b192 == 2) {
-        return (((int)(chr->flags >> 29) & 1) == 0) ? 9 : 8;
+        return (((int)(chr->flags.raw >> 29) & 1) == 0) ? 9 : 8;
     }
     return D_00580B98[func_00121C08(chr) + D_00580BA0 * 4];
 }
@@ -549,7 +486,6 @@ void func_00121CC0(void)
 
 void func_00121D20(Chr *chr)
 {
-    ChrColView *cv = (ChrColView *)chr;
     float pos[4];
     float scale;
     s32 flag;
@@ -557,48 +493,48 @@ void func_00121D20(Chr *chr)
     s32 i;
 
     if (D_00308900 == 0) {
-        cv->f10 += cv->displacement[0];
-        cv->f18 += cv->displacement[2];
-        cv->surface = 0xFFFE0000;
-        cv->normal[0] = 0.0f;
-        cv->normal[1] = -1.0f;
-        cv->normal[2] = 0.0f;
-        cv->f178 = 0.0f;
+        chr->position.value.x += chr->displacement[0];
+        chr->position.value.z += chr->displacement[2];
+        chr->surface = 0xFFFE0000;
+        chr->normal[0] = 0.0f;
+        chr->normal[1] = -1.0f;
+        chr->normal[2] = 0.0f;
+        chr->f178 = 0.0f;
         return;
     }
     scale = D_00580B30;
     flag = 0;
     {
-        float x = cv->f10 * scale;
-        register float y __asm__("$f2") = cv->f14 * scale; /* DEBT(REG): keep scaled Y in f2 through the position stores */
+        float x = chr->position.value.x * scale;
+        register float y __asm__("$f2") = chr->position.value.y * scale; /* DEBT(REG): keep scaled Y in f2 through the position stores */
         pos[0] = x;
         pos[1] = y;
-        pos[2] = cv->f18 * scale;
+        pos[2] = chr->position.value.z * scale;
         D_00580B94 = D_00308904 * scale;
-        cv->mapPosition[0] = x;
-        cv->mapPosition[1] = y;
+        chr->mapPosition[0] = x;
+        chr->mapPosition[1] = y;
         /* DEBT(ORDER): keep the three scaled coordinates live before storing Z. */
         __asm__ volatile("" : : "f"(x), "f"(y), "f"(pos[2]));
-        cv->mapPosition[2] = pos[2];
+        chr->mapPosition[2] = pos[2];
     }
-    if (func_001160B0() != 0 && cv->flg.bf.b9 != 0) {
+    if (func_001160B0() != 0 && chr->flags.collision.b9 != 0) {
         flag = 1;
-        cv->triangleIndex = -1;
+        chr->u828.s.h82E = -1;
     }
-    if (cv->triangleIndex == -1) {
-        cv->triangleIndex = func_00121038(pos);
+    if (chr->u828.s.h82E == -1) {
+        chr->u828.s.h82E = func_00121038(pos);
     }
-    saved_idx = cv->triangleIndex;
-    pos[0] += cv->displacement[0] * scale;
+    saved_idx = chr->u828.s.h82E;
+    pos[0] += chr->displacement[0] * scale;
     pos[1] = 0.0f;
-    pos[2] += cv->displacement[2] * scale;
+    pos[2] += chr->displacement[2] * scale;
     if (saved_idx == -1) {
         if (flag != 0) {
-            cv->f10 += cv->displacement[0];
-            cv->f18 += cv->displacement[2];
+            chr->position.value.x += chr->displacement[0];
+            chr->position.value.z += chr->displacement[2];
         } else {
-            cv->f10 += cv->displacement[0] * 10.0f;
-            cv->f18 += cv->displacement[2] * 10.0f;
+            chr->position.value.x += chr->displacement[0] * 10.0f;
+            chr->position.value.z += chr->displacement[2] * 10.0f;
         }
         return;
     }
@@ -608,28 +544,28 @@ void func_00121D20(Chr *chr)
                 return;
             }
             D_00580B88 = 0;
-            if (func_00121428(chr, pos, cv->triangleIndex) == 0) {
+            if (func_00121428(chr, pos, chr->u828.s.h82E) == 0) {
                 goto done;
             }
-            if (func_001160B0() != 0 && cv->flg.bf.b9 != 0) {
+            if (func_001160B0() != 0 && chr->flags.collision.b9 != 0) {
                 goto done;
             }
-            if (cv->triangleIndex != -1) {
-                func_001218B0(cv->mapPosition, pos);
+            if (chr->u828.s.h82E != -1) {
+                func_001218B0(chr->mapPosition, pos);
             }
-            cv->triangleIndex = saved_idx;
+            chr->u828.s.h82E = saved_idx;
         }
     }
 done:
-    if (cv->triangleIndex != -1 && D_00308900 != 0) {
-        cv->surface = D_00308900[cv->triangleIndex].surface;
+    if (chr->u828.s.h82E != -1 && D_00308900 != 0) {
+        chr->surface = D_00308900[chr->u828.s.h82E].surface;
     } else {
-        cv->surface = 0xFFFE0000;
+        chr->surface = 0xFFFE0000;
     }
-    func_00120EB8(cv->normal, cv->triangleIndex);
-    cv->f178 = func_00120F28(pos, cv->triangleIndex) / scale;
-    cv->f10 = pos[0] / scale;
-    cv->f18 = pos[2] / scale;
+    func_00120EB8(chr->normal, chr->u828.s.h82E);
+    chr->f178 = func_00120F28(pos, chr->u828.s.h82E) / scale;
+    chr->position.value.x = pos[0] / scale;
+    chr->position.value.z = pos[2] / scale;
 }
 
 float func_00121FE8(float *a, float *b)
@@ -641,10 +577,8 @@ float func_00121FE8(float *a, float *b)
     return sqrtf(d[0] * d[0] + d[2] * d[2]);
 }
 
-s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
+s32 func_00122050(Chr *a, Chr *b, float r, float d)
 {
-    ChrColView *a = (ChrColView *)chrA;
-    ChrColView *b = (ChrColView *)chrB;
     s32 mode = 0;
     float w1 = 1.0f;
     float w0 = 1.0f;
@@ -655,9 +589,9 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
     if (b->f50C < 0.0f) {
         w0 = 0.0f;
         if (a->f50C < 0.0f) {
-            w0 = func_00121FE8(&a->f20, &a->f10);
+            w0 = func_00121FE8(&a->previousPosition.value.x, &a->position.value.x);
             mode = 1;
-            w1 = func_00121FE8(&b->f20, &b->f10);
+            w1 = func_00121FE8(&b->previousPosition.value.x, &b->position.value.x);
             if (w0 == w1) {
                 return 0;
             }
@@ -678,9 +612,9 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
         }
     }
     r -= d;
-    diff[0] = a->f10 - b->f10;
+    diff[0] = a->position.value.x - b->position.value.x;
     diff[1] = 0.0f;
-    diff[2] = a->f18 - b->f18;
+    diff[2] = a->position.value.z - b->position.value.z;
     func_002DCEC8(diff, diff);
     d = (w0 * r) / (w0 + w1);
     if (d < 0.0f) {
@@ -692,14 +626,14 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
             a->displacement[0] += diff[0] * d;
             a->displacement[2] += diff[2] * d;
             if (a->displacement[0] != 0.0f || a->displacement[2] != 0.0f) {
-                a->flg.raw |= 0x20;
+                a->flags.raw |= 0x20;
             }
         }
         if (p1 != 0.0f) {
             b->displacement[0] -= diff[0] * p1;
             b->displacement[2] -= diff[2] * p1;
             if (b->displacement[0] != 0.0f || b->displacement[2] != 0.0f) {
-                b->flg.raw |= 0x20;
+                b->flags.raw |= 0x20;
             }
         }
     } else {
@@ -707,31 +641,31 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
             a->displacement[0] += diff[0] * p1;
             a->displacement[2] += diff[2] * p1;
             if (a->displacement[0] != 0.0f || a->displacement[2] != 0.0f) {
-                a->flg.raw |= 0x20;
+                a->flags.raw |= 0x20;
             }
         }
         if (d != 0.0f) {
             b->displacement[0] -= diff[0] * d;
             b->displacement[2] -= diff[2] * d;
             if (b->displacement[0] != 0.0f || b->displacement[2] != 0.0f) {
-                b->flg.raw |= 0x20;
+                b->flags.raw |= 0x20;
             }
         }
     }
-    return a->flg.bf.b5 | b->flg.bf.b5;
+    return a->flags.collision.b5 | b->flags.collision.b5;
 }
 
-extern ChrColView *D_00580BA8[];
+extern Chr *D_00580BA8[];
 
 void func_00122380(s32 n)
 {
     s32 i, j, k;
-    ChrColView *tmp;
+    Chr *tmp;
 
     for (i = 0; i < n; i++) {
         k = i;
         for (j = i; j < n; j++) {
-            if (D_00580BA8[k]->f18 >= D_00580BA8[j]->f18) {
+            if (D_00580BA8[k]->position.value.z >= D_00580BA8[j]->position.value.z) {
                 k = j;
             }
         }
@@ -755,86 +689,86 @@ s32 func_0014B838(s32 arg0, s32 arg1);
 
 void func_00122450(void)
 {
-    ChrColView *c;
+    Chr *c;
     s32 iter;
     s32 moved;
     s32 i;
     s32 j;
 
-    for (c = (ChrColView *)D_00300664; c != (ChrColView *)D_00300664 + D_00300668; c++) {
-        if (c->b02 != 0 && (c->b18C == 0 || c->b18D != 0)) {
-            c->flg.raw &= ~0x4000ULL;
+    for (c = D_00300664; c != D_00300664 + D_00300668; c++) {
+        if (c->active != 0 && (c->b18C == 0 || c->b18D != 0)) {
+            c->flags.raw &= ~0x4000ULL;
         }
     }
     iter = 0;
     do {
         D_00580C48 = 0;
-        for (c = (ChrColView *)D_00300664; c != (ChrColView *)D_00300664 + D_00300668; c++) {
-            if (c->b02 != 0 && (c->b18C == 0 || c->b18D != 0)) {
-                if (c->flg.bf.b8 == 0) {
+        for (c = D_00300664; c != D_00300664 + D_00300668; c++) {
+            if (c->active != 0 && (c->b18C == 0 || c->b18D != 0)) {
+                if (c->flags.collision.b8 == 0) {
                     D_00580BA8[D_00580C48++] = c;
                 }
-                if (c->flg.bf.b7 != 0) {
-                    c->f10 += c->displacement[0];
-                    c->f14 += c->displacement[1];
-                    c->f18 += c->displacement[2];
+                if (c->flags.collision.b7 != 0) {
+                    c->position.value.x += c->displacement[0];
+                    c->position.value.y += c->displacement[1];
+                    c->position.value.z += c->displacement[2];
                 } else {
-                    func_00121D20((Chr *)c);
-                    c->f14 += c->displacement[1];
+                    func_00121D20(c);
+                    c->position.value.y += c->displacement[1];
                 }
                 {
                     float *v = c->displacement;
                     v[0] = v[1] = v[2] = 0.0f;
                 }
-                c->f4F4 = c->f4F0 * ((c->f60 + c->f68) * 0.5f);
+                c->collisionRadius = c->f4F0 * ((c->f60 + c->f68) * 0.5f);
                 if (c->f528 != 0.0f) {
-                    c->f52C = c->f14 - c->f528;
+                    c->collisionTop = c->position.value.y - c->f528;
                 } else {
-                    c->f52C = c->f6B4;
+                    c->collisionTop = c->v6B0.value.y;
                 }
             }
         }
         func_00122380(D_00580C48);
         moved = 0;
         for (i = 0; i < D_00580C48; i++) {
-            ChrColView *b;
+            Chr *b;
             c = D_00580BA8[i];
-            for (j = i + 1; j < D_00580C48 && (b = D_00580BA8[j], !(c->f18 + c->f4F4 * 2.0f < b->f18 - b->f4F4 * 2.0f)); j++) {
+            for (j = i + 1; j < D_00580C48 && (b = D_00580BA8[j], !(c->position.value.z + c->collisionRadius * 2.0f < b->position.value.z - b->collisionRadius * 2.0f)); j++) {
                 float rsum;
                 float dist;
-                if (c->f10 + c->f4F4 * 2.0f < b->f10 - b->f4F4 * 2.0f) {
+                if (c->position.value.x + c->collisionRadius * 2.0f < b->position.value.x - b->collisionRadius * 2.0f) {
                     continue;
                 }
-                if (c->f10 - c->f4F4 * 2.0f > b->f10 + b->f4F4 * 2.0f) {
+                if (c->position.value.x - c->collisionRadius * 2.0f > b->position.value.x + b->collisionRadius * 2.0f) {
                     continue;
                 }
-                if (c->flg.bf.b30 != 0 && b->flg.bf.b30 != 0) {
-                    if (c->f52C > b->f6A4 || c->f6A4 < b->f52C) {
+                if (c->flags.collision.b30 != 0 && b->flags.collision.b30 != 0) {
+                    if (c->collisionTop > b->v6A0.value.y || c->v6A0.value.y < b->collisionTop) {
                         continue;
                     }
                 }
-                rsum = c->f4F4 + b->f4F4;
-                dist = func_00121FE8(&c->f10, &b->f10);
+                rsum = c->collisionRadius + b->collisionRadius;
+                dist = func_00121FE8(&c->position.value.x, &b->position.value.x);
                 if (rsum <= dist) {
                     continue;
                 }
-                moved += func_00122050((Chr *)c, (Chr *)b, rsum, dist);
-                if (c->flg.bf.b9 != 0 && c->f160 != 0.0f) {
-                    b->flg.raw |= 0x4000;
+                moved += func_00122050(c, b, rsum, dist);
+                if (c->flags.collision.b9 != 0 && c->f160 != 0.0f) {
+                    b->flags.raw |= 0x4000;
                 }
-                if (b->flg.bf.b9 != 0 && b->f160 != 0.0f) {
-                    c->flg.raw |= 0x4000;
+                if (b->flags.collision.b9 != 0 && b->f160 != 0.0f) {
+                    c->flags.raw |= 0x4000;
                 }
             }
         }
         iter++;
     } while (moved != 0 && iter < 2);
-    for (c = (ChrColView *)D_00300664; c != (ChrColView *)D_00300664 + D_00300668; c++) {
-        if (c->b02 != 0 && (c->b18C == 0 || c->b18D != 0)) {
-            if ((c->flg.raw & 0xC000) == 0x4000) {
-                func_0014B838((s32)(Chr *)c, 2);
+    for (c = D_00300664; c != D_00300664 + D_00300668; c++) {
+        if (c->active != 0 && (c->b18C == 0 || c->b18D != 0)) {
+            if ((c->flags.raw & 0xC000) == 0x4000) {
+                func_0014B838((s32)c, 2);
             }
-            c->flg.bf.b15 = c->flg.bf.b14;
+            c->flags.collision.b15 = c->flags.collision.b14;
         }
     }
 }

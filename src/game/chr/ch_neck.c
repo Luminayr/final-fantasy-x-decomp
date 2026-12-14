@@ -334,24 +334,24 @@ void Ch_CalcMiddle_Batch(void)
                         continue;
                     }
                 }
-                if ((s32)((u64)p->flags >> 32) & 1) {
+                if ((s32)((u64)p->flags.raw >> 32) & 1) {
                     func_002984F8(p);
-                    p->flags &= ~(1LL << 32);
+                    p->flags.raw &= ~(1LL << 32);
                 }
                 if (p->b18C == 0 || p->b18D != 0) {
                     if (Sg_GetPause() == 0) {
                         Ch_Mouth(p);
                         Ch_Neck(p);
-                        if (p->flags & 0x3000000) {
+                        if (p->flags.raw & 0x3000000) {
                             Ch_CalcElement(p);
                             Ch_OptposCalc(p);
                         }
                         Ch_IdShadeCalc(p);
                         if (FLAGS_BIT(p, 24)) {
                             Ch_MotEvent(p);
-                            p->flags &= ~0x1000;
+                            p->flags.raw &= ~0x1000;
                         } else {
-                            p->flags |= 0x1000;
+                            p->flags.raw |= 0x1000;
                         }
                         if (p->w708 != 0 && Sg_GuiGetTextureAnim() != 0) {
                             chr_texanim_main(p->w70C);
