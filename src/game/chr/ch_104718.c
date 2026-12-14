@@ -1097,13 +1097,6 @@ int Ch_SetSequence(Chr *chr_arg, u32 seq)
     return 1;
 }
 
-typedef struct ChrRelLink {
-    struct ChrRelLink *next;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-} ChrRelLink;
-
 typedef struct ChrRelView {
     u8 pad000[0x718];
     s32 w718;
@@ -1112,7 +1105,7 @@ typedef struct ChrRelView {
     u8 pad724[0x20];
     s8 b744;
     u8 pad745[0x13];
-    ChrRelLink *p758;
+    ChrUpdateLink *p758;
     u8 pad75C[0x98];
     s32 w7F4;
     u8 pad7F8[0x8];
@@ -1121,7 +1114,7 @@ typedef struct ChrRelView {
 
 void func_00106108(ChrRelView *chr, s32 d)
 {
-    ChrRelLink *p;
+    ChrUpdateLink *p;
 
     chr->w7F4 += d;
     chr->w718 += d;
@@ -1133,8 +1126,8 @@ void func_00106108(ChrRelView *chr, s32 d)
         chr->w800 += d;
     }
     for (p = chr->p758; p != 0; p = p->next) {
-        p->w8 += d;
-        p->wC += d;
+        p->value08 = (s8 *)((u32)p->value08 + d);
+        p->previous0C = (s8 *)((u32)p->previous0C + d);
     }
 }
 

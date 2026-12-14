@@ -11,25 +11,6 @@ s32 func_00111B50(Chr *chr)
     return chr->w74C;
 }
 
-typedef struct ChrUpdateLinkView {
-    struct ChrUpdateLinkView *next;
-    s8 b04;
-    s8 b05;
-    u16 h06;
-    s8 *value08;
-    s8 *previous0C;
-    s32 w10;
-    s16 h14;
-    s16 flags16;
-    s16 previous18;
-    s16 saved1A;
-    s16 h1C;
-    s16 h1E;
-    u8 pad20[4];
-    s8 b24;
-    u8 pad25[3];
-} ChrUpdateLinkView;
-
 typedef struct ChrBoneS16Vec {
     s16 x;
     s16 y;
@@ -85,8 +66,8 @@ typedef struct ChrMotionExt {
     u8 pad736[0x16];
     s32 w74C;
     s32 w750;
-    ChrUpdateLinkView *p754;
-    ChrUpdateLinkView *p758;
+    ChrUpdateLink *p754;
+    ChrUpdateLink *p758;
     s16 h75C;
     s16 h75E;
     s16 h760;
@@ -282,7 +263,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
 
 void func_00112100(Chr *chr, int mode)
 {
-    ChrUpdateLinkView *link = (ChrUpdateLinkView *)chr->w758;
+    ChrUpdateLink *link = chr->p758;
     s32 i;
 
     while (link != 0) {
@@ -317,14 +298,13 @@ void func_001121C8(Chr *chr)
 {
     ChrUpdateLink *link;
 
-    /* DEBT(CAST): relocated integer offset is a list pointer at this point. */
-    link = (ChrUpdateLink *)chr->w758;
+    link = chr->p758;
     if (link != 0)
     {
         do
         {
-            link->saved1A = (u16) link->flags16;
-            link->previous0C = (s32) link->value08;
+            link->saved1A = link->flags16;
+            link->previous0C = link->value08;
             link->h06 = 0;
             link->flags16 = 0U;
             link->h14 = 0;
@@ -332,12 +312,12 @@ void func_001121C8(Chr *chr)
         } while (link != 0);
     }
     func_00112100(chr, 1);
-    link = (ChrUpdateLink *)chr->w758;
+    link = chr->p758;
     if (link != 0)
     {
         do
         {
-            link->previous18 = (u16) link->saved1A;
+            link->previous18 = link->saved1A;
             link = link->next;
         } while (link != 0);
     }
@@ -347,14 +327,14 @@ void func_001121C8(Chr *chr)
 void Ch_MotionRemappingFcurve(Chr *chr, int d)
 {
     int i;
-    s32 *p;
+    ChrUpdateLink *p;
 
-    if (chr->w758 != 0) {
-        chr->w758 += d;
+    if (chr->p758 != 0) {
+        chr->p758 = (ChrUpdateLink *)((u32)chr->p758 + d);
         p = chr->p754;
-        for (i = 0; i < chr->hdr->h0A * 9; i++, p += 10) {
-            if (*p != 0) {
-                *p += d;
+        for (i = 0; i < chr->hdr->h0A * 9; i++, p++) {
+            if (p->next != 0) {
+                p->next = (ChrUpdateLink *)((u32)p->next + d);
             }
         }
     }
@@ -378,8 +358,8 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg)
     u16 *data;
     u64 cur_bits;
     s32 bits_left;
-    ChrUpdateLinkView *head;
-    ChrUpdateLinkView *p;
+    ChrUpdateLink *head;
+    ChrUpdateLink *p;
     s32 bones;
     s32 i;
 
@@ -477,7 +457,7 @@ static inline int _ch_HokanAngle(int cur, int tgt, int n)
 void Ch_MotionCalcHokan(Chr *chr, int n)
 {
     ChrMotionExt *ce = (ChrMotionExt *)chr;
-    ChrUpdateLinkView *p;
+    ChrUpdateLink *p;
     int i;
 
     if ((int)(ce->flags >> 16) & 1) {
@@ -540,7 +520,7 @@ typedef struct ChrFrameView {
     s32 w74C;
     s32 w750;
     s32 w754;
-    s32 w758;
+    ChrUpdateLink *p758;
     s16 h75C;
     s16 h75E;
     s16 h760;
@@ -594,7 +574,7 @@ void Ch_MotionApply(Chr *chr)
     s32 frame = (f74C + 0x1FF) >> 8;
     s32 end = (fv->w728 + 1) >> 8;
     s32 diff;
-    ChrUpdateLinkView *link;
+    ChrUpdateLink *link;
 
     fv->w750 = f74C;
     if (frame > end) {
@@ -614,7 +594,7 @@ void Ch_MotionApply(Chr *chr)
         fv->w7E8 += diff;
     }
     f74C &= 0xFF;
-    link = (ChrUpdateLinkView *)fv->w758;
+    link = fv->p758;
     if (f74C != 0) {
         while (link != 0) {
             if (link->b05 != 0) {
@@ -697,7 +677,7 @@ void Ch_AnimCopy2(Chr *chr)
     ChrMotionExt *ce = (ChrMotionExt *)chr;
     float scale = ce->p1D0->f38;
     s32 remap_cnt = 0;
-    ChrUpdateLinkView *p;
+    ChrUpdateLink *p;
     s32 i;
 
     p = ce->p754;
