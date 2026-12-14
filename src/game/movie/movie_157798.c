@@ -422,7 +422,7 @@ void func_00158410(void) {
     s32 mode = D_0030D410;
     u32 *ch;
     s32 psm;
-    s32 pkt;
+    MovGifQword *pkt;
 
     if (mode == 2 && D_0030D408 != 0) {
         if (D_0058FE60->frameReady != 0 && D_0058FE60->wF7148 != 0) {
@@ -430,9 +430,9 @@ void func_00158410(void) {
             ch = func_002DB6D8(2);
             psm = (D_0058FE60->output16 == 0) ? 0 : mode;
             pkt = Sg_PacketGetPtr();
-            func_00158200((MovGifQword *)pkt, D_0058FE64, D_0058FE60->wF714C, D_0058FE60->wF7150, D_0058FE60->width, D_0058FE60->height, psm);
+            func_00158200(pkt, D_0058FE64, D_0058FE60->wF714C, D_0058FE60->wF7150, D_0058FE60->width, D_0058FE60->height, psm);
             func_002F8660(0);
-            func_002DBA28(ch, pkt);
+            func_002DBA28(ch, (int)pkt);
             func_002DA610(0, 0);
         }
     }

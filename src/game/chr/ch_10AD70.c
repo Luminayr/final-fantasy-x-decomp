@@ -1099,7 +1099,7 @@ void func_0010C798(s32 use_spad)
         base = (DmaQword *)Sg_GetSpadPtr();
         pkt = base + 5;
     } else {
-        base = (DmaQword *)Sg_PacketGetPtr();
+        base = Sg_PacketGetPtr();
         pkt = base + 4;
     }
     for (p = D_00300664; p != D_00300664 + D_00300668; p++) {

@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "mdc_draw.h"
 
 typedef struct {
@@ -32,7 +33,6 @@ extern void func_00117A68(void *);
 extern void func_002A3BD8(void *, void *);
 extern void func_002A3CA0(void *, void *, int, int, int, int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DD128(float (*)[4]);
 

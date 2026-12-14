@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "common.h"
 
 extern int D_01B006A8;
@@ -8,11 +9,10 @@ extern int D_01B00BDC;
 extern int D_01B00BE0;
 extern int D_01B00BE4;
 
-extern int D_00303550;
+extern void *D_00303550;
 
 extern int func_002A7120(int, int, int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B00C18(void)
 {

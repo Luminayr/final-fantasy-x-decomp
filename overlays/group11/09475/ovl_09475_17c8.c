@@ -1,10 +1,10 @@
+#include "ffx/model_work.h"
 #include "triangle_scene.h"
 
 extern void *func_01B037F0(s32);
 extern void func_0010D380(void *, s32, s32);
 extern s32 func_0010D3A8(void *, s32, s32);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_01B04A98(s32, s32);
 
 void func_01B017C8(void) {

@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "common.h"
 
 typedef struct {
@@ -39,7 +40,7 @@ typedef struct {
     int f08;        /* 0x08 */
     u8 pad0C[0x08]; /* 0x0C */
     int f14;        /* 0x14 */
-    int f18;        /* 0x18 */
+    void *work;        /* 0x18 */
     int f1C;        /* 0x1C */
 } MsgCEE0;
 
@@ -47,9 +48,7 @@ extern int func_002A7120(int a, int b, int c);
 extern int func_0010D380(void *, int, int);
 extern int func_0010D3A8(void *, int, int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 struct Chr;
-extern void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B0CE90(NodeCE90 **a0)
 {
@@ -82,9 +81,9 @@ void func_01B0CEE0(MsgCEE0 *a0)
     func_0010D380(s1, -1, s2->p70->w0 & 0x3FFF);
     func_0010D3A8(s1, -1, (s2->p70->w4 >> 5) & 0x3FFF);
     if (a0->f1C != 0) {
-        func_002A7308(a0->p04, s1, a0->f14, a0->f18);
+        func_002A7308(a0->p04, s1, a0->f14, a0->work);
     } else {
-        func_002A72F8(a0->p04, s1, a0->f14, a0->f18);
+        func_002A72F8(a0->p04, s1, a0->f14, a0->work);
     }
     func_0010D380(s1, -1, -1);
     func_0010D3A8(s1, -1, -1);

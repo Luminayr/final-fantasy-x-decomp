@@ -5,6 +5,7 @@
 #define func_00248168 _hdr_func_00248168
 #define func_00248350 _hdr_func_00248350
 #include "common.h"
+#include "ffx/model_work.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
@@ -57,14 +58,13 @@ int func_00245500(u8 *s) { return func_0020E2C8(s); }
 
 int func_00245520(u8 *text, int font) { return func_00205E40(font, text); }
 
-extern s32 _tk_Sg_PacketGetPtr(void) __asm__("Sg_PacketGetPtr");
 extern CmdRec *_tk_cmd_ptr __asm__("D_0069BCDC");
 extern void _tk_func_002DBA28(void *address, int memory) __asm__("func_002DBA28");
 
 void func_00245548(void)
 {
     func_00124F08();
-    D_0069BCD8 = D_0069BCDC = (void *)_tk_Sg_PacketGetPtr();
+    D_0069BCD8 = D_0069BCDC = Sg_PacketGetPtr();
 }
 
 void TkMenuDrawScissorClear(void) { func_00245978(0, 0, 0x1FF, 0x19F); }

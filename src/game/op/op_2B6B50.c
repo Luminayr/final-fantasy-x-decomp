@@ -448,7 +448,7 @@ void _b7590_func_002DCF48(volatile u_long128 *dst, const volatile u_long128 *src
 
 #define B7590_RAD(a) ((a) * 3.1415920257568359375f * 0.00048828125f)
 
-void func_002B7590(void *model, void *matrix, void *local, void *transform, int packet)
+void func_002B7590(void *model, void *matrix, void *local, void *transform, void *packet)
 {
     u8 pad[0x80]; /* DEBT(FAKE): unused 0x80 bytes of frame below the request block */
     OpMdDrawBlock block;
@@ -520,7 +520,7 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, int 
     _b7590_func_002B2A80((u8 *)m, (q - (u8 *)m) / 16, 0, 0);
     _b7590_func_002DCF48((volatile u_long128 *)local, (const volatile u_long128 *)local);
     block.request.flags = 0x41C;
-    block.request.workBuffer = (void *)packet;
+    block.request.workBuffer = packet;
     block.request.drawId = 0x88;
     block.request.x0C.word = 0;
     block.request.color.packed = 0x80808080;
@@ -537,12 +537,12 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, int 
 }
 
 
-void op_md_draw_map_test(int model, void *matrix, int packet)
+void op_md_draw_map_test(int model, void *matrix, void *packet)
 {
     OpMdDrawReq req;
 
     req.matrix = matrix;
-    req.workBuffer = (void *)packet;
+    req.workBuffer = packet;
     req.drawId = 0x88;
     req.color.packed = 0x80808080;
     req.flags = 0x41C;

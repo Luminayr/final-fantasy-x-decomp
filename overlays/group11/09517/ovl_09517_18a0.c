@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "common.h"
 
 extern void *D_ovl_buf;
@@ -6,7 +7,6 @@ extern int fn_ovl_get(int);
 extern void func_0010D380(int, int, int);
 extern void func_0010D3A8(int, int, int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B018A0(void)
 {

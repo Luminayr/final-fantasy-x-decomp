@@ -326,7 +326,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         func_002B56D8(m40, D_004F4010, D_004F3FD0);
         func_002B56D8(mC0, loc, th);
         func_002B56D8(mC0, D_004F4010, mC0);
-        func_002B7590(m, mC0, th, m40, th->pool.slots.w28);
+        func_002B7590(m, mC0, th, m40, th->pool.slots.workBuffer);
         break;
     }
     case 0x6000: {
@@ -1016,9 +1016,9 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             id = (s16)pc[1];
             op_oef2_a_set(slot, 4, id, mem);
             if (th->flags & 0x800) {
-                func_002A72F8(mem, chr, idx, pool->slots.w28);
+                func_002A72F8(mem, chr, idx, pool->slots.workBuffer);
             } else {
-                func_002A7308(mem, chr, idx, pool->slots.w28);
+                func_002A7308(mem, chr, idx, pool->slots.workBuffer);
             }
             st = opus_get_chr_status_index(chr, 0, 0);
             {
@@ -1270,7 +1270,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             Ch_TextureSetImageBase(chr, -1, 0x3C00);
             center = th->m40;
             Ch_TextureSetClutBase(chr, -1, 0x2EE0);
-            func_002A7308((MdcHdr *)MDC_BREAK_MODEL, chr, 0, pool->slots.w28);
+            func_002A7308((MdcHdr *)MDC_BREAK_MODEL, chr, 0, pool->slots.workBuffer);
             op_mdc_mem_transfer_cue_free((int)chr);
             params = (MdcBreakParams *)((u8 *)pc + (s16)pc[1]);
             sub->a8.breakWork = work;

@@ -1,8 +1,8 @@
+#include "ffx/model_work.h"
 #include "triangle_selection.h"
 
 extern void func_0010D380(void *, int, int);
 extern void func_0010D3A8(void *, int, int);
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_002DCEC8(float *, float *);
 extern void *func_01B037F0(int);
 

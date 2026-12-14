@@ -1505,9 +1505,9 @@ void func_00103878(s32 *a0)
     D_0057CE8C = (D_0057CE8C + 1) & 0x7F;
 }
 
-s32 Sg_PacketGetPtr(void)
+void *Sg_PacketGetPtr(void)
 {
-    return (s32)D_00303550;
+    return D_00303550;
 }
 
 s32 func_00103908(void)

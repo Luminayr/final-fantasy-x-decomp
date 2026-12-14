@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "mdc_draw.h"
 #include "model_trail.h"
 
@@ -8,7 +9,6 @@ void func_00173650(void *a0);
 struct Chr *GET_CHARACTER(int a0);
 void SET_RANGE(int a0, int a1, int a2);
 void *func_001038F8(void);
-void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 void func_0010D4A0(void *a0, int a1);
 void func_0010D4D8(void *a0, int a1);
 void GET_MATRICES(void *a0, void *a1);
@@ -39,7 +39,7 @@ void BUILD_MODEL(void)
     struct Chr *character = GET_CHARACTER(-1);
 
     SET_RANGE(-1, 0x3C00, 0x2EE0);
-    func_002A7308(MODEL, character, 2, (s32)func_001038F8());
+    func_002A7308(MODEL, character, 2, func_001038F8());
     SET_RANGE(-1, -1, -1);
 }
 

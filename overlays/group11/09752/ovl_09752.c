@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "particle_runtime.h"
 #include "ffx/particle_step.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09752
@@ -163,7 +164,6 @@ void func_00117A68(void *h);
 int func_002A3B48(void *h);
 void func_00110830(void *h, void *m);
 int func_002A7120_v(int a, int b, int c) __asm__("func_002A7120");
-void func_002A7308_v(void *buffer, struct Chr *chr, s32 mode, s32 work) __asm__("func_002A7308");
 void *func_00266FA0(HHead *heap, HHead *sub, int size);
 float func_001ACED8(void);
 int func_001B6790(int chr, float *pos);
@@ -582,7 +582,7 @@ int func_01B010C8(void)
         func_0010D3A8(D_01E023E0.hnd, -1, 0x2EE0);
         sz = func_002A7120_v((int)D_01E023E0.hnd, 1, 1);
         D_01E023E0.p80 = func_00266FA0(&D_01B01B10.main, &D_01B01B10.sub, sz + 0x400);
-        func_002A7308_v(D_01E023E0.p80, D_01E023E0.hnd, 1, 0);
+        func_002A7308(D_01E023E0.p80, D_01E023E0.hnd, 1, 0);
         D_01E023E0.cntA4 = func_01B00E30(D_01E023E0.p80);
         D_01E023E0.p84 = func_00266FA0(&D_01B01B10.main, &D_01B01B10.sub, (D_01E023E0.cntA4 << 4) + 0x400);
         func_01B00950(&D_01E023E0, 0);

@@ -65,7 +65,7 @@ void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
     } else {
         func_002DCE38(o, o->m2C0, loc);
     }
-    op_spline_draw_path3(spl->points, spl->table, spl->count, o, (u8 *)b->slots.w28);
+    op_spline_draw_path3(spl->points, spl->table, spl->count, o, b->slots.workBuffer);
 }
 
 extern void func_002B2A80(OpChain10 *, s32, s32, s32);
@@ -570,83 +570,83 @@ void func_002B5348(void *, void *, void *, void *);
 
 void func_002AFDC0(ScriptThread *o, OpusPool *b)
 {
-    u8 *arg0 = (u8 *)o;
-    u8 *t = (u8 *)o->sub;
-    u8 *p80;
-    u8 *pC0;
+    OpMdDrawReq *req = (OpMdDrawReq *)o;
+    ScriptSub *sub = o->sub;
+    void *p80;
+    void *pC0;
     float sc;
     s8 *mode;
     u8 *d;
-    u32 v0;
-    u32 v1;
-    register u8 *a1 __asm__("$5"); /* DEBT(REG)/DEBT(ORDER): argument register prepared early */
+    u32 params;
+    void *work;
+    u32 packet;
+    register u8 *a1 __asm__("$5"); /* DEBT(REG): prepare the draw argument in a1 before the request stores. */
 
-    if (owu_chr_drawoff_back[t[0x18]] & t[0xB3]) {
+    if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
         return;
     }
-    d = arg0;
-    *(u64 *)(arg0 + 0x10) = 0;
-    *(u32 *)(arg0 + 0x18) = *(u32 *)(t + 0xC8);
+    d = (u8 *)req;
+    req->color.packed = sub->data.draw.color.word;
+    req->uv.packed = 0;
     sc = 256.0f;
-    mode = (s8 *)(t + 0xA8);
+    mode = sub->a8.drawModes;
     switch (mode[0]) {
     case 1:
-        sc = *(float *)(t + 0x3C);
+        sc = sub->f3C;
         break;
     case 2:
-        VU0_FTOI0_CLAMP255_SB(d, 0x1B, t, 0x3C);
+        VU0_FTOI0_CLAMP255_SB(d, 0x1B, sub, 0x3C);
         break;
     case 3:
-        VU0_FTOI0_SHL16_SW(d, 0x10, t, 0x3C);
+        VU0_FTOI0_SHL16_SW(d, 0x10, sub, 0x3C);
         break;
     case 4:
-        VU0_FTOI0_SHL16_SW(d, 0x14, t, 0x3C);
+        VU0_FTOI0_SHL16_SW(d, 0x14, sub, 0x3C);
         break;
     }
     switch (mode[1]) {
     case 1:
-        sc = *(float *)(t + 0x4C);
+        sc = sub->f4C;
         break;
     case 2:
-        VU0_FTOI0_CLAMP255_SB(d, 0x1B, t, 0x4C);
+        VU0_FTOI0_CLAMP255_SB(d, 0x1B, sub, 0x4C);
         break;
     case 3:
-        VU0_FTOI0_SHL16_SW(d, 0x10, t, 0x4C);
+        VU0_FTOI0_SHL16_SW(d, 0x10, sub, 0x4C);
         break;
     case 4:
-        VU0_FTOI0_SHL16_SW(d, 0x14, t, 0x4C);
+        VU0_FTOI0_SHL16_SW(d, 0x14, sub, 0x4C);
         break;
     }
-    p80 = arg0 + 0x80;
-    *(u16 *)(arg0 + 0x8) = *(u16 *)(t + 0xC2);
-    pC0 = arg0 + 0xC0;
-    *(u32 *)(arg0 + 0x0) = *(u16 *)(t + 0xC0);
-    *(u32 *)(arg0 + 0xC) = *(u32 *)(t + 0xD0);
+    p80 = o->m80;
+    req->drawId = sub->data.draw.mode.drawId;
+    pC0 = o->mC0;
+    req->flags = sub->data.draw.flags;
+    req->x0C.word = sub->data.draw.wD0;
     op_unit_m_scale(p80, sc * (1.0f / 2097152.0f));
-    func_002B5348(p80, p80, t + 0x30, t + 0x90);
-    a1 = opus_local_get(arg0, t);
-    __asm__ volatile("" : "+r"(a1));
+    func_002B5348(p80, p80, sub->v30, sub->pos);
+    a1 = opus_local_get(o, sub);
+    __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): Keep the local transform in a1 through the matrix call. */
     func_002B56D8(p80, a1, p80);
-    func_002B56D8(pC0, arg0 + 0x2C0, p80);
-    /* DEBT(ORDER): empty asm statements keep the store order */
-    v1 = b->slots.w28;
-    a1 = arg0;
-    __asm__ volatile("" : "+r"(a1), "+r"(v1) : : "memory");
-    *(u32 *)(arg0 + 0x1C) = 0;
-    __asm__ volatile("" : : : "memory");
-    *(u32 *)(arg0 + 0x4) = v1;
-    v0 = *(u32 *)(t + 0xC4);
-    __asm__ volatile("" : "+r"(v0) : : "memory");
-    v1 = (u32)b->packetCursor;
-    *(u32 *)(arg0 + 0x40) = v0;
-    *(u8 **)(arg0 + 0x20) = pC0;
-    *(u8 **)(arg0 + 0x30) = p80;
-    __asm__ volatile("" : : : "memory");
-    *(u32 *)(arg0 + 0x34) = v1;
-    *(u64 *)(arg0 + 0x38) = 0;
-    __asm__ volatile("" : : : "memory");
-    *(u32 *)(arg0 + 0x44) = 0;
-    b->packetCursor = (u8 *)op1_md_draw(*(s32 *)(t + 0xE0), (OpMdDrawReq *)a1);
+    func_002B56D8(pC0, o->m2C0, p80);
+    work = b->slots.workBuffer;
+    a1 = (u8 *)req;
+    __asm__ volatile("" : "+r"(a1), "+r"(work) : : "memory"); /* DEBT(ORDER): Load the work buffer before clearing x1C. */
+    req->x1C = 0;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear x1C before publishing the work buffer. */
+    req->workBuffer = work;
+    params = sub->data.draw.params.word;
+    __asm__ volatile("" : "+r"(params) : : "memory"); /* DEBT(ORDER): Read the draw parameters before the packet cursor. */
+    packet = *(u32 *)&b->packetCursor; /* DEBT(CAST): keep the packet load ahead of the x40 store. */
+    req->x40 = params;
+    req->matrix = pC0;
+    req->x30 = p80;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Publish both matrices before the packet. */
+    req->packet = (u8 *)packet;
+    OP_MD_CLEAR_POINTS(req);
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear point data before x44. */
+    req->x44 = 0;
+    b->packetCursor = (u8 *)op1_md_draw((s32)sub->data.draw.playback.resource, (OpMdDrawReq *)a1);
 }
 
 
@@ -700,7 +700,7 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     *(volatile u32 *)&d->x1C = 0;
     *(volatile u32 *)&d->color.packed = v0;
     *(volatile u64 *)&d->uv.packed = 0;
-    v0 = p2->slots.w28;
+    v0 = (u32)p2->slots.workBuffer;
     v1 = p3->data.draw.flags;
     *(volatile u8 *)&d->lightLevel = c80;
     *(volatile u8 *)&d->baseLevel = c80;
@@ -1044,7 +1044,7 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     v0 = a3->data.draw.flags;
     *(volatile u32 *)&a0->x0C.word = 0;
     a0->flags = v0;
-    v1 = a2->slots.w28;
+    v1 = (u32)a2->slots.workBuffer;
     v6 = *(u32 *)&a3->data.draw.params;
     *(volatile u8 *)&a0->lightLevel = c80;
     a0->baseLevel = c80;
@@ -1106,7 +1106,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     a0->x0C.word = 0;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear parameters before flags */
     a0->flags = c808080;
-    v3 = r_a2->slots.w28;
+    v3 = (u32)r_a2->slots.workBuffer;
     v6 = r_a3->data.draw.params.word;
     a0->lightLevel = c80;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write light level before the pool word */

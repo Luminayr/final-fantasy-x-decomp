@@ -2,6 +2,7 @@
 #define func_001812C0 _hdr_func_001812C0
 #define yiPacketConvToOMD _hdr_yiPacketConvToOMD
 #include "common.h"
+#include "ffx/model_work.h"
 #include "vu0.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
@@ -1168,7 +1169,6 @@ int func_00181C28(void *a0, u8 *node, YiOmdHdr *dst1, YiOmdHdr *dst2, u32 *size1
     return 0;
 }
 
-s32 yiSplit_getptr(void) __asm__("Sg_PacketGetPtr");
 
 int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, float *min, float *max, int flag)
 {
@@ -1206,7 +1206,7 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
     first = p + 0x20;
     func_00180B70((R2Big4000 *)&yiSplit_ctx);
     ctx = &yiSplit_ctx;
-    vout = (void *)yiSplit_getptr();
+    vout = Sg_PacketGetPtr();
     vbase = vout;
     hdr.w00 = 0x400;
     hdr.w04 = 0x20;

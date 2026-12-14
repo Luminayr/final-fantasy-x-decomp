@@ -205,7 +205,7 @@ void func_00189040(Sys597F00 *s)
         fbp = 0;
     }
     tbp = 0x84000;
-    pkt = (R2Qw *)Sg_PacketGetPtr();
+    pkt = Sg_PacketGetPtr();
     zbp |= 0x8000;
     yi_gs_tag(pkt, 0x8000, 0x10000000, 0xE);
     p = pkt + 1;
@@ -598,7 +598,7 @@ void func_0018A5E0(Sys597F00 *s_arg)
             fbp = 0;
         }
     }
-    head = (YiGifQword *)Sg_PacketGetPtr();
+    head = Sg_PacketGetPtr();
 
     /* Block 2: Packet 1 part 1 (q0..q5) */
     {

@@ -82,8 +82,8 @@ typedef struct MdcBreakWork {
 
 void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams *prm, void *m, u_long128 *center, float ground);
 void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused);
-void op_md_draw_map_test(int model, void *matrix, int packet);
-void func_002B7590(void *model, void *matrix, void *local, void *transform, int packet);
+void op_md_draw_map_test(int model, void *matrix, void *packet);
+void func_002B7590(void *model, void *matrix, void *local, void *transform, void *packet);
 int func_002BCB60(int model, OpMdDrawReq *req);
 int func_002C9B78(void *model, OpMdDrawReq *req);
 int op1_md_draw(int model, OpMdDrawReq *req);

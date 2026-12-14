@@ -2,6 +2,7 @@
 #define FFX_P1_OVERLAY_H
 
 #include "common.h"
+#include "ffx/model_work.h"
 
 /* Package p1: shared effect "draw" TUs (opcode dispatcher + draw lists). Layouts are only as
    complete as the code in this package needs. */
@@ -100,7 +101,6 @@ int Ch_TextureSetClutBase(P1Chr *chr, int v, int w);
 void Ch_TextureLoadImage(P1Chr *chr, int v);
 void func_0010D4D8(P1Chr *chr, int v);
 struct Chr;
-void func_002A72F8(void *buffer, struct Chr *chr, s32 mode, s32 work);
 void func_00117E08(int v);
 
 /* overlay-internal (other p1 units) */

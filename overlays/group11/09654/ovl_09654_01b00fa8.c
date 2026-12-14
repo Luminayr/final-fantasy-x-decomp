@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "vu0.h"
 
 #include "ffx/mdc_model.h"
@@ -31,11 +32,9 @@ typedef struct {
     u32 uv[3];
 } TriDst;
 
-extern s32 Sg_PacketGetPtr(void);
 extern int Ch_TextureSetImageBase(void *, s32, s32);
 extern int Ch_TextureSetClutBase(void *, s32, s32);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern s32 g_fn_2f90(MdcHdr *, void *, void *, float *, float *, void *, void *);
 extern float func_002B3DF8(float);
 extern void func_002DCF48(void *, void *);
@@ -208,7 +207,7 @@ void *ovl_09654_01b00fa8(
     s32 i_mesh;
 
     up_hdr = (u8 *)a3 + 0x20;
-    pkt = (void *)Sg_PacketGetPtr();
+    pkt = Sg_PacketGetPtr();
     Ch_TextureSetImageBase(a0, -1, 0x3C00);
     tot_up = 0;
     in0 = 1;

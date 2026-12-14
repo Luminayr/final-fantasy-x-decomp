@@ -1,9 +1,12 @@
 /* tu_119 0x1709e0-0x170bc4: low; unk_1709E0 (config/tu_map.tsv) */
 #include "common.h"
+
 #include "ffx/q3.h"
 #include "ffx/w2.h"
 #include "ffx/r1.h"
 #include "ffx/g1.h"
+
+void func_0016C688(u8 *pkt, s32 tbp, s32 cbp, int x, int y, int w, int h);
 
 void func_001709E0(int a) {
     if (D_0030E0C4 == 0) {
@@ -38,27 +41,27 @@ void func_00170A88(void) {
 
 void func_00170A90(void)
 {
-    s32 value0;
-    u32 *value1;
+    u8 *packet;
+    u32 *channel;
 
-    value0 = Sg_PacketGetPtr();
-    value1 = func_002DB6D8(2);
-    func_0016C688(value0, D_0030E094 + 4, D_0030E094, 0x170, 0xF6, 0x80, 0x80);
+    packet = Sg_PacketGetPtr();
+    channel = func_002DB6D8(2);
+    func_0016C688(packet, D_0030E094 + 4, D_0030E094, 0x170, 0xF6, 0x80, 0x80);
     func_002F8660(0);
-    func_002DBA28(value1, value0);
+    func_002DBA28(channel, (int)packet);
     func_002DA610(0, 0);
 }
 
 void func_00170B10(void)
 {
-    s32 value0;
-    u32 *value1;
+    u8 *packet;
+    u32 *channel;
 
-    value0 = Sg_PacketGetPtr();
-    value1 = func_002DB6D8(2);
-    func_0016C688(value0, D_0030E094 + 0x48, D_0030E094 + 0x44, 0, 0, 0x200, 0x200);
+    packet = Sg_PacketGetPtr();
+    channel = func_002DB6D8(2);
+    func_0016C688(packet, D_0030E094 + 0x48, D_0030E094 + 0x44, 0, 0, 0x200, 0x200);
     func_002F8660(0);
-    func_002DBA28(value1, value0);
+    func_002DBA28(channel, (int)packet);
     func_002DA610(0, 0);
 }
 

@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "ffx/oef2.h"
 #include "p8_particle_setup.h"
 #include "p8_motion.h"
@@ -97,7 +98,6 @@ extern int func_01B03100(int);
 extern void func_0010D380(int, int, int);
 extern void func_0010D3A8(int, int, int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_01B05BD8(void *, void *, int, int, int, int, float);
 extern void func_01B094C8(void *, int, void *, int);
 extern void func_01B09028(void *, int, int, float, float);

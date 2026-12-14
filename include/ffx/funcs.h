@@ -5,6 +5,7 @@
  * the remaining (INCLUDE_ASM) callees carry the best signature known from their callers. */
 
 #include "ffx/types.h"
+#include "ffx/model_work.h"
 
 /* ---- functions of the w0 chunks, 0x101CB0-0x1275E8 ---- */
 Chr *func_00102B98(s32 id);
@@ -18,7 +19,6 @@ Chr *Ch_Allocate2(s32 id, s32 v);
 void TkChPatchM160(Chr *chr, int v);
 void func_001031F8(void);
 void func_001037E8(void);
-s32 Sg_PacketGetPtr(void);
 s32 func_00103908(void);
 void func_00103C28(s32 a, s32 b);
 void func_00103C78(s32 v);
@@ -3584,8 +3584,6 @@ s32 op_chara_hsv_size_get(Chr *a);
 void func_002A4318(s32 a, s16 b, void *out);
 void opus_all_clut_dispose(void);
 u32 func_002A5488(const HeapCfg *config);
-void func_002A72F8(void *buffer, Chr *chr, s32 mode, s32 work);
-void func_002A7308(void *buffer, Chr *chr, s32 mode, s32 work);
 s32 func_002AE200(ScriptThread *thread);
 char *func_002AE228(s32 a, s32 b, s16 *p);
 u8 *func_002AE770(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w);
@@ -3805,7 +3803,6 @@ s32 func_002524B8(int shift);
 int func_00252888(s32 a, s32 b, s32 c, s32 d);
 s32 func_00252AE8(int shift);
 u8 *func_002A3EC8(u8 *dst, void *src, s32 n);
-void func_002A7140(void *buffer, Chr *chr, s32 c, s32 d, s32 e, s32 f);
 void func_002AEFB8(ScriptSub *a);
 void func_002B1F90(u8 *base, int page);
 void op_gs1_transfer(void);

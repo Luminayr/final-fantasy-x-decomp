@@ -1199,7 +1199,7 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
         break;
     }
     size >>= 4;
-    pkt = (u32 *)Sg_PacketGetPtr();
+    pkt = Sg_PacketGetPtr();
     p = pkt + 4;
     start = p;
     *(YiCopy80 *)p = *a2;

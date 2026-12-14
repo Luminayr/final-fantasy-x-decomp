@@ -1530,7 +1530,7 @@ void func_00168A60(void)
         if (D_005979E8 == 0) {
             return;
         }
-        pkt = (u32 *)Sg_PacketGetPtr();
+        pkt = Sg_PacketGetPtr();
         ch = (void *)func_002DB6D8(2);
         func_0016C920(pkt, 0, 0, 0x200, 0x1A0);
         func_002F8660(0);

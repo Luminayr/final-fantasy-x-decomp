@@ -1,7 +1,7 @@
+#include "ffx/model_work.h"
 #include "triangle_scene.h"
 #include "mdc_draw.h"
 
-extern s32 Sg_PacketGetPtr(void);
 extern void func_01B05078(void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern void func_01B05258(void *);
@@ -26,7 +26,7 @@ void func_01B02AF8(Matrix model)
         draw.flags = c28;
     }
     {
-        void *pkt = (void *) Sg_PacketGetPtr();
+        void *pkt = Sg_PacketGetPtr();
         int c128 = 128;
         int c68 = 68;
         int fadeDuration;

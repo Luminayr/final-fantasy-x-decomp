@@ -275,7 +275,7 @@ void Sg_DbDraw(void)
         func_002DCE38(m, p, func_00106420());
         p = D_00580934;
         *p = 0;
-        Sg_GsSetPacket((GsDmaPkt *)Sg_PacketGetPtr());
+        Sg_GsSetPacket(Sg_PacketGetPtr());
         Sg_GsStart();
         func_0011DF70(1, 1, 0, 0, 0, 0, 0, 0);
         p = D_00580930;

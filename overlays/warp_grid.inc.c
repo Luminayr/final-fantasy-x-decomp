@@ -137,7 +137,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
     func_002DBA28(ch, 0xF0000000);
     func_002DA610(0, 0);
 
-    uv = (WarpUV *)Sg_PacketGetPtr();
+    uv = Sg_PacketGetPtr();
     UPDATE_WARP_UV(uv[0], phase);
     for (x = 0; x < 2; x = next_x) {
         next_x = x + 1;

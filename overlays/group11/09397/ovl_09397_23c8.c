@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
@@ -56,7 +57,6 @@ extern void func_01B04768(int, int);
 extern void func_0010D380(int, int, int);
 extern void func_0010D3A8(int, int, int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern void func_00117A68(int);
 struct Chr;
 struct T6_PackBuf;

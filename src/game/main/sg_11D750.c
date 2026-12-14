@@ -16,7 +16,7 @@ void Sg_GsSetPacket(GsDmaPkt *buf)
     if (buf) {
         D_00580928 = buf;
     } else {
-        D_00580928 = (GsDmaPkt *)Sg_PacketGetPtr(); /* DEBT(CAST): getter returns s32; the int-to-pointer form is what matches */
+        D_00580928 = Sg_PacketGetPtr();
     }
     D_00580920 = 1;
 }

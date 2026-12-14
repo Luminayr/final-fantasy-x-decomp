@@ -284,7 +284,7 @@ typedef struct {
     u64 regs;
 } IdGifTag;
 
-void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32 a4)
+void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, s32 a4)
 {
     float v[3][4];
     s32 rgba[4];
@@ -292,7 +292,7 @@ void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32
     GuideTri *tri;
     s32 i;
     s32 count;
-    Cmd16 *pkt = (Cmd16 *)a3;
+    Cmd16 *pkt = a3;
 
     D_00580DE8 = pkt;
     D_00580DE4 = 1;
@@ -372,7 +372,7 @@ void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32
     ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
 }
 
-void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32 a4)
+void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, s32 a4)
 {
     float v[3][4];
     s32 rgba[4];
@@ -380,7 +380,7 @@ void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32
     GuideTri *tri;
     s32 i;
     s32 count;
-    Cmd16 *pkt = (Cmd16 *)a3;
+    Cmd16 *pkt = a3;
 
     D_00308914 = 0;
     switch (D_0030890C) {
@@ -469,11 +469,11 @@ void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32
     ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
 }
 
-void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32 a4);
+void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, s32 a4);
 
 void Sg_IdDrawMain(void)
 {
-    s32 pkt = Sg_PacketGetPtr();
+    Cmd16 *pkt = Sg_PacketGetPtr();
     GuideSrc *m = Sg_IdGetPtr();
     s32 i;
     Blk64 *b2;
@@ -493,7 +493,7 @@ void Sg_IdDrawMain(void)
         for (; i < m->ngrp; i++) {
             func_00123368(m->vtx, &m->grp[i], m1, pkt, dmaGif);
             func_002F8660(0);
-            func_002DBA28((void *)dmaGif, pkt);
+            func_002DBA28((void *)dmaGif, (int)pkt);
             func_002DA610(0, 0);
         }
     }

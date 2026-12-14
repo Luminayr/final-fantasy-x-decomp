@@ -4077,6 +4077,7 @@ typedef struct ScriptSub {
         u16 *p;
         u16 operands[2];
         s16 *drawArgs;
+        s8 drawModes[2];        /* f3C and f4C control scale, alpha or UV offsets */
         struct OppAnimList *animations;
         struct MdcBreakWork *breakWork;
         int w;
@@ -4191,7 +4192,8 @@ typedef struct IdList {
     s16 *draw_list;
     ScriptSub *subs;
     struct OpusPool *owner;
-    int w28, w2C;
+    void *workBuffer;          /* 0x28: model conversion and draw scratch space */
+    void *buffer2C;            /* initialized alongside workBuffer */
     u8 pad30[4];
     u16 count;
     u16 max_used;

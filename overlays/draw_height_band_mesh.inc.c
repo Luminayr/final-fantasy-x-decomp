@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "common.h"
 #include "textured_mesh_matrix.h"
 #include "vu0.h"
@@ -12,7 +13,6 @@ typedef union {
 #include "p1_overlay.h"
 
 extern int func_002DA610(int, int);
-extern int Sg_PacketGetPtr(void);
 extern u32 *func_002DB6D8(int);
 extern void func_002DBA28(void *, int);
 extern void DEPTH_PARAMS(Vec, int *);
@@ -206,9 +206,9 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix 
         Vec *positions = meshVertices(sub);
         int remaining;
         normals = meshNormals(sub);
-        projected = (Vec *)Sg_PacketGetPtr();
-        worldPoints = (Vec *)((u32)Sg_PacketGetPtr() + 0x60000U);
-        fog = (float *)((u32)Sg_PacketGetPtr() + 0xc0000U);
+        projected = Sg_PacketGetPtr();
+        worldPoints = (Vec *)((u8 *)Sg_PacketGetPtr() + 0x60000U);
+        fog = (float *)((u8 *)Sg_PacketGetPtr() + 0xc0000U);
         multiply_matrix(object, world, e->mat);
         multiply_matrix(transform, view, object);
         multiply_matrix(transform, projection, transform);

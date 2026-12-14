@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "p8_motion.h"
 #include "p8_types.h"
 #include "shape_particle.h"
@@ -35,7 +36,6 @@ float func_002B3DB0(float a0);
 float func_002B3DF8(float a0);
 int func_002EFD78(void);
 struct Chr;
-void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 
 void func_01B00CF8(void *a0, int a1, void *a2, void *a3, void *a4, void *a5, int a6);
 void *func_01B02608(int a0);

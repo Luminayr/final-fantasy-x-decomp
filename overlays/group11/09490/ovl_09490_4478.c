@@ -1,10 +1,10 @@
+#include "ffx/model_work.h"
 #include "trail_scene.h"
 #include "mdc_draw.h"
 #include "vu0.h"
 
 typedef float Mtx4[4][4];
 
-extern s32 Sg_PacketGetPtr(void);
 extern void func_002DD128(Mtx4);
 extern float func_00110AF0(void *);
 extern float Ch_GetScaleX(void *);
@@ -32,7 +32,7 @@ void func_01B04478(float *angles, float *position, s32 alpha) {
     float s;
 
     draw.flags = 0x1C;
-    draw.packetStart = (void *)Sg_PacketGetPtr();
+    draw.packetStart = Sg_PacketGetPtr();
     draw.drawIdLo = 0x44;
     draw.alpha = alpha;
     draw.drawIdHi = 0x80;

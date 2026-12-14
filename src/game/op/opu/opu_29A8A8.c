@@ -1452,8 +1452,8 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
         p2 = p1 + s2;
         o->packetCursor = p2;
         o->packetBase = p2;
-        o->slots.w28 = (s32)D_00303550;
-        o->slots.w2C = (s32)D_00303550;
+        o->slots.workBuffer = D_00303550;
+        o->slots.buffer2C = D_00303550;
         o->callbacks->pool.initMemory(o);
         break;
     }

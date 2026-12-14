@@ -1063,7 +1063,7 @@ void func_0016AC00(void)
     register void *ch __asm__("$23");
     To16AC00Ent *ent;
 
-    pkt = (u8 *)Sg_PacketGetPtr();
+    pkt = Sg_PacketGetPtr();
     if (D_0030E0D4 != 0) {
         func_001689C8();
     }

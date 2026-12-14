@@ -61,9 +61,9 @@ int func_002A7120(int a, int b, int c)
 
 void *Ch_ModelGetBaseMatrix(Chr *chr, s32 i, void *dst);
 void func_002A7420(int id, int val);
-void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work);
+void opus_mdc_make_mimic(MdcHdr *hdr, int mode, void *work);
 
-void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, s32 work)
+void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, void *work)
 {
     MdcHdr *hdr = buffer;
     MdcModelEntry *e;
@@ -98,7 +98,7 @@ void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, 
             Ch_ModelCreateEffectPacket(chr, i, dst);
             next = dst + ((sz + 0xF) & 0xFFFFFF0);
             if (mode == 2) {
-                next = (void *)op_md_vn_index(dst, (u16 *)next, (u16 *)work);
+                next = (void *)op_md_vn_index(dst, (u16 *)next, work);
             }
             dst = next;
             e++;
@@ -111,11 +111,11 @@ void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, 
     }
 }
 
-void func_002A72F8(void *buffer, Chr *chr, s32 mode, s32 work) {
+void func_002A72F8(void *buffer, Chr *chr, s32 mode, void *work) {
     func_002A7140(buffer, chr, mode, 0, 1, work);
 }
 
-void func_002A7308(void *buffer, Chr *chr, s32 mode, s32 work) {
+void func_002A7308(void *buffer, Chr *chr, s32 mode, void *work) {
     func_002A7140(buffer, chr, mode, 1, 1, work);
 }
 
@@ -1562,7 +1562,7 @@ u16 *opu_mdmap(ScriptThread *th, u16 *pc)
         func_002B5348(th->m80, th->m80, sub->v30, sub->pos);
         func_002B56D8(th->m80, opus_local_get(th, sub), th->m80);
         func_002B56D8(th->mC0, th->m2C0, th->m80);
-        op_md_draw_map_test(0x6800000, th->mC0, 0x1F00000);
+        op_md_draw_map_test(0x6800000, th->mC0, (void *)0x1F00000);
         break;
     case 0x2000:
         break;
@@ -1808,7 +1808,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         __asm__ volatile("" : "+r"(a3), "+f"(f)); /* DEBT(ORDER): load the position address between center stores */
         th->result.v00[0] = f;
         pc += 1;
-        func_002AB678(a0, a1, a2, a3, (EncRayPacket *)a0->pool.slots.w28);
+        func_002AB678(a0, a1, a2, a3, a0->pool.slots.workBuffer);
         break;
     }
     }
@@ -1887,7 +1887,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         register float k_sc __asm__("$f12") = 1.0f / 2097152.0f; /* DEBT(REG): scale constant starts in the float argument register */
         register u16 h8 __asm__("$3"); /* DEBT(REG): copy draw ID through v1 */
         float sc;
-        u32 p4;
+        void *p4;
         ctx->color.packed = 0x80808080;
         mC0 = th->mC0;
         m40 = th->m40;
@@ -1895,11 +1895,11 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         *(volatile u16 *)&ctx->drawId = h8;
         *(volatile u64 *)&ctx->uv.packed = 0;
         sc = sub->f3C * k_sc;
-        ctx->flags = *(volatile u16 *)&sub->data.draw.flags;
+        *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
         rz = sub->value[0][2];
         {
             register u32 wC __asm__("$2") = sub->data.draw.wD0; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
-            p4 = pool->slots.w28;
+            p4 = *(void *volatile *)&pool->slots.workBuffer; /* DEBT(ORDER): load the work buffer after the draw flags. */
             *(volatile u32 *)&ctx->x1C = 0;
             ctx->x0C.word = wC;
         }
@@ -1911,7 +1911,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
             ctx->x40 = w40;
             ctx->matrix = mC0;
             __asm__("" : "+r"(p4) : "r"(w40)); /* DEBT(ORDER): store the pool word after the parameters */
-            ctx->workBuffer = (void *)p4;
+            ctx->workBuffer = p4;
         }
         op_unit_m_scale(m40, sc);
     }
@@ -1985,7 +1985,7 @@ void op_ota_encount1_draw(void *arg0, void *slot)
     register void *p8 __asm__("$16") = w->target; /* DEBT(REG): preserve the target script in s0 across resource lookup */
 
     func_002D07A0(w->resource, p10[3], &buf);
-    mdl = (void *)p0->slots.w28;
+    mdl = p0->slots.workBuffer;
     {
         void *_a1 = p8;
         void *_a0 = p4;
@@ -2852,7 +2852,7 @@ void func_002AAF30(void *models, void *command)
     OpMdDrawReq *ctx;
     u8 *m_110;
     u8 *m_d0;
-    s32 poolWord;
+    void *poolWord;
     u16 *drawId;
     s16 *pc_arg4;
 
@@ -2860,11 +2860,11 @@ void func_002AAF30(void *models, void *command)
     no = opus_no_get(s1, s2, pc[2]);
     func_002A4A38(mat_cam);
 
-    poolWord = s1->slots.w28;
+    poolWord = s1->slots.workBuffer;
     drawId = &no->data.draw.mode.drawId;
     block.request.flags = 0x45C;
     ctx = &block.request;
-    ctx->workBuffer = (void *)poolWord;
+    ctx->workBuffer = poolWord;
     ctx->drawId = *drawId;
     ctx->x0C.word = 0;
     ctx->uv.packed = 0;
@@ -2946,7 +2946,7 @@ void func_002AB178(void *models, void *command)
         drawId = &no->data.draw.mode.drawId;
         block.request.flags = 0x45C;
         ctx = &block.request;
-        ctx->workBuffer = *(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup. */
+        ctx->workBuffer = s1->slots.workBuffer;
         ctx->drawId = *drawId;
         *(u32 *)&ctx->x0C = 0;
         ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
@@ -3303,7 +3303,7 @@ typedef struct MimicPart {
 typedef struct OpuMimicWork {
     ResEntry *srcEntry;
     ResEntry *dstEntry;
-    s32 mdcBuf;                 /* EE address returned by func_001E4F20 */
+    void *mdcBuf;                 /* EE address returned by func_001E4F20 */
     s16 maxParts;
     u16 numParts;
     u8 paused;
@@ -3359,7 +3359,7 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         break;
     }
     case 0x2000: {
-        s32 buf;
+        void *buf;
         s32 nb;
         Chr *chr;
 
@@ -3370,17 +3370,17 @@ s16 *opu_mimic(ScriptThread *th, s16 *p)
         if (op_mdc_size_get_main((int)chr, 2, 1, 0) == 0) {
             return p + 3;
         }
-        buf = func_001E4F20(0);
+        buf = (void *)func_001E4F20(0);
         if (buf == 0) {
             if (D_007649A0 == 0) {
                 func_00120108(D_005759F8);
                 func_002EA328(1);
             }
             func_00120108(D_00575A28);
-            buf = 0x01E80000;
+            buf = (void *)0x01E80000;
         }
         m->mdcBuf = buf;
-        func_002A7140((void *)buf, chr, 2, 0, 0, th->pool.slots.w28);
+        func_002A7140(buf, chr, 2, 0, 0, th->pool.slots.workBuffer);
         op_mdc_mem_transfer_cue_free((int)chr);
         nb = Ch_GetNbModel(chr);
         for (i = 0; i < nb; i++) {
@@ -3551,7 +3551,7 @@ void opp_mimic(u8 *th_)
         *(u32 *)(s + 0xC8) = v;
     }
     {
-        u8 *md = (u8 *)w->mdcBuf;
+        u8 *md = w->mdcBuf;
         register u8 *r __asm__("$3"); /* DEBT(REG): use v1 for the root matrix address */
         __asm__ volatile("" : "+r"(md)); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
         r = root;
@@ -3705,7 +3705,7 @@ int opus_mdc_size_get_mimic(int mode, int flag)
     return total;
 }
 
-void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work)
+void opus_mdc_make_mimic(MdcHdr *hdr, int mode, void *work)
 {
     ScriptSub *osu = opus_get_osu_by_draw(0, 0, 0x12, 1);
     MdcModelEntry *entry;
@@ -3742,7 +3742,7 @@ void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work)
         Ch_ModelCreateEffectPacket(chr, part->modelIdx, packet);
         next = packet + ((sz + 0xF) & 0xFFFFFF0);
         if (mode == 2) {
-            next = (void *)op_md_vn_index(packet, (u16 *)next, (u16 *)work);
+            next = (void *)op_md_vn_index(packet, (u16 *)next, work);
         }
         packet = next;
     }

@@ -1,3 +1,4 @@
+#include "ffx/model_work.h"
 #include "three_pass_mesh_state.h"
 
 
@@ -12,7 +13,6 @@ extern void func_0010D380(int, int, int);
 extern int func_0010D3A8(int, int, int);
 extern void func_001CDDD8(int);
 struct Chr;
-extern void func_002A7308(void *buffer, struct Chr *chr, s32 mode, s32 work);
 extern int func_01B04BF0(int);
 extern int func_01B077A8(void *, int);
 

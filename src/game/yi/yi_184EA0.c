@@ -1,5 +1,6 @@
 /* tu_133 0x184ea0-0x187260: low; ~yiPacketConvToOMD (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/model_work.h"
 #include "ffx/model_draw.h"
 #include "ffx/v2.h"
 
@@ -415,7 +416,6 @@ void op_gs1_transfer(void);
 void func_00184F50(u64, u64, int, int);
 void func_001786F8(int a);
 void func_00178730(int a);
-s32 Sg_PacketGetPtr(void);
 void func_001855C0(void *, float *, float *, void *, float, u64, u64);
 
 int yiPacketConvToOMD_DRAWACC(void *a0, YiMesh1854D8 *a1, float *a2, float *a3, void *a4, u64 a5, u64 scissor, float scale)

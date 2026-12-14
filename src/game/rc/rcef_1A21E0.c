@@ -160,9 +160,9 @@ void func_001A2530(RcefObj100 *o, int id, int a2, int a3)
     Ch_TextureSetImageBase(o->chr, -1, 0x3C00);
     Ch_TextureSetClutBase(o->chr, -1, 0x2EE0);
     if (a3 == 0) {
-        func_002A72F8(o->buf, o->chr, a2, (s32)D_00303550);
+        func_002A72F8(o->buf, o->chr, a2, D_00303550);
     } else {
-        func_002A7308(o->buf, o->chr, a2, (s32)D_00303550);
+        func_002A7308(o->buf, o->chr, a2, D_00303550);
     }
     Ch_GetRootGlobalMatrix(o->chr, o->mC0);
     Ch_DrawEnEffect(o->chr, 1);
