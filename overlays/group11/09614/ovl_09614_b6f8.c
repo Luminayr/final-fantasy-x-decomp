@@ -3,7 +3,7 @@
 #include "../../blur_node.h"
 #include "../../scene_translation.h"
 #include "../../character_node_init.h"
-#include "../../transform_node_init.h"
+#include "../../scene_transform.h"
 /* Group 11 effect 09614. State controller at 0x01B0B6F8. */
 #include "../../color_and_scalar_fade.h"
 
@@ -83,7 +83,7 @@ extern void func_01B1C260(void *);
 extern s32 D_01B00B84;
 extern u8 D_01B00B90;
 extern P6Node30 D_01B00CA0;
-extern u8 D_01B00CD0[];
+extern SceneVectorNode D_01B00CD0;
 extern ComponentTransformNode D_01B00D30;
 extern u8 D_01B00F6C;
 extern P6Node D_01B00F90;
@@ -108,11 +108,6 @@ typedef struct {
 } RotationNodeInit;
 
 typedef struct {
-    SceneVectorNode *object;
-    P6Node *parent;
-} VectorNodeInit;
-
-typedef struct {
     u8 *object;
     ComponentTransformNode *transform;
 } CharacterTransformBind;
@@ -122,17 +117,15 @@ typedef struct {
     u8 *parent;
 } GlowInit;
 
-typedef struct {
-    ComponentTransformNode *object;
-    P6Node *parent;
-    ComponentTransformNode *componentData;
-    u8 *position;
-    SceneRotationNode *rotation;
-    u8 *scale;
-} TypedTransformInit;
-
+/* DEBT(ORDER): Taking the address of a command member keeps the EE compiler
+ * from rescheduling its stores across the other scene setup writes. */
 typedef union {
-    ComponentTransformInit component;
+    RotationNodeInit rotationInit;
+    CharacterTransformBind bind;
+    GlowInit glow;
+    VectorNodeInit vectorInit;
+    ComponentTransformInit commandData;
+    SceneTransformInit component;
     CameraInit cameraInit;
     BlurNodeInit blur;
     SceneTranslationInit translation;
@@ -252,32 +245,32 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
         work.head.p.p4 = &p4eb0->vector[0];
         func_01B12E30(m);
         p4eb0->vector[3] = 1.0f;
-        ((RotationNodeInit *)m)->object = p5120;
-        ((RotationNodeInit *)m)->parent = &D_01B00F90;
+        (&m->rotationInit)->object = p5120;
+        (&m->rotationInit)->parent = &D_01B00F90;
         func_01B17578(m);
         work.head.p.p0 = p4af0;
         work.head.p.p4 = &p5120->angles[0];
         func_01B12F48(m);
         m8 = &work.withVector.command;
-        ((TypedTransformInit *)&work.withVector.command)->object = p5600;
-        ((TypedTransformInit *)m8)->parent = &D_01B00F90;
-        ((TypedTransformInit *)m8)->componentData = &D_01B00D30;
-        ((TypedTransformInit *)&work.withVector.command)->position = p4eb0;
-        ((TypedTransformInit *)&work.withVector.command)->rotation = p5120;
-        ((TypedTransformInit *)m8)->scale = D_01B00CD0;
-        func_01B18230(&m8->component);
+        (&work.withVector.command.component)->object = p5600;
+        (&m8->component)->parent = &D_01B00F90;
+        (&m8->component)->componentData = &D_01B00D30;
+        (&work.withVector.command.component)->position = p4eb0;
+        (&work.withVector.command.component)->rotation = p5120;
+        (&m8->component)->scale = &D_01B00CD0;
+        func_01B18230(&m8->commandData);
         work.head.b1.p0 = p5600;
         work.head.b1.b5 = D_01B00F6C;
         func_01B182B8(m);
-        ((VectorNodeInit *)m)->object = &D_01B00FF0;
-        ((VectorNodeInit *)m)->parent = &D_01B00F90;
+        (&m->vectorInit)->object = &D_01B00FF0;
+        (&m->vectorInit)->parent = &D_01B00F90;
         func_01B16A10(m);
         D_01B00FF0.vector[0] = 0.0f;
         D_01B00FF0.vector[1] = 0.0f;
         D_01B00FF0.vector[2] = 0.0f;
         D_01B00FF0.vector[3] = 1.0f;
-        ((VectorNodeInit *)m)->object = &D_01B01020;
-        ((VectorNodeInit *)m)->parent = &D_01B00F90;
+        (&m->vectorInit)->object = &D_01B01020;
+        (&m->vectorInit)->parent = &D_01B00F90;
         func_01B16A10(m);
         work.head.p.p0 = p4af0;
         m->p.p4 = &D_01B01020.vector[0];
@@ -289,19 +282,19 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
         D_01B01050.angles[1] = 0;
         D_01B01050.angles[2] = 0;
         {
-            ComponentTransformInit *frame = &m->component;
+            SceneTransformInit *frame = &m->component;
             frame->object = &D_01B01080;
             frame->parent = &D_01B00F90;
             frame->position = &D_01B00FF0;
             frame->rotation = &D_01B01050;
             frame->scale = &D_01B01020;
-            ((TypedTransformInit *)&work.head)->componentData = p5600;
-            func_01B18230(frame);
+            (&work.head.component)->componentData = p5600;
+            func_01B18230(&m->commandData);
         }
         work.head.b1.p0 = &D_01B01080;
         work.head.b1.b5 = D_01B00F6C;
         func_01B182B8(m);
-        ((CharacterTransformBind *)m)->transform = &D_01B01080;
+        (&m->bind)->transform = &D_01B01080;
         work.head.p.p0 = p4af0;
         func_01B128B8(m);
         mA0 = p4af0;
@@ -368,7 +361,7 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
             func_01B105C8(message);
         }
         {
-            GlowInit *glow = (GlowInit *)&work.withVector.command;
+            GlowInit *glow = &work.withVector.command.glow;
             glow->object = p4280;
             glow->parent = D_01B00FB0;
             func_01B10060(glow);
@@ -450,20 +443,20 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
         p51e0->angles[0] = 0;
         p51e0->angles[1] = 0x6000;
         p51e0->angles[2] = 0;
-        ((VectorNodeInit *)m)->object = p5060;
-        ((VectorNodeInit *)m)->parent = &D_01B00F90;
+        (&m->vectorInit)->object = p5060;
+        (&m->vectorInit)->parent = &D_01B00F90;
         func_01B16A10(m);
         p5060->vector[0] = 0.0f;
         p5060->vector[1] = 0.0f;
         p5060->vector[2] = 0.0f;
         p5060->vector[3] = 1.0f;
-        ((TypedTransformInit *)&work.withVector.command)->componentData = p5600;
-        ((TypedTransformInit *)&work.withVector.command)->position = (u8 *)p5060;
-        ((TypedTransformInit *)&work.withVector.command)->rotation = p51e0;
-        ((TypedTransformInit *)m)->scale = D_01B00CD0;
-        ((TypedTransformInit *)&work.withVector.command)->object = p5b40;
-        ((TypedTransformInit *)m)->parent = &D_01B00F90;
-        func_01B18230(&m->component);
+        work.withVector.command.component.componentData = p5600;
+        work.withVector.command.component.position = p5060;
+        work.withVector.command.component.rotation = p51e0;
+        m->component.scale = &D_01B00CD0;
+        (&work.withVector.command.component)->object = p5b40;
+        (&m->component)->parent = &D_01B00F90;
+        func_01B18230(&m->commandData);
         p5b40->state = 2;
         m->translation.parent = &D_01B00F90;
         work.withVector.command.translation.object = p4d70;
