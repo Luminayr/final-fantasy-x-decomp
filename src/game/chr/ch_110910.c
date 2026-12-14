@@ -142,7 +142,7 @@ s32 Ch_EffectGetResidentPtr(Chr *chr)
 
 s32 func_00110B70(Chr *chr)
 {
-    return chr->w70C;
+    return chr->textureAnimSlot;
 }
 
 s32 func_00110B78(Chr *chr)

@@ -9,7 +9,7 @@ void func_00161A20(int a0, int a1, int a2, int a3);
 void *Sg_GetDBuffDC(s32 *p);
 
 void tex_anim_pos_set(int a, int channel, int value) {
-    switch (D_0078D898[a].b0D) {
+    switch (D_0078D898[a].version) {
     case 0:
         func_00162500(a, channel, value);
         break;
@@ -20,7 +20,7 @@ void tex_anim_pos_set(int a, int channel, int value) {
 }
 
 void tex_anim_no_set(int a, int b, int c) {
-    switch (D_0078D898[a].b0D) {
+    switch (D_0078D898[a].version) {
     case 0:
         func_001625B0(a, b, c & 0xFF);
         break;
@@ -31,11 +31,11 @@ void tex_anim_no_set(int a, int b, int c) {
 }
 
 int func_00160808(int i) {
-    return D_0078D898[i].b0D;
+    return D_0078D898[i].version;
 }
 
 void chr_texanim_main(int a) {
-    switch (D_0078D898[a].b0D) {
+    switch (D_0078D898[a].version) {
     case 0:
         chr_texanim_main_sub_old(a);
         break;
@@ -51,7 +51,7 @@ void *chr_texanim_draw(int index, void *packet, int unused)
     s32 result;
     s8 kind;
 
-    kind = D_0078D898[index].b0D;
+    kind = D_0078D898[index].version;
     switch (kind)
     {
     case 0:
@@ -71,13 +71,13 @@ void func_001608D0(void) {
     int i, j;
 
     for (i = 0; i < 64; i++) {
-        D_0078D898[i].p00 = 0;
-        D_0078D898[i].w04 = 0;
-        D_0078D898[i].w08 = 0;
-        D_0078D898[i].b0D = 0;
-        D_0078D898[i].b0E = 1;
+        D_0078D898[i].header = 0;
+        D_0078D898[i].work = 0;
+        D_0078D898[i].animation = 0;
+        D_0078D898[i].version = 0;
+        D_0078D898[i].speed = 1;
         for (j = 31; j >= 0; j--) {
-            D_0078D898[i].pad_0F[j] = 0;
+            D_0078D898[i].flags[j] = 0;
         }
     }
     D_00591F48 = 0;
@@ -164,62 +164,38 @@ int func_00160C30(void) {
 }
 
 void func_00160C38(int a0, int a1, int a2) {
-    Rec78D898 *r = &D_0078D898[a0];
+    TexAnimSlot *r = &D_0078D898[a0];
 
-    if (r->p00 != 0) {
-        G1Sub160BA8Ent *ent = &((G1Sub160BA8Hdr *)r->w04)->ent[a1]; /* DEBT(CAST): Rec78D898.w04 is s32 in q3.h */
+    if (r->header != 0) {
+        TexAnimChannel *ent = &((TexAnimWorkNew *)r->work)->ent[a1]; /* DEBT(CAST): slot stores the allocation address as a word */
 
-        ent->h1C = a2;
-        ent->w04 = 0;
-        ent->h14 = 0;
-        ent->h16 = 0;
-        ent->w24 = 0;
-        ent->w28 = 0;
-        ent->w2C = 0;
-        ent->w30 = 0;
-        ent->h18 = 0;
-        ent->h1A = 0;
+        ent->mode = a2;
+        ent->keyIndex = 0;
+        ent->elapsed = 0;
+        ent->extraDuration = 0;
+        ent->stepX = 0.0f;
+        ent->stepY = 0.0f;
+        ent->offsetX = 0.0f;
+        ent->offsetY = 0.0f;
+        ent->timer = 0;
+        ent->phase = 0;
     }
 }
 
 void tex_anim_timer(int i, int v) {
-    D_0078D898[i].b0E = v;
+    D_0078D898[i].speed = v;
 }
 
-typedef struct {
-    s32 w00;
-    s32 w04;
-    s16 h08, h0A, h0C, h0E, h10, h12;
-    s16 h14, h16, h18, h1A, h1C, h1E;
-    s16 h20, h22;
-    s32 w24, w28, w2C, w30;
-} TaSubEnt;
-
-typedef union {
-    s32 w;
-    char c;
-} TaWord0;
-
-typedef struct {
-    s32 w00;
-    s32 w04;
-    TaSubEnt ent[64];
-    s8 bD08[32];
-    TaWord0 wD28[8];
-    s32 wD48;
-} TexAnimWorkNew;
-
-void func_00160CB8(int a, int idx)
+void func_00160CB8(ChrParamSub *sub, int idx)
 {
-    ChrParamSub *sub = (ChrParamSub *)a;
-    TexAnimWorkNew *w;
+    TexAnimBindings *w;
     int i = 0;
 
-    *(TaWord0 *)&D_0078D898[idx].p00 = *(TaWord0 *)((u8 *)sub + 0x20);
-    w = (TexAnimWorkNew *)D_0078D898[idx].w04;
+    *(TaWord0 *)&D_0078D898[idx].header = *(TaWord0 *)&sub->animation;
+    w = (TexAnimBindings *)D_0078D898[idx].work;
     if (sub->h0C != 0) {
         do {
-            w->wD28[i] = *(TaWord0 *)&sub->ents[i].data;
+            w->images[i] = *(TaWord0 *)&sub->ents[i].data;
             i++;
         } while (i < sub->h0C);
     }
@@ -227,10 +203,6 @@ void func_00160CB8(int a, int idx)
 
 extern char D_0056B960[];
 void func_00161968(int a0, int a1, int a2);
-
-typedef struct {
-    s8 b[32];
-} TaBytes32;
 
 typedef struct {
     u8 b00;
@@ -241,55 +213,44 @@ typedef struct {
 } TaFileHdrNew;
 
 typedef struct {
-    s32 w00;
-    s32 w04;
-    TaSubEnt ent[64];
-    TaBytes32 map;
-    s32 wD28[4];
-    u16 hD38[4];
-    u16 hD40[4];
-    s32 wD48;
-} TexAnimWorkNewFull;
-
-typedef struct {
     float f00;
     float f04;
     u8 pad08[0x110 - 8];
 } TaDataEntNew;
 
-void func_00160D30(int idx, int a1, ChrParamSub *sub)
+void func_00160D30(int idx, Chr *owner, ChrParamSub *sub)
 {
-    TaFileHdrNew *hdr = (TaFileHdrNew *)D_0078D898[idx].p00;
-    TexAnimWorkNewFull *w;
-    TaSubEnt *ent;
+    TaFileHdrNew *hdr = (TaFileHdrNew *)D_0078D898[idx].header;
+    TexAnimWorkNew *w;
+    TexAnimChannel *ent;
     int i;
     int j;
     int cnt;
 
-    w = (TexAnimWorkNewFull *)user_malloc(0xD4C, 10, D_0056B960, 0x90);
-    D_0078D898[idx].w04 = (s32)w;
-    D_0078D898[idx].w08 = 0;
+    w = (TexAnimWorkNew *)user_malloc(sizeof(TexAnimWorkNew), 10, D_0056B960, 0x90);
+    D_0078D898[idx].work = (s32)w;
+    D_0078D898[idx].animation = 0;
     for (i = 31; i >= 0; i--) {
-        D_0078D898[idx].pad_0F[i] = 0;
+        D_0078D898[idx].flags[i] = 0;
     }
     for (i = 0; i < 64; i++) {
         ent = &w->ent[i];
-        ent->w04 = 0;
-        ent->h14 = 0;
-        ent->h16 = 0;
-        ent->h18 = 0;
-        ent->h1A = 0;
-        ent->w24 = 0;
-        ent->w28 = 0;
-        ent->w2C = 0;
-        ent->w30 = 0;
-        ent->h1C = 0;
-        ent->h1E = 0;
-        ent->w00 = 0;
+        ent->keyIndex = 0;
+        ent->elapsed = 0;
+        ent->extraDuration = 0;
+        ent->timer = 0;
+        ent->phase = 0;
+        ent->stepX = 0.0f;
+        ent->stepY = 0.0f;
+        ent->offsetX = 0.0f;
+        ent->offsetY = 0.0f;
+        ent->mode = 0;
+        ent->hidden = 0;
+        ent->image = 0;
     }
     w->map = hdr->map;
-    w->w04 = a1;
-    w->wD48 = 0;
+    w->owner = owner;
+    w->status = 0;
     cnt = hdr->b01;
     for (i = 0; i < 32; i++) {
         if (w->map.b[i] != -1) {
@@ -311,12 +272,12 @@ void func_00160D30(int idx, int a1, ChrParamSub *sub)
                 func_00160C38(idx, i, 3);
                 func_00161968(idx, i, 0);
                 {
-                    register int mv __asm__("$8") = w->map.b[i];
+                    register int mv __asm__("$8") = w->map.b[i]; /* DEBT(REG): test the reloaded map entry in t0 after channel setup. */
                     if (mv != -1) {
                         TaDataEntNew *d = &((TaDataEntNew *)((u8 *)hdr + hdr->w08))[i];
-                        TaSubEnt *e = &w->ent[i];
-                        *(float *)&e->w24 = d->f00;
-                        *(float *)&e->w28 = d->f04;
+                        TexAnimChannel *e = &w->ent[i];
+                        e->stepX = d->f00;
+                        e->stepY = d->f04;
                     }
                 }
                 break;
@@ -326,11 +287,11 @@ void func_00160D30(int idx, int a1, ChrParamSub *sub)
             }
         }
     }
-    w->w00 = cnt;
+    w->count = cnt;
     for (j = 0; j < sub->h0C; j++) {
-        w->wD28[j] = sub->ents[j].data;
-        w->hD38[j] = sub->ents[j].w;
-        w->hD40[j] = sub->ents[j].h;
+        w->images[j] = sub->ents[j].data;
+        w->widths[j] = sub->ents[j].w;
+        w->heights[j] = sub->ents[j].h;
     }
 }
 
@@ -341,79 +302,47 @@ typedef struct {
 extern TaNewInitList D_0056B988;
 
 typedef struct {
-    s16 dur;
-    u8 img_idx;
-    u8 rand_dur;
-} TaNewKey;
-
-typedef struct {
-    s16 h00;
-    s16 h02;
-    s16 w;
-    s16 h;
-    s32 ofs;
-} TaNewTex;
-
-typedef struct {
-    s32 ofs;
-    s16 cnt;
-    s16 pad;
-} TaNewAnim;
-
-typedef struct {
     float f00;
     float f04;
-    s16 h08;
-    s16 h0A;
-    s16 h0C;
-    s16 h0E;
-    TaNewAnim anim[32];
+    s16 x, y, textureIndex, h0E;
+    TexAnimSequence anim[32];
 } TaNewData;
-
-typedef struct {
-    s32 w00;
-    s32 w04;
-    s16 h08, h0A, h0C, h0E, h10, h12;
-    s16 h14, h16, h18, h1A, h1C, h1E;
-    s16 h20, h22;
-    float f24, f28, f2C, f30;
-} TaNewEntF;
 
 void chr_texanim_main_sub_new(int idx)
 {
     TaNewInitList pass0_list = D_0056B988;
     s8 pass1_list[48];
-    TaNewTex *tex_tbl;
-    Rec78D898 *r;
+    TexAnimTexture *tex_tbl;
+    TexAnimSlot *r;
     int pass;
     int pass1_cnt;
-    u8 *hdr;
-    TexAnimWorkNewFull *w;
+    TexAnimHeader *hdr;
+    TexAnimWorkNew *w;
     int anim;
     s8 speed;
     int k;
     int i;
     int cnt;
-    TaNewKey *keys;
-    TaNewKey *key;
-    TaNewTex *tex;
+    TexAnimKey *keys;
+    TexAnimKey *key;
+    TexAnimTexture *tex;
 
     r = &D_0078D898[idx];
-    hdr = (u8 *)r->p00;
+    hdr = r->header;
     if (hdr == 0) {
         return;
     }
     if ((u32)hdr > 0x1FFFFFFU) {
-        w = (TexAnimWorkNewFull *)r->w04;
-        w->wD48 = 1;
+        w = (TexAnimWorkNew *)r->work;
+        w->status = 1;
         return;
     }
-    switch (*(s8 *)hdr) {
+    switch (hdr->kind) {
     case 1:
         break;
     case 2:
-        anim = r->w08;
-        speed = r->b0E;
+        anim = r->animation;
+        speed = r->speed;
         pass1_cnt = 0;
         pass1_list[0] = -1;
         pass0_list.b[3] = anim;
@@ -433,10 +362,10 @@ void chr_texanim_main_sub_new(int idx)
                     if (anim == -1) {
                         break;
                     }
-                    if (r->pad_0F[anim] & 2) {
+                    if (r->flags[anim] & 2) {
                         continue;
                     }
-                    if (r->pad_0F[anim] & 1) {
+                    if (r->flags[anim] & 1) {
                         pass1_list[pass1_cnt++] = anim;
                         pass1_list[pass1_cnt] = -1;
                         continue;
@@ -447,53 +376,53 @@ void chr_texanim_main_sub_new(int idx)
                         break;
                     }
                 }
-                w = (TexAnimWorkNewFull *)r->w04;
+                w = (TexAnimWorkNew *)r->work;
                 if ((u32)w > 0x1FFFFFFU) {
-                    w->wD48 = 2;
+                    w->status = 2;
                     return;
                 }
-                tex_tbl = (TaNewTex *)(hdr + *(s32 *)(hdr + 4));
-                for (i = 0; i < w->w00; i++) {
+                tex_tbl = (TexAnimTexture *)((u8 *)hdr + hdr->texturesOffset);
+                for (i = 0; i < w->count; i++) {
                     {
-                        register int mv __asm__("$16") = w->map.b[i];
+                        register int mv __asm__("$16") = w->map.b[i]; /* DEBT(REG): preserve the channel mapping in s0 across frame updates. */
                         if (mv != -1) {
-                            TaNewEntF *ent = (TaNewEntF *)&w->ent[i];
-                            u32 data_ofs = *(u32 *)(hdr + 8);
+                            TexAnimChannel *ent = &w->ent[i];
+                            u32 data_ofs = (u32)hdr->dataOffset;
                             u8 *dat_p;
                             TaNewData *dat;
 
                             if (data_ofs > 0x1FFFFFFU) {
-                                w->wD48 = 3;
+                                w->status = 3;
                                 return;
                             }
-                            __asm__("" : : "r"(mv));
-                            dat_p = hdr + data_ofs;
+                            __asm__("" : : "r"(mv)); /* DEBT(ORDER): keep the channel mapping live through the offset check. */
+                            dat_p = (u8 *)hdr + data_ofs;
                             if ((u32)dat_p > 0x1FFFFFFU) {
-                                w->wD48 = 4;
+                                w->status = 4;
                                 return;
                             }
                             dat_p += i * sizeof(TaNewData);
                             if ((u32)dat_p > 0x1FFFFFFU) {
-                                w->wD48 = 5;
+                                w->status = 5;
                                 return;
                             }
                             dat = (TaNewData *)dat_p;
-                        cnt = dat->anim[anim].cnt;
+                        cnt = dat->anim[anim].count;
                         if (cnt != 0) {
-                            switch (ent->h1C) {
+                            switch (ent->mode) {
                             case 0:
                             case 5:
                             default:
-                                keys = (TaNewKey *)(hdr + dat->anim[anim].ofs);
-                                key = &keys[ent->w04];
-                                if (key->dur >= 0) {
-                                    ent->h14 += speed;
-                                    if (ent->h14 >= key->dur + ent->h16) {
-                                        ent->h14 = 0;
-                                        ent->h16 = ((func_002EFD78() & 0xFF) * key->rand_dur) / 256;
-                                        ent->w04++;
-                                        if (ent->w04 >= cnt) {
-                                            ent->w04 = 0;
+                                keys = (TexAnimKey *)((u8 *)hdr + dat->anim[anim].offset);
+                                key = &keys[ent->keyIndex];
+                                if (key->duration >= 0) {
+                                    ent->elapsed += speed;
+                                    if (ent->elapsed >= key->duration + ent->extraDuration) {
+                                        ent->elapsed = 0;
+                                        ent->extraDuration = ((func_002EFD78() & 0xFF) * key->randomDuration) / 256;
+                                        ent->keyIndex++;
+                                        if (ent->keyIndex >= cnt) {
+                                            ent->keyIndex = 0;
                                             key = keys;
                                         }
                                     }
@@ -506,73 +435,73 @@ void chr_texanim_main_sub_new(int idx)
                                     int w04;
                                     s32 ofs;
                                     int kidx;
-                                    w04 = ent->w04;
+                                    w04 = ent->keyIndex;
                                     ofs = *(s32 *)(ap + 0x10);
                                     kidx = (w04 == 0);
-                                    keys = (TaNewKey *)(hdr + ofs);
+                                    keys = (TexAnimKey *)((u8 *)hdr + ofs);
                                     key = &keys[kidx];
                                 }
                                 break;
                             case 2:
-                                keys = (TaNewKey *)(hdr + dat->anim[anim].ofs);
-                                switch (ent->h1A) {
+                                keys = (TexAnimKey *)((u8 *)hdr + dat->anim[anim].offset);
+                                switch (ent->phase) {
                                 case 0:
-                                    ent->h18 = func_002EFD78() % 90 + 60;
-                                    ent->h1A = 1;
-                                    ent->w04 = 0;
+                                    ent->timer = func_002EFD78() % 90 + 60;
+                                    ent->phase = 1;
+                                    ent->keyIndex = 0;
                                     break;
                                 case 1:
-                                    ent->h18 -= speed;
-                                    if (ent->h18 < 0) {
-                                        ent->h1A = 2;
-                                        ent->h18 = 4;
+                                    ent->timer -= speed;
+                                    if (ent->timer < 0) {
+                                        ent->phase = 2;
+                                        ent->timer = 4;
                                     }
                                     break;
                                 case 2:
-                                    ent->h18 -= speed;
-                                    if (ent->h18 < 0) {
-                                        ent->w04++;
-                                        if (ent->w04 < cnt) {
-                                            ent->h18 = 1;
+                                    ent->timer -= speed;
+                                    if (ent->timer < 0) {
+                                        ent->keyIndex++;
+                                        if (ent->keyIndex < cnt) {
+                                            ent->timer = 1;
                                         } else {
-                                            ent->w04--;
-                                            ent->h18 = 0;
-                                            ent->h1A = 0;
+                                            ent->keyIndex--;
+                                            ent->timer = 0;
+                                            ent->phase = 0;
                                         }
                                     }
                                     break;
                                 }
-                                key = &keys[ent->w04];
+                                key = &keys[ent->keyIndex];
                                 break;
                             case 3:
-                                keys = (TaNewKey *)(hdr + dat->anim[anim].ofs);
-                                key = &keys[ent->w04];
-                                if (key->dur >= 0) {
-                                    ent->h14 += speed;
-                                    if (ent->h14 > key->dur + ent->h16) {
-                                        ent->h14 = 0;
-                                        ent->h16 = ((func_002EFD78() & 0xFF) * key->rand_dur) / 256;
-                                        ent->w04++;
-                                        if (ent->w04 >= cnt) {
-                                            ent->w04 = 0;
+                                keys = (TexAnimKey *)((u8 *)hdr + dat->anim[anim].offset);
+                                key = &keys[ent->keyIndex];
+                                if (key->duration >= 0) {
+                                    ent->elapsed += speed;
+                                    if (ent->elapsed > key->duration + ent->extraDuration) {
+                                        ent->elapsed = 0;
+                                        ent->extraDuration = ((func_002EFD78() & 0xFF) * key->randomDuration) / 256;
+                                        ent->keyIndex++;
+                                        if (ent->keyIndex >= cnt) {
+                                            ent->keyIndex = 0;
                                             key = keys;
                                         }
                                     }
                                 }
-                                ent->f2C += ent->f24;
-                                ent->f30 += ent->f28;
-                                tex = &tex_tbl[key->img_idx];
-                                if (ent->f2C < 0.0f) {
-                                    ent->f2C += tex->w;
+                                ent->offsetX += ent->stepX;
+                                ent->offsetY += ent->stepY;
+                                tex = &tex_tbl[key->imageIndex];
+                                if (ent->offsetX < 0.0f) {
+                                    ent->offsetX += tex->w;
                                 }
-                                if (ent->f30 < 0.0f) {
-                                    ent->f30 += tex->h;
+                                if (ent->offsetY < 0.0f) {
+                                    ent->offsetY += tex->h;
                                 }
-                                if (ent->f2C >= tex->w) {
-                                    ent->f2C -= tex->w;
+                                if (ent->offsetX >= tex->w) {
+                                    ent->offsetX -= tex->w;
                                 }
-                                if (ent->f30 >= tex->h) {
-                                    ent->f30 -= tex->h;
+                                if (ent->offsetY >= tex->h) {
+                                    ent->offsetY -= tex->h;
                                 }
                                 break;
                             }
@@ -580,34 +509,34 @@ void chr_texanim_main_sub_new(int idx)
                                 u16 x;
                                 u8 *img;
 
-                                ent->h1E = 0;
-                                tex = &tex_tbl[key->img_idx];
-                                img = hdr + tex->ofs;
-                                x = dat->h08;
-                                ent->h08 = x;
-                                ent->h0A = dat->h0A;
-                                ent->h20 = dat->h0C;
-                                ent->h0C = tex->w;
-                                ent->h0E = tex->h;
+                                ent->hidden = 0;
+                                tex = &tex_tbl[key->imageIndex];
+                                img = (u8 *)hdr + tex->offset;
+                                x = dat->x;
+                                ent->x = x;
+                                ent->y = dat->y;
+                                ent->textureIndex = dat->textureIndex;
+                                ent->width = tex->w;
+                                ent->height = tex->h;
                                 ent->h10 = tex->h00;
                                 ent->h12 = tex->h02;
-                                ent->w00 = (s32)img;
-                                if (ent->h1C == 3) {
+                                ent->image = img;
+                                if (ent->mode == 3) {
                                     u8 *src = img + 0x20;
-                                    u8 *dst = (u8 *)w->wD28[dat->h0C];
-                                    int pitch = (s16)w->hD38[dat->h0C];
-                                    int y0 = (int)ent->f30;
+                                    u8 *dst = (u8 *)w->images[dat->textureIndex];
+                                    int pitch = (s16)w->widths[dat->textureIndex];
+                                    int y0 = (int)ent->offsetY;
                                     int y;
 
                                     dst += (s16)x;
                                     for (y = 0; y < tex->h; y++) {
-                                        int sy = (y + y0) % ent->h0E;
-                                        func_002EEF1C(dst + pitch * (y + ent->h0A), src + ent->h0C * sy, ent->h0C);
+                                        int sy = (y + y0) % ent->height;
+                                        func_002EEF1C(dst + pitch * (y + ent->y), src + ent->width * sy, ent->width);
                                     }
                                 }
                             }
                         } else if (k == 0) {
-                            ent->h1E = 1;
+                            ent->hidden = 1;
                         }
                         }
                     }
@@ -624,32 +553,32 @@ s32 Ch_GetName(Chr *chr);
 
 int chr_texanim_draw_sub_new(int index, int value)
 {
-    Rec78D898 *r = &D_0078D898[index];
+    TexAnimSlot *r = &D_0078D898[index];
     int start = value;
     TexAnimWorkNew *w;
     int i;
 
-    if (r->p00 != 0) {
-        switch (*(s8 *)r->p00) {
+    if (r->header != 0) {
+        switch (r->header->kind) {
         case 1:
             break;
         case 2:
-            w = (TexAnimWorkNew *)r->w04;
-            if (w->wD48 == 0) {
-                for (i = 0; i < w->w00; i++) {
-                    if (w->bD08[i] != -1) {
-                        TaSubEnt *ent = &w->ent[i];
+            w = (TexAnimWorkNew *)r->work;
+            if (w->status == 0) {
+                for (i = 0; i < w->count; i++) {
+                    if (w->map.b[i] != -1) {
+                        TexAnimChannel *ent = &w->ent[i];
 
-                        if (ent->h1E == 0 && ent->h1C != 3 && ent->w00 != 0) {
-                            s32 base = Ch_TextureGetImageBase((void *)w->w04, ent->h20);
+                        if (ent->hidden == 0 && ent->mode != 3 && ent->image != 0) {
+                            s32 base = Ch_TextureGetImageBase(w->owner, ent->textureIndex);
 
                             value = (int)setLoadImageTagsTexAnim(
                                 (u32 *)value,
-                                (u32 *)ent->w00,
-                                ent->h08,
-                                ent->h0A,
-                                ent->h0C,
-                                ent->h0E,
+                                (u32 *)ent->image,
+                                ent->x,
+                                ent->y,
+                                ent->width,
+                                ent->height,
                                 ent->h10,
                                 base
                             );

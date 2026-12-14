@@ -28,8 +28,8 @@ void Ch_TexDataMapping(ChrParamSub *s)
     s->pairs = (ChrAnimPair *)((s32)s->pairs + diff);
     s->ents = (ChrTextureImage *)((s32)s->ents + diff);
     s->w00 = (s32)s;
-    if (s->h10 >= 0x1126 && s->w20 != 0) {
-        s->w20 += diff;
+    if (s->h10 >= 0x1126 && s->animation.offset != 0) {
+        s->animation.offset += diff;
     }
     for (i = 0; i < s->h08; i++) {
         s->pairs[i].b += diff;
@@ -262,7 +262,7 @@ void Ch_TextureReMapping(Chr *chr)
         Ch_ClutEnable(chr, 1);
     }
     if (s->h10 >= 0x1126) {
-        chr->w708 = s->w20;
+        chr->textureAnim = s->animation.header;
     }
 }
 
@@ -406,9 +406,9 @@ void Ch_TextureSetup(Chr *chr)
         func_0011BB08(work, D_005699F0, -1);
         chr->work6E8 = work;
         Ch_TextureReMapping(chr);
-        if (chr->w708 != 0)
+        if (chr->textureAnim != 0)
         {
-            chr->w70C = chr_texanim_set(chr->param->sub14, chr);
+            chr->textureAnimSlot = chr_texanim_set(chr->param->sub14, chr);
         }
     }
 }

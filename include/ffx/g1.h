@@ -12,32 +12,63 @@
 #define G1_HW32_P(addr) ((u32 *volatile)(addr)) /* DEBT(FAKE): volatile pointer so gcc materializes the address and fills the jr delay slot */
 
 /* ---- c_160BA8 (func_00160C38, func_00161A20) ---- */
-/* DEBT(NAME): 0x34-byte channel entry inside the sub-table at Rec78D898.w04 */
-typedef struct G1Sub160BA8Ent {
-    s32 w00;
-    s32 w04;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
-    s16 h14;
-    s16 h16;
-    s16 h18;
-    s16 h1A;
-    s16 h1C;
-    s16 h1E;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s32 w2C;
-    s32 w30;
-} G1Sub160BA8Ent;
+typedef struct TexAnimKey {
+    s16 duration;
+    u8 imageIndex;
+    u8 randomDuration;
+} TexAnimKey;
 
-/* DEBT(NAME): header at Rec78D898.w04 with 64 channel entries at +0x8 */
-typedef struct G1Sub160BA8Hdr {
-    s32 w00;
-    s32 w04;
-    G1Sub160BA8Ent ent[64];
-} G1Sub160BA8Hdr;
+typedef struct TexAnimTexture {
+    s16 h00, h02, w, h;
+    s32 offset;
+} TexAnimTexture;
+
+typedef struct TexAnimSequence {
+    s32 offset;
+    s16 count;
+    s16 pad;
+} TexAnimSequence;
+
+/* Shared 0x34-byte channel record for both texture animation formats. */
+typedef struct TexAnimChannel {
+    u8 *image;
+    s32 keyIndex;
+    s16 x, y, width, height, h10, h12;
+    s16 elapsed, extraDuration, timer, phase, mode, hidden;
+    s16 textureIndex, h22;
+    float stepX, stepY, offsetX, offsetY;
+} TexAnimChannel;
+
+typedef union { s32 w; char c; } TaWord0;
+typedef union { u16 h; char c; } TaOldHalf;
+typedef struct { s8 b[16]; } TaBytes16;
+typedef struct { s8 b[32]; } TaBytes32;
+
+typedef struct TexAnimWorkOld {
+    s32 pad[0x400 / 4];
+    TaWord0 count;
+    Chr *owner;
+    TexAnimChannel ent[8];
+    TaBytes16 map;
+    TaWord0 images[4];
+    TaOldHalf widths[4], heights[4];
+} TexAnimWorkOld;
+
+/* The rebinding path copies packed image addresses as words. */
+typedef struct TexAnimBindings {
+    u8 prefix[0xD28];
+    TaWord0 images[4];
+} TexAnimBindings;
+
+typedef struct TexAnimWorkNew {
+    s32 count;
+    Chr *owner;
+    TexAnimChannel ent[64];
+    TaBytes32 map;
+    s32 images[4];
+    u16 widths[4], heights[4];
+    s32 status;
+} TexAnimWorkNew;
 
 /* ---- c_161DA0 (func_00162CE8, func_00162D78) ---- */
 extern int D_0030DE30;

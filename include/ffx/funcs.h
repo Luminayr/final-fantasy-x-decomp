@@ -77,7 +77,7 @@ void func_00108A40(Chr *chr, V128 *dst);
 void func_00108DA0(Chr *chr, s32 i, s32 v);
 void func_00108DB8(Chr *chr, s32 i, float f, s32 v);
 void Ch_IdEnableShade(Chr *chr, s32 v);
-void func_00109030(Chr *chr, s32 a, s32 b);
+void func_00109030(Chr *chr, ChrMotionCallback callback, s32 context);
 void func_00109040(s8 v);
 s8 Ch_GetDumpMotEv(void);
 void func_001091C8(void);
@@ -4224,9 +4224,10 @@ void func_00158508(int a);
 
 int func_002F0008(char *buf, const char *fmt, ...);
 
-void func_00162488(int a, int b);
+int chr_texanim_set(ChrParamSub *sub, Chr *owner);
+void func_00162488(ChrParamSub *sub, int idx);
 
-void func_00160CB8(int a, int b);
+void func_00160CB8(ChrParamSub *sub, int idx);
 
 void func_00162500(int slot, int channel, int value);
 

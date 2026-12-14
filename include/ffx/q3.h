@@ -252,15 +252,31 @@ extern u8 *D_0030DDF0;
 
 extern int D_0030DE58;
 
-typedef struct Rec78D898 { /* DEBT(NAME): named after D_0078D898, 0x30 byte entries */
-    void *p00;
-    s32 w04;
-    s32 w08;
-    u8 pad_0C[1];
-    s8 b0D;
-    s8 b0E;
-    u8 pad_0F[0x21];
-} Rec78D898;
+typedef union ChrMovieBuf {
+    struct {
+        u8 pixels[0x40000];
+        u8 displayTags[0x6060];
+        u8 inputTags[0x80];
+        u8 pad460E0[8];
+        s32 frame;
+        u32 flags;
+        s32 frameReady;
+        TexAnimHeader *file;
+        struct SaTaskGroup *task;
+        s8 stop;
+        u8 pad460FD[3];
+    } state;
+    u8 bytes[0x46100];
+} ChrMovieBuf;
+
+typedef struct TexAnimSlot {
+    TexAnimHeader *header;
+    s32 work; /* Address of ChrMovieBuf, TexAnimWorkOld or TexAnimWorkNew. */
+    s32 animation;
+    s8 kind, version, speed;
+    u8 flags[32];
+    u8 pad2F;
+} TexAnimSlot;
 
 typedef struct Rec597490 { /* DEBT(NAME): named after D_00597490, 0x18 byte entries */
     u64 q00;
@@ -269,7 +285,7 @@ typedef struct Rec597490 { /* DEBT(NAME): named after D_00597490, 0x18 byte entr
     u8 pad_11[7];
 } Rec597490;
 
-extern Rec78D898 D_0078D898[];
+extern TexAnimSlot D_0078D898[64];
 
 extern Rec597490 D_00597490[];
 

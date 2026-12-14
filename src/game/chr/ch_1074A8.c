@@ -872,10 +872,10 @@ void Ch_IdShadeCalc(Chr *chr)
     func_00110478(chr, func_00108E50(v), 3);
 }
 
-void func_00109030(Chr *chr, s32 a, s32 b)
+void func_00109030(Chr *chr, ChrMotionCallback callback, s32 context)
 {
-    chr->w804 = a;
-    chr->w808 = b;
+    chr->eventCallback = callback;
+    chr->eventContext = context;
 }
 
 void func_00109040(s8 v)
@@ -888,74 +888,49 @@ s8 Ch_GetDumpMotEv(void)
     return D_00303634;
 }
 
-typedef struct {
-    s8 b00;
-    s8 b01;
-    s16 h02;
-    s16 h04;
-    s16 h06;
-} MotEv;
-
-typedef struct {
-    u8 pad000[0x198];
-    s32 w198;
-    u8 pad19C[0x56C];
-    s32 w708;
-    s32 w70C;
-    u8 pad710[0x40];
-    s32 w750;
-    u8 pad754[0xA8];
-    s16 h7FC;
-    s16 h7FE;
-    MotEv *p800;
-    void (*p804)(s32, s32);
-    s32 w808;
-} ChrMotEvView;
-
 s32 func_001E1020(s32 id, s32 a, s32 b);
 void tex_anim_no_set(s32 a, s32 b, s32 c);
 
 void Ch_MotEvent(Chr *chr)
 {
-    ChrMotEvView *mv = (ChrMotEvView *)chr;
-    MotEv *ev;
+    ChrMotionEvent *ev;
     s32 cur;
     s32 prev;
     s32 i;
 
-    if (mv->p800 == 0) {
+    if (chr->events == 0) {
         return;
     }
-    cur = mv->w750 >> 8;
-    prev = mv->h7FE;
+    cur = chr->w750 >> 8;
+    prev = chr->previousEventFrame;
     if (prev < cur) {
-        for (i = 0, ev = mv->p800; i < mv->h7FC; i++) {
+        for (i = 0, ev = chr->events; i < chr->eventCount; i++) {
             s32 step;
-            if (prev < ev->h04 && cur >= ev->h02) {
-                switch (ev->b00) {
+            if (prev < ev->endFrame && cur >= ev->startFrame) {
+                switch (ev->kind) {
                 case 5:
-                    func_001E1020(mv->w198, ev->h06, 0);
+                    func_001E1020(chr->w198, ev->value, 0);
                     break;
                 case 1:
-                    func_00106E58(chr, ev->h06);
+                    func_00106E58(chr, ev->value);
                     break;
                 case 3:
-                    if (mv->w708 != 0) {
-                        tex_anim_no_set(mv->w70C, (u16)ev->h06 >> 8, (u16)ev->h06 & 0xFF);
+                    if (chr->textureAnim != 0) {
+                        tex_anim_no_set(chr->textureAnimSlot, (u16)ev->value >> 8, (u16)ev->value & 0xFF);
                     }
                     break;
                 case 2:
-                    if (mv->p804 != 0) {
-                        mv->p804(mv->w808, ev->h06);
+                    if (chr->eventCallback != 0) {
+                        chr->eventCallback(chr->eventContext, ev->value);
                     }
                     break;
                 }
             }
-            step = ev->b01 * 4 + 8;
-            ev = (MotEv *)((u8 *)ev + step);
+            step = ev->extraWords * 4 + (s32)sizeof(*ev);
+            ev = (ChrMotionEvent *)((u8 *)ev + step);
         }
     }
-    mv->h7FE = cur;
+    chr->previousEventFrame = cur;
 }
 
 void func_001091C8(void)
@@ -973,7 +948,7 @@ void func_001091C8(void)
 
 void Ch_CbArcMapping(Rec12C *blk, s32 a);
 void func_00102AF8(Chr *chr, Rec12C *blk);
-void func_001603E0(s32 a, s32 b);
+void func_001603E0(ChrParamSub *a, int b);
 
 void Ch_MoveChrBlk(s32 a, s32 b)
 {
@@ -994,8 +969,8 @@ void Ch_MoveChrBlk(s32 a, s32 b)
             if (chr->active && (Rec12C *)chr->param == blk) {
                 func_00102AF8(chr, blk);
                 ((s32 (*)(Chr *))Ch_TextureReMapping)(chr);
-                if (chr->w708 != 0) {
-                    func_001603E0(((Rec12C *)chr->param)->w14, chr->w70C);
+                if (chr->textureAnim != 0) {
+                    func_001603E0(chr->param->sub14, chr->textureAnimSlot);
                 }
                 if (chr->boneRemap != 0) {
                     chr->boneRemap = (ChrBoneRemap *)((u8 *)chr->boneRemap + diff);

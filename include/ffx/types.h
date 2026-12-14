@@ -248,6 +248,15 @@ typedef struct ChrTextureImage {
 
 typedef struct ChrAnimPair { s32 a; s32 b; } ChrAnimPair; /* DEBT(NAME) */
 
+typedef struct TexAnimHeader {
+    s8 kind;
+    u8 channelCount;
+    s8 version;
+    u8 pad03;
+    s32 texturesOffset;
+    s32 dataOffset;
+} TexAnimHeader;
+
 typedef struct ChrParamSub {
     s32 w00;
     u16 h04;
@@ -261,7 +270,7 @@ typedef struct ChrParamSub {
     s32 w14;
     ChrAnimPair *pairs; /* DEBT(NAME): 8-byte records read by func_001175D8 */
     ChrTextureImage *ents;
-    s32 w20; /* Animation offset or relocated address, present from version 0x1126. */
+    union { s32 offset; TexAnimHeader *header; } animation; /* From version 0x1126. */
 } ChrParamSub; /* DEBT(NAME): texture block behind ChrParam+0x14 */
 
 struct ChrParam {
@@ -362,6 +371,16 @@ typedef struct ChrMotionClip {
     s16 pad02;
     s16 *samples;
 } ChrMotionClip;
+
+/* Event records are followed by extraWords 32-bit payload words. */
+typedef struct ChrMotionEvent {
+    s8 kind;
+    s8 extraWords;
+    s16 startFrame, endFrame;
+    s16 value;
+} ChrMotionEvent;
+
+typedef void (*ChrMotionCallback)(s32 context, s32 value);
 
 struct Chr {
     u16 h00;
@@ -479,8 +498,8 @@ struct Chr {
     s16 h6FE;
     s32 w700;
     u8 pad704[0x4];
-    s32 w708;
-    s32 w70C;
+    TexAnimHeader *textureAnim;
+    s32 textureAnimSlot;
     ChrClut *cluts;
     s8 clutEnabled;
     u8 pad715[0xB];
@@ -515,10 +534,10 @@ struct Chr {
     s32 w7F4;
     s8 b7F8;
     u8 pad7F9[3];
-    u16 h7FC, pad7FE;
-    void *p800;
-    s32 w804;
-    s32 w808;
+    s16 eventCount, previousEventFrame;
+    ChrMotionEvent *events;
+    ChrMotionCallback eventCallback;
+    s32 eventContext;
     ChrMotionClip *motionClip;
     float f810;
     float f814;

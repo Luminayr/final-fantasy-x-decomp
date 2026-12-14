@@ -4,39 +4,39 @@
 
 typedef struct {
     s32 header[2];
-    G1Sub160BA8Ent ent[64];
+    TexAnimChannel ent[64];
     s8 flags[64];
 } TexAnimChannels;
 
-static inline void set_channel_value(G1Sub160BA8Ent *entry, int value)
+static inline void set_channel_value(TexAnimChannel *entry, int value)
 {
-    entry->w04 = value;
-    entry->h14 = 0;
-    entry->h16 = 0;
-    entry->w24 = 0;
-    entry->w28 = 0;
-    entry->w2C = 0;
-    entry->w30 = 0;
-    entry->h18 = 0;
-    entry->h1A = 0;
+    entry->keyIndex = value;
+    entry->elapsed = 0;
+    entry->extraDuration = 0;
+    entry->stepX = 0.0f;
+    entry->stepY = 0.0f;
+    entry->offsetX = 0.0f;
+    entry->offsetY = 0.0f;
+    entry->timer = 0;
+    entry->phase = 0;
 }
 
 void func_00161968(int slot, int channel, int value)
 {
-    Rec78D898 *r = &D_0078D898[slot];
+    TexAnimSlot *r = &D_0078D898[slot];
 
-    if (r->p00) {
-        TexAnimChannels *work = (TexAnimChannels *)r->w04;
-        G1Sub160BA8Ent *entry;
+    if (r->header) {
+        TexAnimChannels *work = (TexAnimChannels *)r->work;
+        TexAnimChannel *entry;
 
         if (channel == 1) {
             s8 *end;
-            G1Sub160BA8Ent *current;
+            TexAnimChannel *current;
             int active;
             s8 *flag;
 
             end = work->flags + 64;
-            /* Keep the end pointer in a register before setting up the two cursors. */
+            /* DEBT(ORDER): keep the end pointer in a register before setting up the two cursors. */
             __asm__("" : "+r"(end));
             current = work->ent;
             active = 1;
@@ -57,23 +57,23 @@ void func_00161968(int slot, int channel, int value)
 
 void func_00161A20(int a0, int a1, int a2, int a3) {
     if (a1 == 4) {
-        Rec78D898 *r = &D_0078D898[a0];
+        TexAnimSlot *r = &D_0078D898[a0];
 
-        if (r->p00 != 0) {
-            r->pad_0F[a2] = a3;
-            if (r->w08 == 0 || r->w08 != a2) {
-                G1Sub160BA8Ent *ent = ((G1Sub160BA8Hdr *)r->w04)->ent; /* DEBT(CAST): Rec78D898.w04 is s32 in q3.h */
+        if (r->header != 0) {
+            r->flags[a2] = a3;
+            if (r->animation == 0 || r->animation != a2) {
+                TexAnimChannel *ent = ((TexAnimWorkNew *)r->work)->ent; /* DEBT(CAST): slot stores the allocation address as a word */
                 int i;
 
-                r->w08 = a2;
+                r->animation = a2;
                 for (i = 0; i < 64; i++, ent++) {
-                    ent->w04 = 0;
-                    ent->h14 = 0;
-                    ent->h16 = 0;
-                    ent->h18 = 0;
-                    ent->w2C = 0;
-                    ent->w30 = 0;
-                    ent->h1A = 0;
+                    ent->keyIndex = 0;
+                    ent->elapsed = 0;
+                    ent->extraDuration = 0;
+                    ent->timer = 0;
+                    ent->offsetX = 0.0f;
+                    ent->offsetY = 0.0f;
+                    ent->phase = 0;
                 }
             }
         }

@@ -1978,95 +1978,96 @@ void func_001600B8(void) {
     func_0015FB30();
 }
 
-void func_001600E0(u8 *arg)
+void func_001600E0(ChrMovieBuf *arg)
 {
-    u8 *hdr = *(u8 **)(arg + 0x460F4);
+    TexAnimHeader *file = arg->state.file;
+    MovieHeader *hdr;
     u32 ipu_ctrl;
     u32 frame;
-    u8 *p;
+    MovieChunk *p;
     int w;
     int h;
     int size;
 
-    hdr += *(s32 *)(hdr + 8);
-    p = hdr + 0x20;
-    w = *(u16 *)(hdr + 0xC);
-    h = *(u16 *)(hdr + 0xE);
+    hdr = (MovieHeader *)((u8 *)file + file->dataOffset);
+    p = (MovieChunk *)(hdr + 1);
+    w = hdr->width;
+    h = hdr->height;
     size = ((w / 16) * (h / 16)) << 10;
-    ipu_ctrl = *(u32 *)hdr;
+    ipu_ctrl = hdr->ipuControl;
     func_002E25F8();
     func_0015FB30();
-    func_0015C098((u32)(arg + 0x40000), (u32)arg, 0x400, w, h, 0x3400, 0, 0);
+    func_0015C098((u32)arg->state.displayTags, (u32)arg, 0x400, w, h, 0x3400, 0, 0);
     func_0015F140(D_00591EC8, D_0030DCF0, 0);
     func_0015F140(D_00591F08, D_0030DD30, 0);
     func_002F8660(0);
-    *(s32 *)(arg + 0x460E8) = 0;
-    *(s32 *)(arg + 0x460EC) = 0;
+    arg->state.frame = 0;
+    arg->state.flags = 0;
     while (1) {
         u8 *data;
 
-        if (*(u32 *)(p + 8) == 0xFFFFFFFFU) {
-            p = hdr + 0x20;
-            *(s32 *)(arg + 0x460E8) = 0;
-            *(u32 *)(arg + 0x460EC) |= 0x2000;
+        if (p->frames == 0xFFFFFFFFU) {
+            p = (MovieChunk *)(hdr + 1);
+            arg->state.frame = 0;
+            arg->state.flags |= 0x2000;
         }
         func_002F8660(0);
-        data = p + 0x10;
-        func_0015C328((u32)(arg + 0x46060), (u32)data, *(s32 *)(p + 4));
+        data = (u8 *)(p + 1);
+        func_0015C328((u32)arg->state.inputTags, (u32)data, p->bytes);
         *(volatile u32 *)0x10002010 = 0x40000000;
         func_002E2528(0, 0);
         *(volatile u32 *)0x10002000 = 0;
         func_002E2528(0, 0);
-        func_0015FCB8((int)(arg + 0x46060));
+        func_0015FCB8((int)arg->state.inputTags);
         *(volatile u32 *)0x10002010 = ipu_ctrl | 0x1200000;
         frame = 0;
-        if (*(u32 *)(p + 8) != 0) {
+        if (p->frames != 0) {
             do {
                 *(volatile u32 *)0x10002000 = 0x10010000;
                 frame++;
                 func_0015F1F8((int)arg, size);
                 func_0017135C(1);
                 {
-                    u32 cond2 = (frame < *(u32 *)(p + 8));
+                    u32 cond2 = (frame < p->frames);
                     if (cond2) {
                         *(volatile u32 *)0x10002000 = 0x40000020;
                     }
                 }
                 func_002DA610(0, 0);
-                func_0015C068((int)(arg + 0x40000));
+                func_0015C068((int)arg->state.displayTags);
                 func_002DA610(0, 0);
-                if (*(s8 *)(arg + 0x460FC) != 0) {
+                if (arg->state.stop != 0) {
                     func_002DA610(0, 0);
-                    *(s8 *)(arg + 0x460FC) = 0;
+                    arg->state.stop = 0;
                     return;
                 }
                 {
-                    s32 cnt = *(s32 *)(arg + 0x460E8);
-                    *(s32 *)(arg + 0x460F0) = 1;
-                    *(s32 *)(arg + 0x460E8) = cnt + 1;
+                    s32 cnt = arg->state.frame;
+                    arg->state.frameReady = 1;
+                    arg->state.frame = cnt + 1;
                 }
                 {
-                    u32 cond = (frame < *(u32 *)(p + 8));
+                    u32 cond = (frame < p->frames);
                     if (!cond) {
                         break;
                     }
                 }
             } while (1);
         }
-        p = data + *(s32 *)(p + 4);
+        p = (MovieChunk *)(data + p->bytes);
     }
 }
 
 int texanim_malloc_memory_get(int i) {
-    return D_0078D898[i].w04;
+    return D_0078D898[i].work;
 }
 
 void texanim_malloc_memory_set(int i, int v) {
-    D_0078D898[i].w04 += v;
+    D_0078D898[i].work += v;
 }
 
-void func_001603E0(int a, int b) {
-    switch (D_0078D898[b].b0D) {
+void func_001603E0(ChrParamSub *a, int b) {
+    switch (D_0078D898[b].version) {
     case 0:
         func_00162488(a, b);
         break;
@@ -2076,61 +2077,39 @@ void func_001603E0(int a, int b) {
     }
 }
 
-typedef struct {
-    s8 b00;
-    s8 b01;
-    s8 b02;
-} TexAnimHdr;
-
-typedef struct {
-    u8 pad00[0x20];
-    TexAnimHdr *p20;
-} ChrTexAnimArg;
-
-typedef struct {
-    TexAnimHdr *p00;
-    s32 w04;
-    s32 w08;
-    s8 b0C;
-    s8 b0D;
-    s8 b0E;
-    u8 pad0F[0x21];
-} TexAnimSlot;
-
-extern TexAnimSlot _texanim_D_0078D898[] __asm__("D_0078D898");
 extern s8 D_00591F48;
 extern s8 D_00591F49;
 extern char D_0056B918[];
 extern char D_0056B930[];
 extern char D_0056B938[];
-void func_00161B00(int i, int b, void *a);
-void func_00160D30(int i, int b, void *a);
+void func_00161B00(int i, Chr *b, ChrParamSub *a);
+void func_00160D30(int i, Chr *b, ChrParamSub *a);
 
-int chr_texanim_set(ChrTexAnimArg *a, int b)
+int chr_texanim_set(ChrParamSub *sub, Chr *owner)
 {
     int i;
-    TexAnimSlot *p = _texanim_D_0078D898;
+    TexAnimSlot *p = D_0078D898;
 
     for (i = 0; i < 0x40; i++, p++) {
-        if (p->p00 == 0) {
-            TexAnimHdr *hdr;
+        if (p->header == 0) {
+            TexAnimHeader *hdr;
 
-            p->p00 = a->p20;
-            hdr = a->p20;
-            p->b0D = hdr->b02;
-            p->b0C = hdr->b00;
-            switch (hdr->b00) {
+            p->header = sub->animation.header;
+            hdr = sub->animation.header;
+            p->version = hdr->version;
+            p->kind = hdr->kind;
+            switch (hdr->kind) {
             case 1:
                 D_00591F48 = 1;
                 D_00591F49 = i;
                 break;
             case 2:
-                switch (p->b0D) {
+                switch (p->version) {
                 case 0:
-                    func_00161B00(i, b, a);
+                    func_00161B00(i, owner, sub);
                     break;
                 case 1:
-                    func_00160D30(i, b, a);
+                    func_00160D30(i, owner, sub);
                     break;
                 }
                 break;
@@ -2145,43 +2124,21 @@ int chr_texanim_set(ChrTexAnimArg *a, int b)
     return -1;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_00160520(s32 *arg0, s32 *arg1) {
-    register s32 *a0_save __asm__("$9");
-    s32 hi;
-    s32 *var_7;
-    register s32 var_6 __asm__("$6");
-    s32 *end;
-    s32 next;
-    s32 val;
+void func_00160520(s32 *used, s32 *capacity)
+{
+    int count = 0;
+    TexAnimSlot *slot = D_0078D898;
+    TexAnimSlot *end = slot + 64;
 
-    hi = 0x790000;
-    __asm__ volatile("" : "+r"(hi));
-    a0_save = arg0;
-    var_7 = (s32 *)(hi - 10088);
-    var_6 = 0;
-    __asm__ volatile("" : "+r"(var_7), "+r"(var_6));
-    end = (s32 *)((u8 *)var_7 + 0xC00);
     do {
-        val = *var_7;
-        next = var_6 + 1;
-        if (val != 0) {
-            var_6 = next;
+        if (slot->header != 0) {
+            count++;
         }
-        var_7 = (s32 *)((u8 *)var_7 + 0x30);
-    } while ((s32) var_7 < (s32) end);
-    *a0_save = var_6;
-    *arg1 = 0x40;
+        slot++;
+    } while ((s32)slot < (s32)end);
+    *used = count;
+    *capacity = 64;
 }
-
-typedef union {
-    struct {
-        u8 pad0[0x460F4];
-        void *p460F4;
-        SaTaskGroup *t460F8;
-        s8 b460FC;
-    } s;
-} ChrMovieBuf;
 
 void chr_texanim_del(int i)
 {
@@ -2193,46 +2150,46 @@ void chr_texanim_del(int i)
     if (i >= 0x40) {
         func_001577A8(D_0056B938, D_0056B848, 0xB10);
     }
-    switch (_texanim_D_0078D898[i].b0C) {
+    switch (D_0078D898[i].kind) {
     case 1:
-        p = (ChrMovieBuf *)_texanim_D_0078D898[i].w04;
+        p = (ChrMovieBuf *)D_0078D898[i].work;
         if (p != 0) {
-            p->s.t460F8->leave();
-            func_0011D590(_texanim_D_0078D898[i].w04, 0xA);
-            _texanim_D_0078D898[i].w04 = 0;
+            p->state.task->leave();
+            func_0011D590(D_0078D898[i].work, 0xA);
+            D_0078D898[i].work = 0;
             D_00591F48 = 0;
             D_00591F49 = -1;
         }
         break;
     case 2:
-        if (_texanim_D_0078D898[i].w04 != 0) {
-            func_0011D590(_texanim_D_0078D898[i].w04, 0xA);
-            _texanim_D_0078D898[i].w04 = 0;
+        if (D_0078D898[i].work != 0) {
+            func_0011D590(D_0078D898[i].work, 0xA);
+            D_0078D898[i].work = 0;
         }
         break;
     }
-    _texanim_D_0078D898[i].w08 = 0;
-    _texanim_D_0078D898[i].p00 = 0;
+    D_0078D898[i].animation = 0;
+    D_0078D898[i].header = 0;
 }
 
 SaTaskGroup *sa_task_init(int n);
 
 void chr_movie_main(int i)
 {
-    ChrMovieBuf *p = (ChrMovieBuf *)D_0078D898[i].w04;
+    ChrMovieBuf *p = (ChrMovieBuf *)D_0078D898[i].work;
     SaTaskGroup *t;
     ChrMovieBuf **r;
 
     if (p == 0) {
         func_0011C348(0x40);
-        p = (ChrMovieBuf *)user_malloc(0x46100, 0xA, D_0056B848, 0xB2E);
+        p = (ChrMovieBuf *)user_malloc(sizeof(ChrMovieBuf), 0xA, D_0056B848, 0xB2E);
         t = sa_task_init(1);
-        p->s.t460F8 = t;
-        p->s.p460F4 = D_0078D898[i].p00;
+        p->state.task = t;
+        p->state.file = D_0078D898[i].header;
         r = (ChrMovieBuf **)t->call((int)func_001600E0, 1, 0);
-        D_0078D898[i].w04 = (s32)p;
+        D_0078D898[i].work = (s32)p;
         *r = p;
-        p->s.b460FC = 0;
+        p->state.stop = 0;
     }
-    p->s.t460F8->enter();
+    p->state.task->enter();
 }

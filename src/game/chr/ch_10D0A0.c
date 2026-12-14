@@ -171,9 +171,9 @@ void func_0010D3D0(Chr *chr) {
     u64 sp[0xA00 / 8];
     u64 *temp_2;
 
-    if (chr->w708 != 0) {
+    if (chr->textureAnim != 0) {
         if (D_0057EAE8 != 0) {
-            temp_2 = chr_texanim_draw(chr->w70C, sp, func_0010D320((TblOwner *)chr, 0));
+            temp_2 = chr_texanim_draw(chr->textureAnimSlot, sp, func_0010D320((TblOwner *)chr, 0));
             if (temp_2 != sp) {
                 temp_2[1] = 0;
                 temp_2[0] = 0x70000000;

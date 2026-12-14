@@ -262,12 +262,12 @@ void Ch_MotionRemappingFcurve(Chr *chr, int d)
 
 typedef struct MotionFcurveHdr {
     s16 h00;
-    s16 h02;
-    s16 h04;
-    s16 h06;
-    s32 w08;
-    s32 w0C;
-    s32 w10;
+    s16 boneCount;
+    s16 fps;
+    s16 eventCount;
+    s32 bitsOffset;
+    s32 dataOffset;
+    s32 eventsOffset;
 } MotionFcurveHdr;
 
 void Ch_MotionSetupFcurve(Chr *chr, void *arg)
@@ -286,11 +286,11 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg)
         return;
     }
     {
-        s32 fps = hdr->h04;
+        s32 fps = hdr->fps;
         s32 data_off;
-        bits = (u64 *)((u8 *)hdr + hdr->w08);
-        data_off = hdr->w0C;
-        bones = hdr->h02;
+        bits = (u64 *)((u8 *)hdr + hdr->bitsOffset);
+        data_off = hdr->dataOffset;
+        bones = hdr->boneCount;
         chr->w7EC = fps;
         data = (u16 *)((u8 *)hdr + data_off);
     }
@@ -298,11 +298,11 @@ void Ch_MotionSetupFcurve(Chr *chr, void *arg)
     cur_bits = 0;
     head = 0;
     p = chr->p754;
-    if (hdr->h06 != 0) {
-        chr->h7FC = hdr->h06;
-        chr->p800 = (u8 *)hdr + hdr->w10;
+    if (hdr->eventCount != 0) {
+        chr->eventCount = hdr->eventCount;
+        chr->events = (ChrMotionEvent *)((u8 *)hdr + hdr->eventsOffset);
     } else {
-        chr->p800 = 0;
+        chr->events = 0;
     }
     if (chr->hdr->h0A < bones) {
         bones = chr->hdr->h0A;

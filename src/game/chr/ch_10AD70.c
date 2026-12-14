@@ -677,8 +677,8 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
         }
         D_0057EAD0 = last_end;
         D_0057EACC = first;
-        if (chr->w708 != 0 && ((s32)((u64)chr->flags.raw >> 40) & 1) && D_0057EAE8 != 0) {
-            pkt = chr_texanim_draw(chr->w70C, pkt, first);
+        if (chr->textureAnim != 0 && ((s32)((u64)chr->flags.raw >> 40) & 1) && D_0057EAE8 != 0) {
+            pkt = chr_texanim_draw(chr->textureAnimSlot, pkt, first);
         }
         func_002F8660(0);
         __asm__("" : : "r"(i));

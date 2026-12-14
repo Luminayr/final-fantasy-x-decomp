@@ -303,7 +303,7 @@ Chr *Ch_TextureAnimGetHandle(s32 v)
     Chr *p;
 
     for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
-        if (p->active && p->w70C == v) {
+        if (p->active && p->textureAnimSlot == v) {
             return p;
         }
     }
@@ -353,8 +353,8 @@ void Ch_CalcMiddle_Batch(void)
                         } else {
                             p->flags.raw |= 0x1000;
                         }
-                        if (p->w708 != 0 && Sg_GuiGetTextureAnim() != 0) {
-                            chr_texanim_main(p->w70C);
+                        if (p->textureAnim != 0 && Sg_GuiGetTextureAnim() != 0) {
+                            chr_texanim_main(p->textureAnimSlot);
                         }
                         {
                             s32 is_player = ((Chr *)Sg_GetPlayer() == p);
