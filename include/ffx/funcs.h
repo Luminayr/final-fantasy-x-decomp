@@ -3588,7 +3588,7 @@ void func_002A72F8(void *buffer, Chr *chr, s32 mode, s32 work);
 void func_002A7308(void *buffer, Chr *chr, s32 mode, s32 work);
 s32 func_002AE200(ScriptThread *thread);
 char *func_002AE228(s32 a, s32 b, s16 *p);
-u8 *func_002AE770(ScriptThread *o, int b, u8 *p, AnimWork *w);
+u8 *func_002AE770(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w);
 void func_002B17C8(void);
 void func_002B19C0(void);
 void func_002B1CF0(void);
