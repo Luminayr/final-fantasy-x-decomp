@@ -1,14 +1,10 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 
-typedef struct {
-    u8 pad00[0x85EC];
-    int w85EC;
-} Work9630;
 
 extern int D_01B0BF40;
-extern u8 D_01B0BF48[];
+extern P8PppMgr D_01B0BF48;
 extern int D_01B0BF8C;
-extern Work9630 *D_01B0C0B0;
+extern MeshEffect09630 *D_01B0C0B0;
 extern int D_01B0C0B8;
 extern int D_01B0C0BC;
 
@@ -22,8 +18,8 @@ extern int func_01B077A8(void *, int);
 
 void func_01B035B8(void)
 {
-    Work9630 *w = D_01B0C0B0;
-    if (func_01B077A8(D_01B0BF48, D_01B0BF8C) == 1 && w->w85EC == 1) {
+    MeshEffect09630 *w = D_01B0C0B0;
+    if (func_01B077A8(&D_01B0BF48, D_01B0BF8C) == 1 && w->finished == 1) {
         func_001CDDD8(D_01B0BF40);
     }
 }

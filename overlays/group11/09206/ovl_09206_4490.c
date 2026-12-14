@@ -1,20 +1,20 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 
-extern u8 *D_01B0C888;
+extern MeshEffect09206 *D_01B0C888;
 
 extern void func_0010D380(s32, s32, s32);
 extern void func_0010D3A8(s32, s32, s32);
 extern s32 func_01B053A8(s32);
-extern void func_01B07BA0(void *);
+extern void func_01B07BA0(P8Task *);
 
 void func_01B04490(void)
 {
-    u8 *s0 = D_01B0C888 + 0x8000;
+    MeshEffect09206 *s0 = D_01B0C888;
     s32 h;
 
-    if (*(void **)(s0 + 0x604) != 0) {
-        func_01B07BA0(*(void **)(s0 + 0x604));
-        *(void **)(s0 + 0x604) = 0;
+    if (s0->drawTask != 0) {
+        func_01B07BA0(s0->drawTask);
+        s0->drawTask = 0;
     }
     h = func_01B053A8(-1);
     func_0010D380(h, -1, -1);

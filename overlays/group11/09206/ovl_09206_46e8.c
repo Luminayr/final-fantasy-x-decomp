@@ -1,7 +1,7 @@
-#include "p8_types.h"
+#include "three_pass_mesh_state.h"
 
-extern u8 D_01B0C700[];
-extern u8 *D_01B0C888;
+extern P8PppMgr D_01B0C700;
+extern MeshEffect09206 *D_01B0C888;
 
 extern void func_00118098(s32, s32);
 extern s32 func_001ACEA0(void);
@@ -30,43 +30,43 @@ void func_01B046E8(void)
 {
     float v0[4];
     float v1[4];
-    u8 *s1 = D_01B0C888;
-    u8 *s3;
-    u8 *s2;
+    MeshEffect09206 *s1 = D_01B0C888;
+    float *s3;
+    float *s2;
     P8Task *t;
 
-    func_01B082F0(D_01B0C700, s1 + 0x390);
-    s3 = s1 + 0x970;
-    copy_vec(s1 + 0x8230, s3);
-    s2 = s1 + 0x980;
-    copy_vec(s1 + 0x8240, s2);
+    func_01B082F0(&D_01B0C700, &s1->objects[3]);
+    s3 = s1->v970.f;
+    copy_vec(s1->mesh.modelRotation, s3);
+    s2 = s1->v980.f;
+    copy_vec(s1->mesh.modelPosition, s2);
     v0[0] = 0.0f;
     v0[1] = -16.0f;
     v0[2] = -2.0f;
-    func_01B08CB8(s1 + 0x8230, s1 + 0x8240, v0);
-    *(float *)(s1 + 0xA20) = 0.0f;
-    *(float *)(s1 + 0xA28) = 0.0f;
-    *(float *)(s1 + 0xA10) = -0.75f;
-    *(float *)(s1 + 0xA14) = 1.0f;
-    *(float *)(s1 + 0xA24) = 0.62831855f;
+    func_01B08CB8(s1->mesh.modelRotation, s1->mesh.modelPosition, v0);
+    s1->mesh.rotation.vectors.overlay[0] = 0.0f;
+    s1->mesh.rotation.vectors.overlay[2] = 0.0f;
+    s1->mesh.rotation.vectors.reflection[0] = -0.75f;
+    s1->mesh.rotation.vectors.reflection[1] = 1.0f;
+    s1->mesh.rotation.vectors.overlay[1] = 0.62831855f;
     func_00118098(0, 0x50000);
     func_00118098(1, 0x50000);
     if (func_001ACEA0() & 1) {
         copy_vec(v1, s3);
         v1[1] = wrap_val(v1[1] - 1.0995574f);
-        func_01B06D50(-1, s1 + 0x890, v1);
-        func_01B06D50(1, s1 + 0x8D0, v1);
-        v1[1] = wrap_val(*(float *)(s1 + 0x974) - 1.5707964f);
+        func_01B06D50(-1, s1->transforms[1].r, v1);
+        func_01B06D50(1, s1->transforms[2].r, v1);
+        v1[1] = wrap_val(s1->v970.v.y - 1.5707964f);
         v0[0] = 0.0f;
         v0[1] = 0.6f;
         v0[2] = 1.5f;
         func_01B08CB8(v1, s2, v0);
-        copy_vec(s1 + 0x9A0, s2);
-        *(s32 *)(s1 + 0x8628) = 1;
+        copy_vec(s1->v9A0.f, s2);
+        s1->w8628 = 1;
     } else {
-        *(s32 *)(s1 + 0x8628) = 0;
+        s1->w8628 = 0;
     }
     t = func_01B07B20(func_01B04568);
     func_01B07CE8(t);
-    *(void **)(s1 + 0x8600) = t;
+    s1->meshTask = t;
 }

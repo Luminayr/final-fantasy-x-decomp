@@ -1,20 +1,10 @@
+#include "scene.h"
 #include "animated_particle_slot.h"
 
-typedef struct {
-    float x, y, z, w;
-} VecF;
+typedef __typeof__(((P8Vec *)0)->v) VecF;
 
-typedef struct {
-    u8 pad00[0x960];
-    VecF v960;
-    u8 pad970[0x3D8];
-    float fD48;
-    u8 padD4C[0x18];
-    int fD64;
-} Work1970;
-
-extern u8 D_01B08FE0[];
-extern Work1970 *D_01B09148;
+extern P8PppMgr D_01B08FE0;
+extern Scene9642 *D_01B09148;
 
 extern float func_002B3DB0(float);
 extern float func_002B3DF8(float);
@@ -30,25 +20,25 @@ void func_01B01970(void)
     VecF v0;
     VecF v1;
     VecF v2;
-    Work1970 *w = D_01B09148;
+    Scene9642 *w = D_01B09148;
 
     v0.x = 0.0f;
-    v0.y = w->fD48;
+    v0.y = w->heading;
     v0.z = 0.0f;
     v0.w = 0.0f;
     v1.x = 1.0f;
     v1.y = 0.0f;
     v1.z = 0.0f;
     v1.w = 1.0f;
-    func_01B05830(&v0, &w->v960, &v1);
+    func_01B05830(&v0, &w->v960.v, &v1);
 
-    if (w->fD64 > 0) {
+    if (w->emissionFrames > 0) {
         ShapeAnimation **ptr;
         ShapeAnimation *tex;
         int i;
 
-        w->fD64--;
-        ptr = func_01B04F88(D_01B08FE0, 3);
+        w->emissionFrames--;
+        ptr = func_01B04F88(&D_01B08FE0, 3);
         tex = *ptr;
         for (i = 0; i < 2; i++) {
             AnimatedParticleSlot *p = func_01B08638();

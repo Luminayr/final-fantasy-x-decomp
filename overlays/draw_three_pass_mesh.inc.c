@@ -181,10 +181,10 @@ void DRAW_THREE_PASS_MESH(Mesh *mesh, Matrix matrix, Vec *externalUV, int alpha,
     position[3] = 1;
     st[3] = 0;
     func_002DD128(axis);
-    func_002DD3C0(axis, axis, fx->mesh.axisRotation);
+    func_002DD3C0(axis, axis, fx->mesh.rotation.vectors.axis);
     camera = GET_VIEW(0);
     func_002DD128(env);
-    func_002DD3C0(env, env, fx->mesh.reflectionRotation);
+    func_002DD3C0(env, env, fx->mesh.rotation.vectors.reflection);
     func_002DD0C0(view, camera);
     view[3][0] = 0;
     view[3][1] = 0;

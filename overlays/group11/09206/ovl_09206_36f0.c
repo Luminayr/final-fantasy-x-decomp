@@ -1,4 +1,4 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 
 extern u8 *D_01B00F94;
 extern u8 D_01B0C748[];
@@ -7,11 +7,11 @@ extern u8 D_01B0C808[];
 extern u8 D_01B0C828[];
 extern u8 D_01B0C848[];
 extern u8 D_01B0C868[];
-extern u8 *D_01B0C888;
+extern MeshEffect09206 *D_01B0C888;
 extern u8 *D_01B0C88C;
 
 extern void func_01B07000(void *);
-extern void func_01B07BA0(void *);
+extern void func_01B07BA0(P8Task *);
 extern void func_01B09208(void);
 extern void func_01B09A30(void);
 extern s32 func_01B0B430(void *);
@@ -21,9 +21,9 @@ static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
-void func_01B036F0(void *a0)
+void func_01B036F0(P8Task *a0)
 {
-    u8 *s1 = D_01B0C888;
+    MeshEffect09206 *s1 = D_01B0C888;
     s32 s0;
 
     func_01B09208();
@@ -31,17 +31,17 @@ void func_01B036F0(void *a0)
     s0 = func_01B0B430(D_01B0C748);
     func_01B0B430(D_01B0C7A8);
     if (s0 == 0) {
-        copy_vec(s1 + 0x880, s1 + 0x960);
-        copy_vec(s1 + 0x8C0, s1 + 0x980);
-        copy_vec(s1 + 0x900, s1 + 0x9A0);
-        copy_vec(s1 + 0x940, s1 + 0x9C0);
+        copy_vec(s1->transforms[0].r[3].f, s1->v960.f);
+        copy_vec(s1->transforms[1].r[3].f, s1->v980.f);
+        copy_vec(s1->transforms[2].r[3].f, s1->v9A0.f);
+        copy_vec(s1->transforms[3].r[3].f, s1->v9C0.f);
         func_01B07000(D_01B0C808);
         func_01B07000(D_01B0C828);
         func_01B07000(D_01B0C848);
         func_01B07000(D_01B0C868);
         func_01B09A30();
     } else {
-        *(s32 *)(s1 + 0x862C) = 1;
+        s1->finished = 1;
         func_01B07BA0(a0);
     }
 }

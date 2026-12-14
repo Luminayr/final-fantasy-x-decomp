@@ -27,7 +27,7 @@ static inline void wrap_angle(float *p, float d) {
     *p = a;
 }
 
-void func_01B04568(void)
+void func_01B04568(P8Task *task)
 {
     float m0[4][4];
     float m1[4][4];
@@ -35,7 +35,7 @@ void func_01B04568(void)
     MeshEffect09206 *s2 = D_01B0C888;
     s32 i;
 
-    wrap_angle(&s2->mesh.reflectionRotation[1], 0.015707964f);
+    wrap_angle(&s2->mesh.rotation.vectors.reflection[1], 0.015707964f);
     func_01B02788();
     func_01B06C30(m1, m2);
     func_002DD128(m0);

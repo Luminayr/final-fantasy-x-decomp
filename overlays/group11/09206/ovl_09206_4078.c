@@ -1,22 +1,6 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 
-typedef struct {
-    u8 pad00[0x890];
-    u8 buf890[0x40];
-    u8 buf8D0[0xA0];
-    float vec970[4];
-    u8 pad980[0x10];
-    float vec990[4];
-    u8 pad9A0[0x80];
-    float vecA20[4];
-    u8 padA30[0x8614 - 0xA30];
-    s32 w8614;
-    s32 w8618;
-    s32 w861C;
-    s32 w8620;
-} Ovl09206Work;
-
-extern Ovl09206Work *D_01B0C888;
+extern MeshEffect09206 *D_01B0C888;
 extern void *D_01B0C890;
 extern void *D_01B0C894;
 
@@ -44,56 +28,56 @@ static inline void add_angle(float *p, float d) {
     *p = f;
 }
 
-void ovl_09206_4078(void) {
+void ovl_09206_4078(P8Task *task) {
     float m_10[4][4] __attribute__((aligned(16)));
     float m_50[4][4] __attribute__((aligned(16)));
     float m_90[4][4] __attribute__((aligned(16)));
     float m_D0[4][4] __attribute__((aligned(16)));
     float m_110[4][4] __attribute__((aligned(16)));
-    Ovl09206Work *work = D_01B0C888;
+    MeshEffect09206 *work = D_01B0C888;
     s32 s2;
     s32 s3;
     void *s7;
 
-    add_angle(&work->vecA20[1], 0.062831856f);
+    add_angle(&work->mesh.rotation.vectors.overlay[1], 0.062831856f);
 
     fn_01b09be8(0);
     func_002DD128(m_110);
-    fn_01b08dd8(m_110, work->vecA20);
+    fn_01b08dd8(m_110, work->mesh.rotation.vectors.overlay);
     fn_01b06c30(m_10, m_50);
 
-    switch (work->w861C) {
+    switch (work->stage) {
     case 0:
         {
             s32 d = 160;
-            work->w8620--;
-            work->w8618 = ((d - work->w8620) * 128) / d;
-            if (work->w8620 == 0) {
+            work->remaining--;
+            work->w8618 = ((d - work->remaining) * 128) / d;
+            if (work->remaining == 0) {
                 s32 a = 110;
                 s32 b = 128;
-                work->w861C = 1;
+                work->stage = 1;
                 work->w8618 = b;
-                work->w8620 = a;
+                work->remaining = a;
                 work->w8614 = 0;
             }
         }
         break;
     case 1:
-        work->w8620--;
-        if (work->w8620 == 0) {
-            work->w8620 = 32;
-            work->w861C = 2;
+        work->remaining--;
+        if (work->remaining == 0) {
+            work->remaining = 32;
+            work->stage = 2;
         }
         break;
     case 2:
         {
             s32 d1 = 32;
             s32 d2 = 32;
-            work->w8620--;
-            work->w8614 = ((d1 - work->w8620) * 128) / d1;
-            work->w8618 = (work->w8620 * 128) / d2;
-            if (work->w8620 == 0) {
-                work->w861C = 3;
+            work->remaining--;
+            work->w8614 = ((d1 - work->remaining) * 128) / d1;
+            work->w8618 = (work->remaining * 128) / d2;
+            if (work->remaining == 0) {
+                work->stage = 3;
                 work->w8618 = 0;
                 work->w8614 = 128;
             }
@@ -112,8 +96,8 @@ void ovl_09206_4078(void) {
     func_0010D4A0(s7, -1);
     func_0010D4D8(s7, -1);
     func_002DD128(m_90);
-    fn_01b08dd8(m_90, work->vec970);
-    fn_01b02b30(s7, D_01B0C890, work->buf890, m_90, m_D0, m_110, s2, s3, 1);
+    fn_01b08dd8(m_90, work->v970.f);
+    fn_01b02b30(s7, D_01B0C890, work->transforms[1].r, m_90, m_D0, m_110, s2, s3, 1);
 
     s7 = fn_01b053a8(1);
     func_0010D380(s7, -1, 15360);
@@ -121,8 +105,8 @@ void ovl_09206_4078(void) {
     func_0010D4A0(s7, -1);
     func_0010D4D8(s7, -1);
     func_002DD128(m_90);
-    fn_01b08dd8(m_90, work->vec990);
-    fn_01b02b30(s7, D_01B0C894, work->buf8D0, m_90, m_D0, m_110, s2, s3, 0);
-    fn_01b02b30(s7, D_01B0C894, work->buf8D0, m_90, m_D0, m_110, s2, s3, 1);
+    fn_01b08dd8(m_90, work->v990.f);
+    fn_01b02b30(s7, D_01B0C894, work->transforms[2].r, m_90, m_D0, m_110, s2, s3, 0);
+    fn_01b02b30(s7, D_01B0C894, work->transforms[2].r, m_90, m_D0, m_110, s2, s3, 1);
     fn_01b02a40();
 }

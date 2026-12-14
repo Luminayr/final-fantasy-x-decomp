@@ -1,5 +1,4 @@
-#include "blur_track.h"
-#include "common.h"
+#include "three_pass_mesh_state.h"
 
 typedef struct {
     float x, y, z, w;
@@ -18,16 +17,6 @@ typedef struct {
 } Obj9430;
 
 typedef struct {
-    u8 pad00[0x920];
-    Vec4 v920;
-    u8 pad930[0x7A00];
-    BlurTrack blur;
-    u8 pad834C[0x84];
-    u8 f83D0[0x1F8];
-    float f85C8;
-} Work9630;
-
-typedef struct {
     u8 pad00[0x04];
     int w04;
     u8 pad08[0x0D];
@@ -39,9 +28,9 @@ typedef struct {
 } StateB48;
 
 extern StateB48 D_01B00B48;
-extern u8 D_01B0BF48[];
+extern P8PppMgr D_01B0BF48;
 extern u8 D_01B0C050[];
-extern Work9630 *D_01B0C0B0;
+extern MeshEffect09630 *D_01B0C0B0;
 
 extern void func_00103208(int);
 extern int func_00110648(int, int);
@@ -68,18 +57,18 @@ extern void func_01B09100(int);
 extern void func_01B09240(void);
 extern Obj9430 *func_01B09430(int);
 extern void func_01B0AEE8(BlurTrack *, int);
-extern void func_01B0B2D0(void *, int, int, float, float);
+extern void func_01B0B2D0(P8Fade *, int, int, float, float);
 
 void func_01B03890(void)
 {
-    Work9630 *w = D_01B0C0B0;
+    MeshEffect09630 *w = D_01B0C0B0;
     Obj9430 *o;
 
     func_01B09100(0);
     o = func_01B09430(0);
     o->b146 = 1;
     func_002DD128(o);
-    func_002DD318(o, o, w->f85C8);
+    func_002DD318(o, o, w->heading);
     copy_vec(&o->v30, &w->v920);
 }
 
@@ -99,7 +88,7 @@ void func_01B03908(void)
     func_00118098(0, 0);
     func_00118098(1, 0);
     func_00117E58(0);
-    func_01B07B98(D_01B0BF48);
+    func_01B07B98(&D_01B0BF48);
     func_01B09240();
     func_001CE9A8(0);
 }
@@ -131,10 +120,10 @@ void func_01B039F8(void)
 
 void func_01B03A70(void)
 {
-    Work9630 *w = D_01B0C0B0;
+    MeshEffect09630 *w = D_01B0C0B0;
     BlurTrack *p;
 
-    func_01B0B2D0(w->f83D0, 0x1E, 0, 1.0f, 0.5f);
+    func_01B0B2D0(&w->fades[0], 0x1E, 0, 1.0f, 0.5f);
     p = &w->blur;
     p->start = 0x64;
     p->onFinish = 0;

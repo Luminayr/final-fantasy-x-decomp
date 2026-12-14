@@ -1,17 +1,17 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 #include "ffx/oef2.h"
 
-extern u8 *D_01B0C0B0;
+extern MeshEffect09630 *D_01B0C0B0;
 extern Oef2Hdr D_01B11810;
 extern void func_01B010D0(void *, void *);
 
 void func_01B01060(void)
 {
-    u8 *s0 = D_01B0C0B0 + 0x9D0;
+    MeshPassVector (*s0)[96] = D_01B0C0B0->mesh.uv;
     int i;
 
     for (i = 0; i < 20; i++) {
         func_01B010D0(op_oef2_a_get(&D_01B11810, 4, i), s0);
-        s0 += 0x600;
+        s0++;
     }
 }

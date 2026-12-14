@@ -1,18 +1,13 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 
-typedef struct {
-    u8 pad00[0x8600];
-    void *p8600;
-} Work4960;
-
-extern Work4960 *D_01B0C888;
-extern void func_01B07BA0(void *);
+extern MeshEffect09206 *D_01B0C888;
+extern void func_01B07BA0(P8Task *);
 
 void func_01B04960(void)
 {
-    Work4960 *w = D_01B0C888;
-    if (w->p8600 != 0) {
-        func_01B07BA0(w->p8600);
-        w->p8600 = 0;
+    MeshEffect09206 *w = D_01B0C888;
+    if (w->meshTask != 0) {
+        func_01B07BA0(w->meshTask);
+        w->meshTask = 0;
     }
 }

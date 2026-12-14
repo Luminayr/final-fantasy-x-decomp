@@ -1,8 +1,7 @@
-#include "p8_types.h"
-#include "../../three_pass_mesh_state.h"
+#include "three_pass_mesh_state.h"
 #include "vu0.h"
 
-extern u8 D_01B0BF48[];
+extern P8PppMgr D_01B0BF48;
 extern MeshEffect09630 *D_01B0C0B0;
 extern u8 D_01B11810[];
 
@@ -26,7 +25,7 @@ void func_01B04200(P8Task *task) {
     float m1[16];
     float m2[16];
     MeshEffect09630 *s2 = D_01B0C0B0;
-    float *p = &s2->mesh.reflectionRotation[1];
+    float *p = &s2->mesh.rotation.vectors.reflection[1];
     float ang;
     s32 i;
 
@@ -59,31 +58,31 @@ void func_01B04200(P8Task *task) {
 void func_01B04380(void) {
     float sp0[4];
     float sp10[4];
-    u8 *s1 = (u8 *)D_01B0C0B0;
+    MeshEffect09630 *s1 = D_01B0C0B0;
     P8Task *s0;
 
-    func_01B07B38(D_01B0BF48, s1 + 0x390);
-    MMI_COPY_LQ_A3(s1 + 0x81D0, s1 + 0x910);
-    MMI_COPY_SQ_A3(s1 + 0x81D0);
-    MMI_COPY_LQ_A3(s1 + 0x81E0, s1 + 0x920);
-    MMI_COPY_SQ_A3(s1 + 0x81E0);
+    func_01B07B38(&D_01B0BF48, &s1->objects[3]);
+    MMI_COPY_LQ_A3(s1->mesh.modelRotation, s1->v910.f);
+    MMI_COPY_SQ_A3(s1->mesh.modelRotation);
+    MMI_COPY_LQ_A3(s1->mesh.modelPosition, s1->v920.f);
+    MMI_COPY_SQ_A3(s1->mesh.modelPosition);
     sp0[0] = 0.0f;
     sp0[1] = -16.0f;
     sp0[2] = -2.0f;
-    func_01B08500(s1 + 0x81D0, s1 + 0x81E0, sp0);
+    func_01B08500(s1->mesh.modelRotation, s1->mesh.modelPosition, sp0);
 
-    *(s32 *)(s1 + 0x9C0) = 0;
-    *(s32 *)(s1 + 0x9C8) = 0;
-    *(float *)(s1 + 0x9B0) = -0.75f;
-    *(float *)(s1 + 0x9B4) = 1.0f;
-    *(float *)(s1 + 0x9C4) = 0.62831855f;
+    s1->mesh.rotation.vectors.overlay[0] = 0;
+    s1->mesh.rotation.vectors.overlay[2] = 0;
+    s1->mesh.rotation.vectors.reflection[0] = -0.75f;
+    s1->mesh.rotation.vectors.reflection[1] = 1.0f;
+    s1->mesh.rotation.vectors.overlay[1] = 0.62831855f;
     func_00118098(0, 0x50000);
     func_00118098(1, 0x50000);
 
     if (func_001ACEA0() & 1) {
         float ang1;
         float ang2;
-        MMI_COPY_LQ_A3(sp10, s1 + 0x910);
+        MMI_COPY_LQ_A3(sp10, s1->v910.f);
         MMI_COPY_SQ_A3(sp10);
         ang1 = sp10[1] - 1.0995574f;
         if (ang1 > 3.1415927f) {
@@ -92,10 +91,10 @@ void func_01B04380(void) {
             ang1 += 6.2831855f;
         }
         sp10[1] = ang1;
-        func_01B06598(-1, s1 + 0x850, sp10);
-        func_01B06598(1, s1 + 0x890, sp10);
+        func_01B06598(-1, s1->transforms[0].r, sp10);
+        func_01B06598(1, s1->transforms[1].r, sp10);
 
-        ang2 = *(float *)(s1 + 0x914) - 1.5707964f;
+        ang2 = s1->v910.v.y - 1.5707964f;
         if (ang2 > 3.1415927f) {
             ang2 -= 6.2831855f;
         } else if (ang2 < -3.1415927f) {
@@ -105,15 +104,15 @@ void func_01B04380(void) {
         sp0[0] = 0.0f;
         sp0[1] = 0.6f;
         sp0[2] = 1.5f;
-        func_01B08500(sp10, s1 + 0x920, sp0);
-        MMI_COPY_LQ_A3(s1 + 0x940, s1 + 0x920);
-        MMI_COPY_SQ_A3(s1 + 0x940);
-        *(s32 *)(s1 + 0x85E8) = 1;
+        func_01B08500(sp10, s1->v920.f, sp0);
+        MMI_COPY_LQ_A3(s1->v940.f, s1->v920.f);
+        MMI_COPY_SQ_A3(s1->v940.f);
+        s1->w85E8 = 1;
     } else {
-        *(s32 *)(s1 + 0x85E8) = 0;
+        s1->w85E8 = 0;
     }
 
     s0 = func_01B07368(func_01B04200);
     func_01B07530(s0);
-    *(void **)(s1 + 0x85C0) = s0;
+    s1->meshTask = s0;
 }

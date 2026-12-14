@@ -1,25 +1,17 @@
-#include "blur_track.h"
-#include "common.h"
+#include "scene.h"
 
-typedef struct {
-    u8 pad00[0xAE0];
-    BlurTrack blur;
-    u8 padAFC[0x84];
-    u8 fB80[0x10];
-} Work1510;
-
-extern Work1510 *D_01B09148;
+extern Scene9642 *D_01B09148;
 
 extern void func_00118098(int, int);
 extern void func_01B08218(BlurTrack *, int);
-extern void func_01B08368(void *, int, int, float, float);
+extern void func_01B08368(P8Fade *, int, int, float, float);
 
 void func_01B01510(void)
 {
     void *cursor = D_01B09148;
     {
-        Work1510 *scene = cursor;
-        func_01B08368(scene->fB80, 1, 0, 1.0f, 0.5f);
+        Scene9642 *scene = cursor;
+        func_01B08368(&scene->fades[0], 1, 0, 1.0f, 0.5f);
         scene->blur.onFinish = 0;
         cursor = &scene->blur;
     }

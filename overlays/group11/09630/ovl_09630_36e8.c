@@ -1,10 +1,10 @@
-#include "common.h"
+#include "three_pass_mesh_state.h"
 #include "vu0.h"
 
 extern s32 D_01B0C064;
 extern s32 D_01B0C084;
 extern s32 D_01B0C0A4;
-extern u8 *D_01B0C0B0;
+extern MeshEffect09630 *D_01B0C0B0;
 
 extern void func_01B04DA8(s32, void *, s32);
 extern float func_01B04C80(s32);
@@ -20,59 +20,59 @@ void func_01B036E8(void) {
     float sp0[4];
     float sp10[4];
     float sp20[4];
-    u8 *s0 = D_01B0C0B0;
+    MeshEffect09630 *s0 = D_01B0C0B0;
 
     func_01B04DA8(-1, sp0, 0);
-    MMI_COPY_LQ_A3(s0 + 0x970, sp0);
-    MMI_COPY_SQ_A3(s0 + 0x970);
+    MMI_COPY_LQ_A3(s0->v970.f, sp0);
+    MMI_COPY_SQ_A3(s0->v970.f);
     sp10[0] = 0.0f;
     sp10[1] = func_01B04C80(-1);
     sp10[2] = 0.0f;
     sp10[3] = 0.0f;
-    MMI_COPY_LQ_A3(s0 + 0x910, sp10);
-    MMI_COPY_SQ_A3(s0 + 0x910);
-    MMI_COPY_LQ_A3(s0 + 0x920, sp0);
-    MMI_COPY_SQ_A3(s0 + 0x920);
-    func_01B06018(-1, s0 + 0x850);
-    func_01B06598(-1, s0 + 0x850, sp10);
-    MMI_COPY_LQ_A3(s0 + 0x880, s0 + 0x920);
-    MMI_COPY_SQ_A3(s0 + 0x880);
+    MMI_COPY_LQ_A3(s0->v910.f, sp10);
+    MMI_COPY_SQ_A3(s0->v910.f);
+    MMI_COPY_LQ_A3(s0->v920.f, sp0);
+    MMI_COPY_SQ_A3(s0->v920.f);
+    func_01B06018(-1, s0->transforms[0].r);
+    func_01B06598(-1, s0->transforms[0].r, sp10);
+    MMI_COPY_LQ_A3(s0->transforms[0].r[3].f, s0->v920.f);
+    MMI_COPY_SQ_A3(s0->transforms[0].r[3].f);
     func_01B05B10(-1, 1);
     func_01B05A70(-1, 0);
     func_01B059E8(-1, 0);
 
-    *(float *)(s0 + 0x85C8) = sp10[1];
-    MMI_COPY_LQ_A3(s0 + 0x980, sp0);
-    MMI_COPY_SQ_A3(s0 + 0x980);
+    s0->heading = sp10[1];
+    MMI_COPY_LQ_A3(s0->v980.f, sp0);
+    MMI_COPY_SQ_A3(s0->v980.f);
     sp20[0] = 0.0f;
     sp20[1] = 0.0f;
     sp20[2] = 15.0f;
-    func_01B08500(sp10, s0 + 0x980, sp20);
+    func_01B08500(sp10, s0->v980.f, sp20);
 
-    MMI_COPY_LQ_A3(s0 + 0x990, sp0);
-    MMI_COPY_SQ_A3(s0 + 0x990);
+    MMI_COPY_LQ_A3(s0->v990.f, sp0);
+    MMI_COPY_SQ_A3(s0->v990.f);
     sp20[0] = 0.0f;
     sp20[1] = 0.0f;
     sp20[2] = 24.0f;
-    func_01B08500(sp10, s0 + 0x990, sp20);
+    func_01B08500(sp10, s0->v990.f, sp20);
 
     func_01B01060();
-    *(s32 *)(s0 + 0x85EC) = 0;
-    *(s32 *)(s0 + 0x9CC) = 0;
-    *(s32 *)(s0 + 0x9A0) = 0;
-    *(s32 *)(s0 + 0x9A4) = 0;
-    *(s32 *)(s0 + 0x9A8) = 0;
-    *(s32 *)(s0 + 0x9AC) = 0;
-    *(s32 *)(s0 + 0x9B0) = 0;
-    *(s32 *)(s0 + 0x9B4) = 0;
-    *(s32 *)(s0 + 0x9B8) = 0;
-    *(s32 *)(s0 + 0x9BC) = 0;
-    *(s32 *)(s0 + 0x9C0) = 0;
-    *(s32 *)(s0 + 0x9C4) = 0;
-    *(float *)(s0 + 0x9C8) = 0.0f;
-    *(void **)(s0 + 0x85C4) = 0;
+    s0->finished = 0;
+    s0->mesh.rotation.values[0] = 0.0f;
+    s0->mesh.rotation.values[1] = 0.0f;
+    s0->mesh.rotation.values[2] = 0.0f;
+    s0->mesh.rotation.values[3] = 0.0f;
+    s0->mesh.rotation.values[4] = 0.0f;
+    s0->mesh.rotation.values[5] = 0.0f;
+    s0->mesh.rotation.values[6] = 0.0f;
+    s0->mesh.rotation.values[7] = 0.0f;
+    s0->mesh.rotation.values[8] = 0.0f;
+    s0->mesh.rotation.values[9] = 0.0f;
+    s0->mesh.rotation.values[10] = 0.0f;
+    s0->mesh.rotation.values[11] = 0.0f;
+    s0->drawTask = 0;
     D_01B0C064 = 1;
-    *(void **)(s0 + 0x85C0) = 0;
+    s0->meshTask = 0;
     D_01B0C084 = 1;
     D_01B0C0A4 = 1;
 }
