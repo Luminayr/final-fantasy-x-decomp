@@ -100,8 +100,8 @@ typedef struct P4Prm {
     u8 pad1F[0x11];
     float rotation[3];    /* 0x30 */
     float scale;          /* 0x3C */
-    float f40;         /* 0x40 */
-    u8 pad44[0x4C];
+    float scaledPosition[3]; /* 0x40 */
+    u8 pad4C[0x44];
     float position[4];    /* 0x90 */
     u8 padA0[8];
     struct P4Param *param; /* 0xA8 */
@@ -148,27 +148,6 @@ typedef struct P4Thread {
     void *heap;        /* 0x3A8 */
 } P4Thread;
 
-/* Effect transform (pointed to by the overlay's D_01B00260.xf). */
-typedef struct P4Xform {
-    u8 pad00[0x40];
-    float pos[4];      /* 0x40 */
-    float rot[4];      /* 0x50 */
-    float scale[4];    /* 0x60 */
-} P4Xform;
-
-/* Overlay-local table of shared pointers (file09044 D_01B00260; address differs per container). */
-typedef struct P4Env {
-    P4Xform *xf;       /* 0x00 */
-    void *p04;
-    float *pos;        /* 0x08 */
-    void *p0C;
-    void *p10;
-    s32 *tex;          /* 0x14 */
-    void *p18;
-    void *p1C;
-    float *fscale;     /* 0x20 */
-} P4Env;
-
 extern u_long128 D_006F2CE0[];  /* default GS environment (A+D register pairs) */
 extern void *D_003F395C;        /* GIF DMA channel */
 
@@ -185,7 +164,7 @@ void *op_malloc(void *heap, int size);
 P4Prm *opus_no_get(void *list, P4Prm *prm, s16 id);
 void op_unit_m(void *m);
 void op_unit_m_scale2(void *m, float *scale);
-void func_002B55F0(void *dst, void *m, float *rot, float *pos);
+void func_002B55F0(void *dst, void *m, s32 *angles, Vec4 *position);
 void func_002B5880(float *dst, void *m, float *v);
 void func_002B5978(float *dst, float *src, float s);
 

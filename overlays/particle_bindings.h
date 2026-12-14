@@ -15,7 +15,7 @@ typedef struct {
 typedef struct {
     struct PppMngFull *owner;
     void *reserved;
-    char *data[13];
+    void *data[13];
 } PartPointers;
 
 /* A zero offset leaves the previous binding intact. */

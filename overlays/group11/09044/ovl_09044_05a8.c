@@ -1,18 +1,7 @@
-#include "common.h"
+#include "v6_runtime.h"
 
-typedef struct OvlR6Obj {
-    u8 pad00[0x54];
-    int w54;
-    int w58;
-} OvlR6Obj;
-
-extern int D_003F3944;
-extern OvlR6Obj *D_0054D5E8[];
-extern u16 D_00551C98;
 extern char D_01B09B68[];
 
-extern void func_00294CD8(int, int);
-extern void func_002EA328(int) __attribute__((noreturn));
 extern int func_002EF240(char *, ...);
 
 void func_01B005A8(void)

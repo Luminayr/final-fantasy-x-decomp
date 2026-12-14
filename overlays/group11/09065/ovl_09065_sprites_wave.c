@@ -32,7 +32,7 @@ void func_01B0A2E8(P4Prm *prm, int alpha)
         pkt[13] = 0x42412;
         s = (P4Sprite *)(pkt + 14);
         for (j = 0; j < 16; j++) {
-            r = func_002B3DB0(prm->f40 * (1.0f / 4096));
+            r = func_002B3DB0(prm->scaledPosition[0] * (1.0f / 4096));
             s->st0[0] = r;
             s->st0[1] = y;
             s->st0[2] = 1.0f;

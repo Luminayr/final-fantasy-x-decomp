@@ -2,14 +2,22 @@
  * .text: 0x01B02388..0x01B025E0 (1 function, 600B).
  */
 #include "p4_overlay.h"
+#include "particle_bindings.h"
 
-extern P4Env D_01B006A0;
+extern PartPointers D_01B006A0;
+
+/* Slots filled by func_01B01118 for this effect. */
+enum {
+    SHARD_POSITION = 0,
+    SHARD_PACKED_COMPONENTS = 3,
+    SHARD_SCALE = 6
+};
 
 u16 *func_01B02388(P4Thread *th, u16 *pc)
 {
     P4List *list;
     P4Prm *prm;
-    P4Xform *xf;
+    Slot80 *owner;
     u16 o1;
     u16 o2;
     u16 o3;
@@ -26,7 +34,7 @@ u16 *func_01B02388(P4Thread *th, u16 *pc)
     p1 = (float *)((u8 *)prm + o1);
     p2 = (float *)((u8 *)prm + o2);
     p3 = (float *)((u8 *)prm + o3);
-    xf = D_01B006A0.xf;
+    owner = D_01B006A0.owner;
 
     switch (th->h21A & 0xF000) {
     case 0x0000:
@@ -37,22 +45,26 @@ u16 *func_01B02388(P4Thread *th, u16 *pc)
         pc += 4;
         break;
     case 0x1000:
-        op_unit_m_scale2(th->mtx, xf->scale);
+    {
+        float *pos;
+        op_unit_m_scale2(th->mtx, owner->pose.scale);
         pc += 1;
-        func_002B55F0(th->mtx, th->mtx, xf->rot, xf->pos);
-        th->pos[0] = D_01B006A0.pos[0];
-        th->pos[1] = D_01B006A0.pos[1];
-        th->pos[2] = D_01B006A0.pos[2];
-        func_002B5880((float *)((u8 *)prm + 0x90), th->mtx, th->pos);
-        func_002B5978((float *)((u8 *)prm + 0x40), (float *)((u8 *)prm + 0x90), 16.0f);
+        func_002B55F0(th->mtx, th->mtx, owner->pose.angles, &owner->pose.position);
+        pos = D_01B006A0.data[SHARD_POSITION];
+        th->pos[0] = pos[0];
+        th->pos[1] = pos[1];
+        th->pos[2] = pos[2];
+        func_002B5880(prm->position, th->mtx, th->pos);
+        func_002B5978(prm->scaledPosition, prm->position, 16.0f);
         break;
+    }
     case 0x2000:
     {
-        /* DEBT(FAKE): pin tex pointer to v0 to match ee-gcc v0/v1 choice */
-        register s32 *tex __asm__("$2");
+        /* DEBT(REG): keep the packed component pointer in v0 while v1 receives each word. */
+        register const s32 *tex __asm__("$2");
         op_unit_m(th->mtx);
-        func_002B55F0(th->mtx, th->mtx, xf->rot, xf->pos);
-        tex = D_01B006A0.tex;
+        func_002B55F0(th->mtx, th->mtx, owner->pose.angles, &owner->pose.position);
+        tex = D_01B006A0.data[SHARD_PACKED_COMPONENTS];
         if (o1 != 0) {
             *p1 = (float)((tex[0] >> 4) & 0xFFF);
         }
@@ -66,9 +78,12 @@ u16 *func_01B02388(P4Thread *th, u16 *pc)
         break;
     }
     case 0x3000:
+    {
+        const float *scale = D_01B006A0.data[SHARD_SCALE];
         pc += 2;
-        *p1 = xf->scale[0] * (*D_01B006A0.fscale) * 2097152.0f;
+        *p1 = owner->pose.scale[0] * (*scale) * 2097152.0f;
         break;
+    }
     }
     return pc;
 }
