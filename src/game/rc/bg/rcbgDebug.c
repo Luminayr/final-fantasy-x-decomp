@@ -731,7 +731,7 @@ void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, fl
 
 float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, float ox, float oy)
 {
-    Rec142F0 *scr = &ms_screen[0];
+    MsScreen *scr = &ms_screen[0];
     int flag = 0;
     W3Core *core;
     W3Pool *pool;
@@ -754,9 +754,9 @@ float rcbgSetProjectionMatrixSub(void *out, int a1, float fov, float *out_f, flo
     d = 512.0f / ((scr->f1C + scr->f1C) * t);
     dy = d * (7.0f / 6.0f);
     if (flag != 0) {
-        func_002DD610(out, scr->f1C, d, dy, ((float *)scr->pad20)[0] + ox, ((float *)scr->pad20)[1] + oy, ((float *)scr->pad0)[0], ((float *)scr->pad0)[1], scr->f08 * 10.0f, scr->f0C * 65536.0f * 2.0f);
+        func_002DD610(out, scr->f1C, d, dy, scr->f20 + ox, scr->f24 + oy, scr->f00, scr->f04, scr->f08 * 10.0f, scr->f0C * 65536.0f * 2.0f);
     } else {
-        func_002DD610(out, scr->f1C, d, dy, ((float *)scr->pad20)[0] + ox, ((float *)scr->pad20)[1] + oy, ((float *)scr->pad0)[0], ((float *)scr->pad0)[1], scr->f08, scr->f0C);
+        func_002DD610(out, scr->f1C, d, dy, scr->f20 + ox, scr->f24 + oy, scr->f00, scr->f04, scr->f08, scr->f0C);
     }
     {
         float res = 256.0f / t;

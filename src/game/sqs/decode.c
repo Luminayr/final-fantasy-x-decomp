@@ -197,26 +197,12 @@ void func_002545E0(S58FE54 *a)
     }
 }
 
-typedef struct {
-    float f00;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-} MsScreen;
-
-extern MsScreen _dec_ms_screen __asm__("ms_screen");
 float func_002E8AB0(float);
 void func_002DD610(float *, float, float, float, float, float, float, float, float, float);
 
 void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
 {
-    MsScreen *scr = &_dec_ms_screen;
+    MsScreen *scr = &ms_screen[0];
     float f20 = (float)a1;
     float pi = 3.1415f;
     float d180 = 180.0f;

@@ -17,7 +17,7 @@ int func_001AC0B8(int id, int which) {
     u = &D_00314840[id & 0xFF];
     rec = &u->rec[which];
     for (i = 0; i < 3; i++) {
-        if (rec->e5B0[i].on != 0) {
+        if (rec->e5B0[i].mode != 0) {
             r = -1;
             break;
         }
@@ -28,11 +28,11 @@ int func_001AC0B8(int id, int which) {
 int func_001AC128(u32 i) {
     int r = 0;
     int j;
-    Rec142F0 *p;
+    MsScreen *p;
     if (i < 3) {
         p = &ms_screen[i];
         for (j = 0; j < 2; j++) {
-            if (p->e16C[j].b != 0) {
+            if (p->shake[j].mode != 0) {
                 r = -1;
                 break;
             }

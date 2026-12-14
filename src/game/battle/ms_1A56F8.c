@@ -72,32 +72,8 @@ typedef struct {
     u8 padD88[0x18];
 } CamSlotInit;
 
-typedef struct {
-    u8 pad00[0x38];
-    float f38;
-    float f3C;
-    u8 pad40[0x8];
-    struct {
-        float x;
-        float y;
-        u8 pad08[0x8];
-    } v48[2];
-    u8 pad68[0x20];
-    struct {
-        float x;
-        float y;
-        u8 pad08[0x8];
-    } v88[2];
-    u8 padA8[0x18];
-    s8 bC0;
-    s8 bC1;
-    u8 padC2[0xE];
-    s32 wD0;
-    u8 padD4[0xEC];
-} ScrSlotInit;
 
 extern CamSlotInit _cam_init_arr[3] __asm__("D_00314840");
-extern ScrSlotInit _scr_init_arr[3] __asm__("ms_screen");
 extern float D_0065FDC0;
 extern s32 D_003142E0;
 extern s32 D_0031712C;
@@ -115,7 +91,7 @@ void MsCameraInit(void)
         func_2037E98();
     }
     ms_camera_now = (void *)&_cam_init_arr[0];
-    ms_screen_now = (void *)&_scr_init_arr[0];
+    ms_screen_now = &ms_screen[0];
     D_003142E0 = 0;
     D_0065FDC0 = 1024.0f;
     D_0031712C = 0;
@@ -142,14 +118,14 @@ void MsCameraInit(void)
         }
     }
     for (i = 0; i < 3; i++) {
-        ScrSlotInit *scr = &_scr_init_arr[i];
-        MsStructClear(scr, sizeof(ScrSlotInit));
-        scr->bC1 = i;
-        scr->wD0 = -1;
+        MsScreen *scr = &ms_screen[i];
+        MsStructClear(scr, sizeof(*scr));
+        scr->fC1 = i;
+        scr->fD0 = -1;
         scr->f38 = (float)D_00314250;
         scr->f3C = (float)D_00314254;
         for (k = 0; k < 2; k++) {
-            u8 *p = (u8 *)&_scr_init_arr[i] + k * 0x10;
+            u8 *p = (u8 *)&ms_screen[i] + k * 0x10;
             *(float *)(p + 0x48) = (float)D_00314250;
             *(float *)(p + 0x4C) = (float)D_00314254;
             *(float *)(p + 0x88) = (float)D_00314250;
@@ -157,7 +133,7 @@ void MsCameraInit(void)
         }
         MsSetScreen(i, 512.0f, 0.8f, 14.0f / 15.0f, 2048.0f, 2048.0f, 1.0f, 16770000.0f, 1.0f, 65536.0f);
     }
-    _scr_init_arr[0].bC0 = 1;
+    ms_screen[0].fC0 = 1;
     MsAtelCameraInit();
 }
 
@@ -359,7 +335,7 @@ void MsCameraProcess(void)
             MMI_LQ_T0(rec->v50);
             MMI_COPY_SQ_T0(area->pad_80);
             for (m = 0; m < 3; m++) {
-                if (*(u8 *)&rec->e5B0[m] != 0) {
+                if (rec->e5B0[m].mode != 0) {
                     float *p;
                     _cp_func_001AB838(&rec->e5B0[m], p = &rec->v90[m], p[4]);
                     p[4] += p[8];
@@ -1918,7 +1894,7 @@ float MsCameraGetScrDpt(void) {
 
 ScriptSpline *func_001AA048(int side)
 {
-    int screen = ms_screen_now->bC1;
+    int screen = ms_screen_now->fC1;
     u8 *data = (u8 *)&D_00314840[screen];
     int area;
 
@@ -2041,25 +2017,21 @@ void func_001AA3A8(void) {
     ms_effect_camera_flag = 0;
 }
 
-extern void _sp_func_001AB838(void *s, void *out, float t) __asm__("func_001AB838");
+void func_001AB838(MsShakeParam *s, float *out, float t);
 extern void _sp_func_001ACCB0(void *a, void *scr) __asm__("func_001ACCB0");
 extern void _sp_func_001ACB48(void *a, void *b, void *c, void *d, float f) __asm__("func_001ACB48");
-extern Rec142F0 *_sp_ms_screen_now __asm__("ms_screen_now");
 extern Unk314840 *_sp_ms_camera_now __asm__("ms_camera_now");
-typedef struct ScrFocus { u8 pad0[0xD0]; s32 fD0, fD4, fD8; } ScrFocus; /* DEBT(TYPE): focus ids of Rec142F0 (fD0, padD4) */
-#define SCRF ((ScrFocus *)_sp_ms_screen_now)
 int MsCameraMoveCalc(int is_ang, float *cur, R2Fade *fade, float start);
 
 int MsScreenProcess(int idx)
 {
-    Rec142F0 *p;
+    MsScreen *p;
     int c;
     int i;
     int j;
     float *cur;
     float *oth;
     float *v60;
-    float (*tgt)[4];
 
     if (idx >= 3) {
         return 1;
@@ -2070,18 +2042,16 @@ int MsScreenProcess(int idx)
     }
     c = p->fC1;
     func_001A65E0(c);
-    _sp_ms_screen_now = p;
+    ms_screen_now = p;
     _sp_ms_camera_now = &D_00314840[c];
     for (i = 0; i < 2; i++) {
-        cur = p->f40[i];
-        oth = p->f40[1 - i];
-        v60 = (float *)(p->pad60 + i * 16);
-        MMI_COPY_LQ_T0(cur, p->f80[i]);
+        cur = p->current[i];
+        oth = p->current[1 - i];
+        v60 = p->offset[i];
+        MMI_COPY_LQ_T0(cur, p->base[i]);
         MMI_COPY_SQ_T0(cur);
         v60[0] = (oth[2] - (float)D_00314250) * 0.5f;
         v60[1] = (oth[3] - (float)D_00314254) * 0.5f;
-        /* DEBT(ORDER): the target table address is formed here (hoisted out of the loop by the compiler) */
-        tgt = (float (*)[4])p->padA0;
         if (p->fC2[i] != 0) {
             switch (p->fC2[i]) {
             case 1:
@@ -2097,7 +2067,7 @@ int MsScreenProcess(int idx)
             }
         }
         for (j = 0; j < 4; j++) {
-            MsCameraMoveCalc(0, &p->f40[i][j], (R2Fade *)&p->sl[i][j], tgt[i][j]);
+            MsCameraMoveCalc(0, &p->current[i][j], &p->fade[i][j], p->target[i][j]);
         }
         if (p->fC2[i] == 3) {
             cur[0] += ((float)D_00314250 - cur[2]) * 0.5f;
@@ -2105,15 +2075,15 @@ int MsScreenProcess(int idx)
         }
     }
     for (j = 0; j < 2; j++) {
-        if (*(u8 *)&p->e16C[j] != 0) {
-            float *q; /* DEBT(CAST): w30[j], with the shake value at +0x12C and its step at +0x134 */
-            _sp_func_001AB838(&p->e16C[j], q = (float *)&p->w30[j], q[75]);
-            q[75] += q[77];
+        if (p->shake[j].mode != 0) {
+            float *phase = &p->shakePhase[j];
+            func_001AB838(&p->shake[j], &p->shakeOffset[j], *phase);
+            *phase += p->shakeStep[j];
         }
     }
     for (i = 0; i < 2; i++) {
-        cur = p->f40[i];
-        v60 = (float *)(p->pad60 + i * 16);
+        cur = p->current[i];
+        v60 = p->offset[i];
         for (j = 0; j < 4; j++) {
             cur[j] = (float)(int)cur[j];
         }
@@ -2128,20 +2098,19 @@ int MsScreenProcess(int idx)
         _sp_func_001ACB48(D_003142A0, &_sp_ms_camera_now->rec[1].v10, &_sp_ms_camera_now->rec[0].v10, _sp_ms_camera_now, ((Unk317120 *)_sp_ms_camera_now)->fC98);
     }
     if (_sp_ms_camera_now->wCB0 != 0) {
-        if (SCRF->fD0 != _sp_ms_camera_now->wCB4 || SCRF->fD4 != _sp_ms_camera_now->wCB8[0] || SCRF->fD8 != _sp_ms_camera_now->wCB8[1]) {
-            SCRF->fD0 = _sp_ms_camera_now->wCB4;
-            SCRF->fD4 = _sp_ms_camera_now->wCB8[0];
-            SCRF->fD8 = _sp_ms_camera_now->wCB8[1];
-            Sg_SetFocus(0, SCRF->fD4);
-            Sg_SetFocus(1, SCRF->fD8);
-            Sg_EnFocus(SCRF->fD0);
+        if (ms_screen_now->fD0 != _sp_ms_camera_now->wCB4 || ms_screen_now->fD4 != _sp_ms_camera_now->wCB8[0] || ms_screen_now->fD8 != _sp_ms_camera_now->wCB8[1]) {
+            ms_screen_now->fD0 = _sp_ms_camera_now->wCB4;
+            ms_screen_now->fD4 = _sp_ms_camera_now->wCB8[0];
+            ms_screen_now->fD8 = _sp_ms_camera_now->wCB8[1];
+            Sg_SetFocus(0, ms_screen_now->fD4);
+            Sg_SetFocus(1, ms_screen_now->fD8);
+            Sg_EnFocus(ms_screen_now->fD0);
         }
     }
     return 0;
 none:
     return -1;
 }
-
 
 void MsSetScreenInfo(u32 idx, int a, int b) {
     if (idx < 3) {
@@ -2164,91 +2133,91 @@ void func_001AA878(u32 i, int v) {
 
 void MsSetScreenData(u32 idx, int a1, int a2, int a3, int a4, int a5, int unused) {
     if (idx < 3) {
-        Rec142F0 *p = &ms_screen[idx];
+        MsScreen *p = &ms_screen[idx];
 
-        p->f80[0][0] = a1;
-        p->f80[0][1] = a2;
-        p->f80[0][2] = a3;
-        p->f80[0][3] = a4;
-        MMI_COPY_LQ_T0(p->f40[0], p->f80[0]);
-        MMI_COPY_SQ_T0(p->f40[0]);
-        ((R2Cam30 *)p)->wC4 = a5;
+        p->base[0][0] = a1;
+        p->base[0][1] = a2;
+        p->base[0][2] = a3;
+        p->base[0][3] = a4;
+        MMI_COPY_LQ_T0(p->current[0], p->base[0]);
+        MMI_COPY_SQ_T0(p->current[0]);
+        p->wC4 = a5;
     }
 }
 
 void MsSetDrawData(u32 idx, int a1, int a2, int a3, int a4) {
     if (idx < 3) {
-        Rec142F0 *p = &ms_screen[idx];
+        MsScreen *p = &ms_screen[idx];
 
-        p->f80[1][0] = a1;
-        p->f80[1][1] = a2;
-        p->f80[1][2] = a3;
-        p->f80[1][3] = a4;
-        MMI_COPY_LQ_T0(p->f40[1], p->f80[1]);
-        MMI_COPY_SQ_T0(p->f40[1]);
+        p->base[1][0] = a1;
+        p->base[1][1] = a2;
+        p->base[1][2] = a3;
+        p->base[1][3] = a4;
+        MMI_COPY_LQ_T0(p->current[1], p->base[1]);
+        MMI_COPY_SQ_T0(p->current[1]);
     }
 }
 
 int MsGetScreenData(int *a, int *b, int *c, int *d) {
     if (a != 0) {
-        *a = ms_screen_now->f40;
+        *a = ms_screen_now->current[0][0];
     }
     if (b != 0) {
-        *b = ms_screen_now->f44;
+        *b = ms_screen_now->current[0][1];
     }
     if (c != 0) {
-        *c = ms_screen_now->f48;
+        *c = ms_screen_now->current[0][2];
     }
     if (d != 0) {
-        *d = ms_screen_now->f4C;
+        *d = ms_screen_now->current[0][3];
     }
     return ms_screen_now->wC4;
 }
 
 void func_001AA9D0(int *a, int *b, int *c, int *d) {
     if (a) {
-        *a = ms_screen_now->f50;
+        *a = ms_screen_now->current[1][0];
     }
     if (b) {
-        *b = ms_screen_now->f54;
+        *b = ms_screen_now->current[1][1];
     }
     if (c) {
-        *c = ms_screen_now->f58;
+        *c = ms_screen_now->current[1][2];
     }
     if (d) {
-        *d = ms_screen_now->f5C;
+        *d = ms_screen_now->current[1][3];
     }
 }
 
 void func_001AAA38(u32 idx, int b) {
     if (idx < 3) {
-        Rec142F0 *p = &ms_screen[idx];
-        struct Rec142F0Slot *s;
+        MsScreen *p = &ms_screen[idx];
+        R2Fade *s;
         int i;
 
         b &= 1;
-        s = p->sl[b];
+        s = p->fade[b];
         for (i = 0; i < 4; i++) {
-            s[i].h0 = 0;
-            s[i].hC = 0;
-            s[i].hE = 0;
-            p->f80[b][i] = p->f40[b][i];
+            s[i].mode = 0;
+            s[i].total = 0;
+            s[i].time = 0;
+            p->base[b][i] = p->current[b][i];
         }
     }
 }
 
 int func_001AAAB0(u32 idx, int b) {
-    Rec142F0 *p;
-    struct Rec142F0Slot *s;
+    MsScreen *p;
+    R2Fade *s;
     int r = 0;
     int i;
 
     if (idx < 3) {
         b &= 1;
         p = &ms_screen[idx];
-        s = p->sl[b];
+        s = p->fade[b];
         for (i = 0; i < 4; i++) {
-            if (s[i].hC != 0) {
+            if (s[i].total != 0) {
                 r++;
             }
         }
@@ -2258,30 +2227,30 @@ int func_001AAAB0(u32 idx, int b) {
 
 void func_001AAB10(u32 idx, int b, int c, int d) {
     if (idx < 3) {
-        Rec142F0 *p = &ms_screen[idx];
-        struct Rec142F0Slot *s;
+        MsScreen *p = &ms_screen[idx];
+        R2Fade *s;
         int i;
 
         b &= 1;
-        s = p->sl[b];
+        s = p->fade[b];
         for (i = 0; i < 4; i++) {
-            s[i].h0 = d;
-            s[i].hC = c;
-            s[i].hE = 0;
+            s[i].mode = d;
+            s[i].total = c;
+            s[i].time = 0;
         }
-        MMI_COPY_LQ_T0(((float (*)[4])p->padA0)[b], p->f40[b]);
-        MMI_COPY_SQ_T0(((float (*)[4])p->padA0)[b]);
+        MMI_COPY_LQ_T0(p->target[b], p->current[b]);
+        MMI_COPY_SQ_T0(p->target[b]);
     }
 }
 
 void func_001AAB88(u32 idx, int b, int t0, int t1, int t2) {
     if (idx < 3) {
-        Rec142F0 *p = &ms_screen[idx];
+        MsScreen *p = &ms_screen[idx];
         R2Fade *s;
         int i;
 
         b &= 1;
-        s = (R2Fade *)p->sl[b];
+        s = p->fade[b];
         for (i = 0; i < 4; i++) {
             s[i].mode = 2;
             s[i].total = t0 + t1 + t2;
@@ -2291,14 +2260,14 @@ void func_001AAB88(u32 idx, int b, int t0, int t1, int t2) {
             s[i].t1 = t1;
             s[i].t2 = t2;
         }
-        MMI_COPY_LQ_T0(((float (*)[4])p->padA0)[b], p->f40[b]);
-        MMI_COPY_SQ_T0(((float (*)[4])p->padA0)[b]);
+        MMI_COPY_LQ_T0(p->target[b], p->current[b]);
+        MMI_COPY_SQ_T0(p->target[b]);
     }
 }
 
 void func_001AAC18(float a, float b) {
-    ms_screen_now->f30 = a;
-    ms_screen_now->f34 = b;
+    ms_screen_now->shakeOffset[0] = a;
+    ms_screen_now->shakeOffset[1] = b;
 }
 
 void func_001AAC30(int a, float x, float y) {
@@ -2315,27 +2284,12 @@ void func_001AACA0(void *a0) {
     func_002DD0C0(a0, D_00314260);
 }
 
-typedef struct {
-    float f00;
-    float f04;
-    float f08;
-    float f0C;
-    float f10;
-    float f14;
-    float f18;
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    u8 pad2C[0x194];
-} ScrProjParam;
-
 void MsSetScreen(s32 arg0, float fparg0, float fparg1, float fparg2, float fparg3, float fparg4, float fparg5, float fparg6, float fparg7, float arg_sp0) {
-    ScrProjParam *scr;
+    MsScreen *scr;
     float temp_f1;
 
     if (arg0 < 3) {
-        scr = &((ScrProjParam *)ms_screen)[arg0];
+        scr = &ms_screen[arg0];
         scr->f00 = fparg5;
         scr->f04 = fparg6;
         scr->f08 = fparg7;
@@ -2563,85 +2517,45 @@ int MsCamSetBtl(u32 h, int mode, void *rec_p, void *area_p, void *other_rec_p, v
     return cnt;
 }
 
-typedef struct {
-    u8 pad0[0xA0];
-    s32 wA0[4];
-    float fB0[4];
-    u8 padC0[0x5B0 - 0xC0];
-    struct CamRecShakeEnt {
-        s8 b0;
-        s8 b1;
-        s16 h2;
-        s16 h4;
-        s16 h6;
-        s32 w8;
-        u8 padC[0x24 - 0xC];
-    } e5B0[3];
-    u8 pad61C[0x620 - 0x61C];
-} CamRecShake;
-
 void func_001AB568(int id, int which, int mask, int a, float f, int b, int c, int d) {
     int cur = func_001A6738(id);
     if (cur == id) {
         Unk314840 *u = &D_00314840[cur & 0xFF];
-        CamRecShake *r;
+        Unk317120Rec *r;
         int i;
         which &= 1;
-        r = (CamRecShake *)&u->rec[which];
+        r = &u->rec[which];
         for (i = 0; i < 3; i++) {
             if ((mask >> i) & 1) {
-                struct CamRecShakeEnt *e = &r->e5B0[i];
-                e->b0 = a;
-                e->b1 = d;
-                e->w8 = 0;
-                e->h2 = c;
-                e->h4 = b;
-                e->h6 = b;
-                r->wA0[i] = 0;
-                r->fB0[i] = f;
+                MsShakeParam *e = &r->e5B0[i];
+                e->mode = a;
+                e->rnd = d;
+                e->prev = 0.0f;
+                e->amp = c;
+                e->timer = b;
+                e->total = b;
+                r->shakePhase[i] = 0.0f;
+                r->shakeStep[i] = f;
             }
         }
     }
 }
 
-typedef struct {
-    u8 pad0[0x15C];
-    s32 w15C[2];
-    float f164[2];
-    struct Rec142F0ShakeEnt {
-        s8 b0;
-        s8 b1;
-        s16 h2;
-        s16 h4;
-        s16 h6;
-        s32 w8;
-        float fC;
-        s32 w10;
-        float f14;
-        float f18;
-        float f1C;
-        s8 b20;
-        s8 b21;
-        s16 h22;
-    } e16C[2];
-    u8 pad1B4[0x1C0 - 0x1B4];
-} Rec142F0Shake;
-
 void func_001AB668(u32 idx, int mask, int a, float f, int b, int c, int d) {
     if (idx < 3) {
-        Rec142F0Shake *r = &((Rec142F0Shake *)ms_screen)[idx];
+        MsScreen *r = &ms_screen[idx];
         int i;
         for (i = 0; i < 2; i++) {
             if ((mask >> i) & 1) {
-                struct Rec142F0ShakeEnt *e = &r->e16C[i];
-                e->b0 = a;
-                e->b1 = d;
-                e->w8 = 0;
-                e->h2 = c;
-                e->h4 = b;
-                e->h6 = b;
-                r->w15C[i] = 0;
-                r->f164[i] = f;
+                MsShakeParam *e = &r->shake[i];
+                e->mode = a;
+                e->rnd = d;
+                e->prev = 0.0f;
+                e->amp = c;
+                e->timer = b;
+                e->total = b;
+                r->shakePhase[i] = 0.0f;
+                r->shakeStep[i] = f;
             }
         }
     }
@@ -2649,16 +2563,16 @@ void func_001AB668(u32 idx, int mask, int a, float f, int b, int c, int d) {
 
 void func_001AB6D8(u32 idx, int mask, int a, int b, int c, float f1, int d, float f2, int e_arg) {
     if (idx < 3 && c != 0) {
-        Rec142F0Shake *r = &((Rec142F0Shake *)ms_screen)[idx];
+        MsScreen *r = &ms_screen[idx];
         int i;
         for (i = 0; i < 2; i++) {
             if ((mask >> i) & 1) {
-                struct Rec142F0ShakeEnt *e = &r->e16C[i];
-                e->b20 = b;
-                e->b0 = a;
-                e->h4 = c;
-                e->h6 = c;
-                e->w10 = 0;
+                MsShakeParam *e = &r->shake[i];
+                e->steps = b;
+                e->mode = a;
+                e->timer = c;
+                e->total = c;
+                e->pos = 0.0f;
                 e->fC = f1;
                 e->h22 = d;
                 e->f1C = f2;
@@ -2671,34 +2585,18 @@ void func_001AB6D8(u32 idx, int mask, int a, int b, int c, float f1, int d, floa
                     f1 = f1 * scale * 0.00390625f;
                     f2 = f2 * scale * 0.00390625f;
                 }
-                e->f14 = f1;
-                e->f18 = f2;
-                e->b21 = e_arg;
+                e->vel = f1;
+                e->acc = f2;
+                e->decay = e_arg;
             }
         }
     }
 }
 
-typedef struct {
-    u8 mode;
-    u8 rnd;
-    u16 amp;
-    s16 timer;
-    s16 total;
-    float prev;
-    float fC;
-    float pos;
-    float vel;
-    float acc;
-    float f1C;
-    u8 steps;
-    u8 decay;
-    s16 h22;
-} ShakeParam;
 
 double func_002E7B28(double);
 
-void func_001AB838(ShakeParam *s, float *out, float t) {
+void func_001AB838(MsShakeParam *s, float *out, float t) {
     int r;
     float v;
 
@@ -2845,7 +2743,7 @@ void func_001ABFD8(int h, int which) {
         which &= 1;
         r = &u->rec[which];
         for (i = 0; i < 3; i++) {
-            r->e5B0[i].on = 0;
+            r->e5B0[i].mode = 0;
             r->v90[i] = 0.0f;
         }
     }
@@ -2853,13 +2751,13 @@ void func_001ABFD8(int h, int which) {
 
 void MsScreenResetShake(u32 i) {
     int j;
-    Rec142F0 *r;
+    MsScreen *r;
 
     if (i < 3) {
         r = &ms_screen[i];
         for (j = 0; j < 2; j++) {
-            r->e16C[j].b = 0;
-            r->w30[j] = 0;
+            r->shake[j].mode = 0;
+            r->shakeOffset[j] = 0.0f;
         }
     }
 }
