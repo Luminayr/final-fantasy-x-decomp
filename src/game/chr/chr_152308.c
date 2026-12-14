@@ -41,7 +41,7 @@ int func_00152388(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r4 == 0) {
         return 0;
     }
-    Ch_SetMotionSpeed_I(r4, r1);
+    Ch_SetMotionSpeed(r4, r1);
     return 0;
 }
 

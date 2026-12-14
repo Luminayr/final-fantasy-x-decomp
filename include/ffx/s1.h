@@ -38,33 +38,6 @@ void func_00146FB8(int a);
 void func_00147988(int a);
 void func_00135E28(int a);
 
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define func_00105750_I(a0, a1) ((s32 (*)(Chr *, int))func_00105750)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define func_00109B88_I(a0, a1) ((void (*)(Chr *, int))func_00109B88)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define func_0010DC38_I(a0, a1) ((void (*)(Chr *, int))func_0010DC38)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define Ch_SetMotionType_I(a0, a1) ((void (*)(Chr *, int))Ch_SetMotionType)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define Ch_SetFieldMode_I(a0, a1) ((void (*)(Chr *, int))Ch_SetFieldMode)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define Ch_SetGravMode_I(a0, a1) ((void (*)(Chr *, int))Ch_SetGravMode)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define Ch_SetMotionSpeed_I(a0, a1) ((void (*)(Chr *, int))Ch_SetMotionSpeed)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define Ch_SetHideCalc_I(a0, a1) ((void (*)(Chr *, int))Ch_SetHideCalc)(a0, a1)
-
-/* DEBT(TYPE): header declares a narrow parameter but the original caller passes a plain int */
-#define func_001127E0_I(a0, a1) ((void (*)(Chr *, int))func_001127E0)(a0, a1)
-
 void func_001148F0(float, float, float);
 
 extern char D_0056B0D0[];

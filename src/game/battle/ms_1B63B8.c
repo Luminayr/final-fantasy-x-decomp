@@ -354,7 +354,7 @@ int MsSetChrGravity(int id, int v) {
     old = c->f34;
     c->f34 = v;
     if (c->chr) {
-        Ch_SetGravMode(c->chr, v);
+        Ch_SetGravMode(c->chr, c->f34);
     }
     return old;
 }

@@ -406,7 +406,7 @@ void Ch_MotionCalcHokan(Chr *chr, int n)
     }
 }
 
-void func_001127E0(Chr *chr, s16 v)
+void func_001127E0(Chr *chr, int v)
 {
     chr->h732 = v;
 }

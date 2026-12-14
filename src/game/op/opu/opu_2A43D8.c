@@ -615,7 +615,7 @@ u16 *func_002A5658(ScriptThread *th, u16 *pc)
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
-        ((void (*)(Chr *, int))Ch_SetMotionSpeed)(c, pc[1]); /* DEBT(TYPE): callers pass the u16 unsigned */
+        Ch_SetMotionSpeed(c, pc[1]);
         pc += 2;
         break;
     case 0x1000:

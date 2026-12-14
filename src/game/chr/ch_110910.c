@@ -110,7 +110,7 @@ float func_00110AF0(Chr *chr)
     return chr->param->f30;
 }
 
-void Ch_SetHideCalc(Chr *chr, s8 v)
+void Ch_SetHideCalc(Chr *chr, int v)
 {
     chr->b18D = v;
 }

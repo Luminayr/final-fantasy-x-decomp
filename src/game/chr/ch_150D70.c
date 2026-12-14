@@ -16,8 +16,8 @@ int func_00150D70(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    Ch_SetFieldMode_I(r1, r2);
-    Ch_SetMotionType_I(r1, r2);
+    Ch_SetFieldMode(r1, r2);
+    Ch_SetMotionType(r1, r2);
     return 0;
 }
 
@@ -77,7 +77,7 @@ int func_00150FA0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    Ch_SetGravMode_I(r1, r2);
+    Ch_SetGravMode(r1, r2);
     return 0;
 }
 
@@ -91,7 +91,7 @@ int func_00151000(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    Ch_SetMotionSpeed_I(r1, r2);
+    Ch_SetMotionSpeed(r1, r2);
     return 0;
 }
 
@@ -163,7 +163,7 @@ int func_001511A0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    Ch_SetMotionSpeed_I(r1, r2);
+    Ch_SetMotionSpeed(r1, r2);
     return 0;
 }
 
@@ -177,7 +177,7 @@ int func_00151200(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (r1 == 0) {
         return 0;
     }
-    func_00105750_I(r1, r2);
+    func_00105750(r1, r2);
     return 0;
 }
 

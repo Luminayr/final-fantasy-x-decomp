@@ -193,12 +193,12 @@ void func_00110548(Chr *chr, float v, s32 frames)
     func_00110390(&chr->tweens[CHR_TWEEN_EFFECT], v, frames);
 }
 
-void Ch_SetMotionType(Chr *chr, s8 v)
+void Ch_SetMotionType(Chr *chr, int v)
 {
     chr->b192 = v;
 }
 
-void Ch_SetFieldMode(Chr *chr, s8 v)
+void Ch_SetFieldMode(Chr *chr, int v)
 {
     chr->b191 = v;
 }

@@ -99,7 +99,7 @@ void func_001107D8(Chr *chr, float *x, float *y, float *z)
     }
 }
 
-void Ch_SetGravMode(Chr *chr, s8 v)
+void Ch_SetGravMode(Chr *chr, int v)
 {
     chr->b18E = v;
 }

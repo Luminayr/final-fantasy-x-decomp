@@ -238,7 +238,7 @@ Chr *MsBtlChrRegist(int a, s32 model)
     if (c->fA8E != 0) {
         weight = -1.0f;
     }
-    ((void (*)(Chr *, int))Ch_SetMotionSpeed)(chr, c->fC0); /* DEBT(CAST): header takes s16, original passes u16 zero-extended */
+    Ch_SetMotionSpeed(chr, c->fC0);
     Ch_SetThickness(chr, c->f1A4);
     Ch_SetWeight(chr, weight);
     Ch_SetDirF(chr, c->f1D4[c->f1D1]);
