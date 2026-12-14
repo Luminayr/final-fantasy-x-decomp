@@ -9,12 +9,8 @@ extern char D_0056FBA8[]; /* source file name string passed to user_malloc */
 
 extern s8 D_0031941C;
 typedef struct Blk662D28 { /* DEBT(NAME): 0x870-byte block allocated by c_1D9F08 (matrix at 0x7C0) */
-    u8 pad0[0x7C0];
-    float mat7C0[12];
-    float f7F0;
-    float f7F4;
-    float f7F8;
-    float f7FC;
+    float chrMatrix[31][16];
+    float mat7C0[16];
     float f800;
     float f804;
     float f808;
@@ -92,10 +88,6 @@ void op_et_battle_init(int h);
 int MsExchangeChr(int a, int b, int c, int d);
 extern s8 D_00319427;
 int MsEffectLimitStart(int a, int b);
-
-typedef struct BtlRec434 { u8 pad0[2]; u8 b2; u8 b3; u8 pad4[0x11]; u8 b15; u8 pad16[0x2D8 - 0x16]; } BtlRec434; /* DEBT(NAME): two 0x2D8-byte records at BtlChr+0x434 (the second overlaps the named f7C0.. members) */
-
-typedef struct BtlChrRecs { u8 pad0[0x434]; BtlRec434 rec[2]; } BtlChrRecs; /* DEBT(CAST): view of BtlChr with the two BtlRec434 records */
 
 extern s8 D_00317346;
 

@@ -1745,7 +1745,7 @@ void func_001A9A90(Unk317120Rec *o) {
     func_001AC258(tmp, o->v50, o->v20, o->fC);
     func_001AC3D0(o->v40, o->v40, tmp);
     if (o->f8 < func_001AC2D0(o->v40)) {
-        func_001AC230((u8 *)o->v40, (u8 *)o->v40); /* DEBT(CAST): prototype takes u8 * */
+        func_001AC230(o->v40, o->v40);
         func_001ACB10(o->v40, o->f8);
     }
     func_001AC3D0(o->v50, o->v20, o->v40);

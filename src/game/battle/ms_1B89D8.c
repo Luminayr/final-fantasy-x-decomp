@@ -794,10 +794,10 @@ void MsClearStatus(s32 arg0, s32 arg1) {
     temp_2->f2C6 = (temp_2->f2C6 & 0xFFFE) | (arg1 & 1);
 }
 
-void func_001B98A8(Obj436 *p) {
+void func_001B98A8(BtlChr *p) {
     int i;
     for (i = 0; i < 2; i++) {
-        p->slot[i].v = 0xFF;
+        p->damage[i].id = 0xFF;
     }
 }
 

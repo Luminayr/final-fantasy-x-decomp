@@ -431,7 +431,7 @@ void func_001B4D48(Chr *chr, BtlChr *c)
     Ch_SetHideCalc(chr, c->f37);
     Ch_SetMotionType(chr, c->f20);
     Ch_SetFieldMode(chr, c->f20);
-    Ch_EnMapID(chr, (s8)c->f32);
+    Ch_EnMapID(chr, c->f32);
     Ch_SetGravMode(chr, c->f34);
     Ch_SetCalcNorm(chr, c->f33);
     ((void (*)(Chr *, int))func_0010C098)(chr, c->f23); /* DEBT(TYPE): funcs.h declares func_0010C098 (void) */

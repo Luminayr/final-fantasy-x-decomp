@@ -766,7 +766,7 @@ void MsBattleSpecial(void)
         MsGetChr(0x14);
         ch = MsGetChrHandle(0x14);
         if (ch != 0) {
-            func_001DAB28(ch, 0xE, (BtlChr *)D_00662D28);
+            func_001DAB28(ch, 0xE, D_00662D28);
         }
         func_0019D1E8(0.0f, 6.0f);
         break;
@@ -774,7 +774,7 @@ void MsBattleSpecial(void)
         MsGetChr(0x14);
         ch = MsGetChrHandle(0x14);
         if (ch != 0) {
-            func_001DAB28(ch, 5, (BtlChr *)D_00662D28);
+            func_001DAB28(ch, 5, D_00662D28);
         }
         func_0019D1E8(0.0f, 6.0f);
         break;
@@ -782,13 +782,13 @@ void MsBattleSpecial(void)
 }
 #undef SP
 
-void func_001DAB28(Chr *a, int b, BtlChr *c)
+void func_001DAB28(Chr *a, int b, Blk662D28 *work)
 {
-    func_001089E0(a, b, 0, c->f7C0);
-    func_001AC230(c->f7C0, c->f7C0);
-    func_001AC230(c->f7D0, c->f7D0);
-    func_001AC230(c->f7E0, c->f7E0);
-    func_0019D1B8(c->f7C0);
+    func_001089E0(a, b, 0, work->mat7C0);
+    func_001AC230(work->mat7C0, work->mat7C0);
+    func_001AC230(work->mat7C0 + 4, work->mat7C0 + 4);
+    func_001AC230(work->mat7C0 + 8, work->mat7C0 + 8);
+    func_0019D1B8(work->mat7C0);
 }
 
 void func_001DAB90(float *rot, float unused)
@@ -801,22 +801,22 @@ void func_001DAB90(float *rot, float unused)
     if (D_00662D28 != 0) {
         for (i = 0; i < 31; i++) {
             BtlChr *c = MsGetChr(i);
-            Chr *ch = *(Chr **)c;
+            Chr *ch = c->chr;
             float *m;
 
-            if (ch == 0 || ((s8 *)c)[0x32] != 0 || ((s8 *)c)[0x12] != 0) {
+            if (ch == 0 || c->f32 != 0 || c->f12 != 0) {
                 continue;
             }
             Ch_GetPos(ch, &pos[0], &pos[1], &pos[2]);
-            m = (float *)((u8 *)D_00662D28 + (i << 6));
+            m = D_00662D28->chrMatrix[i];
             func_002DD128(tmp);
             func_001AC698(tmp, tmp, rot[2]);
             func_001AC528(tmp, tmp, rot[0]);
             func_001AC200(pos, tmp, pos);
             func_002DD128(m);
-            m[0] = (float)(*(float *)((u8 *)c + 0x60) * 0.01);
-            m[5] = (float)(*(float *)((u8 *)c + 0x64) * 0.01);
-            m[10] = (float)(*(float *)((u8 *)c + 0x68) * 0.01);
+            m[0] = (float)(c->f60 * 0.01);
+            m[5] = (float)(c->f64 * 0.01);
+            m[10] = (float)(c->f68 * 0.01);
             func_001B6E48(i, &ang);
             ang += 1.5707964f;
             func_001AC5E0(m, m, ang);
@@ -849,9 +849,9 @@ void MsTransSpPos(int a, int b) {
         break;
     case 2:
     case 3:
-        D_00662D28->f7F0 = 0.0f;
-        D_00662D28->f7F4 = 0.0f;
-        D_00662D28->f7F8 = 0.0f;
+        D_00662D28->mat7C0[12] = 0.0f;
+        D_00662D28->mat7C0[13] = 0.0f;
+        D_00662D28->mat7C0[14] = 0.0f;
         func_001AC200(pos, D_00662D28->mat7C0, pos);
         break;
     }
