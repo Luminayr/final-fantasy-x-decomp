@@ -173,20 +173,20 @@ void func_00138AA8(void)
     D_0058E93C++;
     limit = func_002D9868() ? 50 : 60;
     if (D_0058E93C >= limit) {
-        v = r->vBC;
+        v = r->playSeconds;
         if (v < 0) {
-            r->vBC = 0;
+            r->playSeconds = 0;
         } else if (v < 0x36EE7F) {
             v++;
-            r->vBC = v;
+            r->playSeconds = v;
         } else {
-            r->vBC = 0x36EE7F;
+            r->playSeconds = 0x36EE7F;
         }
         D_0058E93C = 0;
     }
 }
 
-void func_00138B40(void (*a)(void), void (*b)(void)) {
+void func_00138B40(AtelEventHook a, AtelEventHook b) {
     D_0058E934 = a;
     D_0058E938 = b;
 }
@@ -259,12 +259,12 @@ int func_00138C98(int bit) {
     if (i >= 2) {
         return 0;
     }
-    r->w18[i] |= 1 << bit;
+    r->scriptFlags[i] |= 1U << bit;
     return 1;
 }
 
 int func_00138D10(int n) {
-    int *w = func_00124828()->w18;
+    int *w = func_00124828()->scriptFlags;
 
     return (w[n / 32] >> n) & 1;
 }
@@ -606,10 +606,10 @@ void func_001395A8(int id, int b) {
         bit = v % 32;
         i = v / 32;
         if (i < 20) {
-            if (((s32)r->w4C[i] >> bit) & 1) {
+            if (((s32)r->loveEventBits[i] >> bit) & 1) {
                 return;
             }
-            r->w4C[i] |= 1 << bit;
+            r->loveEventBits[i] |= 1U << bit;
             r->loveParams[id] += add;
             D_0058E3D8->b1E7 = id;
         }
@@ -746,7 +746,7 @@ void AtelEventRemoveSep(int a) {
 }
 
 int func_00139B30(int n) {
-    if (func_00124828()->x28 != 0) {
+    if (func_00124828()->effectMode != 0) {
         n = n / 2;
     }
     return n;
@@ -857,7 +857,7 @@ void func_00139D48(int a, int b, int c) {
                     int vol;
 
                     if (flags & 0x80) {
-                        if (r->x28 != 0) {
+                        if (r->effectMode != 0) {
                             vol = (flags & 0x40) ? b : func_00139B30(b);
                         } else {
                             vol = 0;

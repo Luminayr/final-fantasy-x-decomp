@@ -25,7 +25,7 @@ void func_0023C658(void)
         ofs = name - (char *)&D_003194D0;
         func_002F072C(name, (char *)D_0069A60C + ofs); /* DEBT(CAST): same offset inside the backup copy of D_003194D0 */
     }
-    rec->xD1 = bak->xD1;
+    rec->alternatePortrait = bak->alternatePortrait;
 }
 
 

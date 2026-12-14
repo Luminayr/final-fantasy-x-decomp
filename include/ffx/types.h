@@ -2489,16 +2489,31 @@ enum {
     ATEL_END_DEFAULT = ATEL_END_NO_WINDOW_FADE | 1
 };
 
+typedef struct AtelEventLocation {
+    u16 eventId, previousEventId;
+    u16 map, previousMap;
+    u16 mapParam, previousMapParam;
+    u8 entry, previousEntry;
+    u16 area;
+} AtelEventLocation;
+
+/* The snapshot stores each entry in a halfword. Restore reads only the low byte. */
+typedef struct AtelEventSnapshot {
+    u16 eventId, previousEventId;
+    u16 map, previousMap;
+    u16 mapParam, previousMapParam;
+    u16 entry;
+    union { u16 word; u8 byte; } previousEntry;
+} AtelEventSnapshot;
+
+typedef struct AtelPartySnapshot {
+    u8 valid;
+    u8 members[3];
+    s32 joinedMask;
+} AtelPartySnapshot;
+
 typedef struct SaveData {
-    /* 0x00 */ u16 x00;
-    /* 0x02 */ u16 x02;
-    /* 0x04 */ u16 x04;
-    /* 0x06 */ u16 x06;
-    /* 0x08 */ u16 x08;
-    /* 0x0A */ u16 x0A;
-    /* 0x0C */ u8 x0C;
-    /* 0x0D */ u8 x0D;
-    /* 0x0E */ u16 x0E;
+    /* 0x00 */ AtelEventLocation location;
     /* 0x10 */ union {
         u32 flags;
         u8 bytes[4];
@@ -2509,36 +2524,34 @@ typedef struct SaveData {
             unsigned hi : 5;
         } b;
     } control10;
-    /* 0x14 */ u8 pad14[4];
-    /* 0x18 */ s32 w18[2];
-    /* 0x20 */ u8 x20;
-    /* 0x21 */ u8 pad21[0x07];
-    /* 0x28 */ u8 x28;
+    /* 0x14 */ s32 w14;
+    /* 0x18 */ s32 scriptFlags[2];
+    /* 0x20 */ AtelPartySnapshot partyBackup;
+    /* 0x28 */ u8 effectMode;
     /* 0x29 */ u8 x29;
-    /* 0x2A */ u8 x2A;
+    /* 0x2A */ u8 restoreEvent;
     /* 0x2B */ u8 x2B;
     /* 0x2C */ s32 loveParams[8];
-    /* 0x4C */ u32 w4C[20];
-    /* 0x9C */ u8 pad9C[0x18];
-    /* 0xB4 */ u16 xB4;
-    /* 0xB6 */ u16 xB6;
-    /* 0xB8 */ u16 xB8;
-    /* 0xBA */ u16 xBA;
-    /* 0xBC */ s32 vBC;
-    /* 0xC0 */ u16 hC0, hC2, hC4, hC6, hC8, hCA, hCC;
-    /* 0xCE */ union { u16 h; u8 b; } vCE;
+    /* 0x4C */ u32 loveEventBits[20];
+    /* 0x9C */ u8 pad9C[0x10];
+    /* 0xAC */ u8 orderAC[8];
+    /* 0xB4 */ struct { u16 x, y; } itemMap;
+    /* 0xB8 */ struct { u16 entry, eventId; } resume;
+    /* 0xBC */ s32 playSeconds;
+    /* 0xC0 */ AtelEventSnapshot snapshot;
     /* 0xD0 */ u8 xD0;
-    /* 0xD1 */ u8 xD1;
+    /* 0xD1 */ u8 alternatePortrait;
     /* 0xD2 */ u8 xD2;
-    /* 0xD3 */ u8 padD3;
-    /* 0xD4 */ u16 xD4;
-    /* 0xD6 */ u8 xD6;
+    /* 0xD3 */ u8 xD3;
+    /* 0xD4 */ u16 areaOverride;
+    /* 0xD6 */ u8 hasAreaOverride;
     /* 0xD7 */ u8 xD7;
     /* 0xD8 */ AtelMovieRequest movie;
     /* 0xE4 */ AtelBattleEndStatus battleEnd;
     /* 0xE8 */ u16 dispatchAllBattleEndSignals;
     /* 0xEA */ u16 xEA;
-    /* 0xEC */ u8 padEC[0x1EC - 0xEC];
+    /* 0xEC */ char textEC[32];
+    /* 0x10C */ s32 words10C[0x38];
     /* 0x1EC */ AtelSaveVars eventVars;
     u8 pad11EC[0x3D10 - 0x11EC];
     u32 alBhedFlags;

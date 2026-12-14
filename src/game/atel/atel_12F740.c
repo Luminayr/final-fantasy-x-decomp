@@ -610,11 +610,11 @@ int func_00130AD8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 
 int func_00130B48(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     SaveData *r = func_00124828();
-    int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
+    int x = AtelPopStackInteger(a, ctx);
 
-    r->xB4 = y;
-    r->xB6 = x;
+    r->itemMap.x = x;
+    r->itemMap.y = y;
     return 1;
 }
 
@@ -622,8 +622,8 @@ int func_00130BB8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     SaveData *r = func_00124828();
     int v = AtelPopStackInteger(a, ctx);
 
-    r->xB8 = v;
-    r->xBA = func_0013A238();
+    r->resume.entry = v;
+    r->resume.eventId = func_0013A238();
     func_00124550(r);
     return v;
 }
@@ -633,8 +633,8 @@ int func_00130C20(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    r->xB8 = x;
-    r->xBA = y;
+    r->resume.entry = x;
+    r->resume.eventId = y;
     func_00124550(r);
     return x;
 }
@@ -1864,7 +1864,7 @@ int func_001331C0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     } else {
         s = func_0013A8C0(v);
     }
-    r = func_002F05E8(s, p->padEC);
+    r = func_002F05E8(s, p->textEC);
     if (r != 0) {
         r = 0;
     } else {

@@ -1028,10 +1028,10 @@ int func_0014F380(int a, int b, int on)
 
 u16 AtelGetItemMapX(void)
 {
-    return func_00124828()->xB4;
+    return func_00124828()->itemMap.x;
 }
 
 u16 AtelGetItemMapY(void)
 {
-    return func_00124828()->xB6;
+    return func_00124828()->itemMap.y;
 }

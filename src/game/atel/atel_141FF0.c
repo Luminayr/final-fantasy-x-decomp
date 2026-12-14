@@ -674,24 +674,6 @@ void AtelUpdateWaterStatus(void) {
     AtelSetCurrentCtrl(old);
 }
 
-typedef struct {
-    s32 f00;
-    u8 pad04[6];
-    u16 h0A;
-    u8 pad0C[0x1E8];
-    u32 f1F4;
-    u8 pad1F8[0x18];
-    u32 f210;
-    u8 pad214[4];
-    float f218;
-    float f21C;
-    float f220;
-    u8 pad224[4];
-    float f228;
-    float f22C;
-    float f230;
-} AtelBtlWork; /* DEBT(NAME): AtelCtrlWork offset view for AtelUpdateBattleStatus */
-
 extern int func_00145188(int);
 extern int MsBattleExeClear(void);
 extern float func_002D4278(float, float, float);
@@ -702,11 +684,6 @@ extern int func_002D6768(void);
 extern int func_0013A278(void);
 extern int func_0014AF40(int);
 extern int MsBattleEncountExe(int, int, float);
-extern AtelBtlWork *_atel_btl_work __asm__("D_0058E3D8");
-extern u32 *_atel_func_00124828(void) __asm__("func_00124828");
-
-#define BTL_W _atel_btl_work
-
 void AtelUpdateBattleStatus(void)
 {
     int enc = 0;
@@ -716,18 +693,18 @@ void AtelUpdateBattleStatus(void)
 
     AtelChangeCurrentCtrl(0);
     if (func_00145188(0) != 0) {
-        u32 *rec = _atel_func_00124828();
+        SaveData *rec = func_00124828();
         float dist;
-        if ((BTL_W->f210 >> 1) & 1) {
+        if (((u32)D_0058E3D8->f210.w >> 1) & 1) {
             MsBattleExeClear();
         }
         dist = func_002D4290(func_002D4278(
-            BTL_W->f228 - BTL_W->f218,
-            BTL_W->f22C - BTL_W->f21C,
-            BTL_W->f230 - BTL_W->f220));
-        if (BTL_W->h0A != 0xFFFF && (BTL_W->f00 & 0x8400051AU) == 0xA && BTL_W->f1F4 >= 7) {
-            u32 w = BTL_W->f210;
-            if ((w & 1) && (rec[4] & 0x6000000)) {
+            D_0058E3D8->prev[0] - D_0058E3D8->cur[0],
+            D_0058E3D8->prev[1] - D_0058E3D8->cur[1],
+            D_0058E3D8->prev[2] - D_0058E3D8->cur[2]));
+        if (D_0058E3D8->hA != 0xFFFF && (D_0058E3D8->flags.w & 0x8400051AU) == 0xA && D_0058E3D8->w1F4 >= 7) {
+            u32 w = D_0058E3D8->f210.w;
+            if ((w & 1) && (rec->control10.flags & 0x6000000)) {
                 if (!((w >> 2) & 1)) {
                     enc_dist = dist;
                     enc = 1;
@@ -735,17 +712,17 @@ void AtelUpdateBattleStatus(void)
             }
             walk = 1;
         }
-        if (walk != 0 && MsBattleCheck() == 0 && !(BTL_W->f00 & 0x3000000)) {
+        if (walk != 0 && MsBattleCheck() == 0 && !(D_0058E3D8->flags.w & 0x3000000)) {
             MsWalkAbilityProcess(dist);
         }
-        if (MsBattleCheck() == 0 && !(BTL_W->f00 & 0x3000000) && func_002D6768() == 0 && cd->f8(1) == 0 && enc != 0) {
+        if (MsBattleCheck() == 0 && !(D_0058E3D8->flags.w & 0x3000000) && func_002D6768() == 0 && cd->f8(1) == 0 && enc != 0) {
             int a = func_0014AF40(func_0013A278());
             int b = func_00148870();
             MsBattleEncountExe(a, b, enc_dist);
         }
     }
-    BTL_W->f00 &= ~0x100;
-    BTL_W->f00 &= ~0x200;
+    D_0058E3D8->flags.w &= ~0x100;
+    D_0058E3D8->flags.w &= ~0x200;
 }
 
 void func_00143608(int id, float x, float y, float z) {

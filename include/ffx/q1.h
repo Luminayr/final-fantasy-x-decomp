@@ -226,8 +226,10 @@ extern int D_0058E940;
 extern int D_0058E948[];
 extern int D_0058E968[];
 extern u32 D_0058E424;
-extern void (*D_0058E934)(void);
-extern void (*D_0058E938)(void);
+typedef void (*AtelEventHook)(void);
+void func_00138B40(AtelEventHook a, AtelEventHook b);
+extern AtelEventHook D_0058E934;
+extern AtelEventHook D_0058E938;
 
 extern s8 D_0058E931;
 extern int D_0058E408;

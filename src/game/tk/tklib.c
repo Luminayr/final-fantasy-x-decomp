@@ -78,31 +78,31 @@ u8 func_00124540(void)
 
 void func_00124550(SaveData *r)
 {
-    r->hC0 = r->x00;
-    r->hC2 = r->x02;
-    r->hC4 = r->x04;
-    r->hC6 = r->x06;
-    r->hC8 = r->x08;
-    r->hCA = r->x0A;
-    r->hCC = r->x0C;
-    r->vCE.h = r->x0D;
+    r->snapshot.eventId = r->location.eventId;
+    r->snapshot.previousEventId = r->location.previousEventId;
+    r->snapshot.map = r->location.map;
+    r->snapshot.previousMap = r->location.previousMap;
+    r->snapshot.mapParam = r->location.mapParam;
+    r->snapshot.previousMapParam = r->location.previousMapParam;
+    r->snapshot.entry = r->location.entry;
+    r->snapshot.previousEntry.word = r->location.previousEntry;
 }
 
 void TkSetEvSaveStatus(SaveData *r)
 {
-    r->x2A = 1;
+    r->restoreEvent = 1;
 }
 
 void func_001245A8(SaveData *r)
 {
-    r->x02 = r->hC2;
-    r->x0D = r->vCE.b;
+    r->location.previousEventId = r->snapshot.previousEventId;
+    r->location.previousEntry = r->snapshot.previousEntry.byte;
 }
 
 void func_001245C0(SaveData *r)
 {
-    r->x06 = r->hC6;
-    r->x0A = r->hCA;
+    r->location.previousMap = r->snapshot.previousMap;
+    r->location.previousMapParam = r->snapshot.previousMapParam;
 }
 
 SqsMusicHeader *func_001245D8(void)
@@ -333,54 +333,54 @@ void TkSetEventJumpMapNo(int a, int b)
 {
     SaveData *r = func_00124828();
 
-    r->x06 = r->x04;
-    r->x0A = r->x08;
-    if (r->x2A) {
+    r->location.previousMap = r->location.map;
+    r->location.previousMapParam = r->location.mapParam;
+    if (r->restoreEvent) {
         func_001245C0(r);
     }
-    r->x08 = b;
-    r->x04 = a;
-    r->x2A = 0;
+    r->location.mapParam = b;
+    r->location.map = a;
+    r->restoreEvent = 0;
 }
 
 int func_00124BC8(void)
 {
-    return func_00124828()->x02;
+    return func_00124828()->location.previousEventId;
 }
 
 int func_00124BE8(void)
 {
-    return func_00124828()->x06;
+    return func_00124828()->location.previousMap;
 }
 
 int func_00124C08(void)
 {
-    return func_00124828()->x0A;
+    return func_00124828()->location.previousMapParam;
 }
 
 int func_00124C28(void)
 {
-    return func_00124828()->x0D;
+    return func_00124828()->location.previousEntry;
 }
 
 int func_00124C48(void)
 {
-    return func_00124828()->x00;
+    return func_00124828()->location.eventId;
 }
 
 int TkGetNowEventJumpMapNo(void)
 {
-    return func_00124828()->x04;
+    return func_00124828()->location.map;
 }
 
 int func_00124C88(void)
 {
-    return func_00124828()->x08;
+    return func_00124828()->location.mapParam;
 }
 
 int func_00124CA8(void)
 {
-    return func_00124828()->x0C;
+    return func_00124828()->location.entry;
 }
 
 void func_00124CC8(int a, int b)
@@ -389,14 +389,14 @@ void func_00124CC8(int a, int b)
     int old_a = a;
 
     if (old_a < 0) {
-        b = r->xB8;
-        a = r->xBA;
-        r->xB8 = 0;
+        b = r->resume.entry;
+        a = r->resume.eventId;
+        r->resume.entry = 0;
     }
-    r->x0D = r->x0C;
-    r->x02 = r->x00;
-    r->x00 = a;
-    r->x0C = b;
+    r->location.previousEntry = r->location.entry;
+    r->location.previousEventId = r->location.eventId;
+    r->location.eventId = a;
+    r->location.entry = b;
     if (old_a < 0) {
         func_001245A8(r);
     }
@@ -459,7 +459,7 @@ void TkCtrl(void)
 {
     if (D_00580E44) {
         if (D_00580E48 <= 0) {
-            func_00124E00(func_00124828()->x00);
+            func_00124E00(func_00124828()->location.eventId);
         } else {
             D_00580E48--;
         }
@@ -915,112 +915,62 @@ void func_00125BB0(void)
     func_00125BA8();
 }
 
-typedef struct SaveWork125BB8 {
-    u16 h00;
-    u16 h02;
-    u16 h04;
-    u16 h06;
-    u8 pad08[4];
-    u8 b0C;
-    u8 b0D;
-    u16 h0E;
-    u32 bf0 : 25;
-    u32 bf25 : 1;
-    u32 bf26 : 1;
-    u32 bf27 : 5;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    u8 b20;
-    u8 b21;
-    u8 b22;
-    u8 b23;
-    s32 w24;
-    u8 b28;
-    u8 b29;
-    u8 b2A;
-    u8 b2B;
-    s32 a2C[8];
-    s32 a4C[20];
-    u8 pad9C[0x10];
-    u8 aAC[8];
-    s16 hB4;
-    s16 hB6;
-    s16 hB8;
-    s16 hBA;
-    u8 padBC[0x14];
-    u8 bD0;
-    u8 padD1;
-    u8 bD2;
-    u8 bD3;
-    s16 hD4;
-    u8 bD6;
-    u8 bD7;
-    u8 padD8[0x0C];
-    s32 wE4;
-    s16 hE8;
-    s16 hEA;
-    u8 bEC;
-    u8 padED[0x1F];
-    s32 a10C[0x38];
-} SaveWork125BB8;
-
 void func_00145C10(void);
 int func_00138220(void);
 
 void TkInitSaveWork(void)
 {
-    SaveWork125BB8 *s = (SaveWork125BB8 *)func_00124828();
+    SaveData *s = func_00124828();
     int i;
 
-    s->h00 = 0;
-    s->b0C = 0;
-    s->h04 = 0xFFFF;
-    s->h02 = 0;
-    s->h06 = 0xFFFF;
-    s->b0D = 0;
-    s->h0E = 0;
-    s->bf27 = 0;
-    s->bf25 = 1;
-    s->bf26 = 0;
+    s->location.eventId = 0;
+    s->location.entry = 0;
+    s->location.map = 0xFFFF;
+    s->location.previousEventId = 0;
+    s->location.previousMap = 0xFFFF;
+    s->location.previousEntry = 0;
+    s->location.area = 0;
+    s->control10.b.hi = 0;
+    s->control10.b.b25 = 1;
+    s->control10.b.b26 = 0;
     s->w14 = 0;
-    s->w18 = 0;
-    s->w1C = 0;
-    s->bD2 = 0;
-    s->bD3 = 0;
-    s->hD4 = 0;
-    s->bD6 = 0;
-    s->bD7 = 0;
+    s->scriptFlags[0] = 0;
+    s->scriptFlags[1] = 0;
+    s->xD2 = 0;
+    s->xD3 = 0;
+    s->areaOverride = 0;
+    s->hasAreaOverride = 0;
+    s->xD7 = 0;
     for (i = 0; i < 0x38; i++) {
-        s->a10C[i] = 0;
+        s->words10C[i] = 0;
     }
     for (i = 0; i < 8; i++) {
-        s->a2C[i] = 0;
+        s->loveParams[i] = 0;
     }
     for (i = 0; i < 20; i++) {
-        s->a4C[i] = 0;
+        s->loveEventBits[i] = 0;
     }
     for (i = 0; i < 8; i++) {
-        s->aAC[i] = i;
+        s->orderAC[i] = i;
     }
-    s->b2A = 0;
-    s->hB8 = 0;
-    s->hBA = 0;
-    s->hB4 = 0;
-    s->hB6 = 0;
-    s->b20 = 0;
-    s->b21 = 0xFF;
-    s->b22 = 0xFF;
-    s->b23 = 0xFF;
-    s->bD0 = 2;
-    s->w24 = 0;
-    s->b28 = 0;
-    s->b29 = 0;
-    s->b2B = 0;
-    s->wE4 = 0;
-    s->hE8 = 0;
-    s->hEA = 0;
-    s->bEC = 0;
+    s->restoreEvent = 0;
+    s->resume.entry = 0;
+    s->resume.eventId = 0;
+    s->itemMap.x = 0;
+    s->itemMap.y = 0;
+    s->partyBackup.valid = 0;
+    s->partyBackup.members[0] = 0xFF;
+    s->partyBackup.members[1] = 0xFF;
+    s->partyBackup.members[2] = 0xFF;
+    s->xD0 = 2;
+    s->partyBackup.joinedMask = 0;
+    s->effectMode = 0;
+    s->x29 = 0;
+    s->x2B = 0;
+    s->battleEnd = 0;
+    s->dispatchAllBattleEndSignals = 0;
+    s->xEA = 0;
+    s->textEC[0] = 0;
     func_00145C10();
     TkRefreshSoundMode();
     if (func_00138220() != 0) {

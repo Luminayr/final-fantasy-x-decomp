@@ -38,30 +38,30 @@ int AtelEnterMenuCallback(int unusedMode)
 
 void func_00148758(int v)
 {
-    func_00124828()->x0E = v;
+    func_00124828()->location.area = v;
 }
 
 void func_00148780(u16 v)
 {
     SaveData *r = func_00124828();
 
-    r->xD4 = v;
-    r->xD6 = 1;
+    r->areaOverride = v;
+    r->hasAreaOverride = 1;
 }
 
 void func_001487B0(void)
 {
-    func_00124828()->xD6 = 0;
+    func_00124828()->hasAreaOverride = 0;
 }
 
 u16 func_001487D0(void)
 {
     SaveData *r = func_00124828();
 
-    if (r->xD6) {
-        return r->xD4;
+    if (r->hasAreaOverride) {
+        return r->areaOverride;
     }
-    return r->x0E;
+    return r->location.area;
 }
 
 s32 func_00206ED8(int i);

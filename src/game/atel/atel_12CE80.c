@@ -85,7 +85,7 @@ int func_0012CFF8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         SndSepPlaySimple(v);
     } else {
         flag = 0;
-        b28 = ((u8 *)func_00124828())[0x28];
+        b28 = func_00124828()->effectMode;
         i = 0;
         n = func_00138E90(a->blob);
         for (; i < n; i++) {
@@ -123,7 +123,7 @@ int func_0012D0E8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         SndSepPlay(v, pan, vol);
     } else {
         flag = 0;
-        b28 = ((u8 *)func_00124828())[0x28];
+        b28 = func_00124828()->effectMode;
         i = 0;
         n = func_00138E90(a->blob);
         for (; i < n; i++) {

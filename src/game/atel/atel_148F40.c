@@ -488,8 +488,8 @@ void func_0014A000(int v)
 {
     SaveData *r = func_00124828();
 
-    if (v != r->x28) {
-        r->x28 = v;
+    if (v != r->effectMode) {
+        r->effectMode = v;
         if (D_0058E3D8->script) {
             func_00149E88(D_0058E3D8->script, v);
         }
@@ -546,12 +546,12 @@ s32 func_0014A190(void)
     int member[3];
     int i;
     SaveData *r = func_00124828();
-    u8 prev = r->x20;
+    u8 prev = r->partyBackup.valid;
     u8 *dst;
     int *src;
 
     MsGetSavePartyMember(&member[0], &member[1], &member[2]);
-    dst = &r->x20 + 1;
+    dst = r->partyBackup.members;
     src = member;
     for (i = 2; i >= 0; i--) {
         if (*src == 0xFF) {
@@ -562,15 +562,15 @@ s32 func_0014A190(void)
         dst++;
         src++;
     }
-    *(s32 *)(&r->x20 + 4) = 0;
+    r->partyBackup.joinedMask = 0;
     for (i = 0; i < 7; i++) {
         int j = MsGetSavePlyJoin(i);
 
         if (j == 1) {
-            *(s32 *)(&r->x20 + 4) |= j << i;
+            r->partyBackup.joinedMask |= j << i;
         }
     }
-    r->x20 = 1;
+    r->partyBackup.valid = 1;
     return prev;
 }
 
@@ -580,16 +580,16 @@ s32 AtelPopMember(void)
     int i;
     int sentinel;
     SaveData *r = func_00124828();
-    int prev = r->x20;
+    int prev = r->partyBackup.valid;
     u8 *src;
     int *dst;
     u8 *walk;
 
     if (prev) {
         i = 0;
-        src = r->pad21;
+        src = r->partyBackup.members;
         for (; i < 7; i++) {
-            if ((*(s32 *)(r->pad21 + 3) >> i) & 1) {
+            if ((r->partyBackup.joinedMask >> i) & 1) {
                 MsSetSavePlyJoin(i, 1);
             } else {
                 MsSetSavePlyJoin(i, 0);
@@ -611,13 +611,13 @@ s32 AtelPopMember(void)
         }
         MsSetSavePartyMember(member[0], member[1], member[2]);
     }
-    r->x20 = 0;
+    r->partyBackup.valid = 0;
     return prev;
 }
 
 u8 func_0014A330(void)
 {
-    return func_00124828()->x20;
+    return func_00124828()->partyBackup.valid;
 }
 
 s32 func_0014A350(s32 a, s32 b)
@@ -936,7 +936,7 @@ void AtelEventPlayMusic(ScrBlobQ *script)
 
 u8 func_0014ABB0(void)
 {
-    return func_00124828()->xD1;
+    return func_00124828()->alternatePortrait;
 }
 
 void func_0014ABD0(int v)
@@ -947,7 +947,7 @@ void func_0014ABD0(int v)
     if (v != 0) {
         v = 1;
     }
-    r->xD1 = v;
+    r->alternatePortrait = v;
 }
 
 u16 func_0014AC00(void)

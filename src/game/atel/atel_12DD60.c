@@ -496,7 +496,7 @@ int func_0012ED78(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     u32 i = v >> 5;
 
     if (i < 20) {
-        p->w4C[i] &= ~(1 << bit);
+        p->loveEventBits[i] &= ~(1U << bit);
     }
     return 1;
 }
@@ -509,7 +509,7 @@ int func_0012EDF8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     u32 i = v >> 5;
 
     if (i < 20) {
-        p->w4C[i] |= 1 << bit;
+        p->loveEventBits[i] |= 1U << bit;
     }
     return 1;
 }
@@ -523,7 +523,7 @@ int func_0012EE78(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     u32 r = 0;
 
     if (i < 20) {
-        r = p->w4C[i] & (1 << bit);
+        r = p->loveEventBits[i] & (1U << bit);
     }
     return r != 0;
 }

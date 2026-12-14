@@ -73,7 +73,7 @@ int TkMenuSummonEnableMask(void) {
     return D_0069BBF0;
 }
 
-s32 func_002423B0(int idx) { return func_00124828()->vBC; }
+s32 func_002423B0(int idx) { return func_00124828()->playSeconds; }
 
 int TkMenuGetWeapon(int idx) { return MsGetSavePlayerPtr(idx)->f2D; }
 
