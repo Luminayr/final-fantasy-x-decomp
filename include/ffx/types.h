@@ -360,7 +360,7 @@ struct Chr {
             s16 h82E;
         } s;
     } u828;
-    s32 w830;
+    s32 surface; /* cached triangle flags, read as u32 to extract RGB555 */
     u8 pad834[0xC];
 };
 

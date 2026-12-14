@@ -1,5 +1,6 @@
 /* tu_040 0x1229d0-0x123844: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/id_map.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -14,7 +15,7 @@ u32 func_001229D0(u32 v)
 
 u32 func_00122A00(Chr *chr)
 {
-    u32 v = chr->w830; /* DEBT(TYPE): w830 is read unsigned here */
+    u32 v = chr->surface;
 
     if (Sg_IdExistShade()) {
         return v >> 17;
@@ -27,23 +28,9 @@ s8 Sg_IdExistShade(void)
     return D_00580C50;
 }
 
-typedef struct MapEnt16 {
-    u8 pad0[0xC];
-    s32 wC;
-} MapEnt16;
-
-typedef struct Map22A40 {
-    s32 base;
-    s16 ver;
-    s16 count;
-    u8 pad08[0x10];
-    s32 off18;
-    MapEnt16 *off1C;
-} Map22A40;
-
 void func_00122A40(s32 a)
 {
-    Map22A40 *m = (Map22A40 *)a;
+    GuideSrc *m = (GuideSrc *)a;
     s32 diff;
     int i;
 
@@ -51,21 +38,21 @@ void func_00122A40(s32 a)
         func_00120D18(0);
         return;
     }
-    D_00580C50 = (m->ver >= 0x1203);
+    D_00580C50 = (m->version >= 0x1203);
     diff = (s32)m - m->base;
     if (diff != 0) {
-        MapEnt16 *p;
+        GuideGrp *p;
 
         i = 0;
-        p = (MapEnt16 *)((s32)m->off1C + diff);
+        p = (GuideGrp *)((u8 *)m->grp + diff);
         m->base = diff;
-        m->off18 += diff;
-        m->off1C = p;
-        for (; i < m->count; i++) {
-            m->off1C[i].wC += diff;
+        m->vtx = (GuideVtx *)((u8 *)m->vtx + diff);
+        m->grp = p;
+        for (; i < m->ngrp; i++) {
+            m->grp[i].tri = (GuideTri *)((u8 *)m->grp[i].tri + diff);
         }
     }
-    func_00120D18((s32)m);
+    func_00120D18(m);
 }
 
 void Sg_MapSetPtr(s32 a)
@@ -297,30 +284,12 @@ typedef struct {
     u64 regs;
 } IdGifTag;
 
-typedef struct {
-    s16 idx[3];
-    s16 pad6;
-    s32 w8;
-    u32 shade;
-} IdTri;
-
-typedef struct {
-    s16 x, y, z, pad;
-} IdVtx;
-
-typedef struct {
-    u8 pad0[8];
-    s16 count;
-    s16 padA;
-    IdTri *tris;
-} IdMapEnt;
-
-void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
+void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32 a4)
 {
     float v[3][4];
     s32 rgba[4];
     Cmd16 *giftag;
-    IdTri *tri;
+    GuideTri *tri;
     s32 i;
     s32 count;
     Cmd16 *pkt = (Cmd16 *)a3;
@@ -339,15 +308,15 @@ void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
     D_00580DE8[D_00580DE4].q.raw = 0x6005C00000008000ULL;
     giftag->id.d = 0x0000000000414141ULL;
     D_00580DE4++;
-    tri = ((IdMapEnt *)a1)->tris;
+    tri = a1->tri;
     rgba[3] = 0x80;
     v[2][3] = 1.0f;
     v[1][3] = 1.0f;
     v[0][3] = 1.0f;
     count = 0;
-    for (i = 0; i < ((IdMapEnt *)a1)->count; i++, tri++) {
+    for (i = 0; i < a1->ntri; i++, tri++) {
         {
-            IdVtx *p = (IdVtx *)((tri->idx[0] << 3) + a0);
+            GuideVtx *p = (GuideVtx *)(tri->v[0] * sizeof(*p) + (u32)vertices);
             float x = p->x;
             float y = p->y;
             float z = p->z;
@@ -359,7 +328,7 @@ void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
             continue;
         }
         {
-            IdVtx *p = (IdVtx *)((tri->idx[1] << 3) + a0);
+            GuideVtx *p = (GuideVtx *)(tri->v[1] * sizeof(*p) + (u32)vertices);
             float x = p->x;
             float y = p->y;
             float z = p->z;
@@ -371,7 +340,7 @@ void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
             continue;
         }
         {
-            IdVtx *p = (IdVtx *)((tri->idx[2] << 3) + a0);
+            GuideVtx *p = (GuideVtx *)(tri->v[2] * sizeof(*p) + (u32)vertices);
             float x = p->x;
             float y = p->y;
             float z = p->z;
@@ -383,7 +352,7 @@ void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
             continue;
         }
         {
-            s32 col = func_001229D0(tri->shade);
+            s32 col = func_001229D0(tri->surface);
             s32 idx = D_00580DE4;
             IdRgba *q = (IdRgba *)((idx << 4) + (u32)D_00580DE8);
             IdRgba *q2 = q + 2;
@@ -403,12 +372,12 @@ void func_00123028(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
     ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
 }
 
-void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
+void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32 a4)
 {
     float v[3][4];
     s32 rgba[4];
     Cmd16 *giftag;
-    IdTri *tri;
+    GuideTri *tri;
     s32 i;
     s32 count;
     Cmd16 *pkt = (Cmd16 *)a3;
@@ -422,7 +391,7 @@ void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
         break;
     case 3:
         if (Sg_IdExistShade() != 0) {
-            func_00123028(a0, a1, a2, a3, a4);
+            func_00123028(vertices, a1, a2, a3, a4);
             return;
         }
         break;
@@ -441,15 +410,15 @@ void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
     D_00580DE8[D_00580DE4].q.raw = 0x4001C00000008000ULL;
     giftag->id.d = 0x0000000000004441ULL;
     D_00580DE4++;
-    tri = ((IdMapEnt *)a1)->tris;
+    tri = a1->tri;
     rgba[3] = 0x80;
     v[2][3] = 1.0f;
     v[1][3] = 1.0f;
     v[0][3] = 1.0f;
     count = 0;
-    for (i = 0; i < ((IdMapEnt *)a1)->count; i++, tri++) {
+    for (i = 0; i < a1->ntri; i++, tri++) {
         {
-            IdVtx *p = (IdVtx *)((tri->idx[0] << 3) + a0);
+            GuideVtx *p = (GuideVtx *)(tri->v[0] * sizeof(*p) + (u32)vertices);
             float x = p->x;
             float y = p->y;
             float z = p->z;
@@ -461,7 +430,7 @@ void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
             continue;
         }
         {
-            IdVtx *p = (IdVtx *)((tri->idx[1] << 3) + a0);
+            GuideVtx *p = (GuideVtx *)(tri->v[1] * sizeof(*p) + (u32)vertices);
             float x = p->x;
             float y = p->y;
             float z = p->z;
@@ -473,7 +442,7 @@ void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
             continue;
         }
         {
-            IdVtx *p = (IdVtx *)((tri->idx[2] << 3) + a0);
+            GuideVtx *p = (GuideVtx *)(tri->v[2] * sizeof(*p) + (u32)vertices);
             float x = p->x;
             float y = p->y;
             float z = p->z;
@@ -485,7 +454,7 @@ void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
             continue;
         }
         {
-            u32 c = (D_00308914 != 0) ? (tri->shade & 0x3F) : (i & 0x3F);
+            u32 c = (D_00308914 != 0) ? (tri->surface & 0x3F) : (i & 0x3F);
             PktQ *q = (PktQ *)((D_00580DE4 << 4) + (u32)D_00580DE8);
             q[0].s[0] = (c & 3) << 6;
             q[0].s[1] = (c << 4) & 0xC0;
@@ -500,12 +469,12 @@ void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4)
     ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
 }
 
-void func_00123368(s32 a0, MapEnt16 *a1, float (*a2)[4], s32 a3, s32 a4);
+void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], s32 a3, s32 a4);
 
 void Sg_IdDrawMain(void)
 {
     s32 pkt = Sg_PacketGetPtr();
-    Map22A40 *m = (Map22A40 *)Sg_IdGetPtr();
+    GuideSrc *m = Sg_IdGetPtr();
     s32 i;
     Blk64 *b2;
     Blk64 *b1;
@@ -521,8 +490,8 @@ void Sg_IdDrawMain(void)
         m2[0][0] = m2[1][1] = m2[2][2] = func_002EC440(func_002EBF18(1.0, func_002ED038(func_00120CF8())));
         func_002DCE38(m1, b1, b2);
         func_002DCE38(m1, m1, m2);
-        for (; i < m->count; i++) {
-            func_00123368(m->off18, &m->off1C[i], m1, pkt, dmaGif);
+        for (; i < m->ngrp; i++) {
+            func_00123368(m->vtx, &m->grp[i], m1, pkt, dmaGif);
             func_002F8660(0);
             func_002DBA28((void *)dmaGif, pkt);
             func_002DA610(0, 0);

@@ -367,7 +367,7 @@ void func_00195C58(GuideMap *g) {
         g->model = 0;
     }
     g->borrowedModel = 0;
-    src = (GuideSrc *)Sg_IdGetPtr(); /* DEBT(TYPE): declared returning s32 */
+    src = Sg_IdGetPtr();
     g->src = src;
     if (src != 0) {
         total = 0;

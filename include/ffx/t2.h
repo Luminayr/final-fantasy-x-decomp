@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "ffx/types.h"
+#include "ffx/id_map.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 #include "ffx/q3.h"
@@ -212,20 +213,6 @@ int func_0019F258(W3Obj50 *o, char *file, int swizzle);
 void func_0019F658(Tim2Img *t, u8 *dst, int x, int y, int w, int h);
 int func_002DAC50(void *packet, void *src); /* same as r0.h; sceGsExecLoadImage-like */
 typedef struct Tim2Clut16 { u32 c[16]; } Tim2Clut16; /* a 16 colour CLUT */
-/* guide map source data returned by Sg_IdGetPtr (string "rcbgGuide.c") */
-typedef struct GuideTri { u16 v[3]; u8 pad6[10]; } GuideTri;
-typedef struct GuideGrp { u8 pad0[8]; s16 ntri; u8 padA[2]; GuideTri *tri; } GuideGrp;
-typedef struct GuideVtx { s16 x; s16 y; s16 z; s16 pad6; } GuideVtx;
-typedef struct GuideSrc {
-    u8 pad0[6];
-    s16 ngrp;
-    u8 pad8[2];
-    s16 nvtx;
-    float scale;
-    u8 pad10[8];
-    GuideVtx *vtx;
-    GuideGrp *grp;
-} GuideSrc;
 /* polygon written into the model by func_00195C58 */
 typedef struct GuidePoly { u8 col[3][4]; u16 v[3]; u16 h12; } GuidePoly;
 /* the W3Sub object (0x80 bytes, see rcbgGuideNew). DEBT(NAME): guess */

@@ -12,7 +12,8 @@
 void func_00110F48(void);
 void func_00110FA8(void);
 void func_0011CA28(s32 a, s32 b);
-void func_00120D18(s32 a);
+struct GuideSrc;
+void func_00120D18(struct GuideSrc *map);
 void func_0011EDD8(s32 a, s32 n);
 void func_0011FE00(s32 a, s32 b);
 void func_00122A40(s32 a);

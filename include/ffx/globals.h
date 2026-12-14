@@ -340,7 +340,7 @@ extern s8 D_00580B04;
 extern s8 D_00580B05;
 extern s8 D_00580B24;
 extern float D_00580B30;
-extern s32 D_00580B34;
+extern struct GuideSrc *D_00580B34;
 extern s8 D_00580BA0;
 extern s8 D_00580C50;
 extern s8 D_00580DE0;

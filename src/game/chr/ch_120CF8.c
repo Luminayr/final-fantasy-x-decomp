@@ -1,5 +1,6 @@
 /* tu_039 0x120cf8-0x1229d0: low; ~Ch (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/id_map.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -10,62 +11,57 @@ float func_00120CF8(void)
     return D_00580B30;
 }
 
-s32 Sg_IdGetPtr(void)
+GuideSrc *Sg_IdGetPtr(void)
 {
     return D_00580B34;
 }
 
 extern s32 D_00580B28;
-/* DEBT(CAST) */
-void func_00120D18(s32 a) {
-    Chr *var_3;
-    void *temp_4;
+void func_00120D18(GuideSrc *map) {
+    Chr *chr;
 
-    D_00580B34 = a;
-    if (a != 0) {
-        temp_4 = (*(void **)((u8 *)(a) + (0x1C)));
-        D_00580B28 = (s32) (*(s16 *)((u8 *)(temp_4) + (8)));
-        D_00308900 = (*(s16 **)((u8 *)(temp_4) + (0xC)));
-        D_00580B2C = (*(u8 **)((u8 *)(a) + (0x18)));
-        D_00580B30 = (*(float *)((u8 *)(a) + (0xC))) / 10.0f;
+    D_00580B34 = map;
+    if (map != 0) {
+        GuideGrp *group = map->grp;
+        D_00580B28 = group->ntri;
+        D_00308900 = group->tri;
+        D_00580B2C = map->vtx;
+        D_00580B30 = map->scale / 10.0f;
     } else {
         D_00580B28 = 0;
         D_00308900 = 0;
         D_00580B2C = 0;
         D_00580B30 = 1.0f;
     }
-    for (var_3 = D_00300664; var_3 != D_00300664 + D_00300668; var_3++) {
-        if (var_3->active != 0) {
-            var_3->u828.s.h82E = -1;
+    for (chr = D_00300664; chr != D_00300664 + D_00300668; chr++) {
+        if (chr->active != 0) {
+            chr->u828.s.h82E = -1;
         }
     }
 }
 
 void func_002DCE80(void *a, void *b, void *c);
 
-void func_00120DE8(u8 *a, u8 *b, u8 *c, int d)
+void func_00120DE8(GuideVtx *v0, GuideVtx *v1, GuideVtx *v2, float *normal)
 {
-    s16 *v0 = (s16 *)a;
-    s16 *v1 = (s16 *)b;
-    s16 *v2 = (s16 *)c;
     float d1[4];
     float d2[4];
     float n[4];
 
-    d1[0] = v1[0] - v0[0];
-    d1[1] = v1[1] - v0[1];
-    d1[2] = v1[2] - v0[2];
-    d2[0] = v2[0] - v0[0];
-    d2[1] = v2[1] - v0[1];
-    d2[2] = v2[2] - v0[2];
+    d1[0] = v1->x - v0->x;
+    d1[1] = v1->y - v0->y;
+    d1[2] = v1->z - v0->z;
+    d2[0] = v2->x - v0->x;
+    d2[1] = v2->y - v0->y;
+    d2[2] = v2->z - v0->z;
     func_002DCE80(n, d2, d1);
-    func_002DCEC8((void *)d, n);
+    func_002DCEC8(normal, n);
 }
 
-int func_00120EB8(int a, int i)
+int func_00120EB8(float *a, int i)
 {
-    s16 *t = D_00308900;
-    s16 *e;
+    GuideTri *t = D_00308900;
+    GuideTri *e;
     int pad[2]; /* DEBT(PADDING): unused 16-byte frame slot in the original */
 
     if (t == 0) {
@@ -74,16 +70,16 @@ int func_00120EB8(int a, int i)
     if (i == -1) {
         return -1;
     }
-    e = &t[i * 8];
-    func_00120DE8(D_00580B2C + e[0] * 8, D_00580B2C + e[1] * 8, D_00580B2C + e[2] * 8, a);
+    e = &t[i];
+    func_00120DE8(&D_00580B2C[e->v[0]], &D_00580B2C[e->v[1]], &D_00580B2C[e->v[2]], a);
     return 0;
 }
 
 float func_00120F28(float *a, int i)
 {
-    s16 *t = D_00308900;
-    s16 *e;
-    s16 *p;
+    GuideTri *t = D_00308900;
+    GuideTri *e;
+    GuideVtx *p;
     float v[4];
     float n[4];
 
@@ -93,49 +89,44 @@ float func_00120F28(float *a, int i)
     if (i == -1) {
         return 0.0f;
     }
-    e = &t[i * 8];
-    func_00120DE8(D_00580B2C + e[0] * 8, D_00580B2C + e[1] * 8, D_00580B2C + e[2] * 8, (int)n);
-    p = (s16 *)(e[0] * 8 + (s32)D_00580B2C);
-    v[0] = p[0];
-    v[1] = p[1];
-    v[2] = p[2];
+    e = &t[i];
+    func_00120DE8(&D_00580B2C[e->v[0]], &D_00580B2C[e->v[1]], &D_00580B2C[e->v[2]], n);
+    p = (GuideVtx *)(e->v[0] * sizeof(*p) + (u32)D_00580B2C);
+    v[0] = p->x;
+    v[1] = p->y;
+    v[2] = p->z;
     return ((v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) - (a[0] * n[0] + a[2] * n[2])) / n[1];
 }
 
-typedef struct {
-    s16 v[6];
-    s32 w0C;
-} MapPoly16;
-
 s32 func_00121038(float *pos)
 {
-    MapPoly16 *poly;
-    u8 *verts;
+    GuideTri *poly;
+    GuideVtx *verts;
     s32 best;
     s32 last;
     s32 best_y;
     s32 i;
-    s16 *v[3];
+    GuideVtx *v[3];
 
     if (D_00308900 == 0) {
         return -1;
     }
     verts = D_00580B2C;
-    poly = (MapPoly16 *)D_00308900;
+    poly = D_00308900;
     best = -1;
     last = -1;
     best_y = 0;
     for (i = 0; i < D_00580B28; i++, poly++) {
-        v[0] = (s16 *)(verts + poly->v[0] * 8);
-        v[1] = (s16 *)(verts + poly->v[1] * 8);
-        v[2] = (s16 *)(verts + poly->v[2] * 8);
-        if ((float)(v[0][2] - v[1][2]) * pos[0] + (float)(v[1][0] - v[0][0]) * pos[2] + (float)(v[0][0] * v[1][2]) - (float)(v[1][0] * v[0][2]) > 0.0f) {
+        v[0] = &verts[poly->v[0]];
+        v[1] = &verts[poly->v[1]];
+        v[2] = &verts[poly->v[2]];
+        if ((float)(v[0]->z - v[1]->z) * pos[0] + (float)(v[1]->x - v[0]->x) * pos[2] + (float)(v[0]->x * v[1]->z) - (float)(v[1]->x * v[0]->z) > 0.0f) {
             continue;
         }
-        if ((float)(v[1][2] - v[2][2]) * pos[0] + (float)(v[2][0] - v[1][0]) * pos[2] + (float)(v[1][0] * v[2][2]) - (float)(v[2][0] * v[1][2]) > 0.0f) {
+        if ((float)(v[1]->z - v[2]->z) * pos[0] + (float)(v[2]->x - v[1]->x) * pos[2] + (float)(v[1]->x * v[2]->z) - (float)(v[2]->x * v[1]->z) > 0.0f) {
             continue;
         }
-        if ((float)(v[2][2] - v[0][2]) * pos[0] + (float)(v[0][0] - v[2][0]) * pos[2] + (float)(v[2][0] * v[0][2]) - (float)(v[0][0] * v[2][2]) > 0.0f) {
+        if ((float)(v[2]->z - v[0]->z) * pos[0] + (float)(v[0]->x - v[2]->x) * pos[2] + (float)(v[2]->x * v[0]->z) - (float)(v[0]->x * v[2]->z) > 0.0f) {
             continue;
         }
         last = i;
@@ -156,10 +147,10 @@ s32 func_00121038(float *pos)
         }
         best = last;
     }
-    poly = &((MapPoly16 *)D_00308900)[best];
-    v[0] = (s16 *)(verts + poly->v[0] * 8);
-    v[1] = (s16 *)(verts + poly->v[1] * 8);
-    v[2] = (s16 *)(verts + poly->v[2] * 8);
+    poly = &D_00308900[best];
+    v[0] = &verts[poly->v[0]];
+    v[1] = &verts[poly->v[1]];
+    v[2] = &verts[poly->v[2]];
     return best;
 }
 
@@ -175,7 +166,7 @@ float func_001212E0(float x, float y, float z)
 
 int func_00121328(Chr *chr, int i)
 {
-    u32 v = ((MapPoly16 *)D_00308900)[i].w0C & 0x7F;
+    u32 v = D_00308900[i].surface & 0x7F;
 
 again:
     switch (v) {
@@ -218,34 +209,15 @@ typedef struct ChrColView {
     float f24;
     float f28;
     u8 pad2C[0x14];
-    float f40;
-    float f44;
-    float f48;
-    u8 pad4C[0x4];
-    float f50;
-    float f54;
-    float f58;
-    u8 pad5C[0x4];
+    float mapPosition[4];
+    float displacement[4];
     float f60;
     float f64;
     float f68;
     u8 pad6C[0x14];
-    float f80;
-    float f84;
-    float f88;
-    u8 pad8C[0x4];
-    float f90;
-    float f94;
-    float f98;
-    u8 pad9C[0x4];
-    float fA0;
-    float fA4;
-    float fA8;
-    u8 padAC[0x4];
-    float fB0;
-    float fB4;
-    float fB8;
-    u8 padBC[0xA4];
+    float normal[4];
+    float triangle[3][4];
+    u8 padC0[0xA0];
     float f160;
     u8 pad164[0x14];
     float f178;
@@ -282,83 +254,83 @@ typedef struct ChrColView {
     u8 pad6A8[0xC];
     float f6B4;
     u8 pad6B8[0x176];
-    s16 h82E;
-    s32 w830;
+    s16 triangleIndex;
+    s32 surface;
     u8 pad834[0xC];
 } ChrColView;
 
 extern s32 D_00580B88;
-extern s16 *D_00580B8C;
-extern s16 *D_00580B90;
+extern GuideVtx *D_00580B8C;
+extern GuideVtx *D_00580B90;
 extern float D_00580B94;
 
 s32 func_00121428(Chr *chr, float *pos, s32 idx)
 {
-    s16 *v[3];
+    GuideVtx *v[3];
     float nrm[4];
     ChrColView *cv = (ChrColView *)chr;
-    s16 *poly;
-    u8 *verts;
+    GuideTri *poly;
+    GuideVtx *verts;
     s32 next_idx;
-    s16 *e0;
-    s16 *e1;
+    GuideVtx *e0;
+    GuideVtx *e1;
     s32 hit;
 
     if (idx == -1) {
         return 1;
     }
-    poly = &D_00308900[idx * 8];
+    poly = &D_00308900[idx];
     verts = D_00580B2C;
     next_idx = 0;
     e0 = 0;
     e1 = 0;
-    v[0] = (s16 *)(verts + poly[0] * 8);
-    v[1] = (s16 *)(verts + poly[1] * 8);
-    v[2] = (s16 *)(verts + poly[2] * 8);
+    v[0] = &verts[poly->v[0]];
+    v[1] = &verts[poly->v[1]];
+    v[2] = &verts[poly->v[2]];
     hit = 0;
-    if ((float)(v[0][2] - v[1][2]) * pos[0] + (float)(v[1][0] - v[0][0]) * pos[2] + (float)(v[0][0] * v[1][2]) - (float)(v[1][0] * v[0][2]) > 0.0f) {
-        next_idx = poly[3];
+    if ((float)(v[0]->z - v[1]->z) * pos[0] + (float)(v[1]->x - v[0]->x) * pos[2] + (float)(v[0]->x * v[1]->z) - (float)(v[1]->x * v[0]->z) > 0.0f) {
+        next_idx = poly->neighbor[0];
         e0 = v[0];
         e1 = v[1];
         hit = 1;
     }
-    if ((float)(v[1][2] - v[2][2]) * pos[0] + (float)(v[2][0] - v[1][0]) * pos[2] + (float)(v[1][0] * v[2][2]) - (float)(v[2][0] * v[1][2]) > 0.0f) {
+    if ((float)(v[1]->z - v[2]->z) * pos[0] + (float)(v[2]->x - v[1]->x) * pos[2] + (float)(v[1]->x * v[2]->z) - (float)(v[2]->x * v[1]->z) > 0.0f) {
         if (hit != 0) {
-            if ((cv->f48 - pos[2]) * (float)v[1][0] + (pos[0] - cv->f40) * (float)v[1][2] + cv->f40 * pos[2] - pos[0] * cv->f48 < 0.0f) {
+            if ((cv->mapPosition[2] - pos[2]) * (float)v[1]->x + (pos[0] - cv->mapPosition[0]) * (float)v[1]->z + cv->mapPosition[0] * pos[2] - pos[0] * cv->mapPosition[2] < 0.0f) {
                 goto check_next;
             }
         }
-        next_idx = poly[4];
+        next_idx = poly->neighbor[1];
         e0 = v[1];
         e1 = v[2];
         hit = 2;
     }
-    if ((float)(v[2][2] - v[0][2]) * pos[0] + (float)(v[0][0] - v[2][0]) * pos[2] + (float)(v[2][0] * v[0][2]) - (float)(v[0][0] * v[2][2]) > 0.0f) {
+    if ((float)(v[2]->z - v[0]->z) * pos[0] + (float)(v[0]->x - v[2]->x) * pos[2] + (float)(v[2]->x * v[0]->z) - (float)(v[0]->x * v[2]->z) > 0.0f) {
         switch (hit) {
         case 1:
-            if ((cv->f48 - pos[2]) * (float)v[0][0] + (pos[0] - cv->f40) * (float)v[0][2] + cv->f40 * pos[2] - pos[0] * cv->f48 > 0.0f) {
+            if ((cv->mapPosition[2] - pos[2]) * (float)v[0]->x + (pos[0] - cv->mapPosition[0]) * (float)v[0]->z + cv->mapPosition[0] * pos[2] - pos[0] * cv->mapPosition[2] > 0.0f) {
                 goto check_next;
             }
         case 2:
-            if ((cv->f48 - pos[2]) * (float)v[2][0] + (pos[0] - cv->f40) * (float)v[2][2] + cv->f40 * pos[2] - pos[0] * cv->f48 < 0.0f) {
+            if ((cv->mapPosition[2] - pos[2]) * (float)v[2]->x + (pos[0] - cv->mapPosition[0]) * (float)v[2]->z + cv->mapPosition[0] * pos[2] - pos[0] * cv->mapPosition[2] < 0.0f) {
                 goto check_next;
             }
             break;
         }
         e0 = v[2];
         e1 = v[0];
-        next_idx = poly[5];
+        next_idx = poly->neighbor[2];
     } else if (hit == 0) {
-        cv->f90 = (float)v[0][0];
-        cv->f94 = (float)v[0][1];
-        cv->f98 = (float)v[0][2];
-        cv->fA0 = (float)v[1][0];
-        cv->fA4 = (float)v[1][1];
-        cv->fA8 = (float)v[1][2];
-        cv->fB0 = (float)v[2][0];
-        cv->fB4 = (float)v[2][1];
-        cv->fB8 = (float)v[2][2];
-        cv->h82E = idx;
+        cv->triangle[0][0] = (float)v[0]->x;
+        cv->triangle[0][1] = (float)v[0]->y;
+        cv->triangle[0][2] = (float)v[0]->z;
+        cv->triangle[1][0] = (float)v[1]->x;
+        cv->triangle[1][1] = (float)v[1]->y;
+        cv->triangle[1][2] = (float)v[1]->z;
+        cv->triangle[2][0] = (float)v[2]->x;
+        cv->triangle[2][1] = (float)v[2]->y;
+        cv->triangle[2][2] = (float)v[2]->z;
+        cv->triangleIndex = idx;
         return 0;
     }
 check_next:
@@ -377,8 +349,8 @@ check_next:
         D_00580B90 = e1;
         return 1;
     }
-    func_00120EB8((int)nrm, next_idx);
-    if (nrm[1] != 0.0f && func_00120F28(pos, next_idx) < cv->f44 - D_00580B94) {
+    func_00120EB8(nrm, next_idx);
+    if (nrm[1] != 0.0f && func_00120F28(pos, next_idx) < cv->mapPosition[1] - D_00580B94) {
         D_00580B8C = e0;
         D_00580B90 = e1;
         return 1;
@@ -402,13 +374,13 @@ void func_001218B0(float *pos, float *out)
     float m[4][4];
     float inv[4][4];
     float zero = 0.0f;
-    s16 *e0;
-    s16 *e1;
+    GuideVtx *e0;
+    GuideVtx *e1;
 
     e0 = D_00580B8C;
     e1 = D_00580B90;
-    dir[0] = (float)(e1[0] - e0[0]);
-    dir[2] = (float)(e1[2] - e0[2]);
+    dir[0] = (float)(e1->x - e0->x);
+    dir[2] = (float)(e1->z - e0->z);
     dir[1] = zero;
     d[0] = out[0] - pos[0];
     d[2] = out[2] - pos[2];
@@ -439,12 +411,12 @@ next:
 
 s32 func_00121A58(Chr *chr)
 {
-    return chr->w830 & 0x7F;
+    return chr->surface & 0x7F;
 }
 
 s32 Ch_IdGetMap(Chr *chr)
 {
-    s32 v = chr->w830 & 0x7F;
+    s32 v = chr->surface & 0x7F;
 
     if (v >= 0x30 && v < 0x40) {
         return D_00580B38[v - 0x30];
@@ -454,27 +426,27 @@ s32 Ch_IdGetMap(Chr *chr)
 
 s32 func_00121AA0(Chr *chr)
 {
-    return (chr->w830 >> 15) & 0x3;
+    return (chr->surface >> 15) & 0x3;
 }
 
 s32 func_00121AB0(Chr *chr)
 {
-    return (chr->w830 >> 11) & 0x3;
+    return (chr->surface >> 11) & 0x3;
 }
 
 s32 Ch_IdGetEncount(Chr *chr)
 {
-    return (chr->w830 >> 7) & 0x3;
+    return (chr->surface >> 7) & 0x3;
 }
 
 s32 func_00121AD0(Chr *chr)
 {
-    return (chr->w830 >> 13) & 0x3;
+    return (chr->surface >> 13) & 0x3;
 }
 
 u32 Ch_IdGetShade0(Chr *chr)
 {
-    u32 v = chr->w830; /* DEBT(TYPE): w830 is read unsigned here */
+    u32 v = chr->surface;
     u16 c;
 
     if (Sg_IdExistShade()) {
@@ -487,7 +459,7 @@ u32 Ch_IdGetShade0(Chr *chr)
 
 u32 Ch_IdGetShade1(Chr *chr)
 {
-    u32 v = chr->w830; /* DEBT(TYPE): w830 is read unsigned here */
+    u32 v = chr->surface;
     s16 c;
 
     if (Sg_IdExistShade()) {
@@ -500,7 +472,7 @@ u32 Ch_IdGetShade1(Chr *chr)
 
 u32 Ch_IdGetShade2(Chr *chr)
 {
-    u32 v = chr->w830; /* DEBT(TYPE): w830 is read unsigned here */
+    u32 v = chr->surface;
     u16 c;
 
     if (Sg_IdExistShade()) {
@@ -534,12 +506,12 @@ void func_00121BC8(void)
 
 void func_00121BF8(Chr *chr)
 {
-    chr->w830 = 0xFFFE0000;
+    chr->surface = 0xFFFE0000;
 }
 
 s32 func_00121C08(Chr *chr)
 {
-    return (chr->w830 >> 9) & 0x3;
+    return (chr->surface >> 9) & 0x3;
 }
 
 void Sg_IdSetEffectTableIndex(s8 v)
@@ -585,12 +557,12 @@ void func_00121D20(Chr *chr)
     s32 i;
 
     if (D_00308900 == 0) {
-        cv->f10 += cv->f50;
-        cv->f18 += cv->f58;
-        cv->w830 = 0xFFFE0000;
-        cv->f80 = 0.0f;
-        cv->f84 = -1.0f;
-        cv->f88 = 0.0f;
+        cv->f10 += cv->displacement[0];
+        cv->f18 += cv->displacement[2];
+        cv->surface = 0xFFFE0000;
+        cv->normal[0] = 0.0f;
+        cv->normal[1] = -1.0f;
+        cv->normal[2] = 0.0f;
         cv->f178 = 0.0f;
         return;
     }
@@ -598,34 +570,35 @@ void func_00121D20(Chr *chr)
     flag = 0;
     {
         float x = cv->f10 * scale;
-        register float y __asm__("$f2") = cv->f14 * scale;
+        register float y __asm__("$f2") = cv->f14 * scale; /* DEBT(REG): keep scaled Y in f2 through the position stores */
         pos[0] = x;
         pos[1] = y;
         pos[2] = cv->f18 * scale;
         D_00580B94 = D_00308904 * scale;
-        cv->f40 = x;
-        cv->f44 = y;
+        cv->mapPosition[0] = x;
+        cv->mapPosition[1] = y;
+        /* DEBT(ORDER): keep the three scaled coordinates live before storing Z. */
         __asm__ volatile("" : : "f"(x), "f"(y), "f"(pos[2]));
-        cv->f48 = pos[2];
+        cv->mapPosition[2] = pos[2];
     }
     if (func_001160B0() != 0 && cv->flg.bf.b9 != 0) {
         flag = 1;
-        cv->h82E = -1;
+        cv->triangleIndex = -1;
     }
-    if (cv->h82E == -1) {
-        cv->h82E = func_00121038(pos);
+    if (cv->triangleIndex == -1) {
+        cv->triangleIndex = func_00121038(pos);
     }
-    saved_idx = cv->h82E;
-    pos[0] += cv->f50 * scale;
+    saved_idx = cv->triangleIndex;
+    pos[0] += cv->displacement[0] * scale;
     pos[1] = 0.0f;
-    pos[2] += cv->f58 * scale;
+    pos[2] += cv->displacement[2] * scale;
     if (saved_idx == -1) {
         if (flag != 0) {
-            cv->f10 += cv->f50;
-            cv->f18 += cv->f58;
+            cv->f10 += cv->displacement[0];
+            cv->f18 += cv->displacement[2];
         } else {
-            cv->f10 += cv->f50 * 10.0f;
-            cv->f18 += cv->f58 * 10.0f;
+            cv->f10 += cv->displacement[0] * 10.0f;
+            cv->f18 += cv->displacement[2] * 10.0f;
         }
         return;
     }
@@ -635,26 +608,26 @@ void func_00121D20(Chr *chr)
                 return;
             }
             D_00580B88 = 0;
-            if (func_00121428(chr, pos, cv->h82E) == 0) {
+            if (func_00121428(chr, pos, cv->triangleIndex) == 0) {
                 goto done;
             }
             if (func_001160B0() != 0 && cv->flg.bf.b9 != 0) {
                 goto done;
             }
-            if (cv->h82E != -1) {
-                func_001218B0(&cv->f40, pos);
+            if (cv->triangleIndex != -1) {
+                func_001218B0(cv->mapPosition, pos);
             }
-            cv->h82E = saved_idx;
+            cv->triangleIndex = saved_idx;
         }
     }
 done:
-    if (cv->h82E != -1 && D_00308900 != 0) {
-        cv->w830 = ((MapPoly16 *)D_00308900)[cv->h82E].w0C;
+    if (cv->triangleIndex != -1 && D_00308900 != 0) {
+        cv->surface = D_00308900[cv->triangleIndex].surface;
     } else {
-        cv->w830 = 0xFFFE0000;
+        cv->surface = 0xFFFE0000;
     }
-    func_00120EB8((int)&cv->f80, cv->h82E);
-    cv->f178 = func_00120F28(pos, cv->h82E) / scale;
+    func_00120EB8(cv->normal, cv->triangleIndex);
+    cv->f178 = func_00120F28(pos, cv->triangleIndex) / scale;
     cv->f10 = pos[0] / scale;
     cv->f18 = pos[2] / scale;
 }
@@ -677,7 +650,7 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
     float w0 = 1.0f;
     float pad00[4]; /* DEBT(PADDING): unused 16-byte frame slot in the original */
     float diff[4];
-    register float p1 __asm__("$f12");
+    register float p1 __asm__("$f12"); /* DEBT(REG): normalize both collision weights against the maximum in f12 */
 
     if (b->f50C < 0.0f) {
         w0 = 0.0f;
@@ -716,31 +689,31 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
     p1 = r - d;
     if (mode != 0) {
         if (d != 0.0f) {
-            a->f50 += diff[0] * d;
-            a->f58 += diff[2] * d;
-            if (a->f50 != 0.0f || a->f58 != 0.0f) {
+            a->displacement[0] += diff[0] * d;
+            a->displacement[2] += diff[2] * d;
+            if (a->displacement[0] != 0.0f || a->displacement[2] != 0.0f) {
                 a->flg.raw |= 0x20;
             }
         }
         if (p1 != 0.0f) {
-            b->f50 -= diff[0] * p1;
-            b->f58 -= diff[2] * p1;
-            if (b->f50 != 0.0f || b->f58 != 0.0f) {
+            b->displacement[0] -= diff[0] * p1;
+            b->displacement[2] -= diff[2] * p1;
+            if (b->displacement[0] != 0.0f || b->displacement[2] != 0.0f) {
                 b->flg.raw |= 0x20;
             }
         }
     } else {
         if (p1 != 0.0f) {
-            a->f50 += diff[0] * p1;
-            a->f58 += diff[2] * p1;
-            if (a->f50 != 0.0f || a->f58 != 0.0f) {
+            a->displacement[0] += diff[0] * p1;
+            a->displacement[2] += diff[2] * p1;
+            if (a->displacement[0] != 0.0f || a->displacement[2] != 0.0f) {
                 a->flg.raw |= 0x20;
             }
         }
         if (d != 0.0f) {
-            b->f50 -= diff[0] * d;
-            b->f58 -= diff[2] * d;
-            if (b->f50 != 0.0f || b->f58 != 0.0f) {
+            b->displacement[0] -= diff[0] * d;
+            b->displacement[2] -= diff[2] * d;
+            if (b->displacement[0] != 0.0f || b->displacement[2] != 0.0f) {
                 b->flg.raw |= 0x20;
             }
         }
@@ -748,17 +721,12 @@ s32 func_00122050(Chr *chrA, Chr *chrB, float r, float d)
     return a->flg.bf.b5 | b->flg.bf.b5;
 }
 
-typedef struct SortEnt22380 {
-    s32 pad00[6];
-    float f18;
-} SortEnt22380;
-
-extern SortEnt22380 *D_00580BA8[];
+extern ChrColView *D_00580BA8[];
 
 void func_00122380(s32 n)
 {
     s32 i, j, k;
-    SortEnt22380 *tmp;
+    ChrColView *tmp;
 
     for (i = 0; i < n; i++) {
         k = i;
@@ -804,18 +772,18 @@ void func_00122450(void)
         for (c = (ChrColView *)D_00300664; c != (ChrColView *)D_00300664 + D_00300668; c++) {
             if (c->b02 != 0 && (c->b18C == 0 || c->b18D != 0)) {
                 if (c->flg.bf.b8 == 0) {
-                    D_00580BA8[D_00580C48++] = (SortEnt22380 *)c;
+                    D_00580BA8[D_00580C48++] = c;
                 }
                 if (c->flg.bf.b7 != 0) {
-                    c->f10 += c->f50;
-                    c->f14 += c->f54;
-                    c->f18 += c->f58;
+                    c->f10 += c->displacement[0];
+                    c->f14 += c->displacement[1];
+                    c->f18 += c->displacement[2];
                 } else {
                     func_00121D20((Chr *)c);
-                    c->f14 += c->f54;
+                    c->f14 += c->displacement[1];
                 }
                 {
-                    float *v = &c->f50;
+                    float *v = c->displacement;
                     v[0] = v[1] = v[2] = 0.0f;
                 }
                 c->f4F4 = c->f4F0 * ((c->f60 + c->f68) * 0.5f);
@@ -830,8 +798,8 @@ void func_00122450(void)
         moved = 0;
         for (i = 0; i < D_00580C48; i++) {
             ChrColView *b;
-            c = (ChrColView *)D_00580BA8[i];
-            for (j = i + 1; j < D_00580C48 && (b = (ChrColView *)D_00580BA8[j], !(c->f18 + c->f4F4 * 2.0f < b->f18 - b->f4F4 * 2.0f)); j++) {
+            c = D_00580BA8[i];
+            for (j = i + 1; j < D_00580C48 && (b = D_00580BA8[j], !(c->f18 + c->f4F4 * 2.0f < b->f18 - b->f4F4 * 2.0f)); j++) {
                 float rsum;
                 float dist;
                 if (c->f10 + c->f4F4 * 2.0f < b->f10 - b->f4F4 * 2.0f) {
