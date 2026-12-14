@@ -84,7 +84,6 @@
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 
 extern s32 D_00793DC0;
 extern s32 D_00794A00;
@@ -147,6 +146,98 @@ typedef struct {
     StatBlk64 stat;
     u8 name[0x400];
 } PktChstat;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    s32 fd;
+    s32 slot;
+} PktClose;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    s32 fd;
+    s32 offset;
+    s32 whence;
+    s32 slot;
+} PktLseek;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    s32 fd;
+    void *buf;
+    s32 len;
+    s32 pad18;
+    s32 slot;
+} PktRead;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    s32 fd;
+    s32 cmd;
+    u8 arg[0x400];
+    s32 outbuf;
+    u32 buflen;
+    u32 arglen;
+} PktIoctl2;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    s8 name[0x400];
+} Pkt1Str;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    s32 arg;
+    s8 name[0x400];
+} PktStrArg;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    void *buf;
+    u8 name[0x400];
+} PktGetstat;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    u32 pad0C;
+    s32 arg;
+    s8 name[0x400];
+} PktSync;
+
+typedef struct {
+    s32 sema;
+    s64 *res;
+    s32 size;
+    s32 fd;
+    s64 offset;
+    s32 whence;
+    s32 slot;
+} PktLseek64;
+
+typedef struct {
+    s32 sema;
+    s32 *res;
+    s32 size;
+    u32 buflen;
+    void *buf;
+    s8 name[0x400];
+} PktReadlink;
 
 void func_002FBBE8(void)
 {
@@ -478,7 +569,7 @@ s32 func_002FC4E0(const char *name, s32 flags, ...) {
 }
 
 s32 func_002FC768(s32 fd) {
-    void *pkt = &D_00793DC0;
+    PktClose *pkt = (PktClose *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16_2;
@@ -495,15 +586,15 @@ s32 func_002FC768(s32 fd) {
         func_002FC180();
         return -9;
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_16->w0;
+    pkt->fd = temp_16->w0;
     sp10.maxCount = 1;
-    M2C_FIELD(pkt, s32 *, 0x10) = temp_16 - D_00794E80;
+    pkt->slot = temp_16 - D_00794E80;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_2 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_2;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->sema = temp_2;
+    pkt->res = &sp30;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 1, 0, &D_00793DC0, 0x14, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_2);
         func_002FC180();
@@ -525,7 +616,7 @@ s32 func_002FC768(s32 fd) {
 }
 
 s32 func_002FC8E8(s32 fd, s32 b, s32 c) {
-    void *pkt = &D_00793DC0;
+    PktLseek *pkt = (PktLseek *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16_2;
@@ -544,25 +635,25 @@ s32 func_002FC8E8(s32 fd, s32 b, s32 c) {
         func_002FC180();
         return -9;
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_16->w0;
-    M2C_FIELD(pkt, s32 *, 0x10) = b;
-    M2C_FIELD(pkt, s32 *, 0x14) = c;
-    M2C_FIELD(pkt, s32 *, 0x18) = temp_16 - D_00794E80;
+    pkt->fd = temp_16->w0;
+    pkt->offset = b;
+    pkt->whence = c;
+    pkt->slot = temp_16 - D_00794E80;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_18 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_18;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->sema = temp_18;
+    pkt->res = &sp30;
+    pkt->size = 4;
     if (temp_19 & 0x8000) {
         func_002F8420(D_00568E84);
         var_6 = 0;
         __asm__ volatile("" :: "r"(var_6), "m"(D_00568DF8[0]));
         for (; var_6 < 0x20; var_6++) {
             if (D_00568DF8[var_6] == -1) {
-                D_00568DF8[var_6] = M2C_FIELD(pkt, s32 *, 0);
-                M2C_FIELD(pkt, s32 *, 0) = -M2C_FIELD(pkt, s32 *, 0);
+                D_00568DF8[var_6] = pkt->sema;
+                pkt->sema = -pkt->sema;
                 break;
             }
         }
@@ -590,7 +681,7 @@ s32 func_002FC8E8(s32 fd, s32 b, s32 c) {
 }
 
 s32 func_002FCB20(s32 fd, void *buf, s32 size) {
-    void *pkt = &D_00793DC0;
+    PktRead *pkt = (PktRead *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16_2;
@@ -609,25 +700,25 @@ s32 func_002FCB20(s32 fd, void *buf, s32 size) {
         func_002FC180();
         return -9;
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_16->w0;
-    M2C_FIELD(pkt, s32 *, 0x1C) = temp_16 - D_00794E80;
+    pkt->fd = temp_16->w0;
+    pkt->slot = temp_16 - D_00794E80;
     sp10.maxCount = 1;
-    M2C_FIELD(pkt, void **, 0x10) = buf;
-    M2C_FIELD(pkt, s32 *, 0x14) = size;
+    pkt->buf = buf;
+    pkt->len = size;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_18 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_18;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->sema = temp_18;
+    pkt->res = &sp30;
+    pkt->size = 4;
     if (temp_19 & 0x8000) {
         func_002F8420(D_00568E84);
         var_6 = 0;
         __asm__ volatile("" :: "r"(var_6), "m"(D_00568DF8[0]));
         for (; var_6 < 0x20; var_6++) {
             if (D_00568DF8[var_6] == -1) {
-                D_00568DF8[var_6] = M2C_FIELD(pkt, s32 *, 0);
-                M2C_FIELD(pkt, s32 *, 0) = -M2C_FIELD(pkt, s32 *, 0);
+                D_00568DF8[var_6] = pkt->sema;
+                pkt->sema = -pkt->sema;
                 break;
             }
         }
@@ -855,7 +946,7 @@ s32 func_002FD050(s32 fd, s32 cmd, void *arg) {
 }
 
 s32 func_002FD3A0(s32 fd, s32 arg1, void *arg2, u32 arg3, s32 arg4, u32 arg5) {
-    void *pkt = &D_00793DC0;
+    PktIoctl2 *pkt = (PktIoctl2 *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16;
@@ -875,22 +966,22 @@ s32 func_002FD3A0(s32 fd, s32 arg1, void *arg2, u32 arg3, s32 arg4, u32 arg5) {
         return -0x16;
     }
     if (arg2 == NULL) {
-        M2C_FIELD(pkt, u32 *, 0x41C) = 0U;
+        pkt->arglen = 0U;
     } else {
-        func_002EEF1C((u8 *)pkt + 0x14, arg2, arg3);
+        func_002EEF1C(pkt->arg, arg2, arg3);
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_18->w0;
-    M2C_FIELD(pkt, s32 *, 0x10) = arg1;
-    M2C_FIELD(pkt, u32 *, 0x41C) = arg3;
+    pkt->fd = temp_18->w0;
+    pkt->cmd = arg1;
+    pkt->arglen = arg3;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_18_2 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, u32 *, 0x418) = arg5;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
-    M2C_FIELD(pkt, s32 *, 0x414) = arg4;
-    M2C_FIELD(pkt, s32 *, 0) = temp_18_2;
+    pkt->buflen = arg5;
+    pkt->res = &sp30;
+    pkt->size = 4;
+    pkt->outbuf = arg4;
+    pkt->sema = temp_18_2;
     func_002FABD8(&D_00793DC0, 0x420);
     if (func_002FB4C8(&D_00795080, 0x1A, 0, &D_00793DC0, 0x420, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_18_2);
@@ -911,7 +1002,7 @@ s32 func_002FD3A0(s32 fd, s32 arg1, void *arg2, u32 arg3, s32 arg4, u32 arg5) {
 /* Module: EE kernel/syscall wrapper library, SIO, misc libc */
 
 int func_002FD578(int a, int b) {
-    void *pkt = &D_00793DC0;
+    Pkt1Str *pkt = (Pkt1Str *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16;
@@ -923,21 +1014,21 @@ int func_002FD578(int a, int b) {
         func_002FC250();
     }
     for (var_16 = 0; var_16 < 0x400; var_16++) {
-        if ((M2C_FIELD((u8 *)pkt + var_16, s8 *, 0xC) = ((s8 *)a)[var_16]) == 0) {
+        if ((pkt->name[var_16] = ((s8 *)a)[var_16]) == 0) {
             break;
         }
     }
     if (var_16 == 0x400) {
-        M2C_FIELD(pkt, s8 *, 0x40B) = 0;
+        pkt->name[0x3FF] = 0;
         var_16 = 0x3FF;
     }
     sp10.initCount = 0;
     sp10.maxCount = 1;
     sp10.option = 0;
     temp_17 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 0) = temp_17;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->res = &sp30;
+    pkt->sema = temp_17;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, b, 0, &D_00793DC0, var_16 + 0xD, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_17);
         func_002FC180();
@@ -960,7 +1051,7 @@ int func_002FD720(int a)
 }
 
 s32 func_002FD740(s8 *arg0, s32 arg1) {
-    void *pkt = &D_00793DC0;
+    PktStrArg *pkt = (PktStrArg *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16;
@@ -972,22 +1063,22 @@ s32 func_002FD740(s8 *arg0, s32 arg1) {
         func_002FC250();
     }
     for (var_16 = 0; var_16 < 0x400; var_16++) {
-        if ((M2C_FIELD((u8 *)pkt + var_16, s8 *, 0x10) = arg0[var_16]) == 0) {
+        if ((pkt->name[var_16] = arg0[var_16]) == 0) {
             break;
         }
     }
     if (var_16 == 0x400) {
-        M2C_FIELD(pkt, s8 *, 0x40F) = 0;
+        pkt->name[0x3FF] = 0;
         var_16 = 0x3FF;
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = arg1;
+    pkt->arg = arg1;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_17 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 0) = temp_17;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->res = &sp30;
+    pkt->sema = temp_17;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 7, 0, &D_00793DC0, var_16 + 0x11, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_17);
         func_002FC180();
@@ -1074,7 +1165,7 @@ s32 func_002FD910(s8 *dev, s8 *a, u8 *b, s32 c) {
 }
 
 s32 func_002FDB80(s32 arg0) {
-    void *pkt = &D_00793DC0;
+    PktClose *pkt = (PktClose *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16;
@@ -1084,14 +1175,14 @@ s32 func_002FDB80(s32 arg0) {
     if (D_00568E78 == 0) {
         func_002FC250();
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = arg0;
+    pkt->fd = arg0;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_2 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_2;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->sema = temp_2;
+    pkt->res = &sp30;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 0xF, 0, &D_00793DC0, 0x10, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_2);
         func_002FC180();
@@ -1141,7 +1232,7 @@ s32 func_002FDCC0(s8 *path) {
 }
 
 s32 func_002FDD88(s32 fd) {
-    void *pkt = &D_00793DC0;
+    PktClose *pkt = (PktClose *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16_2;
@@ -1158,14 +1249,14 @@ s32 func_002FDD88(s32 fd) {
         func_002FC180();
         return -9;
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_16->w0;
+    pkt->fd = temp_16->w0;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_2 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_2;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->sema = temp_2;
+    pkt->res = &sp30;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 0xA, 0, &D_00793DC0, 0x14, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_2);
         func_002FC180();
@@ -1187,7 +1278,7 @@ s32 func_002FDD88(s32 fd) {
 }
 
 s32 func_002FDEF0(s32 fd, void *ent) {
-    void *pkt = &D_00793DC0;
+    PktRead *pkt = (PktRead *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16_2;
@@ -1204,15 +1295,15 @@ s32 func_002FDEF0(s32 fd, void *ent) {
         func_002FC180();
         return -9;
     }
-    M2C_FIELD(pkt, void **, 0x10) = ent;
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_16->w0;
+    pkt->buf = ent;
+    pkt->fd = temp_16->w0;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_2 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_2;
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->sema = temp_2;
+    pkt->res = &sp30;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 0xB, 0, &D_00793DC0, 0x20, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F8420(temp_2);
         func_002FC180();
@@ -1230,7 +1321,7 @@ s32 func_002FDEF0(s32 fd, void *ent) {
 }
 
 s32 func_002FE048(u8 *a, void *buf) {
-    void *pkt = &D_00793DC0;
+    PktGetstat *pkt = (PktGetstat *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16;
@@ -1242,22 +1333,22 @@ s32 func_002FE048(u8 *a, void *buf) {
         func_002FC250();
     }
     for (var_16 = 0; var_16 < 0x400; var_16++) {
-        if ((M2C_FIELD((u8 *)pkt + var_16, u8 *, 0x10) = a[var_16]) == 0) {
+        if ((pkt->name[var_16] = a[var_16]) == 0) {
             break;
         }
     }
     if (var_16 == 0x400) {
-        M2C_FIELD(pkt, s8 *, 0x40F) = 0;
+        pkt->name[0x3FF] = 0;
         var_16 = 0x3FF;
     }
-    M2C_FIELD(pkt, void **, 0xC) = buf;
+    pkt->buf = buf;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_17 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 0) = temp_17;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->res = &sp30;
+    pkt->sema = temp_17;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 0xC, 0, &D_00793DC0, var_16 + 0x11, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_17);
         func_002FC180();
@@ -1381,7 +1472,7 @@ int func_002FE618(int a)
 }
 
 s32 func_002FE638(s8 *arg0, s32 arg1) {
-    void *pkt = &D_00793DC0;
+    PktSync *pkt = (PktSync *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16;
@@ -1393,21 +1484,21 @@ s32 func_002FE638(s8 *arg0, s32 arg1) {
         func_002FC250();
     }
     for (var_5 = 0; var_5 < 0x400; var_5++) {
-        if ((M2C_FIELD((u8 *)pkt + var_5, s8 *, 0x14) = arg0[var_5]) == 0) {
+        if ((pkt->name[var_5] = arg0[var_5]) == 0) {
             break;
         }
     }
     if (var_5 == 0x400) {
-        M2C_FIELD(pkt, s8 *, 0x413) = 0;
+        pkt->name[0x3FF] = 0;
     }
-    M2C_FIELD(pkt, s32 *, 0x10) = arg1;
+    pkt->arg = arg1;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_17 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 0) = temp_17;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->res = &sp30;
+    pkt->sema = temp_17;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 0x13, 0, &D_00793DC0, 0x414, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_17);
         func_002FC180();
@@ -1491,7 +1582,7 @@ int func_002FEA40(int a)
 }
 
 s64 func_002FEA60(s32 fd, s64 b, s32 c) {
-    void *pkt = &D_00793DC0;
+    PktLseek64 *pkt = (PktLseek64 *)&D_00793DC0;
     SemaParam sp10;
     s64 sp30;
     s32 temp_16_2;
@@ -1510,25 +1601,25 @@ s64 func_002FEA60(s32 fd, s64 b, s32 c) {
         func_002FC180();
         return -9;
     }
-    M2C_FIELD(pkt, s32 *, 0xC) = temp_16->w0;
-    M2C_FIELD(pkt, s64 *, 0x10) = b;
-    M2C_FIELD(pkt, s32 *, 0x18) = c;
-    M2C_FIELD(pkt, s32 *, 0x1C) = temp_16 - D_00794E80;
+    pkt->fd = temp_16->w0;
+    pkt->offset = b;
+    pkt->whence = c;
+    pkt->slot = temp_16 - D_00794E80;
     sp10.maxCount = 1;
     sp10.initCount = 0;
     sp10.option = 0;
     temp_18 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 *, 0) = temp_18;
-    M2C_FIELD(pkt, s64 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 8) = 8;
+    pkt->sema = temp_18;
+    pkt->res = &sp30;
+    pkt->size = 8;
     if (temp_19 & 0x8000) {
         func_002F8420(D_00568E84);
         var_6 = 0;
         __asm__ volatile("" :: "r"(var_6), "m"(D_00568DF8[0]));
         for (; var_6 < 0x20; var_6++) {
             if (D_00568DF8[var_6] == -1) {
-                D_00568DF8[var_6] = M2C_FIELD(pkt, s32 *, 0);
-                M2C_FIELD(pkt, s32 *, 0) = -M2C_FIELD(pkt, s32 *, 0);
+                D_00568DF8[var_6] = pkt->sema;
+                pkt->sema = -pkt->sema;
                 break;
             }
         }
@@ -1662,7 +1753,7 @@ s32 func_002FEEC8(s8 *arg0, s8 *arg1) {
 }
 
 s32 func_002FF0A8(s8 *arg0, void *arg1, u32 arg2) {
-    void *pkt = &D_00793DC0;
+    PktReadlink *pkt = (PktReadlink *)&D_00793DC0;
     SemaParam sp10;
     s32 sp30;
     s32 temp_16_2;
@@ -1674,26 +1765,26 @@ s32 func_002FF0A8(s8 *arg0, void *arg1, u32 arg2) {
         func_002FC250();
     }
     for (var_5 = 0; var_5 < 0x400; var_5++) {
-        if ((M2C_FIELD((u8 *)pkt + var_5, s8 *, 0x14) = arg0[var_5]) == 0) {
+        if ((pkt->name[var_5] = arg0[var_5]) == 0) {
             break;
         }
     }
     if (var_5 == 0x400) {
-        M2C_FIELD(pkt, s8 *, 0x413) = 0;
+        pkt->name[0x3FF] = 0;
     }
     if (arg2 >= 0x400U) {
         arg2 = 0x3FFU;
     }
-    M2C_FIELD(pkt, void **, 0x10) = arg1;
-    M2C_FIELD(pkt, u32 *, 0xC) = arg2;
+    pkt->buf = arg1;
+    pkt->buflen = arg2;
     func_002FABD8(arg1, arg2);
     sp10.initCount = 0;
     sp10.maxCount = 1;
     sp10.option = 0;
     temp_17 = func_002F83E0(&sp10);
-    M2C_FIELD(pkt, s32 **, 4) = &sp30;
-    M2C_FIELD(pkt, s32 *, 0) = temp_17;
-    M2C_FIELD(pkt, s32 *, 8) = 4;
+    pkt->res = &sp30;
+    pkt->sema = temp_17;
+    pkt->size = 4;
     if (func_002FB4C8(&D_00795080, 0x19, 0, &D_00793DC0, 0x80C, &D_00794A00, 4, NULL, NULL) < 0) {
         func_002F83F0(temp_17);
         func_002FC180();

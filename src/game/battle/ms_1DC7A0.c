@@ -10,7 +10,6 @@
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 
 int func_001DC7A0(int id, int b)
 {
@@ -384,7 +383,7 @@ s32 func_001DD2D0(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
     if (var_16 != NULL) {
-        M2C_FIELD(var_16, s16 *, 0) = arg2;
+        *(s16 *)var_16->pad0 = arg2;
         var_16->b2 = 1;
         var_16->b3 = 0;
         var_16->b4 = arg1;

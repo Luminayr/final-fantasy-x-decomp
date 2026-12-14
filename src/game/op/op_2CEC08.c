@@ -4,7 +4,6 @@
 #include "ffx/q7.h"
 #include "ffx/w10.h"
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 
 #define UNIT_MAT(q) do { \
