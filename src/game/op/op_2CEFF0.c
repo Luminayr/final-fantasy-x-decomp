@@ -442,7 +442,7 @@ u64 _cfa_func_002CF8F8(u64 tex0, int a, int b) __asm__("func_002CF8F8");
 void _cfa_func_002B2A28(void *pkt, int qwc, int prio, int z) __asm__("func_002B2A28");
 extern u8 _cfa_D_006F2CE0[] __asm__("D_006F2CE0");
 
-u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int col, u8 s0_, u8 s1_)
+u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_)
 {
     u8 *env = _cfa_D_006F2CE0;
     int x;
@@ -457,6 +457,9 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, u16 uv, int prio, int a5, int a6, int
     register u_long128 q __asm__("$4");
     u32 one;
 
+    uv = (u16)uv;
+    s0_ = (u8)s0_;
+    s1_ = (u8)s1_;
     bw = tex[0xA];
     bh = tex[0xB];
     w = bw << 4;

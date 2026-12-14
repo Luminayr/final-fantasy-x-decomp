@@ -12,7 +12,7 @@ extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, float, float, float, int, int, int, int, float);
 struct Chr;
-extern void func_0010DC38(struct Chr *chr, s8 v);
+extern void func_0010DC38(struct Chr *chr, int v);
 extern void func_002DD020(void *, void *, void *);
 
 int func_01B045B0(void)

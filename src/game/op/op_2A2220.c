@@ -457,7 +457,7 @@ int func_00296430(int idx);
 int func_002CF880(void *tex, int a);
 int func_002CF8D0(void *clut, int a);
 struct Oef2Hdr;
-void func_002B4BA8(struct Oef2Hdr *base, int a1, int a2, int a3, int a4); /* DEBT(TYPE): caller passes full words without masking. */
+void func_002B4BA8(struct Oef2Hdr *base, int a1, int a2, int a3, int a4);
 void func_002EA328(int code);
 void op_oef2_texture_load(void *tex, int flag);
 void op_oef2_clut_load(void *clut, int flag);
@@ -815,7 +815,7 @@ u16 *func_002A3600(W10Ctx *c, u16 *pc) {
     return pc;
 }
 
-extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_); /* DEBT(TYPE): pass both packed UV halves. */
+extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_);
 extern void func_002A38A0(AnimCtx *, u8 *, int);
 extern void func_002B2E50(void *, int, int, int);
 extern void func_002CF040(void *, int);

@@ -190,7 +190,7 @@ void Sg_PLightDefine(s32 idx, float x, float y, float z, float w, s32 a, s32 b, 
     }
 }
 
-void func_0010DC38(Chr *chr, s8 v)
+void func_0010DC38(Chr *chr, int v)
 {
     chr->b194 = v;
 }

@@ -156,7 +156,7 @@ void Sg_PLightSetAttenuation(s32 idx, float v);
 float Sg_PLightGetAttenuation(s32 idx);
 void func_0010DAE8(s32 idx, s32 v);
 s32 Sg_PLightGetLight(s32 idx);
-void func_0010DC38(Chr *chr, s8 v);
+void func_0010DC38(Chr *chr, int v);
 s8 func_0010DC40(Chr *chr);
 void func_0010DC48(Chr *chr, s32 val, s32 mask);
 s32 Sg_GetSpadPtr(void);

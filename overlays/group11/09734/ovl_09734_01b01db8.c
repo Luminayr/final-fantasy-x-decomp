@@ -4,7 +4,7 @@ extern int D_01B006A8;
 extern void Sg_PLightAllocate(int);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 struct Chr;
-extern void func_0010DC38(struct Chr *chr, s8 v);
+extern void func_0010DC38(struct Chr *chr, int v);
 struct Chr;
 extern s32 Ch_SetCalcNorm(struct Chr *chr, s32 v);
 

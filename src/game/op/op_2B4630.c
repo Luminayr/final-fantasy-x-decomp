@@ -315,13 +315,17 @@ set: {
 }
 }
 
-void func_002B4BA8(Oef2Hdr *base, u16 a1, u16 a2, u16 a3, u16 a4)
+void func_002B4BA8(Oef2Hdr *base, int a1, int a2, int a3, int a4)
 {
     int i;
     int j;
     u8 *p;
     void *q;
 
+    a1 = (u16)a1;
+    a2 = (u16)a2;
+    a3 = (u16)a3;
+    a4 = (u16)a4;
     if (base == 0) {
         return;
     }

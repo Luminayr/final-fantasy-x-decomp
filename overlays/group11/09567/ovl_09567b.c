@@ -85,7 +85,7 @@ double func_002EBC70(double,double);
 double func_002EBBB0(double,double);
 void Sg_PLightAllocate(int);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
-void func_0010DC38(void *, signed char);
+void func_0010DC38(void *, int);
 void func_0010D720(void);
 extern char D_01B01D58[];
 void *func_0013B150(int);
