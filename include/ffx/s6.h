@@ -28,7 +28,7 @@ u16 TOMenuGetControlPadRep(void);
 u16 TOMenuGetControlPadTrg(void);
 int func_002F87A0(S6Rpc *p, int n);
 int func_00242900(void);
-u8 TkMenuGetCurrentPlayer(void);
+int TkMenuGetCurrentPlayer(void);
 
 int func_00251720(int unused, int a, int b, int c);
 typedef struct S6Q4 { int w0; int w4; int w8; int wC; } S6Q4; /* DEBT(NAME) */

@@ -1034,7 +1034,7 @@ extern u16 D_00320080[];
 int func_001E47B8(u8 *symbols, s32 *out_value);
 void *func_001E4A30(u32 i);
 
-void MsSetReelResult(u8 id, u8 *reels, float f0, float f1)
+void MsSetReelResult(int id, u8 *reels, float f0, float f1)
 {
     u8 ids[0x20];
     u8 *ptrs[0x20];
@@ -1047,13 +1047,15 @@ void MsSetReelResult(u8 id, u8 *reels, float f0, float f1)
     int j;
     int res;
     int hit_idx;
-    ReelChr *chr = (ReelChr *)MsGetChr(id);
+    ReelChr *chr;
     u8 cmd_idx;
     u8 *slot;
     u8 *cmd;
     u8 *rec;
     u8 *hit_list;
 
+    id = (u8)id;
+    chr = (ReelChr *)MsGetChr(id);
     if (id == 4) {
         chr->f9EC = f0;
         chr->f9E6 = 1;

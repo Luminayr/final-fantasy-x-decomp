@@ -2,7 +2,7 @@
 #define FFX_V5_H
 
 void func_0022F720(int x, int y, int id);
-u8 TkMenuGetCurrentPlayer(void);
+int TkMenuGetCurrentPlayer(void);
 int func_00249A08(void);
 int abs(int x);
 void func_00238C48();

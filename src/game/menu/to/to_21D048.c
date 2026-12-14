@@ -391,7 +391,7 @@ typedef struct {
 extern PadDirTbl D_00571148;
 
 int TOBtlSearchRevNearTarget(void);
-void MsSetBtlTarget(u16, s32);
+void MsSetBtlTarget(int, s32);
 void MsResetBtlTarget(int);
 int TOBtlSetPrevAction(void);
 int TOBtlSetNextAction(int, int);
@@ -566,7 +566,7 @@ void _TOBtlGetTargetPad(s16 *arg)
     r[D_00325020].h42 = toTarget.h12C;
     r[D_00325020].wC8 = toTarget.wA8;
     r[D_00325020].hC4 = toTarget.h130;
-    MsSetBtlTarget(toTarget.h0, toTarget.wA8);
+    MsSetBtlTarget((u16)toTarget.h0, toTarget.wA8);
     if (D_003238D0.h14 & 0x40) {
         MsResetBtlTarget(arg[4]);
         TOBtlSetPrevAction();

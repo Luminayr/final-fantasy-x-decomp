@@ -3870,7 +3870,7 @@ void func_002D9778(int on);
 void func_002D97A0(int v);
 s8 func_002D97B0(void);
 int FFXGetLang(void);
-s8 func_002D9868(void);
+int func_002D9868(void);
 u8 func_002D9880(void);
 void func_002D9890(int v);
 u8 *func_002D9A38(void);

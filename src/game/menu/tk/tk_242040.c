@@ -196,7 +196,7 @@ int func_00242900(void) {
     return D_0069BBB8;
 }
 
-u8 TkMenuGetCurrentPlayer(void) {
+int TkMenuGetCurrentPlayer(void) {
     return D_0069BBA0[D_0069BBB4];
 }
 

@@ -75,9 +75,9 @@ void FFXSetVideoMode(int a)
     func_002EF240(D_00576468, (s8)D_00567EB1);
 }
 
-s8 func_002D9868(void)
+int func_002D9868(void)
 {
-    return D_00567EB1;
+    return (s8)D_00567EB1;
 }
 
 u8 func_002D9880(void)

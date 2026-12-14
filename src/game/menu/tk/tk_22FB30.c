@@ -448,7 +448,7 @@ void func_00230700(Task *t)
 {
     int text;
     int w;
-    u8 k = TkMenuGetCurrentPlayer();
+    int k = TkMenuGetCurrentPlayer();
     u16 *e = (u16 *)MsMenuStatusNum(0, &text);
 
     e += TkMenuGetCommandOffset(e, 5, k, 0x48) * 2;
@@ -846,7 +846,7 @@ loop:
 
 void func_002312C8(void)
 {
-    u8 k = TkMenuGetCurrentPlayer();
+    int k = TkMenuGetCurrentPlayer();
 
     func_002492F0();
     func_002492F0();

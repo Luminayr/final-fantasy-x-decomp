@@ -22,10 +22,14 @@ int func_002F8E08(int irq);
 void func_002F80E0(int irq, int id);
 void func_002F7FE0(int interlace, int omode, int ffmode);
 
-void func_002D98A8(s16 mode, s16 interlace, s16 omode, s16 ffmode)
+void func_002D98A8(int mode, int interlace, int omode, int ffmode)
 {
     GsGParam *gp;
 
+    mode = (s16)mode;
+    interlace = (s16)interlace;
+    omode = (s16)omode;
+    ffmode = (s16)ffmode;
     switch (mode) {
     case 0:
         gp = (GsGParam *)func_002D9A38();
