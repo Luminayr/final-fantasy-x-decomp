@@ -506,12 +506,10 @@ void chr_texanim_main_sub_new(int idx)
                                     int w04;
                                     s32 ofs;
                                     int kidx;
-                                    __asm__("" : "+r"(ap));
                                     w04 = ent->w04;
                                     ofs = *(s32 *)(ap + 0x10);
                                     kidx = (w04 == 0);
                                     keys = (TaNewKey *)(hdr + ofs);
-                                    __asm__("" : "+r"(kidx));
                                     key = &keys[kidx];
                                 }
                                 break;

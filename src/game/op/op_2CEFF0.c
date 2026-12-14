@@ -674,18 +674,15 @@ int func_002CFE38(void *arg0, int mask, int kind)
         v0_tmp = p[8];
         v1_tmp = p[9];
         a1_tmp = *(u16 *)(p + 0xC);
-        __asm__ volatile("" : "+r"(v0_tmp), "+r"(v1_tmp), "+r"(a1_tmp));
         x0 = v0_tmp << 4;
         y0 = v1_tmp << 4;
         a0_tmp = p[0xA];
         v0_tmp = *(u16 *)(p + 0xE);
-        __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp), "+r"(v0_tmp));
         w0 = a1_tmp - 1;
         v1_tmp = *(u32 *)p;
         bw0 = a0_tmp << 4;
         h0 = v0_tmp - 1;
         psm0 = p[0x18];
-        __asm__ volatile("" : "+r"(psm0));
         tbp0 = v1_tmp & 0x3FFF;
     } else {
         psm0 = p[8];

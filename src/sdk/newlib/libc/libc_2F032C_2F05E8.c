@@ -4,7 +4,7 @@
 INCLUDE_HASM("sdk/newlib/libc/libc_2F032C", func_002F05E8);
 
 #define MMI_ZERO_BYTE_MASK(result, value, ones, highBits) do { \
-    register u_long128 mask __asm__("$2"); /* DEBT(REG): mask in $2 holds the packed-byte subtraction and intersection yielding candidate NUL lanes. */ \
+    u_long128 mask;  \
     register u_long128 inverted __asm__("$3"); /* DEBT(REG): inverted in $3 holds the complemented input used to discard false byte matches. */ \
     register unsigned long high __asm__("$4"); /* DEBT(REG): high in $4 holds the upper doubleword merged with the low mask to detect any NUL. */ \
     unsigned long low; \

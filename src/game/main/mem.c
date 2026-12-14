@@ -490,8 +490,6 @@ retry:
                     {
                         int sz = 0x10;
                         int z = 0;
-                        __asm__ volatile("" : "+r"(sz));
-                        __asm__ volatile("" : "+r"(z));
                         func_002EF0D0(new_blk, z, sz);
                     }
                     blk->end->next = new_blk;
@@ -557,7 +555,6 @@ not_found:
     goto retry;
 
 alloc_found:
-    __asm__ volatile("" : : : "memory");
     {
         u32 hid = heap_id & 3;
         register s32 f __asm__("$5") = (s32)((R0Blk *)blk)->flags;
@@ -873,7 +870,7 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
                 prev_blk = cur->next;
                 func_002EEFCC(cur, blk, data_sz + 0x10);
                 {
-                    register R0Blk *p1 __asm__("$3") = cur + 1;
+                    R0Blk *p1 = cur + 1;
                     *ptr = p1;
                 }
                 func_0011C838(blk);

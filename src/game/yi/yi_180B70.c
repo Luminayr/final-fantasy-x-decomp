@@ -503,7 +503,7 @@ typedef struct { u8 rgba[3][4]; u16 idx[3]; u16 pad12; u16 uv[3][2]; } YiOmdTexT
 typedef struct { u8 rgba[3][4]; u16 idx[3]; u16 pad12; } YiOmdColTri;
 u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
 {
-    YiVifCtx *ctx; u32 *vptr; int has_tex; u8 *vbuf; u8 *node; register u32 total_qwc __asm__("$3");
+    YiVifCtx *ctx; u32 *vptr; int has_tex; u8 *vbuf; u8 *node; u32 total_qwc;
     u8 *p; YiOmdSub2 *sub; u8 *vout; u32 i; int j; u32 rem;
     YiConvOff *ent;
 

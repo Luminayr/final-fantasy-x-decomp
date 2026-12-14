@@ -595,7 +595,6 @@ Task *func_002373D8(s32 cb, s32 *arg1, s32 *arg2, s32 cnt, s32 width, s32 arg5)
     set80:
         g = 0x80;
     store:
-        __asm__("" : "+r"(g));
         *(u16 *)o->pad3C = g;
     } else {
         *(u16 *)o->pad3C = 0;

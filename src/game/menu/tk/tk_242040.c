@@ -410,7 +410,7 @@ void TkMenuExchangePlayerPos(int first, int unused_a1)
     }
     if (position >= 0) {
         u8 tmp;
-        register u8 tmp2 __asm__("$2");
+        u8 tmp2;
         MsExchangeSaveParty(player, position);
         tmp = D_0069BBA0[first];
         tmp2 = D_0069BBA0[second];

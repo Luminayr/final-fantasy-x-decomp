@@ -132,8 +132,8 @@ float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, in
     float prev[4];
     float diff[4];
     float rx = x;
-    register float rz __asm__("$f22") = z;
-    register float ry __asm__("$f21") = y;
+    float rz = z;
+    float ry = y;
     int count;
     void *pts;
     float t;

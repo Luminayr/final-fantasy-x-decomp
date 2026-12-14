@@ -766,7 +766,6 @@ void func_0021A8F0(void)
             return;
         } else {
             func_001FCB88(D_00692658.f18, D_00692658.x4, D_00692658.x6, 0x80808080);
-            __asm__ volatile(""); /* DEBT(ORDER): prevent a sibling jump. */
             return;
         }
     }

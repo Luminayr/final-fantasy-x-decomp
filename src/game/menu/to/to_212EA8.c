@@ -642,7 +642,7 @@ void _TOBtlGetChangePad(ChangeTask *o)
     }
     if (D_003238D0.h14 & 0x40) {
         if (D_00325020 > 0) {
-            register u32 next __asm__("$3"); /* DEBT(REG): GCC 2.9 allocates v0 instead of v1 after TOBtlSetPrevAction */
+            u32 next;
             TOBtlSetPrevAction();
             next = o->b01 + 1;
             o->b01 = next;

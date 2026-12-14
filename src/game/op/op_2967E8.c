@@ -1188,10 +1188,8 @@ int func_00298518(Chr *key, int off)
     }
     e = owu_chr_status;
     i <<= 5;
-    __asm__ volatile("" : "+r"(e), "+r"(i));
     drawoff = owu_chr_drawoff;
     e = (ResEntry *)(i + (int)e);
-    __asm__ volatile("" : "+r"(drawoff), "+r"(e));
     hE_u16 = e->hE;
     hE = hE_u16;
     p = (u8 *)(hE + (int)drawoff);
@@ -1212,9 +1210,7 @@ int func_00298518(Chr *key, int off)
     } else {
         u8 *back = owu_chr_drawoff_back;
         u8 m = old & 0x7F;
-        __asm__ volatile("" : "+r"(back));
         *p = 0;
-        __asm__ volatile("" : "+r"(m));
         *(u8 *)(hE + (int)back) = m;
     }
     return old;

@@ -504,14 +504,14 @@ void func_001C9920(void)
     case 2:
         if (_gs_end.f1511 == 0 && _gs_end.f2105 == 0) {
             int st2 = MsGetEndBattleStatus(0);
-            register int f2118 __asm__("$4") = _gs_end.f2118;
+            int f2118 = _gs_end.f2118;
             if (f2118 != 0 && _gs_end.f2141 == 0 && (st2 == 1 || st2 == 3)) {
                 register int m __asm__("$17") = MsCheckMegas(f2118);
                 BtlChr *c = MsGetChr(m);
                 MsSetPartyRelifeTime();
                 MsDeathYoujinbou(m);
                 {
-                    register int f3c2 __asm__("$3") = ((u8 *)c)[0x3C2];
+                    int f3c2 = ((u8 *)c)[0x3C2];
                     if (f3c2 == 1) {
                         MsInsertChrCommand(m, ((s8 *)c)[0xAAE], 2);
                     } else {
@@ -684,7 +684,7 @@ void func_001C9920(void)
         _gs_end.f211C = 0;
         MsLimitTypeWinCheck();
         {
-            register int f24 __asm__("$3") = _gs_end.u2120.b.f2124;
+            int f24 = _gs_end.u2120.b.f2124;
             if (f24 != 0 && _gs_end.f30 == 0) {
                 int p1 = 1;
                 int m1;
@@ -737,7 +737,7 @@ void func_001C9920(void)
                 }
                 break;
             case 3: {
-                register int v __asm__("$3");
+                int v;
                 MsEventEffectStart(0);
                 v = 0x3C;
                 _gs_end.f211D = v;
@@ -1417,7 +1417,7 @@ int func_001CAD60(void)
                                 *(s32 *)((u8 *)c + 0xA84) = *(s32 *)((u8 *)c + 0xA80);
                                 MsCalcCommand(e, sub);
                                 {
-                                    register int tgt __asm__("$3") = *(s32 *)((u8 *)c + 0xA80);
+                                    int tgt = *(s32 *)((u8 *)c + 0xA80);
                                     if (tgt == 0 || e->f8[sub].targets != 0) {
                                         c->fAB0 = 3;
                                         MsPayGIL(_gs_cp.f15C0);

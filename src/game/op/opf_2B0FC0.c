@@ -173,14 +173,11 @@ int func_002B1170(ScriptThread *th, int a1)
     f0 = *p3;
     ang += 0x400;
     f1 = *(float *)(s1 + 0x90);
-    __asm__ volatile("" : "+f"(f0), "+f"(f1), "+r"(ang));
     ang &= 0xFFF;
     f0 *= r;
     off = ang << 2;
     p3 = (float *)((u8 *)sin_tbl + off);
-    __asm__ volatile("" : "+r"(p3));
     f2 = *(float *)((u8 *)sub + 0x44);
-    __asm__ volatile("" : "+f"(f0), "+f"(f2), "+r"(p3));
     f0 *= sc;
     f2 *= sc;
     f0 += f1;

@@ -677,12 +677,10 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
     {
         s32 one = 1;
         D_00566414 = one;
-        __asm__ volatile("" : : : "memory");
         *(volatile s32 *)&D_005663F0 = one;
     }
     {
-        register void *p74c0 __asm__("$19") = D_005674C0;
-        __asm__("" : "+r"(p74c0));
+        void *p74c0 = D_005674C0;
         if (func_002FB4C8(D_00567590, 1, 1, req, sizeof(D_005664C0), 0, 0, func_002E09C8, p74c0) < 0) {
             D_00566414 = 0;
             __asm__ volatile("" : : : "$3");

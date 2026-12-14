@@ -852,9 +852,7 @@ int func_0015DE90(void)
         bF2 >>= 1;
         f0 <<= 22;
         bF2 <<= 16;
-        __asm__("" : "+r"(f0), "+r"(bF2), "+r"(bE));
         ctrl_flags = bE << 20;
-        __asm__("" : "+r"(f0) : "r"(ctrl_flags));
         f0 += bF2;
         ctrl_flags += f0;
     }
@@ -965,16 +963,14 @@ int func_0015E1D0(void)
     b9 = hdr[9];
     {
         u32 bF2 = hdr[0xF];
-        register u32 f0 __asm__("$3");
+        u32 f0;
         bE = hdr[0xE];
         f0 = bF2 & 1;
         bA = hdr[0xA];
         bF2 >>= 1;
         f0 <<= 22;
         bF2 <<= 16;
-        __asm__("" : "+r"(f0), "+r"(bF2), "+r"(bE));
         ctrl_flags = bE << 20;
-        __asm__("" : "+r"(f0) : "r"(ctrl_flags));
         f0 += bF2;
         ctrl_flags += f0;
     }
@@ -1094,9 +1090,7 @@ int func_0015E1D0(void)
                 __asm__ volatile("" : "+r"(c4), "+r"(v3), "+r"(v5));
                 p6 = (volatile u32 *)((u32)p6 | 0x2010);
                 v5 |= 0x28000000;
-                __asm__ volatile("" : "+r"(p6), "+r"(c4), "+r"(v5));
                 *p6 = c4;
-                __asm__ volatile("" : : : "memory");
                 v3 |= v5;
                 {
                     register volatile u32 *p2 __asm__("$2") = (volatile u32 *)0x10002000;

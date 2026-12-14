@@ -795,9 +795,7 @@ void func_00163970(SysVt *cd, G1Rec78E530 *rec, int idx)
             func_002F8660(0);
             __asm__("" : "+r"(rem0));
             rem = rem0;
-            __asm__("" : "+r"(rem));
             a2 = rem;
-            __asm__("" : "+r"(a2));
             func_002EEF1C((u8 *)vrec->w04 + len - rem, (void *)D_00595F50, a2);
         }
     }

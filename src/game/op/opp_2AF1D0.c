@@ -174,15 +174,13 @@ void func_002AF648(AnimCtx *o, int b)
     __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80));
     b_slot = b;
     {
-        register u32 idx __asm__("$2") = *(u8 *)(t + 0x18);
+        u32 idx = *(u8 *)(t + 0x18);
         float f40;
         f40 = *(float *)(t + 0x40);
         idx <<= 2;
-        __asm__("" : "+r"(b) : "r"(idx));
         s0 = *(u8 **)((u8 *)b + 0x54);
         {
-            register u8 *ptr __asm__("$2") = (u8 *)owu_chr_hd + idx;
-            __asm__("" : "+r"(ptr) : "r"(s0));
+            u8 *ptr = (u8 *)owu_chr_hd + idx;
             chr = *(void **)ptr;
         }
         __asm__("" : "+f"(f40) : "r"(chr));
@@ -480,10 +478,8 @@ void opp_dbg_draw_line_circle(AnimCtx *o, int b)
         f14v = 0.0625f;
         f16v = *(float *)(g + 0x98);
         g = tg[1];
-        __asm__ volatile("" : "+r"(g));
         f14v = f0v * f14v;
         f13v = *(float *)(t3 + 0x98);
-        __asm__ volatile("" : "+f"(f13v));
         f18v = *(float *)(g + 0x98);
         g = tg[0];
         f12v = *(float *)(t3 + 0x90);
@@ -534,13 +530,10 @@ void opp_dbg_draw_line_circle(AnimCtx *o, int b)
                 x = *(s32 *)(s0 + 0x20);
                 pt += 0x10;
                 y = *(s32 *)(s0 + 0x24);
-                __asm__ volatile("" : "+r"(y));
                 i--;
                 xm = x - 0x40;
-                __asm__ volatile("" : "+r"(xm));
                 ym = y - 0x40;
                 x += 0x40;
-                __asm__ volatile("" : "+r"(x));
                 y += 0x40;
                 __asm__ volatile("" : "+r"(y));
                 *(s32 *)(s0 + 0x30) = x;
@@ -1214,16 +1207,12 @@ void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
     register int neg1 __asm__("$8");
     register u32 v6 __asm__("$6");
 
-    __asm__ volatile("" : "+r"(r_a3));
     c808080 = 0x808080;
-    __asm__ volatile("" : "+r"(c808080));
     r_a2 = a2;
     v3 = *(u32 *)(r_a3 + 0xC8);
     c80 = 0x80;
-    __asm__ volatile("" : "+r"(r_a2), "+r"(v3), "+r"(c80));
     a0->x18.w = c808080;
     pC0 = a1 + 0xC0;
-    __asm__ volatile("" : "+r"(pC0) : : "memory");
     a0->x1C.w = v3;
     p40 = a1 + 0x40;
     a0->x1C.b[3] = 0;

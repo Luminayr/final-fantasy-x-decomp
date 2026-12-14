@@ -469,7 +469,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
     u8 *t = o->p220;
     u16 flags = *(u16 *)((u8 *)o + 0x21A);
     register int c8 __asm__("$5") = 8;
-    register u32 mask __asm__("$7") = 0x80000000U;
+    u32 mask = 0x80000000U;
     int src = *(int *)((u8 *)o + (t[0x1E] << 2) + 0x360);
     register int idx __asm__("$19");
 
@@ -482,11 +482,9 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
         {
             u32 a1_ = (u16)arg;
             u32 a2_ = a1_;
-            __asm__("" : "+r"(a2_) : "r"(p));
             func_002D02E8((struct Oef2Hdr *)src, a1_, a2_, mask);
         }
         p += 2;
-        __asm__("" : "+r"(p));
         break;
     case 0x1000:
         if (D_00764990.mirror != 0 && (D_2008250.h40 & 2) && (u32)p <= 0x01FFFFFFU) {

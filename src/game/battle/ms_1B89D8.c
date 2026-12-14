@@ -1059,7 +1059,7 @@ void MsSetRamChr(int unused, int id)
         MsSetChrImageDamageAttack(c);
         cnt = 0;
         {
-            register u16 cmd0 __asm__("$2") = 0x3001; /* DEBT(REG) */
+            u16 cmd0 = 0x3001;
             ((u16 *)((u8 *)btl_ply_win + id * 0x478))[cnt++] = cmd0;
         }
         {

@@ -2274,7 +2274,7 @@ typedef struct {
 #define KE_MUL_COL(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \
         register void *_m __asm__("$4") = (mng_p); \
-        register void *_d __asm__("$2") = (dst_p); \
+        void *_d = (dst_p); \
         __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
         __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
         __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \

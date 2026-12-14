@@ -1005,7 +1005,7 @@ typedef struct P28Arg2 {
 } P28Arg2;
 
 #define MUL_COL_28F408(dst_p, src_p, mng_p) { \
-        register void *_m __asm__("$2") = (mng_p); \
+        void *_m = (mng_p); \
         register void *_d __asm__("$3"); \
         __asm__ volatile("" : : "r"(_m), "r"(src_p) : "memory"); \
         _d = (dst_p); \

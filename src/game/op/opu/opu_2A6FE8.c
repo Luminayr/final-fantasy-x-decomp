@@ -1878,7 +1878,7 @@ void op_ota_encount1_draw(void *arg0)
     }
     {
         u32 c44c = 0x44C;
-        register u32 c1f8 __asm__("$2") = 0x01F80000;
+        u32 c1f8 = 0x01F80000;
         __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0));
         *(volatile u32 *)(mem + 0x100) = c44c;
         *(volatile u32 *)(p100 + 0x1C) = 0;
@@ -1895,11 +1895,9 @@ void op_ota_encount1_draw(void *arg0)
         f4C = *(volatile float *)(p4 + 0x4C);
         *(volatile s16 *)(p100 + 0x52) = c511;
         f4C *= 0.5f;
-        __asm__("" : "+r"(c1) : "f"(f4C));
         *(volatile s16 *)(p100 + 0x54) = c1;
         *(volatile s16 *)(p100 + 0x56) = 0x19F;
         *(volatile s16 *)(p100 + 0x50) = c1;
-        __asm__("" : "+f"(f4C) : "m"(*(s16 *)(p100 + 0x50)));
         p100[0x4D] = (s32)f4C;
     }
     _enc_op_m_copy(p80, (u8 *)w + 0x20);
@@ -2430,19 +2428,13 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                     lim = nv1_sh >> 16;
                     __asm__("" : "+r"(lim), "+r"(tmp));
                     f0 = (float)tmp;
-                    __asm__("" : "+f"(f0), "+r"(j));
                     cond = (j < lim);
-                    __asm__("" : "+r"(cond), "+r"(vp));
                     tmp = vp[1];
                     f1 = (float)tmp;
                     tmp = vp[2];
-                    __asm__("" : "+r"(tmp), "+f"(f0));
                     sx += f0;
-                    __asm__("" : "+f"(sx), "+f"(sy), "+r"(vp));
                     vp += 3;
-                    __asm__("" : "+r"(vp), "+r"(tmp));
                     f0 = (float)tmp;
-                    __asm__("" : "+f"(f0), "+f"(f1));
                     sy += f1;
                     sz += f0;
                     if (!cond) {
@@ -2520,21 +2512,14 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
                     lim = nv2_sh >> 16;
                     __asm__("" : "+r"(lim), "+r"(tmp));
                     fx = (float)tmp;
-                    __asm__("" : "+f"(fx), "+r"(j));
                     cond = (j < lim);
-                    __asm__("" : "+r"(cond), "+r"(vp));
                     tmp = vp[1];
                     fy = (float)tmp;
                     tmp = vp[2];
-                    __asm__("" : "+r"(tmp), "+f"(fx));
                     fx = fx - cx;
-                    __asm__ volatile("" : "+f"(fx));
                     *(volatile float *)(vbuf + 3) = f0;
-                    __asm__ volatile("" : "+r"(vp));
                     vp += 3;
-                    __asm__("" : "+r"(vp), "+r"(tmp));
                     fz = (float)tmp;
-                    __asm__("" : "+f"(fz), "+f"(fy), "+f"(fx));
                     f1 = fy - cy;
                     *(volatile float *)(vbuf + 0) = fx;
                     f0 = fz - cz;
@@ -3469,11 +3454,11 @@ void opp_mimic(u8 *th_)
     }
     _mm_Ch_TextureSetImageBase(**(void ***)w, -1, 0x3C00);
     {
-        register void **h __asm__("$3") = *(void ***)w;
+        void **h = *(void ***)w;
         _mm_Ch_TextureSetClutBase(*h, -1, 0x2EE0);
     }
     {
-        register void **h __asm__("$3") = *(void ***)w;
+        void **h = *(void ***)w;
         _mm_Ch_TextureLoadImage(*h, -1);
     }
     _mm_func_0010D4D8(**(void ***)w, -1);

@@ -319,7 +319,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         void *m = op_oef2_a_get((struct Oef2Hdr *)res, 4, (s16)pc[1]);
         void *m40, *mC0, *loc;
         if (D_00373684 == 0) {
-            register int t __asm__("$3");
+            int t;
             op_md_vn_index(m, (void *)0x6800000, (void *)0x6C00000);
             t = D_00373684 + 1;
             D_00373684 = t;
@@ -918,10 +918,8 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             b0 = *p0;
             p1 = i1 + D_00373688;
             i2 = oidx + 2;
-            __asm__("" : "+r"(i2) : "r"(p1));
             b0 <<= 2;
             p2 = i2 + D_00373688;
-            __asm__("" : "+r"(b0) : "r"(p2));
             fp = (float *)(pC0 + b0);
             *fp = *(float *)((u8 *)th + 0x0);
             b0 = *p1 << 2;

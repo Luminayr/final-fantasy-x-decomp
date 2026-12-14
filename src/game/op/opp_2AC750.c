@@ -140,7 +140,7 @@ s32 _anm_func_002CD590(void *a, void *b) __asm__("func_002CD590");
  * would get an 8-byte label alignment */
 #define ANM_CLAMP_BYTE(src_, off_, dst_) \
     { \
-        register u32 v_ __asm__("$2"); \
+        u32 v_; \
         register u32 k_ __asm__("$3"); \
         MIPS_ASM_LW(v_, off_, src_); \
         k_ = 0x437F0000; \

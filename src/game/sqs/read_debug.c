@@ -502,8 +502,7 @@ u8 *func_002558E0(void)
 
     MsSetCountryName(buf);
     {
-        /* DEBT(REG): keep the first country byte in v1 while v0 holds the path address. */
-        register u8 first __asm__("$3") = buf[0];
+        u8 first = buf[0];
         D_00327160.b1A = first;
     }
     D_00327160.b1B = buf[1];
@@ -516,8 +515,7 @@ s32 func_00255920(void)
 
     MsSetCountryName(buf);
     {
-        /* DEBT(REG): keep the first country byte in v1 while v0 holds the path address. */
-        register u8 first __asm__("$3") = buf[0];
+        u8 first = buf[0];
         D_00327190.b1A = first;
     }
     D_00327190.b1B = buf[1];
