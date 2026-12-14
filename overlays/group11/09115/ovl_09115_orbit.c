@@ -1,26 +1,5 @@
 #include "vu0.h"
-
-typedef struct OrbitNode {
-    void *vt;
-    struct OrbitNode *prev;
-    struct OrbitNode *next;
-    struct OrbitNode *tail;
-    struct OrbitNode *head;
-    struct OrbitNode *parent;
-    u16 count;
-    u8 flag1A;
-    u8 flag1B;
-    u8 pad1C[4];
-    float origin[4];
-    float axisX[4];
-    float axisY[4];
-} OrbitNode;
-
-typedef struct {
-    OrbitNode *basis;
-    float *point;
-    float angle;
-} OrbitCommand;
+#include "script.h"
 
 extern float eff_sin_t[];
 
@@ -49,40 +28,32 @@ void func_01B07CE0(OrbitCommand *command)
     ORBIT_POINT(command->point, basis->origin, basis->axisX, basis->axisY, weights);
 }
 
-typedef struct OrbitInitCommand {
-    OrbitNode *node;
-    OrbitNode *parent;
-    const float *end;
-    const float *start;
-} OrbitInitCommand;
-
-extern u8 D_01B04FE8[];
+extern P6NodeVt D_01B04FE8;
 
 void func_01B07D70(OrbitInitCommand *command)
 {
     float params[4] __attribute__((aligned(16)));
-    /* DEBT(REG): retain the original EE allocation around the VU0 basis calculation. */
     OrbitInitCommand *input = command;
     /* DEBT(REG): Keep node in $4 for the assignment from D_01B04FE8. */
     register OrbitNode *node __asm__("$4") = input->node;
-    OrbitNode *parent = input->parent;
+    P6Node *parent = input->parent;
 
-    node->vt = D_01B04FE8;
-    node->flag1A = 0xFF;
-    node->head = node;
-    node->tail = node;
-    node->parent = parent;
-    node->flag1B = 0;
+    node->node.vt = &D_01B04FE8;
+    node->node.mark = 0xFF;
+    node->node.last = &node->node;
+    node->node.first = &node->node;
+    node->node.parent = parent;
+    node->node.b1B = 0;
     if (parent != 0) {
-        node->prev = parent;
-        node->next = parent->head;
-        if (parent->head == parent) {
-            parent->tail = node;
+        node->node.next = parent;
+        node->node.prev = parent->last;
+        if (parent->last == parent) {
+            parent->first = &node->node;
         } else {
-            parent->head->prev = node;
+            parent->last->next = &node->node;
         }
-        parent->head = node;
-        parent->count += 1;
+        parent->last = &node->node;
+        parent->count++;
     }
     {
         float *origin = node->origin;
@@ -100,7 +71,6 @@ void func_01B07D70(OrbitInitCommand *command)
         params[1] = minimum;
         params[2] = height;
         /* DEBT(ORDER): params are committed before reading the two endpoints. */
-        /* DEBT(ORDER): Prevent memory operations from moving across this point. */
         __asm__ volatile("" ::: "memory");
         start = ((volatile OrbitInitCommand *)input)->start;
         end = ((volatile OrbitInitCommand *)input)->end;

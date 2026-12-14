@@ -1,40 +1,45 @@
-#include "common.h"
+#include "script.h"
 
-typedef struct Ovl09115Work {
-    u8 pad00[0x18];
-    s32 w18;
-    u8 pad1C[0x14];
-    s32 w30;
-} Ovl09115Work;
+typedef struct {
+    P6TaskObj *task;
+    void (*callback)(OrbitTask *);
+    OrbitWork *work;
+} StartOrbit;
 
-extern u8 D_01B00A70[];
-extern u8 D_01B00A88[];
-extern u8 D_01B04BF0[];
+typedef struct {
+    P6Task *queue;
+    P6TaskObj *task;
+} QueueOrbit;
 
-void func_01B05698(void *);
-void func_01B07D70(void *);
-void func_01B12748(void *);
-void func_01B12B50(void *);
+extern P6Task D_01B00A70;
+extern P6Node D_01B00A88;
 
-void func_01B05FC0(Ovl09115Work *a0, void *a1, void *a2)
+void func_01B12748(StartOrbit *);
+void func_01B12B50(QueueOrbit *);
+
+void func_01B05FC0(OrbitWork *work, const float *end, const float *start)
 {
-    void *args[4];
+    union {
+        StartOrbit init;
+        QueueOrbit enqueue;
+        OrbitInitCommand orbit;
+    } args;
 
-    args[0] = a0;
-    args[1] = func_01B05698;
-    args[2] = a0;
-    func_01B12748(args);
+    args.init.task = &work->task;
+    args.init.callback = func_01B05698;
+    args.init.work = work;
+    func_01B12748(&args.init);
 
-    args[0] = D_01B00A70;
-    args[1] = a0;
-    func_01B12B50(args);
+    args.enqueue.queue = &D_01B00A70;
+    args.enqueue.task = &work->task;
+    func_01B12B50(&args.enqueue);
 
-    args[0] = D_01B04BF0;
-    args[1] = D_01B00A88;
-    args[2] = a1;
-    args[3] = a2;
-    func_01B07D70(args);
+    args.orbit.node = &D_01B04BF0;
+    args.orbit.parent = &D_01B00A88;
+    args.orbit.end = end;
+    args.orbit.start = start;
+    func_01B07D70(&args.orbit);
 
-    a0->w30 = 0;
-    a0->w18 = 0;
+    work->frames = 0;
+    work->state = 0;
 }

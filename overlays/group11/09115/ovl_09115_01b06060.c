@@ -1,26 +1,18 @@
 /* PAL 0x01B06060 (1880 B): effect script state machine (task->work->state). */
-#include "common.h"
+#include "script.h"
 
 typedef struct {
-    u8 pad00[0x18];
+    P6TaskObj task;
     u32 state;
     u8 pad1c[0xc];
     s32 frames;
     s32 ticks;
-} Work;
+} SceneWork;
 
 typedef struct {
-    void *self;
-    Work *work;
-} Task;
-
-typedef struct {
-    u8 pad00[0x20];
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-} Obj30;
+    P6TaskObj *self;
+    SceneWork *work;
+} SceneTask;
 
 typedef struct {
     u8 pad00[0x58];
@@ -69,12 +61,6 @@ typedef struct {
 } Obj158;
 
 typedef struct {
-    u8 pad00[0x14C];
-    s8 b14C;
-    u8 pad14D[3];
-} Obj150;
-
-typedef struct {
     u8 pad00[0x50];
     void *p50;
     void *p54;
@@ -93,14 +79,13 @@ extern ObjB90 D_01B00B90;
 extern ObjA0 D_01B02C00[2];
 extern Obj50 D_01B02D40;
 extern Obj60 D_01B02D90;
-extern Obj30 D_01B02DF0[3];
-extern Obj30 D_01B02E80[2];
+extern P6Node30 D_01B02DF0[3];
+extern P6Node30 D_01B02E80[2];
 extern Obj158 D_01B030C0;
-extern Obj150 D_01B03280[2];
+extern P6Obj150 D_01B03280[2];
 extern u8 D_01B040F0[];
 extern u8 D_01B041F0[];
 extern u8 D_01B04E40[];
-extern u8 D_01B04EB0[];
 extern u8 D_01B13B30[];
 extern s32 D_01B13B5C;
 
@@ -112,7 +97,6 @@ extern void func_01B0C4F8(void *);
 extern void func_01B09270(void *);
 extern void func_01B0CFA0(void *);
 extern void func_01B09040(void *);
-extern void func_01B05FC0(void *, void *, void *);
 extern void func_01B09548(void *);
 extern void func_01B10078(void *);
 extern void func_01B07C08(void *);
@@ -130,24 +114,20 @@ extern s32 MsEffectCheckMotion(s32);
 extern void *op_oef2_a_get(void *, s32, s32);
 extern void func_002DD0B0(void *, void *);
 
-typedef union {
-    void *p;
-    s32 i;
-    float f;
-    s16 h[2];
-    u8 b[4];
-} Word;
-
-void func_01B06060(Task *task)
+void func_01B06060(SceneTask *task)
 {
-    Word a[20];
+    /* The position query writes the first four words as the starting point. */
+    union {
+        Word words[20];
+        float start[4];
+    } scratch;
     void *t0;
     void *t1;
     void *t2;
-    Work *work;
-    Obj30 *o0;
-    Obj30 *o1;
-    Obj30 *o2;
+    SceneWork *work;
+    P6Node30 *o0;
+    P6Node30 *o1;
+    P6Node30 *o2;
     Word *p;
 
     work = task->work;
@@ -156,22 +136,22 @@ again:
     switch (work->state) {
     case 0:
         func_0014D3F0(7, 0, (int)op_oef2_a_get(D_01B00690, 5, 0));
-        a[0].p = &D_01B02C00[0];
-        a[1].p = D_01B00A88;
-        a[2].i = D_01B006A8;
-        a[3].b[0] = 0;
-        func_01B09548(a);
-        a[0].p = &D_01B02C00[1];
-        a[1].p = D_01B00A88;
-        a[2].i = D_01B006B8;
-        a[3].b[0] = 0;
-        func_01B09548(a);
-        a[1].p = D_01B00AA8;
-        a[0].p = &D_01B02D90;
-        func_01B079B0(a);
-        a[1].p = D_01B00AA8;
-        a[0].p = &D_01B00AD0;
-        func_01B0C2E8(a);
+        scratch.words[0].p = &D_01B02C00[0];
+        scratch.words[1].p = D_01B00A88;
+        scratch.words[2].i = D_01B006A8;
+        scratch.words[3].b[0] = 0;
+        func_01B09548(scratch.words);
+        scratch.words[0].p = &D_01B02C00[1];
+        scratch.words[1].p = D_01B00A88;
+        scratch.words[2].i = D_01B006B8;
+        scratch.words[3].b[0] = 0;
+        func_01B09548(scratch.words);
+        scratch.words[1].p = D_01B00AA8;
+        scratch.words[0].p = &D_01B02D90;
+        func_01B079B0(scratch.words);
+        scratch.words[1].p = D_01B00AA8;
+        scratch.words[0].p = &D_01B00AD0;
+        func_01B0C2E8(scratch.words);
         work->state = 10;
         /* fall through */
     case 10:
@@ -179,8 +159,9 @@ again:
         Obj158 *p30c0 = &D_01B030C0;
         ObjA0 *p2c00 = &D_01B02C00[0];
         Obj50 *p2d40;
-        Obj150 *p3280;
+        P6Obj150 *p3280;
         void *p40f0;
+        /* DEBT(REG): Keep p830 in $22 across argument setup for pair creation. */
         register u8 *p830 __asm__("$22");
 
         D_01B00AD0.f6C = 0.5f;
@@ -190,42 +171,46 @@ again:
         D_01B00AD0.f38 = 0.5f;
         D_01B00AD0.f34 = 0.5f;
         D_01B00AD0.f30 = 0.5f;
-        a[0].p = &D_01B00AD0;
-        a[2].f = 0.03f;
-        a[1].i = 0;
-        func_01B0C418(a);
+        scratch.words[0].p = &D_01B00AD0;
+        scratch.words[2].f = 0.03f;
+        scratch.words[1].i = 0;
+        func_01B0C418(scratch.words);
         o0 = &D_01B02DF0[0];
         o1 = &D_01B02DF0[1];
         o2 = &D_01B02DF0[2];
-        a[1].p = D_01B00A88;
-        a[0].p = o0;
-        func_01B0CFA0(a);
-        o0->f20 = 500.0f;
-        o0->f24 = 5000.0f;
-        o0->f28 = 0.0f;
-        o0->f2C = 1.0f;
-        a[0].p = o1;
-        a[1].p = D_01B00A88;
-        func_01B0CFA0(a);
+        scratch.words[1].p = D_01B00A88;
+        scratch.words[0].p = o0;
+        func_01B0CFA0(scratch.words);
+        o0->v.x = 500.0f;
+        o0->v.y = 5000.0f;
+        o0->v.z = 0.0f;
+        o0->v.w = 1.0f;
+        scratch.words[0].p = o1;
+        scratch.words[1].p = D_01B00A88;
+        func_01B0CFA0(scratch.words);
         {
             float f02 = 0.2f;
             Word *q;
+            /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
             register Word *a0 __asm__("$4");
-            q = &a[4];
+            q = &scratch.words[4];
+            /* DEBT(ORDER): Keep q, f02 live during pair creation. */
             __asm__ volatile("" : "+r"(q) : "f"(f02));
             p830 = (u8 *)0x01B00000;
+            /* DEBT(ORDER): Keep p830 live during pair creation. */
             __asm__ volatile("" : "+r"(p830));
             a0 = q;
+            /* DEBT(ORDER): Keep a0 live during pair creation. */
             __asm__ volatile("" : "+r"(a0));
-            o1->f2C = f02;
+            o1->v.w = f02;
             p830 += 0x830;
-            o1->f20 = 1.0f;
-            o1->f24 = 1.0f;
-            o1->f28 = 1.0f;
-            a[8].p = o1;
-            a[4].p = p30c0;
+            o1->v.x = 1.0f;
+            o1->v.y = 1.0f;
+            o1->v.z = 1.0f;
+            scratch.words[8].p = o1;
+            scratch.words[4].p = p30c0;
             q[1].p = D_01B00A88;
-            a[6].p = o0;
+            scratch.words[6].p = o0;
             q[3].p = p830;
             func_01B10078(a0);
         }
@@ -234,50 +219,50 @@ again:
             p30c0->w150 = p2c00->w58;
             p30c0->w154 = 0x72;
             d690 = D_01B00690;
-            a[0].p = D_01B04E40;
-            a[3].p = D_01B007D0;
-            a[4].p = d690;
-            a[1].p = D_01B00A88;
-            a[2].p = p30c0;
-            a[5].i = 0;
-            func_01B10F28(a);
+            scratch.words[0].p = D_01B04E40;
+            scratch.words[3].p = D_01B007D0;
+            scratch.words[4].p = d690;
+            scratch.words[1].p = D_01B00A88;
+            scratch.words[2].p = p30c0;
+            scratch.words[5].i = 0;
+            func_01B10F28(scratch.words);
         }
-        a[0].p = D_01B04E40;
-        a[1].i = 0;
-        func_01B10EF0(a);
+        scratch.words[0].p = D_01B04E40;
+        scratch.words[1].i = 0;
+        func_01B10EF0(scratch.words);
         p2d40 = &D_01B02D40;
         p3280 = &D_01B03280[0];
         p40f0 = D_01B040F0;
-        a[2].p = p30c0;
-        a[0].p = p2d40;
-        a[1].p = D_01B00A88;
-        func_01B0D470(a);
+        scratch.words[2].p = p30c0;
+        scratch.words[0].p = p2d40;
+        scratch.words[1].p = D_01B00A88;
+        func_01B0D470(scratch.words);
         p2d40->w30 = 0;
         p2d40->w34 = 0;
         p2d40->w38 = 0;
         p2d40->f3C = 1.0f;
-        a[0].p = o2;
-        a[1].p = D_01B00A88;
-        func_01B0CFA0(a);
-        o2->f20 = 1.0f;
-        o2->f24 = 1.0f;
-        o2->f28 = 1.0f;
-        o2->f2C = 0.9f;
-        a[1].p = D_01B00A88;
-        a[2].p = D_01B00860;
-        a[3].p = p2d40;
-        a[4].p = p830;
-        a[5].p = o2;
-        a[0].p = p3280;
-        func_01B0E7C0(a);
-        p3280->b14C = 1;
-        a[0].p = p40f0;
-        a[1].p = D_01B00AA8;
-        a[2].p = p3280;
-        a[3].i = D_01B13B5C;
-        a[4].p = D_01B13B30;
-        a[5].i = 6;
-        func_01B11798(a);
+        scratch.words[0].p = o2;
+        scratch.words[1].p = D_01B00A88;
+        func_01B0CFA0(scratch.words);
+        o2->v.x = 1.0f;
+        o2->v.y = 1.0f;
+        o2->v.z = 1.0f;
+        o2->v.w = 0.9f;
+        scratch.words[1].p = D_01B00A88;
+        scratch.words[2].p = D_01B00860;
+        scratch.words[3].p = p2d40;
+        scratch.words[4].p = p830;
+        scratch.words[5].p = o2;
+        scratch.words[0].p = p3280;
+        func_01B0E7C0(scratch.words);
+        p3280->order = 1;
+        scratch.words[0].p = p40f0;
+        scratch.words[1].p = D_01B00AA8;
+        scratch.words[2].p = p3280;
+        scratch.words[3].i = D_01B13B5C;
+        scratch.words[4].p = D_01B13B30;
+        scratch.words[5].i = 6;
+        func_01B11798(scratch.words);
         work->ticks = 0;
         work->state++;
         break;
@@ -298,22 +283,23 @@ again:
                 Word *q;
                 void *c1 = &D_01B02C00[1];
                 d = &D_01B02D40;
-                a[4].p = c1;
-                q = &a[4];
+                scratch.words[4].p = c1;
+                q = &scratch.words[4];
+                /* DEBT(ORDER): Keep q, c1 live during orbit creation. */
                 __asm__ volatile("" : "+r"(q) : "r"(c1));
-                a[5].p = a;
+                scratch.words[5].p = scratch.words;
                 func_01B09270(q);
             }
             {
                 float *v20 = d->v20;
                 f01 = 0.1f;
-                func_01B05FC0(D_01B04EB0, v20, a);
+                func_01B05FC0(&D_01B04EB0, v20, scratch.start);
             }
             {
                 s32 one = 1;
-                p = &a[4];
+                p = &scratch.words[4];
                 D_01B02D90.f2C = 64.0f;
-                a[4].p = &D_01B02D90;
+                scratch.words[4].p = &D_01B02D90;
                 D_01B02D90.f24 = 96.0f;
                 D_01B02D90.f20 = 96.0f;
                 D_01B02D90.f28 = 200.0f;
@@ -325,36 +311,36 @@ again:
                 p[2].i = one;
                 func_01B07C08(p);
                 {
-                    Obj30 *e0 = &D_01B02E80[0];
-                    Obj30 *e1 = &D_01B02E80[1];
-                    Obj150 *p33d0 = &D_01B03280[1];
+                    P6Node30 *e0 = &D_01B02E80[0];
+                    P6Node30 *e1 = &D_01B02E80[1];
+                    P6Obj150 *p33d0 = &D_01B03280[1];
                     void *p41f0 = D_01B041F0;
-                    a[4].p = e0;
+                    scratch.words[4].p = e0;
                     p[1].p = D_01B00A88;
                     func_01B0CFA0(p);
-                    func_002DD0B0(&e0->f20, d->v20);
-                    e0->f2C = 1.0f;
-                    a[4].p = e1;
+                    func_002DD0B0(&e0->v.x, d->v20);
+                    e0->v.w = 1.0f;
+                    scratch.words[4].p = e1;
                     p[1].p = D_01B00A88;
                     func_01B0CFA0(p);
-                    e1->f2C = f01;
+                    e1->v.w = f01;
                     p[1].p = D_01B00A88;
                     p[2].p = D_01B00860;
-                    a[7].p = e0;
+                    scratch.words[7].p = e0;
                     p[4].p = D_01B00830;
-                    e1->f20 = 1.0f;
-                    e1->f24 = 1.0f;
-                    e1->f28 = 1.0f;
-                    a[9].p = e1;
-                    a[4].p = p33d0;
+                    e1->v.x = 1.0f;
+                    e1->v.y = 1.0f;
+                    e1->v.z = 1.0f;
+                    scratch.words[9].p = e1;
+                    scratch.words[4].p = p33d0;
                     func_01B0E7C0(p);
-                    p33d0->b14C = one;
-                    a[4].p = p41f0;
+                    p33d0->order = one;
+                    scratch.words[4].p = p41f0;
                     p[1].p = D_01B00AA8;
-                    a[6].p = p33d0;
-                    a[7].i = D_01B13B5C;
+                    scratch.words[6].p = p33d0;
+                    scratch.words[7].i = D_01B13B5C;
                     p[4].p = D_01B13B30;
-                    a[9].i = 0;
+                    scratch.words[9].i = 0;
                     func_01B11798(p);
                 }
             }
@@ -365,10 +351,10 @@ again:
             D_01B00AD0.f38 = 1.0f;
             D_01B00AD0.f34 = 1.0f;
             D_01B00AD0.f30 = 1.0f;
-            a[4].p = &D_01B00AD0;
+            scratch.words[4].p = &D_01B00AD0;
             p[2].f = 0.02f;
             p[3].f = 1.0f;
-            a[5].i = 0;
+            scratch.words[5].i = 0;
             func_01B0C4F8(p);
             work->state++;
             goto again;
@@ -380,22 +366,23 @@ again:
             func_001CE050(D_01B006A8, 0x59);
             pB90 = &D_01B00B90;
             {
-                Word *q = &a[8];
-                register void *p2c __asm__("$3") = &D_01B02C00[0];
+                Word *q = &scratch.words[8];
+                void *p2c = &D_01B02C00[0];
+                /* DEBT(REG): Load the effect ID in the first argument register before the call. */
                 register s32 c __asm__("$4") = 0x122;
-                a[8].p = p2c;
+                scratch.words[8].p = p2c;
                 q[1].i = c;
-                q[2].p = &a[4];
+                q[2].p = &scratch.words[4];
                 func_01B09040(q);
             }
             {
-                Word *q = &a[12];
-                q[4].p = &a[4];
+                Word *q = &scratch.words[12];
+                q[4].p = &scratch.words[4];
                 q[1].p = D_01B00AA8;
-                a[12].p = pB90;
-                a[14].i = 0;
-                a[15].h[0] = 0;
-                a[15].h[1] = 0;
+                scratch.words[12].p = pB90;
+                scratch.words[14].i = 0;
+                scratch.words[15].h[0] = 0;
+                scratch.words[15].h[1] = 0;
                 func_01B07048(q);
             }
             pB90->p50 = op_oef2_a_get(D_01B00690, 9, 0);
@@ -405,7 +392,7 @@ again:
         break;
     case 60:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
-            register u32 st __asm__("$3");
+            u32 st;
             func_001CE050(D_01B006A8, 0x5A);
             st = work->state;
             work->state = st + 1;
@@ -413,7 +400,7 @@ again:
         break;
     case 61:
         if (MsEffectCheckMotion(D_01B006A8) != 0) {
-            register u32 st __asm__("$3");
+            u32 st;
             func_001CE050(D_01B006A8, 0x5B);
             st = 10000;
             work->state = st;
