@@ -63,7 +63,7 @@ typedef union {
 
 typedef struct {
     u8 pad00[8];
-    volatile unsigned long q08;
+    unsigned long q08;
     float (*light_colors)[4];
     float (*light_directions)[4];
     u8 pad18[0x18];
@@ -74,7 +74,7 @@ typedef struct {
     Vec *vector4C;
     float f50;
     float f54;
-    volatile unsigned long q58;
+    unsigned long q58;
 } DrawCtx;
 
 typedef struct {
@@ -129,7 +129,7 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 
 #define NORMALIZE_ROW(stack, index)                                                                \
     {                                                                                              \
-        register float *row __asm__("$4") = draw_frame(stack)->mtx[index];                         \
+        float *row = draw_frame(stack)->mtx[index];                         \
         func_002DCEC8(row, row);                                                                   \
     }
 
@@ -146,8 +146,8 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 
 #define TRANSFORM_LIGHT(stack, index)                                                              \
     {                                                                                              \
-        register float *row __asm__("$4") = draw_frame(stack)->light_dir[index];                   \
-        register DrawFrame *fm __asm__("$29") = (stack);                                           \
+        float *row = draw_frame(stack)->light_dir[index];                   \
+        DrawFrame *fm = (stack);                                           \
         __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
@@ -218,7 +218,7 @@ void func_01B02B28(Visitor *visitor)
         register s32 start_i __asm__("$8");
         register s32 i __asm__("$6");
         s32 zero_cnt;
-        register s32 width __asm__("$4");
+        s32 width;
         if (D_01B00040 == 0) {
             node->fA4 -= node->fA8;
         }
@@ -237,9 +237,7 @@ void func_01B02B28(Visitor *visitor)
         {
             register s32 j __asm__("$7") = i;
             s32 cond;
-            __asm__("" : "+r"(j));
             cond = (j < 256);
-            __asm__ volatile("" : "+r"(cond));
             zero_cnt = 0;
             if (cond) {
                 do {
@@ -316,12 +314,12 @@ void func_01B02B28(Visitor *visitor)
         register Vec *v120 __asm__("$6");
         register Vec *v130 __asm__("$7");
         register unsigned long q58 __asm__("$4");
-        register u8 *ctx __asm__("$16");
-        register float (*dirs)[4] __asm__("$5");
+        u8 *ctx;
+        float (*dirs)[4];
         register float f94_r __asm__("$f2");
-        register float f98_r __asm__("$f1");
+        float f98_r;
         register float ten __asm__("$f3");
-        register unsigned long q80_r __asm__("$3");
+        unsigned long q80_r;
         void *pl;
 
         q58 = D_006F2D10;
@@ -334,21 +332,19 @@ void func_01B02B28(Visitor *visitor)
         __asm__("" : "+r"(colors), "+f"(f94_r) : "r"(q58));
         f94_r *= scale;
         __asm__("" : "+r"(node) : "f"(f94_r));
-        q80_r = *(volatile unsigned long *)&node->q80;
-        pl = *(void *volatile *)&node->payload;
+        q80_r = *(unsigned long *)&node->q80;
+        pl = *(void**)&node->payload;
         __asm__ volatile("" : "+r"(pl) : "r"(q80_r));
         dirs = frame.light_dir;
-        __asm__("" : "+r"(dirs) : "r"(pl));
         frame.ctx.q58 = q58;
-        __asm__ volatile("");
         ctx = (u8 *)&frame.ctx;
         f94_r *= ten;
         __asm__ volatile("" : "+r"(ctx), "+f"(f94_r));
         frame.ctx.q08 = q80_r;
-        *(void *volatile *)&frame.ctx.payload = pl;
+        *(void**)&frame.ctx.payload = pl;
         __asm__ volatile("" : "+r"(v120));
         {
-            register s32 sz __asm__("$4") = 0x39F0;
+            s32 sz = 0x39F0;
             __asm__("" : "+r"(v120), "+r"(sz));
             *(Vec *volatile *)&frame.ctx.vector30 = v120;
             *(volatile float *)&frame.ctx.f54 = f94_r;
@@ -357,33 +353,31 @@ void func_01B02B28(Visitor *visitor)
             f98_r = *(volatile float *)&node->f98;
             *(void *volatile *)&frame.ctx.light_directions = dirs;
             f98_r *= scale;
-            __asm__("" : "+f"(f98_r) : "m"(frame.ctx.light_directions));
             *(void *volatile *)&frame.ctx.matrix = frame.mtx;
             f98_r *= ten;
             f94_r += f98_r;
             frame.ctx.f50 = f94_r;
 
             {
-                register u8 *spr __asm__("$10");
-                register u8 *nrm_base __asm__("$23");
+                u8 *spr;
+                u8 *nrm_base;
                 register u8 *cur __asm__("$8");
-                register u8 *tri __asm__("$7");
+                u8 *tri;
                 register u8 *prim __asm__("$9");
-                register u8 *next_tri __asm__("$25");
+                u8 *next_tri;
                 u_long128 *tbl;
                 u32 init_cnt;
                 u32 mesh_cnt;
 
                 spr = func_002B3888(sz);
-            __asm__("" : "+r"(spr)); /* DEBT(CSE): keep spr in $t2 */
 
             {
-                register unsigned long c6 __asm__("$6") = 6UL;
+                unsigned long c6 = 6UL;
                 register u_long128 *t __asm__("$8");
                 register u8 *buf0 __asm__("$5");
-                register unsigned long q08 __asm__("$4");
-                register u8 *buf_end __asm__("$3");
-                register u_long128 q __asm__("$2");
+                unsigned long q08;
+                u8 *buf_end;
+                u_long128 q;
                 M2C_FIELD(spr, unsigned long *, 0x18) = c6;
                 __asm__ volatile("");
                 t = D_01B014C0;
@@ -410,7 +404,7 @@ void func_01B02B28(Visitor *visitor)
             {
                 register void *scl __asm__("$5") = frame.ctx.vector4C;
                 register void *mtx __asm__("$9") = frame.ctx.matrix;
-                register void *col __asm__("$6") = frame.ctx.vector30;
+                void *col = frame.ctx.vector30;
                 CHR_VU0_INIT_STATE(spr, ctx, tbl, mtx, scl, col);
             }
 
@@ -426,12 +420,11 @@ void func_01B02B28(Visitor *visitor)
                     u8 *mesh = M2C_FIELD(spr, u8 **, 0x1DC);
                     u8 *model;
                     u8 *vtx, *pr;
-                    register u32 offC __asm__("$5");
+                    u32 offC;
                     CHR_VU0_MUL_MTX(spr, M2C_FIELD(mesh, void **, 4));
                     model = M2C_FIELD(mesh, u8 **, 0);
                     vtx = model + M2C_FIELD(model, u32 *, 8);
                     pr = model + M2C_FIELD(model, u32 *, 4);
-                    __asm__("" : "+r"(vtx));
                     offC = M2C_FIELD(model, u32 *, 0xC);
                     *(volatile u8 **)(spr + 0x1D4) = vtx;
                     *(volatile u8 **)(spr + 0x1D8) = pr;
@@ -440,7 +433,7 @@ void func_01B02B28(Visitor *visitor)
                     M2C_FIELD(spr, u8 **, 0x1D0) = model;
                     __asm__("" : : : "memory");
                     do {
-                        register s32 tri_cnt __asm__("$2");
+                        s32 tri_cnt;
                         prim = M2C_FIELD(spr, u8 **, 0x1D8);
                         if (M2C_FIELD(prim, s8 *, 1) != 0x10) {
                             goto flush_cur_live;
@@ -453,7 +446,7 @@ void func_01B02B28(Visitor *visitor)
                             register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010;
                             register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020;
                             register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000;
-                            register u32 c4 __asm__("$30") = 4;
+                            u32 c4 = 4;
                             goto tri_loop_entry;
                             do {
                                 prim = M2C_FIELD(spr, u8 **, 0x1D8);
@@ -464,21 +457,20 @@ void func_01B02B28(Visitor *visitor)
                                     register u8 *vtx_base __asm__("$6");
                                     register u32 i0 __asm__("$24");
                                     register u32 i1 __asm__("$11");
-                                    register u32 i2 __asm__("$12");
-                                    register u32 u0 __asm__("$13");
-                                    register u32 v0 __asm__("$14");
-                                    register u32 u1 __asm__("$15");
-                                    register u32 v1 __asm__("$16");
+                                    u32 i2;
+                                    u32 u0;
+                                    u32 v0;
+                                    u32 u1;
+                                    u32 v1;
                                     register u32 u2 __asm__("$17");
                                     register u32 v2 __asm__("$18");
-                                    register u8 *vp0 __asm__("$2");
-                                    register u8 *vp1 __asm__("$4");
-                                    register u8 *vp2 __asm__("$3");
-                                    __asm__("" : "+r"(lim));
+                                    u8 *vp0;
+                                    u8 *vp1;
+                                    u8 *vp2;
                                     if ((u32)(lim - cur) < 0x160U) {
-                                        register u8 *buf_start __asm__("$4");
+                                        u8 *buf_start;
                                         u32 toggle;
-                                        register u8 *new_buf __asm__("$3");
+                                        u8 *new_buf;
                                         register u8 *end_adj __asm__("$3");
                                         M2C_FIELD(cur, unsigned long *, 0) = 0x8000UL;
                                         next_tri = tri + 0x1C;
@@ -499,13 +491,11 @@ void func_01B02B28(Visitor *visitor)
                                         end_adj = buf_start - 0x10;
                                         __asm__ volatile("" : "+r"(end_adj));
                                         {
-                                            register u32 madr __asm__("$2") = 0x80000000U;
+                                            u32 madr = 0x80000000U;
                                             u32 qwc;
-                                            register u32 c256 __asm__("$4");
+                                            u32 c256;
                                             register u32 c7168 __asm__("$5");
-                                            __asm__("" : "+r"(madr));
                                             *d_stat = c4;
-                                            __asm__ volatile("" : "+r"(madr), "+r"(end_adj));
                                             madr = (u32)buf_start | madr;
                                             qwc = (u32)(cur - end_adj);
                                             *d2_madr = madr;
@@ -567,7 +557,7 @@ void func_01B02B28(Visitor *visitor)
                                         *(volatile u32 *)(spr + 0xF4) = v2;
                                         f1 = M2C_FIELD(vp1, float *, 0);
                                         *(u8 *volatile *)(spr + 0x39E0) = vp2;
-                                        *(volatile float *)(spr + 0x70) = f1;
+                                        *(float *)(spr + 0x70) = f1;
                                         M2C_FIELD(spr, float *, 0x74) = M2C_FIELD(vp1, float *, 4);
                                         f1 = M2C_FIELD(vp1, float *, 8);
                                         M2C_FIELD(spr, float *, 0x78) = f1;
@@ -583,7 +573,7 @@ void func_01B02B28(Visitor *visitor)
                                     tri = next_tri;
                                 }
                                 {
-                                    register s32 tc __asm__("$6") = M2C_FIELD(spr, u16 *, 0x39E4) - 1;
+                                    s32 tc = M2C_FIELD(spr, u16 *, 0x39E4) - 1;
                                     M2C_FIELD(spr, u16 *, 0x39E4) = tc;
                                     tri_cnt = tc;
                                 }
@@ -593,7 +583,7 @@ void func_01B02B28(Visitor *visitor)
                         M2C_FIELD(spr, u8 **, 0x1D8) = tri;
                     } while (M2C_FIELD(tri, s8 *, 1) != -1);
                     {
-                        register u32 rem __asm__("$2") = M2C_FIELD(spr, u8 *, 0x39E6) - 1;
+                        u32 rem = M2C_FIELD(spr, u8 *, 0x39E6) - 1;
                         M2C_FIELD(spr, u8 **, 0x1DC) += 0x10;
                         M2C_FIELD(spr, u8 *, 0x39E6) = rem;
                         mesh_cnt = rem & 0xFF;
@@ -615,10 +605,10 @@ void func_01B02B28(Visitor *visitor)
                     end_adj = buf_start - 0x10;
                     __asm__("" : "+r"(end_adj));
                     {
-                        register u32 v_stat __asm__("$3") = 4;
+                        u32 v_stat = 4;
                         register volatile u32 *r_stat __asm__("$2") = (volatile u32 *)0x1000E010;
-                        register volatile u32 *r_madr __asm__("$5") = (volatile u32 *)0x1000A010;
-                        register u32 v_madr __asm__("$4") = (u32)buf_start | 0x80000000U;
+                        volatile u32 *r_madr = (volatile u32 *)0x1000A010;
+                        u32 v_madr = (u32)buf_start | 0x80000000U;
                         *r_stat = v_stat;
                         *r_madr = v_madr;
                     }
@@ -629,7 +619,6 @@ void func_01B02B28(Visitor *visitor)
                 }
             }
             func_002B39C0(0x39F0);
-            __asm__ volatile("");
             }
         }
     }
