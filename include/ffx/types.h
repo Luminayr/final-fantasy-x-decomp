@@ -89,8 +89,6 @@ typedef struct ChrUpdateLink {
 
 typedef struct { s64 lo, hi; } V128; /* DEBT(TYPE): 16-byte value copied as two doublewords (vector/quad) */
 
-typedef struct { float f; u8 pad[12]; } ChrFx; /* 16-byte stride record at Chr+0x53C, only first float known */
-
 typedef struct ChrHdr ChrHdr;
 
 typedef struct {
@@ -119,6 +117,19 @@ typedef struct GsPt {
 
 typedef struct ChrParam ChrParam;
 
+typedef struct {
+    u16 h00;
+    s16 h02;
+    s16 h04;
+    s16 h06;
+    s16 h08;
+    s16 h0A;
+    s16 h0C;
+    s16 h0E;
+    s16 h10;
+    s16 h12;
+} ChrBoneInit;
+
 struct ChrHdr {
     u8 pad00[0x4];
     u16 h04;
@@ -127,6 +138,10 @@ struct ChrHdr {
     u16 h0A;
     u8 pad0C[0x4];
     s32 w10;
+    u8 pad14[8];
+    ChrBoneInit *boneInit;
+    u8 pad20[12];
+    u16 h2C;
 };
 
 typedef struct ChrTextureImage {
@@ -212,6 +227,50 @@ enum {
     CHR_TWEEN_COUNT
 };
 
+typedef struct ChrBoneS16Vec {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} ChrBoneS16Vec;
+
+typedef struct ChrBoneRaw120 {
+    ChrBoneS16Vec rot;
+    ChrBoneS16Vec pos;
+    ChrBoneS16Vec scl;
+} ChrBoneRaw120;
+
+struct ChrSlot {
+    const ChrSlot *parent;
+    s32 index;
+    u8 pad08[8];
+    float matrix10[4][4];
+    float matrix50[4][4];
+    u8 u90[0x30];
+    float pos[4];
+    s32 wD0, wD4;
+    u8 padD8[0x10];
+    float fE8;
+    u8 padEC[4];
+    float rotation[3], fFC;
+    float translation[3], f10C;
+    float scale[3], f11C;
+    ChrBoneRaw120 raw120;
+    u8 pad138[8];
+};
+
+typedef struct ChrBoneRemap {
+    u16 h00, count;
+    u8 pad04[4];
+    u16 indices[1];
+} ChrBoneRemap;
+
+typedef struct ChrMotionClip {
+    s16 frameCount;
+    s16 pad02;
+    s16 *samples;
+} ChrMotionClip;
+
 struct Chr {
     u16 h00;
     s8 active;
@@ -272,12 +331,9 @@ struct Chr {
     ChrHdr * hdr;
     ChrParam * param;
     u8 pad1D4[0xC];
-    u8 u1E0[0x10]; /* DEBT(TYPE): default slot data, compared by func_00103358 */
-    u8 u1F0[0x40];
-    u8 u230[0x40];
-    u8 pad270[0xB0];
+    ChrSlot rootBone;
     ChrSlot * slots;
-    u8 pad324[0x4];
+    void *p324;
     FloatTween tweens[CHR_TWEEN_COUNT];
     u8 pad37C[0x88];
     s32 w404;
@@ -307,18 +363,18 @@ struct Chr {
     float f508;
     float f50C;
     float f510;
-    u8 pad514[0xC];
+    u8 pad514[8];
+    float optHeight;
     float f520;
     u8 pad524[4];
     float f528;
     float collisionTop;
-    u8 pad530[0xC];
-    ChrFx fx[1];
-    u8 pad54C[0x154];
+    ChrVector optPositions[22];
+    ChrVector previous6A0;
     ChrVector v6A0;
     ChrVector v6B0;
-    V128 v6C0;
-    u8 pad6D0[0x10];
+    ChrVector v6C0;
+    ChrVector v6D0;
     s32 w6E0;
     s32 w6E4;
     u8 *work6E8; /* DEBT(NAME): allocation used by Ch_TextureReMapping. */
@@ -337,7 +393,7 @@ struct Chr {
     s8 clutEnabled;
     u8 pad715[0xB];
     s32 w720;
-    u8 pad724[0xC];
+    s32 w724, w728, w72C;
     s16 h730;
     s16 h732;
     s16 h734;
@@ -353,20 +409,25 @@ struct Chr {
     s8 b74A;
     u8 pad74B;
     s32 w74C;
-    u8 pad750[0x4];
+    s32 w750;
     ChrUpdateLink *p754;
     ChrUpdateLink *p758;
     s16 h75C;
-    u8 pad75E[0xA];
+    s16 h75E, h760, h762;
+    ChrBoneRemap *boneRemap;
     s32 w768[20];
     u8 pad7B8[0x7E8 - 0x7B8];
     s32 w7E8;
-    u8 pad7EC[8];
+    s32 w7EC;
+    u8 pad7F0[4];
     s32 w7F4;
-    u8 pad7F8[0xC];
+    s8 b7F8;
+    u8 pad7F9[3];
+    u16 h7FC, pad7FE;
+    void *p800;
     s32 w804;
     s32 w808;
-    u8 pad80C[0x4];
+    ChrMotionClip *motionClip;
     float f810;
     float f814;
     float f818;
@@ -389,20 +450,6 @@ typedef struct { s8 b0; s8 kind; s16 off; } RegEntry; /* DEBT(NAME): guessed 4-b
 
 typedef struct { u16 h0; u8 pad2[2]; s32 w4; } ChrSlotData;
 
-struct ChrSlot { /* size 0x140 */
-    ChrSlotData *data;
-    u8 pad04[0x8C];
-    u8 u90[0x30];      /* 4x4 element matrix; its translation row is split out as pos */
-    float pos[4];
-    s32 wD0;
-    s32 wD4;
-    u8 padD8[0x10];
-    float fE8;
-    u8 padEC[4];
-    float rotation[3];
-    u8 padFC[0x44];
-};
-
 struct ChrEnt { /* size 0x30 */
     ChrSlotData *data;
     s32 w04; /* DEBT(NAME): saved by func_00123878. */
@@ -415,7 +462,7 @@ struct ChrEnt { /* size 0x30 */
 
 typedef struct { s32 w0, w4, w8; } Triple; /* DEBT(NAME) */
 
-typedef struct { u16 key; s16 val; u8 pad[12]; } ParamEntry; /* DEBT(NAME) 16-byte records */
+typedef struct { u16 key; s16 val; float offset[3]; } ParamEntry;
 
 struct ParamTbl {
     u8 pad00[0x20];

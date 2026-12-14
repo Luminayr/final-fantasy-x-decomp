@@ -67,7 +67,7 @@ extern float D_006A39E8;
 extern void func_002DD0C0(void *, void *);
 extern void func_002DD0B0(void *, void *);
 extern void func_002DD068(void *, void *, float);
-extern void func_002DCE38(void *, void *, void *);
+extern void func_002DCE38(void *, const void *, const void *);
 extern void func_002DCEC8(void *, void *);
 extern float func_002DCEA0(void *, void *);
 extern float KeVu0VecLenXY(void *);
@@ -225,7 +225,7 @@ extern float D_006A39E8;
 void func_002DD0C0(void *, void *);
 void func_002DD0B0(void *, void *);
 void func_002DD068(void *, void *, float);
-void func_002DCE38(void *, void *, void *);
+void func_002DCE38(void *, const void *, const void *);
 
 typedef struct {
     R6Hb hb;

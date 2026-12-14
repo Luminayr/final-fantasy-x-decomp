@@ -408,7 +408,7 @@ void func_0010B7A8(Chr *chr, s32 i, void *dst)
     if (dst) {
         ChrSlotData *d = chr->ents[i].data;
 
-        func_002DCE38(dst, chr->u1F0, chr->slots[d->h0].u90);
+        func_002DCE38(dst, chr->rootBone.matrix10, chr->slots[d->h0].u90);
     }
 }
 
@@ -1007,9 +1007,9 @@ void func_0010C278(Chr *chr)
         ChrEnt *ent = &chr->ents[i];
         if (ent->b18 == 0 && ent->f14 != 0.0f) {
             func_0010EB70(ent->f14 * alpha);
-            func_002DCE38(mat0, chr->u230, chr->slots[*(u16 *)ent->data].u90);
+            func_002DCE38(mat0, chr->rootBone.matrix50, chr->slots[*(u16 *)ent->data].u90);
             func_002DCE38(&D_003036B0, camMat, mat0);
-            func_002DCE38(D_00303760, chr->u1F0, chr->slots[*(u16 *)ent->data].u90);
+            func_002DCE38(D_00303760, chr->rootBone.matrix10, chr->slots[*(u16 *)ent->data].u90);
             func_002DCE38(D_003037A0, mat140, D_00303760);
             func_002DCE38(D_00303720, D_0057EA10, D_00303760);
             if ((u32)(mode - 2) < 2) {

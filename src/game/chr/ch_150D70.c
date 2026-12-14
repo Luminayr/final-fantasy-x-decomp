@@ -477,10 +477,7 @@ int Ch_OptposGet_(Actor *actor, void *op, ScriptCtx *sc, int mode)
     int x;
     int id;
     Chr *c;
-    union {
-        float f[4];
-        V128 v;
-    } pos;
+    ChrVector pos;
 
     z = AtelPopStackInteger(actor, sc);
     y = AtelPopStackInteger(actor, sc);
@@ -499,23 +496,23 @@ int Ch_OptposGet_(Actor *actor, void *op, ScriptCtx *sc, int mode)
     }
     switch (mode) {
     case 0:
-        Ch_OptposGet(c, bone, pos.f);
+        Ch_OptposGet(c, bone, &pos);
         break;
     case 1:
-        Ch_OptposGet(c, 0, pos.f);
+        Ch_OptposGet(c, 0, &pos);
         break;
     case 2:
-        pos.v = c->v6C0;
+        pos.packed = c->v6C0.packed;
         break;
     }
     if (x != 0) {
-        *(float *)x = pos.f[0]; /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
+        *(float *)x = pos.value.x; /* DEBT(CAST): AtelGetRealVarAdrs returns the address as int */
     }
     if (y != 0) {
-        *(float *)y = pos.f[1]; /* DEBT(CAST) */
+        *(float *)y = pos.value.y; /* DEBT(CAST) */
     }
     if (z != 0) {
-        *(float *)z = pos.f[2]; /* DEBT(CAST) */
+        *(float *)z = pos.value.z; /* DEBT(CAST) */
     }
     return 0;
 }

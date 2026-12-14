@@ -3201,7 +3201,7 @@ void op_et_tex_load_triger(int a);
 void func_002B2A80(); /* DEBT(TYPE): asm reads (void *a, int b, int c); C callers c_2567F0.c:72,c_2567F0.c:81 pass 0 */
 void *func_002B3888(int a);
 int func_002DBF78(int address, int mode, int timeout);
-void func_002DCE38(void *a, void *b, void *c);
+void func_002DCE38(void *a, const void *b, const void *c);
 
 /* ---- functions of the w9 chunks, 0x2781C8-0x2A1680 ---- */
 void func_002781C8(void);

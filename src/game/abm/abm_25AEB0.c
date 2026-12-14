@@ -893,7 +893,7 @@ extern u8 D_00338260[];
 extern u8 D_0033CA20[];
 extern u8 D_00355630[];
 void func_002DD128(void *);
-void func_002DCE38(void *, void *, void *);
+void func_002DCE38(void *, const void *, const void *);
 void func_0025CB68(void)
 {
     float modelMatrix[16] __attribute__((aligned(16)));

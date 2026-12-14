@@ -106,7 +106,7 @@ void Ch_NeckInit(Chr *chr)
         func_002DD270(rotation, rotation, slot->rotation[0]);
         func_002DD318(rotation, rotation, slot->rotation[1]);
         func_002DD1C8(rotation, rotation, slot->rotation[2]);
-        func_002DCE38(neck->m20, (u8 *)slot->data + 0x90, rotation);
+        func_002DCE38(neck->m20, slot->parent->u90, rotation);
         func_002DD0C0(neck->m60, neck->m20);
         Sg_MatrixToQuaternion(neck->m60, neck->qA0);
         neck->f10 = 3.141592f / 2.0f;

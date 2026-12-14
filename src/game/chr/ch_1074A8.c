@@ -406,7 +406,7 @@ void func_00107EC8(Chr *chr)
 
 void func_00108178(Chr *chr, float a, float b)
 {
-    register u8 *saved_reg_gp __asm__("$28");
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     float c;
 
     if (b != 0.0f) {
@@ -473,7 +473,7 @@ void Ch_CalcElement(Chr *chr)
     float m40[4][4];
     Vec4CE v80;
     s32 i;
-    ChrSlot *slot = (ChrSlot *)chr->u1E0;
+    ChrSlot *slot = &chr->rootBone;
 
     func_002DD128(slot->u90);
     func_002DD128((u8 *)slot + 0x10);
@@ -582,7 +582,7 @@ void Ch_CalcElement(Chr *chr)
             SPAD_MAT[3][0] = *(float *)((u8 *)slot + 0x100);
             SPAD_MAT[3][1] = *(float *)((u8 *)slot + 0x104);
             SPAD_MAT[3][2] = *(float *)((u8 *)slot + 0x108);
-            func_002DCE38(slot->u90, (u8 *)slot->data + 0x90, SPAD_MAT);
+            func_002DCE38(slot->u90, slot->parent->u90, SPAD_MAT);
             if (slot->wD4 != 0) {
                 Ch_ElemCalcQuaternion(slot);
             }
@@ -646,9 +646,9 @@ s32 Ch_ElemGetAttr(Chr *chr, s32 key, s32 *out, void *vec)
 
                     __asm__("lwc1 %0, -0x7EA8($gp)" : "=f"(c));
                     s = c / p->f30 / p->f30 * p->f38;
-                    d->x = *(float *)&e->pad[0] * s;
-                    d->y = *(float *)&e->pad[4] * s;
-                    d->z = *(float *)&e->pad[8] * s;
+                    d->x = e->offset[0] * s;
+                    d->y = e->offset[1] * s;
+                    d->z = e->offset[2] * s;
                     d->w = 1.0f;
                 }
                 return 1;
@@ -665,43 +665,31 @@ s32 Ch_ElemGetAttr(Chr *chr, s32 key, s32 *out, void *vec)
 
 s32 func_001088E0(Chr *chr, s32 i)
 {
-    return chr->fx[i].f != 0;
+    return chr->optPositions[i].value.w != 0;
 }
-
-typedef union {
-    V128 q;
-    Vec4 v;
-} OptVec;
-
-typedef struct {
-    u8 pad000[0x220];
-    Vec4 pos220;
-    u8 pad230[0x300];
-    OptVec opt530[1];
-} ChrOptView;
 
 void Ch_OptposGet(Chr *a, int i, void *b)
 {
-    ChrOptView *chr = (ChrOptView *)a;
-    OptVec *dst = (OptVec *)b;
+    Chr *chr = a;
+    ChrVector *dst = b;
 
-    if (chr->opt530[i].v.w == 0.0f) {
-        if (chr->opt530[0].v.w == 0.0f) {
-            dst->v.x = chr->pos220.x;
-            dst->v.y = chr->pos220.y;
-            dst->v.z = chr->pos220.z;
-            dst->v.w = 1.0f;
+    if (chr->optPositions[i].value.w == 0.0f) {
+        if (chr->optPositions[0].value.w == 0.0f) {
+            dst->value.x = chr->rootBone.matrix10[3][0];
+            dst->value.y = chr->rootBone.matrix10[3][1];
+            dst->value.z = chr->rootBone.matrix10[3][2];
+            dst->value.w = 1.0f;
         } else {
-            dst->q = chr->opt530[0].q;
+            dst->packed = chr->optPositions[0].packed;
         }
     } else {
-        dst->q = chr->opt530[i].q;
+        dst->packed = chr->optPositions[i].packed;
     }
 }
 
 void func_00108990(Chr *chr, V128 *dst)
 {
-    *dst = chr->v6C0;
+    *dst = chr->v6C0.packed;
 }
 
 void func_001089A8(Chr *a, void *b)
@@ -737,31 +725,25 @@ void func_00108A40(Chr *chr, V128 *dst)
 
 void func_002DCE08(void *dst, void *m, void *v);
 
-typedef union {
-    u64 d[2];
-    Vec4 v;
-} Vec4D;
-
 void Ch_OptposCalc(Chr *chr)
 {
-    register u8 *saved_reg_gp __asm__("$28");
-    ChrOptView *ov = (ChrOptView *)chr;
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     ChrParam *p = chr->param;
     ParamTbl *t;
     ParamEntry *e;
     s32 i;
     s32 n;
     float s;
-    Vec4D v0;
-    Vec4D v1;
-    Vec4D v2;
-    Vec4D v3;
+    ChrVector v0;
+    ChrVector v1;
+    ChrVector v2;
+    ChrVector v3;
     float m[4][4];
     float dy1;
     float dy2;
 
     for (i = 21; i >= 0; i--) {
-        ov->opt530[i].v.w = 0.0f;
+        chr->optPositions[i].value.w = 0.0f;
     }
     t = p->tbl6C;
     if (t == 0) {
@@ -773,50 +755,50 @@ void Ch_OptposCalc(Chr *chr)
     for (i = 0; i < n; i++, e++) {
         s32 idx = e->key & 0x3FFF;
 
-        func_002DCE38(m, (u8 *)chr + 0x1F0, chr->slots[e->val].u90);
+        func_002DCE38(m, chr->rootBone.matrix10, chr->slots[e->val].u90);
         switch ((s16)e->key & 0xC000) {
         case 0:
         case 0x8000:
-            ov->opt530[idx].v.x = m[3][0];
-            ov->opt530[idx].v.y = m[3][1];
-            ov->opt530[idx].v.z = m[3][2];
+            chr->optPositions[idx].value.x = m[3][0];
+            chr->optPositions[idx].value.y = m[3][1];
+            chr->optPositions[idx].value.z = m[3][2];
             break;
         case 0x4000:
-            v1.v.x = *(float *)&e->pad[0] * s;
-            v1.v.y = *(float *)&e->pad[4] * s;
-            v1.v.z = *(float *)&e->pad[8] * s;
-            v1.v.w = 1.0f;
-            func_002DCE08(&ov->opt530[idx], m, &v1);
+            v1.value.x = e->offset[0] * s;
+            v1.value.y = e->offset[1] * s;
+            v1.value.z = e->offset[2] * s;
+            v1.value.w = 1.0f;
+            func_002DCE08(&chr->optPositions[idx], m, &v1);
             break;
         }
-        ov->opt530[idx].v.w = 1.0f;
+        chr->optPositions[idx].value.w = 1.0f;
     }
     Ch_OptposGet(chr, 0, &v2);
-    *(Vec4D *)((u8 *)chr + 0x6C0) = v2;
-    *(float *)((u8 *)chr + 0x6C4) -= *(float *)((u8 *)chr + 0x500);
+    chr->v6C0 = v2;
+    chr->v6C0.value.y -= chr->f500;
     Ch_OptposGet(chr, 7, &v2);
     Ch_OptposGet(chr, 8, &v3);
-    v2.v.x = (v2.v.x + v3.v.x) * 0.5f;
-    v2.v.z = (v2.v.z + v3.v.z) * 0.5f;
-    v2.v.y = (v2.v.y > v3.v.y) ? v2.v.y : v3.v.y;
+    v2.value.x = (v2.value.x + v3.value.x) * 0.5f;
+    v2.value.z = (v2.value.z + v3.value.z) * 0.5f;
+    v2.value.y = (v2.value.y > v3.value.y) ? v2.value.y : v3.value.y;
     Ch_OptposGet(chr, 1, &v3);
-    *(Vec4D *)((u8 *)chr + 0x690) = *(Vec4D *)((u8 *)chr + 0x6A0);
-    v2.v.x = v3.v.x = (v3.v.x + v2.v.x) * 0.5f;
-    v2.v.z = v3.v.z = (v3.v.z + v2.v.z) * 0.5f;
-    *(Vec4D *)((u8 *)chr + 0x6A0) = v2;
-    *(Vec4D *)((u8 *)chr + 0x6B0) = v3;
-    dy1 = *(float *)((u8 *)chr + 0x6B4) - *(float *)((u8 *)chr + 0x6A4);
+    chr->previous6A0 = chr->v6A0;
+    v2.value.x = v3.value.x = (v3.value.x + v2.value.x) * 0.5f;
+    v2.value.z = v3.value.z = (v3.value.z + v2.value.z) * 0.5f;
+    chr->v6A0 = v2;
+    chr->v6B0 = v3;
+    dy1 = chr->v6B0.value.y - chr->v6A0.value.y;
     if (dy1 < 0.0f) {
         dy1 = -dy1;
     }
-    *(float *)((u8 *)chr + 0x51C) = dy1;
-    dy2 = chr->position.value.y - *(float *)((u8 *)chr + 0x6A4);
+    chr->optHeight = dy1;
+    dy2 = chr->position.value.y - chr->v6A0.value.y;
     if (dy2 < 0.0f) {
         dy2 = -dy2;
     }
-    v2.v.y -= dy1 * *(float *)(saved_reg_gp - 0x7EA0);
-    *(float *)((u8 *)chr + 0x520) = dy2;
-    *(Vec4D *)((u8 *)chr + 0x6D0) = v2;
+    v2.value.y -= dy1 * *(float *)(saved_reg_gp - 0x7EA0);
+    chr->f520 = dy2;
+    chr->v6D0 = v2;
 }
 
 void func_00108DA0(Chr *chr, s32 i, s32 v)
@@ -1015,8 +997,8 @@ void Ch_MoveChrBlk(s32 a, s32 b)
                 if (chr->w708 != 0) {
                     func_001603E0(((Rec12C *)chr->param)->w14, chr->w70C);
                 }
-                if (*(s32 *)&chr->pad75E[6] != 0) {
-                    *(s32 *)&chr->pad75E[6] += diff;
+                if (chr->boneRemap != 0) {
+                    chr->boneRemap = (ChrBoneRemap *)((u8 *)chr->boneRemap + diff);
                 }
             }
         }
@@ -1270,7 +1252,7 @@ s8 func_00109BE8(void)
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_00109BF8(void *arg0) {
-    register u8 *saved_reg_gp __asm__("$28");
+    register u8 *saved_reg_gp __asm__("$28"); /* DEBT(REG): address the animation constants relative to the EE global pointer */
     (*(float *)((u8 *)(arg0) + (0x4E4))) = (float) (*(float *)((u8 *)(saved_reg_gp) + (-0x7E90)));
 }
 
