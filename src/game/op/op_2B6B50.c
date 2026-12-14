@@ -1,6 +1,7 @@
 /* tu_331 0x2b6b50-0x2cec08: medium; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: misc wrappers (see w10.h). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -809,7 +810,6 @@ extern void func_002D0F10(void *, void *, void *);
 extern void func_002D14D8(void *, void *, void *);
 extern void func_002D17F0(void *, void *, void *);
 extern void op_unit_m(void *);
-extern void *D_003F395C;
 extern void func_002B3778(void);
 extern u8 *func_002B73D8(void *omd, void *req, void *spr);
 extern void func_002B37A0(void);
@@ -3662,7 +3662,7 @@ int func_002CBCC0(void *omdArg, void *reqArg, s32 zValArg, u32 alphaRegArg)
     }
 
     func_002B3778();
-    func_002DBA28(D_003F395C, (u32)spr + 0x80000400U);
+    func_002DBA28(D_003F395C, (void *)((u32)spr + 0x80000400U));
 
     prim = omd + *(s32 *)(omd + 0x4);
     vtxBuf = *(u8 **)(spr + 0x394);
@@ -3779,7 +3779,7 @@ next_prim:
     D_006F2E60[4] += *(s32 *)(spr + 0x1E0);
     D_006F2E60[3] += *(s32 *)(spr + 0x1E4);
     func_002B3778();
-    func_002DBA28(D_003F395C, (u32)spr + 0x80000480U);
+    func_002DBA28(D_003F395C, (void *)((u32)spr + 0x80000480U));
     func_002B3778();
     __asm__("" : : "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal)); /* DEBT(REG): keep $s7, $s0, $s2, $s1 live */
     {
@@ -3807,7 +3807,6 @@ extern u8 D_006F3B20[];
 extern u8 D_006F2CE0[];
 extern u8 D_006F3960[];
 extern u8 D_006F3B20[];
-extern void *D_003F395C;
 extern void func_002B3778(void);
 
 void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
@@ -3959,7 +3958,7 @@ void *func_002CD590(void *shapeArg, ShapeDrawParams *draw)
                 *(s64 *)hdr = qwc + 0x6FFFFFFF;
                 func_002B3778();
                 __asm__("" : : : "$2");
-                func_002DBA28(D_003F395C, (int)((u32)hdr | 0x80000000));
+                func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(hdr));
                 func_002B3778();
                 func_002B39C0(0x1800);
                 return draw->packet;

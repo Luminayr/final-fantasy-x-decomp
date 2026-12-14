@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 /* Three-pass shard renderer: back-face and guard-band culls each OMD type-3 triangle on VU0 and streams ten-triangle
  * GIF packets from two alternating scratchpad banks. Each triangle packet carries a pass with the mesh UVs, a pass
  * with the overlay mesh UVs shifted by (u, v), and a pass whose texture coordinates follow the view-space normals.
@@ -121,7 +122,7 @@ void DRAW_SHARD(OmdH *mesh, OmdH *overlayMesh, ShardMatrix model, ShardMatrix no
     s32 fogColor[4];
     ShardQword colors[3];
     ShardVec normal;
-    void *ch;
+    DmaChannel *ch;
     s16(*normals)[3];
     ShardQword *p, *q, *r, *pkt;
     OmdPrimH *group, *otherGroup;
@@ -267,7 +268,7 @@ void DRAW_SHARD(OmdH *mesh, OmdH *overlayMesh, ShardMatrix model, ShardMatrix no
                 p += 23;
                 if (++used >= 10) {
                     func_002DA610(0, 0);
-                    func_002DBA28(ch, (u32)pkt | 0x80000000);
+                    func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                     used = 0;
                     info ^= 1;
                     p = (ShardQword *)(info == 0 ? 0x70000000 : 0x70002000);
@@ -283,7 +284,7 @@ void DRAW_SHARD(OmdH *mesh, OmdH *overlayMesh, ShardMatrix model, ShardMatrix no
             pkt->w[0] = (used * 34) | 0x70000000;
             used = 0;
             func_002DA610(0, 0);
-            func_002DBA28(ch, (u32)pkt | 0x80000000);
+            func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
             info ^= 1;
             p = (ShardQword *)(info == 0 ? 0x70000000 : 0x70002000);
             pkt = p;

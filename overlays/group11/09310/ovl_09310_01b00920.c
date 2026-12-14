@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -10,12 +11,10 @@ typedef union {
 } Qword;
 
 extern int func_002DA610(s32 a0, s32 a1);
-extern void *func_002DB6D8(s32 a0);
-extern void func_002DBA28(void *address, int memory);
 
 void ovl_09310_01b00920(void)
 {
-    void *ch;
+    DmaChannel *ch;
     Qword *spad;
 
     func_002DA610(0, 0);
@@ -46,6 +45,6 @@ void ovl_09310_01b00920(void)
     spad->d[0] = 0;
     spad->d[1] = 8;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

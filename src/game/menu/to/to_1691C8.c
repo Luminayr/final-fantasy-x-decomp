@@ -1,5 +1,6 @@
 /* tu_110 0x1691c8-0x16cd98: low; ~TOMenuMainHelpSleep (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q3.h"
 #include "ffx/w2.h"
 #include "ffx/r1.h"
@@ -1060,7 +1061,7 @@ void func_0016AC00(void)
     int count;
     int i;
     u8 *pkt;
-    register void *ch __asm__("$23");
+    register DmaChannel *ch __asm__("$23"); /* DEBT(REG): retain GIF channel in s7 across packet draws. */
     To16AC00Ent *ent;
 
     pkt = Sg_PacketGetPtr();
@@ -1072,7 +1073,7 @@ void func_0016AC00(void)
         ent = (To16AC00Ent *)(D_0030E0C8 + *(s32 *)hdr);
         count = *(s16 *)(hdr + 4);
         func_002DA610(0, 0);
-        ch = (void *)func_002DB6D8(2);
+        ch = func_002DB6D8(2);
         for (i = 0; i < count; ) {
             int r18;
             int r24;

@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "color_track.h"
 #include "p8_types.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09396 (0x01B01378..0x01B01798)
@@ -69,9 +70,7 @@ extern void func_01B01030(void);
 extern void func_01B01110(P8Task *);
 
 int func_002DA610(int, int);
-void *func_002DB6D8(int);
 void func_0011A538(int *);
-void func_002DBA28(void *address, int memory);
 int func_002DAB10(void *, short, short, short, short, short, short, short);
 void func_002F8660(int);
 int func_002DADD0(void *, void *);
@@ -88,7 +87,7 @@ void func_01B01378(void)
     u8 buf[0x70];
     int disp[4];
     int d;
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     Work09396 *w;
     u8 *mgr;
@@ -171,7 +170,7 @@ void func_01B01378(void)
     p->d[0] = D_006F2CE0[12];
     p->d[1] = 0x47ULL;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     func_002DAB10(buf, 0x1A00, 8, 10, 0, 0, 0x200, 0x1A0);

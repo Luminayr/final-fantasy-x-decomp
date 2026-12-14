@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 /* Three-pass mesh renderer: every triangle becomes one 36-qword scratchpad packet with three 12-qword GIF passes.
  * Pass 1 maps the caller's UV stream, pass 2 the mesh UVs with the face colors and pass 3 an environment
  * reflection from the rotated normals. All three share the projected XYZ.
@@ -34,8 +35,6 @@ typedef struct {
 } ShortVec;
 
 extern void func_002DA610(int, int);
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, int);
 extern void func_002DD128(Matrix);
 extern void func_002DD3C0(Matrix, Matrix, float *);
 extern void *GET_VIEW(int);
@@ -137,7 +136,8 @@ void DRAW_THREE_PASS_MESH(Mesh *mesh, Matrix matrix, Vec *externalUV, int alpha,
     Vec projected[3], spare, position, normal, st;
     Qword *p = (Qword *)0x70000000;
     Qword *map, *reflection;
-    void *camera, *ch;
+    void *camera;
+    DmaChannel *ch;
     Group *g;
     Qword *base;
     Face *face;
@@ -170,7 +170,7 @@ void DRAW_THREE_PASS_MESH(Mesh *mesh, Matrix matrix, Vec *externalUV, int alpha,
     p++;
     p->d[0] = 0x8000008080UL;
     p->d[1] = 59;
-    func_002DBA28(ch, 0xf0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
     g = (Group *)((u8 *)mesh + mesh->groups);
     positions = (ShortVec *)((u8 *)mesh + mesh->positions);
@@ -253,7 +253,7 @@ void DRAW_THREE_PASS_MESH(Mesh *mesh, Matrix matrix, Vec *externalUV, int alpha,
                 }
                 if (!func_002DD9F8(projected[0], projected[1], projected[2])) {
                     func_002DA610(0, 0);
-                    func_002DBA28(ch, (u32)base | 0x80000000);
+                    func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(base));
                 }
             }
         }
@@ -272,6 +272,6 @@ void DRAW_THREE_PASS_MESH(Mesh *mesh, Matrix matrix, Vec *externalUV, int alpha,
     p++;
     p->d[0] = D_006F2CE0[6];
     p->d[1] = 78;
-    func_002DBA28(ch, 0xf0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 
 typedef union {
@@ -9,7 +10,6 @@ typedef union {
 extern int D_01B000E0;
 extern float D_01B000F0[3][4], D_01B00120;
 extern int func_002DA610(int, int);
-extern void *func_002DB6D8(int);
 extern void func_01B02450(void *, void *);
 extern u8 *func_01B02810(int);
 extern void func_002DD128(void *);
@@ -17,7 +17,6 @@ extern void func_002DD318(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_002DCE38(void *, void *, void *);
 extern int func_002DD9F8(void *, void *, void *);
-extern void func_002DBA28(void *address, unsigned int memory);
 
 /* Transform a homogeneous point and divide xyz by its projected w. */
 #define PROJECT_POINT(dst, m, src)                                                                 \
@@ -42,7 +41,7 @@ extern void func_002DBA28(void *address, unsigned int memory);
 void func_01B03800(void) {
     float local[4][4], projection[4][4], view[4][4], screen[3][4];
     Qword *p;
-    void *channel;
+    DmaChannel *channel;
     u8 *actor;
     float angle;
     int i;
@@ -111,7 +110,7 @@ void func_01B03800(void) {
             p++;
         }
         if (!func_002DD9F8(p0, p1, p2)) {
-            func_002DBA28(channel, 0xF0000000);
+            func_002DBA28(channel, (void *)0xF0000000U);
             func_002DA610(0, 0);
         }
     }

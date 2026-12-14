@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 /* Two-pass lit textured mesh renderer: back-face (by winding) and guard-band culls each triangle on VU0 and streams
  * 20-triangle GIF packets from two alternating scratchpad banks. Each triangle packet carries a lit pass with the
  * mesh UVs and a second pass whose texture coordinates follow the view-space normals.
@@ -17,8 +18,6 @@ typedef union {
 #include "textured_mesh_geometry.h"
 
 extern void *func_001038F8(void);
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, u32);
 extern void func_002DA610(int, int);
 extern u64 *op_oef2_a_get(void *, int, int);
 extern char TEXTURE_TABLE[];
@@ -143,7 +142,7 @@ void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMat
     u32 color[4];
     Vec normal;
     MdcModelEntry *entry;
-    void *ch;
+    DmaChannel *ch;
     Vec *normals;
     Qword *p;
     Qword *q;
@@ -273,7 +272,7 @@ void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMat
                     p = q;
                     if (++cnt >= 20) {
                         func_002DA610(0, 0);
-                        func_002DBA28(ch, (u32)pkt | 0x80000000);
+                        func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                         cnt = 0;
                         info ^= 1;
                         p = (Qword *)(info == 0 ? 0x70000000 : 0x70002000);
@@ -289,7 +288,7 @@ void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMat
                 pkt->w[0] = (cnt * 23) | 0x70000000;
                 cnt = 0;
                 func_002DA610(0, 0);
-                func_002DBA28(ch, (u32)pkt | 0x80000000);
+                func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                 info ^= 1;
                 p = (Qword *)(info == 0 ? 0x70000000 : 0x70002000);
                 pkt = p;

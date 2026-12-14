@@ -1,5 +1,6 @@
 /* tu_348 0x2dba00-0x2dc110: medium; libdma (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/r7.h"
 #include "ffx/q7.h"
 #include "ffx/w11.h"
@@ -28,28 +29,28 @@ static inline int dmaActive(const DmaControl *control)
     return control->bits.start;
 }
 
-static inline void dmaStopOnTimeout(volatile V7DmaChan *channel)
+static inline void dmaStopOnTimeout(DmaChannel *channel)
 {
     DmaControl updated;
     DmaControl current;
 
     func_002EF240(D_005769B0);
-    current.word = channel->chcr;
+    current.word = channel->chcr.word;
     if (dmaActive(&current)) {
         do {
             updated = current;
             updated.bits.start = 0;
             current = updated;
         } while (dmaActive(&current));
-        channel->chcr = current.word;
+        channel->chcr.word = current.word;
     }
 }
 
-static inline void dmaWait(volatile V7DmaChan *channel)
+static inline void dmaWait(DmaChannel *channel)
 {
     int timeout = 0x1000000;
 
-    while (channel->chcr & 0x100) {
+    while (channel->chcr.word & 0x100) {
         timeout--;
         if (timeout < 0) {
             dmaStopOnTimeout(channel);
@@ -57,110 +58,104 @@ static inline void dmaWait(volatile V7DmaChan *channel)
     }
 }
 
-void func_002DBA28(void *address, int memory) {
-    volatile V7DmaChan *channel = address;
+void func_002DBA28(DmaChannel *channel, const void *chain) {
     DmaControl control;
 
     dmaWait(channel);
     if (channel->tadr != 0xffffffffU) {
-        channel->tadr = memory;
+        channel->tadr = (u32)chain;
     }
-    control.word = channel->chcr;
+    control.word = channel->chcr.word;
     channel->qwc = 0;
     control.bits.mode = 1;
     control.bits.direction = 1;
     control.bits.start = 1;
-    channel->chcr = control.word;
+    channel->chcr.word = control.word;
 }
 
-void func_002DBB00(void *address, int memory, int count) {
-    volatile V7DmaChan *channel = address;
+void func_002DBB00(DmaChannel *channel, const void *data, int count) {
     DmaControl control;
 
     dmaWait(channel);
     if (channel->madr != 0xffffffffU) {
-        channel->madr = memory;
+        channel->madr = (u32)data;
     }
-    control.word = channel->chcr;
+    control.word = channel->chcr.word;
     channel->qwc = count;
     control.bits.mode = 0;
     control.bits.direction = 1;
     control.bits.start = 1;
-    channel->chcr = control.word;
+    channel->chcr.word = control.word;
 }
 
 void func_002DBBE8(void *address, int memory, int count) {
-    volatile V7DmaChan *channel = address;
+    DmaChannel *channel = address;
     DmaControl control;
 
     dmaWait(channel);
     if (channel->madr != 0xffffffffU) {
         channel->madr = memory;
     }
-    control.word = channel->chcr;
+    control.word = channel->chcr.word;
     channel->qwc = count;
     control.bits.mode = 2;
     control.bits.direction = 1;
     control.bits.start = 1;
-    channel->chcr = control.word;
+    channel->chcr.word = control.word;
 }
 
 void func_002DBCD0(void *address) {
-    volatile V7DmaChan *channel = address;
+    DmaChannel *channel = address;
     DmaControl control;
 
     dmaWait(channel);
-    control.word = channel->chcr;
+    control.word = channel->chcr.word;
     channel->qwc = 0;
     control.bits.mode = 1;
     control.bits.direction = 0;
     control.bits.start = 1;
-    channel->chcr = control.word;
+    channel->chcr.word = control.word;
 }
 
-void func_002DBD98(void *address, int memory, int count) {
-    volatile V7DmaChan *channel = address;
+void func_002DBD98(DmaChannel *channel, void *data, int count) {
     DmaControl control;
 
     dmaWait(channel);
     if (channel->madr != 0xffffffffU) {
-        channel->madr = memory;
+        channel->madr = (u32)data;
     }
-    control.word = channel->chcr;
+    control.word = channel->chcr.word;
     channel->qwc = count;
     control.bits.mode = 0;
     control.bits.direction = 0;
     control.bits.start = 1;
-    channel->chcr = control.word;
+    channel->chcr.word = control.word;
 }
 
 void func_002DBE88(void *address, int memory, int count) {
-    volatile V7DmaChan *channel = address;
+    DmaChannel *channel = address;
     DmaControl control;
 
     dmaWait(channel);
     if (channel->madr != 0xffffffffU) {
         channel->madr = memory;
     }
-    control.word = channel->chcr;
+    control.word = channel->chcr.word;
     channel->qwc = count;
     control.bits.mode = 2;
     control.bits.direction = 0;
     control.bits.start = 1;
-    channel->chcr = control.word;
+    channel->chcr.word = control.word;
 }
 
-int func_002DBF78(int address, int mode, int timeout) {
-    /* DEBT(CAST): callers pass the DMA register address as an integer. */
-    volatile V7DmaChan *channel = (volatile V7DmaChan *)address;
-
+int func_002DBF78(DmaChannel *channel, int mode, int timeout) {
     if (mode == 1) {
-        return (channel->chcr >> 8) & 1;
+        return (channel->chcr.word >> 8) & 1;
     }
     if (timeout == 0) {
         timeout = 0x1000000;
     }
-    while (channel->chcr & 0x100) {
+    while (channel->chcr.word & 0x100) {
         timeout--;
         if (timeout < 0) {
             dmaStopOnTimeout(channel);
@@ -170,7 +165,7 @@ int func_002DBF78(int address, int mode, int timeout) {
 }
 
 int func_002DC040(void *address, unsigned int end, int mode, int timeout) {
-    volatile V7DmaChan *channel = address;
+    DmaChannel *channel = address;
 
     if (mode == 1) {
         return channel->madr < end;

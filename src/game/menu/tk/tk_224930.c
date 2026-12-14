@@ -2,6 +2,7 @@
 #define func_00225E88 _hdr_func_00225E88
 #define func_00225920 _hdr_func_00225920
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/r5.h"
 #include "ffx/q5.h"
 #include "ffx/w7.h"
@@ -695,11 +696,11 @@ void func_002259B8(void)
 }
 
 void func_002259E8(int a0) {
-    u32 *p = func_002DB6D8(1);
+    DmaChannel *p = func_002DB6D8(1);
 
-    *p |= 0x40;
+    DMA_ENABLE_TAG_TRANSFER(p);
     func_002F8660(0);
-    func_002DBA28(p, a0);
+    func_002DBA28(p, (void *)a0);
 }
 
 void func_00225A38(void) { func_00124F08(); }

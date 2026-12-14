@@ -1,5 +1,6 @@
 /* EE GCC 2.9, -O2 -malign-loops=2 (four-byte loop alignment). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/funcs.h"
 
@@ -22,21 +23,20 @@ typedef struct {
     RingParticle particles[0];
 } Ring;
 
-extern void *D_003F395C;
 
 static __inline__ void submit(PacketWord *buffer, int count)
 {
-    /* DEBT(REG): Keep channel in $2 for the update channel = (volatile u32 *)((u32)channel | 0xa000). */
-    register volatile u32 *channel __asm__("$2") = (volatile u32 *)0x10000000;
+    /* DEBT(REG): Keep channel in $2 for the update channel = (DmaChannel *)((u32)channel | 0xa000). */
+    register DmaChannel *channel __asm__("$2") = (DmaChannel *)0x10000000;
     /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
     register u32 zero __asm__("$0");
-    /* DEBT(REG): Keep busy in $3 for the assignment from channel[0]. */
+    /* DEBT(REG): Keep busy in $3 for the assignment from channel->chcr.word. */
     register u32 busy __asm__("$3");
     /* DEBT(ORDER): Keep channel live across this point. */
     __asm__ volatile("" : "+r"(channel));
-    channel = (volatile u32 *)((u32)channel | 0xa000);
+    channel = (DmaChannel *)((u32)channel | 0xa000);
     do {
-        busy = channel[0];
+        busy = channel->chcr.word;
         /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
         MIPS_NOP();
         /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
@@ -67,7 +67,7 @@ static __inline__ void submit(PacketWord *buffer, int count)
         address = (u32)buffer | address;
         /* DEBT(FAKE): MIPS_ADDIU0 explicitly selects the instruction for end, -1. */
         MIPS_ADDIU0(end, -1);
-        channel[12] = address;
+        channel->tadr = address;
     }
 
     {
@@ -79,7 +79,7 @@ static __inline__ void submit(PacketWord *buffer, int count)
         /* DEBT(FAKE): Handwritten template uses sw to control the emitted instructions. */
         __asm__ volatile("sw $0,32(%0)" : : "r"(channel), "r"(clearMode) : "memory");
         clearMode &= busy;
-        channel[0] = clearMode | 0x105;
+        channel->chcr.word = clearMode | 0x105;
     }
 }
 
@@ -133,12 +133,12 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         u32 segment = 0x80000000;
         /* DEBT(REG): Keep slot in $3 for the MIPS_LUI_HI operands. */
         register void **slot __asm__("$3");
-        void *context;
+        DmaChannel *context;
         /* DEBT(FAKE): MIPS_LUI_HI explicitly selects the instruction for slot, D_003F395C. */
         MIPS_LUI_HI(slot, D_003F395C);
         /* DEBT(FAKE): Handwritten template uses lw to control the emitted instructions. */
         __asm__("lw %0,%%lo(D_003F395C)(%1)" : "=r"(context) : "r"(slot) : "memory");
-        func_002DBA28(context, (u32)setup | segment);
+        func_002DBA28(context, (void *)((u32)setup | segment));
     }
     {
         unsigned long dmaTag = 0x70000000;

@@ -1,6 +1,7 @@
 /* tu_320 0x2a2220-0x2a43d8: medium; ~opu_rgba_en (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: misc. engine helpers (see w10.h). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
@@ -917,7 +918,6 @@ s16 *func_002A3678(ScriptThread *o, s16 *p)
     return p;
 }
 
-extern void *_a38_D_003F395C __asm__("D_003F395C");
 
 /* DEBT(ORDER)/DEBT(REG): the original builds this GS packet with every value in a fixed register and the stores
  * interleaved by hand-scheduled constants; B() pins a value and keeps the statement order (it emits nothing). */
@@ -1126,7 +1126,7 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
         A38_T(0x160) = t2;
         func_002DA610(z0, z1);
     }
-    func_002DBA28(_a38_D_003F395C, (s32)p - (s32)0x80000000);
+    func_002DBA28(D_003F395C, (void *)((s32)p - (s32)0x80000000));
     func_002DA610(0, 0);
 }
 

@@ -2,6 +2,7 @@
  * Load base: 0x01B00000, .text: 0x01B00FF8..0x01B01450 (1 function)
  */
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 
@@ -19,12 +20,10 @@ void func_01B00B18(void);
 void func_0011ABA8(signed char);
 void func_01B00D38(void);
 int func_002DA610(int, int);
-void *func_002DB6D8(int);
-void func_002DBA28(void *address, int memory);
 
 void func_01B00FF8(void *arg0, void *arg1)
 {
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     int n;
     int a;
@@ -55,7 +54,7 @@ void func_01B00FF8(void *arg0, void *arg1)
     p++;
     p->d[0] = 0x0000008000000044ULL;
     p->d[1] = 0x42ULL;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     a = ((n - D_01B081AC) << 6) / n;
@@ -85,7 +84,7 @@ void func_01B00FF8(void *arg0, void *arg1)
         p->w[2] = 0;
         p->w[3] = 0;
     }
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     a = ((10 - D_01B081AC) << 7) / 10;
@@ -135,7 +134,7 @@ void func_01B00FF8(void *arg0, void *arg1)
         p++;
         p->w[0] = 0x8FF8; p->w[1] = yt; p->w[3] = 0; p->w[2] = 0;
     }
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     p = (Qword *)0x70000000;
@@ -149,6 +148,6 @@ void func_01B00FF8(void *arg0, void *arg1)
     p++;
     p->d[0] = D_006F2D40;
     p->d[1] = 0x47ULL;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

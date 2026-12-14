@@ -4,6 +4,7 @@
 /* Declarations for the 0x1EE1C8-0x21E178 chunks (r4). */
 
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
@@ -101,7 +102,7 @@ extern R4Rec16 D_00692458[];
 extern TblEntry *D_00690268[];
 extern R4Obj *D_0066AF00[];
 extern SysVt *D_0068F420;
-extern u32 *D_006632B0;
+extern DmaChannel *D_006632B0;
 
 s8 func_001EE238(void);
 float func_001EED50(void);

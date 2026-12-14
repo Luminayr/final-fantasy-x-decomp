@@ -5,6 +5,7 @@
 #define func_00191A70 _hdr_func_00191A70
 #define rcbgIDLoad _hdr_rcbgIDLoad
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
@@ -1077,7 +1078,7 @@ void func_00192E00(W3Voice *v, W3Pool *pool, float *rect)
     u64 clamp;
     int minu;
     int minv;
-    void *ch;
+    DmaChannel *ch;
 
     if ((flags & 3) != 0) {
         return;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/oef2.h"
 
 typedef unsigned long u64;
@@ -20,11 +21,9 @@ extern SymTex D_01B00A58[];
 extern Oef2Hdr D_01C03DD0;
 
 extern int func_002DA610(s32, s32);
-extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *address, int memory);
 
 void func_01B02B30(s32 sym, s32 x, s32 y16, s32 w, s32 h, s32 rgb, s32 alpha) {
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     SymTex *t;
     u64 *tex;
@@ -135,6 +134,6 @@ void func_01B02B30(s32 sym, s32 x, s32 y16, s32 w, s32 h, s32 rgb, s32 alpha) {
     p->w[2] = 0;
     p->w[3] = 0;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

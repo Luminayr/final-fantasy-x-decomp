@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "point_projection.h"
 
 typedef float Vec[4];
@@ -11,8 +12,6 @@ typedef struct {
 typedef struct { u8 colors[3][4]; u16 vertex[3], unused, uv[3][2]; } Triangle;
 
 extern int func_002DA610(int, int);
-extern u32 *func_002DB6D8(int);
-extern void func_002DBA28(void *, int);
 extern void func_002DCE38(void *, void *, void *);
 extern void PROJECTION_MATRICES(Matrix *, Matrix *);
 extern void DEPTH_PARAMS(float *, void *);
@@ -112,7 +111,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     /* DEBT(REG): Hold the draw output pointer in $16 while writing the packet. */
     register Word *bank __asm__("$19"), *out __asm__("$16");
     Vec normal __attribute__((aligned(16)));
-    void *channel;
+    DmaChannel *channel;
     int remaining;
     float *normal_ptr;
     u32 full_tag;
@@ -252,7 +251,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     back_color.w[3] = alpha;
     {
         /* DEBT(REG): Keep acquired in $2 for the assignment to channel. */
-        register void *acquired __asm__("$2") = func_002DB6D8(2);
+        register DmaChannel *acquired __asm__("$2") = func_002DB6D8(2);
         /* DEBT(REG): Keep view_arg in $5 for the PROJECTION_MATRICES operands. */
         register Matrix *view_arg __asm__("$5") = &view;
         uv_scale = 1.0f / 4096.0f;
@@ -350,7 +349,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
             register int chain __asm__("$5") = (int)((u32)SETUP | 0x80000000);
             /* DEBT(ORDER): Require chain at this point to constrain instruction scheduling. */
             __asm__("" : : "r"(chain));
-            func_002DBA28(channel, chain);
+            func_002DBA28(channel, (void *)chain);
         }
         if (packet->type == 16) {
             /* DEBT(REG): Keep limit in $2 for the assignment from packet->count. */
@@ -397,7 +396,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                                 side ^= 1;
                                 /* DEBT(ORDER): Keep side live across this point. */
                                 __asm__("" : "+r"(side));
-                                func_002DBA28(channel, (int)((u32)bank | mask));
+                                func_002DBA28(channel, (void *)((u32)bank | mask));
                                 {
                                     /* DEBT(REG): Clear the next packet with the quadword in t1. */
                                     register u_long128 empty __asm__("$9") = 0;
@@ -462,7 +461,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
             {
                 /* DEBT(REG): Keep mask in $10 for the func_002DBA28 operands. */
                 register u32 mask __asm__("$10") = 0x80000000;
-                func_002DBA28(channel, (int)((u32)bank | mask));
+                func_002DBA28(channel, (void *)((u32)bank | mask));
             }
             out->q = 0;
             bank = out;

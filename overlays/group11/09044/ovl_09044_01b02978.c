@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "p3_overlay.h"
 
 typedef struct P3EdgeVtx {
@@ -38,11 +39,9 @@ typedef struct P3EdgeOwner {
     s16 paused;         /* 0x212 */
 } P3EdgeOwner;
 
-extern void *D_003F395C;
 
 int func_002DA610(int a, int b);
 void func_002F8660(int a);
-void func_002DBA28(void *address, int memory);
 
 void func_01B02978(P3EdgeOwner *th, ScriptSub *sub, P3Edge *ed, float *pos, P3EdgePkt *pkt)
 {
@@ -151,6 +150,6 @@ void func_01B02978(P3EdgeOwner *th, ScriptSub *sub, P3Edge *ed, float *pos, P3Ed
     }
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (int)pkt);
+    func_002DBA28(D_003F395C, pkt);
     func_002DA610(0, 0);
 }

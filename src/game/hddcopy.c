@@ -3,6 +3,7 @@
 #define D_005661F4 _hdr_D_005661F4
 #define D_0030E0BC _hdr_D_0030E0BC
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
 #include "ffx/b0.h"
@@ -1524,17 +1525,17 @@ void func_00168A60(void)
 
     for (;;) {
         u32 *pkt;
-        void *ch;
+        DmaChannel *ch;
         int i;
 
         if (D_005979E8 == 0) {
             return;
         }
         pkt = Sg_PacketGetPtr();
-        ch = (void *)func_002DB6D8(2);
+        ch = func_002DB6D8(2);
         func_0016C920(pkt, 0, 0, 0x200, 0x1A0);
         func_002F8660(0);
-        func_002DBA28(ch, (int)pkt);
+        func_002DBA28(ch, pkt);
         func_002DA610(0, 0);
         i = 0;
         if (cnt > 0) {

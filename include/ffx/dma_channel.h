@@ -1,0 +1,68 @@
+#ifndef FFX_DMA_CHANNEL_H
+#define FFX_DMA_CHANNEL_H
+
+#include "common.h"
+
+/* EE DMA channel control: STR is bit 8. */
+typedef union DmaControl {
+    u32 word;
+    u8 bytes[4];
+    struct {
+        unsigned int direction : 1;
+        unsigned int reserved1 : 1;
+        unsigned int mode : 2;
+        unsigned int reserved2 : 2;
+        unsigned int tagTransfer : 1;
+        unsigned int tagInterrupt : 1;
+        unsigned int start : 1;
+        unsigned int high : 23;
+    } bits;
+} DmaControl;
+
+/* EE DMAC registers are spaced 16 bytes apart. */
+typedef struct DmaChannelRegs {
+    DmaControl chcr;
+    u32 pad04[3];
+    u32 madr;
+    u32 pad14[3];
+    u32 qwc;
+    u32 pad24[3];
+    u32 tadr;
+    u32 pad34[3];
+    u32 asr0;
+    u32 pad44[3];
+    u32 asr1;
+    u32 pad54[11];
+    u32 sadr;
+} DmaChannelRegs;
+
+typedef volatile DmaChannelRegs DmaChannel;
+
+/* The three graphics channels are addressed relative to VIF0 at 0x10008000. */
+typedef struct DmaRegisterMap {
+    DmaChannel vif0;
+    u8 padVif0[0x1000 - sizeof(DmaChannel)];
+    DmaChannel vif1;
+    u8 padVif1[0x1000 - sizeof(DmaChannel)];
+    DmaChannel gif;
+} DmaRegisterMap;
+
+/* The tag address register selects scratchpad memory with bit 31. */
+#define DMA_SCRATCHPAD_CHAIN(packet) ((const void *)((u32)(packet) | 0x80000000U))
+
+/* DEBT(ORDER): the menu writes CHCR in the delay slot of the following call. */
+#define DMA_ENABLE_TAG_TRANSFER(channel) (((DmaChannelRegs *)(channel))->chcr.word |= 0x40)
+
+/* DEBT(ORDER): the final mode byte store fills the next call's delay slot. */
+#define DMA_SET_NORMAL_MODE(channel) (((DmaChannelRegs *)(channel))->chcr.bytes[0] &= 0xF3)
+
+#define DMA_GIF_CHANNEL ((DmaChannel *)0x1000A000)
+extern DmaChannel *D_003F395C; /* GIF channel cached by the effect renderer */
+
+DmaChannel *func_002DB6D8(int id);
+void func_002DBA28(DmaChannel *channel, const void *chain);
+void func_002DBB00(DmaChannel *channel, const void *data, int count);
+void func_002DBD98(DmaChannel *channel, void *data, int count);
+int func_002DBF78(DmaChannel *channel, int mode, int timeout);
+
+#endif

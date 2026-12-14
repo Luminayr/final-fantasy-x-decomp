@@ -1,6 +1,6 @@
 /* tu_010 0x10d0a0-0x10d6d0: low; ~Ch (config/tu_map.tsv) */
-#define func_002DBF78 _hdr_func_002DBF78
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 
@@ -25,7 +25,6 @@ typedef struct {
 } TblOwner;
 #include "ffx/s0.h"
 #include "ffx/u0.h"
-#undef func_002DBF78
 
 void Sg_GsloadSetBase(TblEntry70 *);
 
@@ -81,7 +80,6 @@ s32 func_0010D0A0(int arg0, int cnt, int base, int idx)
     return base;
 }
 
-s32 func_002DBF78(int a, int b, int c);
 
 void ch_TextureLoad(int arg0, int cnt, int c)
 {
@@ -107,7 +105,7 @@ void ch_TextureLoad(int arg0, int cnt, int c)
                 ((void **)pkt)[5] = (void *)(tbl->val60 - 0x10);
                 ((s32 *)pkt)[4] = (*(s32 *)(p - 0x10) & 0x7FFF) + 1;
                 func_002F8660(0);
-                func_002DBA28((void *)dmaGif, (int)pkt);
+                func_002DBA28(dmaGif, pkt);
             }
         }
     }
@@ -119,7 +117,7 @@ void ch_TextureLoad(int arg0, int cnt, int c)
         pkt[5] = 0x3F;
         pkt[1] = 0;
         func_002F8660(0);
-        func_002DBA28((void *)dmaGif, (int)pkt);
+        func_002DBA28(dmaGif, pkt);
     }
     func_002DBF78(dmaGif, 0, 0);
 }
@@ -166,7 +164,7 @@ s32 Ch_TextureSetClutBase(Chr *chr, s32 v, s32 w)
     return func_0010D0A0(chr->w6F0, chr->h6F4, w, v);
 }
 
-extern void *D_00307F4C; /* DMA channel handle passed to func_002DBA28 */
+extern DmaChannel *D_00307F4C; /* DMA channel handle passed to func_002DBA28 */
 void func_0010D3D0(Chr *chr) {
     u64 sp[0xA00 / 8];
     u64 *temp_2;
@@ -182,7 +180,7 @@ void func_0010D3D0(Chr *chr) {
 
                 __asm__ volatile("" : : : "memory");
                 } while (*(s32 *)0x10009000 & 0x100);
-                func_002DBA28(D_00307F4C, (s32) sp);
+                func_002DBA28(D_00307F4C, sp);
                 do {
 
                 } while (*(volatile s32 *)0x10009000 & 0x100);

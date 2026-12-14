@@ -1,5 +1,6 @@
 /* tu_347 0x2d98a8-0x2dba00: low; libgraph; split at 0x2d98a8: library split: 0x2D9730-0x2D98A8 is FFX platform glue (FFXIsPC, FFXGetLang, FFXSetVideoMode: Switch-port names), 0x2D98A8 is sceGsResetGraph (libgraph); tu_map's low boundary 0x2D9730 put both in one TU (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w11.h"
@@ -1035,10 +1036,10 @@ void func_002DB6A0(u8 *p, int n)
     }
 }
 
-u32 *func_002DB6D8(int id)
+DmaChannel *func_002DB6D8(int id)
 {
     if ((u32)id < 10) {
-        return (u32 *)D_00566250[id]; /* DEBT(TYPE): callers take the channel as u32 * */
+        return D_00566250[id];
     }
     return 0;
 }
@@ -1051,9 +1052,9 @@ int func_002DB700(int mode)
 
     for (i = 0; i < 10; i++) {
         if (D_00566290[i] != 0) {
-            volatile V7DmaChan *ch = D_00566250[i];
+            DmaChannel *ch = D_00566250[i];
             ch->sadr = 0;
-            ch->chcr = 0;
+            ch->chcr.word = 0;
             ch->tadr = 0;
             ch->madr = 0;
             ch->asr1 = 0;

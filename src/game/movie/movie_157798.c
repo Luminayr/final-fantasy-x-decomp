@@ -5,6 +5,7 @@
 #define func_0011A5A0 _hdr_func_0011A5A0
 #define func_00158200 _hdr_func_00158200
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q2.h"
 #include "ffx/w2.h"
 #include "ffx/r1.h"
@@ -420,7 +421,7 @@ void func_001656D8(void);
 
 void func_00158410(void) {
     s32 mode = D_0030D410;
-    u32 *ch;
+    DmaChannel *ch;
     s32 psm;
     MovGifQword *pkt;
 
@@ -432,7 +433,7 @@ void func_00158410(void) {
             pkt = Sg_PacketGetPtr();
             func_00158200(pkt, D_0058FE64, D_0058FE60->wF714C, D_0058FE60->wF7150, D_0058FE60->width, D_0058FE60->height, psm);
             func_002F8660(0);
-            func_002DBA28(ch, (int)pkt);
+            func_002DBA28(ch, pkt);
             func_002DA610(0, 0);
         }
     }

@@ -2,6 +2,7 @@
  * .text: 2 functions (836 bytes)
  */
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 
@@ -20,14 +21,12 @@ int func_002DA610(int a0, int a1);
 int func_002DA928(void *a0, short a1, short a2, short a3, short a4, short a5, short a6, short a7);
 void func_002F8660(int a0);
 int func_002DAC50(void *a0, void *a1);
-void *func_002DB6D8(int a0);
-void func_002DBA28(void *address, int memory);
 void func_01B041A8(void *a0);
 
 void func_01B01030(u8 *a0)
 {
     u8 buf[0x60];
-    void *ch;
+    DmaChannel *ch;
     SprQword *p;
 
     func_01B00F20(a0 + 0x80, (float *)(a0 + 0xD0));
@@ -48,14 +47,14 @@ void func_01B01030(u8 *a0)
     p++;
     p->d[0] = 0;
     p->d[1] = 0x3FULL;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }
 
 void func_01B01110(void *a0)
 {
     u8 *w = D_01B07B68;
-    void *ch;
+    DmaChannel *ch;
     SprQword *p;
     int a;
 
@@ -117,6 +116,6 @@ void func_01B01110(void *a0)
     p++;
     p->d[0] = D_006F2CE0[6];
     p->d[1] = 0x4EULL;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

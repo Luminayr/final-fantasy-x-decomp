@@ -5,6 +5,7 @@
 #define func_00248168 _hdr_func_00248168
 #define func_00248350 _hdr_func_00248350
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/model_work.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
@@ -59,7 +60,6 @@ int func_00245500(u8 *s) { return func_0020E2C8(s); }
 int func_00245520(u8 *text, int font) { return func_00205E40(font, text); }
 
 extern CmdRec *_tk_cmd_ptr __asm__("D_0069BCDC");
-extern void _tk_func_002DBA28(void *address, int memory) __asm__("func_002DBA28");
 
 void func_00245548(void)
 {
@@ -1964,12 +1964,12 @@ void func_002491D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 
 void func_002492A0(u8 *buf) /* DEBT(TYPE): argument unused, the global is reread */
 {
-    u32 *h = func_002DB6D8(1);
+    DmaChannel *h = func_002DB6D8(1);
 
-    *h |= 0x40;
+    DMA_ENABLE_TAG_TRANSFER(h);
     func_00124F08();
     func_002F8660(0);
-    _tk_func_002DBA28(h, (int)D_0069BCD8);
+    func_002DBA28(h, D_0069BCD8);
 }
 
 void func_002492F0(void)

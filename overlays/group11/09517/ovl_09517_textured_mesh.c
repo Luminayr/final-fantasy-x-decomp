@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 /* Dual-texture textured mesh renderer: like the 9392 normal-mapped renderer, but every visible triangle is
  * emitted twice in one GIF packet, once per texture, with its STQ taken from a different texture matrix
  * (vf5..vf8 and vf9..vf12) and offset (vf17 / vf15). Triangles are back-face and guard-band culled on VU0 and
@@ -17,8 +18,6 @@ typedef union {
 #include "../../textured_mesh_geometry.h"
 
 extern void *func_001038F8(void);
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, u32);
 extern int func_002DA610(int, int);
 extern void func_01B03AC0(Matrix, Matrix);
 extern void func_01B00CF0(Vec *, Vec *, int);
@@ -110,7 +109,7 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
     Matrix screen, camera, transform;
     Vec bias, scale, positionScale;
     Vec normal;
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     Qword *pkt;
     int bank = 0;
@@ -242,7 +241,7 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
                     p += 11;
                     if (++cnt >= 20) {
                         func_002DA610(0, 0);
-                        func_002DBA28(ch, (u32)pkt | 0x80000000);
+                        func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                         cnt = 0;
                         info ^= 1;
                         p = (Qword *)(info == 0 ? 0x70000000 : 0x70002000);
@@ -258,7 +257,7 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
                 pkt->w[0] = (cnt * 23) | 0x70000000;
                 cnt = 0;
                 func_002DA610(0, 0);
-                func_002DBA28(ch, (u32)pkt | 0x80000000);
+                func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                 info ^= 1;
                 p = (Qword *)(info == 0 ? 0x70000000 : 0x70002000);
                 pkt = p;

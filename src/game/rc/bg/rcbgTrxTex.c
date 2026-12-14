@@ -1,5 +1,6 @@
 /* tu_159 0x19a1a0-0x19a708: medium; rcbgTrxTex (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/w3.h"
@@ -56,7 +57,7 @@ R2Qw *func_0019A1F8(W3Img *img, R2Qw *p)
 void func_0019A2E0(W3Img *img)
 {
     R2Qw *p = D_00303550;
-    int ch;
+    DmaChannel *ch;
 
     p->tag.qwc = 5;
     p->tag.id = 0x1000;
@@ -84,7 +85,7 @@ void func_0019A2E0(W3Img *img)
     p->tag.pad = 0;
     ch = func_002DB6D8(2);
     func_002F8660(0);
-    func_002DBA28(ch, (s32)D_00303550);
+    func_002DBA28(ch, D_00303550);
     func_002DBF78(ch, 0, 0);
 }
 

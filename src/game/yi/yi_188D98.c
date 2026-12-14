@@ -1,23 +1,24 @@
 /* tu_135 0x188d98-0x18aa10: medium; unk_188D98 (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
 #include "ffx/v2.h"
 
 void func_00188D98(s32 arg0, s32 arg1) {
-    s32 temp_2;
+    DmaChannel *temp_2;
 
     Sg_MFIFOSync();
     func_002DA610(0, 0);
     temp_2 = func_002DB6D8(2);
     func_002DBF78(temp_2, 0, 0x100);
-    *(volatile u8 *)(temp_2) |= 1;
+    temp_2->chcr.bytes[0] |= 1;
     *(u8 *)(temp_2) |= 0x40;
-    *(volatile u8 *)(temp_2) &= 0x7F;
-    *(u8 *)(temp_2) &= 0xF3;
+    temp_2->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(temp_2);
     func_002F8660(0);
-    func_002DBB00((S2DmaCtl *) temp_2, arg0, arg1);
+    func_002DBB00(temp_2, (void *)arg0, arg1);
 }
 
 void func_00188E40(Sys597F00 *s, int a) {

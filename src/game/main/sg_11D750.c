@@ -1,5 +1,6 @@
 /* tu_032 0x11d750-0x11e2c8: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/s0.h"

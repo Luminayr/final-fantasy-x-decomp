@@ -1,5 +1,6 @@
 /* tu_043 0x124440-0x126108: medium; tklib (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -478,15 +479,15 @@ void func_00124F08(void)
 
 void func_00124F18(int a)
 {
-    u32 *p;
+    DmaChannel *p;
 
     func_00124F08();
     func_002F8660(0);
     SYNC();
     SYNC_P();
     p = func_002DB6D8(1);
-    *p |= 0x40;
-    func_002DBA28(p, a);
+    p->chcr.word |= 0x40;
+    func_002DBA28(p, (void *)a);
 }
 
 void func_00124F68(void)

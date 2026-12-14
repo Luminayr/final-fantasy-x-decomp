@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 /* Lit textured mesh renderer for one model part: loads the character's textures, back-face and guard-band culls
  * each triangle on VU0 and streams 20-triangle GIF packets from two alternating scratchpad banks. */
 #include "vu0.h"
@@ -15,8 +16,6 @@ typedef union {
 #include "../../textured_mesh_geometry.h"
 
 extern void *func_001038F8(void);
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, u32);
 extern int func_002DA610(int, int);
 extern void func_01B0A440(Matrix, Matrix);
 extern void func_01B0A5F0(Matrix);
@@ -106,7 +105,7 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
     Matrix screen, camera, transform, lighting;
     Vec st, color;
     Vec normal;
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     Qword *pkt;
     int full;
@@ -206,7 +205,7 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
         }
         tri = (Triangle *)(grp + 1);
         func_002DA610(0, 0);
-        func_002DBA28(ch, 0xF0000000);
+        func_002DBA28(ch, (void *)0xF0000000U);
         if (grp->kind == 16) {
             for (j = 0; j < grp->count; j++, tri++) {
                 FACE_NORMAL(normal, tri->vertex[0] * 16 + (u32)projected,
@@ -228,7 +227,7 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
                 WRITE_VERTEX(24, 2);
                 if (++cnt >= 20) {
                     func_002DA610(0, 0);
-                    func_002DBA28(ch, (u32)pkt | 0x80000000);
+                    func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                     cnt = 0;
                     info ^= 1;
                     p = (Qword *)(info == 0 ? 0x70000100 : 0x70002100);
@@ -244,7 +243,7 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
             pkt->w[0] = (cnt * 10) | 0x70000000;
             cnt = 0;
             func_002DA610(0, 0);
-            func_002DBA28(ch, (u32)pkt | 0x80000000);
+            func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
             info ^= 1;
             p = (Qword *)(info == 0 ? 0x70000100 : 0x70002100);
             pkt = p;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 
@@ -19,14 +20,12 @@ extern void func_0011A538(s32 *);
 extern int func_002DA610(s32, s32);
 extern int func_002DAB10(GsLoadImage *, short, short, short, short, short, short, short);
 extern int func_002DADD0(GsLoadImage *, void *);
-extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *address, int memory);
 extern void func_002F8660(s32);
 
 void func_01B00FE0(void) {
     GsLoadImage img;
     s32 info;
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
 
     func_002DA610(0, 0);
@@ -101,7 +100,7 @@ void func_01B00FE0(void) {
     p->d[0] = D_006F2CE0[12];
     p->d[1] = 0x47ULL;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
     func_002DAB10(&img, 0x1A00, 8, 10, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);

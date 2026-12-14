@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "p4_overlay.h"
 
 void func_01B0A2E8(P4Prm *prm, int alpha)
@@ -62,7 +63,7 @@ void func_01B0A2E8(P4Prm *prm, int alpha)
         ((u_long128 *)tail)[2] = D_006F2CE0[9];
         func_002F8660(0);
         func_002DA610(0, 0);
-        func_002DBA28(D_003F395C, (u8 *)pkt - (u8 *)0x80000000);
+        func_002DBA28(D_003F395C, (void *)((s32)pkt - (s32)0x80000000));
         func_002DA610(0, 0);
     }
     func_002B39C0(0x1000);

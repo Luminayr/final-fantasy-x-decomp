@@ -8,6 +8,7 @@
 #define func_0010EA90 _hdr_func_0010EA90
 #define func_0010EAE0 _hdr_func_0010EAE0
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -1170,7 +1171,7 @@ void func_0010C798(s32 use_spad)
             base++;
             func_002F8660(0);
             func_002DBF78(dmaGif, 0, 0);
-            func_002DBA28((void *)dmaGif, (void *)(base - 4));
+            func_002DBA28(dmaGif, base - 4);
             func_002DBF78(dmaGif, 0, 0);
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 
@@ -26,13 +27,11 @@ typedef struct {
 extern u64 D_006F2CE0[];
 
 extern int func_002DA610(s32, s32);
-extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *address, int memory);
 extern void func_01B02B30(s32, s32, s32, s32, s32, s32, s32);
 extern void func_01B03068(s32, s32);
 
 void func_01B03318(Reel3318 *r, s32 x, s32 y) {
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     s32 x0, x1, y0, y1;
     s32 idx, draw_y, i;
@@ -75,7 +74,7 @@ void func_01B03318(Reel3318 *r, s32 x, s32 y) {
     p->d[0] = (u64)x0 | ((u64)x1 << 16) | ((u64)y0 << 32) | ((u64)y1 << 48);
     p->d[1] = 0x40ULL;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     idx = r->pos >> 16;
@@ -123,7 +122,7 @@ void func_01B03318(Reel3318 *r, s32 x, s32 y) {
     p->d[0] = D_006F2CE0[10];
     p->d[1] = 0x40ULL;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     func_01B03068(x, y);

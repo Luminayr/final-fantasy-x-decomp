@@ -5,6 +5,7 @@
  * the remaining (INCLUDE_ASM) callees carry the best signature known from their callers. */
 
 #include "ffx/types.h"
+#include "ffx/dma_channel.h"
 #include "ffx/model_work.h"
 
 /* ---- functions of the w0 chunks, 0x101CB0-0x1275E8 ---- */
@@ -2927,8 +2928,6 @@ int TkMenuImportantListMax(void);
 void eiAbmTerm(void);
 int func_002659F8(void);
 int func_002D27B8(int a, int b);
-u32 *func_002DB6D8(int a0);
-void func_002DBA28(void *a, int b);
 void func_002F8660();
 
 /* ---- functions of the w8 chunks, 0x24E1B0-0x2754F8 ---- */
@@ -3261,7 +3260,6 @@ void func_00293DC8(int a);
 void op_et_tex_load_triger(int a);
 void func_002B2A80(); /* DEBT(TYPE): asm reads (void *a, int b, int c); C callers c_2567F0.c:72,c_2567F0.c:81 pass 0 */
 void *func_002B3888(int a);
-int func_002DBF78(int address, int mode, int timeout);
 void func_002DCE38(void *a, const void *b, const void *c);
 
 /* ---- functions of the w9 chunks, 0x2781C8-0x2A1680 ---- */

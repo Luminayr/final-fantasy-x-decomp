@@ -3,6 +3,7 @@
 #define TODrawMessageWindow _hdr_TODrawMessageWindow
 #define D_0066B530 _hdr_D_0066B530
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
 #include "ffx/r4.h"
@@ -112,7 +113,7 @@ int TOFTCTransfer(FtcHdr *p)
 void TOTransImageHL(u32 addr, int dbp, int psm, int x, int y, int w, int h)
 {
     Qword tag[2];
-    u32 *ch = func_002DB6D8(2);
+    DmaChannel *ch = func_002DB6D8(2);
     int size;
     int qwc;
     int bw;
@@ -163,7 +164,7 @@ void TOTransImageHL(u32 addr, int dbp, int psm, int x, int y, int w, int h)
     tag[1].ui32[0] = qwc;
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DBA28(ch, (int)tag); /* DEBT(CAST): chain address passed as int */
+    func_002DBA28(ch, tag);
     func_002DA610(0, 0);
 }
 
@@ -180,7 +181,7 @@ void func_0020C660(int dst, int a, int b, int c, int d, int e, int f)
 
 void func_0020C700(int sbp, int spsm, int ssax, int ssay, int unused4, int unused5, int dbp, int dpsm, int dsax, int dsay, int rrw, int rrh)
 {
-    void *dma = func_002DB6D8(2);
+    DmaChannel *dma = func_002DB6D8(2);
     Qword dmatag;
     int bw = rrw / 64;
 
@@ -202,7 +203,7 @@ void func_0020C700(int sbp, int spsm, int ssax, int ssay, int unused4, int unuse
     D_0068F0D0[9] = 0x53;
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DBA28(dma, (int)&dmatag);
+    func_002DBA28(dma, &dmatag);
     func_002DA610(0, 0);
 }
 

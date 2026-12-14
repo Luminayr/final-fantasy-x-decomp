@@ -1,6 +1,7 @@
 /* tu_306 0x2803c0-0x2856f0: low; ~KeThBP_Update (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/haze.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
@@ -1718,12 +1719,12 @@ void func_00282358(KeThCp *cp, void *a1, void *a2, void *a3, u8 **pbuf, u64 a5, 
         o = o->next;
     }
     if (cur != *pbuf) {
-        u32 *ch = func_002DB6D8(2);
+        DmaChannel *ch = func_002DB6D8(2);
         *d.gifTag |= 0x8000;
         prev[3] = 0x70;
         func_002DA610(0, 0);
         func_002F8660(0);
-        func_002DBA28(ch, (int)*pbuf);
+        func_002DBA28(ch, *pbuf);
         *pbuf = cur;
     }
 }

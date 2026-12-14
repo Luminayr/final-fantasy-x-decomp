@@ -1,5 +1,6 @@
 /* tu_119 0x1709e0-0x170bc4: low; unk_1709E0 (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 #include "ffx/q3.h"
 #include "ffx/w2.h"
@@ -42,26 +43,26 @@ void func_00170A88(void) {
 void func_00170A90(void)
 {
     u8 *packet;
-    u32 *channel;
+    DmaChannel *channel;
 
     packet = Sg_PacketGetPtr();
     channel = func_002DB6D8(2);
     func_0016C688(packet, D_0030E094 + 4, D_0030E094, 0x170, 0xF6, 0x80, 0x80);
     func_002F8660(0);
-    func_002DBA28(channel, (int)packet);
+    func_002DBA28(channel, packet);
     func_002DA610(0, 0);
 }
 
 void func_00170B10(void)
 {
     u8 *packet;
-    u32 *channel;
+    DmaChannel *channel;
 
     packet = Sg_PacketGetPtr();
     channel = func_002DB6D8(2);
     func_0016C688(packet, D_0030E094 + 0x48, D_0030E094 + 0x44, 0, 0, 0x200, 0x200);
     func_002F8660(0);
-    func_002DBA28(channel, (int)packet);
+    func_002DBA28(channel, packet);
     func_002DA610(0, 0);
 }
 

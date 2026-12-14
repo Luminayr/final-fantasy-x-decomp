@@ -1,6 +1,7 @@
 /* tu_324 0x2af1d0-0x2b0fc0: low; ~opp (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: animation data readers (see w10.h). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "ffx/q7.h"
@@ -124,7 +125,6 @@ void func_002AF368(ScriptThread *o, OpusPool *b)
 
 #include "vu0.h"
 
-extern void *D_003F395C;
 
 void func_002AF4B8(u16 *src)
 {
@@ -153,7 +153,7 @@ void func_002AF4B8(u16 *src)
     pkt->header.dma.tag = 0x7000000A;
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DBA28(D_003F395C, (int)pkt);
+    func_002DBA28(D_003F395C, pkt);
     func_002DA610(0, 0);
 }
 

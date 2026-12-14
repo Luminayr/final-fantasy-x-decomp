@@ -1,6 +1,7 @@
 /* tu_327 0x2b1e08-0x2b33f8: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: wrappers (see w10.h). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -39,11 +40,10 @@ extern s32 D_003F394C;
 extern u8 D_00704030[];
 extern s16 _op_D_00551C88[3] __asm__("D_00551C88");
 extern s16 D_00551C90[3];
-extern u32 *D_003F3954;
-extern u32 *D_003F3958;
-extern u32 *_op_D_003F395C __asm__("D_003F395C");
-extern u32 *D_003F3960;
-extern u32 *D_003F3964;
+extern DmaChannel *D_003F3954;
+extern DmaChannel *D_003F3958;
+extern DmaChannel *D_003F3960;
+extern DmaChannel *D_003F3964;
 extern u32 D_006F2E40;
 extern float D_006F2E50[4];
 
@@ -69,7 +69,7 @@ void func_002B1E30(void)
     _op_D_00551C88[0] = 0;
     D_003F3954 = func_002DB6D8(0);
     D_003F3958 = func_002DB6D8(1);
-    _op_D_003F395C = func_002DB6D8(2);
+    D_003F395C = func_002DB6D8(2);
     D_003F3960 = func_002DB6D8(8);
     D_003F3964 = func_002DB6D8(9);
     D_006F2E40 = 0x80808080;
@@ -155,7 +155,6 @@ void func_002B21E0(void *base, int page) {
     func_002B1F90(base, page);
 }
 
-extern void *D_003F395C;
 
 void op_gs1_transfer(void)
 {
@@ -175,7 +174,7 @@ void op_gs1_transfer(void)
     buf[10] = s->fogcol.quad;
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (int)buf);
+    func_002DBA28(D_003F395C, buf);
     func_002DA610(0, 0);
 }
 
@@ -501,7 +500,7 @@ void func_002B2788(void)
     p[4] = 0;
     p[5] = 0x3FUL;
     func_002DA610(0, 0);
-    func_002DBA28(D_003F395C, (s32)p | 0x80000000);
+    func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(p));
     func_002DA610(0, 0);
     func_002B39C0(0x100);
 }
@@ -520,13 +519,13 @@ void func_002B2810(void) {
     func_002D09E0();
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (int)D_006F3960);
+    func_002DBA28(D_003F395C, D_006F3960);
     func_002DA610(0, 0);
     func_00266E08(&D_0036F1F0);
     func_002B2D40();
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (int)D_00703B60);
+    func_002DBA28(D_003F395C, D_00703B60);
     if (D_00703FF0.b[7] != 0) {
         func_002B29D8();
     }
@@ -534,70 +533,76 @@ void func_002B2810(void) {
     if (D_00703FF0.b[7] != 0) {
         func_002DA610(0, 0);
         func_002F8660(0);
-        func_002DBA28(D_003F395C, (int)D_006F3A20);
+        func_002DBA28(D_003F395C, D_006F3A20);
     }
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (int)D_00703C60);
+    func_002DBA28(D_003F395C, D_00703C60);
     func_002DA610(0, 0);
     _m2c_func_002B2810_func_002B2D50();
     D_00551C88 = *(volatile s32 *)0x10000000 - temp_18;
 }
 
 
+/* A DMA NEXT tag occupies the entire 16-byte bucket before its links are filled. */
+static inline void init_bucket_tag(OpChain10 *bucket, u_long128 tag)
+{
+    *(volatile u_long128 *)bucket = tag; /* DEBT(CAST): emit one aligned quadword store. */
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write the full tag before linking it. */
+}
+
 void func_002B2970(void)
 {
-    s32 *temp_2;
-    s32 *var_3;
-    s32 var_4;
+    OpChain10 *next;
+    OpChain10 *bucket;
+    s32 remaining;
     u_long128 val;
-    register u_long128 *p1 __asm__("$3");
+    register u_long128 *p1 __asm__("$3"); /* DEBT(REG): address the first end tag through v1. */
     u_long128 end;
     u_long128 *p2;
-    register u_long128 *p3 __asm__("$3");
+    register u_long128 *p3 __asm__("$3"); /* DEBT(REG): reuse v1 for the last end tag. */
 
-    var_3 = (s32 *)D_006F3960;
+    bucket = D_006F3960;
     val = 0x20000000;
-    var_4 = 0x103A;
+    remaining = 0x103A;
     do {
-        (*(u_long128 *)((u8 *)(var_3) + (0))) = val;
-        __asm__ volatile("" : : : "memory");
-        temp_2 = (s32 *)((u8 *)var_3 + 0x10);
-        (*(s32 **)((u8 *)(var_3) + (8))) = var_3;
-        (*(s32 **)((u8 *)(var_3) + (4))) = temp_2;
-        var_4 -= 1;
-        var_3 = temp_2;
-    } while (var_4 >= 0);
+        init_bucket_tag(bucket, val);
+        next = bucket + 1;
+        bucket->last = bucket;
+        bucket->next = next;
+        remaining -= 1;
+        bucket = next;
+        __asm__ volatile(""); /* DEBT(ORDER): keep the bucket advance out of the branch delay slot. */
+    } while (remaining >= 0);
     p1 = &D_00703B20;
     end = 0x70000000;
     *p1 = end;
-    __asm__ volatile("" : : : "memory");
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish this end tag before loading the next address. */
     p2 = &D_00703C50;
     *p2 = end;
-    __asm__ volatile("" : : : "memory");
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish this end tag before loading the next address. */
     p3 = &D_00703D10;
     *p3 = end;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_002B29D8(void) {
-    s32 *temp_2;
-    s32 *var_3;
-    s32 var_4;
+    OpChain10 *next;
+    OpChain10 *bucket;
+    s32 remaining;
     u_long128 val;
 
-    var_3 = (s32 *)D_006F3A20;
+    bucket = D_006F3A20;
     val = 0x20000000;
-    var_4 = 0x1022;
+    remaining = 0x1022;
     do {
-        (*(u_long128 *)((u8 *)(var_3) + (0))) = val;
-        __asm__ volatile("" : : : "memory");
-        temp_2 = (s32 *)((u8 *)var_3 + 0x10);
-        (*(s32 **)((u8 *)(var_3) + (4))) = temp_2;
-        (*(s32 **)((u8 *)(var_3) + (8))) = var_3;
-        var_4 -= 1;
-        var_3 = temp_2;
-    } while (var_4 >= 0);
+        init_bucket_tag(bucket, val);
+        next = bucket + 1;
+        bucket->next = next;
+        bucket->last = bucket;
+        remaining -= 1;
+        bucket = next;
+        __asm__ volatile(""); /* DEBT(ORDER): keep the bucket advance out of the branch delay slot. */
+    } while (remaining >= 0);
     D_00703C50 = 0x70000000;
 }
 

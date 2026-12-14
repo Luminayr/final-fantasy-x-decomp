@@ -1,16 +1,9 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 
 typedef unsigned long u_long64;
 
-typedef struct DmaChanRegs {
-    u8 pad0000[0x2000];
-    u32 chcr;
-    u8 pad2004[0x1C];
-    u32 qwc;
-    u8 pad2024[0xC];
-    u32 tadr;
-} DmaChanRegs;
 
 typedef struct F7Particle {
     u16 h00;
@@ -93,13 +86,11 @@ typedef struct F7Buf {
 } F7Buf;
 
 extern u_long128 D_006F2CE0[];
-extern u32 D_003F395C;
 extern float D_004F4610[];
 extern u32 D_006F2E60[];
 
 void *func_002B3888(s32 size);
 u32 func_002DA610(s32 a0, s32 a1);
-void func_002DBA28(void *address, int memory);
 float func_002B3DB0(float a0);
 float func_002B6190(float *a0, float f0, float f1, float f2, float f3);
 void func_002B21E8(void);
@@ -126,21 +117,21 @@ static inline void d2_kick_kseg(void *tag, u32 kseg)
     /* DEBT(REG): Pass the translated tag address in a1 to the TADR store. */
     register u32 tadr __asm__("$5") = (u32)tag - kseg;
     /* DEBT(REG): Keep the DMA channel base in v0 for all three register stores. */
-    register volatile DmaChanRegs *dma __asm__("$2");
+    register DmaRegisterMap *dma __asm__("$2");
     u32 dummy;
     u32 chcr;
     /* DEBT(ORDER): Materialize TADR before the uncached channel base. */
     __asm__ volatile("" : "+r"(tadr));
-    dma = (volatile DmaChanRegs *)0x10008000;
+    dma = (DmaRegisterMap *)0x10008000;
     /* DEBT(ORDER): Materialize the DMA base before the control literals. */
     __asm__ volatile("" : "+r"(dma));
     dummy = 4;
     chcr = 0x105;
     /* DEBT(FAKE): Reproduce the unused literal 4 loaded alongside the DMA start command. */
     __asm__ volatile("" : "+r"(dummy), "+r"(chcr));
-    dma->qwc = 0;
-    dma->tadr = tadr;
-    dma->chcr = chcr;
+    dma->gif.qwc = 0;
+    dma->gif.tadr = tadr;
+    dma->gif.chcr.word = chcr;
 }
 
 static inline void d2_kick(void *tag)
@@ -176,8 +167,8 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
     {
         u32 d0 = func_002DA610(0, 0);
         u32 a1_hi = 0x80000000;
-        u32 a0_arg = D_003F395C;
-        func_002DBA28((void *)a0_arg, (u32)buf | a1_hi);
+        DmaChannel *a0_arg = D_003F395C;
+        func_002DBA28(a0_arg, (void *)((u32)buf | a1_hi));
     }
     func_002DA610(0, 0);
 

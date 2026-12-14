@@ -1,5 +1,6 @@
 #include "ffx/model_work.h"
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "textured_mesh_matrix.h"
 #include "vu0.h"
 typedef float Vec[4] __attribute__((aligned(16)));
@@ -13,8 +14,6 @@ typedef union {
 #include "p1_overlay.h"
 
 extern int func_002DA610(int, int);
-extern u32 *func_002DB6D8(int);
-extern void func_002DBA28(void *, int);
 extern void DEPTH_PARAMS(Vec, int *);
 extern void PROJECT_MATRICES(Matrix, Matrix);
 extern void LIGHT_MATRIX(Matrix);
@@ -33,7 +32,7 @@ static inline Word *bank(int n) { return (Word *)(n ? 0x70002100 : 0x70000100); 
 #define kick(ch, w)                                                                                                    \
     {                                                                                                                  \
         func_002DA610(0, 0);                                                                                           \
-        func_002DBA28(ch, (u32)(w) | 0x80000000);                                                                      \
+        func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(w));                                                                      \
     }
 #define CLIP(f)                                                                                                        \
     VU0_OP("vsub.xyw $vf30,$vf" #f ",$vf21");                                                                          \
@@ -100,7 +99,7 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix 
     Vec cross;
     MdcModelEntry *e;
     int i = 0, j, next, slot;
-    void *ch;
+    DmaChannel *ch;
     Vec *normals, *projected, *worldPoints;
     float *fog;
     int which, num;
@@ -135,7 +134,7 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix 
     out++;
     out->d[0] = (long)fogColor[0] | ((unsigned long)(long)fogColor[1] << 8) | ((unsigned long)(long)fogColor[2] << 16);
     out->d[1] = 61;
-    func_002DBA28(ch, 0xf0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
     out = BASE;
     out->q = 0;

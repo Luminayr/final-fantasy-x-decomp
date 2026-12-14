@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 /* Lit, fogged textured mesh renderer whose vertex alpha follows a set of influence spheres: back-face and
  * guard-band culls each triangle on VU0 and streams GIF packets from two alternating scratchpad banks.
  * The including file defines DRAW_INFLUENCE_MESH, DEPTH_PARAMS, PROJECT_MATRICES, LIGHT_MATRIX, PROJECT_POINTS and
@@ -23,8 +24,6 @@ typedef struct {
 } Influence;
 
 extern void *func_001038F8(void);
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, u32);
 extern void func_002DA610(int, int);
 extern void DEPTH_PARAMS(Vec, int *);
 extern void PROJECT_MATRICES(Matrix, Matrix);
@@ -189,7 +188,7 @@ void DRAW_INFLUENCE_MESH(P1Chr *chr, MdcHdr *mesh, Matrix model, Matrix normalMa
     int fogColor[4];
     Vec normal;
     MdcModelEntry *entry;
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
     Qword *pkt;
     int i, j, k, cnt, next;
@@ -237,7 +236,7 @@ void DRAW_INFLUENCE_MESH(P1Chr *chr, MdcHdr *mesh, Matrix model, Matrix normalMa
     p++;
     p->d[0] = (long)fogColor[0] | ((long)fogColor[1] << 8) | ((long)fogColor[2] << 16);
     p->d[1] = 61;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     /* Setup packet: the TEX0 and ALPHA registers follow per group. */
@@ -330,7 +329,7 @@ void DRAW_INFLUENCE_MESH(P1Chr *chr, MdcHdr *mesh, Matrix model, Matrix normalMa
             }
             tri = (Triangle *)(grp + 1);
             func_002DA610(0, 0);
-            func_002DBA28(ch, 0xF0000000);
+            func_002DBA28(ch, (void *)0xF0000000U);
             if (grp->kind == 16) {
                 for (j = 0; j < grp->count; j++, tri++) {
                     FACE_NORMAL(normal, tri->vertex[0] * 16 + (u32)projected,
@@ -352,7 +351,7 @@ void DRAW_INFLUENCE_MESH(P1Chr *chr, MdcHdr *mesh, Matrix model, Matrix normalMa
                     WRITE_VERTEX(24, 2);
                     if (++cnt >= TRIANGLES_PER_BANK) {
                         func_002DA610(0, 0);
-                        func_002DBA28(ch, (u32)pkt | 0x80000000);
+                        func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                         cnt = 0;
                         info ^= 1;
                         p = (Qword *)(info == 0 ? 0x70000100 : 0x70002100);
@@ -368,7 +367,7 @@ void DRAW_INFLUENCE_MESH(P1Chr *chr, MdcHdr *mesh, Matrix model, Matrix normalMa
                 pkt->w[0] = (cnt * 10) | 0x70000000;
                 cnt = 0;
                 func_002DA610(0, 0);
-                func_002DBA28(ch, (u32)pkt | 0x80000000);
+                func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                 info ^= 1;
                 p = (Qword *)(info == 0 ? 0x70000100 : 0x70002100);
                 pkt = p;

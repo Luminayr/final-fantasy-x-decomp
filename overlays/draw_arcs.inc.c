@@ -1,17 +1,10 @@
 /* Shared arc renderer. A point or line-strip GIF packet is emitted for each active arc. */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 
 typedef unsigned long u_long64;
 
-typedef struct DmaChanRegs {
-    u8 pad0000[0x2000];
-    u32 chcr;
-    u8 pad2004[0x1C];
-    u32 qwc;
-    u8 pad2024[0xC];
-    u32 tadr;
-} DmaChanRegs;
 
 static inline void d2_wait(void)
 {
@@ -24,25 +17,25 @@ wait:
 
 static inline void d2_kick_kseg(void *tag, u8 *kseg)
 {
-    /* DEBT(REG): Keep tadr in $5 for the update dma->tadr = tadr. */
+    /* DEBT(REG): Keep tadr in $5 for the update dma->gif.tadr = tadr. */
     register u32 tadr __asm__("$5") = (u8 *)tag - kseg;
-    /* DEBT(REG): Keep dma in $2 for the assignment from (volatile DmaChanRegs *)0x10008000. */
-    register volatile DmaChanRegs *dma __asm__("$2");
+    /* DEBT(REG): Keep dma in $2 for the assignment from (DmaRegisterMap *)0x10008000. */
+    register DmaRegisterMap *dma __asm__("$2");
     /* DEBT(REG): preserve the DMA kick register setup shared by the overlay renderers. */
     u32 dummy;
     u32 chcr;
     /* DEBT(ORDER): Keep tadr live across this point. */
     __asm__ volatile("" : "+r"(tadr));
-    dma = (volatile DmaChanRegs *)0x10008000;
+    dma = (DmaRegisterMap *)0x10008000;
     /* DEBT(ORDER): Keep dma live across this point. */
     __asm__ volatile("" : "+r"(dma));
     dummy = 4;
     chcr = 0x105;
     /* DEBT(ORDER): Keep dummy, chcr live across this point. */
     __asm__ volatile("" : "+r"(dummy), "+r"(chcr));
-    dma->qwc = 0;
-    dma->tadr = tadr;
-    dma->chcr = chcr;
+    dma->gif.qwc = 0;
+    dma->gif.tadr = tadr;
+    dma->gif.chcr.word = chcr;
 }
 
 static inline void d2_kick(void *tag) { d2_kick_kseg(tag, (u8 *)0x80000000); }
@@ -76,13 +69,11 @@ typedef struct {
 extern void func_002B37A0(void);
 extern void func_002B37A8(void);
 extern void func_002B37B0(void);
-extern u32 D_003F395C;
 extern u32 D_006F2E60[];
 extern float D_004F4610[]; /* eff_sin_t */
 extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);
 extern u32 func_002DA610(s32, s32);
-extern void func_002DBA28(u32, u32);
 
 /* Load the sine and cosine of a 12-bit angle into the X/Z lanes. */
 static inline void load_angle(long angle, float *table)
@@ -249,7 +240,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     *(u32 *)(buf->data + 36) = effect[0xC3];
     *(u_long64 *)(buf->data + 40) = 0x42;
     func_002DA610(0, 0);
-    func_002DBA28(D_003F395C, (u32)buf | 0x80000000);
+    func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(buf));
     func_002DA610(0, 0);
     {
         /* DEBT(REG): Keep point in $3 for the value 0x2024400000000001UL. */

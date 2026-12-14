@@ -2,6 +2,7 @@
 #define Sg_Blur _hdr_Sg_Blur
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "ffx/model_draw.h"
+#include "ffx/dma_channel.h"
 #include "common.h"
 #include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
@@ -440,12 +441,12 @@ void *func_001A04D8(int prio, void *buf, u32 rgba, u8 alpha_lo, u8 alpha_hi)
 }
 
 void func_001A06A8(void *priority, void *packet) {
-    u32 *temp_16;
+    DmaChannel *temp_16;
 
     temp_16 = func_002DB6D8(2);
     func_002F8660(0);
-    func_002DBA28(temp_16, (s32)packet);
-    func_002DBF78((s32) temp_16, 0, 0);
+    func_002DBA28(temp_16, packet);
+    func_002DBF78(temp_16, 0, 0);
 }
 
 void func_001A0700(int unused, u32 rgba, u8 alpha_lo, u8 alpha_hi)

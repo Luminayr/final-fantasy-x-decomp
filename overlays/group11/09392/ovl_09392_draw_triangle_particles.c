@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 
 #include "../../triangle_particle_mesh.h"
@@ -54,8 +55,6 @@ static inline void add_angle(float *dst, float d) {
     *dst = a;
 }
 extern int func_002DA610(int, int);
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, u32);
 extern void func_01B04988(Matrix, Matrix);
 extern void func_002DD128(Matrix);
 extern void func_002DD318(Matrix, Matrix, float);
@@ -113,7 +112,7 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
     Qword *pkt;
     int i, k, next;
     unsigned long tex;
-    void *ch;
+    DmaChannel *ch;
     Vertex *vertices;
     int left, info, cnt, drawn;
     float *pos;
@@ -186,7 +185,7 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
         ((Qword *)0x70000020)->d[0] = tex;
         tri = (Triangle *)(grp + 1);
         func_002DA610(0, 0);
-        func_002DBA28(ch, 0xF0000000U);
+        func_002DBA28(ch, (void *)0xF0000000U);
         if (grp->type == 2) {
             for (i = 0; i < grp->count; i++, tri++, part++) {
                 if (part->remaining <= 0) {
@@ -225,7 +224,7 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
                     continue;
                 }
                 func_002DA610(0, 0);
-                func_002DBA28(ch, (u32)pkt | 0x80000000);
+                func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
                 info ^= 1;
                 p = (Qword *)(info == 0 ? bank : 0x70002100);
                 pkt = p;
@@ -244,7 +243,7 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
             p = (Qword *)(info == 0 ? bank : 0x70002100);
             cnt = 0;
             func_002DA610(0, 0);
-            func_002DBA28(ch, (u32)pkt | 0x80000000);
+            func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(pkt));
             pkt = p;
             p->q = 0;
             p->w[0] = tag;

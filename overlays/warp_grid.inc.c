@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "ffx/funcs.h"
 
 typedef union {
@@ -33,7 +34,7 @@ static inline void set_xy(WarpQword *p, int x, int y)
 void DRAW_WARP_GRID(float phase, int intensity)
 {
     s32 info;
-    void *ch;
+    DmaChannel *ch;
     WarpQword *p;
     WarpQword *packet;
     WarpUV *uv;
@@ -134,7 +135,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
     p++;
     p->d[0] = 0x8000008080ULL;
     p->d[1] = 0x3B;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     uv = Sg_PacketGetPtr();
@@ -245,7 +246,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
             p->w[3] = 0;
             p++;
             func_002DA610(0, 0);
-            func_002DBA28(ch, (u32)packet | 0x80000000);
+            func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(packet));
         }
         left = right;
     }
@@ -260,6 +261,6 @@ void DRAW_WARP_GRID(float phase, int intensity)
     p++;
     p->d[0] = D_006F2CE0[12];
     p->d[1] = 0x47;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

@@ -2,6 +2,7 @@
 #define FFX_S2_H
 
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/rcef_obj.h"
 #include "ffx/types.h"
 
@@ -212,8 +213,6 @@ extern void rcbgModelInit(void *p);
 extern char D_0056E258[];
 extern float func_001AC2D0(float *v);
 extern void func_001ACB10(float *v, float f);
-typedef struct S2DmaCtl { u8 f0 : 1; u8 f1 : 1; u8 f2 : 2; u8 f4 : 2; u8 f6 : 1; u8 f7 : 1; } S2DmaCtl; /* DEBT(NAME): field names guessed, first byte of a DMA channel block */
-extern void func_002DBB00(void *ch, int a, int b);
 typedef struct S2BitChr { u8 pad0[0x324]; u16 a324[0x16]; u16 a350[0x16]; } S2BitChr; /* DEBT(NAME): two bit sets in the character record */
 extern char D_0056E430[], D_0056E440[];
 extern char D_0056D5F0[];

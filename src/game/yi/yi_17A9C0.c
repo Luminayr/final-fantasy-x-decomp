@@ -2,6 +2,7 @@
 #define func_0017AB10 _hdr_func_0017AB10
 #define func_0017AAE8 _hdr_func_0017AAE8
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
 #include "ffx/v2.h"
@@ -446,9 +447,8 @@ void func_0017B360(void *a, R2Mat40 *b) {
 }
 
 extern s32 D_0065F750[12]; /* DMA tag + VIF codes sent by func_0017B390 */
-void func_002DBB00(void *ch, int a, int b);
 void func_0017B390(void) {
-    s32 temp_2_2;
+    DmaChannel *temp_2_2;
     s32 *temp_2;
     s32 *temp_3;
 
@@ -466,14 +466,14 @@ void func_0017B390(void) {
     temp_2[1] = 1;
     temp_2[2] = 0x4D;
     temp_2[3] = 0;
-    temp_2_2 = (s32)func_002DB6D8(2);
+    temp_2_2 = func_002DB6D8(2);
     func_002DBF78(temp_2_2, 0, 0x100);
-    *(volatile u8 *)(temp_2_2) |= 1;
+    temp_2_2->chcr.bytes[0] |= 1;
     *(u8 *)(temp_2_2) |= 0x40;
-    *(volatile u8 *)(temp_2_2) &= 0x7F;
-    *(u8 *)(temp_2_2) &= 0xF3;
+    temp_2_2->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(temp_2_2);
     func_002F8660(0);
-    func_002DBB00((void *) temp_2_2, (s32)D_0065F750, 5);
+    func_002DBB00(temp_2_2, D_0065F750, 5);
     func_002DA610(0, 0);
 }
 
@@ -1180,7 +1180,7 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     u32 *start;
     u32 *p;
     int qwc;
-    void *ch;
+    DmaChannel *ch;
 
     switch (a1->psm) {
     case 0x14:
@@ -1216,16 +1216,16 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     pkt[1] = 0;
     pkt[2] = 0x06000001;
     pkt[3] = qwc | 0x51000000;
-    ch = (void *)func_002DB6D8(2);
-    *(volatile u8 *)ch |= 1;
+    ch = func_002DB6D8(2);
+    ch->chcr.bytes[0] |= 1;
     *(u8 *)ch &= 0xBF;
-    *(volatile u8 *)ch &= 0x7F;
-    *(u8 *)ch &= 0xF3;
+    ch->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(ch);
     func_002F8660(0);
     Sg_MFIFOSync();
     func_002DA610(0, 0);
-    func_002DBF78((int)ch, 0, 0x100);
-    func_002DBB00(ch, (int)start, qwc);
+    func_002DBF78(ch, 0, 0x100);
+    func_002DBB00(ch, start, qwc);
     Sg_MFIFOSync();
     func_002DA610(0, 0);
     p[0] = 0x06000000;
@@ -1233,16 +1233,16 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     p[2] = 0;
     p[3] = 0;
     p += 4;
-    ch = (void *)func_002DB6D8(1);
-    *(volatile u8 *)ch |= 1;
+    ch = func_002DB6D8(1);
+    ch->chcr.bytes[0] |= 1;
     *(u8 *)ch &= 0xBF;
-    *(volatile u8 *)ch &= 0x7F;
-    *(u8 *)ch &= 0xF3;
+    ch->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(ch);
     func_002F8660(0);
     Sg_MFIFOSync();
     func_002DA610(0, 0);
-    func_002DBF78((int)ch, 0, 0x100);
-    func_002DBB00(ch, (int)pkt, ((u8 *)p - (u8 *)pkt) >> 4);
+    func_002DBF78(ch, 0, 0x100);
+    func_002DBB00(ch, pkt, ((u8 *)p - (u8 *)pkt) >> 4);
     Sg_MFIFOSync();
     func_002DA610(0, 0);
 }
@@ -1257,11 +1257,10 @@ typedef struct {
 } YiOff1;
 
 extern u32 D_0065F790[];
-void func_002DBD98(void *address, int memory, int count);
 
 void func_0017CA18(u8 *a0, void *a1)
 {
-    void *ch;
+    DmaChannel *ch;
     u32 *p;
     u32 *q;
     u32 size;
@@ -1273,15 +1272,15 @@ void func_0017CA18(u8 *a0, void *a1)
     func_002DA610(0, 0);
     *csr &= 0xFD;
     p = D_0065F790;
-    ch = (void *)func_002DB6D8(2);
+    ch = func_002DB6D8(2);
     *(YiCopy60 *)p = *(YiCopy60 *)(a0 + 0x10);
-    *(volatile u8 *)ch |= 1;
+    ch->chcr.bytes[0] |= 1;
     *(u8 *)ch &= 0xBF;
-    *(volatile u8 *)ch &= 0x7F;
-    *(u8 *)ch &= 0xF3;
-    func_002DBF78((int)ch, 0, 0x100);
+    ch->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(ch);
+    func_002DBF78(ch, 0, 0x100);
     func_002F8660(0);
-    func_002DBB00(ch, (int)p, 6);
+    func_002DBB00(ch, p, 6);
 wait_finish:
     if (((*(u8 *)0x12001000 >> 1) & 1) == 0) {
         goto wait_finish;
@@ -1312,13 +1311,13 @@ wait_finish:
         break;
     }
     size >>= 4;
-    *(volatile u8 *)ch &= 0xFE;
+    ch->chcr.bytes[0] &= 0xFE;
     *(u8 *)ch &= 0xBF;
-    *(volatile u8 *)ch &= 0x7F;
-    *(u8 *)ch &= 0xF3;
+    ch->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(ch);
     func_002F8660(0);
-    func_002DBD98(ch, (int)a1, size);
-    func_002DBF78((int)ch, 0, 0x100);
+    func_002DBD98(ch, a1, size);
+    func_002DBF78(ch, 0, 0x100);
     ((YiOff1 *)0x1200103F)->x = *(u8 *)0x12001040 & 0xFE;
     p = D_0065F790;
     p[0] = 0x8001;
@@ -1333,14 +1332,14 @@ wait_finish:
         qv[1] = 0;
         qv[0] = 0;
     }
-    *(volatile u8 *)ch |= 1;
+    ch->chcr.bytes[0] |= 1;
     *(u8 *)ch &= 0xBF;
-    *(volatile u8 *)ch &= 0x7F;
-    *(u8 *)ch &= 0xF3;
-    func_002DBF78((int)ch, 0, 0x100);
+    ch->chcr.bytes[0] &= 0x7F;
+    DMA_SET_NORMAL_MODE(ch);
+    func_002DBF78(ch, 0, 0x100);
     func_002F8660(0);
-    func_002DBB00(ch, (int)p, 2);
-    func_002DBF78((int)ch, 0, 0x100);
+    func_002DBB00(ch, p, 2);
+    func_002DBF78(ch, 0, 0x100);
     func_002DA610(0, 0);
     func_002F8660(0);
 }

@@ -2,6 +2,7 @@
 /* DEBT(NAME): module and names guessed: script call wrappers (see w10.h). */
 #define func_002A74A8 _hdr_func_002A74A8
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/oef2_range.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
@@ -508,7 +509,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
 extern u8 D_006F2CE0[];
 extern u8 D_004F43A0[];
 extern s32 D_006F2E60[];
-extern s32 D_003F395C;
 void *func_002B3888(int size);
 void func_002B39C0(int size);
 void op_unit_m(void *m);
@@ -577,7 +577,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         *(u64 *)(spr + 0x1050) = 0ULL;
         *(u64 *)(spr + 0x1058) = 8ULL;
         func_002DA610(0, 0);
-        func_002DBA28((void *)D_003F395C, (int)((u32)(spr + 0x1000) | 0x80000000));
+        func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(spr + 0x1000));
         func_002DA610(0, 0);
 
         *(u64 *)(spr + 0x1100) = 0xA02DC00000008001ULL;
@@ -3059,7 +3059,6 @@ void func_002AB3F8(EncRayWork *a0, float *a1)
     }
 }
 
-extern s32 D_003F395C;
 void func_002F8660(int);
 
 void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float *pos_arg, EncRayPacket *pkt)
@@ -3160,7 +3159,7 @@ void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float
     }
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28((void *)D_003F395C, (int)pkt);
+    func_002DBA28(D_003F395C, pkt);
     func_002DA610(0, 0);
 }
 

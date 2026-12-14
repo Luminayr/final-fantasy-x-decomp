@@ -2,6 +2,7 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #define MsCameraSetScrDpt _hdr_MsCameraSetScrDpt
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/r6.h"
@@ -1759,7 +1760,6 @@ u16 *func_0029D8B8(ScriptThread *th, u16 *pc) {
     return pc;
 }
 
-extern void *D_003F395C;
 
 void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
 {
@@ -1789,9 +1789,9 @@ void func_0029D9C0(ScriptThread *th, ScriptSub *sub, u16 *target)
     }
     func_002DA610(0, 0);
     {
-        void *ch = D_003F395C;
+        DmaChannel *ch = D_003F395C;
         u32 mask = 0x80000000U;
-        func_002DBA28(ch, (u32)pkt - mask);
+        func_002DBA28(ch, (void *)((u32)pkt - mask));
     }
     func_002DA610(0, 0);
 }

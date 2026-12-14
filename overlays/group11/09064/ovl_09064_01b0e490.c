@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -36,9 +37,7 @@ typedef struct PktE490 {
 extern u128 D_006F2CE0[];
 
 extern u8 *func_0011A538(s32 *out);
-extern u32 *func_002DB6D8(s32 ch);
 extern void func_002F8660(s32 a0);
-extern void func_002DBA28(void *address, int memory);
 extern int func_002DA610(s32 a0, s32 a1);
 
 void ovl_09064_01b0e490(PktE490 *pkt, float alpha, float x0, float y0, float x1, float y1)
@@ -46,7 +45,7 @@ void ovl_09064_01b0e490(PktE490 *pkt, float alpha, float x0, float y0, float x1,
     s32 idx;
     u8 *db = func_0011A538(&idx);
     u8 *env;
-    u32 *ch;
+    DmaChannel *ch;
     u128 *tbl = D_006F2CE0;
 
     pkt->d10[0] = 0x8000000000000001ULL;
@@ -113,8 +112,8 @@ void ovl_09064_01b0e490(PktE490 *pkt, float alpha, float x0, float y0, float x1,
     pkt->q00.u[0] = 0x70000013;
 
     ch = func_002DB6D8(2);
-    *ch |= 0x40;
+    ch->chcr.word |= 0x40;
     func_002F8660(0);
-    func_002DBA28(ch, (int)pkt);
+    func_002DBA28(ch, pkt);
     func_002DA610(0, 0);
 }

@@ -1,5 +1,6 @@
 /* tu_323 0x2ae5f0-0x2af1d0: low; ~opp (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/r7.h"
@@ -584,10 +585,8 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
 }
 
 
-extern void *D_003F395C;
 void *func_002B3888(int n);
 int func_002DA610(int a, int b);
-void func_002DBA28(void *a, int b);
 void func_002B39C0(int n);
 
 void func_002AEFB8(ScriptSub *a)
@@ -735,7 +734,7 @@ void func_002AEFB8(ScriptSub *a)
             func_002DA610(z, 0);
         }
     }
-    func_002DBA28(D_003F395C, (u32)p | 0x80000000);
+    func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(p));
     func_002DA610(0, 0);
     func_002B39C0(sizeof(*p));
 }

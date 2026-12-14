@@ -2,6 +2,7 @@
 #define FFX_Q0_H
 
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
@@ -151,7 +152,7 @@ extern s32 D_00580E00;
 extern s32 D_005808C0;
 extern s32 D_0057EAF0;
 extern s32 D_0057EAF4;
-extern s32 dmaGif;
+extern DmaChannel *dmaGif;
 extern s32 D_00580E00;
 extern s32 D_00580E04;
 typedef int Quad __attribute__((mode(TI))); /* DEBT(TYPE): 128-bit value (lq/sq) */

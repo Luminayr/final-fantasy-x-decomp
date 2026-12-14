@@ -1,5 +1,6 @@
 /* tu_232 0x20cc98-0x20d058: low; meswin (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
 #include "ffx/r4.h"
@@ -42,7 +43,7 @@ int func_0020CDB8(void)
 
 void func_0020CDE0(int id, int dbp, int dpsm, int dsax, int dsay, int rrw, int rrh)
 {
-    void *dma = func_002DB6D8(2);
+    DmaChannel *dma = func_002DB6D8(2);
     SysVt *vt = GetCD();
     int size;
     Qword *pkt;

@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "ffx/funcs.h"
 
 typedef union {
@@ -29,7 +30,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     u64 restoredTest;
     s32 info;
     s32 field;
-    void *ch;
+    DmaChannel *ch;
     StripQword *p;
     StripQword *packet;
     int i;
@@ -129,7 +130,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     p++;
     p->d[0] = 1;
     p->d[1] = 0x45;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 
     for (i = 0; i < 2; i++) {
@@ -247,7 +248,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         p += 2;
         setWords(p, right, bottom, 0, 0);
         func_002DA610(0, 0);
-        func_002DBA28(ch, (u32)packet | 0x80000000);
+        func_002DBA28(ch, DMA_SCRATCHPAD_CHAIN(packet));
     }
     func_002DA610(0, 0);
 
@@ -287,6 +288,6 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     p++;
     p->d[0] = 0;
     p->d[1] = 0x45;
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

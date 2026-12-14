@@ -1,5 +1,6 @@
 /* tu_040 0x1229d0-0x123844: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/id_map.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -284,7 +285,7 @@ typedef struct {
     u64 regs;
 } IdGifTag;
 
-void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, s32 a4)
+void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, DmaChannel *a4)
 {
     float v[3][4];
     s32 rgba[4];
@@ -372,7 +373,7 @@ void func_00123028(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, 
     ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
 }
 
-void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, s32 a4)
+void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, DmaChannel *a4)
 {
     float v[3][4];
     s32 rgba[4];
@@ -469,7 +470,7 @@ void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, 
     ((PktQ *)D_00580DE8)[0].w[0] = (D_00580DE4 - 1) | 0x70000000;
 }
 
-void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, s32 a4);
+void func_00123368(GuideVtx *vertices, GuideGrp *a1, float (*a2)[4], Cmd16 *a3, DmaChannel *a4);
 
 void Sg_IdDrawMain(void)
 {
@@ -493,7 +494,7 @@ void Sg_IdDrawMain(void)
         for (; i < m->ngrp; i++) {
             func_00123368(m->vtx, &m->grp[i], m1, pkt, dmaGif);
             func_002F8660(0);
-            func_002DBA28((void *)dmaGif, (int)pkt);
+            func_002DBA28(dmaGif, pkt);
             func_002DA610(0, 0);
         }
     }

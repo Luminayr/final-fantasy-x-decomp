@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ffx/dma_channel.h"
 
 typedef unsigned long u64;
 
@@ -12,12 +13,10 @@ extern u64 D_006F2CE0[];
 
 extern void func_0011A538(s32 *);
 extern int func_002DA610(s32, s32);
-extern void *func_002DB6D8(s32);
-extern void func_002DBA28(void *address, int memory);
 
 void func_01B02788(void) {
     s32 info;
-    void *ch;
+    DmaChannel *ch;
     Qword *p;
 
     func_002DA610(0, 0);
@@ -92,6 +91,6 @@ void func_01B02788(void) {
     p->d[0] = D_006F2CE0[12];
     p->d[1] = 0x47ULL;
 
-    func_002DBA28(ch, 0xF0000000);
+    func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);
 }

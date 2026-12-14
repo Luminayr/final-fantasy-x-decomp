@@ -1,5 +1,6 @@
 /* Task removal and packet emission in tu_327. */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -8,7 +9,6 @@
 #include "ffx/v6.h"
 #include "ffx/g4.h"
 
-extern void *D_003F395C;
 
 void func_002B2E70(u32 id, s32 bank)
 {
@@ -135,7 +135,7 @@ void func_002B2FF0(s32 col, s32 a1, s32 a2)
         *(u_long128 *)(p + 0x70) = gs->test.quad;
         func_002DA610(z0, 0);
     }
-    func_002DBA28(D_003F395C, (s32)p | 0x80000000);
+    func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(p));
     func_002DA610(0, 0);
     func_002B39C0(0x100);
 }
@@ -276,6 +276,6 @@ void func_002B3168(int arg0)
     pkt.dma_pad = 0ULL;
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (s32)&pkt);
+    func_002DBA28(D_003F395C, &pkt);
     func_002DA610(0, 0);
 }

@@ -6,6 +6,7 @@
 #define func_002B3C88 _hdr_func_002B3C88
 #define func_002B40E8 _hdr_func_002B40E8
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -23,7 +24,6 @@ extern char D_00575B68[];
 extern char D_00575B88[];
 extern char D_00575BA0[];
 extern double D_00575B48;
-extern void *D_003F395C;
 double func_002EBC70(double, double);
 void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 

@@ -1,5 +1,6 @@
 /* tu_146 0x18fce0-0x190e38: medium; rcPacket (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
@@ -59,11 +60,11 @@ int func_0018FDD0(R2Pkt *b)
 }
 
 void func_0018FE28(R2Pkt *b) {
-    u32 *p = func_002DB6D8(2);
+    DmaChannel *p = func_002DB6D8(2);
 
     func_002F8660(0);
-    func_002DBA28(p, (int)b->base);
-    func_002DBF78((int)p, 0, 0);
+    func_002DBA28(p, b->base);
+    func_002DBF78(p, 0, 0);
 }
 
 void func_0018FE80(R2Pkt *pkt, float *col, float cx, float cy, float w, float h)

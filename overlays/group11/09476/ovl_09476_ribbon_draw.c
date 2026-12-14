@@ -1,3 +1,4 @@
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 
 #include "ribbon.h"
@@ -13,8 +14,7 @@ typedef struct {
     float x[12], y[12], z[12];
 } Coefficients;
 
-extern void *func_002DB6D8(int);
-extern void func_002DBA28(void *, void *), func_002DA610(int, int);
+extern void func_002DA610(int, int);
 extern void RIBBON_MATRICES(RibbonVector *, RibbonVector *), func_002DD128(RibbonVector *);
 extern void func_002DCE38(RibbonVector *, RibbonVector *, RibbonVector *);
 extern void *func_001038F8(void);
@@ -59,7 +59,7 @@ void RIBBON_DRAW(Ribbon *r, RibbonVector *left, RibbonVector *right)
     RibbonVector a[9], b[9], color0, color1;
     float knotsA[12], knotsB[12];
     Coefficients ca, cb;
-    void *dma;
+    DmaChannel *dma;
     float *work;
     RibbonVector *p, *packet;
     int i, newest, steps, segments, submitted;
@@ -75,7 +75,7 @@ void RIBBON_DRAW(Ribbon *r, RibbonVector *left, RibbonVector *right)
     p++;
     p->halves[0] = 0x8000000048ULL;
     p->halves[1] = 0x42;
-    func_002DBA28(dma, (void *)0xf0000000);
+    func_002DBA28(dma, (void *)0xF0000000U);
     func_002DA610(0, 0);
     copyQuad(&r->left[r->next], left);
     copyQuad(&r->right[r->next], right);
@@ -147,7 +147,7 @@ void RIBBON_DRAW(Ribbon *r, RibbonVector *left, RibbonVector *right)
             !func_002DD9F8(&scr1, &scr2, &scr3)) {
             func_002DA610(0, 0);
             ++submitted;
-            func_002DBA28(dma, (void *)((u32)packet | 0x80000000));
+            func_002DBA28(dma, DMA_SCRATCHPAD_CHAIN(packet));
         }
         copyQuad(&prev0, &next0);
         copyQuad(&prev1, &next1);

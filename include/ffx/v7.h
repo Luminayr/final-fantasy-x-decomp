@@ -2,6 +2,7 @@
 #define FFX_V7_H
 
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/types.h"
 #include "ffx/r7.h"
 
@@ -21,30 +22,13 @@ V7VuQword func_002DC5F0(u16 addr);
 
 /* ---- libdma (c_2DB640) ---- */
 
-/* DMAC channel register block (0x1000xx00); hardware registers, hence volatile */
-typedef struct V7DmaChan {
-    u32 chcr;
-    u32 pad04[3];
-    u32 madr;
-    u32 pad14[3];
-    u32 qwc;
-    u32 pad24[3];
-    u32 tadr;
-    u32 pad34[3];
-    u32 asr0;
-    u32 pad44[3];
-    u32 asr1;
-    u32 pad54[11];
-    u32 sadr;
-} V7DmaChan;
-
 /* DMAC control registers (hardware, volatile). The final D_STAT mask store of func_002DB700
    is a plain store (it sits in a jal delay slot, which gcc never fills with a volatile access) */
 #define V7_D_CTRL (*(volatile u32 *)0x1000E000)
 #define V7_D_STAT (*(volatile u32 *)0x1000E010)
 #define V7_D_STAT_W (*(u32 *)0x1000E010) /* DEBT(FAKE): non-volatile alias of D_STAT */
 
-extern volatile V7DmaChan *D_00566250[10]; /* channel register blocks */
+extern DmaChannel *D_00566250[10]; /* channel register blocks */
 extern int D_00566290[10]; /* nonzero: channel present */
 int func_002DB7F0(void *env);
 

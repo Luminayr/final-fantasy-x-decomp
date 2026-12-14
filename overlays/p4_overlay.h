@@ -7,6 +7,7 @@
  * (TU families F6, F10, F12 in docs/overlay-families.tsv). */
 
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/types.h"
 
 /* One source triangle of a shard model (32 bytes). */
@@ -151,7 +152,6 @@ typedef struct P4Thread {
 } P4Thread;
 
 extern u_long128 D_006F2CE0[];  /* default GS environment (A+D register pairs) */
-extern void *D_003F395C;        /* GIF DMA channel */
 
 float func_002B3DB0(float range);
 int func_002B3D10(int range);
@@ -160,7 +160,6 @@ void *func_002B3888(int size);
 void func_002B39C0(int size);
 void func_002F8660(int a);
 int func_002DA610(int a, int b);
-void func_002DBA28(void *chan, int addr);
 void *op_malloc(void *heap, int size);
 P4Prm *opus_no_get(void *list, P4Prm *prm, s16 id);
 void op_unit_m(void *m);

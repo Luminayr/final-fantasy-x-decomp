@@ -1,5 +1,6 @@
 /* tu_298 0x270bb8-0x276e00: medium; pppYanagi (config/tu_map.tsv) */
 #include "ffx/model_draw.h"
+#include "ffx/dma_channel.h"
 #include "common.h"
 #include "ffx/particle_sim.h"
 #include "vu0.h"
@@ -49,10 +50,10 @@ void func_00270C78(int *a)
 
 void func_00270C80(int a)
 {
-    u32 *h = func_002DB6D8(2);
+    DmaChannel *h = func_002DB6D8(2);
 
     func_002F8660(0);
-    func_002DBA28(h, a);
+    func_002DBA28(h, (void *)a);
     func_002DBF78(h, 0, 0);
 }
 

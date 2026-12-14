@@ -5,6 +5,7 @@
 #define op_gs1_transfer _hdr_op_gs1_transfer
 #define func_002D3FF0 _hdr_func_002D3FF0
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -497,8 +498,8 @@ void func_2031620();
 void op_init_ffx();
 void op_loop_ffx_after();
 void yiInit();
-extern s32 D_00307F48;
-extern s32 D_00307F4C;
+extern DmaChannel *D_00307F48;
+extern DmaChannel *D_00307F4C;
 s32 Sg_MainInit(void) {
     s32 temp_16;
 
@@ -512,9 +513,9 @@ s32 Sg_MainInit(void) {
     temp_16 = ((CALL_func_002D9868_INT() ^ 1) != 0) ? 2 : 3;
     func_002D98A8(0, 1, temp_16, 0);
     func_002D9A48();
-    dmaGif = CALL_func_002DB6D8_INT(2);
-    D_00307F48 = CALL_func_002DB6D8_INT(0);
-    D_00307F4C = CALL_func_002DB6D8_INT(1);
+    dmaGif = func_002DB6D8(2);
+    D_00307F48 = func_002DB6D8(0);
+    D_00307F4C = func_002DB6D8(1);
     func_002DA610(0, 0);
     func_0011A5A0(0);
     func_002D98A8(0, 1, temp_16, 0);
