@@ -1457,8 +1457,24 @@ u16 *opu_mdmap(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void func_002A9960(void *p);
-void func_002A9A70(ScriptThread *th, ScriptSub *sub, void *p);
+typedef struct EncGridCell {
+    float position[4];
+    float rotation[4];
+} EncGridCell;
+
+enum { ENC_GRID_SIDE = 12 };
+typedef struct EncGrid {
+    s16 h0;
+    u16 width, height, depth;
+    OmdH *model;
+    u8 pad0C[0x14];
+    float v20[3];
+    u32 pad2C;
+    EncGridCell cells[ENC_GRID_SIDE * ENC_GRID_SIDE * ENC_GRID_SIDE];
+} EncGrid;
+
+void func_002A9960(EncGrid *grid);
+void func_002A9A70(ScriptThread *th, ScriptSub *sub, EncGrid *grid);
 void op_ota_encount1_draw(void *p);
 int func_001AE5D8(void);
 /* Encounter modes 8-11 append one record per model, then the
@@ -1500,8 +1516,52 @@ void func_002AAF30(void *p, s16 *pc);
 void func_002AB178(void *p, s16 *pc);
 void func_002B2E10(void (*fn)(void *), void *arg, int a, int b);
 void func_002B2E50(void (*fn)(void *, s16 *), void *arg, s16 *pc, int b);
-void func_002AB3F8(u8 *a0, float *a1);
-void func_002AB678(ScriptThread *th, ScriptSub *sub, int addr, void *pos, int w328);
+/* One ray per pixel along the 512 by 416 viewport perimeter.
+   The final edge writes its UVs after advancing to the next record. */
+enum { ENC_RAYS = 2 * (512 + 416), ENC_RAY_ADDRESS = 0x1D00000 };
+typedef struct EncRay {
+    float center[4], edge[4];
+    u32 colors[2];
+    u8 pad28[7], alpha;
+    float centerUV[2], edgeUV[2];
+    float f40, f44;
+    float centerPhase, centerStep;
+    float edgePhase, edgeStep;
+} EncRay;
+
+typedef struct EncRayWork {
+    int w00;
+    u8 pad04[0x1C];
+    EncRay rays[ENC_RAYS + 1];  /* includes the final UV write */
+} EncRayWork;
+
+typedef struct EncRayVertex {
+    float stq[3];
+    u32 pad0C;
+    s32 rgba[4];
+    s32 x, y;
+    u32 z, adc;
+} EncRayVertex;
+
+typedef struct EncRayPair {
+    EncRayVertex center, edge;
+} EncRayPair;
+
+typedef struct EncRayPacket {
+    s64 dmaTag;
+    u64 pad08;
+    u64 setupTag, setupRegs;
+    u64 test, testReg;
+    u64 texa, texaReg;
+    u64 clamp, clampReg;
+    u64 tex0, tex0Reg;
+    u32 alphaLow, alphaHigh, alphaReg, pad6C;
+    u64 drawTag, drawRegs;
+    EncRayPair rays[ENC_RAYS];
+} EncRayPacket;
+
+void func_002AB3F8(EncRayWork *a0, float *a1);
+void func_002AB678(ScriptThread *th, ScriptSub *sub, EncRayWork *work, float *pos, EncRayPacket *pkt);
 
 typedef struct {
     OpusPool *pool;
@@ -1515,45 +1575,37 @@ typedef struct {
     float projection[4][4];
 } EncWork;
 
-typedef struct {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-    void *p8;
-} EncWork0;
-
 s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
 {
     ScriptSub *sub = th->sub;
-    register s16 *pc __asm__("$19") = pc_arg;
+    register s16 *pc __asm__("$19") = pc_arg; /* DEBT(REG): keep the opcode pointer in s3 across mode-specific calls */
     s16 mode = pc[1];
     int res = th->pool.res[sub->b1E];
     u8 stack_pad[0x20];
 
     switch (mode) {
     case 0: {
-        EncWork0 *p0 = op_malloc(*(void **)((u8 *)th + 0x3A8), 0xD830);
-        EncWork0 *p = p0;
-        int c12 = 12;
-        register int a0 __asm__("$4");
+        EncGrid *p0 = op_malloc(th->pool.heap, sizeof(EncGrid));
+        EncGrid *p = p0;
+        int c12 = ENC_GRID_SIDE;
+        register int a0 __asm__("$4"); /* DEBT(REG): prepare the resource base in a0 before storing dimensions */
         int a1;
-        __asm__ volatile("" : "+r"(p0), "+r"(c12));
-        *(void **)((u8 *)sub + 0xBC) = p0;
+        __asm__ volatile("" : "+r"(p0), "+r"(c12)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
+        sub->pBC = p0;
         a0 = res;
-        p->h6 = c12;
+        p->depth = c12;
         a1 = 4;
-        __asm__ volatile("" : "+r"(a1), "+r"(c12));
-        p->h2 = c12;
-        __asm__ volatile("" : "+r"(c12));
-        p->h4 = c12;
-        p->p8 = op_oef2_a_get((struct Oef2Hdr *)a0, a1, pc[2]);
+        __asm__ volatile("" : "+r"(a1), "+r"(c12)); /* DEBT(ORDER): prepare the model type before storing grid width */
+        p->width = c12;
+        __asm__ volatile("" : "+r"(c12)); /* DEBT(ORDER): finish the width write before reusing the grid size */
+        p->height = c12;
+        p->model = op_oef2_a_get((struct Oef2Hdr *)a0, a1, pc[2]);
         pc += 3;
         func_002A9960(p);
         break;
     }
     case 1:
-        func_002A9A70(th, sub, *(void **)((u8 *)sub + 0xBC));
+        func_002A9A70(th, sub, sub->pBC);
         pc += 2;
         break;
     case 2: {
@@ -1584,7 +1636,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         if (func_001AE5D8() != 0) {
             pc += 2;
         } else {
-            *((u8 *)th + 0x210) = 1;
+            th->f210 = 1;
         }
         break;
     case 8: {
@@ -1622,31 +1674,30 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     }
     case 12:
         MMI_SQ_ZERO(0, th);
-        ((s32 *)th)[0] = 0;
-        ((s32 *)th)[1] = 0;
-        func_002AB3F8((u8 *)0x1D00000, (float *)th);
+        th->result.words[0] = 0;
+        th->result.words[1] = 0;
+        func_002AB3F8((EncRayWork *)ENC_RAY_ADDRESS, th->result.v00);
         pc += 1;
         break;
     case 13: {
         float f;
         ScriptThread *a0;
-        register ScriptSub *a1 __asm__("$5");
-        int a2;
-        u8 *a3;
+        register ScriptSub *a1 __asm__("$5"); /* DEBT(REG): retain the script slot in a1 while preparing the ray buffer */
+        EncRayWork *a2;
+        float *a3;
         MMI_SQ_ZERO(0, th);
         f = 2048.0f;
         a0 = th;
-        __asm__ volatile("" : "+r"(a0));
+        __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread before the script slot */
         a1 = sub;
-        a2 = 0x1D00000;
-        __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f));
-        ((float *)th)[1] = f;
-        a3 = (u8 *)a1 + 0x90;
-        __asm__ volatile("" : "+r"(a3), "+f"(f));
-        ((float *)th)[0] = f;
+        a2 = (EncRayWork *)ENC_RAY_ADDRESS;
+        __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f)); /* DEBT(ORDER): prepare the buffer before initializing the center */
+        th->result.v00[1] = f;
+        a3 = a1->pos;
+        __asm__ volatile("" : "+r"(a3), "+f"(f)); /* DEBT(ORDER): load the position address between center stores */
+        th->result.v00[0] = f;
         pc += 1;
-        __asm__ volatile("" : "+r"(pc) : : "memory");
-        func_002AB678(a0, a1, a2, a3, *(int *)((u8 *)a0 + 0x328));
+        func_002AB678(a0, a1, a2, a3, (EncRayPacket *)a0->pool.slots.w28);
         break;
     }
     }
@@ -1654,14 +1705,13 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
     return pc;
 }
 
-void func_002A9960(void *p_arg)
+void func_002A9960(EncGrid *grid)
 {
-    u8 *arg0 = (u8 *)p_arg;
     int i;
     int j;
     int k;
-    float *p;
-    register float f6 __asm__("$f6");
+    EncGridCell *p;
+    register float f6 __asm__("$f6"); /* DEBT(REG): accumulate the initial X rotation in f6 across all three grid loops */
     float f7;
     float f4;
     float f3;
@@ -1669,32 +1719,32 @@ void func_002A9960(void *p_arg)
     float f10;
     float step;
 
-    p = (float *)(arg0 + 0x30);
-    *(float *)(arg0 + 0x28) = 0.0f;
-    f6 = *(float *)(arg0 + 0x28);
+    p = grid->cells;
+    grid->v20[2] = 0.0f;
+    f6 = grid->v20[2];
     f9 = f6;
-    *(float *)(arg0 + 0x20) = 16.0f;
+    grid->v20[0] = 16.0f;
     f7 = f9;
     f10 = f9;
-    *(float *)(arg0 + 0x24) = 32.0f;
+    grid->v20[1] = 32.0f;
     step = 64.0f;
     f6 = 2112.0f;
-    for (k = 0; k < *(u16 *)(arg0 + 6); k++) {
+    for (k = 0; k < grid->depth; k++) {
         f4 = 0.0f;
-        for (j = 0; j < *(u16 *)(arg0 + 4); j++) {
+        for (j = 0; j < grid->height; j++) {
             f3 = 0.0f;
-            for (i = 0; i < *(u16 *)(arg0 + 2); i++) {
-                p[0] = f3;
-                p[1] = f4;
-                p[2] = f7;
-                p[3] = 1.0f;
-                p[4] = f6;
-                p[5] = f9;
-                p[6] = f10;
-                p[7] = 1.0f;
+            for (i = 0; i < grid->width; i++) {
+                p->position[0] = f3;
+                p->position[1] = f4;
+                p->position[2] = f7;
+                p->position[3] = 1.0f;
+                p->rotation[0] = f6;
+                p->rotation[1] = f9;
+                p->rotation[2] = f10;
+                p->rotation[3] = 1.0f;
                 f3 -= step;
                 f6 += 64.0f;
-                p += 8;
+                p++;
             }
             f4 -= step;
         }
@@ -1702,24 +1752,24 @@ void func_002A9960(void *p_arg)
     }
 }
 
-void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
+void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
 {
-    u8 *th = (u8 *)th_arg;
+    ScriptThread *th = th_arg;
     ScriptSub *sub = sub_arg;
-    register u8 *w __asm__("$22") = (u8 *)p_arg; /* DEBT(REG): retain grid work in s6 across matrix calls */
+    register EncGrid *grid __asm__("$22") = p_arg; /* DEBT(REG): retain grid work in s6 across matrix calls */
     OpusPool *pool = &th_arg->pool;
-    u8 *mC0;
-    u8 *m40;
+    void *mC0;
+    void *m40;
     OpMdDrawReq *ctx = &th_arg->scratch.draw;
-    float *p = (float *)(w + 0x30);
+    EncGridCell *p = grid->cells;
     float dx = sub->value[1][0];
     float dy = sub->value[1][1];
     float dz = sub->value[1][2];
     float rx = sub->value[0][0];
     float ry = sub->value[0][1];
     float rz;
-    s32 s1;
-    s32 s7;
+    s32 span;
+    s32 halfSpan;
     s32 i;
 
     {
@@ -1728,8 +1778,8 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         float sc;
         u32 p4;
         ctx->color.packed = 0x80808080;
-        mC0 = th + 0xC0;
-        m40 = th + 0x40;
+        mC0 = th->mC0;
+        m40 = th->m40;
         h8 = sub->data.draw.hC2;
         *(volatile u16 *)&ctx->drawId = h8;
         *(volatile u64 *)&ctx->uv.packed = 0;
@@ -1754,50 +1804,49 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
         }
         op_unit_m_scale(m40, sc);
     }
-    *(volatile float *)(th + 0x54) *= sub->f4C * (1.0f / 256.0f);
-    __asm__("" : "+r"(w) : "m"(*(volatile float *)(th + 0x54))); /* DEBT(ORDER): finish scaling before loading grid dimensions */
+    *(volatile float *)&th->m40[1][1] *= sub->f4C * (1.0f / 256.0f);
+    __asm__("" : "+r"(grid) : "m"(*(volatile float *)&th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
 
-    s1 = *(u16 *)(w + 2) << 6;
-    s7 = (u32)s1 >> 1;
-    for (i = 0; i < *(u16 *)(w + 2) * *(u16 *)(w + 4) * *(u16 *)(w + 6); i++, p += 8) {
+    span = grid->width << 6;
+    halfSpan = (u32)span >> 1;
+    for (i = 0; i < grid->width * grid->height * grid->depth; i++, p++) {
         s32 t;
-        if (*(s16 *)(th + 0x212) == 0) {
-            p[0] += dx;
-            p[1] += dy;
-            p[2] += dz;
-            p[4] += rx;
-            p[5] += ry;
-            p[6] += rz;
+        if (th->h212 == 0) {
+            p->position[0] += dx;
+            p->position[1] += dy;
+            p->position[2] += dz;
+            p->rotation[0] += rx;
+            p->rotation[1] += ry;
+            p->rotation[2] += rz;
         }
         {
-            register s32 x __asm__("$9") = (s32)p[0]; /* DEBT(REG): reuse t1 for wrapped coordinates */
-            register s32 r __asm__("$2") = x % s1; /* DEBT(REG): collect remainders in v0 */
+            register s32 x __asm__("$9") = (s32)p->position[0]; /* DEBT(REG): reuse t1 for wrapped coordinates */
+            register s32 r __asm__("$2") = x % span; /* DEBT(REG): collect remainders in v0 */
             __asm__("" : "+r"(r)); /* DEBT(ORDER): finish X remainder before correcting its sign */
-            x = (r >= 0) ? r : r + s1;
-            ((float *)th)[0] = (float)(x - s7);
-            x = (s32)p[1];
-            r = x % s1;
+            x = (r >= 0) ? r : r + span;
+            th->result.v00[0] = (float)(x - halfSpan);
+            x = (s32)p->position[1];
+            r = x % span;
             __asm__("" : "+r"(r)); /* DEBT(ORDER): finish Y remainder before correcting its sign */
-            x = (r >= 0) ? r : r + s1;
-            ((float *)th)[1] = (float)(x - s7);
-            x = (s32)p[2];
-            r = x % s1;
+            x = (r >= 0) ? r : r + span;
+            th->result.v00[1] = (float)(x - halfSpan);
+            x = (s32)p->position[2];
+            r = x % span;
             __asm__("" : "+r"(r)); /* DEBT(ORDER): finish Z remainder before correcting its sign */
-            x = (r >= 0) ? r : r + s1;
-            ((float *)th)[2] = (float)(x - s7);
-            ((float *)th)[3] = 1.0f;
+            x = (r >= 0) ? r : r + span;
+            th->result.v00[2] = (float)(x - halfSpan);
+            th->result.v00[3] = 1.0f;
         }
 
-        func_002B5348(th + 0x80, m40, p + 4, th);
-        func_002B56D8(th + 0x80, opus_local_get(th_arg, sub_arg), th + 0x80);
-        func_002B56D8(mC0, th + 0x2C0, th + 0x80);
+        func_002B5348(th->m80, m40, p->rotation, th);
+        func_002B56D8(th->m80, opus_local_get(th_arg, sub_arg), th->m80);
+        func_002B56D8(mC0, th->m2C0, th->m80);
         {
-            typedef struct { u8 pad[8]; void *p8; } Work8;
             u8 *packet;
-            void *mdl;
-            *(u32 *)&ctx->x30 = (u32)(th + 0x80);
-            packet = *(u8 *volatile *)&pool->packetCursor;
-            mdl = *(void *volatile *)&((Work8 *)w)->p8;
+            OmdH *mdl;
+            ctx->x30 = th->m80;
+            packet = ((volatile OpusPool *)pool)->packetCursor;
+            mdl = ((volatile EncGrid *)grid)->model;
             ctx->packet = packet;
             pool->packetCursor = (u8 *)op1_md_draw((int)mdl, ctx);
         }
@@ -2835,161 +2884,160 @@ void func_002AB178(void *p_arg, s16 *pc)
 
 float func_002B3DF8(float a);
 
-void func_002AB3F8(u8 *a0, float *a1)
+void func_002AB3F8(EncRayWork *a0, float *a1)
 {
-    u8 *v1 = a0 + 0x20;
-    u8 *s0 = v1;
+    EncRay *v1 = a0->rays;
+    EncRay *s0 = v1;
     float f20 = a1[0] + 2048.0f;
     float f21 = a1[1] + 2048.0f;
     int i;
 
-    *(int *)(a0 + 0) = 0;
-    for (i = 0; i < 0x200; i++, s0 += 0x58) {
-        *(float *)(s0 + 0x10) = (f20 - 256.0f) + (float)i;
-        *(float *)(s0 + 0x14) = f21 - 208.0f;
-        *(float *)(s0 + 0x18) = 0.0f;
-        *(float *)(s0 + 0x38) = (float)i * 0.001953125f;
-        *(float *)(s0 + 0x3C) = 0.0f;
+    a0->w00 = 0;
+    for (i = 0; i < 0x200; i++, s0++) {
+        s0->edge[0] = (f20 - 256.0f) + (float)i;
+        s0->edge[1] = f21 - 208.0f;
+        s0->edge[2] = 0.0f;
+        s0->edgeUV[0] = (float)i * 0.001953125f;
+        s0->edgeUV[1] = 0.0f;
     }
-    for (i = 0; i < 0x1A0; i++, s0 += 0x58) {
-        *(float *)(s0 + 0x10) = f20 + 256.0f;
-        *(float *)(s0 + 0x14) = (f21 - 208.0f) + (float)i;
-        *(float *)(s0 + 0x18) = 0.0f;
-        *(float *)(s0 + 0x38) = 1.0f;
-        *(float *)(s0 + 0x3C) = (float)i * 0.001953125f;
+    for (i = 0; i < 0x1A0; i++, s0++) {
+        s0->edge[0] = f20 + 256.0f;
+        s0->edge[1] = (f21 - 208.0f) + (float)i;
+        s0->edge[2] = 0.0f;
+        s0->edgeUV[0] = 1.0f;
+        s0->edgeUV[1] = (float)i * 0.001953125f;
     }
-    for (i = 0x1FF; i >= 0; i--, s0 += 0x58) {
-        *(float *)(s0 + 0x10) = (f20 - 256.0f) + (float)i;
-        *(float *)(s0 + 0x14) = f21 + 208.0f;
-        *(float *)(s0 + 0x18) = 0.0f;
-        *(float *)(s0 + 0x38) = (float)i * 0.001953125f;
-        *(float *)(s0 + 0x3C) = 0.8125f;
+    for (i = 0x1FF; i >= 0; i--, s0++) {
+        s0->edge[0] = (f20 - 256.0f) + (float)i;
+        s0->edge[1] = f21 + 208.0f;
+        s0->edge[2] = 0.0f;
+        s0->edgeUV[0] = (float)i * 0.001953125f;
+        s0->edgeUV[1] = 0.8125f;
     }
     for (i = 0x19F; i >= 0; i--) {
-        *(float *)(s0 + 0x10) = f20 - 256.0f;
-        *(float *)(s0 + 0x18) = 0.0f;
-        *(float *)(s0 + 0x14) = (f21 - 208.0f) + (float)i;
-        s0 += 0x58;
-        *(float *)(s0 + 0x3C) = (float)i * 0.001953125f;
-        *(float *)(s0 + 0x38) = 0.0f;
+        s0->edge[0] = f20 - 256.0f;
+        s0->edge[2] = 0.0f;
+        s0->edge[1] = (f21 - 208.0f) + (float)i;
+        s0++;
+        s0->edgeUV[1] = (float)i * 0.001953125f;
+        s0->edgeUV[0] = 0.0f;
     }
     s0 = v1;
-    for (i = 0; i < 0x740; i++, s0 += 0x58) {
-        *(float *)(s0 + 0x0) = f20;
-        *(float *)(s0 + 0x4) = f21;
-        *(float *)(s0 + 0x8) = 0.0f;
-        *(float *)(s0 + 0x30) = (f20 - 1792.0f) * 0.001953125f;
-        *(float *)(s0 + 0x34) = (f21 - 1840.0f) * 0.001953125f;
-        *(u32 *)(s0 + 0x20) = 0x80808080;
-        *(u32 *)(s0 + 0x24) = 0x80808080;
-        *(float *)(s0 + 0x40) = 0.0f;
-        *(float *)(s0 + 0x44) = 0.0f;
-        *(float *)(s0 + 0x48) = 0.0f;
-        *(float *)(s0 + 0x4C) = 0.0f;
-        *(float *)(s0 + 0x50) = 0.0f;
-        *(float *)(s0 + 0x54) = func_002B3DF8(0.001f) + 0.002f;
+    for (i = 0; i < ENC_RAYS; i++, s0++) {
+        s0->center[0] = f20;
+        s0->center[1] = f21;
+        s0->center[2] = 0.0f;
+        s0->centerUV[0] = (f20 - 1792.0f) * 0.001953125f;
+        s0->centerUV[1] = (f21 - 1840.0f) * 0.001953125f;
+        s0->colors[0] = 0x80808080;
+        s0->colors[1] = 0x80808080;
+        s0->f40 = 0.0f;
+        s0->f44 = 0.0f;
+        s0->centerPhase = 0.0f;
+        s0->centerStep = 0.0f;
+        s0->edgePhase = 0.0f;
+        s0->edgeStep = func_002B3DF8(0.001f) + 0.002f;
     }
 }
 
 extern s32 D_003F395C;
 void func_002F8660(int);
 
-void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, int addr, void *pos_arg, int w328)
+void func_002AB678(ScriptThread *th_arg, ScriptSub *sub, EncRayWork *work, float *pos_arg, EncRayPacket *pkt)
 {
-    u8 *th = (u8 *)th_arg;
-    u8 *pkt = (u8 *)w328;
-    u8 *p = (u8 *)addr + 0x20;
-    u8 *out = pkt + 0x80;
-    u8 *s_sub = (u8 *)sub;
-    s8 *col = (s8 *)s_sub + 0xC8;
-    float *pos = (float *)pos_arg;
+    ScriptThread *th = th_arg;
+    EncRay *p = work->rays;
+    EncRayPair *out = pkt->rays;
+    ScriptSub *s_sub = sub;
+    s8 *col = (s8 *)s_sub->data.draw.color.channel;
+    float *pos = pos_arg;
     float px = pos[0];
     float py = pos[1];
     s32 a0_alpha;
     s32 a1_alpha;
     s32 i;
 
-    *(u64 *)(pkt + 0x10) = 0x5000000000000001ULL;
-    *(u64 *)(pkt + 0x18) = 0xEEEEEULL;
-    *(u64 *)(pkt + 0x30) = *(u8 *)(s_sub + 0xCB);
-    *(u64 *)(pkt + 0x38) = 0x3BULL;
-    *(u64 *)(pkt + 0x40) = 0x5ULL;
-    *(u64 *)(pkt + 0x48) = 0x8ULL;
-    *(u64 *)(pkt + 0x20) = 0x7000DULL;
-    *(u64 *)(pkt + 0x28) = 0x47ULL;
-    *(u32 *)(pkt + 0x60) = *(u8 *)(s_sub + 0xC2);
-    *(u32 *)(pkt + 0x64) = *(u8 *)(s_sub + 0xC3);
-    *(u32 *)(pkt + 0x68) = 0x42;
-    *(u64 *)(pkt + 0x50) = 0x264A21A00ULL;
-    *(u64 *)(pkt + 0x58) = 0x6ULL;
+    pkt->setupTag = 0x5000000000000001ULL;
+    pkt->setupRegs = 0xEEEEEULL;
+    pkt->texa = s_sub->data.draw.color.channel[3];
+    pkt->texaReg = 0x3BULL;
+    pkt->clamp = 0x5ULL;
+    pkt->clampReg = 0x8ULL;
+    pkt->test = 0x7000DULL;
+    pkt->testReg = 0x47ULL;
+    pkt->alphaLow = ((u8 *)&s_sub->data.draw.hC2)[0];
+    pkt->alphaHigh = ((u8 *)&s_sub->data.draw.hC2)[1];
+    pkt->alphaReg = 0x42;
+    pkt->tex0 = 0x264A21A00ULL;
+    pkt->tex0Reg = 0x6ULL;
 
-    a0_alpha = (s32)*(float *)(s_sub + 0x48);
-    a1_alpha = (s32)*(float *)(s_sub + 0x4C);
+    a0_alpha = (s32)s_sub->v40[2];
+    a1_alpha = (s32)s_sub->f4C;
 
-    for (i = 0; i < 0x740; i++, p += 0x58, out += 0x60) {
-        if (*(s16 *)(th + 0x212) == 0) {
-            *(float *)(p + 0x48) += *(float *)(p + 0x4C);
-            if (*(float *)(p + 0x48) >= 1.0f) {
-                *(float *)(p + 0x48) = 1.0f;
+    for (i = 0; i < ENC_RAYS; i++, p++, out++) {
+        if (th->h212 == 0) {
+            p->centerPhase += p->centerStep;
+            if (p->centerPhase >= 1.0f) {
+                p->centerPhase = 1.0f;
             }
-            *(float *)(p + 0x50) += *(float *)(p + 0x54);
+            p->edgePhase += p->edgeStep;
         }
-        if (*(float *)(p + 0x50) >= 0.3f) {
-            s32 v = (s32)((*(float *)(p + 0x50) - 0.3f) / *(float *)(p + 0x54));
+        if (p->edgePhase >= 0.3f) {
+            s32 v = (s32)((p->edgePhase - 0.3f) / p->edgeStep);
             if (v >= 0x10) {
-                *(float *)(p + 0x50) = 0.0f;
-                p[0x2F] = 0;
+                p->edgePhase = 0.0f;
+                p->alpha = 0;
             } else {
-                p[0x2F] = 0x80 - v * 8;
+                p->alpha = 0x80 - v * 8;
             }
         } else {
-            s32 v = (s32)(*(float *)(p + 0x50) / *(float *)(p + 0x54));
+            s32 v = (s32)(p->edgePhase / p->edgeStep);
             if (v >= 0x10) {
-                p[0x2F] = 0x80;
+                p->alpha = 0x80;
             } else {
-                p[0x2F] = v * 8;
+                p->alpha = v * 8;
             }
         }
 
-        *(float *)(out + 0x00) = (*(float *)(p + 0x38) - *(float *)(p + 0x30)) * *(float *)(p + 0x48) + *(float *)(p + 0x30);
-        *(float *)(out + 0x04) = (*(float *)(p + 0x3C) - *(float *)(p + 0x34)) * *(float *)(p + 0x48) + *(float *)(p + 0x34);
-        *(float *)(out + 0x08) = 1.0f;
-        *(s32 *)(out + 0x20) = (s32)(*(float *)(p + 0x00) + px) << 4;
-        *(s32 *)(out + 0x24) = (s32)(*(float *)(p + 0x04) + py) << 4;
-        *(u32 *)(out + 0x28) = 0xFFFFFF;
-        *(u32 *)(out + 0x2C) = 0;
-        *(s32 *)(out + 0x10) = ((s8 *)s_sub)[0xC8];
-        *(s32 *)(out + 0x14) = col[1];
-        *(s32 *)(out + 0x18) = col[2];
-        *(s32 *)(out + 0x1C) = (a0_alpha * (s32)p[0x2F]) / 128;
+        out->center.stq[0] = (p->edgeUV[0] - p->centerUV[0]) * p->centerPhase + p->centerUV[0];
+        out->center.stq[1] = (p->edgeUV[1] - p->centerUV[1]) * p->centerPhase + p->centerUV[1];
+        out->center.stq[2] = 1.0f;
+        out->center.x = (s32)(p->center[0] + px) << 4;
+        out->center.y = (s32)(p->center[1] + py) << 4;
+        out->center.z = 0xFFFFFF;
+        out->center.adc = 0;
+        out->center.rgba[0] = (s8)s_sub->data.draw.color.channel[0];
+        out->center.rgba[1] = col[1];
+        out->center.rgba[2] = col[2];
+        out->center.rgba[3] = (a0_alpha * (s32)p->alpha) / 128;
 
-        *(float *)(out + 0x30) = *(float *)(p + 0x38) - (*(float *)(p + 0x38) - *(float *)(p + 0x30)) * *(float *)(p + 0x50);
-        *(float *)(out + 0x34) = *(float *)(p + 0x3C) - (*(float *)(p + 0x3C) - *(float *)(p + 0x34)) * *(float *)(p + 0x50);
-        *(float *)(out + 0x38) = 1.0f;
-        *(s32 *)(out + 0x50) = (s32)*(float *)(p + 0x10) << 4;
+        out->edge.stq[0] = p->edgeUV[0] - (p->edgeUV[0] - p->centerUV[0]) * p->edgePhase;
+        out->edge.stq[1] = p->edgeUV[1] - (p->edgeUV[1] - p->centerUV[1]) * p->edgePhase;
+        out->edge.stq[2] = 1.0f;
+        out->edge.x = (s32)p->edge[0] << 4;
         {
-            register s32 y1 __asm__("$3") = (s32)*(float *)(p + 0x14);
-            *(s32 *)(out + 0x54) = y1 << 4;
+            register s32 y1 __asm__("$3") = (s32)p->edge[1]; /* DEBT(REG): shift the edge Y coordinate through v1 */
+            out->edge.y = y1 << 4;
         }
-        *(u32 *)(out + 0x58) = 0xFFFFFF;
-        *(u32 *)(out + 0x5C) = 0;
-        *(s32 *)(out + 0x40) = ((s8 *)s_sub)[0xC8];
-        *(s32 *)(out + 0x44) = col[1];
-        *(s32 *)(out + 0x48) = col[2];
-        *(s32 *)(out + 0x4C) = (a1_alpha * (s32)p[0x2F]) / 128;
+        out->edge.z = 0xFFFFFF;
+        out->edge.adc = 0;
+        out->edge.rgba[0] = (s8)s_sub->data.draw.color.channel[0];
+        out->edge.rgba[1] = col[1];
+        out->edge.rgba[2] = col[2];
+        out->edge.rgba[3] = (a1_alpha * (s32)p->alpha) / 128;
     }
 
     {
-        register s32 qwc __asm__("$7") = out - pkt;
-        register s32 n __asm__("$3");
+        register s32 qwc __asm__("$7") = (u8 *)out - (u8 *)pkt; /* DEBT(REG): reuse a3 for byte length and DMA quadword count */
+        register s32 n __asm__("$3"); /* DEBT(REG): divide the payload size by six through v1 */
         qwc = (qwc >> 4) + 0x6FFFFFFF;
-        *(s64 *)(pkt + 0x00) = qwc;
+        pkt->dmaTag = qwc;
         qwc &= 0xFFFF;
         qwc -= 7;
         n = 6;
         n = qwc / n;
-        *(u64 *)(pkt + 0x70) = (u64)(n | 0x8000) | 0x602CC00000000000ULL;
-        *(u64 *)(pkt + 0x78) = 0x412412ULL;
+        pkt->drawTag = (u64)(n | 0x8000) | 0x602CC00000000000ULL;
+        pkt->drawRegs = 0x412412ULL;
     }
     func_002DA610(0, 0);
     func_002F8660(0);
