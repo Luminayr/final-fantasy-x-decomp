@@ -82,14 +82,14 @@ void AtelStopSoundAll(void)
     func_002D6630();
 }
 
-s32 func_0014B428(Tbl *t, int i)
+s32 func_0014B428(Actor *a, int i)
 {
-    return ((s32 *)(t->base + t->hdr->intOff))[i];
+    return ((s32 *)((u8 *)a->blob + a->hdr->intConstantsOffset))[i];
 }
 
-float func_0014B448(Tbl *t, int i)
+float func_0014B448(Actor *a, int i)
 {
-    return ((float *)(t->base + t->hdr->floatOff))[i];
+    return ((float *)((u8 *)a->blob + a->hdr->floatConstantsOffset))[i];
 }
 
 int func_0014B468(u8 a)

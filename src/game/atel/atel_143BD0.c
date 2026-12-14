@@ -48,15 +48,13 @@ void func_00143CD8(int id, char *vars) {
 
 void AtelInitInternalActorWork(int id) {
     Actor *a = AtelGetBasicWork(id);
-    int *arr1 = (int *)((char *)a + 0x58);
-    int *arr0 = (int *)((char *)a + 0x48);
     int i;
 
-    for (i = 3; i >= 0; i--) {
-        arr0[i] = 0;
+    for (i = ATEL_INT_REGS - 1; i >= 0; i--) {
+        a->intRegs[i] = 0;
     }
-    for (i = 9; i >= 0; i--) {
-        arr1[i] = 0;
+    for (i = ATEL_FLOAT_REGS - 1; i >= 0; i--) {
+        a->floatRegs[i] = 0.0f;
     }
 }
 

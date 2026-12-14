@@ -190,8 +190,8 @@ void *AtelGetRealVarAdrs(Actor *a, u32 var) {
             res = D_0058E3D8->resolveLocal(a, uvar & ATEL_VAR_CLEAR_BANK);
         }
         break;
-    case ATEL_BANK_4:
-        res = (char *)a->blob + a->hdr->bank4Offset;
+    case ATEL_BANK_EMBEDDED:
+        res = (char *)a->blob + a->hdr->embeddedDataOffset;
         uvar &= ATEL_VAR_CLEAR_BANK;
         res += uvar;
         break;

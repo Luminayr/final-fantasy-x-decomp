@@ -96,17 +96,6 @@ typedef struct AtelRumbleChannel {
     u8 padB[5]; /* DEBT(PADDING): records are 0x10 apart (func_0014D0A0) */
 } AtelRumbleChannel;
 
-/* table accessor header at func_0014B428 / func_0014B448 (DEBT(NAME)) */
-typedef struct TblHdr {
-    u8 pad00[0x18];
-    s32 intOff;
-    s32 floatOff;
-} TblHdr;
-
-typedef struct Tbl {
-    TblHdr *hdr;
-    u8 *base;
-} Tbl;
 int func_00121BA8(int);
 int Sg_Test(int);
 int Sg_CacheDisposeChr(int);
@@ -307,8 +296,8 @@ s32 func_0014B0A0(void);
 void func_0014B150(s32 a, s32 b, s32 c, s32 d);
 void AtelRegistAlbhedDic(s32 a, s32 b);
 s32 func_0014B240(void);
-s32 func_0014B428(Tbl *t, int i);
-float func_0014B448(Tbl *t, int i);
+s32 func_0014B428(Actor *a, int i);
+float func_0014B448(Actor *a, int i);
 int func_0014B468(u8 a);
 int func_0014B720(int a, int b, int c);
 int func_0014B740(int a, int b, int c);

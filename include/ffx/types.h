@@ -685,7 +685,7 @@ enum AtelVarKind {
 
 enum AtelVarBank {
     ATEL_BANK_SAVE, ATEL_BANK_EXTERNAL, ATEL_BANK_OFFSETS,
-    ATEL_BANK_LOCAL, ATEL_BANK_4, ATEL_BANK_REGISTERS, ATEL_BANK_SHARED
+    ATEL_BANK_LOCAL, ATEL_BANK_EMBEDDED, ATEL_BANK_REGISTERS, ATEL_BANK_SHARED
 };
 
 enum {
@@ -703,9 +703,18 @@ typedef struct AtelVarDescriptor {
     u16 h06;
 } AtelVarDescriptor;
 
+/* All offsets are relative to the script blob. The event compiler shares
+ * descriptor and constant tables across namespaces, with separate entry
+ * and jump tables for each namespace. */
 typedef struct ActorHdr {
     u8 type;
-    u8 pad01[0xF];
+    u8 pad01;
+    u16 varDescriptorCount;
+    u16 intConstantCount;
+    u16 floatConstantCount;
+    u16 entryPointCount;
+    u16 jumpTargetCount;
+    u16 h0C, h0E;
     int localBytes;
     int varDescriptorsOffset;
     int intConstantsOffset;
@@ -714,7 +723,9 @@ typedef struct ActorHdr {
     int jumpTargetsOffset;
     int offsetTableOffset;
     int localsOffset;
-    int bank4Offset;
+    /* Event bank 4 starts after bytecode, aligned to 64 bytes.
+     * Its initial values are stored in the script, including array data. */
+    int embeddedDataOffset;
 } ActorHdr;
 
 /* Shared by ATEL sound slots, event resources and footstep playback. */
@@ -782,7 +793,7 @@ typedef struct AtelEventHeader {
 } AtelEventHeader;
 
 typedef struct ScrBlobQ {
-    u8 p00[4];
+    u32 codeBytes;
     int cameraOffset;
     int cameraEnd;
     int initOffset;
@@ -986,6 +997,8 @@ typedef union ActorAttachment {
     int value;
 } ActorAttachment;
 
+enum { ATEL_INT_REGS = 4, ATEL_FLOAT_REGS = 10 };
+
 typedef struct Actor {
     /* 0x000 */ ActorHdr *hdr;
     /* 0x004 */ ScrBlobQ *blob;
@@ -1025,8 +1038,8 @@ typedef struct Actor {
     /* 0x03C */ int w3C;
     /* 0x040 */ u32 w40;
     /* 0x044 */ int w44;
-    /* 0x048 */ int intRegs[4];
-    /* 0x058 */ float floatRegs[10];
+    /* 0x048 */ int intRegs[ATEL_INT_REGS];
+    /* 0x058 */ float floatRegs[ATEL_FLOAT_REGS];
     /* 0x080 */ struct {
         AtelSignal *first;
         AtelSignal *prev;
