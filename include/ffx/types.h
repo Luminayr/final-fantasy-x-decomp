@@ -2783,15 +2783,14 @@ typedef struct SysVt {
 /* ======== types from the 0x278000-0x2A0718 event-script VM support (w9) ======== */
 
 /* Fixed-size node pool with an intrusive free list; nodes follow a 0x10 byte header. */
-typedef struct PoolNode {
-    struct PoolNode *next;
-} PoolNode;
+typedef struct KeThBP KeThBP;
+typedef struct KeThVtx KeThVtx;
 
 typedef struct Pool {
     u8 count;                   /* number of nodes */
     u8 size;                    /* node size selector, see func_00282060 */
     u16 stride;                 /* bytes per node */
-    PoolNode *free;             /* head of the free list */
+    KeThBP *free;               /* head of the free list */
     int pad[2];
 } Pool;
 
@@ -2954,20 +2953,6 @@ typedef struct HwRegs2008250 {
     u8 pad9C[0x20];
     int wBC;                    /* passed with w98 by op_et_encount_effect_on */
 } HwRegs2008250;
-
-/* NAME guess: linked list of attached objects, see func_002803C0 */
-typedef struct LinkNode {
-    u8 pad0[8];
-    struct LinkNode *next;
-    int wC;
-    u8 pad10[0x2E];
-    u16 h3E;
-} LinkNode;
-
-typedef struct LinkOwner {
-    u8 pad0[0x18];
-    LinkNode *head;
-} LinkOwner;
 
 typedef struct ObjTable {   /* list head of ListNode entries (func_00266EA0/EB8/EE8) */
     struct ListNode *prev;

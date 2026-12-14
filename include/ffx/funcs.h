@@ -3236,8 +3236,8 @@ void func_0027ED98(char *base, ScriptCtx *ctx);
 void func_0027EDB0(void);
 void func_0027EDB8(void);
 void func_0027F178(int a);
-void func_002803C0(LinkOwner *owner, int flags);
-void *func_00282040(Pool *pool); /* DEBT(NAME): pool alloc */
+void func_002803C0(KeThVtx *vertex, int flags);
+KeThBP *func_00282040(Pool *pool); /* DEBT(NAME): pool alloc */
 void func_00282060(Pool *pool, u8 count, u8 size); /* DEBT(NAME): pool init */
 void func_00282478(Pair *p);
 void func_00282608(void);
@@ -3460,7 +3460,7 @@ void func_0027FF00(R6VObj *w);
 void func_00280150(AttachWork *w, DataRef **p);
 void func_00280168(R6VObj *w);
 void func_002803A8(R6VObj *w);
-void KeThBP_Quit(PoolNode *n);
+void KeThBP_Quit(KeThBP *o);
 int func_00282628(void);
 float KeVu0VecLen(Vec4 *v);
 void func_00284938(char *base, void *ev, void *entry, int *out);

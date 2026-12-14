@@ -9,47 +9,90 @@
 #include "ffx/t6.h"
 #include "ffx/v6.h"
 
-void func_002803C0(LinkOwner *owner, int flags) {
-    LinkNode *n;
+/* DEBT(NAME): path and configuration field names are inferred from KeThBP_Update. */
+typedef struct KeThPath {
+    float pos[3];
+    float k;                    /* 0x0C */
+    float r1;                   /* 0x10 */
+    float dw;                   /* 0x14 */
+    float r0;                   /* 0x18 */
+    struct KeThPath *next;      /* 0x1C */
+} KeThPath;
 
-    flags |= 8;
-    for (n = owner->head; n != 0; n = n->next) {
-        n->wC = 0;
-        n->h3E |= flags;
-    }
-}
+typedef struct KeThCfg {
+    u8 b00[8];
+    u8 pad08[4];
+    float f0C;
+    u8 b10[8];
+    u8 pad18[4];
+    float f1C;
+    float scl;                  /* 0x20 */
+    float lerp;                 /* 0x24 */
+    float angle;                /* 0x28 */
+    float w0;                   /* 0x2C */
+    float f30;
+    float speed;                /* 0x34 */
+    float f38;
+    float jitter;               /* 0x3C */
+    u8 depthMax;                /* 0x40 */
+    u8 mask;                    /* 0x41 */
+    u8 limit;                   /* 0x42 */
+    u8 pad43;
+} KeThCfg;
 
-typedef struct KeThBP {
-    struct KeThBP *next;
-    struct KeThBP **pprev;
-    u32 life;
-    u32 age;
-    struct KeThBP *self;
-    u32 curLen;
-    u32 prevLen;
-    u16 segCount;
-    u8 curIdx;
+struct KeThVtx {
+    float pos[3];
+    float w;                    /* 0x0C */
+    u8 pad10[8];
+    KeThBP *chain;              /* 0x18 */
+    float f1c;                  /* 0x1C */
+    Vec4 dir;                   /* 0x20 */
+};
+
+typedef struct KeThLink {
+    KeThBP *next;
+    KeThBP **pprev;
+} KeThLink;
+
+/* Each pool entry has a 0x40-byte header followed by maxSegs vertices (0x30
+ * bytes each) and a 0x10-byte DMA tail. The first list links all active
+ * nodes. A second link attaches a child to a vertex of its parent. */
+struct KeThBP {
+    KeThBP *next;               /* 0x00 */
+    KeThBP **pprev;             /* 0x04 */
+    KeThLink link;              /* 0x08: chain on the parent vertex */
+    KeThBP *self;               /* 0x10 */
+    KeThPath *path;             /* 0x14 */
+    float t;                    /* 0x18 */
+    u16 pos;                    /* 0x1C */
+    u8 depth;                   /* 0x1E */
     u8 pad1F;
-    u16 qwc;
+    u16 qwc;                    /* 0x20 */
     u8 pad22;
     u8 dmaTagId;
     u32 pad24;
-    u32 vifCmd;
+    u32 vifCmd;                 /* 0x28 */
     u32 pad2C;
-    u32 state;
-    u16 headIdx;
-    u8 tailIdx;
-    u8 maxSegs;
-    u16 activeTail;
+    float f30;                  /* 0x30 */
+    u16 headIdx;                /* 0x34 */
+    u8 tailIdx;                 /* 0x36 */
+    u8 maxSegs;                 /* 0x37 */
+    u16 activeTail;             /* 0x38 */
     u16 pad3A;
-    u16 activeHead;
-    u16 flags;
-    u8 pad40[0xC];
-    float scale;
-    u8 pad50[8];
-    u32 param58;
-    u32 param5C;
-} KeThBP;
+    u16 activeHead;             /* 0x3C */
+    u16 flags;                  /* 0x3E */
+    KeThVtx v[1];               /* 0x40 */
+};
+
+void func_002803C0(KeThVtx *vertex, int flags) {
+    KeThBP *n;
+
+    flags |= 8;
+    for (n = vertex->chain; n != 0; n = n->link.next) {
+        n->link.pprev = 0;
+        n->flags |= flags;
+    }
+}
 
 typedef struct KeThBPInitArg {
     KeThBP *bp;
@@ -63,19 +106,19 @@ typedef struct KeThCp {
 
 typedef struct KeThCpUpdateArg {
     KeThCp *cp;
-    void *texData;
-    void *sub;
+    KeThPath *paths;
+    KeThCfg *cfg;
     Pool *pool;
-    void *pos;
-    void *dir;
+    Vec4 *pos;
+    Vec4 *dir;
 } KeThCpUpdateArg;
 
 typedef struct KeThBPUpdateArg {
     u8 mat[0x40];
     KeThBP *bp;
-    void *texData;
+    KeThPath *paths;
     Pool *pool;
-    void *sub;
+    KeThCfg *cfg;
 } KeThBPUpdateArg;
 
 typedef struct KeThDrawArg {
@@ -934,7 +977,7 @@ int func_00281010(KeThDrawArg *a)
     start = a->pktPtr;
     s->start = start;
     s->pkt = (KeQw *)start;
-    s->stride = 0x30;
+    s->stride = sizeof(KeThVtx);
     {
         u32 w;
         register void *tex __asm__("$3");
@@ -1017,14 +1060,14 @@ int func_00281010(KeThDrawArg *a)
         VU0_OP("vmulx.w $vf30, $vf16, $vf31x");
         VU0_OP("vaddw.x $vf30, $vf21, $vf30w");
         VU0_OP("vmaxx.x $vf21, $vf30, $vf0x");
-        s->src1 = (u8 *)bp + 0x40;
+        s->src1 = (u8 *)bp->v;
         s->count0 = bp->activeTail;
         s->count1 = bp->activeHead;
-        s->src0 = (u8 *)bp + (bp->headIdx * 0x30 + 0x40);
+        s->src0 = (u8 *)&bp->v[bp->headIdx];
     } else {
-        s->stride = -0x30;
+        s->stride = -(int)sizeof(KeThVtx);
         s->count1 = bp->activeTail;
-        s->src0 = (u8 *)bp + bp->activeHead * 0x30 + 0x10;
+        s->src0 = (u8 *)bp + bp->activeHead * sizeof(KeThVtx) + 0x10;
         /* DEBT(CAST): index product first, then the base (operand order of the original sum) */
         s->src1 = (u8 *)(bp->headIdx * 0x30 + (u32)((u8 *)bp + bp->activeTail * 0x30)) + 0x10;
         s->count0 = bp->activeHead;
@@ -1119,93 +1162,11 @@ done:
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-struct KeThBPUpdateArg;
-struct KeThBPInitArg;
-void func_00281ED0(struct KeThBPInitArg *a);
+void func_00281ED0(KeThBPInitArg *a);
 void func_002DCFF8(Vec4 *dst, Vec4 *a, Vec4 *b, float t); /* DEBT(NAME): sceVu0InterVector in kh1 */
 /* DEBT(NAME): {sceVu0RotMatrixX, sceVu0RotMatrixY, sceVu0RotMatrixZ, 0} in kh1; the layout fits, the identities
  * are not confirmed here */
 extern void (*D_00373000[])(Vec4 *dst, void *src, float angle);
-
-/*
- * DEBT(NAME): local views for KeThBP_Update. Offsets follow its accesses; field names describe that use and
- * are provisional. The unit's KeThBP and KeThBPUpdateArg typedefs (defined below the function) type
- * 0x08-0x0F, 0x14, 0x18 and 0x30 of the node, and 0x44 and 0x4C of the argument, differently; where offset
- * and type agree, their names are used here.
- */
-typedef struct KeThPath {
-    float pos[3];
-    float k;                    /* 0x0C */
-    float r1;                   /* 0x10 */
-    float dw;                   /* 0x14 */
-    float r0;                   /* 0x18 */
-    struct KeThPath *next;      /* 0x1C */
-} KeThPath;
-
-struct KeThNode;
-
-typedef struct KeThVtx {
-    float pos[3];
-    float w;                    /* 0x0C */
-    u8 pad10[8];
-    struct KeThNode *chain;     /* 0x18 */
-    float f1c;                  /* 0x1C */
-    Vec4 dir;                   /* 0x20 */
-} KeThVtx;
-
-typedef struct KeThLink {
-    struct KeThNode *next;
-    struct KeThNode **pprev;
-} KeThLink;
-
-typedef struct KeThNode {
-    struct KeThNode *next;      /* 0x00 */
-    struct KeThNode **pprev;    /* 0x04 */
-    KeThLink link;              /* 0x08: chain link (next/pprev in V6LinkObj) */
-    u8 pad10[4];
-    KeThPath *path;             /* 0x14 */
-    float t;                    /* 0x18 */
-    u16 pos;                    /* 0x1C */
-    u8 depth;                   /* 0x1E */
-    u8 pad1F[0x11];
-    float f30;                  /* 0x30 */
-    u16 headIdx;                /* 0x34 */
-    u8 tailIdx;                 /* 0x36 */
-    u8 maxSegs;                 /* 0x37 */
-    u16 activeTail;             /* 0x38 */
-    u16 pad3A;
-    u16 activeHead;             /* 0x3C */
-    u16 flags;                  /* 0x3E */
-    KeThVtx v[1];               /* 0x40 */
-} KeThNode;
-
-typedef struct KeThCfg {
-    u8 pad0[0x20];
-    float scl;                  /* 0x20 */
-    float lerp;                 /* 0x24 */
-    float angle;                /* 0x28 */
-    float w0;                   /* 0x2C */
-    u8 pad30[4];
-    float speed;                /* 0x34 */
-    u8 pad38[4];
-    float jitter;               /* 0x3C */
-    u8 depthMax;                /* 0x40 */
-    u8 mask;                    /* 0x41 */
-    u8 limit;                   /* 0x42 */
-} KeThCfg;
-
-typedef struct KeThArg {
-    u8 mat[0x40];
-    KeThNode *bp;               /* 0x40 */
-    KeThPath *paths;            /* 0x44 */
-    Pool *pool;                 /* 0x48 */
-    KeThCfg *cfg;               /* 0x4C */
-} KeThArg;
-
-typedef struct KeThMsg {
-    KeThNode *bp;
-    u8 maxSegs;
-} KeThMsg;
 
 typedef struct KeThQ {
     float scl;
@@ -1218,9 +1179,8 @@ typedef struct KeThQ {
     float k;
 } KeThQ;
 
-void KeThBP_Update(struct KeThBPUpdateArg *arg)
+void KeThBP_Update(KeThBPUpdateArg *a)
 {
-    KeThArg *a = (KeThArg *)arg; /* DEBT(CAST): KeThBPUpdateArg is defined below; see the view note */
     Vec4 m[4];
     Vec4 d;
     Vec4 dir;
@@ -1230,8 +1190,8 @@ void KeThBP_Update(struct KeThBPUpdateArg *arg)
     Vec4 sA0;
     Vec4 sB0;
     Vec4 sC0;
-    KeThMsg msg;
-    KeThNode *o;
+    KeThBPInitArg msg;
+    KeThBP *o;
     int fl;
     KeThVtx *base;
     int pos;
@@ -1257,8 +1217,8 @@ void KeThBP_Update(struct KeThBPUpdateArg *arg)
     int i;
     int r;
     float f;
-    KeThNode *no;
-    KeThNode *ch;
+    KeThBP *no;
+    KeThBP *ch;
     KeThVtx *cv;
 
     o = a->bp;
@@ -1339,7 +1299,7 @@ void KeThBP_Update(struct KeThBPUpdateArg *arg)
     head = o->headIdx;
     v = base + head;
     for (i = adv; i > 0; i--) {
-        func_002803C0((LinkOwner *)v, s0); /* DEBT(CAST): a vertex starts with the LinkOwner layout */
+        func_002803C0(v, s0);
         if (++head == size) {
             head = 0;
             v = base;
@@ -1399,7 +1359,7 @@ void KeThBP_Update(struct KeThBPUpdateArg *arg)
                     } else {
                         v++;
                     }
-                    func_002803C0((LinkOwner *)v, fl & 0x20); /* DEBT(CAST): as above */
+                    func_002803C0(v, fl & 0x20);
                 }
                 if (fl & 0x80) {
                     fl |= 0x20;
@@ -1487,7 +1447,7 @@ void KeThBP_Update(struct KeThBPUpdateArg *arg)
                     o->depth++;
                     msg.bp = no;
                     msg.maxSegs = a->pool->size;
-                    func_00281ED0((struct KeThBPInitArg *)&msg); /* DEBT(CAST): KeThMsg has KeThBPInitArg's layout */
+                    func_00281ED0(&msg);
                     no->flags |= o->flags & 0x1400;
                     no->path = p;
                     no->depth = o->depth;
@@ -1545,7 +1505,6 @@ typedef struct KeTh4138Ev {
     u8 enable;
 } KeTh4138Ev;
 
-void KeThBP_Update(KeThBPUpdateArg *a);
 int func_00281010(KeThDrawArg *a);
 
 typedef union {
@@ -1561,54 +1520,53 @@ void func_00281ED0(KeThBPInitArg *a)
     o->flags = 0;
     o->self = o;
     o->maxSegs = a->maxSegs;
-    o->scale = 1.0f;
-    o->qwc = ((u32)o->maxSegs * 0x30 >> 4) + 2;
+    o->v[0].w = 1.0f;
+    o->qwc = ((u32)o->maxSegs * sizeof(KeThVtx) >> 4) + 2;
     o->dmaTagId = 0x70;
     o->vifCmd = 0x040000B0;
-    o->segCount = 0;
-    o->prevLen = 0;
+    o->pos = 0;
+    o->t = 0.0f;
     o->headIdx = 0;
     o->tailIdx = 0;
     o->activeHead = 0;
     o->activeTail = 0;
-    o->curIdx = 0;
-    o->curLen = 0;
+    o->depth = 0;
+    o->path = 0;
     o->pprev = 0;
     o->next = 0;
-    o->age = 0;
-    o->life = 0;
-    o->param58 = 0;
-    tail = (KeThTailTag *)((u8 *)o + (o->maxSegs * 0x30 + 0x40));
+    o->link.pprev = 0;
+    o->link.next = 0;
+    o->v[0].chain = 0;
+    tail = (KeThTailTag *)&o->v[o->maxSegs];
     tail->w[0] = 0;
     tail->w[1] = 0x11000000;
     tail->w[2] = 0x14000000;
     tail->w[3] = 0x11000000;
 }
 
-void KeThBP_Quit(PoolNode *n)
+void KeThBP_Quit(KeThBP *o)
 {
-    V6LinkObj *o = (V6LinkObj *)n; /* DEBT(CAST): the pool hands out untyped nodes */
-    V6Link30 *p = o->ent;
-    int f = o->h3E & 0x20;
+    KeThVtx *p = o->v;
+    int f = o->flags & 0x20;
     int i;
 
-    for (i = o->h3C; i > 0; i--, p++) {
-        func_002803C0(&p->o, f);
+    for (i = o->activeHead; i > 0; i--, p++) {
+        func_002803C0(p, f);
     }
-    p = &o->ent[o->h34];
-    for (i = o->h38; i > 0; i--, p++) {
-        func_002803C0(&p->o, f);
+    p = &o->v[o->headIdx];
+    for (i = o->activeTail; i > 0; i--, p++) {
+        func_002803C0(p, f);
     }
-    if (o->pprev != 0) {
-        if (o->next != 0) {
-            o->next->pprev = o->pprev;
+    if (o->link.pprev != 0) {
+        if (o->link.next != 0) {
+            o->link.next->link.pprev = o->link.pprev;
         }
-        *o->pprev = o->next;
+        *o->link.pprev = o->link.next;
     }
 }
 
-void *func_00282040(Pool *pool) {
-    PoolNode *node = pool->free;
+KeThBP *func_00282040(Pool *pool) {
+    KeThBP *node = pool->free;
 
     if (node == 0) {
         return 0;
@@ -1618,35 +1576,35 @@ void *func_00282040(Pool *pool) {
 }
 
 void func_00282060(Pool *pool, u8 count, u8 size) {
-    PoolNode *node;
+    KeThBP *node;
     int stride;
     int i;
 
     pool->count = count;
     pool->size = size;
-    node = (PoolNode *)(pool + 1);
+    node = (KeThBP *)(pool + 1);
     pool->free = node;
-    stride = (u8)(size - 1) * 0x30 + 0x80;
+    stride = (u8)(size - 1) * sizeof(KeThVtx) + sizeof(KeThBP) + sizeof(KeThTailTag);
     pool->stride = stride;
     for (i = count - 1; i > 0; i--) {
-        PoolNode *cur = node;
-        node = (PoolNode *)((char *)node + stride);
+        KeThBP *cur = node;
+        node = (KeThBP *)((char *)node + stride);
         cur->next = node;
     }
     node->next = 0;
 }
 
-void func_002820C0(PoolNode **list, Pool *pool)
+void func_002820C0(KeThBP **list, Pool *pool)
 {
-    PoolNode *n = *list;
-    PoolNode *cur;
+    KeThBP *n = *list;
+    KeThBP *cur;
 
     while (n != 0) {
         cur = n;
         n = n->next;
         KeThBP_Quit(cur);
         cur->next = pool->free;
-        ((PoolNode *)&pool->free)->next = cur; /* DEBT(CAST): the free-list head acts as a node (aliases cur->next) */
+        pool->free = cur;
     }
     *list = 0;
 }
@@ -1654,7 +1612,7 @@ void func_002820C0(PoolNode **list, Pool *pool)
 void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
 {
     KeThBPInitArg init;
-    KeThBP *o = (KeThBP *)func_00282040(pool);
+    KeThBP *o = func_00282040(pool);
     int flg;
 
     if (o == 0) {
@@ -1664,8 +1622,8 @@ void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
     init.maxSegs = pool->size;
     flg = 0x100;
     func_00281ED0(&init);
-    o->param5C = 0;
-    o->state = 0;
+    o->v[0].f1c = 0.0f;
+    o->f30 = 0.0f;
     if (cp->flags & 4) {
         flg = 0x180;
     }
@@ -1679,8 +1637,8 @@ void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
         flg |= 0x1000;
     }
     o->flags |= flg;
-    func_00282798((u8 *)o + 0x40, a2);
-    func_00282798((u8 *)o + 0x60, a3);
+    func_00282798(o->v[0].pos, a2);
+    func_00282798(&o->v[0].dir, a3);
     if (cp->head != 0) {
         cp->head->pprev = &o->next;
     }
@@ -1702,14 +1660,14 @@ void KeThCp_Update(KeThCpUpdateArg *a)
         f = 0x20;
     }
     func_002DD128(&u);
-    u.texData = a->texData;
+    u.paths = a->paths;
     u.pool = a->pool;
-    u.sub = a->sub;
+    u.cfg = a->cfg;
     o = cp->head;
     while (o != 0) {
         if (o->flags & 0x200) {
-            func_00282798((u8 *)o + (o->headIdx * 0x30 + 0x40), a->pos);
-            func_00282798((u8 *)o + o->headIdx * 0x30 + 0x60, a->dir);
+            func_00282798(o->v[o->headIdx].pos, a->pos);
+            func_00282798(&o->v[o->headIdx].dir, a->dir);
         }
         if (o->flags & 0x100) {
             o->flags |= f;
@@ -1718,15 +1676,14 @@ void KeThCp_Update(KeThCpUpdateArg *a)
         KeThBP_Update(&u);
         if (o->flags & 0x10) {
             KeThBP *cur = o;
-            PoolNode *pn = (PoolNode *)cur;
             o = o->next;
             if (cur->next != 0) {
                 cur->next->pprev = cur->pprev;
             }
             *cur->pprev = cur->next;
-            KeThBP_Quit(pn);
-            pn->next = a->pool->free;
-            ((PoolNode *)&a->pool->free)->next = pn; /* DEBT(CAST): free-list head acts as a node (aliases pn->next) */
+            KeThBP_Quit(cur);
+            cur->next = a->pool->free;
+            a->pool->free = cur;
         } else {
             o = o->next;
         }
@@ -2646,34 +2603,13 @@ typedef struct KeThEv {
     u8 b5C;
 } KeThEv;
 
-typedef struct KeThSub {
-    u8 b00[8];
-    u8 pad08[4];
-    float f0C;
-    u8 b10[8];
-    u8 pad18[4];
-    float f1C;
-    float f20;
-    float f24;
-    float f28;
-    float f2C;
-    float f30;
-    float f34;
-    float f38;
-    float f3C;
-    u8 b40;
-    u8 b41;
-    u8 b42;
-    u8 pad43;
-} KeThSub;
-
 typedef struct KeThWork {
     KeThCp cp;
     u8 pad08[8];
-    KeThSub sub;
+    KeThCfg sub;
     u8 pad54[0xC];
     Pool *p60;
-    void *p64;
+    KeThPath *paths;
     float f68;
     float f6C;
     u16 h70[16];
@@ -2690,7 +2626,7 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
     Vec4 pos;
     KeThCpUpdateArg upd;
     KeThWork *w = SLOT_WORK(KeThWork, base, ctx, 0);
-    KeThSub *sub = &w->sub;
+    KeThCfg *sub = &w->sub;
     Vec4 *v_in = SLOT_WORK(Vec4, base, ctx, 2);
 
     if (D_006A3BC4 != 0) {
@@ -2706,10 +2642,10 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
         if (*(s32 *)(base + 0xC) == 0) {
             Pool *pool = SLOT_WORK(Pool, base, ctx, 1);
             void *src = (ev->w04 != 0xFFFFFFFFU) ? (void *)(ppvMng->p3C[ev->w04].base + (ev->w08 + 0xA0)) : (void *)D_006EA450;
-            if (w->p64 == D_006EA450) {
+            if (w->paths == (void *)D_006EA450) {
                 return;
             }
-            w->p64 = src;
+            w->paths = src;
             w->p60 = pool;
             if (ev->b5A == 0) {
                 w->cp.flags |= 8;
@@ -2743,13 +2679,13 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
         w->h70[15] += ev->h10[15];
         w->f68 = ev->f30;
         w->f6C += ev->f4C;
-        sub->b42 = w->p60->size - 1;
+        sub->limit = w->p60->size - 1;
         sub->f0C += ev->f34;
         sub->f30 = ev->f3C;
         sub->f38 = ev->f40;
-        sub->f3C = ev->f44;
-        sub->f24 += ev->f48;
-        sub->f2C += ev->f50;
+        sub->jitter = ev->f44;
+        sub->lerp += ev->f48;
+        sub->w0 += ev->f50;
         {
             double x = (double)(s32)ev->h54;
             double d;
@@ -2758,14 +2694,14 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
             x = func_002EBC70(x, d);
             __asm__ volatile(".set noat\nlui $1, %hi(D_005743F0)\n.set at");
             __asm__ volatile(".set noat\nld %0, %%lo(D_005743F0)($1)\n.set at" : "=r"(d));
-            sub->f28 = func_002EC440(func_002EBC70(x, d));
+            sub->angle = func_002EC440(func_002EBC70(x, d));
         }
-        sub->b40 = ev->b56;
-        sub->b41 = ev->b57;
-        sub->f1C = -(sub->f0C - sub->f0C * ev->f38) / (float)sub->b42;
+        sub->depthMax = ev->b56;
+        sub->mask = ev->b57;
+        sub->f1C = -(sub->f0C - sub->f0C * ev->f38) / (float)sub->limit;
     }
-    sub->f20 = w->f68 / (float)sub->b42;
-    sub->f34 = w->f6C / sub->f20;
+    sub->scl = w->f68 / (float)sub->limit;
+    sub->speed = w->f6C / sub->scl;
     sub->b00[0] = w->h70[0] >> 7;
     sub->b00[1] = w->h70[1] >> 7;
     sub->b00[2] = w->h70[2] >> 7;
@@ -2782,11 +2718,11 @@ void pppKeTh(u8 *base, KeThEv *ev, ScriptCtx *ctx)
     sub->b10[5] = w->h70[13] >> 7;
     sub->b10[6] = w->h70[14] >> 7;
     sub->b10[7] = w->h70[15] >> 7;
-    upd.sub = sub;
+    upd.cfg = sub;
     upd.pos = &pos;
     upd.dir = &dir;
     upd.pool = w->p60;
-    upd.texData = w->p64;
+    upd.paths = w->paths;
     upd.cp = &w->cp;
     KeThCp_Update(&upd);
 }
@@ -3090,7 +3026,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798((u8 *)m + (ev->memOfs + 0xA0), (u8 *)o + (o->tailIdx * 0x30 + 0x40));
+                func_00282798((u8 *)m + (ev->memOfs + 0xA0), o->v[o->tailIdx].pos);
             }
             o = o->next;
         }
@@ -3108,7 +3044,7 @@ void func_00284138(T6TransformFrame *frame, KeTh4138Ev *ev, ScriptCtx *ctx)
                 } else {
                     m = 0;
                 }
-                func_00282798((u8 *)m + (ev->memOfs + 0xA0), (u8 *)o + (o->tailIdx * 0x30 + 0x40));
+                func_00282798((u8 *)m + (ev->memOfs + 0xA0), o->v[o->tailIdx].pos);
             }
             o = o->next;
         }

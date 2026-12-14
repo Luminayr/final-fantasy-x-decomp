@@ -313,27 +313,6 @@ void *opus_local_get(ScriptThread *th, ScriptSub *sub);
 u16 *func_002A4AA0(ScriptThread *thread, u16 *op);
 void op_md_draw_map_test(int a, int b, int c); /* defined in c_2B7AC0.c */
 
-/* DEBT(NAME): pool object released by KeThBP_Quit: two runs of 0x30-byte LinkOwner records at 0x40
- * (count h3C from 0, count h38 from index h34) and a next/pprev chain link at 8/0xC */
-typedef struct V6Link30 {
-    LinkOwner o;
-    u8 pad1C[0x14];
-} V6Link30;
-
-typedef struct V6LinkObj {
-    u8 pad0[8];
-    struct V6LinkObj *next;
-    struct V6LinkObj **pprev;
-    u8 pad10[0x24];
-    u16 h34;
-    u8 pad36[2];
-    u16 h38;
-    u8 pad3A[2];
-    u16 h3C;
-    u16 h3E;
-    V6Link30 ent[1];
-} V6LinkObj;
-
 struct T6_PObj;
 struct T6_PKey;
 struct T6_PSysB;
