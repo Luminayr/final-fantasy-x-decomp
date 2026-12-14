@@ -1,44 +1,9 @@
-typedef unsigned char u8;
-typedef unsigned short u16;
-
-typedef struct {
-    u8 pad00[0x76];
-    u16 h76;
-    u8 pad78[0x48];
-    float fC0;
-    float fC4;
-    float fC8;
-    u8 padCC[0x04];
-    float pos[4];
-    u8 padE0[0x30];
-    void *p110;
-    u8 pad114[0x1C];
-} OvlSubObj;
-
-typedef struct {
-    u8 pad00[0x76];
-    u16 h76;
-    u8 pad78[0x48];
-    float fC0;
-    float fC4;
-    float fC8;
-    u8 padCC[0x04];
-    float pos[4];
-    u8 padE0[0x280];
-    float v360[4];
-    u8 pad370[0x28];
-    int idx;
-    u8 pad39C[0x04];
-    OvlSubObj sub;
-    u8 pad4D0[0x10];
-    float f4E0;
-    u8 pad4E4[0x0C];
-} OvlObj;
+#include "particle_projectile.h"
 
 typedef struct {
     float rot[4];
     float vel[4];
-    OvlObj *obj;
+    ParticleProjectile *obj;
     float f24;
     float f28;
     float f2C;
@@ -50,15 +15,15 @@ typedef struct {
     u8 pad44[0x0C];
 } OvlSlot50;
 
-extern OvlObj *g_ptr_6128;
+extern CoinEffect *g_ptr_6128;
 extern OvlSlot50 *g_ptr_612c;
-extern u8 g_mgr_6540[];
+extern P8PppMgr g_mgr_6540[];
 extern u8 g_ovl_6500[];
 extern u8 g_res_c3f0[];
 extern u8 g_data_03a0[];
-extern void fn_4940(void);
+extern void fn_4940(P8PObj *);
 
-extern void func_01B043A0(void *, void *, int, int, int, void *, float);
+extern P8PObj *func_01B043A0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_002DD0B0(void *, void *);
 extern void func_01B03B28(void *, void *, void *);
 extern float func_002B3DB0(float);
@@ -69,40 +34,40 @@ extern void func_002DCE08(void *, void *, void *);
 extern float func_01B01ED0(int);
 extern void func_01B04810(void *, void *);
 
-void ovl_09062_0fe0(OvlObj *obj)
+void ovl_09062_0fe0(ParticleProjectile *obj)
 {
     float mat[16];
     float vec[4];
-    OvlObj *base;
-    OvlSubObj *sub;
+    CoinEffect *base;
+    P8PObj *sub;
     OvlSlot50 *s;
     float ang;
 
-    base = &g_ptr_6128[obj->idx];
-    sub = &base->sub;
+    base = &g_ptr_6128[obj->index];
+    sub = &base->impact;
     {
-        void *cb;
-        if (obj->idx == 0) {
-            cb = (void *)fn_4940;
+        P8PObjFn cb;
+        if (obj->index == 0) {
+            cb = fn_4940;
         } else {
             cb = 0;
         }
-        func_01B043A0(g_mgr_6540, sub, 7, 0, 0, cb, base->f4E0);
+        func_01B043A0(g_mgr_6540, sub, 7, 0, 0, cb, base->impactScale);
     }
-    func_002DD0B0(sub->pos, obj->v360);
-    ang = obj->fC4 + 3.1415927f;
+    func_002DD0B0(sub->trans.f, obj->target);
+    ang = obj->object.rot.v.y + 3.1415927f;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    sub->fC4 = ang;
-    if (obj->idx == 0) {
+    *(sub->rot.f + 1) = ang;
+    if (obj->index == 0) {
         func_01B03B28(g_ovl_6500, g_res_c3f0, g_data_03a0);
-        sub->p110 = g_ovl_6500;
+        sub->attachment = g_ovl_6500;
     }
 
-    s = &g_ptr_612c[obj->idx];
+    s = &g_ptr_612c[obj->index];
     s->rot[0] = func_002B3DB0(0.8f);
     s->rot[1] = func_002B3DB0(0.8f);
     s->rot[2] = func_002B3DB0(0.8f);

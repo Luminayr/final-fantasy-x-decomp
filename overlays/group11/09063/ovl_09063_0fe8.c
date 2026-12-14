@@ -1,45 +1,9 @@
-typedef unsigned char u8;
-typedef unsigned short u16;
-
-typedef struct {
-    u8 pad00[0x76];
-    u16 h76;
-    u8 pad78[0x48];
-    float fC0;
-    float fC4;
-    float fC8;
-    u8 padCC[0x04];
-    float pos[4];
-    u8 padE0[0x30];
-    void *p110;
-    u8 pad114[0x1C];
-} OvlSubObj;
-
-typedef struct {
-    u8 pad00[0x76];
-    u16 h76;
-    u8 pad78[0x48];
-    float fC0;
-    float fC4;
-    float fC8;
-    u8 padCC[0x04];
-    float pos[4];
-    u8 padE0[0x280];
-    float v360[4];
-    float v370[4];
-    u8 pad380[0x18];
-    int idx;
-    u8 pad39C[0x04];
-    OvlSubObj sub;
-    u8 pad4D0[0x10];
-    float f4E0;
-    u8 pad4E4[0x0C];
-} OvlObj;
+#include "particle_projectile.h"
 
 typedef struct {
     float rot[4];
     float vel[4];
-    OvlObj *obj;
+    ParticleProjectile *obj;
     float f24;
     float f28;
     int w2C;
@@ -47,18 +11,18 @@ typedef struct {
     u8 pad34[0x0C];
 } OvlSlot40;
 
-extern OvlObj *g_ptr_6008;
+extern CoinEffect *g_ptr_6008;
 extern OvlSlot40 *g_ptr_600c;
-extern u8 g_mgr_6420[];
+extern P8PppMgr g_mgr_6420[];
 extern u8 g_ovl_63e0[];
 extern u8 g_res_c2b0[];
 extern u8 g_data_03a0[];
 extern const double g_dbl_5fc0;
 extern const double g_dbl_5fc8;
 extern const double g_dbl_5fd0;
-extern void fn_4808(void);
+extern void fn_4808(P8PObj *);
 
-extern void func_01B04268(void *, void *, int, int, int, void *, float);
+extern P8PObj *func_01B04268(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_002DD0B0(void *, void *);
 extern void func_01B039F0(void *, void *, void *);
 extern float func_002B3DB0(float);
@@ -68,40 +32,40 @@ extern void func_002DD318(void *, void *, float);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_01B046D8(void *, void *);
 
-void ovl_09063_0fe8(OvlObj *obj)
+void ovl_09063_0fe8(ParticleProjectile *obj)
 {
     float mat[16];
     float vec[4];
-    OvlObj *base;
-    OvlSubObj *sub;
+    CoinEffect *base;
+    P8PObj *sub;
     OvlSlot40 *s;
     float ang;
 
-    base = &g_ptr_6008[obj->idx];
-    sub = &base->sub;
+    base = &g_ptr_6008[obj->index];
+    sub = &base->impact;
     {
-        void *cb;
-        if (obj->idx == 0) {
-            cb = (void *)fn_4808;
+        P8PObjFn cb;
+        if (obj->index == 0) {
+            cb = fn_4808;
         } else {
             cb = 0;
         }
-        func_01B04268(g_mgr_6420, sub, 7, 0, 0, cb, base->f4E0);
+        func_01B04268(g_mgr_6420, sub, 7, 0, 0, cb, base->impactScale);
     }
-    func_002DD0B0(sub->pos, obj->v360);
-    ang = obj->fC4 + 3.1415927f;
+    func_002DD0B0(sub->trans.f, obj->target);
+    ang = obj->object.rot.v.y + 3.1415927f;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    sub->fC4 = ang;
-    if (obj->idx == 0) {
+    *(sub->rot.f + 1) = ang;
+    if (obj->index == 0) {
         func_01B039F0(g_ovl_63e0, g_res_c2b0, g_data_03a0);
-        sub->p110 = g_ovl_63e0;
+        sub->attachment = g_ovl_63e0;
     }
 
-    s = &g_ptr_600c[obj->idx];
+    s = &g_ptr_600c[obj->index];
     s->rot[0] = func_002B3DB0(0.4f);
     s->rot[1] = func_002B3DB0(0.4f);
     s->rot[2] = func_002B3DB0(0.4f);
@@ -120,9 +84,9 @@ void ovl_09063_0fe8(OvlObj *obj)
     s->vel[2] = vec[2];
     s->vel[3] = 0.0f;
 
-    s->vel[0] = obj->v370[0] * 0.1f + vec[0];
+    s->vel[0] = obj->velocity[0] * 0.1f + vec[0];
     s->vel[1] = -func_002B3DF8(0.5f);
-    s->vel[2] = obj->v370[2] * 0.1f + vec[2];
+    s->vel[2] = obj->velocity[2] * 0.1f + vec[2];
     s->vel[3] = 0.0f;
 
     s->obj = obj;
@@ -135,7 +99,7 @@ void ovl_09063_0fe8(OvlObj *obj)
 void ovl_09063_1268(void)
 {
     OvlSlot40 *s;
-    OvlObj *obj;
+    ParticleProjectile *obj;
     int i;
     float *p;
     float a;
@@ -158,11 +122,11 @@ void ovl_09063_1268(void)
             s->w30--;
             h = 0x1000;
         }
-        obj->h76 = h;
+        obj->object.channels[3] = h;
 
         {
             float d0 = s->rot[0];
-            p = &obj->fC0;
+            p = &obj->object.rot.v.x;
             a = *p + d0;
             if (a > 3.1415927f) {
                 a -= 6.2831855f;
@@ -174,7 +138,7 @@ void ovl_09063_1268(void)
 
         {
             float d1 = s->rot[1];
-            p = &obj->fC4;
+            p = &obj->object.rot.v.y;
             a = *p + d1;
             if (a > 3.1415927f) {
                 a -= 6.2831855f;
@@ -186,7 +150,7 @@ void ovl_09063_1268(void)
 
         {
             float d2 = s->rot[2];
-            p = &obj->fC8;
+            p = &obj->object.rot.v.z;
             a = *p + d2;
             if (a > 3.1415927f) {
                 a -= 6.2831855f;
@@ -198,9 +162,9 @@ void ovl_09063_1268(void)
 
         {
             float vy = s->vel[1] + s->f24;
-            obj->pos[0] += s->vel[0];
-            obj->pos[1] += vy;
-            obj->pos[2] += s->vel[2];
+            obj->object.trans.f[0] += s->vel[0];
+            obj->object.trans.f[1] += vy;
+            obj->object.trans.f[2] += s->vel[2];
         }
 
         s->vel[0] *= s->f28;

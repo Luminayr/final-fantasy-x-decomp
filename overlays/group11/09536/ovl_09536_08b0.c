@@ -1,30 +1,9 @@
-typedef struct {
-    int pad0[11];
-    int w2C;
-} OvlMgr;
+#include "p8_types.h"
 
 typedef struct {
     int pad0[121];
     int count;
 } OvlCtx;
-
-typedef struct {
-    float x;
-    float y;
-    float z;
-} OvlVec3;
-
-typedef struct {
-    unsigned char pad0[0xC4];
-    float fC4;
-    unsigned char padC8[0x08];
-    OvlVec3 pos;
-    unsigned char padDC[0x34];
-    void *p110;
-    unsigned char pad114[0x0C];
-    int w120;
-    unsigned char pad124[0x0C];
-} OvlObj;
 
 typedef struct {
     float r0;
@@ -66,16 +45,16 @@ extern unsigned char g_ovl_dat_3f20[];
 extern unsigned char g_ovl_dat_4808[];
 extern OvlFade g_ovl_fades[];
 extern OvlColorFade *g_ovl_cfade_p;
-extern OvlMgr g_ovl_mgr;
-extern OvlObj g_ovl_objs[];
+extern P8PppMgr g_ovl_mgr;
+extern P8PObj g_ovl_objs[];
 extern unsigned char g_ovl_dat_c870[];
 
-extern int func_002B49A0(void *, int, int);
+extern void *func_002B49A0(void *, int, int);
 extern float func_002B3DF8(float);
 extern int fn_ovl_0be0(void);
 extern int fn_ovl_0df0(int);
 extern float fn_ovl_0f18(int);
-extern void fn_ovl_1040(int, OvlVec3 *, int);
+extern void fn_ovl_1040(int, P8Vec *, int);
 extern int fn_ovl_1980(int);
 extern int fn_ovl_2430(signed char *);
 extern void fn_ovl_2a28(int, void *, int *);
@@ -83,8 +62,8 @@ extern void fn_ovl_2e70(int);
 extern void fn_ovl_30e8(void *, void *, void *);
 extern OvlTask *fn_ovl_3600(int (*)(void));
 extern void fn_ovl_37c8(OvlTask *);
-extern void fn_ovl_3888(OvlMgr *, void *, void *, int);
-extern void fn_ovl_3960(OvlMgr *, OvlObj *, int, int, int, void *, float);
+extern void fn_ovl_3888(P8PppMgr *, void *, void *, int);
+extern void fn_ovl_3960(P8PppMgr *, P8PObj *, int, int, int, void *, float);
 extern void fn_ovl_4490(OvlFade *, float, float, int, int);
 extern void fn_ovl_46c8(OvlColorFade *);
 
@@ -94,8 +73,8 @@ int ovl_09536_08b0(void) {
     int delay;
     int end_delay;
     unsigned char *p;
-    OvlMgr *mgr;
-    OvlObj *obj;
+    P8PppMgr *mgr;
+    P8PObj *obj;
     OvlColorFade *cf;
     OvlFade *f;
     OvlTask *t;
@@ -105,7 +84,7 @@ int ovl_09536_08b0(void) {
     mgr = &g_ovl_mgr;
     g_ovl_ptr_5c04 = p + 0x40000;
     g_ovl_ptr_5c00 = p;
-    mgr->w2C = func_002B49A0(g_ovl_dat_c870, 8, 0);
+    mgr->cfg = func_002B49A0(g_ovl_dat_c870, 8, 0);
     fn_ovl_3888(mgr, g_ovl_dat_0040, g_ovl_ptr_5c00, 0x40000);
     fn_ovl_2430(targets);
 
@@ -121,18 +100,18 @@ int ovl_09536_08b0(void) {
 
         if (fn_ovl_1980(id) == 0) {
             fn_ovl_3960(mgr, obj, 0, delay, 30, g_ovl_dat_3f20, scale);
-            fn_ovl_1040(id, &obj->pos, 7);
-            obj->pos.y -= 0.5f;
+            fn_ovl_1040(id, &obj->trans, 7);
+            obj->trans.v.y -= 0.5f;
         } else {
             fn_ovl_3960(mgr, obj, 1, delay, 30, g_ovl_dat_3f20, scale);
-            fn_ovl_1040(id, &obj->pos, 5);
+            fn_ovl_1040(id, &obj->trans, 5);
         }
 
-        obj->fC4 = base_f;
-        obj->w120 = fn_ovl_0df0(id);
+        obj->rot.v.y = base_f;
+        obj->param.chr = fn_ovl_0df0(id);
         slot = p + ((i << 6) + 0x140000);
         fn_ovl_30e8(slot, g_ovl_dat_c870, g_ovl_dat_0450);
-        obj->p110 = slot;
+        obj->attachment = slot;
 
         cf->r0 = 0.5f;
         cf->g0 = 1.3f;

@@ -1,43 +1,25 @@
-/* Shared projectile fade-out task (132 B, 8 open containers; 09304 @ 0x01B05938). */
-
-#include "common.h"
-
-typedef struct {
-    u8 pad00[0x130];
-    u8 b130[0x228];
-    int alpha358;
-    u32 pad35C;
-    u8 b360[0x30];
-    float scale390;
-    u8 pad394[0x08];
-    u16 flags39C;
-} ProjObj;
-
-typedef struct {
-    u8 pad00[0x14];
-    ProjObj *obj;
-} TaskObj;
+#include "particle_projectile.h"
 
 extern void func_002DD128(float *);
-extern void func_01B05298(void *, float *, void *);
-extern void func_01B03990(TaskObj *);
+extern void func_01B05298(AnimatedTrail *, float *, float *);
+extern void func_01B03990(P8Task *);
 
-void ovl_09304_5938(TaskObj *t)
+void ovl_09304_5938(P8Task *t)
 {
     float mat[16];
-    ProjObj *o = t->obj;
+    ParticleProjectile *o = t->arg.work;
 
-    if (o->alpha358 > 0) {
+    if (o->trail.steps > 0) {
         float s;
-        o->alpha358 = (int)((float)o->alpha358 * 0.5f);
+        o->trail.steps = (int)((float)o->trail.steps * 0.5f);
         func_002DD128(mat);
-        s = o->scale390;
+        s = o->trailScale;
         mat[10] = s;
         mat[5] = s;
         mat[0] = s;
-        func_01B05298(o->b130, mat, o->b360);
+        func_01B05298(&o->trail, mat, o->target);
     } else {
-        o->flags39C |= 0x8000;
+        o->flags |= 0x8000;
         func_01B03990(t);
     }
 }

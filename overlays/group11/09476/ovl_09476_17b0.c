@@ -1,23 +1,10 @@
+#include "p8_types.h"
 #include "common.h"
 
 typedef union {
     float f[4];
     u_long128 q;
 } QVec;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    QVec vD0;
-    u8 padE0[0x24];
-    void *p104;
-    u8 pad108[0x8];
-    void *p110;
-    u8 pad114[0xC];
-    s32 w120;
-    u8 pad124[0xC];
-} Elem130;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -39,7 +26,7 @@ typedef struct {
 
 typedef struct {
     u8 pad000[0x5F0];
-    Elem130 arr5F0[9];
+    P8PObj arr5F0[9];
     u8 pad10A0[0x10];
     Elem3A0 arr10B0[9];
 } Work8868;
@@ -63,7 +50,7 @@ extern int func_01B027B0(int);
 extern float func_002B3DB0(float);
 extern void func_01B04D50(void);
 extern void func_01B04790(void *, void *, int, int, int, void *, float);
-extern void func_01B01778(void);
+extern void func_01B01778(P8PObj *);
 extern s32 func_01B01C20(int);
 extern void func_01B03F18(void *, void *, void *);
 
@@ -88,7 +75,7 @@ void func_01B017B0(void)
         int mode;
         float rate;
         float ang;
-        Elem130 *e2;
+        P8PObj *e2;
         void *mem;
 
         func_01B01E70(i, &v1, 3);
@@ -123,11 +110,12 @@ void func_01B017B0(void)
         rate = (func_002B3DB0(0.3f) + 1.0f) * 0.036f;
         func_01B04790(D_01B087A0, e2, mode, (int)(dist / 20.0f), 0, (void *)func_01B04D50, rate);
         {
-            register void *fn __asm__("$3") = (void *)func_01B01778;
-            e2->p104 = fn;
+            /* DEBT(REG): Load the tick callback into v1 before storing it. */
+            register P8PObjFn fn __asm__("$3") = func_01B01778;
+            e2->on_tick = fn;
         }
-        e2->w120 = func_01B01C20(i);
-        copy_q(&e2->vD0, &v1);
+        e2->param.chr = func_01B01C20(i);
+        copy_q(&e2->trans, &v1);
 
         ang = e1->fC4 + 3.1415927f;
         if (ang > 3.1415927f) {
@@ -135,10 +123,10 @@ void func_01B017B0(void)
         } else if (ang < -3.1415927f) {
             ang += 6.2831855f;
         }
-        e2->fC4 = ang;
+        e2->rot.v.y = ang;
 
         mem = (u8 *)w + 0x3180 + (i << 6);
         func_01B03F18(mem, D_01B0EB10, D_01B00568);
-        e2->p110 = mem;
+        e2->attachment = mem;
     }
 }

@@ -21,7 +21,7 @@ extern void func_01B060C8(void *, s32, s32);
 extern void func_01B064C0(void *);
 extern void func_01B06860(s32);
 extern void func_01B07288(P8PppMgr *, void *, void *, s32);
-extern s32 func_01B07440(P8PppMgr *, void *);
+extern s32 func_01B07440(P8PppMgr *, u8 *);
 extern void func_01B08720(void);
 extern void func_01B0A9A0(void *, s32);
 extern s32 func_01B0A9C0(void *);

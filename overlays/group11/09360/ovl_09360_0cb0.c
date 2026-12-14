@@ -6,17 +6,6 @@ typedef struct {
 } Ctrl9360;
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    float fD0;
-    float fD4;
-    u8 padD8[0x38];
-    void *p110;
-    u8 pad114[0x1C];
-} Part9360;
-
-typedef struct {
     u8 pad000[0xA0];
     u8 subA0[0x40];
     u8 subE0[0x40];
@@ -39,7 +28,7 @@ extern u8 D_01B08378[];
 extern u8 *D_01B08398;
 extern Obj9360 *D_01B0839C;
 extern Ctrl9360 D_01B083A0;
-extern Part9360 D_01B083E0[2];
+extern P8PObj D_01B083E0[2];
 extern u8 *D_01B08640;
 extern u8 *D_01B08644;
 extern u8 D_01B0DBB0[];
@@ -74,7 +63,7 @@ int func_01B00CB0(void)
 {
     u8 *s4 = D_01BB6840;
     Ctrl9360 *s1;
-    Part9360 *s3;
+    P8PObj *s3;
     u8 *p1;
     u8 *p2;
     Obj9360 *obj;
@@ -95,16 +84,16 @@ int func_01B00CB0(void)
     fs0 = func_01B01880(-1);
     s3 = &D_01B083E0[1];
     func_01B042C8(s1, s3, 0.3f, 1, 0xB9, 0x78, func_01B01250);
-    func_01B019A8(-1, &s3->fD0, 3);
-    s3->fD4 -= 0.5f;
-    s3->fC4 = fs0;
+    func_01B019A8(-1, &s3->trans.v.x, 3);
+    s3->trans.v.y -= 0.5f;
+    s3->rot.v.y = fs0;
     p1 = s4 + 0x180130;
     func_01B03A50(p1, D_01B0DBB0, D_01B00658);
-    s3->p110 = p1;
+    s3->attachment = p1;
 
     s3 = &D_01B083E0[0];
     func_01B042C8(s1, s3, 0.5f, 0, 0x131, 0x3C, func_01B01270);
-    func_01B019A8(-1, &s3->fD0, 0);
+    func_01B019A8(-1, &s3->trans.v.x, 0);
     {
         float f2 = fs0 + 3.1415927410125732f;
         if (f2 > 3.1415927410125732f) {
@@ -112,12 +101,12 @@ int func_01B00CB0(void)
         } else if (f2 < -3.1415927410125732f) {
             f2 += 6.2831854820251465f;
         }
-        s3->fC4 = f2;
+        s3->rot.v.y = f2;
     }
-    s3->fD4 -= 5.0f;
+    s3->trans.v.y -= 5.0f;
     p2 = s4 + 0x180170;
     func_01B03A50(p2, D_01B0DBB0, D_01B00670);
-    s3->p110 = p2;
+    s3->attachment = p2;
 
     obj = (Obj9360 *)(s4 + 0x180000);
     D_01B0839C = obj;

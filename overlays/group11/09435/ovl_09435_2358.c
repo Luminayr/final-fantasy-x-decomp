@@ -1,3 +1,4 @@
+#include "p8_types.h"
 #include "common.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
@@ -7,19 +8,7 @@ static __inline__ void copy_vec4_a3(void *dst, void *src)
 }
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float vD0[4];
-    u8 padE0[0x30];
-    void *p110;
-    u8 pad114[0x0C];
-    int f120;
-    u8 pad124[0x0C];
-} Part2358;
-
-typedef struct {
-    Part2358 parts[6];
+    P8PObj parts[6];
     float v720[4];
     float v730[4];
     u8 pad740[0x60];
@@ -64,7 +53,7 @@ void func_01B02358(Sub2358 *s)
     void *tbl;
     float scale;
     int idx;
-    Part2358 *p;
+    P8PObj *p;
     u8 *sub;
 
     func_01B01790(s);
@@ -88,21 +77,24 @@ void func_01B02358(Sub2358 *s)
     idx = s->f958 - 1;
     p = &s->parts[idx];
     func_01B054F8(D_01B09180, p, 1, 3, 0, D_01B05AB8, scale);
-    func_01B02BD8(s->b984[idx], p->vD0, 4);
-    p->fC4 = s->v720[1];
-    p->f120 = func_01B02988(s->b984[idx]);
+    func_01B02BD8(s->b984[idx], p->trans.f, 4);
+    p->rot.v.y = s->v720[1];
+    p->param.chr = func_01B02988(s->b984[idx]);
     sub = s->sub7D0[idx];
     func_01B04C80(sub, D_01B0ED00, D_01B00610);
-    p->p110 = sub;
+    p->attachment = sub;
     func_01B04E88(D_01B0ED00, 1, 0);
     func_01B02BD8(-1, s->v7B0, 0);
     {
+        /* DEBT(REG): Keep the quadword destination in a0. */
         register void *d __asm__("$4") = s->v7C0;
         void *src = s->v7A0;
+        /* DEBT(ORDER): Compute the destination before loading the quadword. */
         __asm__("" : "+r"(d));
         copy_vec4_a3(d, src);
     }
     {
+        /* DEBT(REG): Store the counter reset value from v1. */
         register int v __asm__("$3") = 0x24;
         s->f964 = v;
         s->f960 = v;

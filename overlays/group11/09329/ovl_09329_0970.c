@@ -18,16 +18,6 @@ typedef struct {
 } Ctx7358;
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    Vec4 vecD0;
-    u8 padE0[0x30];
-    void *p110;
-    u8 pad114[0x1C];
-} Obj130;
-
-typedef struct {
     u8 pad00[0x10];
     Vec4 pos;
     u8 pad20[0x240];
@@ -48,7 +38,7 @@ extern u8 *D_01B07350;
 extern u8 D_01B0C690[];
 extern Ctx7358 D_01B07358;
 extern u8 D_01B00040[];
-extern Obj130 D_01B06E50[];
+extern P8PObj D_01B06E50[];
 extern float D_01B004C8[];
 extern u8 D_01B004E0[];
 extern Work2A0 D_01B06540[];
@@ -85,7 +75,7 @@ s32 ovl_09329_0970(void)
     /* DEBT(REG): Keep res in $18 to avoid an extra move. */
     register u8 *res __asm__("$18");
     float f20;
-    Obj130 *s4;
+    P8PObj *s4;
     s32 i;
     s32 s5;
     P8Task *n;
@@ -114,20 +104,20 @@ s32 ovl_09329_0970(void)
 
     s4 = D_01B06E50;
     func_01B03F88(ctx, s4, ARG_A2, 4, ARG_T0, 0, 0.12f);
-    MMI_COPY_LQ_A3(&s4->vecD0, &v00);
-    MMI_COPY_SQ_A3(&s4->vecD0);
+    MMI_COPY_LQ_A3(&s4->trans, &v00);
+    MMI_COPY_SQ_A3(&s4->trans);
     {
         s32 r = func_002EFD78() % 5;
-        s4->fC4 = f20;
-        s4->vecD0.y += D_01B004C8[r];
+        s4->rot.v.y = f20;
+        s4->trans.v.y += D_01B004C8[r];
     }
     mem += 0x160000;
     func_01B03710(mem, res, D_01B004E0);
-    s4->p110 = mem;
+    s4->attachment = mem;
 
     {
         Work2A0 *s1 = D_01B06540;
-        MMI_COPY_LQ_A3(&s1->pos, &s4->vecD0);
+        MMI_COPY_LQ_A3(&s1->pos, &s4->trans);
         MMI_COPY_SQ_A3(&s1->pos);
         func_01B01668(0, &s1->pos260, 1);
         s4++;
@@ -140,13 +130,13 @@ s32 ovl_09329_0970(void)
         s1++;
         for (i = 0; i < 2; i++, s5 += 2, s1++) {
             func_01B03F88(ctx, s4, ARG_A2, s5, ARG_T0, 0, 0.12f);
-            MMI_COPY_LQ_A3(&s4->vecD0, &v00);
-            MMI_COPY_SQ_A3(&s4->vecD0);
-            s4->fC4 = f20;
-            s4->vecD0.y += D_01B004C8[func_002EFD78() % 5];
+            MMI_COPY_LQ_A3(&s4->trans, &v00);
+            MMI_COPY_SQ_A3(&s4->trans);
+            s4->rot.v.y = f20;
+            s4->trans.v.y += D_01B004C8[func_002EFD78() % 5];
             {
                 void *p = &s1->pos;
-                MMI_COPY_LQ_A3(p, &s4->vecD0);
+                MMI_COPY_LQ_A3(p, &s4->trans);
                 MMI_COPY_SQ_A3(p);
             }
             func_01B01668(0, &s1->pos260, 3);

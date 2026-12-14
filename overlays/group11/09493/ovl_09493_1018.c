@@ -1,21 +1,10 @@
+#include "p8_types.h"
 #include "common.h"
 
 typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    float fD0;
-    float fD4;
-    float fD8;
-    float fDC;
-    u8 padE0[0x30];
-    void *p110;
-} OvlSub;
-
-typedef struct {
     u8 pad00[0x980];
-    OvlSub sub;
-    u8 padA94[0x27C];
+    P8PObj sub;
+    u8 padAB0[0x260];
     u8 fD10[0x30];
     u_long128 vD40;
     u8 padD50[0x200];
@@ -40,26 +29,30 @@ extern void func_01B05018(void *, void *, int, int, float, int, int);
 void ovl_09493_1018(void)
 {
     OvlWork *s0 = D_01B08E28;
-    OvlSub *s1 = &s0->sub;
+    P8PObj *s1 = &s0->sub;
     u_long128 *src;
 
     func_01B05018(D_01B08D60, s1, 8, 0, 0.15f, 0, 0);
     src = &s0->vF70;
     {
-        register u_long128 *dst __asm__("$3") = (u_long128 *)&s1->fD0;
+        /* DEBT(REG): Keep the translation destination in v1. */
+        register u_long128 *dst __asm__("$3") = &s1->trans.q;
+        /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         register u_long128 _t __asm__("$7");
+        /* DEBT(ORDER): Compute copy addresses before the load. */
         __asm__("" : "+r"(src), "+r"(dst));
         _t = *src;
         *dst = _t;
+        /* DEBT(ORDER): Keep stores from moving across this vector copy. */
         __asm__("" : : : "memory");
     }
     {
-        float y = s1->fD4 - 2.0f;
-        s1->fC4 = s0->f5710;
-        s1->fD4 = y;
+        float y = s1->trans.v.y - 2.0f;
+        s1->rot.v.y = s0->f5710;
+        s1->trans.v.y = y;
     }
     func_01B047A0(s0->f5650, D_01B0F3A0, D_01B00748);
-    s1->p110 = s0->f5650;
+    s1->attachment = s0->f5650;
     s0->fF50[0] = 0.0f;
     s0->fF50[2] = 0.0f;
     s0->fF50[3] = 0.0f;
@@ -67,18 +60,24 @@ void ovl_09493_1018(void)
     func_01B03EE8(-1, s0->fD10, s0->fF50);
     {
         u_long128 *dst = &s0->vD40;
+        /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         register u_long128 _t __asm__("$7");
+        /* DEBT(ORDER): Compute copy addresses before the load. */
         __asm__("" : "+r"(dst));
         _t = *src;
         *dst = _t;
+        /* DEBT(ORDER): Keep stores from moving across this vector copy. */
         __asm__("" : : : "memory");
     }
     {
         u_long128 *dst = &s0->vF60;
+        /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         register u_long128 _t __asm__("$7");
+        /* DEBT(ORDER): Compute copy addresses before the load. */
         __asm__("" : "+r"(dst));
         _t = *src;
         *dst = _t;
+        /* DEBT(ORDER): Keep stores from moving across this vector copy. */
         __asm__("" : : : "memory");
     }
     func_01B03968(-1, s0->fD10);

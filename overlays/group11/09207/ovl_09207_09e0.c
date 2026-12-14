@@ -3,24 +3,6 @@
 #include "vu0.h"
 
 typedef struct {
-    float x, y, z, w;
-} Vec4;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    Vec4 pos;
-    u8 padE0[0x24];
-    void *p104;
-    u8 pad108[0x08];
-    void *p110;
-    u8 pad114[0x04];
-    s32 w118;
-    u8 pad11C[0x14];
-} OvlCtx;
-
-typedef struct {
     u8 pad00[0x04];
     float f04;
     float f08;
@@ -60,18 +42,18 @@ extern Obj5780 D_01B05780;
 extern Obj5820 D_01B05820;
 extern P8Fade D_01B05850[];
 extern P8SoundFollower D_01B058D0;
-extern OvlCtx D_01B05930[];
+extern P8PObj D_01B05930[];
 extern float D_01B05CC0;
 extern s32 D_01B05CC4;
 extern P8PppMgr D_01B05CC8;
-extern OvlCtx D_01B05D10[];
+extern P8PObj D_01B05D10[];
 extern u8 *D_01B06300;
 extern u8 *D_01B06304;
 extern u8 D_01B0C030[];
 extern u8 D_01BC9940[];
 
 extern float func_01B011B0(int);
-extern void func_01B012D8(int, Vec4 *, int);
+extern void func_01B012D8(int, P8Vec *, int);
 extern int func_01B01750(int);
 extern int func_01B01C18(int);
 extern void func_01B03108(int);
@@ -88,9 +70,9 @@ extern void func_01B053D0(P8Fade *, float, float, int, int);
 extern void func_01B05608(P8SoundFollower *, void *, void *, int);
 
 void ovl_09207_0e30(P8Task *a0);
-void ovl_09207_0eb0(OvlCtx *a0);
+void ovl_09207_0eb0(P8PObj *a0);
 
-static inline void copy_vec(Vec4 *dst, Vec4 *src)
+static inline void copy_vec(P8Vec *dst, P8Vec *src)
 {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
@@ -100,11 +82,11 @@ int ovl_09207_09e0(void)
 {
     u8 *p = D_01BC9940;
     P8PppMgr *mgr = &D_01B05CC8;
-    OvlCtx *ctx;
-    Vec4 pos0;
-    Vec4 pos1;
+    P8PObj *ctx;
+    P8Vec pos0;
+    P8Vec pos1;
     /* DEBT(REG): pin &pos1 to s4 so mgr gets s3 */
-    register Vec4 *pos1p __asm__("$20");
+    register P8Vec *pos1p __asm__("$20");
     float rot;
     int i;
     int delay;
@@ -123,50 +105,50 @@ int ovl_09207_09e0(void)
 
     ctx = &D_01B05D10[1];
     func_01B03BF8(mgr, ctx, 0.08f, 1, 0, 0, 0);
-    copy_vec(&ctx->pos, &pos0);
-    ctx->fC4 = rot;
-    ctx->pos.y -= 14.0f;
-    D_01B05CC0 = ctx->pos.y;
-    ctx->p104 = (void *)ovl_09207_0eb0;
-    ctx->pos.y -= 150.0f;
+    copy_vec(&ctx->trans, &pos0);
+    ctx->rot.v.y = rot;
+    ctx->trans.v.y -= 14.0f;
+    D_01B05CC0 = ctx->trans.v.y;
+    ctx->on_tick = ovl_09207_0eb0;
+    ctx->trans.v.y -= 150.0f;
     pos1p = &pos1;
-    MMI_COPY_LQ_A3(pos1p, &ctx->pos);
+    MMI_COPY_LQ_A3(pos1p, &ctx->trans);
     MMI_COPY_SQ_A3(pos1p);
 
     ctx = &D_01B05D10[0];
     func_01B03BF8(mgr, ctx, 0.06f, 0, 16, 0, D_01B04198);
-    copy_vec(&ctx->pos, &pos0);
-    ctx->fC4 = rot;
-    ctx->pos.y -= 14.0f;
+    copy_vec(&ctx->trans, &pos0);
+    ctx->rot.v.y = rot;
+    ctx->trans.v.y -= 14.0f;
     {
         u8 *buf = p + 0x140000;
         func_01B03380(buf, D_01B0C030, D_01B00580);
-        ctx->p110 = buf;
+        ctx->attachment = buf;
     }
 
     if (func_01B01C18(0) == 0) {
         ctx = &D_01B05D10[3];
         func_01B03BF8(mgr, ctx, 0.06f, 3, 16, 0, 0);
-        copy_vec(&ctx->pos, &pos0);
-        ctx->fC4 = rot;
-        ctx->pos.y -= 0.5f;
+        copy_vec(&ctx->trans, &pos0);
+        ctx->rot.v.y = rot;
+        ctx->trans.v.y -= 0.5f;
 
         ctx = &D_01B05D10[4];
         func_01B03BF8(mgr, ctx, 0.08f, 4, 14, 0, 0);
-        copy_vec(&ctx->pos, &pos0);
-        ctx->fC4 = rot;
-        ctx->pos.y -= 14.0f;
+        copy_vec(&ctx->trans, &pos0);
+        ctx->rot.v.y = rot;
+        ctx->trans.v.y -= 14.0f;
     }
 
-    pos1.y += 75.0f;
+    pos1.v.y += 75.0f;
     ctx = D_01B05930;
     delay = 8;
     for (i = 0; i < 3; i++, ctx++) {
         delay += 2;
-        pos1.y += 18.75f;
+        pos1.v.y += 18.75f;
         func_01B03BF8(mgr, ctx, 0.08f, 2, delay, 0, 0);
-        ctx->fC4 = rot;
-        copy_vec(&ctx->pos, pos1p);
+        ctx->rot.v.y = rot;
+        copy_vec(&ctx->trans, pos1p);
     }
 
     D_01B05CC4 = 14;
@@ -218,14 +200,14 @@ void ovl_09207_0e30(P8Task *a0)
     }
 }
 
-void ovl_09207_0eb0(OvlCtx *a0)
+void ovl_09207_0eb0(P8PObj *a0)
 {
-    if (a0->w118 < 16) {
-        a0->pos.y += 9.375f;
-    } else if (a0->w118 < 18) {
-        float d = (float)a0->w118 / 18.0f;
-        a0->pos.y += d + d;
+    if (a0->frame < 16) {
+        a0->trans.v.y += 9.375f;
+    } else if (a0->frame < 18) {
+        float d = (float)a0->frame / 18.0f;
+        a0->trans.v.y += d + d;
     } else {
-        a0->p104 = 0;
+        a0->on_tick = 0;
     }
 }

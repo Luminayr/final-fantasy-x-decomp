@@ -1,3 +1,4 @@
+#include "p8_types.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -5,16 +6,6 @@ typedef struct Ovl09493Cfg {
     s32 unk00;
     s32 count;
 } Ovl09493Cfg;
-
-typedef struct Ovl09493Obj {
-    u8 pad00[0xC4];
-    float unkC4;
-    u8 padC8[8];
-    float pos[4];
-    u8 padE0[0x30];
-    void *unk110;
-    u8 pad114[0x1C];
-} Ovl09493Obj;
 
 typedef struct Ovl09493Fade {
     u8 pad00[0x80];
@@ -56,7 +47,7 @@ typedef struct Ovl09493Item {
 } Ovl09493Item;
 
 typedef struct Ovl09493Work {
-    Ovl09493Obj objs[10];
+    P8PObj objs[10];
     u8 padBE0[0x3D4];
     float unkFB4;
     u8 padFB8[8];
@@ -114,7 +105,7 @@ void func_01B01F20(void) {
     Ovl09493Work *work = D_01B08E28;
     u8 *tbl;
     s32 idx;
-    Ovl09493Obj *obj;
+    P8PObj *obj;
     Ovl09493Fade *fade;
     Ovl09493Sub1130 *sub1130;
     Ovl09493Item *item;
@@ -131,16 +122,17 @@ void func_01B01F20(void) {
 
     obj = &work->objs[idx];
     func_01B05018(D_01B08D60, obj, idx, 0, 0, 0, 0.3f);
-    obj->unkC4 = work->unkFB4;
-    MMI_COPY_LQ_A3(obj->pos, work->vecFC0);
-    MMI_COPY_SQ_A3(obj->pos);
-    obj->pos[1] -= 0.5f;
+    obj->rot.v.y = work->unkFB4;
+    MMI_COPY_LQ_A3(obj->trans.f, work->vecFC0);
+    MMI_COPY_SQ_A3(obj->trans.f);
+    obj->trans.f[1] -= 0.5f;
 
     func_01B047A0(work->unk56D0, D_01B0F3A0, tbl);
-    obj->unk110 = work->unk56D0;
+    obj->attachment = work->unk56D0;
 
     fade = &work->fade;
     {
+        /* DEBT(REG): Reset opacity through a1. */
         register u8 c48 __asm__("$5") = 0x48;
         fade->unk98 = c48;
     }
@@ -173,6 +165,7 @@ void func_01B01F20(void) {
 
     item = work->items;
     for (i = 0; i < D_01B00880.count; i++, item++) {
+        /* DEBT(REG): Keep duration in a1 for the frame counters. */
         register s32 dur __asm__("$5");
         func_01B02C48(i, item->mat40);
         MMI_COPY_LQ_A3(item->vA0, item->v70);
@@ -192,6 +185,7 @@ void func_01B01F20(void) {
             {
                 float *pC0 = item->vC0;
                 float neg_d = -(float)item->unkD0;
+                /* DEBT(REG): Transfer MFC1 bits through v1 to QMTC2. */
                 register u32 raw __asm__("$3");
                 MIPS_MFC1(raw, neg_d);
                 VU0_LQC2(1, 0, item->vB0);

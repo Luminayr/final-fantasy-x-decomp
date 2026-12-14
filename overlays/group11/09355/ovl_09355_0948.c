@@ -2,19 +2,6 @@
 #include "p8_particle_setup.h"
 
 typedef struct {
-    float x, y, z, w;
-} Vec4;
-
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x08];
-    Vec4 pos;
-    u8 padE0[0x30];
-    void *p110;
-} OvlCtx;
-
-typedef struct {
     u8 pad00[0x80];
     u8 b80;
     u8 b81;
@@ -45,14 +32,14 @@ extern Obj54E0 D_01B054E0;
 extern P8Fade D_01B05580[];
 extern s32 D_01B05600;
 extern P8PppMgr D_01B05608;
-extern OvlCtx D_01B05650;
+extern P8PObj D_01B05650;
 extern u8 *D_01B05780;
 extern u8 *D_01B05784;
 extern u8 D_01B0ACA0[];
 extern u8 D_01B67E00[];
 
 extern float func_01B00F20(int);
-extern void func_01B01048(int, Vec4 *, int);
+extern void func_01B01048(int, P8Vec *, int);
 extern void func_01B01D10(int, int);
 extern void func_01B02A30(int, void *, void *);
 extern void func_01B02E78(int);
@@ -62,9 +49,9 @@ extern void func_01B037D0(P8Task *);
 extern void func_01B03890(void *, void *, void *, int);
 extern void func_01B03968(void *, void *, float, int, int, int, void *);
 extern int func_01B03A48(void *, void *);
-extern void func_01B04698(Vec4 *, Vec4 *, Vec4 *);
-extern void func_01B047A0(Vec4 *, Vec4 *, Vec4 *);
-extern void func_01B04CF0(void *, int, Vec4 *, int, float, float, float);
+extern void func_01B04698(P8Vec *, P8Vec *, P8Vec *);
+extern void func_01B047A0(P8Vec *, P8Vec *, P8Vec *);
+extern void func_01B04CF0(void *, int, P8Vec *, int, float, float, float);
 extern void func_01B05018(void *, int);
 extern void func_01B051D0(P8Fade *, float, float, int, int);
 
@@ -75,11 +62,11 @@ int ovl_09355_0948(void)
     u8 *p = D_01B67E00;
     u8 *res = D_01B0ACA0;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
-    Vec4 v00;
-    Vec4 v10;
-    Vec4 v20;
-    Vec4 v30;
+    P8PObj *ctx;
+    P8Vec v00;
+    P8Vec v10;
+    P8Vec v20;
+    P8Vec v30;
 
     D_01B05780 = p;
     D_01B05784 = p + 0x40000;
@@ -89,26 +76,26 @@ int ovl_09355_0948(void)
 
     ctx = &D_01B05650;
     func_01B03968(mgr, ctx, 0.07f, 0, 30, 2, D_01B03F08);
-    func_01B01048(-1, &ctx->pos, 3);
-    ctx->fC4 = func_01B00F20(-1);
-    ctx->pos.y -= 20.0f;
+    func_01B01048(-1, &ctx->trans, 3);
+    ctx->rot.v.y = func_01B00F20(-1);
+    ctx->trans.v.y -= 20.0f;
 
     p += 0x140000;
     func_01B030F0(p, res, D_01B004F0);
-    ctx->p110 = p;
+    ctx->attachment = p;
 
     func_01B01048(-1, &v00, 0);
     func_01B01048(0, &v10, 0);
-    v10.y = v00.y;
+    v10.v.y = v00.v.y;
     func_01B04698(&v20, &v00, &v10);
-    v20.x = 0.0f;
-    v30.x = 0.0f;
-    v30.y = 0.0f;
-    v30.z = 10.0f;
+    v20.v.x = 0.0f;
+    v30.v.x = 0.0f;
+    v30.v.y = 0.0f;
+    v30.v.z = 10.0f;
     func_01B047A0(&v20, &v10, &v30);
 
-    ctx->pos.x = v10.x;
-    ctx->pos.z = v10.z;
+    ctx->trans.v.x = v10.v.x;
+    ctx->trans.v.z = v10.v.z;
 
     func_01B04CF0(&D_01B05420, -1, &v10, 30, 0.5f, 1.2f, 0.99f);
     func_01B02A30(-1, &D_01B05420, D_01B00508);
