@@ -108,12 +108,18 @@ typedef struct {
     CharacterEffect model;
 } EffectScene;
 
-typedef struct {
-    void *transform, *parent, *source;
-    P6Node30 *origin;
-    void *rotation;
-    P6Node30 *scale;
-} TransformLink;
+/* CAE0 consumes the six link slots before EC40 reuses the first two
+ * for its resource and mode. Keep both messages in one array. */
+enum {
+    LINK_TRANSFORM, LINK_PARENT, LINK_SOURCE, LINK_ORIGIN, LINK_ROTATION, LINK_SCALE,
+    LINK_COUNT
+};
+enum {
+    EFFECT_INSTANCE, EFFECT_PARENT, EFFECT_TRANSFORM, EFFECT_DATA,
+    EFFECT_RESOURCE, EFFECT_MODE
+};
+enum { LINK_START = EFFECT_RESOURCE };
+typedef void *EffectArgs[LINK_START + LINK_COUNT];
 
 void func_01B03D08(AnimationTask *);
 void func_01B03E30(Animation *, CharacterNode *);
