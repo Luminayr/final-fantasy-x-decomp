@@ -764,7 +764,7 @@ typedef struct ScriptWork {
     struct ScriptWork *user;    /* script that spawned this object */
     struct T6_PrCls *cls;
     int owner;
-    u8 m10[0x30];
+    Vec4 m10[3];                /* basis vectors of the local transform */
     Vec4 position;              /* 0x40: translation of the local transform */
     float m50[4][4];
     T6_LtPt *pts;               /* 0x90: optional point table override */

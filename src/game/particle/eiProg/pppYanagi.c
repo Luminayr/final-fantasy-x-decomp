@@ -1598,50 +1598,47 @@ void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
 }
 
 
-void func_00274A30(char *m, void *k, void *buf, int a) {
-    float *out = (float *)m;
-    float *key = (float *)k;
-    float *pos = (float *)buf;
+void func_00274A30(YanagiStreak *m, YanagiFieldKey *key, float *pos, int a) {
     float *p1;
     float *p2;
     float f;
     s32 v;
 
-    out[0] = pos[0] + func_002B3DB0(key[1]);
-    out[1] = pos[1] + func_002B3DB0(key[1]);
-    out[2] = pos[2] + func_002B3DB0(key[1]);
-    out[3] = 1.0f;
+    m->pos[0] = pos[0] + func_002B3DB0(key->radius);
+    m->pos[1] = pos[1] + func_002B3DB0(key->radius);
+    m->pos[2] = pos[2] + func_002B3DB0(key->radius);
+    m->pos[3] = 1.0f;
     switch (a) {
     case 1:
-        out[0] = pos[0] - key[1];
+        m->pos[0] = pos[0] - key->radius;
         break;
     case 2:
-        out[0] = pos[0] + key[1];
+        m->pos[0] = pos[0] + key->radius;
         break;
     case 3:
-        out[1] = pos[1] - key[1];
+        m->pos[1] = pos[1] - key->radius;
         break;
     case 4:
-        out[1] = pos[1] + key[1];
+        m->pos[1] = pos[1] + key->radius;
         break;
     case 5:
-        out[2] = pos[2] - key[1];
+        m->pos[2] = pos[2] - key->radius;
         break;
     case 6:
-        out[2] = pos[2] + key[1];
+        m->pos[2] = pos[2] + key->radius;
         break;
     }
-    p1 = out + 4;
-    p2 = out + 8;
-    out[4] = key[4];
-    out[5] = key[5];
-    out[6] = key[6];
-    out[7] = 0.0f;
-    func_00270E40(p1, key + 8, 0);
+    p1 = m->vel;
+    p2 = m->ofs;
+    m->vel[0] = key->velocity[0];
+    m->vel[1] = key->velocity[1];
+    m->vel[2] = key->velocity[2];
+    m->vel[3] = 0.0f;
+    func_00270E40(p1, key->variation, 0);
     VU0_LQC2(31, 0, p1);
     VU0_SQC2(31, 0, p2);
     func_002DCEC8(p2, p2);
-    f = -(key[12] + func_002B3DB0(key[13]));
+    f = -(key->length + func_002B3DB0(key->lengthVariation));
     MIPS_MFC1(v, f);
     VU0_LQC2(31, 0, p2);
     VU0_QMTC2_NI(30, v);
@@ -1649,79 +1646,66 @@ void func_00274A30(char *m, void *k, void *buf, int a) {
     VU0_SQC2(31, 0, p2);
 }
 
-int func_00274BC8(void *k, int *w)
+int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w)
 {
-    u32 *key = k; /* DEBT(TYPE): key record with the part count at 0x8 */
-    u8 buf[16];
-    char *m;
+    float buf[4];
+    YanagiStreak *m;
     u32 i;
 
     func_00275320(buf);
-    m = pppMemAlloc(D_006A3924, D_006A3924->sub, key[2] * 0x30);
-    w[1] = (int)m;
+    m = pppMemAlloc(D_006A3924, D_006A3924->sub, key->count * sizeof(*m));
+    w->particles = m;
     if (m == 0) {
         return 0;
     }
-    for (i = 0; i < key[2]; i++) {
-        func_00274A30(m, k, buf, 0);
-        m += 0x30;
+    for (i = 0; i < key->count; i++) {
+        func_00274A30(m, key, buf, 0);
+        m++;
     }
-    w[0] = (int)k;
+    w->key = key;
     return 1;
 }
 
-void func_00274C80(char *base, ScriptCtx *ctx) {
-    Wkw0w4 *w = SLOT_WORK(Wkw0w4, base, ctx, 1);
+void func_00274C80(ScriptWork *base, ScriptCtx *ctx) {
+    YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
-    w->w4 = w->w0 = 0;
+    w->key = 0;
+    w->particles = 0;
 }
 
-void func_00274CA0(char *base, ScriptCtx *ctx) {
-    R6HeapRef2 *w = SLOT_WORK(R6HeapRef2, base, ctx, 1);
+void func_00274CA0(ScriptWork *base, ScriptCtx *ctx) {
+    YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
-    if (w->p4 != 0) {
-        func_00267028(D_006A3924, D_006A3924->sub, w->p4);
-        w->p4 = 0;
+    if (w->particles != 0) {
+        func_00267028(D_006A3924, D_006A3924->sub, w->particles);
+        w->particles = 0;
     }
 }
 
-void func_00274CE8(char *base, void *k, ScriptCtx *ctx)
+void func_00274CE8(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
 {
-    int *w = SLOT_WORK(int, base, ctx, 1);
+    YanagiFieldWork *w = SLOT_WORK(YanagiFieldWork, base, ctx, 1);
 
-    if (*w == 0 && func_00274BC8(k, w) == 0) {
+    if (w->key == 0 && func_00274BC8(k, w) == 0) {
         return;
     }
     func_00274D80(base, k, ctx);
     func_00274FB0(base, k, ctx);
 }
 
-typedef struct Yanagi4D80Key {
-    u32 w00;
-    float f04;
-    u32 count;
-} Yanagi4D80Key;
-
-typedef struct Yanagi4D80Ent {
-    float pos[4];
-    float vel[4];
-    float ofs[4];
-} Yanagi4D80Ent;
-
-void func_00274D80(char *base, void *k_raw, ScriptCtx *ctx)
+void func_00274D80(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
 {
     float center[4];
     float minv[4];
     float maxv[4];
     float tmp[4];
-    Yanagi4D80Key *k = (Yanagi4D80Key *)k_raw;
-    Yanagi4D80Ent *p;
+    YanagiStreak *p;
     u32 i;
     float r;
 
-    p = (Yanagi4D80Ent *)(SLOT_WORK(R6HeapRef2, base, ctx, 1)->p4);
+    p = SLOT_WORK(YanagiFieldWork, base, ctx, 1)->particles;
     func_00275320(center);
-    r = k->f04;
+    r = k->radius;
     minv[0] = center[0] - r;
     minv[1] = center[1] - r;
     minv[2] = center[2] - r;
@@ -1730,7 +1714,7 @@ void func_00274D80(char *base, void *k_raw, ScriptCtx *ctx)
     maxv[2] = center[2] + r;
     for (i = 0; i < k->count; i++, p++) {
         float *v1 = p->vel;
-        register float *v2 __asm__("$3");
+        register float *v2 __asm__("$3"); /* DEBT(REG): use v1 for the VU load of the streak endpoint offset */
         VU0_LQC2(31, 0, p->pos);
         VU0_LQC2(30, 0, v1);
         VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
@@ -1764,7 +1748,7 @@ void func_00274D80(char *base, void *k_raw, ScriptCtx *ctx)
 void func_002DCFD8(void *dst, void *src, float s);
 int func_002DD9B0(void *v);
 
-void func_00274FB0(char *base, void *k_raw, ScriptCtx *ctx)
+void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, ScriptCtx *ctx)
 {
     float v0[4];
     float v1[4];
@@ -1774,15 +1758,14 @@ void func_00274FB0(char *base, void *k_raw, ScriptCtx *ctx)
     struct W3Whole m1;
     struct W3Whole m2;
     PrcPacket_Yanagi pkt;
-    Yanagi4D80Key *k = (Yanagi4D80Key *)k_raw;
-    Yanagi4D80Ent *p;
+    YanagiStreak *p;
     s16 *c;
     QWunion_Yanagi *q;
     u32 i;
 
     pkt.base = (QWunion_Yanagi *)D_006A3BCC;
     q = pkt.ptr = pkt.base + 1;
-    p = (Yanagi4D80Ent *)(SLOT_WORK(R6HeapRef2, base, ctx, 1)->p4);
+    p = SLOT_WORK(YanagiFieldWork, base, ctx, 1)->particles;
     c = SLOT_WORK(s16, base, ctx, 0);
     pkt.size = 0x7FFFFFFF;
     func_00270CD8(&m1);
@@ -1895,6 +1878,16 @@ int func_00275388(char *base, int ev, ScriptCtx *ctx) /* DEBT(TYPE): returns fun
     }
 }
 
+typedef struct YanagiMotionKey {
+    u32 frame;
+    u32 model;
+    float u, du, ddu;
+    float v, dv, ddv;
+    u8 animId, frameDelay;
+    u16 drawId;
+    u8 flag10, flag2000, flag200, flag8, disable20, mode;
+} YanagiMotionKey;
+
 typedef struct YanagiMotion {
     u8 matrix[0x40];
     Vec4 translation;
@@ -1902,23 +1895,21 @@ typedef struct YanagiMotion {
     Vec4 step;
     float u, du, ddu;
     float v, dv, ddv;
-    void *key;
-    u8 b8C;
-    u8 b8D, b8E;
+    YanagiMotionKey *key;
+    u8 timer;
+    u8 animFrame, frameCount;
     u8 b8F;
 } YanagiMotion;
 
-/* DEBT(CAST) */
-void func_002753C8(void *a0, YanagiMotion *w) {
-    u8 *arg0 = (u8 *)a0;
-    u8 *s2;
-    void *s1;
+void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
+    T6_LtShape *shape;
+    void *anim;
     float f0;
-    u32 v0_u;
+    u32 delay;
 
-    if (*(s32 *)(arg0 + 4) != 0xFFFF) {
-        s2 = *(u8 **)((*(s32 *)(arg0 + 4) << 5) + *(s32 *)((u8 *)D_006A3924 + 0x20) + 0x1C);
-        if (s2 == 0) {
+    if (k->model != 0xFFFF) {
+        shape = (k->model + D_006A3924->res)->shape;
+        if (shape == 0) {
             return;
         }
         func_002DD128(w->matrix);
@@ -1926,21 +1917,21 @@ void func_002753C8(void *a0, YanagiMotion *w) {
         VU0_SQC2(0, 0, &w->rotation);
         VU0_SQC2(0, 0, &w->step);
         f0 = 0.0f;
-        w->key = arg0;
+        w->key = k;
         w->ddv = f0;
         w->dv = f0;
         w->v = f0;
         w->ddu = f0;
         w->du = f0;
         w->u = f0;
-        v0_u = *(u8 *)(arg0 + 0x21);
-        w->b8E = 0;
-        w->b8C = v0_u;
-        w->b8D = 0;
-        s1 = (void *)func_0019CFE0(*(u8 *)(arg0 + 0x20));
-        if (s1 != 0) {
-            func_0019D030(s1, *(unsigned long *)(s2 + *(s32 *)(s2 + 4) + 8));
-            w->b8E = w->b8D = func_0019D010(s1);
+        delay = k->frameDelay;
+        w->frameCount = 0;
+        w->timer = delay;
+        w->animFrame = 0;
+        anim = (void *)func_0019CFE0(k->animId);
+        if (anim != 0) {
+            func_0019D030(anim, *(unsigned long *)((u8 *)shape + shape->animOffset + 8));
+            w->frameCount = w->animFrame = func_0019D010(anim);
         }
         w->b8F = 0;
     }
@@ -1951,7 +1942,7 @@ void func_002754B8(ScriptWork *base, ScriptCtx *ctx)
     SLOT_WORK(YanagiMotion, base, ctx, 2)->key = 0;
 }
 
-void func_002754D0(char *base, ScriptCtx *ctx)
+void func_002754D0(ScriptWork *base, ScriptCtx *ctx)
 {
     YanagiMotion *w = SLOT_WORK(YanagiMotion, base, ctx, 2);
 
@@ -1994,7 +1985,7 @@ extern u8 D_006A3A70[];
         VU0_SQC2(10, 0, tmp); \
     } while (0)
 
-void func_00275500(char *base, void *k, ScriptCtx *ctx)
+void func_00275500(ScriptWork *base, YanagiMotionKey *k, ScriptCtx *ctx)
 {
     Draw272A28 draw;
     float rot[4] __attribute__((aligned(16)));
@@ -2006,16 +1997,16 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     float matC[16] __attribute__((aligned(16)));
     float matD[16] __attribute__((aligned(16)));
     YanagiMotion *w;
-    u8 *mdl;
-    char *b10;
-    register float *tmp_p __asm__("$4");
+    T6_LtShape *mdl;
+    Vec4 *b10;
+    register float *tmp_p __asm__("$4"); /* DEBT(REG): keep the VU length result address in a0 across all three stores */
     float len;
 
     w = SLOT_WORK(YanagiMotion, base, ctx, 2);
-    if (*(u32 *)((u8 *)k + 4) == 0xFFFF) {
+    if (k->model == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)((u8 *)k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->model].shape;
     if (mdl == 0) {
         return;
     }
@@ -2024,13 +2015,13 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     }
     if (D_006A3BC4 == 0) {
         if (w->b8F == 0) {
-            if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-                w->u += *(float *)((u8 *)k + 0x08);
-                w->du += *(float *)((u8 *)k + 0x0C);
-                w->ddu += *(float *)((u8 *)k + 0x10);
-                w->v += *(float *)((u8 *)k + 0x14);
-                w->dv += *(float *)((u8 *)k + 0x18);
-                w->ddv += *(float *)((u8 *)k + 0x1C);
+            if (k->frame == (u32)base->owner) {
+                w->u += k->u;
+                w->du += k->du;
+                w->ddu += k->ddu;
+                w->v += k->v;
+                w->dv += k->dv;
+                w->ddv += k->ddv;
             }
             w->du += w->ddu;
             w->u += w->du;
@@ -2042,17 +2033,17 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
         }
         w->u = (float)func_002E8D40((double)w->u, 32768.0);
         w->v = (float)func_002E8D40((double)w->v, 32768.0);
-        if (((u8 *)k)[0x21] != 0) {
-            w->b8C++;
-            if (w->b8C >= ((u8 *)k)[0x21]) {
-                int anim = func_0019CFE0(((u8 *)k)[0x20]);
+        if (k->frameDelay != 0) {
+            w->timer++;
+            if (w->timer >= k->frameDelay) {
+                int anim = func_0019CFE0(k->animId);
                 if (anim != 0) {
-                    w->b8C = 0;
-                    w->b8D++;
-                    if (w->b8D >= w->b8E) {
-                        w->b8D = 0;
+                    w->timer = 0;
+                    w->animFrame++;
+                    if (w->animFrame >= w->frameCount) {
+                        w->animFrame = 0;
                     }
-                    func_0019D008(anim, w->b8D);
+                    func_0019D008(anim, w->animFrame);
                 }
             }
         }
@@ -2062,65 +2053,66 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
     VU0_SQC2(0, 0, trans);
-    b10 = base + 0x10;
+    b10 = base->m10;
     tmp_p = tmp;
     VU0_LEN_275500(b10, tmp_p);
     len = tmp[0];
     {
-        register char *b20 __asm__("$3") = base + 0x20;
+        register Vec4 *b20 __asm__("$3") = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
+        /* DEBT(ORDER): form the second basis address before storing scale[0]. */
         __asm__ volatile("" : "+r"(b20));
         scale[0] = len;
         VU0_LEN_275500(b20, tmp_p);
     }
     scale[1] = len;
     {
-        register char *b30 __asm__("$3") = base + 0x30;
+        register Vec4 *b30 __asm__("$3") = &base->m10[2]; /* DEBT(REG): reuse v1 for the third basis vector */
         VU0_LEN_275500(b30, tmp_p);
     }
     {
-        register float one __asm__("$f1") = 1.0f;
+        register float one __asm__("$f1") = 1.0f; /* DEBT(REG): keep the unit scale in f1 and the measured length in f0 */
         scale[2] = len;
         scale[3] = one;
     }
     func_002DD128(matA);
-    MUL_COL_275500(draw.col, base + (ctx->info->slot[0] + 0xA0), (u8 *)ppvMng + 0x70);
+    MUL_COL_275500(draw.col, SLOT_WORK(s16, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw.col[3] == 0) {
         return;
     }
     draw.flags = 0;
-    if (((u8 *)k)[0x29] & 2) {
+    if (k->mode & 2) {
         draw.flags = 4;
-    } else if (((u8 *)k)[0x29] & 1) {
+    } else if (k->mode & 1) {
         draw.flags = 0x80;
     }
-    if (((u8 *)k)[0x24] != 0) {
+    if (k->flag10 != 0) {
         draw.flags |= 0x10;
     }
-    if (((u8 *)k)[0x25] != 0) {
+    if (k->flag2000 != 0) {
         draw.flags = (draw.flags & ~0x10) | 0x2000;
     }
-    if (((u8 *)k)[0x26] != 0) {
+    if (k->flag200 != 0) {
         draw.flags |= 0x200;
     }
-    if (((u8 *)k)[0x27] != 0) {
+    if (k->flag8 != 0) {
         draw.flags |= 0x8;
     }
-    if (((u8 *)k)[0x28] == 0) {
+    if (k->disable20 == 0) {
         draw.flags |= 0x20;
     }
     draw.x04 = D_00303550;
-    if (((u8 *)k)[0x22] == 0xFF) {
-        draw.x08 = *(u16 *)(mdl + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw.x08 = mdl->drawId;
     } else {
-        draw.x08 = *(u16 *)((u8 *)k + 0x22);
+        draw.x08 = k->drawId;
     }
     draw.x28 = D_006A3B30;
     {
-        register u32 s90 __asm__("$5") = *(u32 *)(base + 0x90);
+        register u32 s90 __asm__("$5") = (u32)base->pts; /* DEBT(REG): stage the point table in a1 before setting up the draw call */
         draw.x38 = s90;
     }
     draw.x24 = D_006A3B70;
-    draw.x3C = *(u32 *)(base + 0x94);
+    draw.x3C = base->w94;
     draw.x10 = (s32)(w->u * 65536.0f);
     draw.x0A = 0;
     draw.x14 = (s32)(w->v * 65536.0f);
