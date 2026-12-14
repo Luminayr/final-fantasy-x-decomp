@@ -2987,7 +2987,7 @@ typedef struct ScriptMsg {
 } ScriptMsg;
 
 typedef struct PtKey {      /* one frame of a particle animation */
-    u8 pad0[2];
+    s16 ofs;                /* shape offset from the animation header */
     s16 dur;
     s8 flags;               /* 0x80: loop */
     u8 pad5[3];
@@ -3005,6 +3005,32 @@ typedef struct Particle {   /* 0xA0 bytes */
     Vec4 acc;
     u8 pad50[0x50];
 } Particle;
+
+/* Render records share the animation cursor. The longer variant has
+ * one extra vector before the scale and transform. */
+typedef struct PtShape {
+    u32 flags;
+    u16 time, frame;
+    s32 colorIndex;
+    u8 padC[4];
+    float position[4];
+    u8 pad20[0x10];
+    float scale[4];
+    u8 pad40[0x20];
+    float transform[4][4];
+} PtShape;
+
+typedef struct PtShapeExt {
+    u32 flags;
+    u16 time, frame;
+    s32 colorIndex;
+    u8 padC[4];
+    float position[4];
+    u8 pad20[0x20];
+    float scale[4];
+    u8 pad50[0x20];
+    float transform[4][4];
+} PtShapeExt;
 
 typedef struct DataRef {
     u8 pad0[6];

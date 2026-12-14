@@ -27,7 +27,7 @@ void func_0027F2E8(R6Hb *dst, DataRef **p) {
 void func_0027F300(G4PtPlayer *p)
 {
     G4Hb *pos = p->pos;
-    G4PtKey *key;
+    PtKey *key;
     union { u8 b; } prev; /* DEBT(TYPE): 1-byte union keeps QImode without PROMOTE_MODE zero-extend */
 
     pos->h0 += 0x200;
@@ -49,9 +49,9 @@ void func_0027F300(G4PtPlayer *p)
 
 void func_0027F3A0(G4PtPlayer *p)
 {
-    G4PtAnim **anim = p->anim;
+    PtAnim **anim = p->anim;
     G4Hb *pos = p->pos;
-    G4PtKey *key = &(*anim)->keys[pos->b2];
+    PtKey *key = &(*anim)->keys[pos->b2];
 
     p->sub.b18 = 0;
     *(u8 **)((char *)p + 0x18) = 0; /* DEBT(CAST): scalar u8* store so D_006A3BCC load depends on it */
@@ -285,7 +285,7 @@ void func_0027F960(KeArgF960 *arg, int flags)
         m0[3][2] = D_006A39E8 + *(float *)(vt + 0x88);
     }
     {
-        G4PtAnim **anim = (G4PtAnim **)s->anim;
+        PtAnim **anim = (PtAnim **)s->anim;
         __asm__ volatile("" : "+r"(anim) : "r"(m1));
         pl.anim = anim;
     }
@@ -445,7 +445,7 @@ void func_0027FD60(KeArgFD60 *arg, int flags)
             pl.pos = pos;
             *((u8 *)&pl + 0x17) = (u8)((float)*((u8 *)&pl + 0x17) * alpha);
         }
-        pl.anim = (G4PtAnim **)w->w04;
+        pl.anim = (PtAnim **)w->w04;
         func_0027F300(&pl);
         pl.sub.h2 = flags;
         *(void **)((u8 *)&pl + 0x20) = m;
@@ -507,7 +507,7 @@ void func_0027FF18(KeArgFF18 *arg, int flags)
         pl.pos = pos;
         *((u8 *)&pl + 0x17) = (u8)((float)b * alpha * a);
     }
-    pl.anim = (G4PtAnim **)w->w04;
+    pl.anim = (PtAnim **)w->w04;
     func_0027F300(&pl);
     pl.sub.h2 = flags;
     *(void **)((u8 *)&pl + 0x20) = m;
@@ -592,7 +592,7 @@ void func_00280180(KeArg0180 *arg, int flags)
         pl.pos = pos;
         *((u8 *)&pl + 0x17) = (u8)((float)*((u8 *)&pl + 0x17) * alpha * inv);
     }
-    pl.anim = (G4PtAnim **)w->w04;
+    pl.anim = (PtAnim **)w->w04;
     func_0027F300(&pl);
     pl.sub.h2 = flags;
     *(void **)((u8 *)&pl + 0x20) = m;

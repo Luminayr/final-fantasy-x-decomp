@@ -18,20 +18,6 @@ typedef struct G4Hb { /* DEBT(NAME): particle frame/key cursor */
     u8 b2;
 } G4Hb;
 
-typedef struct G4PtKey { /* DEBT(NAME): particle animation keyframe */
-    s16 ofs;
-    s16 dur;
-    s8 flags;
-    u8 pad5[3];
-} G4PtKey;
-
-typedef struct G4PtAnim { /* DEBT(NAME): particle animation header */
-    u8 pad0[6];
-    s16 frames;
-    u8 pad8[8];
-    G4PtKey keys[1];
-} G4PtAnim;
-
 typedef struct G4PtSub { /* DEBT(NAME): sub-block at +0x10 of G4PtPlayer */
     u8 pad0[2];
     u16 h2;
@@ -44,7 +30,7 @@ typedef struct G4PtSub { /* DEBT(NAME): sub-block at +0x10 of G4PtPlayer */
 } G4PtSub;
 
 typedef struct G4PtPlayer { /* DEBT(NAME): particle player passed to func_0027F300/func_0027F3A0 */
-    G4PtAnim **anim;
+    PtAnim **anim;
     G4Hb *pos;
     u8 pad8[8];
     G4PtSub sub;

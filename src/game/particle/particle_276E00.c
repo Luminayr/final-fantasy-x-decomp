@@ -204,10 +204,10 @@ void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     float m1F0[4][4] __attribute__((aligned(16)));
     float pos[4];
     u8 *s = (u8 *)s_;
-    u8 **entry;
+    PtAnim **entry;
     u8 *shape;
-    u8 *data;
-    u8 *part;
+    PtAnim *data;
+    PtShape *part;
     float *w;
     s32 n;
     s32 i;
@@ -216,7 +216,7 @@ void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     if (*(u32 *)(k + 4) == 0xFFFF) {
         return;
     }
-    entry = *(u8 ***)((u8 *)D_006A3924 + 0x24) + *(u32 *)(k + 4);
+    entry = D_006A3924->tbl + *(u32 *)(k + 4);
     pkt.flags = 0;
     if (k[0xB2] != 0) {
         pkt.flags = 0x800;
@@ -264,26 +264,25 @@ void func_002773A0(T6_PObj *o, T6_PKey *k_, ScriptCtx *ctx, T6_PSysB *s_)
     func_002DD128(m130);
     VU0_MUL_MATRIX(m1B0, D_006A3A70, D_006A3970);
     VU0_MUL_MATRIX(m1F0, m1B0, D_006A3930);
-    part = *(u8 **)(s + 0x40);
+    part = *(PtShape **)(s + 0x40);
     w = (float *)((u8 *)o + (ctx->info->slot[2] + 0xA0));
     n = *(s32 *)(k + 8);
     pos[0] = w[0] - ((float *)D_006A3930)[12];
     pos[1] = w[1] - ((float *)D_006A3930)[13];
     pos[2] = w[2] - ((float *)D_006A3930)[14];
     pos[3] = 0.0f;
-    for (i = 0; i < n; i++, part += 0xA0) {
-        if (*(u32 *)part & 1) {
-            /* DEBT(CAST): keys[h6].ofs of the shape header at +0x10; the integer sum keeps the index first */
-            shape = data + *(s16 *)(((*(u16 *)(part + 6) << 3) + (s32)data) + 0x10);
-            MMI_MUL_COLOR(pkt.col, *(u8 **)(s + 0x4C) + (*(s32 *)(part + 8) << 3), (u8 *)ppvMng + 0x70);
+    for (i = 0; i < n; i++, part++) {
+        if (part->flags & 1) {
+            shape = (u8 *)data + (part->frame + data->keys)->ofs;
+            MMI_MUL_COLOR(pkt.col, *(u8 **)(s + 0x4C) + (part->colorIndex << 3), (u8 *)ppvMng + 0x70);
             func_002DD128(mB0);
-            mB0[0][0] = *(float *)(part + 0x30);
-            mB0[1][1] = *(float *)(part + 0x34);
-            mB0[2][2] = *(float *)(part + 0x38);
-            VU0_MUL_MATRIX(mB0, part + 0x60, mB0);
-            m130[3][0] = *(float *)(part + 0x10) + pos[0];
-            m130[3][1] = *(float *)(part + 0x14) + pos[1];
-            m130[3][2] = *(float *)(part + 0x18) + pos[2];
+            mB0[0][0] = part->scale[0];
+            mB0[1][1] = part->scale[1];
+            mB0[2][2] = part->scale[2];
+            VU0_MUL_MATRIX(mB0, part->transform, mB0);
+            m130[3][0] = part->position[0] + pos[0];
+            m130[3][1] = part->position[1] + pos[1];
+            m130[3][2] = part->position[2] + pos[2];
             VU0_MUL_MATRIX(m30, mF0, mB0);
             VU0_MUL_MATRIX(m30, m130, m30);
             VU0_MUL_MATRIX(m30, m1F0, m30);
