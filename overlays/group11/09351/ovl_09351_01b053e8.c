@@ -1,15 +1,15 @@
-#include "common.h"
+#include "model_particle_scene.h"
 
-extern u8 *D_01B0E828;
+extern ParticleScene9351 *D_01B0E828;
 
 extern void func_01B049F8(void);
 extern void func_01B04F20(void);
 extern void func_01B052C0(void);
 extern void func_01B02488(void);
 
-void func_01B053E8(void)
+void func_01B053E8(P8Task *task)
 {
-    switch (*(int *)(D_01B0E828 + 0x1ED4)) {
+    switch (D_01B0E828->emitter.phase) {
     case 0:
         func_01B049F8();
         break;

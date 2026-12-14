@@ -1,28 +1,8 @@
+#include "model_particle_scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
-typedef struct Ovl09607Sub {
-    u8 pad00[0x6C0];
-    float vel[4];
-    float acc[4];
-    float mat[16];
-    u8 pad720[0x40];
-    float pos[4];
-    float unk770[4];
-    float ang;
-    u8 pad784[0x1C];
-    s32 timer;
-    s32 state;
-} Ovl09607Sub;
-
-typedef struct Ovl09607Work {
-    u8 pad00[0x2B40];
-    float target[4];
-    u8 pad2B50[0x370];
-    Ovl09607Sub sub;
-} Ovl09607Work;
-
-extern Ovl09607Work *D_01B0BC98;
+extern ParticleScene9607 *D_01B0BC98;
 extern u8 D_01B0BB70[];
 
 extern float func_002B3DB0(float);
@@ -56,8 +36,8 @@ void func_01B03428(void) {
     float diff[4];
     float tmp[4];
     float pts[2][4];
-    Ovl09607Work *work = D_01B0BC98;
-    Ovl09607Sub *sub = &work->sub;
+    ParticleScene9607 *work = D_01B0BC98;
+    Emitter *sub = &work->emitter;
     ShapeAnimation *tex;
     float baseY;
     s32 i;
@@ -74,36 +54,36 @@ void func_01B03428(void) {
     VU0_SQC2(1, 0, pdiff);
 
     {
-        float *p = sub->pos;
+        float *p = sub->position;
         VU0_LQC2(1, 0, v1);
         VU0_LQC2(2, 0, pdiff);
         VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
         VU0_SQC2(1, 0, p);
     }
 
-    sub->pos[1] -= 3.0f;
+    sub->position[1] -= 3.0f;
 
-    func_002DD128(sub->mat);
-    func_01B08248(sub->mat, sub->unk770);
-    sub->mat[14] = -100.0f;
+    func_002DD128(sub->matrix[0]);
+    func_01B08248(sub->matrix[0], sub->rotation);
+    sub->matrix[3][2] = -100.0f;
 
-    wrap_ang_9607(&sub->ang, 0.0017453293f);
+    wrap_ang_9607(&sub->orbitAngle, 0.0017453293f);
 
     func_002DD128(mat);
-    func_002DD270(mat, mat, sub->ang);
-    func_002DCE38(sub->mat, sub->mat, mat);
+    func_002DD270(mat, mat, sub->orbitAngle);
+    func_002DCE38(sub->matrix[0], sub->matrix[0], mat);
 
-    sub->mat[14] = 0.0f;
+    sub->matrix[3][2] = 0.0f;
     tmp[0] = 0.0f;
     tmp[1] = 0.0f;
     tmp[2] = -40.0f;
     tmp[3] = 1.0f;
-    func_002DCE08(tmp, sub->mat, tmp);
+    func_002DCE08(tmp, sub->matrix[0], tmp);
 
-    VU0_LQC2(1, 0, sub->pos);
+    VU0_LQC2(1, 0, sub->position);
     VU0_LQC2(2, 0, tmp);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, sub->pos);
+    VU0_SQC2(1, 0, sub->position);
 
     tex = *func_01B07880(D_01B0BB70, 9);
     baseY = func_01B04E20(-1) - 1.0f;
@@ -155,37 +135,37 @@ void func_01B03428(void) {
         }
     }
 
-    if (--sub->timer == 0) {
+    if (--sub->countdown == 0) {
         s32 thirty = 30;
         s32 one = 1;
-        float tx = work->target[0];
-        sub->state = one;
-        sub->timer = thirty;
-        diff[0] = (tx - sub->pos[0]) / 29.0f;
-        diff[1] = ((work->target[1] - 20.0f) - sub->pos[1]) / 29.0f;
-        diff[2] = (work->target[2] - sub->pos[2]) / 29.0f;
+        float tx = work->origin[0];
+        sub->phase = one;
+        sub->countdown = thirty;
+        diff[0] = (tx - sub->position[0]) / 29.0f;
+        diff[1] = ((work->origin[1] - 20.0f) - sub->position[1]) / 29.0f;
+        diff[2] = (work->origin[2] - sub->position[2]) / 29.0f;
 
-        sub->vel[0] = diff[0] * 2.0f;
-        sub->vel[1] = diff[1] * 2.0f;
+        sub->velocity[0] = diff[0] * 2.0f;
+        sub->velocity[1] = diff[1] * 2.0f;
         {
             float dz = diff[2];
-            sub->vel[2] = dz * 2.0f;
+            sub->velocity[2] = dz * 2.0f;
         }
-        sub->vel[3] = 0.0f;
+        sub->velocity[3] = 0.0f;
 
         {
             float ax = diff[0];
-            sub->acc[0] = (ax * -2.0f) / 29.0f;
+            sub->acceleration[0] = (ax * -2.0f) / 29.0f;
         }
         {
             /* DEBT(REG): Keep ay in $f1 to preserve the EE register allocation. */
             register float ay __asm__("$f1") = diff[1];
-            sub->acc[1] = (ay * -2.0f) / 29.0f;
+            sub->acceleration[1] = (ay * -2.0f) / 29.0f;
         }
-        sub->acc[2] = (diff[2] * -2.0f) / 29.0f;
-        sub->acc[3] = 0.0f;
+        sub->acceleration[2] = (diff[2] * -2.0f) / 29.0f;
+        sub->acceleration[3] = 0.0f;
 
-        sub->vel[1] += -5.5172415f;
-        sub->acc[1] += 0.39408869f;
+        sub->velocity[1] += -5.5172415f;
+        sub->acceleration[1] += 0.39408869f;
     }
 }

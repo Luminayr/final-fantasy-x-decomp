@@ -12,7 +12,10 @@ typedef struct {
     float velocity[4], acceleration[4], matrix[4][4];
     u8 pad720[0x40];
     float position[4];
-    u8 pad770[0x30];
+    float rotation[4];
+    float orbitAngle;
+    float params784[3];
+    u8 pad790[0x10];
     int countdown, phase;
 } Emitter;
 

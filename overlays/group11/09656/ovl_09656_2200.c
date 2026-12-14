@@ -1,3 +1,4 @@
+#include "model_particle_scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
@@ -14,33 +15,7 @@ static inline void wrap_angle(float *dst, float delta)
     *dst = a;
 }
 
-typedef struct S2200Node {
-    float v00[4];
-    u8 pad10[0x50];
-} S2200Node; /* size 0x60 */
-
-typedef struct S2200Sub {
-    S2200Node arr[18];   /* 0x000..0x6C0 */
-    float v6C0[4];       /* 0x6C0 */
-    float v6D0[4];       /* 0x6D0 */
-    float m6E0[4][4];    /* 0x6E0 */
-    u8 pad720[0x40];
-    float v760[4];       /* 0x760 */
-    float v770[4];       /* 0x770 */
-    float f780;          /* 0x780 */
-    u8 pad784[0x1C];
-    s32 s7A0;            /* 0x7A0 */
-    s32 s7A4;            /* 0x7A4 */
-} S2200Sub;
-
-typedef struct S2200Global {
-    u8 pad00[0x2B40];
-    float vC60[4];       /* 0x2B40 */
-    u8 padC70[0x370];
-    S2200Sub sub;        /* 0x2EC0 */
-} S2200Global;
-
-extern S2200Global *D_01B0A988;
+extern ParticleScene9607 *D_01B0A988;
 extern u8 D_01B0A860[];
 
 extern ShapeAnimation **func_01B06678(void *a0, s32 a1);
@@ -64,8 +39,8 @@ void func_01B02200(void)
     float v60[4];
     float v70[4];
     float pts[2][4];
-    S2200Global *g = D_01B0A988;
-    S2200Sub *sub = &g->sub;
+    ParticleScene9607 *g = D_01B0A988;
+    Emitter *sub = &g->emitter;
     ShapeAnimation *tex;
     float floor_y;
     float (*pt)[4];
@@ -80,32 +55,32 @@ void func_01B02200(void)
     VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
     VU0_SQC2(1, 0, v60);
 
-    VU0_LQC2_INPUTS(1, v50, v60, sub->v760);
+    VU0_LQC2_INPUTS(1, v50, v60, sub->position);
     VU0_LQC2(2, 0, v60);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, sub->v760);
+    VU0_SQC2(1, 0, sub->position);
 
-    sub->v760[1] -= 3.0f;
-    func_002DD128(sub->m6E0);
-    func_01B07040(sub->m6E0, sub->v770);
-    sub->m6E0[3][2] = -100.0f;
-    wrap_angle(&sub->f780, 0.0017453293f);
+    sub->position[1] -= 3.0f;
+    func_002DD128(sub->matrix);
+    func_01B07040(sub->matrix, sub->rotation);
+    sub->matrix[3][2] = -100.0f;
+    wrap_angle(&sub->orbitAngle, 0.0017453293f);
 
     func_002DD128(m00);
-    func_002DD270(m00, m00, sub->f780);
-    func_002DCE38(sub->m6E0, sub->m6E0, m00);
-    sub->m6E0[3][2] = 0.0f;
+    func_002DD270(m00, m00, sub->orbitAngle);
+    func_002DCE38(sub->matrix, sub->matrix, m00);
+    sub->matrix[3][2] = 0.0f;
 
     v70[0] = 0.0f;
     v70[1] = 0.0f;
     v70[2] = -40.0f;
     v70[3] = 1.0f;
-    func_002DCE08(v70, sub->m6E0, v70);
+    func_002DCE08(v70, sub->matrix, v70);
 
-    VU0_LQC2(1, 0, sub->v760);
+    VU0_LQC2(1, 0, sub->position);
     VU0_LQC2(2, 0, v70);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, sub->v760);
+    VU0_SQC2(1, 0, sub->position);
 
     tex = *func_01B06678(D_01B0A860, 9);
     floor_y = func_01B03C18(-1) - 1.0f;
@@ -150,36 +125,36 @@ void func_01B02200(void)
         }
     }
 
-    sub->s7A0--;
-    if (sub->s7A0 == 0) {
+    sub->countdown--;
+    if (sub->countdown == 0) {
         s32 c1e = 0x1E;
-        sub->s7A4 = 1;
-        sub->s7A0 = c1e;
-        v60[0] = (g->vC60[0] - sub->v760[0]) / 29.0f;
-        v60[1] = (g->vC60[1] - 20.0f - sub->v760[1]) / 29.0f;
-        v60[2] = (g->vC60[2] - sub->v760[2]) / 29.0f;
-        sub->v6C0[0] = v60[0] + v60[0];
-        sub->v6C0[1] = v60[1] + v60[1];
+        sub->phase = 1;
+        sub->countdown = c1e;
+        v60[0] = (g->origin[0] - sub->position[0]) / 29.0f;
+        v60[1] = (g->origin[1] - 20.0f - sub->position[1]) / 29.0f;
+        v60[2] = (g->origin[2] - sub->position[2]) / 29.0f;
+        sub->velocity[0] = v60[0] + v60[0];
+        sub->velocity[1] = v60[1] + v60[1];
         {
             float vz = v60[2];
-            sub->v6C0[2] = vz + vz;
+            sub->velocity[2] = vz + vz;
         }
-        sub->v6C0[3] = 0.0f;
+        sub->velocity[3] = 0.0f;
         {
             float vx = v60[0];
-            sub->v6D0[0] = (vx * -2.0f) / 29.0f;
+            sub->acceleration[0] = (vx * -2.0f) / 29.0f;
         }
         {
             float vy = v60[1];
-            sub->v6D0[1] = (vy * -2.0f) / 29.0f;
+            sub->acceleration[1] = (vy * -2.0f) / 29.0f;
         }
         {
             /* DEBT(REG): Keep vz2 in $f0 to preserve the EE register allocation. */
             register float vz2 __asm__("$f0") = v60[2];
-            sub->v6D0[2] = (vz2 * -2.0f) / 29.0f;
+            sub->acceleration[2] = (vz2 * -2.0f) / 29.0f;
         }
-        sub->v6D0[3] = 0.0f;
-        sub->v6C0[1] += -5.5172415f;
-        sub->v6D0[1] += 0.39408869f;
+        sub->acceleration[3] = 0.0f;
+        sub->velocity[1] += -5.5172415f;
+        sub->acceleration[1] += 0.39408869f;
     }
 }

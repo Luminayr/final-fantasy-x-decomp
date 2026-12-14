@@ -1,3 +1,4 @@
+#include "model_particle_scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
@@ -14,39 +15,7 @@ static inline void wrap_angle(float *dst, float delta)
     *dst = a;
 }
 
-typedef struct S4738Node {
-    float v00[4];
-    u8 pad10[0x50];
-} S4738Node; /* size 0x60 */
-
-typedef struct S4738Sub1730 {
-    S4738Node arr[18];   /* 0x000..0x6C0 */
-    float v6C0[4];       /* 0x6C0 (0x1DF0) */
-    float v6D0[4];       /* 0x6D0 (0x1E00) */
-    float m6E0[4][4];    /* 0x6E0 (0x1E10) */
-    u8 pad720[0x40];
-    float v760[4];       /* 0x760 (0x1E90) */
-    float v770[4];       /* 0x770 (0x1EA0) */
-    float f780;          /* 0x780 (0x1EB0) */
-    u8 pad784[0x1C];
-    s32 s7A0;            /* 0x7A0 (0x1ED0) */
-    s32 s7A4;            /* 0x7A4 (0x1ED4) */
-} S4738Sub1730;
-
-typedef struct S4738Task {
-    u8 pad00[0x14];
-    u16 h14;
-    s16 h16;
-} S4738Task;
-
-typedef struct S4738Global {
-    u8 pad00[0xC60];
-    float vC60[4];       /* 0x0C60 */
-    u8 padC70[0xAC0];
-    S4738Sub1730 sub;    /* 0x1730 */
-} S4738Global;
-
-extern S4738Global *D_01B0E828;
+extern ParticleScene9351 *D_01B0E828;
 extern u8 D_01B0D6B8[];
 
 extern ShapeAnimation **func_01B090A8(void *a0, s32 a1);
@@ -58,7 +27,7 @@ extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);
 extern void func_002DCE08(float *dst, float (*m)[4], float *src);
 extern float func_002B3DB0(float a0);
 extern float func_002B3DF8(float a0);
-extern void func_01B08838(void *a0);
+extern void func_01B08838(P8Task *a0);
 extern void func_01B06698(s32 a0, s32 a1, s32 a2, float *a3);
 extern void func_002DD128(float (*m)[4]);
 extern void func_01B09A70(float (*m)[4], float *v);
@@ -66,22 +35,22 @@ extern void func_002DD270(float (*dst)[4], float (*src)[4], float a0);
 extern void func_002DD318(float (*dst)[4], float (*src)[4], float a0);
 extern void func_002DCE38(float (*dst)[4], float (*a1)[4], float (*a2)[4]);
 
-void func_01B04738(S4738Task *a0)
+void func_01B04738(P8Task *a0)
 {
     float m00[4][4];
-    s32 mask = a0->h16 <= 0x59 ? 0xF : 1;
-    s32 c = a0->h14 + 1;
+    s32 mask = a0->arg.half[1] <= 0x59 ? 0xF : 1;
+    s32 c = (u16)a0->arg.half[0] + 1;
 
-    a0->h14 = c;
+    a0->arg.half[0] = c;
     if ((mask & c) == 0) {
-        S4738Global *g = D_01B0E828;
+        ParticleScene9351 *g = D_01B0E828;
         void *tex = *func_01B090A8(D_01B0D6B8, 2);
-        S4738Node *node = g->sub.arr;
+        Particle *node = g->emitter.particles;
         float floor_y = func_01B06648(-1) - 1.0f;
         s32 i;
 
-        func_002DD0C0(m00, g->sub.m6E0);
-        COPY_VEC(m00[3], g->sub.v760);
+        func_002DD0C0(m00, g->emitter.matrix);
+        COPY_VEC(m00[3], g->emitter.position);
         func_01B09AC8(m00, 0.045f);
 
         for (i = 0; i < 18; node++, i++) {
@@ -92,7 +61,7 @@ void func_01B04738(S4738Task *a0)
                     break;
                 }
                 func_01B09EE0(&p->animation, tex);
-                func_002DCE08(p->pos, m00, node->v00);
+                func_002DCE08(p->pos, m00, node->offset);
                 p->pos[0] += func_002B3DB0(10.0f);
                 p->pos[1] += func_002B3DB0(4.0f) - 5.0f;
                 p->pos[2] += func_002B3DB0(10.0f);
@@ -118,7 +87,7 @@ void func_01B04738(S4738Task *a0)
         }
     }
 
-    if (++a0->h16 >= 0x60) {
+    if (++a0->arg.half[1] >= 0x60) {
         func_01B08838(a0);
     }
 }
@@ -131,8 +100,8 @@ void func_01B049F8(void)
     float v60[4];
     float v70[4];
     float pts[2][4];
-    S4738Global *g = D_01B0E828;
-    S4738Sub1730 *sub = &g->sub;
+    ParticleScene9351 *g = D_01B0E828;
+    Emitter *sub = &g->emitter;
     ShapeAnimation *tex;
     float floor_y;
     float (*pt)[4];
@@ -147,32 +116,32 @@ void func_01B049F8(void)
     VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
     VU0_SQC2(1, 0, v60);
 
-    VU0_LQC2_INPUTS(1, v50, v60, sub->v760);
+    VU0_LQC2_INPUTS(1, v50, v60, sub->position);
     VU0_LQC2(2, 0, v60);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, sub->v760);
+    VU0_SQC2(1, 0, sub->position);
 
-    sub->v760[1] -= 3.0f;
-    func_002DD128(sub->m6E0);
-    func_01B09A70(sub->m6E0, sub->v770);
-    sub->m6E0[3][2] = -100.0f;
-    wrap_angle(&sub->f780, 0.0017453293f);
+    sub->position[1] -= 3.0f;
+    func_002DD128(sub->matrix);
+    func_01B09A70(sub->matrix, sub->rotation);
+    sub->matrix[3][2] = -100.0f;
+    wrap_angle(&sub->orbitAngle, 0.0017453293f);
 
     func_002DD128(m00);
-    func_002DD270(m00, m00, sub->f780);
-    func_002DCE38(sub->m6E0, sub->m6E0, m00);
-    sub->m6E0[3][2] = 0.0f;
+    func_002DD270(m00, m00, sub->orbitAngle);
+    func_002DCE38(sub->matrix, sub->matrix, m00);
+    sub->matrix[3][2] = 0.0f;
 
     v70[0] = 0.0f;
     v70[1] = 0.0f;
     v70[2] = -40.0f;
     v70[3] = 1.0f;
-    func_002DCE08(v70, sub->m6E0, v70);
+    func_002DCE08(v70, sub->matrix, v70);
 
-    VU0_LQC2(1, 0, sub->v760);
+    VU0_LQC2(1, 0, sub->position);
     VU0_LQC2(2, 0, v70);
     VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, sub->v760);
+    VU0_SQC2(1, 0, sub->position);
 
     tex = *func_01B090A8(D_01B0D6B8, 2);
     floor_y = func_01B06648(-1) - 1.0f;
@@ -217,21 +186,21 @@ void func_01B049F8(void)
         }
     }
 
-    sub->s7A0--;
-    if (sub->s7A0 == 0) {
+    sub->countdown--;
+    if (sub->countdown == 0) {
         s32 c1e = 0x1E;
-        sub->s7A4 = 1;
-        sub->s7A0 = c1e;
-        v60[0] = (g->vC60[0] - sub->v760[0]) / 29.0f;
-        v60[1] = (g->vC60[1] - sub->v760[1]) / 29.0f;
-        v60[2] = (g->vC60[2] - sub->v760[2]) / 29.0f;
-        sub->v6C0[0] = v60[0] + v60[0];
-        sub->v6C0[1] = v60[1] + v60[1];
-        sub->v6C0[2] = v60[2] + v60[2];
-        sub->v6C0[3] = 0.0f;
-        sub->v6D0[0] = (v60[0] * -2.0f) / 29.0f;
-        sub->v6D0[1] = (v60[1] * -2.0f) / 29.0f;
-        sub->v6D0[2] = (v60[2] * -2.0f) / 29.0f;
-        sub->v6D0[3] = 0.0f;
+        sub->phase = 1;
+        sub->countdown = c1e;
+        v60[0] = (g->origin[0] - sub->position[0]) / 29.0f;
+        v60[1] = (g->origin[1] - sub->position[1]) / 29.0f;
+        v60[2] = (g->origin[2] - sub->position[2]) / 29.0f;
+        sub->velocity[0] = v60[0] + v60[0];
+        sub->velocity[1] = v60[1] + v60[1];
+        sub->velocity[2] = v60[2] + v60[2];
+        sub->velocity[3] = 0.0f;
+        sub->acceleration[0] = (v60[0] * -2.0f) / 29.0f;
+        sub->acceleration[1] = (v60[1] * -2.0f) / 29.0f;
+        sub->acceleration[2] = (v60[2] * -2.0f) / 29.0f;
+        sub->acceleration[3] = 0.0f;
     }
 }
