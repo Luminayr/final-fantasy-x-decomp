@@ -1,6 +1,5 @@
 #include "scene.h"
 
-extern void func_01B045A8(void *, void *, void *, void *, s32);
 extern void func_01B0CBD8(void *);
 extern void func_01B0CB30(void *);
 extern void func_01B0B408(void *);

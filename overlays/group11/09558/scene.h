@@ -38,9 +38,24 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x18];
-    s32 state;
-    u8 pad1C[0x2C4];
+    u32 state;
+    s32 timer;
+    P6Obj150 transform;
+    P6Obj150 *target;
+    u8 pad174[12];
+    P6Node30 origin, scale;
+    u8 effect[0xE8];
+    u32 flags;
+    u8 pad2CC[0x14];
 } SecondaryEffect;
+
+typedef struct {
+    void *task;
+    SecondaryEffect *work;
+} SecondaryTask;
+
+void func_01B04488(SecondaryTask *);
+void func_01B045A8(SecondaryEffect *, P6Obj150 *, void *, P6Node30 *, s32);
 
 typedef struct EffectBatch {
     u8 pad00[0x18];

@@ -1,19 +1,4 @@
-#include "common.h"
-
-typedef struct OvlTask {
-    void *p0;
-    void *work;
-} OvlTask;
-
-typedef struct Ovl9558Sub3 {
-    u8 pad00[0x18];
-    u32 state;          /* 0x18 */
-    int timer;          /* 0x1C */
-    u8 sub20[0x160];    /* 0x20 */
-    u8 sub180[0x30];    /* 0x180 */
-    u8 sub1B0[0x118];   /* 0x1B0 */
-    int w2C8;           /* 0x2C8 */
-} Ovl9558Sub3;
+#include "scene.h"
 
 void func_01B0B310(void *a0);
 void func_01B0B408(void *a0);
@@ -21,10 +6,11 @@ void func_01B0CB30(void *a0);
 void func_01B0CBD8(void *a0);
 void func_01B0FC98(void *a0);
 
-void func_01B04488(OvlTask *task)
+void func_01B04488(SecondaryTask *task)
 {
+    /* DEBT(PADDING): Reserve the stack quadword before the teardown arguments. */
     volatile u32 pad[4];
-    Ovl9558Sub3 *s = task->work;
+    SecondaryEffect *s = task->work;
 
 top:
     switch (s->state) {
@@ -38,10 +24,10 @@ top:
         s->state = 0x2710;
         goto top;
     case 0x2710:
-        if ((s->w2C8 & 4) != 0) {
-            void *p20 = s->sub20;
-            void *p180 = s->sub180;
-            void *p1B0 = s->sub1B0;
+        if ((s->flags & 4) != 0) {
+            void *p20 = &s->transform;
+            void *p180 = &s->origin;
+            void *p1B0 = &s->scale;
             void *a0 = p20;
             void *a1;
             void *a2;
@@ -60,7 +46,7 @@ top:
             func_01B0B408(&a4);
             a5 = p1B0;
             func_01B0B310(&a5);
-            a6 = task->p0;
+            a6 = task->task;
             func_01B0FC98(&a6);
             s->state = 0x4E20;
         }
