@@ -80,8 +80,6 @@ extern int func_001A3080(int a, int b);
 extern void func_001A2F00(int a, int b, float *c);
 extern void func_001A2FD8(int a, int b, float *c);
 
-typedef struct S2CamEnt { u8 pad0[0xC5]; u8 fC5; u8 padC6; u8 fC7; u8 padC8[0x130 - 0xC8]; } S2CamEnt;
-
 extern float func_001AC348(float *a, float *b);
 extern void MsAtelRegistInit(void);extern char D_0056CDC8[], D_0056D820[];
 extern int func_001808E8(int h);

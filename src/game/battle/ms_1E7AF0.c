@@ -877,7 +877,7 @@ int func_001E9BA8(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
         if (chr != 0) {
             Ch_OptposGet(chr, opt, pos);
         }
-        MsTransSpPos(0, (s32)pos);
+        MsTransSpPos(0, pos);
         MsSetChrPosReset(user, pos);
     }
     return 0;

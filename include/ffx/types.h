@@ -2639,19 +2639,22 @@ typedef struct R2Limit {
     float z;    /* also upper bound for types 1 and 3 */
 } R2Limit;
 
+typedef union V2Vec4 { u_long128 q; float f[4]; Vec4 vec; } V2Vec4;
+
 /* 0x130-byte area block, four of them in each Unk317120Rec at 0xC0 */
 typedef struct R2Area {
     s8 b00;
-    u8 b01;
+    s8 b01;
     u8 b02;
     u8 b03;
     u8 nlim;
     u8 b05;
-    u8 b06;
+    s8 b06;
     s8 b07;     /* bit flags */
     ScriptSpline *obj;
     u16 actorIds[2]; /* 0xFFFF means no actor */
-    u8 pad_10[0xC];
+    s16 targetIds[2];
+    s32 targetBits[2];
     u8 b1C;
     u8 b1D;
     u8 b1E;
@@ -2662,10 +2665,10 @@ typedef struct R2Area {
     float v30[4];
     float v40[4];
     float v50[4];
-    u8 pad_60[8];
+    float f60, f64;
     float f68, f6C;
-    float v70[4];
-    u8 pad_80[0x10];
+    V2Vec4 v70;
+    float v80[4];
     R2Limit lim[5];
 } R2Area;
 
@@ -2680,21 +2683,22 @@ typedef struct R2Fade {
 } R2Fade;
 
 typedef struct Unk317120Rec { /* 0x620 bytes; DEBT(NAME): guessed from func_001A9918/MsCameraGetPosNow */
-    u8 b0;
+    s8 b0;
     s8 b1;
-    u8 pad2[1];
-    u8 b3;
-    u8 pad4[4];
+    s8 b2;
+    s8 b3;
+    s8 b4, b5;
+    u8 pad6[2];
     float f8;
     float fC;
-    float v10[3];
-    u8 pad1C[4];
-    float v20[3];
-    u8 pad2C[0x40 - 0x2C];
+    float v10[4];
+    float v20[4];
+    float v30[3];
+    u8 pad3C[4];
     float v40[4];
     float v50[4];
     float v60[3];
-    u8 pad6C[4];
+    float f6C;
     float v70[4];
     float v80[3];
     float *origin;
@@ -2750,25 +2754,27 @@ typedef struct MsAtelRegistry {
 typedef struct Unk1BFED8 { u16 h0; u8 b2; u8 b3; u8 b4; u8 b5; u8 b6; u8 pad7[5]; u16 fC; u16 fE[4]; } Unk1BFED8;
 
 typedef struct Unk314840 {
-    u8 pad0[0x10];
-    float f10, f14, f18;
-    u8 pad1C[4];
-    float f20, f24, f28;
-    u8 pad2C[4];
+    V2Vec4 up;
+    float v10[4];
+    float v20[4];
     Unk317120Rec rec[2]; /* 0x30; area[j].b07 of rec[1] was e650[j].fC7 */
     struct { int id; s8 flag; s8 b5; s8 b6; u8 pad7[1]; } slot[4];
-    u8 padC90[2];
-    u8 fC92;
-    u8 padC93[0xC9C - 0xC93];
+    u8 padC90;
+    s8 bC91;
+    s8 fC92;
+    s8 bC93;
+    s8 bC94;
+    u8 padC95[3];
+    float fC98;
     float fC9C;
     float fCA0;
-    u8 padCA4[4];
+    float fCA4;
     float fCA8;
     float fCAC;
     int wCB0;
     int wCB4;
     int wCB8[2];
-    struct Unk314840Ent { float f0, f4, f8; u8 padC[4]; int w10; int w14[2]; u8 pad1C[0x14]; } eCC0[4];
+    struct Unk314840Ent { float f0, f4, f8; u8 padC[4]; int w10; int w14[2]; float f1C, f20; u8 pad24[0xC]; } eCC0[4];
     R2Fade fadeD80[2];
 } Unk314840;
 
