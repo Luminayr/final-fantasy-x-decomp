@@ -681,7 +681,7 @@ do_chara:
         }
         goto do_chara;
     case 0x6000: {
-        void *m100 = th->pad100;
+        void *m100 = th->scratch.matrix;
         opus_rt_m_chara(m100, sub->b18, sub->f3C, 0, 0, th->b21E);
         func_002B5348(th, m100, sub->v30, sub->pos);
         if (th->flags & 0x800) {
@@ -1042,7 +1042,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
     case 0x2000:
         slot = th->m80[0];
         mC0 = th->mC0[0];
-        m100 = (OpMdDrawReq *)th->pad100;
+        m100 = &th->scratch.draw;
         __asm__ volatile(""); /* DEBT(ORDER): compute request address before copying rotation */
         *(u_long128 *)th = *(u_long128 *)(sub->v30);
         *(u32 *)th = 0;
@@ -1063,7 +1063,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         loc = opus_local_get(th, sub);
         func_002B56D8(mC0, loc, slot);
         func_002B56D8(mC0, th->m2C0[0], mC0);
-        mdc = rcefChrDraw(m100, (u8 *)th, (u8 *)pool, (u8 *)sub, (s16)pc[1]);
+        mdc = rcefChrDraw(m100, th, pool, sub, (s16)pc[1]);
         m100->flags |= 0x40;
         func_002B0DC8(m100, th, pool, sub, pc + 1);
         pc += 6;
@@ -1091,7 +1091,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
 
             slot = th->m80[0];
             mC0 = th->mC0[0];
-            m100 = (OpMdDrawReq *)th->pad100;
+            m100 = &th->scratch.draw;
             __asm__ volatile(""); /* DEBT(ORDER): form request address before loading rotation */
             tmp = *(u_long128 *)(sub->v30);
             *(u_long128 *)th = tmp;
@@ -1106,9 +1106,9 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             func_002B56D8(mC0, loc, slot);
             func_002B56D8(mC0, th->m2C0[0], mC0);
             if ((th->flags & 0x200) == 0) {
-                mdc = rcefChrDraw(m100, (u8 *)th, (u8 *)pool, (u8 *)sub, (s16)pc[1]);
+                mdc = rcefChrDraw(m100, th, pool, sub, (s16)pc[1]);
             } else {
-                mdc = opps_mdc_init_notc(m100, (u8 *)th, (u8 *)pool, (u8 *)sub, (s16)pc[1]);
+                mdc = opps_mdc_init_notc(m100, th, pool, sub, (s16)pc[1]);
             }
             m100->flags |= 0x40;
             {

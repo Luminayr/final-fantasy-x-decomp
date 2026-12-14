@@ -790,7 +790,7 @@ void func_00295C50(ScriptSub *b) {
     MMI_SQ_ZERO(0xD0, b);
     MMI_SQ_ZERO(0xE0, b);
     MMI_SQ_ZERO(0xF0, b);
-    b->data.draw.wC8 = 0x80808080;
+    b->data.draw.color.word = 0x80808080;
 }
 
 /* DEBT(CAST): 0x100-byte script block copied field by field, raw byte offsets */

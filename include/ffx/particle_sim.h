@@ -1,7 +1,7 @@
 #ifndef FFX_PARTICLE_SIM_H
 #define FFX_PARTICLE_SIM_H
 
-#include "ffx/model_draw_types.h"
+#include "ffx/types.h"
 
 typedef struct R2ObjA8 {
     u32 id;

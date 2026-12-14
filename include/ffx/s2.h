@@ -2,7 +2,6 @@
 #define FFX_S2_H
 
 #include "common.h"
-#include "ffx/model_draw_types.h"
 #include "ffx/types.h"
 
 typedef struct S2Load {

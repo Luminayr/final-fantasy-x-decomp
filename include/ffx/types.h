@@ -5,6 +5,7 @@
  * prototype refers to stay in the w<N>.h of their area. Names are guesses unless a DEBT(NAME) says otherwise. */
 
 #include "common.h"
+#include "ffx/model_draw_types.h"
 
 typedef long s64; /* EE: long is 64 bit */
 typedef unsigned long u64;
@@ -1690,6 +1691,16 @@ enum {
     OMD_G3 = 0, OMD_G3L, OMD_GT3, OMD_GT3L,
     OMD_G4, OMD_G4L, OMD_GT4, OMD_GT4L
 };
+
+typedef struct OpD07A0Out {
+    u64 q0;
+    u32 w8;
+    u32 wC;
+    u32 w10;
+    u32 w14;
+    u8 b18;
+    u8 b19;
+} OpD07A0Out;
 
 typedef struct OmdPrimH {
     s8 flag;
@@ -3917,6 +3928,12 @@ typedef struct Pair {
     u8 flag;
 } Pair;
 
+typedef union OppAnimColor {
+    int word;
+    u16 half[2];
+    u8 channel[4];
+} OppAnimColor;
+
 /* Script thread (actor) record used by the 0x29xxxx/0x2Axxxx opcode handlers. */
 /* Each slot is allocated and cleared in 0x100-byte units. */
 typedef struct ScriptSub {
@@ -3977,7 +3994,7 @@ typedef struct ScriptSub {
                 s32 word;
                 s16 half[2];
             } params;
-            int wC8;                    /* copied into the draw request by func_002B0178 */
+            OppAnimColor color;
             u8 padCC[4];
             u32 wD0;                    /* copied into OpMdDrawReq.x0C */
             u8 padD4[0xC];
@@ -4072,7 +4089,13 @@ typedef struct ScriptThread {
     float m40[4][4];
     float m80[4][4];            /* matrices built by opu_mdmap */
     float mC0[4][4];
-    u8 pad100[0x110];
+    /* Character transforms and draw setup reuse this scratch area.
+       Keep the thread's four-byte alignment despite the packed UV pair. */
+    union {
+        float matrix[4][4];
+        OpMdDrawReq draw __attribute__((packed));
+        u8 bytes[0x110];
+    } scratch;
     u8 f210;
     u8 pad211[1];
     s16 h212;
@@ -4091,12 +4114,6 @@ typedef struct ScriptThread {
     u8 pad3B4[4];
     u16 h3B8;
 } ScriptThread;
-
-typedef union OppAnimColor {
-    int word;
-    u16 half[2];
-    u8 channel[4];
-} OppAnimColor;
 
 typedef struct AnimWork {
     u8 *pc;

@@ -1472,11 +1472,15 @@ void func_002AB3F8(u8 *a0, float *a1);
 void func_002AB678(ScriptThread *th, ScriptSub *sub, int addr, void *pos, int w328);
 
 typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-    int wC;
-    s16 *p10;
+    OpusPool *pool;
+    ScriptSub *sub;
+    ScriptSub *target;
+    int resource;
+    s16 *pc;
+    u8 pad14[0xC];
+    float scale[4][4];
+    float local[4][4];
+    float projection[4][4];
 } EncWork;
 
 typedef struct {
@@ -1521,25 +1525,25 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         pc += 2;
         break;
     case 2: {
-        EncWork *p = *(EncWork **)((u8 *)sub + 0xBC);
+        EncWork *p = sub->pBC;
         void *m;
         if (p == 0) {
-            EncWork *p0 = op_malloc(*(void **)((u8 *)th + 0x3A8), 0xE0);
-            *(void **)((u8 *)sub + 0xBC) = p0;
+            EncWork *p0 = op_malloc(th->pool.heap, sizeof(EncWork));
+            sub->pBC = p0;
             p = p0;
         }
-        p->p0 = *(void **)((u8 *)th + 0x324);
-        p->p4 = sub;
-        p->p8 = opus_no_get((u8 *)th + 0x300, sub, pc[2]);
-        p->wC = res;
-        p->p10 = pc;
+        p->pool = th->pool.slots.owner;
+        p->sub = sub;
+        p->target = opus_no_get(&th->pool, sub, pc[2]);
+        p->resource = res;
+        p->pc = pc;
         pc += 9;
-        op_unit_m_scale((u8 *)p + 0x20, 0.0625f);
+        op_unit_m_scale(p->scale, 0.0625f);
         m = opus_local_get(th, sub);
-        op_m_copy((u8 *)p + 0x60, m);
-        func_002DD610((u8 *)p + 0xA0, 512.0f, 0.8f, 0.87285f,
-                      *(float *)((u8 *)sub + 0x40) + 2048.0f,
-                      *(float *)((u8 *)sub + 0x44) + 2048.0f,
+        op_m_copy(p->local, m);
+        func_002DD610(p->projection, 512.0f, 0.8f, 0.87285f,
+                      sub->v40[0] + 2048.0f,
+                      sub->v40[1] + 2048.0f,
                       1.0f, 16777215.0f, 1.0f, 65536.0f);
         func_002B2E10(op_ota_encount1_draw, p, th->h214, 1);
         break;
@@ -1674,7 +1678,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
     OpusPool *pool = &th_arg->pool;
     u8 *mC0;
     u8 *m40;
-    OpMdDrawReq *ctx = (OpMdDrawReq *)th_arg->pad100;
+    OpMdDrawReq *ctx = &th_arg->scratch.draw;
     float *p = (float *)(w + 0x30);
     float dx = sub->value[1][0];
     float dy = sub->value[1][1];
@@ -1770,78 +1774,69 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
 
 void *func_002B3888(int);
 void func_002B39C0(int);
-void _enc_func_002D07A0(int, s16, void *) __asm__("func_002D07A0");
-void func_002A9F10(void *, void *, void *, void *, void *);
-void _enc_func_002B0400(void *, void *, void *, void *, void *) __asm__("func_002B0400");
-void _enc_op_m_copy(void *, void *) __asm__("op_m_copy");
-void _enc_func_002B56D8(void *, void *, void *) __asm__("func_002B56D8");
-void _enc_func_002B2730(int) __asm__("func_002B2730");
+void func_002D07A0(int, s16, OpD07A0Out *);
+void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncWork *th);
+void func_002B2730(s32);
 
 void op_ota_encount1_draw(void *arg0)
 {
     EncWork *w = (EncWork *)arg0;
-    u8 buf[0x20];
+    OpD07A0Out buf;
     void *mdl;
-    register u8 *mem __asm__("$19") = (u8 *)func_002B3888(0x400);
-    register s16 *p10 __asm__("$22") = w->p10;
-    u8 *p100 = mem + 0x100;
-    u8 *p4 = (u8 *)w->p4;
-    register u8 *p80 __asm__("$23") = mem + 0x80;
-    u8 *p0 = (u8 *)w->p0;
-    u8 *pC0 = mem + 0xC0;
-    register void *p8 __asm__("$16") = w->p8;
+    register ScriptThread *mem __asm__("$19") = func_002B3888(0x400); /* DEBT(REG): retain the temporary thread in s3 across setup calls */
+    register s16 *p10 __asm__("$22") = w->pc; /* DEBT(REG): keep the command stream in s6 across resource lookup */
+    OpMdDrawReq *p100 = &mem->scratch.draw;
+    ScriptSub *p4 = w->sub;
+    register void *p80 __asm__("$23") = mem->m80; /* DEBT(REG): reserve s7 for the scale matrix */
+    OpusPool *p0 = w->pool;
+    void *pC0 = mem->mC0;
+    register void *p8 __asm__("$16") = w->target; /* DEBT(REG): preserve the target script in s0 across resource lookup */
 
-    _enc_func_002D07A0(w->wC, p10[3], buf);
-    mdl = *(void **)(p0 + 0x28);
+    func_002D07A0(w->resource, p10[3], &buf);
+    mdl = (void *)p0->slots.w28;
     {
         void *_a1 = p8;
         void *_a0 = p4;
         void *_t0 = w;
-        void *_a2 = buf;
+        void *_a2 = &buf;
         void *m = mdl;
-        __asm__("" : "+r"(_a1) : "r"(mdl), "r"(p8));
-        __asm__("" : "+r"(_a0) : "r"(_a1));
-        __asm__("" : "+r"(_t0) : "r"(_a0));
-        __asm__("" : "+r"(_a2) : "r"(_t0));
-        __asm__("" : "+r"(m) : "r"(_a2));
+        __asm__("" : "+r"(_a1) : "r"(mdl), "r"(p8)); /* DEBT(ORDER): prepare the target after loading the model */
+        __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
+        __asm__("" : "+r"(_t0) : "r"(_a0)); /* DEBT(ORDER): pass the work record after the source */
+        __asm__("" : "+r"(_a2) : "r"(_t0)); /* DEBT(ORDER): set the texture descriptor after the work record */
+        __asm__("" : "+r"(m) : "r"(_a2)); /* DEBT(ORDER): pass the output model last */
         func_002A9F10(_a0, _a1, _a2, m, _t0);
     }
-    {
-        void *_a0 = p100;
-        void *_a1 = mem;
-        void *_a2 = p0;
-        void *_a3 = p4;
-        func_002B0178(_a0, _a1, _a2, _a3, -1);
-    }
+    func_002B0178(p100, mem, p0, p4, -1);
     {
         u32 c44c = 0x44C;
         u32 c1f8 = 0x01F80000;
-        __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0));
-        *(volatile u32 *)(mem + 0x100) = c44c;
-        *(volatile u32 *)(p100 + 0x1C) = 0;
-        *(volatile u32 *)(p100 + 0x4) = c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(*(u32 *)(p100 + 4)));
-        __asm__("" : "+r"(p4) : "r"(mem));
-        _enc_func_002B0400(p100, mem, p0, p4, p10 + 4);
+        __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
+        *(volatile u32 *)&mem->scratch.draw.flags = c44c;
+        *(volatile u32 *)&p100->x1C = 0;
+        *(volatile u32 *)&p100->x04 = c1f8;
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->x04)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        __asm__("" : "+r"(p4) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
+        func_002B0400(p100, mem, p0, p4, p10 + 4);
     }
     {
         s16 c511 = 0x1FF;
-        register s16 c1 __asm__("$6") = 1;
+        register s16 c1 __asm__("$6") = 1; /* DEBT(REG): reuse a2 for the minimum X and Y coordinates */
         float f4C;
-        *(volatile u8 *)(p100 + 0x4C) = (s32)(*(float *)(p4 + 0x3C) * 0.5f);
-        f4C = *(volatile float *)(p4 + 0x4C);
-        *(volatile s16 *)(p100 + 0x52) = c511;
+        *(volatile u8 *)&p100->baseLevel = (s32)(p4->f3C * 0.5f);
+        f4C = *(volatile float *)&p4->f4C;
+        *(volatile s16 *)&p100->right = c511;
         f4C *= 0.5f;
-        *(volatile s16 *)(p100 + 0x54) = c1;
-        *(volatile s16 *)(p100 + 0x56) = 0x19F;
-        *(volatile s16 *)(p100 + 0x50) = c1;
-        p100[0x4D] = (s32)f4C;
+        *(volatile s16 *)&p100->top = c1;
+        *(volatile s16 *)&p100->bottom = 0x19F;
+        *(volatile s16 *)&p100->left = c1;
+        p100->lightLevel = (s32)f4C;
     }
-    _enc_op_m_copy(p80, (u8 *)w + 0x20);
-    _enc_func_002B56D8(pC0, (u8 *)w + 0x60, p80);
-    _enc_func_002B56D8(pC0, (u8 *)w + 0xA0, pC0);
-    _enc_func_002B2730(0);
-    op1_md_draw((int)mdl, (OpMdDrawReq *)p100);
+    op_m_copy(p80, w->scale);
+    func_002B56D8(pC0, w->local, p80);
+    func_002B56D8(pC0, w->projection, pC0);
+    func_002B2730(0);
+    op1_md_draw((int)mdl, p100);
     func_002B39C0(0x400);
 }
 
@@ -1849,20 +1844,7 @@ void op_ota_encount1_draw(void *arg0)
  * DEBT(REG): `register ... __asm__("$N")` variables pin temporaries to the registers of the original.
  * DEBT(ORDER): every empty `__asm__ volatile("" ...)` / `__asm__("" ...)` statement is a code-free scheduling
  * barrier or allocation hint; none of them emits an instruction. */
-float _a9f_op_deg_get(void *v, float x0, float z0, float x1, float z1) __asm__("op_deg_get");
-void _a9f_func_002B56D8(void *dst, void *a, void *b) __asm__("func_002B56D8");
-void _a9f_func_002B58B0(void *dst, void *mat, void *src) __asm__("func_002B58B0");
-extern float _a9f_sin[] __asm__("eff_sin_t");
-
-typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 offA;
-    s32 offB;
-    u16 h10;
-    u16 h12;
-    s16 h14;
-} A9fHdr;
+extern float eff_sin_t[];
 
 typedef struct {
     u64 c0 : 32;
@@ -1871,16 +1853,14 @@ typedef struct {
     u64 c3 : 32;
 } A9fCol;
 
-void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th) __asm__("func_002A9F10");
-
-void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
+void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncWork *th)
 {
     float mtx[16];
     s32 scr[4];
     float vec[4];
-    u8 *m20;
-    u8 *m60;
-    u8 *mA0;
+    void *m20;
+    void *m60;
+    void *mA0;
     u8 *pkt;
     u8 *sub;
     int i;
@@ -1902,27 +1882,27 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
 
     pkt = (u8 *)out + 0x30;
     sub = (u8 *)out + 0x20;
-    out->h10 = 0x180;
-    out->offA = 0x4840;
-    out->offB = 0x62D0;
-    out->h12 = k1A9;
-    out->w0 = 0x10;
-    out->h14 = k1A9;
-    out->w4 = k20;
-    m60 = th + 0x60;
-    m20 = th + 0x20;
-    mA0 = th + 0xA0;
+    out->pc = 0x180;
+    out->va = 0x4840;
+    out->na = 0x62D0;
+    out->vc = k1A9;
+    out->flag = 0x10;
+    out->nc = k1A9;
+    out->pa = k20;
+    m60 = th->local;
+    m20 = th->scale;
+    mA0 = th->projection;
     sub[1] = k7;
-    *(u16 *)(sub + 2) = out->h10;
+    *(u16 *)(sub + 2) = out->pc;
     /* DEBT(REG): q64 gets a second, code-free definition in the last loop (see there), which makes it a
      * function-wide pseudo: the header copy below is then allocated to $a1 instead of $a0. */
-    q64 = *src;
+    q64 = src->q0;
     *(u64 *)(sub + 8) = q64;
     {
     float *pa;
-    r = (float *)((u8 *)out + out->offB);
+    r = (float *)((u8 *)out + out->na);
     {
-        s32 tA = out->offA;
+        s32 tA = out->va;
         pa = (float *)((u8 *)out + tA);
         offA = tA;
     }
@@ -1941,11 +1921,11 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
         f9 = 0.0f;
         __asm__ volatile("" : "+f"(f9));
         a4 = t & 0xFFF;
-        f8 = *(float *)(A + 0x30);
+        f8 = A->v30[0];
         a4 <<= 2;
         __asm__ volatile("" : "+r"(a4));
-        ps = (float *)((u8 *)_a9f_sin + po);
-        pc = (float *)((u8 *)_a9f_sin + a4);
+        ps = (float *)((u8 *)eff_sin_t + po);
+        pc = (float *)((u8 *)eff_sin_t + a4);
         for (j = 0x18; j >= 0; j--) {
             r[0] = *pc;
             r[1] = *ps;
@@ -1959,7 +1939,7 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 pa[1] = c;
             }
             pa += 4;
-            f8 += *(float *)(A + 0x34);
+            f8 += A->v30[1];
             f9 += f8;
         }
     }
@@ -1974,14 +1954,14 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
         /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
         /* DEBT(ORDER): empty asm statements keep the statement order of the original */
         MIPS_LUI_HI(hi, eff_sin_t);
-        f9 = *(float *)(B + 0x40);
-        f8 = *(float *)(B + 0x44);
+        f9 = B->v40[0];
+        f8 = B->v40[1];
         __asm__ volatile("" : "+f"(f8));
         MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
         __asm__ volatile("" : "+r"(sinb));
-        g3 = *(float *)(B + 0x30);
+        g3 = B->v30[0];
         i = 0;
-        g4 = *(float *)(B + 0x34);
+        g4 = B->v30[1];
         __asm__("" : "+r"(offA)); /* DEBT(FAKE): keeps out + offA from being shared across the sections */
         base = (u8 *)out + offA;
         __asm__ volatile("" : "+r"(base));
@@ -2018,8 +1998,8 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 q[3] = one;
                 q += 100;
             }
-            f8 += *(float *)(B + 0x48);
-            g4 += *(float *)(B + 0x38);
+            f8 += B->v40[2];
+            g4 += B->v30[2];
             f9 += f8;
             g3 += g4;
         }
@@ -2043,7 +2023,7 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 float a12 = q[0];
                 float a13;
                 a13 = q[2];
-                deg = _a9f_op_deg_get(z, a12, a13, q[4], a15);
+                deg = op_deg_get(z, a12, a13, q[4], a15);
             }
         }
         prev = (s32)deg;
@@ -2060,11 +2040,11 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 if (i == 0x18) {
                     off = 0x180;
                 } else {
-                    register u8 *bq __asm__("$2") = (u8 *)out + out->offA; /* DEBT(REG) */
+                    register u8 *bq __asm__("$2") = (u8 *)out + out->va; /* DEBT(REG): form the vertex base in v0 before indexing */
                     off = i << 4;
                     q = (float *)(bq + off);
                     __asm__("" : "+r"(q)); /* DEBT(REG) */
-                    deg = _a9f_op_deg_get(0, q[0], q[2], q[4], q[6]);
+                    deg = op_deg_get(0, q[0], q[2], q[4], q[6]);
                 }
                 cur = (s32)deg;
                 cur = (cur - 0x400) & 0xFFF;
@@ -2076,10 +2056,10 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 prev -= 0x1000;
             }
             sum = cur + prev;
-            r = (float *)((u8 *)out + out->offB + off);
+            r = (float *)((u8 *)out + out->na + off);
             prev = (sum / 2) & 0xFFF;
-            x1 = _a9f_sin[prev];
-            c = _a9f_sin[(prev + 0x400) & 0xFFF];
+            x1 = eff_sin_t[prev];
+            c = eff_sin_t[(prev + 0x400) & 0xFFF];
             for (j = 0x10; j >= 0; j--) {
                 r[0] *= x1;
                 r[1] *= x1;
@@ -2090,14 +2070,14 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
     }
     acc = 0.0f;
     {
-        f8 = *(float *)(A + 0x30);
+        f8 = A->v30[0];
         for (i = 0x18; i >= 0; i--) {
-            f8 += *(float *)(A + 0x34);
+            f8 += A->v30[1];
             acc += f8;
         }
     }
-    _a9f_func_002B56D8(mtx, m60, m20);
-    _a9f_func_002B56D8(mtx, mA0, mtx);
+    func_002B56D8(mtx, m60, m20);
+    func_002B56D8(mtx, mA0, mtx);
     {
         float k;
         float nacc;
@@ -2105,23 +2085,23 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
         float sy, sx;
         MMI_SQ_ZERO(0, vec);
         k = 0.0001220703125f;
-        _a9f_func_002B58B0(scr, mtx, vec);
+        func_002B58B0(scr, mtx, vec);
         nacc = -acc;
         vec[0] = acc;
         cx = (float)(scr[0] - 0x7000) * k;
         cy = (float)(scr[1] - 0x7300) * k;
-        _a9f_func_002B58B0(scr, mtx, vec);
+        func_002B58B0(scr, mtx, vec);
         vec[0] = nacc;
         x2 = (float)(scr[0] - 0x7000) * k;
-        _a9f_func_002B58B0(scr, mtx, vec);
+        func_002B58B0(scr, mtx, vec);
         x1 = (float)(scr[0] - 0x7000) * k;
         MMI_SQ_ZERO(0, vec);
         vec[1] = acc;
-        _a9f_func_002B58B0(scr, mtx, vec);
+        func_002B58B0(scr, mtx, vec);
         x2 = x2 - cx;
         vec[1] = nacc;
         y1 = (float)(scr[1] - 0x7300) * k;
-        _a9f_func_002B58B0(scr, mtx, vec);
+        func_002B58B0(scr, mtx, vec);
         y2 = (float)(scr[1] - 0x7300) * k;
         if (x2 < 0.0f) {
             x2 = 0.0f - x2;
@@ -2151,8 +2131,8 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
         sy = y1;
         sx = x2;
         {
-            float s = *(float *)(A + 0x30);
-            float d = *(float *)(A + 0x34);
+            float s = A->v30[0];
+            float d = A->v30[1];
             u8 *p = pkt;
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
             for (i = 0; i < 0x10; i = inext) {
@@ -2187,11 +2167,11 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
                 __asm__ volatile("" : "+r"(ib));
                 ia <<= 2;
                 ic <<= 2;
-                pc0 = (float *)((u8 *)_a9f_sin + ia);
-                ps0 = (float *)((u8 *)_a9f_sin + po);
-                pc1 = (float *)((u8 *)_a9f_sin + ic);
+                pc0 = (float *)((u8 *)eff_sin_t + ia);
+                ps0 = (float *)((u8 *)eff_sin_t + po);
+                pc1 = (float *)((u8 *)eff_sin_t + ic);
                 __asm__ volatile("" : "+r"(pc1));
-                ps1 = (float *)((u8 *)_a9f_sin + ib);
+                ps1 = (float *)((u8 *)eff_sin_t + ib);
                 c0 = *pc0;
                 inext = i + 1;
                 __asm__ volatile("" : "+r"(inext));
@@ -2280,7 +2260,7 @@ void *_def_func_002A9F10(u8 *A, u8 *B, u64 *src, A9fHdr *out, u8 *th)
             *(s8 *)(p + 1) = -1;
         }
     }
-    return (u8 *)out + out->offB + (out->h14 << 4);
+    return (u8 *)out + out->na + (out->nc << 4);
 }
 
 int func_002AA6C8(int res, int start, int n)
@@ -2701,7 +2681,7 @@ void func_002AAF30(void *p_arg, s16 *pc)
     ctx->localMatrix = m_d0;
     ctx->x44 = 0;
     pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
-    _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
+    func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
     {
         u32 n = *(u16 *)(a0 + 6);
@@ -2718,8 +2698,8 @@ void func_002AAF30(void *p_arg, s16 *pc)
                     scale[2] = sc;
                     op_unit_m_scale2(m_d0, scale);
                     func_002B5348(m_d0, m_d0, vec_rot, vec_pos);
-                    _enc_func_002B56D8(m_110, mat_cam, a0 + 0x60);
-                    _enc_func_002B56D8(m_110, m_110, m_d0);
+                    func_002B56D8(m_110, mat_cam, a0 + 0x60);
+                    func_002B56D8(m_110, m_110, m_d0);
                     w8 = *(u32 *)(p + 0x8);
                     wC = *(u32 *)(p + 0xC);
                     ctx->points = (T6_LtPt *)w8;
@@ -2782,7 +2762,7 @@ void func_002AB178(void *p_arg, s16 *pc)
         ctx->x44 = 0;
     }
     pc_arg4 = (s16 *)((u8 *)pc + pc[3]) - 1;
-    _enc_func_002B0400(ctx, 0, s1, s2, pc_arg4);
+    func_002B0400(ctx, 0, s1, s2, pc_arg4);
 
     {
         register u32 idx __asm__("$3") = *(u8 *)(s2 + 0x1E); /* DEBT(REG): load the resource index in v1 */
@@ -2805,8 +2785,8 @@ void func_002AB178(void *p_arg, s16 *pc)
                     scale[2] = sc;
                     op_unit_m_scale2(m_d0, scale);
                     func_002B5348(m_d0, m_d0, vec_rot, vec_pos);
-                    _enc_func_002B56D8(m_110, mat_cam, a0 + 0x60);
-                    _enc_func_002B56D8(m_110, m_110, m_d0);
+                    func_002B56D8(m_110, mat_cam, a0 + 0x60);
+                    func_002B56D8(m_110, m_110, m_d0);
                     {
                         float f = *(float *)(no + 0x4C) * 16.0f;
                         ctx->points = (T6_LtPt *)*(u32 *)(p + 0x8);
@@ -3264,7 +3244,7 @@ void opp_mimic(u8 *th_)
         a = th + 0x300;
         b = th + 0x80;
         mC0 = th + 0xC0;
-        req = (OpMdDrawReq *)(th + 0x100);
+        req = &thread->scratch.draw;
         s0 = *(u8 **)(th + 0x220);
         OPP_MIMIC_NV(m80) = b; /* DEBT(ORDER): plain store, lets the scheduler emit th + 0x300 first */
         sub = s0;
@@ -3420,7 +3400,7 @@ void opp_mimic(u8 *th_)
         t2C0 = (u8 *)thread->m2C0;
         do {
             e = (u8 *)p->sub;
-            opps_mdc_init_notc(req, th, o300, e, -1);
+            opps_mdc_init_notc(req, thread, (OpusPool *)o300, (ScriptSub *)e, -1);
             i++;
             func_002B0DC8(req, th, o300, e, buf);
             {

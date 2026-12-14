@@ -1,7 +1,7 @@
 #ifndef FFX_MODEL_DRAW_TYPES_H
 #define FFX_MODEL_DRAW_TYPES_H
 
-#include "ffx/types.h"
+#include "common.h"
 
 /* Model draw parameters shared by particle callbacks and the OP renderer. */
 typedef struct OpMdDrawReq {
@@ -15,7 +15,7 @@ typedef struct OpMdDrawReq {
         struct { u16 lo, hi; } half;
     } x0C;
     union {
-        u64 packed;
+        unsigned long packed;
         struct { s32 u, v; } offset; /* 16.16 texture coordinates */
     } uv;
     union {
@@ -24,19 +24,21 @@ typedef struct OpMdDrawReq {
     } color;
     u32 x1C;
     void *matrix;
-    Vec4 *lightColors;
-    Vec4 *lightPositions;
+    struct Vec4 *lightColors;
+    struct Vec4 *lightPositions;
     void *localMatrix;
     void *x30;
     u8 *packet;
-    T6_LtPt *points;
+    struct T6_LtPt *points;
     u32 x3C;
     u32 x40;
     void *x44;
     u32 x48;
     u8 baseLevel;
     u8 lightLevel;
-    u8 pad4E[0x1A];
+    u8 pad4E[2];
+    s16 left, right, top, bottom;
+    u8 pad58[0x10];
 } OpMdDrawReq;
 
 /* The script and character renderers reserve a whole number of quadwords. */

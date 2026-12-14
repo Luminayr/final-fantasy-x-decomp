@@ -1018,16 +1018,6 @@ void op_oef2_tex_clut_ovl_clear(u32 mask)
     d->h00 = last + 1;
 }
 
-typedef struct OpD07A0Out {
-    u64 q0;
-    u32 w8;
-    u32 wC;
-    u32 w10;
-    u32 w14;
-    u8 b18;
-    u8 b19;
-} OpD07A0Out;
-
 extern u8 D_00703FF4;
 
 
