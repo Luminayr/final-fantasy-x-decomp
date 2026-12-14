@@ -5,9 +5,7 @@
 
 #define copy_vec(dst, src) { \
     /* DEBT(REG): Keep _d in $3 to avoid an extra move. */ \
-    register void *_d __asm__("$3") = (dst); \
-    /* DEBT(ORDER): Keep _d live at this point to preserve instruction scheduling. */ \
-    __asm__("" : "+r"(_d)); \
+    register P8Vec *_d __asm__("$3") = (dst); \
     MMI_COPY_LQ_A3(_d, (src)); \
     MMI_COPY_SQ_A3(_d); \
 }
@@ -31,7 +29,7 @@ extern void fn_ovl_40e8(P8PObj *);
 
 extern void fn_ovl_3a70(P8PppMgr *, void *, void *, int);
 extern float fn_ovl_1100(int);
-extern void fn_ovl_1228(int, void *, int);
+extern void fn_ovl_1228(int, P8Vec *, int);
 extern int fn_ovl_1b68(int);
 extern void fn_ovl_3b48(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_32d0(void *, void *, void *);
@@ -44,7 +42,7 @@ extern void fn_ovl_39b0(P8Task *);
 
 int ovl_09136_0a10(void)
 {
-    u_long128 pos;
+    P8Vec pos;
     u8 *s3 = g_heap_base;
     P8PppMgr *s2;
     P8PObj *s1;
