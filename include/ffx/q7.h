@@ -14,50 +14,6 @@ extern u32 D_00792398[];
 extern int D_007924C0[];
 
 /* ---- animation bytecode interpreter (0x2AE200) ---- */
-typedef struct AnimCtx { /* DEBT(NAME): guessed from the 0x2AE200 handlers; offsets are byte(b)/half(h) + hex */
-    u8 pad000[0x210];
-    u8 b210;
-    u8 pad211[9];
-    u16 h21A;
-    u8 pad21C[4];
-    void *p220;
-} AnimCtx;
-
-typedef struct AnimTgt { /* DEBT(NAME): object at AnimCtx.p220 */
-    u8 pad00[0x19];
-    u8 b19;
-    u8 pad1A[0x8E];
-    s16 *pA8;
-    u8 padAC[0xC];
-    u16 hB8;
-} AnimTgt;
-
-typedef struct AnimWork {
-    u8 pad00[8];
-    u8 b08;
-    u8 pad09[7];
-    float f10;
-    float f14;
-    float f18;
-    u16 h1C;
-    u16 h1E;
-    u8 pad20[0xC];
-    u16 h2C;
-    u16 h2E;
-    u8 pad30[0x10];
-    float f40;
-    float f44;
-    float f48;
-    u16 h4C;
-    u8 b4E;
-    u8 b4F;
-} AnimWork;
-
-typedef struct AnimRes {
-    u8 pad00[0x20];
-    u8 *p20;
-} AnimRes;
-
 extern s16 D_00373720[];
 
 typedef struct Slot16 { int id; int pad[3]; } Slot16; /* DEBT(NAME) */
@@ -205,11 +161,11 @@ float func_002E8750(float x);
 float func_002D4690(float a, float b);
 void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter);
 void op_md_tex0_reset(void *p, u64 v);
-void opp_dbg_draw_spl(AnimCtx *o, int b);
-void func_002AF368(AnimCtx *o, int b);
-void func_002AF648(AnimCtx *o, int b);
-void func_002AF828(AnimCtx *o, int b);
-void opp_dbg_draw_line_circle(AnimCtx *o, int b);
+void opp_dbg_draw_spl(ScriptThread *o, int b);
+void func_002AF368(ScriptThread *o, int b);
+void func_002AF648(ScriptThread *o, int b);
+void func_002AF828(ScriptThread *o, int b);
+void opp_dbg_draw_line_circle(ScriptThread *o, int b);
 extern u8 D_004F4050[];
 
 typedef struct EvQueue { /* DEBT(NAME): ring buffer of 64 event masks with two counters; layout from func_002CEFF0 */

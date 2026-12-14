@@ -8,9 +8,9 @@
 #include "ffx/r6.h"
 #include "ffx/g4.h"
 
-s16 *opp_anmm_v(AnimCtx *ctx, int unused, s16 *input, u8 *dst);
+s16 *opp_anmm_v(ScriptThread *ctx, int unused, s16 *input, u8 *dst);
 INCLUDE_HASM("game/op/opp_2AC750", opp_anmm_v);
-s16 *func_002AE3E0(AnimCtx *ctx, int unused, s16 *input, u8 *output);
+s16 *func_002AE3E0(ScriptThread *ctx, int unused, s16 *input, u8 *output);
 INCLUDE_HASM("game/op/opp_2AC750", func_002AE3E0);
-s16 *opp_anmm_vr(AnimCtx *ctx, int unused, s16 *input, u8 *dst);
+s16 *opp_anmm_vr(ScriptThread *ctx, int unused, s16 *input, u8 *dst);
 INCLUDE_HASM("game/op/opp_2AC750", opp_anmm_vr);

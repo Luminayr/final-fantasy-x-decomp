@@ -287,13 +287,13 @@ void Sg_LightGetColor(int, void *);
 s32 Sg_LightSetDir(int, void *);
 s32 Sg_LightSetColor(int, void *);
 
-s16 *opu_ffxlight(AnimCtx *o, s16 *p)
+s16 *opu_ffxlight(ScriptThread *o, s16 *p)
 {
     void *obj300 = (u8 *)o + 0x300;
-    register u8 *t __asm__("$20") = o->p220;
+    register u8 *t __asm__("$20") = (u8 *)o->sub; /* DEBT(REG): hold the current slot in s4 across light updates. */
     register u8 *buf __asm__("$16");
 
-    switch (o->h21A & 0xF000) {
+    switch (o->flags & 0xF000) {
     case 0x0000: {
         u8 *m = op_malloc(*(void **)((u8 *)o + 0x3A8), 0x80);
         *(u8 **)(t + 0xBC) = m;
@@ -463,10 +463,10 @@ void op_oef2_texture_load(void *tex, int flag);
 void op_oef2_clut_load(void *clut, int flag);
 void op_oef2_tex_clut_ovl_clear(u32 mask);
 
-s16 *opu_tc_load(AnimCtx *o, s16 *p)
+s16 *opu_tc_load(ScriptThread *o, s16 *p)
 {
     int arg = p[1];
-    u8 *t = o->p220;
+    u8 *t = (u8 *)o->sub;
     u16 flags = *(u16 *)((u8 *)o + 0x21A);
     register int c8 __asm__("$5") = 8;
     u32 mask = 0x80000000U;
@@ -660,18 +660,15 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
 }
 
 void op_free(void *heap, void *p);
-#define HEAP(o) (*(void **)((u8 *)(o) + 0x3A8))
-
-/* DEBT(CAST): script stream read as s16 words, raw byte offsets */
-s16 *opu_clut_load(AnimCtx *o, s16 *p)
+s16 *opu_clut_load(ScriptThread *o, s16 *p)
 {
-    u8 *t = o->p220;
-    Chr *chr = owu_chr_hd[t[0x18]];
-    int src = *(int *)((u32)o + (t[0x1E] << 2) + 0x360);
+    ScriptSub *t = o->sub;
+    Chr *chr = owu_chr_hd[t->b18];
+    int src = o->pool.res[t->b1E];
     int n;
     u8 *x;
 
-    switch ((s16)o->h21A & 0xF000) {
+    switch ((s16)o->flags & 0xF000) {
     case 0:
         op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)src, 3, p[1]), 1);
         p += 2;
@@ -680,37 +677,37 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
         Ch_ClutCreate(chr);
         n = op_chara_hsv_size_get(chr);
         if (n != 0) {
-            op_free(HEAP(o), *(void **)(t + 0xBC));
-            *(void **)(t + 0xBC) = op_malloc(HEAP(o), n);
-            func_002A3BD8(chr, *(T6_PackBuf **)(t + 0xBC));
+            op_free(o->pool.heap, t->pBC);
+            t->pBC = op_malloc(o->pool.heap, n);
+            func_002A3BD8(chr, t->pBC);
         } else {
-            *(int *)(t + 0xBC) = 0;
+            t->pBC = 0;
         }
         p += 1;
         break;
     case 0x2000:
-        if (*(int *)(t + 0xBC) != 0) {
-            op_chara_hsv(chr, *(T6_PackBuf **)(t + 0xBC), (int)*(float *)(t + 0x40), (int)*(float *)(t + 0x44),
-                         (int)*(float *)(t + 0x48), (int)*(float *)(t + 0x3C));
+        if (t->pBC != 0) {
+            op_chara_hsv(chr, t->pBC, (int)t->v40[0], (int)t->v40[1],
+                         (int)t->v40[2], (int)t->f3C);
         }
         p += 1;
         break;
     case 0x5000:
-        if (*(int *)(t + 0xBC) != 0) {
+        if (t->pBC != 0) {
             u8 *e = (u8 *)&owu_chr_status[opus_get_chr_status_index(chr, 0, 0)];
             int v = e[0x17];
 
             e[0x17] = v & 0xFE;
-            op_chara_hsv(chr, *(T6_PackBuf **)(t + 0xBC), (int)*(float *)(t + 0x40), (int)*(float *)(t + 0x44),
-                         (int)*(float *)(t + 0x48), (int)*(float *)(t + 0x3C));
+            op_chara_hsv(chr, t->pBC, (int)t->v40[0], (int)t->v40[1],
+                         (int)t->v40[2], (int)t->f3C);
             e[0x17] = v;
         }
         p += 1;
         break;
     case 0x3000:
-        if (*(int *)(t + 0xBC) != 0) {
-            op_free(HEAP(o), *(void **)(t + 0xBC));
-            *(int *)(t + 0xBC) = 0;
+        if (t->pBC != 0) {
+            op_free(o->pool.heap, t->pBC);
+            t->pBC = 0;
         }
         Ch_ClutDispose(chr);
         p += 1;
@@ -734,17 +731,17 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
 
         p += 2;
         s = op_oef2_a_get((struct Oef2Hdr *)src, 3, v);
-        big = op_malloc(HEAP(o), 0x20000);
+        big = op_malloc(o->pool.heap, 0x20000);
         d = big + ((v & 7) << 14);
         *(u_long128 *)(d + 0x2000) = *(u_long128 *)s;
         func_002A3EC8(d, (void *)s[1], (u32)((u16 *)s)[1] >> 2);
         x = d + 0x1000;
-        op_hsv_to_rgba(x, d, (u32)((u16 *)s)[1] >> 2, (int)*(float *)(t + 0x40), (int)*(float *)(t + 0x44),
-                       (int)*(float *)(t + 0x48), (int)*(float *)(t + 0x3C));
+        op_hsv_to_rgba(x, d, (u32)((u16 *)s)[1] >> 2, (int)t->v40[0], (int)t->v40[1],
+                       (int)t->v40[2], (int)t->f3C);
         d += 0x2000;
         *(u8 **)(d + 4) = x;
         op_oef2_clut_load((int *)d, 1);
-        op_free(HEAP(o), big);
+        op_free(o->pool.heap, big);
         break;
     }
     }
@@ -752,19 +749,18 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
 }
 
 
-/* DEBT(CAST): script stream read as s16 words, raw byte offsets */
-s16 *opu_texture_load(AnimCtx *o, s16 *p)
+s16 *opu_texture_load(ScriptThread *o, s16 *p)
 {
-    u8 *t = o->p220;
-    int src = *(int *)((u32)o + (t[0x1E] << 2) + 0x360);
-    Chr *chr = owu_chr_hd[t[0x18]];
+    ScriptSub *t = o->sub;
+    int src = o->pool.res[t->b1E];
+    Chr *chr = owu_chr_hd[t->b18];
     int *s;
     u_long128 *d;
     int w[2];
     int n;
     int i;
 
-    switch ((s16)o->h21A & 0xF000) {
+    switch ((s16)o->flags & 0xF000) {
     case 0:
         op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)src, 2, p[1]), 1);
         p += 2;
@@ -794,16 +790,16 @@ s16 *opu_texture_load(AnimCtx *o, s16 *p)
     return p;
 }
 
-u16 *func_002A3600(W10Ctx *c, u16 *pc) {
-    W10Actor *a;
+u16 *func_002A3600(ScriptThread *c, u16 *pc) {
+    ScriptSub *a;
 
-    a = c->actor;
-    switch (c->h21A & 0xF000) {
+    a = c->sub;
+    switch ((s16)c->flags & 0xF000) {
     case 0:
-        a->hA8 = 0;
+        a->a8.h = 0;
         a->bBB = 7;
         pc++;
-        opus_draw_on(&c->list300, c->h214);
+        opus_draw_on(&c->pool.slots, c->h214);
         break;
     case 0x1000:
         pc++;
@@ -814,16 +810,16 @@ u16 *func_002A3600(W10Ctx *c, u16 *pc) {
 }
 
 extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_);
-extern void func_002A38A0(AnimCtx *, u8 *, int);
+extern void func_002A38A0(ScriptThread *, u8 *, int);
 extern void func_002B2E50(void *, int, int, int);
 extern void func_002CF040(void *, int);
 extern void func_002CF1D0(void *, int);
 
-s16 *func_002A3678(AnimCtx *o, s16 *p)
+s16 *func_002A3678(ScriptThread *o, s16 *p)
 {
-    u8 *t = o->p220;
+    u8 *t = (u8 *)o->sub;
 
-    switch ((s16)o->h21A & 0xF000) {
+    switch ((s16)o->flags & 0xF000) {
     case 0: {
         u32 v = ((u16 *)p)[2];
         void *tex;
@@ -894,7 +890,7 @@ extern void *_a38_D_003F395C __asm__("D_003F395C");
 #define A38_F(off) (*(float *)((u8 *)p + (off)))
 #define A38_T(off) (*(u_long128 *)((u8 *)p + (off)))
 
-void func_002A38A0(AnimCtx *p, u8 *t, int flag)
+void func_002A38A0(ScriptThread *p, u8 *t, int flag)
 {
     u8 *g = _a38_gsenv;
     u16 fba;
@@ -1148,7 +1144,7 @@ void func_002A3D88(u32 *dst, u32 *src, int count, int a3, int t0, int t1, int t2
     void *buf;
     int n;
 
-    buf = (void *)func_002B3888(0x800); /* DEBT(CAST): int vs void* */
+    buf = func_002B3888(0x800);
     d = dst;
     s = src;
     n = count / 256;
@@ -1352,17 +1348,17 @@ void opus_all_clut_dispose(void) {
     }
 }
 
-u16 *func_002A4380(AnimCtx *o, u16 *p)
+u16 *func_002A4380(ScriptThread *o, u16 *p)
 {
-    AnimTgt *t = o->p220;
+    ScriptSub *t = o->sub;
 
-    switch ((s16)o->h21A & 0xF000) { /* DEBT(TYPE): read as signed here, h21A is declared u16 */
+    switch ((s16)o->flags & 0xF000) { /* DEBT(TYPE): preserve the signed halfword load for this opcode. */
     case 0:
-        t->hB8 = p[1];
+        t->control.local.id = p[1];
         t->b19 &= 0x7F;
         break;
     case 0x1000:
-        t->hB8 = p[1];
+        t->control.local.id = p[1];
         t->b19 |= 0x80;
         break;
     }

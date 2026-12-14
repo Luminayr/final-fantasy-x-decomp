@@ -1,18 +1,16 @@
 /* tu_324 0x2af1d0-0x2b0fc0: low; ~opp (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: animation data readers (see w10.h). */
-#define func_002B06B0 _hdr_func_002B06B0
 #include "common.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
 #include "ffx/r6.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
-#undef func_002B06B0
 
-void func_002AF1D0(AnimCtx *o, int b)
+void func_002AF1D0(ScriptThread *o, int b)
 {
-    AnimTgt *t = o->p220;
-    s16 k = *t->pA8;
+    ScriptSub *t = o->sub;
+    s16 k = *t->a8.drawArgs;
 
     switch (k) {
     case 1:
@@ -39,27 +37,27 @@ void func_002B41B0(const char *fmt, ...);
 struct ScriptSub;
 void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
 
-void opp_dbg_draw_spl(AnimCtx *o, int b)
+void opp_dbg_draw_spl(ScriptThread *o, int b)
 {
-    AnimTgt *t = o->p220;
-    s16 idx = t->pA8[1];
-    AnimTgt *tgt;
+    ScriptSub *t = o->sub;
+    s16 idx = t->a8.drawArgs[1];
+    ScriptSub *tgt;
     s8 *spl;
     void *loc;
 
     if (idx == 0) {
         tgt = t;
     } else {
-        tgt = (void *)opus_no_get((void *)b, (struct ScriptSub *)t, idx);
+        tgt = opus_no_get((void *)b, t, idx);
     }
-    spl = *(s8 **)((u8 *)tgt + 0xBC);
+    spl = tgt->pBC;
     if (spl == 0) {
         if (D_2008250.b2 != 0) {
             func_002B41B0(D_00575AA8);
         }
         return;
     }
-    loc = (void *)opus_local_get((void *)o, (void *)t);
+    loc = opus_local_get(o, t);
     if (spl[7] != 0) {
         op_unit_m_scale(o, 0.0625f);
         func_002DCE38(o, loc, o);
@@ -73,11 +71,11 @@ void opp_dbg_draw_spl(AnimCtx *o, int b)
 extern u_long128 D_006F2CE0[];
 extern void func_002B2A80(void *, s32, s32, s32);
 
-void func_002AF368(AnimCtx *o, int b)
+void func_002AF368(ScriptThread *o, int b)
 {
     u8 *bptr = (u8 *)b;
     u8 *pkt = *(u8 **)(bptr + 0x54);
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     u8 *p = *(u8 **)(t + 0xA8);
     u16 *src = (u16 *)(p + *(s16 *)(p + 2));
 
@@ -153,11 +151,11 @@ void func_002B58B0(void *, void *, void *);
 void func_002B2AD8(void *, s32, s32, s32);
 void func_002B56D8(void *a, void *b, void *c);
 
-void func_002AF648(AnimCtx *o, int b)
+void func_002AF648(ScriptThread *o, int b)
 {
     volatile int b_slot;
     u8 *arg0 = (u8 *)o;
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     u8 *s0;
     void *chr;
     int bone;
@@ -232,10 +230,10 @@ void func_002AF648(AnimCtx *o, int b)
     }
 }
 
-void func_002AF828(AnimCtx *o, int b)
+void func_002AF828(ScriptThread *o, int b)
 {
     u8 *arg0 = (u8 *)o;
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     u8 *s0 = *(u8 **)((u8 *)b + 0x54);
     s16 *pA8 = *(s16 **)(t + 0xA8);
     s16 idx1 = pA8[1];
@@ -274,11 +272,11 @@ extern u32 D_00551BD0;
 void func_002B64B0(void *, void *, void *, float);
 s32 op_point_get_line_circle(void *, void *, float, float, float, float, float, float, float);
 
-void opp_dbg_draw_line_circle(AnimCtx *o, int b)
+void opp_dbg_draw_line_circle(ScriptThread *o, int b)
 {
 #define arg0 ((u8 *)o)
     /* DEBT(REG): register layout of the original pinned */
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     s16 *pA8 = *(s16 **)(t + 0xA8);
     s16 idx2 = pA8[2];
     s16 idx3 = pA8[3];
@@ -557,10 +555,10 @@ extern u8 owu_chr_drawoff_back[];
 void func_002B5348(void *, void *, void *, void *);
 s32 op1_md_draw(s32, void *);
 
-void func_002AFDC0(AnimCtx *o, int b)
+void func_002AFDC0(ScriptThread *o, int b)
 {
     u8 *arg0 = (u8 *)o;
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     u8 *p80;
     u8 *pC0;
     float sc;
@@ -649,38 +647,27 @@ void *func_002B0178(void *, void *, void *, void *, s32);
 void func_002B0400(void *, void *, void *, void *, void *);
 void func_002B56D8(void *a, void *b, void *c);
 
-typedef struct OppCtx0 {
-    union {
-        u_long128 q;
-        s32 w[4];
-    } u0;
-    u8 pad10[0x20E];
-    s8 b21E;
-    u8 pad21F;
-    void *p220;
-} OppCtx0; /* DEBT(NAME) */
-
 void opp_md_point4(void *arg0, void *arg1)
 {
-    OppCtx0 *o = (OppCtx0 *)arg0;
-    void *p80 = (u8 *)arg0 + 0x80;
-    void *pC0 = (u8 *)arg0 + 0xC0;
-    void *t = o->p220;
-    s16 *pA8 = *(s16 **)((u8 *)t + 0xA8);
+    ScriptThread *o = arg0;
+    void *p80 = o->m80;
+    void *pC0 = o->mC0;
+    ScriptSub *t = o->sub;
+    s16 *pA8 = t->a8.drawArgs;
     s16 *pA8_1 = pA8 + 1;
-    register float sc __asm__("$f0") = *(float *)((u8 *)t + 0x3C);
+    register float sc __asm__("$f0") = t->f3C; /* DEBT(REG): keep the scale in f0 until multiplication. */
     void *p100;
     s32 ret;
 
-    __asm__ volatile("" : "+f"(sc));
-    o->u0.q = *(u_long128 *)((u8 *)t + 0x30);
-    __asm__ volatile("" ::: "memory");
-    o->u0.w[0] = 0;
+    __asm__ volatile("" : "+f"(sc)); /* DEBT(ORDER): load the scale before the vector copy. */
+    *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
+    __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): finish the quadword copy before zeroing the first component. */
+    o->result.words[0] = 0;
     p100 = (u8 *)arg0 + 0x100;
     op_unit_m_scale(p80, sc * (1.0f / 2097152.0f));
-    func_002B5348(p80, p80, (u8 *)t + 0x30, (u8 *)t + 0x90);
+    func_002B5348(p80, p80, t->v30, t->pos);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
-    func_002B56D8(pC0, (u8 *)arg0 + 0x2C0, pC0);
+    func_002B56D8(pC0, o->m2C0, pC0);
     ret = (s32)func_002B0178(p100, arg0, arg1, t, pA8[1]);
     *(u32 *)((u8 *)arg0 + 0x100) |= 0x40;
     func_002B0400(p100, arg0, arg1, t, pA8_1);
@@ -1044,95 +1031,79 @@ void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int liv
 int op1_mdc_draw(void *mdc, void *req, void *m2, void *m3, void *m4);
 void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4);
 
-/* DEBT(CAST) */
-void func_002B06B0(void *arg0) {
-    void *temp_2;
-    void *temp_17;
-    void *temp_18;
-    void *temp_19;
-    void *temp_20;
-    void *temp_21;
-    void *temp_22;
+void func_002B06B0(ScriptThread *thread) {
+    void *model;
+    ScriptSub *sub;
+    OppsMdcDraw *draw;
+    OpusPool *pool;
+    void *transform;
+    void *actorMatrix;
+    void *cameraMatrix;
 
-    temp_21 = arg0 + 0x80;
-    temp_17 = (*(void **)((u8 *)(arg0) + (0x220)));
-    temp_20 = arg0 + 0xC0;
-    temp_22 = arg0 + 0x2C0;
-    temp_18 = arg0 + 0x100;
-    opus_rt_m_chara(temp_21, (*(u8 *)((u8 *)(temp_17) + (0x18))), (*(float *)((u8 *)(temp_17) + (0x3C))), temp_17 + 0x30, temp_17 + 0x90, (*(s8 *)((u8 *)(arg0) + (0x21E))));
-    temp_19 = arg0 + 0x300;
-    func_002B56D8(temp_20, opus_local_get(arg0, temp_17), temp_21);
-    func_002B56D8(temp_20, temp_22, temp_20);
-    rcefChrDraw(temp_18, arg0, temp_19, temp_17, -1);
-    temp_2 = rcefChrDraw(temp_18, arg0, temp_19, temp_17, (*(s16 *)((u8 *)(temp_17) + (0xA8))));
-    (*(u8 *)((u8 *)(temp_18) + (0x4C))) = 0x80;
-    (*(s8 *)((u8 *)(temp_18) + (0x4D))) = 0;
-    (*(s32 *)((u8 *)(temp_19) + (0x54))) = op1_mdc_draw(temp_2, temp_18, temp_21, arg0 + 0x280, temp_22);
+    actorMatrix = thread->m80;
+    sub = thread->sub;
+    transform = thread->mC0;
+    cameraMatrix = thread->m2C0;
+    draw = (OppsMdcDraw *)thread->pad100;
+    opus_rt_m_chara(actorMatrix, sub->b18, sub->f3C, sub->v30, sub->pos, thread->b21E);
+    pool = &thread->pool;
+    func_002B56D8(transform, opus_local_get(thread, sub), actorMatrix);
+    func_002B56D8(transform, cameraMatrix, transform);
+    rcefChrDraw(draw, (u8 *)thread, (u8 *)pool, (u8 *)sub, -1);
+    model = rcefChrDraw(draw, (u8 *)thread, (u8 *)pool, (u8 *)sub, sub->a8.h);
+    draw->x4C = 0x80;
+    draw->x4D = 0;
+    pool->w54 = op1_mdc_draw(model, draw, actorMatrix, thread->localMatrix, cameraMatrix);
 }
 
 void _opp_func_002B0BF0(void *, void *, void *, void *, void *) __asm__("func_002B0BF0");
 void _opp_func_002B0DC8(void *, void *, void *, void *, void *) __asm__("func_002B0DC8");
 
-typedef struct OppCtx {
-    union {
-        u_long128 q;
-        s32 w[4];
-    } u0;
-    u8 pad10[0x20E];
-    s8 b21E;
-    u8 pad21F;
-    void *p220;
-} OppCtx; /* DEBT(NAME) */
-
-/* DEBT(CAST): OppCtx overlays AnimCtx for non-aliasing b21E and 128-bit copy */
 /* DEBT(ORDER): barriers keep lw/lq/sq/sw before opus_rt_m_chara */
-/* DEBT(REG): pin s2/s3/s4/s6 to match callee-saved register allocation */
 void opp_mdc_parallel4(void *arg0, void *arg1)
 {
-    OppCtx *o = (OppCtx *)arg0;
-    void *p80 = (u8 *)arg0 + 0x80;
-    void *pC0 = (u8 *)arg0 + 0xC0;
+    ScriptThread *o = arg0;
+    void *p80 = o->m80;
+    void *pC0 = o->mC0;
     void *p100 = (u8 *)arg0 + 0x100;
-    void *t = o->p220;
-    register s16 *pA8 __asm__("$22") = *(s16 **)((u8 *)t + 0xA8);
+    ScriptSub *t = o->sub;
+    register s16 *pA8 __asm__("$22") = t->a8.drawArgs; /* DEBT(REG): retain draw arguments in s6 across matrix calls. */
     s32 ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100));
-    o->u0.q = *(u_long128 *)((u8 *)t + 0x30);
+    *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory");
-    o->u0.w[0] = 0;
-    opus_rt_m_chara(p80, *(u8 *)((u8 *)t + 0x18), *(float *)((u8 *)t + 0x3C), arg0, (u8 *)t + 0x90, o->b21E);
+    o->result.words[0] = 0;
+    opus_rt_m_chara(p80, t->b18, t->f3C, arg0, t->pos, o->b21E);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
-    func_002B56D8(pC0, (u8 *)arg0 + 0x2C0, pC0);
-    ret = rcefChrDraw(p100, arg0, arg1, t, *pA8);
+    func_002B56D8(pC0, o->m2C0, pC0);
+    ret = rcefChrDraw(p100, arg0, arg1, (u8 *)t, *pA8);
     _opp_func_002B0BF0(p100, arg0, arg1, t, pA8);
-    *(s32 *)((u8 *)arg1 + 0x54) = op1_mdc_draw(ret, p100, p80, (u8 *)arg0 + 0x280, (u8 *)arg0 + 0x2C0);
+    *(s32 *)((u8 *)arg1 + 0x54) = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
 }
 
-/* DEBT(CAST): OppCtx overlays AnimCtx for non-aliasing b21E and 128-bit copy */
 /* DEBT(ORDER): barriers keep lw/lq/sq/sw before opus_rt_m_chara */
-/* DEBT(REG): pin s2/s3/s4/s6 to match callee-saved register allocation */
 void opp_mdc_point4(void *arg0, void *arg1)
 {
-    OppCtx *o = (OppCtx *)arg0;
-    void *p80 = (u8 *)arg0 + 0x80;
-    void *pC0 = (u8 *)arg0 + 0xC0;
+    ScriptThread *o = arg0;
+    void *p80 = o->m80;
+    void *pC0 = o->mC0;
     void *p100 = (u8 *)arg0 + 0x100;
-    void *t = o->p220;
-    register s16 *pA8 __asm__("$22") = *(s16 **)((u8 *)t + 0xA8);
+    ScriptSub *t = o->sub;
+    register s16 *pA8 __asm__("$22") = t->a8.drawArgs; /* DEBT(REG): retain draw arguments in s6 across matrix calls. */
     s32 ret;
 
     __asm__ volatile("" : "+r"(pA8), "+r"(pC0), "+r"(p100));
-    o->u0.q = *(u_long128 *)((u8 *)t + 0x30);
+    *(u_long128 *)o->result.v00 = *(u_long128 *)(t->v30);
     __asm__ volatile("" ::: "memory");
-    o->u0.w[0] = 0;
-    opus_rt_m_chara(p80, *(u8 *)((u8 *)t + 0x18), *(float *)((u8 *)t + 0x3C), arg0, (u8 *)t + 0x90, o->b21E);
+    o->result.words[0] = 0;
+    opus_rt_m_chara(p80, t->b18, t->f3C, arg0, t->pos, o->b21E);
     func_002B56D8(pC0, opus_local_get(arg0, t), p80);
-    func_002B56D8(pC0, (u8 *)arg0 + 0x2C0, pC0);
-    ret = rcefChrDraw(p100, arg0, arg1, t, *pA8);
+    func_002B56D8(pC0, o->m2C0, pC0);
+    ret = rcefChrDraw(p100, arg0, arg1, (u8 *)t, *pA8);
     *(u32 *)((u8 *)arg0 + 0x100) |= 0x40;
     _opp_func_002B0DC8(p100, arg0, arg1, t, pA8);
-    *(s32 *)((u8 *)arg1 + 0x54) = op1_mdc_draw(ret, p100, p80, (u8 *)arg0 + 0x280, (u8 *)arg0 + 0x2C0);
+    *(s32 *)((u8 *)arg1 + 0x54) = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
 }
 
 void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
@@ -1481,9 +1452,9 @@ void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 struct ShadowEntList;
 u8 *func_002A88F8(struct ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s16 alpha_mode);
 
-void opp_weapon_shadow(AnimCtx *o, void *b)
+void opp_weapon_shadow(ScriptThread *o, void *b)
 {
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     int b54 = *(int *)((u8 *)b + 0x54);
     int v = *(int *)(t + 0x44);
 

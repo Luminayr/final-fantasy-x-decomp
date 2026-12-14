@@ -474,60 +474,38 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-typedef struct OpeAnmSub {
-    u8 pad00[0x1E];
-    u8 b1E;
-    u8 pad1F[0xA8 - 0x1F];
-    u8 bA8[3];
-    u8 padAB[0xBB - 0xAB];
-    u8 bBB;
-    u8 padBC[4];
-    s16 hC0;
-    s16 hC2;
-    s32 wC4;
-    u8 padC8[0xE0 - 0xC8];
-    u8 *pE0;
-    u8 *pE4;
-    u8 *pE8;
-    u16 hEC;
-    s16 hEE;
-    s16 hF0;
-    s16 hF2;
-    s16 hF4;
-} OpeAnmSub;
-
 u16 *ope_anm(ScriptThread *th, u16 *pc)
 {
-    OpeAnmSub *sub = (OpeAnmSub *)th->sub;
-    u8 *a = (u8 *)op_oef2_a_get((struct Oef2Hdr *)(*(int *)((u8 *)th + (sub->b1E << 2) + 0x360)), 4, pc[1]);
+    ScriptSub *sub = th->sub;
+    u8 *a = (u8 *)op_oef2_a_get((struct Oef2Hdr *)th->pool.res[sub->b1E], 4, pc[1]);
     int c80 = 0x80;
     int c1 = 1;
-    register int c48 __asm__("$4") = 0x48;
-    register int c100 __asm__("$5") = 0x100;
-    register u8 *p __asm__("$6");
-    u8 *o300;
+    register int c48 __asm__("$4") = 0x48; /* DEBT(REG): load the initial draw parameter in a0. */
+    register int c100 __asm__("$5") = 0x100; /* DEBT(REG): keep the scale in a1 through the flag store. */
+    register u8 *p __asm__("$6"); /* DEBT(REG): keep the argument bytes in a2 while a0 and a1 are prepared for opus_draw_on. */
+    IdList *slots;
 
-    __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100));
-    sub->hC2 = c48;
-    sub->pE0 = a;
-    __asm__ volatile("" : : : "memory");
-    p = sub->bA8;
-    __asm__ volatile("" : "+r"(p));
+    __asm__ volatile("" : "+r"(c80), "+r"(c1), "+r"(c48), "+r"(c100)); /* DEBT(ORDER): materialize the four initial values before the stores. */
+    sub->data.draw.hC2 = c48;
+    sub->data.draw.resource = (int *)a;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the resource before computing the argument address. */
+    p = sub->a8.ub;
+    __asm__ volatile("" : "+r"(p)); /* DEBT(ORDER): keep one base register for the two byte stores. */
     sub->bBB = c1;
-    o300 = (u8 *)th + 0x300;
-    sub->hC0 = c80;
-    sub->hF2 = c100;
-    sub->hF4 = 0;
-    sub->wC4 = 0;
-    sub->bA8[0] = ((s16)th->flags & 0xE000) >> 13;
+    slots = &th->pool.slots;
+    sub->data.draw.flags = c80;
+    sub->data.draw.hF2 = c100;
+    sub->data.draw.hF4 = 0;
+    sub->data.draw.params.word = 0;
+    sub->a8.ub[0] = ((s16)th->flags & 0xE000) >> 13;
     p[1] = (th->flags & 0xE00) >> 9;
     p[2] = *(u8 *)&th->flags - 0x24;
-    ((void (*)(void *, s32, void *))opus_draw_on)(o300, *(s16 *)((u8 *)th + 0x214), p);
-    sub->pE4 = a + 0x10;
-    sub->pE8 = (u8 *)(*(s16 *)(a + 0x10) + (s32)a);
-    sub->hEC = 0xFFFF;
-    sub->hEE = 0x200;
-    sub->hF0 = 0x200;
+    opus_draw_on(slots, th->h214);
+    sub->data.draw.offsets = (s16 *)(a + 0x10);
+    sub->data.draw.frame = (u8 *)(*(s16 *)(a + 0x10) + (s32)a);
+    sub->data.draw.hEC = 0xFFFF;
+    sub->data.draw.hEE = 0x200;
+    sub->data.draw.hF0 = 0x200;
     return pc + 2;
 }
 
@@ -563,11 +541,11 @@ u16 *func_002A1538(ScriptThread *th, u16 *pc)
             f = v;
             v = f * opus_cwidth_scale_get(sub->b18, th->b21E);
         }
-        sub->data.draw.hC6 = v;
+        sub->data.draw.params.half[1] = v;
         pc += 2;
         break;
     case 0x3000:
-        sub->data.draw.hC4 = pc[1];
+        sub->data.draw.params.half[0] = pc[1];
         pc += 2;
         break;
     }
@@ -579,9 +557,9 @@ u16 *func_002A1658(ScriptThread *th, u16 *pc) {
     s16 val = pc[1];
 
     if (th->flags & 0x1000) {
-        sub->data.draw.hC4 = val;
+        sub->data.draw.params.half[0] = val;
     } else {
-        sub->data.draw.hC6 = val;
+        sub->data.draw.params.half[1] = val;
     }
     return pc + 2;
 }

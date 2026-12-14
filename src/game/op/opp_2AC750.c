@@ -1293,9 +1293,9 @@ done:
 
 void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3);
 
-void func_002AD890(AnimCtx *o, void *b)
+void func_002AD890(ScriptThread *o, void *b)
 {
-    u8 *t = (u8 *)o->p220;
+    u8 *t = (u8 *)o->sub;
     unsigned int limit;
     register int rgba __asm__("$6"); /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
 
@@ -1469,7 +1469,7 @@ void opp_dtt(u8 *th, u8 *b)
 
 
 extern u8 _amm_drawoff[] __asm__("owu_chr_drawoff_back");
-extern u8 *(*_amm_D_00373728[])(u8 *, u8 *, u8 *, u8 *) __asm__("D_00373728");
+extern OppAnimHandler D_00373728[];
 extern float _amm_sin[] __asm__("eff_sin_t");
 extern u8 *_amm_chr_hd[] __asm__("owu_chr_hd");
 void _amm_func_002B5880(void *dst, void *m, void *src) __asm__("func_002B5880");
@@ -1498,10 +1498,10 @@ void opp_anmm(u8 *th_, u8 *b_)
     AmmSpill sp;
     /* DEBT(REG): long-lived values pinned to the registers of the original */
     u8 *th = th_;
-    register u8 *hd __asm__("$22");
-    u8 *e;
-    u8 *r;
-    u8 *next; /* not pinned: $30 liveness is not tracked for explicit register variables */
+    register OppAnimList *hd __asm__("$22"); /* DEBT(REG): retain the list in s6 across dispatch. */
+    AnimWork *e;
+    ScriptSub *r;
+    AnimWork *next; /* not pinned: $30 liveness is not tracked for explicit register variables */
     u8 *m100;
     u8 *mC0;
     u8 *m140;
@@ -1519,13 +1519,13 @@ void opp_anmm(u8 *th_, u8 *b_)
     __asm__ volatile("" : "+r"(th) : "r"(e));
     sp.b = b_;
     {
-        u8 *sub = *(u8 **)(th + 0x220);
-        hd = *(u8 **)(sub + 0xA8);
+        ScriptSub *sub = ((ScriptThread *)th)->sub;
+        hd = sub->a8.animations;
         th[0x210] = 0;
-        e = hd + 0x20;
+        e = hd->entries;
         {
             /* DEBT(ORDER): pinned argument, set before the other one as in the original */
-            void *lm = opus_local_get((ScriptThread *)th_, (ScriptSub *)sub);
+            void *lm = opus_local_get((ScriptThread *)th_, sub);
             __asm__ volatile("" : "+r"(lm));
             _amm_op_m_copy(th + 0x40, lm);
         }
@@ -1542,7 +1542,7 @@ void opp_anmm(u8 *th_, u8 *b_)
         *(u16 *)(th + 2) = c80;
         AMM_SEQ();
         m80 = th + 0x80;
-        h4 = *(u32 *)(hd + 4);
+        h4 = hd->w04;
         n = 0;
         __asm__ volatile("" : "+r"(n));
         th[0x18] = 0;
@@ -1551,7 +1551,7 @@ void opp_anmm(u8 *th_, u8 *b_)
         *(u8 **)(th + 0x10) = m80;
         *(u32 *)(th + 0xC) = h4;
         bb = AMM_V(u8 *, sp.b);
-        cnt = *(u16 *)(hd + 0);
+        cnt = hd->count;
         pk = *(u8 **)(bb + 0x54);
         sp.pkt = pk;
     }
@@ -1562,71 +1562,71 @@ void opp_anmm(u8 *th_, u8 *b_)
     do {
     } while (0);
 top:
-    pc = *(u8 **)(e + 0);
+    pc = e->pc;
     {
         register u8 *bb __asm__("$3") = sp.b;
         if (pc == 0) {
             goto empty;
         }
         {
-            u32 h = *(u16 *)(e + 0x4C);
+            u32 h = e->subIndex;
             u8 *o;
             s32 f212;
             o = *(u8 **)(bb + 0x20);
             h <<= 8;
             f212 = *(s16 *)(th + 0x212);
-            r = o + h;
+            r = (ScriptSub *)(o + h);
             if (f212 != 0) {
-                u32 c = *(u32 *)(e + 0x1C);
+                u32 c = e->color.word;
                 *(u32 *)(th + 4) = c;
                 VU0_LQC2(16, 0x10, e);
                 n += 1;
-                next = e + 0x50;
+                next = e + 1;
                 sp.n = n;
                 goto dispatch;
             }
         }
     }
     {
-        register u32 c __asm__("$2") = e[9];
-        register u32 c8 __asm__("$3");
+        register u32 c __asm__("$2") = e->control.state.commandDelay; /* DEBT(REG): decrement the command delay in v0 before masking. */
+        register u32 c8 __asm__("$3"); /* DEBT(REG): test the low byte in v1. */
         c -= 1;
         c8 = c & 0xFF;
-        e[9] = c;
+        e->control.state.commandDelay = c;
         if (c8 == 0) {
             /* DEBT(REG): the `lui` half of the callback table address, kept in $s0 across the loop as in the original */
             u8 *tblhi;
             n += 1;
             MIPS_LUI_HI(tblhi, D_00373728);
             sp.n = n;
-            next = e + 0x50;
+            next = e + 1;
         again:
             {
                 u32 op = *(u16 *)pc;
-                register u8 *tbl __asm__("$7");
-                u8 *slot;
-                u8 *bb;
-                u8 *a0v;
+                register u8 *tbl __asm__("$7"); /* DEBT(REG): use a3 for the completed handler table address. */
+                u32 slot;
+                OpusPool *bb;
+                ScriptThread *a0v;
                 MIPS_ADDIU_LO(tbl, tblhi, D_00373728);
-                a0v = th;
-                __asm__ volatile("" : "+r"(a0v));
-                slot = (u8 *)(op & 0xFF);
+                a0v = (ScriptThread *)th;
+                __asm__ volatile("" : "+r"(a0v)); /* DEBT(ORDER): prepare the thread argument before decoding the opcode. */
+                slot = op & 0xFF;
                 AMM_SEQ();
                 *(u16 *)(th + 0x21A) = op;
                 AMM_SEQ();
-                slot = (u8 *)((u32)slot << 2);
+                slot <<= 2;
                 slot += (u32)tbl;
-                __asm__ volatile("" : "+r"(slot));
-                bb = AMM_V(u8 *, sp.b);
-                pc = (*(u8 *(**)(u8 *, u8 *, u8 *, u8 *))slot)(a0v, bb, pc, e);
+                __asm__ volatile("" : "+r"(slot)); /* DEBT(ORDER): finish the slot address before loading the pool argument. */
+                bb = AMM_V(OpusPool *, sp.b);
+                pc = (*(OppAnimHandler *)slot)(a0v, bb, pc, e);
             }
             {
                 u32 fl = th[0x210];
                 if (fl == 0) {
                     goto again;
                 }
-                e[9] = fl;
-                *(u8 **)(e + 0) = pc;
+                e->control.state.commandDelay = fl;
+                e->pc = pc;
                 th[0x210] = 0;
                 if (pc == 0) {
                     goto cont_reload;
@@ -1634,7 +1634,7 @@ top:
             }
         } else {
             n += 1;
-            next = e + 0x50;
+            next = e + 1;
             sp.n = n;
         }
     }
@@ -1668,7 +1668,7 @@ top:
         MIPS_ASM_SH(g0, 0x3C, e);
     }
 dispatch:
-    switch (e[0x4E]) {
+    switch (e->finishMode) {
     case 0:
         {
             u32 k = 0x3D800000;
@@ -1694,7 +1694,7 @@ dispatch:
             __asm__("" : "+r"(tb));
             a &= 0xFFF;
             ix = a << 2;
-            f0 = *(float *)(e + 0x10);
+            f0 = e->position[0];
             ix += (u32)tb;
             a += 0x400;
             f1 = *(float *)ix;
@@ -1707,10 +1707,10 @@ dispatch:
             *(float *)(th + 0xC0) = f0;
             f1 = *(float *)ix;
             AMM_SEQ();
-            f0 = *(float *)(e + 0x10);
+            f0 = e->position[0];
             f0 = f1 * f0;
             *(float *)(th + 0xC8) = f0;
-            f1 = *(float *)(e + 0x14);
+            f1 = e->position[1];
             *(float *)(th + 0xC4) = f1;
             AMM_SEQ();
             k = 0x3D800000;
@@ -1739,7 +1739,7 @@ dispatch:
             __asm__("" : "+r"(tb));
             a &= 0xFFF;
             ix = a << 2;
-            f0 = *(float *)(e + 0x10);
+            f0 = e->position[0];
             ix += (u32)tb;
             a += 0x400;
             f1 = *(float *)ix;
@@ -1752,10 +1752,10 @@ dispatch:
             *(float *)(th + 0xC0) = f0;
             f1 = *(float *)ix;
             AMM_SEQ();
-            f0 = *(float *)(e + 0x10);
+            f0 = e->position[0];
             f0 = f1 * f0;
             *(float *)(th + 0xC8) = f0;
-            f1 = *(float *)(e + 0x14);
+            f1 = e->position[1];
             *(float *)(th + 0xC4) = f1;
             AMM_SEQ();
             k = 0x3D800000;
@@ -1766,9 +1766,9 @@ dispatch:
         sin3 = _amm_sin;
         break;
     case 4:
-        chr = _amm_chr_hd[r[0x18]];
-        _amm_func_00107428(chr, (s32)*(float *)(e + 0x40), 0, th + 0xC0);
-        _amm_func_00107428(chr, (s32)*(float *)(e + 0x44), 0, th + 0xD0);
+        chr = _amm_chr_hd[r->b18];
+        _amm_func_00107428(chr, (s32)e->finishArgs[0], 0, th + 0xC0);
+        _amm_func_00107428(chr, (s32)e->finishArgs[1], 0, th + 0xD0);
         {
             register u32 k7 __asm__("$8") = 0x70000000;
             register u32 k __asm__("$2") = 0x3D800000;
@@ -1790,14 +1790,14 @@ dispatch:
             register u32 ci __asm__("$8");
             float len;
             VU0_SQC2(16, 0xC0, th);
-            ci = r[0x18];
+            ci = r->b18;
             m100 = th + 0x100;
             m140 = th + 0x140;
             mC0 = th + 0xC0;
             chr = _amm_chr_hd[ci];
             len = _amm_func_00110AF0(chr);
             _amm_opus_chara_root_m_get(m100, chr);
-            _amm_opus_get_bone_matrix(m140, chr, (s32)*(float *)(e + 0x40));
+            _amm_opus_get_bone_matrix(m140, chr, (s32)e->finishArgs[0]);
             _amm_func_002B56D8(m100, m100, m140);
             _amm_func_002B5978(mC0, mC0, 10.0f / len);
             _amm_func_002B5880(mC0, m100, mC0);
@@ -1892,11 +1892,11 @@ dispatch:
     }
     {
         register s32 f212 __asm__("$12") = *(s16 *)(th + 0x212);
-        u8 *an;
+        ShapeAnimation *an;
         register u8 *tha __asm__("$5");
         if (f212 == 0) {
             /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
-            an = *(u8 **)(e + 4);
+            an = e->animation;
             if (an == 0) {
                 goto cont_reload;
             }
@@ -1906,19 +1906,19 @@ dispatch:
                 u8 *q;
                 /* DEBT(REG): Load the animation limit into v0 for the frame comparison. */
                 register s32 t __asm__("$2");
-                c = e[0xA];
+                c = e->control.state.frameDelay;
                 c -= 1;
                 kb = c & 0xFF;
-                e[0xA] = c;
+                e->control.state.frameDelay = c;
                 if (kb == 0) {
-                    c = e[0xB];
+                    c = e->control.state.frame;
                     c += 1;
-                    e[0xB] = c;
+                    e->control.state.frame = c;
                     kb = c & 0xFF;
-                    t = *(s16 *)(an + 4);
+                    t = an->frameCount;
                     t = (s32)kb < t;
                     if (t == 0) {
-                        c = an[4];
+                        c = ((u8 *)an)[4];
                         c -= 1;
                         kb = c & 0xFF;
                         kb <<= 3;
@@ -1926,19 +1926,19 @@ dispatch:
                         t = *(s8 *)(q + 0x14);
                         t &= 0x80;
                         if (t != 0) {
-                            e[0xB] = 0;
+                            e->control.state.frame = 0;
                         zero:
                             kb = 0;
                         } else {
-                            t = e[8];
+                            t = e->control.state.flags;
                             t &= 0x80;
                             if (t != 0) {
-                                e[0xB] = 0;
+                                e->control.state.frame = 0;
                                 goto zero;
                             }
                             /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
                             __asm__ volatile("" : "+r"(t));
-                            *(u8 **)(e + 0) = 0;
+                            e->pc = 0;
                             goto cont_reload;
                         }
                     }
@@ -1946,15 +1946,15 @@ dispatch:
                     q += (u32)an;
                     {
                         s32 d = *(s16 *)(q + 0x12);
-                        e[0xA] = d / 512;
+                        e->control.state.frameDelay = d / 512;
                     }
                 }
             }
         }
-        if (_amm_drawoff[r[0x18]] & r[0xB3]) {
+        if (_amm_drawoff[r->b18] & r->bB3) {
             goto cont_reload;
         }
-        an = *(u8 **)(e + 4);
+        an = e->animation;
         tha = th;
         if (an == 0) {
             goto cont_reload;
@@ -1962,7 +1962,7 @@ dispatch:
         {
             u8 *a;
             u8 *pk;
-            a = (u8 *)(s32) * (s16 *)(an + e[0xB] * 8 + 0x10);
+            a = (u8 *)(s32)*(s16 *)((u8 *)an + e->control.state.frame * 8 + 0x10);
             __asm__ volatile("" : "+r"(a));
             pk = AMM_V(u8 *, sp.pkt);
             a = (u8 *)((s32)a + (s32)an);
@@ -1973,11 +1973,11 @@ dispatch:
     }
 empty:
     n += 1;
-    next = e + 0x50;
+    next = e + 1;
     sp.n = n;
     goto cont;
 cont_reload:
-    cnt = *(u16 *)(hd + 0);
+    cnt = hd->count;
 cont:
     n = AMM_V(s32, sp.n);
     e = next;
@@ -2001,14 +2001,14 @@ typedef struct {
     s32 tbl_off;
 } OppAnmBlk;
 
-s32 func_002AE200(u8 *a) {
-    a[0x210] = 0xFF; /* DEBT(CAST): record type unknown, raw byte offset */
+s32 func_002AE200(ScriptThread *thread) {
+    thread->f210 = 0xFF;
     return 0;
 }
 
-u16 *func_002AE210(AnimCtx *o, int b, u16 *p)
+u16 *func_002AE210(ScriptThread *o, int b, u16 *p)
 {
-    o->b210 = o->h21A >> 8;
+    o->f210 = o->flags >> 8;
     return p + 1;
 }
 
@@ -2017,10 +2017,10 @@ char *func_002AE228(s32 a, s32 b, s16 *p) {
 }
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for scalar seed constant is emitted using a handwritten lui/ori pair. */
-u8 *func_002AE238(AnimCtx *o, int b, u8 *p)
+u8 *func_002AE238(ScriptThread *o, int b, u8 *p)
 {
-    register int v __asm__("$8") = o->h21A >> 8;
-    register int out __asm__("$9");
+    register int v __asm__("$8") = o->flags >> 8; /* DEBT(REG): pass the opcode parameter to vf30 through t0. */
+    register int out __asm__("$9"); /* DEBT(REG): receive the converted result in t1. */
 
     u32 one;
     register u32 seedOffset __asm__("$5"); /* DEBT(REG): seedOffset in $5 holds the constants transferred to the VU random calculation. */
@@ -2038,30 +2038,30 @@ u8 *func_002AE238(AnimCtx *o, int b, u8 *p)
     VU0_OP("vftoi0.x $vf30, $vf30");
     VU0_QMFC2_NI(out, 30);
     VU0_OP("vrinit R, $vf25w");
-    o->b210 = out;
+    o->f210 = out;
     return p + 2;
 }
 
-OppCmd16 *opp_anmm_anm(AnimCtx *o, G4AnimRes *r, OppCmd16 *p, G4AnimWork *w)
+OppCmd16 *opp_anmm_anm(ScriptThread *o, OpusPool *r, OppCmd16 *p, AnimWork *w)
 {
-    OppSubRec *sub = &((OppSubRec *)r->p20)[w->h4C];
-    OppAnmBlk *blk = (OppAnmBlk *)r->p60[sub->blk_idx];
+    ScriptSub *sub = &r->slots.subs[w->subIndex];
+    OppAnmBlk *blk = (OppAnmBlk *)r->res[sub->b1E];
 
-    w->w4 = ((int *)(blk->tbl_off + (s32)blk))[p->arg];
-    w->w8 = 0xFF010000;
-    *(u8 *)&w->w8 = sub->bB3;
-    w->wC = 0x100;
-    w->w1C = 0x80808080;
-    w->w2C = 0;
+    w->animation = ((ShapeAnimation **)(blk->tbl_off + (s32)blk))[p->arg];
+    w->control.word = 0xFF010000;
+    w->control.state.flags = sub->bB3;
+    w->w0C = 0x100;
+    w->color.word = 0x80808080;
+    w->colorStep.word = 0;
     w->w3C = 0;
     return p + 1;
 }
 
-u8 *opp_anmm_f(AnimCtx *o, int b, u8 *p, AnimWork *w)
+u8 *opp_anmm_f(ScriptThread *o, int b, u8 *p, AnimWork *w)
 {
-    if ((s16)o->h21A & 0xF000) {
+    if ((s16)o->flags & 0xF000) {
     } else {
-        w->b08 |= 0x80;
+        w->control.state.flags |= 0x80;
     }
     return p + 2;
 }

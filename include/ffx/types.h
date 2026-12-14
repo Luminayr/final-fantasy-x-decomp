@@ -3940,6 +3940,8 @@ typedef struct ScriptSub {
     float fA4;
     union {
         u16 *p;
+        s16 *drawArgs;
+        struct OppAnimList *animations;
         int w;
         s16 h;
         s8 b;
@@ -3964,12 +3966,17 @@ typedef struct ScriptSub {
         struct {
             u16 flags;
             u16 hC2;
-            s16 hC4;
-            s16 hC6;
+            union {
+                s32 word;
+                s16 half[2];
+            } params;
             int wC8;                    /* copied into the draw request by func_002B0178 */
             u8 padCC[0x14];
             int *resource;
-            u8 padE4[0xE];
+            s16 *offsets;
+            u8 *frame;
+            u16 hEC;
+            s16 hEE, hF0;
             s16 hF2, hF4;
             u8 padF6[0xA];
         } draw;
@@ -4029,6 +4036,7 @@ typedef struct OpusPool {
 typedef struct ScriptThread {
     union {
         float v00[4];
+        s32 words[4];
         ScriptSub *unit;
         struct ScriptThread *self;
     } result;
@@ -4055,6 +4063,47 @@ typedef struct ScriptThread {
     u8 pad3B4[4];
     u16 h3B8;
 } ScriptThread;
+
+typedef union OppAnimColor {
+    int word;
+    u16 half[2];
+    u8 channel[4];
+} OppAnimColor;
+
+typedef struct AnimWork {
+    u8 *pc;
+    ShapeAnimation *animation;
+    union {
+        int word;
+        struct {
+            u8 flags;
+            u8 commandDelay;
+            u8 frameDelay;
+            u8 frame;
+        } state;
+    } control;
+    int w0C;
+    float position[3];
+    OppAnimColor color;
+    u8 pad20[0xC];
+    OppAnimColor colorStep;
+    u8 pad30[0xC];
+    int w3C;
+    float finishArgs[3];         /* position or bone parameters, selected by finishMode */
+    u16 subIndex;
+    u8 finishMode;
+    u8 loopCount;
+} AnimWork;
+
+typedef struct OppAnimList {
+    u16 count;
+    u16 h02;
+    u32 w04;
+    u8 pad08[0x18];
+    AnimWork entries[0];
+} OppAnimList;
+
+typedef u8 *(*OppAnimHandler)(ScriptThread *, OpusPool *, u8 *, AnimWork *);
 
 typedef struct Counter16 {
     s16 pad;
@@ -4587,28 +4636,6 @@ typedef struct W10Callback {    /* DEBT(NAME): guessed; 16-byte record */
     u16 count;      /* remaining runs, 0 = unlimited */
     u16 pad;
 } W10Callback;
-
-typedef struct W10Actor {
-    u8 pad00[0x19];
-    u8 flags19;
-    u8 pad1A[0x8E];
-    s16 hA8;
-    u8 padAA[0xE];
-    u16 hB8;
-    u8 padBA;
-    u8 bBB;
-} W10Actor;
-
-typedef struct W10Ctx {
-    u8 pad000[0x214];
-    s16 h214;
-    u8 pad216[4];
-    s16 h21A;
-    u8 pad21C[4];
-    W10Actor *actor;        /* 220 */
-    u8 pad224[0xDC];
-    IdList list300;
-} W10Ctx;
 
 /* DEBT(NAME): dual-output (primary/mirror) sound/debug dispatcher flags, guessed */
 typedef struct W10Dual { u8 pad0[0x10]; s8 mirror; u8 pad11[3]; s8 primary; s8 mode15; } W10Dual;

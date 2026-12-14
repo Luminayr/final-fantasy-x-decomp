@@ -29,35 +29,6 @@ void func_0027F3A0(G4PtPlayer *p);
 extern int D_00703E28;
 void op_et_encount_effect_on(int a, int b);
 
-/* ---- #89 c_2AE200 ---- */
-typedef struct G4AnimWork { /* DEBT(NAME): AnimWork view with word fields for opp_anmm_anm */
-    int w0;
-    int w4;
-    int w8;
-    int wC;
-    float f10;
-    float f14;
-    float f18;
-    int w1C;
-    u8 pad20[0xC];
-    int w2C;
-    u8 pad30[0xC];
-    int w3C;
-    float f40;
-    float f44;
-    float f48;
-    u16 h4C;
-    u8 b4E;
-    u8 b4F;
-} G4AnimWork;
-
-typedef struct G4AnimRes { /* DEBT(NAME): AnimRes view with table at +0x60 */
-    u8 pad00[0x20];
-    u8 *p20;
-    u8 pad24[0x3C];
-    u8 *p60[1];
-} G4AnimRes;
-
 /* ---- #91, #92 c_2D1D68 ---- */
 extern s8 D_00561F10[];
 extern char D_00575FF0[];

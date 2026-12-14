@@ -22,30 +22,17 @@ typedef struct {
     u8 src;
 } OppCmdCopy;
 
-typedef struct {
-    u8 pad0[0xC0];
-    float scale[4];
-    u8 padD0[0x140];
-    u8 b210;
-    u8 pad211[9];
-    u16 h21A;
-    u8 pad21C[2];
-    s8 b21E;
-    u8 pad21F;
-    OppSubRec *sub;
-} OppAnimCtx;
-
-OppCmd16 *opp_anmm_scale(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
+OppCmd16 *opp_anmm_scale(ScriptThread *o, int b, OppCmd16 *p, u8 *w)
 {
     u16 v = p->arg;
 
-    *(u16 *)(w + D_00373720[(o->h21A & 0x7000) >> 12]) = v;
+    *(u16 *)(w + D_00373720[(o->flags & 0x7000) >> 12]) = v;
     return p + 1;
 }
 
-OppCmd16 *func_002AE620(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
+OppCmd16 *func_002AE620(ScriptThread *o, int b, OppCmd16 *p, u8 *w)
 {
-    register u32 idx __asm__("$9") = o->h21A & 0x7000; /* DEBT(REG): idx in $9 holds the animation channel selector used to index the destination offsets. */
+    register u32 idx __asm__("$9") = o->flags & 0x7000; /* DEBT(REG): idx in $9 holds the animation channel selector used to index the destination offsets. */
     register s16 *tbl __asm__("$10") = D_00373720; /* DEBT(REG): tbl in $10 holds the animation channel-to-offset table base. */
     register s32 arg __asm__("$11") = p->arg; /* DEBT(REG): arg in $11 holds the animation command scalar passed to the random vector calculation. */
     register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
@@ -93,38 +80,38 @@ OppCmd16 *func_002AE620(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
     }
 }
 
-OppCmdRgba *opp_anmm_rgba(AnimCtx *o, int b, OppCmdRgba *p, AnimWork *w)
+OppCmdRgba *opp_anmm_rgba(ScriptThread *o, int b, OppCmdRgba *p, AnimWork *w)
 {
-    if (o->h21A & 0x1000) {
-        w->h2C = p->lo;
-        w->h2E = p->hi;
+    if (o->flags & 0x1000) {
+        w->colorStep.half[0] = p->lo;
+        w->colorStep.half[1] = p->hi;
     } else {
-        w->h1C = p->lo;
-        w->h1E = p->hi;
+        w->color.half[0] = p->lo;
+        w->color.half[1] = p->hi;
     }
     return p + 1;
 }
 
-u16 *opp_anmm_fin(AnimCtx *o, int b, u16 *p, AnimWork *w)
+u16 *opp_anmm_fin(ScriptThread *o, int b, u16 *p, AnimWork *w)
 {
-    w->b4E = (s16)o->h21A >> 12;
-    if (w->b4E == 2) {
-        w->f40 = w->f10;
-        w->f44 = w->f14;
-        w->f48 = w->f18;
+    w->finishMode = (s16)o->flags >> 12;
+    if (w->finishMode == 2) {
+        w->finishArgs[0] = w->position[0];
+        w->finishArgs[1] = w->position[1];
+        w->finishArgs[2] = w->position[2];
     }
     return p + 1;
 }
 
-u16 *func_002AE728(AnimCtx *o, int b, u16 *p, AnimWork *w)
+u16 *func_002AE728(ScriptThread *o, int b, u16 *p, AnimWork *w)
 {
-    u8 *q = (u8 *)&w->h1C;
+    u8 *q = w->color.channel;
     u16 mask = 0x1000;
     int i;
 
     p++;
     for (i = 0; i < 4; i++) {
-        if ((s16)o->h21A & mask) {
+        if ((s16)o->flags & mask) {
             q[i] = *(u8 *)p;
             p++;
         }
@@ -133,22 +120,22 @@ u16 *func_002AE728(AnimCtx *o, int b, u16 *p, AnimWork *w)
     return p;
 }
 
-u8 *func_002AE770(s32 a, s32 b, u8 *p, u8 *q) {
-    q[0x4F] = p[2]; /* DEBT(CAST): record types unknown, raw byte offset */
+u8 *func_002AE770(ScriptThread *o, int b, u8 *p, AnimWork *w) {
+    w->loopCount = p[2];
     return p + 4;
 }
 
-u8 *opp_anmm_jloop(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
+u8 *opp_anmm_jloop(ScriptThread *o, int b, OppCmd16 *p, AnimWork *w)
 {
-    if (--w->b4F != 0) {
+    if (--w->loopCount != 0) {
         return (u8 *)p + p->arg;
     }
     return (u8 *)(p + 1);
 }
 
-OppCmd16 *func_002AE7B0(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
+OppCmd16 *func_002AE7B0(ScriptThread *o, int b, OppCmd16 *p, u8 *w)
 {
-    register u32 idx __asm__("$9") = o->h21A & 0x7000; /* DEBT(REG): idx in $9 holds the animation channel selector used to index the destination offsets. */
+    register u32 idx __asm__("$9") = o->flags & 0x7000; /* DEBT(REG): idx in $9 holds the animation channel selector used to index the destination offsets. */
     register s16 *tbl __asm__("$10") = D_00373720; /* DEBT(REG): tbl in $10 holds the animation channel-to-offset table base. */
     register s32 arg __asm__("$11") = p->arg; /* DEBT(REG): arg in $11 holds the animation command scalar passed to the random vector calculation. */
     register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
@@ -198,7 +185,7 @@ OppCmd16 *func_002AE7B0(AnimCtx *o, int b, OppCmd16 *p, u8 *w)
 
 #include "vu0.h"
 
-u8 *func_002AE840(AnimCtx *o, int b, u8 *p, AnimWork *w)
+u8 *func_002AE840(ScriptThread *o, int b, u8 *p, AnimWork *w)
 {
     register s32 n256 __asm__("$7") = 0x100; /* DEBT(REG): n256 in $7 holds the 256-valued bound for the randomized command. */
     register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
@@ -235,7 +222,7 @@ u8 *func_002AE840(AnimCtx *o, int b, u8 *p, AnimWork *w)
     return p + off;
 }
 
-u8 *opp_anmm_rgba3(AnimCtx *o, int b, u8 *p, AnimWork *w)
+u8 *opp_anmm_rgba3(ScriptThread *o, int b, u8 *p, AnimWork *w)
 {
     s16 off = *(s16 *)(p + 2);
     u8 target = p[4];
@@ -259,19 +246,19 @@ u8 *opp_anmm_rgba3(AnimCtx *o, int b, u8 *p, AnimWork *w)
     return p + 6;
 }
 
-OppCmdCopy *func_002AE930(AnimCtx *o, AnimRes *r, OppCmdCopy *p, AnimWork *w)
+OppCmdCopy *func_002AE930(ScriptThread *o, OpusPool *r, OppCmdCopy *p, AnimWork *w)
 {
-    *(float *)((u8 *)w + p->dst) = *(float *)(r->p20 + (w->h4C << 8) + p->src);
+    *(float *)((u8 *)w + p->dst) = *(float *)((u8 *)r->slots.subs + (w->subIndex << 8) + p->src);
     return p + 1;
 }
 
-OppCmdCopy *func_002AE960(OppAnimCtx *o, s32 arg1, OppCmdCopy *p, u8 *w) {
+OppCmdCopy *func_002AE960(ScriptThread *o, s32 arg1, OppCmdCopy *p, u8 *w) {
     float *dst;
     float scale;
     u8 off = p->dst;
 
-    MsGetChrScale(o->sub->chr_id, o->scale);
-    scale = o->scale[1];
+    MsGetChrScale(o->sub->b18, o->mC0[0]);
+    scale = o->mC0[0][1];
     if (scale < 0.0f) {
         scale = -scale;
     }
@@ -334,36 +321,36 @@ s16 *func_002AE9E0(void *o, void *r, s16 *p, u8 *w)
     }
 }
 
-OppCmd16 *opp_anmm_fin_en_bone5(s32 arg0, AnimRes *r, OppCmd16 *p, AnimWork *w) {
+OppCmd16 *opp_anmm_fin_en_bone5(s32 arg0, OpusPool *r, OppCmd16 *p, AnimWork *w) {
     float parent_f;
     s16 *tbl;
     s16 count;
     s32 parent;
     s16 idx;
-    OppSubRec *sub;
+    ScriptSub *sub;
 
     tbl = (s16 *)((u8 *)p + p->arg);
     count = *tbl;
-    sub = &((OppSubRec *)r->p20)[w->h4C];
+    sub = &r->slots.subs[w->subIndex];
     idx = func_002B3D68(count);
     if (idx >= count) {
         idx = count - 1;
     }
     count = tbl[idx + 1];
-    parent = (s16)Ch_ElemGetParent(owu_chr_hd[sub->chr_id], count);
+    parent = (s16)Ch_ElemGetParent(owu_chr_hd[sub->b18], count);
     parent_f = (float)((parent <= -1) ? 0 : parent);
-    w->f40 = (float)count;
-    w->f44 = parent_f;
+    w->finishArgs[0] = (float)count;
+    w->finishArgs[1] = parent_f;
     func_002B2298();
-    w->f48 = func_002B3DF8(1.0f);
-    w->b4E = 4;
+    w->finishArgs[2] = func_002B3DF8(1.0f);
+    w->finishMode = 4;
     return p + 1;
 }
 
-OppCmd16 *opp_anmm_fin_en_bone3x(AnimCtx *o, int b, OppCmd16 *p, AnimWork *w)
+OppCmd16 *opp_anmm_fin_en_bone3x(ScriptThread *o, int b, OppCmd16 *p, AnimWork *w)
 {
-    w->f40 = p->arg;
-    w->b4E = 5;
+    w->finishArgs[0] = p->arg;
+    w->finishMode = 5;
     return p + 1;
 }
 
@@ -373,24 +360,24 @@ float opus_cwidth_scale_get(int id, int v);
 float opus_cscale_get(int id, int flag);
 float opus_cwidth_scale_get(int id, int v);
 
-s16 *opp_anmm_scale_cscale(OppAnimCtx *o, AnimRes *r, s16 *p, AnimWork *w)
+s16 *opp_anmm_scale_cscale(ScriptThread *o, OpusPool *r, s16 *p, AnimWork *w)
 {
-    OppSubRec *sub = &((OppSubRec *)r->p20)[w->h4C];
-    int mode = o->h21A & 0xE00;
-    s16 *dst = (s16 *)((u8 *)w + D_00373720[(o->h21A & 0x7000) >> 12]);
+    ScriptSub *sub = &r->slots.subs[w->subIndex];
+    int mode = o->flags & 0xE00;
+    s16 *dst = (s16 *)((u8 *)w + D_00373720[(o->flags & 0x7000) >> 12]);
     s16 v = *dst;
     float f = v;
 
     switch (mode) {
     case 0:
-        f *= opus_cscale_get(sub->chr_id, o->b21E);
+        f *= opus_cscale_get(sub->b18, o->b21E);
         break;
     case 0x400:
-        f *= opus_cwidth_scale_get(sub->chr_id, o->b21E);
+        f *= opus_cwidth_scale_get(sub->b18, o->b21E);
         break;
     case 0x800:
-        MsGetChrScale(sub->chr_id, o->scale);
-        f *= o->scale[1];
+        MsGetChrScale(sub->b18, o->mC0[0]);
+        f *= o->mC0[0][1];
         if (f < 0.0f) {
             f = -f;
         }
@@ -407,12 +394,12 @@ s16 *opp_anmm_scale_cscale(OppAnimCtx *o, AnimRes *r, s16 *p, AnimWork *w)
     return p + 3;
 }
 
-u8 *func_002AECB8(AnimCtx *o, OpusPool *r, u8 *p, AnimWork *w)
+u8 *func_002AECB8(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
 {
-    int i = opus_get_weapon_index_by_chrid(opusSlotAt(r, w->h4C)->b18);
+    int i = opus_get_weapon_index_by_chrid(opusSlotAt(r, w->subIndex)->b18);
     int v;
 
-    if (!(o->h21A & 0x1000)) {
+    if (!(o->flags & 0x1000)) {
         v = D_00703E20.b6C[i] + 1;
         if (v >= 0x7F) {
             v = 0x7F;
@@ -429,11 +416,11 @@ u8 *func_002AECB8(AnimCtx *o, OpusPool *r, u8 *p, AnimWork *w)
 
 float opus_cwidth_scale_get(int id, int v);
 
-u8 *opp_anmm_gw_wscale(ScriptThread *o, AnimRes *r, u8 *p, AnimWork *w)
+u8 *opp_anmm_gw_wscale(ScriptThread *o, OpusPool *r, u8 *p, AnimWork *w)
 {
     u8 ofs = p[2];
 
-    *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(((ScriptSub *)(r->p20 + (w->h4C << 8)))->b18, o->b21E);
+    *(float *)((u8 *)w + ofs) *= opus_cwidth_scale_get(((ScriptSub *)((u8 *)r->slots.subs + (w->subIndex << 8)))->b18, o->b21E);
     return p + 4;
 }
 
@@ -472,7 +459,7 @@ void _opp_func_002B2A80(u8 *p, int n, int a, int b) __asm__("func_002B2A80");
 #define OPP2_SEQ() __asm__ volatile("") /* DEBT(ORDER): Separate GS packet stores from adjacent field calculations. */
 #define OPP2_KEEP(x) __asm__ volatile("" : "+r"(x)) /* DEBT(ORDER): Materialize the operand before subsequent packet fields are computed. */
 
-void func_002AEDC0(AnimCtx *o, void *b)
+void func_002AEDC0(ScriptThread *o, void *b)
 {
     /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     u8 *t;
@@ -501,7 +488,7 @@ void func_002AEDC0(AnimCtx *o, void *b)
     p = (OppSpritePacket *)*(u8 **)((u8 *)b + 0x54);
     OPP2_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of extracting the GS mode field. */
     fl = v0 & 0xFFFF;
-    t = (u8 *)o->p220;
+    t = (u8 *)o->sub;
     if (fl == 0) {
         fl = 0xD00;
     } else {
@@ -640,7 +627,7 @@ void _opp_func_002B39C0(int n) __asm__("func_002B39C0");
 /* DEBT(ORDER): same, and keeps the value x in its register (no constant propagation) */
 #define OPP_KEEP(x) __asm__ volatile("" : "+r"(x)) /* DEBT(ORDER): Materialize the operand before subsequent packet fields are computed. */
 
-void func_002AEFB8(W10Actor *a)
+void func_002AEFB8(ScriptSub *a)
 {
     /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     u8 *t = (u8 *)a;

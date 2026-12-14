@@ -1711,11 +1711,11 @@ u16 *opu_ffx(ScriptThread *th, u16 *pc)
 }
 
 /* DEBT(CAST): bytecode stream read as raw bytes */
-u8 *func_0029D838(AnimCtx *o, u8 *p)
+u8 *func_0029D838(ScriptThread *o, u8 *p)
 {
     int a = *(u16 *)(p + 2);
 
-    switch ((s16)o->h21A & 0xF000) {
+    switch ((s16)o->flags & 0xF000) {
     case 0:
         AtelSetEffectFlag(a);
         p += 4;
@@ -1724,7 +1724,7 @@ u8 *func_0029D838(AnimCtx *o, u8 *p)
         if (func_0014AA50(a) != 0) {
             p += 4;
         } else {
-            o->b210 = 1;
+            o->f210 = 1;
         }
         break;
     }
