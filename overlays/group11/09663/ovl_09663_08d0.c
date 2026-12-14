@@ -1,5 +1,5 @@
 #include "ffx/oef2.h"
-#include "p8_types.h"
+#include "p8_hit_effect.h"
 /* 09663 unique init function (596 B). */
 
 extern u8 g_heap_base[];
@@ -7,74 +7,72 @@ extern u8 *g_ptr_4fb0;
 extern u8 *g_ptr_6300;
 extern u8 *g_ptr_6304;
 extern P8PppMgr g_work_4fb8;
-extern u8 g_obj_5000[];
+extern P8PObj g_obj_5000[16];
 extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
-extern u8 g_tbl_428[];
-extern u8 g_tbl_480[];
-extern struct { u8 pad[0x1E4]; int cnt; } g_tbl_4d0;
-extern u8 g_fade_4f30[];
-extern u8 fn_ovl_0bb0[];
+extern ScriptSlotCallback g_tbl_428[];
+extern P8SeqCmd g_tbl_480[];
+extern P8Targets g_tbl_4d0;
+extern P8Fade g_fade_4f30[2];
+extern void fn_ovl_0bb0(struct ScriptWork *, int);
 extern void fn_ovl_0b28(P8Task *);
-extern u8 fn_ovl_3ec8[];
+extern void fn_ovl_3ec8(P8PObj *);
 
-extern void fn_ovl_3830(void *, void *, void *, int);
-extern void fn_ovl_23d8(void *);
+extern void fn_ovl_3830(P8PppMgr *, void *, void *, int);
+extern int fn_ovl_23d8(s8 *);
 extern float fn_ovl_0ec0(int);
 extern float func_002B3DF8(float);
-extern void fn_ovl_3908(void *, void *, int, int, int, void *, float);
+extern P8PObj *fn_ovl_3908(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_0fe8(int, void *, int);
 extern int fn_ovl_0d98(int);
-extern void fn_ovl_3090(void *, void *, void *);
+extern void fn_ovl_3090(P8SoundSequence *, void *, P8SeqCmd *);
 extern void fn_ovl_4408(float, float);
-extern void fn_ovl_4cd8(void *, float, float, int, int);
+extern void fn_ovl_4cd8(P8Fade *, float, float, int, int);
 extern void fn_ovl_2e18(int);
 extern P8Task *fn_ovl_35a8(P8TaskFn);
 extern void fn_ovl_3770(P8Task *);
 
 int ovl_09663_08d0(void)
 {
-    s8 targets[16];
-    u8 *s6 = g_heap_base;
-    P8PppMgr *fp;
-    u8 *s1;
-    int s3;
-    int s2 = 0;
-    float f21;
-    void **tbl;
+    s8 order[16];
+    u8 *heap = g_heap_base;
+    P8PppMgr *mgr;
+    P8PObj *obj;
+    int i;
+    int delay = 0;
+    float heading;
 
-    g_ptr_6300 = s6;
-    g_ptr_6304 = s6 + 0x40000;
-    g_ptr_4fb0 = s6 + 0x140000;
-    fp = &g_work_4fb8;
-    fp->cfg = op_oef2_a_get(&g_res_data, 8, 0);
-    fn_ovl_3830(fp, g_hdr_40, g_ptr_6300, 0x40000);
-    fn_ovl_23d8(targets);
-    s1 = g_obj_5000;
-    f21 = fn_ovl_0ec0(-1);
-    tbl = (void **)g_tbl_428;
-    tbl[15] = fn_ovl_0bb0;
+    g_ptr_6300 = heap;
+    g_ptr_6304 = heap + 0x40000;
+    g_ptr_4fb0 = heap + 0x140000;
+    mgr = &g_work_4fb8;
+    mgr->cfg = op_oef2_a_get(&g_res_data, 8, 0);
+    fn_ovl_3830(mgr, g_hdr_40, g_ptr_6300, 0x40000);
+    fn_ovl_23d8(order);
+    obj = g_obj_5000;
+    heading = fn_ovl_0ec0(-1);
+    g_tbl_428[15] = fn_ovl_0bb0;
 
-    for (s3 = 0; s3 < g_tbl_4d0.cnt; s3++) {
-        int s0 = targets[s3];
-        float r = func_002B3DF8(0.2f) * 0.2f + 0.2f;
-        u8 *buf;
+    for (i = 0; i < g_tbl_4d0.total; i++) {
+        int slot = order[i];
+        float scale = func_002B3DF8(0.2f) * 0.2f + 0.2f;
+        P8HitSound *hit;
 
-        fn_ovl_3908(fp, s1, 0, s2, 0x14, fn_ovl_3ec8, r);
-        s2 += 0x14;
-        fn_ovl_0fe8(s0, s1 + 0xD0, 5);
-        *(float *)(s1 + 0xC4) = f21;
-        *(int *)(s1 + 0x120) = fn_ovl_0d98(s0);
-        buf = s6 + ((s3 << 6) + 0x1C0000);
-        fn_ovl_3090(buf, &g_res_data, g_tbl_480);
-        *(void **)(s1 + 0x110) = buf;
-        *(void **)(s1 + 0x108) = g_tbl_428;
-        s1 += 0x130;
+        fn_ovl_3908(mgr, obj, 0, delay, 0x14, fn_ovl_3ec8, scale);
+        delay += 0x14;
+        fn_ovl_0fe8(slot, obj->trans.f, 5);
+        obj->rot.v.y = heading;
+        obj->param.chr = fn_ovl_0d98(slot);
+        hit = (P8HitSound *)(heap + 0x1C0000) + i;
+        fn_ovl_3090(&hit->sound, &g_res_data, g_tbl_480);
+        obj->attachment = &hit->sound;
+        obj->slotCallbacks = g_tbl_428;
+        obj++;
     }
 
     fn_ovl_4408(-0.2f, 0.0f);
     fn_ovl_4cd8(g_fade_4f30, 1.0f, 0.5f, 8, 0);
-    fn_ovl_4cd8(g_fade_4f30 + 0x40, 0.5f, 1.0f, 0x10, s2 + 0x14);
+    fn_ovl_4cd8(&g_fade_4f30[1], 0.5f, 1.0f, 0x10, delay + 0x14);
     fn_ovl_2e18(1);
     fn_ovl_3770(fn_ovl_35a8(fn_ovl_0b28));
     return 0;

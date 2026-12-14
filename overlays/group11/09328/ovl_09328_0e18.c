@@ -1,67 +1,27 @@
-#include "common.h"
+#include "particle_flight.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad00[0x10];
-    s32 fn10;
-} SubTask;
-
-typedef struct {
-    u8 pad00[0x8];
-    SubTask *sub08;
-    u8 pad0C[0x8];
-    s32 state14;
-} Task0E18;
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
-typedef struct {
-    u8 pad00[0xD0];
-    Vec4 vecD0;
-    u8 padE0[0x40];
-    s32 w120;
-} Obj6418;
-
-typedef struct {
-    u8 pad00[0x10];
-    Vec4 pos;
-    u8 pad20[0x240];
-    Vec4 pos260;
-    float vx;
-    float vy;
-    float vz;
-    float vw;
-    void *cb280;
-    void *cb284;
-    u8 pad288[0xC];
-    s32 w294;
-    u16 flags298;
-    u8 pad29A[0x6];
-} Work2A0;
 
 extern u8 D_01B064B8[];
 extern u8 D_01B064E0[];
-extern u8 D_01B06528[];
+extern P8PppMgr D_01B06528;
 extern void *D_01B0656C;
-extern u8 D_01B00880[];
-extern u8 D_01B04650[];
+extern void D_01B00880(P8Task *);
+extern void D_01B04650(P8PObj *);
 
 extern s32 func_01B03210(void *);
 extern void func_01B01770(s32, void *, s32);
 extern void func_01B03A10(void *, void *);
 extern s32 func_01B03870(void *);
 extern s32 func_01B04170(void *, void *);
-extern Obj6418 *func_01B06418(void);
-extern void func_01B04090(void *, void *, s32, s32, s32, void *, float);
-extern void func_01B011C0(void *);
+extern P8PObj *func_01B06418(void);
+extern P8PObj *func_01B04090(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
+extern void func_01B011C0(Flight *);
 extern void func_002DD0B0(void *, void *);
 extern s32 func_01B01520(s32);
 
-void ovl_09328_0e18(Task0E18 *s2)
+void ovl_09328_0e18(P8Task *s2)
 {
-    Vec4 v;
+    P9Vec v;
     s32 s1 = func_01B03210(D_01B064B8);
     s32 s0;
     s32 r;
@@ -69,57 +29,61 @@ void ovl_09328_0e18(Task0E18 *s2)
     func_01B01770(-1, &v, 0);
     func_01B03A10(D_01B064E0, &v);
     s0 = func_01B03870(D_01B064E0);
-    r = func_01B04170(D_01B06528, D_01B0656C);
+    r = func_01B04170(&D_01B06528, D_01B0656C);
     if (r == 1 && s1 == 1 && s0 == 1) {
-        s2->state14 = 3;
-        s2->sub08->fn10 = (s32)D_01B00880;
+        s2->arg.value = 3;
+        s2->top->fn = D_01B00880;
     }
 }
 
-void ovl_09328_0ed8(Work2A0 *s0)
+void ovl_09328_0ed8(Flight *s0)
 {
     if (s0->pos.x > -55.0f && s0->pos.x < 55.0f && s0->pos.z > -91.0f && s0->pos.y >= 0.0f) {
-        Obj6418 *obj;
+        P8PObj *obj;
 
-        s0->flags298 |= 2;
-        if (s0->vy != 0.0f) {
-            float t = 1.0f - (-(s0->pos.y - s0->vy) / s0->vy);
-            s0->pos.x -= s0->vx * t;
-            s0->pos.z -= s0->vz * t;
+        s0->flags |= 2;
+        if (s0->vel.y != 0.0f) {
+            float t = 1.0f - (-(s0->pos.y - s0->vel.y) / s0->vel.y);
+            s0->pos.x -= s0->vel.x * t;
+            s0->pos.z -= s0->vel.z * t;
         }
         s0->pos.y = 0.0f;
+        /* DEBT(ORDER): Commit the vertical clamp before preparing the copy. */
         __asm__ volatile("" : : : "memory");
         {
-            u_long128 *dst = (u_long128 *)&s0->pos260;
+            u_long128 *dst = (u_long128 *)&s0->target;
             u_long128 *src = (u_long128 *)&s0->pos;
-            register u_long128 _t __asm__("$7");
+            /* DEBT(REG): Use a3 for the quadword stored in the allocation call delay slot. */
+            register u_long128 value __asm__("$7");
+            /* DEBT(ORDER): Form both addresses before the allocation call. */
             __asm__("" : "+r"(dst), "+r"(src));
-            _t = *src;
-            *dst = _t;
+            value = *src;
+            *dst = value;
             obj = func_01B06418();
             if (obj != 0) {
-                func_01B04090(D_01B06528, obj, 0, 0, 0, 0, 0.12f);
-                {
-                    register u_long128 *d2 __asm__("$3") = (u_long128 *)&obj->vecD0;
-                    __asm__("" : "+r"(d2));
-                    _t = *dst;
-                    *d2 = _t;
-                }
+                u_long128 *out;
+
+                func_01B04090(&D_01B06528, obj, 0, 0, 0, 0, 0.12f);
+                out = (u_long128 *)&obj->trans;
+                /* DEBT(ORDER): Compute the translation address before reloading the impact position. */
+                __asm__("" : "+r"(out));
+                value = *dst;
+                *out = value;
             }
         }
-        s0->cb280 = 0;
+        s0->cbMove = 0;
         func_01B011C0(s0);
     }
 }
 
-void ovl_09328_1040(Work2A0 *s1)
+void ovl_09328_1040(Flight *s1)
 {
-    Obj6418 *s0 = func_01B06418();
+    P8PObj *s0 = func_01B06418();
 
     if (s0 != 0) {
-        func_01B04090(D_01B06528, s0, 0, 0, 0, D_01B04650, 0.12f);
-        func_002DD0B0(&s0->vecD0, &s1->pos260);
-        s0->w120 = func_01B01520(s1->w294);
+        func_01B04090(&D_01B06528, s0, 0, 0, 0, D_01B04650, 0.12f);
+        func_002DD0B0(&s0->trans, &s1->target);
+        s0->param.chr = func_01B01520(s1->index);
         func_01B011C0(s1);
     }
 }

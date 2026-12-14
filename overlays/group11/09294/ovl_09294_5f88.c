@@ -1,19 +1,6 @@
-#include "p8_types.h"
+#include "bounce_particle.h"
 
-typedef struct Unk5F88Item Unk5F88Item;
-struct Unk5F88Item {
-    u8 pad0[0x3C];
-    float unk3C;
-    u8 pad40[0x18];
-    s32 unk58;
-    u32 unk5C;
-    u32 unk60;
-    s32 unk64;
-    u16 unk68;
-    u8 pad6A[6];
-};
-
-extern Unk5F88Item *D_01B0CC60;
+extern BounceParticle *D_01B0CC60;
 extern s32 D_01B0CC64;
 extern s32 D_01B0CC68;
 
@@ -21,13 +8,13 @@ extern P8Task *func_01B03D98(P8TaskFn);
 extern void func_01B03F60(P8Task *);
 extern void func_01B060A0(P8Task *);
 
-void *func_01B05F88(Unk5F88Item *buf, s32 count) {
+P8Task *func_01B05F88(BounceParticle *buf, s32 count) {
     s32 i;
     P8Task *task;
 
     D_01B0CC60 = buf;
     for (i = 0; i < count; i++, buf++) {
-        buf->unk64 = 0;
+        buf->active = 0;
     }
     D_01B0CC64 = 0;
     D_01B0CC68 = count;
@@ -36,24 +23,24 @@ void *func_01B05F88(Unk5F88Item *buf, s32 count) {
     return task;
 }
 
-Unk5F88Item *func_01B06010(void) {
+BounceParticle *func_01B06010(void) {
     s32 i;
     s32 idx;
 
     idx = D_01B0CC64;
     for (i = 0; i < D_01B0CC68; i++) {
-        Unk5F88Item *p = &D_01B0CC60[idx];
+        BounceParticle *p = &D_01B0CC60[idx];
 
         idx++;
         if (idx >= D_01B0CC68) {
             idx = 0;
         }
-        if (p->unk64 == 0) {
-            p->unk5C = 0x80808080;
-            p->unk60 = 0x80808080;
-            p->unk58 = 0;
-            p->unk3C = 1.0f;
-            p->unk64 = 1;
+        if (p->active == 0) {
+            p->startColor.packed = 0x80808080;
+            p->endColor.packed = 0x80808080;
+            p->colorFrame = 0;
+            p->friction = 1.0f;
+            p->active = 1;
             D_01B0CC64 = idx;
             return p;
         }

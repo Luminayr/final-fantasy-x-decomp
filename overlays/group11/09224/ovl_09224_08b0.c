@@ -78,7 +78,7 @@ s32 ovl_09224_08b0(void)
         w->cbMove = D_01B00C48;
         w->cbHit = D_01B00DA0;
         w->delay = 28;
-        w->unk294 = 0;
+        w->index = 0;
         tex = *func_01B04110(s4, 0);
         func_01B04F48(&w->animation, tex);
         w->flags = 1;

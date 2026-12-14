@@ -1,29 +1,28 @@
 #include "p8_particle_setup.h"
+#include "p8_hit_effect.h"
 /* 09538 effect initializer (472 B). */
-
-typedef struct { u8 pad00[0x1E4]; int count; } OvlInfo;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern u8 g_ovl_dat_3cb8[];
-extern u8 g_ovl_dat_0360[];
+extern void g_ovl_dat_3cb8(P8PObj *);
+extern P8SeqCmd g_ovl_dat_0360[];
 extern int g_ovl_dat_0378[];
-extern OvlInfo g_ovl_info;
+extern P8Targets g_ovl_info;
 extern u8 g_ovl_dat_41f8[];
 extern void *g_ovl_ptr_5560;
 extern void *g_ovl_ptr_5564;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 
-extern void fn_ovl_3620(void *, void *, void *, int);
+extern void fn_ovl_3620(P8PppMgr *, void *, void *, int);
 extern int fn_ovl_21c8(signed char *);
 extern void fn_ovl_0cb0(int);
 extern float func_002B3DF8(float);
-extern void fn_ovl_36f8(void *, void *, int, int, float, int, void *);
+extern P8PObj *fn_ovl_36f8(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_0dd8(int, void *, int);
 extern int fn_ovl_0b88(int);
-extern void fn_ovl_2e80(void *, void *, void *);
+extern void fn_ovl_2e80(P8SoundSequence *, void *, P8SeqCmd *);
 extern void fn_ovl_27c0(int, void *, void *);
 extern P8Task *fn_ovl_3398(P8TaskFn);
 extern void fn_ovl_3560(P8Task *);
@@ -46,16 +45,17 @@ int ovl_09538_07c0(void)
     fn_ovl_21c8(order);
     ctx = g_ovl_ctx;
     fn_ovl_0cb0(-1);
-    for (i = 0; i < g_ovl_info.count; i++) {
+    for (i = 0; i < g_ovl_info.total; i++) {
         int idx = order[i];
-        u8 *q;
-        fn_ovl_36f8(mgr, ctx, 0, delay, func_002B3DF8(0.2f) * 0.2f + 0.2f, 18, g_ovl_dat_3cb8);
+        P8HitSound *hit;
+        float scale = func_002B3DF8(0.2f) * 0.2f + 0.2f;
+        fn_ovl_36f8(mgr, ctx, 0, delay, 18, g_ovl_dat_3cb8, scale);
         delay += 15;
         fn_ovl_0dd8(idx, &ctx->trans.v.x, 5);
         ctx->param.chr = fn_ovl_0b88(idx);
-        q = p + ((i << 6) + 0x140000);
-        fn_ovl_2e80(q, g_ovl_res, g_ovl_dat_0360);
-        ctx->attachment = q;
+        hit = (P8HitSound *)(p + 0x140000) + i;
+        fn_ovl_2e80(&hit->sound, g_ovl_res, g_ovl_dat_0360);
+        ctx->attachment = &hit->sound;
         ctx++;
     }
     d = delay - 15;

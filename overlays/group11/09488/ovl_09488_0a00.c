@@ -1,27 +1,16 @@
 #include "p8_particle_setup.h"
-
-typedef struct {
-    u8 pad00[0x1E4];
-    int count;
-} OvlCount;
-
-typedef struct {
-    float f00;
-    u8 pad04[0x0C];
-    float f10;
-    u8 pad14[0x2C];
-} OvlLight;
+#include "p8_hit_effect.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
-extern u8 g_ovl_dat_0590[];
+extern P8SeqCmd g_ovl_dat_0590[];
 extern int g_ovl_dat_05a8[];
 extern int g_ovl_dat_05b8[];
-extern OvlCount g_ovl_dat_0608;
-extern u8 g_ovl_dat_4050[];
+extern P8Targets g_ovl_dat_0608;
+extern void g_ovl_dat_4050(P8PObj *);
 extern u8 g_ovl_4808[];
-extern OvlLight g_ovl_4830[];
+extern P8Fade g_ovl_4830[];
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_48f0[];
 extern void *g_ovl_ptr_5bf0;
@@ -33,15 +22,15 @@ extern int fn_ovl_0f20(int);
 extern float fn_ovl_1048(int);
 extern void fn_ovl_1170(int, void *, int);
 extern int fn_ovl_15e8(int);
-extern int fn_ovl_2560(void *);
+extern int fn_ovl_2560(s8 *);
 extern void fn_ovl_2b58(int, void *, void *);
 extern void fn_ovl_2fa0(int);
-extern void fn_ovl_3218(void *, void *, void *);
+extern void fn_ovl_3218(P8SoundSequence *, void *, P8SeqCmd *);
 extern P8Task *fn_ovl_3730(P8TaskFn);
 extern void fn_ovl_38f8(P8Task *);
-extern void fn_ovl_39b8(void *, void *, void *, int);
-extern int fn_ovl_3a90(void *, void *, float, int, int, int, void *);
-extern void fn_ovl_45c0(void *, float, float, int, int);
+extern void fn_ovl_39b8(P8PppMgr *, void *, void *, int);
+extern P8PObj *fn_ovl_3a90(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
+extern void fn_ovl_45c0(P8Fade *, float, float, int, int);
 
 int ovl_09488_0a00(void)
 {
@@ -49,7 +38,7 @@ int ovl_09488_0a00(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    OvlLight *l;
+    P8Fade *fade;
     float ang;
     int delay;
     int i;
@@ -64,13 +53,13 @@ int ovl_09488_0a00(void)
     ang = fn_ovl_1048(-1);
 
     delay = 0;
-    for (i = 0; i < g_ovl_dat_0608.count; i++, ctx++, delay += 35) {
+    for (i = 0; i < g_ovl_dat_0608.total; i++, ctx++, delay += 35) {
         int id = ids[i];
         int mode = 7;
         float scale = (func_002B3DF8(0.2f) + 1.0f) * 0.4f;
         int kind = fn_ovl_15e8(id);
         int *tp = g_ovl_dat_05a8;
-        u8 *sub;
+        P8HitSound *hit;
 
         while (*tp != -1) {
             if (*tp == kind) {
@@ -80,24 +69,24 @@ int ovl_09488_0a00(void)
             tp++;
         }
 
-        fn_ovl_3a90(mgr, ctx, scale, 0, delay, 30, g_ovl_dat_4050);
+        fn_ovl_3a90(mgr, ctx, 0, delay, 30, g_ovl_dat_4050, scale);
         fn_ovl_1170(id, ctx->trans.f, mode);
         ctx->rot.v.y = ang;
         ctx->trans.f[1] -= 0.5f;
         ctx->param.chr = fn_ovl_0f20(id);
-        sub = p + ((i << 6) + 0x140000);
-        fn_ovl_3218(sub, g_ovl_res, g_ovl_dat_0590);
-        ctx->attachment = sub;
+        hit = (P8HitSound *)(p + 0x140000) + i;
+        fn_ovl_3218(&hit->sound, g_ovl_res, g_ovl_dat_0590);
+        ctx->attachment = &hit->sound;
     }
 
     g_ovl_dat_05b8[1] = delay - 35;
     fn_ovl_2b58(-1, g_ovl_4808, (delay - 35 > 0) ? &g_ovl_dat_05b8[0] : &g_ovl_dat_05b8[2]);
 
-    l = g_ovl_4830;
-    fn_ovl_45c0(l, 1.0f, 0.33f, 8, 0);
-    l->f10 = 0.45f;
-    fn_ovl_45c0(l + 1, 0.33f, 1.0f, 16, delay + 30);
-    l[1].f00 = 0.45f;
+    fade = g_ovl_4830;
+    fn_ovl_45c0(fade, 1.0f, 0.33f, 8, 0);
+    fade->end[0] = 0.45f;
+    fn_ovl_45c0(fade + 1, 0.33f, 1.0f, 16, delay + 30);
+    fade[1].start[0] = 0.45f;
 
     fn_ovl_2fa0(1);
     fn_ovl_38f8(fn_ovl_3730(fn_ovl_0d20));

@@ -1,5 +1,5 @@
 #include "ffx/oef2.h"
-#include "p8_types.h"
+#include "p8_hit_effect.h"
 /* 09719 unique init function (708 B). */
 
 extern u8 g_heap_base[];
@@ -7,87 +7,83 @@ extern u8 *g_ptr_50d0;
 extern u8 *g_ptr_6420;
 extern u8 *g_ptr_6424;
 extern P8PppMgr g_work_50d8;
-extern u8 g_obj_5120[];
+extern P8PObj g_obj_5120[16];
 extern Oef2Hdr g_res_data;
 extern u8 g_hdr_40[];
-extern u8 g_tbl_428[];
-extern u8 g_tbl_470[];
-extern u8 g_tbl_4c0[];
-extern struct { u8 pad[0x1E4]; int cnt; } g_tbl_510;
-extern u8 g_fade_5050[];
-extern u8 fn_ovl_0c60[];
-extern u8 fn_ovl_0cd8[];
+extern ScriptSlotCallback g_tbl_428[];
+extern ScriptSlotCallback g_tbl_470[];
+extern P8SeqCmd g_tbl_4c0[];
+extern P8Targets g_tbl_510;
+extern P8Fade g_fade_5050[2];
+extern void fn_ovl_0c60(struct ScriptWork *, int);
+extern void fn_ovl_0cd8(struct ScriptWork *, int);
 extern void fn_ovl_0bd8(P8Task *);
-extern u8 fn_ovl_3ff0[];
+extern void fn_ovl_3ff0(P8PObj *);
 
-extern void fn_ovl_3958(void *, void *, void *, int);
-extern void fn_ovl_2500(void *);
+extern void fn_ovl_3958(P8PppMgr *, void *, void *, int);
+extern int fn_ovl_2500(s8 *);
 extern float fn_ovl_0fe8(int);
 extern float func_002B3DF8(float);
 extern int fn_ovl_1a50(int);
-extern void fn_ovl_3a30(void *, void *, int, int, int, void *, float);
+extern P8PObj *fn_ovl_3a30(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_1110(int, void *, int);
 extern int fn_ovl_0ec0(int);
-extern void fn_ovl_31b8(void *, void *, void *);
+extern void fn_ovl_31b8(P8SoundSequence *, void *, P8SeqCmd *);
 extern void fn_ovl_4530(float, float);
-extern void fn_ovl_4e00(void *, float, float, int, int);
+extern void fn_ovl_4e00(P8Fade *, float, float, int, int);
 extern void fn_ovl_2f40(int);
 extern P8Task *fn_ovl_36d0(P8TaskFn);
 extern void fn_ovl_3898(P8Task *);
 
 int ovl_09719_0910(void)
 {
-    s8 targets[16];
-    u8 *s7 = g_heap_base;
-    P8PppMgr *s5;
-    u8 *s1;
-    int s3;
-    int s2 = 0;
-    float f21;
+    s8 order[16];
+    u8 *heap = g_heap_base;
+    P8PppMgr *mgr;
+    P8PObj *obj;
+    int i;
+    int delay = 0;
+    float heading;
 
-    g_ptr_6420 = s7;
-    g_ptr_6424 = s7 + 0x40000;
-    g_ptr_50d0 = s7 + 0x140000;
-    s5 = &g_work_50d8;
-    s5->cfg = op_oef2_a_get(&g_res_data, 8, 0);
-    fn_ovl_3958(s5, g_hdr_40, g_ptr_6420, 0x40000);
-    fn_ovl_2500(targets);
-    s1 = g_obj_5120;
-    f21 = fn_ovl_0fe8(-1);
-    {
-        void **tbl0 = (void **)g_tbl_428;
-        void **tbl1 = (void **)g_tbl_470;
-        tbl0[10] = fn_ovl_0c60;
-        tbl1[13] = fn_ovl_0cd8;
-    }
+    g_ptr_6420 = heap;
+    g_ptr_6424 = heap + 0x40000;
+    g_ptr_50d0 = heap + 0x140000;
+    mgr = &g_work_50d8;
+    mgr->cfg = op_oef2_a_get(&g_res_data, 8, 0);
+    fn_ovl_3958(mgr, g_hdr_40, g_ptr_6420, 0x40000);
+    fn_ovl_2500(order);
+    obj = g_obj_5120;
+    heading = fn_ovl_0fe8(-1);
+    g_tbl_428[10] = fn_ovl_0c60;
+    g_tbl_470[13] = fn_ovl_0cd8;
 
-    for (s3 = 0; s3 < g_tbl_510.cnt; s3++) {
-        int s0 = targets[s3];
-        float r = func_002B3DF8(0.2f) * 0.2f + 0.2f;
-        u8 *buf;
+    for (i = 0; i < g_tbl_510.total; i++) {
+        int slot = order[i];
+        float scale = func_002B3DF8(0.2f) * 0.2f + 0.2f;
+        P8HitSound *hit;
 
-        if (fn_ovl_1a50(s0) == 0) {
-            fn_ovl_3a30(s5, s1, 0, s2, 0x14, fn_ovl_3ff0, r);
-            fn_ovl_1110(s0, s1 + 0xD0, 7);
-            *(void **)(s1 + 0x108) = g_tbl_428;
-            *(float *)(s1 + 0xD4) -= 0.5f;
+        if (fn_ovl_1a50(slot) == 0) {
+            fn_ovl_3a30(mgr, obj, 0, delay, 0x14, fn_ovl_3ff0, scale);
+            fn_ovl_1110(slot, obj->trans.f, 7);
+            obj->slotCallbacks = g_tbl_428;
+            obj->trans.v.y -= 0.5f;
         } else {
-            fn_ovl_3a30(s5, s1, 1, s2, 0x14, fn_ovl_3ff0, r);
-            fn_ovl_1110(s0, s1 + 0xD0, 5);
-            *(void **)(s1 + 0x108) = g_tbl_470;
+            fn_ovl_3a30(mgr, obj, 1, delay, 0x14, fn_ovl_3ff0, scale);
+            fn_ovl_1110(slot, obj->trans.f, 5);
+            obj->slotCallbacks = g_tbl_470;
         }
-        *(float *)(s1 + 0xC4) = f21;
-        *(int *)(s1 + 0x120) = fn_ovl_0ec0(s0);
-        s2 += 0x14;
-        buf = s7 + ((s3 << 6) + 0x1C0000);
-        fn_ovl_31b8(buf, &g_res_data, g_tbl_4c0);
-        *(void **)(s1 + 0x110) = buf;
-        s1 += 0x130;
+        obj->rot.v.y = heading;
+        obj->param.chr = fn_ovl_0ec0(slot);
+        delay += 0x14;
+        hit = (P8HitSound *)(heap + 0x1C0000) + i;
+        fn_ovl_31b8(&hit->sound, &g_res_data, g_tbl_4c0);
+        obj->attachment = &hit->sound;
+        obj++;
     }
 
     fn_ovl_4530(-0.2f, 0.0f);
     fn_ovl_4e00(g_fade_5050, 1.0f, 0.5f, 8, 0);
-    fn_ovl_4e00(g_fade_5050 + 0x40, 0.5f, 1.0f, 0x10, s2 + 0x14);
+    fn_ovl_4e00(&g_fade_5050[1], 0.5f, 1.0f, 0x10, delay + 0x14);
     fn_ovl_2f40(1);
     fn_ovl_3898(fn_ovl_36d0(fn_ovl_0bd8));
     return 0;
