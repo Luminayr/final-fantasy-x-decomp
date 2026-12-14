@@ -14,7 +14,7 @@ extern char D_01B046B0[];
 extern char D_01B046C8[];
 extern float D_006A3970[];
 
-extern u16 TkGetControlerHist(s32, s32, s32);
+extern int TkGetControlerHist(s32, s32, s32);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCF48(float *, float *);
 extern s32 func_002EF240(const char *, ...);

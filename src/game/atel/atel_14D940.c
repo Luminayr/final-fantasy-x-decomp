@@ -355,7 +355,7 @@ extern int func_0013AAD8(void);
 extern int func_0015A550(void);
 extern int AtelGetTotalActorNumber2(void);
 extern int get_hdd_err(void);
-extern int SaveDataIsScreenClosed(u32);
+extern void SaveDataIsScreenClosed(s32);
 
 void func_0014E1D8(void)
 {
@@ -449,6 +449,7 @@ void func_0014E1D8(void)
     }
     if (ok != 0 && D_0058F948 != 0) {
         SaveDataIsScreenClosed(hdd | 0x41000000U);
+        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep the flag update in v1 after the status call. */
         gs->w210 |= 4;
         AtelClearPauseFlag();
         D_0058F94C = 12;

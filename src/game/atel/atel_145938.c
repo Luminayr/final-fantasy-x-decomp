@@ -1553,7 +1553,11 @@ int func_00148390(int a, int b, int c, int d)
             func_00147988(ok);
             if (ok) {
                 SaveDataIsScreenClosed(0x40010002);
-                D_0058E3FC &= -0x100;
+                {
+                    /* DEBT(REG): the status flags are cleared in v1 after closing the save screen. */
+                    register s32 flags __asm__("$3") = D_0058E3FC;
+                    D_0058E3FC = flags & -0x100;
+                }
             }
         }
         D_0058E3F8 = 0x10001;

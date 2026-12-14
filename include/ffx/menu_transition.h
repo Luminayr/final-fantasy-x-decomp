@@ -1,10 +1,10 @@
 #ifndef FFX_MENU_TRANSITION_H
 #define FFX_MENU_TRANSITION_H
 
-/* The confirmation sound must play before the menu state is published. */
-#define MENU_SOUND_AND_STATE(state, sound, next) { \
-    SndSepPlaySimple(sound); \
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): load the next state in v1 after playing the sound. */ \
+/* Publish the new state only after the current state's action is complete. */
+#define MENU_CALL_AND_SET_STATE(action, state, next) { \
+    action; \
+    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): load the next state in v1 after the call. */ \
     *(state) = (next); \
 }
 

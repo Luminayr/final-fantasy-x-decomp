@@ -122,7 +122,7 @@ u8 func_002D28C8(s32 a, s32 b, s32 c) {
     return func_002D2730(a, b, c)->id1;
 }
 
-u16 TkGetControlerHist(s32 a, s32 b, s32 c) {
+int TkGetControlerHist(s32 a, s32 b, s32 c) {
     return func_002D2730(a, b, c)->w4;
 }
 

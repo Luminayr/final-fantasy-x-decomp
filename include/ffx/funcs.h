@@ -3589,7 +3589,7 @@ u8 func_002D2858(s32 a, s32 b);
 u8 func_002D2880(s32 a, s32 b);
 u8 func_002D28A8(s32 a, s32 b, s32 c);
 u8 func_002D28C8(s32 a, s32 b, s32 c);
-u16 TkGetControlerHist(s32 a, s32 b, s32 c);
+int TkGetControlerHist(s32 a, s32 b, s32 c);
 u16 TkGetControlerReptHist(s32 a, s32 b, s32 c);
 u16 TkGetControlerRept2Hist(s32 a, s32 b, s32 c);
 u16 TkGetControlerTrigHist(s32 a, s32 b, s32 c);

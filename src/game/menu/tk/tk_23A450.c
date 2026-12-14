@@ -1,6 +1,7 @@
 /* tu_264 0x23a450-0x23c658: medium; ~Tk (config/tu_map.tsv) */
 #define func_0023C4B8 _hdr_func_0023C4B8
 #include "common.h"
+#include "ffx/menu_transition.h"
 #include "ffx/r5.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
@@ -902,9 +903,7 @@ again:
         Task *yn = TOMenuGetYesNoWindow();
 
         if (yn != 0 && yn->b45 != 0) {
-            TOMenuCloseYesNoWindow();
-            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TOMenuCloseYesNoWindow. */
-            *state = 9;
+            MENU_CALL_AND_SET_STATE(TOMenuCloseYesNoWindow(), state, 9);
         }
         break;
     }
@@ -976,8 +975,7 @@ again:
     case 0x1E:
         func_0023BD00();
         func_0023B7B8();
-        TkMn2SetMainFrameRatioDiff(0x10);
-        *state = 0x1F;
+        MENU_CALL_AND_SET_STATE(TkMn2SetMainFrameRatioDiff(0x10), state, 0x1F);
         break;
     case 0x1F:
         if (TkMn2GetMainFrameRatio() < 0x80) {

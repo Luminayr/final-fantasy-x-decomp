@@ -915,7 +915,7 @@ again:
                     yn = TOMenuGetYesNoWindow();
                     yn->b3E = 3;
                     yn->b37 = 0;
-                    MENU_SOUND_AND_STATE(st, 0x80000001, 0x15);
+                    MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000001), st, 0x15);
                     break;
             case 5:
                 m0 = func_00249520(8);
@@ -930,7 +930,7 @@ again:
                 func_00236940(m0, 0, 0);
                 yn = TOMenuGetYesNoWindow();
                 yn->b3E = 3;
-                MENU_SOUND_AND_STATE(st, 0x80000003, 0x14);
+                MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000003), st, 0x14);
                 break;
             }
         }
@@ -964,7 +964,7 @@ again:
                         goto again;
                     }
                 case 1:
-                    MENU_SOUND_AND_STATE(st, 0x80000001, 0x11);
+                    MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000001), st, 0x11);
                     break;
                 }
             }
@@ -1022,7 +1022,7 @@ again:
                 yn = TOMenuGetYesNoWindow();
                 yn->b3E = 3;
                 yn->b37 = 0;
-                MENU_SOUND_AND_STATE(st, 0x80000001, 0x1D);
+                MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000001), st, 0x1D);
             } else {
                 if ((D_00693BF4 >> idx) & 1) {
                     m0 = func_00249520(9);
@@ -1032,7 +1032,7 @@ again:
                 func_00236940(m0, 0, 0);
                 yn = TOMenuGetYesNoWindow();
                 yn->b3E = 3;
-                MENU_SOUND_AND_STATE(st, 0x80000003, 0x1C);
+                MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000003), st, 0x1C);
             }
         }
         break;
@@ -1053,7 +1053,7 @@ again:
                     func_0022E468(func_00242940());
                     *st = 0x1E;
                 } else {
-                    MENU_SOUND_AND_STATE(st, 0x80000001, 0x19);
+                    MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000001), st, 0x19);
                 }
             }
         }

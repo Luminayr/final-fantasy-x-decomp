@@ -13,7 +13,7 @@ extern char D_01B04768[];
 extern char D_01B04780[];
 extern u8 D_006A3970[];
 
-extern u16 TkGetControlerHist(int, int, int);
+extern int TkGetControlerHist(int, int, int);
 extern int func_002EF240(const char *, ...);
 extern void func_002DCF48(void *, void *);
 extern void func_002DCE08(void *, void *, void *);
@@ -28,8 +28,10 @@ void func_01B03598(float *pos, int *rot, float *scale)
     float mtx[16];
     float step = 1.0f;
 
-    D_01B00F10 = TkGetControlerHist(1, 0, 0);
-    D_01B00F12 &= D_01B00F10;
+    int buttons = TkGetControlerHist(1, 0, 0);
+
+    D_01B00F10 = buttons;
+    D_01B00F12 &= buttons;
     D_01B00F14 = D_01B00F12;
 
     if (D_01B00F14 & 0x40) {

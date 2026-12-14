@@ -1,9 +1,9 @@
 /* tu_272 0x249928-0x24b828: low; ~Tk (config/tu_map.tsv) */
 #define D_0069BCE4 _hdr_D_0069BCE4
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
-#define func_00241FB0 _hdr_func_00241FB0
 #define TkMenuGetCurrentPlayer _hdr_TkMenuGetCurrentPlayer
 #include "common.h"
+#include "ffx/menu_transition.h"
 #include "ffx/w7.h"
 #include "ffx/q6.h"
 #include "ffx/s5.h"
@@ -13,11 +13,10 @@
 #include "ffx/v5.h"
 #undef D_0069BCE4
 #undef SndSepPlaySimple
-#undef func_00241FB0
 #undef TkMenuGetCurrentPlayer
 extern s16 D_0069BCE4;
 int SndSepPlaySimple(u32 id);
-int func_00241FB0(int a);
+void func_00241FB0(int a);
 int TkMenuGetCurrentPlayer(void);
 
 typedef struct {
@@ -158,9 +157,7 @@ void TkMenuCtrlMain(Task *o)
 again:
     switch (st) {
     case 0:
-        TkMn2SetMainFrameRatioDiff(-0x10);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2SetMainFrameRatioDiff. */
-        *state = 1;
+        MENU_CALL_AND_SET_STATE(TkMn2SetMainFrameRatioDiff(-0x10), state, 1);
         break;
     case 1:
         if (D_0069BCE4 >= 0x1000 && D_0069BE28 == 0) {
@@ -379,8 +376,7 @@ again:
         }
         break;
     case 27:
-        func_00241FB0(0xA);
-        *state = 0x1C;
+        MENU_CALL_AND_SET_STATE(func_00241FB0(0xA), state, 0x1C);
         break;
     case 28:
         if (TkMenuGetDrawShadeRatio() >= 0x80) {
@@ -393,13 +389,11 @@ again:
         if (D_0069BCF4 != 0) {
             TkMenuMainFreeWindowGroup(0);
             TkMenuMainFreeWindowGroup(3);
-            func_00241FB0(-0xA);
-            *state = 0x1E;
+            MENU_CALL_AND_SET_STATE(func_00241FB0(-0xA), state, 0x1E);
         }
         break;
     case 31:
-        func_00241FB0(0xA);
-        *state = 0x20;
+        MENU_CALL_AND_SET_STATE(func_00241FB0(0xA), state, 0x20);
         break;
     case 32:
         if (TkMenuGetDrawShadeRatio() >= 0x80) {
@@ -412,8 +406,7 @@ again:
         if (D_0069BCF4 != 0) {
             TkMenuMainFreeWindowGroup(0);
             TkMenuMainFreeWindowGroup(3);
-            func_00241FB0(-0xA);
-            *state = 0x22;
+            MENU_CALL_AND_SET_STATE(func_00241FB0(-0xA), state, 0x22);
         }
         break;
     case 30:
@@ -429,9 +422,7 @@ again:
         *state = 0x24;
     case 36:
         if (TOMenuGetFirstReadEndFlag() != 0) {
-            TkMn2SetMainFrameRatioDiff(0x10);
-            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2SetMainFrameRatioDiff. */
-            *state = 0x25;
+            MENU_CALL_AND_SET_STATE(TkMn2SetMainFrameRatioDiff(0x10), state, 0x25);
         }
         break;
     case 37:

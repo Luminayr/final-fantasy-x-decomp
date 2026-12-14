@@ -1211,9 +1211,9 @@ again:
             tbl = &tbl[D_00693FD4->x48];
             b = tbl->b3;
             if (b == 0) {
-                MENU_SOUND_AND_STATE(st_p, 0x80000003, 0x1C);
+                MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000003), st_p, 0x1C);
             } else {
-                MENU_SOUND_AND_STATE(st_p, 0x80000001, 0x1E);
+                MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000001), st_p, 0x1E);
             }
             return;
         }
