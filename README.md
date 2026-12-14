@@ -13,27 +13,27 @@ The [code map](docs/codemap.svg) shows where handwritten assembly lives and how 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
 | Main ELF | 1 | 100% | 11,416 / 11,416 functions | 196 functions using `INCLUDE_HASM`, 14,580 bytes |
-| Battle-effect overlays | 584 | 100% | 582 entirely in C (99.7%), 2 combining C and assembly | 2 function instances, 5,848 bytes |
+| Battle-effect overlays | 584 | 100% | 99,548 / 99,548 function instances in C | None |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
 C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
-C accounts for **99.89% of known EE function bytes** across the main ELF and overlays.
-The remaining **20,428 bytes** belong to functions classified as handwritten assembly.
+C accounts for **99.92% of known EE function bytes** across the main ELF and overlays.
+The remaining **14,580 bytes** belong to functions classified as handwritten assembly.
 
 | Scope | Bytes matched in C | Known function bytes | C share |
 |---|---:|---:|---:|
 | Main ELF | 2,056,348 | 2,070,928 | 99.30% |
-| Overlays, counting every copy | 17,336,832 | 17,342,680 | 99.97% |
-| Combined EE | 19,393,180 | 19,413,608 | 99.89% |
+| Overlays, counting every copy | 17,342,680 | 17,342,680 | 100% |
+| Combined EE | 19,399,028 | 19,413,608 | 99.92% |
 
-Overlay sizes are [estimates](docs/overlay-progress.json). The 584 overlays contain 99,548 function instances.
-Counting each of the 4,219 distinct bodies once
-gives 1,570,940 of 1,576,788 bytes in C (99.63%).
+The [overlay report](docs/overlay-progress.json) estimates **1,576,788 bytes** across 4,219 distinct function bodies.
+Counting each copy in its own overlay gives 17,342,680 bytes. All 584 overlays match, including
+the [CLUT renderer in 09341](overlays/group11/09341/ovl_09341_2b28.c) and the
+[height-fog renderer in 09470](overlays/group11/09470/ovl_09470_3f40.c).
+The C sources use inline VU0 and MMI instructions where needed.
 
-Open the [SVG map](docs/codemap.svg) in a browser and hover over an overlay tile to see its function count and both percentages.
-For example, all decompilable code in `09341` matches. Its 46,628 bytes of C and 3,516 bytes of
-handwritten assembly put the C share at 93.0%.
+Hover over a tile in the [SVG map](docs/codemap.svg) to see the overlay's function count and matched bytes.
 
 ### Reading the reconstructed code
 

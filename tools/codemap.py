@@ -339,10 +339,13 @@ def build_svg():
     ovl_mixed = sum(1 for c in ovl["per_container"] if c["state"] != "full" and c["open_bytes"] == 0 and c.get("proven_handwritten_bytes", 0) > 0)
     svg.append(f'<rect x="{right_x}" y="{y1}" width="{right_w}" height="{sec2_h}" rx="8" fill="{CARD}" stroke="{BORDER}"/>')
     svg.append(f'<text x="{right_x+16}" y="{y1+28}" class="h2">3. 584 EE Battle-Effect Overlays (group11)</text>')
-    svg.append(f'<text x="{right_x+16}" y="{y1+46}" class="small muted">Each tile represents one container. {ovl_full} are entirely C and {ovl_mixed} combine matched C with proven assembly.</text>')
-
-    # Tile legend
-    tleg = [(C_MATCH, f"All C ({ovl_full})"), ("#10b981", f"C + proven asm ({ovl_mixed})"), (C_CYAN, "90–99.9%"), (C_AMBER, "70–89.9%"), (C_OPEN, "<70%")]
+    if ovl_full == ovl_tot:
+        description = f"All {ovl_tot} containers match in C. Hover over a tile for its function count and size."
+        tleg = [(C_MATCH, f"{ovl['functions']:,} function instances across {ovl['distinct_function_bodies']:,} distinct bodies")]
+    else:
+        description = f"Each tile represents one container. {ovl_full} are entirely C and {ovl_mixed} combine matched C with proven assembly."
+        tleg = [(C_MATCH, f"All C ({ovl_full})"), ("#10b981", f"C + proven asm ({ovl_mixed})"), (C_CYAN, "90–99.9%"), (C_AMBER, "70–89.9%"), (C_OPEN, "<70%")]
+    svg.append(f'<text x="{right_x+16}" y="{y1+46}" class="small muted">{html.escape(description)}</text>')
     tx = right_x + 16
     for col, lbl in tleg:
         svg.append(f'<rect x="{tx}" y="{y1+58}" width="10" height="10" rx="2" fill="{col}"/>')
