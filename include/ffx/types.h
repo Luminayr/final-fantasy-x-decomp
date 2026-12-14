@@ -4288,6 +4288,15 @@ typedef struct ScriptThread {
     u16 h3B8;
 } ScriptThread;
 
+/* Each tick adds step to value. Animation setup writes both halves at once. */
+typedef union {
+    s32 word;
+    struct {
+        s16 value;
+        s16 step;
+    } parts;
+} OppAnimScalar;
+
 typedef struct AnimWork {
     u8 *pc;
     ShapeAnimation *animation;
@@ -4300,13 +4309,13 @@ typedef struct AnimWork {
             u8 frame;
         } state;
     } control;
-    int w0C;
+    OppAnimScalar scale;
     float position[3];
     OppAnimColor color;
-    u8 pad20[0xC];
+    float velocity[3];
     OppAnimColor colorStep;
-    u8 pad30[0xC];
-    int w3C;
+    float acceleration[3];
+    OppAnimScalar angle;
     float finishArgs[3];         /* position or bone parameters, selected by finishMode */
     u16 subIndex;
     u8 finishMode;
