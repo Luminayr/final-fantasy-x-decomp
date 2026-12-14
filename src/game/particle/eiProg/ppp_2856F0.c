@@ -544,7 +544,124 @@ void func_00286920(char *base, T6_PrEnt *ctx) {
     w->w8 = 0;
 }
 
-INCLUDE_HASM("game/particle/eiProg/ppp_2856F0", func_00286940);
+#include "ppp_refract_vu0.h"
+
+void *func_002B3888(int size);
+void func_002B39C0(int size);
+void func_002B2AD8(void *pkt, int qwc, int z, int mode);
+
+void func_00286940(Req6630 *req)
+{
+    int useCache = req->x40;
+    int readCache = req->x3C;
+    u8 *omd = (u8 *)req->x1C;
+    u8 *pts = (u8 *)req->x44;
+    u8 *hdr = omd + *(s32 *)(omd + 4);
+    u8 *pkt = req->x18;
+    u8 *spr;
+    u32 cachePtr;
+    int refractMode;
+
+    spr = (u8 *)func_002B3888(0xE0);
+    if (pts == 0) {
+        u8 *omd2 = (u8 *)req->x1C;
+        pts = omd2 + *(s32 *)(omd2 + 8);
+    }
+
+    *(u64 *)(spr + 0x00) = 0xC02DC00000008001ULL;
+    *(u64 *)(spr + 0x08) = 0x412412412EEEULL;
+    *(u64 *)(spr + 0x10) = req->x08;
+    *(u64 *)(spr + 0x18) = 6ULL;
+    *(u64 *)(spr + 0x30) = 0x44ULL;
+    *(u64 *)(spr + 0x38) = 0x42ULL;
+    cachePtr = (u32)req->x38;
+    {
+        u64 xy = req->x28;
+        u64 maxv = ((xy >> 48) & 0x7FFULL) - 1;
+        u64 maxu = ((xy >> 16) & 0x7FFULL) - 1;
+        u64 minu = xy & 0x7FFULL;
+        *(u64 *)(spr + 0x58) = 8ULL;
+        *(u32 *)(spr + 0xD0) = cachePtr;
+        *(u64 *)(spr + 0x50) = 0xAULL | (minu << 4) | (maxu << 14) | (((xy >> 32) & 0x7FFULL) << 24) | (maxv << 34);
+    }
+    {
+        u64 zbuf = req->x00;
+        __asm__("" : "+r"(zbuf)); /* DEBT(CSE): keep single ld + dsrl32 for zbuf */
+        *(s32 *)(spr + 0xC4) = (s32)(((zbuf >> 32) & 0xFFFF) - 8);
+        *(s32 *)(spr + 0xC0) = (s32)((zbuf & 0xFFFF) - 8);
+    }
+    refractMode = req->x24;
+    PPP_REFRACT_INIT_VU0(req->x10, req->x14, req, spr, req->x30, req->x34);
+
+    do {
+        s16 count = *(s16 *)(hdr + 2);
+        register u8 *tri __asm__("$17");
+
+        __asm__ volatile("" : "+r"(count)); /* DEBT(ORDER): keep lh count before hdr[1] branch */
+        if (hdr[1] != 0) {
+            break;
+        }
+        tri = hdr + 0x10;
+        {
+            register s32 stride __asm__("$2");
+            register s32 ofs __asm__("$3");
+            __asm__("" : "+r"(tri) : : "$2", "$3"); /* DEBT(ORDER): put addiu $s1, $fp, 0x10 in bnez delay slot before li $v0, 20 */
+            stride = 0x14;
+            ofs = count * stride;
+            hdr = (u8 *)(ofs + (u32)tri);
+        }
+        if (count > 0) {
+            do {
+                u16 i0 = *(u16 *)(tri + 0xC);
+                u16 i1 = *(u16 *)(tri + 0xE);
+                u16 i2 = *(u16 *)(tri + 0x10);
+                s16 *p;
+                register u32 clipped __asm__("$3");
+
+                p = (s16 *)(pts + i0 * 6);
+                *(s32 *)(spr + 0x60) = p[0];
+                *(s32 *)(spr + 0x64) = p[1];
+                *(s32 *)(spr + 0x68) = p[2];
+                p = (s16 *)(pts + i1 * 6);
+                *(s32 *)(spr + 0x70) = p[0];
+                *(s32 *)(spr + 0x74) = p[1];
+                *(s32 *)(spr + 0x78) = p[2];
+                p = (s16 *)(pts + i2 * 6);
+                *(s32 *)(spr + 0x80) = p[0];
+                *(s32 *)(spr + 0x84) = p[1];
+                *(s32 *)(spr + 0x88) = p[2];
+
+                *(float *)(spr + 0x90) = (float)tri[0];
+                *(float *)(spr + 0x94) = (float)tri[1];
+                *(float *)(spr + 0x98) = (float)tri[2];
+                *(float *)(spr + 0x9C) = (float)tri[3];
+                *(float *)(spr + 0xA0) = (float)tri[4];
+                *(float *)(spr + 0xA4) = (float)tri[5];
+                *(float *)(spr + 0xA8) = (float)tri[6];
+                *(float *)(spr + 0xAC) = (float)tri[7];
+                *(float *)(spr + 0xB0) = (float)tri[8];
+                *(float *)(spr + 0xB4) = (float)tri[9];
+                *(float *)(spr + 0xB8) = (float)tri[10];
+                *(float *)(spr + 0xBC) = (float)tri[11];
+
+                PPP_REFRACT_DRAW_TRI(spr, pkt, useCache, readCache, refractMode, cachePtr, clipped);
+                if (clipped == 0) {
+                    __asm__("" : "+r"(clipped)); /* DEBT(CSE): keep $zero instead of v1 in div/call */
+                    func_002B2AD8(pkt, 0xE, *(s32 *)(spr + 0xC8) / 0x3000, 0);
+                    pkt += 0xE0;
+                }
+                cachePtr = *(u32 *)(spr + 0xD0) + 0x30;
+                *(u32 *)(spr + 0xD0) = cachePtr;
+                tri += 0x14;
+                count--;
+            } while (count > 0);
+        }
+    } while ((s8)hdr[1] != -1);
+
+    req->x18 = pkt;
+    req->x38 = (int)cachePtr;
+    func_002B39C0(0xE0);
+}
 
 /* Two texture-coordinate edges followed by three integer positions. */
 #define PPP_LOAD_GRADIENT_ROW(vf, row, buf) \

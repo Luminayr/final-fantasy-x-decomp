@@ -85,7 +85,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
 void op_md_draw_map_test(int model, void *matrix, int packet);
 void func_002B7590(void *model, void *matrix, void *local, void *transform, int packet);
 int func_002BCB60(int model, OpMdDrawReq *req);
-void func_002C9B78(void *model, OpMdDrawReq *req);
+int func_002C9B78(void *model, OpMdDrawReq *req);
 int op1_md_draw(int model, OpMdDrawReq *req);
 
 #endif

@@ -502,7 +502,122 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
 }
 
 
-INCLUDE_HASM("game/op/opu/opu_2A6FE8", func_002A7BA8);
+#include "opu_mdc_break_vu0.h"
+
+extern u8 D_006F2CE0[];
+extern u8 D_004F43A0[];
+extern s32 D_006F2E60[];
+extern s32 D_003F395C;
+void *func_002B3888(int size);
+void func_002B39C0(int size);
+void op_unit_m(void *m);
+void func_002B5348(void *dst, void *src, void *rot, void *pos);
+
+void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused)
+{
+    register u8 *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
+    register u8 *ctx __asm__("$20");
+    int alive;
+    int i;
+    MdcBreakPiece *e;
+
+    spr = (u8 *)func_002B3888(0x1800);
+    ctx = spr + 0x1400;
+    if (paused == 0) {
+        alive = 0;
+        e = work->pieces;
+        i = 0;
+        if (work->count > 0) {
+            register s32 z0 __asm__("$4") = 0; /* DEBT(REG): preserve dead hoisted 0 in $a0 so 0x80 uses $a1 */
+            do {
+                s32 frames;
+
+                e->radialSpeed += e->radialAccel;
+                e->verticalSpeed += e->verticalAccel;
+                e->distance += e->radialSpeed;
+                e->verticalOffset += e->verticalSpeed;
+                VU0_LQC2(24, 0x90, e);
+                VU0_LQC2(25, 0xA0, e);
+                VU0_OP("vadd.xyz $vf31, $vf24, $vf25");
+                VU0_SQC2(31, 0x90, e);
+                frames = e->framesLeft - 1;
+                if (frames <= 0) {
+                    frames = 0;
+                } else {
+                    alive++;
+                }
+                e->framesLeft = frames;
+                i++;
+                __asm__("" : "+r"(i) : "r"(z0));
+                frames <<= 3;
+                if (frames >= 0x80) {
+                    frames = 0x80;
+                }
+                ((u8 *)&e->color)[3] = frames;
+                e++;
+            } while (i < work->count);
+        }
+    }
+
+    if (alive == 0) {
+        *(u16 *)((u8 *)sub + 0xB0) |= work->params->completionFlags;
+    } else {
+        u8 *env = D_006F2CE0;
+        u8 *unitMtx = ctx + 0x80;
+
+        *(u64 *)(spr + 0x1000) = 0x70000005ULL;
+        *(u64 *)(spr + 0x1010) = 0x402DC00000008001ULL;
+        *(u64 *)(spr + 0x1018) = 0x0EEEEEEEULL;
+        *(u32 *)(spr + 0x1020) = 0x44;
+        *(u32 *)(spr + 0x1024) = 0;
+        *(u64 *)(spr + 0x1028) = 0x42ULL;
+        *(u_long128 *)(spr + 0x1030) = *(u_long128 *)(env + 0x60);
+        *(u_long128 *)(spr + 0x1040) = *(u_long128 *)(env + 0x30);
+        *(u64 *)(spr + 0x1050) = 0ULL;
+        *(u64 *)(spr + 0x1058) = 8ULL;
+        func_002DA610(0, 0);
+        func_002DBA28((void *)D_003F395C, (int)((u32)(spr + 0x1000) | 0x80000000));
+        func_002DA610(0, 0);
+
+        *(u64 *)(spr + 0x1100) = 0xA02DC00000008001ULL;
+        *(u64 *)(spr + 0x1108) = 0x0000412412412EULL;
+        func_002B56D8(ctx, camera, local);
+        op_unit_m(unitMtx);
+
+        OP_MDC_BREAK_INIT_VU0(D_004F43A0, ctx);
+        {
+            register u8 *p20 __asm__("$2") = spr + 0x20;
+            __asm__("" : "+r"(p20), "+r"(spr)); /* DEBT(ORDER): compute spr+0x20 before storing spr */
+            *(void *volatile *)(ctx + 0x240) = spr;
+            *(void *volatile *)(ctx + 0x244) = p20;
+            __asm__ volatile("" : "+r"(work)); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
+            e = work->pieces;
+            __asm__ volatile("" : "+r"(e));
+            *(volatile u32 *)(ctx + 0x248) = 0;
+        }
+
+        for (i = 0; i < work->count; i++, e++) {
+            VU0_LQC2(24, 0x10, work);
+            VU0_LQC2(25, 0x70, e);
+            VU0_LQC2(26, 0xB0, e);
+            VU0_OP("vmulw.xyz $vf25, $vf25, $vf25w");
+            VU0_OP("vadd.xyz $vf31, $vf24, $vf25");
+            VU0_OP("vadd.y $vf31, $vf31, $vf26");
+            VU0_SQC2(31, 0x60, e);
+            if (e->centroid[1] >= work->ground) {
+                e->verticalSpeed = -e->verticalSpeed;
+            }
+            func_002B5348(ctx + 0x40, unitMtx, e->rotation, e->centroid);
+            func_002B56D8(ctx + 0x40, ctx, ctx + 0x40);
+            OP_MDC_BREAK_DRAW_PIECE(e, ctx, spr);
+        }
+        D_006F2E60[1] += *(s32 *)(ctx + 0x200);
+        D_006F2E60[4] += *(s32 *)(ctx + 0x204);
+    }
+
+    func_002DA610(0, 0);
+    func_002B39C0(0x1800);
+}
 
 void func_002A8460(EntList *l, int n, int c, int d);
 void op_2point_shadow(void *a0, void *a1, void *a2);

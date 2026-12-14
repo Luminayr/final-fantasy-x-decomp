@@ -12,7 +12,7 @@ The [code map](docs/codemap.svg) shows where handwritten assembly lives and how 
 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
-| Main ELF | 1 | 100% | 11,402 / 11,402 functions | 210 functions using `INCLUDE_HASM`, 111,776 bytes |
+| Main ELF | 1 | 100% | 11,409 / 11,409 functions | 203 functions using `INCLUDE_HASM`, 87,212 bytes |
 | Battle-effect overlays | 584 | 100% | 451 entirely in C (77.2%), 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |

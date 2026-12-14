@@ -631,8 +631,99 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
 int func_002B69A8(float *rx, float *ry, float cx, float cy, float r, float x0, float y0, float x1, float y1);
 float _op_deg_get(float x0, float y0, float x1, float y1, float *dist) __asm__("op_deg_get");
 
-int op_point_get_line_circle(float *out0, float *out1, float cx, float cy, float r, float x0, float y0, float x1, float y1);
-INCLUDE_HASM("game/op/op_2B4FF8", op_point_get_line_circle);
+int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r, float x0, float y0, float x1, float y1)
+{
+    volatile u8 pad[0x10]; /* DEBT(PADDING): preserve original 0xC0 stack frame */
+    Vec4 p0;
+    Vec4 p1;
+    float rx[8];
+    float ry[4];
+    float dist0;
+    float dist1;
+    float dist2;
+    register float sy1 __asm__("$f23") = y1; /* DEBT(REG): preserve y1/y0/x0/x1 in $f23..$f20 */
+    register float sy0 __asm__("$f22") = y0;
+    register float sx0 __asm__("$f21") = x0;
+    register float sx1 __asm__("$f20") = x1;
+    int n;
+    register Vec4 *pp0 __asm__("$4"); /* DEBT(REG): keep &p0 in $a0 across sq/lq */
+
+    n = func_002B69A8(rx, ry, cx, cy, r, sx0, sy0, sx1, sy1);
+    pp0 = &p0;
+    MMI_SQ_ZERO(0, pp0);
+    __asm__("" : "+r"(pp0)); /* DEBT(CSE): keep pp0 ($a0) for lq 0($a0) */
+    MMI_SQ_ZERO(0, &p1);
+    p0.x = rx[0];
+    p0.z = ry[0];
+    p1.x = rx[1];
+    p1.z = ry[1];
+    if (n == 0) {
+        return 0;
+    }
+    if (n == 1) {
+        register u_long128 q __asm__("$2") = *(u_long128 *)pp0; /* DEBT(REG): copy p0 through v0 */
+        *(u_long128 *)out0 = q;
+        return 1;
+    } else {
+        register float deg0 __asm__("$f23"); /* DEBT(REG): reuse $f23 for deg0 */
+        float deg1;
+        float deg2;
+
+        {
+            register float a2 __asm__("$f14") = sx1; /* DEBT(ORDER): move x1 to $f14 in bne delay slot */
+            __asm__("" : "+f"(a2), "+f"(sy1), "+f"(sy0), "+f"(sx0) : : "$4");
+            deg0 = _op_deg_get(sx0, sy0, a2, sy1, &dist0);
+        }
+        deg1 = _op_deg_get(sx0, sy0, p0.x, p0.z, &dist1);
+        deg2 = _op_deg_get(sx0, sy0, p1.x, p1.z, &dist2);
+        if (dist2 < dist1) {
+            u_long128 tmpP = *(u_long128 *)&p0;
+            float tmpD = deg1;
+            float tmpDist = dist1;
+            *(u_long128 *)&p0 = *(u_long128 *)&p1;
+            *(u_long128 *)&p1 = tmpP;
+            deg1 = deg2;
+            deg2 = tmpD;
+            dist1 = dist2;
+            dist2 = tmpDist;
+        }
+        if (dist0 < dist1) {
+            return 0;
+        }
+        if (dist0 < dist2) {
+            if (op_deg_in_check(deg1, deg0 - 128.0f, deg0 + 128.0f)) {
+                out0->x = p0.x;
+                out0->z = p0.z;
+                return 1;
+            }
+            return 0;
+        } else {
+            register float c __asm__("$f0") = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
+            register float hi __asm__("$f21") = deg0 + c; /* DEBT(REG): keep hi/lo in $f21/$f20 */
+            register float lo __asm__("$f20");
+            __asm__("" : "+f"(hi), "+f"(c)); /* DEBT(ORDER): compute hi before lo */
+            lo = deg0 - c;
+            if (op_deg_in_check(deg1, lo, hi)) {
+                if (op_deg_in_check(deg2, lo, hi)) {
+                    out0->x = p0.x;
+                    out0->z = p0.z;
+                    out1->x = p1.x;
+                    out1->z = p1.z;
+                    return 2;
+                }
+                out0->x = p0.x;
+                out0->z = p0.z;
+                return 1;
+            }
+            if (op_deg_in_check(deg2, lo, hi)) {
+                out0->x = p1.x;
+                out0->z = p1.z;
+                return 1;
+            }
+            return 0;
+        }
+    }
+}
 
 extern double D_00575CB8;
 extern double D_00575CC0;

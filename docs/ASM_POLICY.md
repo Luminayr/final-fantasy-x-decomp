@@ -156,3 +156,9 @@ conditions:
 A function written this way counts as C. Deviations from the likely original around the blocks (register pins standing
 in for operand constraints, ordering barriers, padding locals) are still marked with the usual `DEBT(...)` comments; the
 blocks themselves are not debt.
+
+Assembler caveat: `ee-as` 2.9 occasionally emits one stray `nop` inside a `.set noreorder` block, at a position that
+depends only on how much text precedes it in the unit (it moves when unrelated code is added earlier, and disappears
+when the listing option `-aln` changes the assembler's internal fragment layout). If a byte-exact unit with large asm
+blocks breaks after an unrelated edit with a single extra `nop` and every later branch offset shifted by one, this is
+the cause, not the block. Write branches as mnemonics; do not hard-code them as `.word`.
