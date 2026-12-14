@@ -469,7 +469,7 @@ void func_0017B390(void) {
     temp_2_2 = (s32)func_002DB6D8(2);
     func_002DBF78(temp_2_2, 0, 0x100);
     *(volatile u8 *)(temp_2_2) |= 1;
-    *(volatile u8 *)(temp_2_2) |= 0x40;
+    *(u8 *)(temp_2_2) |= 0x40;
     *(volatile u8 *)(temp_2_2) &= 0x7F;
     *(u8 *)(temp_2_2) &= 0xF3;
     func_002F8660(0);
@@ -1218,7 +1218,7 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     pkt[3] = qwc | 0x51000000;
     ch = (void *)func_002DB6D8(2);
     *(volatile u8 *)ch |= 1;
-    *(volatile u8 *)ch &= 0xBF;
+    *(u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
     func_002F8660(0);
@@ -1235,7 +1235,7 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     p += 4;
     ch = (void *)func_002DB6D8(1);
     *(volatile u8 *)ch |= 1;
-    *(volatile u8 *)ch &= 0xBF;
+    *(u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
     func_002F8660(0);
@@ -1276,7 +1276,7 @@ void func_0017CA18(u8 *a0, void *a1)
     ch = (void *)func_002DB6D8(2);
     *(YiCopy60 *)p = *(YiCopy60 *)(a0 + 0x10);
     *(volatile u8 *)ch |= 1;
-    *(volatile u8 *)ch &= 0xBF;
+    *(u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
     func_002DBF78((int)ch, 0, 0x100);
@@ -1313,7 +1313,7 @@ wait_finish:
     }
     size >>= 4;
     *(volatile u8 *)ch &= 0xFE;
-    *(volatile u8 *)ch &= 0xBF;
+    *(u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
     func_002F8660(0);
@@ -1334,7 +1334,7 @@ wait_finish:
         qv[0] = 0;
     }
     *(volatile u8 *)ch |= 1;
-    *(volatile u8 *)ch &= 0xBF;
+    *(u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
     func_002DBF78((int)ch, 0, 0x100);

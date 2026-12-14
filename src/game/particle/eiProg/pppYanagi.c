@@ -572,7 +572,7 @@ typedef struct YanagiWaveWork {
 
 int func_00272780(YanagiWaveKey *key, YanagiWaveWork *work)
 {
-    volatile u8 pad[0x20]; /* DEBT(PADDING): preserve the wave initializer stack frame. */
+    u8 pad[0x20]; /* DEBT(PADDING): preserve the wave initializer stack frame. */
     OmdH *shape;
     W3ImgPair *anim;
     void *p;
@@ -1529,7 +1529,6 @@ void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
         draw->x30 = 0;
     }
     draw->x1C = 0;
-    /* DEBT(ORDER): read the packet address and point table before updating the borrowed request. */
     packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
     points = base->pts;
     draw->packet = (u8 *)packetAddress;

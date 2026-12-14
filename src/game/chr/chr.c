@@ -760,12 +760,10 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
     if (p[4] < 2) {
         u16 h = p[0];
         u64 bit31 = 1ULL << 31;
-        register u16 c256 __asm__("$3") = 0x100;
+        u16 c256 = 0x100;
         chr->w74C = 0;
-        __asm__ volatile("" ::: "memory");
         slot->clip.frameCount = h;
         chr->h760 = c256;
-        __asm__ volatile("" ::: "memory");
         chr->flags.raw |= bit31;
     } else {
         func_00112A70(chr, slot->clip.samples, 0, 0, -1);
@@ -962,7 +960,7 @@ void func_00102288(Chr *dst, Chr *src)
     *(volatile s64 *)&dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
 
     {
-        volatile s32 *d_1ac = (volatile s32 *)((u8 *)dst + 0x1AC);
+        s32 *d_1ac = (s32 *)((u8 *)dst + 0x1AC);
         *d_1ac = *(volatile s32 *)((u8 *)src + 0x1AC);
     }
     *(ChrVec16 *)((u8 *)dst + 0x1B0) = *(ChrVec16 *)((u8 *)src + 0x1B0);

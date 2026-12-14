@@ -13,7 +13,7 @@ void func_00188D98(s32 arg0, s32 arg1) {
     temp_2 = func_002DB6D8(2);
     func_002DBF78(temp_2, 0, 0x100);
     *(volatile u8 *)(temp_2) |= 1;
-    *(volatile u8 *)(temp_2) |= 0x40;
+    *(u8 *)(temp_2) |= 0x40;
     *(volatile u8 *)(temp_2) &= 0x7F;
     *(u8 *)(temp_2) &= 0xF3;
     func_002F8660(0);
@@ -69,7 +69,6 @@ s32 func_00188F10(s32 arg0) {
         __asm__("" : "+r"(var_2));
         var_3 = var_2;
     } while (var_3 < 0x10);
-    __asm__("" : "=r"(ret) : "0"(var_5));
     return ret;
 }
 
@@ -167,8 +166,8 @@ void func_00189040(Sys597F00 *s)
     R2Qw *p;
     u32 sv; /* DEBT(FAKE): copy of s, only there to build z */
     u32 z; /* DEBT(FAKE): zero for packet 2's tag w0; see the assignment below */
-    register u32 k1 asm("$5"); /* DEBT(REG): packet 2 tag w1 const pinned to a1 */
-    register u32 k2 asm("$6"); /* DEBT(REG): packet 2 tag w2 const pinned to a2 */
+    register u32 k1 asm("$5");
+    register u32 k2 asm("$6");
     int n;
     int i;
     int j;
@@ -270,7 +269,6 @@ void func_00189040(Sys597F00 *s)
     s->fC0DFC = s->fC0DFC; /* DEBT(FAKE): redundant self-store, shifts gcse/regalloc */
     yi_gs_ad(p++, (u64)s->bC0E0C | ((u64)s->bC0E0D << 8) | ((u64)s->bC0E0E << 16)
                       | 0x80000000 | 0x3F80000000000000LL, 1);
-    /* DEBT(ORDER): split-word helper here (not yi_gs_ad) moves the li 1664 to match sched */
     c680 = 0x680;
     yi_gs_ad4(p++, 0x0080000A, c680, eight);
     n = p - pkt;
