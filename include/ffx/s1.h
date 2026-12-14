@@ -1,18 +1,20 @@
 #ifndef FFX_S1_H
 #define FFX_S1_H
 
+#include "ffx/types.h"
+
 int MsEventEffectStart(int v);
 int func_0014A500(int id); /* id is unused, like func_0014A498 it takes an effect id */
 
 void func_0014DD38(int v);
 
-extern u8 D_0030B968[];
-extern u8 D_0030B970[];
-extern u8 D_0030B978[];
-extern u16 D_0030B980[];
-extern u16 D_0030B990[];
-extern u16 D_0030B9A0[];
-extern u16 D_0030B9B0[];
+extern u8 D_0030B968[ATEL_SYSTEM_EVENT_COUNT];
+extern u8 D_0030B970[ATEL_SYSTEM_EVENT_COUNT];
+extern u8 D_0030B978[ATEL_SYSTEM_EVENT_COUNT];
+extern AtelSystemEntries D_0030B980;
+extern AtelSystemEntries D_0030B990;
+extern AtelSystemEntries D_0030B9A0;
+extern AtelSystemEntries D_0030B9B0;
 
 extern char D_0056BF00[];
 extern char D_0056BF18[];

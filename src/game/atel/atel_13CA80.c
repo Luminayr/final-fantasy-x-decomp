@@ -1374,7 +1374,7 @@ void func_0013F288(Actor *a, void *op, Actor *target) {
                 func_0014B720(0xFFFF, a->id, 6);
             }
         }
-        if ((a->flagsAB & 1) && D_0058E3D8->b1E4 == 1) {
+        if ((a->systemEventMask & 1) && D_0058E3D8->b1E4 == 1) {
             float r = st->f40 + D_0058E3D8->f1F0;
             t = r * r;
 
@@ -1653,7 +1653,7 @@ void func_0013FB40(Actor *a, void *op, Actor *target)
             func_0014B720(0xFFFF, a->id, 6);
         }
     }
-    if (a->flagsAB & 1) {
+    if (a->systemEventMask & 1) {
         int hit = 0;
         if (D_0058E3D8->b1E4 == 1) {
             float r = st->f40 + D_0058E3D8->f1F0;
@@ -1720,7 +1720,7 @@ int func_00140038(Actor *a, void *op, Actor *a2)
         ret = func_0014B720(0xFFFF, a->id, 3);
     }
     a->flags34.w = (a->flags34.w & ~0x40) | (hit << 6);
-    if (a->flagsAB & 1) {
+    if (a->systemEventMask & 1) {
         hit = 0;
         if (D_0058E3D8->b1E4 == 1) {
             float r;
@@ -2011,7 +2011,6 @@ extern int D_0030B8C8[];
 int MsBattleCheck(void);
 int func_0013CA30(Actor *a, int n);
 int func_0013B008(int id);
-void func_0013A3B8(Actor *a, int x, int y, int z);
 int func_00143FB8(Actor *a, int x, int y);
 
 int func_00140B48(Actor *a, int mode, int cbFlag)

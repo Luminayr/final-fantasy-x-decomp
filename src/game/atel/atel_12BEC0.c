@@ -67,7 +67,7 @@ int func_0012C080(void) {
 }
 
 int func_0012C0B8(Actor *a) {
-    a->w44 = 0;
+    a->systemEntries = 0;
     return 1;
 }
 

@@ -123,126 +123,114 @@ u8 func_0014B498(int type, int i)
     return r;
 }
 
-u16 *func_0014B4F8(int type)
+AtelSystemEntries *func_0014B4F8(int type)
 {
     switch (type) {
     case 2:
     case 3:
-        return D_0030B990;
+        return &D_0030B990;
     case 5:
-        return D_0030B9A0;
+        return &D_0030B9A0;
     case 6:
-        return D_0030B9B0;
+        return &D_0030B9B0;
     case 1:
     case 4:
     default:
-        return D_0030B980;
+        return &D_0030B980;
     }
 }
 
-u16 func_0014B550(int type, int i, u16 *p)
+u16 func_0014B550(int type, int event, AtelSystemEntries *entries)
 {
-    u16 r = 0xFFFF;
+    u16 entry = 0xFFFF;
 
-    if (p == 0) {
-        p = func_0014B4F8(type);
+    if (entries == 0) {
+        entries = func_0014B4F8(type);
     }
-    if (p) {
-        r = p[i];
+    if (entries) {
+        u16 *table = entries->entry;
+        entry = table[event];
     }
-    return r;
+    return entry;
 }
 
-/* DEBT(CAST): existing handle-based prototypes require pointer conversions. */
-/* DEBT(GOTO): shared switch-result block retained pending structured matching. */
-s32 AtelEventSystemRequestDirectMain(s32 a, s32 b, s32 c, s32 d, s32 e)
+int AtelEventSystemRequestDirectMain(int sender, int receiver, int event, int mode, int entry)
 {
-    EvGameState *saved0;
-    Actor *value0;
-    s32 value1;
-    s32 value2;
-    s32 state0;
-    s32 state1;
-    s32 state2;
+    EvGameState *saved;
+    Actor *actor;
+    int level;
+    int type;
+    int result = 0;
 
-    state0 = e;
-    state2 = 0;
-    saved0 = AtelChangeCurrentCtrl(0);
-    value0 = AtelGetBasicWork(b);
-    value2 = AtelGetActorType(b);
-    value1 = func_0014B498(value2, c);
-    if (state0 < 0)
-    {
-        state0 = func_0014B550(value2, c, value0->w44);
+    saved = AtelChangeCurrentCtrl(0);
+    actor = AtelGetBasicWork(receiver);
+    type = AtelGetActorType(receiver);
+    level = func_0014B498(type, event);
+    if (entry < 0) {
+        entry = func_0014B550(type, event, actor->systemEntries);
     }
-    if ((value1 != 0xFF) && (state0 != 0xFFFF) && (((s32) value0->flagsAB >> c) & 1))
-    {
-        switch (d)                                  /* irregular */
-        {
-        case 0:
-            state1 = func_001425E0(a, b, 0, value1, state0);
-block_14:
-            state2 = state1;
+    if (level != 0xFF && entry != 0xFFFF && ((actor->systemEventMask >> event) & 1)) {
+        switch (mode) {
+        case ATEL_REQUIRE_FREE_LEVEL:
+            result = func_001425E0(sender, receiver, 0, level, entry);
             break;
-        case 1:
-            state1 = func_00142688(a, b, 0, value1, state0);
-            goto block_14;
-        case 2:
-            state1 = func_00142530(a, b, 0, value1, state0);
-            goto block_14;
+        case ATEL_REQUIRE_FREE_ENTRY:
+            result = func_00142688(sender, receiver, 0, level, entry);
+            break;
+        case ATEL_QUEUE_SIGNAL:
+            result = func_00142530(sender, receiver, 0, level, entry);
+            break;
         }
     }
-    AtelSetCurrentCtrl(saved0);
-    return state2;
+    AtelSetCurrentCtrl(saved);
+    return result;
 }
 
-int func_0014B720(int a, int b, int c)
+int func_0014B720(int sender, int receiver, int event)
 {
-    return AtelEventSystemRequestDirectMain(a, b, c, 0, -1);
+    return AtelEventSystemRequestDirectMain(sender, receiver, event, ATEL_REQUIRE_FREE_LEVEL, -1);
 }
 
-int func_0014B740(int a, int b, int c)
+int func_0014B740(int sender, int receiver, int event)
 {
-    return AtelEventSystemRequestDirectMain(a, b, c, 1, -1);
+    return AtelEventSystemRequestDirectMain(sender, receiver, event, ATEL_REQUIRE_FREE_ENTRY, -1);
 }
 
-int func_0014B760(int a, int b, int c)
+int func_0014B760(int sender, int receiver, int event)
 {
-    return AtelEventSystemRequestDirectMain(a, b, c, 2, -1);
+    return AtelEventSystemRequestDirectMain(sender, receiver, event, ATEL_QUEUE_SIGNAL, -1);
 }
 
-int func_0014B780(int a, int b, int c, int d)
+int func_0014B780(int sender, int receiver, int event, int entry)
 {
-    return AtelEventSystemRequestDirectMain(a, b, c, 2, d);
+    return AtelEventSystemRequestDirectMain(sender, receiver, event, ATEL_QUEUE_SIGNAL, entry);
 }
 
-s32 func_0014B7A0(s32 ptr)
+int func_0014B7A0(Chr *chr)
 {
-    s32 i = 0;
+    int i = 0;
     EvGameState *ctrl = AtelGetCurCtrlWork();
 
     for (; i < ctrl->actorCount; i++) {
         Actor *a = AtelGetBasicWork(i);
 
-        if (a->stateAA == 1 && a->ptr9C == (Chr *)ptr) {
+        if (a->stateAA == 1 && a->ptr9C == chr) {
             return a->id;
         }
     }
     return -1;
 }
 
-s32 func_0014B838(s32 arg0, s32 arg1)
+int func_0014B838(Chr *chr, int event)
 {
     EvGameState *saved;
-    s32 value;
-    s32 result;
+    int receiver;
+    int result = 0;
 
-    result = 0;
     saved = AtelChangeCurrentCtrl(0);
-    value = func_0014B7A0(arg0);
-    if (value >= 0)
-    {
-        result = func_0014B720(0xFFFF, value, arg1);
+    receiver = func_0014B7A0(chr);
+    if (receiver >= 0) {
+        result = func_0014B720(0xFFFF, receiver, event);
     }
     AtelSetCurrentCtrl(saved);
     return result;

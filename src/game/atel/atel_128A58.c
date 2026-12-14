@@ -64,12 +64,12 @@ float func_00128C30(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
 int func_00128C60(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int n = AtelPopStackInteger(a, ctx);
 
-    a->flagsAB |= 1 << n;
+    a->systemEventMask |= 1 << n;
     return n;
 }
 
 int func_00128CA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    a->flagsAB &= ~(1 << AtelPopStackInteger(a, ctx));
+    a->systemEventMask &= ~(1 << AtelPopStackInteger(a, ctx));
     return 0;
 }
 

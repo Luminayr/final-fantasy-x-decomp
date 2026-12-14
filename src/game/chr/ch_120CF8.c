@@ -685,7 +685,6 @@ void func_00122430(s32 a, s32 b)
 }
 
 extern s32 D_00580C48;
-s32 func_0014B838(s32 arg0, s32 arg1);
 
 void func_00122450(void)
 {
@@ -766,7 +765,7 @@ void func_00122450(void)
     for (c = D_00300664; c != D_00300664 + D_00300668; c++) {
         if (c->active != 0 && (c->b18C == 0 || c->b18D != 0)) {
             if ((c->flags.raw & 0xC000) == 0x4000) {
-                func_0014B838((s32)c, 2);
+                func_0014B838(c, 2);
             }
             c->flags.collision.b15 = c->flags.collision.b14;
         }

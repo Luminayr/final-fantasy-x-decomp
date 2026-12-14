@@ -358,7 +358,6 @@ int func_00138C68(void);
 extern char D_0030B908[];
 CamInfo *func_0013A2E8(ScrBlobQ *p, int k);
 
-u16 *func_0014B4F8(int type);
 void func_0013A3B8(Actor *a, int b, int i, int v);
 
 

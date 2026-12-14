@@ -397,7 +397,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->config.bytes.soundId = 0xF;
     a->w40 = 0xFFFFFFFF;
     a->f94 = 1.0f;
-    a->w44 = 0;
+    a->systemEntries = 0;
     a->stateAA = 0;
     a->hA8 = 0;
     a->ptr9C = 0;
@@ -469,16 +469,16 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     }
     switch (hdr->type) {
     case 1:
-        a->flagsAB = 0xF7;
+        a->systemEventMask = 0xF7;
         break;
     case 4:
-        a->flagsAB = 0;
+        a->systemEventMask = 0;
         break;
     case 2:
     case 3:
     case 5:
     case 6:
-        a->flagsAB = 0xFF;
+        a->systemEventMask = 0xFF;
         break;
     }
     func_001440C8(a);

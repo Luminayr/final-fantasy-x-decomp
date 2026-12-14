@@ -1043,22 +1043,25 @@ int func_0013A398(void) {
     return MsGetSaveConfigHiragana();
 }
 
-void func_0013A3B8(Actor *a, int b, int i, int v) {
-    u16 *p = AtelGetRealVarAdrs(a, b);
+void func_0013A3B8(Actor *a, int operand, int event, int entry) {
+    AtelSystemEntries *entries = AtelGetRealVarAdrs(a, operand);
 
-    if (a->w44 == 0) {
-        u16 *src = func_0014B4F8(a->hdr->type);
+    if (a->systemEntries == 0) {
+        AtelSystemEntries *defaults = func_0014B4F8(a->hdr->type);
         int j;
 
-        for (j = 0; j < 8; j++) {
-            p[j] = src[j];
+        for (j = 0; j < ATEL_SYSTEM_EVENT_COUNT; j++) {
+            entries->entry[j] = defaults->entry[j];
         }
     }
-    a->w44 = (int)p;
-    if (i >= 8) {
-        i = 7;
+    a->systemEntries = entries;
+    if (event >= ATEL_SYSTEM_EVENT_COUNT) {
+        event = ATEL_SYSTEM_EVENT_COUNT - 1;
     }
-    p[i] = v;
+    {
+        u16 *table = entries->entry;
+        table[event] = entry;
+    }
 }
 
 int *func_0013A468(Actor *a) {

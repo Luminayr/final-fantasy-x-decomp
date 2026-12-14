@@ -830,6 +830,20 @@ typedef struct ScrBlobQ {
     int actorOffsets[1];
 } ScrBlobQ;
 
+/* Each system event selects a level and an entry in the receiver's script.
+ * A script can replace the default entry table in its own variable bank. */
+enum { ATEL_SYSTEM_EVENT_COUNT = 8 };
+
+typedef struct AtelSystemEntries {
+    u16 entry[ATEL_SYSTEM_EVENT_COUNT];
+} AtelSystemEntries;
+
+enum AtelSystemRequestMode {
+    ATEL_REQUIRE_FREE_LEVEL,
+    ATEL_REQUIRE_FREE_ENTRY,
+    ATEL_QUEUE_SIGNAL
+};
+
 typedef struct AtelSignalRequest {
     int sender;
     int receiver;
@@ -1050,7 +1064,7 @@ typedef struct Actor {
     } flags38;
     /* 0x03C */ int w3C;
     /* 0x040 */ u32 w40;
-    /* 0x044 */ int w44;
+    /* 0x044 */ AtelSystemEntries *systemEntries;
     /* 0x048 */ int intRegs[ATEL_INT_REGS];
     /* 0x058 */ float floatRegs[ATEL_FLOAT_REGS];
     /* 0x080 */ struct {
@@ -1066,7 +1080,7 @@ typedef struct Actor {
     /* 0x0A4 */ s32 wA4; /* DEBT(NAME): argument passed to func_00102288. */
     /* 0x0A8 */ u16 hA8;
     /* 0x0AA */ u8 stateAA;
-    /* 0x0AB */ u8 flagsAB;
+    /* 0x0AB */ u8 systemEventMask;
     /* 0x0AC */ union {
         u32 raw;
         struct { u16 lo, hi; } half;
