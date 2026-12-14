@@ -497,10 +497,6 @@ typedef struct Obj190E70 { /* DEBT(NAME): named after its chunk; owns a buffer a
     void *buf;
 } Obj190E70;
 
-typedef struct Obj195078 { /* DEBT(NAME): named after its chunk; owns a buffer at 0x14 */
-    u8 pad_00[0x14];
-    void *buf;
-} Obj195078;
 
 extern int D_0030D410;
 

@@ -1,6 +1,7 @@
 /* tu_298 0x270bb8-0x276e00: medium; pppYanagi (config/tu_map.tsv) */
-#include "common.h"
 #include "ffx/model_draw.h"
+#include "common.h"
+#include "ffx/particle_sim.h"
 #include "vu0.h"
 #include "ffx/r6.h"
 #include "ffx/w8.h"
@@ -1258,40 +1259,52 @@ int func_00274340(void)
     return D_00372FF4;
 }
 
-extern void *func_00197CF8(void);
-extern void rcbgPSimCreateFromOMD(void *o, int n, float f);
-extern void func_00198820(void *, s32);
-extern void rcbgPSimAddNail(void *, s32, void *, s32);
-extern void rcbgPSimAddDamp(void *, float);
-extern void rcbgPSimAddGravity(void *, void *);
-extern void rcbgPSimAddWind(void *, void *, void *, float);
-extern int func_00198860(int *p);
 extern void _274350_free(void *, void *, void *) __asm__("func_00267028");
 
-typedef struct {
-    u8 pad00[0x1C];
-    void *mdl;
-} Res274350;
+typedef struct SimulationEvent {
+    s32 frameTime;
+    u32 model;
+    float uvDelta[2][3];
+    u16 drawId;
+    u8 anchorCount;
+    u8 useDamping;
+    float damping;
+    u8 useGravity;
+    u8 pad29[7];
+    Vec4 gravity;
+    u8 useWind;
+    u8 pad41[15];
+    Vec4 direction;
+    Vec4 variation;
+    float strength;
+    u8 b74;
+    u8 useMatrix;
+    u8 b76;
+    u8 b77;
+    u8 b78;
+    u8 pad79;
+    s16 group[4];
+} SimulationEvent;
 
 typedef struct {
-    void *p00;
+    R2ObjA8 *simulation;
     float f04;
     float f08;
     float f0C;
     float f10;
     float f14;
     float f18;
-    void *p1C;
+    SimulationEvent *event;
 } Work274350;
 
-s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
+s32 func_00274350(ScriptWork *base, SimulationEvent *key, Work274350 *w)
 {
     float v0[4] __attribute__((aligned(16)));
     float v1[4] __attribute__((aligned(16)));
     float v2[4] __attribute__((aligned(16)));
-    s32 id = *(s32 *)(key + 4);
-    void *mdl;
-    register void *sim __asm__("$4");
+    s32 id = key->model;
+    T6_LtShape *mdl;
+    register R2ObjA8 *sim __asm__("$4"); /* DEBT(REG): retain the handle in a0 for model initialization */
     s32 n;
     s32 i;
     s32 *drawFlags;
@@ -1299,14 +1312,14 @@ s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
     if (id == 0xFFFF) {
         return;
     }
-    mdl = ((Res274350 *)D_006A3924->res)[id].mdl;
+    mdl = D_006A3924->res[id].shape;
     if (mdl == 0) {
         return;
     }
     sim = func_00197CF8();
-    w->p00 = sim;
+    w->simulation = sim;
     {
-        register void *r0 __asm__("$3") = base + 0x10;
+        register void *r0 __asm__("$3") = base->m10; /* DEBT(REG): feed the first basis vector to VU0 through v1 */
         VU0_LQC2(10, 0, r0);
         VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
         VU0_OP("vmove.xyz $vf9, $vf10");
@@ -1318,144 +1331,145 @@ s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
         VU0_SQC2(10, 0, v0);
     }
     rcbgPSimCreateFromOMD(sim, (int)mdl, v0[0]);
-    n = key[0x22];
+    n = key->anchorCount;
     if (n >= 5) {
         n = 4;
     }
-    func_00198820(w->p00, n);
+    func_00198820(w->simulation, n);
     for (i = 0; i < n; i++) {
         T6_LtGrp *grp = 0;
-        u32 *buf;
+        s32 *buf;
         s32 j;
 
         switch (i) {
         case 0:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x7A)];
+            grp = &D_006A3924->grp[key->group[0]];
             break;
         case 1:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x7C)];
+            grp = &D_006A3924->grp[key->group[1]];
             break;
         case 2:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x7E)];
+            grp = &D_006A3924->grp[key->group[2]];
             break;
         case 3:
-            grp = &D_006A3924->grp[*(s16 *)(key + 0x80)];
+            grp = &D_006A3924->grp[key->group[3]];
             break;
         }
-        buf = (u32 *)pppMemAlloc(D_006A3924, D_006A3924->sub, grp->n * 4);
+        buf = pppMemAlloc(D_006A3924, D_006A3924->sub, grp->n * sizeof(*buf));
         if (buf == 0) {
             return 0;
         }
         for (j = 0; j < grp->n; j++) {
             buf[j] = grp->idx[j];
         }
-        rcbgPSimAddNail(w->p00, i, buf, grp->n);
+        rcbgPSimAddNail(w->simulation, i, buf, grp->n);
         _274350_free(D_006A3924, D_006A3924->sub, buf);
     }
-    if (key[0x23] != 0) {
-        rcbgPSimAddDamp(w->p00, *(float *)(key + 0x24));
+    if (key->useDamping != 0) {
+        rcbgPSimAddDamp(w->simulation, key->damping);
     }
-    if (key[0x28] != 0) {
-        v0[0] = *(float *)(key + 0x30);
-        v0[1] = *(float *)(key + 0x34);
-        v0[2] = *(float *)(key + 0x38);
+    if (key->useGravity != 0) {
+        v0[0] = key->gravity.x;
+        v0[1] = key->gravity.y;
+        v0[2] = key->gravity.z;
         *(u32 *)&v0[3] = 0;
-        rcbgPSimAddGravity(w->p00, v0);
+        rcbgPSimAddGravity(w->simulation, v0);
     }
-    if (key[0x40] != 0) {
-        v1[0] = *(float *)(key + 0x50);
-        v1[1] = *(float *)(key + 0x54);
-        v1[2] = *(float *)(key + 0x58);
+    if (key->useWind != 0) {
+        v1[0] = key->direction.x;
+        v1[1] = key->direction.y;
+        v1[2] = key->direction.z;
         *(u32 *)&v1[3] = 0;
-        v2[0] = *(float *)(key + 0x60);
-        v2[1] = *(float *)(key + 0x64);
-        v2[2] = *(float *)(key + 0x68);
+        v2[0] = key->variation.x;
+        v2[1] = key->variation.y;
+        v2[2] = key->variation.z;
         *(u32 *)&v2[3] = 0;
-        rcbgPSimAddWind(w->p00, v1, v2, *(float *)(key + 0x70));
+        rcbgPSimAddWind(w->simulation, (Vec4 *)v1, (Vec4 *)v2, key->strength);
     }
-    drawFlags = (s32 *)func_00198860(w->p00);
+    drawFlags = &func_00198860(w->simulation)->flags;
     *drawFlags = 4;
-    if (key[0x74] != 0) {
+    if (key->b74 != 0) {
         *drawFlags = 0x14;
     }
-    if (key[0x75] != 0) {
+    if (key->useMatrix != 0) {
         *drawFlags = (*drawFlags & ~0x10) | 0x2000;
     }
-    if (key[0x76] != 0) {
+    if (key->b76 != 0) {
         *drawFlags |= 0x200;
     }
-    if (key[0x77] != 0) {
+    if (key->b77 != 0) {
         *drawFlags |= 8;
     }
-    if (key[0x78] == 0) {
+    if (key->b78 == 0) {
         *drawFlags |= 0x20;
     }
-    w->p1C = key;
+    w->event = key;
     w->f04 = w->f08 = w->f0C = w->f10 = w->f14 = w->f18 = 0.0f;
     return 1;
 }
 
 void func_002746A8(char *base, T6_PrEnt *ctx) {
-    R6Wkw0w1C *w = SLOT_WORK(R6Wkw0w1C, base, ctx, 2);
+    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
 
-    w->w1C = w->w0 = 0;
+    w->simulation = 0;
+    w->event = 0;
 }
 
 void func_002746C8(char *base, T6_PrEnt *ctx)
 {
-    Wkf8fCf14f18 *w = SLOT_WORK(Wkf8fCf14f18, base, ctx, 2);
+    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
 
-    w->f8 = w->fC = w->f14 = w->f18 = 0.0f;
+    w->f08 = w->f0C = w->f14 = w->f18 = 0.0f;
 }
 
 void func_002746F0(char *base, T6_PrEnt *ctx) {
-    R6Ptr0 *w = SLOT_WORK(R6Ptr0, base, ctx, 2);
+    Work274350 *w = SLOT_WORK(Work274350, base, ctx, 2);
 
-    if (w->p0 != 0) {
-        func_00198318(w->p0);
-        func_00197D38((int)w->p0);
-        w->p0 = 0;
+    if (w->simulation != 0) {
+        func_00198318(w->simulation);
+        func_00197D38(w->simulation);
+        w->simulation = 0;
     }
 }
 
 
-/* DEBT(FAKE): the simulation handle read through a union (alias set 0), so that the load stays behind the stores */
-typedef union {
-    void *p;
-    u32 u;
-} Sim274740;
+/* DEBT(FAKE): alias the handle so EE GCC keeps its load after the draw stores. */
+typedef union SimulationHandle {
+    R2ObjA8 *simulation;
+    u32 word;
+} SimulationHandle;
 
-void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
+void func_00274740(ScriptWork *base, SimulationEvent *k, T6_PrEnt *ctx)
 {
+    R2ObjA8 *sim;
     float mat[16] __attribute__((aligned(16)));
     Work274350 *w;
-    u8 *mdl;
+    T6_LtShape *mdl;
     OpMdDrawReq *draw;
     u32 packetAddress;
     T6_LtPt *points;
-    void *sim;
 
     w = SLOT_WORK(Work274350, base, ctx, 2);
-    if (*(u32 *)(k + 4) == 0xFFFF) {
+    if (k->model == 0xFFFF) {
         return;
     }
-    mdl = ((u8 ***)((u8 *)D_006A3924 + 0x20))[0][(*(u32 *)(k + 4) << 3) + 7];
+    mdl = D_006A3924->res[k->model].shape;
     if (mdl == 0) {
         return;
     }
-    if (w->p1C == 0) {
-        if (func_00274350((u8 *)base, k, w) == 0) {
+    if (w->event == 0) {
+        if (func_00274350(base, k, w) == 0) {
             return;
         }
     }
     if (D_006A3BC4 == 0) {
-        if (*(u32 *)k == *(u32 *)(base + 0xC)) {
-            w->f04 += *(float *)(k + 0x08);
-            w->f08 += *(float *)(k + 0x0C);
-            w->f0C += *(float *)(k + 0x10);
-            w->f10 += *(float *)(k + 0x14);
-            w->f14 += *(float *)(k + 0x18);
-            w->f18 += *(float *)(k + 0x1C);
+        if (k->frameTime == base->frameTime) {
+            w->f04 += k->uvDelta[0][0];
+            w->f08 += k->uvDelta[0][1];
+            w->f0C += k->uvDelta[0][2];
+            w->f10 += k->uvDelta[1][0];
+            w->f14 += k->uvDelta[1][1];
+            w->f18 += k->uvDelta[1][2];
         }
         w->f08 += w->f0C;
         w->f04 += w->f08;
@@ -1464,16 +1478,16 @@ void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
         w->f04 = (float)func_002E8D40((double)w->f04, 32768.0);
         w->f10 = (float)func_002E8D40((double)w->f10, 32768.0);
     }
-    draw = (OpMdDrawReq *)func_00198860(w->p00);
+    draw = func_00198860(w->simulation);
     MMI_MUL_COLOR(draw->color.channel, SLOT_WORK(u8, base, ctx, 0), (u8 *)ppvMng + 0x70);
     if (draw->color.channel[3] == 0) {
         return;
     }
     draw->x04 = D_00303550;
-    if (k[0x20] == 0xFF) {
-        draw->drawId = *(u16 *)(mdl + 0x16);
+    if ((u8)k->drawId == 0xFF) {
+        draw->drawId = mdl->drawId;
     } else {
-        draw->drawId = *(u16 *)(k + 0x20);
+        draw->drawId = k->drawId;
     }
     draw->x0A = 0;
     {
@@ -1483,24 +1497,24 @@ void func_00274740(char *base, u8 *k, T6_PrEnt *ctx)
         draw->uv.offset.u = (s32)u;
         draw->uv.offset.v = (s32)v;
     }
-    if (k[0x75] != 0) {
+    if (k->useMatrix != 0) {
         draw->x30 = mat;
-        func_002DCE38(mat, D_006A39B0, base + 0x10);
+        func_002DCE38(mat, D_006A39B0, base->m10);
     } else {
         draw->x30 = 0;
     }
     draw->x1C = 0;
     /* DEBT(ORDER): read the packet address and point table before updating the borrowed request. */
     packetAddress = *(u32 *)&D_006A3BCC; /* DEBT(CAST): read the packet address as an EE word to retain the original load order */
-    points = *(T6_LtPt **)(base + 0x90);
+    points = base->pts;
     draw->packet = (u8 *)packetAddress;
     draw->points = points;
-    draw->x3C = (u32)*(void **)(base + 0x94); /* DEBT(CAST): preserve the pointer load order for the simulation request */
-    draw->localMatrix = base + 0x10;
-    sim = ((Sim274740 *)w)->p;
+    draw->x3C = (u32)*(void **)&base->w94; /* DEBT(CAST): keep the final point parameter load with the packet address */
+    draw->localMatrix = base->m10;
+    sim = ((SimulationHandle *)w)->simulation;
     draw->x44 = 0;
     draw->x40 = 0;
-    draw->matrix = base + 0x50;
+    draw->matrix = base->m50;
     draw->lightColors = D_006A3B70;
     draw->lightPositions = D_006A3B30;
     func_00198690(sim);

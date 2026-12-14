@@ -8,7 +8,7 @@
 #include "ffx/g2.h"
 
 void *rcbgModelNew(void) {
-    void *p = _rcAlloc(0x140, D_0056D938, 0x1C);
+    void *p = _rcAlloc(sizeof(S2Vt), D_0056D938, 0x1C);
 
     rcbgModelInit(p);
     return p;
@@ -22,13 +22,13 @@ void rcbgModelDelete(void *p) {
 void rcbgModelInit(void *p) {
     S2Vt *o = p;
 
-    o->w0 = 0x20001;
-    o->p4 = rcbgModelDelete;
-    o->p8 = (char *)func_001956B0 + 0xA0; /* DEBT(CAST): points into the middle of func_001956B0 */
-    o->pC = rcbgModelDraw;
-    o->w10 = 0;
-    o->w14 = 0;
-    func_002EF0D0(o->body20, 0, 0x70);
+    o->id = 0x20001;
+    o->destroy = rcbgModelDelete;
+    o->update = (void (*)(S2Vt *))((char *)func_001956B0 + 0xA0); /* DEBT(CAST): points into the middle of func_001956B0 */
+    o->draw = rcbgModelDraw;
+    o->flags = 0;
+    o->data = 0;
+    func_002EF0D0(o->drawState.bytes, 0, 0x70);
     func_0018F310(&o->v90);
     o->fB0 = o->fB4 = o->fB8 = o->fBC = 0.0f;
     func_002DD128(o->matC0);
@@ -36,11 +36,11 @@ void rcbgModelInit(void *p) {
 }
 
 void func_00195078(void *p) {
-    Obj195078 *o = p;
+    S2Vt *o = p;
 
-    if (o->buf != 0) {
-        func_0018FC10(o->buf);
-        o->buf = 0;
+    if (o->data != 0) {
+        func_0018FC10(o->data);
+        o->data = 0;
     }
 }
 
@@ -198,7 +198,7 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             c1c = 0x1C;
             __asm__ volatile("" : "+r"(c1c) : "r"(neg1));
             ph->b01 = neg1;
-            sub = (RcBgSub *)o->body20;
+            sub = (RcBgSub *)o->drawState.bytes;
             p30 = D_00313890;
             sub->w00 = c1c;
             p20_hi = (u8 *)0x310000;
@@ -209,8 +209,8 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             p04 = *(s32 *)(p04_hi + 0x3550);
             c44 = 0x44;
             __asm__ volatile("" : "+r"(p04), "+r"(c44));
-            o->w14 = hdr;
-            __asm__ volatile("" : "+m"(o->w14));
+            o->data = hdr;
+            __asm__ volatile("" : "+m"(o->data)); /* DEBT(ORDER): commit the model data pointer before the draw setup */
             c80 = 0x80;
             __asm__("" : "+r"(c80));
             sub->p30 = p30;

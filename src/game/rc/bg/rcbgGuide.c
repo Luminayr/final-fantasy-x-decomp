@@ -3,6 +3,7 @@
 #define func_00195378 _hdr_func_00195378
 #define rcbgGuideSetModelSub _hdr_rcbgGuideSetModelSub
 #define func_001956B0 _hdr_func_001956B0
+#include "ffx/model_draw.h"
 #include "common.h"
 #include "ffx/r2.h"
 #include "ffx/q3.h"
@@ -112,27 +113,27 @@ void func_001953B8(u8 *o, s32 n, float size)
     rcbgModelSetScale(o, sc);
 }
 
-void rcbgModelCreateFromOMD(int *p, int v) {
-    p[5] = v;
+void rcbgModelCreateFromOMD(S2Vt *model, int v) {
+    model->data = (void *)v;
 }
 
 void rcbgModelSetScale(void *p, float v) {
-    R2Obj195 *o = p;
+    S2Vt *o = p;
 
     v = v * 10.0f;
-    func_0018F260(&o->fC0, v, v, v);
+    func_0018F260(o->matC0, v, v, v);
 }
 
 float func_00195688(void *p) {
-    R2Obj195 *o = p;
+    S2Vt *o = p;
 
-    return o->fC0 / 10.0f;
+    return o->matC0[0] / 10.0f;
 }
 
 void func_001956A8(void *p, u64 v) {
-    R2Obj195 *o = p;
+    S2Vt *o = p;
 
-    op_md_tex0_reset(o->f14, v);
+    op_md_tex0_reset(o->data, v);
 }
 
 /* DEBT(CAST) */
@@ -173,25 +174,24 @@ void func_00195750(void)
 #include "vu0.h"
 extern float func_00195688(void *);
 
-void _rcbgModelDraw(u8 *o) __asm__("rcbgModelDraw");
-void _rcbgModelDraw(u8 *o)
+void rcbgModelDraw(S2Vt *o)
 {
     float m[16];
     float v[4][4];
     float inv;
     int ki;
 
-    if ((*(u32 *)(o + 0x10) & 4) == 0) {
-        func_002DCE38(m, o + 0x100, o + 0xC0);
+    if ((o->flags & 4) == 0) {
+        func_002DCE38(m, o->mat100, o->matC0);
         rcbgSetWorldMatrix(m);
         func_0019A840();
     }
-    if (*(u32 *)(o + 0x10) & 1) {
-        u8 *p90 = o + 0x90;
+    if (o->flags & 1) {
+        float *p90 = o->v90.v;
         int ki;
         float *v0p;
         float *v1p;
-        u8 *pA0;
+        float *pA0;
         float sc = func_00195688(o);
         v0p = v[0];
         inv = 1.0f / sc;
@@ -201,7 +201,7 @@ void _rcbgModelDraw(u8 *o)
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
         VU0_SQC2(31, 0, v0p);
         v1p = v[1];
-        pA0 = o + 0xA0;
+        pA0 = &o->v90.v[4];
         VU0_LQC2(31, 0, pA0);
         VU0_QMTC2_NI(30, ki);
         VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
@@ -217,8 +217,8 @@ void _rcbgModelDraw(u8 *o)
             return;
         }
     }
-    func_00195948((*(u32 *)(o + 0x10) & 2) ? 1 : 2);
-    op1_md_draw(*(void **)(o + 0x14), o + 0x20);
+    func_00195948((o->flags & 2) ? 1 : 2);
+    op1_md_draw((int)o->data, &o->drawState.request);
     func_001927F8();
 }
 
@@ -428,7 +428,7 @@ void func_00195C58(GuideMap *g) {
                 q++;
             }
         }
-        m->w10 |= 6;
+        m->flags |= 6;
         if (v != 0) {
             func_0018FC10(v);
         }
@@ -680,10 +680,6 @@ typedef struct G640Info {
     float dir;
     int pad[2];
 } G640Info;
-typedef struct G640Model {
-    u8 pad0[0x20];
-    s32 w20;
-} G640Model;
 extern float D_00313780[];
 extern s32 _g640_D_00313720 __asm__("D_00313720");
 extern s32 _g640_D_00313748 __asm__("D_00313748");
@@ -700,7 +696,6 @@ void func_00190DE8(float x0, float y0, float x1, float y1, int a);
 void _g640_func_00190C98(int a, float cx, float cy, float r) __asm__("func_00190C98");
 void _g640_func_002DCFD8(void *, void *, float) __asm__("func_002DCFD8");
 void _g640_rcbgGuideUpdateWalk(void *, void *, float *) __asm__("rcbgGuideUpdateWalk");
-void _g640_rcbgModelDraw(void *) __asm__("rcbgModelDraw");
 void _g640_AtelGetActorStartPos(int, float *, float *, float *) __asm__("AtelGetActorStartPos");
 void _g640_AtelGetActorEndPos(int, float *, float *, float *) __asm__("AtelGetActorEndPos");
 void _g640_func_00197868(void *, float, float) __asm__("func_00197868");
@@ -732,7 +727,7 @@ void func_00196640(struct W3Sub *sub, int a)
     float ps[4];
     float pe[4];
     float scale;
-    u8 *m;
+    S2Vt *m;
     int flag;
     int idx;
     int i;
@@ -767,13 +762,13 @@ void func_00196640(struct W3Sub *sub, int a)
         return;
     }
     alpha = (float)_g640_D_00313748 * (1.0f / 128.0f);
-    p = m + 0x20;
+    p = m->drawState.bytes;
     p[8] = 0x48;
     p[0x18] = 0x20;
     p[0x19] = 0x20;
     p[0x1A] = 0x40;
     p[0x1B] = (_g640_D_00313748 * 0x60) / 128;
-    ((G640Model *)m)->w20 &= ~8;
+    m->drawState.request.flags &= ~8;
     pool = (W3_CORE() != 0) ? W3_CORE()->pool : 0;
     zoom = pool->fFC;
     rot = _g640_func_001496F0(pool->curItem);
@@ -811,12 +806,12 @@ void func_00196640(struct W3Sub *sub, int a)
     _g640_func_0018F250(ms, sv);
     func_002DD128(mr);
     _g640_func_001AC5E0(mr, mr, rot);
-    func_002DCE38(m + 0x100, mr, mt);
-    func_002DCE38(m + 0x100, ms, m + 0x100);
-    func_002DCE38((u8 *)sub + 0x10, m + 0x100, m + 0xC0);
+    func_002DCE38(m->mat100, mr, mt);
+    func_002DCE38(m->mat100, ms, m->mat100);
+    func_002DCE38((u8 *)sub + 0x10, m->mat100, m->matC0);
     func_002DCE38((u8 *)sub + 0x10, view, (u8 *)sub + 0x10);
     func_002DCE38((u8 *)sub + 0x10, proj, (u8 *)sub + 0x10);
-    func_002DCE38(mvp, view, m + 0x100);
+    func_002DCE38(mvp, view, m->mat100);
     func_002DCE38(mvp, proj, mvp);
     gs0[0] = 0x30000;
     gs0[2] = 0x131000108;
@@ -889,7 +884,7 @@ void func_00196640(struct W3Sub *sub, int a)
         gs0[4] = 0x44;
     }
     if (_g640_D_00313720 & 0x100) {
-        _g640_rcbgModelDraw(m);
+        rcbgModelDraw(m);
     }
     idx = -1;
     func_00192708(gs0);

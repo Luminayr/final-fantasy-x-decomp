@@ -2,6 +2,7 @@
 #define func_001A1A68 _hdr_func_001A1A68
 #define Sg_Blur _hdr_Sg_Blur
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
+#include "ffx/model_draw.h"
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/s2.h"
@@ -1328,48 +1329,51 @@ void func_001A1A68(s32 *arg0) {
     }
 }
 
-int op1_md_draw(int model, void *req);
-/* DEBT(CAST) */
-void func_001A1AB0(void *arg0) {
-    s32 temp_f0;
-    s32 temp_f0_2;
-    s32 temp_f1;
-    s32 temp_f5;
-    void *temp_16;
-    void *temp_17;
-    void *temp_2;
+typedef struct RcEffectDraw {
+    u32 flags;
+    s32 model;
+    u8 pad08[8];
+    OpMdDrawReq request;
+    u8 pad78[8];
+    void *matrix;
+    Vec4 *color;
+    u8 pad88[8];
+    float transformed[4][4];
+} RcEffectDraw;
 
-    temp_17 = arg0 + 0x10;
-    temp_16 = arg0 + 0x90;
-    func_002DCE38(temp_16, D_006A3970, (*(void **)((u8 *)(arg0) + (0x80))));
-    func_002DCE38(temp_16, D_006A3A70, temp_16);
-    temp_2 = (*(void **)((u8 *)(arg0) + (0x84)));
-    temp_f5 = (s32) ((*(float *)((u8 *)(temp_2) + (0))) * 128.0f);
-    temp_f1 = (s32) ((*(float *)((u8 *)(temp_2) + (4))) * 128.0f);
-    temp_f0_2 = (s32) ((*(float *)((u8 *)(temp_2) + (8))) * 128.0f);
-    temp_f0 = (s32) ((*(float *)((u8 *)(temp_2) + (0xC))) * 128.0f);
-    if (temp_f5 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x18))) = (s8) ((temp_f5 < 0x100) ? temp_f5 : 0xFF);
+static inline void storeEffectChannel(u8 *dst, s32 value)
+{
+    if (value >= 0) {
+        *dst = value < 0x100 ? value : 0xFF;
     } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x18))) = 0;
+        *dst = 0;
     }
-    if (temp_f1 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x19))) = (s8) ((temp_f1 < 0x100) ? temp_f1 : 0xFF);
+}
+
+void func_001A1AB0(void *arg0) {
+    RcEffectDraw *effect = arg0;
+    OpMdDrawReq *request = &effect->request;
+    float (*transform)[4] = effect->transformed;
+    Vec4 *color;
+    s32 r, g, b, a;
+
+    func_002DCE38(transform, D_006A3970, effect->matrix);
+    func_002DCE38(transform, D_006A3A70, transform);
+    color = effect->color;
+    r = (s32)(color->x * 128.0f);
+    g = (s32)(color->y * 128.0f);
+    b = (s32)(color->z * 128.0f);
+    a = (s32)(color->w * 128.0f);
+    if (r >= 0) {
+        request->color.channel[0] = r < 0x100 ? r : 0xFF;
     } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x19))) = 0;
+        request->color.channel[0] = 0;
     }
-    if (temp_f0_2 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x1A))) = (s8) ((temp_f0_2 < 0x100) ? temp_f0_2 : 0xFF);
-    } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x1A))) = 0;
-    }
-    if (temp_f0 >= 0) {
-        (*(s8 *)((u8 *)(temp_17) + (0x1B))) = (s8) ((temp_f0 < 0x100) ? temp_f0 : 0xFF);
-    } else {
-        (*(s8 *)((u8 *)(temp_17) + (0x1B))) = 0;
-    }
-    (*(u8 **)((u8 *)(temp_17) + (0x34))) = (u8 *) D_006A3BCC;
-    D_006A3BCC = (u8 *)op1_md_draw((*(s32 *)((u8 *)(arg0) + (4))), temp_17);
+    storeEffectChannel(&request->color.channel[1], g);
+    storeEffectChannel(&request->color.channel[2], b);
+    storeEffectChannel(&request->color.channel[3], a);
+    request->packet = D_006A3BCC;
+    D_006A3BCC = (u8 *)op1_md_draw(effect->model, request);
 }
 
 void func_001A1BE8(s32 *unused)

@@ -8,8 +8,8 @@
 #include "ffx/v2.h"
 #undef func_00198AE8
 
-int func_00198860(int *p) {
-    return p[5] + 0x20;
+OpMdDrawReq *func_00198860(R2ObjA8 *sim) {
+    return &sim->model->drawState.request;
 }
 
 void func_00198870(void *p)

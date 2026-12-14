@@ -3138,7 +3138,6 @@ SysVt *GetCD(void);
 int func_00163158(u8 *p);
 int func_00164648(); /* DEBT(TYPE): asm reads (int a, int b, int c, int d, int e); C callers c_255780.c:36 pass 0 */
 void func_001660B0(void);
-void func_00197D38(int a);
 void func_00198318(void *a);
 int MsSetCountryName(void *a);
 void func_001E0328(void);

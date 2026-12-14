@@ -5,14 +5,12 @@
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
+#include "ffx/particle_sim.h"
 
 /* ---- r2 area (0x17B178-0x1BA050) ---- */
 
 typedef struct R2Cam30 { u8 pad0[0x30]; float f30; float f34; u8 pad38[8]; float f40, f44, f48, f4C; float f50, f54, f58, f5C; u8 pad60[0xC1 - 0x60]; u8 bC1; u8 padC2[2]; int wC4; } R2Cam30;
 extern R2Cam30 *ms_screen_now;
-
-/* object with a float vector at 0xC0 and a sub-object pointer at 0x14 */
-typedef struct R2Obj195 { u8 pad0[0x14]; void *f14; u8 pad18[0xA8]; float fC0; } R2Obj195;
 
 void func_0018F260(float *m, float x, float y, float z);
 void func_2038588(void);
@@ -91,10 +89,8 @@ int func_001807A8(char *name);
 int func_001808C8(int a, int b, int c);
 void func_00180950(int a);
 void *rcbgModelNew(void);
-void rcbgModelCreateFromOMD(int *p, int v);
+void rcbgModelCreateFromOMD(struct S2Vt *model, int v);
 void rcbgModelSetScale(void *p, float v);
-void func_00197E10(void *o, void *t);
-typedef struct R2Obj18 { u8 pad0[0x18]; void *f18; } R2Obj18;
 typedef struct R2OwnerBC { u8 pad0[0xBC]; void *fBC; } R2OwnerBC;
 
 extern s32 D_00317138[];
@@ -186,8 +182,6 @@ typedef struct R2Obj1A52 {
 } R2Obj1A52; /* DEBT(NAME): guess */
 
 typedef struct R2Vt2 { u32 id; void *p4; void *p8; void *pC; } R2Vt2; /* DEBT(NAME): guess, object head: id and two code pointers */
-struct R2ObjA8;
-void func_00198690(struct R2ObjA8 *o);
 void *func_0019ACB8(void);
 void rcbgFPm097Proc010(void *p);
 void *rcbgFPm173New(void);
@@ -223,7 +217,6 @@ void func_00197C08(struct W3Sub *sub, int a);
 int func_00197C70(struct W3Sub *sub);
 
 typedef struct R2F1C { u8 pad0[0x1C]; float f1C; } R2F1C; /* DEBT(NAME): guess */
-typedef struct R2ObjA8 { u32 id; void *p4; void *p8; void *pC; u32 w10; struct V2Part *p14; struct R2Obj1A44 *p18; u8 pad1C[0x34]; float v50[4]; u8 pad60[0x30]; float v90[4]; int setA0; int setA4; int wA8; float fAC; } R2ObjA8; /* DEBT(NAME): guess; 0xB0 bytes (func_00197CF8) */
 void rcfxParticleAddForce(void *a, void *b);
 void rcfxParticleResetForce(struct R2Obj1A44 *o);
 

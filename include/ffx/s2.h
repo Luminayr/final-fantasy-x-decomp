@@ -2,6 +2,7 @@
 #define FFX_S2_H
 
 #include "common.h"
+#include "ffx/model_draw_types.h"
 #include "ffx/types.h"
 
 typedef struct S2Load {
@@ -117,10 +118,26 @@ extern void func_001A1778(void *b);
 
 extern void func_0019A078(void *o, int a, int b, int c, int d, int e, int f, int g);
 extern void func_0019A100(void *o, short a, short b, short c, int d);
-typedef struct S2Vt { int w0; void *p4; void *p8; void *pC; int w10; void *w14; u8 pad18[8]; u8 body20[0x70]; W3Obj20 v90; float fB0, fB4, fB8, fBC; u8 matC0[0x40]; u8 mat100[0x40]; } S2Vt;
+typedef struct S2Vt {
+    u32 id;
+    void (*destroy)(void *);
+    void (*update)(struct S2Vt *);
+    void (*draw)(struct S2Vt *);
+    u32 flags;
+    void *data;
+    u8 pad18[8];
+    union {
+        OpMdDrawReq request;
+        u8 bytes[0x70];       /* complete block read by rcbgModelLoad */
+    } drawState;
+    W3Obj20 v90;
+    float fB0, fB4, fB8, fBC;
+    float matC0[16];
+    float mat100[16];
+} S2Vt;
 extern void rcbgModelDelete(void *p);
 void func_001956B0(void *arg0, s32 arg1);
-extern void rcbgModelDraw(void);
+void rcbgModelDraw(S2Vt *model);
 extern void rcbgModelInit(void *p);
 extern char D_0056E258[];
 extern float func_001AC2D0(float *v);

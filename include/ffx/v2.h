@@ -70,23 +70,13 @@ extern u_long128 D_0065FE10;
 typedef union V2Vec4 { u_long128 q; float f[4]; } V2Vec4;
 extern V2Vec4 D_0065FE20;
 
-/* ======== 0x1986xx: parts of R2ObjA8 ======== */
-/* DEBT(NAME): guesses from use in func_00198690 */
+/* Vertex data used when updating the simulated model. */
 typedef struct V2PartData {
     u8 pad00[8];
     int off8;       /* offset of the vertex data from this header */
     u8 pad0C[6];
     s16 count;      /* 0x12 */
 } V2PartData;
-
-typedef struct V2Part {
-    u32 id;
-    void *p4;
-    void (*update)(struct V2Part *p);  /* 0x08 */
-    void (*draw)(struct V2Part *p);    /* 0x0C */
-    u8 pad10[4];
-    V2PartData *data;                  /* 0x14 */
-} V2Part;
 
 void rcfxParticleSetTime(struct R2Obj1A44 *o, float f);
 float func_00195688(void *p);
