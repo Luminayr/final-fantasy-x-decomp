@@ -70,4 +70,25 @@ typedef struct {
     P6DecayEffect *work;
 } P6DecayTask;
 
+typedef struct {
+    u8 col[8];
+    u8 pad08[0x1C];
+    float f24;
+    u8 pad28[0x28];
+} PairPalette;
+
+typedef struct {
+    P6Node30 position;
+    P6Vec offset;
+    u8 pad40[0x10];
+} PairOrigin;
+
+typedef struct {
+    u8 pad00[0x34];
+    u8 flags34;
+    u8 pad35[0x1F];
+    u8 flags54;
+    u8 pad55[11];
+} PairEmitter;
+
 #endif

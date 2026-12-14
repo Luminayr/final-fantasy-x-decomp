@@ -1,7 +1,6 @@
-#include "common.h"
+#include "paired_effect.h"
 #include "p6_messages.h"
 
-extern u8 D_01B004F0[];
 extern s32 D_01B00590[];
 extern u8 D_01B00750[];
 extern u8 D_01B00960[];
@@ -10,7 +9,6 @@ extern u8 D_01B00998[];
 extern u8 D_01B181A0[];
 extern s32 D_01B181CC;
 
-extern void func_01B0B768(void *);
 extern void func_01B16C58(void *);
 extern void func_01B17060(void *);
 extern void func_01B12238(void *);
@@ -25,110 +23,110 @@ extern void func_01B0D430(void *);
 extern void func_00282060(void *, unsigned char, unsigned char);
 extern void func_01B0D730(void *);
 
-void func_01B0BAA8(u8 *s3, u8 *s6, s32 a2, s32 s4, void *s2, void *t1) {
+void func_01B0BAA8(SideEffect *effect, P6PairActor *lead, P6PairActor *actor, s32 side, P6Node30 *anchor, P6Obj150 *parent) {
     P6Messages6 args;
-    u8 *p40 = s3 + 0x40;
-    u8 *p1c0 = s3 + 0x1C0;
-    u8 *p150 = s3 + 0x150;
-    u8 *pC0 = s3 + 0xC0;
-    u8 *s5;
+    u8 *origin = effect->origin;
+    P6Obj150 *transform = &effect->transform;
+    P6RotNode30 *rotation = &effect->rotation;
+    P6Node30 *scale = &effect->scale;
+    u8 *ring;
 
-    args[0] = s3;
+    args[0] = effect;
     args[1] = (void *)func_01B0B768;
-    args[2] = s3;
+    args[2] = effect;
     func_01B16C58(args);
 
     args[0] = D_01B00960;
-    args[1] = s3;
+    args[1] = effect;
     func_01B17060(args);
 
-    s5 = D_01B00978;
-    args[0] = p40;
-    args[1] = s5;
-    args[2] = *(void **)(s6 + 0x58);
+    ring = D_01B00978;
+    args[0] = origin;
+    args[1] = ring;
+    args[2] = (void *)lead->word58;
     args[3] = (void *)0x11;
     func_01B12238(args);
 
-    args[0] = p150;
-    args[1] = s5;
+    args[0] = rotation;
+    args[1] = ring;
     func_01B12E90(args);
 
-    args[0] = s6;
-    args[1] = s3 + 0x170;
+    args[0] = lead;
+    args[1] = &effect->rotation.v;
     func_01B0EF58(args);
 
-    *(s32 *)(s3 + 0x174) += (s4 * 2 - 1) * 0x3000;
+    effect->rotation.v.y += (side * 2 - 1) * 0x3000;
 
-    args[0] = pC0;
-    args[1] = s5;
+    args[0] = scale;
+    args[1] = ring;
     func_01B11D68(args);
 
-    *(float *)(s3 + 0xE0) = 1.0f;
-    *(float *)(s3 + 0xE4) = 1.0f;
-    *(float *)(s3 + 0xE8) = 1.0f;
-    *(float *)(s3 + 0xEC) = func_001B6410(*(void **)(s6 + 0x54)) * 0.1f * 0.4f;
+    effect->scale.v.x = 1.0f;
+    effect->scale.v.y = 1.0f;
+    effect->scale.v.z = 1.0f;
+    effect->scale.v.w = func_001B6410(lead->animation) * 0.1f * 0.4f;
 
     {
         void **p = &args[P6_SECOND];
-        args[P6_SECOND] = p1c0;
-        *(volatile void **)&p[1] = s5;
+        args[P6_SECOND] = transform;
+        *(volatile void **)&p[1] = ring;
         p[2] = D_01B00750;
-        args[P6_SECOND + 3] = p40;
-        args[P6_SECOND + 4] = p150;
-        args[P6_SECOND + 5] = pC0;
+        args[P6_SECOND + 3] = origin;
+        args[P6_SECOND + 4] = rotation;
+        args[P6_SECOND + 5] = scale;
         func_01B13B48(p);
     }
 
-    *(u8 *)(s3 + 0x30C) = 1;
-    if (s4 != 0) {
+    effect->transform.order = 1;
+    if (side != 0) {
         void **p = args;
-        p[0] = s3 + 0x460;
+        p[0] = effect->effect;
         p[1] = D_01B00998;
-        p[2] = p1c0;
+        p[2] = transform;
         p[3] = (void *)D_01B181CC;
         p[4] = D_01B181A0;
-        p[5] = (void *)D_01B00590[s4];
+        p[5] = (void *)D_01B00590[side];
         func_01B15CA8(p);
     }
 
     {
-        u8 *p180 = s3 + 0x180;
-        u8 *p720 = s3 + 0x720;
-        u8 *p770 = s3 + 0x770;
-        args[0] = p180;
-        args[1] = s5;
-        args[2] = s2;
-        args[3] = t1;
+        u8 *attachment = effect->attachment;
+        PairOrigin *shared = &effect->shared;
+        u8 *buffer = effect->buffer;
+        args[0] = attachment;
+        args[1] = ring;
+        args[2] = anchor;
+        args[3] = parent;
         func_01B127C8(args);
 
-        args[0] = p720;
-        args[1] = s5;
-        args[2] = p180;
+        args[0] = shared;
+        args[1] = ring;
+        args[2] = attachment;
         args[3] = 0;
         func_01B0D430(args);
 
-        *(float *)(s3 + 0x754) = 1.0f;
-        *(float *)(s3 + 0x750) = 100.0f;
-        *(float *)(s3 + 0x758) = 5.0f;
-        func_00282060(p770, 2, 0x40);
+        effect->shared.offset.y = 1.0f;
+        effect->shared.offset.x = 100.0f;
+        effect->shared.offset.z = 5.0f;
+        func_00282060(buffer, 2, 0x40);
 
         {
             void **p = args;
-            p[0] = s3 + 0x660;
+            p[0] = &effect->emitter;
             p[1] = D_01B00998;
-            p[2] = p720;
-            p[3] = p40;
-            p[4] = p770;
-            p[5] = D_01B004F0 + s4 * 0x50;
-            p[6] = p1c0;
+            p[2] = shared;
+            p[3] = origin;
+            p[4] = buffer;
+            p[5] = &D_01B004F0[side];
+            p[6] = transform;
             func_01B0D730(p);
         }
     }
 
-    *(u8 *)(s3 + 0x694) |= 0x18;
-    *(u8 *)(s3 + 0x6B4) |= 1;
-    *(s32 *)(s3 + 0x28) = s4;
-    *(void **)(s3 + 0x30) = s6;
-    *(s32 *)(s3 + 0x2C) = a2;
-    *(s32 *)(s3 + 0x18) = 0;
+    effect->emitter.flags34 |= 0x18;
+    effect->emitter.flags54 |= 1;
+    effect->side = side;
+    effect->lead = lead;
+    effect->actor = actor;
+    effect->state = 0;
 }
