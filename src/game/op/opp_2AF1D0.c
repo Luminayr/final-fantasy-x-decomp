@@ -162,7 +162,28 @@ void func_002AF4B8(u16 *src)
 typedef union OppPacketWord {
     u64 q;
     u8 b[8];
+    s8 signedByte[8];
 } OppPacketWord;
+
+typedef union OppLineVector {
+    u_long128 packed;
+    s32 lane[4];
+    u8 bytes[16];
+    s8 signedByte[16];
+} OppLineVector;
+
+typedef struct OppLinePacket {
+    u_long128 dma;
+    u64 tag, regs;
+    OppPacketWord alpha, alphaReg;
+    OppLineVector color0, position0, color1, position1;
+} OppLinePacket;
+
+/* Each marker uses one ALPHA write, a packed colour and two corners. */
+typedef struct OppMarker {
+    OppPacketWord alpha, alphaReg;
+    OppLineVector color, low, high;
+} OppMarker;
 
 void func_002B5978(void *, void *, float);
 void opus_chara_root_m_get(void *, void *);
@@ -172,76 +193,76 @@ void func_002B58B0(void *, void *, void *);
 void func_002B2AD8(void *, s32, s32, s32);
 void func_002B56D8(void *a, void *b, void *c);
 
+static inline u_long128 oppLineColor(u32 rgba)
+{
+    u_long128 color;
+    MMI_OP2Z("pextlb", color, rgba);
+    MMI_OP2Z("pextlh", color, color);
+    return color;
+}
+
+static inline void oppInitDebugLine(OppLinePacket *line)
+{
+    line->tag = 0x5024C00000008001ULL;
+    line->regs = 0x4141EULL;
+    line->alpha.signedByte[0] = -0x78;
+    line->alphaReg.q = 0x42ULL;
+    line->color0.bytes[4] = 0;
+}
+
 void func_002AF648(ScriptThread *o, OpusPool *b)
 {
     OpusPool *volatile b_slot;
-    u8 *arg0 = (u8 *)o;
-    u8 *t = (u8 *)o->sub;
+    ScriptThread *arg0 = o;
+    ScriptSub *t = o->sub;
     u8 *s0;
-    void *chr;
+    OppLinePacket *line;
+    Chr *chr;
     int bone;
     float sc;
-    register u8 *pC0 __asm__("$23") = arg0 + 0xC0;
-    register u8 *p40 __asm__("$21") = arg0 + 0x40;
-    register u8 *p90 __asm__("$22") = arg0 + 0x90;
-    register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0 + 0x80);
-    register u_long128 *p30 __asm__("$3");
+    register void *pC0 __asm__("$23") = arg0->mC0; /* DEBT(REG): retain the offset vector in s7 across the bone lookup */
+    register void *p40 __asm__("$21") = arg0->m40; /* DEBT(REG): retain the bone transform in s5 */
+    register void *p90 __asm__("$22") = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
+    register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0->m80); /* DEBT(REG): hold the first endpoint in fp until projection */
+    register u_long128 *p30 __asm__("$3"); /* DEBT(REG): copy translation through v1 */
     void *loc;
-    u_long128 c;
 
-    __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80));
+    __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     b_slot = b;
     {
-        u32 idx = *(u8 *)(t + 0x18);
+        u32 idx = t->b18;
         float f40;
-        f40 = *(float *)(t + 0x40);
-        idx <<= 2;
+        f40 = t->v40[0];
         s0 = b->packetCursor;
-        {
-            u8 *ptr = (u8 *)owu_chr_hd + idx;
-            chr = *(void **)ptr;
-        }
-        __asm__("" : "+f"(f40) : "r"(chr));
+        chr = owu_chr_hd[idx];
+        __asm__("" : "+f"(f40) : "r"(chr)); /* DEBT(ORDER): load the character before converting its bone index */
         bone = (int)f40;
     }
-    sc = 10.0f / func_00110AF0((Chr *)chr);
-    func_002B5978(pC0, t + 0x30, sc);
+    sc = 10.0f / func_00110AF0(chr);
+    func_002B5978(pC0, t->v30, sc);
     opus_chara_root_m_get(arg0, chr);
     opus_get_bone_matrix(p40, chr, bone);
     func_002B56D8(arg0, arg0, p40);
-    p30 = (u_long128 *)(arg0 + 0x30);
-    __asm__("" : "+r"(p30));
+    p30 = (u_long128 *)(arg0->translation);
+    __asm__("" : "+r"(p30)); /* DEBT(ORDER): finish the translation address before copying it */
     *p80 = *p30;
-    __asm__ volatile("" : : : "memory");
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): copy translation before computing the second endpoint */
     func_002B5880(p90, arg0, pC0);
     loc = opus_local_get(arg0, t);
-    func_002B56D8(arg0, arg0 + 0x2C0, loc);
-    *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
-    *(u64 *)(s0 + 0x18) = 0x4141EULL;
-    *(s8 *)(s0 + 0x20) = -0x78;
-    ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
-    s0[0x34] = 0;
-    {
-        u32 w = 0xF0F0F0F0;
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x30) = c;
+    func_002B56D8(arg0, arg0->m2C0, loc);
+    line = (OppLinePacket *)s0;
+    oppInitDebugLine(line);
+    line->color0.packed = oppLineColor(0xF0F0F0F0);
     {
         void *a2 = p80;
         void *a0;
-        __asm__ volatile("" : "+r"(a2) : : "memory");
-        a0 = s0 + 0x40;
+        __asm__ volatile("" : "+r"(a2) : : "memory"); /* DEBT(ORDER): finish the colour store before projecting the first endpoint */
+        a0 = &line->position0;
         func_002B58B0(a0, arg0, a2);
     }
-    {
-        u32 w = 0xF00000F0;
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x50) = c;
-    func_002B58B0(s0 + 0x60, arg0, p90);
-    s0 += 0x70;
+    line->color1.packed = oppLineColor(0xF00000F0);
+    func_002B58B0(&line->position1, arg0, p90);
+    s0 = (u8 *)(line + 1);
     {
         register OpusPool *bp __asm__("$2") = b_slot; /* DEBT(REG): reload the packet source into v0 */
         register OpusPool *bp3 __asm__("$3"); /* DEBT(REG): reload the destination into v1 after submission */
@@ -255,35 +276,22 @@ void func_002AF828(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
     u8 *s0 = b->packetCursor;
+    OppLinePacket *line;
     s16 *pA8 = t->a8.drawArgs;
     s16 idx1 = pA8[1];
     s16 idx2 = pA8[2];
     ScriptSub *t1 = opus_no_get(b, t, idx1);
     ScriptSub *t2 = opus_no_get(b, t, idx2);
     void *loc = opus_local_get(o, t);
-    u_long128 c;
 
     func_002B56D8(o, o->m2C0, loc);
-    *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
-    *(u64 *)(s0 + 0x18) = 0x4141EULL;
-    *(s8 *)(s0 + 0x20) = -0x78;
-    ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
-    s0[0x34] = 0;
-    {
-        u32 w = 0xF0F0F0F0;
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x30) = c;
-    func_002B58B0(s0 + 0x40, o, t1->pos);
-    {
-        u32 w = 0xF00000F0;
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x50) = c;
-    func_002B58B0(s0 + 0x60, o, t2->pos);
-    s0 += 0x70;
+    line = (OppLinePacket *)s0;
+    oppInitDebugLine(line);
+    line->color0.packed = oppLineColor(0xF0F0F0F0);
+    func_002B58B0(&line->position0, o, t1->pos);
+    line->color1.packed = oppLineColor(0xF00000F0);
+    func_002B58B0(&line->position1, o, t2->pos);
+    s0 = (u8 *)(line + 1);
     func_002B2AD8(b->packetCursor, (s32)(s0 - b->packetCursor) / 16, 0, 0);
     b->packetCursor = s0;
 }
@@ -294,77 +302,61 @@ s32 op_point_get_line_circle(void *, void *, float, float, float, float, float, 
 
 void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
 {
-
-#define arg0 ((u8 *)o)
-#define pool ((OpusPool *)poolAddress) /* DEBT(CAST): an integer argument keeps the cursor store before the endpoint loads */
-    /* DEBT(REG): register layout of the original pinned */
-    u8 *t = (u8 *)o->sub;
-    s16 *pA8 = *(s16 **)(t + 0xA8);
+#define pool ((OpusPool *)poolAddress) /* DEBT(CAST): preserve the cursor store before loading the line endpoints */
+    ScriptSub *t = o->sub;
+    s16 *pA8 = t->a8.drawArgs;
     s16 idx2 = pA8[2];
     s16 idx3 = pA8[3];
-    u8 *tg[3];
+    u8 *targets[3]; /* two script endpoints and a scratch vector */
     u8 *t390;
-    u8 *t3;
+    ScriptSub *t3;
     void *loc;
     u8 *s0;
-    u_long128 c;
+    OppLinePacket *line;
     float ang;
     u8 *p100;
     u8 *pt;
-    register int i __asm__("$17");
+    register int i __asm__("$17"); /* DEBT(REG): reuse s1 for both marker counters */
     int n;
-    register int col __asm__("$23");
+    register int col __asm__("$23"); /* DEBT(REG): keep the circle colour in s7 across rotation calls */
 
-    tg[0] = (u8 *)opus_no_get(pool, (struct ScriptSub *)t, pA8[1]);
+    targets[0] = (u8 *)opus_no_get(pool, t, pA8[1]);
     {
         /* DEBT(REG): second argument register loaded first */
-        u8 *a1 = t;
+        ScriptSub *a1 = t;
         int a2;
-        __asm__ volatile("" : "+r"(a1));
+        __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): prepare the source slot before the second endpoint index */
         a2 = idx2;
-        tg[1] = (u8 *)opus_no_get(pool, (struct ScriptSub *)a1, a2);
+        targets[1] = (u8 *)opus_no_get(pool, a1, a2);
     }
     {
-        u8 *a1 = t;
+        ScriptSub *a1 = t;
         int a2;
-        u8 *r;
-        __asm__ volatile("" : "+r"(a1));
+        ScriptSub *r;
+        __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): prepare the source slot before the circle index */
         a2 = idx3;
-        r = (u8 *)opus_no_get(pool, (struct ScriptSub *)a1, a2);
+        r = opus_no_get(pool, a1, a2);
         a1 = t;
         t3 = r;
-        loc = opus_local_get(arg0, a1);
+        loc = opus_local_get(o, a1);
     }
-    func_002B56D8(arg0, arg0 + 0x2C0, loc);
+    func_002B56D8(o, o->m2C0, loc);
     s0 = pool->packetCursor;
-    *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
-    *(u64 *)(s0 + 0x18) = 0x4141EULL;
-    *(s8 *)(s0 + 0x20) = -0x78;
-    ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
-    s0[0x34] = 0;
+    line = (OppLinePacket *)s0;
+    oppInitDebugLine(line);
+    line->color0.packed = oppLineColor(0xF0F0F0F0);
+    __asm__ volatile(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
     {
-        u32 w = 0xF0F0F0F0;
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
+        register ScriptSub *g __asm__("$2") = (ScriptSub *)targets[0]; /* DEBT(REG): address the first endpoint through v0 */
+        func_002B58B0(&line->position0, o, g->pos);
     }
-    *(u_long128 *)(s0 + 0x30) = c;
-    __asm__ volatile(""); /* DEBT(ORDER) */
+    line->color1.packed = oppLineColor(0xF00000F0);
+    __asm__ volatile(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
     {
-        register u8 *g __asm__("$2") = tg[0]; /* DEBT(REG) */
-        func_002B58B0(s0 + 0x40, arg0, g + 0x90);
+        register ScriptSub *g __asm__("$2") = (ScriptSub *)targets[1]; /* DEBT(REG): address the second endpoint through v0 */
+        func_002B58B0(&line->position1, o, g->pos);
     }
-    {
-        u32 w = 0xF00000F0;
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x50) = c;
-    __asm__ volatile(""); /* DEBT(ORDER) */
-    {
-        register u8 *g __asm__("$2") = tg[1]; /* DEBT(REG) */
-        func_002B58B0(s0 + 0x60, arg0, g + 0x90);
-    }
-    s0 += 0x70;
+    s0 = (u8 *)(line + 1);
     func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     {
         /* DEBT(FAKE)/DEBT(ORDER): the high half of &D_00551BD0 is loaded before the store and reused by both reads */
@@ -380,41 +372,42 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         four = 4.0f;
         dv &= 0x1F;
         ang = tf * four;
-        __asm__ volatile("" : "+f"(ang));
+        __asm__ volatile("" : "+f"(ang)); /* DEBT(ORDER): compute the angle before testing the blink phase */
         {
             /* DEBT(FAKE): the original computes this blink condition and then uses the same colour either way */
             int blink = (s32)dv < 0x10;
-            __asm__("" : : "r"(blink));
+            __asm__("" : : "r"(blink)); /* DEBT(ORDER): retain the unused blink comparison */
         }
     }
     s0 = pool->packetCursor;
     {
         /* DEBT(REG)/DEBT(ORDER): loop set-up in the original's registers and order */
-        register u8 *a __asm__("$4") = arg0 + 0x110;
+        register u8 *a __asm__("$4") = (u8 *)o->scratch.matrix[1]; /* DEBT(REG): form the rotated point address in a0 */
         u64 k;
         u64 k2;
         float sc;
         float step;
-        tg[2] = a;
+        targets[2] = a;
         k = 0x4003400000008040ULL;
         *(u64 *)(s0 + 0x10) = k;
         k2 = 0x441EULL;
         sc = 0.0625f;
-        t390 = t3 + 0x90;
-        pt = *(u8 *volatile *)&tg[2];
-        p100 = arg0 + 0x100;
-        __asm__ volatile("" : "+r"(p100));
+        t390 = (u8 *)t3->pos;
+        pt = *(u8 *volatile *)&targets[2];
+        p100 = (u8 *)o->scratch.matrix[0];
+        __asm__ volatile("" : "+r"(p100)); /* DEBT(ORDER): prepare the intersection buffer before the GIF registers */
         *(u64 *)(s0 + 0x18) = k2;
         col = 0x40;
         step = 64.0f;
         s0 += 0x20;
-        __asm__ volatile("" : "+r"(s0));
+        __asm__ volatile("" : "+r"(s0)); /* DEBT(ORDER): advance past the GIF tag before starting the marker loop */
         i = 0x3F;
         do {
-            MMI_SQ_ZERO(0x100, arg0);
-            *(float *)(arg0 + 0x100) = *(float *)(t3 + 0x90);
-            *(u32 *)(arg0 + 0x104) = 0;
-            *(float *)(arg0 + 0x108) = *(float *)(t3 + 0x98) + *(float *)(t3 + 0x3C) * sc;
+            OppMarker *marker = (OppMarker *)s0;
+            MMI_SQ_ZERO(0x100, o);
+            o->scratch.matrix[0][0] = t3->pos[0];
+            o->scratch.matrix[0][1] = 0.0f;
+            o->scratch.matrix[0][2] = t3->pos[2] + t3->f3C * sc;
             func_002B37A0();
             {
                 u8 *x0 = pt;
@@ -422,66 +415,65 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
                 u8 *x2 = p100;
                 func_002B64B0(x0, x1, x2, ang);
             }
-            __asm__ volatile("");
+            __asm__ volatile(""); /* DEBT(ORDER): finish rotation before decrementing the counter */
             i--;
             func_002B37A8();
             {
                 s32 kk;
                 u64 kq;
                 u8 *x0;
-                u8 *x1;
+                void *x1;
                 u8 *x2;
                 kk = -0x78;
-                s0[0x34] = 0;
-                *(s8 *)(s0 + 0x0) = kk;
-                x0 = s0 + 0x20;
-                __asm__ volatile("" : "+r"(x0));
+                marker->high.bytes[4] = 0;
+                marker->alpha.signedByte[0] = kk;
+                x0 = marker->low.bytes;
+                __asm__ volatile("" : "+r"(x0)); /* DEBT(ORDER): prepare the first corner before the ALPHA register */
                 kq = 0x42;
-                __asm__ volatile("" : "+r"(kq));
-                s0[0x14] = col;
-                __asm__ volatile("");
-                *(u64 *)(s0 + 0x8) = kq;
-                x1 = arg0;
-                __asm__ volatile("" : "+r"(x1));
+                __asm__ volatile("" : "+r"(kq)); /* DEBT(ORDER): load the ALPHA register before storing colour */
+                marker->color.bytes[4] = col;
+                __asm__ volatile(""); /* DEBT(ORDER): finish the first channel store before writing ALPHA */
+                marker->alphaReg.q = kq;
+                x1 = o;
+                __asm__ volatile("" : "+r"(x1)); /* DEBT(ORDER): prepare the transform before the red channel */
                 kk = -0x80;
-                s0[0x18] = col;
-                *(s8 *)(s0 + 0x10) = kk;
+                marker->color.bytes[8] = col;
+                marker->color.signedByte[0] = kk;
                 x2 = pt;
-                __asm__ volatile("" : "+r"(x2));
-                s0[0x1C] = col;
+                __asm__ volatile("" : "+r"(x2)); /* DEBT(ORDER): prepare the point before writing opacity */
+                marker->color.bytes[12] = col;
                 func_002B58B0(x0, x1, x2);
             }
-            *(u_long128 *)(s0 + 0x30) = *(u_long128 *)(s0 + 0x20);
-            __asm__ volatile("");
+            marker->high.packed = marker->low.packed;
+            __asm__ volatile(""); /* DEBT(ORDER): copy the projected corner before expanding the marker */
             {
                 s32 x;
                 s32 y;
                 s32 xm;
                 s32 ym;
-                x = *(s32 *)(s0 + 0x20);
+                x = marker->low.lane[0];
                 ang += step;
-                y = *(s32 *)(s0 + 0x24);
-                __asm__ volatile("" : "+r"(y));
+                y = marker->low.lane[1];
+                __asm__ volatile("" : "+r"(y)); /* DEBT(ORDER): load Y before adjusting the circle corners */
                 xm = x - 0x10;
                 ym = y - 0x10;
                 x += 0x10;
                 y += 0x10;
-                *(s32 *)(s0 + 0x30) = x;
-                *(s32 *)(s0 + 0x20) = xm;
-                *(s32 *)(s0 + 0x34) = y;
-                *(s32 *)(s0 + 0x24) = ym;
+                marker->high.lane[0] = x;
+                marker->low.lane[0] = xm;
+                marker->high.lane[1] = y;
+                marker->low.lane[1] = ym;
             }
-            s0 += 0x40;
+            s0 = (u8 *)(marker + 1);
         } while (i >= 0);
     }
     func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     pt = p100;
-    __asm__ volatile("" : "+r"(pt) : "r"(t390)); /* DEBT(REG): also keeps t390 allocated behind `b` ($22) */
+    __asm__ volatile("" : "+r"(pt) : "r"(t390)); /* DEBT(ORDER): retain the circle center until the intersection call */
     {
         /* DEBT(REG)/DEBT(ORDER): argument preparation order of the original */
-        u8 *a1 = *(u8 *volatile *)&tg[2];
-        register u8 *a0 __asm__("$4");
-        u8 *g;
+        u8 *a1 = *(u8 *volatile *)&targets[2];
+        ScriptSub *g;
         float f0v;
         float f12v;
         float f13v;
@@ -490,22 +482,21 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         float f16v;
         float f17v;
         float f18v;
-        a0 = p100;
         pool->packetCursor = s0;
-        f0v = *(float *)(t3 + 0x3C);
-        g = tg[0];
+        f0v = t3->f3C;
+        g = (ScriptSub *)targets[0];
         f14v = 0.0625f;
-        f16v = *(float *)(g + 0x98);
-        g = tg[1];
+        f16v = g->pos[2];
+        g = (ScriptSub *)targets[1];
         f14v = f0v * f14v;
-        f13v = *(float *)(t3 + 0x98);
-        f18v = *(float *)(g + 0x98);
-        g = tg[0];
-        f12v = *(float *)(t3 + 0x90);
-        f15v = *(float *)(g + 0x90);
-        g = tg[1];
-        f17v = *(float *)(g + 0x90);
-        n = op_point_get_line_circle(a0, a1, f12v, f13v, f14v, f15v, f16v, f17v, f18v);
+        f13v = t3->pos[2];
+        f18v = g->pos[2];
+        g = (ScriptSub *)targets[0];
+        f12v = t3->pos[0];
+        f15v = g->pos[0];
+        g = (ScriptSub *)targets[1];
+        f17v = g->pos[0];
+        n = op_point_get_line_circle(p100, a1, f12v, f13v, f14v, f15v, f16v, f17v, f18v);
     }
     s0 = pool->packetCursor;
     *(u64 *)(s0 + 0x10) = (u64)(n | 0x8000) | 0x4003400000000000ULL;
@@ -514,53 +505,54 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     if (n > 0) {
         /* DEBT(REG)/DEBT(ORDER): second loop in the original's registers and order */
         u64 k42;
-        register s32 m80 __asm__("$23");
+        register s32 m80 __asm__("$23"); /* DEBT(REG): hold the red channel in s7 across intersection projections */
         s32 m10;
         k42 = 0x42ULL;
         m80 = -0x80;
         m10 = -0x10;
         i = n;
         do {
+            OppMarker *marker = (OppMarker *)s0;
             {
-                register s32 m78 __asm__("$4") = -0x78;
-                s0[0x34] = 0;
-                *(s8 *)(s0 + 0x0) = m78;
+                register s32 m78 __asm__("$4") = -0x78; /* DEBT(REG): load the blend mode through a0 */
+                marker->high.bytes[4] = 0;
+                marker->alpha.signedByte[0] = m78;
             }
             {
-                u8 *x1 = arg0;
+                void *x1 = o;
                 u8 *x0;
                 u8 *x2;
-                *(u64 *)(s0 + 0x8) = k42;
-                x0 = s0 + 0x20;
-                *(s8 *)(s0 + 0x10) = m80;
+                marker->alphaReg.q = k42;
+                x0 = marker->low.bytes;
+                marker->color.signedByte[0] = m80;
                 x2 = pt;
-                *(s8 *)(s0 + 0x14) = m80;
-                *(s8 *)(s0 + 0x18) = m10;
-                *(s8 *)(s0 + 0x1C) = m10;
+                marker->color.signedByte[4] = m80;
+                marker->color.signedByte[8] = m10;
+                marker->color.signedByte[12] = m10;
                 func_002B58B0(x0, x1, x2);
             }
-            *(u_long128 *)(s0 + 0x30) = *(u_long128 *)(s0 + 0x20);
-            __asm__ volatile("");
+            marker->high.packed = marker->low.packed;
+            __asm__ volatile(""); /* DEBT(ORDER): copy the projected corner before expanding the intersection */
             {
                 s32 x;
                 s32 y;
                 s32 xm;
                 s32 ym;
-                x = *(s32 *)(s0 + 0x20);
+                x = marker->low.lane[0];
                 pt += 0x10;
-                y = *(s32 *)(s0 + 0x24);
+                y = marker->low.lane[1];
                 i--;
                 xm = x - 0x40;
                 ym = y - 0x40;
                 x += 0x40;
                 y += 0x40;
-                __asm__ volatile("" : "+r"(y));
-                *(s32 *)(s0 + 0x30) = x;
-                *(s32 *)(s0 + 0x20) = xm;
-                *(s32 *)(s0 + 0x34) = y;
-                *(s32 *)(s0 + 0x24) = ym;
+                __asm__ volatile("" : "+r"(y)); /* DEBT(ORDER): advance the intersection pointer before adjusting Y */
+                marker->high.lane[0] = x;
+                marker->low.lane[0] = xm;
+                marker->high.lane[1] = y;
+                marker->low.lane[1] = ym;
             }
-            s0 += 0x40;
+            s0 = (u8 *)(marker + 1);
         } while (i != 0);
     }
     if (n != 0) {
@@ -568,7 +560,6 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         pool->packetCursor = s0;
     }
 #undef pool
-#undef arg0
 }
 
 
@@ -921,38 +912,29 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     opSetLightLevels(draw, source);
 }
 
-void opp_gline(void *arg0, OpusPool *arg1)
+void opp_gline(ScriptThread *arg0, OpusPool *arg1)
 {
-    u8 *s1 = *(u8 **)((u8 *)arg0 + 0x220);
-    u8 *s4 = (u8 *)opus_no_get(arg1, (struct ScriptSub *)s1, *(s16 *)(s1 + 0xA8));
+    ScriptSub *s1 = arg0->sub;
+    ScriptSub *s4 = opus_no_get(arg1, s1, s1->a8.h);
     u8 *s0 = arg1->packetCursor;
+    OppLinePacket *line;
     void *loc = opus_local_get(arg0, s1);
-    u_long128 c;
 
-    func_002B56D8(arg0, (u8 *)arg0 + 0x2C0, loc);
-    *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
-    *(u64 *)(s0 + 0x18) = 0x4141EULL;
-    s0[0x20] = s1[0xC2];
+    func_002B56D8(arg0, arg0->m2C0, loc);
+    line = (OppLinePacket *)s0;
+    line->tag = 0x5024C00000008001ULL;
+    line->regs = 0x4141EULL;
+    line->alpha.b[0] = ((u8 *)&s1->data.draw.hC2)[0];
     {
-        u8 c3 = s1[0xC3];
-        ((OppPacketWord *)(s0 + 0x28))->q = 0x42ULL;
-        s0[0x34] = c3;
+        u8 c3 = ((u8 *)&s1->data.draw.hC2)[1];
+        line->alphaReg.q = 0x42ULL;
+        line->color0.bytes[4] = c3;
     }
-    {
-        u32 w = *(u32 *)(s1 + 0xC8);
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x30) = c;
-    func_002B58B0(s0 + 0x40, arg0, s1 + 0x90);
-    {
-        u32 w = *(u32 *)(s4 + 0xC8);
-        MMI_OP2Z("pextlb", c, w);
-        MMI_OP2Z("pextlh", c, c);
-    }
-    *(u_long128 *)(s0 + 0x50) = c;
-    func_002B58B0(s0 + 0x60, arg0, s4 + 0x90);
-    s0 += 0x70;
+    line->color0.packed = oppLineColor(s1->data.draw.color.word);
+    func_002B58B0(&line->position0, arg0, s1->pos);
+    line->color1.packed = oppLineColor(s4->data.draw.color.word);
+    func_002B58B0(&line->position1, arg0, s4->pos);
+    s0 = (u8 *)(line + 1);
     func_002B2AD8(arg1->packetCursor, (s32)(s0 - arg1->packetCursor) / 16, 0, 0);
     arg1->packetCursor = s0;
 }
