@@ -535,7 +535,7 @@ int func_0018C468(void *dst_p, void *src_p, void *mul_p, void *add_p, int n)
     VU0_LQC2(12, 0, v);
     VU0_LQC2(13, 0, mul_p);
     VU0_LQC2(14, 0, add_p);
-    src = (volatile u32 *)src_p;
+    src = (u32 *)src_p;
     dst = (u32 *)dst_p;
     for (i = 0; i < n; i++) {
         tmp[0] = *src & 0xFF;
@@ -601,7 +601,7 @@ void func_0018C6D8(void *dst_p, void *src_p, int n, float gamma)
     VU0_LQC2(9, 0x10, p2);
     VU0_LQC2(10, 0x20, p2);
     VU0_LQC2(12, 0, v);
-    src = (volatile u32 *)src_p;
+    src = (u32 *)src_p;
     dst = (u32 *)dst_p;
     for (i = 0; i < n; i++) {
         tmp[0] = *src & 0xFF;
@@ -654,14 +654,14 @@ int func_0018C9D0(void *dst_p, void *src_p, int n, float scale)
     {
         register int cnt __asm__("$2") = n / 4;
         int limit;
-        src = (volatile u32 *)src_p;
+        src = (u32 *)src_p;
         dst = (u32 *)dst_p;
         i = 0;
         if (cnt > 0) {
             limit = cnt;
             do {
                 for (j = 0; j < 4; j++) {
-                    volatile s32 *p = tmp[j];
+                    s32 *p = tmp[j];
                     p[0] = *src & 0xFF;
                     p[1] = (*src >> 8) & 0xFF;
                     p[2] = (*src >> 16) & 0xFF;

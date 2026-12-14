@@ -2,7 +2,6 @@
 /* DEBT(NAME): module and names guessed: script call wrappers (see w10.h). */
 #define func_002A74A8 _hdr_func_002A74A8
 #include "common.h"
-#include "ffx/oef2_range.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -317,7 +316,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
     for (i = 0; i < mdc->count; i++, ent++) {
         OmdH *obj;
         s32 w8;
-        /* DEBT(REG): record type byte, loaded ahead of the loop branches */
         u8 c;
         u8 *vtx;
         MdcTriangleGroup *h;
@@ -379,7 +377,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                     VU0_SQC2(29, 0x40, e);
                     VU0_SQC2(30, 0x50, e);
                     {
-                        /* DEBT(REG): float registers of the centroid computation */
                         float x0, y0, z0;
                         float x1, y1, z1;
                         float x2, y2, z2;
@@ -517,7 +514,7 @@ void func_002B5348(void *dst, void *src, void *rot, void *pos);
 void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused)
 {
     register u8 *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
-    register u8 *ctx __asm__("$20");
+    u8 *ctx;
     int alive;
     int i;
     MdcBreakPiece *e;
@@ -588,13 +585,11 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         OP_MDC_BREAK_INIT_VU0(D_004F43A0, ctx);
         {
             register u8 *p20 __asm__("$2") = spr + 0x20;
-            __asm__("" : "+r"(p20), "+r"(spr)); /* DEBT(ORDER): compute spr+0x20 before storing spr */
-            *(void *volatile *)(ctx + 0x240) = spr;
-            *(void *volatile *)(ctx + 0x244) = p20;
-            __asm__ volatile("" : "+r"(work)); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
+            *(void**)(ctx + 0x240) = spr;
+            *(void**)(ctx + 0x244) = p20;
             e = work->pieces;
             __asm__ volatile("" : "+r"(e));
-            *(volatile u32 *)(ctx + 0x248) = 0;
+            *(u32 *)(ctx + 0x248) = 0;
         }
 
         for (i = 0; i < work->count; i++, e++) {
@@ -779,7 +774,7 @@ void op_2point_shadow(void *a0, void *a1, void *a2)
         register int i __asm__("$17");
         float t, dt;
         u8 *out;
-        /* DEBT(REG): everything below is pinned to the original registers; volatile empty asm statements fix the
+        /* DEBT(REG): everything below is pinned to the original registers; empty asm statements fix the
          * statement order where the scheduler would otherwise choose another one */
         u32 u2;
         register u32 u0 __asm__("$9");
@@ -1234,6 +1229,8 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
 }
 
 extern int op_oef2_se_on(void *, int, int);
+struct T6_ResHdr;
+extern int op_oef2_sound_cue_multi(struct T6_ResHdr *res, u16 from, u16 to, int arg);
 extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
 struct PtrHolder8;
@@ -1271,7 +1268,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             op_oef2_se_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), 0x40, 0x100);
             break;
         case 0x1000:
-            op_oef2_sound_cue_multi((Oef2Hdr *)res, 0, 0x3E8, mask);
+            op_oef2_sound_cue_multi((struct T6_ResHdr *)res, 0, 0x3E8, mask);
             pc += 1;
             break;
         case 0x2000:
@@ -1754,7 +1751,6 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         EncModels *p = op_malloc(th->pool.heap, func_002AA6C8(res, pc[2], pc[3]));
         s16 *old_pc = pc;
         OpusPool *p324;
-        __asm__("" : "+r"(old_pc)); /* DEBT(ORDER): preserve the command start before advancing past the operands */
         p324 = th->pool.slots.owner;
         sub->pBC = p;
         pc += 5;
@@ -1892,7 +1888,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         mC0 = th->mC0;
         m40 = th->m40;
         h8 = sub->data.draw.mode.drawId;
-        *(volatile u16 *)&ctx->drawId = h8;
+        *(u16 *)&ctx->drawId = h8;
         *(volatile u64 *)&ctx->uv.packed = 0;
         sc = sub->f3C * k_sc;
         ctx->flags = *(volatile u16 *)&sub->data.draw.flags;
@@ -1911,12 +1907,12 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
             ctx->x40 = w40;
             ctx->matrix = mC0;
             __asm__("" : "+r"(p4) : "r"(w40)); /* DEBT(ORDER): store the pool word after the parameters */
-            ctx->workBuffer = (void *)p4;
+            ctx->x04 = p4;
         }
         op_unit_m_scale(m40, sc);
     }
-    *(volatile float *)&th->m40[1][1] *= sub->f4C * (1.0f / 256.0f);
-    __asm__("" : "+r"(grid) : "m"(*(volatile float *)&th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
+    *(float *)&th->m40[1][1] *= sub->f4C * (1.0f / 256.0f);
+    __asm__("" : "+r"(grid) : "m"(*(float *)&th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
 
     span = grid->width << 6;
     halfSpan = (u32)span >> 1;
@@ -2004,10 +2000,10 @@ void op_ota_encount1_draw(void *arg0, void *slot)
         u32 c44c = 0x44C;
         u32 c1f8 = 0x01F80000;
         __asm__("" : : "r"(p0), "r"(p0), "r"(p0), "r"(p100), "r"(p100), "r"(pC0), "r"(pC0), "r"(pC0)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
-        *(volatile u32 *)&mem->scratch.draw.flags = c44c;
+        *(u32 *)&mem->scratch.draw.flags = c44c;
         *(volatile u32 *)&p100->x1C = 0;
-        *(void *volatile *)&p100->workBuffer = (void *)c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        *(volatile u32 *)&p100->x04 = c1f8;
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(p100->x04)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
         __asm__("" : "+r"(p4) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
         func_002B0400(p100, mem, p0, p4, p10 + 4);
     }
@@ -2015,7 +2011,7 @@ void op_ota_encount1_draw(void *arg0, void *slot)
         s16 c511 = 0x1FF;
         register s16 c1 __asm__("$6") = 1; /* DEBT(REG): reuse a2 for the minimum X and Y coordinates */
         float f4C;
-        *(volatile u8 *)&p100->baseLevel = (s32)(p4->f3C * 0.5f);
+        *(u8 *)&p100->baseLevel = (s32)(p4->f3C * 0.5f);
         f4C = *(volatile float *)&p4->f4C;
         *(volatile s16 *)&p100->right = c511;
         f4C *= 0.5f;
@@ -2033,7 +2029,7 @@ void op_ota_encount1_draw(void *arg0, void *slot)
 }
 
 /* func_002A9F10 (tier-1 VU0: one vsqrt sequence).
- * DEBT(REG): `register ... __asm__("$N")` variables pin temporaries to the registers of the original.
+ * DEBT(REG): `...` variables pin temporaries to the registers of the original.
  * DEBT(ORDER): every empty `__asm__ volatile("" ...)` / `__asm__("" ...)` statement is a code-free scheduling
  * barrier or allocation hint; none of them emits an instruction. */
 extern float eff_sin_t[];
@@ -2139,12 +2135,10 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncW
     {
         float g4;
         register float g3 __asm__("$f3"); /* DEBT(REG) */
-        /* DEBT(REG): loop invariants and temporaries in the registers of the original */
         float *sinb;
         u8 *base;
         register u32 hi __asm__("$2");
         /* DEBT(FAKE): the table address is materialised again here (not shared with the first loop) */
-        /* DEBT(ORDER): empty asm statements keep the statement order of the original */
         MIPS_LUI_HI(hi, eff_sin_t);
         f9 = B->v40[0];
         f8 = B->v40[1];
@@ -2328,7 +2322,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncW
             u8 *p = pkt;
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
             for (i = 0; i < 0x10; i = inext) {
-                /* DEBT(REG): table indices and pointers in the temporaries of the original */
                 s32 a8 = i << 8;
                 u32 po;
                 register u32 t __asm__("$2");
@@ -2344,7 +2337,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncW
                 float c1;
                 float s1;
                 s32 k25 = 0x19; /* DEBT(FAKE): set early and used late so the loop pass still hoists the constant */
-                /* DEBT(ORDER): empty asm statements keep the statement order of the original */
                 po = i << 10;
                 t = a8 + 0x400;
                 __asm__ volatile("" : "+r"(t));
@@ -2374,7 +2366,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, OpD07A0Out *src, OmdH *out, EncW
                 s1 = *ps1;
                 f9 = 0.0f;
                 for (; j < 0x18; j++) {
-                    /* DEBT(REG): temporaries in the registers of the original */
                     s32 sh7;
                     register s32 idx __asm__("$6");
                     s32 i26;
@@ -2626,11 +2617,11 @@ void opus_encount4_init(EncModels *p_arg, int res, OpusPool *p324, ScriptSub *su
                     fy = (float)tmp;
                     tmp = vp[2];
                     fx = fx - cx;
-                    *(volatile float *)(vbuf + 3) = f0;
+                    *(float *)(vbuf + 3) = f0;
                     vp += 3;
                     fz = (float)tmp;
                     f1 = fy - cy;
-                    *(volatile float *)(vbuf + 0) = fx;
+                    *(float *)(vbuf + 0) = fx;
                     f0 = fz - cz;
                     vbuf[1] = f1;
                     vbuf[2] = f0;
@@ -2677,11 +2668,11 @@ void opus_encount4_init(EncModels *p_arg, int res, OpusPool *p324, ScriptSub *su
                         fy = (float)tmp;
                         tmp = vp3[2];
                         fx = fx * scale;
-                        *(volatile float *)(dst + 3) = one;
+                        *(float *)(dst + 3) = one;
                         vp3 += 3;
                         fz = (float)tmp;
                         f1 = fy * scale;
-                        *(volatile float *)(dst + 0) = fx;
+                        *(float *)(dst + 0) = fx;
                         f0 = fz * scale;
                         dst[1] = f1;
                         dst[2] = f0;
@@ -2800,7 +2791,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
             c20000 = 20000.0f;
             f2 = f9 * f2;
             f2 = f2 * sc;
-            *(volatile float *)&p->position[0] = f2;
+            *(float *)&p->position[0] = f2;
             f6 = f2 + f6;
             {
                 float c1 = eff_sin_t[(ang + 0x400) & 0xFFF];
@@ -2864,7 +2855,7 @@ void func_002AAF30(void *models, void *command)
     drawId = &no->data.draw.mode.drawId;
     block.request.flags = 0x45C;
     ctx = &block.request;
-    ctx->workBuffer = (void *)poolWord;
+    ctx->x04 = poolWord;
     ctx->drawId = *drawId;
     ctx->x0C.word = 0;
     ctx->uv.packed = 0;
@@ -2946,7 +2937,7 @@ void func_002AB178(void *models, void *command)
         drawId = &no->data.draw.mode.drawId;
         block.request.flags = 0x45C;
         ctx = &block.request;
-        ctx->workBuffer = *(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup. */
+        ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
         ctx->drawId = *drawId;
         *(u32 *)&ctx->x0C = 0;
         ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
@@ -3410,7 +3401,7 @@ void opp_mimic(u8 *th_)
     float pad[4];
     u8 root[0x40];
     /* DEBT(FAKE): these nine pointers live in stack slots in the original and are reloaded at every
-       use; volatile reproduces the slots, their order and the reloads */
+       use; reproduces the slots, their order and the reloads */
     u8 *volatile o300;
     u8 *volatile sub;
     u8 *volatile m80;
@@ -3419,7 +3410,7 @@ void opp_mimic(u8 *th_)
     u8 *volatile rootp;
     u8 *volatile mdc;
     MimicPart *volatile p0;
-    u8 *volatile t280;
+    u8 *t280;
     register u8 *mC0 __asm__("$23"); /* DEBT(REG): retain the output matrix in s7 across both passes */
     register OpMdDrawReq *req __asm__("$22"); /* DEBT(REG): retain the request in s6 across matrix calls */
     OpuMimicWork *w;
@@ -3443,7 +3434,7 @@ void opp_mimic(u8 *th_)
         mC0 = th + 0xC0;
         req = &thread->scratch.draw;
         s0 = *(u8 **)(th + 0x220);
-        OPP_MIMIC_NV(m80) = b; /* DEBT(ORDER): plain store, lets the scheduler emit th + 0x300 first */
+        OPP_MIMIC_NV(m80) = b;
         sub = s0;
         o300 = a;
         w = (OpuMimicWork *)*(u8 **)(s0 + 0xBC);
@@ -3493,7 +3484,7 @@ void opp_mimic(u8 *th_)
             }
             *(volatile u_long128 *)(th + 0x70) = *(u_long128 *)(th + 0xB0);
             op_unit_m(m80);
-            *(volatile u_long128 *)(th + 0xB0) = *(u_long128 *)(th + 0x70);
+            *(u_long128 *)(th + 0xB0) = *(u_long128 *)(th + 0x70);
             __asm__ volatile(""); /* DEBT(ORDER): restore translation before computing rotation */
             func_002B5978((float *)m40, p->pos, p->pos[3]);
             MMI_SQ_ZERO(0x50, th);
@@ -3646,7 +3637,7 @@ void opp_mimic(u8 *th_)
                 }
             }
             {
-                register int c __asm__("$3") = w->numParts; /* DEBT(REG): reload the part count into v1 for the loop test */
+                int c = w->numParts;
                 c = i < c;
                 if (!c) break;
             }

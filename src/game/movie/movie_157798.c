@@ -326,7 +326,7 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
             c2 = 6;
             if (!cond2) tw = c2;
         }
-        { register int cond __asm__("$3") = (w <= 0x40); register int c __asm__("$4"); __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
+        { int cond = (w <= 0x40); int c; __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
         { int c = 8; if (w > 0x80) tw = c; }
         { int c = 9; if (w > 0x100) tw = c; }
         { int c = 10; if (w > 0x200) tw = c; }
@@ -949,9 +949,9 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     {
         SaTaskGroup *t = sa_task_init2(1, (void *)0x1B00000, 0);
         s0 += 0x1B00000;
-        *(SaTaskGroup *volatile *)&D_0030D418 = t;
+        *(SaTaskGroup**)&D_0030D418 = t;
     }
-    *(volatile s32 *)&D_0058FE50 = s0;
+    *(s32 *)&D_0058FE50 = s0;
     D_0058FE54 = (S58FE54 *)s0;
     str = op->movie.path;
     flags = p->movie.flags;
@@ -1115,7 +1115,7 @@ void func_001596C8(int a0, int a1)
     }
     D_0058FE54->b5076E = (a1 >> 11) & 1;
     {
-        register SaTaskStart fn __asm__("$2") = D_0030D418->call.start; /* DEBT(REG): load the stream task entry into v0 before passing the callback. */
+        SaTaskStart fn = D_0030D418->call.start;
         fn(func_0015CAE0, 1, 0);
     }
     func_00158508(0x100);
@@ -1282,8 +1282,7 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     }
     {
         register MovieWork *p3b __asm__("$3") = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
-        register int keep5 __asm__("$5"); /* DEBT(REG): reserve a1 at the ownership store to match task setup. */
-        __asm__("" : "=r"(keep5) : "r"(p3b)); /* DEBT(ORDER): separate allocation initialization from the ownership store. */
+        int keep5;
         p3b->ownsBuffers = one;
         D_0058FE60->group = v0;
     }
@@ -1300,12 +1299,11 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     {
         MovieWork *p3 = D_0058FE60;
         int tmp4;
-        /* DEBT(ORDER): preserve the store sequence visible to the new movie task. */
-        *(volatile s32 *)&p3->frameReady = 0;
+        *(s32 *)&p3->frameReady = 0;
         tmp4 = v4;
-        *(volatile u32 *)&p3->flags = flags & 0x480;
-        *(volatile s32 *)&p3->source = tmp4;
-        *(volatile s32 *)&p3->frame = 0;
+        *(u32 *)&p3->flags = flags & 0x480;
+        *(s32 *)&p3->source = tmp4;
+        *(s32 *)&p3->frame = 0;
         p3->dither = 0;
         if (flags & 0x800) {
             p3->output16 = 1;

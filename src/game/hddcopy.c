@@ -767,7 +767,6 @@ int func_00167488(void)
     do {
         {
             s32 d2;
-            __asm__("" : "=r"(d2));
             if (func_002EEE88((void *)D_0030DE84, dvd_hdd_copy_system_cnf_buff, 0x20) != 0) {
                 i = 0;
                 goto restart_file;
@@ -837,7 +836,7 @@ int func_00167488(void)
                 D_00597980 += max_chunk;
             }
             *(volatile s32 *)&D_005979DC = lba32;
-            *(volatile s32 *)&D_005979E0 = 0x100000;
+            *(s32 *)&D_005979E0 = 0x100000;
             {
                 register s32 d3 __asm__("$3");
                 register s32 one __asm__("$3");
@@ -900,7 +899,7 @@ int func_00167488(void)
             *(volatile s8 *)&D_005979D8 = 1;
             {
                 register s32 d2 __asm__("$2");
-                __asm__("" : "=r"(d2) : "m"(*(volatile s8 *)&D_005979D8));
+                __asm__("" : "=r"(d2) : "m"(*(s8 *)&D_005979D8));
                 D_005979E0 = chunk;
                 __asm__("" : "+r"(fd) : "r"(d2));
             }

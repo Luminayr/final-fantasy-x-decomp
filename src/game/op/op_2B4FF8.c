@@ -437,7 +437,7 @@ void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n)
     }
     dst[0] = func_002B5EC0(t, buf, tbl, mx, n);
     p = pts;
-    p += 1; /* DEBT(ORDER): set in two steps; p = pts + 1 is hoisted above the first loop */
+    p += 1;
     q = buf;
     for (i = 0; i < n; i++) {
         *q = *p;
@@ -446,7 +446,7 @@ void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n)
     }
     dst[1] = func_002B5EC0(t, buf, tbl, my, n);
     p = pts;
-    p += 2; /* DEBT(ORDER): as above */
+    p += 2;
     q = buf;
     for (i = 0; i < n; i++) {
         *q = *p;
@@ -579,7 +579,7 @@ float op_length_get(const Vec4 *a, const Vec4 *b)
     VU0_OP("vaddq.x $vf31, $vf0, Q");
     VU0_QMFC2_NI(bits, 31);
     MIPS_ASM_MTC1(r, bits);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    MIPS_NOP();
     return r;
 }
 
@@ -633,7 +633,7 @@ float _op_deg_get(float x0, float y0, float x1, float y1, float *dist) __asm__("
 
 int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r, float x0, float y0, float x1, float y1)
 {
-    volatile u8 pad[0x10]; /* DEBT(PADDING): preserve original 0xC0 stack frame */
+    u8 pad[0x10]; /* DEBT(PADDING): preserve original 0xC0 stack frame */
     Vec4 p0;
     Vec4 p1;
     float rx[8];
@@ -670,7 +670,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
         float deg2;
 
         {
-            register float a2 __asm__("$f14") = sx1; /* DEBT(ORDER): move x1 to $f14 in bne delay slot */
+            float a2 = sx1;
             __asm__("" : "+f"(a2), "+f"(sy1), "+f"(sy0), "+f"(sx0) : : "$4");
             deg0 = _op_deg_get(sx0, sy0, a2, sy1, &dist0);
         }
@@ -699,7 +699,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
             return 0;
         } else {
             register float c __asm__("$f0") = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
-            register float hi __asm__("$f21") = deg0 + c; /* DEBT(REG): keep hi/lo in $f21/$f20 */
+            float hi = deg0 + c;
             register float lo __asm__("$f20");
             __asm__("" : "+f"(hi), "+f"(c)); /* DEBT(ORDER): compute hi before lo */
             lo = deg0 - c;
