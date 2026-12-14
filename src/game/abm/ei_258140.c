@@ -223,21 +223,20 @@ void func_00258780(void)
 }
 
 int func_00257F20(int ch, int idx, int id);
-Pt16 *func_00257E18(int a, int *out);
 int abmap_para_get_special(int a, int idx, int ch);
 void func_00257960(int ch, int idx);
 
 void func_002587A0(int ch, int idx, int item)
 {
     int out;
-    u8 *p;
+    AbmSphereParam *p;
 
     if ((lpamng->ents[idx].selectionFlags & 3) != 0) {
         if (func_00257F20(ch, idx, item) != 0) {
             if (MsSaveItemUse(item, -1) == 0) {
-                p = (u8 *)func_00257E18(item, &out);
-                if (p[13] != 0) {
-                    abmap_para_get_special(p[13], idx, ch);
+                p = func_00257E18(item, &out);
+                if (p->special != 0) {
+                    abmap_para_get_special(p->special, idx, ch);
                 } else {
                     func_00257960(ch, idx);
                 }

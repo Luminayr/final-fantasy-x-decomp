@@ -1618,10 +1618,10 @@ void func_002646E0(int a, EvtObj *p, int c, int d, int e)
 void func_00264708(int a, EvtObj *p)
 {
     int arg;
-    Pt16 *tbl = func_00257E18(p->h8, &arg);
+    AbmSphereParam *tbl = func_00257E18(p->h8, &arg);
 
     if (tbl != 0) {
-        func_00257288(func_00256F58(arg, tbl));
+        func_00257288(func_00256F58(arg, tbl->text));
     }
 }
 

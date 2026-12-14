@@ -3708,6 +3708,23 @@ typedef struct WorkEnt {
     u16 reversedIndex;
 } WorkEnt;
 
+/* Sphere item table prefix. The two text variants use the common Pt16 format. */
+typedef struct AbmSphereParam {
+    Pt16 text[2];
+    u16 pad08;
+    u16 nodeMask;
+    u8 range;
+    u8 special;
+} AbmSphereParam;
+
+typedef struct AbmSphereRequest {
+    AbmSphereParam *tbl;
+    int ch;
+    int bit;
+    int result;
+    u8 mask;
+} AbmSphereRequest;
+
 typedef struct S6Pt50 {
     float x;
     float y;

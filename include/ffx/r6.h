@@ -121,17 +121,6 @@ typedef struct R6Dump {     /* record printed by func_00256EB8. DEBT(NAME): gues
 } R6Dump;
 extern char D_00573900[];
 
-typedef struct R6Fb {       /* work area: byte flags at +0x22, request bits at +0x10 / word at +0xC */
-    u8 pad0[0x22];
-    u8 b22;
-} R6Fb;
-
-typedef struct R6Req {
-    u8 pad0[0xC];
-    int wC;
-    u8 b10;
-} R6Req;
-
 typedef struct R6Ptr0 { void *p0; } R6Ptr0;
 
 

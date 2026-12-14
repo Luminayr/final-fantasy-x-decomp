@@ -458,11 +458,10 @@ void func_00255238(void);
 void func_00256970(int x0, int y0, int x1, int y1, u64 c0, u64 c1, u64 c2, u64 c3, int z);
 
 /* ---- func_00257F20 ---- */
-/* DEBT(NAME): request block handed to func_00257E60 / func_00258060 (R6Req is the same block seen from 0xC) */
-typedef struct T6_Req { Pt16 *tbl; int ch; int bit; int result; u8 mask; } T6_Req;
-void func_00257C68(int (*fn)(), T6_Req *req);
-void func_00257D00(u16 id, int (*fn)(), T6_Req *req);
-int func_00258060(R6Fb *a, R6Req *b);
+typedef int (*AbmSphereVisitor)(WorkEnt *entry, AbmSphereRequest *req);
+void func_00257C68(AbmSphereVisitor fn, AbmSphereRequest *req);
+void func_00257D00(u16 id, AbmSphereVisitor fn, AbmSphereRequest *req);
+int func_00258060(WorkEnt *e, AbmSphereRequest *req);
 
 /* ---- func_00258140 ---- */
 WorkEnt2 *func_00258140(u16 id, WorkEnt2 *from, u16 *other, u8 mask, u8 val);

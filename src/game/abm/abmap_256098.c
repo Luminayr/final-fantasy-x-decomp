@@ -1,7 +1,7 @@
 /* tu_281 0x256098-0x258140: low; ~abmap (config/tu_map.tsv) */
 #define func_002571B8 _hdr_func_002571B8
-#define func_00257E60 _hdr_func_00257E60
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/w8.h"
 #include "ffx/q6.h"
@@ -9,11 +9,9 @@
 #include "ffx/t6.h"
 #include "ffx/u4.h"
 
-#define GIF_CHCR (*(volatile u32 *)0x1000A000) /* GIF DMA channel control; bit 8 = STR (transfer running) */
 #include "ffx/r6.h"
 #include "ffx/g4.h"
 #undef func_002571B8
-#undef func_00257E60
 
 float spline_get_near_point(); /* DEBT(TYPE): this stub also calls the search without setting arguments. */
 float spline_get_near_point_init(); /* DEBT(TYPE): This stub forwards incoming registers without setting arguments. */
@@ -172,7 +170,7 @@ void func_002565C8(void)
 
 void func_00256608(void)
 {
-    while (GIF_CHCR & 0x100) {
+    while (DMA_GIF_CHANNEL->chcr.word & 0x100) {
     }
     func_002B39C0(0x200);
     func_002B39C0(0x200);
@@ -190,12 +188,12 @@ void func_00256650(s64 a, s64 b)
     qwc = 2;
     p[2] = a;
     p[3] = b;
-    while (GIF_CHCR & 0x100) {
+    while (DMA_GIF_CHANNEL->chcr.word & 0x100) {
     }
-    *(volatile u32 *)0x1000E010 = 4;
-    *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
-    *(volatile u32 *)0x1000A020 = qwc;
-    GIF_CHCR = 0x100;
+    DMA_STATUS = DMA_GIF_COMPLETE;
+    DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
+    DMA_GIF_QWC = qwc;
+    DMA_GIF_CHANNEL->chcr.word = 0x100;
 }
 
 void func_00256708(int x0, int y0, int x1, int y1, s64 rgba)
@@ -220,12 +218,12 @@ void func_00256708(int x0, int y0, int x1, int y1, s64 rgba)
     w[11] = 0;
     w[15] = 0;
     qwc = 4;
-    while (GIF_CHCR & 0x100) {
+    while (DMA_GIF_CHANNEL->chcr.word & 0x100) {
     }
-    *(volatile u32 *)0x1000E010 = 4;
-    *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
-    *(volatile u32 *)0x1000A020 = qwc;
-    GIF_CHCR = 0x100;
+    DMA_STATUS = DMA_GIF_COMPLETE;
+    DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
+    DMA_GIF_QWC = qwc;
+    DMA_GIF_CHANNEL->chcr.word = 0x100;
 }
 
 void func_002567F0(int x0, int y0, int x1, int y1, s64 color)
@@ -422,7 +420,7 @@ Pt16 *func_00256F08(int a, int *out)
     return MsGetExcelData(a, D_006A38F0, out);
 }
 
-Pt16 *func_00256F30(int a, int *out)
+AbmSphereParam *func_00256F30(int a, int *out)
 {
     return MsGetExcelData(a, D_006A38F4, out);
 }
@@ -744,7 +742,7 @@ WorkEnt2 *func_00257BE8(WorkEnt2 *p, int id, u16 *out)
     return 0;
 }
 
-void func_00257C68(int (*fn)(), T6_Req *req)
+void func_00257C68(AbmSphereVisitor fn, AbmSphereRequest *req)
 {
     WorkEnt *e;
     int n;
@@ -759,7 +757,7 @@ void func_00257C68(int (*fn)(), T6_Req *req)
     }
 }
 
-void func_00257D00(u16 id, int (*fn)(), T6_Req *req)
+void func_00257D00(u16 id, AbmSphereVisitor fn, AbmSphereRequest *req)
 {
     u16 e;
     WorkEnt2 *h;
@@ -781,10 +779,10 @@ void func_00257DC0(void)
     func_00256F08(lpamng->ents[lpamng->points[lpamng->currentPlayer].h44].parameterId, &out);
 }
 
-Pt16 *func_00257E18(int a, int *out)
+AbmSphereParam *func_00257E18(int a, int *out)
 {
     OfsTbl *p = MsGetRomItem(a, out);
-    Pt16 *r;
+    AbmSphereParam *r;
 
     if (p->b5D == 0xFF) {
         r = 0;
@@ -796,16 +794,16 @@ Pt16 *func_00257E18(int a, int *out)
 
 int abmap_special_sphere_select_check(int a, int b, Pt16 *c, int d);
 
-int func_00257E60(WorkEnt *e, T6_Req *req)
+int func_00257E60(WorkEnt *e, AbmSphereRequest *req)
 {
     int out;
     Pt16 *p = func_00256F08(e->parameterId, &out);
 
-    if (((u8 *)req->tbl)[13] != 0) {
-        req->result |= abmap_special_sphere_select_check(((u8 *)req->tbl)[13], e - lpamng->ents, p, req->ch);
+    if (req->tbl->special != 0) {
+        req->result |= abmap_special_sphere_select_check(req->tbl->special, e - lpamng->ents, p, req->ch);
     } else if ((e->flags & req->bit) == 0) {
         u16 x = p[4].x;
-        u16 m = ((u16 *)req->tbl)[5];
+        u16 m = req->tbl->nodeMask;
         if ((x & 0x8000) == 0) {
             req->result |= x & m;
         }
@@ -815,7 +813,7 @@ int func_00257E60(WorkEnt *e, T6_Req *req)
 
 int func_00257F20(int ch, int idx, int id)
 {
-    T6_Req req;
+    AbmSphereRequest req;
     int out;
 
     if (func_001BFE30(id) == 0) {
@@ -830,7 +828,7 @@ int func_00257F20(int ch, int idx, int id)
 
 int func_00257FB0(int ch, int idx, int id)
 {
-    T6_Req req;
+    AbmSphereRequest req;
     int out;
 
     if (func_001BFE30(id) == 0) {
@@ -841,7 +839,7 @@ int func_00257FB0(int ch, int idx, int id)
     req.result = 0;
     req.tbl = func_00257E18(id, &out);
     if (req.tbl != 0) {
-        if (((u8 *)req.tbl)[12] == 0x20) { /* DEBT(CAST): byte at 0xC of the table entry */
+        if (req.tbl->range == 0x20) {
             func_00257C68(func_00257E60, &req);
         } else {
             func_00257D00(idx, func_00257E60, &req);
@@ -850,17 +848,18 @@ int func_00257FB0(int ch, int idx, int id)
     return req.result;
 }
 
-int func_00258060(R6Fb *a, R6Req *b) {
-    if (func_00257E60(a, b) != 0) {
-        a->b22 |= b->b10;
-        b->wC = 0;
+int func_00258060(WorkEnt *e, AbmSphereRequest *req)
+{
+    if (func_00257E60(e, req) != 0) {
+        e->selectionFlags |= req->mask;
+        req->result = 0;
     }
     return 0;
 }
 
 int func_002580B0(int ch, int idx, int id, u8 mask)
 {
-    T6_Req req;
+    AbmSphereRequest req;
     int out;
 
     req.ch = ch;
@@ -869,7 +868,7 @@ int func_002580B0(int ch, int idx, int id, u8 mask)
     req.result = 0;
     req.tbl = func_00257E18(id, &out);
     if (req.tbl != 0) {
-        if (((u8 *)req.tbl)[12] == 0x20) { /* DEBT(CAST): byte at 0xC of the table entry */
+        if (req.tbl->range == 0x20) {
             func_00257C68(func_00258060, &req);
         } else {
             func_00257D00(idx, func_00258060, &req);

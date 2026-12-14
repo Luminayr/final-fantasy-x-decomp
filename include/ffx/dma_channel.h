@@ -47,8 +47,9 @@ typedef struct DmaRegisterMap {
     DmaChannel gif;
 } DmaRegisterMap;
 
-/* The tag address register selects scratchpad memory with bit 31. */
-#define DMA_SCRATCHPAD_CHAIN(packet) ((const void *)((u32)(packet) | 0x80000000U))
+/* MADR and TADR select scratchpad memory with bit 31. */
+#define DMA_SCRATCHPAD_ADDR(packet) ((u32)(packet) | 0x80000000U)
+#define DMA_SCRATCHPAD_CHAIN(packet) ((const void *)DMA_SCRATCHPAD_ADDR(packet))
 
 /* DEBT(ORDER): the menu writes CHCR in the delay slot of the following call. */
 #define DMA_ENABLE_TAG_TRANSFER(channel) (((DmaChannelRegs *)(channel))->chcr.word |= 0x40)
@@ -56,6 +57,11 @@ typedef struct DmaRegisterMap {
 /* DEBT(ORDER): the final mode byte store fills the next call's delay slot. */
 #define DMA_SET_NORMAL_MODE(channel) (((DmaChannelRegs *)(channel))->chcr.bytes[0] &= 0xF3)
 
+/* The ABM and particle renderers load individual register addresses. */
+#define DMA_GIF_MADR (*(volatile u32 *)0x1000A010)
+#define DMA_GIF_QWC (*(volatile u32 *)0x1000A020)
+#define DMA_STATUS (*(volatile u32 *)0x1000E010)
+#define DMA_GIF_COMPLETE 4U
 #define DMA_GIF_CHANNEL ((DmaChannel *)0x1000A000)
 extern DmaChannel *D_003F395C; /* GIF channel cached by the effect renderer */
 

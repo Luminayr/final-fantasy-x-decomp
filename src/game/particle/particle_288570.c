@@ -1,6 +1,7 @@
 /* tu_308 0x288570-0x289808: low; unk_288570 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "vu0.h"
 #include "ffx/u4.h"
 #include "ffx/w9.h"
@@ -100,13 +101,13 @@ void func_00288570(void *arg0, u8 *arg1)
         ((volatile u32 *)p32)[27] = 0;
     }
 
-    while (*(volatile u32 *)0x1000A000 & 0x100) {
+    while (DMA_GIF_CHANNEL->chcr.word & 0x100) {
     }
-    *(volatile u32 *)0x1000E010 = 4;
-    *(volatile u32 *)0x1000A010 = (u32)pkt | 0x80000000;
-    *(volatile u32 *)0x1000A020 = 0xB;
-    *(volatile u32 *)0x1000A000 = 0x100;
-    while (*(volatile u32 *)0x1000A000 & 0x100) {
+    DMA_STATUS = DMA_GIF_COMPLETE;
+    DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(pkt);
+    DMA_GIF_QWC = 0xB;
+    DMA_GIF_CHANNEL->chcr.word = 0x100;
+    while (DMA_GIF_CHANNEL->chcr.word & 0x100) {
     }
 
     func_002B39C0(0xB0);

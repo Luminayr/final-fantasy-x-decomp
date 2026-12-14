@@ -3074,7 +3074,7 @@ void func_00256558(WorkEnt2 *r);
 void func_002565C8(void);
 void func_00256608(void);
 Pt16 *func_00256F08(int a, int *out);
-Pt16 *func_00256F30(int a, int *out);
+AbmSphereParam *func_00256F30(int a, int *out);
 int func_00256F58(int a, Pt16 *tbl);
 int func_00256FA0(int a);
 int func_00256FD8(int a);
@@ -3088,7 +3088,7 @@ void func_002579A0(int ch, int i);
 void func_002579D0(); /* DEBT(TYPE): forwards its arguments untouched */
 void abmap_snd_chg_panel0(void);
 void abmap_snd_chg_panel1(void);
-Pt16 *func_00257E18(int a, int *out);
+AbmSphereParam *func_00257E18(int a, int *out);
 void func_002581D8(u8 mask);
 void func_00258228(u8 mask);
 void func_00258370(u8 mask);
@@ -3220,7 +3220,7 @@ void func_002571B8(); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or man
 void func_00257288(int a);
 void func_00257490(int a, int b, int c, int d);
 void func_00257810(int val, int x, int y, int z);
-int func_00257E60(void *a, void *b);
+int func_00257E60(WorkEnt *e, AbmSphereRequest *req);
 int func_00257FB0(int ch, int idx, int id);
 void eiAbmParaGet(int a);
 float func_00259698(int a);

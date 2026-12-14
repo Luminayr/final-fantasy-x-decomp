@@ -1,6 +1,7 @@
 /* tu_283 0x25aeb0-0x260a70: low; unk_25AEB0 (config/tu_map.tsv) */
 #define func_0025B558 _hdr_func_0025B558
 #include "common.h"
+#include "ffx/dma_channel.h"
 #include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
@@ -876,9 +877,9 @@ void func_0025C350(void)
         qwc = 14;
         while (GIF_CHCR & 0x100) {
         }
-        *(volatile u32 *)0x1000E010 = 4;
-        *(volatile u32 *)0x1000A010 = (u32)pkt | 0x80000000;
-        *(volatile u32 *)0x1000A020 = qwc;
+        DMA_STATUS = DMA_GIF_COMPLETE;
+        DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(pkt);
+        DMA_GIF_QWC = qwc;
         GIF_CHCR = 0x100;
     next:
         ent++;
@@ -1606,9 +1607,9 @@ void func_0025D7E8(AbmPlainStrip *w, AbmLinkSample *src, int n)
         t4 = *(u_long128 *)&w->current[4];
         while (GIF_CHCR & 0x100) {
         }
-        *(volatile u32 *)0x1000E010 = 4;
-        *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
-        *(volatile u32 *)0x1000A020 = i;
+        DMA_STATUS = DMA_GIF_COMPLETE;
+        DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
+        DMA_GIF_QWC = i;
         GIF_CHCR = 0x100;
         *(u_long128 *)&w->previous[0] = t0;
         *(u_long128 *)&w->previous[1] = t1;
@@ -1899,9 +1900,9 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
         {
             while (GIF_CHCR & 0x100) {
             }
-            *(volatile u32 *)0x1000E010 = 4;
-            *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
-            *(volatile u32 *)0x1000A020 = i;
+            DMA_STATUS = DMA_GIF_COMPLETE;
+            DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
+            DMA_GIF_QWC = i;
             {
                 register int k __asm__("$2") = 0x100; /* DEBT(REG): keeps the first quad store behind the constant load */
 
@@ -2216,9 +2217,9 @@ void func_0025EFC0(void)
                 qwc = 13;
                 while (GIF_CHCR & 0x100) {
                 }
-                *(u32 *)0x1000E010 = 4;
-                *(u32 *)0x1000A010 = (u32)p | 0x80000000;
-                *(u32 *)0x1000A020 = qwc;
+                DMA_STATUS = DMA_GIF_COMPLETE;
+                DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
+                DMA_GIF_QWC = qwc;
                 GIF_CHCR = 0x100;
             }
             v++;
@@ -2400,10 +2401,10 @@ void func_0025F2A0(void)
                 /* DEBT(ORDER): addresses and constants are named before the stores so that the same ones as in the
                  * original stay in registers across the loops */
                 {
-                    volatile u32 *stat = (volatile u32 *)0x1000E010;
-                    volatile u32 *madr = (volatile u32 *)0x1000A010;
-                    volatile u32 *cp = (volatile u32 *)0x1000A000;
-                    volatile u32 *qp = (volatile u32 *)0x1000A020;
+                    volatile u32 *stat = &DMA_STATUS;
+                    volatile u32 *madr = &DMA_GIF_MADR;
+                    volatile u32 *cp = &GIF_CHCR;
+                    volatile u32 *qp = &DMA_GIF_QWC;
                     u32 four = 4;
                     u32 hi = 0x80000000;
 
@@ -2689,7 +2690,6 @@ void func_0025F898(void)
             int x, y, x0, y0, dx, dw, dh;
             u8 *q;
             u8 *b2;
-            u32 *madr;
             int qwc;
 
             p = D_006A3900[D_00327914 ^= 1];
@@ -2748,10 +2748,12 @@ void func_0025F898(void)
             qwc = 9;
             while (GIF_CHCR & 0x100) {
             }
-            madr = (volatile u32 *)0x1000A010;
-            *(u32 *)0x1000E010 = 4;
-            *madr = (u32)p | 0x80000000;
-            *(volatile u32 *)0x1000A020 = qwc;
+            {
+                volatile u32 *madr = &DMA_GIF_MADR;
+                DMA_STATUS = DMA_GIF_COMPLETE;
+                *madr = DMA_SCRATCHPAD_ADDR(p);
+            }
+            DMA_GIF_QWC = qwc;
             GIF_CHCR = 0x100;
         }
     }
@@ -2966,9 +2968,9 @@ void func_002607D8(int a, int b)
     qwc = 7;
     while (GIF_CHCR & 0x100) {
     }
-    *(volatile u32 *)0x1000E010 = 4;
-    *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
-    *(volatile u32 *)0x1000A020 = qwc;
+    DMA_STATUS = DMA_GIF_COMPLETE;
+    DMA_GIF_MADR = DMA_SCRATCHPAD_ADDR(p);
+    DMA_GIF_QWC = qwc;
     GIF_CHCR = 0x100;
     func_00256608();
 }
