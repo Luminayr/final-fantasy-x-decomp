@@ -78,7 +78,6 @@ void func_00294CD8(int id_, int chr_)
         O4_M_COPY(d, 0, s, 0);
     }
     {
-        /* DEBT(ORDER): address halves written apart to keep the original instruction order */
         u8 *d;
         u8 *s;
         MIPS_LUI_HI(s, D_004F4010);
@@ -217,7 +216,6 @@ vu:
             __asm__ volatile("" : "+r"(c));
             i = c;
             if (c != 0) {
-                /* DEBT(ORDER): the table address is formed before the index is scaled */
                 u32 tab = (u32)jtbl_00373518;
                 /* DEBT(ORDER): materializes the table address here */
                 __asm__ volatile("" : "+r"(tab));
@@ -226,7 +224,6 @@ vu:
                 /* DEBT(ORDER): Scale the index after forming the table address. */
                 __asm__ volatile("" : "+r"(i));
                 {
-                    /* DEBT(ORDER): the first argument is set before the handler pointer is loaded */
                     ScriptThread *a0 = th;
                     __asm__ volatile("" : "+r"(a0));
                     (*(OpusUpdateHandler *)i)(a0, pc);
@@ -654,7 +651,6 @@ u8 *func_00295890(ScriptThread *th, u8 *pc)
         if (a < b) {
             break;
         }
-        __asm__ volatile("");
         return p + step;
     case 0x4000:
         __asm__(".set mips3");
@@ -729,7 +725,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
     }
     case 0x4000: {
         register s32 lo_i __asm__("$3") = (s16)pc[2];
-        float cur = *(volatile float *)dp;
+        float cur = *(float *)dp;
         float lo = (float)lo_i;
         s32 hi_i;
         register float hi __asm__("$f0");
