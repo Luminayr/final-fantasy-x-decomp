@@ -12,7 +12,7 @@
 #include "ffx/g2.h"
 #include "ffx/g3.h"
 
-extern void _ms_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
+extern void _ms_Ch_Dispose(s32 v) __asm__("Ch_Dispose");
 extern void *_ms_buf_2FE4 __asm__("D_00662FE4");
 extern int _ms_GetMonsterCapture(int) __asm__("MsGetMonsterCapture");
 extern int _ms_SystemMessageOpen(int) __asm__("MsSystemMessageOpen");
@@ -31,7 +31,7 @@ void MsWeaponDispose(int kind, int i, int flags, BtlChr *p) {
             p->f3A = 1;
         }
         if (flags & 1) {
-            _ms_Ch_Dispose(chr);
+            _ms_Ch_Dispose((s32)chr);
             p->chr = 0;
         }
     }

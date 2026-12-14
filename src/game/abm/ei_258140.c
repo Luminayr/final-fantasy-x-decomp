@@ -1284,7 +1284,7 @@ void func_0025AA20(int a)
 
     for (i = 0; i < 8; i++) {
         dst = lpamng->ptsF808[i];
-        src = (S6Hdr *)op_oef2_a_get(a, 2, D_00327920[i]);
+        src = (S6Hdr *)op_oef2_a_get((struct Oef2Hdr *)a, 2, D_00327920[i]);
         dst[0] = src->x;
         dst[1] = src->y;
     }
@@ -1406,9 +1406,9 @@ void func_0025AD00(void)
     }
     D_006A38F8 = D_003F3940;
     op_oef2_set2((char *)D_006A38F8);
-    func_002D02E8(D_006A38F8, 0, 0x23, 0x100);
+    func_002D02E8((struct Oef2Hdr *)D_006A38F8, 0, 0x23, 0x100);
     func_002D05F0(0x100);
-    func_002D02E8(D_006A38F8, 0x24, 1000, 0x100);
+    func_002D02E8((struct Oef2Hdr *)D_006A38F8, 0x24, 1000, 0x100);
     func_002D05F0(0x100);
     func_002D0698(0x100);
     op_oef2_tex_clut_ovl_clear(0x100);

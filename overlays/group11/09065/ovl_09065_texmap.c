@@ -58,7 +58,7 @@ int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 void func_001AF2E8(float *v);
 /* DEBT(TYPE): original caller requires this return convention for register allocation. */
-int func_002967E8(int a0, u16 *b);
+int func_002967E8(void *thread, u16 *b);
 void *op_malloc(void *heap, int size);
 void op_free(void *heap, void *p);
 void func_002B5318(void *dst, void *src, float *v);
@@ -102,7 +102,7 @@ s16 *func_01B026A8(P2TexObj *th, s16 *pc)
         op_md_draw_map_test(0x06800000, (int)th->mC0, 0x01F00000);
         break;
     case 0x2000:
-        func_002967E8((int)th, pc);
+        func_002967E8(th, pc);
         op_free(th->heap, prm->buf);
         prm->buf = op_malloc(th->heap, 0x40000);
         src = (s16 *)((u8 *)pc + pc[1]);
@@ -141,7 +141,7 @@ s16 *func_01B026A8(P2TexObj *th, s16 *pc)
         func_002CF1D0((s16 *)&up, (int)op_malloc(th->heap, 0x40000));
         break;
     case 0x3000:
-        func_002967E8((int)th, pc);
+        func_002967E8(th, pc);
         src = (s16 *)((u8 *)pc + pc[1]);
         pc += 2;
         th->t.h[0] = src[0];

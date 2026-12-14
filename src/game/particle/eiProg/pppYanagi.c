@@ -712,7 +712,8 @@ void func_002729C0(char *base, ScriptCtx *ctx)
 }
 
 extern double func_002E8D40(double, double);
-extern u8 *op1_md_draw(void *, void *);
+struct OpMdDrawReq;
+extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern u8 *D_006A3BCC;
 extern s32 D_00303550;
 extern Vec4 D_006A3B30[4];
@@ -868,7 +869,7 @@ void func_00272A28(char *base, void *k, ScriptCtx *ctx)
     draw.x1C = 0;
     draw.x44 = 0;
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw(mdl2, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl2, (struct OpMdDrawReq *)&draw);
 }
 
 int func_00272F80(u8 *k, u8 *w)
@@ -1315,7 +1316,7 @@ void func_002735F8(void *base_, void *k_, void *ctx_)
                 func_002DCE38(matB, matA, matF);
                 if (func_00270DD8((char *)matB, (char *)box, 4) == 0) {
                     draw.x34 = D_006A3BCC;
-                    D_006A3BCC = op1_md_draw(mdl2, &draw);
+                    D_006A3BCC = (void *)op1_md_draw((int)mdl2, (struct OpMdDrawReq *)&draw);
                 }
             }
         }
@@ -1329,13 +1330,13 @@ int func_00274340(void)
 }
 
 extern void *func_00197CF8(void);
-extern void rcbgPSimCreateFromOMD(void *, void *, float);
+extern void rcbgPSimCreateFromOMD(void *o, int n, float f);
 extern void func_00198820(void *, s32);
 extern void rcbgPSimAddNail(void *, s32, void *, s32);
 extern void rcbgPSimAddDamp(void *, float);
 extern void rcbgPSimAddGravity(void *, void *);
 extern void rcbgPSimAddWind(void *, void *, void *, float);
-extern void *func_00198860(void *);
+extern int func_00198860(int *p);
 extern void _274350_free(void *, void *, void *) __asm__("func_00267028");
 
 typedef struct {
@@ -1387,7 +1388,7 @@ s32 func_00274350(u8 *base, u8 *key, Work274350 *w)
         VU0_OP("vaddq.x $vf10, $vf0, Q");
         VU0_SQC2(10, 0, v0);
     }
-    rcbgPSimCreateFromOMD(sim, mdl, v0[0]);
+    rcbgPSimCreateFromOMD(sim, (int)mdl, v0[0]);
     n = key[0x22];
     if (n >= 5) {
         n = 4;
@@ -1594,7 +1595,7 @@ void func_00274740(char *base, u8 *k, ScriptCtx *ctx)
     draw->x24 = D_006A3B70;
     draw->x28 = D_006A3B30;
     func_00198690(sim);
-    D_006A3BCC = op1_md_draw(mdl, draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)draw);
 }
 
 
@@ -2132,7 +2133,7 @@ void func_00275500(char *base, void *k, ScriptCtx *ctx)
     func_002DCE38(matD, D_006A3970, matD);
     func_002DCE38(matC, D_006A3A70, matD);
     draw.x34 = D_006A3BCC;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 int func_00275A68(T6_PObj *o, T6_PKey *k, ScriptCtx *ctx)

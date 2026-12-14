@@ -613,7 +613,7 @@ int func_001CFBC8(int id) {
         func_001CFBC8(0x11);
     }
     if (c->fB60 != 0) {
-        op_et_prayeff_send_read_through(c->fB60);
+        op_et_prayeff_send_read_through((struct Chr *)c->fB60);
         c->fB60 = 0;
         return -1;
     }

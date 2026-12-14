@@ -726,7 +726,7 @@ void AtelEventSetUpSep(int a, int b, int c) {
     if (c == 1) {
         D_0058E3D8->w204 = b;
     }
-    func_00149080(a, b, c, -1, 0);
+    func_00149080((char *)a, (int *)b, c, -1, 0);
     SndSyncTrans(1);
     AtelSetCurrentCtrl(v);
     func_00136430(0.0f);

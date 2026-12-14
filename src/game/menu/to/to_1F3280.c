@@ -305,7 +305,8 @@ extern TextItem D_00323918;
 void func_001F1630(TextItem *it, R4CharInfo *glyph);
 void func_001F11E0(TextItem *it, R4CharInfo *glyph);
 void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
-void TOAddPktChangeMacro(int win, u8 *s, TextItem *it);
+struct TextItem;
+void *TOAddPktChangeMacro(int a0, u8 *s, struct TextItem *it);
 
 void *TOAddPktBaseMesFontLClutTypeRGBA(void *list, int win, void *str_arg, int x, int y, int clut, int f12, int r, int g, int b, int a)
 {
@@ -384,7 +385,7 @@ void *func_001F46A0(void *list, int a, int b, int c, int d, int e)
 
 extern R4CharInfo D_00323930;
 extern TextItem D_00323918;
-void TOGetFontInfoInterMode(u8 *s, R4CharInfo *glyph, int inter);
+u8 *TOGetFontInfoInterMode(u8 *s, void *out, int mode);
 void func_001F11E0(TextItem *it, R4CharInfo *glyph);
 void func_001F0EC0(TextItem *it, R4CharInfo *glyph);
 

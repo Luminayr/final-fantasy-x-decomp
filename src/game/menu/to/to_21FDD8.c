@@ -302,7 +302,7 @@ void func_00220618(int a)
 
 void TOMenuAtelStart(void)
 {
-    AtelCommonSetUp(6, 0x1D34B00, 0x1D36B00, 0x1D3EB00, 0, 0);
+    AtelCommonSetUp(6, 0x1D34B00, (void *)0x1D36B00, 0x1D3EB00, 0, 0);
     D_00693090 = 1;
 }
 

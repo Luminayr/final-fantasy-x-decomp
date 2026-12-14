@@ -36,8 +36,9 @@ void func_002AF1D0(AnimCtx *o, int b)
 extern HwRegs2008250 D_2008250;
 extern char D_00575AA8[];
 void func_002B41B0(const char *fmt, ...);
-AnimTgt *opus_no_get(int, AnimTgt *, s16);
-void op_spline_draw_path3(int, int, s16, AnimCtx *, int);
+struct ScriptSub;
+struct ScriptSub *opus_no_get(void *obj300, struct ScriptSub *sub, s16 id);
+void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
 
 void opp_dbg_draw_spl(AnimCtx *o, int b)
 {
@@ -50,7 +51,7 @@ void opp_dbg_draw_spl(AnimCtx *o, int b)
     if (idx == 0) {
         tgt = t;
     } else {
-        tgt = opus_no_get(b, t, idx);
+        tgt = (void *)opus_no_get((void *)b, (struct ScriptSub *)t, idx);
     }
     spl = *(s8 **)((u8 *)tgt + 0xBC);
     if (spl == 0) {
@@ -67,7 +68,7 @@ void opp_dbg_draw_spl(AnimCtx *o, int b)
     } else {
         func_002DCE38(o, (u8 *)o + 0x2C0, loc);
     }
-    op_spline_draw_path3(*(int *)(spl + 8), *(int *)(spl + 0xC), *(s16 *)spl, o, *(int *)(b + 0x28));
+    op_spline_draw_path3((u8 *)(*(int *)(spl + 8)), *(int *)(spl + 0xC), *(s16 *)spl, o, (u8 *)(*(int *)(b + 0x28)));
 }
 
 extern u_long128 D_006F2CE0[];
@@ -242,8 +243,8 @@ void func_002AF828(AnimCtx *o, int b)
     s16 *pA8 = *(s16 **)(t + 0xA8);
     s16 idx1 = pA8[1];
     s16 idx2 = pA8[2];
-    u8 *t1 = (u8 *)opus_no_get(b, (AnimTgt *)t, idx1);
-    u8 *t2 = (u8 *)opus_no_get(b, (AnimTgt *)t, idx2);
+    u8 *t1 = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)t, idx1);
+    u8 *t2 = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)t, idx2);
     void *loc = opus_local_get(arg0, t);
     u_long128 c;
 
@@ -297,14 +298,14 @@ void opp_dbg_draw_line_circle(AnimCtx *o, int b)
     int n;
     register int col __asm__("$23");
 
-    tg[0] = (u8 *)opus_no_get(b, (AnimTgt *)t, pA8[1]);
+    tg[0] = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)t, pA8[1]);
     {
         /* DEBT(REG): second argument register loaded first */
         u8 *a1 = t;
         int a2;
         __asm__ volatile("" : "+r"(a1));
         a2 = idx2;
-        tg[1] = (u8 *)opus_no_get(b, (AnimTgt *)a1, a2);
+        tg[1] = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)a1, a2);
     }
     {
         u8 *a1 = t;
@@ -312,7 +313,7 @@ void opp_dbg_draw_line_circle(AnimCtx *o, int b)
         u8 *r;
         __asm__ volatile("" : "+r"(a1));
         a2 = idx3;
-        r = (u8 *)opus_no_get(b, (AnimTgt *)a1, a2);
+        r = (u8 *)opus_no_get((void *)b, (struct ScriptSub *)a1, a2);
         a1 = t;
         t3 = r;
         loc = opus_local_get(arg0, a1);
@@ -786,7 +787,7 @@ void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4)
     __asm__ volatile("" : : : "memory");
     d->x24 = p1;
     if (arg4 >= 0) {
-        return op_oef2_a_get(p2->x60[p3->x1E], 4, arg4);
+        return op_oef2_a_get((struct Oef2Hdr *)p2->x60[p3->x1E], 4, arg4);
     }
     return 0;
 }
@@ -817,7 +818,8 @@ void func_002B0228(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     __asm__ volatile("" : "+r"(s2), "+r"(fp));
     do {
         if (*p != 0) {
-            register u8 *t __asm__("$4") = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
+            /* DEBT(REG): keep the selected target in a0 for the following vector operations. */
+            register u8 *t __asm__("$4") = (u8 *)opus_no_get(s7, (struct ScriptSub *)s5, *p);
             u32 v0;
             u_long128 q;
             register s32 zero __asm__("$0");
@@ -939,7 +941,8 @@ void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     i = 3;
     do {
         if (*p != 0) {
-            register u8 *t __asm__("$4") = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
+            /* DEBT(REG): keep the selected target in a0 for the following vector operations. */
+            register u8 *t __asm__("$4") = (u8 *)opus_no_get(s7, (struct ScriptSub *)s5, *p);
             u32 v0;
             u_long128 q;
 
@@ -1012,7 +1015,7 @@ typedef union U64Alias {
 void opp_gline(void *arg0, void *arg1)
 {
     u8 *s1 = *(u8 **)((u8 *)arg0 + 0x220);
-    u8 *s4 = (u8 *)opus_no_get((int)arg1, (AnimTgt *)s1, *(s16 *)(s1 + 0xA8));
+    u8 *s4 = (u8 *)opus_no_get(arg1, (struct ScriptSub *)s1, *(s16 *)(s1 + 0xA8));
     u8 *s0 = *(u8 **)((u8 *)arg1 + 0x54);
     void *loc = opus_local_get(arg0, s1);
     u_long128 c;
@@ -1192,7 +1195,7 @@ void *rcefChrDraw(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, s32 a4)
     Ch_TextureLoadImage(hd, neg1);
     func_0010D4D8(hd, -1);
     if (a4 != -1) {
-        return (void *)op_oef2_a_get(*(s32 *)(a2 + (*(u8 *)(a3 + 0x1E) << 2) + 0x60), 4, a4);
+        return (void *)op_oef2_a_get((struct Oef2Hdr *)(*(s32 *)(a2 + (*(u8 *)(a3 + 0x1E) << 2) + 0x60)), 4, a4);
     }
     return 0;
 }
@@ -1259,7 +1262,7 @@ void *opps_mdc_init_notc(OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4)
     if (r_a4 != neg1) {
         register u8 *p2 __asm__("$2") = r_a2 + (*(u8 *)(r_a3 + 0x1E) << 2);
         __asm__("" : "+r"(p2));
-        return (void *)op_oef2_a_get(*(s32 *)(p2 + 0x60), 4, r_a4);
+        return (void *)op_oef2_a_get((struct Oef2Hdr *)(*(s32 *)(p2 + 0x60)), 4, r_a4);
     }
     return 0;
 }
@@ -1290,7 +1293,8 @@ void func_002B0BF0(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     __asm__ volatile("" : "+r"(s2), "+r"(fp));
     do {
         if (*p != 0) {
-            register u8 *t __asm__("$4") = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
+            /* DEBT(REG): keep the selected target in a0 for the following vector operations. */
+            register u8 *t __asm__("$4") = (u8 *)opus_no_get(s7, (struct ScriptSub *)s5, *p);
             u32 v0;
             u_long128 q;
             register s32 zero __asm__("$0");
@@ -1412,7 +1416,7 @@ void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     i = 3;
     do {
         if (*p != 0) {
-            u8 *t = (u8 *)opus_no_get((int)s7, (AnimTgt *)s5, *p);
+            u8 *t = (u8 *)opus_no_get(s7, (struct ScriptSub *)s5, *p);
             u32 v0;
             register u32 v1 __asm__("$3");
             register u_long128 q __asm__("$2");
@@ -1486,7 +1490,8 @@ void func_002B0DC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
 
 #include "vu0.h"
 
-int func_002A88F8(int, int, int, int, int, s16);
+struct ShadowEntList;
+u8 *func_002A88F8(struct ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s16 alpha_mode);
 
 void opp_weapon_shadow(AnimCtx *o, void *b)
 {
@@ -1497,7 +1502,7 @@ void opp_weapon_shadow(AnimCtx *o, void *b)
     VU0_QMTC2_NI(31, v);
     VU0_OP("vftoi0.xyzw $vf31, $vf31");
     VU0_QMFC2_NI(v, 31);
-    *(int *)((u8 *)b + 0x54) = func_002A88F8(*(int *)(t + 0xBC), v, b54, *(int *)(t + 0xC8), *(int *)(t + 0xA8), *(s16 *)(t + 0xC2));
+    *(int *)((u8 *)b + 0x54) = (int)func_002A88F8((struct ShadowEntList *)(*(int *)(t + 0xBC)), v, (u8 *)b54, *(int *)(t + 0xC8), *(int *)(t + 0xA8), *(s16 *)(t + 0xC2));
 }
 
 void opp_et_ovl(void) {

@@ -2243,7 +2243,8 @@ void func_00282B88(u32 c0, u32 c1, u32 *dst, float f)
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
 extern u8 D_006A39B0[];
-extern u8 *op1_md_draw(void *, void *);
+struct OpMdDrawReq;
+extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
 typedef struct {
     /* 0x00 */ u32 flags;
@@ -2349,7 +2350,7 @@ void func_00282E68(u8 *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s3
     draw.x0C = 0;
     draw.x40 = 0;
     draw.x0A = 0;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 typedef struct KeHazeArg {

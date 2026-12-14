@@ -282,7 +282,7 @@ int func_0017E788(S2Ctx *ctx, S2Disp *d, int a2) {
         d->h138 = D_0030ECB4;
         if (ctx->mode >= 2) {
             if (ctx->mode < 5) {
-                func_0018B5A8(ctx, a2, d->h138, d->h134);
+                func_0018B5A8((struct R2Sys460 *)ctx, (struct R2Quad *)a2, d->h138, d->h134);
             }
         }
         func_002DA928(buf, d->w12C, 1, 0, (d->h134 & 1) << 3, (s16)((d->h134 >> 1) << 1), 8, 2);
@@ -298,7 +298,7 @@ int func_0017E788(S2Ctx *ctx, S2Disp *d, int a2) {
         } else if (ctx->mode < 5) {
             d->h138 = func_0018AAB8();
             d->w12C = func_0018AAC8(ctx->mode);
-            func_0018B558(ctx, a2, d->h138);
+            func_0018B558((struct R2Sys460 *)ctx, (struct R2Quad *)a2, d->h138);
         }
         d->h134 = 0;
         func_002DA928(buf, d->w12C, 1, 0, 0, 0, 0x10, 0x10);
@@ -308,7 +308,7 @@ int func_0017E788(S2Ctx *ctx, S2Disp *d, int a2) {
     }
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(buf, a2);
+    func_002DAC50(buf, (void *)a2);
 }
 
 u32 func_0017E9D0(void) {
@@ -878,7 +878,9 @@ extern char D_0056CCF8[];
 
 extern int _yi_func_0017EDC8(Sys597F00 *, YiImgRec *) __asm__("func_0017EDC8");
 extern int _yi_foecrentry(Sys597F00 *, YiImgRec *) __asm__("yiImageRman_foecrentry");
-extern void _yi_func_0017E788(Sys597F00 *, YiImgRec *, void *) __asm__("func_0017E788");
+struct S2Ctx;
+struct S2Disp;
+extern int _yi_func_0017E788(struct S2Ctx *ctx, struct S2Disp *d, int a2) __asm__("func_0017E788");
 extern int _yi_readonlyTIM1(YiImgMgr *, YiImgRec *) __asm__("yiImage_readonlyTIM1");
 
 int yiImage_readonlyTIM1(Sys597F00 *s, YiImgRec *img)
@@ -893,8 +895,8 @@ int yiImage_readonlyTIM1(Sys597F00 *s, YiImgRec *img)
     func_002DA928(buf, (s16)img->bp, (s16)img->tbw, (s16)img->psm, (s16)img->x, (s16)img->y, (s16)img->w, (s16)img->h);
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(buf, (int)img->texData);
-    _yi_func_0017E788(s, img, img->clutData);
+    func_002DAC50(buf, img->texData);
+    _yi_func_0017E788((struct S2Ctx *)s, (struct S2Disp *)img, img->clutData);
     func_002DA610(0, 0);
     func_0017EB28(s, img);
     img->flags |= 0x10;
@@ -913,8 +915,8 @@ int func_001801A0(Sys597F00 *s, YiImgRec *img)
     func_002DA928(buf, (s16)img->bp, (s16)img->tbw, (s16)img->psm, (s16)img->x, (s16)img->y, (s16)img->w, (s16)img->h);
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(buf, (int)img->texData);
-    _yi_func_0017E788(s, img, img->clutData);
+    func_002DAC50(buf, img->texData);
+    _yi_func_0017E788((struct S2Ctx *)s, (struct S2Disp *)img, img->clutData);
     func_0017EB28(s, img);
     img->flags |= 0x10;
     return 0;
@@ -992,7 +994,7 @@ int func_00180378(Sys597F00 *s, YiImgRec *img)
     default:
         return;
     }
-    func_0017DC70((struct Q3Ent *)img->texData);
+    func_0017DC70((s32)(struct Q3Ent *)img->texData);
     img->texData = buf;
     img->w /= 2;
     img->flags |= 0x100;

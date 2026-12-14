@@ -1855,7 +1855,7 @@ void MsAtelCamInit(void);
 Unk33D0 *MsBtlListField(int i);
 float func_001D3350(BtlChr *chr, float angle);
 BtlChr *MsGetChr(int id); /* DEBT(TYPE): unprototyped, some callers pass no argument */
-void MsBtlChrRegist(int, s32);
+Chr *MsBtlChrRegist(int a, s32 model);
 int func_001B5730(int);
 int func_001B5860(int, int, int);
 int msSetChrBodyHit(BtlChr *chr, int a, int b);
@@ -2994,7 +2994,7 @@ int CDfileName_PC(int a);
 int func_00254EB8(int i, int a);
 int func_00254FD0(int a);
 void PcFileTblSet(int a);
-void func_002558E0(void);
+u8 *func_002558E0(void);
 void func_00255920(void);
 int func_00255960(void);
 int func_00255980(void);
@@ -3153,8 +3153,8 @@ void func_00251828(void);
 int func_002518C8(int a);
 void spline_get_near_point(); /* DEBT(TYPE): asm reads (void *a, int b, int c, int d, int e, float f12, float f13, float f14); C callers c_255780.c:66 pass 0 */
 int func_00254BB0(int a);
-int func_00255020(void *a, int b);
-s32 func_00255100(s32 a, s32 b); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
+s32 func_00255020(const char *name, s32 *size_out);
+s32 func_00255100(const char *name, s32 *size_out); /* DEBT(TYPE): returns the loaded buffer; kept as the int handle that func_0011D590 takes, real type is a pointer */
 void func_00257108(); /* DEBT(TYPE): asm reads (int a, int b, int c); C callers c_264330.c:30,c_264330.c:43 pass 0 */
 void func_002606E0(void);
 void func_002571B8(); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or many); count unverified */
@@ -3175,7 +3175,8 @@ void func_002613B8(int id, float step);
 void func_00261728(int a, int b);
 void func_00261C40(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:31 pass 0 */
 void abmap_cheng_panel(); /* DEBT(TYPE): asm reads (int a, int b); C callers c_257810.c:15 pass 0 */
-void func_00262C90(int a);
+struct ChrWork;
+void func_00262C90(struct ChrWork *w);
 void func_00262ED8(int a, int b, int c, int d);
 void func_002636B8(int a, int b, int c);
 void func_00263B30(ChrWork *w);
@@ -3475,7 +3476,8 @@ void func_0028C868(void *p);
 void op_oef2_sound_cue_loop(void);
 void opus_draw_on(IdList *o, s16 id); /* id list add */
 void opus_draw_off(IdList *o, s16 id); /* id list remove */
-int func_002967E8(ScriptThread *th, void *b);
+/* DEBT(TYPE): script callers reserve v0 after the dispatch. */
+int func_002967E8(void *thread, u16 *b);
 int opu_et_unit(int a, int b, int c, int d);
 void func_002973A8(int a);
 void op_et_monster_free(Chr *key);
@@ -3741,7 +3743,7 @@ void func_002B2748(s32 a, s32 b);
 s32 func_002B2D58(void (*fn)(s32, s32), s32 arg0, s32 arg1, u16 count, s32 bank);
 void func_002B2E70(u32 id, s32 bank);
 void func_002B2FF0(s32 a, s32 b, s32 c);
-void func_002B40E8(s32 a, s32 b, s32 c);
+void func_002B40E8(int *p, int b, int size);
 void op_oef2_set(void *a, void *b);
 void op_md_tex0_change_limit(s32 a, u64 b, s32 c, s32 d); /* DS(R)L32 extracts the second coordinate. */
 int func_002CD590(); /* DEBT(TYPE): asm reads a0,a1 (a1 = flags struct pointer); callers pass differently typed draw blocks */
@@ -4052,7 +4054,7 @@ void func_002DD0B0(void *a, void *b);
 
 void func_0015BFA0(int *p, int a, long b);
 
-void func_0015FCE8(int a, int b);
+void func_0015FCE8(u8 *arg, u8 *hdr);
 
 void func_00176778(void *p, int v);
 
@@ -4117,7 +4119,8 @@ void Sg_MapSetPtr(int a);
 
 void yiGetLightInfo(void);
 
-int yiPacketConvToOMD(void *p, int a, int b);
+struct YiOmdHdr;
+u32 yiPacketConvToOMD(u8 *arg0, struct YiOmdHdr *dst, u32 idx);
 
 void func_00195078(void *p);
 
@@ -4131,7 +4134,7 @@ void chr_movie_main(int i);
 
 void func_00171568(void (*fn)(void));
 
-int func_002FE048(int a, void *buf);
+s32 func_002FE048(u8 *a, void *buf);
 
 void *func_0019A4A8(void);
 

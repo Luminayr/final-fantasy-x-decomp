@@ -456,7 +456,8 @@ int func_002963E0(int idx);
 int func_00296430(int idx);
 int func_002CF880(void *tex, int a);
 int func_002CF8D0(void *clut, int a);
-void func_002B4BA8(int src, int tex_id, int clut_id, int a, int b);
+struct Oef2Hdr;
+void func_002B4BA8(struct Oef2Hdr *base, int a1, int a2, int a3, int a4); /* DEBT(TYPE): caller passes full words without masking. */
 void func_002EA328(int code);
 void op_oef2_texture_load(void *tex, int flag);
 void op_oef2_clut_load(void *clut, int flag);
@@ -482,7 +483,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
             u32 a1_ = (u16)arg;
             u32 a2_ = a1_;
             __asm__("" : "+r"(a2_) : "r"(p));
-            func_002D02E8(src, a1_, a2_, mask);
+            func_002D02E8((struct Oef2Hdr *)src, a1_, a2_, mask);
         }
         p += 2;
         __asm__("" : "+r"(p));
@@ -579,14 +580,14 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
                 if (t1 == 0) {
                     goto err;
                 }
-                tex = (TcTexHdr *)op_oef2_a_get(src, 2, arg);
-                clut = (TcTexHdr *)op_oef2_a_get(src, 3, arg);
+                tex = (TcTexHdr *)op_oef2_a_get((struct Oef2Hdr *)src, 2, arg);
+                clut = (TcTexHdr *)op_oef2_a_get((struct Oef2Hdr *)src, 3, arg);
                 if (tex->b1F == 0) {
                     u32 tex_id = tex->h00 & 0x3FFF;
                     int a = func_002CF880(tex, t0);
                     u32 clut_id = clut->h00;
                     int b = func_002CF8D0(clut, t1);
-                    func_002B4BA8(src, tex_id, clut_id, a, b);
+                    func_002B4BA8((struct Oef2Hdr *)src, tex_id, clut_id, a, b);
                 }
                 {
                     u8 *pool = (u8 *)&_tc_D_00703E20;
@@ -644,13 +645,13 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
         }
         break;
     case 0x4000:
-        func_002D02E8(src, (u16)arg, (u16)p[2], mask);
+        func_002D02E8((struct Oef2Hdr *)src, (u16)arg, (u16)p[2], mask);
         p += 3;
         break;
     case 0x5000:
         p += 2;
-        op_oef2_texture_load(op_oef2_a_get(src, 2, arg), 1);
-        op_oef2_clut_load(op_oef2_a_get(src, 3, arg), 1);
+        op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)src, 2, arg), 1);
+        op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)src, 3, arg), 1);
         break;
     case 0x6000:
         op_oef2_tex_clut_ovl_clear(mask);
@@ -674,7 +675,7 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
 
     switch ((s16)o->h21A & 0xF000) {
     case 0:
-        op_oef2_clut_load(op_oef2_a_get(src, 3, p[1]), 1);
+        op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)src, 3, p[1]), 1);
         p += 2;
         break;
     case 0x1000:
@@ -717,7 +718,7 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
         p += 1;
         break;
     case 0x4000: {
-        u8 *s = (u8 *)op_oef2_a_get(src, 9, p[2]);
+        u8 *s = (u8 *)op_oef2_a_get((struct Oef2Hdr *)src, 9, p[2]);
         int i;
 
         x = func_001175D8(chr, p[1], &n);
@@ -734,7 +735,7 @@ s16 *opu_clut_load(AnimCtx *o, s16 *p)
         u8 *d;
 
         p += 2;
-        s = op_oef2_a_get(src, 3, v);
+        s = op_oef2_a_get((struct Oef2Hdr *)src, 3, v);
         big = op_malloc(HEAP(o), 0x20000);
         d = big + ((v & 7) << 14);
         *(u_long128 *)(d + 0x2000) = *(u_long128 *)s;
@@ -767,7 +768,7 @@ s16 *opu_texture_load(AnimCtx *o, s16 *p)
 
     switch ((s16)o->h21A & 0xF000) {
     case 0:
-        op_oef2_texture_load(op_oef2_a_get(src, 2, p[1]), 1);
+        op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)src, 2, p[1]), 1);
         p += 2;
         break;
     case 0x1000:
@@ -779,7 +780,7 @@ s16 *opu_texture_load(AnimCtx *o, s16 *p)
         p += 1;
         break;
     case 0x4000:
-        s = op_oef2_a_get(src, 9, p[2]);
+        s = op_oef2_a_get((struct Oef2Hdr *)src, 9, p[2]);
         d = Ch_TextureGetImagePtr(chr, p[1], &w[0], &w[1]);
         n = w[0] * w[1];
         for (i = 0; i < n; i += 16) {
@@ -814,7 +815,7 @@ u16 *func_002A3600(W10Ctx *c, u16 *pc) {
     return pc;
 }
 
-extern int func_002CFA20(int, void *, int, int, int, int, int, int, int, int);
+extern u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int col, int s0_, int s1_); /* DEBT(TYPE): pass both packed UV halves. */
 extern void func_002A38A0(AnimCtx *, u8 *, int);
 extern void func_002B2E50(void *, int, int, int);
 extern void func_002CF040(void *, int);
@@ -835,11 +836,11 @@ s16 *func_002A3678(AnimCtx *o, s16 *p)
         if (v & 0x8000) {
             v = (v & 0x3FFF) + 0x1A00;
         }
-        tex = op_oef2_a_get(*(int *)((u32)o + (t[0x1E] << 2) + 0x360), 2, p[1]);
+        tex = op_oef2_a_get((struct Oef2Hdr *)(*(int *)((u32)o + (t[0x1E] << 2) + 0x360)), 2, p[1]);
         q = (u16 *)((u8 *)p + ((u16 *)p)[3]);
         lo = q[0];
         hi = q[1];
-        *(int *)((u8 *)o + 0x354) = func_002CFA20(*(int *)((u8 *)o + 0x354), tex, v, (hi << 16) | lo, p[4],
+        *(int *)((u8 *)o + 0x354) = (int)func_002CFA20((u8 *)(*(int *)((u8 *)o + 0x354)), tex, v, (hi << 16) | lo, p[4],
                                                   (int)*(float *)(t + 0x40), (int)*(float *)(t + 0x44),
                                                   *(int *)(t + 0xC8), t[0xC2], t[0xC3]);
         p += 5;

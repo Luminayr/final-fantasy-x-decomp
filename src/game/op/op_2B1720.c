@@ -145,7 +145,8 @@ void func_002B1A48(V6HeapOwner *o)
 }
 
 extern char D_00575AF0[];
-void _pppStartPart(Slot80 *s, int a1, int a2, int a3);
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 
 typedef struct OpPartOwner {
     u8 pad0[0x1A];
@@ -192,7 +193,7 @@ found:
     _op_cur_heap = &D_006F2CB0;
     D_006EA8B0[i] = (void *)key;
     o->slot = &D_006EACB0[i];
-    _pppStartPart(&D_006EACB0[i], 0x1000, (*(int **)((u8 *)o->cfg.p + 0x10))[o->subIdx], 1);
+    _pppStartPart((struct PppMngFull *)&D_006EACB0[i], 0x1000, (u32 *)((*(int **)((u8 *)o->cfg.p + 0x10))[o->subIdx]), 1);
 }
 
 int op_part_run(V6HeapOwner *o)

@@ -934,7 +934,7 @@ int rcbgIDLoad(void)
     if (fd >= 0) {
         size = func_002FC8E8(fd, 0, 2);
         func_002FC8E8(fd, 0, 0);
-        ptr = func_0011D678(size);
+        ptr = (int)func_0011D678(size);
         func_002FCB20(fd, (void *)ptr, size); /* DEBT(CAST) */
         func_002FC768(fd);
         Sg_MapSetPtr(ptr);

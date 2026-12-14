@@ -12,7 +12,8 @@ void func_0015C5A8(int v) {
 }
 
 void func_0015F800(int a, int b, int c, int d);
-void audioInit(int a);
+struct S58FE54;
+void audioInit(struct S58FE54 *s);
 
 typedef struct {
     u8 pad0[0x503C0];
@@ -50,7 +51,7 @@ int func_0015C5B8(char *a, char *b, int e, int f)
     } else {
         func_0015F800(e, 0x280, 0x1C0, f);
     }
-    audioInit(e);
+    audioInit((struct S58FE54 *)e);
     _mov_D_0030DDF0->b5075C = 0;
     for (i = 0; ; i++) {
         _mov_D_0030DDF0->b505C4[i] = a[i];
@@ -83,7 +84,7 @@ int func_0015C718(int a, int b, int c, int d, int e, int f)
     } else {
         func_0015F800(e, 0x280, 0x1C0, f);
     }
-    audioInit(e);
+    audioInit((struct S58FE54 *)e);
     _mov_D_0030DDF0->b5075C = 1;
     _mov_D_0030DDF0->b505C4[0] = 0;
     _mov_D_0030DDF0->b50644[0] = 0;
@@ -664,8 +665,8 @@ void func_0015D730(void)
 
 void func_0015F198(int addr, int size);
 void func_0015F1F8(int addr, int size);
-extern void func_0015BBF8(void *, void *, int, int, int, int, int, int, int, int, int);
-extern void func_0015C068(void *);
+extern void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, int tbp, int step_y, int psm_mode, int flag);
+extern void func_0015C068(int a);
 
 void func_0015D940(void)
 {
@@ -707,8 +708,8 @@ void func_0015D940(void)
             u8 *b2 = D_0030DDF0 + 0x50000;
             if (*(s32 *)(b2 + 0x524) == 0) {
                 func_0015BBF8(
-                    *(void **)(b2 + 0x3D0),
-                    *(void **)((b2 + (prev_idx << 2)) + 0x3C0),
+                    *(u32 *)(b2 + 0x3D0),
+                    *(u32 *)((b2 + (prev_idx << 2)) + 0x3C0),
                     0,
                     ((row - 1) << 4) + y_off,
                     *(s32 *)(b2 + 0x514) << 4,
@@ -721,7 +722,7 @@ void func_0015D940(void)
                 );
             }
             func_002DA610(0, 0);
-            func_0015C068(*(void **)(D_0030DDF0 + 0x503D0));
+            func_0015C068((int)(*(void **)(D_0030DDF0 + 0x503D0)));
         }
         prev_idx ^= 1;
         buf_idx ^= 1;
@@ -737,8 +738,8 @@ void func_0015D940(void)
         u8 *b2 = D_0030DDF0 + 0x50000;
         if (*(s32 *)(b2 + 0x524) == 0) {
             func_0015BBF8(
-                *(void **)(b2 + 0x3D0),
-                *(void **)((b2 + (prev_idx << 2)) + 0x3C0),
+                *(u32 *)(b2 + 0x3D0),
+                *(u32 *)((b2 + (prev_idx << 2)) + 0x3C0),
                 0,
                 ((row - 1) << 4) + y_off,
                 *(s32 *)(b2 + 0x514) << 4,
@@ -752,7 +753,7 @@ void func_0015D940(void)
         }
     }
     func_002DA610(0, 0);
-    func_0015C068(*(void **)(D_0030DDF0 + 0x503D0));
+    func_0015C068((int)(*(void **)(D_0030DDF0 + 0x503D0)));
     while ((*(volatile u32 *)0x1000B400 >> 8) & 1)
         ;
     func_002DA610(0, 0);
@@ -1159,7 +1160,7 @@ int func_0015E1D0(void)
 }
 
 extern S58FE54 *_mov_s58fe54 __asm__("D_0030DDF0");
-extern void _mov_func_0015AF10(s16 *, u8 *, S58FE54 *) __asm__("func_0015AF10");
+extern void _mov_func_0015AF10(s16 *buf, int n, struct S58FE54 *s) __asm__("func_0015AF10");
 
 void func_0015E858(void)
 {
@@ -1184,7 +1185,7 @@ void func_0015E8C0(void)
         _mov_func_0015AF10((s16 *)(s->p5059C + 0x10), 0, s);
         break;
     case 1:
-        _mov_func_0015AF10((s16 *)(s->p5059C + 0x10), s->p5059C + (s->w50758 + 0x10), s);
+        _mov_func_0015AF10((s16 *)(s->p5059C + 0x10), (int)(s->p5059C + (s->w50758 + 0x10)), s);
         break;
     }
 }
@@ -1222,10 +1223,10 @@ typedef struct {
 } __attribute__((aligned(8))) MovStrAudioCtx;
 
 extern MovStrAudioCtx *_movaud_D_0030DDF0 __asm__("D_0030DDF0");
-void func_0015AF88(void *, void *, int, void *, void *);
-void func_0015B008(void *, void *, int, void *, void *);
-void func_0015A828(void *);
-void func_0015A790(void *, void *, int, int, void *);
+void func_0015AF88(u8 *src, s16 *buf, int len, int n, struct S58FE54 *s);
+void func_0015B008(u8 *in, s16 *out, int n, int sub, struct S58FE54 *s);
+void func_0015A828(int a);
+void func_0015A790(int a, int b, int c, int d, struct S58FE54 *s);
 void SndDataSendSync(int);
 int SqsStraightStreamingDataEnableStatus(void);
 int *func_002531B0(void);
@@ -1252,7 +1253,7 @@ void func_0015E910(void)
             sub = p + ((((arg2 + 15) / 16) * 16) + 0x10);
             break;
         }
-        func_0015AF88(_movaud_D_0030DDF0->p5059C + 0x10, _movaud_D_0030DDF0->buf2DDC0, arg2, sub, _movaud_D_0030DDF0);
+        func_0015AF88(_movaud_D_0030DDF0->p5059C + 0x10, (s16 *)_movaud_D_0030DDF0->buf2DDC0, arg2, (int)sub, (struct S58FE54 *)_movaud_D_0030DDF0);
         break;
     }
     case 0x50:
@@ -1267,7 +1268,7 @@ void func_0015E910(void)
             sub = (p + (*(s32 *)(p + 8) + 0x10)) - *(s32 *)(p + 12);
             break;
         }
-        func_0015B008(_movaud_D_0030DDF0->p5059C + 0x10, _movaud_D_0030DDF0->buf2DDC0, arg2, sub, _movaud_D_0030DDF0);
+        func_0015B008(_movaud_D_0030DDF0->p5059C + 0x10, (s16 *)_movaud_D_0030DDF0->buf2DDC0, arg2, (int)sub, (struct S58FE54 *)_movaud_D_0030DDF0);
         break;
     }
     case 0x1C30:
@@ -1297,7 +1298,7 @@ void func_0015E910(void)
         if (_movaud_D_0030DDF0->b50766 == 0
             && (_movaud_D_0030DDF0->b5076A[0] != 0 || _movaud_D_0030DDF0->b5076A[1] != 0)
             && SqsStraightStreamingDataEnableStatus() != 0) {
-            func_0015A828(_movaud_D_0030DDF0);
+            func_0015A828((int)_movaud_D_0030DDF0);
             idx = 0;
             if (_movaud_D_0030DDF0->w50724[0] == -1) {
                 idx = 1;
@@ -1309,7 +1310,7 @@ void func_0015E910(void)
             } else {
                 sub = 0;
             }
-            func_0015A790(_movaud_D_0030DDF0->buf3CDC0[idx], sub, 0, _movaud_D_0030DDF0->w50724[idx], _movaud_D_0030DDF0);
+            func_0015A790((int)_movaud_D_0030DDF0->buf3CDC0[idx], (int)sub, 0, _movaud_D_0030DDF0->w50724[idx], (struct S58FE54 *)_movaud_D_0030DDF0);
             SndDataSendSync(1);
             _movaud_D_0030DDF0->b5076A[idx] = 0;
             _movaud_D_0030DDF0->b50768[idx] = 0;
@@ -1574,7 +1575,7 @@ typedef struct {
 
 extern MovieStrOpen *_movopen_D_0030DDF0 __asm__("D_0030DDF0");
 extern char D_0056B908[];
-int func_0015B798(int a, int b, u8 *c, MovieStrOpen *s);
+int func_0015B798(int a, int size, int c, struct S58FE54 *s);
 int func_206C550(int a, u8 *b, MovieStrOpen *s);
 int movieOpenCd(MovieStrOpen *s);
 int func_206C610(int a);
@@ -1586,13 +1587,13 @@ void func_0015F508(int a0, int a1)
 
     if (_movopen_D_0030DDF0->b5075C != 0) {
         if (_movopen_D_0030DDF0->b5075D == 0) {
-            func_0015B798(_movopen_D_0030DDF0->w506EC, _movopen_D_0030DDF0->w506F0, _movopen_D_0030DDF0->b10080, _movopen_D_0030DDF0);
+            func_0015B798(_movopen_D_0030DDF0->w506EC, _movopen_D_0030DDF0->w506F0, (int)_movopen_D_0030DDF0->b10080, (struct S58FE54 *)_movopen_D_0030DDF0);
         } else {
             _movopen_D_0030DDF0->w50544 = movie_hdd_file_open(_movopen_D_0030DDF0->b50764, _movopen_D_0030DDF0->w506EC);
             if (_movopen_D_0030DDF0->w50544 < 0) {
                 func_001577A8(D_0056B908, D_0056B848, 0x86D);
             }
-            func_0015B798(_movopen_D_0030DDF0->w506EC, _movopen_D_0030DDF0->w506F0, _movopen_D_0030DDF0->b10080, _movopen_D_0030DDF0);
+            func_0015B798(_movopen_D_0030DDF0->w506EC, _movopen_D_0030DDF0->w506F0, (int)_movopen_D_0030DDF0->b10080, (struct S58FE54 *)_movopen_D_0030DDF0);
             func_002FC768(_movopen_D_0030DDF0->w50544);
             _movopen_D_0030DDF0->w50544 = -1;
         }
@@ -1868,8 +1869,8 @@ void func_0015FCB8(int a)
 
 extern u8 D_0030DCF0[];
 extern u8 D_0030DD30[];
-void func_0015C098(void *a, void *b, int c, int d, int e, int f, int g, int h);
-void func_0015C328(void *a, void *b, int c);
+void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm, int flag);
+void func_0015C328(u32 tag_addr, u32 data_addr, int size);
 void func_0017135C(int a);
 
 void func_0015FCE8(u8 *arg, u8 *hdr)
@@ -1902,8 +1903,8 @@ void func_0015FCE8(u8 *arg, u8 *hdr)
     *(s32 *)(arg + 0xF7148) = 0;
     func_002E25F8();
     func_0015FB30();
-    func_0015C098(arg + 0xD0000, arg, psm, w, h, *(s32 *)(arg + 0xF7128), fmt, 0);
-    func_0015C098(arg + 0xE3850, arg, psm, w, h, *(s32 *)(arg + 0xF712C), fmt, 0);
+    func_0015C098((u32)(arg + 0xD0000), (u32)arg, psm, w, h, *(s32 *)(arg + 0xF7128), fmt, 0);
+    func_0015C098((u32)(arg + 0xE3850), (u32)arg, psm, w, h, *(s32 *)(arg + 0xF712C), fmt, 0);
     func_0015F140(D_00591EC8, D_0030DCF0, 0);
     func_0015F140(D_00591F08, D_0030DD30, 0);
     func_002F8660(0);
@@ -1918,7 +1919,7 @@ void func_0015FCE8(u8 *arg, u8 *hdr)
         }
         func_002F8660(0);
         data = p + 0x10;
-        func_0015C328(arg + 0xF70A0, data, *(s32 *)(p + 4));
+        func_0015C328((u32)(arg + 0xF70A0), (u32)data, *(s32 *)(p + 4));
         *(volatile u32 *)0x10002010 = 0x40000000;
         func_002E2528(0, 0);
         *(volatile u32 *)0x10002000 = 0;
@@ -1949,7 +1950,7 @@ void func_0015FCE8(u8 *arg, u8 *hdr)
                     b = buf_idx;
                     buf_idx = (b + 1) & 1;
                 }
-                func_0015C068(arg + 0xD0000 + buf_idx * 0x13850);
+                func_0015C068((int)(arg + 0xD0000 + buf_idx * 0x13850));
                 if (*(u32 *)(arg + 0xF7140) & 0x400) {
                     func_00119028(1);
                     func_00119038(1);
@@ -2006,7 +2007,7 @@ void func_001600E0(u8 *arg)
     ipu_ctrl = *(u32 *)hdr;
     func_002E25F8();
     func_0015FB30();
-    func_0015C098(arg + 0x40000, arg, 0x400, w, h, 0x3400, 0, 0);
+    func_0015C098((u32)(arg + 0x40000), (u32)arg, 0x400, w, h, 0x3400, 0, 0);
     func_0015F140(D_00591EC8, D_0030DCF0, 0);
     func_0015F140(D_00591F08, D_0030DD30, 0);
     func_002F8660(0);
@@ -2022,7 +2023,7 @@ void func_001600E0(u8 *arg)
         }
         func_002F8660(0);
         data = p + 0x10;
-        func_0015C328(arg + 0x46060, data, *(s32 *)(p + 4));
+        func_0015C328((u32)(arg + 0x46060), (u32)data, *(s32 *)(p + 4));
         *(volatile u32 *)0x10002010 = 0x40000000;
         func_002E2528(0, 0);
         *(volatile u32 *)0x10002000 = 0;
@@ -2043,7 +2044,7 @@ void func_001600E0(u8 *arg)
                     }
                 }
                 func_002DA610(0, 0);
-                func_0015C068(arg + 0x40000);
+                func_0015C068((int)(arg + 0x40000));
                 func_002DA610(0, 0);
                 if (*(s8 *)(arg + 0x460FC) != 0) {
                     func_002DA610(0, 0);

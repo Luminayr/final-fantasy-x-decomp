@@ -118,7 +118,7 @@ void func_001632B0(void);
 void func_20700F8(void);
 void func_00160978(void);
 void func_20728C0(void);
-void func_0015C5A8(void *);
+void func_0015C5A8(int v);
 int Sg_GetCurExecFrames(void);
 
 void func_00157968(void)
@@ -149,7 +149,7 @@ void func_00157968(void)
             if (D_0030D3EC == 0) {
                 return;
             }
-            func_0015C5A8(func_001577D0());
+            func_0015C5A8((int)func_001577D0());
             Sg_GetDBuffDC(&dc);
             D_0058FE54->w50534 = dc & 1;
             D_0058FE54->w506C8 = D_0030D3F0;
@@ -843,7 +843,7 @@ extern s8 D_0030D407;
 extern s32 D_0030D40C;
 void func_0015FCA8(int a);
 void func_001596C8(int id, int flags);
-int func_0015C5B8(char *, char *, void *, int);
+int func_0015C5B8(char *a, char *b, int e, int f);
 void func_0015CAE0(void);
 
 typedef struct {
@@ -907,7 +907,7 @@ void func_00159148(char *a0, char *a1, int arg2)
     D_0058FE54->b50764 = 0x15;
     {
         int d400 = *(volatile s32 *)&D_0030D400;
-        func_0015C5B8(a1, a0, D_0058FE54, d400);
+        func_0015C5B8(a1, a0, (int)D_0058FE54, d400);
     }
     {
         int m = a2 & 0x12000;
@@ -1049,7 +1049,7 @@ void rcuiSceneInit(void)
 }
 
 void func_00159E80(int, int *, int *);
-int func_0015C718(int, int, int, int, void *, int);
+int func_0015C718(int a, int b, int c, int d, int e, int f);
 
 void func_001596C8(int a0, int a1)
 {
@@ -1104,7 +1104,7 @@ void func_001596C8(int a0, int a1)
         buf1[i + 2] = 'a';
         buf1[i + 3] = 't';
         buf1[i + 4] = '\0';
-        func_0015C5B8(buf1, buf0, D_0058FE54, D_0030D400);
+        func_0015C5B8(buf1, buf0, (int)D_0058FE54, D_0030D400);
     } else {
         int id1 = v84 + 1;
         int p0 = cd->f04(id1);
@@ -1112,7 +1112,7 @@ void func_001596C8(int a0, int a1)
         int p1 = f14(id1);
         int p2 = cd->f04(v84);
         int p3 = cd->f14(v84);
-        func_0015C718(p0, p1, p2, p3, D_0058FE54, D_0030D400);
+        func_0015C718(p0, p1, p2, p3, (int)D_0058FE54, D_0030D400);
     }
     if (a0 == 0x2E) {
         D_0058FE54->b50773 = 1;

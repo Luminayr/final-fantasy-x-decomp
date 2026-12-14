@@ -468,7 +468,7 @@ double _b7590_cos(double) __asm__("func_002E8278");
 double _b7590_sin(double) __asm__("func_002E7B28");
 void func_002DD900(void *, void *, void *, int);
 void _b7590_func_002B2A80(void *, int, int, int) __asm__("func_002B2A80");
-void _b7590_func_002DCF48(int, int) __asm__("func_002DCF48");
+void _b7590_func_002DCF48(volatile u_long128 *dst, const volatile u_long128 *src) __asm__("func_002DCF48");
 void _b7590_func_002C9B78(int, void *) __asm__("func_002C9B78");
 
 #define B7590_RAD(a) ((a) * 3.1415920257568359375f * 0.00048828125f)
@@ -543,7 +543,7 @@ void func_002B7590(int a0, int a1, int a2, void *a3, int a4)
         q += 0x30;
     }
     _b7590_func_002B2A80((u8 *)m, (q - (u8 *)m) / 16, 0, 0);
-    _b7590_func_002DCF48(a2, a2);
+    _b7590_func_002DCF48((volatile u_long128 *)a2, (const volatile u_long128 *)a2);
     req.w0 = 0x41C;
     req.w4 = a4;
     req.h8 = 0x88;

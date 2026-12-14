@@ -1000,7 +1000,8 @@ check_slots:
 }
 
 extern float D_004F3FD0[];
-void func_002B5880(float *, float *, int);
+struct Vec4;
+void func_002B5880(struct Vec4 *dst, const struct Vec4 *matrix, const struct Vec4 *src);
 float op_length_get(float *, float *);
 float op_deg_get(int, float, float, float, float);
 
@@ -1018,7 +1019,7 @@ int op_3d_vol_pan_get(int pos, int vol, int *out_vol)
     float deg;
     float pan;
 
-    func_002B5880(v0, D_004F3FD0, pos);
+    func_002B5880((struct Vec4 *)v0, (const struct Vec4 *)D_004F3FD0, (const struct Vec4 *)pos);
     MMI_SQ_ZERO(0x10, vp);
     {
         float len = op_length_get(v0, v1);

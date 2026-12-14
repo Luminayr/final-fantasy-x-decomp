@@ -85,7 +85,7 @@ s32 func_00113480(int unused)
 extern char D_00569760[];
 extern char D_005697A8[];
 void *func_0011D4B8(int size, int kind, const char *file, int line);
-void Cache_Entry(int kind, int id, void *ptr);
+void Cache_Entry(s32 a, s32 b, s32 c);
 char *ch_create_name(int id);
 int ch_create_chrname(int id);
 
@@ -123,7 +123,7 @@ s32 Ch_DataRead(s32 id)
     req.wC = id;
     req.w10 = mem;
     D_0078E498.f00(idx, mem, Ch_RomReadChrCB, &req);
-    Cache_Entry(1, id, mem);
+    Cache_Entry(1, id, (s32)mem);
     Cache_Entry_NotYet(1, id, 1);
     return 0;
 }
@@ -172,7 +172,7 @@ s32 Ch_MgrpRead(int id, int grp)
     req.wC = key;
     req.w10 = mem;
     D_0078E498.f00(idx, mem, Ch_RomReadChrCB, &req);
-    Cache_Entry(2, key, mem);
+    Cache_Entry(2, key, (s32)mem);
     Cache_Entry_NotYet(2, key, 1);
     return 0;
 }

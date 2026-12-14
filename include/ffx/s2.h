@@ -71,8 +71,10 @@ typedef struct S2Disp {
 extern u32 D_0030ECAC, D_0030ECB0, D_0030ECB4;
 extern int yiImage_GSmallocclut(int n);
 extern int func_0018AAC8(int mode);
-extern void func_0018B558(S2Ctx *ctx, int a, int b);
-extern void func_0018B5A8(S2Ctx *ctx, int a, int b, int c);
+struct R2Sys460;
+struct R2Quad;
+extern void func_0018B558(struct R2Sys460 *o, struct R2Quad *src, int idx);
+extern void func_0018B5A8(struct R2Sys460 *o, struct R2Quad *src, int idx, int sub);
 extern int func_002DA928(void *buf, short h, int a, int b, int c, int d, int e, int f);
 
 extern void func_001A2CC8(float *v);
@@ -205,7 +207,7 @@ extern int Ch_DataReadSync(int h);
 extern int MsCDreadWeapon(int id, BtlChr *c, int mode);
 extern void MsBtlReadPlayerProcess(int id, int v);
 extern void MsBtlReadMonsterProcess(int id, int v);
-extern void MsBtlWeaponRegist(int a, int b, int c);
+extern void *MsBtlWeaponRegist(int chr_id, int a1, int slot);
 
 /* DEBT(TYPE): in[] is really 64 entries overlapping t0..; sizes fixed to match stride 0x720 */
 typedef struct { int a, b, c, d, e, f, g; } S2ClrIn;

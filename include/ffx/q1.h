@@ -35,7 +35,7 @@ void func_002D8490(int a, int b, int c);
 
 void func_001746E8(int a, int b, int c);
 void yiDisposeAnimDObj(int a, int b);
-void func_001747B0(int a, Chr *c, int b);
+void func_001747B0(int a, int b, int c);
 void func_001747D0(int a, Vec4 *v);
 
 int func_0014ACC0(int v);
@@ -135,9 +135,9 @@ int func_00173240(void);
 int func_001731E8(int a, int b, int c);
 void func_002D7430(int a, s32 *b, s32 *c);
 int func_002D71C0(int a);
-int func_002D72F8(int a, s32 *b, s32 *c, int d, int e);
+s32 func_002D72F8(s32 *sector, s32 *count, s32 *mode, s32 id, u32 pos);
 
-void func_0014D610(int a, char *buf);
+void func_0014D610(u8 *src, u8 *dst);
 
 int func_00173208(int id, float a, float b);
 void func_0014D7F0(float f);
@@ -254,7 +254,7 @@ void func_00124528(int v);
 int func_00148390(int a, int b, int c, int d);
 void func_001463F0(int v);
 void AtelEventRemoveForBattle(int v);
-u16 *func_00208448(void);
+s32 func_00208448(void);
 void SndStartShoutStream(int a, int b, int c);
 
 void func_2059B48(void);
@@ -359,7 +359,7 @@ void TkSetEventJumpMapNo(int a, int b);
 void func_00139700(int a, int b, int c);
 
 void func_001397F0(char *p, int b, int c);
-int func_00149080(int a, int b, int c, int d, int e);
+int func_00149080(char *p, int *hdr, int sep_only, int idx, int flag);
 void func_00136430(float v);
 void func_00139A00(char *p, int b);
 

@@ -343,7 +343,8 @@ void func_00291C40(Vec4 *pos, Vec4 *rot, EvRef *ref)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-extern u8 *op1_md_draw(void *, void *);
+struct OpMdDrawReq;
+extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 
 typedef struct {
     /* 0x00 */ u32 flags;
@@ -436,7 +437,7 @@ void func_00291DA8(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x10.d = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 void func_00292008(Vec4 *pos, Vec4 *rot, EvRef *ref)
@@ -505,7 +506,7 @@ void func_00292170(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x28 = D_006A3B30;
     draw.x2C = base + 0x10;
     draw.x34 = D_006A3BCC;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 void func_002923C0(char *base, ScriptCtx *ctx)
@@ -601,7 +602,7 @@ void func_00292558(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x0C = 0;
     draw.x40 = 0;
     draw.x44 = 0;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 void func_00292880(char *base, ScriptCtx *ctx) {

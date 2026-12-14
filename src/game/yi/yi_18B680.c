@@ -908,11 +908,11 @@ int func_0018CEC8(S2Ctx *ctx) /* DEBT(TYPE): declared int with no return so $v0 
             case 0x14:
             case 0x24:
             case 0x2C:
-                func_0018B5A8(ctx, (int)buf, lv->ents[i].cltH, lv->ents[i].cltW);
+                func_0018B5A8((struct R2Sys460 *)ctx, (struct R2Quad *)buf, lv->ents[i].cltH, lv->ents[i].cltW);
                 break;
             case 0x13:
             case 0x1B:
-                func_0018B558(ctx, (int)buf, lv->ents[i].cltH);
+                func_0018B558((struct R2Sys460 *)ctx, (struct R2Quad *)buf, lv->ents[i].cltH);
                 break;
             }
         }

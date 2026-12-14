@@ -37,7 +37,7 @@ void func_002560D0(T6TransformRecord *o, int id,
     float sx, float sy, float sz)
 {
     D_006A3924 = D_006A3690;
-    _pppStartPart(o, 0x1000, D_00327980[id], 1);
+    _pppStartPart((struct PppMngFull *)o, 0x1000, (u32 *)D_00327980[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
     o->position[0] = x;
@@ -486,9 +486,9 @@ void func_00257108(int a, int b, int c)
     u8 *start = D_006A3BCC;
 
     if (lpamng->f11569 != 0x80) {
-        D_006A3BCC = func_001F4350(start + 0x10, 7, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+        D_006A3BCC = func_001F4350(start + 0x10, 7, (void *)a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
     } else {
-        D_006A3BCC = func_001F4178(start + 0x10, a, b, c);
+        D_006A3BCC = func_001F4178(start + 0x10, (void *)a, b, c);
     }
     func_002B2A80(start, (D_006A3BCC - start) >> 4, 1, 0);
 }
@@ -499,7 +499,7 @@ void func_002571B8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 
     func_002606E0();
     start = D_006A3BCC;
-    end = func_001F4350(start + 0x10, 7, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    end = func_001F4350(start + 0x10, 7, (void *)arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
     D_006A3BCC = end;
     func_002B2A80(start, (end - start) >> 4, 1, 0);
 }
@@ -551,7 +551,7 @@ void func_00257288(s32 a) {
 void func_00257490(int a, int b, int c, int d)
 {
     u8 *start = D_006A3BCC;
-    u8 *end = func_001F4260(start + 0x10, a, b, c, d, 0x80, 0x80, 0x80, lpamng->f11569);
+    u8 *end = func_001F4260(start + 0x10, (void *)a, b, c, d, 0x80, 0x80, 0x80, lpamng->f11569);
 
     D_006A3BCC = end;
     func_002B2A80(start, (end - start) >> 4, 1, 0);
@@ -578,7 +578,7 @@ void func_002575A0(int a, int b, int c)
 void func_00257630(int a, int b, int c)
 {
     u8 *start = D_006A3BCC;
-    u8 *end = func_001F4260(start + 0x10, a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
+    u8 *end = func_001F4260(start + 0x10, (void *)a, b, c, 0, 0x80, 0x80, 0x80, lpamng->f11569);
 
     D_006A3BCC = end;
     func_002B2A28(start, (end - start) >> 4, 1, 0);

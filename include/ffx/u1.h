@@ -40,7 +40,8 @@ extern s8 D_0030DE68[8];
 extern s8 D_0030DE78[8];
 
 int func_002FCD90(int fd, void *buf, int size);
-int func_002E0C98(int *dst, int src);
+struct CdFileInfo;
+int func_002E0C98(struct CdFileInfo *fp, const u8 *name);
 
 void func_00165828(char *fmt, va_list ap);
 void func_00165A38(char *fmt, ...);
@@ -64,7 +65,7 @@ extern int D_0030BDD0[2]; /* DEBT(TYPE): handles freed with TkFree; length unkno
 extern int D_0030BDD8[2]; /* DEBT(TYPE): handles freed with TkFree; length unknown */
 void func_00174A90(int a);
 void func_00174AF8(int a);
-void func_00159CE8(int a, int b, int c, int d, int e);
+void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4);
 int func_00158D60(void);
 s32 TkMalloc(s32 size);
 void TkFree(s32 h);
@@ -148,8 +149,9 @@ void func_001A99D0(int id, int k, float a, float b, float c);
 
 /* ---- c_1558A0 ---- */
 void func_001A6E10(int h, int which, int v);
-void func_001A83F0(int h, int a, int b, int var, float r);
-void func_001A8850(int h, int a, int b, int var, float x, float y, float z);
+struct R2AreaObj;
+void func_001A83F0(int id, int which, int flags, struct R2AreaObj *obj, float r);
+void func_001A8850(int id, int which, int flags, struct R2AreaObj *obj, float y, float x, float z);
 void MsCameraSetBtl(int h, int which, int id, int a, int b, int c, float x, float y, float z, float w);
 
 /* ---- c_156900 ---- */

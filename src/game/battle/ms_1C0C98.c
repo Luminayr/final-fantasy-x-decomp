@@ -1969,7 +1969,7 @@ int func_001C4EF0(int x) {
 extern int _c4f40_MsGetRndChr(int, int) __asm__("MsGetRndChr");
 extern int _c4f40_brnd(int) __asm__("brnd");
 extern int _c4f40_MsCheckStat2(int) __asm__("MsCheckStat2");
-extern int _c4f40_func_001C2800(int, void *, int, int) __asm__("func_001C2800");
+extern int _c4f40_func_001C2800(BtlChr *c, OfsTbl *t, int kind, int *dmg) __asm__("func_001C2800");
 
 typedef struct {
     u8 pad0[0x4F];
@@ -2050,7 +2050,7 @@ int func_001C4F40(int id, int arg1, int arg2, BtlChr *c, u8 *cmd, s32 *stat_a, s
                             } else if ((bit >> 8) & 1) {
                                 *(u16 *)(out + 0x14) &= 0xF7FF;
                             } else if ((bit >> 9) & 1) {
-                                if (_c4f40_func_001C2800(arg1, cmd, 0, 0) != 0) {
+                                if (_c4f40_func_001C2800((BtlChr *)arg1, (OfsTbl *)cmd, 0, 0) != 0) {
                                     register int one __asm__("$3") = 1;
                                     ((u8 *)c_r)[0x28A] = one;
                                 }

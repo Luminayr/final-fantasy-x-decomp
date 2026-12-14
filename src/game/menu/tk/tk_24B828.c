@@ -307,7 +307,7 @@ void func_0024C1F8(Task *t, int x, int y) {
     func_002270F8(x + D_003260B8.x, y + D_003260B8.y + ((t->x48 - t->x32) << 5), 0);
 }
 
-void func_00226A40(void *r, int x, int y, int d);
+void func_00226A40(int a, int b, int c, int d);
 
 void func_0024C238(Task *t, int x, int y, int i, int b)
 {
@@ -331,7 +331,7 @@ void func_0024C238(Task *t, int x, int y, int i, int b)
         func_002270F8(x + 2, y - 1, 1);
     }
     if (e[2] != 0) {
-        func_00226A40(MsGetSaveWeapon(*(u16 *)e, &buf), x, y, 0);
+        func_00226A40((int)MsGetSaveWeapon(*(u16 *)e, &buf), x, y, 0);
         graphicUiRemapY2();
     }
 }
@@ -401,7 +401,7 @@ void func_0024C458(Task *t) {
             func_00226210(D_00326078[0], D_00326078[1], 0x12);
             if (cur != 0) {
                 ((int (*)(int, int, void *))func_00237E28)(D_00326080[0], D_00326080[1], cur);
-                func_00226A40(cur, D_00326070[0] + D_00326098.rect[0], D_00326070[1] + D_00326098.rect[1], 0);
+                func_00226A40((int)cur, D_00326070[0] + D_00326098.rect[0], D_00326070[1] + D_00326098.rect[1], 0);
             } else {
                 int x = D_00326098.rect[0] + 0x1D;
                 int y = D_00326098.rect[1] + 1;
@@ -1283,7 +1283,7 @@ void func_0024DCD0(Task *t)
         {
             int tx = dx + x2 + pts[3].x - 0x3C;
             int ty = pts[3].y + 0x55;
-            func_001F64F8(D_005734A8, tx, ty + y, 0x25);
+            func_001F64F8((int)D_005734A8, tx, ty + y, 0x25);
         }
         {
             register int mode __asm__("$3") = D_0069BE6C;
@@ -1952,7 +1952,7 @@ void func_0024F400(void)
 
 extern Task *D_0069BE64;
 int TkMenuMainGetMenuActiveMask(void);
-void func_002376B0(int a, int *b, int *c, int d, int e);
+Task *func_002376B0(int a, int b, int c, int d, int e);
 int func_00237858(int a);
 int func_00237870(int a);
 void func_002377F0(void);
@@ -2149,7 +2149,7 @@ loop:
         a[0] = func_00249478(4);
         b[1] = func_00249700(3);
         b[0] = func_00249700(4);
-        func_002376B0(0, a, b, 2, 2);
+        func_002376B0(0, (int)a, (int)b, 2, 2);
         func_00237858(-0x199);
         func_00237870(0x199);
         *state = 22;
@@ -2283,7 +2283,7 @@ loop:
         a[0] = func_00249478(13);
         b[1] = func_00249700(12);
         b[0] = func_00249700(13);
-        func_002376B0(0, a, b, 2, 2);
+        func_002376B0(0, (int)a, (int)b, 2, 2);
         func_00237858(-0x199);
         func_00237870(0x199);
         *state = 31;

@@ -75,14 +75,14 @@ extern int D_0069C8D0;
 extern char D_005737C8[];
 long func_002E9C38(long a, long b); /* DEBT(TYPE): guessed 64-bit divide */
 
-u8 *func_001F4260(void *a, int b, int c, int d, int e, int f, int g, int h, int i);
+void *func_001F4260(void *list, void *a, int b, int c, int d, int e, int f, int g, int h);
 u8 *func_001F5918(void *a, int b, int c, int d, int e, int f, int g, int h, int i);
 u8 *func_001F46D0(void *a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
 u8 *func_001F3D30(void *a, int b, int c, int d, int e, int f, int g, int h, int i);
 void func_002B2A28(); /* DEBT(TYPE): same shape as func_002B2A80 */
 
-u8 *func_001F4178(void *a, int b, int c, int d);
-u8 *func_001F4350(void *a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+void *func_001F4178(void *list, void *a, int b, int c);
+void *func_001F4350(void *list, int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 extern char D_005738C8[];
 extern char D_005738E0[];
 extern char D_005738F0[];
@@ -104,7 +104,8 @@ u8 *func_001F3B60(void *a, int b, int c, int d, int e, int f, int g, int h, int 
 
 typedef struct S6Hdr { u8 pad0[0xC]; s16 x; s16 y; } S6Hdr; /* DEBT(NAME) */
 extern u8 D_00327920[];
-void *op_oef2_a_get(int a, int b, int c);
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int func_00259DB0(float a, float b, float c, float d);
 
 void func_00262C40(int a, int b, int c, int d, int e);

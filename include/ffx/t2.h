@@ -219,7 +219,7 @@ extern char D_0056DDF0[]; /* "Image Type Error" */
 void rcefMainInit(void *clut);
 int func_0019F258(W3Obj50 *o, char *file, int swizzle);
 void func_0019F658(Tim2Img *t, u8 *dst, int x, int y, int w, int h);
-void func_002DAC50(void *dst, int n); /* same as r0.h; sceGsExecLoadImage-like */
+int func_002DAC50(void *packet, void *src); /* same as r0.h; sceGsExecLoadImage-like */
 typedef struct Tim2Clut16 { u32 c[16]; } Tim2Clut16; /* a 16 colour CLUT */
 /* guide map source data returned by Sg_IdGetPtr (string "rcbgGuide.c") */
 typedef struct GuideTri { u16 v[3]; u8 pad6[10]; } GuideTri;
@@ -326,7 +326,8 @@ extern char D_0056D508[], D_0056D518[], D_0056D520[], D_0056D538[], D_0056D550[]
 extern char D_0056D590[], D_0056D5A8[], D_0056D5B0[], D_0056D5C8[], D_0056D5D8[], D_0056D5E8[];
 extern int D_003135B0;
 int func_002ED670(char *name, char *mode); /* fopen */
-void func_002ED128(int h);
+struct W11File;
+int func_002ED128(struct W11File *fp);
 /* GIF packet helpers of c_1921B8 (R2Pkt = DMA packet being built) */
 typedef struct R2DbgWork { u8 pad0[0x174]; char dir[1]; } R2DbgWork; /* DEBT(NAME): only the members used so far */
 typedef struct R2GsReg { u64 data; u64 addr; } R2GsReg; /* one A+D register write */
@@ -340,7 +341,7 @@ int rcLog2(int n);
 R2Qw *func_00192848(R2Qw *p);
 void func_00198870(void *p);
 void func_00198880(void *p);
-int func_0011D678(int size);
+void *func_0011D678(s32 size);
 extern char D_0056D7F8[];
 /* debug work area; its pointer is kept at the fixed address 0x02000088 (devkit memory above the 32 MB of retail RAM) */
 #define R2_DBGWORK (*(struct R2DbgWork **)0x02000088)

@@ -12,7 +12,7 @@ void func_0010DF20(void);
 void func_0010CA88(void);
 void func_0010E2B0(void);
 void func_002D0AD0(void);
-void func_002DAC50(void *dst, int n);
+int func_002DAC50(void *packet, void *src);
 void func_002DCE38(void *a, void *b, void *c);
 
 typedef struct R0Obj104158 {

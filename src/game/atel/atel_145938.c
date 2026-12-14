@@ -61,7 +61,7 @@ void func_00145950(void)
         Str5 s1 = D_0056AD38;
         Str5 s2 = D_0056AD40;
         func_0014D718(s1.b, buf);
-        func_0014D610((int)s2.b, buf);
+        func_0014D610((u8 *)s2.b, buf);
     }
     func_002413A8();
     AtelSetShopRatio(100);
@@ -233,7 +233,7 @@ void func_00145F78(Actor *actor, s32 arg1, s32 arg2)
     if (actor->ptr9C != 0)
     {
         func_00145E58(actor);
-        func_00102288(actor->ptr9C, actor->wA4);
+        func_00102288(actor->ptr9C, (Chr *)actor->wA4);
         chr = actor->ptr9C;
         flags = actor->b33;
         if (chr != 0 && (flags & 0x40))
@@ -462,7 +462,7 @@ extern int AtelChangeCurrentCtrl(int);
 extern void SndStopStream(void);
 extern int ChN_ExistSystemMGRP(int, int);
 extern void ChN_DisposeSystemMGRP(int, int);
-extern void TkCh_Dispose(void *);
+extern void TkCh_Dispose(int v);
 
 void AtelEventRemoveForBattle(int v)
 {
@@ -537,7 +537,7 @@ void AtelEventRemoveForBattle(int v)
         if (w->b33 & 0x10) {
             if (!(w->flags34.w & 0x400000)) {
                 if (w->chrAF4[0] != 0) {
-                    TkCh_Dispose(w->chrAF4[0]);
+                    TkCh_Dispose((int)w->chrAF4[0]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[0], 0);
                     }
@@ -552,7 +552,7 @@ void AtelEventRemoveForBattle(int v)
         if (w->b33 & 0x20) {
             if (!(w->flags34.w & 0x400000)) {
                 if (w->chrAF4[1] != 0) {
-                    TkCh_Dispose(w->chrAF4[1]);
+                    TkCh_Dispose((int)w->chrAF4[1]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[1], 0);
                     }
@@ -569,14 +569,14 @@ void AtelEventRemoveForBattle(int v)
             w->b33 &= ~1;
             for (j = 0; j < 2; j++) {
                 if (w->chrAF4[j] != 0) {
-                    TkCh_Dispose(w->chrAF4[j]);
+                    TkCh_Dispose((int)w->chrAF4[j]);
                     if (dispose != 0) {
                         ChN_DataDispose(w->hB04[j], 0);
                     }
                     w->chrAF4[j] = 0;
                 }
             }
-            TkCh_Dispose(w->ptr9C);
+            TkCh_Dispose((int)w->ptr9C);
             if (dispose != 0) {
                 ChN_DataDispose(w->hA8, 0);
             }
@@ -706,7 +706,7 @@ int func_00146CB8(s32 *state)
             i = D_0058E3E4;
             D_0058E3E4 = i + 1;
             if ((m >> i) & 1) {
-                func_00149080((int)S1SYS()->p48, S1SYS()->w204, 0, i, 1);
+                func_00149080((char *)S1SYS()->p48, (int *)S1SYS()->w204, 0, i, 1);
                 *state = 2;
                 goto done;
             }

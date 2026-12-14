@@ -273,7 +273,7 @@ extern Task *D_00693C50;
 
 extern Task *D_00693C54;
 
-void func_00207F70(int a, int b, int c, int d, int e);
+void func_00207F70(u8 *str, int x, int y, u8 a3, u8 a4);
 
 void func_00246CB8(int a, int b, int c);
 
@@ -507,6 +507,7 @@ u32 func_001CF0C0(int id, int v);
 
 int func_001CA948(int id, BtlChr *c);
 
-void AtelCommonSetUp(int a, int b, int c, int d, int e, int f);
+struct AtelDbgWork;
+void AtelCommonSetUp(int ctrl_id, int arg1, void *bin, int arg3, int arg4, struct AtelDbgWork *dbg);
 
 #endif

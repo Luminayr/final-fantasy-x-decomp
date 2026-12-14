@@ -892,10 +892,10 @@ int func_002D02E8(Oef2Hdr *p, u16 start, u16 end, int mask)
         end2 = p->h46;
     }
     for (i = start; i < end1; i++) {
-        func_002D0180(op_oef2_a_get((int)p, 2, i), mask);
+        func_002D0180(op_oef2_a_get((struct Oef2Hdr *)p, 2, i), mask);
     }
     for (i = start; i < end2; i++) {
-        func_002D0238(op_oef2_a_get((int)p, 3, i), mask);
+        func_002D0238(op_oef2_a_get((struct Oef2Hdr *)p, 3, i), mask);
     }
 }
 
@@ -1039,7 +1039,7 @@ void func_002D07A0(int a0, s16 id, OpD07A0Out *out)
     int v;
 
     if (id >= 0) {
-        u_long128 *p = op_oef2_a_get(a0, 2, id);
+        u_long128 *p = op_oef2_a_get((struct Oef2Hdr *)a0, 2, id);
         ((u_long128 *)out)[0] = p[0];
         ((u_long128 *)out)[1] = p[1];
         return;
@@ -1113,8 +1113,8 @@ void func_002D0940(void) {
         base = D_00518D40;
         op_oef2_set2(base);
         for (i = 0; i < 6; i++) {
-            op_oef2_texture_load(op_oef2_a_get((int)base, 2, i), 1);
-            op_oef2_clut_load(op_oef2_a_get((int)base, 3, i), 1);
+            op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)base, 2, i), 1);
+            op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)base, 3, i), 1);
         }
     }
 }

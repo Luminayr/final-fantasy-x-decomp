@@ -227,7 +227,7 @@ void func_00199620(W3Pool *p) {
 }
 
 extern Blk64 D_0056DB20;
-void func_0018FCF0(void *, void *);
+void func_0018FCF0(int *p, int v);
 void func_00192BC0(void *, int);
 void func_001927F8(void);
 
@@ -246,7 +246,7 @@ void func_00199630(W3Pool *p, int a1, int a2)
     RcbgVoice *v;
 
     if (a1 != 0 || a2 != 0) {
-        func_0018FCF0((u8 *)p + 0x110, W3_CORE()->buf0C);
+        func_0018FCF0((int *)((u8 *)p + 0x110), (int)W3_CORE()->buf0C);
     }
     if (p->count == 0) {
         return;

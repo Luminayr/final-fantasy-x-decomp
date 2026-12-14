@@ -19,8 +19,8 @@ int func_0012F740(Actor *a, void *op, ScriptCtx *ctx) {
 }
 
 extern u32 *_atel_GetCurCtrlFlags(void) __asm__("AtelGetCurCtrlWork");
-extern int _atel_func_00130110(Actor *, void *, ScriptCtx *) __asm__("func_00130110");
-extern int _atel_func_00130140(Actor *, void *, ScriptCtx *) __asm__("func_00130140");
+extern s32 _atel_func_00130110(Actor *a, s32 unused, ScriptCtx *ctx) __asm__("func_00130110");
+extern s32 _atel_func_00130140(Actor *a, s32 unused, ScriptCtx *ctx) __asm__("func_00130140");
 
 u8 *func_0012F788(Actor *a, void *op, ScriptCtx *ctx)
 {
@@ -370,7 +370,7 @@ int func_00130290(Actor *a, void *op, ScriptCtx *ctx)
     int v = AtelPopStackInteger(a, ctx);
 
     AtelPushStackInteger(a, ctx, v);
-    _atel_func_00130110(a, op, ctx);
+    _atel_func_00130110(a, (s32)op, ctx);
     AtelPushStackInteger(a, ctx, v);
     func_001301E0(a, (s32)op, ctx);
     return 1;
@@ -388,7 +388,7 @@ int func_00130370(Actor *a, void *op, ScriptCtx *ctx)
     int v = AtelPopStackInteger(a, ctx);
 
     AtelPushStackInteger(a, ctx, v);
-    _atel_func_00130140(a, op, ctx);
+    _atel_func_00130140(a, (s32)op, ctx);
     AtelPushStackInteger(a, ctx, v);
     func_00130210(a, (s32)op, ctx);
     return 1;
@@ -1002,7 +1002,7 @@ int func_001318F0(Actor *a, void *op, ScriptCtx *ctx) {
     int z = AtelPopStackInteger(a, ctx);
 
     if (a->ptr9C != 0) {
-        func_001747B0(z, a->ptr9C, x);
+        func_001747B0(z, (int)a->ptr9C, x);
     }
     return 1;
 }
@@ -2071,15 +2071,15 @@ void func_001339B8(Actor *actor, void *op, ScriptCtx *ctx)
         AtelPushStackInteger(actor,ctx,value);
     }
 }
-extern void _atel_func_0014D3F0(int, int, s32 *) __asm__("func_0014D3F0");
-extern char *_atel_func_00133A50(int) __asm__("func_00133A50");
+extern void _atel_func_0014D3F0(int a, int b, int c) __asm__("func_0014D3F0");
+extern int _atel_func_00133A50(int x) __asm__("func_00133A50");
 extern char *_atel_MsGetSaveChrName(int) __asm__("MsGetSaveChrName");
 
 int func_00133A10(Actor *actor, void *op, ScriptCtx *ctx)
 {
     int value = AtelPopStackInteger(actor,ctx);
     s32 *handle = func_00124498();
-    _atel_func_0014D3F0(1, value, handle);
+    _atel_func_0014D3F0(1, value, (int)handle);
     return 1;
 }
 
@@ -2089,10 +2089,10 @@ int func_00133A50(int x) {
 
 int func_00133A88(void) {
     char buf[256];
-    char *s = _atel_func_00133A50(0x202C);
+    char *s = (void *)_atel_func_00133A50(0x202C);
 
     if (func_00138240() == 0) {
-        func_0014D610((int)s, buf);
+        func_0014D610((u8 *)s, buf);
         s = buf;
     }
     func_002F072C(_atel_MsGetSaveChrName(6), s);

@@ -191,9 +191,9 @@ void func_00104158(R0Obj104158 *p)
 {
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(p->u10, p->w08);
+    func_002DAC50(p->u10, (void *)p->w08);
     func_002DA610(0, 0);
-    func_002DAC50(p->u70, p->w0C);
+    func_002DAC50(p->u70, (void *)p->w0C);
     func_002DA610(0, 0);
 }
 

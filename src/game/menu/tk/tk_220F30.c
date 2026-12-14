@@ -988,7 +988,7 @@ extern u8 D_006932B0[];
 
 void func_00247408(int a, int b, int c);
 void func_00247300(int a, int b);
-void func_00246348(int a, int b, int c, int d);
+void func_00246348(char *s, int x, int y, int a);
 
 void func_00222820(Rec0E *r, int x)
 {
@@ -1018,7 +1018,7 @@ void func_00222820(Rec0E *r, int x)
     func_00247300(x_r + 0xB2, (s16)h - 2);
     px = x_r + 0x26;
     py = r->h0 + 4;
-    func_00246348(TOGetSaveChrName(r->h6), px, py, (s8)r->pad8[0]);
+    func_00246348((char *)TOGetSaveChrName(r->h6), px, py, (s8)r->pad8[0]);
     px = x2;
     py = r->h0 + 6;
     func_00246670(func_001BE7B8(r->h6), px, py, 0);
@@ -1072,14 +1072,14 @@ void func_002229B0(int i)
     }
     TOMenuOpenPktBuffTmp();
     TODrawMenuPlateXYWC2_Rfix(0xCC, 0xCD, s3, r->h0, D_00324208, D_0032420C, D_00324210);
-    func_001F37C8(TOGetSaveChrName(r->h6), s3 + D_00324214, r->h0 + D_00324216);
+    func_001F37C8((void *)TOGetSaveChrName(r->h6), s3 + D_00324214, r->h0 + D_00324216);
     TOMkpShapeXY(0xEB, s3 + 0x111, r->h0 + 0xB);
     func_001F63B8(func_00221128(r->h6), s3 + 0x10C, r->h0 + 0xC, 0x25);
     func_001FE298(0xE7, 0, r->h0, 0x200, 0, 0x80808080, 0x80808080);
     TOMkpShapeXY(0x107, s2 + D_00324228 + 0x68, r->h0 + D_0032422A);
     func_001F5E80(func_00242468(r->h6), s2 + D_00324228 + D_0032422C, r->h0 + D_0032422A + D_0032422E, 0);
     if (func_00221108(r->h6) >= 99) {
-        func_001F64F8(D_00571280, s2 + D_00324228 + 0x59, r->h0 + D_0032422A - 13, 0x25);
+        func_001F64F8((int)D_00571280, s2 + D_00324228 + 0x59, r->h0 + D_0032422A - 13, 0x25);
     } else {
         s0 = MsGetNextAP(r->h6);
         func_001F63B8(s0 - func_001BE5C0(r->h6), s2 + D_00324228 + 0x8B, r->h0 + D_0032422A - 13, 0x25);
@@ -1491,7 +1491,7 @@ void func_00223B00(void)
     TODrawMenuPlateXYWC2_Rfix(6, 7, D_0032425C, D_0032425E, D_00324260, D_00324264, D_00324268);
     TOMkpShapeXY(0x3E, D_00324248 + 0x50, D_0032424A);
     if (D_003257AC != 0) {
-        func_001F37C8(D_003257AC, D_0032425C + D_0032426C, D_0032425E + D_0032426E);
+        func_001F37C8((void *)D_003257AC, D_0032425C + D_0032426C, D_0032425E + D_0032426E);
     }
     TOMenuDrawKickTmp();
 }

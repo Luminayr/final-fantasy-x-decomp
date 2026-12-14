@@ -58,10 +58,10 @@ int func_002A7120(int a, int b, int c)
     return op_mdc_size_get_main(a, b, c, 1);
 }
 
-void *Ch_ModelGetBaseMatrix(Chr *chr, int i, int j);
+void *Ch_ModelGetBaseMatrix(Chr *chr, s32 i, void *dst);
 void func_002A7420(int id, int val);
 void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work);
-u8 *op_md_vn_index(u8 *pkt, u8 *end, int work);
+s32 op_md_vn_index(u8 *md, u16 *out, u16 *work);
 
 void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, s32 work)
 {
@@ -98,7 +98,7 @@ void func_002A7140(void *buffer, Chr *chr, s32 mode, s32 flag, s32 check_mimic, 
             Ch_ModelCreateEffectPacket(chr, i, dst);
             next = dst + ((sz + 0xF) & 0xFFFFFF0);
             if (mode == 2) {
-                next = op_md_vn_index(dst, next, work);
+                next = (void *)op_md_vn_index(dst, (u16 *)next, (u16 *)work);
             }
             dst = next;
             e++;
@@ -124,8 +124,9 @@ s32 func_002A7318(char *a, s32 i) {
     return *(s32 *)(a + 0x10); /* DEBT(CAST): 16-byte entry type unknown, word at +0x10 (i.e. member 0 of the next entry) */
 }
 
-void op_free(int addr, void *p);
-void op_oef2_a_set(int res, int type, int idx, int val);
+void op_free(void *a, void *ptr);
+struct Oef2Hdr;
+s32 op_oef2_a_set(struct Oef2Hdr *base_, s32 kind_, s32 idx, void *val);
 
 void opus_mdc_free(int res, Chr *chr, int addr)
 {
@@ -151,11 +152,11 @@ void opus_mdc_free(int res, Chr *chr, int addr)
     Ch_TextureSetImageBase(chr, -1, -1);
     Ch_TextureSetClutBase(chr, -1, -1);
     if (slot != 0xFF) {
-        void *p = op_oef2_a_get(res, 4, slot);
+        void *p = op_oef2_a_get((struct Oef2Hdr *)res, 4, slot);
 
         if (p != 0) {
-            op_free(addr, p);
-            op_oef2_a_set(res, 4, slot, 0);
+            op_free((void *)addr, p);
+            op_oef2_a_set((struct Oef2Hdr *)res, 4, slot, 0);
         }
     }
 }
@@ -1120,11 +1121,14 @@ u8 *func_002A88F8(ShadowEntList *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
 }
 
 extern void op_oef2_se_on(void *, int, int);
-extern void op_oef2_sound_cue_multi(int, int, int, int);
+struct T6_ResHdr;
+extern int op_oef2_sound_cue_multi(struct T6_ResHdr *res, u16 from, u16 to, int arg);
 extern void op_oef2_sep_free_all(int);
 extern int op_oef2_sound_cue_check(int);
-extern void op_oef2_se_3d_on(void *, void *, int);
-extern void op_oef2_se_3d_move(void *, void *, int);
+struct PtrHolder8;
+extern int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
+struct PtrHolder8;
+extern int op_oef2_se_3d_move(struct PtrHolder8 *ent, int a, int b);
 extern int op_oef2_stream_cue(void *, int, int);
 extern void op_oef2_se_fade_out(void *, int);
 extern void _2A8D08_MsChrSEfoot(int, int) __asm__("MsChrSEfoot"); /* DEBT(TYPE): int arg 1 */
@@ -1153,10 +1157,10 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     switch (th->flags & 0xF000) {
         case 0x0000:
             pc += 2;
-            op_oef2_se_on(op_oef2_a_get(res, 6, pc1), 0x40, 0x100);
+            op_oef2_se_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), 0x40, 0x100);
             break;
         case 0x1000:
-            op_oef2_sound_cue_multi(res, 0, 0x3E8, mask);
+            op_oef2_sound_cue_multi((struct T6_ResHdr *)res, 0, 0x3E8, mask);
             pc += 1;
             break;
         case 0x2000:
@@ -1172,14 +1176,14 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             break;
         case 0x4000:
             pc += 3;
-            op_oef2_se_3d_on(op_oef2_a_get(res, 6, pc1), &sub->f90, 0x100);
+            op_oef2_se_3d_on(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)&sub->f90, 0x100);
             break;
         case 0x5000:
             pc += 3;
-            op_oef2_se_3d_move(op_oef2_a_get(res, 6, pc1), &sub->f90, 0x100);
+            op_oef2_se_3d_move(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), (int)&sub->f90, 0x100);
             break;
         case 0x6000:
-            op_oef2_stream_cue(op_oef2_a_get(res, 6, pc1), pc[2], mask);
+            op_oef2_stream_cue(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), pc[2], mask);
             pc += 3;
             break;
         case 0x7000:
@@ -1207,7 +1211,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
             pc += 1;
             break;
         case 0xB000:
-            op_oef2_se_fade_out(op_oef2_a_get(res, 6, pc1), pc[2]);
+            op_oef2_se_fade_out(op_oef2_a_get((struct Oef2Hdr *)res, 6, pc1), pc[2]);
             pc += 3;
             break;
         case 0xC000:
@@ -1223,7 +1227,7 @@ s16 *func_002A8D08(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-extern void _opu_func_0014D3F0(int, int, int *) __asm__("func_0014D3F0");
+extern void _opu_func_0014D3F0(int a, int b, int c) __asm__("func_0014D3F0");
 
 s16 *opu_vibration(ScriptThread *th, s16 *pc)
 {
@@ -1231,9 +1235,9 @@ s16 *opu_vibration(ScriptThread *th, s16 *pc)
     int *r;
 
     if (((s16)th->flags & 0xF000) == 0) {
-        r = op_oef2_a_get(th->res[sub->b1E], 5, pc[1]);
+        r = op_oef2_a_get((struct Oef2Hdr *)th->res[sub->b1E], 5, pc[1]);
         func_0014D468(7);
-        _opu_func_0014D3F0(7, pc[2], r);
+        _opu_func_0014D3F0(7, pc[2], (int)r);
         pc += 3;
     }
     return pc;
@@ -1509,7 +1513,7 @@ s16 *opu_encount(ScriptThread *th, s16 *pc_arg)
         p->h2 = c12;
         __asm__ volatile("" : "+r"(c12));
         p->h4 = c12;
-        p->p8 = op_oef2_a_get(a0, a1, pc[2]);
+        p->p8 = op_oef2_a_get((struct Oef2Hdr *)a0, a1, pc[2]);
         pc += 3;
         func_002A9960(p);
         break;
@@ -1699,7 +1703,8 @@ typedef struct {
     u8 pad48[0x28];
 } Enc4DrawCtx;
 
-void *_enc_op1_md_draw_ret(void *, void *) __asm__("op1_md_draw");
+struct OpMdDrawReq;
+int _enc_op1_md_draw_ret(int a, struct OpMdDrawReq *req) __asm__("op1_md_draw");
 
 typedef struct Sub2A9A70 {
     u8 pad00[0x3C];
@@ -1819,7 +1824,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, void *p_arg)
             p54 = *(void *volatile *)&((Obj300 *)obj300)->p54;
             mdl = *(void *volatile *)&((Work8 *)w)->p8;
             ctx->p34 = p54;
-            ((Obj300 *)obj300)->p54 = _enc_op1_md_draw_ret(mdl, ctx);
+            ((Obj300 *)obj300)->p54 = (void *)_enc_op1_md_draw_ret((int)mdl, (struct OpMdDrawReq *)ctx);
         }
     }
 }
@@ -1828,12 +1833,12 @@ void *func_002B3888(int);
 void func_002B39C0(int);
 void _enc_func_002D07A0(int, int, void *) __asm__("func_002D07A0");
 void func_002A9F10(void *, void *, void *, void *, void *);
-void _enc_func_002B0178(void *, void *, void *, void *, int) __asm__("func_002B0178");
+void *_enc_func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4) __asm__("func_002B0178");
 void _enc_func_002B0400(void *, void *, void *, void *, void *) __asm__("func_002B0400");
 void _enc_op_m_copy(void *, void *) __asm__("op_m_copy");
 void _enc_func_002B56D8(void *, void *, void *) __asm__("func_002B56D8");
 void _enc_func_002B2730(int) __asm__("func_002B2730");
-void _enc_op1_md_draw(void *, void *) __asm__("op1_md_draw");
+int _enc_op1_md_draw(int a, struct OpMdDrawReq *req) __asm__("op1_md_draw");
 
 void op_ota_encount1_draw(void *arg0)
 {
@@ -1901,7 +1906,7 @@ void op_ota_encount1_draw(void *arg0)
     _enc_func_002B56D8(pC0, (u8 *)w + 0x60, p80);
     _enc_func_002B56D8(pC0, (u8 *)w + 0xA0, pC0);
     _enc_func_002B2730(0);
-    _enc_op1_md_draw(mdl, p100);
+    _enc_op1_md_draw((int)mdl, (struct OpMdDrawReq *)p100);
     func_002B39C0(0x400);
 }
 
@@ -2349,7 +2354,7 @@ int func_002AA6C8(int res, int start, int n)
     int i;
 
     for (i = 0; i < n; i++) {
-        total += ((s16 *)op_oef2_a_get(res, 4, start++))[9]; /* DEBT(CAST): s16 count at 0x12 of the entry */
+        total += ((s16 *)op_oef2_a_get((struct Oef2Hdr *)res, 4, start++))[9]; /* DEBT(CAST): s16 count at 0x12 of the entry */
     }
     return total * 16 + (0x110 + n * 0x70);
 }
@@ -2396,7 +2401,7 @@ void opus_encount4_init(void *p_arg, int res, void *p324, ScriptSub *sub, s16 *p
         p[0] = 1;
         p[1] = 0;
         *(u16 *)(p + 2) = 0;
-        mdl = op_oef2_a_get(res, 4, idx);
+        mdl = op_oef2_a_get((struct Oef2Hdr *)res, 4, idx);
 
         {
             u32 voff;
@@ -2797,7 +2802,7 @@ void func_002AAF30(void *p_arg, s16 *pc)
                     wC = *(u32 *)(p + 0xC);
                     ctx->u38.s.w38 = w8;
                     ctx->u38.s.w3C = wC;
-                    _enc_op1_md_draw(*(void **)(p + 0x4), ctx);
+                    _enc_op1_md_draw((int)(*(void **)(p + 0x4)), (struct OpMdDrawReq *)ctx);
                     n = *(u16 *)(a0 + 6);
                 }
                 i++;
@@ -2860,7 +2865,7 @@ void func_002AB178(void *p_arg, s16 *pc)
     {
         register u32 idx __asm__("$3") = *(u8 *)(s2 + 0x1E);
         s1 += idx * 4;
-        tex = op_oef2_a_get(*(int *)(s1 + 0x60), 2, 1);
+        tex = op_oef2_a_get((struct Oef2Hdr *)(*(int *)(s1 + 0x60)), 2, 1);
     }
 
     {
@@ -3223,15 +3228,16 @@ typedef struct OpuMimicThread {
     s32 heapAddr;
 } OpuMimicThread;
 
-void *_opu_op_malloc(s32, s32) __asm__("op_malloc");
+void *_opu_op_malloc(void *a, int size) __asm__("op_malloc");
 s32 _opu_opus_get_chr_status_index_by_chrno(s32) __asm__("opus_get_chr_status_index_by_chrno");
 void _opu_opus_draw_on(void *, s32) __asm__("opus_draw_on");
 ScriptSub *_opu_opus_no_get(void *, void *, s32) __asm__("opus_no_get");
-ScriptSub *_opu_opus_get_osu_by_draw(s32, s32, s32, s32) __asm__("opus_get_osu_by_draw");
+struct OpusPool;
+ScriptSub *_opu_opus_get_osu_by_draw(struct OpusPool *o, ScriptSub *sub, u8 type, int any) __asm__("opus_get_osu_by_draw");
 void _opu_Ch_TextureSetImageBase(Chr *, s32, s32) __asm__("Ch_TextureSetImageBase");
 void _opu_Ch_TextureSetClutBase(Chr *, s32, s32) __asm__("Ch_TextureSetClutBase");
-void *_opu_func_001E4F20(s32) __asm__("func_001E4F20");
-void _opu_op_mdc_mem_transfer_cue_free(Chr *) __asm__("op_mdc_mem_transfer_cue_free");
+int _opu_func_001E4F20(int *out) __asm__("func_001E4F20");
+void _opu_op_mdc_mem_transfer_cue_free(int id) __asm__("op_mdc_mem_transfer_cue_free");
 s32 _opu_func_00110C18(Chr *, s32) __asm__("func_00110C18");
 s32 _opu_func_00110C00(Chr *, s32) __asm__("func_00110C00");
 extern s8 D_007649A0;
@@ -3247,7 +3253,7 @@ s16 *opu_mimic(OpuMimicThread *th, s16 *p)
     switch (th->flags & 0xF000) {
     case 0: {
         i = p[1];
-        t->pBC = _opu_op_malloc(th->heapAddr, i * 0x60 + 0x120);
+        t->pBC = _opu_op_malloc((void *)th->heapAddr, i * 0x60 + 0x120);
         m = (OpuMimicWork *)t->pBC;
         m->maxParts = i;
         m->numParts = 0;
@@ -3300,7 +3306,7 @@ s16 *opu_mimic(OpuMimicThread *th, s16 *p)
         }
         m->mdcBuf = buf;
         func_002A7140((void *)buf, chr, 2, 0, 0, th->vnWork);
-        _opu_op_mdc_mem_transfer_cue_free(chr);
+        _opu_op_mdc_mem_transfer_cue_free((int)chr);
         nb = Ch_GetNbModel(chr);
         for (i = 0; i < nb; i++) {
             m->texBases[i] = _opu_func_00110C18(chr, i);
@@ -3332,7 +3338,8 @@ int _mm_Ch_GetNbModel(void *chr) __asm__("Ch_GetNbModel");
 s32 _mm_func_00110C18(void *chr, int i) __asm__("func_00110C18");
 s32 _mm_func_00110C00(void *chr, int i) __asm__("func_00110C00");
 void _mm_opus_chara_root_m_get(void *m, void *chr) __asm__("opus_chara_root_m_get");
-void _mm_opps_mdc_init_notc(void *req, void *th, void *o300, void *e, int n) __asm__("opps_mdc_init_notc");
+struct OppsMdcDraw;
+void *_mm_opps_mdc_init_notc(struct OppsMdcDraw *a0, u8 *a1, u8 *a2, u8 *a3, int a4) __asm__("opps_mdc_init_notc");
 void _mm_func_002B0DC8(void *req, void *th, void *o300, void *e, void *buf) __asm__("func_002B0DC8");
 void _mm_func_002C9B78(void *md, void *req) __asm__("func_002C9B78");
 
@@ -3535,7 +3542,7 @@ void opp_mimic(u8 *th_)
         t2C0 = th + 0x2C0;
         do {
             e = *(u8 **)p;
-            _mm_opps_mdc_init_notc(req, th, o300, e, -1);
+            _mm_opps_mdc_init_notc((struct OppsMdcDraw *)req, th, o300, e, -1);
             i++;
             _mm_func_002B0DC8(req, th, o300, e, buf);
             {
@@ -3634,11 +3641,11 @@ typedef struct MimicOsu {
     MimicWork *w;
 } MimicOsu;
 
-MimicOsu *opus_get_osu_by_draw(int a, int b, int c, int d);
+ScriptSub *opus_get_osu_by_draw(struct OpusPool *o, ScriptSub *sub, u8 type, int any);
 
 int opus_mdc_size_get_mimic(int mode, int flag)
 {
-    MimicOsu *osu = opus_get_osu_by_draw(0, 0, 0x12, 1);
+    MimicOsu *osu = (void *)opus_get_osu_by_draw(0, 0, 0x12, 1);
     MimicWork *w;
     int i;
     int total;
@@ -3669,7 +3676,7 @@ int opus_mdc_size_get_mimic(int mode, int flag)
 void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work)
 {
     u8 *fp = (u8 *)hdr;
-    MimicOsu *osu = opus_get_osu_by_draw(0, 0, 0x12, 1);
+    MimicOsu *osu = (void *)opus_get_osu_by_draw(0, 0, 0x12, 1);
     u8 *s3;
     MimicWork *s5;
     MimicEntry *s2;
@@ -3704,7 +3711,7 @@ void opus_mdc_make_mimic(MdcHdr *hdr, int mode, int work)
         Ch_ModelCreateEffectPacket(s4, s2->h4, s1);
         next = s1 + ((sz + 0xF) & 0xFFFFFF0);
         if (mode == 2) {
-            next = op_md_vn_index(s1, next, work);
+            next = (void *)op_md_vn_index(s1, (u16 *)next, (u16 *)work);
         }
         s1 = next;
     }

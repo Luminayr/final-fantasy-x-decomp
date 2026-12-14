@@ -263,7 +263,7 @@ int func_00150058(Actor *a, void *op, ScriptCtx *ctx)
     v1 = AtelPopStackInteger(a, ctx);
     v2 = AtelPopStackInteger(a, ctx);
     v3 = AtelPopStackInteger(a, ctx);
-    Sg_PLightGetColor(AtelPopStackInteger(a, ctx), v3, v2, v1);
+    Sg_PLightGetColor(AtelPopStackInteger(a, ctx), (s32 *)v3, (s32 *)v2, (s32 *)v1);
     return 0;
 }
 

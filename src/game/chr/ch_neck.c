@@ -116,10 +116,10 @@ void Ch_NeckInit(Chr *chr)
 
 #define NECK_PI 3.141592f
 
-int Ch_CheckHandle(s32 h);
+int Ch_CheckHandle(Chr *chr);
 struct Chr;
 void Ch_OptposGet(struct Chr *chr, int index, void *dst);
-void func_00119548(float *out);
+float *func_00119548(float *out);
 int func_001088E0(Chr *chr, int idx);
 double func_002E8C28(double y, double x);
 float func_002E89C0(float x);
@@ -168,7 +168,7 @@ void Ch_Neck(Chr *chr)
     is_angle_mode = 0;
     switch (neck->b01) {
     case 2:
-        if (Ch_CheckHandle(neck->uC0.w0) != 0) {
+        if (Ch_CheckHandle((Chr *)neck->uC0.w0) != 0) {
             func_00108DB8(chr, elem, 0.0f, 0);
             return;
         }

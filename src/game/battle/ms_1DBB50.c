@@ -332,7 +332,7 @@ typedef struct {
     u8 pad38[0x478 - 0x38];
 } PlyWin478;
 
-ComData26 *_CheckLeft_MsGetComData(int, int) __asm__("MsGetComData");
+OfsTbl *_CheckLeft_MsGetComData(int id, int *base) __asm__("MsGetComData");
 
 int MsCheckLeftWindow(int id)
 {
@@ -343,7 +343,7 @@ int MsCheckLeftWindow(int id)
     for (i = 0; i < 8; i++) {
         u16 cmd = ((PlyWin478 *)btl_ply_win)[id].cmd[i];
         if (cmd != 0xFF) {
-            ComData26 *com = _CheckLeft_MsGetComData(cmd, 0);
+            ComData26 *com = (void *)_CheckLeft_MsGetComData(cmd, 0);
             if (MsGetCommandUse(id, cmd) == 0) {
                 if (com->f26 != 0) {
                     if (c->f27C >= c->f27D || D_003172F0.f3C != 0) {

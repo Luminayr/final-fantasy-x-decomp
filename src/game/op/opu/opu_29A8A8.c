@@ -1443,8 +1443,8 @@ typedef struct {
     int wB0;
 } OpuMemObj300;
 
-int op_heap_init(int base, int size);
-void op_free(int heap, void *ptr);
+u8 *op_heap_init(u8 *buf, int size);
+void op_free(void *a, void *ptr);
 
 u16 *opu_mem(ScriptThread *th, u16 *pc) {
     OpuMemObj300 *o = (OpuMemObj300 *)th->obj300;
@@ -1455,7 +1455,7 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
     switch ((s16)th->flags & 0xF000) {
     case 0x0000:
         if (sub->pBC != 0) {
-            op_free(*(int *)((u8 *)th + 0x3A8), sub->pBC);
+            op_free((void *)(*(int *)((u8 *)th + 0x3A8)), sub->pBC);
             sub->pBC = 0;
         }
         pc += 1;
@@ -1464,7 +1464,7 @@ u16 *opu_mem(ScriptThread *th, u16 *pc) {
         s1 = pc[1] << 8;
         s2 = pc[2] << 8;
         s3 = pc[3] << 8;
-        o->wA8 = op_heap_init(o->w0C, s1);
+        o->wA8 = (int)op_heap_init((u8 *)o->w0C, s1);
         pc += 4;
         o->wAC = s1;
         o->wA4 = s2;

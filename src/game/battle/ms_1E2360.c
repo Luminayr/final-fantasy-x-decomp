@@ -609,7 +609,7 @@ typedef struct {
     } ent[4];
 } Cc1E3698;
 
-extern int MsCalcDamage(int, void *, int, void *, void *, int, void *, int, int *, int *, int);
+extern int MsCalcDamage(int a0, BtlChr *a1, int a2, BtlChr *a3, OfsTbl *a4, int a5, u8 *a6, void *a7, int *a8, int *a9, int count);
 extern u8 *MsGetTargetRandomList(int, int *, int);
 extern int MsCalcDrainResult(int, void *, void *, void *, int *, int);
 
@@ -851,7 +851,7 @@ int func_001E3698(int id, BtlChr *chr, int flag, int unused)
             if (sub_cmd_id != 0) {
                 r->b00 = 0;
                 cmd = (Cmd1E3698 *)MsGetCommand(id, 0, -1, 0, &sub_cmd_id);
-                MsCalcDamage(id, chr, i, tc, cmd, sub_cmd_id, r, 0, &out0, &out1, hits[i]);
+                MsCalcDamage(id, chr, i, tc, (OfsTbl *)cmd, sub_cmd_id, (u8 *)r, 0, &out0, &out1, hits[i]);
             }
         }
     }
@@ -1094,7 +1094,7 @@ void MsSetReelResult(u8 id, u8 *reels, float f0, float f1)
                     slot = ptrs[k];
                     tc = MsGetChr(tid);
                     hit_list[hit_idx] = tid;
-                    MsCalcDamage(id, (BtlChr *)chr, tid, tc, cmd, cmd_id, slot, 0, &out1, &out2, 1);
+                    MsCalcDamage(id, (BtlChr *)chr, tid, tc, (OfsTbl *)cmd, cmd_id, slot, 0, &out1, &out2, 1);
                     hit_idx++;
                     slot[0]++;
                 }
@@ -1109,7 +1109,7 @@ void MsSetReelResult(u8 id, u8 *reels, float f0, float f1)
                     slot = ptrs[j];
                     tc = MsGetChr(tid);
                     hit_list[hit_idx] = tid;
-                    MsCalcDamage(id, (BtlChr *)chr, tid, tc, cmd, cmd_id, slot, 0, &out1, &out2, 1);
+                    MsCalcDamage(id, (BtlChr *)chr, tid, tc, (OfsTbl *)cmd, cmd_id, slot, 0, &out1, &out2, 1);
                     hit_idx++;
                     slot[0]++;
                 }

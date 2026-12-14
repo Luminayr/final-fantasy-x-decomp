@@ -173,7 +173,7 @@ extern void _cp_func_001AB838(void *s, float *out, float t) __asm__("func_001AB8
 extern int _cp_MsCamSetBtl(u32 h, int mode, void *rec_p, void *area_p, void *other_rec_p, void *other_area_p) __asm__("MsCamSetBtl");
 extern void _cp_func_001ACAE8(float *a, float *b, float *c) __asm__("func_001ACAE8");
 extern int _cp_func_001D9ED0(void) __asm__("func_001D9ED0");
-extern void _cp_MsSpCameraProcess(float *a, float *b, void *cam) __asm__("MsSpCameraProcess");
+extern void _cp_MsSpCameraProcess(int a, int b, int c) __asm__("MsSpCameraProcess");
 extern u_long128 _cp_D_0065FDD0[2] __asm__("D_0065FDD0");
 extern void _cp_func_001A70F0(Unk317120Rec *rec, R2Area *area, R2Area *other) __asm__("func_001A70F0");
 extern void _cp_func_001A7308(int id, int which, Unk314840 *state, Unk317120Rec *rec, R2Area *area) __asm__("func_001A7308");
@@ -183,7 +183,9 @@ extern void _cp_func_001A7D28(Unk317120Rec *rec, R2Area *area) __asm__("func_001
 extern void _cp_func_001A7F88(Unk317120Rec *rec, R2Area *area) __asm__("func_001A7F88");
 extern void _cp_func_001A8058(Unk317120Rec *rec, R2Area *area) __asm__("func_001A8058");
 extern void _cp_func_001A89B0(Unk317120Rec *rec, R2Area *area) __asm__("func_001A89B0");
-extern int _cp_func_001A8E28(void *unused, Unk317120Rec *rec, R2Area *area) __asm__("func_001A8E28");
+struct Unk317120Rec;
+struct R2Area;
+extern int _cp_func_001A8E28(int unused, struct Unk317120Rec *rec, struct R2Area *area) __asm__("func_001A8E28");
 extern int _cp_func_001A8F40(Unk317120Rec *rec, void *dst_area, R2Area *area, int flag) __asm__("func_001A8F40");
 extern void _cp_func_001A9A90(Unk317120Rec *o) __asm__("func_001A9A90");
 int MsCameraMoveCalc(int is_ang, float *cur, R2Fade *fade, float start);
@@ -294,7 +296,7 @@ void MsCameraProcess(void)
                 }
             }
             if (CPC(cam)->bC94 != k) {
-                _cp_func_001A8E28(cam, rec, area);
+                _cp_func_001A8E28((int)cam, rec, area);
             }
             area->b01 = _cp_func_001A8F40(rec, other, area, area->b00);
         }
@@ -369,7 +371,7 @@ void MsCameraProcess(void)
             }
         }
         if (_cp_func_001D9ED0() != 0) {
-            _cp_MsSpCameraProcess(cam->rec[0].v10, cam->rec[1].v10, cam);
+            _cp_MsSpCameraProcess((int)cam->rec[0].v10, (int)cam->rec[1].v10, (int)cam);
         }
         CPC(cam)->bC93 = 1;
         one = 1;

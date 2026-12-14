@@ -301,7 +301,8 @@ void func_002ED6D8(W11Reent *ptr, void *mem)
 
 extern char *D_005685C0; /* sbrk_base */
 extern struct { int arena; } D_005685D8; /* current_mallinfo */
-char *func_002EFF40(W11Reent *ptr, int incr); /* _sbrk_r */
+struct W11Reent;
+u32 func_002EFF40(struct W11Reent *ptr, int a); /* _sbrk_r */
 unsigned long func_002EAC90(unsigned long a, unsigned long b); /* __udivdi3 */
 void func_002EE3D8(W11Reent *ptr, u32 nb); /* malloc_extend_top */
 
@@ -320,14 +321,14 @@ int func_002ED9F8(W11Reent *ptr, u32 pad)
         func_002EF198(ptr);
         return 0;
     }
-    current_brk = func_002EFF40(ptr, 0);
+    current_brk = (void *)func_002EFF40(ptr, 0);
     if (current_brk != (char *)V7_TOP + top_size) {
         func_002EF198(ptr);
         return 0;
     }
-    new_brk = func_002EFF40(ptr, -extra);
+    new_brk = (void *)func_002EFF40(ptr, -extra);
     if (new_brk == (char *)(-1)) {
-        current_brk = func_002EFF40(ptr, 0);
+        current_brk = (void *)func_002EFF40(ptr, 0);
         top_size = current_brk - (char *)V7_TOP;
         if (top_size >= 16) {
             D_005685D8.arena = current_brk - D_005685C0;
@@ -632,7 +633,7 @@ void func_002EE3D8(W11Reent *ptr, u32 nb)
         sbrk_size = (int)(((unsigned long)(u32)sbrk_size + (pagesz - 1)) & ~(pagesz - 1));
     }
 
-    brk = func_002EFF40(ptr, sbrk_size);
+    brk = (void *)func_002EFF40(ptr, sbrk_size);
     if (brk == (char *)-1 || (brk < old_end && old_top != V7_BIN_AT(0))) {
         return;
     }
@@ -655,7 +656,7 @@ void func_002EE3D8(W11Reent *ptr, u32 nb)
             correction = 0;
         }
         correction += (u32)(pagesz - (((u32)(brk + sbrk_size)) & (pagesz - 1)));
-        new_brk = func_002EFF40(ptr, correction);
+        new_brk = (void *)func_002EFF40(ptr, correction);
         if (new_brk == (char *)-1) {
             return;
         }

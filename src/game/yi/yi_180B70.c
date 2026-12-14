@@ -621,7 +621,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         ((u32 *)vout)[0] = ((u32 *)vbuf)[0]; ((u32 *)vout)[1] = ((u32 *)vbuf)[1]; ((u32 *)vout)[2] = ((u32 *)vbuf)[2]; ((u32 *)vout)[3] = 0x3F800000;
         vbuf += 0x10; vout += 0x10;
     }
-    rem = (u32)(vout - (u8 *)dst); func_0017DC70(ctx); return rem;
+    rem = (u32)(vout - (u8 *)dst); func_0017DC70((s32)ctx); return rem;
 }
 
 void func_00181B48(float *p, int n)
@@ -689,7 +689,7 @@ extern YiVifCtx yiSplit_ctx __asm__("D_0030EE10");
  * the file) before the function avoids that; it emits no code or data. */
 __asm__(".extern D_0030EE10, 0x4090");
 void *yiSplit_alloc(int) __asm__("func_0017DC30");
-void yiSplit_free(void *) __asm__("func_0017DC70");
+void yiSplit_free(s32 h) __asm__("func_0017DC70");
 void yiSplit_func_002DCE08(void *, void *, void *) __asm__("func_002DCE08");
 
 static inline int yiSplit_in_tri(float *a, float *b, float *c, float *p)
@@ -1163,12 +1163,12 @@ int func_00181C28(void *a0, u8 *node, YiOmdHdr *dst1, YiOmdHdr *dst2, u32 *size1
         q += 0x10;
     }
     *size2 = ((u32 *)p2 - (u32 *)dst2) + (s16)dst2->h12 * 4;
-    yiSplit_free(vbase2);
-    yiSplit_free(vbase1);
+    yiSplit_free((s32)vbase2);
+    yiSplit_free((s32)vbase1);
     return 0;
 }
 
-void *yiSplit_getptr(void) __asm__("Sg_PacketGetPtr");
+s32 yiSplit_getptr(void) __asm__("Sg_PacketGetPtr");
 
 int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, float *min, float *max, int flag)
 {
@@ -1206,7 +1206,7 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
     first = p + 0x20;
     func_00180B70((R2Big4000 *)&yiSplit_ctx);
     ctx = &yiSplit_ctx;
-    vout = yiSplit_getptr();
+    vout = (void *)yiSplit_getptr();
     vbase = vout;
     hdr.w00 = 0x400;
     hdr.w04 = 0x20;

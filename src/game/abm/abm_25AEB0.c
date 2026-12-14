@@ -893,7 +893,8 @@ extern u8 D_0033CA20[];
 extern u8 D_00355630[];
 void func_002DD128(void *);
 void func_002DCE38(void *, void *, void *);
-void op1_md_draw(void *, void *);
+struct OpMdDrawReq;
+int op1_md_draw(int a, struct OpMdDrawReq *req);
 
 typedef struct {
     u32 f00;
@@ -998,7 +999,7 @@ void func_0025CB68(void)
     VU0_SQC2(25, 0x10, view);
     VU0_SQC2(26, 0x20, view);
     VU0_SQC2(27, 0x30, view);
-    op1_md_draw(mdl, &param);
+    op1_md_draw((int)mdl, (struct OpMdDrawReq *)&param);
 }
 
 /* draw parameter block of func_002CD590 (same layout as Draw256A90 in abmap_256098.c) */
@@ -1316,7 +1317,7 @@ void func_0025D050(void)
                         /* DEBT(ORDER): no instruction (arg = arg); makes the scheduler load the argument before
                          * the model address, as in the original */
                         __asm__("" : "=r"(arg) : "0"(arg));
-                        op1_md_draw(D_003395E0, arg);
+                        op1_md_draw((int)D_003395E0, (struct OpMdDrawReq *)arg);
                     }
                 } else {
                     ((u8 *)&param)[0x4D] = 0;
@@ -1391,7 +1392,7 @@ void func_0025D050(void)
                             u8 *mat = (u8 *)lpamng + matoff;
                             VU0_ABM_MUL_MATRIX(view, mat, modelMatrix);
                         }
-                        op1_md_draw(D_0033A3F0, &param);
+                        op1_md_draw((int)D_0033A3F0, (struct OpMdDrawReq *)&param);
                     }
                     goto adv;
                 }
@@ -2498,10 +2499,10 @@ void func_0025F770(void)
     func_002DCE38(view, (u8 *)(*manager) + 0x113D0, modelMatrix);
     if (((*save >> 14) & 3) != 2) {
         param.f08 = 0x44;
-        op1_md_draw(D_0033CA20, &param);
+        op1_md_draw((int)D_0033CA20, (struct OpMdDrawReq *)&param);
     } else {
         param.f08 = 0x48;
-        op1_md_draw(D_00355630, &param);
+        op1_md_draw((int)D_00355630, (struct OpMdDrawReq *)&param);
     }
 }
 
@@ -2661,7 +2662,7 @@ void func_0025F898(void)
             VU0_SQC2(25, 0x10, view);
             VU0_SQC2(26, 0x20, view);
             VU0_SQC2(27, 0x30, view);
-            op1_md_draw(D_003389D0, &param);
+            op1_md_draw((int)D_003389D0, (struct OpMdDrawReq *)&param);
         }
     }
     func_00256650(0x3F80000080FFFFFF, 1);
@@ -3025,10 +3026,10 @@ void func_00260980(void)
     func_00260670();
     func_0025EDA0();
     func_0025EFC0();
-    func_002D02E8(D_006A38F8, 0, 1, 0x100);
+    func_002D02E8((struct Oef2Hdr *)D_006A38F8, 0, 1, 0x100);
     func_002D05F0(0x100);
     func_0025C350();
-    func_002D02E8(D_006A38F8, 2, 2, 0x100);
+    func_002D02E8((struct Oef2Hdr *)D_006A38F8, 2, 2, 0x100);
     func_002D05F0(0x100);
     func_0025CD18();
     func_0025F770();

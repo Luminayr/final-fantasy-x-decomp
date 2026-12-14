@@ -8,7 +8,7 @@
 s32 func_002FC4E0(const char *name, s32 flags, ...); /* open */
 int func_002FCB20(int fd, char *buf, int size); /* read */
 void printf_write(void);
-int func_002FD910(char *dev, int a, int b, int c);
+s32 func_002FD910(s8 *dev, s8 *a, u8 *b, s32 c);
 int func_00180B10(u32 group, int idx); /* size of a map file */
 void func_00180A88(u32 group, int idx, char *buf); /* TkReadMapFile */
 char *get_hdd_name(int a);
@@ -18,10 +18,13 @@ struct Sys597F00;
 struct Q3Ent *func_001725A8(int a, int b);
 void func_00172550(int a, int b);
 int func_001723D8(struct Q3Ent *p, int n);
-int func_0017B360(struct Sys597F00 *s, int h);
+struct R2Mat40;
+/* DEBT(TYPE): the loader tests v0 for failure even though the callee has a void path. */
+int func_0017B360(void *a, struct R2Mat40 *b);
 void pppSetFpTex(int h);
-void func_0017DC70(struct Q3Ent *p);
-void pppSetFpPdt(int h);
+void func_0017DC70(s32 h);
+struct FpPdtTbl;
+void pppSetFpPdt(struct FpPdtTbl *pdt);
 void func_0019CFD8(void *a);
 void yiAnimAttachDefault(struct Sys597F00 *s);
 extern int D_00658D20;

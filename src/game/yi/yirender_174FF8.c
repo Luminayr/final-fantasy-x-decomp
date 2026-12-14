@@ -310,7 +310,7 @@ void yiRender_setupparamVU1(Sys597F00 *);
 void yiRender_setupparamGS(Sys597F00 *);
 void yiImage_GSSInit(int, int);
 void func_001765D0(Sys597F00 *);
-void func_00188E88(void *);
+void func_00188E88(int a);
 void func_00188E98(void *);
 void func_0018AA10(u32);
 
@@ -482,7 +482,7 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->f6839C = s->f68398 = 2048.0f;
     s->f683A0 = 0.0f;
     func_001765D0(s);
-    func_00188E88(s);
+    func_00188E88((int)s);
     func_00188E98(s);
     func_0018AA10(s->w67F38);
     yiClutAlloc_makepacket(s, 0, 0x48, s->w67F38);
@@ -1572,10 +1572,10 @@ void func_001785A8(V2Blk40 *src, R2Qw *p, int addr) {
 void func_00178608(S2Ctx *ctx, V2Cmd *c) {
     switch (c->kind) {
     case 0x10:
-        func_0018B5A8(ctx, c->addr, c->h1A, c->h16);
+        func_0018B5A8((struct R2Sys460 *)ctx, (struct R2Quad *)c->addr, c->h1A, c->h16);
         break;
     case 0x100:
-        func_0018B558(ctx, c->addr, c->h1A);
+        func_0018B558((struct R2Sys460 *)ctx, (struct R2Quad *)c->addr, c->h1A);
         break;
     }
 }

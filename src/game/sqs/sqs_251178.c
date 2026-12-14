@@ -433,7 +433,7 @@ void func_00251F60(int a, int b, int c) {
 }
 
 extern char *_sqs_arg_str __asm__("D_00327018");
-extern void _sqs_func_00251720(int, T6_Music *, int, int) __asm__("func_00251720");
+extern int _sqs_func_00251720(int unused, int a, int b, int c) __asm__("func_00251720");
 
 void SqsInitWaveInfoHdd(const char *a)
 {
@@ -464,7 +464,7 @@ int SqsMusicDataSend(T6_Music *m)
         size = -1;
     } else if (size > 0 && size <= 0x10000) {
         func_002519A0();
-        _sqs_func_00251720(1, m, D_0069BFC0, size);
+        _sqs_func_00251720(1, (int)m, D_0069BFC0, size);
         func_00251360(0x14, 0, 0, 0, 0, 0, 0, 0);
         SqsIopCommandSend();
     } else if (D_00327008 & 1) {

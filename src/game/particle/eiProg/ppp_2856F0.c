@@ -336,7 +336,7 @@ void func_00286150(void *arg0, void *arg1, void *arg2) {
         func_00282B88(*(s32 *)((u8 *)arg1 + 0x14), *(s32 *)((u8 *)arg1 + 0x18), temp_s0_2, temp_s0->f0);
         if (*(u8 *)((u8 *)arg1 + 0x1D) & 2) {
             func_002F8660(0);
-            func_002DAC50(temp_s2, (s32)temp_s0_2);
+            func_002DAC50(temp_s2, temp_s0_2);
         } else {
             *(u64 *)(temp_s2 + 0x50) = (0x08000000ULL << 32) | 0x8100;
             func_002B2A28(D_006A3BCC, 0x107, 0, 0);
@@ -395,7 +395,7 @@ void func_00286368(void *arg0, void *arg1, void *arg2) {
         func_00282B88(*(s32 *)((u8 *)arg1 + 0x14), *(s32 *)((u8 *)arg1 + 0x18), temp_s3, temp_s0->f0);
         if (*(u8 *)((u8 *)arg1 + 0x38) & 2) {
             func_002F8660(0);
-            func_002DAC50(temp_s2, (s32)temp_s3);
+            func_002DAC50(temp_s2, temp_s3);
         } else {
             *(u64 *)(temp_s2 + 0x50) = (0x08000000ULL << 32) | 0x8100;
             func_002B2A28(D_006A3BCC, 0x107, 0, 0);

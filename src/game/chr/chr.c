@@ -16,10 +16,8 @@ extern char D_00568F30[];
 extern char D_00568F38[];
 extern char D_00568F40[];
 void func_00100108(void *);
-extern void _chr_SgRealloc(void *, int) __asm__("SgRealloc");
-extern void _chr_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
-extern void _chr_SgRealloc(void *, int) __asm__("SgRealloc");
-extern void _chr_Ch_Dispose(Chr *) __asm__("Ch_Dispose");
+s32 SgRealloc(s32 a, s32 b);
+void Ch_Dispose(s32 v);
 
 typedef struct {
     u16 h00;
@@ -412,7 +410,7 @@ typedef struct {
 extern char D_00308100[];
 extern char D_00568F50[];
 void Ch_CbArcMapping(Rec12C *r, s32 arc);
-s32 Sg_MemGetSize(s32 a);
+int Sg_MemGetSize(u8 *p);
 
 Rec12C *func_00101210(s32 id, s32 arc)
 {
@@ -430,7 +428,7 @@ Rec12C *func_00101210(s32 id, s32 arc)
     r->w70 |= 1;
     Ch_CbArcMapping((Rec12C *)r, arc);
     if (r->w120 != 0) {
-        s32 size = Sg_MemGetSize(arc) - (r->w120 - arc);
+        s32 size = Sg_MemGetSize((u8 *)arc) - (r->w120 - arc);
 
         r->w128 = size;
         r->w124 = (s32)user_malloc(size, 6, D_00568F00, 0x19E);
@@ -893,7 +891,7 @@ void Ch_ChrMemHeapSet(void)
 {
     void *h = user_malloc(0x1000, 6, D_00568F00, 0x31A);
 
-    _chr_SgRealloc(h, 0);
+    SgRealloc((s32)h, 0);
     func_0011BB08(h, D_00569320, -1);
     Sg_MemSetMoveHeapStartAddr((s32)h);
 }
@@ -905,7 +903,7 @@ void Ch_DisposeAll(void)
     if (D_00300664 != 0) {
         for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
             if (p->active) {
-                _chr_Ch_Dispose(p);
+                Ch_Dispose((s32)p);
             }
         }
         func_0011D590((s32)D_00300664, 6);
@@ -1433,12 +1431,12 @@ extern s8 D_0057CE88;
 extern char D_00569390[];
 extern s32 D_00300668;
 extern Chr *D_00300664;
-extern void Ch_Check(char *, int);
+extern void Ch_Check(s32 a, s32 b);
 extern int func_0011CDE8(void *, int *);
 extern void Ch_MotionRemappingFcurve(Chr *, int);
 extern void Ch_TextureReMapping(Chr *);
-extern void *texanim_malloc_memory_get(void *);
-extern void texanim_malloc_memory_set(void *, int);
+extern int texanim_malloc_memory_get(int i);
+extern void texanim_malloc_memory_set(int i, int v);
 extern int Ch_MemMoveEventMgrp(void);
 extern void func_002A74A8(void);
 
@@ -1450,7 +1448,7 @@ s32 Ch_MemMove(void)
     if (D_0057CE88 == 0) {
         return 0;
     }
-    Ch_Check(D_00569390, 0x4ED);
+    Ch_Check((s32)D_00569390, 0x4ED);
     moved = 0;
     for (c = D_00300664; c != D_00300664 + D_00300668; c++) {
         if (((s8 *)c)[2] == 0) {
@@ -1489,10 +1487,10 @@ s32 Ch_MemMove(void)
             Ch_TextureReMapping(c);
         }
         if (*(void **)((u8 *)c + 0x708) != 0) {
-            void *p = texanim_malloc_memory_get(*(void **)((u8 *)c + 0x70C));
+            void *p = (void *)texanim_malloc_memory_get((int)(*(void **)((u8 *)c + 0x70C)));
             int d = func_0011CDE8(&p, &moved);
             if (d != 0) {
-                texanim_malloc_memory_set(*(void **)((u8 *)c + 0x70C), d);
+                texanim_malloc_memory_set((int)(*(void **)((u8 *)c + 0x70C)), d);
             }
         }
         if (c->cluts != 0) {
@@ -1506,7 +1504,7 @@ s32 Ch_MemMove(void)
             return 1;
         }
     }
-    Ch_Check(D_00569390, 0x520);
+    Ch_Check((s32)D_00569390, 0x520);
     if (Ch_MemMoveEventMgrp() != 0) {
         return 1;
     }

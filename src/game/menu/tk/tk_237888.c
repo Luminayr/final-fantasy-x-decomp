@@ -156,7 +156,7 @@ int func_002664D8(int a, int b, int c);
 int func_00266DC8(int a, int b);
 void func_00226800(int a, int x, int y, int d);
 void func_00226E90(FlagRec *rect);
-void func_00226A40(void *weapon, int x, int y, int disabled);
+void func_00226A40(int a, int b, int c, int d);
 
 void func_00237E28(int x, int y, WeaponRec *w)
 {
@@ -213,7 +213,7 @@ void func_00237F28(Task *t, int is_buy)
         func_00226210(D_00326078[0], D_00326078[1], 0x12);
         if (eq != 0) {
             func_00237E28(D_00326080[0], D_00326080[1], eq);
-            func_00226A40(eq, D_00326070[0] + D_00326098.rect[0], D_00326070[1] + D_00326098.rect[1], 0);
+            func_00226A40((int)eq, D_00326070[0] + D_00326098.rect[0], D_00326070[1] + D_00326098.rect[1], 0);
         } else {
             int bx = D_00326098.rect[0] + 0x1D;
             int by = D_00326098.rect[1] + 1;
@@ -230,7 +230,7 @@ void func_00237F28(Task *t, int is_buy)
         func_00226210(D_00326078[0], D_00326078[1], 0x12);
         if (eq != 0) {
             func_00237E28(D_00326080[0], D_00326080[1], eq);
-            func_00226A40(eq, D_00326070[0] + D_00326098.rect[0], D_00326070[1] + D_00326098.rect[1], 0);
+            func_00226A40((int)eq, D_00326070[0] + D_00326098.rect[0], D_00326070[1] + D_00326098.rect[1], 0);
         } else {
             int bx = D_00326098.rect[0] + 0x1D;
             int by = D_00326098.rect[1] + 1;
@@ -339,7 +339,7 @@ typedef struct { u8 pad0[0x30]; u16 count; u8 pad32[0x14]; s16 scroll; } WeaponL
 typedef struct { u16 count; u16 ids[1]; } WeaponIds;
 extern s16 D_003261DC;
 void func_00226E90(FlagRec *rect);
-void func_00226A40(void *weapon, int x, int y, int disabled);
+void func_00226A40(int a, int b, int c, int d);
 
 void func_002384D8(int address,int x,int y,int index,int fixed,int ids)
 {
@@ -357,7 +357,7 @@ void func_002384D8(int address,int x,int y,int index,int fixed,int ids)
         func_00226E90(&rect);
         func_00226E10(x+D_003261E0[0]+96,y+D_003261E0[1],0xD4);
         func_00226D00(x+D_003261DC-D_003261B8[0],y+D_003261B8[1],value,0x25);
-        func_00226A40(weapon,x,y,!func_002383F8(weapon));
+        func_00226A40((int)weapon,x,y,!func_002383F8(weapon));
         graphicUiRemapY2();
     }
 }
@@ -486,7 +486,7 @@ void func_00238A08(int address,int x,int y,int index,int fixed, int unused)
             weapon=MsGetSaveWeapon(entry->h0,&count);
             value=func_002382D0((int)weapon);
             func_00226D00(x+D_003261DC-D_003261B8[0],y+D_003261B8[1],value,0x25);
-            func_00226A40(weapon,x,y,!entry->b3);
+            func_00226A40((int)weapon,x,y,!entry->b3);
         }
     }
 }

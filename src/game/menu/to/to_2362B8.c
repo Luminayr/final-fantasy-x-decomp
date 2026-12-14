@@ -9,8 +9,9 @@
 
 extern char D_005723C0[];
 extern void func_001FA548(int x, int y, int w, int h);
-extern void func_001F3910(int a, int b, int c, int d);
-extern int _func_001F37C8(int a, int b, int c) __asm__("func_001F37C8");
+extern void func_001F3910(int a, void *b, int c, int d);
+/* DEBT(TYPE): this caller reserves v0 after drawing text. */
+extern int _func_001F37C8(void *a, int b, int c) __asm__("func_001F37C8");
 extern void func_001FE7F8(int a, int b, int c);
 extern void func_0020DF10(int a, char *b, int c, int d);
 
@@ -71,17 +72,17 @@ void func_002362B8(Task *t)
         func_0020DF10(1, D_005723C0, wx, wy);
     }
     ty = wy + text_dy;
-    func_001F3910(0, t->x24, wx + text_dx, ty);
+    func_001F3910(0, (void *)t->x24, wx + text_dx, ty);
     if (t->ext[0] != 0) {
         int ox = (0x200 - max_w) / 2;
         wy = ty + h0;
         ty = wy + 8;
-        _func_001F37C8(t->ext[0], ox, ty);
+        _func_001F37C8((void *)t->ext[0], ox, ty);
         if (t->x48 == 0) {
             func_001FE7F8(0, ox, ty);
         }
         ty = wy + 0x1A;
-        _func_001F37C8(t->ext[1], ox, ty);
+        _func_001F37C8((void *)t->ext[1], ox, ty);
         if (t->x48 != 0) {
             func_001FE7F8(0, ox, ty);
         }

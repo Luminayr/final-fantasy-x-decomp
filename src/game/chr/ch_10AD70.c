@@ -931,7 +931,9 @@ void func_0010B6D0(Chr *);
 void Sg_CalcViewClipMatrix(void *, u64);
 void func_001201B0(float *, float, float);
 void func_002DD718(float *out, float *p, float x, float y, float z, int flag);
-void Ch_CreateVu1Packet(ChrEnt *);
+struct QwPkt;
+struct Vu1Arg;
+struct QwPkt *Ch_CreateVu1Packet(struct Vu1Arg *arg);
 
 void func_0010C278(Chr *chr)
 {
@@ -1023,7 +1025,7 @@ void func_0010C278(Chr *chr)
                 func_002DCE38(D_00303820, D_0057EA10, mat40);
                 func_002DCE38(D_003037E0, mat140, mat40);
             }
-            Ch_CreateVu1Packet(ent);
+            Ch_CreateVu1Packet((struct Vu1Arg *)ent);
         }
     }
 }

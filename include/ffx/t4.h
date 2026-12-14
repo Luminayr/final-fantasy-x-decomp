@@ -8,7 +8,7 @@ float func_0021AA78(void);
 float func_0021AA88(void);
 
 int func_002EEE88(const void *a, const void *b, int n);
-void func_002EEFCC(void *dst, const void *src, int n);
+void *func_002EEFCC(void *dst, const void *source, int count);
 
 /* stick-rotation patterns (c_21A660): copied from the rodata object; the original was likely a local
    initialiser, which would put a gcc .rodata block into a switch chunk */

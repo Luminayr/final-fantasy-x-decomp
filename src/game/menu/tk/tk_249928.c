@@ -480,7 +480,7 @@ int func_00125D90(int a);
 int func_00242870(void);
 int TOGetSaveChrName(int ply);
 int func_00242BD0(int ply);
-void func_001F3808(int name, int x, int y, int col);
+void func_001F3808(void *a, int b, int c, int d);
 int TkMenuGetHP(int ply);
 int TkMenuGetMaxHP(int ply);
 int TkMenuGetMP(int ply);
@@ -526,14 +526,14 @@ void func_0024A4A0(void)
             TODrawMenuPlateXYWC2_Rfix(4, 5, dx + base_x, py, plate_w, D_0032420C, D_00324210);
             func_001FE298(0x16, dx + base_x + D_0069BE30[0], py + D_0069BE30[1],
                           D_0069BE38[2], 0, 0x80808080, 0x80808080);
-            func_001F3808(TOGetSaveChrName(ply), dx + base_x + D_00324214, py + D_00324216,
+            func_001F3808((void *)TOGetSaveChrName(ply), dx + base_x + D_00324214, py + D_00324216,
                           func_00242BD0(ply));
             TOMkpShapeXY(0x21, dx + base_x + D_00324218, py + D_0032421A);
             func_002F0008(buf, D_005731F0, TkMenuGetHP(ply), TkMenuGetMaxHP(ply));
-            func_001F64F8(buf, dx + base_x + D_0032421C, py + D_0032421E, 0x25);
+            func_001F64F8((int)buf, dx + base_x + D_0032421C, py + D_0032421E, 0x25);
             TOMkpShapeXY(0x22, dx + base_x + D_00324220, py + D_00324222);
             func_002F0008(buf, D_005731F8, TkMenuGetMP(ply), TkMenuGetMaxMP(ply));
-            func_001F64F8(buf, dx + base_x + D_00324224, py + D_00324226, 0x25);
+            func_001F64F8((int)buf, dx + base_x + D_00324224, py + D_00324226, 0x25);
             TOMkpShapeXY(0x3D, dx + base_x + D_00324228, py + D_0032422A);
             {
                 int val = func_00242468(ply);
@@ -655,12 +655,12 @@ void func_0024AD20(u32 val, int x, int y, int c1, int c2)
     hrs = val / 3600;
     hrs = hrs < 1000 ? hrs : 999;
     func_002F0008(buf1, D_00573290, mins);
-    func_001F64F8(buf1, x, y, c1);
+    func_001F64F8((int)buf1, x, y, c1);
     x -= 0xA;
-    func_001F64F8((char *)&buf2, x, y, c2);
+    func_001F64F8((int)(char *)&buf2, x, y, c2);
     x -= 0x1E;
     func_002F0008(buf1, D_00573298, hrs);
-    func_001F64F8(buf1, x, y, c1);
+    func_001F64F8((int)buf1, x, y, c1);
 }
 
 int func_0024AE38(int i) {
@@ -724,7 +724,7 @@ extern s32 D_0032423C;
 extern s32 D_00324240;
 void TOMakePktBoxXYWHRGBA(int x, int y, int w, int h, int r, int g, int b, int a);
 void func_001FF398(int x, int y, int w, int h, u32 c0, u32 c1);
-void func_001F3850(int mes, int x, int y, int col, int alpha);
+void func_001F3850(void *a, int b, int c, int d, int e);
 
 extern s16 D_00324238;
 
@@ -746,7 +746,7 @@ void func_0024AF68(int idx, int x, int y_unused, int dy_unused, int ratio)
                   (D_00324240 & 0xFFFFFF) | (alpha << 24));
     id = func_0024AE38(idx);
     disabled = func_0024AE50(idx) == 0;
-    func_001F3850(TkMenuMainMes(id), x + D_00324230 + 0xF, py + 2, disabled, alpha);
+    func_001F3850((void *)TkMenuMainMes(id), x + D_00324230 + 0xF, py + 2, disabled, alpha);
     if (idx == D_0069BCE8 && ratio == 0x1000) {
         func_001FE7F8(0, x + D_00324230 + 0xF, py + 2);
     }

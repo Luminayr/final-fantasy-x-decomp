@@ -138,7 +138,8 @@ void func_00104718(void);
 /* c_103C28: save-block helpers (DEBT(TYPE): argument meanings guessed from register use) */
 void func_002DA928(void *ctx, int a, int b, int c, int d, int e, int f, int g);
 void func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g);
-void func_002DADD0(void *ctx, int dst);
+struct GsStoreImage;
+int func_002DADD0(struct GsStoreImage *sp, u_long128 *dstaddr);
 void func_00104248(int idx, char *str);
 void func_00104358(void);
 void Sg_LoadVramResource(void);
@@ -168,7 +169,7 @@ void Sg_GsSCISSOR(int a, int b, int c, int d);
 void Sg_GsXYZF2(int x, int y);
 
 /* c_11C0B0: heap block helpers (DEBT(TYPE): prototypes inferred from the asm) */
-void func_002EEFCC(void *dst, void *src, int n);
+void *func_002EEFCC(void *dst, const void *source, int count);
 void func_0011C838(R0Blk *blk);
 void *func_0011CC78(void *mem);
 R0Blk *func_0011C8B8(R0Blk *blk);

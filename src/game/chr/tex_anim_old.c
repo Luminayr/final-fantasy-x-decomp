@@ -366,7 +366,7 @@ typedef struct {
 } TaOldSubEnt;
 
 u16 Ch_TextureGetImageBase(void *o, s32 i);
-s32 setLoadImageTagsTexAnim(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
+u32 *setLoadImageTagsTexAnim(u32 *tag, u32 *data, u32 x, u32 y, int w, int h, int tbw, u32 tbp);
 
 int chr_texanim_draw_sub_old(int index, int value)
 {
@@ -387,9 +387,9 @@ int chr_texanim_draw_sub_old(int index, int value)
                     if (ent->h1E == 0 && ent->h1C != 3) {
                         s32 base = Ch_TextureGetImageBase((void *)w->w404, ent->h20);
 
-                        value = setLoadImageTagsTexAnim(
-                            value,
-                            ent->w00,
+                        value = (int)setLoadImageTagsTexAnim(
+                            (u32 *)value,
+                            (u32 *)ent->w00,
                             ent->h08,
                             ent->h0A,
                             ent->h0C,

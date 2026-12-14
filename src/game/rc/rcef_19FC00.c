@@ -18,7 +18,9 @@ struct Oef2Hdr;
 void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 void Sg_Blur(int);
-void pppInitEnv(void *, int, int, int);
+struct HeapMgr;
+struct HeapCfg;
+void pppInitEnv(struct HeapMgr *m, struct HeapCfg *cfg, void *buf, int size);
 int MsGetEff2Chr(int);
 
 typedef struct RcefMainCtx {
@@ -56,7 +58,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
 {
     int i;
 
-    pppInitEnv(env, 0, a3, t0);
+    pppInitEnv(env, 0, (void *)a3, t0);
     D_006A3924 = env;
     o->w00 = 0;
     o->w04 = a1;
@@ -412,7 +414,8 @@ typedef struct RcefPktCtx {
 
 extern u64 D_006F2CE0[];
 void func_0018FCE0(RcefPktCtx *);
-void func_0018FD88(RcefPktCtx *, s32);
+struct R2Pkt;
+void func_0018FD88(struct R2Pkt *b, void *p);
 void func_0018FDD0(RcefPktCtx *);
 void func_0018FE28(RcefPktCtx *);
 void func_001A06A8(s32, s32);
@@ -425,7 +428,7 @@ void *func_001A04D8(int prio, void *buf, u32 rgba, u8 alpha_lo, u8 alpha_hi)
     Qword *p;
 
     func_0018FCE0(&ctx);
-    func_0018FD88(&ctx, (s32)buf);
+    func_0018FD88((struct R2Pkt *)&ctx, buf);
     p = ctx.cur;
     p->ul64[0] = 0x1000000000000004UL;
     p->ul64[1] = 0xE;
@@ -491,7 +494,7 @@ void func_001A0700(int unused, u32 rgba, u8 alpha_lo, u8 alpha_hi)
     Qword *p;
 
     func_0018FCE0(&ctx);
-    func_0018FD88(&ctx, D_00303550);
+    func_0018FD88((struct R2Pkt *)&ctx, (void *)D_00303550);
     p = ctx.cur;
     p->ul64[0] = 0x1000000000000004UL;
     p->ul64[1] = 0xE;
@@ -1070,7 +1073,8 @@ extern float D_006A3930_m[16] __asm__("D_006A3930");
 extern float D_006A39B0_m[16] __asm__("D_006A39B0");
 extern float D_006A3AB0_m[16] __asm__("D_006A3AB0");
 extern float D_006A3BB0_v[4] __asm__("D_006A3BB0");
-void _pppStartPart_(void *, int, int, int) __asm__("_pppStartPart");
+struct PppMngFull;
+void _pppStartPart_(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3) __asm__("_pppStartPart");
 void pppSetMatrix_(void *) __asm__("pppSetMatrix");
 int _pppRunPart_(void *, int) __asm__("_pppRunPart");
 void _pppAllFreePObject_(void *) __asm__("_pppAllFreePObject");
@@ -1101,7 +1105,7 @@ void rcefParProc(void *b)
         h->grp = grp;
         if (!(o->flags & 2)) {
             D_006A3924 = h;
-            _pppStartPart_(pp, 0x1000, t->ids[o->idx], 1);
+            _pppStartPart_((struct PppMngFull *)pp, 0x1000, (u32 *)t->ids[o->idx], 1);
             o->flags |= 2;
         }
         pppSetMatrix_(pp);

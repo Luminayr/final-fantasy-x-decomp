@@ -346,7 +346,8 @@ void func_00123EC4(s32 a, s32 b, void *m);
 void func_00123CD8(s32 a, s32 b, void *m);
 void func_00124260(s32 a, s32 b, void *m);
 void func_00124058(s32 a, s32 b, void *m);
-void func_001243E8(s32 a, s32 b);
+struct Vec4;
+void func_001243E8(struct Vec4 *vectors, int count);
 
 void func_00107EC8(Chr *chr)
 {
@@ -398,7 +399,7 @@ void func_00107EC8(Chr *chr)
         for (i = 0; i < ((ChrHdrNormView *)chr->hdr)->h06; i++) {
             ChrEnt *ent = &chr->ents[i];
 
-            func_001243E8(ent->w04, *(u16 *)((u8 *)ent->data + 0x16));
+            func_001243E8((struct Vec4 *)ent->w04, *(u16 *)((u8 *)ent->data + 0x16));
         }
     }
 }
@@ -1044,7 +1045,7 @@ void func_00109430(void)
     }
 }
 
-s32 Sg_MemGetSize(s32 a);
+int Sg_MemGetSize(u8 *p);
 void func_0011D590(s32 a, s32 b);
 extern char D_005695F8[];
 
@@ -1055,7 +1056,7 @@ void MoveChrBlk_(void)
     for (i = 0; i < 40; i++) {
         if (chrblk[i].w0 != -1) {
             s32 old = chrblk[i].w6C;
-            s32 size = Sg_MemGetSize(old);
+            s32 size = Sg_MemGetSize((u8 *)old);
             s32 mem;
 
             func_0011C348(0x80);

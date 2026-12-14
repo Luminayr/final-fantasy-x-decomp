@@ -1,14 +1,12 @@
 /* tu_106 0x160780-0x161aa0: high; tex_anim (config/tu_map.tsv) */
-#define Sg_GetDBuffDC _hdr_Sg_GetDBuffDC
 #include "common.h"
 #include "ffx/q3.h"
 #include "ffx/r1.h"
 #include "ffx/v1.h"
 #include "ffx/g1.h"
-#undef Sg_GetDBuffDC
 
 void func_00161A20(int a0, int a1, int a2, int a3);
-void Sg_GetDBuffDC(s32 *p);
+void *Sg_GetDBuffDC(s32 *p);
 
 void tex_anim_pos_set(int a, int channel, int value) {
     switch (D_0078D898[a].b0D) {
@@ -97,7 +95,7 @@ void func_00160978(void)
 void func_001609A8(s32 x, s32 y, char *str) {
 }
 
-void func_0015A568(s32 a0, s32 a1);
+void func_0015A568(u8 *out, int ch);
 void func_0015BBF8(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);
 void func_0015C068(s32 a0);
 
@@ -111,14 +109,18 @@ void func_001609B0(s32 x, s32 y, s32 c, s32 a3, s32 a4)
     tbl[1] = 0;
     if (a4 == 0) {
         Sg_GetDBuffDC(&idx);
-        idx &= 1;
-        func_0015A568(a3, c);
+        {
+            /* DEBT(REG): reuse v0 for the buffer index once the environment pointer is dead. */
+            register s32 index __asm__("$2") = idx;
+            idx = index & 1;
+        }
+        func_0015A568((u8 *)a3, c);
         func_0015BBF8(p2, a3, x, y + tbl[idx], 0x10, 0x10, 0x200, 0, 0, 0, 0);
         func_0015C068(p2);
         func_002DA610(0, 0);
     } else {
         for (idx = 0; idx < 2; idx++) {
-            func_0015A568(a3, c);
+            func_0015A568((u8 *)a3, c);
             func_0015BBF8(p2, a3, x, y + tbl[idx], 0x10, 0x10, 0x200, 0, 0, 0, 0);
             func_0015C068(p2);
             func_002DA610(0, 0);
@@ -619,7 +621,7 @@ void chr_texanim_main_sub_new(int idx)
 }
 
 u16 Ch_TextureGetImageBase(void *o, s32 i);
-s32 setLoadImageTagsTexAnim(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
+u32 *setLoadImageTagsTexAnim(u32 *tag, u32 *data, u32 x, u32 y, int w, int h, int tbw, u32 tbp);
 s32 Ch_GetName(Chr *chr);
 
 int chr_texanim_draw_sub_new(int index, int value)
@@ -643,9 +645,9 @@ int chr_texanim_draw_sub_new(int index, int value)
                         if (ent->h1E == 0 && ent->h1C != 3 && ent->w00 != 0) {
                             s32 base = Ch_TextureGetImageBase((void *)w->w04, ent->h20);
 
-                            value = setLoadImageTagsTexAnim(
-                                value,
-                                ent->w00,
+                            value = (int)setLoadImageTagsTexAnim(
+                                (u32 *)value,
+                                (u32 *)ent->w00,
                                 ent->h08,
                                 ent->h0A,
                                 ent->h0C,

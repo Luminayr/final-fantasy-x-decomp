@@ -14,7 +14,7 @@ struct W3Sub {
     float f6C;       /* saved/restored through D_0065FD30 */
 };
 
-int func_00197C90(struct W3Sub *sub);
+void *func_00197C90(struct W3Sub *sub);
 int func_00197CB8(void);
 int func_00197CC8(void);
 

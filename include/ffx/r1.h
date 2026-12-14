@@ -40,7 +40,7 @@ extern u8 D_0058F918;
 extern u8 D_0058F919;
 void func_0010A220(Chr *c);
 int func_001AC128(int v);
-int Ch_CheckHandle(int v);
+int Ch_CheckHandle(Chr *chr);
 void Ch_Dispose(int v);
 
 #ifdef FFX_Q2_H
@@ -151,9 +151,9 @@ typedef struct ActorR1 {
 
 void pppFpSetStickChr(int v, Chr *c, int b);
 void pppFpSetStickPos(int v, float *vec);
-void func_00102288(Chr *c, int v);
+void func_00102288(Chr *dst, Chr *src);
 void func_00138C08(void);
-void func_00265F18(void);
+void *func_00265F18(void);
 extern char D_0056AD50[];
 extern s32 D_0058E42C;
 

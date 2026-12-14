@@ -641,7 +641,7 @@ extern QwVec4 D_0057EC60;
 extern QwVec4 D_0057EC70;
 extern float D_0057EB4C;
 extern float D_0057EB50;
-void func_00119548(float *);
+float *func_00119548(float *out);
 void func_002DCF00(void *, void *);
 
 typedef struct Dst10F818 {
@@ -715,10 +715,10 @@ typedef union { u64 d[2]; struct { u64 NLOOP : 15; u64 EOP : 1; u64 pad16 : 16; 
 typedef struct { u64 NLOOP : 15; u64 EOP : 1; u64 pad16 : 16; u64 id : 14; u64 PRE : 1; u64 PRIM : 11; u64 FLG : 2; u64 NREG : 4; } Vu1Lo;
 extern Vu1Tag cv_57EB60 __asm__("D_0057EB60");
 extern const Vu1Mode cv_569640[] __asm__("D_00569640");
-QwPkt *cv_func_0010DF00(void) __asm__("func_0010DF00");
+s32 cv_func_0010DF00(void) __asm__("func_0010DF00");
 QwPkt *cv_func_001238C8(QwPkt *, s32) __asm__("func_001238C8");
 QwPkt *cv_func_001239CC(QwPkt *, u8 *, s32) __asm__("func_001239CC");
-QwPkt *cv_func_0010E028(QwPkt *) __asm__("func_0010E028");
+s32 cv_func_0010E028(s32 addr) __asm__("func_0010E028");
 
 /* Builds the VU1 draw packet for one model: VIF/GIF setup, then one giftag + vertex run per part.
    The tag's low word is edited through a register copy (Vu1Lo) the way the original did;
@@ -750,7 +750,7 @@ QwPkt *Ch_CreateVu1Packet(Vu1Arg *arg)
     if (D_0057EB45 != 0) {
         D_0057EB42 = 1;
     }
-    pkt = cv_func_0010DF00();
+    pkt = (void *)cv_func_0010DF00();
     pkt->d[1] = 0;
     pkt->d[0] = 0x10000025;
     pkt++;
@@ -891,7 +891,7 @@ QwPkt *Ch_CreateVu1Packet(Vu1Arg *arg)
                     wait++;
                 }
                 first = next;
-                pkt = cv_func_0010E028(cv_func_001238C8(pkt, spad));
+                pkt = (void *)cv_func_0010E028((s32)cv_func_001238C8(pkt, spad));
             }
         } else {
             u8 *p = part->p8;
@@ -907,7 +907,7 @@ QwPkt *Ch_CreateVu1Packet(Vu1Arg *arg)
             pkt = cv_func_001239CC(pkt + 1, p, part->h4);
             pkt->d[1] = 0;
             pkt->d[0] = 0x17000000;
-            pkt = cv_func_0010E028(pkt + 1);
+            pkt = (void *)cv_func_0010E028((s32)(pkt + 1));
         }
     }
     return pkt;

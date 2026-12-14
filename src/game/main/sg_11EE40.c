@@ -195,8 +195,8 @@ void Sg_CaptureToFile(char *name)
     func_002DAB10(D_005809B0, tbp1, 8, 0, 0, 0, 0x200, 0x1A0);
     func_002DAB10(D_005809B0 + 0x70, tbp2, 8, 0, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);
-    func_002DADD0(D_005809B0, buf1);
-    func_002DADD0(D_005809B0 + 0x70, buf2);
+    func_002DADD0((struct GsStoreImage *)D_005809B0, (u_long128 *)buf1);
+    func_002DADD0((struct GsStoreImage *)(D_005809B0 + 0x70), (u_long128 *)buf2);
     func_002DA610(0, 0);
     {
         s8 *hdr = (s8 *)D_00307FA8;
@@ -297,11 +297,11 @@ void func_0011F658(char *name)
     line = (u8 *)user_malloc(0xC00, 6, D_00569DE8, 0x19F);
     func_002DAB10(D_00580A90, 0x1A00, 8, 0x30, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);
-    func_002DADD0(D_00580A90, buf1);
+    func_002DADD0((struct GsStoreImage *)D_00580A90, (u_long128 *)buf1);
     func_002DA610(0, 0);
     func_002DAB10(D_00580A90, 0x1A00, 8, 0x30, 0, 0, 0x200, 0x1A0);
     func_002F8660(0);
-    func_002DADD0(D_00580A90, buf2);
+    func_002DADD0((struct GsStoreImage *)D_00580A90, (u_long128 *)buf2);
     func_002DA610(0, 0);
     func_002FCD90(fd, D_00307FA8, 0x36);
     for (y = 0x1A0; y >= 0; y--) {

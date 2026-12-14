@@ -114,7 +114,8 @@ typedef struct {
 extern ShapeMat _ds_D_0030BA40 __asm__("D_0030BA40");
 extern ShapeEnt _ds_IsAtelTextureLoaded[] __asm__("IsAtelTextureLoaded");
 extern volatile u32 _ds_D_0058F7EC __asm__("D_0058F7EC");
-extern u64 *_ds_func_002CFC70(u64 *, int, int, int, int) __asm__("func_002CFC70");
+struct OpTim2;
+extern void *_ds_func_002CFC70(u8 *arg0, int a1, struct OpTim2 *tim2, s16 tbp, s16 cbp) __asm__("func_002CFC70");
 extern int _ds_func_002CEF70(void *) __asm__("func_002CEF70");
 extern u64 *_ds_func_002CD590(void *, ShapeCtx *) __asm__("func_002CD590");
 
@@ -147,7 +148,7 @@ void AtelExecDrawShape(void) {
     ctx.b18 = 0;
     ctx.h0E = 0;
     if (D_0058F7F0 != 0) {
-        ptr = _ds_func_002CFC70(ptr, 8, D_0058F7F0, 0x1A00, 0x1B00);
+        ptr = _ds_func_002CFC70((u8 *)ptr, 8, (struct OpTim2 *)D_0058F7F0, 0x1A00, 0x1B00);
     }
     for (i = 0; i < 0x80; i++, e++) {
         if (e->b0 != 0 && e->p14 != 0) {

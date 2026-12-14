@@ -1228,7 +1228,7 @@ extern void func_001D9E70(int);
 extern void func_001B8728(void);
 extern int MsCheckSummon(int, BtlChr *, int, GsEnt48 *);
 extern int MsCalcMagic(GsEnt48 *, int);
-extern void MsActionTarget(int, int, GsEnt48 *, int, int, int);
+extern int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode);
 extern void MsCalcCommand(GsEnt48 *, int);
 extern void MsDefenseStartProcess(void);
 extern void MsMessageCueRegist(int, int, int, int, int);
@@ -1412,7 +1412,7 @@ int func_001CAD60(void)
                         ((u8 *)c)[0xAAA] = ((u8 *)e)[6];
                         if (mimic_fail == 0 && e->f3 != 0 && MsCalcMagic(e, sub) != 0) {
                             *(s32 *)((u8 *)c + 0xA80) = targets;
-                            MsActionTarget(targets, id, e, sub, 2, 1);
+                            MsActionTarget(targets, id, (int)e, sub, 2, 1);
                             if (func_001CB560(id, e, sub, &far_cnt) != 0) {
                                 *(s32 *)((u8 *)c + 0xA84) = *(s32 *)((u8 *)c + 0xA80);
                                 MsCalcCommand(e, sub);
@@ -1893,7 +1893,7 @@ typedef struct {
 } MimicGS;
 
 extern MimicGS _mim_D_003172F0 __asm__("D_003172F0");
-extern OfsTbl *_mim_MsGetComData(int, int) __asm__("MsGetComData");
+extern OfsTbl *_mim_MsGetComData(int id, int *base) __asm__("MsGetComData");
 extern int _mim_MsUseItem(int, GsEnt48 *, int) __asm__("MsUseItem");
 extern OfsTbl *_mim_MsGetCommand(int, int, int, void *, int *) __asm__("MsGetCommand");
 extern int _mim_func_001CC648(int, OfsTbl *) __asm__("func_001CC648");

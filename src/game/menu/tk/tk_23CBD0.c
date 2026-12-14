@@ -295,7 +295,7 @@ void func_0023D748(void) {
 extern s32 D_0069A65C;
 void func_001FA548(int, int, int, int);
 void TOMkpShapeXY(int, int, int);
-void func_001F3808(int, int, int, int);
+void func_001F3808(void *a, int b, int c, int d);
 
 void func_0023D750(void)
 {
@@ -337,10 +337,10 @@ void func_0023D750(void)
     }
     func_001FA548(winX, winY, winW, totalH);
     TOMkpShapeXY(0x2B, winX + 8, winY + 8);
-    func_001F3808(func_00220960(0x2000), winX + 0x2E, winY + 0xD, 0);
+    func_001F3808((void *)func_00220960(0x2000), winX + 0x2E, winY + 0xD, 0);
     for (i = 0; i < 2; i++, textY += 20) {
         int gray = (D_0069A660[i] == 0);
-        func_001F3808(func_00220960(0x2001 + i), textX, textY, gray);
+        func_001F3808((void *)func_00220960(0x2001 + i), textX, textY, gray);
         if (i == D_0069A65C) {
             func_001FE7F8(0, textX, textY);
         }
@@ -723,7 +723,7 @@ int func_0023E310(int sel, int a) {
 
 extern char D_00572CD0[];
 int func_002F0008(char *buf, const char *fmt, ...);
-int _tk_1F5D08(char *, int, int, int) __asm__("func_001F5D08");
+void _tk_1F5D08(int a, int b, int c, int d) __asm__("func_001F5D08");
 
 void func_0023E390(Task *o, int x, int y, int idx, int mode)
 {
@@ -782,8 +782,7 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
     func_002F0008(buf, D_00572CD0, idx + 1);
     {
         int a1 = x5a;
-        int r;
-        r = _tk_1F5D08(buf, a1, y + 2, 0x25);
+        _tk_1F5D08((int)buf, a1, y + 2, 0x25);
         x5a = x + 0x92;
     }
     {
@@ -797,17 +796,17 @@ void func_0023E390(Task *o, int x, int y, int idx, int mode)
         if (state == 1) {
             func_001F3B10(title, x5a, y, gray, 1);
         } else {
-            func_001F3808(title, x5a, y, gray);
+            func_001F3808((void *)title, x5a, y, gray);
         }
     } else {
-        func_001F3808(title, x + 0x88, y, gray);
+        func_001F3808((void *)title, x + 0x88, y, gray);
     }
     if (state == 1) {
         int y11 = y + 0x11;
         if (func_0020B850() == 0) {
             func_001F3B10(AtelGetSaveDicName(*(u16 *)(rec + 0x18), rec[0x1F]), x92, y11, gray, rec[0x1F]);
         } else {
-            func_001F3808((int)AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
+            func_001F3808(AtelGetSaveDicName(*(u16 *)(rec + 0x18), func_001BD360()), x + 0x88, y11, gray);
         }
         func_0024AD20(*(u32 *)(rec + 0x10), x + 0x1B3, y + 5, 0, 0);
     }
@@ -1060,7 +1059,7 @@ extern s32 D_0069A668;
 extern s32 D_0069A674;
 extern s32 D_0069A65C;
 int func_002D8E40(char *, int, int, void *);
-int func_002D8D28(char *, int);
+int func_002D8D28(int a, int b);
 int func_002D8FA0(int);
 
 int func_0023ED88(int port)
@@ -1126,7 +1125,7 @@ loop:
             break;
         }
     case 3: {
-        int r = func_002D8D28(path, 1);
+        int r = func_002D8D28((int)path, 1);
 
         if (r != 0) {
             if (r < 0) {
@@ -1257,7 +1256,7 @@ extern s32 D_0069A680;
 void func_00242620(int);
 void func_002D9208(char *, char *);
 int func_002D8EC8(void);
-int func_002D8D90(char *);
+int func_002D8D90(int a);
 int func_002510A0(int, void *);
 void TOMenuHelpSetExtMode(int, int);
 int TkMn2GetMenuMode(void);
@@ -2005,7 +2004,7 @@ loop:
         int r;
 
         func_0023CDB0(buf, D_0069A75C);
-        r = func_002D8D90(buf);
+        r = func_002D8D90((int)buf);
         if (r == 0) {
             *state = 0x44;
             st = 0x44;
@@ -2081,7 +2080,7 @@ loop:
         int r;
 
         func_0023CC50(buf, D_0069A75C);
-        r = func_002D8D28(buf, 0x202);
+        r = func_002D8D28((int)buf, 0x202);
         if (r == 0) {
             *state = 0x48;
             st = 0x48;
@@ -2176,7 +2175,7 @@ loop:
         int r;
 
         func_0023CD30(buf, D_0069A75C);
-        r = func_002D8D28(buf, 0x202);
+        r = func_002D8D28((int)buf, 0x202);
         if (r == 0) {
             *state = 0x4E;
             st = 0x4E;
@@ -2275,7 +2274,7 @@ loop:
         int r;
 
         func_0023CBD0(buf, D_0069A75C);
-        r = func_002D8D28(buf, 0x202);
+        r = func_002D8D28((int)buf, 0x202);
         if (r == 0) {
             *state = 0x54;
             st = 0x54;
@@ -2430,7 +2429,7 @@ loop:
         TkMenuSetHelpMessage((u8 *)func_002493D0(0x2008));
         *p_d0 = func_002369A0(func_002493D0(0x2010), 0, 0);
         func_0023CBD0(buf, D_0069A75C);
-        r = func_002D8D28(buf, 1);
+        r = func_002D8D28((int)buf, 1);
         if (r == 0) {
             *state = 0x63;
             st = 0x63;

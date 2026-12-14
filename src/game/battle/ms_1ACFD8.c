@@ -1169,18 +1169,18 @@ int AtelGetKeepBattlePartyFromID(int id);
 extern void _br_AtelSetEventActorLinkWork(int, int) __asm__("AtelSetEventActorLinkWork");
 extern BridgeChr *_br_MsGetWeapon(int, int) __asm__("MsGetWeapon");
 extern int _br_func_00148D78(int, int) __asm__("func_00148D78");
-extern void *_br_AtelGetEventElemHandleFromID(int, int) __asm__("AtelGetEventElemHandleFromID");
+extern int _br_AtelGetEventElemHandleFromID(int id, int i) __asm__("AtelGetEventElemHandleFromID");
 extern int _br_func_00148CB0(int, int) __asm__("func_00148CB0");
 extern void _br_MsStatusEffectClear(int) __asm__("MsStatusEffectClear");
 float Ch_SetThickness(Chr *chr, float v);
 extern void _br_func_00117D58(void *, int) __asm__("func_00117D58");
 extern void _br_Ch_ClutEnable(void *, int) __asm__("Ch_ClutEnable");
 extern void _br_Ch_ClutDispose(void *) __asm__("Ch_ClutDispose");
-extern void _br_func_00110738(void *, int) __asm__("func_00110738");
-extern void _br_func_00110718(void *, int) __asm__("func_00110718");
+extern s32 _br_func_00110738(s32 a, s32 b) __asm__("func_00110738");
+extern s32 _br_func_00110718(s32 a, s32 b) __asm__("func_00110718");
 extern void _br_func_001B51A0(int, int) __asm__("func_001B51A0");
 extern int _br_AtelGetEventElemStatus(int, int) __asm__("AtelGetEventElemStatus");
-extern void _br_AtelSetEventElemHandleFromID(int, int, void *) __asm__("AtelSetEventElemHandleFromID");
+extern void _br_AtelSetEventElemHandleFromID(int a, int b, int c) __asm__("AtelSetEventElemHandleFromID");
 extern void _br_AtelSetEventElemPosFromID(int, int, int) __asm__("AtelSetEventElemPosFromID");
 extern void _br_AtelSetEventElemCharIDFromID(int, int, int) __asm__("AtelSetEventElemCharIDFromID");
 extern void _br_AtelSetEventElemStatus(int, int, int) __asm__("AtelSetEventElemStatus");
@@ -1243,7 +1243,7 @@ void MsBtlBridgeEvent2Btl(void)
                 for (w = 0; w < 2; w++) {
                     BridgeChr *wp = _br_MsGetWeapon(chr_idx, w);
                     int wid = _br_func_00148D78(i, w);
-                    void *wh = _br_AtelGetEventElemHandleFromID(i, w);
+                    void *wh = (void *)_br_AtelGetEventElemHandleFromID(i, w);
                     if (wid != 0 && wh != 0) {
                         int ok = 0;
                         int st = _br_func_00148CB0(i, w);
@@ -1293,8 +1293,8 @@ void MsBtlBridgeBtl2Event(void) {
             _br_func_00117D58(h, 1);
             _br_Ch_ClutEnable(h, 0);
             _br_Ch_ClutDispose(h);
-            _br_func_00110738(h, 0);
-            _br_func_00110718(h, 0);
+            _br_func_00110738((s32)h, 0);
+            _br_func_00110718((s32)h, 0);
         }
     }
     _br_func_001B51A0(6, 0);
@@ -1375,7 +1375,7 @@ void MsBtlBridgeBtl2Event(void) {
                         int wid = w->f04;
                         int pos = w->b0D;
                         if (wh != 0 && wid != 0) {
-                            _br_AtelSetEventElemHandleFromID(i, k, wh);
+                            _br_AtelSetEventElemHandleFromID(i, k, (int)wh);
                             _br_AtelSetEventElemPosFromID(i, k, pos);
                             _br_AtelSetEventElemCharIDFromID(i, k, wid);
                             _br_AtelSetEventElemStatus(i, k, 1);

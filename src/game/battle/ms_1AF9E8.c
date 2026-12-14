@@ -60,7 +60,7 @@ int yiGetRenderStatus(void);
 void MsCalcChrDirAll(void);
 int MsGetFirstAttack(int);
 void func_002D8778(int);
-int MsAtelRequestCamera(int, int, int, int, int, int, int, int);
+int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, void *g, void *h);
 int MsSetChrVisibleEvent(int, int);
 void func_001B1490(int id, int mask);
 int func_001B1058(void);
@@ -671,7 +671,7 @@ void MsBtlReadPlayerModelProcess(int id) {
     MsStatusEffectCheck(id);
 }
 
-int MsGetChrEscapePos(int id, float *pos);
+int MsGetChrEscapePos(int id, int v);
 extern int D_0065FF78;
 extern int D_0065FF7C;
 extern int D_0065FF80;
@@ -710,7 +710,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
         c->fB0 = 0xFF;
         c->fC0 = 0xFFFF;
         mot = 0x32;
-        MsGetChrEscapePos(id, pos);
+        MsGetChrEscapePos(id, (int)pos);
         MsSetChrPosReset(id, pos);
         break;
     case 8:
@@ -827,7 +827,7 @@ int Ch_DataReadSync(int id);
 void ChN_ReadSystemMGRPstart(int id, int a1);
 int ChN_ReadSystemMGRPsync(int id, int a1);
 void ChN_ReadSystemMGRP(int id, int a1);
-void MsBtlWeaponRegist(int a, int b, int c);
+void *MsBtlWeaponRegist(int chr_id, int a1, int slot);
 int MsGetSaveWeaponModel(int id);
 BtlChr *MsGetWeapon(int id, int slot);
 int MsBtlReadCueRegistWeapon(int id);

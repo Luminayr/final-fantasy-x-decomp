@@ -24,7 +24,7 @@ void func_00242060(int n, int y, int h)
     func_002DAB10(D_0069BC00, (s16)(y / 64), 8, 0, 0, 0, 0x200, (s16)(h / 2048));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DADD0(D_0069BC00, n);
+    func_002DADD0((struct GsStoreImage *)D_0069BC00, (u_long128 *)n);
     func_002DA610(0, 0);
 }
 
@@ -33,7 +33,7 @@ void func_00242108(int n, int y, int h)
     func_002DA928(D_0069BC70, (s16)(y / 64), 8, 0, 0, 0, 0x200, (s16)(h / 2048));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(D_0069BC70, n);
+    func_002DAC50(D_0069BC70, (void *)n);
     func_002DA610(0, 0);
 }
 
@@ -42,7 +42,7 @@ void func_002421B0(int n, int y, int size)
     func_002DAB10(D_0069BC00, (s16)(y / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DADD0(D_0069BC00, n);
+    func_002DADD0((struct GsStoreImage *)D_0069BC00, (u_long128 *)n);
     func_002DA610(0, 0);
 }
 
@@ -51,7 +51,7 @@ void func_00242258(int n, int y, int size)
     func_002DA928(D_0069BC70, (s16)(y / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(D_0069BC70, n);
+    func_002DAC50(D_0069BC70, (void *)n);
     func_002DA610(0, 0);
 }
 
@@ -60,7 +60,7 @@ void func_00242300(int n, int y)
     func_002DA928(D_0069BC70, (s16)(y / 64), 4, 0x13, 0, 0, 0x100, 0x100);
     func_002F8660(0);
     func_002DA610(0, 0);
-    func_002DAC50(D_0069BC70, n);
+    func_002DAC50(D_0069BC70, (void *)n);
     func_002DA610(0, 0);
 }
 
@@ -697,7 +697,7 @@ void func_00243880(void)
         TOMkpShapeXY(0x3E, D_00324248 + 0x50, (s32) D_0032424A);
         if (TkMenuHelpMessage != 0)
         {
-            func_001F37C8(TkMenuHelpMessage, D_0032425C + D_0032426C, D_0032425E + D_0032426E);
+            func_001F37C8((void *)TkMenuHelpMessage, D_0032425C + D_0032426C, D_0032425E + D_0032426E);
         }
         TOMenuDrawKickTmp();
         func_00124F08();
@@ -1186,7 +1186,7 @@ void func_00244780(int a0, int a1, int a2, int a3)
         func_002DA928(D_0069BC70, (s16)(0x68000 / 64), 8, 1, 0, 0, 0x200, (s16)(size / 0x600));
         func_002F8660(0);
         func_002DA610(0, 0);
-        func_002DAC50(D_0069BC70, src);
+        func_002DAC50(D_0069BC70, (void *)src);
         func_002DA610(0, 0);
         src += 0xC000;
         func_00225DE0(a2, y, a0, a1);

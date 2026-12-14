@@ -48,7 +48,7 @@ float func_001269C0(Actor *a, void *op, ScriptCtx *ctx)
     float y = AtelPopStackFloat(a, ctx);
     float x = AtelPopStackFloat(a, ctx);
 
-    func_002D4D58(AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), x, y, z);
+    func_002D4D58((float *)AtelGetRealVarAdrs(a, AtelPopStackInteger(a, ctx)), x, y, z);
     return 0.0f;
 }
 

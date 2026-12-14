@@ -501,7 +501,7 @@ typedef struct OpeAnmSub {
 u16 *ope_anm(ScriptThread *th, u16 *pc)
 {
     OpeAnmSub *sub = (OpeAnmSub *)th->sub;
-    u8 *a = (u8 *)op_oef2_a_get(*(int *)((u8 *)th + (sub->b1E << 2) + 0x360), 4, pc[1]);
+    u8 *a = (u8 *)op_oef2_a_get((struct Oef2Hdr *)(*(int *)((u8 *)th + (sub->b1E << 2) + 0x360)), 4, pc[1]);
     int c80 = 0x80;
     int c1 = 1;
     register int c48 __asm__("$4") = 0x48;
@@ -650,12 +650,13 @@ void func_002A1778(u8 *sub, u8 *params)
 
 extern u8 owu_chr_drawoff_back[];
 void func_002B3EA8(void *, s32, s32, s32);
-void func_002B3ED0(void *, void *, s32);
+struct ObjH4;
+void func_002B3ED0(struct ObjH4 *o, int q, u16 r);
 
 u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
 {
     u8 *sub = (u8 *)th->sub;
-    u8 *a = (u8 *)op_oef2_a_get(*(int *)((u8 *)th + (sub[0x1E] << 2) + 0x360), 4, pc[1]);
+    u8 *a = (u8 *)op_oef2_a_get((struct Oef2Hdr *)(*(int *)((u8 *)th + (sub[0x1E] << 2) + 0x360)), 4, pc[1]);
     int i;
     int cnt;
     int extra;
@@ -726,7 +727,7 @@ u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
         register u8 *base __asm__("$3");
         register u_long128 *q __asm__("$8");
         sub[0xBB] = 17;
-        func_002B3ED0(*(void **)(sub + 0xBC), sub + 0x90, 0);
+        func_002B3ED0(*(void **)(sub + 0xBC), (int)(sub + 0x90), 0);
         base = *(u8 **)(sub + 0xBC);
         q = (u_long128 *)(base + base_sz);
         for (i = 0; i < cnt; i++) {
@@ -906,7 +907,7 @@ void func_001750A8(s32);
 void func_001750E8(float, float, float, float);
 void func_00175110(float, float, float, float, float, float);
 void func_00175140(void);
-void func_00175148(void *, void *);
+void func_00175148(int a, int b);
 void opus_map_rgba_free(void);
 void func_002A2168(void);
 void func_002A21A8(void *arg0);
@@ -979,7 +980,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         p[1] = *(float *)((u8 *)sub + 0x34) * (1.0f / 16.0f);
         p[2] = *(float *)((u8 *)sub + 0x38) * (1.0f / 16.0f);
         p[3] = 1.0f;
-        func_00175148(c, p);
+        func_00175148((int)c, (int)p);
         func_00175140();
         return pc + 1;
     }

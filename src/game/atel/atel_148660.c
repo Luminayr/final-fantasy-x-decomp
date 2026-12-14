@@ -64,12 +64,12 @@ u16 func_001487D0(void)
     return r->x0E;
 }
 
-u16 *func_00206ED8(int a);
+s32 func_00206ED8(int i);
 
 u8 *AtelGetSaveDicName(int idx, int b)
 {
     int lang = func_0013A398() != 0;
-    u16 *p = func_00206ED8(b);
+    u16 *p = (void *)func_00206ED8(b);
     u8 *tbl = (u8 *)p;
 
     if (idx >= (*p >> 2)) {

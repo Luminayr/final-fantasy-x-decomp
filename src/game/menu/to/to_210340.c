@@ -183,8 +183,8 @@ int _func_00211E80(MenuListLocal *o) __asm__("func_00211E80");
 void _func_0021F448(int a, s16 x, s16 y) __asm__("func_0021F448");
 void _func_001F0328(int x, int y, int w, int h, u32 c0, u32 c1) __asm__("func_001F0328");
 void _func_001FBFB8(int x, int y, int w, int h, int pages, int rows, int top) __asm__("func_001FBFB8");
-void _func_00207F60(void *text, int x, int y, int color) __asm__("func_00207F60");
-void _func_001F37C8(s32 text, int x, int y) __asm__("func_001F37C8");
+void _func_00207F60(int a, int b, int c, u8 d) __asm__("func_00207F60");
+void _func_001F37C8(void *a, int b, int c) __asm__("func_001F37C8");
 void _func_001F35D0(int a, int b, int c, int d, int e) __asm__("func_001F35D0");
 void _func_001F3068(int x, int y, int icon) __asm__("func_001F3068");
 void _func_001F3580(int digits, int val, int x, int y, int color) __asm__("func_001F3580");
@@ -423,7 +423,7 @@ int func_00210A38(MenuListLocal *o)
         _TOGetMessageWH(-1, text2, &w, &h, 0, 0);
         x = o->area[0] + (o->colWidth - w) / 2 + (i % o->cols) * (o->colWidth + 16);
         y = o->area[1] + ((i - o->top) / o->cols) * 20;
-        _func_00207F60(text2, x, y, color);
+        _func_00207F60((int)text2, x, y, color);
         if (i == o->cursor) {
             curX = x;
         }
@@ -1293,7 +1293,7 @@ int func_00212BF8(MenuListLocal *o)
     x = o->area[2];
     y0 = o->area[1];
     y = y0 + 4;
-    _func_001F37C8(o->label[0], o->area[0] - 20, y);
+    _func_001F37C8((void *)o->label[0], o->area[0] - 20, y);
     if (func_0020B850() == 0 && func_001BD360() == 0) {
         int off = D_006902A0.h4 * 12 + 12;
         _func_001F0328(x - off, y, 12, 20, 0x80008080, 0x80008080);
@@ -1303,7 +1303,7 @@ int func_00212BF8(MenuListLocal *o)
     }
     _func_001F35D0(9, D_006902A0.w10, x, y, 0);
     y = y0 + 0x22;
-    _func_001F37C8(o->label[1], o->area[0] - 20, y);
+    _func_001F37C8((void *)o->label[1], o->area[0] - 20, y);
     _func_001F35D0(9, D_006902A0.w14, x, y, 0);
     return 0;
 }

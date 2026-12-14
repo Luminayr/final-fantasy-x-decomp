@@ -58,7 +58,7 @@ s16 *opu_world(AnimCtx *o, s16 *p)
 }
 
 void func_002B6278(void *dst, void *a, void *b);
-void func_002DD438(void *dst, void *a, void *b, void *c);
+void func_002DD438(s32 arg0, float *arg1, void *arg2, s32 *arg3);
 extern float D_0054B7A0[];
 
 u16 *func_002A4540(ScriptThread *s2, u16 *s4)
@@ -99,7 +99,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     if ((s16)s2->flags & 0x8000) {
         func_002B56D8((u8 *)s3 + 0xC0, (u8 *)s2 + 0x280, s0);
     } else if (s2->flags & 0x200) {
-        func_002DD438((u8 *)s3 + 0xC0, (u8 *)s3 + 0x90, s2, D_0054B7A0);
+        func_002DD438((s32)((u8 *)s3 + 0xC0), (float *)((u8 *)s3 + 0x90), s2, (s32 *)D_0054B7A0);
     } else {
         op_m_copy((u8 *)s3 + 0xC0, s0);
     }
@@ -240,7 +240,7 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     ScriptSub *state;
 
     state = thread->sub;
-    entry = op_oef2_a_get(thread->res[state->b1E], 4, op[1]);
+    entry = op_oef2_a_get((struct Oef2Hdr *)thread->res[state->b1E], 4, op[1]);
     state->bBB = 2;
     state->pE0 = entry;
     state->hC0 = 0x80;
@@ -254,10 +254,10 @@ u16 *func_002A4AA0(ScriptThread *thread, u16 *op)
     return op + 2;
 }
 
-void func_002B6E20(void *md, u16 a, u16 b);
+void func_002B6E20(s32 a0, u16 a1, u16 a2);
 void op_md_tex0_reset(void *md, u64 tex0);
 void op_md_vn_index(void *md, void *a1, void *a2);
-void func_002B7590(void *md, void *m1, void *m2, void *m3, void *w);
+void func_002B7590(int a0, int a1, int a2, void *a3, int a4);
 void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg);
 extern int D_00373684;
 extern float D_004F4010[];
@@ -283,7 +283,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     int res = th->res[sub->b1E];
-    void *md = op_oef2_a_get(res, 4, pc[1]);
+    void *md = op_oef2_a_get((struct Oef2Hdr *)res, 4, pc[1]);
     u64 tex0;
 
     switch ((s16)th->flags & 0xF000) {
@@ -299,13 +299,13 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         pc += 2;
         break;
     case 0x2000: {
-        u64 *t = (u64 *)op_oef2_a_get(res, 2, (s16)pc[2]);
+        u64 *t = (u64 *)op_oef2_a_get((struct Oef2Hdr *)res, 2, (s16)pc[2]);
         pc += 3;
         op_md_tex0_change(md, *t);
         break;
     }
     case 0x3000:
-        func_002B6E20(md, pc[2], pc[3]);
+        func_002B6E20((s32)md, pc[2], pc[3]);
         pc += 4;
         break;
     case 0x4000: {
@@ -316,7 +316,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x5000: {
-        void *m = op_oef2_a_get(res, 4, (s16)pc[1]);
+        void *m = op_oef2_a_get((struct Oef2Hdr *)res, 4, (s16)pc[1]);
         void *m40, *mC0, *loc;
         if (D_00373684 == 0) {
             register int t __asm__("$3");
@@ -332,7 +332,7 @@ u16 *func_002A4B40(ScriptThread *th, u16 *pc)
         func_002B56D8(m40, D_004F4010, D_004F3FD0);
         func_002B56D8(mC0, loc, th);
         func_002B56D8(mC0, D_004F4010, mC0);
-        func_002B7590(m, mC0, th, m40, *(void **)((u8 *)th + 0x328));
+        func_002B7590((int)m, (int)mC0, (int)th, m40, (int)(*(void **)((u8 *)th + 0x328)));
         break;
     }
     case 0x6000: {
@@ -352,7 +352,7 @@ void opus_md_tex0_reset_multi(int a, int lo, int hi, u64 arg)
     int *v;
 
     for (i = lo; i <= hi; i++) {
-        v = op_oef2_a_get(a, 4, i);
+        v = op_oef2_a_get((struct Oef2Hdr *)a, 4, i);
         if (v != 0) {
             op_md_tex0_reset(v, arg);
         }
@@ -407,7 +407,7 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
     switch ((s16)th->flags & 0xF000) {
     case 0:
         v = (s16)pc[2];
-        *(int **)((u8 *)sub + 0xD0) = op_oef2_a_get(res, 8, (s16)pc[1]);
+        *(int **)((u8 *)sub + 0xD0) = op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]);
         *((u8 *)sub + 0xD4) = v;
         *(float *)((u8 *)sub + 0xDC) = (s16)pc[3] * 0.00390625f;
         pc += 4;
@@ -428,7 +428,7 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
         *(float *)((u8 *)sub + 0xDC) *= h;
         break;
     case 0x2000:
-        v = func_002B7388(op_oef2_a_get(res, 8, (s16)pc[1]), (s16)pc[2]);
+        v = func_002B7388(op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]), (s16)pc[2]);
         op_oef2_a_set(res, 4, (s16)pc[3], v);
         pc += 4;
         break;
@@ -988,8 +988,8 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-void opus_mdc_free(void *, Chr *, void *);
-int func_002A7120(Chr *, int, int);
+void opus_mdc_free(int res, Chr *chr, int addr);
+int func_002A7120(int a, int b, int c);
 void *op_malloc(void *, int);
 int opus_get_chr_status_index(Chr *, int, int);
 void *rcefChrDraw(void *, void *, void *, void *, int);
@@ -1019,11 +1019,11 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             s16 id;
             int st;
 
-            opus_mdc_free(slot, chr, *(void **)((u8 *)th + 0x3A8));
+            opus_mdc_free((int)slot, chr, (int)(*(void **)((u8 *)th + 0x3A8)));
             idx = (s16)pc[2];
             Ch_TextureSetImageBase(chr, -1, 0x3C00);
             Ch_TextureSetClutBase(chr, -1, 0x2EE0);
-            size = func_002A7120(chr, idx, 1);
+            size = func_002A7120((int)chr, idx, 1);
             if (size == 0) {
                 return pc + 3;
             }
@@ -1050,7 +1050,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             break;
         }
     case 0x1000:
-        opus_mdc_free(slot, chr, *(void **)((u8 *)th + 0x3A8));
+        opus_mdc_free((int)slot, chr, (int)(*(void **)((u8 *)th + 0x3A8)));
         pc += 2;
         break;
     case 0x2000:
@@ -1244,7 +1244,7 @@ u16 *func_002A6878(ScriptThread *s2, u16 *s3)
     return s3;
 }
 
-void op_mdc_mem_transfer_cue_free(Chr *a);
+void op_mdc_mem_transfer_cue_free(int id);
 float MsGetChrGround(int a);
 void opus_mdc_break_make_VitaSafe(void *a, void *b, void *c, void *d, void *e, float f);
 void func_002A7BA8(void *a, void *b, void *c, void *d, int e);
@@ -1282,7 +1282,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             s1 = (u8 *)th + 0x40;
             Ch_TextureSetClutBase(chr, -1, 0x2EE0);
             func_002A7308((void *)0x1E00000, chr, 0, *(void **)(s6 + 0x28));
-            op_mdc_mem_transfer_cue_free(chr);
+            op_mdc_mem_transfer_cue_free((int)chr);
             s0 = (u8 *)pc + (s16)pc[1];
             *(void **)((u8 *)sub + 0xA8) = s7;
             opus_rt_m_chara(th, sub->b18, *(float *)((u8 *)sub + 0x3C), (u8 *)sub + 0x30, (u8 *)sub + 0x90, *(s8 *)((u8 *)th + 0x21E));
@@ -1353,7 +1353,7 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
 
 struct Chr;
 extern void _opu_Ch_OptposGet(struct Chr *chr, int index, void *dst) __asm__("Ch_OptposGet");
-extern void *_opu_func_00110840(Chr *) __asm__("func_00110840");
+extern s32 _opu_func_00110840(Chr *chr) __asm__("func_00110840");
 
 void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
 {
@@ -1368,7 +1368,7 @@ void opus_get_bone_vertex(Vec4 *v, Chr *chr, int bone)
 
 void opus_chara_root_m_get(void *dst, Chr *chr)
 {
-    void *v = _opu_func_00110840(chr);
+    void *v = (void *)_opu_func_00110840(chr);
 
     if (v != 0) {
         op_m_copy(dst, v);

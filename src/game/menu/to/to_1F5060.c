@@ -256,15 +256,15 @@ void func_001F5E80(int a, int b, int c, int d)
     InvokedFromSelectCursor = func_001F5F50(InvokedFromSelectCursor, a, b, c, d);
 }
 
-extern void *_to_func_001F5FF0(void *, char *, int, int, int, int, int, int, int) __asm__("func_001F5FF0");
-extern void *_to_func_001F6628(void *, char *, int, int, int, int, int, int, int) __asm__("func_001F6628");
+extern void *_to_func_001F5FF0(void *list, int str, int x, int y, int a, int b, int c, int d, int e) __asm__("func_001F5FF0");
+extern void *_to_func_001F6628(void *list, int str, int x, int y, int a, int b, int c, int d, int e) __asm__("func_001F6628");
 
 void *func_001F5EC8(void *list, int n, int x, int y, int d)
 {
     char buf[32];
 
     func_002F0008(buf, D_0056FF90, n);
-    return _to_func_001F5FF0(list, buf, x, y, d, 0x80, 0x80, 0x80, 0x80);
+    return _to_func_001F5FF0(list, (int)buf, x, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void *func_001F5F50(void *list, int n, int x, int y, int d)
@@ -273,7 +273,7 @@ void *func_001F5F50(void *list, int n, int x, int y, int d)
 
     func_002F0008(buf, D_0056FF90, n);
     x += 2;
-    return _to_func_001F5FF0(list, buf, x - func_002F0840(buf) * 12, y, d, 0x80, 0x80, 0x80, 0x80);
+    return _to_func_001F5FF0(list, (int)buf, x - func_002F0840(buf) * 12, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void *func_001F5FF0(void *list, int str, int x, int y, int a, int b, int c, int d, int e)
@@ -336,7 +336,7 @@ void *func_001F6400(void *list, int n, int x, int y, int d)
 
     func_002F0008(buf, D_0056FF90, n);
     x += 2;
-    return _to_func_001F6628(list, buf, x - func_002F0840(buf) * 10, y, d, 0x80, 0x80, 0x80, 0x80);
+    return _to_func_001F6628(list, (int)buf, x - func_002F0840(buf) * 10, y, d, 0x80, 0x80, 0x80, 0x80);
 }
 
 void func_001F64A0(int a, int b, int c)

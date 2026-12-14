@@ -125,7 +125,7 @@ extern char D_00569F18[];
 extern char D_00569F70[];
 extern char D_00569FA0[];
 extern void *D_003080FC;
-int func_0011A330(int);
+char *func_0011A330(u32 a);
 void Ch_FunctionHistoryDump(void);
 
 void Sg_Assert(int flag, int msg, int file, int line, char *expr, int pc)
@@ -144,13 +144,13 @@ void Sg_Assert(int flag, int msg, int file, int line, char *expr, int pc)
         t7 = rp;
         MIPS_STORE_RA(t7);
     }
-    s_pc = func_0011A330(pc);
+    s_pc = (int)func_0011A330(pc);
     if (D_003080FC != 0) {
         s_cur = (const char *)func_0011A330((int)D_003080FC);
     } else {
         s_cur = D_00569DE8;
     }
-    s_ra = func_0011A330((int)ra);
+    s_ra = (int)func_0011A330((int)ra);
     func_002F0008(buf1, D_00569F18, s_ra, msg, file, line, s_pc, pc, s_cur, D_003080FC, expr != 0 ? expr : D_00569DE8);
     func_0011FEC8((s32)buf1, (s32)buf2);
     if (flag != 0) {

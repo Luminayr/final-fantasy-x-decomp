@@ -70,10 +70,10 @@ void pppSetFpTex(int h)
     op_fp_effect_init();
     op_oef2_set2((char *)o);
     for (i = 0; i < o->n2; i++) {
-        op_oef2_texture_load(op_oef2_a_get(h, 2, i), 1);
+        op_oef2_texture_load(op_oef2_a_get((struct Oef2Hdr *)h, 2, i), 1);
     }
     for (i = 0; i < o->n3; i++) {
-        op_oef2_clut_load(op_oef2_a_get(h, 3, i), 1);
+        op_oef2_clut_load(op_oef2_a_get((struct Oef2Hdr *)h, 3, i), 1);
     }
 }
 
@@ -103,7 +103,9 @@ extern u8 D_0036F210[];
 extern u8 D_006A3BD0[];
 extern char D_00574000[];
 extern char D_00574008[];
-void _ppp_pppCreateHeap(void *, s32, s32) __asm__("pppCreateHeap");
+struct HHead;
+struct HBlk;
+void _ppp_pppCreateHeap(struct HHead *h, struct HBlk *buf, int size) __asm__("pppCreateHeap");
 void pppInitEnv(void *, void *, void *, s32);
 void func_00268BC8(int);
 void func_002DD128(void *);
@@ -183,7 +185,7 @@ void pppSetFpPdt(FpPdtTbl *pdt)
         if (_fp_pdt_tbl->heapPages != 0) {
             s32 sz = _fp_pdt_tbl->heapPages << 13;
             D_003708EC = (s32)user_malloc(sz, 8, D_00574000, 0);
-            _ppp_pppCreateHeap((u8 *)&D_006E7BD0 + 0x10, D_003708EC, sz);
+            _ppp_pppCreateHeap((struct HHead *)((u8 *)&D_006E7BD0 + 0x10), (struct HBlk *)D_003708EC, sz);
         }
     }
 
@@ -415,8 +417,9 @@ void func_002DCF48(void *, void *);
 void func_002DD0B0(void *, void *);
 void func_002B4390(s32, s32);
 void func_002B41B0(const char *fmt, ...);
-void func_001742A0(void *, void *);
-void yiGetMatrixDObj(void *, void *);
+struct Blk64;
+int func_001742A0(int id, struct Blk64 *out);
+int yiGetMatrixDObj(u32 i, Blk64 *out);
 
 void func_00269050(u8 *s80, u8 *s50, u8 *ent)
 {
@@ -450,9 +453,9 @@ void func_00269050(u8 *s80, u8 *s50, u8 *ent)
                 VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
                 VU0_SQC2(10, 0, p2);
             } else if (*(u32 *)s50 & 2) {
-                func_001742A0(*(void **)(s50 + 4), m);
+                func_001742A0((int)(*(void **)(s50 + 4)), (struct Blk64 *)m);
             } else if (*(u32 *)s50 & 8) {
-                yiGetMatrixDObj(*(void **)(s50 + 4), m);
+                yiGetMatrixDObj((u32)(*(void **)(s50 + 4)), (Blk64 *)m);
             }
         }
         if (*(u32 *)s50 & 0x20) {
@@ -645,7 +648,7 @@ void pppFpLoop(void)
                 _pppAllFreePObject(s80);
                 D_006A3924 = (HeapMgr *)&D_006E7BD0;
                 ent = &D_006E7BFC->ents[i];
-                _pppStartPart((void *)s80, 0x1000, (s32)((void **)(*(s32 *)((u8 *)D_006E7BFC + 0x10)))[*(s32 *)((u8 *)ent + 0x34)], 1);
+                _pppStartPart((void *)s80, 0x1000, (u32 *)((void **)(*(s32 *)((u8 *)D_006E7BFC + 0x10)))[*(s32 *)((u8 *)ent + 0x34)], 1);
                 if (is_2) {
                     s80->f1D = 1;
                 }
@@ -922,7 +925,7 @@ void pppFpSetStickChr(int v, Chr *c, int b)
 {
     FpStickSlot *e;
 
-    if (Ch_CheckHandle((int)c) == -1) {
+    if (Ch_CheckHandle((Chr *)c) == -1) {
         return;
     }
     pppFpGetMngPtr(v, 0, &e);

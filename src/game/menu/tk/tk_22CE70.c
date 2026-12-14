@@ -1119,7 +1119,7 @@ void func_0022F1E8(void) { func_0022CE70(); }
 
 int func_0022F1F0(void) { return 1; }
 
-void func_002375F8(int a, int *b, int *c, int d, int e);
+void func_002375F8(int a, int b, int c, int d, int e);
 void func_00237690(void);
 void func_00237790(int a);
 
@@ -1147,7 +1147,7 @@ void func_0022F1F8(Task *t)
     }
     D_00693BEC = n;
     if (n >= 2) {
-        func_002375F8((int)func_0022F1F0, vals, maxs, n, 1);
+        func_002375F8((int)func_0022F1F0, (int)vals, (int)maxs, n, 1);
         func_00237690();
         func_00237790(0);
     }

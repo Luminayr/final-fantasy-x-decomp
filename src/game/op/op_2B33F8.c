@@ -27,7 +27,7 @@ extern char D_00575BA0[];
 extern double D_00575B48;
 extern void *D_003F395C;
 double func_002EBC70(double, double);
-void op_spline_xyz(float *out, float t, void *spl, int a, int n);
+void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 
 typedef union SplQuad {
     u_long128 q;
@@ -82,7 +82,7 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
                 register float *r4 __asm__("$4") = pv;
                 u8 *r5 = spl;
                 int r7 = n;
-                op_spline_xyz(r4, tt, r5, r6, r7);
+                op_spline_xyz(r4, tt, (float *)r5, (float *)r6, r7);
             }
         }
         {

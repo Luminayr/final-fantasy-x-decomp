@@ -37,7 +37,7 @@ extern s32 *D_0057CB84 __asm__("D_0057CB80+4");
 extern s32 D_0057CB88 __asm__("D_0057CB80+8");
 extern s32 D_0057CB8C __asm__("D_0057CB80+12");
 extern int D_0057CB94;
-int func_002FD3A0(int fd, int cmd, void *arg, int arglen, void *buf, int buflen);
+s32 func_002FD3A0(s32 fd, s32 arg1, void *arg2, u32 arg3, s32 arg4, u32 arg5);
 int hdd_ins_check(int a);
 void func_00168608(int a, int b);
 void func_00168760(int a, int b);
@@ -208,7 +208,7 @@ void func_00166358(u16 *p) {
 void func_00166360(int a) {
     u16 buf[0x20];
 
-    if (func_002FE048(a, buf) >= 0) {
+    if (func_002FE048((u8 *)a, buf) >= 0) {
         func_00166358(buf);
     }
 }
@@ -636,7 +636,7 @@ retry: /* DEBT(GOTO): original retries partition open/create via backward goto (
     }
     func_002FC768(fd);
     func_002F0008(path, D_0056BD70, func_001672C0(), D_0030DE68);
-    if (func_002FD910(D_0056BEF8, path, &arg, 4) < 0) {
+    if (func_002FD910(D_0056BEF8, path, (u8 *)&arg, 4) < 0) {
         func_001661A8();
         return 1;
     }

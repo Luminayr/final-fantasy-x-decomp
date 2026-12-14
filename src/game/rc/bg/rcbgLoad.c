@@ -76,7 +76,7 @@ void rcbgSceneChkLayer(S2Table *t) {
     }
 }
 
-void rcCalcTex0Prm(int w, int h, int a, int b, u32 *out);
+void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw);
 
 void rcbgSceneChkSortLayer(S2Table *t) {
     int overflow = 0;

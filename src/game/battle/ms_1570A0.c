@@ -215,7 +215,7 @@ int func_00157710(Actor *a, void *op, ScriptCtx *ctx)
     v1 = AtelPopStackInteger(a, ctx);
     v2 = func_00157208(a, AtelPopStackInteger(a, ctx));
     if (v2) {
-        func_001A7530(func_00154218(a, 0, 0), 1, v2, v1);
+        func_001A7530(func_00154218(a, 0, 0), 1, (struct R2AreaObj *)v2, v1);
     }
     return 0;
 }

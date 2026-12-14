@@ -60,7 +60,7 @@ void func_00104358(void) {
     }
     func_002DA928(sp, 0x2EFC, 1, 0, 0, 0, 0x10, 0x10);
     func_002F8660(0);
-    func_002DAC50(sp, (int)D_0057D690); /* DEBT(TYPE): r0.h declares the source as int */
+    func_002DAC50(sp, D_0057D690);
     func_002DA610(0, 0);
 }
 
@@ -76,7 +76,7 @@ void Sg_LoadVramResource(void)
     }
     func_002DAB10(ctx, 0x2EFC, 1, 0, 0, 0, 0x10, 0x10);
     func_002F8660(0);
-    func_002DADD0(ctx, (int)D_0057D690);
+    func_002DADD0((struct GsStoreImage *)ctx, (u_long128 *)D_0057D690);
     func_002DA610(0, 0);
     func_002F8660(0);
     if (D_0057D690[0] != 0x29 || D_0057D690[1] != 0xFF) {

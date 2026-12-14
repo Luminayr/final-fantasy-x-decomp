@@ -105,7 +105,8 @@ void func_0028DA50(T6_SWorkMtx *base, void *msg, ScriptCtx *ctx)
 
 extern Vec4 D_006A3B30[4];
 extern Vec4 D_006A3B70[4];
-extern u8 *op1_md_draw(void *, void *);
+struct OpMdDrawReq;
+extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 extern void func_002CBCC0(void *, void *, s32, u32);
 
 typedef struct {
@@ -199,7 +200,7 @@ void func_0028DB58(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x28 = D_006A3B30;
     draw.x2C = base + 0x10;
     draw.x34 = D_006A3BCC;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
@@ -249,7 +250,7 @@ void func_0028DD08(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x28 = D_006A3B30;
     draw.x2C = base + 0x10;
     draw.x34 = D_006A3BCC;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 void func_0028DEB8(char *base, ScriptCtx *ctx)
@@ -319,7 +320,7 @@ void func_0028DEE8(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x28 = D_006A3B30;
     draw.x2C = base + 0x10;
     draw.x34 = D_006A3BCC;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 #define VU0_MUL_MAT4(m_ptr, src_m, dst_m) do { \
@@ -644,7 +645,7 @@ void func_0028E6B0(u8 *base, u8 *param, ScriptCtx *ctx)
     if (*(u8 *)(param + 8) & 4) {
         func_002CBCC0(mdl, &draw, 0, 0xFFFFFFFFU);
     } else {
-        D_006A3BCC = op1_md_draw(mdl, &draw);
+        D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
     }
 }
 
@@ -711,7 +712,7 @@ void func_0028E938(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x0C = 0;
     draw.x10.d = 0;
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 void func_0028EB80(char *base, ScriptCtx *ctx)
@@ -801,7 +802,7 @@ void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
     draw.x10.w.a = (s32)(w->u * 65536.0f);
     draw.x10.w.b = (s32)(w->v * 65536.0f);
     draw.x40 = 0;
-    D_006A3BCC = op1_md_draw(mdl, &draw);
+    D_006A3BCC = (void *)op1_md_draw((int)mdl, (struct OpMdDrawReq *)&draw);
 }
 
 /* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
@@ -843,7 +844,7 @@ void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)
 
             __asm__ volatile("" : "+r"(c107));
             func_002F8660(0, c107);
-            func_002DAC50(p, (int)dst); /* DEBT(TYPE): u4.h declares the source as int */
+            func_002DAC50(p, dst);
         } else {
             *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
             func_002B2A28(D_006A3BCC, 0x107, 0, 0);
@@ -910,7 +911,7 @@ void func_0028F0F8(u8 *base, u8 *ev, ScriptCtx *ctx)
         func_00282B88(*(s32 *)(ev + 0x14), *(s32 *)(ev + 0x18), dst, w->f0);
         if (ev[0x38] & 2) {
             func_002F8660(0);
-            func_002DAC50(p, (int)dst); /* DEBT(TYPE): u4.h declares the source as int */
+            func_002DAC50(p, dst);
         } else {
             *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
             func_002B2A28(D_006A3BCC, 0x107, 0, 0);
@@ -1298,7 +1299,7 @@ void func_0028F730(ScriptWork *base, Ev28F730 *ev, ScriptCtx *ctx)
         VU0_KE_APPLY_MATRIX(&wk.m1[3], D_006A39B0, &wk.cur);
         VU0_MUL_MATRIX(wk.m1, D_006A3A70, wk.m1);
         wk.draw.x14 = D_006A3BCC;
-        D_006A3BCC = func_002CD590(shape, &wk.draw);
+        D_006A3BCC = (void *)func_002CD590(shape, &wk.draw);
         if (n == 0) {
             goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */
         }

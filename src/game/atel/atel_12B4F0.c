@@ -148,6 +148,6 @@ int func_0012BB78(Actor *a, void *op, ScriptCtx *ctx)
 
     r = AtelGetRealVarAdrs(a, r);
     q = AtelGetRealVarAdrs(a, q);
-    func_001495A8(v, r, q, AtelGetRealVarAdrs(a, p));
+    func_001495A8(v, (float *)r, (float *)q, (float *)AtelGetRealVarAdrs(a, p));
     return 0;
 }

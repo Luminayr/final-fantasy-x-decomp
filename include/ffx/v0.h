@@ -161,10 +161,10 @@ float func_002D4338(float a);
 float func_002D4690(float a, float b);
 void func_0014C928(int v, int b, int c, int d); /* DEBT(TYPE): asm (c_14C478); argument roles unknown */
 
-void func_002D4D58(int obj, float x, float y, float z); /* DEBT(TYPE): asm, argument roles from the caller */
+void func_002D4D58(float *out, float a, float b, float c); /* DEBT(TYPE): asm, argument roles from the caller */
 
 float sqrtf(float x); /* libm, linked at 0x2E9708 */
-void func_001495A8(int v, int a, int b, int c); /* DEBT(TYPE): argument roles unknown */
+void func_001495A8(int id, float *px, float *py, float *pz); /* DEBT(TYPE): argument roles unknown */
 
 /* record returned by AtelGetSnd3dWork as used by func_0012DED0 (DEBT(NAME): field names unknown) */
 typedef struct V0Rec1364F0 {

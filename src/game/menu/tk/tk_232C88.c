@@ -92,7 +92,7 @@ void func_00232F48(void)
     for (c = D_00693E48[0].on; c != 0; c = D_00693E48[i].on) {
         if (D_00693E20 >= 0 && func_0020B850() == 0 && func_001BD360() == 0) {
             *(s32 *)buf = 0;
-            func_0014D610((int)&D_00693E48[i], buf);
+            func_0014D610((u8 *)&D_00693E48[i], buf);
             i++;
             *p++ = buf[0];
         } else {

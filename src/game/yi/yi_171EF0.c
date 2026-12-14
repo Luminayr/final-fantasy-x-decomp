@@ -43,7 +43,7 @@ void func_00171F50(void)
         D_00597F00.w9F1E4 = 0;
     }
     if (D_00597F00.p9F1E8 != 0) {
-        func_0017DC70(D_00597F00.p9F1E8);
+        func_0017DC70((s32)D_00597F00.p9F1E8);
         D_00597F00.p9F1E8 = 0;
     }
     func_002D41F0(5);
@@ -102,10 +102,10 @@ int func_00172188(char *path)
     return size;
 }
 
-extern int _yi_func_002FCB20(int, s32, int) __asm__("func_002FCB20");
+extern s32 _yi_func_002FCB20(s32 fd, void *buf, s32 size) __asm__("func_002FCB20");
 extern void _yi_func_0017B360(void *, struct Q3Ent *) __asm__("func_0017B360");
-extern void _yi_func_00180A88(u32, int, s32) __asm__("func_00180A88");
-extern void _yi_pppSetFpTex(struct Q3Ent *) __asm__("pppSetFpTex");
+extern void _yi_func_00180A88(u32 group, int idx, char *buf) __asm__("func_00180A88");
+extern void _yi_pppSetFpTex(int h) __asm__("pppSetFpTex");
 extern void _yi_pppSetFpPdt(struct Q3Ent *) __asm__("pppSetFpPdt");
 
 int func_001721E8(char *path) {
@@ -121,7 +121,7 @@ int func_001721E8(char *path) {
         BREAK();
     }
     func_002FC8E8(fd, 0, 0);
-    _yi_func_002FCB20(fd, D_00597F00.wBCB10, size);
+    _yi_func_002FCB20(fd, (void *)D_00597F00.wBCB10, size);
     func_002FC768(fd);
     return D_00597F00.wBCB10;
 }
@@ -144,7 +144,7 @@ void yiMapSetup(char *vpa, char *txa)
     p = func_001720F8(path);
     if (p != 0) {
         _yi_func_0017B360(&D_00597F00, p);
-        func_0017DC70(p);
+        func_0017DC70((s32)p);
     }
     func_0017A800(vpa, dir, name, ext);
     func_002F0008(path, D_0056C1C8, dir, name);
@@ -223,7 +223,7 @@ int func_001724C8(u32 group, int idx) {
     if (D_00597F00.wBCB1C < size >> 4) {
         BREAK();
     }
-    _yi_func_00180A88(group, idx, D_00597F00.wBCB10);
+    _yi_func_00180A88(group, idx, (char *)D_00597F00.wBCB10);
     return D_00597F00.wBCB10;
 }
 
@@ -269,7 +269,7 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         func_00172550(a, b);
         h = func_001723D8(p, 1);
         if (h != 0) {
-            if (func_0017B360(&D_00597F00, h) < 0) {
+            if (func_0017B360(&D_00597F00, (struct R2Mat40 *)h) < 0) {
                 return -1;
             }
         }
@@ -277,7 +277,7 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         if (h != 0) {
             pppSetFpTex(h);
         }
-        func_0017DC70(p);
+        func_0017DC70((s32)p);
         D_00658D28 = a;
         D_00658D2C = b;
     }
@@ -295,7 +295,7 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         }
         h = func_001723D8(p, 1);
         if (h != 0) {
-            func_0017B360(&D_00597F00, h);
+            func_0017B360(&D_00597F00, (struct R2Mat40 *)h);
         }
         if (!(e < 8)) {
             BREAK();
@@ -307,7 +307,7 @@ int yiMapReadMaster(int a, int b, int c, int d, int e) { /* DEBT(TYPE): the succ
         h = func_001723D8(p, 10);
         if (h != 0) {
             D_00597F00.w9F1E4 = h;
-            pppSetFpPdt(h);
+            pppSetFpPdt((struct FpPdtTbl *)h);
         }
         h = func_001723D8(p, 12);
         if (h != 0) {
@@ -367,7 +367,7 @@ void yiObjReadCallback(ObjLoadReq *req)
     _int_func_002D41E8(5);
     h = func_001723D8(p, 1);
     if (h != 0) {
-        func_0017B360(&D_00597F00, h);
+        func_0017B360(&D_00597F00, (struct R2Mat40 *)h);
     }
     func_002D41F0(5);
     sync[n++] = TkGetSyncH(5);
@@ -385,7 +385,7 @@ void yiObjReadCallback(ObjLoadReq *req)
     h = func_001723D8(p, 10);
     if (h != 0) {
         D_00597F00.w9F1E4 = h;
-        pppSetFpPdt(h);
+        pppSetFpPdt((struct FpPdtTbl *)h);
     }
     func_002D41F0(5);
     sync[n++] = TkGetSyncH(5);
@@ -429,7 +429,7 @@ void yiTexReadCallback(LoadReq *req)
     func_001723D8(p, 0);
     h = func_001723D8(p, 1);
     if (h != 0) {
-        if (func_0017B360(&D_00597F00, h) < 0) {
+        if (func_0017B360(&D_00597F00, (struct R2Mat40 *)h) < 0) {
             return;
         }
     }
@@ -437,7 +437,7 @@ void yiTexReadCallback(LoadReq *req)
     if (h != 0) {
         pppSetFpTex(h);
     }
-    func_0017DC70(p);
+    func_0017DC70((s32)p);
     D_00597F00.w67F20 &= 0xFFFFFFBF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;
     D_00597F00.w67F4C = req->n;
@@ -879,7 +879,7 @@ int func_00173B30(u32 i)
 }
 
 int yiDObjToOMD(int a, int b) {
-    return yiPacketConvToOMD(&D_00597F00, a, b);
+    return yiPacketConvToOMD((u8 *)&D_00597F00, (struct YiOmdHdr *)a, b);
 }
 
 int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug)
@@ -1141,15 +1141,15 @@ void func_00174870(char *bin, char *pdt)
         func_002697B8();
         D_00597F00.w9F1E4 = 0;
         if (D_00597F00.p9F1E8 != 0) {
-            func_0017DC70(D_00597F00.p9F1E8);
+            func_0017DC70((s32)D_00597F00.p9F1E8);
             D_00597F00.p9F1E8 = 0;
         }
     }
     r = func_001720F8(bin);
     func_00172188(bin);
     if (r != 0) {
-        _yi_pppSetFpTex(r);
-        func_0017DC70(r);
+        _yi_pppSetFpTex((int)r);
+        func_0017DC70((s32)r);
     }
     r = func_001720F8(pdt);
     if (r != 0) {

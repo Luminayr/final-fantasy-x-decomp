@@ -61,8 +61,9 @@ extern s32 D_00591EB8;
 extern s32 D_00591EBC;
 extern char D_0056B800[];
 extern char D_0056B810[];
-void hd_file_read_no_wait(int, int, int, int, int);
-int func_002E19C0(int, int, int, void *);
+int hd_file_read_no_wait(int unused, char *buf, int size, int i, int fd);
+struct R7CdMode;
+int func_002E19C0(int lbn, int sectors, void *buf, struct R7CdMode *mode);
 void func_002E1FB8(void);
 
 void func_0015B4B0(int lsn, int sectors, int buf, u8 *mode, S58FE54 *s)
@@ -88,7 +89,7 @@ void func_0015B4B0(int lsn, int sectors, int buf, u8 *mode, S58FE54 *s)
         if (s->w50544 < 0) {
             func_001577A8(D_0056B800, D_0056B810, 0xC2);
         }
-        hd_file_read_no_wait(lsn, buf, sectors << 11, s->b50764, s->w50544);
+        hd_file_read_no_wait(lsn, (char *)buf, sectors << 11, s->b50764, s->w50544);
     } else {
         int cnt;
 
@@ -101,7 +102,7 @@ void func_0015B4B0(int lsn, int sectors, int buf, u8 *mode, S58FE54 *s)
                     D_00591EC0 = 0;
                     if (D_00591EC4 == 0) {
                         func_002F8660(0);
-                        if (func_002E19C0(lsn, sectors, buf, mode) == 1) {
+                        if (func_002E19C0(lsn, sectors, (void *)buf, (struct R7CdMode *)mode) == 1) {
                             return;
                         }
                     }

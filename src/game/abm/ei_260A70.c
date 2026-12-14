@@ -2159,7 +2159,7 @@ void eiAbmSetLang(void)
     func_002F8660(0);
 }
 
-int func_0011D678(int size); /* DEBT(TYPE): as in t2.h; returns the allocation, the int return keeps the original allocation of the caller */
+void *func_0011D678(s32 size);
 
 void func_00265E00(void) {
     int w0, h0, w1, h1, h;
@@ -2171,8 +2171,9 @@ void func_00265E00(void) {
     w1 = D_0078E498.f14(0x12);
     h1 = D_0078E498.f14(0x11);
     h = h0 < h1 ? h1 : h0;
-    D_006A38F4 = (void *)func_0011D678(w0 >= w1 ? w0 : w1);
-    D_006A38F0 = (void *)func_0011D678(h);
+    /* DEBT(CAST): a word temporary keeps both table addresses live across allocation. */
+    D_006A38F4 = (void *)(int)func_0011D678(w0 >= w1 ? w0 : w1);
+    D_006A38F0 = (void *)(int)func_0011D678(h);
     eiAbmSetLang();
 }
 

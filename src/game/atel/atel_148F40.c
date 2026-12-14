@@ -1180,7 +1180,7 @@ void func_0014AEA0(void)
 
 void TkCh_Dispose(int v)
 {
-    if (!Ch_CheckHandle(v)) {
+    if (!Ch_CheckHandle((Chr *)v)) {
         Ch_Dispose(v);
     }
 }

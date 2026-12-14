@@ -581,19 +581,19 @@ void MsBattleSpecialFree(void) {
     switch (D_003172F0.f16) {
     case 1:
         MsScreenResetShake(0);
-        MsSetNormalUpVector(D_00662D28->f810);
+        MsSetNormalUpVector((struct Vec4 *)D_00662D28->f810);
         func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     case 2:
         Yn_SeaResetMatrix();
-        MsSetNormalUpVector(D_00662D28->f810);
+        MsSetNormalUpVector((struct Vec4 *)D_00662D28->f810);
         func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
     case 3:
         Yn_SeaResetMatrix();
-        MsSetNormalUpVector(D_00662D28->f810);
+        MsSetNormalUpVector((struct Vec4 *)D_00662D28->f810);
         func_0011D590((s32)D_00662D28, 5); /* DEBT(TYPE): handle/pointer kept as int */
         D_00662D28 = 0;
         break;
@@ -862,7 +862,7 @@ void MsSpCameraProcess(int a, int b, int c) {
         MsTransSpPos(0, a);
         MsTransSpPos(0, b);
         D_00662D28->f810 = c;
-        MsSetNormalUpVector(c);
+        MsSetNormalUpVector((struct Vec4 *)c);
         MsTransSpPos(0, c);
     }
 }

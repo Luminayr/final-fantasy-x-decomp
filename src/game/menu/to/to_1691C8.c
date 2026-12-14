@@ -1632,9 +1632,11 @@ extern s32 D_0057CB8C;
 extern s32 D_0057CB90;
 extern s32 D_0057CB94;
 void func_002202D0(void);
-void TOFTCTransfer(int);
+struct FtcHdr;
+int TOFTCTransfer(struct FtcHdr *p);
 int sa_task_buff_size_get(int);
-void **sa_task_init2(int, int, int);
+struct SaTaskGroup;
+struct SaTaskGroup *sa_task_init2(int n, struct SaTaskGroup *grp, int owned);
 void func_0016B7D8(void);
 void func_00162CD8(int);
 void hdd_ins_size_check(void);
@@ -1718,10 +1720,10 @@ void func_0016BCE0(u32 arg0)
     D_0030E060 = func_0016BB88(1, D_0078E498.f14(0x12));
     D_0078E498.f00(0x12, D_0030E060, 0, 0);
     D_0078E498.f08(0);
-    TOFTCTransfer(D_0030E060);
+    TOFTCTransfer((struct FtcHdr *)D_0030E060);
 
     {
-        void **tsk = sa_task_init2(1, func_0016BB88(1, sa_task_buff_size_get(1)), 0);
+        void **tsk = (void *)sa_task_init2(1, (struct SaTaskGroup *)func_0016BB88(1, sa_task_buff_size_get(1)), 0);
         D_0030E064 = (void (**)(void))tsk;
         ((void (*)(void (*)(void), int, int))tsk[2])(func_0016BCA0, 1, 0);
     }

@@ -96,7 +96,7 @@ s32 func_0012E000(Actor *a, void *op, ScriptCtx *ctx)
     s32 *p = AtelGetSnd3dWork(AtelPopStackInteger(a, ctx));
 
     if (*p != 0) {
-        func_00136428(p, 1);
+        func_00136428((int)p, 1);
     }
     return 1;
 }

@@ -60,14 +60,14 @@ int func_00245500(u8 *s) { return func_0020E2C8(s); }
 
 int func_00245520(u8 *text, int font) { return func_00205E40(font, text); }
 
-extern u8 *_tk_Sg_PacketGetPtr(void) __asm__("Sg_PacketGetPtr");
+extern s32 _tk_Sg_PacketGetPtr(void) __asm__("Sg_PacketGetPtr");
 extern CmdRec *_tk_cmd_ptr __asm__("D_0069BCDC");
-extern void _tk_func_002DBA28(u32 *, u8 *) __asm__("func_002DBA28");
+extern void _tk_func_002DBA28(void *address, int memory) __asm__("func_002DBA28");
 
 void func_00245548(void)
 {
     func_00124F08();
-    D_0069BCD8 = D_0069BCDC = _tk_Sg_PacketGetPtr();
+    D_0069BCD8 = D_0069BCDC = (void *)_tk_Sg_PacketGetPtr();
 }
 
 void TkMenuDrawScissorClear(void) { func_00245978(0, 0, 0x1FF, 0x19F); }
@@ -1972,7 +1972,7 @@ void func_002492A0(u8 *buf) /* DEBT(TYPE): argument unused, the global is reread
     *h |= 0x40;
     func_00124F08();
     func_002F8660(0);
-    _tk_func_002DBA28(h, D_0069BCD8);
+    _tk_func_002DBA28(h, (int)D_0069BCD8);
 }
 
 void func_002492F0(void)

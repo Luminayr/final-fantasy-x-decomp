@@ -402,7 +402,8 @@ typedef struct {
 
 extern Mode1631F0 D_00595F60;
 extern s32 D_0030DE28;
-int func_002E19C0(int a, int b, int c, void *d);
+struct R7CdMode;
+int func_002E19C0(int lbn, int sectors, void *buf, struct R7CdMode *mode);
 
 int func_001631F0(int a0, int a1, int a2, void *a3)
 {
@@ -417,7 +418,7 @@ int func_001631F0(int a0, int a1, int a2, void *a3)
     func_0015B350();
     s0 = a1 / 2048;
     func_002F8660(0);
-    return func_002E19C0(a0, s0, a2, a3);
+    return func_002E19C0(a0, s0, (void *)a2, a3);
 }
 
 int func_001632B0(void) {
@@ -454,7 +455,7 @@ int func_001632D8(void)
                     func_0015B350();
                     s = func_00163188(1, 1);
                     func_002F8660(0);
-                    if (func_002E19C0(s, 1, _mscd_D_00595F50, &_mscd_D_0030DE18) == 0) {
+                    if (func_002E19C0(s, 1, (void *)_mscd_D_00595F50, (struct R7CdMode *)&_mscd_D_0030DE18) == 0) {
                         goto next_outer;
                     }
                     while ((r = func_0015B850()) != 0) {
@@ -533,7 +534,7 @@ int Sa_CdRead_task(int lbn, int size, void *buf, void *mode, int a4)
             if (func_002E1700(1) == 2) {
                 func_0015B350();
                 func_002F8660(0);
-                if (func_002E19C0(lbn, sectors, (int)buf, mode) == 1) {
+                if (func_002E19C0(lbn, sectors, buf, mode) == 1) {
                     for (i = 0; i < wait2; i++) {
                         if (func_00163710() == 0) {
                             return 1;
@@ -710,12 +711,12 @@ void func_00166458(void);
 void func_00166390(void);
 void func_00254A38(void);
 void pc_fat_index_filename_set(void);
-int hdd_install_check(void *p);
+int hdd_install_check(int a);
 void hdd_install_init(int a);
 void *sa_task_init(int n);
 void func_00165398(int v);
 void func_001655A8(int a);
-u8 *_mscd_func_002558E0(void) __asm__("func_002558E0");
+u8 *func_002558E0(void);
 s32 _mscd_func_00255920(void) __asm__("func_00255920");
 Rec595F6C *func_00165D20(int type, int id);
 
@@ -1291,7 +1292,7 @@ void CdEnvInit(int mode)
     if (mode == 0) {
         func_00254A38();
         pc_fat_index_filename_set();
-        _mscd_D_00595F68 = _mscd_func_002558E0();
+        _mscd_D_00595F68 = func_002558E0();
         *(s32 *)((u8 *)&D_0057CB80 + 4) = _mscd_func_00255920();
         func_00165FA8();
     } else {
@@ -1459,7 +1460,7 @@ void CdEnvInit(int mode)
         func_00165FA8();
     }
     func_00162CE8();
-    D_0030DE30 = hdd_install_check(D_00595F6C);
+    D_0030DE30 = hdd_install_check((int)D_00595F6C);
     hdd_install_init(0);
     ((Vt78E498View *)&D_0078E498)->w5C = -1;
     ((Vt78E498View *)&D_0078E498)->w74 = -1;
@@ -1856,16 +1857,16 @@ void func_00165DF0(int *src)
     int buf[12]; /* DEBT(PADDING): only the first two words are used */
 
     if (src != 0) {
-        while (func_002E0C98(buf, src[0]) == 0) {
+        while (func_002E0C98((struct CdFileInfo *)buf, (const u8 *)src[0]) == 0) {
             func_002D3FF0(1);
         }
         D_0030DE2C = buf[0];
-        while (func_002E0C98(buf, src[1]) == 0) {
+        while (func_002E0C98((struct CdFileInfo *)buf, (const u8 *)src[1]) == 0) {
             func_002D3FF0(1);
         }
         D_0030DE08[0] = buf[0];
         D_0030DE08[1] = buf[1];
-        while (func_002E0C98(buf, src[2]) == 0) {
+        while (func_002E0C98((struct CdFileInfo *)buf, (const u8 *)src[2]) == 0) {
             func_002D3FF0(1);
         }
         D_0030DE08[2] = buf[0];

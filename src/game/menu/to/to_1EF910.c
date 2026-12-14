@@ -14,7 +14,7 @@ void func_001EF910(void)
 }
 
 extern u32 *_to_pkt_buf __asm__("D_006632B4");
-extern void _to_func_002DBA28(u32 *, u32 *) __asm__("func_002DBA28");
+extern void _to_func_002DBA28(void *address, int memory) __asm__("func_002DBA28");
 extern Quad32 *_to_func_001FBB30(void *, int, int, int, int) __asm__("func_001FBB30");
 
 /* DEBT(TYPE): declared int without a return value; a void callee would be tail-called by func_001EFA30 */
@@ -42,7 +42,7 @@ void TODrawKick(void)
     if ((((char *)InvokedFromSelectCursor - (char *)_to_pkt_buf) >> 4) >= 3) {
         func_002F8660(0);
         func_002DA610_int(0, 0);
-        _to_func_002DBA28(D_006632B0, _to_pkt_buf);
+        _to_func_002DBA28(D_006632B0, (int)_to_pkt_buf);
         func_002DA610(0, 0);
     }
 }

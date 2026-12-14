@@ -141,7 +141,7 @@ void func_00184F50(u64 frame, u64 scissor, int w, int h)
 }
 
 
-void Sg_GetDBuffDC(void *p);
+void *Sg_GetDBuffDC(s32 *p);
 
 void func_00185408(void)
 {
@@ -412,10 +412,10 @@ void func_001855C0(void *mesh_p, float *min, float *max, void *h_arg_p, float sc
 
 void op_gs1_transfer(void);
 void func_00184F50(u64, u64, int, int);
-void func_001786F8(void *);
-void func_00178730(void *);
-void *Sg_PacketGetPtr(void);
-void op_md_draw_map_test(void *, void *, void *);
+void func_001786F8(int a);
+void func_00178730(int a);
+s32 Sg_PacketGetPtr(void);
+void op_md_draw_map_test(int a, int b, int c);
 void func_001855C0(void *, float *, float *, void *, float, u64, u64);
 
 int yiPacketConvToOMD_DRAWACC(void *a0, YiMesh1854D8 *a1, float *a2, float *a3, void *a4, u64 a5, u64 scissor, float scale)
@@ -504,9 +504,9 @@ int yiPacketConvToOMD_DRAWACC(void *a0, YiMesh1854D8 *a1, float *a2, float *a3, 
     op_gs1_transfer();
     func_002DA610(0, 0);
     func_00184F50(a5, scissor, w, h);
-    func_001786F8(a0);
-    func_00178730(a0);
-    op_md_draw_map_test(a1, mat, Sg_PacketGetPtr());
+    func_001786F8((int)a0);
+    func_00178730((int)a0);
+    op_md_draw_map_test((int)a1, (int)mat, Sg_PacketGetPtr());
     func_002DA610(0, 0);
     func_00185408();
     func_001855C0(a1, min, max, a4, scale, a5, scissor);
@@ -530,7 +530,7 @@ extern char D_0056CFD8[];
 extern char D_0056CFE0[];
 
 extern void *func_0011D678(int size);
-extern void func_002EF0D0(void *dst, int val, int size);
+extern void *func_002EF0D0(void *dst, int value, int count);
 extern void yiRender_setfogparam(void *p);
 extern void yiRender_setupparamGS(void *p);
 extern void *func_202F3B0(void *w);

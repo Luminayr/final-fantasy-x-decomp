@@ -409,7 +409,7 @@ void func_0028BD28(int a, int b, int c)
         store_img, s1->zbuf1.ZBP << 5, s1->frame1.FBW, 0x31, s7, s6, s4, s0_h);
     p += 0x60;
     func_002F8660(0);
-    func_002DADD0(store_img, (int)p);
+    func_002DADD0((struct GsStoreImage *)store_img, (u_long128 *)p);
     func_002DA610(0, 0);
     z = v10[2] >> 4;
     for (i = 0; i < s5; i++) {
@@ -1153,7 +1153,7 @@ void func_0028D2F0(ScriptWork *base, void *p_v, ScriptCtx *ctx)
     }
     func_002DA928(gs_img, (u16)tex0.cbp, 4, (u16)tex0.cpsm, 0, 0, 16, 16);
     func_002F8660(0);
-    func_002DAC50(gs_img, (int)buf);
+    func_002DAC50(gs_img, buf);
     func_002DA610(0, 0);
     func_002B39C0(0x420);
 }

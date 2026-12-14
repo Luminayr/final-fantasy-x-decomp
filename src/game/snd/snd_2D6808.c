@@ -235,7 +235,7 @@ s32 func_002D6E10(u32 idx) {
 }
 
 extern int func_00135F50(void);
-extern void func_00135F60(void *p, s32 a, s32 b);
+extern void func_00135F60(int a, int b, int c);
 extern void SndSepPlaySimple(s32 sep);
 
 typedef struct {
@@ -345,6 +345,6 @@ void func_002D6E48(s32 kind, s32 ch, s32 pan, s32 var)
         wk->flags = (wk->flags | 2) & ~1;
         D_0078BBA0 = 1;
         D_0078BBA1 = pan;
-        func_00135F60(&wk->sep, 1, 0x100);
+        func_00135F60((int)&wk->sep, 1, 0x100);
     }
 }

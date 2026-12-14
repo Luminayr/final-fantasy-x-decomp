@@ -23,8 +23,8 @@ int func_00254028(Actor *a, int b, ScriptCtx *ctx) {
 
 extern float D_00327068;
 extern float D_0032706C;
-void TkMtCalcSpline(void *, void *, int, float);
-void func_002D5448(void *, void *, int, float);
+void TkMtCalcSpline(s32 a, void *b, s32 c, float f);
+void func_002D5448(s32 a, void *b, s32 c, float f);
 
 typedef struct {
     int count;
@@ -50,9 +50,9 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
         float dx, dy, dz;
 
         if (flag == 0) {
-            TkMtCalcSpline(pp1, pts, count, D_00327068 - dt);
+            TkMtCalcSpline((s32)pp1, pts, count, D_00327068 - dt);
         } else {
-            func_002D5448(pp1, pts, count, D_00327068 - dt);
+            func_002D5448((s32)pp1, pts, count, D_00327068 - dt);
         }
         dx = p1[0] - x;
         dy = p1[1] - y;
@@ -60,9 +60,9 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
         d1 = dx * dx + dy * dy + dz * dz;
 
         if (flag == 0) {
-            TkMtCalcSpline(pp2, pts, count, D_00327068 + dt);
+            TkMtCalcSpline((s32)pp2, pts, count, D_00327068 + dt);
         } else {
-            func_002D5448(pp2, pts, count, D_00327068 + dt);
+            func_002D5448((s32)pp2, pts, count, D_00327068 + dt);
         }
         dx = p2[0] - x;
         dy = p2[1] - y;
@@ -70,9 +70,9 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
         d2 = dx * dx + dy * dy + dz * dz;
 
         if (flag == 0) {
-            TkMtCalcSpline(p0, pts, count, D_00327068);
+            TkMtCalcSpline((s32)p0, pts, count, D_00327068);
         } else {
-            func_002D5448(p0, pts, count, D_00327068);
+            func_002D5448((s32)p0, pts, count, D_00327068);
         }
         dx = p0[0] - x;
         dy = p0[1] - y;
@@ -148,16 +148,16 @@ float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, in
     step = 1.0f / (float)(count * 10);
     min_d2 = 999999.0f;
     if (flag == 0) {
-        TkMtCalcSpline(prev, pts, count, t);
+        TkMtCalcSpline((s32)prev, pts, count, t);
     } else {
-        func_002D5448(prev, pts, count, t);
+        func_002D5448((s32)prev, pts, count, t);
     }
     for (;;) {
         float d2;
         if (flag == 0) {
-            TkMtCalcSpline(p, pts, count, t);
+            TkMtCalcSpline((s32)p, pts, count, t);
         } else {
-            func_002D5448(p, pts, count, t);
+            func_002D5448((s32)p, pts, count, t);
         }
         diff[0] = p[0] - prev[0];
         diff[1] = p[1] - prev[1];

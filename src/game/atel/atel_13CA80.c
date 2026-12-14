@@ -2117,9 +2117,9 @@ int func_0013CA30(Actor *a, int n);
 int func_0013B008(int id);
 void func_0013A3B8(Actor *a, int x, int y, int z);
 int func_00143FB8(Actor *a, int x, int y);
-void func_0014BA30(int arg, Actor *a, void *slot, ScriptCtx *ctx);
-int func_0014B9E0(int arg, Actor *a, void *slot);
-void func_0014B920(int arg, Actor *a, void *slot, ScriptCtx *ctx);
+void func_0014BA30(u32 opcode, void *arg, int b, int c);
+int func_0014B9E0(u32 id, int a, int b);
+void func_0014B920(u32 opcode, Actor *a, int operand, ScriptCtx *ctx);
 
 int func_00140B48(Actor *a, int mode, int cbFlag)
 {
@@ -2715,14 +2715,15 @@ check_wait:
     ext_0:
         slot = &bind->h2C;
         bind->b1E = one;
-        func_0014BA30(arg, a, slot, ctx);
+        func_0014BA30(arg, a, (int)slot, (int)ctx);
         goto ext_poll;
     ext_1:
         slot = &bind->h2C;
     ext_poll:
         {
-            register int r4 __asm__("$4") = func_0014B9E0(arg, a, slot);
-            __asm__("" : "+r"(r4));
+            /* DEBT(REG): the poll result is consumed in a0. */
+            register int r4 __asm__("$4") = func_0014B9E0(arg, (int)a, (int)slot);
+            __asm__("" : "+r"(r4)); /* DEBT(ORDER): keep the move before testing the result. */
             r = r4;
         }
         if (r & 2) {
@@ -2736,7 +2737,7 @@ check_wait:
         {
             register int r1 __asm__("$2") = r & 1;
             if (r1) {
-                func_0014B920(arg, a, slot, ctx);
+                func_0014B920(arg, a, (int)slot, ctx);
                 advance = 1;
                 bind->b1E = 0;
                 if (op == 0x58) {

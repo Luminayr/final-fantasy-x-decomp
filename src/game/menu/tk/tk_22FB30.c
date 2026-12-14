@@ -21,7 +21,7 @@ char *func_0014F1C0(int id);
 
 void func_00226770(int id, int x, int y, int f);
 int TkMenuGetCommandOffset(void *p, int flag, int a2, int a3);
-int func_00226AD0(int text);
+u16 func_00226AD0(u8 *text);
 void func_00226FC0(FlagRec *r);
 void func_00230700(Task *t);
 int func_00230820(void);
@@ -75,7 +75,7 @@ void TkMn2DrawSelItemsHelp(Task *t)
             break;
         case 2:
             if (e->h0 != 0xF) {
-                r = MsGetMenuChrInfo(e->h0, 0);
+                r = (int)MsGetMenuChrInfo(e->h0, 0);
             } else {
                 r = TkMn2GetCommandHelp(0x30FF);
             }
@@ -459,7 +459,7 @@ void func_00230700(Task *t)
     if (t->ext[1] != 0) {
         func_00226FC0(&D_00693C18);
         text = TkMn2GetCommandName(e[1]);
-        w = func_00226AD0(text);
+        w = func_00226AD0((u8 *)text);
         func_00226350(D_00693C18.rect[0] + (D_00693C18.rect[2] - w) / 2, D_00693C18.rect[1] + 4, text, 0);
     } else {
         func_00226210(D_00693C48[0], D_00693C48[1], 0);
@@ -867,7 +867,7 @@ void func_00242930(int);
 int TkMenuGetPlayerFromIndex2(int);
 int func_00220A78(int);
 int func_00220CE0(int);
-void func_002375F8(int, int *, int *, int, int);
+void func_002375F8(int a, int b, int c, int d, int e);
 void func_00237690(void);
 void func_00237790(int);
 
@@ -928,7 +928,7 @@ void func_00231348(s32 *a0, s32 a1)
     arr0[1] = func_00220A78(3);
     arr1[0] = func_00220CE0(2);
     arr1[1] = func_00220CE0(3);
-    func_002375F8(0, arr0, arr1, 2, 0);
+    func_002375F8(0, (int)arr0, (int)arr1, 2, 0);
     func_00237690();
     func_002308B8(TkMenuGetCurrentPlayer());
     func_00237790(0);

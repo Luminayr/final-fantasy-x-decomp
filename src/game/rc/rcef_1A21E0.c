@@ -18,7 +18,8 @@ void MsEffectReady(int id, int flag);
 void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,
                float offset, float scale, float z, float accel);
 void MsSetChrPos(int id, float *pos);
-void *op_oef2_a_get(int a, int b, int c);
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int op_oef2_se_on(PtrHolder8 *ent, int vol, int b);
 int op_oef2_stream_cue(void *o, int i, int c);
 void func_0014D3F0(int a, int b, int c);
@@ -167,14 +168,14 @@ void func_001A24C8(void *arg0) {
     }
 }
 
-int func_002A7120(Chr *chr, int a, int b);
+int func_002A7120(int a, int b, int c);
 
 void func_001A2530(RcefObj100 *o, int id, int a2, int a3)
 {
     int size;
 
     o->chr = rcefGetChrHandle(id);
-    size = func_002A7120(o->chr, a2, a3);
+    size = func_002A7120((int)o->chr, a2, a3);
     o->buf = pppMemAlloc(D_006A3924, D_006A3924->sub, size);
     Ch_TextureSetImageBase(o->chr, -1, 0x3C00);
     Ch_TextureSetClutBase(o->chr, -1, 0x2EE0);
@@ -1195,22 +1196,22 @@ void func_001A4210(float *m, float *rot)
 }
 
 void func_001A4288(s32 id) {
-    PtrHolder8 *se = op_oef2_a_get(D_00313CB8, 6, id);
+    PtrHolder8 *se = op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 6, id);
 
     func_002943B8(se);
     op_oef2_se_on(se, 0x40, 0x100);
 }
 
 void func_001A42D0(s32 id, s32 cue) {
-    op_oef2_stream_cue(op_oef2_a_get(D_00313CB8, 6, id), cue, 0x800);
+    op_oef2_stream_cue(op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 6, id), cue, 0x800);
 }
 
 void func_001A4310(s32 id) {
     if (op_oef2_sound_cue_check(0x800) == 0) {
-        op_oef2_se_on(op_oef2_a_get(D_00313CB8, 6, id), 0x40, 0x100);
+        op_oef2_se_on(op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 6, id), 0x40, 0x100);
     }
 }
 
 void func_001A4370(s32 id, s32 b) {
-    func_0014D3F0(7, b, (int)op_oef2_a_get(D_00313CB8, 5, id)); /* DEBT(TYPE): q1.h takes the data pointer as int */
+    func_0014D3F0(7, b, (int)op_oef2_a_get((struct Oef2Hdr *)D_00313CB8, 5, id)); /* DEBT(TYPE): q1.h takes the data pointer as int */
 }

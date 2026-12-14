@@ -436,7 +436,8 @@ void SndStandbyBattleWave(int h, u8 *p);
 int func_00294130(R6W8 *o);
 
 /* ---- op_oef2_sep_wave_load_all ---- */
-void *op_oef2_a_get(int a, int b, int c);
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 int func_00294188(R6W8 *o, int flags);
 /* DEBT(NAME): resource header with an entry count at 0x4C */
 typedef struct T6_ResHdr {
@@ -607,7 +608,8 @@ AbmLinkSample *func_00259510(WorkEnt2 *l);
 
 /* ---- func_00260980 ---- */
 extern int D_006A38F8;
-void func_002D02E8(int a, int b, int c, int d);
+struct Oef2Hdr;
+void func_002D02E8(struct Oef2Hdr *p, int start, int end, int mask); /* DEBT(TYPE): full word range with unused return here. */
 void func_00260600(void);
 void func_00260670(void);
 void func_0025EDA0(void);
@@ -708,7 +710,8 @@ typedef struct T6TransformRecord {
     float scale[4];
 } T6TransformRecord;
 extern int *D_00327980; /* DEBT(TYPE): table of word-sized resource handles. */
-void _pppStartPart(T6TransformRecord *, int, int, int); /* DEBT(TYPE): unused result; task view inferred from caller. */
+struct PppMngFull;
+void _pppStartPart(struct PppMngFull *mng, s32 a1, u32 *pdt, s32 a3);
 
 /* DEBT(NAME): language-bearing resource configurations used by pc_fat_index_filename_set. */
 typedef struct T6LanguageConfig {

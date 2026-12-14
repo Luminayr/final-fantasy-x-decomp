@@ -561,7 +561,7 @@ void func_00118CD8(void)
     }
 }
 
-extern void _sg_func_0010E028(void *) __asm__("func_0010E028");
+extern s32 _sg_func_0010E028(s32 addr) __asm__("func_0010E028");
 
 void func_00118DE0(void)
 {
@@ -581,7 +581,7 @@ void func_00118DE0(void)
         {
             func_00118CD8();
         }
-        _sg_func_0010E028(Sg_GsEnd2());
+        _sg_func_0010E028((s32)Sg_GsEnd2());
     }
 }
 
@@ -595,7 +595,7 @@ void func_00118E70(void)
     } else {
         func_00118CD8();
     }
-    _sg_func_0010E028(Sg_GsEnd2());
+    _sg_func_0010E028((s32)Sg_GsEnd2());
 }
 
 void func_00118EE0(void)
@@ -611,7 +611,7 @@ void func_00118EE0(void)
         Sg_GsZBUF(1);
         func_00118A80(0x80);
         Sg_GsZBUF(0);
-        _sg_func_0010E028(Sg_GsEnd2());
+        _sg_func_0010E028((s32)Sg_GsEnd2());
     }
 }
 

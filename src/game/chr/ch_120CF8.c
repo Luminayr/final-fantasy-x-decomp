@@ -782,7 +782,7 @@ void func_00122430(s32 a, s32 b)
 }
 
 extern s32 D_00580C48;
-void func_0014B838(Chr *chr, s32 v);
+s32 func_0014B838(s32 arg0, s32 arg1);
 
 void func_00122450(void)
 {
@@ -863,7 +863,7 @@ void func_00122450(void)
     for (c = (ChrColView *)D_00300664; c != (ChrColView *)D_00300664 + D_00300668; c++) {
         if (c->b02 != 0 && (c->b18C == 0 || c->b18D != 0)) {
             if ((c->flg.raw & 0xC000) == 0x4000) {
-                func_0014B838((Chr *)c, 2);
+                func_0014B838((s32)(Chr *)c, 2);
             }
             c->flg.bf.b15 = c->flg.bf.b14;
         }

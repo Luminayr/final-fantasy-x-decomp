@@ -107,7 +107,7 @@ void func_0019F4A0(Tim2Img *t, int bp, int bw) {
     /* DEBT(TYPE): s2.h declares the GS load-image setup with int parameters, the casts give its short ones */
     func_002DA928(li, bp, (short)bw, (short)t->texType, 0, 0, (short)pic->width, (short)pic->height);
     func_002F8660(0);
-    func_002DAC50(li, (int)t->image); /* DEBT(TYPE): declared with an int source */
+    func_002DAC50(li, t->image);
     func_002DA610(0, 0);
 }
 
@@ -123,7 +123,7 @@ void func_0019F510(Tim2Img *t, int bp, int bw, int x, int y, int w, int h, int d
     /* DEBT(TYPE): s2.h declares the GS load-image setup with int parameters, the casts give its short ones */
     func_002DA928(li, bp, (short)bw, (short)t->texType, (short)dx, (short)dy, (short)bw8, (short)bh2);
     func_002F8660(0);
-    func_002DAC50(li, (int)buf); /* DEBT(TYPE): declared with an int source */
+    func_002DAC50(li, buf);
     func_002DA610(0, 0);
     func_0018FC10(buf);
 }
@@ -153,7 +153,7 @@ void func_0019F6F8(Tim2Img *t, int bp) {
     if (pic->clutColors == 0x100) {
         func_002DA928(li, (short)bp, 1, 0, 0, 0, 0x10, pic->clutColors / 16);
         func_002F8660(0);
-        func_002DAC50(li, (int)t->clut);
+        func_002DAC50(li, t->clut);
         func_002DA610(0, 0);
     } else if (pic->clutColors == 0x10) {
         func_002EF0D0(buf, 0, 0x400);
@@ -161,7 +161,7 @@ void func_0019F6F8(Tim2Img *t, int bp) {
         *(Tim2Clut8 *)&buf[0x40] = ((Tim2Clut8 *)t->clut)[1];
         func_002DA928(li, (short)bp, 1, 0, 0, 0, 0x10, 0x10);
         func_002F8660(0);
-        func_002DAC50(li, (int)buf);
+        func_002DAC50(li, buf);
         func_002DA610(0, 0);
     }
 }

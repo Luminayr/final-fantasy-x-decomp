@@ -447,7 +447,7 @@ void rcbgGuideSetModelSub(void *arg0) {
     void *temp_17;
     void *temp_2;
 
-    temp_2 = (void *)func_00197C90(arg0);
+    temp_2 = func_00197C90(arg0);
     (*(s32 *)((u8 *)(temp_2) + (0x40))) = (s32) (arg0 + 0x10);
     temp_17 = temp_2 + 0x90;
     func_001956B0(temp_2, 0x80);
@@ -472,7 +472,6 @@ typedef struct {
 
 extern GuideTbl5 D_0056D9D0;
 int _rcbgGuide_func_0013A278(void) __asm__("func_0013A278");
-GuideModelBits *_rcbgGuide_func_00197C90(void *g) __asm__("func_00197C90");
 
 void func_00195FF8(GuideMap *g) {
     GuideTbl5 tbl = D_0056D9D0;
@@ -488,7 +487,7 @@ void func_00195FF8(GuideMap *g) {
         }
     }
     if (idx >= 0) {
-        m = _rcbgGuide_func_00197C90(g);
+        m = func_00197C90((struct W3Sub *)g);
         if (m != 0) {
             m->w10 &= 0xFFFFFFFDL;
         }
@@ -526,7 +525,7 @@ int func_001960D0(float *p0, float *p1, float *q0, float *q1, float *out)
 
 extern float D_00313750[];
 extern float func_002E93A0(float a);
-extern void func_00190698(float *col, float x, float y, float size, float ang);
+extern void func_00190698(int a, float cx, float cy, float r, float rot);
 void func_00190BF0(int a3, float cx, float cy, float r);
 
 void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unused, float alpha)
@@ -591,7 +590,7 @@ void func_001961F8(void *obj, float *p0, float *p1, float *rect, float f12_unuse
     col[1] = (base[5] - 96.0f) * t + 96.0f;
     col[2] = (base[6] - 32.0f) * t + 32.0f;
     col[3] = alpha * 128.0f;
-    func_00190698(col, hit[0], hit[1], 6.0f, ang);
+    func_00190698((int)col, hit[0], hit[1], 6.0f, ang);
 
     t *= 10.0f;
     VU0_LQC2(31, 0, (u8 *)base + 0x50);
@@ -698,7 +697,7 @@ void _g640_func_0018F250(void *, float *) __asm__("func_0018F250");
 void _g640_func_001AC5E0(float *, float *, float) __asm__("func_001AC5E0");
 void func_00190588(float cx, float cy, float w, float h, int a);
 void func_00190DE8(float x0, float y0, float x1, float y1, int a);
-void _g640_func_00190C98(float *, float, float, float) __asm__("func_00190C98");
+void _g640_func_00190C98(int a, float cx, float cy, float r) __asm__("func_00190C98");
 void _g640_func_002DCFD8(void *, void *, float) __asm__("func_002DCFD8");
 void _g640_rcbgGuideUpdateWalk(void *, void *, float *) __asm__("rcbgGuideUpdateWalk");
 void _g640_rcbgModelDraw(void *) __asm__("rcbgModelDraw");
@@ -755,7 +754,7 @@ void func_00196640(struct W3Sub *sub, int a)
     W3Pool *pool;
     u8 *p;
 
-    m = (u8 *)_rcbgGuide_func_00197C90((u8 *)sub);
+    m = func_00197C90(sub);
     if (m == 0) {
         return;
     }
@@ -940,7 +939,7 @@ void func_00196640(struct W3Sub *sub, int a)
             func_00190588(v[0], v[1], 6.0f, 7.0f, (int)col);
             break;
         case 0x200:
-            func_00190698(col, v[0], v[1], 6.0f, dir);
+            func_00190698((int)col, v[0], v[1], 6.0f, dir);
             break;
         case 0x10000: {
             int type = AtelGetActorType(info.id);
@@ -958,7 +957,7 @@ void func_00196640(struct W3Sub *sub, int a)
             break;
         }
         case 0x20000:
-            _g640_func_00190C98(col, v[0], v[1], 8.0f);
+            _g640_func_00190C98((int)col, v[0], v[1], 8.0f);
             break;
         }
         if (flags & 0x400) {
@@ -987,7 +986,7 @@ void func_00196640(struct W3Sub *sub, int a)
         dir = info.dir + rot;
         RC_VEC4_COPY(col, c);
         col[3] *= alpha;
-        func_00190698(col, cur[0], cur[1], 6.0f, dir);
+        func_00190698((int)col, cur[0], cur[1], 6.0f, dir);
         RC_VEC4_COPY(col, c + 8);
         col[3] *= alpha;
         func_00190BF0((int)col, cur[0], cur[1], 10.0f);
@@ -1026,7 +1025,7 @@ void rcbgGuideUpdateWalk(void *arg0, void *mtx, float *pos)
     float neg = -40.0f;
     float step = 40.0f;
 
-    m = (float *)func_00197C90(arg0);
+    m = func_00197C90(arg0);
     va[0] = (m[0x24] - 2.0f) * 10.0f;
     va[1] = 0.0f;
     va[2] = (m[0x2A] + 2.0f) * 10.0f;
@@ -1139,7 +1138,7 @@ void func_00197868(void *arg0, float fx, float fz) {
     GuideOff13 ox = D_0056DA48;
     GuideOff13 oz = D_0056DA58;
     float v[4];
-    float *m = (float *)func_00197C90(arg0);
+    float *m = func_00197C90(arg0);
     int gx, gz, i;
 
     v[0] = m[0x24] * 10.0f;
@@ -1237,13 +1236,13 @@ int func_00197C70(struct W3Sub *sub) {
     return func_00197C90(sub) != 0;
 }
 
-int func_00197C90(struct W3Sub *sub) {
+void *func_00197C90(struct W3Sub *sub) {
     int v = sub->w00;
 
     if (v == 0) {
         v = sub->w08;
     }
-    return v;
+    return (void *)v;
 }
 
 void func_00197CA8(struct W3Sub *sub, float f) {

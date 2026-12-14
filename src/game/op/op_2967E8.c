@@ -93,7 +93,7 @@ typedef struct OpHw2008250 {
     int w88;
 } OpHw2008250;
 
-void func_002967E8(int a0, u16 *b)
+void func_002967E8(void *a0, u16 *b)
 {
     int low;
     int mid;
@@ -404,7 +404,7 @@ u32 opu_et_unit(int a0, int a1, int a2, int a3)
     func_00295C50((void *)sub);
     D_00551F00 = (ScriptSub *)sub;
     sub[0x1E] = idx;
-    p = (u8 *)op_oef2_a_get(*(s32 *)(obj + (idx << 2) + 0x60), 1, a1);
+    p = (u8 *)op_oef2_a_get((struct Oef2Hdr *)(*(s32 *)(obj + (idx << 2) + 0x60)), 1, a1);
     *(u8 **)(sub + 0) = p + *(s32 *)((int)(a2 << 2) + (int)p) + (a2 << 2);
     {
         register int st_i __asm__("$5") = opus_get_eff_status_index((void *)a3, idx, 1);
@@ -679,9 +679,9 @@ extern char D_00574C08[];
 extern char D_00574C30[];
 extern char D_00574C60[];
 void func_002996E0(Chr *key);
-void op_mdc_mem_transfer_cue_free(Chr *key);
+void op_mdc_mem_transfer_cue_free(int id);
 int func_00298A80(Chr *key);
-void opus_mdc_free(int res, Chr *chr, void *addr);
+void opus_mdc_free(int res, Chr *chr, int addr);
 extern ResEntry _mfree_owu_chr_status[] __asm__("owu_chr_status.NON_MATCHING");
 extern char _mfree_D_00764A30[] __asm__("D_00764A30.NON_MATCHING");
 extern HandlePool _mfree_D_00703E20 __asm__("D_00703E20.NON_MATCHING");
@@ -708,7 +708,7 @@ void op_et_monster_free(Chr *key)
     op_et_bindeff_off(e->chr);
     func_002996E0(e->chr);
     op_et_astatus_effect_off(e->chr);
-    op_mdc_mem_transfer_cue_free(key);
+    op_mdc_mem_transfer_cue_free((int)key);
     func_00120108(D_00574C30, e->key, e->chr);
     if (func_00298A80(e->chr) < 3) {
         if (e->w8 != 0) {
@@ -726,7 +726,7 @@ void op_et_monster_free(Chr *key)
                 func_002973A8(_mfree_D_00703E20.b[idx]);
                 _mfree_D_00703E20.b[idx] = 0;
                 _mfree_D_00703E20.b60[idx] = 0;
-                opus_mdc_free(e->w8, key, o->pA8);
+                opus_mdc_free(e->w8, key, (int)o->pA8);
             }
         }
     }
@@ -1077,11 +1077,11 @@ type2:
     return 1;
 }
 
-extern int _op_get_eff_status_idx_id(int, int, int) __asm__("opus_get_eff_status_index");
+extern int _op_get_eff_status_idx_id(Chr *key_arg, int b1c_arg, int add) __asm__("opus_get_eff_status_index");
 
 int op_et_eff_off_signal(int id)
 {
-    int i = _op_get_eff_status_idx_id(id, 0, 0);
+    int i = _op_get_eff_status_idx_id((Chr *)id, 0, 0);
 
     if (i >= 0) {
         SlotEntry *e = &owu_eff_status[i];
@@ -1119,7 +1119,7 @@ int func_002982B0(Chr *key, int b)
 
 int func_00298330(int id, int b)
 {
-    int i = _op_get_eff_status_idx_id(id, 0, 0);
+    int i = _op_get_eff_status_idx_id((Chr *)id, 0, 0);
 
     if (i >= 0) {
         SlotEntry *e = &owu_eff_status[i];
@@ -1131,7 +1131,7 @@ int func_00298330(int id, int b)
 
 int func_002983B0(int id, int b)
 {
-    int i = _op_get_eff_status_idx_id(id, 0, 0);
+    int i = _op_get_eff_status_idx_id((Chr *)id, 0, 0);
 
     if (i >= 0) {
         SlotEntry *e = &owu_eff_status[i];

@@ -1294,7 +1294,7 @@ done:
 }
 
 
-int func_002B2F30(int, int, u8, u8);
+void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3);
 
 void func_002AD890(AnimCtx *o, void *b)
 {
@@ -1312,7 +1312,7 @@ void func_002AD890(AnimCtx *o, void *b)
     VU0_QMFC2_NI(rgba, 31);
     __asm__ volatile("ppach %0, $0, %0" : "+r"(rgba));
     __asm__ volatile("ppacb %0, $0, %0" : "+r"(rgba));
-    *(int *)((u8 *)b + 0x54) = func_002B2F30(*(int *)((u8 *)b + 0x54), rgba, t[0xA8], t[0xA9]);
+    *(int *)((u8 *)b + 0x54) = (int)func_002B2F30((u8 *)(*(int *)((u8 *)b + 0x54)), rgba, t[0xA8], t[0xA9]);
 }
 
 extern u8 _dtt_drawoff[] __asm__("owu_chr_drawoff_back");

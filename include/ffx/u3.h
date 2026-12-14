@@ -91,7 +91,8 @@ extern u16 D_00693A9A;
 extern s32 D_00693A44;
 void func_0022A3F8(int a, int y, int i);
 extern s16 D_00693BD0[];
-void func_0022BC18(int a, int x, int y, int i, int b);
+struct Task;
+void func_0022BC18(struct Task *t, int x, int y, int i, int b);
 void func_0022D5E0(int a, int x, int y, int i, int b);
 void func_0022DFD0(int a, int x, int y, int i, int b);
 

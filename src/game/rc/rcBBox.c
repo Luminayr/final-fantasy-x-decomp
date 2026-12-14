@@ -233,7 +233,7 @@ void func_0018FB20(char *name) {
 
 void func_0018FB60(void) {
     if (D_003135B0 != 0) {
-        func_002ED128(D_003135B0);
+        func_002ED128((struct W11File *)D_003135B0);
         D_003135B0 = 0;
     }
 }

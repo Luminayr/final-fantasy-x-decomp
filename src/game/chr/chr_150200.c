@@ -77,7 +77,7 @@ int func_00150420(Actor *a, void *op, ScriptCtx *ctx)
 
     v1 = AtelPopStackInteger(a, ctx);
     v2 = AtelPopStackInteger(a, ctx);
-    func_00114910(AtelPopStackInteger(a, ctx), v2, v1);
+    func_00114910((float *)AtelPopStackInteger(a, ctx), (float *)v2, (float *)v1);
     return 0;
 }
 

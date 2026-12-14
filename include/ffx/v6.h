@@ -252,7 +252,8 @@ typedef struct V6Keys {
     int key[16];
 } V6Keys;
 
-int Ch_CheckHandle(int v); /* as in r1.h */
+struct Chr;
+int Ch_CheckHandle(struct Chr *chr); /* as in r1.h */
 
 struct U4WrapKey;
 void func_0027EED0(char *base, struct U4WrapKey *k, ScriptCtx *ctx);
