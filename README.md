@@ -12,20 +12,20 @@ The [code map](docs/codemap.svg) shows where handwritten assembly lives and how 
 
 | Part | Files | C coverage | Matched code | Proven handwritten assembly |
 |---|---:|---:|---|---|
-| Main ELF | 1 | 100% | 11,409 / 11,409 functions | 203 functions using `INCLUDE_HASM`, 87,212 bytes |
+| Main ELF | 1 | 100% | 11,411 / 11,411 functions | 201 functions using `INCLUDE_HASM`, 72,928 bytes |
 | Battle-effect overlays | 584 | 100% | 451 entirely in C (77.2%), 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
 C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
-C accounts for **92.05% of known EE function bytes** across the main ELF and overlays.
-The remaining **1,543,836 bytes** belong to functions classified as handwritten assembly.
+C accounts for **92.12% of known EE function bytes** across the main ELF and overlays.
+The remaining **1,529,552 bytes** belong to functions classified as handwritten assembly.
 
 | Scope | Bytes matched in C | Known function bytes | C share |
 |---|---:|---:|---:|
-| Main ELF | 1,983,716 | 2,070,928 | 95.79% |
+| Main ELF | 1,998,000 | 2,070,928 | 96.48% |
 | Overlays, counting every copy | 15,886,056 | 17,342,680 | 91.60% |
-| Combined EE | 17,869,772 | 19,413,608 | 92.05% |
+| Combined EE | 17,884,056 | 19,413,608 | 92.12% |
 
 Overlay sizes are [estimates](docs/overlay-progress.json). Counting each distinct overlay function body once
 gives 1,546,400 of 1,576,788 bytes in C (98.07%).
