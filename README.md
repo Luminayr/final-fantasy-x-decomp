@@ -30,6 +30,12 @@ The remaining **1,568,400 bytes** belong to functions classified as handwritten 
 Overlay sizes are [estimates](docs/overlay-progress.json). Counting each distinct overlay function body once
 gives 1,546,400 of 1,576,788 bytes in C (98.07%).
 
+Open the [SVG map](docs/codemap.svg) in a browser and hover over an overlay tile to see both measures.
+For example, all decompilable code in `09341` matches. Its 46,628 bytes of C and 3,516 bytes of
+handwritten assembly put the C share at 93.0%.
+
+### Reading the reconstructed code
+
 A matching C body can still contain inline assembly and compiler workarounds. The remaining work includes
 recovering types, naming fields and reducing [decompilation debt](docs/STYLE.md) while preserving the original bytes.
 
@@ -47,6 +53,11 @@ and calls each node’s draw callback.
 In [scene 09657](overlays/group11/09657/controller.h), the controller tracks elapsed frames for both the
 scene and its current state. The [paired effect in 09693](overlays/group11/09693/paired_effect.h) shares
 [actor and emitter types](overlays/p6_pair.h) with scene 09622 but activates only the first emitter.
+
+[Scene 09115](overlays/group11/09115/script.h) stores the origin and two axes of an orbit in
+`OrbitNode`. Its update command pairs that node with a point and an angle.
+[Scene 09246](overlays/group11/09246/ovl_09246_24f8.c) tracks up to eight targets. Each slot contains
+a character record, and the controller keeps a separate pending flag for each slot.
 
 Run `python3 -P tools/status.py` for current numbers and `python3 -P tools/codemap.py` to regenerate the map.
 See the [IOP and VU1 inventory](docs/IOP_VU_INVENTORY.md) for the other processors.

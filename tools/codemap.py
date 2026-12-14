@@ -375,7 +375,13 @@ def build_svg():
             fill = C_AMBER
         else:
             fill = C_OPEN
-        tip = f"file0{c['container']} | {c['state'].upper()} | {dp:.1f}% C | matched {c['matched_bytes']:,}B / open {c['open_bytes']:,}B (heuristic {c['policy_asm_bytes']:,}B) / proven asm {c.get('proven_handwritten_bytes', 0):,}B"
+        share = 100.0 * c["matched_bytes"] / c["code_bytes"] if c["code_bytes"] else 0.0
+        tip = (
+            f"file{int(c['container']):05d} | {dp:.1f}% of decompilable bytes matched"
+            f" | {share:.1f}% of all code bytes in C"
+            f" | C {c['matched_bytes']:,} B | proven asm {c.get('proven_handwritten_bytes', 0):,} B"
+            f" | open {c['open_bytes']:,} B"
+        )
         svg.append(f'<rect x="{x}" y="{y}" width="{tile}" height="{tile}" rx="3" fill="{fill}" opacity="0.92"><title>{html.escape(tip)}</title></rect>')
 
     # SECTION 4: Whole-Game Scope Map (Unique Code Bytes across EE + Overlays + IOP + VU1)
