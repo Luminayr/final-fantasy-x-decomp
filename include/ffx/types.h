@@ -583,6 +583,13 @@ typedef struct ActorFlags {
     unsigned b31 : 1;
 } ActorFlags;
 
+/* A signal from an actor with bit 28 set queues a cycle on its receiver. */
+enum {
+    ATEL_ACTIVE_CYCLES = 3 << 23,
+    ATEL_QUEUED_CYCLES = 3 << 25,
+    ATEL_PROPAGATE_CYCLE = 1 << 28
+};
+
 typedef union ActorFlagWord {
     struct {
         unsigned b0 : 1;
@@ -604,16 +611,15 @@ typedef union ActorFlagWord {
         unsigned b20 : 1;
         unsigned b21 : 1;
         unsigned b22 : 1;
-        unsigned b23_24 : 2;
-        unsigned b25_26 : 2;
+        unsigned activeCycles : 2;
+        unsigned queuedCycles : 2;
         unsigned b27 : 1;
-        unsigned b28 : 1;
+        unsigned propagateCycle : 1;
         unsigned b29_30 : 2;
         unsigned b31 : 1;
-    } init;
+    } bits;
 
     ActorFlags b;
-    float f; /* DEBT(FAKE): union member only so the type-based alias analysis keeps float stores before flag updates */
     s32 w; /* whole word, for updates of bits that have no single member (bit 7 lies inside b6) */
     u32 u; /* whole word, for unsigned reads of sub-fields (bits 10..12 lie inside b6) */
 } ActorFlagWord;
@@ -822,10 +828,23 @@ typedef struct ActorState {
 } ActorState;
 
 /* Atel operand stack. Values and type tags use the same stack index. */
+enum {
+    ATEL_STACK_INTEGER = 1,
+    ATEL_STACK_FLOAT = 2,
+    ATEL_STACK_SLOTS = 20,
+    /* The push handlers reject a depth of 19. */
+    ATEL_STACK_LIMIT = ATEL_STACK_SLOTS - 1
+};
+
+typedef union AtelStackValue {
+    int integer;
+    float real;
+} AtelStackValue;
+
 typedef struct ScriptCtx {
     int argc;
-    int v[20];
-    u8 tag[20];
+    AtelStackValue values[ATEL_STACK_SLOTS];
+    u8 tag[ATEL_STACK_SLOTS];
 } ScriptCtx;
 
 typedef struct ActorBind {

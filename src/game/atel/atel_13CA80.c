@@ -127,19 +127,19 @@ void func_0013CDC8(int id, int off) {
 void func_0013CE10(Actor *a, ScriptCtx *ctx, float f) {
     int n = ctx->argc;
 
-    if (n >= 0x13) {
-        func_0013AB38((int)a, 1);
+    if (n >= ATEL_STACK_LIMIT) {
+        func_0013AB38(a, 1);
         return;
     }
-    ctx->tag[n] = 2;
-    ctx->v[n++] = *(int *)&f; /* DEBT(CAST): float pushed as its bit pattern */
+    ctx->tag[n] = ATEL_STACK_FLOAT;
+    ctx->values[n++].integer = *(int *)&f; /* DEBT(CAST): preserve the word store and the overflow call frame. */
     ctx->argc = n;
 }
 
-int func_0013CE70(int a, ScriptCtx *k)
+int func_0013CE70(Actor *a, ScriptCtx *k)
 {
     if (k->tag[k->argc - 1] == k->tag[k->argc - 2]) {
-        if (k->tag[k->argc - 1] == 1) {
+        if (k->tag[k->argc - 1] == ATEL_STACK_INTEGER) {
             return 1;
         }
     }
@@ -149,12 +149,12 @@ int func_0013CE70(int a, ScriptCtx *k)
 void AtelPushStackInteger(Actor *a, ScriptCtx *ctx, int v) {
     int n = ctx->argc;
 
-    if (n >= 0x13) {
-        func_0013AB38((int)a, 1);
+    if (n >= ATEL_STACK_LIMIT) {
+        func_0013AB38(a, 1);
         return;
     }
-    ctx->tag[n] = 1;
-    ctx->v[n++] = v;
+    ctx->tag[n] = ATEL_STACK_INTEGER;
+    ctx->values[n++].integer = v;
     ctx->argc = n;
 }
 
@@ -163,14 +163,14 @@ int AtelPopStackInteger(Actor *a, ScriptCtx *ctx) {
     int r;
 
     if (n <= 0) {
-        func_0013AB38((int)a, 2);
+        func_0013AB38(a, 2);
         return 0;
     }
     n--;
-    if (ctx->tag[n] == 1) {
-        r = ctx->v[n];
+    if (ctx->tag[n] == ATEL_STACK_INTEGER) {
+        r = ctx->values[n].integer;
     } else {
-        r = (int)*(float *)&ctx->v[n];
+        r = (int)(n + ctx->values)->real;
     }
     ctx->argc = n;
     return r;
@@ -181,14 +181,14 @@ int func_0013CF40(Actor *a, ScriptCtx *ctx) {
     int r;
 
     if (n <= 0) {
-        func_0013AB38((int)a, 2);
+        func_0013AB38(a, 2);
         return 0;
     }
     n--;
-    if (ctx->tag[n] == 1) {
-        r = ctx->v[n];
+    if (ctx->tag[n] == ATEL_STACK_INTEGER) {
+        r = ctx->values[n].integer;
     } else {
-        r = (int)*(float *)&ctx->v[n];
+        r = (int)(n + ctx->values)->real;
     }
     return r;
 }
@@ -209,14 +209,14 @@ float AtelPopStackFloat(Actor *a, ScriptCtx *ctx) {
         id = a->id;
         pos = func_0013CB48(a, b);
         func_002EF240(fmt, id, pos);
-        func_0013AB38((int)a, 2);
+        func_0013AB38(a, 2);
         return 0.0f;
     }
     n--;
-    if (c->tag[n] == 2) {
-        r = *(float *)&c->v[n];
+    if (c->tag[n] == ATEL_STACK_FLOAT) {
+        r = (n + c->values)->real;
     } else {
-        r = (float)*(int *)&c->v[n];
+        r = (float)(n + c->values)->integer;
     }
     c->argc = n;
     return r;

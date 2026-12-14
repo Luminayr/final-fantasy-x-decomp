@@ -183,7 +183,7 @@ s32 func_0012E2D8(Actor *a, void *op, ScriptCtx *ctx)
     s32 v = AtelPopStackInteger(a, ctx);
     Actor *e = AtelGetBasicWork(v);
 
-    e->flags34.w = (e->flags34.w & 0xF9FFFFFF) | 0x02000000;
+    e->flags34.bits.queuedCycles = 1;
     return v;
 }
 
@@ -192,7 +192,7 @@ s32 func_0012E330(Actor *a, void *op, ScriptCtx *ctx)
     s32 v = AtelPopStackInteger(a, ctx);
     Actor *e = AtelGetBasicWork(v);
 
-    e->flags34.w = (e->flags34.w & 0xF9FFFFFF) | 0x04000000;
+    e->flags34.bits.queuedCycles = 2;
     return v;
 }
 
@@ -201,7 +201,8 @@ s32 func_0012E388(Actor *a, void *op, ScriptCtx *ctx)
     s32 v = AtelPopStackInteger(a, ctx);
     Actor *e = AtelGetBasicWork(v);
 
-    e->flags34.w = ((e->flags34.w | 0x10000000) & 0xF9FFFFFF) | 0x02000000;
+    e->flags34.bits.propagateCycle = 1;
+    e->flags34.bits.queuedCycles = 1;
     return v;
 }
 

@@ -346,24 +346,24 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     after_bind:;
     }
     func_0013D830(id, 1.0f);
-    a->flags34.init.b1 = 1;
-    a->flags34.init.b2 = 1;
-    a->flags34.init.b3 = 1;
-    a->flags34.init.b4 = 0;
-    a->flags34.init.b5 = 0;
-    a->flags34.init.b6 = 0;
-    a->flags34.init.b7 = 0;
-    a->flags34.init.b8 = 0;
-    a->flags34.init.b0 = 0;
-    a->flags34.init.b9 = 0;
-    a->flags34.init.b19 = 0;
-    a->flags34.init.b10_12 = 1;
-    a->flags34.init.b13_14 = 0;
-    a->flags34.init.b15 = 0;
-    a->flags34.init.b16 = 0;
-    a->flags34.init.b17_18 = 3;
-    a->flags34.init.b20 = 0;
-    a->flags34.init.b21 = 0;
+    a->flags34.bits.b1 = 1;
+    a->flags34.bits.b2 = 1;
+    a->flags34.bits.b3 = 1;
+    a->flags34.bits.b4 = 0;
+    a->flags34.bits.b5 = 0;
+    a->flags34.bits.b6 = 0;
+    a->flags34.bits.b7 = 0;
+    a->flags34.bits.b8 = 0;
+    a->flags34.bits.b0 = 0;
+    a->flags34.bits.b9 = 0;
+    a->flags34.bits.b19 = 0;
+    a->flags34.bits.b10_12 = 1;
+    a->flags34.bits.b13_14 = 0;
+    a->flags34.bits.b15 = 0;
+    a->flags34.bits.b16 = 0;
+    a->flags34.bits.b17_18 = 3;
+    a->flags34.bits.b20 = 0;
+    a->flags34.bits.b21 = 0;
     a->flags38.bits.b0 = 0;
     a->flags38.bits.b1 = 0;
     a->flags38.bits.b2 = 0;
@@ -386,16 +386,16 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     a->activeSignal = 0;
     a->wBC = 0;
     if (D_0058E3D8->h1A < 2) {
-        a->flags34.init.b22 = 0;
+        a->flags34.bits.b22 = 0;
     } else {
-        a->flags34.init.b22 = 1;
+        a->flags34.bits.b22 = 1;
     }
-    a->flags34.init.b23_24 = 0;
-    a->flags34.init.b25_26 = 0;
-    a->flags34.init.b27 = 1;
-    a->flags34.init.b28 = 0;
-    a->flags34.init.b29_30 = 0;
-    a->flags34.init.b31 = 0;
+    a->flags34.bits.activeCycles = 0;
+    a->flags34.bits.queuedCycles = 0;
+    a->flags34.bits.b27 = 1;
+    a->flags34.bits.propagateCycle = 0;
+    a->flags34.bits.b29_30 = 0;
+    a->flags34.bits.b31 = 0;
     a->config.bytes.soundId = 0xF;
     a->w40 = 0xFFFFFFFF;
     a->f94 = 1.0f;
@@ -410,7 +410,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
     pos = AtelGetPosWorkAdrs(a);
     switch (type) {
     case 4:
-        a->flags34.init.b7 = 1;
+        a->flags34.bits.b7 = 1;
         break;
     case 1:
         for (i = 0; i < 2; i++) {
@@ -422,7 +422,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
             a->clipFlags[i].rest = 0;
         }
         a->hB14 = 0;
-        a->flags34.init.b7 = 1;
+        a->flags34.bits.b7 = 1;
         for (i = 0; i < 4; i++) {
             a->fp[i].x = 0;
             a->fp[i].y = 0;
@@ -912,21 +912,21 @@ void func_00145470(void)
 int func_001454C8(Actor *a, int on)
 {
     if (on) {
-        a->flags34.init.b9 = 1;
+        a->flags34.bits.b9 = 1;
     } else {
-        a->flags34.init.b9 = 0;
+        a->flags34.bits.b9 = 0;
     }
-    return a->flags34.init.b9;
+    return a->flags34.bits.b9;
 }
 
 int func_001454F8(Actor *a, int on)
 {
     if (on) {
-        a->flags34.init.b19 = 1;
+        a->flags34.bits.b19 = 1;
     } else {
-        a->flags34.init.b19 = 0;
+        a->flags34.bits.b19 = 0;
     }
-    return a->flags34.init.b19;
+    return a->flags34.bits.b19;
 }
 
 int AtelGetNowCtrlTopId(void)

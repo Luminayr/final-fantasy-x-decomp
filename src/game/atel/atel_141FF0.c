@@ -139,7 +139,7 @@ int func_001422A0(AtelSignalRequest *r, int x)
     }
     n = (AtelSignal *)a->freeSignals.next;
     if (n == 0) {
-        func_0013AB38((int)a, 3);
+        func_0013AB38(a, 3);
         return 0;
     }
     func_001421F8((NodeQ *)n);
@@ -198,11 +198,11 @@ int func_001422A0(AtelSignalRequest *r, int x)
             }
         }
     }
-    if (((EvGameState *)D_0058E3D8)->h1A == 0 && w0 != 0xFFFF) {
+    if (D_0058E3D8->h1A == 0 && w0 != 0xFFFF) {
         Actor *src = AtelGetBasicWork(w0);
 
-        if (src->flags34.w & 0x10000000) {
-            a->flags34.w = (a->flags34.w & 0xF9FFFFFF) | 0x02000000;
+        if (src->flags34.w & ATEL_PROPAGATE_CYCLE) {
+            a->flags34.bits.queuedCycles = 1;
         }
     }
     return 1;

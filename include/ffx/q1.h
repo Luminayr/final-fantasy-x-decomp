@@ -448,8 +448,8 @@ int func_0013CC80(Actor *s, int i);
 int func_0013CCA0(int v);
 int func_0013CCA8(int flag, u8 *p);
 int func_0013CD18(Actor *s, ActorBind *e);
-int func_0013CE70(int a, ScriptCtx *k);
-int func_0013AB38(int a, int b);
+int func_0013CE70(Actor *a, ScriptCtx *k);
+int func_0013AB38(Actor *a, int b);
 
 int func_0013CF40(Actor *a, ScriptCtx *ctx);
 
