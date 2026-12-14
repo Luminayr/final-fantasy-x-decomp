@@ -2,6 +2,7 @@
 #define FFX_TRAIL_EFFECT_H
 
 #include "trail_ring.h"
+#include "trail_trace.h"
 #include "ffx/op_timed.h"
 
 typedef struct {
@@ -30,7 +31,7 @@ typedef struct {
     TrailCharacter *character;
     u32 mode;
     s32 hit;
-    void *collision;
+    MdcHdr *collision;
 } TrailAttachment;
 
 typedef struct {

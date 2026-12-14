@@ -22,7 +22,7 @@ extern void func_002DD020(void *, void *, void *);
 extern void func_002DD038(void *, void *, void *);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD0B0(void *, void *);
-extern s32 func_01B0A998(void *, void *, void *, void *, s32);
+extern TrailModelTrace func_01B0A998;
 extern void func_01B0B430(TrailReservation *);
 extern void func_01B0B508(TrailQuery *);
 extern void func_01B0C730(void *);
@@ -33,9 +33,9 @@ typedef struct {
     float inverse[16];
     float transform[16];
     float point[4];
-    float vecD0[4];
-    float vecE0[4];
-    float vecF0[4];
+    TrailVector endpoint;
+    TrailVector origin;
+    TrailVector direction;
     float delta[4];
     u8 pad110[0x10];
     TrailMessage message;
@@ -93,7 +93,7 @@ void func_01B0AE80(P6Iter *visit)
         TrailUpdateFrame *tf = trail_frame(&frame);
         if (visit->done & 1) {
             TrailAttachment *trail = (TrailAttachment *)visit->cur;
-            s32 hitFlag;
+            s32 selectMinimum;
             {
                 TrailMessage *msg = &tf->message;
                 frame.message.visit.cur = &trail->root->node;
@@ -117,7 +117,7 @@ void func_01B0AE80(P6Iter *visit)
                 if (trail->recording != 0) {
                     frame.reservation.ring = &trail->ring;
                     frame.reservation.requested = 1;
-                    hitFlag = 0;
+                    selectMinimum = 0;
                     trail->hit = 0;
 
                     {
@@ -125,7 +125,7 @@ void func_01B0AE80(P6Iter *visit)
                         register float height __asm__("$f0");
                         switch (trail->mode) {
                         case 0x1089:
-                            hitFlag = 1;
+                            selectMinimum = 1;
                         case 0x1071:
                         case 0x1088:
                         case 0x108C: {
@@ -187,60 +187,59 @@ void func_01B0AE80(P6Iter *visit)
                                 frame.delta[0] = v100_0 * f;
                                 func_002DCF48(dest, a1m);
                             }
-                            func_002DCE08(trail_frame(&frame)->vecD0, trail_frame(&frame)->inverse,
+                            func_002DCE08(trail_frame(&frame)->endpoint, trail_frame(&frame)->inverse,
                                           trail_frame(&frame)->point);
                             {
-                                float *dst = frame.vecD0;
+                                float *dst = frame.endpoint;
                                 float scale = frame.delta[0];
                                 func_002DD068(dst, dst, scale);
                             }
                             {
                                 TrailTransform *pos = trail->tip;
                                 /* DEBT(REG): Pass the transformed tip destination in a0 before setting W. */
-                                register u8 *dest __asm__("$4") = (u8 *)(trail_frame(&frame)->vecE0);
+                                register u8 *dest __asm__("$4") = (u8 *)(trail_frame(&frame)->origin);
                                 u8 *matr;
                                 /* DEBT(ORDER): Load the tip and destination before writing the homogeneous coordinate. */
                                 __asm__ volatile("" : : "r"(pos), "r"(dest));
-                                frame.vecD0[3] = 1.0f;
+                                frame.endpoint[3] = 1.0f;
                                 matr = (u8 *)(trail_frame(&frame)->inverse);
                                 /* DEBT(ORDER): Prepare the matrix before taking the translation row. */
                                 __asm__("" : "+r"(pos) : "r"(matr));
                                 func_002DCE08(dest, matr, pos->world[3]);
                             }
                             {
-                                float *dst = frame.vecE0;
+                                float *dst = frame.origin;
                                 float scale = frame.delta[0];
                                 func_002DD068(dst, dst, scale);
                             }
-                            frame.vecD0[3] = 1.0f;
+                            frame.endpoint[3] = 1.0f;
 
-                            func_002DD038(trail_frame(&frame)->vecF0, trail_frame(&frame)->vecD0,
-                                          trail_frame(&frame)->vecE0);
+                            func_002DD038(trail_frame(&frame)->direction, trail_frame(&frame)->endpoint,
+                                          trail_frame(&frame)->origin);
                             {
-                                float *dst = frame.vecF0;
+                                float *dst = frame.direction;
                                 float scale = 2.0f;
                                 func_002DD068(dst, dst, scale);
                             }
-                            func_002DD020(trail_frame(&frame)->vecD0, trail_frame(&frame)->vecE0,
-                                          trail_frame(&frame)->vecF0);
+                            func_002DD020(trail_frame(&frame)->endpoint, trail_frame(&frame)->origin,
+                                          trail_frame(&frame)->direction);
 
                             {
-                                void *arg0 = trail->collision;
-                                s32 arg4;
-                                arg4 = hitFlag;
+                                MdcHdr *model = trail->collision;
+                                s32 selection = selectMinimum;
                                 /* DEBT(ORDER): Preserve the fifth collision argument while addressing the stack vectors. */
-                                __asm__ volatile("" : : "r"(arg4));
-                                trail->hit = func_01B0A998(arg0, trail_frame(&frame)->vecF0,
-                                                        trail_frame(&frame)->vecE0, trail_frame(&frame)->vecD0,
-                                                        arg4);
+                                __asm__ volatile("" : : "r"(selection));
+                                trail->hit = func_01B0A998(model, trail_frame(&frame)->direction,
+                                                            trail_frame(&frame)->origin,
+                                                            trail_frame(&frame)->endpoint, selection);
                             }
                             if (trail->hit != 0) {
-                                frame.vecD0[3] = 1.0f;
-                                func_002DCE08(trail_frame(&frame)->point, mat, trail_frame(&frame)->vecD0);
+                                frame.endpoint[3] = 1.0f;
+                                func_002DCE08(trail_frame(&frame)->point, mat, trail_frame(&frame)->endpoint);
                                 frame.point[3] = 0.98f;
                             } else {
-                                frame.vecD0[3] = 1.0f;
-                                func_002DCE08(trail_frame(&frame)->point, mat, trail_frame(&frame)->vecD0);
+                                frame.endpoint[3] = 1.0f;
+                                func_002DCE08(trail_frame(&frame)->point, mat, trail_frame(&frame)->endpoint);
                                 {
                                     u8 *dest = (u8 *)(trail_frame(&frame)->delta);
                                     u8 *matr = (u8 *)(trail_frame(&frame)->point);

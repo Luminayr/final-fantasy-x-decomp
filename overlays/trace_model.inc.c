@@ -1,8 +1,10 @@
 /* Intersect a directed line with the triangles of a transformed model. */
 #include "vu0.h"
-#include "ffx/mdc_model.h"
+#include "trail_trace.h"
 
-typedef float Vector[4] __attribute__((aligned(16)));
+extern TrailModelTrace TRACE_MODEL;
+
+typedef TrailVector Vector;
 typedef Vector Matrix[4];
 
 #include "textured_mesh_geometry.h"
@@ -58,7 +60,7 @@ static __inline__ int negative_x(void)
     DOT_NORMAL("vf28", "vf28", "vf28"); \
 } while (0)
 
-int TRACE_MODEL(MdcHdr *model, Vector direction, Vector origin, Vector result, int select_minimum)
+int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vector result, int select_minimum)
 {
     Trace *trace = func_002B3888(sizeof(Trace));
     /* DEBT(REG): Keep out in $22 for the value result. */
