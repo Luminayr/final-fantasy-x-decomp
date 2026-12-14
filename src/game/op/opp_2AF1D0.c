@@ -322,7 +322,6 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
 
     targets[0] = (u8 *)opus_no_get(pool, t, pA8[1]);
     {
-        /* DEBT(REG): second argument register loaded first */
         ScriptSub *a1 = t;
         int a2;
         __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): prepare the source slot before the second endpoint index */
@@ -472,7 +471,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     __asm__ volatile("" : "+r"(pt) : "r"(t390)); /* DEBT(ORDER): retain the circle center until the intersection call */
     {
         /* DEBT(REG)/DEBT(ORDER): argument preparation order of the original */
-        u8 *a1 = *(u8 *volatile *)&targets[2];
+        u8 *a1 = *(u8**)&targets[2];
         ScriptSub *g;
         float f0v;
         float f12v;
@@ -696,20 +695,19 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
 
     __asm__("" : "+r"(pC0) : "r"(c80)); /* DEBT(ORDER): prepare the matrix after the level constant */
     v0 = p3->data.draw.color.word;
-    /* DEBT(ORDER): clear the extra colour before copying the script colour. */
-    *(volatile u32 *)&d->x1C = 0;
-    *(volatile u32 *)&d->color.packed = v0;
-    *(volatile u64 *)&d->uv.packed = 0;
+    *(u32 *)&d->x1C = 0;
+    *(u32 *)&d->color.packed = v0;
+    *(u64 *)&d->uv.packed = 0;
     v0 = (u32)p2->slots.workBuffer;
     v1 = p3->data.draw.flags;
     *(volatile u8 *)&d->lightLevel = c80;
     *(volatile u8 *)&d->baseLevel = c80;
-    *(volatile u32 *)&d->workBuffer = v0;
-    *(volatile u32 *)&d->flags = v1;
+    *(u32 *)&d->workBuffer = v0;
+    *(u32 *)&d->flags = v1;
     v0 = (u32)p2->packetCursor;
-    v1 = *(volatile u16 *)&p3->data.draw.mode.drawId;
-    *(volatile u32 *)&d->packet = v0;
-    *(volatile u16 *)&d->drawId = v1;
+    v1 = *(u16 *)&p3->data.draw.mode.drawId;
+    *(u32 *)&d->packet = v0;
+    *(u16 *)&d->drawId = v1;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish the ID before writing matrices */
     *(volatile void **)&d->lightPositions = (Vec4 *)p40;
     *(volatile void **)&d->localMatrix = p80;
@@ -967,7 +965,6 @@ void func_002B06B0(ScriptThread *thread) {
 }
 
 
-/* DEBT(ORDER): barriers keep lw/lq/sq/sw before opus_rt_m_chara */
 void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
@@ -990,7 +987,6 @@ void opp_mdc_parallel4(void *arg0, OpusPool *arg1)
     arg1->packetCursor = op1_mdc_draw(ret, p100, p80, o->localMatrix, o->m2C0);
 }
 
-/* DEBT(ORDER): barriers keep lw/lq/sq/sw before opus_rt_m_chara */
 void opp_mdc_point4(void *arg0, OpusPool *arg1)
 {
     ScriptThread *o = arg0;
@@ -1040,9 +1036,9 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     neg1 = -1;
     v0 = a3->data.draw.color.channel[3];
     a0->uv.packed = 0;
-    *(volatile u8 *)&a0->color.channel[3] = v0;
+    *(u8 *)&a0->color.channel[3] = v0;
     v0 = a3->data.draw.flags;
-    *(volatile u32 *)&a0->x0C.word = 0;
+    *(u32 *)&a0->x0C.word = 0;
     a0->flags = v0;
     v1 = (u32)a2->slots.workBuffer;
     v6 = *(u32 *)&a3->data.draw.params;
@@ -1054,7 +1050,6 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     a0->x40 = v6;
     *(volatile u32 *)&a0->packet = v0;
     a0->drawId = v1;
-    __asm__("" : "+r"(a0)); /* DEBT(ORDER): finish scalar fields before matrix pointers */
     *(volatile void **)&a0->lightPositions = (Vec4 *)p40;
     *(volatile void **)&a0->localMatrix = p80;
     *(volatile void **)&a0->matrix = pC0;
@@ -1104,7 +1099,6 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     a0->color.channel[3] = v3;
     c808080 = r_a3->data.draw.flags;
     a0->x0C.word = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear parameters before flags */
     a0->flags = c808080;
     v3 = (u32)r_a2->slots.workBuffer;
     v6 = r_a3->data.draw.params.word;
@@ -1126,8 +1120,7 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear point data before light colours */
     a0->lightColors = (Vec4 *)a1;
     if (r_a4 != neg1) {
-        register u8 *p2 __asm__("$2") = (u8 *)r_a2 + (r_a3->b1E << 2); /* DEBT(REG): form the resource table address in v0 */
-        __asm__("" : "+r"(p2)); /* DEBT(ORDER): index the pool before adding the resource offset */
+        u8 *p2 = (u8 *)r_a2 + (r_a3->b1E << 2);
         return (void *)op_oef2_a_get((struct Oef2Hdr *)(*(s32 *)(p2 + 0x60)), 4, r_a4);
     }
     return 0;

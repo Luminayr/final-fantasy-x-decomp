@@ -393,7 +393,6 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         __asm__ volatile("" : "+r"(regs));
         q = buf + 0x110;
         for (j = 7; j >= 0; j--) {
-            /* DEBT(REG): the tag words are rebuilt in $2 on every iteration (not hoisted) */
             u32 k;
             MMI_SQ_ZERO(0, q);
             k = 0x10000004;
@@ -561,7 +560,6 @@ void func_002B2970(void)
     val = 0x20000000;
     var_4 = 0x103A;
     do {
-        __asm__ volatile("");
         (*(u_long128 *)((u8 *)(var_3) + (0))) = val;
         __asm__ volatile("" : : : "memory");
         temp_2 = (s32 *)((u8 *)var_3 + 0x10);
@@ -569,7 +567,6 @@ void func_002B2970(void)
         (*(s32 **)((u8 *)(var_3) + (4))) = temp_2;
         var_4 -= 1;
         var_3 = temp_2;
-        __asm__ volatile("");
     } while (var_4 >= 0);
     p1 = &D_00703B20;
     end = 0x70000000;
@@ -593,7 +590,6 @@ void func_002B29D8(void) {
     val = 0x20000000;
     var_4 = 0x1022;
     do {
-        __asm__ volatile("");
         (*(u_long128 *)((u8 *)(var_3) + (0))) = val;
         __asm__ volatile("" : : : "memory");
         temp_2 = (s32 *)((u8 *)var_3 + 0x10);
@@ -601,7 +597,6 @@ void func_002B29D8(void) {
         (*(s32 **)((u8 *)(var_3) + (8))) = var_3;
         var_4 -= 1;
         var_3 = temp_2;
-        __asm__ volatile("");
     } while (var_4 >= 0);
     D_00703C50 = 0x70000000;
 }
