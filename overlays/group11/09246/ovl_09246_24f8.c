@@ -1,6 +1,5 @@
 /* PAL 0x01B024F8. Seven-state target effect, including per-target direction tests and instance creation. */
-#include "p6_overlay.h"
-#include "effect_character.h"
+#include "p6_character_group.h"
 
 typedef float Vector[4];
 typedef struct {
@@ -14,23 +13,12 @@ typedef struct {
     P6TaskObj *node;
     Effect *effect;
 } Task;
-typedef struct {
-    P5Chr character;
-    u8 pad9C[4];
-} Target;
-typedef struct {
-    P6Node node;
-    u8 pad1C[4];
-    Target targets[8];
-    int count;
-} TargetPool;
-
-#define TARGET_OFFSET ((int)&((TargetPool *)0)->targets)
+#define TARGET_OFFSET ((int)&((P6ChrGroup *)0)->slots)
 
 extern int D_01B005C8, D_01B005CC, D_01B005D0;
 extern u8 D_01B006F0[], D_01B00720[], D_01B00750[], D_01B00780[];
 extern u8 D_01B009A8[], D_01B009C8[], D_01B009E8[], D_01B01050[];
-extern TargetPool D_01B00A20;
+extern P6ChrGroup D_01B00A20;
 extern P6RotNode30 D_01B00F60, D_01B00F90, D_01B00FC0[];
 extern P6Node30 D_01B010F0, D_01B01120[], D_01B01180[], D_01B01210[];
 extern P6Obj150 D_01B012A0[2], D_01B013F0, D_01B01540, D_01B01690[];
@@ -60,7 +48,7 @@ extern void func_01B047C8(void *);
 extern void func_01B0B808(void *);
 
 typedef union {
-    struct { TargetPool *pool; P6Node *parent; int source, mode; u8 flags; u8 pad[3]; } init;
+    struct { P6ChrGroup *pool; P6Node *parent; int source, mode; u8 flags; u8 pad[3]; } init;
     struct { void *node; P6Node *parent; int actor; u8 flags; u8 pad[3]; } bind;
     struct { void *node; void *arg; } pair;
     struct { void *node; P6Node *parent; void *resource; P6Node30 *position; int id, mode; } setup;
@@ -415,10 +403,10 @@ retry:
                 register u32 v0_h __asm__("$2");
                 u32 v1_ph = 0x01B00000;
                 /* DEBT(REG): Reuse $3 for v1_pp to avoid a temporary move. */
-                register TargetPool *v1_pp __asm__("$3");
+                register P6ChrGroup *v1_pp __asm__("$3");
                 /* DEBT(ORDER): Keep v1_ph live at this instruction boundary. */
                 __asm__ volatile("" : "+r"(v1_ph));
-                v1_pp = (TargetPool *)(v1_ph + 0xA20);
+                v1_pp = (P6ChrGroup *)(v1_ph + 0xA20);
                 /* DEBT(ORDER): Keep v1_pp live at this instruction boundary. */
                 __asm__ volatile("" : "+r"(v1_pp));
                 if (v1_pp->count > 0) {
@@ -437,7 +425,7 @@ retry:
                         register int cnt __asm__("$3");
                         u32 a0_ph;
                         /* DEBT(REG): Build a0_pp directly in the argument register during call setup. */
-                        register TargetPool *a0_pp __asm__("$4");
+                        register P6ChrGroup *a0_pp __asm__("$4");
                         off = s8 << 2;
                         one = 1;
                         ptr = (int *)((u8 *)s5 + off);
@@ -448,7 +436,7 @@ retry:
                         a0_ph = 0x01B00000;
                         /* DEBT(ORDER): Keep a0_ph live at this instruction boundary. */
                         __asm__ volatile("" : "+r"(a0_ph));
-                        a0_pp = (TargetPool *)(a0_ph + 0xA20);
+                        a0_pp = (P6ChrGroup *)(a0_ph + 0xA20);
                         /* DEBT(ORDER): Keep a0_pp live at this instruction boundary. */
                         __asm__ volatile("" : "+r"(a0_pp));
                         cnt = a0_pp->count;
@@ -527,11 +515,11 @@ retry:
     case 13: {
         u32 v0_h = 0x01B00000;
         int i = 0;
-        TargetPool *v0_p;
+        P6ChrGroup *v0_p;
         int cnt;
         /* DEBT(ORDER): Keep v0_h live at this instruction boundary. */
         __asm__ volatile("" : "+r"(v0_h));
-        v0_p = (TargetPool *)(v0_h + 0xA20);
+        v0_p = (P6ChrGroup *)(v0_h + 0xA20);
         /* DEBT(ORDER): Keep v0_p live at this instruction boundary. */
         __asm__ volatile("" : "+r"(v0_p));
         cnt = v0_p->count;
@@ -560,7 +548,7 @@ retry:
                 register u32 v1_h __asm__("$3");
                 u8 *tptr;
                 {
-                    targetStride = sizeof(Target);
+                    targetStride = sizeof(P6ChrSlot);
                     tptr = poolBytes + i * targetStride;
                     stk.u.pair.arg = stk.direction;
                     a0 = sp_reg + (int)&((Frame *)0)->u;
@@ -805,7 +793,7 @@ retry:
                     int *pv0;
                     u32 a0_h;
                     /* DEBT(REG): Build a0_p directly in the argument register during call setup. */
-                    register TargetPool *a0_p __asm__("$4");
+                    register P6ChrGroup *a0_p __asm__("$4");
                     int pcnt;
                     int pval;
                     int ap;
@@ -817,7 +805,7 @@ retry:
                     a0_h = 0x01B00000;
                     /* DEBT(ORDER): Keep a0_h live at this instruction boundary. */
                     __asm__ volatile("" : "+r"(a0_h));
-                    a0_p = (TargetPool *)(a0_h + 0xA20);
+                    a0_p = (P6ChrGroup *)(a0_h + 0xA20);
                     /* DEBT(ORDER): Keep a0_p live at this instruction boundary. */
                     __asm__ volatile("" : "+r"(a0_p));
                     pcnt = a0_p->count;
