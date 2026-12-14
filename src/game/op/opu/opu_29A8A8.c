@@ -160,9 +160,9 @@ void opu_debug_check(void)
     if (!(pad[0] & 0x30)) {
         if (pad[0] & 0x800) {
             if (pad[2] & 0x100) {
-                obj0->callbacks->pool.f50(0);
+                obj0->callbacks->pool.releaseParticles(0);
                 if (obj1 != 0) {
-                    obj1->callbacks->pool.f50(0);
+                    obj1->callbacks->pool.releaseParticles(0);
                 }
                 opu_test_data_read(mode);
                 if (*(s8 *)(hw + 0x4) != 0) {
@@ -196,7 +196,7 @@ do_reload:
                 int h0 = *(int *)&D_00703E20;
                 opu_et_init();
                 obj0 = D_0054D5E8[0];
-                *(void **)((u8 *)obj0 + 0x50) = D_003737A0;
+                obj0->callbacks = &D_003737A0;
                 op_et_battle_init(h0);
                 func_00297578(*(int *)((u8 *)&D_00703E20 + 8));
             }
@@ -224,7 +224,7 @@ do_reload:
                 s8 saved = DBG.b15;
                 DBG.b15 = 0;
                 pool->f4C(0);
-                vt->f00(DBG.w34);
+                vt->init(DBG.w34);
                 pool->f5C(0);
                 DBG.b15 = saved;
             }
@@ -522,7 +522,7 @@ void opd_camera_change(int a) {
 }
 
 void func_0029B7D8(void) {
-    D_0054D5E8[0]->callbacks->pool.f50(0);
+    D_0054D5E8[0]->callbacks->pool.releaseParticles(0);
 }
 
 void func_0029B808(void) {

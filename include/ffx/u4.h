@@ -272,7 +272,6 @@ void *func_001F78C8(void *list, void *a, int b, int c, int d); /* as in r4.h */
 
 void *func_001F41C0(void *list, void *a, int b, int c, int d); /* as in q5.h */
 WorkEnt2 *func_00257BE8(WorkEnt2 *p, int id, u16 *out);
-void _pppAllFreePObject(Slot80 *s);
 
 void op_fp_effect_init(void);
 void op_oef2_texture_load(int *p, int a);

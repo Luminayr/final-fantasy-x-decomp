@@ -13,19 +13,6 @@ typedef struct OpChain10 {
     u32 padC;
 } OpChain10;
 
-/* DEBT(NAME): object with an operation table at +0x350 (opu_part_kill) */
-typedef struct V6Ops {
-    u8 pad[0x54];
-    void (*fn54)(int);
-} V6Ops;
-
-typedef struct V6Obj {
-    u8 pad[0x220];
-    int h220;
-    u8 pad224[0x12C];
-    V6Ops *ops;
-} V6Obj;
-
 /* DEBT(NAME): script work area at slot[0] reset by func_00283B00/func_00283B60 */
 typedef struct V6Sub {
     u8 pad0[0xC];
@@ -159,15 +146,7 @@ extern char D_00574CD8[]; /* "(op)\top_et_battle_effect_free( battle end )\n" */
 void func_00298D80(void);
 void op_et_battle_init(int h);
 
-/* DEBT(NAME): heap manager used by the 0x2B1448 wrappers; owner block holding its setup at +0xD0 */
 extern T6_PrOps D_0036F210[];
-typedef struct V6HeapOwner {
-    u8 pad0[0xBC];
-    Slot80 *slot;
-    u8 padC0[0x10];
-    HeapCfg *cfg;
-} V6HeapOwner;
-extern void *D_006EA8B0[];
 
 /* DEBT(NAME): argument block of func_00262E58 (halfword at 8) */
 typedef struct V6Arg8 {
@@ -201,10 +180,12 @@ typedef struct PointSpawnState {
     u16 delay;
 } PointSpawnState;
 
-/* DEBT(NAME): pool of 256 Slot80 records with an in-use table (func_002B1720 init, func_002B1CF8 release) */
-extern Slot80 D_006EACB0[0x100];
-extern void *D_00764A80;
-extern u8 D_003737A0[];
+enum { OP_PARTICLE_SLOTS = 0x100 };
+/* Zero marks a free slot, otherwise the key combines resource index and serial. */
+extern int D_006EA8B0[OP_PARTICLE_SLOTS];
+extern Slot80 D_006EACB0[OP_PARTICLE_SLOTS];
+extern OpusCallbacks *D_00764A80;
+extern OpusCallbacks D_003737A0;
 extern u8 D_00373820[];
 
 int _pppRunPart(void *a, int b); /* as in s6.h */

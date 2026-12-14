@@ -117,6 +117,7 @@ void op_init_ffx(void)
         VU0_OP("vrinit R, $vf31x");
     }
     {
+        /* DEBT(REG): test the first initialization flag in v1 */
         register s32 b10 __asm__("$3") = ((OpInitWork *)&D_00764990)->b10;
         if (b10 != 0) {
             if (*(s8 *)(d2 + 8) != 0) {
@@ -130,15 +131,15 @@ void op_init_ffx(void)
         }
     }
     if (((OpInitWork *)&D_00764990)->b14 == 0) {
-        register void (*fn)(s32) __asm__("$2");
-        register s32 b10_2 __asm__("$2");
+        int (*fn)(s32);
+        s32 b10_2;
         opu_et_init();
-        fn = *(void (**)(s32))&D_003737A0;
+        fn = D_003737A0.init;
         fn(0);
         ((OpInit703E20 *)&D_00703E20)->p08 = D_004F8620;
         b10_2 = ((OpInitWork *)&D_00764990)->b10;
         if (b10_2 != 0) {
-            register s32 b0d __asm__("$3");
+            register s32 b0d __asm__("$3"); /* DEBT(REG): branch on the second flag in v1 */
             opu_test_data_read(0);
             b0d = ((OpInitWork *)&D_00764990)->b0D;
             if (b0d != 0) {

@@ -397,20 +397,20 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
 {
     ScriptSub *sub = th->sub;
     int res = th->pool.res[sub->b1E];
-    int (**ops)(void *);
+    OpusPoolCallbacks *ops;
     float h, w;
     int v;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
         v = (s16)pc[2];
-        *(int **)((u8 *)sub + 0xD0) = op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]);
-        *((u8 *)sub + 0xD4) = v;
-        *(float *)((u8 *)sub + 0xDC) = (s16)pc[3] * 0.00390625f;
+        sub->data.particle.config = op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]);
+        sub->data.particle.partIndex = v;
+        sub->data.particle.scale = (s16)pc[3] * 0.00390625f;
         pc += 4;
-        ops = (int (**)(void *))(*(u8 **)((u8 *)th + 0x350) + 0x40);
-        ops[0](sub);
-        ops[1](sub);
+        ops = &th->pool.callbacks->pool;
+        ops->prepareParticle(sub);
+        ops->startParticle(sub);
         sub->bBB = 3;
         break;
     case 0x1000:
@@ -422,7 +422,7 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
         }
         h /= 18.0f;
         pc += 1;
-        *(float *)((u8 *)sub + 0xDC) *= h;
+        sub->data.particle.scale *= h;
         break;
     case 0x2000:
         v = func_002B7388(op_oef2_a_get((struct Oef2Hdr *)res, 8, (s16)pc[1]), (s16)pc[2]);
@@ -455,16 +455,16 @@ void pppSetMatrix_p(void *) __asm__("pppSetMatrix");
 
 u16 *opu_part_run(ScriptThread *th, u16 *pc)
 {
-    u8 *sub = (u8 *)th->sub;
-    u8 *p;
+    ScriptSub *sub = th->sub;
+    Slot80 *p;
     u8 *e;
-    float *f = (float *)th;
+    float *f = th->result.v00;
     s8 r;
     void *loc;
-    register u8 *base __asm__("$3"); /* DEBT(REG) */
+    register u8 *base __asm__("$3"); /* DEBT(REG): form the entry address from v1 */
 
-    if (sub[0xBB] == 3) {
-        if (*(s16 *)((u8 *)th + 0x212) != 0) {
+    if (sub->bBB == 3) {
+        if (th->h212 != 0) {
             D_006A3BC4 = -1;
         } else {
             D_006A3BC4 = 0;
@@ -473,65 +473,64 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         D_006A3BB0_f[1] = 1.0f;
         D_006A3BB0_f[2] = 1.0f;
         D_006A3BB0_f[3] = 1.0f;
-        p = *(u8 **)(sub + 0xBC);
-        if (owu_chr_drawoff_back[sub[0x18]] & sub[0xB3]) {
-            *(u16 *)(p + 0x70) = 0;
-            *(u16 *)(p + 0x72) = 0;
-            *(u16 *)(p + 0x74) = 0;
-            *(u16 *)(p + 0x76) = 0;
+        p = sub->pBC;
+        if (owu_chr_drawoff_back[sub->b18] & sub->bB3) {
+            p->scale[0] = 0;
+            p->scale[1] = 0;
+            p->scale[2] = 0;
+            p->scale[3] = 0;
         } else {
-            u8 *c = sub + 0xC8;
-            *(u16 *)(p + 0x70) = c[0] << 5;
-            *(u16 *)(p + 0x72) = c[1] << 5;
-            *(u16 *)(p + 0x74) = c[2] << 5;
-            *(u16 *)(p + 0x76) = c[3] << 5;
+            u8 *c = sub->data.particle.color;
+            p->scale[0] = c[0] << 5;
+            p->scale[1] = c[1] << 5;
+            p->scale[2] = c[2] << 5;
+            p->scale[3] = c[3] << 5;
         }
-        base = *(u8 **)(sub + 0xD0);
-        e = base + (sub[0xD4] * 16 + 0x20);
-        *(float *)(p + 0x40) = *(float *)(sub + 0x90);
-        *(float *)(p + 0x44) = *(float *)(sub + 0x94);
-        *(float *)(p + 0x48) = *(float *)(sub + 0x98);
-        *(float *)(p + 0x4C) = 1.0f;
-        f[0] = *(float *)(sub + 0x30) * 16.0f;
-        f[1] = *(float *)(sub + 0x34) * 16.0f;
-        f[2] = *(float *)(sub + 0x38) * 16.0f;
+        base = (u8 *)sub->data.particle.config;
+        e = base + (sub->data.particle.partIndex * 16 + 0x20);
+        p->pose.position.x = sub->pos[0];
+        p->pose.position.y = sub->pos[1];
+        p->pose.position.z = sub->pos[2];
+        p->pose.position.w = 1.0f;
+        f[0] = sub->v30[0] * 16.0f;
+        f[1] = sub->v30[1] * 16.0f;
+        f[2] = sub->v30[2] * 16.0f;
         f[3] = 1.0f;
         {
-            register u8 *q __asm__("$3") = p + 0x50; /* DEBT(REG) */
-            if (*(u16 *)(sub + 0xC0) & 1) {
+            register s32 *q __asm__("$3") = p->pose.angles; /* DEBT(REG): sqc2 addresses angles through v1 */
+            if (sub->data.particle.flags & 1) {
                 f[1] = -f[1];
             }
             VU0_LQC2(31, 0, th);
             VU0_OP("vftoi0.xyzw $vf31, $vf31");
             VU0_SQC2(31, 0, q);
         }
-        func_002DD068(p + 0x60, e, *(float *)(sub + 0xDC) * *(float *)(sub + 0x3C) * 0.00390625f);
+        func_002DD068(p->pose.scale, e, sub->data.particle.scale * sub->f3C * 0.00390625f);
         pppSetMatrix_p(p);
-        loc = opus_local_get(th, (ScriptSub *)sub);
+        loc = opus_local_get(th, sub);
         op_m_copy(D_006A3970, loc);
-        if (sub[0x19] & 0x80) {
-            /* DEBT(REG): pointer registers of the inlined 4-quad copy */
-            register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050;
-            register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70;
+        if (sub->b19 & 0x80) {
+            register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
+            register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
             OPU_PART_M_COPY(cq, cp);
         } else {
-            register u_long128 *cq __asm__("$7") = (u_long128 *)((u8 *)th + 0x2C0);
-            register u_long128 *cp __asm__("$6") = (u_long128 *)D_006A3A70;
-            __asm__ volatile("" : "+r"(cq) : "r"(cp));
+            register u_long128 *cq __asm__("$7") = (u_long128 *)th->m2C0; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
+            register u_long128 *cp __asm__("$6") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
+            __asm__ volatile("" : "+r"(cq) : "r"(cp)); /* DEBT(ORDER): compute both addresses before the quad loads */
             OPU_PART_M_COPY(cp, cq);
         }
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
-        if (sub[0xB2] & 1) {
+        if (sub->bB2 & 1) {
             D_006A3BCC = (u8 *)D_003F3950;
         } else {
-            D_006A3BCC = *(u8 **)((u8 *)th + 0x354);
+            D_006A3BCC = (u8 *)th->pool.w54;
         }
-        r = (*(int (**)(void *))(*(u8 **)((u8 *)th + 0x350) + 0x48))(th->sub);
-        if (sub[0xB2] & 1) {
+        r = th->pool.callbacks->pool.runParticle(th->sub);
+        if (sub->bB2 & 1) {
             D_003F3950 = (int)D_006A3BCC;
         } else {
-            *(u8 **)((u8 *)th + 0x354) = D_006A3BCC;
+            th->pool.w54 = (int)D_006A3BCC;
         }
         if (r == 0) {
             goto next;
@@ -543,14 +542,14 @@ next:
 }
 
 
-int opu_part_kill(V6Obj *o, int b)
+int opu_part_kill(ScriptThread *o, int b)
 {
-    o->ops->fn54(o->h220);
+    o->pool.callbacks->pool.releaseSub(o->sub);
     return b + 2;
 }
 
-u32 func_002A5488(char *a) {
-    return *(u32 *)(a + 0x14) > 0xFFFFF; /* DEBT(CAST): record type unknown, word at +0x14 */
+u32 func_002A5488(const HeapCfg *config) {
+    return (u32)config->res > 0xFFFFF;
 }
 
 int func_002A7620(int id, int seq, int flag);

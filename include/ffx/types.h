@@ -3818,7 +3818,7 @@ typedef struct PppMngFull {
     s32 count;                 /* runtime classes */
     u8 looping;
     u8 stopMode;
-    u16 h1E;
+    u16 slotIndex;
     float bounds[3];
     T6_PrDef *p2C;
     ScriptWork *list;
@@ -3980,22 +3980,37 @@ typedef struct ScriptSub {
             s16 hF2, hF4;
             u8 padF6[0xA];
         } draw;
+        struct {
+            u16 flags;
+            u8 padC2[6];
+            u8 color[4];
+            u8 padCC[4];
+            HeapCfg *config;
+            u8 partIndex;
+            u8 padD5[7];
+            float scale;
+        } particle;
     } data;
 } ScriptSub;
 
 struct OpusPool;
 typedef struct OpusPoolCallbacks {
-    u8 pad40[0xC];
+    void (*prepareParticle)(ScriptSub *);
+    int (*startParticle)(ScriptSub *);
+    int (*runParticle)(ScriptSub *);
     void (*f4C)(int);
-    int (*f50)(int);
+    int (*releaseParticles)(int);
     void (*releaseSub)(ScriptSub *);
     u8 pad58[4];
     int (*f5C)(int);
     void (*initMemory)(struct OpusPool *);
 } OpusPoolCallbacks;
 
+/* Only runParticle has a consumed result among the particle operations.
+ * The initializer, start and bulk release use the int dispatch ABI
+ * but leave the return register unspecified. */
 typedef struct OpusCallbacks {
-    int (*f00)(int);
+    int (*init)(int);
     u8 pad04[0x3C];
     OpusPoolCallbacks pool;
 } OpusCallbacks;

@@ -6,15 +6,15 @@
 #include "ffx/r6.h"
 #include "ffx/v6.h"
 
-void func_002B1720(void)
+int func_002B1720(int unused)
 {
     Slot80 *s = D_006EACB0;
     int i;
 
-    D_00764A80 = D_003737A0;
-    for (i = 0; i < 0x100; i++) {
+    D_00764A80 = &D_003737A0;
+    for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
         func_002EF0D0(s, 0, sizeof(Slot80));
-        s->h1E = i;
+        s->slotIndex = i;
         s++;
         D_006EA8B0[i] = 0;
     }
@@ -129,41 +129,24 @@ void func_002B19C8(void)
     D_003F3948 = 0;
 }
 
-void func_002B1A48(V6HeapOwner *o)
+void func_002B1A48(ScriptSub *o)
 {
-    HeapCfg *c = o->cfg;
+    HeapCfg *c = o->data.particle.config;
     HeapMgr *m = &D_006F2CB0;
 
     m->res = c->res;
     m->tbl = c->tbl;
     m->grp = c->grp;
     D_006A3924 = m;
-    if (func_002A5488((char *)c) == 0) {
+    if (func_002A5488(c) == 0) {
         _pppInitData(c, D_0036F210);
     }
 }
 
 extern char D_00575AF0[];
-struct PppMngFull;
-
-typedef struct OpPartOwner {
-    u8 pad0[0x1A];
-    u16 partId;
-    u8 pad1C[2];
-    u8 resIdx;
-    u8 pad1F[0xBC - 0x1F];
-    Slot80 *slot;
-    u8 padC0[0x10];
-    union {
-        HeapCfg *p;
-        u8 b[4];
-    } cfg;
-    u8 subIdx;
-} OpPartOwner;
-
-void func_002B1AB8(OpPartOwner *o)
+int func_002B1AB8(ScriptSub *o)
 {
-    HeapCfg *c = o->cfg.p;
+    HeapCfg *c = o->data.particle.config;
     HeapMgr *m = &D_006F2CB0;
     s16 i;
     int key;
@@ -172,15 +155,15 @@ void func_002B1AB8(OpPartOwner *o)
     m->tbl = c->tbl;
     m->grp = c->grp;
     D_006A3924 = m;
-    key = (o->resIdx << 16) + o->partId;
-    for (i = 0; i < 0x100; i++) {
-        if ((int)D_006EA8B0[i] == key) {
+    key = (o->b1E << 16) + o->serial;
+    for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
+        if (D_006EA8B0[i] == key) {
             D_006A3924 = &D_006F2CB0;
             _pppAllFreePObject(&D_006EACB0[i]);
             goto found;
         }
     }
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
         if (D_006EA8B0[i] == 0) {
             goto found;
         }
@@ -189,15 +172,15 @@ void func_002B1AB8(OpPartOwner *o)
     func_002EA328(1);
 found:
     D_006A3924 = &D_006F2CB0;
-    D_006EA8B0[i] = (void *)key;
-    o->slot = &D_006EACB0[i];
-    _pppStartPart(&D_006EACB0[i], 0x1000, o->cfg.p->parts[o->subIdx], 1);
+    D_006EA8B0[i] = key;
+    o->pBC = &D_006EACB0[i];
+    _pppStartPart(&D_006EACB0[i], 0x1000, o->data.particle.config->parts[o->data.particle.partIndex], 1);
 }
 
-int op_part_run(V6HeapOwner *o)
+int op_part_run(ScriptSub *o)
 {
-    Slot80 *s = o->slot;
-    HeapCfg *c = o->cfg;
+    Slot80 *s = o->pBC;
+    HeapCfg *c = o->data.particle.config;
     HeapMgr *m = &D_006F2CB0;
     int r;
 
@@ -208,7 +191,7 @@ int op_part_run(V6HeapOwner *o)
     r = _pppRunPart(s, 0x30);
     if (r != 0) {
         D_006A3924 = m;
-        D_006EA8B0[s->h1E] = 0;
+        D_006EA8B0[s->slotIndex] = 0;
         _pppAllFreePObject(s);
     }
     return r;
@@ -217,12 +200,12 @@ int op_part_run(V6HeapOwner *o)
 void func_002B1CF0(void) {
 }
 
-void func_002B1CF8(void)
+int func_002B1CF8(int unused)
 {
     int i;
 
     D_006A3924 = &D_006F2CB0;
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
         if (D_006EA8B0[i] != 0) {
             D_006EA8B0[i] = 0;
             D_006A3924 = &D_006F2CB0;
@@ -231,28 +214,27 @@ void func_002B1CF8(void)
     }
 }
 
-void _pppAllFreePObject(void *s);
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_002B1D88(void *arg0) {
-    void *temp_16;
-    u32 hi;
-    HeapMgr *val;
-    void *a0;
+void func_002B1D88(ScriptSub *sub)
+{
+    if (sub->bBB == 3) {
+        Slot80 *slot = sub->pBC;
+        if (slot != 0) {
+            /* DEBT(FAKE): split the D_006A3924 store to put its high half
+             * in the branch delay slot before loading the manager address. */
+            u32 hi = 0x006A0000;
+            HeapMgr *manager;
+            Slot80 *arg;
 
-    if ((*(u8 *)((u8 *)(arg0) + (0xBB))) == 3) {
-        temp_16 = (*(void **)((u8 *)(arg0) + (0xBC)));
-        if (temp_16 != 0) {
-            hi = 0x006A0000;
-            __asm__ volatile("" : "+r"(hi));
-            val = &D_006F2CB0;
-            __asm__ volatile("" : "+r"(val));
-            a0 = temp_16;
-            __asm__ volatile("" : "+r"(a0));
-            *(HeapMgr **)(hi + 0x3924) = val;
-            _pppAllFreePObject(a0);
-            (*(void **)((u8 *)(arg0) + (0xBC))) = 0;
-            D_006EA8B0[(*(u16 *)((u8 *)(temp_16) + (0x1E)))] = 0;
-            (*(u8 *)((u8 *)(arg0) + (0xBB))) = 0U;
+            __asm__ volatile("" : "+r"(hi)); /* DEBT(ORDER): load the store base first */
+            manager = &D_006F2CB0;
+            __asm__ volatile("" : "+r"(manager)); /* DEBT(ORDER): complete the manager address before a0 */
+            arg = slot;
+            __asm__ volatile("" : "+r"(arg)); /* DEBT(ORDER): keep the store in the call delay slot */
+            *(HeapMgr **)(hi + 0x3924) = manager;
+            _pppAllFreePObject(arg);
+            sub->pBC = 0;
+            D_006EA8B0[slot->slotIndex] = 0;
+            sub->bBB = 0;
         }
     }
 }
