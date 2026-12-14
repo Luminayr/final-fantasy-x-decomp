@@ -29,6 +29,14 @@ for p in src_files:
     # a trailing comment between `)` and `{` (e.g. `void f(int a) /* DEBT(TYPE): ... */`) is allowed
     text = open(p).read()
     names = set(re.findall(r"^[A-Za-z_][\w \*]*?\b([A-Za-z_]\w*)\s*\([^;{]*\)(?:\s*/\*(?:[^*]|\*(?!/))*\*/)*(?:[^;{}()]*;)*\s*\{", text, re.M))
+    # Single-argument macros that define a function named by their argument,
+    # e.g. DEFINE_MODEL_LIGHT. Require the opening brace in the macro body.
+    if "#define" in text:
+        for macro, _ in re.findall(
+            r"^#define[ \t]+(\w+)\((\w+)\)[ \t]*\\\n"
+            r"[ \t]*[\w *]+[ \t*]\2\([^;{}]*?\)[ \t]*\\\n[ \t]*\{", text, re.M
+        ):
+            names.update(re.findall(rf"^{macro}\((\w+)\)[ \t]*$", text, re.M))
     # GNU nested functions can have their own entries in the resident symbol map.
     names.update(re.findall(
         r"^[ \t]+(?:void|int|unsigned|signed|float|double|long|short|char|[us](?:8|16|32|64))[ \t*]+"
@@ -109,7 +117,7 @@ if not json_output:
 jt_total = sum(1 for l in open(f"{root}/config/rodata_layout.txt") if l.startswith("jtbl")) if os.path.exists(f"{root}/config/rodata_layout.txt") else 0
 jt_asm = sum(open(p).read().count("INCLUDE_RODATA(") for p in src_files)
 if jt_total and not json_output:
-    print(f"  jump-table functions: {jt_total - jt_asm}/{jt_total} are C, {jt_asm} still INCLUDE_ASM+INCLUDE_RODATA")
+    print(f"  jump-table functions: {jt_total - jt_asm}/{jt_total} are C, {jt_asm} with separately included rodata")
 
 debt = collections.Counter(); where = collections.defaultdict(list)
 for p in src_files + sorted(glob.glob(f"{root}/include/**/*.h", recursive=True)):
@@ -269,7 +277,7 @@ else:
             print(f"    distinct bodies: {overlays['distinct_matched_bytes']}/{overlays['distinct_function_bytes']} bytes = "
                   f"{overlays['distinct_coverage_percent']:.2f}% (tools/overlay_map.py)")
             if overlays.get("decompilable_coverage_percent") is not None:
-                print(f"    proven handwritten overlay aliases: {overlay_proven} bytes; adjusted C coverage {overlay_decomp_pct:.2f}%")
+                print(f"    proven handwritten overlay code: {overlay_proven} bytes; adjusted C coverage {overlay_decomp_pct:.2f}%")
                 print(f"    unverified VU0/MMI policy-asm candidates: {overlays['policy_assembly_bytes']} bytes "
                       f"(heuristic; still counted in the denominator until proven handwritten)")
         else:

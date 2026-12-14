@@ -7,26 +7,25 @@ with compiled code that matches the original game.
 
 ## Progress
 
-C coverage excludes proven handwritten assembly from its denominator. For the overlays, a function counts as
-proven only when its own instructions show it is assembly as a whole. Other VU0/MMI candidates remain
-in the denominator until individually verified.
+All catalogued decompilable functions in the main executable and all 584 battle-effect overlays have matching C code.
+The [code map](docs/codemap.svg) shows where the remaining handwritten assembly lives.
 
-| Part | Files | Code in C | Functions in C | Proven handwritten asm (outside the counts) |
-|---|---:|---:|---:|---|
-| Main ELF | 1 | 100.00% | 11,399 / 11,399 | 210 functions, 109 KB (`INCLUDE_HASM`) |
-| Completed overlays | 408 | 100% | 408 / 584 fully matched | none |
-| Partially decompiled overlays | 176 | 87.47% | 170 of them have only VU0/MMI code left (proven handwritten parts excluded); 83.98% of distinct decompilable overlay bytes are C | 1.46 MB proven handwritten: functions whose own instructions prove asm (see `docs/ASM_POLICY.md`) |
+| Part | Files | C coverage | Matched code | Proven handwritten assembly |
+|---|---:|---:|---|---|
+| Main ELF | 1 | 100% | 11,402 / 11,402 functions | 210 functions using `INCLUDE_HASM` |
+| Battle-effect overlays | 584 | 100% | 451 entirely in C, 133 combining C and assembly | 657 function instances, 1,456,624 bytes |
 | IOP (`IOPSOUND.IRX`) | 1 (+24 SDK) | 100% | 422 / 422 functions in C. The full 90,240-byte `.text` matches, including 67 SDK import stubs. | 24 Sony SDK modules |
 | VU1 (`.vutext`) | 2 | 100% | 1,788 / 1,788 insns (14.0 KB microcode, built from `vu/*.vsm`) | none |
 
-**About 95.77% of known EE code** is C by code size across Main ELF + 584 battle-effect overlays (proven handwritten assembly left out).
-Across all 584 overlays, C matches **95.25%** after excluding the proven assembly (87.05% of all overlay code). Another 696,460 bytes flagged by the VU0/MMI heuristic remain open (190,716 distinct bytes).
-Overlay sizes and function counts are estimates; shared code counts in each overlay. See the [IOP & VU1 inventory](docs/IOP_VU_INVENTORY.md) and visual [code map](docs/codemap.svg).
+C coverage excludes [proven handwritten assembly](docs/ASM_POLICY.md). Including that assembly in the denominator,
+C accounts for **91.92% of known EE function bytes** across the main ELF and overlays. Overlay sizes are estimates.
+Counting repeated code in every container gives 91.60% C across overlays, or 98.07% when counting distinct bodies once.
 
-Resident C-body coverage includes routines with handwritten sequences explicitly marked `DEBT(FAKE)` in source.
+A matching C body can still contain inline assembly and compiler workarounds. The remaining work includes
+recovering types, naming fields and reducing [decompilation debt](docs/STYLE.md) while preserving the original bytes.
 
-Every one of the 584 known overlays now has matching C code.
-Run `python3 -P tools/status.py` for current numbers.
+Run `python3 -P tools/status.py` for current numbers and `python3 -P tools/codemap.py` to regenerate the map.
+See the [IOP and VU1 inventory](docs/IOP_VU_INVENTORY.md) for the other processors.
 
 ## Getting started
 

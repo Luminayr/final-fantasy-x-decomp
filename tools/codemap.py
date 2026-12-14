@@ -221,9 +221,9 @@ def build_svg():
 
     # KPI Cards
     cards = [
-        ("Main ELF (SCES_504.90)", f"{elf_decomp:.2f}%", f"C; {stats['open_bytes']/1024:.1f} KB open", f"{stats['c_funcs']:,} / {stats['total_funcs'] - stats['policy_funcs']:,} funcs  |  + {stats['policy_funcs']} HASM outside", C_MATCH),
-        ("584 EE Overlays", f"{ovl_decomp:.2f}%", f"C; {ovl['policy_assembly_bytes']/1e6:.2f} MB VU0/MMI unverified", f"{ovl_full} / {ovl_tot} full containers ({100*ovl_full/ovl_tot:.1f}%)", C_CYAN),
-        ("Combined Known EE", f"~{comb_decomp:.2f}%", f"C; + {(comb_tot-comb_decomp_tot)/1e6:.2f} MB HASM outside", f"{comb_num/1e6:.2f} / {comb_decomp_tot/1e6:.2f} MB  |  open {(comb_decomp_tot-comb_num)/1e6:.2f} MB", "#38bdf8"),
+        ("Main ELF (SCES_504.90)", f"{elf_decomp:.2f}%", f"C · {stats['open_bytes']/1024:.1f} KB open", f"{stats['c_funcs']:,} / {stats['total_funcs'] - stats['policy_funcs']:,} funcs  |  + {stats['policy_funcs']} HASM outside", C_MATCH),
+        ("584 EE Overlays", f"{ovl_decomp:.2f}%", f"C · {ovl['open_bytes']:,} open bytes", f"{ovl_full} / {ovl_tot} all-C containers ({100*ovl_full/ovl_tot:.1f}%)", C_CYAN),
+        ("Combined Known EE", f"~{comb_decomp:.2f}%", f"C · {(comb_tot-comb_decomp_tot)/1e6:.2f} MB proven asm excluded", f"{comb_num/1e6:.2f} / {comb_decomp_tot/1e6:.2f} MB  |  open {(comb_decomp_tot-comb_num)/1e6:.2f} MB", "#38bdf8"),
         ("IOP & VU1", f"VU1 {vu_pct:.0f}% · IOP {iop_decomp:.1f}%", f"VU1: {vu['total_instructions']:,} insns | IOP: {iop_mfuncs}/{iop_tfuncs} funcs", f"IOPSOUND {iop_mbytes/1024:.1f}/{iop_cbytes/1024:.1f} KB C89  |  + 24 SDK IRX", C_MATCH if vu_from_src else C_PURPLE),
     ]
     cw = 322
@@ -336,13 +336,13 @@ def build_svg():
         by += 27
 
     # Right card: 584 Battle-Effect Overlays Tile Matrix
-    ovl_pol_only = sum(1 for c in ovl["per_container"] if c["state"] != "full" and c["open_bytes"] - c["policy_asm_bytes"] <= 0)
+    ovl_mixed = sum(1 for c in ovl["per_container"] if c["state"] != "full" and c["open_bytes"] == 0 and c.get("proven_handwritten_bytes", 0) > 0)
     svg.append(f'<rect x="{right_x}" y="{y1}" width="{right_w}" height="{sec2_h}" rx="8" fill="{CARD}" stroke="{BORDER}"/>')
     svg.append(f'<text x="{right_x+16}" y="{y1+28}" class="h2">3. 584 EE Battle-Effect Overlays (group11)</text>')
-    svg.append(f'<text x="{right_x+16}" y="{y1+46}" class="small muted">Each tile = 1 container. {ovl_full}/584 ({100*ovl_full/ovl_tot:.1f}%) fully matched; {ovl_pol_only} more lack only unverified VU0/MMI code; 0 untouched.</text>')
+    svg.append(f'<text x="{right_x+16}" y="{y1+46}" class="small muted">Each tile represents one container. {ovl_full} are entirely C and {ovl_mixed} combine matched C with proven assembly.</text>')
 
     # Tile legend
-    tleg = [(C_MATCH, f"100% Full ({ovl_full})"), ("#10b981", f"only VU0/MMI left ({ovl_pol_only})"), (C_CYAN, "90–99.9%"), (C_AMBER, "70–89.9%"), (C_OPEN, "<70%")]
+    tleg = [(C_MATCH, f"All C ({ovl_full})"), ("#10b981", f"C + proven asm ({ovl_mixed})"), (C_CYAN, "90–99.9%"), (C_AMBER, "70–89.9%"), (C_OPEN, "<70%")]
     tx = right_x + 16
     for col, lbl in tleg:
         svg.append(f'<rect x="{tx}" y="{y1+58}" width="10" height="10" rx="2" fill="{col}"/>')
@@ -354,7 +354,7 @@ def build_svg():
         size = c["code_bytes"] - c.get("proven_handwritten_bytes", 0)
         return 100.0 * c["matched_bytes"] / size if size else 100.0
 
-    per_c = sorted(ovl["per_container"], key=lambda c: (c["state"] == "full", c["open_bytes"] - c["policy_asm_bytes"] <= 0, ovl_decomp_pct(c), -c["open_bytes"]), reverse=True)
+    per_c = sorted(ovl["per_container"], key=lambda c: (c["state"] == "full", c["open_bytes"] == 0 and c.get("proven_handwritten_bytes", 0) > 0, ovl_decomp_pct(c), -c["open_bytes"]), reverse=True)
     cols = 25
     tile = 21
     gap = 4
@@ -367,7 +367,7 @@ def build_svg():
         dp = ovl_decomp_pct(c)
         if c["state"] == "full":
             fill = C_MATCH
-        elif c["open_bytes"] - c["policy_asm_bytes"] <= 0:
+        elif c["open_bytes"] == 0 and c.get("proven_handwritten_bytes", 0) > 0:
             fill = "#10b981"
         elif dp >= 90.0:
             fill = C_CYAN
