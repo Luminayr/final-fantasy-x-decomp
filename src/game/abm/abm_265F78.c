@@ -22,7 +22,8 @@ int func_00265FB8(int i)
     return tab.v[i];
 }
 
-float func_00265FF8(void) {
+float func_00265FF8(int i)
+{
     return 4.0f;
 }
 

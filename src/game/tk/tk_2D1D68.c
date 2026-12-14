@@ -242,28 +242,27 @@ void func_002D2370(void)
     func_002D20D0(func_002D3E78);
 }
 
-s32 _m2c_func_002D24F8_func_002F83F0() __asm__("func_002F83F0");
-extern s32 _m2c_func_002D24F8_D_00788BC0[] __asm__("D_00788BC0");
-extern s32 _m2c_func_002D24F8_D_0078AC50[] __asm__("D_0078AC50");
-extern s32 _m2c_func_002D24F8_D_0078AC58[] __asm__("D_0078AC58");
-extern s32 _m2c_func_002D24F8_D_0078AC80 __asm__("D_0078AC80");
-void func_002D24F8(void) {
+/* DEBT(TYPE): DeleteSema returns s32 (SDK); funcs.h declares it void, this caller was compiled against an int prototype */
+#define func_002F83F0_s32(sema) (((s32 (*)(s32))func_002F83F0)(sema))
+
+void func_002D24F8(void)
+{
     s32 i;
     s32 j;
-    s32 temp_2;
+    s32 tid;
 
     func_002D3F80();
     for (i = 0; i < 3; i++) {
-        temp_2 = func_002D1F18(i);
-        func_002F8230(temp_2);
-        func_002F81F0(temp_2);
-        _m2c_func_002D24F8_func_002F83F0(_m2c_func_002D24F8_D_00788BC0[i]);
+        tid = func_002D1F18(i);
+        func_002F8230(tid);
+        func_002F81F0(tid);
+        func_002F83F0_s32(D_00788BC0[i]);
     }
-    _m2c_func_002D24F8_func_002F83F0(_m2c_func_002D24F8_D_0078AC80);
+    func_002F83F0_s32(D_0078AC80);
     for (j = 0; j < 1; j++) {
-        _m2c_func_002D24F8_func_002F83F0(_m2c_func_002D24F8_D_0078AC58[j]);
-        func_002F8230(_m2c_func_002D24F8_D_0078AC50[j]);
-        func_002F81F0(_m2c_func_002D24F8_D_0078AC50[j]);
+        func_002F83F0_s32(D_0078AC58[j]);
+        func_002F8230(D_0078AC50[j]);
+        func_002F81F0(D_0078AC50[j]);
     }
     func_002D3FB0();
     func_002D20D0(0);

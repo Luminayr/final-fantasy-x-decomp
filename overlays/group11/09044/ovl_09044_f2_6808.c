@@ -69,7 +69,7 @@ typedef struct F2Model {
 void *op_malloc(void *heap, int size);
 F2Sub *opus_no_get(void *obj300, F2Sub *sub, int id);
 void *opus_local_get(F2Th *th, F2Sub *sub);
-void opus_rt_m_chara(void *dst, int chr, void *pos, float *rot, float scale, int flag);
+void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 F2Model *rcefChrDraw(F2DrawCtx *ctx, F2Th *th, void *obj300, F2Sub *sub, int id);
 void func_002B0DC8(F2DrawCtx *ctx, F2Th *th, void *obj300, F2Sub *sub, s16 *pc);
 void *op_oef2_a_get(void *res, int type, int id);
@@ -135,7 +135,7 @@ s16 *func_01B06808(F2Th *th, s16 *pc)
         work = sub->work = op_malloc(th->heap, func_01B06FD0(a, n));
         MMI_SQ_ZERO(0, th);
         pc += 3;
-        opus_rt_m_chara(m80_p, sub->chr, th, sub->rot, 256.0f, th->b21E);
+        opus_rt_m_chara(m80_p, sub->chr, 256.0f, th, sub->rot, th->b21E);
         func_01B07018(work, a, m80_p, n);
         break;
     case 0x5000:
@@ -145,7 +145,7 @@ s16 *func_01B06808(F2Th *th, s16 *pc)
         other = opus_no_get(obj, sub, pc[1]);
         MMI_SQ_ZERO(0, th);
         th->m00[0][1] = sub->pos[1];
-        opus_rt_m_chara(m80_p, sub->chr, th, sub->rot, 256.0f, th->b21E);
+        opus_rt_m_chara(m80_p, sub->chr, 256.0f, th, sub->rot, th->b21E);
         f = work->f24 - (work->f24 - work->f14) * other->f44 * (1.0f / 256);
         a = op_oef2_a_get(res, 4, pc[2]);
         pc += 4;
@@ -160,7 +160,7 @@ s16 *func_01B06808(F2Th *th, s16 *pc)
         th->m00[0][1] = sub->pos[1];
         flag = 0;
         ctx = &th->ctx;
-        opus_rt_m_chara(m80_p, sub->chr, th, sub->rot, 256.0f, th->b21E);
+        opus_rt_m_chara(m80_p, sub->chr, 256.0f, th, sub->rot, th->b21E);
         a = rcefChrDraw(ctx, th, obj, sub, pc[2]);
         ctx->p2C = m80;
         ctx->p24 = m40;

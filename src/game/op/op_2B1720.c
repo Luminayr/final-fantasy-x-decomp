@@ -232,7 +232,7 @@ void func_002B1CF8(void)
     }
 }
 
-void _m2c_func_002B1D88__pppAllFreePObject(void *) __asm__("_pppAllFreePObject");
+void _pppAllFreePObject(void *s);
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void func_002B1D88(void *arg0) {
     void *temp_16;
@@ -250,7 +250,7 @@ void func_002B1D88(void *arg0) {
             a0 = temp_16;
             __asm__ volatile("" : "+r"(a0));
             *(HeapMgr **)(hi + 0x3924) = val;
-            _m2c_func_002B1D88__pppAllFreePObject(a0);
+            _pppAllFreePObject(a0);
             (*(void **)((u8 *)(arg0) + (0xBC))) = 0;
             D_006EA8B0[(*(u16 *)((u8 *)(temp_16) + (0x1E)))] = 0;
             (*(u8 *)((u8 *)(arg0) + (0xBB))) = 0U;

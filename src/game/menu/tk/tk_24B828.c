@@ -18,6 +18,9 @@
 #undef TkMenuGetArmor
 Task *func_002346D8(int a, int b);
 int TkMenuGetArmor(int idx);
+u8 TkMenuGetPlayerFromIndex(int i); /* also in t6.h, which conflicts with s5.h here */
+u8 func_00242798(int i);
+extern u16 D_0069BE6A;
 int TkMenuGetWeapon(int idx);
 void func_00237E28(int x, int y, void *w);
 void func_002274A0(int a, int b, int c, int d);
@@ -790,108 +793,62 @@ void func_0024D108(int a0, int a1) {
     TkMenuSetHP(a0, v);
 }
 
-extern u16 _m2c_func_0024D168_D_0069BE6A __asm__("D_0069BE6A");
-u8 _m2c_func_0024D168_TkMenuGetPlayerFromIndex(int i) __asm__("TkMenuGetPlayerFromIndex");
-u8 _m2c_func_0024D168_func_00242798(int i) __asm__("func_00242798");
-/* DEBT(FAKE) */
-void func_0024D168(s32 arg0) {
-    u8 sp[0x10];
-    OfsTbl *temp_2;
-    s32 temp_2_2;
-    s32 temp_2_4;
-    s32 temp_5;
-    register s32 var_16 __asm__("$16");
-    u32 var_2;
-    u8 temp_2_3;
-    u8 temp_2_5;
-    u32 temp_3;
+void func_0024D168(s32 chr)
+{
+    s32 buf[4];
+    OfsTbl *rec;
+    int i;
+    int n;
+    int v;
 
-    temp_5 = func_0024CF48((s32) _m2c_func_0024D168_D_0069BE6A, arg0, 0);
+    v = func_0024CF48(D_0069BE6A, chr, 0);
     if (D_0069BE6C == 1) {
-        func_0024D108(arg0, temp_5);
+        func_0024D108(chr, v);
         return;
     }
-    temp_2 = TkMsGetRomItem((s32) _m2c_func_0024D168_D_0069BE6A, sp);
-    temp_3 = (u8) temp_2->b22;
-    var_2 = temp_3 >> 7;
-    if (var_2 != 0) {
-        var_16 = 0;
-        temp_2_2 = TkMenuGetSummonListMax();
-        if (temp_2_2 > 0) {
-            do {
-                temp_2_3 = _m2c_func_0024D168_func_00242798(var_16);
-                var_16 += 1;
-                func_0024D108((s32) temp_2_3, func_0024CF48((s32) _m2c_func_0024D168_D_0069BE6A, (s32) temp_2_3, 0));
-            } while (var_16 < temp_2_2);
+    rec = TkMsGetRomItem(D_0069BE6A, buf);
+    if (rec->b22 >> 7) {
+        n = TkMenuGetSummonListMax();
+        for (i = 0; i < n; i++) {
+            chr = func_00242798(i);
+            func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
-        temp_3 = (u8) temp_2->b22;
-        var_2 = temp_3 >> 6;
-    } else {
-        var_2 = temp_3 >> 6;
     }
-    if (var_2 & 1) {
-        __asm__ volatile("" : "+r"(var_16));
-        var_16 = 0;
-        temp_2_4 = func_00242818();
-        if (temp_2_4 > 0) {
-            do {
-                temp_2_5 = _m2c_func_0024D168_TkMenuGetPlayerFromIndex(var_16);
-                var_16 += 1;
-                func_0024D108((s32) temp_2_5, func_0024CF48((s32) _m2c_func_0024D168_D_0069BE6A, (s32) temp_2_5, 0));
-            } while (var_16 < temp_2_4);
+    if ((rec->b22 >> 6) & 1) {
+        n = func_00242818();
+        for (i = 0; i < n; i++) {
+            chr = TkMenuGetPlayerFromIndex(i);
+            func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
     }
 }
 
-extern u16 _m2c_func_0024D2B0_D_0069BE6A __asm__("D_0069BE6A");
-u8 _m2c_func_0024D2B0_TkMenuGetPlayerFromIndex(int i) __asm__("TkMenuGetPlayerFromIndex");
-u8 _m2c_func_0024D2B0_func_00242798(int i) __asm__("func_00242798");
-/* DEBT(FAKE) */
-void func_0024D2B0(s32 a, s32 idx) {
-    u8 sp[0x10];
-    OfsTbl *temp_2;
-    s32 temp_2_2;
-    s32 temp_2_4;
-    s32 temp_5;
-    register s32 var_16 __asm__("$16");
-    u32 var_2;
-    u8 temp_2_3;
-    u8 temp_2_5;
-    u32 temp_3;
+void func_0024D2B0(s32 chr, s32 idx)
+{
+    s32 buf[4];
+    OfsTbl *rec;
+    int i;
+    int n;
+    int v;
 
-    temp_5 = func_0024D038((s32) _m2c_func_0024D2B0_D_0069BE6A, idx);
+    v = func_0024D038(D_0069BE6A, idx);
     if (D_0069BE6C == 1) {
-        func_0024D108(a, temp_5);
+        func_0024D108(chr, v);
         return;
     }
-    temp_2 = MsGetRomPlyCommand((s32) _m2c_func_0024D2B0_D_0069BE6A, sp);
-    temp_3 = (u8) temp_2->b22;
-    var_2 = temp_3 >> 7;
-    if (var_2 != 0) {
-        var_16 = 0;
-        temp_2_2 = TkMenuGetSummonListMax();
-        if (temp_2_2 > 0) {
-            do {
-                temp_2_3 = _m2c_func_0024D2B0_func_00242798(var_16);
-                var_16 += 1;
-                func_0024D108((s32) temp_2_3, func_0024CF48((s32) _m2c_func_0024D2B0_D_0069BE6A, (s32) temp_2_3, 0));
-            } while (var_16 < temp_2_2);
+    rec = MsGetRomPlyCommand(D_0069BE6A, buf);
+    if (rec->b22 >> 7) {
+        n = TkMenuGetSummonListMax();
+        for (i = 0; i < n; i++) {
+            chr = func_00242798(i);
+            func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
-        temp_3 = (u8) temp_2->b22;
-        var_2 = temp_3 >> 6;
-    } else {
-        var_2 = temp_3 >> 6;
     }
-    if (var_2 & 1) {
-        __asm__ volatile("" : "+r"(var_16));
-        var_16 = 0;
-        temp_2_4 = func_00242818();
-        if (temp_2_4 > 0) {
-            do {
-                temp_2_5 = _m2c_func_0024D2B0_TkMenuGetPlayerFromIndex(var_16);
-                var_16 += 1;
-                func_0024D108((s32) temp_2_5, func_0024CF48((s32) _m2c_func_0024D2B0_D_0069BE6A, (s32) temp_2_5, 0));
-            } while (var_16 < temp_2_4);
+    if ((rec->b22 >> 6) & 1) {
+        n = func_00242818();
+        for (i = 0; i < n; i++) {
+            chr = TkMenuGetPlayerFromIndex(i);
+            func_0024D108(chr, func_0024CF48(D_0069BE6A, chr, 0));
         }
     }
 }
@@ -905,55 +862,32 @@ void func_0024D3F0(int a0, int a1) {
     TkMenuSetMP(a0, v);
 }
 
-extern u16 _m2c_func_0024D450_D_0069BE6A __asm__("D_0069BE6A");
-u8 _m2c_func_0024D450_TkMenuGetPlayerFromIndex(int i) __asm__("TkMenuGetPlayerFromIndex");
-u8 _m2c_func_0024D450_func_00242798(int i) __asm__("func_00242798");
-/* DEBT(FAKE) */
-void func_0024D450(s32 arg0) {
-    u8 sp[0x10];
-    OfsTbl *temp_2;
-    s32 temp_2_2;
-    s32 temp_2_4;
-    s32 temp_5;
-    register s32 var_16 __asm__("$16");
-    u32 var_2;
-    u8 temp_2_3;
-    u8 temp_2_5;
-    u32 temp_3;
+void func_0024D450(s32 chr)
+{
+    s32 buf[4];
+    OfsTbl *rec;
+    int i;
+    int n;
+    int v;
 
-    temp_5 = func_0024CF48((s32) _m2c_func_0024D450_D_0069BE6A, arg0, 1);
+    v = func_0024CF48(D_0069BE6A, chr, 1);
     if (D_0069BE6C == 1) {
-        func_0024D3F0(arg0, temp_5);
+        func_0024D3F0(chr, v);
         return;
     }
-    temp_2 = TkMsGetRomItem((s32) _m2c_func_0024D450_D_0069BE6A, sp);
-    temp_3 = (u8) temp_2->b22;
-    var_2 = temp_3 >> 7;
-    if (var_2 != 0) {
-        var_16 = 0;
-        temp_2_2 = TkMenuGetSummonListMax();
-        if (temp_2_2 > 0) {
-            do {
-                temp_2_3 = _m2c_func_0024D450_func_00242798(var_16);
-                var_16 += 1;
-                func_0024D3F0((s32) temp_2_3, func_0024CF48((s32) _m2c_func_0024D450_D_0069BE6A, (s32) temp_2_3, 1));
-            } while (var_16 < temp_2_2);
+    rec = TkMsGetRomItem(D_0069BE6A, buf);
+    if (rec->b22 >> 7) {
+        n = TkMenuGetSummonListMax();
+        for (i = 0; i < n; i++) {
+            chr = func_00242798(i);
+            func_0024D3F0(chr, func_0024CF48(D_0069BE6A, chr, 1));
         }
-        temp_3 = (u8) temp_2->b22;
-        var_2 = temp_3 >> 6;
-    } else {
-        var_2 = temp_3 >> 6;
     }
-    if (var_2 & 1) {
-        __asm__ volatile("" : "+r"(var_16));
-        var_16 = 0;
-        temp_2_4 = func_00242818();
-        if (temp_2_4 > 0) {
-            do {
-                temp_2_5 = _m2c_func_0024D450_TkMenuGetPlayerFromIndex(var_16);
-                var_16 += 1;
-                func_0024D3F0((s32) temp_2_5, func_0024CF48((s32) _m2c_func_0024D450_D_0069BE6A, (s32) temp_2_5, 1));
-            } while (var_16 < temp_2_4);
+    if ((rec->b22 >> 6) & 1) {
+        n = func_00242818();
+        for (i = 0; i < n; i++) {
+            chr = TkMenuGetPlayerFromIndex(i);
+            func_0024D3F0(chr, func_0024CF48(D_0069BE6A, chr, 1));
         }
     }
 }
@@ -1394,61 +1328,43 @@ int func_0024E1B8(void)
     return 1;
 }
 
-u8 _m2c_func_0024E1C0_TkMenuGetPlayerFromIndex(int i) __asm__("TkMenuGetPlayerFromIndex");
-u8 _m2c_func_0024E1C0_func_00242798(int i) __asm__("func_00242798");
-extern s32 _m2c_func_0024E1C0_func_0024DA58 __asm__("func_0024DA58");
-extern s32 _m2c_func_0024E1C0_func_0024DCD0 __asm__("func_0024DCD0");
-void func_0024E1C0(s32 a, s32 b, s32 c) {
-    Task *temp_2;
-    s32 temp_2_2;
-    s32 temp_2_4;
-    s32 temp_2_5;
-    s32 temp_2_7;
-    s32 var_16;
-    s32 var_16_2;
-    s32 var_19;
-    u8 temp_2_3;
-    u8 temp_2_6;
+void func_0024E1C0(s32 a, s32 b, s32 c)
+{
+    int width = 0x77;
+    Task *t = func_00243400();
+    int i;
 
-    var_19 = 0x77;
-    temp_2 = func_00243400();
-    D_0069BE60 = temp_2;
+    D_0069BE60 = t;
     if (a == 0) {
-        var_16 = 0;
-        temp_2_2 = func_00242818();
-        if (a < temp_2_2) {
-            do {
-                temp_2_3 = _m2c_func_0024E1C0_TkMenuGetPlayerFromIndex(var_16);
-                var_16 += 1;
-                temp_2_4 = func_002454E0(TOGetSaveChrName((s32) temp_2_3));
-                var_19 = (var_19 < temp_2_4) ? temp_2_4 : var_19;
-            } while (var_16 < temp_2_2);
+        int n = func_00242818();
+
+        for (i = 0; i < n; i++) {
+            int w = func_002454E0(TOGetSaveChrName(TkMenuGetPlayerFromIndex(i)));
+
+            width = width < w ? w : width;
         }
     } else {
-        var_16_2 = 0;
-        temp_2_5 = TkMenuGetSummonListMax();
-        if (temp_2_5 > 0) {
-            do {
-                temp_2_6 = _m2c_func_0024E1C0_func_00242798(var_16_2);
-                var_16_2 += 1;
-                temp_2_7 = func_002454E0(TOGetSaveChrName((s32) temp_2_6));
-                var_19 = (var_19 < temp_2_7) ? temp_2_7 : var_19;
-            } while (var_16_2 < temp_2_5);
+        int n = TkMenuGetSummonListMax();
+
+        for (i = 0; i < n; i++) {
+            int w = func_002454E0(TOGetSaveChrName(func_00242798(i)));
+
+            width = width < w ? w : width;
         }
     }
-    temp_2->ext[1] = b;
-    temp_2->cb = func_0024DA50;
-    temp_2->x0C = (void (*)())&_m2c_func_0024E1C0_func_0024DA58;
-    temp_2->ext[2] = c;
-    temp_2->ext[0] = a;
-    temp_2->x10 = (s32) &_m2c_func_0024E1C0_func_0024DCD0;
-    temp_2->x14 = (s32) func_0024E1B0;
-    temp_2->x1C = (s32) func_0024E1B8;
-    temp_2->b3E = 2;
-    temp_2->x54 = 0x155;
-    temp_2->x48 = (s16) D_0069BE70[a];
-    temp_2->ext[4] = var_19;
-    TkMenuMainRegistWindow(temp_2);
+    t->ext[1] = b;
+    t->cb = func_0024DA50;
+    t->x0C = func_0024DA58;
+    t->ext[2] = c;
+    t->ext[0] = a;
+    t->x10 = (s32)func_0024DCD0;
+    t->x14 = (s32)func_0024E1B0;
+    t->x1C = (s32)func_0024E1B8;
+    t->b3E = 2;
+    t->x54 = 0x155;
+    t->x48 = D_0069BE70[a];
+    t->ext[4] = width;
+    TkMenuMainRegistWindow(t);
 }
 
 void func_0024E358(void)
@@ -2516,61 +2432,59 @@ void func_00250058(void) {
     TOSeqGetRect(1, D_005735F8, &D_0069BEE0[0], &D_0069BEE0[1], &D_0069BEE0[2], &D_0069BEE0[3]);
 }
 
-s32 _m2c_func_002500A0_func_0024E540() __asm__("func_0024E540");
-s32 _m2c_func_002500A0_func_0024F0E0() __asm__("func_0024F0E0");
-/* DEBT(CAST) */
-Task *func_002500A0(s32 a) {
-    Task *temp_2;
+Task *func_002500A0(s32 a)
+{
+    Task *t = func_00243400();
 
-    temp_2 = func_00243400();
-    temp_2->x0C = &_m2c_func_002500A0_func_0024E540;
-    temp_2->x10 = (s32) &_m2c_func_002500A0_func_0024F0E0;
-    temp_2->x14 = (s32) func_0024F3E0;
-    temp_2->b3E = 1;
-    temp_2->b3F = 0;
-    temp_2->x48 = 0;
-    temp_2->x32 = 0;
-    temp_2->x34 = 0;
-    temp_2->b42 = 1;
-    temp_2->b43 = (u8) a;
-    temp_2->ext[0] = 0;
-    temp_2->ext[1] = 0;
-    switch (a) {                                    /* irregular */
+    t->x0C = func_0024E540;
+    t->x10 = (s32)func_0024F0E0;
+    t->x14 = (s32)func_0024F3E0;
+    t->b3E = 1;
+    t->b3F = 0;
+    t->x48 = 0;
+    t->x32 = 0;
+    t->x34 = 0;
+    t->b42 = 1;
+    t->b43 = a;
+    t->ext[0] = 0;
+    t->ext[1] = 0;
+    switch (a) {
     case 0:
-        (*(u8 *)((u8 *)(D_0069BE70) + (0))) = 0;
-        (*(s8 *)((u8 *)(D_0069BE70) + (1))) = 0;
-        temp_2->x30 = (s16) ((s32) (func_0024CB28() + 1) / 2);
-        temp_2->ext[0xF] = func_0024CB28();
-        temp_2->b36 = 3;
-        temp_2->x3A = 0xA;
-        temp_2->x4A = 0x1D;
-        temp_2->x4C = 0x32;
+        D_0069BE70[0] = 0;
+        D_0069BE70[1] = 0;
+        t->x30 = (func_0024CB28() + 1) / 2;
+        t->ext[0xF] = func_0024CB28();
+        t->b36 = 3;
+        t->x3A = 0xA;
+        t->x4A = 0x1D;
+        t->x4C = 0x32;
         break;
     case 1:
-        temp_2->b42 = 1;
-        temp_2->x30 = (s16) ((s32) (func_0024CB48() + 1) / 2);
-        temp_2->ext[0xF] = func_0024CB48();
-        temp_2->x3A = 0xA;
-        temp_2->x4A = 0x1D;
-        temp_2->x4C = 0x32;
-        temp_2->b36 = 0;
+        t->b42 = 1;
+        t->x30 = (func_0024CB48() + 1) / 2;
+        t->ext[0xF] = func_0024CB48();
+        t->x3A = 0xA;
+        t->x4A = 0x1D;
+        t->x4C = 0x32;
+        t->b36 = 0;
         break;
     case 2:
-        temp_2->x1C = (s32) &func_0024EC78;
-        temp_2->b36 = 3;
-        temp_2->x3A = 9;
-        temp_2->x4A = 0x1D;
-        temp_2->x4C = 0x50;
-        temp_2->b42 = 1;
-        (*(u8 *)((u8 *)(D_0069BE70) + (0))) = 0;
-        (*(s8 *)((u8 *)(D_0069BE70) + (1))) = 0;
+        t->x1C = (s32)func_0024EC78;
+        t->b36 = 3;
+        t->x3A = 9;
+        t->x4A = 0x1D;
+        t->x4C = 0x50;
+        t->b42 = 1;
+        D_0069BE70[0] = 0;
+        D_0069BE70[1] = 0;
         break;
     }
-    TkMenuMainRegistWindow(temp_2);
+    TkMenuMainRegistWindow(t);
     func_00227480(D_005733A0);
     func_00227490(D_00573398);
-    return temp_2;
+    return t;
 }
+
 int func_00250248(int a, int b)
 {
     int r = 1;

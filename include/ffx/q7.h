@@ -77,8 +77,8 @@ typedef struct EntList { /* DEBT(NAME) */
 
 extern u32 D_00703F20;
 extern u32 D_00764130;
-extern u8 D_004F3F80;
-extern u8 D_004F4110;
+extern s8 D_004F3F80;
+extern s8 D_004F4110;
 #define GIF_CHCR (*(volatile u32 *)0x1000A000)
 
 int op_mdc_size_get_main(int a, int b, int c, int d);
@@ -246,8 +246,5 @@ typedef struct W10MultiplierTable { u8 pad0[0x390]; Vec4 *values; } W10Multiplie
 
 /* DEBT(TYPE): preserve the integer-result declaration view used by this legacy caller. */
 #define CALL_func_002D3FF0_INT ((int (*)(s32))func_002D3FF0)
-
-/* DEBT(TYPE): this caller supplies two scalar floats to the legacy no-argument declaration. */
-#define CALL_func_002D4410_FLOAT ((int (*)(float, float))func_002D4410)
 
 #endif

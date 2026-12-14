@@ -55,7 +55,7 @@ typedef struct P2TexObj {
 
 int yiDObjToOMD(int a, int b);
 int func_00173B90(void *buf, int size, int a, int b, float *m, float *vmin, float *vmax, int c);
-void func_00173CD8(void *buf, float *vmin, float *vmax, int h, u_long64 tex0, u_long64 size, float s);
+extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 void func_001AF2E8(float *v);
 int func_002967E8(P2TexObj *th, s16 *pc);
 void *op_malloc(void *heap, int size);

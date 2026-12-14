@@ -247,24 +247,24 @@ int func_0013B068(Actor *a) {
     return OBJR(a)->w40;
 }
 
-int AtelGetBindPCFromID(void) {
-    return func_0013B068(CALL0_AtelGetBasicWork());
+int AtelGetBindPCFromID(int id) {
+    return func_0013B068(AtelGetBasicWork(id));
 }
 
 int func_0013B098(Actor *a) {
     return OBJR(a)->wA0;
 }
 
-int AtelGetHideStatusFromID(void) {
-    return OBJR(CALL0_AtelGetBasicWork())->wA0;
+int AtelGetHideStatusFromID(int id) {
+    return OBJR(AtelGetBasicWork(id))->wA0;
 }
 
 int func_0013B0C0(Actor *a) {
     return (OBJR(a)->w38 >> 8) & 1;
 }
 
-int AtelGetKeepBattlePartyFromID(void) {
-    return (OBJR(CALL0_AtelGetBasicWork())->w38 >> 8) & 1;
+int AtelGetKeepBattlePartyFromID(int id) {
+    return (OBJR(AtelGetBasicWork(id))->w38 >> 8) & 1;
 }
 
 Chr *func_0013B0F8(int id) {
@@ -506,24 +506,24 @@ void func_0013B758(Actor *a, float f)
     }
 }
 
-float func_0013B7B8(void) {
-    return AtelGetPosWorkAdrs(CALL0_AtelGetBasicWork())->f34;
+float func_0013B7B8(int id) {
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f34;
 }
 
-float func_0013B7E0(void) {
-    return AtelGetPosWorkAdrs(CALL0_AtelGetBasicWork())->f30;
+float func_0013B7E0(int id) {
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f30;
 }
 
-float func_0013B808(void) {
-    return AtelGetPosWorkAdrs(CALL0_AtelGetBasicWork())->f38;
+float func_0013B808(int id) {
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f38;
 }
 
-float func_0013B830(void) {
-    return AtelGetPosWorkAdrs(CALL0_AtelGetBasicWork())->f20;
+float func_0013B830(int id) {
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f20;
 }
 
-float func_0013B858(void) {
-    return AtelGetPosWorkAdrs(CALL0_AtelGetBasicWork())->f24;
+float func_0013B858(int id) {
+    return AtelGetPosWorkAdrs(AtelGetBasicWork(id))->f24;
 }
 
 int AtelIsBind(int id) {

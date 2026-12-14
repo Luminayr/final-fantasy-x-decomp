@@ -77,7 +77,7 @@ int func_001E4F20(int *out)
     return D_003172F0.ent[0].handle;
 }
 
-int func_001E4F40(void)
+int func_001E4F40(int unused)
 {
     return D_003188B0;
 }
@@ -354,7 +354,8 @@ u8 *func_001E58F8(u8 id, int *out)
 
 float func_001E5B70(int mode, float *a, float *b, float *c);
 
-u8 *MsGetTargetSortList(u8 id, int *out_cnt, int mode) {
+u8 *MsGetTargetSortList(int chr_id, int *out_cnt, int mode) {
+    u8 id = chr_id;
     float v0[4];
     float v1[4];
     float v2[4];
@@ -397,8 +398,6 @@ u8 *MsGetTargetSortList(u8 id, int *out_cnt, int mode) {
 }
 
 float sqrtf(float x);
-s32 _E5B70_func_002EC198(s64, s64) __asm__("func_002EC198");
-s64 _E5B70_func_002ED038(float) __asm__("func_002ED038");
 
 float func_001E5B70(int mode, float *a, float *b, float *c) {
     float dx, dz, d, len;
@@ -412,7 +411,7 @@ float func_001E5B70(int mode, float *a, float *b, float *c) {
     }
     d = -dx * a[0] + dz * a[2];
     len = sqrtf(dz * dz + dx * dx);
-    if (_E5B70_func_002EC198(_E5B70_func_002ED038(len), 0) != 0) {
+    if (func_002EC198(func_002ED038(len), 0) != 0) {
         return (dx * c[0] - dz * c[2] + d) / len;
     }
     return 0.0f;
@@ -1335,25 +1334,17 @@ int func_001E79D8(Actor *ctx)
     return 0;
 }
 
-s32 _m2c_MsEffectMagicMotion_func_00144158() __asm__("func_00144158");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-s32 MsEffectMagicMotion(s32 arg0, s32 arg1, s32 arg2) {
-    s32 temp_18;
-    register u32 temp_17 __asm__("$17");
-    void *temp_16;
+int MsEffectMagicMotion(Actor *a, void *op, ScriptCtx *ctx) {
+    u8 *idp = func_00144158(a);
+    int motion = AtelPopStackInteger(a, ctx);
+    u32 id = *idp;
+    BtlChr *c = MsGetChr(id);
 
-    temp_17 = _m2c_MsEffectMagicMotion_func_00144158(arg0);
-    __asm__ volatile("" : "+r"(temp_17), "+r"(arg0));
-    temp_18 = AtelPopStackInteger(arg0, arg2);
-    temp_17 = *(u8 *)temp_17;
-    temp_16 = MsGetChr(temp_17);
-    if (temp_17 != 0xFF) {
-        if ((*(s8 *)((u8 *)(temp_16) + (0xB3))) == 0) {
-            MsTerminateMotion(temp_16);
-            (*(s8 *)((u8 *)(temp_16) + (0xB2))) = temp_18;
-            if (D_0031732B != 0) {
-                func_002EF240(D_0056FBB0, temp_17, temp_18, (*(s8 *)((u8 *)(temp_16) + (0xF2))), (*(s8 *)((u8 *)(temp_16) + (0xF3))));
-            }
+    if (id != 0xFF && c->fB3 == 0) {
+        MsTerminateMotion(c);
+        c->fB2 = motion;
+        if (D_0031732B != 0) {
+            func_002EF240(D_0056FBB0, id, motion, c->fF2, c->fF3);
         }
     }
     return 0;

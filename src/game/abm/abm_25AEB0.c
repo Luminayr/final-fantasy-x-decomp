@@ -678,7 +678,7 @@ void func_0025C350(void)
         MMI_SQ_ZERO(0x30, model);
         model[0] = model[5] = model[10] = 1.0f;
         VU0_ABM_PACK_XYZ1(&model[12], ent);
-        mat = (u8 *)lpamng + 0x113D0;
+        mat = lpamng->m113D0;
         VU0_LQC2(24, 0, mat);
         VU0_LQC2(25, 0x10, mat);
         VU0_LQC2(26, 0x20, mat);
@@ -932,7 +932,7 @@ void func_0025CB68(void)
     float s;
 
     param.f00 = 4;
-    param.f18 = D_00327800[*(u8 *)(base + 0x1156C)];
+    param.f18 = D_00327800[((GlobalWork *)base)->currentPlayer];
     ((u8 *)&param.f18)[3] = *(u8 *)(base + 0x11575) >> 1;
     param.f08 = 0x48;
     param.f04 = 0x01F00000;
@@ -1015,8 +1015,8 @@ typedef struct {
     u8 pad20[0x10];
 } Draw25CD18;
 
-typedef struct { u32 w0; u32 w4; u8 pad8[0xC]; } Tbl327820;
-extern Tbl327820 D_00327820[];
+typedef struct { u32 edge, core, glow, accent, unused10; } AbmLinkPalette;
+extern AbmLinkPalette D_00327820[];
 extern float eff_sin_t[];
 
 void func_0025CD18(void)
@@ -1046,12 +1046,12 @@ void func_0025CD18(void)
     WorkEnt *ent;
     int ang;
 
-    ang = *(s32 *)(base + 0x11650) << 11;
-    sel = *(u8 *)(base + 0x1156C);
+    ang = ((GlobalWork *)base)->pulseFrame << 11;
+    sel = ((GlobalWork *)base)->currentPlayer;
     flag = *(u8 *)(base + 0x11573) == 1;
-    cnt = *(s32 *)(base + 0x11654);
+    cnt = ((GlobalWork *)base)->fadeFrame;
     mask = (1 << sel) & 0xFF;
-    vis = base + 0x12E00;
+    vis = ((GlobalWork *)base)->visibleCells;
     ent = ((GlobalWork *)base)->ents;
     tbl = ((GlobalWork *)base)->icons;
     col = (eff_sin_t[((ang - 0x4000) & 0xFFFF) >> 4] + 1.0f) * 24.0f + 128.0f;
@@ -1059,7 +1059,7 @@ void func_0025CD18(void)
     if (cnt < 16) {
         col = col * cnt / 16;
     }
-    c = D_00327820[sel].w4;
+    c = D_00327820[sel].core;
     __asm__ volatile(""); /* DEBT(ORDER): keep the table load ahead of the MMI colour scaling */
     /* col = (rgba of c) * col >> 7, per byte */
     MMI_OP3("pextlw", col, col, col);
@@ -1183,8 +1183,7 @@ extern u32 D_003278B0[];
 extern u32 D_003278D0[];
 extern s32 D_00573A24;
 extern float eff_sin_t[];
-s32 _d050_cmpdf2(s64, s64) __asm__("func_002EC198");
-s64 _d050_extendsfdf2(float) __asm__("func_002ED038");
+
 void func_0025D050(void)
 {
     float modelMatrix[16] __attribute__((aligned(16)));
@@ -1208,10 +1207,10 @@ void func_0025D050(void)
     int k60 = 0x60;
     int k10000 = 0x10000;
     s32 *dp = &D_00573A24;
-    tbl = base + 0x12E00;
+    tbl = ((GlobalWork *)base)->visibleCells;
     rec = ((GlobalWork *)base)->ents;
     n = *(s16 *)(base + 2);
-    if (_d050_cmpdf2(_d050_extendsfdf2(*(float *)(hi + 0x1340)), 0x3FE0000000000000) >= 0) {
+    if (func_002EC198(func_002ED038(*(float *)(hi + 0x1340)), 0.5) >= 0) {
         alpha = 0x80;
     } else if (*(float *)(hi + 0x1340) <= 0.375f) {
         alpha = 0;
@@ -1219,7 +1218,7 @@ void func_0025D050(void)
         alpha = (*(float *)(hi + 0x1340) - 0.375f) * 8.0f * 128.0f;
     }
     alpha8 = (alpha << 8) & 0xFFFF;
-    ang = *(s32 *)((u8 *)lpamng + 0x1164C) << 11;
+    ang = lpamng->frameCounter << 11;
     param.f04 = 0x01F00000;
     view = viewMatrix;
     placement = placementMatrix;
@@ -1413,35 +1412,19 @@ T6_AbmDrawWork *func_0025D750(int abe, int z)
     T6_AbmDrawWork *w = (T6_AbmDrawWork *)func_002B3888(sizeof(T6_AbmDrawWork));
 
     func_002565C8();
-    w->abe = abe;
-    w->z = z;
-    w->v[0].z = w->v[1].z = w->v[2].z = 0.0f;
-    w->v[0].w = w->v[1].w = w->v[2].w = 1.0f;
+    w->lit.abe = abe;
+    w->lit.z = z;
+    w->lit.input[0][2] = w->lit.input[1][2] = w->lit.input[2][2] = 0.0f;
+    w->lit.input[0][3] = w->lit.input[1][3] = w->lit.input[2][3] = 1.0f;
     return w;
 }
 
 void func_0025D7C8(void) {
     func_00256608();
-    func_002B39C0(0x1F0);
+    func_002B39C0(sizeof(T6_AbmDrawWork));
 }
 
-/* Same as func_0025DFD0 with five points per segment and vertex colours instead of texture coordinates.
- * DEBT(NAME): work-area member names are guesses. */
-typedef struct { int x, y, z, w; } IVec25D7E8;
-typedef struct {
-    float v[3][4];
-    float o[3][4];
-    IVec25D7E8 a[5]; /* previous cross-section, 28.4 screen xy */
-    u8 padB0[0x20];
-    IVec25D7E8 b[5]; /* current cross-section */
-    u8 pad120[0x20];
-    int col[5];
-    u8 pad154[0x1E0 - 0x154];
-    int w1E0;
-    int w1E4;
-    int w1E8;
-} Work25D7E8;
-
+/* Unvisited link strip, five color/position pairs per cross-section. */
 typedef struct { s64 col; s64 one; s64 xy; int z; int f; s64 xy2; int z2; int f2; } AbmStrip5Vtx;
 typedef struct { s64 tag[2]; AbmStrip5Vtx v[5]; } AbmStrip5Pkt;
 
@@ -1482,9 +1465,9 @@ typedef struct { s64 tag[2]; AbmStrip5Vtx v[5]; } AbmStrip5Pkt;
 #define STEP_25D7E8(o, d, base) \
     (o)[0] += (o)[0]; (d).x += (base).x; (d).y += (base).y; (o)[1] += (o)[1]
 
-void func_0025D7E8(Work25D7E8 *w, u64 *src, int n)
+void func_0025D7E8(AbmPlainStrip *w, AbmLinkSample *src, int n)
 {
-    float *o0 = w->o[0];
+    float *o0 = w->projected[0];
     float *o0b = o0;
     float *o1;
     float *o2;
@@ -1501,16 +1484,16 @@ void func_0025D7E8(Work25D7E8 *w, u64 *src, int n)
     int cnt;
     int x;
     u_long128 t0, t1, t2, t3, t4;
-    u64 *s;
+    AbmLinkSample *s;
 
-    *(u64 *)w->v[0] = src[0];
-    w->v[0][2] = 0.0f;
-    w->v[0][3] = one;
+    *(u64 *)w->input[0] = src->pairs[0];
+    w->input[0][2] = 0.0f;
+    w->input[0][3] = one;
     {
-        u8 *mat = (u8 *)lpamng + 0x113D0;
+        u8 *mat = lpamng->m113D0;
         VU0_ABM_APPLY_POINT(o0b, mat, w);
     }
-    qa = w->o[0][3];
+    qa = w->projected[0][3];
     z = 0.0f;
     if (qa <= z) {
         return;
@@ -1522,88 +1505,88 @@ void func_0025D7E8(Work25D7E8 *w, u64 *src, int n)
     if (flag & 0xC0) {
         return;
     }
-    *(u64 *)w->v[1] = src[1];
-    w->v[1][2] = z;
-    w->v[1][3] = one;
-    o1 = w->o[1];
-    v1 = w->v[1];
+    *(u64 *)w->input[1] = src->pairs[1];
+    w->input[1][2] = z;
+    w->input[1][3] = one;
+    o1 = w->projected[1];
+    v1 = w->input[1];
     {
-        u8 *mat = (u8 *)lpamng + 0x11490;
+        u8 *mat = lpamng->m11490;
         VU0_ABM_APPLY_POINT(o1, mat, v1);
     }
-    VU0_ABM_PERSP_DIV_TO(o1, o1, w->o[0][3]);
-    *(u64 *)w->v[2] = src[2];
-    o2 = w->o[2];
-    v2 = w->v[2];
-    w->v[2][2] = z;
-    w->v[2][3] = one;
+    VU0_ABM_PERSP_DIV_TO(o1, o1, w->projected[0][3]);
+    *(u64 *)w->input[2] = src->pairs[2];
+    o2 = w->projected[2];
+    v2 = w->input[2];
+    w->input[2][2] = z;
+    w->input[2][3] = one;
     {
-        u8 *mat = (u8 *)lpamng + 0x11490;
+        u8 *mat = lpamng->m11490;
         VU0_ABM_APPLY_POINT(o2, mat, v2);
     }
-    VU0_ABM_PERSP_DIV_TO(o2, o2, w->o[0][3]);
-    VU0_ABM_FTOI4_XY(&w->a[0], o0);
-    VU0_ABM_FTOI4_XY(&w->a[1], o1);
-    STEP_25D7E8(w->o[1], w->a[1], w->a[0]);
-    VU0_ABM_FTOI4_XY(&w->a[3], o1);
-    w->a[3].x += w->a[0].x;
-    w->a[3].y += w->a[0].y;
-    VU0_ABM_FTOI4_XY(&w->a[2], o2);
-    STEP_25D7E8(w->o[2], w->a[2], w->a[0]);
-    VU0_ABM_FTOI4_XY(&w->a[4], o2);
-    w->a[4].x += w->a[0].x;
-    w->a[4].y += w->a[0].y;
+    VU0_ABM_PERSP_DIV_TO(o2, o2, w->projected[0][3]);
+    VU0_ABM_FTOI4_XY(&w->previous[0], o0);
+    VU0_ABM_FTOI4_XY(&w->previous[1], o1);
+    STEP_25D7E8(w->projected[1], w->previous[1], w->previous[0]);
+    VU0_ABM_FTOI4_XY(&w->previous[3], o1);
+    w->previous[3].x += w->previous[0].x;
+    w->previous[3].y += w->previous[0].y;
+    VU0_ABM_FTOI4_XY(&w->previous[2], o2);
+    STEP_25D7E8(w->projected[2], w->previous[2], w->previous[0]);
+    VU0_ABM_FTOI4_XY(&w->previous[4], o2);
+    w->previous[4].x += w->previous[0].x;
+    w->previous[4].y += w->previous[0].y;
     cnt = n - 1;
-    s = src + 3;
+    s = src + 1;
     while (GIF_CHCR & 0x100) {
     }
     for (k = 2; k != 0; ) {
         D_00327914 ^= 1;
         p = (AbmStrip5Pkt *)D_006A3900[D_00327914];
         k--;
-        p->tag[0] = ((s64)w->w1E0 << 47) | 0x3000400000008005;
+        p->tag[0] = ((s64)w->abe << 47) | 0x3000400000008005;
         p->tag[1] = 0x55E;
-        p->v[0].col = w->col[0];
-        p->v[1].col = w->col[1];
-        p->v[2].col = w->col[2];
-        p->v[3].col = w->col[3];
-        p->v[4].col = w->col[4];
+        p->v[0].col = w->colors[0];
+        p->v[1].col = w->colors[1];
+        p->v[2].col = w->colors[2];
+        p->v[3].col = w->colors[3];
+        p->v[4].col = w->colors[4];
         p->v[0].one = 1;
         p->v[1].one = 1;
         p->v[2].one = 1;
         p->v[3].one = 1;
         p->v[4].one = 1;
-        p->v[0].z = w->w1E4;
+        p->v[0].z = w->z;
         p->v[0].f = 0x8000;
-        p->v[0].z2 = w->w1E4;
+        p->v[0].z2 = w->z;
         p->v[0].f2 = 0;
-        p->v[1].z = w->w1E4;
+        p->v[1].z = w->z;
         p->v[1].f = 0;
-        p->v[1].z2 = w->w1E4;
+        p->v[1].z2 = w->z;
         p->v[1].f2 = 0;
-        p->v[2].z = w->w1E8;
+        p->v[2].z = w->outerZ;
         p->v[2].f = 0;
-        p->v[2].z2 = w->w1E8;
+        p->v[2].z2 = w->outerZ;
         p->v[2].f2 = 0;
-        p->v[3].z = w->w1E8;
+        p->v[3].z = w->outerZ;
         p->v[3].f = 0;
-        p->v[3].z2 = w->w1E8;
+        p->v[3].z2 = w->outerZ;
         p->v[3].f2 = 0;
-        p->v[4].z = w->w1E4;
+        p->v[4].z = w->z;
         p->v[4].f = 0;
-        p->v[4].z2 = w->w1E4;
+        p->v[4].z2 = w->z;
         p->v[4].f2 = 0;
     }
     goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */
     do {
-        s += 3;
+        s++;
     enter:
-        *(u64 *)w->v[0] = s[0];
+        *(u64 *)w->input[0] = s->pairs[0];
         {
-            u8 *mat = (u8 *)lpamng + 0x113D0;
+            u8 *mat = lpamng->m113D0;
             VU0_ABM_APPLY_POINT(o0b, mat, w);
         }
-        qb = w->o[0][3];
+        qb = w->projected[0][3];
         if (qb <= 0.0f) {
             return;
         }
@@ -1614,81 +1597,67 @@ void func_0025D7E8(Work25D7E8 *w, u64 *src, int n)
         if (flag & 0xC0) {
             return;
         }
-        *(u64 *)w->v[1] = s[1];
+        *(u64 *)w->input[1] = s->pairs[1];
         {
-            u8 *mat = (u8 *)lpamng + 0x11490;
+            u8 *mat = lpamng->m11490;
             VU0_ABM_APPLY_POINT(o1, mat, v1);
         }
-        VU0_ABM_PERSP_DIV_TO(o1, o1, w->o[0][3]);
-        *(u64 *)w->v[2] = s[2];
+        VU0_ABM_PERSP_DIV_TO(o1, o1, w->projected[0][3]);
+        *(u64 *)w->input[2] = s->pairs[2];
         {
-            u8 *mat = (u8 *)lpamng + 0x11490;
+            u8 *mat = lpamng->m11490;
             VU0_ABM_APPLY_POINT(o2, mat, v2);
         }
-        VU0_ABM_PERSP_DIV_TO(o2, o2, w->o[0][3]);
-        VU0_ABM_FTOI4_XY(&w->b[0], o0);
-        VU0_ABM_FTOI4_XY(&w->b[1], o1);
-        STEP_25D7E8(w->o[1], w->b[1], w->b[0]);
-        VU0_ABM_FTOI4_XY(&w->b[3], o1);
-        w->b[3].x += w->b[0].x;
-        w->b[3].y += w->b[0].y;
-        VU0_ABM_FTOI4_XY(&w->b[2], o2);
-        STEP_25D7E8(w->o[2], w->b[2], w->b[0]);
-        VU0_ABM_FTOI4_XY(&w->b[4], o2);
+        VU0_ABM_PERSP_DIV_TO(o2, o2, w->projected[0][3]);
+        VU0_ABM_FTOI4_XY(&w->current[0], o0);
+        VU0_ABM_FTOI4_XY(&w->current[1], o1);
+        STEP_25D7E8(w->projected[1], w->current[1], w->current[0]);
+        VU0_ABM_FTOI4_XY(&w->current[3], o1);
+        w->current[3].x += w->current[0].x;
+        w->current[3].y += w->current[0].y;
+        VU0_ABM_FTOI4_XY(&w->current[2], o2);
+        STEP_25D7E8(w->projected[2], w->current[2], w->current[0]);
+        VU0_ABM_FTOI4_XY(&w->current[4], o2);
         x = D_00327914 ^ 1;
         p = (AbmStrip5Pkt *)D_006A3900[x];
         i = 0x10;
-        w->b[4].x += w->b[0].x;
-        w->b[4].y += w->b[0].y;
-        p->v[0].xy = *(s64 *)&w->a[1];
-        p->v[0].xy2 = *(s64 *)&w->b[1];
-        p->v[1].xy = *(s64 *)&w->a[2];
-        p->v[1].xy2 = *(s64 *)&w->b[2];
-        p->v[2].xy = *(s64 *)&w->a[3];
-        p->v[2].xy2 = *(s64 *)&w->b[3];
-        p->v[3].xy = *(s64 *)&w->a[4];
-        p->v[3].xy2 = *(s64 *)&w->b[4];
-        p->v[4].xy = *(s64 *)&w->a[0];
-        p->v[4].xy2 = *(s64 *)&w->b[0];
+        w->current[4].x += w->current[0].x;
+        w->current[4].y += w->current[0].y;
+        p->v[0].xy = *(s64 *)&w->previous[1];
+        p->v[0].xy2 = *(s64 *)&w->current[1];
+        p->v[1].xy = *(s64 *)&w->previous[2];
+        p->v[1].xy2 = *(s64 *)&w->current[2];
+        p->v[2].xy = *(s64 *)&w->previous[3];
+        p->v[2].xy2 = *(s64 *)&w->current[3];
+        p->v[3].xy = *(s64 *)&w->previous[4];
+        p->v[3].xy2 = *(s64 *)&w->current[4];
+        p->v[4].xy = *(s64 *)&w->previous[0];
+        p->v[4].xy2 = *(s64 *)&w->current[0];
         D_00327914 = x;
         cnt--;
-        t0 = *(u_long128 *)&w->b[0];
-        t1 = *(u_long128 *)&w->b[1];
-        t2 = *(u_long128 *)&w->b[2];
-        t3 = *(u_long128 *)&w->b[3];
-        t4 = *(u_long128 *)&w->b[4];
+        t0 = *(u_long128 *)&w->current[0];
+        t1 = *(u_long128 *)&w->current[1];
+        t2 = *(u_long128 *)&w->current[2];
+        t3 = *(u_long128 *)&w->current[3];
+        t4 = *(u_long128 *)&w->current[4];
         while (GIF_CHCR & 0x100) {
         }
         *(volatile u32 *)0x1000E010 = 4;
         *(volatile u32 *)0x1000A010 = (u32)p | 0x80000000;
         *(volatile u32 *)0x1000A020 = i;
         GIF_CHCR = 0x100;
-        *(u_long128 *)&w->a[0] = t0;
-        *(u_long128 *)&w->a[1] = t1;
-        *(u_long128 *)&w->a[2] = t2;
-        *(u_long128 *)&w->a[3] = t3;
-        *(u_long128 *)&w->a[4] = t4;
+        *(u_long128 *)&w->previous[0] = t0;
+        *(u_long128 *)&w->previous[1] = t1;
+        *(u_long128 *)&w->previous[2] = t2;
+        *(u_long128 *)&w->previous[3] = t3;
+        *(u_long128 *)&w->previous[4] = t4;
     } while (cnt != 0);
 }
 #undef STEP_25D7E8
 
 
-/* Draws a strip of textured quads between consecutive point triples (3 x u64 xy pairs each), one GIF packet per segment.
- * DEBT(NAME): work-area member names are guesses. */
-typedef union { struct { int r, g, b, a; } c; u_long128 q; } IVec25DFD0;
-typedef struct {
-    float v[3][4];
-    float o[3][4];
-    IVec25DFD0 a[7];
-    IVec25DFD0 b[7];
-    int tex[7];
-    u8 pad15C[0x1E0 - 0x15C];
-    int w1E0;
-    int w1E4;
-    int w1E8;
-} Work25DFD0;
-
-typedef struct { s64 tex; s64 one; s64 xy; int z; int f; s64 xy2; int z2; int f2; } AbmStripVtx;
+/* Traversed link strip, seven color/position pairs per cross-section. */
+typedef struct { s64 col; s64 one; s64 xy; int z; int f; s64 xy2; int z2; int f2; } AbmStripVtx;
 typedef struct { s64 tag[2]; AbmStripVtx v[7]; } AbmStripPkt;
 
 /* out = matrix * (x, y, z, 1); the multi-input lqc2/sqc2 forms (DEBT(ORDER)/DEBT(REG)) stand in for the original single inline-asm
@@ -1754,11 +1723,11 @@ typedef struct { s64 tag[2]; AbmStripVtx v[7]; } AbmStripPkt;
     VU0_SQC2(7, 0x0, dst)
 
 #define STEP_25DFD0(o, d, base) \
-    (o)[0] += (o)[0]; (d).c.r += (base).c.r; (d).c.g += (base).c.g; (o)[1] += (o)[1]
+    (o)[0] += (o)[0]; (d).pos.x += (base).pos.x; (d).pos.y += (base).pos.y; (o)[1] += (o)[1]
 
-void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
+void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
 {
-    float *o0 = w->o[0];
+    float *o0 = w->projected[0];
     float *o0b = o0;
     float *o1, *o2, *v1, *v2;
     float z;
@@ -1772,17 +1741,17 @@ void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
     s64 e;
     int x, r, g, r6, g6, r0, g0;
     u_long128 t0, t5, t6, t1, t2, t3, t4; /* DEBT(REG): declaration order fixes the register order of the quad copies */
-    u64 *s;
+    AbmLinkSample *s;
 
-    *(u64 *)w->v[0] = src[0];
-    w->v[0][2] = 0.0f;
-    w->v[0][3] = one;
+    *(u64 *)w->input[0] = src->pairs[0];
+    w->input[0][2] = 0.0f;
+    w->input[0][3] = one;
     {
         register u32 off __asm__("$2") = 0x113D0; /* DEBT(REG): as in func_0025CB68 */
         u8 *mat = (u8 *)lpamng + off;
         XFORM1_25DFD0(w, mat, o0b);
     }
-    qa = w->o[0][3];
+    qa = w->projected[0][3];
     z = 0.0f;
     if (qa <= z) {
         return;
@@ -1792,58 +1761,58 @@ void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
     if (flag & 0xC0) {
         return;
     }
-    *(u64 *)w->v[1] = src[1];
-    w->v[1][2] = z;
-    w->v[1][3] = one;
-    o1 = w->o[1];
-    v1 = w->v[1];
+    *(u64 *)w->input[1] = src->pairs[1];
+    w->input[1][2] = z;
+    w->input[1][3] = one;
+    o1 = w->projected[1];
+    v1 = w->input[1];
     {
-        u8 *mat = (u8 *)lpamng + 0x11490;
+        u8 *mat = lpamng->m11490;
         XFORM2_25DFD0(v1, mat, o1);
     }
-    PDIV_25DFD0(w->o[0][3], o1, "$f0")
-    *(u64 *)w->v[2] = src[2];
-    o2 = w->o[2];
-    v2 = w->v[2];
-    w->v[2][2] = z;
-    w->v[2][3] = one;
+    PDIV_25DFD0(w->projected[0][3], o1, "$f0")
+    *(u64 *)w->input[2] = src->pairs[2];
+    o2 = w->projected[2];
+    v2 = w->input[2];
+    w->input[2][2] = z;
+    w->input[2][3] = one;
     {
-        u8 *mat = (u8 *)lpamng + 0x11490;
+        u8 *mat = lpamng->m11490;
         XFORM2_25DFD0(v2, mat, o2);
     }
-    PDIV_25DFD0(w->o[0][3], o2, "$f0")
-    FTOI_25DFD0(o0, &w->a[0]);
-    FTOI_25DFD0(o1, &w->a[1]);
-    STEP_25DFD0(w->o[1], w->a[1], w->a[0]);
-    FTOI_25DFD0(o1, &w->a[3]);
-    STEP_25DFD0(w->o[1], w->a[3], w->a[0]);
-    FTOI_25DFD0(o1, &w->a[5]);
-    w->a[5].c.r += w->a[0].c.r;
-    w->a[5].c.g += w->a[0].c.g;
-    FTOI_25DFD0(o2, &w->a[2]);
-    STEP_25DFD0(w->o[2], w->a[2], w->a[0]);
-    FTOI_25DFD0(o2, &w->a[4]);
-    STEP_25DFD0(w->o[2], w->a[4], w->a[0]);
-    FTOI_25DFD0(o2, &w->a[6]);
-    w->a[6].c.r += w->a[0].c.r;
-    w->a[6].c.g += w->a[0].c.g;
+    PDIV_25DFD0(w->projected[0][3], o2, "$f0")
+    FTOI_25DFD0(o0, &w->previous[0]);
+    FTOI_25DFD0(o1, &w->previous[1]);
+    STEP_25DFD0(w->projected[1], w->previous[1], w->previous[0]);
+    FTOI_25DFD0(o1, &w->previous[3]);
+    STEP_25DFD0(w->projected[1], w->previous[3], w->previous[0]);
+    FTOI_25DFD0(o1, &w->previous[5]);
+    w->previous[5].pos.x += w->previous[0].pos.x;
+    w->previous[5].pos.y += w->previous[0].pos.y;
+    FTOI_25DFD0(o2, &w->previous[2]);
+    STEP_25DFD0(w->projected[2], w->previous[2], w->previous[0]);
+    FTOI_25DFD0(o2, &w->previous[4]);
+    STEP_25DFD0(w->projected[2], w->previous[4], w->previous[0]);
+    FTOI_25DFD0(o2, &w->previous[6]);
+    w->previous[6].pos.x += w->previous[0].pos.x;
+    w->previous[6].pos.y += w->previous[0].pos.y;
     cnt = n - 1;
-    s = src + 3;
+    s = src + 1;
     while (GIF_CHCR & 0x100) {
     }
     for (i = 2; i != 0; ) {
         D_00327914 ^= 1;
         p = (AbmStripPkt *)D_006A3900[D_00327914];
         i--;
-        p->tag[0] = ((s64)w->w1E0 << 47) | 0x3000400000008007;
+        p->tag[0] = ((s64)w->abe << 47) | 0x3000400000008007;
         p->tag[1] = 0x55E;
-        p->v[0].tex = w->tex[0];
-        p->v[1].tex = w->tex[1];
-        p->v[2].tex = w->tex[2];
-        p->v[3].tex = w->tex[3];
-        p->v[4].tex = w->tex[4];
-        p->v[5].tex = w->tex[5];
-        p->v[6].tex = w->tex[6];
+        p->v[0].col = w->colors[0];
+        p->v[1].col = w->colors[1];
+        p->v[2].col = w->colors[2];
+        p->v[3].col = w->colors[3];
+        p->v[4].col = w->colors[4];
+        p->v[5].col = w->colors[5];
+        p->v[6].col = w->colors[6];
         p->v[0].one = 1;
         p->v[1].one = 1;
         p->v[2].one = 1;
@@ -1851,45 +1820,45 @@ void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
         p->v[4].one = 1;
         p->v[5].one = 1;
         p->v[6].one = 1;
-        p->v[0].z = w->w1E4;
+        p->v[0].z = w->z;
         p->v[0].f = 0x8000;
-        p->v[0].z2 = w->w1E4;
+        p->v[0].z2 = w->z;
         p->v[0].f2 = 0;
-        p->v[1].z = w->w1E4;
+        p->v[1].z = w->z;
         p->v[1].f = 0;
-        p->v[1].z2 = w->w1E4;
+        p->v[1].z2 = w->z;
         p->v[1].f2 = 0;
-        p->v[2].z = w->w1E8;
+        p->v[2].z = w->outerZ;
         p->v[2].f = 0;
-        p->v[2].z2 = w->w1E8;
+        p->v[2].z2 = w->outerZ;
         p->v[2].f2 = 0;
-        p->v[3].z = w->w1E8;
+        p->v[3].z = w->outerZ;
         p->v[3].f = 0;
-        p->v[3].z2 = w->w1E8;
+        p->v[3].z2 = w->outerZ;
         p->v[3].f2 = 0;
-        p->v[4].z = w->w1E8;
+        p->v[4].z = w->outerZ;
         p->v[4].f = 0;
-        p->v[4].z2 = w->w1E8;
+        p->v[4].z2 = w->outerZ;
         p->v[4].f2 = 0;
-        p->v[5].z = w->w1E8;
+        p->v[5].z = w->outerZ;
         p->v[5].f = 0;
-        p->v[5].z2 = w->w1E8;
+        p->v[5].z2 = w->outerZ;
         p->v[5].f2 = 0;
-        p->v[6].z = w->w1E4;
+        p->v[6].z = w->z;
         p->v[6].f = 0;
-        p->v[6].z2 = w->w1E4;
+        p->v[6].z2 = w->z;
         p->v[6].f2 = 0;
     }
     goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */
     do {
-        s += 3;
+        s++;
     enter:
-        *(u64 *)w->v[0] = s[0];
+        *(u64 *)w->input[0] = s->pairs[0];
         {
-            u8 *mat = (u8 *)lpamng + 0x113D0;
+            u8 *mat = lpamng->m113D0;
             XFORM1_25DFD0(w, mat, o0b);
         }
-        qb = w->o[0][3];
+        qb = w->projected[0][3];
         if (qb <= 0.0f) {
             return;
         }
@@ -1898,69 +1867,69 @@ void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
         if (flag & 0xC0) {
             return;
         }
-        *(u64 *)w->v[1] = s[1];
+        *(u64 *)w->input[1] = s->pairs[1];
         {
-            u8 *mat = (u8 *)lpamng + 0x11490;
+            u8 *mat = lpamng->m11490;
             XFORM3_25DFD0(v1, mat, o1);
         }
-        PDIV_25DFD0(w->o[0][3], o1, "$f0")
-        *(u64 *)w->v[2] = s[2];
+        PDIV_25DFD0(w->projected[0][3], o1, "$f0")
+        *(u64 *)w->input[2] = s->pairs[2];
         {
-            u8 *mat = (u8 *)lpamng + 0x11490;
+            u8 *mat = lpamng->m11490;
             XFORM3_25DFD0(v2, mat, o2);
         }
-        PDIV_25DFD0(w->o[0][3], o2, "$f0")
-        FTOI_25DFD0(o0, &w->b[0]);
-        FTOI_25DFD0(o1, &w->b[1]);
-        STEP_25DFD0(w->o[1], w->b[1], w->b[0]);
-        FTOI_25DFD0(o1, &w->b[3]);
-        STEP_25DFD0(w->o[1], w->b[3], w->b[0]);
-        FTOI_25DFD0(o1, &w->b[5]);
-        w->b[5].c.r += w->b[0].c.r;
-        w->b[5].c.g += w->b[0].c.g;
-        FTOI_25DFD0(o2, &w->b[2]);
-        STEP_25DFD0(w->o[2], w->b[2], w->b[0]);
-        FTOI_25DFD0(o2, &w->b[4]);
-        STEP_25DFD0(w->o[2], w->b[4], w->b[0]);
+        PDIV_25DFD0(w->projected[0][3], o2, "$f0")
+        FTOI_25DFD0(o0, &w->current[0]);
+        FTOI_25DFD0(o1, &w->current[1]);
+        STEP_25DFD0(w->projected[1], w->current[1], w->current[0]);
+        FTOI_25DFD0(o1, &w->current[3]);
+        STEP_25DFD0(w->projected[1], w->current[3], w->current[0]);
+        FTOI_25DFD0(o1, &w->current[5]);
+        w->current[5].pos.x += w->current[0].pos.x;
+        w->current[5].pos.y += w->current[0].pos.y;
+        FTOI_25DFD0(o2, &w->current[2]);
+        STEP_25DFD0(w->projected[2], w->current[2], w->current[0]);
+        FTOI_25DFD0(o2, &w->current[4]);
+        STEP_25DFD0(w->projected[2], w->current[4], w->current[0]);
         {
-            register IVec25DFD0 *d6 __asm__("$6") = &w->b[6]; /* DEBT(REG): local allocation of the last destination pointer */
+            register AbmScreenPoint *d6 __asm__("$6") = &w->current[6]; /* DEBT(REG): local allocation of the last destination pointer */
             FTOI_25DFD0(o2, d6);
         }
         /* DEBT(ORDER): the packet index store and the last vertex add are split around the first packet stores, as scheduled in the original */
         x = D_00327914 ^ 1;
         p = (AbmStripPkt *)D_006A3900[x];
         i = 0x16;
-        g6 = w->b[6].c.g;
-        r6 = w->b[6].c.r;
-        r0 = w->b[0].c.r;
-        g0 = w->b[0].c.g;
+        g6 = w->current[6].pos.y;
+        r6 = w->current[6].pos.x;
+        r0 = w->current[0].pos.x;
+        g0 = w->current[0].pos.y;
         r = r6 + r0;
         g = g6 + g0;
-        p->v[0].xy = *(s64 *)&w->a[1];
+        p->v[0].xy = *(s64 *)&w->previous[1];
         cnt--;
-        w->b[6].c.r = r;
-        w->b[6].c.g = g;
-        p->v[0].xy2 = *(s64 *)&w->b[1];
+        w->current[6].pos.x = r;
+        w->current[6].pos.y = g;
+        p->v[0].xy2 = *(s64 *)&w->current[1];
         D_00327914 = x;
-        p->v[1].xy = *(s64 *)&w->a[2];
-        p->v[1].xy2 = *(s64 *)&w->b[2];
-        p->v[2].xy = *(s64 *)&w->a[3];
-        p->v[2].xy2 = *(s64 *)&w->b[3];
-        p->v[3].xy = *(s64 *)&w->a[4];
-        p->v[3].xy2 = *(s64 *)&w->b[4];
-        p->v[4].xy = *(s64 *)&w->a[5];
-        p->v[4].xy2 = *(s64 *)&w->b[5];
-        p->v[5].xy = *(s64 *)&w->a[6];
-        p->v[5].xy2 = *(s64 *)&w->b[6];
-        p->v[6].xy = *(s64 *)&w->a[0];
-        t0 = w->b[0].q;
-        t1 = w->b[1].q;
-        t2 = w->b[2].q;
-        t3 = w->b[3].q;
-        t4 = w->b[4].q;
-        t5 = w->b[5].q;
-        t6 = w->b[6].q;
-        e = *(s64 *)&w->b[0];
+        p->v[1].xy = *(s64 *)&w->previous[2];
+        p->v[1].xy2 = *(s64 *)&w->current[2];
+        p->v[2].xy = *(s64 *)&w->previous[3];
+        p->v[2].xy2 = *(s64 *)&w->current[3];
+        p->v[3].xy = *(s64 *)&w->previous[4];
+        p->v[3].xy2 = *(s64 *)&w->current[4];
+        p->v[4].xy = *(s64 *)&w->previous[5];
+        p->v[4].xy2 = *(s64 *)&w->current[5];
+        p->v[5].xy = *(s64 *)&w->previous[6];
+        p->v[5].xy2 = *(s64 *)&w->current[6];
+        p->v[6].xy = *(s64 *)&w->previous[0];
+        t0 = w->current[0].q;
+        t1 = w->current[1].q;
+        t2 = w->current[2].q;
+        t3 = w->current[3].q;
+        t4 = w->current[4].q;
+        t5 = w->current[5].q;
+        t6 = w->current[6].q;
+        e = *(s64 *)&w->current[0];
         p->v[6].xy2 = e;
         /* DEBT(FAKE): empty asm (no instruction); gives the QWC constant a dependent so it is scheduled ahead of the hoisted GIF_CHCR address */
         __asm__("" : "+r"(i) : "r"(e));
@@ -1973,15 +1942,15 @@ void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
             {
                 register int k __asm__("$2") = 0x100; /* DEBT(REG): keeps the first quad store behind the constant load */
 
-                w->a[0].q = t0;
+                w->previous[0].q = t0;
                 GIF_CHCR = k;
             }
-            w->a[1].q = t1;
-            w->a[2].q = t2;
-            w->a[3].q = t3;
-            w->a[4].q = t4;
-            w->a[5].q = t5;
-            w->a[6].q = t6;
+            w->previous[1].q = t1;
+            w->previous[2].q = t2;
+            w->previous[3].q = t3;
+            w->previous[4].q = t4;
+            w->previous[5].q = t5;
+            w->previous[6].q = t6;
         }
     } while (cnt != 0);
 }
@@ -1993,24 +1962,6 @@ void func_0025DFD0(Work25DFD0 *w, u64 *src, int n)
 #undef STEP_25DFD0
 #undef FTOI_25DFD0
 
-typedef union { int w[4]; u_long128 q; } Abm950Q;
-typedef struct {
-    Vec4 v[3];
-    u8 pad30[0x110];
-    Abm950Q out[2];  /* 0x140 */
-    Abm950Q cA[2];   /* 0x160 */
-    Abm950Q cB[2];   /* 0x180 */
-    Abm950Q cC;      /* 0x1A0 */
-    u8 pad1B0[0x10];
-    Abm950Q cD[2];   /* 0x1C0 */
-    int abe;
-    int z;
-    int w1E8;
-    int w1EC;
-} Abm950Work;
-typedef struct { u8 pad0[8]; u16 h8; u16 hA; u8 bC; u8 bD; u8 padE[2]; int w10; } Abm950Ent;
-typedef struct { u32 w0; u32 w4; u32 w8; u32 wC; u32 w10; } Abm950Tbl;
-extern Abm950Tbl _abm950_tbl[] __asm__("D_00327820");
 void func_00256650(s64 a, s64 b);
 
 
@@ -2020,11 +1971,11 @@ void func_00256650(s64 a, s64 b);
 void func_0025E950(void) __attribute__((register_precision(s3, 128)));
 void func_0025E950(void)
 {
-    Abm950Work *w = (Abm950Work *)func_0025D750(1, 0x1000);
-    u8 *base = (u8 *)lpamng;
-    u8 *b2;
+    T6_AbmDrawWork *w = func_0025D750(1, 0x1000);
+    GlobalWork *base = lpamng;
+    GlobalWork *b2;
     u8 *flag;
-    Abm950Ent *ent;
+    WorkEnt2 *ent;
     int mask;
     int n;
     int fac;
@@ -2033,85 +1984,85 @@ void func_0025E950(void)
     float f;
     long a, b;
 
-    t = *(float *)(base + 0x115D0) * 128.0f;
-    flag = base + 0x12E00;
-    mask = (1 << *(u8 *)(base + 0x1156C)) & 0xFF;
-    n = *(s16 *)(base + 4);
-    ent = (Abm950Ent *)(base + 0xA808);
+    t = base->moveProgress * 128.0f;
+    flag = base->visibleCells;
+    mask = (1 << base->currentPlayer) & 0xFF;
+    n = base->count2;
+    ent = base->ents2;
     MMI_OP3V("pextlw", fac, t, t);
     MMI_OP3V("pextlw", fac, fac, fac);
     {
         register int k __asm__("$3") = 0x3000; /* DEBT(REG) */
 
-        w->w1E8 = k;
+        w->lit.outerZ = k;
     }
     func_00256650(0x31000108, 0x4E);
     func_00256650(0x30000, 0x47);
     func_00256650(0x8000000044, 0x42);
-    w->cA[0].w[0] = w->cA[0].w[1] = 0x80131313;
-    w->cA[0].w[2] = w->cA[0].w[3] = 0x80181818;
-    w->cA[1].w[0] = 0x80090909;
-    w->cD[0].w[0] = w->cD[0].w[1] = 0x80131313;
-    w->cD[0].w[2] = w->cD[0].w[3] = 0x80181818;
-    w->cD[1].w[0] = w->cD[1].w[1] = 0x800C0C0C;
-    w->cD[1].w[2] = 0x80090909;
-    b2 = (u8 *)lpamng;
-    w->cB[0].w[0] = w->cB[0].w[1] = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].w0;
-    w->cB[0].w[2] = w->cB[0].w[3] = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].w4;
-    v = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].w8;
-    w->cB[1].w[1] = v;
-    w->cB[1].w[0] = v;
-    w->cB[1].w[3] = v & 0xFFFFFF;
-    w->cB[1].w[2] = _abm950_tbl[*(u8 *)(b2 + 0x1156C)].wC;
-    f = (eff_sin_t[((*(s32 *)(b2 + 0x1164C) << 12) & 0xFFFF) >> 4] + 1.0f) * 48.0f + 64.0f;
+    w->lit.unvisited[0].w[0] = w->lit.unvisited[0].w[1] = 0x80131313;
+    w->lit.unvisited[0].w[2] = w->lit.unvisited[0].w[3] = 0x80181818;
+    w->lit.unvisited[1].w[0] = 0x80090909;
+    w->lit.alternate[0].w[0] = w->lit.alternate[0].w[1] = 0x80131313;
+    w->lit.alternate[0].w[2] = w->lit.alternate[0].w[3] = 0x80181818;
+    w->lit.alternate[1].w[0] = w->lit.alternate[1].w[1] = 0x800C0C0C;
+    w->lit.alternate[1].w[2] = 0x80090909;
+    b2 = lpamng;
+    w->lit.traversed[0].w[0] = w->lit.traversed[0].w[1] = D_00327820[b2->currentPlayer].edge;
+    w->lit.traversed[0].w[2] = w->lit.traversed[0].w[3] = D_00327820[b2->currentPlayer].core;
+    v = D_00327820[b2->currentPlayer].glow;
+    w->lit.traversed[1].w[1] = v;
+    w->lit.traversed[1].w[0] = v;
+    w->lit.traversed[1].w[3] = v & 0xFFFFFF;
+    w->lit.traversed[1].w[2] = D_00327820[b2->currentPlayer].accent;
+    f = (eff_sin_t[((b2->frameCounter << 12) & 0xFFFF) >> 4] + 1.0f) * 48.0f + 64.0f;
     a = (int)(f - f * 0.2f);
     b = (int)(f - f * 0.0f);
-    w->cC.w[0] = w->cC.w[1] = a | (a << 8) | (a << 16) | 0x80000000;
-    w->cC.w[2] = w->cC.w[3] = b | (b << 8) | (b << 16) | 0x80000000;
+    w->lit.pulse.w[0] = w->lit.pulse.w[1] = a | (a << 8) | (a << 16) | 0x80000000;
+    w->lit.pulse.w[2] = w->lit.pulse.w[3] = b | (b << 8) | (b << 16) | 0x80000000;
     for (; n-- != 0; ent++) {
-        if (flag[ent->h8] | flag[ent->hA]) {
-            if (ent->bC & mask) {
-                if (ent == *(Abm950Ent **)((u8 *)lpamng + 0x115A8)) {
-                    w->abe = 0x41;
+        if (flag[ent->cellA] | flag[ent->cellB]) {
+            if (ent->traversedMask & mask) {
+                if (ent == lpamng->animatingLink) {
+                    w->lit.abe = 0x41;
                     {
-                        int x = w->cA[0].w[0];
-                        int y = w->cB[0].w[0];
+                        int x = w->lit.unvisited[0].w[0];
+                        int y = w->lit.traversed[0].w[0];
 
                         ABM950_LERP(x, y);
-                        w->out[0].w[1] = w->out[0].w[0] = x;
+                        w->lit.colors[1] = w->lit.colors[0] = x;
                     }
                     {
-                        int x = w->cA[0].w[2];
-                        int y = w->cB[0].w[2];
+                        int x = w->lit.unvisited[0].w[2];
+                        int y = w->lit.traversed[0].w[2];
 
                         ABM950_LERP(x, y);
-                        w->out[0].w[3] = w->out[0].w[2] = x;
+                        w->lit.colors[3] = w->lit.colors[2] = x;
                     }
                     {
-                        int x = w->cB[1].w[3];
-                        int y = w->cB[1].w[0];
+                        int x = w->lit.traversed[1].w[3];
+                        int y = w->lit.traversed[1].w[0];
 
                         ABM950_LERP(x, y);
-                        w->out[1].w[1] = w->out[1].w[0] = x;
+                        w->lit.colors[5] = w->lit.colors[4] = x;
                     }
                     {
-                        int x = w->cA[1].w[0];
-                        int y = w->cB[1].w[2];
+                        int x = w->lit.unvisited[1].w[0];
+                        int y = w->lit.traversed[1].w[2];
 
                         ABM950_LERP(x, y);
-                        w->out[1].w[2] = x;
+                        w->lit.colors[6] = x;
                     }
-                    func_0025DFD0((Work25DFD0 *)w, (u64 *)ent->w10, ent->bD);
-                    w->abe = 1;
+                    func_0025DFD0(&w->lit, ent->samples, ent->sampleCount);
+                    w->lit.abe = 1;
                 } else {
-                    w->out[0].q = w->cB[0].q;
-                    w->out[1].q = w->cB[1].q;
-                    func_0025DFD0((Work25DFD0 *)w, (u64 *)ent->w10, ent->bD);
+                    w->packed.colors[0].q = w->lit.traversed[0].q;
+                    w->packed.colors[1].q = w->lit.traversed[1].q;
+                    func_0025DFD0(&w->lit, ent->samples, ent->sampleCount);
                 }
             } else {
-                w->out[0].q = w->cA[0].q;
-                w->out[1].q = w->cA[1].q;
-                func_0025D7E8((Work25D7E8 *)w, (void *)ent->w10, ent->bD);
+                w->packed.colors[0].q = w->lit.unvisited[0].q;
+                w->packed.colors[1].q = w->lit.unvisited[1].q;
+                func_0025D7E8(&w->plain, ent->samples, ent->sampleCount);
             }
         }
     }
@@ -2123,8 +2074,8 @@ void func_0025EDA0(void)
 {
     float v0[4] __attribute__((aligned(16)));
     float v1[4] __attribute__((aligned(16)));
-    u8 clip[18 * 21];
-    u8 *dst;
+    u8 clip[(ABM_GRID_ROWS + 1) * ABM_GRID_STRIDE];
+    AbmGridVtx *dst;
     register u8 *cp __asm__("$5");
     u8 *clip0;
     u8 *out;
@@ -2136,13 +2087,13 @@ void func_0025EDA0(void)
     v0[2] = 0.0f;
     v0[3] = 1.0f;
     z0 = *(volatile float *)&v0[2];
-    dst = (u8 *)lpamng + 0x11660;
+    dst = lpamng->gridVertices;
     cp = clip;
     clip0 = cp;
     v1p = v1;
     for (v0[1] = -2336.0f; v0[1] <= 2080.0f; v0[1] += 256.0f) {
         for (v0[0] = -2560.0f; v0[0] <= 2560.0f; v0[0] += 256.0f) {
-            u8 *mtx = (u8 *)lpamng + 0x113D0;
+            u8 *mtx = lpamng->m113D0;
             VU0_LQC2(27, 0x0, v0);
             VU0_LQC2(28, 0x0, mtx);
             VU0_LQC2(29, 0x10, mtx);
@@ -2190,20 +2141,20 @@ void func_0025EDA0(void)
                 VU0_OP("vftoi4.xy $vf7, $vf8");
                 VU0_OP("vftoi0.zw $vf7, $vf8");
                 VU0_SQC2(7, 0x0, dst);
-                *(float *)(dst + 0xC) = qf;
+                dst->q = qf;
             } else {
                 *cp++ = 0xFF;
             }
-            dst += 0x10;
+            dst++;
         }
     }
-    out = (u8 *)lpamng + 0x12E00;
+    out = lpamng->visibleCells;
     cp = clip0;
-    for (y = 0; y < 17; y++) {
+    for (y = 0; y < ABM_GRID_ROWS; y++) {
         u8 *p = cp;
-        cp = p + 21;
-        for (x = 0; x < 20; x++, out++, p++) {
-            if (p[0] == 0 || p[1] == 0 || p[21] == 0 || p[22] == 0) {
+        cp = p + ABM_GRID_STRIDE;
+        for (x = 0; x < ABM_GRID_COLS; x++, out++, p++) {
+            if (p[0] == 0 || p[1] == 0 || p[ABM_GRID_STRIDE] == 0 || p[ABM_GRID_STRIDE + 1] == 0) {
                 *out = 1;
             } else {
                 *out = 0;
@@ -2213,7 +2164,6 @@ void func_0025EDA0(void)
 }
 
 /* Draws the 20x17 background grid: one textured GS quad (4 STQ/RGBAQ/XYZF2 vertices) per visible cell, sent over GIF DMA. */
-typedef struct { int x, y; int w8; float q; } AbmGridVtx; /* screen-space grid vertex built by func_0025EDA0 */
 typedef union { struct { int r, g, b, a; } c; u_long128 q; } AbmIVec;
 typedef struct { float s, t, q, w; AbmIVec rgba; int x, y, z, f; } AbmGsVtx;
 typedef struct { s64 tag[2]; AbmGsVtx v[4]; } AbmGsQuadPkt;
@@ -2229,8 +2179,8 @@ void func_0025EFC0(void)
     AbmGridVtx *row;
     int i, j;
 
-    flag = (u8 *)lpamng + 0x12E00;
-    tex = D_00327780[*(s16 *)((u8 *)lpamng + 6)];
+    flag = lpamng->visibleCells;
+    tex = D_00327780[lpamng->backgroundIndex];
     tex += *(s16 *)(tex + 0x10);
     col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
     func_002565C8();
@@ -2238,7 +2188,7 @@ void func_0025EFC0(void)
     func_00256650(0x70000, 0x47);
     func_00256650(0x8000000044, 0x42);
     func_00256650(*(s64 *)(tex + 0x10), 6);
-    row = (AbmGridVtx *)((u8 *)lpamng + 0x11660);
+    row = lpamng->gridVertices;
     for (i = 0; i < 17; i++) {
         AbmGridVtx *v = row;
         for (j = 0; j < 20; j++) {
@@ -2337,13 +2287,13 @@ void func_0025F2A0(void)
     float a, b, c, a2, b2, c2;
     float *s0, *s1, *s2, *s3, *s4, *s5, *s6, *s7;
 
-    flag = (u8 *)lpamng + 0x12E00;
+    flag = lpamng->visibleCells;
     {
         u8 *base = D_0033A8A0;
         tex = base + *(s16 *)(base + 0x10);
     }
     col.c.r = col.c.g = col.c.b = col.c.a = 0x40;
-    a = (float)(*(int *)((u8 *)lpamng + 0x1164C) & 0x1FF) * (1.0f / 256.0f) - 1.0f;
+    a = (float)(lpamng->frameCounter & 0x1FF) * (1.0f / 256.0f) - 1.0f;
     st[0][0] = a;
     st[0][1] = a;
     a2 = a + 2.0f;
@@ -2374,7 +2324,7 @@ void func_0025F2A0(void)
     func_00256650(0x70000, 0x47);
     func_00256650(0x8000000068, 0x42);
     func_00256650(*(s64 *)(tex + 0x10), 6);
-    row = (AbmGridVtx *)((u8 *)lpamng + 0x11660);
+    row = lpamng->gridVertices;
     /* DEBT(ORDER): the GIF tags, the Z value and the eight ST vector addresses are loop invariants the original kept
      * in registers (or rematerialised) across both loops; with one macro per VU0 instruction the loop is too long
      * for the loop optimiser to hoist them itself, so they are named here. */
@@ -2680,7 +2630,7 @@ void func_0025F898(void)
                 ((u8 *)&param.f18)[3] = (int)((float)(a & 0xFF) * f);
             }
             s = e->f3C * 0.00125f;
-            mat = (u8 *)lpamng + 0x113D0;
+            mat = lpamng->m113D0;
             *(u64 *)&modelMatrix[12] = *(u64 *)&e->x; /* DEBT(CAST): Copy the two position floats in one 64-bit transfer. */
             modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = s;
             VU0_LQC2(28, 0, mat);
@@ -2723,7 +2673,7 @@ void func_0025F898(void)
         v2 = vp;
         e = lpamng->points;
         for (n = 7; n != 0; pp++, e++, n--) {
-            u8 *mat = (u8 *)lpamng + 0x113D0;
+            u8 *mat = lpamng->m113D0;
             float *v = e->v10;
             float f;
 

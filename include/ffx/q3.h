@@ -577,7 +577,7 @@ extern s32 D_0030E0B8;
 extern void *D_0030E0AC;
 extern s32 D_00597A24;
 extern void *D_0030E0A8;
-extern void *D_0030E0C8;
+extern s32 D_0030E0C8; /* address of the loaded map record block (used as an integer base) */
 extern s32 D_00597E30;
 extern void *D_0030E0B0;
 extern void *D_0030E0B4;

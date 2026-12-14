@@ -6,8 +6,7 @@
  */
 #include "rcef_overlay.h"
 
-extern void MsSetMove(int chr_id, float f12, float f13, float f14, float f15, float f16, int a2, int a3, int t0, int t1);
-extern void func_001A2B78(int chr_id, int a1, float f12, float f13, float f14, float f15, float f16, int a2, int a3, int t0, int t1);
+extern void func_001A2B78(int chr_id, int a1, int a2, int a3, int t0, int t1, float f12, float f13, float f14, float f15, float f16);
 extern void func_001A2B88(int chr_id);
 extern int func_001BB930(int a0, int a1, int a2, int a3, int t0, int t1, int t2, int t3);
 extern int func_001B6620_i(int id) __asm__("func_001B6620"); /* DEBT(TYPE): original returns an unextended int; funcs.h says u8 */
@@ -59,7 +58,7 @@ void func_01B00638(W3Task *t)
 {
     W3Task *task = t;
 
-    func_001A2B78(D_00313CB0.caster, 11, 0.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0, 84, 32, 32);
+    func_001A2B78(D_00313CB0.caster, 11, 0, 84, 32, 32, 0.0f, 20.0f, 0.0f, 0.0f, 0.0f);
     func_0019FF90(&D_00313CB0, func_01B00948);
     func_001A1D08(task, func_01B006C8);
     func_001A1DF0(task, 13);
@@ -83,7 +82,7 @@ void func_01B00740(W3Task *t)
 {
     W3Task *task = t;
 
-    func_001A2B78(D_00313CB0.caster, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 104, 32, 32);
+    func_001A2B78(D_00313CB0.caster, 1, 0, 104, 32, 32, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     func_0019FF90(&D_00313CB0, func_01B00878);
     if (D_01B00EC0 == 0) {
         func_0019FF90(&D_00313CB0, func_01B00B80);

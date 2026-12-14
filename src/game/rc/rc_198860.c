@@ -53,15 +53,14 @@ typedef struct Copy400 {
     int d[256];
 } Copy400;
 
-s32 _m2c_func_00198AE8_func_001988E8() __asm__("func_001988E8");
-s32 _m2c_func_00198AE8_func_00198CB0(void *) __asm__("func_00198CB0");
+u8 *func_00198CB0(W3Blk *b);
 
 void func_00198978(W3Blk *n) {
     Copy400 *src;
     Copy400 *dst;
 
-    src = (Copy400 *)_m2c_func_00198AE8_func_001988E8(n, n->h08);
-    dst = (Copy400 *)_m2c_func_00198AE8_func_00198CB0(n);
+    src = (Copy400 *)func_001988E8(n, n->h08);
+    dst = (Copy400 *)func_00198CB0(n);
     *dst = *src;
     func_0019A1A0(n->img, n->img->i30 - 1);
 }
@@ -71,15 +70,13 @@ void func_00198A68(W3Blk *n) {
     u32 *dst;
     int i;
 
-    src = (u32 *)_m2c_func_00198AE8_func_001988E8(n, n->h08);
-    dst = (u32 *)_m2c_func_00198AE8_func_00198CB0(n);
+    src = (u32 *)func_001988E8(n, n->h08);
+    dst = (u32 *)func_00198CB0(n);
     for (i = 0; i < 0x100; i++) {
         *dst++ = (*src++ & 0xFF000000) | 0x00FFFFFF;
     }
     func_0019A1A0(n->img, n->img->i30 - 1);
 }
-void _m2c_func_00198AE8_func_0019A1A0(void *, s32) __asm__("func_0019A1A0");
-void _m2c_func_00198AE8_func_002EEF1C(s32, s32, s32) __asm__("func_002EEF1C");
 /* DEBT(CAST): the buffer addresses are kept as ints (pointer arithmetic swaps the addu operands) */
 /* DEBT(FAKE) */
 void func_00198AE8(W3Blk *arg0) {
@@ -92,14 +89,14 @@ void func_00198AE8(W3Blk *arg0) {
     s32 temp_2;
     W3Img *temp_4;
 
-    temp_18 = _m2c_func_00198AE8_func_001988E8(arg0, arg0->h08);
-    temp_2 = _m2c_func_00198AE8_func_00198CB0(arg0);
+    temp_18 = (s32)func_001988E8(arg0, arg0->h08);
+    temp_2 = (s32)func_00198CB0(arg0);
     temp_5 = arg0->h06;
     temp_16 = (0x100 - temp_5) * 4;
-    _m2c_func_00198AE8_func_002EEF1C(temp_2, (temp_5 * 4) + temp_18, temp_16);
-    _m2c_func_00198AE8_func_002EEF1C(temp_16 + temp_2, temp_18, arg0->h06 * 4);
+    func_002EEF1C((void *)temp_2, (void *)((temp_5 * 4) + temp_18), temp_16);
+    func_002EEF1C((void *)(temp_16 + temp_2), (void *)temp_18, arg0->h06 * 4);
     temp_4 = arg0->img;
-    _m2c_func_00198AE8_func_0019A1A0(temp_4, temp_4->i30 - 1);
+    func_0019A1A0(temp_4, temp_4->i30 - 1);
     temp_3 = arg0->h04 + 1;
     arg0->h04 = (u16) temp_3;
     if ((s32) arg0->b0B < temp_3) {
@@ -113,8 +110,6 @@ void func_00198AE8(W3Blk *arg0) {
     }
 }
 
-s32 _m2c_func_00198BC8_func_001988E8() __asm__("func_001988E8");
-u8 *func_00198CB0(W3Blk *b);
 /* DEBT(CAST): see func_00198AE8 */ /* DEBT(FAKE) */
 void func_00198BC8(W3Blk *n) {
     W3Img *temp_4;
@@ -126,7 +121,7 @@ void func_00198BC8(W3Blk *n) {
     s32 temp_18;
     void *temp_2;
 
-    temp_18 = _m2c_func_00198BC8_func_001988E8(n, n->h08);
+    temp_18 = (s32)func_001988E8(n, n->h08);
     temp_2 = func_00198CB0(n);
     temp_5 = n->h06;
     temp_16 = (0x100 - temp_5) * 4;

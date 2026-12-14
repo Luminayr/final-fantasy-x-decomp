@@ -173,7 +173,7 @@ typedef struct P3Edge {
     P3EdgePart part[0x740];     /* 0x20 */
 } P3Edge;
 
-void func_002B3DF8(float a);
+float func_002B3DF8(float range);
 int func_002B7E18(void *res);
 void func_002B7EA0(void *res, void *a1, void *a2, void *a3);
 void *func_002B3888(int size);          /* scratch alloc */
@@ -186,11 +186,11 @@ int op1_md_draw(void *md, P3Req *req);
 
 ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, int id);
 void *opus_local_get(P3Thread *th, ScriptSub *sub);
-void opus_rt_m_chara(void *dst, int b18, float *v, float *pos, int b21E, float scale);
+void opus_rt_m_chara(void *dst, int id, float scale, float *v, float *pos, int live);
 P3PartList *rcefChrDraw(P3Req *req, P3Thread *th, void *obj300, ScriptSub *sub, int a4);
 void func_002B0DC8(P3Req *req, P3Thread *th, void *obj300, ScriptSub *sub, s16 *pc);
-void func_002A4318(int res, int id, void *out);
-void func_002B7CE8(P3PartList *l, P3Req *req, void *mtx, int a3, int a4, void *a5, void *a6, float scale);
+void func_002A4318(int res, s16 id, void *out);
+int func_002B7CE8(P3PartList *mdc, P3Req *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 /* F1-internal */
 void func_01B03A70(P3Obj300 *obj, ScriptSub *sub, ScriptSub *o, int *buf, s16 *pc, void *mtx, void *m0, void *m1);

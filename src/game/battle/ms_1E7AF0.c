@@ -392,7 +392,7 @@ int func_001E8700(Actor *a, void *b, ScriptCtx *ctx) {
     float dist = func_001D3B10(v, 12);
     BtlChr *c = MsGetChr(v);
     int r = func_001D5790(c);
-    int count = c->padCC[2];
+    int count = c->moveCount2;
 
     if (c->fBC < c->fC0) {
         count = (count * c->fBC) / c->fC0;
@@ -515,38 +515,32 @@ int func_001E8BE0(Actor *ctx, void *unused, ScriptCtx *arg)
     return 0;
 }
 
-float _m2c_MsGetDirDivide_MsNearRag(float, float) __asm__("MsNearRag");
-void _m2c_MsGetDirDivide_MsVectorRect2Polar(s32, s32, float *, s32, s32) __asm__("MsVectorRect2Polar");
-float _m2c_MsGetDirDivide_func_001AC388(s32, s32) __asm__("func_001AC388");
-void _m2c_MsGetDirDivide_func_001B6E48(s32, void *) __asm__("func_001B6E48");
-s32 _m2c_MsGetDirDivide_func_002EC198(s32, s32) __asm__("func_002EC198");
-s32 _m2c_MsGetDirDivide_func_002ED038(float) __asm__("func_002ED038");
-/* DEBT(FAKE) */
-s32 MsGetDirDivide(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    float sp0;
-    float sp4;
-    s32 temp_hi;
-    s32 cvt;
-    register s32 cvt1 __asm__("$3");
-    register s32 a3_2 __asm__("$5");
+int MsGetDirDivide(float *from, float *to, int id, int div, int full) {
+    float base;
+    float ang;
+    int q;
+    int r;
+    register int next __asm__("$3"); /* DEBT(REG): rounding and modulus operands pinned to v1/a1 */
+    register int div2 __asm__("$5");
 
-    _m2c_MsGetDirDivide_func_001B6E48(arg2, (&sp0));
-    sp0 = _m2c_MsGetDirDivide_MsNearRag(0.0f, sp0);
-    if (_m2c_MsGetDirDivide_func_002EC198(_m2c_MsGetDirDivide_func_002ED038(_m2c_MsGetDirDivide_func_001AC388(arg0, arg1)), 0) == 0) {
-        sp4 = 0.0f;
+    func_001B6E48(id, &base);
+    base = MsNearRag(0.0f, base);
+    if (func_001AC388(from, to) == 0.0) {
+        ang = 0.0f;
     } else {
-        _m2c_MsGetDirDivide_MsVectorRect2Polar(arg0, arg1, &sp4, 0, 0);
-        sp4 = _m2c_MsGetDirDivide_MsNearRag(sp0, sp4) - sp0;
+        MsVectorRect2Polar(from, to, &ang, 0, 0);
+        ang = MsNearRag(base, ang) - base;
     }
-    if (arg4 != 0) {
-        cvt = (s32) (((((sp4 * 180.0f) / 3.1415927f) + 360.0f) * (float) arg3) / 360.0f);
-        return cvt % arg3;
+    if (full != 0) {
+        q = (ang * 180.0f / 3.1415927f + 360.0f) * (float)div / 360.0f;
+        return q % div;
     }
-    cvt = (s32) (((((sp4 * 180.0f) / 3.1415927f) + 360.0f) * (float) arg3) / 180.0f);
-    cvt1 = cvt + 1;
-    a3_2 = arg3 * 2;
-    temp_hi = cvt1 % a3_2;
-    return (s32) (((u32) temp_hi >> 0x1F) + temp_hi) >> 1;
+    q = (ang * 180.0f / 3.1415927f + 360.0f) * (float)div / 180.0f;
+    next = q + 1;
+    div2 = div * 2;
+    r = next % div2;
+    /* DEBT(FAKE): r / 2 spelled out so the remainder stays in a0 */
+    return (int)(((u32)r >> 31) + r) >> 1;
 }
 
 int func_001E8DF0(int id, int div, int mode) {
@@ -605,14 +599,11 @@ int func_001E9050(Actor *a, int unused, ScriptCtx *ctx) {
     return func_001E8DF0(*func_00144158(a), v, 1);
 }
 
-float _m2c_func_001E90A0_func_001D3350(BtlChr *, float) __asm__("func_001D3350");
-s32 func_001E90A0(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
-    BtlChr *temp_2;
-    s32 temp_17;
+int func_001E90A0(Actor *a, void *unused, ScriptCtx *ctx) {
+    int n = AtelPopStackInteger(a, ctx);
+    BtlChr *c = MsGetChr(*func_00144158(a));
 
-    temp_17 = AtelPopStackInteger(arg0, arg2);
-    temp_2 = MsGetChr((s32) *func_00144158(arg0));
-    return (s32) (((_m2c_func_001E90A0_func_001D3350(temp_2, (((struct { u8 _pad[0x1D4]; float a[1]; } *)(temp_2))->a[temp_2->f1D1])) - temp_2->f150[0]) / 3.1415927f) * (float) temp_17);
+    return (func_001D3350(c, c->f1D4[c->f1D1]) - c->f150[0]) / 3.1415927f * (float)n;
 }
 
 int func_001E9138(Actor *a, void *unused, ScriptCtx *ctx) {
@@ -645,7 +636,7 @@ int func_001E91F8(Actor *a, int unused, ScriptCtx *ctx) {
     return 0;
 }
 
-int func_001E9268(Actor *ctx, void *unused, ScriptCtx *arg)
+float func_001E9268(Actor *ctx, void *unused, ScriptCtx *arg)
 {
     int v = AtelPopStackInteger(ctx, arg);
     u8 id = *func_00144158(ctx);
@@ -869,31 +860,24 @@ int func_001E9AA0(Actor *a, void *unused, ScriptCtx *ctx) {
     return 0;
 }
 
-int _m2c_func_001E9BA8_Ch_OptposGet(int a, int b, int c) __asm__("Ch_OptposGet");
-/* DEBT(FAKE) */
-s32 func_001E9BA8(Actor *arg0, s32 arg1, ScriptCtx *arg2) {
-    u8 sp[0x10];
-    Chr *temp_4;
-    s32 temp_16;
-    register s32 temp_19 __asm__("$19");
-    register s32 temp_19_2 __asm__("$19");
-    s32 temp_20;
-    u8 temp_18;
+void Ch_OptposGet(Chr *chr, int idx, float *out);
 
-    temp_18 = *func_00144158(arg0);
-    temp_20 = AtelPopStackInteger(arg0, arg2);
-    temp_19 = AtelPopStackInteger(arg0, arg2);
-    temp_16 = func_001B8198((s32) temp_18, AtelPopStackInteger(arg0, arg2), 0, 1);
-    temp_19_2 = func_001B8198((s32) temp_18, temp_19, 0, 1);
-    if (temp_16 >= 0) {
-        if (temp_19_2 >= 0) {
-            temp_4 = MsGetChr(temp_19_2)->chr;
-            if (temp_4 != 0) {
-                _m2c_func_001E9BA8_Ch_OptposGet(temp_4, temp_20, sp);
-            }
-            MsTransSpPos(0, (s32) sp);
-            MsSetChrPosReset(temp_16, sp);
+int func_001E9BA8(Actor *a, void *unused, ScriptCtx *ctx) {
+    float pos[4];
+    Chr *chr;
+    u8 id = *func_00144158(a);
+    int opt = AtelPopStackInteger(a, ctx);
+    int target = AtelPopStackInteger(a, ctx);
+    int user = func_001B8198(id, AtelPopStackInteger(a, ctx), 0, 1);
+
+    target = func_001B8198(id, target, 0, 1);
+    if (user >= 0 && target >= 0) {
+        chr = MsGetChr(target)->chr;
+        if (chr != 0) {
+            Ch_OptposGet(chr, opt, pos);
         }
+        MsTransSpPos(0, (s32)pos);
+        MsSetChrPosReset(user, pos);
     }
     return 0;
 }

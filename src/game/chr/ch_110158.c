@@ -1,5 +1,6 @@
 /* tu_014 0x110158-0x1106a8: medium; ~Ch (config/tu_map.tsv) */
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
@@ -168,7 +169,7 @@ void func_00110478(Chr *chr, float v, s32 frames)
     func_001103B0(chr, v, frames);
 }
 
-void Ch_SetShadeCol(Chr *chr, s32 frames, float x, float y, float z)
+void Ch_SetShadeCol(Chr *chr, float x, float y, float z, s32 frames)
 {
     func_00110390(&chr->t328, x, frames);
     func_00110390(&chr->t334, y, frames);

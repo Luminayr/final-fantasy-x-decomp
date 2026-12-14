@@ -11,6 +11,7 @@
 #include "ffx/q6.h"
 #include "ffx/u4.h"
 #include "ffx/v5.h"
+#include "ffx/menu_draw.h"
 #undef func_002455C0
 #undef func_00245978
 #undef func_002471B8
@@ -264,7 +265,7 @@ void func_00245B68(int a, int b, int c)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F87D8(p + 0x10, a, b, c);
+    D_0069BCDC = func_001F87D8(p + 0x10, a, b, c);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -299,7 +300,7 @@ void func_00245C70(int a, int b, int c)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F87D8(p + 0x10, a, b, c);
+    D_0069BCDC = func_001F87D8(p + 0x10, a, b, c);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -483,7 +484,7 @@ void func_00246238(int a, int b, int c)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F7898(p + 0x10, a, b, c);
+    D_0069BCDC = func_001F7898(p + 0x10, a, b, c);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -500,7 +501,7 @@ void func_002462C0(int a, int b, int c, int d)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F7B38(p + 0x10, b, a, c, d);
+    D_0069BCDC = func_001F7B38(p + 0x10, b, a, c, d);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -555,7 +556,7 @@ void func_002464C0(int a, int b, int c, int d, int e)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F78F8(p + 0x10, a, b, c, d, e);
+    D_0069BCDC = func_001F78F8(p + 0x10, a, b, c, d, e);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -572,7 +573,7 @@ void func_00246558(int a, int b, int c)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F7798(p + 0x10, a, b, c);
+    D_0069BCDC = func_001F7798(p + 0x10, a, b, c);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -589,7 +590,7 @@ void func_002465E0(int a, int b, int c, int d)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F8138(p + 0x10, a, b, c, d);
+    D_0069BCDC = func_001F8138(p + 0x10, a, b, c, d);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -606,7 +607,7 @@ void func_00246670(int a, int b, int c, int d)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F8258(p + 0x10, a, b, c, d);
+    D_0069BCDC = func_001F8258(p + 0x10, a, b, c, d);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -623,7 +624,7 @@ void func_00246700(int a, int b, int c, int d)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F8390(p + 0x10, a, b, c, d);
+    D_0069BCDC = func_001F8390(p + 0x10, a, b, c, d);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -711,7 +712,7 @@ void func_002469E8(int a, int b, int c, int d)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F8ED8(p + 0x10, a, b, c, d);
+    D_0069BCDC = func_001F8ED8(p + 0x10, a, b, c, d);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -796,7 +797,7 @@ void func_00246CB8(int a, int b, int c)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F8BD8(p + 0x10, a, b, c);
+    D_0069BCDC = func_001F8BD8(p + 0x10, a, b, c);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -857,7 +858,7 @@ void func_00246EC0(int a, int b, int c)
     u32 n;
 
     D_0069BCDC = p + 0x10;
-    D_0069BCDC = (u8 *)func_001F9350(p + 0x10, a, b, c);
+    D_0069BCDC = func_001F9350(p + 0x10, a, b, c);
     n = ((u32)(D_0069BCDC - p) + 15) >> 4;
     tag->b3 = 0x10;
     tag->b2 = 0;
@@ -907,7 +908,7 @@ int func_00247050(int x, int y, int w, int h)
     int n;
 
     _tk_cmd_ptr = c + 1;
-    end = (u8 *)func_001F8860(c + 1, x, y, w, h);
+    end = func_001F8860(c + 1, x, y, w, h);
     _tk_cmd_ptr = (CmdRec *)end;
     n = (u32)(end - (u8 *)c + 15) / 16 - 1;
     c->b3 = 0x10;

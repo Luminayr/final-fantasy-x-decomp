@@ -57,11 +57,10 @@ typedef struct { s32 w0, w4, w8, wC; } AllocHdr;
 s32 func_00207A80(s32 v);
 s32 func_002D4888(float v);
 s32 func_002D48F8(float v);
-s32 func_002D4968(s32 v);
-s32 func_002D49A8(s32 v);
-s32 func_002E8370(float v);
+float func_002D4968(int a);
+float func_002D49A8(int a);
+float func_002E8370(float x);
 Pair32 *func_00126C20(Actor *a, void *op, ScriptCtx *ctx); /* v0: was (void) */
-Chr *func_00102B98(s32 id);
 void Ch_ClothReset2(void *a);
 void Sg_FilterAdd(int a, int b, int c, int d);
 char *func_0011BAB8(AllocHdr *p);
@@ -158,7 +157,6 @@ s32 func_001301A8(Actor *a, void *op, ScriptCtx *ctx);
 s32 MsCameraGet(s32 a, s32 b, s32 c);
 void MsCameraSetRect(s32 h, s32 i, float *v);
 extern float D_00307EC0[];
-void func_0011C348(s32 a);
 u32 yiGetDrawMask(void);
 void yiSetDrawMask(u32 mask);
 void func_0011BB08(void *h, u8 *s, s32 v);
@@ -196,8 +194,8 @@ extern float D_0057F63C;
 extern s32 D_0057EB8C;
 void func_00125268(s32 a, s32 b, s32 c);
 void func_002EA328(s32 a);
-void tex_anim_no_set(s32 a);
-void tex_anim_timer(s32 a);
+void tex_anim_no_set(int a, int b, int c);
+void tex_anim_timer(int i, int v);
 
 /* Data used by the newly recovered script/debug helpers. */
 extern s8 D_00308918;

@@ -302,7 +302,6 @@ void *func_001F4388(void *list, int a, void *b, int c, int d, int e, int f, int 
 
 extern R4CharInfo D_00323930;
 extern TextItem D_00323918;
-int func_00204CA8(u8 *s, R4CharInfo *glyph);
 void func_001F1630(TextItem *it, R4CharInfo *glyph);
 void func_001F11E0(TextItem *it, R4CharInfo *glyph);
 void func_001F0EC0(TextItem *it, R4CharInfo *glyph);

@@ -895,12 +895,12 @@ void func_00173C38(int a, int b, int c, int d, int e, int f, int g)
     func_00184AA8(&D_00597F00, a, b, c, d, e, f, g, FFXIsDebug() != 0);
 }
 
-int func_00173CD8(int a, int b, int c, int d, int e, int f) {
-    return yiPacketConvToOMD_DRAWACC(&D_00597F00, a, b, c, d, e, f);
+int func_00173CD8(struct YiMesh1854D8 *mesh, float *min, float *max, int height, u64 frame, u64 scissor, float scale) {
+    return yiPacketConvToOMD_DRAWACC(&D_00597F00, mesh, min, max, (void *)height, frame, scissor, scale);
 }
 
-int func_00173D20(int a, int b, int c, int d, int e) {
-    return yiPacketConvToOMD_DRAWACC(&D_00597F00, a, b, c, 0x100, d, e);
+int func_00173D20(struct YiMesh1854D8 *mesh, float *min, float *max, u64 frame, u64 scissor, float scale) {
+    return yiPacketConvToOMD_DRAWACC(&D_00597F00, mesh, min, max, (void *)0x100, frame, scissor, scale);
 }
 
 typedef struct {

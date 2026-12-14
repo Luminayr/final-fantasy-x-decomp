@@ -84,7 +84,6 @@ typedef struct OpBlkH {
 } OpBlkH;
 
 
-void MsSaveItemUse(u16 a, u8 b);
 int func_001C0598(Unk1BFED8 *p);
 
 /* DEBT(CAST)/DEBT(NAME): overlay of Actor with the members the shared Actor type still has as padding
@@ -148,7 +147,7 @@ void func_002415B8(int v);
 void func_001387D0(int a, int b, int c);
 int func_00220F10(void);
 int func_00220F20(void);
-int func_0014F380();
+int func_0014F380(int a, int b, int on);
 
 #define CALL_func_001BDE20 ((void (*)(int, int))func_001BDE20) /* DEBT(CAST): funcs.h declares (u8 id, int on) */
 
@@ -199,9 +198,7 @@ typedef struct CbEnt {
 extern CbEnt D_0058CF48[2][16];
 extern char D_0056A510[];
 
-u16 *MsGetSaveWeaponList(int a, int b, int c, s32 *count);
 
-char *func_002F032C(char *dst, const char *src);
 extern char D_0056A400[];
 extern char D_0056A3E0[];
 extern char D_0056A3E8[];
@@ -261,8 +258,6 @@ u16 *func_00208448(void);
 void SndStartShoutStream(int a, int b, int c);
 
 void func_2059B48(void);
-
-#define CALL0_func_0013A398() (((int (*)(void))func_0013A398)()) /* DEBT(CAST): funcs.h declares an unused id parameter the original caller does not pass */
 
 #define CALL_func_00124618(v) (((void (*)(int))func_00124618)(v)) /* DEBT(CAST): funcs.h declares a u8 parameter, the original caller passes a full int */
 
@@ -380,7 +375,6 @@ void func_00139D48(int a, int b, int c);
 
 void func_0013A510(u8 *d, const u8 *s);
 
-#define CALL0_AtelGetBasicWork() (((Actor *(*)(void))AtelGetBasicWork)()) /* DEBT(CAST): funcs.h declares an id parameter the original caller does not pass */
 int *func_0013A468(Actor *a);
 int *func_0013A470(int id);
 char *func_0013A7E0(char *p, int i);
@@ -501,11 +495,11 @@ typedef struct ObjR {
 } ObjR;
 #define OBJR(a) ((ObjR *)(a))
 int func_0013B068(Actor *a);
-int AtelGetBindPCFromID(void);
+int AtelGetBindPCFromID(int id);
 int func_0013B098(Actor *a);
-int AtelGetHideStatusFromID(void);
+int AtelGetHideStatusFromID(int id);
 int func_0013B0C0(Actor *a);
-int AtelGetKeepBattlePartyFromID(void);
+int AtelGetKeepBattlePartyFromID(int id);
 int func_0013B298(Actor *a);
 char *AtelGetIndexWork(Actor *a, int i);
 float func_0013B2D8(Actor *a);
@@ -520,11 +514,11 @@ void func_0013B458(Actor *a, int v);
 ObjSlotR *func_0013BCC8(Actor *a);
 
 int func_0013AF90(int id);
-float func_0013B7B8(void);
-float func_0013B7E0(void);
-float func_0013B808(void);
-float func_0013B830(void);
-float func_0013B858(void);
+float func_0013B7B8(int id);
+float func_0013B7E0(int id);
+float func_0013B808(int id);
+float func_0013B830(int id);
+float func_0013B858(int id);
 int AtelIsBind(int id);
 int func_0013B8C0(int id, int idx);
 Chr *func_0013B150(int id);
@@ -704,12 +698,11 @@ void func_001436A8(int id, float x, float y, float z);
 void func_00143748(int id, int mode, float *a, float *b, float *c);
 void func_00143850(int id, int mode, float x, float y, float z);
 
-Effect *AtelGetMesWinWork_0(void) __asm__("AtelGetMesWinWork"); /* DEBT(CAST): the original caller passes no id */
 u8 *AtelGetBattleIdAdrs(int id);
 void func_00144938(int i);
 void func_001449D0(int i);
 void func_00144A90(void);
-int func_00144AC8(void);
+int func_00144AC8(int id);
 
 void AtelSetSndCameraPos(void);
 

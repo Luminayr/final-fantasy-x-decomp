@@ -1,6 +1,4 @@
 /* tu_240 0x214650-0x216fa0: low; ~TOBtlInit (config/tu_map.tsv) */
-#define _TOBtlGetStdPad _hdr_TOBtlGetStdPad
-#define _TOGetPadStatusPrepare _hdr_TOGetPadStatusPrepare
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
@@ -9,8 +7,6 @@
 #include "ffx/u3.h"
 #include "ffx/t4.h"
 #include "ffx/v4.h"
-#undef _TOBtlGetStdPad
-#undef _TOGetPadStatusPrepare
 
 typedef struct {
     u8 pad00[0xC];
@@ -33,7 +29,7 @@ void func_00218928(void);
 void TOBtlInitInfoWinMes(void);
 void func_002180A0(void);
 void func_00216FA0(int a);
-extern void _void_func_0021A8F0(void) __asm__("func_0021A8F0"); /* DEBT(TYPE): defined int in to_218A78.c, the caller sees a void callee */
+void func_0021A8F0(void);
 void TOBtlInitLimitTimer(void);
 
 void func_00214650(void)
@@ -184,7 +180,7 @@ void TODrawBtlWindow(void)
     func_0021AD80();
     func_0021B358();
     func_0021B9C8();
-    _void_func_0021A8F0();
+    func_0021A8F0();
     if (D_00692038 != 0) {
         TOBtlDrawActiveChrCursor(D_003252A4);
         TOBtlDrawCtbWindow(D_0032436E, D_00324370);
@@ -250,7 +246,7 @@ void TOSetBtlActiveChr(int id)
     }
 }
 
-typedef struct {
+typedef struct R4RecFull {
     u8 b0;
     s8 state;
     s8 b2;
@@ -271,7 +267,7 @@ typedef struct {
     s16 h42;
     s16 h44;
     u8 pad46[0x32];
-    void (*f78)(void);
+    void (*f78)(struct R4Wk *);
     u8 pad7C[0x18];
     s16 h94;
     s16 h96;
@@ -859,8 +855,8 @@ void TOBtlScanCommandWH(MenuList *arg)
     }
 }
 
-void func_0021BE28(void);
-void func_0021BDC8(void);
+void func_0021BE28(R4Wk *o);
+void func_0021BDC8(R4Wk *o);
 
 void _TOBtlGetMainPad(void *o)
 {

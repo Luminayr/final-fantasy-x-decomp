@@ -223,11 +223,12 @@ void rcbgFPm097Proc010(void *p)
 {
 }
 
-extern s32 _m2c_func_0019AD80_D_00313990 __asm__("D_00313990");
-s32 _m2c_func_0019AD80_func_0019ADC0() __asm__("func_0019ADC0");
+extern S2Ent D_00313990[9];
+struct FPm097;
+void func_0019ADC0(struct FPm097 *o);
 void func_0019AD80(R2Vt2 *arg0) {
-    if (func_0019A9F8(&_m2c_func_0019AD80_D_00313990, 9) != 0) {
-        arg0->p8 = &_m2c_func_0019AD80_func_0019ADC0;
+    if (func_0019A9F8(D_00313990, 9) != 0) {
+        arg0->p8 = func_0019ADC0;
     }
 }
 
@@ -245,7 +246,6 @@ typedef struct FPm097 {
 Chr *rcuiMotionProc(int a0);
 void func_0019B168(R2Obj19B1 *o, int a, int b, float f);
 void rcbgFPm097shibukiProc(R2Obj19B1 *o);
-extern S2Ent D_00313990_ents[] __asm__("D_00313990");
 
 void func_0019ADC0(FPm097 *o)
 {
@@ -272,7 +272,7 @@ void func_0019ADC0(FPm097 *o)
     int i;
 
     if (o->w10 == 0) {
-        e = D_00313990_ents;
+        e = D_00313990;
         for (i = 0; i < 9; i++, e++) {
             if (e->type == 4) {
                 chr = rcuiMotionProc(e->arg);
@@ -312,7 +312,7 @@ void func_0019ADC0(FPm097 *o)
         m120_row3 = &m120[12];
         m160_row3 = &m160[12];
         zero3[0] = zero3[1] = zero3[2] = zero;
-        e = D_00313990_ents;
+        e = D_00313990;
         for (i = 0; i < 9; i++) {
             switch (e->type) {
             case 4:
@@ -548,13 +548,13 @@ void rcbgFPm173ProcKieru(V2Obj7C *o)
     }
 }
 
-Chr *_m2c_func_0019B810_AtelGetEventCharHandleFromID(s32) __asm__("AtelGetEventCharHandleFromID");
+Chr *AtelGetEventCharHandleFromID(int id);
 void func_0019B810(void *p, s32 arg1, s32 arg2, s32 arg3) {
     V2Obj7C *arg0 = p;
     Chr *temp_2;
 
-    arg0->chr = _m2c_func_0019B810_AtelGetEventCharHandleFromID(arg1);
-    temp_2 = _m2c_func_0019B810_AtelGetEventCharHandleFromID(arg2);
+    arg0->chr = AtelGetEventCharHandleFromID(arg1);
+    temp_2 = AtelGetEventCharHandleFromID(arg2);
     arg0->state = arg3;
     arg0->chr2 = temp_2;
     arg0->time = 0;
@@ -592,11 +592,11 @@ void rcbgFPm565Proc010(void *p)
 {
 }
 
-extern s32 _m2c_func_0019B950_D_00313BD0 __asm__("D_00313BD0");
-s32 _m2c_func_0019B950_func_0019B990() __asm__("func_0019B990");
+extern S2Ent D_00313BD0[3];
+void func_0019B990(void);
 void func_0019B950(R2Vt2 *arg0) {
-    if (func_0019A9F8(&_m2c_func_0019B950_D_00313BD0, 3) != 0) {
-        arg0->p8 = &_m2c_func_0019B950_func_0019B990;
+    if (func_0019A9F8(D_00313BD0, 3) != 0) {
+        arg0->p8 = func_0019B990;
     }
 }
 
@@ -638,7 +638,7 @@ void func_0019B990(void) {
             sp00[12] = sp00[13] = sp00[14] = 0.0f;
             p2->f04 = 32768.0f - p1->fB8;
             p2->f10 = 32768.0f - p1->fC4;
-            e = (S2Ent *)&_m2c_func_0019B950_D_00313BD0;
+            e = D_00313BD0;
             for (i = 0; i < 3; i++, e++) {
                 if (e->type == 5) {
                     pppFpGetMngPtr(e->id, &mng, &obj);

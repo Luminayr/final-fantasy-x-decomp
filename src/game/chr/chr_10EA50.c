@@ -1,13 +1,9 @@
 /* tu_013 0x10ea50-0x110158: low; ~Sg (config/tu_map.tsv) */
-#define func_0010EF98 _hdr_func_0010EF98
-#define func_0010F060 _hdr_func_0010F060
 #include "common.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
-#undef func_0010EF98
-#undef func_0010F060
 
 /* DEBT(TYPE): global type guessed from the access width only */
 void func_0010EA50(s32 v)
@@ -314,14 +310,12 @@ void *func_0010EF98(QwPkt *pkt)
     return pkt + 1;
 }
 
-s32 _m2c_func_0010F060_func_0010EBD8(s32) __asm__("func_0010EBD8");
-void _m2c_func_0010F060_func_0010EF98(s32 *) __asm__("func_0010EF98");
-extern u_long128 _m2c_func_0010F060_D_00578E00 __asm__("D_00578E00");
-/* DEBT(CAST) */
-s32 func_0010F060(u_long128 *arg0) {
-    _m2c_func_0010F060_func_0010EF98(&D_0057EBA0);
-    *arg0 = _m2c_func_0010F060_D_00578E00;
-    return _m2c_func_0010F060_func_0010EBD8(((u_long128 *)((u8 *)arg0 + (0x10))));
+extern u_long128 D_00578E00;
+
+void *func_0010F060(QwPkt *pkt) {
+    func_0010EF98((QwPkt *)&D_0057EBA0);
+    pkt->q = D_00578E00;
+    return func_0010EBD8(pkt + 1);
 }
 
 /* DEBT(CAST) */

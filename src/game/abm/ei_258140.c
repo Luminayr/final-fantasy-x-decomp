@@ -222,7 +222,6 @@ void func_00258780(void)
 }
 
 int func_00257F20(int ch, int idx, int id);
-int MsSaveItemUse(int item, int delta);
 Pt16 *func_00257E18(int a, int *out);
 void abmap_para_get_special(int a, int idx, int ch);
 void func_00257960(int ch, int idx);
@@ -378,13 +377,13 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     v0[1] = p0[1] - center[1];
     v0[2] = 0;
     v0[3] = 1.0f;
-    a0 = ((float (*)(float, float))func_002E94A0)(v0[1], v0[0]);
+    a0 = func_002E94A0(v0[1], v0[0]);
 
     v1[0] = p1[0] - center[0];
     v1[1] = p1[1] - center[1];
     v1[2] = 0;
     v1[3] = 1.0f;
-    a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
+    a1 = func_002E94A0(v1[1], v1[0]);
 
     {
         register u32 r2 __asm__("$2"); /* DEBT(REG): preserve the VU0 normalization result register */
@@ -445,7 +444,7 @@ void func_00258C48(float *out, float *p0, float *p1, float *center, float t)
     out[3] = 1.0f;
 }
 
-int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p)
+AbmLinkSample *func_00258EA0(AbmLinkSample *sample, float *v0, float *v1, float r0, float r1, u8 *p)
 {
     float diff[4];
     int tmp;
@@ -480,20 +479,20 @@ int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p)
 
     nnx = -nx;
     nny = -ny;
-    ((float *)seed)[0] = v0[0];
-    ((float *)seed)[1] = v0[1];
-    ((float *)seed)[2] = ny;
-    ((float *)seed)[3] = nnx;
-    ((float *)seed)[4] = nny;
-    ((float *)seed)[5] = nx;
-    seed += 0x18;
-    ((float *)seed)[0] = v1[0];
-    ((float *)seed)[1] = v1[1];
-    ((float *)seed)[2] = ny;
-    ((float *)seed)[3] = nnx;
-    ((float *)seed)[4] = nny;
-    ((float *)seed)[5] = nx;
-    return seed + 0x18;
+    sample->point.x = v0[0];
+    sample->point.y = v0[1];
+    sample->point.rightX = ny;
+    sample->point.rightY = nnx;
+    sample->point.leftX = nny;
+    sample->point.leftY = nx;
+    sample++;
+    sample->point.x = v1[0];
+    sample->point.y = v1[1];
+    sample->point.rightX = ny;
+    sample->point.rightY = nnx;
+    sample->point.leftX = nny;
+    sample->point.leftY = nx;
+    return sample + 1;
 }
 
 /* normalize the xyz of *p in place (VU0), len = its length (raw float bits); one macro per instruction */
@@ -513,7 +512,7 @@ int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p)
     VU0_OP("vmulq.xyz $vf9, $vf8, Q"); \
     VU0_SQC2(9, 0, p)
 
-int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float r1, u8 *cnt)
+AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float *center, float r0, float r1, u8 *cnt)
 {
     float pts[10][2];
     float v0[4];
@@ -536,7 +535,7 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
     float *q;
     float *nq;
     float nx, ny, nnx, nny;
-    int next;
+    AbmLinkSample *next;
     float dd;
     u32 tmp_l0;
     u32 tmp_l1;
@@ -546,13 +545,13 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
     v0[1] = p0[1] - center[1];
     v0[2] = 0;
     v0[3] = 1.0f;
-    a0 = ((float (*)(float, float))func_002E94A0)(v0[1], v0[0]);
+    a0 = func_002E94A0(v0[1], v0[0]);
 
     v1[0] = p1[0] - center[0];
     v1[1] = p1[1] - center[1];
     v1[2] = 0;
     v1[3] = 1.0f;
-    a1 = ((float (*)(float, float))func_002E94A0)(v1[1], v1[0]);
+    a1 = func_002E94A0(v1[1], v1[0]);
 
     {
         float *p = v0;
@@ -616,7 +615,7 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
     rad = l0;
     q = pts[1];
     do {
-        next = seed + 0x18; /* DEBT(FAKE): loop invariant, placed here so it is hoisted after the other pre-loop addresses */
+        next = sample + 1; /* DEBT(FAKE): loop invariant, placed here so it is hoisted after the other pre-loop addresses */
         i--;
         idx = (s16)(s32)(a * 32768.0f / 3.1415927f);
         a += step;
@@ -631,7 +630,7 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
      * loop optimizer off this loop, as in the original code */
     goto enter;
     do {
-        next += 0x18;
+        next++;
     enter:
         t0[0] = q[0] - *(q - 2); /* not q[-2]: two negative array indices get a shared -0x8000 base from this cc1 */
         nq = q + 2;
@@ -649,62 +648,59 @@ int func_00258FB8(int seed, float *p0, float *p1, float *center, float r0, float
         t0[2] = 0;
         t0[3] = 1.0f;
         NORMALIZE_258FB8(t0, dummy);
-        ((float *)seed)[0] = q[0];
+        sample->point.x = q[0];
         i--;
-        ((float *)seed)[1] = q[1];
+        sample->point.y = q[1];
         q = nq;
         ny = t0[1];
-        ((float *)seed)[2] = ny;
+        sample->point.rightX = ny;
         nny = -ny;
         nx = t0[0];
         nnx = -nx;
-        ((float *)seed)[4] = nny;
-        ((float *)seed)[5] = nx;
-        ((float *)seed)[3] = nnx;
-        seed = next;
+        sample->point.leftX = nny;
+        sample->point.leftY = nx;
+        sample->point.rightY = nnx;
+        sample = next;
     } while (i != 0);
     return next;
 }
 
 
-int func_00258EA0(int seed, float *v0, float *v1, float r0, float r1, u8 *p);
-int func_00258FB8(int seed, float *v0, float *v1, float *v2, float r0, float r1, u8 *p);
-
-int func_00259510(WorkEnt2 *l)
+AbmLinkSample *func_00259510(WorkEnt2 *l)
 {
     float v0[4];
     float v1[4];
     float v2[4];
-    int seed = l->seed;
+    AbmLinkSample *sample = l->samples;
     float r0 = func_00258B88(l->nodeA, v0);
     float r1 = func_00258B88(l->nodeB, v1);
 
-    if (((u16 *)l)[2] == 0xFFFF) {
-        seed = func_00258EA0(seed, v0, v1, r0, r1, &((u8 *)l)[13]);
+    if (l->centerNode == 0xFFFF) {
+        sample = func_00258EA0(sample, v0, v1, r0, r1, &l->sampleCount);
     } else {
-        func_00258B88(((u16 *)l)[2], v2);
-        seed = func_00258FB8(seed, v0, v1, v2, r0, r1, &((u8 *)l)[13]);
+        func_00258B88(l->centerNode, v2);
+        sample = func_00258FB8(sample, v0, v1, v2, r0, r1, &l->sampleCount);
     }
-    return seed;
+    return sample;
 }
 
 void func_002595E8(void)
 {
     WorkEnt2 *l = lpamng->ents2;
     int n = lpamng->count2;
-    int v = lpamng->f1161C;
+    AbmLinkSample *v = lpamng->nextSample;
 
     while (--n != -1) {
-        l->seed = v;
+        l->samples = v;
         v = func_00259510(l);
         l++;
     }
-    lpamng->f1161C = v;
+    lpamng->nextSample = v;
 }
 
 void func_00259678(void)
 {
-    lpamng->f1161C = 0x1E52998;
+    lpamng->nextSample = (AbmLinkSample *)0x1E52998;
     func_002595E8();
 }
 

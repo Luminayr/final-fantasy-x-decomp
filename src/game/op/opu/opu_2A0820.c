@@ -31,9 +31,6 @@ T6_Blk *func_002A0820(T6_BlkPool *p, int arg, int w, int key)
 void func_002A08D0(void) {
 }
 
-void _m2c_opu_unit_func_00295C50(void *) __asm__("func_00295C50");
-void _m2c_opu_unit_func_00295CA0(void *, void *, s32) __asm__("func_00295CA0");
-s32 _m2c_opu_unit_func_00295D58(void *, u32) __asm__("func_00295D58");
 /* DEBT(CAST) */
 void *opu_unit(void *arg0, void *arg1) {
     s32 temp_17;
@@ -47,9 +44,9 @@ void *opu_unit(void *arg0, void *arg1) {
     }
     temp_16 = arg0 + 0x300;
     temp_17 = (*(s32 *)((u8 *)(arg0) + (0x220)));
-    temp_19 = (*(s32 *)((u8 *)(arg0) + (0x320))) + (_m2c_opu_unit_func_00295D58(temp_16, (u32) ((*(u16 *)((u8 *)(arg0) + (0x21A))) & 0x3000) >> 0xC) << 8);
-    _m2c_opu_unit_func_00295C50(temp_19);
-    _m2c_opu_unit_func_00295CA0(temp_16, temp_19, temp_17);
+    temp_19 = (*(s32 *)((u8 *)(arg0) + (0x320))) + (func_00295D58(temp_16, (u32) ((*(u16 *)((u8 *)(arg0) + (0x21A))) & 0x3000) >> 0xC) << 8);
+    func_00295C50(temp_19);
+    func_00295CA0(temp_16, temp_19, temp_17);
     (*(u16 *)((u8 *)(temp_19) + (0x1A))) = (u16) (*(u16 *)((u8 *)(arg0) + (0x302)));
     temp_2 = (*(u16 *)((u8 *)(arg0) + (0x302))) + 1;
     (*(u16 *)((u8 *)(arg0) + (0x302))) = temp_2;
@@ -231,7 +228,7 @@ s16 *opu_unit_etc(ScriptThread *th, s16 *pc)
         pc += 1;
         break;
     case1_found:
-        ((void (*)(void *, int))func_00295EB8)(obj300, v);
+        func_00295EB8(obj300, v);
         func_00295E28(obj300, v, 1);
         *(u8 *)((u8 *)th + 0x210) = 1;
         *(s16 *)((u8 *)th + 0x216) = 0;
@@ -368,7 +365,7 @@ typedef struct {
 extern void op_free(void *, void *);
 extern void *op_malloc(void *, int);
 extern void op_spline_xyz_table(float *, float *, int);
-extern void op_spline_xyz(void *, float *, float *, int, float);
+extern void op_spline_xyz(void *, float, float *, float *, int);
 extern void func_002B6358(void *, void *, void *);
 extern void func_002B56D8(void *, void *, void *);
 
@@ -428,7 +425,7 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
             t = sub;
         }
         buf = t->pBC;
-        op_spline_xyz(th, buf->p8, buf->pC, buf->n, sub->f4C * (1.0f / 256.0f));
+        op_spline_xyz(th, sub->f4C * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
         if (pc[2] == 0) {
             func_002B5978(sub->v40, th, 1.0f);
         } else {
@@ -449,13 +446,13 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         }
         buf = t->pBC;
         f = sub->f4C;
-        op_spline_xyz(th, buf->p8, buf->pC, buf->n, f * (1.0f / 256.0f));
+        op_spline_xyz(th, f * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
         if (sub->f6C == 0.0f) {
             f += 0.000001f;
         } else {
             f += sub->f6C;
         }
-        op_spline_xyz((u8 *)th + 0x10, buf->p8, buf->pC, buf->n, f * (1.0f / 256.0f));
+        op_spline_xyz((u8 *)th + 0x10, f * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
         if (pc[2] == 0) {
             func_002B5978(sub->v40, th, 1.0f);
         } else {
@@ -1023,18 +1020,16 @@ void func_002A2168(void) {
     }
 }
 
-void _m2c_func_002A21A8_yiGetBackColor(int *v) __asm__("yiGetBackColor");
-void _m2c_func_002A21A8_func_00173650(void *) __asm__("func_00173650");
 /* DEBT(CAST) */
 void func_002A21A8(void *arg0) {
     s32 sp[4];
     if (D_00703FF0.flagF == 0) {
         D_00703FF0.flagF = 1;
-        _m2c_func_002A21A8_yiGetBackColor((s32 *) D_00703FF0.buf);
+        yiGetBackColor((int *)D_00703FF0.buf);
     }
     sp[0] = (s32) (*(float *)((u8 *)(arg0) + (0)));
     sp[1] = (s32) (*(float *)((u8 *)(arg0) + (4)));
     sp[2] = (s32) (*(float *)((u8 *)(arg0) + (8)));
     sp[3] = (s32) (*(float *)((u8 *)(arg0) + (0xC)));
-    _m2c_func_002A21A8_func_00173650(sp);
+    func_00173650(sp);
 }

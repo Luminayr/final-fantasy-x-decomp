@@ -53,14 +53,21 @@ typedef struct G1Rec78E530 {
     s32 w00;
     s32 w04;
     s32 w08;
-    u8 pad0C[0x18];
+    s32 w0C;
+    s32 w10;
+    s32 w14;
+    s32 w18;
+    s32 w1C;
+    s32 w20;
     s32 id;
-    u8 pad28[0x8];
+    s32 w28;
+    s32 w2C;
     s8 b30;
     s8 used;
     s8 flag;
     s8 b33;
-    u8 pad34[0x4];
+    s8 b34;
+    u8 pad35[3];
 } G1Rec78E530;
 
 /* DEBT(NAME): view of Unk78E498 (D_0078E498) exposing the table offset at +0x20 and table pointer at +0x28 */
@@ -86,7 +93,7 @@ void func_001631F0(s32 a, s32 b, s32 c, void *d);
 extern s32 D_00597A24;
 extern char D_0056C020[];
 extern char D_0056C140[];
-void yiAssert(int a, char *b, char *c);
+void yiAssert(int cont, char *file, char *fmt, ...);
 
 /* ---- c_171718 (func_00171898) ---- */
 extern s32 D_0057CB98;

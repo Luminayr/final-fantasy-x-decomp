@@ -2,6 +2,7 @@
 #define FFX_OEF_OVERLAY_H
 
 #include "common.h"
+#include "ffx/chr_shade.h"
 
 typedef struct OefPartObj {
     u8 pad00[0x1E];
@@ -50,7 +51,6 @@ extern u8 *D_006A3BCC;
 int func_001072F8(void *chr, int bone, void *dst);
 void func_00107428(void *chr, int bone, int a2, void *dst);
 void Ch_OptposGet(void *chr, int optpos, float *dst);
-void Ch_SetShadeCol(void *chr, int a1, float r, float g, float b);
 int Ch_EnBodyHit(void *chr, int enable);
 int func_00110718(void *chr, int a1);
 void Ch_SetMotionSpeed(void *chr, int speed);

@@ -5,16 +5,18 @@
 #include "ffx/r2.h"
 #include "ffx/s2.h"
 
-extern s8 _m2c_func_0017DB20_D_0056C6A8 __asm__("D_0056C6A8");
+void *func_0011D420(s32 size, s32 align, u8 *name, s32 line);
+
+extern char D_0056C6A8[];
 void func_0017DB20(void) {
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x80);
-    func_002EF240(&_m2c_func_0017DB20_D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x40);
+    func_002EF240(D_0056C6A8, 0x80);
+    func_002EF240(D_0056C6A8, 0x40);
 }
 
 void *func_0017DBA0(int size) {

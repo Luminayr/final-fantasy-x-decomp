@@ -177,7 +177,7 @@ s32 Sg_PLightGetLight(s32 idx)
     return D_0057EAFC[idx].flag2;
 }
 
-void Sg_PLightDefine(float x, float y, float z, float w, s32 idx, s32 a, s32 b, s32 c, s32 d)
+void Sg_PLightDefine(s32 idx, float x, float y, float z, float w, s32 a, s32 b, s32 c, s32 d)
 {
     if (D_0057EB00 >= idx)
     {

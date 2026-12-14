@@ -1,6 +1,5 @@
 /* tu_169 0x19fc00-0x1a21e0: low; ~rcef (config/tu_map.tsv) */
 #define func_001A1A68 _hdr_func_001A1A68
-#define func_001A1BE8 _hdr_func_001A1BE8
 #define Sg_Blur _hdr_Sg_Blur
 #define MsGetEff2Chr _hdr_MsGetEff2Chr
 #include "common.h"
@@ -13,8 +12,10 @@
 #include "vu0.h"
 #undef MsGetEff2Chr
 #undef func_001A1A68
-#undef func_001A1BE8
 #undef Sg_Blur
+
+struct Oef2Hdr;
+void *op_oef2_a_get(struct Oef2Hdr *base, int b, int c);
 
 void Sg_Blur(int);
 void pppInitEnv(void *, int, int, int);
@@ -80,7 +81,7 @@ void func_0019FC00(RcefMainCtx *o, int a1, u8 *a2, int a3, int t0, u8 *t1, int t
         u32 *d;
 
         op_oef2_set2(o->w08);
-        d = (u32 *)op_oef2_a_get(o->w08, 8, i);
+        d = op_oef2_a_get((struct Oef2Hdr *)o->w08, 8, i);
         o->w18[i] = d;
         o->w10->res = (struct T6_LtRes *)d[5]; /* DEBT(CAST): untyped header fields */
         o->w10->tbl = (DataRef **)d[6];
@@ -168,21 +169,22 @@ void *func_0019FF90(S2Obj1C *o, int fn) {
     return p;
 }
 
-s32 _m2c_rcefMainKickPar_func_001A14D0(void *, void *, s32, void *, void *, void *) __asm__("func_001A14D0");
+/* the embedded effect objects of S2Obj1A (b280/b330/b3C0) are not modelled yet: DEBT(CAST) */
+void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, void *a, void *b, void *c);
+void func_001A1780(R2Rec1A17 *r, void *mdl, void *mtx, void *col);
+struct RcefDrawObj;
+void func_001A1A08(struct RcefDrawObj *o, int *mdl, float *mtx, float *col);
+
 void rcefMainKickPar(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2, s32 arg3) {
-    _m2c_rcefMainKickPar_func_001A14D0(arg1->b280, arg0->w18[arg2], arg3, arg1->m1F0, arg1->v160, arg1->v170);
+    func_001A14D0((R2Obj1A14D0 *)arg1->b280, arg0->w18[arg2], arg3, arg1->m1F0, arg1->v160, arg1->v170);
 }
 
-int *_m2c_func_001A0000_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
-s32 _m2c_func_001A0000_func_001A1780(void *, s32 *, void *, void *) __asm__("func_001A1780");
 void func_001A0000(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2) {
-    _m2c_func_001A0000_func_001A1780(arg1->b330, _m2c_func_001A0000_op_oef2_a_get(arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
+    func_001A1780((R2Rec1A17 *)arg1->b330, op_oef2_a_get((struct Oef2Hdr *)arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
 }
 
-int *_m2c_func_001A0040_op_oef2_a_get(int a, int b, int c) __asm__("op_oef2_a_get");
-s32 _m2c_func_001A0040_func_001A1A08(void *, s32 *, void *, void *) __asm__("func_001A1A08");
 void func_001A0040(S2Obj1C *arg0, S2Obj1A *arg1, s32 arg2) {
-    _m2c_func_001A0040_func_001A1A08(arg1->b3C0, _m2c_func_001A0040_op_oef2_a_get(arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
+    func_001A1A08((struct RcefDrawObj *)arg1->b3C0, op_oef2_a_get((struct Oef2Hdr *)arg0->w8, 4, arg2), arg1->m1F0, arg1->v170);
 }
 
 void func_001A1378(S2Obj1A *, s32, s32);
@@ -314,13 +316,11 @@ int func_001A0248(Chr *chr)
     return ret;
 }
 
-s32 _m2c_func_001A02D8_func_001A0308(s32 *) __asm__("func_001A0308");
-extern s32 _m2c_func_001A02D8_D_00313CB0 __asm__("D_00313CB0");
-void func_001A02D8(void) {
-    _m2c_func_001A02D8_func_001A0308(&_m2c_func_001A02D8_D_00313CB0);
-}
-
 extern RcefColorTransition D_00313CB0;
+
+void func_001A02D8(void) {
+    func_001A0308(&D_00313CB0);
+}
 
 void func_001A02E8(int a)
 {
@@ -613,13 +613,14 @@ void func_001A0A10(void *p)
     o->w234 = 0;
 }
 
-s32 _m2c_func_001A0AB0_func_201E1B0(s32, s32, s32, s32) __asm__("func_201E1B0");
-s32 _m2c_func_001A0AB0_func_201E210(s32, s32) __asm__("func_201E210");
+/* overlay-resident (0x2000000+) helpers */
+void func_201E1B0(int a, int b, int c, int d);
+void func_201E210(int a, int b);
 void func_001A0AB0(void) {
     func_001A2058(0);
     func_001A2098(0);
-    _m2c_func_001A0AB0_func_201E1B0(0, 0, 0, 0);
-    _m2c_func_001A0AB0_func_201E210(0, 0);
+    func_201E1B0(0, 0, 0, 0);
+    func_201E210(0, 0);
     func_001A2388();
 }
 
@@ -1024,7 +1025,7 @@ void rcefParInit(R2Obj1A14 *o) {
 void func_001A14C8(void *b) {
 }
 
-void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, int a, int b, int c) {
+void func_001A14D0(R2Obj1A14D0 *o, R2Tbl50 *tbl, int n, void *a, void *b, void *c) {
     o->f0 = 1;
     o->f4 = (int)tbl;
     o->f8 = n;
@@ -1146,11 +1147,11 @@ void rcefAnimeInit(Obj1A1740 *o) {
 void func_001A1778(void *b) {
 }
 
-void func_001A1780(R2Rec1A17 *r, int a, int b, int c) {
+void func_001A1780(R2Rec1A17 *r, void *mdl, void *mtx, void *col) {
     r->f0 = 1;
-    r->f4 = a;
-    r->f48 = b;
-    r->f4C = c;
+    r->f4 = (int)mdl;
+    r->f48 = mtx;
+    r->f4C = col;
     r->f20 = r->f50;
 }
 
@@ -1163,8 +1164,6 @@ void func_001A17A0(void *b) {
     }
 }
 
-extern u8 _m2c_func_001A17E8_D_006A3970[] __asm__("D_006A3970");
-extern u8 _m2c_func_001A17E8_D_006A3A70[] __asm__("D_006A3A70");
 /* DEBT(CAST) */
 void func_001A17E8(u32 *o) {
     s16 *temp_20;
@@ -1183,8 +1182,8 @@ void func_001A17E8(u32 *o) {
     temp_18 = ((u32 *)((u8 *)o + (0x10)));
     off = ((*(s16 *)((u8 *)(o) + (0x42))) * 8) + 0x10;
     temp_20 = (s16 *)(temp_19 + off);
-    func_002DCE38(temp_17, _m2c_func_001A17E8_D_006A3970, (*(void **)((u8 *)(o) + (0x48))));
-    func_002DCE38(temp_17, _m2c_func_001A17E8_D_006A3A70, temp_17);
+    func_002DCE38(temp_17, D_006A3970, (*(void **)((u8 *)(o) + (0x48))));
+    func_002DCE38(temp_17, D_006A3A70, temp_17);
     temp_2 = (*(void **)((u8 *)(o) + (0x4C)));
     temp_f5 = (s32) ((*(float *)((u8 *)(temp_2) + (0))) * 128.0f);
     temp_f1 = (s32) ((*(float *)((u8 *)(temp_2) + (4))) * 128.0f);
@@ -1317,17 +1316,15 @@ void func_001A1A08(RcefDrawObj *o, int *mdl, float *mtx, float *col)
 }
 
 s32 _m2c_func_001A1A68_func_001A1AB0() __asm__("func_001A1AB0");
-s32 _m2c_func_001A1A68_func_001A1BE8(s32 *) __asm__("func_001A1BE8");
+void func_001A1BE8(s32 *unused);
 void func_001A1A68(s32 *arg0) {
     if (*arg0 & 1) {
         _m2c_func_001A1A68_func_001A1AB0();
-        _m2c_func_001A1A68_func_001A1BE8(arg0);
+        func_001A1BE8(arg0);
     }
 }
 
-extern u8 _m2c_func_001A1AB0_D_006A3970[] __asm__("D_006A3970");
-extern u8 _m2c_func_001A1AB0_D_006A3A70[] __asm__("D_006A3A70");
-u8 *_m2c_func_001A1AB0_op1_md_draw(s32, void *, s32, s32) __asm__("op1_md_draw");
+int op1_md_draw(int model, void *req);
 /* DEBT(CAST) */
 void func_001A1AB0(void *arg0) {
     s32 temp_f0;
@@ -1340,8 +1337,8 @@ void func_001A1AB0(void *arg0) {
 
     temp_17 = arg0 + 0x10;
     temp_16 = arg0 + 0x90;
-    func_002DCE38(temp_16, _m2c_func_001A1AB0_D_006A3970, (*(void **)((u8 *)(arg0) + (0x80))));
-    func_002DCE38(temp_16, _m2c_func_001A1AB0_D_006A3A70, temp_16);
+    func_002DCE38(temp_16, D_006A3970, (*(void **)((u8 *)(arg0) + (0x80))));
+    func_002DCE38(temp_16, D_006A3A70, temp_16);
     temp_2 = (*(void **)((u8 *)(arg0) + (0x84)));
     temp_f5 = (s32) ((*(float *)((u8 *)(temp_2) + (0))) * 128.0f);
     temp_f1 = (s32) ((*(float *)((u8 *)(temp_2) + (4))) * 128.0f);
@@ -1368,10 +1365,10 @@ void func_001A1AB0(void *arg0) {
         (*(s8 *)((u8 *)(temp_17) + (0x1B))) = 0;
     }
     (*(u8 **)((u8 *)(temp_17) + (0x34))) = (u8 *) D_006A3BCC;
-    D_006A3BCC = _m2c_func_001A1AB0_op1_md_draw((*(s32 *)((u8 *)(arg0) + (4))), temp_17, temp_f0_2, temp_f0);
+    D_006A3BCC = (u8 *)op1_md_draw((*(s32 *)((u8 *)(arg0) + (4))), temp_17);
 }
 
-void func_001A1BE8(void)
+void func_001A1BE8(s32 *unused)
 {
 }
 

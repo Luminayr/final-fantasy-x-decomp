@@ -90,7 +90,7 @@ extern P1Chr *owu_chr_hd[];
 void *op_malloc(void *heap, int size);
 P1Sub *opus_no_get(P1Obj300 *obj300, P1Sub *sub, int id);
 void *opus_local_get(P1Th *th, P1Sub *sub);
-void opus_rt_m_chara(P1Th *th, int chr, float *pos, float *rot, float scale, int flag);
+void opus_rt_m_chara(P1Th *th, int chr, float scale, float *pos, float *rot, int flag);
 void op_unit_m(void *m);
 void op_unit_m_scale2(void *m, void *scale);
 void func_002B5318(void *dst, void *src, void *rot);

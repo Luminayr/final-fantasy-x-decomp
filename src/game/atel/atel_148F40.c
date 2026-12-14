@@ -1,8 +1,5 @@
 /* tu_080 0x148f40-0x14b260: low; ~Atel (config/tu_map.tsv) */
 #define func_00149080 _hdr_func_00149080
-#define func_001496F0 _hdr_func_001496F0
-#define func_0014ACC0 _hdr_func_0014ACC0
-#define AtelGetHyoukaMenuEnable _hdr_AtelGetHyoukaMenuEnable
 #define AtelGetGuideMapActorInfo _hdr_AtelGetGuideMapActorInfo
 #define func_001499A8 _hdr_func_001499A8
 #include "common.h"
@@ -13,10 +10,9 @@
 #include "ffx/actor_resources.h"
 #undef func_001499A8
 #undef AtelGetGuideMapActorInfo
-#undef AtelGetHyoukaMenuEnable
-#undef func_001496F0
-#undef func_0014ACC0
 #undef func_00149080
+
+char *func_00139178(char *p, int kind, int i);
 void func_00148F40(char *p);
 void func_001387F0(void);
 void func_00138800(int a, int b);
@@ -151,40 +147,26 @@ int func_00149210(int id, int flags)
     return res;
 }
 
-s32 _m2c_AtelGetHyoukaMenuEnable_AtelChangeCurrentCtrl(s32) __asm__("AtelChangeCurrentCtrl");
-void _m2c_AtelGetHyoukaMenuEnable_AtelSetCurrentCtrl(s32) __asm__("AtelSetCurrentCtrl");
-s32 _m2c_AtelGetHyoukaMenuEnable_MsBattleCheck() __asm__("MsBattleCheck");
-s32 _m2c_AtelGetHyoukaMenuEnable_TkGetTGS() __asm__("TkGetTGS");
-s32 _m2c_AtelGetHyoukaMenuEnable_func_0014AD18() __asm__("func_0014AD18");
-s32 _m2c_AtelGetHyoukaMenuEnable_func_0015A550() __asm__("func_0015A550");
-s32 _m2c_AtelGetHyoukaMenuEnable_func_002D6730() __asm__("func_002D6730");
-extern u32 *_m2c_AtelGetHyoukaMenuEnable_D_0058E3D8 __asm__("D_0058E3D8");
-/* DEBT(FAKE) */
-s32 AtelGetHyoukaMenuEnable(void) {
-    s32 temp_16;
-    s32 temp_16_2;
-    s32 temp_16_3;
-    s32 temp_18;
-    s32 var_16;
-    u32 *p;
-    register u32 v __asm__("$2");
+int AtelGetHyoukaMenuEnable(void) {
+    int old = AtelChangeCurrentCtrl(0);
+    int enable = (D_0058E3D8->flags >> 12) & 1;
 
-    temp_18 = _m2c_AtelGetHyoukaMenuEnable_AtelChangeCurrentCtrl(0);
-    p = _m2c_AtelGetHyoukaMenuEnable_D_0058E3D8;
-    v = *p >> 0xC;
-    temp_16_2 = v & 1;
-    temp_16_3 = (_m2c_AtelGetHyoukaMenuEnable_TkGetTGS() != 0) ? 0 : temp_16_2;
-    if (_m2c_AtelGetHyoukaMenuEnable_MsBattleCheck() != 0) {
-        var_16 = 0;
-    } else {
-        var_16 = (((*_m2c_AtelGetHyoukaMenuEnable_D_0058E3D8 & 0x87200403) ^ 3) != 0) ? 0 : temp_16_3;
+    if (TkGetTGS() != 0) {
+        enable = 0;
     }
-    if ((_m2c_AtelGetHyoukaMenuEnable_func_002D6730() != 0) || (_m2c_AtelGetHyoukaMenuEnable_func_0015A550() != 0)) {
-        var_16 = 0;
+    if (MsBattleCheck() != 0) {
+        enable = 0;
+    } else if ((D_0058E3D8->flags & 0x87200403) != 3) {
+        enable = 0;
     }
-    temp_16 = ((_m2c_AtelGetHyoukaMenuEnable_func_0014AD18() ^ 1) == 0) ? 0 : var_16;
-    _m2c_AtelGetHyoukaMenuEnable_AtelSetCurrentCtrl(temp_18);
-    return temp_16;
+    if (func_002D6730() != 0 || func_0015A550() != 0) {
+        enable = 0;
+    }
+    if (func_0014AD18() == 1) {
+        enable = 0;
+    }
+    AtelSetCurrentCtrl(old);
+    return enable;
 }
 
 void func_001493C8(int v)
@@ -267,38 +249,30 @@ void func_001495A8(int id, float *px, float *py, float *pz)
     }
 }
 
-float _m2c_func_00149678_func_00138FC8(char *p) __asm__("func_00138FC8");
 float func_00149678(void) {
-    float var_f20;
-    s32 temp_16;
-    s8 *temp_4;
+    int old = AtelChangeCurrentCtrl(0);
+    float v;
 
-    temp_16 = AtelChangeCurrentCtrl(0);
-    if ((D_0058E3D8->flags & 1) && (temp_4 = D_0058E3D8->p48, (temp_4 != 0))) {
-        var_f20 = _m2c_func_00149678_func_00138FC8(temp_4);
+    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0) {
+        v = func_00138FC8(D_0058E3D8->p48);
     } else {
-        var_f20 = 0.0f;
+        v = 0.0f;
     }
-    AtelSetCurrentCtrl(temp_16);
-    return var_f20;
+    AtelSetCurrentCtrl(old);
+    return v;
 }
 
-s32 _m2c_func_001496F0_AtelChangeCurrentCtrl(s32) __asm__("AtelChangeCurrentCtrl");
-s32 _m2c_func_001496F0_AtelSetCurrentCtrl(s32) __asm__("AtelSetCurrentCtrl");
-float _m2c_func_001496F0_func_00138FF0(s8 *, s32) __asm__("func_00138FF0");
-float func_001496F0(s32 arg0) {
-    float var_f20;
-    s32 temp_17;
-    s8 *temp_4;
+float func_001496F0(int i) {
+    int old = AtelChangeCurrentCtrl(0);
+    float v;
 
-    temp_17 = _m2c_func_001496F0_AtelChangeCurrentCtrl(0);
-    if ((D_0058E3D8->flags & 1) && (temp_4 = D_0058E3D8->p48, (temp_4 != 0))) {
-        var_f20 = _m2c_func_001496F0_func_00138FF0(temp_4, arg0);
+    if ((D_0058E3D8->flags & 1) && D_0058E3D8->p48 != 0) {
+        v = func_00138FF0(D_0058E3D8->p48, i);
     } else {
-        var_f20 = 0.0f;
+        v = 0.0f;
     }
-    _m2c_func_001496F0_AtelSetCurrentCtrl(temp_17);
-    return var_f20;
+    AtelSetCurrentCtrl(old);
+    return v;
 }
 
 s32 func_00149770(void) {
@@ -458,7 +432,7 @@ void AtelEventRegistFootInfo(void *p) {
 
     var_18 = 0;
     do {
-        temp_2 = func_00139178(p, 0, var_18);
+        temp_2 = (s32 *)func_00139178(p, 0, var_18);
         var_17 = ((s32 *)((u8 *)temp_2 + (4)));
         if ((temp_2 != 0) && (temp_20 = *temp_2, var_16 = 0, (temp_20 > 0))) {
             var_19 = var_18 + 1;
@@ -479,7 +453,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18 < 0x10);
     var_18_2 = 0;
     do {
-        temp_2_2 = func_00139178(p, 1, var_18_2);
+        temp_2_2 = (s32 *)func_00139178(p, 1, var_18_2);
         var_17_2 = ((s32 *)((u8 *)temp_2_2 + (4)));
         if ((temp_2_2 != 0) && (temp_20 = *temp_2_2, var_16 = 0, (temp_20 > 0))) {
             var_19_2 = var_18_2 + 1;
@@ -498,7 +472,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18_2 < 0x10);
     var_18_3 = 0;
     do {
-        temp_2_3 = func_00139178(p, 2, var_18_3);
+        temp_2_3 = (s32 *)func_00139178(p, 2, var_18_3);
         var_17_3 = ((s32 *)((u8 *)temp_2_3 + (4)));
         if ((temp_2_3 != 0) && (temp_20_3 = *temp_2_3, var_16_3 = 0, (temp_20_3 > 0))) {
             var_19_3 = var_18_3 + 1;
@@ -519,7 +493,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18_3 < 0x10);
     var_18_4 = 0;
     do {
-        temp_2_4 = func_00139178(p, 3, var_18_4);
+        temp_2_4 = (s32 *)func_00139178(p, 3, var_18_4);
         var_17_4 = ((s32 *)((u8 *)temp_2_4 + (4)));
         if ((temp_2_4 != 0) && (temp_20_4 = *temp_2_4, var_16_4 = 0, (temp_20_4 > 0))) {
             var_19_4 = var_18_4 + 1;
@@ -538,6 +512,7 @@ void AtelEventRegistFootInfo(void *p) {
     } while (var_18_4 < 0x10);
 }
 
+/* DEBT(TYPE): this caller passes the id unmasked, the shared prototypes take u16 */
 void _m2c_pppFpIDon(int) __asm__("pppFpIDon");
 void _m2c_pppFpIDdispOn(int) __asm__("pppFpIDdispOn");
 void _m2c_pppFpIDdispOff(int) __asm__("pppFpIDdispOff");
@@ -959,14 +934,12 @@ Chr *TkCh_Allocate(int id)
     return c;
 }
 
-Chr *_m2c_Ch_Allocate2(int id, int v) __asm__("Ch_Allocate2");
-void _m2c_TkCh_Allocate2_TkChPatchM160(Chr *chr, int v) __asm__("TkChPatchM160");
 Chr *TkCh_Allocate2(int id, int v) {
-    Chr *c = _m2c_Ch_Allocate2(id, v);
+    Chr *c = Ch_Allocate2(id, v);
 
     ChN_ReadSystemMGRP(id, 0);
     if (c && id == 3) {
-        _m2c_TkCh_Allocate2_TkChPatchM160(c, 1);
+        TkChPatchM160(c, 1);
     }
     return c;
 }
@@ -1014,7 +987,7 @@ int func_0014AA50(int bit)
     return (D_0058E420 >> bit) & 1;
 }
 
-void AtelEventLoadMusic(void)
+void AtelEventLoadMusic(char *unused)
 {
     int n = func_00138DF0();
 
@@ -1027,7 +1000,7 @@ void AtelEventLoadMusic(void)
     }
 }
 
-void AtelEventPlayMusic(void)
+void AtelEventPlayMusic(char *unused)
 {
     int v = func_00138DF0();
 
@@ -1107,17 +1080,14 @@ void TkRefreshSoundMode(void)
     TkSetControlerActuatorMode();
 }
 
-s32 *_m2c_func_0014ACC0_AtelGetCurCtrlWork() __asm__("AtelGetCurCtrlWork");
-s32 func_0014ACC0(s32 arg0) {
-    s32 temp_4;
-    s32 var_3;
+int func_0014ACC0(int strict) {
+    s32 flags = AtelGetCurCtrlWork()->flags.w;
+    int r = (flags & 0x22) != 0;
 
-    temp_4 = *_m2c_func_0014ACC0_AtelGetCurCtrlWork();
-    var_3 = (temp_4 & 0x22) != 0;
-    if (arg0 != 0) {
-        var_3 = (temp_4 & 0x84000400) ? 0 : var_3;
+    if (strict != 0 && (flags & 0x84000400)) {
+        r = 0;
     }
-    return var_3 != 0;
+    return r != 0;
 }
 
 void func_0014AD08(u8 v)

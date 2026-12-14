@@ -7,6 +7,8 @@
 
 #include "vu0.h"
 
+ScriptSub *opus_no_get(void *obj300, ScriptSub *sub, s16 id);
+
 int func_002B0FC0(ScriptThread *thread, int result)
 {
     register u8 *base __asm__("$6") = (u8 *)thread->sub + 0x30; /* DEBT(REG): base in $6 holds the subrecord vector at offset 0x30. */
@@ -260,7 +262,7 @@ int opf_sph(void *a0, int a1)
 {
     u8 *s2 = *(u8 **)((u8 *)a0 + 0x220);
     u8 *s3 = (u8 *)a0 + 0x40;
-    u8 *s1 = (u8 *)opus_no_get((u8 *)a0 + 0x300, s2, *(s16 *)(s2 + 0xA0));
+    u8 *s1 = (u8 *)opus_no_get((u8 *)a0 + 0x300, (ScriptSub *)s2, *(s16 *)(s2 + 0xA0));
     u_long128 q;
     u64 lo;
     u32 z;
@@ -292,7 +294,7 @@ int func_002B1500(void *a0, int a1)
         s16 idx1 = *(s16 *)(s0 + 0xA0);
         u8 *r5 = s0;
         __asm__("" : "+r"(r5) : "r"(idx1));
-        t1 = (u8 *)opus_no_get(s1, r5, idx1);
+        t1 = (u8 *)opus_no_get(s1, (ScriptSub *)r5, idx1);
     }
     {
         int idx2 = *(s16 *)(s0 + 0xA2);
@@ -300,7 +302,7 @@ int func_002B1500(void *a0, int a1)
         __asm__("" : "+r"(t1) : "r"(idx2));
         r5 = s0;
         __asm__("" : "+r"(r5) : "r"(t1));
-        t2 = (u8 *)opus_no_get(s1, r5, idx2);
+        t2 = (u8 *)opus_no_get(s1, (ScriptSub *)r5, idx2);
     }
     dst = s0 + 0x90;
     __asm__ volatile("" : "+r"(dst));
@@ -327,7 +329,7 @@ int func_002B1500(void *a0, int a1)
 int func_002B15B0(void *a0, int a1)
 {
     u8 *s0 = *(u8 **)((u8 *)a0 + 0x220);
-    u8 *t1 = (u8 *)opus_no_get((u8 *)a0 + 0x300, s0, *(s16 *)(s0 + 0xA0));
+    u8 *t1 = (u8 *)opus_no_get((u8 *)a0 + 0x300, (ScriptSub *)s0, *(s16 *)(s0 + 0xA0));
     float x = *(float *)(s0 + 0xA4);
     register u8 *dst __asm__("$6");
     register u8 *p1 __asm__("$5");
@@ -362,7 +364,7 @@ int func_002B15B0(void *a0, int a1)
 extern char D_00575AC0[];
 void func_00120108(char *fmt, ...);
 void func_002EA328(int status) __attribute__((noreturn));
-void op_spline_xyz(void *dst, float t, int a, int b, s16 n);
+void op_spline_xyz(float *dst, float t, float *pts, float *tbl, int n);
 void func_002B5978(float *dst, float *src, float s);
 
 typedef struct SplRec {
@@ -376,14 +378,14 @@ typedef struct SplRec {
 void opf_spl_gw(void *a0)
 {
     s8 *sub = *(s8 **)((u8 *)a0 + 0x220);
-    u8 *base = (u8 *)opus_no_get((u8 *)a0 + 0x300, sub, *(s16 *)(sub + 0xA0));
+    u8 *base = (u8 *)opus_no_get((u8 *)a0 + 0x300, (ScriptSub *)sub, *(s16 *)(sub + 0xA0));
     SplRec *sp = *(SplRec **)(base + 0xBC);
 
     if (sp == 0) {
         func_00120108(D_00575AC0);
         func_002EA328(1);
     }
-    op_spline_xyz(a0, *(float *)(sub + sub[0xA2]) * (1.0f / 256.0f), sp->w8, sp->wC, sp->h0);
+    op_spline_xyz(a0, *(float *)(sub + sub[0xA2]) * (1.0f / 256.0f), (float *)sp->w8, (float *)sp->wC, sp->h0);
     if (sp->b7 != 0) {
         func_002B5978((float *)(sub + 0x90), (float *)a0, 16.0f);
     } else {

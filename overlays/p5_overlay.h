@@ -7,6 +7,7 @@
  * stack); the first parameter of every function is declared `register` (kept in s0). */
 
 #include "effect_character.h"
+#include "ffx/chr_shade.h"
 
 extern float eff_sin_t[];
 extern u8 D_01B02650[]; /* overlay .data (relocated per container) */
@@ -26,8 +27,6 @@ void Ch_GetPos(Chr *chr, float *x, float *y, float *z);
 float func_00110288(Chr *chr);
 void func_00110300(Chr *chr, float v);
 void Ch_ResetMotion(Chr *chr);
-void Ch_SetShadeCol(Chr *chr, float x, float y, float z, int n);
-void func_00110540(Chr *chr, float v, s32 frames);
 s32 Ch_EnClip(Chr *chr, s32 v);
 s32 func_00110718(Chr *chr, s32 b);
 void Ch_SetScale(Chr *chr, s32 mask, float x, float y, float z);
@@ -59,7 +58,7 @@ int MsSetChrGravity(int id, int on);
 int func_001B6E48(int id, float *out);
 int func_001B6EF8(int id, float v);
 void MsGetChrBtlPos(int id, P5Vec *v);
-float MsGetChrBtlPosHeight(int id); /* DEBT(TYPE): funcs.h says int; the caller adds the f0 result */
+float MsGetChrBtlPosHeight(int id);
 int func_001CE050(int id, int motion);
 int MsEffectCheckMotion(int v);
 void MsEffectEndMotion(int id, int value);

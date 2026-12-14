@@ -84,7 +84,7 @@ extern void *g_ovl_ptr_5ae0;
 extern void *g_ovl_ptr_5ae4;
 
 extern void func_00173B90(void *, int, int, int, void *, void *, void *, int);
-extern void func_00173CD8(void *, void *, void *, int, unsigned long, unsigned long, float);
+extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 extern void *func_002B49A0(void *, int, int);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DCF48(float *, float *);

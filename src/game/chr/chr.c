@@ -3,6 +3,7 @@
  * D_00300664/D_00300668, 64-bit flag word at +0x1A0). Chunks up to c_126830 are mostly
  * its accessors, the resource Handle table (D_0057F2C0) and a small command stream. */
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q0.h"
 #include "ffx/r0.h"
@@ -589,13 +590,12 @@ extern ChrDbEnt *_db_D_0057CD48[] __asm__("D_0057CD48");
 extern s32 D_0057CD68[];
 extern s8 ffx_debugmode;
 
-void func_0011C348(s32 a);
 void Chb_AttachMotionTBL_OLD(Rec12C *r);
 char *ch_create_name(s32 id);
 char *ch_create_section(s32 id);
 s32 Cache_Exist3(s32 a, s32 id);
 void Ch_DataRead(s32 id);
-void func_00113480(s32 a);
+s32 func_00113480(s32 a);
 s32 Cache_CheckYet(s32 a, s32 id);
 
 Rec12C *Ch_BlkGetHandle(s32 id)
@@ -1000,7 +1000,7 @@ typedef struct {
     u32 w[32];
 } ChrBlk80;
 
-extern void *AtelGetEventCharHandleFromID(s32 id);
+Chr *AtelGetEventCharHandleFromID(int id);
 
 #define COPY_FLAG_LO(dst, src, n) \
     ((dst)->flags = ((dst)->flags & ~(1LL << (n))) | ((s64)(((s32)((s64)(src)->flags >> (n))) & 1) << (n)))
@@ -1140,9 +1140,12 @@ void func_00102AC0(void)
     D_0057CE80 = 0x1;
 }
 
-void Ch_Allocate2(s32 id, s32 v)
+Chr *Ch_Allocate2(s32 id, s32 v)
 {
-    func_00102B98(id)->w19C = v;
+    Chr *chr = func_00102B98(id);
+
+    chr->w19C = v;
+    return chr;
 }
 
 /* DEBT(CAST) */ /* DEBT(FAKE) */
@@ -1187,9 +1190,7 @@ extern s16 D_00300500[0x62];
 extern RecC_3005C8 D_003005C8[13];
 void Ch_SetPos3(Chr *chr, float x, float y, float z);
 void func_001103A8(Chr *chr, float v, s32 frames);
-void Ch_SetShadeCol(Chr *chr, float x, float y, float z, s32 n);
 void func_00110478(Chr *chr, float v, s32 frames);
-void func_00110540(Chr *chr, float v, s32 frames);
 void func_00110548(Chr *chr, float v, s32 frames);
 float Ch_SetClipZ(Chr *chr, float v);
 void func_00110988(Chr *chr, float v);
@@ -1372,7 +1373,6 @@ void func_001031F8(void)
     D_0057CE88 = 0x1;
 }
 
-void _m2c_Ch_Dispose_chr_texanim_del(s32) __asm__("chr_texanim_del");
 /* DEBT(CAST) */ /* DEBT(FAKE) */
 void Ch_Dispose(s32 v) {
     s32 _cond;
@@ -1406,7 +1406,7 @@ void Ch_Dispose(s32 v) {
             } while ((_cond = (var_18 < (s32) (*(u16 *)((u8 *)(temp_20) + (6))))) != 0);
         }
         if ((*(s32 *)((u8 *)(v) + (0x708))) != 0) {
-            _m2c_Ch_Dispose_chr_texanim_del((*(s32 *)((u8 *)(v) + (0x70C))));
+            chr_texanim_del((*(s32 *)((u8 *)(v) + (0x70C))));
         }
         func_0011D590((*(s32 *)((u8 *)(v) + (0x320))), 6);
         func_0011D590((*(s32 *)((u8 *)(v) + (0x1C8))), 6);
@@ -1564,9 +1564,9 @@ void Ch_InitAll(void)
     Sg_InitCamera();
 }
 
-void func_00103788(void)
+void func_00103788(int mode)
 {
-    CALL0_func_0010C780();
+    func_0010C780(mode);
     func_0010DF20();
     func_0010CA88();
     func_0010E2D0();
@@ -1682,6 +1682,7 @@ void Sg_EventjumpDispose(void)
     func_0010D720();
 }
 
+/* DEBT(TYPE): The original call passes 1000000 in a0. The callee reads f12. */
 void _chr_func_00107888(s32) __asm__("func_00107888");
 void _chr_func_00106A08(s32, s32, s32, s32, s32, s32) __asm__("func_00106A08");
 

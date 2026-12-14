@@ -804,59 +804,54 @@ void func_0028EBB0(u8 *base, u8 *param, ScriptCtx *ctx)
     D_006A3BCC = op1_md_draw(mdl, &draw);
 }
 
-void _m2c_func_0028EEC8_func_00282B88(s32, s32, u8 *, float) __asm__("func_00282B88");
-void _m2c_func_0028EEC8_func_00282E68(void *, s32, void *, s32, s32, s32, s32, void *, u16 *, s32) __asm__("func_00282E68");
-void _m2c_func_0028EEC8_func_002B2A28(u8 *, s32, s32, s32) __asm__("func_002B2A28");
-void _m2c_func_0028EEC8_func_002DAC50(u8 *, u8 *) __asm__("func_002DAC50");
-void _m2c_func_0028EEC8_func_002F8660(s32, s32) __asm__("func_002F8660");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
-void func_0028EEC8(void *arg0, void *arg1, void *arg2) {
-    float temp_f1;
-    float temp_f2;
-    float temp_f3;
-    s32 temp_22;
-    s32 temp_5;
-    u32 temp_7;
-    u8 *temp_17_2;
-    u8 *temp_18;
-    u8 *temp_19;
-    void *temp_17;
-    void *temp_3;
+/* defined in ke_2803C0.c (u32 colours, u8 flags); these callers pass plain ints. DEBT(TYPE) */
+void func_00282B88(s32 c0, s32 c1, u8 *dst, float f);
+void func_00282E68(void *base, s32 mdl_idx, void *col_src, s32 arg3, s32 u_off, s32 v_off, s32 flags, void *arg7, u16 *arg8, s32 arg9);
+void func_002B2A28(u8 *p, s32 n, s32 a, s32 b); /* DEBT(TYPE): s6.h leaves it unprototyped */
 
-    temp_17 = arg0 + ((*(s32 *)((u8 *)((*(void **)((u8 *)(arg2) + (0xC)))) + (8))) + 0xA0);
+void func_0028EEC8(u8 *base, u8 *ev, ScriptCtx *ctx)
+{
+    Wkf0f4f8 *w = SLOT_WORK(Wkf0f4f8, base, ctx, 2);
+    s32 id;
+
     if (D_006A3BC4 == 0) {
-        temp_f3 = (*(float *)((u8 *)(temp_17) + (8)));
-        temp_f2 = (*(float *)((u8 *)(temp_17) + (4))) + temp_f3;
-        temp_f1 = (*(float *)((u8 *)(temp_17) + (0))) + temp_f2;
-        (*(float *)((u8 *)(temp_17) + (4))) = temp_f2;
-        (*(float *)((u8 *)(temp_17) + (0))) = temp_f1;
-        if ((*(s32 *)((u8 *)(arg0) + (0xC))) == (*(s32 *)((u8 *)(arg1) + (0)))) {
-            (*(float *)((u8 *)(temp_17) + (0))) = (float) (temp_f1 + (*(float *)((u8 *)(arg1) + (8))));
-            (*(float *)((u8 *)(temp_17) + (4))) = (float) (temp_f2 + (*(float *)((u8 *)(arg1) + (0xC))));
-            (*(float *)((u8 *)(temp_17) + (8))) = (float) (temp_f3 + (*(float *)((u8 *)(arg1) + (0x10))));
+        float f8 = w->f8;
+        float f4 = w->f4 + f8;
+        float f0 = w->f0 + f4;
+        w->f4 = f4;
+        w->f0 = f0;
+        if (*(s32 *)(base + 0xC) == *(s32 *)ev) {
+            w->f0 = f0 + *(float *)(ev + 8);
+            w->f4 = f4 + *(float *)(ev + 0xC);
+            w->f8 = f8 + *(float *)(ev + 0x10);
         }
     }
-    temp_5 = (*(s32 *)((u8 *)(arg1) + (4)));
-    if (temp_5 != 0xFFFF) {
-        temp_22 = (*(u8 *)((u8 *)(arg1) + (0x1C))) * 4;
-        temp_7 = (*(u32 *)((u8 *)(((*(s32 *)((u8 *)(D_006A3924) + (0x20))) + (temp_5 << 5))) + (0x10)));
-        temp_18 = D_006A3BCC + 0x10;
-        func_002DA928(temp_18, ((temp_7 >> 5) & 0x3FFF) + temp_22, 4, (temp_7 >> 0x13) & 0xF, 0, 0, 0x10, 0x10);
-        temp_19 = D_006A3BCC;
-        temp_17_2 = temp_19 + 0x70;
-        _m2c_func_0028EEC8_func_00282B88((*(s32 *)((u8 *)(arg1) + (0x14))), (*(s32 *)((u8 *)(arg1) + (0x18))), temp_17_2, (*(float *)((u8 *)(temp_17) + (0))));
-        if ((*(u8 *)((u8 *)(arg1) + (0x1D))) & 2) {
-            s32 c107 = 0x107;
+    id = *(s32 *)(ev + 4);
+    if (id != 0xFFFF) {
+        s32 off = ev[0x1C] * 4;
+        u32 tex = *(u32 *)((*(s32 *)((u8 *)D_006A3924 + 0x20) + (id << 5)) + 0x10);
+        u8 *p = D_006A3BCC + 0x10;
+        u8 *cur;
+        u8 *dst;
+
+        func_002DA928(p, ((tex >> 5) & 0x3FFF) + off, 4, (tex >> 19) & 0xF, 0, 0, 0x10, 0x10);
+        cur = D_006A3BCC;
+        dst = cur + 0x70;
+        func_00282B88(*(s32 *)(ev + 0x14), *(s32 *)(ev + 0x18), dst, w->f0);
+        if (ev[0x1D] & 2) {
+            s32 c107 = 0x107; /* DEBT(FAKE): unused second argument kept live in a1 */
+
             __asm__ volatile("" : "+r"(c107));
-            _m2c_func_0028EEC8_func_002F8660(0, c107);
-            _m2c_func_0028EEC8_func_002DAC50(temp_18, temp_17_2);
+            func_002F8660(0, c107);
+            func_002DAC50(p, (int)dst); /* DEBT(TYPE): u4.h declares the source as int */
         } else {
-            (*(u64 *)((u8 *)(temp_18) + (0x50))) = (0x08000000ULL << 32) | 0x8100;
-            _m2c_func_0028EEC8_func_002B2A28(D_006A3BCC, 0x107, 0, 0);
-            D_006A3BCC = temp_19 + 0x1070;
+            *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
+            func_002B2A28(D_006A3BCC, 0x107, 0, 0);
+            D_006A3BCC = cur + 0x1070;
         }
-        temp_3 = (*(void **)((u8 *)(arg2) + (0xC)));
-        _m2c_func_0028EEC8_func_00282E68(arg0, (*(s32 *)((u8 *)(arg1) + (4))), arg0 + ((*(s32 *)((u8 *)(temp_3) + (0))) + 0xA0), temp_22, 0, 0, (((*(u8 *)((u8 *)(arg1) + (0x1D))) | (*(u8 *)((u8 *)(arg1) + (0x20)))) | ((*(u8 *)((u8 *)(arg1) + (0x1F))) | (*(u8 *)((u8 *)(arg1) + (0x1E))))) | (*(u8 *)((u8 *)(arg1) + (0x21))), arg0 + ((*(s32 *)((u8 *)(temp_3) + (0xC))) + 0xA0), ppvMng->scale, ppvMng->w78);
+        func_00282E68(base, *(s32 *)(ev + 4), SLOT_WORK(void, base, ctx, 0), off, 0, 0,
+                      ((ev[0x1D] | ev[0x20]) | (ev[0x1F] | ev[0x1E])) | ev[0x21],
+                      SLOT_WORK(void, base, ctx, 3), ppvMng->scale, ppvMng->w78);
     }
 }
 
@@ -912,16 +907,16 @@ void func_0028F0F8(u8 *base, u8 *ev, ScriptCtx *ctx)
         *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
         cur = D_006A3BCC;
         dst = cur + 0x70;
-        _m2c_func_0028EEC8_func_00282B88(*(s32 *)(ev + 0x14), *(s32 *)(ev + 0x18), dst, w->f0);
+        func_00282B88(*(s32 *)(ev + 0x14), *(s32 *)(ev + 0x18), dst, w->f0);
         if (ev[0x38] & 2) {
             func_002F8660(0);
-            _m2c_func_0028EEC8_func_002DAC50(p, dst);
+            func_002DAC50(p, (int)dst); /* DEBT(TYPE): u4.h declares the source as int */
         } else {
             *(u64 *)(p + 0x50) = (0x08000000ULL << 32) | 0x8100;
-            _m2c_func_0028EEC8_func_002B2A28(D_006A3BCC, 0x107, 0, 0);
+            func_002B2A28(D_006A3BCC, 0x107, 0, 0);
             D_006A3BCC = cur + 0x1070;
         }
-        _m2c_func_0028EEC8_func_00282E68(
+        func_00282E68(
             base,
             *(s32 *)(ev + 4),
             SLOT_WORK(void, base, ctx, 0),

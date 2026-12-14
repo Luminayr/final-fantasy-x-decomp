@@ -47,24 +47,25 @@ void chr_texanim_main(int a) {
     }
 }
 
-s32 chr_texanim_draw(s32 arg0, s32 arg1)
+void *chr_texanim_draw(int index, void *packet, int unused)
 {
+    s32 address = (s32)packet;
     s32 result;
     s8 kind;
 
-    kind = D_0078D898[arg0].b0D;
+    kind = D_0078D898[index].b0D;
     switch (kind)
     {
     case 0:
-        result = chr_texanim_draw_sub_old(arg0, arg1);
-        arg1 = result;
+        result = chr_texanim_draw_sub_old(index, address);
+        address = result;
         break;
     case 1:
-        result = chr_texanim_draw_sub_new(arg0, arg1);
-        arg1 = result;
+        result = chr_texanim_draw_sub_new(index, address);
+        address = result;
         break;
     }
-    return arg1;
+    return (void *)address;
 }
 
 /* Keep -fno-strict-aliasing for the original ordering of pointer/word stores. */
@@ -179,7 +180,7 @@ void func_00160C38(int a0, int a1, int a2) {
     }
 }
 
-void tex_anim_timer(int i, s8 v) {
+void tex_anim_timer(int i, int v) {
     D_0078D898[i].b0E = v;
 }
 

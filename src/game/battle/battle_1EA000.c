@@ -1,10 +1,6 @@
 /* tu_215 0x1ea000-0x1ef4e8: low; unk_1EA000 (config/tu_map.tsv) */
-#define func_001EA718 _hdr_func_001EA718
-#define func_001EE8E0 _hdr_func_001EE8E0
-#define func_001EE9E8 _hdr_func_001EE9E8
-#define func_001EBF18 _hdr_func_001EBF18
-#define MsGetMoveTargetPos _hdr_MsGetMoveTargetPos
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "ffx/q4.h"
 #include "ffx/r3.h"
 #include "ffx/u2.h"
@@ -15,11 +11,6 @@
 #include "ffx/w5.h"
 #include "ffx/r4.h"
 #include "ffx/s4.h"
-#undef MsGetMoveTargetPos
-#undef func_001EBF18
-#undef func_001EA718
-#undef func_001EE8E0
-#undef func_001EE9E8
 
 int func_001EA000(Actor *a, int unused, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);
@@ -201,26 +192,15 @@ int func_001EA698(Actor *ctx, void *unused, ScriptCtx *arg)
     return r;
 }
 
-float _m2c_func_001EA718_AtelPopStackFloat(s32, s32) __asm__("AtelPopStackFloat");
-s32 _m2c_func_001EA718_AtelPopStackInteger(s32, s32) __asm__("AtelPopStackInteger");
-s32 _m2c_func_001EA718_MsGetChrHandle(s32) __asm__("MsGetChrHandle");
-void _m2c_func_001EA718_func_001149A8(s32, float, float, float) __asm__("func_001149A8");
-u8 *_m2c_func_001EA718_func_00144158() __asm__("func_00144158");
-s32 _m2c_func_001EA718_func_001B8198(u8, s32, s32, s32) __asm__("func_001B8198");
-s32 func_001EA718(s32 arg0, s32 arg1, s32 arg2) {
-    float temp_f20;
-    float temp_f21;
-    float temp_f22;
-    s32 temp_2;
-    u8 temp_18;
+int func_001EA718(Actor *a, void *unused, ScriptCtx *ctx) {
+    u8 id = *func_00144158(a);
+    float z = AtelPopStackFloat(a, ctx);
+    float y = AtelPopStackFloat(a, ctx);
+    float x = AtelPopStackFloat(a, ctx);
+    Chr *c = MsGetChrHandle(func_001B8198(id, AtelPopStackInteger(a, ctx), 0, 1));
 
-    temp_18 = *_m2c_func_001EA718_func_00144158(arg0);
-    temp_f22 = _m2c_func_001EA718_AtelPopStackFloat(arg0, arg2);
-    temp_f21 = _m2c_func_001EA718_AtelPopStackFloat(arg0, arg2);
-    temp_f20 = _m2c_func_001EA718_AtelPopStackFloat(arg0, arg2);
-    temp_2 = _m2c_func_001EA718_MsGetChrHandle(_m2c_func_001EA718_func_001B8198(temp_18, _m2c_func_001EA718_AtelPopStackInteger(arg0, arg2), 0, 1));
-    if (temp_2 != 0) {
-        _m2c_func_001EA718_func_001149A8(temp_2, temp_f20, temp_f21, temp_f22);
+    if (c != 0) {
+        func_001149A8(c, x, y, z);
     }
     return 0;
 }
@@ -547,8 +527,6 @@ int func_001EB7E8(Actor *a, void *unused, ScriptCtx *ctx)
 
 extern char D_0056FCB0[];
 extern char D_0056FCC8[];
-void Ch_SetShadeCol(void *, float, float, float, int);
-void _call_110540(void *, float, int) __asm__("func_00110540");
 
 typedef struct {
     void *chr;
@@ -589,7 +567,7 @@ int func_001EB898(Actor *a0, int mask, int a2)
             chr = c->chr;
             if (chr != 0) {
                 Ch_SetShadeCol(chr, 1.0f, 1.0f, 1.0f, 0);
-                _call_110540(chr, 1.0f, 0);
+                func_00110540(chr, 1.0f, 0);
                 func_00110718(chr, 0);
                 if (a2 != 0) {
                     func_002EF240(D_0056FCB0, chr);
@@ -723,33 +701,17 @@ typedef struct {
     u8 b2A;
 } BtlCmdRec;
 
-s32 _m2c_func_001EBF18_AtelPopStackInteger() __asm__("AtelPopStackInteger");
-/* DEBT(FAKE) */
-void func_001EBF18(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp20;
-    s32 temp_17;
-    register s32 temp_18 __asm__("$18");
-    s32 temp_18_2;
-    s32 temp_19;
-    s32 temp_19_2;
-    u8 temp_16;
+void func_001EBF18(Actor *a, void *unused, ScriptCtx *ctx) {
+    int command = AtelPopStackInteger(a, ctx);
+    int target = AtelPopStackInteger(a, ctx);
+    int user = AtelPopStackInteger(a, ctx);
+    u8 id = *func_00144158(a);
     BtlCmdRec *cmd;
-    s32 v0;
-    register s32 a0 __asm__("$4");
 
-    v0 = _m2c_func_001EBF18_AtelPopStackInteger(arg0, arg2);
-    a0 = arg0;
-    __asm__ volatile("" : "+r"(a0), "+r"(v0));
-    sp20 = v0;
-    temp_19 = _m2c_func_001EBF18_AtelPopStackInteger(a0, arg2);
-    temp_18 = _m2c_func_001EBF18_AtelPopStackInteger(arg0, arg2);
-    temp_16 = *func_00144158(arg0);
-    temp_18_2 = func_001B8198(temp_16, temp_18, 0, 1);
-    temp_19_2 = func_001B8198(temp_16, temp_19, 0, 1);
-    __asm__ volatile("" : : : "$17", "memory");
-    cmd = (BtlCmdRec *)MsGetCommand(temp_18_2, 0, -1, 0, &sp20);
-    temp_17 = MsGetChr(temp_18_2);
-    MsCalcDamageCommand(temp_17, MsGetChr(temp_19_2), cmd, cmd->b28, cmd->b2A, 0, cmd->b23, 0, 0, 0, 0);
+    user = func_001B8198(id, user, 0, 1);
+    target = func_001B8198(id, target, 0, 1);
+    cmd = (BtlCmdRec *)MsGetCommand(user, 0, -1, 0, &command);
+    MsCalcDamageCommand(MsGetChr(user), MsGetChr(target), (int)cmd, cmd->b28, cmd->b2A, 0, cmd->b23, 0, 0, 0, 0);
 }
 
 int func_001EC020(Actor *a)
@@ -1040,7 +1002,8 @@ s32 func_001ECA38(Actor *actor, int unused, ScriptCtx *script)
     return count;
 }
 
-void MsSetMove(int id, int a1, int a2, float f0, int a3, int a4, int a5, float x, float y, float z, float f1);
+void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
+               float f13, float f14, float f15, float f16);
 
 BtlChr *func_001ECB50(Actor *a, void *b, ScriptCtx *c, float f)
 {
@@ -1057,7 +1020,7 @@ BtlChr *func_001ECB50(Actor *a, void *b, ScriptCtx *c, float f)
 
     if (id != 0xFF && a3 > 0) {
         chr = MsGetChr(id);
-        MsSetMove(id, a1, chr->padD6[0], f0, a3, a4, a5, x, y, z, f);
+        MsSetMove(id, a1, chr->moveTargetId, f0, a3, a4, a5, x, y, z, f);
     }
     return chr;
 }
@@ -1081,7 +1044,6 @@ int func_001ECD10(Actor *a, void *b, ScriptCtx *c) {
 }
 
 extern float sqrtf(float);
-extern float MsGetMoveTargetPos(int, void *, int, float *, int *);
 extern float func_001AC388(float *, float *);
 extern float func_001AC348(float *, float *);
 extern float MsNearRag(float, float);
@@ -1107,7 +1069,7 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
     int ret = 0;
 
     if (id != 0xFF) {
-        u8 *chr = (u8 *)MsGetChr(id);
+        BtlChr *chr = MsGetChr(id);
         float t_off;
         float dist;
         float f_frames;
@@ -1116,16 +1078,16 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
         float ff;
         float ff2;
 
-        *(float *)(chr + 0x124) = f22;
-        chr[0xD7] = 0;
-        *(float *)(chr + 0x120) = f20;
-        *(float *)(chr + 0x128) = f21;
-        *(int *)(chr + 0x148) = 0;
-        *(int *)(chr + 0x158) = 0;
-        chr[0xD5] = mode | 0x80;
+        chr->maxSpeed = f22;
+        chr->fD7 = 0;
+        chr->moveSpeed = f20;
+        chr->moveAccel = f21;
+        chr->targetOffset = 0.0f;
+        chr->f150[2] = 0.0f;
+        chr->fD5 = mode | 0x80;
         func_001B6790(id, pos0);
         t_off = MsGetMoveTargetPos(id, chr, mode, pos1, 0);
-        if (((s8 *)chr)[0x34] == 0) {
+        if (chr->f34 == 0) {
             dist = func_001AC388(pos0, pos1);
         } else {
             dist = func_001AC348(pos0, pos1);
@@ -1137,24 +1099,24 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
             float disc = f20 * f20 + (f21 + f21) * dist;
             frames = (int)((-f20 + sqrtf(disc)) / f21);
         }
-        ((BtlChr *)chr)->f112 = 0;
-        ((BtlChr *)chr)->f11A = frames;
-        MsVectorRect2Polar(pos1, pos0, (int)&polar0, (int)&polar1, 0);
+        chr->f112 = 0;
+        chr->f11A = frames;
+        MsVectorRect2Polar(pos1, pos0, &polar0, &polar1, 0);
         func_001B6E48(id, &dir);
         dir = MsNearRag(0.0f, dir);
         polar0 = MsNearRag(dir, polar0);
         diff = polar0 - dir;
-        *(float *)(chr + 0x154) = diff;
+        chr->f150[1] = diff;
         if ((double)diff < 0.0) {
             diff = -diff;
         }
-        *(float *)(chr + 0x150) = dir;
-        if (chr[0xDB] != 0) {
-            *(float *)(chr + 0x12C) = 0.0f;
+        chr->f150[0] = dir;
+        if (chr->fDB != 0) {
+            chr->f12C = 0.0f;
             ff = (float)frames;
         } else {
             ff = (float)frames;
-            *(float *)(chr + 0x12C) = (diff * f26) / ff;
+            chr->f12C = (diff * f26) / ff;
         }
         diff = (polar0 - dir) * f25;
         polar0 -= diff;
@@ -1162,18 +1124,18 @@ int func_001ECD68(Actor *a, void *b, ScriptCtx *ctx)
             diff = -diff;
         }
         ff2 = (float)(frames * 2);
-        *(float *)(chr + 0x130) = polar0;
-        *(float *)(chr + 0x138) = f23;
-        *(float *)(chr + 0x134) = ((diff + diff) - f23 * ff * ff) / ff2;
+        chr->moveYaw = polar0;
+        chr->yawAccel = f23;
+        chr->yawSpeed = ((diff + diff) - f23 * ff * ff) / ff2;
         polar1 = MsNearRag(0.0f, polar1);
         diff = polar1 * f27;
         polar1 -= diff;
         if ((double)diff < 0.0) {
             diff = -diff;
         }
-        *(float *)(chr + 0x13C) = polar1;
-        *(float *)(chr + 0x144) = f24;
-        *(float *)(chr + 0x140) = ((diff + diff) - f24 * ff * ff) / ff2;
+        chr->movePitch = polar1;
+        chr->pitchAccel = f24;
+        chr->pitchSpeed = ((diff + diff) - f24 * ff * ff) / ff2;
         ret = MsGetDirDivide(pos1, pos0, id, 0x10, 1);
     }
     return ret;
@@ -1227,7 +1189,7 @@ int func_001ED240(Actor *a, void *unused, ScriptCtx *ctx) {
 }
 
 int func_001ED2B8(Actor *a, void *unused, ScriptCtx *ctx) {
-    float v[3];
+    float v[4]; /* MsMoveSplineRegist copies a quadword, only XYZ are used. */
     v[2] = AtelPopStackFloat(a, ctx);
     v[1] = AtelPopStackFloat(a, ctx);
     v[0] = AtelPopStackFloat(a, ctx);
@@ -1882,50 +1844,32 @@ float func_001EE870(Actor *a, void *op, ScriptCtx *ctx)
     return pos[1];
 }
 
-s32 _m2c_func_001EE8E0_AtelPopStackInteger(s32, s32) __asm__("AtelPopStackInteger");
-s32 _m2c_func_001EE8E0_MsGetChrBit(u8, s32, s32, s32) __asm__("MsGetChrBit");
-void _m2c_func_001EE8E0_MsGetChrInfo(s32, s32, s32, s32 *) __asm__("MsGetChrInfo");
-void _m2c_func_001EE8E0_MsVectorRect2Polar(s32 *, s32 *, float *, s32, s32) __asm__("MsVectorRect2Polar");
-u8 *_m2c_func_001EE8E0_func_00144158() __asm__("func_00144158");
-float func_001EE8E0(s32 arg0, s32 arg1, s32 arg2) {
-    u8 sp[0x10];
-    u8 sp10[0x10];
-    float sp20;
-    float temp_f1;
-    s32 temp_19;
-    u8 temp_18;
+float func_001EE8E0(Actor *a, void *op, ScriptCtx *ctx) {
+    float from[4];
+    float to[4];
+    float angle;
+    u8 id = *func_00144158(a);
+    int target = AtelPopStackInteger(a, ctx);
 
-    temp_18 = *_m2c_func_001EE8E0_func_00144158(arg0);
-    temp_19 = _m2c_func_001EE8E0_AtelPopStackInteger(arg0, arg2);
-    _m2c_func_001EE8E0_MsGetChrInfo(5, _m2c_func_001EE8E0_MsGetChrBit(temp_18, _m2c_func_001EE8E0_AtelPopStackInteger(arg0, arg2), 0, 1), 0, sp);
-    _m2c_func_001EE8E0_MsGetChrInfo(5, _m2c_func_001EE8E0_MsGetChrBit(temp_18, temp_19, 0, 1), 0, sp10);
-    _m2c_func_001EE8E0_MsVectorRect2Polar(sp, sp10, &sp20, 0, 0);
-    temp_f1 = (MsNearRag(0.0f, sp20) * 180.0f) / 3.1415927f;
-    sp20 = temp_f1;
-    return temp_f1;
+    MsGetChrInfo(5, MsGetChrBit(id, AtelPopStackInteger(a, ctx), 0, 1), 0, from);
+    MsGetChrInfo(5, MsGetChrBit(id, target, 0, 1), 0, to);
+    MsVectorRect2Polar(from, to, &angle, 0, 0);
+    angle = MsNearRag(0.0f, angle) * 180.0f / 3.1415927f;
+    return angle;
 }
 
-s32 _m2c_func_001EE9E8_AtelPopStackInteger(s32, s32) __asm__("AtelPopStackInteger");
-s32 _m2c_func_001EE9E8_MsGetChrBit(u8, s32, s32, s32) __asm__("MsGetChrBit");
-void _m2c_func_001EE9E8_MsGetChrInfo(s32, s32, s32, s32 *) __asm__("MsGetChrInfo");
-void _m2c_func_001EE9E8_MsVectorRect2Polar(s32 *, s32 *, s32, float *, s32) __asm__("MsVectorRect2Polar");
-u8 *_m2c_func_001EE9E8_func_00144158() __asm__("func_00144158");
-float func_001EE9E8(s32 arg0, s32 arg1, s32 arg2) {
-    u8 sp[0x10];
-    u8 sp10[0x10];
-    float sp20;
-    float temp_f1;
-    s32 temp_19;
-    u8 temp_18;
+float func_001EE9E8(Actor *a, void *op, ScriptCtx *ctx) {
+    float from[4];
+    float to[4];
+    float angle;
+    u8 id = *func_00144158(a);
+    int target = AtelPopStackInteger(a, ctx);
 
-    temp_18 = *_m2c_func_001EE9E8_func_00144158(arg0);
-    temp_19 = _m2c_func_001EE9E8_AtelPopStackInteger(arg0, arg2);
-    _m2c_func_001EE9E8_MsGetChrInfo(5, _m2c_func_001EE9E8_MsGetChrBit(temp_18, _m2c_func_001EE9E8_AtelPopStackInteger(arg0, arg2), 0, 1), 0, sp);
-    _m2c_func_001EE9E8_MsGetChrInfo(5, _m2c_func_001EE9E8_MsGetChrBit(temp_18, temp_19, 0, 1), 0, sp10);
-    _m2c_func_001EE9E8_MsVectorRect2Polar(sp, sp10, 0, &sp20, 0);
-    temp_f1 = (MsNearRag(0.0f, sp20) * 180.0f) / 3.1415927f;
-    sp20 = temp_f1;
-    return temp_f1;
+    MsGetChrInfo(5, MsGetChrBit(id, AtelPopStackInteger(a, ctx), 0, 1), 0, from);
+    MsGetChrInfo(5, MsGetChrBit(id, target, 0, 1), 0, to);
+    MsVectorRect2Polar(from, to, 0, &angle, 0);
+    angle = MsNearRag(0.0f, angle) * 180.0f / 3.1415927f;
+    return angle;
 }
 
 float func_001EEAF0(Actor *a, void *op, ScriptCtx *ctx)
@@ -1966,7 +1910,7 @@ int func_001EED00(Actor *a, void *op, ScriptCtx *ctx)
     return func_001E4CA8(AtelPopStackInteger(a, ctx));
 }
 
-int func_001EED28(Actor *a, void *op, ScriptCtx *ctx)
+float func_001EED28(Actor *a, void *op, ScriptCtx *ctx)
 {
     return func_001E4C58(AtelPopStackInteger(a, ctx));
 }

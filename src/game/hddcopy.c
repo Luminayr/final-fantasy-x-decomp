@@ -174,7 +174,7 @@ char *get_hdd_name(int a) {
     return D_00597958;
 }
 
-int func_00166258(int i)
+int func_00166258(int i, int unused)
 {
     return func_00163188(i) - (int)D_00597490[i].q00;
 }
@@ -708,7 +708,6 @@ void func_00167358(void)
 extern int D_0030DE88;
 extern void *dvd_hdd_copy_system_cnf_buff;
 extern Rec597490 _D_00597498[] __asm__("D_00597490+8");
-int _hdd_open3(const char *path, int flags, int mode) __asm__("func_002FC4E0");
 
 int func_00167488(void)
 {
@@ -779,7 +778,7 @@ int func_00167488(void)
         {
             char *fn = get_hdd_name(i);
             fname = fn;
-            fd = _hdd_open3(fn, 0x603, 0x1FF);
+            fd = func_002FC4E0(fn, 0x603, 0x1FF);
         }
         if (fd < 0) {
             goto err_break;
@@ -1075,7 +1074,7 @@ void hdd_ins_size_check(void)
     }
 }
 
-void hdd_install_init(void)
+void hdd_install_init(int unused)
 {
     int r;
 

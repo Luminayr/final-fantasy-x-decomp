@@ -21,7 +21,7 @@ struct Voice {
 
 extern Voice *D_0192F0;
 
-void func_0019D0(Voice *v) {
+void func_0019D0(Voice *v, s32 unused) {
     u32 pmon, non, vmixl, vmixr, vmixel, vmixer;
     Voice *end = D_0192F0 + 24;
 

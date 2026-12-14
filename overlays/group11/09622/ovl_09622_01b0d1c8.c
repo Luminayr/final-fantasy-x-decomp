@@ -67,7 +67,7 @@ extern u32 D_01B00048;
 extern u8 D_01B00920[];
 
 extern void func_002DCE38(void *, void *, void *);
-extern u32 func_002B7CE8(void *, void *, void *, s32, s32, void *, void *, float);
+int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 extern void func_01B0D390(void *);
 extern void func_01B0D1C0(void *);
 
@@ -117,7 +117,7 @@ void func_01B0D1C8(CtxD1C8 *s1) {
                 pkt.p24 = mat;
                 pkt.p28 = mat;
                 pkt.p2C = mat;
-                D_01B00048 = func_002B7CE8(n->p74, &pkt, n->p6C + 0xA0, 0, 0, n->p70, n->f20, 0.0f);
+                D_01B00048 = func_002B7CE8(n->p74, &pkt, n->p6C + 0xA0, 0, 0, n->p70, 0.0f, n->f20);
             }
             if (n->hA4 & 0x10) {
                 mC0[0] = n;

@@ -6,16 +6,16 @@
 #include "ffx/s0.h"
 #include "ffx/v0.h"
 
-void func_00117D38(Chr *chr)
+void func_00117D38(Chr *chr, int group, int index)
 {
     if (chr->w708 != 0) {
-        tex_anim_no_set(chr->w70C);
+        tex_anim_no_set(chr->w70C, group, index);
     }
 }
 
-void func_00117D58(Chr *chr)
+void func_00117D58(Chr *chr, int value)
 {
     if (chr->w708 != 0) {
-        tex_anim_timer(chr->w70C);
+        tex_anim_timer(chr->w70C, value);
     }
 }

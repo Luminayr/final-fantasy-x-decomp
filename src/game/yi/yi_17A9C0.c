@@ -432,52 +432,49 @@ void func_0017B2E8(R2Big68 *a, R2Mat40 *b) {
     }
 }
 
-void _m2c_func_0017B360_func_0017B480(void *, void *) __asm__("func_0017B480");
+struct YiLoadCtx;
+int func_0017B480(struct YiLoadCtx *ctx, u8 *data);
 void func_0017B360(void *a, R2Mat40 *b) {
     if (b->w4 != 0x100) {
         __asm__ volatile("");
         if (b->w4 == 0x110) {
-            _m2c_func_0017B360_func_0017B480(a, b);
+            func_0017B480(a, (u8 *)b);
         } else {
             BREAK();
         }
     }
 }
 
-extern s32 _m2c_func_0017B390_D_0065F750[] __asm__("D_0065F750");
-void _m2c_func_0017B390_func_002DA610(int a, int b) __asm__("func_002DA610");
-s32 _m2c_func_0017B390_func_002DB6D8(int a0) __asm__("func_002DB6D8");
-extern void _m2c_func_0017B390_func_002DBB00(void *ch, int a, int b) __asm__("func_002DBB00");
-void _m2c_func_0017B390_func_002DBF78(int a, int b, int c) __asm__("func_002DBF78");
-void _m2c_func_0017B390_func_002F8660() __asm__("func_002F8660");
+extern s32 D_0065F750[12]; /* DMA tag + VIF codes sent by func_0017B390 */
+void func_002DBB00(void *ch, int a, int b);
 void func_0017B390(void) {
     s32 temp_2_2;
     s32 *temp_2;
     s32 *temp_3;
 
-    _m2c_func_0017B390_D_0065F750[0] = 0x8004;
-    _m2c_func_0017B390_D_0065F750[1] = 0x10000000;
-    temp_3 = &_m2c_func_0017B390_D_0065F750[4];
-    _m2c_func_0017B390_D_0065F750[2] = 0xE;
-    _m2c_func_0017B390_D_0065F750[3] = 0;
+    D_0065F750[0] = 0x8004;
+    D_0065F750[1] = 0x10000000;
+    temp_3 = &D_0065F750[4];
+    D_0065F750[2] = 0xE;
+    D_0065F750[3] = 0;
     temp_3[0] = 0x01000000;
     temp_3[1] = 1;
     temp_3[2] = 0x4C;
     temp_3[3] = 0;
-    temp_2 = &_m2c_func_0017B390_D_0065F750[8];
+    temp_2 = &D_0065F750[8];
     temp_2[0] = 0x01000000;
     temp_2[1] = 1;
     temp_2[2] = 0x4D;
     temp_2[3] = 0;
-    temp_2_2 = _m2c_func_0017B390_func_002DB6D8(2);
-    _m2c_func_0017B390_func_002DBF78(temp_2_2, 0, 0x100);
+    temp_2_2 = (s32)func_002DB6D8(2);
+    func_002DBF78(temp_2_2, 0, 0x100);
     *(volatile u8 *)(temp_2_2) |= 1;
     *(volatile u8 *)(temp_2_2) |= 0x40;
     *(volatile u8 *)(temp_2_2) &= 0x7F;
     *(u8 *)(temp_2_2) &= 0xF3;
-    _m2c_func_0017B390_func_002F8660(0);
-    _m2c_func_0017B390_func_002DBB00((void *) temp_2_2, (s32) _m2c_func_0017B390_D_0065F750, 5);
-    _m2c_func_0017B390_func_002DA610(0, 0);
+    func_002F8660(0);
+    func_002DBB00((void *) temp_2_2, (s32)D_0065F750, 5);
+    func_002DA610(0, 0);
 }
 
 int func_002DA928(void *ctx, s16 a, s16 b, s16 c, s16 d, s16 e, s16 f, s16 g);
@@ -549,7 +546,7 @@ typedef struct {
     u32 pad2C[5];
 } YiLoadSub6;
 
-typedef struct {
+typedef struct YiLoadCtx {
     u8 pad00[0x67F38];
     u32 mode67F38;
     u8 pad67F3C[0x68090 - 0x67F3C];
@@ -588,7 +585,7 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
     u32 curIdx;
 
     Sg_MFIFOSync();
-    _m2c_func_0017B390_func_002DA610(0, 0);
+    func_002DA610(0, 0);
     hdr = (u32 *)data;
     data += 0x40;
     if (hdr[0] != 0x214365) {
@@ -661,7 +658,7 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
             func_0017B1B8((R2Cpy20 *)tex, (R2Cpy38 *)data);
             data += 0x40;
             Sg_MFIFOSync();
-            _m2c_func_0017B390_func_002DA610(0, 0);
+            func_002DA610(0, 0);
             if (tex->psm == 0x14) {
                 func_002DA928(gs_ctx, (s16)tex->w04, (s16)(tex->w08 >> 1), 0, 0, 0, (s16)(tex->w >> 1), (s16)(tex->h >> 2));
                 info[2] = tex->w08 >> 1;
@@ -686,8 +683,8 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
             if (tex->w04 >= 0x3C00) {
                 func_0017BC40(ctx, tex, data);
             } else {
-                _m2c_func_0017B390_func_002DA610(0, 0);
-                _m2c_func_0017B390_func_002F8660(0);
+                func_002DA610(0, 0);
+                func_002F8660(0);
                 func_002DAC50(gs_ctx, data);
             }
             data += chunk[1] - 0x40;
@@ -1080,7 +1077,7 @@ extern char D_0056C450[];
 void *func_0017DBA0(int size);
 void func_0017DC70(void *p);
 int func_0017C1C8(int w, int h, u8 *src, u8 *dst);
-void func_002ED6A0(void *f, const char *fmt);
+int func_002ED6A0(void *f, const char *fmt, ...);
 
 int func_0017C470(int w, int h, u8 *src, u8 *dst)
 {
@@ -1219,35 +1216,35 @@ void func_0017C778(void *a0, YiTex17C778 *a1, YiCopy80 *a2, void *a3)
     pkt[1] = 0;
     pkt[2] = 0x06000001;
     pkt[3] = qwc | 0x51000000;
-    ch = (void *)_m2c_func_0017B390_func_002DB6D8(2);
+    ch = (void *)func_002DB6D8(2);
     *(volatile u8 *)ch |= 1;
     *(volatile u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
-    _m2c_func_0017B390_func_002F8660(0);
+    func_002F8660(0);
     Sg_MFIFOSync();
-    _m2c_func_0017B390_func_002DA610(0, 0);
-    _m2c_func_0017B390_func_002DBF78((int)ch, 0, 0x100);
-    _m2c_func_0017B390_func_002DBB00(ch, (int)start, qwc);
+    func_002DA610(0, 0);
+    func_002DBF78((int)ch, 0, 0x100);
+    func_002DBB00(ch, (int)start, qwc);
     Sg_MFIFOSync();
-    _m2c_func_0017B390_func_002DA610(0, 0);
+    func_002DA610(0, 0);
     p[0] = 0x06000000;
     p[1] = 0;
     p[2] = 0;
     p[3] = 0;
     p += 4;
-    ch = (void *)_m2c_func_0017B390_func_002DB6D8(1);
+    ch = (void *)func_002DB6D8(1);
     *(volatile u8 *)ch |= 1;
     *(volatile u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
-    _m2c_func_0017B390_func_002F8660(0);
+    func_002F8660(0);
     Sg_MFIFOSync();
-    _m2c_func_0017B390_func_002DA610(0, 0);
-    _m2c_func_0017B390_func_002DBF78((int)ch, 0, 0x100);
-    _m2c_func_0017B390_func_002DBB00(ch, (int)pkt, ((u8 *)p - (u8 *)pkt) >> 4);
+    func_002DA610(0, 0);
+    func_002DBF78((int)ch, 0, 0x100);
+    func_002DBB00(ch, (int)pkt, ((u8 *)p - (u8 *)pkt) >> 4);
     Sg_MFIFOSync();
-    _m2c_func_0017B390_func_002DA610(0, 0);
+    func_002DA610(0, 0);
 }
 
 typedef struct {
@@ -1273,18 +1270,18 @@ void func_0017CA18(u8 *a0, void *a1)
 
     u8 *csr = (u8 *)0x12001000;
 
-    _m2c_func_0017B390_func_002DA610(0, 0);
+    func_002DA610(0, 0);
     *csr &= 0xFD;
     p = D_0065F790;
-    ch = (void *)_m2c_func_0017B390_func_002DB6D8(2);
+    ch = (void *)func_002DB6D8(2);
     *(YiCopy60 *)p = *(YiCopy60 *)(a0 + 0x10);
     *(volatile u8 *)ch |= 1;
     *(volatile u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
-    _m2c_func_0017B390_func_002DBF78((int)ch, 0, 0x100);
-    _m2c_func_0017B390_func_002F8660(0);
-    _m2c_func_0017B390_func_002DBB00(ch, (int)p, 6);
+    func_002DBF78((int)ch, 0, 0x100);
+    func_002F8660(0);
+    func_002DBB00(ch, (int)p, 6);
 wait_finish:
     if (((*(u8 *)0x12001000 >> 1) & 1) == 0) {
         goto wait_finish;
@@ -1319,9 +1316,9 @@ wait_finish:
     *(volatile u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
-    _m2c_func_0017B390_func_002F8660(0);
+    func_002F8660(0);
     func_002DBD98(ch, a1, size);
-    _m2c_func_0017B390_func_002DBF78((int)ch, 0, 0x100);
+    func_002DBF78((int)ch, 0, 0x100);
     ((YiOff1 *)0x1200103F)->x = *(u8 *)0x12001040 & 0xFE;
     p = D_0065F790;
     p[0] = 0x8001;
@@ -1340,18 +1337,18 @@ wait_finish:
     *(volatile u8 *)ch &= 0xBF;
     *(volatile u8 *)ch &= 0x7F;
     *(u8 *)ch &= 0xF3;
-    _m2c_func_0017B390_func_002DBF78((int)ch, 0, 0x100);
-    _m2c_func_0017B390_func_002F8660(0);
-    _m2c_func_0017B390_func_002DBB00(ch, (int)p, 2);
-    _m2c_func_0017B390_func_002DBF78((int)ch, 0, 0x100);
-    _m2c_func_0017B390_func_002DA610(0, 0);
-    _m2c_func_0017B390_func_002F8660(0);
+    func_002DBF78((int)ch, 0, 0x100);
+    func_002F8660(0);
+    func_002DBB00(ch, (int)p, 2);
+    func_002DBF78((int)ch, 0, 0x100);
+    func_002DA610(0, 0);
+    func_002F8660(0);
 }
 
-void _m2c_func_0017CCF8_func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g) __asm__("func_002DAB10");
+void func_002DAB10(void *ctx, int a, int b, int c, int d, int e, int f, int g);
 void func_0017CCF8(s32 arg0) {
     u8 sp[0x70];
-    _m2c_func_0017CCF8_func_002DAB10(sp, 0x3C00, 1, 0, 0, 0, 0x40, 0x400);
+    func_002DAB10(sp, 0x3C00, 1, 0, 0, 0, 0x40, 0x400);
     func_0017CA18(sp, arg0 + 0x276B0);
 }
 
@@ -1437,48 +1434,48 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
         switch (TEX(i).psm) {
         case 0x14:
             buf = (u8 *)func_0017DBA0(size << 1);
-            _m2c_func_0017CCF8_func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)(TEX(i).w08 >> 1), 0, 0, 0, (s16)(TEX(i).w >> 1), (s16)(TEX(i).h >> 2));
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)(TEX(i).w08 >> 1), 0, 0, 0, (s16)(TEX(i).w >> 1), (s16)(TEX(i).h >> 2));
+            func_002F8660(0);
             func_002DADD0(gs_ctx, buf);
-            _m2c_func_0017B390_func_002DA610(0, 0);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DA610(0, 0);
+            func_002F8660(0);
             break;
         case 0x2C: {
             int j;
             buf = (u8 *)func_0017DBA0(size << 3);
-            _m2c_func_0017CCF8_func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
+            func_002F8660(0);
             func_002DADD0(gs_ctx, buf);
-            _m2c_func_0017B390_func_002DA610(0, 0);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DA610(0, 0);
+            func_002F8660(0);
             for (j = 0; j < size; j++) {
                 buf[j] = (buf[j * 8 + 3] >> 4) | (buf[j * 8 + 7] & 0xF0);
             }
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002F8660(0);
             break;
         }
         case 0x24: {
             int j;
             buf = (u8 *)func_0017DBA0(size << 3);
-            _m2c_func_0017CCF8_func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, 0, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
+            func_002F8660(0);
             func_002DADD0(gs_ctx, buf);
-            _m2c_func_0017B390_func_002DA610(0, 0);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DA610(0, 0);
+            func_002F8660(0);
             for (j = 0; j < size; j++) {
                 buf[j] = (buf[j * 8 + 3] & 0xF) | (buf[j * 8 + 7] << 4);
             }
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002F8660(0);
             break;
         }
         case 0x1B:
         default:
             buf = (u8 *)func_0017DBA0(size);
-            _m2c_func_0017CCF8_func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, (s16)TEX(i).psm, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DAB10(gs_ctx, (s16)TEX(i).w04, (s16)TEX(i).w08, (s16)TEX(i).psm, 0, 0, (s16)TEX(i).w, (s16)TEX(i).h);
+            func_002F8660(0);
             func_002DADD0(gs_ctx, buf);
-            _m2c_func_0017B390_func_002DA610(0, 0);
-            _m2c_func_0017B390_func_002F8660(0);
+            func_002DA610(0, 0);
+            func_002F8660(0);
             break;
         }
 
@@ -1501,13 +1498,13 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
     buf = (u8 *)func_0017DBA0(size);
     switch (ctx->mode67F38) {
     case 0:
-        _m2c_func_0017CCF8_func_002DAB10(gs_ctx, 0x2D80, 4, 0, 0, 0, 0x100, 0x48);
-        _m2c_func_0017B390_func_002F8660(0);
+        func_002DAB10(gs_ctx, 0x2D80, 4, 0, 0, 0, 0x100, 0x48);
+        func_002F8660(0);
         func_002DADD0(gs_ctx, buf);
         break;
     case 1:
-        _m2c_func_0017CCF8_func_002DAB10(gs_ctx, 0x2D80, 1, 0, 0, 0, 0x40, 0x120);
-        _m2c_func_0017B390_func_002F8660(0);
+        func_002DAB10(gs_ctx, 0x2D80, 1, 0, 0, 0, 0x40, 0x120);
+        func_002F8660(0);
         func_002DADD0(gs_ctx, buf);
         break;
     case 2:
@@ -1530,7 +1527,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
         break;
     }
     }
-    _m2c_func_0017B390_func_002F8660(0);
+    func_002F8660(0);
     func_0017CD60(chunk);
     chunk[0] = 3;
     chunk[1] = size;

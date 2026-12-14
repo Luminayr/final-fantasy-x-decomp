@@ -29,7 +29,7 @@ u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
 u8 MsGetEff2Chr(int id);
 
-void func_00295EB8(void *o, int idx);
+void func_00295EB8(void *obj300, s16 id);
 
 extern s8 D_00373550;
 extern int D_00303550;
@@ -84,8 +84,6 @@ extern char D_00574A28[];
 extern char D_00574A48[];
 extern char D_00574A60[];
 
-s32 _op_printf(char *fmt) __asm__("func_00120108");
-
 typedef struct OpHw2008250 {
     u8 pad[0xA];
     s8 b0A;
@@ -113,116 +111,116 @@ void func_002967E8(int a0, u16 *b)
         case 0x5F:
             switch (hi) {
             case 0x1000:
-                _op_printf(D_005746E0);
+                func_00120108(D_005746E0);
                 return;
             case 0x2000:
-                _op_printf(D_00574700);
+                func_00120108(D_00574700);
                 return;
             case 0x3000:
-                _op_printf(D_00574718);
+                func_00120108(D_00574718);
                 return;
             case 0x5000:
-                _op_printf(D_00574730);
+                func_00120108(D_00574730);
                 return;
             }
         case 0x48:
             switch (hi) {
             case 0x3000:
-                _op_printf(D_00574750);
+                func_00120108(D_00574750);
                 return;
             case 0x4000:
-                _op_printf(D_00574768);
+                func_00120108(D_00574768);
                 return;
             case 0x5000:
-                _op_printf(D_00574780);
+                func_00120108(D_00574780);
                 return;
             case 0x6000:
-                _op_printf(D_005747A0);
+                func_00120108(D_005747A0);
                 return;
             case 0x7000:
-                _op_printf(D_005747C8);
+                func_00120108(D_005747C8);
                 return;
             }
         case 0x72:
             switch (hi) {
             case 0x3000:
-                _op_printf(D_00574830);
+                func_00120108(D_00574830);
                 return;
             case 0x4000:
-                _op_printf(D_00574848);
+                func_00120108(D_00574848);
                 return;
             case 0x6000:
-                _op_printf(D_00574860);
+                func_00120108(D_00574860);
                 return;
             }
         case 0x8C:
             switch (hi) {
             case 0x0000:
-                _op_printf(D_00574880);
+                func_00120108(D_00574880);
                 return;
             case 0x4000:
-                _op_printf(D_00574898);
+                func_00120108(D_00574898);
                 return;
             case 0x6000:
-                _op_printf(D_005748B0);
+                func_00120108(D_005748B0);
                 return;
             }
         case 0x8E:
             switch (hi) {
             case 0x0000:
-                _op_printf(D_005748D0);
+                func_00120108(D_005748D0);
                 return;
             case 0x1000:
-                _op_printf(D_005748F0);
+                func_00120108(D_005748F0);
                 return;
             }
         case 0xA1:
             switch (hi) {
             case 0x1000:
             case 0x2000:
-                _op_printf(D_00574910);
+                func_00120108(D_00574910);
                 return;
             case 0x3000:
-                _op_printf(D_00574928);
+                func_00120108(D_00574928);
                 return;
             case 0x4000:
-                _op_printf(D_00574940);
+                func_00120108(D_00574940);
                 return;
             }
         case 0x1E:
             if (mid == 0x200) {
-                _op_printf(D_00574958);
+                func_00120108(D_00574958);
                 return;
             }
         case 0x22:
         case 0x97:
-            _op_printf(D_005749B8);
+            func_00120108(D_005749B8);
             return;
         case 0x35:
-            _op_printf(D_005749D0);
+            func_00120108(D_005749D0);
             return;
         case 0x4F:
             switch (hi) {
             case 0x0000:
-                _op_printf(D_005749E8);
+                func_00120108(D_005749E8);
                 return;
             case 0x1000:
-                _op_printf(D_00574A08);
+                func_00120108(D_00574A08);
                 return;
             }
         case 0xDC:
             switch (hi) {
             case 0x1000:
-                _op_printf(D_00574A28);
+                func_00120108(D_00574A28);
                 return;
             }
         case 0x41:
             switch (hi) {
             case 0x1000:
-                _op_printf(D_00574A48);
+                func_00120108(D_00574A48);
                 return;
             case 0x2000:
-                _op_printf(D_00574A60);
+                func_00120108(D_00574A60);
                 return;
             }
         }
@@ -235,7 +233,7 @@ extern int _oi_D_00704014 __asm__("D_00704014");
 extern char _oi_D_00574A80[] __asm__("D_00574A80");
 extern ScriptSub *_oi_D_00551F00 __asm__("D_00551F00");
 void _oi_func_00295C00(int a, int b) __asm__("func_00295C00");
-void _oi_printf2(char *, int) __asm__("func_00120108");
+void func_00120108(char *fmt, ...);
 
 R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
 {
@@ -375,7 +373,7 @@ R6Obj *opu_init(int a0, void *a1, void *a2, void *a3, int a4, int a5, int a6)
         }
         sub[0x18] = b;
     }
-    _oi_printf2(_oi_D_00574A80, a6);
+    func_00120108(_oi_D_00574A80, a6);
     return (R6Obj *)obj;
 }
 
@@ -384,7 +382,6 @@ extern ScriptSub *D_00551F00;
 extern s16 D_00764B30[];
 extern s16 D_00764F30[];
 extern char D_00574AA0[];
-void _op_printf4(char *, int, int, int) __asm__("func_00120108");
 
 u32 opu_et_unit(int a0, int a1, int a2, int a3)
 {
@@ -449,7 +446,7 @@ u32 opu_et_unit(int a0, int a1, int a2, int a3)
         }
     }
     *(s16 *)(sub + 0x1A) = id;
-    _op_printf4(D_00574AA0, a0, a2, a3);
+    func_00120108(D_00574AA0, a0, a2, a3);
     return (idx << 16) | *(u16 *)(sub + 0x1A);
 }
 
@@ -816,7 +813,7 @@ void func_00297BC0(void) {
 void op_et_weapon_effect_on(void) {
 }
 
-int op_et_weapon_afterimage(Chr *key)
+int op_et_weapon_afterimage(Chr *key, int unused1, int unused2, int unused3, int unused4, int unused5, int unused6)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
     ResEntry *e;
@@ -1863,7 +1860,7 @@ int func_00299840(Chr *key) {
 
 T6_Blk *func_002A0820(T6_BlkPool *p, int arg, int w, int key);
 
-void func_00299860(Chr *key, float *src)
+void func_00299860(Chr *key, float *src, int unused1, int unused2)
 {
     int i;
     int e;
@@ -1972,7 +1969,7 @@ void func_00299BA8(void) {
 
 int func_00299BC0(Chr *key)
 {
-    int v = func_001730F0(key);
+    int v = func_001730F0();
     int i;
     ResEntry *e;
 
@@ -2313,7 +2310,6 @@ int func_0029A3D8(OpuEndHost *h)
 #include "vu0.h"
 extern char _oeas_D_005752E0[] __asm__("D_005752E0");
 extern char _oeas_D_00575300[] __asm__("D_00575300");
-void _oeas_printf3(char *, int, void *) __asm__("func_00120108");
 
 int opus_end_all_sub(int a)
 {
@@ -2491,7 +2487,7 @@ int op_get_chr_status_stone(Chr *key) {
     return owu_chr_status[i].b17 & 1;
 }
 
-void func_0029A848(void) {
+void func_0029A848(void *unused) {
     D_00703FF0.bE |= 1;
 }
 

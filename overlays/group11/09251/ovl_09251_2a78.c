@@ -145,8 +145,8 @@ extern void func_001C5E90(s32 a0, s32 a1, s32 a2);
 extern s32 func_001CE050(s32 a0, s32 a1);
 extern s32 MsEffectCheckMotion(s32 a0);
 extern void MsEffectEndMotion(s32 a0, s32 a1);
-extern void MsSetMove(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0, float f1, float f2,
-                      float f3, float f4);
+extern void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,
+                      float offset, float scale, float z, float accel);
 
 extern void func_01B03BA8(void *msg);
 extern void func_01B03E58(void *msg);
@@ -239,7 +239,7 @@ retry:
     case 10: {
         Sub0AD0 *s0 = &D_01B00AD0;
         s32 r = func_001CE050(D_01B00580, 0xB2);
-        MsSetMove(D_01B00580, 2, s0->w74, r, 0, 0, 0.0f, 10.0f, 1.0f, 0.0f, 0.0f);
+        MsSetMove(D_01B00580, 2, s0->w74, 0.0f, r, 0, 0, 10.0f, 1.0f, 0.0f, 0.0f);
         fp->state++;
     } break;
 
@@ -904,7 +904,7 @@ retry:
     case 30: {
         Sub0AD0 *s0 = &D_01B00AD0;
         s32 r = func_001CE050(D_01B00580, 0xB6);
-        MsSetMove(D_01B00580, 1, s0->w74, r, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        MsSetMove(D_01B00580, 1, s0->w74, 0.0f, r, 0, 0, 0.0f, 1.0f, 0.0f, 0.0f);
         fp->state++;
     } break;
 

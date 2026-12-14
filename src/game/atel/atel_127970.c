@@ -7,6 +7,8 @@
 #include "ffx/u0.h"
 #include "ffx/v0.h"
 
+struct ObjSlotR *func_0013BCC8(Actor *a);
+
 void func_00127970(Actor *a, void *op, ScriptCtx *ctx) {
     ActorSlot *s = &a->slot[a->slotIdx];
     float x = AtelPopStackFloat(a, ctx);

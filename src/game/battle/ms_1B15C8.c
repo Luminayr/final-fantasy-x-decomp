@@ -521,10 +521,10 @@ void AtelGetEventActorPos(u8 id, int kind, float *out) {
         func_00142FF0(id, &v[0], &v[1], &v[2]);
         break;
     case 2:
-        v[0] = S2_func_0013B7B8(id);
+        v[0] = func_0013B7B8(id);
         break;
     case 7:
-        v[0] = S2_func_0013B7B8(id) + 3.14159274f;
+        v[0] = func_0013B7B8(id) + 3.14159274f;
         break;
     case 3:
     case 10:

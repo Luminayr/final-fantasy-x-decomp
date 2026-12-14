@@ -22,7 +22,13 @@
 #undef func_00158FE8
 #undef func_00158410
 
-void func_0011A5A0(int, int);
+/* DEBT(TYPE): Both resets clear six GPRs. The disabled camera ignores the missing f12 value. */
+void MsSetCameraMatrix(int a, int b, int c, int d, int e, int f);
+
+SaTaskGroup *sa_task_init(int n);
+
+/* DEBT(TYPE): movie calls clear a1. The single-argument startup call leaves a1 untouched. */
+void func_0011A5A0(int v, int unused);
 
 u8 *func_00157798(void)
 {
@@ -106,25 +112,6 @@ void func_00157948(int a) {
         D_0030D414 = 0;
     }
 }
-
-typedef struct {
-    u8 pad0[0xF7120];
-    s32 wF7120;
-    s32 wF7124;
-    s32 wF7128;
-    s32 wF712C;
-    s32 wF7130;
-    s32 wF7134;
-    s32 wF7138;
-    s32 wF713C;
-    s32 wF7140;
-    s32 wF7144;
-    u8 padF7148[0xF715C - 0xF7148];
-    s8 bF715C;
-    s8 bF715D;
-    u8 padF715E[2];
-    void *pF7160;
-} MovWork58FE60;
 
 void func_00158D60(void);
 void func_001632B0(void);
@@ -432,33 +419,27 @@ void func_00158200(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
     p[12].w.w0 = 0x70000000;
 }
 
-extern s32 _m2c_func_00158410_D_0030D408 __asm__("D_0030D408");
-extern s32 _m2c_func_00158410_D_0030D410 __asm__("D_0030D410");
-extern s32 _m2c_func_00158410_D_0058FE60 __asm__("D_0058FE60");
-extern s32 _m2c_func_00158410_D_0058FE64 __asm__("D_0058FE64");
-s32 _m2c_func_00158410_func_00158200(s32, s32, s32, s32, s32, s32, s32) __asm__("func_00158200");
-s32 _m2c_func_00158410_func_001656D8() __asm__("func_001656D8");
-/* DEBT(CAST) */
-void func_00158410(void) {
-    s32 temp_16;
-    s32 temp_16_2;
-    s32 temp_2;
-    u32 *temp_17;
+void func_001656D8(void);
 
-    temp_16 = _m2c_func_00158410_D_0030D410;
-    if ((temp_16 == 2) && (_m2c_func_00158410_D_0030D408 != 0)) {
-        if (((*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF7144))) != 0) && ((*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF7148))) != 0)) {
+void func_00158410(void) {
+    s32 mode = D_0030D410;
+    u32 *ch;
+    s32 psm;
+    s32 pkt;
+
+    if (mode == 2 && D_0030D408 != 0) {
+        if (D_0058FE60->wF7144 != 0 && D_0058FE60->wF7148 != 0) {
             func_002DA610(0, 0);
-            temp_17 = func_002DB6D8(2);
-            temp_16_2 = ((*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF7130))) == 0) ? 0 : temp_16;
-            temp_2 = Sg_PacketGetPtr();
-            _m2c_func_00158410_func_00158200(temp_2, _m2c_func_00158410_D_0058FE64, (*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF714C))), (*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF7150))), (*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF7154))), (*(s32 *)((u8 *)(_m2c_func_00158410_D_0058FE60) + (0xF7158))), temp_16_2);
+            ch = func_002DB6D8(2);
+            psm = (D_0058FE60->wF7130 == 0) ? 0 : mode;
+            pkt = Sg_PacketGetPtr();
+            func_00158200((MovGifQword *)pkt, D_0058FE64, D_0058FE60->wF714C, D_0058FE60->wF7150, D_0058FE60->wF7154, D_0058FE60->wF7158, psm);
             func_002F8660(0);
-            func_002DBA28(temp_17, temp_2);
+            func_002DBA28(ch, pkt);
             func_002DA610(0, 0);
         }
     }
-    _m2c_func_00158410_func_001656D8();
+    func_001656D8();
 }
 
 void func_00158500(void) {
@@ -813,9 +794,8 @@ int func_00158FA8(Actor *a, void *op, ScriptCtx *ctx) {
     return 0;
 }
 
-u8 *_m2c_func_00158FE8_MsGetSaveMenu() __asm__("MsGetSaveMenu");
 void func_00158FE8(void) {
-    u64 tmp = *_m2c_func_00158FE8_MsGetSaveMenu();
+    u64 tmp = *(u8 *)MsGetSaveMenu();
     if ((tmp >> 7) != 0) {
         D_0030D3F0 = 1;
     } else {
@@ -861,7 +841,7 @@ extern s8 D_0030D405;
 extern s8 D_0030D406;
 extern s8 D_0030D407;
 extern s32 D_0030D40C;
-void func_0015FCA8(void);
+void func_0015FCA8(int a);
 void func_001596C8(int id, int flags);
 int func_0015C5B8(char *, char *, void *, int);
 void func_0015CAE0(void);
@@ -949,7 +929,7 @@ extern char D_0056B7C0[];
 extern char D_0056B7E0[];
 extern char D_0056B7F0[];
 void func_00159148(char *, char *, int);
-void func_0015FC20(void);
+void func_0015FC20(ScriptIoWork *work);
 
 int func_00159368(int unused, int *arg1)
 {
@@ -1234,7 +1214,7 @@ int func_00159CD8(void) {
 void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4)
 {
     void **task;
-    MovWork58FE60 *p;
+    G0S58FE60 *p;
 
     if (_mov_D_0030D3E8 != 0) {
         func_001577A8(D_0056B7B0, D_0056B5C0, 0x6CC);
@@ -1244,12 +1224,12 @@ void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4)
     D_0058FE5C = (s32)a1;
     D_0058FE58 = (s32)a3;
     D_0058FE60 = a3;
-    ((MovWork58FE60 *)a3)->bF715D = 0;
-    ((MovWork58FE60 *)a3)->wF7124 = a2;
-    ((MovWork58FE60 *)a3)->pF7160 = a1;
-    ((MovWork58FE60 *)D_0058FE60)->bF715C = 0;
+    ((G0S58FE60 *)a3)->bF715D = 0;
+    ((G0S58FE60 *)a3)->wF7124 = a2;
+    ((G0S58FE60 *)a3)->pF7160 = a1;
+    D_0058FE60->bF715C = 0;
     task = ((void **(*)(void *, int, int))((void **)D_0030D418)[2])(func_0015FCA8, 0, 0);
-    p = (MovWork58FE60 *)D_0058FE60;
+    p = D_0058FE60;
     *task = p;
     if (flags & 0x400) {
         D_0058FE64 = p->wF7128 = 0;
@@ -1258,18 +1238,18 @@ void func_00159CE8(int flags, void *a1, int a2, void *a3, void *a4)
         D_0058FE64 = p->wF7128 = 0x2F00;
         D_0058FE64 = p->wF712C = 0x2F00;
     }
-    ((MovWork58FE60 *)D_0058FE60)->wF7120 = -1;
-    ((MovWork58FE60 *)D_0058FE60)->wF7140 = flags & 0x480;
-    ((MovWork58FE60 *)D_0058FE60)->wF7144 = 0;
-    ((MovWork58FE60 *)D_0058FE60)->wF713C = 0;
-    ((MovWork58FE60 *)D_0058FE60)->wF7134 = 0;
+    D_0058FE60->wF7120 = -1;
+    D_0058FE60->wF7140 = flags & 0x480;
+    D_0058FE60->wF7144 = 0;
+    D_0058FE60->wF713C = 0;
+    D_0058FE60->wF7134 = 0;
     if (flags & 0x800) {
-        ((MovWork58FE60 *)D_0058FE60)->wF7130 = 1;
+        D_0058FE60->wF7130 = 1;
         if (flags & 0x1000) {
-            ((MovWork58FE60 *)D_0058FE60)->wF7134 = 1;
+            D_0058FE60->wF7134 = 1;
         }
     } else {
-        ((MovWork58FE60 *)D_0058FE60)->wF7130 = 0;
+        D_0058FE60->wF7130 = 0;
     }
     D_0030D408 = 1;
     D_0030D410 = 2;
@@ -1295,7 +1275,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
     MovCdObj *cd;
     int size;
     void **task;
-    MovWork58FE60 *p;
+    G0S58FE60 *p;
     int one;
 
     flags = AtelPopStackInteger(a0, a2);
@@ -1309,19 +1289,19 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
     func_00159E80(id, &v0, &v4);
     cd->f10(v0);
     size = cd->f14(v4);
-    D_0030D418 = (void *)sa_task_init(1);
+    D_0030D418 = (MovIf *)sa_task_init(1);
     D_0058FE58 = (s32)user_malloc(0xF71A3, 10, D_0056B5C0, 0x781);
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
         s32 buf = D_0058FE5C;
-        register MovWork58FE60 *p3 __asm__("$3") = (MovWork58FE60 *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U);
+        register G0S58FE60 *p3 __asm__("$3") = (G0S58FE60 *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U);
         D_0058FE60 = p3;
         p3->bF715D = 0;
         p3->wF7124 = size;
         p3->pF7160 = (void *)((buf + 0x3F) & 0xFFFFFFC0U);
     }
     {
-        register MovWork58FE60 *p3b __asm__("$3") = (MovWork58FE60 *)D_0058FE60;
+        register G0S58FE60 *p3b __asm__("$3") = D_0058FE60;
         register int keep5 __asm__("$5");
         __asm__("" : "=r"(keep5) : "r"(p3b));
         p3b->bF715C = one;
@@ -1338,7 +1318,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
         register void **(*fn)(void *, int, int) __asm__("$2") = (void **(*)(void *, int, int))t3[2];
         task = fn(func_0015FC20, 0, 0);
     }
-    p = (MovWork58FE60 *)D_0058FE60;
+    p = D_0058FE60;
     *task = p;
     if (flags & 0x400) {
         D_0058FE64 = p->wF7128 = 0;
@@ -1348,7 +1328,7 @@ int func_00159EC8(Actor *a0, int unused, ScriptCtx *a2)
         D_0058FE64 = p->wF712C = 0x2F00;
     }
     {
-        MovWork58FE60 *p3 = (MovWork58FE60 *)D_0058FE60;
+        G0S58FE60 *p3 = D_0058FE60;
         int tmp4;
         *(volatile s32 *)&p3->wF7144 = 0;
         tmp4 = v4;

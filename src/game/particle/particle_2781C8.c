@@ -8,6 +8,7 @@
 #include "ffx/u4.h"
 #include "ffx/v6.h"
 
+/* DEBT(TYPE): The original caller promotes size to double in a GPR. The callee reads f12. */
 extern void _part_PLightSetAttenuation(int, double) __asm__("Sg_PLightSetAttenuation");
 
 void func_002781C8(void) {
@@ -38,7 +39,7 @@ void func_002781D8(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
     y = pos[1] + cam->y;
     z = pos[2] + cam->z;
     if (D_003708BC < D_003708C0) {
-        Sg_PLightDefine(x, y, z, k->f4, D_003708BC, rx, ry, rz, k->b8);
+        Sg_PLightDefine(D_003708BC, x, y, z, k->f4, rx, ry, rz, k->b8);
         size = k->size;
         if (size == 0.0f) {
             size = 2.0f;
@@ -95,7 +96,7 @@ void func_00278308(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
             py = pt[1] + y;
             pz = pt[2] + z;
             if (D_003708BC < D_003708C0) {
-                Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
+                Sg_PLightDefine(D_003708BC, px, py, pz, k->f4, rx, ry, rz, k->b8);
                 _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
@@ -151,7 +152,7 @@ void func_00278538(ScriptWork *base, T6_LtKey *k, ScriptCtx *ctx)
             py = pt[1] * scl[1] + y;
             pz = pt[2] * scl[2] + z;
             if (D_003708BC < D_003708C0) {
-                Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
+                Sg_PLightDefine(D_003708BC, px, py, pz, k->f4, rx, ry, rz, k->b8);
                 _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
@@ -210,7 +211,7 @@ void func_00278788(ScriptWork *base, T6_LtKeyG *k, ScriptCtx *ctx)
             py = pt->y + y;
             pz = pt->z + z;
             if (D_003708BC < D_003708C0) {
-                Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
+                Sg_PLightDefine(D_003708BC, px, py, pz, k->f4, rx, ry, rz, k->b8);
                 _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;
@@ -270,7 +271,7 @@ void func_002789E0(ScriptWork *base, T6_LtKeyG *k, ScriptCtx *ctx)
             py = pt->y * scl[1] + y;
             pz = pt->z * scl[2] + z;
             if (D_003708BC < D_003708C0) {
-                Sg_PLightDefine(px, py, pz, k->f4, D_003708BC, rx, ry, rz, k->b8);
+                Sg_PLightDefine(D_003708BC, px, py, pz, k->f4, rx, ry, rz, k->b8);
                 _part_PLightSetAttenuation(D_003708BC, func_002ED038(size));
             }
             D_003708BC++;

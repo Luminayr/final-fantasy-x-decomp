@@ -95,7 +95,7 @@ extern int D_00792394;
 extern int D_00568DEC;
 int func_002F9EE0(const char *fmt, void *ap);
 extern void *D_00568DE8;
-void func_002F9C00(void);
+void func_002F9C00(int c);
 extern int D_00568E8C;
 extern int D_795368;
 int func_002FA8F8(int a, int b, int c, int d, int e, int f, int g);

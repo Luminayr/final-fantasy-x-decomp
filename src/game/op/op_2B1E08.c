@@ -1,6 +1,5 @@
 /* tu_327 0x2b1e08-0x2b33f8: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: wrappers (see w10.h). */
-#define func_002B1F90 _hdr_func_002B1F90
 #include "common.h"
 #include "vu0.h"
 #include "ffx/q7.h"
@@ -8,7 +7,6 @@
 #include "ffx/r6.h"
 #include "ffx/v6.h"
 #include "ffx/g4.h"
-#undef func_002B1F90
 
 void func_002B1E08(void)
 {
@@ -21,6 +19,17 @@ extern u_long128 D_006F2CE0[];
 extern u64 D_006F2F58;
 extern u64 D_006F2D90[];
 extern s32 D_006F2E60[6];
+extern s32 D_003F3824;
+extern s32 D_003F3828;
+extern s16 D_00551C88;
+extern OpChain10 D_006F3960[];
+extern OpChain10 D_006F3A20[];
+extern OpChain10 D_006F3B20[];
+extern OpChain10 D_00703B60[];
+extern OpChain10 D_00703C60[];
+extern u_long128 D_00703B20;
+extern u_long128 D_00703C50;
+extern u_long128 D_00703D10;
 void func_002B2970(void);
 void func_002B29D8(void);
 void _call_func_002B2B30(void *, s32, s32, s32) __asm__("func_002B2B30");
@@ -78,9 +87,7 @@ void func_002B1E30(void)
 void func_002B1F88(void) {
 }
 
-void func_002B1F90(a0, a1)
-    u8 *a0;
-    int a1;
+void func_002B1F90(u8 *a0, int a1)
 {
     u64 *src = (u64 *)(a0 + ((a1 & 1) ? 0x150 : 0x60));
     u64 *dst;
@@ -154,8 +161,8 @@ void func_002B1F90(a0, a1)
     D_006F2E60[5] = 0;
 }
 
-void func_002B21E0(s32 a) {
-    func_002B1F90(a);
+void func_002B21E0(void *base, int page) {
+    func_002B1F90(base, page);
 }
 
 extern u_long128 D_006F2CE0[];
@@ -511,33 +518,27 @@ void func_002B2788(void)
     func_002B39C0(0x100);
 }
 
-s32 _m2c_func_002B2810_func_002B2D50() __asm__("func_002B2D50");
-s32 _m2c_func_002B2810_func_002B2D48() __asm__("func_002B2D48");
-extern s32 _m2c_func_002B2810_D_003F3824 __asm__("D_003F3824");
-extern s32 _m2c_func_002B2810_D_003F3828 __asm__("D_003F3828");
-extern s16 _m2c_func_002B2810_D_00551C88 __asm__("D_00551C88");
-extern s32 _m2c_func_002B2810_D_006F3960 __asm__("D_006F3960");
-extern s32 _m2c_func_002B2810_D_006F3A20 __asm__("D_006F3A20");
-extern s32 _m2c_func_002B2810_D_00703B60 __asm__("D_00703B60");
-extern s32 _m2c_func_002B2810_D_00703C60 __asm__("D_00703C60");
+/* DEBT(TYPE): called as int functions (no prototype in the original), their prototypes return void */
+int _m2c_func_002B2810_func_002B2D50() __asm__("func_002B2D50");
+int _m2c_func_002B2810_func_002B2D48() __asm__("func_002B2D48");
 void func_002B2810(void) {
     s32 temp_18;
 
-    _m2c_func_002B2810_D_003F3828 = 0;
-    _m2c_func_002B2810_D_003F3824 = 0;
+    D_003F3828 = 0;
+    D_003F3824 = 0;
     func_002B2D38();
     temp_18 = *(volatile s32 *)0x10000000 & 0xFFFF;
     func_002D0940();
     func_002D09E0();
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (s32) &_m2c_func_002B2810_D_006F3960);
+    func_002DBA28(D_003F395C, (int)D_006F3960);
     func_002DA610(0, 0);
     func_00266E08(&D_0036F1F0);
     func_002B2D40();
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (s32) &_m2c_func_002B2810_D_00703B60);
+    func_002DBA28(D_003F395C, (int)D_00703B60);
     if (D_00703FF0.b[7] != 0) {
         func_002B29D8();
     }
@@ -545,20 +546,16 @@ void func_002B2810(void) {
     if (D_00703FF0.b[7] != 0) {
         func_002DA610(0, 0);
         func_002F8660(0);
-        func_002DBA28(D_003F395C, (s32) &_m2c_func_002B2810_D_006F3A20);
+        func_002DBA28(D_003F395C, (int)D_006F3A20);
     }
     func_002DA610(0, 0);
     func_002F8660(0);
-    func_002DBA28(D_003F395C, (s32) &_m2c_func_002B2810_D_00703C60);
+    func_002DBA28(D_003F395C, (int)D_00703C60);
     func_002DA610(0, 0);
     _m2c_func_002B2810_func_002B2D50();
-    _m2c_func_002B2810_D_00551C88 = *(volatile s32 *)0x10000000 - temp_18;
+    D_00551C88 = *(volatile s32 *)0x10000000 - temp_18;
 }
 
-extern s32 _m2c_func_002B29D8_D_006F3A20 __asm__("D_006F3A20");
-extern u_long128 _m2c_func_002B2970_D_00703B20 __asm__("D_00703B20");
-extern u_long128 _m2c_func_002B29D8_D_00703C50 __asm__("D_00703C50");
-extern u_long128 _m2c_func_002B2970_D_00703D10 __asm__("D_00703D10");
 
 void func_002B2970(void)
 {
@@ -571,7 +568,7 @@ void func_002B2970(void)
     u_long128 *p2;
     register u_long128 *p3 __asm__("$3");
 
-    var_3 = &_m2c_func_002B2810_D_006F3960;
+    var_3 = (s32 *)D_006F3960;
     val = 0x20000000;
     var_4 = 0x103A;
     do {
@@ -585,14 +582,14 @@ void func_002B2970(void)
         var_3 = temp_2;
         __asm__ volatile("");
     } while (var_4 >= 0);
-    p1 = &_m2c_func_002B2970_D_00703B20;
+    p1 = &D_00703B20;
     end = 0x70000000;
     *p1 = end;
     __asm__ volatile("" : : : "memory");
-    p2 = &_m2c_func_002B29D8_D_00703C50;
+    p2 = &D_00703C50;
     *p2 = end;
     __asm__ volatile("" : : : "memory");
-    p3 = &_m2c_func_002B2970_D_00703D10;
+    p3 = &D_00703D10;
     *p3 = end;
 }
 
@@ -603,7 +600,7 @@ void func_002B29D8(void) {
     s32 var_4;
     u_long128 val;
 
-    var_3 = &_m2c_func_002B29D8_D_006F3A20;
+    var_3 = (s32 *)D_006F3A20;
     val = 0x20000000;
     var_4 = 0x1022;
     do {
@@ -617,13 +614,9 @@ void func_002B29D8(void) {
         var_3 = temp_2;
         __asm__ volatile("");
     } while (var_4 >= 0);
-    _m2c_func_002B29D8_D_00703C50 = 0x70000000;
+    D_00703C50 = 0x70000000;
 }
 
-extern OpChain10 _chain_D_006F3A20[] __asm__("D_006F3A20");
-extern OpChain10 _chain_D_00703B60[] __asm__("D_00703B60");
-extern OpChain10 _chain_D_006F3B20[] __asm__("D_006F3B20");
-extern OpChain10 _chain_D_006F3960[] __asm__("D_006F3960");
 
 static inline int init_ordered_packet(OpChain10 *pkt, int qwc, int prio)
 {
@@ -671,28 +664,28 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     head->last = pkt;
 }
 
-void func_002B2A28(OpChain10 *pkt, int qwc, int prio)
+void func_002B2A28(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
-    link_ordered_packet(pkt, priority, _chain_D_006F3A20, 0x10);
+    link_ordered_packet(pkt, priority, D_006F3A20, 0x10);
 }
 
-void func_002B2A80(OpChain10 *pkt, int qwc, int prio)
+void func_002B2A80(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
-    link_ordered_packet(pkt, priority, _chain_D_00703B60, 0xF);
+    link_ordered_packet(pkt, priority, D_00703B60, 0xF);
 }
 
-void func_002B2AD8(OpChain10 *pkt, int qwc, int prio)
+void func_002B2AD8(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
-    link_ordered_packet(pkt, priority, _chain_D_006F3B20, 0x1000);
+    link_ordered_packet(pkt, priority, D_006F3B20, 0x1000);
 }
 
-void func_002B2B30(OpChain10 *pkt, int qwc, int prio)
+void func_002B2B30(OpChain10 *pkt, int qwc, int prio, int unused)
 {
     int priority = init_ordered_packet(pkt, qwc, prio);
-    link_ordered_packet(pkt, priority, _chain_D_006F3960, 0x103C);
+    link_ordered_packet(pkt, priority, D_006F3960, 0x103C);
 }
 
 extern char D_00575B00[];
@@ -701,7 +694,7 @@ extern char D_00575B30[];
 
 void func_002B2B88(void)
 {
-    OpChain10 *p = _chain_D_006F3960;
+    OpChain10 *p = D_006F3960;
     OpChain10 *prev = 0;
 
     do {

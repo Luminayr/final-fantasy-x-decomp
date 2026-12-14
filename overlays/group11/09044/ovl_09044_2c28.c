@@ -2,7 +2,7 @@
 #include "vu0.h"
 
 void *op_oef2_a_get(void *res, int type, int id);
-void opus_rt_m_chara(void *dst, int chr, void *pos, float *rot, float scale, int flag);
+void opus_rt_m_chara(void *dst, int id, float scale, void *a2, void *a3, int live);
 void *rcefChrDraw(void *ctx, void *th, void *obj300, void *sub, int id);
 void func_002B0DC8(void *ctx, void *th, void *obj300, void *sub, s16 *pc);
 void *opus_local_get(void *th, void *sub);
@@ -94,7 +94,7 @@ s16 *func_01B02C28(F2bTh *th, s16 *pc)
         a = op_oef2_a_get(res, 4, pc[1]);
         vD0 = sub->vD0;
         pc += 2;
-        opus_rt_m_chara(m80_p, sub->chr, th, sub->rot, 256.0f, th->b21E);
+        opus_rt_m_chara(m80_p, sub->chr, 256.0f, th, sub->rot, th->b21E);
         func_01B02F68(a, m80_p, vD0, sub->vE0);
         break;
     case 0x1000:
@@ -104,7 +104,7 @@ s16 *func_01B02C28(F2bTh *th, s16 *pc)
         MMI_SQ_ZERO(0, th);
         th->m00[0][1] = sub->pos[1];
         ctx = &th->ctx;
-        opus_rt_m_chara(m80_p, sub->chr, th, sub->rot, 256.0f, th->b21E);
+        opus_rt_m_chara(m80_p, sub->chr, 256.0f, th, sub->rot, th->b21E);
         vD0 = sub->vD0;
         a = rcefChrDraw(ctx, th, obj, sub, pc[2]);
         ctx->p2C = m00;

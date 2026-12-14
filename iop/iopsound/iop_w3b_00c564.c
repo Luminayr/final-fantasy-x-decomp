@@ -42,7 +42,7 @@ extern s8 D_122470[];
 extern s32 func_00C054(s32);
 extern void func_00BFE8(MusicSlot *);
 extern s32 func_00F4C8(char *);
-extern s32 func_00F714(void *, void *, s32);
+extern s32 func_00F714(void *, void *, s32, s32);
 extern BgmHdr *func_00C43C(void *);
 extern void func_00F0D4(s32);
 
@@ -78,11 +78,11 @@ BgmHdr *func_00C564(s32 id) {
     if (idx != 0) {
         if (idx <= 0xffff) {
             if (D_122470[0] != 0) {
-                if (func_00F714(D_122470, D_018FB4, *buf) != 0) {
+                if (func_00F714(D_122470, D_018FB4, *buf, idx) != 0) {
                     return (BgmHdr *)-1;
                 }
             } else {
-                func_00F714(D_018700 != 0 ? (void *)D_018FC0 : (void *)buf, D_018FB4, 0);
+                func_00F714(D_018700 != 0 ? (void *)D_018FC0 : (void *)buf, D_018FB4, 0, idx);
             }
             res = func_00C43C(D_018FB4);
         } else {

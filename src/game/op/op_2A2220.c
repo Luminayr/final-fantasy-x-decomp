@@ -1,6 +1,7 @@
 /* tu_320 0x2a2220-0x2a43d8: medium; ~opu_rgba_en (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: misc. engine helpers (see w10.h). */
 #include "common.h"
+#include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ffx/q7.h"
 #include "ffx/w10.h"
@@ -145,8 +146,6 @@ s16 *func_002A2220(ScriptThread *th, s16 *pc)
     return pc;
 }
 
-void Ch_SetShadeCol(Chr *, int, float, float, float);
-void func_00110540(Chr *, int, float);
 
 void func_002A2558(Chr *a0, int a1, s32 a2)
 {
@@ -179,18 +178,18 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
     VU0_OP("vminii.xyzw $vf31, $vf31, I");
     VU0_OP("vmax.xyzw $vf31, $vf31, $vf30");
     VU0_SQC2(31, 0, vp);
-    Ch_SetShadeCol(a0, 0, vec[0], vec[1], vec[2]);
-    func_00110540(a0, 0, vec[3]);
+    Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
+    func_00110540(a0, vec[3], 0);
     if (a2 != 0 && h0e < 0x20) {
         a0 = (Chr *)MsGetWeaponHandle(h0e, 0);
         if (a0 != 0) {
-            Ch_SetShadeCol(a0, 0, vec[0], vec[1], vec[2]);
-            func_00110540(a0, 0, vec[3]);
+            Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
+            func_00110540(a0, vec[3], 0);
         }
         a0 = (Chr *)MsGetWeaponHandle(h0e, 1);
         if (a0 != 0) {
-            Ch_SetShadeCol(a0, 0, vec[0], vec[1], vec[2]);
-            func_00110540(a0, 0, vec[3]);
+            Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
+            func_00110540(a0, vec[3], 0);
         }
     }
 }
@@ -228,13 +227,13 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
     if (a2 != 0 && h0e < 0x20) {
         h = (Chr *)MsGetWeaponHandle(h0e, 0);
         if (h != 0) {
-            Ch_SetShadeCol(h, 0, vec[0], vec[1], vec[2]);
-            func_00110540(h, 0, vec[3]);
+            Ch_SetShadeCol(h, vec[0], vec[1], vec[2], 0);
+            func_00110540(h, vec[3], 0);
         }
         h = (Chr *)MsGetWeaponHandle(h0e, 1);
         if (h != 0) {
-            Ch_SetShadeCol(h, 0, vec[0], vec[1], vec[2]);
-            func_00110540(h, 0, vec[3]);
+            Ch_SetShadeCol(h, vec[0], vec[1], vec[2], 0);
+            func_00110540(h, vec[3], 0);
         }
     }
 }
@@ -453,7 +452,6 @@ extern s8 D_00373680[];
 extern char D_005755E8[];
 extern char D_00575618[];
 
-void _tc_func_002D02E8(int src, int a, int b) __asm__("func_002D02E8");
 int func_002963E0(int idx);
 int func_00296430(int idx);
 int func_002CF880(void *tex, int a);
@@ -484,7 +482,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
             u32 a1_ = (u16)arg;
             u32 a2_ = a1_;
             __asm__("" : "+r"(a2_) : "r"(p));
-            _tc_func_002D02E8(src, a1_, a2_);
+            func_002D02E8(src, a1_, a2_, mask);
         }
         p += 2;
         __asm__("" : "+r"(p));
@@ -646,7 +644,7 @@ s16 *opu_tc_load(AnimCtx *o, s16 *p)
         }
         break;
     case 0x4000:
-        _tc_func_002D02E8(src, (u16)arg, (u16)p[2]);
+        func_002D02E8(src, (u16)arg, (u16)p[2], mask);
         p += 3;
         break;
     case 0x5000:
@@ -1341,8 +1339,8 @@ u8 *_impl_op_hsv_to_rgba(u8 *dst, void *src_p, long n, int hue_deg, int arg4, in
     return (u8 *)src;
 }
 
-void func_002A4318(s32 a, s16 b) {
-    func_002D07A0(a, b);
+void func_002A4318(s32 a, s16 b, void *out) {
+    func_002D07A0(a, b, out);
 }
 
 void opus_all_clut_dispose(void) {

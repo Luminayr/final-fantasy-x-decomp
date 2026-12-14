@@ -168,13 +168,13 @@ s32 TkMalloc(s32 size)
     return (s32)user_malloc(n, 4, 0, -1);
 }
 
-void func_00124708(void)
+void func_00124708(int unused)
 {
     func_0011C328(0, D_0056A080, 0x173);
     func_0011C328(1, D_0056A080, 0x174);
 }
 
-void func_00124748(void)
+void func_00124748(int unused)
 {
     func_0011C328(0, D_0056A080, 0x17E);
     func_0011C328(1, D_0056A080, 0x17F);

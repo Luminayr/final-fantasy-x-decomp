@@ -22,10 +22,14 @@
 #undef func_002B3EA8
 
 extern u32 D_00551BD0;
+extern char D_00575B50[];
+extern char D_00575B68[];
+extern char D_00575B88[];
+extern char D_00575BA0[];
 extern double D_00575B48;
 extern void *D_003F395C;
 double func_002EBC70(double, double);
-void op_spline_xyz(float *out, void *spl, int a, int n, float t);
+void op_spline_xyz(float *out, float t, void *spl, int a, int n);
 
 typedef union SplQuad {
     u_long128 q;
@@ -80,7 +84,7 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
                 register float *r4 __asm__("$4") = pv;
                 u8 *r5 = spl;
                 int r7 = n;
-                op_spline_xyz(r4, r5, r6, r7, tt);
+                op_spline_xyz(r4, tt, r5, r6, r7);
             }
         }
         {
@@ -285,22 +289,18 @@ void op_pad_set(int pad, int unused_arg, u16 in)
     }
 }
 
-extern s8 _m2c_func_002B3888_D_004F3F80 __asm__("D_004F3F80");
-extern s8 _m2c_func_002B3888_D_004F4110 __asm__("D_004F4110");
-extern s8 _m2c_func_002B3888_D_00575B50[] __asm__("D_00575B50");
-void _m2c_func_002B3888_func_00120108(void *) __asm__("func_00120108");
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 s32 func_002B3888(s32 a) {
     register s32 ra __asm__("$31");
-    s32 idx = _m2c_func_002B3888_D_004F3F80;
+    s32 idx = D_004F3F80;
     s32 v6;
     s32 v7;
     if (idx < 0x1F) {
         v6 = (&D_00703F20)[idx];
         v7 = v6 + a;
-        if (v7 <= (s32)(&D_00764130)[_m2c_func_002B3888_D_004F4110]) {
+        if (v7 <= (s32)(&D_00764130)[D_004F4110]) {
             idx++;
-            _m2c_func_002B3888_D_004F3F80 = idx;
+            D_004F3F80 = idx;
             (&D_00703F20)[idx] = v7;
             return v6;
         }
@@ -309,15 +309,12 @@ s32 func_002B3888(s32 a) {
     __asm__ volatile("");
     *(volatile s32 *)0x70003FF0 = ra;
     __asm__ volatile("");
-    _m2c_func_002B3888_func_00120108(_m2c_func_002B3888_D_00575B50);
+    func_00120108(D_00575B50);
     func_002EA328(1);
 }
 
-extern s8 _m2c_func_002B3938_D_004F4110 __asm__("D_004F4110");
-extern s8 _m2c_func_002B3938_D_00575B68[] __asm__("D_00575B68");
-void _m2c_func_002B3938_func_00120108(void *) __asm__("func_00120108");
 s32 func_002B3938(s32 arg0) {
-    s32 idx = _m2c_func_002B3938_D_004F4110;
+    s32 idx = D_004F4110;
     s32 v6;
     s32 v4;
     if (idx < 0x1F) {
@@ -325,28 +322,25 @@ s32 func_002B3938(s32 arg0) {
         v4 = v6 - arg0;
         if (v4 >= (s32)(&D_00703F20)[idx]) {
             idx++;
-            _m2c_func_002B3938_D_004F4110 = idx;
+            D_004F4110 = idx;
             (&D_00764130)[idx] = v6;
             return v4;
         }
     }
-    _m2c_func_002B3938_func_00120108(_m2c_func_002B3938_D_00575B68);
+    func_00120108(D_00575B68);
     *(s32 *)0 = 0;
 }
 
-extern s8 _m2c_func_002B39C0_D_004F3F80 __asm__("D_004F3F80");
-extern s8 _m2c_func_002B39C0_D_00575B88[] __asm__("D_00575B88");
-void _m2c_func_002B39C0_func_00120108(void *) __asm__("func_00120108");
 void func_002EA328(int) __attribute__((noreturn));
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 void func_002B39C0(s32 n) {
     register s32 ra __asm__("$31");
-    s32 idx = _m2c_func_002B39C0_D_004F3F80;
+    s32 idx = D_004F3F80;
     s32 prev;
     if (idx > 0) {
         prev = idx - 1;
         if ((s32)((&D_00703F20)[idx] - (&D_00703F20)[prev]) == n) {
-            _m2c_func_002B39C0_D_004F3F80 = prev;
+            D_004F3F80 = prev;
             return;
         }
     }
@@ -354,40 +348,35 @@ void func_002B39C0(s32 n) {
     __asm__ volatile("" : "=r"(ra));
     *(volatile s32 *)0x70003FF0 = ra;
     __asm__ volatile("");
-    _m2c_func_002B39C0_func_00120108(_m2c_func_002B39C0_D_00575B88);
+    func_00120108(D_00575B88);
     func_002EA328(1);
 }
 
-extern s8 _m2c_func_002B3A48_D_004F4110 __asm__("D_004F4110");
-extern s8 _m2c_func_002B3A48_D_00575BA0[] __asm__("D_00575BA0");
-void _m2c_func_002B3A48_func_00120108(void *) __asm__("func_00120108");
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 void func_002B3A48(s32 n) {
-    s32 idx = _m2c_func_002B3A48_D_004F4110;
+    s32 idx = D_004F4110;
     s32 prev;
     if (idx > 0) {
         prev = idx - 1;
         if ((s32)((&D_00764130)[prev] - (&D_00764130)[idx]) == n) {
-            _m2c_func_002B3A48_D_004F4110 = prev;
+            D_004F4110 = prev;
             return;
         }
     }
     __asm__ volatile("sw $31, 0x0(%0)\n\tnop" : : "r"(0x70003F00));
-    _m2c_func_002B3A48_func_00120108(_m2c_func_002B3A48_D_00575BA0);
+    func_00120108(D_00575BA0);
     *(s32 *)0 = 0;
 }
 
-extern s8 _m2c_func_002B3AC8_D_004F4110 __asm__("D_004F4110");
 s32 func_002B3AC8(s32 arg0) {
-    if (arg0 + (s32)&D_00703F20 > *(s32 *)((s32)&D_00764130 + ((_m2c_func_002B3AC8_D_004F4110 + 1) << 2))) {
+    if (arg0 + (s32)&D_00703F20 > *(s32 *)((s32)&D_00764130 + ((D_004F4110 + 1) << 2))) {
         return -1;
     }
     return 0;
 }
 
-extern s8 _m2c_func_002B3B08_D_004F3F80 __asm__("D_004F3F80");
 s32 func_002B3B08(s32 arg0) {
-    if ((s32)&D_00764130 - arg0 < *(s32 *)((s32)&D_00703F20 + ((_m2c_func_002B3B08_D_004F3F80 + 1) << 2))) {
+    if ((s32)&D_00764130 - arg0 < *(s32 *)((s32)&D_00703F20 + ((D_004F3F80 + 1) << 2))) {
         return -1;
     }
     return 0;

@@ -9,7 +9,6 @@
 #define MsGetChrLimitGaugeMax _hdr_MsGetChrLimitGaugeMax
 #define MsGetChrDist _hdr_MsGetChrDist
 #define MsGetChrCursorFlag _hdr_MsGetChrCursorFlag
-#define _TOBtlGetTargetPad _hdr__TOBtlGetTargetPad
 #include "common.h"
 #include "ffx/q5.h"
 #include "ffx/w6.h"
@@ -29,7 +28,6 @@
 #undef MsGetChrLimitGaugeMax
 #undef MsGetChrDist
 #undef MsGetChrCursorFlag
-#undef _TOBtlGetTargetPad
 
 typedef struct {
     s16 h0;
@@ -1065,10 +1063,10 @@ int func_0021F940(int a)
 }
 
 /* DEBT(FAKE) */
-s32 func_0021F960(void) {
+s32 func_0021F960(int hp, int maxHp) {
     s32 temp_2;
 
-    temp_2 = MsCalcWeakLevel();
+    temp_2 = MsCalcWeakLevel(hp, maxHp);
     if (temp_2 < 3) {
         if (temp_2 <= 0) {
             __asm__ volatile("");

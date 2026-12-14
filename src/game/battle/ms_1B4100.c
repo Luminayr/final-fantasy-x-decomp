@@ -216,7 +216,7 @@ Chr *MsBtlChrRegist(int a, s32 model)
     chr = c->chr;
     if (chr == 0) {
         created = 1;
-        c->chr = (Chr *)func_00102B98(model);
+        c->chr = func_00102B98(model);
         chr = c->chr;
     }
     Ch_SetBattleChrNum(chr, id);

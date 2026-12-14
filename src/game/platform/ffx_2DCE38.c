@@ -394,7 +394,7 @@ void func_002DD610(void *a, float f0, float f1, float f2, float f3, float f4, fl
     func_002DCE38(m, sp, m);
 }
 
-void func_002DD718(float *out, float *p, int flag, float x, float y, float z)
+void func_002DD718(float *out, float *p, float x, float y, float z, int flag)
 {
     if (flag != 0) {
         float px = p[0];

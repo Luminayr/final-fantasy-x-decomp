@@ -77,7 +77,7 @@ void Ch_RomReadChrCB(U0Args *p)
     Cache_Entry_NotYet(p->w14, p->wC, 0);
 }
 
-s32 func_00113480(void)
+s32 func_00113480(int unused)
 {
     return D_0078E4A0();
 }

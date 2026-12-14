@@ -33,7 +33,6 @@ typedef struct {
 
 extern ToFont207F70 D_00323918;
 extern u8 D_00323930[];
-u8 *func_00204CA8(u8 *s, void *q);
 void TOMakePktFont1612(void *p, void *q);
 
 void func_00207F70(u8 *str, int x, int y, u8 a3, u8 a4)
@@ -70,9 +69,9 @@ int func_00208068(int id)
     return base + e->a[0].x;
 }
 
-int func_00208090(void)
+int func_00208090(int id)
 {
-    return func_001C0040();
+    return func_001C0040(id);
 }
 
 int func_002080B0(int id)
@@ -130,13 +129,12 @@ void func_00208100(s32 a0, u8 *s, int x, int y, int b13)
     }
 }
 
-extern s32 _m2c_func_002082B8_D_00323930 __asm__("D_00323930");
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE) */
 void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
     register u8 *var_16 __asm__("$16");
     u8 var_2;
 
-    func_002EF0D0(&_m2c_func_002082B8_D_00323930, 0, 0x20);
+    func_002EF0D0(D_00323930, 0, 0x20);
     var_16 = TOGetChangeMacroAddress(arg0, arg1);
     if (var_16 != 0) {
     __asm__ volatile("" : "+r"(var_16));
@@ -144,14 +142,14 @@ void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
         if (var_2 != 0) {
             do {
                 if (var_2 == 7) {
-                    if ((u32) (((*(u8 *)((u8 *)(var_16) + (1))) + 0x20) & 0xFF) < 0x10U) {
-                        arg2->x += (*(u8 *)((u8 *)(var_16) + (1))) + 0xFF20;
+                    if ((u32) ((var_16[1] + 0x20) & 0xFF) < 0x10U) {
+                        arg2->x += var_16[1] + 0xFF20;
                     }
-                } else if (TOGetGroup((*(u8 *)((u8 *)(var_16) + (0)))) == 3) {
+                } else if (TOGetGroup(var_16[0]) == 3) {
                     { u8 *_a1 = var_16; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
                 } else {
-                    func_00204CA8(var_16, &_m2c_func_002082B8_D_00323930);
-                    TOMakePktFont1612(arg2, &_m2c_func_002082B8_D_00323930);
+                    func_00204CA8(var_16, D_00323930);
+                    TOMakePktFont1612(arg2, D_00323930);
                 }
                 var_16 = TOSkipCode(var_16);
                 var_2 = *var_16;

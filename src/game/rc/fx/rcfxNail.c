@@ -62,15 +62,12 @@ void func_001A4EA0(S2Four *p) {
     }
 }
 
-s32 _m2c_func_001A4F20__rcRealloc(s32, s32, s8 *, s32) __asm__("_rcRealloc");
-void func_001A4F20(void *arg0, s32 arg1) {
-    R2Obj1A4E *o = arg0;
-    s32 temp_17;
+void func_001A4F20(void *arg0, s32 n) {
+    S2Four *o = arg0;
 
-    o->w1C = arg1;
-    o->w20 = _m2c_func_001A4F20__rcRealloc(o->w20, arg1 * 4, D_0056DE40, 0x3D);
-    temp_17 = arg1 * 0x10;
-    o->w24 = _m2c_func_001A4F20__rcRealloc(o->w24, temp_17, D_0056DE40, 0x3E);
-    o->w28 = _m2c_func_001A4F20__rcRealloc(o->w28, temp_17, D_0056DE40, 0x3F);
-    o->w2C = _m2c_func_001A4F20__rcRealloc(o->w2C, temp_17, D_0056DE40, 0x40);
+    o->w1C = n;
+    o->p20 = _rcRealloc(o->p20, n * 4, D_0056DE40, 0x3D);
+    o->p24 = _rcRealloc(o->p24, n * 16, D_0056DE40, 0x3E);
+    o->p28 = _rcRealloc(o->p28, n * 16, D_0056DE40, 0x3F);
+    o->p2C = _rcRealloc(o->p2C, n * 16, D_0056DE40, 0x40);
 }

@@ -126,7 +126,7 @@ float spline_get_near_point(DecodeSpline *sp, float x, float y, float z, float *
 
 float sqrtf(float);
 
-float spline_get_near_point_init(DecodeSpline *sp, int flag, float x, float y, float z)
+float spline_get_near_point_init(DecodeSpline *sp, float x, float y, float z, int flag)
 {
     float p[4];
     float prev[4];
@@ -184,7 +184,7 @@ float spline_get_near_point_init(DecodeSpline *sp, int flag, float x, float y, f
 
 extern float D_0031430C;
 void func_001ACB48(void *a, void *b, void *c, void *d, float f);
-void MsSetCameraMatrix(int a, void *b, void *c, void *d, void *e, float f);
+void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e);
 void yiRenderEnable(int a);
 void func_00173450(void *a, void *b);
 
@@ -194,7 +194,7 @@ void func_002545E0(S58FE54 *a)
 
     D_0031430C = a->f50510;
     func_001ACB48(a->m0, a->v0, a->v1, a->v2, 0.0f);
-    MsSetCameraMatrix(1, a->m1, a->m0, a->v1, a->v0, a->f50510);
+    MsSetCameraMatrix(a->f50510, 1, (s32)a->m1, (s32)a->m0, (s32)a->v1, (s32)a->v0);
     switch (a->b50773) {
     case 1:
         if (a->w50528 >= 0x406) {

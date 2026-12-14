@@ -35,7 +35,7 @@ typedef struct SNodeCtxF810 {
 } SNodeCtxF810;
 
 extern SNodeVtF810 g_vt_f810;
-extern int func_00103788(void *);
+extern void func_00103788(int mode);
 
 void func_01B0F810(ArgF810 *a)
 {
@@ -86,7 +86,7 @@ void func_01B0F880(SNodeCtxF810 *ctx)
     }
 
     if (ctx->b04 & 1) {
-        int r = func_00103788(ctx->node->p1C);
-        __asm__("" : : "r"(r));
+        func_00103788((int)ctx->node->p1C);
+        __asm__ volatile(""); /* DEBT(ORDER): keep jal and the shared epilogue instead of a sibling jump. */
     }
 }

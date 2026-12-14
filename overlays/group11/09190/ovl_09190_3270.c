@@ -60,7 +60,7 @@ extern u8 D_01B00048[];
 extern void func_01B03178(HelperArg *);
 extern void func_002DCE08(void *, void *, void *);
 extern void func_00282218(DrawParams *);
-extern void func_00282358(void *, void *, void *, void *, void *, int, unsigned long, void *);
+extern void func_00282358(void *, void *, void *, void *, void *, unsigned long, unsigned long, void *);
 
 typedef struct {
     float v[4];
