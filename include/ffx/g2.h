@@ -46,19 +46,6 @@ int func_001AE5D8(void);
 int MsBattleLabelExe(int a, int b, int c);
 #endif
 
-typedef struct G2Hdr1B1B {
-    u8 b0;
-    u8 count;
-    u8 map[1];
-} G2Hdr1B1B;
-
-typedef struct G2Ent1B1B {
-    u8 b0;
-    u8 b1;
-    s16 off;
-} G2Ent1B1B;
-
-void *func_001B1BD8(G2Hdr1B1B *p, int idx, int *out);
 int MsGetChrEventFlag(int a, int b);
 int func_001B93E8(int id, int n);
 void func_001BCE30(void);

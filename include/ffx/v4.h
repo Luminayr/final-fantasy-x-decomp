@@ -62,7 +62,7 @@ s32 _TODrawMovieMessageWaitNamesp(struct MenuCmd *m);
 extern s16 D_00692478[]; /* text size (w, h) of D_00692480 */
 extern s16 D_0069247A; /* height half of the pair above (passed separately to _TOGetMessageWH) */
 
-int MsSetVoice(int id, int a, int b, int c, int d); /* as defined in c_1DF4E8.c */
+int MsSetVoice(int id, int a, int b, Actor *c, int *d); /* as defined in c_1DF4E8.c */
 
 /* 16-byte per-member records cleared by TOBtlInitEnemyLimit. DEBT(NAME) */
 typedef struct V4Bar {

@@ -243,7 +243,7 @@ extern void MsBtlChrGetMem(void);
 extern void func_001B51A0(int id, int a);
 extern s8 graphicCharacterInstanceSetMeshSegmentAlpha(Chr *chr, s32 i, s32 v);
 extern int func_001B2330(int a, int b, int c, int v);
-extern int MsAtelRegist(int a, int b, int c);
+extern int MsAtelRegist(int a, const void *name, ScrBlobQ *script);
 extern void func_001B3388(void);
 extern u8 *AtelGetBattleIdAdrs(int id);
 extern int *func_0013A468(Actor *a);
@@ -266,7 +266,5 @@ typedef struct { char pad[0xA0108]; S2ClrEnt e[64]; } S2ClrBig;
 
 
 void AtelExecReturn2(int id, int b, int c);
-/* DEBT(TYPE): legacy no-result view used by the resource reset sequence. */
-#define CALL_AtelSkipReqLevel2_VOID ((void (*)(int, int))AtelSkipReqLevel2)
 
 #endif

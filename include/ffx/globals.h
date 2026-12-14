@@ -365,11 +365,11 @@ extern struct W3Whole D_0065FD40; /* DEBT(NAME): guess: global object operated o
 extern s32 D_0065FF40;
 extern s32 D_0065FF70;
 extern struct R2Hdr0 *D_0065FF74;
-extern Unk65FF88 D_0065FF88[];
+extern MsAtelRegistry D_0065FF88[3];
 extern s32 D_00661888;
 extern s8 D_00661910;
-extern s32 D_00661914;
-extern s32 D_00661918;
+extern ScrBlobQ *D_00661914;
+extern MsAtelRequestTable *D_00661918;
 extern u8 *D_00662570; /* 31 BtlChr records (0xC50 each), allocated by MsBtlChrGetMem */
 extern BtlChr *D_00662574;
 extern u8 *D_00662578; /* 0x50-byte weapon records (MsGetWeapon) */

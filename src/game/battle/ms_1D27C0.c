@@ -546,7 +546,7 @@ s32 MsSetMotion(s32 a, s32 b, s32 c, s32 d, s32 e, Actor *f, s32 *g)
                 MsAtelRequestAdd(3, a, 4, b);
                 MsAtelRequestAdd(2, 0, 3, b);
             }
-            status = MsAtelRequestExe(2, 0, a + 5, e, (s32) f, (s32) g);
+            status = MsAtelRequestExe(2, 0, a + 5, e, f, g);
         }
         else
         {
@@ -556,7 +556,7 @@ s32 MsSetMotion(s32 a, s32 b, s32 c, s32 d, s32 e, Actor *f, s32 *g)
             MsAtelRequestAdd(2, 1, 3, b);
             MsAtelRequestAdd(2, 0, event, b);
             MsAtelRequestAdd(2, 0, 3, b);
-            status = MsAtelRequestExe(2, 0, event, e, (s32) f, (s32) g);
+            status = MsAtelRequestExe(2, 0, event, e, f, g);
         }
         if (status < 0)
         {

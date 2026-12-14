@@ -1453,7 +1453,7 @@ void func_001EDBD0(Actor *a, int *out, ScriptCtx *ctx)
 
     for (i = 0; i < 0x1F; i++) {
         if ((mask >> i) & 1) {
-            MsSetVoice(i, v, 1, (int)a, (int)&res); /* DEBT(CAST): callee takes untyped words */
+            MsSetVoice(i, v, 1, a, &res);
             if (res != 0) {
                 found = 1;
             }

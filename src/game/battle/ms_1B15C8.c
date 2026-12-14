@@ -12,10 +12,10 @@ void MsAtelRegistInit(void) {
 
     for (i = 0; i < 2; i++) {
         D_0065FF88[i].count = 0;
-        D_0065FF88[i].w4 = 0;
-        D_0065FF88[i].w8 = 0;
-        D_0065FF88[i].wC = 0;
-        D_0065FF88[i].w10 = 0;
+        D_0065FF88[i].actorWork = 0;
+        D_0065FF88[i].actorBytes = 0;
+        D_0065FF88[i].localWork = 0;
+        D_0065FF88[i].localBytes = 0;
     }
     MsStructClear(D_00660088, 0x1000);
     MsStructClear(D_00661088, 0x800);
@@ -26,11 +26,11 @@ void MsAtelRegistFree(void) {
     int i;
 
     for (i = 0; i < 2; i++) {
-        if (D_0065FF88[i].w4) {
-            func_0011D590((s32)D_0065FF88[i].w4, 5); /* DEBT(TYPE): funcs.h takes the handle as s32 */
+        if (D_0065FF88[i].actorWork) {
+            func_0011D590((s32)D_0065FF88[i].actorWork, 5); /* DEBT(TYPE): funcs.h takes the handle as s32 */
         }
-        if (D_0065FF88[i].wC) {
-            func_0011D590((s32)D_0065FF88[i].wC, 5); /* DEBT(TYPE) */
+        if (D_0065FF88[i].localWork) {
+            func_0011D590((s32)D_0065FF88[i].localWork, 5); /* DEBT(TYPE) */
         }
     }
     MsAtelCamFree();
@@ -39,13 +39,13 @@ void MsAtelRegistFree(void) {
     MsAtelRegistInit();
 }
 
-int MsAtelRegist(int a, int b, int c) {
+int MsAtelRegist(int a, const void *name, ScrBlobQ *script) {
     int n = D_0065FF88[a].count;
 
     if (n < 8) {
         D_0065FF88[a].count = n + 1;
-        D_0065FF88[a].a34[n] = 0;
-        D_0065FF88[a].a14[n] = (ScrBlobQ *)c; /* DEBT(TYPE): s2.h passes it as int */
+        D_0065FF88[a].scriptFlags[n] = 0;
+        D_0065FF88[a].scripts[n] = script;
         return 0;
     }
     return -1;
@@ -59,17 +59,17 @@ void func_001B1700(int n) {
     int local;
 
     for (i = 0; i < D_0065FF88[n].count; i++) {
-        D_0065FF88[n].w8 += AtelGetActorBufferSize(D_0065FF88[n].a14[i]);
-        D_0065FF88[n].w10 += func_00144810(D_0065FF88[n].a14[i]);
+        D_0065FF88[n].actorBytes += AtelGetActorBufferSize(D_0065FF88[n].scripts[i]);
+        D_0065FF88[n].localBytes += func_00144810(D_0065FF88[n].scripts[i]);
     }
     if (n != 2) {
-        D_0065FF88[n].w4 = user_malloc(D_0065FF88[n].w8, 5, D_0056E2A0, -1);
-        D_0065FF88[n].wC = user_malloc(D_0065FF88[n].w10, 5, D_0056E2B0, -1);
+        D_0065FF88[n].actorWork = user_malloc(D_0065FF88[n].actorBytes, 5, D_0056E2A0, -1);
+        D_0065FF88[n].localWork = user_malloc(D_0065FF88[n].localBytes, 5, D_0056E2B0, -1);
     } else {
-        D_0065FF88[2].w4 = D_00661088;
-        work = (D_0065FF88[2].w8 + 15) / 16 * 16;
-        D_0065FF88[2].wC = D_00661088 + work;
-        local = (D_0065FF88[2].w10 + 15) / 16 * 16;
+        D_0065FF88[2].actorWork = D_00661088;
+        work = (D_0065FF88[2].actorBytes + 15) / 16 * 16;
+        D_0065FF88[2].localWork = D_00661088 + work;
+        local = (D_0065FF88[2].localBytes + 15) / 16 * 16;
         if (work + local > 0x800) {
             MsBattleError(D_0056E2C0);
         }
@@ -91,7 +91,7 @@ void func_001B1700(int n) {
         break;
     }
     if (cb) {
-        AtelBattleSetUp(D_0065FF88[n].a14, D_0065FF88[n].a34, D_0065FF88[n].count, D_00660088, D_0065FF88[n].wC, D_0065FF88[n].w4, kind, cb);
+        AtelBattleSetUp(D_0065FF88[n].scripts, D_0065FF88[n].scriptFlags, D_0065FF88[n].count, D_00660088, D_0065FF88[n].localWork, D_0065FF88[n].actorWork, kind, cb);
     }
 }
 
@@ -146,76 +146,71 @@ void MsAtelRequestInit(void) {
 void MsAtelRequestAdd(int a, int b, int c, int d) {
     int n = D_00661888;
     if (n < 16) {
-        D_00661890[n].h0 = a;
-        D_00661890[n].h2 = b;
-        D_00661890[n].h4 = c;
-        D_00661890[n].h6 = d;
+        D_00661890[n].controller = a;
+        D_00661890[n].source = b;
+        D_00661890[n].tag = c;
+        D_00661890[n].index = d;
         D_00661888 = n + 1;
     }
 }
 
-typedef struct {
-    u8 b0;
-    u8 b1;
-    s16 off;
-} AtelEnt1BD8;
-
-void *func_001B1BD8(void *p, int idx, int *out) {
-    register u8 *base __asm__("$7") = (u8 *)p;
-    register u8 *tbl __asm__("$2") = base + 2;
+MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
+    register u8 *base __asm__("$7") = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
+    register u8 *tbl __asm__("$2") = base + offsetof(MsAtelRequestTable, map); /* DEBT(REG): compute the map address in v0 in the null check delay slot. */
 
     if (base != 0) {
         int val = *out;
-        register u8 *ent_p __asm__("$8");
+        register u8 *ent_p __asm__("$8"); /* DEBT(REG): keep the indexed map address in t0 before the slot load. */
         u32 ent_idx;
 
-        __asm__("" : "+r"(base), "+r"(tbl) : "r"(val));
+        __asm__("" : "+r"(base), "+r"(tbl) : "r"(val)); /* DEBT(ORDER): read the requested entry before indexing the map. */
         ent_p = tbl + idx;
-        __asm__("" : "+r"(ent_p));
+        __asm__("" : "+r"(ent_p)); /* DEBT(ORDER): finish the address addition before loading the slot byte. */
         ent_idx = *ent_p;
         {
-            register u32 ff __asm__("$2");
-            register u32 cnt __asm__("$4");
-            __asm__("" : "+r"(base), "+r"(ent_idx) : "r"(tbl));
+            register u32 ff __asm__("$2"); /* DEBT(REG): reuse v0 for the missing-slot sentinel. */
+            register u32 cnt __asm__("$4"); /* DEBT(REG): load the count into a0 in the sentinel branch delay slot. */
+            __asm__("" : "+r"(base), "+r"(ent_idx) : "r"(tbl)); /* DEBT(ORDER): keep the slot load ahead of the count and sentinel check. */
             ff = 0xFF;
-            cnt = base[1];
+            cnt = ((MsAtelRequestTable *)base)->count;
             if (ent_idx != ff && idx < (int)cnt) {
-            register u8 *aligned __asm__("$2") = base + ((cnt + 1) & ~1);
-            register int ent_off __asm__("$4") = ent_idx;
-            register u8 *ent_base __asm__("$5");
-            AtelEnt1BD8 *ent;
-            register s32 off __asm__("$3");
-            register u16 *sub __asm__("$3");
-            int n;
-            int r;
+                register u8 *aligned __asm__("$2") = base + ((cnt + 1) & ~1); /* DEBT(REG): keep the even-aligned table base in v0. */
+                register int ent_off __asm__("$4") = ent_idx; /* DEBT(REG): reuse a0 for the scaled target index after checking the count. */
+                register u8 *ent_base __asm__("$5"); /* DEBT(REG): build the returned target pointer in a1. */
+                MsAtelTarget *ent;
+                register s32 off __asm__("$3"); /* DEBT(REG): load the signed list displacement into v1. */
+                MsAtelEntryList *list;
+                register u16 *sub __asm__("$3"); /* DEBT(REG): reuse v1 for the entries following the list count. */
+                int n;
+                int r;
 
-            __asm__("" : "+r"(aligned), "+r"(ent_off));
-            ent_off <<= 2;
-            __asm__("" : "+r"(ent_off));
-            ent_base = aligned + 2;
-            ent = (AtelEnt1BD8 *)(ent_base + ent_off);
-            off = ent->off;
-            sub = (u16 *)(base + off);
-            n = *sub++;
-            if (val < n) {
-                u8 *byte_off = (u8 *)(val << 1);
-                int ffff = 0xFFFF;
-                r = *(u16 *)(byte_off + (u32)sub);
-                if (r == ffff) {
-                    goto set_neg1;
-                }
+                __asm__("" : "+r"(aligned), "+r"(ent_off)); /* DEBT(ORDER): add the padded map length before scaling the target index. */
+                ent_off *= (int)sizeof(MsAtelTarget);
+                __asm__("" : "+r"(ent_off)); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
+                ent_base = aligned + offsetof(MsAtelRequestTable, map);
+                ent = (MsAtelTarget *)(ent_base + ent_off);
+                off = ent->listOffset;
+                list = (MsAtelEntryList *)(base + off);
+                n = list->count;
+                sub = list->entries;
+                if (val < n) {
+                    int ffff = 0xFFFF;
+                    r = sub[val];
+                    if (r == ffff) {
+                        goto set_neg1;
+                    }
 store:
-                {
-                    void *ret = ent;
-                    __asm__("" : "+r"(r) : "r"(ret));
-                    *out = r;
-                    return ret;
+                    {
+                        MsAtelTarget *ret = ent;
+                        __asm__("" : "+r"(r) : "r"(ret)); /* DEBT(ORDER): keep the return pointer live before the output store. */
+                        *out = r;
+                        return ret;
+                    }
                 }
-            }
 set_neg1:
-            r = -1;
-            goto store;
-        }
+                r = -1;
+                goto store;
+            }
         }
     }
     return 0;
@@ -223,8 +218,8 @@ set_neg1:
 
 extern u8 D_003193FB;
 
-void *func_001B1C70(int a, int b, int c, int *out) {
-    void *res = 0;
+MsAtelTarget *func_001B1C70(int a, int b, int c, int *out) {
+    MsAtelTarget *res = 0;
     int off = 0;
     int sp0 = 0;
     int i;
@@ -248,9 +243,9 @@ void *func_001B1C70(int a, int b, int c, int *out) {
             if (MsBtlChrNumCheck(b) == 0 || chr->p48 == 0) {
                 return 0;
             }
-            res = func_001B1BD8(chr->pC3C, c, &sp0);
+            res = func_001B1BD8(chr->requests, c, &sp0);
             for (i = 0; i < b; i++) {
-                off += *(s8 *)&MsGetChr(i)->fAB6;
+                off += MsGetChr(i)->scriptActorCount;
             }
         }
         break;
@@ -259,7 +254,7 @@ void *func_001B1C70(int a, int b, int c, int *out) {
             return 0;
         }
         off = 0;
-        res = func_001B1BD8((void *)D_00661918, c, &sp0);
+        res = func_001B1BD8(D_00661918, c, &sp0);
         break;
     }
     if (out != 0) {
@@ -270,48 +265,46 @@ void *func_001B1C70(int a, int b, int c, int *out) {
 
 void func_001B2940(void);
 
-int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
+int MsAtelRequestExe(int controller, int source, int tag, int flags, Actor *caller, int *out_same)
 {
     AtelScriptSignal sig;
     int off;
     int req_val;
-    int flags = a3;
-    int *out_same = (int *)a5;
     int res;
     int kind = 0;
     EvGameState *save;
     int same = 0;
-    u8 *ent;
-    u8 *found;
+    MsAtelTarget *ent;
+    MsAtelTarget *found;
     int i;
-    int arg18 = 0;
+    int bin = 0;
 
-    save = AtelChangeCurrentCtrl(a0);
-    ent = func_001B1C70(a0, a1, a2, &off);
+    save = AtelChangeCurrentCtrl(controller);
+    ent = func_001B1C70(controller, source, tag, &off);
     res = -1;
     if (ent != 0) {
         found = 0;
         for (i = 0; i < D_00661888; i++) {
-            req_val = D_00661890[i].h6;
-            switch (D_00661890[i].h0) {
+            req_val = D_00661890[i].index;
+            switch (D_00661890[i].controller) {
             case 2:
-                arg18 = D_00661890[i].h2;
+                bin = D_00661890[i].source;
                 kind = 0;
-                found = func_001B1BD8(D_003172F0.h32[arg18].requests, D_00661890[i].h4, &req_val);
+                found = func_001B1BD8(D_003172F0.h32[bin].requests, D_00661890[i].tag, &req_val);
                 break;
             case 3:
                 {
                     BtlChr *chr;
                     kind = 1;
-                    chr = MsGetChr(D_00661890[i].h2);
-                    arg18 = *(s8 *)((u8 *)chr + 0xAB5);
-                    found = func_001B1BD8(chr->pC3C, D_00661890[i].h4, &req_val);
+                    chr = MsGetChr(D_00661890[i].source);
+                    bin = chr->scriptBin;
+                    found = func_001B1BD8(chr->requests, D_00661890[i].tag, &req_val);
                 }
                 break;
             case 4:
                 kind = 2;
-                arg18 = 0;
-                found = func_001B1BD8((void *)D_00661918, D_00661890[i].h4, &req_val);
+                bin = 0;
+                found = func_001B1BD8(D_00661918, D_00661890[i].tag, &req_val);
                 break;
             }
             if (found != 0 && req_val >= 0) {
@@ -320,11 +313,11 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
         }
         if (found != 0 && req_val >= 0) {
             int mode = flags & 3;
-            if (a4 != 0) {
-                int c0 = func_00145630(a4);
-                int c1 = func_00145628(a4);
-                if (a0 == c0) {
-                    int id = *ent + off;
+            if (caller != 0) {
+                int c0 = func_00145630(caller);
+                int c1 = func_00145628(caller);
+                if (controller == c0) {
+                    int id = ent->actor + off;
                     int eq = (id == c1);
                     same = eq;
                 }
@@ -337,27 +330,27 @@ int MsAtelRequestExe(int a0, int a1, int a2, int a3, int a4, int a5)
                 }
             }
             res = kind;
-            AtelGetBattleIdAdrs(*ent + off)[1] = 0;
-            AtelSkipReqLevel2(*ent + off, 0);
+            AtelGetBattleIdAdrs(ent->actor + off)[1] = 0;
+            AtelSkipReqLevel2(ent->actor + off, 0);
             {
-                register int id2 __asm__("$2") = *ent;
+                register int id2 __asm__("$2") = ent->actor; /* DEBT(REG): keep the receiver in v0 after the level reset. */
                 AtelExecReturn2(id2 + off, 0, 0);
             }
             sig.request.sender = 0xFFFF;
-            sig.request.receiver = *ent + off;
+            sig.request.receiver = ent->actor + off;
             sig.request.kind = 0;
             sig.request.level = 7;
             sig.request.entry = req_val;
-            sig.controller = D_00661890[i].h0;
-            sig.bin = arg18;
-            sig.index = *found;
+            sig.controller = D_00661890[i].controller;
+            sig.bin = bin;
+            sig.index = found->actor;
             AtelRegistSignal2(&sig.request);
             if (flags & 4) {
                 func_001B2940();
             }
             if (mode == 1) {
-                AtelDecodeSignal(*ent + off, -1);
-                AtelDecodeCommand(*ent + off, 0);
+                AtelDecodeSignal(ent->actor + off, -1);
+                AtelDecodeCommand(ent->actor + off, 0);
             }
         }
     }
@@ -373,10 +366,10 @@ int MsAtelParseSysTag(int a, int b, int c) {
     int r = -1;
     EvGameState *save = AtelChangeCurrentCtrl(a);
     int off;
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
-        int id = *p + off;
+        int id = p->actor + off;
         do {
             AtelDecodeCommand(id, 0);
             AtelDecodeSignal(id, -1);
@@ -391,10 +384,10 @@ int MsAtelGetSysReq(int a, int b, int c) {
     int r = -1;
     EvGameState *save = AtelChangeCurrentCtrl(a);
     int off;
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
-        if (AtelGetRequestLevel(*p + off) == 7) {
+        if (AtelGetRequestLevel(p->actor + off) == 7) {
             r = 0;
         }
     }
@@ -406,10 +399,10 @@ u8 *MsAtelGetID(int a, int b, int c) {
     u8 *r = 0;
     EvGameState *save = AtelChangeCurrentCtrl(a);
     int off;
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
-        r = AtelGetBattleIdAdrs(*p + off);
+        r = AtelGetBattleIdAdrs(p->actor + off);
     }
     AtelSetCurrentCtrl(save);
     return r;
@@ -417,10 +410,10 @@ u8 *MsAtelGetID(int a, int b, int c) {
 
 int func_001B2330(int a, int b, int c, int v) {
     int off;
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
-        *AtelGetBattleIdAdrs(*p + off) = v;
+        *AtelGetBattleIdAdrs(p->actor + off) = v;
         return 1;
     }
     return 0;
@@ -433,7 +426,7 @@ int MsAtelChrInit(int ctrl)
     int i;
     int j;
     int off;
-    u8 *p;
+    MsAtelTarget *p;
 
     for (i = 0; i < total; i++) {
         *AtelGetBattleIdAdrs(i) = 0xFF;
@@ -446,25 +439,25 @@ int MsAtelChrInit(int ctrl)
         for (i = 0x29, j = 0; i < 0x38; i++, j++) {
             p = func_001B1C70(ctrl, 1, i, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = j;
+                *AtelGetBattleIdAdrs(p->actor + off) = j;
             }
         }
         for (i = 5, j = 0; i < 0x21; i++, j++) {
             p = func_001B1C70(ctrl, 0, i, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = j;
+                *AtelGetBattleIdAdrs(p->actor + off) = j;
             }
         }
         for (i = 0x4F, j = 0; i < 0x6B; i++, j++) {
             p = func_001B1C70(ctrl, 0, i, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = j;
+                *AtelGetBattleIdAdrs(p->actor + off) = j;
             }
         }
         for (i = 0x6D, j = 0; i < 0x89; i++, j++) {
             p = func_001B1C70(ctrl, 0, i, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = j;
+                *AtelGetBattleIdAdrs(p->actor + off) = j;
             }
         }
         func_001B2330(ctrl, 0, 0x21, 0x1C);
@@ -479,19 +472,19 @@ int MsAtelChrInit(int ctrl)
         for (i = 0; i < 8; i++) {
             p = func_001B1C70(ctrl, i + 0x14, 0x3D, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = i + 0x14;
+                *AtelGetBattleIdAdrs(p->actor + off) = i + 0x14;
             }
         }
         for (i = 0; i < 8; i++) {
             p = func_001B1C70(ctrl, i + 0x14, 4, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = i + 0x14;
+                *AtelGetBattleIdAdrs(p->actor + off) = i + 0x14;
             }
         }
         for (i = 0; i < 8; i++) {
             p = func_001B1C70(ctrl, i + 0x14, 0x40, &off);
             if (p != 0) {
-                *AtelGetBattleIdAdrs(*p + off) = i + 0x14;
+                *AtelGetBattleIdAdrs(p->actor + off) = i + 0x14;
             }
         }
         break;
@@ -587,18 +580,8 @@ void func_001B2940(void) {
     AtelSetCurrentCtrl(h);
 }
 
-typedef struct {
-    u8 pad0[0x14];
-    s8 f14;
-    u8 pad15[0x2E - 0x15];
-    s8 f2E;
-    u8 pad2F[0x2107 - 0x2F];
-    s8 f2107;
-} GameStateCam;
-extern GameStateCam _gs_cam __asm__("D_003172F0");
-
-int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, void *g, void *h) {
-    if (_gs_cam.f2E != 0 || (g == 0 && (_gs_cam.f14 == 2 || _gs_cam.f2107 != 0))) {
+int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, Actor *g, int *h) {
+    if (D_003172F0.f2E != 0 || (g == 0 && (D_003172F0.f14 == 2 || D_003172F0.f2107 != 0))) {
         return -1;
     }
     if (e != 0) {
@@ -628,12 +611,12 @@ int MsAtelRequestCamera(int a, int b, int c, int d, int e, int f, void *g, void 
     return MsAtelRequestExe(2, 0, a, f | 4, g, h);
 }
 
-int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, int h, int k) {
+int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, Actor *h, int *k) {
     int id;
     int type;
     int base;
 
-    if (_gs_cam.f2E != 0 || (h == 0 && (_gs_cam.f14 == 2 || _gs_cam.f2107 != 0))) {
+    if (D_003172F0.f2E != 0 || (h == 0 && (D_003172F0.f14 == 2 || D_003172F0.f2107 != 0))) {
         return -1;
     }
     if (f != 0) {
@@ -695,9 +678,8 @@ int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, in
     return MsAtelRequestExe(2, 0, a, g | 4, h, k);
 }
 
-/* DEBT(FAKE) */
 s32 MsGetVoiceEventFlag(void) {
-    register s32 var_2 __asm__("$2");
+    register s32 var_2 __asm__("$2"); /* DEBT(REG): share v0 between the disabled default and the voice flag result. */
 
     var_2 = 0;
     if (*D_003172F0.h32[1].p1C != 0) {
@@ -732,7 +714,7 @@ int func_001B2DF0(int a, int b, Actor *c, int *d) {
     return res;
 }
 
-s32 MsAtelRequestSystemCheckExe(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+s32 MsAtelRequestSystemCheckExe(s32 arg0, s32 arg1, Actor *arg2, int *arg3)
 {
     s32 state0;
 
@@ -769,43 +751,42 @@ s32 MsAtelRequestSystemCheckExe(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 void MsAtelActorWorkInit(int a, int b, int c) {
     int off;
     EvGameState *save = AtelChangeCurrentCtrl(a);
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
-        AtelInitInternalActorWork(*p + off);
+        AtelInitInternalActorWork(p->actor + off);
     }
     AtelSetCurrentCtrl(save);
 }
 
 void func_001B3110(int unused, int a, int b, int c) {
     int off;
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
 
     if (p) {
-        MsBindCamera((int)AtelGetBasicWork(*p + off), 2, 0); /* DEBT(CAST): Actor pointer passed as int */
+        MsBindCamera(AtelGetBasicWork(p->actor + off), 2, 0);
     }
 }
 
 void func_001B3160(int a, int b, int c, int v) {
     int off;
-    u8 *p = func_001B1C70(a, b, c, &off);
+    MsAtelTarget *p = func_001B1C70(a, b, c, &off);
     int *q;
 
     if (p) {
-        q = (int *)func_0013A468((char *)AtelGetBasicWork(*p + off)); /* DEBT(CAST): Actor pointer handed on as the string argument */
+        q = func_0013A468(AtelGetBasicWork(p->actor + off));
         if (*q) {
             MsCameraPriority(*q, v);
         }
     }
 }
 
-/* DEBT(TYPE): this caller uses the no-result view of the legacy helper. */
 int MsAtelRequestCancel(s32 a, s32 b, s32 c)
 {
     int base;
     int result;
     EvGameState *saved;
-    u8 *entry;
+    MsAtelTarget *entry;
 
     result = -1;
     saved = AtelChangeCurrentCtrl(a);
@@ -813,9 +794,9 @@ int MsAtelRequestCancel(s32 a, s32 b, s32 c)
     if (entry != 0)
     {
         result = 0;
-        CALL_AtelSkipReqLevel2_VOID(*entry + base, 0);
-        AtelExecReturn2(*entry + base, 0, 0);
-        AtelDecodeSignal(*entry + base, -1);
+        AtelSkipReqLevel2(entry->actor + base, 0);
+        AtelExecReturn2(entry->actor + base, 0, 0);
+        AtelDecodeSignal(entry->actor + base, -1);
     }
     AtelSetCurrentCtrl(saved);
     return result;
@@ -828,8 +809,8 @@ int func_001B3278(s32 arg) {
         MsAtelActorWorkInit(2, 0, 0);
         MsAtelActorWorkInit(2, 0, 1);
         MsAtelActorWorkInit(2, 0, 2);
-        D_00661914 = (s32)o + o->off4;
-        D_00661918 = (s32)o + o->off8;
+        D_00661914 = (ScrBlobQ *)((u8 *)o + o->off4);
+        D_00661918 = (MsAtelRequestTable *)((u8 *)o + o->off8);
         MsAtelRegist(2, 0, D_00661914);
         func_001B1700(2);
         D_00661910 = -1;
@@ -838,30 +819,31 @@ int func_001B3278(s32 arg) {
     return 0;
 }
 
-/* DEBT(CAST) */ /* DEBT(FAKE) */
+/* DEBT(FAKE): reproduce the original high-half load schedule for the
+ * camera registry and D_00661910/14/18 until symbolic stores match. */
 void MsAtelCamInit(void) {
-    void *p;
+    MsAtelRegistry *registry;
     s32 v0;
-    register s32 a1 __asm__("$5");
-    register s32 v1 __asm__("$3");
-    register s32 a0 __asm__("$4");
+    register s32 a1 __asm__("$5"); /* DEBT(REG): address the camera active byte through a1. */
+    register s32 v1 __asm__("$3"); /* DEBT(REG): use v1 for the camera script pointer store. */
+    register s32 a0 __asm__("$4"); /* DEBT(REG): use a0 for the request table pointer store. */
 
     v0 = 0x660000;
     a1 = 0x660000;
     v1 = 0x660000;
-    __asm__ volatile("" : "+r"(v0), "+r"(a1), "+r"(v1));
-    p = (void *)(v0 - 120);
+    __asm__ volatile("" : "+r"(v0), "+r"(a1), "+r"(v1)); /* DEBT(ORDER): issue three independent high-half loads before the registry adjustment. */
+    registry = (MsAtelRegistry *)(v0 - 120); /* DEBT(CAST): address of D_0065FF88. */
     *(u8 *)(a1 + 6416) = 0;
     a0 = 0x660000;
-    __asm__ volatile("" : "+r"(a0));
-    *(s32 *)(v1 + 6420) = 0;
-    *(s32 *)(a0 + 6424) = 0;
-    (*(s32 *)((u8 *)(p) + (0xB8))) = 0;
-    (*(s32 *)((u8 *)(p) + (0xA8))) = 0;
-    (*(s32 *)((u8 *)(p) + (0xAC))) = 0;
-    (*(s32 *)((u8 *)(p) + (0xB0))) = 0;
-    __asm__ volatile("" : : : "memory");
-    (*(s32 *)((u8 *)(p) + (0xB4))) = 0;
+    __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): materialize the last base after clearing the active byte. */
+    *(ScrBlobQ **)(v1 + 6420) = 0;
+    *(MsAtelRequestTable **)(a0 + 6424) = 0;
+    registry[2].localBytes = 0;
+    registry[2].count = 0;
+    registry[2].actorWork = 0;
+    registry[2].actorBytes = 0;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep the local work pointer store in the return delay slot. */
+    registry[2].localWork = 0;
 }
 
 void MsAtelCamFree(void) {

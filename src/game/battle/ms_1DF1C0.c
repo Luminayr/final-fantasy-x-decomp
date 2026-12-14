@@ -263,7 +263,7 @@ int func_001DF970(int a, int b) {
     return 0;
 }
 
-int MsSetVoice(int id, int a, int b, int c, int d) {
+int MsSetVoice(int id, int a, int b, Actor *c, int *d) {
     int k2 = 0x4D;
     int r = 0;
 
@@ -285,7 +285,7 @@ int MsSetVoice(int id, int a, int b, int c, int d) {
     return r;
 }
 
-int MsSetVoiceCheck(int id, int n, int a, int b, int c) {
+int MsSetVoiceCheck(int id, int n, int a, Actor *b, int *c) {
     int r = 0;
     MsGetChr(id);
     if (n >= 0) {

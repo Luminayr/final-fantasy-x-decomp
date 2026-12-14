@@ -803,7 +803,9 @@ float AtelPopStackFloat(Actor *a, ScriptCtx *ctx);
 int func_0013EB20(Actor *a, int v);
 int func_0013EC20(Actor *a, int v);
 int func_001427A8(int a, int b);
-int AtelSkipReqLevel2(int id, int v);
+void AtelSkipReqLevel2(int id, int v);
+int func_00145628(Actor *a);
+int func_00145630(Actor *a);
 int func_00143170(int v);
 int func_001431C0(void);
 int func_00143200(int v);
@@ -2107,7 +2109,7 @@ int func_001EF878(Actor *ctx);
 u8 *func_00144158(Actor *a); /* DEBT(NAME): returns &a->idC0, the object id byte (name guessed from users: MsGetChr(id)) */
 void func_001AC230(u8 *a, u8 *b);
 int func_001AEAE8(int a, int b);
-int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, int h, int i); /* DEBT(TYPE): asm reads >=8 arg registers (varargs or many); count unverified */
+int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, Actor *h, int *i);
 BtlChr *MsGetWeapon(int id, int i);
 int MsAttachWeapon(int a, int b);
 int MsGetChrTopPos(int a, float *pos);

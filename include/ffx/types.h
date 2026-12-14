@@ -1442,6 +1442,25 @@ typedef struct GsEnt48 { /* 0x48-byte entry */
    DEBT(NAME): merged from the w4 "BtlChr" and the w5 "Chr" (same record: both come from MsGetChr) -- member names
    are f<hex offset>; only members touched by decompiled code are named. Signedness of fB3/fE0/f1C5/f1C8 differs between
    the two views (see the DEBT(TYPE) notes). */
+/* Each map byte selects a four-byte record after the even-padded map.
+ * A record points to a counted list of signal entries relative to the header. */
+typedef struct MsAtelRequestTable {
+    u8 actorCount;
+    u8 count;
+    u8 map[1];
+} MsAtelRequestTable;
+
+typedef struct MsAtelTarget {
+    u8 actor;
+    u8 b1;
+    s16 listOffset;
+} MsAtelTarget;
+
+typedef struct MsAtelEntryList {
+    u16 count;
+    u16 entries[1];
+} MsAtelEntryList;
+
 typedef struct BtlChr {
     Chr *chr; /* 3D model character (Ch_GetWaitMotion/func_00110B78 take it) */
     s32 f04;
@@ -1834,8 +1853,8 @@ typedef struct BtlChr {
     u8 fAB2;
     s8 fAB3;
     u8 fAB4;
-    u8 fAB5;
-    u8 fAB6;
+    s8 scriptBin;
+    s8 scriptActorCount;
     u8 padAB7[0x1];
     s8 fAB8;
     u8 padAB9[0x2];
@@ -1899,8 +1918,8 @@ typedef struct BtlChr {
     s16 fC26;
     u8 padC28[0xe];
     u16 fC36;
-    u8 *pC38;
-    u8 *pC3C;
+    ScrBlobQ *battleScript;
+    MsAtelRequestTable *requests;
     u8 *pC40;
     u8 *pC44;
     u8 padC48[0x4];
@@ -2089,15 +2108,15 @@ typedef struct TblEnt {
 
 typedef struct Unk33D0 { s16 f0; s16 f2; s16 f4; } Unk33D0;
 
-typedef struct Unk65FF88 { /* 0x54-byte record, array at D_0065FF88; DEBT(NAME): guessed from MsAtelRegist */
+typedef struct MsAtelRegistry {
     s32 count;
-    void *w4; /* work buffer, w8 bytes */
-    s32 w8;
-    void *wC; /* local buffer, w10 bytes */
-    s32 w10;
-    ScrBlobQ *a14[8];
-    s32 a34[8];
-} Unk65FF88;
+    void *actorWork;
+    s32 actorBytes;
+    void *localWork;
+    s32 localBytes;
+    ScrBlobQ *scripts[8];
+    s32 scriptFlags[8];
+} MsAtelRegistry;
 
 typedef struct Unk1BFED8 { u16 h0; u8 b2; u8 b3; u8 b4; u8 b5; u8 b6; u8 pad7[5]; u16 fC; u16 fE[4]; } Unk1BFED8;
 
@@ -2174,14 +2193,26 @@ typedef struct GsEnt8 { /* 8-byte entry: id/sub pair */
 
 typedef struct V3TxtOfs { u16 ofs; u16 pad; } V3TxtOfs;
 
+typedef struct MsSceneHeader {
+    int w0;
+    int scriptOffset;
+    int requestOffset;
+    int flagsOffset;
+    int dataOffset;
+    int messageOffset;
+    int transferOffset;
+    int alternateMessageOffset;
+} MsSceneHeader;
+
 typedef struct Gs32 { /* 32-byte record, copied as a whole by func_001AF990 */
     s8 actorCount;
     u8 pad1[3];
     s32 handle;
-    s32 w8, wC;
-    void *requests;
+    ScrBlobQ *script;
+    u8 *data;
+    MsAtelRequestTable *requests;
     V3TxtOfs *messages;
-    s32 w18;
+    u8 *transferData;
     s8 *p1C;
 } Gs32;
 
@@ -2222,7 +2253,8 @@ typedef struct GameState {
     u8 f17;
     s8 f18;
     u8 f19;
-    u8 pad1A[0x20 - 0x1A];
+    u8 pad1A[2];
+    s32 f1C;
     s32 f20;
     u8 pad24[0x1];
     s8 f25;
@@ -2232,7 +2264,8 @@ typedef struct GameState {
     u8 pad2A[0x2C - 0x2A];
     u8 f2C;
     u8 f2D;
-    u8 pad2E[0x30 - 0x2E];
+    s8 f2E;
+    u8 pad2F;
     s8 f30;
     u8 pad31[0x33 - 0x31];
     s8 f33;
@@ -2241,7 +2274,10 @@ typedef struct GameState {
     u8 pad36[0x3B - 0x36];
     s8 f3B; /* debug print switch (func_001ED990) */
     s8 f3C;
-    u8 pad3D[0x4F - 0x3D];
+    u8 pad3D[0x48 - 0x3D];
+    s8 f48;
+    u8 f49;
+    u8 pad4A[0x4F - 0x4A];
     s8 f4F;
     u8 pad50[0x2];
     s8 f52;
@@ -2327,7 +2363,7 @@ typedef struct GameState {
     s32 f195C[8];
     s32 f197C;
     s32 f1980;
-    u8 pad1984[0x1986 - 0x1984];
+    s16 f1984;
     s16 h1986;
     s8 f1988; /* scene indices set by MsBattleLabelExe */
     s8 f1989;
@@ -2376,9 +2412,10 @@ typedef struct GameState {
     s8 f2104;
     s8 f2105;
     s8 f2106;
-    u8 f2107;
+    s8 f2107;
     s8 f2108;
-    u8 pad2109[2];
+    s8 f2109;
+    s8 f210A;
     s8 f210B; /* set by func_001B0528 when monsters were registered */
     s8 f210C; /* passed to MsSetFirstCTB */
     u8 pad210D[1];

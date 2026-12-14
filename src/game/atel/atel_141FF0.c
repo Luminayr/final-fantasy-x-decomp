@@ -422,7 +422,7 @@ void AtelSkipReqLevel(int id, int x) {
     func_00142988(AtelGetBasicWork(id), x, 0);
 }
 
-int AtelSkipReqLevel2(int id, int v) {
+void AtelSkipReqLevel2(int id, int v) {
     func_00142988_v(AtelGetBasicWork(id), v, 1);
 }
 

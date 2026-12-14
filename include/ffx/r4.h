@@ -236,7 +236,7 @@ void func_001F6AA8(int a, int b, int c, int d, int e, int f, int g, int h);
 void func_001F3A00(int a, void *b, int c, int d, int e, int f, int g, int h, int i);
 
 extern u32 D_0066B584;
-int func_001AF320(void);
+u8 *func_001AF320(void);
 
 #endif
 
