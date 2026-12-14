@@ -19,7 +19,7 @@ __asm__(".align 3");
 u8 *func_001238C8(u8 *output, const u8 *source);
 INCLUDE_HASM("game/main/sg_1238B0", func_001238C8);
 
-u8 *func_001239CC(u8 *output, const volatile u64 *descs, int count);
+u8 *func_001239CC(u8 *output, const u64 *descs, int count);
 INCLUDE_HASM("game/main/sg_1238B0", func_001239CC);
 
 
@@ -43,7 +43,6 @@ void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
     MIPS_LUI_HI(normals, D_00580E04);
     __asm__ volatile("lw %0, %%lo(D_00580E04)(%0)" : "+r"(normals) : : "memory");
-    __asm__ volatile("" : "=r"(zero)); /* DEBT(FAKE): Model the implicit value of zero without emitting a definition. */
     do {
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = indices[0];
@@ -88,7 +87,6 @@ void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
 
     MIPS_LUI_HI(vertices, D_00580E00);
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
-    __asm__ volatile("" : "=r"(zero)); /* DEBT(FAKE): Model the implicit value of zero without emitting a definition. */
     do {
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = *(const u16 *)indices;
@@ -113,8 +111,8 @@ void func_00123CD0(void)
 {
 }
 
-void func_00123CD8(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00123CD8(const u16 *records, Vec4 *dst, const Vec4 *matrix);
 INCLUDE_HASM("game/main/sg_1238B0", func_00123CD8);
 
-void func_00123EC4(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00123EC4(const u16 *records, Vec4 *dst, const Vec4 *matrix);
 INCLUDE_HASM("game/main/sg_1238B0", func_00123EC4);

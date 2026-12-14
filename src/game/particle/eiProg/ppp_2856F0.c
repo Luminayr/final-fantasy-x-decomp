@@ -595,7 +595,7 @@ void func_00286940(Req6630 *req)
 
     do {
         s16 count = *(s16 *)(hdr + 2);
-        register u8 *tri __asm__("$17");
+        u8 *tri;
 
         __asm__ volatile("" : "+r"(count)); /* DEBT(ORDER): keep lh count before hdr[1] branch */
         if (hdr[1] != 0) {
@@ -616,7 +616,7 @@ void func_00286940(Req6630 *req)
                 u16 i1 = *(u16 *)(tri + 0xE);
                 u16 i2 = *(u16 *)(tri + 0x10);
                 s16 *p;
-                register u32 clipped __asm__("$3");
+                u32 clipped;
 
                 p = (s16 *)(pts + i0 * 6);
                 *(s32 *)(spr + 0x60) = p[0];
@@ -646,7 +646,6 @@ void func_00286940(Req6630 *req)
 
                 PPP_REFRACT_DRAW_TRI(spr, pkt, useCache, readCache, refractMode, cachePtr, clipped);
                 if (clipped == 0) {
-                    __asm__("" : "+r"(clipped)); /* DEBT(CSE): keep $zero instead of v1 in div/call */
                     func_002B2AD8(pkt, 0xE, *(s32 *)(spr + 0xC8) / 0x3000, 0);
                     pkt += 0xE0;
                 }
