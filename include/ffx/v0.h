@@ -153,8 +153,8 @@ void func_0013B488(Actor *a, float v);
 
 void AtelSetPos3d(Actor *a, int flag, float x, float y, float z); /* same as q1.h */
 
-void func_0013D928(int a, int *p, float f); /* same as q1.h */
-void func_0013D9D0(int a, int *p, float f); /* same as q1.h */
+void func_0013D928(float *out, ScriptSpline *path, float f); /* same as q1.h */
+void func_0013D9D0(float *out, ScriptSpline *path, float f); /* same as q1.h */
 
 int func_002D4850(float w, float x, float y, float z);
 float func_002D4338(float a);

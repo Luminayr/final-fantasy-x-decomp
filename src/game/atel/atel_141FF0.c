@@ -452,7 +452,7 @@ void func_00142B50(Actor *a, ActorBind *s, int n) {
         temp_v0->start.x = st->x;
         temp_v0->start.y = st->y;
         temp_v0->start.z = st->z;
-        temp_v0->scriptData = 0;
+        temp_v0->spline = 0;
         temp_v0->target.x = st->x;
         temp_v0->target.y = st->y;
         temp_v0->target.z = st->z;

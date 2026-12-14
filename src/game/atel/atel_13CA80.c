@@ -546,44 +546,44 @@ int func_0013D8D0(Actor *a, float w, float x, float y, float z) {
     return func_002D4850(w, x - st->x, 0.0f, z - st->z);
 }
 
-void func_0013D928(int a, int *p, float f) {
+void func_0013D928(float *out, ScriptSpline *path, float f) {
     if (f < 0.0f) {
         f = 0.0f;
     }
     if (f > 1.0f) {
         f = 1.0f;
     }
-    TkMtCalcSpline(a, p + 4, p[0], f);
+    TkMtCalcSpline(out, path->points, path->count, f);
 }
 
-void func_0013D960(int a, int *p, float f) {
+void func_0013D960(float *out, ScriptSpline *path, float f) {
     if (f < 0.0f) {
         f = 0.0f;
     }
     if (f > 1.0f) {
         f = 1.0f;
     }
-    func_002D5188(a, p + 4, p[0], f);
+    func_002D5188(out, path->points, path->count, f);
 }
 
-void func_0013D998(int a, int *p, float f) {
+void func_0013D998(float *out, ScriptSpline *path, float f) {
     if (f < 0.0f) {
         f = 0.0f;
     }
     if (f > 1.0f) {
         f = 1.0f;
     }
-    func_002D5450(a, p + 4, p[0], f);
+    func_002D5450(out, path->points, path->count, f);
 }
 
-void func_0013D9D0(int a, int *p, float f) {
+void func_0013D9D0(float *out, ScriptSpline *path, float f) {
     if (f < 0.0f) {
         f = 0.0f;
     }
     if (f > 1.0f) {
         f = 1.0f;
     }
-    func_002D5448(a, p + 4, p[0], f);
+    func_002D5448(out, path->points, path->count, f);
 }
 
 void func_0013DA08(Actor *a, void *op)
@@ -735,11 +735,11 @@ void func_0013DB38(Actor *a, ActorBind *op)
             s->f08 += 1.0f;
             if (t < 0.0f) t = 0.0f;
             if (t > 1.0f) t = 1.0f;
-            if (s->scriptData != 0) {
+            if (s->spline != 0) {
                 if (flags == 5) {
-                    func_0013D928((int)pos, s->scriptData, t);
+                    func_0013D928(pos, s->spline, t);
                 } else {
-                    func_0013D9D0((int)pos, s->scriptData, t);
+                    func_0013D9D0(pos, s->spline, t);
                 }
                 func_002D45C0(&st->f20, &st->f24, st->x, st->y, st->z, pos[0], pos[1], pos[2]);
                 st->f0C = func_002D4290(func_002D4278(pos[0] - st->x, pos[1] - st->y, pos[2] - st->z));
@@ -1184,7 +1184,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         if (s->f08 > s->f0C) {
             func_0013BD70(a, -1);
             s->flags = 0;
-            s->scriptData = 0;
+            s->spline = 0;
         }
         break;
     default: {

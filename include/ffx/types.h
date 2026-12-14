@@ -521,13 +521,28 @@ typedef struct AtelAngles {
     float yaw, pitch, roll;
 } AtelAngles;
 
+/* Script variable shared by actor movement and camera spline commands.
+   The 16-byte header is followed by count four-component control points. */
+typedef struct ScriptSpline {
+    s32 count;
+    u8 flags;
+    u8 pad05[11];
+    Vec4 points[0];
+} ScriptSpline;
+
+/* Battle playback buffers reserve slot zero for the script header. */
+typedef union SplineBuffer {
+    ScriptSpline path;
+    float slots[33][4];
+} SplineBuffer;
+
 typedef struct ActorSlot {
     u16 targetActor;
     u16 flags;
     s16 frameLimit;
     s16 elapsedFrames;
     float f08, f0C, f10;
-    void *scriptData;
+    ScriptSpline *spline;
     float f18;
     AtelPosition start;
     AtelPosition target;
@@ -2009,8 +2024,6 @@ typedef struct R2Limit {
 } R2Limit;
 
 /* 0x130-byte area block, four of them in each Unk317120Rec at 0xC0 */
-typedef struct R2AreaObj { u8 pad0[4]; u8 flags; } R2AreaObj; /* DEBT(NAME): object from AtelGetRealVarAdrs, only flags known */
-
 typedef struct R2Area {
     s8 b00;
     u8 b01;
@@ -2020,7 +2033,7 @@ typedef struct R2Area {
     u8 b05;
     u8 b06;
     s8 b07;     /* bit flags */
-    R2AreaObj *obj;
+    ScriptSpline *obj;
     u16 actorIds[2]; /* 0xFFFF means no actor */
     u8 pad_10[0xC];
     u8 b1C;

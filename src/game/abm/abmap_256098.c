@@ -15,6 +15,7 @@
 #undef func_002571B8
 #undef func_00257E60
 
+float spline_get_near_point(); /* DEBT(TYPE): this stub also calls the search without setting arguments. */
 float spline_get_near_point_init(); /* DEBT(TYPE): This stub forwards incoming registers without setting arguments. */
 
 void func_00256098(void)

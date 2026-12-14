@@ -86,7 +86,7 @@ void func_001D2958(int arg0)
     case 0:
         break;
     case 7: {
-        BtlCommandWork *sp;
+        ScriptSpline *sp;
         u16 cnt = ++chr->f112;
 
         if (cnt >= chr->f11A) {
@@ -96,12 +96,12 @@ void func_001D2958(int arg0)
         if (chr->accelFrames == 2) {
             MsSetBallSpline(arg0);
         }
-        sp = &D_00662670[chr->accelFrames];
-        TkMtCalcSpline((s32)pos, (u8 *)sp + 0x10, sp->count, (float)chr->f112 / (float)chr->f11A);
+        sp = &D_00662670[chr->accelFrames].path;
+        TkMtCalcSpline(pos, sp->points, sp->count, (float)chr->f112 / (float)chr->f11A);
         MsSetChrPos(arg0, pos);
         {
             register int a __asm__("$3") = chr->f112;
-            func_002D5188((s32)pos, (u8 *)sp + 0x10, sp->count, (float)a / (float)chr->f11A);
+            func_002D5188(pos, sp->points, sp->count, (float)a / (float)chr->f11A);
         }
         if ((double)chr->f12C != 0.0) {
             if ((double)func_001AC2D0(pos) != 0.0) {
@@ -850,7 +850,7 @@ void MsMoveSplineRegist(u32 idx, int chr_id, int mode, const float *pos)
         if (cnt < 0x20) {
             u_long128 *dst;
             D_00662660[idx] = cnt + 1;
-            dst = (u_long128 *)((u8 *)&D_00662670[idx] + (cnt + 1) * 0x10);
+            dst = (u_long128 *)((u8 *)&D_00662670[idx] + (cnt + 1) * sizeof(Vec4));
             if (pos != 0) {
                 MMI_COPY_LQ_T0(dst, pos);
                 MMI_COPY_SQ_T0(dst);
@@ -873,7 +873,7 @@ void MsMoveSpline(s32 a, s32 b, s32 c, float f, s32 d)
         count = D_00662660[a];
         if (count > 0)
         {
-            D_00662670[a].count = count;
+            D_00662670[a].path.count = count;
             chr = MsGetChr(b);
             chr->fD5 = 7;
             chr->f11A = (u16) c;
@@ -924,13 +924,13 @@ void MsGetChrPredictPos(int id, float *out)
     mode = chr->fD5 & 0x7F;
     cnt = chr->f112;
     if (mode == 7) {
-        BtlCommandWork *sp;
+        ScriptSpline *sp;
         cnt += D_00662CB0;
         if (cnt > chr->f11A) {
             cnt = chr->f11A;
         }
-        sp = &D_00662670[chr->accelFrames];
-        TkMtCalcSpline((s32)tmp, (u8 *)sp + 0x10, sp->count, (float)cnt / (float)chr->f11A);
+        sp = &D_00662670[chr->accelFrames].path;
+        TkMtCalcSpline(tmp, sp->points, sp->count, (float)cnt / (float)chr->f11A);
         func_001AC3D0(out, out, tmp);
     } else if (mode != 0) {
         float ret = MsGetMoveTargetPos(id, chr, chr->fD5, tmp, &flag);

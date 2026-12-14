@@ -403,8 +403,8 @@ void func_0013B440(Actor *a, float f) {
     a->slot[a->slotIdx].f10 = f;
 }
 
-void func_0013B458(Actor *a, void *data) {
-    a->slot[a->slotIdx].scriptData = data;
+void func_0013B458(Actor *a, ScriptSpline *data) {
+    a->slot[a->slotIdx].spline = data;
 }
 
 void func_0013B470(Actor *a, float v) {

@@ -245,10 +245,9 @@ void func_001AB668(int a, int b, int c, float f, int d, int e, int g);
 void func_001ABFD8(int, int);
 void func_001574A8(int, int);
 void func_001574F8(int, int);
-int func_00157208(int, int);
-void func_001A8C28(int a, int b, R2AreaObj *obj, float f, int type);
-struct R2AreaObj;
-void func_001A7530(int h, int which, struct R2AreaObj *var, int n);
+ScriptSpline *func_00157208(Actor *a, int i);
+void func_001A8C28(int a, int b, ScriptSpline *obj, float f, int type);
+void func_001A7530(int h, int which, ScriptSpline *var, int n);
 
 /* prototypes of functions defined in chunks c_146180..c_156900 */
 void func_00146E30(void);

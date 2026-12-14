@@ -65,20 +65,20 @@ int func_001571D8(Actor *a, int *p, ScriptCtx *ctx)
     return r;
 }
 
-int func_00157208(int a, int i)
+ScriptSpline *func_00157208(Actor *a, int i)
 {
-    Rec58F9F0 *rec;
+    ScriptSpline *rec;
 
     if ((u32)i < 2) {
-        rec = &D_0058F9F0[i];
+        rec = &D_0058F9F0[i].path;
         if (D_0058F9E0[i] < 3) {
             return 0;
         }
-        rec->n = D_0058F9E0[i];
+        rec->count = D_0058F9E0[i];
     } else {
         rec = AtelGetRealVarAdrs(a, i);
     }
-    return (int)rec; /* DEBT(CAST): q2.h declares an int result */
+    return rec;
 }
 
 int func_00157278(Actor *a, void *op, ScriptCtx *ctx, int which)
@@ -87,7 +87,7 @@ int func_00157278(Actor *a, void *op, ScriptCtx *ctx, int which)
     int n = AtelPopStackInteger(a, ctx);
     float y = AtelPopStackFloat(a, ctx);
     float x = AtelPopStackFloat(a, ctx);
-    int v = func_00157208(a, AtelPopStackInteger(a, ctx));
+    ScriptSpline *v = func_00157208(a, AtelPopStackInteger(a, ctx));
 
     if (v) {
         MsCameraSetSpline(h, which, v, x, y, n);
@@ -155,20 +155,13 @@ void func_001574A8(int h, int which)
     }
 }
 
-typedef struct {
-    struct {
-        float v[3];
-        float fC;
-    } pt[33];
-} Rec58F9F0Pts;
-
 void func_001574F8(int h, int which) {
     int cur = func_001A6738(h);
     if (cur == h) {
         which &= 1;
         if (D_0058F9E0[which] < 32) {
             int i;
-            float *dst = ((Rec58F9F0Pts *)D_0058F9F0)[which].pt[++D_0058F9E0[which]].v;
+            float *dst = D_0058F9F0[which].slots[++D_0058F9E0[which]];
             Unk314840 *u = &D_00314840[(u8)cur];
             float *src = u->rec[which].v50;
             for (i = 0; i < 3; i++) {
@@ -182,12 +175,12 @@ void func_001574F8(int h, int which) {
 int func_001575D8(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v1;
-    int v2;
+    ScriptSpline *v2;
 
     v1 = AtelPopStackInteger(a, ctx);
     v2 = func_00157208(a, AtelPopStackInteger(a, ctx));
     if (v2) {
-        func_001A8C28(func_00154218(a, 0, 0), 0, (R2AreaObj *)v2, 0.0f, v1);
+        func_001A8C28(func_00154218(a, 0, 0), 0, v2, 0.0f, v1);
     }
     return 0;
 }
@@ -196,13 +189,13 @@ int func_00157668(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v1;
     float f;
-    int v2;
+    ScriptSpline *v2;
 
     v1 = AtelPopStackInteger(a, ctx);
     f = AtelPopStackFloat(a, ctx);
     v2 = func_00157208(a, AtelPopStackInteger(a, ctx));
     if (v2) {
-        func_001A8C28(func_00154218(a, 0, 0), 0, (R2AreaObj *)v2, f, v1);
+        func_001A8C28(func_00154218(a, 0, 0), 0, v2, f, v1);
     }
     return 0;
 }
@@ -210,12 +203,12 @@ int func_00157668(Actor *a, void *op, ScriptCtx *ctx)
 int func_00157710(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v1;
-    int v2;
+    ScriptSpline *v2;
 
     v1 = AtelPopStackInteger(a, ctx);
     v2 = func_00157208(a, AtelPopStackInteger(a, ctx));
     if (v2) {
-        func_001A7530(func_00154218(a, 0, 0), 1, (struct R2AreaObj *)v2, v1);
+        func_001A7530(func_00154218(a, 0, 0), 1, v2, v1);
     }
     return 0;
 }

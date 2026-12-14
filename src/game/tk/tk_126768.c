@@ -37,8 +37,8 @@ float func_00126908(Actor *a, void *op, ScriptCtx *ctx)
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
 
-    x = (int)AtelGetRealVarAdrs(a, x); /* DEBT(CAST): keep the spline input in its operand register */
-    TkMtCalcSpline((int)AtelGetRealVarAdrs(a, y), (void *)x, c, f);
+    x = (int)AtelGetRealVarAdrs(a, x); /* DEBT(CAST): reuse the input operand register for the resolved point table. */
+    TkMtCalcSpline(AtelGetRealVarAdrs(a, y), (Vec4 *)x, c, f);
     return 0.0f;
 }
 

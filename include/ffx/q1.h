@@ -405,7 +405,7 @@ void func_0013B3F8(Actor *a, int i, float f);
 
 
 
-void func_0013B458(Actor *a, void *data);
+void func_0013B458(Actor *a, ScriptSpline *data);
 ActorSlot *func_0013BCC8(Actor *a);
 
 int func_0013AF90(int id);
@@ -491,10 +491,10 @@ void func_0013D830(int id, float f);
 void func_0013D858(float f);
 int func_0013D868(Actor *a, float w, float x, float y, float z);
 int func_0013D8D0(Actor *a, float w, float x, float y, float z);
-void func_0013D928(int a, int *p, float f);
-void func_0013D960(int a, int *p, float f);
-void func_0013D998(int a, int *p, float f);
-void func_0013D9D0(int a, int *p, float f);
+void func_0013D928(float *out, ScriptSpline *path, float f);
+void func_0013D960(float *out, ScriptSpline *path, float f);
+void func_0013D998(float *out, ScriptSpline *path, float f);
+void func_0013D9D0(float *out, ScriptSpline *path, float f);
 
 AtelSignal *func_0013D7A8(Actor *a, ActorBind *op);
 

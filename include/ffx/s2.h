@@ -27,11 +27,8 @@ typedef struct S2Ent {
     u8 pad[0x38];
 } S2Ent;
 
-typedef struct S2EntObj {
-    u32 flags;
-    u8 pad[0xC];
-    u8 sub[1];
-} S2EntObj;
+float spline_get_near_point_init(ScriptSpline *sp, float x, float y, float z, int flag);
+float spline_get_near_point(ScriptSpline *sp, float x, float y, float z, float *ox, float *oy, float *oz, int flag);
 
 extern void func_0019A910(S2Ent *e, void *sub);
 

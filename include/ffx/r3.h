@@ -115,8 +115,7 @@ int MsSetBtlCommand(GsEnt48 *p, int a, int b);
 int func_001EB048(int id, int a, int b, int c, int d, int e);
 int MsCameraFree(int h);
 /* DEBT(NAME): command work has a count at zero and a 0x210-byte stride, indexed by channel 0..2. */
-typedef struct BtlCommandWork { int count; u8 pad4[0x20C]; } BtlCommandWork;
-extern BtlCommandWork D_00662670[3];
+extern SplineBuffer D_00662670[3];
 
 void func_001CD900(int id, BtlChr *chr);
 
