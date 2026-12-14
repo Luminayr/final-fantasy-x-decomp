@@ -302,7 +302,7 @@ extern char D_0056C6B0[]; /* "yiMemory.c", source file name handed to the alloca
 
 extern u8 D_0030DE19;
 
-extern void (**D_00595F64)(void);
+extern SaTaskGroup *D_00595F64;
 
 typedef struct Obj17A110 { /* DEBT(NAME): named after its chunk; only cleared members are known */
     u8 v00[0x10];  /* three 16-byte blocks copied with func_0017AB10 */

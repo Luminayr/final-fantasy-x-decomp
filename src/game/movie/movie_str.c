@@ -2154,7 +2154,7 @@ void chr_texanim_del(int i)
     case 1:
         p = (ChrMovieBuf *)D_0078D898[i].work;
         if (p != 0) {
-            p->state.task->leave();
+            p->state.task->leave.fn();
             func_0011D590(D_0078D898[i].work, 0xA);
             D_0078D898[i].work = 0;
             D_00591F48 = 0;
@@ -2172,13 +2172,12 @@ void chr_texanim_del(int i)
     D_0078D898[i].header = 0;
 }
 
-SaTaskGroup *sa_task_init(int n);
 
 void chr_movie_main(int i)
 {
     ChrMovieBuf *p = (ChrMovieBuf *)D_0078D898[i].work;
     SaTaskGroup *t;
-    ChrMovieBuf **r;
+    SaTask *r;
 
     if (p == 0) {
         func_0011C348(0x40);
@@ -2186,10 +2185,10 @@ void chr_movie_main(int i)
         t = sa_task_init(1);
         p->state.task = t;
         p->state.file = D_0078D898[i].header;
-        r = (ChrMovieBuf **)t->call((int)func_001600E0, 1, 0);
+        r = t->call.characterMovie(func_001600E0, 1, 0);
         D_0078D898[i].work = (s32)p;
-        *r = p;
+        r->args.characterMovie = p;
         p->state.stop = 0;
     }
-    p->state.task->enter();
+    p->state.task->enter.fn();
 }

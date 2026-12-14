@@ -24,20 +24,6 @@ struct Sys597F00;
 struct S58FE54;
 
 /* ---- sa_task.c (task groups, c_170BC4/c_171C98); ELF strings "sa_task.c", "i!=TASK_GRUPE_MAX" ---- */
-/* DEBT(NAME): member names guessed from sa_task_init2 (asm), which fills the record */
-typedef struct SaTaskGroup {
-    void (*enter)(void);            /* from D_0030E8E8[group] */
-    void (*leave)(void);            /* from D_0030E908[group] */
-    int (*call)(int a, int b, int c); /* from D_0030E8C8[group] */
-    char *stack;                    /* 16-byte aligned area after the header */
-    char *work;                     /* stack + n * 0x1310 */
-    char *work2;                    /* work + 0x370 */
-    int n;
-    int count;
-    int group;
-    int owned;                      /* != 0: freed through func_0011D590 */
-} SaTaskGroup;
-
 extern char D_0056C190[]; /* "sa_task.c" */
 
 /* ---- misc ---- */
@@ -78,6 +64,7 @@ void yiRender_reset(struct Sys597F00 *s);
 void Yn_BgInit(void);
 void *func_0017DBA0(int size);
 int sa_task_buff_size_get(int n);
+SaTaskGroup *sa_task_init(int n);
 SaTaskGroup *sa_task_init2(int n, SaTaskGroup *t, int owned);
 /* DEBT(NAME): header with 0x1C section offsets at 0x10 (func_00172450 returns a section size) */
 typedef struct SecHdr {
@@ -159,23 +146,12 @@ extern char D_00597988[0x40]; /* path of the async read job */
 extern u8 *D_005979C8;
 extern int D_005979CC;
 extern s64 D_005979D0;
-extern s8 D_0030DE34;
 extern int D_0058FE68;
 extern int D_0058FE6C;
 extern int D_0030DE54;
 int hdd_rmode_get(int i);
 void func_0020D468(void);
-/* Movie task group prefix. The third slot starts a task with its work pointer. */
-typedef struct MovIf {
-    void (*enter)(void);
-    void (*leave)(void);
-    union {
-        MovieWork **(*start)(void (*)(MovieWork *), int, int);
-        void (*stream)(void (*)(void), int, int);
-        void (*streamWithGroup)(void (*)(void), int, int, struct MovIf *);
-    } call;
-} MovIf;
-extern MovIf *D_0030D418;
+extern SaTaskGroup *D_0030D418;
 extern char D_0056BEA8[]; /* "hdd_format_check_in" */
 extern char D_0056BEC8[]; /* "hdd_format_check_out" */
 int func_002FEC98(char *dev, int cmd, void *arg, int arglen, void *buf, int buflen); /* devctl */

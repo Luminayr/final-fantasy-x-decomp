@@ -7,11 +7,9 @@
 #include "ffx/g1.h"
 #include "ffx/b0.h"
 #include "ffx/u1.h"
-#define D_0030DE34 v1_D_0030DE34 /* DEBT(TYPE): v1.h guesses another type for this datum */
 #include "ffx/v1.h"
 #undef func_00163FF0
 #undef func_001631F0
-#undef D_0030DE34
 
 int func_00162618(void) {
     if (func_001BD360() == 0) {
@@ -662,7 +660,6 @@ void func_00254A38(void);
 void pc_fat_index_filename_set(void);
 int hdd_install_check(int a);
 void hdd_install_init(int a);
-void *sa_task_init(int n);
 void func_00165398(int v);
 void func_001655A8(int a);
 u8 *func_002558E0(void);
@@ -683,7 +680,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
     vcd->request_index = idx;
     vcd->reading = 1;
     vcd->fd5C = 0;
-    start_tick = ((SlotTaskContext *)D_0057CB9C)->count;
+    start_tick = ((SaTaskGroup *)D_0057CB9C)->count;
     len = vrec->stored_size;
     hdd = func_00165D20(vrec->file_type, vrec->file_id);
     if (hdd != 0) {
@@ -764,7 +761,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
         }
     }
 done:
-    start_tick = ((SlotTaskContext *)D_0057CB9C)->count - start_tick;
+    start_tick = ((SaTaskGroup *)D_0057CB9C)->count - start_tick;
     D_0030DE00 = start_tick;
     D_0030DE04 = D_00595F58;
     if (vrec->completion.address != 0) {
@@ -1129,7 +1126,7 @@ void func_00164840(void)
         func_001577A8(D_0056BC00, (char *)D_0056BB20, 0x63B);
     }
     while (check_4840() != 0x40) {
-        (*D_00595F64)();
+        D_00595F64->enter.fn();
         func_002D3FF0(0);
     }
 }
@@ -1399,7 +1396,7 @@ void CdEnvInit(int mode)
     D_0078E498.request_index = -1;
     D_0078E498.reading = 0;
     D_0078E498.resetQueue();
-    ((void (*)(void *, int, int))((void **)D_00595F64)[2])(func_00164A40, 1, 0);
+    D_00595F64->call.start(func_00164A40, 1, 0);
     func_00166390();
 }
 
@@ -1536,7 +1533,7 @@ void func_001655A8(int a)
 }
 
 void func_001656D8(void) {
-    (*D_00595F64)();
+    D_00595F64->enter.fn();
 }
 
 void func_00165700(void *buf, int size)

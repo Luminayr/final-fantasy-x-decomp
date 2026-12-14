@@ -102,7 +102,7 @@ typedef union {
 } ToRegVal;
 
 extern ToRegVal *_to_D_00597E30 __asm__("D_00597E30");
-extern void (**D_0030E064)(void);
+extern SaTaskGroup *D_0030E064;
 extern To30E070 _to_D_0030E070 __asm__("D_0030E070");
 extern int (**D_0030E098)(int);
 void TOMenuHelpSetExtMode(int, int);
@@ -401,7 +401,7 @@ void func_00169B10(void)
     int idx;
 
     if (D_0030E064 != 0) {
-        D_0030E064[0]();
+        D_0030E064->enter.fn();
     }
     func_0020D540();
     D_00597A1A = func_00220318();
@@ -1358,7 +1358,7 @@ void func_0016B4E0(void)
     dvd_hdd_copy_system_cnf_buff = 0;
     D_0030E05C = 0;
     if (D_0030E064 != 0) {
-        D_0030E064[1]();
+        D_0030E064->leave.fn();
         D_0030E064 = 0;
     }
     D_0030E068 = 0;
@@ -1635,8 +1635,7 @@ void func_002202D0(void);
 struct FtcHdr;
 int TOFTCTransfer(struct FtcHdr *p);
 int sa_task_buff_size_get(int);
-struct SaTaskGroup;
-struct SaTaskGroup *sa_task_init2(int n, struct SaTaskGroup *grp, int owned);
+SaTaskGroup *sa_task_init2(int n, SaTaskGroup *grp, int owned);
 void func_0016B7D8(void);
 void func_00162CD8(u8);
 void hdd_ins_size_check(void);
@@ -1723,9 +1722,9 @@ void func_0016BCE0(u32 arg0)
     TOFTCTransfer((struct FtcHdr *)D_0030E060);
 
     {
-        void **tsk = (void *)sa_task_init2(1, (struct SaTaskGroup *)func_0016BB88(1, sa_task_buff_size_get(1)), 0);
-        D_0030E064 = (void (**)(void))tsk;
-        ((void (*)(void (*)(void), int, int))tsk[2])(func_0016BCA0, 1, 0);
+        SaTaskGroup *tsk = sa_task_init2(1, (SaTaskGroup *)func_0016BB88(1, sa_task_buff_size_get(1)), 0);
+        D_0030E064 = tsk;
+        tsk->call.start(func_0016BCA0, 1, 0);
     }
 
     _to_D_00597E30 = (ToRegVal *)func_0016BB88(1, 0x400);

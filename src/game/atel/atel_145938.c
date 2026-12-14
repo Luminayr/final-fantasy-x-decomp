@@ -1431,7 +1431,7 @@ void func_001481F0(void) {
     func_002D7C28(-2);
     func_00149200();
     func_00138C08();
-    func_0014DB70(6);
+    func_0014DB70(ATEL_MOVIE_RELEASE);
     temp_16 = AtelChangeCurrentCtrl(0);
     D_0058E3D8->flags.w |= 0x80;
     D_0058E3D8->f210.w |= 2;

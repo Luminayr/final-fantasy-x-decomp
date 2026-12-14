@@ -26,6 +26,23 @@ typedef struct W3Whole {
     float m[4][4];
 } W3Whole;
 
+/* Saved by ATEL. Stopping playback may retain the decoded movie allocation. */
+enum AtelMovieState {
+    ATEL_MOVIE_IDLE = 0,
+    ATEL_MOVIE_LOAD = 1,
+    ATEL_MOVIE_READY = 2,
+    ATEL_MOVIE_CHANGE_FLAGS = 3,
+    ATEL_MOVIE_STOP_KEEP_BUFFERS = 4,
+    ATEL_MOVIE_PLAYING = 5,
+    ATEL_MOVIE_RELEASE = 6
+};
+
+typedef struct AtelMovieRequest {
+    s32 id;
+    s32 flags;
+    s32 state;
+} AtelMovieRequest;
+
 typedef struct MovieHeader {
     u32 ipuControl;
     u8 delay;
@@ -56,6 +73,68 @@ typedef struct MovieWork {
     u8 padF715E[2];
     MovieHeader *buffer;
 } MovieWork;
+
+/* The EE trampoline loads a0..a3 from the first quadword of a task.
+ * Callers fill only the words consumed by the selected entry point. */
+union ChrMovieBuf;
+typedef void (*SaTaskEntry)();
+/* Shared save area for a suspended task and the scheduler that resumes it.
+ * The first activation restores the entry point into s0. */
+typedef struct SaTaskContext {
+    union { SaTaskEntry entry; u_long128 s0; } first;
+    u_long128 s1ToS7[7];
+    u_long128 resume, stackPointer, framePointer, globalPointer, k1;
+    u_long128 fp[32];
+} SaTaskContext;
+
+typedef struct SaTask {
+    union {
+        s32 words[4];
+        MovieWork *movie;
+        union ChrMovieBuf *characterMovie;
+    } args;
+    u_long128 arg; /* Second start parameter, separate from the callback argument words. */
+    u_long128 priority; /* Index into the 16 run queues. */
+    SaTaskContext context;
+    u_long128 delay; /* Decremented before each resume. */
+    u8 stack[0x1000];
+} SaTask;
+
+/* Each priority queue has a head and tail. Nodes hold the task and next link. */
+typedef struct SaTaskLink {
+    union { SaTask *task; struct SaTaskLink *head; u_long128 raw; } first;
+    union { struct SaTaskLink *next, *tail; u_long128 raw; } second;
+} SaTaskLink;
+
+typedef struct SaScheduler {
+    SaTaskContext context;
+    union { SaTask *task; u_long128 raw; } active;
+    u_long128 prioritiesLeft, taskCount;
+    union { SaTaskLink *ptr; u_long128 raw; } nextQueue, currentLink;
+    u8 pad320[0x50];
+} SaScheduler;
+
+typedef SaTask *(*SaTaskStart)(void (*entry)(void), int arg, int priority);
+typedef void (*SaTaskHook)(void);
+struct SaTaskGroup;
+typedef union { SaTaskHook fn; s32 address; } SaHookSlot;
+typedef union {
+    s32 address;
+    SaTaskStart start;
+    SaTask *(*movie)(void (*)(MovieWork *), int, int);
+    SaTask *(*characterMovie)(void (*)(union ChrMovieBuf *), int, int);
+    SaTask *(*streamWithGroup)(void (*)(void), int, int, struct SaTaskGroup *);
+} SaStartSlot;
+typedef struct SaTaskGroup {
+    SaHookSlot enter, leave;
+    SaStartSlot call;
+    union { SaTask *ptr; s32 address; } tasks;
+    union { SaScheduler *ptr; s32 address; } scheduler;
+    union { SaTaskLink *ptr; s32 address; } queues;
+    s32 capacity, count, group, owned;
+} SaTaskGroup;
+
+typedef union { SaTaskGroup *group; s32 address; } SaGroupRef;
 
 typedef struct CdModelArgs {
     s32 is_object;
@@ -2455,9 +2534,7 @@ typedef struct SaveData {
     /* 0xD4 */ u16 xD4;
     /* 0xD6 */ u8 xD6;
     /* 0xD7 */ u8 xD7;
-    /* 0xD8 */ s32 xD8;
-    /* 0xDC */ s32 xDC;
-    /* 0xE0 */ s32 xE0;
+    /* 0xD8 */ AtelMovieRequest movie;
     /* 0xE4 */ AtelBattleEndStatus battleEnd;
     /* 0xE8 */ u16 dispatchAllBattleEndSignals;
     /* 0xEA */ u16 xEA;

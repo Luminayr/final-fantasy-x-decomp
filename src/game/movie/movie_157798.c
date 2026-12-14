@@ -23,7 +23,6 @@
 /* DEBT(TYPE): Both resets clear six GPRs. The disabled camera ignores the missing f12 value. */
 void MsSetCameraMatrix(int a, int b, int c, int d, int e, int f);
 
-SaTaskGroup *sa_task_init(int n);
 
 /* DEBT(TYPE): movie calls clear a1. The single-argument startup call leaves a1 untouched. */
 void func_0011A5A0(int v, int unused);
@@ -157,7 +156,7 @@ void func_00157968(void)
             } else {
                 D_0058FE54->w505C0 |= 0x4040;
             }
-            D_0030D418->enter();
+            D_0030D418->enter.fn();
             func_001577F0();
             if (D_0058FE54->b5076D != 0) {
                 func_002545E0(D_0058FE54);
@@ -191,7 +190,7 @@ void func_00157968(void)
             break;
         case 2:
             if (D_0030D408 != 0) {
-                D_0030D418->enter();
+                D_0030D418->enter.fn();
             }
             break;
         }
@@ -469,7 +468,7 @@ void func_001585D0(void)
         D_0058FE68 = 0;
         D_0058FE6C = 0;
     }
-    D_0030D418->leave();
+    D_0030D418->leave.fn();
     D_0030D418 = 0;
     D_0030D3EC = 0;
     D_0030D410 = 0;
@@ -516,14 +515,14 @@ void func_00158768(void)
 {
     D_0058FE60->stop = 1;
     do {
-        D_0030D418->enter();
+        D_0030D418->enter.fn();
     } while (D_0058FE60->stop != 0);
     func_001600B8();
     if (D_0058FE60->ownsBuffers != 0) {
         func_0011D590(D_0058FE5C, 10);
         func_0011D590(D_0058FE58, 10);
     }
-    D_0030D418->leave();
+    D_0030D418->leave.fn();
     D_0030D418 = 0;
     D_0058FE58 = 0;
     D_0058FE5C = 0;
@@ -870,14 +869,14 @@ void func_00159148(char *a0, char *a1, int arg2)
     D_0030D406 = 0;
     s0 = sa_task_buff_size_get(1);
     {
-        void *t = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
+        SaTaskGroup *t = sa_task_init2(1, (void *)0x1B00000, 0);
         s16 (*f10)(int) = *(s16 (*volatile *)(int))&D_0078E498.f10;
         u8 *p68;
         register u8 *p6c __asm__("$3"); /* DEBT(REG): retain a separate v1 base for the second playback counter. */
         u8 *p50;
         __asm__("" : "+r"(f10)); /* DEBT(ORDER): load the group selector before writing the task group. */
         s0 += 0x1B00000;
-        *(void *volatile *)&D_0030D418 = t;
+        *(SaTaskGroup *volatile *)&D_0030D418 = t;
         __asm__("" : "+r"(s0) : "r"(f10), "r"(t)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
         p68 = (u8 *)0x590000;
         p6c = (u8 *)0x590000;
@@ -948,9 +947,9 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     D_0030D406 = 0;
     s0 = sa_task_buff_size_get(1);
     {
-        void *t = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
+        SaTaskGroup *t = sa_task_init2(1, (void *)0x1B00000, 0);
         s0 += 0x1B00000;
-        *(void *volatile *)&D_0030D418 = t;
+        *(SaTaskGroup *volatile *)&D_0030D418 = t;
     }
     *(volatile s32 *)&D_0058FE50 = s0;
     D_0058FE54 = (S58FE54 *)s0;
@@ -1057,7 +1056,7 @@ void func_001596C8(int a0, int a1)
     D_0030D40C = 0;
     D_0030D406 = 0;
     s0 = sa_task_buff_size_get(1);
-    D_0030D418 = (void *)sa_task_init2(1, (void *)0x1B00000, 0);
+    D_0030D418 = sa_task_init2(1, (void *)0x1B00000, 0);
     s0 += 0x1B00000;
     D_0058FE50 = s0;
     D_0058FE54 = (S58FE54 *)s0;
@@ -1116,7 +1115,7 @@ void func_001596C8(int a0, int a1)
     }
     D_0058FE54->b5076E = (a1 >> 11) & 1;
     {
-        register void (*fn)(void (*)(void), int, int) __asm__("$2") = D_0030D418->call.stream; /* DEBT(REG): load the stream task entry into v0 before passing the callback. */
+        register SaTaskStart fn __asm__("$2") = D_0030D418->call.start; /* DEBT(REG): load the stream task entry into v0 before passing the callback. */
         fn(func_0015CAE0, 1, 0);
     }
     func_00158508(0x100);
@@ -1192,16 +1191,16 @@ int func_00159CD8(const MovieHeader *header) {
     return (sizeof(MovieWork) + 0x3F + 0x3F) & ~0x3F;
 }
 
-void func_00159CE8(int flags, MovieHeader *a1, int a2, MovieWork *a3, void *a4)
+void func_00159CE8(int flags, MovieHeader *a1, int a2, MovieWork *a3, SaTaskGroup *group)
 {
-    MovieWork **task;
+    SaTask *task;
     MovieWork *p;
 
     if (_mov_D_0030D3E8 != 0) {
         func_001577A8(D_0056B7B0, D_0056B5C0, 0x6CC);
     }
     _mov_D_0030D3E8 = 1;
-    D_0030D418 = (void *)sa_task_init2(1, a4, 0);
+    D_0030D418 = sa_task_init2(1, group, 0);
     D_0058FE5C = (s32)a1;
     D_0058FE58 = (s32)a3;
     D_0058FE60 = a3;
@@ -1209,9 +1208,9 @@ void func_00159CE8(int flags, MovieHeader *a1, int a2, MovieWork *a3, void *a4)
     a3->bytes = a2;
     a3->buffer = a1;
     D_0058FE60->ownsBuffers = 0;
-    task = D_0030D418->call.start(func_0015FCA8, 0, 0);
+    task = D_0030D418->call.movie(func_0015FCA8, 0, 0);
     p = D_0058FE60;
-    *task = p;
+    task->args.movie = p;
     if (flags & 0x400) {
         D_0058FE64 = p->tbp0 = 0;
         D_0058FE64 = p->tbp1 = 0xD00;
@@ -1255,7 +1254,7 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     int id;
     SysVt *cd;
     int size;
-    MovieWork **task;
+    SaTask *task;
     MovieWork *p;
     int one;
 
@@ -1270,7 +1269,7 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     func_00159E80(id, &v0, &v4);
     cd->f10(v0);
     size = cd->f14(v4);
-    D_0030D418 = (MovIf *)sa_task_init(1);
+    D_0030D418 = sa_task_init(1);
     D_0058FE58 = (s32)user_malloc(sizeof(MovieWork) + 0x3F, 10, D_0056B5C0, 0x781);
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
@@ -1288,9 +1287,9 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
         p3b->ownsBuffers = one;
         D_0058FE60->group = v0;
     }
-    task = D_0030D418->call.start(func_0015FC20, 0, 0);
+    task = D_0030D418->call.movie(func_0015FC20, 0, 0);
     p = D_0058FE60;
-    *task = p;
+    task->args.movie = p;
     if (flags & 0x400) {
         D_0058FE64 = p->tbp0 = 0;
         D_0058FE64 = p->tbp1 = 0xD00;

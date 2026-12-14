@@ -1380,7 +1380,8 @@ s64 func_00165F70(s32 arg0);
 int get_hdd_inst_info(void);
 void *func_0016F108(int text_id);
 char *func_0016F368(int text_id); /* DEBT(NAME): text/string lookup, 0 -> default */
-int func_00171004(int a, int b, int c);
+SaTask *func_00171004(SaTaskEntry entry, int arg, int priority);
+SaTask *func_00171A88(SaTaskEntry entry, int arg, int priority);
 void func_0017135C(int n);
 void func_00171898(int n);
 void func_00171978(int n);

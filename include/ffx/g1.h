@@ -72,9 +72,7 @@ typedef struct TexAnimWorkNew {
 
 /* ---- c_161DA0 (func_00162CE8, func_00162D78) ---- */
 extern int D_0030DE30;
-#ifndef FFX_V1_H
 extern volatile u8 D_0030DE34;
-#endif
 void hd_file_read_th_main(void);
 
 /* ---- c_162DE0 (func_00162E00, func_001630B0, func_00163110, func_00163710) ---- */
@@ -94,7 +92,7 @@ void yiAssert(int cont, char *file, char *fmt, ...);
 
 /* ---- c_171718 (func_00171898) ---- */
 extern s32 D_0057CB98;
-extern s32 D_0057CB9C;
+extern s32 D_0057CB9C; /* DEBT(TYPE): active SaTaskGroup address stored as a word alongside the scheduler state. */
 extern s32 D_0057CBA0;
 extern s32 D_0057CBA4;
 extern s32 D_0057CBA8;

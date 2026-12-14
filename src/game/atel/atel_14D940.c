@@ -102,32 +102,32 @@ void func_0014DB28(int i, void *event)
 
 void func_0014DB70(s32 v)
 {
-    func_00124828()->xE0 = v;
+    func_00124828()->movie.state = v;
 }
 
 void func_0014DB98(s32 v)
 {
-    func_00124828()->xD8 = v;
+    func_00124828()->movie.id = v;
 }
 
 void func_0014DBC0(s32 v)
 {
-    func_00124828()->xDC = v;
+    func_00124828()->movie.flags = v;
 }
 
 s32 func_0014DBE8(void)
 {
-    return func_00124828()->xE0;
+    return func_00124828()->movie.state;
 }
 
 s32 func_0014DC08(void)
 {
-    return func_00124828()->xD8;
+    return func_00124828()->movie.id;
 }
 
 s32 func_0014DC28(void)
 {
-    return func_00124828()->xDC;
+    return func_00124828()->movie.flags;
 }
 
 void func_0014DC48(void)
@@ -160,23 +160,23 @@ s32 func_0014DCE0(void)
 
 void func_0014DD00(void)
 {
-    func_0014DB70(0);
+    func_0014DB70(ATEL_MOVIE_IDLE);
     D_0058F924 = 0;
-    D_0058F928 = 0;
-    D_0058F92C = 0;
+    D_0058F928.allocation = 0;
+    D_0058F92C.allocation = 0;
 }
 
 void func_0014DD38(int all)
 {
     func_00158D60();
     if (all) {
-        if (D_0058F92C) {
-            TkFree(D_0058F92C);
-            D_0058F92C = 0;
+        if (D_0058F92C.allocation) {
+            TkFree(D_0058F92C.allocation);
+            D_0058F92C.allocation = 0;
         }
-        if (D_0058F928) {
-            TkFree(D_0058F928);
-            D_0058F928 = 0;
+        if (D_0058F928.allocation) {
+            TkFree(D_0058F928.allocation);
+            D_0058F928.allocation = 0;
         }
         if (D_0058F924) {
             TkFree(D_0058F924);
@@ -188,19 +188,19 @@ void func_0014DD38(int all)
 void func_0014DDB8(void)
 {
     switch (func_0014DBE8()) {
-    case 4:
+    case ATEL_MOVIE_STOP_KEEP_BUFFERS:
         func_0014DD38(0);
         break;
-    case 0:
-    case 6:
+    case ATEL_MOVIE_IDLE:
+    case ATEL_MOVIE_RELEASE:
     default:
         func_0014DD38(1);
-        func_0014DB70(0);
+        func_0014DB70(ATEL_MOVIE_IDLE);
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 5:
+    case ATEL_MOVIE_LOAD:
+    case ATEL_MOVIE_READY:
+    case ATEL_MOVIE_CHANGE_FLAGS:
+    case ATEL_MOVIE_PLAYING:
         break;
     }
 }
@@ -210,12 +210,12 @@ int func_0014DE28(void)
     int r = 0;
 
     switch (func_0014DBE8()) {
-    case 2:
-    case 3:
-    case 4:
+    case ATEL_MOVIE_READY:
+    case ATEL_MOVIE_CHANGE_FLAGS:
+    case ATEL_MOVIE_STOP_KEEP_BUFFERS:
         r = 1;
-        func_00159CE8(func_0014DC28(), D_0058F924, D_0058F920, D_0058F92C, D_0058F928);
-        func_0014DB70(5);
+        func_00159CE8(func_0014DC28(), D_0058F924, D_0058F920, D_0058F92C.work, D_0058F928.group);
+        func_0014DB70(ATEL_MOVIE_PLAYING);
         break;
     }
     return r;
@@ -227,11 +227,11 @@ void func_0014DEA0(void)
     int b;
 
     switch (func_0014DBE8()) {
-    case 3:
+    case ATEL_MOVIE_CHANGE_FLAGS:
         AtelPs2DebugString(D_0056B0D0);
         func_0014DD38(0);
         break;
-    case 1: {
+    case ATEL_MOVIE_LOAD: {
         s32 *p0 = &D_0058F920;
         MovieHeader **p1 = &D_0058F924;
         AtelPs2DebugString(D_0056B0E8);
@@ -243,20 +243,24 @@ void func_0014DEA0(void)
         {
             int t = sa_task_buff_size_get(1);
             AtelPs2DebugString(D_0056B118);
-            D_0058F928 = TkMalloc(t);
+            D_0058F928.allocation = TkMalloc(t);
         }
         AtelPs2DebugString(D_0056B138);
         {
             int t = func_00159CD8(*p1);
             AtelPs2DebugString(D_0056B158);
-            D_0058F92C = TkMalloc(t);
+            D_0058F92C.allocation = TkMalloc(t);
         }
         AtelPs2DebugString(D_0056B178);
         AtelPs2DebugString(D_0056B198);
-        func_0014DB70(2);
+        func_0014DB70(ATEL_MOVIE_READY);
         break;
     }
-    case 0: case 2: case 4: case 5: case 6:
+    case ATEL_MOVIE_IDLE:
+    case ATEL_MOVIE_READY:
+    case ATEL_MOVIE_STOP_KEEP_BUFFERS:
+    case ATEL_MOVIE_PLAYING:
+    case ATEL_MOVIE_RELEASE:
     default:
         break;
     }
@@ -264,7 +268,7 @@ void func_0014DEA0(void)
 
 void func_0014DFE8(int a, int b)
 {
-    func_0014DB70(1);
+    func_0014DB70(ATEL_MOVIE_LOAD);
     func_0014DB98(a);
     func_0014DBC0(b);
 }
@@ -272,11 +276,11 @@ void func_0014DFE8(int a, int b)
 void func_0014E028(void)
 {
     switch (func_0014DBE8()) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        func_0014DB70(1);
+    case ATEL_MOVIE_READY:
+    case ATEL_MOVIE_CHANGE_FLAGS:
+    case ATEL_MOVIE_STOP_KEEP_BUFFERS:
+    case ATEL_MOVIE_PLAYING:
+        func_0014DB70(ATEL_MOVIE_LOAD);
         break;
     }
 }
@@ -284,11 +288,11 @@ void func_0014E028(void)
 void func_0014E068(void)
 {
     switch (func_0014DBE8()) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        func_0014DB70(4);
+    case ATEL_MOVIE_READY:
+    case ATEL_MOVIE_CHANGE_FLAGS:
+    case ATEL_MOVIE_STOP_KEEP_BUFFERS:
+    case ATEL_MOVIE_PLAYING:
+        func_0014DB70(ATEL_MOVIE_STOP_KEEP_BUFFERS);
         break;
     }
 }
@@ -296,13 +300,13 @@ void func_0014E068(void)
 void func_0014E0A8(int a, int b)
 {
     switch (func_0014DBE8()) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case ATEL_MOVIE_READY:
+    case ATEL_MOVIE_CHANGE_FLAGS:
+    case ATEL_MOVIE_STOP_KEEP_BUFFERS:
+    case ATEL_MOVIE_PLAYING:
         if (a == func_0014DC08()) {
             if (b != func_0014DC28()) {
-                func_0014DB70(3);
+                func_0014DB70(ATEL_MOVIE_CHANGE_FLAGS);
                 func_0014DBC0(b);
             }
         } else {
@@ -317,7 +321,7 @@ void func_0014E0A8(int a, int b)
 
 void func_0014E160(void)
 {
-    func_0014DB70(6);
+    func_0014DB70(ATEL_MOVIE_RELEASE);
     func_0014DB98(-1);
 }
 

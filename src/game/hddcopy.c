@@ -14,6 +14,7 @@
 #undef D_005661F4
 #undef func_00168B88
 
+extern s8 D_0030DE34; /* DEBT(TYPE): HDD polling uses a signed, nonvolatile view of the decode flag. */
 int func_00168B88(void);
 
 extern s8 D_005661F4;
@@ -1608,7 +1609,7 @@ int func_00168B88(void)
     D_005979EC = user_malloc(0x1000, 10, D_0056BE08, 0xAB0);
     *D_005979EC = 0;
     D_005979F0 = 0;
-    func_00171A88((int)func_00168A60, 0, 0);
+    func_00171A88(func_00168A60, 0, 0);
 
     for (i = 0; i < n; i++) {
         s64 rem;

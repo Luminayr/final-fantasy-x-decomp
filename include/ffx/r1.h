@@ -83,26 +83,14 @@ void AtelUpdateWindowStatus(void);
 void func_0014E800(void);
 void func_0013AC00(void);
 
-int func_00171680(int a, int b, int c, int d);
+SaTask *func_00171680(int group, SaTaskEntry entry, int arg, int priority);
 
 extern MovieHeader *D_0058F924;
-extern void *D_0058F928;
-extern void *D_0058F92C;
+typedef union { void *allocation; SaTaskGroup *group; } AtelMovieTasks;
+typedef union { void *allocation; MovieWork *work; } AtelMovieBuffer;
+extern AtelMovieTasks D_0058F928;
+extern AtelMovieBuffer D_0058F92C;
 
-/* Word view of SaTaskGroup. The first three words hold the slot callbacks. */
-typedef struct SlotTaskContext {
-    s32 enter;
-    s32 leave;
-    s32 call;
-    s32 stack;
-    s32 work;
-    s32 work2;
-    s32 n;
-    s32 count;
-    s32 group;
-    s32 owned;
-} SlotTaskContext;
-
-extern SlotTaskContext *D_00597E38[8];
+extern SaGroupRef D_00597E38[8];
 
 #endif
