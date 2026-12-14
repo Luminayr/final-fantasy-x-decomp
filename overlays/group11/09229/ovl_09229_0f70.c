@@ -1,27 +1,11 @@
-#include "common.h"
-
-extern s32 D_01B00450;
-extern s32 D_01B00454;
-extern s32 D_01B00458;
-extern s32 D_01B01A30;
-extern s32 D_01D01C00;
-extern s32 D_01D01C04;
-extern void *D_01D01C08;
-
-struct Chr;
-struct Vec4;
-extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-extern s32 func_001CDAF8(s32);
-extern void func_001CDC58(s32, s32);
-extern int func_001CE050(s32, s32);
-extern s32 func_0029B830(s32);
-extern void func_01B00D80(float *);
+#include "scene.h"
 
 s32 ovl_09229_0f70(void)
 {
-    float mat[16];
-    float v0[4];
-    float pos[4];
+    /* DEBT(FAKE): The two unused locals preserve the stack offset of pos. */
+    Mat4 mat;
+    SceneVector v0;
+    SceneVector pos;
 
     if (D_01B00450 == 0) {
         if (func_0029B830(D_01B01A30) != 0) {
