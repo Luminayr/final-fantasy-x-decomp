@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "common.h"
 
@@ -8,11 +9,6 @@ typedef struct {
     u8 arr[256];
 } Sym0aa8;
 
-typedef struct {
-    u8 pad00[44];
-    void *f2c;
-} SymD9D8;
-
 extern Sym0aa8 g_sym_0aa8;
 extern u8 g_buf_base[];
 extern u8 *g_ptr_da1c;
@@ -21,7 +17,7 @@ extern u8 *g_ptr_db2c;
 extern u8 *g_ptr_db24;
 extern u8 *g_ptr_db28;
 extern u8 *g_ptr_db20;
-extern SymD9D8 g_sym_d9d8;
+extern P8PppMgr g_sym_d9d8;
 extern u8 g_sym_32a0[];
 extern u8 g_sym_0040[];
 extern P9Vm g_sym_da20;
@@ -31,7 +27,6 @@ extern P9Word g_sym_0920[];
 extern u8 g_sym_4028[];
 extern u8 g_sym_40f8[];
 
-extern void *func_002B49A0(void *a0, s32 a1, s32 a2);
 extern void func_01B08DE8(void *a0, void *a1, void *a2, s32 a3);
 extern void func_01B04160(void);
 extern void func_01B0D458(void *a0, s32 a1);
@@ -62,8 +57,8 @@ s32 ovl_09654_01b03e20(void)
     sym->count++;
 
     {
-        SymD9D8 *d9d8 = &g_sym_d9d8;
-        d9d8->f2c = func_002B49A0(g_sym_32a0, 8, 0);
+        P8PppMgr *d9d8 = &g_sym_d9d8;
+        d9d8->cfg = P8ParticleConfig(g_sym_32a0, 0);
         func_01B08DE8(d9d8, g_sym_0040, base, 0x40000);
     }
     func_01B04160();

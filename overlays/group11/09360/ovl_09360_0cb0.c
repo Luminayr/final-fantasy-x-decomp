@@ -1,11 +1,7 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    int w2C;
-} Ctrl9360;
 
 typedef struct {
     u8 pad000[0xA0];
@@ -29,14 +25,13 @@ extern P9Vm D_01B08318;
 extern P8Motion D_01B08378;
 extern u8 *D_01B08398;
 extern Obj9360 *D_01B0839C;
-extern Ctrl9360 D_01B083A0;
+extern P8PppMgr D_01B083A0;
 extern P8PObj D_01B083E0[2];
 extern u8 *D_01B08640;
 extern u8 *D_01B08644;
 extern u8 D_01B0DBB0[];
 
 extern void func_01B01658(int);
-extern int func_002B49A0(void *, int, int);
 extern void func_01B041F0(void *, void *, void *, int);
 extern float func_01B01880(int);
 extern void func_01B042C8(void *, void *, float, int, int, int, void *);
@@ -64,7 +59,7 @@ void func_01B01068(P8Task *a0);
 int func_01B00CB0(void)
 {
     u8 *s4 = D_01BB6840;
-    Ctrl9360 *s1;
+    P8PppMgr *s1;
     P8PObj *s3;
     u8 *p1;
     u8 *p2;
@@ -80,7 +75,7 @@ int func_01B00CB0(void)
     func_01B01658(D_01B08310);
 
     s1 = &D_01B083A0;
-    s1->w2C = func_002B49A0(D_01B0DBB0, 8, 0);
+    s1->cfg = P8ParticleConfig(D_01B0DBB0, 0);
     func_01B041F0(s1, D_01B00040, D_01B08640, 0x40000);
 
     fs0 = func_01B01880(-1);

@@ -1,14 +1,11 @@
+#include "ffx/oef2.h"
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "particle_shake.h"
 #include "color_track.h"
 #include "p8_task_vector.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    int w2C;
-} Ctrl9392;
 
 typedef struct Slot9392 {
     u8 pad00[0xC4];
@@ -71,7 +68,7 @@ extern int D_01B006A8[];
 extern int D_01B006C0[];
 extern P9Word D_01B006D8[];
 extern int D_01B09840;
-extern Ctrl9392 D_01B09848;
+extern P8PppMgr D_01B09848;
 extern u8 *D_01B09888;
 extern u8 *D_01B0988C;
 extern P9Vm D_01B09890;
@@ -81,7 +78,6 @@ extern Obj9392 *D_01B09910;
 extern u8 *D_01B09914;
 extern u8 D_01B0F3B0[];
 
-extern int func_002B49A0(void *, int, int);
 extern void func_01B05B00(void *, void *, void *, int);
 extern void func_01B08AB8(P9Vm *, P9Word *);
 extern void func_01B050E8(int);
@@ -133,7 +129,7 @@ void func_01B02BC8(Slot9392 *a0);
 int func_01B023E8(void)
 {
     u8 *base = D_01BCFA80;
-    Ctrl9392 *s0;
+    P8PppMgr *s0;
     P8Task *task;
 
     D_01B09888 = 0;
@@ -141,7 +137,7 @@ int func_01B023E8(void)
     D_01B09914 = base + 0x140000;
     D_01B09910 = (Obj9392 *)(base + 0x190000);
     s0 = &D_01B09848;
-    s0->w2C = func_002B49A0(D_01B0F3B0, 8, 0);
+    s0->cfg = P8ParticleConfig(D_01B0F3B0, 0);
     func_01B05B00(s0, D_01B00040, base, 0x40000);
     func_01B02610();
     func_01B026B0();
@@ -279,7 +275,7 @@ void func_01B028E0(P8Task *a0)
 
     func_01B00C50();
     s2 = func_01B03100(-1);
-    s1 = *(unsigned long *)func_002B49A0(D_01B0F3B0, 2, 6);
+    s1 = ((Oef2Texture *)func_002B49A0(D_01B0F3B0, 2, 6))->header.tex0;
     func_002DD128(mat2);
     func_01B03808(-1, mat1);
     func_01B00E20(s2, D_01B09914, mat1, mat2, s1, 0.0f, s4, s3->fD800);
@@ -300,7 +296,7 @@ void func_01B02A18(P8Task *a0)
     P8CopyTaskVector(mat[3], &s0->qD20);
     mat[3][1] -= 1.5f;
     func_01B01908();
-    p = (void *)func_002B49A0(D_01B0F3B0, 4, 0);
+    p = func_002B49A0(D_01B0F3B0, 4, 0);
     r = func_01B01AD0(p, s0->subD30, mat, 0x80);
     func_01B01A20();
     if (r == 0) {
@@ -312,7 +308,7 @@ void func_01B02AD0(void)
 {
     Obj9392 *s0 = D_01B09910;
 
-    func_01B015A0((void *)func_002B49A0(D_01B0F3B0, 4, 0), s0->subD30);
+    func_01B015A0(func_002B49A0(D_01B0F3B0, 4, 0), s0->subD30);
 }
 
 void func_01B02B10(void)

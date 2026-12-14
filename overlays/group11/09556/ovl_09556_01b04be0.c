@@ -1,3 +1,5 @@
+#include "ffx/shape_animation.h"
+#include "p8_particle_setup.h"
 #include "common.h"
 
 typedef struct {
@@ -21,7 +23,7 @@ typedef struct {
     u32 pad1C;
     s32 timer;          /* 0x020 (32) */
     u8 pad24[0x08];
-    s32 w2C;            /* 0x02C (44) */
+    ShapeAnimation *animation;            /* 0x02C (44) */
     Arg4BE0 *p30;       /* 0x030 (48) */
     u8 pad34[0x10C];
     u8 sub140[0x20];    /* 0x140 (320) */
@@ -40,7 +42,7 @@ extern u8 g_fn_4470[];
 extern u8 g_sym_06c0[];
 extern u8 g_sym_08d0[];
 extern u8 g_sym_08e8[];
-extern s32 g_val_0500;
+extern struct Oef2Hdr *g_val_0500;
 
 extern void func_01B108C0(void *msg);
 extern void func_01B10CC8(void *msg);
@@ -48,7 +50,6 @@ extern void func_01B0B7B0(void *msg);
 extern void func_01B0BC80(void *msg);
 extern void func_01B0C938(void *msg);
 extern void func_002DD0B0(float *dst, void *src);
-extern s32 func_002B49A0(s32 a0, s32 a1, s32 a2);
 
 void ovl_09556_01b04be0(Obj4BE0 *o, Arg4BE0 *a1, s32 a2)
 {
@@ -94,7 +95,7 @@ void ovl_09556_01b04be0(Obj4BE0 *o, Arg4BE0 *a1, s32 a2)
     func_01B0C938(p1);
 
     o->p30 = a1;
-    o->w2C = func_002B49A0(g_val_0500, 9, 0);
+    o->animation = func_002B49A0(g_val_0500, 9, 0);
     o->state = 0;
     o->timer = (1 - a2) * 15;
 }

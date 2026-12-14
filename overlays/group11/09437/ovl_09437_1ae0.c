@@ -1,10 +1,11 @@
+#include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "common.h"
 
 extern u8 D_01C00A80[];
 extern u8 D_01B00040[];
 extern P9Word D_01B00788[];
-extern u8 D_01B0A508[];
+extern P8PppMgr D_01B0A508;
 extern s32 D_01B0A548;
 extern u8 *D_01B0A54C;
 extern P9Vm D_01B0A550;
@@ -13,7 +14,6 @@ extern u8 *D_01B0A5F4;
 extern u8 *D_01B0A5F8;
 extern u8 D_01B12470[];
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B01C18(void);
 extern void func_01B01D00(void);
 extern void func_01B01D98(void);
@@ -28,7 +28,7 @@ extern void func_01B0A420(void *, s32);
 s32 func_01B01AE0(void)
 {
     u8 *s1 = D_01C00A80;
-    u8 *s0;
+    P8PppMgr *s0;
     u8 *p;
 
     D_01B0A548 = 0;
@@ -36,8 +36,8 @@ s32 func_01B01AE0(void)
     D_01B0A5F8 = s1 + 0x140000;
     D_01B0A5F4 = s1 + 0x180000;
     D_01B0A5F0 = s1 + 0x1F5000;
-    s0 = D_01B0A508;
-    *(s32 *)(s0 + 0x2C) = func_002B49A0(D_01B12470, 8, 0);
+    s0 = &D_01B0A508;
+    s0->cfg = P8ParticleConfig(D_01B12470, 0);
     func_01B06310(s0, D_01B00040, s1, 0x40000);
     func_01B01D98();
     func_01B0A420(s1 + 0x1F0000, 0x40);

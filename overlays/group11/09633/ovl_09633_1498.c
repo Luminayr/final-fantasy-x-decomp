@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
@@ -26,11 +27,6 @@ typedef struct {
     void *pC8;
     void *pCC;
 } ObjF98;
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} MgrA0E8;
 
 typedef struct {
     u8 pad00[0x17C0];
@@ -76,7 +72,7 @@ extern P9Word D_01B00C20[];
 extern ObjF98 D_01B00F98;
 extern u8 *D_01B011A4;
 extern s32 D_01B0A0E0;
-extern MgrA0E8 D_01B0A0E8;
+extern P8PppMgr D_01B0A0E8;
 extern s32 D_01B0A128;
 extern u8 *D_01B0A12C;
 extern P9Vm D_01B0A130;
@@ -96,7 +92,6 @@ extern u8 D_01B0F9E0[];
 extern void func_002B4980(void *);
 extern s32 func_01B03098(s32);
 extern s32 func_001B4E58(s32);
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B05B30(void *, void *, void *, s32);
 extern void func_01B09198(P9Vm *, P9Word *);
 extern void func_01B05118(s32);
@@ -146,7 +141,7 @@ s32 ovl_09633_1498(void)
     ObjF98 *f98;
     /* DEBT(REG): Keep id in $16 to avoid an extra move. */
     register s32 id __asm__("$16");
-    MgrA0E8 *mgr;
+    P8PppMgr *mgr;
     P8Task *t;
 
     func_002B4980(D_01BEB920);
@@ -166,7 +161,7 @@ s32 ovl_09633_1498(void)
     f98->w04 = 3;
 
     mgr = &D_01B0A0E8;
-    mgr->w2C = func_002B49A0(D_01B0F9E0, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0F9E0, 0);
     func_01B05B30(mgr, D_01B00040, p, 0x40000);
     ovl_09633_17c8();
     ovl_09633_1980();

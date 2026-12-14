@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09313 (0x01B007A8..0x01B01750)
  * .text: 10 functions (4,000 bytes)
@@ -50,7 +51,6 @@ extern int D_01B003B0[];
 extern void D_01B049F0(P8PObj *);
 extern void func_01B00788(P8Task *task);
 
-int func_002B49A0(void *a0, int a1, int a2);
 void func_01B04358(P8PppMgr *a0, void *a1, void *a2, int a3);
 void func_01B05800(void *a0, float f0, float f1, int a1, int a2);
 void func_01B03940(int a0);
@@ -71,7 +71,7 @@ int func_01B018C0(int a0);
 void func_001CE2F0(int a0, int a1);
 void func_01B031E0(void *a0, void *a1);
 void func_002DCE38(void *dst, void *a, void *b);
-u8 *func_002B7B20(int a0, OpMdDrawReq *a1);
+u8 *func_002B7B20(void *a0, OpMdDrawReq *a1);
 void func_01B04150(P8Task *a0);
 float func_002B3DB0(float a0);
 float func_002B3DF8(float a0);
@@ -104,7 +104,7 @@ int func_01B007A8(void)
     D_01B0632C = base + 0x140000;
     D_01B06328 = (Particle9313 *)(base + 0x165000);
     D_01B06378 = base;
-    s0->cfg = (P8PppCfg *)func_002B49A0(D_01B0B6E0, 8, 0);
+    s0->cfg = P8ParticleConfig(D_01B0B6E0, 0);
     func_01B04358(s0, D_01B00040, D_01B06378, 0x40000);
     func_01B05800(D_01B06240, 1.0f, 0.75f, 0x10, 0);
     func_01B05800(D_01B06240 + 0x40, 0.75f, 1.0f, 0x10, 0xBD);
@@ -245,7 +245,7 @@ void func_01B00DD0(void *a0, u8 a1)
     float m0[16];
     float m1[16];
     float m2[16];
-    int h = func_002B49A0(D_01B0B6E0, 4, 0);
+    void *h = func_002B49A0(D_01B0B6E0, 4, 0);
     OpMdDrawReq *p;
 
     func_01B031E0(m1, m2);

@@ -1,11 +1,7 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    int w2C;
-} Ctrl9517;
 
 typedef struct {
     u8 pad000[0x390];
@@ -26,7 +22,7 @@ extern u8 D_01B83780[];
 extern u8 D_01B00040[];
 extern P9Word D_01B00608[];
 extern void D_01B00B58(P8Task *);
-extern Ctrl9517 D_01B086E8;
+extern P8PppMgr D_01B086E8;
 extern u8 *D_01B08728;
 extern u8 *D_01B0872C;
 extern P9Vm D_01B08730;
@@ -36,7 +32,6 @@ extern Obj9517 *D_01B087B0;
 extern u8 *D_01B087B4;
 extern u8 D_01B0DF20[];
 
-extern int func_002B49A0(void *, int, int);
 extern void func_01B04C38(void *, void *, void *, int);
 extern void func_01B07BF0(P9Vm *, P9Word *);
 extern void func_01B018A0(void);
@@ -59,7 +54,7 @@ void func_01B01868(void);
 int func_01B01608(void)
 {
     u8 *base = D_01B83780;
-    Ctrl9517 *s0;
+    P8PppMgr *s0;
     P8Task *task;
 
     D_01B08728 = base;
@@ -67,7 +62,7 @@ int func_01B01608(void)
     D_01B087B4 = base + 0x140000;
     D_01B087B0 = (Obj9517 *)(base + 0x1A0000);
     s0 = &D_01B086E8;
-    s0->w2C = func_002B49A0(D_01B0DF20, 8, 0);
+    s0->cfg = P8ParticleConfig(D_01B0DF20, 0);
     func_01B04C38(s0, D_01B00040, D_01B08728, 0x40000);
     func_01B01828();
     func_01B07BF0(&D_01B08730, D_01B00608);

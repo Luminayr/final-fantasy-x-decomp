@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "scene.h"
 
@@ -12,7 +13,6 @@ extern void *D_01B09060;
 extern u8 D_01B0F660[];
 extern u8 D_01B84980[];
 
-extern void *func_002B49A0(void *, int, int);
 extern void func_01B01760(void);
 extern void func_01B04578(int);
 extern void func_01B04F90(P8PppMgr *, void *, void *, int);
@@ -31,7 +31,7 @@ int ovl_09438_1518(void)
     D_01B09060 = p + 0x140000;
     D_01B0905C = p + 0x180000;
     D_01B09058 = (SceneWork *)(p + 0x1F8000);
-    mgr->cfg = func_002B49A0(D_01B0F660, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0F660, 0);
     func_01B04F90(mgr, D_01B00040, D_01B08FD0, 0x40000);
     func_01B01760();
     func_01B085F8(&D_01B08FD8, D_01B00458);

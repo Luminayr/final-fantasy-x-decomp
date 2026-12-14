@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
@@ -18,11 +19,6 @@ static inline void copy_q2(void *dst, const void *src)
     LQ_A3_2(dst, src);
     SQ_A3(dst);
 }
-
-typedef struct Ovl09555Mgr {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Ovl09555Mgr;
 
 typedef struct Ovl09555D1258 {
     u8 pad00[0x4];
@@ -77,7 +73,7 @@ extern P9Word D_01B00D80[];
 extern Ovl09555D1258 D_01B01258;
 extern void *D_01B01464;
 extern s32 D_01B0AA58;
-extern Ovl09555Mgr D_01B0AA60;
+extern P8PppMgr D_01B0AA60;
 extern s32 D_01B0AAA0;
 extern void *D_01B0AAA4;
 extern P9Vm D_01B0AAA8;
@@ -98,7 +94,6 @@ extern u8 D_01C510C0[];
 
 void *memcpy(void *, const void *, u32);
 void func_002B4980(void *);
-s32 func_002B49A0(void *, s32, s32);
 s32 func_001B4E58(s32);
 void func_001CDDD8(s32);
 void func_002DD128(void *);
@@ -136,7 +131,7 @@ s32 func_01B01758(void)
 {
     u8 *base;
     Ovl09555D1258 *d1258;
-    Ovl09555Mgr *mgr;
+    P8PppMgr *mgr;
     s32 idx;
     P8Task *t;
 
@@ -156,7 +151,7 @@ s32 func_01B01758(void)
     d1258->w4 = 3;
 
     mgr = &D_01B0AA60;
-    mgr->w2C = func_002B49A0(D_01B10320, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B10320, 0);
     func_01B064A8(mgr, D_01B00040, base, 0x40000);
     func_01B01A98();
     func_01B01C98();

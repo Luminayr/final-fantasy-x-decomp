@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "common.h"
 #include "ffx/op_timed.h"
 
@@ -16,10 +17,10 @@ extern u8 g_sym_0f70[];
 extern u8 g_sym_0f90[];
 extern u8 g_sym_0fb0[];
 extern u8 g_sym_0fd0[];
-extern int g_word_0960;
-extern int g_word_1b2eb7c;
+extern struct Oef2Hdr *g_word_0960;
+extern P8PppCfg *g_word_1b2eb7c;
 extern u8 g_sym_0050[];
-extern u8 g_sym_1b2eb50[];
+extern struct HeapMgr g_sym_1b2eb50;
 extern u8 g_sym_1c1c6d0[];
 extern EntryEB80 g_arr_1b2eb80[87];
 extern void *g_ptrs_09c0[];
@@ -35,14 +36,12 @@ extern void g_fn_b3b0(void);
 extern void func_002B2C50(int);
 extern void g_fn_1da90(void *);
 extern void g_fn_13180(void *);
-extern void func_002B4980(int);
-extern int func_002B49A0(int, int, int);
-extern void func_002678E0(int, void *);
-extern void func_00267A68(void *, int, void *, int);
-struct Oef2Hdr;
+extern void func_002B4980(struct Oef2Hdr *);
+extern void func_002678E0(P8PppCfg *, void *);
+extern void func_00267A68(struct HeapMgr *, P8PppCfg *, void *, int);
 extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern void func_002944B0(int, int, int, int);
-extern void func_00294468(int, int, int);
+extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
+extern int func_00294468(void *, int, int);
 extern int func_001B57F0(int, int);
 extern void func_001B5810(int, int);
 extern void g_fn_f278(void *);
@@ -91,16 +90,16 @@ int func_01B0F3D0(void)
     g_fn_13180(m1);
 
     func_002B4980(g_word_0960);
-    g_word_1b2eb7c = func_002B49A0(g_word_0960, 8, 0);
+    g_word_1b2eb7c = P8ParticleConfig(g_word_0960, 0);
     func_002678E0(g_word_1b2eb7c, g_sym_0050);
-    func_00267A68(g_sym_1b2eb50, g_word_1b2eb7c, g_sym_1c1c6d0, 0x100000);
+    func_00267A68(&g_sym_1b2eb50, g_word_1b2eb7c, g_sym_1c1c6d0, 0x100000);
 
     for (i = 86; i >= 0; i--) {
         g_arr_1b2eb80[i].b22 = 0;
         g_ptrs_09c0[g_tbl_0b20[i]] = g_sym_1b1b538;
     }
 
-    func_002D02E8((struct Oef2Hdr *)g_word_0960, 0, 9, 2);
+    func_002D02E8(g_word_0960, 0, 9, 2);
     func_002944B0(g_word_0960, 0, 1000, 2);
     func_00294468(func_002B49A0(g_word_0960, 6, 5), 0, 2);
     func_001B57F0(g_word_0b84, 1);

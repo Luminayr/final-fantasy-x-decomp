@@ -1,10 +1,6 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_effects.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Mgr69F8;
 
 typedef struct {
     u8 pad00[0xD0];
@@ -24,7 +20,7 @@ extern void *D_01B06DD0;
 extern s32 *D_01B06DD4;
 extern u8 *D_01B069F0;
 extern s32 D_01B069F4;
-extern Mgr69F8 D_01B069F8;
+extern P8PppMgr D_01B069F8;
 extern u8 D_01B0C120[];
 extern u8 D_01B00040[];
 extern Entry130 D_01B06CA0;
@@ -36,7 +32,6 @@ extern u8 D_01B004C8[];
 extern P8Motion D_01B05FE8;
 extern const P8MotCmd D_01B004E0[];
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B03F08(void *, void *, void *, s32);
 extern void func_01B03FE0(void *, void *, s32, s32, s32, void *, float);
 extern void func_01B016C0(s32, void *, s32);
@@ -59,7 +54,7 @@ extern void func_01B045A0(void);
 s32 ovl_09287_0a40(void)
 {
     u8 *p = D_01B938C0;
-    Mgr69F8 *mgr;
+    P8PppMgr *mgr;
     s32 i;
     s32 s2;
     Entry130 *e;
@@ -69,7 +64,7 @@ s32 ovl_09287_0a40(void)
     D_01B069F0 = p + 0x200000;
     D_01B06DD0 = p;
     mgr = &D_01B069F8;
-    mgr->w2C = func_002B49A0(D_01B0C120, 8, 0);
+    mgr->cfg = P8ParticleConfig(D_01B0C120, 0);
     func_01B03F08(mgr, D_01B00040, D_01B06DD0, 0x100000);
     e = &D_01B06CA0;
     func_01B03FE0(mgr, e, 2, 0x30, 0xA, (void *)func_01B011D0, 0.4f);

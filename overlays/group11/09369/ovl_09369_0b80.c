@@ -1,8 +1,4 @@
-typedef struct {
-    int pad0[11];
-    int w2C;
-} OvlMgr;
-
+#include "p8_particle_setup.h"
 typedef struct {
     unsigned char pad0[0x20];
     unsigned char r0;
@@ -29,23 +25,22 @@ extern unsigned char g_ovl_dat_0040[];
 extern int g_ovl_cfg[];
 extern int g_ovl_5620;
 extern OvlFade g_ovl_fades[];
-extern OvlMgr g_ovl_mgr;
+extern P8PppMgr g_ovl_mgr;
 extern unsigned char *g_ovl_ptr_62d0;
 extern unsigned char *g_ovl_ptr_62d4;
 extern unsigned char g_ovl_res[];
 
-extern int func_002B49A0(void *, int, int);
 extern void fn_ovl_0d18(void);
 extern void fn_ovl_10c8(int);
 extern void fn_ovl_3248(int);
 extern OvlTask *fn_ovl_39d8(void (*)(void));
 extern void fn_ovl_3ba0(OvlTask *);
-extern void fn_ovl_3c60(OvlMgr *, void *, void *, int);
+extern void fn_ovl_3c60(P8PppMgr *, void *, void *, int);
 extern void fn_ovl_5278(OvlFade *, float, float, int, int);
 
 int ovl_09369_0b80(void) {
     unsigned char *p;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     OvlFade *f;
     OvlTask *t;
 
@@ -57,7 +52,7 @@ int ovl_09369_0b80(void) {
     fn_ovl_10c8(g_ovl_5620);
 
     mgr = &g_ovl_mgr;
-    mgr->w2C = func_002B49A0(g_ovl_res, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3c60(mgr, g_ovl_dat_0040, g_ovl_ptr_62d0, 0x80000);
 
     f = g_ovl_fades;

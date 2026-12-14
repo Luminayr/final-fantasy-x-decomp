@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "particle_projectile.h"
 /* Battle-effect overlay 09304: 0x01B00A00..0x01B00DC4 */
@@ -20,7 +21,6 @@ extern u8 *g_ptr_7634;
 extern u8 g_buf_c960[];
 extern u8 g_buf_01B58C00[];
 
-extern void *func_002B49A0(void *, int, int);
 extern float func_002B3DB0(float);
 extern void func_002DCE08(float *, float *, float *);
 extern void func_002DD020(float *, float *, float *);
@@ -69,7 +69,7 @@ int func_01B00A00(void)
     g_ptr_7250 = base + 0x140000;
     g_ptr_7630 = base;
 
-    mgr->cfg = func_002B49A0(g_buf_c960, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_buf_c960, 0);
     func_01B03B98(mgr, g_data_0040, g_ptr_7630, 0x40000);
     func_01B03C70(mgr, &g_slot_73d0, 1, 0x12, 0, 0, 0.12f);
 

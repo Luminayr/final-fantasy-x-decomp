@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "scene.h"
 
 extern u8 D_01B00040;
@@ -13,7 +14,6 @@ extern u8 D_01C03DD0;
 extern u8 D_01C50C80[];
 
 extern void func_002B4980(void *);
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B068A0(void);
 extern void func_01B06920(void);
 extern void func_01B08C70(void *, s32, s32);
@@ -39,7 +39,7 @@ s32 func_01B063B8(void) {
     D_01B0DF78 = (FlightScene *)(base + 0x1D8000);
     D_01B0DF80 = base + 0x40000;
     st = &D_01B0DEB0;
-    st->cfg = (P8PppCfg *)func_002B49A0(&D_01B17DF0, 8, 0);
+    st->cfg = P8ParticleConfig(&D_01B17DF0, 0);
     func_01B09E40(st, &D_01B00040, base, 0x40000);
     func_01B068A0();
     func_01B06920();

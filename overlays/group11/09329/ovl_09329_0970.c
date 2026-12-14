@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_types.h"
 #include "vu0.h"
@@ -12,11 +13,6 @@
 typedef struct {
     float x, y, z, w;
 } Vec4;
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Ctx7358;
 
 typedef struct {
     u8 pad00[0x10];
@@ -37,7 +33,7 @@ extern u8 *D_01B07398;
 extern u8 *D_01B0739C;
 extern u8 *D_01B07350;
 extern u8 D_01B0C690[];
-extern Ctx7358 D_01B07358;
+extern P8PppMgr D_01B07358;
 extern u8 D_01B00040[];
 extern P8PObj D_01B06E50[];
 extern float D_01B004C8[];
@@ -49,7 +45,6 @@ extern void D_01B00D40(P8Task *);
 extern void D_01B00D70(P8Task *);
 extern u8 D_01B071E0[];
 
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B03EB0(void *, void *, void *, s32);
 extern float func_01B01540(s32);
 extern void func_01B01668(s32, void *, s32);
@@ -80,14 +75,14 @@ s32 ovl_09329_0970(void)
     s32 i;
     s32 s5;
     P8Task *n;
-    Ctx7358 *ctx;
+    P8PppMgr *ctx;
 
     D_01B0739C = mem + 0x40000;
     D_01B07350 = mem + 0x140000;
     D_01B07398 = mem;
     res = D_01B0C690;
     ctx = &D_01B07358;
-    ctx->w2C = func_002B49A0(res, 8, 0);
+    ctx->cfg = P8ParticleConfig(res, 0);
     func_01B03EB0(ctx, D_01B00040, D_01B07398, 0x40000);
 
     f20 = func_01B01540(-1);

@@ -1,10 +1,6 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    s32 w2C;
-} Ctx85F8;
 
 typedef struct {
     u8 pad00[0xD0];
@@ -32,7 +28,7 @@ extern u8 *D_01B085F0;
 extern u8 *D_01B089D0;
 extern u8 *D_01B089D4;
 extern u8 D_01B0E110[];
-extern Ctx85F8 D_01B085F8;
+extern P8PppMgr D_01B085F8;
 extern u8 D_01B00040[];
 extern Obj130 D_01B08640[];
 extern u8 D_01B01720[];
@@ -45,7 +41,6 @@ extern void D_01B01298(P8Task *);
 extern void D_01B012C8(P8Task *);
 
 extern void func_01B01940(s32, s32);
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_01B04420(void *, void *, void *, s32);
 extern void func_01B044F8(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B01BD8(s32, void *, s32);
@@ -64,7 +59,7 @@ s32 ovl_09314_0dd8(void)
 {
     u8 *s4 = D_01BF8B80;
     u8 *s2;
-    Ctx85F8 *s1;
+    P8PppMgr *s1;
     Obj130 *s6;
     /* DEBT(REG): Keep s0 in $16 to avoid an extra move. */
     register u8 *s0 __asm__("$16");
@@ -78,7 +73,7 @@ s32 ovl_09314_0dd8(void)
 
     s2 = D_01B0E110;
     s1 = &D_01B085F8;
-    s1->w2C = func_002B49A0(s2, 8, 0);
+    s1->cfg = P8ParticleConfig(s2, 0);
     func_01B04420(s1, D_01B00040, D_01B089D0, 0x40000);
 
     {

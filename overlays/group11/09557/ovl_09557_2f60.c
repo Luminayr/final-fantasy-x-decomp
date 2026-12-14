@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "common.h"
 
 typedef struct {
@@ -11,7 +12,7 @@ typedef struct {
     void *p08;
     union {
         float f;
-        s32 w;
+        P8PppCfg *config;
     } u0C;
     union {
         float f;
@@ -38,14 +39,14 @@ typedef struct {
 
 extern u8 D_01B00A48[];
 extern u8 D_01B00A68[];
-extern s32 D_01B00640;
-extern u8 D_01B10530[];
-extern void *D_01B1055C;
+extern struct Oef2Hdr *D_01B00640;
+extern struct HeapMgr D_01B10530;
+extern P8PppCfg *D_01B1055C;
 
 extern void func_01B04328(void *);
 extern void func_01B0E198(void *);
-extern s32 func_002B49A0(s32, s32, s32);
-extern void func_0014D3F0(s32, s32, s32);
+struct AtelRumbleBank;
+extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern void func_01B0F1F0(void *);
 
 void func_01B02F60(Msg2F60 *a0) {
@@ -68,24 +69,30 @@ loop:
         {
             Args30 *p;
             float f3 = 3.0f;
+            /* DEBT(REG): Keep f1 in $f1 to reuse the same unit scale for both stores. */
             register float f1 __asm__("$f1");
             Args30 *a0_arg;
             void *p00;
+            /* DEBT(ORDER): Load the scale before clearing the packet fields. */
             __asm__ volatile("" : "+f"(f3));
             p = &a10;
             a10.p04 = 0;
+            /* DEBT(ORDER): Complete the a10.p04 store before preparing the next argument. */
             __asm__ volatile("" : : "m"(a10.p04));
             p00 = D_01B00A68;
             a10.p08 = 0;
             f1 = 1.0f;
+            /* DEBT(ORDER): Keep f1 and p00 live across the next packet setup step. */
             __asm__ volatile("" : "+f"(f1), "+r"(p00));
             a0_arg = p;
+            /* DEBT(ORDER): Keep a0_arg live across the next packet setup step. */
             __asm__ volatile("" : "+r"(a0_arg));
             p->u10.f = f3;
             *(volatile float *)&p->u14.f = f1;
             *(volatile float *)&p->u0C.f = f1;
             {
                 float f15 = 15.0f;
+                /* DEBT(ORDER): Load the duration before clearing the packet pointer. */
                 __asm__ volatile("" : "+f"(f15));
                 *(void *volatile *)&a10.p18 = 0;
                 a10.p00 = p00;
@@ -99,8 +106,9 @@ loop:
             a10.p00 = s1 + 0x200;
             *(volatile void **)&p->p04 = D_01B00A48;
             a10.p08 = s1 + 0x20;
-            *(void **)&a10.u0C = D_01B1055C;
-            *(volatile void **)&p->p10 = D_01B10530;
+            /* DEBT(ORDER): Keep the config store between the two packet pointer stores. */
+            *(P8PppCfg **)&a10.u0C = D_01B1055C;
+            *(volatile void **)&p->p10 = &D_01B10530;
             p->w14 = 3;
             func_01B0E198(p);
         }

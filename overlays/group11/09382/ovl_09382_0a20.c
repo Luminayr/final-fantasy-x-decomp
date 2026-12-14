@@ -1,4 +1,4 @@
-#include "p8_types.h"
+#include "p8_particle_setup.h"
 
 extern unsigned char g_ovl_buf[];
 extern unsigned char *g_ovl_ptr_49f0;
@@ -12,7 +12,6 @@ extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_objs[];
 extern unsigned char g_ovl_dat_9fc0[];
 
-extern void *func_002B49A0(void *, int, int);
 extern void fn_ovl_09c8(P8Task *);
 extern void fn_ovl_0bf0(struct ScriptWork *, void *);
 extern float fn_ovl_1000(int);
@@ -36,7 +35,7 @@ int ovl_09382_0a20(void) {
     g_ovl_ptr_49f0 = p;
     g_ovl_ptr_49f4 = p + 0x40000;
     mgr = &g_ovl_mgr;
-    mgr->cfg = func_002B49A0(g_ovl_dat_9fc0, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_dat_9fc0, 0);
     fn_ovl_3970(mgr, g_ovl_dat_0040, g_ovl_ptr_49f0, 0x40000);
 
     obj = &g_ovl_objs[1];

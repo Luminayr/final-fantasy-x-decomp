@@ -1,10 +1,6 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_types.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    int w2C;
-} OvlMgr;
 
 typedef struct {
     u8 pad00[0x3C];
@@ -13,7 +9,7 @@ typedef struct {
 } OvlSlot50;
 
 extern u8 g_work_1b7d5c0[];
-extern OvlMgr g_mgr_6540;
+extern P8PppMgr g_mgr_6540;
 extern void *g_ptr_6580;
 extern void *g_ptr_6584;
 extern void *g_ptr_6128;
@@ -24,7 +20,6 @@ extern P8Motion g_ovl_6108;
 extern const P8MotCmd g_data_03b8[];
 extern int g_tbl_2e8[];
 
-extern int func_002B49A0(void *, int, int);
 extern void func_01B042C8(void *, void *, void *, int);
 extern void func_01B03468(int, P8Motion *, const P8MotCmd *);
 extern int func_01B03520(P8Motion *);
@@ -37,7 +32,7 @@ extern void fn_0978(P8Task *);
 int ovl_09062_0830(void)
 {
     u8 *p;
-    OvlMgr *mgr;
+    P8PppMgr *mgr;
     OvlSlot50 *s;
     int i;
     int idx;
@@ -49,7 +44,7 @@ int ovl_09062_0830(void)
     g_ptr_6584 = p + 0x40000;
     g_ptr_6128 = p + 0x140000;
     mgr = &g_mgr_6540;
-    mgr->w2C = func_002B49A0(g_res_c3f0, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_res_c3f0, 0);
     func_01B042C8(mgr, g_data_0040, g_ptr_6580, 0x40000);
     s = g_ptr_612c;
     for (i = 0; i < 24; i++, s++) {

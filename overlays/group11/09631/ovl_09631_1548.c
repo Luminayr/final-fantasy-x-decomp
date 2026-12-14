@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "p9_camera.h"
@@ -13,7 +14,7 @@ extern u8 D_01B0F920[];
 extern u8 D_01B00040[];
 extern P9Word D_01B00848[];
 extern P9Word D_01B00C88[];
-extern u8 D_01B0A0B8[];
+extern P8PppMgr D_01B0A0B8;
 extern P9Vm D_01B0A100;
 extern P9Vm D_01B0A160;
 extern P8Motion D_01B0A1C0;
@@ -27,8 +28,7 @@ extern void *D_01B0A1E8;
 extern void *D_01B01244;
 
 void func_002B4980(void *a0);
-void *func_002B49A0(void *a0, int a1, int a2);
-void func_01B06190(void *a0, void *a1, void *a2, int a3);
+void func_01B06190(P8PppMgr *a0, void *a1, void *a2, int a3);
 void func_01B017B8(void);
 void func_01B01A70(void);
 void func_01B018D0(void);
@@ -47,7 +47,7 @@ void func_01B019D8(void *a0);
 void func_01B07E18(void);
 void func_01B01940(void);
 void func_01B05F88(void *a0);
-int func_01B06348(void *a0, void *a1);
+int func_01B06348(P8PppMgr *a0, void *a1);
 void func_001CDDD8(u32 a0);
 void func_01B03948(int a0, void *a1, int a2);
 float func_01B03820(int a0);
@@ -70,7 +70,7 @@ void func_01B05798(int a0);
 int func_01B01548(void)
 {
     u8 *s0;
-    u8 *s1;
+    P8PppMgr *s1;
     u8 *p;
 
     func_002B4980(D_01BEC010);
@@ -80,8 +80,8 @@ int func_01B01548(void)
     D_01B0A1E8 = s0 + 0x140000;
     D_01B0A1E4 = s0 + 0x180000;
     D_01B0A1E0 = s0 + 0x1C0000;
-    s1 = D_01B0A0B8;
-    *(void **)(s1 + 0x2C) = func_002B49A0(D_01B0F920, 8, 0);
+    s1 = &D_01B0A0B8;
+    s1->cfg = P8ParticleConfig(D_01B0F920, 0);
     func_01B06190(s1, D_01B00040, s0, 0x40000);
     func_01B017B8();
     func_01B01A70();
@@ -130,7 +130,7 @@ void func_01B01750(void)
 {
     u8 *s0 = D_01B0A1E0;
 
-    if (func_01B06348(D_01B0A0B8, D_01B0A0FC) == 1) {
+    if (func_01B06348(&D_01B0A0B8, D_01B0A0FC) == 1) {
         if (*(int *)(s0 + 0x3158) == 1) {
             func_001CDDD8(D_01B0A0B0);
         }

@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_effects.h"
 
@@ -18,7 +19,6 @@ extern unsigned char *g_ovl_ptr_5970;
 extern unsigned char *g_ovl_ptr_5974;
 extern unsigned char g_ovl_res[];
 
-extern void *func_002B49A0(void *, int, int);
 extern void func_002DD968(P8Vec *, P8Vec *, P8Vec *, float);
 extern void fn_ovl_0d98(P8Task *);
 extern void fn_ovl_1230(int, P8Vec *, int);
@@ -45,7 +45,7 @@ int ovl_09193_09e8(void) {
     g_ovl_ptr_5970 = p;
     g_ovl_ptr_5974 = p + 0x80000;
     mgr = &g_ovl_mgr;
-    mgr->cfg = func_002B49A0(g_ovl_res, 8, 0);
+    mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3a78(mgr, g_ovl_dat_0040, g_ovl_ptr_5970, 0x80000);
 
     obj = &g_ovl_objs[3];

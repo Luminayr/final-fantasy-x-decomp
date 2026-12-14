@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "../../particle_tracker.h"
 #include "../../model_light_fade.h"
 #include "../../color_transition.h"
@@ -75,10 +76,10 @@ extern SceneControllerState D_01B09E40; /* Updated by func_01B0B098. */
 extern u8 D_01B1C130[];
 extern void *D_01B1C15C;
 
-extern void func_0014D3F0(s32, s32, s32);
+struct AtelRumbleBank;
+extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern s32 MsGetSummonerNum(s32);
 extern void func_00282060(struct Pool *, u8, u8);
-extern s32 func_002B49A0(void *, s32, s32);
 extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0AFE8(void *, void *, void *, void *, void *, void *);

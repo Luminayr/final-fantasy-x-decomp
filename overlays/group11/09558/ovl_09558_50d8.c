@@ -1,3 +1,4 @@
+#include "p8_particle_setup.h"
 #include "scene.h"
 
 typedef struct {
@@ -5,7 +6,7 @@ typedef struct {
     EffectScene *work;
 } SceneTask;
 
-extern s32 D_01B007A8;
+extern struct Oef2Hdr *D_01B007A8;
 extern s32 D_01B007BC;
 extern u8 D_01B008E0[];
 extern u8 D_01B00970[];
@@ -22,8 +23,8 @@ extern FadeState D_01B00BE0;
 extern u8 D_01B00CA0[];
 extern u8 D_01B11100[];
 
-extern s32 func_002B49A0(s32, s32, s32);
-extern void func_0014D3F0(s32, s32, s32);
+struct AtelRumbleBank;
+extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern void func_01B07868(void *);
 extern void func_01B062B8(void *);
 extern void func_01B0B2C0(void *);
@@ -189,7 +190,7 @@ loop:
             func_01B0A738(p);
 
             {
-                void *v7a8 = (void *)D_01B007A8;
+                void *v7a8 = D_01B007A8;
                 void **a0_arg;
                 /* DEBT(ORDER): Preserve resource loads before the model setup message. */
                 __asm__("" : "+r"(v7a8));
