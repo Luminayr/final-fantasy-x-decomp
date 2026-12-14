@@ -55,9 +55,15 @@ typedef struct P8Node {
 } P8Node;
 
 typedef struct P8List {
-    P8Node *head;      /* 0x00 */
-    P8Node *tail;      /* 0x04 */
-    P8Node *cur;       /* 0x08: iteration cursor */
+    /* The pool updates the list ends through the same links as a node. */
+    union {
+        P8Node node;
+        struct {
+            P8Node *head;
+            P8Node *tail;
+            P8Node *cur;
+        } iter;
+    } links;
     int count;         /* 0x0C */
 } P8List;
 

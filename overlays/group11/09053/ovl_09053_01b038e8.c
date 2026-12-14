@@ -17,7 +17,7 @@ int func_01B038E8(P8SoundSequence *seq)
         seq->wait--;
     }
     list = &seq->list;
-    list->cur = list->head;
+    list->links.iter.cur = list->links.iter.head;
     while ((cmd = (P8SeqCmd *)func_01B04AD8(list)) != 0) {
         if (func_01B03840(seq->resource, cmd->arg1, seq, cmd->arg3) == 1) {
             func_01B04948(list, cmd);

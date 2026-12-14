@@ -18,7 +18,7 @@ int func_01B045D8(P8PppMgr *mgr)
     P8PObj *o;
     int n = 0;
 
-    list->cur = list->head;
+    list->links.iter.cur = list->links.iter.head;
     while ((o = func_01B04AD8(list)) != 0) {
         D_006A3924 = mgr;
         _pppAllFreePObject(o);
@@ -37,7 +37,7 @@ T6_LtRes *func_01B04688(P8PppMgr *mgr, int idx)
     return &mgr->res[idx];
 }
 
-void **func_01B04698(P8PppMgr *mgr, int idx)
+ShapeAnimation **func_01B04698(P8PppMgr *mgr, int idx)
 {
     return &mgr->tbl[idx];
 }

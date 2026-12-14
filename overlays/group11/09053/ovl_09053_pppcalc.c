@@ -64,11 +64,11 @@ int ovl_09053_pppcalc(P8PppMgr *arg0_in, void *arg1)
 
     /* DEBT(ORDER): empty asm barrier keeps sw zero,144(sp) between lw v0,48(s5) and sw v0,8(s4) */
     {
-        P8Node *t0 = arg0->list.head;
+        P8Node *t0 = arg0->list.links.iter.head;
         count = 0;
         /* DEBT(ORDER): Keep t0 live at this point to preserve instruction scheduling. */
         __asm__("" : : "r"(t0));
-        list->cur = t0;
+        list->links.iter.cur = t0;
     }
     D_006A3924 = arg0;
     if (arg1 != 0) {
