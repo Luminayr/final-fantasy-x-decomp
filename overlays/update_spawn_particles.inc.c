@@ -1,3 +1,4 @@
+#include "p6_visit.h"
 #include "directional_sprite_emitter.h"
 #include "vu0.h"
 
@@ -25,27 +26,11 @@ void UPDATE_PARTICLES(P6Iter *arg)
     float sc[4];
     u8 padE0[32];
     DirectionalSpriteEmitter *kill_arg;
-    P6Node *node;
     DirectionalSpriteEmitter *st;
     s32 k;
     s32 i;
 
-    node = arg->cur;
-    if (node->mark == arg->mark) {
-        arg->done = 0;
-    } else {
-        P6Node *cur = node->last;
-        if (cur != node) {
-            do {
-                arg->cur = cur;
-                cur = cur->prev;
-                arg->cur->vt->fn[7](arg);
-            } while (cur != node);
-        }
-        arg->cur = node;
-        node->mark = arg->mark;
-        arg->done = 1;
-    }
+    P6VisitChildren(arg);
 
     if (!(arg->done & 1)) {
         return;

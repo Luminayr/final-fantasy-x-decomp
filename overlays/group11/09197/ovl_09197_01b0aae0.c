@@ -1,3 +1,4 @@
+#include "p6_visit.h"
 #include "anchor_emitter.h"
 #include "vu0.h"
 
@@ -26,27 +27,11 @@ void func_01B0AAE0(P6Iter *arg)
     float dir[4];
     float sc[4];
     AnchorEmitter *kill_arg;
-    P6Node *node;
     AnchorEmitter *st;
     s32 k;
     s32 i;
 
-    node = arg->cur;
-    if (node->mark == arg->mark) {
-        arg->done = 0;
-    } else {
-        P6Node *cur = node->last;
-        if (cur != node) {
-            do {
-                arg->cur = cur;
-                cur = cur->prev;
-                arg->cur->vt->fn[7](arg);
-            } while (cur != node);
-        }
-        arg->cur = node;
-        node->mark = arg->mark;
-        arg->done = 1;
-    }
+    P6VisitChildren(arg);
 
     if (!(arg->done & 1)) {
         return;
@@ -55,11 +40,11 @@ void func_01B0AAE0(P6Iter *arg)
     st = (AnchorEmitter *)arg->cur;
     a1.cur = &st->origin->node;
     a1.mark = arg->mark;
-    a1.cur->vt->fn[7](&a1);
+    P6VisitNode(&a1);
 
     a2.cur = &st->transform->node;
     a2.mark = arg->mark;
-    a2.cur->vt->fn[7](&a2);
+    P6VisitNode(&a2);
 
     if (st->age < 0.4f) {
         spawn.count = ((s32)func_001ACEA0() >> 2 & 3) + 2;

@@ -45,6 +45,11 @@ The [script executor](src/game/op/opus_294CD8.c) and [draw loop](src/game/op/opp
 share a [ring buffer layout](overlays/trail_ring.h) that describes how to read points when a trail wraps
 around the end of the buffer.
 
+Sprite emitters and [particle trackers](overlays/tracker_update.h) share a
+[scene traversal routine](overlays/p6_visit.h). It walks the children of a [P6 node](overlays/p6_node.h)
+from last to first, saving the previous sibling before each callback so the current child can detach safely.
+A matching visit mark skips the traversal and the subsequent emitter or tracker update.
+
 [Scene 09088](overlays/group11/09088/scene.h) runs separate command streams for motion and sound.
 The [motion interpreter](overlays/group11/09088/ovl_09088_18a8.c) can change playback speed before
 starting the next motion. The [sound interpreter](overlays/group11/09088/ovl_09088_1b20.c) plays
