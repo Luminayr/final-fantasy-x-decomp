@@ -36,14 +36,12 @@ extern HwRegs2008250 D_2008250;
 extern char D_00575AA8[];
 void func_002B41B0(const char *fmt, ...);
 struct ScriptSub;
-void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
-
 void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
     s16 idx = t->a8.drawArgs[1];
     ScriptSub *tgt;
-    s8 *spl;
+    OpuSplBuf *spl;
     void *loc;
 
     if (idx == 0) {
@@ -59,46 +57,69 @@ void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
         return;
     }
     loc = opus_local_get(o, t);
-    if (spl[7] != 0) {
+    if (spl->local != 0) {
         op_unit_m_scale(o, 0.0625f);
         func_002DCE38(o, loc, o);
-        func_002DCE38(o, (u8 *)o + 0x2C0, o);
+        func_002DCE38(o, o->m2C0, o);
     } else {
-        func_002DCE38(o, (u8 *)o + 0x2C0, loc);
+        func_002DCE38(o, o->m2C0, loc);
     }
-    op_spline_draw_path3((u8 *)(*(int *)(spl + 8)), *(int *)(spl + 0xC), *(s16 *)spl, o, (u8 *)b->slots.w28);
+    op_spline_draw_path3(spl->points, spl->table, spl->count, o, (u8 *)b->slots.w28);
 }
 
 extern u_long128 D_006F2CE0[];
 extern void func_002B2A80(void *, s32, s32, s32);
 
+typedef struct OppTextureHeader {
+    u32 dma[4];
+    u64 tag, regs;
+    u16 tex0[4];
+    u64 tex0Reg, tex1, tex1Reg;
+} OppTextureHeader;
+
+typedef struct OppSprite {
+    u_long128 st0, rgba, xyz0, st1, xyz1, restore;
+} OppSprite;
+
+typedef struct OppTexturePacket {
+    OppTextureHeader header;
+    OppSprite sprite;
+} OppTexturePacket;
+
+typedef struct OppBlendPacket {
+    OppTextureHeader header;
+    u32 alphaLow, alphaHigh;
+    u64 alphaReg;
+    OppSprite sprite;
+    u_long128 reserved[5];
+} OppBlendPacket;
+
 void func_002AF368(ScriptThread *o, OpusPool *b)
 {
-    u8 *pkt = b->packetCursor;
-    u8 *t = (u8 *)o->sub;
-    u8 *p = *(u8 **)(t + 0xA8);
-    u16 *src = (u16 *)(p + *(s16 *)(p + 2));
+    OppTexturePacket *pkt = (OppTexturePacket *)b->packetCursor;
+    s16 *args = o->sub->a8.drawArgs;
+    u16 *src = (u16 *)((u8 *)args + args[1]);
 
-    *(u64 *)(pkt + 0x10) = 0x800B400000008001ULL;
-    *(u64 *)(pkt + 0x18) = 0x00000000E42412EEULL;
-    *(u16 *)(pkt + 0x20) = src[0];
-    *(u16 *)(pkt + 0x22) = src[1];
-    *(u16 *)(pkt + 0x24) = src[2];
-    *(u16 *)(pkt + 0x26) = src[3];
-    *(u64 *)(pkt + 0x28) = 6ULL;
-    *(u64 *)(pkt + 0x30) = 1ULL;
-    *(u64 *)(pkt + 0x38) = 0x14ULL;
-    *(u_long128 *)(pkt + 0x40) = (u_long128)0x000000003F8000000000000000000000;
-    *(u_long128 *)(pkt + 0x50) = (u_long128)0x00000080000000800000008000000080;
-    *(u_long128 *)(pkt + 0x60) = (u_long128)0x00000000FFFFFFFE0000780000007200;
-    *(u_long128 *)(pkt + 0x70) = (u_long128)0x000000003F8000003F8000003F800000;
-    *(u_long128 *)(pkt + 0x80) = (u_long128)0x00000000FFFFFFFE0000880000008000;
+    pkt->header.tag = 0x800B400000008001ULL;
+    pkt->header.regs = 0x00000000E42412EEULL;
+    pkt->header.tex0[0] = src[0];
+    pkt->header.tex0[1] = src[1];
+    pkt->header.tex0[2] = src[2];
+    pkt->header.tex0[3] = src[3];
+    pkt->header.tex0Reg = 6ULL;
+    pkt->header.tex1 = 1ULL;
+    pkt->header.tex1Reg = 0x14ULL;
+    pkt->sprite.st0 = (u_long128)0x000000003F8000000000000000000000;
+    pkt->sprite.rgba = (u_long128)0x00000080000000800000008000000080;
+    pkt->sprite.xyz0 = (u_long128)0x00000000FFFFFFFE0000780000007200;
+    pkt->sprite.st1 = (u_long128)0x000000003F8000003F8000003F800000;
+    pkt->sprite.xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
     {
         u_long128 *gs = D_006F2CE0;
-        *(u_long128 *)(pkt + 0x90) = gs[7];
+        pkt->sprite.restore = gs[7];
     }
     func_002B2A80(pkt, 0xA, 0, 0);
-    b->packetCursor = pkt + 0xA0;
+    b->packetCursor = (u8 *)(pkt + 1);
 }
 
 #include "vu0.h"
@@ -107,29 +128,29 @@ extern void *D_003F395C;
 
 void func_002AF4B8(u16 *src)
 {
-    u_long128 q[16];
-    u8 *pkt = (u8 *)q;
+    OppBlendPacket buffer;
+    OppBlendPacket *pkt = &buffer;
 
-    *(u64 *)(pkt + 0x10) = 0x900B400000008001ULL;
-    *(u64 *)(pkt + 0x18) = 0x0000000E42412EEEULL;
-    *(u16 *)(pkt + 0x20) = src[0];
-    *(u16 *)(pkt + 0x22) = src[1];
-    *(u16 *)(pkt + 0x24) = src[2];
-    *(u16 *)(pkt + 0x26) = src[3];
-    *(u64 *)(pkt + 0x28) = 6ULL;
-    *(u64 *)(pkt + 0x30) = 1ULL;
-    *(u64 *)(pkt + 0x38) = 0x14ULL;
-    *(u32 *)(pkt + 0x40) = 0xC8;
-    *(u32 *)(pkt + 0x44) = 0x80;
-    *(u64 *)(pkt + 0x48) = 0x42ULL;
-    *(u_long128 *)(pkt + 0x50) = (u_long128)0x000000003F8000000000000000000000;
-    *(u_long128 *)(pkt + 0x60) = (u_long128)0x00000080000000800000008000000080;
-    *(u_long128 *)(pkt + 0x70) = (u_long128)0x00000000FFFFFFFE0000780000007200;
-    *(u_long128 *)(pkt + 0x80) = (u_long128)0x000000003F8000003F8000003F800000;
-    *(u_long128 *)(pkt + 0x90) = (u_long128)0x00000000FFFFFFFE0000880000008000;
-    *(u_long128 *)(pkt + 0xA0) = D_006F2CE0[7];
+    pkt->header.tag = 0x900B400000008001ULL;
+    pkt->header.regs = 0x0000000E42412EEEULL;
+    pkt->header.tex0[0] = src[0];
+    pkt->header.tex0[1] = src[1];
+    pkt->header.tex0[2] = src[2];
+    pkt->header.tex0[3] = src[3];
+    pkt->header.tex0Reg = 6ULL;
+    pkt->header.tex1 = 1ULL;
+    pkt->header.tex1Reg = 0x14ULL;
+    pkt->alphaLow = 0xC8;
+    pkt->alphaHigh = 0x80;
+    pkt->alphaReg = 0x42ULL;
+    pkt->sprite.st0 = (u_long128)0x000000003F8000000000000000000000;
+    pkt->sprite.rgba = (u_long128)0x00000080000000800000008000000080;
+    pkt->sprite.xyz0 = (u_long128)0x00000000FFFFFFFE0000780000007200;
+    pkt->sprite.st1 = (u_long128)0x000000003F8000003F8000003F800000;
+    pkt->sprite.xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
+    pkt->sprite.restore = D_006F2CE0[7];
     MMI_SQ_ZERO(0x0, pkt);
-    *(u32 *)(pkt + 0x0) = 0x7000000A;
+    pkt->header.dma[0] = 0x7000000A;
     func_002F8660(0);
     func_002DA610(0, 0);
     func_002DBA28(D_003F395C, (int)pkt);
@@ -232,18 +253,17 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
 
 void func_002AF828(ScriptThread *o, OpusPool *b)
 {
-    u8 *arg0 = (u8 *)o;
-    u8 *t = (u8 *)o->sub;
+    ScriptSub *t = o->sub;
     u8 *s0 = b->packetCursor;
-    s16 *pA8 = *(s16 **)(t + 0xA8);
+    s16 *pA8 = t->a8.drawArgs;
     s16 idx1 = pA8[1];
     s16 idx2 = pA8[2];
-    u8 *t1 = (u8 *)opus_no_get(b, (struct ScriptSub *)t, idx1);
-    u8 *t2 = (u8 *)opus_no_get(b, (struct ScriptSub *)t, idx2);
-    void *loc = opus_local_get(arg0, t);
+    ScriptSub *t1 = opus_no_get(b, t, idx1);
+    ScriptSub *t2 = opus_no_get(b, t, idx2);
+    void *loc = opus_local_get(o, t);
     u_long128 c;
 
-    func_002B56D8(arg0, arg0 + 0x2C0, loc);
+    func_002B56D8(o, o->m2C0, loc);
     *(u64 *)(s0 + 0x10) = 0x5024C00000008001ULL;
     *(u64 *)(s0 + 0x18) = 0x4141EULL;
     *(s8 *)(s0 + 0x20) = -0x78;
@@ -255,14 +275,14 @@ void func_002AF828(ScriptThread *o, OpusPool *b)
         MMI_OP2Z("pextlh", c, c);
     }
     *(u_long128 *)(s0 + 0x30) = c;
-    func_002B58B0(s0 + 0x40, arg0, t1 + 0x90);
+    func_002B58B0(s0 + 0x40, o, t1->pos);
     {
         u32 w = 0xF00000F0;
         MMI_OP2Z("pextlb", c, w);
         MMI_OP2Z("pextlh", c, c);
     }
     *(u_long128 *)(s0 + 0x50) = c;
-    func_002B58B0(s0 + 0x60, arg0, t2 + 0x90);
+    func_002B58B0(s0 + 0x60, o, t2->pos);
     s0 += 0x70;
     func_002B2AD8(b->packetCursor, (s32)(s0 - b->packetCursor) / 16, 0, 0);
     b->packetCursor = s0;

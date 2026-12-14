@@ -160,6 +160,16 @@ float func_002E8750(float x);
 float func_002D4690(float a, float b);
 void op_mfifo_set(void *storage, const u_long128 *point, int prepend, u16 parameter);
 void op_md_tex0_reset(void *p, u64 v);
+/* opu_spl allocates two arrays of n four-float vectors after this header. */
+typedef struct OpuSplBuf {
+    s16 count;
+    u8 pad02[5];
+    s8 local;
+    float *points;
+    float *table;
+} OpuSplBuf;
+
+void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt);
 void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b);
 void func_002AF368(ScriptThread *o, OpusPool *b);
 void func_002AF648(ScriptThread *o, OpusPool *b);

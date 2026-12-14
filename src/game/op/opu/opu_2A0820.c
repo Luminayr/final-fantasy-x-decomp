@@ -334,32 +334,6 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
     return pc + 4;
 }
 
-typedef struct {
-    s16 n;
-    u8 pad2[5];
-    u8 b7;
-    float *p8;
-    float *pC;
-} OpuSplBuf;
-
-typedef struct {
-    u8 pad00[0x40];
-    float v40[3];
-    float f4C;
-    u8 pad50[0x1C];
-    float f6C;
-    u8 pad70[0x20];
-    float v90[3];
-    u8 pad9C[4];
-    u16 hA0;
-    u16 hA2;
-    u8 padA4[0x16];
-    u8 bBA;
-    u8 padBB;
-    OpuSplBuf *pBC;
-    u8 fC0[4];
-} OpuSplSub;
-
 extern void op_free(void *, void *);
 extern void *op_malloc(void *, int);
 extern void op_spline_xyz_table(float *, float *, int);
@@ -369,7 +343,7 @@ extern void func_002B56D8(void *, void *, void *);
 
 s16 *opu_spl(ScriptThread *th, s16 *pc)
 {
-    OpuSplSub *sub = (OpuSplSub *)th->sub;
+    ScriptSub *sub = th->sub;
     OpuSplBuf *buf;
     s16 i;
 
@@ -382,85 +356,85 @@ s16 *opu_spl(ScriptThread *th, s16 *pc)
         float *dst;
 
         n = pc[1];
-        op_free(*(void **)((u8 *)th + 0x3A8), sub->pBC);
-        b = (OpuSplBuf *)op_malloc(*(void **)((u8 *)th + 0x3A8), (n << 5) | 0x10);
+        op_free(th->pool.heap, sub->pBC);
+        b = (OpuSplBuf *)op_malloc(th->pool.heap, (n << 5) | sizeof(OpuSplBuf));
         sub->pBC = b;
         buf = b;
-        buf->n = n;
-        buf->p8 = (float *)(buf + 1);
-        buf->pC = (float *)((u8 *)buf->p8 + (n << 4));
-        dst = buf->p8;
+        buf->count = n;
+        buf->points = (float *)(buf + 1);
+        buf->table = buf->points + n * 4;
+        dst = buf->points;
         tbl = (s16 *)((u8 *)pc + pc[2]);
         mode = pc[3];
         for (i = 0; i < n; i++, tbl++) {
-            OpuSplSub *t = (OpuSplSub *)opus_no_get((u8 *)th + 0x300, (void *)sub, *tbl);
+            ScriptSub *t = opus_no_get(&th->pool, sub, *tbl);
             if (mode == 0) {
                 dst[0] = t->v40[0];
                 dst[1] = t->v40[1];
                 dst[2] = t->v40[2];
             } else {
-                dst[0] = t->v90[0];
-                dst[1] = t->v90[1];
-                dst[2] = t->v90[2];
+                dst[0] = t->pos[0];
+                dst[1] = t->pos[1];
+                dst[2] = t->pos[2];
             }
             dst += 4;
         }
         pc += 4;
-        op_spline_xyz_table(b->pC, b->p8, n);
+        op_spline_xyz_table(b->table, b->points, n);
         if (mode == 0) {
-            b->b7 = 1;
+            b->local = 1;
         } else {
-            b->b7 = 0;
+            b->local = 0;
         }
         break;
     }
     case 0x1000: {
-        OpuSplSub *t;
+        ScriptSub *t;
         i = pc[1];
         if (i != 0) {
-            t = (OpuSplSub *)opus_no_get((u8 *)th + 0x300, (void *)sub, i);
+            t = opus_no_get(&th->pool, sub, i);
         } else {
             t = sub;
         }
         buf = t->pBC;
-        op_spline_xyz(th, sub->f4C * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
+        op_spline_xyz(th, sub->f4C * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
-            func_002B5978(sub->v40, th, 1.0f);
+            func_002B5978(sub->v40, th->result.v00, 1.0f);
         } else {
-            func_002B5978(sub->v40, th, 16.0f);
+            func_002B5978(sub->v40, th->result.v00, 16.0f);
         }
-        func_002B5978(sub->v90, sub->v40, 0.0625f);
+        func_002B5978(sub->pos, sub->v40, 0.0625f);
         pc += 3;
         break;
     }
     case 0x2000: {
-        OpuSplSub *t;
+        ScriptSub *t;
         float f;
         i = pc[1];
         if (i != 0) {
-            t = (OpuSplSub *)opus_no_get((u8 *)th + 0x300, (void *)sub, i);
+            t = opus_no_get(&th->pool, sub, i);
         } else {
             t = sub;
         }
         buf = t->pBC;
         f = sub->f4C;
-        op_spline_xyz(th, f * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
-        if (sub->f6C == 0.0f) {
+        op_spline_xyz(th, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
+        if (sub->value[1][3] == 0.0f) {
             f += 0.000001f;
         } else {
-            f += sub->f6C;
+            f += sub->value[1][3];
         }
-        op_spline_xyz((u8 *)th + 0x10, f * (1.0f / 256.0f), buf->p8, buf->pC, buf->n);
+        op_spline_xyz(th->v10, f * (1.0f / 256.0f), buf->points, buf->table, buf->count);
         if (pc[2] == 0) {
-            func_002B5978(sub->v40, th, 1.0f);
+            func_002B5978(sub->v40, th->result.v00, 1.0f);
         } else {
-            func_002B5978(sub->v40, th, 16.0f);
-            func_002B5978((u8 *)th + 0x10, (u8 *)th + 0x10, 16.0f);
+            func_002B5978(sub->v40, th->result.v00, 16.0f);
+            func_002B5978(th->v10, th->v10, 16.0f);
         }
-        func_002B5978(sub->v90, sub->v40, 0.0625f);
-        func_002B5978((u8 *)th + 0x10, (u8 *)th + 0x10, 0.0625f);
-        func_002B6358((u8 *)th + 0x40, sub->v90, (u8 *)th + 0x10);
-        func_002B56D8(sub->fC0, (u8 *)th + 0x280, (u8 *)th + 0x40);
+        func_002B5978(sub->pos, sub->v40, 0.0625f);
+        func_002B5978(th->v10, th->v10, 0.0625f);
+        func_002B6358(th->m40, sub->pos, th->v10);
+        func_002B56D8(sub->data.localMatrix, th->localMatrix, th->m40);
         pc += 3;
         break;
     }

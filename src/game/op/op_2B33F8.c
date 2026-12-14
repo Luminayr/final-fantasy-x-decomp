@@ -41,7 +41,7 @@ typedef struct SplVtx {
 } SplVtx; /* DEBT(NAME) */
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-allocated $at. */
-void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
+void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
 {
     float v[4];
     u8 *head = pkt;
@@ -78,11 +78,11 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
             tt = func_002EC440(func_002EBBB0(e, func_002ED038(ph)));
             {
                 /* DEBT(REG)/DEBT(ORDER): integer argument registers loaded before the float one */
-                int r6 = a;
-                register float *r4 __asm__("$4") = pv;
-                u8 *r5 = spl;
+                float *r6 = table;
+                register float *r4 __asm__("$4") = pv; /* DEBT(REG): place the output vector in a0 before passing the interpolation parameter */
+                float *r5 = spl;
                 int r7 = n;
-                op_spline_xyz(r4, tt, (float *)r5, (float *)r6, r7);
+                op_spline_xyz(r4, tt, r5, r6, r7);
             }
         }
         {
@@ -138,7 +138,7 @@ void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt)
         }
     }
     c = D_00551BD0 & 0x1F;
-    pv = (float *)spl;
+    pv = spl;
     if (c >= 0x10) {
         c = (0x1F - c) << 3;
     } else {

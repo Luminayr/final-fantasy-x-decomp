@@ -2740,16 +2740,20 @@ void func_002AAF30(void *p_arg, s16 *pc)
     OpMdDrawReq *ctx;
     u8 *m_110;
     u8 *m_d0;
+    s32 poolWord;
+    u16 *drawId;
     s16 *pc_arg4;
 
     __asm__("" : "+r"(i)); /* DEBT(ORDER): initialize the loop index before resolving the script slot */
     no = opus_no_get(s1, s2, pc[2]);
     func_002A4A38(mat_cam);
 
+    poolWord = s1->slots.w28;
+    drawId = &no->data.draw.hC2;
     block.request.flags = 0x45C;
     ctx = &block.request;
-    ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
-    ctx->drawId = *(u16 *)&no->data.draw.hC2; /* DEBT(CAST): keep the halfword load before the colour stores */
+    ctx->x04 = poolWord;
+    ctx->drawId = *drawId;
     ctx->x0C.word = 0;
     ctx->uv.packed = 0;
     ctx->color.packed = 0x80808080;
@@ -2819,16 +2823,18 @@ void func_002AB178(void *p_arg, s16 *pc)
     OpMdDrawReq *ctx;
     u8 *m_110;
     u8 *m_d0;
+    u16 *drawId;
     s16 *pc_arg4;
 
     no = opus_no_get(s1, s2, pc[2]);
     func_002A4A38(mat_cam);
 
     {
+        drawId = &no->data.draw.hC2;
         block.request.flags = 0x45C;
         ctx = &block.request;
         ctx->x04 = (s32)*(void **)&s1->slots.w28; /* DEBT(CAST): preserve the pool load before draw setup */
-        ctx->drawId = *(u16 *)&no->data.draw.hC2; /* DEBT(CAST): keep the halfword load before the colour stores */
+        ctx->drawId = *drawId;
         *(u32 *)&ctx->x0C = 0;
         ((s32 *)&ctx->uv)[0] = (s32)(no->v30[0] * 65536.0f);
         ((s32 *)&ctx->uv)[1] = (s32)(no->v30[1] * 65536.0f);
